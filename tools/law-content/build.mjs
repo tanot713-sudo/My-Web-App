@@ -11,7 +11,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { normText, pageStats, dedupe, outName, mergeOcr } from './lib.mjs';
+import { normText, pageStats, dedupe, outName, mergeOcr, fixGlyphText } from './lib.mjs';
 import { extract, readBytes, kindOf } from './extract.mjs';
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
@@ -79,11 +79,11 @@ for (const abs of files) {
 }
 saveState();
 
-// ใส่ผล OCR ของ ocr.mjs (<out>/ocr/<sha16>/<หน้า>.txt) กลับเข้าข้อความ — แทนเฉพาะหน้าที่มีผล หน้าอื่นคงเดิมทุกตัวอักษร
+// แก้อักษรที่แก้ได้แน่นอน (fixGlyphText) ทุกไฟล์ + ใส่ผล OCR ของ ocr.mjs (<out>/ocr/<sha16>/<หน้า>.txt) กลับเข้าข้อความ — แทนเฉพาะหน้าที่มีผล หน้าอื่นคงเดิมทุกตัวอักษร
 // state.json เก็บผลดึงดิบเสมอ (ocr = หน้าว่างของการดึงครั้งแรก) · ข้อความที่รวมแล้วเขียนทับ text/<out> (รันซ้ำได้ผลเดิม)
 let ocrFiles = 0, ocrPagesIn = 0;
 for (const e of entries) {
-  if (e.err || (e.kind !== 'pdf' && e.kind !== 'image')) continue;
+  if (e.err || (e.kind !== 'pdf' && e.kind !== 'image' && !e.out)) continue;
   // ผล Claude (ocr/) ก่อน แล้วค่อยผล OpenThai OCR (ocr-openthai/) สำหรับหน้าที่ Claude ยังไม่ได้ทำ
   const got = {};
   for (const sub of ['ocr', 'ocr-openthai']) {
@@ -95,11 +95,11 @@ for (const e of entries) {
     }
   }
   const done = Object.keys(got).map(Number);
-  if (!done.length) continue;
+  if (!done.length && !e.out) continue;
   const out = e.out || outName(e.sha256);
   const file = path.join(OUT, 'text', out);
   const cur = e.out && fs.existsSync(file) ? zlib.gunzipSync(fs.readFileSync(file)).toString('utf8') : null;
-  const merged = mergeOcr(cur, e.pages || 1, got);
+  const merged = fixGlyphText(mergeOcr(cur, e.pages || 1, got)); // ำ ที่ฟอนต์ไม่มีรหัส (แก้แน่นอน — lib.mjs) · ผล OCR ไม่มี U+FFFD จึงไม่ถูกแตะ
   const ps = pageStats(merged);
   if (merged !== cur) fs.writeFileSync(file, zlib.gzipSync(Buffer.from(merged, 'utf8'), { level: 9 }));
   const left = (e.ocr || []).filter((p) => !done.includes(p)); // หน้าที่ OCR แล้วแต่ว่าง = หน้าว่างจริง ไม่ต้อง OCR อีก
@@ -107,7 +107,7 @@ for (const e of entries) {
     out, pages: ps.pages, chars: ps.chars, ocr: left, textSha: sha(merged),
     nul: (merged.match(/\u0000/g) || []).length, norm: normText(merged) ? sha(normText(merged)) : '', ocrDone: done.length,
   });
-  ocrFiles++; ocrPagesIn += done.length;
+  if (done.length) { ocrFiles++; ocrPagesIn += done.length; }
 }
 
 // ตัดซ้ำเฉพาะไฟล์ที่ดึงได้ (ไฟล์ที่ดึงไม่ได้ยังตัดได้ถ้าไบต์ซ้ำ — ชั้น 1)

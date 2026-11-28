@@ -692,3 +692,87 @@ test.describe('หน้า: ตัวบท + ท่องมาตรา', () 
     expect(await page.evaluate(() => LearnCore.dueCounts([]).law)).toBe(1);
   });
 });
+
+test.describe('หน้า: เอกสารเรียน (แถว 9z)', () => {
+  // ข้อความสมมุติ ไม่ใช่เนื้อหาจริง — 35 หน้า หน้า 2 ว่าง
+  const PAGES = Array.from({ length: 35 }, (_, i) => (i === 1 ? '' : 'ข้อความหน้าที่ ' + (i + 1) + '\nบรรทัดสอง ' + (i + 1)));
+  const IDX = {
+    v: 1, at: 1, courses: {},
+    subjects: [
+      { name: 'วิชาก', files: [{ id: 'file000001', src: 'วิชาก/บทที่1.pdf', pages: 35, chars: 900, ocr: [] }, { id: 'file000002', src: 'วิชาก/สั้น.txt', pages: 1, chars: 5, ocr: [] }] },
+      { name: '', files: [{ id: 'file000003', src: 'ทั่วไป.docx', pages: 1, chars: 5, ocr: [] }] },
+    ],
+  };
+  async function open(page, { lang = 'th', files = true, fail } = {}) {
+    await page.addInitScript((s) => {
+      localStorage.setItem('ome:lang', s.lang);
+      if (s.files) window.TANOT_FILES = { enabled: true };
+    }, { lang, files });
+    await page.route('**/api/files**', (route) => {
+      const u = new URL(route.request().url());
+      if (u.searchParams.get('latest') === 'index') return route.fulfill({ json: { id: 'index00001' } });
+      const id = u.searchParams.get('id');
+      if (id === 'index00001') return route.fulfill({ json: IDX });
+      if (id === fail) return route.fulfill({ status: 500, body: 'x' });
+      if (id === 'file000001') return route.fulfill({ body: PAGES.join('\f'), contentType: 'text/plain; charset=utf-8' });
+      return route.fulfill({ body: 'สั้น ' + id, contentType: 'text/plain; charset=utf-8' });
+    });
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/classroom-law.html#docs');
+    return errors;
+  }
+
+  test('เลือกวิชา → ไฟล์ → ข้อความครบทุกหน้า · แสดงต่อ · หน้าว่าง · เปลี่ยนวิชา', async ({ page }) => {
+    const errors = await open(page);
+    await expect(page.locator('#ldSubj option')).toHaveText(['วิชาก (2)', 'ทั่วไป (1)']);
+    await expect(page.locator('#ldFile option')).toHaveText(['เลือกไฟล์', 'บทที่1.pdf · 35 หน้า', 'สั้น.txt · 1 หน้า']);
+    await page.selectOption('#ldFile', 'file000001');
+    await expect(page.locator('.ld-page')).toHaveCount(30);
+    await expect(page.locator('#ldp-1 .sub-head')).toHaveText('หน้า 1');
+    await expect(page.locator('#ldp-1 .ld-t')).toHaveText('ข้อความหน้าที่ 1\nบรรทัดสอง 1');
+    await expect(page.locator('#ldp-2 .mini')).toHaveText('หน้านี้ไม่มีข้อความ');
+    await expect(page.locator('#ldMore')).toHaveText('แสดงต่อ (เหลือ 5 หน้า)');
+    await page.click('#ldMore');
+    await expect(page.locator('.ld-page')).toHaveCount(35);
+    await expect(page.locator('#ldMore')).toBeHidden();
+    // ห้ามย่อ: ทุกหน้าที่มีข้อความแสดงครบเท่าต้นฉบับ
+    expect(await page.locator('.ld-t').allTextContents()).toEqual(PAGES.filter(Boolean));
+
+    await page.selectOption('#ldSubj', '1');
+    await expect(page.locator('.ld-page')).toHaveCount(0);
+    await expect(page.locator('#ldFile option')).toHaveText(['เลือกไฟล์', 'ทั่วไป.docx · 1 หน้า']);
+    await expect(page.locator('#ldSubj option').nth(1)).toHaveText('ทั่วไป (1)');
+    await page.selectOption('#ldFile', 'file000003');
+    await expect(page.locator('#ldp-1 .ld-t')).toHaveText('สั้น file000003');
+    expect(errors).toEqual([]);
+  });
+
+  test('เปิดไฟล์ไม่สำเร็จ = ข้อความ ไม่มีหน้า', async ({ page }) => {
+    const errors = await open(page, { fail: 'file000002' });
+    await page.selectOption('#ldFile', 'file000002');
+    await expect(page.locator('#ldStatus')).toHaveText('เปิดไฟล์นี้ไม่สำเร็จ');
+    await expect(page.locator('.ld-page')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('ไม่ใช่ pages.dev = ข้อความปิด ไม่มีคำขอ', async ({ page }) => {
+    const reqs = [];
+    page.on('request', (r) => { if (r.url().includes('/api/files')) reqs.push(r.url()); });
+    await open(page, { files: false });
+    await expect(page.locator('#ldStatus')).toHaveText('เนื้อหาวิชานี้เปิดได้บนเว็บหลังเข้าสู่ระบบ');
+    await expect(page.locator('#ldSubj')).toBeDisabled();
+    expect(reqs).toEqual([]);
+  });
+
+  test('ภาษาอังกฤษ: ป้าย/ตัวเลือก/หัวหน้า · ชื่อวิชาและข้อความไม่แปล', async ({ page }) => {
+    await open(page, { lang: 'en' });
+    await expect(page.locator('#ldSubj option')).toHaveText(['วิชาก (2)', 'General (1)']);
+    await page.selectOption('#ldFile', 'file000001');
+    await expect(page.locator('#ldp-1 .sub-head')).toHaveText('Page 1');
+    await expect(page.locator('#ldp-2 .mini')).toHaveText('No text on this page');
+    await expect(page.locator('#ldMore')).toHaveText('Show more (5 pages left)');
+    await expect(page.locator('#ldFile option').first()).toHaveText('Choose a file');
+    await expect(page.locator('a[data-view="docs"]').first()).toHaveText('Study files');
+  });
+});

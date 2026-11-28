@@ -108,6 +108,34 @@ export function nulPages(text, min = NUL_PAGE_MIN) {
   return out;
 }
 
+// ── ข้อความเพี้ยนจากฟอนต์ PDF (แถว 9z) ──
+// ฟอนต์ THSarabunPSK แบบ subset หลายไฟล์ไม่มีรหัสอักษรของ glyph นิคหิต/วรรณยุกต์ที่วางเยื้อง:
+//   "ำ" ถูกวาดเป็น นิคหิต + า → นิคหิตออกมาเป็น U+FFFD ("อ?านาจ" = อำนาจ, "น?้า" = น้ำ) — แก้ได้แน่นอน
+//   วรรณยุกต์เยื้องออกมาเป็นอักษรละติน/เลข/เครื่องหมาย (แต่ละฟอนต์คนละตัว ไม่มีตารางที่แน่นอน) หรือ U+0000 — แก้แน่นอนไม่ได้ → OCR ทั้งหน้า
+//   ฟอนต์ไทยของ Windows ที่วางสระ/วรรณยุกต์เยื้องด้วย glyph ใน Private Use Area U+F700–F71A (ตาราง Thai PUA ของ Microsoft —
+//   ตารางมาตรฐานเดียวกันทุกฟอนต์ เช่น "เปน" = เป็น, "ฟอง" = ฟ้อง) — แก้ได้แน่นอนด้วย THAI_PUA
+//   (U+F0xx ของฟอนต์ Symbol/Wingdings = สัญลักษณ์หัวข้อ ความหมายขึ้นกับฟอนต์ → ไม่แตะ)
+const THAI_PUA = 'ฐิีึื่้๊๋์่้๊๋์' + // F700–F70E
+  'ญัํ็่้๊๋์ฺุู'; // F70F–F71A
+export function fixGlyphText(s) {
+  return String(s == null ? '' : s)
+    .replace(/[-]/g, (c) => THAI_PUA[c.charCodeAt(0) - 0xF700])
+    .replace(/([ก-ฮ])�([่-๋]?)า/g, '$1$2ำ')
+    .replace(/ํ([่-๋]?)า/g, '$1ำ'); // นิคหิต + า (จาก PUA F711) = ำ
+}
+export const LATIN_PAGE_MIN = 3; // ละติน/เลข/เครื่องหมายคั่นกลางอักษรไทยในหน้าเดียวตั้งแต่เท่านี้ = วรรณยุกต์หาย (1–2 ครั้งมีของจริง เช่น "ร)ใ")
+const LATIN_SUB_RE = /[ก-๎][A-Za-z0-9$@#%&*!?<>()=+:;"`~^|{}][ก-๎]/g;
+// ตัวที่ไม่ควรอยู่ในข้อความ: U+0000, U+FFFD, อักขระควบคุม (ลายน้ำของ PDF กฤษฎีกาออกมาเป็น U+0001–001F), PUA ไทยนอกตาราง
+const BAD_CHAR_RE = /[\u0000-\u0008\u000B\u000E-\u001F�-]/;
+// หน้าที่ข้อความเพี้ยนแบบแก้แน่นอนไม่ได้ (หลัง fixGlyphText): มีตัวใน BAD_CHAR_RE / ละตินแทนวรรณยุกต์ ≥ latinMin
+export function glitchPages(text, { latinMin = LATIN_PAGE_MIN } = {}) {
+  const out = [];
+  fixGlyphText(text).split(PAGE_BREAK).forEach((p, i) => {
+    if (BAD_CHAR_RE.test(p) || (p.match(LATIN_SUB_RE) || []).length >= latinMin) out.push(i + 1);
+  });
+  return out;
+}
+
 // หน้าที่ต้อง OCR ของไฟล์หนึ่ง: หน้าว่าง (ocr) + หน้า glyph เพี้ยน · รูปภาพ = หน้า 1 · เรียง ไม่ซ้ำ
 export function ocrTargets(kind, ocr, nul) {
   if (kind === 'image') return [1];

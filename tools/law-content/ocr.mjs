@@ -14,7 +14,7 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { nulPages, ocrTargets, ocrKey, cleanOcrText, packBatches } from './lib.mjs';
+import { glitchPages, ocrTargets, ocrKey, cleanOcrText, packBatches } from './lib.mjs';
 import { readBytes } from './extract.mjs';
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
@@ -82,7 +82,7 @@ for (const m of manifest) {
   const text = zlib.gunzipSync(fs.readFileSync(path.join(OUT, 'text', m.out))).toString('utf8');
   // ocr ใน state = หน้าว่างของการดึงครั้งแรก (manifest อาจลดลงหลังใส่ผล OCR แล้ว) — นับจาก state เพื่อให้หน้าที่ OCR แล้วยังเป็นเป้า (ข้ามด้วยแคช)
   const st = state[m.sha256] || m;
-  files.push({ src: m.src, sha256: m.sha256, kind: m.kind, pages: m.pages, targets: ocrTargets(m.kind, st.ocr, nulPages(text)), nul: nulPages(text).filter((p) => !(st.ocr || []).includes(p)).length });
+  files.push({ src: m.src, sha256: m.sha256, kind: m.kind, pages: m.pages, targets: ocrTargets(m.kind, st.ocr, glitchPages(text)), nul: glitchPages(text).filter((p) => !(st.ocr || []).includes(p)).length });
 }
 for (const n of report.noText) {
   if (n.kind !== 'pdf' && n.kind !== 'image') continue; // .ppt ฯลฯ ไม่รองรับ

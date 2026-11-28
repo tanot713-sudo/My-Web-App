@@ -148,6 +148,10 @@ details.lesson > summary button{flex-shrink:0}
 .st-sec [data-star][aria-pressed="true"]{background:transparent;border-color:transparent}
 .st-sec [data-star][aria-pressed="true"] .ome-icon{fill:currentColor;color:var(--ome-warn-ink)}
 .st-more{margin-top:var(--ome-sp-3)}
+.cl-page .frow > .ld-pick{flex:1 1 240px}
+.ld-page{padding:12px 0;border-bottom:1px solid var(--ome-border)}
+.ld-page:last-child{border-bottom:0}
+.ld-t{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.75}
 
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
@@ -223,6 +227,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <li><a href="#goals" data-view="goals" data-i18n="cl.navGoals">เป้าหมาย</a></li>
     <li><a href="#allnotes" data-view="allnotes" data-i18n="cl.navNotes">โน้ตทั้งหมด</a></li>
     <li><a href="#statutes" data-view="statutes" data-i18n="cl.navStatutes">ตัวบท</a></li>
+    <li><a href="#docs" data-view="docs" data-i18n="cl.navDocs">เอกสารเรียน</a></li>
   </ul>
   <div class="clhb-group-hd" data-i18n="cl.grpExam">วิชาที่ใช้สอบจริง</div>
   <ul class="clhb-list" id="clSubjectNav"></ul>
@@ -476,6 +481,22 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <p class="mini" id="stMeta"></p>
     <div class="status" id="stStatus" role="status"></div>
     <div id="stList" data-i18n-skip></div>
+  </div>
+</div>
+
+<!-- ══════════════════ เอกสารเรียน: ข้อความเต็มของไฟล์ใน R2 ns law (แถว 9z) ══════════════════ -->
+<div class="view" id="viewDocs" style="display:none">
+  <div class="card" id="ldCard">
+    <h2 data-i18n="cl.navDocs">เอกสารเรียน</h2>
+    <div class="frow">
+      <div class="field ld-pick"><label for="ldSubj" data-i18n="cl.ldSubj">วิชา</label>
+        <select class="select" id="ldSubj" data-i18n-skip></select></div>
+      <div class="field ld-pick"><label for="ldFile" data-i18n="cl.ldFile">ไฟล์</label>
+        <select class="select" id="ldFile" data-i18n-skip></select></div>
+    </div>
+    <div class="status" id="ldStatus" role="status"></div>
+    <div id="ldText" data-i18n-skip></div>
+    <button class="btn ld-more" id="ldMore" type="button" hidden></button>
   </div>
 </div>
 
