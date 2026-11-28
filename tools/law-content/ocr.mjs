@@ -101,9 +101,17 @@ const failPath = path.join(OCR, 'failed.json');
 const failed = fs.existsSync(failPath) ? JSON.parse(fs.readFileSync(failPath, 'utf8')) : {};
 const inFlight = new Set(batches.filter((b) => !b.done).flatMap((b) => b.keys));
 
+// --only <ไฟล์.json> = ส่งเฉพาะหน้าในรายการ (ผลของ ocr-flag.mjs: หน้าที่ OpenThai OCR น่าจะอ่านผิด)
+const only = args.only ? new Set(JSON.parse(fs.readFileSync(args.only, 'utf8')).map((t) => t.sha16 + '/' + t.page)) : null;
+// หน้า glyph เพี้ยนที่ OpenThai แทนแล้วไม่เหลือ \u0000 จึงหลุดจาก targets — เติมหน้าในรายการกลับเข้าไฟล์ของมัน
+if (only) for (const f of files) {
+  const s16 = f.sha256.slice(0, 16);
+  for (const k of only) if (k.startsWith(s16 + '/')) { const p = +k.slice(17); if (!f.targets.includes(p)) f.targets.push(p); }
+}
 const todo = [];
 for (const f of files) for (const p of f.targets) {
   const key = ocrKey(f.sha256, p);
+  if (only && !only.has(key)) continue;
   if (fs.existsSync(cachePath(key)) || inFlight.has(key)) continue;
   todo.push({ f, page: p, key });
 }

@@ -19,9 +19,10 @@ import os
 import sys
 import time
 from collections import defaultdict
-from multiprocessing import Pool
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
+STALL_SEC = 300  # ไม่มีหน้าไหนเสร็จนานเท่านี้ = ถือว่าค้าง
 DPI = 300  # เรนเดอร์หน้า PDF — ภาพสแกนส่วนใหญ่ 200–300 dpi
 
 _ocr = None
@@ -97,7 +98,9 @@ def main() -> None:
     )
     ap.add_argument("--targets", required=True, help="ผลของ ocr.mjs --targets")
     ap.add_argument("--limit", type=int, default=0)
-    ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 2))
+    ap.add_argument(
+        "--workers", type=int, default=min(6, max(1, (os.cpu_count() or 2) - 2))
+    )
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
 
@@ -121,58 +124,94 @@ def main() -> None:
     if not todo:
         return
 
-    by_file: dict[str, dict] = {}
-    for t in todo:
-        j = by_file.setdefault(
-            t["src"],
-            {
-                "path": str(src / t["src"]),
-                "sha16": t["sha16"],
-                "kind": t["kind"],
-                "pages": [],
-            },
-        )
-        j["pages"].append(t["page"])
-    # แตกไฟล์ใหญ่เป็นงานละ ≤ 8 หน้า ให้ worker แบ่งกันได้ทั่ว
+    # 1 งาน = 1 หน้า: worker ตาย/ค้างที่หน้าไหน เสียแค่หน้านั้น (รอบแรก Pool.imap ค้างทั้งชุดเมื่อ worker ตาย)
     jobs = [
-        dict(j, pages=j["pages"][i : i + 8])
-        for j in by_file.values()
-        for i in range(0, len(j["pages"]), 8)
+        {
+            "path": str(src / t["src"]),
+            "sha16": t["sha16"],
+            "kind": t["kind"],
+            "pages": [t["page"]],
+        }
+        for t in todo
     ]
-
     stats_path = base / "stats.json"
     stats = (
         json.loads(stats_path.read_text(encoding="utf-8"))
         if stats_path.exists()
         else {}
     )
-    errors: dict[str, str] = defaultdict(str)
+    errors: dict[str, str] = {}
+    tries: dict[str, int] = defaultdict(int)
     done, t0 = 0, time.perf_counter()
-    with Pool(
-        a.workers, initializer=_init, initargs=(str(Path(a.model).resolve()),)
-    ) as pool:
-        for res in pool.imap_unordered(_job, jobs):
-            for r in res:
-                if "error" in r:
-                    errors[r["key"]] = r["error"]
-                    continue
-                f = base / (r["key"] + ".txt")
-                f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text(r.pop("text"), encoding="utf-8", newline="\n")
-                stats[r.pop("key")] = r
-                done += 1
-            print(
-                f"  {done}/{len(todo)} หน้า · {time.perf_counter() - t0:.0f} วิ",
-                flush=True,
-            )
-    base.mkdir(parents=True, exist_ok=True)
-    stats_path.write_text(
-        json.dumps(stats, ensure_ascii=False, indent=0), encoding="utf-8"
-    )
-    if errors:
-        (base / "errors.json").write_text(
-            json.dumps(errors, ensure_ascii=False, indent=1), encoding="utf-8"
+    model = str(Path(a.model).resolve())
+
+    def save() -> None:
+        base.mkdir(parents=True, exist_ok=True)
+        stats_path.write_text(
+            json.dumps(stats, ensure_ascii=False, indent=0), encoding="utf-8"
         )
+        if errors:
+            (base / "errors.json").write_text(
+                json.dumps(errors, ensure_ascii=False, indent=1), encoding="utf-8"
+            )
+
+    queue = list(jobs)
+    while queue:
+        ex = ProcessPoolExecutor(a.workers, initializer=_init, initargs=(model,))
+        futs = {ex.submit(_job, j): j for j in queue}
+        queue = []
+        last = time.monotonic()
+        pending = set(futs)
+        while pending:
+            fin, pending = wait(pending, timeout=30, return_when=FIRST_COMPLETED)
+            for f in fin:
+                j = futs[f]
+                key = f"{j['sha16']}/{j['pages'][0]}"
+                try:
+                    res = f.result()
+                except Exception as e:  # noqa: BLE001 — worker ตาย (BrokenProcessPool) ฯลฯ
+                    tries[key] += 1
+                    if tries[key] >= 3:
+                        errors[key] = f"crash: {type(e).__name__}"
+                    else:
+                        queue.append(j)
+                    continue
+                last = time.monotonic()
+                for r in res:
+                    if "error" in r:
+                        errors[r["key"]] = r["error"]
+                        continue
+                    out_f = base / (r["key"] + ".txt")
+                    out_f.parent.mkdir(parents=True, exist_ok=True)
+                    out_f.write_text(r.pop("text"), encoding="utf-8", newline="\n")
+                    stats[r.pop("key")] = r
+                    done += 1
+                    if done % 50 == 0:
+                        save()
+                        print(
+                            f"  {done}/{len(todo)} หน้า · {time.perf_counter() - t0:.0f} วิ",
+                            flush=True,
+                        )
+            if pending and time.monotonic() - last > STALL_SEC:
+                # ไม่มีหน้าไหนเสร็จนานเกิน = มีหน้าค้าง: ฆ่า worker ทั้งหมด หน้าที่กำลังทำนับครั้ง ที่ยังไม่เริ่มส่งใหม่
+                for f in pending:
+                    j = futs[f]
+                    key = f"{j['sha16']}/{j['pages'][0]}"
+                    if f.running():
+                        tries[key] += 1
+                        if tries[key] >= 2:
+                            errors[key] = "timeout"
+                            continue
+                    queue.append(j)
+                for proc in list((ex._processes or {}).values()):
+                    proc.kill()
+                pending = set()
+                print(
+                    f"  ค้างเกิน {STALL_SEC} วิ — เริ่ม worker ใหม่ ({len(queue)} หน้า)",
+                    flush=True,
+                )
+        ex.shutdown(wait=False, cancel_futures=True)
+    save()
     print(
         f"เสร็จ {done} หน้า · ผิดพลาด {len(errors)} · {time.perf_counter() - t0:.0f} วิ · ขั้นต่อไป: รัน build.mjs ซ้ำ",
         flush=True,

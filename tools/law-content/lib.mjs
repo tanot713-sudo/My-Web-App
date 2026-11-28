@@ -146,3 +146,20 @@ export function packBatches(items, maxBytes = 120 * 1048576, maxCount = 5000) {
   if (cur.length) out.push(cur);
   return out;
 }
+
+// ── คัดหน้า OCR ที่วรรณยุกต์น่าจะหลุด (ฟอนต์ที่วางวรรณยุกต์เยื้อง ทำให้ OpenThai OCR ทิ้งไม้เอก/โท) ──
+// tone = วรรณยุกต์ต่อพยัญชนะไทย (ข้อความไทยทั่วไป ~0.12–0.2) · bad = คำที่ปกติต้องมีวรรณยุกต์แต่ไม่มี
+// ไม่ใช้ confidence ของโมเดล เพราะหน้าที่หลุดวรรณยุกต์ยังได้ confidence สูง
+const TONE_RE = /[\u0E48-\u0E4B]/g;
+const CONS_RE = /[\u0E01-\u0E2E]/g;
+const BAD_RE = /ไม(?![\u0E48-\u0E4B\u0E31-\u0E3A\u0E47-\u0E4E]|ล|ตรี|โคร|ค์)|(?<![\u0E01-\u0E2E\u0E30-\u0E4E])(?:หุน|รอยละ|ตอง(?![\u0E48-\u0E4B])|เทากัน|ขอบังคับ)/g;
+export function toneStats(text) {
+  const cons = (text.match(CONS_RE) || []).length;
+  const tone = (text.match(TONE_RE) || []).length;
+  const bad = (text.match(BAD_RE) || []).length;
+  return { cons, tone: cons ? tone / cons : 0, bad };
+}
+export function toneSuspect(s, { minCons = 80, minTone = 0.07, maxBad = 2 } = {}) {
+  if (s.cons < minCons) return false; // ข้อความไทยน้อย (สไลด์/ภาพ/อังกฤษ) ตัดสินจากสถิตินี้ไม่ได้
+  return s.tone < minTone || s.bad > maxBad;
+}
