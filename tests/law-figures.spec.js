@@ -32,9 +32,19 @@ test('mapKey/clean: คีย์ต่อวิชา + ล้างข้อม
 test('fileUrl', () => { expect(F.fileUrl('a b')).toBe('/api/files?id=a%20b'); });
 
 // ── หน้า classroom-law: ช่องรูปประกอบ (ไม่มีรูป = ไม่แสดง, เลือกรูป → ผูก → แสดง, เอาออก)
+// เนื้อหานิติกรรมอยู่ใน R2 ns law แล้ว (แถว 9h) → ชุดวิชาจำลองผ่าน /api/files: ดัชนี → ชุดวิชา (บทที่ 5 มีบรรทัด @image) · อย่างอื่น = รูป
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+const INDEX = { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] };
+const COURSE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, exam: [], drill: [],
+  lesson: { groups: [], parts: [1, 2, 3, 4, 5].map((n) => ({ title: 'บทที่ ' + n, md: 'ข้อความบทที่ ' + n + (n === 5 ? '\n@image void-vs-voidable | ผังโมฆะ/โมฆียะ\nท้ายบท' : '') })) } };
 async function open(page, withFiles) {
-  await page.route('**/api/files**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    if (u.searchParams.get('id') === 'idx00001') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(INDEX) });
+    if (u.searchParams.get('id') === 'crs00001') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(COURSE) });
+    return r.fulfill({ status: 200, contentType: 'image/png', body: PNG });
+  });
   await page.addInitScript((w) => {
     if (w) window.TANOT_FILES = { enabled: true };
     localStorage.setItem('ome:lang', 'th');
@@ -43,12 +53,19 @@ async function open(page, withFiles) {
       { id: 'img2', name: 'b.png', mime: 'image/png', createdAt: 1, prompt: 'y' }]));
   }, withFiles);
   await page.goto('/classroom-law.html#course-nitikam');
-  await page.waitForSelector('details.lesson');
+  if (withFiles) await page.waitForSelector('details.lesson');
 }
-test('หน้า: ไม่มีสิทธิ์อัปโหลด + ยังไม่ผูก = ไม่มีช่อง/ปุ่ม/ข้อความรูปเลย', async ({ page }) => {
+test('หน้า: ไม่มีที่เก็บไฟล์ (ไม่ใช่ pages.dev) = ไม่มีเนื้อหา ไม่มีช่อง/ปุ่ม/ข้อความรูปเลย', async ({ page }) => {
   await open(page, false);
-  await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
+  await expect(page.locator('#clLessonBody [role=status]')).toBeVisible();
+  expect(await page.locator('details.lesson').count()).toBe(0);
   expect(await page.locator('.lfig, .lfig-slot, [data-figpick]').count()).toBe(0);
+  expect(await page.locator('#clLessonBody').innerText()).not.toContain('@image');
+});
+test('หน้า: ยังไม่ผูก = ไม่มีรูป ไม่มีข้อความ @image', async ({ page }) => {
+  await open(page, true);
+  await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
+  expect(await page.locator('figure.lfig').count()).toBe(0);
   expect(await page.locator('#clLessonBody').innerText()).not.toContain('@image');
 });
 test('หน้า: เลือกรูป → แสดงในบทเรียน + เก็บเฉพาะ ref + เอารูปออกได้', async ({ page }) => {
@@ -66,13 +83,12 @@ test('หน้า: เลือกรูป → แสดงในบทเร�
   await expect(page.locator('figure.lfig')).toHaveCount(0);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:figures')))).toEqual({});
 });
-test('หน้า: ผูกรูปแล้วแต่ไม่มีสิทธิ์อัปโหลด = เห็นรูป ไม่มีปุ่มแก้', async ({ page }) => {
-  await open(page, false);
+test('หน้า: ผูกรูปไว้แล้ว เปิดหน้าใหม่ = เห็นรูป', async ({ page }) => {
+  await open(page, true);
   await page.evaluate(() => localStorage.setItem('tanot:law:figures', JSON.stringify({ 'nitikam|void-vs-voidable': { id: 'img2', mime: 'image/png' } })));
   await page.reload(); await page.waitForSelector('details.lesson');
   await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
   await expect(page.locator('figure.lfig img')).toHaveAttribute('src', '/api/files?id=img2');
-  expect(await page.locator('[data-figpick],[data-figdel]').count()).toBe(0);
 });
 test('หน้า: วิชาที่ลบเนื้อหาแล้ว (ป.พ.พ.) ยังเปิดได้ มีข้อความไม่มีเนื้อหา + เครื่องมือโน้ตยังอยู่', async ({ page }) => {
   await open(page, false);

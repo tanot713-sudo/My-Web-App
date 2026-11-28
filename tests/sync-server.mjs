@@ -174,6 +174,9 @@ const DB = {
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.wasm': 'application/wasm', '.woff2': 'font/woff2' };
 let offline = false;
+// SYNC_SITE=1 (ใช้คู่ SYNC_DATA_DIR — แถว 9z): เปิดซิงก์/ไฟล์ R2 บน localhost/LAN เหมือน *.pages.dev โดยแทรกค่าตั้งก่อนสคริปต์อื่นในทุกหน้า HTML
+const SITE_MODE = process.env.SYNC_SITE === '1';
+const SITE_INJECT = '<script>window.TANOT_SYNC={enabled:true};window.TANOT_FILES={enabled:true};</script>';
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
@@ -300,5 +303,9 @@ http.createServer(async (req, res) => {
   const file = path.join(ROOT, p);
   if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.statusCode = 404; res.end('not found'); return; }
   res.setHeader('Content-Type', TYPES[path.extname(file)] || 'application/octet-stream');
+  if (SITE_MODE && path.extname(file) === '.html') {
+    res.end(fs.readFileSync(file, 'utf8').replace(/<head[^>]*>/i, (m) => m + SITE_INJECT));
+    return;
+  }
   fs.createReadStream(file).pipe(res);
 }).listen(PORT, () => console.log('sync test server on ' + PORT));
