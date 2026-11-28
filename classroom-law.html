@@ -321,7 +321,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 
   <!-- สรุปเนื้อหาบทเรียน (เนื้อหากฎหมายจริง ต่อวิชา — ทยอยเพิ่มทีละวิชา) -->
   <div class="card" id="clLessonCard" style="display:none">
-    <div class="lhd-row"><h2 data-i18n="cl.lessonSum">สรุปเนื้อหาบทเรียน</h2>
+    <div class="lhd-row"><h2 data-i18n="cl.lessonSum">สรุปเนื้อหาบทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
       <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">Export PDF ทั้งวิชา</span></button></div>
     <p class="mini" id="clExportPdfStatus"></p>
     <div id="clLessonBody"></div>
@@ -514,6 +514,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="law-figure-calc.js"></script>
 <script src="law-calc.js"></script>
 <script src="law-pack-load.js"></script>
+<script src="law-content.js"></script>
 <script src="classroom-law.js" defer></script>
 </body>
 </html>

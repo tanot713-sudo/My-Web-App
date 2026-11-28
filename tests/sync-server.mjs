@@ -3,6 +3,7 @@
 // เซิร์ฟเวอร์ทดสอบ Phase 1/4: เสิร์ฟไฟล์ static จาก root + รัน functions/api/sync.js และ functions/api/ai/*, asr.js ตัวจริง บน SQLite ของ Node (แทน D1)
 // Phase 4: env.AI เป็นตัวหลอก (ไม่เรียก Workers AI จริง) — /__ai?mode=ok|quota|down คุมพฤติกรรม, /__ai?limit=N ตั้งเพดาน Neurons/วัน, /__ailog ดูคำขอที่โมเดลได้รับ
 // ใช้ schema จริงจาก migrations/*.sql — รัน: node sync-server.mjs [port]   (POST /__reset ล้างฐานข้อมูล, /__offline=1|0 จำลองเซิร์ฟเวอร์ล่ม)
+// SYNC_DATA_DIR=<โฟลเดอร์นอก repo> = เก็บ D1 (d1.sqlite) + R2 (r2/<key>) ลงดิสก์ ไม่หายตอนปิดเซิร์ฟเวอร์ — ใช้ลองเนื้อหากฎหมายในเครื่อง (แถว 9h/9z) · /__reset ถูกปิด
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,6 +15,9 @@ const PORT = +(process.argv[2] || process.env.SYNC_PORT || 8124);
 const load = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
 const sync = await load('functions/api/sync.js');
 const files = await load('functions/api/files.js');
+const storage = await load('functions/api/storage.js');
+const DATA_DIR = process.env.SYNC_DATA_DIR ? path.resolve(process.env.SYNC_DATA_DIR) : '';
+if (DATA_DIR && (DATA_DIR + path.sep).startsWith(ROOT + path.sep)) throw new Error('SYNC_DATA_DIR ต้องอยู่นอก repo');
 const PUSH_ROUTES = {
   '/api/push/config': await load('functions/api/push/config.js'),
   '/api/push/subscribe': await load('functions/api/push/subscribe.js'),
@@ -34,7 +38,12 @@ const AI_ROUTES = {
 
 let sqlite;
 function resetDb() {
-  sqlite = new DatabaseSync(':memory:');
+  if (DATA_DIR) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const file = path.join(DATA_DIR, 'd1.sqlite'), fresh = !fs.existsSync(file);
+    sqlite = new DatabaseSync(file);
+    if (!fresh) return; // migrations รันครั้งเดียวตอนสร้างไฟล์ (0002 เป็น ALTER TABLE รันซ้ำไม่ได้)
+  } else sqlite = new DatabaseSync(':memory:');
   for (const f of fs.readdirSync(path.join(ROOT, 'migrations')).sort()) sqlite.exec(fs.readFileSync(path.join(ROOT, 'migrations', f), 'utf8'));
 }
 resetDb();
@@ -112,7 +121,16 @@ async function fakeAnthropic(req, res) {
 }
 
 // R2 ตัวหลอก (Map ในหน่วยความจำ): put/get/delete ตามรูปแบบที่ functions/api/files.js ใช้ — /__files ดูกุญแจที่เก็บอยู่
-const r2 = new Map();
+// SYNC_DATA_DIR: เก็บแต่ละ key เป็นไฟล์ <dir>/r2/<key> (key = ns/uuid ที่ files.js สร้างเอง)
+const r2 = !DATA_DIR ? new Map() : {
+  dir: path.join(DATA_DIR, 'r2'),
+  file(k) { const f = path.join(this.dir, k); if (!f.startsWith(this.dir + path.sep)) throw new Error('bad key'); return f; },
+  get(k) { const f = this.file(k); return fs.existsSync(f) ? { bytes: fs.readFileSync(f) } : undefined; },
+  set(k, v) { const f = this.file(k); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, v.bytes); },
+  delete(k) { const f = this.file(k); if (fs.existsSync(f)) fs.unlinkSync(f); },
+  keys() { const out = []; const walk = (d, pre) => { if (!fs.existsSync(d)) return; for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? walk(path.join(d, e.name), pre + e.name + '/') : out.push(pre + e.name); }; walk(this.dir, ''); return out; },
+  clear() {},
+};
 const FILES = {
   async put(key, bytes, opts) { r2.set(key, { bytes: Buffer.from(bytes), type: opts && opts.httpMetadata && opts.httpMetadata.contentType }); },
   async get(key) { const o = r2.get(key); return o ? { body: new ReadableStream({ start(c) { c.enqueue(new Uint8Array(o.bytes)); c.close(); } }) } : null; },
@@ -159,6 +177,7 @@ let offline = false;
 
 http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host}`);
+  if (url.pathname === '/__reset' && DATA_DIR) { res.statusCode = 403; res.end('reset ปิดเมื่อใช้ SYNC_DATA_DIR'); return; }
   if (url.pathname === '/__reset') { resetDb(); r2.clear(); ocrPin = OCR_DEFAULT_PIN; ocrKey = true; ocrMode = 'ok'; ocrLog = []; ocrCalls = 0; aiMode = 'ok'; aiLimit = undefined; aiLog = []; pushLog = []; sinkStatus = {}; vapidOff = false; res.end('ok'); return; }
   if (url.pathname === '/__vapid') { vapidOff = url.searchParams.get('off') === '1'; res.end('ok'); return; }
   if (url.pathname === '/__pushsink' && url.searchParams.has('status')) { sinkStatus[url.searchParams.get('id')] = +url.searchParams.get('status'); res.end('ok'); return; }
@@ -232,6 +251,14 @@ http.createServer(async (req, res) => {
       out.headers.forEach((v, k) => res.setHeader(k, v));
       res.end(Buffer.from(await out.arrayBuffer()));
     } catch (e) { res.statusCode = 500; res.end(String(e && e.stack || e)); }
+    return;
+  }
+  if (url.pathname === '/api/storage') {
+    if (req.method !== 'GET') { res.statusCode = 405; res.end(); return; }
+    const out = await storage.onRequestGet({ request: new Request(url), env: { DB }, data: { user: { email: 'test' } } });
+    res.statusCode = out.status;
+    out.headers.forEach((v, k) => res.setHeader(k, v));
+    res.end(Buffer.from(await out.arrayBuffer()));
     return;
   }
   if (url.pathname === '/api/files') {

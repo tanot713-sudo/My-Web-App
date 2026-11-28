@@ -2,6 +2,7 @@
    law-calc.js — ตรรกะล้วนของห้องเรียนกฎหมายแบบใหม่ (UMD, window.LawCalc, ไม่มี DOM/storage, require() ได้ใน test)
    แบบ: docs/law-classroom-design.md หัวข้อ 5.2 ท่องมาตรา · 5.3 ฎีกา · 5.5 โครงข้อมูล (ROADMAP แถว 9b)
    ชุดตัวบท law-packs (แถว 9c): packFile / isGzip / preparePack / findSection / searchPack — ไม่ตัดข้อความ
+   เนื้อหาส่วนตัวใน R2 ns law (แถว 9h): cleanContentIndex / cleanCourse
    กฎเนื้อหา 5.0: ห้ามย่อ — parseDeka คืนข้อความเต็มเดิม, cleanDeka ตัดแค่เพดาน MAX_DEKA_TEXT
 
    คีย์ (ลงทะเบียนใน data-registry.js เหนือ {prefix:'tanot:'}):
@@ -491,7 +492,59 @@
     return { front: cz.masked, back: cz.cloze.join(' · ') + '\n\n' + t, sub: sub };
   }
 
+  /* ── เนื้อหาส่วนตัวใน R2 ns law (แถว 9h · docs/law-classroom-design.md 5.6) — ข้อมูลจากเซิร์ฟเวอร์ผ่าน clean ก่อนใช้เสมอ
+     ไม่ตัด/ย่อข้อความ (กฎ 5.0) — ทิ้งเฉพาะรายการที่รูปแบบผิด
+     ดัชนี (index.json.gz, ref 'index'): { v:1, at, courses:{ <sid>: { summary?: id, full?: id } },
+                                       subjects:[{ name, files:[{ id, src, pages, chars, ocr:[หน้า] }] }] }
+     ชุดวิชา (<sid>.json.gz): { v:1, subject, kind:'summary'|'full', lesson:{ groups:[{label,count}], parts:[{title,md}] },
+                              topics:{ เลขหัวข้อ: ชื่อ }, exam:[{ topic?, q, a }], drill:[{ scenario, answer, why }] } */
+  var FILE_ID_RE = /^[A-Za-z0-9_-]{8,64}$/, SID_RE = /^[a-z][a-z0-9-]{0,31}$/;
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  function nat(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0; }
+  function cleanContentIndex(raw) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1) return null;
+    var courses = {};
+    if (raw.courses && typeof raw.courses === 'object') Object.keys(raw.courses).forEach(function (sid) {
+      var c = raw.courses[sid];
+      if (!SID_RE.test(sid) || !c || typeof c !== 'object') return;
+      var o = {};
+      if (FILE_ID_RE.test(str(c.summary))) o.summary = c.summary;
+      if (FILE_ID_RE.test(str(c.full))) o.full = c.full;
+      if (o.summary || o.full) courses[sid] = o;
+    });
+    var subjects = (Array.isArray(raw.subjects) ? raw.subjects : []).filter(function (s) { return s && typeof s === 'object'; }).map(function (s) {
+      return {
+        name: str(s.name),
+        files: (Array.isArray(s.files) ? s.files : []).filter(function (f) { return f && FILE_ID_RE.test(str(f.id)) && str(f.src); }).map(function (f) {
+          return { id: f.id, src: f.src, pages: nat(f.pages), chars: nat(f.chars), ocr: (Array.isArray(f.ocr) ? f.ocr : []).filter(function (n) { return nat(n) > 0; }) };
+        })
+      };
+    }).filter(function (s) { return s.files.length; });
+    return { v: 1, at: str(raw.at), courses: courses, subjects: subjects };
+  }
+  function cleanCourse(raw, sid) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1 || raw.subject !== sid) return null;
+    var L = raw.lesson && typeof raw.lesson === 'object' ? raw.lesson : {};
+    var parts = (Array.isArray(L.parts) ? L.parts : []).filter(function (p) { return p && str(p.title) && str(p.md); })
+      .map(function (p) { return { title: p.title, md: p.md }; });
+    var groups = (Array.isArray(L.groups) ? L.groups : []).filter(function (g) { return g && str(g.label) && nat(g.count) > 0; })
+      .map(function (g) { return { label: g.label, count: nat(g.count) }; });
+    var topics = {};
+    if (raw.topics && typeof raw.topics === 'object') Object.keys(raw.topics).forEach(function (k) {
+      if (/^\d{1,3}$/.test(k) && str(raw.topics[k])) topics[k] = raw.topics[k];
+    });
+    var exam = (Array.isArray(raw.exam) ? raw.exam : []).filter(function (q) { return q && str(q.q) && str(q.a); }).map(function (q) {
+      var o = { q: q.q, a: q.a };
+      if (nat(q.topic) > 0) o.topic = nat(q.topic);
+      return o;
+    });
+    var drill = (Array.isArray(raw.drill) ? raw.drill : []).filter(function (d) { return d && str(d.scenario) && str(d.answer); })
+      .map(function (d) { return { scenario: d.scenario, answer: d.answer, why: str(d.why) }; });
+    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill };
+  }
+
   return {
+    cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
     packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,

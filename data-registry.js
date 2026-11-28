@@ -93,6 +93,7 @@
     { key: 'tanot:law:deka', kind: 'sync', mode: 'list', idField: 'id' },      // ฎีกาที่เพิ่มเอง (ข้อความเต็ม)
     { key: 'tanot:law:track', kind: 'sync' },                                  // {v, exam, newPerDay}
     { key: 'tanot:law:ui', kind: 'local' },
+    { key: 'tanot:law:content', kind: 'cache' },                              // {v, id, at} — id ดัชนีเนื้อหาส่วนตัวใน R2 ns law ล่าสุด (แถว 9h; ใช้ตอนออฟไลน์)
     { key: 'tanot:health:vitals', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:health:checkups', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:health:meds', kind: 'sync', mode: 'list', idField: 'id' },
