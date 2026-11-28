@@ -27,6 +27,8 @@
     th: {
       navDocs: 'เอกสารเรียน', ldSubj: 'วิชา', ldFile: 'ไฟล์', ldPickFile: 'เลือกไฟล์', ldRoot: 'ทั่วไป', ldPages: '{n} หน้า', ldPage: 'หน้า {n}',
       ldEmptyPage: 'หน้านี้ไม่มีข้อความ', ldMore: 'แสดงต่อ (เหลือ {n} หน้า)', ldNone: 'ยังไม่มีเอกสารในพื้นที่ส่วนตัว', ldFileError: 'เปิดไฟล์นี้ไม่สำเร็จ',
+      ldGoPage: 'ไปหน้า', ldSize: 'ขนาดตัวอักษร', ldSmaller: 'ตัวเล็กลง', ldBigger: 'ตัวใหญ่ขึ้น', ldListen: 'ฟัง', ldListenPage: 'ฟังหน้า {n}',
+      noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
       stTitle: 'ตัวบท', stPack: 'ชุดตัวบท', stSearch: 'ค้นเลขมาตราหรือคำ', stSearchPh: 'เช่น 52', stStarOnly: 'เฉพาะที่ติดดาว',
       stPlayStars: 'ฟังที่ติดดาว', stMeta: '{n} มาตรา · ฉบับ {d}', stMetaNoDate: '{n} มาตรา', stLoading: 'กำลังโหลดตัวบท…',
@@ -257,6 +259,8 @@
     en: {
       navDocs: 'Study files', ldSubj: 'Subject', ldFile: 'File', ldPickFile: 'Choose a file', ldRoot: 'General', ldPages: '{n} pages', ldPage: 'Page {n}',
       ldEmptyPage: 'No text on this page', ldMore: 'Show more ({n} pages left)', ldNone: 'No study files in private storage yet', ldFileError: 'Could not open this file',
+      ldGoPage: 'Go to page', ldSize: 'Text size', ldSmaller: 'Smaller text', ldBigger: 'Larger text', ldListen: 'Listen', ldListenPage: 'Listen to page {n}',
+      noThaiVoice: 'This device has no Thai voice',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
       stTitle: 'Statutes', stPack: 'Statute', stSearch: 'Search a section number or word', stSearchPh: 'e.g. 52', stStarOnly: 'Starred only',
       stPlayStars: 'Listen to starred', stMeta: '{n} sections · as of {d}', stMetaNoDate: '{n} sections', stLoading: 'Loading statutes…',
@@ -761,16 +765,7 @@
 
     if (window.speechSynthesis) {
       var voiceSel = $('clTtsVoice'); voiceSel.setAttribute('aria-label', T('voice')); $('clTtsRate').setAttribute('aria-label', T('speed'));
-      var voices = ttsVoicesCache.length ? ttsVoicesCache : window.speechSynthesis.getVoices();
-      var sorted = voices.slice().sort(function (a, b) {
-        var at = /^th/i.test(a.lang) ? 0 : 1, bt = /^th/i.test(b.lang) ? 0 : 1;
-        return at - bt;
-      });
-      voiceSel.innerHTML = sorted.length
-        ? sorted.map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(v.name) + ' (' + esc(v.lang) + ')</option>'; }).join('')
-        : '<option value="">' + esc(T('noVoice')) + '</option>';
-      var preferredName = getPreferredTtsVoiceName() || (pickDefaultThaiVoice(voices) && pickDefaultThaiVoice(voices).name) || '';
-      if (preferredName) voiceSel.value = preferredName;
+      fillVoiceSelect(voiceSel);
       voiceSel.addEventListener('change', function () { setPreferredTtsVoiceName(voiceSel.value); });
       $('clTtsPlaylistBtn').addEventListener('click', function () {
         speakPlaylist(parts, 0, parseFloat($('clTtsRate').value) || 1);
@@ -919,7 +914,34 @@
      เพราะเป็นคนละชุดเสียงกันตั้งแต่แรก) ผู้ใช้เลือกเสียงอื่นที่มีในเครื่องได้เองจาก dropdown */
   var TTS_VOICE_KEY = 'tanot:barprep:ttsvoice';
   var ttsVoicesCache = [];
-  function loadTtsVoicesCache() { ttsVoicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : []; }
+  function loadTtsVoicesCache() {
+    ttsVoicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    ['clTtsVoice', 'ldVoice'].forEach(function (id) { if ($(id)) fillVoiceSelect($(id)); });
+  }
+  function allVoices() { return ttsVoicesCache.length ? ttsVoicesCache : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []); }
+  /* เสียงให้เลือก = เฉพาะเสียงภาษาไทยของเครื่อง (Edge มีหลายร้อยเสียงทุกภาษา — เลือกยาก) · ข้อความอังกฤษล้วนใช้เสียงอังกฤษเอง ไม่ต้องเลือก */
+  function thaiVoices(voices) {
+    var seen = {};
+    return voices.filter(function (v) {
+      if (!/^th/i.test(v.lang) || seen[v.name]) return false;
+      seen[v.name] = 1; return true;
+    });
+  }
+  function voiceLabel(v) {
+    return v.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s*\(Natural\)/i, '').replace(/\s+-\s+.*$/, '').trim() || v.name;
+  }
+  function englishVoice(voices) {
+    var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
+    return en.filter(function (v) { return /natural|google/i.test(v.name); })[0] || en[0] || null;
+  }
+  // เติมตัวเลือกเสียง · มีเสียงไทยไม่ถึง 2 เสียง = ซ่อน (ไม่มีอะไรให้เลือก) · คืนจำนวนเสียงไทย
+  function fillVoiceSelect(sel) {
+    var all = allVoices(), vs = thaiVoices(all), cur = ttsSelectedVoice(all);
+    sel.innerHTML = vs.map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(voiceLabel(v)) + '</option>'; }).join('');
+    if (cur) sel.value = cur.name;
+    sel.hidden = vs.length < 2;
+    return vs.length;
+  }
   if (window.speechSynthesis) {
     loadTtsVoicesCache();
     window.speechSynthesis.onvoiceschanged = loadTtsVoicesCache;
@@ -940,7 +962,7 @@
     var preferred = getPreferredTtsVoiceName();
     if (preferred) {
       var found = voices.filter(function (v) { return v.name === preferred; })[0];
-      if (found) return found;
+      if (found && /^th/i.test(found.lang)) return found;
     }
     return pickDefaultThaiVoice(voices);
   }
@@ -979,7 +1001,7 @@
   var ttsState = null; // { rate, chunks, chunkIdx, paused, label, playlist:{parts,idxs,cur}|null }
   var ttsGen = 0;
   function renderTtsBar() {
-    ['clTts', 'clStTts'].forEach(function (p) { // แถบของบทเรียน + แถบของแท็บตัวบท (เห็นทีละมุมมอง)
+    ['clTts', 'clStTts', 'ldTts'].forEach(function (p) { // แถบของบทเรียน + แถบของแท็บตัวบท (เห็นทีละมุมมอง)
       var controls = $(p + 'Controls');
       if (!controls) return; // อาจสลับหน้าไปแล้ว ไม่มีแถบให้อัปเดต
       if (!ttsState) { controls.style.display = 'none'; return; }
@@ -994,6 +1016,7 @@
   }
   function stopTts() {
     ttsGen++;
+    if (ttsState && ttsState.onPart) ttsState.onPart(-1);
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     ttsState = null;
     renderTtsBar();
@@ -1003,7 +1026,9 @@
     var myGen = ttsGen;
     var text = ttsState.chunks[ttsState.chunkIdx];
     var u = new SpeechSynthesisUtterance(text);
-    var chosen = ttsSelectedVoice(ttsVoicesCache.length ? ttsVoicesCache : window.speechSynthesis.getVoices());
+    var voices = allVoices();
+    var chosen = !/[฀-๿]/.test(text) && /[A-Za-z]/.test(text) ? englishVoice(voices) : null;
+    chosen = chosen || ttsSelectedVoice(voices);
     if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else { u.lang = 'th-TH'; }
     u.rate = ttsState.rate || 1;
     u.onend = function () { if (myGen !== ttsGen) return; ttsAdvance(); };
@@ -1021,6 +1046,7 @@
     ttsState.chunks = splitToSpeechChunks(mdToSpeechText(FIG.strip(p.md)));
     ttsState.chunkIdx = 0;
     ttsState.label = lessonChipLabel(p.title) + ' (' + (pl.cur + 1) + '/' + pl.idxs.length + ')';
+    if (ttsState.onPart) ttsState.onPart(pl.idxs[pl.cur]);
   }
   function ttsAdvance() {
     if (!ttsState) return;
@@ -1065,13 +1091,13 @@
       label: lessonChipLabel(p.title), playlist: null };
     playCurrentChunk();
   }
-  function speakPlaylist(parts, startIdx, rate) {
+  function speakPlaylist(parts, startIdx, rate, onPart) {
     if (!window.speechSynthesis) return;
     stopTts();
     var idxs = [];
     for (var i = (startIdx || 0); i < parts.length; i++) idxs.push(i);
     if (!idxs.length) return;
-    ttsState = { rate: rate || 1, chunks: [], chunkIdx: 0, paused: false, label: '', playlist: { parts: parts, idxs: idxs, cur: 0 } };
+    ttsState = { rate: rate || 1, chunks: [], chunkIdx: 0, paused: false, label: '', playlist: { parts: parts, idxs: idxs, cur: 0 }, onPart: onPart || null };
     loadPlaylistPart();
     playCurrentChunk();
   }
@@ -2411,8 +2437,8 @@
   /* ══════════════════ เอกสารเรียน: ข้อความเต็มของไฟล์ใน R2 ns law (แถว 9z) ══════════════════
      วิชา (subjects[].name = โฟลเดอร์ชั้นแรก) → ไฟล์ → ข้อความทุกหน้าตามลำดับ (คั่นหน้าด้วย \f) แสดงทีละ LD_STEP หน้า
      ข้อความอยู่ในหน่วยความจำของหน้าเท่านั้น (แคชไฟล์ = sw.js tanot-law-v1) · ห้ามย่อ/ตัด — แสดงครบทุกตัวอักษร */
-  var LD_STEP = 30;
-  var ld = { idx: null, state: '', subj: -1, fileId: '', pages: null, shown: 0, seq: 0 };
+  var LD_STEP = 30, LD_FS = [15, 16, 17, 19, 21, 24];
+  var ld = { idx: null, state: '', subj: -1, fileId: '', pages: null, shown: 0, seq: 0, page: 0, obs: null, goAt: 0 };
   function ldFiles() { return ld.idx && ld.idx.subjects[ld.subj] ? ld.idx.subjects[ld.subj].files : []; }
   function ldFileLabel(f, subjName) {
     var name = subjName && f.src.indexOf(subjName + '/') === 0 ? f.src.slice(subjName.length + 1) : f.src;
@@ -2420,6 +2446,16 @@
   }
   function ldStatus(key) {
     liveStatus($('ldStatus'), key ? function () { return T(key); } : function () { return ''; });
+  }
+  // จำตำแหน่งที่อ่านค้างในเครื่องนี้ (tanot:law:ui — local): วิชา (ชื่อ) · ไฟล์ · หน้า · ขนาดตัวอักษร
+  function ldUi() { var u = lawUi().docs; return isPlainObj(u) ? u : {}; }
+  function ldSave(patch) { saveLawUi({ docs: Object.assign(ldUi(), patch) }); }
+  function ldFsIdx() { var i = ldUi().fs; return typeof i === 'number' && LD_FS[i] ? i : 2; }
+  function ldApplyFs() {
+    var i = ldFsIdx();
+    $('ldText').style.setProperty('--ld-fs', LD_FS[i] + 'px');
+    var b = document.querySelectorAll('[data-ldfs]');
+    b[0].disabled = i === 0; b[1].disabled = i === LD_FS.length - 1;
   }
   function ldRenderPicks() {
     var subs = ld.idx ? ld.idx.subjects : [];
@@ -2432,34 +2468,105 @@
     }).join('');
     $('ldSubj').disabled = $('ldFile').disabled = !subs.length;
   }
-  function ldRenderText(append) {
+  function ldRenderBar() {
+    $('ldBar').hidden = !ld.pages;
+    if (!ld.pages) return;
+    $('ldPage').innerHTML = ld.pages.map(function (_, i) {
+      return '<option value="' + (i + 1) + '">' + esc(T('ldPage', { n: i + 1 })) + '</option>';
+    }).join('');
+    $('ldPage').value = String(ld.page || 1);
+    var hasTts = !!window.speechSynthesis;
+    $('ldPlay').hidden = $('ldRate').hidden = !hasTts;
+    if (hasTts) {
+      var n = fillVoiceSelect($('ldVoice'));
+      ldStatus(n || !allVoices().length ? '' : 'noThaiVoice');
+    } else $('ldVoice').hidden = true;
+    ldApplyFs();
+  }
+  function ldPageHtml(i) {
+    var t = ld.pages[i].replace(/^\n+|\s+$/g, '');
+    var play = t && window.speechSynthesis
+      ? '<button class="btn ghost icon sm" type="button" data-ldplay="' + i + '" aria-label="' + esc(T('ldListenPage', { n: i + 1 })) + '">' + icon('play') + '</button>' : '';
+    return '<section class="ld-page" id="ldp-' + (i + 1) + '" data-p="' + (i + 1) + '"><div class="ld-ph"><h3 class="sub-head">' + esc(T('ldPage', { n: i + 1 })) + '</h3>' + play + '</div>' +
+      (t ? '<p class="ld-t">' + esc(t) + '</p>' : '<p class="mini">' + esc(T('ldEmptyPage')) + '</p>') + '</section>';
+  }
+  // until = ต้องแสดงถึงหน้านี้อย่างน้อย (ไปหน้า / กลับมาอ่านต่อ)
+  function ldRenderText(append, until) {
     var box = $('ldText'), more = $('ldMore');
-    if (!ld.pages) { box.innerHTML = ''; more.hidden = true; return; }
+    if (!ld.pages) { box.innerHTML = ''; more.hidden = true; ldWatch(); return; }
     var from = append ? ld.shown : 0;
-    var to = Math.min(ld.pages.length, append ? ld.shown + LD_STEP : Math.max(ld.shown, LD_STEP));
+    var to = Math.min(ld.pages.length, Math.max(append ? ld.shown + LD_STEP : Math.max(ld.shown, LD_STEP), until || 0));
     var html = '';
-    for (var i = from; i < to; i++) {
-      var t = ld.pages[i].replace(/^\n+|\s+$/g, '');
-      html += '<section class="ld-page" id="ldp-' + (i + 1) + '"><h3 class="sub-head">' + esc(T('ldPage', { n: i + 1 })) + '</h3>' +
-        (t ? '<p class="ld-t">' + esc(t) + '</p>' : '<p class="mini">' + esc(T('ldEmptyPage')) + '</p>') + '</section>';
-    }
+    for (var i = from; i < to; i++) html += ldPageHtml(i);
     if (append) box.insertAdjacentHTML('beforeend', html); else box.innerHTML = html;
     ld.shown = to;
     var left = ld.pages.length - to;
     more.hidden = left <= 0;
     more.textContent = left > 0 ? T('ldMore', { n: left }) : '';
+    ldWatch();
   }
-  function ldOpenFile(id) {
-    ld.fileId = id; ld.pages = null; ld.shown = 0;
+  // หน้าที่อยู่บนจอ → ตัวเลือก "ไปหน้า" + จำตำแหน่ง
+  function ldWatch() {
+    if (ld.obs) { ld.obs.disconnect(); ld.obs = null; }
+    if (!ld.pages || typeof IntersectionObserver === 'undefined') return;
+    var timer = 0;
+    ld.obs = new IntersectionObserver(function (ents) {
+      var top = null;
+      ents.forEach(function (e) { if (e.isIntersecting && (!top || e.boundingClientRect.top < top.boundingClientRect.top)) top = e; });
+      // หลังสั่งไปหน้า (เลื่อนอัตโนมัติ) ไม่ให้หน้าข้างเคียงทับเลขที่เลือก — หน้าท้ายไฟล์เลื่อนขึ้นบนสุดไม่ได้
+      if (!top || Date.now() - ld.goAt < 1200) return;
+      ld.page = +top.target.getAttribute('data-p');
+      $('ldPage').value = String(ld.page);
+      clearTimeout(timer);
+      timer = setTimeout(function () { ldSave({ file: ld.fileId, page: ld.page }); }, 600);
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    Array.prototype.forEach.call($('ldText').querySelectorAll('.ld-page'), function (el) { ld.obs.observe(el); });
+  }
+  function ldGo(p, smooth) {
+    if (!ld.pages) return;
+    p = Math.max(1, Math.min(ld.pages.length, p));
+    if (p > ld.shown) ldRenderText(true, p);
+    var el = $('ldp-' + p);
+    ld.goAt = Date.now();
+    if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    ld.page = p;
+    $('ldPage').value = String(p);
+    ldSave({ file: ld.fileId, page: p });
+  }
+  // ฟังต่อเนื่องตั้งแต่หน้า i (ข้ามหน้าว่าง) · หน้าที่กำลังอ่านไฮไลต์ + เลื่อนตาม
+  function ldPlayFrom(i) {
+    if (!ld.pages) return;
+    var parts = [];
+    ld.pages.forEach(function (t, k) {
+      if (k >= i && t.trim()) parts.push({ title: T('ldPage', { n: k + 1 }), md: t, page: k + 1 });
+    });
+    if (!parts.length) return;
+    var v = $('ldVoice').value;
+    if (v) setPreferredTtsVoiceName(v);
+    speakPlaylist(parts, 0, parseFloat($('ldRate').value) || 1, function (k) {
+      Array.prototype.forEach.call($('ldText').querySelectorAll('.ld-page.now'), function (el) { el.classList.remove('now'); });
+      if (k < 0 || !parts[k]) return;
+      ldGo(parts[k].page, true);
+      var el = $('ldp-' + parts[k].page);
+      if (el) el.classList.add('now');
+    });
+  }
+  function ldOpenFile(id, page) {
+    if (ttsState && ttsState.onPart) stopTts();
+    ld.fileId = id; ld.pages = null; ld.shown = 0; ld.page = 0;
     var seq = ++ld.seq;
-    ldRenderText();
+    ldRenderText(); ldRenderBar();
     if (!id) { ldStatus(''); return; }
+    ldSave({ subj: ld.idx.subjects[ld.subj].name, file: id, page: page || 1 });
     ldStatus('lcLoading');
     TanotLawContent.text(id).then(function (t) {
       if (seq !== ld.seq) return;
       ld.pages = String(t).replace(/\r\n?/g, '\n').split('\f');
+      ld.page = Math.min(page || 1, ld.pages.length);
       ldStatus('');
-      ldRenderText();
+      ldRenderText(false, ld.page);
+      ldRenderBar();
+      if (ld.page > 1) ldGo(ld.page);
     }, function () {
       if (seq !== ld.seq) return;
       ldStatus('ldFileError');
@@ -2473,8 +2580,16 @@
     ldStatus('lcLoading');
     TanotLawContent.index().then(function (idx) {
       ld.idx = idx; ld.subj = idx.subjects.length ? 0 : -1; ld.state = 'ok';
+      // กลับไปที่อ่านค้าง (เฉพาะเมื่อไฟล์ยังอยู่ในดัชนี)
+      var u = ldUi(), resume = '';
+      idx.subjects.forEach(function (s, i) {
+        if (s.name !== u.subj) return;
+        ld.subj = i;
+        if (s.files.some(function (f) { return f.id === u.file; })) resume = u.file;
+      });
       ldRenderPicks();
       ldStatus(idx.subjects.length ? '' : 'ldNone');
+      if (resume) { $('ldFile').value = resume; ldOpenFile(resume, +u.page || 1); }
     }, function (e) {
       ld.state = e && e.code === 'none' ? 'none' : (e && e.code === 'off' ? 'off' : '');
       ldRenderPicks();
@@ -2485,8 +2600,28 @@
     $('ldSubj').addEventListener('change', function () { ld.subj = +this.value; ldOpenFile(''); ldRenderPicks(); });
     $('ldFile').addEventListener('change', function () { ldOpenFile(this.value); });
     $('ldMore').addEventListener('click', function () { ldRenderText(true); });
+    $('ldPage').addEventListener('change', function () { ldGo(+this.value); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ldfs]'), function (b) {
+      b.addEventListener('click', function () {
+        var i = Math.max(0, Math.min(LD_FS.length - 1, ldFsIdx() + (+b.getAttribute('data-ldfs'))));
+        ldSave({ fs: i });
+        ldApplyFs();
+      });
+    });
+    $('ldVoice').addEventListener('change', function () { setPreferredTtsVoiceName(this.value); });
+    $('ldPlay').addEventListener('click', function () { ldPlayFrom(Math.max(0, (ld.page || 1) - 1)); });
+    $('ldText').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ldplay]');
+      if (b) ldPlayFrom(+b.getAttribute('data-ldplay'));
+    });
+    if (window.speechSynthesis) {
+      $('ldTtsPauseBtn').addEventListener('click', toggleTtsPause);
+      $('ldTtsStopBtn').addEventListener('click', stopTts);
+      $('ldTtsPrev').addEventListener('click', function () { ttsSkip(-1); });
+      $('ldTtsNext').addEventListener('click', function () { ttsSkip(1); });
+    }
   }
-  function ldLang() { ldRenderPicks(); if (ld.pages) ldRenderText(); }
+  function ldLang() { ldRenderPicks(); if (ld.pages) { ldRenderText(false, ld.page); ldRenderBar(); } }
 
   /* ══════════════════ router (hash → มุมมอง .view) ══════════════════ */
   var VIEW_IDS = { dashboard: 'viewDashboard', goals: 'viewGoals', notes: 'viewNotes', tools: 'viewTools', statutes: 'viewStatutes', docs: 'viewDocs' };

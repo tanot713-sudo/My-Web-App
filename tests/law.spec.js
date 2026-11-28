@@ -703,11 +703,24 @@ test.describe('หน้า: เอกสารเรียน (แถว 9z)', 
       { name: '', files: [{ id: 'file000003', src: 'ทั่วไป.docx', pages: 1, chars: 5, ocr: [] }] },
     ],
   };
-  async function open(page, { lang = 'th', files = true, fail } = {}) {
+  // voices = รายชื่อเสียงจำลอง (speechSynthesis ตัวหลอก: speak ไม่จบเอง · จด {text, voice} ใน window.__spoken)
+  async function open(page, { lang = 'th', files = true, fail, voices } = {}) {
     await page.addInitScript((s) => {
       localStorage.setItem('ome:lang', s.lang);
       if (s.files) window.TANOT_FILES = { enabled: true };
-    }, { lang, files });
+      if (!s.voices) return;
+      window.__spoken = [];
+      const vs = s.voices.map((v) => ({ name: v[0], lang: v[1], localService: true, default: false, voiceURI: v[0] }));
+      const synth = {
+        speaking: false, paused: false, pending: false, onvoiceschanged: null,
+        getVoices: () => vs,
+        speak(u) { this.speaking = true; window.__spoken.push({ text: u.text, voice: u.voice ? u.voice.name : '' }); },
+        cancel() { this.speaking = false; }, pause() { this.paused = true; }, resume() { this.paused = false; },
+        addEventListener() {}, removeEventListener() {},
+      };
+      Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+      window.SpeechSynthesisUtterance = function (t) { this.text = t; this.voice = null; this.rate = 1; this.lang = ''; };
+    }, { lang, files, voices });
     await page.route('**/api/files**', (route) => {
       const u = new URL(route.request().url());
       if (u.searchParams.get('latest') === 'index') return route.fulfill({ json: { id: 'index00001' } });
@@ -774,5 +787,71 @@ test.describe('หน้า: เอกสารเรียน (แถว 9z)', 
     await expect(page.locator('#ldMore')).toHaveText('Show more (5 pages left)');
     await expect(page.locator('#ldFile option').first()).toHaveText('Choose a file');
     await expect(page.locator('a[data-view="docs"]').first()).toHaveText('Study files');
+  });
+
+  const VOICES = [
+    ['Microsoft Premwadee Online (Natural) - Thai (Thailand)', 'th-TH'],
+    ['Microsoft Niwat Online (Natural) - Thai (Thailand)', 'th-TH'],
+    ['Microsoft Aria Online (Natural) - English (United States)', 'en-US'],
+    ['Microsoft Sonia Online (Natural) - English (United Kingdom)', 'en-GB'],
+    ['Google español', 'es-ES'],
+  ];
+
+  test('แถบอ่าน: ขนาดตัวอักษร · ไปหน้า · กลับมาอ่านต่อหลังโหลดใหม่', async ({ page }) => {
+    const errors = await open(page);
+    await expect(page.locator('#ldBar')).toBeHidden();
+    await page.selectOption('#ldFile', 'file000001');
+    await expect(page.locator('#ldBar')).toBeVisible();
+    await expect(page.locator('#ldPage option')).toHaveCount(35);
+    const fs = () => page.locator('#ldText').evaluate((el) => el.style.getPropertyValue('--ld-fs'));
+    await page.click('[data-ldfs="1"]');
+    expect(await fs()).toBe('19px');
+    for (let i = 0; i < 4; i++) await page.locator('[data-ldfs="1"]').click({ force: true });
+    expect(await fs()).toBe('24px');
+    await expect(page.locator('[data-ldfs="1"]')).toBeDisabled();
+    // ไปหน้า 33 (เกินที่แสดงอยู่ 30 หน้า → แสดงเพิ่มให้)
+    await page.selectOption('#ldPage', '33');
+    await expect(page.locator('#ldp-33')).toBeInViewport();
+    await page.waitForFunction(() => (JSON.parse(localStorage.getItem('tanot:law:ui') || '{}').docs || {}).page === 33);
+    await page.reload();
+    await expect(page.locator('#ldFile')).toHaveValue('file000001');
+    await expect(page.locator('#ldPage')).toHaveValue('33');
+    await expect(page.locator('#ldp-33')).toBeInViewport();
+    expect(await fs()).toBe('24px');
+    expect(errors).toEqual([]);
+  });
+
+  test('เสียงอ่าน: เลือกได้เฉพาะเสียงไทย ชื่อสั้น · ฟังจากหน้านี้ ไฮไลต์หน้า · หยุด · อังกฤษล้วนใช้เสียงอังกฤษ', async ({ page }) => {
+    const errors = await open(page, { voices: VOICES });
+    await page.selectOption('#ldFile', 'file000001');
+    await expect(page.locator('#ldVoice option')).toHaveText(['Premwadee', 'Niwat']);
+    await expect(page.locator('#ldVoice')).toBeVisible();
+    await page.selectOption('#ldVoice', 'Microsoft Niwat Online (Natural) - Thai (Thailand)');
+    await page.click('#ldp-3 [data-ldplay]');
+    await expect(page.locator('#ldTtsControls')).toBeVisible();
+    await expect(page.locator('.ld-page.now')).toHaveAttribute('data-p', '3');
+    const spoken = await page.evaluate(() => window.__spoken);
+    expect(spoken[0].text).toContain('ข้อความหน้าที่ 3');
+    expect(spoken[0].voice).toBe('Microsoft Niwat Online (Natural) - Thai (Thailand)');
+    await page.click('#ldTtsNext');
+    await expect(page.locator('.ld-page.now')).toHaveAttribute('data-p', '4');
+    await page.click('#ldTtsStopBtn');
+    await expect(page.locator('#ldTtsControls')).toBeHidden();
+    await expect(page.locator('.ld-page.now')).toHaveCount(0);
+    // ไม่มีเสียงไทยรายการเดียวพอ = ไม่ต้องเลือก (ซ่อน) · ข้อความอังกฤษล้วน = เสียงอังกฤษ
+    await page.route('**/api/files?id=file000003*', (r) => r.fulfill({ body: 'Contract law basics', contentType: 'text/plain; charset=utf-8' }));
+    await page.selectOption('#ldSubj', '1');
+    await page.selectOption('#ldFile', 'file000003');
+    await page.click('#ldPlay');
+    await expect.poll(() => page.evaluate(() => window.__spoken.at(-1))).toEqual({ text: 'Contract law basics', voice: 'Microsoft Aria Online (Natural) - English (United States)' });
+    expect(errors).toEqual([]);
+  });
+
+  test('เสียงอ่าน: เครื่องไม่มีเสียงไทย = บอก ไม่มีตัวเลือกเสียง', async ({ page }) => {
+    await open(page, { voices: VOICES.slice(2) });
+    await page.selectOption('#ldFile', 'file000001');
+    await expect(page.locator('#ldStatus')).toHaveText('เครื่องนี้ไม่มีเสียงอ่านภาษาไทย');
+    await expect(page.locator('#ldVoice')).toBeHidden();
+    await expect(page.locator('#ldPlay')).toBeVisible();
   });
 });

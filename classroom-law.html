@@ -149,9 +149,19 @@ details.lesson > summary button{flex-shrink:0}
 .st-sec [data-star][aria-pressed="true"] .ome-icon{fill:currentColor;color:var(--ome-warn-ink)}
 .st-more{margin-top:var(--ome-sp-3)}
 .cl-page .frow > .ld-pick{flex:1 1 240px}
-.ld-page{padding:12px 0;border-bottom:1px solid var(--ome-border)}
+.ld-bar{align-items:flex-end;gap:var(--ome-sp-2);margin-top:var(--ome-sp-3)}
+.ld-bar .ld-go{flex:0 1 150px;min-width:120px;margin:0}
+.ld-bar .ld-voice{flex:0 1 170px;width:auto;min-width:0}
+.ld-bar .ttsbar-rate{width:auto;flex:0 0 auto}
+.ld-reader{--ld-fs:17px;max-width:46rem}
+.ld-page{padding:var(--ome-sp-4) 0;border-bottom:1px solid var(--ome-border);scroll-margin-top:72px}
 .ld-page:last-child{border-bottom:0}
-.ld-t{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.75}
+.ld-page.now{background:var(--ome-accent-soft);border-radius:var(--ome-radius-md);padding-inline:var(--ome-sp-3)}
+.ld-ph{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)}
+.ld-ph .sub-head{margin:0;font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+.ld-t{margin:var(--ome-sp-2) 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.85;font-size:var(--ld-fs)}
+.ld-player{position:sticky;bottom:calc(var(--ome-sp-3) + env(safe-area-inset-bottom, 0px));z-index:2;background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);padding:var(--ome-sp-2) var(--ome-sp-3);margin-top:var(--ome-sp-3)}
+@media (max-width:700px){.ld-bar .ld-go{flex:1 1 100%}.ld-player{padding-right:72px}}
 
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
@@ -494,9 +504,27 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
       <div class="field ld-pick"><label for="ldFile" data-i18n="cl.ldFile">ไฟล์</label>
         <select class="select" id="ldFile" data-i18n-skip></select></div>
     </div>
+    <div class="toolbar ld-bar" id="ldBar" hidden>
+      <div class="field ld-go"><label for="ldPage" data-i18n="cl.ldGoPage">ไปหน้า</label>
+        <select class="select" id="ldPage"></select></div>
+      <div class="segmented ld-size" role="group" aria-label="ขนาดตัวอักษร" data-i18n-attr="aria-label:cl.ldSize">
+        <button type="button" data-ldfs="-1" aria-label="ตัวเล็กลง" data-i18n-attr="aria-label:cl.ldSmaller"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-down"/></svg></button>
+        <button type="button" data-ldfs="1" aria-label="ตัวใหญ่ขึ้น" data-i18n-attr="aria-label:cl.ldBigger"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-up"/></svg></button>
+      </div>
+      <select class="select ld-voice" id="ldVoice" aria-label="เสียงอ่าน" data-i18n-attr="aria-label:cl.voice" data-i18n-skip hidden></select>
+      <select class="select ttsbar-rate" id="ldRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
+      <button class="btn primary sm" id="ldPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
+    </div>
     <div class="status" id="ldStatus" role="status"></div>
-    <div id="ldText" data-i18n-skip></div>
+    <div id="ldText" class="ld-reader" data-i18n-skip></div>
     <button class="btn ld-more" id="ldMore" type="button" hidden></button>
+    <div class="ttsbar-controls ld-player" id="ldTtsControls" style="display:none">
+      <span class="ttsbar-now" id="ldTtsNow"></span>
+      <button class="btn sm" id="ldTtsPrev" type="button"></button>
+      <button class="btn sm" id="ldTtsPauseBtn" type="button"></button>
+      <button class="btn sm" id="ldTtsNext" type="button"></button>
+      <button class="btn sm" id="ldTtsStopBtn" type="button"></button>
+    </div>
   </div>
 </div>
 
