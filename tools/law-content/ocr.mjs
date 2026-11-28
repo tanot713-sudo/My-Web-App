@@ -109,6 +109,13 @@ for (const f of files) for (const p of f.targets) {
 }
 const allPages = files.reduce((s, f) => s + f.targets.length, 0);
 const nulCount = files.reduce((s, f) => s + f.nul, 0);
+// --targets <ไฟล์.json> = เขียนรายการหน้าที่ยังไม่มีผล Claude ให้ ocr-openthai.py แล้วจบ (ไม่เรียกเครือข่าย ไม่ต้องมีคีย์)
+if (args.targets) {
+  const list = todo.map((t) => ({ src: t.f.src, sha16: t.f.sha256.slice(0, 16), kind: t.f.kind, page: t.page, nul: !(state[t.f.sha256]?.ocr || []).includes(t.page) && t.f.kind === 'pdf' }));
+  fs.writeFileSync(args.targets, JSON.stringify(list));
+  process.stdout.write(`เขียน ${list.length} หน้า → ${args.targets}\n`);
+  process.exit(0);
+}
 process.stdout.write(`หน้าที่ต้อง OCR ${allPages} (หน้าว่าง ${allPages - nulCount} · glyph เพี้ยน ${nulCount}) · มีผลแล้ว/กำลังทำ ${allPages - todo.length} · ต้องส่ง ${todo.length}${LIMIT < Infinity ? ' (ส่งแค่ ' + Math.min(LIMIT, todo.length) + ')' : ''}\n`);
 
 // ── สร้างคำขอทีละหน้า: PDF = แยกเป็นไฟล์หน้าเดียวด้วย pdf-lib (ไม่แปลงเป็นรูป — Claude เห็นทั้งภาพและเลเยอร์ข้อความของหน้า) · รูป = ส่งตามเดิม ──

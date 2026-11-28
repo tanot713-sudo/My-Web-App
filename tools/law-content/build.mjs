@@ -84,10 +84,16 @@ saveState();
 let ocrFiles = 0, ocrPagesIn = 0;
 for (const e of entries) {
   if (e.err || (e.kind !== 'pdf' && e.kind !== 'image')) continue;
-  const dir = path.join(OUT, 'ocr', e.sha256.slice(0, 16));
-  if (!fs.existsSync(dir)) continue;
+  // ผล Claude (ocr/) ก่อน แล้วค่อยผล OpenThai OCR (ocr-openthai/) สำหรับหน้าที่ Claude ยังไม่ได้ทำ
   const got = {};
-  for (const f of fs.readdirSync(dir)) { const m = /^(\d+)\.txt$/.exec(f); if (m) got[+m[1]] = fs.readFileSync(path.join(dir, f), 'utf8'); }
+  for (const sub of ['ocr', 'ocr-openthai']) {
+    const dir = path.join(OUT, sub, e.sha256.slice(0, 16));
+    if (!fs.existsSync(dir)) continue;
+    for (const f of fs.readdirSync(dir)) {
+      const m = /^(\d+)\.txt$/.exec(f);
+      if (m && !(+m[1] in got)) got[+m[1]] = fs.readFileSync(path.join(dir, f), 'utf8');
+    }
+  }
   const done = Object.keys(got).map(Number);
   if (!done.length) continue;
   const out = e.out || outName(e.sha256);
