@@ -96,3 +96,25 @@ test('หน้า: วิชาที่ลบเนื้อหาแล้ว
   await expect(page.locator('#clLessonBody')).toContainText('ยังไม่มีเนื้อหาสรุป');
   await expect(page.locator('#bpNoteSubj')).toHaveValue('ป.พ.พ.');
 });
+
+// ── ชื่อหัวข้อข้อสอบมาจาก topics ของชุดวิชานั้นเอง (หลายวิชาไม่ปนกัน) · ไม่มีชื่อ = "หัวข้อ n"
+test('หน้า: ชื่อหัวข้อข้อสอบแยกตามวิชา', async ({ page }) => {
+  const idx = { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crsN0001' }, vipaeng: { summary: 'crsV0001' } }, subjects: [] };
+  const mk = (sid, label) => ({ v: 1, subject: sid, kind: 'summary', topics: { 1: label }, drill: [],
+    exam: [{ topic: 1, q: 'คำถามทดสอบ ' + sid, a: 'คำตอบ' }, { topic: 2, q: 'คำถามสอง ' + sid, a: 'คำตอบ' }],
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ข้อความ' }] } });
+  const files = { idx00001: idx, crsN0001: mk('nitikam', 'หัวข้อทดสอบหนึ่ง'), crsV0001: mk('vipaeng', 'หัวข้อทดสอบสอง') };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html#course-vipaeng');
+  const hd = page.locator('#clExamBody .exgroup-hd');
+  await expect(hd.first()).toHaveText('หัวข้อทดสอบสอง');
+  await expect(hd.nth(1)).toHaveText('หัวข้อ 2');
+  await page.goto('/classroom-law.html#course-nitikam');
+  await expect(hd.first()).toHaveText('หัวข้อทดสอบหนึ่ง');
+});

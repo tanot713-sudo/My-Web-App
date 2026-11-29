@@ -521,7 +521,9 @@
   /* ══════════════════ รายวิชากฎหมาย (เนื้อหาจากการเรียนจริงของผู้ใช้ — แยกจาก "วิชาที่ใช้สอบจริง" ด้านบน)
      ใช้ renderLessonContent()/renderExamQuestions() ชุดเดียวกัน เพราะรับแค่ object ที่มี .id/.label/.full */
   var COURSE_SUBJECTS = [
-    { id: 'nitikam', label: 'นิติกรรมสัญญา', full: 'กฎหมายลักษณะนิติกรรมและสัญญา (น.101)' }
+    { id: 'nitikam', label: 'นิติกรรมสัญญา', full: 'กฎหมายลักษณะนิติกรรมและสัญญา (น.101)' },
+    { id: 'vipaeng', label: 'วิ.แพ่ง', full: 'กฎหมายวิธีพิจารณาความแพ่ง (น.207 / น.280)' },
+    { id: 'lawyer474', label: 'วิชาชีพทนายความ', full: 'วิชาชีพให้คำปรึกษาด้านกฎหมายและทนายความ (น.474)' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -631,7 +633,7 @@
       LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind };
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;
-      if (sid === 'nitikam') Object.keys(c.topics).forEach(function (k) { NITIKAM_TOPIC_LABEL[k] = c.topics[k]; });
+      COURSE_TOPIC_LABEL[sid] = c.topics;
       courseState[sid] = 'ok';
     }, function (e) {
       courseState[sid] = e && (e.code === 'off' || e.code === 'none') ? e.code : 'error';
@@ -1115,10 +1117,10 @@
     playCurrentChunk();
   }
 
-  var NITIKAM_TOPIC_LABEL = {}; // เลขหัวข้อ → ชื่อ (จากชุดวิชาใน R2: topics)
+  var COURSE_TOPIC_LABEL = {}; // วิชา → { เลขหัวข้อ → ชื่อ } (จากชุดวิชาใน R2: topics)
   var EXAM_QUESTIONS = {};
-  function examTopicLabel(t) {
-    return NITIKAM_TOPIC_LABEL[t] || (T('topicN') + t);
+  function examTopicLabel(sid, t) {
+    return (COURSE_TOPIC_LABEL[sid] || {})[t] || (T('topicN') + t);
   }
   function renderExamQuestions(subject) {
     var card = $('clExamCard'), body = $('clExamBody');
@@ -1144,7 +1146,7 @@
     var searchHtml = '<div class="exsearch">' +
       '<input type="text" class="input" id="exqSearch" aria-label="' + esc(T('exSearchPh')) + '" placeholder="' + esc(T('exSearchPh')) + '">' +
       (hasTopics ? '<select class="select" id="exqTopicFilter" aria-label="' + esc(T('allTopics')) + '"><option value="">' + esc(T('allTopics')) + '</option>' +
-        topicSet.map(function (t) { return '<option value="' + t + '" data-i18n-skip>' + esc(examTopicLabel(t)) + '</option>'; }).join('') +
+        topicSet.map(function (t) { return '<option value="' + t + '" data-i18n-skip>' + esc(examTopicLabel(subject.id, t)) + '</option>'; }).join('') +
         '</select>' : '') +
       '</div>';
 
@@ -1163,7 +1165,7 @@
       listHtml = topicSet.map(function (t) {
         var idxs = [];
         list.forEach(function (it, i) { if (it.topic === t) idxs.push(i); });
-        return '<div class="exgroup-hd" data-i18n-skip data-exgrp="' + t + '">' + esc(examTopicLabel(t)) + '</div>' +
+        return '<div class="exgroup-hd" data-i18n-skip data-exgrp="' + t + '">' + esc(examTopicLabel(subject.id, t)) + '</div>' +
           idxs.map(function (i) { return renderItem(list[i], i); }).join('');
       }).join('');
     } else {
