@@ -92,6 +92,7 @@
     { key: 'tanot:law:cards', kind: 'sync', mode: 'list', idField: 'id' },     // การ์ดมาตรา/ฎีกา + ฟิลด์ FSRS
     { key: 'tanot:law:deka', kind: 'sync', mode: 'list', idField: 'id' },      // ฎีกาที่เพิ่มเอง (ข้อความเต็ม)
     { key: 'tanot:law:track', kind: 'sync' },                                  // {v, exam, newPerDay}
+    { key: 'tanot:law:writedraft', kind: 'sync', mode: 'map' },                // ร่างสอบเขียน '<วิชา>|<โจทย์>|<ข้อ>' → ข้อความ
     { key: 'tanot:law:ui', kind: 'local' },
     { key: 'tanot:law:content', kind: 'cache' },                              // {v, id, at} — id ดัชนีเนื้อหาส่วนตัวใน R2 ns law ล่าสุด (แถว 9h; ใช้ตอนออฟไลน์)
     { key: 'tanot:health:vitals', kind: 'sync', mode: 'list', idField: 'id' },

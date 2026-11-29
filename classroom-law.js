@@ -223,6 +223,11 @@
       mockStart: 'เริ่มทำข้อสอบจำลอง',
       drillTitle: 'ฝึกจำเลขมาตรา (Drill)',
       drillStart: 'เริ่ม Drill',
+      writeTitle: 'ฝึกสอบเขียน',
+      writePick: 'โจทย์',
+      writePts: '{n} คะแนน',
+      writeDraft: 'คำตอบของคุณ',
+      writeAns: 'แนวคำตอบ',
       notebook: 'สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)',
       subjCat: 'วิชา/หมวด',
       subjPh: 'เช่น ป.พ.พ. บรรพ 1',
@@ -457,6 +462,11 @@
       mockStart: 'Start mock exam',
       drillTitle: 'Section number drill',
       drillStart: 'Start drill',
+      writeTitle: 'Written exam practice',
+      writePick: 'Exercise',
+      writePts: '{n} points',
+      writeDraft: 'Your answer',
+      writeAns: 'Model answer',
       notebook: 'Notebook + flashcards (spaced review)',
       subjCat: 'Subject / category',
       subjPh: 'e.g. Civil Code, Book 1',
@@ -633,6 +643,7 @@
       LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind };
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;
+      WRITE_TASKS[sid] = c.write || [];
       COURSE_TOPIC_LABEL[sid] = c.topics;
       courseState[sid] = 'ok';
     }, function (e) {
@@ -644,6 +655,7 @@
         renderExamQuestions(cur);
         if (!mockState) renderMockCard(cur);
         if (!drillState) renderDrillCard(cur);
+        renderWriteCard(cur);
       }
       if ($('clRefSearch') && $('clRefSearch').value) renderRefSearchResults($('clRefSearch').value);
     });
@@ -1295,6 +1307,68 @@
     logActivity('mockexam');
     mockState = null;
     $('clMockAgain').addEventListener('click', function () { $('clMockArea').innerHTML = ''; $('clMockSetup').style.display = ''; });
+  }
+
+  /* ══════════════════ ฝึกสอบเขียน — ร่างคำฟ้อง/คำร้อง/หนังสือ จากชุดวิชาใน R2 (write) ══════════════════
+     ร่างคำตอบ = tanot:law:writedraft (sync map '<วิชา>|<โจทย์>|<ข้อ>' → ข้อความ; ว่าง = ลบ) เขียนด้วย TanotData.update */
+  var WRITE_TASKS = {};
+  var WRITE_DRAFT_KEY = 'tanot:law:writedraft';
+  var writeSel = {}; // sid → id โจทย์ที่เลือก (หน่วยความจำ)
+  var writeTimers = {};
+  function readWriteDrafts() {
+    var m = window.TanotData ? TanotData.read(WRITE_DRAFT_KEY, {}) : {};
+    return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+  }
+  function saveWriteDraft(key, text) {
+    clearTimeout(writeTimers[key]);
+    writeTimers[key] = setTimeout(function () {
+      delete writeTimers[key];
+      if (!window.TanotData) return;
+      TanotData.update(WRITE_DRAFT_KEY, function (m) {
+        m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+        if (text) m[key] = text; else delete m[key];
+        return m;
+      });
+    }, 400);
+  }
+  function renderWriteCard(subject) {
+    var card = $('clWriteCard');
+    if (!card) return;
+    var list = subject && WRITE_TASKS[subject.id];
+    if (!list || !list.length) { card.style.display = 'none'; return; }
+    card.style.display = '';
+    var sid = subject.id;
+    var cur = list.filter(function (w) { return w.id === writeSel[sid]; })[0] || list[0];
+    writeSel[sid] = cur.id;
+    var groups = [];
+    list.forEach(function (w) {
+      var g = groups.filter(function (x) { return x.name === w.group; })[0];
+      if (!g) groups.push(g = { name: w.group, items: [] });
+      g.items.push(w);
+    });
+    $('clWriteSel').innerHTML = groups.map(function (g) {
+      var opts = g.items.map(function (w) { return '<option value="' + esc(w.id) + '"' + (w.id === cur.id ? ' selected' : '') + '>' + esc(w.title) + '</option>'; }).join('');
+      return g.name ? '<optgroup label="' + esc(g.name) + '">' + opts + '</optgroup>' : opts;
+    }).join('');
+    var drafts = readWriteDrafts();
+    $('clWriteArea').innerHTML = '<div class="wr-facts" data-i18n-skip>' + esc(cur.facts) + '</div>' +
+      cur.tasks.map(function (t, i) {
+        var key = sid + '|' + cur.id + '|' + i;
+        return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
+          '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>' +
+          '<details class="disclosure"><summary>' + esc(T('writeAns')) + '</summary><div class="disclosure-body wr-ans" data-i18n-skip>' + esc(t.answer) + '</div></details></div>';
+      }).join('');
+  }
+  function bindWrite() {
+    $('clWriteSel').addEventListener('change', function () {
+      if (!currentSubjectFilter) return;
+      writeSel[currentSubjectFilter.id] = this.value;
+      renderWriteCard(currentSubjectFilter);
+    });
+    $('clWriteArea').addEventListener('input', function (e) {
+      var k = e.target.getAttribute && e.target.getAttribute('data-wkey');
+      if (k) saveWriteDraft(k, e.target.value);
+    });
   }
 
   /* ══════════════════ ฝึกจำเลขมาตรา (drill สั้นๆ) — โจทย์สั้น ทายมาตรา ให้คะแนนตัวเอง (ชุดโจทย์จากชุดวิชาใน R2: drill) ══════════════════ */
@@ -2938,6 +3012,7 @@
       renderMockCard(subject);
       stopDrill();
       renderDrillCard(subject);
+      renderWriteCard(subject);
       renderNoteList();
       renderReviewCount();
       renderWritingHistory();
@@ -3114,6 +3189,7 @@
     bindStatutes();
     bindDocs();
     bindLessons();
+    bindWrite();
 
     renderSubjectNav();
     document.title = T('pageTitle');
@@ -3126,6 +3202,7 @@
       renderExamQuestions(currentSubjectFilter);
       if (mockState && mockState.list) renderMockQuestion();
       if (drillState) renderDrillQuestion();
+      renderWriteCard(currentSubjectFilter);
       renderNoteList();
       renderReviewCount();
       if (reviewQueue.length && reviewIdx < reviewQueue.length) renderReviewCard();

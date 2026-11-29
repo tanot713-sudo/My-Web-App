@@ -86,6 +86,10 @@ details.lesson > summary button{flex-shrink:0}
 .drill-why{font-size:var(--ome-fs-xs);color:var(--ome-text-2);display:none}
 .drill-card.show :is(.drill-ans,.drill-why){display:block}
 .drill-progress{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:10px}
+.wr-facts,.wr-ans{white-space:pre-wrap;line-height:1.7}
+.wr-facts{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px;margin-top:var(--ome-sp-3)}
+.wr-task{margin-top:var(--ome-sp-4)}
+.wr-task h3{font-size:var(--ome-fs-base);margin:0 0 6px}
 .drill-score{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong)}
 .refres-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
 .refres-item:last-child{border-bottom:0}
@@ -392,6 +396,12 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <h2 data-i18n="cl.drillTitle">ฝึกจำเลขมาตรา (Drill)</h2>
     <div><button class="btn primary sm" id="clDrillStart" type="button" data-i18n="cl.drillStart">เริ่ม Drill</button></div>
     <div id="clDrillArea"></div>
+  </div>
+
+  <div class="card" id="clWriteCard" style="display:none">
+    <h2 data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
+    <div class="field"><label for="clWriteSel" data-i18n="cl.writePick">โจทย์</label><select class="select" id="clWriteSel" data-i18n-skip></select></div>
+    <div id="clWriteArea"></div>
   </div>
 
   <div class="card">

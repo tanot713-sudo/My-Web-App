@@ -1,0 +1,80 @@
+// ฝึกสอบเขียน (ห้องเรียนกฎหมาย): LawCalc.cleanCourse รับ write + การ์ดในหน้า + ร่างคำตอบใน tanot:law:writedraft
+// ข้อความทั้งหมดแต่งขึ้นสำหรับเทสต์ (เนื้อหาจริงอยู่ใน R2 เท่านั้น)
+const { test, expect } = require('@playwright/test');
+const L = require('../law-calc.js');
+
+const BASE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, exam: [], drill: [], lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ข้อความ' }] } };
+const WRITE = [
+  { id: 'ex-one', group: 'กลุ่มหนึ่ง', title: 'โจทย์หนึ่ง', facts: 'ข้อเท็จจริงสมมุติ\nบรรทัดสอง', tasks: [{ title: 'ร่างคำฟ้อง', points: 10, answer: 'แนวคำตอบสมมุติ ก' }, { title: 'ร่างคำขอ', answer: 'แนวคำตอบสมมุติ ข' }] },
+  { id: 'ex-two', group: 'กลุ่มสอง', title: 'โจทย์สอง', facts: 'ข้อเท็จจริงที่สอง', tasks: [{ title: 'ร่างคำร้อง', answer: 'แนวคำตอบสมมุติ ค' }] }
+];
+
+test('cleanCourse: write ผ่านครบไม่ตัดข้อความ + ทิ้งรายการผิดรูปแบบ', () => {
+  const long = 'ก'.repeat(20000);
+  const c = L.cleanCourse(Object.assign({}, BASE, { write: [
+    WRITE[0],
+    { id: 'Bad ID', title: 'x', facts: 'y', tasks: [{ title: 'a', answer: 'b' }] },
+    { id: 'ex-one', title: 'ซ้ำ', facts: 'y', tasks: [{ title: 'a', answer: 'b' }] },
+    { id: 'no-task', title: 'x', facts: 'y', tasks: [{ title: '', answer: 'b' }] },
+    { id: 'long', title: 'ยาว', facts: long, tasks: [{ title: 't', points: -3, answer: long, evil: 1 }] },
+    null
+  ] }), 'nitikam');
+  expect(c.write.map((w) => w.id)).toEqual(['ex-one', 'long']);
+  expect(c.write[0]).toEqual(WRITE[0]);
+  expect(c.write[1]).toEqual({ id: 'long', group: '', title: 'ยาว', facts: long, tasks: [{ title: 't', answer: long }] });
+  expect(L.cleanCourse(BASE, 'nitikam').write).toEqual([]);
+});
+
+async function open(page, write) {
+  const files = { idx00001: { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] }, crs00001: Object.assign({}, BASE, write ? { write } : {}) };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; if (!localStorage.getItem('ome:lang')) localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html#course-nitikam');
+  await page.waitForSelector('details.lesson');
+}
+
+test('หน้า: ไม่มี write = ไม่มีการ์ดสอบเขียน', async ({ page }) => {
+  await open(page, null);
+  await expect(page.locator('#clWriteCard')).toBeHidden();
+});
+
+test('หน้า: เลือกโจทย์ เขียนร่าง → เก็บใน tanot:law:writedraft, เปิดใหม่ยังอยู่, ลบหมด = ลบคีย์ย่อย', async ({ page }) => {
+  await open(page, WRITE);
+  const card = page.locator('#clWriteCard');
+  await expect(card).toBeVisible();
+  await expect(page.locator('#clWriteSel optgroup')).toHaveCount(2);
+  await expect(card.locator('.wr-facts')).toHaveText('ข้อเท็จจริงสมมุติ\nบรรทัดสอง');
+  await expect(card.locator('.wr-task')).toHaveCount(2);
+  await expect(card.locator('.wr-task').first()).toContainText('10 คะแนน');
+  const ans = card.locator('.wr-ans').first();
+  await expect(ans).toBeHidden();
+  await card.locator('details.disclosure summary').first().click();
+  await expect(ans).toHaveText('แนวคำตอบสมมุติ ก');
+
+  await card.locator('textarea').nth(1).fill('ร่างของฉัน');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:writedraft') || '{}'))).toEqual({ 'nitikam|ex-one|1': 'ร่างของฉัน' });
+
+  await page.locator('#clWriteSel').selectOption('ex-two');
+  await expect(card.locator('.wr-facts')).toHaveText('ข้อเท็จจริงที่สอง');
+  await expect(card.locator('textarea')).toHaveCount(1);
+  await expect(card.locator('textarea')).toHaveValue('');
+
+  await page.reload(); await page.waitForSelector('details.lesson');
+  await expect(card.locator('textarea').nth(1)).toHaveValue('ร่างของฉัน');
+  await card.locator('textarea').nth(1).fill('');
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:writedraft') || '{}'))).toEqual({});
+});
+
+test('หน้า: ภาษาอังกฤษ — หัวการ์ด/ป้ายเป็นอังกฤษ ข้อความโจทย์คงเดิม', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
+  await open(page, WRITE);
+  const card = page.locator('#clWriteCard');
+  await expect(card.locator('h2')).toHaveText('Written exam practice');
+  await expect(card.locator('.wr-task').first()).toContainText('10 points');
+  await expect(card.locator('details.disclosure summary').first()).toHaveText('Model answer');
+});

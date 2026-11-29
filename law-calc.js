@@ -497,7 +497,8 @@
      ดัชนี (index.json.gz, ref 'index'): { v:1, at, courses:{ <sid>: { summary?: id, full?: id } },
                                        subjects:[{ name, files:[{ id, src, pages, chars, ocr:[หน้า] }] }] }
      ชุดวิชา (<sid>.json.gz): { v:1, subject, kind:'summary'|'full', lesson:{ groups:[{label,count}], parts:[{title,md}] },
-                              topics:{ เลขหัวข้อ: ชื่อ }, exam:[{ topic?, q, a }], drill:[{ scenario, answer, why }] } */
+                              topics:{ เลขหัวข้อ: ชื่อ }, exam:[{ topic?, q, a }], drill:[{ scenario, answer, why }],
+                              write?:[{ id, group, title, facts, tasks:[{ title, points?, answer }] }] } (สอบเขียน) */
   var FILE_ID_RE = /^[A-Za-z0-9_-]{8,64}$/, SID_RE = /^[a-z][a-z0-9-]{0,31}$/;
   function str(v) { return typeof v === 'string' ? v : ''; }
   function nat(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? Math.floor(v) : 0; }
@@ -542,7 +543,19 @@
     });
     var drill = (Array.isArray(raw.drill) ? raw.drill : []).filter(function (d) { return d && str(d.scenario) && str(d.answer); })
       .map(function (d) { return { scenario: d.scenario, answer: d.answer, why: str(d.why) }; });
-    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill };
+    var seen = {};
+    var write = (Array.isArray(raw.write) ? raw.write : []).map(function (w) {
+      if (!w || !/^[a-z0-9-]{1,40}$/.test(str(w.id)) || seen[w.id] || !str(w.title) || !str(w.facts)) return null;
+      var tasks = (Array.isArray(w.tasks) ? w.tasks : []).filter(function (t) { return t && str(t.title) && str(t.answer); }).map(function (t) {
+        var o = { title: t.title, answer: t.answer };
+        if (nat(t.points) > 0) o.points = nat(t.points);
+        return o;
+      });
+      if (!tasks.length) return null;
+      seen[w.id] = 1;
+      return { id: w.id, group: str(w.group), title: w.title, facts: w.facts, tasks: tasks };
+    }).filter(Boolean);
+    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write };
   }
 
   /* บทเรียนตามหัวข้อ (ด่าน A — tools/law-content/lessons.mjs) — ทิ้งทั้งรายการที่รูปแบบผิด ไม่ตัดข้อความ
