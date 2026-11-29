@@ -513,12 +513,14 @@
       if (o.summary || o.full) courses[sid] = o;
     });
     var subjects = (Array.isArray(raw.subjects) ? raw.subjects : []).filter(function (s) { return s && typeof s === 'object'; }).map(function (s) {
-      return {
+      var o = {
         name: str(s.name),
         files: (Array.isArray(s.files) ? s.files : []).filter(function (f) { return f && FILE_ID_RE.test(str(f.id)) && str(f.src); }).map(function (f) {
           return { id: f.id, src: f.src, pages: nat(f.pages), chars: nat(f.chars), ocr: (Array.isArray(f.ocr) ? f.ocr : []).filter(function (n) { return nat(n) > 0; }) };
         })
       };
+      if (FILE_ID_RE.test(str(s.outline))) o.outline = s.outline; // โครงบทเรียนของวิชา (ด่าน A)
+      return o;
     }).filter(function (s) { return s.files.length; });
     return { v: 1, at: str(raw.at), courses: courses, subjects: subjects };
   }
@@ -543,8 +545,55 @@
     return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill };
   }
 
+  /* บทเรียนตามหัวข้อ (ด่าน A — tools/law-content/lessons.mjs) — ทิ้งทั้งรายการที่รูปแบบผิด ไม่ตัดข้อความ
+     โครงวิชา (outline.json.gz, subjects[].outline): { v:1, subject, files:[{ id (บทเรียน), k (sha16 ต้นฉบับ), text (ข้อความรายหน้า), src, ch:[{ t, tp:[[id, t, p, c]] }] }] }
+     บทเรียนต่อไฟล์ (<sha16>.lesson.json.gz): { v:1, pn:{ หน้า: เลขที่พิมพ์ }, chapters:[{ t, topics:[{ id, t, p, c?, paras:[{ t, p }] }] }] } */
+  var TOPIC_ID_RE = /^[a-z0-9-]{1,32}$/;
+  function cleanOutline(raw, subject) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1 || str(raw.subject) !== subject) return null;
+    var files = (Array.isArray(raw.files) ? raw.files : []).filter(function (f) { return f && FILE_ID_RE.test(str(f.id)) && str(f.src) && Array.isArray(f.ch); }).map(function (f) {
+      var seen = {};
+      var ch = f.ch.filter(function (c) { return c && typeof c === 'object' && Array.isArray(c.tp); }).map(function (c) {
+        return {
+          t: str(c.t),
+          tp: c.tp.filter(function (t) {
+            if (!Array.isArray(t) || !TOPIC_ID_RE.test(str(t[0])) || seen[t[0]] || nat(t[2]) < 1) return false;
+            seen[t[0]] = 1;
+            return true;
+          }).map(function (t) { return { id: t[0], t: str(t[1]), p: nat(t[2]), c: t[3] === 1 ? 1 : 0 }; })
+        };
+      }).filter(function (c) { return c.tp.length; });
+      return { id: f.id, k: /^[0-9a-f]{16}$/.test(str(f.k)) ? f.k : '', text: FILE_ID_RE.test(str(f.text)) ? f.text : '', src: f.src, ch: ch };
+    }).filter(function (f) { return f.ch.length; });
+    return files.length ? { v: 1, subject: subject, files: files } : null;
+  }
+  function cleanLesson(raw) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.chapters)) return null;
+    var pn = {};
+    if (raw.pn && typeof raw.pn === 'object' && !Array.isArray(raw.pn)) Object.keys(raw.pn).forEach(function (k) {
+      if (/^[1-9]\d{0,4}$/.test(k) && /^[0-9๐-๙]{1,4}$/.test(str(raw.pn[k]))) pn[k] = raw.pn[k];
+    });
+    var seen = {};
+    var chapters = raw.chapters.filter(function (c) { return c && typeof c === 'object' && Array.isArray(c.topics); }).map(function (c) {
+      return {
+        t: str(c.t),
+        topics: c.topics.filter(function (t) {
+          if (!t || typeof t !== 'object' || !TOPIC_ID_RE.test(str(t.id)) || seen[t.id] || nat(t.p) < 1 || !Array.isArray(t.paras)) return false;
+          seen[t.id] = 1;
+          return true;
+        }).map(function (t) {
+          return {
+            id: t.id, t: str(t.t), p: nat(t.p), c: t.c === 1 ? 1 : 0,
+            paras: t.paras.filter(function (p) { return p && str(p.t) && nat(p.p) > 0; }).map(function (p) { return { t: p.t, p: nat(p.p) }; })
+          };
+        })
+      };
+    });
+    return { v: 1, pn: pn, chapters: chapters };
+  }
+
   return {
-    cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse,
+    cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
     packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,

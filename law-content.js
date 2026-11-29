@@ -40,9 +40,18 @@
     if (typeof caches === 'undefined') return;
     var keep = {}; keep[indexId] = 1;
     Object.keys(idx.courses).forEach(function (s) { var c = idx.courses[s]; if (c.summary) keep[c.summary] = 1; if (c.full) keep[c.full] = 1; });
-    idx.subjects.forEach(function (s) { s.files.forEach(function (f) { keep[f.id] = 1; }); });
+    var outs = [];
+    idx.subjects.forEach(function (s) { s.files.forEach(function (f) { keep[f.id] = 1; }); if (s.outline) { keep[s.outline] = 1; outs.push(s); } });
     caches.open(CACHE_NAME).then(function (c) {
-      return c.keys().then(function (reqs) {
+      // บทเรียนที่โครงวิชา (ในแคช) ยังอ้างถึง — ไม่ลบ ไม่งั้นอ่านออฟไลน์ไม่ได้หลังอัปโหลดดัชนีใหม่
+      return Promise.all(outs.map(function (s) {
+        return c.match('/api/files?id=' + encodeURIComponent(s.outline) + '&law=1').then(function (r) {
+          return r ? r.arrayBuffer().then(gunzipText).then(function (t) {
+            var o = L.cleanOutline(JSON.parse(t), s.name);
+            if (o) o.files.forEach(function (f) { keep[f.id] = 1; });
+          }) : null;
+        }).catch(function () {});
+      })).then(function () { return c.keys(); }).then(function (reqs) {
         reqs.forEach(function (q) { var id = new URL(q.url).searchParams.get('id'); if (id && !keep[id]) c.delete(q); });
       });
     }).catch(function () {});
@@ -88,5 +97,33 @@
     }
     return courses[sid];
   }
-  window.TanotLawContent = { enabled: enabled, index: index, course: course, text: file };
+  // บทเรียนตามหัวข้อ (ด่าน A): outline(ชื่อวิชา) → โครงวิชาที่ผ่าน LawCalc.cleanOutline · lesson(id) → บทเรียนของไฟล์ที่ผ่าน cleanLesson
+  var outlines = {}, lessons = {};
+  function outline(name) {
+    if (!outlines[name]) {
+      outlines[name] = index().then(function (idx) {
+        var s = idx.subjects.filter(function (x) { return x.name === name; })[0];
+        if (!s || !s.outline) throw err('none');
+        return json(s.outline).then(function (raw) {
+          var out = L.cleanOutline(raw, name);
+          if (!out) throw err('bad');
+          return out;
+        });
+      });
+      outlines[name].catch(function () { delete outlines[name]; });
+    }
+    return outlines[name];
+  }
+  function lesson(id) {
+    if (!lessons[id]) {
+      lessons[id] = json(id).then(function (raw) {
+        var out = L.cleanLesson(raw);
+        if (!out) throw err('bad');
+        return out;
+      });
+      lessons[id].catch(function () { delete lessons[id]; });
+    }
+    return lessons[id];
+  }
+  window.TanotLawContent = { enabled: enabled, index: index, course: course, text: file, outline: outline, lesson: lesson };
 })();

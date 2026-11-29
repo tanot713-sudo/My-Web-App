@@ -74,7 +74,7 @@ export function outName(sha256) { return String(sha256).slice(0, 16) + '.txt.gz'
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 /* ดัชนีเนื้อหาส่วนตัว (ไฟล์ index.json.gz ใน R2 ns law ref 'index') — รูปแบบเดียวกับที่ LawCalc.cleanContentIndex รับ
    manifest: [{ src, out, pages, chars, ocr }] · ids: { out → id ใน R2 } · courses: { sid → { summary?: id, full?: id } } */
-export function buildIndex(manifest, ids, courses, at) {
+export function buildIndex(manifest, ids, courses, at, outlines) {
   const subj = new Map();
   for (const m of manifest) {
     const id = ids[m.out];
@@ -83,7 +83,12 @@ export function buildIndex(manifest, ids, courses, at) {
     if (!subj.has(name)) subj.set(name, []);
     subj.get(name).push({ id, src: m.src, pages: m.pages, chars: m.chars, ocr: m.ocr || [] });
   }
-  const subjects = [...subj.keys()].sort().map((name) => ({ name, files: subj.get(name) }));
+  const subjects = [...subj.keys()].sort().map((name) => {
+    const o = { name, files: subj.get(name) };
+    const ol = outlines && Object.prototype.hasOwnProperty.call(outlines, name) ? outlines[name] : '';
+    if (ID_RE.test(ol || '')) o.outline = ol; // โครงบทเรียนของวิชา (ด่าน A — lessons.mjs)
+    return o;
+  });
   const cs = {};
   for (const sid of Object.keys(courses || {}).sort()) {
     const c = courses[sid] || {};
@@ -190,4 +195,234 @@ export function toneStats(text) {
 export function toneSuspect(s, { minCons = 80, minTone = 0.07, maxBad = 2 } = {}) {
   if (s.cons < minCons) return false; // ข้อความไทยน้อย (สไลด์/ภาพ/อังกฤษ) ตัดสินจากสถิตินี้ไม่ได้
   return s.tone < minTone || s.bad > maxBad;
+}
+
+// ── ด่าน A: ข้อความรายหน้า → บทเรียน บท → หัวข้อ → ย่อหน้า (known-answer ใน tests/law-lesson.spec.js) ──
+// ห้ามย่อ: ทุกตัวอักษรที่ไม่ใช่ช่องว่างอยู่ในผลครบ ยกเว้นส่วนที่ซ้ำ 100% (นับใน stats.dup) — ตรวจด้วย verifyLesson
+//   ซ้ำ 100% = บรรทัดหัว/ท้ายกระดาษที่เหมือนกันทุกตัวอักษรบนหลายหน้า (เก็บครั้งแรก) · ทั้งหน้าเหมือนหน้าก่อน · หัวสไลด์ที่ซ้ำหน้าติดกัน
+//   เลขหน้าบนหัว/ท้ายกระดาษไม่ได้ตัด — ย้ายไปเก็บใน lesson.pn
+// lesson = { pn:{หน้า:เลขที่พิมพ์}, chapters:[{ t, topics:[{ id, t, p, c?, paras:[{ t, p }] }] }] } · p = หน้าในไฟล์ (เริ่ม 1) · c = หัวข้อต่อ (แบ่งเพราะยาว)
+export const LESSON_TOPIC_MAX = 6000; // ตัวอักษรที่ไม่ใช่ช่องว่างต่อหัวข้อ เกินนี้แบ่งเป็นหัวข้อต่อ (ไม่ตัดกลางย่อหน้า)
+const nsLen = (s) => String(s).replace(/\s+/g, '').length;
+const THAI_CH = /[฀-๿]/;
+const HEAD_MAX = 100; // หัวข้อ/บทยาวไม่เกินนี้ (ยาวกว่า = เนื้อหา)
+const LESSON_CH_RE = /^(บทที่|ภาคที่|ภาค|ลักษณะที่|ลักษณะ|หมวดที่|หมวด|ส่วนที่|ตอนที่|บรรพ|chapter|part)\s*(?:[0-9๐-๙]+|[IVXLC]+)(?=$|[\s.:)\-])/i;
+const LESSON_DEC_RE = /^[0-9๐-๙]{1,2}(?:\.[0-9๐-๙]{1,2})+\.?\s+\S/;
+const LESSON_WORD_RE = /^(เรื่องที่|หัวข้อที่|บทเรียนที่|หน่วยที่)\s*[0-9๐-๙]+/;
+const LESSON_TOC_RE = /^(.*?\S)\s*(?:\.{3,}|…{2,}|_{4,}|(?:\.\s){3,})\s*[0-9๐-๙]{1,4}\s*$/;
+const LESSON_LIST_RE = /^(?:[-–•●○▪■□◆◇✓✔➢►*·]|\(?[0-9๐-๙]{1,3}[.)]|\([ก-ฮa-zA-Z]\)|[ก-ฮ][.)](?=\s)|มาตรา\s*[0-9๐-๙])/;
+const LESSON_PN_RE = /^[0-9๐-๙]{1,4}$/;
+const lessonKey = (s) => String(s).replace(/\s+/g, ' ').trim().toLowerCase();
+function lessonHash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+export function buildLesson(text, opts = {}) {
+  const onDup = typeof opts.onDup === 'function' ? opts.onDup : null; // (ชนิด, ข้อความ, หน้า) — ใช้ทำรายงานว่าตัดอะไร
+  const raw = String(text == null ? '' : text).replace(/\r\n?/g, '\n');
+  const before = nsLen(raw);
+  let dup = 0;
+  const pages = raw.split(PAGE_BREAK).map((pg) => pg.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()));
+  const thr = Math.max(3, Math.ceil(pages.length * 0.4));
+  // หัว/ท้ายกระดาษ = บรรทัดใน 10 บรรทัดแรก / 5 บรรทัดท้ายของหน้า ที่เหมือนกันทุกตัวอักษรบน ≥ thr หน้า
+  const zones = pages.map((lines) => {
+    const idx = [];
+    lines.forEach((l, i) => { if (l) idx.push(i); });
+    return new Set([...idx.slice(0, 10), ...idx.slice(-5)]);
+  });
+  const cnt = new Map();
+  let pnPages = 0;
+  pages.forEach((lines, pi) => {
+    const seen = new Set();
+    let hasPn = false;
+    for (const i of zones[pi]) {
+      const l = lines[i];
+      if (LESSON_PN_RE.test(l)) { hasPn = true; continue; }
+      if (!seen.has(l)) { seen.add(l); cnt.set(l, (cnt.get(l) || 0) + 1); }
+    }
+    if (hasPn) pnPages++;
+  });
+  const running = new Set([...cnt].filter(([, n]) => n >= thr).map(([l]) => l));
+  const usePn = pnPages >= thr;
+  const pn = {};
+  const keptRun = new Set();
+  const pageLines = pages.map((lines, pi) => {
+    const out = [];
+    let pnDone = false;
+    lines.forEach((l, i) => {
+      if (l && zones[pi].has(i)) {
+        if (usePn && !pnDone && LESSON_PN_RE.test(l)) { pn[pi + 1] = l; pnDone = true; return; }
+        if (running.has(l)) { if (keptRun.has(l)) { dup += nsLen(l); if (onDup) onDup('run', l, pi + 1); return; } keptRun.add(l); }
+      }
+      out.push(l);
+    });
+    return out;
+  });
+  // ทั้งหน้าเหมือนหน้าก่อนหน้า (หลังเอาหัว/ท้ายกระดาษออก)
+  const seenPage = new Set();
+  pageLines.forEach((lines, pi) => {
+    const key = lines.filter(Boolean).join('\n');
+    if (!key) return;
+    if (seenPage.has(key)) { dup += nsLen(key); if (onDup) onDup('page', key, pi + 1); pageLines[pi] = []; } else seenPage.add(key);
+  });
+  // สารบัญ (≥ 3 บรรทัดที่มีจุดนำ + เลขหน้า) → ชื่อหัวข้อ
+  const tocTitles = new Set();
+  let tocN = 0;
+  for (const lines of pageLines) for (const l of lines) {
+    const m = l && LESSON_TOC_RE.exec(l);
+    if (m) { tocN++; if (nsLen(m[1]) >= 2) tocTitles.add(lessonKey(m[1])); }
+  }
+  if (tocN < 3) tocTitles.clear();
+  // บรรทัดที่สั้นกว่า 3/4 ของบรรทัดเต็ม (P80 ของความยาว, อย่างน้อย 40) = จบย่อหน้า · บท/หัวข้อจากรูปแบบเลขต้องสั้นกว่านี้ (ยาวเท่าบรรทัดเต็ม = เนื้อหา)
+  const lens = [];
+  for (const lines of pageLines) for (const l of lines) if (l) lens.push(l.length);
+  lens.sort((a, b) => a - b);
+  const shortLen = 0.75 * Math.max(lens.length ? lens[Math.floor(0.8 * (lens.length - 1))] : 0, 40);
+  const kind = (l) => {
+    if (LESSON_TOC_RE.test(l)) return 'toc';
+    if (l.length > HEAD_MAX || nsLen(l) < 2) return '';
+    if (tocTitles.has(lessonKey(l))) return LESSON_CH_RE.test(l) ? 'ch' : 'tp';
+    if (l.length >= Math.min(shortLen, 70) || /\.{4,}|…{2,}|_{4,}/.test(l)) return ''; // ยาวเท่าบรรทัดเต็ม / ช่องกรอก = เนื้อหา
+    if (LESSON_CH_RE.test(l)) return 'ch';
+    if (LESSON_DEC_RE.test(l) || LESSON_WORD_RE.test(l)) return 'tp';
+    return '';
+  };
+  const kinds = pageLines.map((lines) => lines.map((l) => (l ? kind(l) : '')));
+  const explicit = kinds.some((ks) => ks.some((k) => k === 'ch' || k === 'tp'));
+  const ne = pageLines.filter((ls) => ls.some(Boolean));
+  const sizes = ne.map((ls) => nsLen(ls.join(''))).sort((a, b) => a - b);
+  const multi = ne.filter((ls) => ls.filter(Boolean).length >= 2).length;
+  const slide = ne.length >= 3 && multi >= ne.length * 0.6 && (sizes[Math.floor((sizes.length - 1) / 2)] || 0) <= 400;
+
+  const chapters = [{ t: '', topics: [] }];
+  let ch = chapters[0], tp = null, para = null, lastTitle = null, lastTp = null;
+  // ชื่อหัวข้อ/บทเทียบกันแบบไม่สนช่องว่าง/วรรคตอน ("ส่วนที่ 1 : ก" = "ส่วนที่ 1 ก")
+  const headKey = (s) => lessonKey(s).replace(/[\s:.\-–—,;()]+/g, '');
+  const ids = new Set();
+  const mkId = (base) => { let id = base, n = 1; while (ids.has(id)) id = base + '-' + (++n); ids.add(id); return id; };
+  const newTopic = (t, p) => {
+    tp = { id: mkId(t ? 't' + lessonHash(lessonKey(t)) : 'p' + p), t, p, paras: [] };
+    ch.topics.push(tp);
+    lastTp = tp;
+    para = null;
+  };
+  // บทที่ยังไม่มีหัวข้อแล้วเจอบทใหม่ (รายชื่อบทในหน้าแรก/สารบัญไม่มีจุดนำ) → ชื่อบทนั้นเป็นย่อหน้าต่อท้ายหัวข้อก่อนหน้า (ลำดับเดิม ไม่ทิ้ง)
+  const demoteChapter = () => {
+    if (!lastTp) { const c0 = chapters[0]; tp = { id: mkId('p' + ch.p), t: '', p: ch.p, paras: [] }; c0.topics.push(tp); lastTp = tp; }
+    lastTp.paras.push({ t: ch.t, p: ch.p });
+  };
+  pageLines.forEach((lines, pi) => {
+    const p = pi + 1;
+    if (slide) para = null;
+    const nonblank = lines.filter(Boolean).length;
+    let first = true;
+    lines.forEach((l, i) => {
+      if (!l) { para = null; return; }
+      const k = kinds[pi][i];
+      if (slide && first && !k) {
+        first = false;
+        if (nonblank >= 2 && l.length <= HEAD_MAX && !LESSON_LIST_RE.test(l)) {
+          if (lastTitle !== null && lessonKey(lastTitle) === lessonKey(l)) { dup += nsLen(l); if (onDup) onDup('slide', l, p); return; }
+          lastTitle = l;
+          newTopic(l, p);
+          return;
+        }
+      }
+      first = false;
+      let sameHead = false;
+      if (k === 'ch') {
+        if (ch.t && headKey(ch.t) === headKey(l) && tp) sameHead = true; // หัวบทซ้ำในบทเดียวกัน = เนื้อหา
+        else {
+          if (ch.t && !ch.topics.length) { demoteChapter(); ch.t = l; ch.p = p; } else { ch = { t: l, p, topics: [] }; chapters.push(ch); }
+          tp = null; para = null; return;
+        }
+      }
+      if (k === 'tp') {
+        if (tp && tp.t && headKey(tp.t) === headKey(l)) sameHead = true; // ชื่อหัวข้อซ้ำในหัวข้อเดียวกัน = เนื้อหา
+        else { newTopic(l, p); return; }
+      }
+      const startNew = !para || sameHead || k === 'toc' || LESSON_LIST_RE.test(l);
+      if (startNew && !explicit && !slide && tp && Math.floor((p - 1) / 5) > Math.floor((tp.p - 1) / 5)) newTopic('', p);
+      if (!tp) newTopic('', p);
+      if (startNew || !para) { para = { t: l, p }; tp.paras.push(para); } else {
+        para.t += (THAI_CH.test(para.t.slice(-1)) && THAI_CH.test(l[0]) ? '' : ' ') + l;
+      }
+      if (l.length < shortLen || k === 'toc' || sameHead) para = null;
+    });
+  });
+  if (ch.t && !ch.topics.length && chapters.length > 1) { demoteChapter(); chapters.pop(); }
+  for (const c of chapters) delete c.p;
+  // หัวข้อว่างเรียงติดกัน ≥ 2 (รายการหัวข้อในโครงการสอน) = หัวข้อแรกของช่วง + ชื่อที่เหลือเป็นย่อหน้า (ลำดับตัวอักษรเดิม)
+  for (const c of chapters) {
+    const out = [];
+    for (const t of c.topics) {
+      const prev = out[out.length - 1];
+      if (prev && !t.paras.length && t.t && prev.t && (!prev.paras.length || prev.list)) {
+        prev.paras.push({ t: t.t, p: t.p }); prev.list = true;
+      } else out.push(t);
+    }
+    for (const t of out) delete t.list;
+    c.topics = out;
+  }
+  if (!chapters[0].t && !chapters[0].topics.length) chapters.shift();
+  // หัวข้อยาวเกิน → หัวข้อต่อ (c:1) ที่ขอบย่อหน้า
+  for (const c of chapters) {
+    const out = [];
+    for (const t of c.topics) {
+      let cur = { id: t.id, t: t.t, p: t.p, paras: [] }, sum = 0, k = 0;
+      out.push(cur);
+      for (const pr of t.paras) {
+        const n = nsLen(pr.t);
+        if (cur.paras.length && sum + n > LESSON_TOPIC_MAX) {
+          cur = { id: t.id + '-c' + (++k), t: '', p: pr.p, c: 1, paras: [] };
+          out.push(cur);
+          sum = 0;
+        }
+        cur.paras.push(pr);
+        sum += n;
+      }
+    }
+    c.topics = out;
+  }
+  const lesson = { pn, chapters };
+  return { lesson, stats: { before, dup, after: lessonChars(lesson) } };
+}
+
+function lessonStream(ls) {
+  const parts = [];
+  for (const c of ls.chapters || []) {
+    parts.push(c.t || '');
+    for (const t of c.topics || []) { parts.push(t.t || ''); for (const p of t.paras || []) parts.push(p.t || ''); }
+  }
+  return parts.join('').replace(/\s+/g, '');
+}
+function lessonChars(ls) {
+  let n = 0;
+  for (const v of Object.values(ls.pn || {})) n += nsLen(v);
+  return n + lessonStream(ls).length;
+}
+
+// ตรวจว่าไม่มีข้อความหาย: จำนวนหลังจัด = ก่อนจัด − ซ้ำ 100% และลำดับตัวอักษรในบทเรียนเป็นลำดับย่อยของต้นฉบับ (ไม่สลับ/ไม่แต่ง)
+export function verifyLesson(text, lesson) {
+  const src = String(text == null ? '' : text);
+  const before = nsLen(src);
+  const { dup } = buildLesson(src).stats;
+  const after = lessonChars(lesson || {});
+  let ok = after === before - dup;
+  if (ok) {
+    const a = src.replace(/\s+/g, ''), b = lessonStream(lesson);
+    let j = 0;
+    for (let i = 0; i < a.length && j < b.length; i++) if (a[i] === b[j]) j++;
+    ok = j === b.length;
+  }
+  return { before, dup, after, ok };
+}
+
+// สารบัญของบทเรียน (เก็บใน outline ของวิชา): [{ t: ชื่อบท, tp: [[id, ชื่อหัวข้อ, หน้า, c]] }]
+export function lessonToc(lesson) {
+  return (lesson.chapters || []).map((c) => ({ t: c.t, tp: c.topics.map((t) => [t.id, t.t, t.p, t.c || 0]) }));
 }

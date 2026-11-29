@@ -29,6 +29,8 @@
       ldEmptyPage: 'หน้านี้ไม่มีข้อความ', ldMore: 'แสดงต่อ (เหลือ {n} หน้า)', ldNone: 'ยังไม่มีเอกสารในพื้นที่ส่วนตัว', ldFileError: 'เปิดไฟล์นี้ไม่สำเร็จ',
       ldGoPage: 'ไปหน้า', ldSize: 'ขนาดตัวอักษร', ldSmaller: 'ตัวเล็กลง', ldBigger: 'ตัวใหญ่ขึ้น', ldListen: 'ฟัง', ldListenPage: 'ฟังหน้า {n}',
       noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
+      navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
+      lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
       stTitle: 'ตัวบท', stPack: 'ชุดตัวบท', stSearch: 'ค้นเลขมาตราหรือคำ', stSearchPh: 'เช่น 52', stStarOnly: 'เฉพาะที่ติดดาว',
       stPlayStars: 'ฟังที่ติดดาว', stMeta: '{n} มาตรา · ฉบับ {d}', stMetaNoDate: '{n} มาตรา', stLoading: 'กำลังโหลดตัวบท…',
@@ -261,6 +263,8 @@
       ldEmptyPage: 'No text on this page', ldMore: 'Show more ({n} pages left)', ldNone: 'No study files in private storage yet', ldFileError: 'Could not open this file',
       ldGoPage: 'Go to page', ldSize: 'Text size', ldSmaller: 'Smaller text', ldBigger: 'Larger text', ldListen: 'Listen', ldListenPage: 'Listen to page {n}',
       noThaiVoice: 'This device has no Thai voice',
+      navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
+      lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
       stTitle: 'Statutes', stPack: 'Statute', stSearch: 'Search a section number or word', stSearchPh: 'e.g. 52', stStarOnly: 'Starred only',
       stPlayStars: 'Listen to starred', stMeta: '{n} sections · as of {d}', stMetaNoDate: '{n} sections', stLoading: 'Loading statutes…',
@@ -566,19 +570,22 @@
   var FIG = window.LawFigureCalc, FIG_KEY = 'tanot:law:figures', IMG_KEY = 'tanot:images:items';
   function figCanPick() { return /\.pages\.dev$/.test(location.hostname) || !!(window.TANOT_FILES && window.TANOT_FILES.enabled); }
   function figMap() { var m = window.TanotData ? TanotData.read(FIG_KEY, {}) : {}; return m && typeof m === 'object' ? m : {}; }
+  // ช่องรูป 1 ช่อง: ผูกแล้ว = รูป (+ ปุ่มเปลี่ยน/เอาออกเมื่อเลือกได้) · ยังไม่ผูก = ปุ่มเลือกรูปเมื่อเลือกได้ ไม่งั้นไม่แสดงอะไร
+  function figSlotHtml(map, subjectId, key, caption) {
+    var pick = figCanPick(), b = FIG.clean(map[FIG.mapKey(subjectId, key)]);
+    var k = esc(key), cap = esc(caption);
+    if (b) {
+      return '<figure class="lfig"><img src="' + esc(FIG.fileUrl(b.id)) + '" alt="' + cap + '" loading="lazy">' +
+        (cap ? '<figcaption>' + cap + '</figcaption>' : '') +
+        (pick ? '<div class="lfig-act"><button type="button" class="btn sm ghost" data-figpick="' + k + '">' + esc(T('figChange')) + '</button>' +
+          '<button type="button" class="btn sm ghost" data-figdel="' + k + '">' + esc(T('figRemove')) + '</button></div>' : '') + '</figure>';
+    }
+    return pick ? '<div class="lfig-slot"><button type="button" class="btn sm" data-figpick="' + k + '">' + icon('image') + ' ' + esc(T('figPick')) + (cap ? ' — ' + cap : '') + '</button></div>' : '';
+  }
   function figuresHtml(subjectId, md) {
-    var map = figMap(), pick = figCanPick();
+    var map = figMap();
     return FIG.split(md).map(function (seg) {
-      if (seg.type === 'md') return mdToHtml(seg.text);
-      var b = FIG.clean(map[FIG.mapKey(subjectId, seg.key)]);
-      var k = esc(seg.key), cap = esc(seg.caption);
-      if (b) {
-        return '<figure class="lfig"><img src="' + esc(FIG.fileUrl(b.id)) + '" alt="' + cap + '" loading="lazy">' +
-          (cap ? '<figcaption>' + cap + '</figcaption>' : '') +
-          (pick ? '<div class="lfig-act"><button type="button" class="btn sm ghost" data-figpick="' + k + '">' + esc(T('figChange')) + '</button>' +
-            '<button type="button" class="btn sm ghost" data-figdel="' + k + '">' + esc(T('figRemove')) + '</button></div>' : '') + '</figure>';
-      }
-      return pick ? '<div class="lfig-slot"><button type="button" class="btn sm" data-figpick="' + k + '">' + icon('image') + ' ' + esc(T('figPick')) + (cap ? ' — ' + cap : '') + '</button></div>' : '';
+      return seg.type === 'md' ? mdToHtml(seg.text) : figSlotHtml(map, subjectId, seg.key, seg.caption);
     }).join('');
   }
   function figBind(subjectId, key, ref) {
@@ -1001,7 +1008,7 @@
   var ttsState = null; // { rate, chunks, chunkIdx, paused, label, playlist:{parts,idxs,cur}|null }
   var ttsGen = 0;
   function renderTtsBar() {
-    ['clTts', 'clStTts', 'ldTts'].forEach(function (p) { // แถบของบทเรียน + แถบของแท็บตัวบท (เห็นทีละมุมมอง)
+    ['clTts', 'clStTts', 'ldTts', 'lsTts'].forEach(function (p) { // แถบของบทเรียน + แถบของแท็บตัวบท (เห็นทีละมุมมอง)
       var controls = $(p + 'Controls');
       if (!controls) return; // อาจสลับหน้าไปแล้ว ไม่มีแถบให้อัปเดต
       if (!ttsState) { controls.style.display = 'none'; return; }
@@ -2622,9 +2629,270 @@
     }
   }
   function ldLang() { ldRenderPicks(); if (ld.pages) { ldRenderText(false, ld.page); ldRenderBar(); } }
+  // เปิดเอกสารเรียนที่ไฟล์/หน้า (จากปุ่ม "ดูต้นฉบับ" ของบทเรียน)
+  function ldOpenAt(subjName, fileId, page) {
+    ldSave({ subj: subjName, file: fileId, page: page });
+    if (ld.state !== 'ok') return; // ldStart จะกลับไปที่จำไว้เอง
+    ld.idx.subjects.forEach(function (s, i) { if (s.name === subjName) ld.subj = i; });
+    ldRenderPicks();
+    if (ld.fileId === fileId && ld.pages) ldGo(page); else { $('ldFile').value = fileId; ldOpenFile(fileId, page); }
+  }
+
+  /* ══════════════════ บทเรียนตามหัวข้อ (ด่าน A): วิชา → ไฟล์ → บท → หัวข้อ → ย่อหน้า ══════════════════
+     จาก tools/law-content/lessons.mjs (ข้อความครบทุกตัวอักษร ตัดเฉพาะซ้ำ 100%) · แสดงเฉพาะวิชาที่มีบทเรียน
+     จอกว้าง = แถบซ้าย (วิชา + ไฟล์ → หัวข้อ) · ≤ 900px = ตัวเลือก 3 ช่องด้านบน · จำตำแหน่งใน tanot:law:ui.lessons (local) */
+  var ls = { idx: null, state: '', subj: '', outline: null, oseq: 0, seq: 0, file: null, lesson: null, topicId: '', open: {} };
+  function lsUi() { var u = lawUi().lessons; return isPlainObj(u) ? u : {}; }
+  function lsSave(patch) { saveLawUi({ lessons: Object.assign(lsUi(), patch) }); }
+  function lsFsIdx() { var i = lsUi().fs; return typeof i === 'number' && LD_FS[i] ? i : 2; }
+  function lsStatus(key) { liveStatus($('lsStatus'), key ? function () { return T(key); } : function () { return ''; }); }
+  function lsSubjects() { return ls.idx ? ls.idx.subjects.filter(function (s) { return s.outline; }) : []; }
+  function lsFileLabel(f) { return ls.subj && f.src.indexOf(ls.subj + '/') === 0 ? f.src.slice(ls.subj.length + 1) : f.src; }
+  // ชื่อหัวข้อที่แสดง: ชื่อจริง · หัวข้อต่อ = ชื่อหัวข้อก่อนหน้า (ต่อ) · ไม่มีชื่อ = หน้าเริ่ม
+  function lsTopicLabels(f) {
+    var out = {}, last = '';
+    f.ch.forEach(function (c) {
+      c.tp.forEach(function (t) {
+        var base = t.t || T('ldPage', { n: t.p });
+        out[t.id] = t.c ? T('lsCont', { t: last || T('ldPage', { n: t.p }) }) : base;
+        if (!t.c) last = base;
+      });
+    });
+    return out;
+  }
+  // หัวข้อทั้งวิชาเรียงตามไฟล์ → บท → หัวข้อ (ปุ่มก่อนหน้า/ถัดไปข้ามไฟล์ได้)
+  function lsFlat() {
+    var out = [];
+    if (ls.outline) ls.outline.files.forEach(function (f) { f.ch.forEach(function (c) { c.tp.forEach(function (t) { out.push({ f: f, t: t }); }); }); });
+    return out;
+  }
+  function lsRenderTree() {
+    var subs = lsSubjects();
+    var html = subs.map(function (s) {
+      var on = s.name === ls.subj;
+      var h = '<button type="button" class="ls-subj' + (on ? ' on' : '') + '" data-lssubj="' + esc(s.name) + '" aria-expanded="' + on + '">' + esc(s.name || T('ldRoot')) + '</button>';
+      if (on && ls.outline) {
+        h += '<div class="ls-files">' + ls.outline.files.map(function (f) {
+          var open = !!ls.open[f.id] || (ls.file && ls.file.id === f.id);
+          var n = f.ch.reduce(function (a, c) { return a + c.tp.length; }, 0);
+          return '<details class="ls-file" data-lsfile="' + esc(f.id) + '"' + (open ? ' open' : '') + '><summary>' + esc(lsFileLabel(f)) +
+            ' <span class="mini">' + esc(T('lsTopics', { n: n })) + '</span></summary>' + (open ? lsTopicsHtml(f) : '') + '</details>';
+        }).join('') + '</div>';
+      }
+      return h;
+    }).join('');
+    $('lsTree').innerHTML = html;
+  }
+  function lsTopicsHtml(f) {
+    var lab = lsTopicLabels(f);
+    return f.ch.map(function (c) {
+      return (c.t ? '<div class="ls-ch">' + esc(c.t) + '</div>' : '') + c.tp.map(function (t) {
+        var cur = ls.file && ls.file.id === f.id && ls.topicId === t.id;
+        return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-lstp="' + esc(f.id + '|' + t.id) + '"' + (cur ? ' aria-current="true"' : '') + '>' + esc(lab[t.id]) + '</button>';
+      }).join('');
+    }).join('');
+  }
+  function lsRenderPicks() {
+    var subs = lsSubjects();
+    $('lsSubj').innerHTML = subs.map(function (s) {
+      return '<option value="' + esc(s.name) + '"' + (s.name === ls.subj ? ' selected' : '') + '>' + esc(s.name || T('ldRoot')) + '</option>';
+    }).join('');
+    var files = ls.outline ? ls.outline.files : [];
+    $('lsFile').innerHTML = '<option value="">' + esc(T('ldPickFile')) + '</option>' + files.map(function (f) {
+      return '<option value="' + esc(f.id) + '"' + (ls.file && ls.file.id === f.id ? ' selected' : '') + '>' + esc(lsFileLabel(f)) + '</option>';
+    }).join('');
+    var f = ls.file, tsel = $('lsTopic');
+    if (f) {
+      var lab = lsTopicLabels(f);
+      tsel.innerHTML = f.ch.map(function (c) {
+        var opts = c.tp.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === ls.topicId ? ' selected' : '') + '>' + esc(lab[t.id]) + '</option>'; }).join('');
+        return c.t ? '<optgroup label="' + esc(c.t) + '">' + opts + '</optgroup>' : opts;
+      }).join('');
+    } else tsel.innerHTML = '';
+    $('lsSubj').disabled = !subs.length;
+    $('lsFile').disabled = !files.length;
+    tsel.disabled = !f;
+  }
+  function lsApplyFs() {
+    var i = lsFsIdx();
+    $('lsText').style.setProperty('--ld-fs', LD_FS[i] + 'px');
+    var b = document.querySelectorAll('[data-lsfs]');
+    b[0].disabled = i === 0; b[1].disabled = i === LD_FS.length - 1;
+  }
+  function lsFigId() { return 'ls-' + (ls.file.k || ls.file.id); }
+  function lsRenderFig() {
+    $('lsFig').innerHTML = ls.file && ls.topicId ? figSlotHtml(figMap(), lsFigId(), 't' + ls.topicId, '') : '';
+  }
+  function lsTopicObj() {
+    if (!ls.lesson) return null;
+    for (var i = 0; i < ls.lesson.chapters.length; i++) {
+      var c = ls.lesson.chapters[i];
+      for (var j = 0; j < c.topics.length; j++) if (c.topics[j].id === ls.topicId) return { c: c, t: c.topics[j] };
+    }
+    return null;
+  }
+  function lsRenderTopic() {
+    var o = lsTopicObj(), body = $('lsBody');
+    body.hidden = !o;
+    if (!o) return;
+    var lab = lsTopicLabels(ls.file)[ls.topicId] || '';
+    $('lsCrumb').textContent = lsFileLabel(ls.file) + (o.c.t ? ' · ' + o.c.t : '');
+    $('lsTitle').textContent = lab;
+    var html = '', lastP = 0;
+    o.t.paras.forEach(function (p, k) {
+      if (p.p !== lastP) { html += '<div class="ls-pg">' + esc(T('ldPage', { n: p.p })) + '</div>'; lastP = p.p; }
+      html += '<p class="ls-p" id="lsp-' + k + '">' + esc(p.t) + '</p>';
+    });
+    $('lsText').innerHTML = html;
+    $('lsSource').hidden = !ls.file.text;
+    $('lsSource').innerHTML = icon('file-text') + ' ' + esc(T('lsSource', { n: o.t.p }));
+    var flat = lsFlat(), at = -1;
+    flat.forEach(function (x, i) { if (x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
+    $('lsPrev').disabled = at <= 0;
+    $('lsNext').disabled = at < 0 || at >= flat.length - 1;
+    var hasTts = !!window.speechSynthesis;
+    $('lsPlay').hidden = $('lsRate').hidden = !hasTts;
+    if (hasTts) { var n = fillVoiceSelect($('lsVoice')); lsStatus(n || !allVoices().length ? '' : 'noThaiVoice'); } else $('lsVoice').hidden = true;
+    lsApplyFs();
+    lsRenderFig();
+  }
+  function lsStopOwnTts() { if (ttsState && ttsState.onPart === lsOnPart) stopTts(); }
+  function lsOnPart(k) {
+    Array.prototype.forEach.call($('lsText').querySelectorAll('.ls-p.now'), function (el) { el.classList.remove('now'); });
+    var el = k >= 0 && $('lsp-' + k);
+    if (el) { el.classList.add('now'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  }
+  function lsPlay() {
+    var o = lsTopicObj();
+    if (!o || !o.t.paras.length) return;
+    var v = $('lsVoice').value;
+    if (v) setPreferredTtsVoiceName(v);
+    var lab = $('lsTitle').textContent;
+    speakPlaylist(o.t.paras.map(function (p) { return { title: lab, md: p.t }; }), 0, parseFloat($('lsRate').value) || 1, lsOnPart);
+  }
+  // เปิดหัวข้อ: โหลดบทเรียนของไฟล์ (ครั้งแรก) แล้ววาด · topicId ว่าง = หัวข้อแรก
+  function lsOpen(fileId, topicId, scroll) {
+    var f = ls.outline && ls.outline.files.filter(function (x) { return x.id === fileId; })[0];
+    lsStopOwnTts();
+    if (!f) { ls.file = null; ls.lesson = null; ls.topicId = ''; lsRenderPicks(); lsRenderTree(); lsRenderTopic(); return; }
+    var first = f.ch[0] && f.ch[0].tp[0];
+    if (!f.ch.some(function (c) { return c.tp.some(function (t) { return t.id === topicId; }); })) topicId = first ? first.id : '';
+    var same = ls.file && ls.file.id === f.id && ls.lesson;
+    ls.file = f; ls.topicId = topicId; ls.open[f.id] = 1;
+    lsSave({ subj: ls.subj, file: f.k || f.id, topic: topicId });
+    lsRenderPicks(); lsRenderTree();
+    var done = function () { lsRenderTopic(); if (scroll) $('lsTitle').scrollIntoView({ block: 'start' }); };
+    if (same) { lsStatus(''); done(); return; }
+    ls.lesson = null; $('lsBody').hidden = true;
+    var seq = ++ls.seq;
+    lsStatus('lcLoading');
+    TanotLawContent.lesson(f.id).then(function (l) {
+      if (seq !== ls.seq) return;
+      ls.lesson = l; lsStatus(''); done();
+    }, function () { if (seq === ls.seq) lsStatus('lsError'); });
+  }
+  function lsSelectSubject(name, resume) {
+    lsStopOwnTts();
+    ls.subj = name; ls.outline = null; ls.file = null; ls.lesson = null; ls.topicId = ''; ls.open = {};
+    $('lsBody').hidden = true;
+    lsRenderTree(); lsRenderPicks();
+    var seq = ++ls.oseq;
+    lsStatus('lcLoading');
+    TanotLawContent.outline(name).then(function (o) {
+      if (seq !== ls.oseq) return;
+      ls.outline = o; lsStatus('');
+      var f = resume && o.files.filter(function (x) { return x.k === resume.file || x.id === resume.file; })[0];
+      if (f) lsOpen(f.id, resume.topic); else lsOpen(o.files[0].id, '');
+    }, function () { if (seq === ls.oseq) lsStatus('lsError'); });
+  }
+  function lsStart() {
+    if (ls.state === 'ok' || ls.state === 'loading') return;
+    if (!window.TanotLawContent || !TanotLawContent.enabled()) { ls.state = 'off'; lsRenderPicks(); lsStatus('lcOff'); return; }
+    ls.state = 'loading';
+    lsStatus('lcLoading');
+    TanotLawContent.index().then(function (idx) {
+      ls.idx = idx; ls.state = 'ok';
+      var subs = lsSubjects();
+      if (!subs.length) { lsRenderTree(); lsRenderPicks(); lsStatus('lsNone'); return; }
+      var u = lsUi(), s = subs.filter(function (x) { return x.name === u.subj; })[0];
+      lsSelectSubject((s || subs[0]).name, s ? u : null);
+    }, function (e) {
+      ls.state = '';
+      lsStatus(e && e.code === 'none' ? 'lsNone' : e && e.code === 'off' ? 'lcOff' : 'lcError');
+    });
+  }
+  function lsStep(d) {
+    var flat = lsFlat(), at = -1;
+    flat.forEach(function (x, i) { if (ls.file && x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
+    var x = flat[at + d];
+    if (x) lsOpen(x.f.id, x.t.id, true);
+  }
+  function bindLessons() {
+    $('lsTree').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-lssubj')) { var n = b.getAttribute('data-lssubj'); if (n !== ls.subj) lsSelectSubject(n); }
+      else if (b.hasAttribute('data-lstp')) { var v = b.getAttribute('data-lstp').split('|'); lsOpen(v[0], v[1], true); }
+    });
+    // ไฟล์ที่กางครั้งแรกค่อยวาดรายการหัวข้อ (บางไฟล์มีหลายร้อยหัวข้อ)
+    $('lsTree').addEventListener('toggle', function (e) {
+      var d = e.target;
+      if (!d.matches || !d.matches('details.ls-file')) return;
+      var id = d.getAttribute('data-lsfile');
+      if (d.open) {
+        ls.open[id] = 1;
+        if (!d.querySelector('.ls-tp')) {
+          var f = ls.outline && ls.outline.files.filter(function (x) { return x.id === id; })[0];
+          if (f) d.insertAdjacentHTML('beforeend', lsTopicsHtml(f));
+        }
+      } else delete ls.open[id];
+    }, true);
+    $('lsSubj').addEventListener('change', function () { lsSelectSubject(this.value); });
+    $('lsFile').addEventListener('change', function () { lsOpen(this.value, ''); });
+    $('lsTopic').addEventListener('change', function () { lsOpen(ls.file.id, this.value); });
+    $('lsPrev').addEventListener('click', function () { lsStep(-1); });
+    $('lsNext').addEventListener('click', function () { lsStep(1); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lsfs]'), function (b) {
+      b.addEventListener('click', function () {
+        lsSave({ fs: Math.max(0, Math.min(LD_FS.length - 1, lsFsIdx() + (+b.getAttribute('data-lsfs')))) });
+        lsApplyFs();
+      });
+    });
+    $('lsVoice').addEventListener('change', function () { setPreferredTtsVoiceName(this.value); });
+    $('lsPlay').addEventListener('click', lsPlay);
+    $('lsSource').addEventListener('click', function () {
+      var o = lsTopicObj();
+      if (!o || !ls.file.text) return;
+      lsStopOwnTts();
+      ldOpenAt(ls.subj, ls.file.text, o.t.p);
+      location.hash = '#docs';
+    });
+    $('lsFig').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b || !ls.file) return;
+      if (b.hasAttribute('data-figpick')) figPicker(lsFigId(), b.getAttribute('data-figpick'), lsRenderFig);
+      else if (b.hasAttribute('data-figdel')) { figBind(lsFigId(), b.getAttribute('data-figdel'), null); lsRenderFig(); }
+    });
+    if (window.speechSynthesis) {
+      $('lsTtsPauseBtn').addEventListener('click', toggleTtsPause);
+      $('lsTtsStopBtn').addEventListener('click', stopTts);
+      $('lsTtsPrev').addEventListener('click', function () { ttsSkip(-1); });
+      $('lsTtsNext').addEventListener('click', function () { ttsSkip(1); });
+    }
+    if (TanotData.onChange) TanotData.onChange(function (keys) {
+      if (keys.length && keys.indexOf(FIG_KEY) < 0) return;
+      if ($('viewLessons').style.display !== 'none') lsRenderFig();
+    });
+  }
+  function lsLang() {
+    lsRenderPicks();
+    if (ls.outline) lsRenderTree();
+    if (ls.lesson) lsRenderTopic();
+    else if (ls.state === 'off') lsStatus('lcOff');
+  }
 
   /* ══════════════════ router (hash → มุมมอง .view) ══════════════════ */
-  var VIEW_IDS = { dashboard: 'viewDashboard', goals: 'viewGoals', notes: 'viewNotes', tools: 'viewTools', statutes: 'viewStatutes', docs: 'viewDocs' };
+  var VIEW_IDS = { dashboard: 'viewDashboard', goals: 'viewGoals', notes: 'viewNotes', tools: 'viewTools', statutes: 'viewStatutes', docs: 'viewDocs', lessons: 'viewLessons' };
   function navigate(hash) {
     hash = String(hash || '').replace(/^#/, '') || 'dashboard';
     var subjMatch = /^subject-(.+)$/.exec(hash);
@@ -2633,7 +2901,7 @@
     var viewName;
     if (subjMatch || courseMatch) { viewName = subject ? 'notes' : 'dashboard'; }
     else if (hash === 'allnotes') { viewName = 'notes'; }
-    else if (hash === 'goals' || hash === 'tools' || hash === 'dashboard' || hash === 'statutes' || hash === 'docs') { viewName = hash; }
+    else if (hash === 'goals' || hash === 'tools' || hash === 'dashboard' || hash === 'statutes' || hash === 'docs' || hash === 'lessons') { viewName = hash; }
     else { viewName = 'dashboard'; }
     currentSubjectFilter = subject;
     if (editingNoteId) cancelEditNote();
@@ -2678,6 +2946,8 @@
       stStart();
     } else if (viewName === 'docs') {
       ldStart();
+    } else if (viewName === 'lessons') {
+      lsStart();
     }
     closeHamburger();
   }
@@ -2841,6 +3111,7 @@
     bindOcr();
     bindStatutes();
     bindDocs();
+    bindLessons();
 
     renderSubjectNav();
     document.title = T('pageTitle');
@@ -2862,6 +3133,7 @@
       if ($('clRefSearch').value) renderRefSearchResults($('clRefSearch').value);
       if ($('viewStatutes').style.display !== 'none') { renderMemo(); stRender(); }
       ldLang();
+      lsLang();
       Array.prototype.forEach.call(document.querySelectorAll('.clhb-list a'), function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + (location.hash.replace(/^#/, '') || 'dashboard')); });
     });
     $('clHbToggle').addEventListener('click', function () {

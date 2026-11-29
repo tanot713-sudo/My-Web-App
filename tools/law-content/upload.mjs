@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
-import { buildIndex } from './lib.mjs';
+import { buildIndex, subjectOf } from './lib.mjs';
 
 function die(msg) { process.stderr.write(msg + '\n'); process.exit(1); }
 const args = {};
@@ -70,8 +70,34 @@ for (const f of fs.existsSync(cdir) ? fs.readdirSync(cdir).sort() : []) {
   else skipped++;
   (courses[m[1]] = courses[m[1]] || {})[m[2]] = state.files[key];
 }
+// บทเรียน (ด่าน A — lessons.mjs): <build>/lesson/<sha16>.lesson.json.gz ต่อไฟล์ + โครงต่อวิชา (ref 'outline') ที่ดัชนีชี้ด้วย subjects[].outline
+const outlines = {};
+const lessonIds = [];
+const dbPath = path.join(BUILD, 'lessons.json');
+const ldb = fs.existsSync(dbPath) ? JSON.parse(fs.readFileSync(dbPath, 'utf8')) : { files: {} };
+const bySubject = new Map();
+for (const m of manifest) {
+  const r = ldb.files[m.out];
+  if (!r || !r.ok || !r.lesson || !fs.existsSync(path.join(BUILD, 'lesson', r.lesson))) continue;
+  const gz = fs.readFileSync(path.join(BUILD, 'lesson', r.lesson));
+  const key = 'lesson:' + sha(gz);
+  if (!state.files[key]) { state.files[key] = await put('lesson:' + m.out.replace(/\.txt\.gz$/, ''), r.lesson, gz); sent++; bytes += gz.length; if (sent % 25 === 0) save(); }
+  else skipped++;
+  lessonIds.push(state.files[key]);
+  const sub = subjectOf(m.src);
+  if (!bySubject.has(sub)) bySubject.set(sub, []);
+  // k = sha16 ของไฟล์ต้นฉบับ (คงที่ข้ามการอัปโหลด) — หน้าเว็บใช้ผูกรูปประกอบรายหัวข้อ
+  bySubject.get(sub).push({ id: state.files[key], k: m.out.slice(0, 16), text: ids[m.out], src: m.src, ch: r.toc });
+}
+for (const [sub, files] of bySubject) {
+  const gz = zlib.gzipSync(Buffer.from(JSON.stringify({ v: 1, subject: sub, files })), { level: 9 });
+  const key = 'outline:' + sha(gz);
+  if (!state.files[key]) { state.files[key] = await put('outline', 'outline.json.gz', gz); sent++; bytes += gz.length; }
+  else skipped++;
+  outlines[sub] = state.files[key];
+}
 save();
-const index = buildIndex(manifest, ids, courses, new Date().toISOString());
+const index = buildIndex(manifest, ids, courses, new Date().toISOString(), outlines);
 const igz = zlib.gzipSync(Buffer.from(JSON.stringify(index)), { level: 9 });
 const indexId = await put('index', 'index.json.gz', igz);
 state.index = indexId;
@@ -79,10 +105,10 @@ save();
 
 let pruned = 0;
 if (args.prune) {
-  const live = new Set([indexId, ...Object.values(ids), ...Object.values(courses).flatMap((c) => Object.values(c))]);
+  const live = new Set([indexId, ...Object.values(ids), ...Object.values(courses).flatMap((c) => Object.values(c)), ...lessonIds, ...Object.values(outlines)]);
   for (const [k, id] of Object.entries(state.files)) if (!live.has(id) && await del(id)) { delete state.files[k]; pruned++; }
   for (const id of state.oldIndex || []) if (id !== indexId) await del(id);
   state.oldIndex = [];
 } else state.oldIndex = [...new Set([...(state.oldIndex || []), indexId])].slice(-20);
 save();
-process.stdout.write(`อัปโหลด ${sent} ไฟล์ (${(bytes / 1048576).toFixed(1)} MB) · ข้าม ${skipped} (ขึ้นแล้ว) · ดัชนี ${indexId} · วิชา ${index.subjects.length} · ชุดวิชา ${Object.keys(courses).join(', ') || '-'}${args.prune ? ' · ลบรุ่นเก่า ' + pruned : ''}\n`);
+process.stdout.write(`อัปโหลด ${sent} ไฟล์ (${(bytes / 1048576).toFixed(1)} MB) · ข้าม ${skipped} (ขึ้นแล้ว) · ดัชนี ${indexId} · วิชา ${index.subjects.length} · ชุดวิชา ${Object.keys(courses).join(', ') || '-'} · บทเรียน ${Object.keys(outlines).length} วิชา${args.prune ? ' · ลบรุ่นเก่า ' + pruned : ''}\n`);

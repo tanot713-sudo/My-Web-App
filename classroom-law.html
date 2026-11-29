@@ -163,6 +163,30 @@ details.lesson > summary button{flex-shrink:0}
 .ld-player{position:sticky;bottom:calc(var(--ome-sp-3) + env(safe-area-inset-bottom, 0px));z-index:2;background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);padding:var(--ome-sp-2) var(--ome-sp-3);margin-top:var(--ome-sp-3)}
 @media (max-width:700px){.ld-bar .ld-go{flex:1 1 100%}.ld-player{padding-right:72px}}
 
+/* ── บทเรียนตามหัวข้อ (ด่าน A) ── */
+.ls-wrap{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:var(--ome-sp-4);align-items:start}
+.ls-side{position:sticky;top:72px;max-height:calc(100dvh - 88px);overflow:auto;padding:var(--ome-sp-2)}
+.ls-side .ls-subj,.ls-side .ls-tp{display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;background:transparent;border:0;border-radius:var(--ome-radius-sm);color:var(--ome-text-1);font:inherit;cursor:pointer;min-height:40px;padding:8px 10px;line-height:1.4}
+.ls-side .ls-subj{font-weight:700}
+.ls-subj.on{color:var(--ome-accent-strong)}
+.ls-side .ls-tp{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding-left:18px}
+.ls-subj:hover,.ls-tp:hover{background:var(--ome-surface-2)}
+.ls-tp.on{background:var(--ome-accent-soft);color:var(--ome-text-1);font-weight:600}
+.ls-files{margin:0 0 var(--ome-sp-2) 6px;border-left:1px solid var(--ome-border)}
+.ls-file > summary{cursor:pointer;padding:8px 10px;min-height:40px;font-size:var(--ome-fs-sm);font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.ls-file > summary .mini{font-weight:400;color:var(--ome-text-2)}
+.ls-ch{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);padding:8px 10px 2px 14px;overflow-wrap:anywhere}
+.ls-picks{display:none}
+.cl-page .ls-picks > .field{flex:1 1 200px}
+.ls-crumb{font-size:var(--ome-fs-sm);color:var(--ome-text-2);overflow-wrap:anywhere}
+.ls-title{margin:var(--ome-sp-1) 0 0;overflow-wrap:anywhere}
+.ls-p{margin:var(--ome-sp-3) 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.85;font-size:var(--ld-fs);scroll-margin-top:72px}
+.ls-p.now{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
+.ls-pg{margin-top:var(--ome-sp-4);font-size:var(--ome-fs-xs);color:var(--ome-text-2);border-top:1px dashed var(--ome-border);padding-top:4px}
+.ls-pg:first-child{margin-top:var(--ome-sp-2);border-top:0;padding-top:0}
+.ls-nav{display:flex;justify-content:space-between;gap:var(--ome-sp-2);margin-top:var(--ome-sp-4)}
+@media (max-width:900px){.ls-wrap{grid-template-columns:minmax(0,1fr)}.ls-side{display:none}.ls-picks{display:flex}}
+
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
 .note-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
@@ -237,6 +261,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <li><a href="#goals" data-view="goals" data-i18n="cl.navGoals">เป้าหมาย</a></li>
     <li><a href="#allnotes" data-view="allnotes" data-i18n="cl.navNotes">โน้ตทั้งหมด</a></li>
     <li><a href="#statutes" data-view="statutes" data-i18n="cl.navStatutes">ตัวบท</a></li>
+    <li><a href="#lessons" data-view="lessons" data-i18n="cl.navLessons">บทเรียน</a></li>
     <li><a href="#docs" data-view="docs" data-i18n="cl.navDocs">เอกสารเรียน</a></li>
   </ul>
   <div class="clhb-group-hd" data-i18n="cl.grpExam">วิชาที่ใช้สอบจริง</div>
@@ -491,6 +516,48 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <p class="mini" id="stMeta"></p>
     <div class="status" id="stStatus" role="status"></div>
     <div id="stList" data-i18n-skip></div>
+  </div>
+</div>
+
+<!-- ══════════════════ บทเรียนตามหัวข้อ (ด่าน A): วิชา → บท → หัวข้อ จากเอกสารเรียน ══════════════════ -->
+<div class="view" id="viewLessons" style="display:none">
+  <div class="ls-wrap">
+    <nav class="card ls-side" aria-label="บทเรียน" data-i18n-attr="aria-label:cl.navLessons"><div id="lsTree" data-i18n-skip></div></nav>
+    <div class="card ls-main">
+      <div class="frow ls-picks">
+        <div class="field"><label for="lsSubj" data-i18n="cl.ldSubj">วิชา</label><select class="select" id="lsSubj" data-i18n-skip></select></div>
+        <div class="field"><label for="lsFile" data-i18n="cl.ldFile">ไฟล์</label><select class="select" id="lsFile" data-i18n-skip></select></div>
+        <div class="field"><label for="lsTopic" data-i18n="cl.lsTopic">หัวข้อ</label><select class="select" id="lsTopic" data-i18n-skip></select></div>
+      </div>
+      <div class="status" id="lsStatus" role="status"></div>
+      <article id="lsBody" hidden>
+        <div class="ls-crumb" id="lsCrumb" data-i18n-skip></div>
+        <h2 class="ls-title" id="lsTitle" data-i18n-skip></h2>
+        <div class="toolbar ld-bar">
+          <div class="segmented ld-size" role="group" aria-label="ขนาดตัวอักษร" data-i18n-attr="aria-label:cl.ldSize">
+            <button type="button" data-lsfs="-1" aria-label="ตัวเล็กลง" data-i18n-attr="aria-label:cl.ldSmaller"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-down"/></svg></button>
+            <button type="button" data-lsfs="1" aria-label="ตัวใหญ่ขึ้น" data-i18n-attr="aria-label:cl.ldBigger"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-up"/></svg></button>
+          </div>
+          <select class="select ld-voice" id="lsVoice" aria-label="เสียงอ่าน" data-i18n-attr="aria-label:cl.voice" data-i18n-skip></select>
+          <select class="select ttsbar-rate" id="lsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
+          <button class="btn primary sm" id="lsPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
+          <button class="btn ghost sm" id="lsSource" type="button"></button>
+        </div>
+        <div id="lsFig"></div>
+        <div id="lsText" class="ld-reader" data-i18n-skip></div>
+        <div class="ls-nav">
+          <button class="btn" id="lsPrev" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg> <span data-i18n="cl.lsPrev">หัวข้อก่อนหน้า</span></button>
+          <button class="btn" id="lsNext" type="button"><span data-i18n="cl.lsNext">หัวข้อถัดไป</span> <svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
+        </div>
+      </article>
+      <div class="ttsbar-controls ld-player" id="lsTtsControls" style="display:none">
+        <span class="ttsbar-now" id="lsTtsNow"></span>
+        <button class="btn sm" id="lsTtsPrev" type="button"></button>
+        <button class="btn sm" id="lsTtsPauseBtn" type="button"></button>
+        <button class="btn sm" id="lsTtsNext" type="button"></button>
+        <button class="btn sm" id="lsTtsStopBtn" type="button"></button>
+      </div>
+    </div>
   </div>
 </div>
 
