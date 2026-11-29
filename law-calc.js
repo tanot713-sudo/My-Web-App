@@ -549,6 +549,7 @@
       var tasks = (Array.isArray(w.tasks) ? w.tasks : []).filter(function (t) { return t && str(t.title) && str(t.answer); }).map(function (t) {
         var o = { title: t.title, answer: t.answer };
         if (nat(t.points) > 0) o.points = nat(t.points);
+        if (/^[a-z]{2,12}$/.test(str(t.form))) o.form = t.form;
         return o;
       });
       if (!tasks.length) return null;

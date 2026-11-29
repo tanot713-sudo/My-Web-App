@@ -2,10 +2,11 @@
 // ข้อความทั้งหมดแต่งขึ้นสำหรับเทสต์ (เนื้อหาจริงอยู่ใน R2 เท่านั้น)
 const { test, expect } = require('@playwright/test');
 const L = require('../law-calc.js');
+const F = require('../law-form.js');
 
 const BASE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, exam: [], drill: [], lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ข้อความ' }] } };
 const WRITE = [
-  { id: 'ex-one', group: 'กลุ่มหนึ่ง', title: 'โจทย์หนึ่ง', facts: 'ข้อเท็จจริงสมมุติ\nบรรทัดสอง', tasks: [{ title: 'ร่างคำฟ้อง', points: 10, answer: 'แนวคำตอบสมมุติ ก' }, { title: 'ร่างคำขอ', answer: 'แนวคำตอบสมมุติ ข' }] },
+  { id: 'ex-one', group: 'กลุ่มหนึ่ง', title: 'โจทย์หนึ่ง', facts: 'ข้อเท็จจริงสมมุติ\nบรรทัดสอง', tasks: [{ title: 'ร่างคำฟ้อง', points: 10, form: 'crim', answer: 'แนวคำตอบสมมุติ ก' }, { title: 'ร่างคำขอ', answer: 'แนวคำตอบสมมุติ ข' }] },
   { id: 'ex-two', group: 'กลุ่มสอง', title: 'โจทย์สอง', facts: 'ข้อเท็จจริงที่สอง', tasks: [{ title: 'ร่างคำร้อง', answer: 'แนวคำตอบสมมุติ ค' }] }
 ];
 
@@ -16,7 +17,7 @@ test('cleanCourse: write ผ่านครบไม่ตัดข้อคว�
     { id: 'Bad ID', title: 'x', facts: 'y', tasks: [{ title: 'a', answer: 'b' }] },
     { id: 'ex-one', title: 'ซ้ำ', facts: 'y', tasks: [{ title: 'a', answer: 'b' }] },
     { id: 'no-task', title: 'x', facts: 'y', tasks: [{ title: '', answer: 'b' }] },
-    { id: 'long', title: 'ยาว', facts: long, tasks: [{ title: 't', points: -3, answer: long, evil: 1 }] },
+    { id: 'long', title: 'ยาว', facts: long, tasks: [{ title: 't', points: -3, form: 'Bad<x>', answer: long, evil: 1 }] },
     null
   ] }), 'nitikam');
   expect(c.write.map((w) => w.id)).toEqual(['ex-one', 'long']);
@@ -77,4 +78,43 @@ test('หน้า: ภาษาอังกฤษ — หัวการ์ด/
   await expect(card.locator('h2')).toHaveText('Written exam practice');
   await expect(card.locator('.wr-task').first()).toContainText('10 points');
   await expect(card.locator('details.disclosure summary').first()).toHaveText('Model answer');
+});
+
+test('LawForm: ทุกแบบฟอร์มสร้างหน้า A4 ครบ + คำฟ้องมีหน้าคำขอท้าย + รหัสแปลกเป็นกระดาษเปล่า + escape', () => {
+  expect(F.IDS).toEqual(['crim', 'civil', 'motion', 'request', 'statement', 'answer', 'letter', 'blank']);
+  const pages = (id) => (F.html({ forms: [{ form: id }] }).match(/<section class="pg/g) || []).length;
+  expect(F.IDS.map(pages)).toEqual([3, 3, 2, 2, 2, 2, 2, 2]);
+  const crim = F.html({ forms: [{ form: 'crim' }] });
+  expect(crim).toContain('คำขอท้ายคำฟ้องอาญา');
+  expect(crim).toContain('ความอาญา');
+  expect(crim).not.toContain('จำนวนทุนทรัพย์');
+  const civil = F.html({ forms: [{ form: 'civil' }] });
+  expect(civil).toContain('จำนวนทุนทรัพย์');
+  expect(civil).toContain('>คำขอท้ายคำฟ้อง<');
+  expect(F.html({ forms: [{ form: 'letter' }] })).toContain('ขอแสดงความนับถือ');
+  expect(F.norm('Bad<x>')).toBe('blank');
+  expect(F.norm('__proto__')).toBe('blank');
+  const x = F.html({ title: '<b>t', facts: 'a<script>x</script>', tasks: ['<em>'], forms: [{ form: 'motion', caption: '<u>' }] });
+  expect(x).not.toMatch(/<b>t|<script>x|<em>|<u>/);
+  expect(x).toContain('&lt;script&gt;x');
+  expect(F.label('motion', 'en')).toBe('Motion');
+});
+
+test('หน้า: ปุ่มพิมพ์โจทย์/ข้อ/แบบฟอร์มเปล่า เปิดเอกสารที่มีแบบฟอร์มตรงชนิด', async ({ page }) => {
+  await open(page, WRITE);
+  await page.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(u); return {}; }; });
+  const read = () => page.evaluate(async () => { const u = window.__opened.pop(); return (await fetch(u)).text(); });
+  await page.locator('[data-wprint="all"]').click();
+  let h = await read();
+  expect(h).toContain('ข้อเท็จจริงสมมุติ');
+  expect(h).toContain('คำขอท้ายคำฟ้องอาญา');
+  expect((h.match(/<section class="pg/g) || []).length).toBe(1 + 3 + 2);
+  await page.locator('[data-wprint="1"]').click();
+  h = await read();
+  expect(h).not.toContain('ข้อเท็จจริงสมมุติ');
+  expect((h.match(/<section class="pg/g) || []).length).toBe(2);
+  await page.locator('#clFormSel').selectOption('civil');
+  await page.locator('#clFormPrint').click();
+  h = await read();
+  expect(h).toContain('จำนวนทุนทรัพย์');
 });

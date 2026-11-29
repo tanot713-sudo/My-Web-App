@@ -228,6 +228,11 @@
       writePts: '{n} คะแนน',
       writeDraft: 'คำตอบของคุณ',
       writeAns: 'แนวคำตอบ',
+      writePrintAll: 'พิมพ์โจทย์และแบบฟอร์ม',
+      writePrintTask: 'พิมพ์แบบฟอร์มข้อนี้',
+      writeForm: 'แบบฟอร์มเปล่า',
+      writePrintBlank: 'พิมพ์แบบฟอร์ม',
+      writePopup: 'เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง',
       notebook: 'สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)',
       subjCat: 'วิชา/หมวด',
       subjPh: 'เช่น ป.พ.พ. บรรพ 1',
@@ -467,6 +472,11 @@
       writePts: '{n} points',
       writeDraft: 'Your answer',
       writeAns: 'Model answer',
+      writePrintAll: 'Print exercise + forms',
+      writePrintTask: 'Print form for this task',
+      writeForm: 'Blank form',
+      writePrintBlank: 'Print form',
+      writePopup: 'The browser blocked the new window — allow pop-ups and try again',
       notebook: 'Notebook + flashcards (spaced review)',
       subjCat: 'Subject / category',
       subjPh: 'e.g. Civil Code, Book 1',
@@ -1352,14 +1362,51 @@
     }).join('');
     var drafts = readWriteDrafts();
     $('clWriteArea').innerHTML = '<div class="wr-facts" data-i18n-skip>' + esc(cur.facts) + '</div>' +
+      '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' +
       cur.tasks.map(function (t, i) {
         var key = sid + '|' + cur.id + '|' + i;
         return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
           '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>' +
+          '<div class="wr-tools"><button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button></div>' +
           '<details class="disclosure"><summary>' + esc(T('writeAns')) + '</summary><div class="disclosure-body wr-ans" data-i18n-skip>' + esc(t.answer) + '</div></details></div>';
       }).join('');
+    fillFormSel();
+  }
+  function fillFormSel() {
+    var sel = $('clFormSel');
+    if (!sel || !window.LawForm) return;
+    var v = sel.value || 'crim', en = OME_LANG.get() === 'en';
+    sel.innerHTML = LawForm.IDS.map(function (id) { return '<option value="' + id + '"' + (id === v ? ' selected' : '') + '>' + esc(LawForm.label(id, en ? 'en' : 'th')) + '</option>'; }).join('');
+  }
+  // เปิดแบบฟอร์มในแท็บใหม่ (Blob URL ภายใน click — iOS ก็เปิดได้) แล้วหน้านั้นสั่งพิมพ์เอง → พิมพ์หรือบันทึกเป็น PDF
+  function openPrint(opts) {
+    if (!window.LawForm) return;
+    var url = URL.createObjectURL(new Blob([LawForm.html(opts)], { type: 'text/html' }));
+    var win = window.open(url, '_blank');
+    if (!win && window.tanotToast) tanotToast(T('writePopup'), 'warn');
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+  }
+  function printWrite(which) {
+    var s = currentSubjectFilter, list = s && WRITE_TASKS[s.id];
+    var cur = list && list.filter(function (w) { return w.id === writeSel[s.id]; })[0];
+    if (!cur) return;
+    if (which === 'all') {
+      openPrint({ title: cur.title, facts: cur.facts, tasks: cur.tasks.map(function (t) { return t.title; }),
+        forms: cur.tasks.map(function (t) { return { form: t.form || 'blank', caption: cur.title + ' — ' + t.title }; }) });
+    } else {
+      var t = cur.tasks[+which];
+      if (t) openPrint({ title: cur.title + ' — ' + t.title, forms: [{ form: t.form || 'blank', caption: cur.title + ' — ' + t.title }] });
+    }
   }
   function bindWrite() {
+    $('clWriteArea').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-wprint]');
+      if (b) printWrite(b.getAttribute('data-wprint'));
+    });
+    $('clFormPrint').addEventListener('click', function () {
+      var id = $('clFormSel').value;
+      if (window.LawForm) openPrint({ title: LawForm.label(id), forms: [{ form: id }] });
+    });
     $('clWriteSel').addEventListener('change', function () {
       if (!currentSubjectFilter) return;
       writeSel[currentSubjectFilter.id] = this.value;

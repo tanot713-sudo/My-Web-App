@@ -90,6 +90,9 @@ details.lesson > summary button{flex-shrink:0}
 .wr-facts{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px;margin-top:var(--ome-sp-3)}
 .wr-task{margin-top:var(--ome-sp-4)}
 .wr-task h3{font-size:var(--ome-fs-base);margin:0 0 6px}
+.wr-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--ome-sp-3)}
+.wr-blank{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:var(--ome-sp-4);padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+.wr-blank .field{flex:1 1 220px;margin:0}
 .drill-score{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong)}
 .refres-item{border-bottom:1px solid var(--ome-border);padding:10px 0}
 .refres-item:last-child{border-bottom:0}
@@ -402,6 +405,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <h2 data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
     <div class="field"><label for="clWriteSel" data-i18n="cl.writePick">โจทย์</label><select class="select" id="clWriteSel" data-i18n-skip></select></div>
     <div id="clWriteArea"></div>
+    <div class="wr-blank"><div class="field"><label for="clFormSel" data-i18n="cl.writeForm">แบบฟอร์มเปล่า</label><select class="select" id="clFormSel"></select></div><button type="button" class="btn" id="clFormPrint" data-i18n="cl.writePrintBlank">พิมพ์แบบฟอร์ม</button></div>
   </div>
 
   <div class="card">
@@ -639,6 +643,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="learn-core.js" defer></script>
 <script src="law-figure-calc.js"></script>
 <script src="law-calc.js"></script>
+<script src="law-form.js"></script>
 <script src="law-pack-load.js"></script>
 <script src="law-content.js"></script>
 <script src="classroom-law.js" defer></script>
