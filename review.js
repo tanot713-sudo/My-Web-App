@@ -2,7 +2,7 @@
    ทบทวนวันนี้ (ROADMAP Phase 5) — การ์ดที่ถึงกำหนดจากทุกหน้ารวมเป็นกองเดียว + XP/วันติดต่อกัน/เป้ารายวันจาก learn-core.js
    การ์ดอยู่ที่เดิมของแต่ละหน้า หน้านี้อ่านแล้วเขียนผลทบทวนกลับไปที่เดิมในรูปแบบเดียวกับที่หน้านั้นเขียนเอง:
      law  — IndexedDB tanot-barprep/notes (FSRS, ฟิลด์เดียวกับ classroom-law.js answerCard) + log tanot:barprep:activity
-            + การ์ดมาตรา tanot:law:cards (sync list, FSRS) · หน้าการ์ดจากชุดตัวบท law-packs/ (LawCalc.cardFace — ข้อความเต็ม)
+            + การ์ดมาตรา/ไฮไลต์ tanot:law:cards (sync list, FSRS; ไฮไลต์ kind 'hl' หน้า/หลังอยู่ในแถว) · หน้าการ์ดจากชุดตัวบท law-packs/ (LawCalc.cardFace — ข้อความเต็ม)
      lang — lang-practice:srs {key: FSRS} · หน้าการ์ดจาก tanot:learn:faces:lang (หน้าภาษาเขียนไว้) + lang-practice:faces (การ์ด ::w::/::s:: ของชุดคำที่ใช้บ่อย)
      books — tanot:books:cards (sync list, FSRS ฟิลด์เดียวกับ law/lang) · หน้าการ์ด front/back อยู่ในแถวเอง
      biz/eng — lbe:<business|engineering>:srs {qKey: {interval, due}} ขั้นบันได · หน้าการ์ดจาก <script id="course-data"> ในหน้าห้องเรียน
@@ -106,14 +106,20 @@
   // การ์ดมาตราที่ถึงกำหนด → โหลดเฉพาะชุดตัวบทที่ต้องใช้ · ชุดหาย/โหลดไม่ได้ = นับเป็น missing (ไปเปิดที่หน้ากฎหมาย)
   function lawStatuteCards(now) {
     var L = window.LawCalc, LP = window.TanotLawPacks;
-    if (!L || !LP) return Promise.resolve({ cards: [], missing: 0 });
-    var due = (LC.read(LAW_CARDS, []) || []).map(L.cleanCard).filter(function (c) { return c && c.kind === 'st' && c.dueAt <= now; });
+    if (!L) return Promise.resolve({ cards: [], missing: 0 });
+    var all = (LC.read(LAW_CARDS, []) || []).map(L.cleanCard).filter(function (c) { return c && c.dueAt <= now; });
+    var due = all.filter(function (c) { return c.kind === 'st'; });
+    // การ์ดไฮไลต์จากโหมดอ่าน (แถว 9g2 S4) — หน้า/หลังอยู่ในแถวเอง ไม่ต้องโหลดชุดตัวบท
+    var hl = all.filter(function (c) { return c.kind === 'hl'; }).map(function (c) {
+      return { src: 'law', store: LAW_CARDS, id: c.id, front: c.front, back: c.back, sub: c.sub || '', due: c.dueAt, rec: c };
+    });
+    if (!LP) return Promise.resolve({ cards: hl, missing: due.length });
     var codes = {};
     due.forEach(function (c) { codes[c.ref.split(':')[0]] = 1; });
     return Promise.all(Object.keys(codes).map(function (code) {
       return LP.load(code).then(function (p) { codes[code] = p; }, function () { codes[code] = null; });
     })).then(function () {
-      var out = { cards: [], missing: 0 };
+      var out = { cards: hl, missing: 0 };
       due.forEach(function (c) {
         var f = L.cardFace(c, codes[c.ref.split(':')[0]]);
         if (!f) { out.missing++; return; }

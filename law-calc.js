@@ -55,6 +55,8 @@
   var REF_RE = new RegExp('^(' + CODE_ALT + '):(' + N_CANON + ')$');
   var ST_RE = new RegExp('^st-(' + CODE_ALT + ')-(' + N_CANON + ')-([abc])$');
   var DK_RE = /^dk-(?:(?:rtn|pk)-)?\d{1,6}-\d{4}$|^dk-h[0-9a-z]{1,16}$/;
+  var MK_RE = /^mk-([0-9a-z]{6,24})$/, HL_RE = /^hl-([0-9a-z]{6,24})$/; // ไฮไลต์/คั่นหน้า (แถว 9g2 S4) · การ์ดไฮไลต์
+  var MAX_QUOTE = 5000;
 
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -345,12 +347,18 @@
   }
   function cleanCard(c) {
     if (!isObj(c) || typeof c.id !== 'string') return null;
-    var st = ST_RE.exec(c.id), kind = st ? 'st' : DK_RE.test(c.id) ? 'dk' : '';
-    if (!kind || c.kind !== kind || c.ref !== (st ? st[1] + ':' + st[2] : c.id) || num(c.dueAt) == null) return null;
+    var st = ST_RE.exec(c.id), hl = HL_RE.exec(c.id), kind = st ? 'st' : hl ? 'hl' : DK_RE.test(c.id) ? 'dk' : '';
+    if (!kind || c.kind !== kind || c.ref !== (st ? st[1] + ':' + st[2] : hl ? 'mk-' + hl[1] : c.id) || num(c.dueAt) == null) return null;
     var o = { id: c.id, kind: kind, ref: c.ref };
     var front = str(c.front, MAX_FRONT), cloze = cleanCloze(c.cloze);
     if (front) o.front = front;
     if (cloze.length) o.cloze = cloze;
+    if (hl) {
+      var back = txt(c.back, MAX_QUOTE), sub = str(c.sub, 600);
+      if (!front || !back.trim()) return null;
+      o.back = back;
+      if (sub) o.sub = sub;
+    }
     ['createdAt', 'stability', 'difficulty', 'lastReview', 'dueAt'].forEach(function (k) { if (num(c[k]) != null) o[k] = c[k]; });
     ['reps', 'lapses', 'srsIdx'].forEach(function (k) { if (num(c[k]) != null && c[k] >= 0 && c[k] % 1 === 0) o[k] = c[k]; });
     return o;
@@ -606,7 +614,132 @@
     return { v: 1, pn: pn, chapters: chapters };
   }
 
+  /* ── ไฮไลต์ + คั่นหน้า + ตำแหน่งอ่านค้าง ของโหมดอ่าน (แถว 9g2 S4) — ชั้นแยก ไม่แก้ต้นฉบับ ──
+     tanot:law:marks  sync list idField id — 1 ไฮไลต์/คั่นหน้า = 1 แถว:
+       { v:1, id 'mk-<base36>', type 'hl'|'bm', mode 'course'|'lessons', sid (วิชาบทสรุป | 'ls:<ชื่อวิชา>'), part (ชื่อหัวข้อ | '<ไฟล์>|<หัวข้อ>'),
+         subj, label, crumb (ป้ายตอนแสดง/ส่งออก), color 0|1|2 (hl: warn|info|ok), quote, pre, post (ข้อความก่อน/หลัง ≤ 32), at (ตำแหน่งโดยประมาณ),
+         frac (bm: สัดส่วนที่เลื่อน 0–1), note, createdAt, updatedAt }
+       ยึดตำแหน่งด้วยข้อความที่อ้าง (locate) ไม่ใช่ offset อย่างเดียว — เนื้อหาเปลี่ยนแล้วหาไม่เจอ = null (หน้าบอก "หาตำแหน่งไม่พบ" ไม่ลบ)
+     tanot:law:cards  การ์ดไฮไลต์ { id 'hl-<base36 เดียวกับ mk>', kind 'hl', ref 'mk-…', front, back, sub? } + FSRS (hlCard ไม่ล้าง FSRS)
+     tanot:law:pos    sync map  sid → { part, frac, label, at } (ตำแหน่งอ่านค้างข้ามเครื่อง · คีย์เดิม tanot:law:ui ไม่เปลี่ยน) */
+  var CTX = 32, MAX_MARKS = 3000;
+  function txt(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  function goodKey(k) { return typeof k === 'string' && k.length > 0 && k.length <= 400 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; }
+  function markId(now, rnd) {
+    var r = Math.floor((num(rnd) == null ? Math.random() : rnd) * 1679616).toString(36);
+    while (r.length < 4) r = '0' + r;
+    return 'mk-' + Math.floor(num(now) || 0).toString(36) + r;
+  }
+  function cleanMark(m) {
+    if (!isObj(m) || typeof m.id !== 'string' || !MK_RE.test(m.id)) return null;
+    var type = m.type === 'bm' ? 'bm' : m.type === 'hl' ? 'hl' : '';
+    var mode = m.mode === 'course' || m.mode === 'lessons' ? m.mode : '';
+    if (!type || !mode || !goodKey(m.sid) || !goodKey(m.part)) return null;
+    var quote = txt(m.quote, type === 'hl' ? MAX_QUOTE : 200);
+    if (type === 'hl' && !quote.trim()) return null;
+    var o = { v: 1, id: m.id, type: type, mode: mode, sid: m.sid, part: m.part,
+      subj: str(m.subj, 300), label: str(m.label, 300), crumb: str(m.crumb, 300),
+      quote: quote, pre: txt(m.pre, CTX), post: txt(m.post, CTX), at: num(m.at) != null && m.at >= 0 ? Math.floor(m.at) : 0 };
+    if (type === 'hl') o.color = m.color === 1 || m.color === 2 ? m.color : 0;
+    else o.frac = num(m.frac) != null ? Math.max(0, Math.min(1, m.frac)) : 0;
+    var note = txt(m.note, MAX_NOTE);
+    if (note.trim()) o.note = note;
+    o.createdAt = num(m.createdAt) || 0;
+    o.updatedAt = num(m.updatedAt) || o.createdAt;
+    return o;
+  }
+  function cleanMarks(a) {
+    var seen = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (m) { var c = cleanMark(m); if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); } });
+    return out.slice(0, MAX_MARKS);
+  }
+  // ช่วง [s, e) ของข้อความ → ตัวยึด { quote, pre, post, at }
+  function anchorOf(text, s, e) {
+    text = typeof text === 'string' ? text : '';
+    s = Math.max(0, Math.min(text.length, s | 0)); e = Math.max(s, Math.min(text.length, e | 0));
+    return { quote: text.slice(s, e), pre: text.slice(Math.max(0, s - CTX), s), post: text.slice(e, e + CTX), at: s };
+  }
+  function sameTail(a, b) { var n = 0; while (n < a.length && n < b.length && a.charAt(a.length - 1 - n) === b.charAt(b.length - 1 - n)) n++; return n; }
+  function sameHead(a, b) { var n = 0; while (n < a.length && n < b.length && a.charAt(n) === b.charAt(n)) n++; return n; }
+  // หาตำแหน่งของตัวยึดในข้อความ: ทุกจุดที่ข้อความอ้างตรงกัน → ให้คะแนนจากข้อความก่อน/หลัง → เสมอกันเลือกจุดใกล้ at ที่สุด · ไม่เจอ = null
+  function locate(text, a) {
+    if (typeof text !== 'string' || !isObj(a) || typeof a.quote !== 'string' || !a.quote) return null;
+    var q = a.quote, pre = typeof a.pre === 'string' ? a.pre : '', post = typeof a.post === 'string' ? a.post : '', at = num(a.at) || 0;
+    var best = -1, bestScore = -1, bestDist = Infinity, i = text.indexOf(q), n = 0;
+    while (i >= 0 && n < 2000) {
+      var score = sameTail(text.slice(Math.max(0, i - pre.length), i), pre) + sameHead(text.slice(i + q.length, i + q.length + post.length), post);
+      var dist = Math.abs(i - at);
+      if (score > bestScore || (score === bestScore && dist < bestDist)) { best = i; bestScore = score; bestDist = dist; }
+      i = text.indexOf(q, i + 1); n++;
+    }
+    return best < 0 ? null : { start: best, end: best + q.length };
+  }
+  // ขยาย/หดไฮไลต์ทีละคำ: edge 's'|'e', dir -1|1, starts/ends = จุดเริ่ม/จบของคำ (เรียงน้อย→มาก) · ช่วงต้องไม่ว่าง
+  function nudge(s, e, edge, dir, starts, ends) {
+    var r = { start: s, end: e }, list = edge === 's' ? starts : ends, ref = edge === 's' ? s : e, v = -1, k;
+    if (!Array.isArray(list)) return r;
+    if (dir < 0) { for (k = list.length - 1; k >= 0; k--) if (list[k] < ref) { v = list[k]; break; } }
+    else { for (k = 0; k < list.length; k++) if (list[k] > ref) { v = list[k]; break; } }
+    if (v < 0) return r;
+    if (edge === 's') { if (v < e) r.start = v; } else if (v > s) r.end = v;
+    return r;
+  }
+  function hlCardId(id) { var m = MK_RE.exec(typeof id === 'string' ? id : ''); return m ? 'hl-' + m[1] : ''; }
+  // ไฮไลต์ → การ์ดทบทวน: หน้า = โน้ต (ถ้ามี) ไม่งั้นที่มา · หลัง = ข้อความที่ไฮไลต์ (ครบ) · existing = การ์ดเดิม → ไม่ล้าง FSRS
+  function hlCard(mark, now, existing) {
+    var m = cleanMark(mark);
+    if (!m || m.type !== 'hl') return null;
+    var where = [m.subj, m.label].filter(Boolean).join(' · ');
+    var c = Object.assign({}, existing || {});
+    c.id = hlCardId(m.id); c.kind = 'hl'; c.ref = m.id;
+    c.front = str(m.note, MAX_FRONT) || where || m.quote.slice(0, MAX_FRONT);
+    c.back = m.quote;
+    var sub = m.note ? where : m.crumb;
+    if (sub) c.sub = sub; else delete c.sub;
+    if (!existing) { c.createdAt = now; c.dueAt = now; }
+    return c;
+  }
+  // ส่งออก Markdown: วิชา → หัวข้อ (ตามลำดับที่เจอ) → เรียงตามตำแหน่ง · lab = {title, bookmark, note}
+  function marksMd(list, lab) {
+    lab = isObj(lab) ? lab : {};
+    var groups = [], idx = {};
+    cleanMarks(list).forEach(function (m) {
+      var g = idx[m.sid];
+      if (!g) { g = idx[m.sid] = { name: m.subj || m.sid, parts: [], pidx: {} }; groups.push(g); }
+      var p = g.pidx[m.part];
+      if (!p) { p = g.pidx[m.part] = { label: m.label || m.part, crumb: m.crumb, items: [] }; g.parts.push(p); }
+      p.items.push(m);
+    });
+    var quote = function (s) { return s.replace(/\r\n?/g, '\n').split('\n').map(function (l) { return '> ' + l; }).join('\n'); };
+    var out = ['# ' + (lab.title || 'Highlights'), ''];
+    groups.forEach(function (g) {
+      out.push('## ' + g.name, '');
+      g.parts.forEach(function (p) {
+        out.push('### ' + p.label, '');
+        if (p.crumb) out.push('*' + p.crumb + '*', '');
+        p.items.sort(function (a, b) { return a.at - b.at || a.createdAt - b.createdAt; }).forEach(function (m) {
+          if (m.type === 'bm') out.push('- ' + (lab.bookmark || 'Bookmark') + (m.quote.trim() ? ': ' + m.quote.replace(/\s+/g, ' ').trim() : ''), '');
+          else out.push(quote(m.quote), '');
+          if (m.note) out.push((lab.note || 'Note') + ': ' + m.note, '');
+        });
+      });
+    });
+    return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+  }
+  function cleanPos(m) {
+    var o = {};
+    if (!isObj(m)) return o;
+    Object.keys(m).forEach(function (k) {
+      var v = m[k];
+      if (!goodKey(k) || !isObj(v) || !goodKey(v.part) || num(v.at) == null) return;
+      o[k] = { part: v.part, frac: num(v.frac) != null ? Math.max(0, Math.min(1, v.frac)) : 0, label: str(v.label, 300), at: v.at };
+    });
+    return o;
+  }
+
   return {
+    markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
+    hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
     packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,

@@ -209,5 +209,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8150/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // law-marks.spec.js: ไฮไลต์/คั่นหน้า/ตำแหน่งอ่านค้างของห้องเรียนกฎหมาย (tanot:law:marks|pos) ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8152',
+      cwd: __dirname,
+      url: 'http://localhost:8152/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

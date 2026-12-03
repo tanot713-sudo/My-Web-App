@@ -31,6 +31,12 @@
       noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
       lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นหัวข้อ', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
       lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
+      lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
+      lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก',
+      lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
+      lrRange: 'ช่วง', lrGrowS: 'ขยายต้น', lrShrinkS: 'หดต้น', lrShrinkE: 'หดท้าย', lrGrowE: 'ขยายท้าย', lrDel: 'ลบไฮไลต์', lrDeleted: 'ลบไฮไลต์แล้ว', lrUndo: 'เลิกทำ',
+      lrMkCard: 'ทำเป็นการ์ดทบทวน', lrMkCarded: 'มีการ์ดทบทวนแล้ว', lrMkCardDel: 'เอาการ์ดนี้ออก? การ์ดทบทวนไปแล้ว {n} ครั้ง', lrMkCardRm: 'เอาการ์ดออก',
+      lrMkNone: 'ยังไม่มีคั่นหน้าหรือไฮไลต์', lrMkCount: '{n} รายการ', lrExport: 'ส่งออก .md', lrLost: 'หาตำแหน่งไม่พบ', lrMdTitle: 'ไฮไลต์และโน้ต — ห้องเรียนกฎหมาย', lrMdBm: 'คั่นหน้า',
       navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
       lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
@@ -277,6 +283,12 @@
       noThaiVoice: 'This device has no Thai voice',
       lrBack: 'Back', lrToc: 'Contents', lrFind: 'Find a topic', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
       lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
+      lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
+      lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrRet: 'Back to where you were', lrSelBar: 'Selected text',
+      lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
+      lrRange: 'Range', lrGrowS: 'Extend start', lrShrinkS: 'Shrink start', lrShrinkE: 'Shrink end', lrGrowE: 'Extend end', lrDel: 'Delete highlight', lrDeleted: 'Highlight deleted', lrUndo: 'Undo',
+      lrMkCard: 'Make a review card', lrMkCarded: 'Review card made', lrMkCardDel: 'Remove this card? It has been reviewed {n} times', lrMkCardRm: 'Remove card',
+      lrMkNone: 'No bookmarks or highlights yet', lrMkCount: '{n} items', lrExport: 'Export .md', lrLost: 'Position not found', lrMdTitle: 'Highlights and notes — Law classroom', lrMdBm: 'Bookmark',
       navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
       lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
@@ -663,6 +675,7 @@
     }, function (e) {
       courseState[sid] = e && (e.code === 'off' || e.code === 'none') ? e.code : 'error';
     }).then(function () {
+      if (lr.want && lr.want.mode === 'course' && lr.want.sid === sid && currentSubjectFilter && currentSubjectFilter.id === sid) lrWantCourse();
       var cur = currentSubjectFilter;
       if (cur && cur.id === sid && $('viewNotes').style.display !== 'none') {
         renderLessonContent(cur);
@@ -2677,8 +2690,10 @@
     $('lsVoice').parentNode.hidden = !hasTts || fillVoiceSelect($('lsVoice')) < 2;
   }
   function lrHide() {
+    if (lr.posTimer) lrSavePos();
     lrStopOwnTts();
-    ['lrTocDlg', 'lrAaDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+    lrSelHide(); lrHideRet(); lr.ret = null;
     document.documentElement.classList.remove('lr-on');
     lr.mode = '';
   }
@@ -2699,36 +2714,536 @@
     $('lrNote').hidden = !note;
   }
   // ความคืบหน้า: % ของทั้งวิชา (หัวข้อที่ผ่านมา + ส่วนที่เห็นแล้วของหัวข้อนี้) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
+  // แตะแถบความคืบหน้า = สลับ % / เวลาที่เหลือในหัวข้อ / เวลาที่เหลือทั้งวิชา (tanot:law:ui.read.pm) · ซ่อนแถบ = บรรทัดตำแหน่งเล็ก (#lrPos)
   function lrProgress() {
     lr.raf = 0;
-    var at = -1, n = 0, chars = 0;
+    var at = -1, n = 0, chars = 0, after = 0;
     if (lr.mode === 'course' && lr.course) {
       var parts = lr.course.entry.parts, p = parts[lr.course.idx];
       at = lr.course.idx; n = parts.length; chars = p ? FIG.strip(p.md).length : 0;
+      for (var j = at + 1; j < n; j++) after += FIG.strip(parts[j].md).length;
     } else if (lr.mode === 'lessons' && ls.file) {
-      var flat = lsFlat(), o = lsTopicObj();
-      flat.forEach(function (x, i) { if (x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
+      var flat = lsFlat(), o = lsTopicObj(), fc = lsFileChars(), per = {};
+      flat.forEach(function (x, i) { per[x.f.id] = (per[x.f.id] || 0) + 1; if (x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
       n = flat.length; if (o) o.t.paras.forEach(function (q) { chars += q.t.length; });
+      flat.forEach(function (x, i) { if (i > at) after += (fc[x.f.text] || 0) / per[x.f.id]; });
     }
     var show = at >= 0 && n > 0 && !$('lsBody').hidden;
-    $('lrPct').hidden = $('lrLeft').hidden = !show;
-    if (!show) { $('lrBar').style.width = '0'; return; }
+    $('lrPct').hidden = !show;
+    if (!show) { $('lrBar').style.width = '0'; $('lrPos').textContent = ''; lrMarkBtn(); return; }
     var sc = $('lrScroll'), tx = $('lsText'), top = tx.getBoundingClientRect().top - sc.getBoundingClientRect().top;
     var h = tx.offsetHeight || 1, seen = Math.max(0, Math.min(1, (sc.clientHeight - top) / h));
-    var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM);
+    var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
+    var pm = rdPick(rdUi().pm, [0, 1, 2], 0);
     $('lrBar').style.width = pct + '%';
-    liveStatus($('lrPct'), function () { return pct + '%'; });
-    liveStatus($('lrLeft'), function () { return min < 1 ? T('lrLeftLt') : T('lrLeft', { n: min }); });
+    liveStatus($('lrPct'), function () {
+      if (pm === 1) return min < 1 ? T('lrLeftLt') : T('lrLeft', { n: min });
+      if (pm === 2) return all < 1 ? T('lrLeftAllLt') : T('lrLeftAll', { t: all >= 60 ? T('lrHm', { h: Math.floor(all / 60), m: all % 60 }) : T('lrM', { m: all }) });
+      return pct + '%';
+    });
+    liveStatus($('lrPos'), function () { return T('lrPos', { i: at + 1, n: n, p: pct }); });
+    lrMarkBtn();
+    if (!$('lrSel').hidden) lrSelPlace();
+    lrQueuePos();
+  }
+  function lsFileChars() {
+    var s = ls.idx && ls.idx.subjects.filter(function (x) { return x.name === ls.subj; })[0], out = {};
+    if (s) s.files.forEach(function (f) { out[f.id] = f.chars || 0; });
+    return out;
   }
   function lrQueue() { if (!lr.raf) lr.raf = requestAnimationFrame(lrProgress); }
   function lrTop() { $('lrScroll').scrollTop = 0; }
+
+  /* ── ไฮไลต์ + คั่นหน้า + ตำแหน่งอ่านค้าง (แถว 9g2 S4) ──
+     tanot:law:marks (sync list) = ชั้นแยกจากต้นฉบับ: ยึดตำแหน่งด้วยข้อความที่อ้าง + ข้อความก่อน/หลัง (LawCalc.anchorOf/locate)
+       หาไม่เจอ = ไม่วาด + ป้าย "หาตำแหน่งไม่พบ" ในรายการ (ไม่ลบ) · ไฮไลต์ทับกัน = รวมเป็นช่วงเดียว
+     ไฮไลต์ → การ์ดใน tanot:law:cards (LawCalc.hlCard, id ตายตัว, แก้แล้วไม่ล้าง FSRS) → review.html แหล่ง law
+     tanot:law:pos (sync map) sid → {part, frac, label, at} = ตำแหน่งอ่านค้างข้ามเครื่อง (frac = สัดส่วนที่เลื่อนใน #lrScroll)
+     ข้อความของหัวข้อ = text node ใน #lsText ยกเว้น LR_SKIP · ขึ้นบล็อกใหม่ (ย่อหน้า/หัวข้อ/รายการ) = '\n' หนึ่งตัว */
+  var MARKS_KEY = 'tanot:law:marks', POS_KEY = 'tanot:law:pos';
+  var LR_SKIP = '.ls-pg,.lfig-slot,figure,button,.lr-bmi,svg', LR_BLOCK = 'p,li,h1,h2,h3,h4,h5,h6,blockquote,pre,td,th,dd,dt';
+  lr.ranges = {}; lr.lost = {}; lr.pending = null; lr.want = null; lr.ret = null; lr.sel = null; lr.edit = '';
+  lr.tab = 'toc'; lr.retTimer = 0; lr.posTimer = 0; lr.posLast = null; lr.noteTimer = 0; lr.selTimer = 0; lr.words = null;
+  function readMarks() { return LCALC.cleanMarks(TanotData.read(MARKS_KEY, [])); }
+  function readPos() { return LCALC.cleanPos(TanotData.read(POS_KEY, {})); }
+  function findMark(id) { return readMarks().filter(function (m) { return m.id === id; })[0] || null; }
+  function lrSubjLabel() { return lr.mode === 'course' ? lr.course.subject.label : ls.subj; }
+  function lrTextModel() {
+    var root = $('lsText'), nodes = [], text = '', last = null;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      for (var p = n.parentNode; p && p !== root; p = p.parentNode) if (p.nodeType === 1 && p.matches(LR_SKIP)) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    } });
+    for (var n = w.nextNode(); n; n = w.nextNode()) {
+      var blk = n.parentNode.closest ? n.parentNode.closest(LR_BLOCK) : null;
+      if (nodes.length && blk !== last) text += '\n';
+      last = blk;
+      nodes.push({ n: n, s: text.length });
+      text += n.nodeValue;
+    }
+    return { nodes: nodes, text: text };
+  }
+  // จุด DOM → ตำแหน่งในข้อความ · จุดที่ไม่ใช่ text node ของแบบจำลอง = ต้นของ text node ถัดไป
+  function lrOffsetOf(model, node, off) {
+    var i, r;
+    for (i = 0; i < model.nodes.length; i++) if (model.nodes[i].n === node) return model.nodes[i].s + Math.min(off, node.nodeValue.length);
+    r = document.createRange(); r.setStart(node, off); r.collapse(true);
+    for (i = 0; i < model.nodes.length; i++) if (r.comparePoint(model.nodes[i].n, 0) >= 0) return model.nodes[i].s;
+    return model.text.length;
+  }
+  function lrUnpaint() {
+    var root = $('lsText');
+    Array.prototype.forEach.call(root.querySelectorAll('.lr-bmi'), function (el) { el.parentNode.removeChild(el); });
+    Array.prototype.forEach.call(root.querySelectorAll('mark.lr-hl'), function (el) {
+      while (el.firstChild) el.parentNode.insertBefore(el.firstChild, el);
+      el.parentNode.removeChild(el);
+    });
+    root.normalize();
+  }
+  // วาดไฮไลต์/คั่นหน้าของหัวข้อที่เปิดอยู่ (ไม่แตะข้อความต้นฉบับ — ห่อด้วย <mark>/แทรกไอคอนเท่านั้น)
+  function lrPaint() {
+    lr.ranges = {}; lr.words = null;
+    var sid = lrReadKey(), part = lrPartKey();
+    if (!lr.mode || !part || $('lsBody').hidden) return;
+    var model = lrTextModel(), text = model.text, ops = [];
+    var mine = readMarks().filter(function (m) { return m.sid === sid && m.part === part && m.mode === lr.mode; });
+    var hls = [];
+    mine.forEach(function (m) {
+      var r = LCALC.locate(text, m);
+      if (!r) { lr.lost[m.id] = 1; return; }
+      delete lr.lost[m.id];
+      lr.ranges[m.id] = r;
+      if (m.type === 'hl') hls.push({ m: m, s: r.start, e: r.end }); else ops.push({ m: m, s: r.start, e: r.start });
+    });
+    hls.sort(function (a, b) { return a.s - b.s; });
+    var end = 0;
+    hls.forEach(function (h) { var s = Math.max(h.s, end); if (s < h.e) { ops.push({ m: h.m, s: s, e: h.e }); end = h.e; } });
+    var per = [];
+    ops.forEach(function (o) {
+      for (var i = 0; i < model.nodes.length; i++) {
+        var x = model.nodes[i], len = x.n.nodeValue.length, ns = x.s, ne = ns + len;
+        if (o.s === o.e ? (o.s >= ns && o.s < ne) : (o.s < ne && o.e > ns)) {
+          (per[i] = per[i] || []).push({ m: o.m, a: Math.max(o.s, ns) - ns, b: Math.min(o.e, ne) - ns });
+          if (o.s === o.e) break;
+        }
+      }
+    });
+    per.forEach(function (list, i) {
+      if (!list) return;
+      var node = model.nodes[i].n;
+      list.sort(function (p, q) { return q.a - p.a || (q.b - q.a) - (p.b - p.a); }).forEach(function (o) {
+        var mid = node.splitText(o.a), el;
+        if (o.a === o.b) {
+          el = document.createElement('span');
+          el.className = 'lr-bmi'; el.setAttribute('aria-hidden', 'true'); el.setAttribute('data-mk', o.m.id);
+          el.innerHTML = icon('bookmark');
+          mid.parentNode.insertBefore(el, mid);
+          return;
+        }
+        mid.splitText(o.b - o.a);
+        el = document.createElement('mark');
+        el.className = 'lr-hl' + (o.m.note ? ' has-note' : '');
+        el.setAttribute('data-mk', o.m.id); el.setAttribute('data-c', String(o.m.color || 0)); el.tabIndex = 0;
+        mid.parentNode.insertBefore(el, mid);
+        el.appendChild(mid);
+      });
+    });
+  }
+  function lrRepaint() { lrUnpaint(); lrPaint(); if (lr.edit) lrMarkOn(lr.edit); lrMarkBtn(); }
+  function lrMarkOn(id) {
+    Array.prototype.forEach.call($('lsText').querySelectorAll('mark.lr-hl'), function (el) { el.classList.toggle('on', el.getAttribute('data-mk') === id); });
+  }
+  // หลังวาดหัวข้อ: วาดชั้นไฮไลต์ แล้วเลื่อนไปจุดที่รอ (ไฮไลต์/คั่นหน้า · ตำแหน่งเดิม · ตำแหน่งอ่านค้าง) ในเฟรมถัดไป (หลัง lrTop ของผู้เรียก)
+  function lrAfterRender() {
+    lrSelHide();
+    lrPaint();
+    var p = lr.pending;
+    if (!p || p.sid !== lrReadKey() || p.part !== lrPartKey()) return;
+    lr.pending = null;
+    if (p.frac != null) lr.posLast = { sid: p.sid, part: p.part, frac: p.frac }; // ไม่เขียนทับตำแหน่งที่ซิงก์มาด้วย 0 ก่อนเลื่อนเสร็จ
+    requestAnimationFrame(function () {
+      var sc = $('lrScroll');
+      if (p.mark) {
+        var el = $('lsText').querySelector('[data-mk="' + p.mark + '"]');
+        if (el) el.scrollIntoView({ block: 'center' });
+        else window.tanotToast(T('lrLost'));
+      } else if (p.top != null) sc.scrollTop = p.top;
+      else if (p.frac != null) sc.scrollTop = p.frac * Math.max(0, sc.scrollHeight - sc.clientHeight);
+      lrQueue();
+    });
+  }
+  function lrFrac() { var sc = $('lrScroll'), d = sc.scrollHeight - sc.clientHeight; return d > 0 ? Math.max(0, Math.min(1, sc.scrollTop / d)) : 0; }
+
+  /* คั่นหน้า: ยึดที่ย่อหน้าแรกที่เห็นในจอ · ปุ่มกดค้างเมื่อมีคั่นหน้าของหัวข้อนี้อยู่ในจอ (กดอีกครั้ง = เอาออก) */
+  function lrVisibleBms() {
+    var sc = $('lrScroll').getBoundingClientRect(), top = sc.top + ($('viewLessons').classList.contains('lr-hide') ? 0 : 56);
+    return Array.prototype.filter.call($('lsText').querySelectorAll('.lr-bmi'), function (el) {
+      var r = el.getBoundingClientRect();
+      return r.bottom > top - 4 && r.top < sc.bottom;
+    }).map(function (el) { return el.getAttribute('data-mk'); });
+  }
+  function lrMarkBtn() {
+    var b = $('lrMark'), on = !!lr.mode && !!lrPartKey() && !$('lsBody').hidden && lrVisibleBms().length > 0;
+    b.disabled = !lr.mode || !lrPartKey() || $('lsBody').hidden;
+    b.setAttribute('aria-pressed', String(on));
+  }
+  function lrToggleBm() {
+    if (!lr.mode || !lrPartKey()) return;
+    var vis = lrVisibleBms();
+    if (vis.length) {
+      TanotData.update(MARKS_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (m) { return !(m && vis.indexOf(m.id) >= 0); }); });
+      lrRepaint();
+      window.tanotToast(T('lrBmDel'), 'ok');
+      return;
+    }
+    var model = lrTextModel(), sc = $('lrScroll').getBoundingClientRect(), top = sc.top + ($('viewLessons').classList.contains('lr-hide') ? 0 : 56), s = 0;
+    for (var i = 0; i < model.nodes.length; i++) {
+      var r = model.nodes[i].n.parentNode.getBoundingClientRect();
+      if (r.bottom > top) { s = model.nodes[i].s; break; }
+    }
+    var a = LCALC.anchorOf(model.text, s, Math.min(model.text.length, s + 60)), now = Date.now();
+    if (!a.quote.trim()) return;
+    lrWriteMark({ v: 1, id: LCALC.markId(now), type: 'bm', mode: lr.mode, sid: lrReadKey(), part: lrPartKey(), subj: lrSubjLabel(),
+      label: $('lsTitle').textContent, crumb: $('lsCrumb').textContent, quote: a.quote, pre: a.pre, post: a.post, at: a.at,
+      frac: lrFrac(), createdAt: now, updatedAt: now });
+    lrRepaint();
+    window.tanotToast(T('lrBmAdd'), 'ok');
+  }
+  function lrWriteMark(m, drop) {
+    drop = drop || [];
+    TanotData.update(MARKS_KEY, function (a) {
+      a = (Array.isArray(a) ? a : []).filter(function (x) { return !(x && (x.id === m.id || drop.indexOf(x.id) >= 0)); });
+      a.push(m);
+      return a;
+    });
+  }
+  function lrPatchMark(id, patch) {
+    var out = null;
+    TanotData.update(MARKS_KEY, function (a) {
+      a = Array.isArray(a) ? a.slice() : [];
+      for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === id) { out = a[i] = Object.assign({}, a[i], patch, { updatedAt: Date.now() }); break; }
+      return out ? a : undefined;
+    });
+    if (out) lrSyncCard(out);
+    return out ? LCALC.cleanMark(out) : null;
+  }
+  function lrCardOf(id) { var cid = LCALC.hlCardId(id); return (TanotData.read(LAW_CARDS_KEY, []) || []).filter(function (c) { return c && c.id === cid; })[0] || null; }
+  // มีการ์ดของไฮไลต์นี้อยู่แล้ว → แก้หน้าการ์ดตาม (ไม่ล้าง FSRS)
+  function lrSyncCard(m) {
+    var cid = LCALC.hlCardId(m.id);
+    if (!lrCardOf(m.id)) return;
+    TanotData.update(LAW_CARDS_KEY, function (a) {
+      a = Array.isArray(a) ? a.slice() : [];
+      for (var i = 0; i < a.length; i++) if (a[i] && a[i].id === cid) { var c = LCALC.hlCard(m, Date.now(), a[i]); if (c) a[i] = c; return a; }
+      return undefined;
+    });
+  }
+
+  /* แถบเลือกข้อความ: วางใต้ช่วงที่เลือก (เมนูของ iOS อยู่เหนือช่วง) · ไม่มีที่ค่อยวางเหนือ */
+  function lrSelHide() { $('lrSel').hidden = true; lr.sel = null; }
+  function lrSelUpdate() {
+    if (!lr.mode || document.querySelector('dialog[open]')) { lrSelHide(); return; }
+    var sel = window.getSelection && window.getSelection();
+    if (!sel || !sel.rangeCount || sel.isCollapsed) { lrSelHide(); return; }
+    var rg = sel.getRangeAt(0), root = $('lsText');
+    if (!root.contains(rg.startContainer) || !root.contains(rg.endContainer)) { lrSelHide(); return; }
+    var model = lrTextModel(), s = lrOffsetOf(model, rg.startContainer, rg.startOffset), e = lrOffsetOf(model, rg.endContainer, rg.endOffset);
+    while (s < e && /\s/.test(model.text.charAt(s))) s++;
+    while (e > s && /\s/.test(model.text.charAt(e - 1))) e--;
+    if (e <= s) { lrSelHide(); return; }
+    lr.sel = { s: s, e: e, text: model.text.slice(s, e) };
+    lrSelPlace(rg);
+  }
+  function lrSelPlace(rg) {
+    var bar = $('lrSel');
+    if (!rg) { var sel = window.getSelection(); if (!lr.sel || !sel.rangeCount) { lrSelHide(); return; } rg = sel.getRangeAt(0); }
+    var rects = rg.getClientRects();
+    if (!rects.length) { lrSelHide(); return; }
+    bar.hidden = false;
+    var first = rects[0], last = rects[rects.length - 1], w = bar.offsetWidth, h = bar.offsetHeight;
+    var botLimit = window.innerHeight - ($('viewLessons').classList.contains('lr-hide') ? 8 : 120);
+    var top = last.bottom + 10;
+    if (top + h > botLimit) top = first.top - h - 10;
+    top = Math.max(8, Math.min(window.innerHeight - h - 8, top));
+    var left = Math.max(8, Math.min(window.innerWidth - w - 8, (last.left + last.right) / 2 - w / 2));
+    bar.style.top = top + 'px'; bar.style.left = left + 'px';
+  }
+  function lrClearSel() { try { window.getSelection().removeAllRanges(); } catch (e) {} lrSelHide(); }
+  function lrCopyText(s) {
+    var done = function () { window.tanotToast(T('lrCopied'), 'ok'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, function () { if (document.execCommand('copy')) done(); });
+    else if (document.execCommand('copy')) done();
+  }
+  // ไฮไลต์ช่วงที่เลือก (1 แตะ) · ทับไฮไลต์เดิม = รวมเป็นช่วงเดียว (โน้ตต่อกัน, การ์ดเดิมย้ายตาม) · withNote = เปิดแผ่นแก้ที่ช่องโน้ต
+  function lrHlCreate(withNote) {
+    var sl = lr.sel, part = lrPartKey(), sid = lrReadKey();
+    if (!sl || !part) return;
+    var s = sl.s, e = sl.e, all = readMarks(), now = Date.now();
+    var over = all.filter(function (m) { var r = lr.ranges[m.id]; return m.type === 'hl' && m.sid === sid && m.part === part && r && r.start < e && r.end > s; })
+      .sort(function (a, b) { return a.createdAt - b.createdAt; });
+    over.forEach(function (m) { s = Math.min(s, lr.ranges[m.id].start); e = Math.max(e, lr.ranges[m.id].end); });
+    var model = lrTextModel(), a = LCALC.anchorOf(model.text, s, e), keep = over[0];
+    var notes = over.map(function (m) { return m.note || ''; }).filter(function (x) { return x.trim(); });
+    var m = { v: 1, id: keep ? keep.id : LCALC.markId(now), type: 'hl', mode: lr.mode, sid: sid, part: part, subj: lrSubjLabel(),
+      label: $('lsTitle').textContent, crumb: $('lsCrumb').textContent, quote: a.quote, pre: a.pre, post: a.post, at: a.at,
+      color: keep ? keep.color : rdPick(rdUi().hc, [0, 1, 2], 0), createdAt: keep ? keep.createdAt : now, updatedAt: now };
+    if (notes.length) m.note = notes.join('\n');
+    var drop = over.slice(1).map(function (x) { return x.id; });
+    lrWriteMark(m, drop);
+    if (drop.length) {
+      var dropC = drop.map(LCALC.hlCardId);
+      TanotData.update(LAW_CARDS_KEY, function (c) { return (Array.isArray(c) ? c : []).filter(function (x) { return !(x && dropC.indexOf(x.id) >= 0); }); });
+    }
+    lrSyncCard(LCALC.cleanMark(m));
+    lrClearSel();
+    lrRepaint();
+    if (withNote) lrOpenSheet(m.id, true);
+  }
+
+  /* แผ่นแก้ไฮไลต์: หมวด (สี) · ขยาย/หดช่วงทีละคำ · โน้ต · การ์ดทบทวน · คัดลอก · ลบ (เลิกทำได้) */
+  function lrWords(text) {
+    if (lr.words && lr.words.text === text) return lr.words;
+    var starts = [], ends = [];
+    if (window.Intl && Intl.Segmenter) {
+      var seg = new Intl.Segmenter('th', { granularity: 'word' });
+      for (var it = seg.segment(text)[Symbol.iterator](), r = it.next(); !r.done; r = it.next()) {
+        if (/\S/.test(r.value.segment)) { starts.push(r.value.index); ends.push(r.value.index + r.value.segment.length); }
+      }
+    } else {
+      var re = /\S+/g, mm;
+      while ((mm = re.exec(text))) { starts.push(mm.index); ends.push(mm.index + mm[0].length); }
+    }
+    lr.words = { text: text, starts: starts, ends: ends };
+    return lr.words;
+  }
+  function lrSheetFill(m) {
+    $('lrMkQ').textContent = m.quote;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrc]'), function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-lrc') === m.color)); });
+    var has = !!lr.ranges[m.id];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrn]'), function (b) { b.disabled = !has; });
+    var card = !!lrCardOf(m.id);
+    $('lrMkCard').setAttribute('aria-pressed', String(card));
+    $('lrMkCardLbl').textContent = T(card ? 'lrMkCarded' : 'lrMkCard');
+  }
+  function lrOpenSheet(id, focusNote) {
+    var m = findMark(id);
+    if (!m || m.type !== 'hl') return;
+    lrSelHide();
+    lr.edit = id;
+    lrSheetFill(m);
+    $('lrMkNote').value = m.note || '';
+    lrMarkOn(id);
+    if (!$('lrMkDlg').open) $('lrMkDlg').showModal();
+    if (focusNote) $('lrMkNote').focus();
+  }
+  function lrNoteFlush() {
+    if (!lr.noteTimer) return;
+    clearTimeout(lr.noteTimer); lr.noteTimer = 0;
+    var id = lr.edit, v = $('lrMkNote').value;
+    if (!id) return;
+    var m = lrPatchMark(id, { note: v });
+    if (m) Array.prototype.forEach.call($('lsText').querySelectorAll('mark.lr-hl[data-mk="' + id + '"]'), function (el) { el.classList.toggle('has-note', !!m.note); });
+  }
+  function lrNudge(edge, dir) {
+    var id = lr.edit, r = lr.ranges[id];
+    if (!id || !r) return;
+    var model = lrTextModel(), w = lrWords(model.text), n = LCALC.nudge(r.start, r.end, edge, dir, w.starts, w.ends);
+    if (n.start === r.start && n.end === r.end) return;
+    var a = LCALC.anchorOf(model.text, n.start, n.end);
+    var m = lrPatchMark(id, { quote: a.quote, pre: a.pre, post: a.post, at: a.at });
+    lrRepaint();
+    if (m) lrSheetFill(m);
+  }
+  function lrToggleCard() {
+    var id = lr.edit, m = id && findMark(id), ex = id && lrCardOf(id);
+    if (!m) return;
+    var cid = LCALC.hlCardId(id);
+    if (ex) {
+      (ex.reps > 0 ? window.tanotConfirm(T('lrMkCardDel', { n: ex.reps }), { danger: true, okLabel: T('lrMkCardRm') }) : Promise.resolve(true)).then(function (ok) {
+        if (!ok) return;
+        TanotData.update(LAW_CARDS_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (c) { return !(c && c.id === cid); }); });
+        var cur = findMark(id); if (cur) lrSheetFill(cur);
+      });
+      return;
+    }
+    TanotData.update(LAW_CARDS_KEY, function (a) {
+      a = Array.isArray(a) ? a.slice() : [];
+      var i = -1; a.forEach(function (c, k) { if (c && c.id === cid) i = k; });
+      var c = LCALC.hlCard(m, Date.now(), i >= 0 ? a[i] : null);
+      if (!c) return undefined;
+      if (i >= 0) a[i] = c; else a.push(c);
+      return a;
+    });
+    lrSheetFill(m);
+    window.tanotToast(T('lrMkCarded'), 'ok');
+  }
+  function lrDeleteMark() {
+    var id = lr.edit, m = id && findMark(id);
+    if (!m) return;
+    var raw = (TanotData.read(MARKS_KEY, []) || []).filter(function (x) { return x && x.id === id; })[0], card = lrCardOf(id);
+    TanotData.update(MARKS_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && x.id === id); }); });
+    if (card) TanotData.update(LAW_CARDS_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (c) { return !(c && c.id === card.id); }); });
+    lr.edit = '';
+    $('lrMkDlg').close();
+    lrRepaint();
+    var t = window.tanotToast(T('lrDeleted'));
+    if (t && raw) {
+      var u = document.createElement('button');
+      u.type = 'button'; u.className = 'btn sm ghost'; u.textContent = T('lrUndo');
+      u.addEventListener('click', function () {
+        lrWriteMark(raw);
+        if (card) TanotData.update(LAW_CARDS_KEY, function (a) { a = (Array.isArray(a) ? a : []).filter(function (c) { return !(c && c.id === card.id); }); a.push(card); return a; });
+        if (t.parentNode) t.parentNode.removeChild(t);
+        if (lr.mode) lrRepaint();
+        lrRenderMarks();
+      });
+      t.appendChild(u);
+    }
+    lrRenderMarks();
+  }
+
+  /* ลิ้นชัก แท็บ "คั่นหน้า·ไฮไลต์": วิชาที่เปิดอยู่ก่อน แล้วใหม่สุดก่อน · ค้นข้อความ/โน้ต/ชื่อหัวข้อ · แตะ = ไปที่ตำแหน่ง · ส่งออก .md */
+  function lrSetTab(t) {
+    lr.tab = t === 'mk' ? 'mk' : 'toc';
+    $('lrTabToc').setAttribute('aria-selected', String(lr.tab === 'toc'));
+    $('lrTabMk').setAttribute('aria-selected', String(lr.tab === 'mk'));
+    $('lsTree').hidden = lr.tab !== 'toc';
+    $('lrMkList').hidden = lr.tab !== 'mk';
+    var ph = T(lr.tab === 'mk' ? 'lrFindMk' : 'lrFind');
+    $('lrQ').placeholder = ph; $('lrQ').setAttribute('aria-label', ph);
+  }
+  function lrRenderMarks() {
+    if (lr.tab !== 'mk' || !$('lrTocDlg').open) return;
+    var q = $('lrQ').value.trim().toLowerCase(), sid = lr.mode ? lrReadKey() : '', all = readMarks();
+    var list = all.filter(function (m) { return !q || (m.quote + '\n' + (m.note || '') + '\n' + m.label + '\n' + m.subj).toLowerCase().indexOf(q) >= 0; })
+      .sort(function (a, b) { return ((b.sid === sid) - (a.sid === sid)) || b.updatedAt - a.updatedAt; });
+    var head = '<div class="lr-mk-head"><span class="mini">' + esc(T('lrMkCount', { n: OME_I18N.number(list.length) })) + '</span>' +
+      (all.length ? '<button class="btn sm ghost" type="button" data-mkexport>' + icon('download') + ' ' + esc(T('lrExport')) + '</button>' : '') + '</div>';
+    if (!all.length) { $('lrMkList').innerHTML = '<div class="empty compact"><p>' + esc(T('lrMkNone')) + '</p></div>'; return; }
+    var rows = list.slice(0, 300).map(function (m) {
+      var lead = m.type === 'bm' ? icon('bookmark') : '<span class="lr-sw" data-c="' + m.color + '"></span>';
+      var title = m.type === 'bm' ? m.label || m.quote : m.quote;
+      var meta = [m.subj, m.type === 'bm' ? '' : m.label].filter(Boolean).join(' · ');
+      return '<button type="button" class="list-row" data-mkgo="' + esc(m.id) + '"><span class="lead">' + lead + '</span><span class="grow" data-i18n-skip>' +
+        '<span class="title">' + esc(title) + '</span>' + (m.note ? '<span class="meta lr-mk-note">' + esc(m.note) + '</span>' : '') +
+        '<span class="meta">' + esc(meta) + '</span></span>' + (lr.lost[m.id] ? '<span class="badge warn">' + esc(T('lrLost')) + '</span>' : '') + '</button>';
+    }).join('');
+    $('lrMkList').innerHTML = head + (rows ? '<div class="list lr-mk-list">' + rows + '</div>' : '<p class="mini">' + esc(T('noResult')) + '</p>');
+  }
+  function lrExportMd() {
+    var md = LCALC.marksMd(readMarks(), { title: T('lrMdTitle'), bookmark: T('lrMdBm'), note: T('noteBtn') });
+    var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+    a.download = 'law-highlights-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.md';
+    document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  // จุดเดิมก่อนกระโดด (สารบัญ/ค้น/รายการไฮไลต์) — ปุ่ม "กลับไปจุดเดิม" 15 วินาที เฉพาะกระโดดในวิชาเดิม
+  function lrRemember() {
+    if (!lr.mode || !lrPartKey()) { lr.ret = null; return; }
+    lr.ret = { mode: lr.mode, sid: lrReadKey(), part: lrPartKey(), top: $('lrScroll').scrollTop };
+  }
+  function lrShowRet() {
+    clearTimeout(lr.retTimer);
+    var r = lr.ret, show = !!r && r.mode === lr.mode && r.sid === lrReadKey() && r.part !== lrPartKey();
+    $('lrRet').hidden = !show;
+    if (show) lr.retTimer = setTimeout(function () { $('lrRet').hidden = true; }, 15000);
+  }
+  function lrHideRet() { clearTimeout(lr.retTimer); $('lrRet').hidden = true; }
+  function lrOpenPart(mode, sid, part, pending) {
+    if (mode === 'course') {
+      var idx = lr.course.entry.parts.map(function (p) { return p.title; }).indexOf(part);
+      if (idx < 0) return false;
+      lr.pending = pending; crsGo(idx);
+      return true;
+    }
+    var cut = part.lastIndexOf('|'), fk = part.slice(0, cut), tp = part.slice(cut + 1);
+    var f = ls.outline && ls.outline.files.filter(function (x) { return x.k === fk || x.id === fk; })[0];
+    if (!f) return false;
+    lr.pending = pending; lsOpen(f.id, tp, true);
+    return true;
+  }
+  function lrBack() {
+    var r = lr.ret;
+    lrHideRet();
+    if (!r || r.mode !== lr.mode || r.sid !== lrReadKey()) return;
+    lr.ret = null;
+    lrOpenPart(r.mode, r.sid, r.part, { sid: r.sid, part: r.part, top: r.top });
+  }
+  // ไปที่ไฮไลต์/คั่นหน้า: หัวข้อเดิม = เลื่อน · วิชาเดิม = เปิดหัวข้อ · ข้ามวิชา/ข้ามโหมด = lr.want (เปิดเมื่อโหลดวิชาเสร็จ)
+  function lrGoMark(id) {
+    var m = findMark(id);
+    if (!m) return;
+    if (lr.lost[m.id] && m.sid === lrReadKey() && m.part === lrPartKey()) { if (m.type === 'hl') lrOpenSheet(m.id); else window.tanotToast(T('lrLost')); return; }
+    $('lrTocDlg').close();
+    var pend = { sid: m.sid, part: m.part, mark: m.id };
+    if (m.mode === lr.mode && m.sid === lrReadKey()) {
+      if (m.part === lrPartKey()) { lr.pending = pend; lrAfterRender(); return; }
+      lrRemember();
+      if (!lrOpenPart(m.mode, m.sid, m.part, pend)) { lr.pending = null; window.tanotToast(T('lrLost')); return; }
+      lrShowRet();
+      return;
+    }
+    lr.want = pend; lr.want.mode = m.mode;
+    if (m.mode === 'course') {
+      if (!courseSubjectById(m.sid)) { lr.want = null; window.tanotToast(T('lrLost')); return; }
+      if (lr.mode === 'course') { lr.pushed = false; lrHide(); $('viewLessons').style.display = 'none'; lr.course = null; }
+      if (location.hash === '#course-' + m.sid) lrWantCourse(); else location.hash = '#course-' + m.sid;
+    } else if (lr.mode === 'lessons') lrWantLessons();
+    else { if (lr.mode === 'course') { lr.pushed = false; lr.course = null; } location.hash = '#lessons'; }
+  }
+  function lrWantCourse() {
+    var w = lr.want;
+    if (!w || w.mode !== 'course') return;
+    var subj = courseSubjectById(w.sid), entry = LESSON_CONTENT[w.sid];
+    if (!subj || !entry) { if (courseState[w.sid] && courseState[w.sid] !== 'loading') { lr.want = null; window.tanotToast(T('lrLost')); } return; }
+    lr.want = null;
+    var idx = entry.parts.map(function (p) { return p.title; }).indexOf(w.part);
+    if (idx < 0) { window.tanotToast(T('lrLost')); return; }
+    lr.pending = { sid: w.sid, part: w.part, mark: w.mark };
+    crsOpen(subj, idx);
+  }
+  function lrWantLessons() {
+    var w = lr.want;
+    if (!w || w.mode !== 'lessons' || ls.state !== 'ok') return false;
+    lr.want = null;
+    var name = w.sid.slice(3), cut = w.part.lastIndexOf('|');
+    if (!lsSubjects().some(function (s) { return s.name === name; })) { window.tanotToast(T('lrLost')); return true; }
+    lr.pending = { sid: w.sid, part: w.part, mark: w.mark };
+    var resume = { file: w.part.slice(0, cut), topic: w.part.slice(cut + 1) };
+    if (ls.subj === name && ls.outline) { if (!lrOpenPart('lessons', w.sid, w.part, lr.pending)) window.tanotToast(T('lrLost')); }
+    else lsSelectSubject(name, resume);
+    return true;
+  }
+  // ตำแหน่งอ่านค้าง (ซิงก์): เปลี่ยนหัวข้อ = เขียนทันที · เลื่อนเกิน 2% = หน่วง 1.5 วิ (ค่าคำนวณตอนเขียนจริง) · ปิด/ซ่อนหน้า = เขียนที่ค้าง
+  function lrSavePos() {
+    clearTimeout(lr.posTimer); lr.posTimer = 0;
+    if (!lr.mode || !lrPartKey() || $('lsBody').hidden) return;
+    var sid = lrReadKey(), part = lrPartKey(), frac = Math.round(lrFrac() * 1000) / 1000, l = lr.posLast;
+    if (l && l.sid === sid && l.part === part && Math.abs(l.frac - frac) < 0.02) return;
+    lr.posLast = { sid: sid, part: part, frac: frac };
+    var label = $('lsTitle').textContent;
+    TanotData.update(POS_KEY, function (m) { m = LCALC.cleanPos(m); m[sid] = { part: part, frac: frac, label: label, at: Date.now() }; return m; });
+  }
+  function lrQueuePos() {
+    if (!lr.mode || !lrPartKey() || $('lsBody').hidden) return;
+    var l = lr.posLast;
+    if (!l || l.sid !== lrReadKey() || l.part !== lrPartKey()) { lrSavePos(); return; }
+    if (!lr.posTimer) lr.posTimer = setTimeout(lrSavePos, 1500);
+  }
 
   /* ── บทสรุปวิชา (course) ── */
   function crsGroupOf(entry, idx) {
     var at = 0, g = (entry.groups || []).filter(function (x) { var hit = idx >= at && idx < at + x.count; at += x.count; return hit; })[0];
     return g ? g.label : '';
   }
-  function crsLast(sid) { var u = lawUi().course; return isPlainObj(u) && typeof u[sid] === 'number' ? u[sid] : -1; }
+  // หัวข้อล่าสุด: ตำแหน่งอ่านค้างที่ซิงก์ (tanot:law:pos) ก่อน แล้วค่อยของเครื่องนี้ (tanot:law:ui.course)
+  function crsLast(sid) {
+    var p = readPos()[sid], e = LESSON_CONTENT[sid];
+    if (p && e && e.parts) { var i = e.parts.map(function (x) { return x.title; }).indexOf(p.part); if (i >= 0) return i; }
+    var u = lawUi().course; return isPlainObj(u) && typeof u[sid] === 'number' ? u[sid] : -1;
+  }
   function crsOpen(subject, idx) {
     var entry = subject && LESSON_CONTENT[subject.id];
     if (!entry || !entry.parts || !entry.parts.length) return;
@@ -2736,6 +3251,8 @@
     lr.course = { subject: subject, entry: entry, idx: Math.max(0, Math.min(entry.parts.length - 1, idx | 0)), hash: location.hash.replace(/^#/, '') };
     lrShow('course');
     if (!lr.pushed) { try { history.pushState({ lawReader: 1 }, ''); lr.pushed = true; } catch (e) {} }
+    var pos = readPos()[subject.id], pt = entry.parts[lr.course.idx].title;
+    if (!lr.pending && pos && pos.part === pt) lr.pending = { sid: subject.id, part: pt, frac: pos.frac };
     crsRender();
   }
   function crsRender() {
@@ -2752,6 +3269,7 @@
     var u = lawUi().course; u = isPlainObj(u) ? u : {}; u[sid] = c.idx; saveLawUi({ course: u });
     lrRenderEnd();
     lrRenderToc();
+    lrAfterRender();
     lrQueue();
   }
   function crsGo(i, keepTts) {
@@ -2778,6 +3296,7 @@
   /* ── สารบัญ (ลิ้นชัก) + ค้นหัวข้อ ── */
   function lrTick(read) { return read ? icon('circle-check') + '<span class="sr-only">' + esc(T('readDone')) + '</span>' : ''; }
   function lrRenderToc() {
+    if (lr.tab === 'mk') { lrRenderMarks(); return; }
     var q = $('lrQ').value.trim().toLowerCase();
     if (lr.mode === 'course' && lr.course) {
       var c = lr.course, rm = getLessonReadMap(c.subject.id), at = 0, html = '';
@@ -2800,12 +3319,13 @@
     if (q && ls.outline) { $('lsTree').innerHTML = lsSearchHtml(q) || '<p class="mini">' + esc(T('noResult')) + '</p>'; return; }
     lsRenderTree();
   }
-  function lrOpenToc(find) {
-    if (find) $('lrQ').value = '';
-    lrRenderToc();
+  function lrOpenToc(find, tab) {
+    if (find || (tab || 'toc') !== lr.tab) $('lrQ').value = '';
+    lrSetTab(tab || 'toc');
     $('lrTocDlg').showModal();
+    lrRenderToc();
     if (find) $('lrQ').focus();
-    else { var cur = $('lsTree').querySelector('[aria-current="true"]'); if (cur) cur.scrollIntoView({ block: 'center' }); }
+    else { var cur = $('lsTree').querySelector('[aria-current="true"]'); if (cur && lr.tab === 'toc') cur.scrollIntoView({ block: 'center' }); }
   }
 
   /* ── บทเรียนตามหัวข้อ (lessons) ── */
@@ -2914,6 +3434,7 @@
     if (window.speechSynthesis) lsStatus(fillVoiceSelect($('lsVoice')) || !allVoices().length ? '' : 'noThaiVoice');
     lrRenderEnd();
     lsRenderFig();
+    lrAfterRender();
     lrQueue();
   }
   function lsOnPart(k) {
@@ -2966,8 +3487,17 @@
       if (f) lsOpen(f.id, resume.topic); else lsOpen(o.files[0].id, '');
     }, function () { if (seq === ls.oseq) lsStatus('lsError'); });
   }
+  // ที่อ่านค้างของบทเรียน: ตำแหน่งที่ซิงก์ใหม่สุดของวิชา 'ls:*' ก่อน แล้วค่อยของเครื่องนี้ (tanot:law:ui.lessons)
+  function lsResume() {
+    var pos = readPos(), best = null;
+    Object.keys(pos).forEach(function (k) { if (k.indexOf('ls:') === 0 && (!best || pos[k].at > pos[best].at)) best = k; });
+    if (!best) return lsUi();
+    var p = pos[best], cut = p.part.lastIndexOf('|');
+    lr.pending = { sid: best, part: p.part, frac: p.frac };
+    return { subj: best.slice(3), file: p.part.slice(0, cut), topic: p.part.slice(cut + 1) };
+  }
   function lsStart() {
-    if (ls.state === 'ok') { lsRenderTopic(); return; }
+    if (ls.state === 'ok') { if (!lrWantLessons()) lsRenderTopic(); return; }
     if (ls.state === 'loading') return;
     $('lsBody').hidden = true;
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { ls.state = 'off'; lsStatus('lcOff'); lrQueue(); return; }
@@ -2977,7 +3507,9 @@
       ls.idx = idx; ls.state = 'ok';
       var subs = lsSubjects();
       if (!subs.length) { lsRenderTree(); lsStatus('lsNone'); lrQueue(); return; }
-      var u = lsUi(), s = subs.filter(function (x) { return x.name === u.subj; })[0];
+      if (lrWantLessons()) return;
+      var u = lsResume(), s = subs.filter(function (x) { return x.name === u.subj; })[0];
+      if (!s) lr.pending = null;
       lsSelectSubject((s || subs[0]).name, s ? u : null);
     }, function (e) {
       ls.state = '';
@@ -2991,6 +3523,7 @@
     if (x) lsOpen(x.f.id, x.t.id, true);
   }
   function lrStep(d) {
+    lrHideRet();
     if (d > 0) lrSetRead(true);
     if (lr.mode === 'course') crsGo(lr.course.idx + d); else lsStep(d);
   }
@@ -3001,18 +3534,65 @@
     $('lrToc').addEventListener('click', function () { lrOpenToc(false); });
     $('lrFind').addEventListener('click', function () { lrOpenToc(true); });
     $('lrAa').addEventListener('click', function () { lrApplyAa(); $('lrAaDlg').showModal(); });
-    ['lrTocDlg', 'lrAaDlg'].forEach(function (id) {
+    ['lrTocDlg', 'lrAaDlg', 'lrMkDlg'].forEach(function (id) {
       $(id).addEventListener('click', function (e) {
         if (e.target === this || (e.target.closest && e.target.closest('[data-lrx]'))) this.close();
       });
     });
     $('lrQ').addEventListener('input', lrRenderToc);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrtab]'), function (b) {
+      b.addEventListener('click', function () { $('lrQ').value = ''; lrSetTab(b.getAttribute('data-lrtab')); lrRenderToc(); });
+    });
+    $('lrMkList').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-mkgo')) lrGoMark(b.getAttribute('data-mkgo'));
+      else if (b.hasAttribute('data-mkexport')) lrExportMd();
+    });
+    $('lrMark').addEventListener('click', lrToggleBm);
+    $('lrProg').addEventListener('click', function () { rdSave({ pm: (rdPick(rdUi().pm, [0, 1, 2], 0) + 1) % 3 }); lrQueue(); });
+    $('lrRet').addEventListener('click', lrBack);
+    // แถบเลือกข้อความ: ปุ่มไม่ดึงโฟกัส/ไม่ล้างช่วงที่เลือก
+    document.addEventListener('selectionchange', function () {
+      if (!lr.mode) return;
+      clearTimeout(lr.selTimer);
+      lr.selTimer = setTimeout(lrSelUpdate, 160);
+    });
+    $('lrSel').addEventListener('pointerdown', function (e) { e.preventDefault(); });
+    $('lrSel').addEventListener('mousedown', function (e) { e.preventDefault(); });
+    $('lrSel').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lrsel]'), k = b && b.getAttribute('data-lrsel');
+      if (!k || !lr.sel) return;
+      if (k === 'copy') { lrCopyText(lr.sel.text); lrClearSel(); }
+      else lrHlCreate(k === 'note');
+    });
+    $('lsText').addEventListener('keydown', function (e) {
+      var hl = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('mark.lr-hl');
+      if (hl) { e.preventDefault(); lrOpenSheet(hl.getAttribute('data-mk')); }
+    });
+    $('lrMkDlg').addEventListener('close', function () { lrNoteFlush(); lr.edit = ''; lrMarkOn(''); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrc]'), function (b) {
+      b.addEventListener('click', function () {
+        var c = +b.getAttribute('data-lrc'), id = lr.edit, m = id && lrPatchMark(id, { color: c });
+        if (!m) return;
+        rdSave({ hc: c });
+        Array.prototype.forEach.call($('lsText').querySelectorAll('mark.lr-hl[data-mk="' + id + '"]'), function (el) { el.setAttribute('data-c', String(c)); });
+        lrSheetFill(m);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrn]'), function (b) {
+      b.addEventListener('click', function () { var v = b.getAttribute('data-lrn'); lrNudge(v.charAt(0), +v.slice(1)); });
+    });
+    $('lrMkNote').addEventListener('input', function () { clearTimeout(lr.noteTimer); lr.noteTimer = setTimeout(lrNoteFlush, 500); });
+    $('lrMkCard').addEventListener('click', lrToggleCard);
+    $('lrMkCopy').addEventListener('click', function () { var m = lr.edit && findMark(lr.edit); if (m) lrCopyText(m.quote); });
+    $('lrMkDel').addEventListener('click', lrDeleteMark);
     $('lsTree').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
-      if (b.hasAttribute('data-crs')) { $('lrTocDlg').close(); crsGo(+b.getAttribute('data-crs')); }
+      if (b.hasAttribute('data-crs')) { $('lrTocDlg').close(); lrRemember(); crsGo(+b.getAttribute('data-crs')); lrShowRet(); }
       else if (b.hasAttribute('data-lssubj')) { var n = b.getAttribute('data-lssubj'); if (n !== ls.subj) { $('lrQ').value = ''; lsSelectSubject(n); } }
-      else if (b.hasAttribute('data-lstp')) { var v = b.getAttribute('data-lstp').split('|'); $('lrTocDlg').close(); lsOpen(v[0], v[1], true); }
+      else if (b.hasAttribute('data-lstp')) { var v = b.getAttribute('data-lstp').split('|'); $('lrTocDlg').close(); lrRemember(); lsOpen(v[0], v[1], true); lrShowRet(); }
     });
     // ไฟล์ที่กางครั้งแรกค่อยวาดรายการหัวข้อ (บางไฟล์มีหลายร้อยหัวข้อ)
     $('lsTree').addEventListener('toggle', function (e) {
@@ -3074,9 +3654,13 @@
       }
       if (e.target.closest && e.target.closest('a,button,input,textarea,select,label,summary,figure,.lfig-slot')) return;
       if (window.getSelection && String(window.getSelection())) return;
+      var hl = e.target.closest && e.target.closest('mark.lr-hl');
+      if (hl) { lrOpenSheet(hl.getAttribute('data-mk')); return; }
       $('viewLessons').classList.toggle('lr-hide');
     });
     $('lrScroll').addEventListener('scroll', lrQueue, { passive: true });
+    window.addEventListener('pagehide', function () { if (lr.posTimer) lrSavePos(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && lr.posTimer) lrSavePos(); });
     window.addEventListener('resize', lrQueue);
     window.addEventListener('popstate', function () { if (lr.mode === 'course') { lr.pushed = false; crsClose(false); } });
     document.addEventListener('keydown', function (e) {
@@ -3097,8 +3681,18 @@
       if (lr.mode === 'lessons') lsRenderFig();
       else if (lr.mode === 'course') crsRender();
     });
+    // ไฮไลต์/การ์ดจากเครื่องอื่น/แท็บอื่น → วาดชั้นไฮไลต์ใหม่ (ไม่วาดหัวข้อใหม่ ตำแหน่งเลื่อนไม่หลุด)
+    if (TanotData.onChange) TanotData.onChange(function (keys) {
+      var mk = !keys.length || keys.indexOf(MARKS_KEY) >= 0, cd = !keys.length || keys.indexOf(LAW_CARDS_KEY) >= 0;
+      if (!mk && !cd) return;
+      if (mk && lr.mode) { lrRepaint(); lrRenderMarks(); }
+      if ($('lrMkDlg').open && lr.edit) { var m = findMark(lr.edit); if (m) lrSheetFill(m); else $('lrMkDlg').close(); }
+    });
   }
   function lsLang() {
+    if ($('lrTocDlg').open) lrSetTab(lr.tab);
+    if ($('lrMkDlg').open && lr.edit) { var em = findMark(lr.edit); if (em) lrSheetFill(em); }
+    if (lr.mode === 'lessons' && $('lrTocDlg').open && lr.tab === 'mk') lrRenderMarks();
     if (lr.mode === 'course' && lr.course) { crsRender(); return; }
     if (ls.outline) lsRenderTree();
     if (ls.lesson) lsRenderTopic();
@@ -3169,6 +3763,7 @@
     } else if (viewName === 'lessons') {
       lsStart();
     }
+    if (viewName === 'notes' && subject && lr.want && lr.want.mode === 'course' && lr.want.sid === subject.id) lrWantCourse();
     closeHamburger();
   }
 
