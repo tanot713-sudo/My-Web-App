@@ -136,8 +136,15 @@ async function open(page, { lang = 'th', seed, sync, hash = '#lessons' } = {}) {
 // เลือกข้อความในย่อหน้าที่ i ตำแหน่ง [s, e) (เหมือนผู้ใช้ลากเลือก)
 async function select(page, i, s, e) {
   await page.evaluate(([i, s, e]) => {
-    const n = document.querySelectorAll('#lsText .ls-p')[i].firstChild;
-    const r = document.createRange(); r.setStart(n, s); r.setEnd(n, e);
+    // ตำแหน่งในข้อความของย่อหน้า → text node (ย่อหน้าที่ห่อไฮไลต์แล้วมีหลาย node)
+    const p = document.querySelectorAll('#lsText .ls-p')[i], w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), r = document.createRange();
+    let at = 0, sOk = false;
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const len = n.nodeValue.length;
+      if (!sOk && s <= at + len) { r.setStart(n, s - at); sOk = true; }
+      if (sOk && e <= at + len) { r.setEnd(n, e - at); break; }
+      at += len;
+    }
     const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   }, [i, s, e]);
   await expect(page.locator('#lrSel')).toBeVisible();
@@ -217,7 +224,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     expect((await cards(page)).find((x) => x.id === cid).reps).toBe(2);
     // เอาการ์ดออก: ทบทวนแล้ว → ถามก่อน
     await page.click('#lrMkCard');
-    await page.locator('dialog[open] .dialog-foot .btn.danger').click();
+    await page.locator('dialog[open]:not(#lrMkDlg) .dialog-foot .btn.danger').click();
     await expect.poll(async () => (await cards(page)).some((x) => x.id === cid)).toBe(false);
     await expect(page.locator('#lrMkCardLbl')).toHaveText('ทำเป็นการ์ดทบทวน');
     // ลบ → toast เลิกทำ
@@ -259,7 +266,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await page.click('#lrMkDlg [data-lrx]');
     expect((await marks(page)).length).toBe(3);
     // โน้ตจากแถบ
-    await select(page, 2, 0, 7);
+    await select(page, 2, 0, 8);
     await page.click('[data-lrsel="note"]');
     await expect(page.locator('#lrMkDlg')).toBeVisible();
     await expect(page.locator('#lrMkNote')).toBeFocused();
@@ -297,8 +304,9 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await page.click('#lrTabMk');
     await expect(page.locator('#lrMkList .list-row')).toHaveCount(2);
     await expect(page.locator('#lrMkList .lr-mk-head .mini')).toHaveText('2 รายการ');
-    await page.fill('#lrQ', 'คำเสนอ');
+    await page.fill('#lrQ', 'ถูกต้องตรงกัน');
     await expect(page.locator('#lrMkList .list-row')).toHaveCount(1);
+    await page.fill('#lrQ', '');
     // ส่งออก .md
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-mkexport]')]);
     expect(dl.suggestedFilename()).toMatch(/^law-highlights-\d{8}\.md$/);
@@ -321,7 +329,8 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
     await page.click('#lrToc');
     await expect(page.locator('#lrTabToc')).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('#lrQ')).toHaveAttribute('placeholder', 'ค้นหัวข้อ');
-    await page.locator('details.ls-file[data-lsfile="lesson0001"] summary').click();
+    const det = page.locator('details.ls-file[data-lsfile="lesson0001"]');
+    if (!(await det.evaluate((d) => d.open))) await det.locator('summary').click();
     await page.click('[data-lstp="lesson0001|t2"]');
     await expect(page.locator('#lsTitle')).toHaveText('1.2 หัวข้อที่สอง');
     await expect(page.locator('#lrRet')).toBeVisible();
@@ -370,7 +379,7 @@ test.describe('หน้า: ไฮไลต์ในโหมดอ่าน (�
 });
 
 // ── หน้า: บทสรุปวิชา (course) + review.html ─────────────────────────────────────────────
-const CIDX = { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] };
+const CIDX = { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: IDX.subjects };
 const COURSE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, exam: [], drill: [],
   lesson: { groups: [], parts: [1, 2, 3].map((n) => ({ title: 'บทที่ ' + n, md: '## หัวเรื่อง ' + n + '\n\nข้อความสมมุติของบทที่ ' + n + ' สำหรับทดสอบการไฮไลต์\n\n- ข้อหนึ่ง\n- ข้อสอง' })) } };
 async function openCourse(page, seed) {
@@ -402,7 +411,7 @@ test.describe('หน้า: ไฮไลต์ในบทสรุปวิช
     await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
     // เลือกจากหัวเรื่องถึงย่อหน้า (ข้ามบล็อก)
     await page.evaluate(() => {
-      const pr = document.querySelector('#lsText .prose'), h = pr.querySelector('h2'), p = pr.querySelector('p');
+      const pr = document.querySelector('#lsText .prose'), h = pr.querySelector('h3'), p = pr.querySelector('p');
       const r = document.createRange(); r.setStart(h.firstChild, 0); r.setEnd(p.firstChild, 9);
       getSelection().removeAllRanges(); getSelection().addRange(r);
     });

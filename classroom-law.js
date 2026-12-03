@@ -2813,7 +2813,8 @@
       if (!r) { lr.lost[m.id] = 1; return; }
       delete lr.lost[m.id];
       lr.ranges[m.id] = r;
-      if (m.type === 'hl') hls.push({ m: m, s: r.start, e: r.end }); else ops.push({ m: m, s: r.start, e: r.start });
+      if (m.type === 'hl') hls.push({ m: m, s: r.start, e: r.end });
+      else if (!ops.some(function (o) { return o.s === r.start; })) ops.push({ m: m, s: r.start, e: r.start }); // คั่นหน้าซ้ำจุดเดียวกัน = ไอคอนเดียว
     });
     hls.sort(function (a, b) { return a.s - b.s; });
     var end = 0;
@@ -3175,8 +3176,8 @@
   function lrGoMark(id) {
     var m = findMark(id);
     if (!m) return;
-    if (lr.lost[m.id] && m.sid === lrReadKey() && m.part === lrPartKey()) { if (m.type === 'hl') lrOpenSheet(m.id); else window.tanotToast(T('lrLost')); return; }
     $('lrTocDlg').close();
+    if (lr.lost[m.id] && m.sid === lrReadKey() && m.part === lrPartKey()) { if (m.type === 'hl') lrOpenSheet(m.id); else window.tanotToast(T('lrLost')); return; }
     var pend = { sid: m.sid, part: m.part, mark: m.id };
     if (m.mode === lr.mode && m.sid === lrReadKey()) {
       if (m.part === lrPartKey()) { lr.pending = pend; lrAfterRender(); return; }
@@ -3496,8 +3497,21 @@
     lr.pending = { sid: best, part: p.part, frac: p.frac };
     return { subj: best.slice(3), file: p.part.slice(0, cut), topic: p.part.slice(cut + 1) };
   }
+  // กลับเข้า #lessons (หน้าไม่ได้โหลดใหม่): อีกเครื่องอ่านไปที่อื่นหลังจากนี้ = ตามไปที่นั่น
+  function lsFollowPos() {
+    var pos = readPos(), best = null;
+    Object.keys(pos).forEach(function (k) { if (k.indexOf('ls:') === 0 && (!best || pos[k].at > pos[best].at)) best = k; });
+    if (!best || (best === lrReadKey() && pos[best].part === lrPartKey())) return false;
+    var p = pos[best], name = best.slice(3), cut = p.part.lastIndexOf('|');
+    if (!lsSubjects().some(function (s) { return s.name === name; })) return false;
+    var pend = { sid: best, part: p.part, frac: p.frac };
+    if (name === ls.subj && ls.outline) return lrOpenPart('lessons', best, p.part, pend);
+    lr.pending = pend;
+    lsSelectSubject(name, { file: p.part.slice(0, cut), topic: p.part.slice(cut + 1) });
+    return true;
+  }
   function lsStart() {
-    if (ls.state === 'ok') { if (!lrWantLessons()) lsRenderTopic(); return; }
+    if (ls.state === 'ok') { if (!lrWantLessons() && !lsFollowPos()) lsRenderTopic(); return; }
     if (ls.state === 'loading') return;
     $('lsBody').hidden = true;
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { ls.state = 'off'; lsStatus('lcOff'); lrQueue(); return; }
@@ -3541,7 +3555,7 @@
     });
     $('lrQ').addEventListener('input', lrRenderToc);
     Array.prototype.forEach.call(document.querySelectorAll('[data-lrtab]'), function (b) {
-      b.addEventListener('click', function () { $('lrQ').value = ''; lrSetTab(b.getAttribute('data-lrtab')); lrRenderToc(); });
+      b.addEventListener('click', function () { $('lrQ').value = ''; lrSetTab(b.getAttribute('data-lrtab')); lrRenderToc(); $('lrTocDlg').querySelector('.dialog-body').scrollTop = 0; });
     });
     $('lrMkList').addEventListener('click', function (e) {
       var b = e.target.closest('button');

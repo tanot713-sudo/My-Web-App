@@ -980,9 +980,11 @@
      (learn-core.js): ผ่าน setItem ที่ดักจับปกติ (ซิงก์/merge ครบ) แต่คืนสถานะ "หน้านี้ถือคีย์นี้" เป็นแบบก่อนเรียก
      หน้าเลยไม่เด้งแถบรีโหลดเมื่อเครื่องอื่นเพิ่มแถวในคีย์นั้น · fn คืน undefined = ไม่เขียน */
   function update(k, fn) {
-    var hadBase = k in pageBase, base = pageBase[k], hadRead = !!pageRead[k];
-    var next = fn(parse(lsGet(k)));
+    var hadBase = k in pageBase, base = pageBase[k], hadRead = !!pageRead[k], raw = lsGet(k);
+    var next = fn(parse(raw));
     if (next === undefined) return next;
+    // fn เห็นค่าสดแล้ว → ฐานของ merge = ค่าสด (ลบแถวที่มาจากเครื่องอื่นแล้วต้องไม่ถูก merge กลับ)
+    pageBase[k] = raw;
     LS.setItem(k, JSON.stringify(next));
     if (hadBase) pageBase[k] = base; else delete pageBase[k];
     if (!hadRead) delete pageRead[k];
