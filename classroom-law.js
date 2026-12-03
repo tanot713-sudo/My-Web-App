@@ -552,8 +552,8 @@
     { id: 'nitikam', label: 'นิติกรรมสัญญา', full: 'กฎหมายลักษณะนิติกรรมและสัญญา (น.101)' },
     { id: 'vipaeng', label: 'วิ.แพ่ง', full: 'กฎหมายวิธีพิจารณาความแพ่ง (น.207 / น.280)' },
     { id: 'lawyer474', label: 'วิชาชีพทนายความ', full: 'วิชาชีพให้คำปรึกษาด้านกฎหมายและทนายความ (น.474)' },
-    // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ชื่อ = เนื้อหาวิชาเท่านั้น ไม่ใส่ชื่อเอกสาร/สถาบัน (เจ้าของสั่ง)
-    { id: 'tanai', label: 'วิชาทนาย', full: 'วิชาชีพทนายความ มรรยาท และการร่างคำคู่ความ หนังสือ สัญญา' }
+    // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ไม่มีบรรทัดรอง (ไม่ใส่ชื่อสถาบัน/คอร์ส — เจ้าของสั่ง)
+    { id: 'tanai', label: 'วิชาทนาย', full: '' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -790,8 +790,8 @@
     wrap.style.cssText = 'position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#1F2430;' +
       'padding:36px;font-family:Prompt,sans-serif;box-sizing:border-box';
     var html = '<h1 style="font-size:22px;margin:0 0 4px">' + esc(subject.label) + '</h1>' +
-      '<p style="font-size:12.5px;color:#727C93;margin:0 0 22px">' + esc(subject.full) +
-      ' — สรุปเนื้อหาบทเรียน (ส่งออกจาก Tanot เพื่อพิมพ์อ่าน/ขีดเขียนบนกระดาษ ไม่ใช่ตัวบทกฎหมายทางการ)</p>';
+      '<p style="font-size:12.5px;color:#727C93;margin:0 0 22px">' + esc(subject.full ? subject.full + ' — ' : '') +
+      'สรุปเนื้อหาบทเรียน (ส่งออกจาก Tanot เพื่อพิมพ์อ่าน/ขีดเขียนบนกระดาษ ไม่ใช่ตัวบทกฎหมายทางการ)</p>';
     entry.parts.forEach(function (p) {
       html += '<h2 style="font-size:16px;margin:22px 0 8px;border-bottom:2px solid #12A594;padding-bottom:4px;color:#0B7F72">' +
         esc(p.title) + '</h2><div class="lesson" style="font-size:12.5px;line-height:1.75">' + mdToHtml(FIG.strip(p.md)) + '</div>';
@@ -4212,6 +4212,7 @@
     if (!s) return;
     $('clSubjTitle').textContent = s.label;
     $('clSubjFull').textContent = s.full;
+    $('clSubjFull').hidden = !s.full;
     $('clSubjTabs').innerHTML = subjTabs(s).map(function (t) {
       var on = t === route.tab;
       return '<a class="tab' + (on ? ' on' : '') + '" href="' + tabHref(s, t) + '" data-tab="' + t + '"' + (on ? ' aria-current="page"' : '') + '>' + esc(T(TAB_KEYS[t])) + '</a>';
@@ -4305,7 +4306,7 @@
       if (lt && (hasParts || pl)) body += '<p class="meta last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</p>';
       var canRead = hasParts || !!pl;
       return '<section class="card cl-subj" data-sid="' + esc(s.id) + '">' +
-        '<div class="card-head"><h2><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h2><p class="meta" data-i18n-skip>' + esc(s.full) + '</p></div>' +
+        '<div class="card-head"><h2><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h2>' + (s.full ? '<p class="meta" data-i18n-skip>' + esc(s.full) + '</p>' : '') + '</div>' +
         body +
         '<div class="row">' + (canRead ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '">' + esc(T(started ? 'readCont' : 'readStart')) + '</button>' : '') +
         '<a class="btn ghost" href="#' + subjBase(s) + '">' + esc(T('openSubj')) + '</a></div></section>';
