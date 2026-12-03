@@ -50,7 +50,7 @@
       stMore: 'แสดงต่อ ({n})', stStar: 'ติดดาว {s}', stUnstar: 'เอาดาวออก {s}', stListen: 'ฟัง {s}',
       stUnstarAsk: 'เอาดาวออกจาก {s}? การ์ดท่องและประวัติทบทวนของมาตรานี้จะถูกลบ', stUnstarOk: 'เอาดาวออก',
       stStarred: 'ติดดาวแล้ว — เพิ่มการ์ด {n} ใบ', stUnstarred: 'เอาดาวออกแล้ว',
-      figPick: 'เลือกรูป', figChange: 'เปลี่ยนรูป', figRemove: 'เอารูปออก', figTitle: 'เลือกรูปจากคลังสร้างภาพ', figNone: 'ยังไม่มีรูปในคลังสร้างภาพ',
+      figPick: 'เลือกรูป', figText: 'ข้อความในภาพ', figChange: 'เปลี่ยนรูป', figRemove: 'เอารูปออก', figTitle: 'เลือกรูปจากคลังสร้างภาพ', figNone: 'ยังไม่มีรูปในคลังสร้างภาพ',
       lcLoading: 'กำลังโหลดเนื้อหา…', lcOff: 'เนื้อหาวิชานี้เปิดได้บนเว็บหลังเข้าสู่ระบบ', lcNone: 'ยังไม่มีเนื้อหาวิชานี้ในพื้นที่ส่วนตัว',
       lcError: 'โหลดเนื้อหาไม่สำเร็จ', lcRetry: 'ลองใหม่', lcSummary: 'สรุปทบทวน',
       noLesson: 'ยังไม่มีเนื้อหาสรุปสำหรับวิชานี้ครับ — จะทยอยเพิ่มทีละวิชาในเวอร์ชันถัดๆ ไป ระหว่างนี้ใช้สมุดโน้ตด้านล่างจดสรุปเองไปพลางก่อนได้',
@@ -298,7 +298,7 @@
       stMore: 'Show more ({n})', stStar: 'Star {s}', stUnstar: 'Unstar {s}', stListen: 'Listen to {s}',
       stUnstarAsk: 'Unstar section {n}? Its memorisation cards and review history will be deleted.', stUnstarOk: 'Unstar',
       stStarred: 'Starred — added {n} cards', stUnstarred: 'Unstarred',
-      figPick: 'Choose image', figChange: 'Change image', figRemove: 'Remove image', figTitle: 'Choose an image from the image library', figNone: 'No images in the library yet',
+      figPick: 'Choose image', figText: 'Text in this image', figChange: 'Change image', figRemove: 'Remove image', figTitle: 'Choose an image from the image library', figNone: 'No images in the library yet',
       lcLoading: 'Loading content…', lcOff: 'Content for this subject opens on the signed-in site', lcNone: 'No content for this subject in private storage yet',
       lcError: 'Could not load the content', lcRetry: 'Try again', lcSummary: 'Review summary',
       noLesson: 'No summary content for this subject yet — more will be added over time. Meanwhile, use the notebook below to write your own summary.',
@@ -591,6 +591,8 @@
         html += '<li>' + mdInline(l.replace(/^\d+\.\s/, '')) + '</li>';
       }
       else if (l === '') closeLists();
+      // บรรทัดเส้นจุดล้วน (≥ 10 จุด) = เว้นให้เขียน — วาดเป็นเส้นว่าง (ไม่ล้นจอเหมือนจุดยาว)
+      else if (/^[.…_\s]+$/.test(l) && (l.match(/[.…_]/g) || []).length >= 10) { closeLists(); html += '<div class="write-line" aria-hidden="true"></div>'; }
       else { closeLists(); html += '<p>' + mdInline(l) + '</p>'; }
     });
     closeLists();
@@ -614,12 +616,38 @@
     }
     return pick ? '<div class="lfig-slot"><button type="button" class="btn sm" data-figpick="' + k + '">' + icon('image') + ' ' + esc(T('figPick')) + (cap ? ' — ' + cap : '') + '</button></div>' : '';
   }
+  /* ภาพตาราง/แผนภูมิที่มากับเนื้อหาวิชา (course.figs { key: id ไฟล์ gzip ของ data URI ใน R2 ns law }) — ผู้ใช้ผูกรูปเองแล้วใช้รูปของผู้ใช้
+     ข้อความในภาพ (บรรทัดระหว่าง @image … @endimage) พับไว้ใต้ภาพ · ไม่มีภาพ = ข้อความธรรมดา · img โหลดตอนเข้า DOM (figHydrate) */
+  function courseFigId(subjectId, key) {
+    var e = LESSON_CONTENT[subjectId];
+    return e && e.figs && Object.prototype.hasOwnProperty.call(e.figs, key) ? e.figs[key] : '';
+  }
   function figuresHtml(subjectId, md) {
     var map = figMap();
     return FIG.split(md).map(function (seg) {
-      return seg.type === 'md' ? mdToHtml(seg.text) : figSlotHtml(map, subjectId, seg.key, seg.caption);
+      if (seg.type === 'md') return mdToHtml(seg.text);
+      var alt = seg.alt || '', cid = !FIG.clean(map[FIG.mapKey(subjectId, seg.key)]) && courseFigId(subjectId, seg.key);
+      if (cid) {
+        return '<figure class="lfig lfig-doc"><img data-lawfig="' + esc(cid) + '" alt="' + esc(seg.caption) + '"></figure>' +
+          (alt ? '<details class="lfig-txt"><summary>' + esc(T('figText')) + '</summary>' + mdToHtml(alt) + '</details>' : '');
+      }
+      return figSlotHtml(map, subjectId, seg.key, seg.caption) + (alt ? mdToHtml(alt) : '');
     }).join('');
   }
+  var figData = {};
+  function figHydrate(root) {
+    if (!window.TanotLawContent || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('img[data-lawfig]:not([src])'), function (img) {
+      var id = img.getAttribute('data-lawfig');
+      img.src = 'data:,'; // กันโหลดซ้ำระหว่างรอ
+      (figData[id] = figData[id] || TanotLawContent.text(id)).then(function (t) {
+        if (/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t)) img.src = t; else img.closest('figure').hidden = true;
+      }, function () { delete figData[id]; img.closest('figure').hidden = true; });
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(function (ms) {
+    ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) figHydrate(n.matches && n.matches('img[data-lawfig]') ? n.parentNode : n); }); });
+  }).observe(document.documentElement, { childList: true, subtree: true });
   function figBind(subjectId, key, ref) {
     TanotData.update(FIG_KEY, function (m) {
       m = m && typeof m === 'object' ? m : {};
@@ -660,7 +688,7 @@
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { courseState[sid] = 'off'; return; }
     courseState[sid] = 'loading';
     TanotLawContent.course(sid).then(function (c) {
-      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind };
+      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {} };
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;
       WRITE_TASKS[sid] = c.write || [];

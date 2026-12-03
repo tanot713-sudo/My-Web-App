@@ -564,7 +564,12 @@
       seen[w.id] = 1;
       return { id: w.id, group: str(w.group), title: w.title, facts: w.facts, tasks: tasks };
     }).filter(Boolean);
-    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write };
+    // ภาพตาราง/แผนภูมิของวิชา (upload.mjs): { key (ตรง @image ในเนื้อหา): id ไฟล์ gzip ของ data URI ใน R2 ns law }
+    var figs = {};
+    if (raw.figs && typeof raw.figs === 'object' && !Array.isArray(raw.figs)) Object.keys(raw.figs).forEach(function (k) {
+      if (/^[a-z0-9_-]{1,40}$/.test(k) && FILE_ID_RE.test(str(raw.figs[k]))) figs[k] = raw.figs[k];
+    });
+    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs };
   }
 
   /* บทเรียนตามหัวข้อ (ด่าน A — tools/law-content/lessons.mjs) — ทิ้งทั้งรายการที่รูปแบบผิด ไม่ตัดข้อความ

@@ -18,6 +18,16 @@ test('split: key ผิดรูปแบบ/ไม่มี key = เป็น�
 });
 test('strip: ตัดบรรทัด @image ออก (TTS/ค้นหา/ไฮไลต์)', () => {
   expect(F.strip('a\n@image k | x\nb')).toBe('a\nb');
+  expect(F.strip('a\n@image k\nในภาพ\n@endimage\nb')).toBe('a\nในภาพ\nb'); // ข้อความในภาพยังอ่าน/ค้นได้
+});
+test('split: ข้อความในภาพ (@image … @endimage) = alt · ไม่มี @endimage = ข้อความธรรมดาเหมือนเดิม', () => {
+  expect(F.split('ก\n@image t1 | ตาราง\nแถว 1\nแถว 2\n@endimage\nข')).toEqual([
+    { type: 'md', text: 'ก' },
+    { type: 'img', key: 't1', caption: 'ตาราง', alt: 'แถว 1\nแถว 2' },
+    { type: 'md', text: 'ข' }
+  ]);
+  expect(F.split('@image t1\nx\n@image t2\ny')).toEqual([
+    { type: 'img', key: 't1', caption: '' }, { type: 'md', text: 'x' }, { type: 'img', key: 't2', caption: '' }, { type: 'md', text: 'y' }]);
 });
 test('keys: รายการ key ตามลำดับ ไม่ซ้ำ', () => {
   expect(F.keys('@image a\n@image b | x\n@image a')).toEqual(['a', 'b']);
@@ -157,4 +167,31 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   await expect(page.locator('#viewLessons')).toBeHidden();
   await expect(page.locator('html')).not.toHaveClass(/lr-on/);
   expect(errors).toEqual([]);
+});
+
+// ── ภาพตาราง/แผนภูมิที่มากับเนื้อหาวิชา (course.figs → ไฟล์ข้อความ data URI ใน R2 ns law) + เส้นเว้นให้เขียน
+test('หน้า: ภาพจากเนื้อหาวิชาแสดงเอง + ข้อความในภาพพับไว้ + เส้นจุด = เส้นเว้นให้เขียน', async ({ page }) => {
+  const DATA = 'data:image/png;base64,' + PNG.toString('base64');
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { nitikam: { full: 'crsF0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [], figs: { 'tb-1': 'figT0001', bad: '../x' },
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ก่อนภาพ\n\n@image tb-1\n\nแถวในตาราง\n\n@endimage\n\nหลังภาพ\n\n........................\n\n@image none-1\n\nข้อความภาพที่ไม่มีไฟล์\n\n@endimage' }] } };
+  const files = { idx00001: idx, crsF0001: JSON.stringify(crs), figT0001: DATA };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'text/plain', body: typeof f === 'string' ? f : JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html#course-nitikam');
+  await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
+  const img = page.locator('#lsText figure.lfig-doc img');
+  await expect(img).toHaveCount(1);
+  await expect(img).toHaveAttribute('src', DATA);
+  await expect(page.locator('#lsText details.lfig-txt summary')).toHaveText('ข้อความในภาพ');
+  await expect(page.locator('#lsText details.lfig-txt')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#lsText details.lfig-txt')).toContainText('แถวในตาราง');
+  await expect(page.locator('#lsText')).toContainText('ข้อความภาพที่ไม่มีไฟล์'); // ไม่มีไฟล์ภาพ = ข้อความธรรมดา
+  await expect(page.locator('#lsText .write-line')).toHaveCount(1);
+  expect(await page.locator('#lsText').innerText()).not.toMatch(/@image|@endimage|\.{10}/);
 });
