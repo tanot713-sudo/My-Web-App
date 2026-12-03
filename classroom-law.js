@@ -29,8 +29,9 @@
       ldEmptyPage: 'หน้านี้ไม่มีข้อความ', ldMore: 'แสดงต่อ (เหลือ {n} หน้า)', ldNone: 'ยังไม่มีเอกสารในพื้นที่ส่วนตัว', ldFileError: 'เปิดไฟล์นี้ไม่สำเร็จ',
       ldGoPage: 'ไปหน้า', ldSize: 'ขนาดตัวอักษร', ldSmaller: 'ตัวเล็กลง', ldBigger: 'ตัวใหญ่ขึ้น', ldListen: 'ฟัง', ldListenPage: 'ฟังหน้า {n}',
       noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
+      noThaiVoiceTip: 'เบราว์เซอร์นี้ไม่มีเสียงอ่านภาษาไทย — เปิดหน้านี้ใน Edge หรือบนมือถือ/iPad',
       lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นหัวข้อ', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
-      lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
+      lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrFull: 'เต็มจอ', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
       lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
       lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
@@ -276,8 +277,9 @@
       ldEmptyPage: 'No text on this page', ldMore: 'Show more ({n} pages left)', ldNone: 'No study files in private storage yet', ldFileError: 'Could not open this file',
       ldGoPage: 'Go to page', ldSize: 'Text size', ldSmaller: 'Smaller text', ldBigger: 'Larger text', ldListen: 'Listen', ldListenPage: 'Listen to page {n}',
       noThaiVoice: 'This device has no Thai voice',
+      noThaiVoiceTip: 'This browser has no Thai voice — open this page in Edge or on a phone/iPad',
       lrBack: 'Back', lrToc: 'Contents', lrFind: 'Find a topic', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
-      lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
+      lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrFull: 'Full', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
       lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
       lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
@@ -1021,9 +1023,15 @@
     }
     renderTtsBar();
   }
+  // เบราว์เซอร์ไม่มีเสียงไทย (เช่น Chrome บน Windows) = บอกตอนกดฟัง ไม่ปล่อยให้เงียบ/อ่านไทยด้วยเสียงอังกฤษเงียบๆ
+  function warnNoThaiVoice() {
+    var vs = allVoices();
+    if (vs.length && !ttsSelectedVoice(vs) && window.tanotToast) window.tanotToast(T('noThaiVoiceTip'), 'err');
+  }
   function speakPlaylist(parts, startIdx, rate, onPart) {
     if (!window.speechSynthesis) return;
     stopTts();
+    warnNoThaiVoice();
     var idxs = [];
     for (var i = (startIdx || 0); i < parts.length; i++) idxs.push(i);
     if (!idxs.length) return;
@@ -1034,6 +1042,7 @@
   function speakRaw(label, text, rate) {
     if (!window.speechSynthesis) return;
     stopTts();
+    if (/[฀-๿]/.test(text)) warnNoThaiVoice();
     ttsState = { rate: rate || 1, chunks: splitToSpeechChunks(mdToSpeechText(text)), chunkIdx: 0, paused: false, label: label, playlist: null };
     playCurrentChunk();
   }
@@ -2661,14 +2670,16 @@
      Aa = tanot:law:ui.read {fs, lh, w} (local · fs เดิมของ lessons.fs ใช้เป็นค่าเริ่มต้น) ตามธีมเว็บ ไม่มีสีของตัวเอง
      อ่านแล้ว: บทสรุป = tanot:barprep:lessonread[วิชา][ชื่อหัวข้อ] (เดิม) · บทเรียน = คีย์เดียวกัน วิชา 'ls:<ชื่อวิชา>' หัวข้อ '<ไฟล์>|<หัวข้อ>'
        ติ๊กเองท้ายหัวข้อ หรือกด "ถัดไป" = อ่านแล้ว */
-  var LR_LH = [1.6, 1.85, 2.15], LR_W = ['34em', '42em', '60em'], LR_CPM = 500; // ตัวอักษรไทยต่อนาที (ประมาณ)
+  var LR_LH = [1.6, 1.85, 2.15], LR_W = ['34em', '42em', '60em', 'min(calc(100vw - 96px), 100em)'], LR_CPM = 500; // ตัวอักษรไทยต่อนาที (ประมาณ)
   var lr = { mode: '', course: null, backHash: 'home', pushed: false, raf: 0 };
   function rdUi() { var u = lawUi().read; return isPlainObj(u) ? u : {}; }
   function rdSave(p) { saveLawUi({ read: Object.assign(rdUi(), p) }); }
   function rdPick(v, arr, d) { return typeof v === 'number' && arr[v] != null ? v : d; }
   function lrFsIdx() { var r = rdUi(); return rdPick(typeof r.fs === 'number' ? r.fs : lsUi().fs, LD_FS, 2); }
+  // ความกว้างที่ยังไม่ได้เลือกเอง = ตามจอ: คอมจอใหญ่ใช้เต็มจอ (ไม่เกิน 100em) · แท็บเล็ตกว้าง · มือถือปกติ
+  function lrDefW() { var vw = window.innerWidth || 0; return vw >= 1200 ? 3 : vw >= 900 ? 2 : 1; }
   function lrApplyAa() {
-    var fs = lrFsIdx(), lh = rdPick(rdUi().lh, LR_LH, 1), w = rdPick(rdUi().w, LR_W, 1);
+    var fs = lrFsIdx(), lh = rdPick(rdUi().lh, LR_LH, 1), w = rdPick(rdUi().w, LR_W, lrDefW());
     $('lsText').style.setProperty('--ld-fs', LD_FS[fs] + 'px');
     $('lsText').style.setProperty('--lr-lh', LR_LH[lh]);
     $('viewLessons').style.setProperty('--lr-w', LR_W[w]);
@@ -4121,7 +4132,7 @@
     window.addEventListener('resize', function () {
       if (!lr.mode) return;
       var fr = lr.fr;
-      clearTimeout(rzT); rzT = setTimeout(function () { lrRelayout(fr, true); }, 120);
+      clearTimeout(rzT); rzT = setTimeout(function () { if (typeof rdUi().w !== 'number') lrApplyAa(); lrRelayout(fr, true); }, 120);
       lrQueue();
     });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (lr.mode) lrRelayout(lr.fr, true); });
