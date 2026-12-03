@@ -552,8 +552,8 @@
     { id: 'nitikam', label: 'นิติกรรมสัญญา', full: 'กฎหมายลักษณะนิติกรรมและสัญญา (น.101)' },
     { id: 'vipaeng', label: 'วิ.แพ่ง', full: 'กฎหมายวิธีพิจารณาความแพ่ง (น.207 / น.280)' },
     { id: 'lawyer474', label: 'วิชาชีพทนายความ', full: 'วิชาชีพให้คำปรึกษาด้านกฎหมายและทนายความ (น.474)' },
-    // คอร์สติวทนายความ ภาคทฤษฎี (เอกสาร Ohm’s Law รุ่น 68) — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน
-    { id: 'ohmlaw', label: 'วิชาทนาย', full: 'ติวสอบใบอนุญาตให้เป็นทนายความ ภาคทฤษฎี (Ohm’s Law รุ่น 68)' }
+    // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ชื่อ = เนื้อหาวิชาเท่านั้น ไม่ใส่ชื่อเอกสาร/สถาบัน (เจ้าของสั่ง)
+    { id: 'tanai', label: 'วิชาทนาย', full: 'วิชาชีพทนายความ มรรยาท และการร่างคำคู่ความ หนังสือ สัญญา' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -4185,7 +4185,7 @@
      course-<id>[/<แท็บ>] / subject-<id>[/<แท็บ>] = หน้าวิชา แท็บ lesson · statutes · exam · notes (แท็บที่ไม่มีข้อมูลซ่อน)
      hash เก่า: dashboard → home · goals/tools → settings · statutes → แท็บตัวบทของวิชาที่ตรงชุดล่าสุด · allnotes = โน้ตทุกวิชา */
   var VIEW_IDS = { home: 'viewHome', settings: 'viewSettings', notes: 'viewNotes', docs: 'viewDocs', lessons: 'viewLessons' };
-  var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp'], lawyer474: ['lawyer', 'ethics'], ohmlaw: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
+  var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp'], lawyer474: ['lawyer', 'ethics'], tanai: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
     civpro: ['pvp'], crimpro: ['pva'], court: ['court'], 'lawyer-act': ['lawyer', 'ethics'] };
   var TAB_KEYS = { lesson: 'tabLesson', statutes: 'tabStatutes', exam: 'tabExam', notes: 'tabNotes' };
   var route = { view: '', subject: null, want: '', tab: '' };

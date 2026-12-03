@@ -1103,8 +1103,8 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(n.locator('.last')).toHaveText('ล่าสุด: บทที่ 2');
     await expect(page.locator('.cl-subj[data-sid="vipaeng"] [data-cont]')).toHaveText('เริ่มอ่าน');
     await expect(page.locator('.cl-subj[data-sid="lawyer474"] [data-cont]')).toHaveCount(0); // ไม่มีเนื้อหา = ไม่มีปุ่มอ่าน
-    await expect(page.locator('.cl-subj[data-sid="ohmlaw"]')).toContainText('วิชาทนาย');
-    await expect(page.locator('.cl-subj[data-sid="ohmlaw"] [data-cont]')).toHaveCount(0);
+    await expect(page.locator('.cl-subj[data-sid="tanai"]')).toContainText('วิชาทนาย');
+    await expect(page.locator('.cl-subj[data-sid="tanai"] [data-cont]')).toHaveCount(0);
     await n.locator('[data-cont]').click();
     await expect(page).toHaveURL(/#course-nitikam$/);
     await expect(page.locator('#viewLessons')).toBeVisible();
