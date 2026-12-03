@@ -29,6 +29,8 @@
       ldEmptyPage: 'หน้านี้ไม่มีข้อความ', ldMore: 'แสดงต่อ (เหลือ {n} หน้า)', ldNone: 'ยังไม่มีเอกสารในพื้นที่ส่วนตัว', ldFileError: 'เปิดไฟล์นี้ไม่สำเร็จ',
       ldGoPage: 'ไปหน้า', ldSize: 'ขนาดตัวอักษร', ldSmaller: 'ตัวเล็กลง', ldBigger: 'ตัวใหญ่ขึ้น', ldListen: 'ฟัง', ldListenPage: 'ฟังหน้า {n}',
       noThaiVoice: 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย',
+      lrBack: 'กลับ', lrToc: 'สารบัญ', lrFind: 'ค้นหัวข้อ', lrAa: 'ตัวอักษรและเสียงอ่าน', lrAaTitle: 'การแสดงผล', lrLh: 'ระยะบรรทัด', lrTight: 'ชิด', lrMid: 'ปกติ', lrLoose: 'ห่าง',
+      lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       navLessons: 'บทเรียน', lsTopic: 'หัวข้อ', lsCont: '{t} (ต่อ)', lsPreface: 'ส่วนนำ', lsPrev: 'หัวข้อก่อนหน้า', lsNext: 'หัวข้อถัดไป',
       lsSource: 'ดูต้นฉบับ หน้า {n}', lsNone: 'ยังไม่มีบทเรียนในพื้นที่ส่วนตัว', lsError: 'เปิดบทเรียนนี้ไม่สำเร็จ', lsTopics: '{n} หัวข้อ',
       navStatutes: 'ตัวบท', stMemo: 'ท่องมาตรา', stReview: 'ทบทวน {n} ใบ', stStars: 'ติดดาว', stCards: 'การ์ด', stDue: 'ถึงกำหนด',
@@ -273,6 +275,8 @@
       ldEmptyPage: 'No text on this page', ldMore: 'Show more ({n} pages left)', ldNone: 'No study files in private storage yet', ldFileError: 'Could not open this file',
       ldGoPage: 'Go to page', ldSize: 'Text size', ldSmaller: 'Smaller text', ldBigger: 'Larger text', ldListen: 'Listen', ldListenPage: 'Listen to page {n}',
       noThaiVoice: 'This device has no Thai voice',
+      lrBack: 'Back', lrToc: 'Contents', lrFind: 'Find a topic', lrAa: 'Text and voice', lrAaTitle: 'Display', lrLh: 'Line spacing', lrTight: 'Tight', lrMid: 'Normal', lrLoose: 'Loose',
+      lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       navLessons: 'Lessons', lsTopic: 'Topic', lsCont: '{t} (cont.)', lsPreface: 'Opening', lsPrev: 'Previous topic', lsNext: 'Next topic',
       lsSource: 'Source, page {n}', lsNone: 'No lessons in private storage yet', lsError: 'Could not open this lesson', lsTopics: '{n} topics',
       navStatutes: 'Statutes', stMemo: 'Memorise sections', stReview: 'Review {n} cards', stStars: 'Starred', stCards: 'Cards', stDue: 'Due',
@@ -719,6 +723,7 @@
     if (text && text.trim()) { all[subjectId][partTitle] = text; } else { delete all[subjectId][partTitle]; }
     try { localStorage.setItem(LESSON_NOTE_KEY, JSON.stringify(all)); } catch (e) {}
   }
+  // การ์ดสรุปเนื้อหา: ความคืบหน้า + อ่านต่อ + สารบัญชื่อหัวข้อจริง (จัดกลุ่มตามภาค) → แตะ = เปิดโหมดอ่านเต็มจอ (crsOpen)
   function renderLessonContent(subject) {
     var card = $('clLessonCard'), body = $('clLessonBody');
     if (!card || !body) return;
@@ -731,148 +736,28 @@
       body.innerHTML = courseStatusHtml(subject) || '<p class="mini">' + esc(T('noLesson')) + '</p>';
       return;
     }
-    var parts = entry.parts;
-    var readMap = getLessonReadMap(subject.id);
-    var noteMap = getLessonNoteMap(subject.id);
-    var readCount = 0;
+    var parts = entry.parts, readMap = getLessonReadMap(subject.id), readCount = 0;
     parts.forEach(function (p) { if (readMap[p.title]) readCount++; });
-    var pct = parts.length ? Math.round(readCount / parts.length * 100) : 0;
-
-    var chipsHtml = parts.length > 1
-      ? '<div class="lchips">' + parts.map(function (p, i) {
-          var isRead = !!readMap[p.title];
-          return '<button type="button" class="chip lchip' + (isRead ? ' on' : '') + '" data-lidx="' + i + '" data-i18n-skip>' +
-            esc(lessonChipLabel(p.title)) + '</button>';
-        }).join('') + '</div>'
-      : '';
-
+    var pct = Math.round(readCount / parts.length * 100);
+    var last = crsLast(subject.id), firstUnread = -1;
+    parts.forEach(function (p, i) { if (firstUnread < 0 && !readMap[p.title]) firstUnread = i; });
+    var resume = last >= 0 && last < parts.length ? last : Math.max(0, firstUnread);
     var progHtml = '<div class="lprog"><div class="lprog-bar"><div class="lprog-fill" style="width:' + pct + '%"></div></div>' +
       '<span class="lprog-txt">' + esc(T('readProg', { r: readCount, n: parts.length, p: pct })) + '</span></div>';
-
-    var ttsBarHtml = '<div class="ttsbar"><div class="ttsbar-row">' +
-      '<select class="select ttsbar-voice" id="clTtsVoice"></select>' +
-      '<select class="select ttsbar-rate" id="clTtsRate"><option value="0.85">0.85x</option><option value="1" selected>1x</option>' +
-      '<option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>' +
-      '<button class="btn primary sm" id="clTtsPlaylistBtn" type="button">' + esc(T('playAll')) + '</button></div>' +
-      '<div class="ttsbar-controls" id="clTtsControls" style="display:none">' +
-      '<span class="ttsbar-now" id="clTtsNow"></span>' +
-      '<button class="btn sm" id="clTtsPrev" type="button">' + icon('chevron-left') + ' ' + esc(T('prev')) + '</button>' +
-      '<button class="btn sm" id="clTtsPauseBtn" type="button">' + icon('pause') + ' ' + esc(T('pause')) + '</button>' +
-      '<button class="btn sm" id="clTtsNext" type="button">' + esc(T('next')) + ' ' + icon('chevron-right') + '</button>' +
-      '<button class="btn sm" id="clTtsStopBtn" type="button">' + icon('square') + ' ' + esc(T('stop')) + '</button></div>' +
-      (!window.speechSynthesis ? '<p class="mini" style="margin-top:6px">' + esc(T('noTts')) + '</p>' : '') +
-      '</div>';
-
-    function renderPart(p, i, openIt) {
-      var isRead = !!readMap[p.title];
-      var noteText = noteMap[p.title] || '';
-      return '<details class="lesson disclosure" id="lpart-' + i + '"' + (openIt ? ' open' : '') + '>' +
-        '<summary><span class="lsum-txt" data-i18n-skip>' + esc(p.title) + '</span>' +
-        '<button type="button" class="btn sm tts-playbtn" data-ttsplay="' + i + '">' + esc(T('listen')) + '</button>' +
-        '<button type="button" class="btn sm lnote-btn' + (noteText ? ' on' : '') + '" data-lnotebtn="' + i + '">' + esc(T('noteBtn')) + '</button>' +
-        '<label class="lread"><input type="checkbox" data-lread="' + i + '"' + (isRead ? ' checked' : '') + '> ' + esc(T('readDone')) + '</label></summary>' +
-        '<div class="disclosure-body prose" data-i18n-skip>' + figuresHtml(subject.id, p.md) +
-        '<div class="lnote-wrap" id="lnotewrap-' + i + '" style="display:' + (noteText ? '' : 'none') + '">' +
-        '<textarea class="textarea lnote-ta" data-lnotearea="' + i + '" aria-label="' + esc(T('lessonNotePh')) + '" placeholder="' + esc(T('lessonNotePh')) + '">' +
-        esc(noteText) + '</textarea></div>' +
-        '</div></details>';
-    }
-
-    var partsHtml;
-    if (entry.groups && entry.groups.length) {
-      var idx = 0;
-      partsHtml = entry.groups.map(function (g) {
-        var startIdx = idx;
-        var slice = parts.slice(idx, idx + g.count);
-        idx += g.count;
-        return '<div class="lgroup-hd" data-i18n-skip>' + esc(g.label) + '</div>' +
-          slice.map(function (p, j) { return renderPart(p, startIdx + j, startIdx + j === 0); }).join('');
-      }).join('');
-    } else {
-      partsHtml = parts.map(function (p, i) { return renderPart(p, i, i === 0); }).join('');
-    }
-
-    body.innerHTML = chipsHtml + progHtml + ttsBarHtml + partsHtml;
-
-    if (window.speechSynthesis) {
-      var voiceSel = $('clTtsVoice'); voiceSel.setAttribute('aria-label', T('voice')); $('clTtsRate').setAttribute('aria-label', T('speed'));
-      fillVoiceSelect(voiceSel);
-      voiceSel.addEventListener('change', function () { setPreferredTtsVoiceName(voiceSel.value); });
-      $('clTtsPlaylistBtn').addEventListener('click', function () {
-        speakPlaylist(parts, 0, parseFloat($('clTtsRate').value) || 1);
-      });
-      $('clTtsPauseBtn').addEventListener('click', toggleTtsPause);
-      $('clTtsStopBtn').addEventListener('click', stopTts);
-      $('clTtsPrev').addEventListener('click', function () { ttsSkip(-1); });
-      $('clTtsNext').addEventListener('click', function () { ttsSkip(1); });
-      Array.prototype.forEach.call(body.querySelectorAll('[data-ttsplay]'), function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          speakLessonPart(parts, +btn.getAttribute('data-ttsplay'), parseFloat($('clTtsRate').value) || 1);
-        });
-      });
-    }
+    var resumeHtml = '<div class="lt-resume"><button type="button" class="btn primary" data-lopen="' + resume + '">' + icon('book-open') + ' ' +
+      esc(T(last >= 0 || readCount ? 'lrContinue' : 'lrStart')) + '</button><span class="mini" data-i18n-skip>' + esc(parts[resume].title) + '</span></div>';
+    var row = function (p, i) {
+      return '<button type="button" class="list-row' + (i === last ? ' on' : '') + '" data-lopen="' + i + '"><span class="lt-t" data-i18n-skip>' + esc(p.title) + '</span>' + lrTick(readMap[p.title]) + '</button>';
+    };
+    var groups = entry.groups && entry.groups.length ? entry.groups : [{ label: '', count: parts.length }], at = 0;
+    var tocHtml = groups.map(function (g) {
+      var h = (g.label ? '<div class="lgroup-hd" data-i18n-skip>' + esc(g.label) + '</div>' : '') +
+        '<div class="list lt-list">' + parts.slice(at, at + g.count).map(function (p, j) { return row(p, at + j); }).join('') + '</div>';
+      at += g.count;
+      return h;
+    }).join('');
+    body.innerHTML = progHtml + resumeHtml + tocHtml;
     renderTtsBar();
-
-    function reopen() {
-      var openIds = [];
-      Array.prototype.forEach.call(body.querySelectorAll('details.lesson[open]'), function (d) { openIds.push(d.id); });
-      renderLessonContent(subject);
-      openIds.forEach(function (id) { var d = $(id); if (d) d.open = true; });
-    }
-    Array.prototype.forEach.call(body.querySelectorAll('[data-figpick]'), function (btn) {
-      btn.addEventListener('click', function () { figPicker(subject.id, btn.getAttribute('data-figpick'), reopen); });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('[data-figdel]'), function (btn) {
-      btn.addEventListener('click', function () { figBind(subject.id, btn.getAttribute('data-figdel'), null); reopen(); });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('.lfig img'), function (im) {
-      im.addEventListener('error', function () { var f = im.closest('.lfig'); if (f && !figCanPick()) f.remove(); });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('.lchip'), function (btn) {
-      btn.addEventListener('click', function () {
-        var i = +btn.getAttribute('data-lidx');
-        var det = $('lpart-' + i);
-        if (!det) return;
-        det.open = true;
-        det.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('.lread'), function (lbl) {
-      lbl.addEventListener('click', function (e) { e.stopPropagation(); });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('.lnote-btn'), function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        var i = btn.getAttribute('data-lnotebtn');
-        var wrap = $('lnotewrap-' + i);
-        if (!wrap) return;
-        var showing = wrap.style.display !== 'none';
-        wrap.style.display = showing ? 'none' : '';
-        if (!showing) { var ta = wrap.querySelector('textarea'); if (ta) ta.focus(); }
-      });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('.lnote-ta'), function (ta) {
-      ta.addEventListener('input', function () {
-        var i = +ta.getAttribute('data-lnotearea');
-        setLessonNote(subject.id, parts[i].title, ta.value);
-        var btn = body.querySelector('[data-lnotebtn="' + i + '"]');
-        if (btn) {
-          var has = !!ta.value.trim();
-          btn.classList.toggle('on', has);
-        }
-      });
-    });
-    Array.prototype.forEach.call(body.querySelectorAll('[data-lread]'), function (cb) {
-      cb.addEventListener('change', function () {
-        var i = +cb.getAttribute('data-lread');
-        setLessonRead(subject.id, parts[i].title, cb.checked);
-        var openIds = [];
-        Array.prototype.forEach.call(body.querySelectorAll('details.lesson[open]'), function (d) { openIds.push(d.id); });
-        renderLessonContent(subject);
-        openIds.forEach(function (id) { var d = $(id); if (d) d.open = true; });
-      });
-    });
   }
 
   /* ── Export PDF ต่อวิชา — ใช้ html2canvas + jsPDF ตัวเดียวกับที่ word.html/excel.html ใช้อยู่แล้ว
@@ -1113,14 +998,6 @@
       window.speechSynthesis.resume(); ttsState.paused = false;
     }
     renderTtsBar();
-  }
-  function speakLessonPart(parts, idx, rate) {
-    if (!window.speechSynthesis) return;
-    stopTts();
-    var p = parts[idx];
-    ttsState = { rate: rate || 1, chunks: splitToSpeechChunks(mdToSpeechText(FIG.strip(p.md))), chunkIdx: 0, paused: false,
-      label: lessonChipLabel(p.title), playlist: null };
-    playCurrentChunk();
   }
   function speakPlaylist(parts, startIdx, rate, onPart) {
     if (!window.speechSynthesis) return;
@@ -1536,7 +1413,8 @@
         var r = shown[+btn.getAttribute('data-refjump')];
         location.hash = '#' + r.hash;
         setTimeout(function () {
-          var el = r.jumpKind === 'lesson' ? $('lpart-' + r.jumpIdx) : $('exq-' + r.jumpIdx);
+          if (r.jumpKind === 'lesson') { crsOpen(currentSubjectFilter, r.jumpIdx); return; }
+          var el = $('exq-' + r.jumpIdx);
           if (!el) return;
           el.open = true;
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2761,13 +2639,179 @@
     if (ld.fileId === fileId && ld.pages) ldGo(page); else { $('ldFile').value = fileId; ldOpenFile(fileId, page); }
   }
 
-  /* ══════════════════ บทเรียนตามหัวข้อ (ด่าน A): วิชา → ไฟล์ → บท → หัวข้อ → ย่อหน้า ══════════════════
-     จาก tools/law-content/lessons.mjs (ข้อความครบทุกตัวอักษร ตัดเฉพาะซ้ำ 100%) · แสดงเฉพาะวิชาที่มีบทเรียน
-     จอกว้าง = แถบซ้าย (วิชา + ไฟล์ → หัวข้อ) · ≤ 900px = ตัวเลือก 3 ช่องด้านบน · จำตำแหน่งใน tanot:law:ui.lessons (local) */
+  /* ══════════════════ โหมดอ่าน (แถว 9g2 S1) — ชั้นเต็มจอ #viewLessons ใช้ 2 แบบ ══════════════════
+     lessons = บทเรียนตามหัวข้อ (ด่าน A, route #lessons): วิชา → ไฟล์ → บท → หัวข้อ → ย่อหน้า จาก tools/law-content/lessons.mjs
+       (ข้อความครบทุกตัวอักษร ตัดเฉพาะซ้ำ 100%) · จำตำแหน่งใน tanot:law:ui.lessons (local)
+     course  = บทสรุปของวิชาใน COURSE_SUBJECTS (เปิดจากการ์ดสรุปเนื้อหา ไม่เปลี่ยน hash — pushState ให้ปุ่มย้อนกลับปิดได้)
+     แถบบน กลับ·ชื่อหัวข้อ·สารบัญ·ค้น·Aa · แถบล่าง % ของวิชา + เวลาที่เหลือในหัวข้อ · ก่อน/ถัดไป · ฟัง · แตะเนื้อหา = ซ่อน/แสดงแถบ
+     Aa = tanot:law:ui.read {fs, lh, w} (local · fs เดิมของ lessons.fs ใช้เป็นค่าเริ่มต้น) ตามธีมเว็บ ไม่มีสีของตัวเอง
+     อ่านแล้ว: บทสรุป = tanot:barprep:lessonread[วิชา][ชื่อหัวข้อ] (เดิม) · บทเรียน = คีย์เดียวกัน วิชา 'ls:<ชื่อวิชา>' หัวข้อ '<ไฟล์>|<หัวข้อ>'
+       ติ๊กเองท้ายหัวข้อ หรือกด "ถัดไป" = อ่านแล้ว */
+  var LR_LH = [1.6, 1.85, 2.15], LR_W = ['34em', '42em', '60em'], LR_CPM = 500; // ตัวอักษรไทยต่อนาที (ประมาณ)
+  var lr = { mode: '', course: null, backHash: 'dashboard', pushed: false, raf: 0 };
+  function rdUi() { var u = lawUi().read; return isPlainObj(u) ? u : {}; }
+  function rdSave(p) { saveLawUi({ read: Object.assign(rdUi(), p) }); }
+  function rdPick(v, arr, d) { return typeof v === 'number' && arr[v] != null ? v : d; }
+  function lrFsIdx() { var r = rdUi(); return rdPick(typeof r.fs === 'number' ? r.fs : lsUi().fs, LD_FS, 2); }
+  function lrApplyAa() {
+    var fs = lrFsIdx(), lh = rdPick(rdUi().lh, LR_LH, 1), w = rdPick(rdUi().w, LR_W, 1);
+    $('lsText').style.setProperty('--ld-fs', LD_FS[fs] + 'px');
+    $('lsText').style.setProperty('--lr-lh', LR_LH[lh]);
+    $('viewLessons').style.setProperty('--lr-w', LR_W[w]);
+    var b = document.querySelectorAll('[data-lsfs]');
+    b[0].disabled = fs === 0; b[1].disabled = fs === LD_FS.length - 1;
+    $('lrFsVal').textContent = LD_FS[fs];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrlh]'), function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-lrlh') === lh)); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrw]'), function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-lrw') === w)); });
+  }
+  function lrShow(mode) {
+    var v = $('viewLessons');
+    lr.mode = mode;
+    v.setAttribute('data-mode', mode);
+    v.style.display = '';
+    v.classList.remove('lr-hide');
+    document.documentElement.classList.add('lr-on');
+    lrApplyAa();
+    var hasTts = !!window.speechSynthesis;
+    $('lsPlay').hidden = $('lsRate').parentNode.hidden = !hasTts;
+    $('lsVoice').parentNode.hidden = !hasTts || fillVoiceSelect($('lsVoice')) < 2;
+  }
+  function lrHide() {
+    lrStopOwnTts();
+    ['lrTocDlg', 'lrAaDlg'].forEach(function (id) { if ($(id).open) $(id).close(); });
+    document.documentElement.classList.remove('lr-on');
+    lr.mode = '';
+  }
+  function lrStopOwnTts() { if (ttsState && (ttsState.onPart === lsOnPart || ttsState.onPart === crsOnPart)) stopTts(); }
+  function lrReadKey() { return lr.mode === 'course' ? lr.course.subject.id : 'ls:' + ls.subj; }
+  function lrPartKey() {
+    if (lr.mode === 'course') { var p = lr.course.entry.parts[lr.course.idx]; return p ? p.title : ''; }
+    return ls.file && ls.topicId ? (ls.file.k || ls.file.id) + '|' + ls.topicId : '';
+  }
+  function lrSetRead(v) { var k = lrPartKey(); if (k) setLessonRead(lrReadKey(), k, v); }
+  function lrRenderEnd() {
+    var k = lrPartKey(), sid = lrReadKey();
+    $('lrRead').checked = !!(k && getLessonReadMap(sid)[k]);
+    var course = lr.mode === 'course', note = course && k ? (getLessonNoteMap(sid)[k] || '') : '';
+    $('lrNoteBtn').hidden = !course;
+    $('lrNoteBtn').classList.toggle('on', !!note);
+    $('lrNote').value = note;
+    $('lrNote').hidden = !note;
+  }
+  // ความคืบหน้า: % ของทั้งวิชา (หัวข้อที่ผ่านมา + ส่วนที่เห็นแล้วของหัวข้อนี้) · เวลาที่เหลือ = ตัวอักษรที่ยังไม่ถึง ÷ LR_CPM
+  function lrProgress() {
+    lr.raf = 0;
+    var at = -1, n = 0, chars = 0;
+    if (lr.mode === 'course' && lr.course) {
+      var parts = lr.course.entry.parts, p = parts[lr.course.idx];
+      at = lr.course.idx; n = parts.length; chars = p ? FIG.strip(p.md).length : 0;
+    } else if (lr.mode === 'lessons' && ls.file) {
+      var flat = lsFlat(), o = lsTopicObj();
+      flat.forEach(function (x, i) { if (x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
+      n = flat.length; if (o) o.t.paras.forEach(function (q) { chars += q.t.length; });
+    }
+    var show = at >= 0 && n > 0 && !$('lsBody').hidden;
+    $('lrPct').hidden = $('lrLeft').hidden = !show;
+    if (!show) { $('lrBar').style.width = '0'; return; }
+    var sc = $('lrScroll'), tx = $('lsText'), top = tx.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+    var h = tx.offsetHeight || 1, seen = Math.max(0, Math.min(1, (sc.clientHeight - top) / h));
+    var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM);
+    $('lrBar').style.width = pct + '%';
+    liveStatus($('lrPct'), function () { return pct + '%'; });
+    liveStatus($('lrLeft'), function () { return min < 1 ? T('lrLeftLt') : T('lrLeft', { n: min }); });
+  }
+  function lrQueue() { if (!lr.raf) lr.raf = requestAnimationFrame(lrProgress); }
+  function lrTop() { $('lrScroll').scrollTop = 0; }
+
+  /* ── บทสรุปวิชา (course) ── */
+  function crsGroupOf(entry, idx) {
+    var at = 0, g = (entry.groups || []).filter(function (x) { var hit = idx >= at && idx < at + x.count; at += x.count; return hit; })[0];
+    return g ? g.label : '';
+  }
+  function crsLast(sid) { var u = lawUi().course; return isPlainObj(u) && typeof u[sid] === 'number' ? u[sid] : -1; }
+  function crsOpen(subject, idx) {
+    var entry = subject && LESSON_CONTENT[subject.id];
+    if (!entry || !entry.parts || !entry.parts.length) return;
+    lrStopOwnTts();
+    lr.course = { subject: subject, entry: entry, idx: Math.max(0, Math.min(entry.parts.length - 1, idx | 0)), hash: location.hash.replace(/^#/, '') };
+    lrShow('course');
+    if (!lr.pushed) { try { history.pushState({ lawReader: 1 }, ''); lr.pushed = true; } catch (e) {} }
+    crsRender();
+  }
+  function crsRender() {
+    var c = lr.course, sid = c.subject.id, p = c.entry.parts[c.idx];
+    $('lsStatus').textContent = '';
+    $('lsBody').hidden = false;
+    $('lsCrumb').textContent = c.subject.label + (crsGroupOf(c.entry, c.idx) ? ' · ' + crsGroupOf(c.entry, c.idx) : '');
+    $('lrName').textContent = $('lsTitle').textContent = p.title;
+    $('lsSource').hidden = true;
+    $('lsFig').innerHTML = '';
+    $('lsText').innerHTML = '<div class="prose" data-i18n-skip>' + figuresHtml(sid, p.md) + '</div>';
+    $('lsPrev').disabled = c.idx <= 0;
+    $('lsNext').disabled = c.idx >= c.entry.parts.length - 1;
+    var u = lawUi().course; u = isPlainObj(u) ? u : {}; u[sid] = c.idx; saveLawUi({ course: u });
+    lrRenderEnd();
+    lrRenderToc();
+    lrQueue();
+  }
+  function crsGo(i, keepTts) {
+    var c = lr.course;
+    if (!c || i < 0 || i >= c.entry.parts.length) return;
+    if (!keepTts) lrStopOwnTts();
+    c.idx = i; crsRender(); lrTop();
+  }
+  function crsOnPart(k) {
+    if (k >= 0 && lr.mode === 'course' && lr.course && k !== lr.course.idx) crsGo(k, true);
+    var pr = $('lsText').querySelector('.prose');
+    if (pr) pr.classList.toggle('now', k >= 0);
+  }
+  function crsClose(viaUi) {
+    if (lr.mode !== 'course') return;
+    if (viaUi && lr.pushed) { history.back(); return; } // popstate ปิดต่อ
+    lr.pushed = false;
+    lrHide();
+    $('viewLessons').style.display = 'none';
+    lr.course = null;
+    renderLessonContent(currentSubjectFilter);
+  }
+
+  /* ── สารบัญ (ลิ้นชัก) + ค้นหัวข้อ ── */
+  function lrTick(read) { return read ? icon('circle-check') + '<span class="sr-only">' + esc(T('readDone')) + '</span>' : ''; }
+  function lrRenderToc() {
+    var q = $('lrQ').value.trim().toLowerCase();
+    if (lr.mode === 'course' && lr.course) {
+      var c = lr.course, rm = getLessonReadMap(c.subject.id), at = 0, html = '';
+      var row = function (p, i) {
+        var cur = i === c.idx;
+        return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-crs="' + i + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(p.title) + '</span>' + lrTick(rm[p.title]) + '</button>';
+      };
+      if (q) {
+        html = c.entry.parts.map(function (p, i) { return (p.title + '\n' + FIG.strip(p.md)).toLowerCase().indexOf(q) >= 0 ? row(p, i) : ''; }).join('');
+      } else {
+        var groups = c.entry.groups && c.entry.groups.length ? c.entry.groups : [{ label: '', count: c.entry.parts.length }];
+        groups.forEach(function (g) {
+          html += (g.label ? '<div class="ls-ch">' + esc(g.label) + '</div>' : '') + c.entry.parts.slice(at, at + g.count).map(function (p, j) { return row(p, at + j); }).join('');
+          at += g.count;
+        });
+      }
+      $('lsTree').innerHTML = html || '<p class="mini">' + esc(T('noResult')) + '</p>';
+      return;
+    }
+    if (q && ls.outline) { $('lsTree').innerHTML = lsSearchHtml(q) || '<p class="mini">' + esc(T('noResult')) + '</p>'; return; }
+    lsRenderTree();
+  }
+  function lrOpenToc(find) {
+    if (find) $('lrQ').value = '';
+    lrRenderToc();
+    $('lrTocDlg').showModal();
+    if (find) $('lrQ').focus();
+    else { var cur = $('lsTree').querySelector('[aria-current="true"]'); if (cur) cur.scrollIntoView({ block: 'center' }); }
+  }
+
+  /* ── บทเรียนตามหัวข้อ (lessons) ── */
   var ls = { idx: null, state: '', subj: '', outline: null, oseq: 0, seq: 0, file: null, lesson: null, topicId: '', open: {} };
   function lsUi() { var u = lawUi().lessons; return isPlainObj(u) ? u : {}; }
   function lsSave(patch) { saveLawUi({ lessons: Object.assign(lsUi(), patch) }); }
-  function lsFsIdx() { var i = lsUi().fs; return typeof i === 'number' && LD_FS[i] ? i : 2; }
   function lsStatus(key) { liveStatus($('lsStatus'), key ? function () { return T(key); } : function () { return ''; }); }
   function lsSubjects() { return ls.idx ? ls.idx.subjects.filter(function (s) { return s.outline; }) : []; }
   function lsFileLabel(f) { return ls.subj && f.src.indexOf(ls.subj + '/') === 0 ? f.src.slice(ls.subj.length + 1) : f.src; }
@@ -2789,6 +2833,11 @@
     if (ls.outline) ls.outline.files.forEach(function (f) { f.ch.forEach(function (c) { c.tp.forEach(function (t) { out.push({ f: f, t: t }); }); }); });
     return out;
   }
+  function lsTpBtn(f, t, label, rm) {
+    var cur = ls.file && ls.file.id === f.id && ls.topicId === t.id;
+    return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-lstp="' + esc(f.id + '|' + t.id) + '"' + (cur ? ' aria-current="true"' : '') + '><span>' + esc(label) + '</span>' +
+      lrTick(rm[(f.k || f.id) + '|' + t.id]) + '</button>';
+  }
   function lsRenderTree() {
     var subs = lsSubjects();
     var html = subs.map(function (s) {
@@ -2807,44 +2856,32 @@
     $('lsTree').innerHTML = html;
   }
   function lsTopicsHtml(f) {
-    var lab = lsTopicLabels(f);
+    var lab = lsTopicLabels(f), rm = getLessonReadMap('ls:' + ls.subj);
     return f.ch.map(function (c) {
-      return (c.t ? '<div class="ls-ch">' + esc(c.t) + '</div>' : '') + c.tp.map(function (t) {
-        var cur = ls.file && ls.file.id === f.id && ls.topicId === t.id;
-        return '<button type="button" class="ls-tp' + (cur ? ' on' : '') + '" data-lstp="' + esc(f.id + '|' + t.id) + '"' + (cur ? ' aria-current="true"' : '') + '>' + esc(lab[t.id]) + '</button>';
-      }).join('');
+      return (c.t ? '<div class="ls-ch">' + esc(c.t) + '</div>' : '') + c.tp.map(function (t) { return lsTpBtn(f, t, lab[t.id], rm); }).join('');
     }).join('');
   }
-  function lsRenderPicks() {
-    var subs = lsSubjects();
-    $('lsSubj').innerHTML = subs.map(function (s) {
-      return '<option value="' + esc(s.name) + '"' + (s.name === ls.subj ? ' selected' : '') + '>' + esc(s.name || T('ldRoot')) + '</option>';
-    }).join('');
-    var files = ls.outline ? ls.outline.files : [];
-    $('lsFile').innerHTML = '<option value="">' + esc(T('ldPickFile')) + '</option>' + files.map(function (f) {
-      return '<option value="' + esc(f.id) + '"' + (ls.file && ls.file.id === f.id ? ' selected' : '') + '>' + esc(lsFileLabel(f)) + '</option>';
-    }).join('');
-    var f = ls.file, tsel = $('lsTopic');
-    if (f) {
-      var lab = lsTopicLabels(f);
-      tsel.innerHTML = f.ch.map(function (c) {
-        var opts = c.tp.map(function (t) { return '<option value="' + esc(t.id) + '"' + (t.id === ls.topicId ? ' selected' : '') + '>' + esc(lab[t.id]) + '</option>'; }).join('');
-        return c.t ? '<optgroup label="' + esc(c.t) + '">' + opts + '</optgroup>' : opts;
-      }).join('');
-    } else tsel.innerHTML = '';
-    $('lsSubj').disabled = !subs.length;
-    $('lsFile').disabled = !files.length;
-    tsel.disabled = !f;
-  }
-  function lsApplyFs() {
-    var i = lsFsIdx();
-    $('lsText').style.setProperty('--ld-fs', LD_FS[i] + 'px');
-    var b = document.querySelectorAll('[data-lsfs]');
-    b[0].disabled = i === 0; b[1].disabled = i === LD_FS.length - 1;
+  // ค้น: ชื่อหัวข้อทุกไฟล์ของวิชา + ข้อความในไฟล์ที่เปิดอยู่ (ไฟล์อื่นยังไม่ได้โหลด)
+  function lsSearchHtml(q) {
+    var rm = getLessonReadMap('ls:' + ls.subj), inText = {};
+    if (ls.lesson && ls.file) ls.lesson.chapters.forEach(function (c) {
+      c.topics.forEach(function (t) { if (t.paras.some(function (p) { return p.t.toLowerCase().indexOf(q) >= 0; })) inText[t.id] = 1; });
+    });
+    var out = '', n = 0;
+    ls.outline.files.forEach(function (f) {
+      var lab = lsTopicLabels(f), rows = '';
+      f.ch.forEach(function (c) { c.tp.forEach(function (t) {
+        if (n >= 200) return;
+        var hit = String(lab[t.id]).toLowerCase().indexOf(q) >= 0 || String(c.t || '').toLowerCase().indexOf(q) >= 0 || (ls.file && ls.file.id === f.id && inText[t.id]);
+        if (hit) { rows += lsTpBtn(f, t, lab[t.id], rm); n++; }
+      }); });
+      if (rows) out += '<div class="ls-ch">' + esc(lsFileLabel(f)) + '</div>' + rows;
+    });
+    return out;
   }
   function lsFigId() { return 'ls-' + (ls.file.k || ls.file.id); }
   function lsRenderFig() {
-    $('lsFig').innerHTML = ls.file && ls.topicId ? figSlotHtml(figMap(), lsFigId(), 't' + ls.topicId, '') : '';
+    $('lsFig').innerHTML = lr.mode === 'lessons' && ls.file && ls.topicId ? figSlotHtml(figMap(), lsFigId(), 't' + ls.topicId, '') : '';
   }
   function lsTopicObj() {
     if (!ls.lesson) return null;
@@ -2855,12 +2892,13 @@
     return null;
   }
   function lsRenderTopic() {
+    if (lr.mode !== 'lessons') return;
     var o = lsTopicObj(), body = $('lsBody');
     body.hidden = !o;
-    if (!o) return;
+    if (!o) { lrQueue(); return; }
     var lab = lsTopicLabels(ls.file)[ls.topicId] || '';
     $('lsCrumb').textContent = lsFileLabel(ls.file) + (o.c.t ? ' · ' + o.c.t : '');
-    $('lsTitle').textContent = lab;
+    $('lrName').textContent = $('lsTitle').textContent = lab;
     var html = '', lastP = 0;
     o.t.paras.forEach(function (p, k) {
       if (p.p !== lastP) { html += '<div class="ls-pg">' + esc(T('ldPage', { n: p.p })) + '</div>'; lastP = p.p; }
@@ -2873,38 +2911,37 @@
     flat.forEach(function (x, i) { if (x.f.id === ls.file.id && x.t.id === ls.topicId) at = i; });
     $('lsPrev').disabled = at <= 0;
     $('lsNext').disabled = at < 0 || at >= flat.length - 1;
-    var hasTts = !!window.speechSynthesis;
-    $('lsPlay').hidden = $('lsRate').hidden = !hasTts;
-    if (hasTts) { var n = fillVoiceSelect($('lsVoice')); lsStatus(n || !allVoices().length ? '' : 'noThaiVoice'); } else $('lsVoice').hidden = true;
-    lsApplyFs();
+    if (window.speechSynthesis) lsStatus(fillVoiceSelect($('lsVoice')) || !allVoices().length ? '' : 'noThaiVoice');
+    lrRenderEnd();
     lsRenderFig();
+    lrQueue();
   }
-  function lsStopOwnTts() { if (ttsState && ttsState.onPart === lsOnPart) stopTts(); }
   function lsOnPart(k) {
     Array.prototype.forEach.call($('lsText').querySelectorAll('.ls-p.now'), function (el) { el.classList.remove('now'); });
     var el = k >= 0 && $('lsp-' + k);
     if (el) { el.classList.add('now'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
   function lsPlay() {
+    var rate = parseFloat($('lsRate').value) || 1, v = $('lsVoice').value;
+    if (v) setPreferredTtsVoiceName(v);
+    if (lr.mode === 'course') { speakPlaylist(lr.course.entry.parts, lr.course.idx, rate, crsOnPart); return; }
     var o = lsTopicObj();
     if (!o || !o.t.paras.length) return;
-    var v = $('lsVoice').value;
-    if (v) setPreferredTtsVoiceName(v);
     var lab = $('lsTitle').textContent;
-    speakPlaylist(o.t.paras.map(function (p) { return { title: lab, md: p.t }; }), 0, parseFloat($('lsRate').value) || 1, lsOnPart);
+    speakPlaylist(o.t.paras.map(function (p) { return { title: lab, md: p.t }; }), 0, rate, lsOnPart);
   }
   // เปิดหัวข้อ: โหลดบทเรียนของไฟล์ (ครั้งแรก) แล้ววาด · topicId ว่าง = หัวข้อแรก
   function lsOpen(fileId, topicId, scroll) {
     var f = ls.outline && ls.outline.files.filter(function (x) { return x.id === fileId; })[0];
-    lsStopOwnTts();
-    if (!f) { ls.file = null; ls.lesson = null; ls.topicId = ''; lsRenderPicks(); lsRenderTree(); lsRenderTopic(); return; }
+    lrStopOwnTts();
+    if (!f) { ls.file = null; ls.lesson = null; ls.topicId = ''; lsRenderTree(); lsRenderTopic(); return; }
     var first = f.ch[0] && f.ch[0].tp[0];
     if (!f.ch.some(function (c) { return c.tp.some(function (t) { return t.id === topicId; }); })) topicId = first ? first.id : '';
     var same = ls.file && ls.file.id === f.id && ls.lesson;
     ls.file = f; ls.topicId = topicId; ls.open[f.id] = 1;
     lsSave({ subj: ls.subj, file: f.k || f.id, topic: topicId });
-    lsRenderPicks(); lsRenderTree();
-    var done = function () { lsRenderTopic(); if (scroll) $('lsTitle').scrollIntoView({ block: 'start' }); };
+    lsRenderTree();
+    var done = function () { lsRenderTopic(); if (scroll) lrTop(); };
     if (same) { lsStatus(''); done(); return; }
     ls.lesson = null; $('lsBody').hidden = true;
     var seq = ++ls.seq;
@@ -2915,10 +2952,11 @@
     }, function () { if (seq === ls.seq) lsStatus('lsError'); });
   }
   function lsSelectSubject(name, resume) {
-    lsStopOwnTts();
+    lrStopOwnTts();
     ls.subj = name; ls.outline = null; ls.file = null; ls.lesson = null; ls.topicId = ''; ls.open = {};
     $('lsBody').hidden = true;
-    lsRenderTree(); lsRenderPicks();
+    $('lsCrumb').textContent = name; $('lrName').textContent = '';
+    lsRenderTree();
     var seq = ++ls.oseq;
     lsStatus('lcLoading');
     TanotLawContent.outline(name).then(function (o) {
@@ -2929,14 +2967,16 @@
     }, function () { if (seq === ls.oseq) lsStatus('lsError'); });
   }
   function lsStart() {
-    if (ls.state === 'ok' || ls.state === 'loading') return;
-    if (!window.TanotLawContent || !TanotLawContent.enabled()) { ls.state = 'off'; lsRenderPicks(); lsStatus('lcOff'); return; }
+    if (ls.state === 'ok') { lsRenderTopic(); return; }
+    if (ls.state === 'loading') return;
+    $('lsBody').hidden = true;
+    if (!window.TanotLawContent || !TanotLawContent.enabled()) { ls.state = 'off'; lsStatus('lcOff'); lrQueue(); return; }
     ls.state = 'loading';
     lsStatus('lcLoading');
     TanotLawContent.index().then(function (idx) {
       ls.idx = idx; ls.state = 'ok';
       var subs = lsSubjects();
-      if (!subs.length) { lsRenderTree(); lsRenderPicks(); lsStatus('lsNone'); return; }
+      if (!subs.length) { lsRenderTree(); lsStatus('lsNone'); lrQueue(); return; }
       var u = lsUi(), s = subs.filter(function (x) { return x.name === u.subj; })[0];
       lsSelectSubject((s || subs[0]).name, s ? u : null);
     }, function (e) {
@@ -2950,12 +2990,29 @@
     var x = flat[at + d];
     if (x) lsOpen(x.f.id, x.t.id, true);
   }
+  function lrStep(d) {
+    if (d > 0) lrSetRead(true);
+    if (lr.mode === 'course') crsGo(lr.course.idx + d); else lsStep(d);
+  }
   function bindLessons() {
+    $('lrBack').addEventListener('click', function () {
+      if (lr.mode === 'course') crsClose(true); else location.hash = '#' + (lr.backHash || 'dashboard');
+    });
+    $('lrToc').addEventListener('click', function () { lrOpenToc(false); });
+    $('lrFind').addEventListener('click', function () { lrOpenToc(true); });
+    $('lrAa').addEventListener('click', function () { lrApplyAa(); $('lrAaDlg').showModal(); });
+    ['lrTocDlg', 'lrAaDlg'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) {
+        if (e.target === this || (e.target.closest && e.target.closest('[data-lrx]'))) this.close();
+      });
+    });
+    $('lrQ').addEventListener('input', lrRenderToc);
     $('lsTree').addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b) return;
-      if (b.hasAttribute('data-lssubj')) { var n = b.getAttribute('data-lssubj'); if (n !== ls.subj) lsSelectSubject(n); }
-      else if (b.hasAttribute('data-lstp')) { var v = b.getAttribute('data-lstp').split('|'); lsOpen(v[0], v[1], true); }
+      if (b.hasAttribute('data-crs')) { $('lrTocDlg').close(); crsGo(+b.getAttribute('data-crs')); }
+      else if (b.hasAttribute('data-lssubj')) { var n = b.getAttribute('data-lssubj'); if (n !== ls.subj) { $('lrQ').value = ''; lsSelectSubject(n); } }
+      else if (b.hasAttribute('data-lstp')) { var v = b.getAttribute('data-lstp').split('|'); $('lrTocDlg').close(); lsOpen(v[0], v[1], true); }
     });
     // ไฟล์ที่กางครั้งแรกค่อยวาดรายการหัวข้อ (บางไฟล์มีหลายร้อยหัวข้อ)
     $('lsTree').addEventListener('toggle', function (e) {
@@ -2970,23 +3027,33 @@
         }
       } else delete ls.open[id];
     }, true);
-    $('lsSubj').addEventListener('change', function () { lsSelectSubject(this.value); });
-    $('lsFile').addEventListener('change', function () { lsOpen(this.value, ''); });
-    $('lsTopic').addEventListener('change', function () { lsOpen(ls.file.id, this.value); });
-    $('lsPrev').addEventListener('click', function () { lsStep(-1); });
-    $('lsNext').addEventListener('click', function () { lsStep(1); });
+    $('lsPrev').addEventListener('click', function () { lrStep(-1); });
+    $('lsNext').addEventListener('click', function () { lrStep(1); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lsfs]'), function (b) {
       b.addEventListener('click', function () {
-        lsSave({ fs: Math.max(0, Math.min(LD_FS.length - 1, lsFsIdx() + (+b.getAttribute('data-lsfs')))) });
-        lsApplyFs();
+        rdSave({ fs: Math.max(0, Math.min(LD_FS.length - 1, lrFsIdx() + (+b.getAttribute('data-lsfs')))) });
+        lrApplyAa(); lrQueue();
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrlh],[data-lrw]'), function (b) {
+      b.addEventListener('click', function () {
+        if (b.hasAttribute('data-lrlh')) rdSave({ lh: +b.getAttribute('data-lrlh') }); else rdSave({ w: +b.getAttribute('data-lrw') });
+        lrApplyAa(); lrQueue();
       });
     });
     $('lsVoice').addEventListener('change', function () { setPreferredTtsVoiceName(this.value); });
     $('lsPlay').addEventListener('click', lsPlay);
+    $('lrRead').addEventListener('change', function () { lrSetRead(this.checked); });
+    $('lrNoteBtn').addEventListener('click', function () { $('lrNote').hidden = false; $('lrNote').focus(); });
+    $('lrNote').addEventListener('input', function () {
+      if (lr.mode !== 'course') return;
+      setLessonNote(lr.course.subject.id, lrPartKey(), this.value);
+      $('lrNoteBtn').classList.toggle('on', !!this.value.trim());
+    });
     $('lsSource').addEventListener('click', function () {
       var o = lsTopicObj();
-      if (!o || !ls.file.text) return;
-      lsStopOwnTts();
+      if (lr.mode !== 'lessons' || !o || !ls.file.text) return;
+      lrStopOwnTts();
       ldOpenAt(ls.subj, ls.file.text, o.t.p);
       location.hash = '#docs';
     });
@@ -2996,6 +3063,29 @@
       if (b.hasAttribute('data-figpick')) figPicker(lsFigId(), b.getAttribute('data-figpick'), lsRenderFig);
       else if (b.hasAttribute('data-figdel')) { figBind(lsFigId(), b.getAttribute('data-figdel'), null); lsRenderFig(); }
     });
+    // รูปประกอบในบทสรุป (@image) + แตะเนื้อหา (ไม่ใช่ปุ่ม/ลิงก์/ช่อง และไม่ได้เลือกข้อความ) = ซ่อน/แสดงแถบ
+    $('lrScroll').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('button');
+      if (b && lr.mode === 'course' && $('lsText').contains(b)) {
+        var sid = lr.course.subject.id;
+        if (b.hasAttribute('data-figpick')) figPicker(sid, b.getAttribute('data-figpick'), crsRender);
+        else if (b.hasAttribute('data-figdel')) { figBind(sid, b.getAttribute('data-figdel'), null); crsRender(); }
+        return;
+      }
+      if (e.target.closest && e.target.closest('a,button,input,textarea,select,label,summary,figure,.lfig-slot')) return;
+      if (window.getSelection && String(window.getSelection())) return;
+      $('viewLessons').classList.toggle('lr-hide');
+    });
+    $('lrScroll').addEventListener('scroll', lrQueue, { passive: true });
+    window.addEventListener('resize', lrQueue);
+    window.addEventListener('popstate', function () { if (lr.mode === 'course') { lr.pushed = false; crsClose(false); } });
+    document.addEventListener('keydown', function (e) {
+      if (!lr.mode || e.defaultPrevented || $('lrTocDlg').open || $('lrAaDlg').open || document.querySelector('dialog[open]')) return;
+      if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]')) return;
+      if (e.key === 'Escape' && lr.mode === 'course') crsClose(true);
+      else if (e.key === 'ArrowRight' && !$('lsNext').disabled) lrStep(1);
+      else if (e.key === 'ArrowLeft' && !$('lsPrev').disabled) lrStep(-1);
+    });
     if (window.speechSynthesis) {
       $('lsTtsPauseBtn').addEventListener('click', toggleTtsPause);
       $('lsTtsStopBtn').addEventListener('click', stopTts);
@@ -3004,11 +3094,12 @@
     }
     if (TanotData.onChange) TanotData.onChange(function (keys) {
       if (keys.length && keys.indexOf(FIG_KEY) < 0) return;
-      if ($('viewLessons').style.display !== 'none') lsRenderFig();
+      if (lr.mode === 'lessons') lsRenderFig();
+      else if (lr.mode === 'course') crsRender();
     });
   }
   function lsLang() {
-    lsRenderPicks();
+    if (lr.mode === 'course' && lr.course) { crsRender(); return; }
     if (ls.outline) lsRenderTree();
     if (ls.lesson) lsRenderTopic();
     else if (ls.state === 'off') lsStatus('lcOff');
@@ -3018,6 +3109,7 @@
   var VIEW_IDS = { dashboard: 'viewDashboard', goals: 'viewGoals', notes: 'viewNotes', tools: 'viewTools', statutes: 'viewStatutes', docs: 'viewDocs', lessons: 'viewLessons' };
   function navigate(hash) {
     hash = String(hash || '').replace(/^#/, '') || 'dashboard';
+    if (hash !== 'lessons') lr.backHash = hash;
     var subjMatch = /^subject-(.+)$/.exec(hash);
     var courseMatch = !subjMatch ? /^course-(.+)$/.exec(hash) : null;
     var subject = subjMatch ? subjectById(subjMatch[1]) : (courseMatch ? courseSubjectById(courseMatch[1]) : null);
@@ -3036,6 +3128,10 @@
     Array.prototype.forEach.call(document.querySelectorAll('.clhb-list a'), function (a) {
       a.classList.toggle('active', a.getAttribute('href') === '#' + hash);
     });
+    // โหมดอ่าน: #lessons = เต็มจอ · บทสรุปวิชาที่เปิดค้าง (ไม่เปลี่ยน hash) อยู่ต่อเมื่อวาดมุมมองเดิมซ้ำ (notesReady)
+    if (viewName === 'lessons') lrShow('lessons');
+    else if (lr.mode === 'course' && lr.course && lr.course.hash === hash) $('viewLessons').style.display = '';
+    else if (lr.mode) { lr.course = null; lr.pushed = false; lrHide(); }
 
     if (viewName === 'notes') {
       var titleCard = $('clNotesTitleCard');
@@ -3219,6 +3315,10 @@
     $('clDrillStart').addEventListener('click', function () { if (currentSubjectFilter) startDrill(currentSubjectFilter); });
     var refSearchTimer = null;
     $('clLessonBody').addEventListener('click', retryCourse);
+    $('clLessonBody').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-lopen]');
+      if (b && currentSubjectFilter) crsOpen(currentSubjectFilter, +b.getAttribute('data-lopen'));
+    });
     $('clExamBody').addEventListener('click', retryCourse);
     $('clRefSearch').addEventListener('input', function () {
       var val = this.value;

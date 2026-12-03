@@ -41,7 +41,6 @@
 /* ── สรุปเนื้อหาบทเรียน (reader) ── */
 .lesson > .disclosure-body{padding-top:4px}
 .lesson-src{font-size:var(--ome-fs-xs);color:var(--ome-text-2);border-top:1px dashed var(--ome-border);margin-top:10px;padding-top:8px}
-.lchips{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 .lprog{display:flex;align-items:center;gap:10px}
 .lprog-bar{flex:1 1 auto;height:8px;border-radius:var(--ome-radius-pill);background:var(--ome-surface-2);overflow:hidden}
 .lprog-fill{height:100%;background:var(--ome-accent);border-radius:inherit;transition:width var(--ome-dur-2)}
@@ -170,29 +169,74 @@ details.lesson > summary button{flex-shrink:0}
 .ld-player{position:sticky;bottom:calc(var(--ome-sp-3) + env(safe-area-inset-bottom, 0px));z-index:2;background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);padding:var(--ome-sp-2) var(--ome-sp-3);margin-top:var(--ome-sp-3)}
 @media (max-width:700px){.ld-bar .ld-go{flex:1 1 100%}.ld-player{padding-right:72px}}
 
-/* ── บทเรียนตามหัวข้อ (ด่าน A) ── */
-.ls-wrap{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:var(--ome-sp-4);align-items:start}
-.ls-side{position:sticky;top:72px;max-height:calc(100dvh - 88px);overflow:auto;padding:var(--ome-sp-2)}
-.ls-side .ls-subj,.ls-side .ls-tp{display:flex;align-items:center;justify-content:flex-start;width:100%;text-align:left;background:transparent;border:0;border-radius:var(--ome-radius-sm);color:var(--ome-text-1);font:inherit;cursor:pointer;min-height:40px;padding:8px 10px;line-height:1.4}
-.ls-side .ls-subj{font-weight:700}
-.ls-subj.on{color:var(--ome-accent-strong)}
-.ls-side .ls-tp{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding-left:18px}
-.ls-subj:hover,.ls-tp:hover{background:var(--ome-surface-2)}
-.ls-tp.on{background:var(--ome-accent-soft);color:var(--ome-text-1);font-weight:600}
-.ls-files{margin:0 0 var(--ome-sp-2) 6px;border-left:1px solid var(--ome-border)}
-.ls-file > summary{cursor:pointer;padding:8px 10px;min-height:40px;font-size:var(--ome-fs-sm);font-weight:600;overflow-wrap:anywhere;line-height:1.4}
-.ls-file > summary .mini{font-weight:400;color:var(--ome-text-2)}
-.ls-ch{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);padding:8px 10px 2px 14px;overflow-wrap:anywhere}
-.ls-picks{display:none}
-.cl-page .ls-picks > .field{flex:1 1 200px}
-.ls-crumb{font-size:var(--ome-fs-sm);color:var(--ome-text-2);overflow-wrap:anywhere}
-.ls-title{margin:var(--ome-sp-1) 0 0;overflow-wrap:anywhere}
-.ls-p{margin:var(--ome-sp-3) 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:1.85;font-size:var(--ld-fs);scroll-margin-top:72px}
-.ls-p.now{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
+/* ── โหมดอ่าน (แถว 9g2 S1): ชั้นเต็มจอ แถบบน/ล่างลอยทับ แตะเนื้อหา = ซ่อน/แสดงแถบ · Aa = --ld-fs / --lr-lh / --lr-w ── */
+html.lr-on{overflow:hidden}
+html[data-bg] .cl-page .lr button.ghost{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cl-page .view.lr{position:fixed;inset:0;z-index:var(--ome-z-drawer);display:block;gap:0;background:var(--ome-surface-0);--lr-topH:56px;--lr-botH:104px}
+.lr-top,.lr-bot{position:absolute;left:0;right:0;z-index:2;background:var(--ome-surface-1);transition:transform var(--ome-dur-2)}
+.lr-top{top:0;display:flex;align-items:center;gap:2px;min-height:var(--lr-topH);padding:env(safe-area-inset-top,0px) 6px 0;border-bottom:1px solid var(--ome-border)}
+.lr-head{flex:1 1 auto;min-width:0;padding:0 6px;line-height:1.3}
+.lr-crumb{font-size:var(--ome-fs-xs);color:var(--ome-text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr-bot{bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ome-border)}
+.lr-prog{display:flex;align-items:center;gap:10px;font-size:var(--ome-fs-xs);color:var(--ome-text-2);max-width:var(--lr-w,42em);margin:0 auto}
+.lr-prog .lprog-bar{height:6px}
+.lr-pct{font-weight:700;color:var(--ome-text-1)}
+.lr-left{white-space:nowrap}
+.lr-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px auto 0;max-width:var(--lr-w,42em)}
+.lr-ctl > button{gap:6px}
+.lr.lr-hide .lr-top{transform:translateY(-100%)}
+.lr.lr-hide .lr-bot{transform:translateY(100%)}
+.lr-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:calc(var(--lr-topH) + env(safe-area-inset-top,0px) + 12px) 16px calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 24px)}
+.lr-page,.lr-scroll > .status{max-width:var(--lr-w,42em);margin:0 auto}
+.lr-page .ld-reader{max-width:none}
+.ls-title{margin:0;overflow-wrap:anywhere;line-height:1.4}
+.lr-src{margin-top:var(--ome-sp-2)}
+.ls-p{margin:var(--ome-sp-3) 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:var(--lr-lh,1.85);font-size:var(--ld-fs);scroll-margin-top:calc(var(--lr-topH) + 16px)}
+.lr-page .prose{font-size:var(--ld-fs);line-height:var(--lr-lh,1.85)}
+.ls-p.now,.lr-page .prose.now{background:var(--ome-accent-soft);border-radius:var(--ome-radius-sm)}
 .ls-pg{margin-top:var(--ome-sp-4);font-size:var(--ome-fs-xs);color:var(--ome-text-2);border-top:1px dashed var(--ome-border);padding-top:4px}
 .ls-pg:first-child{margin-top:var(--ome-sp-2);border-top:0;padding-top:0}
-.ls-nav{display:flex;justify-content:space-between;gap:var(--ome-sp-2);margin-top:var(--ome-sp-4)}
-@media (max-width:900px){.ls-wrap{grid-template-columns:minmax(0,1fr)}.ls-side{display:none}.ls-picks{display:flex}}
+.lr-end{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);margin-top:var(--ome-sp-5);padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+.lr-end .check{min-height:40px}
+.lr-note{margin-top:var(--ome-sp-2);min-height:90px}
+.lr-player{position:absolute;left:12px;right:12px;bottom:calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 8px);z-index:3;margin:0 auto;max-width:var(--lr-w,42em);background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);padding:var(--ome-sp-2) var(--ome-sp-3)}
+/* สารบัญ = ลิ้นชักซ้ายเต็มความสูง · Aa = แผ่นล่างบนมือถือ */
+.lr .lr-drawer{margin:0 auto 0 0;width:min(380px,90vw);height:100dvh;max-height:100dvh;border-radius:0 var(--ome-radius-lg) var(--ome-radius-lg) 0;flex-direction:column}
+.lr .lr-drawer[open]{display:flex}
+.lr-drawer .dialog-body{flex:1 1 auto;overflow:auto;padding-top:var(--ome-sp-2)}
+.lr-q{padding:12px 20px 0}
+.lr-q .input{width:100%}
+#lsTree .ls-subj,#lsTree .ls-tp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:0;border-radius:var(--ome-radius-sm);color:var(--ome-text-1);font:inherit;cursor:pointer;min-height:44px;padding:8px 10px;line-height:1.4}
+#lsTree .ls-subj{font-weight:700}
+#lsTree .ls-subj.on{color:var(--ome-accent-strong)}
+#lsTree .ls-tp{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+#lsTree .ls-tp > span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#lsTree .ls-tp .ome-icon{flex:0 0 auto;color:var(--ome-ok)}
+#lsTree :is(.ls-subj,.ls-tp):hover{background:var(--ome-surface-2)}
+#lsTree .ls-tp.on{background:var(--ome-accent-soft);color:var(--ome-text-1);font-weight:600}
+.ls-files{margin:0 0 var(--ome-sp-2) 6px;border-left:1px solid var(--ome-border)}
+.ls-file > summary{cursor:pointer;padding:8px 10px;min-height:44px;font-size:var(--ome-fs-sm);font-weight:600;overflow-wrap:anywhere;line-height:1.4}
+.ls-file > summary .mini{font-weight:400;color:var(--ome-text-2)}
+.ls-ch{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);padding:10px 10px 2px;overflow-wrap:anywhere}
+.lr-aa .dialog-body > * + *{margin-top:var(--ome-sp-3)}
+.lr-aa-row{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
+.lr-aa-row > :first-child{font-weight:600}
+.lr-aa-row .select{width:auto;max-width:60%}
+.lr-fsv{display:inline-flex;align-items:center;justify-content:center;min-width:3em;font-weight:700;font-variant-numeric:tabular-nums}
+@media (max-width:700px){
+  .lr .lr-aa{width:100%;max-width:100%;margin:auto 0 0;border-radius:var(--ome-radius-lg) var(--ome-radius-lg) 0 0;max-height:85dvh;overflow:auto}
+  .lr-ctl .lr-lbl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .lr-ctl #lsPlay{flex:1 1 auto;max-width:200px}
+  .lr-scroll{padding-left:14px;padding-right:14px}
+}
+/* บทสรุปวิชา: สารบัญจริงในการ์ด + อ่านต่อ */
+.lt-resume{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-2) var(--ome-sp-3)}
+.lt-resume .mini{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.lt-list .list-row{width:100%;text-align:left;font:inherit;color:var(--ome-text-1);background:transparent;min-height:48px}
+.lt-list .lt-t{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.lt-list .ome-icon{flex:0 0 auto;color:var(--ome-ok)}
+.lt-list .list-row.on .lt-t{font-weight:600}
 
 /* ── โน้ต + flashcard ── */
 .note-list{list-style:none;margin:12px 0 0;padding:0}
@@ -533,46 +577,70 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
   </div>
 </div>
 
-<!-- ══════════════════ บทเรียนตามหัวข้อ (ด่าน A): วิชา → บท → หัวข้อ จากเอกสารเรียน ══════════════════ -->
-<div class="view" id="viewLessons" style="display:none">
-  <div class="ls-wrap">
-    <nav class="card ls-side" aria-label="บทเรียน" data-i18n-attr="aria-label:cl.navLessons"><div id="lsTree" data-i18n-skip></div></nav>
-    <div class="card ls-main">
-      <div class="frow ls-picks">
-        <div class="field"><label for="lsSubj" data-i18n="cl.ldSubj">วิชา</label><select class="select" id="lsSubj" data-i18n-skip></select></div>
-        <div class="field"><label for="lsFile" data-i18n="cl.ldFile">ไฟล์</label><select class="select" id="lsFile" data-i18n-skip></select></div>
-        <div class="field"><label for="lsTopic" data-i18n="cl.lsTopic">หัวข้อ</label><select class="select" id="lsTopic" data-i18n-skip></select></div>
+<!-- ══════════════════ โหมดอ่าน (แถว 9g2 S1): ชั้นเต็มจอเดียว — #lessons (บทเรียนตามหัวข้อ) + บทสรุปวิชา ══════════════════ -->
+<div class="view lr" id="viewLessons" style="display:none">
+  <header class="lr-top">
+    <button class="btn icon ghost" id="lrBack" type="button" aria-label="กลับ" data-i18n-attr="aria-label:cl.lrBack"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
+    <div class="lr-head"><div class="lr-crumb" id="lsCrumb" data-i18n-skip></div><div class="lr-name" id="lrName" data-i18n-skip></div></div>
+    <button class="btn icon ghost" id="lrToc" type="button" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
+    <button class="btn icon ghost" id="lrFind" type="button" aria-label="ค้นหัวข้อ" data-i18n-attr="aria-label:cl.lrFind"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg></button>
+    <button class="btn icon ghost" id="lrAa" type="button" aria-label="ตัวอักษรและเสียงอ่าน" data-i18n-attr="aria-label:cl.lrAa"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-type"/></svg></button>
+  </header>
+  <div class="lr-scroll" id="lrScroll">
+    <div class="status" id="lsStatus" role="status"></div>
+    <article class="lr-page" id="lsBody" hidden>
+      <h2 class="ls-title" id="lsTitle" data-i18n-skip></h2>
+      <button class="btn ghost sm lr-src" id="lsSource" type="button"></button>
+      <div id="lsFig"></div>
+      <div id="lsText" class="ld-reader" data-i18n-skip></div>
+      <div class="lr-end">
+        <label class="check"><input type="checkbox" id="lrRead"> <span data-i18n="cl.readDone">อ่านแล้ว</span></label>
+        <button class="btn sm" id="lrNoteBtn" type="button" hidden data-i18n="cl.noteBtn">โน้ต</button>
       </div>
-      <div class="status" id="lsStatus" role="status"></div>
-      <article id="lsBody" hidden>
-        <div class="ls-crumb" id="lsCrumb" data-i18n-skip></div>
-        <h2 class="ls-title" id="lsTitle" data-i18n-skip></h2>
-        <div class="toolbar ld-bar">
-          <div class="segmented ld-size" role="group" aria-label="ขนาดตัวอักษร" data-i18n-attr="aria-label:cl.ldSize">
-            <button type="button" data-lsfs="-1" aria-label="ตัวเล็กลง" data-i18n-attr="aria-label:cl.ldSmaller"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-down"/></svg></button>
-            <button type="button" data-lsfs="1" aria-label="ตัวใหญ่ขึ้น" data-i18n-attr="aria-label:cl.ldBigger"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-up"/></svg></button>
-          </div>
-          <select class="select ld-voice" id="lsVoice" aria-label="เสียงอ่าน" data-i18n-attr="aria-label:cl.voice" data-i18n-skip></select>
-          <select class="select ttsbar-rate" id="lsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
-          <button class="btn primary sm" id="lsPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
-          <button class="btn ghost sm" id="lsSource" type="button"></button>
-        </div>
-        <div id="lsFig"></div>
-        <div id="lsText" class="ld-reader" data-i18n-skip></div>
-        <div class="ls-nav">
-          <button class="btn" id="lsPrev" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg> <span data-i18n="cl.lsPrev">หัวข้อก่อนหน้า</span></button>
-          <button class="btn" id="lsNext" type="button"><span data-i18n="cl.lsNext">หัวข้อถัดไป</span> <svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
-        </div>
-      </article>
-      <div class="ttsbar-controls ld-player" id="lsTtsControls" style="display:none">
-        <span class="ttsbar-now" id="lsTtsNow"></span>
-        <button class="btn sm" id="lsTtsPrev" type="button"></button>
-        <button class="btn sm" id="lsTtsPauseBtn" type="button"></button>
-        <button class="btn sm" id="lsTtsNext" type="button"></button>
-        <button class="btn sm" id="lsTtsStopBtn" type="button"></button>
-      </div>
-    </div>
+      <textarea class="textarea lr-note" id="lrNote" hidden aria-label="โน้ตของหัวข้อนี้" data-i18n-attr="aria-label:cl.lessonNotePh,placeholder:cl.lessonNotePh" placeholder="โน้ตของหัวข้อนี้" data-i18n-skip></textarea>
+    </article>
   </div>
+  <div class="ttsbar-controls lr-player" id="lsTtsControls" style="display:none">
+    <span class="ttsbar-now" id="lsTtsNow"></span>
+    <button class="btn sm" id="lsTtsPrev" type="button"></button>
+    <button class="btn sm" id="lsTtsPauseBtn" type="button"></button>
+    <button class="btn sm" id="lsTtsNext" type="button"></button>
+    <button class="btn sm" id="lsTtsStopBtn" type="button"></button>
+  </div>
+  <footer class="lr-bot">
+    <div class="lr-prog"><div class="lprog-bar"><div class="lprog-fill" id="lrBar"></div></div><span class="lr-pct" id="lrPct"></span><span class="lr-left" id="lrLeft"></span></div>
+    <div class="lr-ctl">
+      <button class="btn" id="lsPrev" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg><span class="lr-lbl" data-i18n="cl.lsPrev">หัวข้อก่อนหน้า</span></button>
+      <button class="btn primary" id="lsPlay" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.ldListen">ฟัง</span></button>
+      <button class="btn" id="lsNext" type="button"><span class="lr-lbl" data-i18n="cl.lsNext">หัวข้อถัดไป</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
+    </div>
+  </footer>
+  <dialog class="dialog lr-drawer" id="lrTocDlg" aria-labelledby="lrTocHd">
+    <div class="dialog-head"><h2 id="lrTocHd" data-i18n="cl.lrToc">สารบัญ</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="lr-q"><input class="input" id="lrQ" type="search" enterkeyhint="search" autocomplete="off" aria-label="ค้นหัวข้อ" data-i18n-attr="aria-label:cl.lrFind,placeholder:cl.lrFind" placeholder="ค้นหัวข้อ"></div>
+    <div class="dialog-body"><div id="lsTree" data-i18n-skip></div></div>
+  </dialog>
+  <dialog class="dialog lr-aa" id="lrAaDlg" aria-labelledby="lrAaHd">
+    <div class="dialog-head"><h2 id="lrAaHd" data-i18n="cl.lrAaTitle">การแสดงผล</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="dialog-body">
+      <div class="lr-aa-row"><span data-i18n="cl.ldSize">ขนาดตัวอักษร</span>
+        <div class="segmented" role="group" aria-label="ขนาดตัวอักษร" data-i18n-attr="aria-label:cl.ldSize">
+          <button type="button" data-lsfs="-1" aria-label="ตัวเล็กลง" data-i18n-attr="aria-label:cl.ldSmaller"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-down"/></svg></button>
+          <span class="lr-fsv" id="lrFsVal"></span>
+          <button type="button" data-lsfs="1" aria-label="ตัวใหญ่ขึ้น" data-i18n-attr="aria-label:cl.ldBigger"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-up"/></svg></button>
+        </div></div>
+      <div class="lr-aa-row"><span data-i18n="cl.lrLh">ระยะบรรทัด</span>
+        <div class="segmented" role="group" aria-label="ระยะบรรทัด" data-i18n-attr="aria-label:cl.lrLh">
+          <button type="button" data-lrlh="0" data-i18n="cl.lrTight">ชิด</button><button type="button" data-lrlh="1" data-i18n="cl.lrMid">ปกติ</button><button type="button" data-lrlh="2" data-i18n="cl.lrLoose">ห่าง</button>
+        </div></div>
+      <div class="lr-aa-row"><span data-i18n="cl.lrW">ความกว้าง</span>
+        <div class="segmented" role="group" aria-label="ความกว้าง" data-i18n-attr="aria-label:cl.lrW">
+          <button type="button" data-lrw="0" data-i18n="cl.lrNarrow">แคบ</button><button type="button" data-lrw="1" data-i18n="cl.lrMid">ปกติ</button><button type="button" data-lrw="2" data-i18n="cl.lrWide">กว้าง</button>
+        </div></div>
+      <div class="lr-aa-row"><label for="lsVoice" data-i18n="cl.voice">เสียงอ่าน</label><select class="select" id="lsVoice" data-i18n-skip></select></div>
+      <div class="lr-aa-row"><label for="lsRate" data-i18n="cl.speed">ความเร็ว</label><select class="select" id="lsRate"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select></div>
+    </div>
+  </dialog>
 </div>
 
 <!-- ══════════════════ เอกสารเรียน: ข้อความเต็มของไฟล์ใน R2 ns law (แถว 9z) ══════════════════ -->

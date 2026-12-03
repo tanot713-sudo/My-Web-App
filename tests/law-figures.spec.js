@@ -53,24 +53,25 @@ async function open(page, withFiles) {
       { id: 'img2', name: 'b.png', mime: 'image/png', createdAt: 1, prompt: 'y' }]));
   }, withFiles);
   await page.goto('/classroom-law.html#course-nitikam');
-  if (withFiles) await page.waitForSelector('details.lesson');
+  if (withFiles) await page.waitForSelector('#clLessonBody [data-lopen]');
 }
 test('หน้า: ไม่มีที่เก็บไฟล์ (ไม่ใช่ pages.dev) = ไม่มีเนื้อหา ไม่มีช่อง/ปุ่ม/ข้อความรูปเลย', async ({ page }) => {
   await open(page, false);
   await expect(page.locator('#clLessonBody [role=status]')).toBeVisible();
-  expect(await page.locator('details.lesson').count()).toBe(0);
+  expect(await page.locator('[data-lopen]').count()).toBe(0);
   expect(await page.locator('.lfig, .lfig-slot, [data-figpick]').count()).toBe(0);
   expect(await page.locator('#clLessonBody').innerText()).not.toContain('@image');
 });
 test('หน้า: ยังไม่ผูก = ไม่มีรูป ไม่มีข้อความ @image', async ({ page }) => {
   await open(page, true);
-  await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(4).click();
+  await expect(page.locator('#viewLessons')).toBeVisible();
   expect(await page.locator('figure.lfig').count()).toBe(0);
-  expect(await page.locator('#clLessonBody').innerText()).not.toContain('@image');
+  expect(await page.locator('#lsText').innerText()).not.toContain('@image');
 });
 test('หน้า: เลือกรูป → แสดงในบทเรียน + เก็บเฉพาะ ref + เอารูปออกได้', async ({ page }) => {
   await open(page, true);
-  await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(4).click();
   const btn = page.locator('[data-figpick="void-vs-voidable"]');
   await expect(btn).toBeVisible();
   await btn.click();
@@ -86,8 +87,8 @@ test('หน้า: เลือกรูป → แสดงในบทเร�
 test('หน้า: ผูกรูปไว้แล้ว เปิดหน้าใหม่ = เห็นรูป', async ({ page }) => {
   await open(page, true);
   await page.evaluate(() => localStorage.setItem('tanot:law:figures', JSON.stringify({ 'nitikam|void-vs-voidable': { id: 'img2', mime: 'image/png' } })));
-  await page.reload(); await page.waitForSelector('details.lesson');
-  await page.locator('details.lesson').nth(4).evaluate((d) => { d.open = true; });
+  await page.reload(); await page.waitForSelector('#clLessonBody [data-lopen]');
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(4).click();
   await expect(page.locator('figure.lfig img')).toHaveAttribute('src', '/api/files?id=img2');
 });
 test('หน้า: วิชาที่ลบเนื้อหาแล้ว (ป.พ.พ.) ยังเปิดได้ มีข้อความไม่มีเนื้อหา + เครื่องมือโน้ตยังอยู่', async ({ page }) => {
@@ -117,4 +118,43 @@ test('หน้า: ชื่อหัวข้อข้อสอบแยกต
   await expect(hd.nth(1)).toHaveText('หัวข้อ 2');
   await page.goto('/classroom-law.html#course-nitikam');
   await expect(hd.first()).toHaveText('หัวข้อทดสอบหนึ่ง');
+});
+
+// ── โหมดอ่าน (แถว 9g2 S1): การ์ดสรุปแสดงชื่อหัวข้อจริง → อ่านเต็มจอ · ถัดไป = อ่านแล้ว · สารบัญติ๊ก · กลับ/ปุ่มย้อนกลับปิด · อ่านต่อ
+test('หน้า: บทสรุปวิชา → โหมดอ่านเต็มจอ', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
+  await open(page, true);
+  await expect(page.locator('#clLessonBody .lt-list .lt-t')).toHaveText(['บทที่ 1', 'บทที่ 2', 'บทที่ 3', 'บทที่ 4', 'บทที่ 5']);
+  await expect(page.locator('.lchip')).toHaveCount(0);
+  await page.locator('.lt-resume [data-lopen]').click();
+  await expect(page.locator('#viewLessons')).toBeVisible();
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
+  await expect(page.locator('#lsText')).toContainText('ข้อความบทที่ 1');
+  expect((await page.locator('#lsText').boundingBox()).y).toBeLessThan(300);
+  await expect(page.locator('#lsPrev')).toBeDisabled();
+  await page.click('#lsNext');
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread')).nitikam)).toEqual({ 'บทที่ 1': 1 });
+  await page.click('#lrToc');
+  await expect(page.locator('[data-crs="0"] .sr-only')).toHaveText('อ่านแล้ว');
+  await expect(page.locator('[data-crs="1"]')).toHaveAttribute('aria-current', 'true');
+  await page.click('[data-crs="4"]');
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 5');
+  await expect(page.locator('#lsText')).not.toContainText('@image');
+  await page.check('#lrRead');
+  await page.click('#lrNoteBtn');
+  await page.fill('#lrNote', 'โน้ตสมมุติ');
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonnote')).nitikam)).toEqual({ 'บทที่ 5': 'โน้ตสมมุติ' });
+  await page.goBack(); // ปุ่มย้อนกลับของเบราว์เซอร์ปิดโหมดอ่าน ไม่ออกจากหน้าวิชา
+  await expect(page.locator('#viewLessons')).toBeHidden();
+  await expect(page).toHaveURL(/#course-nitikam$/);
+  await expect(page.locator('#clLessonBody .lprog-txt')).toContainText('2/5');
+  await expect(page.locator('.lt-resume .mini')).toHaveText('บทที่ 5');
+  await page.locator('.lt-resume [data-lopen]').click();
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 5');
+  await page.click('#lrBack');
+  await expect(page.locator('#viewLessons')).toBeHidden();
+  await expect(page.locator('html')).not.toHaveClass(/lr-on/);
+  expect(errors).toEqual([]);
 });

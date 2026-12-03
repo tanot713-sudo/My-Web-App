@@ -36,7 +36,7 @@ async function open(page, write) {
   });
   await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; if (!localStorage.getItem('ome:lang')) localStorage.setItem('ome:lang', 'th'); });
   await page.goto('/classroom-law.html#course-nitikam');
-  await page.waitForSelector('details.lesson');
+  await page.waitForSelector('#clLessonBody [data-lopen]');
 }
 
 test('หน้า: ไม่มี write = ไม่มีการ์ดสอบเขียน', async ({ page }) => {
@@ -65,7 +65,7 @@ test('หน้า: เลือกโจทย์ เขียนร่าง �
   await expect(card.locator('textarea')).toHaveCount(1);
   await expect(card.locator('textarea')).toHaveValue('');
 
-  await page.reload(); await page.waitForSelector('details.lesson');
+  await page.reload(); await page.waitForSelector('#clLessonBody [data-lopen]');
   await expect(card.locator('textarea').nth(1)).toHaveValue('ร่างของฉัน');
   await card.locator('textarea').nth(1).fill('');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:writedraft') || '{}'))).toEqual({});

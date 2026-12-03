@@ -912,23 +912,44 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     return errors;
   }
 
-  test('จอกว้าง: แถบซ้ายมีเฉพาะวิชาที่มีบทเรียน · ข้อความครบทุกย่อหน้า · ถัดไปข้ามไฟล์ · จำตำแหน่ง · ดูต้นฉบับ', async ({ page }) => {
+  // เปิดหัวข้อจากลิ้นชักสารบัญ
+  async function pick(page, fileTopic) {
+    await page.click('#lrToc');
+    const f = fileTopic.split('|')[0];
+    const det = page.locator(`details.ls-file[data-lsfile="${f}"]`);
+    if (!(await det.evaluate((d) => d.open))) await det.locator('summary').click();
+    await page.click(`[data-lstp="${fileTopic}"]`);
+    await expect(page.locator('#lrTocDlg')).not.toBeVisible();
+  }
+
+  test('โหมดอ่านเต็มจอ: สารบัญเฉพาะวิชาที่มีบทเรียน · ข้อความครบทุกย่อหน้า · ถัดไปข้ามไฟล์ + อ่านแล้ว · จำตำแหน่ง · ดูต้นฉบับ', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
     const errors = await open(page);
-    await expect(page.locator('.ls-subj')).toHaveText(['วิชาข']);
-    await expect(page.locator('.ls-picks')).toBeHidden();
+    await expect(page.locator('#viewLessons')).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/lr-on/);
     await expect(page.locator('#lsTitle')).toHaveText('หน้า 1');
+    await expect(page.locator('#lrName')).toHaveText('หน้า 1');
+    await page.click('#lrToc');
+    await expect(page.locator('.ls-subj')).toHaveText(['วิชาข']);
     await expect(page.locator('.ls-tp.on')).toHaveText('หน้า 1');
     await page.locator('.ls-tp', { hasText: '1.1 ความหมาย' }).first().click();
     await expect(page.locator('#lsCrumb')).toHaveText('เล่ม1.pdf · บทที่ 1 หลักทั่วไป');
     await expect(page.locator('.ls-p')).toHaveText(['ย่อหน้าแรกของหัวข้อ', 'ย่อหน้าที่สอง']);
     await expect(page.locator('.ls-pg')).toHaveText(['หน้า 2', 'หน้า 3']);
+    await expect(page.locator('#lrPct')).toHaveText(/^\d+%$/);
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('1.1 ความหมาย (ต่อ)');
     await page.click('#lsNext');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await expect(page.locator('.ls-p')).toHaveText(['ข้อความไฟล์สอง']);
     await expect(page.locator('#lsNext')).toBeDisabled();
+    await expect(page.locator('#lrPct')).toHaveText('100%');
+    // กดถัดไป = หัวข้อที่ผ่านมาอ่านแล้ว (คีย์เดิม tanot:barprep:lessonread วิชา ls:<ชื่อ>)
+    const read = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:lessonread'))['ls:วิชาข']);
+    expect(read).toEqual({ [K1 + '|t1']: 1, [K1 + '|t1-c1']: 1 });
+    await page.click('#lrToc');
+    await expect(page.locator('[data-lstp="lesson0001|t1"] .sr-only')).toHaveText('อ่านแล้ว');
+    await page.keyboard.press('Escape');
     await page.waitForFunction(() => (JSON.parse(localStorage.getItem('tanot:law:ui') || '{}').lessons || {}).topic === 'a1');
     await page.reload();
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
@@ -937,44 +958,76 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsSource')).toHaveText('ดูต้นฉบับ หน้า 3');
     await page.click('#lsSource');
     await expect(page).toHaveURL(/#docs$/);
+    await expect(page.locator('#viewLessons')).toBeHidden();
+    await expect(page.locator('html')).not.toHaveClass(/lr-on/);
     await expect(page.locator('#ldFile')).toHaveValue('text000001');
     await expect(page.locator('#ldp-3 .ld-t')).toHaveText('หน้าสาม');
     expect(errors).toEqual([]);
   });
 
-  test('มือถือ 390: ตัวเลือก วิชา → ไฟล์ → หัวข้อ แทนแถบซ้าย · ไม่ล้นจอ', async ({ page }) => {
+  test('มือถือ 390: เนื้อหาอยู่ในจอแรก · สารบัญ (ลิ้นชัก) วิชา → ไฟล์ → หัวข้อ · ค้นหัวข้อ · แตะเนื้อหาซ่อนแถบ · กลับ · ไม่ล้นจอ', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await open(page);
-    await expect(page.locator('.ls-side')).toBeHidden();
-    await expect(page.locator('#lsSubj option')).toHaveText(['วิชาข']);
-    await expect(page.locator('#lsFile option')).toHaveText(['เลือกไฟล์', 'เล่ม1.pdf', 'เล่ม2.pdf']);
-    await expect(page.locator('#lsTopic optgroup')).toHaveAttribute('label', 'บทที่ 1 หลักทั่วไป');
-    await page.selectOption('#lsTopic', 't1');
+    await page.goto('/classroom-law.html#dashboard');
+    await page.goto('/classroom-law.html#lessons');
+    await expect(page.locator('#lsSubj')).toHaveCount(0);
+    await expect(page.locator('.ls-p').first()).toBeVisible();
+    expect((await page.locator('.ls-p').first().boundingBox()).y).toBeLessThan(300);
+    await page.click('#lrToc');
+    await expect(page.locator('.ls-file > summary')).toHaveText([/เล่ม1\.pdf/, /เล่ม2\.pdf/]);
+    await expect(page.locator('.ls-ch')).toHaveText(['บทที่ 1 หลักทั่วไป']);
+    await page.keyboard.press('Escape');
+    await pick(page, 'lesson0001|t1');
     await expect(page.locator('.ls-p').first()).toHaveText('ย่อหน้าแรกของหัวข้อ');
-    await page.selectOption('#lsFile', 'lesson0002');
+    // ค้น: ชื่อหัวข้อทุกไฟล์ + ข้อความของไฟล์ที่เปิดอยู่
+    await page.click('#lrFind');
+    await expect(page.locator('#lrQ')).toBeFocused();
+    await page.fill('#lrQ', 'ฟ้อง');
+    await expect(page.locator('#lsTree .ls-tp')).toHaveText(['การฟ้อง']);
+    await page.fill('#lrQ', 'ส่วนต่อ');
+    await expect(page.locator('#lsTree .ls-tp')).toHaveText(['1.1 ความหมาย (ต่อ)']);
+    await page.fill('#lrQ', 'การฟ้อง');
+    await page.click('[data-lstp="lesson0002|a1"]');
     await expect(page.locator('#lsTitle')).toHaveText('การฟ้อง');
+    await page.locator('.ls-p').first().click();
+    await expect(page.locator('#viewLessons')).toHaveClass(/lr-hide/);
+    await page.locator('.ls-p').first().click();
+    await expect(page.locator('#viewLessons')).not.toHaveClass(/lr-hide/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.click('#lrBack');
+    await expect(page).toHaveURL(/#dashboard$/);
+    await expect(page.locator('#viewLessons')).toBeHidden();
     expect(errors).toEqual([]);
   });
 
-  test('รูปประกอบรายหัวข้อ: ยังไม่ผูก = ปุ่มเลือก · ผูกแล้ว = รูป · ขนาดตัวอักษร', async ({ page }) => {
+  test('รูปประกอบรายหัวข้อ: ยังไม่ผูก = ปุ่มเลือก · ผูกแล้ว = รูป · แผง Aa จำค่า', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const fig = { ['ls-' + K1 + '|tt1']: { id: 'img0000001', name: 'a.png', mime: 'image/png' } };
     const errors = await open(page, { fig });
     await expect(page.locator('#lsFig [data-figpick]')).toHaveAttribute('data-figpick', 'tt0');
-    await page.selectOption('#lsTopic', 't1');
+    await pick(page, 'lesson0001|t1');
     await expect(page.locator('#lsFig img')).toHaveAttribute('src', /img0000001/);
-    const fs = () => page.locator('#lsText').evaluate((el) => el.style.getPropertyValue('--ld-fs'));
-    expect(await fs()).toBe('17px');
+    const css = (n) => page.locator('#lsText').evaluate((el, n) => el.style.getPropertyValue(n), n);
+    expect(await css('--ld-fs')).toBe('17px');
+    await page.click('#lrAa');
+    await expect(page.locator('#lrFsVal')).toHaveText('17');
     await page.click('[data-lsfs="1"]');
-    expect(await fs()).toBe('19px');
+    await page.click('[data-lrlh="2"]');
+    await page.click('[data-lrw="0"]');
+    expect(await css('--ld-fs')).toBe('19px');
+    expect(await css('--lr-lh')).toBe('2.15');
+    await expect(page.locator('[data-lrw="0"]')).toHaveAttribute('aria-pressed', 'true');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ui')).read)).toEqual({ fs: 3, lh: 2, w: 0 });
+    await page.reload();
+    expect(await css('--ld-fs')).toBe('19px');
+    expect(await page.locator('#viewLessons').evaluate((el) => el.style.getPropertyValue('--lr-w'))).toBe('34em');
     expect(errors).toEqual([]);
   });
 
   test('ฟัง: อ่านทีละย่อหน้า ไฮไลต์ · หยุด', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await open(page, { voices: [['Microsoft Premwadee Online (Natural) - Thai (Thailand)', 'th-TH']] });
-    await page.selectOption('#lsTopic', 't1');
+    await pick(page, 'lesson0001|t1');
     await expect(page.locator('#lsTitle')).toHaveText('1.1 ความหมาย');
     await page.click('#lsPlay');
     await expect(page.locator('#lsTtsControls')).toBeVisible();
@@ -1000,6 +1053,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await expect(page.locator('#lsTitle')).toHaveText('Page 1');
     await expect(page.locator('#lsNext')).toHaveText('Next topic');
     await expect(page.locator('#lsSource')).toHaveText('Source, page 1');
+    await expect(page.locator('#lrToc')).toHaveAttribute('aria-label', 'Contents');
     await expect(page.locator('.ls-subj')).toHaveText(['วิชาข']);
     await expect(page.locator('.ls-p')).toHaveText(['คำนำสมมุติ']);
   });
