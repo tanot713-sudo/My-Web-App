@@ -2909,9 +2909,19 @@
   function lrVisibleBms() {
     var sc = $('lrScroll').getBoundingClientRect(), top = sc.top + ($('viewLessons').classList.contains('lr-hide') ? 0 : 56);
     return Array.prototype.filter.call($('lsText').querySelectorAll('.lr-bmi'), function (el) {
-      var r = el.getBoundingClientRect();
+      var r = lrBmRect(el);
       return r.bottom > top - 4 && r.top < sc.bottom && r.right > sc.left && r.left < sc.right;
     }).map(function (el) { return el.getAttribute('data-mk'); });
+  }
+  // ตำแหน่งของคั่นหน้า = ตัวอักษรแรกหลังไอคอน (ไอคอนแบบ inline ที่ต้นบรรทัดอาจไปค้างท้ายบรรทัดก่อน/หน้าก่อน)
+  function lrBmRect(el) {
+    var n = el.nextSibling;
+    if (n && n.nodeType === 3 && n.nodeValue.length) {
+      var rg = document.createRange(); rg.setStart(n, 0); rg.setEnd(n, 1);
+      var rs = rg.getClientRects();
+      if (rs.length) return rs[rs.length - 1];
+    }
+    return el.getBoundingClientRect();
   }
   function lrMarkBtn() {
     var b = $('lrMark'), on = !!lr.mode && !!lrPartKey() && !$('lsBody').hidden && lrVisibleBms().length > 0;
@@ -3294,7 +3304,7 @@
     lrQueue();
   }
   function lrPageOf(el) {
-    var r = el.getBoundingClientRect(), b = $('lsBody').getBoundingClientRect();
+    var r = el.classList.contains('lr-bmi') ? lrBmRect(el) : el.getBoundingClientRect(), b = $('lsBody').getBoundingClientRect();
     return Math.max(0, Math.floor((r.left - b.left + 1) / (lrPgGeom().step || 1)));
   }
   function lrTurn(d) {

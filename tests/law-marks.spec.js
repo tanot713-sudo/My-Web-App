@@ -480,10 +480,12 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8152)', 
     // ลายมือจาก A → B วาดเอง
     await A.page.click('#lsPrev'); await A.page.click('#lsPrev');
     await expect(A.page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
+    await A.page.setViewportSize({ width: 820, height: 1180 }); // มือถือ ≤ 420px ไม่มีปุ่มปากกา
     await A.page.click('#lrPen');
     const pb = await A.page.locator('#lsp-0').boundingBox();
     await drag(A.page, pb.x + 10, pb.y + pb.height - 2, pb.x + 150, pb.y + pb.height - 2);
     await A.page.click('#lrInkDone');
+    await A.page.setViewportSize({ width: 390, height: 844 });
     await A.page.click('#lsNext'); await A.page.click('#lsNext');
     await expect(A.page.locator('#lsTitle')).toHaveText('การฟ้อง');
     await both();
@@ -604,9 +606,11 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     await page.reload();
     await expect(page.locator('#viewLessons')).toHaveAttribute('data-pg', '');
     // ลายมือในโหมดพลิกหน้า: เขียนบนหน้า 2 → อยู่บนข้อความ · พลิกไปแล้วเลื่อนตามหน้า · กลับมาอยู่ที่เดิม
-    await page.keyboard.press('Home');
-    await page.evaluate(() => { const v = document.getElementById('lsBody'); v.style.transform = ''; });
+    await expect(page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
+    for (let i = 0; i < 12 && (await pageNo(page))[0] > 1; i++) await page.keyboard.press('ArrowLeft');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(1);
     await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(2);
     await page.click('#lrPen');
     await drag(page, 300, 380, 420, 384);
     await expect.poll(async () => (await inks(page)).length).toBe(1);
