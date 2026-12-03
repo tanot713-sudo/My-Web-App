@@ -66,6 +66,8 @@
       lessonNotePh: 'จดโน้ตส่วนตัวของหัวข้อนี้ — เช่น จุดที่ยังไม่แม่น หรือคำถามที่จะไปถามอาจารย์',
       noVoice: '(ยังไม่พบเสียง — บางเบราว์เซอร์โหลดช้า ลองกด "เล่น" อีกครั้ง)',
       voice: 'เสียงอ่าน',
+      voiceTh: 'เสียงไทย',
+      voiceEn: 'เสียงอังกฤษ',
       speed: 'ความเร็ว',
       pdfLib: 'โหลดไลบรารีสร้าง PDF ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ต) — ใช้ปุ่มพิมพ์ของเบราว์เซอร์แทนแล้วเลือก "บันทึกเป็น PDF"',
       pdfMaking: 'กำลังสร้างไฟล์ PDF… (อาจใช้เวลาสักครู่ถ้าเนื้อหายาว)',
@@ -311,6 +313,8 @@
       lessonNotePh: 'Your private note for this topic — e.g. weak points or questions for your teacher',
       noVoice: '(No voices found yet — some browsers load them slowly, try Play again)',
       voice: 'Voice',
+      voiceTh: 'Thai voice',
+      voiceEn: 'English voice',
       speed: 'Speed',
       pdfLib: 'Could not load the PDF library (internet required) — use the browser print button and choose "Save as PDF"',
       pdfMaking: 'Creating the PDF… (may take a moment for long content)',
@@ -829,14 +833,15 @@
      ไม่ได้เรียกใช้โมเดลนั้นแต่อย่างใด (บั๊กนั้นยังไม่ได้แก้ ถูกเลื่อนไว้ทำหลังสุดตามที่ขอไว้แต่ต้น) —
      ค่าเริ่มต้นเลือกเสียงภาษาไทยทั่วไปของเบราว์เซอร์/อุปกรณ์เอง (ไม่ใช่เสียงโทนพอดแคสต์ที่มีปัญหาอยู่แล้ว
      เพราะเป็นคนละชุดเสียงกันตั้งแต่แรก) ผู้ใช้เลือกเสียงอื่นที่มีในเครื่องได้เองจาก dropdown */
-  var TTS_VOICE_KEY = 'tanot:barprep:ttsvoice';
+  var TTS_VOICE_KEY = 'tanot:barprep:ttsvoice', TTS_VOICE_EN_KEY = 'tanot:barprep:ttsvoiceen';
   var ttsVoicesCache = [];
   function loadTtsVoicesCache() {
     ttsVoicesCache = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-    ['clTtsVoice', 'ldVoice'].forEach(function (id) { if ($(id)) fillVoiceSelect($(id)); });
+    ['ldVoice', 'ldVoiceEn', 'lsVoice', 'lsVoiceEn'].forEach(function (id) { if ($(id)) fillVoiceSelect($(id)); });
   }
   function allVoices() { return ttsVoicesCache.length ? ttsVoicesCache : (window.speechSynthesis ? window.speechSynthesis.getVoices() : []); }
-  /* เสียงให้เลือก = เฉพาะเสียงภาษาไทยของเครื่อง (Edge มีหลายร้อยเสียงทุกภาษา — เลือกยาก) · ข้อความอังกฤษล้วนใช้เสียงอังกฤษเอง ไม่ต้องเลือก */
+  /* เสียงให้เลือก = เสียงไทย + เสียงอังกฤษของเครื่อง (Edge มีหลายร้อยเสียงทุกภาษา — อังกฤษเอาเฉพาะ en-US/en-GB)
+     อ่านสองภาษา: แต่ละท่อนแบ่งเป็นช่วงไทย/อังกฤษด้วย LawCalc.speechRuns แล้วเล่นต่อกันด้วยเสียงของภาษานั้น */
   function thaiVoices(voices) {
     var seen = {};
     return voices.filter(function (v) {
@@ -847,13 +852,21 @@
   function voiceLabel(v) {
     return v.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s*\(Natural\)/i, '').replace(/\s+-\s+.*$/, '').trim() || v.name;
   }
-  function englishVoice(voices) {
-    var en = voices.filter(function (v) { return /^en/i.test(v.lang); });
-    return en.filter(function (v) { return /natural|google/i.test(v.name); })[0] || en[0] || null;
+  function enVoices(voices) {
+    var seen = {}, en = voices.filter(function (v) { if (!/^en/i.test(v.lang) || seen[v.name]) return false; seen[v.name] = 1; return true; });
+    var main = en.filter(function (v) { return /^en[-_](US|GB)/i.test(v.lang); });
+    var list = main.length ? main : en, good = function (v) { return /natural|enhanced|premium|google/i.test(v.name) ? 0 : 1; };
+    return list.slice().sort(function (a, b) { return good(a) - good(b) || (/^en[-_]US/i.test(b.lang) ? 1 : 0) - (/^en[-_]US/i.test(a.lang) ? 1 : 0); });
   }
-  // เติมตัวเลือกเสียง · มีเสียงไทยไม่ถึง 2 เสียง = ซ่อน (ไม่มีอะไรให้เลือก) · คืนจำนวนเสียงไทย
+  function englishVoice(voices) {
+    var pref = ''; try { pref = localStorage.getItem(TTS_VOICE_EN_KEY) || ''; } catch (e) {}
+    var list = enVoices(voices);
+    return list.filter(function (v) { return v.name === pref; })[0] || list[0] || null;
+  }
+  // เติมตัวเลือกเสียง (data-vlang="en" = เสียงอังกฤษ) · มีไม่ถึง 2 เสียง = ซ่อน (ไม่มีอะไรให้เลือก) · คืนจำนวนเสียง
   function fillVoiceSelect(sel) {
-    var all = allVoices(), vs = thaiVoices(all), cur = ttsSelectedVoice(all);
+    var all = allVoices(), en = sel.getAttribute('data-vlang') === 'en';
+    var vs = en ? enVoices(all) : thaiVoices(all), cur = en ? englishVoice(all) : ttsSelectedVoice(all);
     sel.innerHTML = vs.map(function (v) { return '<option value="' + esc(v.name) + '">' + esc(voiceLabel(v)) + '</option>'; }).join('');
     if (cur) sel.value = cur.name;
     sel.hidden = vs.length < 2;
@@ -868,6 +881,9 @@
   }
   function setPreferredTtsVoiceName(name) {
     try { localStorage.setItem(TTS_VOICE_KEY, name); } catch (e) {}
+  }
+  function setPreferredEnVoiceName(name) {
+    try { localStorage.setItem(TTS_VOICE_EN_KEY, name); } catch (e) {}
   }
   function pickDefaultThaiVoice(voices) {
     var thaiVoices = voices.filter(function (v) { return /^th/i.test(v.lang); });
@@ -942,19 +958,24 @@
     if (!ttsState || !window.speechSynthesis) return;
     var myGen = ttsGen;
     var text = ttsState.chunks[ttsState.chunkIdx];
-    var u = new SpeechSynthesisUtterance(text);
-    var voices = allVoices();
-    var chosen = !/[฀-๿]/.test(text) && /[A-Za-z]/.test(text) ? englishVoice(voices) : null;
-    chosen = chosen || ttsSelectedVoice(voices);
-    if (chosen) { u.voice = chosen; u.lang = chosen.lang; } else { u.lang = 'th-TH'; }
-    u.rate = ttsState.rate || 1;
-    u.onend = function () { if (myGen !== ttsGen) return; ttsAdvance(); };
-    u.onerror = function (e) {
-      if (myGen !== ttsGen) return;
-      if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
-      ttsAdvance();
-    };
-    window.speechSynthesis.speak(u);
+    var voices = allVoices(), thV = ttsSelectedVoice(voices), enV = englishVoice(voices);
+    // ช่วงไทยอ่านด้วยเสียงไทย ช่วงอังกฤษอ่านด้วยเสียงอังกฤษ (ไม่มีเสียงอังกฤษ = เสียงไทยอ่านทั้งท่อนแบบเดิม)
+    var runs = enV ? LCALC.speechRuns(text) : [];
+    if (!runs.length) runs = [{ lang: 'th', text: text }];
+    runs.forEach(function (r, i) {
+      var u = new SpeechSynthesisUtterance(r.text), v = r.lang === 'en' ? enV : thV;
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = r.lang === 'en' ? 'en-US' : 'th-TH'; }
+      u.rate = ttsState.rate || 1;
+      if (i === runs.length - 1) {
+        u.onend = function () { if (myGen !== ttsGen) return; ttsAdvance(); };
+        u.onerror = function (e) {
+          if (myGen !== ttsGen) return;
+          if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+          ttsAdvance();
+        };
+      }
+      window.speechSynthesis.speak(u);
+    });
     renderTtsBar();
   }
   function loadPlaylistPart() {
@@ -2477,9 +2498,10 @@
     var hasTts = !!window.speechSynthesis;
     $('ldPlay').hidden = $('ldRate').hidden = !hasTts;
     if (hasTts) {
+      fillVoiceSelect($('ldVoiceEn'));
       var n = fillVoiceSelect($('ldVoice'));
       ldStatus(n || !allVoices().length ? '' : 'noThaiVoice');
-    } else $('ldVoice').hidden = true;
+    } else $('ldVoice').hidden = $('ldVoiceEn').hidden = true;
     ldApplyFs();
   }
   function ldPageHtml(i) {
@@ -2608,6 +2630,7 @@
       });
     });
     $('ldVoice').addEventListener('change', function () { setPreferredTtsVoiceName(this.value); });
+    $('ldVoiceEn').addEventListener('change', function () { setPreferredEnVoiceName(this.value); });
     $('ldPlay').addEventListener('click', function () { ldPlayFrom(Math.max(0, (ld.page || 1) - 1)); });
     $('ldText').addEventListener('click', function (e) {
       var b = e.target.closest('[data-ldplay]');
@@ -2674,6 +2697,7 @@
     var hasTts = !!window.speechSynthesis;
     $('lsPlay').hidden = $('lsRate').parentNode.hidden = !hasTts;
     $('lsVoice').parentNode.hidden = !hasTts || fillVoiceSelect($('lsVoice')) < 2;
+    $('lsVoiceEn').parentNode.hidden = !hasTts || fillVoiceSelect($('lsVoiceEn')) < 2;
   }
   function lrHide() {
     if (lr.posTimer) lrSavePos();
@@ -4047,6 +4071,7 @@
       });
     });
     $('lsVoice').addEventListener('change', function () { setPreferredTtsVoiceName(this.value); });
+    $('lsVoiceEn').addEventListener('change', function () { setPreferredEnVoiceName(this.value); });
     $('lsPlay').addEventListener('click', lsPlay);
     $('lrRead').addEventListener('change', function () { lrSetRead(this.checked); });
     $('lrNoteBtn').addEventListener('click', function () { $('lrNote').hidden = false; $('lrNote').focus(); });

@@ -802,7 +802,23 @@
     return Math.max(0, frags.length - 1);
   }
 
+  /* ── เสียงอ่านสองภาษา (หน้าเรียน): แบ่งข้อความเป็นช่วงตามภาษา → [{lang:'th'|'en', text}]
+     อักษรไทย = th · อักษรละติน = en · ที่เหลือ (ช่องว่าง ตัวเลข วรรคตอน) เป็นกลาง ติดไปกับช่วงที่มาก่อน (ต้นข้อความ = ช่วงแรก)
+     ตัดช่องว่างที่ขอบช่วง · ช่วงที่ไม่มีตัวอักษร/ตัวเลขทิ้ง (เช่น ")" เดี่ยว) */
+  function speechRuns(text) {
+    var s = typeof text === 'string' ? text : '', runs = [], cur = null, lead = '';
+    for (var i = 0; i < s.length; i++) {
+      var ch = s.charAt(i), lang = /[฀-๿]/.test(ch) ? 'th' : /[A-Za-z]/.test(ch) ? 'en' : '';
+      if (!lang) { if (cur) cur.text += ch; else lead += ch; continue; }
+      if (!cur || cur.lang !== lang) { cur = { lang: lang, text: runs.length ? '' : lead }; runs.push(cur); }
+      cur.text += ch;
+    }
+    return runs.map(function (r) { return { lang: r.lang, text: r.text.trim() }; })
+      .filter(function (r) { return /[0-9A-Za-z฀-๿]/.test(r.text); });
+  }
+
   return {
+    speechRuns: speechRuns,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,

@@ -1152,3 +1152,67 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     expect(errors).toEqual([]);
   });
 });
+
+// ── เสียงอ่านสองภาษา: แบ่งข้อความเป็นช่วงไทย/อังกฤษ (LawCalc.speechRuns) ─────────────────────────────────
+test.describe('LawCalc.speechRuns (known-answer)', () => {
+  const R = (s) => L.speechRuns(s).map((r) => r.lang + ':' + r.text);
+  test('ไทยล้วน / อังกฤษล้วน / ว่าง', () => {
+    expect(R('นิติกรรมคือการกระทำ')).toEqual(['th:นิติกรรมคือการกระทำ']);
+    expect(R('Res judicata')).toEqual(['en:Res judicata']);
+    expect(R('')).toEqual([]);
+    expect(R('  (—)  ')).toEqual([]);
+    expect(L.speechRuns(null)).toEqual([]);
+  });
+  test('สลับภาษา: วงเล็บ/วรรคตอนอยู่ช่วงที่มาก่อน · ตัวเลขตามช่วงที่ติดอยู่', () => {
+    expect(R('นิติกรรม (Juristic Act) คือการกระทำ')).toEqual(['th:นิติกรรม (', 'en:Juristic Act)', 'th:คือการกระทำ']);
+    expect(R('มาตรา 150 ป.พ.พ.')).toEqual(['th:มาตรา 150 ป.พ.พ.']);
+    expect(R('Section 150 บัญญัติว่า')).toEqual(['en:Section 150', 'th:บัญญัติว่า']);
+    expect(R('150 Act')).toEqual(['en:150 Act']); // ต้นข้อความที่เป็นกลาง = ช่วงแรกที่มีตัวอักษร
+    expect(R('ข้อ A และ B')).toEqual(['th:ข้อ', 'en:A', 'th:และ', 'en:B']);
+  });
+  test('ต่อกลับได้ข้อความเดิม (ไม่นับช่องว่างที่ตัดขอบ)', () => {
+    const s = 'หลัก Good faith (สุจริต) ตาม ม.5 and 6 แล้ว';
+    expect(L.speechRuns(s).map((r) => r.text).join('').replace(/\s/g, '')).toBe(s.replace(/\s/g, ''));
+  });
+});
+
+test('หน้า: เสียงอ่านสองภาษา — ช่วงไทยใช้เสียงไทย ช่วงอังกฤษใช้เสียงอังกฤษ · เลือกเสียงอังกฤษได้และจำไว้', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-03T00:00:00Z', courses: { nitikam: { summary: 'crsN0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, drill: [], exam: [],
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'นิติกรรม (Juristic Act) คือการกระทำ' }] } };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = { idx00001: idx, crsN0001: crs }[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => {
+    window.TANOT_FILES = { enabled: true };
+    localStorage.setItem('ome:lang', 'th');
+    window.__spoken = [];
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    const voices = [{ name: 'Thai A', lang: 'th-TH' }, { name: 'Eng Plain', lang: 'en-US' }, { name: 'Eng Natural', lang: 'en-US' }, { name: 'Fr', lang: 'fr-FR' }];
+    if (window.speechSynthesis) {
+      window.speechSynthesis.getVoices = () => voices;
+      window.speechSynthesis.speak = (u) => { window.__spoken.push((u.voice ? u.voice.name : '-') + '|' + u.text); };
+      window.speechSynthesis.cancel = () => {};
+    }
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/classroom-law.html#course-nitikam');
+  await page.locator('#clLessonBody [data-lopen]').first().click();
+  await expect(page.locator('#lsTitle')).toHaveText('บทที่ 1');
+  await page.click('#lsPlay');
+  await expect.poll(() => page.evaluate(() => window.__spoken)).toEqual(['Thai A|นิติกรรม (', 'Eng Natural|Juristic Act)', 'Thai A|คือการกระทำ']);
+  // เลือกเสียงอังกฤษในกล่อง Aa (เฉพาะ en-US/en-GB ไม่มีภาษาอื่น) → จำไว้ ใช้ครั้งถัดไป
+  await page.click('#lrAa');
+  await expect(page.locator('#lsVoiceEn option')).toHaveText(['Eng Natural', 'Eng Plain']);
+  await page.selectOption('#lsVoiceEn', 'Eng Plain');
+  expect(await page.evaluate(() => localStorage.getItem('tanot:barprep:ttsvoiceen'))).toBe('Eng Plain');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.__spoken = []; });
+  await page.click('#lsPlay');
+  await expect.poll(() => page.evaluate(() => window.__spoken[1])).toBe('Eng Plain|Juristic Act)');
+  expect(errors).toEqual([]);
+});

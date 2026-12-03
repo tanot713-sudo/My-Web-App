@@ -52,6 +52,7 @@
     { key: 'tanot:ocr:gpubad', kind: 'cache' }, // เวลาที่ WebGPU ของอ่านแบบใหม่ (PaddleOCR) ล้มล่าสุดบนเครื่องนี้ (file-reader.js) — ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:market:live-config:v1', kind: 'local' }, // มี API key ที่ UI บอกว่าเก็บในเครื่องเท่านั้น — ห้ามส่งขึ้นเซิร์ฟเวอร์
     { key: 'tanot:barprep:ttsvoice', kind: 'local' },
+    { key: 'tanot:barprep:ttsvoiceen', kind: 'local' }, // เสียงอังกฤษของหน้าเรียนกฎหมาย — เสียงต่างกันทุกเครื่อง จึงไม่ซิงก์
     { key: 'tanot:dashboardDensity', kind: 'local' },
     { key: 'tanot:tableSizes:v2', kind: 'local' },
     { key: 'tanot:elec:inputs', kind: 'local' }, // ค่าที่กรอกในเครื่องคำนวณไฟฟ้า — กระดาษทดของเครื่องนี้ ไม่ต้องซิงก์
