@@ -624,6 +624,7 @@
      tanot:law:pos    sync map  sid → { part, frac, label, at } (ตำแหน่งอ่านค้างข้ามเครื่อง · คีย์เดิม tanot:law:ui ไม่เปลี่ยน) */
   var CTX = 32, MAX_MARKS = 3000;
   function txt(v, max) { return typeof v === 'string' ? v.slice(0, max) : ''; }
+  function cut(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; } // str() ถูกประกาศซ้ำด้านล่าง (ไม่ตัดความยาว) — ส่วนนี้ใช้ตัวนี้แทน
   function goodKey(k) { return typeof k === 'string' && k.length > 0 && k.length <= 400 && k !== '__proto__' && k !== 'constructor' && k !== 'prototype'; }
   function markId(now, rnd) {
     var r = Math.floor((num(rnd) == null ? Math.random() : rnd) * 1679616).toString(36);
@@ -638,7 +639,7 @@
     var quote = txt(m.quote, type === 'hl' ? MAX_QUOTE : 200);
     if (type === 'hl' && !quote.trim()) return null;
     var o = { v: 1, id: m.id, type: type, mode: mode, sid: m.sid, part: m.part,
-      subj: str(m.subj, 300), label: str(m.label, 300), crumb: str(m.crumb, 300),
+      subj: cut(m.subj, 300), label: cut(m.label, 300), crumb: cut(m.crumb, 300),
       quote: quote, pre: txt(m.pre, CTX), post: txt(m.post, CTX), at: num(m.at) != null && m.at >= 0 ? Math.floor(m.at) : 0 };
     if (type === 'hl') o.color = m.color === 1 || m.color === 2 ? m.color : 0;
     else o.frac = num(m.frac) != null ? Math.max(0, Math.min(1, m.frac)) : 0;
@@ -692,7 +693,7 @@
     var where = [m.subj, m.label].filter(Boolean).join(' · ');
     var c = Object.assign({}, existing || {});
     c.id = hlCardId(m.id); c.kind = 'hl'; c.ref = m.id;
-    c.front = str(m.note, MAX_FRONT) || where || m.quote.slice(0, MAX_FRONT);
+    c.front = cut(m.note, MAX_FRONT) || where || m.quote.slice(0, MAX_FRONT);
     c.back = m.quote;
     var sub = m.note ? where : m.crumb;
     if (sub) c.sub = sub; else delete c.sub;
@@ -732,12 +733,77 @@
     Object.keys(m).forEach(function (k) {
       var v = m[k];
       if (!goodKey(k) || !isObj(v) || !goodKey(v.part) || num(v.at) == null) return;
-      o[k] = { part: v.part, frac: num(v.frac) != null ? Math.max(0, Math.min(1, v.frac)) : 0, label: str(v.label, 300), at: v.at };
+      o[k] = { part: v.part, frac: num(v.frac) != null ? Math.max(0, Math.min(1, v.frac)) : 0, label: cut(v.label, 300), at: v.at };
     });
     return o;
   }
 
+  /* ── ลายมือปากกา (แถว 9g3) ──
+     tanot:law:ink  sync list 1 เส้น = 1 แถว { v, id 'ik-<base36>', mode, sid, part, blk (ลำดับย่อหน้าในหัวข้อ), bq (ต้นข้อความของย่อหน้า ≤ 24 ไว้ตรวจว่าย่อหน้ายังเป็นอันเดิม),
+       c 0|1|2 (สี: ตัวอักษร/แดง/น้ำเงิน), w (ความหนา em), pts [x0,y0,x1,y1,…] (em จากมุมซ้ายบนของย่อหน้า · y นับตามการไหลของย่อหน้าข้ามคอลัมน์), createdAt }
+     หน่วย em = ตามขนาดตัวอักษรของโหมดอ่าน → เปลี่ยนขนาดตัวอักษรแล้วลายมือขยายตาม · เปลี่ยนความกว้าง = ข้อความไหลใหม่ ลายมืออยู่ที่ย่อหน้าเดิม (ตำแหน่งในย่อหน้าอาจคลาด) */
+  var IK_RE = /^ik-[0-9a-z]{6,24}$/, MAX_INK = 5000, MAX_PTS = 4000;
+  function inkId(now, rnd) { return 'ik' + markId(now, rnd).slice(2); }
+  function cleanInk(k) {
+    if (!isObj(k) || typeof k.id !== 'string' || !IK_RE.test(k.id)) return null;
+    var mode = k.mode === 'course' || k.mode === 'lessons' ? k.mode : '';
+    if (!mode || !goodKey(k.sid) || !goodKey(k.part) || !Array.isArray(k.pts)) return null;
+    var blk = num(k.blk);
+    if (blk == null || blk < 0 || blk > 1e5) return null;
+    var pts = k.pts.slice(0, MAX_PTS * 2);
+    if (pts.length % 2) pts.pop();
+    if (pts.length < 2 || pts.some(function (v) { return num(v) == null || Math.abs(v) > 1e4; })) return null;
+    var w = num(k.w);
+    return { v: 1, id: k.id, mode: mode, sid: k.sid, part: k.part, blk: Math.floor(blk), bq: txt(k.bq, 24),
+      c: k.c === 1 || k.c === 2 ? k.c : 0, w: w != null && w >= 0.02 && w <= 2 ? w : 0.12,
+      pts: pts.map(function (v) { return Math.round(v * 100) / 100; }), createdAt: num(k.createdAt) || 0 };
+  }
+  function cleanInks(a) {
+    var seen = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (k) { var c = cleanInk(k); if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); } });
+    return out.slice(0, MAX_INK);
+  }
+  // ตัดจุดที่ห่างจากจุดที่เก็บล่าสุดน้อยกว่า min (คงจุดสุดท้ายเสมอ) · pts แบนเป็นคู่
+  function inkSimplify(pts, min) {
+    if (!Array.isArray(pts) || pts.length < 4) return Array.isArray(pts) ? pts.slice() : [];
+    var out = [pts[0], pts[1]], lx = pts[0], ly = pts[1], n = pts.length;
+    for (var i = 2; i < n - 2; i += 2) {
+      if (Math.hypot(pts[i] - lx, pts[i + 1] - ly) >= min) { out.push(pts[i], pts[i + 1]); lx = pts[i]; ly = pts[i + 1]; }
+    }
+    out.push(pts[n - 2], pts[n - 1]);
+    return out;
+  }
+  // จุดบนจอ → ตำแหน่งตามการไหลของย่อหน้า: frags = กล่องย่อของย่อหน้า (getClientRects ตามลำดับ) [{left, top, width, height}]
+  // เลือกกล่องที่อยู่ในคอลัมน์เดียวกันก่อน แล้วใกล้ที่สุด · คืน { k, x, y } (y = ความสูงของกล่องก่อนหน้า + ระยะจากบนกล่อง k)
+  function inkFlow(x, y, frags) {
+    if (!Array.isArray(frags) || !frags.length) return null;
+    var best = 0, bestD = Infinity, cum = 0, cums = [];
+    frags.forEach(function (f, k) {
+      cums.push(cum); cum += f.height;
+      var dx = x < f.left ? f.left - x : x > f.left + f.width ? x - f.left - f.width : 0;
+      var dy = y < f.top ? f.top - y : y > f.top + f.height ? y - f.top - f.height : 0;
+      var d = dx * 4 + dy; // ข้ามคอลัมน์แพงกว่าห่างแนวตั้ง
+      if (d < bestD) { bestD = d; best = k; }
+    });
+    return { k: best, x: x - frags[best].left, y: cums[best] + (y - frags[best].top) };
+  }
+  // ตรงข้ามกับ inkFlow: ใช้กล่อง k (กล่องของจุดแรกของเส้น) กับทุกจุดในเส้น → เส้นไม่กระโดดข้ามคอลัมน์
+  function inkPos(fx, fy, k, frags) {
+    if (!Array.isArray(frags) || !frags.length) return null;
+    k = Math.max(0, Math.min(frags.length - 1, k | 0));
+    var cum = 0;
+    for (var i = 0; i < k; i++) cum += frags[i].height;
+    return { x: frags[k].left + fx, y: frags[k].top + (fy - cum) };
+  }
+  // กล่องที่เส้นเริ่ม (จาก y ตามการไหลของจุดแรก)
+  function inkFrag(fy, frags) {
+    var cum = 0;
+    for (var i = 0; i < frags.length; i++) { if (fy < cum + frags[i].height) return i; cum += frags[i].height; }
+    return Math.max(0, frags.length - 1);
+  }
+
   return {
+    inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanOutline: cleanOutline, cleanLesson: cleanLesson,

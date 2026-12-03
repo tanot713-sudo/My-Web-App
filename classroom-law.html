@@ -190,6 +190,7 @@ html[data-bg] .cl-page .lr button.ghost{background:transparent;-webkit-backdrop-
 .lr-scroll{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:calc(var(--lr-topH) + env(safe-area-inset-top,0px) + 12px) 16px calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 24px)}
 .lr-page,.lr-scroll > .status{max-width:var(--lr-w,42em);margin:0 auto}
 .lr-page .ld-reader{max-width:none}
+.lr-page{position:relative}
 .ls-title{margin:0;overflow-wrap:anywhere;line-height:1.4}
 .lr-src{margin-top:var(--ome-sp-2)}
 .ls-p{margin:var(--ome-sp-3) 0 0;white-space:pre-wrap;overflow-wrap:break-word;line-height:var(--lr-lh,1.85);font-size:var(--ld-fs);scroll-margin-top:calc(var(--lr-topH) + 16px)}
@@ -224,6 +225,51 @@ html[data-bg] .cl-page .lr button.ghost{background:transparent;-webkit-backdrop-
 .lr-aa-row{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
 .lr-aa-row > :first-child{font-weight:600}
 .lr-aa-row .select{width:auto;max-width:60%}
+/* ── พลิกหน้าแบบหนังสือ · ปากกา · พิมพ์ PDF (แถว 9g3) ──
+   พลิกหน้า = คอลัมน์ CSS เต็มความสูงจอ (จอกว้างได้ 2 หน้าคู่ตาม --lr-w) · เลื่อนด้วย scrollLeft ทีละ "หน้าคู่" (ความกว้าง + ช่องว่างคอลัมน์) */
+.lr[data-pg] .lr-scroll{overflow:hidden;touch-action:pan-y pinch-zoom;display:flex;flex-direction:column;padding-left:24px;padding-right:24px}
+.lr[data-pg] .lr-scroll > .status{max-width:none;flex:0 0 auto}
+.lr[data-pg] .lr-scroll > .status:empty{display:none}
+.lr[data-pg] .lr-page{max-width:none;width:100%;margin:0;will-change:transform;flex:1 1 0;min-height:0;column-width:var(--lr-w,42em);column-gap:48px;column-fill:auto}
+@media (min-width:900px) and (orientation:landscape){.lr[data-pg] .lr-page{column-count:2;column-width:auto}} /* จอแนวนอน = หน้าคู่ */
+.lr[data-pg] .lr-page :is(img,figure){max-height:calc(100dvh - 240px);break-inside:avoid}
+.lr[data-pg] :is(.ls-title,.lr-end,.lr-note,.lr-src){break-inside:avoid}
+.lr-ink{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;z-index:1}
+.lr-ink path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lr-ink path[data-c="0"]{stroke:var(--ome-text-1)}
+.lr-ink path[data-c="1"]{stroke:var(--ome-err-ink)}
+.lr-ink path[data-c="2"]{stroke:var(--ome-info-ink)}
+.lr-ink path.mk{stroke:var(--ome-warn-soft);opacity:.9}
+.lr-ink path.mk[data-c="1"]{stroke:var(--ome-info-soft)}
+.lr-ink path.mk[data-c="2"]{stroke:var(--ome-ok-soft)}
+.lr[data-ink] .lr-page{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lr[data-ink] .lr-scroll{cursor:crosshair}
+.lr-inkbar{position:absolute;left:50%;bottom:calc(var(--lr-botH) + env(safe-area-inset-bottom,0px) + 8px);z-index:3;transform:translateX(-50%);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--ome-sp-2);width:max-content;max-width:calc(100% - 16px);padding:6px;background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);box-shadow:var(--ome-shadow-2);touch-action:manipulation}
+.lr-inkbar[hidden]{display:none}
+.lr.lr-hide .lr-inkbar{bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
+#lrPen[aria-pressed="true"]{color:var(--ome-accent-strong)}
+.lr-sw.pen[data-c="0"]{background:var(--ome-text-1)}
+.lr-sw.pen[data-c="1"]{background:var(--ome-err-ink)}
+.lr-sw.pen[data-c="2"]{background:var(--ome-info-ink)}
+.lr-pdf{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--ome-sp-2)}
+@media (max-width:420px){#lrPen{display:none}} /* มือถือ: นิ้วไม่เขียน — ปากกาใช้บนแท็บเล็ต/คอม */
+/* พิมพ์ PDF: ประกอบเนื้อหาไว้นอกจอ (กว้างเท่าหน้า A4 หักขอบ → ลายมือวาดตรงตำแหน่ง) แล้วพิมพ์เฉพาะส่วนนี้ */
+.lr-print{position:absolute;left:-10000px;top:0;width:170mm;--ld-fs:16px;--lr-lh:1.75;font-size:16px;color:var(--ome-text-1);background:var(--ome-surface-1)}
+.lr-print .lp-sec{position:relative;padding-bottom:6mm}
+.lr-print .lp-sec + .lp-sec{break-before:page}
+.lr-print .lp-head{margin:0 0 4mm;font-size:12px;color:var(--ome-text-2)}
+.lr-print .lp-crumb{font-size:12px;color:var(--ome-text-2);margin:0}
+.lr-print .ls-title{font-size:20px;margin:1mm 0 2mm}
+.lr-print :is(button,.lfig-slot:empty){display:none}
+.lr-print .lr-bmi{display:none}
+.lr-print .lp-blk{position:relative;break-inside:avoid}
+@media print{
+  @page{margin:18mm 20mm}
+  html.lr-printing,html.lr-printing body{overflow:visible !important;height:auto !important}
+  html.lr-printing body > :not(#lrPrint){display:none !important}
+  html.lr-printing .lr-print{position:static;width:auto}
+  .lr-print :is(mark.lr-hl,.lr-ink path){-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 .lr-fsv{display:inline-flex;align-items:center;justify-content:center;min-width:3em;font-weight:700;font-variant-numeric:tabular-nums}
 /* ไฮไลต์ + คั่นหน้า (แถว 9g2 S4): ชั้นแยกบนข้อความ · 3 หมวดสีจาก token สถานะอ่อน (ตัวอักษรคงสีเดิม) */
 .lr-hl{background:var(--ome-warn-soft);color:inherit;border-radius:2px;padding:1px 0;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -623,11 +669,13 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <button class="btn icon ghost" id="lrToc" type="button" aria-label="สารบัญ" data-i18n-attr="aria-label:cl.lrToc"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-table-of-contents"/></svg></button>
     <button class="btn icon ghost" id="lrFind" type="button" aria-label="ค้นหัวข้อ" data-i18n-attr="aria-label:cl.lrFind"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg></button>
     <button class="btn icon ghost" id="lrMark" type="button" aria-pressed="false" aria-label="คั่นหน้า" data-i18n-attr="aria-label:cl.lrBm"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-bookmark"/></svg></button>
+    <button class="btn icon ghost" id="lrPen" type="button" aria-pressed="false" aria-label="ปากกา" data-i18n-attr="aria-label:cl.lrPen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>
     <button class="btn icon ghost" id="lrAa" type="button" aria-label="ตัวอักษรและเสียงอ่าน" data-i18n-attr="aria-label:cl.lrAa"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-type"/></svg></button>
   </header>
   <div class="lr-scroll" id="lrScroll">
     <div class="status" id="lsStatus" role="status"></div>
     <article class="lr-page" id="lsBody" hidden>
+      <svg class="lr-ink" id="lrInk" aria-hidden="true"></svg>
       <h2 class="ls-title" id="lsTitle" data-i18n-skip></h2>
       <button class="btn ghost sm lr-src" id="lsSource" type="button"></button>
       <div id="lsFig"></div>
@@ -660,6 +708,16 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <button class="btn sm" type="button" data-lrsel="hl"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-highlighter"/></svg> <span data-i18n="cl.lrHl">ไฮไลต์</span></button>
     <button class="btn sm" type="button" data-lrsel="note"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-notebook-pen"/></svg> <span data-i18n="cl.noteBtn">โน้ต</span></button>
     <button class="btn sm" type="button" data-lrsel="copy"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg> <span data-i18n="cl.lrCopy">คัดลอก</span></button>
+  </div>
+  <div class="lr-inkbar" id="lrInkBar" role="toolbar" aria-label="ปากกา" data-i18n-attr="aria-label:cl.lrPen" hidden>
+    <div class="segmented" role="group" aria-label="เครื่องมือ" data-i18n-attr="aria-label:cl.lrTool">
+      <button type="button" data-ink="mk" title="ปากกาไฮไลต์" aria-label="ปากกาไฮไลต์" data-i18n-attr="aria-label:cl.lrInkMk,title:cl.lrInkMk"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-highlighter"/></svg></button><button type="button" data-ink="pen" title="ปากกา" aria-label="ปากกา" data-i18n-attr="aria-label:cl.lrPen,title:cl.lrPen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button><button type="button" data-ink="er" title="ยางลบ" aria-label="ยางลบ" data-i18n-attr="aria-label:cl.lrInkEr,title:cl.lrInkEr"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-eraser"/></svg></button>
+    </div>
+    <div class="segmented lr-inkc" role="group" aria-label="สี" data-i18n-attr="aria-label:cl.lrInkColor">
+      <button type="button" data-inkc="0"><span class="lr-sw" data-c="0" aria-hidden="true"></span></button><button type="button" data-inkc="1"><span class="lr-sw" data-c="1" aria-hidden="true"></span></button><button type="button" data-inkc="2"><span class="lr-sw" data-c="2" aria-hidden="true"></span></button>
+    </div>
+    <button class="btn icon" id="lrInkUndo" type="button" aria-label="เลิกทำ" data-i18n-attr="aria-label:cl.lrUndo"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg></button>
+    <button class="btn primary sm" id="lrInkDone" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg> <span data-i18n="cl.lrDone">เสร็จ</span></button>
   </div>
   <dialog class="dialog lr-drawer" id="lrTocDlg" aria-labelledby="lrTocHd">
     <div class="dialog-head"><h2 id="lrTocHd" data-i18n="cl.lrToc">สารบัญ</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
@@ -707,8 +765,14 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
         <div class="segmented" role="group" aria-label="ความกว้าง" data-i18n-attr="aria-label:cl.lrW">
           <button type="button" data-lrw="0" data-i18n="cl.lrNarrow">แคบ</button><button type="button" data-lrw="1" data-i18n="cl.lrMid">ปกติ</button><button type="button" data-lrw="2" data-i18n="cl.lrWide">กว้าง</button>
         </div></div>
+      <div class="lr-aa-row"><span data-i18n="cl.lrFlow">การอ่าน</span>
+        <div class="segmented" role="group" aria-label="การอ่าน" data-i18n-attr="aria-label:cl.lrFlow">
+          <button type="button" data-lrpg="0" data-i18n="cl.lrScrollMode">เลื่อนลง</button><button type="button" data-lrpg="1" data-i18n="cl.lrPageMode">พลิกหน้า</button>
+        </div></div>
       <div class="lr-aa-row"><label for="lsVoice" data-i18n="cl.voice">เสียงอ่าน</label><select class="select" id="lsVoice" data-i18n-skip></select></div>
       <div class="lr-aa-row"><label for="lsRate" data-i18n="cl.speed">ความเร็ว</label><select class="select" id="lsRate"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select></div>
+      <div class="lr-aa-row"><span data-i18n-skip>PDF</span>
+        <div class="lr-pdf"><button class="btn sm" id="lrPdfTopic" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-printer"/></svg> <span data-i18n="cl.lrPdfTopic">หัวข้อนี้</span></button><button class="btn sm" id="lrPdfAll" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-down"/></svg> <span id="lrPdfAllLbl"></span></button></div></div>
     </div>
   </dialog>
 </div>

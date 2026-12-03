@@ -110,7 +110,7 @@ const IDX = { v: 1, at: 1, courses: {}, subjects: [
 ] };
 const SID = 'ls:วิชาข', PART1 = K1 + '|t1';
 
-async function open(page, { lang = 'th', seed, sync, hash = '#lessons' } = {}) {
+async function open(page, { lang = 'th', seed, sync, hash = '#lessons', bodies } = {}) {
   await page.addInitScript((s) => {
     window.TANOT_FILES = { enabled: true };
     if (s.sync) window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 };
@@ -124,7 +124,7 @@ async function open(page, { lang = 'th', seed, sync, hash = '#lessons' } = {}) {
   await page.route('**/api/files**', (route) => {
     const u = new URL(route.request().url());
     if (u.searchParams.get('latest') === 'index') return route.fulfill({ json: { id: 'index00001' } });
-    const body = { index00001: IDX, outline001: OUT, lesson0001: LES1, lesson0002: LES2 }[u.searchParams.get('id')];
+    const body = Object.assign({ index00001: IDX, outline001: OUT, lesson0001: LES1, lesson0002: LES2 }, bodies || {})[u.searchParams.get('id')];
     return body ? route.fulfill({ json: body }) : route.fulfill({ status: 404, body: '' });
   });
   const errors = [];
@@ -477,6 +477,17 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8152)', 
     await expect(B.page.locator('mark.lr-hl')).toHaveText(['สัญญา']);
     await expect(B.page.locator('#lsText .lr-bmi')).toHaveCount(1);
     await expect(B.page.locator('#reloadBar, .ome-reload-bar')).toHaveCount(0);
+    // ลายมือจาก A → B วาดเอง
+    await A.page.click('#lsPrev'); await A.page.click('#lsPrev');
+    await expect(A.page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
+    await A.page.click('#lrPen');
+    const pb = await A.page.locator('#lsp-0').boundingBox();
+    await drag(A.page, pb.x + 10, pb.y + pb.height - 2, pb.x + 150, pb.y + pb.height - 2);
+    await A.page.click('#lrInkDone');
+    await A.page.click('#lsNext'); await A.page.click('#lsNext');
+    await expect(A.page.locator('#lsTitle')).toHaveText('การฟ้อง');
+    await both();
+    await expect(B.page.locator('#lrInk path')).toHaveCount(1);
     // B เปิดหน้าใหม่ → อ่านต่อที่หัวข้อเดียวกับ A (คีย์ tanot:law:pos)
     await B.page.goto('/classroom-law.html#dashboard');
     await B.page.goto('/classroom-law.html#lessons');
@@ -494,5 +505,276 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8152)', 
     expect(A.errors).toEqual([]);
     expect(B.errors).toEqual([]);
     await A.ctx.close(); await B.ctx.close();
+  });
+});
+
+/* ── แถว 9g3: พลิกหน้าแบบหนังสือ · ปากกา · PDF ── */
+test.describe('law-calc.js — ลายมือ', () => {
+  test('inkId / cleanInk / cleanInks: รูปแบบ · จุดเป็นคู่ · ตัดทศนิยม · ข้อมูลเสียถูกทิ้ง', () => {
+    expect(L.inkId(1000, 0)).toBe('ik-rs0000');
+    const ok = { id: 'ik-abc123', mode: 'lessons', sid: 'ls:วิชา', part: 'k|t1', blk: 2.7, bq: 'ก'.repeat(40), c: 2, w: 0.2, pts: [1.234, 2.345, 3, 4, 5], createdAt: 9 };
+    expect(L.cleanInk(ok)).toEqual({ v: 1, id: 'ik-abc123', mode: 'lessons', sid: 'ls:วิชา', part: 'k|t1', blk: 2, bq: 'ก'.repeat(24), c: 2, w: 0.2, pts: [1.23, 2.35, 3, 4], createdAt: 9 });
+    expect(L.cleanInk({ ...ok, c: 5, w: 9 })).toMatchObject({ c: 0, w: 0.12 });
+    for (const bad of [null, { ...ok, id: 'mk-abc123' }, { ...ok, mode: 'x' }, { ...ok, sid: '__proto__' }, { ...ok, blk: -1 }, { ...ok, pts: [1] }, { ...ok, pts: [1, 'x'] }, { ...ok, pts: [1, 1e5] }]) {
+      expect(L.cleanInk(bad)).toBe(null);
+    }
+    expect(L.cleanInk({ ...ok, pts: new Array(9000).fill(1) }).pts.length).toBe(8000);
+    expect(L.cleanInks([ok, ok, { ...ok, id: 'ik-zzz999' }, 1]).map((k) => k.id)).toEqual(['ik-abc123', 'ik-zzz999']);
+  });
+  test('inkSimplify / inkFlow / inkPos / inkFrag: จุดถี่ถูกตัด · ไปกลับได้ค่าเดิม · เลือกกล่องคอลัมน์เดียวกันก่อน', () => {
+    expect(L.inkSimplify([0, 0, 0.1, 0, 0.2, 0, 5, 0, 5.1, 0], 1)).toEqual([0, 0, 5, 0, 5.1, 0]);
+    expect(L.inkSimplify([1, 2], 1)).toEqual([1, 2]);
+    const fr = [{ left: 0, top: 100, width: 300, height: 50 }, { left: 400, top: 0, width: 300, height: 80 }];
+    expect(L.inkFlow(10, 120, fr)).toEqual({ k: 0, x: 10, y: 20 });
+    expect(L.inkFlow(410, 10, fr)).toEqual({ k: 1, x: 10, y: 60 });
+    expect(L.inkPos(10, 70, 1, fr)).toEqual({ x: 410, y: 20 });
+    expect(L.inkFrag(60, fr)).toBe(1);
+    expect(L.inkFrag(10, fr)).toBe(0);
+    // หน้าจอกว้างขึ้น (กล่องเดียว) → เส้นยังอยู่ในย่อหน้า ต่อจากความสูงที่ไหลมา
+    expect(L.inkPos(10, 60, L.inkFrag(60, [{ left: 0, top: 0, width: 700, height: 130 }]), [{ left: 0, top: 0, width: 700, height: 130 }])).toEqual({ x: 10, y: 60 });
+  });
+});
+
+const LONGP = (i) => 'ย่อหน้าทดสอบที่ ' + i + ' ข้อความสมมุติเกี่ยวกับสัญญาและนิติกรรมเพื่อให้หัวข้อนี้ยาวพอสำหรับหลายหน้า '.repeat(3);
+const LONG = { v: 1, pn: {}, chapters: [{ t: 'บทที่ 1 สัญญา', topics: [
+  { id: 't1', t: '1.1 การเกิดสัญญา', p: 1, paras: [{ t: P1, p: 1 }, { t: P2, p: 1 }].concat(Array.from({ length: 30 }, (_, i) => ({ t: LONGP(i + 1), p: 2 }))) },
+  { id: 't2', t: '1.2 หัวข้อที่สอง', p: 3, paras: [{ t: 'ข้อความหัวข้อที่สองแบบสมมุติ', p: 3 }] },
+] }] };
+const inks = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ink') || '[]'));
+async function drag(page, x0, y0, x1, y1, steps = 12) {
+  await page.mouse.move(x0, y0); await page.mouse.down(); await page.mouse.move(x1, y1, { steps }); await page.mouse.up();
+}
+const pageNo = (page) => page.locator('#lrPct').innerText().then((t) => (t.match(/(\d+)\/(\d+)/) || []).slice(1).map(Number));
+
+test.describe('หน้า: พลิกหน้า · ปากกา · PDF (แถว 9g3)', () => {
+  test('iPad แนวนอน: พลิกหน้า — แตะขอบ/ปัด/ลูกศร · สุดหัวข้อไปหัวข้อถัดไป ย้อนกลับลงหน้าสุดท้าย · คั่นหน้ายึดหน้าที่เห็น · จำโหมด', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const { errors } = await open(page, { bodies: { lesson0001: LONG } });
+    await page.click('#lrAa');
+    await page.click('[data-lrpg="1"]');
+    await expect(page.locator('[data-lrpg="1"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#viewLessons')).toHaveAttribute('data-pg', '');
+    await expect(page.locator('#lrPct')).toContainText('หน้า 1/');
+    const [, n] = await pageNo(page);
+    expect(n).toBeGreaterThan(2);
+    // ไม่มีแถบเลื่อนแนวตั้ง · หน้าคู่บนจอกว้าง (ย่อหน้าแรกกับย่อหน้าที่ถัดไปอยู่คนละคอลัมน์ในจอเดียว)
+    expect(await page.evaluate(() => { const s = document.getElementById('lrScroll'); return s.scrollHeight <= s.clientHeight + 1; })).toBe(true);
+    await page.mouse.click(1000, 400);
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(2);
+    const p1Box = await page.locator('#lsp-0').boundingBox();
+    expect(p1Box.x + p1Box.width).toBeLessThan(30); // ย่อหน้าแรกเลื่อนพ้นจอไปทางซ้าย
+    await page.mouse.click(20, 400);
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(1);
+    await page.mouse.click(512, 400); // กลางจอ = ซ่อนแถบ
+    await expect(page.locator('#viewLessons')).toHaveClass(/lr-hide/);
+    await page.mouse.click(512, 400);
+    // ไปหน้า 2 แล้วคั่นหน้า → ยึดข้อความต้นหน้า 2 (ไม่ใช่ย่อหน้าแรก)
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(2);
+    await page.click('#lrMark');
+    await waitMarks(page, (a) => a.length === 1 && a[0].type === 'bm');
+    expect((await marks(page))[0].quote.startsWith(P1.slice(0, 10))).toBe(false);
+    await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#lrMark')).toHaveAttribute('aria-pressed', 'false');
+    // สุดหัวข้อ → หัวข้อถัดไป · ย้อน → หน้าสุดท้ายของหัวข้อเดิม
+    for (let i = 1; i < n; i++) await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(n);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('#lsTitle')).toHaveText('1.2 หัวข้อที่สอง');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(1);
+    await page.keyboard.press('ArrowLeft');
+    await expect(page.locator('#lsTitle')).toHaveText('1.1 การเกิดสัญญา');
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(n);
+    // ปัดนิ้ว (touch) ไปทางซ้าย = หน้าถัดไป · ไปทางขวา = หน้าก่อน
+    await page.evaluate(() => {
+      const sc = document.getElementById('lrScroll');
+      const T = (x) => new Touch({ identifier: 1, target: sc, clientX: x, clientY: 400 });
+      sc.dispatchEvent(new TouchEvent('touchstart', { touches: [T(700)], changedTouches: [T(700)], bubbles: true, cancelable: true }));
+      sc.dispatchEvent(new TouchEvent('touchend', { touches: [], changedTouches: [T(900)], bubbles: true, cancelable: true }));
+    });
+    await expect.poll(async () => (await pageNo(page))[0]).toBe(n - 1);
+    // ขยายตัวอักษรในโหมดพลิกหน้า → จำนวนหน้าเพิ่ม ตำแหน่งตามสัดส่วน
+    await page.click('#lrAa'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
+    const [a2, n2] = await pageNo(page);
+    expect(n2).toBeGreaterThanOrEqual(n);
+    expect(a2).toBeGreaterThan(1);
+    // โหลดใหม่ → ยังเป็นโหมดพลิกหน้า
+    await page.reload();
+    await expect(page.locator('#viewLessons')).toHaveAttribute('data-pg', '');
+    // ลายมือในโหมดพลิกหน้า: เขียนบนหน้า 2 → อยู่บนข้อความ · พลิกไปแล้วเลื่อนตามหน้า · กลับมาอยู่ที่เดิม
+    await page.keyboard.press('Home');
+    await page.evaluate(() => { const v = document.getElementById('lsBody'); v.style.transform = ''; });
+    await page.keyboard.press('ArrowRight');
+    await page.click('#lrPen');
+    await drag(page, 300, 380, 420, 384);
+    await expect.poll(async () => (await inks(page)).length).toBe(1);
+    const at = async () => (await page.locator('#lrInk path').boundingBox());
+    const q1 = await at();
+    expect(q1.x).toBeGreaterThan(280); expect(q1.x).toBeLessThan(320);
+    expect(Math.abs(q1.y - 380)).toBeLessThan(12);
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await at()).x).toBeLessThan(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(async () => Math.round((await at()).x)).toBe(Math.round(q1.x));
+    await page.click('#lrInkDone');
+    // กลับเป็นเลื่อนลง
+    await page.click('#lrAa'); await page.click('[data-lrpg="0"]'); await page.keyboard.press('Escape');
+    await expect(page.locator('#viewLessons')).not.toHaveAttribute('data-pg', '');
+    expect(await page.evaluate(() => document.getElementById('lsBody').style.transform)).toBe('');
+    expect(errors).toEqual([]);
+  });
+
+  test('ปากกา: เขียนด้วยเมาส์/ปากกา = เส้นที่เก็บ + วาดใหม่หลังโหลด/ขยายตัวอักษร · นิ้วไม่เขียน · ปากกาไฮไลต์ = ไฮไลต์จริง · ยางลบ · เลิกทำ', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    const { errors, hits } = await open(page);
+    await page.click('#lrPen');
+    await expect(page.locator('#lrInkBar')).toBeVisible();
+    await expect(page.locator('#lrPen')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#lrInkBar [data-ink="pen"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#lrInkUndo')).toBeDisabled();
+    const b0 = await page.locator('#lsp-0').boundingBox();
+    // นิ้ว (pointerType touch) ไม่เขียน
+    await page.evaluate(([x, y]) => {
+      const sc = document.getElementById('lrScroll');
+      ['pointerdown', 'pointermove', 'pointerup'].forEach((t, i) => sc.dispatchEvent(new PointerEvent(t, { pointerId: 7, pointerType: 'touch', clientX: x + i * 30, clientY: y, bubbles: true, cancelable: true })));
+    }, [b0.x + 20, b0.y + b0.height / 2]);
+    expect(await inks(page)).toEqual([]);
+    // เมาส์เขียนเส้นใต้ย่อหน้าแรก
+    await drag(page, b0.x + 10, b0.y + b0.height - 2, b0.x + 200, b0.y + b0.height - 2);
+    await expect.poll(async () => (await inks(page)).length).toBe(1);
+    const k = (await inks(page))[0];
+    expect(k).toMatchObject({ mode: 'lessons', sid: SID, part: PART1, blk: 0, bq: P1.slice(0, 24), c: 0 });
+    expect(k.pts.length).toBeGreaterThanOrEqual(4);
+    await expect(page.locator('#lrInk path')).toHaveCount(1);
+    const near = async () => {
+      const r = await page.locator('#lsp-0').boundingBox(), q = await page.locator('#lrInk path').boundingBox();
+      return q.y > r.y - 8 && q.y < r.y + r.height + 8 && q.x >= r.x - 8;
+    };
+    expect(await near()).toBe(true);
+    // ขยายตัวอักษร → เส้นตามย่อหน้า
+    await page.click('#lrAa'); await page.click('[data-lsfs="1"]'); await page.click('[data-lsfs="1"]'); await page.keyboard.press('Escape');
+    expect(await near()).toBe(true);
+    await expect(page.locator('#lrInkUndo')).toBeEnabled();
+    await page.click('#lrInkUndo');
+    await expect.poll(async () => (await inks(page)).length).toBe(0);
+    await expect(page.locator('#lrInk path')).toHaveCount(0);
+    // เส้นสีแดง → โหลดใหม่ยังอยู่
+    await page.click('#lrInkBar [data-inkc="1"]');
+    await expect(page.locator('#lrInkBar [data-inkc="1"]')).toHaveAttribute('aria-label', 'แดง');
+    const b1 = await page.locator('#lsp-0').boundingBox();
+    await drag(page, b1.x + 10, b1.y + 5, b1.x + 120, b1.y + 30);
+    await expect.poll(async () => (await inks(page)).length).toBe(1);
+    expect((await inks(page))[0].c).toBe(1);
+    await page.reload();
+    await expect(page.locator('#lrInk path')).toHaveCount(1);
+    await expect(page.locator('#lrInk path')).toHaveAttribute('data-c', '1');
+    expect(await near()).toBe(true);
+    // ปากกาไฮไลต์: ลากทับต้นย่อหน้าที่สอง → ไฮไลต์เต็มคำ ใช้สีหมวดของไฮไลต์
+    await page.click('#lrPen');
+    await page.click('#lrInkBar [data-ink="mk"]');
+    await expect(page.locator('#lrInkBar [data-inkc="0"]')).toHaveAttribute('aria-label', 'สำคัญ');
+    const b2 = await page.locator('#lsp-1').boundingBox();
+    await drag(page, b2.x + 2, b2.y + 12, b2.x + 40, b2.y + 12);
+    await waitMarks(page, (a) => a.length === 1 && a[0].type === 'hl');
+    const m = (await marks(page))[0];
+    expect(P2.startsWith(m.quote)).toBe(true);
+    expect(m.quote.length).toBeGreaterThanOrEqual(3);
+    await expect(page.locator('mark.lr-hl')).toHaveCount(1);
+    await page.click('#lrInkUndo');
+    await waitMarks(page, (a) => a.length === 0);
+    await drag(page, b2.x + 2, b2.y + 12, b2.x + 40, b2.y + 12);
+    await waitMarks(page, (a) => a.length === 1);
+    // ยางลบ: แตะเส้น = ลบเส้น · แตะไฮไลต์ = ลบไฮไลต์ · เลิกทำ = คืน
+    await page.click('#lrInkBar [data-ink="er"]');
+    await expect(page.locator('#lrInkBar [data-inkc="0"]')).toBeDisabled();
+    const pb = await page.locator('#lrInk path').boundingBox();
+    await page.mouse.click(pb.x + 2, pb.y + 2);
+    await expect.poll(async () => (await inks(page)).length).toBe(0);
+    const hb = await page.locator('mark.lr-hl').boundingBox();
+    await page.mouse.click(hb.x + hb.width / 2, hb.y + hb.height / 2);
+    await waitMarks(page, (a) => a.length === 0);
+    await page.click('#lrInkUndo');
+    await waitMarks(page, (a) => a.length === 1);
+    await page.click('#lrInkUndo');
+    await expect.poll(async () => (await inks(page)).length).toBe(1);
+    // แตะเนื้อหาระหว่างโหมดปากกาไม่ซ่อนแถบ · เสร็จ = ปิดแถบเครื่องมือ
+    await expect(page.locator('#viewLessons')).not.toHaveClass(/lr-hide/);
+    await page.click('#lrInkDone');
+    await expect(page.locator('#lrInkBar')).toBeHidden();
+    await expect(page.locator('#viewLessons')).not.toHaveAttribute('data-ink', '');
+    expect(hits.ocr).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('PDF: หัวข้อนี้/ทั้งไฟล์ — ข้อความเต็ม + ไฮไลต์ + ลายมือ · พิมพ์เฉพาะเนื้อหา · ธีมมืดพิมพ์เป็นสว่าง · ล้างหลังพิมพ์', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const now = Date.now();
+    const seed = {
+      'tanot:law:marks': [{ v: 1, id: 'mk-pdf0001', type: 'hl', mode: 'lessons', sid: SID, part: PART1, subj: 'วิชาข', label: '1.1 การเกิดสัญญา', quote: 'คำเสนอ', pre: 'สัญญาเกิดเมื่อ', post: 'และ', at: 14, color: 1, createdAt: now, updatedAt: now }],
+      'tanot:law:ink': [{ id: 'ik-pdf0001', mode: 'lessons', sid: SID, part: PART1, blk: 1, bq: P2.slice(0, 24), c: 2, w: 0.12, pts: [0, 1, 5, 1.2, 10, 1], createdAt: now }],
+    };
+    await page.addInitScript(() => localStorage.setItem('ome:theme', 'dark'));
+    const { errors } = await open(page, { seed });
+    await expect(page.locator('#lrInk path')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
+    await page.evaluate(() => { window.__pr = []; window.print = () => {
+      const box = document.getElementById('lrPrint');
+      window.__pr.push({ text: box.innerText, secs: box.querySelectorAll('.lp-sec').length, hl: box.querySelectorAll('mark.lr-hl').length, ink: box.querySelectorAll('svg.lr-ink path').length,
+        title: document.title, theme: document.documentElement.getAttribute('data-theme'), cls: document.documentElement.classList.contains('lr-printing'), btn: box.querySelectorAll('button:not([hidden])').length });
+    }; });
+    const title0 = await page.title();
+    await page.click('#lrAa');
+    await expect(page.locator('#lrPdfAllLbl')).toHaveText('ทั้งไฟล์');
+    await page.click('#lrPdfTopic');
+    let pr = (await page.evaluate(() => window.__pr))[0];
+    expect(pr).toMatchObject({ secs: 1, hl: 1, ink: 1, theme: 'light', cls: true });
+    expect(pr.text).toContain(P1);
+    expect(pr.text).toContain(P2);
+    expect(pr.text).toContain('1.1 การเกิดสัญญา');
+    expect(pr.title).toContain('วิชาข');
+    expect(pr.title).toContain('1.1 การเกิดสัญญา');
+    // ตอนพิมพ์: แสดงเฉพาะ #lrPrint
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#lrPrint')).toBeVisible();
+    await expect(page.locator('#viewLessons')).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(page.locator('#lrPrint')).toHaveCount(0);
+    expect(await page.title()).toBe(title0);
+    expect(await page.evaluate(() => document.documentElement.getAttribute('data-theme'))).toBe('dark');
+    // ทั้งไฟล์ = ทุกหัวข้อของไฟล์ แยกส่วน
+    await page.click('#lrAa');
+    await page.click('#lrPdfAll');
+    pr = (await page.evaluate(() => window.__pr))[1];
+    expect(pr.secs).toBe(2);
+    expect(pr.text).toContain('ข้อความหัวข้อที่สองแบบสมมุติ');
+    expect(pr.text).toContain('ตัวอย่างสมมุติ นายเอเสนอขายรถให้นายบี');
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // PDF จริงจาก Chromium (หน้าพิมพ์) ได้ไฟล์ไม่ว่าง
+    await page.click('#lrAa');
+    await page.evaluate(() => { window.print = () => {}; });
+    await page.click('#lrPdfTopic');
+    const pdf = await page.pdf({ format: 'A4' });
+    expect(pdf.length).toBeGreaterThan(5000);
+    expect(errors).toEqual([]);
+  });
+
+  test('ภาษาอังกฤษ: แถบปากกา/ตัวเลือกพลิกหน้า/PDF เป็นอังกฤษ', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { errors } = await open(page, { lang: 'en' });
+    await expect(page.locator('#lrPen')).toBeHidden(); // มือถือ: ไม่มีปุ่มปากกา
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.click('#lrPen');
+    await expect(page.locator('#lrInkBar [data-ink="mk"]')).toHaveAttribute('aria-label', 'Highlighter');
+    await expect(page.locator('#lrInkBar [data-inkc="1"]')).toHaveAttribute('aria-label', 'Red');
+    await expect(page.locator('#lrInkDone')).toContainText('Done');
+    await page.click('#lrInkDone');
+    await page.click('#lrAa');
+    await expect(page.locator('[data-lrpg="1"]')).toHaveText('Pages');
+    await expect(page.locator('#lrPdfAllLbl')).toHaveText('Whole file');
+    await expect(page.locator('#lrPdfTopic')).toContainText('This topic');
+    expect(errors).toEqual([]);
   });
 });
