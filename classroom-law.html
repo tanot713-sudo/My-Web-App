@@ -260,7 +260,7 @@ html[data-bg] .cl-page .lr button.ghost{background:transparent;-webkit-backdrop-
 .lr-print .lp-head{margin:0 0 4mm;font-size:12px;color:var(--ome-text-2)}
 .lr-print .lp-crumb{font-size:12px;color:var(--ome-text-2);margin:0}
 .lr-print .ls-title{font-size:20px;margin:1mm 0 2mm}
-.lr-print :is(button,.lfig-slot:empty){display:none}
+.lr-print :is(button,.lfig-slot){display:none} /* ช่องรูปที่ยังไม่ผูก = ไม่พิมพ์ · รูปที่ผูกแล้วพิมพ์ */
 .lr-print .lr-bmi{display:none}
 .lr-print .lp-blk{position:relative;break-inside:avoid}
 @media print{

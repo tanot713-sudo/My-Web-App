@@ -3559,7 +3559,8 @@
       ls.lesson.chapters.forEach(function (ch) {
         ch.topics.forEach(function (t) {
           if (!all && t.id !== ls.topicId) return;
-          out.push({ part: fk + '|' + t.id, crumb: lsFileLabel(ls.file) + (ch.t ? ' · ' + ch.t : ''), title: labs[t.id] || '', html: lsParasHtml(t, false) });
+          out.push({ part: fk + '|' + t.id, crumb: lsFileLabel(ls.file) + (ch.t ? ' · ' + ch.t : ''), title: labs[t.id] || '', html: lsParasHtml(t, false),
+            fig: figSlotHtml(figMap(), 'ls-' + fk, 't' + t.id, '') }); // รูปของหัวข้อ (อยู่นอกกล่องข้อความเหมือนหน้าจอ → ลำดับย่อหน้าของลายมือตรงกัน)
         });
       });
     }
@@ -3576,7 +3577,7 @@
     var box = document.createElement('div');
     box.id = 'lrPrint'; box.className = 'lr-print'; box.setAttribute('data-i18n-skip', ''); box.setAttribute('aria-hidden', 'true');
     box.innerHTML = secs.map(function (x) {
-      return '<section class="lp-sec"><p class="lp-crumb">' + esc(x.crumb) + '</p><h1 class="ls-title">' + esc(x.title) + '</h1><div class="ld-reader lp-text">' + x.html + '</div></section>';
+      return '<section class="lp-sec"><p class="lp-crumb">' + esc(x.crumb) + '</p><h1 class="ls-title">' + esc(x.title) + '</h1>' + (x.fig || '') + '<div class="ld-reader lp-text">' + x.html + '</div></section>';
     }).join('');
     document.body.appendChild(box);
     var mode = lr.mode, sid = lrReadKey(), marks = readMarks(), inks = readInks();
