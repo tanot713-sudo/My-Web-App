@@ -376,23 +376,25 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 .ocr-preview{max-width:100%;max-height:220px;border-radius:var(--ome-radius-md);display:none}
 
 /* ── สถิติ (dashboard) ── */
-.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.stat-box{background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);padding:13px 14px}
-.stat-box .num{font-size:var(--ome-fs-xl);font-weight:700;color:var(--ome-accent-strong)}
-.stat-box .lbl{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px}
-.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:var(--ome-fs-xs)}
-.bar-row .lbl{width:110px;flex-shrink:0;color:var(--ome-text-2);overflow-wrap:anywhere;line-height:1.3}
-.bar-row .track{flex:1;background:var(--ome-surface-2);border-radius:var(--ome-radius-sm);height:16px;overflow:hidden;display:flex}
-.bar-row .fill{background:var(--ome-chart-1);height:100%;border-radius:var(--ome-radius-sm) 0 0 var(--ome-radius-sm);min-width:2px}
-.bar-row .val{width:34px;text-align:right;flex-shrink:0;font-weight:700}
-.srs-track{display:flex;border-radius:var(--ome-radius-md);overflow:hidden;height:22px}
-.srs-seg{min-width:2px}
-.srs-legend{display:flex;flex-wrap:wrap;gap:10px;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.srs-legend span{display:inline-flex;align-items:center;gap:4px}
-.srs-legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
-.act-graph{display:flex;align-items:flex-end;gap:2px;height:44px}
-.act-bar{flex:1;background:var(--ome-chart-1);border-radius:2px 2px 0 0;min-width:2px;min-height:3px}
-.act-graph-lbl{display:flex;justify-content:space-between;font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:4px}
+/* ── วิชาของฉัน (หน้าเริ่มต้น) + แท็บรายวิชา ── */
+#clRefResults:empty{display:none}
+.cl-due{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
+.cl-due .n{font-weight:700;font-variant-numeric:tabular-nums}
+.cl-subj .card-head{display:block}
+.cl-page .cl-subj .card-head h2{font-size:var(--ome-fs-lg)}
+.cl-subj .card-head h2 a{color:inherit;text-decoration:none}
+.cl-subj .meter-row .name{font-weight:500;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.cl-subj .card-head h2 a:hover{text-decoration:underline}
+.cl-subj .meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.cl-subj .meter-row .v{font-variant-numeric:tabular-nums;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.cl-subj .meter-row .meter{grid-column:1 / -1}
+.cl-subj .row{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.cl-subj .last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-subjhead h2{margin:0;font-size:var(--ome-fs-lg)}
+a.tab{display:inline-flex;align-items:center;text-decoration:none}
+#viewNotes[data-tab="lesson"] > .card:not([data-tab="lesson"]),
+#viewNotes[data-tab="exam"] > .card:not([data-tab="exam"]),
+#viewNotes[data-tab="notes"] > .card:not([data-tab="notes"]){display:none!important}
 
 .bp-modal-msg{white-space:pre-line;color:var(--ome-text-2)}
 .bp-modal-title{font-size:var(--ome-fs-md);font-weight:700}
@@ -404,19 +406,10 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 <nav class="clhb-panel" id="clHbPanel">
   <div class="clhb-hd" data-i18n="cl.title">เรียนกฎหมาย</div>
   <ul class="clhb-list">
-    <li><a href="#dashboard" data-view="dashboard" data-i18n="cl.navStats">สถิติ</a></li>
-    <li><a href="#goals" data-view="goals" data-i18n="cl.navGoals">เป้าหมาย</a></li>
-    <li><a href="#allnotes" data-view="allnotes" data-i18n="cl.navNotes">โน้ตทั้งหมด</a></li>
-    <li><a href="#statutes" data-view="statutes" data-i18n="cl.navStatutes">ตัวบท</a></li>
-    <li><a href="#lessons" data-view="lessons" data-i18n="cl.navLessons">บทเรียน</a></li>
+    <li><a href="#home" data-view="home" data-i18n="cl.navHome">วิชาของฉัน</a></li>
+    <li><a href="review.html#law" data-i18n="cl.navReview">ทบทวนการ์ด</a></li>
     <li><a href="#docs" data-view="docs" data-i18n="cl.navDocs">เอกสารเรียน</a></li>
-  </ul>
-  <div class="clhb-group-hd" data-i18n="cl.grpExam">วิชาที่ใช้สอบจริง</div>
-  <ul class="clhb-list" id="clSubjectNav"></ul>
-  <div class="clhb-group-hd" data-i18n="cl.grpCourse">รายวิชากฎหมาย</div>
-  <ul class="clhb-list" id="clCourseNav"></ul>
-  <ul class="clhb-list">
-    <li><a href="#tools" data-view="tools" data-i18n="cl.navTools">เครื่องมือรวม (ตั้งค่า)</a></li>
+    <li><a href="#settings" data-view="settings" data-i18n="cl.navSettings">ตั้งค่า</a></li>
   </ul>
 </nav>
 
@@ -427,35 +420,25 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
   <h1 data-i18n="cl.title">เรียนกฎหมาย</h1>
 </div>
 
-<!-- ══════════════════ สถิติกราฟการเรียน (หน้าแรกที่เปิดเข้ามาเจอ) ══════════════════ -->
-<div class="view" id="viewDashboard">
+<!-- ══════════════════ วิชาของฉัน (หน้าเริ่มต้น) ══════════════════ -->
+<div class="view" id="viewHome">
   <div class="card">
-    <h2 data-i18n="cl.dashTitle">สถิติกราฟการเรียน</h2>
-    <div class="stat-row" id="clStatRow"></div>
+    <input type="search" class="input" id="clRefSearch" enterkeyhint="search" autocomplete="off" aria-label="ค้นหามาตรา/ฎีกา (ทุกวิชา)" placeholder="ค้นมาตรา/ฎีกา เช่น ม.150" data-i18n-attr="placeholder:cl.refPh,aria-label:cl.refSearch">
+    <div id="clRefResults"></div>
   </div>
-  <div class="card">
-    <h2 data-i18n="cl.notesPerSubj">จำนวนโน้ตต่อวิชา</h2>
-    <div class="bar-chart" id="clSubjBars"></div>
-  </div>
-  <div class="card">
-    <h2 data-i18n="cl.srsTitle">ความก้าวหน้าการทบทวน (SRS)</h2>
-    <div class="srs-track" id="clSrsTrack"></div>
-    <div class="srs-legend" id="clSrsLegend"></div>
-  </div>
-  <div class="card">
-    <h2 data-i18n="cl.act30">กิจกรรม 30 วันล่าสุด</h2>
-    <div class="act-graph" id="clActGraph"></div>
-    <div class="act-graph-lbl"><span id="clActFrom"></span><span id="clActTo"></span></div>
-  </div>
-  <div class="card">
-    <h2 data-i18n="cl.wrStats">สถิติฝึกเขียนตอบ</h2>
-    <div class="bar-chart" id="clWrBars"></div>
-    <p class="note-empty" id="clWrStatsEmpty" style="display:none" data-i18n="cl.noWrHist">ยังไม่มีประวัติฝึกเขียนตอบ</p>
-  </div>
+  <div class="card"><div class="cl-due" id="clDue"></div></div>
+  <div id="clSubjGrid" class="view"></div>
 </div>
 
-<!-- ══════════════════ เป้าหมาย (พาเนลแยก ไม่ใช่หน้าแรก) ══════════════════ -->
-<div class="view" id="viewGoals" style="display:none">
+<!-- ══════════════════ หัววิชา + แท็บ (บทเรียน · ตัวบท · ข้อสอบ · โน้ต) ══════════════════ -->
+<div class="card cl-subjhead" id="clSubjHead" hidden>
+  <h2 id="clSubjTitle" data-i18n-skip></h2>
+  <p class="mini" id="clSubjFull" data-i18n-skip></p>
+  <nav class="tabs" id="clSubjTabs" aria-label="ส่วนของวิชา" data-i18n-attr="aria-label:cl.subjTabs"></nav>
+</div>
+
+<!-- ══════════════════ ตั้งค่า = เป้าหมาย + เครื่องมือรวม ══════════════════ -->
+<div class="view" id="viewSettings" style="display:none">
   <div class="card">
     <h2 data-i18n="cl.goals3">เป้าหมาย 3 สายอาชีพ</h2>
     <div class="goal-row">
@@ -489,39 +472,36 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <div><button class="btn primary sm" id="bpCareerBtn" type="button" data-i18n="cl.careerBtn">ประเมินเส้นทาง</button></div>
     <div class="career-result" id="bpCareerResult" data-i18n-skip></div>
   </div>
+
+  <div class="card">
+    <h2 data-i18n="cl.cleanTitle">ล้างข้อมูลเก่า</h2>
+    <div class="row">
+      <button class="btn sm" id="bpCleanNotesBtn" type="button" data-i18n="cl.cleanBtn">ล้างคำที่ไม่ต้องการออกจากโน้ตที่มีอยู่แล้ว</button>
+      <span class="mini" id="bpCleanNotesStatus"></span>
+    </div>
+    <p class="mini" id="bpStorageInfo"></p>
+  </div>
 </div>
 
 <!-- ══════════════════ โน้ตทั้งหมด / รายวิชา (ใช้ร่วมกัน — ต่างกันแค่ตัวกรองวิชา) ══════════════════ -->
 <div class="view" id="viewNotes" style="display:none">
-
-  <!-- ค้นหามาตรา/ฎีกา รวมทุกวิชา (ไม่ผูกกับวิชาที่เลือก — เห็นตลอด) -->
-  <div class="card">
-    <h2 data-i18n="cl.refSearch">ค้นหามาตรา/ฎีกา (ทุกวิชา)</h2>
-    <input type="text" class="input" id="clRefSearch" aria-label="ค้นหามาตรา/ฎีกา" placeholder="เช่น ม.150, 747/2544" data-i18n-attr="placeholder:cl.refPh,aria-label:cl.refSearch">
-    <div id="clRefResults"></div>
-  </div>
-
-  <div class="card" id="clNotesTitleCard" style="display:none">
-    <h2><span id="clSubjTitle" data-i18n-skip></span></h2>
-    <p class="mini" id="clSubjFull" data-i18n-skip></p>
-  </div>
-
   <!-- สรุปเนื้อหาบทเรียน (เนื้อหากฎหมายจริง ต่อวิชา — ทยอยเพิ่มทีละวิชา) -->
-  <div class="card" id="clLessonCard" style="display:none">
+  <div class="card" id="clLessonCard" data-tab="lesson" style="display:none">
     <div class="lhd-row"><h2 data-i18n="cl.lessonSum">สรุปเนื้อหาบทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
-      <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">Export PDF ทั้งวิชา</span></button></div>
+      <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">Export PDF ทั้งวิชา</span></button>
+      <button class="btn sm" id="clLsFull" type="button" hidden data-i18n="cl.lsFull">บทเรียนเต็ม</button></div>
     <p class="mini" id="clExportPdfStatus"></p>
     <div id="clLessonBody"></div>
   </div>
 
   <!-- ข้อสอบตัวอย่าง (แยกจากสรุปเนื้อหาบทเรียนโดยตั้งใจ — ตามที่ผู้ใช้ขอ) -->
-  <div class="card" id="clExamCard" style="display:none">
+  <div class="card" id="clExamCard" data-tab="exam" style="display:none">
     <h2 data-i18n="cl.sampleExam">ข้อสอบตัวอย่าง</h2>
     <div id="clExamBody"></div>
   </div>
 
   <!-- ข้อสอบจำลอง (Mock Exam) — สุ่มจากธนาคารข้อสอบด้านบน จับเวลาเอง -->
-  <div class="card" id="clMockCard" style="display:none">
+  <div class="card" id="clMockCard" data-tab="exam" style="display:none">
     <h2 data-i18n="cl.mockTitle">ข้อสอบจำลอง (Mock Exam)</h2>
     <div class="frow" id="clMockSetup">
       <div class="field" style="flex:1 1 120px"><label for="clMockCount" data-i18n="cl.qCount">จำนวนข้อ</label>
@@ -535,21 +515,22 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
   </div>
 
   <!-- ฝึกจำเลขมาตรา (drill สั้นๆ) -->
-  <div class="card" id="clDrillCard" style="display:none">
+  <div class="card" id="clDrillCard" data-tab="exam" style="display:none">
     <h2 data-i18n="cl.drillTitle">ฝึกจำเลขมาตรา (Drill)</h2>
     <div><button class="btn primary sm" id="clDrillStart" type="button" data-i18n="cl.drillStart">เริ่ม Drill</button></div>
     <div id="clDrillArea"></div>
   </div>
 
-  <div class="card" id="clWriteCard" style="display:none">
+  <div class="card" id="clWriteCard" data-tab="exam" style="display:none">
     <h2 data-i18n="cl.writeTitle">ฝึกสอบเขียน</h2>
     <div class="field"><label for="clWriteSel" data-i18n="cl.writePick">โจทย์</label><select class="select" id="clWriteSel" data-i18n-skip></select></div>
     <div id="clWriteArea"></div>
     <div class="wr-blank"><div class="field"><label for="clFormSel" data-i18n="cl.writeForm">แบบฟอร์มเปล่า</label><select class="select" id="clFormSel"></select></div><button type="button" class="btn" id="clFormPrint" data-i18n="cl.writePrintBlank">พิมพ์แบบฟอร์ม</button></div>
   </div>
 
-  <div class="card">
-    <h2 data-i18n="cl.notebook">สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)</h2>
+  <div class="card" id="clNoteCard" data-tab="notes">
+    <div class="lhd-row"><h2 data-i18n="cl.notebook">สมุดโน้ต + Flashcard (ทบทวนแบบเว้นระยะ)</h2>
+      <a class="btn ghost sm" id="clAllNotes" href="#allnotes" hidden data-i18n="cl.navNotes">โน้ตทั้งหมด</a></div>
     <div class="frow">
       <div class="field" style="flex:1 1 160px"><label for="bpNoteSubj" data-i18n="cl.subjCat">วิชา/หมวด</label>
         <input type="text" id="bpNoteSubj" placeholder="เช่น ป.พ.พ. บรรพ 1" data-i18n-attr="placeholder:cl.subjPh">
@@ -580,7 +561,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <ul class="note-list" id="bpNoteList"></ul>
   </div>
 
-  <div class="card">
+  <div class="card" id="clWrCard" data-tab="notes">
     <h2><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-clock"/></svg> <span data-i18n="cl.wrTitle">ฝึกเขียนตอบจับเวลา</span></h2>
     <div class="frow">
       <div class="field"><label for="bpWrSubj" data-i18n="cl.subject">วิชา</label>
@@ -612,7 +593,7 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     <p class="note-empty" id="bpWrEmpty" data-i18n="cl.noWrHist2">ยังไม่มีประวัติการฝึกเขียนตอบ</p>
   </div>
 
-  <div class="card">
+  <div class="card" id="clImportCard" data-tab="notes">
     <h2 data-i18n="cl.importTitle">นำเข้าข้อความ → ตรวจทาน → บันทึกโน้ต</h2>
     <label class="ocr-drop" for="bpOcrFile" id="bpOcrDrop" data-i18n="cl.ocrDrop">แตะเพื่อถ่ายรูป/เลือกรูปหน้าเอกสาร</label>
     <input type="file" id="bpOcrFile" accept="image/*" capture="environment" style="display:none">
@@ -822,18 +803,6 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
       <button class="btn sm" id="ldTtsNext" type="button"></button>
       <button class="btn sm" id="ldTtsStopBtn" type="button"></button>
     </div>
-  </div>
-</div>
-
-<!-- ══════════════════ เครื่องมือรวม (ไม่ผูกกับวิชาใดวิชาหนึ่ง) ══════════════════ -->
-<div class="view" id="viewTools" style="display:none">
-  <div class="card">
-    <h2 data-i18n="cl.cleanTitle">ล้างข้อมูลเก่า</h2>
-    <div class="row">
-      <button class="btn sm" id="bpCleanNotesBtn" type="button" data-i18n="cl.cleanBtn">ล้างคำที่ไม่ต้องการออกจากโน้ตที่มีอยู่แล้ว</button>
-      <span class="mini" id="bpCleanNotesStatus"></span>
-    </div>
-    <p class="mini" id="bpStorageInfo"></p>
   </div>
 </div>
 

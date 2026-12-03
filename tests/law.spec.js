@@ -1049,12 +1049,106 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
   test('ภาษาอังกฤษ: ป้ายแปล · ชื่อวิชา/ข้อความไม่แปล', async ({ page }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
     await open(page, { lang: 'en' });
-    await expect(page.locator('a[data-view="lessons"]').first()).toHaveText('Lessons');
+    await expect(page.locator('a[data-view="home"]').first()).toHaveText('My subjects');
     await expect(page.locator('#lsTitle')).toHaveText('Page 1');
     await expect(page.locator('#lsNext')).toHaveText('Next topic');
     await expect(page.locator('#lsSource')).toHaveText('Source, page 1');
     await expect(page.locator('#lrToc')).toHaveAttribute('aria-label', 'Contents');
     await expect(page.locator('.ls-subj')).toHaveText(['วิชาข']);
     await expect(page.locator('.ls-p')).toHaveText(['คำนำสมมุติ']);
+  });
+});
+
+// ── แถว 9g4: หน้าแรก "วิชาของฉัน" + แท็บรายวิชา + hash เก่าพาไปที่ใหม่ ─────────────────────────────────
+test.describe('หน้า: วิชาของฉัน + แท็บรายวิชา (9g4)', () => {
+  const idx = { v: 1, at: '2026-12-03T00:00:00Z', courses: { nitikam: { summary: 'crsN0001' }, vipaeng: { summary: 'crsV0001' } }, subjects: [] };
+  const mk = (sid, exam) => ({ v: 1, subject: sid, kind: 'summary', topics: {}, drill: [], exam: exam ? [{ topic: 1, q: 'คำถาม ' + sid, a: 'คำตอบ' }] : [],
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ข้อความหนึ่ง' }, { title: 'บทที่ 2', md: 'ข้อความสอง' }] } });
+  async function open(page, ls) {
+    const files = { idx00001: idx, crsN0001: mk('nitikam', false), crsV0001: mk('vipaeng', true) };
+    await page.route('**/api/files**', (r) => {
+      const u = new URL(r.request().url());
+      if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+      const f = files[u.searchParams.get('id')];
+      return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+    });
+    await page.addInitScript((s) => {
+      window.TANOT_FILES = { enabled: true };
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('ome:lang', 'th');
+      for (const [k, v] of Object.entries(s)) localStorage.setItem(k, JSON.stringify(v));
+    }, ls || {});
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+    await page.goto('/classroom-law.html');
+    return errors;
+  }
+
+  test('หน้าแรก: ค้น + ถึงกำหนด + การ์ดต่อวิชา (แถบอ่านแล้ว · อ่านต่อ) · เมนูข้าง 4 รายการ', async ({ page }) => {
+    const errors = await open(page, {
+      'tanot:barprep:lessonread': { nitikam: { 'บทที่ 1': 1 } },
+      'tanot:law:pos': { nitikam: { part: 'บทที่ 2', frac: 0, label: 'บทที่ 2', at: Date.now() - 1000 } }
+    });
+    await expect(page.locator('#viewHome')).toBeVisible();
+    await expect(page.locator('#clRefSearch')).toBeVisible();
+    expect(await page.locator('#clHbPanel .clhb-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(['#home', 'review.html#law', '#docs', '#settings']);
+    await expect(page.locator('#clSubjectNav, #viewDashboard, #clStatRow')).toHaveCount(0);
+    await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
+    await expect(page.locator('.cl-subj')).toHaveCount(3);
+    const n = page.locator('.cl-subj[data-sid="nitikam"]');
+    await expect(n.locator('.meter-row .v')).toHaveText('1/2 · 50%');
+    await expect(n.locator('[data-cont]')).toHaveText('อ่านต่อ');
+    await expect(n.locator('[data-cont]')).toHaveClass(/primary/);
+    await expect(n.locator('.last')).toHaveText('ล่าสุด: บทที่ 2');
+    await expect(page.locator('.cl-subj[data-sid="vipaeng"] [data-cont]')).toHaveText('เริ่มอ่าน');
+    await expect(page.locator('.cl-subj[data-sid="lawyer474"] [data-cont]')).toHaveCount(0); // ไม่มีเนื้อหา = ไม่มีปุ่มอ่าน
+    await n.locator('[data-cont]').click();
+    await expect(page).toHaveURL(/#course-nitikam$/);
+    await expect(page.locator('#viewLessons')).toBeVisible();
+    await expect(page.locator('#lsTitle')).toHaveText('บทที่ 2');
+    expect(errors).toEqual([]);
+  });
+
+  test('แท็บรายวิชา: ซ่อนแท็บที่ไม่มีข้อมูล · สลับแท็บ · hash เก่าพาไปที่ใหม่', async ({ page }) => {
+    const errors = await open(page, { 'tanot:law:ui': { pack: 'lawyer' } });
+    const tabs = page.locator('#clSubjTabs .tab');
+    await page.goto('/classroom-law.html#course-nitikam/exam'); // ไม่มีข้อสอบ → แท็บแรก
+    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
+    await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('บทเรียน');
+    await expect(page.locator('#clLessonCard')).toBeVisible();
+    await expect(page.locator('#clNoteCard')).toBeHidden();
+    await page.goto('/classroom-law.html#course-vipaeng/exam');
+    await expect(tabs).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+    await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('ข้อสอบ');
+    await expect(page.locator('#clExamCard')).toBeVisible();
+    await expect(page.locator('#clLessonCard')).toBeHidden();
+    await tabs.filter({ hasText: 'โน้ต' }).click();
+    await expect(page).toHaveURL(/#course-vipaeng\/notes$/);
+    await expect(page.locator('#clNoteCard')).toBeVisible();
+    await expect(page.locator('#bpNoteSubj')).toHaveValue('วิ.แพ่ง');
+    await tabs.filter({ hasText: 'ตัวบท' }).click();
+    await expect(page.locator('#viewStatutes')).toBeVisible();
+    await expect(page.locator('#stPack')).toHaveValue('pvp'); // ชุดของวิชา
+    // hash เก่า
+    await page.goto('/classroom-law.html#statutes');
+    await expect(page).toHaveURL(/#course-(lawyer474|vipaeng|nitikam)\/statutes$/);
+    await expect(page.locator('#viewStatutes')).toBeVisible();
+    for (const h of ['#goals', '#tools']) {
+      await page.goto('/classroom-law.html' + h);
+      await expect(page.locator('#viewSettings')).toBeVisible();
+      await expect(page.locator('#bpCareerBtn')).toBeVisible();
+      await expect(page.locator('#bpCleanNotesBtn')).toBeVisible();
+    }
+    await page.goto('/classroom-law.html#dashboard');
+    await expect(page.locator('#viewHome')).toBeVisible();
+    await page.goto('/classroom-law.html#allnotes');
+    await expect(page.locator('#clNoteCard')).toBeVisible();
+    await expect(page.locator('#clSubjHead')).toBeHidden();
+    await page.goto('/classroom-law.html#subject-civil'); // วิชาสอบเดิม: ไม่มีในเมนูแล้ว แต่ hash ยังเปิดได้ (โน้ตเดิม)
+    await expect(tabs).toHaveText(['ตัวบท', 'โน้ต']);
+    await expect(page.locator('#clSubjTabs .tab.on')).toHaveText('โน้ต');
+    await expect(page.locator('#bpNoteSubj')).toHaveValue('ป.พ.พ.');
+    expect(errors).toEqual([]);
   });
 });

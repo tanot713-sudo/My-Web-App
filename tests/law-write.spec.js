@@ -35,8 +35,8 @@ async function open(page, write) {
     return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; if (!localStorage.getItem('ome:lang')) localStorage.setItem('ome:lang', 'th'); });
-  await page.goto('/classroom-law.html#course-nitikam');
-  await page.waitForSelector('#clLessonBody [data-lopen]');
+  await page.goto('/classroom-law.html#course-nitikam/exam');
+  await page.waitForSelector('#clSubjTabs .tab.on'); await page.waitForFunction(() => document.querySelector('#clLessonBody [data-lopen]'));
 }
 
 test('หน้า: ไม่มี write = ไม่มีการ์ดสอบเขียน', async ({ page }) => {
@@ -65,7 +65,7 @@ test('หน้า: เลือกโจทย์ เขียนร่าง �
   await expect(card.locator('textarea')).toHaveCount(1);
   await expect(card.locator('textarea')).toHaveValue('');
 
-  await page.reload(); await page.waitForSelector('#clLessonBody [data-lopen]');
+  await page.reload(); await page.waitForSelector('#clWriteCard textarea');
   await expect(card.locator('textarea').nth(1)).toHaveValue('ร่างของฉัน');
   await card.locator('textarea').nth(1).fill('');
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:writedraft') || '{}'))).toEqual({});
