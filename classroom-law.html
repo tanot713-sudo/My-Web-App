@@ -399,6 +399,12 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 @media (min-width:701px){
   #clSubjGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));align-items:stretch}
   #clSubjGrid .cl-subj .last{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  /* หัว · แถบอ่านแล้ว · ล่าสุด · ปุ่ม อยู่แนวเดียวกันทุกกล่อง (ทุกกล่องมี 4 ช่องเสมอ — renderHome) */
+  @supports (grid-template-rows:subgrid){
+    #clSubjGrid .cl-subj{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}
+    #clSubjGrid .cl-subj > *{margin-top:0}
+    #clSubjGrid .cl-subj > .cl-slot{padding-top:var(--ome-sp-3)}
+  }
 }
 .cl-page .cl-subj .card-head h2{font-size:var(--ome-fs-lg)}
 .cl-subj .card-head h2 a{color:inherit;text-decoration:none}

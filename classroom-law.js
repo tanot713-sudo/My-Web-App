@@ -4303,7 +4303,9 @@
         body += '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[stt] || 'lcLoading')) + '</p>';
       }
       var lt = last && (last.label || last.part);
-      if (lt && (hasParts || pl)) body += '<p class="meta last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</p>';
+      // 4 ช่องเสมอ (หัว · แถบ/สถานะ · ล่าสุด · ปุ่ม) ให้ CSS subgrid วางแนวเดียวกันทุกกล่อง
+      body = '<div class="cl-slot">' + body + '</div><div class="cl-slot">' +
+        (lt && (hasParts || pl) ? '<p class="meta last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</p>' : '') + '</div>';
       var canRead = hasParts || !!pl;
       return '<section class="card cl-subj" data-sid="' + esc(s.id) + '">' +
         '<div class="card-head"><h2><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h2>' + (s.full ? '<p class="meta" data-i18n-skip>' + esc(s.full) + '</p>' : '') + '</div>' +
