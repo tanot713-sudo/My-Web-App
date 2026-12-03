@@ -270,6 +270,18 @@ html[data-bg] .cl-page .lr button.ghost{background:transparent;-webkit-backdrop-
   html.lr-printing .lr-print{position:static;width:auto}
   .lr-print :is(mark.lr-hl,.lr-ink path){-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* กระดาษของโหมดอ่าน: ขาว/ดำ = ธีมเว็บสว่าง/มืด · ครีม/เทา = token ของกระดาษทับเฉพาะชั้นโหมดอ่าน (data-paper บน #viewLessons) */
+.lr[data-paper]{--ome-surface-0:var(--ome-bg);--ome-surface-1:var(--ome-card);--ome-surface-2:color-mix(in srgb, var(--ome-bg) 65%, var(--ome-card));--ome-text-1:var(--ome-ink);--ome-text-2:var(--ome-muted);--ome-border:var(--ome-line);--ome-border-strong:var(--ome-ctrl);--ome-faint:var(--ome-ctrl);--ome-text-3:var(--ome-ctrl);color:var(--ome-text-1)}
+.lr[data-paper="1"]{--ome-bg:var(--ome-paper-sepia-0);--ome-card:var(--ome-paper-sepia-1);--ome-ink:var(--ome-paper-sepia-ink);--ome-muted:var(--ome-paper-sepia-muted);--ome-line:var(--ome-paper-sepia-line);--ome-ctrl:var(--ome-paper-sepia-ctrl)}
+.lr[data-paper="2"]{--ome-bg:var(--ome-paper-gray-0);--ome-card:var(--ome-paper-gray-1);--ome-ink:var(--ome-paper-gray-ink);--ome-muted:var(--ome-paper-gray-muted);--ome-line:var(--ome-paper-gray-line);--ome-ctrl:var(--ome-paper-gray-ctrl)}
+.lr-paper{display:flex;gap:var(--ome-sp-3)}
+.lr-paper button{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--ome-border-strong);cursor:pointer}
+.lr-paper button[data-lrpp="0"]{background:var(--ome-paper-white)}
+.lr-paper button[data-lrpp="1"]{background:var(--ome-paper-sepia-0)}
+.lr-paper button[data-lrpp="2"]{background:var(--ome-paper-gray-0)}
+.lr-paper button[data-lrpp="3"]{background:var(--ome-paper-black)}
+.lr-paper button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ome-surface-1),0 0 0 4px var(--ome-accent)}
+.lr-paper button:focus-visible{outline:2px solid var(--ome-accent);outline-offset:4px}
 .lr-fsv{display:inline-flex;align-items:center;justify-content:center;min-width:3em;font-weight:700;font-variant-numeric:tabular-nums}
 /* ไฮไลต์ + คั่นหน้า (แถว 9g2 S4): ชั้นแยกบนข้อความ · 3 หมวดสีจาก token สถานะอ่อน (ตัวอักษรคงสีเดิม) */
 .lr-hl{background:var(--ome-warn-soft);color:inherit;border-radius:2px;padding:1px 0;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -751,6 +763,8 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
   <dialog class="dialog lr-aa" id="lrAaDlg" aria-labelledby="lrAaHd">
     <div class="dialog-head"><h2 id="lrAaHd" data-i18n="cl.lrAaTitle">การแสดงผล</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
     <div class="dialog-body">
+      <div class="lr-aa-row"><span data-i18n="cl.lrPaper">รูปแบบ</span>
+        <div class="lr-paper" role="group" aria-label="รูปแบบ" data-i18n-attr="aria-label:cl.lrPaper"><button type="button" data-lrpp="0" aria-label="ขาว" data-i18n-attr="aria-label:cl.lrPp0"></button><button type="button" data-lrpp="1" aria-label="ครีม" data-i18n-attr="aria-label:cl.lrPp1"></button><button type="button" data-lrpp="2" aria-label="เทา" data-i18n-attr="aria-label:cl.lrPp2"></button><button type="button" data-lrpp="3" aria-label="ดำ" data-i18n-attr="aria-label:cl.lrPp3"></button></div></div>
       <div class="lr-aa-row"><span data-i18n="cl.ldSize">ขนาดตัวอักษร</span>
         <div class="segmented" role="group" aria-label="ขนาดตัวอักษร" data-i18n-attr="aria-label:cl.ldSize">
           <button type="button" data-lsfs="-1" aria-label="ตัวเล็กลง" data-i18n-attr="aria-label:cl.ldSmaller"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-a-arrow-down"/></svg></button>

@@ -33,7 +33,7 @@
       lrW: 'ความกว้าง', lrNarrow: 'แคบ', lrWide: 'กว้าง', lrLeft: 'อีก {n} นาทีในหัวข้อนี้', lrLeftLt: 'ไม่ถึง 1 นาทีในหัวข้อนี้', lrStart: 'เริ่มอ่าน', lrContinue: 'อ่านต่อ', close: 'ปิด',
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
       lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
-      lrFlow: 'การอ่าน', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
+      lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
       lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก',
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
       lrRange: 'ช่วง', lrGrowS: 'ขยายต้น', lrShrinkS: 'หดต้น', lrShrinkE: 'หดท้าย', lrGrowE: 'ขยายท้าย', lrDel: 'ลบไฮไลต์', lrDeleted: 'ลบไฮไลต์แล้ว', lrUndo: 'เลิกทำ',
@@ -287,7 +287,7 @@
       lrW: 'Width', lrNarrow: 'Narrow', lrWide: 'Wide', lrLeft: '{n} min left in topic', lrLeftLt: 'Under 1 min left in topic', lrStart: 'Start reading', lrContinue: 'Continue', close: 'Close',
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
       lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
-      lrFlow: 'Reading', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
+      lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
       lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text',
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
       lrRange: 'Range', lrGrowS: 'Extend start', lrShrinkS: 'Shrink start', lrShrinkE: 'Shrink end', lrGrowE: 'Extend end', lrDel: 'Delete highlight', lrDeleted: 'Highlight deleted', lrUndo: 'Undo',
@@ -2680,6 +2680,11 @@
     $('lrFsVal').textContent = LD_FS[fs];
     Array.prototype.forEach.call(document.querySelectorAll('[data-lrlh]'), function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-lrlh') === lh)); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lrw]'), function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-lrw') === w)); });
+    // กระดาษ: ขาว/ครีม = ธีมสว่าง · เทา/ดำ = ธีมมืด (เลือกแล้วเปลี่ยนธีมเว็บ) · ครีม/เทา ทับ token เฉพาะโหมดอ่าน
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark', pp = rdUi().paper;
+    var paper = dark ? (pp === 2 ? 2 : 3) : (pp === 1 ? 1 : 0);
+    if (paper === 1 || paper === 2) $('viewLessons').setAttribute('data-paper', String(paper)); else $('viewLessons').removeAttribute('data-paper');
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrpp]'), function (x) { x.setAttribute('aria-pressed', String(+x.getAttribute('data-lrpp') === paper)); });
     var pg = rdUi().pg === 1;
     if (pg) $('viewLessons').setAttribute('data-pg', ''); else { $('viewLessons').removeAttribute('data-pg'); $('lsBody').style.transform = ''; lr.pg = 0; }
     Array.prototype.forEach.call(document.querySelectorAll('[data-lrpg]'), function (x) { x.setAttribute('aria-pressed', String((+x.getAttribute('data-lrpg') === 1) === pg)); });
@@ -3929,6 +3934,15 @@
     $('lrToc').addEventListener('click', function () { lrOpenToc(false); });
     $('lrFind').addEventListener('click', function () { lrOpenToc(true); });
     $('lrAa').addEventListener('click', function () { lrApplyAa(); lrPdfLabel(); $('lrAaDlg').showModal(); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lrpp]'), function (b) {
+      b.addEventListener('click', function () {
+        var v = +b.getAttribute('data-lrpp');
+        rdSave({ paper: v });
+        if (window.OmeTheme && OmeTheme.set) OmeTheme.set('theme', v >= 2 ? 'dark' : 'light');
+        lrApplyAa();
+      });
+    });
+    if (window.OmeTheme && OmeTheme.onChange) OmeTheme.onChange(function () { if (lr.mode) lrApplyAa(); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lrpg]'), function (b) {
       b.addEventListener('click', function () {
         var fr = lrFrac();

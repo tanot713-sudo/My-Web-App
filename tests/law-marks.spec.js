@@ -765,6 +765,36 @@ test.describe('หน้า: พลิกหน้า · ปากกา · PDF 
     expect(errors).toEqual([]);
   });
 
+  test('กระดาษ: ขาว/ครีม/เทา/ดำ — ครีม/เทาเปลี่ยนพื้นและตัวอักษรเฉพาะโหมดอ่าน · เลือกเทา/ดำ = ธีมมืด · จำค่า', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 });
+    const { errors } = await open(page);
+    const st = () => page.evaluate(() => ({ theme: document.documentElement.getAttribute('data-theme'), paper: document.getElementById('viewLessons').getAttribute('data-paper'),
+      bg: getComputedStyle(document.getElementById('viewLessons')).backgroundColor, ink: getComputedStyle(document.getElementById('lsp-0')).color, nav: getComputedStyle(document.body).backgroundColor }));
+    await page.click('#lrAa');
+    await expect(page.locator('[data-lrpp="0"]')).toHaveAttribute('aria-pressed', 'true');
+    const white = await st();
+    await page.click('[data-lrpp="1"]');
+    let s1 = await st();
+    expect(s1).toMatchObject({ theme: 'light', paper: '1', bg: 'rgb(244, 236, 216)', ink: 'rgb(59, 47, 34)' });
+    expect(s1.nav).toBe(white.nav); // นอกโหมดอ่านไม่เปลี่ยน
+    await page.click('[data-lrpp="2"]');
+    s1 = await st();
+    expect(s1).toMatchObject({ theme: 'dark', paper: '2', bg: 'rgb(47, 47, 49)', ink: 'rgb(236, 236, 238)' });
+    await page.click('[data-lrpp="3"]');
+    expect(await st()).toMatchObject({ theme: 'dark', paper: null });
+    await expect(page.locator('[data-lrpp="3"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('[data-lrpp="1"]');
+    await page.reload();
+    await expect(page.locator('#lsp-0')).toBeVisible();
+    expect(await st()).toMatchObject({ theme: 'light', paper: '1' });
+    // เปลี่ยนเป็นธีมมืดจากที่อื่น → กระดาษครีมไม่ใช้ (ดำ) · กลับสว่าง → ครีมเหมือนเดิม
+    await page.evaluate(() => window.OmeTheme.set('theme', 'dark'));
+    expect(await st()).toMatchObject({ theme: 'dark', paper: null });
+    await page.evaluate(() => window.OmeTheme.set('theme', 'light'));
+    expect(await st()).toMatchObject({ paper: '1' });
+    expect(errors).toEqual([]);
+  });
+
   test('ภาษาอังกฤษ: แถบปากกา/ตัวเลือกพลิกหน้า/PDF เป็นอังกฤษ', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const { errors } = await open(page, { lang: 'en' });
