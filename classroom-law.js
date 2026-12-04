@@ -550,7 +550,8 @@
      ใช้ renderLessonContent()/renderExamQuestions() ชุดเดียวกัน เพราะรับแค่ object ที่มี .id/.label/.full */
   var COURSE_SUBJECTS = [
     { id: 'nitikam', label: 'นิติกรรมสัญญา', full: 'กฎหมายลักษณะนิติกรรมและสัญญา (น.101)' },
-    { id: 'vipaeng', label: 'วิ.แพ่ง', full: 'กฎหมายวิธีพิจารณาความแพ่ง (น.207 / น.280)' },
+    // วิ.แพ่ง — เนื้อหาเต็มไม่ย่อ (kind full) แทนฉบับสรุปเดิม · id เดิม (โน้ต/การ์ด/ตำแหน่งอ่านเดิมยังอยู่)
+    { id: 'vipaeng', label: 'วิ.แพ่ง', full: '' },
     { id: 'lawyer474', label: 'วิชาชีพทนายความ', full: 'วิชาชีพให้คำปรึกษาด้านกฎหมายและทนายความ (น.474)' },
     // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ไม่มีบรรทัดรอง (ไม่ใส่ชื่อสถาบัน/คอร์ส — เจ้าของสั่ง)
     { id: 'tanai', label: 'วิชาทนาย', full: '' },
@@ -3732,7 +3733,11 @@
   // หัวข้อล่าสุด: ตำแหน่งอ่านค้างที่ซิงก์ (tanot:law:pos) ก่อน แล้วค่อยของเครื่องนี้ (tanot:law:ui.course)
   function crsLast(sid) {
     var p = readPos()[sid], e = LESSON_CONTENT[sid];
-    if (p && e && e.parts) { var i = e.parts.map(function (x) { return x.title; }).indexOf(p.part); if (i >= 0) return i; }
+    if (p && e && e.parts) {
+      var i = e.parts.map(function (x) { return x.title; }).indexOf(p.part); if (i >= 0) return i;
+      // ตำแหน่งที่ซิงก์ชี้หัวข้อที่ไม่มีแล้ว (เนื้อหาวิชาเปลี่ยนชุด เช่น วิ.แพ่ง ฉบับสรุป → เต็ม) = เลขหัวข้อที่จำในเครื่องก็เป็นของชุดเก่า → เริ่มหัวข้อแรก
+      if (p.part) return -1;
+    }
     var u = lawUi().course; return isPlainObj(u) && typeof u[sid] === 'number' ? u[sid] : -1;
   }
   function crsOpen(subject, idx) {
@@ -4281,7 +4286,7 @@
      course-<id>[/<แท็บ>] / subject-<id>[/<แท็บ>] = หน้าวิชา แท็บ lesson · statutes · exam · notes (แท็บที่ไม่มีข้อมูลซ่อน)
      hash เก่า: dashboard → home · goals/tools → settings · statutes → แท็บตัวบทของวิชาที่ตรงชุดล่าสุด · allnotes = โน้ตทุกวิชา */
   var VIEW_IDS = { home: 'viewHome', settings: 'viewSettings', notes: 'viewNotes', docs: 'viewDocs', lessons: 'viewLessons' };
-  var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp'], lawyer474: ['lawyer', 'ethics'], tanai: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
+  var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp', 'court', 'ppk'], lawyer474: ['lawyer', 'ethics'], tanai: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
     civpro: ['pvp'], crimpro: ['pva'], court: ['court'], 'lawyer-act': ['lawyer', 'ethics'],
     phayan: ['pvp', 'pva', 'ppk'],
     viaya: ['pva', 'pa', 'court'] };
@@ -4393,6 +4398,8 @@
     $('clSubjGrid').innerHTML = COURSE_SUBJECTS.map(function (s) {
       var e = LESSON_CONTENT[s.id], stt = courseState[s.id] || 'loading', body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
       var hasParts = !!(e && e.parts && e.parts.length);
+      // ตำแหน่งที่ซิงก์ชี้หัวข้อที่ไม่มีแล้ว (เนื้อหาเปลี่ยนชุด) = ไม่นับเป็นอ่านค้าง (เหมือน crsLast)
+      if (hasParts && last && last === P[s.id] && !e.parts.some(function (p) { return p.title === last.part; })) { last = null; started = false; }
       if (hasParts) {
         var rm = readAll[s.id] || {}, n = e.parts.filter(function (p) { return rm[p.title]; }).length, pct = Math.round(n / e.parts.length * 100);
         if (n) started = true;
