@@ -1095,7 +1095,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     expect(await page.locator('#clHbPanel .clhb-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(['#home', 'review.html#law', '#docs', '#settings']);
     await expect(page.locator('#clSubjectNav, #viewDashboard, #clStatRow')).toHaveCount(0);
     await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
-    await expect(page.locator('.cl-subj')).toHaveCount(6); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7)
+    await expect(page.locator('.cl-subj')).toHaveCount(7); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7) + ภาษาอังกฤษกฎหมาย (แถว 9g11)
     const n = page.locator('.cl-subj[data-sid="nitikam"]');
     await expect(n.locator('.meter-row .v')).toHaveText('1/2 · 50%');
     await expect(n.locator('[data-cont]')).toHaveText('อ่านต่อ');
@@ -1109,6 +1109,8 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(page.locator('.cl-subj[data-sid="phayan"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="viaya"]')).toContainText('วิ.อาญา');
     await expect(page.locator('.cl-subj[data-sid="viaya"] [data-cont]')).toHaveCount(0);
+    await expect(page.locator('.cl-subj[data-sid="english"]')).toContainText('ภาษาอังกฤษกฎหมาย');
+    await expect(page.locator('.cl-subj[data-sid="english"] [data-cont]')).toHaveCount(0);
     await n.locator('[data-cont]').click();
     await expect(page).toHaveURL(/#course-nitikam$/);
     await expect(page.locator('#viewLessons')).toBeVisible();
@@ -1175,6 +1177,11 @@ test.describe('LawCalc.speechRuns (known-answer)', () => {
     expect(R('Section 150 บัญญัติว่า')).toEqual(['en:Section 150', 'th:บัญญัติว่า']);
     expect(R('150 Act')).toEqual(['en:150 Act']); // ต้นข้อความที่เป็นกลาง = ช่วงแรกที่มีตัวอักษร
     expect(R('ข้อ A และ B')).toEqual(['th:ข้อ', 'en:A', 'th:และ', 'en:B']);
+  });
+  test('วิชาภาษาอังกฤษ (แถว 9g11): ย่อหน้าอังกฤษล้วนอ่านด้วยเสียงอังกฤษ · คู่คำศัพท์แยกเสียงตามภาษา', () => {
+    expect(R('The Supreme Court is the highest court in the Court of Justice.')).toEqual(['en:The Supreme Court is the highest court in the Court of Justice.']);
+    expect(R('Sovereignty → อำนาจอธิปไตย → noun')).toEqual(['en:Sovereignty →', 'th:อำนาจอธิปไตย →', 'en:noun']);
+    expect(R('5. Section 5 The Constitution is the Supreme law of the State.')).toEqual(['en:5. Section 5 The Constitution is the Supreme law of the State.']);
   });
   test('ต่อกลับได้ข้อความเดิม (ไม่นับช่องว่างที่ตัดขอบ)', () => {
     const s = 'หลัก Good faith (สุจริต) ตาม ม.5 and 6 แล้ว';

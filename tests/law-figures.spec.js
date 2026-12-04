@@ -337,3 +337,50 @@ test('วิ.อาญา: การ์ดหน้าแรก · บทเร�
   await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
   await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
 });
+
+// ── ภาษาอังกฤษกฎหมาย (แถว 9g11): วิชาเนื้อหาเต็ม ไม่มีชุดตัวบท · คู่คำศัพท์ (course.cards) → ปุ่มสร้าง flashcard เดิมในสมุดโน้ต · สอบเขียน
+test('cleanCourse: cards รับเฉพาะคู่ q/a ที่เป็นข้อความ ไม่ยาวเกิน · ไม่มี = []', () => {
+  const L = require('../law-calc.js');
+  const c = L.cleanCourse({ v: 1, subject: 'english', lesson: { parts: [] }, cards: [
+    { q: 'Sovereignty', a: 'อำนาจอธิปไตย' }, { q: '', a: 'x' }, { q: 'x' }, { q: 1, a: 'y' }, null, { q: 'y'.repeat(301), a: 'z' }, { q: 'Treaty', a: 'สนธิสัญญา', extra: 1 }] }, 'english');
+  expect(c.cards).toEqual([{ q: 'Sovereignty', a: 'อำนาจอธิปไตย' }, { q: 'Treaty', a: 'สนธิสัญญา' }]);
+  expect(L.cleanCourse({ v: 1, subject: 'x', lesson: { parts: [] } }, 'x').cards).toEqual([]);
+});
+
+test('ภาษาอังกฤษกฎหมาย: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · ไม่มีแท็บตัวบท · คู่คำศัพท์เป็น flashcard · สอบเขียน', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { english: { full: 'crsE0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'english', kind: 'full', topics: {}, exam: [], drill: [], figs: {},
+    cards: [{ q: 'Sovereignty', a: 'อำนาจอธิปไตย' }, { q: 'Treaty', a: 'สนธิสัญญา' }],
+    write: [{ id: 'nb76', group: 'ข้อสอบเนติบัณฑิต', title: 'สมัยสมมุติ', facts: '1. use of force', tasks: [{ title: 'ส่วนที่ 1', answer: '1. use of force การใช้กำลัง' }] }],
+    lesson: { groups: [{ label: 'ภาคปกติ ครั้งที่ 1', count: 1 }, { label: 'ภาคค่ำ ครั้งที่ 1', count: 1 }], parts: [
+      { title: 'มหาชน ครั้งที่ 1: Sovereignty', md: '### SOVEREIGNTY · THAI DEFINITION\n\nSupreme, independent authority, free from outside control\n\n⁠# ความหมาย Collocation' },
+      { title: 'อาญา ภาคค่ำ ครั้งที่ 1: Why English for Lawyers?', md: 'เนื้อหาภาคค่ำ' }] } };
+  const files = { idx00001: idx, crsE0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="english"]');
+  await expect(card).toContainText('ภาษาอังกฤษกฎหมาย');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-english$/);
+  await expect(page.locator('#lsTitle')).toHaveText('มหาชน ครั้งที่ 1: Sovereignty');
+  await expect(page.locator('#lsText h4')).toHaveText(['SOVEREIGNTY · THAI DEFINITION']); // "# ความหมาย" ไม่เป็นหัวข้อ
+  await expect(page.locator('#lsText p').last()).toContainText('# ความหมาย Collocation');
+  await page.click('#lrBack');
+  for (const g of ['ภาคปกติ ครั้งที่ 1', 'ภาคค่ำ ครั้งที่ 1']) await expect(page.locator('#clLessonBody')).toContainText(g);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ข้อสอบ', 'โน้ต']); // ไม่มีชุดตัวบท = ไม่มีแท็บตัวบท
+  await page.goto('/classroom-law.html#course-english/exam');
+  await expect(page.locator('#clWriteSel option')).toHaveText(['สมัยสมมุติ']);
+  await page.goto('/classroom-law.html#course-english/notes');
+  await page.click('#bpAutoFlash');
+  await expect(page.locator('#bpAutoFlashStatus')).toContainText('สร้างการ์ดใหม่ 2 ใบ');
+  await expect(page.locator('#bpNoteList')).toContainText('Sovereignty');
+  await expect(page.locator('#bpNoteList')).toContainText('อำนาจอธิปไตย');
+  await page.click('#bpAutoFlash');
+  await expect(page.locator('#bpAutoFlashStatus')).toContainText('ไม่มีคำใหม่');
+});

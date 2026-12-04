@@ -136,9 +136,9 @@
       prosecutor: 'อัยการ',
       lawyerFirm: 'ทนายความ (Law Firm)',
       pickSubject: 'เลือกวิชาก่อนครับ (กดจากเมนูหัวเรื่อง)',
-      noHighlights: 'ไม่พบคำที่ขีดเน้น (==...==) ในสรุปเนื้อหาบทเรียนวิชานี้',
-      madeCards: 'สร้างการ์ดใหม่ {a} ใบจาก {n} คำที่ขีดเน้นทั้งหมด (ข้ามที่มีอยู่แล้ว)',
-      noNewTerms: 'ไม่มีคำใหม่ — สร้างการ์ดจากคำที่ขีดเน้นทั้งหมดไปแล้วก่อนหน้านี้',
+      noHighlights: 'ไม่พบคำศัพท์หรือคำที่ขีดเน้น (==...==) ในบทเรียนวิชานี้',
+      madeCards: 'สร้างการ์ดใหม่ {a} ใบจาก {n} คำทั้งหมด (ข้ามที่มีอยู่แล้ว)',
+      noNewTerms: 'ไม่มีคำใหม่ — สร้างการ์ดจากคำทั้งหมดไปแล้วก่อนหน้านี้',
       saveEdit: 'บันทึกการแก้ไข',
       saveNote: 'บันทึกโน้ต/การ์ด',
       noStorageInfo: 'เบราว์เซอร์นี้ไม่รองรับการแสดงพื้นที่จัดเก็บ',
@@ -245,7 +245,7 @@
       cardA: 'คำตอบ/เนื้อหา (ด้านหลังการ์ด)',
       cardAPh: 'สรุปหลักกฎหมาย/เนื้อหาโน้ต',
       cancelEdit: 'ยกเลิกการแก้ไข',
-      autoFlash: 'สร้าง flashcard จากคำที่ขีดเน้นในบทเรียน (วิชานี้)',
+      autoFlash: 'สร้าง flashcard จากคำศัพท์/คำที่ขีดเน้นในบทเรียน (วิชานี้)',
       startReview: 'เริ่มทบทวนวันนี้ (FSRS)',
       wrTitle: 'ฝึกเขียนตอบจับเวลา',
       subject: 'วิชา',
@@ -384,9 +384,9 @@
       prosecutor: 'Public prosecutor',
       lawyerFirm: 'Lawyer (law firm)',
       pickSubject: 'Pick a subject first (from the menu)',
-      noHighlights: 'No highlighted terms (==...==) found in this subject’s lesson summary',
-      madeCards: 'Created {a} new cards from {n} highlighted terms (existing ones skipped)',
-      noNewTerms: 'No new terms — cards for all highlighted terms were already created',
+      noHighlights: 'No vocabulary or highlighted terms (==...==) found in this subject’s lessons',
+      madeCards: 'Created {a} new cards from {n} terms (existing ones skipped)',
+      noNewTerms: 'No new terms — cards for all terms were already created',
       saveEdit: 'Save changes',
       saveNote: 'Save note / card',
       noStorageInfo: 'This browser cannot show storage usage',
@@ -493,7 +493,7 @@
       cardA: 'Answer / content (card back)',
       cardAPh: 'Summary of the legal principle / note content',
       cancelEdit: 'Cancel editing',
-      autoFlash: 'Create flashcards from highlighted terms in the lesson (this subject)',
+      autoFlash: 'Create flashcards from vocabulary/highlighted terms in the lesson (this subject)',
       startReview: 'Start today’s review (FSRS)',
       wrTitle: 'Timed written practice',
       subject: 'Subject',
@@ -557,7 +557,9 @@
     // วิชาพยาน (กฎหมายลักษณะพยาน) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
     { id: 'phayan', label: 'พยาน', full: '' },
     // วิ.อาญา (วิธีพิจารณาความอาญา) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
-    { id: 'viaya', label: 'วิ.อาญา', full: '' }
+    { id: 'viaya', label: 'วิ.อาญา', full: '' },
+    // ภาษาอังกฤษสำหรับนักกฎหมาย (เนติ ขอบเขตข้อ 10 — แถว 9g11) — เนื้อหาเต็มไม่ย่อ · ไม่มีชุดตัวบท (ไม่อยู่ใน SUBJ_PACKS) · คู่คำศัพท์ในเอกสาร = course.cards
+    { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -714,7 +716,7 @@
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { courseState[sid] = 'off'; return; }
     courseState[sid] = 'loading';
     TanotLawContent.course(sid).then(function (c) {
-      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {} };
+      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {}, cards: c.cards || [] };
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;
       WRITE_TASKS[sid] = c.write || [];
@@ -1807,6 +1809,8 @@
     var entry = LESSON_CONTENT[subjectId];
     var out = [];
     if (!entry || !entry.parts) return out;
+    // คู่คำศัพท์ที่เอกสารให้ไว้ (course.cards — วิชาภาษาอังกฤษ แถว 9g11) = หน้าการ์ดคำอังกฤษ หลังการ์ดคำแปลตามเอกสาร
+    (entry.cards || []).forEach(function (c) { out.push({ term: c.q, context: c.a, part: '' }); });
     entry.parts.forEach(function (p) {
       FIG.strip(p.md).split('\n').forEach(function (line) {
         var re = /==([^=]+)==/g, m;

@@ -579,7 +579,11 @@
       });
       if (okP && okR) figs[k] = { w: f.w, h: f.h, p: f.p.map(function (p) { return [p[0], str(p[1]), str(p[2]), p[3]]; }), r: f.r.map(function (r) { return r.slice(0, 6); }) };
     });
-    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs };
+    // คู่คำศัพท์จากเอกสาร (วิชาภาษาอังกฤษ — แถว 9g11): [{ q: คำอังกฤษ, a: คำแปล }] → ปุ่มสร้าง flashcard เดิม (สมุดโน้ต) · ยาวเกิน/ว่าง = ทิ้งรายการ
+    var cards = (Array.isArray(raw.cards) ? raw.cards : []).filter(function (c) {
+      return c && str(c.q).trim() && str(c.a).trim() && c.q.length <= 300 && c.a.length <= 600;
+    }).map(function (c) { return { q: c.q, a: c.a }; });
+    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs, cards: cards };
   }
 
   /* บทเรียนตามหัวข้อ (ด่าน A — tools/law-content/lessons.mjs) — ทิ้งทั้งรายการที่รูปแบบผิด ไม่ตัดข้อความ
