@@ -206,3 +206,38 @@ test('หน้า: ตาราง/แผนภูมิวาดเป็น S
   await expect(page.locator('#lsText .write-line')).toHaveCount(1);
   expect(txt).not.toMatch(/@image|@endimage|\.{10}/);
 });
+
+// ── ลายมือปากกา (iPad) บนเส้นเว้นให้เขียน: ยึดกับเส้นที่เขียน (ไม่ใช่ย่อหน้าข้อความก่อนหน้า)
+test('หน้า: เขียนด้วยปากกาบนเส้นเว้นให้เขียนเส้นที่ 2 = ยึดกับเส้นนั้น และวาดกลับที่เส้นเดิม', async ({ page }) => {
+  await page.setViewportSize({ width: 820, height: 1180 });
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { nitikam: { full: 'crsF0001' } }, subjects: [] };
+  const dots = '..............................';
+  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [],
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: ['จดบันทึก', dots, dots, dots, 'ท้ายบท'].join('\n\n') }] } };
+  const files = { idx00001: idx, crsF0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html#course-nitikam');
+  await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
+  const line = page.locator('#lsText .write-line').nth(1);
+  await expect(page.locator('#lsText .write-line')).toHaveCount(3);
+  await page.click('#lrPen');
+  const b = await line.boundingBox();
+  await page.mouse.move(b.x + 20, b.y + b.height / 2); await page.mouse.down();
+  await page.mouse.move(b.x + 160, b.y + b.height / 2, { steps: 10 }); await page.mouse.up();
+  const ink = async () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ink') || '[]'));
+  await expect.poll(async () => (await ink()).length).toBe(1);
+  expect((await ink())[0]).toMatchObject({ blk: 2, bq: '' }); // 0 = "จดบันทึก" · 1–3 = เส้นเขียน
+  await page.click('#lrInkDone');
+  await page.reload();
+  if (!(await page.locator('#viewLessons').isVisible())) await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
+  await expect(page.locator('#lsText .write-line')).toHaveCount(3);
+  await expect(page.locator('#lrInk path')).toHaveCount(1);
+  const b2 = await page.locator('#lsText .write-line').nth(1).boundingBox(), q = await page.locator('#lrInk path').boundingBox();
+  expect(Math.abs(q.y + q.height / 2 - (b2.y + b2.height / 2))).toBeLessThan(10);
+});

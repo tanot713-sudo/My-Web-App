@@ -3384,8 +3384,8 @@
     return -1;
   }
 
-  /* ลายมือ: ย่อหน้า = LR_BLOCK ในกล่องข้อความ (ลำดับเดียวกันทุกครั้งที่วาด เพราะ HTML สร้างจากข้อมูลชุดเดียว) */
-  function lrBlocks(root) { return root.querySelectorAll(LR_BLOCK); }
+  /* ลายมือ: ย่อหน้า = LR_BLOCK ในกล่องข้อความ + เส้นเว้นให้เขียน (.write-line — เขียนบนเส้นไหนยึดกับเส้นนั้น) · ลำดับเดียวกันทุกครั้งที่วาด เพราะ HTML สร้างจากข้อมูลชุดเดียว */
+  function lrBlocks(root) { return root.querySelectorAll(LR_BLOCK + ',.write-line'); }
   function lrBq(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
   function lrInkBlock(blocks, k) {
     var b = blocks[k.blk];
