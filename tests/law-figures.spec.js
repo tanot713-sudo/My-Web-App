@@ -258,3 +258,41 @@ test('หน้า: เขียนด้วยปากกาบนเส้น
   await expect.poll(async () => (await ink()).length).toBe(0);
   await expect(page.locator('#clInkClearAll')).toBeHidden();
 });
+
+// ── วิชาพยาน (แถว 9g6): วิชาเนื้อหาเต็มวิชาที่สองใช้ทุกส่วนของหน้าได้แบบเดียวกับวิชาทนาย (ไม่มีโค้ดผูกกับ id วิชา)
+test('วิชาพยาน: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · แผนภูมิ SVG · สอบเขียน · ตัวบท ป.วิ.พ./ป.วิ.อ./ป.พ.พ.', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { phayan: { full: 'crsP0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'phayan', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'fl-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75], ['M98 16L150 16', '', 'k', 1]], r: [[10, 20, 16, 0, 60, 'ข้อพิพาท'], [110, 20, 16, 1, 60, 'คำฟ้อง']] } },
+    write: [{ id: 'ex-1', group: 'แบบฝึกหัด', title: 'ข้อ 1 ภาระการพิสูจน์', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: 'แนวคำตอบ', answer: 'คำตอบสมมุติ' }] }],
+    lesson: { groups: [{ label: 'บรรยาย', count: 1 }, { label: 'สัมมนา', count: 1 }], parts: [
+      { title: 'ครั้งที่ 1: บทนำ', md: '### หัวข้อย่อย\n\nเนื้อหาครั้งที่ 1' },
+      { title: 'สัมมนา 1: แผนผัง', md: ['ก่อนภาพ', '@image fl-1', 'ข้อพิพาท คำฟ้อง', '@endimage', 'หลังภาพ'].join('\n\n') }] } };
+  const files = { idx00001: idx, crsP0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="phayan"]');
+  await expect(card).toContainText('พยาน');
+  await expect(card.locator('[data-cont]')).toHaveText('เริ่มอ่าน');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-phayan$/);
+  await expect(page.locator('#lsTitle')).toHaveText('ครั้งที่ 1: บทนำ');
+  await page.click('#lrBack');
+  await expect(page.locator('#clLessonBody')).toContainText('บรรยาย');
+  await expect(page.locator('#clLessonBody')).toContainText('สัมมนา');
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(1).click();
+  await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['ข้อพิพาท', 'คำฟ้อง']);
+  expect(await page.locator('#lsText img').count()).toBe(0);
+  await page.click('#lrBack');
+  await page.goto('/classroom-law.html#course-phayan/exam');
+  await expect(page.locator('#clWriteCard')).toBeVisible();
+  await expect(page.locator('#clWriteSel option')).toHaveText(['ข้อ 1 ภาระการพิสูจน์']);
+  await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
+  await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+});
