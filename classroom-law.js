@@ -645,9 +645,20 @@
       if (len > w * 1.04) t.setAttribute('font-size', Math.round(+t.getAttribute('font-size') * w / len * 100) / 100);
     });
   }
+  // วาดตอนซ่อนอยู่ = วัดไม่ได้ → ResizeObserver วัดใหม่เมื่อภาพได้ขนาด (แสดงทีหลังโดยไม่มีโหนดใหม่)
+  var vecRO = window.ResizeObserver ? new ResizeObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.contentRect.width) return;
+      vecFit(e.target);
+      if (!e.target.querySelector('text[data-w]')) vecRO.unobserve(e.target);
+    });
+  }) : null;
   if (window.MutationObserver) new MutationObserver(function (ms) {
     if (ms.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.lvec, .lvec *') || n.querySelector('.lvec')); }); })) {
-      requestAnimationFrame(function () { vecFit(document); });
+      requestAnimationFrame(function () {
+        vecFit(document);
+        if (vecRO) Array.prototype.forEach.call(document.querySelectorAll('.lvec'), function (f) { if (f.querySelector('text[data-w]')) vecRO.observe(f); });
+      });
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
   function figuresHtml(subjectId, md) {
