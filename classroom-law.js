@@ -50,7 +50,7 @@
       stMore: 'แสดงต่อ ({n})', stStar: 'ติดดาว {s}', stUnstar: 'เอาดาวออก {s}', stListen: 'ฟัง {s}',
       stUnstarAsk: 'เอาดาวออกจาก {s}? การ์ดท่องและประวัติทบทวนของมาตรานี้จะถูกลบ', stUnstarOk: 'เอาดาวออก',
       stStarred: 'ติดดาวแล้ว — เพิ่มการ์ด {n} ใบ', stUnstarred: 'เอาดาวออกแล้ว',
-      figPick: 'เลือกรูป', figText: 'ข้อความในภาพ', figChange: 'เปลี่ยนรูป', figRemove: 'เอารูปออก', figTitle: 'เลือกรูปจากคลังสร้างภาพ', figNone: 'ยังไม่มีรูปในคลังสร้างภาพ',
+      figPick: 'เลือกรูป', figText: 'ตาราง/แผนภูมิ', figChange: 'เปลี่ยนรูป', figRemove: 'เอารูปออก', figTitle: 'เลือกรูปจากคลังสร้างภาพ', figNone: 'ยังไม่มีรูปในคลังสร้างภาพ',
       lcLoading: 'กำลังโหลดเนื้อหา…', lcOff: 'เนื้อหาวิชานี้เปิดได้บนเว็บหลังเข้าสู่ระบบ', lcNone: 'ยังไม่มีเนื้อหาวิชานี้ในพื้นที่ส่วนตัว',
       lcError: 'โหลดเนื้อหาไม่สำเร็จ', lcRetry: 'ลองใหม่', lcSummary: 'สรุปทบทวน',
       noLesson: 'ยังไม่มีเนื้อหาสรุปสำหรับวิชานี้ครับ — จะทยอยเพิ่มทีละวิชาในเวอร์ชันถัดๆ ไป ระหว่างนี้ใช้สมุดโน้ตด้านล่างจดสรุปเองไปพลางก่อนได้',
@@ -298,7 +298,7 @@
       stMore: 'Show more ({n})', stStar: 'Star {s}', stUnstar: 'Unstar {s}', stListen: 'Listen to {s}',
       stUnstarAsk: 'Unstar section {n}? Its memorisation cards and review history will be deleted.', stUnstarOk: 'Unstar',
       stStarred: 'Starred — added {n} cards', stUnstarred: 'Unstarred',
-      figPick: 'Choose image', figText: 'Text in this image', figChange: 'Change image', figRemove: 'Remove image', figTitle: 'Choose an image from the image library', figNone: 'No images in the library yet',
+      figPick: 'Choose image', figText: 'Table / diagram', figChange: 'Change image', figRemove: 'Remove image', figTitle: 'Choose an image from the image library', figNone: 'No images in the library yet',
       lcLoading: 'Loading content…', lcOff: 'Content for this subject opens on the signed-in site', lcNone: 'No content for this subject in private storage yet',
       lcError: 'Could not load the content', lcRetry: 'Try again', lcSummary: 'Review summary',
       noLesson: 'No summary content for this subject yet — more will be added over time. Meanwhile, use the notebook below to write your own summary.',
@@ -616,38 +616,34 @@
     }
     return pick ? '<div class="lfig-slot"><button type="button" class="btn sm" data-figpick="' + k + '">' + icon('image') + ' ' + esc(T('figPick')) + (cap ? ' — ' + cap : '') + '</button></div>' : '';
   }
-  /* ภาพตาราง/แผนภูมิที่มากับเนื้อหาวิชา (course.figs { key: id ไฟล์ gzip ของ data URI ใน R2 ns law }) — ผู้ใช้ผูกรูปเองแล้วใช้รูปของผู้ใช้
-     ข้อความในภาพ (บรรทัดระหว่าง @image … @endimage) พับไว้ใต้ภาพ · ไม่มีภาพ = ข้อความธรรมดา · img โหลดตอนเข้า DOM (figHydrate) */
-  function courseFigId(subjectId, key) {
+  /* ตาราง/แผนภูมิของเนื้อหาวิชา (course.figs[key] = โครง { w, h, p: [[d, fill, stroke, sw]], r: [[x, y, size, bold, w, text]] } จาก PDF ผ่าน LawCalc.cleanCourse)
+     วาดใหม่เป็น SVG ด้วยสี/ฟอนต์ของธีม (ไม่ใช่รูปจากเอกสาร) · ผู้ใช้ผูกรูปเองแล้วใช้รูปของผู้ใช้ · ไม่มีโครง = ข้อความในภาพเป็นข้อความธรรมดา
+     ข้อความระหว่าง @image … @endimage อยู่ใน SVG แล้ว จึงไม่แสดงซ้ำ (เสียงอ่าน/ค้นหายังใช้จาก FIG.strip) */
+  function courseFig(subjectId, key) {
     var e = LESSON_CONTENT[subjectId];
-    return e && e.figs && Object.prototype.hasOwnProperty.call(e.figs, key) ? e.figs[key] : '';
+    return e && e.figs && Object.prototype.hasOwnProperty.call(e.figs, key) ? e.figs[key] : null;
+  }
+  var VEC_CLS = { s: 'f-s', a: 'f-a', k: 'f-k' }, VEC_LINE = { k: 's-k', l: 's-l' };
+  function vecHtml(f, caption) {
+    var svg = f.p.map(function (p) {
+      var c = [VEC_CLS[p[1]] || '', VEC_LINE[p[2]] || ''].join(' ').trim();
+      return '<path d="' + p[0] + '"' + (c ? ' class="' + c + '"' : '') + (p[2] ? ' stroke-width="' + p[3] + '"' : '') + '/>';
+    }).join('') + f.r.map(function (r) {
+      return '<text x="' + r[0] + '" y="' + r[1] + '" font-size="' + Math.round(r[2] * 0.82 * 10) / 10 + '"' + (r[3] ? ' font-weight="700"' : '') +
+        (r[4] > 4 ? ' textLength="' + r[4] + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(r[5]) + '</text>';
+    }).join('');
+    return '<figure class="lfig lvec"><div class="lvec-wrap"><svg viewBox="0 0 ' + f.w + ' ' + f.h + '" style="min-width:' + Math.round(f.w * 0.82) + 'px"' +
+      ' role="img" aria-label="' + esc(caption || T('figText')) + '">' + svg + '</svg></div></figure>';
   }
   function figuresHtml(subjectId, md) {
     var map = figMap();
     return FIG.split(md).map(function (seg) {
       if (seg.type === 'md') return mdToHtml(seg.text);
-      var alt = seg.alt || '', cid = !FIG.clean(map[FIG.mapKey(subjectId, seg.key)]) && courseFigId(subjectId, seg.key);
-      if (cid) {
-        return '<figure class="lfig lfig-doc"><img data-lawfig="' + esc(cid) + '" alt="' + esc(seg.caption) + '"></figure>' +
-          (alt ? '<details class="lfig-txt"><summary>' + esc(T('figText')) + '</summary>' + mdToHtml(alt) + '</details>' : '');
-      }
+      var alt = seg.alt || '', vf = !FIG.clean(map[FIG.mapKey(subjectId, seg.key)]) && courseFig(subjectId, seg.key);
+      if (vf) return vecHtml(vf, seg.caption);
       return figSlotHtml(map, subjectId, seg.key, seg.caption) + (alt ? mdToHtml(alt) : '');
     }).join('');
   }
-  var figData = {};
-  function figHydrate(root) {
-    if (!window.TanotLawContent || !root.querySelectorAll) return;
-    Array.prototype.forEach.call(root.querySelectorAll('img[data-lawfig]:not([src])'), function (img) {
-      var id = img.getAttribute('data-lawfig');
-      img.src = 'data:,'; // กันโหลดซ้ำระหว่างรอ
-      (figData[id] = figData[id] || TanotLawContent.text(id)).then(function (t) {
-        if (/^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(t)) img.src = t; else img.closest('figure').hidden = true;
-      }, function () { delete figData[id]; img.closest('figure').hidden = true; });
-    });
-  }
-  if (window.MutationObserver) new MutationObserver(function (ms) {
-    ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) figHydrate(n.matches && n.matches('img[data-lawfig]') ? n.parentNode : n); }); });
-  }).observe(document.documentElement, { childList: true, subtree: true });
   function figBind(subjectId, key, ref) {
     TanotData.update(FIG_KEY, function (m) {
       m = m && typeof m === 'object' ? m : {};

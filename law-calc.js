@@ -564,10 +564,20 @@
       seen[w.id] = 1;
       return { id: w.id, group: str(w.group), title: w.title, facts: w.facts, tasks: tasks };
     }).filter(Boolean);
-    // ภาพตาราง/แผนภูมิของวิชา (upload.mjs): { key (ตรง @image ในเนื้อหา): id ไฟล์ gzip ของ data URI ใน R2 ns law }
+    // ตาราง/แผนภูมิของวิชา: { key (ตรง @image ในเนื้อหา): { w, h, p: [[d, fill, stroke, sw]], r: [[x, y, size, bold, w, text]] } }
+    // หน้าเว็บวาดเป็น SVG — d ต้องเป็นคำสั่ง M/L/C/Z กับตัวเลขเท่านั้น (ใส่ลง attribute ตรงๆ) · สี = รหัสในชุดที่กำหนด · ผิดรูปแบบ = ทิ้งทั้งภาพ
     var figs = {};
+    var num = function (v) { return typeof v === 'number' && isFinite(v) && v >= -100 && v <= 5000; };
     if (raw.figs && typeof raw.figs === 'object' && !Array.isArray(raw.figs)) Object.keys(raw.figs).forEach(function (k) {
-      if (/^[a-z0-9_-]{1,40}$/.test(k) && FILE_ID_RE.test(str(raw.figs[k]))) figs[k] = raw.figs[k];
+      var f = raw.figs[k];
+      if (!/^[a-z0-9_-]{1,40}$/.test(k) || !f || typeof f !== 'object' || !num(f.w) || !num(f.h) || !Array.isArray(f.p) || !Array.isArray(f.r)) return;
+      var okP = f.p.every(function (p) {
+        return Array.isArray(p) && typeof p[0] === 'string' && /^[MLCZ0-9. -]{1,20000}$/.test(p[0]) && /^[sak]?$/.test(str(p[1])) && /^[kl]?$/.test(str(p[2])) && num(p[3]);
+      });
+      var okR = f.r.every(function (r) {
+        return Array.isArray(r) && num(r[0]) && num(r[1]) && num(r[2]) && (r[3] === 0 || r[3] === 1) && num(r[4]) && str(r[5]) && r[5].length <= 500;
+      });
+      if (okP && okR) figs[k] = { w: f.w, h: f.h, p: f.p.map(function (p) { return [p[0], str(p[1]), str(p[2]), p[3]]; }), r: f.r.map(function (r) { return r.slice(0, 6); }) };
     });
     return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs };
   }

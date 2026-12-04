@@ -60,10 +60,17 @@ details.lesson > summary button{flex-shrink:0}
 .lfig figcaption{margin-top:6px;font-size:.85rem;color:var(--ome-text-2)}
 .lfig-act{margin-top:6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .lfig-slot{margin:10px 0}
-/* ภาพตาราง/แผนภูมิจากเอกสารวิชา (ภาพพื้นขาวในตัว) + ข้อความในภาพพับไว้ */
-.lfig-doc img{border-radius:var(--ome-radius-sm);min-height:40px}
-.lfig-txt{margin:-6px 0 14px;font-size:.92em}
-.lfig-txt > summary{cursor:pointer;color:var(--ome-text-2);min-height:40px;display:flex;align-items:center}
+/* ตาราง/แผนภูมิของเนื้อหาวิชา วาดใหม่เป็น SVG ด้วย token ของธีม (classroom-law.js vecHtml) · เลื่อนแนวนอนได้เมื่อจอแคบ */
+.lvec{margin:14px 0;text-align:left}
+.lvec-wrap{overflow-x:auto}
+.lvec svg{display:block;width:100%;height:auto;font-family:var(--ome-f);overflow:visible}
+.lvec text{fill:var(--ome-text-1)}
+.lvec path{fill:none}
+.lvec path.f-s{fill:var(--ome-surface-2)}
+.lvec path.f-a{fill:var(--ome-accent-soft)}
+.lvec path.f-k{fill:var(--ome-text-2)}
+.lvec path.s-k{stroke:var(--ome-text-2)}
+.lvec path.s-l{stroke:var(--ome-border-strong)}
 /* เส้นเว้นให้เขียน (บรรทัดจุดในเอกสาร) */
 .write-line{height:1.9em;border-bottom:1px dashed var(--ome-border-strong)}
 .lfig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}

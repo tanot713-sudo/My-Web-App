@@ -61,29 +61,10 @@ for (const m of manifest) {
 // ชุดวิชา: <build>/course/<sid>.<summary|full>.json (เช่น nitikam.summary.json จาก export-nitikam.mjs)
 const courses = {};
 const cdir = path.join(BUILD, 'course');
-// ภาพตาราง/แผนภูมิของวิชา: <build>/course/<sid>.figs/<key>.webp → ไฟล์ gzip ของ data URI (ns law รับเฉพาะ gzip) · id ใส่ใน course.figs { key: id }
-const figsOf = {};
-for (const d of fs.existsSync(cdir) ? fs.readdirSync(cdir).sort() : []) {
-  const m = /^([a-z][a-z0-9-]{0,31})\.figs$/.exec(d);
-  if (!m || !fs.statSync(path.join(cdir, d)).isDirectory()) continue;
-  const map = figsOf[m[1]] = {};
-  for (const f of fs.readdirSync(path.join(cdir, d)).sort()) {
-    const k = /^([a-z0-9_-]{1,40})\.(webp|png|jpe?g)$/.exec(f);
-    if (!k) continue;
-    const mime = 'image/' + (k[2] === 'jpg' ? 'jpeg' : k[2]);
-    const gz = zlib.gzipSync(Buffer.from('data:' + mime + ';base64,' + fs.readFileSync(path.join(cdir, d, f)).toString('base64')), { level: 9 });
-    const key = 'fig:' + sha(gz);
-    if (!state.files[key]) { state.files[key] = await put('fig:' + m[1] + ':' + k[1], k[1] + '.txt.gz', gz); sent++; bytes += gz.length; }
-    else skipped++;
-    map[k[1]] = state.files[key];
-  }
-}
 for (const f of fs.existsSync(cdir) ? fs.readdirSync(cdir).sort() : []) {
   const m = /^([a-z][a-z0-9-]{0,31})\.(summary|full)\.json$/.exec(f);
   if (!m) continue;
-  let body = fs.readFileSync(path.join(cdir, f));
-  if (figsOf[m[1]] && Object.keys(figsOf[m[1]]).length) body = Buffer.from(JSON.stringify({ ...JSON.parse(body.toString('utf8')), figs: figsOf[m[1]] }));
-  const gz = zlib.gzipSync(body, { level: 9 });
+  const gz = zlib.gzipSync(fs.readFileSync(path.join(cdir, f)), { level: 9 });
   const key = 'course:' + sha(gz);
   if (!state.files[key]) { state.files[key] = await put('course:' + m[1] + ':' + m[2], f + '.gz', gz); sent++; bytes += gz.length; }
   else skipped++;
@@ -124,7 +105,7 @@ save();
 
 let pruned = 0;
 if (args.prune) {
-  const live = new Set([indexId, ...Object.values(ids), ...Object.values(figsOf).flatMap((m) => Object.values(m)), ...Object.values(courses).flatMap((c) => Object.values(c)), ...lessonIds, ...Object.values(outlines)]);
+  const live = new Set([indexId, ...Object.values(ids), ...Object.values(courses).flatMap((c) => Object.values(c)), ...lessonIds, ...Object.values(outlines)]);
   for (const [k, id] of Object.entries(state.files)) if (!live.has(id) && await del(id)) { delete state.files[k]; pruned++; }
   for (const id of state.oldIndex || []) if (id !== indexId) await del(id);
   state.oldIndex = [];

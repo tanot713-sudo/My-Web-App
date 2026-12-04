@@ -169,29 +169,40 @@ test('หน้า: บทสรุปวิชา → โหมดอ่าน�
   expect(errors).toEqual([]);
 });
 
-// ── ภาพตาราง/แผนภูมิที่มากับเนื้อหาวิชา (course.figs → ไฟล์ข้อความ data URI ใน R2 ns law) + เส้นเว้นให้เขียน
-test('หน้า: ภาพจากเนื้อหาวิชาแสดงเอง + ข้อความในภาพพับไว้ + เส้นจุด = เส้นเว้นให้เขียน', async ({ page }) => {
-  const DATA = 'data:image/png;base64,' + PNG.toString('base64');
+// ── ตาราง/แผนภูมิของเนื้อหาวิชา (course.figs = โครงเวกเตอร์) วาดใหม่เป็น SVG ด้วยธีม + เส้นเว้นให้เขียน
+test('cleanCourse: figs รับเฉพาะโครงที่ถูกรูปแบบ (d มีแต่ M/L/C/Z ตัวเลข) ไม่งั้นทิ้งทั้งภาพ', () => {
+  const L = require('../law-calc.js');
+  const ok = { w: 100, h: 50, p: [['M1 1L99 1L99 49Z', 's', 'l', 0.75]], r: [[4, 20, 16, 1, 40, 'หัวตาราง']] };
+  const c = L.cleanCourse({ v: 1, subject: 'x', lesson: { parts: [] }, figs: {
+    t1: ok, evil: { w: 1, h: 1, p: [['M0 0"/><script>', '', '', 1]], r: [] }, badcol: { w: 1, h: 1, p: [['M0 0', 'red', '', 1]], r: [] },
+    badtxt: { w: 1, h: 1, p: [], r: [[0, 0, 1, 2, 0, 'x']] }, 'Bad Key': ok } }, 'x');
+  expect(Object.keys(c.figs)).toEqual(['t1']);
+  expect(c.figs.t1).toEqual(ok);
+});
+test('หน้า: ตาราง/แผนภูมิวาดเป็น SVG ด้วยธีม (ไม่ใช่รูป) + ข้อความในภาพไม่ซ้ำ + เส้นจุด = เส้นเว้นให้เขียน', async ({ page }) => {
   const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { nitikam: { full: 'crsF0001' } }, subjects: [] };
-  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [], figs: { 'tb-1': 'figT0001', bad: '../x' },
-    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: 'ก่อนภาพ\n\n@image tb-1\n\nแถวในตาราง\n\n@endimage\n\nหลังภาพ\n\n........................\n\n@image none-1\n\nข้อความภาพที่ไม่มีไฟล์\n\n@endimage' }] } };
-  const files = { idx00001: idx, crsF0001: JSON.stringify(crs), figT0001: DATA };
+  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'tb-1': { w: 200, h: 60, p: [['M2 2L198 2L198 30L2 30Z', 's', 'l', 0.75], ['M2 30L198 30', '', 'k', 1]], r: [[10, 20, 16, 1, 60, 'หัวตาราง'], [10, 50, 16, 0, 60, 'แถวในตาราง']] } },
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: ['ก่อนภาพ', '@image tb-1', 'หัวตาราง', 'แถวในตาราง', '@endimage', 'หลังภาพ', '........................',
+      '@image none-1', 'ข้อความภาพที่ไม่มีโครง', '@endimage'].join('\n\n') }] } };
+  const files = { idx00001: idx, crsF0001: crs };
   await page.route('**/api/files**', (r) => {
     const u = new URL(r.request().url());
     if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
     const f = files[u.searchParams.get('id')];
-    return f ? r.fulfill({ status: 200, contentType: 'text/plain', body: typeof f === 'string' ? f : JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
   });
   await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
   await page.goto('/classroom-law.html#course-nitikam');
   await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
-  const img = page.locator('#lsText figure.lfig-doc img');
-  await expect(img).toHaveCount(1);
-  await expect(img).toHaveAttribute('src', DATA);
-  await expect(page.locator('#lsText details.lfig-txt summary')).toHaveText('ข้อความในภาพ');
-  await expect(page.locator('#lsText details.lfig-txt')).not.toHaveAttribute('open', '');
-  await expect(page.locator('#lsText details.lfig-txt')).toContainText('แถวในตาราง');
-  await expect(page.locator('#lsText')).toContainText('ข้อความภาพที่ไม่มีไฟล์'); // ไม่มีไฟล์ภาพ = ข้อความธรรมดา
+  const svg = page.locator('#lsText figure.lvec svg');
+  await expect(svg).toHaveCount(1);
+  await expect(svg.locator('text')).toHaveText(['หัวตาราง', 'แถวในตาราง']);
+  await expect(svg.locator('path.f-s')).toHaveCount(1);
+  expect(await page.locator('#lsText img').count()).toBe(0);
+  const txt = await page.locator('#lsText').innerText();
+  expect(txt.split('แถวในตาราง').length - 1).toBe(1); // ข้อความในภาพไม่แสดงซ้ำนอก SVG
+  await expect(page.locator('#lsText')).toContainText('ข้อความภาพที่ไม่มีโครง'); // ไม่มีโครง = ข้อความธรรมดา
   await expect(page.locator('#lsText .write-line')).toHaveCount(1);
-  expect(await page.locator('#lsText').innerText()).not.toMatch(/@image|@endimage|\.{10}/);
+  expect(txt).not.toMatch(/@image|@endimage|\.{10}/);
 });
