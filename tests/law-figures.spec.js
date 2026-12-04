@@ -415,3 +415,56 @@ test('ว่าความ: ไม่มีบทเรียน → เปิ�
   await page.fill('#clWriteArea textarea', 'ร่างของฉัน');
   await expect.poll(() => page.evaluate(() => (TanotData.read('tanot:law:writedraft', {}) || {})['wakwam|tanai-crim-1|0'])).toBe('ร่างของฉัน');
 });
+
+// ── วิ.แพ่ง (แถว 9g8): เปลี่ยนจากฉบับสรุปเป็นเนื้อหาเต็ม id เดิม — กลุ่มตามขอบเขตสอบ, แผนภูมิ SVG, สอบเขียน (ธงคำตอบ), ตัวบท ป.วิ.พ./พระธรรมนูญ/ป.พ.พ.
+//   ตำแหน่งอ่านค้างของฉบับสรุปเดิม (ชื่อหัวข้อที่ไม่มีแล้ว + เลขหัวข้อในเครื่อง) ต้องไม่พาไปหัวข้ออื่นของชุดใหม่ → เริ่มหัวข้อแรก
+test('วิ.แพ่ง: เนื้อหาเต็มแทนฉบับสรุป · กลุ่มตามขอบเขตสอบ · แผนภูมิ SVG · สอบเขียน · ตำแหน่งอ่านเดิมไม่ชี้ผิด', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { vipaeng: { full: 'crsP0002' } }, subjects: [] };
+  const crs = { v: 1, subject: 'vipaeng', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'fp-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75]], r: [[10, 20, 16, 0, 60, 'เขตศาล']] } },
+    write: [{ id: 'vp-1', group: 'โจทย์พร้อมธงคำตอบ', title: 'เขตอำนาจศาลสมมุติ', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: 'ธงคำตอบ', answer: 'ธงสมมุติ' }] }],
+    lesson: { groups: [{ label: 'ภาค 1 ลักษณะ 1–4 บททั่วไป (มาตรา 1–83 อัฏฐ)', count: 2 }, { label: 'พระธรรมนูญศาลยุติธรรม และวิธีพิจารณาคดีเยาวชนและครอบครัว', count: 1 }], parts: [
+      { title: 'เนติ ภาค 1 ครั้งที่ 1: ๑. เขตอำนาจศาล', md: 'มาตรา ๔ ข้อความสมมุติ' },
+      { title: 'ภาคบัณฑิต 2569: เขตอำนาจศาล: มาตรา 4 ตรี', md: ['ก่อนภาพ', '@image fp-1', 'เขตศาล', '@endimage', 'หลังภาพ'].join('\n\n') },
+      { title: 'ภาคบัณฑิต 2569: พระธรรมนูญศาลยุติธรรม: ส่วนที่ 1', md: 'ระบบศาล' }] } };
+  const files = { idx00001: idx, crsP0002: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => {
+    window.TANOT_FILES = { enabled: true };
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ome:lang', 'th');
+    // ฉบับสรุปเดิม: อ่านค้างที่ "หัวข้อ 3" (ไม่มีในชุดใหม่) และเลขหัวข้อในเครื่อง = 2
+    localStorage.setItem('tanot:law:pos', JSON.stringify({ vipaeng: { part: 'หัวข้อ 3: คู่ความ (ฉบับสรุปเดิม)', frac: 0.4, label: 'หัวข้อ 3', at: Date.now() - 1000 } }));
+    localStorage.setItem('tanot:law:ui', JSON.stringify({ course: { vipaeng: 2 } }));
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="vipaeng"]');
+  await expect(card).toContainText('วิ.แพ่ง');
+  await expect(card.locator('[data-cont]')).toHaveText('เริ่มอ่าน');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-vipaeng$/);
+  await expect(page.locator('#lsTitle')).toHaveText('เนติ ภาค 1 ครั้งที่ 1: ๑. เขตอำนาจศาล');
+  await page.click('#lrBack');
+  await expect(page.locator('#clSubjFull')).toBeHidden();
+  for (const g of ['ภาค 1 ลักษณะ 1–4 บททั่วไป (มาตรา 1–83 อัฏฐ)', 'พระธรรมนูญศาลยุติธรรม']) await expect(page.locator('#clLessonBody')).toContainText(g);
+  await expect(page.locator('#clLessonKind')).toBeHidden();
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(1).click();
+  await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['เขตศาล']);
+  await page.click('#lrBack');
+  await page.goto('/classroom-law.html#course-vipaeng/exam');
+  await expect(page.locator('#clWriteSel option')).toHaveText(['เขตอำนาจศาลสมมุติ']);
+  await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
+  await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+  await page.locator('#clSubjTabs .tab[data-tab="statutes"]').click();
+  await expect(page.locator('#stPack')).toHaveValue('pvp');
+  expect(await page.locator('#stPack option').evaluateAll((o) => o.map((x) => x.value))).toEqual(expect.arrayContaining(['pvp', 'court', 'ppk']));
+  expect(errors).toEqual([]);
+});
