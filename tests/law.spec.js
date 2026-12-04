@@ -1095,7 +1095,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     expect(await page.locator('#clHbPanel .clhb-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(['#home', 'review.html#law', '#docs', '#settings']);
     await expect(page.locator('#clSubjectNav, #viewDashboard, #clStatRow')).toHaveCount(0);
     await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
-    await expect(page.locator('.cl-subj')).toHaveCount(5); // + วิชาพยาน (แถว 9g6)
+    await expect(page.locator('.cl-subj')).toHaveCount(6); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7)
     const n = page.locator('.cl-subj[data-sid="nitikam"]');
     await expect(n.locator('.meter-row .v')).toHaveText('1/2 · 50%');
     await expect(n.locator('[data-cont]')).toHaveText('อ่านต่อ');
@@ -1107,6 +1107,8 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     await expect(page.locator('.cl-subj[data-sid="tanai"] [data-cont]')).toHaveCount(0);
     await expect(page.locator('.cl-subj[data-sid="phayan"]')).toContainText('พยาน');
     await expect(page.locator('.cl-subj[data-sid="phayan"] [data-cont]')).toHaveCount(0);
+    await expect(page.locator('.cl-subj[data-sid="viaya"]')).toContainText('วิ.อาญา');
+    await expect(page.locator('.cl-subj[data-sid="viaya"] [data-cont]')).toHaveCount(0);
     await n.locator('[data-cont]').click();
     await expect(page).toHaveURL(/#course-nitikam$/);
     await expect(page.locator('#viewLessons')).toBeVisible();

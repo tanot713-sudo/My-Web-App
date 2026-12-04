@@ -296,3 +296,44 @@ test('วิชาพยาน: การ์ดหน้าแรก · บท�
   await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
   await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
 });
+
+// ── วิ.อาญา (แถว 9g7): วิชาเนื้อหาเต็มวิชาที่สาม — การ์ดหน้าแรก, บทเรียน 5 กลุ่ม, แผนภูมิ SVG, ย่อหน้าเลขฎีกาตัวหนา, สอบเขียนหลายข้อย่อย, ตัวบท ป.วิ.อ./ป.อ./พระธรรมนูญ
+test('วิ.อาญา: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · แผนภูมิ SVG · สอบเขียน (ก)(ข) · ตัวบท ป.วิ.อ./ป.อ./พระธรรมนูญ', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { viaya: { full: 'crsV0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'viaya', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'fv-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75], ['M98 16L150 16', '', 'k', 1]], r: [[10, 20, 16, 0, 60, 'สอบสวน'], [110, 20, 16, 1, 60, 'ฟ้อง']] } },
+    write: [
+      { id: 'nb-1', group: 'ข้อสอบเนติบัณฑิต', title: 'สมัยสมมุติ อำนาจสอบสวน', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: '(ก)', answer: 'คำตอบ ก' }, { title: '(ข)', answer: 'คำตอบ ข' }] },
+      { id: 'ex-1', group: 'ตัวอย่างข้อสอบในเอกสารประกอบ', title: 'ข้อ 1 การถอนฟ้อง', facts: 'โจทย์ที่สอง', tasks: [{ title: 'ธงคำตอบ', answer: 'ธงสมมุติ' }] }],
+    lesson: { groups: [{ label: 'ภาค 1-2', count: 1 }, { label: 'ภาค 3-4', count: 1 }, { label: 'สรุป', count: 1 }], parts: [
+      { title: 'ภาค 1-2 ครั้งที่ 1: การสอบสวน', md: '### หัวข้อย่อย\n\n**คำพิพากษาฎีกาที่ ๑/๒๕๖๘** ข้อความสมมุติ' },
+      { title: 'ภาค 3-4 ครั้งที่ 1: แผนผัง', md: ['ก่อนภาพ', '@image fv-1', 'สอบสวน ฟ้อง', '@endimage', 'หลังภาพ'].join('\n\n') },
+      { title: 'สรุป วิ.อาญา: ทบทวน', md: 'เนื้อหาสรุป' }] } };
+  const files = { idx00001: idx, crsV0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="viaya"]');
+  await expect(card).toContainText('วิ.อาญา');
+  await expect(card.locator('[data-cont]')).toHaveText('เริ่มอ่าน');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-viaya$/);
+  await expect(page.locator('#lsTitle')).toHaveText('ภาค 1-2 ครั้งที่ 1: การสอบสวน');
+  await expect(page.locator('#lsText strong').first()).toHaveText('คำพิพากษาฎีกาที่ ๑/๒๕๖๘');
+  await page.click('#lrBack');
+  for (const g of ['ภาค 1-2', 'ภาค 3-4', 'สรุป']) await expect(page.locator('#clLessonBody')).toContainText(g);
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(1).click();
+  await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['สอบสวน', 'ฟ้อง']);
+  expect(await page.locator('#lsText img').count()).toBe(0);
+  await page.click('#lrBack');
+  await page.goto('/classroom-law.html#course-viaya/exam');
+  await expect(page.locator('#clWriteCard')).toBeVisible();
+  await expect(page.locator('#clWriteSel option')).toHaveText(['สมัยสมมุติ อำนาจสอบสวน', 'ข้อ 1 การถอนฟ้อง']);
+  await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
+  await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+});
