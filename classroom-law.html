@@ -531,6 +531,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
   <div class="card" id="clLessonCard" data-tab="lesson" style="display:none">
     <div class="lhd-row"><h2 data-i18n="cl.lessonSum">สรุปเนื้อหาบทเรียน</h2><span class="badge" id="clLessonKind" hidden data-i18n="cl.lcSummary">สรุปทบทวน</span>
       <button class="btn sm" id="clExportPdf" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg> <span data-i18n="cl.exportPdf">Export PDF ทั้งวิชา</span></button>
+      <button class="btn sm ghost" id="clInkClearAll" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-eraser"/></svg> <span data-i18n="cl.inkClearAll">ล้างลายมือทั้งวิชา</span></button>
       <button class="btn sm" id="clLsFull" type="button" hidden data-i18n="cl.lsFull">บทเรียนเต็ม</button></div>
     <p class="mini" id="clExportPdfStatus"></p>
     <div id="clLessonBody"></div>
@@ -752,6 +753,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button type="button" data-inkc="0"><span class="lr-sw" data-c="0" aria-hidden="true"></span></button><button type="button" data-inkc="1"><span class="lr-sw" data-c="1" aria-hidden="true"></span></button><button type="button" data-inkc="2"><span class="lr-sw" data-c="2" aria-hidden="true"></span></button>
     </div>
     <button class="btn icon" id="lrInkUndo" type="button" aria-label="เลิกทำ" data-i18n-attr="aria-label:cl.lrUndo"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg></button>
+    <button class="btn icon" id="lrInkClear" type="button" aria-label="ล้างลายมือหน้านี้" title="ล้างลายมือหน้านี้" data-i18n-attr="aria-label:cl.lrInkClear,title:cl.lrInkClear"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button>
     <button class="btn primary sm" id="lrInkDone" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-check"/></svg> <span data-i18n="cl.lrDone">เสร็จ</span></button>
   </div>
   <dialog class="dialog lr-drawer" id="lrTocDlg" aria-labelledby="lrTocHd">

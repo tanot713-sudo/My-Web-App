@@ -35,7 +35,7 @@
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
       lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
       lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
-      lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก',
+      lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrInkClear: 'ล้างลายมือหน้านี้', lrInkClearAsk: 'ลบลายมือ {n} เส้นในหัวข้อนี้? (กดเลิกทำได้)', lrInkClearOk: 'ล้าง', inkClearAll: 'ล้างลายมือทั้งวิชา', inkClearAllAsk: 'ลบลายมือทั้งหมด {n} เส้นของวิชา {s}? กู้คืนไม่ได้', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก',
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
       lrRange: 'ช่วง', lrGrowS: 'ขยายต้น', lrShrinkS: 'หดต้น', lrShrinkE: 'หดท้าย', lrGrowE: 'ขยายท้าย', lrDel: 'ลบไฮไลต์', lrDeleted: 'ลบไฮไลต์แล้ว', lrUndo: 'เลิกทำ',
       lrMkCard: 'ทำเป็นการ์ดทบทวน', lrMkCarded: 'มีการ์ดทบทวนแล้ว', lrMkCardDel: 'เอาการ์ดนี้ออก? การ์ดทบทวนไปแล้ว {n} ครั้ง', lrMkCardRm: 'เอาการ์ดออก',
@@ -283,7 +283,7 @@
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
       lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
       lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
-      lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text',
+      lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrInkClear: 'Clear handwriting on this page', lrInkClearAsk: 'Delete {n} handwriting strokes in this topic? (Undo works)', lrInkClearOk: 'Clear', inkClearAll: 'Clear handwriting in this subject', inkClearAllAsk: 'Delete all {n} handwriting strokes in {s}? This cannot be undone.', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text',
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
       lrRange: 'Range', lrGrowS: 'Extend start', lrShrinkS: 'Shrink start', lrShrinkE: 'Shrink end', lrGrowE: 'Extend end', lrDel: 'Delete highlight', lrDeleted: 'Highlight deleted', lrUndo: 'Undo',
       lrMkCard: 'Make a review card', lrMkCarded: 'Review card made', lrMkCardDel: 'Remove this card? It has been reviewed {n} times', lrMkCardRm: 'Remove card',
@@ -3449,7 +3449,7 @@
     $('lrPen').setAttribute('aria-pressed', String(lr.ink));
     $('lrInkBar').hidden = !lr.ink;
     lr.stroke = null;
-    if (lr.ink) { lrClearSel(); v.classList.remove('lr-hide'); lrInkBarSync(); } else lr.undo = [];
+    if (lr.ink) { lrClearSel(); v.classList.remove('lr-hide'); lrInkBarSync(); } else { lr.undo = []; inkClearAllSync(); }
   }
   function lrInkBarSync() {
     var t = lrInkTool(), c = lrInkColor(t);
@@ -3462,6 +3462,40 @@
       b.querySelector('.lr-sw').classList.toggle('pen', t !== 'mk');
     });
     $('lrInkUndo').disabled = !lr.undo.length;
+    $('lrInkClear').disabled = !lrPageInks().length;
+  }
+  // ลายมือของหัวข้อที่เปิดอยู่ (เส้นปากกา — ไฮไลต์เป็นของ S4 ไม่ล้างที่นี่)
+  function lrPageInks() {
+    if (!lr.mode) return [];
+    var sid = lrReadKey(), part = lrPartKey();
+    return readInks().filter(function (k) { return k.sid === sid && k.part === part; });
+  }
+  function lrInkClearPage() {
+    var ks = lrPageInks();
+    if (!ks.length) return;
+    window.tanotConfirm(T('lrInkClearAsk', { n: ks.length }), { danger: true, okLabel: T('lrInkClearOk') }).then(function (ok) {
+      if (!ok) return;
+      var ids = ks.map(function (k) { return k.id; });
+      TanotData.update(INK_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && ids.indexOf(x.id) >= 0); }); });
+      lr.undo.push({ t: 'inks', ks: ks });
+      lrInkPaint(); lrInkBarSync();
+    });
+  }
+  // ล้างลายมือทั้งวิชา (หน้าวิชา): บทสรุปของวิชา (sid = id วิชา) + บทเรียนเต็ม ('ls:<ชื่อวิชา>')
+  function subjInks(s) {
+    var sids = [s.id, 'ls:' + subjLsName(s)];
+    return readInks().filter(function (k) { return sids.indexOf(k.sid) >= 0; });
+  }
+  function inkClearAllSync() { var b = $('clInkClearAll'); if (b) b.hidden = !(route.subject && subjInks(route.subject).length); }
+  function inkClearAll() {
+    var s = route.subject, ks = s ? subjInks(s) : [];
+    if (!ks.length) return;
+    window.tanotConfirm(T('inkClearAllAsk', { n: ks.length, s: s.label }), { danger: true, okLabel: T('lrInkClearOk') }).then(function (ok) {
+      if (!ok) return;
+      var ids = ks.map(function (k) { return k.id; });
+      TanotData.update(INK_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && ids.indexOf(x.id) >= 0); }); });
+      inkClearAllSync();
+    });
   }
   function lrLocal(e) { var br = $('lsBody').getBoundingClientRect(); return [e.clientX - br.left, e.clientY - br.top]; }
   function lrInkDown(e) {
@@ -3560,7 +3594,8 @@
   function lrInkUndo() {
     var u = lr.undo.pop();
     if (!u) return;
-    if (u.t === 'ink') TanotData.update(INK_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && x.id === u.id); }); });
+    if (u.t === 'inks') TanotData.update(INK_KEY, function (a) { var ids = u.ks.map(function (k) { return k.id; }); return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && ids.indexOf(x.id) >= 0); }).concat(u.ks); });
+    else if (u.t === 'ink') TanotData.update(INK_KEY, function (a) { return (Array.isArray(a) ? a : []).filter(function (x) { return !(x && x.id === u.id); }); });
     else if (u.t === 'unink') TanotData.update(INK_KEY, function (a) { a = (Array.isArray(a) ? a : []).filter(function (x) { return !(x && x.id === u.k.id); }); a.push(u.k); return a; });
     else if (u.t === 'hl') TanotData.update(MARKS_KEY, function (a) {
       var ids = u.before.map(function (m) { return m.id; }).concat(u.id);
@@ -3992,6 +4027,8 @@
     $('lrPen').addEventListener('click', function () { lrInkSet(!lr.ink); });
     $('lrInkDone').addEventListener('click', function () { lrInkSet(false); });
     $('lrInkUndo').addEventListener('click', lrInkUndo);
+    $('lrInkClear').addEventListener('click', lrInkClearPage);
+    $('clInkClearAll').addEventListener('click', inkClearAll);
     Array.prototype.forEach.call(document.querySelectorAll('#lrInkBar [data-ink]'), function (b) {
       b.addEventListener('click', function () { rdSave({ it: b.getAttribute('data-ink') }); lrInkBarSync(); });
     });
@@ -4254,6 +4291,7 @@
     $('viewStatutes').style.display = t === 'statutes' ? '' : 'none';
     if (t === 'statutes' && was !== 'statutes') { stForSubject(s); renderMemo(); stStart(); }
     if (t === 'lesson' && was !== 'lesson') lsFullBtn(s);
+    inkClearAllSync();
   }
   // ตัวบทของวิชา: ชุดที่เปิดอยู่ไม่ใช่ของวิชานี้ = สลับเป็นชุดแรกของวิชา (เลือกชุดอื่นเองได้เหมือนเดิม)
   function stForSubject(s) {

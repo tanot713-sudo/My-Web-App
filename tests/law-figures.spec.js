@@ -240,4 +240,21 @@ test('หน้า: เขียนด้วยปากกาบนเส้น
   await expect(page.locator('#lrInk path')).toHaveCount(1);
   const b2 = await page.locator('#lsText .write-line').nth(1).boundingBox(), q = await page.locator('#lrInk path').boundingBox();
   expect(Math.abs(q.y + q.height / 2 - (b2.y + b2.height / 2))).toBeLessThan(10);
+  // ล้างลายมือหน้านี้ (แถบปากกา) → ยืนยัน → หาย · เลิกทำได้
+  await page.click('#lrPen');
+  await page.click('#lrInkClear');
+  await page.locator('dialog[open] .dialog-foot .btn.danger').click();
+  await expect.poll(async () => (await ink()).length).toBe(0);
+  await expect(page.locator('#lrInk path')).toHaveCount(0);
+  await expect(page.locator('#lrInkClear')).toBeDisabled();
+  await page.click('#lrInkUndo');
+  await expect.poll(async () => (await ink()).length).toBe(1);
+  await page.click('#lrInkDone');
+  // ล้างลายมือทั้งวิชา (หน้าวิชา): ปุ่มมีเฉพาะเมื่อมีลายมือ
+  await page.click('#lrBack');
+  await expect(page.locator('#clInkClearAll')).toBeVisible();
+  await page.click('#clInkClearAll');
+  await page.locator('dialog[open] .dialog-foot .btn.danger').click();
+  await expect.poll(async () => (await ink()).length).toBe(0);
+  await expect(page.locator('#clInkClearAll')).toBeHidden();
 });
