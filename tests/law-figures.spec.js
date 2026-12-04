@@ -384,3 +384,34 @@ test('ภาษาอังกฤษกฎหมาย: การ์ดหน้
   await page.click('#bpAutoFlash');
   await expect(page.locator('#bpAutoFlashStatus')).toContainText('ไม่มีคำใหม่');
 });
+
+// ── ว่าความ (แถว 9g12): ชุดวิชาที่มีแต่โจทย์ร่างเอกสาร (write) จัดกลุ่มตามประเภทร่าง — ไม่มีแท็บบทเรียน เปิดที่แท็บข้อสอบ · ใช้ฝึกสอบเขียนเดิม (ร่างซิงก์ + แนวคำตอบ)
+test('ว่าความ: ไม่มีบทเรียน → เปิดที่แท็บข้อสอบ · โจทย์จัดกลุ่มตามประเภทร่าง · ร่างคำตอบบันทึกได้', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-04T00:00:00Z', courses: { wakwam: { full: 'crsW0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'wakwam', kind: 'full', topics: {}, exam: [], drill: [], figs: {}, lesson: { groups: [], parts: [] },
+    write: [
+      { id: 'tanai-demand-loan', group: 'ร่างหนังสือ-สัญญา', title: '[วิชาทนาย] หนังสือทวงถามสมมุติ', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: 'ร่างหนังสือ', answer: 'แนวสมมุติ', form: 'letter' }] },
+      { id: 'tanai-crim-1', group: 'ร่างคำฟ้อง', title: '[วิชาทนาย] คำฟ้องสมมุติ', facts: 'ข้อเท็จจริงคำฟ้อง', tasks: [{ title: 'ร่างคำฟ้อง', answer: 'แนวคำฟ้อง', form: 'crim' }] }] };
+  const files = { idx00001: idx, crsW0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="wakwam"]');
+  await expect(card).toContainText('ว่าความ');
+  await expect(card.locator('[data-cont]')).toHaveCount(0);
+  await card.locator('a.btn').click();
+  await expect(page).toHaveURL(/#course-wakwam$/);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['ข้อสอบ', 'โน้ต']);
+  await expect(page.locator('#clWriteCard')).toBeVisible();
+  await expect(page.locator('#clWriteSel optgroup')).toHaveCount(2);
+  expect(await page.locator('#clWriteSel optgroup').evaluateAll((g) => g.map((x) => x.label))).toEqual(['ร่างหนังสือ-สัญญา', 'ร่างคำฟ้อง']);
+  await page.selectOption('#clWriteSel', 'tanai-crim-1');
+  await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงคำฟ้อง');
+  await page.fill('#clWriteArea textarea', 'ร่างของฉัน');
+  await expect.poll(() => page.evaluate(() => (TanotData.read('tanot:law:writedraft', {}) || {})['wakwam|tanai-crim-1|0'])).toBe('ร่างของฉัน');
+});

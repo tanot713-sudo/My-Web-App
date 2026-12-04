@@ -559,7 +559,9 @@
     // วิ.อาญา (วิธีพิจารณาความอาญา) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
     { id: 'viaya', label: 'วิ.อาญา', full: '' },
     // ภาษาอังกฤษสำหรับนักกฎหมาย (เนติ ขอบเขตข้อ 10 — แถว 9g11) — เนื้อหาเต็มไม่ย่อ · ไม่มีชุดตัวบท (ไม่อยู่ใน SUBJ_PACKS) · คู่คำศัพท์ในเอกสาร = course.cards
-    { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '' }
+    { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '' },
+    // ว่าความ (เนติ ขอบเขตข้อ 9 — แถว 9g12): ไม่มีบทเรียน · ชุดวิชาใน R2 มีแต่ write = โจทย์ร่างเอกสารจากทุกวิชา จัดกลุ่มตาม 5 ประเภทร่าง (สร้างตอน build นอก repo)
+    { id: 'wakwam', label: 'ว่าความ', full: '' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -4298,15 +4300,17 @@
     var id = s.id;
     return courseState[id] === 'ok' && !!((EXAM_QUESTIONS[id] || []).length || (DRILL_QUESTIONS[id] || []).length || (WRITE_TASKS[id] || []).length);
   }
+  // ชุดวิชาที่โหลดแล้วไม่มีหัวข้อบทเรียน (ว่าความ) = ไม่มีแท็บบทเรียน เปิดที่แท็บแรกที่มี (ข้อสอบ)
+  function noLesson(s) { var e = LESSON_CONTENT[s.id]; return courseState[s.id] === 'ok' && !!e && !(e.parts || []).length; }
   function subjTabs(s) {
     var t = [];
-    if (isCourse(s)) t.push('lesson');
+    if (isCourse(s) && !noLesson(s)) t.push('lesson');
     if (SUBJ_PACKS[s.id]) t.push('statutes');
     if (hasExam(s)) t.push('exam');
     t.push('notes');
     return t;
   }
-  function defTab(s) { return isCourse(s) ? 'lesson' : 'notes'; } // วิชาสอบเดิม (subject-*) ไม่มีบทเรียน — เปิดที่โน้ต
+  function defTab(s) { return isCourse(s) ? (noLesson(s) ? subjTabs(s)[0] : 'lesson') : 'notes'; } // วิชาสอบเดิม (subject-*) ไม่มีบทเรียน — เปิดที่โน้ต
   function tabHref(s, t) { return '#' + subjBase(s) + (t === defTab(s) ? '' : '/' + t); }
   function renderSubjHead() {
     var s = route.subject, head = $('clSubjHead');
