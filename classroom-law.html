@@ -73,6 +73,10 @@ details.lesson > summary button{flex-shrink:0}
 .lvec path.s-l{stroke:var(--ome-border-strong)}
 /* เส้นเว้นให้เขียน (บรรทัดจุดในเอกสาร) */
 .write-line{height:1.9em;border-bottom:1px dashed var(--ome-border-strong)}
+:not(.write-line) + .write-line{margin-top:.4em}
+.write-line + :not(.write-line){margin-top:1.4em}
+/* หัวข้อย่อยในบทเรียน (###) เว้นระยะจากย่อหน้าก่อน/หลังให้อ่านเป็นตอน */
+.lr-page .prose :is(h3,h4){margin:1.4em 0 .5em}
 .lfig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .lfig-th{padding:0;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);background:var(--ome-surface-1);overflow:hidden;cursor:pointer;aspect-ratio:1}
 .lfig-th img{width:100%;height:100%;object-fit:cover;display:block}
