@@ -555,7 +555,9 @@
     // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ไม่มีบรรทัดรอง (ไม่ใส่ชื่อสถาบัน/คอร์ส — เจ้าของสั่ง)
     { id: 'tanai', label: 'วิชาทนาย', full: '' },
     // วิชาพยาน (กฎหมายลักษณะพยาน) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
-    { id: 'phayan', label: 'พยาน', full: '' }
+    { id: 'phayan', label: 'พยาน', full: '' },
+    // วิ.อาญา (วิธีพิจารณาความอาญา) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
+    { id: 'viaya', label: 'วิ.อาญา', full: '' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -4281,7 +4283,8 @@
   var VIEW_IDS = { home: 'viewHome', settings: 'viewSettings', notes: 'viewNotes', docs: 'viewDocs', lessons: 'viewLessons' };
   var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp'], lawyer474: ['lawyer', 'ethics'], tanai: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
     civpro: ['pvp'], crimpro: ['pva'], court: ['court'], 'lawyer-act': ['lawyer', 'ethics'],
-    phayan: ['pvp', 'pva', 'ppk'] };
+    phayan: ['pvp', 'pva', 'ppk'],
+    viaya: ['pva', 'pa', 'court'] };
   var TAB_KEYS = { lesson: 'tabLesson', statutes: 'tabStatutes', exam: 'tabExam', notes: 'tabNotes' };
   var route = { view: '', subject: null, want: '', tab: '' };
   var homeCont = '';
