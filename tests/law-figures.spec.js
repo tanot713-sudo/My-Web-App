@@ -232,7 +232,7 @@ test('หน้า: เขียนด้วยปากกาบนเส้น
   await page.mouse.move(b.x + 160, b.y + b.height / 2, { steps: 10 }); await page.mouse.up();
   const ink = async () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:ink') || '[]'));
   await expect.poll(async () => (await ink()).length).toBe(1);
-  expect((await ink())[0]).toMatchObject({ blk: 2, bq: '' }); // 0 = "จดบันทึก" · 1–3 = เส้นเขียน
+  expect((await ink())[0]).toMatchObject({ blk: 2, bq: '…' }); // 0 = "จดบันทึก" · 1–3 = เส้นเขียน
   await page.click('#lrInkDone');
   await page.reload();
   if (!(await page.locator('#viewLessons').isVisible())) await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();

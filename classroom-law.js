@@ -629,12 +629,27 @@
       var c = [VEC_CLS[p[1]] || '', VEC_LINE[p[2]] || ''].join(' ').trim();
       return '<path d="' + p[0] + '"' + (c ? ' class="' + c + '"' : '') + (p[2] ? ' stroke-width="' + p[3] + '"' : '') + '/>';
     }).join('') + f.r.map(function (r) {
-      return '<text x="' + r[0] + '" y="' + r[1] + '" font-size="' + Math.round(r[2] * 0.82 * 10) / 10 + '"' + (r[3] ? ' font-weight="700"' : '') +
-        (r[4] > 4 ? ' textLength="' + r[4] + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(r[5]) + '</text>';
+      // ไม่บีบตัวอักษรด้วย textLength (สระ ำ/วรรณยุกต์แยกจากตัว) — vecFit ย่อขนาดเฉพาะช่วงที่ยาวเกินความกว้างในเอกสาร (data-w)
+      return '<text x="' + r[0] + '" y="' + r[1] + '" font-size="' + Math.round(r[2] * 0.72 * 10) / 10 + '"' + (r[3] ? ' font-weight="700"' : '') +
+        (r[4] > 4 ? ' data-w="' + r[4] + '"' : '') + '>' + esc(r[5]) + '</text>';
     }).join('');
-    return '<figure class="lfig lvec"><div class="lvec-wrap"><svg viewBox="0 0 ' + f.w + ' ' + f.h + '" style="min-width:' + Math.round(f.w * 0.82) + 'px"' +
+    return '<figure class="lfig lvec"><div class="lvec-wrap"><svg viewBox="0 0 ' + f.w + ' ' + f.h + '" style="min-width:' + Math.min(Math.round(f.w * 0.82), 640) + 'px;max-width:' + Math.round(f.w * 1.3) + 'px"' +
       ' role="img" aria-label="' + esc(caption || T('figText')) + '">' + svg + '</svg></div></figure>';
   }
+  function vecFit(root) {
+    if (!root || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.lvec text[data-w]'), function (t) {
+      var w = +t.getAttribute('data-w'), len = t.getComputedTextLength ? t.getComputedTextLength() : 0;
+      if (!len) return; // ยังไม่แสดง (ซ่อนอยู่) — วัดใหม่ตอนแสดง
+      t.removeAttribute('data-w');
+      if (len > w * 1.04) t.setAttribute('font-size', Math.round(+t.getAttribute('font-size') * w / len * 100) / 100);
+    });
+  }
+  if (window.MutationObserver) new MutationObserver(function (ms) {
+    if (ms.some(function (m) { return Array.prototype.some.call(m.addedNodes, function (n) { return n.nodeType === 1 && (n.matches('.lvec, .lvec *') || n.querySelector('.lvec')); }); })) {
+      requestAnimationFrame(function () { vecFit(document); });
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
   function figuresHtml(subjectId, md) {
     var map = figMap();
     return FIG.split(md).map(function (seg) {
@@ -1084,6 +1099,8 @@
     if (!subject) { card.style.display = 'none'; return; }
     var list = EXAM_QUESTIONS[subject.id];
     card.style.display = '';
+    // วิชาที่มีแต่โจทย์เขียน (ไม่มีข้อสอบตัวอย่าง) ไม่แสดงการ์ดว่างเหนือการ์ดสอบเขียน
+    if ((!list || !list.length) && courseState[subject.id] === 'ok' && (WRITE_TASKS[subject.id] || []).length) { card.style.display = 'none'; return; }
     if (!list || !list.length) {
       body.innerHTML = courseStatusHtml(subject) || '<p class="mini">' + esc(T('noSample')) + '</p>';
       return;
@@ -3386,14 +3403,16 @@
 
   /* ลายมือ: ย่อหน้า = LR_BLOCK ในกล่องข้อความ + เส้นเว้นให้เขียน (.write-line — เขียนบนเส้นไหนยึดกับเส้นนั้น) · ลำดับเดียวกันทุกครั้งที่วาด เพราะ HTML สร้างจากข้อมูลชุดเดียว */
   function lrBlocks(root) { return root.querySelectorAll(LR_BLOCK + ',.write-line'); }
-  function lrBq(el) { return (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  // เส้นเว้นให้เขียนไม่มีข้อความ → ป้ายคงที่ '…' · ลายมือเก่าที่เกาะบรรทัดจุด (<p> จุดล้วน) นับเป็นเส้นเดียวกัน
+  function lrBq(el) { return el.classList && el.classList.contains('write-line') ? '…' : (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+  function lrBqKey(bq) { return /^[.…_\s]+$/.test(bq || '') ? '…' : bq; }
   function lrInkBlock(blocks, k) {
-    var b = blocks[k.blk];
-    if (b && (!k.bq || lrBq(b) === k.bq)) return b;
-    if (!k.bq) return null;
+    var b = blocks[k.blk], q = lrBqKey(k.bq);
+    if (b && (!q || lrBq(b) === q)) return b;
+    if (!q) return null;
     for (var d = 1; d < blocks.length; d++) {
-      if (blocks[k.blk - d] && lrBq(blocks[k.blk - d]) === k.bq) return blocks[k.blk - d];
-      if (blocks[k.blk + d] && lrBq(blocks[k.blk + d]) === k.bq) return blocks[k.blk + d];
+      if (blocks[k.blk - d] && lrBq(blocks[k.blk - d]) === q) return blocks[k.blk - d];
+      if (blocks[k.blk + d] && lrBq(blocks[k.blk + d]) === q) return blocks[k.blk + d];
     }
     return null;
   }
@@ -3483,7 +3502,8 @@
   }
   // ล้างลายมือทั้งวิชา (หน้าวิชา): บทสรุปของวิชา (sid = id วิชา) + บทเรียนเต็ม ('ls:<ชื่อวิชา>')
   function subjInks(s) {
-    var sids = [s.id, 'ls:' + subjLsName(s)];
+    var sids = [s.id], ln = subjLsName(s);
+    if (ln) sids.push('ls:' + ln);
     return readInks().filter(function (k) { return sids.indexOf(k.sid) >= 0; });
   }
   function inkClearAllSync() { var b = $('clInkClearAll'); if (b) b.hidden = !(route.subject && subjInks(route.subject).length); }

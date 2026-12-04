@@ -570,7 +570,7 @@
     var num = function (v) { return typeof v === 'number' && isFinite(v) && v >= -100 && v <= 5000; };
     if (raw.figs && typeof raw.figs === 'object' && !Array.isArray(raw.figs)) Object.keys(raw.figs).forEach(function (k) {
       var f = raw.figs[k];
-      if (!/^[a-z0-9_-]{1,40}$/.test(k) || !f || typeof f !== 'object' || !num(f.w) || !num(f.h) || !Array.isArray(f.p) || !Array.isArray(f.r)) return;
+      if (!/^[a-z0-9_-]{1,40}$/.test(k) || !f || typeof f !== 'object' || !num(f.w) || !num(f.h) || f.w <= 0 || f.h <= 0 || !Array.isArray(f.p) || !Array.isArray(f.r)) return;
       var okP = f.p.every(function (p) {
         return Array.isArray(p) && typeof p[0] === 'string' && /^[MLCZ0-9. -]{1,20000}$/.test(p[0]) && /^[sak]?$/.test(str(p[1])) && /^[kl]?$/.test(str(p[2])) && num(p[3]);
       });
