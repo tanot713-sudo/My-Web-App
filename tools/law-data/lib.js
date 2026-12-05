@@ -401,6 +401,14 @@ function latestGazette(notes, extra) {
 function applyCorrections(sections, list) {
   const log = [];
   for (const c of list || []) {
+    // all: true = แก้ทุกมาตรา (ข้อผิดของฟอนต์ PDF ที่ซ้ำทั้งฉบับ เช่น "ฟื้ นฟู") — ต้องพบอย่างน้อย 1 ครั้งทั้งฉบับ
+    if (c.all === true) {
+      let k = 0;
+      for (const s of sections) { const m = s.t.split(c.from).length - 1; if (m) { k += m; s.t = s.t.split(c.from).join(c.to); } }
+      if (!k) throw new Error('แก้ไม่ได้: "' + c.from + '" ไม่พบในฉบับ');
+      log.push('ทุกมาตรา: "' + c.from + '" → "' + c.to + '" ' + k + ' จุด (' + c.why + ')');
+      continue;
+    }
     const s = sections.find((x) => x.n === c.n);
     if (!s) throw new Error('แก้ไม่ได้: ไม่มีมาตรา ' + c.n);
     const k = s.t.split(c.from).length - 1;

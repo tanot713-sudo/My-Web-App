@@ -561,7 +561,7 @@
     { id: 'phayan', label: 'พยาน', full: '' },
     // วิ.อาญา (วิธีพิจารณาความอาญา) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
     { id: 'viaya', label: 'วิ.อาญา', full: '' },
-    // ล้มละลาย (พ.ร.บ.ล้มละลาย คดีล้มละลาย + ฟื้นฟูกิจการ — ขอบเขตสอบ วิ.แพ่ง ข้อ 8–9) — เนื้อหาเต็มไม่ย่อ · ยังไม่มีชุดตัวบท (ไม่มีแท็บตัวบท)
+    // ล้มละลาย (พ.ร.บ.ล้มละลาย คดีล้มละลาย + ฟื้นฟูกิจการ — ขอบเขตสอบ วิ.แพ่ง ข้อ 8–9) — เนื้อหาเต็มไม่ย่อ · ตัวบท bankrupt + bkcourt
     { id: 'lomlalai', label: 'ล้มละลาย', full: '' },
     // ภาษาอังกฤษสำหรับนักกฎหมาย (เนติ ขอบเขตข้อ 10 — แถว 9g11) — เนื้อหาเต็มไม่ย่อ · ไม่มีชุดตัวบท (ไม่อยู่ใน SUBJ_PACKS) · คู่คำศัพท์ในเอกสาร = course.cards
     { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '' },
@@ -2386,9 +2386,9 @@
       st.packs = list;
       if (!list.length) { stLoadingMsg(false); stRender(); return; }
       var want = lawUi().pack, has = function (c) { return list.some(function (p) { return p.code === c; }); };
-      if (st.go && has(st.go.code)) want = st.go.code;
       // แท็บตัวบทของวิชา: ชุดล่าสุดไม่ใช่ของวิชานี้ = ชุดแรกของวิชา
       if (st.prefer && st.prefer.length && st.prefer.indexOf(want) < 0 && st.prefer.filter(has).length) { want = st.prefer.filter(has)[0]; saveLawUi({ pack: want }); }
+      if (st.go && has(st.go.code)) want = st.go.code; // ไปมาตราจากแท็บขอบเขตสอบ = ชุดของมาตรานั้น (หลังกฎชุดของวิชา)
       st.code = has(want) ? want : list[0].code;
       $('stPack').innerHTML = list.map(function (p) { return '<option value="' + esc(p.code) + '">' + esc(p.name) + '</option>'; }).join('');
       $('stPack').value = st.code;
@@ -4382,7 +4382,8 @@
   var SUBJ_PACKS = { nitikam: ['ppk'], vipaeng: ['pvp', 'court', 'ppk'], lawyer474: ['lawyer', 'ethics'], tanai: ['lawyer', 'ethics', 'pvp', 'pva', 'ppk', 'court', 'pa'], civil: ['ppk'], criminal: ['pa'],
     civpro: ['pvp'], crimpro: ['pva'], court: ['court'], 'lawyer-act': ['lawyer', 'ethics'],
     phayan: ['pvp', 'pva', 'ppk'],
-    viaya: ['pva', 'pa', 'court'] };
+    viaya: ['pva', 'pa', 'court'],
+    lomlalai: ['bankrupt', 'bkcourt'] };
   var TAB_KEYS = { lesson: 'tabLesson', scope: 'tabScope', statutes: 'tabStatutes', exam: 'tabExam', notes: 'tabNotes' };
   var route = { view: '', subject: null, want: '', tab: '' };
   var homeCont = '';

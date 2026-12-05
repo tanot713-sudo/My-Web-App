@@ -19,11 +19,12 @@ test.describe('law-calc.js — รหัสประมวล + เลขมา�
       'พ.ร.บ.ทนายความ': 'lawyer', 'พระราชบัญญัติทนายความ พ.ศ. 2528': 'lawyer',
       'ข้อบังคับสภาทนายความว่าด้วยมรรยาททนายความ': 'ethics', 'มรรยาททนายความ': 'ethics',
       'พระธรรมนูญศาลยุติธรรม': 'court',
+      'พ.ร.บ.ล้มละลาย': 'bankrupt',
     };
     for (const [k, v] of Object.entries(cases)) expect(L.normalizeCode(k), k).toBe(v);
     for (const bad of ['', 'ประมวลอะไร', 'ป.', null, undefined, 42, '__proto__']) expect(L.normalizeCode(/** @type any */ (bad))).toBe('');
     // ตารางเดียว: ทุกรหัสมีชื่อ + วิชา
-    expect(L.CODES.map((c) => c.code)).toEqual(['ppk', 'pa', 'pvp', 'pva', 'lawyer', 'ethics', 'court']);
+    expect(L.CODES.map((c) => c.code)).toEqual(['ppk', 'pa', 'pvp', 'pva', 'lawyer', 'ethics', 'court', 'bankrupt', 'bkcourt']);
     for (const c of L.CODES) { expect(c.name).toBeTruthy(); expect(c.subject).toBeTruthy(); }
   });
 
@@ -268,7 +269,19 @@ test.describe('law-packs — ชุดตัวบทจริง', () => {
     pa: { n: 448, max: 398, chars: 156249, asOf: '2025-12-29' },
     // ม.1275–1297 ไม่มีในต้นฉบับ: "มาตรา ๑๒๗๔ ถึง มาตรา ๑๒๙๗ (ยกเลิก)" อยู่ในมาตรา 1274 ตามที่เขียน
     ppk: { n: 1849, max: 1755, chars: 510439, asOf: '2025-03-24', gap: [1275, 1297] },
+    // แถว 9g9: PDF ที่เจ้าของให้ (กฤษฎีกา พิมพ์ 05/12/69) · bankrupt แก้ "ฟื้ นฟู" ทั้งฉบับผ่าน corrections.json (all)
+    bankrupt: { n: 326, max: 181, chars: 160544, asOf: '2022-10-25' },
+    bkcourt: { n: 34, max: 30, chars: 11957, asOf: '2015-12-14' },
   };
+  test('bankrupt: ฟื้นฟูกิจการ มาตรา 90/1–90/128 ครบ · มาตราทวิ/ตรี/ยกเลิก · ไม่มี "ฟื้ นฟู"', () => {
+    const p = loadPack('bankrupt').pack;
+    const ns = new Set(p.s.map((s) => s.n));
+    for (let i = 1; i <= 128; i++) expect(ns.has('90/' + i), '90/' + i).toBe(true);
+    for (const n of ['24/1', '91/1', '90/42ทวิ', '90/42ตรี', '130ทวิ']) expect(ns.has(n), n).toBe(true);
+    expect(L.findSection(p, '90/79').t).toBe('(ยกเลิก)');
+    expect(L.findSection(p, '90/42ตรี').t).toBe('สิทธิของเจ้าหนี้ที่อยู่ในกลุ่มเดียวกันต้องได้รับการปฏิบัติเท่าเทียมกัน เว้นแต่เจ้าหนี้ผู้ได้รับการปฏิบัติที่เสียเปรียบในกลุ่มนั้นจะให้ความยินยอมเป็นหนังสือ');
+    expect(p.s.map((s) => s.t).join(' ')).not.toContain('ฟื้ น');
+  });
   for (const [code, e] of Object.entries(UPDATED)) {
     test(`${code}: ${e.n} มาตรา · เลขจำนวนเต็มครบ 1–${e.max} · ตัวอักษร/asOf ตรึง · checkPack ผ่าน`, () => {
       const { raw, pack, idx } = loadPack(code);

@@ -469,8 +469,8 @@ test('วิ.แพ่ง: เนื้อหาเต็มแทนฉบั�
   expect(errors).toEqual([]);
 });
 
-// ── ล้มละลาย (แถว 9g9): วิชาใหม่เนื้อหาเต็ม — การ์ดหน้าแรก, กลุ่ม คดีล้มละลาย / ชุดที่ 1–10, แผนภูมิ SVG, สอบเขียนข้อย่อย (๑)(๒), ไม่มีแท็บตัวบท (ยังไม่มีชุดตัวบท)
-test('ล้มละลาย: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · แผนภูมิ SVG · สอบเขียน · ไม่มีแท็บตัวบท', async ({ page }) => {
+// ── ล้มละลาย (แถว 9g9): วิชาใหม่เนื้อหาเต็ม — การ์ดหน้าแรก, กลุ่ม คดีล้มละลาย / ชุดที่ 1–10, แผนภูมิ SVG, สอบเขียนข้อย่อย (๑)(๒), แท็บตัวบทเปิดที่ พ.ร.บ.ล้มละลาย
+test('ล้มละลาย: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · แผนภูมิ SVG · สอบเขียน · แท็บตัวบท', async ({ page }) => {
   const idx = { v: 1, at: '2026-12-05T00:00:00Z', courses: { lomlalai: { full: 'crsL0001' } }, subjects: [] };
   const crs = { v: 1, subject: 'lomlalai', kind: 'full', topics: {}, exam: [], drill: [],
     figs: { 'fl-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75]], r: [[10, 20, 16, 0, 60, 'พิทักษ์ทรัพย์']] } },
@@ -498,7 +498,9 @@ test('ล้มละลาย: การ์ดหน้าแรก · บท�
   for (const g of ['คดีล้มละลาย (มาตรา 1–90, 91–181)', 'ชุดที่ 1–10']) await expect(page.locator('#clLessonBody')).toContainText(g);
   await page.goto('/classroom-law.html#course-lomlalai/exam');
   await expect(page.locator('#clWriteSel option')).toHaveText(['ข้อสอบ สมัยที่ ๖๘ (ครั้งที่ 2)']);
-  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ข้อสอบ', 'โน้ต']);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+  await page.locator('#clSubjTabs .tab[data-tab="statutes"]').click();
+  await expect(page.locator('#stPack')).toHaveValue('bankrupt');
   expect(errors).toEqual([]);
 });
 
@@ -537,7 +539,8 @@ test('ขอบเขตสอบ: แท็บแสดงเมื่อมี
   const files = { idx00001: idx,
     crsP0003: { v: 1, subject: 'vipaeng', kind: 'full', topics: {}, exam: [], drill: [], lesson,
       scope: { v: 1, items: [{ no: '1', t: 'เขตอำนาจศาล', d: ['ขอบเขต : ป.วิ.พ. ภาค 1'], r: [{ c: 'pvp', a: '1', b: '83อัฏฐ' }],
-        k: [{ c: 'pvp', n: '4ทวิ', h: 1 }, { c: 'pvp', n: '3' }] }] } },
+        k: [{ c: 'pvp', n: '4ทวิ', h: 1 }, { c: 'pvp', n: '3' }] },
+        { no: '9', t: 'ฟื้นฟูกิจการ', d: [], r: [{ c: 'bankrupt', a: '90/1', b: '90/128' }], s: 'lomlalai', k: [{ c: 'bankrupt', n: '90/42ตรี', h: 1 }] }] } },
     crsA0003: { v: 1, subject: 'viaya', kind: 'full', topics: {}, exam: [], drill: [], lesson } };
   await page.route('**/api/files**', (r) => {
     const u = new URL(r.request().url());
@@ -551,12 +554,19 @@ test('ขอบเขตสอบ: แท็บแสดงเมื่อมี
   await page.goto('/classroom-law.html#course-vipaeng/scope');
   await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ขอบเขตสอบ', 'ตัวบท', 'โน้ต']);
   const item = page.locator('#clScopeBody .sc-item');
-  await expect(item).toHaveCount(1);
-  await expect(item).toContainText('เขตอำนาจศาล');
-  await expect(item.locator('.meter-row .name')).toHaveText('อ่านแล้ว 0/1');
-  await expect(item.locator('.chip')).toHaveText(['4ทวิ ออกบ่อย', '3']);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:imp')).vipaeng)).toEqual({ 'pvp:4ทวิ': 2, 'pvp:3': 1 });
-  await item.locator('[data-scst="pvp|4ทวิ"]').click();
+  await expect(item).toHaveCount(2);
+  // เปิดแท็บตัวบทครั้งแรกจากมาตราของชุดอื่น (พ.ร.บ.ล้มละลาย — ไม่ใช่ชุดแรกของวิชา) → ต้องเปิดชุดนั้น
+  await expect(item.nth(1).locator('.row .btn')).toHaveText(['ตัวบท พ.ร.บ.ล้มละลาย ม.90/1–90/128', 'บทเรียนวิชาล้มละลาย']);
+  await item.nth(1).locator('[data-scst="bankrupt|90/42ตรี"]').click();
+  await expect(page).toHaveURL(/#course-vipaeng\/statutes$/);
+  await expect(page.locator('#stPack')).toHaveValue('bankrupt');
+  await expect(page.locator('#stList .st-sec.hit')).toHaveAttribute('data-n', '90/42ตรี');
+  await page.goto('/classroom-law.html#course-vipaeng/scope');
+  await expect(item.first()).toContainText('เขตอำนาจศาล');
+  await expect(item.first().locator('.meter-row .name')).toHaveText('อ่านแล้ว 0/1');
+  await expect(item.first().locator('.chip')).toHaveText(['4ทวิ ออกบ่อย', '3']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:imp')).vipaeng)).toEqual({ 'pvp:4ทวิ': 2, 'pvp:3': 1, 'bankrupt:90/42ตรี': 2 });
+  await item.first().locator('[data-scst="pvp|4ทวิ"]').click();
   await expect(page).toHaveURL(/#course-vipaeng\/statutes$/);
   await expect(page.locator('#stPack')).toHaveValue('pvp');
   await expect(page.locator('#stList .st-sec.hit')).toHaveAttribute('data-n', '4ทวิ');
