@@ -468,3 +468,36 @@ test('วิ.แพ่ง: เนื้อหาเต็มแทนฉบั�
   expect(await page.locator('#stPack option').evaluateAll((o) => o.map((x) => x.value))).toEqual(expect.arrayContaining(['pvp', 'court', 'ppk']));
   expect(errors).toEqual([]);
 });
+
+// ── ล้มละลาย (แถว 9g9): วิชาใหม่เนื้อหาเต็ม — การ์ดหน้าแรก, กลุ่ม คดีล้มละลาย / ชุดที่ 1–10, แผนภูมิ SVG, สอบเขียนข้อย่อย (๑)(๒), ไม่มีแท็บตัวบท (ยังไม่มีชุดตัวบท)
+test('ล้มละลาย: การ์ดหน้าแรก · บทเรียนแบ่งกลุ่ม · แผนภูมิ SVG · สอบเขียน · ไม่มีแท็บตัวบท', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-05T00:00:00Z', courses: { lomlalai: { full: 'crsL0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'lomlalai', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'fl-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75]], r: [[10, 20, 16, 0, 60, 'พิทักษ์ทรัพย์']] } },
+    write: [{ id: 'lm-s68-1', group: 'ข้อสอบเนติบัณฑิต', title: 'ข้อสอบ สมัยที่ ๖๘ (ครั้งที่ 2)', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: '(๑)', answer: 'ธง ๑' }, { title: '(๒)', answer: 'ธง ๒' }] }],
+    lesson: { groups: [{ label: 'คดีล้มละลาย (มาตรา 1–90, 91–181)', count: 1 }, { label: 'ชุดที่ 1–10', count: 1 }], parts: [
+      { title: 'ครั้งที่ 1: ขั้นตอนการดำเนินคดีล้มละลาย', md: ['ก่อนภาพ', '@image fl-1', 'พิทักษ์ทรัพย์', '@endimage', 'หลังภาพ'].join('\n\n') },
+      { title: 'ชุดที่ 1 กรณีลูกหนี้ไม่สามารถชำระหนี้ได้', md: 'หนี้สินล้นพ้นตัว' }] } };
+  const files = { idx00001: idx, crsL0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="lomlalai"]');
+  await expect(card).toContainText('ล้มละลาย');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-lomlalai$/);
+  await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['พิทักษ์ทรัพย์']);
+  await page.click('#lrBack');
+  for (const g of ['คดีล้มละลาย (มาตรา 1–90, 91–181)', 'ชุดที่ 1–10']) await expect(page.locator('#clLessonBody')).toContainText(g);
+  await page.goto('/classroom-law.html#course-lomlalai/exam');
+  await expect(page.locator('#clWriteSel option')).toHaveText(['ข้อสอบ สมัยที่ ๖๘ (ครั้งที่ 2)']);
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ข้อสอบ', 'โน้ต']);
+  expect(errors).toEqual([]);
+});

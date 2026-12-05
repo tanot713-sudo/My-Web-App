@@ -1095,7 +1095,7 @@ test.describe('หน้า: วิชาของฉัน + แท็บรา
     expect(await page.locator('#clHbPanel .clhb-list a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))).toEqual(['#home', 'review.html#law', '#docs', '#settings']);
     await expect(page.locator('#clSubjectNav, #viewDashboard, #clStatRow')).toHaveCount(0);
     await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
-    await expect(page.locator('.cl-subj')).toHaveCount(8); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7) + ภาษาอังกฤษกฎหมาย (แถว 9g11) + ว่าความ (แถว 9g12)
+    await expect(page.locator('.cl-subj')).toHaveCount(9); // + วิชาพยาน (แถว 9g6) + วิ.อาญา (แถว 9g7) + ภาษาอังกฤษกฎหมาย (แถว 9g11) + ว่าความ (แถว 9g12) + ล้มละลาย (แถว 9g9)
     const n = page.locator('.cl-subj[data-sid="nitikam"]');
     await expect(n.locator('.meter-row .v')).toHaveText('1/2 · 50%');
     await expect(n.locator('[data-cont]')).toHaveText('อ่านต่อ');
