@@ -640,3 +640,59 @@ test('ภาพประกอบ: ไม่มีข้อมูลภาพ = 
   await expect(p2.locator('#lsText')).not.toContainText('คำบรรยายภาพ A', { useInnerText: true });
   await p2.close();
 });
+
+// ── นิติกรรมสัญญา (แถว 9g14): เปลี่ยนจากฉบับสรุปเป็นเนื้อหาเต็ม id เดิม — กลุ่มตามเค้าโครงการบรรยาย, แผนภูมิ SVG, สอบเขียน (แนวคำตอบ), ตัวบท ป.พ.พ.
+//   ไม่มีบรรทัดชื่อเต็มใต้ชื่อวิชา · ตำแหน่งอ่านค้างของฉบับสรุปเดิม (ชื่อหัวข้อที่ไม่มีแล้ว + เลขหัวข้อในเครื่อง) ไม่พาไปหัวข้ออื่นของชุดใหม่ → เริ่มหัวข้อแรก
+test('นิติกรรมสัญญา: เนื้อหาเต็มแทนฉบับสรุป · กลุ่มตามเค้าโครง · แผนภูมิ SVG · สอบเขียน · ตำแหน่งอ่านเดิมไม่ชี้ผิด', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-05T00:00:00Z', courses: { nitikam: { summary: 'crsN0001', full: 'crsN0002' } }, subjects: [] };
+  const old = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, exam: [], drill: [], lesson: { groups: [], parts: [{ title: 'หัวข้อ 1: ฉบับสรุปเดิม', md: 'ข้อความสรุปเดิม' }] } };
+  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [],
+    figs: { 'nk-1': { w: 200, h: 60, p: [['M2 2L98 2L98 30L2 30Z', '', 'l', 0.75]], r: [[10, 20, 16, 0, 60, 'นิติกรรม']] } },
+    write: [{ id: 'nk-1', group: 'โจทย์พร้อมแนวคำตอบ', title: 'คำมั่นสมมุติ', facts: 'ข้อเท็จจริงสมมุติ', tasks: [{ title: 'แนวทางการตอบ', answer: 'แนวตอบสมมุติ' }] }],
+    lesson: { groups: [{ label: 'ภาคนิติกรรม (การแสดงเจตนา นิติกรรม โมฆะ โมฆียะ เงื่อนไข ระยะเวลา คำมั่น)', count: 2 }, { label: 'การเขียนตอบข้อสอบและแนวทางการตอบ', count: 1 }], parts: [
+      { title: 'เอกสารบรรยาย No.1: 1.2 ลักษณะ องค์ประกอบ และวิธีการแสดงเจตนา', md: '### 1.2.1 ลักษณะของการแสดงเจตนา\n\n• ข้อความสมมุติ' },
+      { title: 'เอกสารบรรยาย No.2: 2.3.2 เป็นการกระทำที่ชอบด้วยกฎหมาย', md: ['ก่อนภาพ', '@image nk-1', 'นิติกรรม', '@endimage', 'หลังภาพ'].join('\n\n') },
+      { title: 'แนวทางการตอบข้อสอบแก้ตัว', md: 'ข้อ 1 นักศึกษาควรอธิบายสมมุติ' }] } };
+  const files = { idx00001: idx, crsN0001: old, crsN0002: crs };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => {
+    window.TANOT_FILES = { enabled: true };
+    if (sessionStorage.getItem('seeded')) return;
+    sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('ome:lang', 'th');
+    // ฉบับสรุปเดิม: อ่านค้างที่หัวข้อที่ไม่มีในชุดใหม่ และเลขหัวข้อในเครื่อง = 2
+    localStorage.setItem('tanot:law:pos', JSON.stringify({ nitikam: { part: 'หัวข้อ 3: สำคัญผิด (ฉบับสรุปเดิม)', frac: 0.4, label: 'หัวข้อ 3', at: Date.now() - 1000 } }));
+    localStorage.setItem('tanot:law:ui', JSON.stringify({ course: { nitikam: 2 } }));
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/classroom-law.html');
+  const card = page.locator('.cl-subj[data-sid="nitikam"]');
+  await expect(card).toContainText('นิติกรรมสัญญา');
+  await expect(card).not.toContainText('(น.101)');
+  await expect(card.locator('[data-cont]')).toHaveText('เริ่มอ่าน');
+  await card.locator('[data-cont]').click();
+  await expect(page).toHaveURL(/#course-nitikam$/);
+  await expect(page.locator('#lsTitle')).toHaveText('เอกสารบรรยาย No.1: 1.2 ลักษณะ องค์ประกอบ และวิธีการแสดงเจตนา');
+  await expect(page.locator('#lsText h4')).toHaveText(['1.2.1 ลักษณะของการแสดงเจตนา']);
+  await page.click('#lrBack');
+  await expect(page.locator('#clSubjFull')).toBeHidden();
+  for (const g of ['ภาคนิติกรรม', 'การเขียนตอบข้อสอบและแนวทางการตอบ']) await expect(page.locator('#clLessonBody')).toContainText(g);
+  await expect(page.locator('#clLessonBody')).not.toContainText('ฉบับสรุปเดิม');
+  await expect(page.locator('#clLessonKind')).toBeHidden();
+  await page.locator('#clLessonBody .lt-list [data-lopen]').nth(1).click();
+  await expect(page.locator('#lsText figure.lvec svg text')).toHaveText(['นิติกรรม']);
+  await page.click('#lrBack');
+  await page.goto('/classroom-law.html#course-nitikam/exam');
+  await expect(page.locator('#clWriteSel option')).toHaveText(['คำมั่นสมมุติ']);
+  await expect(page.locator('#clWriteArea')).toContainText('ข้อเท็จจริงสมมุติ');
+  await expect(page.locator('#clSubjTabs .tab')).toContainText(['บทเรียน', 'ตัวบท', 'ข้อสอบ', 'โน้ต']);
+  await page.locator('#clSubjTabs .tab[data-tab="statutes"]').click();
+  await expect(page.locator('#stPack')).toHaveValue('ppk');
+  expect(errors).toEqual([]);
+});
