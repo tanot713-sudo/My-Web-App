@@ -60,6 +60,12 @@ details.lesson > summary button{flex-shrink:0}
 .lfig figcaption{margin-top:6px;font-size:.85rem;color:var(--ome-text-2)}
 .lfig-act{margin-top:6px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .lfig-slot{margin:10px 0}
+/* ภาพประกอบบทเรียน (แถว 9g13): กดดูเต็มใน dialog · ไฟล์หาย = ซ่อนทั้ง figure */
+.lpic-open{display:block;width:100%;max-width:640px;margin:0 auto;padding:0;border:0;background:none;cursor:zoom-in;max-width:100%;border-radius:var(--ome-radius-md)}
+.lpic-open:focus-visible{outline:2px solid var(--ome-accent);outline-offset:2px}
+.lpic img{display:block;width:auto;max-width:100%;height:auto;margin:0 auto}
+.lpic-dlg{width:min(96vw,1100px);max-width:96vw}
+.lpic-dlg img{display:block;width:100%;height:auto;max-height:78vh;object-fit:contain;border-radius:var(--ome-radius-md)}
 /* ตาราง/แผนภูมิของเนื้อหาวิชา วาดใหม่เป็น SVG ด้วย token ของธีม (classroom-law.js vecHtml) · เลื่อนแนวนอนได้เมื่อจอแคบ */
 .lvec{margin:14px 0;text-align:left}
 .lvec-wrap{overflow-x:auto}

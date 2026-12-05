@@ -184,6 +184,7 @@
       navSettings: 'ตั้งค่า',
       navNotes: 'โน้ตทั้งหมด',
       subjTabs: 'ส่วนของวิชา',
+      picView: 'ดูภาพขนาดเต็ม',
       tabLesson: 'บทเรียน', tabScope: 'ขอบเขตสอบ', scNo: 'ข้อ {n}', scImp: 'มาตราสำคัญ', scHot: 'ออกบ่อย', scImpOnly: 'เฉพาะมาตราสำคัญ',
       scSt: 'ตัวบท {s}', scOther: 'บทเรียนวิชา{s}', scLessons: 'หัวข้อบทเรียน ({n})', scRead: 'อ่านแล้ว {r}/{n}',
       tabStatutes: 'ตัวบท',
@@ -433,6 +434,7 @@
       navSettings: 'Settings',
       navNotes: 'All notes',
       subjTabs: 'Subject sections',
+      picView: 'View full image',
       tabLesson: 'Lessons', tabScope: 'Exam scope', scNo: 'Item {n}', scImp: 'Key section', scHot: 'Often tested', scImpOnly: 'Key sections only',
       scSt: 'Statute {s}', scOther: 'Lessons in {s}', scLessons: 'Lesson topics ({n})', scRead: 'Read {r}/{n}',
       tabStatutes: 'Statutes',
@@ -629,6 +631,44 @@
     }
     return pick ? '<div class="lfig-slot"><button type="button" class="btn sm" data-figpick="' + k + '">' + icon('image') + ' ' + esc(T('figPick')) + (cap ? ' — ' + cap : '') + '</button></div>' : '';
   }
+  /* ภาพประกอบบทเรียน (แถว 9g13): "@image img-…" + course.pics (ภาพจาก R2 ns law) · ไม่มีข้อมูลภาพ = ไม่แสดงอะไร (ไม่มีช่องว่าง/ปุ่มเลือกรูป)
+     ภาพโหลดไม่ได้ (ไฟล์หาย) = ซ่อนทั้งภาพ (ตัวจัดการ error ด้านล่าง) · กดภาพ = ดูเต็มใน dialog · Export PDF ใช้ FIG.strip จึงไม่มีภาพ */
+  function coursePic(subjectId, key) {
+    var e = LESSON_CONTENT[subjectId];
+    return e && e.pics && Object.prototype.hasOwnProperty.call(e.pics, key) ? e.pics[key] : null;
+  }
+  function picHtml(subjectId, key) {
+    var pc = coursePic(subjectId, key);
+    if (!pc) return '';
+    var dim = pc.w && pc.h ? ' width="' + pc.w + '" height="' + pc.h + '"' : '';
+    return '<figure class="lfig lpic"><button type="button" class="lpic-open" data-picview="' + esc(subjectId + '|' + key) + '" aria-label="' + esc(T('picView')) + '">' +
+      '<img src="' + esc(FIG.fileUrl(pc.id)) + '" alt="' + esc(pc.alt) + '"' + dim + ' loading="lazy" decoding="async"></button>' +
+      (pc.cap ? '<figcaption data-i18n-skip>' + esc(pc.cap) + '</figcaption>' : '') + '</figure>';
+  }
+  function picView(subjectId, key) {
+    var pc = coursePic(subjectId, key);
+    if (!pc) return;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'dialog lpic-dlg';
+    dlg.innerHTML = '<div class="dialog-body"><img src="' + esc(FIG.fileUrl(pc.id)) + '" alt="' + esc(pc.alt) + '">' +
+      (pc.cap ? '<p class="mini" data-i18n-skip>' + esc(pc.cap) + '</p>' : '') + '</div>' +
+      '<div class="dialog-foot"><button type="button" class="btn sm" data-x>' + esc(T('close')) + '</button></div>';
+    document.body.appendChild(dlg);
+    function close() { if (dlg.open) dlg.close(); dlg.remove(); }
+    dlg.addEventListener('click', function (e) { if (e.target === dlg || (e.target.closest && e.target.closest('[data-x]'))) close(); });
+    dlg.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+    dlg.showModal();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-picview]');
+    if (!b) return;
+    var v = b.getAttribute('data-picview').split('|');
+    picView(v[0], v[1]);
+  });
+  document.addEventListener('error', function (e) {
+    var img = e.target;
+    if (img && img.tagName === 'IMG' && img.closest && img.closest('.lpic')) img.closest('.lpic').hidden = true;
+  }, true);
   /* ตาราง/แผนภูมิของเนื้อหาวิชา (course.figs[key] = โครง { w, h, p: [[d, fill, stroke, sw]], r: [[x, y, size, bold, w, text]] } จาก PDF ผ่าน LawCalc.cleanCourse)
      วาดใหม่เป็น SVG ด้วยสี/ฟอนต์ของธีม (ไม่ใช่รูปจากเอกสาร) · ผู้ใช้ผูกรูปเองแล้วใช้รูปของผู้ใช้ · ไม่มีโครง = ข้อความในภาพเป็นข้อความธรรมดา
      ข้อความระหว่าง @image … @endimage อยู่ใน SVG แล้ว จึงไม่แสดงซ้ำ (เสียงอ่าน/ค้นหายังใช้จาก FIG.strip) */
@@ -680,6 +720,7 @@
       if (seg.type === 'md') return mdToHtml(seg.text);
       var alt = seg.alt || '', vf = !FIG.clean(map[FIG.mapKey(subjectId, seg.key)]) && courseFig(subjectId, seg.key);
       if (vf) return vecHtml(vf, seg.caption);
+      if (/^img-/.test(seg.key)) return picHtml(subjectId, seg.key);
       return figSlotHtml(map, subjectId, seg.key, seg.caption) + (alt ? mdToHtml(alt) : '');
     }).join('');
   }
@@ -723,7 +764,7 @@
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { courseState[sid] = 'off'; return; }
     courseState[sid] = 'loading';
     TanotLawContent.course(sid).then(function (c) {
-      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {}, cards: c.cards || [], scope: c.scope || null };
+      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {}, cards: c.cards || [], scope: c.scope || null, pics: c.pics || {} };
       saveImp(sid);
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;

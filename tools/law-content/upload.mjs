@@ -34,10 +34,11 @@ const statePath = path.join(BUILD, 'upload-' + base.host.replace(/[^A-Za-z0-9.-]
 const state = fs.existsSync(statePath) ? JSON.parse(fs.readFileSync(statePath, 'utf8')) : { files: {} };
 const save = () => fs.writeFileSync(statePath, JSON.stringify(state, null, 1));
 
-async function put(ref, name, gz) {
+async function put(ref, name, gz, type = 'application/gzip') {
   const url = new URL('/api/files', base);
-  url.searchParams.set('ns', 'law'); url.searchParams.set('ref', ref); url.searchParams.set('name', name);
-  const r = await fetch(url, { method: 'POST', headers: headers({ 'Content-Type': 'application/gzip' }), body: gz, redirect: 'manual' });
+  // ภาพประกอบบทเรียน (แถว 9g13) ไป ns images — ns law รับเฉพาะข้อความบีบ (เจ้าของเลือก)
+  url.searchParams.set('ns', type === 'application/gzip' ? 'law' : 'images'); url.searchParams.set('ref', ref); url.searchParams.set('name', name);
+  const r = await fetch(url, { method: 'POST', headers: headers({ 'Content-Type': type }), body: gz, redirect: 'manual' });
   if (r.status >= 300 && r.status < 400) die('ถูกส่งไปหน้าเข้าสู่ระบบ — คุกกี้ Access หมดอายุ/ไม่ถูกต้อง');
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.id) die(`อัปโหลด ${name} ไม่สำเร็จ: HTTP ${r.status} ${j.error || ''}`);
@@ -64,7 +65,25 @@ const cdir = path.join(BUILD, 'course');
 for (const f of fs.existsSync(cdir) ? fs.readdirSync(cdir).sort() : []) {
   const m = /^([a-z][a-z0-9-]{0,31})\.(summary|full)\.json$/.exec(f);
   if (!m) continue;
-  const gz = zlib.gzipSync(fs.readFileSync(path.join(cdir, f)), { level: 9 });
+  let raw = fs.readFileSync(path.join(cdir, f));
+  // ภาพประกอบบทเรียน (แถว 9g13): course.pics[key].src = ชื่อไฟล์ใน <build>/images (มี images/webp/<ชื่อ>.webp = ใช้ไฟล์นั้นแทน)
+  //   อัปขึ้น R2 ns law (ref 'pic') แล้วแทน src ด้วย id · ไฟล์หาย = ตัดภาพนั้นทิ้ง (หน้าเว็บไม่แสดงอะไร)
+  const cj = JSON.parse(raw);
+  if (cj.pics && typeof cj.pics === 'object') {
+    for (const [k, pic] of Object.entries(cj.pics)) {
+      const base = path.join(BUILD, 'images', path.basename(String(pic.src || '')));
+      const webp = path.join(BUILD, 'images', 'webp', path.basename(base).replace(/\.png$/i, '.webp'));
+      const fp = fs.existsSync(webp) ? webp : base;
+      if (!pic.src || !fs.existsSync(fp)) { delete cj.pics[k]; continue; }
+      const buf = fs.readFileSync(fp), type = fp.endsWith('.webp') ? 'image/webp' : 'image/png';
+      const pkey = 'pic:' + sha(buf);
+      if (!state.files[pkey]) { state.files[pkey] = await put('pic', path.basename(fp), buf, type); sent++; bytes += buf.length; }
+      else skipped++;
+      delete pic.src; pic.id = state.files[pkey];
+    }
+    raw = Buffer.from(JSON.stringify(cj));
+  }
+  const gz = zlib.gzipSync(raw, { level: 9 });
   const key = 'course:' + sha(gz);
   if (!state.files[key]) { state.files[key] = await put('course:' + m[1] + ':' + m[2], f + '.gz', gz); sent++; bytes += gz.length; }
   else skipped++;

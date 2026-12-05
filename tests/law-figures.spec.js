@@ -577,3 +577,66 @@ test('ขอบเขตสอบ: แท็บแสดงเมื่อมี
   await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
   expect(errors).toEqual([]);
 });
+
+// ── ภาพประกอบบทเรียน (แถว 9g13): "@image img-…" + course.pics → รูปจาก R2 · ไม่มีข้อมูลภาพ = ไม่แสดงอะไร · ไฟล์หาย = ซ่อน
+test('cleanCourse: pics รับเฉพาะคีย์ img-… ที่มี id ถูกรูปแบบ · ไม่มี = ไม่มีช่อง pics', () => {
+  const L = require('../law-calc.js');
+  const base = { v: 1, subject: 'vipaeng', kind: 'full', topics: {}, exam: [], drill: [], lesson: { groups: [], parts: [{ title: 'ก', md: 'x' }] } };
+  const c = L.cleanCourse(Object.assign({}, base, { pics: {
+    'img-vp-01': { id: 'picA0001', alt: 'คำอธิบาย', cap: 'คำบรรยาย', w: 1280, h: 960 },
+    'img-noid': { alt: 'x' }, 'bad key': { id: 'picB0001' }, 'img-big': { id: 'picC0001', w: 99999, h: -1 } } }), 'vipaeng');
+  expect(c.pics).toEqual({ 'img-vp-01': { id: 'picA0001', alt: 'คำอธิบาย', cap: 'คำบรรยาย', w: 1280, h: 960 }, 'img-big': { id: 'picC0001', alt: '', cap: '', w: 0, h: 0 } });
+  expect(L.cleanCourse(base, 'vipaeng').pics).toBeUndefined();
+});
+
+const PNG1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+async function picCourse(page, pics) {
+  const idx = { v: 1, at: '2026-12-05T00:00:00Z', courses: { nitikam: { full: 'crsP0001' } }, subjects: [] };
+  const crs = { v: 1, subject: 'nitikam', kind: 'full', topics: {}, exam: [], drill: [], pics,
+    lesson: { groups: [], parts: [{ title: 'บทที่ 1', md: ['ก่อนภาพ', '@image img-a | คำบรรยายภาพ A', 'หลังภาพ'].join('\n\n') }] } };
+  const files = { idx00001: idx, crsP0001: crs };
+  await page.route('**/api/files**', (r) => {
+    const id = new URL(r.request().url()).searchParams;
+    if (id.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[id.get('id')];
+    if (f) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) });
+    if (id.get('id') === 'picOK001') return r.fulfill({ status: 200, contentType: 'image/png', body: PNG1 });
+    return r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  await page.goto('/classroom-law.html#course-nitikam');
+  await page.locator('#clLessonBody .lt-list [data-lopen]').first().click();
+  await expect(page.locator('#lsText')).toContainText('หลังภาพ');
+}
+
+test('ภาพประกอบ: มีรูป = alt + คำบรรยาย + lazy + พอดีจอ 375px · กดดูเต็มใน dialog · Export PDF ไม่มีบรรทัด @image', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await picCourse(page, { 'img-a': { id: 'picOK001', alt: 'แผนภาพลำดับคดี', cap: 'คำบรรยายภาพ A', w: 1280, h: 960 } });
+  const img = page.locator('#lsText figure.lpic img');
+  await expect(img).toHaveAttribute('alt', 'แผนภาพลำดับคดี');
+  await expect(img).toHaveAttribute('loading', 'lazy');
+  await expect(img).toHaveAttribute('src', '/api/files?id=picOK001');
+  await expect(page.locator('#lsText figure.lpic figcaption')).toHaveText('คำบรรยายภาพ A');
+  const box = await img.boundingBox();
+  expect(box.width).toBeLessThanOrEqual(375);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  expect(await page.locator('#lsText').innerText()).not.toMatch(/@image|img-a/);
+  await page.locator('#lsText [data-picview]').click();
+  const dlg = page.locator('dialog.lpic-dlg');
+  await expect(dlg).toBeVisible();
+  await expect(dlg.locator('img')).toHaveAttribute('alt', 'แผนภาพลำดับคดี');
+  await dlg.locator('[data-x]').click();
+  await expect(dlg).toHaveCount(0);
+});
+
+test('ภาพประกอบ: ไม่มีข้อมูลภาพ = ไม่มี figure/กรอบว่าง/ปุ่มเลือกรูป · ไฟล์หาย (404) = ซ่อนทั้งภาพ', async ({ page, browser }) => {
+  await picCourse(page, {});
+  await expect(page.locator('#lsText figure')).toHaveCount(0);
+  await expect(page.locator('#lsText button')).toHaveCount(0);
+  expect(await page.locator('#lsText').innerText()).not.toMatch(/@image|img-a/);
+  const p2 = await browser.newPage();
+  await picCourse(p2, { 'img-a': { id: 'picGONE1', alt: 'หาย', cap: 'คำบรรยายภาพ A', w: 10, h: 10 } });
+  await expect(p2.locator('#lsText figure.lpic')).toBeHidden();
+  await expect(p2.locator('#lsText')).not.toContainText('คำบรรยายภาพ A', { useInnerText: true });
+  await p2.close();
+});

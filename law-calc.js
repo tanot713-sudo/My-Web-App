@@ -591,6 +591,15 @@
     var out = { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs, cards: cards };
     var scope = cleanScope(raw.scope);
     if (scope) out.scope = scope;
+    // ภาพประกอบบทเรียน (แถว 9g13): pics[img-…] = { id (ไฟล์ R2 ns law), alt, cap, w, h } — ตรง "@image img-…" ในเนื้อหา · ไม่มี id/ผิดรูป = ทิ้ง
+    var pics = {};
+    if (raw.pics && typeof raw.pics === 'object' && !Array.isArray(raw.pics)) Object.keys(raw.pics).forEach(function (k) {
+      var x = raw.pics[k];
+      if (!/^img-[a-z0-9-]{1,36}$/.test(k) || !x || typeof x !== 'object' || !/^[A-Za-z0-9_-]{8,64}$/.test(str(x.id))) return;
+      var w = nat(x.w), h = nat(x.h);
+      pics[k] = { id: x.id, alt: str(x.alt).slice(0, 200), cap: str(x.cap).slice(0, 200), w: w > 0 && w <= 8000 ? w : 0, h: h > 0 && h <= 8000 ? h : 0 };
+    });
+    if (Object.keys(pics).length) out.pics = pics;
     return out;
   }
   /* ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10) — course.scope มาจากเอกสารของสถาบันกวดวิชา จึงอยู่นอก repo (R2 กับเนื้อหาวิชา)
