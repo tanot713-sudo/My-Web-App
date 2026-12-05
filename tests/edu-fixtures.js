@@ -47,6 +47,15 @@ const LEARN_SEED = {
   'tanot:music:streak': { count: 3, longest: 5, lastDate: '2026-10-01' }
 };
 
+/* การ์ดมาตรา (ROADMAP 9e) — tanot:law:cards: ก/ข ถึงกำหนด, ค ยังไม่ถึง · ppk:150 หน้าการ์ดมาจากชุด ป.พ.พ. */
+const LAW_ST_CARDS = (t0) => [
+  { id: 'st-lawyer-52-a', kind: 'st', ref: 'lawyer:52', createdAt: t0 - DAY, dueAt: t0 - 2000 },
+  { id: 'st-lawyer-52-b', kind: 'st', ref: 'lawyer:52', cloze: ['สามสิบวัน'], createdAt: t0 - DAY, dueAt: t0 - 1500 },
+  { id: 'st-lawyer-52-c', kind: 'st', ref: 'lawyer:52', createdAt: t0 - DAY, dueAt: t0 + DAY },
+  { id: 'st-lawyer-83-c', kind: 'st', ref: 'lawyer:83', createdAt: t0 - DAY, dueAt: t0 - 900 },
+  { id: 'st-ppk-150-a', kind: 'st', ref: 'ppk:150', createdAt: t0 - DAY, dueAt: t0 - 800 }
+];
+
 /* ───────── review.html ───────── */
 function seedLawIdb(notes) {
   return new Promise((res, rej) => {
@@ -81,6 +90,7 @@ function review(h) {
     'tanot:learn:faces:lang': { v: 1, langs: { 'lang-en': 'English' }, cards: { 'lang-en::vocab-basic::0': ['apple', 'a round fruit'], 'lang-en::vocab-basic::1': ['bridge', 'a structure over a river'] } },
     'lbe:business:srs': Object.fromEntries(bizKeys.map((k, i) => [k, { interval: 3, due: t0 - (i + 1) * 1000 }]).concat([['business:nope:0', { interval: 1, due: t0 - 1 }]])),
     'lbe:engineering:srs': Object.fromEntries(engKeys.map((k, i) => [k, { interval: 7, due: t0 - (i + 1) * 1000 }])),
+    'tanot:law:cards': LAW_ST_CARDS(t0),
     'tanot:books:items': [{ id: 'b1', title: 'Atomic Habits', author: 'James Clear', status: 'reading', pages: 320, current: 100, createdAt: t0 - 5 * DAY }],
     'tanot:books:cards': [
       { id: 'card-n1', noteId: 'n1', bookId: 'b1', front: 'Atomic Habits · p. 42', back: 'Systems beat goals.', createdAt: t0 - 3 * DAY, dueAt: t0 - 1000 },
@@ -301,15 +311,20 @@ function law(h) {
       { id: 'w3', subj: 'ป.พ.พ. บรรพ 1', prompt: 'Q', answer: 'A', minutes: 10, elapsedSec: 500, checklist: { matra: true, dika: true, complete: true }, ts: t0 - 6 * DAY }
     ],
     'tanot:barprep:examdates': { neti1: { applyStart: '2026-10-01', applyEnd: '2026-10-20', examDate: '2026-11-15' }, judge: { examDate: '2026-09-20' }, lawyer: { examDate: '2026-10-03' } },
-    'tanot:barprep:career': { neti: 'yes', exp: 3, master: 'th', lawyer: 'no' }
+    'tanot:barprep:career': { neti: 'yes', exp: 3, master: 'th', lawyer: 'no' },
+    'tanot:law:stars': { 'lawyer:52': { at: t0 - DAY }, 'lawyer:83': { at: t0 - DAY } },
+    'tanot:law:ui': { pack: 'lawyer' }, // ชุดแรกใน index.json คือ ppk — ให้แท็บตัวบทเปิดชุดที่ติดดาวไว้
+    'tanot:law:cards': LAW_ST_CARDS(t0)
   });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const go = (hash) => async (p) => { await closeAll(p); await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 500); };
   const click = (sel2) => async (p) => { await dom(p, sel2); await settle(p, 250); };
   const states = [
-    ['dashboard', async () => {}],
+    ['home', async () => {}],
+    ['home-continue-hover', async (p) => { await p.evaluate(() => { const b = document.querySelector('#clSubjGrid [data-cont]'); if (b) b.focus(); }); await settle(p, 200); }],
     ['hb-open', async (p) => { await dom(p, '#clHbToggle'); await settle(p, 400); }],
     ['hb-close', async (p) => { await dom(p, '#clHbBackdrop'); await settle(p, 400); }],
+    ['settings', go('#settings')],
     ['goals', go('#goals')],
     ['goals-exam-open', async (p) => { await p.evaluate(() => document.querySelectorAll('.exam-prep').forEach((d) => { d.open = true; })); await settle(p, 250); }],
     ['goals-date', async (p) => { await p.evaluate(() => { const i = document.querySelector('.exam-card[data-key="neti2"] input[data-f="examDate"]'); if (i) { i.value = '2026-12-05'; i.dispatchEvent(new Event('change', { bubbles: true })); } }); await settle(p, 300); }],
@@ -317,10 +332,12 @@ function law(h) {
     ['goals-career-intl', async (p) => { await sel(p, '#bpMaster', 'intl'); await dom(p, '#bpCareerBtn'); await settle(p, 300); }],
     ['goals-career-all', async (p) => { await sel(p, '#bpNeti', 'yes'); await val(p, '#bpExp', 3); await sel(p, '#bpMaster', 'th'); await sel(p, '#bpLawyer', 'yes'); await dom(p, '#bpCareerBtn'); await settle(p, 300); }],
     ['allnotes', go('#allnotes')],
+    ['home-search', go('#home')],
     ['search-short', async (p) => { await val(p, '#clRefSearch', 'ก'); await settle(p, 450); }],
     ['search-hit', async (p) => { await val(p, '#clRefSearch', 'มาตรา 150'); await settle(p, 500); }],
     ['search-none', async (p) => { await val(p, '#clRefSearch', 'zzqqxx'); await settle(p, 450); }],
     ['search-clear', async (p) => { await val(p, '#clRefSearch', ''); await settle(p, 450); }],
+    ['allnotes-back', go('#allnotes')],
     ['note-edit', async (p) => { await dom(p, '[data-edit]'); await settle(p, 400); }],
     ['note-edit-cancel', async (p) => { await dom(p, '#bpNoteCancelEdit'); await settle(p, 250); }],
     ['note-add', async (p) => { await val(p, '#bpNoteSubj', 'ป.พ.พ. บรรพ 2'); await val(p, '#bpNoteQ', 'Section 600 loan'); await val(p, '#bpNoteA', 'Loan for use.'); await dom(p, '#bpNoteAdd'); await settle(p, 400); }],
@@ -356,19 +373,33 @@ function law(h) {
     ['civil-tts', async (p) => { await p.evaluate(() => { const b = document.querySelector('[data-ttsplay="0"]'); if (b) b.click(); }); await settle(p, 500); }],
     ['civil-tts-pause', async (p) => { await p.evaluate(() => { const b = document.getElementById('clTtsPauseBtn'); if (b) b.click(); }); await settle(p, 300); await p.evaluate(() => { const b = document.getElementById('clTtsStopBtn'); if (b) b.click(); }); await settle(p, 300); }],
     ['civil-export', async (p) => { await p.evaluate(() => { window.print = () => {}; const b = document.getElementById('clExportPdf'); if (b) b.click(); }); await settle(p, 400); }],
+    ['nitikam-notes', go('#course-nitikam/notes')],
     ['civil-autoflash', async (p) => { await dom(p, '#bpAutoFlash'); await settle(p, 400); }],
     ['course-nitikam', go('#course-nitikam')],
     ['nitikam-playlist', async (p) => { await p.evaluate(() => { const b = document.getElementById('clTtsPlaylistBtn'); if (b) b.click(); }); await settle(p, 500); await p.evaluate(() => { const b = document.getElementById('clTtsStopBtn'); if (b) b.click(); }); await settle(p, 300); }],
+    ['nitikam-exam', go('#course-nitikam/exam')],
     ['nitikam-exam-open', async (p) => { await p.evaluate(() => { const d = document.querySelector('#clExamBody details.examq'); if (d) d.open = true; const s = d && d.querySelector('details.disclosure'); if (s) s.open = true; }); await settle(p, 300); }],
-    ['nitikam-exam-search', async (p) => { await val(p, '#exqSearch', 'zzqqxx'); await settle(p, 300); }],
-    ['nitikam-exam-filter', async (p) => { await val(p, '#exqSearch', ''); await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await settle(p, 300); }],
-    ['nitikam-mock-start', async (p) => { await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s) { s.selectedIndex = 0; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await val(p, '#clMockCount', 3); await dom(p, '#clMockStart'); await settle(p, 400); }],
+    ['nitikam-exam-search', async (p) => { if (!(await p.locator('#exqSearch').isVisible())) return; await val(p, '#exqSearch', 'zzqqxx'); await settle(p, 300); }],
+    ['nitikam-exam-filter', async (p) => { if (!(await p.locator('#exqSearch').isVisible())) return; await val(p, '#exqSearch', ''); await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await settle(p, 300); }],
+    ['nitikam-mock-start', async (p) => { if (!(await p.locator('#clMockCount').isVisible())) return; await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s) { s.selectedIndex = 0; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await val(p, '#clMockCount', 3); await dom(p, '#clMockStart'); await settle(p, 400); }],
     ['nitikam-mock-next', async (p) => { await dom(p, '#clMockNext'); await settle(p, 300); }],
     ['nitikam-mock-finish', async (p) => { for (let i = 0; i < 4; i++) { const f = await dom(p, '#clMockFinish'); if (f) break; await dom(p, '#clMockNext'); } await settle(p, 400); }],
     ['nitikam-drill-start', async (p) => { await dom(p, '#clDrillStart'); await settle(p, 300); }],
     ['nitikam-drill-reveal', async (p) => { await dom(p, '#clDrillReveal'); await settle(p, 300); }],
     ['nitikam-drill-answer', async (p) => { await dom(p, '#clDrillRight'); await dom(p, '#clDrillReveal'); await dom(p, '#clDrillWrong'); await settle(p, 300); }],
     ['nitikam-drill-stop', async (p) => { await dom(p, '#clDrillStop'); await settle(p, 300); }],
+    ['statutes', go('#statutes')],
+    ['vipaeng-statutes', go('#course-vipaeng/statutes')],
+    ['lawyer-statutes', go('#course-lawyer474/statutes')],
+    ['statutes-search', async (p) => { await val(p, '#stSearch', 'มาตรา 52'); await settle(p, 500); }],
+    ['statutes-search-word', async (p) => { await val(p, '#stSearch', 'มรรยาท'); await settle(p, 500); }],
+    ['statutes-search-none', async (p) => { await val(p, '#stSearch', 'zzqqxx'); await settle(p, 500); }],
+    ['statutes-star-only', async (p) => { await val(p, '#stSearch', ''); await settle(p, 400); await dom(p, '#stStarOnly'); await settle(p, 300); }],
+    ['statutes-play', async (p) => { await dom(p, '#stPlayStars'); await settle(p, 400); }],
+    ['statutes-stop', async (p) => { await dom(p, '#clStTtsStopBtn'); await settle(p, 300); await dom(p, '#stStarOnly'); await settle(p, 300); }],
+    ['statutes-star', async (p) => { await dom(p, '.st-sec[data-n="1"] [data-star]'); await settle(p, 400); }],
+    ['statutes-more', async (p) => { await dom(p, '[data-stmore]'); await settle(p, 300); }],
+    ['statutes-ethics', async (p) => { await sel(p, '#stPack', 'ethics'); await settle(p, 800); }],
     ['tools', go('#tools')],
     ['tools-clean', click('#bpCleanNotesBtn')],
     ['dashboard-final', go('#dashboard')]

@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v703';
+const CACHE = 'ome-v747';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -14,6 +14,9 @@ const BG_CACHE = 'ome-bg-v1';
 const BGC_CACHE = 'ome-bgc-v1';
 /* ภาพประกอบคำศัพท์ของหน้าเรียนภาษา (L9: /api/files?id=…&lp=1) — แบบเดียวกับ &bg=1: cache-first แยก ไม่ถูกลบตอน bump CACHE (id ไม่ซ้ำ = เนื้อไม่เปลี่ยน) · lang-pics.js ลบรายการเองตอนภาพถูกเอาออก */
 const LP_CACHE = 'tanot-langpics-v1';
+/* เนื้อหาเรียนกฎหมายส่วนตัว (แถว 9h: /api/files?id=…&law=1 = ไฟล์ gzip ใน R2 ns law) — แบบเดียวกับ &lp=1: cache-first แยก ไม่อยู่ใน PRECACHE
+   ไม่ถูกลบตอน bump CACHE (id ใหม่ทุกครั้งที่อัปโหลด = เนื้อไม่เปลี่ยน) · law-content.js ลบรายการที่ดัชนีใหม่ไม่อ้างถึงเอง */
+const LAW_CACHE = 'tanot-law-v1';
 /* สถานะเล็กๆ ของ SW ที่ต้องอยู่รอดตอน iOS ปิด SW ทิ้ง (ตอนนี้มีแค่ "หน้าเว็บยืนยันว่าเซสชันใช้ได้ถึงเวลา…") — ไม่ถูกล้างตอน bump CACHE */
 const STATE_CACHE = 'ome-state-v1';
 /* โมเดล ONNX ของ "อ่านแบบใหม่ (ทดลอง)" (PaddleOCR ~51 MB จาก Hugging Face — ocr-paddle-worker.js เขียนเอง ตอนใช้ครั้งแรก) — ไม่อยู่ใน PRECACHE
@@ -49,6 +52,10 @@ const PRECACHE = [
   './soon.html',
   './classroom-law.html',
   './law-figure-calc.js',
+  './law-calc.js',
+  './law-form.js',
+  './law-pack-load.js',
+  './law-content.js',
   './classroom-law.js',
   './fsrs.js',
   './lang-calc.js',
@@ -474,6 +481,15 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
+  // เนื้อหากฎหมายส่วนตัว (เฉพาะ GET /api/files?id=…&law=1 ที่เป็น gzip จริง) — ออฟไลน์ใช้ได้ · ไม่ ok/ไม่ใช่ gzip = ผ่านไปเครือข่ายตามปกติ ไม่แคช
+  if (url.pathname === '/api/files' && url.searchParams.get('law') === '1' && req.method === 'GET') {
+    e.respondWith(caches.open(LAW_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res.ok && res.type === 'basic' && /^application\/gzip/.test(res.headers.get('Content-Type') || '')) e.waitUntil(c.put(req, res.clone()));
+      return res;
+    }))));
+    return;
+  }
+
   // ภาพประกอบคำศัพท์ (เฉพาะ GET /api/files?id=…&lp=1 ที่เป็นรูปจริง) — ออฟไลน์ใช้ได้ · ไม่ใช่รูป/ไม่ ok = ผ่านไปเครือข่ายตามปกติ ไม่แคช
   if (url.pathname === '/api/files' && url.searchParams.get('lp') === '1' && req.method === 'GET') {
     e.respondWith(caches.open(LP_CACHE).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
@@ -521,8 +537,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // lang-packs/index.json ชี้ไปไฟล์ชุดคำรุ่นล่าสุด (ชื่อไฟล์มี hash → ไฟล์ชุด cache-first ได้) — ต้องได้ของสดเมื่อออนไลน์ จึงใช้ทางเดียวกับ HTML
-  const isHTML = req.mode === 'navigate' || /\.html$/.test(url.pathname) || url.pathname.endsWith('/') || url.pathname.endsWith('/lang-packs/index.json');
+  // lang-packs/index.json · law-packs/index.json ชี้ไปไฟล์ชุดรุ่นล่าสุด (ชื่อไฟล์มี hash → ไฟล์ชุด cache-first ตอนใช้ ไม่ precache) — ต้องได้ของสดเมื่อออนไลน์ จึงใช้ทางเดียวกับ HTML
+  const isHTML = req.mode === 'navigate' || /\.html$/.test(url.pathname) || url.pathname.endsWith('/') || url.pathname.endsWith('/lang-packs/index.json') || url.pathname.endsWith('/law-packs/index.json');
   if (isHTML) {
     // network-first: ออนไลน์ได้ของสด ออฟไลน์ fallback แคช
     e.respondWith(

@@ -11,18 +11,26 @@
     var m = RE.exec(String(line).replace(/\s+$/, ''));
     return m ? { key: m[1], caption: (m[2] || '').trim().slice(0, 120) } : null;
   }
+  // บรรทัดหลัง @image จนถึง @endimage = ข้อความในภาพ (seg.alt) — ไม่มี @endimage ก่อน @image ถัดไป/จบ = ข้อความธรรมดาเหมือนเดิม
+  var END = /^@endimage\s*$/;
   function split(md) {
-    var out = [], buf = [];
+    var out = [], buf = [], lines = String(md || '').split('\n');
     function flush() { if (buf.length) { out.push({ type: 'md', text: buf.join('\n') }); buf = []; } }
-    String(md || '').split('\n').forEach(function (l) {
-      var m = match(l);
-      if (m) { flush(); out.push({ type: 'img', key: m.key, caption: m.caption }); } else buf.push(l);
-    });
+    for (var i = 0; i < lines.length; i++) {
+      var m = match(lines[i]);
+      if (!m) { if (!END.test(lines[i])) buf.push(lines[i]); continue; }
+      flush();
+      var seg = { type: 'img', key: m.key, caption: m.caption };
+      for (var j = i + 1; j < lines.length && !match(lines[j]); j++) {
+        if (END.test(lines[j])) { seg.alt = lines.slice(i + 1, j).join('\n'); i = j; break; }
+      }
+      out.push(seg);
+    }
     flush();
     return out.filter(function (p) { return p.type === 'img' || p.text !== ''; });
   }
   function strip(md) {
-    return String(md || '').split('\n').filter(function (l) { return !match(l); }).join('\n');
+    return String(md || '').split('\n').filter(function (l) { return !match(l) && !END.test(l); }).join('\n');
   }
   function keys(md) {
     var seen = {}, out = [];

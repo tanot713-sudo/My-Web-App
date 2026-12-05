@@ -25,6 +25,12 @@
   --ome-bg:#EEF1F6; --ome-card:#FFFFFF; --ome-ink:#1A1F2B; --ome-muted:#5B657B;
   --ome-line:#D7DCE6; --ome-brand:#0F8475; --ome-brand-dk:#0A6A5F; --ome-brand-sf:#E3F3F0;
   --ome-ctrl:#7E879B; --ome-faint:#8790A3;
+  /* ── สีกระดาษของโหมดอ่าน (ห้องเรียนกฎหมาย) — คงที่ทุกธีม · ครีม: ink 11:1 muted 6:1 ctrl 3.5:1 บนพื้น · เทา: ink 11:1 muted 7.4:1 ctrl 3.9:1 ── */
+  --ome-paper-white:#FFFFFF; --ome-paper-black:#0C0F15;
+  --ome-paper-sepia-0:#F4ECD8; --ome-paper-sepia-1:#FBF6EA; --ome-paper-sepia-ink:#3B2F22; --ome-paper-sepia-muted:#665640;
+  --ome-paper-sepia-line:#DDCDB0; --ome-paper-sepia-ctrl:#8C7A5E;
+  --ome-paper-gray-0:#2F2F31; --ome-paper-gray-1:#3B3B3E; --ome-paper-gray-ink:#ECECEE; --ome-paper-gray-muted:#C0C0C4;
+  --ome-paper-gray-line:#545458; --ome-paper-gray-ctrl:#8A8A90;
   --ome-violet:#6C63D9; --ome-amber:#F5A524; --ome-rose:#EC5E8A; --ome-sky:#3B9BEA;
   --ome-ok:#17B26A; --ome-warn:#E08700; --ome-err:#C9353A; --ome-err-fill:#C9353A;
   --ome-f:'Prompt',system-ui,-apple-system,sans-serif;

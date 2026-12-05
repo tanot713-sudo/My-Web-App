@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "law-local",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/law-content/local-site.mjs", "--build", "E:/law-build", "--port", "8151"],
+      "port": 8151
+    }
+  ]
+}

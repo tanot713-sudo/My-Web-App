@@ -52,6 +52,7 @@
     { key: 'tanot:ocr:gpubad', kind: 'cache' }, // เวลาที่ WebGPU ของอ่านแบบใหม่ (PaddleOCR) ล้มล่าสุดบนเครื่องนี้ (file-reader.js) — ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:market:live-config:v1', kind: 'local' }, // มี API key ที่ UI บอกว่าเก็บในเครื่องเท่านั้น — ห้ามส่งขึ้นเซิร์ฟเวอร์
     { key: 'tanot:barprep:ttsvoice', kind: 'local' },
+    { key: 'tanot:barprep:ttsvoiceen', kind: 'local' }, // เสียงอังกฤษของหน้าเรียนกฎหมาย — เสียงต่างกันทุกเครื่อง จึงไม่ซิงก์
     { key: 'tanot:dashboardDensity', kind: 'local' },
     { key: 'tanot:tableSizes:v2', kind: 'local' },
     { key: 'tanot:elec:inputs', kind: 'local' }, // ค่าที่กรอกในเครื่องคำนวณไฟฟ้า — กระดาษทดของเครื่องนี้ ไม่ต้องซิงก์
@@ -87,6 +88,18 @@
 
     // ── รูปประกอบบทเรียนกฎหมาย (classroom-law) — map '<วิชา>|<key>' → {id,name,mime} (ref ไฟล์ R2 ไม่เก็บ Blob)
     { key: 'tanot:law:figures', kind: 'sync', mode: 'map' },
+    // ── ห้องเรียนกฎหมายแบบใหม่ (law-calc.js, docs/law-classroom-design.md 5.5) — ข้อมูลที่ซิงก์มาผ่าน LawCalc.clean* ทุกครั้ง
+    { key: 'tanot:law:stars', kind: 'sync', mode: 'map' },                     // '<code>:<มาตรา>' → {at}
+    { key: 'tanot:law:cards', kind: 'sync', mode: 'list', idField: 'id' },     // การ์ดมาตรา/ฎีกา + ฟิลด์ FSRS
+    { key: 'tanot:law:deka', kind: 'sync', mode: 'list', idField: 'id' },      // ฎีกาที่เพิ่มเอง (ข้อความเต็ม)
+    { key: 'tanot:law:track', kind: 'sync' },                                  // {v, exam, newPerDay}
+    { key: 'tanot:law:writedraft', kind: 'sync', mode: 'map' },                // ร่างสอบเขียน '<วิชา>|<โจทย์>|<ข้อ>' → ข้อความ
+    { key: 'tanot:law:marks', kind: 'sync', mode: 'list', idField: 'id' },     // ไฮไลต์/คั่นหน้าของโหมดอ่าน (ชั้นแยก ไม่แก้ต้นฉบับ)
+    { key: 'tanot:law:pos', kind: 'sync', mode: 'map' },                       // ตำแหน่งอ่านค้างต่อวิชา sid → {part, frac, label, at}
+    { key: 'tanot:law:ink', kind: 'sync', mode: 'list', idField: 'id' },        // ลายมือปากกาในโหมดอ่าน (ยึดกับย่อหน้า หน่วย em)
+    { key: 'tanot:law:ui', kind: 'local' },
+    { key: 'tanot:law:imp', kind: 'cache' },                                   // มาตราสำคัญตามขอบเขตสอบ sid → {'<code>:<มาตรา>': 1|2} (สร้างใหม่จากเนื้อหาวิชาทุกครั้งที่โหลด)
+    { key: 'tanot:law:content', kind: 'cache' },                              // {v, id, at} — id ดัชนีเนื้อหาส่วนตัวใน R2 ns law ล่าสุด (แถว 9h; ใช้ตอนออฟไลน์)
     { key: 'tanot:health:vitals', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:health:checkups', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:health:meds', kind: 'sync', mode: 'list', idField: 'id' },
