@@ -436,7 +436,22 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 a.tab{display:inline-flex;align-items:center;text-decoration:none}
 #viewNotes[data-tab="lesson"] > .card:not([data-tab="lesson"]),
 #viewNotes[data-tab="exam"] > .card:not([data-tab="exam"]),
-#viewNotes[data-tab="notes"] > .card:not([data-tab="notes"]){display:none!important}
+#viewNotes[data-tab="notes"] > .card:not([data-tab="notes"]),
+#viewNotes[data-tab="scope"] > .card:not([data-tab="scope"]){display:none!important}
+#viewNotes:not([data-tab="scope"]) > #clScopeCard{display:none!important}
+.sc-item{display:grid;gap:var(--ome-sp-2);padding:var(--ome-sp-3) 0;border-top:1px solid var(--ome-border)}
+.sc-item:first-child{border-top:0;padding-top:0}
+.sc-item h3{margin:0;font-size:var(--ome-fs-md)}
+.sc-no{color:var(--ome-accent-strong)}
+.sc-item .row{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.sc-keys{display:flex;flex-wrap:wrap;gap:var(--ome-sp-1);align-items:center}
+.sc-keys .name{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.sc-tps{display:grid;gap:var(--ome-sp-2)}
+.sc-tp{display:flex;flex-wrap:wrap;gap:var(--ome-sp-1) var(--ome-sp-2);align-items:center}
+.sc-tp .mini{flex-basis:100%;color:var(--ome-text-2)}
+.sc-item .meter-row{display:grid;grid-template-columns:1fr auto;gap:var(--ome-sp-1)}
+.sc-item .meter-row .meter{grid-column:1 / -1}
+.st-hd .badge{margin-inline-start:var(--ome-sp-2)}
 
 .bp-modal-msg{white-space:pre-line;color:var(--ome-text-2)}
 .bp-modal-title{font-size:var(--ome-fs-md);font-weight:700}
@@ -535,6 +550,12 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn sm" id="clLsFull" type="button" hidden data-i18n="cl.lsFull">บทเรียนเต็ม</button></div>
     <p class="mini" id="clExportPdfStatus"></p>
     <div id="clLessonBody"></div>
+  </div>
+
+  <!-- ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10 — ข้อมูลจาก course.scope ใน R2; ไม่มี = ไม่มีแท็บ) -->
+  <div class="card" id="clScopeCard" data-tab="scope">
+    <h2 data-i18n="cl.tabScope">ขอบเขตสอบ</h2>
+    <div id="clScopeBody"></div>
   </div>
 
   <!-- ข้อสอบตัวอย่าง (แยกจากสรุปเนื้อหาบทเรียนโดยตั้งใจ — ตามที่ผู้ใช้ขอ) -->
@@ -681,6 +702,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     </div>
     <div class="row st-tools">
       <button class="btn sm" id="stStarOnly" type="button" aria-pressed="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg> <span data-i18n="cl.stStarOnly">เฉพาะที่ติดดาว</span></button>
+      <button class="btn sm" id="stImpOnly" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg> <span data-i18n="cl.scImpOnly">เฉพาะมาตราสำคัญ</span></button>
       <button class="btn sm" id="stPlayStars" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-headphones"/></svg> <span data-i18n="cl.stPlayStars">ฟังที่ติดดาว</span></button>
       <select class="select ttsbar-rate" id="clStTtsRate" aria-label="ความเร็ว" data-i18n-attr="aria-label:cl.speed"><option value="0.85">0.85x</option><option value="1" selected>1x</option><option value="1.15">1.15x</option><option value="1.3">1.3x</option></select>
     </div>

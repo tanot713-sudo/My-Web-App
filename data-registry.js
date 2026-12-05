@@ -98,6 +98,7 @@
     { key: 'tanot:law:pos', kind: 'sync', mode: 'map' },                       // ตำแหน่งอ่านค้างต่อวิชา sid → {part, frac, label, at}
     { key: 'tanot:law:ink', kind: 'sync', mode: 'list', idField: 'id' },        // ลายมือปากกาในโหมดอ่าน (ยึดกับย่อหน้า หน่วย em)
     { key: 'tanot:law:ui', kind: 'local' },
+    { key: 'tanot:law:imp', kind: 'cache' },                                   // มาตราสำคัญตามขอบเขตสอบ sid → {'<code>:<มาตรา>': 1|2} (สร้างใหม่จากเนื้อหาวิชาทุกครั้งที่โหลด)
     { key: 'tanot:law:content', kind: 'cache' },                              // {v, id, at} — id ดัชนีเนื้อหาส่วนตัวใน R2 ns law ล่าสุด (แถว 9h; ใช้ตอนออฟไลน์)
     { key: 'tanot:health:vitals', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:health:checkups', kind: 'sync', mode: 'list', idField: 'id' },

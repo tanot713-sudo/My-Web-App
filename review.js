@@ -18,6 +18,7 @@
     th: {
       title: 'ทบทวนวันนี้', days14: '14 วันล่าสุด', hDeck: 'การ์ด', filterAria: 'ที่มา', hSrc: 'XP ตามที่มา', hSet: 'ตั้งค่า',
       goal: 'เป้า XP ต่อวัน', rest: 'วันพักต่อสัปดาห์', all: 'ทั้งหมด',
+      imp: 'มาตราสำคัญ', impHot: 'มาตราสำคัญ · ออกบ่อย',
       src_law: 'กฎหมาย', src_lang: 'ภาษา', src_biz: 'ธุรกิจ', src_eng: 'วิศวกรรม', src_music: 'ดนตรี', src_sports: 'กีฬา', src_cooking: 'ทำอาหาร',
       src_coding: 'เขียนโค้ด', src_typing: 'พิมพ์ดีด', src_books: 'หนังสือ', src_lecture: 'โน้ตจากเสียง', area_edu: 'การศึกษา', area_hobby: 'งานอดิเรก/ทักษะ',
       hr: '{n} ชม.', day: '{n} วัน', mon: '{n} เดือน', doneAll: 'ทบทวนครบแล้ว {n} ใบ', none: 'ไม่มีการ์ดค้างทบทวน', rated: 'ทบทวนแล้ว {n} · ', left: 'เหลือ {n}',
@@ -27,7 +28,7 @@
     en: {
       title: 'Review today', days14: 'Last 14 days', hDeck: 'Cards', filterAria: 'Source', hSrc: 'XP by source', hSet: 'Settings',
       goal: 'Daily XP goal', rest: 'Rest days per week', all: 'All',
-      src_law: 'Law', src_lang: 'Languages', src_biz: 'Business', src_eng: 'Engineering', src_music: 'Music', src_sports: 'Sports', src_cooking: 'Cooking',
+      imp: 'Key section', impHot: 'Key section · often tested', src_law: 'Law', src_lang: 'Languages', src_biz: 'Business', src_eng: 'Engineering', src_music: 'Music', src_sports: 'Sports', src_cooking: 'Cooking',
       src_coding: 'Coding', src_typing: 'Typing', src_books: 'Books', src_lecture: 'Lecture notes', area_edu: 'Education', area_hobby: 'Hobbies / skills',
       hr: '{n} h', day: '{n} d', mon: '{n} mo', doneAll: 'All {n} cards reviewed', none: 'No cards due for review', rated: 'Reviewed {n} · ', left: '{n} left',
       kDue: 'Due for review', kCards: 'cards', kToday: 'XP today', kStreak: 'Streak', kDays: 'days', kTotal: 'Total XP', best: 'Best {n} days', restUsed: 'Rested {n} days',
@@ -119,11 +120,15 @@
     return Promise.all(Object.keys(codes).map(function (code) {
       return LP.load(code).then(function (p) { codes[code] = p; }, function () { codes[code] = null; });
     })).then(function () {
-      var out = { cards: hl, missing: 0 };
+      var out = { cards: hl, missing: 0 }, imp = LC.read('tanot:law:imp', {}) || {};
+      if (typeof imp !== 'object' || Array.isArray(imp)) imp = {};
       due.forEach(function (c) {
         var f = L.cardFace(c, codes[c.ref.split(':')[0]]);
         if (!f) { out.missing++; return; }
-        out.cards.push({ src: 'law', store: LAW_CARDS, id: c.id, front: f.front, back: f.back, sub: f.sub, due: c.dueAt, rec: c });
+        // มาตราสำคัญตามขอบเขตสอบ (tanot:law:imp — หน้ากฎหมายเขียนตอนโหลดวิชา) → ป้ายบนการ์ด
+        var iv = 0;
+        Object.keys(imp).forEach(function (sid) { var m = imp[sid]; if (m && typeof m === 'object' && (m[c.ref] === 1 || m[c.ref] === 2)) iv = Math.max(iv, m[c.ref]); });
+        out.cards.push({ src: 'law', store: LAW_CARDS, id: c.id, front: f.front, back: f.back, sub: f.sub, due: c.dueAt, rec: c, imp: iv });
       });
       return out;
     });
@@ -271,6 +276,7 @@
     area.innerHTML =
       '<div class="stat-card rv-card' + (shown ? ' show' : '') + '" id="rvCard" tabindex="0" role="button" aria-expanded="' + shown + '">' +
         '<span class="src badge">' + icon(S.icon) + esc(T('src_' + c.src)) + (c.sub ? ' · <span data-i18n-skip>' + esc(c.sub) + '</span>' : '') + '</span>' +
+        (c.imp ? ' <span class="badge' + (c.imp === 2 ? ' warn' : ' info') + '" data-imp="' + c.imp + '">' + esc(T(c.imp === 2 ? 'impHot' : 'imp')) + '</span>' : '') +
         '<div class="q" data-i18n-skip>' + esc(c.front) + '</div>' +
         '<div class="a" data-i18n-skip>' + esc(c.back || '—') + '</div>' +
       '</div>' +

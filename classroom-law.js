@@ -184,7 +184,8 @@
       navSettings: 'ตั้งค่า',
       navNotes: 'โน้ตทั้งหมด',
       subjTabs: 'ส่วนของวิชา',
-      tabLesson: 'บทเรียน',
+      tabLesson: 'บทเรียน', tabScope: 'ขอบเขตสอบ', scNo: 'ข้อ {n}', scImp: 'มาตราสำคัญ', scHot: 'ออกบ่อย', scImpOnly: 'เฉพาะมาตราสำคัญ',
+      scSt: 'ตัวบท {s}', scOther: 'บทเรียนวิชา{s}', scLessons: 'หัวข้อบทเรียน ({n})', scRead: 'อ่านแล้ว {r}/{n}',
       tabStatutes: 'ตัวบท',
       tabExam: 'ข้อสอบ',
       tabNotes: 'โน้ต',
@@ -432,7 +433,8 @@
       navSettings: 'Settings',
       navNotes: 'All notes',
       subjTabs: 'Subject sections',
-      tabLesson: 'Lessons',
+      tabLesson: 'Lessons', tabScope: 'Exam scope', scNo: 'Item {n}', scImp: 'Key section', scHot: 'Often tested', scImpOnly: 'Key sections only',
+      scSt: 'Statute {s}', scOther: 'Lessons in {s}', scLessons: 'Lesson topics ({n})', scRead: 'Read {r}/{n}',
       tabStatutes: 'Statutes',
       tabExam: 'Exams',
       tabNotes: 'Notes',
@@ -721,7 +723,8 @@
     if (!window.TanotLawContent || !TanotLawContent.enabled()) { courseState[sid] = 'off'; return; }
     courseState[sid] = 'loading';
     TanotLawContent.course(sid).then(function (c) {
-      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {}, cards: c.cards || [] };
+      LESSON_CONTENT[sid] = { groups: c.lesson.groups, parts: c.lesson.parts, kind: c.kind, figs: c.figs || {}, cards: c.cards || [], scope: c.scope || null };
+      saveImp(sid);
       EXAM_QUESTIONS[sid] = c.exam;
       DRILL_QUESTIONS[sid] = c.drill;
       WRITE_TASKS[sid] = c.write || [];
@@ -738,6 +741,7 @@
         if (!mockState) renderMockCard(cur);
         if (!drillState) renderDrillCard(cur);
         renderWriteCard(cur);
+        renderScope(cur);
       }
       if (cur && cur.id === sid) applySubjTab();
       if (route.view === 'home') renderHome();
@@ -2354,7 +2358,7 @@
      เขียนด้วย TanotData.update (อ่านสด → แก้ → เขียน, ไม่ถือคีย์) · ข้อมูลที่ซิงก์มาผ่าน LawCalc.clean* ทุกครั้ง */
   var LCALC = window.LawCalc, LPACKS = window.TanotLawPacks;
   var STARS_KEY = 'tanot:law:stars', LAW_CARDS_KEY = 'tanot:law:cards', LAW_UI_KEY = 'tanot:law:ui', ST_PAGE = 100;
-  var st = { packs: null, code: '', pack: null, err: null, q: '', starOnly: false, shown: ST_PAGE, started: false };
+  var st = { packs: null, code: '', pack: null, err: null, q: '', starOnly: false, impOnly: false, go: null, shown: ST_PAGE, started: false };
   function isPlainObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function readStars() { return LCALC.cleanStars(TanotData.read(STARS_KEY, {})); }
   function readStCards() {
@@ -2382,6 +2386,7 @@
       st.packs = list;
       if (!list.length) { stLoadingMsg(false); stRender(); return; }
       var want = lawUi().pack, has = function (c) { return list.some(function (p) { return p.code === c; }); };
+      if (st.go && has(st.go.code)) want = st.go.code;
       // แท็บตัวบทของวิชา: ชุดล่าสุดไม่ใช่ของวิชานี้ = ชุดแรกของวิชา
       if (st.prefer && st.prefer.length && st.prefer.indexOf(want) < 0 && st.prefer.filter(has).length) { want = st.prefer.filter(has)[0]; saveLawUi({ pack: want }); }
       st.code = has(want) ? want : list[0].code;
@@ -2405,11 +2410,12 @@
       stLoadingMsg(false); stRender();
     });
   }
-  function stSecHtml(sec, r, starred) {
+  function stSecHtml(sec, r, starred, iv) {
     var label = LCALC.secLabel(st.code, sec.n), t = sec.t;
     var body = r && r.len ? esc(t.slice(0, r.at)) + '<mark>' + esc(t.substr(r.at, r.len)) + '</mark>' + esc(t.slice(r.at + r.len)) : esc(t);
     return '<article class="st-sec' + (r && r.exact ? ' hit' : '') + '" data-n="' + esc(sec.n) + '">' +
-      '<div class="st-hd"><span class="st-no">' + esc(LCALC.secLabel(st.code, sec.n, true)) + '</span><span class="st-act">' +
+      '<div class="st-hd"><span class="st-no">' + esc(LCALC.secLabel(st.code, sec.n, true)) + '</span>' +
+      (iv ? '<span class="badge' + (iv === 2 ? ' warn' : ' info') + '" data-imp="' + iv + '">' + esc(T(iv === 2 ? 'scHot' : 'scImp')) + '</span>' : '') + '<span class="st-act">' +
       (window.speechSynthesis ? '<button class="btn ghost icon sm" type="button" data-stplay="' + esc(sec.n) + '" aria-label="' + esc(T('stListen', { s: label })) + '">' + icon('play') + '</button>' : '') +
       '<button class="btn ghost icon sm" type="button" data-star="' + esc(sec.n) + '" aria-pressed="' + starred + '" aria-label="' +
         esc(T(starred ? 'stUnstar' : 'stStar', { s: label })) + '">' + icon('star') + '</button></span></div>' +
@@ -2430,10 +2436,18 @@
     if (!st.pack) { meta.textContent = ''; list.innerHTML = ''; return; }
     var p = st.pack;
     meta.textContent = p.asOf ? T('stMeta', { n: OME_I18N.number(p.s.length), d: dateStr(new Date(p.asOf + 'T00:00:00')) }) : T('stMetaNoDate', { n: OME_I18N.number(p.s.length) });
-    var stars = readStars(), q = st.q.trim(), rows;
+    var stars = readStars(), q = st.q.trim(), rows, imp = impMap(), pre = st.code + ':';
+    var hasImp = Object.keys(imp).some(function (k) { return k.indexOf(pre) === 0; });
+    $('stImpOnly').hidden = !hasImp;
+    if (!hasImp) st.impOnly = false;
+    $('stImpOnly').setAttribute('aria-pressed', String(st.impOnly));
+    var go = st.go && st.go.code === st.code ? st.go : null;
+    if (go) { st.q = ''; q = ''; $('stSearch').value = ''; st.starOnly = false; st.impOnly = false; $('stStarOnly').setAttribute('aria-pressed', 'false'); $('stImpOnly').setAttribute('aria-pressed', 'false');
+      var gi = p.s.map(function (x) { return x.n; }).indexOf(go.n); if (gi >= st.shown) st.shown = gi + ST_PAGE; }
     if (q) rows = LCALC.searchPack(p, q, { limit: 50 }).map(function (r) { return { sec: LCALC.findSection(p, r.n), r: r }; });
     else rows = p.s.map(function (sec) { return { sec: sec, r: null }; });
     if (st.starOnly) rows = rows.filter(function (x) { return stars[st.code + ':' + x.sec.n]; });
+    if (st.impOnly) rows = rows.filter(function (x) { return imp[pre + x.sec.n]; });
     if (!rows.length) {
       list.innerHTML = '<p class="empty compact">' + esc(q ? T('stNoHit', { q: q }) : T('stNoStar')) + '</p>';
       return;
@@ -2442,11 +2456,16 @@
     rows.slice(0, more ? st.shown : rows.length).forEach(function (x) {
       if (x.sec.b && x.sec.b !== lastB) html += '<h3 class="sub-head">' + esc(x.sec.b) + '</h3>';
       lastB = x.sec.b;
-      html += stSecHtml(x.sec, x.r, !!stars[st.code + ':' + x.sec.n]);
+      html += stSecHtml(x.sec, x.r, !!stars[st.code + ':' + x.sec.n], imp[pre + x.sec.n]);
     });
     if (more) html += '<button class="btn sm st-more" type="button" data-stmore>' + esc(T('stMore', { n: OME_I18N.number(more) })) + '</button>';
     else if (!q && !st.starOnly) (p.x || []).forEach(function (e) { html += '<h3 class="sub-head">' + esc(e.h) + '</h3><p class="st-t">' + esc(e.t) + '</p>'; });
     list.innerHTML = html;
+    if (go) {
+      st.go = null;
+      var el = [].filter.call(list.querySelectorAll('.st-sec'), function (a) { return a.getAttribute('data-n') === go.n; })[0];
+      if (el) { el.classList.add('hit'); el.scrollIntoView({ block: 'start' }); }
+    }
   }
   function stToggleStar(n) {
     var sec = st.pack && LCALC.findSection(st.pack, n);
@@ -2507,6 +2526,7 @@
       searchTimer = setTimeout(function () { st.q = v; stRender(); }, 200);
     });
     $('stStarOnly').addEventListener('click', function () { st.starOnly = !st.starOnly; st.shown = ST_PAGE; stRender(); });
+    $('stImpOnly').addEventListener('click', function () { st.impOnly = !st.impOnly; st.shown = ST_PAGE; stRender(); });
     if (window.speechSynthesis) {
       $('stPlayStars').addEventListener('click', stPlayStars);
       $('clStTtsPauseBtn').addEventListener('click', toggleTtsPause);
@@ -4289,6 +4309,71 @@
     else if (ls.state === 'off') lsStatus('lcOff');
   }
 
+  /* ══════════════════ ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10) ══════════════════
+     course.scope (LawCalc.cleanScope) โหลดมากับเนื้อหาวิชาจาก R2 (เอกสารของสถาบันกวดวิชา ไม่อยู่ใน repo) · ไม่มี = ไม่มีแท็บ
+     แต่ละข้อ: ขอบเขต · ปุ่มไปช่วงมาตราในแท็บตัวบท · หัวข้อบทเรียนที่ตรง (LawCalc.scopeMatch — จับจากเลขมาตราในเนื้อหา) + แถบอ่านแล้ว
+       · มาตราสำคัญ (ป้าย "ออกบ่อย") กดแล้วไปมาตรานั้นในแท็บตัวบท
+     มาตราสำคัญของทุกวิชาที่โหลดแล้ว → ป้าย/ตัวกรองในแท็บตัวบท และ tanot:law:imp (cache) ให้ review.html ติดป้ายการ์ดท่องมาตรา */
+  var IMP_KEY = 'tanot:law:imp';
+  function scopeOf(sid) { var e = LESSON_CONTENT[sid]; return (e && e.scope) || null; }
+  function impMap() { return LCALC.scopeImportant(Object.keys(LESSON_CONTENT).map(scopeOf)); }
+  function saveImp(sid) {
+    try {
+      var m = JSON.parse(localStorage.getItem(IMP_KEY) || '{}');
+      if (!isPlainObj(m)) m = {};
+      var sc = scopeOf(sid);
+      if (sc) m[sid] = LCALC.scopeImportant([sc]); else delete m[sid];
+      localStorage.setItem(IMP_KEY, JSON.stringify(m));
+    } catch (e) {}
+  }
+  function codeInfo(code) { return LCALC.CODES.filter(function (c) { return c.code === code; })[0] || null; }
+  function scChip(k) {
+    var lbl = esc(k.l || k.n) + (k.h ? ' <span class="badge warn">' + esc(T('scHot')) + '</span>' : '');
+    return codeInfo(k.c) ? '<button type="button" class="chip" data-scst="' + esc(k.c + '|' + k.n) + '" data-i18n-skip>' + lbl + '</button>'
+      : '<span class="chip" data-i18n-skip>' + lbl + '</span>';
+  }
+  function stGoto(code, n) {
+    var s = route.subject;
+    if (!s || !codeInfo(code)) return;
+    st.go = { code: code, n: n };
+    var h = '#' + subjBase(s) + '/statutes';
+    if (location.hash !== h) location.hash = h;
+    else if (st.packs) { stForSubject(s); stRender(); }
+  }
+  function renderScope(s) {
+    var box = $('clScopeBody'), e = LESSON_CONTENT[s.id], sc = scopeOf(s.id);
+    if (!box) return;
+    if (!sc || !e) { box.innerHTML = ''; return; }
+    var m = LCALC.scopeMatch(e.parts, sc.items), rm = getLessonReadMap(s.id);
+    box.innerHTML = sc.items.map(function (it, ii) {
+      var idx = m[ii], read = idx.filter(function (i) { return rm[e.parts[i].title]; }).length, pct = idx.length ? Math.round(read / idx.length * 100) : 0;
+      var h = '<section class="sc-item" data-scope="' + esc(it.no) + '"><h3><span class="sc-no">' + esc(T('scNo', { n: it.no })) + '</span> <span data-i18n-skip>' + esc(it.t) + '</span></h3>';
+      if (it.d.length) h += '<p class="meta" data-i18n-skip>' + it.d.map(esc).join('<br>') + '</p>';
+      var act = it.r.filter(function (r) { return codeInfo(r.c); }).map(function (r) {
+        var ci = codeInfo(r.c), whole = LCALC.secOrd(r.b)[0] >= 900;
+        return '<button type="button" class="btn sm" data-scst="' + esc(r.c + '|' + r.a) + '">' + icon('book-open') + ' <span data-i18n-skip>' +
+          esc(T('scSt', { s: ci.short + (whole ? '' : ' ม.' + r.a + '–' + r.b) })) + '</span></button>';
+      });
+      var other = it.s && courseSubjectById(it.s);
+      if (other) act.push('<a class="btn sm" href="#' + subjBase(other) + '">' + icon('graduation-cap') + ' <span data-i18n-skip>' + esc(T('scOther', { s: other.label })) + '</span></a>');
+      if (act.length) h += '<div class="row">' + act.join('') + '</div>';
+      if (idx.length) {
+        h += '<div class="meter-row"><span class="name">' + esc(T('scRead', { r: read, n: idx.length })) + '</span><span class="v">' + pct + '%</span>' +
+          '<div class="meter" role="progressbar" aria-label="' + esc(T('scNo', { n: it.no }) + ' ' + pct + '%') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>' +
+          '<details class="disclosure"><summary>' + esc(T('scLessons', { n: idx.length })) + '</summary><div class="list lt-list">' +
+          idx.map(function (i) { return '<button type="button" class="list-row" data-lopen="' + i + '"><span class="lt-t" data-i18n-skip>' + esc(e.parts[i].title) + '</span>' + lrTick(rm[e.parts[i].title]) + '</button>'; }).join('') +
+          '</div></details>';
+      }
+      if (it.tp) h += '<div class="sc-tps">' + it.tp.map(function (t) {
+        var hot = !!t.x;
+        return '<div class="sc-tp"><span data-i18n-skip>' + esc(t.t) + '</span> <span class="sc-keys">' + t.k.map(function (k) { return scChip(hot ? { c: k.c, n: k.n, l: k.l, h: 1 } : k); }).join(' ') + '</span>' +
+          (t.x ? '<span class="mini" data-i18n-skip>' + esc(t.x) + '</span>' : '') + '</div>';
+      }).join('') + '</div>';
+      else if (it.k.length) h += '<div class="sc-keys"><span class="name">' + esc(T('scImp')) + '</span> ' + it.k.map(scChip).join(' ') + '</div>';
+      return h + '</section>';
+    }).join('');
+  }
+
   /* ══════════════════ router (hash → มุมมอง .view) ══════════════════
      home = วิชาของฉัน (ค้นมาตรา/ฎีกา + ถึงกำหนดทบทวน + การ์ดต่อวิชา) · settings = เป้าหมาย + เครื่องมือรวม · docs · lessons (โหมดอ่านบทเรียนเต็ม)
      course-<id>[/<แท็บ>] / subject-<id>[/<แท็บ>] = หน้าวิชา แท็บ lesson · statutes · exam · notes (แท็บที่ไม่มีข้อมูลซ่อน)
@@ -4298,7 +4383,7 @@
     civpro: ['pvp'], crimpro: ['pva'], court: ['court'], 'lawyer-act': ['lawyer', 'ethics'],
     phayan: ['pvp', 'pva', 'ppk'],
     viaya: ['pva', 'pa', 'court'] };
-  var TAB_KEYS = { lesson: 'tabLesson', statutes: 'tabStatutes', exam: 'tabExam', notes: 'tabNotes' };
+  var TAB_KEYS = { lesson: 'tabLesson', scope: 'tabScope', statutes: 'tabStatutes', exam: 'tabExam', notes: 'tabNotes' };
   var route = { view: '', subject: null, want: '', tab: '' };
   var homeCont = '';
   function subjLsName(s) { return String(s.full || '').replace(/\s*\([^)]*\)\s*$/, ''); }
@@ -4312,6 +4397,7 @@
   function subjTabs(s) {
     var t = [];
     if (isCourse(s) && !noLesson(s)) t.push('lesson');
+    if (courseState[s.id] === 'ok' && scopeOf(s.id)) t.push('scope');
     if (SUBJ_PACKS[s.id]) t.push('statutes');
     if (hasExam(s)) t.push('exam');
     t.push('notes');
@@ -4343,12 +4429,18 @@
     $('viewStatutes').style.display = t === 'statutes' ? '' : 'none';
     if (t === 'statutes' && was !== 'statutes') { stForSubject(s); renderMemo(); stStart(); }
     if (t === 'lesson' && was !== 'lesson') lsFullBtn(s);
+    if (t === 'scope') renderScope(s);
     inkClearAllSync();
   }
   // ตัวบทของวิชา: ชุดที่เปิดอยู่ไม่ใช่ของวิชานี้ = สลับเป็นชุดแรกของวิชา (เลือกชุดอื่นเองได้เหมือนเดิม)
   function stForSubject(s) {
     var codes = SUBJ_PACKS[s.id] || [];
     st.prefer = codes;
+    // ไปมาตราจากแท็บขอบเขตสอบ (st.go) = ใช้ชุดของมาตรานั้น แม้ไม่ใช่ชุดของวิชา (เช่น วิ.อาญา ข้อ 7 = ป.วิ.พ.)
+    if (st.go && st.packs && st.packs.some(function (p) { return p.code === st.go.code; })) {
+      if (st.code !== st.go.code) { st.code = st.go.code; st.q = ''; $('stSearch').value = ''; $('stPack').value = st.code; saveLawUi({ pack: st.code }); stLoad(); }
+      return;
+    }
     if (!st.packs || !codes.length || codes.indexOf(st.code) >= 0) return;
     var c = codes.filter(function (x) { return st.packs.some(function (p) { return p.code === x; }); })[0];
     if (!c) return;
@@ -4439,7 +4531,7 @@
       try { history.replaceState(history.state, '', '#' + hash); } catch (e) {}
     }
     if (hash !== 'lessons') lr.backHash = hash;
-    var m = /^(subject|course)-([^/]+)(?:\/(lesson|statutes|exam|notes))?$/.exec(hash);
+    var m = /^(subject|course)-([^/]+)(?:\/(lesson|scope|statutes|exam|notes))?$/.exec(hash);
     var subject = m ? (m[1] === 'subject' ? subjectById(m[2]) : courseSubjectById(m[2])) : null;
     var viewName;
     if (subject || hash === 'allnotes') viewName = 'notes';
@@ -4526,6 +4618,13 @@
       if (b && currentSubjectFilter) crsOpen(currentSubjectFilter, +b.getAttribute('data-lopen'));
     });
     $('clExamBody').addEventListener('click', retryCourse);
+    $('clScopeBody').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-scst],[data-lopen]');
+      if (!b || !currentSubjectFilter) return;
+      if (b.hasAttribute('data-lopen')) { crsOpen(currentSubjectFilter, +b.getAttribute('data-lopen')); return; }
+      var v = b.getAttribute('data-scst').split('|');
+      stGoto(v[0], v[1]);
+    });
     $('clSubjGrid').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-cont]');
       if (b) contRead(courseSubjectById(b.getAttribute('data-cont')));

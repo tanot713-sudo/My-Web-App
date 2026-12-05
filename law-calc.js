@@ -583,7 +583,92 @@
     var cards = (Array.isArray(raw.cards) ? raw.cards : []).filter(function (c) {
       return c && str(c.q).trim() && str(c.a).trim() && c.q.length <= 300 && c.a.length <= 600;
     }).map(function (c) { return { q: c.q, a: c.a }; });
-    return { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs, cards: cards };
+    var out = { v: 1, subject: sid, kind: raw.kind === 'full' ? 'full' : 'summary', lesson: { groups: groups, parts: parts }, topics: topics, exam: exam, drill: drill, write: write, figs: figs, cards: cards };
+    var scope = cleanScope(raw.scope);
+    if (scope) out.scope = scope;
+    return out;
+  }
+  /* ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10) — course.scope มาจากเอกสารของสถาบันกวดวิชา จึงอยู่นอก repo (R2 กับเนื้อหาวิชา)
+     { v:1, src, note, items:[{ no, t, d:[บรรทัดขอบเขต], r:[{c, a, b}] ช่วงมาตราในแท็บตัวบท, s? วิชาอื่นที่มีบทเรียนข้อนี้,
+       k:[{c, n, l?, h?}] มาตราสำคัญ (h = ออกข้อสอบบ่อย), tp?:[{t, k:[{c, n, l?}], x?}] หัวข้อย่อย (x = ข้อสอบเก่าที่อ้าง) }] }
+     ผิดรูปแบบ = ทิ้งเฉพาะรายการนั้น · ไม่มีข้อใดเหลือ = null (หน้าเว็บซ่อนแท็บขอบเขตสอบ) */
+  var SCOPE_N = new RegExp('^' + N_CANON + '$'), SCOPE_C = /^[a-z][a-z0-9]{1,11}$/;
+  function scopeKeys(a, withH) {
+    return (Array.isArray(a) ? a : []).filter(function (k) { return k && SCOPE_C.test(str(k.c)) && SCOPE_N.test(str(k.n)); }).slice(0, 400).map(function (k) {
+      var o = { c: k.c, n: k.n };
+      if (str(k.l) && k.l.length <= 60) o.l = k.l;
+      if (withH && k.h === 1) o.h = 1;
+      return o;
+    });
+  }
+  function cleanScope(raw) {
+    if (!raw || typeof raw !== 'object' || raw.v !== 1 || !Array.isArray(raw.items)) return null;
+    var items = raw.items.slice(0, 20).map(function (it) {
+      if (!it || !str(it.no) || it.no.length > 10 || !str(it.t) || it.t.length > 200) return null;
+      var o = { no: it.no, t: it.t,
+        d: (Array.isArray(it.d) ? it.d : []).filter(function (x) { return str(x) && x.length <= 400; }).slice(0, 12),
+        r: (Array.isArray(it.r) ? it.r : []).filter(function (x) { return x && SCOPE_C.test(str(x.c)) && SCOPE_N.test(str(x.a)) && SCOPE_N.test(str(x.b)); })
+          .slice(0, 4).map(function (x) { return { c: x.c, a: x.a, b: x.b }; }),
+        k: scopeKeys(it.k, true) };
+      if (/^[a-z0-9-]{1,32}$/.test(str(it.s))) o.s = it.s;
+      var tp = (Array.isArray(it.tp) ? it.tp : []).filter(function (t) { return t && str(t.t) && t.t.length <= 200; }).slice(0, 60).map(function (t) {
+        var x = { t: t.t, k: scopeKeys(t.k, false) };
+        if (str(t.x) && t.x.length <= 300) x.x = t.x;
+        return x;
+      });
+      if (tp.length) o.tp = tp;
+      return o;
+    }).filter(Boolean);
+    if (!items.length) return null;
+    var out = { v: 1, items: items };
+    if (str(raw.src) && raw.src.length <= 300) out.src = raw.src;
+    if (str(raw.note) && raw.note.length <= 300) out.note = raw.note;
+    return out;
+  }
+  // ลำดับเลขมาตรา: "83อัฏฐ" → [83, 0, 8, 0] · "169/3" → [169, 3, 0, 0] · "172ทวิ/1" → [172, 0, 2, 1]
+  var SUF_RANK = { 'ทวิ': 2, 'ตรี': 3, 'จัตวา': 4, 'เบญจ': 5, 'ฉ': 6, 'สัตต': 7, 'อัฏฐ': 8, 'อัฎฐ': 8, 'นว': 9, 'ทศ': 10 };
+  function secOrd(n) {
+    var m = /^(\d{1,4})(?:\/(\d{1,3}))?(ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|อัฎฐ|นว|ทศ)?(?:\/(\d{1,3}))?$/.exec(str(n));
+    return m ? [+m[1], +(m[2] || 0), m[3] ? SUF_RANK[m[3]] : 0, +(m[4] || 0)] : null;
+  }
+  function secCmp(a, b) { for (var i = 0; i < 4; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0; }
+  function inSecRange(n, a, b) {
+    var x = secOrd(n), lo = secOrd(a), hi = secOrd(b);
+    return !!(x && lo && hi && secCmp(x, lo) >= 0 && secCmp(x, hi) <= 0);
+  }
+  // มาตราสำคัญรวมจากขอบเขตของทุกวิชาที่โหลดแล้ว → { 'pvp:4ทวิ': 2 (ออกบ่อย) | 1 }
+  function scopeImportant(scopes) {
+    var out = {};
+    (scopes || []).forEach(function (sc) {
+      if (sc && sc.items) sc.items.forEach(function (it) { it.k.forEach(function (k) { var id = k.c + ':' + k.n; out[id] = Math.max(out[id] || 0, k.h ? 2 : 1); }); });
+    });
+    return out;
+  }
+  // หัวข้อบทเรียนของแต่ละข้อ: นับเลขมาตราที่อ้างในหัวข้อ ("มาตรา ๑๗๒", "ม.172") ที่อยู่ในช่วงของข้อ (ไม่ดูชื่อประมวล — เนื้อหาไม่ระบุทุกครั้ง)
+  //   หัวข้อหนึ่งอยู่ข้อเดียว = ข้อที่อ้างมากที่สุด (≥ 3 ครั้ง; เท่ากัน = ช่วงแคบกว่า) · ข้อที่มีบทเรียนอยู่วิชาอื่น (s) ไม่จับคู่ → [[ดัชนีหัวข้อ], …] ตามลำดับข้อ
+  function scopeMatch(parts, items) {
+    var out = (items || []).map(function () { return []; });
+    (parts || []).forEach(function (p, pi) {
+      var t = String(p && p.md || '').replace(/[๐-๙]/g, function (c) { return String(c.charCodeAt(0) - 0x0e50); });
+      var ns = [], re = /(?:มาตรา|ม\.)\s*(\d{1,4}(?:\s*\/\s*\d{1,3})?(?:\s*(?:ทวิ|ตรี|จัตวา|เบญจ|ฉ|สัตต|อัฏฐ|อัฎฐ|นว|ทศ))?)/g, m;
+      while ((m = re.exec(t))) ns.push(m[1].replace(/\s+/g, ''));
+      var best = -1, bestN = 2, bestSpan = 0, cand = [];
+      (items || []).forEach(function (it, ii) {
+        if (it.s || !it.r.length) return;
+        // ช่วงทั้งฉบับ (ถึงมาตรา ≥ 900 เช่นพระธรรมนูญฯ) นับเลขไม่ได้ (เลขซ้ำกับทุกประมวล) → จับจากชื่อหัวข้อที่มีชื่อข้อ
+        if (it.r.some(function (r) { return secOrd(r.b)[0] >= 900; })) { if (String(p && p.title || '').indexOf(it.t) >= 0) { best = ii; bestN = 1e9; } return; }
+        var c = ns.filter(function (n) { return it.r.some(function (r) { return inSecRange(n, r.a, r.b); }); }).length;
+        var span = it.r.reduce(function (a, r) { return a + secOrd(r.b)[0] - secOrd(r.a)[0]; }, 0);
+        cand.push({ ii: ii, c: c, span: span });
+      });
+      // ข้อที่มีช่วงแคบกว่า (ข้อย่อยในช่วงของข้อใหญ่ เช่น วิ.อาญา ข้อ 6 ม.52–119 ทวิ ใน ข้อ 1–3 ม.1–156) ชนะเมื่ออ้าง ≥ 60% ของข้อที่อ้างมากสุด
+      if (bestN < 1e9) {
+        var top = cand.reduce(function (a, x) { return x.c > a ? x.c : a; }, 0);
+        cand.filter(function (x) { return x.c >= 3 && x.c >= 0.6 * top; }).forEach(function (x) { if (best < 0 || x.span < bestSpan) { best = x.ii; bestSpan = x.span; } });
+      }
+      if (best >= 0) out[best].push(pi);
+    });
+    return out;
   }
 
   /* บทเรียนตามหัวข้อ (ด่าน A — tools/law-content/lessons.mjs) — ทิ้งทั้งรายการที่รูปแบบผิด ไม่ตัดข้อความ
@@ -841,7 +926,7 @@
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
-    cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
+    cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanScope: cleanScope, secOrd: secOrd, inSecRange: inSecRange, scopeImportant: scopeImportant, scopeMatch: scopeMatch, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
     packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,

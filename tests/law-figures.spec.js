@@ -501,3 +501,69 @@ test('ล้มละลาย: การ์ดหน้าแรก · บท�
   await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ข้อสอบ', 'โน้ต']);
   expect(errors).toEqual([]);
 });
+
+// ── ขอบเขตสอบ + มาตราสำคัญ (แถว 9g10): LawCalc.cleanScope / secOrd / inSecRange / scopeImportant / scopeMatch (known-answer)
+test('ขอบเขตสอบ: cleanScope ทิ้งรายการผิดรูป · ลำดับเลขมาตรา · มาตราสำคัญ · จับคู่หัวข้อกับข้อ', () => {
+  const L = require('../law-calc.js');
+  expect(L.cleanScope(null)).toBe(null);
+  expect(L.cleanScope({ v: 1, items: [{ no: '', t: 'x' }] })).toBe(null);
+  const sc = L.cleanScope({ v: 1, src: 'เอกสาร', items: [
+    { no: '1', t: 'ข้อหนึ่ง', d: ['ขอบเขต'], r: [{ c: 'pvp', a: '1', b: '83อัฏฐ' }, { c: 'PVP', a: '1', b: '2' }],
+      k: [{ c: 'pvp', n: '4ทวิ', h: 1 }, { c: 'pvp', n: '1', l: '1(3)' }, { c: 'pvp', n: 'abc' }, { c: '<x>', n: '5' }] },
+    { no: '2', t: 'ข้อสอง', d: [], r: [{ c: 'pvp', a: '131', b: '169/3' }], k: [], s: 'lomlalai' },
+    { no: '3', t: 'ศาลยุติธรรม', d: [], r: [{ c: 'court', a: '1', b: '999' }], k: [{ c: 'court', n: '25', h: 1 }], tp: [{ t: 'หัวข้อย่อย', k: [{ c: 'court', n: '8' }], x: 'ข้อ 1ภาค2/71' }] },
+    { no: '4', t: 'ข้อย่อย', d: [], r: [{ c: 'pvp', a: '52', b: '60' }], k: [] }] });
+  expect(sc.items.map((i) => i.no)).toEqual(['1', '2', '3', '4']);
+  expect(sc.items[0].r).toEqual([{ c: 'pvp', a: '1', b: '83อัฏฐ' }]);
+  expect(sc.items[0].k).toEqual([{ c: 'pvp', n: '4ทวิ', h: 1 }, { c: 'pvp', n: '1', l: '1(3)' }]);
+  expect(sc.items[1].s).toBe('lomlalai');
+  expect(sc.items[2].tp).toEqual([{ t: 'หัวข้อย่อย', k: [{ c: 'court', n: '8' }], x: 'ข้อ 1ภาค2/71' }]);
+  expect(L.secOrd('172ทวิ/1')).toEqual([172, 0, 2, 1]);
+  expect([L.inSecRange('83อัฏฐ', '1', '83อัฏฐ'), L.inSecRange('84', '1', '83อัฏฐ'), L.inSecRange('169/3', '131', '169/3'), L.inSecRange('170', '131', '169/3')]).toEqual([true, false, true, false]);
+  expect(L.scopeImportant([sc])).toEqual({ 'pvp:4ทวิ': 2, 'pvp:1': 1, 'court:25': 2 });
+  const parts = [
+    { title: 'ก', md: 'มาตรา ๔ มาตรา 5 ม.10 มาตรา 140' },            // ข้อ 1 (3 ครั้งในช่วง 1–83 อัฏฐ)
+    { title: 'ข', md: 'มาตรา 144 มาตรา 145 มาตรา 148' },             // ข้อ 2 มีบทเรียนในวิชาอื่น (s) → ไม่จับ
+    { title: 'พระธรรมนูญ ศาลยุติธรรม ส่วนที่ 1', md: 'มาตรา 25 มาตรา 26 มาตรา 27' }, // ช่วงทั้งฉบับ → จับจากชื่อหัวข้อ ("ศาลยุติธรรม")
+    { title: 'ง', md: 'มาตรา 55 มาตรา 56 มาตรา 57 มาตรา 4' },          // ข้อ 1 อ้าง 4 · ข้อ 4 อ้าง 3 (≥ 60%) → ช่วงแคบกว่าชนะ
+    { title: 'จ', md: 'มาตรา 4' }];                                    // อ้างน้อยกว่า 3 → ไม่จับ
+  expect(L.scopeMatch(parts, sc.items)).toEqual([[0], [], [2], [3]]);
+});
+
+// ── หน้า: แท็บขอบเขตสอบ (มีเมื่อวิชามี scope) → ไปมาตราในแท็บตัวบท · ป้ายมาตราสำคัญ + ตัวกรอง · tanot:law:imp ให้ review.html
+test('ขอบเขตสอบ: แท็บแสดงเมื่อมีข้อมูล · ปุ่มมาตราไปแท็บตัวบท · ป้าย/ตัวกรองมาตราสำคัญ · ไม่มีข้อมูล = ไม่มีแท็บ', async ({ page }) => {
+  const idx = { v: 1, at: '2026-12-05T00:00:00Z', courses: { vipaeng: { full: 'crsP0003' }, viaya: { full: 'crsA0003' } }, subjects: [] };
+  const lesson = { groups: [], parts: [{ title: 'หัวข้อเขตอำนาจศาล', md: 'มาตรา ๔ มาตรา ๔ ทวิ มาตรา ๕ มาตรา ๗' }, { title: 'หัวข้ออื่น', md: 'ข้อความ' }] };
+  const files = { idx00001: idx,
+    crsP0003: { v: 1, subject: 'vipaeng', kind: 'full', topics: {}, exam: [], drill: [], lesson,
+      scope: { v: 1, items: [{ no: '1', t: 'เขตอำนาจศาล', d: ['ขอบเขต : ป.วิ.พ. ภาค 1'], r: [{ c: 'pvp', a: '1', b: '83อัฏฐ' }],
+        k: [{ c: 'pvp', n: '4ทวิ', h: 1 }, { c: 'pvp', n: '3' }] }] } },
+    crsA0003: { v: 1, subject: 'viaya', kind: 'full', topics: {}, exam: [], drill: [], lesson } };
+  await page.route('**/api/files**', (r) => {
+    const u = new URL(r.request().url());
+    if (u.searchParams.get('latest') === 'index') return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: 'idx00001' }) });
+    const f = files[u.searchParams.get('id')];
+    return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
+  });
+  await page.addInitScript(() => { window.TANOT_FILES = { enabled: true }; localStorage.setItem('ome:lang', 'th'); });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/classroom-law.html#course-vipaeng/scope');
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ขอบเขตสอบ', 'ตัวบท', 'โน้ต']);
+  const item = page.locator('#clScopeBody .sc-item');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('เขตอำนาจศาล');
+  await expect(item.locator('.meter-row .name')).toHaveText('อ่านแล้ว 0/1');
+  await expect(item.locator('.chip')).toHaveText(['4ทวิ ออกบ่อย', '3']);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:imp')).vipaeng)).toEqual({ 'pvp:4ทวิ': 2, 'pvp:3': 1 });
+  await item.locator('[data-scst="pvp|4ทวิ"]').click();
+  await expect(page).toHaveURL(/#course-vipaeng\/statutes$/);
+  await expect(page.locator('#stPack')).toHaveValue('pvp');
+  await expect(page.locator('#stList .st-sec.hit')).toHaveAttribute('data-n', '4ทวิ');
+  await expect(page.locator('#stList .st-sec[data-n="4ทวิ"] .badge[data-imp="2"]')).toHaveText('ออกบ่อย');
+  await page.click('#stImpOnly');
+  await expect(page.locator('#stList .st-sec')).toHaveCount(2);
+  await page.goto('/classroom-law.html#course-viaya');
+  await expect(page.locator('#clSubjTabs .tab')).toHaveText(['บทเรียน', 'ตัวบท', 'โน้ต']);
+  expect(errors).toEqual([]);
+});
