@@ -761,6 +761,372 @@ var TRACKS = [
   }
 ];
 
+/* ══════════════════════════════════════════════════════════════════
+   แทร็ก Rust (kind 'rust') — รันจริงผ่าน Rust Playground (play.rust-lang.org) ดู runRustCode()
+   โค้ดผู้เรียนเป็นโปรแกรมเต็ม (ต้องมี fn main) ตรวจจาก stdout ด้วย test 3 แบบ:
+     'log-includes' stdout ต้องมีข้อความนี้ · 'log-equals' stdout (trim แล้ว) ต้องตรงทั้งก้อน
+     'code-matches' ซอร์สโค้ดต้องตรง regex (pattern/flags) ไว้บังคับให้ใช้แนวคิดที่กำลังเรียนจริง
+   ทุกแบบฝึกหัดออกแบบให้ starter "ยังไม่ผ่าน" และแก้เล็กน้อยก็ผ่าน เหมือนแทร็ก JS เดิม
+   ══════════════════════════════════════════════════════════════════ */
+function rs(lines) { return lines.join('\n'); }
+
+var RUST_TRACKS = [
+  {
+    id: 'rust-variables', kind: 'rust', label: 'ตัวแปร (Rust)', labelEn: 'Variables (Rust)',
+    concept: {
+      explain: 'โปรแกรม Rust เริ่มทำงานที่ฟังก์ชัน fn main() ตัวแปรสร้างด้วย let และ "เปลี่ยนค่าไม่ได้" เป็นค่าเริ่มต้น (immutable) — ถ้าจะเปลี่ยนค่าทีหลังต้องเขียน let mut — println!(\"{}\", x) พิมพ์ค่าออกมา โดย {} คือช่องที่ค่าจะถูกแทนเข้าไป (ชื่อลงท้าย ! แปลว่าเป็น macro ไม่ใช่ฟังก์ชันธรรมดา) — const ใช้กับค่าคงที่และต้องระบุชนิด เช่น const PI: f64 = 3.14;',
+      example: rs(['fn main() {', '    let name = "สมชาย";', '    let mut age = 25;', '    age = 26;', '    println!("{} อายุ {}", name, age);', '}'])
+    },
+    exercises: [
+      {
+        title: 'เปลี่ยนค่าตัวแปร',
+        instructions: 'เปลี่ยนค่า score ให้เป็น 10 แล้วกด "รัน" — ผลลัพธ์ควรเป็น 10',
+        starter: rs(['fn main() {', '    let score = 0;', '    println!("{}", score);', '}']),
+        tests: [{ type: 'log-equals', expected: '10', label: 'println! ต้องพิมพ์ 10' }]
+      },
+      {
+        title: 'ตัวแปรที่เปลี่ยนค่าได้ (mut)',
+        instructions: 'โค้ดนี้คอมไพล์ไม่ผ่านเพราะ count เปลี่ยนค่าไม่ได้ — เติม mut ต่อจาก let แล้วรัน ผลลัพธ์ควรเป็น 3',
+        starter: rs(['fn main() {', '    let count = 1;', '    count = count + 2;', '    println!("{}", count);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+count', label: 'ต้องประกาศเป็น let mut count' },
+          { type: 'log-equals', expected: '3', label: 'println! ต้องพิมพ์ 3' }
+        ]
+      },
+      {
+        title: 'Shadowing',
+        instructions: 'Rust ให้ประกาศ let ชื่อเดิมซ้ำได้ (shadowing) เพื่อสร้างตัวแปรใหม่ที่ใช้ชื่อเดิม — เพิ่มบรรทัด let x = x + 1; ก่อน println! แล้วรัน ผลลัพธ์ควรเป็น 11',
+        starter: rs(['fn main() {', '    let x = 5;', '    let x = x * 2;', '    ', '    println!("{}", x);', '}']),
+        tests: [{ type: 'log-equals', expected: '11', label: 'println! ต้องพิมพ์ 11' }]
+      },
+      {
+        title: 'ค่าคงที่ const',
+        instructions: 'เปลี่ยน println! ให้พิมพ์ PI * 2.0 แทน — ผลลัพธ์ควรเป็น 6.28',
+        starter: rs(['fn main() {', '    const PI: f64 = 3.14;', '    println!("{}", PI);', '}']),
+        tests: [{ type: 'log-equals', expected: '6.28', label: 'println! ต้องพิมพ์ 6.28' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-conditionals', kind: 'rust', label: 'เงื่อนไข (Rust)', labelEn: 'Conditionals (Rust)',
+    concept: {
+      explain: 'if/else ใน Rust ไม่ต้องใส่วงเล็บรอบเงื่อนไข แต่เงื่อนไขต้องเป็น bool เท่านั้น (ต่างจาก JS ที่เอาตัวเลขมาเป็นเงื่อนไขได้) — เทียบเท่ากันใช้ == (เครื่องหมายเท่ากับ 2 ตัว) — ส่วน match ใช้เทียบค่ากับหลายแบบ (แขน) และต้องครอบคลุมทุกกรณี โดยใช้ _ เป็นแขนสุดท้ายแทน "กรณีอื่นทั้งหมด"',
+      example: rs(['fn main() {', '    let age = 20;', '    if age >= 18 {', '        println!("ผู้ใหญ่");', '    } else {', '        println!("เด็ก");', '    }', '}'])
+    },
+    exercises: [
+      {
+        title: 'if / else พื้นฐาน',
+        instructions: 'เปลี่ยนค่า age เป็น 20 แล้วรันดู — ควรเห็นคำว่า "ผู้ใหญ่"',
+        starter: rs(['fn main() {', '    let age = 15;', '    if age >= 18 {', '        println!("ผู้ใหญ่");', '    } else {', '        println!("เด็ก");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'ผู้ใหญ่', label: 'ต้องพิมพ์ "ผู้ใหญ่"' }]
+      },
+      {
+        title: 'เช็คเลขคู่/คี่',
+        instructions: 'เปลี่ยนค่า num ให้เป็นเลขคู่ (เช่น 4) แล้วรันดู — ควรเห็นคำว่า "เลขคู่" (สังเกตว่า Rust ใช้ == ไม่ใช่ ===)',
+        starter: rs(['fn main() {', '    let num = 7;', '    if num % 2 == 0 {', '        println!("เลขคู่");', '    } else {', '        println!("เลขคี่");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'เลขคู่', label: 'ต้องพิมพ์ "เลขคู่"' }]
+      },
+      {
+        title: 'else if หลายเงื่อนไข',
+        instructions: 'เปลี่ยนค่า score ให้ได้เกรด A (ตั้งแต่ 80 ขึ้นไป) แล้วรันดู',
+        starter: rs(['fn main() {', '    let score = 55;', '    if score >= 80 {', '        println!("A");', '    } else if score >= 60 {', '        println!("B");', '    } else {', '        println!("C");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'A', label: 'ต้องพิมพ์ "A"' }]
+      },
+      {
+        title: 'match หลายแขน',
+        instructions: 'เพิ่มแขน 4 => println!("พฤหัสบดี"), ไว้ก่อนแขน _ แล้วเปลี่ยน day เป็น 4 — ควรเห็น "พฤหัสบดี"',
+        starter: rs(['fn main() {', '    let day = 3;', '    match day {', '        1 => println!("จันทร์"),', '        2 => println!("อังคาร"),', '        3 => println!("พุธ"),', '        _ => println!("วันอื่น"),', '    }', '}']),
+        tests: [
+          { type: 'code-matches', pattern: '4\\s*=>', label: 'ต้องมีแขน 4 => ...' },
+          { type: 'log-equals', expected: 'พฤหัสบดี', label: 'ต้องพิมพ์ "พฤหัสบดี"' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-loops', kind: 'rust', label: 'ลูป (Rust)', labelEn: 'Loops (Rust)',
+    concept: {
+      explain: 'Rust มีลูป 3 แบบ: for ใช้วนตามช่วงตัวเลขหรือชุดข้อมูล — 1..5 คือ 1 ถึง 4 (ไม่รวมตัวท้าย) ส่วน 1..=5 คือ 1 ถึง 5 (รวมตัวท้าย) — while วนตราบใดที่เงื่อนไขเป็นจริง — loop วนไม่รู้จบจนกว่าจะสั่ง break — ตัวนับที่ต้องเปลี่ยนค่าในลูปต้องประกาศเป็น let mut และเพิ่มค่าด้วย += 1 (Rust ไม่มี i++)',
+      example: rs(['fn main() {', '    for i in 1..=5 {', '        println!("{}", i);', '    }', '}'])
+    },
+    exercises: [
+      {
+        title: 'for loop พื้นฐาน',
+        instructions: 'เปลี่ยน 1..=5 เป็น 1..=10 แล้วรันดู — ควรเห็นเลข 10 เป็นบรรทัดสุดท้าย',
+        starter: rs(['fn main() {', '    for i in 1..=5 {', '        println!("{}", i);', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10', label: 'ต้องพิมพ์เลข 1 ถึง 10 บรรทัดละตัว' }]
+      },
+      {
+        title: 'รวมผลรวมด้วยลูป',
+        instructions: 'เติม sum += i; ไว้ในลูป (บรรทัดว่างตรงกลาง) แล้วรันดู — ผลรวม 1+2+3+4+5 ควรได้ 15',
+        starter: rs(['fn main() {', '    let mut sum = 0;', '    for i in 1..=5 {', '        ', '    }', '    println!("{}", sum);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'sum\\s*\\+=', label: 'ต้องใช้ sum += ... ในลูป' },
+          { type: 'log-equals', expected: '15', label: 'println! ต้องพิมพ์ 15' }
+        ]
+      },
+      {
+        title: 'while นับถอยหลัง',
+        instructions: 'รันดูก่อน แล้วเปลี่ยนค่า count เริ่มต้นจาก 5 เป็น 3 — ควรเห็น 3, 2, 1 บรรทัดละตัว',
+        starter: rs(['fn main() {', '    let mut count = 5;', '    while count > 0 {', '        println!("{}", count);', '        count -= 1;', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '3\n2\n1', label: 'ต้องพิมพ์ 3, 2, 1 บรรทัดละตัว' }]
+      },
+      {
+        title: 'loop และ break',
+        instructions: 'ลูปนี้หยุดเมื่อ n ถึง 10 — เปลี่ยน 10 ใน if เป็น 3 เพื่อให้หยุดเร็วขึ้น ควรเห็น 1, 2, 3 บรรทัดละตัว',
+        starter: rs(['fn main() {', '    let mut n = 0;', '    loop {', '        n += 1;', '        println!("{}", n);', '        if n == 10 {', '            break;', '        }', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '1\n2\n3', label: 'ต้องพิมพ์ 1, 2, 3 แล้วหยุด' }]
+      },
+      {
+        title: 'ผลคูณด้วยลูป',
+        instructions: 'เติม product *= i; ในลูป (บรรทัดว่าง) แล้วรันดู — ผลคูณ 1×2×3×4×5 ควรได้ 120 (ตัวตั้งต้นของการคูณคือ 1 ไม่ใช่ 0 เพราะอะไรลองคิดดู)',
+        starter: rs(['fn main() {', '    let mut product = 1;', '    for i in 1..=5 {', '        ', '    }', '    println!("{}", product);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'product\\s*(\\*=|=\\s*product\\s*\\*)', label: 'ต้องคูณสะสมเข้า product ในลูป' },
+          { type: 'log-equals', expected: '120', label: 'println! ต้องพิมพ์ 120' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-functions', kind: 'rust', label: 'ฟังก์ชัน (Rust)', labelEn: 'Functions (Rust)',
+    concept: {
+      explain: 'ฟังก์ชันประกาศด้วย fn ชื่อ(พารามิเตอร์: ชนิด) -> ชนิดที่คืน { ... } — Rust บังคับให้ระบุชนิดของพารามิเตอร์ทุกตัวและชนิดที่คืนค่าเสมอ — การคืนค่าทำได้โดยเขียนนิพจน์สุดท้ายใน {} "โดยไม่ใส่ ;" (ถ้าใส่ ; จะกลายเป็นคำสั่งและไม่คืนค่า) หรือจะใช้ return ก็ได้',
+      example: rs(['fn square(n: i32) -> i32 {', '    n * n', '}', '', 'fn main() {', '    println!("{}", square(4));', '}'])
+    },
+    exercises: [
+      {
+        title: 'เรียกใช้ฟังก์ชัน',
+        instructions: 'เรียก say_hello(); ภายใน main (บรรทัดว่าง) แล้วรันดู — ควรเห็นคำว่า "สวัสดี"',
+        starter: rs(['fn say_hello() {', '    println!("สวัสดี");', '}', '', 'fn main() {', '    ', '}']),
+        tests: [{ type: 'log-equals', expected: 'สวัสดี', label: 'ต้องพิมพ์ "สวัสดี"' }]
+      },
+      {
+        title: 'ส่งค่าเข้าฟังก์ชัน',
+        instructions: 'เปลี่ยนค่าที่ส่งเข้า square จาก 4 เป็น 5 แล้วรันดู — ควรได้ 25',
+        starter: rs(['fn square(n: i32) -> i32 {', '    n * n', '}', '', 'fn main() {', '    println!("{}", square(4));', '}']),
+        tests: [{ type: 'log-equals', expected: '25', label: 'println! ต้องพิมพ์ 25' }]
+      },
+      {
+        title: 'คืนค่าจากฟังก์ชัน',
+        instructions: 'ฟังก์ชัน add บอกว่าจะคืน i32 แต่ยังไม่มีอะไรเลย — เติม a + b (ไม่ต้องมี ; ท้ายบรรทัด) ในตัวฟังก์ชัน แล้วรัน ควรได้ 7',
+        starter: rs(['fn add(a: i32, b: i32) -> i32 {', '    ', '}', '', 'fn main() {', '    println!("{}", add(3, 4));', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'a\\s*\\+\\s*b', label: 'ต้องคำนวณด้วย a + b' },
+          { type: 'log-equals', expected: '7', label: 'println! ต้องพิมพ์ 7' }
+        ]
+      },
+      {
+        title: 'ใช้ผลลัพธ์จากฟังก์ชัน',
+        instructions: 'เปลี่ยน double(3) เป็น double(10) แล้วรันดู — ผลรวมควรได้ 30 (double(5)=10 บวก double(10)=20)',
+        starter: rs(['fn double(n: i32) -> i32 {', '    n * 2', '}', '', 'fn main() {', '    let result = double(5) + double(3);', '    println!("{}", result);', '}']),
+        tests: [{ type: 'log-equals', expected: '30', label: 'println! ต้องพิมพ์ 30' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-ownership', kind: 'rust', label: 'ความเป็นเจ้าของ (Rust)', labelEn: 'Ownership (Rust)',
+    concept: {
+      explain: 'จุดเด่นที่สุดของ Rust คือ ownership: ค่าแต่ละค่ามี "เจ้าของ" ได้คนเดียว เมื่อเอาค่าอย่าง String ไปใส่ตัวแปรอื่นหรือส่งเข้าฟังก์ชัน ค่านั้นจะ "ย้าย" (move) ไปให้เจ้าของใหม่ ตัวเดิมใช้ต่อไม่ได้ — ทางแก้มี 2 แบบ: .clone() ทำสำเนาใหม่ หรือ "ยืม" ด้วย & (อ่านอย่างเดียว) และ &mut (ยืมไปแก้ไขได้ ต้องเป็นตัวแปร mut) — ตัวเลขอย่าง i32 เป็นชนิดที่ถูกคัดลอกอัตโนมัติ จึงไม่มีปัญหาเรื่อง move',
+      example: rs(['fn main() {', '    let a = String::from("สวัสดี");', '    let b = a.clone();', '    println!("{} {}", a, b);', '}'])
+    },
+    exercises: [
+      {
+        title: 'ค่าถูกย้าย (move)',
+        instructions: 'โค้ดนี้คอมไพล์ไม่ผ่านเพราะ a ถูกย้ายไปให้ b แล้ว — เปลี่ยน let b = a; เป็น let b = a.clone(); ผลลัพธ์ควรเป็น "Rust Rust"',
+        starter: rs(['fn main() {', '    let a = String::from("Rust");', '    let b = a;', '    println!("{} {}", a, b);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'a\\.clone\\(\\)', label: 'ต้องใช้ a.clone()' },
+          { type: 'log-equals', expected: 'Rust Rust', label: 'println! ต้องพิมพ์ "Rust Rust"' }
+        ]
+      },
+      {
+        title: 'ยืมด้วย &',
+        instructions: 'ฟังก์ชัน length รับ String ไปทั้งก้อน ทำให้ word ถูกย้ายและใช้ต่อไม่ได้ — เปลี่ยนพารามิเตอร์เป็น s: &String และเรียกด้วย length(&word) ผลลัพธ์ควรเป็น "5 hello"',
+        starter: rs(['fn length(s: String) -> usize {', '    s.len()', '}', '', 'fn main() {', '    let word = String::from("hello");', '    let n = length(word);', '    println!("{} {}", n, word);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'length\\(\\s*&\\s*word\\s*\\)', label: 'ต้องเรียก length(&word)' },
+          { type: 'log-equals', expected: '5 hello', label: 'println! ต้องพิมพ์ "5 hello"' }
+        ]
+      },
+      {
+        title: 'ยืมไปแก้ด้วย &mut',
+        instructions: 'เติม s.push_str("!"); ในฟังก์ชัน add_exclaim (บรรทัดว่าง) เพื่อต่อเครื่องหมาย ! ท้ายข้อความที่ยืมมา — ผลลัพธ์ควรเป็น "Rust!"',
+        starter: rs(['fn add_exclaim(s: &mut String) {', '    ', '}', '', 'fn main() {', '    let mut text = String::from("Rust");', '    add_exclaim(&mut text);', '    println!("{}", text);', '}']),
+        tests: [{ type: 'log-equals', expected: 'Rust!', label: 'println! ต้องพิมพ์ "Rust!"' }]
+      },
+      {
+        title: 'ตัวเลขถูกคัดลอก (Copy)',
+        instructions: 'รันดูก่อน — ตัวเลขถูกคัดลอกให้ y จึงยังใช้ x ต่อได้ ไม่เกิด move แล้วเปลี่ยน let y = x; เป็น let y = x + 1; ผลลัพธ์ควรเป็น "5 6"',
+        starter: rs(['fn main() {', '    let x = 5;', '    let y = x;', '    println!("{} {}", x, y);', '}']),
+        tests: [{ type: 'log-equals', expected: '5 6', label: 'println! ต้องพิมพ์ "5 6"' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-vectors', kind: 'rust', label: 'เวกเตอร์ Vec (Rust)', labelEn: 'Vectors (Rust)',
+    concept: {
+      explain: 'Vec คือลิสต์ที่ขยายขนาดได้ (คล้าย array ของ JS) สร้างด้วย vec![1, 2, 3] — เข้าถึงสมาชิกด้วย index เริ่มที่ 0 เช่น v[0] — v.len() บอกจำนวนสมาชิก — v.push(ค่า) เพิ่มสมาชิกท้ายลิสต์ ซึ่งต้องประกาศเวกเตอร์เป็น let mut — วนอ่านทุกตัวด้วย for x in &v (ยืมอ่าน เลยใช้ v ต่อได้)',
+      example: rs(['fn main() {', '    let fruits = vec!["แอปเปิ้ล", "กล้วย", "ส้ม"];', '    println!("{}", fruits[0]);', '    println!("{}", fruits.len());', '}'])
+    },
+    exercises: [
+      {
+        title: 'เข้าถึงสมาชิกด้วย index',
+        instructions: 'เปลี่ยน index จาก 0 เป็น 1 แล้วรันดู — ควรเห็นคำว่า "กล้วย" (index เริ่มนับจาก 0)',
+        starter: rs(['fn main() {', '    let fruits = vec!["แอปเปิ้ล", "กล้วย", "ส้ม"];', '    println!("{}", fruits[0]);', '}']),
+        tests: [{ type: 'log-equals', expected: 'กล้วย', label: 'ต้องพิมพ์ "กล้วย"' }]
+      },
+      {
+        title: 'เพิ่มสมาชิกด้วย push',
+        instructions: 'คอมไพล์ไม่ผ่านเพราะลืม mut — เติม mut หลัง let แล้วเพิ่มบรรทัด numbers.push(5); อีกหนึ่งบรรทัด ผลลัพธ์ควรเป็น 5',
+        starter: rs(['fn main() {', '    let numbers = vec![1, 2, 3];', '    numbers.push(4);', '    println!("{}", numbers.len());', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+numbers', label: 'ต้องประกาศเป็น let mut numbers' },
+          { type: 'log-equals', expected: '5', label: 'println! ต้องพิมพ์ 5' }
+        ]
+      },
+      {
+        title: 'วนลูปอ่านทุกตัว',
+        instructions: 'เติม colors.push("เหลือง"); ในบรรทัดว่าง (ก่อนลูป) แล้วรันดู — ผลลัพธ์ควรมีคำว่า "เหลือง" เป็นบรรทัดสุดท้าย',
+        starter: rs(['fn main() {', '    let mut colors = vec!["แดง", "เขียว", "น้ำเงิน"];', '    ', '    for c in &colors {', '        println!("{}", c);', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'แดง\nเขียว\nน้ำเงิน\nเหลือง', label: 'ต้องพิมพ์ 4 สี โดยมี "เหลือง" ต่อท้าย' }]
+      },
+      {
+        title: 'รวมผลรวมของเวกเตอร์',
+        instructions: 'เติม sum += *n; ในลูป (บรรทัดว่าง) — เครื่องหมาย * ใช้อ่านค่าที่ n อ้างอิงอยู่ เพราะ n มาจาก &nums ผลรวม 10+20+30 ควรได้ 60',
+        starter: rs(['fn main() {', '    let nums = vec![10, 20, 30];', '    let mut sum = 0;', '    for n in &nums {', '        ', '    }', '    println!("{}", sum);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'sum\\s*\\+=', label: 'ต้องใช้ sum += ... ในลูป' },
+          { type: 'log-equals', expected: '60', label: 'println! ต้องพิมพ์ 60' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-structs', kind: 'rust', label: 'โครงสร้าง struct (Rust)', labelEn: 'Structs (Rust)',
+    concept: {
+      explain: 'struct ใช้รวมข้อมูลหลายอย่างเป็นก้อนเดียว แต่ละช่องมีชื่อและชนิดของตัวเอง (คล้าย object ของ JS แต่กำหนดชนิดตายตัว) — สร้างค่าด้วย ชื่อ { ช่อง: ค่า } อ่านช่องด้วยจุด เช่น p.name — จะแก้ค่าในช่องได้ต้องประกาศตัวแปรเป็น let mut — ส่วน impl ใช้เพิ่มเมธอดให้ struct โดยพารามิเตอร์แรกเป็น &self (ยืมตัวเองมาอ่าน)',
+      example: rs(['struct Person {', '    name: String,', '    age: u32,', '}', '', 'fn main() {', '    let p = Person { name: String::from("สมชาย"), age: 25 };', '    println!("{} {}", p.name, p.age);', '}'])
+    },
+    exercises: [
+      {
+        title: 'อ่านค่าจากช่องของ struct',
+        instructions: 'เปลี่ยนค่า age จาก 25 เป็น 30 แล้วรันดู — ควรเห็น "สมชาย 30"',
+        starter: rs(['struct Person {', '    name: String,', '    age: u32,', '}', '', 'fn main() {', '    let p = Person { name: String::from("สมชาย"), age: 25 };', '    println!("{} {}", p.name, p.age);', '}']),
+        tests: [{ type: 'log-equals', expected: 'สมชาย 30', label: 'println! ต้องพิมพ์ "สมชาย 30"' }]
+      },
+      {
+        title: 'แก้ค่าช่องด้วย mut',
+        instructions: 'คอมไพล์ไม่ผ่านเพราะ c ไม่ใช่ mut — เติม mut หลัง let แล้วรัน ผลลัพธ์ควรเป็น 1',
+        starter: rs(['struct Counter {', '    value: i32,', '}', '', 'fn main() {', '    let c = Counter { value: 0 };', '    c.value = c.value + 1;', '    println!("{}", c.value);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+c\\b', label: 'ต้องประกาศเป็น let mut c' },
+          { type: 'log-equals', expected: '1', label: 'println! ต้องพิมพ์ 1' }
+        ]
+      },
+      {
+        title: 'เมธอดด้วย impl',
+        instructions: 'เติม self.w * self.h (ไม่ต้องมี ; ท้ายบรรทัด) ในเมธอด area แล้วรัน — พื้นที่ 3×4 ควรได้ 12',
+        starter: rs(['struct Rect {', '    w: u32,', '    h: u32,', '}', '', 'impl Rect {', '    fn area(&self) -> u32 {', '        ', '    }', '}', '', 'fn main() {', '    let r = Rect { w: 3, h: 4 };', '    println!("{}", r.area());', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'self\\.w\\s*\\*\\s*self\\.h', label: 'ต้องคำนวณด้วย self.w * self.h' },
+          { type: 'log-equals', expected: '12', label: 'println! ต้องพิมพ์ 12' }
+        ]
+      }
+    ]
+  }
+];
+
+/* แทรกแทร็ก Rust ไว้ก่อนแทร็กสายอาชีพ (แทร็กสุดท้าย) — เมนูจัดกลุ่มตามลำดับที่เจอครั้งแรก
+   จึงได้กลุ่ม "Rust" คั่นก่อน "สายอาชีพ" โดยไม่ต้องแก้ลำดับ TRACKS เดิม */
+(function () {
+  var at = TRACKS.length;
+  for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === 'career-path') { at = i; break; }
+  Array.prototype.splice.apply(TRACKS, [at, 0].concat(RUST_TRACKS));
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   ตัวรันโค้ด Rust — ส่งไปคอมไพล์/รันที่ Rust Playground (ต้องต่ออินเทอร์เน็ต)
+   คืนค่าเป็น Promise เดียวเสมอ: { success, stdout, stderr } หรือ { timeout } / { networkError } /
+   { rateLimited } — จำผลของโค้ดเดิมไว้ใน memory (ไม่ยิงซ้ำถ้าโค้ดเหมือนเดิมเป๊ะ ช่วยลดภาระบริการฟรี)
+   ══════════════════════════════════════════════════════════════════ */
+var RUST_PLAYGROUND_URL = 'https://play.rust-lang.org/execute';
+var RUST_TIMEOUT_MS = 20000;
+var rustCache = {};
+var rustCacheKeys = [];
+
+function runRustCode(code) {
+  if (rustCache[code]) return Promise.resolve(rustCache[code]);
+  return new Promise(function (resolve) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var settled = false;
+    function finish(r) { if (settled) return; settled = true; clearTimeout(timer); resolve(r); }
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); finish({ timeout: true }); }, RUST_TIMEOUT_MS);
+    fetch(RUST_PLAYGROUND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel: 'stable', mode: 'debug', edition: '2021', crateType: 'bin', tests: false, backtrace: false, code: code }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (r.status === 429 || r.status === 503) { finish({ rateLimited: true }); return null; }
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      if (data.error && data.success === undefined) { finish({ networkError: true }); return; }
+      var out = { success: !!data.success, stdout: data.stdout || '', stderr: data.stderr || '' };
+      rustCache[code] = out;
+      rustCacheKeys.push(code);
+      if (rustCacheKeys.length > 40) delete rustCache[rustCacheKeys.shift()];
+      finish(out);
+    }).catch(function () { finish({ networkError: true }); });
+  });
+}
+
+/* stderr จาก Playground มีบรรทัดของ cargo ปนมาด้วย (Compiling/Finished/Running) ตัดทิ้งให้เหลือแต่
+   ข้อความ error/panic ที่ผู้เรียนต้องอ่านจริง */
+function cleanRustStderr(stderr) {
+  return String(stderr || '').split('\n').filter(function (line) {
+    return !/^\s*(Compiling|Finished|Running)\b/.test(line) && !/^\s*Updating\b/.test(line);
+  }).join('\n').trim();
+}
+
+/* คำใบ้ภาษาไทย/อังกฤษสำหรับ error ที่ผู้เริ่มเจอบ่อย — จับจากรหัส error[E....] ของ rustc */
+var RUST_HINTS = {
+  E0384: { th: 'ตัวแปรที่ประกาศด้วย let เปลี่ยนค่าไม่ได้ — ถ้าต้องการเปลี่ยนค่า ให้เติม mut หลัง let (let mut ...)', en: 'Variables declared with let are immutable. Add mut after let (let mut ...) if you need to change the value.' },
+  E0596: { th: 'ยืมไปแก้ค่าไม่ได้เพราะตัวแปรไม่ใช่ mut — ประกาศตัวแปรด้วย let mut', en: 'You cannot borrow this as mutable because the variable is not mut. Declare it with let mut.' },
+  E0382: { th: 'ค่านี้ถูก "ย้าย" (move) ไปให้ตัวแปรหรือฟังก์ชันอื่นแล้ว จึงใช้ซ้ำไม่ได้ — ลองทำสำเนาด้วย .clone() หรือส่งแบบยืมด้วย &', en: 'This value was moved elsewhere, so it cannot be used again. Try .clone() or pass a borrow with &.' },
+  E0499: { th: 'ยืมแบบแก้ไข (&mut) ได้ทีละตัวเท่านั้น — ให้ตัวแรกใช้เสร็จก่อนค่อยยืมใหม่', en: 'Only one &mut borrow is allowed at a time. Finish with the first before borrowing again.' },
+  E0502: { th: 'ห้ามยืมแบบอ่านอย่างเดียว (&) ปนกับยืมแบบแก้ไข (&mut) ในเวลาเดียวกัน', en: 'You cannot hold a & borrow and a &mut borrow at the same time.' },
+  E0308: { th: 'ชนิดข้อมูลไม่ตรงกัน — เช็คชนิดที่ประกาศไว้กับค่าที่ใส่จริง และถ้าฟังก์ชันต้องคืนค่า อย่าใส่ ; ท้ายนิพจน์สุดท้าย', en: 'Types do not match. Compare the declared type with the value, and if a function must return a value, leave off the ; on the last expression.' },
+  E0277: { th: 'ชนิดข้อมูลนี้ทำสิ่งที่สั่งไม่ได้ (เช่น บวกชนิดต่างกัน หรือพิมพ์ struct ด้วย {}) — ตรวจชนิดของแต่ละฝั่งอีกครั้ง', en: 'This type cannot do what you asked (e.g. adding different types, or printing a struct with {}). Check the types on each side.' },
+  E0425: { th: 'หาชื่อตัวแปรหรือฟังก์ชันนี้ไม่เจอ — ตรวจตัวสะกด และดูว่าประกาศไว้ก่อนใช้และอยู่ใน scope เดียวกัน', en: 'Cannot find this name. Check the spelling and that it is declared before use and in scope.' },
+  E0599: { th: 'ชนิดข้อมูลนี้ไม่มีเมธอดชื่อนี้ — ตรวจตัวสะกดและชนิดของตัวแปร', en: 'This type has no method with that name. Check the spelling and the type.' },
+  E0061: { th: 'ส่งอาร์กิวเมนต์ให้ฟังก์ชันไม่ครบหรือเกินจำนวนที่ประกาศไว้', en: 'The function was called with the wrong number of arguments.' },
+  E0381: { th: 'ใช้ตัวแปรที่ยังไม่มีค่า — กำหนดค่าเริ่มต้นก่อนนำไปใช้', en: 'This variable is used before it has a value. Give it an initial value first.' }
+};
+function rustHintFor(stderr) {
+  var m = /error\[(E\d{4})\]/.exec(stderr || '');
+  if (m && RUST_HINTS[m[1]]) { var h = RUST_HINTS[m[1]]; return getUILang() === 'en' ? h.en : h.th; }
+  if (/expected `;`/.test(stderr || '')) return getUILang() === 'en' ? 'A ; is missing at the end of a statement.' : 'ลืมใส่ ; ท้ายคำสั่ง';
+  return '';
+}
+
+/* ตรวจผลแบบฝึกหัด Rust จาก stdout/ซอร์ส — ตัดคอมเมนต์ // ออกก่อนเช็ค code-matches
+   กันผู้เรียนพิมพ์คำตอบไว้ในคอมเมนต์แล้วผ่านเฉยๆ */
+function checkRustTests(code, stdout, tests) {
+  var out = String(stdout || '').replace(/\r\n/g, '\n');
+  var src = String(code || '').replace(/\/\/.*$/gm, '');
+  return (tests || []).map(function (test) {
+    var pass = false;
+    try {
+      if (test.type === 'log-includes') pass = out.indexOf(test.expected) !== -1;
+      else if (test.type === 'log-equals') pass = out.trim() === String(test.expected).trim();
+      else if (test.type === 'code-matches') pass = new RegExp(test.pattern, test.flags || '').test(src);
+    } catch (e) { pass = false; }
+    return { label: test.label, pass: pass };
+  });
+}
+
 function trackById(id) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i]; return TRACKS[0]; }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -896,7 +1262,15 @@ var I18N = {
     openFullBtn: 'เปิดดูเต็มจอ',
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
     toastLevelUp: 'เลเวลอัป! ระดับ {level} — {title}',
-    markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว'
+    markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว',
+    outputLabelRust: 'ผลลัพธ์ (println!)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
+    rustNote: 'โค้ด Rust จะถูกส่งไปคอมไพล์และรันที่ Rust Playground (play.rust-lang.org) จึงต้องต่ออินเทอร์เน็ตตอนกดรัน',
+    rustNetworkErr: 'ติดต่อ Rust Playground ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วกดรันใหม่อีกครั้ง',
+    rustBusyErr: 'Rust Playground มีคนใช้เยอะหรือจำกัดความถี่ — รอสักครู่แล้วกดรันใหม่',
+    rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
+    compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
+    hintTitle: 'คำใบ้', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: 'ผ่านแล้ว {done}/{total} ข้อ'
   },
   en: {
     pageTitle: 'Coding', crumbResp: 'Responsibilities', crumbCoding: 'Coding',
@@ -909,7 +1283,15 @@ var I18N = {
     openFullBtn: 'Open Fullscreen',
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
     toastLevelUp: 'Level up! Level {level} — {title}',
-    markReadBtn: 'Mark as Read'
+    markReadBtn: 'Mark as Read',
+    outputLabelRust: 'Output (println!)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
+    rustNote: 'Rust code is sent to the Rust Playground (play.rust-lang.org) to compile and run, so you need an internet connection when you press Run.',
+    rustNetworkErr: 'Could not reach the Rust Playground — check your connection and run again.',
+    rustBusyErr: 'The Rust Playground is busy or rate-limiting — wait a moment and run again.',
+    rustTimeout: 'Waiting for the compiler took too long — run again.',
+    compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
+    hintTitle: 'Hint', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
+    nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total} passed'
   }
 };
 function t(key, vars) {
@@ -977,6 +1359,14 @@ var BADGE_DEFS = [
   { id: 'track-js-events-forms', icon: '', th: 'นักฟอร์ม', en: 'Forms Master' },
   { id: 'track-js-async', icon: '⏳', th: 'เจ้าแห่ง Async', en: 'Async Master' },
   { id: 'track-js-localstorage', icon: '', th: 'นักเก็บข้อมูล', en: 'Storage Master' },
+  { id: 'track-rust-variables', icon: '🦀', th: 'Rust: ตัวแปร', en: 'Rust: Variables' },
+  { id: 'track-rust-conditionals', icon: '🦀', th: 'Rust: เงื่อนไข', en: 'Rust: Conditionals' },
+  { id: 'track-rust-loops', icon: '🦀', th: 'Rust: ลูป', en: 'Rust: Loops' },
+  { id: 'track-rust-functions', icon: '🦀', th: 'Rust: ฟังก์ชัน', en: 'Rust: Functions' },
+  { id: 'track-rust-ownership', icon: '🦀', th: 'Rust: ความเป็นเจ้าของ', en: 'Rust: Ownership' },
+  { id: 'track-rust-vectors', icon: '🦀', th: 'Rust: เวกเตอร์', en: 'Rust: Vectors' },
+  { id: 'track-rust-structs', icon: '🦀', th: 'Rust: struct', en: 'Rust: Structs' },
+  { id: 'all-rust', icon: '🦀', th: 'Rustacean!', en: 'Rustacean!' },
   { id: 'track-project-landing-page', icon: '', th: 'นักสร้าง Landing Page', en: 'Landing Page Builder' },
   { id: 'track-project-todo-list', icon: '', th: 'นักสร้างแอป To-Do', en: 'To-Do App Builder' },
   { id: 'track-project-contact-form', icon: '', th: 'นักสร้างฟอร์ม', en: 'Form Builder' },
@@ -991,7 +1381,12 @@ function badgeLabel(def) { return getUILang() === 'en' ? def.en : def.th; }
 function trackCompleted(track, progress) {
   return track.exercises.every(function (ex, i) { return !!progress[progressKey(track.id, i + 1)]; });
 }
-function allTracksCompleted(progress) { return TRACKS.every(function (tr) { return trackCompleted(tr, progress); }); }
+function allTracksCompleted(progress) { return TRACKS.every(function (tr) { return tr.kind === 'rust' || trackCompleted(tr, progress); }); } /* "จบคอร์สแรก" = ไม่นับแทร็ก Rust (เป็นคอร์สเสริม) */
+function allRustCompleted(progress) {
+  var any = false;
+  var all = TRACKS.every(function (tr) { if (tr.kind !== 'rust') return true; any = true; return trackCompleted(tr, progress); });
+  return any && all;
+}
 
 function checkAwardBadges(progress, streak) {
   var earned = loadBadges();
@@ -1002,6 +1397,7 @@ function checkAwardBadges(progress, streak) {
   if (streak.count >= 3) award('streak-3');
   if (streak.count >= 7) award('streak-7');
   if (allTracksCompleted(progress)) award('all-tracks');
+  if (allRustCompleted(progress)) award('all-rust');
   if (newly.length) saveBadges(earned);
   return newly;
 }
@@ -1020,10 +1416,30 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       itemHeading = $('itemHeading'), openFullBtn = $('openFullBtn'),
       levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
       streakCountEl = $('streakCount'), badgeRowEl = $('badgeRow'), toastWrap = $('toastWrap'),
-      confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap');
+      confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
+      resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'), rustNote = $('rustNote'),
+      rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
+      kbdHint = $('kbdHint');
 
   var state = { trackId: TRACKS[0].id, itemIndex: 0, busy: false };
   var cm = null; /* CodeMirror instance ถ้าโหลดสำเร็จ — ไม่งั้น fallback ไปใช้ textarea ธรรมดา */
+
+  /* โหมดไฮไลต์ + ขนาดย่อหน้าของตัวแก้ไขตามชนิดแทร็ก (Rust ใช้ 4 ช่องตามธรรมเนียมของภาษา) */
+  function editorModeFor(track) { return track.kind === 'html' ? 'htmlmixed' : (track.kind === 'rust' ? 'rust' : 'javascript'); }
+  function applyEditorSettings(track) {
+    if (!cm) return;
+    var unit = track.kind === 'rust' ? 4 : 2;
+    cm.setOption('mode', editorModeFor(track));
+    cm.setOption('indentUnit', unit);
+    cm.setOption('tabSize', unit);
+  }
+  function kindLabel(track) { return track.kind === 'html' ? 'HTML / CSS' : (track.kind === 'rust' ? 'Rust' : (track.kind === 'reading' ? '' : 'JavaScript')); }
+  /* Ctrl/⌘ + Enter = กดรัน (ทั้งใน CodeMirror และ textarea สำรอง) */
+  function runFromKeyboard() { if (!runBtn.disabled && state.itemIndex >= 0) runBtn.click(); }
+  codeTextarea.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runFromKeyboard(); }
+  });
+  if (kbdHint) kbdHint.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘ + Enter' : 'Ctrl + Enter';
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
   function setCode(v) { if (cm) cm.setValue(v); else codeTextarea.value = v; }
@@ -1031,9 +1447,15 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function initEditor() {
     if (window.CodeMirror && !cm) {
       cm = window.CodeMirror.fromTextArea(codeTextarea, {
-        lineNumbers: true, mode: 'javascript', indentUnit: 2, tabSize: 2,
-        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity
+        lineNumbers: true, mode: editorModeFor(trackById(state.trackId)), indentUnit: 2, tabSize: 2,
+        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity,
+        extraKeys: {
+          'Ctrl-Enter': runFromKeyboard, 'Cmd-Enter': runFromKeyboard,
+          Tab: function (c) { if (c.somethingSelected()) c.indentSelected('add'); else c.execCommand('insertSoftTab'); },
+          'Shift-Tab': function (c) { c.indentSelected('subtract'); }
+        }
       });
+      applyEditorSettings(trackById(state.trackId));
       cm.on('change', function () { saveDraft(state.trackId, state.itemIndex, getCode()); });
     }
   }
@@ -1163,6 +1585,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function trackGroupLabel(tr) {
     if (tr.id === 'career-path') return { th: 'สายอาชีพ', en: 'Career Path' };
     if (tr.id.indexOf('project-') === 0) return { th: 'โปรเจกต์จบคอร์ส', en: 'Capstone Projects' };
+    if (tr.kind === 'rust') return { th: 'Rust', en: 'Rust' };
     if (tr.kind === 'html') return { th: 'HTML / CSS', en: 'HTML / CSS' };
     if (tr.id === 'js-dom' || tr.id === 'js-events-forms' || tr.id === 'js-async' || tr.id === 'js-localstorage') {
       return { th: 'JavaScript ขั้นสูง', en: 'Advanced JavaScript' };
@@ -1177,6 +1600,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   }
   function toggleTrackMenu() {
     var opening = !trackMenuPanel.classList.contains('open');
+    if (opening) renderTrackTabs(); /* รีเฟรชตัวเลขความคืบหน้าทุกครั้งที่เปิดเมนู */
     trackMenuPanel.classList.toggle('open', opening);
     trackMenuBtn.classList.toggle('open', opening); trackMenuBtn.classList.toggle('on', opening);
     trackMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
@@ -1191,6 +1615,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     currentTrackLabel.textContent = lang === 'en' ? track.labelEn : track.label;
 
     trackMenuPanel.innerHTML = '';
+    var progressAll = loadProgress();
     var lastGroup = null;
     TRACKS.forEach(function (tr) {
       var group = trackGroupLabel(tr);
@@ -1205,7 +1630,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn ghost item cx-track-menu-item' + (tr.id === state.trackId ? ' active' : '');
-      btn.textContent = lang === 'en' ? tr.labelEn : tr.label;
+      var btnLabel = document.createElement('span');
+      btnLabel.textContent = lang === 'en' ? tr.labelEn : tr.label;
+      var passedCount = 0;
+      tr.exercises.forEach(function (ex, i) { if (progressAll[progressKey(tr.id, i + 1)]) passedCount++; });
+      var prog = document.createElement('span');
+      prog.className = 'cx-track-prog' + (passedCount === tr.exercises.length ? ' done' : '');
+      prog.textContent = passedCount === tr.exercises.length ? '✓' : passedCount + '/' + tr.exercises.length;
+      btn.appendChild(btnLabel); btn.appendChild(prog);
       btn.addEventListener('click', function () { selectTrack(tr.id); closeTrackMenu(); });
       trackMenuPanel.appendChild(btn);
     });
@@ -1214,6 +1646,10 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function renderItemList() {
     var track = trackById(state.trackId);
     var progress = loadProgress();
+    var passedNow = 0;
+    track.exercises.forEach(function (ex, i) { if (progress[progressKey(track.id, i + 1)]) passedNow++; });
+    if (trackProgressText) trackProgressText.textContent = t('progressOf', { done: passedNow, total: track.exercises.length });
+    if (trackProgressFill) trackProgressFill.style.width = Math.round((passedNow / track.exercises.length) * 100) + '%';
     itemList.innerHTML = '';
     var conceptBtn = document.createElement('button');
     conceptBtn.type = 'button';
@@ -1253,7 +1689,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     renderTrackTabs();
     renderItemList();
     var track = trackById(trackId);
-    if (cm) cm.setOption('mode', track.kind === 'html' ? 'htmlmixed' : 'javascript');
+    applyEditorSettings(track);
     selectItem(0);
   }
 
@@ -1268,11 +1704,19 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var isHtml = track.kind === 'html';
     var isDom = track.kind === 'dom';
     var isReading = track.kind === 'reading';
+    var isRust = track.kind === 'rust';
     htmlPreviewWrap.style.display = (isHtml || isDom) ? 'block' : 'none';
     outputPanel.style.display = (isHtml || isReading) ? 'none' : 'block'; /* คอนโซล log ไม่เกี่ยวกับแทร็ก HTML/reading เลย ซ่อนไปเลยแทนโชว์เปล่าๆ — DOM ยังโชว์ต่อ เผื่อ debug ด้วย console.log */
     if (openFullBtn) openFullBtn.style.display = isHtml ? 'inline-flex' : 'none'; /* แทร็ก DOM ไม่โชว์ปุ่มนี้ เพราะโค้ดที่พิมพ์เป็น JS ไม่ใช่ HTML แบบ standalone ที่เปิดตรงๆ ได้ */
     if (editorWrapEl) editorWrapEl.style.display = isReading ? 'none' : 'block'; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
     runBtn.textContent = runBtnLabel();
+    outputLabel.setAttribute('data-i18n', isRust ? 'outputLabelRust' : 'outputLabel');
+    outputLabel.textContent = t(isRust ? 'outputLabelRust' : 'outputLabel');
+    if (rustNote) rustNote.style.display = isRust ? 'block' : 'none';
+    if (rustHint) { rustHint.style.display = 'none'; rustHint.textContent = ''; }
+    if (langChipEl) langChipEl.textContent = kindLabel(track);
+    if (kbdHint) kbdHint.style.display = isReading ? 'none' : '';
+    updateNextBtn();
 
     var drafts = loadDrafts();
     var draftKey = progressKey(state.trackId, idx);
@@ -1290,6 +1734,50 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
     if (isHtml) updateHtmlPreview();
     else if (isDom) updateDomPreviewIdle();
+  }
+
+  /* ปุ่ม "ข้อต่อไป/แทร็กถัดไป" โผล่เมื่อข้อปัจจุบันผ่านแล้ว — ไม่ต้องกลับไปหาในรายการด้านข้าง */
+  function updateNextBtn() {
+    if (!nextBtn) return;
+    var track = trackById(state.trackId);
+    var idx = state.itemIndex;
+    var passed = idx > 0 && !!loadProgress()[progressKey(track.id, idx)];
+    nextBtn.style.display = 'none';
+    nextBtn._action = null;
+    if (!passed) return;
+    if (idx < track.exercises.length) {
+      nextBtn.textContent = t('nextExercise');
+      nextBtn._action = function () { selectItem(idx + 1); };
+    } else {
+      var ti = TRACKS.indexOf(track);
+      if (ti >= TRACKS.length - 1) return;
+      var nextTrack = TRACKS[ti + 1];
+      nextBtn.textContent = t('nextTrack');
+      nextBtn._action = function () { selectTrack(nextTrack.id); };
+    }
+    nextBtn.style.display = 'inline-flex';
+  }
+  if (nextBtn) nextBtn.addEventListener('click', function () { if (nextBtn._action) nextBtn._action(); });
+
+  /* รีเซ็ตโค้ดกลับเป็นโค้ดตั้งต้นของข้อนี้ — กดสองครั้งเพื่อยืนยัน กันลบงานที่พิมพ์ไว้โดยไม่ตั้งใจ */
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      if (!resetBtn._armed) {
+        resetBtn._armed = true;
+        resetBtn.textContent = t('resetConfirm');
+        clearTimeout(resetBtn._timer);
+        resetBtn._timer = setTimeout(function () { resetBtn._armed = false; resetBtn.textContent = t('resetBtn'); }, 3000);
+        return;
+      }
+      clearTimeout(resetBtn._timer);
+      resetBtn._armed = false;
+      resetBtn.textContent = t('resetBtn');
+      var track = trackById(state.trackId);
+      var original = state.itemIndex === 0 ? track.concept.example : track.exercises[state.itemIndex - 1].starter;
+      setCode(original || '');
+      saveDraft(state.trackId, state.itemIndex, original || '');
+      if (track.kind === 'html') updateHtmlPreview();
+    });
   }
 
   function updateHtmlPreview() {
@@ -1374,6 +1862,45 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     });
   }
 
+  /* แสดงผลการรัน Rust: ปัญหาเครือข่าย → แบนเนอร์, คอมไพล์/รันไม่ผ่าน → error + คำใบ้ (ไม่แสดงผลตรวจ
+     เพราะแดงทั้งแผงไม่ช่วยอะไร), รันผ่าน → stdout + ผลตรวจตามปกติ */
+  function showRustResult(res, code, ex) {
+    var netKey = res.networkError ? 'rustNetworkErr' : (res.rateLimited ? 'rustBusyErr' : (res.timeout ? 'rustTimeout' : null));
+    if (netKey) {
+      renderOutput([]);
+      resultBanner.textContent = t(netKey);
+      resultBanner.className = 'cx-result-banner fail';
+      resultBanner.style.display = 'block';
+      return;
+    }
+    var stdoutLines = String(res.stdout || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
+    renderOutput(stdoutLines === '' ? [] : stdoutLines.split('\n'));
+    if (!res.success) {
+      var errText = cleanRustStderr(res.stderr);
+      if (errText.length > 3000) errText = errText.slice(0, 3000) + '\n…';
+      if (errText) {
+        var errEl = document.createElement('div');
+        errEl.className = 'cx-output-line err';
+        errEl.textContent = errText;
+        outputLog.appendChild(errEl);
+      }
+      var hint = rustHintFor(errText);
+      if (hint && rustHint) {
+        rustHint.textContent = t('hintTitle') + ': ' + hint;
+        rustHint.style.display = 'block';
+      }
+      if (ex) {
+        handlePassFail(false);
+        resultBanner.textContent = t('compileFailed');
+      }
+      return;
+    }
+    if (!ex) return; /* หน้าคำอธิบาย: ดูผลลัพธ์เฉยๆ ไม่มีข้อตรวจ */
+    var results = checkRustTests(code, res.stdout, ex.tests);
+    renderTests(results);
+    handlePassFail(results.length > 0 && results.every(function (r) { return r.pass; }));
+  }
+
   function setBusy(b) {
     state.busy = b;
     runBtn.disabled = b;
@@ -1432,6 +1959,18 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       return;
     }
 
+    if (track.kind === 'rust') {
+      var exr = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+      setBusy(true);
+      rustHint.style.display = 'none';
+      testsPanel.style.display = 'none';
+      outputLog.innerHTML = '<div class="cx-output-empty">' + t('compiling') + '</div>';
+      var resr = await runRustCode(code);
+      setBusy(false);
+      showRustResult(resr, code, exr);
+      return;
+    }
+
     setBusy(true);
     outputLog.innerHTML = '<div class="cx-output-empty">' + t('running') + '</div>';
     var currentEx = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
@@ -1469,6 +2008,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       resultBanner.textContent = t('allPassed');
       resultBanner.className = 'cx-result-banner pass';
       renderItemList();
+      updateNextBtn();
       if (!alreadyPassed) { awardForPass(progress); spawnConfetti(); }
     } else {
       resultBanner.textContent = t('notAllPassed');
@@ -1509,6 +2049,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TRACKS: TRACKS, checkHtmlTests: checkHtmlTests, domSpecToHtml: domSpecToHtml };
+  module.exports = { TRACKS: TRACKS, checkHtmlTests: checkHtmlTests, domSpecToHtml: domSpecToHtml, checkRustTests: checkRustTests, cleanRustStderr: cleanRustStderr, rustHintFor: rustHintFor };
 }
 })();
