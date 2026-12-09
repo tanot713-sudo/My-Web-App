@@ -19,7 +19,10 @@
     addExpense: 'เพิ่มรายจ่าย', addIncome: 'เพิ่มรายรับ', toggleTheme: 'สลับโหมดสว่าง/มืด',
     addReminder: 'ตั้งการแจ้งเตือน', remTitle: 'เรื่องที่ให้เตือน', remWhen: 'วัน-เวลา', remSave: 'ตั้งเตือน', remCancel: 'ยกเลิก', remClose: 'ปิด',
     remErrTitle: 'ใส่เรื่องที่ให้เตือน', remErrWhen: 'เลือกเวลาที่ยังไม่ถึง', remDone: 'ตั้งการแจ้งเตือนแล้ว', remNoPush: 'บันทึกแล้ว — การแจ้งเตือนส่งได้เฉพาะบน pages.dev',
-    kBook: 'หนังสือ', kNote: 'โน้ตเรียน'
+    kBook: 'หนังสือ', kNote: 'โน้ตเรียน', kHighlight: 'ไฮไลต์', kPage: 'หน้า',
+    modeNormal: 'ค้นคำ', modeSemantic: 'ค้นความหมาย (AI)', semPlaceholder: 'พิมพ์ความหมายที่ต้องการค้น แล้วกด Enter',
+    semGo: 'ค้นหา', semSearching: 'กำลังค้นตามความหมาย…', semPrompt: 'พิมพ์ข้อความแล้วกด Enter เพื่อค้นตามความหมาย',
+    scopeAll: 'ทั้งหมด', scopeNote: 'โน้ต', scopeBook: 'หนังสือ', scopeHighlight: 'ไฮไลต์'
   };
   if (I18N) I18N.add('palette', { th: TH, en: {
     title: 'Search', placeholder: 'Search menus, pages or commands', results: 'Search results', empty: 'No results',
@@ -27,7 +30,10 @@
     addExpense: 'Add expense', addIncome: 'Add income', toggleTheme: 'Toggle light/dark mode',
     addReminder: 'Set a reminder', remTitle: 'What to remind', remWhen: 'Date and time', remSave: 'Set reminder', remCancel: 'Cancel', remClose: 'Close',
     remErrTitle: 'Enter what to remind you about', remErrWhen: 'Pick a time that has not passed', remDone: 'Reminder set', remNoPush: 'Saved — notifications are only sent on pages.dev',
-    kBook: 'Book', kNote: 'Lecture note'
+    kBook: 'Book', kNote: 'Lecture note', kHighlight: 'Highlight', kPage: 'p.',
+    modeNormal: 'Keywords', modeSemantic: 'Semantic (AI)', semPlaceholder: 'Describe what to find, then press Enter',
+    semGo: 'Search', semSearching: 'Searching by meaning…', semPrompt: 'Type a query and press Enter to search by meaning',
+    scopeAll: 'All', scopeNote: 'Notes', scopeBook: 'Books', scopeHighlight: 'Highlights'
   } });
   function t(k) { return I18N ? I18N.t('palette.' + k) : TH[k]; }
   function L(n) { return I18N ? I18N.label(n) : n.label; }
@@ -223,8 +229,73 @@
   }
 
   /* ── UI ── */
-  var root = null, input = null, list = null;
+  var root = null, input = null, list = null, bar = null, goBtn = null;
   var items = [], shown = [], active = 0, prevFocus = null, isOpen = false;
+  var mode = 'normal', semScope = 'all', semBusy = false, semErr = '', semResults = null;
+
+  function aiAvailable() {
+    return (window.AiClient && window.AiClient.available()) || /\.pages\.dev$/.test(location.hostname) || !!(window.TANOT_AI && window.TANOT_AI.enabled);
+  }
+  function applyPalLabels() {
+    if (!root) return;
+    var box = root.firstChild;
+    box.setAttribute('aria-label', t('title'));
+    input.setAttribute('placeholder', t(mode === 'semantic' ? 'semPlaceholder' : 'placeholder'));
+    input.setAttribute('aria-label', t('title'));
+    list.setAttribute('aria-label', t('results'));
+    if (goBtn) goBtn.textContent = t('semGo');
+    var nodes = root.querySelectorAll('[data-pal-k]');
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute('data-pal-k'));
+  }
+  function syncBar() {
+    if (!bar) return;
+    var ok = aiAvailable();
+    if (!ok && mode !== 'normal') mode = 'normal';
+    bar.hidden = !ok;
+    if (goBtn) goBtn.hidden = mode !== 'semantic';
+    var sc = bar.querySelector('.ome-pal-scopes');
+    if (sc) sc.hidden = mode !== 'semantic';
+    var mBtns = bar.querySelectorAll('[data-pal-mode]');
+    for (var i = 0; i < mBtns.length; i++) {
+      var on = mBtns[i].getAttribute('data-pal-mode') === mode;
+      mBtns[i].classList.toggle('on', on);
+      mBtns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    var sBtns = bar.querySelectorAll('[data-pal-scope]');
+    for (var j = 0; j < sBtns.length; j++) {
+      var sOn = sBtns[j].getAttribute('data-pal-scope') === semScope;
+      sBtns[j].classList.toggle('on', sOn);
+      sBtns[j].setAttribute('aria-pressed', sOn ? 'true' : 'false');
+    }
+    input.setAttribute('placeholder', t(mode === 'semantic' ? 'semPlaceholder' : 'placeholder'));
+  }
+  function runSemantic() {
+    var q = String(input.value || '').trim();
+    if (!q || semBusy) return;
+    semBusy = true; semErr = ''; semResults = null;
+    render();
+    var need = [];
+    if (!window.PaletteCalc) need.push(loadScript('palette-calc.js'));
+    if (!window.AiClient) need.push(loadScript('ai-client.js'));
+    if (!window.TanotSemantic) need.push(loadScript('palette-embed.js'));
+    Promise.all(need).then(function () {
+      return window.TanotSemantic.search({
+        query: q,
+        scope: semScope,
+        data: { books: dataRead('tanot:books:items'), notes: dataRead('tanot:lecture:notes'), highlights: dataRead('tanot:books:notes') },
+        labels: { book: t('kBook'), note: t('kNote'), highlight: t('kHighlight'), page: t('kPage') }
+      });
+    }).then(function (res) {
+      semBusy = false;
+      semResults = (res && res.items) || [];
+      if (isOpen) render();
+    }, function (err) {
+      semBusy = false;
+      semResults = [];
+      semErr = (window.AiClient && window.AiClient.friendlyMessage) ? window.AiClient.friendlyMessage(err) : ((err && err.message) || t('empty'));
+      if (isOpen) render();
+    });
+  }
 
   function build() {
     root = document.createElement('div');
@@ -234,20 +305,52 @@
       '<div class="ome-pal-box" role="dialog" aria-modal="true" data-i18n-attr="aria-label:palette.title">' +
       '<div class="ome-pal-search">' + icon('search') +
       '<input class="ome-pal-input" type="text" role="combobox" aria-expanded="true" aria-controls="omePalList" aria-autocomplete="list" ' +
-      'autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-attr="placeholder:palette.placeholder,aria-label:palette.title"></div>' +
+      'autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-attr="placeholder:palette.placeholder,aria-label:palette.title">' +
+      '<button type="button" class="ome-pal-go" hidden></button></div>' +
+      '<div class="ome-pal-bar" hidden>' +
+      '<div class="ome-pal-mode">' +
+      '<button type="button" class="ome-pal-chip on" data-pal-mode="normal" data-pal-k="modeNormal" aria-pressed="true"></button>' +
+      '<button type="button" class="ome-pal-chip" data-pal-mode="semantic" data-pal-k="modeSemantic" aria-pressed="false"></button>' +
+      '</div>' +
+      '<div class="ome-pal-scopes" hidden>' +
+      '<button type="button" class="ome-pal-chip on" data-pal-scope="all" data-pal-k="scopeAll" aria-pressed="true"></button>' +
+      '<button type="button" class="ome-pal-chip" data-pal-scope="note" data-pal-k="scopeNote" aria-pressed="false"></button>' +
+      '<button type="button" class="ome-pal-chip" data-pal-scope="book" data-pal-k="scopeBook" aria-pressed="false"></button>' +
+      '<button type="button" class="ome-pal-chip" data-pal-scope="highlight" data-pal-k="scopeHighlight" aria-pressed="false"></button>' +
+      '</div></div>' +
       '<ul class="ome-pal-list" id="omePalList" role="listbox" data-i18n-attr="aria-label:palette.results"></ul></div>';
-    var box = root.firstChild;
-    box.setAttribute('aria-label', t('title'));
-    root.querySelector('.ome-pal-input').setAttribute('placeholder', t('placeholder'));
-    root.querySelector('.ome-pal-input').setAttribute('aria-label', t('title'));
-    root.querySelector('.ome-pal-list').setAttribute('aria-label', t('results'));
     document.body.appendChild(root);
     input = root.querySelector('.ome-pal-input');
     list = root.querySelector('.ome-pal-list');
+    bar = root.querySelector('.ome-pal-bar');
+    goBtn = root.querySelector('.ome-pal-go');
+    applyPalLabels();
+    syncBar();
 
     root.addEventListener('mousedown', function (e) { if (e.target === root) { e.preventDefault(); close(); } });
-    input.addEventListener('input', function () { active = 0; render(); });
+    input.addEventListener('input', function () {
+      active = 0;
+      if (mode === 'semantic') { semErr = ''; semResults = null; }
+      render();
+    });
     input.addEventListener('keydown', onKey);
+    goBtn.addEventListener('click', function () { runSemantic(); });
+    bar.addEventListener('click', function (e) {
+      var m = e.target.closest && e.target.closest('[data-pal-mode]');
+      if (m) {
+        mode = m.getAttribute('data-pal-mode');
+        semErr = ''; semResults = null; active = 0;
+        syncBar(); render(); input.focus();
+        return;
+      }
+      var s = e.target.closest && e.target.closest('[data-pal-scope]');
+      if (s) {
+        semScope = s.getAttribute('data-pal-scope');
+        syncBar();
+        if (String(input.value || '').trim()) runSemantic();
+        else input.focus();
+      }
+    });
     list.addEventListener('mousemove', function (e) {
       var li = e.target.closest && e.target.closest('[data-i]');
       if (li) setActive(+li.getAttribute('data-i'), false);
@@ -269,6 +372,25 @@
 
   function render() {
     var q = input.value, html = '';
+    if (mode === 'semantic') {
+      if (semBusy) {
+        shown = [];
+        html = '<li class="ome-pal-empty" role="status">' + esc(t('semSearching')) + '</li>';
+      } else if (semErr) {
+        shown = [];
+        html = '<li class="ome-pal-empty" role="alert">' + esc(semErr) + '</li>';
+      } else if (semResults) {
+        shown = semResults;
+        html = semResults.length ? semResults.map(rowHtml).join('') : '<li class="ome-pal-empty" role="presentation">' + esc(t('empty')) + '</li>';
+      } else {
+        shown = [];
+        html = '<li class="ome-pal-empty" role="presentation">' + esc(t('semPrompt')) + '</li>';
+      }
+      list.innerHTML = html;
+      if (active >= shown.length) active = 0;
+      setActive(active, true);
+      return;
+    }
     var found = search(items, q);
     if (found) {
       shown = found;
@@ -308,7 +430,11 @@
     if (e.isComposing) return;
     if (e.key === 'ArrowDown') { e.preventDefault(); if (shown.length) setActive((active + 1) % shown.length, true); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (shown.length) setActive((active - 1 + shown.length) % shown.length, true); }
-    else if (e.key === 'Enter') { e.preventDefault(); choose(active); }
+    else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (mode === 'semantic' && !semResults && !semBusy) runSemantic();
+      else choose(active);
+    }
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
     else if (e.key === 'Tab') { e.preventDefault(); } // โฟกัสอยู่ที่ช่องค้นหาตลอด (ตัวเลือกเลือกด้วยลูกศร)
   }
@@ -325,7 +451,7 @@
   function open() {
     if (isOpen) { input.focus(); return; }
     if (!root) build();
-    else if (I18N) I18N.apply(root); // ภาษาอาจเปลี่ยนตั้งแต่เปิดครั้งก่อน
+    else { if (I18N) I18N.apply(root); applyPalLabels(); syncBar(); } // ภาษาอาจเปลี่ยนตั้งแต่เปิดครั้งก่อน
     items = commandItems().concat(pageItems());
     if (window.PaletteCalc) items = items.concat(dataItems());
     else loadScript('palette-calc.js').then(function () { if (isOpen) { items = items.concat(dataItems()); render(); } }, function () {});

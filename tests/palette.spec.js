@@ -150,3 +150,94 @@ test.describe('ซิงก์ 2 เครื่อง (scope custom ครบ�
     await expect.poll(titles, { timeout: 15000 }).toEqual(['R1', 'R2']);
   });
 });
+
+test.describe('ค้นตามความหมายด้วย /api/ai/embed (แถว 17)', () => {
+  test('palette-calc: semanticDocs / textHash / cosine / rankSemantic / chunkTexts', () => {
+    const src = {
+      notes: [{ id: 'n1', title: 'นิติกรรมสัญญา', subject: 'LAW', summary: 'เจตนาลวงเป็นโมฆะ', points: ['มาตรา 155'] }],
+      books: [{ id: 'b1', title: 'Clean Code', author: 'Robert Martin', review: 'การเขียนโค้ดให้อ่านง่าย' }],
+      highlights: [{ id: 'h1', bookId: 'b1', page: 42, text: 'Functions should be small', note: 'สำคัญ' }]
+    };
+    const lb = { note: 'โน้ตเรียน', book: 'หนังสือ', highlight: 'ไฮไลต์', page: 'หน้า' };
+    const all = C.semanticDocs(src, 'all', lb);
+    expect(all.map((d) => d.id)).toEqual(['note:n1', 'book:b1', 'hl:h1']);
+    expect(all[2].group).toContain('Clean Code');
+    expect(all[2].group).toContain('หน้า 42');
+    expect(C.semanticDocs(src, 'highlight', lb).map((d) => d.id)).toEqual(['hl:h1']);
+
+    expect(C.textHash('abc')).toBe(C.textHash('abc'));
+    expect(C.textHash('abc')).not.toBe(C.textHash('abd'));
+    expect(C.cosine([1, 0], [1, 0])).toBeCloseTo(1, 5);
+    expect(C.cosine([1, 0], [0, 1])).toBeCloseTo(0, 5);
+
+    const ranked = C.rankSemantic(all, [1, 0], { 'note:n1': [0.2, 0.9], 'book:b1': [0.95, 0.1], 'hl:h1': [0.6, 0.6] }, 2);
+    expect(ranked.map((r) => r.id)).toEqual(['book:b1', 'hl:h1']);
+    expect(C.chunkTexts(Array.from({ length: 130 }, (_, i) => i), 64).map((x) => x.length)).toEqual([64, 64, 2]);
+  });
+
+  test('UI: ซ่อนเมื่อไม่ใช่ pages.dev · เปิดโหมดความหมาย กรองหมวด แคชใน IDB และแจ้งเตือนเมื่อโควตาหมด', async ({ page }) => {
+    // 1) นอก pages.dev (ไม่มี TANOT_AI) → ไม่มีปุ่มโหมดความหมาย
+    await prepare(page);
+    await page.goto('/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('nav.ome-nav');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.ome-pal-bar')).toBeHidden();
+    await page.keyboard.press('Escape');
+
+    // 2) เปิด TANOT_AI + mock /api/ai/embed
+    const embedCalls = [];
+    let quotaFail = false;
+    await page.addInitScript(() => {
+      window.TANOT_AI = { enabled: true };
+      localStorage.setItem('tanot:lecture:notes', JSON.stringify([
+        { id: 'lec-1', title: 'สรุปสัญญาซื้อขาย', subject: 'กฎหมาย', summary: 'กรรมสิทธิ์โอนเมื่อทำสัญญา' }
+      ]));
+      localStorage.setItem('tanot:books:items', JSON.stringify([
+        { id: 'b1', title: 'Thinking Fast and Slow', author: 'Kahneman', review: 'ระบบคิดเร็วและช้า' }
+      ]));
+      localStorage.setItem('tanot:books:notes', JSON.stringify([
+        { id: 'h1', bookId: 'b1', page: 15, text: 'System 1 operates automatically' }
+      ]));
+    });
+    await page.route('**/api/ai/embed', (route) => {
+      const body = JSON.parse(route.request().postData() || '{}');
+      embedCalls.push(body.texts || [body.text]);
+      if (quotaFail) return route.fulfill({ status: 429, json: { error: 'AI quota reached', code: 'quota' } });
+      const texts = body.texts || [body.text];
+      const vectors = texts.map((tx) => /สัญญา|กฎหมาย|กรรมสิทธิ์/.test(tx) ? [1, 0, 0] : /System 1|Thinking/.test(tx) ? [0, 1, 0] : [0, 0, 1]);
+      return route.fulfill({ json: { model: '@cf/baai/bge-m3', dims: 3, vectors } });
+    });
+    await page.goto('/index.html', { waitUntil: 'load' });
+    await page.waitForSelector('nav.ome-nav');
+    await page.keyboard.press('Control+k');
+    await expect(page.locator('.ome-pal-mode')).toBeVisible();
+
+    // สลับเข้าโหมดความหมาย → พิมพ์ยังไม่ยิง API
+    await page.locator('[data-pal-mode="semantic"]').click();
+    await page.fill('.ome-pal-input', 'กรรมสิทธิ์');
+    expect(embedCalls).toHaveLength(0);
+
+    // กด Enter → embed 3 รายการ + 1 query แล้วจัดอันดับ
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.ome-pal-row').first()).toContainText('สรุปสัญญาซื้อขาย');
+    expect(embedCalls).toHaveLength(2); // batch docs (3) + query (1)
+
+    // ค้นครั้งที่ 2 ด้วยคำใหม่ → ใช้แคช IDB ของเอกสารเดิม ไม่ยิง batch docs ซ้ำ (ยิงเฉพาะ query 1 ครั้ง)
+    embedCalls.length = 0;
+    await page.fill('.ome-pal-input', 'Thinking');
+    await page.locator('.ome-pal-go').click();
+    await expect(page.locator('.ome-pal-row').first()).toContainText('Thinking Fast and Slow');
+    expect(embedCalls).toHaveLength(1);
+
+    // กรองเฉพาะไฮไลต์
+    await page.locator('[data-pal-scope="highlight"]').click();
+    await expect(page.locator('.ome-pal-row')).toHaveCount(1);
+    await expect(page.locator('.ome-pal-row').first()).toContainText('System 1 operates automatically');
+
+    // โควตาหมด → แสดงข้อความแจ้งเตือน ไม่พัง
+    quotaFail = true;
+    await page.fill('.ome-pal-input', 'ทดสอบโควตา');
+    await page.locator('.ome-pal-go').click();
+    await expect(page.locator('.ome-pal-empty')).toBeVisible();
+  });
+});
