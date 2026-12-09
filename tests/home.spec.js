@@ -133,15 +133,15 @@ test.describe('home-calc.js (known-answer)', () => {
   });
 
   test('cleanLayout / layoutPlan / moveRow / toggleBox / lastUsed', () => {
-    expect(H.cleanLayout(null)).toEqual({ v: 1, order: ['todo', 'money-invest', 'learn', 'health-meals'], hidden: [] });
-    expect(H.cleanLayout({ order: ['learn', 'bogus', 'learn'], hidden: ['meals', 'x', 'meals'] })).toEqual({ v: 1, order: ['learn', 'todo', 'money-invest', 'health-meals'], hidden: ['meals'] });
-    const plan = H.layoutPlan({ order: ['health-meals', 'todo', 'money-invest', 'learn'], hidden: ['meals', 'money'] });
+    expect(H.cleanLayout(null)).toEqual({ v: 1, order: ['todo', 'agenda', 'money-invest', 'learn', 'health-meals'], hidden: [] });
+    expect(H.cleanLayout({ order: ['learn', 'bogus', 'learn'], hidden: ['meals', 'x', 'meals'] })).toEqual({ v: 1, order: ['learn', 'todo', 'agenda', 'money-invest', 'health-meals'], hidden: ['meals'] });
+    const plan = H.layoutPlan({ order: ['health-meals', 'todo', 'agenda', 'money-invest', 'learn'], hidden: ['meals', 'money'] });
     expect(plan.health).toMatchObject({ order: 0, hidden: false, wide: true });   // คู่ที่อีกใบถูกซ่อน = เต็มความกว้าง
     expect(plan.meals).toMatchObject({ order: 1, hidden: true });
     expect(plan.todo).toMatchObject({ order: 10, wide: true });
     expect(plan.invest).toMatchObject({ hidden: false, wide: true });
-    expect(plan.learn.order).toBe(30);
-    expect(H.moveRow(null, 'learn', -1).order).toEqual(['todo', 'learn', 'money-invest', 'health-meals']);
+    expect(plan.learn.order).toBe(40);
+    expect(H.moveRow(null, 'learn', -1).order).toEqual(['todo', 'agenda', 'learn', 'money-invest', 'health-meals']);
     expect(H.moveRow(null, 'todo', -1).order[0]).toBe('todo'); // ขอบบน ไม่ขยับ
     expect(H.toggleBox(null, 'invest', false).hidden).toEqual(['invest']);
     expect(H.toggleBox({ hidden: ['invest'] }, 'invest', true).hidden).toEqual([]);
@@ -515,20 +515,21 @@ test.describe('หน้าแรก: จัดหน้าแรก (ซ่อ�
     const errors = await openHome(page);
     await page.click('#qaLayout');
     await expect(page.locator('#layoutDialog')).toBeVisible();
-    await expect(page.locator('#layoutRows .list-row')).toHaveCount(4);
+    await expect(page.locator('#layoutRows .list-row')).toHaveCount(5);
     await page.locator('#layoutRows input[data-box=invest]').uncheck();
     await expect(page.locator('#boxInvest')).toBeHidden();
     const money = await box(page, '#boxMoney');
     expect(money.width).toBeGreaterThan(900); // เต็มความกว้าง (span 12)
     await expect(page.locator('#moreLinks a[href="invest.html"]')).toHaveText('พอร์ตลงทุน');
-    // ย้ายแถว "เรียนต่อ" ขึ้นเหนือ "เงินเดือน/พอร์ต"
+    // ย้ายแถว "เรียนต่อ" ขึ้นเหนือ "ต้องทำวันนี้"
+    await page.locator('#layoutRows [data-row=learn] [data-move=up]').click();
     await page.locator('#layoutRows [data-row=learn] [data-move=up]').click();
     await page.locator('#layoutRows [data-row=learn] [data-move=up]').click();
     await page.click('#layoutDone');
     expect((await box(page, '#boxLearn')).y).toBeLessThan((await box(page, '#boxMoney')).y);
     expect((await box(page, '#boxLearn')).y).toBeLessThan((await box(page, '#boxTodo')).y);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:home:layout')));
-    expect(saved).toEqual({ v: 1, order: ['learn', 'todo', 'money-invest', 'health-meals'], hidden: ['invest'] });
+    expect(saved).toEqual({ v: 1, order: ['learn', 'todo', 'agenda', 'money-invest', 'health-meals'], hidden: ['invest'] });
     await page.reload(); await page.waitForSelector('#todoBody > *');
     await expect(page.locator('#boxInvest')).toBeHidden();
     expect((await box(page, '#boxLearn')).y).toBeLessThan((await box(page, '#boxTodo')).y);
@@ -538,7 +539,7 @@ test.describe('หน้าแรก: จัดหน้าแรก (ซ่อ�
     await expect(page.locator('#boxMoney')).toBeHidden();
     await page.locator('#layoutReset').click();
     await expect(page.locator('#boxInvest')).toBeVisible(); await expect(page.locator('#boxMoney')).toBeVisible();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:home:layout')))).toEqual({ v: 1, order: ['todo', 'money-invest', 'learn', 'health-meals'], hidden: [] });
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:home:layout')))).toEqual({ v: 1, order: ['todo', 'agenda', 'money-invest', 'learn', 'health-meals'], hidden: [] });
     expect(errors).toEqual([]);
   });
 
@@ -758,18 +759,18 @@ test.describe('หน้าแรก: มือถือไม่รก (รี�
     });
   }
 
-  test('ความสูงหน้า 390px ตอนมี seed ชุดเดิม ≤ 3,200px (เดิม ~4,966) และ 360px ไม่เกิน 3,300px · ว่าง ≤ 1,800px', async ({ page, browser }) => {
+  test('ความสูงหน้า 390px ตอนมี seed ชุดเดิม ≤ 3,450px (เพิ่มกล่องนัดหมาย) และ 360px ไม่เกิน 3,550px · ว่าง ≤ 2,050px', async ({ page, browser }) => {
     await openHome(page, { width: 390 });
     await page.waitForSelector('#studyList [data-p]');
     const h390 = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(h390, 'scrollHeight 390px').toBeLessThanOrEqual(3200);
+    expect(h390, 'scrollHeight 390px').toBeLessThanOrEqual(3450);
     const p2 = await page.context().newPage();
     await openHome(p2, { width: 360 });
     await p2.waitForSelector('#studyList [data-p]');
-    expect(await p2.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(3300);
+    expect(await p2.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(3550);
     const p3 = await (await browser.newContext()).newPage(); // context ใหม่ — ไม่ใช้ storage ที่ seed ไว้
     await openHome(p3, { width: 390, data: false });
-    expect(await p3.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1800);
+    expect(await p3.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(2050);
   });
 
   test('กฎตรวจใหม่จับของจริง: ตัวเลขถูกตัดกลางตัว (mobileClip) + ปุ่มท้ายแถวตกใต้เนื้อหา (mobileRowBreak) · ของที่ถูกต้องไม่ถูกนับ', async ({ page }) => {

@@ -40,7 +40,13 @@
       toBuy: 'ของที่ยังไม่ซื้อ {n} รายการ', emptyMeals: 'วันนี้ยังไม่ได้วางเมนู', planMeals: 'วางแผนเมนู', toastXp: 'ทำเมนูแล้ว +{xp} XP',
       hMore: 'ไม่อยู่บนหน้าแรก', 'more.ins': 'ประกัน', 'more.car': 'รถ', 'more.war': 'ประกันสินค้า', 'more.mnt': 'บำรุงรักษา (PM)', 'more.files': 'เอกสาร/ไฟล์',
       layoutTitle: 'จัดหน้าแรก', layoutReset: 'คืนค่าเริ่มต้น', layoutDone: 'เสร็จ', moveUp: 'เลื่อนขึ้น', moveDown: 'เลื่อนลง',
-      'box.todo': 'ต้องทำวันนี้', 'box.money': 'เงินเดือนนี้', 'box.invest': 'พอร์ตลงทุน', 'box.learn': 'เรียนต่อ', 'box.health': 'สุขภาพ', 'box.meals': 'เมนูวันนี้',
+      'box.todo': 'ต้องทำวันนี้', 'box.agenda': 'นัดหมาย', 'box.money': 'เงินเดือนนี้', 'box.invest': 'พอร์ตลงทุน', 'box.learn': 'เรียนต่อ', 'box.health': 'สุขภาพ', 'box.meals': 'เมนูวันนี้',
+      hAgenda: 'นัดหมาย', addAgenda: 'เพิ่มนัด', emptyAgenda: 'ไม่มีนัดหมายใน 7 วันนี้', agendaAll: 'ดูทั้งหมด ({n})', agendaLess: 'แสดงน้อยลง',
+      allDay: 'ทั้งวัน', tomorrow: 'พรุ่งนี้',
+      calNew: 'เพิ่มนัดหมาย', calEdit: 'แก้ไขนัดหมาย', calTitle: 'ชื่อนัดหมาย', calDate: 'วันที่', calAllDay: 'ทั้งวัน', calTime: 'เวลาเริ่ม', calEndTime: 'เวลาจบ', calPlace: 'สถานที่', calRemind: 'แจ้งเตือน', calDelete: 'ลบ', calCancel: 'ยกเลิก', calSave: 'บันทึก',
+      'rem.none': 'ไม่เตือน', 'rem.0': 'ตรงเวลา', 'rem.15': 'ก่อน 15 นาที', 'rem.30': 'ก่อน 30 นาที', 'rem.60': 'ก่อน 1 ชม.', 'rem.1440': 'ก่อน 1 วัน',
+      'err.title': 'กรุณากรอกชื่อนัดหมาย', 'err.date': 'กรุณาเลือกวันที่', 'err.time': 'กรุณาระบุเวลาเริ่ม', 'err.endTime': 'เวลาจบต้องหลังเวลาเริ่ม',
+      'pill.cal': 'นัดหมาย', 'pill.rem': 'เตือน',
       'pill.review': 'ถึงรอบ', 'pill.med': 'ถึงเวลา', 'pill.over': 'เกินงบ', 'pill.near': 'ใกล้เต็ม', 'pill.overdue': 'เลย {n} วัน', 'pill.today': 'วันนี้', 'pill.inDays': 'อีก {n} วัน',
       'pill.late': 'เลยกำหนด', 'pill.due': 'ถึงกำหนด', 'pill.almost': 'ใกล้ถึง',
       'todo.review': 'ทบทวน{src} {n} ใบ', 'todo.minutes': 'ประมาณ {m} นาที', 'todo.med': 'กินยา · {name}', 'todo.budget': '{cat} ใช้ไป {pct}% ของงบ', 'todo.ins': 'ต่ออายุประกัน · {title}',
@@ -73,7 +79,13 @@
       toBuy: '{n} items left to buy', emptyMeals: 'No meals planned today', planMeals: 'Plan meals', toastXp: 'Cooked +{xp} XP',
       hMore: 'Not on home', 'more.ins': 'Insurance', 'more.car': 'Car', 'more.war': 'Warranties', 'more.mnt': 'Maintenance (PM)', 'more.files': 'Documents & files',
       layoutTitle: 'Customise home', layoutReset: 'Reset to default', layoutDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
-      'box.todo': 'To do today', 'box.money': "This month's money", 'box.invest': 'Investment portfolio', 'box.learn': 'Keep learning', 'box.health': 'Health', 'box.meals': "Today's menu",
+      'box.todo': 'To do today', 'box.agenda': 'Agenda', 'box.money': "This month's money", 'box.invest': 'Investment portfolio', 'box.learn': 'Keep learning', 'box.health': 'Health', 'box.meals': "Today's menu",
+      hAgenda: 'Agenda', addAgenda: 'Add event', emptyAgenda: 'No events in the next 7 days', agendaAll: 'View all ({n})', agendaLess: 'Show less',
+      allDay: 'All day', tomorrow: 'Tomorrow',
+      calNew: 'New event', calEdit: 'Edit event', calTitle: 'Title', calDate: 'Date', calAllDay: 'All day', calTime: 'Start time', calEndTime: 'End time', calPlace: 'Location', calRemind: 'Reminder', calDelete: 'Delete', calCancel: 'Cancel', calSave: 'Save',
+      'rem.none': 'No reminder', 'rem.0': 'At time', 'rem.15': '15 min before', 'rem.30': '30 min before', 'rem.60': '1 hour before', 'rem.1440': '1 day before',
+      'err.title': 'Please enter a title', 'err.date': 'Please pick a date', 'err.time': 'Please enter a start time', 'err.endTime': 'End time must be after start time',
+      'pill.cal': 'Event', 'pill.rem': 'Reminder',
       'pill.review': 'Due', 'pill.med': 'Due now', 'pill.over': 'Over budget', 'pill.near': 'Almost full', 'pill.overdue': '{n}d late', 'pill.today': 'Today', 'pill.inDays': 'In {n}d',
       'pill.late': 'Overdue', 'pill.due': 'Due', 'pill.almost': 'Almost due',
       'todo.review': 'Review {src}: {n} cards', 'todo.minutes': 'About {m} min', 'todo.med': 'Take medication · {name}', 'todo.budget': '{cat}: {pct}% of budget used', 'todo.ins': 'Insurance renewal · {title}',
@@ -89,8 +101,8 @@
   function lang() { return I18N ? I18N.lang() : 'th'; }
   function dstr(d, o) { return I18N ? I18N.date(d, o) : d.toLocaleDateString('th-TH', o); }
 
-  var TD = window.TanotData, HM = window.HomeCalc, LC = window.LearnCore, HC = window.HealthCalc, CP = window.CookPlan, IC = window.InvestCalc;
-  var NAV_KEY = 'tanot:nav:last', LAYOUT_KEY = 'tanot:home:layout', CACHE_KEY = 'tanot:home:cache';
+  var TD = window.TanotData, HM = window.HomeCalc, LC = window.LearnCore, HC = window.HealthCalc, CP = window.CookPlan, IC = window.InvestCalc, CAL = window.CalCalc;
+  var NAV_KEY = 'tanot:nav:last', LAYOUT_KEY = 'tanot:home:layout', CACHE_KEY = 'tanot:home:cache', CAL_KEY = 'tanot:calendar:events', REM_KEY = 'tanot:reminders:custom';
   function rd(k, d) {
     if (TD && TD.read) return TD.read(k, d);
     try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
@@ -458,10 +470,21 @@
           act: { href: 'maintenance.html' + (one ? '#asset=' + encodeURIComponent(one.asset.id) : ''), label: T('act.open') } });
       });
     }
+    // นัดหมายวันนี้ (ยังไม่จบ) + คำเตือนวันนี้
+    if (CAL) {
+      CAL.todayTodos(rd(CAL_KEY, []), rd(REM_KEY, []), nowMs).forEach(function (c) {
+        var when = c.allDay ? T('allDay') : T('timeAt', { t: c.time }) + (c.endTime ? '–' + c.endTime : '');
+        out.push({ kind: 'cal', urgency: c.urgency, sort: c.sort, pill: T(c.source === 'reminder' ? 'pill.rem' : 'pill.cal'),
+          title: c.title, meta: c.place ? when + ' · ' + c.place : when,
+          act: c.source === 'calendar' ? { btn: 'cal-edit', id: c.id, label: T('act.open') } : { href: 'notifications.html', label: T('act.open') } });
+      });
+    }
     return HM.sortTodos(out);
   }
   function todoRowHtml(t) {
-    var act = t.act.btn ? '<button class="btn sm" type="button" data-act="' + t.act.btn + '" data-med="' + esc(t.act.med) + '" data-time="' + esc(t.act.time) + '">' + esc(t.act.label) + '</button>'
+    var act = t.act.btn ? '<button class="btn sm" type="button" data-act="' + t.act.btn + '"' +
+      (t.act.med ? ' data-med="' + esc(t.act.med) + '" data-time="' + esc(t.act.time) + '"' : '') +
+      (t.act.id ? ' data-id="' + esc(t.act.id) + '"' : '') + '>' + esc(t.act.label) + '</button>'
       : '<a class="btn sm" href="' + esc(t.act.href) + '">' + esc(t.act.label) + '</a>';
     return '<div class="todo-row" data-kind="' + t.kind + '" data-urg="' + t.urgency + '"><span class="pill ' + t.urgency + '">' + esc(t.pill) + '</span>' +
       '<div class="grow"><div class="title" data-i18n-skip>' + esc(t.title) + '</div>' + (t.meta ? '<div class="meta" data-i18n-skip>' + esc(t.meta) + '</div>' : '') + '</div><div class="end">' + act + '</div></div>';
@@ -497,8 +520,117 @@
     }).catch(function () { return null; });
   }
 
+  /* ── นัดหมาย (7 วันข้างหน้า + กล่องเพิ่ม/แก้ไข) ── */
+  var agendaOpen = false, editingCalId = '';
+  function agendaDateLabel(ymd, today, tmr) {
+    if (ymd === today) return T('pill.today');
+    if (ymd === tmr) return T('tomorrow');
+    var p = ymd.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]);
+    return dstr(d, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function renderAgenda() {
+    var el = $('agendaBody');
+    if (!el || !CAL) return;
+    var nowMs = Date.now(), today = CAL.ictYmd(nowMs), tmr = CAL.addDaysYmd(today, 1);
+    var items = CAL.agendaItems(rd(CAL_KEY, []), rd(REM_KEY, []), nowMs, 7);
+    if (!items.length) {
+      el.innerHTML = '<div class="empty compact"><p>' + esc(T('emptyAgenda')) + '</p><button class="btn" type="button" data-act="cal-new">' + esc(T('addAgenda')) + '</button></div>';
+      return;
+    }
+    var limit = todoLimit(), more = items.length > limit, shown = more && !agendaOpen ? items.slice(0, limit) : items;
+    el.innerHTML = '<div class="list plain agenda-list cols-2">' + shown.map(function (it) {
+      var dLbl = agendaDateLabel(it.date, today, tmr);
+      var tLbl = it.allDay ? T('allDay') : T('timeAt', { t: it.time }) + (it.endTime ? '–' + it.endTime : '');
+      var meta = [dLbl, tLbl, it.place].filter(Boolean).join(' · ');
+      var pillCls = it.date === today && !it.past ? (it.source === 'reminder' ? 'warn' : 'info') : 'ok';
+      var attrs = it.source === 'calendar'
+        ? ' class="list-row agenda-row' + (it.past ? ' past' : '') + '" data-act="cal-edit" data-id="' + esc(it.id) + '" tabindex="0" role="button"'
+        : ' class="list-row agenda-row"';
+      var end = it.source === 'calendar' ? '' : '<div class="end"><a class="btn ghost sm" href="notifications.html">' + esc(T('act.open')) + '</a></div>';
+      return '<div' + attrs + '><span class="pill ' + pillCls + '">' + esc(dLbl) + '</span>' +
+        '<div class="grow"><div class="title" data-i18n-skip>' + esc(it.title) + '</div><div class="meta" data-i18n-skip>' + esc(meta) + '</div></div>' + end + '</div>';
+    }).join('') + '</div>' +
+      (more ? '<button class="btn ghost sm todo-toggle" type="button" data-act="agenda-toggle" aria-expanded="' + agendaOpen + '">' + esc(agendaOpen ? T('agendaLess') : T('agendaAll', { n: num(items.length) })) + '</button>' : '');
+  }
+  function fillRemindSelect(val) {
+    var sel = $('calRemind');
+    if (!sel || !CAL) return;
+    sel.innerHTML = CAL.REMIND_OPTIONS.map(function (opt) {
+      var k = opt == null ? 'rem.none' : 'rem.' + opt;
+      var v = opt == null ? '' : String(opt);
+      return '<option value="' + v + '">' + esc(T(k)) + '</option>';
+    }).join('');
+    sel.value = val == null ? '' : String(val);
+  }
+  function syncCalTimeRow() {
+    var row = $('calTimeRow');
+    if (row) row.hidden = !!$('calAllDay').checked;
+  }
+  function openCalDialog(id) {
+    if (!CAL) return;
+    var list = rd(CAL_KEY, []), ev = null;
+    if (id && isArr(list)) {
+      for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) { ev = CAL.cleanEvent(list[i]); break; }
+    }
+    editingCalId = ev ? ev.id : '';
+    $('calDialogTitle').textContent = T(ev ? 'calEdit' : 'calNew');
+    $('calTitle').value = ev ? ev.title : '';
+    $('calDate').value = ev ? ev.date : CAL.ictYmd(Date.now());
+    $('calAllDay').checked = ev ? !!ev.allDay : false;
+    $('calTime').value = ev && !ev.allDay ? ev.time : '09:00';
+    $('calEndTime').value = ev && !ev.allDay ? ev.endTime : '';
+    $('calPlace').value = ev ? ev.place : '';
+    fillRemindSelect(ev ? ev.remindMin : CAL.DEFAULT_REMIND_MIN);
+    $('calDelete').hidden = !ev;
+    $('calMsg').textContent = '';
+    syncCalTimeRow();
+    $('calDialog').showModal();
+    $('calTitle').focus();
+  }
+  function writeCalEvents(fn) {
+    var next;
+    if (TD && TD.update) next = TD.update(CAL_KEY, function (cur) { return fn(isArr(cur) ? cur : []); });
+    else { next = fn(rd(CAL_KEY, [])); try { localStorage.setItem(CAL_KEY, JSON.stringify(next)); } catch (e) {} }
+    if (window.TanotPush && CAL) window.TanotPush.setReminders('calendar', CAL.reminders(next, Date.now()));
+    return next;
+  }
+  function saveCalEvent() {
+    if (!CAL) return;
+    var nowMs = Date.now();
+    var remVal = $('calRemind').value;
+    var id = editingCalId || ('cal-' + nowMs.toString(36) + '-' + Math.random().toString(36).slice(2, 6));
+    var res = CAL.makeEvent({
+      title: $('calTitle').value,
+      date: $('calDate').value,
+      allDay: $('calAllDay').checked,
+      time: $('calTime').value,
+      endTime: $('calEndTime').value,
+      place: $('calPlace').value,
+      remindMin: remVal === '' ? null : Number(remVal)
+    }, nowMs, id);
+    if (res.error) { $('calMsg').textContent = T('err.' + res.error); return; }
+    writeCalEvents(function (list) {
+      var out = list.filter(function (x) { return x && x.id !== id; });
+      out.push(res.row);
+      return out;
+    });
+    $('calDialog').close();
+    renderAll();
+  }
+  function deleteCalEvent() {
+    if (!editingCalId) return;
+    var id = editingCalId, title = $('calTitle').value || id;
+    var go = function () {
+      writeCalEvents(function (list) { return list.filter(function (x) { return x && x.id !== id; }); });
+      $('calDialog').close();
+      renderAll();
+    };
+    if (window.tanotConfirmDelete) window.tanotConfirmDelete(title).then(function (ok) { if (ok) go(); });
+    else go();
+  }
+
   /* ── ไม่อยู่บนหน้าแรก + จัดหน้าแรก ── */
-  var BOX_EL = { todo: 'boxTodo', money: 'boxMoney', invest: 'boxInvest', learn: 'boxLearn', health: 'boxHealth', meals: 'boxMeals' };
+  var BOX_EL = { todo: 'boxTodo', agenda: 'boxAgenda', money: 'boxMoney', invest: 'boxInvest', learn: 'boxLearn', health: 'boxHealth', meals: 'boxMeals' };
   var BOX_HREF = { money: 'budget.html', invest: 'invest.html', learn: 'area.html?a=edu', health: 'health.html', meals: 'cooking.html' };
   var MORE = [['ins', 'insurance.html'], ['car', 'car.html'], ['war', 'receipts.html'], ['mnt', 'maintenance.html'], ['files', 'area.html?a=work']];
   function layout() { return HM.cleanLayout(lsGet(LAYOUT_KEY)); }
@@ -535,6 +667,7 @@
     if (rendering) { again = true; return; }
     rendering = true;
     renderHead();
+    renderAgenda();
     renderSpend();
     renderInvest();
     renderHealth();
@@ -559,6 +692,12 @@
 
   $('qaExpense').addEventListener('click', function () { openQuick('expense'); });
   $('qaIncome').addEventListener('click', function () { openQuick('income'); });
+  $('qaAgenda').addEventListener('click', function () { openCalDialog(''); });
+  $('calAllDay').addEventListener('change', syncCalTimeRow);
+  $('calCancel').addEventListener('click', function () { $('calDialog').close(); });
+  $('calSave').addEventListener('click', saveCalEvent);
+  $('calDelete').addEventListener('click', deleteCalEvent);
+  $('calForm').addEventListener('submit', function (e) { e.preventDefault(); saveCalEvent(); });
   $('qaSearch').addEventListener('click', function () { if (window.openOmePalette) window.openOmePalette(); });
   $('qaLayout').addEventListener('click', function () { renderLayoutDialog(); $('layoutDialog').showModal(); });
   $('layoutDone').addEventListener('click', function () { $('layoutDialog').close(); });
@@ -577,6 +716,14 @@
     if (b.getAttribute('data-act') === 'take') { takeDose(b.getAttribute('data-med'), b.getAttribute('data-time')); renderAll(); }
     else if (b.getAttribute('data-act') === 'cook') { cookSlot(b.getAttribute('data-slot')); renderAll(); }
     else if (b.getAttribute('data-act') === 'todo-toggle') { todoOpen = !todoOpen; renderTodo(); }
+    else if (b.getAttribute('data-act') === 'agenda-toggle') { agendaOpen = !agendaOpen; renderAgenda(); }
+    else if (b.getAttribute('data-act') === 'cal-new') { openCalDialog(''); }
+    else if (b.getAttribute('data-act') === 'cal-edit') { openCalDialog(b.getAttribute('data-id')); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var row = e.target && e.target.closest && e.target.closest('.agenda-row[data-act="cal-edit"]');
+    if (row) { e.preventDefault(); openCalDialog(row.getAttribute('data-id')); }
   });
 
   var qaLoading = null;

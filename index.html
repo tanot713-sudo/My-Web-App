@@ -25,6 +25,8 @@
 <script src="car-calc.js" defer></script>
 <script src="cooking-plan-calc.js" defer></script>
 <script src="learn-core.js" defer></script>
+<script src="tanot-push.js" defer></script>
+<script src="calendar-calc.js" defer></script>
 <script src="home-calc.js" defer></script>
 <script src="index.js" defer></script>
 <style>
@@ -43,7 +45,9 @@
 .todo-find b{font-weight:600;font-variant-numeric:tabular-nums}
 .todo-find .err{color:var(--ome-err-ink)}
 .todo-find .warn{color:var(--ome-warn-ink)}
-@media (min-width:900px){.todo-list.cols-2 > .todo-row:nth-child(2){border-top:0}}
+@media (min-width:900px){.todo-list.cols-2 > .todo-row:nth-child(2),.agenda-list.cols-2 > .agenda-row:nth-child(2){border-top:0}}
+.agenda-row{cursor:pointer}
+.agenda-row.past{opacity:.55}
 /* กราฟมูลค่าพอร์ตเตี้ยลงให้การ์ดคู่ (เงิน | ลงทุน) สมดุล — การ์ดเงินไม่มีช่องว่างกลาง */
 #investBody .spark{height:52px}
 /* งบรวม = แถวแรกของรายการหมวด ตัวหนากว่าหมวด */
@@ -106,6 +110,14 @@
       <div id="todoBody"></div>
     </section>
 
+    <section class="card fill span-12" id="boxAgenda" data-box="agenda" aria-labelledby="hAgenda">
+      <div class="card-head">
+        <h2 id="hAgenda" data-i18n="today.hAgenda">นัดหมาย</h2>
+        <button class="btn ghost sm" type="button" id="qaAgenda"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="today.addAgenda">เพิ่มนัด</span></button>
+      </div>
+      <div class="card-fill-body" id="agendaBody"></div>
+    </section>
+
     <section class="card fill span-6" id="boxMoney" data-box="money" aria-labelledby="hSpend">
       <div class="card-head"><h2 id="hSpend" data-i18n="today.hSpend">เงินเดือนนี้</h2><a class="btn ghost sm" href="budget.html" data-i18n="today.lBudget">รายรับรายจ่าย</a></div>
       <div class="card-fill-body" id="spendBody"></div>
@@ -148,6 +160,53 @@
   <div class="dialog-foot">
     <button class="btn ghost" type="button" id="layoutReset" data-i18n="today.layoutReset">คืนค่าเริ่มต้น</button>
     <button class="btn primary" type="button" id="layoutDone" data-i18n="today.layoutDone">เสร็จ</button>
+  </div>
+</dialog>
+
+<dialog class="dialog dialog-form" id="calDialog" aria-labelledby="calDialogTitle">
+  <div class="dialog-head"><h2 id="calDialogTitle" data-i18n="today.calNew">เพิ่มนัดหมาย</h2></div>
+  <form id="calForm" class="dialog-body" novalidate>
+    <label class="field">
+      <span data-i18n="today.calTitle">ชื่อนัดหมาย</span>
+      <input class="input" type="text" id="calTitle" maxlength="120" required>
+    </label>
+    <div class="frow">
+      <label class="field">
+        <span data-i18n="today.calDate">วันที่</span>
+        <input class="input" type="date" id="calDate" required>
+      </label>
+      <label class="check" style="align-self:end;padding-bottom:8px">
+        <input type="checkbox" id="calAllDay">
+        <span data-i18n="today.calAllDay">ทั้งวัน</span>
+      </label>
+    </div>
+    <div class="frow" id="calTimeRow">
+      <label class="field">
+        <span data-i18n="today.calTime">เวลาเริ่ม</span>
+        <input class="input" type="time" id="calTime">
+      </label>
+      <label class="field">
+        <span data-i18n="today.calEndTime">เวลาจบ</span>
+        <input class="input" type="time" id="calEndTime">
+      </label>
+    </div>
+    <div class="frow">
+      <label class="field">
+        <span data-i18n="today.calPlace">สถานที่</span>
+        <input class="input" type="text" id="calPlace" maxlength="120">
+      </label>
+      <label class="field">
+        <span data-i18n="today.calRemind">แจ้งเตือน</span>
+        <select class="select" id="calRemind"></select>
+      </label>
+    </div>
+    <div class="form-msg" id="calMsg" role="alert"></div>
+  </form>
+  <div class="dialog-foot">
+    <button class="btn danger" type="button" id="calDelete" data-i18n="today.calDelete" hidden>ลบ</button>
+    <span class="spacer"></span>
+    <button class="btn ghost" type="button" id="calCancel" data-i18n="today.calCancel">ยกเลิก</button>
+    <button class="btn primary" type="button" id="calSave" data-i18n="today.calSave">บันทึก</button>
   </div>
 </dialog>
 </body>

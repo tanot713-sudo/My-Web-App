@@ -274,9 +274,9 @@
   }
 
   /* ── จัดหน้าแรก ── */
-  var ROWS = ['todo', 'money-invest', 'learn', 'health-meals'];
-  var BOXES = { todo: ['todo'], 'money-invest': ['money', 'invest'], learn: ['learn'], 'health-meals': ['health', 'meals'] };
-  var BOX_IDS = ['todo', 'money', 'invest', 'learn', 'health', 'meals'];
+  var ROWS = ['todo', 'agenda', 'money-invest', 'learn', 'health-meals'];
+  var BOXES = { todo: ['todo'], agenda: ['agenda'], 'money-invest': ['money', 'invest'], learn: ['learn'], 'health-meals': ['health', 'meals'] };
+  var BOX_IDS = ['todo', 'agenda', 'money', 'invest', 'learn', 'health', 'meals'];
   function cleanLayout(raw) {
     var order = [], hidden = [];
     if (isObj(raw)) {
