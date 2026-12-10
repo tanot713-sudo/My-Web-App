@@ -1950,7 +1950,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       instructionsBox = $('instructionsBox'), codeTextarea = $('codeTextarea'), runBtn = $('runBtn'),
       outputPanel = $('outputPanel'), outputLog = $('outputLog'), htmlPreviewWrap = $('htmlPreviewWrap'),
       htmlPreview = $('htmlPreview'), testsPanel = $('testsPanel'), testsList = $('testsList'),
-      resultBanner = $('resultBanner'), langToggle = $('langToggle'), outputLabel = $('outputLabelEl'),
+      resultBanner = $('resultBanner'), outputLabel = $('outputLabelEl'),
       itemHeading = $('itemHeading'), openFullBtn = $('openFullBtn'),
       levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
       streakCountEl = $('streakCount'), badgeRowEl = $('badgeRow'), toastWrap = $('toastWrap'),
@@ -2046,11 +2046,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     document.documentElement.lang = getUILang();
     document.title = t('pageTitle') + ' | Tanot';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    if (langToggle) {
-      langToggle.querySelectorAll('span').forEach(function (span) {
-        span.classList.toggle('active', span.getAttribute('data-lt') === getUILang());
-      });
-    }
     runBtn.textContent = runBtnLabel();
     labelSymbolBar();
     if (itemMenuBtn) {
@@ -2726,9 +2721,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     });
   }
 
-  if (langToggle) {
-    langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
   window.OME_PAGE_LIVE_LANG = true;
   OME_LANG.onChange(function () { applyI18n(); renderTrackTabs(); renderItemList(); selectItem(state.itemIndex); });
 
