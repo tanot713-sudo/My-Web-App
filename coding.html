@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
@@ -28,14 +28,17 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/matchbrackets.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/mode/simple.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/rust/rust.min.js"></script>
 <style>
 /* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/crumb/สลับภาษา มาจาก theme.css (data-layout="reader") */
-.cx-page{max-width:1160px}
+.cx-page{max-width:1240px;--cx-mono:'JetBrains Mono',var(--ome-font-mono);
+  /* เจ้าของขอ: เส้นตกแต่ง (กรอบการ์ด/แผง/เส้นคั่น) ของหน้านี้อ่อนลง — ขอบช่องกรอก (--ome-border-strong) ไม่แตะ */
+  --ome-border:color-mix(in srgb,var(--ome-line) 55%,transparent);
+  /* เจ้าของขอ: ตัวอักษรของหน้านี้ใหญ่ขึ้น (ป้าย/ปุ่ม/ผลตรวจ/คอนโซล) — เฉพาะหน้า coding */
+  --ome-fs-xs:14px;--ome-fs-sm:15px;--ome-fs-base:16px;--ome-fs-lg:20px;--cx-code-fs:15px}
 .crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
 .crumb-row .crumb{margin-bottom:0}
-.cx-head-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--ome-radius-lg);flex-shrink:0;
-  background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
-.cx-head-icon .ome-icon{width:24px;height:24px}
 .cx-page .page-head{margin-bottom:var(--ome-sp-4)}
 
 /* ── แถบเกม: เลเวล/XP/สตรีค/เหรียญตรา ── */
@@ -72,7 +75,7 @@
 @media (prefers-reduced-motion: reduce){.cx-confetti{display:none}.cx-toast{animation:none}}
 
 /* ── เมนูเลือกบทเรียน (แผงเลื่อนลง จัดกลุ่มตามหมวด) ── */
-.cx-track-menu{position:relative;margin-bottom:var(--ome-sp-4)}
+.cx-track-menu{position:relative}
 .cx-track-menu-toggle{gap:10px}
 .cx-hamburger-icon{display:flex;flex-direction:column;gap:3.5px;width:18px;flex-shrink:0}
 .cx-hamburger-icon span{display:block;height:2.3px;border-radius:2px;background:currentColor;transition:transform var(--ome-dur-2) var(--ome-ease),opacity var(--ome-dur-2)}
@@ -85,17 +88,6 @@
 .cx-track-menu-panel.open{display:flex;flex-direction:column;gap:var(--ome-sp-2)}
 .cx-track-group-label{font-size:var(--ome-fs-xs);font-weight:700;letter-spacing:.05em;color:var(--ome-text-2);padding:10px 10px 6px}
 
-/* ── แถบข้างรายการบทเรียน + พื้นที่เนื้อหา ── */
-.cx-layout{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
-@media(max-width:820px){.cx-layout{grid-template-columns:1fr}}
-@media(min-width:821px){.cx-sidebar{position:sticky;top:calc(var(--ome-nav-h) + 16px);max-height:calc(100vh - var(--ome-nav-h) - 32px);overflow-y:auto}}
-.cx-item-list{display:flex;flex-direction:column;gap:var(--ome-sp-2)}
-.cx-item{gap:8px}
-.cx-item .ome-icon{color:var(--ome-text-2)}
-.cx-item.active .ome-icon{color:inherit}
-.cx-lock-msg{display:none;background:var(--ome-warn-soft);color:var(--ome-warn-ink);border-radius:var(--ome-radius-md);padding:8px 12px;
-  font-size:var(--ome-fs-xs);font-weight:600;margin-bottom:8px}
-.cx-main{position:relative;padding:22px}
 .cx-item-heading{font-size:var(--ome-fs-lg);font-weight:700;margin-bottom:8px;color:var(--ome-accent-strong)}
 .cx-instructions{margin-bottom:14px}
 .cx-instructions p{margin:0 0 10px}
@@ -104,44 +96,139 @@
 .cx-result-banner{display:none;margin-top:14px;padding:11px 14px;border-radius:var(--ome-radius-md);font-size:var(--ome-fs-sm);font-weight:600}
 .cx-result-banner.pass{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
 .cx-result-banner.fail{background:var(--ome-warn-soft);color:var(--ome-warn-ink)}
-@media(max-width:600px){.cx-main{padding:16px}}
 
 /* ── เฉพาะหน้านี้ ── */
 .cx-instructions{white-space:pre-line}
 .cx-editor-wrap .CodeMirror{border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);overflow:hidden}
-.cx-editor-wrap .CodeMirror{height:220px;font-family:var(--ome-font-mono);font-size:13.5px;background:var(--ome-surface-1);color:var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror{height:auto;min-height:140px;font-family:var(--ome-font-mono);font-size:var(--cx-code-fs);background:var(--ome-surface-1);color:var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror-scroll{min-height:140px;max-height:420px}
 .cx-editor-wrap .CodeMirror-gutters{background:var(--ome-surface-2);border-color:var(--ome-border)}
-#codeTextarea{height:220px;font-family:var(--ome-font-mono);font-size:13.5px;padding:12px}
-.cx-output-section{margin-top:16px}
+#codeTextarea{min-height:140px;resize:vertical;font-family:var(--ome-font-mono);font-size:max(16px,var(--cx-code-fs));padding:12px}
 .cx-output-label{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .cx-output-panel{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px 14px;min-height:60px;font-family:var(--ome-font-mono);
   font-size:var(--ome-fs-sm);line-height:1.7}
 .cx-output-empty{color:var(--ome-text-2);font-style:italic}
 .cx-output-line{white-space:pre-wrap;word-break:break-word}
 .cx-output-line.err{color:var(--ome-err);font-weight:600}
-.cx-html-preview-wrap{display:none;margin-top:16px}
 #htmlPreview{width:100%;height:160px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);background:white}
-.cx-tests-panel{display:none;margin-top:14px}
 .cx-test-row{font-size:var(--ome-fs-sm);padding:7px 10px;border-radius:var(--ome-radius-md);margin-bottom:5px;font-weight:600}
-.cx-test-row{display:flex;align-items:center;gap:8px}
+.cx-test-row{display:flex;align-items:flex-start;gap:8px}
+.cx-test-row .ome-icon{flex-shrink:0;margin-top:3px}
+.cx-test-body{min-width:0}
+.cx-test-diff{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:4px 0 0;font-weight:500}
+.cx-test-diff dt{color:inherit;font-weight:700}
+.cx-test-diff dd{margin:0;font-family:var(--ome-font-mono);white-space:pre-wrap;word-break:break-word}
+/* แถบสัญลักษณ์: เฉพาะจอสัมผัส (แป้นมือถือหาวงเล็บยาก) */
+.cx-symbar{display:none;gap:var(--ome-sp-2);overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+@media (pointer:coarse){.cx-symbar{display:flex}}
+.cx-sym{flex:0 0 auto;min-width:40px;font-family:var(--ome-font-mono);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .cx-test-row.pass{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
 .cx-test-row.fail{background:var(--ome-err-soft);color:var(--ome-err-ink)}
+/* ── ปรับการใช้งาน: แถบเหนือตัวแก้ไข, ความคืบหน้า, ข้อความช่วย ── */
+.cx-editor-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cx-lang-chip{font-size:var(--ome-fs-xs);font-weight:600;padding:3px 10px;border-radius:var(--ome-radius-pill);
+  background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+.cx-editor-bar #resetBtn{margin-left:auto}
+.cx-track-menu-panel .cx-track-menu-item{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
+.cx-track-prog{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-variant-numeric:tabular-nums;flex-shrink:0}
+.cx-track-prog.done{color:var(--ome-ok-ink);font-weight:700}
+.cx-rust-hint{display:none;margin-top:10px;padding:10px 14px;border-radius:var(--ome-radius-md);
+  background:var(--ome-accent-soft);color:var(--ome-accent-strong);font-size:var(--ome-fs-sm);font-weight:500;line-height:1.6}
+/* ── สีโค้ดใน CodeMirror ให้อ่านออกทั้งธีมสว่าง/มืด (ธีมมาตรฐานของ CodeMirror กำหนดสีไว้สำหรับพื้นขาว
+   พอเป็นธีมมืดตัวอักษรเลยจมหายไปกับพื้น) — ใช้สีจากโทเคนของ theme.css จึงเปลี่ยนตามธีมกับสีเน้นเอง ── */
+.cx-editor-wrap .CodeMirror-cursor{border-left:2px solid var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror-linenumber{color:var(--ome-text-3)}
+.cx-editor-wrap .CodeMirror-selected{background:var(--ome-accent-soft)}
+.cx-editor-wrap .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--ome-accent) 28%,transparent)}
+.cx-editor-wrap .CodeMirror-matchingbracket{color:var(--ome-ok-ink)!important;background:var(--ome-ok-soft)}
+.cx-editor-wrap .cm-s-default .cm-keyword{color:var(--ome-accent-strong);font-weight:600}
+.cx-editor-wrap .cm-s-default .cm-atom,.cx-editor-wrap .cm-s-default .cm-builtin,.cx-editor-wrap .cm-s-default .cm-meta,
+.cx-editor-wrap .cm-s-default .cm-attribute,.cx-editor-wrap .cm-s-default .cm-qualifier{color:var(--ome-info-ink)}
+.cx-editor-wrap .cm-s-default .cm-number{color:var(--ome-warn-ink)}
+.cx-editor-wrap .cm-s-default .cm-string,.cx-editor-wrap .cm-s-default .cm-string-2{color:var(--ome-ok-ink)}
+.cx-editor-wrap .cm-s-default .cm-comment{color:var(--ome-text-2);font-style:italic}
+.cx-editor-wrap .cm-s-default .cm-def,.cx-editor-wrap .cm-s-default .cm-variable,.cx-editor-wrap .cm-s-default .cm-variable-2,
+.cx-editor-wrap .cm-s-default .cm-variable-3,.cx-editor-wrap .cm-s-default .cm-property,.cx-editor-wrap .cm-s-default .cm-operator{color:var(--ome-text-1)}
+.cx-editor-wrap .cm-s-default .cm-tag{color:var(--ome-accent-strong)}
+.cx-editor-wrap .cm-s-default .cm-bracket{color:var(--ome-text-2)}
+.cx-editor-wrap .cm-s-default .cm-error{color:var(--ome-err)}
+/* แถบเลื่อนบางและกลมกลืนกับธีม (ของเดิมเป็นแถบขาวในโหมดมืด) */
+.cx-track-menu-panel,.cx-problem,.cx-editor-wrap .CodeMirror-scroll{scrollbar-width:thin;scrollbar-color:var(--ome-border-strong) transparent}
+.cx-hint-box{display:none;margin-top:12px;padding:10px 14px;border-left:3px solid var(--ome-accent);border-radius:var(--ome-radius-md);
+  background:var(--ome-surface-2);font-size:var(--ome-fs-sm);line-height:1.7}
+.cx-hint-item+.cx-hint-item{margin-top:6px}
+/* ── โครงหน้า (แนว Mint Reel: แถบบนแถบเดียว · โจทย์ซ้าย/ที่ทำงานขวา · แผงเส้นบาง ไม่มีเงา · คอนโซลแบบเทอร์มินัล) ── */
+.cx-bar{display:flex;align-items:center;gap:var(--ome-sp-3);flex-wrap:wrap;margin-bottom:var(--ome-sp-4);padding:8px;
+  background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:12px}
+.cx-track-progress{display:flex;align-items:center;gap:8px}
+.cx-track-progress .cx-xp-track{width:88px;background:var(--ome-border)}
+.cx-track-progress-text{font-family:var(--cx-mono);font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.cx-item-nav{display:flex;align-items:center;gap:var(--ome-sp-2);margin-left:auto;flex:0 1 400px;min-width:0}
+@media(max-width:700px){.cx-item-nav{flex:1 1 100%;margin-left:0}}
+.cx-work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--ome-sp-4);align-items:start}
+.cx-work.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:960px){.cx-work{grid-template-columns:minmax(0,1fr)}}
+.cx-problem{padding:var(--ome-sp-5);box-shadow:none}
+@media(min-width:961px){.cx-problem{position:sticky;top:calc(var(--ome-nav-h) + 16px);max-height:calc(100vh - var(--ome-nav-h) - 32px);overflow-y:auto}}
+@media(max-width:600px){.cx-problem{padding:var(--ome-sp-4)}}
+.cx-bench{position:relative;display:flex;flex-direction:column;gap:var(--ome-sp-3);min-width:0}
+.cx-panel{background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:12px;overflow:hidden}
+.cx-panel-head{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 6px 4px 14px;border-bottom:1px solid var(--ome-border);background:var(--ome-surface-2)}
+.cx-panel-head .cx-output-label{margin:0;font-family:var(--cx-mono);display:flex;align-items:center;gap:8px}
+.cx-panel-head .cx-output-label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ome-accent)}
+.cx-editor-wrap .CodeMirror{border:0;border-radius:0;font-family:var(--cx-mono)}
+.cx-editor-wrap #codeTextarea{font-family:var(--cx-mono);margin:4px 10px 10px;width:calc(100% - 20px)}
+.cx-symbar{padding:8px 10px;border-top:1px solid var(--ome-border)}
+/* ปุ่ม ghost ในแผง/แถบบนไม่ต้องมีพื้นรองของภาพพื้นหลัง (แผงมีพื้นทึบอยู่แล้ว) */
+.cx-toolbar{margin-top:0}
+.cx-html-preview-wrap{display:none}
+.cx-html-preview-wrap #htmlPreview{border:0;border-radius:0;display:block}
+.cx-output-panel{border-radius:0;background:var(--ome-surface-0);font-family:var(--cx-mono);min-height:72px}
+.cx-output-line::before{content:"› ";color:var(--ome-accent-strong)}
+.cx-output-section .cx-rust-hint{margin:0;border-radius:0}
+.cx-tests-panel{display:none}
+#testsList{padding:10px}
+#testsList .cx-test-row:last-child{margin-bottom:0}
+.cx-result-banner{margin-top:0;border-radius:12px}
+.cx-hint-box{margin-top:0}
+/* ── ลดเส้น: หัวแผงไม่มีแถบเทา · ผลตรวจเป็นบรรทัดเรียบ · ข้อความผลอยู่แถวเดียวกับปุ่มรัน ── */
+.cx-panel-head{background:transparent;border-bottom:0;min-height:40px;padding:6px 6px 0 16px}
+.cx-editor-wrap .CodeMirror{background:transparent}
+.cx-editor-wrap .CodeMirror-gutters{background:transparent;border-right:0}
+.cx-symbar{border-top:0;padding-top:4px}
+.cx-output-panel{margin:4px 10px 10px;border-radius:8px;min-height:56px}
+.cx-html-preview-wrap #htmlPreview{margin:4px 10px 10px;width:calc(100% - 20px);border-radius:8px}
+.cx-result-banner{flex:1 1 220px;margin:0;padding:8px 14px;border-radius:var(--ome-radius-pill);font-size:var(--ome-fs-sm)}
+#testsList{padding:4px 16px 12px}
+.cx-test-row,.cx-test-row.pass,.cx-test-row.fail{background:transparent;padding:6px 0;margin:0;border-radius:0}
+.cx-test-row+.cx-test-row{border-top:1px solid var(--ome-border)}
+.cx-test-row.pass .ome-icon{color:var(--ome-ok-ink)}
+.cx-test-row.fail .ome-icon{color:var(--ome-err-ink)}
+.cx-test-row.pass,.cx-test-row.fail{color:var(--ome-text-1)}
+.cx-test-diff{margin-top:6px;padding:8px 12px;border-radius:8px;background:var(--ome-surface-2)}
+.cx-test-diff dt{color:var(--ome-text-2);font-weight:600}
+/* แถบบน: ปุ่มไม่มีกรอบ · ช่องเลือกข้อพื้นอ่อนทรงแคปซูล */
+.cx-bar .cx-track-menu-toggle{font-weight:600;color:var(--ome-text-1)}
+.cx-item-menu{position:relative;flex:1;min-width:0}
+.cx-item-pick{width:100%;justify-content:space-between;gap:8px;font-weight:600;color:var(--ome-text-1)}
+.cx-item-pick #itemMenuLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-item-pick .ome-icon{flex-shrink:0;transition:transform var(--ome-dur-2) var(--ome-ease)}
+.cx-item-pick.open .ome-icon{transform:rotate(180deg)}
+.cx-item-menu-panel{left:auto;right:0;width:max(100%,280px)}
+.cx-item-menu-panel .ome-icon{color:var(--ome-ok-ink);flex-shrink:0}
+@media(max-width:700px){.cx-item-menu-panel{left:0;right:auto;width:100%}}
+/* ปุ่มรองข้างปุ่มรัน (คำใบ้/รัน หลังผ่านแล้ว): พื้นอ่อน ไม่มีกรอบ — ปุ่มหลักเหลือสีเต็มปุ่มเดียว */
 </style>
 </head>
 <body data-layout="reader">
 <main class="page cx-page" id="codingRoot">
 <div class="crumb-row">
   <nav class="crumb"><a href="area.html?a=work" data-i18n="crumbResp">งานที่รับผิดชอบ</a><span class="sep">/</span><span data-i18n="crumbCoding">การเขียนโค้ด</span></nav>
-  <button class="lang-toggle" id="langToggle" type="button" data-i18n-skip data-i18n-attr="aria-label:lang.toggle" aria-label="Switch language / สลับภาษา">
-    <span class="lt-th active" data-lt="th">ไทย</span><span class="lt-en" data-lt="en">EN</span>
-  </button>
 </div>
 
 <div class="page-head">
-  <span class="cx-head-icon"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-code"/></svg></span>
   <h1 data-i18n="pageTitle">การเขียนโค้ด</h1>
 </div>
-
 <div class="cx-gamebar card" id="gameBar" hidden>
   <div class="cx-level-chip">
     <div class="cx-level-num" id="levelNum">1</div>
@@ -153,55 +240,66 @@
   <div class="cx-streak-chip" id="streakChip"><span id="streakCount">0</span></div>
   <div class="cx-badge-row" id="badgeRow"></div>
 </div>
-
-<div class="cx-track-menu">
-  <button class="btn cx-track-menu-toggle" id="trackMenuBtn" type="button" aria-haspopup="true" aria-expanded="false">
-    <span class="cx-hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-    <span id="currentTrackLabel"></span>
-  </button>
-  <div class="cx-track-menu-panel" id="trackMenuPanel" role="menu"></div>
-</div>
-
-<div class="cx-layout">
-  <div class="cx-sidebar">
-    <div class="cx-lock-msg" id="lockMsg"></div>
-    <div class="cx-item-list" id="itemList"></div>
+<div class="cx-bar">
+  <div class="cx-track-menu">
+    <button class="btn ghost cx-track-menu-toggle" id="trackMenuBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <span class="cx-hamburger-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span id="currentTrackLabel"></span>
+    </button>
+    <div class="cx-track-menu-panel" id="trackMenuPanel" role="menu"></div>
   </div>
-
-  <div class="cx-main card">
-    <div class="cx-confetti" id="confettiLayer"></div>
+  <div class="cx-track-progress" id="trackProgress">
+    <span class="cx-track-progress-text" id="trackProgressText"></span>
+    <div class="cx-xp-track"><div class="cx-xp-fill" id="trackProgressFill"></div></div>
+  </div>
+  <button class="btn ghost sm" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า (สุ่ม)</button>
+  <div class="cx-item-nav" id="itemNav">
+    <button class="btn ghost icon" id="prevItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+    <div class="cx-item-menu">
+      <button class="btn ghost cx-item-pick" id="itemMenuBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="itemMenuLabel" data-i18n-skip></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></button>
+      <div class="cx-track-menu-panel cx-item-menu-panel" id="itemMenuPanel" role="menu" data-i18n-skip></div>
+    </div>
+    <button class="btn ghost icon" id="nextItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
+  </div>
+</div>
+<div class="cx-work" id="cxWork">
+  <section class="cx-problem card">
     <div class="cx-item-heading" id="itemHeading"></div>
     <div class="cx-instructions prose" id="instructionsBox" data-i18n-skip></div>
-
-    <div class="cx-editor-wrap" id="editorWrap">
-      <textarea id="codeTextarea" class="textarea" spellcheck="false"></textarea>
+  </section>
+  <section class="cx-bench">
+    <div class="cx-confetti" id="confettiLayer"></div>
+    <div class="cx-editor-wrap cx-panel" id="editorWrap">
+      <div class="cx-panel-head cx-editor-bar">
+        <span class="cx-lang-chip" id="langChip"></span>
+        <button class="btn ghost sm" id="resetBtn" type="button" data-i18n="resetBtn">รีเซ็ตโค้ด</button>
+      </div>
+      <textarea id="codeTextarea" class="textarea" spellcheck="false" autocapitalize="none" autocorrect="off"></textarea>
+      <div class="cx-symbar" id="symbolBar" role="toolbar" data-i18n-skip></div>
     </div>
-
     <div class="cx-toolbar">
-      <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn">รัน</button>
-      <button class="btn" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
+      <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn" title="Ctrl/⌘ + Enter" aria-keyshortcuts="Control+Enter Meta+Enter">รัน</button>
+      <button class="btn" id="nextBtn" type="button" style="display:none"></button>
+      <button class="btn" id="hintBtn" type="button" style="display:none"></button>
+      <button class="btn ghost" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
+      <div class="cx-result-banner" id="resultBanner" role="status"></div>
     </div>
-
-    <div class="cx-html-preview-wrap" id="htmlPreviewWrap">
-      <div class="cx-output-label" data-i18n="previewLabel">พรีวิว</div>
+    <div class="cx-hint-box" id="hintBox" aria-live="polite"></div>
+    <div class="cx-html-preview-wrap cx-panel" id="htmlPreviewWrap">
+      <div class="cx-panel-head"><span class="cx-output-label" data-i18n="previewLabel">พรีวิว</span></div>
       <iframe id="htmlPreview" sandbox="allow-scripts" title="HTML preview"></iframe>
     </div>
-
-    <div class="cx-output-section" id="outputPanel">
-      <div class="cx-output-label" id="outputLabelEl" data-i18n="outputLabel">ผลลัพธ์ (console.log)</div>
-      <div class="cx-output-panel" id="outputLog"></div>
+    <div class="cx-output-section cx-panel" id="outputPanel">
+      <div class="cx-panel-head"><span class="cx-output-label" id="outputLabelEl" data-i18n="outputLabel">ผลลัพธ์ (console.log)</span></div>
+      <div class="cx-output-panel" id="outputLog" aria-live="polite"></div>
+      <div class="cx-rust-hint" id="rustHint"></div>
     </div>
-
-    <div class="cx-tests-panel" id="testsPanel">
-      <div class="cx-output-label" data-i18n="testsLabel">ผลตรวจ</div>
+    <div class="cx-tests-panel cx-panel" id="testsPanel">
+      <div class="cx-panel-head"><span class="cx-output-label" data-i18n="testsLabel">ผลตรวจ</span></div>
       <div id="testsList"></div>
     </div>
-
-    <div class="cx-result-banner" id="resultBanner"></div>
-  </div>
+  </section>
 </div>
-
-
 <div class="cx-toast-wrap" id="toastWrap"></div>
 </main>
 <script src="learn-core.js"></script>
