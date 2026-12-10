@@ -686,7 +686,7 @@ if (typeof document !== 'undefined' && document.getElementById('editor')) {
     newDocBtn: $('newDocBtn'), importBtn: $('importBtn'), downloadBtn: $('downloadBtn'), printBtn: $('printBtn'),
     runBtn: $('runBtn'), speakBtn: $('speakBtn'), dictateBtn: $('dictateBtn'), summarizeBtn: $('summarizeBtn'), wordCountBtn: $('wordCountBtn'),
     statusMsg: $('statusMsg'), issueCount: $('issueCount'), issueList: $('issueList'), issueEmpty: $('issueEmpty'),
-    applyFixBtn: $('applyFixBtn'), langToggle: $('langToggle'),
+    applyFixBtn: $('applyFixBtn'),
     wordCountEl: $('wordCount'), charCountEl: $('charCount'), autosaveStatusEl: $('autosaveStatus'),
     confirmModal: $('confirmModal'), confirmText: $('confirmText'), confirmOkBtn: $('confirmOkBtn'), confirmCancelBtn: $('confirmCancelBtn'),
     linkModal: $('linkModal'), linkUrlInput: $('linkUrlInput'), linkOkBtn: $('linkOkBtn'), linkCancelBtn: $('linkCancelBtn'),
@@ -741,7 +741,6 @@ if (typeof document !== 'undefined' && document.getElementById('editor')) {
     }
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
     document.querySelectorAll('[data-i18n-dataph]').forEach(function (el) { el.setAttribute('data-ph', t(el.getAttribute('data-i18n-dataph'))); });
-    if (els.langToggle) els.langToggle.querySelectorAll('span').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-lt') === lang); });
     if (!state.speaking) els.speakBtn.title = t('speakBtnTitle');
     if (!state.dictating) els.dictateBtn.title = t('dictateBtnTitle');
     updateCounts();
@@ -2054,10 +2053,7 @@ if (typeof document !== 'undefined' && document.getElementById('editor')) {
   applyStaticI18n();
   buildLangOptions();
   els.langSelect.value = state.lang;
-  if (els.langToggle) {
-    els.langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
-  /* ฟังการสลับภาษากลาง (ทั้งปุ่มในหน้านี้และแผงตั้งค่า) — ภาษา UI (ปุ่ม/เมนู) แยกจากภาษาของเอกสาร (state.lang ใช้ตรวจคำผิด/อ่านออกเสียง) */
+  /* ฟังการสลับภาษากลาง (แผงตั้งค่า) — ภาษา UI (ปุ่ม/เมนู) แยกจากภาษาของเอกสาร (state.lang ใช้ตรวจคำผิด/อ่านออกเสียง) */
   OME_LANG.onChange(function () {
     applyStaticI18n(); buildLangOptions(); renderIssues(); renderFootnotes(); updateHeaderFooterUI(); refreshStatus();
   });

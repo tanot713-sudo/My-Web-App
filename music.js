@@ -1535,7 +1535,7 @@ if (typeof document !== 'undefined' && document.getElementById('musicRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
       itemList = $('itemList'), lockMsg = $('lockMsg'), instructionsBox = $('instructionsBox'),
-      itemHeading = $('itemHeading'), langToggle = $('langToggle'),
+      itemHeading = $('itemHeading'),
       staffWrap = $('staffWrap'), quizPromptEl = $('quizPrompt'), staffSvgHolder = $('staffSvgHolder'),
       answerRow = $('answerRow'), markReadBtn = $('markReadBtn'), resultBanner = $('resultBanner'),
       levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
@@ -1548,11 +1548,6 @@ if (typeof document !== 'undefined' && document.getElementById('musicRoot')) {
     document.documentElement.lang = getUILang();
     document.title = t('pageTitle') + ' | Tanot';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    if (langToggle) {
-      langToggle.querySelectorAll('span').forEach(function (span) {
-        span.classList.toggle('active', span.getAttribute('data-lt') === getUILang());
-      });
-    }
     renderGamifyBar();
     renderTrackMenu();
     renderItemList();
@@ -1988,9 +1983,6 @@ if (typeof document !== 'undefined' && document.getElementById('musicRoot')) {
     });
   }
 
-  if (langToggle) {
-    langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
   window.OME_PAGE_LIVE_LANG = true;
   OME_LANG.onChange(applyI18n);
 

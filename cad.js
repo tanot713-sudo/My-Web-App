@@ -246,8 +246,6 @@
     document.querySelectorAll('[data-i18n-title]').forEach(function (el) {
       el.title = t(el.getAttribute('data-i18n-title'));
     });
-    var lt = document.getElementById('langToggle');
-    if (lt) lt.querySelectorAll('span').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-lt') === lang); });
   }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -2756,9 +2754,7 @@
   if (dimArrowSizeInput) dimArrowSizeInput.addEventListener('change', function () {
     var v = parseFloat(dimArrowSizeInput.value); if (isFinite(v) && v > 0) { state.dimStyle.arrowSize = v; scheduleSave(); }
   });
-  var langToggle = $('langToggle');
-  if (langToggle) langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  /* ฟังการสลับภาษาจากทุกทาง (ปุ่มบนหน้า / เมนูตั้งค่าใน shell.js) ผ่านระบบกลาง — ไม่กำหนด window.omeApplyLang เอง */
+  /* ฟังการสลับภาษาจากทุกทาง (เมนูตั้งค่าใน shell.js) ผ่านระบบกลาง — ไม่กำหนด window.omeApplyLang เอง */
   window.OME_PAGE_LIVE_LANG = true;
   OME_LANG.onChange(function () { applyStaticI18n(); updateCoordUI(lastCoord); updatePropsPanel(); renderLayersPanel(); renderConstraintsPanel(); });
 
