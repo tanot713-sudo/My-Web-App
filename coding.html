@@ -128,7 +128,6 @@
 .cx-track-menu-panel .cx-track-menu-item{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
 .cx-track-prog{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-variant-numeric:tabular-nums;flex-shrink:0}
 .cx-track-prog.done{color:var(--ome-ok-ink);font-weight:700}
-.cx-note{display:none;margin:12px 0 0;font-size:var(--ome-fs-xs);color:var(--ome-text-2);line-height:1.6}
 .cx-rust-hint{display:none;margin-top:10px;padding:10px 14px;border-radius:var(--ome-radius-md);
   background:var(--ome-accent-soft);color:var(--ome-accent-strong);font-size:var(--ome-fs-sm);font-weight:500;line-height:1.6}
 /* ── สีโค้ดใน CodeMirror ให้อ่านออกทั้งธีมสว่าง/มืด (ธีมมาตรฐานของ CodeMirror กำหนดสีไว้สำหรับพื้นขาว
@@ -154,7 +153,6 @@
 .cx-hint-box{display:none;margin-top:12px;padding:10px 14px;border-left:3px solid var(--ome-accent);border-radius:var(--ome-radius-md);
   background:var(--ome-surface-2);font-size:var(--ome-fs-sm);line-height:1.7}
 .cx-hint-item+.cx-hint-item{margin-top:6px}
-.cx-note a{color:var(--ome-accent-strong)}
 /* ── โครงหน้า (แนว Mint Reel: แถบบนแถบเดียว · โจทย์ซ้าย/ที่ทำงานขวา · แผงเส้นบาง ไม่มีเงา · คอนโซลแบบเทอร์มินัล) ── */
 .cx-bar{display:flex;align-items:center;gap:var(--ome-sp-3);flex-wrap:wrap;margin-bottom:var(--ome-sp-4);padding:8px;
   background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:12px}
@@ -264,7 +262,6 @@ html[data-bg] :is(.cx-panel,.cx-bar) .btn.ghost{background:transparent;-webkit-b
   <section class="cx-problem card">
     <div class="cx-item-heading" id="itemHeading"></div>
     <div class="cx-instructions prose" id="instructionsBox" data-i18n-skip></div>
-    <p class="cx-note" id="sourceNote" data-i18n-skip></p>
   </section>
   <section class="cx-bench">
     <div class="cx-confetti" id="confettiLayer"></div>

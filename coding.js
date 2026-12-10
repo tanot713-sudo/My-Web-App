@@ -1794,7 +1794,7 @@ var I18N = {
     rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
     compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
     hintTitle: 'คำใบ้', hintBtn: 'ขอคำใบ้ ({n}/{total})', hintsAllUsed: 'ใช้คำใบ้ครบแล้ว',
-    reviewBtn: 'ทบทวนข้อเก่า (สุ่ม)', sourceLabel: 'อ้างอิงเนื้อหาจาก', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    reviewBtn: 'ทบทวนข้อเก่า (สุ่ม)', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
     nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: 'ผ่านแล้ว {done}/{total} ข้อ'
   },
   en: {
@@ -1818,7 +1818,7 @@ var I18N = {
     rustTimeout: 'Waiting for the compiler took too long — run again.',
     compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
     hintTitle: 'Hint', hintBtn: 'Get a hint ({n}/{total})', hintsAllUsed: 'All hints used',
-    reviewBtn: 'Review a past exercise (random)', sourceLabel: 'Content adapted from', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
+    reviewBtn: 'Review a past exercise (random)', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
     nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total} passed'
   }
 };
@@ -1957,7 +1957,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
       resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'),
       rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
-      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), sourceNote = $('sourceNote');
+      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn');
 
   var lastPos = loadLastPos();
   var state = { trackId: lastPos ? lastPos.track : TRACKS[0].id, itemIndex: 0, busy: false };
@@ -2293,7 +2293,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (langChipEl) langChipEl.textContent = kindLabel(track);
     updateNextBtn();
     renderHints();
-    renderSourceNote(track);
 
     var drafts = loadDrafts();
     var draftKey = progressKey(state.trackId, idx);
@@ -2344,21 +2343,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     hintsShown[key] = (hintsShown[key] || 0) + 1;
     renderHints();
   });
-
-  /* บรรทัดอ้างอิงแหล่งที่มา (ตามเงื่อนไข CC BY): track.source = { name, url, license } — ไม่มี = ซ่อน */
-  function renderSourceNote(track) {
-    if (!sourceNote) return;
-    var src = track.source;
-    sourceNote.innerHTML = '';
-    if (!src) { sourceNote.style.display = 'none'; return; }
-    sourceNote.appendChild(document.createTextNode(t('sourceLabel') + ': '));
-    var link = document.createElement('a');
-    link.textContent = src.name;
-    if (src.url) { link.href = src.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
-    sourceNote.appendChild(link);
-    if (src.license) sourceNote.appendChild(document.createTextNode(' (' + src.license + ')'));
-    sourceNote.style.display = 'block';
-  }
 
   /* ทบทวนข้อเก่า: สุ่มข้อที่เคยผ่านแล้ว (ไม่นับแทร็ก reading) — ผ่านซ้ำไม่ให้ XP ซ้ำอยู่แล้ว */
   function passedExercises() {
