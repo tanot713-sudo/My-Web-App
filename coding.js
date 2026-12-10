@@ -1946,7 +1946,7 @@ function checkAwardBadges(progress, streak) {
 if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
-      itemList = $('itemList'), itemSelect = $('itemSelect'), prevItemBtn = $('prevItemBtn'), nextItemBtn = $('nextItemBtn'), symbolBar = $('symbolBar'),
+      cxWork = $('cxWork'), itemSelect = $('itemSelect'), prevItemBtn = $('prevItemBtn'), nextItemBtn = $('nextItemBtn'), symbolBar = $('symbolBar'),
       instructionsBox = $('instructionsBox'), codeTextarea = $('codeTextarea'), runBtn = $('runBtn'),
       outputPanel = $('outputPanel'), outputLog = $('outputLog'), htmlPreviewWrap = $('htmlPreviewWrap'),
       htmlPreview = $('htmlPreview'), testsPanel = $('testsPanel'), testsList = $('testsList'),
@@ -2230,30 +2230,11 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     track.exercises.forEach(function (ex, i) { if (progress[progressKey(track.id, i + 1)]) passedNow++; });
     if (trackProgressText) trackProgressText.textContent = t('progressOf', { done: passedNow, total: track.exercises.length });
     if (trackProgressFill) trackProgressFill.style.width = Math.round((passedNow / track.exercises.length) * 100) + '%';
-    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'block' : 'none';
-    itemList.innerHTML = '';
-    var conceptBtn = document.createElement('button');
-    conceptBtn.type = 'button';
-    conceptBtn.className = 'btn item cx-item' + (state.itemIndex === 0 ? ' active' : '');
-    conceptBtn.textContent = '' + t('conceptLabel');
-    conceptBtn.addEventListener('click', function () { selectItem(0); });
-    itemList.appendChild(conceptBtn);
-
-    track.exercises.forEach(function (ex, i) {
-      var idx = i + 1;
-      var passed = !!progress[progressKey(track.id, idx)];
-      var item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'btn item cx-item' + (idx === state.itemIndex ? ' active' : '');
-      if (passed) item.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-circle-check"/></svg>';
-      var ttl = document.createElement('span'); ttl.setAttribute('data-i18n-skip', ''); ttl.textContent = idx + '. ' + ex.title; item.appendChild(ttl); /* ชื่อบทโค้ดเป็นเนื้อหา (ไทยล้วน) */
-      item.addEventListener('click', function () { selectItem(idx); });
-      itemList.appendChild(item);
-    });
+    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'inline-flex' : 'none';
     renderItemNav(track, progress);
   }
 
-  /* จอแคบ (≤ 820px): แทนรายการยาวด้วยแถบ ‹ [เลือกข้อ] › เหนือโจทย์ — โจทย์/ตัวแก้ขึ้นจอทันที */
+  /* แถบ ‹ [เลือกข้อ] › ในแถบบน (ทุกจอ) — แทนรายการข้อทางซ้ายเดิม */
   function renderItemNav(track, progress) {
     if (!itemSelect) return;
     itemSelect.innerHTML = '';
@@ -2303,6 +2284,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     htmlPreviewWrap.style.display = (isHtml || isDom) ? 'block' : 'none';
     outputPanel.style.display = (isHtml || isReading) ? 'none' : 'block'; /* คอนโซล log ไม่เกี่ยวกับแทร็ก HTML/reading เลย ซ่อนไปเลยแทนโชว์เปล่าๆ — DOM ยังโชว์ต่อ เผื่อ debug ด้วย console.log */
     if (openFullBtn) openFullBtn.style.display = isHtml ? 'inline-flex' : 'none'; /* แทร็ก DOM ไม่โชว์ปุ่มนี้ เพราะโค้ดที่พิมพ์เป็น JS ไม่ใช่ HTML แบบ standalone ที่เปิดตรงๆ ได้ */
+    if (cxWork) cxWork.classList.toggle('solo', isReading); /* reading ไม่มีตัวแก้ → โจทย์เต็มความกว้าง */
     if (editorWrapEl) editorWrapEl.style.display = isReading ? 'none' : 'block'; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
     runBtn.textContent = runBtnLabel();
     outputLabel.setAttribute('data-i18n', isRust ? 'outputLabelRust' : 'outputLabel');
