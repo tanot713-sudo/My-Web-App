@@ -88,15 +88,18 @@
 .cx-track-group-label{font-size:var(--ome-fs-xs);font-weight:700;letter-spacing:.05em;color:var(--ome-text-2);padding:10px 10px 6px}
 
 /* ── แถบข้างรายการบทเรียน + พื้นที่เนื้อหา ── */
-.cx-layout{display:grid;grid-template-columns:220px 1fr;gap:18px;align-items:start}
-@media(max-width:820px){.cx-layout{grid-template-columns:1fr}}
+.cx-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:820px){.cx-layout{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:821px){.cx-sidebar{position:sticky;top:calc(var(--ome-nav-h) + 16px);max-height:calc(100vh - var(--ome-nav-h) - 32px);overflow-y:auto}}
 .cx-item-list{display:flex;flex-direction:column;gap:var(--ome-sp-2)}
 .cx-item{gap:8px}
 .cx-item .ome-icon{color:var(--ome-text-2)}
 .cx-item.active .ome-icon{color:inherit}
-.cx-lock-msg{display:none;background:var(--ome-warn-soft);color:var(--ome-warn-ink);border-radius:var(--ome-radius-md);padding:8px 12px;
-  font-size:var(--ome-fs-xs);font-weight:600;margin-bottom:8px}
+/* จอแคบ: แถบ ‹ เลือกข้อ › แทนรายการยาว ให้โจทย์/ตัวแก้ขึ้นจอทันที */
+.cx-item-nav{display:none;align-items:center;gap:var(--ome-sp-2)}
+.cx-item-nav .select{flex:1;min-width:0}
+@media(max-width:820px){.cx-item-list{display:none}.cx-item-nav{display:flex}
+  .cx-sidebar #reviewBtn{margin-bottom:var(--ome-sp-2)}}
 .cx-main{position:relative;padding:22px}
 .cx-item-heading{font-size:var(--ome-fs-lg);font-weight:700;margin-bottom:8px;color:var(--ome-accent-strong)}
 .cx-instructions{margin-bottom:14px}
@@ -111,10 +114,10 @@
 /* ── เฉพาะหน้านี้ ── */
 .cx-instructions{white-space:pre-line}
 .cx-editor-wrap .CodeMirror{border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);overflow:hidden}
-.cx-editor-wrap .CodeMirror{height:auto;min-height:220px;font-family:var(--ome-font-mono);font-size:13.5px;background:var(--ome-surface-1);color:var(--ome-text-1)}
-.cx-editor-wrap .CodeMirror-scroll{min-height:220px;max-height:420px}
+.cx-editor-wrap .CodeMirror{height:auto;min-height:140px;font-family:var(--ome-font-mono);font-size:13.5px;background:var(--ome-surface-1);color:var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror-scroll{min-height:140px;max-height:420px}
 .cx-editor-wrap .CodeMirror-gutters{background:var(--ome-surface-2);border-color:var(--ome-border)}
-#codeTextarea{min-height:220px;resize:vertical;font-family:var(--ome-font-mono);font-size:13.5px;padding:12px}
+#codeTextarea{min-height:140px;resize:vertical;font-family:var(--ome-font-mono);font-size:13.5px;padding:12px}
 .cx-output-section{margin-top:16px}
 .cx-output-label{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .cx-output-panel{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px 14px;min-height:60px;font-family:var(--ome-font-mono);
@@ -126,7 +129,19 @@
 #htmlPreview{width:100%;height:160px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);background:white}
 .cx-tests-panel{display:none;margin-top:14px}
 .cx-test-row{font-size:var(--ome-fs-sm);padding:7px 10px;border-radius:var(--ome-radius-md);margin-bottom:5px;font-weight:600}
-.cx-test-row{display:flex;align-items:center;gap:8px}
+.cx-test-row{display:flex;align-items:flex-start;gap:8px}
+.cx-test-row .ome-icon{flex-shrink:0;margin-top:3px}
+.cx-test-body{min-width:0}
+.cx-test-diff{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;margin:4px 0 0;font-weight:500}
+.cx-test-diff dt{color:inherit;font-weight:700}
+.cx-test-diff dd{margin:0;font-family:var(--ome-font-mono);white-space:pre-wrap;word-break:break-word}
+/* แถบสัญลักษณ์: เฉพาะจอสัมผัส (แป้นมือถือหาวงเล็บยาก) */
+.cx-symbar{display:none;gap:var(--ome-sp-2);overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
+@media (pointer:coarse){.cx-symbar{display:flex}}
+.cx-sym{flex:0 0 auto;min-width:40px;font-family:var(--ome-font-mono);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* จอแคบ: แถบความคืบหน้าวางบนภาพพื้นหลังโดยตรง — พื้นรองโปร่งแบบเดียวกับ .crumb ของ theme.css */
+@media(max-width:820px){html[data-bg] .cx-track-progress-text{width:fit-content;padding:2px 10px;margin-left:-10px;border-radius:var(--ome-radius-lg);
+  background:color-mix(in srgb,var(--ome-surface-0) var(--ome-bg-plate),transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}}
 .cx-test-row.pass{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
 .cx-test-row.fail{background:var(--ome-err-soft);color:var(--ome-err-ink)}
 /* ── ปรับการใช้งาน: แถบเหนือตัวแก้ไข, ความคืบหน้า, ข้อความช่วย ── */
@@ -210,8 +225,12 @@
       <div class="cx-xp-track"><div class="cx-xp-fill" id="trackProgressFill"></div></div>
     </div>
     <button class="btn" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า (สุ่ม)</button>
-    <div class="cx-lock-msg" id="lockMsg"></div>
     <div class="cx-item-list" id="itemList"></div>
+    <div class="cx-item-nav" id="itemNav">
+      <button class="btn icon" id="prevItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+      <select class="select" id="itemSelect" data-i18n-skip></select>
+      <button class="btn icon" id="nextItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
+    </div>
   </div>
 
   <div class="cx-main card">
@@ -224,11 +243,12 @@
         <span class="cx-lang-chip" id="langChip"></span>
         <button class="btn ghost sm" id="resetBtn" type="button" data-i18n="resetBtn">รีเซ็ตโค้ด</button>
       </div>
-      <textarea id="codeTextarea" class="textarea" spellcheck="false"></textarea>
+      <textarea id="codeTextarea" class="textarea" spellcheck="false" autocapitalize="none" autocorrect="off"></textarea>
+      <div class="cx-symbar" id="symbolBar" role="toolbar" data-i18n-skip></div>
     </div>
 
     <div class="cx-toolbar">
-      <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn">รัน</button>
+      <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn" title="Ctrl/⌘ + Enter" aria-keyshortcuts="Control+Enter Meta+Enter">รัน</button>
       <button class="btn" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
       <button class="btn" id="nextBtn" type="button" style="display:none"></button>
       <button class="btn" id="hintBtn" type="button" style="display:none"></button>

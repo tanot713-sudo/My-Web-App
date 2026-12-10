@@ -1646,10 +1646,24 @@ function loadProgress() { try { return JSON.parse(localStorage.getItem(PROGRESS_
 function saveProgress(p) { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (e) {} }
 function progressKey(trackId, itemIndex) { return trackId + '::' + itemIndex; }
 
-function isUnlocked(track, itemIndex, progress) {
-  if (itemIndex <= 1) return true; /* คำอธิบาย + แบบฝึกหัดข้อแรก ปลดล็อกเสมอ */
-  return !!progress[progressKey(track.id, itemIndex - 1)];
+/* เปิดข้อไหนก่อนก็ได้ (เลิกล็อกทีละข้อ 2026-12) — รายการยังโชว์ว่าข้อไหนผ่านแล้ว */
+
+/* ข้อที่เปิดล่าสุด (ต่อเครื่อง, kind local) — เปิดหน้าใหม่กลับมาที่เดิมแทนแทร็กแรก */
+var UI_KEY = 'tanot:coding:ui';
+function loadLastPos() {
+  try {
+    var v = JSON.parse(localStorage.getItem(UI_KEY));
+    if (!v || typeof v.track !== 'string') return null;
+    for (var i = 0; i < TRACKS.length; i++) {
+      if (TRACKS[i].id === v.track) {
+        var item = parseInt(v.item, 10);
+        return { track: v.track, item: (item >= 0 && item <= TRACKS[i].exercises.length) ? item : 0 };
+      }
+    }
+  } catch (e) {}
+  return null;
 }
+function saveLastPos(trackId, item) { try { localStorage.setItem(UI_KEY, JSON.stringify({ v: 1, track: trackId, item: item })); } catch (e) {} }
 
 /* บันทึกโค้ดที่พิมพ์ค้างไว้ต่อ item กันหายตอนรีเฟรช/สลับหน้า (แยกจากสถานะผ่าน/ไม่ผ่าน) */
 var DRAFT_KEY = 'tanot:coding:draft';
@@ -1764,8 +1778,11 @@ var I18N = {
     conceptLabel: 'คำอธิบาย', runBtn: 'รัน', running: 'กำลังรัน…',
     outputLabel: 'ผลลัพธ์ (console.log)', previewLabel: 'พรีวิว', testsLabel: 'ผลตรวจ',
     noOutput: '(ยังไม่มีผลลัพธ์ — ลองกดรันดู)', timeoutMsg: 'โค้ดรันนานเกินไป (อาจมีลูปไม่รู้จบ) — ระบบหยุดให้แล้ว ลองตรวจสอบเงื่อนไขการวนซ้ำดูอีกครั้ง',
-    allPassed: 'ผ่านหมดทุกข้อ! ปลดล็อกข้อถัดไปแล้ว', notAllPassed: 'ยังไม่ผ่านครบทุกข้อ ลองแก้โค้ดแล้วรันใหม่อีกครั้ง',
-    lockedMsg: 'ข้อนี้ยังไม่ปลดล็อก — ทำข้อก่อนหน้าให้ผ่านก่อน',
+    allPassed: 'ผ่านหมดทุกข้อ!', notAllPassed: 'ยังไม่ผ่านครบทุกข้อ ลองแก้โค้ดแล้วรันใหม่อีกครั้ง',
+    notAllPassedN: 'ยังไม่ผ่าน {n} จาก {total} ข้อตรวจ — แก้โค้ดแล้วรันใหม่',
+    expectedLabel: 'ควรได้', gotLabel: 'ได้', noLogs: '(ไม่มีผลลัพธ์)',
+    prevItem: 'ข้อก่อนหน้า', nextItem: 'ข้อถัดไป', pickItem: 'เลือกข้อ',
+    symbolBar: 'แทรกสัญลักษณ์', tabKey: 'ย่อหน้า (Tab)',
     exerciseTitle: 'แบบฝึกหัด {n}', tryExample: 'ลองรันตัวอย่างนี้ดูได้เลย แล้วลองแก้โค้ดเล่นดู',
     openFullBtn: 'เปิดดูเต็มจอ',
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
@@ -1785,8 +1802,11 @@ var I18N = {
     conceptLabel: 'Explanation', runBtn: 'Run', running: 'Running…',
     outputLabel: 'Output (console.log)', previewLabel: 'Preview', testsLabel: 'Test Results',
     noOutput: '(No output yet — try clicking Run)', timeoutMsg: 'Your code took too long to run (possibly an infinite loop) — it was stopped automatically. Check your loop condition.',
-    allPassed: 'All tests passed! Next exercise unlocked.', notAllPassed: "Not all tests passed yet — fix your code and run again.",
-    lockedMsg: 'This exercise is locked — pass the previous one first.',
+    allPassed: 'All tests passed!', notAllPassed: "Not all tests passed yet — fix your code and run again.",
+    notAllPassedN: '{n} of {total} checks still failing — fix your code and run again.',
+    expectedLabel: 'Expected', gotLabel: 'Got', noLogs: '(no output)',
+    prevItem: 'Previous', nextItem: 'Next', pickItem: 'Choose an item',
+    symbolBar: 'Insert a symbol', tabKey: 'Indent (Tab)',
     exerciseTitle: 'Exercise {n}', tryExample: 'Try running this example, then experiment with the code.',
     openFullBtn: 'Open Fullscreen',
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
@@ -1926,7 +1946,7 @@ function checkAwardBadges(progress, streak) {
 if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
-      itemList = $('itemList'), lockMsg = $('lockMsg'),
+      itemList = $('itemList'), itemSelect = $('itemSelect'), prevItemBtn = $('prevItemBtn'), nextItemBtn = $('nextItemBtn'), symbolBar = $('symbolBar'),
       instructionsBox = $('instructionsBox'), codeTextarea = $('codeTextarea'), runBtn = $('runBtn'),
       outputPanel = $('outputPanel'), outputLog = $('outputLog'), htmlPreviewWrap = $('htmlPreviewWrap'),
       htmlPreview = $('htmlPreview'), testsPanel = $('testsPanel'), testsList = $('testsList'),
@@ -1939,7 +1959,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
       hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), sourceNote = $('sourceNote');
 
-  var state = { trackId: TRACKS[0].id, itemIndex: 0, busy: false };
+  var lastPos = loadLastPos();
+  var state = { trackId: lastPos ? lastPos.track : TRACKS[0].id, itemIndex: 0, busy: false };
   var cm = null; /* CodeMirror instance ถ้าโหลดสำเร็จ — ไม่งั้น fallback ไปใช้ textarea ธรรมดา */
 
   /* โหมดไฮไลต์ + ขนาดย่อหน้าของตัวแก้ไขตามชนิดแทร็ก (Rust ใช้ 4 ช่องตามธรรมเนียมของภาษา) */
@@ -1953,10 +1974,46 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   }
   function kindLabel(track) { return track.kind === 'html' ? 'HTML / CSS' : (track.kind === 'rust' ? 'Rust' : (track.kind === 'reading' ? '' : 'JavaScript')); }
   /* Ctrl/⌘ + Enter = กดรัน (ทั้งใน CodeMirror และ textarea สำรอง) */
-  function runFromKeyboard() { if (!runBtn.disabled && state.itemIndex >= 0) runBtn.click(); }
+  /* ผ่านแล้วและยังไม่ได้แก้โค้ดต่อ = Ctrl/⌘ + Enter ไปข้อต่อไปเลย (ปุ่ม "ข้อต่อไป" เป็นปุ่มหลักตอนนั้น) */
+  var passedCode = null;
+  function runFromKeyboard() {
+    if (nextBtn && nextBtn._action && passedCode !== null && getCode() === passedCode) { nextBtn._action(); return; }
+    if (!runBtn.disabled && state.itemIndex >= 0) runBtn.click();
+  }
   codeTextarea.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runFromKeyboard(); }
   });
+
+  /* แถบสัญลักษณ์ (จอสัมผัส — CSS ซ่อนบนเครื่องที่มีเมาส์): แป้นมือถือต้องสลับหน้าหาวงเล็บ/เครื่องหมาย
+     pointerdown + preventDefault = ตัวแก้ไม่เสียโฟกัส แป้นพิมพ์ไม่หุบ */
+  var SYMBOLS = ['TAB', '(', ')', '{', '}', '[', ']', ';', '"', "'", '`', '=', '<', '>', '/', '.', ',', ':', '+', '-', '!', '&', '|', '$'];
+  function insertText(txt) {
+    if (cm) { cm.replaceSelection(txt); cm.focus(); return; }
+    var a = codeTextarea.selectionStart, b = codeTextarea.selectionEnd;
+    codeTextarea.setRangeText(txt, a, b, 'end');
+    codeTextarea.focus();
+    saveDraft(state.trackId, state.itemIndex, getCode());
+  }
+  if (symbolBar) {
+    SYMBOLS.forEach(function (sym) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn sm cx-sym';
+      b.textContent = sym === 'TAB' ? '⇥' : sym;
+      if (sym === 'TAB') b.setAttribute('data-tab', '');
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        insertText(sym === 'TAB' ? (trackById(state.trackId).kind === 'rust' ? '    ' : '  ') : sym);
+      });
+      symbolBar.appendChild(b);
+    });
+  }
+  function labelSymbolBar() {
+    if (!symbolBar) return;
+    symbolBar.setAttribute('aria-label', t('symbolBar'));
+    var tab = symbolBar.querySelector('[data-tab]');
+    if (tab) tab.setAttribute('aria-label', t('tabKey'));
+  }
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
   function setCode(v) { if (cm) cm.setValue(v); else codeTextarea.value = v; }
@@ -1965,7 +2022,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (window.CodeMirror && !cm) {
       cm = window.CodeMirror.fromTextArea(codeTextarea, {
         lineNumbers: true, mode: editorModeFor(trackById(state.trackId)), indentUnit: 2, tabSize: 2,
-        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity,
+        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity, spellcheck: false, autocorrect: false, autocapitalize: false,
         extraKeys: {
           'Ctrl-Enter': runFromKeyboard, 'Cmd-Enter': runFromKeyboard,
           Tab: function (c) { if (c.somethingSelected()) c.indentSelected('add'); else c.execCommand('insertSoftTab'); },
@@ -1995,6 +2052,12 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       });
     }
     runBtn.textContent = runBtnLabel();
+    labelSymbolBar();
+    if (itemSelect) {
+      itemSelect.setAttribute('aria-label', t('pickItem'));
+      prevItemBtn.setAttribute('aria-label', t('prevItem')); prevItemBtn.title = t('prevItem');
+      nextItemBtn.setAttribute('aria-label', t('nextItem')); nextItemBtn.title = t('nextItem');
+    }
     renderGamifyBar();
   }
 
@@ -2178,27 +2241,39 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
     track.exercises.forEach(function (ex, i) {
       var idx = i + 1;
-      var unlocked = isUnlocked(track, idx, progress);
       var passed = !!progress[progressKey(track.id, idx)];
       var item = document.createElement('button');
       item.type = 'button';
-      item.className = 'btn item cx-item' + (idx === state.itemIndex ? ' active' : '') + (unlocked ? '' : ' locked');
-      if (!unlocked) item.setAttribute('aria-disabled', 'true');
-      if (passed || !unlocked) item.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (passed ? 'circle-check' : 'lock') + '"/></svg>';
+      item.className = 'btn item cx-item' + (idx === state.itemIndex ? ' active' : '');
+      if (passed) item.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-circle-check"/></svg>';
       var ttl = document.createElement('span'); ttl.setAttribute('data-i18n-skip', ''); ttl.textContent = idx + '. ' + ex.title; item.appendChild(ttl); /* ชื่อบทโค้ดเป็นเนื้อหา (ไทยล้วน) */
-      item.addEventListener('click', function () {
-        if (unlocked) selectItem(idx);
-        else showLockMsg();
-      });
+      item.addEventListener('click', function () { selectItem(idx); });
       itemList.appendChild(item);
     });
+    renderItemNav(track, progress);
   }
 
-  function showLockMsg() {
-    lockMsg.textContent = t('lockedMsg');
-    lockMsg.style.display = 'block';
-    clearTimeout(lockMsg._hideTimer);
-    lockMsg._hideTimer = setTimeout(function () { lockMsg.style.display = 'none'; }, 2600);
+  /* จอแคบ (≤ 820px): แทนรายการยาวด้วยแถบ ‹ [เลือกข้อ] › เหนือโจทย์ — โจทย์/ตัวแก้ขึ้นจอทันที */
+  function renderItemNav(track, progress) {
+    if (!itemSelect) return;
+    itemSelect.innerHTML = '';
+    var o0 = document.createElement('option');
+    o0.value = '0'; o0.textContent = t('conceptLabel');
+    itemSelect.appendChild(o0);
+    track.exercises.forEach(function (ex, i) {
+      var o = document.createElement('option');
+      o.value = String(i + 1);
+      o.textContent = (progress[progressKey(track.id, i + 1)] ? '✓ ' : '') + (i + 1) + '. ' + ex.title;
+      itemSelect.appendChild(o);
+    });
+    itemSelect.value = String(state.itemIndex);
+    prevItemBtn.disabled = state.itemIndex <= 0;
+    nextItemBtn.disabled = state.itemIndex >= track.exercises.length;
+  }
+  if (itemSelect) {
+    itemSelect.addEventListener('change', function () { selectItem(parseInt(itemSelect.value, 10) || 0); });
+    prevItemBtn.addEventListener('click', function () { if (state.itemIndex > 0) selectItem(state.itemIndex - 1); });
+    nextItemBtn.addEventListener('click', function () { if (state.itemIndex < trackById(state.trackId).exercises.length) selectItem(state.itemIndex + 1); });
   }
 
   function selectTrack(trackId) {
@@ -2213,6 +2288,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
   function selectItem(idx) {
     state.itemIndex = idx;
+    passedCode = null;
+    saveLastPos(state.trackId, idx);
     renderItemList();
     var track = trackById(state.trackId);
     resultBanner.style.display = 'none';
@@ -2257,14 +2334,17 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   /* คำใบ้ 3 ระดับ (ทางเลือก): exercise.hints = ['ทิศทาง', 'โครงโค้ด', 'เกือบเฉลย'] — กดทีละขั้น
      ข้อที่ไม่มี hints จะไม่โชว์ปุ่ม จึงเติมทีละข้อได้เรื่อยๆ ไม่กระทบข้ออื่น (เก็บแค่ในหน้าจอ ไม่ลง localStorage) */
   var hintsShown = {};
+  var failedRuns = {};
   function renderHints() {
     if (!hintBtn || !hintBox) return;
     var track = trackById(state.trackId);
     var ex = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
     var hints = (ex && track.kind !== 'reading' && ex.hints) || null;
     hintBox.innerHTML = '';
-    if (!hints || !hints.length) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
-    var shown = hintsShown[progressKey(track.id, state.itemIndex)] || 0;
+    var hkey = progressKey(track.id, state.itemIndex);
+    var shown = hintsShown[hkey] || 0;
+    /* ปุ่มคำใบ้โผล่หลังรันไม่ผ่านครั้งแรก (ให้ลองเองก่อน) — เปิดคำใบ้ไปแล้วก็ยังโชว์ต่อ */
+    if (!hints || !hints.length || (!shown && !failedRuns[hkey])) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
     hintBtn.style.display = 'inline-flex';
     hintBtn.disabled = shown >= hints.length;
     hintBtn.textContent = shown >= hints.length ? t('hintsAllUsed') : t('hintBtn', { n: shown, total: hints.length });
@@ -2324,6 +2404,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var passed = idx > 0 && !!loadProgress()[progressKey(track.id, idx)];
     nextBtn.style.display = 'none';
     nextBtn._action = null;
+    nextBtn.classList.remove('primary');
+    runBtn.classList.add('primary');
     if (!passed) return;
     if (idx < track.exercises.length) {
       nextBtn.textContent = t('nextExercise');
@@ -2336,6 +2418,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       nextBtn._action = function () { selectTrack(nextTrack.id); };
     }
     nextBtn.style.display = 'inline-flex';
+    nextBtn.classList.add('primary');
+    runBtn.classList.remove('primary');
   }
   if (nextBtn) nextBtn.addEventListener('click', function () { if (nextBtn._action) nextBtn._action(); });
 
@@ -2429,15 +2513,42 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     });
   }
 
-  function renderTests(results) {
+  /* ข้อตรวจที่ไม่ผ่าน: บอก "ควรได้ / ได้" ถ้ารู้ค่า (ผลพิมพ์ console.log/stdout, ค่าที่ฟังก์ชันคืน)
+     results[i] ตรงกับ tests[i] เสมอ (ตัวตรวจทุกตัว map ตามลำดับ tests) */
+  function clip(s, n) { s = String(s); return s.length > n ? s.slice(0, n) + '…' : s; }
+  function testDetail(test, r, logs) {
+    if (!test || r.pass) return null;
+    if (test.type === 'log-includes' || test.type === 'log-equals') {
+      var lines = (logs || []).filter(function (l) { return String(l).trim() !== ''; });
+      return { expected: String(test.expected), got: lines.length ? clip(lines.slice(-3).join(' · '), 160) : t('noLogs') };
+    }
+    if (test.type === 'call') {
+      var got = r.error ? r.error : (r.actual === undefined ? 'undefined' : JSON.stringify(r.actual));
+      return { expected: JSON.stringify(test.expected), got: clip(got, 160) };
+    }
+    return null;
+  }
+  function renderTests(results, tests, logs) {
     if (!results || !results.length) { testsPanel.style.display = 'none'; return; }
     testsPanel.style.display = 'block';
     testsList.innerHTML = '';
-    results.forEach(function (r) {
+    results.forEach(function (r, i) {
       var row = document.createElement('div');
       row.className = 'cx-test-row ' + (r.pass ? 'pass' : 'fail');
       row.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (r.pass ? 'circle-check' : 'circle-x') + '"/></svg>';
-      var lbl = document.createElement('span'); lbl.setAttribute('data-i18n-skip', ''); lbl.textContent = r.label; row.appendChild(lbl); /* คำอธิบายข้อตรวจเป็นเนื้อหาบทเรียน */
+      var body = document.createElement('div'); body.className = 'cx-test-body';
+      var lbl = document.createElement('span'); lbl.setAttribute('data-i18n-skip', ''); lbl.textContent = r.label; body.appendChild(lbl); /* คำอธิบายข้อตรวจเป็นเนื้อหาบทเรียน */
+      var d = testDetail(tests && tests[i], r, logs);
+      if (d) {
+        var dl = document.createElement('dl'); dl.className = 'cx-test-diff';
+        [[t('expectedLabel'), d.expected], [t('gotLabel'), d.got]].forEach(function (pair) {
+          var dt = document.createElement('dt'); dt.textContent = pair[0];
+          var dd = document.createElement('dd'); dd.setAttribute('data-i18n-skip', ''); dd.textContent = pair[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        body.appendChild(dl);
+      }
+      row.appendChild(body);
       testsList.appendChild(row);
     });
   }
@@ -2477,7 +2588,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
     if (!ex) return; /* หน้าคำอธิบาย: ดูผลลัพธ์เฉยๆ ไม่มีข้อตรวจ */
     var results = checkRustTests(code, res.stdout, ex.tests);
-    renderTests(results);
+    renderTests(results, ex.tests, stdoutLines === '' ? [] : stdoutLines.split(/\n/));
     handlePassFail(results.length > 0 && results.every(function (r) { return r.pass; }));
   }
 
@@ -2572,7 +2683,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       outputLog.appendChild(errLine);
     }
     if (state.itemIndex > 0) {
-      renderTests(res.testResults);
+      renderTests(res.testResults, currentEx && currentEx.tests, res.logs);
       handlePassFail(!res.runtimeError && res.testResults && res.testResults.length > 0 && res.testResults.every(function (r) { return r.pass; }));
     }
   });
@@ -2585,14 +2696,18 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (allPass) {
       progress[key] = { passed: true, at: Date.now() };
       saveProgress(progress);
+      passedCode = getCode();
       resultBanner.textContent = t('allPassed');
       resultBanner.className = 'cx-result-banner pass';
       renderItemList();
       updateNextBtn();
       if (!alreadyPassed) { awardForPass(progress); spawnConfetti(); }
     } else {
-      resultBanner.textContent = t('notAllPassed');
+      var failN = testsList ? testsList.querySelectorAll('.cx-test-row.fail').length : 0;
+      var totalN = testsList ? testsList.querySelectorAll('.cx-test-row').length : 0;
+      resultBanner.textContent = (testsPanel.style.display !== 'none' && failN) ? t('notAllPassedN', { n: failN, total: totalN }) : t('notAllPassed');
       resultBanner.className = 'cx-result-banner fail';
+      if (!failedRuns[key]) { failedRuns[key] = true; renderHints(); }
     }
     resultBanner.style.display = 'block';
   }
@@ -2626,6 +2741,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   applyI18n();
   renderTrackTabs();
   selectTrack(state.trackId);
+  if (lastPos && lastPos.item) selectItem(lastPos.item);
 }
 
 if (typeof module !== 'undefined' && module.exports) {
