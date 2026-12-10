@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="th">
 <head>
 <meta charset="utf-8">
@@ -133,9 +133,7 @@
 .cx-editor-bar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .cx-lang-chip{font-size:var(--ome-fs-xs);font-weight:600;padding:3px 10px;border-radius:var(--ome-radius-pill);
   background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
-.cx-editor-bar .cx-mini-btn{margin-left:auto;font-size:var(--ome-fs-xs);padding:4px 12px;min-height:0}
-.cx-kbd-hint{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-family:var(--ome-font-mono)}
-@media (hover:none){.cx-kbd-hint{display:none}}
+.cx-editor-bar #resetBtn{margin-left:auto}
 .cx-track-progress{margin-bottom:var(--ome-sp-3)}
 .cx-track-progress-text{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);margin-bottom:5px}
 .cx-track-menu-panel .cx-track-menu-item{display:flex;align-items:center;justify-content:space-between;gap:16px;text-align:left}
@@ -144,6 +142,31 @@
 .cx-note{display:none;margin:12px 0 0;font-size:var(--ome-fs-xs);color:var(--ome-text-2);line-height:1.6}
 .cx-rust-hint{display:none;margin-top:10px;padding:10px 14px;border-radius:var(--ome-radius-md);
   background:var(--ome-accent-soft);color:var(--ome-accent-strong);font-size:var(--ome-fs-sm);font-weight:500;line-height:1.6}
+/* ── สีโค้ดใน CodeMirror ให้อ่านออกทั้งธีมสว่าง/มืด (ธีมมาตรฐานของ CodeMirror กำหนดสีไว้สำหรับพื้นขาว
+   พอเป็นธีมมืดตัวอักษรเลยจมหายไปกับพื้น) — ใช้สีจากโทเคนของ theme.css จึงเปลี่ยนตามธีมกับสีเน้นเอง ── */
+.cx-editor-wrap .CodeMirror-cursor{border-left:2px solid var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror-linenumber{color:var(--ome-text-3)}
+.cx-editor-wrap .CodeMirror-selected{background:var(--ome-accent-soft)}
+.cx-editor-wrap .CodeMirror-focused .CodeMirror-selected{background:color-mix(in srgb,var(--ome-accent) 28%,transparent)}
+.cx-editor-wrap .CodeMirror-matchingbracket{color:var(--ome-ok-ink)!important;background:var(--ome-ok-soft)}
+.cx-editor-wrap .cm-s-default .cm-keyword{color:var(--ome-accent-strong);font-weight:600}
+.cx-editor-wrap .cm-s-default .cm-atom,.cx-editor-wrap .cm-s-default .cm-builtin,.cx-editor-wrap .cm-s-default .cm-meta,
+.cx-editor-wrap .cm-s-default .cm-attribute,.cx-editor-wrap .cm-s-default .cm-qualifier{color:var(--ome-info-ink)}
+.cx-editor-wrap .cm-s-default .cm-number{color:var(--ome-warn-ink)}
+.cx-editor-wrap .cm-s-default .cm-string,.cx-editor-wrap .cm-s-default .cm-string-2{color:var(--ome-ok-ink)}
+.cx-editor-wrap .cm-s-default .cm-comment{color:var(--ome-text-2);font-style:italic}
+.cx-editor-wrap .cm-s-default .cm-def,.cx-editor-wrap .cm-s-default .cm-variable,.cx-editor-wrap .cm-s-default .cm-variable-2,
+.cx-editor-wrap .cm-s-default .cm-variable-3,.cx-editor-wrap .cm-s-default .cm-property,.cx-editor-wrap .cm-s-default .cm-operator{color:var(--ome-text-1)}
+.cx-editor-wrap .cm-s-default .cm-tag{color:var(--ome-accent-strong)}
+.cx-editor-wrap .cm-s-default .cm-bracket{color:var(--ome-text-2)}
+.cx-editor-wrap .cm-s-default .cm-error{color:var(--ome-err)}
+/* แถบเลื่อนบางและกลมกลืนกับธีม (ของเดิมเป็นแถบขาวในโหมดมืด) */
+.cx-track-menu-panel,.cx-sidebar,.cx-editor-wrap .CodeMirror-scroll{scrollbar-width:thin;scrollbar-color:var(--ome-border-strong) transparent}
+#reviewBtn{width:100%;margin-bottom:var(--ome-sp-3)}
+.cx-hint-box{display:none;margin-top:12px;padding:10px 14px;border-left:3px solid var(--ome-accent);border-radius:var(--ome-radius-md);
+  background:var(--ome-surface-2);font-size:var(--ome-fs-sm);line-height:1.7}
+.cx-hint-item+.cx-hint-item{margin-top:6px}
+.cx-note a{color:var(--ome-accent-strong)}
 </style>
 </head>
 <body data-layout="reader">
@@ -186,6 +209,7 @@
       <div class="cx-track-progress-text" id="trackProgressText"></div>
       <div class="cx-xp-track"><div class="cx-xp-fill" id="trackProgressFill"></div></div>
     </div>
+    <button class="btn" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า (สุ่ม)</button>
     <div class="cx-lock-msg" id="lockMsg"></div>
     <div class="cx-item-list" id="itemList"></div>
   </div>
@@ -198,7 +222,7 @@
     <div class="cx-editor-wrap" id="editorWrap">
       <div class="cx-editor-bar">
         <span class="cx-lang-chip" id="langChip"></span>
-        <button class="btn ghost cx-mini-btn" id="resetBtn" type="button" data-i18n="resetBtn">รีเซ็ตโค้ด</button>
+        <button class="btn ghost sm" id="resetBtn" type="button" data-i18n="resetBtn">รีเซ็ตโค้ด</button>
       </div>
       <textarea id="codeTextarea" class="textarea" spellcheck="false"></textarea>
     </div>
@@ -207,9 +231,10 @@
       <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn">รัน</button>
       <button class="btn" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
       <button class="btn" id="nextBtn" type="button" style="display:none"></button>
-      <span class="cx-kbd-hint" id="kbdHint" aria-hidden="true"></span>
+      <button class="btn" id="hintBtn" type="button" style="display:none"></button>
     </div>
-    <p class="cx-note" id="rustNote" data-i18n="rustNote"></p>
+    <div class="cx-hint-box" id="hintBox" aria-live="polite"></div>
+    <p class="cx-note" id="sourceNote" data-i18n-skip></p>
 
     <div class="cx-html-preview-wrap" id="htmlPreviewWrap">
       <div class="cx-output-label" data-i18n="previewLabel">พรีวิว</div>

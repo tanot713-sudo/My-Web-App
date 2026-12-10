@@ -1,4 +1,4 @@
-/* ══════════════════════════════════════════════════════════════════
+﻿/* ══════════════════════════════════════════════════════════════════
    Tanot — coding.js
    สอนเขียนโค้ด: JavaScript (kind 'js', รันจริงใน Web Worker แยก sandbox + ตรวจ test case
    อัตโนมัติ), HTML/CSS (kind 'html', พรีวิวสดในกรอบ iframe แบบ sandbox, ตรวจด้วย DOMParser),
@@ -781,12 +781,14 @@ var RUST_TRACKS = [
       {
         title: 'เปลี่ยนค่าตัวแปร',
         instructions: 'เปลี่ยนค่า score ให้เป็น 10 แล้วกด "รัน" — ผลลัพธ์ควรเป็น 10',
+        hints: ['ตัวแปร score ตอนนี้เก็บค่าอะไรอยู่? ดูที่บรรทัดที่ขึ้นต้นด้วย let', 'ค่าที่ต้องเปลี่ยนคือตัวเลขหลังเครื่องหมาย =', 'เปลี่ยน let score = 0; ให้เป็น let score = 10;'],
         starter: rs(['fn main() {', '    let score = 0;', '    println!("{}", score);', '}']),
         tests: [{ type: 'log-equals', expected: '10', label: 'println! ต้องพิมพ์ 10' }]
       },
       {
         title: 'ตัวแปรที่เปลี่ยนค่าได้ (mut)',
         instructions: 'โค้ดนี้คอมไพล์ไม่ผ่านเพราะ count เปลี่ยนค่าไม่ได้ — เติม mut ต่อจาก let แล้วรัน ผลลัพธ์ควรเป็น 3',
+        hints: ['ลองกดรันก่อน แล้วอ่านข้อความ error บรรทัดแรก มันพูดถึง count ว่าอย่างไร?', 'ตัวแปรใน Rust เปลี่ยนค่าไม่ได้เป็นค่าเริ่มต้น ต้องมีคำพิเศษ (mut) บอกว่าเปลี่ยนค่าได้', 'เขียนเป็น let mut count = 1;'],
         starter: rs(['fn main() {', '    let count = 1;', '    count = count + 2;', '    println!("{}", count);', '}']),
         tests: [
           { type: 'code-matches', pattern: 'let\\s+mut\\s+count', label: 'ต้องประกาศเป็น let mut count' },
@@ -796,12 +798,14 @@ var RUST_TRACKS = [
       {
         title: 'Shadowing',
         instructions: 'Rust ให้ประกาศ let ชื่อเดิมซ้ำได้ (shadowing) เพื่อสร้างตัวแปรใหม่ที่ใช้ชื่อเดิม — เพิ่มบรรทัด let x = x + 1; ก่อน println! แล้วรัน ผลลัพธ์ควรเป็น 11',
+        hints: ['Shadowing คือการประกาศ let ชื่อเดิมซ้ำเพื่อสร้างตัวแปรใหม่ที่ใช้ชื่อเดิม', 'บรรทัดว่างตรงกลางคือที่ให้เติมโค้ด ตอนนี้ x มีค่า 10 แล้ว (5 คูณ 2)', 'เติม let x = x + 1; แล้วผลลัพธ์จะเป็น 11'],
         starter: rs(['fn main() {', '    let x = 5;', '    let x = x * 2;', '    ', '    println!("{}", x);', '}']),
         tests: [{ type: 'log-equals', expected: '11', label: 'println! ต้องพิมพ์ 11' }]
       },
       {
         title: 'ค่าคงที่ const',
         instructions: 'เปลี่ยน println! ให้พิมพ์ PI * 2.0 แทน — ผลลัพธ์ควรเป็น 6.28',
+        hints: ['PI เป็นค่าคงที่ที่เอาไปคำนวณต่อได้เหมือนตัวเลขทั่วไป', 'PI เป็นเลขทศนิยม (f64) ต้องคูณกับเลขทศนิยมด้วย เขียน 2.0 ไม่ใช่ 2', 'เปลี่ยนเป็น println!("{}", PI * 2.0);'],
         starter: rs(['fn main() {', '    const PI: f64 = 3.14;', '    println!("{}", PI);', '}']),
         tests: [{ type: 'log-equals', expected: '6.28', label: 'println! ต้องพิมพ์ 6.28' }]
       }
@@ -880,6 +884,7 @@ var RUST_TRACKS = [
       {
         title: 'ผลคูณด้วยลูป',
         instructions: 'เติม product *= i; ในลูป (บรรทัดว่าง) แล้วรันดู — ผลคูณ 1×2×3×4×5 ควรได้ 120 (ตัวตั้งต้นของการคูณคือ 1 ไม่ใช่ 0 เพราะอะไรลองคิดดู)',
+        hints: ['product ต้องถูกคูณด้วยเลขแต่ละตัวที่ลูปวนมา (i คือเลขที่วนอยู่ตอนนี้)', 'ข้อก่อนหน้าใช้ += บวกสะสม ข้อนี้ใช้เครื่องหมายคูณแทน', 'เติม product *= i; ในบรรทัดว่างกลางลูป'],
         starter: rs(['fn main() {', '    let mut product = 1;', '    for i in 1..=5 {', '        ', '    }', '    println!("{}", product);', '}']),
         tests: [
           { type: 'code-matches', pattern: 'product\\s*(\\*=|=\\s*product\\s*\\*)', label: 'ต้องคูณสะสมเข้า product ในลูป' },
@@ -1127,6 +1132,509 @@ function checkRustTests(code, stdout, tests) {
   });
 }
 
+/* ══════════════════════════════════════════════════════════════════
+   แทร็กเสริมจากหนังสือ "รวมเล่ม HTML CSS JavaScript" ของ KongRuksiam (CC BY-NC)
+   เรียบเรียงคำอธิบาย/โจทย์ใหม่เอง ไม่คัดลอกข้อความ — แต่ละแทร็ก 4 ข้อ ข้อ 4 เป็น "โจทย์รวม"
+   ทุกข้อมีคำใบ้ 3 ระดับ (hints) และเฉลย (solution)
+   · solution ไม่ถูกใช้ในหน้าเว็บ — เก็บไว้ให้สคริปต์ตรวจแบบฝึกหัดและเผื่อทำปุ่ม "ดูเฉลย" ภายหลัง
+   · แบบ js: test 'log-includes' = บรรทัดที่พิมพ์ต้องตรงทั้งบรรทัด · 'call' = เรียกฟังก์ชันที่ประกาศด้วย
+     function (ประกาศด้วย let/const แล้วตัว call มองไม่เห็น) ต้องได้ค่าเท่ากับ expected
+   ══════════════════════════════════════════════════════════════════ */
+function L(lines) { return lines.join('\n'); }
+var EBOOK_SOURCE = { name: 'KongRuksiam — ebook-for-education (HTML5 / CSS3 / JavaScript)', url: 'https://github.com/kongruksiamza/ebook-for-education', license: 'CC BY-NC' };
+
+var EBOOK_JS_TRACKS = [
+  {
+    id: 'js-operators', kind: 'js', label: 'ตัวดำเนินการ (JS)', labelEn: 'Operators (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ตัวดำเนินการคือเครื่องหมายที่ใช้คำนวณหรือเปรียบเทียบ — คำนวณ: + - * / และ % (เศษจากการหาร) ** (ยกกำลัง) — ย่อการเปลี่ยนค่าด้วย += -= *= หรือเพิ่มทีละ 1 ด้วย ++ — เปรียบเทียบด้วย === !== > < >= <= ได้ผลเป็น true/false — รวมเงื่อนไขด้วย && (และ) || (หรือ) ! (กลับค่า) — ลำดับการคำนวณ: คูณหารก่อนบวกลบ ใช้วงเล็บเพื่อบังคับให้ทำก่อนได้',
+      example: L(['let a = 7;', 'console.log(a % 3);', 'console.log(a ** 2);', 'console.log(a > 5 && a < 10);'])
+    },
+    exercises: [
+      {
+        title: 'หาเศษด้วย %',
+        instructions: 'โค้ดนี้หาร 17 ด้วย 5 ได้ผลหารแบบทศนิยม แต่เราอยากได้ "เศษ" จากการหาร — เปลี่ยน / เป็น % แล้วรัน ควรได้ 2',
+        hints: ['/ ให้ผลหารเต็ม ส่วน % ให้เศษที่เหลือจากการหาร', 'เปลี่ยนเครื่องหมายระหว่าง 17 กับ 5', 'console.log(17 % 5);'],
+        starter: 'console.log(17 / 5);',
+        solution: 'console.log(17 % 5);',
+        tests: [{ type: 'log-includes', expected: '2', label: 'ต้องพิมพ์ 2' }]
+      },
+      {
+        title: 'บวกสะสมด้วย +=',
+        instructions: 'เติมโค้ดในบรรทัดว่างให้ score เพิ่มขึ้น 5 โดยใช้ += แล้วรัน — ควรได้ 15',
+        hints: ['+= คือบวกค่าเพิ่มเข้าไปในตัวแปรเดิม', 'เขียนชื่อตัวแปร ตามด้วย += แล้วตามด้วยจำนวนที่จะเพิ่ม', 'score += 5;'],
+        starter: L(['let score = 10;', '', 'console.log(score);']),
+        solution: L(['let score = 10;', 'score += 5;', 'console.log(score);']),
+        tests: [{ type: 'log-includes', expected: '15', label: 'ต้องพิมพ์ 15' }]
+      },
+      {
+        title: 'ลำดับการคำนวณ',
+        instructions: 'ผลตอนนี้คือ 14 เพราะคูณก่อนบวก — ใส่วงเล็บให้ 2 + 3 ถูกคำนวณก่อน ควรได้ 20',
+        hints: ['วงเล็บบังคับให้ส่วนในวงเล็บถูกคำนวณก่อน', 'ครอบ 2 + 3 ไว้ในวงเล็บ', 'console.log((2 + 3) * 4);'],
+        starter: 'console.log(2 + 3 * 4);',
+        solution: 'console.log((2 + 3) * 4);',
+        tests: [{ type: 'log-includes', expected: '20', label: 'ต้องพิมพ์ 20' }]
+      },
+      {
+        title: 'โจทย์รวม: เกณฑ์ผ่านวิชา',
+        instructions: 'นักเรียนผ่านเมื่อ "คะแนน >= 60" และ "เข้าเรียน >= 80" พร้อมกัน — แก้ฟังก์ชัน isPassed ให้คืนค่า true/false ตามเกณฑ์นี้ (ตอนนี้คืน false เสมอ)',
+        hints: ['ต้องเช็ค 2 เงื่อนไขพร้อมกัน ใช้ตัวดำเนินการตรรกะ "และ"', 'เปรียบเทียบ score กับ 60 และ attendance กับ 80 แล้วเชื่อมด้วย &&', 'return score >= 60 && attendance >= 80;'],
+        starter: L(['function isPassed(score, attendance) {', '  return false;', '}', '', 'console.log(isPassed(72, 85));']),
+        solution: L(['function isPassed(score, attendance) {', '  return score >= 60 && attendance >= 80;', '}', '', 'console.log(isPassed(72, 85));']),
+        tests: [
+          { type: 'log-includes', expected: 'true', label: 'isPassed(72, 85) ต้องพิมพ์ true' },
+          { type: 'call', call: 'isPassed(50, 90)', expected: false, label: 'คะแนน 50 ต้องไม่ผ่าน' },
+          { type: 'call', call: 'isPassed(80, 70)', expected: false, label: 'เข้าเรียน 70 ต้องไม่ผ่าน' },
+          { type: 'call', call: 'isPassed(60, 80)', expected: true, label: 'ขอบเกณฑ์ (60, 80) ต้องผ่าน' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'js-types', kind: 'js', label: 'ชนิดข้อมูล & แปลงชนิด (JS)', labelEn: 'Data Types & Conversion (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ชนิดข้อมูลหลักคือ number (ตัวเลข) string (ข้อความ) boolean (true/false) — typeof ใช้ตรวจชนิด — ข้อความที่ครอบด้วยเครื่องหมายคำพูดเป็น string เสมอ แม้หน้าตาเป็นตัวเลข เช่น "5" + 3 จะได้ "53" (ต่อข้อความ) — แปลงเป็นตัวเลขด้วย Number("5") แปลงเป็นข้อความด้วย String(5) — string มีเมธอดช่วย เช่น .toUpperCase() .toLowerCase() .trim() (ตัดช่องว่างหัวท้าย) และ .length',
+      example: L(['console.log(typeof 42);', 'console.log("5" + 3);', 'console.log(Number("5") + 3);'])
+    },
+    exercises: [
+      {
+        title: 'ตรวจชนิดด้วย typeof',
+        instructions: 'value ตอนนี้เป็นข้อความเพราะมีเครื่องหมายคำพูด — เปลี่ยนให้เป็นตัวเลข 100 (ไม่ต้องมีเครื่องหมายคำพูด) แล้วรัน ควรเห็นคำว่า number',
+        hints: ['ข้อความในเครื่องหมายคำพูดเป็น string เสมอ', 'ลบเครื่องหมายคำพูดรอบ 100 ออก', 'let value = 100;'],
+        starter: L(['let value = "100";', 'console.log(typeof value);']),
+        solution: L(['let value = 100;', 'console.log(typeof value);']),
+        tests: [{ type: 'log-includes', expected: 'number', label: 'ต้องพิมพ์ number' }]
+      },
+      {
+        title: 'แปลงข้อความเป็นตัวเลข',
+        instructions: 'ผลตอนนี้คือ 205 เพราะ + ต่อข้อความ — ครอบ a และ b ด้วย Number( ) ก่อนบวก ควรได้ 25',
+        hints: ['ถ้าบวกข้อความกับข้อความ JavaScript จะต่อกัน ต้องแปลงเป็นตัวเลขก่อน', 'ใช้ Number(a) และ Number(b)', 'console.log(Number(a) + Number(b));'],
+        starter: L(['let a = "20";', 'let b = "5";', 'console.log(a + b);']),
+        solution: L(['let a = "20";', 'let b = "5";', 'console.log(Number(a) + Number(b));']),
+        tests: [{ type: 'log-includes', expected: '25', label: 'ต้องพิมพ์ 25' }]
+      },
+      {
+        title: 'เมธอดของ string',
+        instructions: 'ทำให้ชื่อเป็นตัวพิมพ์ใหญ่ทั้งหมดด้วย .toUpperCase() ก่อนพิมพ์ ควรได้ TANOT',
+        hints: ['เมธอดของ string เรียกโดยต่อจุดท้ายตัวแปร', 'ต่อ .toUpperCase() ท้ายชื่อตัวแปร name', 'console.log(name.toUpperCase());'],
+        starter: L(['let name = "tanot";', 'console.log(name);']),
+        solution: L(['let name = "tanot";', 'console.log(name.toUpperCase());']),
+        tests: [{ type: 'log-includes', expected: 'TANOT', label: 'ต้องพิมพ์ TANOT' }]
+      },
+      {
+        title: 'โจทย์รวม: จัดรูปแบบข้อความที่ผู้ใช้พิมพ์',
+        instructions: 'แก้ฟังก์ชัน normalize ให้ตัดช่องว่างหัวท้าย (.trim()) แล้วเปลี่ยนเป็นตัวพิมพ์เล็กทั้งหมด (.toLowerCase()) — normalize("  HeLLo  ") ต้องได้ "hello"',
+        hints: ['เมธอดของ string ต่อกันเป็นสายได้ เช่น text.a().b()', 'ใช้ทั้ง .trim() และ .toLowerCase()', 'return text.trim().toLowerCase();'],
+        starter: L(['function normalize(text) {', '  return text;', '}', '', 'console.log(normalize("  HeLLo  "));']),
+        solution: L(['function normalize(text) {', '  return text.trim().toLowerCase();', '}', '', 'console.log(normalize("  HeLLo  "));']),
+        tests: [
+          { type: 'log-includes', expected: 'hello', label: 'ต้องพิมพ์ hello' },
+          { type: 'call', call: 'normalize(" TaNoT")', expected: 'tanot', label: 'normalize(" TaNoT") ต้องได้ "tanot"' },
+          { type: 'call', call: 'normalize("ABC  ")', expected: 'abc', label: 'ช่องว่างท้ายต้องถูกตัด' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'js-switch-ternary', kind: 'js', label: 'switch & ternary (JS)', labelEn: 'switch & ternary (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'switch ใช้เลือกทำงานตามค่าของตัวแปรที่ตรงกับ case ใด case หนึ่ง — ต้องใส่ break ท้ายแต่ละ case ไม่เช่นนั้นโปรแกรมจะ "ไหลต่อ" ไป case ถัดไป — default ใช้กับกรณีที่ไม่ตรงข้อไหนเลย — หลาย case ที่ทำเหมือนกันเขียนเรียงติดกันได้ — ส่วน ternary เป็น if/else แบบย่อที่ได้ค่าออกมา: เงื่อนไข ? ค่าถ้าจริง : ค่าถ้าเท็จ',
+      example: L(['let day = 2;', 'switch (day) {', '  case 1:', '    console.log("จันทร์");', '    break;', '  case 2:', '    console.log("อังคาร");', '    break;', '  default:', '    console.log("วันอื่น");', '}'])
+    },
+    exercises: [
+      {
+        title: 'switch เลือกกรณี',
+        instructions: 'เปลี่ยนค่า day เป็น 2 แล้วรันดู — ควรเห็นคำว่า "อังคาร"',
+        hints: ['switch จะเลือก case ที่ตรงกับค่า day', 'case 2 พิมพ์ "อังคาร"', 'let day = 2;'],
+        starter: L(['let day = 1;', 'switch (day) {', '  case 1:', '    console.log("จันทร์");', '    break;', '  case 2:', '    console.log("อังคาร");', '    break;', '  default:', '    console.log("วันอื่น");', '}']),
+        solution: L(['let day = 2;', 'switch (day) {', '  case 1:', '    console.log("จันทร์");', '    break;', '  case 2:', '    console.log("อังคาร");', '    break;', '  default:', '    console.log("วันอื่น");', '}']),
+        tests: [{ type: 'log-includes', expected: 'อังคาร', label: 'ต้องพิมพ์ "อังคาร"' }]
+      },
+      {
+        title: 'ลืม break (ไหลไป case ถัดไป)',
+        instructions: 'describe("apple") ควรได้แค่ "แอปเปิ้ล" แต่ตอนนี้ได้ "แอปเปิ้ลกล้วย" เพราะลืม break — เติม break; ท้าย case "apple"',
+        hints: ['ถ้าไม่มี break โปรแกรมจะทำ case ถัดไปต่อทันที', 'ต้องหยุดหลังต่อข้อความ "แอปเปิ้ล"', 'เติม break; ต่อจากบรรทัด result += "แอปเปิ้ล";'],
+        starter: L(['function describe(fruit) {', '  let result = "";', '  switch (fruit) {', '    case "apple":', '      result += "แอปเปิ้ล";', '    case "banana":', '      result += "กล้วย";', '      break;', '    default:', '      result += "อื่นๆ";', '  }', '  return result;', '}', '', 'console.log(describe("apple"));']),
+        solution: L(['function describe(fruit) {', '  let result = "";', '  switch (fruit) {', '    case "apple":', '      result += "แอปเปิ้ล";', '      break;', '    case "banana":', '      result += "กล้วย";', '      break;', '    default:', '      result += "อื่นๆ";', '  }', '  return result;', '}', '', 'console.log(describe("apple"));']),
+        tests: [
+          { type: 'log-includes', expected: 'แอปเปิ้ล', label: 'describe("apple") ต้องพิมพ์ "แอปเปิ้ล" อย่างเดียว' },
+          { type: 'call', call: 'describe("banana")', expected: 'กล้วย', label: 'describe("banana") ต้องได้ "กล้วย"' }
+        ]
+      },
+      {
+        title: 'ternary ย่อ if/else',
+        instructions: 'แก้ฟังก์ชัน ticket ให้ใช้ ternary ในบรรทัด return: ถ้า age น้อยกว่า 12 ได้ "ราคาเด็ก" ถ้าไม่ใช่ได้ "ราคาเต็ม"',
+        hints: ['รูปแบบ: เงื่อนไข ? ค่าถ้าจริง : ค่าถ้าเท็จ', 'เงื่อนไขคือ age < 12', 'return age < 12 ? "ราคาเด็ก" : "ราคาเต็ม";'],
+        starter: L(['function ticket(age) {', '  return "ราคาเต็ม";', '}', '', 'console.log(ticket(8));']),
+        solution: L(['function ticket(age) {', '  return age < 12 ? "ราคาเด็ก" : "ราคาเต็ม";', '}', '', 'console.log(ticket(8));']),
+        tests: [
+          { type: 'log-includes', expected: 'ราคาเด็ก', label: 'ticket(8) ต้องพิมพ์ "ราคาเด็ก"' },
+          { type: 'call', call: 'ticket(30)', expected: 'ราคาเต็ม', label: 'ticket(30) ต้องได้ "ราคาเต็ม"' }
+        ]
+      },
+      {
+        title: 'โจทย์รวม: เดือนเป็นฤดู',
+        instructions: 'เติม case ให้ครบ: เดือน 6–10 เป็น "ฝน" และเดือน 11, 12, 1, 2 เป็น "หนาว" (เดือน 3–5 เป็น "ร้อน" ให้แล้ว) — หลาย case ที่ให้ผลเหมือนกันเขียนเรียงติดกันได้',
+        hints: ['case ที่เรียงติดกันโดยไม่มี return/break คั่น จะใช้โค้ดชุดเดียวกัน', 'เพิ่ม case 6 ถึง 10 แล้ว return "ฝน" และ case 11, 12, 1, 2 แล้ว return "หนาว"', 'case 6: case 7: case 8: case 9: case 10: return "ฝน"; แล้วทำแบบเดียวกันกับหนาว'],
+        starter: L(['function season(month) {', '  switch (month) {', '    case 3:', '    case 4:', '    case 5:', '      return "ร้อน";', '    // เติม case อื่นที่นี่', '    default:', '      return "?";', '  }', '}', '', 'console.log(season(7));']),
+        solution: L(['function season(month) {', '  switch (month) {', '    case 3:', '    case 4:', '    case 5:', '      return "ร้อน";', '    case 6:', '    case 7:', '    case 8:', '    case 9:', '    case 10:', '      return "ฝน";', '    case 11:', '    case 12:', '    case 1:', '    case 2:', '      return "หนาว";', '    default:', '      return "?";', '  }', '}', '', 'console.log(season(7));']),
+        tests: [
+          { type: 'log-includes', expected: 'ฝน', label: 'season(7) ต้องพิมพ์ "ฝน"' },
+          { type: 'call', call: 'season(4)', expected: 'ร้อน', label: 'season(4) ต้องเป็น "ร้อน"' },
+          { type: 'call', call: 'season(12)', expected: 'หนาว', label: 'season(12) ต้องเป็น "หนาว"' },
+          { type: 'call', call: 'season(1)', expected: 'หนาว', label: 'season(1) ต้องเป็น "หนาว"' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'js-array-methods', kind: 'js', label: 'เมธอดอาร์เรย์ (JS)', labelEn: 'Array Methods (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'อาร์เรย์มีเมธอดสำเร็จรูปหลายตัว — .join(ตัวคั่น) รวมสมาชิกเป็นข้อความเดียว — .concat(อาร์เรย์อื่น) ต่ออาร์เรย์สองชุดเป็นชุดใหม่ — .forEach(ฟังก์ชัน) วนทำงานกับสมาชิกทุกตัว — .sort() เรียงลำดับ แต่โดยปกติเรียงแบบ "ข้อความ" (100 จะมาก่อน 20) ถ้าเป็นตัวเลขต้องส่งฟังก์ชันเปรียบเทียบ (a, b) => a - b เข้าไป',
+      example: L(['let nums = [3, 1, 2];', 'console.log(nums.join(", "));', 'nums.sort((a, b) => a - b);', 'console.log(nums.join(", "));'])
+    },
+    exercises: [
+      {
+        title: 'รวมเป็นข้อความด้วย join',
+        instructions: 'ตอนนี้พิมพ์ออกมาเป็นอาร์เรย์ — ใช้ .join(", ") ต่อท้าย colors ก่อนพิมพ์ ควรได้ แดง, เขียว, น้ำเงิน',
+        hints: ['join รับตัวคั่นเป็นข้อความ แล้วคืนข้อความเดียว', 'ต่อ .join(", ") ท้าย colors (มีเว้นวรรคหลังเครื่องหมายจุลภาค)', 'console.log(colors.join(", "));'],
+        starter: L(['let colors = ["แดง", "เขียว", "น้ำเงิน"];', 'console.log(colors);']),
+        solution: L(['let colors = ["แดง", "เขียว", "น้ำเงิน"];', 'console.log(colors.join(", "));']),
+        tests: [{ type: 'log-includes', expected: 'แดง, เขียว, น้ำเงิน', label: 'ต้องพิมพ์ "แดง, เขียว, น้ำเงิน"' }]
+      },
+      {
+        title: 'ต่ออาร์เรย์ด้วย concat',
+        instructions: 'ให้ all เป็นอาร์เรย์ที่รวม a และ b ด้วย a.concat(b) — จำนวนสมาชิกควรได้ 4',
+        hints: ['concat ไม่แก้อาร์เรย์เดิม แต่คืนอาร์เรย์ชุดใหม่', 'เรียก concat จาก a แล้วส่ง b เข้าไป', 'let all = a.concat(b);'],
+        starter: L(['let a = [1, 2];', 'let b = [3, 4];', 'let all = a;', 'console.log(all.length);']),
+        solution: L(['let a = [1, 2];', 'let b = [3, 4];', 'let all = a.concat(b);', 'console.log(all.length);']),
+        tests: [{ type: 'log-includes', expected: '4', label: 'ต้องพิมพ์ 4' }]
+      },
+      {
+        title: 'เรียงตัวเลขด้วย sort',
+        instructions: 'sort() เปล่าๆ เรียงแบบข้อความ จึงได้ลำดับผิด — ใส่ฟังก์ชันเปรียบเทียบ (a, b) => a - b ใน sort( ) ควรได้ -25,5,10,20,100',
+        hints: ['sort ปกติเทียบตัวอักษร เช่น "100" มาก่อน "20"', 'ส่งฟังก์ชันที่คืน a - b เข้าไปใน sort', 'points.sort((a, b) => a - b);'],
+        starter: L(['let points = [20, 100, 5, -25, 10];', 'points.sort();', 'console.log(points.join(","));']),
+        solution: L(['let points = [20, 100, 5, -25, 10];', 'points.sort((a, b) => a - b);', 'console.log(points.join(","));']),
+        tests: [{ type: 'log-includes', expected: '-25,5,10,20,100', label: 'ต้องพิมพ์ -25,5,10,20,100' }]
+      },
+      {
+        title: 'โจทย์รวม: รวมเฉพาะเลขคู่',
+        instructions: 'เติมโค้ดในฟังก์ชันที่ส่งให้ forEach (บรรทัดว่าง) ให้บวกเข้า total เฉพาะตัวที่เป็นเลขคู่ — sumEven([1,2,3,4,5,6]) ควรได้ 12',
+        hints: ['เลขคู่คือเลขที่หารด้วย 2 แล้วเศษเป็น 0', 'ใช้ if (n % 2 === 0) ครอบการบวก', 'if (n % 2 === 0) { total += n; }'],
+        starter: L(['function sumEven(numbers) {', '  let total = 0;', '  numbers.forEach(function (n) {', '    ', '  });', '  return total;', '}', '', 'console.log(sumEven([1, 2, 3, 4, 5, 6]));']),
+        solution: L(['function sumEven(numbers) {', '  let total = 0;', '  numbers.forEach(function (n) {', '    if (n % 2 === 0) { total += n; }', '  });', '  return total;', '}', '', 'console.log(sumEven([1, 2, 3, 4, 5, 6]));']),
+        tests: [
+          { type: 'log-includes', expected: '12', label: 'sumEven([1..6]) ต้องพิมพ์ 12' },
+          { type: 'call', call: 'sumEven([1, 3, 5])', expected: 0, label: 'ไม่มีเลขคู่ต้องได้ 0' },
+          { type: 'call', call: 'sumEven([2, 4])', expected: 6, label: 'sumEven([2, 4]) ต้องได้ 6' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'js-special-values', kind: 'js', label: 'null / undefined / NaN (JS)', labelEn: 'null / undefined / NaN (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ค่าพิเศษ 3 แบบที่มือใหม่มักเจอ — undefined คือตัวแปรที่ประกาศแล้วแต่ยังไม่ได้ใส่ค่า — null คือค่า "ว่าง" ที่เราตั้งใจกำหนดเอง — NaN (Not a Number) คือผลของการคำนวณตัวเลขที่ทำไม่ได้ เช่น Number("abc") — NaN ไม่เท่ากับอะไรเลยแม้แต่ตัวเอง จึงต้องเช็คด้วย Number.isNaN(x) ไม่ใช่ x === NaN — ทั้ง null และ undefined ถือเป็น "เท็จ" ใช้ || กำหนดค่าสำรองได้ เช่น name || "ไม่ระบุ"',
+      example: L(['let x;', 'console.log(x);', 'console.log(Number("abc"));', 'console.log(Number.isNaN(Number("abc")));'])
+    },
+    exercises: [
+      {
+        title: 'undefined คืออะไร',
+        instructions: 'city ถูกประกาศแต่ไม่มีค่า จึงเป็น undefined — กำหนดค่า "เชียงใหม่" ให้ city แล้วรัน ควรเห็นคำว่า เชียงใหม่',
+        hints: ['ตัวแปรที่ประกาศโดยไม่ใส่ค่าจะเป็น undefined', 'ใส่เครื่องหมาย = และค่าข้อความตอนประกาศ', 'let city = "เชียงใหม่";'],
+        starter: L(['let city;', 'console.log(city);']),
+        solution: L(['let city = "เชียงใหม่";', 'console.log(city);']),
+        tests: [{ type: 'log-includes', expected: 'เชียงใหม่', label: 'ต้องพิมพ์ "เชียงใหม่"' }]
+      },
+      {
+        title: 'เช็ค NaN ให้ถูกวิธี',
+        instructions: 'n === NaN ให้ false เสมอ แม้ n จะเป็น NaN จริง (เพราะ NaN ไม่เท่ากับอะไรเลย) — เปลี่ยนเป็น Number.isNaN(n) แล้วรัน ควรได้ true',
+        hints: ['การเทียบด้วย === ใช้กับ NaN ไม่ได้', 'JavaScript มีฟังก์ชันเฉพาะสำหรับเช็ค NaN', 'console.log(Number.isNaN(n));'],
+        starter: L(['let input = "abc";', 'let n = Number(input);', 'console.log(n === NaN);']),
+        solution: L(['let input = "abc";', 'let n = Number(input);', 'console.log(Number.isNaN(n));']),
+        tests: [{ type: 'log-includes', expected: 'true', label: 'ต้องพิมพ์ true' }]
+      },
+      {
+        title: 'ค่าสำรองด้วย ||',
+        instructions: 'nickname เป็น null ตอนนี้จึงพิมพ์ null — ให้ display ใช้ nickname || "ผู้ใช้ใหม่" เพื่อใช้ค่าสำรองเมื่อไม่มีชื่อ ควรเห็น ผู้ใช้ใหม่',
+        hints: ['|| จะเลือกค่าทางซ้ายถ้ามีค่า ถ้าไม่มีจะเลือกทางขวา', 'เขียน nickname || "ผู้ใช้ใหม่" ตรง let display', 'let display = nickname || "ผู้ใช้ใหม่";'],
+        starter: L(['let nickname = null;', 'let display = nickname;', 'console.log(display);']),
+        solution: L(['let nickname = null;', 'let display = nickname || "ผู้ใช้ใหม่";', 'console.log(display);']),
+        tests: [{ type: 'log-includes', expected: 'ผู้ใช้ใหม่', label: 'ต้องพิมพ์ "ผู้ใช้ใหม่"' }]
+      },
+      {
+        title: 'โจทย์รวม: บวกเลขอย่างปลอดภัย',
+        instructions: 'แก้ safeAdd(a, b) ให้แปลงทั้งสองค่าเป็นตัวเลข ถ้าตัวใดตัวหนึ่งแปลงไม่ได้ (เป็น NaN) ให้คืนข้อความ "ใส่ตัวเลขเท่านั้น" แทนผลบวก',
+        hints: ['แปลงด้วย Number() ก่อน แล้วเช็คแต่ละตัวว่าเป็น NaN หรือไม่', 'ใช้ Number.isNaN(x) || Number.isNaN(y) ใน if แล้ว return ข้อความ', 'if (Number.isNaN(x) || Number.isNaN(y)) { return "ใส่ตัวเลขเท่านั้น"; }'],
+        starter: L(['function safeAdd(a, b) {', '  return Number(a) + Number(b);', '}', '', 'console.log(safeAdd("5", "abc"));']),
+        solution: L(['function safeAdd(a, b) {', '  let x = Number(a);', '  let y = Number(b);', '  if (Number.isNaN(x) || Number.isNaN(y)) {', '    return "ใส่ตัวเลขเท่านั้น";', '  }', '  return x + y;', '}', '', 'console.log(safeAdd("5", "abc"));']),
+        tests: [
+          { type: 'log-includes', expected: 'ใส่ตัวเลขเท่านั้น', label: 'safeAdd("5", "abc") ต้องพิมพ์ "ใส่ตัวเลขเท่านั้น"' },
+          { type: 'call', call: 'safeAdd("5", "3")', expected: 8, label: 'safeAdd("5", "3") ต้องได้ 8' },
+          { type: 'call', call: 'safeAdd(2, "x")', expected: 'ใส่ตัวเลขเท่านั้น', label: 'safeAdd(2, "x") ต้องได้ข้อความแจ้ง' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'js-scope-methods', kind: 'js', label: 'ขอบเขตตัวแปร & เมธอด (JS)', labelEn: 'Scope & Methods (JS)', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ตัวแปรที่ประกาศภายในฟังก์ชันใช้ได้เฉพาะในฟังก์ชันนั้น (local) ส่วนตัวแปรที่ประกาศนอกฟังก์ชันใช้ได้ทุกที่ (global) — อยากส่งค่าจากในฟังก์ชันออกมาให้ใช้ ต้อง return — พารามิเตอร์ตั้งค่าเริ่มต้นได้ เช่น function hi(name = "เพื่อน") ใช้เมื่อผู้เรียกไม่ส่งค่ามา — อ็อบเจกต์ใส่ฟังก์ชันเป็นค่าของ property ได้ เรียกว่า "เมธอด" และข้างในเมธอดใช้ this อ้างถึงอ็อบเจกต์ตัวนั้นเอง',
+      example: L(['function greet(name = "เพื่อน") {', '  console.log("สวัสดี " + name);', '}', 'greet();', 'greet("ต้น");'])
+    },
+    exercises: [
+      {
+        title: 'ค่าเริ่มต้นของพารามิเตอร์',
+        instructions: 'greet() ที่เรียกโดยไม่ส่งค่า ได้ "สวัสดี undefined" — กำหนดค่าเริ่มต้นให้พารามิเตอร์ name = "เพื่อน" ควรได้ สวัสดี เพื่อน',
+        hints: ['ค่าเริ่มต้นเขียนด้วย = ตรงรายการพารามิเตอร์', 'เปลี่ยน (name) เป็น (name = ...)', 'function greet(name = "เพื่อน") {'],
+        starter: L(['function greet(name) {', '  return "สวัสดี " + name;', '}', '', 'console.log(greet());']),
+        solution: L(['function greet(name = "เพื่อน") {', '  return "สวัสดี " + name;', '}', '', 'console.log(greet());']),
+        tests: [
+          { type: 'log-includes', expected: 'สวัสดี เพื่อน', label: 'greet() ต้องพิมพ์ "สวัสดี เพื่อน"' },
+          { type: 'call', call: 'greet("ต้น")', expected: 'สวัสดี ต้น', label: 'greet("ต้น") ต้องได้ "สวัสดี ต้น"' }
+        ]
+      },
+      {
+        title: 'ตัวแปร local ใช้นอกฟังก์ชันไม่ได้',
+        instructions: 'บรรทัดสุดท้ายเรียก message ไม่ได้เพราะประกาศไว้ในฟังก์ชัน (จะขึ้น error) — ให้ setup() คืนค่า message ด้วย return แล้วเปลี่ยนบรรทัดสุดท้ายเป็น console.log(setup()); ควรได้ พร้อมแล้ว',
+        hints: ['ตัวแปรในฟังก์ชันหายไปเมื่อฟังก์ชันจบ ต้องส่งออกด้วย return', 'เพิ่ม return message; ท้ายฟังก์ชัน และให้ console.log รับค่าจาก setup()', 'return message; ในฟังก์ชัน และ console.log(setup());'],
+        starter: L(['function setup() {', '  let message = "พร้อมแล้ว";', '}', '', 'setup();', 'console.log(message);']),
+        solution: L(['function setup() {', '  let message = "พร้อมแล้ว";', '  return message;', '}', '', 'console.log(setup());']),
+        tests: [{ type: 'log-includes', expected: 'พร้อมแล้ว', label: 'ต้องพิมพ์ "พร้อมแล้ว"' }]
+      },
+      {
+        title: 'เมธอดของอ็อบเจกต์ กับ this',
+        instructions: 'ใช้ this.name ต่อท้ายข้อความใน sayHi เพื่ออ้างถึง name ของอ็อบเจกต์เดียวกัน ควรได้ สวัสดี ผมชื่อ ต้น',
+        hints: ['ในเมธอด this คืออ็อบเจกต์ที่เรียกเมธอดนั้น', 'ต่อข้อความด้วย + this.name', 'return "สวัสดี ผมชื่อ " + this.name;'],
+        starter: L(['let user = {', '  name: "ต้น",', '  sayHi: function () {', '    return "สวัสดี ผมชื่อ ";', '  }', '};', '', 'console.log(user.sayHi());']),
+        solution: L(['let user = {', '  name: "ต้น",', '  sayHi: function () {', '    return "สวัสดี ผมชื่อ " + this.name;', '  }', '};', '', 'console.log(user.sayHi());']),
+        tests: [{ type: 'log-includes', expected: 'สวัสดี ผมชื่อ ต้น', label: 'ต้องพิมพ์ "สวัสดี ผมชื่อ ต้น"' }]
+      },
+      {
+        title: 'โจทย์รวม: ตัวนับด้วยเมธอด',
+        instructions: 'เติมโค้ดในเมธอด increment ให้เพิ่มค่า this.count ขึ้นทีละ 1 — เรียกสองครั้งแล้ว count ควรเป็น 2',
+        hints: ['เมธอดแก้ค่า property ของอ็อบเจกต์ตัวเองผ่าน this', 'ใช้ this.count แล้วเพิ่มค่า', 'this.count++;'],
+        starter: L(['function makeCounter() {', '  return {', '    count: 0,', '    increment: function () {', '      ', '    }', '  };', '}', '', 'let c = makeCounter();', 'c.increment();', 'c.increment();', 'console.log(c.count);']),
+        solution: L(['function makeCounter() {', '  return {', '    count: 0,', '    increment: function () {', '      this.count++;', '    }', '  };', '}', '', 'let c = makeCounter();', 'c.increment();', 'c.increment();', 'console.log(c.count);']),
+        tests: [
+          { type: 'log-includes', expected: '2', label: 'ต้องพิมพ์ 2' },
+          { type: 'call', call: '(function () { var k = makeCounter(); k.increment(); k.increment(); k.increment(); return k.count; })()', expected: 3, label: 'เรียก 3 ครั้งต้องได้ 3' }
+        ]
+      }
+    ]
+  }
+];
+
+/* ── แทร็ก HTML/CSS จากหนังสือเล่มเดียวกัน (kind 'html': พิมพ์โค้ดฝั่งซ้าย ดูผลในพรีวิว ตรวจด้วย DOMParser)
+   test: html-count (selector + count) · html-text (selector + includes) · html-nonempty ·
+         html-attr (selector + attr + includes) · html-has-attr (selector + attr)
+   แบบฝึกหัด CSS ตรวจจากข้อความใน <style> (html-text กับ selector 'style') จึงต้องเขียนรูปแบบตามโจทย์เป๊ะ */
+var EBOOK_HTML_TRACKS = [
+  {
+    id: 'html-lists-tables', kind: 'html', label: 'ลิสต์ รูปภาพ ตาราง', labelEn: 'Lists, Images & Tables', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ลิสต์ไม่เรียงลำดับใช้ <ul> ส่วนลิสต์เรียงเลขใช้ <ol> โดยแต่ละรายการอยู่ใน <li> — รูปภาพใช้ <img src="ที่อยู่รูป" alt="คำอธิบายรูป"> (ไม่มีแท็กปิด) alt สำคัญเพราะบอกว่ารูปคืออะไรเมื่อรูปโหลดไม่ขึ้นหรือผู้ใช้อ่านด้วยโปรแกรมอ่านจอ — ตารางใช้ <table> แต่ละแถวเป็น <tr> หัวคอลัมน์เป็น <th> และเซลล์ข้อมูลเป็น <td>',
+      example: L(['<ul>', '  <li>ข้าว</li>', '  <li>น้ำ</li>', '</ul>', '<table>', '  <tr><th>ชื่อ</th><th>คะแนน</th></tr>', '  <tr><td>ต้น</td><td>80</td></tr>', '</table>'])
+    },
+    exercises: [
+      {
+        title: 'สร้างลิสต์',
+        instructions: 'ตอนนี้ลิสต์มี 1 รายการ — เพิ่ม <li> อีก 2 รายการ (ข้อความอะไรก็ได้) ให้มีทั้งหมด 3 รายการ',
+        hints: ['แต่ละรายการของลิสต์คือแท็ก <li>...</li> หนึ่งอัน', 'เพิ่ม <li> สองบรรทัดข้างใน <ul>', '<li>น้ำ</li> และ <li>ไข่</li>'],
+        starter: L(['<ul>', '  <li>ข้าว</li>', '</ul>']),
+        solution: L(['<ul>', '  <li>ข้าว</li>', '  <li>น้ำ</li>', '  <li>ไข่</li>', '</ul>']),
+        tests: [{ type: 'html-count', selector: 'li', count: 3, label: 'ต้องมี <li> 3 รายการ' }]
+      },
+      {
+        title: 'ลิสต์เรียงลำดับ',
+        instructions: 'เปลี่ยนเป็นลิสต์เรียงลำดับ — เปลี่ยน ul เป็น ol (ทั้งแท็กเปิดและแท็กปิด)',
+        hints: ['ul = ไม่เรียงลำดับ (จุด) ส่วน ol = เรียงลำดับ (ตัวเลข)', 'ต้องแก้ทั้ง <ul> ด้านบนและ </ul> ด้านล่าง', '<ol> ... </ol>'],
+        starter: L(['<ul>', '  <li>ตื่นนอน</li>', '  <li>แปรงฟัน</li>', '</ul>']),
+        solution: L(['<ol>', '  <li>ตื่นนอน</li>', '  <li>แปรงฟัน</li>', '</ol>']),
+        tests: [
+          { type: 'html-count', selector: 'ol', count: 1, label: 'ต้องมี <ol> 1 อัน' },
+          { type: 'html-count', selector: 'ul', count: 0, label: 'ต้องไม่เหลือ <ul>' }
+        ]
+      },
+      {
+        title: 'รูปภาพที่มี alt',
+        instructions: 'เพิ่ม attribute alt="แมว" ให้รูปภาพ เพื่อบอกว่ารูปคืออะไร (ใช้กับโปรแกรมอ่านจอและตอนรูปโหลดไม่ขึ้น)',
+        hints: ['attribute เขียนอยู่ในแท็กเปิด คั่นด้วยเว้นวรรค', 'รูปแบบ: alt="ข้อความอธิบาย"', '<img src="cat.jpg" alt="แมว">'],
+        starter: '<img src="cat.jpg">',
+        solution: '<img src="cat.jpg" alt="แมว">',
+        tests: [
+          { type: 'html-has-attr', selector: 'img', attr: 'alt', label: '<img> ต้องมี attribute alt' },
+          { type: 'html-attr', selector: 'img', attr: 'alt', includes: 'แมว', label: 'alt ต้องมีคำว่า "แมว"' }
+        ]
+      },
+      {
+        title: 'โจทย์รวม: เพิ่มแถวในตาราง',
+        instructions: 'เพิ่มแถวข้อมูลใหม่ให้ "นุ่น" คะแนน 90 — ต้องเป็น <tr> ใหม่ที่มี <td> 2 ช่อง (ตอนนี้ตารางมี 2 แถว: หัวตารางกับข้อมูลของต้น)',
+        hints: ['หนึ่งแถวคือ <tr> และในแถวมีช่องข้อมูลเป็น <td>', 'คัดลอกแถวของ "ต้น" แล้วเปลี่ยนข้อความ', '<tr><td>นุ่น</td><td>90</td></tr> ก่อน </table>'],
+        starter: L(['<table>', '  <tr>', '    <th>ชื่อ</th>', '    <th>คะแนน</th>', '  </tr>', '  <tr>', '    <td>ต้น</td>', '    <td>80</td>', '  </tr>', '</table>']),
+        solution: L(['<table>', '  <tr>', '    <th>ชื่อ</th>', '    <th>คะแนน</th>', '  </tr>', '  <tr>', '    <td>ต้น</td>', '    <td>80</td>', '  </tr>', '  <tr>', '    <td>นุ่น</td>', '    <td>90</td>', '  </tr>', '</table>']),
+        tests: [
+          { type: 'html-count', selector: 'tr', count: 3, label: 'ต้องมี 3 แถว (<tr>)' },
+          { type: 'html-count', selector: 'td', count: 4, label: 'ต้องมีช่องข้อมูล <td> 4 ช่อง' },
+          { type: 'html-text', selector: 'table', includes: 'นุ่น', label: 'ตารางต้องมีคำว่า "นุ่น"' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'html-semantic', kind: 'html', label: 'Semantic, class & id', labelEn: 'Semantic Tags, class & id', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'แทนที่จะใช้ <div> ซ้อนกันไปหมด HTML5 มีแท็ก "บอกความหมาย" ของแต่ละส่วนหน้าเว็บ (semantic tag): <header> ส่วนหัว, <nav> เมนูนำทาง, <main> เนื้อหาหลัก, <section> หมวดเนื้อหา, <footer> ส่วนท้าย — ช่วยให้โปรแกรมอ่านจอและเสิร์ชเอนจินเข้าใจโครงหน้า — ส่วน class ตั้งชื่อกลุ่มที่ใช้ซ้ำได้หลายแท็ก (class="card") และ id ตั้งชื่อเฉพาะที่ห้ามซ้ำในหน้า (id="top") ใช้ใน CSS ด้วย .ชื่อคลาส และ #ชื่อไอดี',
+      example: L(['<header>เว็บของฉัน</header>', '<main>', '  <section class="card" id="intro">แนะนำตัว</section>', '</main>', '<footer>© 2026</footer>'])
+    },
+    exercises: [
+      {
+        title: 'header และ footer',
+        instructions: 'เปลี่ยน <div> ตัวแรกเป็น <header> และตัวที่สองเป็น <footer> (แก้ทั้งแท็กเปิดและปิด)',
+        hints: ['semantic tag บอกหน้าที่ของส่วนนั้น ต่างจาก div ที่ไม่บอกอะไร', 'ส่วนบนสุดคือ header ส่วนล่างสุดคือ footer', '<header>เว็บของฉัน</header> และ <footer>© 2026</footer>'],
+        starter: L(['<div>เว็บของฉัน</div>', '<div>© 2026</div>']),
+        solution: L(['<header>เว็บของฉัน</header>', '<footer>© 2026</footer>']),
+        tests: [
+          { type: 'html-text', selector: 'header', includes: 'เว็บของฉัน', label: 'ต้องมี <header> ที่มีข้อความ "เว็บของฉัน"' },
+          { type: 'html-text', selector: 'footer', includes: '2026', label: 'ต้องมี <footer> ที่มีข้อความ "2026"' }
+        ]
+      },
+      {
+        title: 'main และ section',
+        instructions: 'เปลี่ยน <div> ที่อยู่ข้างใน <main> ให้เป็น <section>',
+        hints: ['section ใช้แบ่งเนื้อหาออกเป็นหมวดๆ ภายใน main', 'แก้เฉพาะ div ที่อยู่ข้างใน main', '<main><section>ข่าวเด่น</section></main>'],
+        starter: L(['<main>', '  <div>ข่าวเด่น</div>', '</main>']),
+        solution: L(['<main>', '  <section>ข่าวเด่น</section>', '</main>']),
+        tests: [{ type: 'html-count', selector: 'main section', count: 1, label: 'ต้องมี <section> อยู่ใน <main> 1 อัน' }]
+      },
+      {
+        title: 'ตั้งชื่อด้วย class',
+        instructions: 'ใส่ class="highlight" ให้ย่อหน้าที่สอง (ข้อความสำคัญ) เพื่อเอาไว้จัดสไตล์แยกจากย่อหน้าอื่นทีหลัง',
+        hints: ['class เป็น attribute เขียนในแท็กเปิด', 'ใส่ที่ <p> ตัวที่สองเท่านั้น', '<p class="highlight">ข้อความสำคัญ</p>'],
+        starter: L(['<p>ข้อความธรรมดา</p>', '<p>ข้อความสำคัญ</p>']),
+        solution: L(['<p>ข้อความธรรมดา</p>', '<p class="highlight">ข้อความสำคัญ</p>']),
+        tests: [
+          { type: 'html-text', selector: 'p.highlight', includes: 'สำคัญ', label: '<p class="highlight"> ต้องมีข้อความ "สำคัญ"' },
+          { type: 'html-count', selector: '.highlight', count: 1, label: 'ต้องมี class highlight เพียง 1 อัน' }
+        ]
+      },
+      {
+        title: 'โจทย์รวม: โครงหน้าเว็บ semantic',
+        instructions: 'ปรับเป็นโครงหน้าเว็บที่ถูกต้อง: ใส่ <nav> ข้างใน <header> โดยมีลิงก์ <a> 2 อัน และเปลี่ยน <div id="content"> เป็น <main> ที่ยังคง id="content"',
+        hints: ['nav เก็บลิงก์เมนูและอยู่ใน header ได้', 'เพิ่ม <nav><a href="#">...</a><a href="#">...</a></nav> ใน header และเปลี่ยนชื่อแท็ก div เป็น main', '<header>โลโก้ <nav><a href="#">หน้าแรก</a> <a href="#">ติดต่อ</a></nav></header> และ <main id="content">'],
+        starter: L(['<header>โลโก้</header>', '<div id="content">เนื้อหา</div>', '<footer>ท้ายเว็บ</footer>']),
+        solution: L(['<header>', '  โลโก้', '  <nav><a href="#">หน้าแรก</a> <a href="#">ติดต่อ</a></nav>', '</header>', '<main id="content">เนื้อหา</main>', '<footer>ท้ายเว็บ</footer>']),
+        tests: [
+          { type: 'html-count', selector: 'header nav a', count: 2, label: 'ต้องมีลิงก์ <a> 2 อันใน <nav> ใน <header>' },
+          { type: 'html-count', selector: 'main#content', count: 1, label: 'ต้องมี <main id="content"> 1 อัน' },
+          { type: 'html-count', selector: 'div', count: 0, label: 'ต้องไม่เหลือ <div>' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'css-variables-selectors', kind: 'html', label: 'CSS Variables & Selector', labelEn: 'CSS Variables & Selectors', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'ตัวแปร CSS ประกาศในบล็อก :root ขึ้นต้นด้วย -- เช่น --main-color: teal; แล้วเรียกใช้ด้วย var(--main-color) — แก้ที่เดียวเปลี่ยนทั้งเว็บ — ส่วน selector เลือกเป้าหมายได้ละเอียดขึ้น: ul > li เลือก li ที่เป็นลูกตรงของ ul, button:hover เลือกปุ่มตอนเมาส์ชี้, li:nth-child(even) เลือก li ลำดับที่เป็นเลขคู่ (ใช้ทำแถบสลับสี) — โค้ด CSS เขียนในแท็ก <style> ได้เลย',
+      example: L(['<style>', '  :root { --main: teal; }', '  h1 { color: var(--main); }', '</style>', '<h1>ตัวอย่าง</h1>'])
+    },
+    exercises: [
+      {
+        title: 'ประกาศตัวแปร CSS',
+        instructions: 'ในบล็อก :root ที่ว่างอยู่ ให้ประกาศตัวแปรชื่อ --main-color เป็นสีที่ต้องการ เขียนเป็น --main-color: teal; (ตัวแปรนี้ถูกเรียกใช้ใน h1 อยู่แล้ว)',
+        hints: ['ตัวแปร CSS ต้องขึ้นต้นด้วยขีดสองตัว --', 'เขียนชื่อ ตามด้วยเครื่องหมาย : แล้วตามด้วยค่า และปิดด้วย ;', '--main-color: teal;'],
+        starter: L(['<style>', '  :root {', '    ', '  }', '  h1 { color: var(--main-color); }', '</style>', '<h1>หัวข้อ</h1>']),
+        solution: L(['<style>', '  :root {', '    --main-color: teal;', '  }', '  h1 { color: var(--main-color); }', '</style>', '<h1>หัวข้อ</h1>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: '--main-color:', label: 'ต้องประกาศ --main-color: ใน :root' }]
+      },
+      {
+        title: 'เรียกใช้ด้วย var()',
+        instructions: 'ให้ .box ใช้ตัวแปร --bg เป็นสีพื้นหลัง โดยเพิ่ม background: var(--bg); ใน .box',
+        hints: ['var(ชื่อตัวแปร) ดึงค่าของตัวแปรมาใช้', 'เพิ่ม property background ในกฎของ .box', 'background: var(--bg);'],
+        starter: L(['<style>', '  :root { --bg: #fff3cd; }', '  .box { padding: 12px; }', '</style>', '<div class="box">กล่อง</div>']),
+        solution: L(['<style>', '  :root { --bg: #fff3cd; }', '  .box { padding: 12px; background: var(--bg); }', '</style>', '<div class="box">กล่อง</div>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: 'var(--bg)', label: 'ต้องใช้ var(--bg) ใน CSS' }]
+      },
+      {
+        title: 'สถานะ hover',
+        instructions: 'เพิ่มกฎ button:hover { background: teal; } เพื่อให้ปุ่มเปลี่ยนสีเมื่อเอาเมาส์ไปชี้',
+        hints: [':hover คือสถานะตอนเมาส์ชี้อยู่บนองค์ประกอบ', 'เขียน selector ชื่อแท็กตามด้วย :hover แล้วใส่ปีกกา', 'button:hover { background: teal; }'],
+        starter: L(['<style>', '  button { background: gray; color: white; }', '</style>', '<button>กดฉัน</button>']),
+        solution: L(['<style>', '  button { background: gray; color: white; }', '  button:hover { background: teal; }', '</style>', '<button>กดฉัน</button>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: 'button:hover', label: 'ต้องมีกฎ button:hover' }]
+      },
+      {
+        title: 'โจทย์รวม: รายการแถบสลับสี',
+        instructions: 'ทำให้ li ลำดับเลขคู่มีสีพื้นหลังจากตัวแปร --stripe โดยเขียน li:nth-child(even) { background: var(--stripe); } ในบล็อก <style>',
+        hints: [':nth-child(even) เลือกลำดับที่ 2, 4, 6 ... ภายใต้ตัวแม่เดียวกัน', 'ใช้ตัวแปร --stripe ที่ประกาศไว้แล้วผ่าน var()', 'li:nth-child(even) { background: var(--stripe); }'],
+        starter: L(['<style>', '  :root { --stripe: #eef; }', '  ', '</style>', '<ul>', '  <li>A</li>', '  <li>B</li>', '  <li>C</li>', '  <li>D</li>', '</ul>']),
+        solution: L(['<style>', '  :root { --stripe: #eef; }', '  li:nth-child(even) { background: var(--stripe); }', '</style>', '<ul>', '  <li>A</li>', '  <li>B</li>', '  <li>C</li>', '  <li>D</li>', '</ul>']),
+        tests: [
+          { type: 'html-text', selector: 'style', includes: 'nth-child(even)', label: 'ต้องใช้ :nth-child(even)' },
+          { type: 'html-text', selector: 'style', includes: 'var(--stripe)', label: 'ต้องใช้ var(--stripe)' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'css-transitions', kind: 'html', label: 'Transform & Transition', labelEn: 'Transform & Transition', source: EBOOK_SOURCE,
+    concept: {
+      explain: 'transform ใช้ย้ายหรือเปลี่ยนรูปองค์ประกอบ: translateX(10px) เลื่อนไปทางขวา, rotate(15deg) หมุน, scale(1.1) ขยาย 10% — transition ทำให้การเปลี่ยนค่าค่อยๆ เกิดขึ้นแทนที่จะกระโดดทันที เช่น transition: transform 0.3s; (ต้องเขียนไว้ที่สถานะปกติ ไม่ใช่เฉพาะตอน :hover) — animation เล่นการเคลื่อนไหวต่อเนื่องจากชุดกำหนดการที่ตั้งชื่อไว้ใน @keyframes แล้วเรียกใช้ด้วย animation: ชื่อ ระยะเวลา ...',
+      example: L(['<style>', '  .box { width: 60px; height: 60px; background: teal; transition: transform 0.3s; }', '  .box:hover { transform: rotate(15deg); }', '</style>', '<div class="box"></div>'])
+    },
+    exercises: [
+      {
+        title: 'ขยายด้วย scale',
+        instructions: 'ใน .card:hover เพิ่ม transform: scale(1.1); ให้การ์ดขยาย 10% เมื่อเอาเมาส์ชี้',
+        hints: ['scale(1) คือขนาดเดิม ค่ามากกว่า 1 คือขยาย', 'เติมใน .card:hover ที่เว้นไว้', 'transform: scale(1.1);'],
+        starter: L(['<style>', '  .card { width: 100px; padding: 10px; background: lightblue; }', '  .card:hover {', '    ', '  }', '</style>', '<div class="card">เอาเมาส์มาชี้</div>']),
+        solution: L(['<style>', '  .card { width: 100px; padding: 10px; background: lightblue; }', '  .card:hover {', '    transform: scale(1.1);', '  }', '</style>', '<div class="card">เอาเมาส์มาชี้</div>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: 'transform: scale(1.1)', label: 'ต้องมี transform: scale(1.1)' }]
+      },
+      {
+        title: 'ทำให้นุ่มนวลด้วย transition',
+        instructions: 'เพิ่ม transition: transform 0.3s; ใน .card (กฎปกติ ไม่ใช่ใน :hover) เพื่อให้การขยายค่อยๆ เกิดขึ้น',
+        hints: ['transition ต้องอยู่ที่สถานะปกติเพื่อให้ทั้งขาไปและขากลับนุ่มนวล', 'ระบุชื่อ property ที่จะให้เปลี่ยนนุ่มนวล แล้วตามด้วยเวลา', 'transition: transform 0.3s;'],
+        starter: L(['<style>', '  .card { width: 100px; padding: 10px; background: lightblue; }', '  .card:hover { transform: scale(1.1); }', '</style>', '<div class="card">เอาเมาส์มาชี้</div>']),
+        solution: L(['<style>', '  .card { width: 100px; padding: 10px; background: lightblue; transition: transform 0.3s; }', '  .card:hover { transform: scale(1.1); }', '</style>', '<div class="card">เอาเมาส์มาชี้</div>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: 'transition: transform', label: 'ต้องมี transition: transform ...' }]
+      },
+      {
+        title: 'เลื่อนด้วย translateX',
+        instructions: 'ใน .arrow:hover ใส่ transform: translateX(10px); ให้ลูกศรเลื่อนไปทางขวา 10 พิกเซลเมื่อเอาเมาส์ชี้',
+        hints: ['translateX เลื่อนในแนวนอน ค่าบวกไปทางขวา', 'ใส่ใน .arrow:hover ที่เว้นไว้', 'transform: translateX(10px);'],
+        starter: L(['<style>', '  .arrow { display: inline-block; }', '  .arrow:hover {', '    ', '  }', '</style>', '<span class="arrow">➤</span>']),
+        solution: L(['<style>', '  .arrow { display: inline-block; }', '  .arrow:hover {', '    transform: translateX(10px);', '  }', '</style>', '<span class="arrow">➤</span>']),
+        tests: [{ type: 'html-text', selector: 'style', includes: 'translateX(10px)', label: 'ต้องมี translateX(10px)' }]
+      },
+      {
+        title: 'โจทย์รวม: จุดเต้นตุบๆ ด้วย animation',
+        instructions: 'มี @keyframes pulse ให้แล้ว — เพิ่ม animation: pulse 1s infinite alternate; ใน .dot เพื่อให้จุดขยายหดวนไปเรื่อยๆ',
+        hints: ['@keyframes แค่ตั้งชื่อชุดการเคลื่อนไหว ต้องเรียกใช้ด้วย property animation', 'ใส่ชื่อ pulse เวลา 1s จำนวนรอบ infinite และ alternate (เล่นกลับไปมา)', 'animation: pulse 1s infinite alternate;'],
+        starter: L(['<style>', '  @keyframes pulse {', '    from { transform: scale(1); }', '    to { transform: scale(1.2); }', '  }', '  .dot { width: 40px; height: 40px; border-radius: 50%; background: tomato; }', '</style>', '<div class="dot"></div>']),
+        solution: L(['<style>', '  @keyframes pulse {', '    from { transform: scale(1); }', '    to { transform: scale(1.2); }', '  }', '  .dot { width: 40px; height: 40px; border-radius: 50%; background: tomato; animation: pulse 1s infinite alternate; }', '</style>', '<div class="dot"></div>']),
+        tests: [
+          { type: 'html-text', selector: 'style', includes: 'animation: pulse', label: 'ต้องเรียกใช้ animation: pulse' },
+          { type: 'html-text', selector: 'style', includes: 'infinite', label: 'ต้องวนซ้ำไม่รู้จบ (infinite)' }
+        ]
+      }
+    ]
+  }
+];
+
+/* แทรกแทร็กใหม่ต่อท้ายกลุ่มเดิมของมัน (เมนูจัดกลุ่มตามแทร็กที่เรียงติดกัน จึงต้องวางให้ติดกลุ่ม):
+   JS ใหม่ต่อจาก js-objects (จบกลุ่ม "JavaScript พื้นฐาน") · HTML/CSS ใหม่ต่อจาก html-responsive-forms */
+function insertTracksAfter(afterId, newTracks) {
+  var at = -1;
+  for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === afterId) { at = i + 1; break; }
+  if (at < 0) at = TRACKS.length;
+  Array.prototype.splice.apply(TRACKS, [at, 0].concat(newTracks));
+}
+insertTracksAfter('js-objects', EBOOK_JS_TRACKS);
+insertTracksAfter('html-responsive-forms', EBOOK_HTML_TRACKS);
+
+
 function trackById(id) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i]; return TRACKS[0]; }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1263,13 +1771,13 @@ var I18N = {
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
     toastLevelUp: 'เลเวลอัป! ระดับ {level} — {title}',
     markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว',
-    outputLabelRust: 'ผลลัพธ์ (println!)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
-    rustNote: 'โค้ด Rust จะถูกส่งไปคอมไพล์และรันที่ Rust Playground (play.rust-lang.org) จึงต้องต่ออินเทอร์เน็ตตอนกดรัน',
+    outputLabelRust: 'ผลลัพธ์ (stdout)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
     rustNetworkErr: 'ติดต่อ Rust Playground ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วกดรันใหม่อีกครั้ง',
     rustBusyErr: 'Rust Playground มีคนใช้เยอะหรือจำกัดความถี่ — รอสักครู่แล้วกดรันใหม่',
     rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
     compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
-    hintTitle: 'คำใบ้', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    hintTitle: 'คำใบ้', hintBtn: 'ขอคำใบ้ ({n}/{total})', hintsAllUsed: 'ใช้คำใบ้ครบแล้ว',
+    reviewBtn: 'ทบทวนข้อเก่า (สุ่ม)', sourceLabel: 'อ้างอิงเนื้อหาจาก', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
     nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: 'ผ่านแล้ว {done}/{total} ข้อ'
   },
   en: {
@@ -1284,13 +1792,13 @@ var I18N = {
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
     toastLevelUp: 'Level up! Level {level} — {title}',
     markReadBtn: 'Mark as Read',
-    outputLabelRust: 'Output (println!)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
-    rustNote: 'Rust code is sent to the Rust Playground (play.rust-lang.org) to compile and run, so you need an internet connection when you press Run.',
+    outputLabelRust: 'Output (stdout)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
     rustNetworkErr: 'Could not reach the Rust Playground — check your connection and run again.',
     rustBusyErr: 'The Rust Playground is busy or rate-limiting — wait a moment and run again.',
     rustTimeout: 'Waiting for the compiler took too long — run again.',
     compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
-    hintTitle: 'Hint', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
+    hintTitle: 'Hint', hintBtn: 'Get a hint ({n}/{total})', hintsAllUsed: 'All hints used',
+    reviewBtn: 'Review a past exercise (random)', sourceLabel: 'Content adapted from', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
     nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total} passed'
   }
 };
@@ -1359,6 +1867,16 @@ var BADGE_DEFS = [
   { id: 'track-js-events-forms', icon: '', th: 'นักฟอร์ม', en: 'Forms Master' },
   { id: 'track-js-async', icon: '⏳', th: 'เจ้าแห่ง Async', en: 'Async Master' },
   { id: 'track-js-localstorage', icon: '', th: 'นักเก็บข้อมูล', en: 'Storage Master' },
+  { id: 'track-js-operators', icon: '📘', th: 'ตัวดำเนินการ', en: 'Operators' },
+  { id: 'track-js-types', icon: '📘', th: 'ชนิดข้อมูล', en: 'Data Types' },
+  { id: 'track-js-switch-ternary', icon: '📘', th: 'switch & ternary', en: 'switch & ternary' },
+  { id: 'track-js-array-methods', icon: '📘', th: 'เมธอดอาร์เรย์', en: 'Array Methods' },
+  { id: 'track-js-special-values', icon: '📘', th: 'ค่าพิเศษ', en: 'Special Values' },
+  { id: 'track-js-scope-methods', icon: '📘', th: 'ขอบเขต & เมธอด', en: 'Scope & Methods' },
+  { id: 'track-html-lists-tables', icon: '🌐', th: 'ลิสต์ & ตาราง', en: 'Lists & Tables' },
+  { id: 'track-html-semantic', icon: '🌐', th: 'Semantic', en: 'Semantic HTML' },
+  { id: 'track-css-variables-selectors', icon: '🎨', th: 'CSS Variables', en: 'CSS Variables' },
+  { id: 'track-css-transitions', icon: '🎨', th: 'Transition', en: 'Transitions' },
   { id: 'track-rust-variables', icon: '🦀', th: 'Rust: ตัวแปร', en: 'Rust: Variables' },
   { id: 'track-rust-conditionals', icon: '🦀', th: 'Rust: เงื่อนไข', en: 'Rust: Conditionals' },
   { id: 'track-rust-loops', icon: '🦀', th: 'Rust: ลูป', en: 'Rust: Loops' },
@@ -1417,9 +1935,9 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
       streakCountEl = $('streakCount'), badgeRowEl = $('badgeRow'), toastWrap = $('toastWrap'),
       confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
-      resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'), rustNote = $('rustNote'),
+      resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'),
       rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
-      kbdHint = $('kbdHint');
+      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), sourceNote = $('sourceNote');
 
   var state = { trackId: TRACKS[0].id, itemIndex: 0, busy: false };
   var cm = null; /* CodeMirror instance ถ้าโหลดสำเร็จ — ไม่งั้น fallback ไปใช้ textarea ธรรมดา */
@@ -1439,7 +1957,6 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   codeTextarea.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runFromKeyboard(); }
   });
-  if (kbdHint) kbdHint.textContent = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || '') ? '⌘ + Enter' : 'Ctrl + Enter';
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
   function setCode(v) { if (cm) cm.setValue(v); else codeTextarea.value = v; }
@@ -1650,6 +2167,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     track.exercises.forEach(function (ex, i) { if (progress[progressKey(track.id, i + 1)]) passedNow++; });
     if (trackProgressText) trackProgressText.textContent = t('progressOf', { done: passedNow, total: track.exercises.length });
     if (trackProgressFill) trackProgressFill.style.width = Math.round((passedNow / track.exercises.length) * 100) + '%';
+    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'block' : 'none';
     itemList.innerHTML = '';
     var conceptBtn = document.createElement('button');
     conceptBtn.type = 'button';
@@ -1712,11 +2230,11 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     runBtn.textContent = runBtnLabel();
     outputLabel.setAttribute('data-i18n', isRust ? 'outputLabelRust' : 'outputLabel');
     outputLabel.textContent = t(isRust ? 'outputLabelRust' : 'outputLabel');
-    if (rustNote) rustNote.style.display = isRust ? 'block' : 'none';
     if (rustHint) { rustHint.style.display = 'none'; rustHint.textContent = ''; }
     if (langChipEl) langChipEl.textContent = kindLabel(track);
-    if (kbdHint) kbdHint.style.display = isReading ? 'none' : '';
     updateNextBtn();
+    renderHints();
+    renderSourceNote(track);
 
     var drafts = loadDrafts();
     var draftKey = progressKey(state.trackId, idx);
@@ -1735,6 +2253,68 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (isHtml) updateHtmlPreview();
     else if (isDom) updateDomPreviewIdle();
   }
+
+  /* คำใบ้ 3 ระดับ (ทางเลือก): exercise.hints = ['ทิศทาง', 'โครงโค้ด', 'เกือบเฉลย'] — กดทีละขั้น
+     ข้อที่ไม่มี hints จะไม่โชว์ปุ่ม จึงเติมทีละข้อได้เรื่อยๆ ไม่กระทบข้ออื่น (เก็บแค่ในหน้าจอ ไม่ลง localStorage) */
+  var hintsShown = {};
+  function renderHints() {
+    if (!hintBtn || !hintBox) return;
+    var track = trackById(state.trackId);
+    var ex = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+    var hints = (ex && track.kind !== 'reading' && ex.hints) || null;
+    hintBox.innerHTML = '';
+    if (!hints || !hints.length) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
+    var shown = hintsShown[progressKey(track.id, state.itemIndex)] || 0;
+    hintBtn.style.display = 'inline-flex';
+    hintBtn.disabled = shown >= hints.length;
+    hintBtn.textContent = shown >= hints.length ? t('hintsAllUsed') : t('hintBtn', { n: shown, total: hints.length });
+    for (var i = 0; i < shown; i++) {
+      var row = document.createElement('div');
+      row.className = 'cx-hint-item';
+      row.setAttribute('data-i18n-skip', ''); /* คำใบ้เป็นเนื้อหาบทเรียน (ไทยล้วน) */
+      row.textContent = (i + 1) + '. ' + hints[i];
+      hintBox.appendChild(row);
+    }
+    hintBox.style.display = shown ? 'block' : 'none';
+  }
+  if (hintBtn) hintBtn.addEventListener('click', function () {
+    var key = progressKey(state.trackId, state.itemIndex);
+    hintsShown[key] = (hintsShown[key] || 0) + 1;
+    renderHints();
+  });
+
+  /* บรรทัดอ้างอิงแหล่งที่มา (ตามเงื่อนไข CC BY): track.source = { name, url, license } — ไม่มี = ซ่อน */
+  function renderSourceNote(track) {
+    if (!sourceNote) return;
+    var src = track.source;
+    sourceNote.innerHTML = '';
+    if (!src) { sourceNote.style.display = 'none'; return; }
+    sourceNote.appendChild(document.createTextNode(t('sourceLabel') + ': '));
+    var link = document.createElement('a');
+    link.textContent = src.name;
+    if (src.url) { link.href = src.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+    sourceNote.appendChild(link);
+    if (src.license) sourceNote.appendChild(document.createTextNode(' (' + src.license + ')'));
+    sourceNote.style.display = 'block';
+  }
+
+  /* ทบทวนข้อเก่า: สุ่มข้อที่เคยผ่านแล้ว (ไม่นับแทร็ก reading) — ผ่านซ้ำไม่ให้ XP ซ้ำอยู่แล้ว */
+  function passedExercises() {
+    var progress = loadProgress(), list = [];
+    TRACKS.forEach(function (tr) {
+      if (tr.kind === 'reading') return;
+      tr.exercises.forEach(function (ex, i) { if (progress[progressKey(tr.id, i + 1)]) list.push({ trackId: tr.id, idx: i + 1 }); });
+    });
+    return list;
+  }
+  if (reviewBtn) reviewBtn.addEventListener('click', function () {
+    var list = passedExercises().filter(function (p) { return !(p.trackId === state.trackId && p.idx === state.itemIndex); });
+    if (!list.length) list = passedExercises();
+    if (!list.length) return;
+    var pick = list[Math.floor(Math.random() * list.length)];
+    selectTrack(pick.trackId);
+    selectItem(pick.idx);
+  });
 
   /* ปุ่ม "ข้อต่อไป/แทร็กถัดไป" โผล่เมื่อข้อปัจจุบันผ่านแล้ว — ไม่ต้องกลับไปหาในรายการด้านข้าง */
   function updateNextBtn() {
