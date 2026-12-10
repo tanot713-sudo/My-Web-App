@@ -34,7 +34,9 @@
 /* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/crumb/สลับภาษา มาจาก theme.css (data-layout="reader") */
 .cx-page{max-width:1240px;--cx-mono:'JetBrains Mono',var(--ome-font-mono);
   /* เจ้าของขอ: เส้นตกแต่ง (กรอบการ์ด/แผง/เส้นคั่น) ของหน้านี้อ่อนลง — ขอบช่องกรอก (--ome-border-strong) ไม่แตะ */
-  --ome-border:color-mix(in srgb,var(--ome-line) 55%,transparent)}
+  --ome-border:color-mix(in srgb,var(--ome-line) 55%,transparent);
+  /* เจ้าของขอ: ตัวอักษรของหน้านี้ใหญ่ขึ้น (ป้าย/ปุ่ม/ผลตรวจ/คอนโซล) — เฉพาะหน้า coding */
+  --ome-fs-xs:14px;--ome-fs-sm:15px;--ome-fs-base:16px;--ome-fs-lg:20px;--cx-code-fs:15px}
 .crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
 .crumb-row .crumb{margin-bottom:0}
 .cx-page .page-head{margin-bottom:var(--ome-sp-4)}
@@ -98,10 +100,10 @@
 /* ── เฉพาะหน้านี้ ── */
 .cx-instructions{white-space:pre-line}
 .cx-editor-wrap .CodeMirror{border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);overflow:hidden}
-.cx-editor-wrap .CodeMirror{height:auto;min-height:140px;font-family:var(--ome-font-mono);font-size:13.5px;background:var(--ome-surface-1);color:var(--ome-text-1)}
+.cx-editor-wrap .CodeMirror{height:auto;min-height:140px;font-family:var(--ome-font-mono);font-size:var(--cx-code-fs);background:var(--ome-surface-1);color:var(--ome-text-1)}
 .cx-editor-wrap .CodeMirror-scroll{min-height:140px;max-height:420px}
 .cx-editor-wrap .CodeMirror-gutters{background:var(--ome-surface-2);border-color:var(--ome-border)}
-#codeTextarea{min-height:140px;resize:vertical;font-family:var(--ome-font-mono);font-size:13.5px;padding:12px}
+#codeTextarea{min-height:140px;resize:vertical;font-family:var(--ome-font-mono);font-size:max(16px,var(--cx-code-fs));padding:12px}
 .cx-output-label{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
 .cx-output-panel{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px 14px;min-height:60px;font-family:var(--ome-font-mono);
   font-size:var(--ome-fs-sm);line-height:1.7}
