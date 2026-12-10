@@ -32,7 +32,9 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/rust/rust.min.js"></script>
 <style>
 /* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/crumb/สลับภาษา มาจาก theme.css (data-layout="reader") */
-.cx-page{max-width:1240px;--cx-mono:'JetBrains Mono',var(--ome-font-mono)}
+.cx-page{max-width:1240px;--cx-mono:'JetBrains Mono',var(--ome-font-mono);
+  /* เจ้าของขอ: เส้นตกแต่ง (กรอบการ์ด/แผง/เส้นคั่น) ของหน้านี้อ่อนลง — ขอบช่องกรอก (--ome-border-strong) ไม่แตะ */
+  --ome-border:color-mix(in srgb,var(--ome-line) 55%,transparent)}
 .crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
 .crumb-row .crumb{margin-bottom:0}
 .cx-page .page-head{margin-bottom:var(--ome-sp-4)}
@@ -160,7 +162,6 @@
 .cx-track-progress .cx-xp-track{width:88px;background:var(--ome-border)}
 .cx-track-progress-text{font-family:var(--cx-mono);font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cx-item-nav{display:flex;align-items:center;gap:var(--ome-sp-2);margin-left:auto;flex:0 1 400px;min-width:0}
-.cx-item-nav .select{flex:1;min-width:0}
 @media(max-width:700px){.cx-item-nav{flex:1 1 100%;margin-left:0}}
 .cx-work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--ome-sp-4);align-items:start}
 .cx-work.solo{grid-template-columns:minmax(0,1fr)}
@@ -191,7 +192,6 @@ html[data-bg] :is(.cx-panel,.cx-bar) .btn.ghost{background:transparent;-webkit-b
 .cx-result-banner{margin-top:0;border-radius:12px}
 .cx-hint-box{margin-top:0}
 /* ── ลดเส้น: หัวแผงไม่มีแถบเทา · ผลตรวจเป็นบรรทัดเรียบ · ข้อความผลอยู่แถวเดียวกับปุ่มรัน ── */
-.cx-panel{border-color:color-mix(in srgb,var(--ome-border) 70%,transparent)}
 .cx-panel-head{background:transparent;border-bottom:0;min-height:40px;padding:6px 6px 0 16px}
 .cx-editor-wrap .CodeMirror{background:transparent}
 .cx-editor-wrap .CodeMirror-gutters{background:transparent;border-right:0}
@@ -201,7 +201,7 @@ html[data-bg] :is(.cx-panel,.cx-bar) .btn.ghost{background:transparent;-webkit-b
 .cx-result-banner{flex:1 1 220px;margin:0;padding:8px 14px;border-radius:var(--ome-radius-pill);font-size:var(--ome-fs-sm)}
 #testsList{padding:4px 16px 12px}
 .cx-test-row,.cx-test-row.pass,.cx-test-row.fail{background:transparent;padding:6px 0;margin:0;border-radius:0}
-.cx-test-row+.cx-test-row{border-top:1px solid color-mix(in srgb,var(--ome-border) 70%,transparent)}
+.cx-test-row+.cx-test-row{border-top:1px solid var(--ome-border)}
 .cx-test-row.pass .ome-icon{color:var(--ome-ok-ink)}
 .cx-test-row.fail .ome-icon{color:var(--ome-err-ink)}
 .cx-test-row.pass,.cx-test-row.fail{color:var(--ome-text-1)}
@@ -209,7 +209,14 @@ html[data-bg] :is(.cx-panel,.cx-bar) .btn.ghost{background:transparent;-webkit-b
 .cx-test-diff dt{color:var(--ome-text-2);font-weight:600}
 /* แถบบน: ปุ่มไม่มีกรอบ · ช่องเลือกข้อพื้นอ่อนทรงแคปซูล */
 .cx-bar .cx-track-menu-toggle{font-weight:600;color:var(--ome-text-1)}
-.cx-item-nav .select{background-color:var(--ome-surface-2);border-radius:var(--ome-radius-pill);padding-inline:16px 36px}
+.cx-item-menu{position:relative;flex:1;min-width:0}
+.cx-item-menu-btn{width:100%;justify-content:space-between;gap:8px;font-weight:600;color:var(--ome-text-1)}
+.cx-item-menu-btn #itemMenuLabel{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-item-menu-btn .ome-icon{flex-shrink:0;transition:transform var(--ome-dur-2) var(--ome-ease)}
+.cx-item-menu-btn.open .ome-icon{transform:rotate(180deg)}
+.cx-item-menu-panel{left:auto;right:0;width:max(100%,280px)}
+.cx-item-menu-panel .ome-icon{color:var(--ome-ok-ink);flex-shrink:0}
+@media(max-width:700px){.cx-item-menu-panel{left:0;right:auto;width:100%}}
 .cx-bar .btn.ghost.icon{border-radius:var(--ome-radius-pill)}
 /* ปุ่มรองข้างปุ่มรัน (คำใบ้/รัน หลังผ่านแล้ว): พื้นอ่อน ไม่มีกรอบ — ปุ่มหลักเหลือสีเต็มปุ่มเดียว */
 .cx-toolbar .btn:not(.primary):not(.ghost){background:var(--ome-surface-2);border-color:transparent}
@@ -254,7 +261,10 @@ html[data-bg] :is(.cx-panel,.cx-bar) .btn.ghost{background:transparent;-webkit-b
   <button class="btn ghost sm" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า (สุ่ม)</button>
   <div class="cx-item-nav" id="itemNav">
     <button class="btn ghost icon" id="prevItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
-    <select class="select" id="itemSelect" data-i18n-skip></select>
+    <div class="cx-item-menu">
+      <button class="btn ghost cx-item-menu-btn" id="itemMenuBtn" type="button" aria-haspopup="true" aria-expanded="false"><span id="itemMenuLabel" data-i18n-skip></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></button>
+      <div class="cx-track-menu-panel cx-item-menu-panel" id="itemMenuPanel" role="menu" data-i18n-skip></div>
+    </div>
     <button class="btn ghost icon" id="nextItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button>
   </div>
 </div>

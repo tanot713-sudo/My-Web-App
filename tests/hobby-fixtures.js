@@ -63,7 +63,7 @@ const pickTrack = (h, idx) => async (p) => {
   await h.settle(p, 250);
 };
 const pickItem = (h, j) => async (p) => {
-  await p.evaluate((i) => { const s = document.getElementById('itemSelect'); if (s && s.options[i]) { s.value = String(i); s.dispatchEvent(new Event('change')); } }, j);
+  await p.evaluate((i) => { const b = document.querySelector('#itemMenuPanel [data-item="' + i + '"]'); if (b) b.click(); }, j);
   await h.settle(p, 250);
 };
 
