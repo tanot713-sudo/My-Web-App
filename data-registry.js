@@ -49,6 +49,8 @@
     { key: 'tanot:media:log', kind: 'cache' }, // บันทึกปัญหาเสียง/OCR ของเครื่องนี้ (media-core.js, แสดงที่ data.html) — ข้อมูลวินิจฉัยเฉพาะเครื่อง ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:ocrengine', kind: 'local' },
     { key: 'tanot:coding:extra', kind: 'cache' }, // แทร็กเสริมจาก /api/content (R2) ที่จำไว้ให้เปิดออฟไลน์ได้ — โหลดใหม่ได้เสมอ ไม่ซิงก์/ไม่สำรอง
+    { key: 'tanot:coding:tries', kind: 'local' }, // นับรันไม่ผ่าน/เปิดเฉลยต่อข้อ {'<แทร็ก>::<ข้อ>': {f, s}} — ตัดสินปุ่มดูเฉลยกับ XP ครึ่งเดียว (ต่อเครื่อง)
+    { key: 'tanot:coding:cards', kind: 'sync', mode: 'list', idField: 'id' }, // การ์ดทบทวนข้อที่เคยทำไม่ผ่านของหน้า coding (review.html)
     { key: 'tanot:coding:ui', kind: 'local' }, // ข้อที่เปิดล่าสุดของหน้า coding {v:1, track, item} — เปิดหน้าใหม่กลับมาที่เดิม (ต่อเครื่อง)
     { key: 'tanot:ocr:paddle', kind: 'local' }, // ตัวเลือก "อ่านแบบใหม่ (ทดลอง)" = PaddleOCR ในเบราว์เซอร์ ('1'|'0') ของ extract-text / doc-check-file
     { key: 'tanot:ocr:gpubad', kind: 'cache' }, // เวลาที่ WebGPU ของอ่านแบบใหม่ (PaddleOCR) ล้มล่าสุดบนเครื่องนี้ (file-reader.js) — ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย

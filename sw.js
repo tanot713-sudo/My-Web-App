@@ -203,6 +203,8 @@ const PRECACHE = [
   './typing.js',
   './coding.html',
   './coding.js',
+  './coding-solutions.js',
+  './py-runner-worker.js',
   './code-runner-worker.js',
   './dom-runner-worker.js',
   './music.html',

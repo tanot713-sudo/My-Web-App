@@ -111,7 +111,7 @@ const credits = read('credits.html').toLowerCase();
 // ช่องโหว่เดิมที่มีอยู่ก่อนเพิ่มตัวตรวจ — รอเจ้าของเติมใน credits.html แล้วค่อยลบออกจากลิสต์นี้ (ห้ามเพิ่มรายการใหม่ที่นี่)
 const CREDITS_BASELINE = new Set([
   'onnxruntime-web', 'opencascade.js',
-  'codemirror', 'hanzi-writer', '@k1low/hanzi-writer-data-jp', 'frappe-gantt', 'pyodide', 'luckyexcel', 'planegcs',
+  'hanzi-writer', '@k1low/hanzi-writer-data-jp', 'frappe-gantt', 'luckyexcel', 'planegcs',
 ]);
 const used = new Set();
 for (const f of tracked.filter((f) => /^[^/]+\.(html|js|jsx)$/.test(f) && !/\.compiled\.js$/.test(f))) {

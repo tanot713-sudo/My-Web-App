@@ -123,6 +123,8 @@ function coding(h) {
   const states = lessonStates(h, [0, 6, 11, 19], () => [0, 1, 2]);
   states.push(['run-js', async (p) => { await pickTrack(h, 0)(p); await pickItem(h, 1)(p); await h.dom(p, '#runBtn'); await h.settle(p, 900); }]);
   states.push(['run-html', async (p) => { await pickTrack(h, 6)(p); await pickItem(h, 1)(p); await h.dom(p, '#runBtn'); await h.settle(p, 900); }]);
+  /* รันไม่ผ่าน 3 ครั้ง → ปุ่ม "ดูเฉลย" โผล่ข้างแถวปุ่ม */
+  states.push(['solution-btn', async (p) => { await pickTrack(h, 0)(p); await pickItem(h, 1)(p); for (let i = 0; i < 3; i++) { await h.dom(p, '#runBtn'); await h.settle(p, 500); } }]);
   return {
     page: 'coding.html', overlay: '#trackMenuPanel.open', states,
     seed: { 'tanot:coding:progress': codingProgress(), 'tanot:coding:xp': '1450', 'tanot:coding:streak': { count: 9, lastDate: '2026-10-03' } },
