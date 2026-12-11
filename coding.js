@@ -1578,12 +1578,12 @@ var I18N = {
     expectedLabel: 'ควรได้', gotLabel: 'ได้', noLogs: '(ไม่มีผลลัพธ์)',
     prevItem: 'ข้อก่อนหน้า', nextItem: 'ข้อถัดไป', pickItem: 'เลือกข้อ',
     symbolBar: 'แทรกสัญลักษณ์', tabKey: 'ย่อหน้า (Tab)',
-    exerciseTitle: 'แบบฝึกหัด {n}', tryExample: 'ลองรันตัวอย่างนี้ดูได้เลย แล้วลองแก้โค้ดเล่นดู',
+    exerciseTitle: 'แบบฝึกหัด {n}',
     openFullBtn: 'เปิดดูเต็มจอ',
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
     toastLevelUp: 'เลเวลอัป! ระดับ {level} — {title}',
     markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว',
-    outputLabelRust: 'ผลลัพธ์ (stdout)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
+    outputLabelRust: 'ผลลัพธ์ (println!)', outputLabelPy: 'ผลลัพธ์ (print)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
     rustNetworkErr: 'ติดต่อ Rust Playground ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วกดรันใหม่อีกครั้ง',
     rustBusyErr: 'Rust Playground มีคนใช้เยอะหรือจำกัดความถี่ — รอสักครู่แล้วกดรันใหม่',
     rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
@@ -1607,12 +1607,12 @@ var I18N = {
     expectedLabel: 'Expected', gotLabel: 'Got', noLogs: '(no output)',
     prevItem: 'Previous', nextItem: 'Next', pickItem: 'Choose an item',
     symbolBar: 'Insert a symbol', tabKey: 'Indent (Tab)',
-    exerciseTitle: 'Exercise {n}', tryExample: 'Try running this example, then experiment with the code.',
+    exerciseTitle: 'Exercise {n}',
     openFullBtn: 'Open Fullscreen',
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
     toastLevelUp: 'Level up! Level {level} — {title}',
     markReadBtn: 'Mark as Read',
-    outputLabelRust: 'Output (stdout)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
+    outputLabelRust: 'Output (println!)', outputLabelPy: 'Output (print)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
     rustNetworkErr: 'Could not reach the Rust Playground — check your connection and run again.',
     rustBusyErr: 'The Rust Playground is busy or rate-limiting — wait a moment and run again.',
     rustTimeout: 'Waiting for the compiler took too long — run again.',
@@ -1839,7 +1839,13 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
   /* แถบสัญลักษณ์ (จอสัมผัส — CSS ซ่อนบนเครื่องที่มีเมาส์): แป้นมือถือต้องสลับหน้าหาวงเล็บ/เครื่องหมาย
      pointerdown + preventDefault = ตัวแก้ไม่เสียโฟกัส แป้นพิมพ์ไม่หุบ */
-  var SYMBOLS = ['TAB', '(', ')', '{', '}', '[', ']', ';', '"', "'", '`', '=', '<', '>', '/', '.', ',', ':', '+', '-', '!', '&', '|', '$'];
+  var SYMBOL_SETS = {
+    js: ['TAB', '(', ')', '{', '}', '[', ']', ';', '"', "'", '`', '=', '>', '.', ',', ':', '+', '-', '!', '&', '|', '$'],
+    html: ['TAB', '<', '>', '/', '=', '"', "'", ':', ';', '#', '.', '-', '%', '(', ')', '{', '}', ',', '@'],
+    rust: ['TAB', '&', ':', ';', '!', '{', '}', '(', ')', '[', ']', '<', '>', '"', "'", '=', '.', ',', '_', '-', '+', '*'],
+    python: ['TAB', ':', '"', "'", '=', '#', '_', '(', ')', '[', ']', '{', '}', '.', ',', '+', '-', '*', '/', '%', '!', '<', '>']
+  };
+  function symbolSetFor(kind) { return SYMBOL_SETS[kind === 'dom' ? 'js' : kind] || SYMBOL_SETS.js; }
   function insertText(txt) {
     if (cm) { cm.replaceSelection(txt); cm.focus(); return; }
     var a = codeTextarea.selectionStart, b = codeTextarea.selectionEnd;
@@ -1847,8 +1853,12 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     codeTextarea.focus();
     saveDraft(state.trackId, state.itemIndex, getCode());
   }
-  if (symbolBar) {
-    SYMBOLS.forEach(function (sym) {
+  var symbolKind = null;
+  function buildSymbols(kind) {
+    if (!symbolBar || kind === symbolKind) return;
+    symbolKind = kind;
+    symbolBar.textContent = '';
+    symbolSetFor(kind).forEach(function (sym) {
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'btn sm cx-sym';
@@ -1860,12 +1870,68 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       });
       symbolBar.appendChild(b);
     });
+    labelSymbolBar();
   }
   function labelSymbolBar() {
     if (!symbolBar) return;
     symbolBar.setAttribute('aria-label', t('symbolBar'));
     var tab = symbolBar.querySelector('[data-tab]');
     if (tab) tab.setAttribute('aria-label', t('tabKey'));
+  }
+
+
+  /* ตัวแสดงคำอธิบาย/โจทย์: ชื่อโค้ดในข้อความ → <code>, ข้อความตัดที่ " — " เป็นย่อหน้านำ + รายการ (เฉพาะคำอธิบาย) ·
+     ทำที่ตัวแสดงผลอย่างเดียว จึงใช้กับแทร็กเสริมจาก R2 ได้เหมือนกัน (textContent/createElement ล้วน ไม่แทรก HTML ดิบ) */
+  var CODE_WORDS = /^(let|const|var|if|else|elif|for|while|loop|function|def|return|fn|mut|match|struct|impl|break|continue|async|await|print|println|vec|String|bool|i32|f64|true|false|null|range|len|sum|append|push|class|import|display|flex|grid|gap|center|required|submit|click|value|textContent|innerHTML|classList|self)$/;
+  var CODE_RE = new RegExp([
+    '`[^`\\n]+`',
+    '[fr]?"[^"\\n]*"',
+    '</?[A-Za-z][^>\\s]*>',
+    '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*!?\\([^()\\n]*\\)',
+    '\\.[A-Za-z_$][\\w$]*(?:\\([^()\\n]*\\))?',
+    '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+',
+    '[A-Za-z_$][\\w$]*\\[[^\\]\\n]*\\]',
+    '[A-Za-z_-]+="[^"]*"',
+    '(?:===|!==|>=|<=|\\+=|\\.\\.=?|->|&mut|&)(?=[\\s,)]|$)',
+    '[{\\[(]\\s?[}\\])]',
+    '@media\\b|[A-Za-z][\\w-]*:\\s?[\\w#.%-]+;?(?=[\\s,)—]|$)',
+    '[A-Za-z_$][\\w$]*(?:/[A-Za-z_$][\\w$]*)+',
+    '\\b[a-z]+(?:-[a-z]+)+\\b',
+    '\\b[A-Za-z_$][\\w$]*\\b'
+  ].join('|'), 'g');
+  function appendWithCode(parent, text) {
+    var last = 0, m;
+    CODE_RE.lastIndex = 0;
+    while ((m = CODE_RE.exec(text))) {
+      var tok = m[0];
+      if (/^[A-Za-z_$][\w$]*$/.test(tok) && !CODE_WORDS.test(tok)) continue;
+      if (tok === 'real-time') continue; /* คำอังกฤษทั่วไป (HTML, Flexbox, Promise) ไม่ใช่โค้ด */
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var c = document.createElement('code');
+      c.textContent = tok.charAt(0) === '`' ? tok.slice(1, -1) : tok;
+      parent.appendChild(c);
+      last = m.index + tok.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function renderExplain(box, text, kind, split) {
+    box.textContent = '';
+    text = String(text == null ? '' : text);
+    if (kind === 'reading') { box.textContent = text; return; }
+    if (!split) {
+      var p0 = document.createElement('p'); appendWithCode(p0, text); box.appendChild(p0); return;
+    }
+    var parts = text.split(/\s+—\s+|\s{2,}/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var lead = document.createElement('p'); lead.className = 'cx-lead';
+    appendWithCode(lead, parts[0] || '');
+    box.appendChild(lead);
+    var rest = parts.slice(1);
+    if (rest.length === 1) { var p1 = document.createElement('p'); appendWithCode(p1, rest[0]); box.appendChild(p1); }
+    else if (rest.length > 1) {
+      var ul = document.createElement('ul'); ul.className = 'cx-points';
+      rest.forEach(function (r) { var li = document.createElement('li'); appendWithCode(li, r); ul.appendChild(li); });
+      box.appendChild(ul);
+    }
   }
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
@@ -2167,8 +2233,10 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (cxWork) cxWork.classList.toggle('solo', isReading); /* reading ไม่มีตัวแก้ → โจทย์เต็มความกว้าง */
     if (editorWrapEl) editorWrapEl.style.display = isReading ? 'none' : 'block'; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
     runBtn.textContent = runBtnLabel();
-    outputLabel.setAttribute('data-i18n', isRust ? 'outputLabelRust' : 'outputLabel');
-    outputLabel.textContent = t(isRust ? 'outputLabelRust' : 'outputLabel');
+    var outKey = isRust ? 'outputLabelRust' : (isPy ? 'outputLabelPy' : 'outputLabel');
+    outputLabel.setAttribute('data-i18n', outKey);
+    outputLabel.textContent = t(outKey);
+    buildSymbols(track.kind);
     if (rustHint) { rustHint.style.display = 'none'; rustHint.textContent = ''; }
     if (langChipEl) langChipEl.textContent = kindLabel(track);
     updateNextBtn();
@@ -2180,13 +2248,13 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
     if (idx === 0) {
       itemHeading.textContent = t('conceptLabel');
-      instructionsBox.textContent = track.concept.explain + (isReading ? '' : ('\n\n' + t('tryExample')));
+      renderExplain(instructionsBox, track.concept.explain, track.kind, true);
       setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : track.concept.example));
     } else {
       var ex = track.exercises[idx - 1];
       itemHeading.textContent = t('exerciseTitle', { n: idx }) + ': ';
       var exTitle = document.createElement('span'); exTitle.setAttribute('data-i18n-skip', ''); exTitle.textContent = ex.title; itemHeading.appendChild(exTitle);
-      instructionsBox.textContent = isReading ? ex.content : ex.instructions;
+      if (isReading) instructionsBox.textContent = ex.content; else renderExplain(instructionsBox, ex.instructions, track.kind, false);
       setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : ex.starter));
     }
     if (isHtml) updateHtmlPreview();
