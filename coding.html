@@ -99,7 +99,13 @@
 .cx-result-banner.fail{background:var(--ome-warn-soft);color:var(--ome-warn-ink)}
 
 /* ── เฉพาะหน้านี้ ── */
-.cx-instructions{white-space:pre-line}
+.cx-instructions{max-width:68ch;line-height:1.85}
+.cx-instructions p{white-space:pre-line}
+.cx-instructions p+p,.cx-instructions p+ul{margin-top:var(--ome-sp-3)}
+.cx-instructions .cx-lead{color:var(--ome-text-1)}
+.cx-instructions .cx-points{margin:var(--ome-sp-3) 0 0;padding-left:1.3em;display:flex;flex-direction:column;gap:var(--ome-sp-2)}
+.cx-instructions .cx-points li::marker{color:var(--ome-accent-strong)}
+.cx-instructions code{font-family:var(--ome-font-mono);font-size:.9em;line-height:1.4;padding:1px 6px;border-radius:var(--ome-radius-sm);background:var(--ome-surface-2);color:var(--ome-text-1);border:1px solid var(--ome-border);overflow-wrap:anywhere}
 .cx-editor-wrap .CodeMirror{border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);overflow:hidden}
 .cx-editor-wrap .CodeMirror{height:auto;min-height:140px;font-family:var(--ome-font-mono);font-size:var(--cx-code-fs);background:var(--ome-surface-1);color:var(--ome-text-1)}
 .cx-editor-wrap .CodeMirror-scroll{min-height:140px;max-height:420px}
@@ -122,6 +128,7 @@
 /* แถบสัญลักษณ์: เฉพาะจอสัมผัส (แป้นมือถือหาวงเล็บยาก) */
 .cx-symbar{display:none;gap:var(--ome-sp-2);overflow-x:auto;padding:8px 0 2px;scrollbar-width:thin;overscroll-behavior-x:contain}
 @media (pointer:coarse){.cx-symbar{display:flex}}
+@media (pointer:coarse) and (max-width:700px){.cx-symbar{margin-right:calc(var(--ome-fab-space,0px) + 4px)}}
 .cx-sym{flex:0 0 auto;min-width:40px;font-family:var(--ome-font-mono);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .cx-test-row.pass{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
 .cx-test-row.fail{background:var(--ome-err-soft);color:var(--ome-err-ink)}
