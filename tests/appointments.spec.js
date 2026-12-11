@@ -127,6 +127,146 @@ test.describe('appt-calc.js (known-answer)', () => {
   });
 });
 
+/* ── นำเข้า .ics (ics-calc.js) — ไฟล์แต่งเองในเทสต์ ── */
+const ICS = require(path.join(__dirname, '..', 'ics-calc.js'));
+const cal = (...ev) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//test//EN', ...ev.map((e) => 'BEGIN:VEVENT\r\n' + (Array.isArray(e) ? e.join('\r\n') : e) + '\r\nEND:VEVENT'), 'END:VCALENDAR', ''].join('\r\n');
+const one = (lines) => ICS.parse(cal(lines), NOW);
+
+test.describe('ics-calc.js (known-answer)', () => {
+  test('เวลา: UTC (Z) → ไทย · TZID Asia/Bangkok · TZID อื่น (New_York) · floating/TZID ไม่รู้จัก = เวลาไทย · ทั้งวัน', () => {
+    let r = one(['UID:a1', 'SUMMARY:UTC', 'DTSTART:20261215T020000Z', 'DTEND:20261215T033000Z']);
+    expect(r.items[0].row).toMatchObject({ title: 'UTC', date: '2026-12-15', start: '09:00', end: '10:30', repeat: '' });
+    r = one(['UID:a2', 'SUMMARY:BKK', 'DTSTART;TZID=Asia/Bangkok:20261215T140000', 'DTEND;TZID=Asia/Bangkok:20261215T150000']);
+    expect(r.items[0].row).toMatchObject({ date: '2026-12-15', start: '14:00', end: '15:00' });
+    r = one(['UID:a3', 'SUMMARY:NY', 'DTSTART;TZID=America/New_York:20261215T090000']); // EST = UTC-5 → 21:00 ไทย
+    expect(r.items[0].row).toMatchObject({ date: '2026-12-15', start: '21:00', end: '' });
+    r = one(['UID:a4', 'SUMMARY:NY late', 'DTSTART;TZID=America/New_York:20261215T200000']); // → 08:00 ไทยวันถัดไป
+    expect(r.items[0].row).toMatchObject({ date: '2026-12-16', start: '08:00' });
+    r = one(['UID:a5', 'SUMMARY:float', 'DTSTART:20261215T093000']);
+    expect(r.items[0].row).toMatchObject({ date: '2026-12-15', start: '09:30' });
+    r = one(['UID:a6', 'SUMMARY:win', 'DTSTART;TZID=SE Asia Standard Time:20261215T093000']);
+    expect(r.items[0].row).toMatchObject({ date: '2026-12-15', start: '09:30' });
+    r = one(['UID:a7', 'SUMMARY:allday', 'DTSTART;VALUE=DATE:20261215', 'DTEND;VALUE=DATE:20261216']);
+    expect(r.items[0]).toMatchObject({ multi: false, row: { date: '2026-12-15', start: '', end: '' } });
+  });
+
+  test('DURATION · ข้ามวัน/หลายวัน = เก็บวันเริ่ม ตัดเวลาจบ + multi', () => {
+    let r = one(['UID:d1', 'SUMMARY:dur', 'DTSTART:20261215T020000Z', 'DURATION:PT1H30M']);
+    expect(r.items[0].row).toMatchObject({ start: '09:00', end: '10:30' });
+    r = one(['UID:d2', 'SUMMARY:night', 'DTSTART;TZID=Asia/Bangkok:20261215T220000', 'DTEND;TZID=Asia/Bangkok:20261216T020000']);
+    expect(r.items[0]).toMatchObject({ multi: true, row: { date: '2026-12-15', start: '22:00', end: '' } });
+    r = one(['UID:d3', 'SUMMARY:trip', 'DTSTART;VALUE=DATE:20261220', 'DTEND;VALUE=DATE:20261223']);
+    expect(r.items[0]).toMatchObject({ multi: true, row: { date: '2026-12-20', start: '' } });
+    r = one(['UID:d4', 'SUMMARY:p3d', 'DTSTART;VALUE=DATE:20261220', 'DURATION:P3D']);
+    expect(r.items[0].multi).toBe(true);
+  });
+
+  test('ข้อความ: unfold บรรทัด · escape · LOCATION/DESCRIPTION · VALARM ที่ซ้อนไม่ปนเข้ามา · BOM', () => {
+    const txt = '\uFEFF' + cal([
+      'UID:t1', 'SUMMARY:ประชุม\\, ทีม\;A', 'LOCATION:ห้อง 3\\nชั้น 2', 'DESCRIPTION:บรรทัดหนึ่ง\\n',
+      ' ต่อบรรทัด\\\\x', 'DTSTART:20261215T020000Z',
+      'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:เตือนปลอม\r\nTRIGGER:-PT15M\r\nEND:VALARM'
+    ]);
+    const r = ICS.parse(txt, NOW);
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0].row).toMatchObject({ title: 'ประชุม, ทีม;A', place: 'ห้อง 3 ชั้น 2', remind: '' });
+    expect(r.items[0].row.note).toBe('บรรทัดหนึ่ง\nต่อบรรทัด\\x');
+  });
+
+  test('ข้าม: CANCELLED · ที่จบแล้ว · ไม่มี DTSTART/ไม่มีชื่อ · ไฟล์ไม่ใช่ .ics / ใหญ่เกิน', () => {
+    const r = ICS.parse(cal(
+      ['UID:c1', 'SUMMARY:x', 'STATUS:CANCELLED', 'DTSTART:20261215T020000Z'],
+      ['UID:c2', 'SUMMARY:past', 'DTSTART:20261201T020000Z'],
+      ['UID:c3', 'SUMMARY:nodate'],
+      ['UID:c4', 'DTSTART:20261215T020000Z'],
+      ['UID:c5', 'SUMMARY:ok', 'DTSTART:20261215T020000Z'],
+      ['UID:c6', 'SUMMARY:today later', 'DTSTART;TZID=Asia/Bangkok:20261211T150000'],
+      ['UID:c7', 'SUMMARY:today gone', 'DTSTART;TZID=Asia/Bangkok:20261211T080000', 'DTEND;TZID=Asia/Bangkok:20261211T090000']
+    ), NOW);
+    expect(r.items.map((i) => i.row.title)).toEqual(['ok', 'today later']);
+    expect(r.skipped).toMatchObject({ cancelled: 1, past: 2, invalid: 2 });
+    expect(ICS.parse('hello', NOW).error).toBe('notIcs');
+    expect(ICS.parse('', NOW).error).toBe('notIcs');
+    expect(ICS.parse('BEGIN:VCALENDAR' + 'x'.repeat(2 * 1024 * 1024 + 1), NOW).error).toBe('size');
+    expect(ICS.parse(null, NOW).error).toBe('size');
+  });
+
+  test('RRULE ธรรมดา → นัดซ้ำ 1 แถว (weekly/monthly/yearly · BYDAY/BYMONTHDAY ตรงวันเริ่ม)', () => {
+    const rep = (rule, start = 'DTSTART;TZID=Asia/Bangkok:20261204T090000') => one(['UID:r-' + rule, 'SUMMARY:r', start, 'RRULE:' + rule]).items;
+    expect(rep('FREQ=WEEKLY')[0].row).toMatchObject({ repeat: 'weekly', date: '2026-12-04' });
+    expect(rep('FREQ=WEEKLY;BYDAY=FR')[0].row.repeat).toBe('weekly');
+    expect(rep('FREQ=MONTHLY')[0].row.repeat).toBe('monthly');
+    expect(rep('FREQ=MONTHLY;BYMONTHDAY=4')[0].row.repeat).toBe('monthly');
+    expect(rep('FREQ=YEARLY')[0].row.repeat).toBe('yearly');
+    expect(rep('FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=4')[0].row.repeat).toBe('yearly');
+    expect(rep('FREQ=WEEKLY')[0].expanded).toBe(false);
+    // เริ่มในอดีตไกลๆ ก็ยังเป็น 1 แถว (nextOcc หารอบถัดไปเอง)
+    expect(rep('FREQ=WEEKLY', 'DTSTART;TZID=Asia/Bangkok:20200103T090000').length).toBe(1);
+  });
+
+  test('RRULE ที่ไม่ map ตรง → แตกเป็นนัดเดี่ยวตั้งแต่วันนี้ ≤ 90 วัน ≤ 30 แถว · id ตายตัวต่อวัน', () => {
+    const run = (rule, extra = []) => one(['UID:x-' + rule, 'SUMMARY:x', 'DTSTART;TZID=Asia/Bangkok:20261204T090000', 'RRULE:' + rule, ...extra]).items.map((i) => i.row.date);
+    expect(run('FREQ=DAILY;COUNT=10')).toEqual(['2026-12-12', '2026-12-13']); // 4–13 ธ.ค. นับ COUNT จากวันเริ่ม · 11 ธ.ค. 09:00 ผ่านแล้ว
+    expect(run('FREQ=WEEKLY;INTERVAL=2').slice(0, 3)).toEqual(['2026-12-18', '2027-01-01', '2027-01-15']); // 4 ธ.ค., 18 ธ.ค. ...
+    expect(run('FREQ=WEEKLY;BYDAY=MO,WE,FR').slice(0, 4)).toEqual(['2026-12-14', '2026-12-16', '2026-12-18', '2026-12-21']); // วันนี้ 09:00 ผ่านแล้ว
+    expect(run('FREQ=WEEKLY;UNTIL=20261220T000000Z')).toEqual(['2026-12-18']);
+    expect(run('FREQ=MONTHLY;BYDAY=2TU')).toEqual(['2026-12-08'].filter(() => false).concat(['2027-01-12', '2027-02-09', '2027-03-09']));
+    expect(run('FREQ=MONTHLY;BYDAY=-1FR').slice(0, 2)).toEqual(['2026-12-25', '2027-01-29']);
+    expect(run('FREQ=DAILY').length).toBe(30);
+    // EXDATE ตัดรอบนั้นออก (และบังคับแตกแถวแม้ RRULE ธรรมดา)
+    const ex = one(['UID:ex', 'SUMMARY:x', 'DTSTART;TZID=Asia/Bangkok:20261204T090000', 'RRULE:FREQ=WEEKLY', 'EXDATE;TZID=Asia/Bangkok:20261218T090000']).items;
+    expect(ex.map((i) => i.row.date).slice(0, 3)).toEqual(['2026-12-25', '2027-01-01', '2027-01-08']);
+    expect(ex.every((i) => i.expanded && i.row.repeat === '')).toBe(true);
+    expect(ex[0].row.id).toMatch(/^ics-[0-9a-z]+-20261225$/);
+    // ทั้งวัน
+    const ad = one(['UID:ad', 'SUMMARY:x', 'DTSTART;VALUE=DATE:20261211', 'RRULE:FREQ=DAILY;COUNT=2']).items;
+    expect(ad.map((i) => i.row.date)).toEqual(['2026-12-11', '2026-12-12']);
+    expect(ad[0].row.start).toBe('');
+  });
+
+  test('RRULE ที่ไม่รู้จัก = ข้าม · RECURRENCE-ID: รอบที่แก้ตัดออกจากนัดซ้ำ + เป็นนัดเดี่ยวของตัวเอง', () => {
+    const r = ICS.parse(cal(
+      ['UID:u1', 'SUMMARY:hourly', 'DTSTART:20261215T020000Z', 'RRULE:FREQ=HOURLY'],
+      ['UID:u2', 'SUMMARY:pos', 'DTSTART:20261215T020000Z', 'RRULE:FREQ=MONTHLY;BYDAY=MO;BYSETPOS=1'],
+      ['UID:m', 'SUMMARY:weekly', 'DTSTART;TZID=Asia/Bangkok:20261204T090000', 'RRULE:FREQ=WEEKLY'],
+      ['UID:m', 'SUMMARY:weekly moved', 'RECURRENCE-ID;TZID=Asia/Bangkok:20261218T090000', 'DTSTART;TZID=Asia/Bangkok:20261219T100000']
+    ), NOW);
+    expect(r.skipped.unsupported).toBe(2);
+    const weekly = r.items.filter((i) => i.row.title === 'weekly').map((i) => i.row.date);
+    expect(weekly.slice(0, 3)).toEqual(['2026-12-25', '2027-01-01', '2027-01-08']);
+    const moved = r.items.find((i) => i.row.title === 'weekly moved');
+    expect(moved.row).toMatchObject({ date: '2026-12-19', start: '10:00', repeat: '' });
+    expect(new Set(r.items.map((i) => i.row.id)).size).toBe(r.items.length);
+  });
+
+  test('id ตายตัวจาก UID: นำเข้าซ้ำ = id เดิม · UID ต่างกัน = ต่างกัน · merge ไม่ทับ/ไม่ซ้ำ/เพดาน 500', () => {
+    const f = cal(['UID:same@x', 'SUMMARY:a', 'DTSTART:20261215T020000Z'], ['UID:other@x', 'SUMMARY:b', 'DTSTART:20261215T020000Z']);
+    const a = ICS.parse(f, NOW).items.map((i) => i.row.id), b = ICS.parse(f, NOW + 5000).items.map((i) => i.row.id);
+    expect(a).toEqual(b);
+    expect(new Set(a).size).toBe(2);
+    expect(a[0]).toMatch(/^ics-[0-9a-z]+$/);
+    const rows = ICS.parse(f, NOW).items.map((i) => i.row);
+    const edited = Object.assign({}, rows[0], { title: 'แก้ในเว็บ' });
+    const m = ICS.merge([edited], rows);
+    expect(m).toMatchObject({ added: 1, dup: 1, over: 0 });
+    expect(m.list.find((r) => r.id === rows[0].id).title).toBe('แก้ในเว็บ');
+    const full = Array.from({ length: 499 }, (_, i) => row({ id: 'z' + i }));
+    expect(ICS.merge(full, rows)).toMatchObject({ added: 1, over: 1 });
+    // ทุกแถวผ่าน ApptCalc.clean (ไม่เปลี่ยนรูป)
+    expect(A.clean(rows)).toEqual(rows);
+  });
+
+  test('เพดาน 500 นัดต่อไฟล์ · ไม่มี UID ใช้เนื้อหาเป็นคีย์', () => {
+    const evs = Array.from({ length: 510 }, (_, i) => ['UID:n' + i, 'SUMMARY:e' + i, 'DTSTART:20270101T020000Z']);
+    const r = ICS.parse(cal(...evs), NOW);
+    expect(r.items).toHaveLength(500);
+    expect(r.skipped.over).toBe(10);
+    const nu = (s) => one(['SUMMARY:' + s, 'DTSTART:20261215T020000Z']).items[0].row.id;
+    expect(nu('a')).toBe(nu('a'));
+    expect(nu('a')).not.toBe(nu('b'));
+  });
+});
+
 /* ── หน้า appointments.html + หน้าแรก + ซิงก์ (sync-server ตัวจริง พอร์ต 8153) ── */
 const { prepare } = require('./helpers');
 const { seedFull } = require('./home-fixtures');
@@ -295,6 +435,75 @@ test.describe('หน้า appointments.html', () => {
     await page.waitForSelector('#todoBody > *');
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
     expect(h).toBeLessThanOrEqual(3200);
+  });
+});
+
+test.describe('นำเข้า .ics ในหน้า', () => {
+  test.describe.configure({ mode: 'serial' });
+  test.use({ baseURL: SRV });
+  test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
+  const file = cal(
+    ['UID:p1@t', 'SUMMARY:ตรวจสุขภาพ', 'LOCATION:รพ.ทดสอบ', 'DTSTART;TZID=Asia/Bangkok:20261215T090000', 'DTEND;TZID=Asia/Bangkok:20261215T100000'],
+    ['UID:p2@t', 'SUMMARY:Standup', 'DTSTART;TZID=Asia/Bangkok:20261204T093000', 'RRULE:FREQ=WEEKLY;BYDAY=FR'],
+    ['UID:p3@t', 'SUMMARY:Trip', 'DTSTART;VALUE=DATE:20261220', 'DTEND;VALUE=DATE:20261223'],
+    ['UID:p4@t', 'SUMMARY:ยกเลิก', 'STATUS:CANCELLED', 'DTSTART:20261215T020000Z'],
+    ['UID:p5@t', 'SUMMARY:เก่า', 'DTSTART:20261101T020000Z']
+  );
+  const buf = (t) => ({ name: 'cal.ics', mimeType: 'text/calendar', buffer: Buffer.from(t, 'utf8') });
+
+  test('เลือกไฟล์ → ตัวอย่างติ๊กเลือก → นำเข้า → เตือน scope appts · นำเข้าซ้ำ = มีอยู่แล้ว ไม่ซ้ำ ไม่ทับที่แก้', async ({ page }) => {
+    const { errors, log } = await openPage(page, '/appointments.html', { push: true });
+    await page.setInputFiles('#icsFile', buf(file));
+    const dlg = page.locator('#icsDlg');
+    await expect(dlg).toBeVisible();
+    await expect(page.locator('#icsSum')).toContainText('พบ 3 นัด · ใหม่ 3 · มีอยู่แล้ว 0');
+    await expect(page.locator('#icsSum')).toContainText('ข้าม 2 (ยกเลิก 1 · ผ่านไปแล้ว 1');
+    await expect(page.locator('#icsList .ics-row')).toHaveCount(3);
+    await expect(page.locator('#icsList')).toContainText('ข้ามวัน');
+    await expect(page.locator('#icsGo')).toHaveText('นำเข้า 3 นัด');
+    await page.locator('#icsList .ics-row', { hasText: 'Trip' }).locator('input').uncheck();
+    await expect(page.locator('#icsGo')).toHaveText('นำเข้า 2 นัด');
+    await page.click('#icsGo');
+    await expect(dlg).toBeHidden();
+    const rows = await store(page);
+    expect(rows.map((r) => r.title).sort()).toEqual(['Standup', 'ตรวจสุขภาพ']);
+    expect(rows.find((r) => r.title === 'Standup')).toMatchObject({ repeat: 'weekly', date: '2026-12-04', start: '09:30', remind: '' });
+    await expect(page.locator('#upcoming')).toContainText('ตรวจสุขภาพ');
+    await expect.poll(() => { const p = appts(log.posts).pop(); return p ? p.items.length : -1; }).toBeGreaterThan(1);
+
+    // แก้ในเว็บ แล้วนำเข้าไฟล์เดิมอีกรอบ → ทุกแถวที่เคยนำเข้า = มีอยู่แล้ว (ไม่ทับ ไม่ซ้ำ)
+    await page.locator('.list-row', { hasText: 'ตรวจสุขภาพ' }).locator('[data-act="edit"]').click();
+    await page.fill('#fTitle', 'ตรวจสุขภาพ (แก้เอง)');
+    await page.click('#fSave');
+    await page.setInputFiles('#icsFile', buf(file));
+    await expect(page.locator('#icsSum')).toContainText('ใหม่ 1 · มีอยู่แล้ว 2');
+    await expect(page.locator('#icsGo')).toHaveText('นำเข้า 1 นัด');
+    await page.click('#icsGo');
+    const after = await store(page);
+    expect(after).toHaveLength(3);
+    expect(after.find((r) => r.title.startsWith('ตรวจสุขภาพ')).title).toBe('ตรวจสุขภาพ (แก้เอง)');
+    expect(errors).toEqual([]);
+  });
+
+  test('ไฟล์ที่ไม่ใช่ .ics = ข้อความ ไม่เปิดตัวอย่าง · ไม่มีนัดที่นำเข้าได้ = ปุ่มนำเข้าปิด · EN · มือถือ 390 ไม่ล้น', async ({ page }) => {
+    const { errors } = await openPage(page, '/appointments.html', { lang: 'en', width: 390 });
+    await page.setInputFiles('#icsFile', { name: 'x.ics', mimeType: 'text/plain', buffer: Buffer.from('hello') });
+    await expect(page.locator('.toast, [role=status]').filter({ hasText: 'not a .ics file' }).first()).toBeVisible();
+    await expect(page.locator('#icsDlg')).toBeHidden();
+    await page.setInputFiles('#icsFile', buf(cal(['UID:z', 'SUMMARY:gone', 'DTSTART:20200101T020000Z'])));
+    await expect(page.locator('#icsDlg')).toBeVisible();
+    await expect(page.locator('#icsSum')).toContainText('Nothing in this file can be imported');
+    await expect(page.locator('#icsGo')).toBeDisabled();
+    await page.click('#icsCancel');
+    await page.setInputFiles('#icsFile', buf(file));
+    await expect(page.locator('#icsGo')).toHaveText('Import 3');
+    const m = await page.evaluate(() => {
+      const d = document.getElementById('icsDlg'), r = d.getBoundingClientRect();
+      return { over: document.documentElement.scrollWidth > innerWidth, fit: r.left >= 0 && r.right <= innerWidth + 1,
+        small: [...d.querySelectorAll('button,input,label.ics-row')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 40 && e.tagName !== 'INPUT').length };
+    });
+    expect(m).toEqual({ over: false, fit: true, small: 0 });
+    expect(errors).toEqual([]);
   });
 });
 
