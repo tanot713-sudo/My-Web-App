@@ -403,7 +403,7 @@ if (typeof document !== 'undefined' && document.getElementById('typingRoot')) {
       statAcc = $('statAcc'), statTime = $('statTime'), resultPanel = $('resultPanel'),
       resultWpmEl = $('resultWpm'), resultAccEl = $('resultAcc'), resultBestEl = $('resultBest'),
       retryBtn = $('retryBtn'), nextBtn = $('nextBtn'), practiceArea = $('practiceArea'),
-      langToggle = $('langToggle'), trackDesc = $('trackDesc'), focusHint = $('focusHint'),
+      trackDesc = $('trackDesc'), focusHint = $('focusHint'),
       thaiKbWarn = $('thaiKbWarn'), fingerHint = $('fingerHint'), fingerLegend = $('fingerLegend'),
       fingerColorToggle = $('fingerColorToggle'), sprintEnBtn = $('sprintEnBtn'), sprintThBtn = $('sprintThBtn'),
       lockMsg = $('lockMsg'), statTimeLabel = $('statTimeLabel'), resultTitleEl = $('resultTitleEl'),
@@ -424,11 +424,6 @@ if (typeof document !== 'undefined' && document.getElementById('typingRoot')) {
     document.documentElement.lang = getUILang();
     document.title = t('pageTitle') + ' | Tanot';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    if (langToggle) {
-      langToggle.querySelectorAll('span').forEach(function (span) {
-        span.classList.toggle('active', span.getAttribute('data-lt') === getUILang());
-      });
-    }
   }
 
   function renderTrackTabs() {
@@ -866,9 +861,6 @@ if (typeof document !== 'undefined' && document.getElementById('typingRoot')) {
     renderKeyboard(currentLang());
     highlightNextKey(currentLang());
     if (statTimeLabel) statTimeLabel.textContent = state.sprintMode ? t('statsTimeLeft') : t('statsTime');
-  }
-  if (langToggle) {
-    langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
   }
   window.OME_PAGE_LIVE_LANG = true;
   OME_LANG.onChange(relabel);
