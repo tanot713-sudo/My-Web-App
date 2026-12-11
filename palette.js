@@ -19,7 +19,7 @@
     addExpense: 'เพิ่มรายจ่าย', addIncome: 'เพิ่มรายรับ', toggleTheme: 'สลับโหมดสว่าง/มืด',
     addReminder: 'ตั้งการแจ้งเตือน', addAppt: 'เพิ่มนัด', remTitle: 'เรื่องที่ให้เตือน', remWhen: 'วัน-เวลา', remSave: 'ตั้งเตือน', remCancel: 'ยกเลิก', remClose: 'ปิด',
     remErrTitle: 'ใส่เรื่องที่ให้เตือน', remErrWhen: 'เลือกเวลาที่ยังไม่ถึง', remDone: 'ตั้งการแจ้งเตือนแล้ว', remNoPush: 'บันทึกแล้ว — การแจ้งเตือนส่งได้เฉพาะบน pages.dev',
-    kBook: 'หนังสือ', kNote: 'โน้ตเรียน'
+    kBook: 'หนังสือ', kNote: 'โน้ตเรียน', kHl: 'ไฮไลต์', secSem: 'ตามความหมาย'
   };
   if (I18N) I18N.add('palette', { th: TH, en: {
     title: 'Search', placeholder: 'Search menus, pages or commands', results: 'Search results', empty: 'No results',
@@ -27,7 +27,7 @@
     addExpense: 'Add expense', addIncome: 'Add income', toggleTheme: 'Toggle light/dark mode',
     addReminder: 'Set a reminder', addAppt: 'Add appointment', remTitle: 'What to remind', remWhen: 'Date and time', remSave: 'Set reminder', remCancel: 'Cancel', remClose: 'Close',
     remErrTitle: 'Enter what to remind you about', remErrWhen: 'Pick a time that has not passed', remDone: 'Reminder set', remNoPush: 'Saved — notifications are only sent on pages.dev',
-    kBook: 'Book', kNote: 'Lecture note'
+    kBook: 'Book', kNote: 'Lecture note', kHl: 'Highlight', secSem: 'By meaning'
   } });
   function t(k) { return I18N ? I18N.t('palette.' + k) : TH[k]; }
   function L(n) { return I18N ? I18N.label(n) : n.label; }
@@ -58,6 +58,39 @@
   function dataItems() {
     var C = window.PaletteCalc;
     return C ? C.dataItems({ books: dataRead('tanot:books:items'), notes: dataRead('tanot:lecture:notes') }, { book: t('kBook'), note: t('kNote') }) : [];
+  }
+  /* ค้นตามความหมาย (ROADMAP แถว 17) — เฉพาะบน pages.dev ที่ AiClient ใช้ได้; ที่อื่น/ล้ม = ไม่มีส่วนนี้ ผลตรงคำทำงานเหมือนเดิม */
+  var semDocs = [], semHits = [], semQ = '', semTimer = 0, semSeq = 0, semReady = Promise.resolve();
+  function semOn() { return !!(window.AiClient && window.AiClient.available && window.AiClient.available()); }
+  function semLoad() {
+    if (!semOn()) return Promise.resolve(false);
+    var need = [];
+    if (!window.SemCalc) need.push(loadScript('sem-calc.js'));
+    return Promise.all(need).then(function () { return window.TanotSem ? true : loadScript('sem-index.js'); }).then(function () { return !!window.TanotSem; }, function () { return false; });
+  }
+  function semSync() {
+    semReady = semLoad().then(function (ok) {
+      if (!ok || !window.TanotSem.enabled()) return;
+      semDocs = window.SemCalc.docs({ books: dataRead('tanot:books:items'), highlights: dataRead('tanot:books:notes'), notes: dataRead('tanot:lecture:notes') },
+        { highlight: t('kHl'), note: t('kNote') });
+      semDocs.forEach(function (d) { d.icon = d.kind === 'hl' ? 'highlighter' : 'notebook-pen'; });
+      return window.TanotSem.sync(semDocs);
+    });
+  }
+  function semAsk(q) {
+    clearTimeout(semTimer);
+    semHits = []; semQ = '';
+    if (!semOn()) return;
+    var seq = ++semSeq;
+    semTimer = setTimeout(function () {
+      semReady.then(function () {
+        if (!semDocs.length || !window.TanotSem || !window.SemCalc.validQuery(q)) return [];
+        return window.TanotSem.search(q, semDocs);
+      }).then(function (r) {
+        if (!isOpen || seq !== semSeq || !r.length) return;
+        semHits = r; semQ = q; render(true);
+      });
+    }, 350);
   }
   function reminderCmd() {
     var go = function () { openReminder(); };
@@ -249,7 +282,7 @@
     list = root.querySelector('.ome-pal-list');
 
     root.addEventListener('mousedown', function (e) { if (e.target === root) { e.preventDefault(); close(); } });
-    input.addEventListener('input', function () { active = 0; render(); });
+    input.addEventListener('input', function () { active = 0; render(); semAsk(input.value); });
     input.addEventListener('keydown', onKey);
     list.addEventListener('mousemove', function (e) {
       var li = e.target.closest && e.target.closest('[data-i]');
@@ -270,13 +303,17 @@
       (it.kind === 'cmd' ? '<span class="ome-pal-tag">' + esc(t('cmd')) + '</span>' : '') + '</li>';
   }
 
-  function render() {
+  function render(keepActive) {
     var q = input.value, html = '';
     var found = search(items, q);
     if (found) {
       shown = found;
+      var sem = semQ === q ? semHits.filter(function (d) { return !found.some(function (f) { return f.href === d.href; }); }) : [];
       html = found.map(rowHtml).join('');
-      if (!found.length) html = '<li class="ome-pal-empty" role="presentation">' + esc(t('empty')) + '</li>';
+      if (sem.length) {
+        html += '<li class="ome-pal-sec" role="presentation">' + esc(t('secSem')) + '</li>';
+        sem.forEach(function (it) { html += rowHtml(it, shown.length); shown.push(it); });
+      } else if (!found.length) html = '<li class="ome-pal-empty" role="presentation">' + esc(t('empty')) + '</li>';
     } else {
       // ยังไม่พิมพ์: คำสั่ง → ที่เปิดล่าสุด → หมวดหลัก
       var byId = {}; items.forEach(function (it) { byId[it.id] = it; });
@@ -292,7 +329,7 @@
     }
     list.innerHTML = html;
     if (active >= shown.length) active = 0;
-    setActive(active, true);
+    setActive(active, !keepActive);
   }
 
   function setActive(i, scroll) {
@@ -332,6 +369,8 @@
     items = commandItems().concat(pageItems());
     if (window.PaletteCalc) items = items.concat(dataItems());
     else loadScript('palette-calc.js').then(function () { if (isOpen) { items = items.concat(dataItems()); render(); } }, function () {});
+    semHits = []; semQ = '';
+    semSync();
     isOpen = true;
     prevFocus = document.activeElement;
     input.value = '';
