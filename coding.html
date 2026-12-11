@@ -30,6 +30,7 @@
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/edit/closebrackets.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/addon/mode/simple.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/rust/rust.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
 <style>
 /* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/crumb/สลับภาษา มาจาก theme.css (data-layout="reader") */
 .cx-page{max-width:1240px;--cx-mono:'JetBrains Mono',var(--ome-font-mono);
@@ -281,6 +282,7 @@
       <button class="btn primary" id="runBtn" type="button" data-i18n="runBtn" title="Ctrl/⌘ + Enter" aria-keyshortcuts="Control+Enter Meta+Enter">รัน</button>
       <button class="btn" id="nextBtn" type="button" style="display:none"></button>
       <button class="btn" id="hintBtn" type="button" style="display:none"></button>
+      <button class="btn ghost" id="solutionBtn" type="button" style="display:none" data-i18n="solutionBtn">ดูเฉลย</button>
       <button class="btn ghost" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
       <div class="cx-result-banner" id="resultBanner" role="status"></div>
     </div>
@@ -303,6 +305,7 @@
 <div class="cx-toast-wrap" id="toastWrap"></div>
 </main>
 <script src="learn-core.js"></script>
+<script src="coding-solutions.js"></script>
 <script src="coding.js"></script>
 </body>
 </html>
