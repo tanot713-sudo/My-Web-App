@@ -332,7 +332,8 @@
       biz: countDue(read('lbe:business:srs', {}), 'due', now),
       eng: countDue(read('lbe:engineering:srs', {}), 'due', now),
       books: countDueList(list('tanot:books:cards'), 'dueAt', now),
-      lecture: countDueList(list('tanot:lecture:cards'), 'dueAt', now)
+      lecture: countDueList(list('tanot:lecture:cards'), 'dueAt', now),
+      coding: countDueList(list('tanot:coding:cards'), 'dueAt', now)
     };
   }
   function lawNotes() {
