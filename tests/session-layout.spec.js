@@ -131,7 +131,7 @@ test.describe('ช่องวันที่/เวลา (date input) ไม�
 
   // ทุกหน้าที่มีช่องวันที่/เวลา (grep type=date|time|datetime-local|month|week ทั้ง repo) ที่ 360px — เปิดกล่อง/แท็บที่ซ่อนอยู่ให้เห็นก่อนวัด
   const PAGES = [
-    ['books.html', 3], ['budget.html#record', 1], ['classroom-law.html', 3], ['car.html', 7], ['health.html', 4], ['insurance.html', 3],
+    ['appointments.html', 3], ['books.html', 3], ['budget.html#record', 1], ['classroom-law.html', 3], ['car.html', 7], ['health.html', 4], ['insurance.html', 3],
     ['invest-gov-bond.html', 2], ['invest-stock.html', 1], ['maintenance.html', 8], ['receipts.html', 1], ['sports.html', 1],
   ];
   for (const [p, min] of PAGES) {

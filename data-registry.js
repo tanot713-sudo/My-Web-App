@@ -136,6 +136,8 @@
 
     // ── การแจ้งเตือนที่ผู้ใช้ตั้งเองจากค้นหาด่วน (palette) — 1 เรื่อง = 1 แถว ส่งขึ้น reminders scope 'custom' ──
     { key: 'tanot:reminders:custom', kind: 'sync', mode: 'list', idField: 'id' },
+    // ── นัดหมาย (appointments.html / appt-calc.js) — 1 นัด = 1 แถว ส่งขึ้น reminders scope 'appts' ──
+    { key: 'tanot:appts:items', kind: 'sync', mode: 'list', idField: 'id' },
 
     // ── รายการที่เพิ่มได้จากหลายเครื่อง (แยกรายการย่อย) ──
     { key: 'tanot:insurance:policies', kind: 'sync', mode: 'list', idField: 'id' },
