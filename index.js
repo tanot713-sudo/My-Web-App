@@ -8,7 +8,7 @@
      budget:records|budgets|categories · การ์ดทบทวน/XP/วันติดต่อกันผ่าน learn-core.js (lang-practice:srs, lbe:*:srs, tanot-barprep/notes, tanot:law:cards, tanot:books:cards, tanot:learn:*)
      ความคืบหน้าวิชา: lang-practice:progress, lbe:business|engineering:completed, tanot:barprep:lessonread, tanot:music|sports|cooking:progress
      สินทรัพย์ลงทุน: tanot:invest:thstock|globalstock|btc|gold|thaifund|spfund|govbond|gsblottery|baaclottery + nav + แคชราคา (ชื่อคีย์/สูตรใน invest-calc.js) + tanot:invest:networth + tanot:invest:hub:watch:thai|global
-     tanot:insurance:policies (insurance-calc.js) · tanot:receipts:items (receipts-calc.js) · tanot:car:vehicles|services (car-calc.js)
+     tanot:insurance:policies (insurance-calc.js) · tanot:receipts:items (receipts-calc.js) · tanot:car:vehicles|services (car-calc.js) · tanot:appts:items (appt-calc.js — นัดวันนี้/พรุ่งนี้ + ลงทะเบียนเตือน scope appts ชุดเต็ม)
      tanot:mnt:assets|plans|settings + IndexedDB tanot-mnt-<ปีนี้>/insp, tanot-mnt-<ปีก่อน>/insp, tanot-mnt/wo|woev (mnt-calc.js)
      tanot:health:vitals|meds|intake|ranges|workouts|settings (health-calc.js) · tanot:cooking:recipes|plans|shopping (cooking-plan-calc.js)
    ══════════════════════════════════════════════════════════════════ */
@@ -41,7 +41,7 @@
       hMore: 'ไม่อยู่บนหน้าแรก', 'more.ins': 'ประกัน', 'more.car': 'รถ', 'more.war': 'ประกันสินค้า', 'more.mnt': 'บำรุงรักษา (PM)', 'more.files': 'เอกสาร/ไฟล์',
       layoutTitle: 'จัดหน้าแรก', layoutReset: 'คืนค่าเริ่มต้น', layoutDone: 'เสร็จ', moveUp: 'เลื่อนขึ้น', moveDown: 'เลื่อนลง',
       'box.todo': 'ต้องทำวันนี้', 'box.money': 'เงินเดือนนี้', 'box.invest': 'พอร์ตลงทุน', 'box.learn': 'เรียนต่อ', 'box.health': 'สุขภาพ', 'box.meals': 'เมนูวันนี้',
-      'pill.review': 'ถึงรอบ', 'pill.med': 'ถึงเวลา', 'pill.over': 'เกินงบ', 'pill.near': 'ใกล้เต็ม', 'pill.overdue': 'เลย {n} วัน', 'pill.today': 'วันนี้', 'pill.inDays': 'อีก {n} วัน',
+      'pill.review': 'ถึงรอบ', 'pill.med': 'ถึงเวลา', 'pill.over': 'เกินงบ', 'pill.near': 'ใกล้เต็ม', 'pill.overdue': 'เลย {n} วัน', 'pill.today': 'วันนี้', 'pill.tomorrow': 'พรุ่งนี้', 'pill.inDays': 'อีก {n} วัน', 'todo.appt': 'นัด · {title}', allDay: 'ทั้งวัน',
       'pill.late': 'เลยกำหนด', 'pill.due': 'ถึงกำหนด', 'pill.almost': 'ใกล้ถึง',
       'todo.review': 'ทบทวน{src} {n} ใบ', 'todo.minutes': 'ประมาณ {m} นาที', 'todo.med': 'กินยา · {name}', 'todo.budget': '{cat} ใช้ไป {pct}% ของงบ', 'todo.ins': 'ต่ออายุประกัน · {title}',
       'todo.war': 'ประกันสินค้าหมด · {name}', 'todo.mntOne': 'งานบำรุงรักษา · {name}', 'todo.mntLate': 'งานบำรุงรักษาเลยกำหนด {n} รายการ', 'todo.mntDue': 'งานบำรุงรักษาถึงกำหนด {n} รายการ',
@@ -74,7 +74,7 @@
       hMore: 'Not on home', 'more.ins': 'Insurance', 'more.car': 'Car', 'more.war': 'Warranties', 'more.mnt': 'Maintenance (PM)', 'more.files': 'Documents & files',
       layoutTitle: 'Customise home', layoutReset: 'Reset to default', layoutDone: 'Done', moveUp: 'Move up', moveDown: 'Move down',
       'box.todo': 'To do today', 'box.money': "This month's money", 'box.invest': 'Investment portfolio', 'box.learn': 'Keep learning', 'box.health': 'Health', 'box.meals': "Today's menu",
-      'pill.review': 'Due', 'pill.med': 'Due now', 'pill.over': 'Over budget', 'pill.near': 'Almost full', 'pill.overdue': '{n}d late', 'pill.today': 'Today', 'pill.inDays': 'In {n}d',
+      'pill.review': 'Due', 'pill.med': 'Due now', 'pill.over': 'Over budget', 'pill.near': 'Almost full', 'pill.overdue': '{n}d late', 'pill.today': 'Today', 'pill.tomorrow': 'Tomorrow', 'pill.inDays': 'In {n}d', 'todo.appt': 'Appointment · {title}', allDay: 'All day',
       'pill.late': 'Overdue', 'pill.due': 'Due', 'pill.almost': 'Almost due',
       'todo.review': 'Review {src}: {n} cards', 'todo.minutes': 'About {m} min', 'todo.med': 'Take medication · {name}', 'todo.budget': '{cat}: {pct}% of budget used', 'todo.ins': 'Insurance renewal · {title}',
       'todo.war': 'Warranty ends · {name}', 'todo.mntOne': 'Maintenance task · {name}', 'todo.mntLate': '{n} maintenance tasks overdue', 'todo.mntDue': '{n} maintenance tasks due',
@@ -401,6 +401,14 @@
   function dueText(d) { return d < 0 ? T('pill.overdue', { n: num(-d) }) : d === 0 ? T('pill.today') : T('pill.inDays', { n: num(d) }); }
   function insType(t) { return t ? (T('ins.' + t) || '') : ''; }
   function carTitle(v, CC) { var t = CC.title(v); return t === 'รถ' ? T('car') : t; }
+  /* เตือนนัด: ส่งชุดเต็มทุกครั้งที่วาด (รอบซ้ำล่วงหน้ามีจำกัด จึงต้องต่ออายุจากหน้าที่เปิดบ่อย) · tanot-push.js ข้ามเองถ้าชุดไม่เปลี่ยน */
+  var pushLoading = null;
+  function registerAppts(AC, appts, nowMs) {
+    function go() { if (window.TanotPush) window.TanotPush.setReminders('appts', AC.reminders(appts, nowMs)); }
+    if (window.TanotPush) return go();
+    if (!pushLoading) pushLoading = new Promise(function (res) { var s = document.createElement('script'); s.src = 'tanot-push.js'; s.onload = res; s.onerror = res; document.head.appendChild(s); });
+    pushLoading.then(go);
+  }
   function collectTodos(ctx) {
     var out = [], now = new Date(), nowMs = now.getTime(), mk = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
     // การ์ดถึงรอบ แยกตามวิชา
@@ -424,6 +432,15 @@
       out.push({ kind: 'budget', urgency: b.urgency, sort: b.sort, pill: T(b.urgency === 'err' ? 'pill.over' : 'pill.near'), title: T('todo.budget', { cat: catName[b.catId] || T('unknownCat'), pct: num(b.pct) }),
         meta: baht(b.spent) + ' / ' + baht(b.budget), act: { href: 'budget.html', label: T('act.open') } });
     });
+    // นัดวันนี้ (warn) / พรุ่งนี้ (info) — เลยเวลาจบแล้วไม่แสดง
+    var AC = window.ApptCalc, appts = rd('tanot:appts:items', []);
+    if (AC && isArr(appts) && appts.length) {
+      AC.homeTodos(appts, nowMs).forEach(function (a) {
+        out.push({ kind: 'appt', urgency: a.urgency, sort: a.sort, pill: T(a.day === 'today' ? 'pill.today' : 'pill.tomorrow'), title: T('todo.appt', { title: a.title }),
+          meta: [a.allDay ? T('allDay') : a.start + (a.end ? '–' + a.end : ''), a.place].filter(Boolean).join(' · '), act: { href: 'appointments.html', label: T('act.open') } });
+      });
+      registerAppts(AC, appts, nowMs);
+    }
     // ประกันต่ออายุ ≤ 30 วัน
     var INS = window.InsuranceCalc, pol = rd('tanot:insurance:policies', []);
     if (INS && isArr(pol)) INS.renewals(pol, now, 30).forEach(function (r) {

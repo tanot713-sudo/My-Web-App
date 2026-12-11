@@ -17,7 +17,7 @@
     title: 'ค้นหา', placeholder: 'ค้นหาเมนู หน้า หรือคำสั่ง', results: 'ผลการค้นหา', empty: 'ไม่พบผลลัพธ์',
     soon: 'เร็วๆ นี้', cmd: 'คำสั่ง', secCmd: 'คำสั่ง', secRecent: 'เปิดล่าสุด', secAreas: 'หมวดหลัก',
     addExpense: 'เพิ่มรายจ่าย', addIncome: 'เพิ่มรายรับ', toggleTheme: 'สลับโหมดสว่าง/มืด',
-    addReminder: 'ตั้งการแจ้งเตือน', remTitle: 'เรื่องที่ให้เตือน', remWhen: 'วัน-เวลา', remSave: 'ตั้งเตือน', remCancel: 'ยกเลิก', remClose: 'ปิด',
+    addReminder: 'ตั้งการแจ้งเตือน', addAppt: 'เพิ่มนัด', remTitle: 'เรื่องที่ให้เตือน', remWhen: 'วัน-เวลา', remSave: 'ตั้งเตือน', remCancel: 'ยกเลิก', remClose: 'ปิด',
     remErrTitle: 'ใส่เรื่องที่ให้เตือน', remErrWhen: 'เลือกเวลาที่ยังไม่ถึง', remDone: 'ตั้งการแจ้งเตือนแล้ว', remNoPush: 'บันทึกแล้ว — การแจ้งเตือนส่งได้เฉพาะบน pages.dev',
     kBook: 'หนังสือ', kNote: 'โน้ตเรียน'
   };
@@ -25,7 +25,7 @@
     title: 'Search', placeholder: 'Search menus, pages or commands', results: 'Search results', empty: 'No results',
     soon: 'Coming soon', cmd: 'Command', secCmd: 'Commands', secRecent: 'Recently opened', secAreas: 'Main areas',
     addExpense: 'Add expense', addIncome: 'Add income', toggleTheme: 'Toggle light/dark mode',
-    addReminder: 'Set a reminder', remTitle: 'What to remind', remWhen: 'Date and time', remSave: 'Set reminder', remCancel: 'Cancel', remClose: 'Close',
+    addReminder: 'Set a reminder', addAppt: 'Add appointment', remTitle: 'What to remind', remWhen: 'Date and time', remSave: 'Set reminder', remCancel: 'Cancel', remClose: 'Close',
     remErrTitle: 'Enter what to remind you about', remErrWhen: 'Pick a time that has not passed', remDone: 'Reminder set', remNoPush: 'Saved — notifications are only sent on pages.dev',
     kBook: 'Book', kNote: 'Lecture note'
   } });
@@ -183,6 +183,9 @@
         hay: norm('เพิ่มรายรับ บันทึกรายรับ รายได้ เงินเข้า income add'), run: quickAdd('income') },
       { id: 'cmd:add-reminder', kind: 'cmd', label: t('addReminder'), icon: 'bell', group: '',
         hay: norm('ตั้งการแจ้งเตือน เตือน แจ้งเตือน นัด เตือนความจำ reminder remind notify alarm'), run: reminderCmd() },
+      { id: 'cmd:add-appt', kind: 'cmd', label: t('addAppt'), icon: 'calendar', group: '',
+        hay: norm('เพิ่มนัด นัดหมาย นัด ประชุม หมอ appointment meeting calendar'),
+        run: function () { location.href = 'appointments.html#new'; } },
       { id: 'cmd:theme', kind: 'cmd', label: t('toggleTheme'), icon: 'moon', group: '',
         hay: norm('สลับโหมด สว่าง มืด ธีม dark light theme'),
         run: function () { if (OT) OT.set('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); } }

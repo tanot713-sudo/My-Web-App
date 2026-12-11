@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="appt.title">นัดหมาย | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="shell.js" defer></script>
+<script src="appt-calc.js" defer></script>
+<script src="tanot-push.js" defer></script>
+<script src="appointments.js" defer></script>
+<style>
+.appt-page{max-width:820px}
+.appt-day + .appt-day{margin-top:var(--ome-sp-4)}
+.appt-day .sub-head{margin-bottom:var(--ome-sp-2)}
+.appt-page .list-row .meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.appt-page .list-row .when{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none !important}
+</style>
+</head>
+<body data-layout="tool">
+<main class="page appt-page">
+  <div class="page-head">
+    <h1 data-i18n="appt.h1">นัดหมาย</h1>
+    <button class="btn primary" type="button" id="addBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="appt.add">เพิ่มนัด</span></button>
+  </div>
+
+  <div class="stack">
+    <section class="card" id="upcoming" aria-live="polite"></section>
+    <details class="disclosure" id="pastBox" hidden>
+      <summary id="pastSum"></summary>
+      <div class="disclosure-body"><div class="list plain" id="pastList"></div></div>
+    </details>
+  </div>
+</main>
+
+<dialog class="dialog dialog-form" id="dlg" aria-labelledby="dTitle">
+  <form method="dialog" id="form" novalidate>
+    <div class="dialog-head"><h2 id="dTitle"></h2></div>
+    <div class="dialog-body">
+      <div class="field"><label for="fTitle" data-i18n="appt.fTitle">หัวข้อ</label><input id="fTitle" class="input" type="text" maxlength="120" autocomplete="off" enterkeyhint="next"></div>
+      <div class="frow">
+        <div class="field"><label for="fDate" data-i18n="appt.fDate">วันที่</label><input id="fDate" class="input" type="date"></div>
+        <div class="field"><label for="fStart" data-i18n="appt.fStart">เวลาเริ่ม</label><input id="fStart" class="input" type="time"></div>
+        <div class="field"><label for="fEnd" data-i18n="appt.fEnd">เวลาจบ</label><input id="fEnd" class="input" type="time"></div>
+      </div>
+      <div class="field"><label for="fPlace" data-i18n="appt.fPlace">สถานที่</label><input id="fPlace" class="input" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="frow">
+        <div class="field"><label for="fRepeat" data-i18n="appt.fRepeat">ซ้ำ</label><select id="fRepeat" class="select"></select></div>
+        <div class="field"><label for="fRemind" data-i18n="appt.fRemind">เตือน</label><select id="fRemind" class="select"></select></div>
+      </div>
+      <div class="field"><label for="fNote" data-i18n="appt.fNote">โน้ต</label><textarea id="fNote" class="textarea" rows="3" maxlength="1000"></textarea></div>
+      <p class="form-msg" id="fMsg" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn danger" type="button" id="fDel" style="margin-right:auto" data-i18n="appt.del">ลบ</button>
+      <button class="btn" type="button" id="fCancel" data-i18n="appt.cancel">ยกเลิก</button>
+      <button class="btn primary" type="submit" id="fSave" data-i18n="appt.save">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

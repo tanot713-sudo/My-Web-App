@@ -216,5 +216,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8152/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // appointments.spec.js: นัดหมาย — /api/push/reminders ตัวจริง (scope appts) + ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8153',
+      cwd: __dirname,
+      url: 'http://localhost:8153/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });
