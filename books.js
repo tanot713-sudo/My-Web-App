@@ -401,4 +401,12 @@
     render();
   });
   render();
+  /* books.html#note=<id> (ผลค้นตามความหมายจาก palette) → แท็บไฮไลต์ + เลื่อนไปที่ไฮไลต์นั้น */
+  (function () {
+    var m = /^#note=(.+)$/.exec(location.hash), id = m && decodeURIComponent(m[1]);
+    if (!id) return;
+    ui.tab = 'notes'; ui.noteBook = ''; saveUi(); render();
+    var el = Array.prototype.filter.call(document.querySelectorAll('.bk-note'), function (x) { return x.dataset.nid === id; })[0];
+    if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('hl'); setTimeout(function () { el.classList.remove('hl'); }, 2000); }
+  })();
 })();

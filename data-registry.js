@@ -136,6 +136,7 @@
     { key: 'tanot:lecture:notes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:lecture:cards', kind: 'sync', mode: 'list', idField: 'id' },
 
+    // IndexedDB tanot-sem (เวกเตอร์ค้นตามความหมาย, sem-index.js) ไม่ลงทะเบียนตั้งใจ: แคชที่สร้างใหม่ได้ ไม่ซิงก์/ไม่เข้าสำรอง
     // ── การแจ้งเตือนที่ผู้ใช้ตั้งเองจากค้นหาด่วน (palette) — 1 เรื่อง = 1 แถว ส่งขึ้น reminders scope 'custom' ──
     { key: 'tanot:reminders:custom', kind: 'sync', mode: 'list', idField: 'id' },
     // ── นัดหมาย (appointments.html / appt-calc.js) — 1 นัด = 1 แถว ส่งขึ้น reminders scope 'appts' ──

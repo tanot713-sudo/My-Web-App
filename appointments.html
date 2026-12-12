@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="theme.css">
 <script src="shell.js" defer></script>
 <script src="appt-calc.js" defer></script>
+<script src="ics-calc.js" defer></script>
 <script src="tanot-push.js" defer></script>
 <script src="appointments.js" defer></script>
 <style>
@@ -25,6 +26,11 @@
 .appt-day + .appt-day{margin-top:var(--ome-sp-4)}
 .appt-day .sub-head{margin-bottom:var(--ome-sp-2)}
 .appt-page .list-row .meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.ics-row{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:44px;padding:var(--ome-sp-2) 0;cursor:pointer}
+.ics-row input{flex:none;width:20px;height:20px}
+.ics-row .grow{min-width:0}
+.ics-row .meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.ics-sum{margin:0 0 var(--ome-sp-3)}
 .appt-page .list-row .when{font-variant-numeric:tabular-nums;white-space:nowrap}
 [hidden]{display:none !important}
 </style>
@@ -33,7 +39,11 @@
 <main class="page appt-page">
   <div class="page-head">
     <h1 data-i18n="appt.h1">นัดหมาย</h1>
+    <div class="row">
+    <button class="btn" type="button" id="icsBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg><span data-i18n="appt.icsBtn">นำเข้า .ics</span></button>
     <button class="btn primary" type="button" id="addBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="appt.add">เพิ่มนัด</span></button>
+    </div>
+    <input type="file" id="icsFile" accept=".ics,text/calendar" hidden>
   </div>
 
   <div class="stack">
@@ -67,6 +77,21 @@
       <button class="btn danger" type="button" id="fDel" style="margin-right:auto" data-i18n="appt.del">ลบ</button>
       <button class="btn" type="button" id="fCancel" data-i18n="appt.cancel">ยกเลิก</button>
       <button class="btn primary" type="submit" id="fSave" data-i18n="appt.save">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog dialog-form" id="icsDlg" aria-labelledby="icsTitle">
+  <form method="dialog" id="icsForm" novalidate>
+    <div class="dialog-head"><h2 id="icsTitle" data-i18n="appt.icsTitle">นำเข้านัดจากไฟล์ .ics</h2></div>
+    <div class="dialog-body">
+      <p class="ics-sum" id="icsSum" role="status"></p>
+      <label class="ics-row" id="icsAllRow"><input type="checkbox" id="icsAll"><span data-i18n="appt.icsAll">เลือกทั้งหมด</span></label>
+      <div class="list plain" id="icsList"></div>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="button" id="icsCancel" data-i18n="appt.cancel">ยกเลิก</button>
+      <button class="btn primary" type="submit" id="icsGo"></button>
     </div>
   </form>
 </dialog>
