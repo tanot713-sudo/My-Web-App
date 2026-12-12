@@ -529,6 +529,25 @@ test.describe('C) วิดเจ็ตแชท — พูดคำตอบไ
     await ctx.close();
   });
 
+  test('TanotSpeak (หน้างาน Word): onEnd ครั้งเดียวหลังเล่นครบทุกท่อน · หยุดเอง = ไม่เรียก · ไม่มีอะไรให้พูด = จบทันที', async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: 1100, height: 800 } });
+    const page = await ctx.newPage();
+    const errors = await setup(ctx, page);
+    await page.goto('/credits.html');
+    await page.waitForFunction(() => !!window.TanotSpeak);
+    await page.mouse.click(5, 5); // AudioContext ต้องมีการกดของผู้ใช้ก่อน
+    await page.evaluate(() => { window.__ends = 0; window.TanotSpeak.speak('ประโยคหนึ่ง. ประโยคสอง', () => {}, () => { window.__endsAt = window.__starts.length; window.__ends++; }); });
+    await expect.poll(() => page.evaluate(() => window.__ends), { timeout: 15000 }).toBe(1);
+    expect(await page.evaluate(() => window.__endsAt)).toBe(2);
+    await page.evaluate(() => { window.TanotSpeak.speak('ประโยคสาม. ประโยคสี่', () => {}, () => { window.__ends += 10; }); window.TanotSpeak.stop(); });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.__ends)).toBe(1);
+    await page.evaluate(() => window.TanotSpeak.speak('😊', () => {}, () => { window.__ends++; }));
+    expect(await page.evaluate(() => window.__ends)).toBe(2);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
   test('iPhone: ใช้เสียงของระบบ (speechSynthesis) ด้วย forNative — ไม่มีมาร์กดาวน์/อีโมจิ, ไม่สร้าง Worker เสียง', async ({ browser }) => {
     const ctx = await browser.newContext({ userAgent: IOS_UA, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();

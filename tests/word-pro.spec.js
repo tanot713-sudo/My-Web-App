@@ -139,6 +139,36 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await page.waitForTimeout(300);
     await expect(page.locator('#wpStatus')).not.toHaveClass(/err/);
 
+    /* เครื่องมือเสียงกับแอปจริง: ตัวถอดเสียง/ตัวพูดเป็นตัวหลอก */
+    const tool = (id) => page.frameLocator('#craFrame').locator('body').evaluate((_, t) => parent.postMessage({ type: 'wordcraft:tool', id: t }, location.origin), id);
+    // อ่านจบเอง → ปุ่มหยุดหาย + เครื่องมืออื่นใช้ต่อได้ (เดิมค้างที่ "กำลังอ่าน")
+    await page.evaluate(() => { window.TanotSpeak = { speak: (t, say, end) => { window.__spoke = t; window.__end = end; }, stop: () => {} }; });
+    await tool('speak');
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดอ่าน');
+    expect(await page.evaluate(() => window.__spoke)).toContain(THAI);
+    await page.evaluate(() => window.__end());
+    await expect(page.locator('#wpCancel')).toBeHidden();
+    // ประชุมยาว (> 200,000 ไบต์ต่อครั้งที่แอปรับ) เข้าเอกสารครบทุกบรรทัดตามลำดับ
+    const lines = Array.from({ length: 900 }, (_, i) => `บรรทัดที่ ${i} ` + 'ประชุมสมมุติเรื่องงบประมาณ '.repeat(4).trim());
+    await page.evaluate((text) => {
+      window.TanotMedia.decode16k = async () => ({});
+      window.TanotMedia.transcribeLocalDetailed = async () => ({ text: 'x', segments: [] });
+      window.AsrCalc.render = () => text;
+    }, lines.join('\n'));
+    expect(Buffer.byteLength(lines.join('\n'))).toBeGreaterThan(200000);
+    const audio = { name: 'a.wav', mimeType: 'audio/wav', buffer: Buffer.from('x') };
+    // แทรกไม่สำเร็จ → ข้อความไม่หาย กด "แทรกอีกครั้ง" ได้
+    await page.evaluate(() => { const a = window.__craftApp; window.__cmd = a.command; a.command = () => Promise.reject(Object.assign(new Error('x'), { code: 'timeout' })); });
+    await page.locator('#wpAudio').setInputFiles(audio);
+    await expect(page.locator('#wpCancel')).toHaveText('แทรกอีกครั้ง');
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toContain('ประชุมสมมุติ');
+    await page.evaluate(() => { window.__craftApp.command = window.__cmd; });
+    await page.locator('#wpCancel').click();
+    await expect(page.locator('#wpStatus')).toHaveText('แทรกข้อความลงเอกสารแล้ว', { timeout: 60000 });
+    await expect(page.locator('#wpCancel')).toBeHidden();
+    const after = (await page.evaluate(() => window.__craftApp.command('document.text'))).text;
+    expect(after.split(/\n+/).filter((l) => l.includes('บรรทัดที่')).map((l) => l.slice(l.indexOf('บรรทัดที่')).slice(0, lines[899].length).trim().split(' ')[1])).toEqual(lines.map((_, i) => String(i)));
+
     await page.locator('#craFrame').click({ position: { x: 640, y: 400 } });
     const dl = page.waitForEvent('download');
     await page.keyboard.press('Control+s');

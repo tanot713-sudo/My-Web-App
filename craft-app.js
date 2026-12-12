@@ -317,10 +317,21 @@
     /* คำสั่งของแอปผ่าน bridge (<prefix>:command → <prefix>:result) — เฉพาะแอปที่ runner ยอมรับ (word-pro: document.text,
        document.selection, edit.paste {text}) · reject .code = 'unavailable' (ยังไม่พร้อม) | 'failed' | 'timeout' */
     var waiting = {}, nextRid = 1;
+    /* แท็บที่ถูกซ่อน = เบราว์เซอร์หยุด requestAnimationFrame แอปไม่รันคำสั่ง → รอให้กลับมาเห็นก่อนส่ง
+       (ส่งเลย = หมดเวลา แล้วแอปรันทีหลัง: ผู้ใช้กดซ้ำได้ข้อความซ้ำ) */
+    function whenVisible() {
+      if (!document.hidden) return Promise.resolve();
+      return new Promise(function (resolve) {
+        document.addEventListener('visibilitychange', function f() {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', f); resolve();
+        });
+      });
+    }
     function hostCommand(id, text) {
       if (!ready) { var u = new Error('command'); u.code = 'unavailable'; return Promise.reject(u); }
       var rid = nextRid++;
-      return new Promise(function (resolve, reject) {
+      return whenVisible().then(function () { return new Promise(function (resolve, reject) {
         waiting[rid] = { resolve: resolve, reject: reject };
         var msg = { type: prefix + ':command', rid: rid, id: id };
         if (text != null) msg.text = String(text);
@@ -330,7 +341,7 @@
           delete waiting[rid];
           var t = new Error('command'); t.code = 'timeout'; reject(t);
         }, 15000);
-      });
+      }); });
     }
 
     /* iframe ว่าง (craft-frame.html) — ตั้ง src ตอนเริ่มเท่านั้น (มือถือ/หน้าที่ยังไม่กดเปิดต่อไม่โหลดอะไร) */

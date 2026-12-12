@@ -22,6 +22,7 @@
       badAudio: 'อ่านไฟล์เสียงนี้ไม่ได้ — ลองไฟล์ .mp3 .m4a .wav หรือวิดีโอ .mp4', noLocal: 'ถอดเสียงบนอุปกรณ์นี้ไม่ได้ — เปิดหน้านี้ที่เว็บหลักเพื่อใช้คลาวด์',
       asrFail: 'ถอดเสียงไม่สำเร็จ: {msg}', summarizing: 'กำลังสรุปประชุม…', summaryPart: 'กำลังสรุปช่วงที่ {i}/{n}…', summaryMerge: 'กำลังรวมสรุป…',
       summaryHead: 'สรุปการประชุม', summaryFail: 'สรุปไม่สำเร็จ: {msg}', insertFail: 'แทรกข้อความลงเอกสารไม่ได้ — คลิกในเอกสารแล้วลองใหม่',
+      retryInsert: 'แทรกอีกครั้ง', readFail: 'อ่านข้อความจากเอกสารไม่ได้ — ลองใหม่อีกครั้ง',
       canceled: 'ยกเลิกแล้ว', noTool: 'ใช้ได้เฉพาะที่เว็บหลัก (ต้องใช้คลาวด์)'
     },
     en: {
@@ -34,12 +35,13 @@
       badAudio: 'Can\'t read this audio file — try .mp3, .m4a, .wav or an .mp4 video', noLocal: 'Transcription doesn\'t run on this device — open this page on the main site to use the cloud',
       asrFail: 'Transcription failed: {msg}', summarizing: 'Summarizing the meeting…', summaryPart: 'Summarizing part {i} of {n}…', summaryMerge: 'Combining the summary…',
       summaryHead: 'Meeting summary', summaryFail: 'Summary failed: {msg}', insertFail: 'Couldn\'t add the text — click in the document and try again',
+      retryInsert: 'Add again', readFail: 'Couldn\'t read the document — try again',
       canceled: 'Canceled', noTool: 'Only on the main site (needs the cloud)'
     }
   });
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $('wpStatus'), cancelBtn = $('wpCancel'), fileIn = $('wpAudio'), frame = $('craFrame');
-  var app = null, busy = '', abort = null, rec = null;
+  var app = null, busy = '', abort = null, rec = null, pending = '';
   var TM = function () { return G.TanotMedia || null; };
   var cloud = function () { return !!(G.AiClient && G.AiClient.available()); };
 
@@ -48,13 +50,13 @@
     if (!fn) statusEl.textContent = '';
     statusEl.className = 'status' + (cls ? ' ' + cls : '');
   }
-  /* ปุ่มเดียวท้ายแถบหัวระหว่างทำงาน: หยุดอ่าน / หยุดฟัง (แล้วถอด) / ยกเลิก */
+  /* ปุ่มเดียวท้ายแถบหัวระหว่างทำงาน: หยุดอ่าน / หยุดฟัง (แล้วถอด) / ยกเลิก · ว่าง + มีข้อความที่แทรกไม่สำเร็จ (pending) = แทรกอีกครั้ง */
   function setBusy(kind) {
     busy = kind;
-    var key = kind === 'speak' ? 'stopSpeak' : kind === 'dictate' ? 'stopDictate' : 'cancel';
+    var key = kind === 'speak' ? 'stopSpeak' : kind === 'dictate' ? 'stopDictate' : !kind && pending ? 'retryInsert' : 'cancel';
     cancelBtn.textContent = T(key);
     cancelBtn.dataset.k = key;
-    cancelBtn.hidden = !kind;
+    cancelBtn.hidden = !kind && !pending;
   }
   function errMsg(e) {
     if (e && e.name === 'AiError' && G.AiClient.friendlyMessage) return G.AiClient.friendlyMessage(e);
@@ -70,14 +72,35 @@
       return app.command('document.text').then(function (d) { return d && typeof d.text === 'string' ? d.text.trim() : ''; });
     });
   }
+  /* แอปรับข้อความต่อครั้ง ≤ 200,000 ไบต์ (patch 0004 MAX_HOST_TEXT; เกิน = ไม่ตอบ) — ไทย 1 ตัว = 3 ไบต์ → ตัดท่อน ≤ 60,000 ตัวที่ขึ้นบรรทัด */
+  var PASTE_MAX = 60000;
+  function pieces(text) {
+    var out = [];
+    while (text.length > PASTE_MAX) {
+      var cut = text.lastIndexOf('\n', PASTE_MAX - 1) + 1 || PASTE_MAX;
+      if (/[\uD800-\uDBFF]/.test(text[cut - 1])) cut--; // ไม่ผ่าอีโมจิ
+      out.push(text.slice(0, cut)); text = text.slice(cut);
+    }
+    if (text) out.push(text);
+    return out;
+  }
   function insert(text) {
-    return app.command('edit.paste', text).then(function () {
+    if (pending && pending !== text) text = pending + '\n' + text; // ของเดิมที่ยังแทรกไม่ได้ไปด้วยกัน
+    var left = pieces(text);
+    var next = function () {
+      return app.command('edit.paste', left[0]).then(function () { left.shift(); return left.length ? next() : null; });
+    };
+    return next().then(function () {
+      pending = ''; setBusy(busy);
       say(function () { return T('inserted'); }, 'ok');
     }, function (e) {
       if (TM()) TM().logError('word-pro', { name: 'BridgeError', message: (e && e.code) || 'failed', code: (e && e.code) || 'failed' }, { stage: 'insert' });
+      pending = left.join(''); setBusy(busy); // ผลถอดเสียง/สรุปห้ามหาย — เก็บในหน่วยความจำให้กดแทรกใหม่
       say(function () { return T('insertFail'); }, 'err');
     });
   }
+
+  function readFail() { say(function () { return T('readFail'); }, 'err'); }
 
   /* ── อ่านออกเสียง ── */
   function speak() {
@@ -89,23 +112,24 @@
       setBusy('speak');
       say(function () { return T('speaking'); });
       G.TanotSpeak.speak(text, function (msg, cls) {
-        if (cls === 'err') { setBusy(''); say(function () { return T('speakFail'); }, 'err'); }
+        if (busy !== 'speak') return;
+        if (cls === 'err') { G.TanotSpeak.stop(); setBusy(''); say(function () { return T('speakFail'); }, 'err'); }
         else if (msg) say(function () { return T('voiceLoading'); });
         else say(function () { return T('speaking'); });
-      });
-    }, function () { say(function () { return T('insertFail'); }, 'err'); });
+      }, function () { if (busy === 'speak') { setBusy(''); say(null); } });
+    }, readFail);
   }
 
   /* ── ถอดเสียง (ใช้ร่วม: พูดเป็นข้อความ + ไฟล์ประชุม) → ข้อความเป็นย่อหน้า ── */
   function transcribe(buf, kind) {
     var M = TM();
     if (!cloud() && M.isIOS()) return Promise.reject(Object.assign(new Error('noLocal'), { code: 'noLocal' }));
-    abort = new AbortController();
     var signal = abort.signal;
     say(function () { return T('decoding'); });
     return M.decode16k(buf).catch(function (e) {
       var err = new Error('badAudio'); err.code = 'badAudio'; err.cause = e; throw err;
     }).then(function (dec) {
+      if (signal.aborted) throw Object.assign(new Error('abort'), { code: 'abort' });
       say(function () { return T('transcribing'); });
       var local = function () {
         return M.transcribeLocalDetailed({
@@ -133,6 +157,7 @@
       throw e;
     });
   }
+  function startAsr() { abort = new AbortController(); setBusy('asr'); }
   function finishAsr(p) {
     return p.then(function (text) {
       setBusy('');
@@ -153,7 +178,7 @@
       r.recorder.addEventListener('stop', function () {
         r.stream.getTracks().forEach(function (t) { t.stop(); });
         var blob = new Blob(r.chunks, { type: r.recorder.mimeType || 'audio/webm' });
-        setBusy('asr');
+        startAsr();
         blob.arrayBuffer().then(function (buf) { finishAsr(transcribe(buf, 'dictate')); });
       }, { once: true });
       r.recorder.stop();
@@ -162,14 +187,14 @@
     if (busy) return;
     if (!asrOk()) { say(function () { return T('noTool'); }, 'err'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { say(function () { return T('noMic'); }, 'err'); return; }
+    setBusy('dictate'); // กันกดซ้ำระหว่างรออนุญาตไมค์
     navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
       var recorder = new MediaRecorder(stream), chunks = [];
       recorder.addEventListener('dataavailable', function (e) { if (e.data && e.data.size) chunks.push(e.data); });
       recorder.start();
       rec = { stream: stream, recorder: recorder, chunks: chunks };
-      setBusy('dictate');
       say(function () { return T('listening'); });
-    }, function () { say(function () { return T('noMic'); }, 'err'); });
+    }).catch(function () { setBusy(''); say(function () { return T('noMic'); }, 'err'); });
   }
 
   /* ── ถอดเสียงประชุมจากไฟล์ ── */
@@ -181,7 +206,7 @@
   fileIn.addEventListener('change', function () {
     var f = fileIn.files && fileIn.files[0];
     if (!f) return;
-    setBusy('asr');
+    startAsr();
     finishAsr(f.arrayBuffer().then(function (buf) { return transcribe(buf, 'meeting'); }));
   });
 
@@ -210,11 +235,12 @@
         if (TM()) TM().logError('ai', e, { stage: 'word-pro-summary' });
         say(function () { return T('summaryFail', { msg: errMsg(e) }); }, 'err');
       });
-    });
+    }, readFail);
   }
 
   cancelBtn.addEventListener('click', function () {
     if (busy === 'speak' || busy === 'dictate') { (busy === 'speak' ? speak : dictate)(); return; }
+    if (!busy) { if (pending) insert(pending); return; }
     if (abort) abort.abort();
   });
   G.OME_LANG.onChange(function () { setBusy(busy); });
