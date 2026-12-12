@@ -12,6 +12,11 @@
 #        + รับฟอนต์เอกสารที่หน้าแม่โหลดมา (window.__craftDocFonts → FontDb::add_document_fonts) ก่อนแอปเริ่ม
 #   0002 crates/fonts/build.rs: บน wasm ฝังหน้า Thai Regular ของ craft-fonts (Noto Sans Thai) เพิ่มจาก BIZ UDPGothic
 #   0003 ลิงก์/ปุ่มของฟอร์ก: About ไม่มีลิงก์เว็บ/repo/แจ้งปัญหาของฟอร์ก, เอาเมนูสลับไปแอปอื่นของชุดออก, ตัวอักษรโลโก้สำรอง
+#   0004 คำสั่งจากหน้าแม่ (document.text / document.selection / edit.paste) · 0005 ปุ่ม "เสียงพูด" ในริบบอน
+#   0006 กราฟในไฟล์ docx: แท่ง 3 มิติมีความลึก, เส้น/พื้นที่/วงกลม 3 มิติวาดแบบแบน, ตารางข้อมูลใต้กราฟ, ตัวหนังสือไทยใช้ฟอนต์สำรอง
+#   0007 รูป WMF/EMF/EMF+ ใช้ craft-metafile (rev เดียวกับ craft-drawingml ที่ฟอร์กใช้) — มีตัวหนังสือ/การตัดขอบ/ลายพื้น ทั้งบนจอและ PDF
+#        + Cargo.toml: opt-level 3 เฉพาะ crate ที่วาดหน้า/ฟอนต์/ถอดรูป + Cargo.lock ที่ล็อกครบ (รวม wordcraft-web)
+#   0008 เลื่อน/พิมพ์เร็วขึ้น: ไม่เดินทั้งเอกสารทุกเฟรม, วาดหน้าใหม่ไม่เกินเวลา 1 เฟรม, นับคำเมื่อหยุดพิมพ์
 #   rebrand.mjs: ชื่อแบรนด์ในข้อความ (literal ใน .rs + คำแปล .tsv) → ชื่อกลาง · โลโก้ของฟอร์กถูกแทนด้วยไอคอนของเว็บนี้
 #   build ล้มถ้า wasm/glue ยังมีชื่อแบรนด์ (ยกเว้นชื่อที่เป็นรูปแบบข้อมูลในไฟล์ — KEEP ใน rebrand.mjs)
 # ฟอนต์เอกสาร TH Sarabun New (GPL-2.0-or-later + font exception) — ไม่ฝังใน wasm (ฝังแล้วทั้งโปรแกรมต้องเป็น GPL):
@@ -20,7 +25,8 @@
 #   ตรวจ sha256 ตาม SARABUN_NEW_SHA ด้านล่าง · ./build.sh --fonts-only = เพิ่มเฉพาะไฟล์ฟอนต์ลงโฟลเดอร์เดิม (ไม่ build wasm ใหม่;
 #   ไฟล์เดิมในโฟลเดอร์ไม่เปลี่ยน — เพิ่ม path ใหม่เท่านั้น)
 # ต้องมี: rustup (+ wasm32), git, node, wasm-bindgen-cli ตาม Cargo.lock ของฟอร์ก · ไม่บังคับ: wasm-opt (binaryen) — WASM_OPT=<path>
-# ขนาด: profile "web" ของฟอร์กเอง (opt-level z, fat LTO, codegen-units 1) + ตัด name section (wasm-bindgen --remove-name-section)
+# ขนาด: profile "web" ของฟอร์กเอง (opt-level z, fat LTO, codegen-units 1; crate ที่วาดหน้าเป็น 3 — patch 0007) + SIMD 128 บิต
+#   (Safari/iOS 16.4+, Chrome 91+, Firefox 89+) + ตัด name section (wasm-bindgen --remove-name-section)
 # หลัง build: bump CACHE ใน sw.js + tests/word-pro.spec.js
 set -euo pipefail
 
@@ -39,7 +45,7 @@ src="$kb/sources/khiankrub"
 wc="$work/src/wc"
 fonts="$work/src/craft-fonts"
 gfonts="$work/src/google-fonts"
-SUFFIX="${CRAFT_SUFFIX-}"
+SUFFIX="${CRAFT_SUFFIX--2}"
 out="$root/vendor/craft/wordcraft-app-${REV:0:7}$SUFFIX"
 mkdir -p "$work/src"
 
@@ -127,10 +133,8 @@ export CARGO_TARGET_DIR="$work/cargo"
 export CRAFT_FONTS_DIR="$fonts" CRAFT_FONTS_REQUIRED=1
 export SOURCE_DATE_EPOCH="$(git -C "$kb" log -1 --format=%ct)"
 export WORDCRAFT_BUILD_SHA="${REV:0:9}-tanot"
-export RUSTFLAGS="--remap-path-prefix=$src=/wordcraft --remap-path-prefix=$fonts=/craft-fonts --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
-# ไม่ใช้ --locked: Cargo.lock ของฟอร์กยังไม่มีแพ็กเกจ wordcraft-web (ตัวรันที่คัดลอกมา) — ตรวจด้านล่างว่าเพิ่มแค่แพ็กเกจนั้น
-(cd "$src" && cargo $tc build --profile web --target wasm32-unknown-unknown -p wordcraft-web)
-[ "$(git -C "$kb" diff --numstat -- sources/khiankrub/Cargo.lock | awk '{ print $2 }')" = "0" ] || { echo "Cargo.lock เปลี่ยนเกินกว่าเพิ่ม wordcraft-web" >&2; exit 1; }
+export RUSTFLAGS="-C target-feature=+simd128 --remap-path-prefix=$src=/wordcraft --remap-path-prefix=$fonts=/craft-fonts --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
+(cd "$src" && cargo $tc build --locked --profile web --target wasm32-unknown-unknown -p wordcraft-web)
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -144,7 +148,7 @@ optver=""
 if [ -n "$opt" ]; then
   "$opt" -Oz --strip-debug --strip-producers \
     --enable-bulk-memory --enable-mutable-globals --enable-sign-ext --enable-nontrapping-float-to-int \
-    --enable-multivalue --enable-reference-types \
+    --enable-multivalue --enable-reference-types --enable-simd \
     "$tmp/wordcraft_app_bg.wasm" -o "$tmp/opt.wasm"
   mv "$tmp/opt.wasm" "$tmp/wordcraft_app_bg.wasm"
   optver="$("$opt" --version)"

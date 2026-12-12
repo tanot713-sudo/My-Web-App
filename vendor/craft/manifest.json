@@ -314,7 +314,7 @@
     },
     "wordcraft-app": {
       "name": "WordCraft (KhianKrub)",
-      "dir": "vendor/craft/wordcraft-app-363a703",
+      "dir": "vendor/craft/wordcraft-app-363a703-2",
       "source": "https://github.com/chanonss/kruboffice-desktop",
       "sourceDir": "sources/khiankrub",
       "commit": "363a7030d8e08f51b8d801d3149b7017e3f2a1a0",
@@ -332,7 +332,10 @@
         "0002-embed-thai-font-on-wasm.patch",
         "0003-remove-fork-links.patch",
         "0004-host-commands-for-the-page.patch",
-        "0005-speech-tools-in-the-ribbon.patch"
+        "0005-speech-tools-in-the-ribbon.patch",
+        "0006-charts-3d-data-table-thai-labels.patch",
+        "0007-metafile-text-clips-patterns.patch",
+        "0008-faster-scrolling-and-typing.patch"
       ],
       "buildLabel": "tanot",
       "fonts": {
@@ -360,9 +363,9 @@
           "wordcraft_app_bg.1.wasm",
           "wordcraft_app_bg.2.wasm"
         ],
-        "sha256": "f64e3fdd20caf7a5512df51d02426a42698bf5a29671a7f5676ba4a6acc1b1f6",
-        "bytes": 34548978,
-        "brotli": 12258092
+        "sha256": "c37ee393fdf640abf27acb770a86240e9cb82dccf84adec2bd71c52b26211e08",
+        "bytes": 36111398,
+        "brotli": 12818795
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -409,23 +412,23 @@
           "brotli": 37498
         },
         "THIRD-PARTY.txt": {
-          "sha256": "0b7847c43328d46a7eec14c0dbc2a27f52edafb65f496d8719232b801b42a2f7",
-          "bytes": 460113
+          "sha256": "7b84cce1284ce1d8d399b03ab22172eca2a365e9fe1911a3a03cd5e2b9cab67f",
+          "bytes": 462837
         },
         "wordcraft_app.js": {
-          "sha256": "a5af89ecced00c8f635b628e6677f995f74868e20f51d590a6c3ded42d9705a4",
+          "sha256": "6d5f499ec19116394fc6c26149630836af45f72450dfc919eade14a31b0149fc",
           "bytes": 168539,
-          "brotli": 20317
+          "brotli": 20320
         },
         "wordcraft_app_bg.1.wasm": {
-          "sha256": "72ec24b4c65558e745bc6c295b45df2f1922a0315f44de4f77ce3c3c0fd17c70",
-          "bytes": 17274489,
-          "brotli": 4374956
+          "sha256": "83bfb049641c2dbe05d85fc518bdfa5fa2573729ac3b9f4def8cdc5896577a23",
+          "bytes": 18055699,
+          "brotli": 4694794
         },
         "wordcraft_app_bg.2.wasm": {
-          "sha256": "5b70a3f01720d844d6f441a668d53616c1a17655aaaa9e11960fbbcdd172fb90",
-          "bytes": 17274489,
-          "brotli": 7883115
+          "sha256": "4c67e6241b683d035ef52619276346074afd087ea0154d31505c162cf21cb58a",
+          "bytes": 18055699,
+          "brotli": 8118393
         }
       }
     }
