@@ -193,7 +193,7 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   // ชื่อ ArtCraft เป็นเครื่องหมายการค้า — ห้ามเป็นชื่อเมนู/คำค้นใน MENU ของ shell.js
   const menu = (read('shell.js').match(/var MENU = \[[\s\S]*?\n  \];/) || [''])[0];
   if (!menu) bad.push('หา MENU ใน shell.js ไม่เจอ');
-  else if (/artcraft/i.test(menu)) bad.push('MENU ใน shell.js มีชื่อ "ArtCraft" (เครื่องหมายการค้า — ห้ามใช้เป็นชื่อเมนู)');
+  else if (/artcraft|wordcraft|khiankrub|kruboffice|เขียนครับ/i.test(menu)) bad.push('MENU ใน shell.js มีชื่อแบรนด์ภายนอก (ArtCraft/WordCraft/KhianKrub/KrubOffice — ห้ามใช้เป็นชื่อเมนู)');
   if (tracked.some((f) => f.startsWith('vendor/gridcraft/'))) bad.push('vendor/gridcraft/ ย้ายไป vendor/craft/ แล้ว — ห้ามเพิ่มกลับ');
   if (bad.length) fail(G, bad.join(' · '));
   else ok(G, `vendor/craft ${listed.size - 1} ไฟล์ ใน ${Object.keys(man.libs).length} ไลบรารีตรง manifest + credits · ไม่ precache · path เดิมไม่เปลี่ยน${baseMan ? '' : ` (ไม่มี manifest ใน ${base} — ข้ามข้อนี้)`}`);

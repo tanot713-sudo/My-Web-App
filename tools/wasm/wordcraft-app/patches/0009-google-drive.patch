@@ -1,0 +1,396 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 82d813a..dd25ec3 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -5650,6 +5650,7 @@ dependencies = [
+  "eframe",
+  "egui",
+  "js-sys",
++ "krub-drive",
+  "log",
+  "rfd",
+  "serde_json",
+diff --git a/apps/wordcraft-web/Cargo.toml b/apps/wordcraft-web/Cargo.toml
+index 4a2a9d0..f23297f 100644
+--- a/apps/wordcraft-web/Cargo.toml
++++ b/apps/wordcraft-web/Cargo.toml
+@@ -26,6 +26,7 @@ wordcraft-fonts = { workspace = true }
+ # `wgpu` pulls egui-wgpu's defaults: WebGPU plus the WebGL2 fallback.
+ eframe = { workspace = true, features = ["default_fonts", "wgpu", "accesskit"] }
+ rfd = { workspace = true }
++krub-drive = { path = "../../crates/krub-drive" }
+ wasm-bindgen = "0.2"
+ wasm-bindgen-futures = "0.4"
+ js-sys = "0.3"
+diff --git a/apps/wordcraft-web/src/host.rs b/apps/wordcraft-web/src/host.rs
+index 1f8fd6a..f3ea279 100644
+--- a/apps/wordcraft-web/src/host.rs
++++ b/apps/wordcraft-web/src/host.rs
+@@ -95,6 +95,11 @@ impl Bridge {
+         }));
+     }
+ 
++    /// Tanot: unsaved changes, or an upload to Google Drive that leaving the page would stop.
++    pub fn post_dirty(&self, dirty: bool) {
++        self.send(&[("type", "wordcraft:dirty".into()), ("dirty", dirty.into())]);
++    }
++
+     /// `?author=`: the host's name for the user signs comments and tracked changes.
+     pub fn set_author(app: &mut WordApp, author: &str) {
+         let author: String = author.trim().chars().take(MAX_AUTHOR_CHARS).collect();
+diff --git a/apps/wordcraft-web/src/web.rs b/apps/wordcraft-web/src/web.rs
+index 1d73546..1d08ba2 100644
+--- a/apps/wordcraft-web/src/web.rs
++++ b/apps/wordcraft-web/src/web.rs
+@@ -13,6 +13,9 @@ const DOC_EXTS: &[&str] = &["docx", "docm", "dotx", "dotm", "doc", "dot", "odt",
+ const IMAGE_EXTS: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "bmp", "wmf", "emf"];
+ const RECIPIENT_EXTS: &[&str] = wordcraft_engine::cmd::mailings::RECIPIENT_EXTENSIONS;
+ mod font_store;
++/// Tanot: the site's own Google web client (the one its backups use; public, there is no secret) and its project number.
++const DRIVE_CLIENT_ID: &str = "497048581273-akpavakt6m34lhqbjf1irg3m8vl6u27u.apps.googleusercontent.com";
++const DRIVE_PROJECT_NUMBER: &str = "497048581273";
+ const CANVAS_ID: &str = "wordcraft_canvas";
+ const LOADING_ID: &str = "wordcraft_loading";
+ 
+@@ -88,6 +91,27 @@ pub fn start() {
+                     if let Some(bridge) = &app_bridge {
+                         bridge.connect(&mut services, inbox.clone(), cc.egui_ctx.clone());
+                     }
++                    // Tanot: Google Drive on the Open and Save pages. Nothing loads or is sent before a click.
++                    let uploading = Rc::new(Cell::new(false));
++                    let drive_messages = messages.clone();
++                    let drive_ctx = cc.egui_ctx.clone();
++                    let drive = krub_drive::Drive::configured(
++                        krub_drive::Config {
++                            app: "tanot-word",
++                            kind: krub_drive::DOCX,
++                            client_id: Some(DRIVE_CLIENT_ID),
++                            project_number: Some(DRIVE_PROJECT_NUMBER),
++                            picker_key: None,
++                            backend_url: None,
++                            backend: "",
++                        },
++                        krub_drive::Host {
++                            notify: Box::new(move |text| drive_messages.borrow_mut().push(wordcraft_ui_egui::i18n::t(text).to_string())),
++                            repaint: Box::new(move || drive_ctx.request_repaint()),
++                            busy: uploading.clone(),
++                        },
++                    );
++                    services.google_drive = drive.as_ref().map(krub_drive::Drive::services);
+                     let mut app = WordApp::new(session, services);
+                     // Pasted pictures wait apart from dropped files: the app inserts one only when the page is the edit target (#1349).
+                     app.services.pasted = Some(pasted);
+@@ -115,7 +139,8 @@ pub fn start() {
+                         crate::host::Bridge::set_author(&mut app, &author);
+                         prefs.keep_own_author(&app.session.author, &own);
+                     }
+-                    Ok(Box::new(WebShell { app, inbox, messages, prefs, bridge: app_bridge.clone() }))
++                    let drive = drive.map(|drive| DriveLink { drive, document: app.session.document_id(), uploading, shown: false });
++                    Ok(Box::new(WebShell { app, inbox, messages, prefs, bridge: app_bridge.clone(), drive }))
+                 }),
+             )
+             .await;
+@@ -152,6 +177,53 @@ struct WebShell {
+     prefs: crate::prefs::PrefsSync,
+     /// Tanot: answers the parent's `wordcraft:command` requests.
+     bridge: Option<crate::host::Bridge>,
++    drive: Option<DriveLink>,
++}
++
++/// Tanot: ties Google Drive to the document on screen.
++struct DriveLink {
++    drive: krub_drive::Drive,
++    /// The document last seen, to notice when a Drive file has become the document.
++    document: u64,
++    uploading: Rc<Cell<bool>>,
++    /// Whether the parent was told about the running upload.
++    shown: bool,
++}
++
++impl DriveLink {
++    /// Open what arrived from Drive, and mark the document saved once its upload finished.
++    fn before(&mut self, app: &mut WordApp, inbox: &Inbox, bridge: Option<&crate::host::Bridge>) {
++        if let Some((document, revision, name, bytes)) = self.drive.take_opened() {
++            if (document, revision) == (app.session.document_id(), app.session.rev()) {
++                inbox.lock().unwrap_or_else(|e| e.into_inner()).push((name, bytes));
++            } else {
++                self.drive.adopt(None, None);
++                app.status(wordcraft_ui_egui::i18n::t("The document changed while Google Drive was loading. Open the file again."));
++            }
++        }
++        if let Some(saved) = self.drive.take_saved()
++            && saved == (app.session.document_id(), app.session.rev())
++        {
++            app.session.dirty = false;
++        }
++        // The page warns before it closes during an upload, and goes back to the document's own state after it.
++        if self.uploading.get() != self.shown
++            && let Some(bridge) = bridge
++        {
++            self.shown = self.uploading.get();
++            bridge.post_dirty(self.shown || app.session.dirty);
++        }
++    }
++
++    /// A document that replaced the last one may be the file that came from Drive.
++    fn after(&mut self, app: &WordApp) {
++        let document = app.session.document_id();
++        if document != self.document {
++            self.document = document;
++            let name = app.session.path.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().to_string());
++            self.drive.adopt(Some(document), name.as_deref());
++        }
++    }
+ }
+ 
+ fn local_storage() -> Option<web_sys::Storage> {
+@@ -179,7 +251,13 @@ impl eframe::App for WebShell {
+                 bridge.post_result(rid, r);
+             }
+         }
++        if let Some(link) = &mut self.drive {
++            link.before(&mut self.app, &self.inbox, self.bridge.as_ref());
++        }
+         self.app.logic(ctx);
++        if let Some(link) = &mut self.drive {
++            link.after(&self.app);
++        }
+         // Store changed preferences straight away: a reload or closed tab runs no exit code (#2132).
+         if let Some(json) = self.prefs.changed(&self.app) {
+             match local_storage() {
+diff --git a/crates/krub-drive/src/lib.rs b/crates/krub-drive/src/lib.rs
+index 9454e2e..6621aa5 100644
+--- a/crates/krub-drive/src/lib.rs
++++ b/crates/krub-drive/src/lib.rs
+@@ -14,7 +14,7 @@ pub mod recent;
+ #[cfg(target_arch = "wasm32")]
+ mod web;
+ 
+-pub use protocol::{backend, check_upload_size, multipart_upload, oauth_configuration, valid_file_id, valid_file_name};
++pub use protocol::{backend, check_resumable_size, check_upload_size, multipart_upload, oauth_configuration, valid_file_id, valid_file_name};
+ pub use recent::RecentDriveFile;
+ #[cfg(target_arch = "wasm32")]
+ pub use web::{Drive, Host};
+@@ -137,12 +137,12 @@ pub const MESSAGES: &[&str] = &[
+     "Could not open the Google Drive file.",
+     "Could not open Google Picker.",
+     "A new copy was saved to Google Drive.",
+-    "Google Drive copies are limited to 5 MiB.",
++    "Google Drive copies are limited to 200 MB.",
+     "Could not save the copy to Google Drive.",
+     "Signing in to Google Drive to save…",
+     "Saved to Google Drive.",
+     "This file changed on Google Drive after you opened it. Save a new copy instead.",
+-    "Google Drive saves are limited to 5 MiB.",
++    "Google Drive saves are limited to 200 MB.",
+     "Could not save to Google Drive.",
+ ];
+ 
+diff --git a/crates/krub-drive/src/protocol.rs b/crates/krub-drive/src/protocol.rs
+index eacaf02..6bde692 100644
+--- a/crates/krub-drive/src/protocol.rs
++++ b/crates/krub-drive/src/protocol.rs
+@@ -4,6 +4,8 @@ use crate::FileKind;
+ 
+ /// Multipart uploads are intended for small files; larger documents need resumable upload.
+ const MAX_MULTIPART_BYTES: usize = 5 * 1024 * 1024;
++/// The largest file sent by resumable upload: as much as the app opens from Drive.
++const MAX_RESUMABLE_BYTES: usize = 200 * 1024 * 1024;
+ 
+ /// Build a multipart/related body for a new file of `kind` in Drive.
+ /// The boundary must not occur in the document or metadata.
+@@ -34,6 +36,14 @@ pub fn check_upload_size(bytes: &[u8]) -> Result<(), String> {
+     Ok(())
+ }
+ 
++/// Files past the multipart limit go by resumable upload, up to this size.
++pub fn check_resumable_size(bytes: &[u8]) -> Result<(), String> {
++    if bytes.len() > MAX_RESUMABLE_BYTES {
++        return Err("The document is too large for this upload".into());
++    }
++    Ok(())
++}
++
+ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
+     !needle.is_empty() && haystack.windows(needle.len()).any(|part| part == needle)
+ }
+diff --git a/crates/krub-drive/src/web/api.rs b/crates/krub-drive/src/web/api.rs
+index 025deaa..760f43e 100644
+--- a/crates/krub-drive/src/web/api.rs
++++ b/crates/krub-drive/src/web/api.rs
+@@ -17,7 +17,7 @@ pub(crate) async fn list(token: &str, kind: FileKind) -> Result<Vec<(String, Str
+     headers.set("Authorization", &format!("Bearer {token}")).map_err(|_| "Could not prepare Drive authorization")?;
+     init.set_headers(&headers.into());
+     let query = String::from(js_sys::encode_uri_component(&format!("trashed=false and mimeType='{}'", kind.mime)));
+-    let url = format!("https://www.googleapis.com/drive/v3/files?pageSize=100&fields=files(id%2Cname)&q={query}");
++    let url = format!("https://www.googleapis.com/drive/v3/files?pageSize=100&orderBy=modifiedTime%20desc&fields=files(id%2Cname)&q={query}");
+     let response = fetch(&url, &init).await?;
+     let json = JsFuture::from(response.json().map_err(|_| "Invalid Drive response")?).await.map_err(|_| "Invalid Drive response")?;
+     let files = js_sys::Reflect::get(&json, &JsValue::from_str("files")).map_err(|_| "Invalid Drive response")?;
+@@ -40,6 +40,11 @@ pub(crate) async fn list(token: &str, kind: FileKind) -> Result<Vec<(String, Str
+ 
+ /// Upload a new file; an existing Drive document is never overwritten by this operation.
+ pub(crate) async fn upload_copy(token: &str, kind: FileKind, name: &str, bytes: &[u8]) -> Result<String, String> {
++    if crate::check_upload_size(bytes).is_err() {
++        let metadata = serde_json::json!({"name": name, "mimeType": kind.mime}).to_string();
++        let response = resumable(token, kind, "POST", "https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id", &metadata, bytes).await?;
++        return id_of(response).await;
++    }
+     let (boundary, body) = crate::multipart_upload(kind, name, bytes)?;
+     let init = web_sys::RequestInit::new();
+     init.set_method("POST");
+@@ -50,6 +55,38 @@ pub(crate) async fn upload_copy(token: &str, kind: FileKind, name: &str, bytes:
+     headers.set("Content-Type", &format!("multipart/related; boundary={boundary}")).map_err(|_| "Could not prepare Drive upload")?;
+     init.set_headers(&headers.into());
+     let response = fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", &init).await?;
++    id_of(response).await
++}
++
++/// Send a file past the single-request limit: the first request names it and answers with the address its bytes go to.
++async fn resumable(token: &str, kind: FileKind, method: &str, url: &str, metadata: &str, bytes: &[u8]) -> Result<web_sys::Response, String> {
++    crate::check_resumable_size(bytes)?;
++    let init = web_sys::RequestInit::new();
++    init.set_method(method);
++    init.set_body(&JsValue::from_str(metadata));
++    let headers = web_sys::Headers::new().map_err(|_| "Could not prepare Drive request")?;
++    headers.set("Authorization", &format!("Bearer {token}")).map_err(|_| "Could not prepare Drive authorization")?;
++    headers.set("Content-Type", "application/json; charset=UTF-8").map_err(|_| "Could not prepare Drive upload")?;
++    headers.set("X-Upload-Content-Type", kind.mime).map_err(|_| "Could not prepare Drive upload")?;
++    init.set_headers(&headers.into());
++    let response = fetch(url, &init).await?;
++    let address = response
++        .headers()
++        .get("Location")
++        .ok()
++        .flatten()
++        .filter(|address| address.starts_with("https://www.googleapis.com/upload/drive/"))
++        .ok_or("Invalid Drive response")?;
++    let init = web_sys::RequestInit::new();
++    init.set_method("PUT");
++    init.set_body(&js_sys::Uint8Array::from(bytes).into());
++    let headers = web_sys::Headers::new().map_err(|_| "Could not prepare Drive request")?;
++    headers.set("Content-Type", kind.mime).map_err(|_| "Could not prepare Drive upload")?;
++    init.set_headers(&headers.into());
++    fetch(&address, &init).await
++}
++
++async fn id_of(response: web_sys::Response) -> Result<String, String> {
+     let json = JsFuture::from(response.json().map_err(|_| "Invalid Drive response")?).await.map_err(|_| "Invalid Drive response")?;
+     let id = js_sys::Reflect::get(&json, &JsValue::from_str("id"))
+         .ok()
+@@ -78,7 +115,10 @@ pub(crate) async fn update(token: &str, kind: FileKind, id: &str, bytes: &[u8])
+     if !crate::valid_file_id(id) {
+         return Err("Invalid Drive file ID".into());
+     }
+-    crate::check_upload_size(bytes)?;
++    if crate::check_upload_size(bytes).is_err() {
++        let url = format!("https://www.googleapis.com/upload/drive/v3/files/{id}?uploadType=resumable&fields=version");
++        return version_of(resumable(token, kind, "PATCH", &url, "{}", bytes).await?).await;
++    }
+     let init = web_sys::RequestInit::new();
+     init.set_method("PATCH");
+     let array = js_sys::Uint8Array::from(bytes);
+diff --git a/crates/krub-drive/src/web/controller.rs b/crates/krub-drive/src/web/controller.rs
+index 00dfbff..1d19704 100644
+--- a/crates/krub-drive/src/web/controller.rs
++++ b/crates/krub-drive/src/web/controller.rs
+@@ -672,7 +672,7 @@ impl Drive {
+             this.state.borrow_mut().phase = Phase::Connected;
+             this.notify(match result {
+                 Ok(_) => "A new copy was saved to Google Drive.",
+-                Err(error) if error == "The document is too large for this upload" => "Google Drive copies are limited to 5 MiB.",
++                Err(error) if error == "The document is too large for this upload" => "Google Drive copies are limited to 200 MB.",
+                 Err(_) => "Could not save the copy to Google Drive.",
+             });
+         });
+@@ -736,7 +736,7 @@ impl Drive {
+             this.notify(match result {
+                 Ok(_) => "Saved to Google Drive.",
+                 Err(error) if error == "changed" => "This file changed on Google Drive after you opened it. Save a new copy instead.",
+-                Err(error) if error == "The document is too large for this upload" => "Google Drive saves are limited to 5 MiB.",
++                Err(error) if error == "The document is too large for this upload" => "Google Drive saves are limited to 200 MB.",
+                 Err(_) => "Could not save to Google Drive.",
+             });
+         });
+diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
+index 9241a82..e590637 100644
+--- a/crates/ui-egui/src/backstage.rs
++++ b/crates/ui-egui/src/backstage.rs
+@@ -1094,12 +1094,17 @@ fn drive_save(app: &mut WordApp, ui: &mut Ui) {
+         wordcraft_engine::io::save_bytes_with(name, &app.session.doc, password, &opts).map_err(|error| app.status(error)).ok()
+     };
+     let linked = (drive.linked_name)(app.session.document_id());
+-    match &linked {
+-        Some(name) => {
+-            card_text(ui, crate::i18n::fmt(tl!("Opened from Google Drive: {name}"), &[("name", name)]));
+-            card_text(ui, tl!("Replaces the file on Google Drive. Drive keeps earlier versions for a while."));
+-        }
+-        None => card_text(ui, tl!("Each save creates a new file. Changes remain unsaved in the editor.")),
++    if let Some(name) = &linked {
++        card_text(ui, crate::i18n::fmt(tl!("Opened from Google Drive: {name}"), &[("name", name)]));
++        card_text(ui, tl!("Replaces the file on Google Drive. Drive keeps earlier versions for a while."));
++    }
++    // The name of the new file: typed here, it becomes the document's name too.
++    let id = egui::Id::new(("backstage_drive_name", app.session.document_id()));
++    let title = app.title_stem();
++    let mut name = ui.ctx().data(|d| d.get_temp::<String>(id)).unwrap_or_else(|| title.clone());
++    let label = ui.label(egui::RichText::new(tl!("Document name")).font(regular(13.0)));
++    if ui.add(egui::TextEdit::singleline(&mut name).desired_width(300.0).char_limit(200)).labelled_by(label.id).changed() {
++        ui.ctx().data_mut(|d| d.insert_temp(id, name.clone()));
+     }
+     let mut over = false;
+     let mut copy = false;
+@@ -1114,6 +1119,11 @@ fn drive_save(app: &mut WordApp, ui: &mut Ui) {
+             app.status(error);
+         }
+     } else if copy {
++        // A name that can't be used is said in the status bar; nothing is sent.
++        if name.trim() != title && app.run("file.rename", json!({"name": name})).is_err() {
++            return;
++        }
++        ui.ctx().data_mut(|d| d.remove::<String>(id));
+         let name = app.default_save_name();
+         if let Some(bytes) = docx(app, &name)
+             && let Some(drive) = &app.services.google_drive
+@@ -2039,11 +2049,17 @@ mod tests {
+         assert_eq!(opened.borrow().as_slice(), &[(h.state().session.document_id(), h.state().session.rev())]);
+         h.get_by_label("Save As").click();
+         h.run_steps(4);
++        h.get_by_label("Document name").focus();
++        h.key_press_modifiers(egui::Modifiers::COMMAND, egui::Key::A);
++        h.run_steps(2);
++        h.get_by_label("Document name").type_text("Plan 2");
++        h.run_steps(2);
+         h.get_by_label("Save a new copy to Google Drive").click();
+         h.run_steps(4);
+         let copies = saved.borrow();
+         assert_eq!(copies.len(), 1);
+-        assert!(copies[0].0.ends_with(".docx"));
++        assert_eq!(copies[0].0, "Plan 2.docx");
++        assert_eq!(h.state().title_stem(), "Plan 2");
+         assert!(copies[0].1.starts_with(b"PK"));
+     }
+ 
+diff --git a/crates/ui-egui/src/i18n/th.tsv b/crates/ui-egui/src/i18n/th.tsv
+index 621a06e..5d0a2a3 100644
+--- a/crates/ui-egui/src/i18n/th.tsv
++++ b/crates/ui-egui/src/i18n/th.tsv
+@@ -17,8 +17,7 @@
+ 	A new copy was saved to Google Drive.	บันทึกสำเนาใหม่ไปยัง Google Drive แล้ว
+ 	Could not save the copy to Google Drive.	ไม่สามารถบันทึกสำเนาไปยัง Google Drive ได้
+ 	Google Drive sign-in was not completed.	การลงชื่อเข้าใช้ Google Drive ไม่เสร็จสมบูรณ์
+-	Each save creates a new file. Changes remain unsaved in the editor.	การบันทึกแต่ละครั้งจะสร้างไฟล์ใหม่ การเปลี่ยนแปลงยังคงไม่ได้บันทึกในตัวแก้ไข
+-	Google Drive copies are limited to 5 MiB.	สำเนาใน Google Drive จำกัดขนาดไม่เกิน 5 MiB
++	Google Drive copies are limited to 200 MB.	สำเนาใน Google Drive จำกัดขนาดไม่เกิน 200 MB
+ 	The document changed while Google Drive was loading. Open the file again.	เอกสารเปลี่ยนแปลงระหว่างโหลด Google Drive โปรดเปิดไฟล์อีกครั้ง
+ 	Files available to KhianKrub (up to 100):	ไฟล์ที่ KhianKrub เข้าถึงได้ (สูงสุด 100 ไฟล์):
+ 	No available Word documents found.	ไม่พบเอกสาร Word ที่เข้าถึงได้
+@@ -46,7 +45,7 @@
+ 	Save to this file on Google Drive	บันทึกทับไฟล์นี้ใน Google Drive
+ 	Saved to Google Drive.	บันทึกลง Google Drive แล้ว
+ 	This file changed on Google Drive after you opened it. Save a new copy instead.	ไฟล์นี้ถูกแก้ไขใน Google Drive หลังจากที่คุณเปิด โปรดบันทึกเป็นสำเนาใหม่แทน
+-	Google Drive saves are limited to 5 MiB.	การบันทึกลง Google Drive จำกัดขนาดไม่เกิน 5 MiB
++	Google Drive saves are limited to 200 MB.	การบันทึกลง Google Drive จำกัดขนาดไม่เกิน 200 MB
+ 	Could not save to Google Drive.	ไม่สามารถบันทึกลง Google Drive ได้
+ 	Could not save interface settings in this browser.	ไม่สามารถบันทึกการตั้งค่าหน้าจอในเบราว์เซอร์นี้ได้
+ #   context <TAB> English source <TAB> translation

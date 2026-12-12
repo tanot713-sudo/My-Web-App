@@ -1,0 +1,77 @@
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 207c281..7df3804 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -182,6 +182,9 @@ pub struct Services {
+     pub new_window: Option<Box<dyn Fn(Option<&str>) -> Result<(), String>>>,
+     /// Web: open a file picker; the file arrives later through `inbox`.
+     pub open_async: Option<Box<dyn Fn(&str)>>,
++    /// Tanot: a framing page that does speech for the app (read aloud, dictation, meeting
++    /// transcripts and summaries); `ui.host.*` ribbon buttons hand it the tool's id.
++    pub host_tool: Option<Box<dyn Fn(&str)>>,
+     /// Web: files (name, bytes) delivered asynchronously (picker, drag and drop).
+     pub inbox: Option<Inbox>,
+     /// Web: pictures pasted from the browser's clipboard (the bytes; the name is ignored). Kept
+@@ -1720,6 +1723,15 @@ impl WordApp {
+     /// Commands that live in the UI layer.
+     fn ui_command(&mut self, id: &str, p: &Value) -> Option<Result<Value, String>> {
+         let s = |k: &str| p.get(k).and_then(Value::as_str);
++        if let Some(tool) = id.strip_prefix("ui.host.") {
++            return Some(match &self.services.host_tool {
++                Some(f) => {
++                    f(tool);
++                    Ok(Value::Null)
++                }
++                None => Err(tl!("Not available here").to_string()),
++            });
++        }
+         Some(Ok(match id {
+             "ui.tab" => {
+                 let tab = s("tab").unwrap_or("Home").to_string();
+diff --git a/crates/ui-egui/src/ribbon.rs b/crates/ui-egui/src/ribbon.rs
+index 03c0d2e..b8ad8ff 100644
+--- a/crates/ui-egui/src/ribbon.rs
++++ b/crates/ui-egui/src/ribbon.rs
+@@ -2926,7 +2926,15 @@ fn review(app: &mut WordApp, ui: &mut Ui) {
+         });
+     });
+     group(ui, "Speech", app, |ui, app| {
+-        big(ui, app, "readAloud", "Read\nAloud", "review.readAloud", json!({}), false);
++        // Tanot: on the web the framing page reads aloud and listens (the app's own player can't).
++        if app.services.host_tool.is_some() {
++            big(ui, app, "readAloud", "Read\nAloud", "ui.host.speak", json!({}), false);
++            big(ui, app, "dictate", "Dictate", "ui.host.dictate", json!({}), false);
++            big(ui, app, "record", "Transcribe\nRecording", "ui.host.transcribe", json!({}), false);
++            big(ui, app, "notes", "Meeting\nSummary", "ui.host.summary", json!({}), false);
++        } else {
++            big(ui, app, "readAloud", "Read\nAloud", "review.readAloud", json!({}), false);
++        }
+     });
+     group(ui, "Accessibility", app, |ui, app| {
+         big(ui, app, "accessibility", "Check\nAccessibility", "file.accessibility", json!({}), false);
+diff --git a/apps/wordcraft-web/src/host.rs b/apps/wordcraft-web/src/host.rs
+index b354b88..1f8fd6a 100644
+--- a/apps/wordcraft-web/src/host.rs
++++ b/apps/wordcraft-web/src/host.rs
+@@ -83,6 +83,10 @@ impl Bridge {
+         // The browser's save picker is never used, so no save finishes later.
+         services.async_saves = None;
+         let bridge = self.clone();
++        services.host_tool = Some(Box::new(move |tool: &str| {
++            bridge.send(&[("type", "wordcraft:tool".into()), ("id", tool.into())]);
++        }));
++        let bridge = self.clone();
+         let reported: Rc<Cell<Option<bool>>> = Rc::default();
+         services.on_dirty = Some(Box::new(move |dirty: bool| {
+             if reported.get() != Some(dirty) && bridge.send(&[("type", "wordcraft:dirty".into()), ("dirty", dirty.into())]) {
+diff --git a/crates/ui-egui/src/i18n/th.tsv b/crates/ui-egui/src/i18n/th.tsv
+index cd7edcd..c5b7da4 100644
+--- a/crates/ui-egui/src/i18n/th.tsv
++++ b/crates/ui-egui/src/i18n/th.tsv
+@@ -2372,3 +2372,6 @@ pane tile	AutoFit	พอดีอัตโนมัติ
+ 	Check for updates	ตรวจหาเวอร์ชันใหม่
+ 	{count} words	{count} คำ
+ 	Dictionaries for other languages	พจนานุกรมภาษาอื่น
++	Transcribe\nRecording	ถอดเสียง\nประชุม
++	Meeting\nSummary	สรุป\nการประชุม
++	Not available here	ใช้ที่นี่ไม่ได้

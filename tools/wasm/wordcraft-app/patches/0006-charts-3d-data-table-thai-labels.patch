@@ -1,0 +1,638 @@
+diff --git a/crates/docx/src/read/chart.rs b/crates/docx/src/read/chart.rs
+index 6b75e48..a56b50c 100644
+--- a/crates/docx/src/read/chart.rs
++++ b/crates/docx/src/read/chart.rs
+@@ -2,7 +2,8 @@
+ //!
+ //! Bar and column (clustered, stacked or 100% stacked), line, area, pie, doughnut and scatter
+ //! charts are drawn from the first supported chart type of the plot area, with their values as
+-//! data labels where `c:dLbls` shows them (`c:showVal`). A chart of only other types (radar, stock…)
++//! data labels where `c:dLbls` shows them (`c:showVal`). 3-D bars are boxes with their depth up and to
++//! the right; 3-D line, area and pie charts are drawn flat. A chart of only other types (radar, stock…)
+ //! draws a placeholder: its frame, its title and the type it is. Text widths are estimated ([`CHAR_W`] em a character), so label places are approximate.
+ 
+ use std::f64::consts::{FRAC_PI_2, TAU};
+@@ -16,6 +17,11 @@ use super::drawing_color::{fill_colour, slot};
+ use crate::units::{int, measure};
+ use crate::xml::El;
+ 
++mod solid;
++mod table;
++
++use solid::{Depth, Solid};
++
+ /// Most series read from one chart.
+ const MAX_SERIES: usize = 256;
+ /// Most points read from one series.
+@@ -158,10 +164,6 @@ fn unsupported_name(name: &str) -> &'static str {
+         "c:bubbleChart" => "Bubble chart",
+         "c:surfaceChart" | "c:surface3DChart" => "Surface chart",
+         "c:ofPieChart" => "Pie of pie chart",
+-        "c:bar3DChart" => "3-D bar chart",
+-        "c:line3DChart" => "3-D line chart",
+-        "c:area3DChart" => "3-D area chart",
+-        "c:pie3DChart" => "3-D pie chart",
+         _ => "Chart",
+     }
+ }
+@@ -188,10 +190,10 @@ enum Kind {
+ impl Kind {
+     fn of(name: &str) -> Option<Kind> {
+         Some(match name {
+-            "c:barChart" => Kind::Bar,
+-            "c:lineChart" => Kind::Line,
+-            "c:areaChart" => Kind::Area,
+-            "c:pieChart" => Kind::Pie,
++            "c:barChart" | "c:bar3DChart" => Kind::Bar,
++            "c:lineChart" | "c:line3DChart" => Kind::Line,
++            "c:areaChart" | "c:area3DChart" => Kind::Area,
++            "c:pieChart" | "c:pie3DChart" => Kind::Pie,
+             "c:doughnutChart" => Kind::Doughnut,
+             "c:scatterChart" => Kind::Scatter,
+             _ => return None,
+@@ -277,6 +279,10 @@ struct Chart {
+     date1904: bool,
+     /// Outline of the plot area, when the file draws one.
+     plot_border: Option<Rgb>,
++    /// The bars are drawn as boxes (`c:bar3DChart`).
++    solid: bool,
++    /// The data table under the plot (`c:dTable`).
++    table: Option<table::DataTable>,
+     /// The chart pane's formats (`krub_chart_format`), where the file's markup is fully
+     /// understood; automatic parts draw as before.
+     fmt: krub_chart_format::Formats,
+@@ -316,7 +322,7 @@ impl Chart {
+             s.values.resize(n, None);
+             s.xs.resize(n, None);
+             s.labels = Some(s.labels.or(type_labels).unwrap_or(false));
+-            if s.labels == Some(true) {
++            if s.labels == Some(true) || plot.child("c:dTable").is_some() {
+                 s.raw = s.values.clone();
+             }
+         }
+@@ -351,10 +357,17 @@ impl Chart {
+             val_fmt,
+             date1904,
+             plot_border: plot.child("c:spPr").and_then(|p| p.child("a:ln")).and_then(|l| fill_colour(l, theme)),
++            solid: ty.name == "c:bar3DChart",
++            table: plot.child("c:dTable").map(|t| table::DataTable { keys: t.child("c:showKeys").is_some_and(|k| k.attr("val").is_none_or(truthy)) }),
+             fmt: crate::chart_spec::formats_of(space, chart, plot, ty),
+         })
+     }
+ 
++    /// A series' values as the file has them (`values` are shares in a 100% stacked chart).
++    fn table_values<'a>(&self, s: &'a Series) -> &'a [Option<f64>] {
++        if s.raw.is_empty() { &s.values } else { &s.raw }
++    }
++
+     fn stacked(&self) -> bool {
+         self.grouping != Grouping::Clustered
+     }
+@@ -1234,6 +1247,8 @@ struct Frame {
+     vs: Scale,
+     xs: Option<Scale>,
+     mid: bool,
++    /// How far the back of a 3-D bar chart lies from its front; `None` for a flat chart.
++    depth: Option<Depth>,
+ }
+ 
+ impl Frame {
+@@ -1325,6 +1340,9 @@ fn axis_margins(c: &Chart, ax: &Axes, area: Rect) -> Margins {
+     } else {
+         0.0
+     };
++    // A data table has its series' names left of the plot, under the value labels.
++    let names = if cat_on { c.data_table().map_or(0.0, |t| t.names_w(c, area.w)) } else { 0.0 };
++    let left = left.max(names);
+     let band_w = (area.w - left).max(1.0) / c.n as f32;
+     let wrapped: Vec<Vec<String>> = if cat_on && !scatter {
+         let width = if c.horizontal { left - GAP } else { band_w };
+@@ -1335,7 +1353,9 @@ fn axis_margins(c: &Chart, ax: &Axes, area: Rect) -> Margins {
+     let widest_line = wrapped.iter().flatten().map(|s| text_w(s, fs)).fold(0.0, f32::max);
+     let skip = ((widest_line / band_w).ceil() as usize).max(1);
+     let label_lines = wrapped.iter().map(Vec::len).max().unwrap_or(1) as f32;
+-    let bottom = if cat_on && !c.horizontal {
++    let bottom = if let Some(t) = c.data_table().filter(|_| cat_on) {
++        label_lines * lh + t.rows_h(c)
++    } else if cat_on && !c.horizontal {
+         if scatter { lh + GAP } else { label_lines * lh + GAP }
+     } else if c.horizontal && val_on {
+         lh + GAP
+@@ -1353,11 +1373,15 @@ fn cartesian(out: &mut Vec<GraphicItem>, c: &Chart, area: Rect) {
+     }
+     let ax = Axes::of(c);
+     let m = axis_margins(c, &ax, area);
+-    let plot = Rect { x: area.x + m.left, y: area.y + m.top, w: area.w - m.left, h: area.h - m.top - m.bottom };
++    let mut plot = Rect { x: area.x + m.left, y: area.y + m.top, w: area.w - m.left, h: area.h - m.top - m.bottom };
++    let depth = c.solid.then(|| Depth::of(bar_thickness(c, (if c.horizontal { plot.h } else { plot.w }) / c.n as f32), plot));
++    if let Some(d) = depth {
++        plot = Rect { x: plot.x, y: plot.y + d.y, w: plot.w - d.x, h: plot.h - d.y };
++    }
+     if plot.w < 1.0 || plot.h < 1.0 {
+         return;
+     }
+-    let g = Frame { plot, horiz: c.horizontal, n: c.n, vs: ax.vs, xs: ax.xs, mid: c.val.mid };
++    let g = Frame { plot, horiz: c.horizontal, n: c.n, vs: ax.vs, xs: ax.xs, mid: c.val.mid, depth };
+     chart_look::part(out, [plot.x, plot.y, plot.w, plot.h], false, &c.fmt.plot_area);
+     if c.val.grid {
+         draw_grid(out, &g, &ax.vticks, &c.fmt.gridlines);
+@@ -1381,7 +1405,11 @@ fn cartesian(out: &mut Vec<GraphicItem>, c: &Chart, area: Rect) {
+     }
+     if !c.cat.deleted {
+         let start = out.len();
+-        draw_category_labels(out, c, &g, &ax.xticks, &m, area);
++        if let Some(t) = c.data_table() {
++            t.draw(out, c, g.plot, &m.wrapped, t.names_w(c, area.w));
++        } else {
++            draw_category_labels(out, c, &g, &ax.xticks, &m, area);
++        }
+         if let Some(col) = chart_look::text_color(&c.fmt.category_axis) {
+             chart_look::recolor(out, start, TEXT, col);
+         }
+@@ -1396,6 +1424,10 @@ fn draw_grid(out: &mut Vec<GraphicItem>, g: &Frame, ticks: &[(f64, String)], f:
+     }
+     for (t, _) in ticks {
+         let p = g.val(*t);
++        if let Some(d) = g.depth {
++            solid::grid(out, plot, d, p, g.horiz);
++            continue;
++        }
+         let (a, b) = if g.horiz { ((p, plot.y), (p, plot.bottom())) } else { ((plot.x, p), (plot.right(), p)) };
+         if !chart_look::line(out, a, b, f) {
+             stroke(out, seg(a.0, a.1, b.0, b.1), GRID, 0.75);
+@@ -1513,14 +1545,21 @@ fn x_extent(c: &Chart) -> (f64, f64) {
+     if lo.is_finite() && hi.is_finite() { (lo, hi) } else { (0.0, 1.0) }
+ }
+ 
++/// Width of one bar in a category band `band` points wide.
++fn bar_thickness(c: &Chart, band: f32) -> f32 {
++    let (ns, ov) = if c.stacked() { (1.0, 0.0) } else { (c.series.len().max(1) as f32, c.overlap) };
++    band / (ns - (ns - 1.0) * ov + c.gap)
++}
++
+ fn bars(out: &mut Vec<GraphicItem>, c: &Chart, g: &Frame, labels: &mut Vec<DataLabel>) {
+     let stacked = c.stacked();
+     let slots = if stacked { 1 } else { c.series.len().max(1) };
+     let ov = if stacked { 0.0 } else { c.overlap };
+     let ns = slots as f32;
+     let band = g.band();
+-    let thick = band / (ns - (ns - 1.0) * ov + c.gap);
++    let thick = bar_thickness(c, band);
+     let group = thick * (ns - (ns - 1.0) * ov);
++    let mut solids = Vec::new();
+     let mut pos = vec![0.0f64; g.n];
+     let mut neg = vec![0.0f64; g.n];
+     for (j, s) in c.series.iter().enumerate().filter(|(_, s)| has_values(s)) {
+@@ -1544,8 +1583,12 @@ fn bars(out: &mut Vec<GraphicItem>, c: &Chart, g: &Frame, labels: &mut Vec<DataL
+             let a = g.band_start(i) + (band - group) / 2.0 + slot * thick * (1.0 - ov);
+             let (p0, p1) = (g.val(v0), g.val(v1));
+             let (p0, p1) = (p0.min(p1), p0.max(p1));
+-            let segs = if g.horiz { rect_segs(p0, a, p1, a + thick) } else { rect_segs(a, p0, a + thick, p1) };
+-            fill(out, segs, c.point_colour(j, i));
++            let (x0, y0, x1, y1) = if g.horiz { (p0, a, p1, a + thick) } else { (a, p0, a + thick, p1) };
++            if g.depth.is_some() {
++                solids.push(Solid { x0, y0, x1, y1, colour: c.point_colour(j, i) });
++            } else {
++                fill(out, rect_segs(x0, y0, x1, y1), c.point_colour(j, i));
++            }
+             if let Some(text) = label_of(s, i) {
+                 let mid = a + thick / 2.0;
+                 let (x, y) = match (g.horiz, stacked) {
+@@ -1555,10 +1598,15 @@ fn bars(out: &mut Vec<GraphicItem>, c: &Chart, g: &Frame, labels: &mut Vec<DataL
+                     (true, false) => (if v >= 0.0 { p1 } else { p0 }, mid),
+                     (false, false) => (mid, if v >= 0.0 { p0 } else { p1 }),
+                 };
+-                labels.push(DataLabel { x, y, text, inside: stacked });
++                // Over the top of a box, and beside its right side.
++                let (dx, dy) = g.depth.filter(|_| !stacked).map_or((0.0, 0.0), Depth::label_shift);
++                labels.push(DataLabel { x: x + dx, y: y - dy, text, inside: stacked });
+             }
+         }
+     }
++    if let Some(d) = g.depth {
++        solid::draw(out, solids, d, g.horiz);
++    }
+ }
+ 
+ /// Whether a series has any point to draw.
+@@ -2167,4 +2215,54 @@ mod tests {
+         assert_eq!(format_value(0.0, "0.00E+00", 1.0), "0.00E+00");
+         assert_eq!(format_value(-12345.0, "0.0E-00", 1.0), "-1.2E04");
+     }
++    /// A clustered 3-D column chart of two series with a data table, as Word writes one.
++    fn solid_columns(extra: &str) -> Vec<GraphicItem> {
++        let plot = format!(
++            r#"<c:bar3DChart><c:barDir val="col"/><c:grouping val="clustered"/>{}{}<c:shape val="box"/><c:axId val="1"/><c:axId val="2"/><c:axId val="0"/></c:bar3DChart><c:catAx><c:axId val="1"/></c:catAx><c:valAx><c:axId val="2"/><c:majorGridlines/></c:valAx>{extra}"#,
++            ser(0, "North", Some("FF0000"), &["Q1", "Q2"], &["4", "8"]),
++            ser(1, "South", Some("00FF00"), &["Q1", "Q2"], &["2", "6"]),
++        );
++        chart_items(&space(&plot), &theme(), 300.0, 200.0)
++    }
++
++    #[test]
++    fn three_d_columns_draw_boxes_on_the_value_scale() {
++        let items = solid_columns("");
++        assert!(!texts(&items).iter().any(|t| t.contains("not supported")), "{items:?}");
++        // Each bar is a front in the series' colour, and a darker top and side.
++        let faces = filled(&items);
++        assert_eq!(faces.len(), 4 * 3, "{faces:?}");
++        let fronts = |c: Rgb| -> Vec<f32> { faces.iter().filter(|f| f.0 == c).map(|(_, lo, hi)| hi - lo).collect() };
++        let (north, south) = (fronts(Rgb(0xFF, 0, 0)), fronts(Rgb(0, 0xFF, 0)));
++        assert!((north[1] / north[0] - 2.0).abs() < 1e-3, "{north:?}");
++        assert!((south[1] / south[0] - 3.0).abs() < 1e-3 && (south[0] / north[0] - 0.5).abs() < 1e-3, "{north:?} {south:?}");
++    }
++
++    #[test]
++    fn a_data_table_shows_every_value_under_its_category() {
++        let items = solid_columns(r#"<c:dTable><c:showHorzBorder val="1"/><c:showKeys val="1"/></c:dTable>"#);
++        let shown = texts(&items);
++        for want in ["Q1", "Q2", "North", "South"] {
++            assert!(shown.contains(&want), "{want} in {shown:?}");
++        }
++        // The values' row of a series lies beside its name.
++        let y_of = |want: &str| -> Vec<f32> {
++            items.iter().filter_map(|it| if let GraphicItem::Text { text, rect, .. } = it { (text == want).then_some(rect[1]) } else { None }).collect()
++        };
++        let (north, south) = (y_of("North")[0], y_of("South")[0]);
++        assert!(north < south, "the series are listed in order");
++        assert!(y_of("8").contains(&north) && y_of("6").contains(&south), "{items:?}");
++        // Without `c:dTable` there are no rows.
++        assert!(!texts(&solid_columns("")).contains(&"North"));
++    }
++
++    #[test]
++    fn other_three_d_charts_draw_like_their_flat_kinds() {
++        let s = ser(0, "S", None, &["A", "B"], &["1", "3"]);
++        for kind in ["line", "area", "pie"] {
++            let items = chart_items(&space(&format!("<c:{kind}3DChart>{s}</c:{kind}3DChart>")), &theme(), 300.0, 200.0);
++            let flat = chart_items(&space(&format!("<c:{kind}Chart>{s}</c:{kind}Chart>")), &theme(), 300.0, 200.0);
++            assert_eq!(items, flat, "{kind}");
++        }
++    }
+ }
+diff --git a/crates/docx/src/read/chart/solid.rs b/crates/docx/src/read/chart/solid.rs
+new file mode 100644
+index 0000000..b06a4ee
+--- /dev/null
++++ b/crates/docx/src/read/chart/solid.rs
+@@ -0,0 +1,76 @@
++//! The depth of a 3-D bar chart (`c:bar3DChart`), drawn the way a chart with right-angle axes
++//! looks: the front faces stay upright rectangles on the value scale, and the depth runs up and
++//! to the right. Cylinders, cones and pyramids (`c:shape`) are drawn as boxes, and the view's own
++//! angles are not followed.
++
++use super::{GRID, GraphicItem, PathSeg, Rect, Rgb, fill, rect_segs, seg, stroke};
++
++/// Where the back of the plot lies from its front: `x` points right and `y` points up.
++#[derive(Clone, Copy, Debug, Default, PartialEq)]
++pub(super) struct Depth {
++    pub(super) x: f32,
++    pub(super) y: f32,
++}
++
++/// The share of the depth in front of the bars, and behind them.
++const FRONT: f32 = 0.25;
++const BACK: f32 = 0.8;
++
++impl Depth {
++    /// The depth for bars `thick` points wide in `area`: about a bar's own width, small beside the chart.
++    pub(super) fn of(thick: f32, area: Rect) -> Depth {
++        let most = (area.w.min(area.h) * 0.14).max(0.0);
++        let d = if thick.is_finite() { (thick * 1.4).clamp(0.0, most) } else { 0.0 };
++        Depth { x: d * 0.8, y: d * 0.6 }
++    }
++
++    /// Where the middle of a bar's top lies from the middle of its front face's top edge.
++    pub(super) fn label_shift(self) -> (f32, f32) {
++        (self.x * (FRONT + BACK) / 2.0, self.y * BACK)
++    }
++}
++
++/// One bar: its face on the plot's front plane, and its colour.
++pub(super) struct Solid {
++    pub(super) x0: f32,
++    pub(super) y0: f32,
++    pub(super) x1: f32,
++    pub(super) y1: f32,
++    pub(super) colour: Rgb,
++}
++
++/// The bars as boxes, those lower and further left first: each one's top and right side lie behind
++/// the bar above it and the bar to its right.
++pub(super) fn draw(out: &mut Vec<GraphicItem>, mut solids: Vec<Solid>, d: Depth, horiz: bool) {
++    solids.sort_by(|a, b| {
++        let (left, low) = (a.x0.total_cmp(&b.x0), b.y1.total_cmp(&a.y1));
++        if horiz { low.then(left) } else { left.then(low) }
++    });
++    let (fx, fy) = (d.x * FRONT, -d.y * FRONT);
++    let (sx, sy) = (d.x * (BACK - FRONT), -d.y * (BACK - FRONT));
++    for s in solids {
++        let (x0, y0, x1, y1) = (s.x0 + fx, s.y0 + fy, s.x1 + fx, s.y1 + fy);
++        fill(out, rect_segs(x0, y0, x1, y1), s.colour);
++        fill(out, quad([(x0, y0), (x0 + sx, y0 + sy), (x1 + sx, y0 + sy), (x1, y0)]), shade(s.colour, 0.87));
++        fill(out, quad([(x1, y0), (x1 + sx, y0 + sy), (x1 + sx, y1 + sy), (x1, y1)]), shade(s.colour, 0.7));
++    }
++}
++
++/// A gridline at `p` along the value direction: across the back wall, and along the side wall (the
++/// floor for horizontal bars) from the front to it.
++pub(super) fn grid(out: &mut Vec<GraphicItem>, plot: Rect, d: Depth, p: f32, horiz: bool) {
++    let (bx, by) = (d.x, -d.y);
++    let mut segs = if horiz { seg(p, plot.bottom(), p + bx, plot.bottom() + by) } else { seg(plot.x, p, plot.x + bx, p + by) };
++    segs.push(if horiz { PathSeg::Line(p + bx, plot.y + by) } else { PathSeg::Line(plot.right() + bx, p + by) });
++    stroke(out, segs, GRID, 0.75);
++}
++
++fn quad(p: [(f32, f32); 4]) -> Vec<PathSeg> {
++    let [a, b, c, d] = p;
++    vec![PathSeg::Move(a.0, a.1), PathSeg::Line(b.0, b.1), PathSeg::Line(c.0, c.1), PathSeg::Line(d.0, d.1), PathSeg::Close]
++}
++
++fn shade(c: Rgb, k: f32) -> Rgb {
++    let f = |v: u8| (f32::from(v) * k).round().clamp(0.0, 255.0) as u8;
++    Rgb(f(c.0), f(c.1), f(c.2))
++}
+diff --git a/crates/docx/src/read/chart/table.rs b/crates/docx/src/read/chart/table.rs
+new file mode 100644
+index 0000000..0a8f504
+--- /dev/null
++++ b/crates/docx/src/read/chart/table.rs
+@@ -0,0 +1,88 @@
++//! The data table under a chart (`c:dTable`): the categories over their bands, then a row of values
++//! for each series, with the series' names (and colour keys) on the left.
++
++use super::{
++    Chart, GAP, GRID, GraphicItem, Kind, LINE, Rect, SWATCH, Series, TextAlign, clip_text, format_value, general_value, rect_segs, seg, stroke, swatch,
++    text, text_w,
++};
++
++/// Most series rows drawn.
++const MAX_ROWS: usize = 24;
++
++/// What a `c:dTable` shows beside its values.
++#[derive(Clone, Copy, Debug)]
++pub(super) struct DataTable {
++    /// Colour keys beside the series names.
++    pub(super) keys: bool,
++}
++
++impl Chart {
++    /// The data table, where this chart draws one: under columns, lines and areas.
++    pub(super) fn data_table(&self) -> Option<DataTable> {
++        self.table.filter(|_| !self.horizontal && matches!(self.kind, Kind::Bar | Kind::Line | Kind::Area))
++    }
++
++    fn table_rows(&self) -> impl Iterator<Item = (usize, &Series)> {
++        self.series.iter().enumerate().take(MAX_ROWS)
++    }
++}
++
++impl DataTable {
++    fn key_w(self) -> f32 {
++        if self.keys { SWATCH + GAP } else { 0.0 }
++    }
++
++    /// Width of the series names' column, at most a quarter of the chart.
++    pub(super) fn names_w(self, c: &Chart, area_w: f32) -> f32 {
++        let names = c.table_rows().map(|(_, s)| text_w(&s.name, c.text_size)).fold(0.0, f32::max);
++        (names + self.key_w() + 2.0 * GAP).min(area_w * 0.25)
++    }
++
++    /// Height of the rows of values.
++    pub(super) fn rows_h(self, c: &Chart) -> f32 {
++        c.table_rows().count() as f32 * c.text_size * LINE
++    }
++
++    /// The table, with its top edge along the plot's bottom. `cats` are the category labels in lines.
++    pub(super) fn draw(self, out: &mut Vec<GraphicItem>, c: &Chart, plot: Rect, cats: &[Vec<String>], names_w: f32) {
++        let (fs, lh) = (c.text_size, c.text_size * LINE);
++        let band = plot.w / c.n.max(1) as f32;
++        let head = cats.iter().map(Vec::len).max().unwrap_or(1).max(1) as f32 * lh;
++        let (top, left) = (plot.bottom(), plot.x - names_w);
++        for (i, lines) in cats.iter().enumerate() {
++            let y = top + (head - lines.len() as f32 * lh) / 2.0;
++            for (k, s) in lines.iter().enumerate() {
++                let r = Rect { x: plot.x + i as f32 * band, y: y + k as f32 * lh, w: band, h: lh };
++                text(out, r, &clip_text(s, band, fs), fs, TextAlign::Center, false);
++            }
++        }
++        let mut y = top + head;
++        let mut lines = Vec::new();
++        for (j, s) in c.table_rows() {
++            lines.extend(seg(left, y, plot.right(), y));
++            if self.keys {
++                swatch(out, left + GAP, y + (lh - SWATCH) / 2.0, c.series_colour(j));
++            }
++            let x = left + GAP + self.key_w();
++            let w = (plot.x - x).max(1.0);
++            text(out, Rect { x, y, w, h: lh }, &clip_text(&s.name, w, fs), fs, TextAlign::Left, false);
++            let code = s.fmt.as_deref().unwrap_or("General");
++            for (i, v) in c.table_values(s).iter().enumerate() {
++                let Some(v) = v else { continue };
++                let shown = if code.eq_ignore_ascii_case("General") { general_value(*v) } else { format_value(*v, code, 0.0) };
++                let r = Rect { x: plot.x + i as f32 * band, y, w: band, h: lh };
++                text(out, r, &clip_text(&shown, band, fs), fs, TextAlign::Center, false);
++            }
++            y += lh;
++        }
++        // The borders: the names' column starts under the header row, as the corner is empty.
++        lines.extend(rect_segs(plot.x, top, plot.right(), y));
++        lines.extend(seg(left, top + head, left, y));
++        lines.extend(seg(left, y, plot.x, y));
++        for i in 1..c.n {
++            let x = plot.x + i as f32 * band;
++            lines.extend(seg(x, top, x, y));
++        }
++        stroke(out, lines, GRID, 0.75);
++    }
++}
+diff --git a/crates/layout/src/display.rs b/crates/layout/src/display.rs
+index 969a7e6..45e124f 100644
+--- a/crates/layout/src/display.rs
++++ b/crates/layout/src/display.rs
+@@ -1682,50 +1682,112 @@ pub fn seg_path(segs: &[PathSeg]) -> BezPath {
+ }
+ 
+ /// One line of a `GraphicItem::Text` in `r`, shaped in its font (the document's body font when
+-/// unset) and aligned horizontally, centred vertically, at its size times `k`. `None` when there is
+-/// nothing to draw, or the item's rectangle or size isn't a finite number (a degenerate scale:
+-/// `r` itself is always finite, as [`Rect::new`] makes it).
+-fn text_glyphs(doc: &Document, r: Rect, it: &GraphicItem, alpha: f32, k: f32) -> Option<Draw> {
+-    let GraphicItem::Text { rect, text, size, color, bold, align, font } = it else { return None };
++/// unset) and aligned horizontally, centred vertically, at its size times `k`. Characters the font
++/// lacks (Chinese in a chart drawn in Calibri's substitute, #4720) are drawn in a fallback face, as
++/// in body text: one draw per run of a face, in reading order. Empty when there is nothing to draw,
++/// or the item's rectangle or size isn't a finite number (a degenerate scale: `r` itself is always
++/// finite, as [`Rect::new`] makes it).
++fn text_glyphs(doc: &Document, r: Rect, it: &GraphicItem, alpha: f32, k: f32) -> Vec<Draw> {
++    let GraphicItem::Text { rect, text, size, color, bold, align, font } = it else { return Vec::new() };
+     let size = *size * k;
+     if !rect.iter().chain([&size]).all(|v| v.is_finite()) {
+-        return None;
++        return Vec::new();
+     }
+     let family = font.as_deref().filter(|f| !f.is_empty()).unwrap_or(&doc.settings.minor_font);
+     let size = size.clamp(1.0, 400.0);
+     let resolved = wordcraft_fonts::word::resolve(family, *bold, false);
+-    let face = resolved.face.get();
+-    let shaped = wordcraft_fonts::shape(face, text, &[], |c| c);
+-    if shaped.is_empty() {
+-        return None;
+-    }
+-    let k = size / face.upem.max(1.0) as f32;
+-    let width: f32 = shaped.iter().map(|g| g.x_advance as f32 * k).sum();
+-    let (ascent, descent) = wordcraft_fonts::word::line_metrics(face);
+-    let baseline = r.y + r.h / 2.0 + (ascent - descent) as f32 * k / 2.0;
++    let primary = resolved.face;
++    let scale = |f: FaceRef| size / f.upem.max(1.0) as f32;
++    let runs: Vec<_> = face_runs(text, primary, *bold)
++        .into_iter()
++        .map(|(face, s)| (face, s, wordcraft_fonts::shape(face.get(), s, &[], |c| c)))
++        .filter(|(_, _, shaped)| !shaped.is_empty())
++        .collect();
++    let width: f32 = runs.iter().map(|(f, _, shaped)| shaped.iter().map(|g| g.x_advance as f32).sum::<f32>() * scale(*f)).sum();
++    // The font's own line metrics centre the line, whichever faces draw it.
++    let (ascent, descent) = wordcraft_fonts::word::line_metrics(primary.get());
++    let baseline = r.y + r.h / 2.0 + (ascent - descent) as f32 * scale(primary) / 2.0;
+     let mut pen = match align {
+         TextAlign::Left => r.x,
+         TextAlign::Center => r.x + (r.w - width) / 2.0,
+         TextAlign::Right => r.x + r.w - width,
+     };
+-    let mut glyphs = Vec::with_capacity(shaped.len());
+-    for g in &shaped {
+-        glyphs.push((g.gid, pen + g.x_offset as f32 * k, baseline - g.y_offset as f32 * k));
+-        pen += g.x_advance as f32 * k;
++    let mut out = Vec::with_capacity(runs.len());
++    for (face, s, shaped) in runs {
++        let k = scale(face);
++        let mut glyphs = Vec::with_capacity(shaped.len());
++        for g in &shaped {
++            glyphs.push((g.gid, pen + g.x_offset as f32 * k, baseline - g.y_offset as f32 * k));
++            pen += g.x_advance as f32 * k;
++        }
++        // A fallback face is emboldened when it has no bold of its own, as in body text.
++        let synth_bold = if face.id() == primary.id() { resolved.synth_bold } else { *bold && face.weight < 600.0 };
++        out.push(Draw::Glyphs {
++            face,
++            size,
++            glyphs,
++            color: *color,
++            alpha,
++            synth_bold,
++            synth_italic: false,
++            text: s.to_string(),
++            link: None,
++            ranges: Vec::new(),
++            text_bg: None,
++        });
++    }
++    out
++}
++
++/// `text` split into runs of the face that draws them: `primary` where it has the character, else a
++/// fallback face. A run the primary lacks takes one face covering all of it when one does (so a
++/// Chinese label doesn't mix serif and sans glyphs), else each character its own fallback. Spaces
++/// and combining marks stay in the run before them; a character no face has stays in `primary`.
++fn face_runs(text: &str, primary: FaceRef, bold: bool) -> Vec<(FaceRef, &str)> {
++    let joins = |c: char| c.is_whitespace() || wordcraft_doc::math_linear::is_combining(c);
++    // (start, end, drawn by `primary`)
++    let mut spans: Vec<(usize, usize, bool)> = Vec::new();
++    for (i, c) in text.char_indices() {
++        let end = i + c.len_utf8();
++        let own = primary.covers(c);
++        match spans.last_mut() {
++            Some(last) if last.2 == own || joins(c) => last.1 = end,
++            _ => spans.push((i, end, own)),
++        }
++    }
++    let db = wordcraft_fonts::FontDb::global();
++    let mut out: Vec<(FaceRef, &str)> = Vec::with_capacity(spans.len());
++    for (start, end, own) in spans {
++        let Some(s) = text.get(start..end) else { continue };
++        if own {
++            out.push((primary, s));
++            continue;
++        }
++        let chars: Vec<char> = s.chars().filter(|c| !joins(*c)).collect();
++        if let Some(f) = db.fallback_for_run(&chars, primary.id(), bold, false) {
++            out.push((FaceRef::of(&f), s));
++            continue;
++        }
++        // No one face has them all: each character in its own fallback, neighbours sharing a face
++        // in one run.
++        let mut run: Option<(FaceRef, usize)> = None;
++        for (i, c) in s.char_indices() {
++            let face =
++                if joins(c) { None } else { Some(db.fallback_styled(c, primary.id(), bold, false).map(|f| FaceRef::of(&f)).unwrap_or(primary)) };
++            match (run, face) {
++                (Some((cur, from)), Some(f)) if f.id() != cur.id() => {
++                    out.extend(s.get(from..i).map(|t| (cur, t)));
++                    run = Some((f, i));
++                }
++                (None, f) => run = Some((f.unwrap_or(primary), i)),
++                _ => {}
++            }
++        }
++        if let Some((cur, from)) = run {
++            out.extend(s.get(from..).map(|t| (cur, t)));
++        }
+     }
+-    Some(Draw::Glyphs {
+-        face: resolved.face,
+-        size,
+-        glyphs,
+-        color: *color,
+-        alpha,
+-        synth_bold: resolved.synth_bold,
+-        synth_italic: false,
+-        text: text.clone(),
+-        link: None,
+-        ranges: Vec::new(),
+-        text_bg: None,
+-    })
++    out
+ }
+ 
+ fn author_index(doc: &Document, author: &str) -> u32 {
+diff --git a/crates/layout/src/tests.rs b/crates/layout/src/tests.rs
+index 7d3f11b..ac3720e 100644
+--- a/crates/layout/src/tests.rs
++++ b/crates/layout/src/tests.rs
+@@ -4382,6 +4382,36 @@ fn graphic_text_in_a_degenerate_rectangle_is_not_drawn() {
+     assert!(!draws.iter().any(|x| matches!(x, display::Draw::Glyphs { text, .. } if text == "Q1")));
+ }
+ 
++/// A chart label in a font without Thai letters is drawn in a face that has them, not as empty boxes.
++#[test]
++fn thai_chart_text_takes_a_face_that_has_it() {
++    use wordcraft_doc::graphic::{Graphic, GraphicItem, GraphicKind, TextAlign};
++    if wordcraft_fonts::FontDb::global().fallback_for('ก', 0).is_none() {
++        return;
++    }
++    let label = "ไตรมาส 1";
++    let items = vec![GraphicItem::Text {
++        rect: [0.0, 0.0, 200.0, 20.0],
++        text: label.into(),
++        size: 10.0,
++        color: wordcraft_doc::props::Rgb::BLACK,
++        bold: false,
++        align: TextAlign::Center,
++        font: Some("Courier New".into()),
++    }];
++    let graphic = Graphic { kind: GraphicKind::Chart, items, ..Default::default() };
++    let obj = InlineObject::Graphic { w: 216.0, h: 144.0, alt: String::new(), float: Default::default(), graphic: Arc::new(graphic) };
++    let mut d = Document::from_text("Chart");
++    d.insert_object(&Pos::body(0, 0), obj, &Default::default()).unwrap();
++    let draws = flat(display::page_display(&d, &lay(&d).pages[0], &Default::default()));
++    let runs: Vec<_> = draws
++        .iter()
++        .filter_map(|x| if let display::Draw::Glyphs { text, glyphs, face, .. } = x { label.contains(text.as_str()).then_some((text, glyphs, face)) } else { None })
++        .collect();
++    assert_eq!(runs.iter().map(|r| r.0.as_str()).collect::<String>(), label);
++    assert!(runs.iter().all(|(text, glyphs, face)| glyphs.iter().all(|g| g.0 != 0) && text.chars().all(|c| face.covers(c))));
++}
++
+ /// The draws with figures opened up.
+ fn flat(draws: Vec<display::Draw>) -> Vec<display::Draw> {
+     draws.into_iter().flat_map(|x| if let display::Draw::Figure { draws, .. } = x { draws } else { vec![x] }).collect()

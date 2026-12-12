@@ -1,0 +1,15 @@
+diff --git a/crates/fonts/build.rs b/crates/fonts/build.rs
+index 6169b23..9860ae5 100644
+--- a/crates/fonts/build.rs
++++ b/crates/fonts/build.rs
+@@ -55,7 +55,9 @@ fn craft_fonts(dir: &std::path::Path) -> Result<(String, Vec<String>), String> {
+         let [family, style, file, scripts, ..] = f.as_slice() else {
+             return Err(format!("malformed manifest line: {line}"));
+         };
+-        if wasm && !(*family == "BIZ UDPGothic" && *style == "Regular") {
++        // Tanot: the web build also embeds the Thai Regular face (Noto Sans Thai, OFL) so Thai text
++        // always has a fallback when the host page's document fonts can't load.
++        if wasm && !(*family == "BIZ UDPGothic" && *style == "Regular") && !(scripts.split(',').any(|s| s.trim() == "Thai") && *style == "Regular") {
+             continue;
+         }
+         let path = dir.join(file).canonicalize().map_err(|e| format!("{file}: {e}"))?;

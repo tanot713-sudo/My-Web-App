@@ -27,7 +27,6 @@ const PAGES = [
   'slides.html',
   'image-gen.html',
   'budget.html',
-  'word.html',
   'excel.html',
   'cad.html',
   'sim-objects.html',
@@ -111,7 +110,7 @@ for (const w of [...WIDTHS, 360]) {
     });
     test(`visual: area-work-latest-${w}-${theme}.png`, async ({ page }) => {
       await prepare(page, { theme });
-      await page.addInitScript((n) => localStorage.setItem('tanot:nav:last', JSON.stringify(n)), { 'word.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 60e3, 'cad.html': NOW_MS - 86400e3 });
+      await page.addInitScript((n) => localStorage.setItem('tanot:nav:last', JSON.stringify(n)), { 'word-pro.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 60e3, 'cad.html': NOW_MS - 86400e3 });
       await page.clock.setFixedTime(NOW);
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto('/area.html?a=work', { waitUntil: 'load' });

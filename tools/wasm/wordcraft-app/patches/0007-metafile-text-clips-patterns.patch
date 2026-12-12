@@ -1,0 +1,1156 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index 33b8d86..82d813a 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -874,6 +874,17 @@ dependencies = [
+  "serde",
+ ]
+ 
++[[package]]
++name = "craft-metafile"
++version = "0.1.0"
++source = "git+https://github.com/storytold/craft-libs?rev=44d83fa8f635333dcb3c231f87381387a1f5631b#44d83fa8f635333dcb3c231f87381387a1f5631b"
++dependencies = [
++ "encoding_rs",
++ "image",
++ "kurbo",
++ "thiserror 2.0.21",
++]
++
+ [[package]]
+ name = "craft-pdf"
+ version = "0.1.0"
+@@ -5521,6 +5532,7 @@ dependencies = [
+ name = "wordcraft-layout"
+ version = "0.24.0"
+ dependencies = [
++ "craft-metafile",
+  "icu_segmenter",
+  "image",
+  "js-sys",
+@@ -5561,6 +5573,7 @@ dependencies = [
+ name = "wordcraft-pdf"
+ version = "0.24.0"
+ dependencies = [
++ "craft-metafile",
+  "craft-pdf",
+  "hayro-cmap",
+  "hayro-interpret",
+@@ -5574,7 +5587,6 @@ dependencies = [
+  "wordcraft-fonts",
+  "wordcraft-geom",
+  "wordcraft-layout",
+- "wordcraft-metafile",
+ ]
+ 
+ [[package]]
+@@ -5590,6 +5602,7 @@ dependencies = [
+ name = "wordcraft-render"
+ version = "0.24.0"
+ dependencies = [
++ "craft-metafile",
+  "image",
+  "log",
+  "vello_cpu 0.2.0",
+@@ -5597,7 +5610,6 @@ dependencies = [
+  "wordcraft-fonts",
+  "wordcraft-geom",
+  "wordcraft-layout",
+- "wordcraft-metafile",
+ ]
+ 
+ [[package]]
+@@ -5631,6 +5643,25 @@ dependencies = [
+  "zip",
+ ]
+ 
++[[package]]
++name = "wordcraft-web"
++version = "0.24.0"
++dependencies = [
++ "eframe",
++ "egui",
++ "js-sys",
++ "log",
++ "rfd",
++ "serde_json",
++ "wasm-bindgen",
++ "wasm-bindgen-futures",
++ "web-sys",
++ "wordcraft-doc",
++ "wordcraft-engine",
++ "wordcraft-fonts",
++ "wordcraft-ui-egui",
++]
++
+ [[package]]
+ name = "wordcraft-zotero"
+ version = "0.24.0"
+diff --git a/Cargo.toml b/Cargo.toml
+index 4bcad18..38309a3 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -61,6 +61,8 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg",
+ # The standard DrawingML shapes (Insert › Shapes, `krub_icons::shape_gallery`), the same library and
+ # revision family as PhutKrub.
+ craft-drawingml = { git = "https://github.com/storytold/craft-libs", rev = "44d83fa8f635333dcb3c231f87381387a1f5631b", version = "0.1.0" }
++# WMF/EMF/EMF+ pictures with their text, patterns and clips.
++craft-metafile = { git = "https://github.com/storytold/craft-libs", rev = "44d83fa8f635333dcb3c231f87381387a1f5631b", version = "0.1.0" }
+ craft-pdf = { git = "https://github.com/storytold/craft-libs", rev = "9f75d3dc19b4b514c4f3d4847ed1ec1b0e86b4ef", version = "=0.1.0", default-features = false, features = ["write"] }
+ quick-xml = "0.41"
+ zip = { version = "9.8.2", default-features = false, features = ["deflate"] }
+@@ -122,6 +124,67 @@ opt-level = "z"
+ lto = "fat"
+ codegen-units = 1
+ 
++# The code that draws pages, shapes text and decodes pictures is built for speed: at "z" one page took
++# a fifth of a second in the browser, on its only thread.
++[profile.web.package."vello_cpu"]
++opt-level = 3
++[profile.web.package."vello_common"]
++opt-level = 3
++[profile.web.package."fearless_simd@0.4.1"]
++opt-level = 3
++[profile.web.package."glifo"]
++opt-level = 3
++[profile.web.package."kurbo"]
++opt-level = 3
++[profile.web.package."polycool"]
++opt-level = 3
++[profile.web.package."harfrust"]
++opt-level = 3
++[profile.web.package."skrifa@0.47.0"]
++opt-level = 3
++[profile.web.package."skrifa@0.44.0"]
++opt-level = 3
++[profile.web.package."read-fonts@0.44.0"]
++opt-level = 3
++[profile.web.package."read-fonts@0.43.3"]
++opt-level = 3
++[profile.web.package."read-fonts@0.41.0"]
++opt-level = 3
++[profile.web.package."font-types"]
++opt-level = 3
++[profile.web.package."wordcraft-render"]
++opt-level = 3
++[profile.web.package."wordcraft-layout"]
++opt-level = 3
++[profile.web.package."wordcraft-fonts"]
++opt-level = 3
++[profile.web.package."wordcraft-doc"]
++opt-level = 3
++[profile.web.package."hashbrown@0.17.1"]
++opt-level = 3
++[profile.web.package."foldhash@0.2.0"]
++opt-level = 3
++[profile.web.package."zune-jpeg"]
++opt-level = 3
++[profile.web.package."zune-core"]
++opt-level = 3
++[profile.web.package."png"]
++opt-level = 3
++[profile.web.package."fdeflate"]
++opt-level = 3
++[profile.web.package."miniz_oxide@0.8.9"]
++opt-level = 3
++[profile.web.package."miniz_oxide@0.9.1"]
++opt-level = 3
++[profile.web.package."simd-adler32"]
++opt-level = 3
++[profile.web.package."image"]
++opt-level = 3
++[profile.web.package."epaint"]
++opt-level = 3
++[profile.web.package."egui"]
++opt-level = 3
++
+ # Required by craft-pdf: the backend rejects writers that failed during unwinding.
+ [patch.crates-io]
+ # Craft-libs 9f75d3d plus one fix not yet upstream: zero widths written in /W, so printers that
+diff --git a/crates/layout/Cargo.toml b/crates/layout/Cargo.toml
+index a105bf8..71148c2 100644
+--- a/crates/layout/Cargo.toml
++++ b/crates/layout/Cargo.toml
+@@ -13,6 +13,7 @@ wordcraft-geom = { workspace = true }
+ wordcraft-doc = { workspace = true }
+ wordcraft-fonts = { workspace = true }
+ wordcraft-proof = { workspace = true }
++craft-metafile = { workspace = true }
+ kurbo = { workspace = true }
+ unicode-bidi = { workspace = true }
+ unicode-linebreak = { workspace = true }
+diff --git a/crates/layout/src/lib.rs b/crates/layout/src/lib.rs
+index e3e6ac2..83622d2 100644
+--- a/crates/layout/src/lib.rs
++++ b/crates/layout/src/lib.rs
+@@ -15,6 +15,7 @@ pub mod fields;
+ pub mod hit;
+ pub mod kinsoku;
+ pub mod math;
++mod metafile;
+ pub mod outline;
+ pub mod para;
+ pub mod styleref;
+@@ -40,6 +41,9 @@ use wordcraft_geom::{Point, Rect, Spin};
+ 
+ pub use fields::FieldCtx;
+ pub use hit::VisualStep;
++pub use metafile::{
++    MetafileTextLayout, crop_sides, layout_metafile_text, metafile_average_color, metafile_dashes, metafile_miter_limit, metafile_text_run,
++};
+ pub use para::{LineEnd, ParaLayout};
+ pub use substituted::MAX_SUBSTITUTED;
+ pub use table::{autofit_widths, cell_margins, default_cell_margins, measure_table_columns};
+diff --git a/crates/layout/src/metafile.rs b/crates/layout/src/metafile.rs
+new file mode 100644
+index 0000000..bd98b14
+--- /dev/null
++++ b/crates/layout/src/metafile.rs
+@@ -0,0 +1,168 @@
++//! Drawing rules the page renderer and the PDF export share for metafile pictures and picture
++//! crops, so the two outputs draw the same file the same way.
++
++use wordcraft_fonts::ShapedGlyph;
++
++/// Most dashes and gaps one metafile stroke is split into. A path that a pen's pattern would split
++/// into more draws solid.
++pub const MAX_METAFILE_DASHES: f64 = 100_000.0;
++
++/// The crop sides a picture is drawn with: each side of `crop` (left, top, right, bottom fractions
++/// of the source) at least 0. A negative side draws as no crop, not as padding around the source.
++pub fn crop_sides(crop: [f32; 4]) -> [f32; 4] {
++    crop.map(|v| if v.is_finite() { v.max(0.0) } else { 0.0 })
++}
++
++/// The miter limit a metafile pen is drawn with: its own when it is finite and at least 1,
++/// otherwise 10.
++pub fn metafile_miter_limit(limit: f32) -> f32 {
++    if limit.is_finite() && limit >= 1.0 { limit } else { 10.0 }
++}
++
++/// The dash lengths (page points) a metafile pen draws a path `length` points long with, or None
++/// for a solid line. `dash` is the placed pen's pattern (`craft_metafile::LineStyle::dash`, page
++/// points) and `pixel` is one output pixel in points.
++///
++/// A cosmetic pen (`cosmetic`: width 0) has its pattern scaled so that its shortest dash or gap is
++/// one pixel, at any zoom. A pattern with a negative or non-finite length draws solid, and so does
++/// one whose period is shorter than a pixel or that would split the path into more than
++/// [`MAX_METAFILE_DASHES`] dashes and gaps.
++pub fn metafile_dashes(dash: &[f32], cosmetic: bool, pixel: f64, length: f64) -> Option<Vec<f64>> {
++    if dash.is_empty() || !pixel.is_finite() || pixel <= 0.0 {
++        return None;
++    }
++    let mut out: Vec<f64> = dash.iter().map(|d| f64::from(*d)).collect();
++    if !out.iter().all(|d| d.is_finite() && *d >= 0.0) {
++        return None;
++    }
++    if cosmetic {
++        let shortest = out.iter().copied().filter(|d| *d > 0.0).fold(f64::INFINITY, f64::min);
++        if !shortest.is_finite() {
++            return None;
++        }
++        let k = pixel / shortest;
++        out.iter_mut().for_each(|d| *d *= k);
++    }
++    let period: f64 = out.iter().sum();
++    if !period.is_finite() || period < pixel {
++        return None;
++    }
++    // Each length of the pattern starts a new dash or gap.
++    let pieces = out.len() as f64 * if length.is_finite() { length.max(0.0) / period } else { f64::INFINITY };
++    (pieces <= MAX_METAFILE_DASHES).then_some(out)
++}
++
++/// The alpha-weighted average color of straight RGBA pixels (transparent when there are none): a
++/// metafile pattern fill whose tile is too small to show is filled with it.
++pub fn metafile_average_color(px: &[u8]) -> [u8; 4] {
++    let (mut r, mut g, mut b, mut a, mut n) = (0u64, 0u64, 0u64, 0u64, 0u64);
++    for p in px.as_chunks::<4>().0 {
++        let w = u64::from(p[3]);
++        r += u64::from(p[0]) * w;
++        g += u64::from(p[1]) * w;
++        b += u64::from(p[2]) * w;
++        a += w;
++        n += 1;
++    }
++    if a == 0 || n == 0 {
++        return [0; 4];
++    }
++    [(r / a) as u8, (g / a) as u8, (b / a) as u8, (a / n) as u8]
++}
++
++/// How a metafile text run is shaped for output, as the PDF export and the page raster both do:
++/// in the face its font name resolves to (no fallback face), so a character that face lacks shapes
++/// to glyph id 0.
++pub fn metafile_text_run(t: &craft_metafile::Text) -> (wordcraft_fonts::FaceRef, Vec<ShapedGlyph>) {
++    let family = t.font.family.trim();
++    let family = if family.is_empty() { METAFILE_DEFAULT_FONT } else { family };
++    let face = wordcraft_fonts::word::resolve(family, t.font.weight >= 600, t.font.italic).face;
++    let shaped = wordcraft_fonts::shape(&face, &t.text, &[], |c| c);
++    (face, shaped)
++}
++
++/// The face a metafile font with no face name is drawn in.
++const METAFILE_DEFAULT_FONT: &str = "Arial";
++/// The cell height (text units) of a metafile font whose height is 0, the file's default size.
++const METAFILE_DEFAULT_HEIGHT: f64 = 16.0;
++
++/// A metafile text run laid out with a font's metrics: the em size (text units), the baseline's y
++/// and each glyph's (x, y), alignment included, in the run's text space (see
++/// `craft_metafile::Text::transform`).
++pub struct MetafileTextLayout {
++    pub em: f64,
++    pub baseline: f64,
++    pub glyphs: Vec<(f64, f64)>,
++    /// The rectangle of the character cells (x0, y0, x1, y1): from the leftmost to the rightmost
++    /// pen position of the run, the font's ascent above the baseline and its descent below. An
++    /// opaque background fills it.
++    pub cell: [f64; 4],
++}
++
++/// Lays out the shaped glyphs of `t`, given as (cluster byte offset, x advance, x offset, y offset)
++/// in font units of a font with `upem` units per em, `ascent` above and `descent` below the
++/// baseline. The font height is the em size when negative and the cell height (ascent plus
++/// descent) when positive. The per-character advances `dx` place each cluster when there is one
++/// per character. None when the size is not finite and positive.
++pub fn layout_metafile_text(
++    t: &craft_metafile::Text,
++    upem: f64,
++    ascent: f64,
++    descent: f64,
++    glyphs: &[(usize, f64, f64, f64)],
++) -> Option<MetafileTextLayout> {
++    let upem = if upem.is_finite() && upem > 0.0 { upem } else { 1000.0 };
++    let height = if t.font.height == 0.0 { METAFILE_DEFAULT_HEIGHT } else { f64::from(t.font.height) };
++    let cell = ascent + descent;
++    let em = if height > 0.0 && cell.is_finite() && cell > 0.0 { height * upem / cell } else { height.abs() };
++    if !em.is_finite() || em <= 0.0 {
++        return None;
++    }
++    let k = em / upem;
++    let starts: Vec<usize> = t.text.char_indices().map(|(i, _)| i).collect();
++    let dx = (t.dx.len() == starts.len() && !starts.is_empty()).then(|| {
++        let mut cum = Vec::with_capacity(t.dx.len() + 1);
++        let mut x = 0.0;
++        cum.push(x);
++        for d in &t.dx {
++            x += f64::from(*d);
++            cum.push(x);
++        }
++        cum
++    });
++    let mut out = Vec::with_capacity(glyphs.len());
++    let (mut pen, mut cluster_pen, mut last) = (0.0, 0.0, None);
++    // The leftmost and rightmost pen positions: advances can move backward.
++    let (mut lo, mut hi) = (0.0f64, 0.0f64);
++    for &(cluster, adv, xo, yo) in glyphs {
++        let ci = starts.partition_point(|&b| b <= cluster).saturating_sub(1);
++        if last != Some(ci) {
++            cluster_pen = pen;
++            last = Some(ci);
++        }
++        let x = match &dx {
++            Some(cum) => cum.get(ci).copied().unwrap_or(0.0) + pen - cluster_pen,
++            None => pen,
++        };
++        out.push((x + xo * k, -yo * k));
++        pen += adv * k;
++        (lo, hi) = (lo.min(pen), hi.max(pen));
++    }
++    if let Some(cum) = &dx {
++        (lo, hi) = cum.iter().fold((0.0f64, 0.0f64), |(l, h), x| (l.min(*x), h.max(*x)));
++    }
++    let width = dx.as_ref().and_then(|c| c.last().copied()).unwrap_or(pen);
++    let hoff = match t.h_align {
++        craft_metafile::HAlign::Left => 0.0,
++        craft_metafile::HAlign::Center => -width / 2.0,
++        craft_metafile::HAlign::Right => -width,
++    };
++    let baseline = match t.v_align {
++        craft_metafile::VAlign::Top => ascent * k,
++        craft_metafile::VAlign::Baseline => 0.0,
++        craft_metafile::VAlign::Bottom => -descent * k,
++    };
++    let glyphs = out.into_iter().map(|(x, y)| (x + hoff, y + baseline)).collect();
++    let cell = [hoff + lo, baseline - ascent * k, hoff + hi, baseline + descent * k];
++    Some(MetafileTextLayout { em, baseline, glyphs, cell })
++}
+diff --git a/crates/pdf/Cargo.toml b/crates/pdf/Cargo.toml
+index d85446e..c691cd6 100644
+--- a/crates/pdf/Cargo.toml
++++ b/crates/pdf/Cargo.toml
+@@ -13,7 +13,7 @@ wordcraft-doc = { workspace = true }
+ wordcraft-geom = { workspace = true }
+ wordcraft-fonts = { workspace = true }
+ wordcraft-layout = { workspace = true }
+-wordcraft-metafile = { workspace = true }
++craft-metafile = { workspace = true }
+ craft-pdf = { workspace = true }
+ kurbo = { workspace = true }
+ image = { workspace = true }
+diff --git a/crates/pdf/src/lib.rs b/crates/pdf/src/lib.rs
+index 8d55b06..fc91191 100644
+--- a/crates/pdf/src/lib.rs
++++ b/crates/pdf/src/lib.rs
+@@ -27,6 +27,8 @@ use std::num::NonZeroU16;
+ use std::sync::Arc;
+ 
+ use craft_pdf::write::{self, Metadata, WriteError, Writer, backend as krilla};
++use craft_metafile::{Item, Picture, PlacedItem};
++use kurbo::Shape as _;
+ use krilla::action::{Action, LinkAction};
+ use krilla::annotation::{Annotation, LinkAnnotation, Target};
+ use krilla::color::rgb;
+@@ -50,7 +52,6 @@ use wordcraft_geom::Rect;
+ use wordcraft_layout::display::{DisplayOptions, Draw, Stroke as LineStyle, page_display};
+ use wordcraft_layout::wordart::ArtPaint;
+ use wordcraft_layout::{DocLayout, LayoutCache, LayoutOptions, Page, Placed, layout};
+-use wordcraft_metafile::{Picture, PlacedItem};
+ 
+ /// Largest page side we write (200", the PDF limit).
+ const MAX_SIDE: f32 = 14_400.0;
+@@ -817,7 +818,7 @@ impl Exporter<'_> {
+     fn vector(&mut self, key: &str) -> Option<Arc<Vector>> {
+         let doc = self.doc;
+         let bytes = doc.media.get(key)?;
+-        if !wordcraft_metafile::is_metafile(bytes) {
++        if !craft_metafile::is_metafile(bytes) {
+             return None;
+         }
+         if let Some(v) = self.vectors.get(key) {
+@@ -1320,7 +1321,7 @@ impl Exporter<'_> {
+     fn picture(&mut self, s: &mut Surface, rect: &Rect, media: &str, crop: &[f32; 4], alpha: f32) {
+         let Some(clip) = rect_path(rect) else { return };
+         if let Some(v) = self.vector(media) {
+-            vector_picture(s, &v, rect, crop, &clip, alpha);
++            vector_picture(self, s, &v, rect, crop, &clip, alpha);
+             return;
+         }
+         let Some(img) = self.image(media) else {
+@@ -1736,6 +1737,67 @@ impl Exporter<'_> {
+         s.pop();
+     }
+ 
++    /// Draws a metafile text run as PDF text (outlines when the font cannot be embedded). `tf` maps
++    /// its text space (`craft_metafile::Text::transform`) to the page.
++    fn vector_text(&mut self, s: &mut Surface, t: &craft_metafile::Text, tf: kurbo::Affine) {
++        let (face, shaped) = wordcraft_layout::metafile_text_run(t);
++        let glyphs: Vec<_> = shaped.iter().map(|g| (g.cluster, f64::from(g.x_advance), f64::from(g.x_offset), f64::from(g.y_offset))).collect();
++        let Some(lay) = wordcraft_layout::layout_metafile_text(t, face.upem, face.ascent, face.descent, &glyphs) else { return };
++        let font = self.font(&face);
++        if font.is_none() && !self.outlined.contains(&face.id()) {
++            return;
++        }
++        let em = lay.em as f32;
++        let c = tf.as_coeffs().map(|v| v as f32);
++        if !c.iter().all(|v| v.is_finite()) || !em.is_finite() {
++            return;
++        }
++        let (paint, opacity) = paint_of(t.color);
++        s.push_transform(&Transform::from_row(c[0], c[1], c[2], c[3], c[4], c[5]));
++        s.set_stroke(None);
++        // An opaque background mode fills the character cells first.
++        if let Some(bg) = t.background {
++            let [x0, y0, x1, y1] = lay.cell.map(|v| v as f32);
++            if let Some(cell) = rect_path(&Rect { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }) {
++                let (paint, opacity) = paint_of(bg);
++                s.set_fill(Some(Fill { paint: paint.into(), opacity, rule: FillRule::NonZero }));
++                s.draw_path(&cell);
++            }
++        }
++        s.set_fill(Some(Fill { paint: paint.into(), opacity, rule: FillRule::NonZero }));
++        match font {
++            Some(font) => {
++                let upem = face.upem.max(1.0) as f32;
++                let ends = cluster_ends(&shaped.iter().map(|g| g.cluster).collect::<Vec<_>>(), t.text.len());
++                let kg: Vec<KrillaGlyph> = shaped
++                    .iter()
++                    .enumerate()
++                    .map(|(i, g)| {
++                        let end = ends.get(i).copied().unwrap_or(t.text.len());
++                        let start = g.cluster.min(end);
++                        let x = lay.glyphs.get(i).map_or(0.0, |p| p.0);
++                        let adv = match lay.glyphs.get(i + 1) {
++                            Some(n) => ((n.0 - x) / lay.em) as f32,
++                            None => g.x_advance as f32 / upem,
++                        };
++                        let dy = lay.glyphs.get(i).map_or(0.0, |p| ((lay.baseline - p.1) / lay.em) as f32);
++                        KrillaGlyph::new(glyph_id(g.gid), adv, 0.0, dy, 0.0, start..end, None)
++                    })
++                    .collect();
++                let x0 = lay.glyphs.first().map_or(0.0, |p| p.0) as f32;
++                s.draw_glyphs(Point::from_xy(x0, lay.baseline as f32), &kg, font, &t.text, em, false);
++            }
++            None => {
++                let pen: Vec<(u32, f32, f32)> = shaped.iter().zip(&lay.glyphs).map(|(g, (x, y))| (g.gid, *x as f32, *y as f32)).collect();
++                if let Some(path) = glyph_outlines(&face, em, &pen) {
++                    s.draw_path(&path);
++                }
++            }
++        }
++        s.set_fill(None);
++        s.pop();
++    }
++
+     /// The secrecy and urgency stamps, as the screen draws them.
+     fn official_marks(&mut self, s: &mut Surface, marks: &wordcraft_doc::OfficialMarks, page_h: f32, body: Rect) {
+         use wordcraft_doc::OfficialMarks;
+@@ -1755,21 +1817,58 @@ impl Exporter<'_> {
+     }
+ }
+ 
+-/// A metafile picture, parsed once. The geometry comes placed by the metafile crate; the bitmaps are
+-/// embedded images, one per picture item (None for paths and undecodable bitmaps).
++/// Where each glyph's text ends: the cluster (byte offset) of the first later glyph whose cluster
++/// is past the glyph's own, else `len`. One backward pass keeping the later clusters that can
++/// still be an answer, so a long run of glyphs sharing a cluster (combining marks) stays linear.
++fn cluster_ends(clusters: &[usize], len: usize) -> Vec<usize> {
++    let mut ends = vec![len; clusters.len()];
++    // Later clusters, nearest last, each greater than every one nearer.
++    let mut later: Vec<usize> = Vec::new();
++    for (end, &c) in ends.iter_mut().zip(clusters).rev() {
++        while later.last().is_some_and(|&n| n <= c) {
++            later.pop();
++        }
++        *end = later.last().copied().unwrap_or(len);
++        later.push(c);
++    }
++    ends
++}
++
++/// A metafile picture, parsed once. The geometry comes placed by the metafile crate; the bitmaps and
++/// pattern tiles are embedded images, one per picture item (None for paths, text and undecodable
++/// bitmaps). Fills that share a tile share its image. `averages` holds each pattern fill's tile
++/// average color (transparent for other items), computed once a tile.
+ struct Vector {
+     pic: Picture,
+     images: Vec<Option<Image>>,
++    averages: Vec<[u8; 4]>,
+ }
+ 
+-/// Parses a metafile and embeds its bitmaps. None when the picture has no usable size.
++/// Parses a metafile and embeds its bitmaps and pattern tiles. None when the picture has no usable
++/// size.
+ fn build_vector(bytes: &[u8]) -> Option<Vector> {
+-    let mut pic = wordcraft_metafile::parse(bytes).ok()?;
++    let mut pic = craft_metafile::parse(bytes).ok()?;
+     if !pic.has_size() {
+         return None;
+     }
+-    let images = pic.items.iter_mut().map(|it| it.take_pixels().map(|(w, h, px)| Image::from_rgba8(px, w, h))).collect();
+-    Some(Vector { pic, images })
++    let mut tiles: std::collections::HashMap<usize, (Option<Image>, [u8; 4])> = std::collections::HashMap::new();
++    let (images, averages) = pic
++        .items
++        .iter_mut()
++        .map(|it| match it {
++            Item::Pattern { tile, .. } => tiles
++                .entry(Arc::as_ptr(tile) as usize)
++                .or_insert_with(|| {
++                    let n = (tile.width as usize).saturating_mul(tile.height as usize).saturating_mul(4);
++                    let img = (tile.width > 0 && tile.height > 0 && tile.rgba.len() == n)
++                        .then(|| Image::from_rgba8(tile.rgba.clone(), tile.width, tile.height));
++                    (img, wordcraft_layout::metafile_average_color(&tile.rgba))
++                })
++                .clone(),
++            _ => (it.take_pixels().map(|(w, h, px)| Image::from_rgba8(px, w, h)), [0; 4]),
++        })
++        .unzip();
++    Some(Vector { pic, images, averages })
+ }
+ 
+ /// A straight RGBA colour as a krilla colour and opacity.
+@@ -1783,18 +1882,20 @@ fn paint_of(c: [u8; 4]) -> (rgb::Color, NormalizedF32) {
+ const HAIRLINE: f64 = 0.25;
+ 
+ /// Draws a metafile picture into the clip (the picture frame): paths are filled and stroked in page
+-/// space (strokes keep their width under non-uniform scaling), bitmaps stretched, all faded by `alpha`.
+-/// Every path sets its fill and stroke, so none carries over; strokes have round caps and joins.
+-fn vector_picture(s: &mut Surface, v: &Vector, r: &Rect, crop: &[f32; 4], clip: &Path, alpha: f32) {
++/// space (strokes keep their width under non-uniform scaling), bitmaps stretched (or turned by their
++/// transform), pattern fills tiled, each item inside its clip region and clip paths, all faded by
++/// `alpha`. Every path sets its fill and stroke, so none carries over; strokes take the pen's caps,
++/// joins and dashes. Text runs are drawn as text.
++fn vector_picture(ex: &mut Exporter, s: &mut Surface, v: &Vector, r: &Rect, crop: &[f32; 4], clip: &Path, alpha: f32) {
+     let target = kurbo::Rect::new(f64::from(r.x), f64::from(r.y), f64::from(r.x + r.w), f64::from(r.y + r.h));
+     let fade = alpha < 0.999;
+     if fade {
+         s.push_opacity(norm(alpha));
+     }
+     s.push_clip_path(clip, &FillRule::NonZero);
+-    for it in v.pic.place(target, *crop) {
++    for it in v.pic.place(target, wordcraft_layout::crop_sides(*crop)) {
+         match it {
+-            PlacedItem::Path { path, fill, stroke, even_odd } => {
++            PlacedItem::Path { path, fill, stroke, line, even_odd, region, clips } => {
+                 let Some(p) = path_from(&path) else { continue };
+                 let fill = fill.map(|c| {
+                     let (paint, opacity) = paint_of(c);
+@@ -1803,25 +1904,63 @@ fn vector_picture(s: &mut Surface, v: &Vector, r: &Rect, crop: &[f32; 4], clip:
+                 });
+                 let stroke = stroke.map(|(c, w)| {
+                     let (paint, opacity) = paint_of(c);
+-                    Stroke {
+-                        paint: paint.into(),
+-                        width: w.max(HAIRLINE) as f32,
+-                        opacity,
+-                        line_cap: LineCap::Round,
+-                        line_join: LineJoin::Round,
+-                        ..Default::default()
+-                    }
++                    pen(paint.into(), opacity, w, &line, &path)
+                 });
++                let Some(n) = push_clips(s, region.as_deref(), &clips) else { continue };
+                 s.set_fill(fill);
+                 s.set_stroke(stroke);
+                 s.draw_path(&p);
++                pop_clips(s, n);
+             }
+-            PlacedItem::Bitmap { index, rect } => {
++            PlacedItem::Bitmap { index, rect, transform, region, clips } => {
+                 let Some(Some(img)) = v.images.get(index) else { continue };
+-                let Some(size) = Size::from_wh(rect.width() as f32, rect.height() as f32) else { continue };
+-                s.push_transform(&Transform::from_translate(rect.x0 as f32, rect.y0 as f32));
++                let c = transform.as_coeffs();
++                // Upright and not mirrored: the bitmap fills `rect`.
++                let upright = c[1] == 0.0 && c[2] == 0.0 && c[0] > 0.0 && c[3] > 0.0;
++                let (tf, size) = if upright {
++                    (Transform::from_translate(rect.x0 as f32, rect.y0 as f32), Size::from_wh(rect.width() as f32, rect.height() as f32))
++                } else {
++                    // A turned, skewed or mirrored bitmap: `transform` maps the unit square onto its place.
++                    let c = c.map(|v| v as f32);
++                    (Transform::from_row(c[0], c[1], c[2], c[3], c[4], c[5]), Size::from_wh(1.0, 1.0))
++                };
++                let Some(size) = size else { continue };
++                let Some(n) = push_clips(s, region.as_deref(), &clips) else { continue };
++                s.push_transform(&tf);
+                 s.draw_image(img.clone(), size);
+                 s.pop();
++                pop_clips(s, n);
++            }
++            PlacedItem::Pattern { index, path, even_odd, tile, region, clips } => {
++                let Some(p) = path_from(&path) else { continue };
++                let Some(craft_metafile::Item::Pattern { tile: t, .. }) = v.pic.items.get(index) else { continue };
++                let rule = if even_odd { FillRule::EvenOdd } else { FillRule::NonZero };
++                let paint = match v.images.get(index) {
++                    Some(Some(img)) => tile_pattern(s, img, t.width, t.height, tile).map(|p| (p.into(), norm(1.0))),
++                    _ => None,
++                };
++                let (paint, opacity) = paint.unwrap_or_else(|| {
++                    let (c, o) = paint_of(v.averages.get(index).copied().unwrap_or([0; 4]));
++                    (c.into(), o)
++                });
++                let Some(n) = push_clips(s, region.as_deref(), &clips) else { continue };
++                s.set_fill(Some(Fill { paint, opacity, rule }));
++                s.set_stroke(None);
++                s.draw_path(&p);
++                pop_clips(s, n);
++            }
++            PlacedItem::Text { index, transform, clip, region, clips } => {
++                let Some(craft_metafile::Item::Text(t)) = v.pic.items.get(index) else { continue };
++                let Some(n) = push_clips(s, region.as_deref(), &clips) else { continue };
++                let text_clip = clip.and_then(|c| path_from(&c.to_path(0.1)));
++                if let Some(c) = &text_clip {
++                    s.push_clip_path(c, &FillRule::NonZero);
++                }
++                ex.vector_text(s, t, transform);
++                if text_clip.is_some() {
++                    s.pop();
++                }
++                pop_clips(s, n);
+             }
+         }
+     }
+@@ -1833,6 +1972,69 @@ fn vector_picture(s: &mut Surface, v: &Vector, r: &Rect, crop: &[f32; 4], clip:
+     }
+ }
+ 
++/// Pushes a metafile item's clip region and clip paths; pop them with [`pop_clips`] and the count
++/// returned. None (nothing pushed) when a clip has no area to draw in.
++fn push_clips(s: &mut Surface, region: Option<&kurbo::BezPath>, clips: &[Arc<craft_metafile::PlacedClip>]) -> Option<usize> {
++    let mut paths = Vec::with_capacity(clips.len() + 1);
++    if let Some(region) = region {
++        paths.push((path_from(region)?, FillRule::NonZero));
++    }
++    for c in clips {
++        paths.push((path_from(&c.path)?, if c.even_odd { FillRule::EvenOdd } else { FillRule::NonZero }));
++    }
++    for (p, rule) in &paths {
++        s.push_clip_path(p, rule);
++    }
++    Some(paths.len())
++}
++
++fn pop_clips(s: &mut Surface, n: usize) {
++    for _ in 0..n {
++        s.pop();
++    }
++}
++
++/// A metafile pen for `path`: `width` (points, at least [`HAIRLINE`]), the pen's caps, joins,
++/// miter limit and dashes (`wordcraft_layout::metafile_dashes`, with the hairline as the pixel).
++fn pen(paint: krilla::paint::Paint, opacity: NormalizedF32, width: f64, line: &craft_metafile::LineStyle, path: &kurbo::BezPath) -> Stroke {
++    let line_cap = match line.cap {
++        craft_metafile::Cap::Round => LineCap::Round,
++        craft_metafile::Cap::Square => LineCap::Square,
++        craft_metafile::Cap::Flat => LineCap::Butt,
++    };
++    let line_join = match line.join {
++        craft_metafile::Join::Round => LineJoin::Round,
++        craft_metafile::Join::Bevel => LineJoin::Bevel,
++        craft_metafile::Join::Miter => LineJoin::Miter,
++    };
++    let dash = if line.dash.is_empty() { None } else { wordcraft_layout::metafile_dashes(&line.dash, width == 0.0, HAIRLINE, path.perimeter(1.0)) };
++    Stroke {
++        paint,
++        width: width.max(HAIRLINE) as f32,
++        miter_limit: wordcraft_layout::metafile_miter_limit(line.miter_limit),
++        line_cap,
++        line_join,
++        opacity,
++        dash: dash.map(|d| StrokeDash { array: d.iter().map(|v| *v as f32).collect(), offset: 0.0 }),
++    }
++}
++
++/// A tiling pattern of `img` (`w` × `h` pixels); `tile` maps tile pixels to page space. None when
++/// the mapping is not finite.
++fn tile_pattern(s: &mut Surface, img: &Image, w: u32, h: u32, tile: kurbo::Affine) -> Option<krilla::paint::Pattern> {
++    let c = tile.as_coeffs().map(|v| v as f32);
++    if !c.iter().all(|v| v.is_finite()) {
++        return None;
++    }
++    let size = Size::from_wh(w as f32, h as f32)?;
++    let mut sb = s.stream_builder();
++    let mut ps = sb.surface();
++    ps.draw_image(img.clone(), size);
++    ps.finish();
++    let stream = sb.finish();
++    Some(krilla::paint::Pattern { stream, transform: Transform::from_row(c[0], c[1], c[2], c[3], c[4], c[5]), width: w as f32, height: h as f32 })
++}
++
+ /// A kurbo path as a krilla path (None when empty).
+ fn path_from(b: &kurbo::BezPath) -> Option<Path> {
+     let mut pb = PathBuilder::new();
+diff --git a/crates/render/Cargo.toml b/crates/render/Cargo.toml
+index 309ce12..06b2bc8 100644
+--- a/crates/render/Cargo.toml
++++ b/crates/render/Cargo.toml
+@@ -13,7 +13,7 @@ wordcraft-geom = { workspace = true }
+ wordcraft-doc = { workspace = true }
+ wordcraft-fonts = { workspace = true }
+ wordcraft-layout = { workspace = true }
+-wordcraft-metafile = { workspace = true }
++craft-metafile = { workspace = true }
+ vello_cpu = { workspace = true }
+ image = { workspace = true }
+ log = { workspace = true }
+diff --git a/crates/render/src/lib.rs b/crates/render/src/lib.rs
+index 80d355d..136dfcb 100644
+--- a/crates/render/src/lib.rs
++++ b/crates/render/src/lib.rs
+@@ -1,9 +1,10 @@
+ //! WordCraft rasteriser: draws a page's display list with vello_cpu.
+ #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
+ 
+-use std::collections::HashMap;
++use std::collections::{HashMap, HashSet};
+ use std::sync::{Arc, Mutex};
+ 
++use craft_metafile::{ClipPath, Item, Picture, PlacedItem, Seg, Tile};
+ use vello_cpu::kurbo::{self, Affine, BezPath, Shape};
+ use vello_cpu::peniko;
+ use vello_cpu::{Pixmap, RenderContext, Resources};
+@@ -14,7 +15,6 @@ use wordcraft_fonts::FontDb;
+ use wordcraft_layout::Page;
+ use wordcraft_layout::display::{DisplayOptions, Draw, Stroke, page_display};
+ use wordcraft_layout::wordart::ArtPaint;
+-use wordcraft_metafile::{Item, Picture, PlacedItem, Seg};
+ 
+ mod color_glyph;
+ pub mod icon_lib;
+@@ -216,10 +216,10 @@ pub fn image_size(bytes: &[u8]) -> Option<(u32, u32)> {
+ /// extension it is stored under (`"wmf"` or `"emf"`), or None for anything else (#802). Very large
+ /// frames are scaled down to 22 inches on the longer side, keeping the shape.
+ pub fn metafile_size(bytes: &[u8]) -> Option<(f32, f32, &'static str)> {
+-    if !wordcraft_metafile::is_metafile(bytes) {
++    if !craft_metafile::is_metafile(bytes) {
+         return None;
+     }
+-    let pic = wordcraft_metafile::parse(bytes).ok()?;
++    let pic = craft_metafile::parse(bytes).ok()?;
+     let (w, h) = (pic.width, pic.height);
+     if !(w.is_finite() && h.is_finite() && w > 0.0 && h > 0.0) {
+         return None;
+@@ -230,35 +230,77 @@ pub fn metafile_size(bytes: &[u8]) -> Option<(f32, f32, &'static str)> {
+     Some((w * k, h * k, ext))
+ }
+ 
+-/// A metafile (WMF/EMF) picture, parsed once. The geometry comes placed by the metafile crate; the
+-/// bitmaps are pixmaps, one per picture item (None for paths and undecodable bitmaps).
++/// A metafile (WMF/EMF/EMF+) picture, parsed once. The geometry comes placed by the metafile crate;
++/// the bitmaps and pattern tiles are pixmaps, one per picture item (None for paths, text and
++/// undecodable bitmaps). Fills that share a tile share its pixmap. `averages` holds each pattern
++/// fill's tile average color (transparent for other items), computed once a tile.
+ struct Vector {
+     pic: Picture,
+     pixmaps: Vec<Option<Arc<Pixmap>>>,
++    averages: Vec<[u8; 4]>,
+ }
+ 
+ impl Vector {
+-    /// Approximate memory held: pixels and path segments.
++    /// Approximate memory held: pixels (a tile shared by several fills once), path segments and the
++    /// per-item bookkeeping.
+     fn bytes(&self) -> usize {
+-        let px: usize = self.pixmaps.iter().flatten().map(|p| p.width() as usize * p.height() as usize * 4).sum();
+-        let segs: usize = self
+-            .pic
+-            .items
++        let mut seen: HashSet<*const Pixmap> = HashSet::new();
++        let px: usize = self.pixmaps.iter().flatten().filter(|p| seen.insert(Arc::as_ptr(p))).map(|p| bitmap_bytes(p)).sum();
++        px.saturating_add(self.averages.capacity() * 4).saturating_add(geometry_bytes(&self.pic))
++    }
++}
++
++/// Memory held by one decoded bitmap: its pixels plus the pixmap and its `Arc` header.
++fn bitmap_bytes(p: &Pixmap) -> usize {
++    usize::from(p.width()) * usize::from(p.height()) * 4 + std::mem::size_of::<Pixmap>() + 2 * std::mem::size_of::<usize>()
++}
++
++/// Approximate memory held by a picture's items: path segments and text (charged by capacity, as a
++/// parsed vector keeps its growth slack), the item itself (a bitmap
++/// item stays in the list after its pixels move out), a path's dash array, a text's boxed record and
++/// font name, the pixmap slot kept for it, a pattern's path
++/// and tile, and every item's clip rectangles and clip paths. Tiles and clip paths are shared between
++/// the items that use them, so each is charged once.
++fn geometry_bytes(pic: &Picture) -> usize {
++    let slot = std::mem::size_of::<Option<Arc<Pixmap>>>();
++    let seg = std::mem::size_of::<Seg>();
++    let mut tiles: HashSet<*const Tile> = HashSet::new();
++    let mut clip_paths: HashSet<*const ClipPath> = HashSet::new();
++    let mut total = 0usize;
++    for it in &pic.items {
++        let (region, clips): (&Option<Vec<[f32; 4]>>, &[Arc<ClipPath>]) = match it {
++            Item::Path { region, clips, .. } | Item::Bitmap { region, clips, .. } | Item::Pattern { region, clips, .. } => (region, clips),
++            Item::Text(t) => (&t.region, &t.clips),
++        };
++        let own = match it {
++            Item::Path { segs, line, .. } => (segs.capacity() * seg).saturating_add(line.dash.capacity() * std::mem::size_of::<f32>()),
++            Item::Bitmap { .. } => 0,
++            Item::Pattern { segs, tile, .. } => {
++                let tile_bytes = if tiles.insert(Arc::as_ptr(tile)) { tile.rgba.len().saturating_add(std::mem::size_of::<Tile>()) } else { 0 };
++                (segs.capacity() * seg).saturating_add(tile_bytes)
++            }
++            Item::Text(t) => {
++                std::mem::size_of::<craft_metafile::Text>() + t.text.len() + t.dx.len() * std::mem::size_of::<f32>() + t.font.family.len()
++            }
++        };
++        let region_bytes = region.as_ref().map_or(0, |r| r.len() * std::mem::size_of::<[f32; 4]>());
++        let clip_bytes: usize = clips
+             .iter()
+-            .map(|it| match it {
+-                Item::Path { segs, .. } => segs.len() * std::mem::size_of::<Seg>(),
+-                Item::Bitmap { .. } => 0,
++            .map(|c| {
++                let arc = std::mem::size_of::<usize>() * 2 + std::mem::size_of::<Arc<ClipPath>>();
++                if clip_paths.insert(Arc::as_ptr(c)) { arc + std::mem::size_of::<ClipPath>() + c.segs.capacity() * seg } else { arc }
+             })
+             .sum();
+-        px + segs
++        total = total.saturating_add(slot + std::mem::size_of::<Item>()).saturating_add(own).saturating_add(region_bytes).saturating_add(clip_bytes);
+     }
++    total
+ }
+ 
+ /// The metafile picture for a media key. None when the bytes are not a metafile or do not parse, so
+ /// the caller falls back to the raster path (and the grey box).
+ fn vector_for(doc: &Document, key: &str) -> Option<Arc<Vector>> {
+     let bytes = doc.media.get(key)?;
+-    if !wordcraft_metafile::is_metafile(bytes) {
++    if !craft_metafile::is_metafile(bytes) {
+         return None;
+     }
+     if let Some(v) = lock(vectors()).get(key, bytes) {
+@@ -273,18 +315,46 @@ fn vector_for(doc: &Document, key: &str) -> Option<Arc<Vector>> {
+     v
+ }
+ 
+-/// Parses a metafile and decodes its bitmaps. None when the picture has no usable size.
++/// Parses a metafile and decodes its bitmaps and pattern tiles. None when the picture has no
++/// usable size.
+ fn build_vector(bytes: &[u8]) -> Option<Vector> {
+-    let mut pic = wordcraft_metafile::parse(bytes).ok()?;
++    let mut pic = craft_metafile::parse(bytes).ok()?;
+     if !pic.has_size() {
+         return None;
+     }
+-    // The pixels move into the pixmaps; the picture keeps only the geometry.
+-    let bitmaps: Vec<Option<Pixmap>> = pic.items.iter_mut().map(|it| it.take_pixels().and_then(|(w, h, px)| premul_pixmap(w, h, &px))).collect();
+-    let mut v = Vector { pic, pixmaps: Vec::new() };
+-    let geometry = v.bytes();
+-    v.pixmaps = fit_cache(bitmaps, geometry.saturating_add(bytes.len())).into_iter().map(|b| b.map(Arc::new)).collect();
+-    Some(v)
++    // The pixels move into the pixmaps; the picture keeps only the geometry. A tile shared by
++    // several fills is converted and averaged once. Only the bitmaps are fitted to the cache: a
++    // tile is small and stays as it is, but counts against the budget.
++    let mut tiles: HashMap<usize, (Option<Arc<Pixmap>>, [u8; 4])> = HashMap::new();
++    let mut tile_bytes = 0usize;
++    let mut bitmaps: Vec<Option<Pixmap>> = Vec::with_capacity(pic.items.len());
++    let mut averages: Vec<[u8; 4]> = Vec::with_capacity(pic.items.len());
++    let mut patterns: Vec<Option<Arc<Pixmap>>> = Vec::with_capacity(pic.items.len());
++    for it in pic.items.iter_mut() {
++        if let Item::Pattern { tile, .. } = it {
++            let key = Arc::as_ptr(tile) as usize;
++            let fresh = !tiles.contains_key(&key);
++            let (pm, avg) = tiles
++                .entry(key)
++                .or_insert_with(|| {
++                    (premul_pixmap(tile.width, tile.height, &tile.rgba).map(Arc::new), wordcraft_layout::metafile_average_color(&tile.rgba))
++                })
++                .clone();
++            if fresh {
++                tile_bytes = tile_bytes.saturating_add(pm.as_ref().map_or(0, |p| bitmap_bytes(p)));
++            }
++            bitmaps.push(None);
++            patterns.push(pm);
++            averages.push(avg);
++        } else {
++            bitmaps.push(it.take_pixels().and_then(|(w, h, px)| premul_pixmap(w, h, &px)));
++            patterns.push(None);
++            averages.push([0; 4]);
++        }
++    }
++    let bitmaps = fit_cache(bitmaps, geometry_bytes(&pic).saturating_add(tile_bytes));
++    let pixmaps = bitmaps.into_iter().zip(patterns).map(|(b, t)| b.map(Arc::new).or(t)).collect();
++    Some(Vector { pic, pixmaps, averages })
+ }
+ 
+ /// The bitmaps of a metafile at a size its whole picture is kept in the cache (from WordCraft #5494).
+@@ -361,10 +431,15 @@ fn path_extent_ok(view: Affine, path: &kurbo::BezPath) -> bool {
+     path.is_finite() && [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite() && v.abs() <= MAX_PATH_PIXELS)
+ }
+ 
++/// Pattern tiles smaller than this (device pixels on both sides) are drawn as the tile's average
++/// color: a sub-pixel pattern would only alias.
++const MIN_TILE_PX: f64 = 1.5;
++
+ /// Draws a metafile picture into `r` (page points): fills and strokes in page space (so strokes keep
+-/// their width under non-uniform scaling), bitmaps stretched, all clipped to `r` and faded by `alpha`.
+-/// Strokes have round caps and joins, as GDI draws them, and are at least one device pixel wide, so
+-/// cosmetic (width 0) pens show as hairlines at any zoom.
++/// their width under non-uniform scaling), bitmaps stretched (or turned by their transform),
++/// pattern fills tiled, each item inside its clip region and clip paths, all clipped to `r` and
++/// faded by `alpha`. Strokes take the pen's caps, joins and dashes and are at least one device
++/// pixel wide, so cosmetic (width 0) pens show as hairlines at any zoom.
+ fn draw_vector(ctx: &mut RenderContext, v: &Vector, r: &kurbo::Rect, crop: &[f32; 4], alpha: f32, view: Affine) {
+     ctx.set_transform(view);
+     let alpha = if alpha.is_finite() { alpha.clamp(0.0, 1.0) } else { 1.0 };
+@@ -374,9 +449,9 @@ fn draw_vector(ctx: &mut RenderContext, v: &Vector, r: &kurbo::Rect, crop: &[f32
+     }
+     ctx.push_clip_layer(&r.to_path(0.1));
+     let pixel = device_pixel(view);
+-    for it in v.pic.place(*r, *crop) {
++    for it in v.pic.place(*r, wordcraft_layout::crop_sides(*crop)) {
+         match it {
+-            PlacedItem::Path { path, fill, stroke, even_odd } => {
++            PlacedItem::Path { path, fill, stroke, line, even_odd, region, clips } => clipped(ctx, region.as_deref(), &clips, |ctx| {
+                 if let Some(f) = fill {
+                     ctx.set_paint(rgba_color(f));
+                     ctx.set_fill_rule(if even_odd { peniko::Fill::EvenOdd } else { peniko::Fill::NonZero });
+@@ -384,20 +459,72 @@ fn draw_vector(ctx: &mut RenderContext, v: &Vector, r: &kurbo::Rect, crop: &[f32
+                 }
+                 if let Some((s, w)) = stroke {
+                     ctx.set_paint(rgba_color(s));
+-                    ctx.set_stroke(kurbo::Stroke::new(w.max(pixel)).with_caps(kurbo::Cap::Round).with_join(kurbo::Join::Round));
++                    ctx.set_stroke(pen(w, pixel, &line, &path));
+                     ctx.stroke_path(&path);
+                 }
+-            }
+-            PlacedItem::Bitmap { index, rect } => {
+-                let Some(Some(pm)) = v.pixmaps.get(index) else { continue };
++            }),
++            PlacedItem::Bitmap { index, rect, transform, region, clips } => clipped(ctx, region.as_deref(), &clips, |ctx| {
++                let Some(Some(pm)) = v.pixmaps.get(index) else { return };
+                 let (pw, ph) = (pm.width().max(1) as f64, pm.height().max(1) as f64);
+                 ctx.set_paint(vello_cpu::Image {
+                     image: vello_cpu::ImageSource::Pixmap(pm.clone()),
+                     sampler: peniko::ImageSampler::default().with_quality(peniko::ImageQuality::Medium),
+                 });
+-                ctx.set_paint_transform(Affine::translate((rect.x0, rect.y0)) * Affine::scale_non_uniform(rect.width() / pw, rect.height() / ph));
+-                ctx.fill_rect(&rect);
++                let c = transform.as_coeffs();
++                // Upright and not mirrored: the bitmap fills `rect`.
++                if c[1] == 0.0 && c[2] == 0.0 && c[0] > 0.0 && c[3] > 0.0 {
++                    ctx.set_paint_transform(Affine::translate((rect.x0, rect.y0)) * Affine::scale_non_uniform(rect.width() / pw, rect.height() / ph));
++                    ctx.fill_rect(&rect);
++                } else {
++                    // A turned, skewed or mirrored bitmap: `transform` maps the unit square onto its place.
++                    ctx.set_paint_transform(transform * Affine::scale_non_uniform(1.0 / pw, 1.0 / ph));
++                    ctx.fill_path(&(transform * kurbo::Rect::new(0.0, 0.0, 1.0, 1.0).to_path(0.1)));
++                }
+                 ctx.reset_paint_transform();
++            }),
++            PlacedItem::Pattern { index, path, even_odd, tile, region, clips } => clipped(ctx, region.as_deref(), &clips, |ctx| {
++                let Some(Item::Pattern { tile: t, .. }) = v.pic.items.get(index) else { return };
++                ctx.set_fill_rule(if even_odd { peniko::Fill::EvenOdd } else { peniko::Fill::NonZero });
++                // `tile` maps one tile pixel to page points: the tile's sides are its columns and
++                // its rows under that, in device pixels. The tile is drawn when either side is at
++                // least `MIN_TILE_PX`.
++                let c = (view * tile).as_coeffs();
++                let across = c[0].hypot(c[1]) * f64::from(t.width);
++                let down = c[2].hypot(c[3]) * f64::from(t.height);
++                match v.pixmaps.get(index) {
++                    Some(Some(pm)) if across.max(down) >= MIN_TILE_PX => {
++                        ctx.set_paint(vello_cpu::Image {
++                            image: vello_cpu::ImageSource::Pixmap(pm.clone()),
++                            sampler: peniko::ImageSampler {
++                                x_extend: peniko::Extend::Repeat,
++                                y_extend: peniko::Extend::Repeat,
++                                quality: peniko::ImageQuality::Low,
++                                alpha: 1.0,
++                            },
++                        });
++                        ctx.set_paint_transform(tile);
++                        ctx.fill_path(&path);
++                        ctx.reset_paint_transform();
++                    }
++                    _ => {
++                        ctx.set_paint(rgba_color(v.averages.get(index).copied().unwrap_or([0; 4])));
++                        ctx.fill_path(&path);
++                    }
++                }
++            }),
++            PlacedItem::Text { index, transform, clip, region, clips } => {
++                clipped(ctx, region.as_deref(), &clips, |ctx| {
++                    let Some(Item::Text(t)) = v.pic.items.get(index) else { return };
++                    if let Some(c) = clip {
++                        ctx.push_clip_layer(&c.to_path(0.1));
++                    }
++                    draw_vector_text(ctx, t, view * transform);
++                    ctx.set_transform(view);
++                    if clip.is_some() {
++                        ctx.pop_layer();
++                    }
++                });
++                ctx.set_transform(view);
+             }
+         }
+     }
+@@ -408,6 +535,117 @@ fn draw_vector(ctx: &mut RenderContext, v: &Vector, r: &kurbo::Rect, crop: &[f32
+     }
+ }
+ 
++/// Draws `draw` inside a metafile item's clip region and every one of its clip paths (page
++/// points, under the current transform). No region is the default clip.
++fn clipped(
++    ctx: &mut RenderContext,
++    region: Option<&kurbo::BezPath>,
++    clips: &[Arc<craft_metafile::PlacedClip>],
++    draw: impl FnOnce(&mut RenderContext),
++) {
++    if let Some(region) = region {
++        ctx.set_fill_rule(peniko::Fill::NonZero);
++        ctx.push_clip_layer(region);
++    }
++    for c in clips {
++        ctx.set_fill_rule(if c.even_odd { peniko::Fill::EvenOdd } else { peniko::Fill::NonZero });
++        ctx.push_clip_layer(&c.path);
++    }
++    ctx.set_fill_rule(peniko::Fill::NonZero);
++    draw(ctx);
++    for _ in 0..clips.len() + usize::from(region.is_some()) {
++        ctx.pop_layer();
++    }
++}
++
++/// A metafile pen for `path` as a stroke `width` wide (page points, at least one device `pixel`):
++/// its caps, joins, miter limit and dashes (`wordcraft_layout::metafile_dashes`).
++fn pen(width: f64, pixel: f64, line: &craft_metafile::LineStyle, path: &kurbo::BezPath) -> kurbo::Stroke {
++    let cap = match line.cap {
++        craft_metafile::Cap::Round => kurbo::Cap::Round,
++        craft_metafile::Cap::Square => kurbo::Cap::Square,
++        craft_metafile::Cap::Flat => kurbo::Cap::Butt,
++    };
++    let join = match line.join {
++        craft_metafile::Join::Round => kurbo::Join::Round,
++        craft_metafile::Join::Bevel => kurbo::Join::Bevel,
++        craft_metafile::Join::Miter => kurbo::Join::Miter,
++    };
++    let stroke = kurbo::Stroke::new(width.max(pixel))
++        .with_caps(cap)
++        .with_join(join)
++        .with_miter_limit(f64::from(wordcraft_layout::metafile_miter_limit(line.miter_limit)));
++    if line.dash.is_empty() {
++        return stroke;
++    }
++    match wordcraft_layout::metafile_dashes(&line.dash, width == 0.0, pixel, path.perimeter(1.0)) {
++        Some(dash) => stroke.with_dashes(0.0, dash),
++        None => stroke,
++    }
++}
++
++/// Draws a metafile text run: `tf` maps its text space (`craft_metafile::Text::transform`) to the
++/// device.
++fn draw_vector_text(ctx: &mut RenderContext, t: &craft_metafile::Text, tf: Affine) {
++    let (face, shaped) = wordcraft_layout::metafile_text_run(t);
++    let glyphs: Vec<_> = shaped.iter().map(|g| (g.cluster, f64::from(g.x_advance), f64::from(g.x_offset), f64::from(g.y_offset))).collect();
++    let Some(lay) = wordcraft_layout::layout_metafile_text(t, face.upem, face.ascent, face.descent, &glyphs) else { return };
++    let k = lay.em / face.upem.max(1.0);
++    let canvas = kurbo::Rect::new(0.0, 0.0, f64::from(ctx.width()), f64::from(ctx.height()));
++    // An opaque background mode fills the character cells first.
++    if let Some(bg) = t.background {
++        let [x0, y0, x1, y1] = lay.cell;
++        let cell = tf * kurbo::Rect::new(x0, y0, x1, y1).to_path(0.1);
++        let b = cell.bounding_box();
++        if x1 > x0 && [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite() && v.abs() <= MAX_GLYPH_PIXELS * 16.0) && b.overlaps(canvas) {
++            ctx.set_transform(Affine::IDENTITY);
++            ctx.set_paint(rgba_color(bg));
++            ctx.fill_path(&cell);
++        }
++    }
++    ctx.set_paint(rgba_color(t.color));
++    let db = FontDb::global();
++    let mut oversized = 0usize;
++    for (g, (x, y)) in shaped.iter().zip(&lay.glyphs) {
++        let o = db.outline(&face, g.gid);
++        let m = tf * Affine::translate((*x, *y)) * Affine::scale(k);
++        // A record's font size is file data: a glyph many canvases tall (or off the canvas) would
++        // have its outline flattened into millions of segments for nothing, so it is left out.
++        let b = m.transform_rect_bbox(o.bounding_box());
++        let sane = [b.x0, b.y0, b.x1, b.y1].iter().all(|v| v.is_finite()) && b.width() <= MAX_GLYPH_PIXELS && b.height() <= MAX_GLYPH_PIXELS;
++        if !sane {
++            oversized = oversized.saturating_add(1);
++            continue;
++        }
++        if !b.overlaps(canvas) {
++            continue;
++        }
++        ctx.set_transform(m);
++        ctx.fill_path(&o);
++    }
++    note_oversized_glyphs(&OVERSIZED_GLYPHS_NOTED, oversized);
++}
++
++/// Largest metafile glyph drawn, in device pixels per side (four times the widest canvas).
++const MAX_GLYPH_PIXELS: f64 = 65_536.0;
++
++/// Whether metafile glyphs left out for their size have been logged ([`note_oversized_glyphs`]).
++static OVERSIZED_GLYPHS_NOTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
++
++/// Logs that `n` glyphs of a metafile text run were left out for being larger than
++/// [`MAX_GLYPH_PIXELS`] (or of no finite size), the first time any are this run (`noted`): a
++/// page is drawn again on every repaint, so a warning each time would flood the log. True when
++/// this call logged it.
++fn note_oversized_glyphs(noted: &std::sync::atomic::AtomicBool, n: usize) -> bool {
++    if n == 0 || noted.swap(true, std::sync::atomic::Ordering::Relaxed) {
++        return false;
++    }
++    log::warn!(
++        "a picture's text has {n} letter(s) larger than {MAX_GLYPH_PIXELS} pixels drawn, left out (logged once a run; later ones are left out too)"
++    );
++    true
++}
++
+ /// One device pixel in page points under `view` (its mean axis scale); 1 for a degenerate transform.
+ fn device_pixel(view: Affine) -> f64 {
+     let c = view.as_coeffs();

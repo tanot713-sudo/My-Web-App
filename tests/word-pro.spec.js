@@ -1,0 +1,348 @@
+// @ts-check
+// โปรแกรมเอกสาร (word-pro.html + craft-app.js) — WordCraft (KhianKrub) แบบโปรแกรมเต็ม wasm ตัวจริงใน vendor/craft/wordcraft-app-*
+// (build จาก tools/wasm/wordcraft-app) · .docx สร้างในเทสต์ด้วย jszip, อ่านกลับด้วย mammoth (tests/node_modules) — ห้ามใช้ไฟล์ของเจ้าของ
+const { test, expect } = require('@playwright/test');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+const JSZip = require('jszip');
+const mammoth = require('mammoth');
+
+const ROOT = path.resolve(__dirname, '..');
+const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/craft/manifest.json'), 'utf8'));
+const LIB = MAN.libs['wordcraft-app'];
+const WASM_RE = /\/vendor\/craft\/wordcraft-app-[^/]+\/wordcraft_app_bg(\.\d+)?\.wasm$/;
+const PARTS = LIB && LIB.wasm ? LIB.wasm.parts : ['wordcraft_app_bg.wasm'];
+const WASM_BYTES = LIB && LIB.wasm ? LIB.wasm.bytes : (LIB ? LIB.files['wordcraft_app_bg.wasm'].bytes : 0);
+const THAI = 'บันทึกข้อความทดสอบ ส่วนราชการสมมุติ เลขที่ ๑๒๓/๒๕๖๙';
+
+async function sampleDocx() {
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Default Extension="xml" ContentType="application/xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+    + '</Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>'
+    + '</Relationships>');
+  z.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+    + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+    + '<w:p><w:r><w:t xml:space="preserve">' + THAI + '</w:t></w:r></w:p>'
+    + '<w:p><w:r><w:t>Second line</w:t></w:r></w:p>'
+    + '</w:body></w:document>');
+  return z.generateAsync({ type: 'nodebuffer' });
+}
+
+// รูป BMP สุ่ม (บีบไม่ลง) ~6 MB ในเอกสาร
+async function sampleBigDocx() {
+  const z = await JSZip.loadAsync(await sampleDocx());
+  const w = 1500, h = 1400, bmp = Buffer.alloc(54 + w * h * 3);
+  bmp.write('BM'); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(w, 18); bmp.writeInt32LE(h, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  crypto.randomFillSync(bmp, 54);
+  z.file('word/media/image1.bmp', bmp);
+  z.file('[Content_Types].xml', (await z.file('[Content_Types].xml').async('string')).replace('<Default Ext', '<Default Extension="bmp" ContentType="image/bmp"/><Default Ext'));
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.bmp"/></Relationships>');
+  const pic = '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="2857500" cy="2667000"/><wp:docPr id="1" name="p"/>'
+    + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+    + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="p"/><pic:cNvPicPr/></pic:nvPicPr>'
+    + '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId9"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+    + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2857500" cy="2667000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+    + '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body>';
+  z.file('word/document.xml', (await z.file('word/document.xml').async('string')).replace('</w:body>', pic));
+  return z.generateAsync({ type: 'nodebuffer' });
+}
+
+async function setup(context, page, { wasm = 'ok' } = {}) {
+  const errors = [];
+  const wasmHits = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) errors.push(m.text()); });
+  await context.route('**/*', async (route) => {
+    const u = new URL(route.request().url());
+    if (WASM_RE.test(u.pathname)) {
+      wasmHits.push(u.pathname);
+      if (wasm === '404') return route.fulfill({ status: 404, body: '' });
+      if (wasm === 'bad') return route.fulfill({ status: 200, contentType: 'application/wasm', body: Buffer.from('not the wasm') });
+    }
+    if (u.hostname === 'localhost' || u.protocol === 'data:' || u.protocol === 'blob:') return route.continue();
+    return route.abort('internetdisconnected'); // ไม่มีการออกเน็ตจากหน้านี้ (ฟอนต์ Google ถูกบล็อก = ไม่นับ)
+  });
+  return { errors, wasmHits };
+}
+
+test.describe('โปรแกรมเอกสาร (WordCraft ตัวจริง)', () => {
+  test.setTimeout(240000);
+
+  test('manifest: ไฟล์ตรง sha256 · ≤ 25 MiB · license + ฟอนต์ไทยแยกไฟล์ · ไม่มีชื่อแบรนด์ในแอป', async () => {
+    expect(LIB, 'libs["wordcraft-app"]').toBeTruthy();
+    for (const [f, m] of Object.entries(LIB.files)) {
+      const b = fs.readFileSync(path.join(ROOT, LIB.dir, f));
+      expect(crypto.createHash('sha256').update(b).digest('hex'), f).toBe(m.sha256);
+      expect(b.length, f).toBeLessThanOrEqual(25 * 1024 * 1024);
+    }
+    expect(Object.keys(LIB.files)).toEqual(expect.arrayContaining([
+      'wordcraft_app.js', 'LICENSE-MIT', 'NOTICE.txt', 'ATTRIBUTION.md', 'THIRD-PARTY.txt', 'OFL-noto-sans-thai.txt', 'OFL-sarabun.txt', ...PARTS,
+    ]));
+    // ฟอนต์เอกสารที่โหลดแยก: Sarabun ก่อน (หน้าจอไทยของแอปหา family "Sarabun") และทุกไฟล์อยู่ใน files
+    expect(LIB.docFonts.files[0]).toMatch(/^Sarabun-/);
+    for (const f of LIB.docFonts.files) expect(LIB.files[f], f).toBeTruthy();
+    const whole = Buffer.concat(PARTS.map((f) => fs.readFileSync(path.join(ROOT, LIB.dir, f))));
+    expect(whole.length).toBe(WASM_BYTES);
+    expect(whole.subarray(0, 4).toString('hex')).toBe('0061736d');
+    const glue = fs.readFileSync(path.join(ROOT, LIB.dir, 'wordcraft_app.js'), 'utf8');
+    expect(glue).not.toMatch(/^\s*import\s.+from\s/m);
+    // ชื่อแบรนด์ของ fork/ต้นทางต้องไม่อยู่ในข้อความของแอป (ยกเว้นรหัสข้อมูลในไฟล์ docx ที่ build.sh อนุญาต)
+    // ยกเว้นรหัสข้อมูลในไฟล์ docx + คำธรรมดา "artcraft" ในพจนานุกรมตรวจคำสะกด (บรรทัดเดียวทั้งคำ) — ชุดเดียวกับ brand-check.mjs
+    const strip = (s) => s.replace(/KrubOffice\.(CaptionListLabels|TurnHeadersOnLandscapePages)|KhianKrubClip1|\nartcraft\n/g, '\n');
+    const text = strip(whole.toString('latin1') + glue);
+    expect(text).not.toMatch(/khiankrub|kruboffice|khitkrub|phutkrub|artcraft|discord\.gg|chanonss/i);
+    expect(whole.toString('utf8')).not.toMatch(/เขียนครับ|คิดครับ|พูดครับ/);
+  });
+
+  test('คอม: แอปขึ้น · ภาษา/ธีมตามเว็บ · เปิด .docx ไทย · Ctrl+S ได้ .docx ที่มีข้อความเดิม', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors, wasmHits } = await setup(context, page);
+    await page.goto('/word-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    expect(wasmHits.length).toBe(PARTS.length);
+    await expect(page.locator('#craOver')).toBeHidden();
+    await expect(page.locator('#craOpen')).toBeEnabled();
+    const box = await page.frameLocator('#craFrame').locator('canvas#wordcraft_canvas').boundingBox();
+    expect(box && box.width).toBeGreaterThan(1000);
+    expect(box && box.height).toBeGreaterThan(500);
+    const variety = async () => {
+      const shot = await page.locator('#craFrame').screenshot();
+      const uniq = new Set();
+      for (let i = 0; i < shot.length; i += 997) uniq.add(shot[i]);
+      return uniq.size;
+    };
+    await expect.poll(variety, { timeout: 30000 }).toBeGreaterThan(8);
+
+    const app = page.frame({ url: /craft-frame\.html\?id=wordcraft&host=parent/ });
+    expect(app).toBeTruthy();
+    // ค่าที่แอปบันทึกเองอยู่ที่คีย์ wordcraft.ui (prefsKey) — ภาษาไทย ธีมสว่างตามเว็บ
+    const prefs = await app.evaluate(() => JSON.parse(localStorage.getItem('wordcraft.ui') || '{}'));
+    expect(prefs.language).toBe('th');
+    expect(String(prefs.theme).toLowerCase()).toBe('light');
+    // ฟอนต์ไทยที่โหลดแยกถูกส่งให้แอปก่อนเริ่ม
+    expect(await app.evaluate(() => (window.__craftDocFonts || []).length)).toBe(LIB.docFonts.files.length);
+
+    await app.evaluate(() => {
+      window.__opened = [];
+      window.addEventListener('message', (e) => { if (e.data && e.data.type === 'wordcraft:open') window.__opened.push(e.data.name + ':' + e.data.bytes.byteLength); });
+    });
+    const docx = await sampleDocx();
+    await page.locator('#craFile').setInputFiles({ name: 'ทดสอบ.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docx });
+    await expect.poll(() => app.evaluate(() => window.__opened)).toEqual(['ทดสอบ.docx:' + docx.length]);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.__craftApp.state())).toBe('ready');
+
+    // bridge คำสั่ง (patch 0004): อ่านข้อความทั้งเอกสาร + แทรกข้อความที่เคอร์เซอร์ — ตัวที่แผงเสียง/AI ของหน้าใช้
+    const docText = await page.evaluate(() => window.__craftApp.command('document.text'));
+    expect(docText.text).toContain(THAI);
+    await page.evaluate(() => window.__craftApp.command('edit.paste', 'ถอดเสียงทดสอบ '));
+    expect((await page.evaluate(() => window.__craftApp.command('document.text'))).text).toContain('ถอดเสียงทดสอบ');
+    // คำสั่งนอกรายการที่ runner ยอมรับ = ไม่ตอบ (หมดเวลา) ไม่รัน
+    await page.evaluate(() => { window.__badCmd = window.__craftApp.command('file.new').then(() => 'ran', (e) => e.code); });
+    // ไม่มีแถบท้ายจอ: แอปยาวถึงขอบล่างของหน้าต่าง
+    const stage = await page.locator('.cra-stage').boundingBox();
+    expect(Math.abs(stage.y + stage.height - 800)).toBeLessThan(2);
+    // ปุ่มเสียงในริบบอนของแอป (patch 0005) ส่ง wordcraft:tool — ออฟไลน์ (ไม่ใช่ pages.dev) สรุปประชุมใช้ไม่ได้ = บอกในแถบหัว
+    await page.frameLocator('#craFrame').locator('body').evaluate(() => parent.postMessage({ type: 'wordcraft:tool', id: 'summary' }, location.origin));
+    await expect(page.locator('#wpStatus')).toHaveClass(/err/);
+    // ข้อความจากหน้าต่างอื่น (ไม่ใช่ iframe ของแอป) ถูกเมิน
+    await page.evaluate(() => { document.getElementById('wpStatus').className = 'status'; window.postMessage({ type: 'wordcraft:tool', id: 'summary' }, location.origin); });
+    await page.waitForTimeout(300);
+    await expect(page.locator('#wpStatus')).not.toHaveClass(/err/);
+
+    /* เครื่องมือเสียงกับแอปจริง: ตัวถอดเสียง/ตัวพูดเป็นตัวหลอก */
+    const tool = (id) => page.frameLocator('#craFrame').locator('body').evaluate((_, t) => parent.postMessage({ type: 'wordcraft:tool', id: t }, location.origin), id);
+    // อ่านจบเอง → ปุ่มหยุดหาย + เครื่องมืออื่นใช้ต่อได้ (เดิมค้างที่ "กำลังอ่าน")
+    await page.evaluate(() => { window.TanotSpeak = { speak: (t, say, end) => { window.__spoke = t; window.__end = end; }, stop: () => {} }; });
+    await tool('speak');
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดอ่าน');
+    expect(await page.evaluate(() => window.__spoke)).toContain(THAI);
+    await page.evaluate(() => window.__end());
+    await expect(page.locator('#wpCancel')).toBeHidden();
+    // ประชุมยาว (> 200,000 ไบต์ต่อครั้งที่แอปรับ) เข้าเอกสารครบทุกบรรทัดตามลำดับ
+    const lines = Array.from({ length: 900 }, (_, i) => `บรรทัดที่ ${i} ` + 'ประชุมสมมุติเรื่องงบประมาณ '.repeat(4).trim());
+    await page.evaluate((text) => {
+      window.TanotMedia.decode16k = async () => ({});
+      window.TanotMedia.transcribeLocalDetailed = async () => ({ text: 'x', segments: [] });
+      window.AsrCalc.render = () => text;
+    }, lines.join('\n'));
+    expect(Buffer.byteLength(lines.join('\n'))).toBeGreaterThan(200000);
+    const audio = { name: 'a.wav', mimeType: 'audio/wav', buffer: Buffer.from('x') };
+    // แทรกไม่สำเร็จ → ข้อความไม่หาย กด "แทรกอีกครั้ง" ได้
+    await page.evaluate(() => { const a = window.__craftApp; window.__cmd = a.command; a.command = () => Promise.reject(Object.assign(new Error('x'), { code: 'timeout' })); });
+    await page.locator('#wpAudio').setInputFiles(audio);
+    await expect(page.locator('#wpCancel')).toHaveText('แทรกอีกครั้ง');
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toContain('ประชุมสมมุติ');
+    await page.evaluate(() => { window.__craftApp.command = window.__cmd; });
+    await page.locator('#wpCancel').click();
+    await expect(page.locator('#wpStatus')).toHaveText('แทรกข้อความลงเอกสารแล้ว', { timeout: 60000 });
+    await expect(page.locator('#wpCancel')).toBeHidden();
+    const after = (await page.evaluate(() => window.__craftApp.command('document.text'))).text;
+    expect(after.split(/\n+/).filter((l) => l.includes('บรรทัดที่')).map((l) => l.slice(l.indexOf('บรรทัดที่')).slice(0, lines[899].length).trim().split(' ')[1])).toEqual(lines.map((_, i) => String(i)));
+
+    await page.locator('#craFrame').click({ position: { x: 640, y: 400 } });
+    const dl = page.waitForEvent('download');
+    await page.keyboard.press('Control+s');
+    const file = await dl;
+    expect(file.suggestedFilename()).toMatch(/\.docx$/);
+    const saved = fs.readFileSync(await file.path());
+    expect(saved.subarray(0, 2).toString('latin1')).toBe('PK');
+    const { value } = await mammoth.extractRawText({ buffer: saved });
+    expect(value).toContain(THAI);
+    expect(value).toContain('Second line');
+    expect(value).toContain('ถอดเสียงทดสอบ');
+    expect(await page.evaluate(() => window.__badCmd)).toBe('timeout');
+    expect(errors).toEqual([]);
+  });
+
+  // Google ปลอม: ลงชื่อเข้าใช้ + Drive API v3 (multipart / resumable / PATCH / alt=media) · files = ไฟล์ใน Drive
+  async function fakeDrive(context) {
+    const files = {}; const calls = []; let n = 0; let pending = null;
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Location' };
+    await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({
+      contentType: 'text/javascript',
+      body: 'window.google={accounts:{oauth2:{initTokenClient:(o)=>({requestAccessToken(){parent.__oauth=[o.client_id,o.scope];setTimeout(()=>o.callback({access_token:"tok",expires_in:3600}),20)}})}}};',
+    }));
+    await context.route('https://www.googleapis.com/**', async (r) => {
+      const q = r.request(); const u = new URL(q.url()); const body = q.postDataBuffer() || Buffer.alloc(0);
+      const json = (o, h) => r.fulfill({ headers: { ...cors, ...h }, contentType: 'application/json', body: JSON.stringify(o) });
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const type = u.searchParams.get('uploadType');
+      calls.push(q.method() + (type ? ' ' + type : ''));
+      if (q.method() !== 'PUT') expect(q.headers().authorization).toBe('Bearer tok');
+      const last = u.pathname.split('/').pop();
+      const add = (name, bytes) => { const id = 'driveFile' + (++n); files[id] = { name, v: 1, bytes }; return json({ id }); };
+      if (q.method() === 'POST' && type === 'multipart') return add(/"name":"([^"]+)"/.exec(body.toString('utf8'))[1], body.subarray(body.indexOf('PK\x03\x04')));
+      if (q.method() === 'POST' && type === 'resumable') { pending = JSON.parse(body.toString('utf8')).name; return json({}, { Location: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=x' }); }
+      if (q.method() === 'PUT') return add(pending, body);
+      if (last === 'files') return json({ files: Object.entries(files).map(([id, f]) => ({ id, name: f.name })) });
+      const f = files[last];
+      if (q.method() === 'PATCH') { f.bytes = body; f.v += 1; return json({ version: String(f.v) }); }
+      if (u.searchParams.get('alt') === 'media') return r.fulfill({ headers: cors, body: f.bytes });
+      return json({ version: String(f.v) });
+    });
+    return { files, calls };
+  }
+
+  test('Google Drive (จำลอง): บันทึกเป็น → ตั้งชื่อ → Ctrl+S ทับไฟล์เดิม → เปิดกลับ · ถูกแก้จากที่อื่น = ไม่ทับ · ไฟล์ > 5 MB', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    const { files, calls } = await fakeDrive(context);
+    const external = [];
+    page.on('request', (r) => { if (/google/.test(new URL(r.url()).hostname) && !/^fonts\./.test(new URL(r.url()).hostname)) external.push(r.url()); });
+    await page.goto('/word-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    const docText = () => page.evaluate(() => window.__craftApp.command('document.text').then((v) => v.text));
+    const dirty = () => page.evaluate(() => window.__craftApp.isDirty());
+    // แอปวาดบน canvas → กดตามพิกัดที่จอ 1280×800 (ดูภาพหน้าจอเมื่อหน้าตาของแอปเปลี่ยน)
+    const click = async (x, y, ms = 1200) => { await page.mouse.move(x, y); await page.waitForTimeout(200); await page.mouse.click(x, y); await page.waitForTimeout(ms); };
+    const FILE = [65, 122]; const OPEN = [60, 262]; const SAVE = [66, 388]; const BACK = [75, 577];
+    const open = async (name, buffer) => {
+      await page.locator('#craFile').setInputFiles({ name, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer });
+      await page.waitForTimeout(2500);
+    };
+
+    await open('ต้นฉบับ.docx', await sampleDocx());
+    await click(...FILE); await click(...SAVE);
+    expect(external, 'ไม่ติดต่อ Google ก่อนกดเชื่อมต่อ').toEqual([]);
+    await click(702, 394, 1500); // เชื่อมต่อ Google Drive
+    const oauth = await page.evaluate(() => window.__oauth);
+    expect(oauth[0]).toBe(/CLIENT_ID\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'drive-backup.js'), 'utf8'))[1]);
+    expect(oauth[1]).toBe('https://www.googleapis.com/auth/drive.file');
+    await click(780, 365, 400); // ช่องชื่อเอกสาร
+    await page.keyboard.press('Control+a'); await page.keyboard.type('Plan A'); await page.waitForTimeout(500);
+    await click(745, 398, 0); // บันทึกสำเนาใหม่
+    await expect.poll(() => Object.values(files).map((f) => f.name)).toEqual(['Plan A.docx']);
+    const first = Object.values(files)[0];
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).toContain(THAI);
+    await expect.poll(dirty).toBe(false);
+
+    // ผูกกับไฟล์ใน Drive แล้ว: Ctrl+S เขียนทับไฟล์เดิม ไม่ดาวน์โหลด ไม่สร้างไฟล์ใหม่
+    await click(...BACK); await click(500, 320, 500);
+    await page.evaluate(() => window.__craftApp.command('edit.paste', 'แก้ครั้งที่สอง '));
+    await expect.poll(dirty).toBe(true);
+    await page.keyboard.press('Control+s');
+    await expect.poll(() => first.v).toBe(2);
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).toContain('แก้ครั้งที่สอง');
+    await expect.poll(dirty).toBe(false);
+
+    // อีกเครื่องแก้ไฟล์ไปแล้ว → ไม่เขียนทับ และเอกสารยังนับว่ายังไม่บันทึก
+    first.v = 9;
+    await page.evaluate(() => window.__craftApp.command('edit.paste', 'ห้ามทับ '));
+    await page.waitForTimeout(500); await page.keyboard.press('Control+s'); await page.waitForTimeout(2500);
+    expect(first.v).toBe(9);
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).not.toContain('ห้ามทับ');
+    expect(await dirty()).toBe(true);
+
+    first.v = 2; // กลับเป็นรุ่นที่แอปรู้จัก → บันทึกได้ (ไม่งั้นแอปถามก่อนเปิดไฟล์ใหม่)
+    await page.keyboard.press('Control+s');
+    await expect.poll(dirty).toBe(false);
+
+    // ไฟล์ใหญ่กว่า 5 MB ไปทาง resumable
+    const big = await sampleBigDocx();
+    await open('big.docx', big);
+    await click(...FILE); await click(...SAVE); await click(745, 398, 0);
+    await expect.poll(() => Object.values(files).map((f) => f.name), { timeout: 60000 }).toEqual(['Plan A.docx', 'big.docx']);
+    expect(calls).toContain('POST resumable');
+    expect(Object.values(files)[1].bytes.length).toBeGreaterThan(5 * 1024 * 1024);
+
+    // เปิดกลับจาก Drive
+    await expect.poll(dirty).toBe(false);
+    await click(...OPEN); await click(739, 386, 2000);
+    await page.screenshot({ path: test.info().outputPath('open.png') });
+    await click(680, 441, 2500);
+    await expect.poll(docText).toContain('แก้ครั้งที่สอง');
+    expect(errors).toEqual([]);
+    // ไม่เก็บ token และไม่มีชื่อไฟล์ใน problem log
+    const store = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+    expect(store).not.toContain('"tok"');
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toContain('Plan A');
+  });
+
+  test('มือถือ 390: ไม่โหลดแอปเอง · แสดงขนาด MB + ปุ่มเปิดต่อ → เริ่มโหลด', async ({ context, page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const { wasmHits } = await setup(context, page, { wasm: '404' });
+    await page.goto('/word-pro.html');
+    await expect(page.locator('#craGate')).toBeVisible();
+    const fonts = LIB.docFonts.files.reduce((s, f) => s + LIB.files[f].bytes, 0);
+    const mb = ((LIB.files['wordcraft_app.js'].bytes + WASM_BYTES + fonts) / 1048576).toFixed(1);
+    await expect(page.locator('#craGateText')).toContainText(mb + ' MB');
+    expect(wasmHits).toEqual([]);
+    expect(await page.locator('#craFrame').getAttribute('src')).toBeNull();
+    await page.locator('#craGo').click();
+    await expect(page.locator('#craErr')).toBeVisible();
+    expect(wasmHits.length).toBeGreaterThan(0);
+  });
+
+  test('wasm 404 = ข้อความ th/en + ปุ่มลองใหม่ + problem log · หน้า EN', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page, { wasm: '404' });
+    await page.goto('/word-pro.html');
+    await expect(page.locator('#craErrText')).toContainText('ไม่พบไฟล์ของเครื่องมือนี้');
+    await expect(page.locator('#craRetry')).toBeVisible();
+    const log = await page.evaluate(() => localStorage.getItem('tanot:media:log') || '');
+    expect(log).toContain('wordcraft-app/wordcraft_app_bg');
+    await page.evaluate(() => window.OME_LANG.set('en'));
+    await expect(page.locator('#craErrText')).toContainText('were not found');
+    await expect(page.locator('h1')).toHaveText('Word');
+    await expect(page.locator('#craRetry')).toContainText('Try again');
+  });
+
+  test('wasm ไม่ตรง sha256 = integrity (ไม่รันไฟล์ที่ผิด)', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { wasmHits } = await setup(context, page, { wasm: 'bad' });
+    await page.goto('/word-pro.html');
+    await expect(page.locator('#craErrText')).toContainText('เสียหายหรือไม่ครบ');
+    expect(wasmHits).toEqual([wasmHits[0], wasmHits[0]]);
+  });
+});
