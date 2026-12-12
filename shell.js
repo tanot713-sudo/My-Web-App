@@ -160,11 +160,10 @@
     { key: 'home', area: 'today', label: 'วันนี้', labelEn: 'Today', icon: 'house', href: 'index.html', keywords: 'หน้าแรก home today วันนี้' },
     { key: 'work', area: 'work', label: 'งาน', labelEn: 'Work', icon: 'briefcase', href: 'area.html?a=work', keywords: 'งาน work ทำงาน', children: [
         { key: 'documents', label: 'เอกสาร', labelEn: 'Documents', icon: 'folder', children: [
-            { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word.html', keywords: 'word เอกสาร docx' },
+            { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word-pro.html', keywords: 'word เอกสาร docx พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
             { key: 'excel',        label: 'งาน Excel', labelEn: 'Excel', icon: 'file-spreadsheet', href: 'excel.html', keywords: 'excel ตาราง xlsx' },
             { key: 'powerpoint',   label: 'งาน PowerPoint', labelEn: 'PowerPoint', icon: 'presentation', href: 'slides.html', keywords: 'powerpoint สไลด์ นำเสนอ pptx' },
             { key: 'pdf-pro',      label: 'โปรแกรมแก้ไข PDF', labelEn: 'PDF editor', icon: 'file-text', href: 'pdf-pro.html', keywords: 'pdf แก้ไข pdf editor ใส่ความเห็น annotate ฟอร์ม จัดหน้า' },
-            { key: 'word-pro',     label: 'โปรแกรมเอกสาร', labelEn: 'Documents', icon: 'file-pen-line', href: 'word-pro.html', keywords: 'word docx เอกสาร พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
             { key: 'cad-pro',      label: 'โปรแกรมเขียนแบบ 2 มิติ', labelEn: '2D drafting', icon: 'pencil-ruler', href: 'cad-pro.html', keywords: 'cad dxf เขียนแบบ แบบ 2d drafting drawing autocad ร่างแบบ' },
             { key: 'extract-text', label: 'ดึงข้อความออกจากเอกสาร', labelEn: 'Extract text from documents', icon: 'copy', href: 'extract-text.html', keywords: 'ocr ดึงข้อความ pdf' },
             { key: 'doc-check',    label: 'ตรวจสอบเอกสาร', labelEn: 'Document check', icon: 'circle-check', href: 'doc-check.html', keywords: 'ตรวจเอกสาร สะกด ไวยากรณ์ proofread' },

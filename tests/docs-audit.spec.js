@@ -1,6 +1,6 @@
 // @ts-check
 // ตัวตรวจกลุ่มเอกสาร "ตอนมีข้อมูล" (งานแก้ธีม รอบ 5) — theme-audit.spec.js วัดหน้าว่างเท่านั้น
-//   word · excel · slides · extract-text · doc-check · doc-check-file · compare · text-to-speech
+//   excel · slides · extract-text · doc-check · doc-check-file · compare · text-to-speech
 //   seed เอกสาร/ตาราง/สไลด์/ผลตรวจ/ไฟล์เทียบ/ข้อความถอดเสียง (ไฟล์ที่ผู้ใช้เลือกส่งผ่าน setInputFiles) + mock /api ทุกตัว
 //   (ocr, asr, ai/*, files — ไม่เรียกของจริง) + CDN ของไลบรารี (luckysheet/xlsx/mammoth/jszip) ชี้ไปแพ็กเกจใน tests/node_modules
 //   แล้วเปิดทุกแท็บ/dialog/ผลลัพธ์ × 360/390/1100 × สว่าง/มืด วัด: axe สี, contrast, ขอบ control, คอมโพเนนต์กลาง, เป้ากด, 6 กฎมือถือ
@@ -37,12 +37,6 @@ const ALLOW = [
 const allowed = (page, metric, s) => !process.env.DOCS_AUDIT_NOALLOW && ALLOW.some((a) => a.page.test(page) && a.metric === metric && a.sel.test(String((s && s.sel) || '')));
 
 /* ───────── ข้อมูลตัวอย่าง ───────── */
-const WORD_HTML = '<h1>รายงานประจำปี 2569</h1><p>This is a sample paragraph with teh recieve error to check.</p>' +
-  '<p>ข้อความภาษาไทยสำหรับทดสอบการแสดงผลของเอกสารที่ยาวพอจะขึ้นบรรทัดใหม่หลายบรรทัดในหน้ากระดาษ A4 ตามความกว้างที่กำหนด</p>' +
-  '<h2>หัวข้อที่สอง</h2><ul><li>รายการที่หนึ่ง</li><li>รายการที่สอง</li></ul>' +
-  '<table><tbody><tr><td>ชื่อ</td><td>จำนวน</td></tr><tr><td>A</td><td>10</td></tr></tbody></table>' +
-  Array.from({ length: 14 }, (_, i) => '<p>Paragraph ' + (i + 1) + ' lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore.</p>').join('') +
-  '<h2>Section three</h2><p>Last paragraph.</p>';
 const SHEET = [{ name: 'Sheet1', index: '0', status: 1, order: 0, row: 30, column: 12, celldata: [].concat(
   ['ชื่อ', 'จำนวน', 'ราคา'].map((h, c) => ({ r: 0, c, v: { v: h, m: h, ct: { fa: 'General', t: 'g' }, bl: 1 } })),
   [['apple', 3, 10], ['banana', 5, 20], ['cherry', 7, 30]].reduce((a, row, ri) => a.concat(row.map((v, c) => ({ r: ri + 1, c, v: { v, m: String(v), ct: { fa: 'General', t: typeof v === 'number' ? 'n' : 'g' } } }))), [])
@@ -91,24 +85,6 @@ const txtFile = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.
 
 /* ───────── เป้าหมาย: หน้า + ข้อมูลตั้งต้น + สถานะที่เปิด (สะสมต่อกัน) ───────── */
 const TARGETS = [
-  { page: 'word.html', seed: { 'tanot:word:autosave': { html: WORD_HTML, header: 'Header text', footer: 'Footer', pageNum: true, headerHtml: 'Header text', footerHtml: 'Footer', pageSize: 'A4', orientation: 'portrait', margins: 'normal', savedAt: NOW } },
-    states: [
-      ['base', async () => {}],
-      ...['insert', 'layout', 'refs', 'review', 'view', 'home'].map((tab) => ['tab-' + tab, async (p) => { await dom(p, `[data-tab="${tab}"]`); }]),
-      ['dlg-find', async (p) => { await dom(p, '[data-tab="home"]'); await dom(p, '#findReplaceBtn'); }],
-      ['dlg-table', async (p) => { await closeAll(p); await dom(p, '[data-tab="insert"]'); await dom(p, '#tableBtn'); }],
-      ['dlg-link', async (p) => { await closeAll(p); await dom(p, '#linkBtn'); }],
-      ['dlg-symbol', async (p) => { await closeAll(p); await dom(p, '#symbolBtn'); }],
-      ['dlg-footnote', async (p) => { await closeAll(p); await dom(p, '[data-tab="refs"]'); await dom(p, '#footnoteBtn'); }],
-      ['dlg-wordcount', async (p) => { await closeAll(p); await dom(p, '[data-tab="review"]'); await dom(p, '#wordCountBtn'); }],
-      ['nav-pane', async (p) => { await closeAll(p); await dom(p, '[data-tab="view"]'); await dom(p, '#navPaneBtn'); await settle(p, 400); }],
-      ['nav-pane-pages', async (p) => { await dom(p, '[data-navtab="pages"]'); }],
-      ['issues', async (p) => {
-        await dom(p, '#navCloseBtn'); await closeAll(p);
-        await p.selectOption('#langSelect', 'en').catch(() => {});
-        await dom(p, '[data-tab="review"]'); await dom(p, '#runBtn'); await settle(p, 900);
-      }]
-    ] },
   { page: 'excel.html', seed: { 'tanot:sheet:autosave': SHEET }, wait: async (p) => { await p.waitForSelector('#xlRibbon:not([hidden])', { timeout: 20000 }).catch(() => {}); await settle(p, 600); },
     states: [
       ['base', async () => {}],

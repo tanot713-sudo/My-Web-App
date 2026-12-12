@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   window.OME_I18N.add('wp', {
-    th: { title: 'โปรแกรมเอกสาร | Tanot', crumb: 'งาน', h1: 'โปรแกรมเอกสาร', open: 'เปิดไฟล์' },
-    en: { title: 'Documents | Tanot', crumb: 'Work', h1: 'Documents', open: 'Open file' }
+    th: { title: 'งาน Word | Tanot', crumb: 'งาน', h1: 'งาน Word', open: 'เปิดไฟล์' },
+    en: { title: 'Word | Tanot', crumb: 'Work', h1: 'Word', open: 'Open file' }
   });
   window.TanotCraftApp.page({
     lib: 'wordcraft-app',

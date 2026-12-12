@@ -179,7 +179,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(log).toContain('wordcraft-app/wordcraft_app_bg');
     await page.evaluate(() => window.OME_LANG.set('en'));
     await expect(page.locator('#craErrText')).toContainText('were not found');
-    await expect(page.locator('h1')).toHaveText('Documents');
+    await expect(page.locator('h1')).toHaveText('Word');
     await expect(page.locator('#craRetry')).toContainText('Try again');
   });
 

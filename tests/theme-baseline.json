@@ -415,15 +415,7 @@
   "typing.html|390|dark": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
   "typing.html|390|light": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
   "typing.html|crawl": {"crawlErrors":0},
-  "typing.html|en": {"thaiInEn":0},
-  "word.html|1100|dark": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"textOnImage":0},
-  "word.html|1100|light": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"textOnImage":0},
-  "word.html|360|dark": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
-  "word.html|360|light": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
-  "word.html|390|dark": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
-  "word.html|390|light": {"axe":0,"contrast":0,"controlBorder":0,"nonCentral":0,"targetSize":0,"textOnImage":0,"mobileFont":0,"mobileOverflow":0,"mobileClip":0,"mobileCrowd":0,"mobileAlign":0,"mobileRowBreak":0},
-  "word.html|crawl": {"crawlErrors":0},
-  "word.html|en": {"thaiInEn":0}
+  "typing.html|en": {"thaiInEn":0}
  },
  "static": {
   "area.html": {"hardcodedColors":0,"customButtons":0},
@@ -475,7 +467,6 @@
   "sports.html": {"hardcodedColors":0,"customButtons":0},
   "tax.html": {"hardcodedColors":0,"customButtons":0},
   "text-to-speech.html": {"hardcodedColors":0,"customButtons":0},
-  "typing.html": {"hardcodedColors":0,"customButtons":0},
-  "word.html": {"hardcodedColors":0,"customButtons":0}
+  "typing.html": {"hardcodedColors":0,"customButtons":0}
  }
 }
