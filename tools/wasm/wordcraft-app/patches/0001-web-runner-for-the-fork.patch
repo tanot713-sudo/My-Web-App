@@ -1,0 +1,51 @@
+diff --git a/apps/wordcraft-web/src/host.rs b/apps/wordcraft-web/src/host.rs
+index 9307e0e..bc2a99a 100644
+--- a/apps/wordcraft-web/src/host.rs
++++ b/apps/wordcraft-web/src/host.rs
+@@ -68,9 +68,7 @@ impl Bridge {
+     pub fn connect(&self, services: &mut Services, inbox: Inbox, ctx: egui::Context) {
+         self.listen(inbox, ctx);
+         let bridge = self.clone();
+-        services.host_save = Some(Box::new(move |name: &str, bytes: &[u8], save_as: bool| bridge.post_save(name, bytes, save_as)));
+-        // Anything else that would download goes to the parent too.
+-        let bridge = self.clone();
++        // Tanot: the fork has no `host_save`, so Save also goes through `download` (as a copy).
+         services.download = Some(Box::new(move |name: &str, bytes: &[u8]| bridge.post_save(name, bytes, false)));
+         // The browser's save picker is never used, so no save finishes later.
+         services.async_saves = None;
+diff --git a/apps/wordcraft-web/src/web.rs b/apps/wordcraft-web/src/web.rs
+index 7fa947f..6c3077c 100644
+--- a/apps/wordcraft-web/src/web.rs
++++ b/apps/wordcraft-web/src/web.rs
+@@ -52,6 +52,22 @@ pub fn start() {
+                     if let Some(rs) = &cc.wgpu_render_state {
+                         log::info!("wordcraft-web: wgpu backend {:?}", rs.adapter.get_info().backend);
+                     }
++                    // Tanot: document fonts the host page fetched beside the app (TH Sarabun New, Sarabun),
++                    // kept as separate files under their own licences; craft-frame.js puts them in
++                    // `window.__craftDocFonts` before the app starts, so the interface and new documents see them.
++                    if let Some(w) = web_sys::window()
++                        && let Ok(list) = js_sys::Reflect::get(&w, &wasm_bindgen::JsValue::from_str("__craftDocFonts"))
++                        && js_sys::Array::is_array(&list)
++                    {
++                        let files: Vec<Vec<u8>> = js_sys::Array::from(&list)
++                            .iter()
++                            .filter_map(|v| v.dyn_into::<js_sys::ArrayBuffer>().ok())
++                            .map(|b| js_sys::Uint8Array::new(&b).to_vec())
++                            .filter(|b| b.len() <= wordcraft_fonts::MAX_FONT_FILE_BYTES)
++                            .collect();
++                        let added = wordcraft_fonts::FontDb::global().add_document_fonts(files);
++                        log::info!("wordcraft-web: {added} document font faces from the host page");
++                    }
+                     // Fonts the user added on an earlier visit (#582); the app notices them arrive.
+                     font_store::load_all(cc.egui_ctx.clone());
+                     let inbox: Inbox = Inbox::default();
+@@ -170,7 +186,7 @@ impl eframe::App for WebShell {
+ 
+     /// Forwards this frame's raw browser input to the app before widgets run.
+     fn raw_input_hook(&mut self, ctx: &egui::Context, raw: &mut egui::RawInput) {
+-        self.app.raw_input_hook(ctx, raw);
++        self.app.raw_input_hook(raw);
+     }
+ 
+     /// Draws the app. On the first pass of a visible frame it takes the browser's dropped files and

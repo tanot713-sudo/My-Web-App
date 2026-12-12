@@ -499,8 +499,10 @@
         if (TM) TM.budget.release('tts-widget');
       }
     }
-    function speakText(text) {
+    /* say(ข้อความ, cls) = ที่แสดงสถานะ (ไม่ส่ง = บรรทัดสถานะของแผงแชท) — โปรแกรมเอกสารส่งของตัวเองผ่าน window.TanotSpeak */
+    function speakText(text, say) {
       if (!text) return;
+      if (typeof say !== 'function') say = setStatus;
       var N = window.TanotTtsNorm;
       if (!N) return; // tts-normalize.js โหลดไม่ได้ — ไม่ส่งข้อความดิบเข้าโมเดล (เลขนอก vocab ทำให้ ONNX พัง)
       /* iOS รันโมเดลเสียงพูดในเครื่องไม่ได้ (หน่วยความจำ) → ใช้เสียงของระบบ (forNative: ล้าง markdown/อีโมจิ/URL + ขยายตัวย่อ) */
@@ -539,9 +541,9 @@
         if (!msg || msg.jobId !== jobId) return;
         if (msg.type === 'model-progress') {
           var pct = msg.progress != null ? Math.round(msg.progress) + '%' : '';
-          setStatus('⏳ กำลังโหลดเสียงพูด (ครั้งแรกเท่านั้น) ' + msg.file + ' ' + pct, '');
+          say('⏳ กำลังโหลดเสียงพูด (ครั้งแรกเท่านั้น) ' + msg.file + ' ' + pct, '');
         } else if (msg.type === 'item-done') {
-          setStatus('', '');
+          say('', '');
           playPcm(msg.audio, msg.samplingRate, plan.gaps[msg.i]);
           if (++doneN >= plan.chunks.length) { cleanup(); speakJob = null; }
         } else if (msg.type === 'item-error') {
@@ -550,12 +552,12 @@
           if (msg.loadFail && TM && TM.ttsLoadError) { // โหลดเสียงไม่ได้ — ไม่ถอยไปเสียงอื่น หยุดแล้วบอกชื่อเสียง
             var le = TM.ttsLoadError(msg.loadFail, msg.modelId || modelId, cause);
             logMedia('tts', le, { stage: 'model-load', engine: 'local', model: msg.modelId || modelId });
-            setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + TM.errorText(le), 'err');
+            say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + TM.errorText(le), 'err');
             return;
           }
           logMedia('tts', cause, { stage: 'synth', engine: 'local', model: modelId });
           if (TM && TM.isMemoryError(cause)) { try { w.terminate(); } catch (e2) {} if (ttsWorker === w) ttsWorker = null; if (TM) TM.budget.release('tts-widget'); }
-          setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM && (TM.isMemoryError(cause) || TM.isSessionError(cause)) ? TM.errorText(cause) : msg.message), 'err');
+          say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM && (TM.isMemoryError(cause) || TM.isSessionError(cause)) ? TM.errorText(cause) : msg.message), 'err');
         }
       }
       function onErr(e) {
@@ -565,7 +567,7 @@
         if (ttsWorker === w) ttsWorker = null;
         if (TM) TM.budget.release('tts-widget');
         logMedia('tts', { name: 'WorkerError', message: (e && e.message) || 'worker crashed', code: 'crash' }, { stage: 'worker', engine: 'local', model: modelId });
-        setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM ? TM.errorText(TM.error('crash')) : (e.message || '')), 'err');
+        say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM ? TM.errorText(TM.error('crash')) : (e.message || '')), 'err');
       }
       function cleanup() { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); }
       speakJob = { w: w, cleanup: cleanup };
@@ -573,6 +575,8 @@
       w.addEventListener('error', onErr);
       w.postMessage({ type: 'synthesize-batch', jobId: jobId, items: plan.chunks.map(function (t, i) { return { i: i, text: thai ? N.padMms(t) : t }; }), modelId: modelId });
     }
+    /* ให้หน้าอื่นใช้เสียงพูดชุดเดียวกัน (word-pro-tools.js: อ่านออกเสียงเอกสาร) — Worker/งบหน่วยความจำ/คำอ่านของฉัน ตัวเดียวกับวิดเจ็ต */
+    window.TanotSpeak = { speak: function (text, say) { unlockAudioCtx(); speakText(text, say); }, stop: stopSpeaking };
 
     /* ── ส่งข้อความแชท (ใช้ทั้งตอนพิมพ์และตอนถอดเสียงจากไมค์เสร็จ) ───────────────────────── */
     function sendMessage(forceSpeak) {

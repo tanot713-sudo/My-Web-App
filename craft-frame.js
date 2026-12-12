@@ -45,16 +45,20 @@
     var usePrefs = d.prefs !== false;
     var theme = usePrefs && (d.theme === 'Light' || d.theme === 'Dark') ? d.theme : null;
     var lang = usePrefs && (d.lang === 'th' || d.lang === 'en') ? d.lang : null;
+    // prefsKey = คีย์ที่แอปเก็บค่าเอง ถ้าไม่ใช่ id (โปรแกรมเอกสาร: 'wordcraft.ui')
+    var key = typeof d.prefsKey === 'string' && /^[a-z][a-z0-9._-]{0,40}$/.test(d.prefsKey) ? d.prefsKey : id;
     if (theme || lang) {
       try {
         var saved = {};
-        try { saved = JSON.parse(localStorage.getItem(id) || '{}') || {}; } catch (e) {}
+        try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) {}
         if (typeof saved !== 'object' || Array.isArray(saved)) saved = {};
         if (theme) saved.theme = theme;
         if (lang) saved.language = lang;
-        localStorage.setItem(id, JSON.stringify(saved));
+        localStorage.setItem(key, JSON.stringify(saved));
       } catch (e) {}
     }
+    // ฟอนต์เอกสารที่หน้าแม่โหลด/ตรวจแล้ว (docFonts) — แอปอ่านจาก window.__craftDocFonts ตอนเริ่ม
+    if (Array.isArray(d.fonts)) window.__craftDocFonts = d.fonts.filter(function (b) { return b instanceof ArrayBuffer; });
     var u = URL.createObjectURL(new Blob([d.glue], { type: 'text/javascript' }));
     new Function('u', 'return import(u)')(u).then(function (mod) {
       URL.revokeObjectURL(u);

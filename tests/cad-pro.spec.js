@@ -48,7 +48,7 @@ async function setup(context, page, { wasm = 'ok' } = {}) {
 
 async function ready(page) {
   await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 150000 });
-  const app = page.frame({ url: /craft-frame\.html\?id=cadcraft&host=parent&canvas=cadcraft_canvas$/ });
+  const app = page.frame({ url: /craft-frame\.html\?id=cadcraft&host=parent&canvas=cadcraft_canvas(&webgl)?$/ }); // &webgl = เครื่องที่ WebGPU สร้าง device ไม่ได้ (craft-app.js gpuBroken)
   expect(app).toBeTruthy();
   return app;
 }

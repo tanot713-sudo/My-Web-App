@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="wp.title">โปรแกรมเอกสาร | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* หน้าแม่แบบของโปรแกรมเต็มตระกูล *Craft (craft-app.js) — แอปวาดเองบน canvas เต็มพื้นที่ใต้แถบหัว */
+.cra-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-2) var(--ome-sp-3);padding:var(--ome-sp-2) var(--ome-sp-4)}
+.cra-bar .crumb{margin:0}
+.cra-bar h1{margin:0;font-size:var(--ome-fs-lg);line-height:1.3}
+/* สถานะอยู่ท้ายแถบหัว — ไม่มีแถบท้ายจอ แอปใช้พื้นที่ถึงขอบล่าง */
+.cra-side{margin-left:auto;display:flex;align-items:center;gap:var(--ome-sp-3);min-width:0}
+.cra-side .status{margin:0;min-width:0}
+/* ปุ่มแชท AI ลอยจะทับแถบสถานะ/ซูมของแอปที่มุมขวาล่าง — หน้านี้มีเสียง/สรุปในริบบอนของแอปแล้ว */
+html .ome-ai-fab{display:none}
+.cra-stage{position:relative;flex:1;min-height:0;border-top:1px solid var(--ome-border);background:var(--ome-surface-1)}
+.cra-stage:fullscreen{border-top:0}
+.cra-stage:-webkit-full-screen{border-top:0}
+.cra-stage iframe{position:absolute;inset:0;width:100%;height:100%;display:block;border:0}
+.cra-stage iframe:focus-visible{outline:2px solid var(--ome-accent);outline-offset:-2px}
+.cra-over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:var(--ome-sp-4);background:var(--ome-surface-0)}
+.cra-over[hidden]{display:none}
+.cra-card{width:min(420px,100%)}
+.cra-card > * + *{margin-top:var(--ome-sp-3)}
+.cra-card .row{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
+/* ไฟล์ล่าสุด (dialog) */
+.cra-recent-list{margin:0;padding:0;list-style:none}
+.cra-rec{display:flex;align-items:center;gap:var(--ome-sp-3)}
+.cra-thumb{flex:none;width:72px;height:48px;border-radius:var(--ome-radius-sm);border:1px solid var(--ome-border);background:var(--ome-surface-2);object-fit:cover}
+.cra-rec-body{flex:1;min-width:0;display:flex;flex-direction:column}
+.cra-rec-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cra-rec-meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+</style>
+</head>
+<body data-layout="app">
+
+<main class="page">
+<div class="cra-bar">
+  <nav class="crumb"><a href="area.html?a=work" data-i18n="wp.crumb">งาน</a></nav>
+  <h1 data-i18n="wp.h1">โปรแกรมเอกสาร</h1>
+  <button class="btn" id="craOpen" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="wp.open">เปิดไฟล์</span></button>
+  <button class="btn" id="craRecentBtn" type="button" disabled hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-history"/></svg><span data-ome-t="craftapp.recent">ล่าสุด</span></button>
+  <button class="btn" id="craFull" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span>เต็มจอ</span></button>
+  <div class="cra-side">
+    <span class="status" id="craStatus" aria-live="polite"></span>
+    <span class="status" id="wpStatus" aria-live="polite"></span>
+    <button class="btn ghost sm" id="wpCancel" type="button" hidden data-i18n="wpt.cancel">ยกเลิก</button>
+  </div>
+  <input type="file" id="wpAudio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.webm,.mp4" hidden>
+  <input type="file" id="craFile" accept=".docx,.doc,.dotx,.docm,.odt,.rtf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
+</div>
+<div class="cra-stage">
+  <iframe id="craFrame" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen data-i18n-attr="title:wp.h1" title="โปรแกรมเอกสาร"></iframe>
+  <div class="cra-over" id="craOver">
+    <div class="card cra-card">
+      <div class="meter-row" id="craLoad" hidden>
+        <span class="name" data-ome-t="craftapp.loading">กำลังโหลดโปรแกรม</span>
+        <span class="val" id="craLoadVal"></span>
+        <div class="meter" id="craLoadMeter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-attr="aria-label:craftapp.loading" aria-label="กำลังโหลดโปรแกรม"><i style="width:0"></i></div>
+      </div>
+      <div id="craGate" hidden>
+        <p class="status" id="craGateText"></p>
+        <p class="status" id="craGateHint" hidden></p>
+        <div class="row"><button class="btn" id="craGo" type="button" data-ome-t="craftapp.go">เปิดต่อ</button></div>
+      </div>
+      <div id="craErr" hidden>
+        <div class="callout err" id="craErrText" role="alert"></div>
+        <div class="row"><button class="btn" id="craRetry" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-rotate-ccw"/></svg><span data-ome-t="craftapp.retry">ลองใหม่</span></button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog class="dialog" id="craRecent" aria-labelledby="craRecentTitle">
+  <div class="dialog-head"><h2 id="craRecentTitle" data-ome-t="craftapp.recent">ล่าสุด</h2></div>
+  <div class="dialog-body">
+    <ul class="list cra-recent-list" id="craRecentList"></ul>
+    <p class="empty" id="craRecentEmpty" hidden data-ome-t="craftapp.recentEmpty">ยังไม่มีไฟล์</p>
+  </div>
+  <div class="dialog-foot"><button class="btn" id="craRecentClose" type="button" data-ome-t="craftapp.close">ปิด</button></div>
+</dialog>
+</main>
+
+<script src="craft-loader.js"></script>
+<script src="craft-app.js"></script>
+<script src="asr-cloud.js" defer></script>
+<script src="meeting-summary.js" defer></script>
+<script src="word-pro-tools.js" defer></script>
+<script src="word-pro.js" defer></script>
+</body>
+</html>

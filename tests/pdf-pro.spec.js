@@ -80,7 +80,7 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     await expect.poll(variety, { timeout: 30000 }).toBeGreaterThan(8);
 
     // เปิดไฟล์ = ส่ง pdfcraft:open ให้แอป (ดักที่ canvas) แล้วแอปยังทำงานอยู่
-    const app = page.frame({ url: /craft-frame\.html\?id=pdfcraft&host=parent$/ });
+    const app = page.frame({ url: /craft-frame\.html\?id=pdfcraft&host=parent(&webgl)?$/ });
     expect(app).toBeTruthy();
     // ภาษาเมนู/ธีมของแอปตามเว็บ (ome:lang ค่าเริ่มต้น th, ธีมสว่าง) — ใส่ในค่าที่แอปบันทึกเองก่อนเริ่ม
     const prefs = await app.evaluate(() => JSON.parse(localStorage.getItem('pdfcraft') || '{}'));
