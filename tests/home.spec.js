@@ -806,7 +806,7 @@ test.describe('หน้าแรก: มือถือ (ตัวชี้ว�
 });
 
 /* ═══ หน้าหมวด (area.html) ═══ */
-const NAV_WORK = { 'word.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
+const NAV_WORK = { 'word-pro.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
 async function openArea(page, a, { nav, width = 1100, theme = 'light', lang } = {}) {
   const errors = await prepare(page, { theme });
   if (lang) await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
@@ -825,7 +825,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['เอกสาร', 'วิศวกรรม', 'ข้อมูล/รายงาน', 'กฎหมาย']);
     await expect(page.locator('#areaGroups > .tile-group')).toHaveCount(4); // ทุกกล่องมีชื่อกลุ่ม ไม่มีกล่องลอย
     const docs = page.locator('#areaGroups > .tile-group').first();
-    expect(await docs.locator('.tile-title').evaluateAll((e) => e.map((x) => x.textContent))).toEqual(['งาน Word', 'งาน Excel', 'งาน PowerPoint', 'ดึงข้อความออกจากเอกสาร', 'ตรวจสอบเอกสาร', 'เปรียบเทียบข้อมูล', 'แปลงเสียง ↔ ข้อความ']);
+    expect(await docs.locator('.tile-title').evaluateAll((e) => e.map((x) => x.textContent))).toEqual(['งาน Word', 'งาน Excel', 'งาน PowerPoint', 'โปรแกรมแก้ไข PDF', 'โปรแกรมเขียนแบบ 2 มิติ', 'ดึงข้อความออกจากเอกสาร', 'ตรวจสอบเอกสาร', 'เปรียบเทียบข้อมูล', 'แปลงเสียง ↔ ข้อความ']);
     await expect(docs.locator('a[href$="text-to-speech.html"]')).toHaveCount(1);
     // PM (บันทึกงานบำรุงรักษา) อยู่กลุ่มวิศวกรรมเหมือนเดิม
     await expect(page.locator('#areaGroups > .tile-group').nth(1).locator('a[href$="maintenance.html"]')).toHaveCount(1);
@@ -896,7 +896,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
   });
 
   test('ใช้ล่าสุด: หน้าย่อยของการลงทุน (invest-stock.html) ขึ้นเป็นไทล์ในหมวดชีวิตประจำวัน · น้อยกว่า 4 = แสดงเท่าที่มี', async ({ page }) => {
-    await openArea(page, 'life', { nav: { 'invest-stock.html': NOW_MS - 5000, 'health.html': NOW_MS - 90000, 'word.html': NOW_MS - 1 } });
+    await openArea(page, 'life', { nav: { 'invest-stock.html': NOW_MS - 5000, 'health.html': NOW_MS - 90000, 'word-pro.html': NOW_MS - 1 } });
     expect(await titles(page, '#latestRow .tile-title')).toEqual(['หุ้น', 'สุขภาพ']);
     await expect(page.locator('#latestRow .tile').first()).toHaveAttribute('href', /invest-stock\.html#th$/);
   });
@@ -924,7 +924,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     for (const width of [390, 360]) {
       for (const theme of ['light', 'dark']) {
         test(`มือถือ ${a} ${width}px ${theme}: ตัวชี้วัด mobile* = 0 (มีและไม่มี "ใช้ล่าสุด")`, async ({ page }) => {
-          const nav = { 'word.html': NOW_MS - 1, 'legal.html': NOW_MS - 2, 'budget.html': NOW_MS - 3, 'health.html': NOW_MS - 4, 'books.html': NOW_MS - 5, 'languages.html': NOW_MS - 6, 'music.html': NOW_MS - 7, 'sports.html': NOW_MS - 8, 'data.html': NOW_MS - 9, 'notifications.html': NOW_MS - 10 };
+          const nav = { 'word-pro.html': NOW_MS - 1, 'legal.html': NOW_MS - 2, 'budget.html': NOW_MS - 3, 'health.html': NOW_MS - 4, 'books.html': NOW_MS - 5, 'languages.html': NOW_MS - 6, 'music.html': NOW_MS - 7, 'sports.html': NOW_MS - 8, 'data.html': NOW_MS - 9, 'notifications.html': NOW_MS - 10 };
           for (const withNav of [true, false]) {
             const errors = await openArea(page, a, { width, theme, nav: withNav ? nav : undefined });
             await page.addScriptTag({ path: AUDIT_JS });

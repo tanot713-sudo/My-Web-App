@@ -311,6 +311,123 @@
           "brotli": 8380550
         }
       }
+    },
+    "wordcraft-app": {
+      "name": "WordCraft (KhianKrub)",
+      "dir": "vendor/craft/wordcraft-app-363a703",
+      "source": "https://github.com/chanonss/kruboffice-desktop",
+      "sourceDir": "sources/khiankrub",
+      "commit": "363a7030d8e08f51b8d801d3149b7017e3f2a1a0",
+      "version": "0.24.0",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": "LICENSE-MIT",
+      "upstream": {
+        "source": "https://github.com/storytold/wordcraft",
+        "commit": "3de6ff95af86c19d67030cd96dba15cd6a45a25e",
+        "tag": "v0.12.0",
+        "app": "apps/wordcraft-web"
+      },
+      "patches": [
+        "0001-web-runner-for-the-fork.patch",
+        "0002-embed-thai-font-on-wasm.patch",
+        "0003-remove-fork-links.patch",
+        "0004-host-commands-for-the-page.patch",
+        "0005-speech-tools-in-the-ribbon.patch"
+      ],
+      "buildLabel": "tanot",
+      "fonts": {
+        "source": "https://github.com/storytold/craft-fonts",
+        "commit": "b076417b5880bd4154bd22f00695b1d28c6bea83",
+        "license": "OFL-1.1"
+      },
+      "docFonts": {
+        "files": [
+          "Sarabun-Bold.ttf",
+          "Sarabun-Regular.ttf",
+          "Sarabun-SemiBold.ttf"
+        ],
+        "sarabun": {
+          "source": "https://github.com/google/fonts/tree/8b0a1d0f5983c89bc2b93f1b5fb55f9e252744b5/ofl/sarabun",
+          "license": "OFL-1.1"
+        }
+      },
+      "wrapper": "tools/wasm/wordcraft-app",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "wasmBindgen": "wasm-bindgen 0.2.129",
+      "wasmOpt": "wasm-opt version 132 (version_132)",
+      "wasm": {
+        "parts": [
+          "wordcraft_app_bg.1.wasm",
+          "wordcraft_app_bg.2.wasm"
+        ],
+        "sha256": "f64e3fdd20caf7a5512df51d02426a42698bf5a29671a7f5676ba4a6acc1b1f6",
+        "bytes": 34548978,
+        "brotli": 12258092
+      },
+      "files": {
+        "ATTRIBUTION.md": {
+          "sha256": "f688288b862246c8c159981bfc53c5215daa59eb0b52a8008721ebdf9d8c70f8",
+          "bytes": 73922
+        },
+        "FORK-CHANGES.md": {
+          "sha256": "f407796d3a19f9a325b0e0a38daf45a59ec66f0322e37b370b32287037d4a9b0",
+          "bytes": 94565
+        },
+        "LICENSE-MIT": {
+          "sha256": "fc257de83c44ae49e4aad1cf777b886794be3ac9c8d00c010ef55935d5bbeba5",
+          "bytes": 1101
+        },
+        "NOTICE.txt": {
+          "sha256": "7d26aa0d786342aac8915886d80a41e91a6a95bab091628f6a53af7775b94543",
+          "bytes": 13254
+        },
+        "OFL-biz-ud-pgothic.txt": {
+          "sha256": "062c81ae55b5ddd56c08331c8fe86598c1ef7f4453560c74706427a008b68534",
+          "bytes": 4501
+        },
+        "OFL-noto-sans-thai.txt": {
+          "sha256": "0e4067898723c9acddf967edda99a5ed2088cd857a8e9949084f609358efe38a",
+          "bytes": 4473
+        },
+        "OFL-sarabun.txt": {
+          "sha256": "b26cae1321380296ba8311b632a397d5eac11b47197f9d0aa0b9310f1531ad60",
+          "bytes": 4387
+        },
+        "Sarabun-Bold.ttf": {
+          "sha256": "d38308ca27d067b9a1b79006337c1f9a66c29aa016d96a9d88d3801da7fa83b9",
+          "bytes": 89804,
+          "brotli": 37353
+        },
+        "Sarabun-Regular.ttf": {
+          "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1",
+          "bytes": 90220,
+          "brotli": 37125
+        },
+        "Sarabun-SemiBold.ttf": {
+          "sha256": "c0bb057d86e4a12097d701ac0953597e315788d47a446f5b63a6604ab21dceba",
+          "bytes": 90200,
+          "brotli": 37498
+        },
+        "THIRD-PARTY.txt": {
+          "sha256": "0b7847c43328d46a7eec14c0dbc2a27f52edafb65f496d8719232b801b42a2f7",
+          "bytes": 460113
+        },
+        "wordcraft_app.js": {
+          "sha256": "a5af89ecced00c8f635b628e6677f995f74868e20f51d590a6c3ded42d9705a4",
+          "bytes": 168539,
+          "brotli": 20317
+        },
+        "wordcraft_app_bg.1.wasm": {
+          "sha256": "72ec24b4c65558e745bc6c295b45df2f1922a0315f44de4f77ce3c3c0fd17c70",
+          "bytes": 17274489,
+          "brotli": 4374956
+        },
+        "wordcraft_app_bg.2.wasm": {
+          "sha256": "5b70a3f01720d844d6f441a668d53616c1a17655aaaa9e11960fbbcdd172fb90",
+          "bytes": 17274489,
+          "brotli": 7883115
+        }
+      }
     }
   }
 }

@@ -1,0 +1,81 @@
+diff --git a/crates/krub-icons/src/about.rs b/crates/krub-icons/src/about.rs
+index dae394f..a46f097 100644
+--- a/crates/krub-icons/src/about.rs
++++ b/crates/krub-icons/src/about.rs
+@@ -14,9 +14,9 @@ use egui::{Color32, FontId, RichText, Sense, Stroke, Ui, vec2};
+ pub const WIDTH: f32 = 640.0;
+ 
+ /// Where KrubOffice takes problem reports.
+-pub const REPORT_URL: &str = "https://github.com/chanonss/kruboffice-desktop/issues";
++pub const REPORT_URL: &str = "";
+ /// The KrubOffice front page.
+-pub const SITE_URL: &str = "https://kruboffice.app/";
++pub const SITE_URL: &str = "";
+ 
+ /// What the dialog shows about one app.
+ pub struct Info<'a> {
+@@ -235,10 +235,8 @@ fn about(ui: &mut Ui, info: &Info, tr: &dyn Fn(&str) -> String) {
+     ui.add_space(10.0);
+     ui.horizontal_wrapped(|ui| {
+         ui.spacing_mut().item_spacing.x = 16.0;
+-        ui.hyperlink_to("kruboffice.app", SITE_URL);
+-        ui.hyperlink_to(&info.source_label, info.source_url);
++        // Tanot: no links to the fork's site or repository (the page credits them).
+         ui.hyperlink_to(fill(&tr("Original project {project}"), &[("project", info.upstream)]), info.upstream_url);
+-        ui.hyperlink_to(tr("Report a problem"), REPORT_URL);
+     });
+ }
+ 
+diff --git a/crates/krub-icons/src/logo.rs b/crates/krub-icons/src/logo.rs
+index 3362004..6e52e7d 100644
+--- a/crates/krub-icons/src/logo.rs
++++ b/crates/krub-icons/src/logo.rs
+@@ -39,9 +39,9 @@ impl App {
+     /// The logo's tile colour and letter, drawn only if its picture can't be read.
+     fn fallback(self) -> (Color32, &'static str) {
+         match self {
+-            App::KhianKrub => (Color32::from_rgb(0x1E, 0x3A, 0x8A), "ข"),
+-            App::KhitKrub => (Color32::from_rgb(0x0F, 0x6E, 0x56), "ค"),
+-            App::PhutKrub => (Color32::from_rgb(0x9A, 0x3A, 0x1F), "พ"),
++            App::KhianKrub => (Color32::from_rgb(0x1E, 0x3A, 0x8A), "W"),
++            App::KhitKrub => (Color32::from_rgb(0x0F, 0x6E, 0x56), "S"),
++            App::PhutKrub => (Color32::from_rgb(0x9A, 0x3A, 0x1F), "P"),
+         }
+     }
+ }
+diff --git a/crates/ui-egui/src/backstage.rs b/crates/ui-egui/src/backstage.rs
+index 797c75f..9241a82 100644
+--- a/crates/ui-egui/src/backstage.rs
++++ b/crates/ui-egui/src/backstage.rs
+@@ -446,7 +446,7 @@ fn web_home(app: &mut WordApp, ui: &mut Ui) {
+                 }
+                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                     ui.spacing_mut().item_spacing.x = 10.0;
+-                    app_switcher(ui);
++                    // Tanot: no switcher to the fork's other apps.
+                     if ui.button(egui::RichText::new(tl!("Options")).font(medium(13.5))).clicked() {
+                         app.ui.backstage_page = "options".into();
+                     }
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index 7695bf1..99ed0b6 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -1376,15 +1376,12 @@ impl krub_icons::about::Host for AboutHost {
+ fn about(ctx: &egui::Context, tab: &mut u8) -> bool {
+     let t = crate::theme::Tokens::get(ctx);
+     let build = option_env!("WORDCRAFT_BUILD_SHA").map(|s| s.get(..8).unwrap_or(s));
+-    let (source_label, source_url) = if cfg!(target_arch = "wasm32") {
+-        ("github.com/chanonss/khiankrub-web", "https://github.com/chanonss/khiankrub-web")
+-    } else {
+-        (tl!("KrubOffice on GitHub"), "https://github.com/chanonss/kruboffice-desktop")
+-    };
++    // Tanot: the About dialog links only to the original project.
++    let (source_label, source_url) = ("", "");
+     let info = krub_icons::about::Info {
+         name: tl!("KhianKrub").to_string(),
+         english: "KhianKrub",
+-        logo: krub_icons::logo::App::KhianKrub,
++        logo: krub_icons::logo::App::KhianKrub, // Tanot: the picture is replaced at build time
+         color: t.title_bar,
+         version: env!("CARGO_PKG_VERSION"),
+         build,
