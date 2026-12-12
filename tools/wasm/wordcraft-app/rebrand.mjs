@@ -45,6 +45,7 @@ const RULES = [
   [/PhutKrub/g, 'Slides'],
   [/คิดครับ/g, 'ตารางคำนวณ'],
   [/พูดครับ/g, 'งานนำเสนอ'],
+  [/ไฟล์ที่ ?(KhianKrub|เขียนครับ) ?เข้าถึงได้/g, 'ไฟล์ที่บันทึกจากเว็บนี้'],
   // ชื่อโปรแกรมทั่วไป: ทั้งข้อความ = ชื่อโปรแกรม · ต้นประโยค = "This app" · กลางประโยค = "this app"
   [/^KhianKrub$/g, 'Word processor'],
   [/^เขียนครับ$/g, 'โปรแกรมเอกสาร'],
@@ -55,6 +56,7 @@ const RULES = [
   [/the ArtCraft team/gi, 'the WordCraft authors'],
   [/ArtCraft/g, 'WordCraft'],
   [/khiankrub/g, 'docs'],
+  [/X-Khiankrub-/g, 'X-Docs-'],  // header ของบริการเชื่อม Drive ของฟอร์ก (เว็บนี้ไม่ใช้)
   [/khitkrub/g, 'sheets'],
   [/phutkrub/g, 'slides'],
   [/kruboffice/g, 'apps'],

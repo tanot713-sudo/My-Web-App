@@ -36,6 +36,27 @@ async function sampleDocx() {
   return z.generateAsync({ type: 'nodebuffer' });
 }
 
+// รูป BMP สุ่ม (บีบไม่ลง) ~6 MB ในเอกสาร
+async function sampleBigDocx() {
+  const z = await JSZip.loadAsync(await sampleDocx());
+  const w = 1500, h = 1400, bmp = Buffer.alloc(54 + w * h * 3);
+  bmp.write('BM'); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(w, 18); bmp.writeInt32LE(h, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  crypto.randomFillSync(bmp, 54);
+  z.file('word/media/image1.bmp', bmp);
+  z.file('[Content_Types].xml', (await z.file('[Content_Types].xml').async('string')).replace('<Default Ext', '<Default Extension="bmp" ContentType="image/bmp"/><Default Ext'));
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.bmp"/></Relationships>');
+  const pic = '<w:p><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="2857500" cy="2667000"/><wp:docPr id="1" name="p"/>'
+    + '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+    + '<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="p"/><pic:cNvPicPr/></pic:nvPicPr>'
+    + '<pic:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId9"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+    + '<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="2857500" cy="2667000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+    + '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body>';
+  z.file('word/document.xml', (await z.file('word/document.xml').async('string')).replace('</w:body>', pic));
+  return z.generateAsync({ type: 'nodebuffer' });
+}
+
 async function setup(context, page, { wasm = 'ok' } = {}) {
   const errors = [];
   const wasmHits = [];
@@ -182,6 +203,110 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(value).toContain('ถอดเสียงทดสอบ');
     expect(await page.evaluate(() => window.__badCmd)).toBe('timeout');
     expect(errors).toEqual([]);
+  });
+
+  // Google ปลอม: ลงชื่อเข้าใช้ + Drive API v3 (multipart / resumable / PATCH / alt=media) · files = ไฟล์ใน Drive
+  async function fakeDrive(context) {
+    const files = {}; const calls = []; let n = 0; let pending = null;
+    const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Location' };
+    await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({
+      contentType: 'text/javascript',
+      body: 'window.google={accounts:{oauth2:{initTokenClient:(o)=>({requestAccessToken(){parent.__oauth=[o.client_id,o.scope];setTimeout(()=>o.callback({access_token:"tok",expires_in:3600}),20)}})}}};',
+    }));
+    await context.route('https://www.googleapis.com/**', async (r) => {
+      const q = r.request(); const u = new URL(q.url()); const body = q.postDataBuffer() || Buffer.alloc(0);
+      const json = (o, h) => r.fulfill({ headers: { ...cors, ...h }, contentType: 'application/json', body: JSON.stringify(o) });
+      if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const type = u.searchParams.get('uploadType');
+      calls.push(q.method() + (type ? ' ' + type : ''));
+      if (q.method() !== 'PUT') expect(q.headers().authorization).toBe('Bearer tok');
+      const last = u.pathname.split('/').pop();
+      const add = (name, bytes) => { const id = 'driveFile' + (++n); files[id] = { name, v: 1, bytes }; return json({ id }); };
+      if (q.method() === 'POST' && type === 'multipart') return add(/"name":"([^"]+)"/.exec(body.toString('utf8'))[1], body.subarray(body.indexOf('PK\x03\x04')));
+      if (q.method() === 'POST' && type === 'resumable') { pending = JSON.parse(body.toString('utf8')).name; return json({}, { Location: 'https://www.googleapis.com/upload/drive/v3/files?upload_id=x' }); }
+      if (q.method() === 'PUT') return add(pending, body);
+      if (last === 'files') return json({ files: Object.entries(files).map(([id, f]) => ({ id, name: f.name })) });
+      const f = files[last];
+      if (q.method() === 'PATCH') { f.bytes = body; f.v += 1; return json({ version: String(f.v) }); }
+      if (u.searchParams.get('alt') === 'media') return r.fulfill({ headers: cors, body: f.bytes });
+      return json({ version: String(f.v) });
+    });
+    return { files, calls };
+  }
+
+  test('Google Drive (จำลอง): บันทึกเป็น → ตั้งชื่อ → Ctrl+S ทับไฟล์เดิม → เปิดกลับ · ถูกแก้จากที่อื่น = ไม่ทับ · ไฟล์ > 5 MB', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    const { files, calls } = await fakeDrive(context);
+    const external = [];
+    page.on('request', (r) => { if (/google/.test(new URL(r.url()).hostname) && !/^fonts\./.test(new URL(r.url()).hostname)) external.push(r.url()); });
+    await page.goto('/word-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    const docText = () => page.evaluate(() => window.__craftApp.command('document.text').then((v) => v.text));
+    const dirty = () => page.evaluate(() => window.__craftApp.isDirty());
+    // แอปวาดบน canvas → กดตามพิกัดที่จอ 1280×800 (ดูภาพหน้าจอเมื่อหน้าตาของแอปเปลี่ยน)
+    const click = async (x, y, ms = 1200) => { await page.mouse.move(x, y); await page.waitForTimeout(200); await page.mouse.click(x, y); await page.waitForTimeout(ms); };
+    const FILE = [65, 122]; const OPEN = [60, 262]; const SAVE = [66, 388]; const BACK = [75, 577];
+    const open = async (name, buffer) => {
+      await page.locator('#craFile').setInputFiles({ name, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer });
+      await page.waitForTimeout(2500);
+    };
+
+    await open('ต้นฉบับ.docx', await sampleDocx());
+    await click(...FILE); await click(...SAVE);
+    expect(external, 'ไม่ติดต่อ Google ก่อนกดเชื่อมต่อ').toEqual([]);
+    await click(702, 394, 1500); // เชื่อมต่อ Google Drive
+    const oauth = await page.evaluate(() => window.__oauth);
+    expect(oauth[0]).toBe(/CLIENT_ID\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'drive-backup.js'), 'utf8'))[1]);
+    expect(oauth[1]).toBe('https://www.googleapis.com/auth/drive.file');
+    await click(780, 365, 400); // ช่องชื่อเอกสาร
+    await page.keyboard.press('Control+a'); await page.keyboard.type('Plan A'); await page.waitForTimeout(500);
+    await click(745, 398, 0); // บันทึกสำเนาใหม่
+    await expect.poll(() => Object.values(files).map((f) => f.name)).toEqual(['Plan A.docx']);
+    const first = Object.values(files)[0];
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).toContain(THAI);
+    await expect.poll(dirty).toBe(false);
+
+    // ผูกกับไฟล์ใน Drive แล้ว: Ctrl+S เขียนทับไฟล์เดิม ไม่ดาวน์โหลด ไม่สร้างไฟล์ใหม่
+    await click(...BACK); await click(500, 320, 500);
+    await page.evaluate(() => window.__craftApp.command('edit.paste', 'แก้ครั้งที่สอง '));
+    await expect.poll(dirty).toBe(true);
+    await page.keyboard.press('Control+s');
+    await expect.poll(() => first.v).toBe(2);
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).toContain('แก้ครั้งที่สอง');
+    await expect.poll(dirty).toBe(false);
+
+    // อีกเครื่องแก้ไฟล์ไปแล้ว → ไม่เขียนทับ และเอกสารยังนับว่ายังไม่บันทึก
+    first.v = 9;
+    await page.evaluate(() => window.__craftApp.command('edit.paste', 'ห้ามทับ '));
+    await page.waitForTimeout(500); await page.keyboard.press('Control+s'); await page.waitForTimeout(2500);
+    expect(first.v).toBe(9);
+    expect((await mammoth.extractRawText({ buffer: first.bytes })).value).not.toContain('ห้ามทับ');
+    expect(await dirty()).toBe(true);
+
+    first.v = 2; // กลับเป็นรุ่นที่แอปรู้จัก → บันทึกได้ (ไม่งั้นแอปถามก่อนเปิดไฟล์ใหม่)
+    await page.keyboard.press('Control+s');
+    await expect.poll(dirty).toBe(false);
+
+    // ไฟล์ใหญ่กว่า 5 MB ไปทาง resumable
+    const big = await sampleBigDocx();
+    await open('big.docx', big);
+    await click(...FILE); await click(...SAVE); await click(745, 398, 0);
+    await expect.poll(() => Object.values(files).map((f) => f.name), { timeout: 60000 }).toEqual(['Plan A.docx', 'big.docx']);
+    expect(calls).toContain('POST resumable');
+    expect(Object.values(files)[1].bytes.length).toBeGreaterThan(5 * 1024 * 1024);
+
+    // เปิดกลับจาก Drive
+    await expect.poll(dirty).toBe(false);
+    await click(...OPEN); await click(739, 386, 2000);
+    await page.screenshot({ path: test.info().outputPath('open.png') });
+    await click(680, 441, 2500);
+    await expect.poll(docText).toContain('แก้ครั้งที่สอง');
+    expect(errors).toEqual([]);
+    // ไม่เก็บ token และไม่มีชื่อไฟล์ใน problem log
+    const store = await page.evaluate(() => JSON.stringify(Object.entries(localStorage)));
+    expect(store).not.toContain('"tok"');
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toContain('Plan A');
   });
 
   test('มือถือ 390: ไม่โหลดแอปเอง · แสดงขนาด MB + ปุ่มเปิดต่อ → เริ่มโหลด', async ({ context, page }) => {

@@ -314,7 +314,7 @@
     },
     "wordcraft-app": {
       "name": "WordCraft (KhianKrub)",
-      "dir": "vendor/craft/wordcraft-app-363a703-2",
+      "dir": "vendor/craft/wordcraft-app-363a703-3",
       "source": "https://github.com/chanonss/kruboffice-desktop",
       "sourceDir": "sources/khiankrub",
       "commit": "363a7030d8e08f51b8d801d3149b7017e3f2a1a0",
@@ -335,7 +335,8 @@
         "0005-speech-tools-in-the-ribbon.patch",
         "0006-charts-3d-data-table-thai-labels.patch",
         "0007-metafile-text-clips-patterns.patch",
-        "0008-faster-scrolling-and-typing.patch"
+        "0008-faster-scrolling-and-typing.patch",
+        "0009-google-drive.patch"
       ],
       "buildLabel": "tanot",
       "fonts": {
@@ -363,9 +364,9 @@
           "wordcraft_app_bg.1.wasm",
           "wordcraft_app_bg.2.wasm"
         ],
-        "sha256": "c37ee393fdf640abf27acb770a86240e9cb82dccf84adec2bd71c52b26211e08",
-        "bytes": 36111398,
-        "brotli": 12818795
+        "sha256": "5808b83ccbcee2614dc404fcfb3b35e57cd5479ac358c2b37307b3c922c46c48",
+        "bytes": 36177186,
+        "brotli": 12847604
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -416,19 +417,19 @@
           "bytes": 462837
         },
         "wordcraft_app.js": {
-          "sha256": "6d5f499ec19116394fc6c26149630836af45f72450dfc919eade14a31b0149fc",
-          "bytes": 168539,
-          "brotli": 20320
+          "sha256": "753e900a4416130f808c1b167335b03ce41a38aa0ed6e92e317c610f2f763415",
+          "bytes": 174289,
+          "brotli": 20860
         },
         "wordcraft_app_bg.1.wasm": {
-          "sha256": "83bfb049641c2dbe05d85fc518bdfa5fa2573729ac3b9f4def8cdc5896577a23",
-          "bytes": 18055699,
-          "brotli": 4694794
+          "sha256": "ab1e4b0ad908744e2f4f5c0fd1aa0a93e993826bb7c9a023e3f8cb77162fcea1",
+          "bytes": 18088593,
+          "brotli": 4712322
         },
         "wordcraft_app_bg.2.wasm": {
-          "sha256": "4c67e6241b683d035ef52619276346074afd087ea0154d31505c162cf21cb58a",
-          "bytes": 18055699,
-          "brotli": 8118393
+          "sha256": "4ae75d24314262e2c6c8149ba2bec211c2050d588ef0f12866fd11e601c64bb6",
+          "bytes": 18088593,
+          "brotli": 8118306
         }
       }
     }

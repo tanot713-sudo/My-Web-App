@@ -17,6 +17,7 @@
 #   0007 รูป WMF/EMF/EMF+ ใช้ craft-metafile (rev เดียวกับ craft-drawingml ที่ฟอร์กใช้) — มีตัวหนังสือ/การตัดขอบ/ลายพื้น ทั้งบนจอและ PDF
 #        + Cargo.toml: opt-level 3 เฉพาะ crate ที่วาดหน้า/ฟอนต์/ถอดรูป + Cargo.lock ที่ล็อกครบ (รวม wordcraft-web)
 #   0008 เลื่อน/พิมพ์เร็วขึ้น: ไม่เดินทั้งเอกสารทุกเฟรม, วาดหน้าใหม่ไม่เกินเวลา 1 เฟรม, นับคำเมื่อหยุดพิมพ์
+#   0009 Google Drive ในหน้าเปิด/บันทึก (krub-drive ของฟอร์ก + OAuth client ของเว็บนี้, scope drive.file): ต่อกับตัวรันเว็บ + ไฟล์ > 5 MB ส่งแบบ resumable ได้ถึง 200 MB
 #   rebrand.mjs: ชื่อแบรนด์ในข้อความ (literal ใน .rs + คำแปล .tsv) → ชื่อกลาง · โลโก้ของฟอร์กถูกแทนด้วยไอคอนของเว็บนี้
 #   build ล้มถ้า wasm/glue ยังมีชื่อแบรนด์ (ยกเว้นชื่อที่เป็นรูปแบบข้อมูลในไฟล์ — KEEP ใน rebrand.mjs)
 # ฟอนต์เอกสาร TH Sarabun New (GPL-2.0-or-later + font exception) — ไม่ฝังใน wasm (ฝังแล้วทั้งโปรแกรมต้องเป็น GPL):
@@ -45,7 +46,7 @@ src="$kb/sources/khiankrub"
 wc="$work/src/wc"
 fonts="$work/src/craft-fonts"
 gfonts="$work/src/google-fonts"
-SUFFIX="${CRAFT_SUFFIX--2}"
+SUFFIX="${CRAFT_SUFFIX--3}"
 out="$root/vendor/craft/wordcraft-app-${REV:0:7}$SUFFIX"
 mkdir -p "$work/src"
 
