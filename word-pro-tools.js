@@ -4,7 +4,8 @@
      document.text / document.selection → ข้อความ · edit.paste {text} → แทรกที่เคอร์เซอร์
    ไม่มีตัวสังเคราะห์/ถอดเสียง/prompt ของตัวเอง — ใช้ของเดิมของเว็บทั้งหมด:
      อ่านออกเสียง  = window.TanotSpeak (ai-chat-widget.js: เสียง Jori/Riko + tts-normalize.js + คำอ่านของฉัน; iOS ใช้เสียงระบบ)
-     พูดเป็นข้อความ / ถอดเสียงประชุม = TanotMedia.decode16k → คลาวด์ TanotAsrCloud.transcribe (pages.dev) หรือ TanotMedia.transcribeLocalDetailed
+     พูดเป็นข้อความ = SpeechRecognition ของเบราว์เซอร์ (คำขึ้นสดที่เคอร์เซอร์ · เสียงไปที่บริการของเบราว์เซอร์ ไม่ใช่คลาวด์ของเรา) ไม่มี = อัดแล้วถอดแบบข้างล่าง
+     ถอดเสียงประชุม = TanotMedia.decode16k → คลาวด์ TanotAsrCloud.transcribe (pages.dev) หรือ TanotMedia.transcribeLocalDetailed
        (ไม่ใช่ iOS) → AsrCalc.paragraphs/render (ย่อหน้าตามช่วงเงียบ แบบหน้า text-to-speech)
      สรุปประชุม    = TanotMeeting.cloud (meeting-summary.js — prompt/แคช D1 เดียวกับหน้า text-to-speech) · คลาวด์เท่านั้น
    ไม่เก็บเสียง/ข้อความถอด/ผลสรุป (ผลไปอยู่ในเอกสารที่ผู้ใช้เปิด) · problem log ไม่มีเนื้อหา/ชื่อไฟล์ */
@@ -16,7 +17,7 @@
       speak: 'อ่านออกเสียง', stopSpeak: 'หยุดอ่าน', dictate: 'พูดเป็นข้อความ', stopDictate: 'หยุดฟัง',
       meeting: 'ถอดเสียงประชุม', summary: 'สรุปประชุม', cancel: 'ยกเลิก',
       noText: 'ยังไม่มีข้อความในเอกสาร', voiceLoading: 'กำลังโหลดเสียงพูด…', speaking: 'กำลังอ่านออกเสียง…',
-      speakFail: 'อ่านออกเสียงไม่สำเร็จ', listening: 'กำลังฟัง…', noMic: 'ใช้ไมโครโฟนไม่ได้ — อนุญาตไมค์ในเบราว์เซอร์แล้วลองใหม่',
+      speakFail: 'อ่านออกเสียงไม่สำเร็จ', listening: 'กำลังฟัง…', liveLost: 'หยุดฟังแล้ว — ตัวฟังเสียงของเบราว์เซอร์ขัดข้อง', noDoc: 'เปิดหรือสร้างเอกสารก่อน', noMic: 'ใช้ไมโครโฟนไม่ได้ — อนุญาตไมค์ในเบราว์เซอร์แล้วลองใหม่',
       decoding: 'กำลังอ่านไฟล์เสียง…', transcribing: 'กำลังถอดเสียง…', transcribingN: 'กำลังถอดเสียงท่อนที่ {i}/{n}…',
       modelLoading: 'กำลังโหลดโมเดลถอดเสียง…', inserted: 'แทรกข้อความลงเอกสารแล้ว', empty: 'ถอดเสียงแล้วไม่พบคำพูด',
       badAudio: 'อ่านไฟล์เสียงนี้ไม่ได้ — ลองไฟล์ .mp3 .m4a .wav หรือวิดีโอ .mp4', noLocal: 'ถอดเสียงบนอุปกรณ์นี้ไม่ได้ — เปิดหน้านี้ที่เว็บหลักเพื่อใช้คลาวด์',
@@ -29,7 +30,7 @@
       speak: 'Read aloud', stopSpeak: 'Stop reading', dictate: 'Dictate', stopDictate: 'Stop listening',
       meeting: 'Transcribe meeting', summary: 'Summarize meeting', cancel: 'Cancel',
       noText: 'The document has no text yet', voiceLoading: 'Loading the voice…', speaking: 'Reading aloud…',
-      speakFail: 'Couldn\'t read aloud', listening: 'Listening…', noMic: 'Can\'t use the microphone — allow it in the browser and try again',
+      speakFail: 'Couldn\'t read aloud', listening: 'Listening…', liveLost: 'Stopped — the browser\'s speech recognition failed', noDoc: 'Open or create a document first', noMic: 'Can\'t use the microphone — allow it in the browser and try again',
       decoding: 'Reading the audio file…', transcribing: 'Transcribing…', transcribingN: 'Transcribing part {i} of {n}…',
       modelLoading: 'Loading the speech model…', inserted: 'Text added to the document', empty: 'No speech found',
       badAudio: 'Can\'t read this audio file — try .mp3, .m4a, .wav or an .mp4 video', noLocal: 'Transcription doesn\'t run on this device — open this page on the main site to use the cloud',
@@ -45,10 +46,13 @@
   var TM = function () { return G.TanotMedia || null; };
   var cloud = function () { return !!(G.AiClient && G.AiClient.available()); };
 
+  var sayTimer = 0;
   function say(fn, cls) {
     G.OME_I18N.live(statusEl, fn);
     if (!fn) statusEl.textContent = '';
     statusEl.className = 'status' + (cls ? ' ' + cls : '');
+    clearTimeout(sayTimer);
+    if (cls === 'ok') sayTimer = setTimeout(function () { say(null); }, 5000);
   }
   /* ปุ่มเดียวท้ายแถบหัวระหว่างทำงาน: หยุดอ่าน / หยุดฟัง (แล้วถอด) / ยกเลิก · ว่าง + มีข้อความที่แทรกไม่สำเร็จ (pending) = แทรกอีกครั้ง */
   function setBusy(kind) {
@@ -171,20 +175,112 @@
     });
   }
 
-  /* ── พูดเป็นข้อความ: อัดจนกดหยุด แล้วถอดแทรกที่เคอร์เซอร์ ── */
-  function dictate() {
-    if (busy === 'dictate' && rec) {
-      var r = rec; rec = null;
-      r.recorder.addEventListener('stop', function () {
-        r.stream.getTracks().forEach(function (t) { t.stop(); });
-        var blob = new Blob(r.chunks, { type: r.recorder.mimeType || 'audio/webm' });
-        startAsr();
-        blob.arrayBuffer().then(function (buf) { finishAsr(transcribe(buf, 'dictate')); });
-      }, { once: true });
-      r.recorder.stop();
-      return;
+  /* ── พูดเป็นข้อความ ──
+     สด: ตัวฟังเสียงของเบราว์เซอร์ (SpeechRecognition) — คำที่กำลังฟังขึ้นที่เคอร์เซอร์ในเอกสาร (คำสั่ง ui.dictation ของแอป, ยังไม่ใช่เนื้อเอกสาร)
+         จบประโยค = แทรกลงเอกสารจริง · เบราว์เซอร์หยุดฟังเองเมื่อเงียบ → ฟังต่อจนกดหยุด
+     ไม่มีตัวฟังสด หรือใช้ไม่ได้ตั้งแต่แรก (ไม่อนุญาต/ไม่มีบริการ) → อัดจนกดหยุดแล้วถอด (แบบเดียวกับไฟล์ประชุม) */
+  var live = null;
+  var IDLE_MS = 120000; // ไม่ได้ยินอะไรนานขนาดนี้ = ปิดไมค์เอง
+
+  /* ผลของรอบฟังหนึ่งรอบ → { done: ส่วนที่ยืนยันแล้ว, rest: ส่วนที่ยังแก้อยู่ }
+     Android ส่งผล "ยืนยัน" ซ้ำแบบสะสม (อันถัดไปขึ้นต้นด้วยอันก่อน) และยืนยันปลอมด้วย confidence 0 */
+  function heard(results) {
+    var done = [], rest = '';
+    for (var k = 0; k < results.length; k++) {
+      var r = results[k], t = String(r[0].transcript || '');
+      if (!r.isFinal || (r[0].confidence === 0 && k === results.length - 1 && /Android/i.test(navigator.userAgent))) { rest += t; continue; }
+      var last = done.length ? done[done.length - 1].trim() : '';
+      if (last && t.trim().indexOf(last) === 0) done[done.length - 1] = t; else done.push(t);
     }
+    return { done: done.join(''), rest: rest };
+  }
+  /* แสดงคำที่กำลังฟังในแอป — ส่งทีละคำสั่ง เหลือเฉพาะค่าล่าสุด */
+  var shownText = '', wantText = '', showing = false;
+  function preview(text) {
+    wantText = text;
+    if (showing || wantText === shownText) return;
+    showing = true;
+    var t = shownText = wantText;
+    var next = function () { showing = false; preview(wantText); };
+    app.command('ui.dictation', t).then(next, next);
+  }
+  function listenLive(SR) {
+    var L = live = { on: true, sr: null, put: 0, full: '', got: false, heardAt: Date.now(), quick: 0, timer: 0, queue: Promise.resolve() };
+    function commit(text) {
+      if (!text.trim()) return;
+      if (L.any && !/^\s/.test(text)) text = ' ' + text; // เว้นระหว่างประโยค
+      L.any = true;
+      L.queue = L.queue.then(function () { return insert(text); }).then(function () { if (live === L && L.on && !pending) say(function () { return T('listening'); }); });
+    }
+    function finish(msg, cls) {
+      if (live !== L) return;
+      clearInterval(L.timer);
+      commit(L.full.slice(L.put)); L.full = ''; L.put = 0; // iPhone จบรอบโดยไม่ยืนยันคำสุดท้ายได้ — ไม่ทิ้ง
+      live = null; L.on = false;
+      preview(''); setBusy('');
+      L.queue.then(function () { if (msg && !busy) say(function () { return T(msg); }, cls); else if (!busy && statusEl.textContent === T('listening')) say(null); });
+    }
+    function round() {
+      var sr = L.sr = new SR(), started = Date.now();
+      sr.lang = 'th-TH'; sr.continuous = true; sr.interimResults = true;
+      sr.onresult = function (e) {
+        if (live !== L || L.sr !== sr) return;
+        var h = heard(e.results);
+        L.got = true; L.heardAt = Date.now(); L.quick = 0;
+        if (h.done.length > L.put) { commit(h.done.slice(L.put)); L.put = h.done.length; }
+        L.full = h.done + h.rest;
+        preview(h.rest);
+      };
+      sr.onerror = function (e) {
+        if (live !== L || L.sr !== sr || e.error === 'no-speech' || e.error === 'aborted') return;
+        L.error = e.error || 'failed';
+      };
+      sr.onend = function () {
+        if (live !== L || L.sr !== sr) return;
+        if (!L.on) { finish(); return; }
+        if (L.error && !L.got) { // ใช้ตัวฟังสดไม่ได้ตั้งแต่แรก
+          if (TM()) TM().logNote('asr', { stage: 'word-pro-live' }, 'live-off ' + L.error);
+          clearInterval(L.timer); live = null; preview(''); setBusy(''); record(); return;
+        }
+        if (L.error) { finish('liveLost', 'err'); return; }
+        commit(L.full.slice(L.put)); L.full = ''; L.put = 0; preview('');
+        L.quick = Date.now() - started < 700 ? L.quick + 1 : 0;
+        if (L.quick > 4) { finish('liveLost', 'err'); return; }
+        setTimeout(function () { if (live === L && L.on) round(); else if (live === L) finish(); }, 120);
+      };
+      try { sr.start(); } catch (e) { L.error = e.name || 'start'; sr.onend(); }
+    }
+    L.stop = function () {
+      if (!L.on) return;
+      L.on = false;
+      try { L.sr.stop(); } catch (e) {}
+      setTimeout(function () { finish(); }, 1500); // บางเครื่องไม่ส่ง onend
+    };
+    L.timer = setInterval(function () { if (Date.now() - L.heardAt > IDLE_MS) L.stop(); }, 5000);
+    setBusy('dictate');
+    say(function () { return T('listening'); });
+    round();
+    app.command('document.selection').catch(function (e) { if (e.code === 'failed') { finish('noDoc', 'err'); try { L.sr.abort(); } catch (x) {} } }); // ไม่มีเอกสารให้ใส่
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden && live) live.stop(); });
+
+  function dictate() {
+    if (busy === 'dictate') { if (live) live.stop(); else if (rec) stopRecord(); return; }
     if (busy) return;
+    var SR = G.SpeechRecognition || G.webkitSpeechRecognition;
+    if (SR) listenLive(SR); else record();
+  }
+  function stopRecord() {
+    var r = rec; rec = null;
+    r.recorder.addEventListener('stop', function () {
+      r.stream.getTracks().forEach(function (t) { t.stop(); });
+      var blob = new Blob(r.chunks, { type: r.recorder.mimeType || 'audio/webm' });
+      startAsr();
+      blob.arrayBuffer().then(function (buf) { finishAsr(transcribe(buf, 'dictate')); });
+    }, { once: true });
+    r.recorder.stop();
+  }
+  function record() {
     if (!asrOk()) { say(function () { return T('noTool'); }, 'err'); return; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { say(function () { return T('noMic'); }, 'err'); return; }
     setBusy('dictate'); // กันกดซ้ำระหว่างรออนุญาตไมค์

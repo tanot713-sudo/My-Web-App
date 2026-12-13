@@ -49,6 +49,8 @@ html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-
   .cra-side{flex:1;justify-content:flex-end;gap:var(--ome-sp-2)}
   .cra-side .status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cra-side button{flex:none}
+  /* ข้อความของเครื่องมือเสียงขึ้นแทนชื่อหน้า + สถานะเอกสาร — แถบแคบแสดงสองอันพร้อมกันแล้วอ่านไม่ได้ทั้งคู่ */
+  .cra-bar:has(#wpStatus:not(:empty)) :is(h1,#craStatus){display:none}
 }
 /* เต็มจอบน iPhone: ซ่อนแถบเมนูของเว็บ เหลือแถบหัวของหน้านี้ไว้กดออก */
 html.cra-max .ome-nav{display:none}

@@ -403,6 +403,72 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await context.close();
   });
 
+  test('พูดเป็นข้อความสด: คำขึ้นที่เคอร์เซอร์ (ยังไม่ลงเอกสาร) → จบประโยคแทรกครั้งเดียว · ฟังต่อเอง · กดหยุดไม่ทิ้งคำท้าย · ใช้ไม่ได้ = อัดแล้วถอด', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.addInitScript(() => {
+      window.__runs = 0;
+      window.SpeechRecognition = window.webkitSpeechRecognition = class {
+        constructor() { window.__sr = this; window.__runs++; }
+        start() { if (window.__deny) setTimeout(() => { this.onerror({ error: 'not-allowed' }); this.onend(); }, 20); }
+        stop() { setTimeout(() => this.onend(), 20); }
+        abort() { this.stop(); }
+        emit(list) { this.onresult({ results: list.map(([t, f]) => { const r = [{ transcript: t, confidence: 0.9 }]; r.isFinal = !!f; return r; }) }); }
+      };
+    });
+    const { errors } = await setup(context, page);
+    await page.goto('/word-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    const app = page.frame({ url: /craft-frame/ });
+    const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
+    const text = async () => (await run('document.text')).text.trim();
+    const tool = () => app.evaluate(() => parent.postMessage({ type: 'wordcraft:tool', id: 'dictate' }, location.origin));
+    const emit = (list) => page.evaluate((l) => window.__sr.emit(l), list);
+    // ยังไม่มีเอกสาร = บอก ไม่เปิดไมค์ค้าง
+    await tool();
+    await expect(page.locator('#wpStatus')).toHaveText('เปิดหรือสร้างเอกสารก่อน');
+    await run('file.new');
+    await run('ui.backstage', { value: false });
+    await page.waitForTimeout(1200);
+
+    await tool();
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดฟัง');
+    await page.waitForTimeout(700);
+    const shot = () => page.screenshot({ clip: { x: 60, y: 250, width: 900, height: 450 } });
+    const before = await shot();
+    await emit([['ปิดสวิตช์']]);
+    await page.waitForTimeout(600);
+    expect((await shot()).equals(before)).toBe(false); // เห็นคำที่กำลังพูด
+    expect(await text()).toBe('');
+    await emit([['ปิดสวิตช์ไฮดรอลิก', 1]]);
+    await expect.poll(text).toBe('ปิดสวิตช์ไฮดรอลิก');
+    await emit([['ปิดสวิตช์ไฮดรอลิก', 1], ['แล้วรอ']]);
+    await page.evaluate(() => window.__sr.onend()); // เบราว์เซอร์หยุดเองเมื่อเงียบ
+    await expect.poll(text).toBe('ปิดสวิตช์ไฮดรอลิก แล้วรอ');
+    await expect.poll(() => page.evaluate(() => window.__runs)).toBe(3);
+    await emit([['คำท้าย']]);
+    await tool();
+    await expect.poll(text).toBe('ปิดสวิตช์ไฮดรอลิก แล้วรอ คำท้าย');
+    await expect(page.locator('#wpCancel')).toBeHidden();
+    await run('edit.undo');
+    expect(await text()).toBe('ปิดสวิตช์ไฮดรอลิก แล้วรอ'); // เลิกทำทีละประโยค
+
+    // ตัวฟังสดใช้ไม่ได้ → อัดแล้วถอด
+    await page.evaluate(() => {
+      window.__deny = true;
+      navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop() {} }] });
+      window.MediaRecorder = class extends EventTarget { start() {} stop() { const e = new Event('dataavailable'); e.data = new Blob(['x']); this.dispatchEvent(e); this.dispatchEvent(new Event('stop')); } };
+      window.TanotMedia.decode16k = async () => ({});
+      window.TanotMedia.transcribeLocalDetailed = async () => ({ text: 'จากการอัด', segments: [] });
+    });
+    await tool();
+    await page.waitForTimeout(500);
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดฟัง');
+    await tool();
+    await expect.poll(text).toContain('จากการอัด');
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toMatch(/สวิตช์|คำท้าย/);
+    expect(errors).toEqual([]);
+  });
+
   test('wasm 404 = ข้อความ th/en + ปุ่มลองใหม่ + problem log · หน้า EN', async ({ context, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await setup(context, page, { wasm: '404' });
