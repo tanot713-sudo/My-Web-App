@@ -314,7 +314,7 @@
     },
     "wordcraft-app": {
       "name": "WordCraft",
-      "dir": "vendor/craft/wordcraft-app-678f947-3",
+      "dir": "vendor/craft/wordcraft-app-678f947-4",
       "source": "https://github.com/storytold/wordcraft",
       "sourceDir": "apps/wordcraft-web",
       "commit": "678f9473d8f488d33a923442730972308e4bd948",
@@ -351,9 +351,9 @@
           "wordcraft_app_bg.2.wasm",
           "wordcraft_app_bg.3.wasm"
         ],
-        "sha256": "b53a9746f520a134f1f3f9284e333066ce2ed7f184ffd269712b731eee99b789",
-        "bytes": 56556295,
-        "brotli": 15593073
+        "sha256": "dcbc28dd7f0d6d6fcc508b1f6d7b4e376d803f9497210ed2c36a61546a8363c1",
+        "bytes": 56616089,
+        "brotli": 15616073
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -377,24 +377,24 @@
           "bytes": 780982
         },
         "wordcraft_app.js": {
-          "sha256": "c39aa43ab11e79f8d406397713c6363725527b9553bcda5485a47cf95bea0431",
+          "sha256": "5d6f9d91652f5586dfeab44460aa658ce7f2711773bebb2c3eec74fffe65a152",
           "bytes": 195030,
-          "brotli": 22129
+          "brotli": 22132
         },
         "wordcraft_app_bg.1.wasm": {
-          "sha256": "50e93f130fa2303e1070f43a826c06dd31a71764a8634161f543e06db5190ccc",
-          "bytes": 18852099,
-          "brotli": 4789406
+          "sha256": "580185ff8a28f5f6c397aec24e8adbbe19586018edaee213536e0a5d81ab9cf1",
+          "bytes": 18872030,
+          "brotli": 4794710
         },
         "wordcraft_app_bg.2.wasm": {
-          "sha256": "a8f2a34c2dad82adb6ce32c8cf7adab69afae15eb7daac574d9c7f87d1e1ce1f",
-          "bytes": 18852099,
-          "brotli": 4329541
+          "sha256": "120927efdcb6bc119ebe26e39130d799264db07940588aeb6210e47d81f76d45",
+          "bytes": 18872030,
+          "brotli": 4332928
         },
         "wordcraft_app_bg.3.wasm": {
-          "sha256": "5ebdbdd68197cfff17eb78c127f865c9e12ddbe19f2a1c5616e421473805bcc0",
-          "bytes": 18852097,
-          "brotli": 6550794
+          "sha256": "9e0ab534d73f66b9d84dc22a0a3e04c734a96e7c092f8a2be8b7ae4fc301acfe",
+          "bytes": 18872029,
+          "brotli": 6556675
         }
       }
     }

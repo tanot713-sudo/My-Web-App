@@ -405,7 +405,7 @@
      #craRecentBtn + <dialog #craRecent> (ไฟล์ล่าสุด), #craFull (เต็มจอ: Fullscreen API บน .cra-stage — ไม่รองรับ = ซ่อนปุ่ม, Esc ออก) */
   var TXT = {
     th: {
-      ready: 'พร้อมใช้', starting: 'กำลังเปิดโปรแกรม…', saved: 'ดาวน์โหลด {name} แล้ว', unsaved: 'มีการแก้ไขที่ยังไม่ได้บันทึก',
+      ready: 'พร้อมใช้', starting: 'กำลังเปิดโปรแกรม…', saved: 'ดาวน์โหลด {name} แล้ว', unsaved: 'มีการแก้ไขที่ยังไม่ได้บันทึก', unsavedShort: 'ยังไม่บันทึก',
       mb: '{got} / {total} MB', gate: 'เหมาะกับคอมพิวเตอร์ · ดาวน์โหลด {mb} MB', gateNoSize: 'เหมาะกับคอมพิวเตอร์', gateTouch: 'ดาวน์โหลดครั้งแรกประมาณ {mb} MB',
       reload: 'โหลดหน้าใหม่', retry: 'ลองใหม่', go: 'เปิดต่อ', loading: 'กำลังโหลดโปรแกรม',
       goFull: 'เปิดโปรแกรมเต็มต่อ ({mb} MB)', rotate: 'หมุนจอเป็นแนวนอนจะใช้ง่ายกว่า',
@@ -415,7 +415,7 @@
       xferFail: 'ส่งแบบไม่สำเร็จ — ลองใหม่อีกครั้ง'
     },
     en: {
-      ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes',
+      ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes', unsavedShort: 'Unsaved',
       mb: '{got} / {total} MB', gate: 'Best on a computer · {mb} MB download', gateNoSize: 'Best on a computer', gateTouch: 'About {mb} MB to download the first time',
       reload: 'Reload page', retry: 'Try again', go: 'Open anyway', loading: 'Loading the app',
       goFull: 'Open the full app ({mb} MB)', rotate: 'Turn the screen sideways for more room',
@@ -479,7 +479,7 @@
             app.recent().then(function (l) { if (l.length && !opened && !recentShown) openRecent(); }, function () {});
           }
         } else if (s === 'dirty') {
-          live(status, function () { return info.dirty ? T('unsaved') : T('ready'); });
+          live(status, function () { return info.dirty ? T(cfg.touch && mq('(max-width: 700px)') ? 'unsavedShort' : 'unsaved') : T('ready'); });
         } else if (s === 'saved') {
           live(status, function () { return T('saved', { name: info.name }); });
         } else if (s === 'error') {
