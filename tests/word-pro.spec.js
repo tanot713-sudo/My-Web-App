@@ -317,13 +317,90 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     const { wasmHits } = await setup(context, page, { wasm: '404' });
     await page.goto('/word-pro.html');
     await expect(page.locator('#craGate')).toBeVisible();
-    const mb = ((LIB.files['wordcraft_app.js'].bytes + WASM_BYTES) / 1048576).toFixed(1);
+    // ป้ายบอกขนาดที่ดาวน์โหลดจริง (หลังบีบอัด) ไม่ใช่ขนาดไฟล์ดิบ
+    const mb = Math.ceil((LIB.files['wordcraft_app.js'].brotli + LIB.wasm.brotli) / 1048576);
     await expect(page.locator('#craGateText')).toContainText(mb + ' MB');
     expect(wasmHits).toEqual([]);
     expect(await page.locator('#craFrame').getAttribute('src')).toBeNull();
     await page.locator('#craGo').click();
     await expect(page.locator('#craErr')).toBeVisible();
     expect(wasmHits.length).toBeGreaterThan(0);
+  });
+
+  test('จอสัมผัส iPhone: แตะ = คลิกเดียว + พิมพ์ได้ · ปัด = เลื่อน · กดค้างลาก = เลือกข้อความ · ถ่างนิ้ว = ซูม · เต็มจอไม่ใช้ Fullscreen API', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 393, height: 700 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    // iPhone ไม่มี Fullscreen API ให้หน้าเว็บ
+    await page.addInitScript(() => { for (const k of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(document, k, { get: () => false }); });
+    const { errors } = await setup(context, page);
+    await page.goto('/word-pro.html');
+    await page.locator('#craGo').tap();
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    // แถบหัวแถวเดียว ไม่ล้น · แอปถึงขอบล่าง
+    const bar = await page.locator('.cra-bar').boundingBox();
+    expect(bar.height).toBeLessThan(60);
+    const stage = await page.locator('.cra-stage').boundingBox();
+    expect(Math.abs(stage.y + stage.height - 700)).toBeLessThan(2);
+    const app = page.frame({ url: /craft-frame/ });
+    const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
+    await run('file.new', { template: 'memo' });
+    await run('ui.backstage', { value: false });
+    await page.waitForTimeout(1500);
+
+    const cdp = await context.newCDPSession(page);
+    const fire = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
+    const drag = async (from, to, hold) => {
+      await fire('touchStart', from); if (hold) await page.waitForTimeout(hold);
+      for (let i = 1; i <= 10; i++) { await fire('touchMove', from.map(([fx, fy], k) => [fx + (to[k][0] - fx) * i / 10, fy + (to[k][1] - fy) * i / 10])); await page.waitForTimeout(16); }
+      await fire('touchEnd', []); await page.waitForTimeout(900);
+    };
+    const tap = async (px, py) => { await fire('touchStart', [[px, py]]); await page.waitForTimeout(50); await fire('touchEnd', []); await page.waitForTimeout(900); };
+    const view = () => page.screenshot({ clip: { x: 40, y: 250, width: 320, height: 380 } });
+
+    // แถบปุ่มแถวเดียวล่างจอ: ^ กางริบบอนเต็มค้างไว้ (คลิกซ้อน = เปิดแล้วปิดทันที) → แตะซ้ำปิด
+    const under = () => page.screenshot({ clip: { x: 0, y: 540, width: 393, height: 100 } });
+    const closed = await under();
+    await tap(370, 674);
+    expect((await under()).equals(closed)).toBe(false);
+    await tap(370, 674);
+    expect((await under()).equals(closed)).toBe(true);
+
+    await tap(250, 330);
+    expect(await app.evaluate(() => document.activeElement.tagName)).toBe('INPUT'); // ช่องรับข้อความได้ focus = แป้นพิมพ์ขึ้น
+    await page.keyboard.insertText('ทดสอบแตะ');
+    await expect.poll(async () => (await run('document.text')).text).toContain('ทดสอบแตะ');
+    const text = (await run('document.text')).text;
+
+    await drag([[120, 300]], [[290, 300]], 520);
+    const s = await run('document.selection');
+    expect(s.anchor).not.toEqual(s.focus);
+    // ตัวหนาในแถบ: แตะครั้งเดียวมีผล และช่องรับข้อความไม่เสีย focus เลย (iOS จะหุบแป้นพิมพ์)
+    await app.evaluate(() => { window.__out = 0; document.addEventListener('focusout', () => { window.__out++; }, true); });
+    await tap(26, 674);
+    expect((await run('document.selection')).format.bold).toBe(true);
+    expect(await app.evaluate(() => window.__out)).toBe(0);
+
+    await tap(200, 600);
+    const top = await view();
+    await drag([[200, 600]], [[200, 420]]);
+    expect((await view()).equals(top)).toBe(false);
+    const c = await run('document.selection');
+    expect(c.anchor).toEqual(c.focus); // ปัดแล้วไม่กลายเป็นเลือกข้อความ
+
+    // ตั้ง 40% ก่อน แล้วถ่างนิ้วเกือบ 3 เท่า (view.zoom ไม่ใส่ค่า = เปิดกล่องซูมและคืนค่าปัจจุบัน)
+    await run('view.zoom', { value: 40 });
+    await page.waitForTimeout(500);
+    await drag([[160, 480], [240, 480]], [[90, 480], [310, 480]]);
+    expect((await run('view.zoom')).zoom).toBeGreaterThan(0.6);
+    expect((await run('document.text')).text).toBe(text);
+
+    await page.locator('#craFull').tap();
+    await expect(page.locator('.ome-nav')).toBeHidden();
+    await expect(page.locator('#craFull')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#craFull').tap();
+    await expect(page.locator('.ome-nav')).toBeVisible();
+    expect(errors).toEqual([]);
+    await context.close();
   });
 
   test('wasm 404 = ข้อความ th/en + ปุ่มลองใหม่ + problem log · หน้า EN', async ({ context, page }) => {
