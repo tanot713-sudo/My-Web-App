@@ -20,6 +20,8 @@
    - recent:true = "ล่าสุด" 10 ไฟล์ต่อแอปใน IndexedDB tanot-craft-recent (เฉพาะเครื่องนี้, ภาพย่อจาก window.<prefix>.screenshot)
    - xfer: {href, from} = ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ (คำสั่ง export ของแอป) ไป href แล้วเปลี่ยนหน้า ·
      เปิดหน้านี้ด้วย ?from=<from> = รับไฟล์ที่ส่งมาเปิดในแอปตอนแอปพร้อม (มือถือ/จอเล็กไม่โหลดแอปเอง — รอผู้ใช้กดเปิดต่อ)
+   - touch:true = แอปใช้บนจอสัมผัสได้: ปัด/ถ่างนิ้วผ่าน craft-touch.js · ปุ่มเต็มจอบน iPhone (ไม่มี Fullscreen API) = ซ่อนแถบเมนูเว็บ ·
+     แป้นพิมพ์ขึ้น = ย่อหน้าตามพื้นที่ที่เหลือ · โหลดแอปไว้ในเครื่องแล้ว = เปิดเลยไม่ถามขนาดซ้ำ
    - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ */
 (function (root, factory) {
   var api = factory(root);
@@ -340,7 +342,7 @@
         started = true;
         set('starting');
         var lang = webLang();
-        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false }, [r[0], r[1]]);
+        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false, touch: !!o.touch }, [r[0], r[1]]);
       }).catch(function (err) { fail(err, 'load'); });
     }
 
@@ -371,16 +373,27 @@
     };
   }
 
-  /* ขนาดดาวน์โหลดของแอปจาก manifest (ไบต์ดิบของ glue + wasm) — สำหรับป้ายบนหน้า */
-  function sizeOf(lib, files) {
+  /* ไฟล์ wasm รุ่นนี้อยู่ในแคชของ sw.js แล้วครบทุกส่วน (tanot-craft-v1) */
+  function cachedOf(lib) {
+    if (!G.caches || !G.TanotCraft) return Promise.resolve(false);
+    return G.TanotCraft.manifest().then(function (m) {
+      var L = libOf(m, lib), parts = (L && L.wasm && L.wasm.parts) || [];
+      return G.caches.open('tanot-craft-v1').then(function (c) {
+        return Promise.all(parts.map(function (f) { return c.match(new URL(L.dir + '/' + f, G.location.href).href); }));
+      }).then(function (hit) { return hit.length > 0 && hit.every(Boolean); });
+    }).catch(function () { return false; });
+  }
+
+  /* ขนาดดาวน์โหลดของแอปจาก manifest (ไบต์ดิบของ glue + wasm · packed = หลังบีบอัดที่เครือข่ายส่งจริง) — สำหรับป้ายบนหน้า */
+  function sizeOf(lib, files, packed) {
     var C = G.TanotCraft;
     if (!C) return Promise.resolve(0);
     return C.manifest().then(function (m) {
       var L = libOf(m, lib), W = L && L.wasm;
       var n = 0;
       (files || []).forEach(function (f) {
-        if (W && W.parts && W.parts.length && /\.wasm$/.test(f)) n += W.bytes || 0;
-        else if (L && L.files && L.files[f]) n += L.files[f].bytes || 0;
+        if (W && W.parts && W.parts.length && /\.wasm$/.test(f)) n += (packed && W.brotli) || W.bytes || 0;
+        else if (L && L.files && L.files[f]) n += (packed && L.files[f].brotli) || L.files[f].bytes || 0;
       });
       return n;
     }, function () { return 0; });
@@ -393,7 +406,7 @@
   var TXT = {
     th: {
       ready: 'พร้อมใช้', starting: 'กำลังเปิดโปรแกรม…', saved: 'ดาวน์โหลด {name} แล้ว', unsaved: 'มีการแก้ไขที่ยังไม่ได้บันทึก',
-      mb: '{got} / {total} MB', gate: 'เหมาะกับคอมพิวเตอร์ · ดาวน์โหลด {mb} MB', gateNoSize: 'เหมาะกับคอมพิวเตอร์',
+      mb: '{got} / {total} MB', gate: 'เหมาะกับคอมพิวเตอร์ · ดาวน์โหลด {mb} MB', gateNoSize: 'เหมาะกับคอมพิวเตอร์', gateTouch: 'ดาวน์โหลดครั้งแรกประมาณ {mb} MB',
       reload: 'โหลดหน้าใหม่', retry: 'ลองใหม่', go: 'เปิดต่อ', loading: 'กำลังโหลดโปรแกรม',
       goFull: 'เปิดโปรแกรมเต็มต่อ ({mb} MB)', rotate: 'หมุนจอเป็นแนวนอนจะใช้ง่ายกว่า',
       full: 'เต็มจอ', fullExit: 'ออกจากเต็มจอ',
@@ -403,7 +416,7 @@
     },
     en: {
       ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes',
-      mb: '{got} / {total} MB', gate: 'Best on a computer · {mb} MB download', gateNoSize: 'Best on a computer',
+      mb: '{got} / {total} MB', gate: 'Best on a computer · {mb} MB download', gateNoSize: 'Best on a computer', gateTouch: 'About {mb} MB to download the first time',
       reload: 'Reload page', retry: 'Try again', go: 'Open anyway', loading: 'Loading the app',
       goFull: 'Open the full app ({mb} MB)', rotate: 'Turn the screen sideways for more room',
       full: 'Full screen', fullExit: 'Exit full screen',
@@ -435,7 +448,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, prefs: cfg.prefs, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -456,7 +469,7 @@
           openBtn.disabled = false;
           if (recentBtn && recentDlg) { recentBtn.hidden = false; recentBtn.disabled = false; }
           if (sendBtn) sendBtn.hidden = false;
-          if (fullBtn && canFs) fullBtn.hidden = false; // ปุ่มเต็มจอแสดงเมื่อแอปพร้อม (ก่อนนั้นไม่มีอะไรให้ขยาย)
+          if (fullBtn && (canFs || soft)) fullBtn.hidden = false; // ปุ่มเต็มจอแสดงเมื่อแอปพร้อม (ก่อนนั้นไม่มีอะไรให้ขยาย)
           live(status, function () { return T('ready'); });
           if (cfg.onReady) { try { cfg.onReady(app); } catch (e) {} } // หน้าที่มีเครื่องมือเสริมนอกแอป (word-pro-tools.js)
           var incoming = xferIn;
@@ -554,22 +567,36 @@
     var fullBtn = $('craFull'), stage = document.querySelector('.cra-stage');
     var fsEl = function () { return document.fullscreenElement || document.webkitFullscreenElement || null; };
     var canFs = !!(stage && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+    var rootEl = document.documentElement;
+    var soft = !!(stage && cfg.touch && !canFs); // iPhone: ไม่มี Fullscreen API ให้หน้าเว็บ → ซ่อนแถบเมนูเว็บแทน
     function drawFull() {
       if (!fullBtn) return;
-      var on = fsEl() === stage;
+      var on = soft ? rootEl.classList.contains('cra-max') : fsEl() === stage;
       fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       fullBtn.querySelector('use').setAttribute('href', 'icons.svg#i-' + (on ? 'minimize-2' : 'maximize-2'));
       live(fullBtn.querySelector('span'), function () { return on ? T('fullExit') : T('full'); });
     }
-    if (fullBtn && canFs) {
+    if (fullBtn && (canFs || soft)) {
       drawFull();
       fullBtn.addEventListener('click', function () {
+        if (soft) { rootEl.classList.toggle('cra-max'); drawFull(); return; }
         if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
         var rq = stage.requestFullscreen || stage.webkitRequestFullscreen;
         Promise.resolve(rq.call(stage)).then(function () { try { $('craFrame').focus(); } catch (e) {} }, function () {});
       });
       document.addEventListener('fullscreenchange', drawFull);
       document.addEventListener('webkitfullscreenchange', drawFull);
+    }
+
+    // แป้นพิมพ์บนจอ: iOS ไม่ย่อหน้าให้ (แป้นทับครึ่งล่าง) → ย่อ body เท่าส่วนที่มองเห็น แอปวาดใหม่ให้เคอร์เซอร์อยู่ในจอ
+    var vv = G.visualViewport;
+    if (cfg.touch && vv) {
+      var fit = function () {
+        var kb = vv.scale < 1.05 && G.innerHeight - vv.height > 120;
+        document.body.style.height = kb ? Math.round(vv.height) + 'px' : '';
+        if (kb) G.scrollTo(0, 0);
+      };
+      vv.addEventListener('resize', fit);
     }
 
     // ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ไปหน้า cfg.xfer.href · เปิดหน้านี้ด้วย ?from=… = รับของที่ส่งมา
@@ -605,19 +632,20 @@
     function mq(q) { try { return G.matchMedia(q).matches; } catch (e) { return false; } }
     var simple = $('craSimple'), hint = $('craGateHint');
     function gateText() {
-      live($('craGateText'), function () { return total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
+      live($('craGateText'), function () { return cfg.touch ? (total ? T('gateTouch', { mb: Math.ceil(total / 1048576) }) : '') : total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
       // มีลิงก์หน้าแบบง่าย = ปุ่มเปิดต่อบอกขนาดในตัว
       if (simple) live($('craGo'), function () { return phone && total ? T('goFull', { mb: mb(total) }) : T('go'); });
     }
-    sizeOf(cfg.lib, [cfg.glue, cfg.wasm]).then(function (n) {
+    sizeOf(cfg.lib, [cfg.glue, cfg.wasm], cfg.touch).then(function (n) {
       total = n;
       if (shown === 'gate') gateText();
     });
     if (phone || tablet) {
+      if (cfg.touch) cachedOf(cfg.lib).then(function (hit) { if (hit && shown === 'gate') app.start(); });
       show('gate');
       if (simple && phone) simple.hidden = false;
       else $('craGo').classList.add('primary');
-      if (hint && tablet && mq('(orientation: portrait)')) { hint.hidden = false; live(hint, function () { return T('rotate'); }); }
+      if (hint && !cfg.touch && tablet && mq('(orientation: portrait)')) { hint.hidden = false; live(hint, function () { return T('rotate'); }); }
       gateText();
     } else {
       app.start();

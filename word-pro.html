@@ -37,6 +37,22 @@ html .ome-ai-fab{display:none}
 .cra-card{width:min(420px,100%)}
 .cra-card > * + *{margin-top:var(--ome-sp-3)}
 .cra-card .row{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
+/* วิดเจ็ตแชทเว้นที่ท้ายหน้าให้ปุ่มลอย — หน้านี้ไม่มีปุ่มนั้น */
+html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-inset-bottom)}
+/* จอแคบ: แถบหัวแถวเดียว (ปุ่มเหลือไอคอน ชื่อยังอยู่ให้โปรแกรมอ่านหน้าจอ) แอปได้พื้นที่เพิ่ม */
+@media (max-width:700px){
+  .cra-bar{flex-wrap:nowrap;gap:var(--ome-sp-2);padding:var(--ome-sp-1) var(--ome-sp-3)}
+  .cra-bar .crumb{display:none}
+  .cra-bar h1{white-space:nowrap}
+  .cra-bar > button{flex:none;width:40px;padding:0;justify-content:center}
+  .cra-bar > button > span{position:absolute;clip-path:inset(50%);white-space:nowrap}
+  .cra-side{flex:1;justify-content:flex-end;gap:var(--ome-sp-2)}
+  .cra-side .status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cra-side button{flex:none}
+}
+/* เต็มจอบน iPhone: ซ่อนแถบเมนูของเว็บ เหลือแถบหัวของหน้านี้ไว้กดออก */
+html.cra-max .ome-nav{display:none}
+html.cra-max .page{padding-top:env(safe-area-inset-top)}
 /* ไฟล์ล่าสุด (dialog) */
 .cra-recent-list{margin:0;padding:0;list-style:none}
 .cra-rec{display:flex;align-items:center;gap:var(--ome-sp-3)}

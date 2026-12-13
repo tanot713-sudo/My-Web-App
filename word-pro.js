@@ -17,6 +17,7 @@
     liveTheme: true,
     liveLang: true,
     recent: true,
+    touch: true,
     ext: '.docx',
     mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     mimes: {
