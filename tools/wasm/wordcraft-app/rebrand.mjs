@@ -1,83 +1,52 @@
-// ตัดชื่อแบรนด์ของฟอร์ก/ต้นทางออกจากข้อความที่ผู้ใช้เห็น (เจ้าของสั่ง 2026-12: ห้ามชื่อแบรนด์ภายนอกในเมนู/ชื่อหน้า/ไอคอน)
-// node rebrand.mjs <sources/khiankrub>
-// แก้เฉพาะ "ข้อความ": string literal ในไฟล์ .rs (ไม่แตะชื่อตัวแปร/enum เช่น App::KhianKrub), ไฟล์คำแปล i18n/*.tsv ทั้งบรรทัด
-// (คีย์ภาษาอังกฤษในคอลัมน์แรกต้องเปลี่ยนแบบเดียวกับในโค้ด ไม่งั้น tl!() หาคำแปลไม่เจอ) และ .json ที่ฝังเข้าโปรแกรม
-// ชื่อที่เป็นรูปแบบข้อมูลในไฟล์ของผู้ใช้ (custom property / ตัวคั่นคลิปบอร์ด) คงไว้ — เปลี่ยนแล้วไฟล์เดิมอ่านไม่ออก
-// build.sh ตรวจ wasm ที่ได้อีกชั้น (นอกจากชื่อใน KEEP แล้วต้องไม่มีชื่อแบรนด์เหลือ)
+// ตัดชื่อแบรนด์ของต้นทางออกจากข้อความที่ผู้ใช้เห็น (เจ้าของสั่ง 2026-12: ห้ามชื่อแบรนด์ภายนอกในเมนู/ชื่อหน้า/ไอคอน)
+// node rebrand.mjs <โฟลเดอร์ซอร์ส wordcraft> <โฟลเดอร์ craft-i18n>
+// แก้เฉพาะ "ข้อความ": string literal ในไฟล์ .rs (ไม่แตะชื่อตัวแปร ชื่อไฟล์ หรือชื่อ crate/คำสั่งตัวเล็ก wordcraft…) และคำแปล .tsv ทีละช่อง
+// (คีย์ภาษาอังกฤษในคำแปลต้องเปลี่ยนแบบเดียวกับในโค้ด ไม่งั้น tl!() หาคำแปลไม่เจอ)
+// brand-check.mjs ตรวจ wasm ที่ได้อีกชั้น
 import fs from 'node:fs';
 import path from 'node:path';
 
-const root = process.argv[2];
-if (!root) throw new Error('usage: node rebrand.mjs <sources/khiankrub>');
+const [root, i18n] = process.argv.slice(2);
+if (!root) throw new Error('usage: node rebrand.mjs <wordcraft> [craft-i18n]');
 
-// ชื่อในรูปแบบข้อมูล (ไม่ใช่ข้อความหน้าจอ) — ต้องเหมือนใน build.sh
-export const KEEP = ['KrubOffice.CaptionListLabels', 'KrubOffice.TurnHeadersOnLandscapePages', 'KhianKrubClip1'];
-
+// บรรทัดที่มาในกล่อง About คงไว้ (ใบอนุญาต MIT/Apache)
+const KEEP = ['Based on WordCraft and its contributors (github.com/storytold/wordcraft).', 'พัฒนาจาก WordCraft และผู้ร่วมพัฒนา (github.com/storytold/wordcraft)'];
 // ลำดับสำคัญ: วลีเฉพาะก่อน แล้วค่อยกฎทั่วไป
 const RULES = [
-  // ลิงก์ในเอกสารตัวอย่าง (engine/src/sample.rs)
-  [/https:\/\/getartcraft\.com\//g, 'https://example.com/'],
-  // About / ที่มา
-  [/Based on WordCraft by the ArtCraft team\. Fork by Chanon Sarasuk\./g, 'Based on WordCraft and its Thai fork by Chanon Sarasuk.'],
-  [/Copyright \(c\) 2026 ArtCraft Team and the /g, 'Copyright (c) 2026 the '],
-  [/\{project\} by the ArtCraft team/g, '{project}'],
-  [/The ArtCraft team and the \{project\} contributors/g, 'The {project} contributors'],
-  [/© 2026 ArtCraft · /g, '© 2026 '],
-  [/\{project\} โดยทีม ArtCraft/g, '{project}'],
-  [/ทีม ArtCraft และผู้ร่วมพัฒนา/g, 'ผู้ร่วมพัฒนา'],
-  [/ทีม ArtCraft และ/g, ''],
-  [/KrubOffice: github\.com\/chanonss\/kruboffice-desktop/g, 'WordCraft: github.com/storytold/wordcraft'],
-  [/https?:\/\/(github\.com\/chanonss\/[A-Za-z0-9._\/-]*|[a-z]+krub\.app\/?|kruboffice\.app\/?)/g, ''],
-  [/github\.com\/chanonss\/[A-Za-z0-9._\/-]*/g, ''],
-  [/See all apps at kruboffice\.app/g, 'See all apps'],
-  [/ดูแอปทั้งหมดที่ kruboffice\.app/g, 'ดูแอปทั้งหมด'],
-  [/แอปของ KrubOffice/g, 'แอป'],
-  [/KrubOffice apps/g, 'Apps'],
-  [/KrubOffice on GitHub/g, 'Source code'],
-  [/KrubOffice บน GitHub/g, 'ซอร์สโค้ด'],
-  [/KhianKrub Plus/g, 'preeniin'],
-  [/KhianKrub User/g, 'User'],
-  [/About KhianKrub/g, 'About this app'],  // ไม่ใช่ 'About' — ชนกับคีย์ About เดิมใน .tsv
-  [/KhianKrub stamps/g, 'Stamps'],
-  [/ตรายางเขียนครับ/g, 'ตรายาง'],
-  [/เกี่ยวกับเขียนครับ/g, 'เกี่ยวกับโปรแกรม'],
-  [/KhitKrub/g, 'Sheets'],
-  [/PhutKrub/g, 'Slides'],
-  [/คิดครับ/g, 'ตารางคำนวณ'],
-  [/พูดครับ/g, 'งานนำเสนอ'],
-  [/ไฟล์ที่ ?(KhianKrub|เขียนครับ) ?เข้าถึงได้/g, 'ไฟล์ที่บันทึกจากเว็บนี้'],
-  // ชื่อโปรแกรมทั่วไป: ทั้งข้อความ = ชื่อโปรแกรม · ต้นประโยค = "This app" · กลางประโยค = "this app"
-  [/^KhianKrub$/g, 'Word processor'],
-  [/^เขียนครับ$/g, 'โปรแกรมเอกสาร'],
-  [/(^|[.!?:]\s+|\\n)KhianKrub/g, '$1This app'],
-  [/KhianKrub/g, 'this app'],
-  [/เขียนครับ/g, 'โปรแกรมนี้'],
-  [/KrubOffice/g, 'this app'],
-  [/the ArtCraft team/gi, 'the WordCraft authors'],
-  [/ArtCraft/g, 'WordCraft'],
-  [/khiankrub/g, 'docs'],
-  [/X-Khiankrub-/g, 'X-Docs-'],  // header ของบริการเชื่อม Drive ของฟอร์ก (เว็บนี้ไม่ใช้)
-  [/khitkrub/g, 'sheets'],
-  [/phutkrub/g, 'slides'],
-  [/kruboffice/g, 'apps'],
+  [/https?:\/\/(www\.)?getartcraft\.com[A-Za-z0-9._\/-]*/g, 'https://example.com/'],
+  [/https?:\/\/discord\.gg\/[A-Za-z0-9]+/g, ''],
+  [/Copyright \(c\) 2026 ArtCraft Team and the WordCraft contributors/g, 'Copyright (c) 2026 the WordCraft contributors'],
+  [/ \(TanotPDF( build)?\)/g, ''],
+  [/; it is missing\. Rebuild with E:\\\\TanotPDF\\\\build-wordcraft\.ps1/g, '; it is missing'],
+  [/TanotPDF/g, 'this build'],
+  [/^WordCraft User$/g, 'User'],
+  // ชื่อโปรแกรม: ทั้งข้อความ = ชื่อโปรแกรม · ต้นประโยค = "This app" · กลางประโยค = "this app"
+  [/^WordCraft$/g, 'Word processor'],
+  [/the (\w+ )?WordCraft contributors/g, 'the $1\u0001 contributors'],
+  [/(^|[.!?:]\s+|\\n)WordCraft(?![\w-])/g, '$1This app'],
+  [/(?<![\w-])WordCraft(?![\w-])/g, 'this app'],
+  [/: This app shows/g, ': this app shows'],
+  [/(this|an) offline build of this app/g, '$1 offline build'],
+  [/\u0001/g, 'WordCraft'],
+  [/Join the ArtCraft Discord…/g, 'Community…'],
+  [/the ArtCraft (team|community)/gi, 'the community'],
+  [/ArtCraft/g, 'Craft'],
+];
+const THAI = [
+  [/^(This app|Word processor)$/g, 'โปรแกรมเอกสาร'],
+  [/\b[Tt]his app\b/g, 'โปรแกรมนี้'],
+  [/โปรแกรมนี้ (?=[ก-๙])/g, 'โปรแกรมนี้'],
+  [/(ใน|ของ|ที่|ตั้ง|เปิด|เลือก|ตอนนี้) โปรแกรมนี้/g, '$1โปรแกรมนี้'],
 ];
 
-function protect(s) {
+const fix = (text, rules = RULES) => {
+  let s = text;
   KEEP.forEach((k, i) => { s = s.split(k).join(`\u0000${i}\u0000`); });
-  return s;
-}
-function unprotect(s) {
+  for (const [re, to] of rules) s = s.replace(re, to);
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => KEEP[+i]);
-}
-function fix(text) {
-  let s = protect(text);
-  for (const [re, to] of RULES) s = s.replace(re, to);
-  return unprotect(s);
-}
-
-// string literal ของ Rust: "..." (มี escape) และ r"..." / r#"..."# — ข้ามคอมเมนต์ // และ /* */ และ char literal
-// ชื่อไฟล์ใน include_bytes!/include_str! ห้ามเปลี่ยน (ไฟล์จริงยังชื่อเดิม — build.sh แทนเนื้อภาพแล้ว)
-const isPath = (t) => /^[\w./-]+\.(png|svg|ico|ttf|otf|woff2?|json|tsv|txt|md)$/i.test(t);
+};
+// ชื่อไฟล์ใน include_bytes!/include_str! ห้ามเปลี่ยน
+const isPath = (t) => /^[\w./-]+\.(png|svg|ico|ttf|otf|woff2?|json|tsv|txt|md|yml|rs|docx)$/i.test(t);
 const fixLit = (t) => (isPath(t) ? t : fix(t));
 function fixRust(src) {
   let out = '';
@@ -112,6 +81,12 @@ function fixRust(src) {
   }
   return out;
 }
+// context ⇥ อังกฤษ ⇥ คำแปล — คอลัมน์คำแปลใช้ชื่อไทยแทน
+const fixTsv = (src) => src.split('\n').map((l) => {
+  if (l.startsWith('#')) return l;
+  const c = l.split('\t');
+  return c.map((t, i) => (i === 2 ? fix(fix(t), THAI) : fix(t))).join('\t');
+}).join('\n');
 
 function walk(dir, f) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -120,18 +95,17 @@ function walk(dir, f) {
   }
 }
 let changed = 0;
-const dirs = fs.readdirSync(path.join(root, 'crates')).map((d) => path.join(root, 'crates', d, 'src'));
+const crates = path.join(root, 'crates');
+const dirs = fs.readdirSync(crates).flatMap((d) => ['src', 'locales'].map((s) => path.join(crates, d, s)));
 dirs.push(path.join(root, 'apps', 'wordcraft-web', 'src'));
+if (i18n) dirs.push(path.join(i18n, 'locales'));
 for (const d of dirs) {
   if (!fs.existsSync(d)) continue;
   walk(d, (p) => {
     const ext = path.extname(p);
-    if (!['.rs', '.tsv', '.json'].includes(ext)) return;
+    if (ext !== '.rs' && ext !== '.tsv') return;
     const src = fs.readFileSync(p, 'utf8');
-    // .tsv: แก้ทีละคอลัมน์ (กฎ ^…$ = ทั้งช่อง เช่นคีย์ "KhianKrub" → "Word processor" ตรงกับ tl!("KhianKrub") ในโค้ด)
-    const out = ext === '.rs' ? fixRust(src)
-      : ext === '.tsv' ? src.split('\n').map((l) => l.split('\t').map(fix).join('\t')).join('\n')
-      : fixRust(src); // .json: ข้อความอยู่ใน "…" เหมือน literal
+    const out = ext === '.rs' ? fixRust(src) : fixTsv(src);
     if (out !== src) { fs.writeFileSync(p, out); changed++; }
   });
 }

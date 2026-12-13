@@ -14,15 +14,13 @@
    - canvas: id ของ canvas ที่แอปหา (CADCraft = 'cadcraft_canvas'; ไม่ใส่ = prefix)
    - prefs:false = ไม่เขียนธีม/ภาษาลงค่าที่แอปบันทึกเองตอนเริ่ม · liveTheme:true = ตั้งธีมผ่าน window.<prefix>.execute('ui.theme')
      ตอนพร้อมและทุกครั้งที่เว็บสลับสว่าง/มืด (craft-web-api ของแอป — ไม่มี API = เมินเงียบๆ)
-   - liveLang:true = ตั้งภาษาเมนูผ่าน window.<prefix>.execute('ui.language', {lang:'th'|'en'}) ตอนพร้อมและทุกครั้งที่เว็บสลับภาษา
+   - liveLang:true = ตั้งภาษาเมนูผ่าน window.<prefix>.execute('ui.language', {lang, value:'th'|'en'}) ตอนพร้อมและทุกครั้งที่เว็บสลับภาษา
+     (CADCraft อ่าน lang/theme · WordCraft อ่าน value — ส่งทั้งสองชื่อ)
    - mimes: {'.ext': mime} ของไฟล์ที่แอปบันทึก/ส่งออก (ไม่ตรง = mime)
    - recent:true = "ล่าสุด" 10 ไฟล์ต่อแอปใน IndexedDB tanot-craft-recent (เฉพาะเครื่องนี้, ภาพย่อจาก window.<prefix>.screenshot)
    - xfer: {href, from} = ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ (คำสั่ง export ของแอป) ไป href แล้วเปลี่ยนหน้า ·
      เปิดหน้านี้ด้วย ?from=<from> = รับไฟล์ที่ส่งมาเปิดในแอปตอนแอปพร้อม (มือถือ/จอเล็กไม่โหลดแอปเอง — รอผู้ใช้กดเปิดต่อ)
-   - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ
-   - prefsKey: คีย์ localStorage ที่แอปเก็บค่าของตัวเอง (ไม่ใส่ = prefix; โปรแกรมเอกสาร = 'wordcraft.ui') — craft-frame เขียนธีม/ภาษาลงคีย์นี้
-   - docFonts:true = ไฟล์ฟอนต์เอกสารข้างแอป (manifest libs[lib].docFonts.files — ไม่อยู่ใน wasm เพราะใบอนุญาตต่างกัน)
-     โหลด + ตรวจ sha256 พร้อม wasm แล้วส่งไปกับ craft:boot (craft-frame ใส่ window.__craftDocFonts ให้แอปอ่านตอนเริ่ม) · โหลดไม่ได้ = error */
+   - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -170,18 +168,6 @@
     return Promise.race([probe, late]).catch(function () { return false; });
   }
 
-  /* ฟอนต์เอกสารข้างแอป (manifest libs[lib].docFonts.files) — ชื่อไฟล์ .ttf/.otf ที่อยู่ใน files ของ lib เท่านั้น */
-  function fontFiles(L) {
-    var list = L && L.docFonts && Array.isArray(L.docFonts.files) ? L.docFonts.files : [];
-    return list.filter(function (f) { return typeof f === 'string' && /^[A-Za-z0-9._-]+\.(ttf|otf)$/.test(f) && L.files && L.files[f]; });
-  }
-  function loadFonts(lib) {
-    var C = G.TanotCraft;
-    return C.manifest().then(function (m) {
-      return Promise.all(fontFiles(libOf(m, lib)).map(function (f) { return C.fetchFile(lib, f); }));
-    });
-  }
-
   function create(o) {
     var C = G.TanotCraft;
     var frame = o.frame;
@@ -204,7 +190,7 @@
     function pushTheme() {
       var a = o.liveTheme && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.theme', { theme: isDark() ? 'dark' : 'light' })).catch(function () {}); } catch (e) {}
+      try { Promise.resolve(a.execute('ui.theme', { theme: isDark() ? 'dark' : 'light', value: isDark() ? 'dark' : 'light' })).catch(function () {}); } catch (e) {}
     }
     if (o.liveTheme && G.OmeTheme && typeof G.OmeTheme.onChange === 'function') G.OmeTheme.onChange(pushTheme);
     function webLang() {
@@ -213,7 +199,7 @@
     function pushLang() {
       var a = o.liveLang && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.language', { lang: webLang() })).catch(function () {}); } catch (e) {}
+      try { Promise.resolve(a.execute('ui.language', { lang: webLang(), value: webLang() })).catch(function () {}); } catch (e) {}
     }
     if (o.liveLang && G.OME_LANG && typeof G.OME_LANG.onChange === 'function') G.OME_LANG.onChange(pushLang);
     /* ภาพย่อของไฟล์ล่าสุด: ขอภาพจอจากแอป (ไม่มี screenshot() = ไม่มีภาพย่อ) */
@@ -271,12 +257,6 @@
       } else if (d.type === prefix + ':dirty') {
         dirty = !!d.dirty;
         emit('dirty', { dirty: dirty });
-      } else if (d.type === prefix + ':result') {
-        var w = waiting[d.rid];
-        if (!w) return;
-        delete waiting[d.rid];
-        if (d.ok) { try { w.resolve(JSON.parse(d.value)); } catch (e) { w.reject(e); } }
-        else { var err = new Error('command'); err.code = 'failed'; w.reject(err); }
       } else if (d.type === prefix + ':failed') {
         // d.error เป็นข้อความเทคนิคของแอป (เช่นไม่มี WebGL) — ไม่ลง log ทั้งก้อน เก็บแค่รหัส
         fail(C ? C.CraftError('unsupported', o.lib, '') : new Error('failed'), 'app-failed');
@@ -314,9 +294,8 @@
       });
     }
 
-    /* คำสั่งของแอปผ่าน bridge (<prefix>:command → <prefix>:result) — เฉพาะแอปที่ runner ยอมรับ (word-pro: document.text,
-       document.selection, edit.paste {text}) · reject .code = 'unavailable' (ยังไม่พร้อม) | 'failed' | 'timeout' */
-    var waiting = {}, nextRid = 1;
+    /* คำสั่งของแอปจากเครื่องมือของหน้า (word-pro-tools: document.text, document.selection, edit.paste {text}) ผ่าน craft-web-api
+       → ผลของคำสั่ง · reject .code = 'unavailable' (ยังไม่พร้อม) | 'failed' | 'timeout' */
     /* แท็บที่ถูกซ่อน = เบราว์เซอร์หยุด requestAnimationFrame แอปไม่รันคำสั่ง → รอให้กลับมาเห็นก่อนส่ง
        (ส่งเลย = หมดเวลา แล้วแอปรันทีหลัง: ผู้ใช้กดซ้ำได้ข้อความซ้ำ) */
     function whenVisible() {
@@ -329,18 +308,11 @@
       });
     }
     function hostCommand(id, text) {
-      if (!ready) { var u = new Error('command'); u.code = 'unavailable'; return Promise.reject(u); }
-      var rid = nextRid++;
+      var err = function (code) { var e = new Error('command'); e.code = code; return e; };
+      if (!ready || !appApi()) return Promise.reject(err('unavailable'));
       return whenVisible().then(function () { return new Promise(function (resolve, reject) {
-        waiting[rid] = { resolve: resolve, reject: reject };
-        var msg = { type: prefix + ':command', rid: rid, id: id };
-        if (text != null) msg.text = String(text);
-        post(msg);
-        setTimeout(function () {
-          if (!waiting[rid]) return;
-          delete waiting[rid];
-          var t = new Error('command'); t.code = 'timeout'; reject(t);
-        }, 15000);
+        setTimeout(function () { reject(err('timeout')); }, 15000);
+        Promise.resolve(appApi().execute(id, text == null ? {} : { text: String(text) })).then(resolve, function () { reject(err('failed')); });
       }); });
     }
 
@@ -363,13 +335,12 @@
       Promise.all([
         C.fetchFile(o.lib, o.glue),
         loadWasm(o.lib, o.wasm, function (got, total) { if (!started) emit('progress', { got: got, total: total }); }),
-        loadFrame(),
-        o.docFonts ? loadFonts(o.lib) : []
+        loadFrame()
       ]).then(function (r) {
         started = true;
         set('starting');
         var lang = webLang();
-        post({ type: 'craft:boot', glue: r[0], wasm: r[1], fonts: r[3], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false, prefsKey: o.prefsKey || '' }, [r[0], r[1]].concat(r[3]));
+        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false }, [r[0], r[1]]);
       }).catch(function (err) { fail(err, 'load'); });
     }
 
@@ -401,13 +372,13 @@
   }
 
   /* ขนาดดาวน์โหลดของแอปจาก manifest (ไบต์ดิบของ glue + wasm) — สำหรับป้ายบนหน้า */
-  function sizeOf(lib, files, docFonts) {
+  function sizeOf(lib, files) {
     var C = G.TanotCraft;
     if (!C) return Promise.resolve(0);
     return C.manifest().then(function (m) {
       var L = libOf(m, lib), W = L && L.wasm;
       var n = 0;
-      (files || []).concat(docFonts ? fontFiles(L) : []).forEach(function (f) {
+      (files || []).forEach(function (f) {
         if (W && W.parts && W.parts.length && /\.wasm$/.test(f)) n += W.bytes || 0;
         else if (L && L.files && L.files[f]) n += L.files[f].bytes || 0;
       });
@@ -464,7 +435,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, prefs: cfg.prefs, prefsKey: cfg.prefsKey, docFonts: cfg.docFonts, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, prefs: cfg.prefs, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -638,7 +609,7 @@
       // มีลิงก์หน้าแบบง่าย = ปุ่มเปิดต่อบอกขนาดในตัว
       if (simple) live($('craGo'), function () { return phone && total ? T('goFull', { mb: mb(total) }) : T('go'); });
     }
-    sizeOf(cfg.lib, [cfg.glue, cfg.wasm], cfg.docFonts).then(function (n) {
+    sizeOf(cfg.lib, [cfg.glue, cfg.wasm]).then(function (n) {
       total = n;
       if (shown === 'gate') gateText();
     });

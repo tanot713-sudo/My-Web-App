@@ -1,7 +1,7 @@
 /* word-pro-tools.js — เครื่องมือเสียง/AI ของโปรแกรมเอกสาร (word-pro.html) ที่ตัวแอปไม่มีบนเว็บ — window.TanotWordTools
-   ปุ่มอยู่ในริบบอนของแอปเอง (ตรวจทาน › เสียงพูด — patch 0005: `ui.host.<tool>` → postMessage `wordcraft:tool {id}`)
-   หน้านี้ทำงานแล้วอ่าน/แทรกข้อความในเอกสารผ่าน bridge ของ craft-app.js (app.command):
-     document.text / document.selection → ข้อความ · edit.paste {text} → แทรกที่เคอร์เซอร์ (patch 0004 ของ tools/wasm/wordcraft-app)
+   ปุ่มอยู่ในริบบอนของแอปเอง (ตรวจทาน › เสียงพูด: `ui.host.<tool>` → postMessage `wordcraft:tool {id}`)
+   หน้านี้ทำงานแล้วอ่าน/แทรกข้อความในเอกสารผ่านคำสั่งของแอปใน craft-app.js (app.command):
+     document.text / document.selection → ข้อความ · edit.paste {text} → แทรกที่เคอร์เซอร์
    ไม่มีตัวสังเคราะห์/ถอดเสียง/prompt ของตัวเอง — ใช้ของเดิมของเว็บทั้งหมด:
      อ่านออกเสียง  = window.TanotSpeak (ai-chat-widget.js: เสียง Jori/Riko + tts-normalize.js + คำอ่านของฉัน; iOS ใช้เสียงระบบ)
      พูดเป็นข้อความ / ถอดเสียงประชุม = TanotMedia.decode16k → คลาวด์ TanotAsrCloud.transcribe (pages.dev) หรือ TanotMedia.transcribeLocalDetailed
@@ -72,7 +72,7 @@
       return app.command('document.text').then(function (d) { return d && typeof d.text === 'string' ? d.text.trim() : ''; });
     });
   }
-  /* แอปรับข้อความต่อครั้ง ≤ 200,000 ไบต์ (patch 0004 MAX_HOST_TEXT; เกิน = ไม่ตอบ) — ไทย 1 ตัว = 3 ไบต์ → ตัดท่อน ≤ 60,000 ตัวที่ขึ้นบรรทัด */
+  /* แอปรับข้อความต่อครั้ง ≤ 200,000 ไบต์ (ก้อนเล็ก = แอปไม่ค้างจนหมดเวลา) — ไทย 1 ตัว = 3 ไบต์ → ตัดท่อน ≤ 60,000 ตัวที่ขึ้นบรรทัด */
   var PASTE_MAX = 60000;
   function pieces(text) {
     var out = [];

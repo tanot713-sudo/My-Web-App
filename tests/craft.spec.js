@@ -193,7 +193,7 @@ test.describe('sw.js — แคชแยกของ vendor/craft', () => {
     expect(fc.store.get(CRAFT).size).toBe(1);
   });
 
-  test('fetch: ไฟล์ไลบรารี cache-first ใน tanot-craft-v1 (ไม่ลงแคชหลัก) · cache:reload ไปเครือข่ายแล้วเขียนทับ · manifest ใช้แคชหลัก', async () => {
+  test('fetch: ไฟล์ไลบรารี cache-first ใน tanot-craft-v1 (ไม่ลงแคชหลัก) · cache:reload ไปเครือข่ายแล้วเขียนทับ · manifest network-first', async () => {
     const fc = fakeCaches();
     let n = 0;
     const sw = loadSw(fc.api, () => res('net' + (++n)));
@@ -209,9 +209,12 @@ test.describe('sw.js — แคชแยกของ vendor/craft', () => {
     const sw2 = loadSw(fc.api, () => res('x', { ok: false, status: 404 }));
     await sw2.get(SCOPE + 'vendor/craft/x-1/missing.wasm');
     expect(fc.store.get(CRAFT).has(SCOPE + 'vendor/craft/x-1/missing.wasm')).toBe(false);
-    // manifest.json → ทาง cache-first ปกติ (แคชหลัก)
-    await sw.get(SCOPE + 'vendor/craft/manifest.json');
-    expect(fc.store.get(CRAFT).has(SCOPE + 'vendor/craft/manifest.json')).toBe(false);
+    // manifest.json → network-first: แคชหลักมีฉบับเก่าก็ต้องได้ฉบับใหม่ (หน้าใหม่ + manifest เก่า = "ไม่พบไฟล์ของเครื่องมือนี้") · ออฟไลน์ = ฉบับในแคช
+    const man = SCOPE + 'vendor/craft/manifest.json';
+    const fc2 = fakeCaches({ [CUR]: [[man, res('old')]] });
+    expect((await loadSw(fc2.api, () => res('new')).get(man)).body).toBe('new');
+    expect(fc2.store.has(CRAFT)).toBe(false);
+    expect((await loadSw(fc2.api).get(man)).body).toMatch(/^(old|new)$/);
   });
 });
 

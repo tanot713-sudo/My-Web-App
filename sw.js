@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v761';
+const CACHE = 'ome-v763';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -30,7 +30,8 @@ const PADDLE_CACHE = 'tanot-paddle-models';
 /* ไลบรารี wasm ตระกูล *Craft (vendor/craft/<lib>-<รุ่น>/ — ดู CLAUDE.md "ไลบรารี wasm ตระกูล *Craft") — cache-first ในแคชแยกนี้
    ไม่อยู่ใน PRECACHE และไม่ถูกล้างตอน bump CACHE (ไฟล์ละหลาย MB ไม่ต้องโหลดใหม่ทุก deploy) · path มีรุ่นในชื่อโฟลเดอร์และห้ามเปลี่ยนเนื้อไฟล์
    (repo-guards) → รุ่นใหม่ = URL ใหม่ · activate ลบรายการที่ไม่อยู่ใน manifest ปัจจุบันแล้ว (รุ่นเก่า) · craft-loader.js ตรวจ sha256 ทุกครั้ง
-   ไม่ตรง → ขอใหม่ด้วย cache:'reload' ซึ่งที่นี่ไปเครือข่ายแล้วเขียนทับ · manifest.json เองอยู่ใน PRECACHE (เปลี่ยนพร้อมโค้ดทุก deploy) */
+   ไม่ตรง → ขอใหม่ด้วย cache:'reload' ซึ่งที่นี่ไปเครือข่ายแล้วเขียนทับ · manifest.json เอง network-first (มีใน PRECACHE ไว้ใช้ออฟไลน์)
+   — HTML มาสดจากเครือข่ายเสมอ ถ้า manifest ยังเป็นของแคชเก่า เปิดครั้งแรกหลัง deploy จะขึ้น "ไม่พบไฟล์ของเครื่องมือนี้" */
 const CRAFT_CACHE = 'tanot-craft-v1';
 const CRAFT_DIR = '/vendor/craft/';
 const CRAFT_MANIFEST = './vendor/craft/manifest.json';
@@ -536,7 +537,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // vendor/craft/<lib>-<รุ่น>/* → CRAFT_CACHE (manifest.json อยู่ใน PRECACHE ใช้ทาง cache-first ปกติด้านล่าง)
+  // vendor/craft/<lib>-<รุ่น>/* → CRAFT_CACHE (manifest.json ใช้ทาง network-first เดียวกับ HTML ด้านล่าง)
   if (url.pathname.indexOf(CRAFT_DIR) !== -1 && !url.pathname.endsWith('/manifest.json')) {
     const reload = req.cache === 'reload' || req.cache === 'no-cache';
     e.respondWith(caches.open(CRAFT_CACHE).then((c) => (reload ? Promise.resolve(undefined) : c.match(req)).then((hit) => hit || fetch(req).then((res) => {
@@ -547,7 +548,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // lang-packs/index.json · law-packs/index.json ชี้ไปไฟล์ชุดรุ่นล่าสุด (ชื่อไฟล์มี hash → ไฟล์ชุด cache-first ตอนใช้ ไม่ precache) — ต้องได้ของสดเมื่อออนไลน์ จึงใช้ทางเดียวกับ HTML
-  const isHTML = req.mode === 'navigate' || /\.html$/.test(url.pathname) || url.pathname.endsWith('/') || url.pathname.endsWith('/lang-packs/index.json') || url.pathname.endsWith('/law-packs/index.json');
+  const isHTML = req.mode === 'navigate' || /\.html$/.test(url.pathname) || url.pathname.endsWith('/') || url.pathname.endsWith('/lang-packs/index.json') || url.pathname.endsWith('/law-packs/index.json') || url.pathname.endsWith(CRAFT_DIR + 'manifest.json');
   if (isHTML) {
     // network-first: ออนไลน์ได้ของสด ออฟไลน์ fallback แคช
     e.respondWith(
