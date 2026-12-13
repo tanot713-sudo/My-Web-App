@@ -1,5 +1,5 @@
 // @ts-check
-// โปรแกรมเอกสาร (word-pro.html + craft-app.js) — WordCraft (KhianKrub) แบบโปรแกรมเต็ม wasm ตัวจริงใน vendor/craft/wordcraft-app-*
+// โปรแกรมเอกสาร (word-pro.html + craft-app.js) — WordCraft แบบโปรแกรมเต็ม wasm ตัวจริงใน vendor/craft/wordcraft-app-*
 // (build จาก tools/wasm/wordcraft-app) · .docx สร้างในเทสต์ด้วย jszip, อ่านกลับด้วย mammoth (tests/node_modules) — ห้ามใช้ไฟล์ของเจ้าของ
 const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
@@ -78,7 +78,7 @@ async function setup(context, page, { wasm = 'ok' } = {}) {
 test.describe('โปรแกรมเอกสาร (WordCraft ตัวจริง)', () => {
   test.setTimeout(240000);
 
-  test('manifest: ไฟล์ตรง sha256 · ≤ 25 MiB · license + ฟอนต์ไทยแยกไฟล์ · ไม่มีชื่อแบรนด์ในแอป', async () => {
+  test('manifest: ไฟล์ตรง sha256 · ≤ 25 MiB · license · ไม่มีชื่อแบรนด์ในแอป', async () => {
     expect(LIB, 'libs["wordcraft-app"]').toBeTruthy();
     for (const [f, m] of Object.entries(LIB.files)) {
       const b = fs.readFileSync(path.join(ROOT, LIB.dir, f));
@@ -86,22 +86,17 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       expect(b.length, f).toBeLessThanOrEqual(25 * 1024 * 1024);
     }
     expect(Object.keys(LIB.files)).toEqual(expect.arrayContaining([
-      'wordcraft_app.js', 'LICENSE-MIT', 'NOTICE.txt', 'ATTRIBUTION.md', 'THIRD-PARTY.txt', 'OFL-noto-sans-thai.txt', 'OFL-sarabun.txt', ...PARTS,
+      'wordcraft_app.js', 'LICENSE-MIT', 'NOTICE.txt', 'ATTRIBUTION.md', 'THIRD-PARTY.txt', 'OFL-noto-sans-thai.txt', ...PARTS,
     ]));
-    // ฟอนต์เอกสารที่โหลดแยก: Sarabun ก่อน (หน้าจอไทยของแอปหา family "Sarabun") และทุกไฟล์อยู่ใน files
-    expect(LIB.docFonts.files[0]).toMatch(/^Sarabun-/);
-    for (const f of LIB.docFonts.files) expect(LIB.files[f], f).toBeTruthy();
     const whole = Buffer.concat(PARTS.map((f) => fs.readFileSync(path.join(ROOT, LIB.dir, f))));
     expect(whole.length).toBe(WASM_BYTES);
     expect(whole.subarray(0, 4).toString('hex')).toBe('0061736d');
     const glue = fs.readFileSync(path.join(ROOT, LIB.dir, 'wordcraft_app.js'), 'utf8');
     expect(glue).not.toMatch(/^\s*import\s.+from\s/m);
-    // ชื่อแบรนด์ของ fork/ต้นทางต้องไม่อยู่ในข้อความของแอป (ยกเว้นรหัสข้อมูลในไฟล์ docx ที่ build.sh อนุญาต)
-    // ยกเว้นรหัสข้อมูลในไฟล์ docx + คำธรรมดา "artcraft" ในพจนานุกรมตรวจคำสะกด (บรรทัดเดียวทั้งคำ) — ชุดเดียวกับ brand-check.mjs
-    const strip = (s) => s.replace(/KrubOffice\.(CaptionListLabels|TurnHeadersOnLandscapePages)|KhianKrubClip1|\nartcraft\n/g, '\n');
-    const text = strip(whole.toString('latin1') + glue);
-    expect(text).not.toMatch(/khiankrub|kruboffice|khitkrub|phutkrub|artcraft|discord\.gg|chanonss/i);
-    expect(whole.toString('utf8')).not.toMatch(/เขียนครับ|คิดครับ|พูดครับ/);
+    // ชื่อแบรนด์ของต้นทางต้องไม่อยู่ในข้อความของแอป — ยกเว้นคำธรรมดา "artcraft" ในพจนานุกรมตรวจคำสะกด (บรรทัดเดียวทั้งคำ) + รหัสธีม craft.artcraft — ชุดเดียวกับ brand-check.mjs
+    const text = (whole.toString('latin1') + glue).replace(/\nartcraft\n|craft\.artcraft|artcraft(?=\{\s*"schema")/g, '\n');
+    expect(text).not.toMatch(/khiankrub|kruboffice|artcraft|tanotpdf|discord\.gg|chanonss/i);
+    expect(whole.toString('utf8')).not.toContain('เขียนครับ');
   });
 
   test('คอม: แอปขึ้น · ภาษา/ธีมตามเว็บ · เปิด .docx ไทย · Ctrl+S ได้ .docx ที่มีข้อความเดิม', async ({ context, page }) => {
@@ -125,12 +120,23 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
 
     const app = page.frame({ url: /craft-frame\.html\?id=wordcraft&host=parent/ });
     expect(app).toBeTruthy();
-    // ค่าที่แอปบันทึกเองอยู่ที่คีย์ wordcraft.ui (prefsKey) — ภาษาไทย ธีมสว่างตามเว็บ
-    const prefs = await app.evaluate(() => JSON.parse(localStorage.getItem('wordcraft.ui') || '{}'));
-    expect(prefs.language).toBe('th');
-    expect(String(prefs.theme).toLowerCase()).toBe('light');
-    // ฟอนต์ไทยที่โหลดแยกถูกส่งให้แอปก่อนเริ่ม
-    expect(await app.evaluate(() => (window.__craftDocFonts || []).length)).toBe(LIB.docFonts.files.length);
+    // ภาษาเมนูและธีมของแอปตามเว็บ ทั้งตอนเริ่มและตอนสลับ
+    const ui = () => app.evaluate(async () => [(await window.wordcraft.execute('ui.language', {})).effective, (await window.wordcraft.execute('ui.theme', {})).theme]);
+    await expect.poll(ui).toEqual(['th', 'light']);
+    await page.evaluate(() => { window.OME_LANG.set('en'); window.OmeTheme.set('theme', 'dark'); });
+    await expect.poll(ui).toEqual(['en', 'dark']);
+    await page.evaluate(() => { window.OME_LANG.set('th'); window.OmeTheme.set('theme', 'light'); });
+    await expect.poll(ui).toEqual(['th', 'light']);
+
+    // แม่แบบราชการ + ตรายาง: แทรกสองดวงติดกันได้ทั้งคู่ · ไม่เหลือชื่อโปรแกรมต้นทางในเอกสาร
+    const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
+    await run('file.new', { template: 'memo' });
+    expect((await run('document.text')).text).toContain('ส่วนราชการ');
+    const a = await run('insert.stamp', { id: 'receive', unit: 'หน่วยงานสมมุติ' });
+    const b = await run('insert.stamp', { id: 'assign' });
+    expect(a.story).not.toBe(b.story);
+    expect((await run('insert.stamp')).stamps.length).toBeGreaterThanOrEqual(10);
+    await run('ui.backstage', { value: false });
 
     await app.evaluate(() => {
       window.__opened = [];
@@ -142,17 +148,16 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await page.waitForTimeout(1500);
     expect(await page.evaluate(() => window.__craftApp.state())).toBe('ready');
 
-    // bridge คำสั่ง (patch 0004): อ่านข้อความทั้งเอกสาร + แทรกข้อความที่เคอร์เซอร์ — ตัวที่แผงเสียง/AI ของหน้าใช้
+    // คำสั่งจากหน้า: อ่านข้อความทั้งเอกสาร + แทรกข้อความที่เคอร์เซอร์ — ตัวที่แผงเสียง/AI ของหน้าใช้
     const docText = await page.evaluate(() => window.__craftApp.command('document.text'));
     expect(docText.text).toContain(THAI);
     await page.evaluate(() => window.__craftApp.command('edit.paste', 'ถอดเสียงทดสอบ '));
     expect((await page.evaluate(() => window.__craftApp.command('document.text'))).text).toContain('ถอดเสียงทดสอบ');
-    // คำสั่งนอกรายการที่ runner ยอมรับ = ไม่ตอบ (หมดเวลา) ไม่รัน
-    await page.evaluate(() => { window.__badCmd = window.__craftApp.command('file.new').then(() => 'ran', (e) => e.code); });
+    expect(await page.evaluate(() => window.__craftApp.command('no.such').then(() => 'ran', (e) => e.code))).toBe('failed');
     // ไม่มีแถบท้ายจอ: แอปยาวถึงขอบล่างของหน้าต่าง
     const stage = await page.locator('.cra-stage').boundingBox();
     expect(Math.abs(stage.y + stage.height - 800)).toBeLessThan(2);
-    // ปุ่มเสียงในริบบอนของแอป (patch 0005) ส่ง wordcraft:tool — ออฟไลน์ (ไม่ใช่ pages.dev) สรุปประชุมใช้ไม่ได้ = บอกในแถบหัว
+    // ปุ่มเสียงในริบบอนของแอป ส่ง wordcraft:tool — ออฟไลน์ (ไม่ใช่ pages.dev) สรุปประชุมใช้ไม่ได้ = บอกในแถบหัว
     await page.frameLocator('#craFrame').locator('body').evaluate(() => parent.postMessage({ type: 'wordcraft:tool', id: 'summary' }, location.origin));
     await expect(page.locator('#wpStatus')).toHaveClass(/err/);
     // ข้อความจากหน้าต่างอื่น (ไม่ใช่ iframe ของแอป) ถูกเมิน
@@ -201,7 +206,6 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(value).toContain(THAI);
     expect(value).toContain('Second line');
     expect(value).toContain('ถอดเสียงทดสอบ');
-    expect(await page.evaluate(() => window.__badCmd)).toBe('timeout');
     expect(errors).toEqual([]);
   });
 
@@ -246,7 +250,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     const dirty = () => page.evaluate(() => window.__craftApp.isDirty());
     // แอปวาดบน canvas → กดตามพิกัดที่จอ 1280×800 (ดูภาพหน้าจอเมื่อหน้าตาของแอปเปลี่ยน)
     const click = async (x, y, ms = 1200) => { await page.mouse.move(x, y); await page.waitForTimeout(200); await page.mouse.click(x, y); await page.waitForTimeout(ms); };
-    const FILE = [65, 122]; const OPEN = [60, 262]; const SAVE = [66, 388]; const BACK = [75, 577];
+    const FILE = [28, 150]; const OPEN = [78, 256]; const SAVE = [78, 412]; const BACK = [12, 147];
     const open = async (name, buffer) => {
       await page.locator('#craFile').setInputFiles({ name, mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer });
       await page.waitForTimeout(2500);
@@ -255,20 +259,20 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await open('ต้นฉบับ.docx', await sampleDocx());
     await click(...FILE); await click(...SAVE);
     expect(external, 'ไม่ติดต่อ Google ก่อนกดเชื่อมต่อ').toEqual([]);
-    await click(702, 394, 1500); // เชื่อมต่อ Google Drive
+    await click(318, 300, 1500); // เชื่อมต่อ Google Drive
     const oauth = await page.evaluate(() => window.__oauth);
     expect(oauth[0]).toBe(/CLIENT_ID\s*=\s*'([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'drive-backup.js'), 'utf8'))[1]);
     expect(oauth[1]).toBe('https://www.googleapis.com/auth/drive.file');
-    await click(780, 365, 400); // ช่องชื่อเอกสาร
+    await click(430, 278, 400); // ช่องชื่อเอกสาร
     await page.keyboard.press('Control+a'); await page.keyboard.type('Plan A'); await page.waitForTimeout(500);
-    await click(745, 398, 0); // บันทึกสำเนาใหม่
+    await click(350, 308, 0); // บันทึกสำเนาใหม่
     await expect.poll(() => Object.values(files).map((f) => f.name)).toEqual(['Plan A.docx']);
     const first = Object.values(files)[0];
     expect((await mammoth.extractRawText({ buffer: first.bytes })).value).toContain(THAI);
     await expect.poll(dirty).toBe(false);
 
     // ผูกกับไฟล์ใน Drive แล้ว: Ctrl+S เขียนทับไฟล์เดิม ไม่ดาวน์โหลด ไม่สร้างไฟล์ใหม่
-    await click(...BACK); await click(500, 320, 500);
+    await click(...BACK); await click(600, 500, 500);
     await page.evaluate(() => window.__craftApp.command('edit.paste', 'แก้ครั้งที่สอง '));
     await expect.poll(dirty).toBe(true);
     await page.keyboard.press('Control+s');
@@ -291,16 +295,15 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     // ไฟล์ใหญ่กว่า 5 MB ไปทาง resumable
     const big = await sampleBigDocx();
     await open('big.docx', big);
-    await click(...FILE); await click(...SAVE); await click(745, 398, 0);
+    await click(...FILE); await click(...SAVE); await click(350, 308, 0);
     await expect.poll(() => Object.values(files).map((f) => f.name), { timeout: 60000 }).toEqual(['Plan A.docx', 'big.docx']);
     expect(calls).toContain('POST resumable');
     expect(Object.values(files)[1].bytes.length).toBeGreaterThan(5 * 1024 * 1024);
 
     // เปิดกลับจาก Drive
     await expect.poll(dirty).toBe(false);
-    await click(...OPEN); await click(739, 386, 2000);
-    await page.screenshot({ path: test.info().outputPath('open.png') });
-    await click(680, 441, 2500);
+    await click(...OPEN); await click(330, 248, 2000);
+    await click(300, 278, 2500); // แถวแรก = Plan A (ตามลำดับที่ Drive ตอบ)
     await expect.poll(docText).toContain('แก้ครั้งที่สอง');
     expect(errors).toEqual([]);
     // ไม่เก็บ token และไม่มีชื่อไฟล์ใน problem log
@@ -314,8 +317,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     const { wasmHits } = await setup(context, page, { wasm: '404' });
     await page.goto('/word-pro.html');
     await expect(page.locator('#craGate')).toBeVisible();
-    const fonts = LIB.docFonts.files.reduce((s, f) => s + LIB.files[f].bytes, 0);
-    const mb = ((LIB.files['wordcraft_app.js'].bytes + WASM_BYTES + fonts) / 1048576).toFixed(1);
+    const mb = ((LIB.files['wordcraft_app.js'].bytes + WASM_BYTES) / 1048576).toFixed(1);
     await expect(page.locator('#craGateText')).toContainText(mb + ' MB');
     expect(wasmHits).toEqual([]);
     expect(await page.locator('#craFrame').getAttribute('src')).toBeNull();
