@@ -53,6 +53,8 @@ html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-
 /* เต็มจอบน iPhone: ซ่อนแถบเมนูของเว็บ เหลือแถบหัวของหน้านี้ไว้กดออก */
 html.cra-max .ome-nav{display:none}
 html.cra-max .page{padding-top:env(safe-area-inset-top)}
+/* แป้นพิมพ์ขึ้น: แอปได้ทั้งจอที่เหลือ (แถบหัวยังอยู่เมื่อมีปุ่มหยุดของเครื่องมือเสียง) */
+html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){display:none}
 /* ไฟล์ล่าสุด (dialog) */
 .cra-recent-list{margin:0;padding:0;list-style:none}
 .cra-rec{display:flex;align-items:center;gap:var(--ome-sp-3)}

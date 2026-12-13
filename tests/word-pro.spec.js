@@ -355,14 +355,15 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       await fire('touchEnd', []); await page.waitForTimeout(900);
     };
     const tap = async (px, py) => { await fire('touchStart', [[px, py]]); await page.waitForTimeout(50); await fire('touchEnd', []); await page.waitForTimeout(900); };
-    const view = () => page.screenshot({ clip: { x: 40, y: 290, width: 320, height: 380 } });
+    const view = () => page.screenshot({ clip: { x: 40, y: 250, width: 320, height: 380 } });
 
-    // แตะปุ่มกลุ่มฟอนต์: แผงกางค้างไว้ (คลิกซ้อน = เปิดแล้วปิดทันที) → แตะที่อื่นปิด
-    const under = () => page.screenshot({ clip: { x: 60, y: 250, width: 300, height: 45 } });
+    // แถบปุ่มแถวเดียวล่างจอ: ^ กางริบบอนเต็มค้างไว้ (คลิกซ้อน = เปิดแล้วปิดทันที) → แตะซ้ำปิด
+    const under = () => page.screenshot({ clip: { x: 0, y: 540, width: 393, height: 100 } });
     const closed = await under();
-    await tap(115, 215);
+    await tap(370, 674);
     expect((await under()).equals(closed)).toBe(false);
-    await tap(200, 640);
+    await tap(370, 674);
+    expect((await under()).equals(closed)).toBe(true);
 
     await tap(250, 330);
     expect(await app.evaluate(() => document.activeElement.tagName)).toBe('INPUT'); // ช่องรับข้อความได้ focus = แป้นพิมพ์ขึ้น
@@ -370,11 +371,16 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await expect.poll(async () => (await run('document.text')).text).toContain('ทดสอบแตะ');
     const text = (await run('document.text')).text;
 
-    await drag([[120, 418]], [[290, 418]], 520);
+    await drag([[120, 300]], [[290, 300]], 520);
     const s = await run('document.selection');
     expect(s.anchor).not.toEqual(s.focus);
+    // ตัวหนาในแถบ: แตะครั้งเดียวมีผล และช่องรับข้อความไม่เสีย focus เลย (iOS จะหุบแป้นพิมพ์)
+    await app.evaluate(() => { window.__out = 0; document.addEventListener('focusout', () => { window.__out++; }, true); });
+    await tap(26, 674);
+    expect((await run('document.selection')).format.bold).toBe(true);
+    expect(await app.evaluate(() => window.__out)).toBe(0);
 
-    await tap(200, 640);
+    await tap(200, 600);
     const top = await view();
     await drag([[200, 600]], [[200, 420]]);
     expect((await view()).equals(top)).toBe(false);

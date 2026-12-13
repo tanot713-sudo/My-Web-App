@@ -22,12 +22,22 @@
     function wheel(p, dx, dy, zoom) {
       send('wheel', new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaMode: 0, deltaX: dx, deltaY: dy, ctrlKey: !!zoom, clientX: p.x, clientY: p.y }));
     }
-    function press(p) { hover(p); pointer('pointerdown', p); }
+    // แตะปุ่มในแอปตอนพิมพ์อยู่: แอปย้าย focus ออกจากช่องรับข้อความแล้วคืนให้เองใน ~60 ms — บน iOS แป้นพิมพ์จะหุบและไม่กลับมา
+    // → กันการย้ายไว้ช่วงสั้นๆ แล้วให้แอปวาดใหม่ 1 ครั้ง (ถ้าเลิกรับข้อความจริง เช่นเปิดเมนู แอปจะย้าย focus ตอนนั้น)
+    var held = null, holdTimer = 0;
+    function hold() {
+      var a = document.activeElement;
+      clearTimeout(holdTimer);
+      if (!held && a && a !== canvas && a.tagName === 'INPUT') { held = a; a.blur = canvas.focus = function () {}; }
+      if (held) holdTimer = setTimeout(function () { unhold(); leave(); }, 300);
+    }
+    function unhold() { if (held) { delete held.blur; delete canvas.focus; held = null; } }
+    function press(p) { hold(); hover(p); pointer('pointerdown', p); }
     function release(p) {
       pointer('pointerup', p);
       // iOS เปิดแป้นพิมพ์เฉพาะเมื่อ focus ในตัวรับ touchend จริง — ช่องรับข้อความของแอปได้ focus ไปแล้วตอน pointerdown
       var a = document.activeElement;
-      if (a && a !== canvas && a.tagName === 'INPUT') { a.blur(); a.focus({ preventScroll: true }); }
+      if (!held && a && a !== canvas && a.tagName === 'INPUT') { a.blur(); a.focus({ preventScroll: true }); }
       requestAnimationFrame(function () { if (mode === 'idle') leave(); }); // เอาสถานะชี้ค้างออก
     }
     function pt(t) { return { x: t.clientX, y: t.clientY, id: t.identifier }; }

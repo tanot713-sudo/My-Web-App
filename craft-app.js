@@ -594,6 +594,7 @@
       var fit = function () {
         var kb = vv.scale < 1.05 && G.innerHeight - vv.height > 120;
         document.body.style.height = kb ? Math.round(vv.height) + 'px' : '';
+        rootEl.classList.toggle('cra-kb', kb);
         if (kb) G.scrollTo(0, 0);
       };
       vv.addEventListener('resize', fit);
