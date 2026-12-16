@@ -9,8 +9,59 @@
 (function () {
   'use strict';
   var SLOP = 8, HOLD_MS = 380;
+
+  /* ปุ่มลบของแป้นพิมพ์ iOS: ช่องรับข้อความของแอปเป็น <input> ซ่อนที่ว่างเกือบตลอด (แอปล้างทุกครั้งที่กดปุ่มพิเศษ) และแอปทิ้ง keydown ที่ keyCode 0
+     → iOS ไม่มีอะไรให้ลบ ไม่เกิด event ลบ เอกสารจึงไม่ถูกลบเลย
+     ใส่ตัวอักษรกว้างศูนย์ค้างไว้ในช่อง (แอปอ่าน value แล้วไม่เห็น) แล้วเปลี่ยนทุกคำสั่งลบเป็นปุ่ม Backspace/Delete ธรรมดา 1 ครั้งส่งให้แอป */
+  function iosKeys(canvas) {
+    var PAD = '\u200B\u200B', proto = HTMLInputElement.prototype, seen = 0;
+    var val = Object.getOwnPropertyDescriptor(proto, 'value');
+    function agent(el) { return !!el && el.tagName === 'INPUT' && el.parentNode === canvas.parentNode; }
+    function pad(el) {
+      if (!agent(el) || el.__pad) return;
+      el.__pad = true;
+      Object.defineProperty(el, 'value', {
+        configurable: true,
+        get: function () { return val.get.call(el).replace(/\u200B/g, ''); },
+        set: function (v) {
+          val.set.call(el, PAD + v);
+          if (document.activeElement === el) el.setSelectionRange(PAD.length + v.length, PAD.length + v.length);
+        }
+      });
+      ['selectionStart', 'selectionEnd'].forEach(function (k) {
+        var d = Object.getOwnPropertyDescriptor(proto, k);
+        Object.defineProperty(el, k, { configurable: true, get: function () { var n = d.get.call(el); return n == null ? n : Math.max(0, n - PAD.length); }, set: function (n) { d.set.call(el, n + PAD.length); } });
+      });
+      el.value = el.value;
+    }
+    function tapKey(el, name) {
+      ['keydown', 'keyup'].forEach(function (type) {
+        var ev = new KeyboardEvent(type, { key: name, code: name, bubbles: true, cancelable: true });
+        Object.defineProperty(ev, 'keyCode', { value: name === 'Delete' ? 46 : 8 });
+        el.dispatchEvent(ev);
+      });
+    }
+    window.addEventListener('focusin', function (e) { pad(e.target); }, true);
+    pad(document.activeElement);
+    function key(e) {
+      var name = e.key === 'Delete' || e.key === 'Backspace' ? e.key : e.code === 'Backspace' || e.keyCode === 8 ? 'Backspace' : '';
+      if (!e.isTrusted || !agent(e.target) || !name || e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.stopImmediatePropagation(); // ไม่ preventDefault — iOS ต้องลบในช่องเองได้ ปุ่มที่กดค้างจึงลบต่อเนื่อง
+      if (e.type === 'keydown') { seen = performance.now(); tapKey(e.target, name); }
+    }
+    window.addEventListener('keydown', key, true);
+    window.addEventListener('keyup', key, true);
+    window.addEventListener('beforeinput', function (e) {
+      if (!agent(e.target) || e.isComposing || !/^delete/.test(e.inputType) || e.inputType === 'deleteByCut') return;
+      e.preventDefault();
+      var done = performance.now() - seen < 100; // keydown ของการลบครั้งเดียวกันส่งไปแล้ว
+      seen = 0;
+      if (!done) tapKey(e.target, /Forward$/.test(e.inputType) ? 'Delete' : 'Backspace');
+    }, true);
+  }
   window.TanotCraftTouch = function (canvas) {
     if (!('ontouchstart' in window)) return;
+    if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) iosKeys(canvas);
     var mode = 'idle', first = null, last = null, timer = 0, glide = 0, own = false, axis = '', vel = [0, 0], at = 0, pinch = null;
 
     function send(type, ev) { own = true; try { (type === 'mousemove' ? document : canvas).dispatchEvent(ev); } finally { own = false; } }

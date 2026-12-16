@@ -455,7 +455,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     // ตัวฟังสดใช้ไม่ได้ → อัดแล้วถอด
     await page.evaluate(() => {
       window.__deny = true;
-      navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop() {} }] });
+      navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop() {}, addEventListener() {} }] });
       window.MediaRecorder = class extends EventTarget { start() {} stop() { const e = new Event('dataavailable'); e.data = new Blob(['x']); this.dispatchEvent(e); this.dispatchEvent(new Event('stop')); } };
       window.TanotMedia.decode16k = async () => ({});
       window.TanotMedia.transcribeLocalDetailed = async () => ({ text: 'จากการอัด', segments: [] });
@@ -468,6 +468,95 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toMatch(/สวิตช์|คำท้าย/);
     expect(errors).toEqual([]);
   });
+
+  for (const [name, size, ua] of [
+    ['iPhone', { width: 393, height: 700 }, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'],
+    ['iPad', { width: 1024, height: 768 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],
+  ]) {
+    test(name + ': ปุ่มลบของแป้นพิมพ์ iOS (keyCode 0/229/8) ลบได้ทั้งทีละตัวและส่วนที่ลากเลือก · ตัวฟังสดค้าง = อัดแล้วถอดทีละช่วงต่อเอง', async ({ browser }) => {
+      const context = await browser.newContext({ viewport: size, userAgent: ua, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+      const page = await context.newPage();
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 5 }); // iPad บอกตัวเองว่าเป็น Macintosh
+        if (/Macintosh/.test(navigator.userAgent)) Object.defineProperty(navigator, 'platform', { get: () => 'MacIntel' });
+        window.TANOT_WORD_VOICE = { hungMs: 900, partMin: 100, partMax: 700 };
+        window.__runs = 0;
+        // ตัวฟังของ iOS ที่ค้าง: ได้ 2 คำแล้วไม่ส่ง event ใดอีก แม้สั่งหยุด
+        window.SpeechRecognition = window.webkitSpeechRecognition = class {
+          constructor() { window.__sr = this; window.__runs++; }
+          start() { if (window.__runs === 1) setTimeout(() => { const r = [{ transcript: 'สอง คำ', confidence: 0.9 }]; r.isFinal = false; this.onresult({ results: [r] }); }, 100); }
+          stop() {}
+          abort() {}
+        };
+      });
+      const { errors } = await setup(context, page);
+      await page.goto('/word-pro.html');
+      await page.waitForTimeout(800);
+      if (await page.locator('#craGo').isVisible()) await page.locator('#craGo').tap();
+      await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+      const app = page.frame({ url: /craft-frame/ });
+      const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
+      const text = async () => (await run('document.text')).text.trim();
+      const sel = async () => (await run('document.selection')).text;
+      await run('file.new');
+      await run('ui.backstage', { value: false });
+      await run('edit.paste', { text: 'ABCDEFGHIJ '.repeat(60) + 'จบ' }); // ข้อความมีอยู่แล้ว = ช่องรับข้อความว่าง (iOS ไม่มีอะไรให้ลบ)
+      await page.waitForTimeout(1500);
+
+      const cdp = await context.newCDPSession(page);
+      const fire = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
+      const back = async (code) => {
+        const named = code === 8;
+        const k = { key: named ? 'Backspace' : 'Unidentified', code: named ? 'Backspace' : '', windowsVirtualKeyCode: code };
+        await cdp.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', ...k, commands: ['deleteBackward'] });
+        await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...k });
+        await page.waitForTimeout(400);
+      };
+      const [x, y] = name === 'iPad' ? [500, 420] : [200, 290];
+      await fire('touchStart', [[x, y]]); await page.waitForTimeout(50); await fire('touchEnd', []);
+      await page.waitForTimeout(900);
+      expect(await app.evaluate(() => document.activeElement.tagName)).toBe('INPUT');
+      let n = (await text()).length;
+      for (const code of [0, 229, 8, 0]) { n--; await back(code); await expect.poll(async () => (await text()).length, { message: 'keyCode ' + code }).toBe(n); } // ครั้งละ 1 ตัว ไม่เบิ้ล
+      await page.keyboard.insertText('ไทย'); // พิมพ์ต่อได้ ไม่มีตัวอักษรหลอกหลุดเข้าเอกสาร
+      await expect.poll(text).toContain('ไทย');
+      expect(await text()).not.toMatch(/\u200B/);
+      expect((await text()).length).toBe(n + 3);
+
+      await fire('touchStart', [[x, y]]); await page.waitForTimeout(520);
+      for (let i = 1; i <= 8; i++) { await fire('touchMove', [[x - i * 12, y]]); await page.waitForTimeout(30); }
+      await fire('touchEnd', []); await page.waitForTimeout(900);
+      const picked = await sel();
+      expect(picked.length).toBeGreaterThan(2);
+      n = (await text()).length;
+      await back(0);
+      await expect.poll(async () => (await text()).length).toBe(n - picked.length);
+
+      // เสียง: ค้าง → เริ่มรอบใหม่ → ยังค้าง → อัดทีละช่วง ข้อความขึ้นเรื่อยๆ โดยไม่ต้องกดหยุด
+      await page.evaluate(() => {
+        let k = 0;
+        window.AiClient.available = () => true;
+        navigator.mediaDevices.getUserMedia = async () => ({ getTracks: () => [{ stop() { window.__micOff = true; }, addEventListener() {} }] });
+        window.MediaRecorder = class extends EventTarget {
+          start() { this.state = 'recording'; }
+          stop() { this.state = 'inactive'; const e = new Event('dataavailable'); e.data = new Blob(['x']); setTimeout(() => { this.dispatchEvent(e); this.dispatchEvent(new Event('stop')); }, 5); }
+        };
+        window.TanotMedia.decode16k = async () => ({});
+        window.TanotAsrCloud.transcribe = async () => ({ text: 'ช่วงที่' + (++k), segments: [] });
+      });
+      const tool = () => app.evaluate(() => parent.postMessage({ type: 'wordcraft:tool', id: 'dictate' }, location.origin));
+      await tool();
+      await expect.poll(text, { timeout: 15000 }).toContain('สอง คำ ช่วงที่1 ช่วงที่2 ช่วงที่3');
+      expect(await page.evaluate(() => window.__runs)).toBe(2);
+      await expect(page.locator('#wpCancel')).toHaveText('หยุดฟัง');
+      await tool();
+      await expect(page.locator('#wpCancel')).toBeHidden();
+      expect(await page.evaluate(() => window.__micOff)).toBe(true);
+      expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toMatch(/ช่วงที่|สอง คำ/);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
 
   test('wasm 404 = ข้อความ th/en + ปุ่มลองใหม่ + problem log · หน้า EN', async ({ context, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
