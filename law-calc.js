@@ -772,6 +772,43 @@
     (Array.isArray(a) ? a : []).forEach(function (m) { var c = cleanMark(m); if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); } });
     return out.slice(0, MAX_MARKS);
   }
+  /* แก้คำในบทเรียน (แถว 9g16) — tanot:law:fix (sync list) = ชั้นแยกจากต้นฉบับใน R2 แทนคำตอนแสดงเท่านั้น
+     { v, id 'fx-…', sid, part ('' = ทั้งวิชา), from (คำเดิม ไม่ว่าง), to ('' = ลบคำ), createdAt } · หนึ่งบรรทัด ≤ MAX_FIX ตัว */
+  var MAX_FIX = 200, MAX_FIXES = 3000;
+  function fixId(now, rnd) { return 'fx-' + markId(now, rnd).slice(3); }
+  function cleanFix(x) {
+    if (!isObj(x) || typeof x.id !== 'string' || !/^fx-[0-9a-z]{4,20}$/.test(x.id)) return null;
+    var sid = typeof x.sid === 'string' ? x.sid : '', part = typeof x.part === 'string' ? x.part : '';
+    var from = typeof x.from === 'string' ? x.from : '', to = typeof x.to === 'string' ? x.to : '';
+    if (!sid || sid.length > 200 || sid === '__proto__' || part.length > 300) return null;
+    if (!from.trim() || from.length > MAX_FIX || to.length > MAX_FIX || /\n/.test(from + to) || from === to) return null;
+    return { v: 1, id: x.id, sid: sid, part: part, from: from, to: to, createdAt: num(x.createdAt) || 0 };
+  }
+  function cleanFixes(a) {
+    var seen = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (f) { var c = cleanFix(f); if (c && !seen[c.id]) { seen[c.id] = 1; out.push(c); } });
+    return out.slice(0, MAX_FIXES);
+  }
+  // คำที่ใช้กับหัวข้อนี้ (ของหัวข้อ + ทั้งวิชา) เรียงคำยาวก่อน — คำสั้นที่อยู่ในคำยาวจะไม่แทนก่อน
+  function fixesFor(list, sid, part) {
+    return cleanFixes(list).filter(function (f) { return f.sid === sid && (f.part === '' || f.part === part); })
+      .sort(function (a, b) { return b.from.length - a.from.length || a.createdAt - b.createdAt; });
+  }
+  // แทนทุกจุด · ส่วนที่แทนแล้วไม่ถูกคำถัดไปแทนซ้ำ
+  function applyFixes(text, fixes) {
+    var segs = [{ s: typeof text === 'string' ? text : '', done: false }];
+    (Array.isArray(fixes) ? fixes : []).forEach(function (f) {
+      var out = [];
+      segs.forEach(function (g) {
+        if (g.done || g.s.indexOf(f.from) < 0) { out.push(g); return; }
+        g.s.split(f.from).forEach(function (s, i) { if (i) out.push({ s: f.to, done: true }); if (s) out.push({ s: s, done: false }); });
+      });
+      segs = out;
+    });
+    return segs.map(function (g) { return g.s; }).join('');
+  }
+  function countFix(text, from) { return typeof text === 'string' && typeof from === 'string' && from ? text.split(from).length - 1 : 0; }
+
   // ช่วง [s, e) ของข้อความ → ตัวยึด { quote, pre, post, at }
   function anchorOf(text, s, e) {
     text = typeof text === 'string' ? text : '';
@@ -938,6 +975,7 @@
   return {
     speechRuns: speechRuns,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
+    fixId: fixId, cleanFix: cleanFix, cleanFixes: cleanFixes, fixesFor: fixesFor, applyFixes: applyFixes, countFix: countFix, MAX_FIX: MAX_FIX,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanScope: cleanScope, secOrd: secOrd, inSecRange: inSecRange, scopeImportant: scopeImportant, scopeMatch: scopeMatch, cleanOutline: cleanOutline, cleanLesson: cleanLesson,

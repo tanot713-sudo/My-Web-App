@@ -772,6 +772,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <button class="btn sm" type="button" data-lrsel="hl"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-highlighter"/></svg> <span data-i18n="cl.lrHl">ไฮไลต์</span></button>
     <button class="btn sm" type="button" data-lrsel="note"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-notebook-pen"/></svg> <span data-i18n="cl.noteBtn">โน้ต</span></button>
     <button class="btn sm" type="button" data-lrsel="copy"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg> <span data-i18n="cl.lrCopy">คัดลอก</span></button>
+    <button class="btn sm" type="button" data-lrsel="fix"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-spell-check"/></svg> <span data-i18n="cl.lrFix">แก้คำ</span></button>
   </div>
   <div class="lr-inkbar" id="lrInkBar" role="toolbar" aria-label="ปากกา" data-i18n-attr="aria-label:cl.lrPen" hidden>
     <div class="segmented" role="group" aria-label="เครื่องมือ" data-i18n-attr="aria-label:cl.lrTool">
@@ -812,6 +813,19 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
       <button class="btn sm" type="button" id="lrMkCopy"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg> <span data-i18n="cl.lrCopy">คัดลอก</span></button>
       <button class="btn sm danger" type="button" id="lrMkDel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg> <span data-i18n="cl.lrDel">ลบไฮไลต์</span></button>
     </div>
+  </dialog>
+  <dialog class="dialog dialog-form" id="lrFixDlg" aria-labelledby="lrFixHd" data-keep-open>
+    <div class="dialog-head"><h2 id="lrFixHd" data-i18n="cl.lrFix">แก้คำ</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="dialog-body">
+      <label class="field"><span data-i18n="cl.fixFrom">คำเดิม</span><input class="input" id="lrFixFrom" type="text" maxlength="200" autocomplete="off" spellcheck="false" aria-describedby="lrFixMsg" data-i18n-skip></label>
+      <label class="field"><span data-i18n="cl.fixTo">คำที่ถูก</span><input class="input" id="lrFixTo" type="text" maxlength="200" autocomplete="off" spellcheck="false" enterkeyhint="done" data-i18n-skip></label>
+      <div class="lr-aa-row"><span data-i18n="cl.fixScope">แก้ที่</span>
+        <div class="segmented" role="group" aria-label="แก้ที่" data-i18n-attr="aria-label:cl.fixScope"><button type="button" id="lrFixPart" aria-pressed="true" data-i18n="cl.fixPart">หัวข้อนี้</button><button type="button" id="lrFixAll" aria-pressed="false" data-i18n="cl.fixAll">ทั้งวิชา</button></div></div>
+      <p class="form-msg" id="lrFixMsg" role="alert"></p>
+      <h3 class="sub-head" data-i18n="cl.fixList">คำที่แก้ในวิชานี้</h3>
+      <div class="list plain" id="lrFixList"></div>
+    </div>
+    <div class="dialog-foot"><button class="btn primary" type="button" id="lrFixSave" data-i18n="cl.fixSave">บันทึก</button></div>
   </dialog>
   <dialog class="dialog lr-aa" id="lrAaDlg" aria-labelledby="lrAaHd">
     <div class="dialog-head"><h2 id="lrAaHd" data-i18n="cl.lrAaTitle">การแสดงผล</h2><button class="btn icon ghost" type="button" data-lrx aria-label="ปิด" data-i18n-attr="aria-label:cl.close"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
