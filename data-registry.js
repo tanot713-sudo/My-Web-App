@@ -48,6 +48,10 @@
     { key: 'tanot:ocr:bestcleaned', kind: 'cache' }, // ธงว่าล้างแคช tessdata_best ของโหมดแม่นยำเก่าแล้ว (file-reader.js) — เฉพาะเครื่อง ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:media:log', kind: 'cache' }, // บันทึกปัญหาเสียง/OCR ของเครื่องนี้ (media-core.js, แสดงที่ data.html) — ข้อมูลวินิจฉัยเฉพาะเครื่อง ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:ocrengine', kind: 'local' },
+    { key: 'tanot:coding:extra', kind: 'cache' }, // แทร็กเสริมจาก /api/content (R2) ที่จำไว้ให้เปิดออฟไลน์ได้ — โหลดใหม่ได้เสมอ ไม่ซิงก์/ไม่สำรอง
+    { key: 'tanot:coding:tries', kind: 'local' }, // นับรันไม่ผ่าน/เปิดเฉลยต่อข้อ {'<แทร็ก>::<ข้อ>': {f, s}} — ตัดสินปุ่มดูเฉลยกับ XP ครึ่งเดียว (ต่อเครื่อง)
+    { key: 'tanot:coding:cards', kind: 'sync', mode: 'list', idField: 'id' }, // การ์ดทบทวนข้อที่เคยทำไม่ผ่านของหน้า coding (review.html)
+    { key: 'tanot:coding:ui', kind: 'local' }, // ข้อที่เปิดล่าสุดของหน้า coding {v:1, track, item} — เปิดหน้าใหม่กลับมาที่เดิม (ต่อเครื่อง)
     { key: 'tanot:ocr:paddle', kind: 'local' }, // ตัวเลือก "อ่านแบบใหม่ (ทดลอง)" = PaddleOCR ในเบราว์เซอร์ ('1'|'0') ของ extract-text / doc-check-file
     { key: 'tanot:ocr:gpubad', kind: 'cache' }, // เวลาที่ WebGPU ของอ่านแบบใหม่ (PaddleOCR) ล้มล่าสุดบนเครื่องนี้ (file-reader.js) — ไม่ซิงก์/ไม่สำรอง/ไม่ย้าย
     { key: 'tanot:market:live-config:v1', kind: 'local' }, // มี API key ที่ UI บอกว่าเก็บในเครื่องเท่านั้น — ห้ามส่งขึ้นเซิร์ฟเวอร์
@@ -133,8 +137,11 @@
     { key: 'tanot:lecture:notes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:lecture:cards', kind: 'sync', mode: 'list', idField: 'id' },
 
+    // IndexedDB tanot-sem (เวกเตอร์ค้นตามความหมาย, sem-index.js) ไม่ลงทะเบียนตั้งใจ: แคชที่สร้างใหม่ได้ ไม่ซิงก์/ไม่เข้าสำรอง
     // ── การแจ้งเตือนที่ผู้ใช้ตั้งเองจากค้นหาด่วน (palette) — 1 เรื่อง = 1 แถว ส่งขึ้น reminders scope 'custom' ──
     { key: 'tanot:reminders:custom', kind: 'sync', mode: 'list', idField: 'id' },
+    // ── นัดหมาย (appointments.html / appt-calc.js) — 1 นัด = 1 แถว ส่งขึ้น reminders scope 'appts' ──
+    { key: 'tanot:appts:items', kind: 'sync', mode: 'list', idField: 'id' },
 
     // ── รายการที่เพิ่มได้จากหลายเครื่อง (แยกรายการย่อย) ──
     { key: 'tanot:insurance:policies', kind: 'sync', mode: 'list', idField: 'id' },

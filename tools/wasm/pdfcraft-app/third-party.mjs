@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const src = process.argv[2];
 const app = process.argv[3] || 'pdfcraft';
-const title = { pdfcraft: 'PdfCraft', cadcraft: 'CADCraft' }[app] || app;
+const title = { pdfcraft: 'PdfCraft', cadcraft: 'CADCraft', wordcraft: 'WordCraft' }[app] || app;
 const MIT_BODY = `Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
@@ -82,6 +82,13 @@ for (const p of list) {
   // ฟอนต์ที่ฝังมากับ crate (เช่น epaint_default_fonts) เก็บ license ไว้ใน fonts/
   const fdir = path.join(path.dirname(p.manifest_path), 'fonts');
   if (fs.existsSync(fdir)) for (const f of fs.readdirSync(fdir).sort()) if (/\.txt$/i.test(f)) files.push(path.join(fdir, f));
+  // crate ใน repo git ที่ license อยู่ที่รากของ repo (harfbuzz-subset-sys → ../../COPYING) — เฉพาะ license ที่ไม่มีข้อความมาตรฐานด้านบน
+  if (!files.length && lic.some((l) => !STANDARD[l])) {
+    for (let d = path.dirname(path.dirname(p.manifest_path)); !files.length && path.dirname(d) !== d; d = path.dirname(d)) {
+      files.push(...fs.readdirSync(d).filter((f) => /^(LICEN[CS]E|COPYING)/i.test(f)).sort().map((f) => path.join(d, f)));
+      if (fs.existsSync(path.join(d, '.git'))) break;
+    }
+  }
   if (files.length) {
     for (const f of files) out.push(fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n').trimEnd(), '');
     continue;

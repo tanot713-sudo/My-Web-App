@@ -311,6 +311,92 @@
           "brotli": 8380550
         }
       }
+    },
+    "wordcraft-app": {
+      "name": "WordCraft",
+      "dir": "vendor/craft/wordcraft-app-678f947-4",
+      "source": "https://github.com/storytold/wordcraft",
+      "sourceDir": "apps/wordcraft-web",
+      "commit": "678f9473d8f488d33a923442730972308e4bd948",
+      "version": "0.18.1",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": "LICENSE-MIT",
+      "patches": [
+        "0001-thai-desktop.patch.gz",
+        "0002-web.patch.gz"
+      ],
+      "buildLabel": "tanot",
+      "fonts": {
+        "source": "https://github.com/storytold/craft-fonts",
+        "commit": "b076417b5880bd4154bd22f00695b1d28c6bea83",
+        "license": "OFL-1.1"
+      },
+      "i18n": {
+        "source": "https://github.com/storytold/craft-i18n",
+        "commit": "e56d26244bbac099bfd42e23fb12f78a4be418a7",
+        "license": "MIT OR Apache-2.0"
+      },
+      "fork": {
+        "source": "https://github.com/chanonss/kruboffice-desktop",
+        "commit": "363a7030d8e08f51b8d801d3149b7017e3f2a1a0",
+        "parts": "stamps, official templates, krub-drive"
+      },
+      "wrapper": "tools/wasm/wordcraft-app",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "wasmBindgen": "wasm-bindgen 0.2.129",
+      "wasmOpt": "wasm-opt version 132 (version_132)",
+      "wasm": {
+        "parts": [
+          "wordcraft_app_bg.1.wasm",
+          "wordcraft_app_bg.2.wasm",
+          "wordcraft_app_bg.3.wasm"
+        ],
+        "sha256": "dcbc28dd7f0d6d6fcc508b1f6d7b4e376d803f9497210ed2c36a61546a8363c1",
+        "bytes": 56616089,
+        "brotli": 15616073
+      },
+      "files": {
+        "ATTRIBUTION.md": {
+          "sha256": "4a0a9c59f5aa87f53e2e502151c4b97e25f6bb7c1f26ec34ec88ae766e328528",
+          "bytes": 97431
+        },
+        "LICENSE-MIT": {
+          "sha256": "fc257de83c44ae49e4aad1cf777b886794be3ac9c8d00c010ef55935d5bbeba5",
+          "bytes": 1101
+        },
+        "NOTICE.txt": {
+          "sha256": "d579b6321595f2f3cbe00c2fe63fb6d01bec88f96860b029d5b16fd0a99fa71a",
+          "bytes": 1276
+        },
+        "OFL-noto-sans-thai.txt": {
+          "sha256": "0e4067898723c9acddf967edda99a5ed2088cd857a8e9949084f609358efe38a",
+          "bytes": 4473
+        },
+        "THIRD-PARTY.txt": {
+          "sha256": "e40cb00714bc76a3e0f789ddf1ce65e8b7487e36734f655dc862631e8e9ec22b",
+          "bytes": 780982
+        },
+        "wordcraft_app.js": {
+          "sha256": "5d6f9d91652f5586dfeab44460aa658ce7f2711773bebb2c3eec74fffe65a152",
+          "bytes": 195030,
+          "brotli": 22132
+        },
+        "wordcraft_app_bg.1.wasm": {
+          "sha256": "580185ff8a28f5f6c397aec24e8adbbe19586018edaee213536e0a5d81ab9cf1",
+          "bytes": 18872030,
+          "brotli": 4794710
+        },
+        "wordcraft_app_bg.2.wasm": {
+          "sha256": "120927efdcb6bc119ebe26e39130d799264db07940588aeb6210e47d81f76d45",
+          "bytes": 18872030,
+          "brotli": 4332928
+        },
+        "wordcraft_app_bg.3.wasm": {
+          "sha256": "9e0ab534d73f66b9d84dc22a0a3e04c734a96e7c092f8a2be8b7ae4fc301acfe",
+          "bytes": 18872029,
+          "brotli": 6556675
+        }
+      }
     }
   }
 }

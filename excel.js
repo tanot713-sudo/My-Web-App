@@ -97,7 +97,7 @@
   function escapeAttr(s) { return escapeHtml(s); }
 
   var els = {
-    langToggle: $('langToggle'), statusMsg: $('statusMsg'), loading: $('loading'), grid: $('luckysheet'),
+    statusMsg: $('statusMsg'), loading: $('loading'), grid: $('luckysheet'),
     ribbon: $('xlRibbon'), ribTabs: $('xlrTabs'), ribPanels: $('xlrPanels'), cellEditor: $('xlCellEditor'),
     newBtn: $('newBtn'), importBtn: $('importBtn'), fileInput: $('fileInput'),
     exportXlsxBtn: $('exportXlsxBtn'), exportCsvBtn: $('exportCsvBtn'), printBtn: $('printBtn'),
@@ -131,7 +131,6 @@
     if (titleKey) document.title = t(titleKey);
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
-    if (els.langToggle) els.langToggle.querySelectorAll('span').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-lt') === lang); });
   }
   var statusRef = null;
   function refreshStatus() {
@@ -912,10 +911,7 @@
   if (els.diFuzzyBtn) els.diFuzzyBtn.addEventListener('click', function () { openFuzzyPopover(els.diFuzzyBtn); });
   if (els.diSummaryBtn) els.diSummaryBtn.addEventListener('click', function () { openSummaryPopover(els.diSummaryBtn); });
   if (els.diTrendBtn) els.diTrendBtn.addEventListener('click', function () { openTrendPopover(els.diTrendBtn); });
-  if (els.langToggle) {
-    els.langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
-  /* ฟังการสลับภาษากลาง (ทั้งปุ่มในหน้านี้และแผงตั้งค่า) — ภาษา UI ไม่เกี่ยวกับภาษาของเนื้อหาในตาราง */
+  /* ฟังการสลับภาษากลาง (แผงตั้งค่า) — ภาษา UI ไม่เกี่ยวกับภาษาของเนื้อหาในตาราง */
   OME_LANG.onChange(function () {
     applyStaticI18n(); refreshStatus();
     var ck = els.confirmText.getAttribute('data-confirm-key'); if (ck && els.confirmModal.open) els.confirmText.textContent = t(ck);

@@ -27,7 +27,6 @@
   // ทุกหน้า ('ome:lang', นิยามใน shell.js) ค่าที่เก็บ ('en'/'th') ตรงกันพอดีอยู่แล้ว ไม่ต้องแปลงค่า
   var UI_LANG_KEY = 'ome:lang';
   function getUILang() { try { return localStorage.getItem(UI_LANG_KEY) === 'en' ? 'en' : 'th'; } catch (e) { return 'th'; } }
-  function setUILang(l) { try { localStorage.setItem(UI_LANG_KEY, l); } catch (e) {} }
   function locale() { return getUILang() === 'en' ? 'en-US' : 'th-TH'; }
   var I18N = {
     th: {
@@ -48,7 +47,7 @@
       cwTableModeLbl: 'รูปแบบตาราง', cwTableModePlain: 'ตารางข้อมูล', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'คอลัมน์ที่แสดง', cwTableSearchPh: 'ค้นหาในตาราง…', cwTableNoColsHint: 'เลือกอย่างน้อย 1 คอลัมน์',
       cwTableSortHint: 'คลิกหัวคอลัมน์เพื่อเรียงลำดับ',
-      cardColorBtnTitle: 'ปรับสีการ์ดนี้', chartColorBtnTitle: 'ปรับสีกราฟ', dashboardRenameTitle: 'คลิกเพื่อเปลี่ยนชื่อ Dashboard', cellColorLbl: 'สี', switchLangLbl: 'สลับภาษา', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
+      cardColorBtnTitle: 'ปรับสีการ์ดนี้', chartColorBtnTitle: 'ปรับสีกราฟ', dashboardRenameTitle: 'คลิกเพื่อเปลี่ยนชื่อ Dashboard', cellColorLbl: 'สี', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
       cardAccentColorLbl: 'สีหลัก (กราฟ/ตัวเลข)', cardGradientLbl: 'ไล่เฉดสี', cardColorResetBtn: 'ล้างสี',
       moreColorsLbl: 'สีอื่นๆ', autoFillOptionsHint: 'ตัวเลือกเติมอัตโนมัติ', autoFillOptionsTitle: 'เลือกรูปแบบการเติม',
       autoFillSeriesOpt: 'ไล่ต่อเป็นลำดับ', autoFillCopyOpt: 'ทำซ้ำค่าเดิม',
@@ -237,7 +236,7 @@
       cwTableModeLbl: 'Table mode', cwTableModePlain: 'Data table', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'Columns to show', cwTableSearchPh: 'Search table…', cwTableNoColsHint: 'Select at least 1 column',
       cwTableSortHint: 'Click a column header to sort',
-      cardColorBtnTitle: 'Customize this card\'s color', chartColorBtnTitle: 'Customize chart colors', dashboardRenameTitle: 'Click to rename the dashboard', dashboardRankingLbl: 'Ranking', cellColorLbl: 'Color', switchLangLbl: 'Switch language', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
+      cardColorBtnTitle: 'Customize this card\'s color', chartColorBtnTitle: 'Customize chart colors', dashboardRenameTitle: 'Click to rename the dashboard', dashboardRankingLbl: 'Ranking', cellColorLbl: 'Color', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
       cardAccentColorLbl: 'Accent color (chart/number)', cardGradientLbl: 'Gradient', cardColorResetBtn: 'Reset',
       moreColorsLbl: 'More colors', autoFillOptionsHint: 'Auto Fill Options', autoFillOptionsTitle: 'Choose fill type',
       autoFillSeriesOpt: 'Continue series', autoFillCopyOpt: 'Repeat value',
@@ -417,14 +416,10 @@
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     document.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.title); });
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
-    var lt = $('langToggle');
-    if (lt) lt.setAttribute('aria-label', t('switchLangLbl'));
-    if (lt) lt.querySelectorAll('span').forEach(function (s) { s.classList.toggle('active', s.getAttribute('data-lt') === lang); });
   }
 
-  // ใช้ร่วมกันทั้งปุ่ม #langToggle ของหน้านี้เอง และเมนูตั้งค่า "ภาษา" กลางของเว็บ (shell.js เรียก
-  // ผ่าน window.omeApplyLang หลังเขียนค่าใหม่ลง localStorage['ome:lang'] แล้ว) — อ่านค่าปัจจุบันจาก
-  // getUILang() ตรงๆ ไม่ต้องรับพารามิเตอร์ภาษาเข้ามา เพราะจุดเรียกเขียนค่าไว้ก่อนเรียกฟังก์ชันนี้แล้ว
+  // เรียกเมื่อสลับภาษาจากแผงตั้งค่ากลางของเว็บ — อ่านค่าปัจจุบันจาก getUILang() ตรงๆ
+  // การล้างตัวกรองจากคลิกกราฟ (drill): ค่า "อื่นๆ"/"(ว่าง)" ที่เก็บไว้เป็นภาษาเดิมจะไม่ตรงกับข้อความภาษาใหม่
   function reapplyLangAndRerender() {
     if (state.drill) clearDrill();
     applyStaticI18n();
@@ -437,7 +432,7 @@
       if (currentView === 'dashboard') renderDashboard(); else renderTable();
     }
   }
-  /* ภาษากลาง (i18n.js): สลับจากปุ่ม #langToggle หรือเมนูตั้งค่าแล้วเรียกฟังก์ชันนี้ผ่าน OME_LANG.onChange — วาดใหม่สดไม่โหลดหน้า */
+  /* ภาษากลาง (i18n.js): สลับจากแผงตั้งค่าแล้วเรียกฟังก์ชันนี้ผ่าน OME_LANG.onChange — วาดใหม่สดไม่โหลดหน้า */
   window.OME_PAGE_LIVE_LANG = true;
   if (window.OME_LANG && window.OME_LANG.onChange) window.OME_LANG.onChange(reapplyLangAndRerender);
   else window.omeApplyLang = reapplyLangAndRerender;
@@ -5810,14 +5805,6 @@
     if (__tanotInitialized) return;
     __tanotInitialized = true;
     applyStaticI18n();
-    if ($('langToggle')) {
-      $('langToggle').addEventListener('click', function () {
-        /* การล้างตัวกรองจากคลิกกราฟ (drill) ตอนสลับภาษาอยู่ใน reapplyLangAndRerender() — ค่า "อื่นๆ"/"(ว่าง)" ที่เก็บไว้เป็นภาษาเดิมจะไม่ตรงกับข้อความภาษาใหม่ */
-        var next = getUILang() === 'en' ? 'th' : 'en';
-        if (window.OME_LANG && window.OME_LANG.set) window.OME_LANG.set(next);
-        else { setUILang(next); reapplyLangAndRerender(); }
-      });
-    }
     $('fileInput').addEventListener('change', function () { handleFile($('fileInput').files[0]); });
 
     var dz = $('dropZone');

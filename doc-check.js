@@ -443,7 +443,7 @@ if (typeof document !== 'undefined' && document.getElementById('toolbar')) {
       workspace = $('workspace'), prevBtn = $('prevBtn'), nextBtn = $('nextBtn'), pageIndicator = $('pageIndicator'),
       docText = $('docText'), issueCount = $('issueCount'), issueList = $('issueList'), issueEmpty = $('issueEmpty'),
       emptyState = $('emptyState'), typeBox = $('typeBox'), modeTabs = $('modeTabs'),
-      typeTextarea = $('typeTextarea'), useTypedTextBtn = $('useTypedTextBtn'), langToggle = $('langToggle'),
+      typeTextarea = $('typeTextarea'), useTypedTextBtn = $('useTypedTextBtn'),
       ocrEngineToggle = $('ocrEngineToggle');
 
   var SPEAK_ICON = '<svg class="ome-icon"><use href="icons.svg#i-volume-2"/></svg>';
@@ -460,11 +460,6 @@ if (typeof document !== 'undefined' && document.getElementById('toolbar')) {
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder')); });
     document.querySelectorAll('[data-i18n-title]').forEach(function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
     document.querySelectorAll('[data-i18n-aria-label]').forEach(function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label'))); });
-    if (langToggle) {
-      langToggle.querySelectorAll('span').forEach(function (span) {
-        span.classList.toggle('active', span.getAttribute('data-lt') === lang);
-      });
-    }
     if (!state.speaking) speakBtn.title = t('speakBtnTitle');
   }
 
@@ -506,10 +501,7 @@ if (typeof document !== 'undefined' && document.getElementById('toolbar')) {
   applyOcrEngineUI();
   langSelect.value = state.lang;
 
-  if (langToggle) {
-    langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
-  /* ฟังการสลับภาษากลาง (ทั้งปุ่มในหน้านี้และแผงตั้งค่า) — ภาษา UI แยกจากภาษาของเอกสาร (state.lang ใช้ตรวจคำผิด) */
+  /* ฟังการสลับภาษากลาง (แผงตั้งค่า) — ภาษา UI แยกจากภาษาของเอกสาร (state.lang ใช้ตรวจคำผิด) */
   OME_LANG.onChange(function () { applyStaticI18n(); buildLangOptions(); render(); refreshStatus(); });
   window.OME_PAGE_LIVE_LANG = true;
 

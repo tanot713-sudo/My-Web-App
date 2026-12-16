@@ -483,14 +483,19 @@
         src.start(at);
         speakNextAt = at + buf.duration + (gapAfterSec || 0);
         speakSources.push(src);
-        src.onended = function () { var k = speakSources.indexOf(src); if (k >= 0) speakSources.splice(k, 1); };
+        src.onended = function () { var k = speakSources.indexOf(src); if (k >= 0) speakSources.splice(k, 1); speakFinished(); };
       } catch (e) { setStatus('เล่นเสียงไม่ได้: ' + (e && e.message ? e.message : e), 'err'); }
     }
     var speakJob = null; // { w, cleanup } ของงานสังเคราะห์ที่ยังไม่จบ
+    var speakOnEnd = null; // เรียกครั้งเดียวเมื่อพูดจบเอง (สังเคราะห์ครบ + เล่นหมด) — หยุดเอง/error ไม่เรียก
+    function speakFinished() {
+      if (speakJob || speakSources.length || !speakOnEnd) return;
+      var f = speakOnEnd; speakOnEnd = null; f();
+    }
     /* หยุดเสียงที่กำลังเล่น/คิวอยู่ + ยกเลิกงานสังเคราะห์ที่ค้าง (Worker รับได้ทีละงาน — งานใหม่มาซ้อนต้องปิดตัวเดิม) */
     function stopSpeaking() {
       speakSources.slice().forEach(function (src) { try { src.onended = null; src.stop(); } catch (e) {} });
-      speakSources = []; speakNextAt = 0; speakGain = null;
+      speakSources = []; speakNextAt = 0; speakGain = null; speakOnEnd = null;
       if (speakJob) {
         var j = speakJob; speakJob = null;
         j.cleanup();
@@ -499,16 +504,22 @@
         if (TM) TM.budget.release('tts-widget');
       }
     }
-    function speakText(text) {
-      if (!text) return;
+    /* say(ข้อความ, cls) = ที่แสดงสถานะ (ไม่ส่ง = บรรทัดสถานะของแผงแชท) — โปรแกรมเอกสารส่งของตัวเองผ่าน window.TanotSpeak */
+    function speakText(text, say, onEnd) {
+      var end = typeof onEnd === 'function' ? function () { onEnd(); } : null; // ฟังก์ชันใหม่ทุกครั้ง — เหตุการณ์ค้างของรอบก่อนไม่จบรอบนี้
+      var nothing = function () { if (end) end(); };
+      if (!text) return nothing();
+      if (typeof say !== 'function') say = setStatus;
       var N = window.TanotTtsNorm;
-      if (!N) return; // tts-normalize.js โหลดไม่ได้ — ไม่ส่งข้อความดิบเข้าโมเดล (เลขนอก vocab ทำให้ ONNX พัง)
+      if (!N) return nothing(); // tts-normalize.js โหลดไม่ได้ — ไม่ส่งข้อความดิบเข้าโมเดล (เลขนอก vocab ทำให้ ONNX พัง)
       /* iOS รันโมเดลเสียงพูดในเครื่องไม่ได้ (หน่วยความจำ) → ใช้เสียงของระบบ (forNative: ล้าง markdown/อีโมจิ/URL + ขยายตัวย่อ) */
       if (isIOS() && window.speechSynthesis && window.SpeechSynthesisUtterance) {
         var spoken = N.forNative(text);
-        if (!spoken) return;
+        if (!spoken) return nothing();
         var u = new SpeechSynthesisUtterance(spoken);
         u.lang = /[฀-๿]/.test(spoken) ? 'th-TH' : 'en-US';
+        speakOnEnd = end;
+        u.onend = u.onerror = function () { if (speakOnEnd === end) speakFinished(); };
         window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
         return;
       }
@@ -530,8 +541,9 @@
         }
       } catch (e4) { speakLowpass = false; }
       var plan = N.plan(text, nopts); // แปลงเป็นข้อความที่อยู่ใน vocab ของโมเดลก่อนแล้วค่อยตัดท่อน ≤ MAX_CHUNK ตัวอักษร
-      if (!plan.chunks.length) return; // แปลงแล้วว่าง (เช่นมีแต่อีโมจิ) = ไม่พูด ไม่ใช่ error
+      if (!plan.chunks.length) return nothing(); // แปลงแล้วว่าง (เช่นมีแต่อีโมจิ) = ไม่พูด ไม่ใช่ error
       stopSpeaking();
+      speakOnEnd = end;
       var w = getTtsWorker();
       var jobId = ++jobSeq, doneN = 0;
       function onMsg(e) {
@@ -539,23 +551,23 @@
         if (!msg || msg.jobId !== jobId) return;
         if (msg.type === 'model-progress') {
           var pct = msg.progress != null ? Math.round(msg.progress) + '%' : '';
-          setStatus('⏳ กำลังโหลดเสียงพูด (ครั้งแรกเท่านั้น) ' + msg.file + ' ' + pct, '');
+          say('⏳ กำลังโหลดเสียงพูด (ครั้งแรกเท่านั้น) ' + msg.file + ' ' + pct, '');
         } else if (msg.type === 'item-done') {
-          setStatus('', '');
+          say('', '');
           playPcm(msg.audio, msg.samplingRate, plan.gaps[msg.i]);
-          if (++doneN >= plan.chunks.length) { cleanup(); speakJob = null; }
+          if (++doneN >= plan.chunks.length) { cleanup(); speakJob = null; speakFinished(); }
         } else if (msg.type === 'item-error') {
           cleanup(); speakJob = null;
           var cause = { name: msg.name || 'Error', message: msg.message || '' };
           if (msg.loadFail && TM && TM.ttsLoadError) { // โหลดเสียงไม่ได้ — ไม่ถอยไปเสียงอื่น หยุดแล้วบอกชื่อเสียง
             var le = TM.ttsLoadError(msg.loadFail, msg.modelId || modelId, cause);
             logMedia('tts', le, { stage: 'model-load', engine: 'local', model: msg.modelId || modelId });
-            setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + TM.errorText(le), 'err');
+            say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + TM.errorText(le), 'err');
             return;
           }
           logMedia('tts', cause, { stage: 'synth', engine: 'local', model: modelId });
           if (TM && TM.isMemoryError(cause)) { try { w.terminate(); } catch (e2) {} if (ttsWorker === w) ttsWorker = null; if (TM) TM.budget.release('tts-widget'); }
-          setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM && (TM.isMemoryError(cause) || TM.isSessionError(cause)) ? TM.errorText(cause) : msg.message), 'err');
+          say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM && (TM.isMemoryError(cause) || TM.isSessionError(cause)) ? TM.errorText(cause) : msg.message), 'err');
         }
       }
       function onErr(e) {
@@ -565,7 +577,7 @@
         if (ttsWorker === w) ttsWorker = null;
         if (TM) TM.budget.release('tts-widget');
         logMedia('tts', { name: 'WorkerError', message: (e && e.message) || 'worker crashed', code: 'crash' }, { stage: 'worker', engine: 'local', model: modelId });
-        setStatus(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM ? TM.errorText(TM.error('crash')) : (e.message || '')), 'err');
+        say(tx('speakFail', 'พูดคำตอบไม่สำเร็จ: ') + (TM ? TM.errorText(TM.error('crash')) : (e.message || '')), 'err');
       }
       function cleanup() { w.removeEventListener('message', onMsg); w.removeEventListener('error', onErr); }
       speakJob = { w: w, cleanup: cleanup };
@@ -573,6 +585,9 @@
       w.addEventListener('error', onErr);
       w.postMessage({ type: 'synthesize-batch', jobId: jobId, items: plan.chunks.map(function (t, i) { return { i: i, text: thai ? N.padMms(t) : t }; }), modelId: modelId });
     }
+    /* ให้หน้าอื่นใช้เสียงพูดชุดเดียวกัน (word-pro-tools.js: อ่านออกเสียงเอกสาร) — Worker/งบหน่วยความจำ/คำอ่านของฉัน ตัวเดียวกับวิดเจ็ต */
+    window.TanotSpeak = { speak: function (text, say, onEnd) { unlockAudioCtx(); speakText(text, say, onEnd); },
+      stop: function () { stopSpeaking(); if (isIOS() && window.speechSynthesis) window.speechSynthesis.cancel(); } };
 
     /* ── ส่งข้อความแชท (ใช้ทั้งตอนพิมพ์และตอนถอดเสียงจากไมค์เสร็จ) ───────────────────────── */
     function sendMessage(forceSpeak) {

@@ -11,3 +11,6 @@ __pycache__/
 # skill อยู่ในบัญชี Claude ไม่เก็บใน repo (เจ้าของสั่ง 2026-11)
 .claude/skills/
 tools/wasm/*/target/
+
+# เนื้อหาที่อิงแหล่งภายนอก (เก็บใน R2 ไม่ขึ้น GitHub) — ต้นฉบับไว้อัปโหลด
+content-private/

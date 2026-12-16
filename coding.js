@@ -1,4 +1,4 @@
-/* ══════════════════════════════════════════════════════════════════
+﻿/* ══════════════════════════════════════════════════════════════════
    Tanot — coding.js
    สอนเขียนโค้ด: JavaScript (kind 'js', รันจริงใน Web Worker แยก sandbox + ตรวจ test case
    อัตโนมัติ), HTML/CSS (kind 'html', พรีวิวสดในกรอบ iframe แบบ sandbox, ตรวจด้วย DOMParser),
@@ -761,6 +761,675 @@ var TRACKS = [
   }
 ];
 
+/* ══════════════════════════════════════════════════════════════════
+   แทร็ก Rust (kind 'rust') — รันจริงผ่าน Rust Playground (play.rust-lang.org) ดู runRustCode()
+   โค้ดผู้เรียนเป็นโปรแกรมเต็ม (ต้องมี fn main) ตรวจจาก stdout ด้วย test 3 แบบ:
+     'log-includes' stdout ต้องมีข้อความนี้ · 'log-equals' stdout (trim แล้ว) ต้องตรงทั้งก้อน
+     'code-matches' ซอร์สโค้ดต้องตรง regex (pattern/flags) ไว้บังคับให้ใช้แนวคิดที่กำลังเรียนจริง
+   ทุกแบบฝึกหัดออกแบบให้ starter "ยังไม่ผ่าน" และแก้เล็กน้อยก็ผ่าน เหมือนแทร็ก JS เดิม
+   ══════════════════════════════════════════════════════════════════ */
+function rs(lines) { return lines.join('\n'); }
+
+var RUST_TRACKS = [
+  {
+    id: 'rust-variables', kind: 'rust', label: 'ตัวแปร (Rust)', labelEn: 'Variables (Rust)',
+    concept: {
+      explain: 'โปรแกรม Rust เริ่มทำงานที่ฟังก์ชัน fn main() ตัวแปรสร้างด้วย let และ "เปลี่ยนค่าไม่ได้" เป็นค่าเริ่มต้น (immutable) — ถ้าจะเปลี่ยนค่าทีหลังต้องเขียน let mut — println!(\"{}\", x) พิมพ์ค่าออกมา โดย {} คือช่องที่ค่าจะถูกแทนเข้าไป (ชื่อลงท้าย ! แปลว่าเป็น macro ไม่ใช่ฟังก์ชันธรรมดา) — const ใช้กับค่าคงที่และต้องระบุชนิด เช่น const PI: f64 = 3.14;',
+      example: rs(['fn main() {', '    let name = "สมชาย";', '    let mut age = 25;', '    age = 26;', '    println!("{} อายุ {}", name, age);', '}'])
+    },
+    exercises: [
+      {
+        title: 'เปลี่ยนค่าตัวแปร',
+        instructions: 'เปลี่ยนค่า score ให้เป็น 10 แล้วกด "รัน" — ผลลัพธ์ควรเป็น 10',
+        hints: ['ตัวแปร score ตอนนี้เก็บค่าอะไรอยู่? ดูที่บรรทัดที่ขึ้นต้นด้วย let', 'ค่าที่ต้องเปลี่ยนคือตัวเลขหลังเครื่องหมาย =', 'เปลี่ยน let score = 0; ให้เป็น let score = 10;'],
+        starter: rs(['fn main() {', '    let score = 0;', '    println!("{}", score);', '}']),
+        tests: [{ type: 'log-equals', expected: '10', label: 'println! ต้องพิมพ์ 10' }]
+      },
+      {
+        title: 'ตัวแปรที่เปลี่ยนค่าได้ (mut)',
+        instructions: 'โค้ดนี้คอมไพล์ไม่ผ่านเพราะ count เปลี่ยนค่าไม่ได้ — เติม mut ต่อจาก let แล้วรัน ผลลัพธ์ควรเป็น 3',
+        hints: ['ลองกดรันก่อน แล้วอ่านข้อความ error บรรทัดแรก มันพูดถึง count ว่าอย่างไร?', 'ตัวแปรใน Rust เปลี่ยนค่าไม่ได้เป็นค่าเริ่มต้น ต้องมีคำพิเศษ (mut) บอกว่าเปลี่ยนค่าได้', 'เขียนเป็น let mut count = 1;'],
+        starter: rs(['fn main() {', '    let count = 1;', '    count = count + 2;', '    println!("{}", count);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+count', label: 'ต้องประกาศเป็น let mut count' },
+          { type: 'log-equals', expected: '3', label: 'println! ต้องพิมพ์ 3' }
+        ]
+      },
+      {
+        title: 'Shadowing',
+        instructions: 'Rust ให้ประกาศ let ชื่อเดิมซ้ำได้ (shadowing) เพื่อสร้างตัวแปรใหม่ที่ใช้ชื่อเดิม — เพิ่มบรรทัด let x = x + 1; ก่อน println! แล้วรัน ผลลัพธ์ควรเป็น 11',
+        hints: ['Shadowing คือการประกาศ let ชื่อเดิมซ้ำเพื่อสร้างตัวแปรใหม่ที่ใช้ชื่อเดิม', 'บรรทัดว่างตรงกลางคือที่ให้เติมโค้ด ตอนนี้ x มีค่า 10 แล้ว (5 คูณ 2)', 'เติม let x = x + 1; แล้วผลลัพธ์จะเป็น 11'],
+        starter: rs(['fn main() {', '    let x = 5;', '    let x = x * 2;', '    ', '    println!("{}", x);', '}']),
+        tests: [{ type: 'log-equals', expected: '11', label: 'println! ต้องพิมพ์ 11' }]
+      },
+      {
+        title: 'ค่าคงที่ const',
+        instructions: 'เปลี่ยน println! ให้พิมพ์ PI * 2.0 แทน — ผลลัพธ์ควรเป็น 6.28',
+        hints: ['PI เป็นค่าคงที่ที่เอาไปคำนวณต่อได้เหมือนตัวเลขทั่วไป', 'PI เป็นเลขทศนิยม (f64) ต้องคูณกับเลขทศนิยมด้วย เขียน 2.0 ไม่ใช่ 2', 'เปลี่ยนเป็น println!("{}", PI * 2.0);'],
+        starter: rs(['fn main() {', '    const PI: f64 = 3.14;', '    println!("{}", PI);', '}']),
+        tests: [{ type: 'log-equals', expected: '6.28', label: 'println! ต้องพิมพ์ 6.28' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-conditionals', kind: 'rust', label: 'เงื่อนไข (Rust)', labelEn: 'Conditionals (Rust)',
+    concept: {
+      explain: 'if/else ใน Rust ไม่ต้องใส่วงเล็บรอบเงื่อนไข แต่เงื่อนไขต้องเป็น bool เท่านั้น (ต่างจาก JS ที่เอาตัวเลขมาเป็นเงื่อนไขได้) — เทียบเท่ากันใช้ == (เครื่องหมายเท่ากับ 2 ตัว) — ส่วน match ใช้เทียบค่ากับหลายแบบ (แขน) และต้องครอบคลุมทุกกรณี โดยใช้ _ เป็นแขนสุดท้ายแทน "กรณีอื่นทั้งหมด"',
+      example: rs(['fn main() {', '    let age = 20;', '    if age >= 18 {', '        println!("ผู้ใหญ่");', '    } else {', '        println!("เด็ก");', '    }', '}'])
+    },
+    exercises: [
+      {
+        title: 'if / else พื้นฐาน',
+        instructions: 'เปลี่ยนค่า age เป็น 20 แล้วรันดู — ควรเห็นคำว่า "ผู้ใหญ่"',
+        starter: rs(['fn main() {', '    let age = 15;', '    if age >= 18 {', '        println!("ผู้ใหญ่");', '    } else {', '        println!("เด็ก");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'ผู้ใหญ่', label: 'ต้องพิมพ์ "ผู้ใหญ่"' }]
+      },
+      {
+        title: 'เช็คเลขคู่/คี่',
+        instructions: 'เปลี่ยนค่า num ให้เป็นเลขคู่ (เช่น 4) แล้วรันดู — ควรเห็นคำว่า "เลขคู่" (สังเกตว่า Rust ใช้ == ไม่ใช่ ===)',
+        starter: rs(['fn main() {', '    let num = 7;', '    if num % 2 == 0 {', '        println!("เลขคู่");', '    } else {', '        println!("เลขคี่");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'เลขคู่', label: 'ต้องพิมพ์ "เลขคู่"' }]
+      },
+      {
+        title: 'else if หลายเงื่อนไข',
+        instructions: 'เปลี่ยนค่า score ให้ได้เกรด A (ตั้งแต่ 80 ขึ้นไป) แล้วรันดู',
+        starter: rs(['fn main() {', '    let score = 55;', '    if score >= 80 {', '        println!("A");', '    } else if score >= 60 {', '        println!("B");', '    } else {', '        println!("C");', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'A', label: 'ต้องพิมพ์ "A"' }]
+      },
+      {
+        title: 'match หลายแขน',
+        instructions: 'เพิ่มแขน 4 => println!("พฤหัสบดี"), ไว้ก่อนแขน _ แล้วเปลี่ยน day เป็น 4 — ควรเห็น "พฤหัสบดี"',
+        starter: rs(['fn main() {', '    let day = 3;', '    match day {', '        1 => println!("จันทร์"),', '        2 => println!("อังคาร"),', '        3 => println!("พุธ"),', '        _ => println!("วันอื่น"),', '    }', '}']),
+        tests: [
+          { type: 'code-matches', pattern: '4\\s*=>', label: 'ต้องมีแขน 4 => ...' },
+          { type: 'log-equals', expected: 'พฤหัสบดี', label: 'ต้องพิมพ์ "พฤหัสบดี"' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-loops', kind: 'rust', label: 'ลูป (Rust)', labelEn: 'Loops (Rust)',
+    concept: {
+      explain: 'Rust มีลูป 3 แบบ: for ใช้วนตามช่วงตัวเลขหรือชุดข้อมูล — 1..5 คือ 1 ถึง 4 (ไม่รวมตัวท้าย) ส่วน 1..=5 คือ 1 ถึง 5 (รวมตัวท้าย) — while วนตราบใดที่เงื่อนไขเป็นจริง — loop วนไม่รู้จบจนกว่าจะสั่ง break — ตัวนับที่ต้องเปลี่ยนค่าในลูปต้องประกาศเป็น let mut และเพิ่มค่าด้วย += 1 (Rust ไม่มี i++)',
+      example: rs(['fn main() {', '    for i in 1..=5 {', '        println!("{}", i);', '    }', '}'])
+    },
+    exercises: [
+      {
+        title: 'for loop พื้นฐาน',
+        instructions: 'เปลี่ยน 1..=5 เป็น 1..=10 แล้วรันดู — ควรเห็นเลข 10 เป็นบรรทัดสุดท้าย',
+        starter: rs(['fn main() {', '    for i in 1..=5 {', '        println!("{}", i);', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10', label: 'ต้องพิมพ์เลข 1 ถึง 10 บรรทัดละตัว' }]
+      },
+      {
+        title: 'รวมผลรวมด้วยลูป',
+        instructions: 'เติม sum += i; ไว้ในลูป (บรรทัดว่างตรงกลาง) แล้วรันดู — ผลรวม 1+2+3+4+5 ควรได้ 15',
+        starter: rs(['fn main() {', '    let mut sum = 0;', '    for i in 1..=5 {', '        ', '    }', '    println!("{}", sum);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'sum\\s*\\+=', label: 'ต้องใช้ sum += ... ในลูป' },
+          { type: 'log-equals', expected: '15', label: 'println! ต้องพิมพ์ 15' }
+        ]
+      },
+      {
+        title: 'while นับถอยหลัง',
+        instructions: 'รันดูก่อน แล้วเปลี่ยนค่า count เริ่มต้นจาก 5 เป็น 3 — ควรเห็น 3, 2, 1 บรรทัดละตัว',
+        starter: rs(['fn main() {', '    let mut count = 5;', '    while count > 0 {', '        println!("{}", count);', '        count -= 1;', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '3\n2\n1', label: 'ต้องพิมพ์ 3, 2, 1 บรรทัดละตัว' }]
+      },
+      {
+        title: 'loop และ break',
+        instructions: 'ลูปนี้หยุดเมื่อ n ถึง 10 — เปลี่ยน 10 ใน if เป็น 3 เพื่อให้หยุดเร็วขึ้น ควรเห็น 1, 2, 3 บรรทัดละตัว',
+        starter: rs(['fn main() {', '    let mut n = 0;', '    loop {', '        n += 1;', '        println!("{}", n);', '        if n == 10 {', '            break;', '        }', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: '1\n2\n3', label: 'ต้องพิมพ์ 1, 2, 3 แล้วหยุด' }]
+      },
+      {
+        title: 'ผลคูณด้วยลูป',
+        instructions: 'เติม product *= i; ในลูป (บรรทัดว่าง) แล้วรันดู — ผลคูณ 1×2×3×4×5 ควรได้ 120 (ตัวตั้งต้นของการคูณคือ 1 ไม่ใช่ 0 เพราะอะไรลองคิดดู)',
+        hints: ['product ต้องถูกคูณด้วยเลขแต่ละตัวที่ลูปวนมา (i คือเลขที่วนอยู่ตอนนี้)', 'ข้อก่อนหน้าใช้ += บวกสะสม ข้อนี้ใช้เครื่องหมายคูณแทน', 'เติม product *= i; ในบรรทัดว่างกลางลูป'],
+        starter: rs(['fn main() {', '    let mut product = 1;', '    for i in 1..=5 {', '        ', '    }', '    println!("{}", product);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'product\\s*(\\*=|=\\s*product\\s*\\*)', label: 'ต้องคูณสะสมเข้า product ในลูป' },
+          { type: 'log-equals', expected: '120', label: 'println! ต้องพิมพ์ 120' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-functions', kind: 'rust', label: 'ฟังก์ชัน (Rust)', labelEn: 'Functions (Rust)',
+    concept: {
+      explain: 'ฟังก์ชันประกาศด้วย fn ชื่อ(พารามิเตอร์: ชนิด) -> ชนิดที่คืน { ... } — Rust บังคับให้ระบุชนิดของพารามิเตอร์ทุกตัวและชนิดที่คืนค่าเสมอ — การคืนค่าทำได้โดยเขียนนิพจน์สุดท้ายใน {} "โดยไม่ใส่ ;" (ถ้าใส่ ; จะกลายเป็นคำสั่งและไม่คืนค่า) หรือจะใช้ return ก็ได้',
+      example: rs(['fn square(n: i32) -> i32 {', '    n * n', '}', '', 'fn main() {', '    println!("{}", square(4));', '}'])
+    },
+    exercises: [
+      {
+        title: 'เรียกใช้ฟังก์ชัน',
+        instructions: 'เรียก say_hello(); ภายใน main (บรรทัดว่าง) แล้วรันดู — ควรเห็นคำว่า "สวัสดี"',
+        starter: rs(['fn say_hello() {', '    println!("สวัสดี");', '}', '', 'fn main() {', '    ', '}']),
+        tests: [{ type: 'log-equals', expected: 'สวัสดี', label: 'ต้องพิมพ์ "สวัสดี"' }]
+      },
+      {
+        title: 'ส่งค่าเข้าฟังก์ชัน',
+        instructions: 'เปลี่ยนค่าที่ส่งเข้า square จาก 4 เป็น 5 แล้วรันดู — ควรได้ 25',
+        starter: rs(['fn square(n: i32) -> i32 {', '    n * n', '}', '', 'fn main() {', '    println!("{}", square(4));', '}']),
+        tests: [{ type: 'log-equals', expected: '25', label: 'println! ต้องพิมพ์ 25' }]
+      },
+      {
+        title: 'คืนค่าจากฟังก์ชัน',
+        instructions: 'ฟังก์ชัน add บอกว่าจะคืน i32 แต่ยังไม่มีอะไรเลย — เติม a + b (ไม่ต้องมี ; ท้ายบรรทัด) ในตัวฟังก์ชัน แล้วรัน ควรได้ 7',
+        starter: rs(['fn add(a: i32, b: i32) -> i32 {', '    ', '}', '', 'fn main() {', '    println!("{}", add(3, 4));', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'a\\s*\\+\\s*b', label: 'ต้องคำนวณด้วย a + b' },
+          { type: 'log-equals', expected: '7', label: 'println! ต้องพิมพ์ 7' }
+        ]
+      },
+      {
+        title: 'ใช้ผลลัพธ์จากฟังก์ชัน',
+        instructions: 'เปลี่ยน double(3) เป็น double(10) แล้วรันดู — ผลรวมควรได้ 30 (double(5)=10 บวก double(10)=20)',
+        starter: rs(['fn double(n: i32) -> i32 {', '    n * 2', '}', '', 'fn main() {', '    let result = double(5) + double(3);', '    println!("{}", result);', '}']),
+        tests: [{ type: 'log-equals', expected: '30', label: 'println! ต้องพิมพ์ 30' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-ownership', kind: 'rust', label: 'ความเป็นเจ้าของ (Rust)', labelEn: 'Ownership (Rust)',
+    concept: {
+      explain: 'จุดเด่นที่สุดของ Rust คือ ownership: ค่าแต่ละค่ามี "เจ้าของ" ได้คนเดียว เมื่อเอาค่าอย่าง String ไปใส่ตัวแปรอื่นหรือส่งเข้าฟังก์ชัน ค่านั้นจะ "ย้าย" (move) ไปให้เจ้าของใหม่ ตัวเดิมใช้ต่อไม่ได้ — ทางแก้มี 2 แบบ: .clone() ทำสำเนาใหม่ หรือ "ยืม" ด้วย & (อ่านอย่างเดียว) และ &mut (ยืมไปแก้ไขได้ ต้องเป็นตัวแปร mut) — ตัวเลขอย่าง i32 เป็นชนิดที่ถูกคัดลอกอัตโนมัติ จึงไม่มีปัญหาเรื่อง move',
+      example: rs(['fn main() {', '    let a = String::from("สวัสดี");', '    let b = a.clone();', '    println!("{} {}", a, b);', '}'])
+    },
+    exercises: [
+      {
+        title: 'ค่าถูกย้าย (move)',
+        instructions: 'โค้ดนี้คอมไพล์ไม่ผ่านเพราะ a ถูกย้ายไปให้ b แล้ว — เปลี่ยน let b = a; เป็น let b = a.clone(); ผลลัพธ์ควรเป็น "Rust Rust"',
+        starter: rs(['fn main() {', '    let a = String::from("Rust");', '    let b = a;', '    println!("{} {}", a, b);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'a\\.clone\\(\\)', label: 'ต้องใช้ a.clone()' },
+          { type: 'log-equals', expected: 'Rust Rust', label: 'println! ต้องพิมพ์ "Rust Rust"' }
+        ]
+      },
+      {
+        title: 'ยืมด้วย &',
+        instructions: 'ฟังก์ชัน length รับ String ไปทั้งก้อน ทำให้ word ถูกย้ายและใช้ต่อไม่ได้ — เปลี่ยนพารามิเตอร์เป็น s: &String และเรียกด้วย length(&word) ผลลัพธ์ควรเป็น "5 hello"',
+        starter: rs(['fn length(s: String) -> usize {', '    s.len()', '}', '', 'fn main() {', '    let word = String::from("hello");', '    let n = length(word);', '    println!("{} {}", n, word);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'length\\(\\s*&\\s*word\\s*\\)', label: 'ต้องเรียก length(&word)' },
+          { type: 'log-equals', expected: '5 hello', label: 'println! ต้องพิมพ์ "5 hello"' }
+        ]
+      },
+      {
+        title: 'ยืมไปแก้ด้วย &mut',
+        instructions: 'เติม s.push_str("!"); ในฟังก์ชัน add_exclaim (บรรทัดว่าง) เพื่อต่อเครื่องหมาย ! ท้ายข้อความที่ยืมมา — ผลลัพธ์ควรเป็น "Rust!"',
+        starter: rs(['fn add_exclaim(s: &mut String) {', '    ', '}', '', 'fn main() {', '    let mut text = String::from("Rust");', '    add_exclaim(&mut text);', '    println!("{}", text);', '}']),
+        tests: [{ type: 'log-equals', expected: 'Rust!', label: 'println! ต้องพิมพ์ "Rust!"' }]
+      },
+      {
+        title: 'ตัวเลขถูกคัดลอก (Copy)',
+        instructions: 'รันดูก่อน — ตัวเลขถูกคัดลอกให้ y จึงยังใช้ x ต่อได้ ไม่เกิด move แล้วเปลี่ยน let y = x; เป็น let y = x + 1; ผลลัพธ์ควรเป็น "5 6"',
+        starter: rs(['fn main() {', '    let x = 5;', '    let y = x;', '    println!("{} {}", x, y);', '}']),
+        tests: [{ type: 'log-equals', expected: '5 6', label: 'println! ต้องพิมพ์ "5 6"' }]
+      }
+    ]
+  },
+  {
+    id: 'rust-vectors', kind: 'rust', label: 'เวกเตอร์ Vec (Rust)', labelEn: 'Vectors (Rust)',
+    concept: {
+      explain: 'Vec คือลิสต์ที่ขยายขนาดได้ (คล้าย array ของ JS) สร้างด้วย vec![1, 2, 3] — เข้าถึงสมาชิกด้วย index เริ่มที่ 0 เช่น v[0] — v.len() บอกจำนวนสมาชิก — v.push(ค่า) เพิ่มสมาชิกท้ายลิสต์ ซึ่งต้องประกาศเวกเตอร์เป็น let mut — วนอ่านทุกตัวด้วย for x in &v (ยืมอ่าน เลยใช้ v ต่อได้)',
+      example: rs(['fn main() {', '    let fruits = vec!["แอปเปิ้ล", "กล้วย", "ส้ม"];', '    println!("{}", fruits[0]);', '    println!("{}", fruits.len());', '}'])
+    },
+    exercises: [
+      {
+        title: 'เข้าถึงสมาชิกด้วย index',
+        instructions: 'เปลี่ยน index จาก 0 เป็น 1 แล้วรันดู — ควรเห็นคำว่า "กล้วย" (index เริ่มนับจาก 0)',
+        starter: rs(['fn main() {', '    let fruits = vec!["แอปเปิ้ล", "กล้วย", "ส้ม"];', '    println!("{}", fruits[0]);', '}']),
+        tests: [{ type: 'log-equals', expected: 'กล้วย', label: 'ต้องพิมพ์ "กล้วย"' }]
+      },
+      {
+        title: 'เพิ่มสมาชิกด้วย push',
+        instructions: 'คอมไพล์ไม่ผ่านเพราะลืม mut — เติม mut หลัง let แล้วเพิ่มบรรทัด numbers.push(5); อีกหนึ่งบรรทัด ผลลัพธ์ควรเป็น 5',
+        starter: rs(['fn main() {', '    let numbers = vec![1, 2, 3];', '    numbers.push(4);', '    println!("{}", numbers.len());', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+numbers', label: 'ต้องประกาศเป็น let mut numbers' },
+          { type: 'log-equals', expected: '5', label: 'println! ต้องพิมพ์ 5' }
+        ]
+      },
+      {
+        title: 'วนลูปอ่านทุกตัว',
+        instructions: 'เติม colors.push("เหลือง"); ในบรรทัดว่าง (ก่อนลูป) แล้วรันดู — ผลลัพธ์ควรมีคำว่า "เหลือง" เป็นบรรทัดสุดท้าย',
+        starter: rs(['fn main() {', '    let mut colors = vec!["แดง", "เขียว", "น้ำเงิน"];', '    ', '    for c in &colors {', '        println!("{}", c);', '    }', '}']),
+        tests: [{ type: 'log-equals', expected: 'แดง\nเขียว\nน้ำเงิน\nเหลือง', label: 'ต้องพิมพ์ 4 สี โดยมี "เหลือง" ต่อท้าย' }]
+      },
+      {
+        title: 'รวมผลรวมของเวกเตอร์',
+        instructions: 'เติม sum += *n; ในลูป (บรรทัดว่าง) — เครื่องหมาย * ใช้อ่านค่าที่ n อ้างอิงอยู่ เพราะ n มาจาก &nums ผลรวม 10+20+30 ควรได้ 60',
+        starter: rs(['fn main() {', '    let nums = vec![10, 20, 30];', '    let mut sum = 0;', '    for n in &nums {', '        ', '    }', '    println!("{}", sum);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'sum\\s*\\+=', label: 'ต้องใช้ sum += ... ในลูป' },
+          { type: 'log-equals', expected: '60', label: 'println! ต้องพิมพ์ 60' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'rust-structs', kind: 'rust', label: 'โครงสร้าง struct (Rust)', labelEn: 'Structs (Rust)',
+    concept: {
+      explain: 'struct ใช้รวมข้อมูลหลายอย่างเป็นก้อนเดียว แต่ละช่องมีชื่อและชนิดของตัวเอง (คล้าย object ของ JS แต่กำหนดชนิดตายตัว) — สร้างค่าด้วย ชื่อ { ช่อง: ค่า } อ่านช่องด้วยจุด เช่น p.name — จะแก้ค่าในช่องได้ต้องประกาศตัวแปรเป็น let mut — ส่วน impl ใช้เพิ่มเมธอดให้ struct โดยพารามิเตอร์แรกเป็น &self (ยืมตัวเองมาอ่าน)',
+      example: rs(['struct Person {', '    name: String,', '    age: u32,', '}', '', 'fn main() {', '    let p = Person { name: String::from("สมชาย"), age: 25 };', '    println!("{} {}", p.name, p.age);', '}'])
+    },
+    exercises: [
+      {
+        title: 'อ่านค่าจากช่องของ struct',
+        instructions: 'เปลี่ยนค่า age จาก 25 เป็น 30 แล้วรันดู — ควรเห็น "สมชาย 30"',
+        starter: rs(['struct Person {', '    name: String,', '    age: u32,', '}', '', 'fn main() {', '    let p = Person { name: String::from("สมชาย"), age: 25 };', '    println!("{} {}", p.name, p.age);', '}']),
+        tests: [{ type: 'log-equals', expected: 'สมชาย 30', label: 'println! ต้องพิมพ์ "สมชาย 30"' }]
+      },
+      {
+        title: 'แก้ค่าช่องด้วย mut',
+        instructions: 'คอมไพล์ไม่ผ่านเพราะ c ไม่ใช่ mut — เติม mut หลัง let แล้วรัน ผลลัพธ์ควรเป็น 1',
+        starter: rs(['struct Counter {', '    value: i32,', '}', '', 'fn main() {', '    let c = Counter { value: 0 };', '    c.value = c.value + 1;', '    println!("{}", c.value);', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'let\\s+mut\\s+c\\b', label: 'ต้องประกาศเป็น let mut c' },
+          { type: 'log-equals', expected: '1', label: 'println! ต้องพิมพ์ 1' }
+        ]
+      },
+      {
+        title: 'เมธอดด้วย impl',
+        instructions: 'เติม self.w * self.h (ไม่ต้องมี ; ท้ายบรรทัด) ในเมธอด area แล้วรัน — พื้นที่ 3×4 ควรได้ 12',
+        starter: rs(['struct Rect {', '    w: u32,', '    h: u32,', '}', '', 'impl Rect {', '    fn area(&self) -> u32 {', '        ', '    }', '}', '', 'fn main() {', '    let r = Rect { w: 3, h: 4 };', '    println!("{}", r.area());', '}']),
+        tests: [
+          { type: 'code-matches', pattern: 'self\\.w\\s*\\*\\s*self\\.h', label: 'ต้องคำนวณด้วย self.w * self.h' },
+          { type: 'log-equals', expected: '12', label: 'println! ต้องพิมพ์ 12' }
+        ]
+      }
+    ]
+  }
+];
+
+/* แทรกแทร็ก Rust ไว้ก่อนแทร็กสายอาชีพ (แทร็กสุดท้าย) — เมนูจัดกลุ่มตามลำดับที่เจอครั้งแรก
+   จึงได้กลุ่ม "Rust" คั่นก่อน "สายอาชีพ" โดยไม่ต้องแก้ลำดับ TRACKS เดิม */
+(function () {
+  var at = TRACKS.length;
+  for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === 'career-path') { at = i; break; }
+  Array.prototype.splice.apply(TRACKS, [at, 0].concat(RUST_TRACKS));
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   แทร็ก Python (kind 'python') — รันจริงด้วย Pyodide ใน Web Worker แยก (py-runner-worker.js, โหลด lazy ตอนกดรันครั้งแรก)
+   ตรวจจากผลพิมพ์ (stdout) แบบเดียวกับ Rust: log-includes / log-equals / code-matches (ตัดคอมเมนต์ # ก่อนเช็ก code-matches)
+   ทุกข้อมี hints 3 ระดับ + solution (เขียนเองทั้งหมด)
+   ══════════════════════════════════════════════════════════════════ */
+function py(lines) { return lines.join('\n'); }
+var PY_TRACKS = [
+  {
+    id: 'py-basics', kind: 'python', label: 'พื้นฐาน Python', labelEn: 'Python Basics',
+    concept: {
+      explain: 'Python เขียนสั้นและอ่านง่าย — print() แสดงผลลัพธ์ ตัวแปรสร้างได้เลยด้วยชื่อ = ค่า (ไม่ต้องมี let) ข้อความอยู่ในเครื่องหมายคำพูด และใส่ค่าลงในข้อความได้ด้วย f"..." โดยเขียนชื่อตัวแปรไว้ในวงเล็บปีกกา {}  ย่อหน้า (การเว้นวรรคต้นบรรทัด) มีความหมายใน Python',
+      example: py(['name = "มะลิ"', 'age = 7', 'print("สวัสดี")', 'print(f"{name} อายุ {age} ปี")'])
+    },
+    exercises: [
+      {
+        title: 'พิมพ์ข้อความ',
+        instructions: 'แก้ข้อความใน print ให้เป็น สวัสดี Python แล้วรันดู',
+        starter: py(['print("hello")']),
+        hints: ['ข้อความที่แสดงอยู่ในเครื่องหมายคำพูดภายในวงเล็บของ print', 'แก้เฉพาะตัวอักษรระหว่างเครื่องหมายคำพูด', 'เขียนเป็น print("สวัสดี Python")'],
+        solution: py(['print("สวัสดี Python")']),
+        tests: [{ type: 'log-equals', expected: 'สวัสดี Python', label: 'ต้องพิมพ์ "สวัสดี Python"' }]
+      },
+      {
+        title: 'คำนวณด้วยตัวแปร',
+        instructions: 'ตั้งค่า total ให้เป็นราคา (price) คูณจำนวน (qty) แล้วรันดู — ควรได้ 120',
+        starter: py(['price = 40', 'qty = 3', 'total = 0', 'print(total)']),
+        hints: ['ตอนนี้ total เป็น 0 อยู่ — ต้องเปลี่ยนให้เป็นผลคำนวณ', 'เครื่องหมายคูณใน Python คือ *', 'เปลี่ยนบรรทัด total = 0 เป็น total = price * qty'],
+        solution: py(['price = 40', 'qty = 3', 'total = price * qty', 'print(total)']),
+        tests: [
+          { type: 'code-matches', pattern: 'price\\s*\\*\\s*qty|qty\\s*\\*\\s*price', label: 'ต้องคำนวณจาก price และ qty' },
+          { type: 'log-equals', expected: '120', label: 'print ต้องพิมพ์ 120' }
+        ]
+      },
+      {
+        title: 'แทรกค่าในข้อความด้วย f-string',
+        instructions: 'แก้ print ให้ใช้ f-string พิมพ์ว่า มะลิ อายุ 7 ปี โดยดึงค่าจากตัวแปร name และ age',
+        starter: py(['name = "มะลิ"', 'age = 7', 'print("")']),
+        hints: ['ข้อความที่มีตัวแปรอยู่ข้างในเขียนขึ้นต้นด้วย f นำหน้าเครื่องหมายคำพูด', 'ใส่ชื่อตัวแปรไว้ในวงเล็บปีกกา เช่น {name}', 'เขียนเป็น print(f"{name} อายุ {age} ปี")'],
+        solution: py(['name = "มะลิ"', 'age = 7', 'print(f"{name} อายุ {age} ปี")']),
+        tests: [{ type: 'log-equals', expected: 'มะลิ อายุ 7 ปี', label: 'ต้องพิมพ์ "มะลิ อายุ 7 ปี"' }]
+      },
+      {
+        title: 'หารเอาจำนวนเต็มและเศษ',
+        instructions: 'แปลง 135 นาทีเป็นชั่วโมงกับนาทีที่เหลือ — ใช้ // (หารปัดเศษทิ้ง) กับ % (เศษ) ผลลัพธ์ควรเป็น 2 15',
+        starter: py(['minutes = 135', 'hours = 0', 'left = 0', 'print(hours, left)']),
+        hints: ['1 ชั่วโมงมี 60 นาที', 'hours ต้องเป็นจำนวนเต็ม ใช้ // 60 ส่วนนาทีที่เหลือคือเศษ ใช้ % 60', 'hours = minutes // 60 และ left = minutes % 60'],
+        solution: py(['minutes = 135', 'hours = minutes // 60', 'left = minutes % 60', 'print(hours, left)']),
+        tests: [{ type: 'log-equals', expected: '2 15', label: 'print ต้องพิมพ์ 2 15' }]
+      }
+    ]
+  },
+  {
+    id: 'py-flow', kind: 'python', label: 'เงื่อนไขและลูป (Python)', labelEn: 'Conditions & Loops (Python)',
+    concept: {
+      explain: 'if / elif / else เลือกทางทำงานตามเงื่อนไข และบรรทัดที่อยู่ในเงื่อนไขหรือลูปต้องย่อหน้าเข้าไป (นิยม 4 ช่อง) ลูป for วนตามช่วงที่ range() สร้าง — range(1, 6) ได้ 1 ถึง 5 (ไม่รวมตัวท้าย) ส่วน while วนต่อไปตราบที่เงื่อนไขยังจริง',
+      example: py(['for n in range(1, 4):', '    if n % 2 == 0:', '        print(n, "คู่")', '    else:', '        print(n, "คี่")'])
+    },
+    exercises: [
+      {
+        title: 'เลือกเกรดด้วย elif',
+        instructions: 'เติม elif score >= 70: ให้ได้เกรด B (ต้องย่อหน้าบรรทัด grade ให้อยู่ใต้ elif) — score คือ 72 ผลลัพธ์ควรเป็น B',
+        starter: py(['score = 72', 'if score >= 80:', '    grade = "A"', '# เติม elif ตรงนี้', 'else:', '    grade = "C"', 'print(grade)']),
+        hints: ['ตอนนี้ 72 ตกไปที่ else จึงได้ C — ต้องมีทางแยกกลางระหว่าง A กับ C', 'elif อยู่ระหว่าง if กับ else และลงท้ายด้วยเครื่องหมาย :', 'เขียน elif score >= 70: แล้วบรรทัดใหม่ย่อหน้า 4 ช่อง grade = "B"'],
+        solution: py(['score = 72', 'if score >= 80:', '    grade = "A"', 'elif score >= 70:', '    grade = "B"', 'else:', '    grade = "C"', 'print(grade)']),
+        tests: [
+          { type: 'code-matches', pattern: 'elif\\s+score', label: 'ต้องมี elif' },
+          { type: 'log-equals', expected: 'B', label: 'print ต้องพิมพ์ B' }
+        ]
+      },
+      {
+        title: 'รวมเลขด้วย for',
+        instructions: 'เอา pass ออกแล้วเติม total += n ในลูป เพื่อรวมเลข 1 ถึง 5 — ผลลัพธ์ควรเป็น 15',
+        starter: py(['total = 0', 'for n in range(1, 6):', '    pass', 'print(total)']),
+        hints: ['ลูปนี้วน n เป็น 1, 2, 3, 4, 5 ทีละรอบ', 'ต้องเอา n ไปบวกเข้า total ทุกรอบ', 'แทนบรรทัด pass ด้วย total += n (ย่อหน้า 4 ช่อง)'],
+        solution: py(['total = 0', 'for n in range(1, 6):', '    total += n', 'print(total)']),
+        tests: [{ type: 'log-equals', expected: '15', label: 'print ต้องพิมพ์ 15' }]
+      },
+      {
+        title: 'while: หารสองให้หมด',
+        instructions: 'ลูป while นี้ควรนับว่าหาร n ด้วย 2 ได้กี่ครั้งจนเหลือเลขคี่ (40 → 20 → 10 → 5) — ลบ break ออกแล้วเติมสองบรรทัดในลูป ผลลัพธ์ควรเป็น 3',
+        starter: py(['n = 40', 'count = 0', 'while n % 2 == 0:', '    # เติมโค้ดตรงนี้', '    break', 'print(count)']),
+        hints: ['ในแต่ละรอบต้องทำสองอย่าง: ลด n ลงครึ่งหนึ่ง และนับว่าทำไปแล้วกี่ครั้ง', 'หารครึ่งให้ได้จำนวนเต็มใช้ //', 'เขียน n //= 2 แล้ว count += 1 (ลบบรรทัด break ออก)'],
+        solution: py(['n = 40', 'count = 0', 'while n % 2 == 0:', '    n //= 2', '    count += 1', 'print(count)']),
+        tests: [{ type: 'log-equals', expected: '3', label: 'print ต้องพิมพ์ 3' }]
+      },
+      {
+        title: 'ลูปกับเงื่อนไข: บูม',
+        instructions: 'พิมพ์เลข 1 ถึง 6 บรรทัดละตัว แต่ถ้าหารด้วย 3 ลงตัวให้พิมพ์ บูม แทน — ผลลัพธ์ควรเป็น 1, 2, บูม, 4, 5, บูม',
+        starter: py(['for i in range(1, 7):', '    print(i)']),
+        hints: ['ในลูปต้องเช็กก่อนว่า i หารด้วย 3 ลงตัวหรือไม่', 'หารลงตัวคือเศษเป็น 0 — i % 3 == 0', 'if i % 3 == 0: พิมพ์ "บูม" มิฉะนั้น (else) พิมพ์ i'],
+        solution: py(['for i in range(1, 7):', '    if i % 3 == 0:', '        print("บูม")', '    else:', '        print(i)']),
+        tests: [{ type: 'log-equals', expected: '1\n2\nบูม\n4\n5\nบูม', label: 'ต้องพิมพ์ 1, 2, บูม, 4, 5, บูม บรรทัดละตัว' }]
+      }
+    ]
+  },
+  {
+    id: 'py-data', kind: 'python', label: 'ลิสต์ ดิกชันนารี ฟังก์ชัน (Python)', labelEn: 'Lists, Dicts, Functions (Python)',
+    concept: {
+      explain: 'ลิสต์ [ ] เก็บของเรียงลำดับ (append เพิ่มท้าย, len นับจำนวน, sum รวมเลข) ดิกชันนารี { } เก็บคู่ "ชื่อ: ค่า" เรียกค่าด้วยชื่อ เช่น stock["ส้ม"] ฟังก์ชันสร้างด้วย def ตามด้วยชื่อ พารามิเตอร์ และ : แล้วใช้ return ส่งค่ากลับ',
+      example: py(['prices = [30, 45]', 'prices.append(20)', 'print(len(prices), sum(prices))', '', 'def double(n):', '    return n * 2', '', 'print(double(21))'])
+    },
+    exercises: [
+      {
+        title: 'เพิ่มของลงในลิสต์',
+        instructions: 'เพิ่มคะแนน 100 เข้าท้ายลิสต์ scores ก่อนบรรทัด print — ควรได้จำนวน 4 และผลรวม 345',
+        starter: py(['scores = [70, 85, 90]', '', 'print(len(scores), sum(scores))']),
+        hints: ['ลิสต์มีเมธอดสำหรับต่อท้ายของใหม่', 'ชื่อเมธอดคือ append และใส่ค่าไว้ในวงเล็บ', 'เติมบรรทัด scores.append(100) ในบรรทัดว่าง'],
+        solution: py(['scores = [70, 85, 90]', 'scores.append(100)', 'print(len(scores), sum(scores))']),
+        tests: [{ type: 'log-equals', expected: '4 345', label: 'print ต้องพิมพ์ 4 345' }]
+      },
+      {
+        title: 'เพิ่มคู่ค่าในดิกชันนารี',
+        instructions: 'เพิ่มกล้วย 8 ผลลงใน stock ก่อนบรรทัด print — ผลรวมผลไม้ทั้งหมดควรเป็น 16',
+        starter: py(['stock = {"แอปเปิล": 5, "ส้ม": 3}', '', 'print(sum(stock.values()))']),
+        hints: ['ดิกชันนารีเพิ่มรายการใหม่ได้ด้วยการกำหนดค่าให้ชื่อใหม่', 'รูปแบบ ชื่อดิกชันนารี["ชื่อ"] = ค่า', 'เติมบรรทัด stock["กล้วย"] = 8'],
+        solution: py(['stock = {"แอปเปิล": 5, "ส้ม": 3}', 'stock["กล้วย"] = 8', 'print(sum(stock.values()))']),
+        tests: [{ type: 'log-equals', expected: '16', label: 'print ต้องพิมพ์ 16' }]
+      },
+      {
+        title: 'เขียนฟังก์ชันคืนค่า',
+        instructions: 'เติมในฟังก์ชัน area ให้คืนพื้นที่สี่เหลี่ยม (กว้าง × สูง) แทน pass — area(3, 4) ควรได้ 12',
+        starter: py(['def area(w, h):', '    pass', '', 'print(area(3, 4))']),
+        hints: ['ตอนนี้ฟังก์ชันไม่ได้ส่งอะไรกลับ ผลจึงเป็น None', 'ใช้ return ตามด้วยนิพจน์ที่คำนวณ', 'แทน pass ด้วย return w * h'],
+        solution: py(['def area(w, h):', '    return w * h', '', 'print(area(3, 4))']),
+        tests: [
+          { type: 'code-matches', pattern: 'return\\s+', label: 'ต้องใช้ return' },
+          { type: 'log-equals', expected: '12', label: 'print ต้องพิมพ์ 12' }
+        ]
+      },
+      {
+        title: 'ฟังก์ชันนับเลขคู่',
+        instructions: 'เติมเงื่อนไขในลูปให้ count_even นับจำนวนเลขคู่ในลิสต์ — [3, 8, 5, 6, 10, 7] ควรได้ 3',
+        starter: py(['def count_even(nums):', '    count = 0', '    for n in nums:', '        pass', '    return count', '', 'print(count_even([3, 8, 5, 6, 10, 7]))']),
+        hints: ['ลูปหยิบตัวเลขมาทีละตัวในตัวแปร n', 'เลขคู่คือเลขที่หารด้วย 2 แล้วเศษเป็น 0 — n % 2 == 0', 'แทน pass ด้วย if n % 2 == 0: และบรรทัดถัดไปย่อหน้าอีกชั้น count += 1'],
+        solution: py(['def count_even(nums):', '    count = 0', '    for n in nums:', '        if n % 2 == 0:', '            count += 1', '    return count', '', 'print(count_even([3, 8, 5, 6, 10, 7]))']),
+        tests: [{ type: 'log-equals', expected: '3', label: 'print ต้องพิมพ์ 3' }]
+      }
+    ]
+  }
+];
+(function () {
+  var at = TRACKS.length;
+  for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === 'career-path') { at = i; break; }
+  Array.prototype.splice.apply(TRACKS, [at, 0].concat(PY_TRACKS));
+})();
+
+/* เฉลยของแทร็กที่อยู่ใน repo มาจาก coding-solutions.js (โหลดก่อนไฟล์นี้) — แทร็กเสริมจาก R2 มี solution ในข้อมูลเอง */
+(function () {
+  var S = null;
+  try { S = (typeof module !== 'undefined' && module.exports && typeof require === 'function') ? require('./coding-solutions.js') : (typeof window !== 'undefined' ? window.TANOT_CODING_SOLUTIONS : null); } catch (e) { S = null; }
+  if (!S) return;
+  TRACKS.forEach(function (tr) {
+    (tr.exercises || []).forEach(function (ex, i) { var sol = S[tr.id + '::' + (i + 1)]; if (sol && !ex.solution) ex.solution = sol; });
+  });
+})();
+
+/* ══════════════════════════════════════════════════════════════════
+   ตัวรันโค้ด Rust — ส่งไปคอมไพล์/รันที่ Rust Playground (ต้องต่ออินเทอร์เน็ต)
+   คืนค่าเป็น Promise เดียวเสมอ: { success, stdout, stderr } หรือ { timeout } / { networkError } /
+   { rateLimited } — จำผลของโค้ดเดิมไว้ใน memory (ไม่ยิงซ้ำถ้าโค้ดเหมือนเดิมเป๊ะ ช่วยลดภาระบริการฟรี)
+   ══════════════════════════════════════════════════════════════════ */
+var RUST_PLAYGROUND_URL = 'https://play.rust-lang.org/execute';
+var RUST_TIMEOUT_MS = 20000;
+var rustCache = {};
+var rustCacheKeys = [];
+
+function runRustCode(code) {
+  if (rustCache[code]) return Promise.resolve(rustCache[code]);
+  return new Promise(function (resolve) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var settled = false;
+    function finish(r) { if (settled) return; settled = true; clearTimeout(timer); resolve(r); }
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); finish({ timeout: true }); }, RUST_TIMEOUT_MS);
+    fetch(RUST_PLAYGROUND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ channel: 'stable', mode: 'debug', edition: '2021', crateType: 'bin', tests: false, backtrace: false, code: code }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      if (r.status === 429 || r.status === 503) { finish({ rateLimited: true }); return null; }
+      return r.json();
+    }).then(function (data) {
+      if (!data) return;
+      if (data.error && data.success === undefined) { finish({ networkError: true }); return; }
+      var out = { success: !!data.success, stdout: data.stdout || '', stderr: data.stderr || '' };
+      rustCache[code] = out;
+      rustCacheKeys.push(code);
+      if (rustCacheKeys.length > 40) delete rustCache[rustCacheKeys.shift()];
+      finish(out);
+    }).catch(function () { finish({ networkError: true }); });
+  });
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   ตัวรัน Python — Pyodide ใน Web Worker ตัวเดียวที่คงไว้ข้ามการรัน (โหลดครั้งแรก ~12 MB จาก jsDelivr แล้วค้างในแคชเบราว์เซอร์)
+   ลูปไม่รู้จบ = timeout แล้วปิด Worker ทิ้ง (รอบถัดไปสร้างใหม่) · ไม่ได้โหลดจนกว่าจะกดรัน/เปิดข้อ Python บนจอใหญ่
+   คืน Promise เดียว: { success, stdout, stderr } | { timeout } | { loadError }
+   ══════════════════════════════════════════════════════════════════ */
+var PY_RUN_TIMEOUT_MS = 8000;
+var PY_LOAD_TIMEOUT_MS = 180000;
+var pyWorker = null, pyReady = null, pyProgressCb = null, pyJob = 0, pyPending = {};
+function pyKill() {
+  if (pyWorker) { try { pyWorker.terminate(); } catch (e) {} }
+  pyWorker = null; pyReady = null;
+  Object.keys(pyPending).forEach(function (k) { var f = pyPending[k]; delete pyPending[k]; f({ timeout: true }); });
+}
+function pyEnsure() {
+  if (pyReady) return pyReady;
+  pyReady = new Promise(function (resolve, reject) {
+    var w;
+    try { w = new Worker('./py-runner-worker.js'); } catch (e) { pyReady = null; reject(e); return; }
+    pyWorker = w;
+    var timer = setTimeout(function () { if (pyWorker === w) { pyKill(); reject(new Error('timeout')); } }, PY_LOAD_TIMEOUT_MS);
+    w.onmessage = function (e) {
+      var m = e.data || {};
+      if (m.type === 'progress') { if (pyProgressCb) pyProgressCb(m); }
+      else if (m.type === 'ready') { clearTimeout(timer); resolve(w); }
+      else if (m.type === 'loadError') { clearTimeout(timer); if (pyWorker === w) pyKill(); reject(new Error(m.message || 'load')); }
+      else if (m.type === 'result') { var f = pyPending[m.jobId]; if (f) { delete pyPending[m.jobId]; f({ success: m.success, stdout: m.stdout, stderr: m.stderr }); } }
+    };
+    w.onerror = function () { clearTimeout(timer); if (pyWorker === w) pyKill(); reject(new Error('worker')); };
+    w.postMessage({ type: 'init' });
+  });
+  pyReady.catch(function () { pyReady = null; });
+  return pyReady;
+}
+function runPyCode(code, onProgress) {
+  pyProgressCb = onProgress || null;
+  return pyEnsure().then(function (w) {
+    pyProgressCb = null;
+    return new Promise(function (resolve) {
+      var id = ++pyJob;
+      var timer = setTimeout(function () { if (pyPending[id]) { pyKill(); } }, PY_RUN_TIMEOUT_MS);
+      pyPending[id] = function (r) { clearTimeout(timer); resolve(r); };
+      w.postMessage({ type: 'run', jobId: id, code: code });
+    });
+  }, function () { pyProgressCb = null; return { loadError: true }; });
+}
+/* ตัด traceback ให้เหลือส่วนของโค้ดผู้เรียน (ตั้งแต่ File "<exec>") */
+function cleanPyStderr(stderr) {
+  var s = String(stderr || '').trim();
+  var i = s.indexOf('File "<exec>"');
+  if (i >= 0) s = s.slice(i);
+  return s.length > 3000 ? s.slice(0, 3000) + '\n…' : s;
+}
+
+/* stderr จาก Playground มีบรรทัดของ cargo ปนมาด้วย (Compiling/Finished/Running) ตัดทิ้งให้เหลือแต่
+   ข้อความ error/panic ที่ผู้เรียนต้องอ่านจริง */
+function cleanRustStderr(stderr) {
+  return String(stderr || '').split('\n').filter(function (line) {
+    return !/^\s*(Compiling|Finished|Running)\b/.test(line) && !/^\s*Updating\b/.test(line);
+  }).join('\n').trim();
+}
+
+/* คำใบ้ภาษาไทย/อังกฤษสำหรับ error ที่ผู้เริ่มเจอบ่อย — จับจากรหัส error[E....] ของ rustc */
+var RUST_HINTS = {
+  E0384: { th: 'ตัวแปรที่ประกาศด้วย let เปลี่ยนค่าไม่ได้ — ถ้าต้องการเปลี่ยนค่า ให้เติม mut หลัง let (let mut ...)', en: 'Variables declared with let are immutable. Add mut after let (let mut ...) if you need to change the value.' },
+  E0596: { th: 'ยืมไปแก้ค่าไม่ได้เพราะตัวแปรไม่ใช่ mut — ประกาศตัวแปรด้วย let mut', en: 'You cannot borrow this as mutable because the variable is not mut. Declare it with let mut.' },
+  E0382: { th: 'ค่านี้ถูก "ย้าย" (move) ไปให้ตัวแปรหรือฟังก์ชันอื่นแล้ว จึงใช้ซ้ำไม่ได้ — ลองทำสำเนาด้วย .clone() หรือส่งแบบยืมด้วย &', en: 'This value was moved elsewhere, so it cannot be used again. Try .clone() or pass a borrow with &.' },
+  E0499: { th: 'ยืมแบบแก้ไข (&mut) ได้ทีละตัวเท่านั้น — ให้ตัวแรกใช้เสร็จก่อนค่อยยืมใหม่', en: 'Only one &mut borrow is allowed at a time. Finish with the first before borrowing again.' },
+  E0502: { th: 'ห้ามยืมแบบอ่านอย่างเดียว (&) ปนกับยืมแบบแก้ไข (&mut) ในเวลาเดียวกัน', en: 'You cannot hold a & borrow and a &mut borrow at the same time.' },
+  E0308: { th: 'ชนิดข้อมูลไม่ตรงกัน — เช็คชนิดที่ประกาศไว้กับค่าที่ใส่จริง และถ้าฟังก์ชันต้องคืนค่า อย่าใส่ ; ท้ายนิพจน์สุดท้าย', en: 'Types do not match. Compare the declared type with the value, and if a function must return a value, leave off the ; on the last expression.' },
+  E0277: { th: 'ชนิดข้อมูลนี้ทำสิ่งที่สั่งไม่ได้ (เช่น บวกชนิดต่างกัน หรือพิมพ์ struct ด้วย {}) — ตรวจชนิดของแต่ละฝั่งอีกครั้ง', en: 'This type cannot do what you asked (e.g. adding different types, or printing a struct with {}). Check the types on each side.' },
+  E0425: { th: 'หาชื่อตัวแปรหรือฟังก์ชันนี้ไม่เจอ — ตรวจตัวสะกด และดูว่าประกาศไว้ก่อนใช้และอยู่ใน scope เดียวกัน', en: 'Cannot find this name. Check the spelling and that it is declared before use and in scope.' },
+  E0599: { th: 'ชนิดข้อมูลนี้ไม่มีเมธอดชื่อนี้ — ตรวจตัวสะกดและชนิดของตัวแปร', en: 'This type has no method with that name. Check the spelling and the type.' },
+  E0061: { th: 'ส่งอาร์กิวเมนต์ให้ฟังก์ชันไม่ครบหรือเกินจำนวนที่ประกาศไว้', en: 'The function was called with the wrong number of arguments.' },
+  E0381: { th: 'ใช้ตัวแปรที่ยังไม่มีค่า — กำหนดค่าเริ่มต้นก่อนนำไปใช้', en: 'This variable is used before it has a value. Give it an initial value first.' }
+};
+function rustHintFor(stderr) {
+  var m = /error\[(E\d{4})\]/.exec(stderr || '');
+  if (m && RUST_HINTS[m[1]]) { var h = RUST_HINTS[m[1]]; return getUILang() === 'en' ? h.en : h.th; }
+  if (/expected `;`/.test(stderr || '')) return getUILang() === 'en' ? 'A ; is missing at the end of a statement.' : 'ลืมใส่ ; ท้ายคำสั่ง';
+  return '';
+}
+
+/* ตรวจผลแบบฝึกหัด Rust จาก stdout/ซอร์ส — ตัดคอมเมนต์ // ออกก่อนเช็ค code-matches
+   กันผู้เรียนพิมพ์คำตอบไว้ในคอมเมนต์แล้วผ่านเฉยๆ */
+function checkOutputTests(code, stdout, tests, commentRe) {
+  var out = String(stdout || '').replace(/\r\n/g, '\n');
+  var src = String(code || '').replace(commentRe, '');
+  return (tests || []).map(function (test) {
+    var pass = false;
+    try {
+      if (test.type === 'log-includes') pass = out.indexOf(test.expected) !== -1;
+      else if (test.type === 'log-equals') pass = out.trim() === String(test.expected).trim();
+      else if (test.type === 'code-matches') pass = new RegExp(test.pattern, test.flags || '').test(src);
+    } catch (e) { pass = false; }
+    return { label: test.label, pass: pass };
+  });
+}
+function checkRustTests(code, stdout, tests) { return checkOutputTests(code, stdout, tests, /\/\/.*$/gm); }
+/* Python: ตัดคอมเมนต์ # (ไม่ตัด // เพราะเป็นตัวหารปัดเศษ) */
+function checkPyTests(code, stdout, tests) { return checkOutputTests(code, stdout, tests, /#.*$/gm); }
+
+/* ══════════════════════════════════════════════════════════════════
+   แทร็กเสริมที่อิงแหล่งภายนอก (หนังสือของ KongRuksiam, CC BY-NC) — เนื้อหาไม่อยู่ใน repo (public)
+   เก็บใน R2 แล้วโหลดผ่าน /api/content?id=coding-extra (หลัง Access) เฉพาะ *.pages.dev
+   หรือ window.TANOT_CONTENT={enabled:true} ในเทสต์ · ได้แล้วจำไว้ใน localStorage 'tanot:coding:extra'
+   (kind cache) ให้เปิดออฟไลน์/ครั้งถัดไปได้ทันที · ข้อมูลภายนอก → cleanExtra ทุกครั้ง
+   รูปแบบ: {v:1, source:{name,url,license}, js:[track], html:[track]} — track แบบเดียวกับ TRACKS
+   ══════════════════════════════════════════════════════════════════ */
+var EXTRA_KEY = 'tanot:coding:extra';
+var EXTRA_ANCHOR = { js: 'js-objects', html: 'html-responsive-forms' };
+
+/* แทรกแทร็กใหม่ต่อท้ายกลุ่มเดิมของมัน (เมนูจัดกลุ่มตามแทร็กที่เรียงติดกัน จึงต้องวางให้ติดกลุ่ม):
+   JS ใหม่ต่อจาก js-objects (จบกลุ่ม "JavaScript พื้นฐาน") · HTML/CSS ใหม่ต่อจาก html-responsive-forms */
+function insertTracksAfter(afterId, newTracks) {
+  var at = -1;
+  for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === afterId) { at = i + 1; break; }
+  if (at < 0) at = TRACKS.length;
+  Array.prototype.splice.apply(TRACKS, [at, 0].concat(newTracks));
+}
+
+function isStr(s, max) { return typeof s === 'string' && s.length <= (max || 20000); }
+function cleanExtraTrack(t, kind, source, taken) {
+  if (!t || typeof t !== 'object' || t.kind !== kind) return null;
+  if (!isStr(t.id, 60) || !/^[a-z0-9-]+$/.test(t.id) || taken[t.id]) return null;
+  if (!isStr(t.label, 120) || !isStr(t.labelEn, 120)) return null;
+  if (!t.concept || !isStr(t.concept.explain) || !isStr(t.concept.example)) return null;
+  if (!Array.isArray(t.exercises) || !t.exercises.length || t.exercises.length > 40) return null;
+  var ok = t.exercises.every(function (e) {
+    return e && isStr(e.title, 200) && isStr(e.instructions) && isStr(e.starter) && Array.isArray(e.tests) && e.tests.length &&
+      e.tests.every(function (x) { return x && typeof x === 'object' && isStr(x.type, 40); }) &&
+      (e.hints == null || (Array.isArray(e.hints) && e.hints.every(function (h) { return isStr(h, 2000); }))) &&
+      (e.solution == null || isStr(e.solution));
+  });
+  if (!ok) return null;
+  taken[t.id] = true;
+  var out = JSON.parse(JSON.stringify(t));
+  out.source = source;
+  return out;
+}
+/* คืน {js:[...], html:[...]} ที่ผ่านการตรวจ หรือ null — ทิ้งทั้งแทร็กที่ผิดรูป ไม่แก้ทีละช่อง */
+function cleanExtra(data) {
+  if (!data || typeof data !== 'object' || data.v !== 1) return null;
+  var s = data.source;
+  if (!s || !isStr(s.name, 200) || !isStr(s.license, 60) || !isStr(s.url, 300) || !/^https:\/\//.test(s.url)) return null;
+  var source = { name: s.name, url: s.url, license: s.license };
+  var taken = {};
+  TRACKS.forEach(function (tr) { taken[tr.id] = true; });
+  var out = { js: [], html: [] };
+  ['js', 'html'].forEach(function (k) {
+    (Array.isArray(data[k]) ? data[k] : []).forEach(function (t) {
+      var c = cleanExtraTrack(t, k, source, taken);
+      if (c) out[k].push(c);
+    });
+  });
+  return out.js.length || out.html.length ? out : null;
+}
+function insertExtra(clean) {
+  insertTracksAfter(EXTRA_ANCHOR.js, clean.js);
+  insertTracksAfter(EXTRA_ANCHOR.html, clean.html);
+}
+function extraEnabled() {
+  if (typeof location === 'undefined') return false;
+  return /\.pages\.dev$/.test(location.hostname) || !!(typeof window !== 'undefined' && window.TANOT_CONTENT && window.TANOT_CONTENT.enabled);
+}
+var extraLoaded = false;
+/* ของที่จำไว้ในเครื่องแทรกทันที (ก่อนหน้าเริ่ม จึงกลับไปข้อล่าสุดได้) แล้วค่อยถามเซิร์ฟเวอร์
+   shortcut: ฉบับใหม่จากเซิร์ฟเวอร์ใช้ตอนเปิดหน้าครั้งถัดไป (ไม่แทนแทร็กที่แสดงอยู่) — ถ้าต้องอัปเดตทันทีค่อยทำ */
+(function loadExtra() {
+  if (!extraEnabled() || typeof localStorage === 'undefined') return;
+  var cached = null;
+  try { cached = cleanExtra(JSON.parse(localStorage.getItem(EXTRA_KEY) || 'null')); } catch (e) { cached = null; }
+  if (cached) { insertExtra(cached); extraLoaded = true; }
+  if (typeof fetch !== 'function') return;
+  fetch('/api/content?id=coding-extra', { credentials: 'same-origin', cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error('content ' + r.status); return r.text(); })
+    .then(function (text) {
+      var clean = cleanExtra(JSON.parse(text));
+      if (!clean) return;
+      try { localStorage.setItem(EXTRA_KEY, text); } catch (e) { /* เต็ม/ปิด storage: ใช้ได้เฉพาะรอบนี้ */ }
+      if (extraLoaded) return;
+      insertExtra(clean); extraLoaded = true;
+      window.dispatchEvent(new Event('tanot:coding-tracks'));
+    })
+    .catch(function () { /* ออฟไลน์/ยังไม่อัปโหลด: ใช้ของที่จำไว้ (ถ้ามี) — ไม่มีก็แค่ไม่มีแทร็กเสริม */ });
+})();
+
+
 function trackById(id) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return TRACKS[i]; return TRACKS[0]; }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -772,10 +1441,24 @@ function loadProgress() { try { return JSON.parse(localStorage.getItem(PROGRESS_
 function saveProgress(p) { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch (e) {} }
 function progressKey(trackId, itemIndex) { return trackId + '::' + itemIndex; }
 
-function isUnlocked(track, itemIndex, progress) {
-  if (itemIndex <= 1) return true; /* คำอธิบาย + แบบฝึกหัดข้อแรก ปลดล็อกเสมอ */
-  return !!progress[progressKey(track.id, itemIndex - 1)];
+/* เปิดข้อไหนก่อนก็ได้ (เลิกล็อกทีละข้อ 2026-12) — รายการยังโชว์ว่าข้อไหนผ่านแล้ว */
+
+/* ข้อที่เปิดล่าสุด (ต่อเครื่อง, kind local) — เปิดหน้าใหม่กลับมาที่เดิมแทนแทร็กแรก */
+var UI_KEY = 'tanot:coding:ui';
+function loadLastPos() {
+  try {
+    var v = JSON.parse(localStorage.getItem(UI_KEY));
+    if (!v || typeof v.track !== 'string') return null;
+    for (var i = 0; i < TRACKS.length; i++) {
+      if (TRACKS[i].id === v.track) {
+        var item = parseInt(v.item, 10);
+        return { track: v.track, item: (item >= 0 && item <= TRACKS[i].exercises.length) ? item : 0 };
+      }
+    }
+  } catch (e) {}
+  return null;
 }
+function saveLastPos(trackId, item) { try { localStorage.setItem(UI_KEY, JSON.stringify({ v: 1, track: trackId, item: item })); } catch (e) {} }
 
 /* บันทึกโค้ดที่พิมพ์ค้างไว้ต่อ item กันหายตอนรีเฟรช/สลับหน้า (แยกจากสถานะผ่าน/ไม่ผ่าน) */
 var DRAFT_KEY = 'tanot:coding:draft';
@@ -890,26 +1573,58 @@ var I18N = {
     conceptLabel: 'คำอธิบาย', runBtn: 'รัน', running: 'กำลังรัน…',
     outputLabel: 'ผลลัพธ์ (console.log)', previewLabel: 'พรีวิว', testsLabel: 'ผลตรวจ',
     noOutput: '(ยังไม่มีผลลัพธ์ — ลองกดรันดู)', timeoutMsg: 'โค้ดรันนานเกินไป (อาจมีลูปไม่รู้จบ) — ระบบหยุดให้แล้ว ลองตรวจสอบเงื่อนไขการวนซ้ำดูอีกครั้ง',
-    allPassed: 'ผ่านหมดทุกข้อ! ปลดล็อกข้อถัดไปแล้ว', notAllPassed: 'ยังไม่ผ่านครบทุกข้อ ลองแก้โค้ดแล้วรันใหม่อีกครั้ง',
-    lockedMsg: 'ข้อนี้ยังไม่ปลดล็อก — ทำข้อก่อนหน้าให้ผ่านก่อน',
-    exerciseTitle: 'แบบฝึกหัด {n}', tryExample: 'ลองรันตัวอย่างนี้ดูได้เลย แล้วลองแก้โค้ดเล่นดู',
+    allPassed: 'ผ่านหมดทุกข้อ!', notAllPassed: 'ยังไม่ผ่านครบทุกข้อ ลองแก้โค้ดแล้วรันใหม่อีกครั้ง',
+    notAllPassedN: 'ยังไม่ผ่าน {n} จาก {total} ข้อตรวจ — แก้โค้ดแล้วรันใหม่',
+    expectedLabel: 'ควรได้', gotLabel: 'ได้', noLogs: '(ไม่มีผลลัพธ์)',
+    prevItem: 'ข้อก่อนหน้า', nextItem: 'ข้อถัดไป', pickItem: 'เลือกข้อ',
+    symbolBar: 'แทรกสัญลักษณ์', tabKey: 'ย่อหน้า (Tab)',
+    exerciseTitle: 'แบบฝึกหัด {n}',
     openFullBtn: 'เปิดดูเต็มจอ',
     toastTrackDone: 'จบแทร็ก "{track}" แล้ว!', toastBadge: 'ได้เหรียญตรา "{badge}"!',
     toastLevelUp: 'เลเวลอัป! ระดับ {level} — {title}',
-    markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว'
+    markReadBtn: 'ทำเครื่องหมายว่าอ่านแล้ว',
+    outputLabelRust: 'ผลลัพธ์ (println!)', outputLabelPy: 'ผลลัพธ์ (print)', compiling: 'กำลังคอมไพล์ Rust… (ครั้งแรกอาจใช้เวลา 2–5 วินาที)',
+    rustNetworkErr: 'ติดต่อ Rust Playground ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วกดรันใหม่อีกครั้ง',
+    rustBusyErr: 'Rust Playground มีคนใช้เยอะหรือจำกัดความถี่ — รอสักครู่แล้วกดรันใหม่',
+    rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
+    compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
+    hintTitle: 'คำใบ้', hintBtn: 'ขอคำใบ้ ({n}/{total})', hintsAllUsed: 'ใช้คำใบ้ครบแล้ว',
+    reviewBtn: 'ทบทวนข้อเก่า (สุ่ม)', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: 'ผ่านแล้ว {done}/{total} ข้อ',
+    solutionBtn: 'ดูเฉลย',
+    solutionConfirm: 'ใส่เฉลยลงในตัวแก้โค้ด? โค้ดที่คุณพิมพ์ไว้จะถูกแทนที่ (กด Ctrl/⌘ + Z ย้อนกลับได้) และเมื่อผ่านข้อนี้จะได้ XP ครึ่งเดียว',
+    solutionOk: 'ใส่เฉลย', solutionApplied: 'ใส่เฉลยแล้ว — กดรันเพื่อตรวจ (ผ่านแล้วได้ XP ครึ่งเดียว)',
+    pyLoading: 'กำลังโหลด Python… {mb} / ~{total} MB (ครั้งแรกครั้งเดียว)', pyStarting: 'กำลังเริ่ม Python…',
+    pyLoadFailed: 'โหลด Python ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดรันใหม่', pyRunning: 'กำลังรัน Python…'
   },
   en: {
     pageTitle: 'Coding', crumbResp: 'Responsibilities', crumbCoding: 'Coding',
     conceptLabel: 'Explanation', runBtn: 'Run', running: 'Running…',
     outputLabel: 'Output (console.log)', previewLabel: 'Preview', testsLabel: 'Test Results',
     noOutput: '(No output yet — try clicking Run)', timeoutMsg: 'Your code took too long to run (possibly an infinite loop) — it was stopped automatically. Check your loop condition.',
-    allPassed: 'All tests passed! Next exercise unlocked.', notAllPassed: "Not all tests passed yet — fix your code and run again.",
-    lockedMsg: 'This exercise is locked — pass the previous one first.',
-    exerciseTitle: 'Exercise {n}', tryExample: 'Try running this example, then experiment with the code.',
+    allPassed: 'All tests passed!', notAllPassed: "Not all tests passed yet — fix your code and run again.",
+    notAllPassedN: '{n} of {total} checks still failing — fix your code and run again.',
+    expectedLabel: 'Expected', gotLabel: 'Got', noLogs: '(no output)',
+    prevItem: 'Previous', nextItem: 'Next', pickItem: 'Choose an item',
+    symbolBar: 'Insert a symbol', tabKey: 'Indent (Tab)',
+    exerciseTitle: 'Exercise {n}',
     openFullBtn: 'Open Fullscreen',
     toastTrackDone: 'Track "{track}" complete!', toastBadge: 'Badge earned: "{badge}"!',
     toastLevelUp: 'Level up! Level {level} — {title}',
-    markReadBtn: 'Mark as Read'
+    markReadBtn: 'Mark as Read',
+    outputLabelRust: 'Output (println!)', outputLabelPy: 'Output (print)', compiling: 'Compiling Rust… (the first run can take 2–5 seconds)',
+    rustNetworkErr: 'Could not reach the Rust Playground — check your connection and run again.',
+    rustBusyErr: 'The Rust Playground is busy or rate-limiting — wait a moment and run again.',
+    rustTimeout: 'Waiting for the compiler took too long — run again.',
+    compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
+    hintTitle: 'Hint', hintBtn: 'Get a hint ({n}/{total})', hintsAllUsed: 'All hints used',
+    reviewBtn: 'Review a past exercise (random)', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
+    nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total} passed',
+    solutionBtn: 'Show solution',
+    solutionConfirm: 'Put the solution into the editor? Your current code is replaced (Ctrl/⌘ + Z brings it back) and passing this exercise earns half XP.',
+    solutionOk: 'Show solution', solutionApplied: 'Solution is in the editor — run it to check (half XP on pass).',
+    pyLoading: 'Loading Python… {mb} / ~{total} MB (first time only)', pyStarting: 'Starting Python…',
+    pyLoadFailed: 'Could not load Python — check your connection and run again.', pyRunning: 'Running Python…'
   }
 };
 function t(key, vars) {
@@ -929,6 +1644,51 @@ var STREAK_KEY = 'tanot:coding:streak';
 var BADGES_KEY = 'tanot:coding:badges';
 var XP_PER_EXERCISE = 20;
 var XP_PER_TRACK_BONUS = 50;
+
+/* ── เฉลย + บันทึกความพยายามต่อข้อ + การ์ดทบทวน (ตรรกะล้วน — ทดสอบใน tests/coding-solutions.spec.js) ──
+   กฎ: ปุ่ม "ดูเฉลย" โผล่เมื่อข้อมี solution และ (รันไม่ผ่าน ≥ 3 ครั้ง หรือเปิดคำใบ้ครบทุกระดับของข้อนั้น)
+   ผ่านข้อที่เปิดเฉลยแล้วนับว่าผ่าน (ปลดล็อกข้อต่อไป/เหรียญแทร็กตามเดิม) แต่ได้ XP ครึ่งเดียว (ปัดลง)
+   ข้อที่เคยรันไม่ผ่านหรือเปิดเฉลยก่อนผ่านครั้งแรก = ได้การ์ดใน tanot:coding:cards ให้ทบทวนใน review.html */
+var SOLUTION_AFTER_FAILS = 3;
+function solutionUnlocked(ex, fails, hintsShown) {
+  if (!ex || typeof ex.solution !== 'string' || !ex.solution) return false;
+  var total = Array.isArray(ex.hints) ? ex.hints.length : 0;
+  return (fails | 0) >= SOLUTION_AFTER_FAILS || (total > 0 && (hintsShown | 0) >= total);
+}
+function xpForPass(viaSolution) { return viaSolution ? Math.floor(XP_PER_EXERCISE / 2) : XP_PER_EXERCISE; }
+function clipText(v, n) { v = String(v == null ? '' : v); return v.length > n ? v.slice(0, n - 1) + '…' : v; }
+/* การ์ดทบทวนของข้อหนึ่ง: ด้านหน้า = โจทย์ ด้านหลัง = เฉลย (ไม่มีเฉลย = ชื่อข้อ) · แทร็กเสริมจากแหล่งภายนอก (track.source)
+   เก็บแค่ชื่อข้อกับเฉลย ไม่คัดเนื้อโจทย์ซ้ำ · id ตายตัวต่อข้อ → ผ่านซ้ำ/2 เครื่อง = แถวเดียว · ถึงกำหนดพรุ่งนี้ */
+function makeCodingCard(track, n, ex, now) {
+  var front = track.source ? ex.title : ex.title + '\n' + ex.instructions;
+  return {
+    id: 'cc-' + track.id + '-' + n, trackId: track.id, n: n, subject: track.label,
+    front: clipText(front, 500), back: clipText(ex.solution || ex.title, 900),
+    createdAt: now, dueAt: now + 86400000
+  };
+}
+var TRIES_KEY = 'tanot:coding:tries';
+function loadTries() { try { var v = JSON.parse(localStorage.getItem(TRIES_KEY)); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; } }
+function triesOf(key) { var v = loadTries()[key]; return { f: v && v.f > 0 ? v.f | 0 : 0, s: !!(v && v.s) }; }
+function bumpTries(key, patch) {
+  try {
+    var all = loadTries(), cur = triesOf(key);
+    if (patch.fail) cur.f++;
+    if (patch.solution) cur.s = true;
+    all[key] = { f: cur.f, s: cur.s ? 1 : 0 };
+    localStorage.setItem(TRIES_KEY, JSON.stringify(all));
+    return cur;
+  } catch (e) { return triesOf(key); }
+}
+function addCodingCard(card) {
+  if (!window.TanotData || !TanotData.update) return;
+  TanotData.update('tanot:coding:cards', function (rows) {
+    rows = Array.isArray(rows) ? rows : [];
+    for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].id === card.id) return rows; /* มีแล้ว — ไม่ล้าง FSRS */
+    rows.push(card);
+    return rows;
+  });
+}
 var XP_PER_LEVEL = 50;
 
 function loadXp() { try { return parseInt(localStorage.getItem(XP_KEY), 10) || 0; } catch (e) { return 0; } }
@@ -977,11 +1737,32 @@ var BADGE_DEFS = [
   { id: 'track-js-events-forms', icon: '', th: 'นักฟอร์ม', en: 'Forms Master' },
   { id: 'track-js-async', icon: '⏳', th: 'เจ้าแห่ง Async', en: 'Async Master' },
   { id: 'track-js-localstorage', icon: '', th: 'นักเก็บข้อมูล', en: 'Storage Master' },
+  { id: 'track-js-operators', icon: '📘', th: 'ตัวดำเนินการ', en: 'Operators' },
+  { id: 'track-js-types', icon: '📘', th: 'ชนิดข้อมูล', en: 'Data Types' },
+  { id: 'track-js-switch-ternary', icon: '📘', th: 'switch & ternary', en: 'switch & ternary' },
+  { id: 'track-js-array-methods', icon: '📘', th: 'เมธอดอาร์เรย์', en: 'Array Methods' },
+  { id: 'track-js-special-values', icon: '📘', th: 'ค่าพิเศษ', en: 'Special Values' },
+  { id: 'track-js-scope-methods', icon: '📘', th: 'ขอบเขต & เมธอด', en: 'Scope & Methods' },
+  { id: 'track-html-lists-tables', icon: '🌐', th: 'ลิสต์ & ตาราง', en: 'Lists & Tables' },
+  { id: 'track-html-semantic', icon: '🌐', th: 'Semantic', en: 'Semantic HTML' },
+  { id: 'track-css-variables-selectors', icon: '🎨', th: 'CSS Variables', en: 'CSS Variables' },
+  { id: 'track-css-transitions', icon: '🎨', th: 'Transition', en: 'Transitions' },
+  { id: 'track-rust-variables', icon: '🦀', th: 'Rust: ตัวแปร', en: 'Rust: Variables' },
+  { id: 'track-rust-conditionals', icon: '🦀', th: 'Rust: เงื่อนไข', en: 'Rust: Conditionals' },
+  { id: 'track-rust-loops', icon: '🦀', th: 'Rust: ลูป', en: 'Rust: Loops' },
+  { id: 'track-rust-functions', icon: '🦀', th: 'Rust: ฟังก์ชัน', en: 'Rust: Functions' },
+  { id: 'track-rust-ownership', icon: '🦀', th: 'Rust: ความเป็นเจ้าของ', en: 'Rust: Ownership' },
+  { id: 'track-rust-vectors', icon: '🦀', th: 'Rust: เวกเตอร์', en: 'Rust: Vectors' },
+  { id: 'track-rust-structs', icon: '🦀', th: 'Rust: struct', en: 'Rust: Structs' },
+  { id: 'all-rust', icon: '🦀', th: 'Rustacean!', en: 'Rustacean!' },
   { id: 'track-project-landing-page', icon: '', th: 'นักสร้าง Landing Page', en: 'Landing Page Builder' },
   { id: 'track-project-todo-list', icon: '', th: 'นักสร้างแอป To-Do', en: 'To-Do App Builder' },
   { id: 'track-project-contact-form', icon: '', th: 'นักสร้างฟอร์ม', en: 'Form Builder' },
   { id: 'track-project-api-fetch', icon: '', th: 'นักสร้างแอป API', en: 'API App Builder' },
   { id: 'track-career-path', icon: '', th: 'พร้อมหารายได้!', en: 'Career Ready!' },
+  { id: 'track-py-basics', icon: '', th: 'งูเห่าตัวใหม่', en: 'Python Beginner' },
+  { id: 'track-py-flow', icon: '', th: 'นักวนลูป Python', en: 'Python Flow Master' },
+  { id: 'track-py-data', icon: '', th: 'นักจัดข้อมูล Python', en: 'Python Data Handler' },
   { id: 'streak-3', icon: '', th: 'ขยัน 3 วันติด', en: '3-Day Streak' },
   { id: 'streak-7', icon: '', th: 'สัปดาห์นักสู้', en: '7-Day Streak' },
   { id: 'all-tracks', icon: '', th: 'จบคอร์สแรก!', en: 'Course Complete!' }
@@ -991,7 +1772,12 @@ function badgeLabel(def) { return getUILang() === 'en' ? def.en : def.th; }
 function trackCompleted(track, progress) {
   return track.exercises.every(function (ex, i) { return !!progress[progressKey(track.id, i + 1)]; });
 }
-function allTracksCompleted(progress) { return TRACKS.every(function (tr) { return trackCompleted(tr, progress); }); }
+function allTracksCompleted(progress) { return TRACKS.every(function (tr) { return tr.kind === 'rust' || tr.kind === 'python' || trackCompleted(tr, progress); }); } /* "จบคอร์สแรก" = ไม่นับแทร็ก Rust (เป็นคอร์สเสริม) */
+function allRustCompleted(progress) {
+  var any = false;
+  var all = TRACKS.every(function (tr) { if (tr.kind !== 'rust') return true; any = true; return trackCompleted(tr, progress); });
+  return any && all;
+}
 
 function checkAwardBadges(progress, streak) {
   var earned = loadBadges();
@@ -1002,6 +1788,7 @@ function checkAwardBadges(progress, streak) {
   if (streak.count >= 3) award('streak-3');
   if (streak.count >= 7) award('streak-7');
   if (allTracksCompleted(progress)) award('all-tracks');
+  if (allRustCompleted(progress)) award('all-rust');
   if (newly.length) saveBadges(earned);
   return newly;
 }
@@ -1012,18 +1799,140 @@ function checkAwardBadges(progress, streak) {
 if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
-      itemList = $('itemList'), lockMsg = $('lockMsg'),
+      cxWork = $('cxWork'), itemMenuBtn = $('itemMenuBtn'), itemMenuLabel = $('itemMenuLabel'), itemMenuPanel = $('itemMenuPanel'), prevItemBtn = $('prevItemBtn'), nextItemBtn = $('nextItemBtn'), symbolBar = $('symbolBar'),
       instructionsBox = $('instructionsBox'), codeTextarea = $('codeTextarea'), runBtn = $('runBtn'),
       outputPanel = $('outputPanel'), outputLog = $('outputLog'), htmlPreviewWrap = $('htmlPreviewWrap'),
       htmlPreview = $('htmlPreview'), testsPanel = $('testsPanel'), testsList = $('testsList'),
-      resultBanner = $('resultBanner'), langToggle = $('langToggle'), outputLabel = $('outputLabelEl'),
+      resultBanner = $('resultBanner'), outputLabel = $('outputLabelEl'),
       itemHeading = $('itemHeading'), openFullBtn = $('openFullBtn'),
       levelNumEl = $('levelNum'), levelTitleEl = $('levelTitleEl'), xpFillEl = $('xpFill'),
       streakCountEl = $('streakCount'), badgeRowEl = $('badgeRow'), toastWrap = $('toastWrap'),
-      confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap');
+      confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
+      resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'),
+      rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
+      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), solutionBtn = $('solutionBtn');
 
-  var state = { trackId: TRACKS[0].id, itemIndex: 0, busy: false };
+  var lastPos = loadLastPos();
+  var state = { trackId: lastPos ? lastPos.track : TRACKS[0].id, itemIndex: 0, busy: false };
   var cm = null; /* CodeMirror instance ถ้าโหลดสำเร็จ — ไม่งั้น fallback ไปใช้ textarea ธรรมดา */
+
+  /* โหมดไฮไลต์ + ขนาดย่อหน้าของตัวแก้ไขตามชนิดแทร็ก (Rust ใช้ 4 ช่องตามธรรมเนียมของภาษา) */
+  function editorModeFor(track) { return track.kind === 'html' ? 'htmlmixed' : (track.kind === 'rust' ? 'rust' : (track.kind === 'python' ? 'python' : 'javascript')); }
+  function applyEditorSettings(track) {
+    if (!cm) return;
+    var unit = (track.kind === 'rust' || track.kind === 'python') ? 4 : 2;
+    cm.setOption('mode', editorModeFor(track));
+    cm.setOption('indentUnit', unit);
+    cm.setOption('tabSize', unit);
+  }
+  function kindLabel(track) { return track.kind === 'html' ? 'HTML / CSS' : (track.kind === 'rust' ? 'Rust' : (track.kind === 'python' ? 'Python' : (track.kind === 'reading' ? '' : 'JavaScript'))); }
+  /* Ctrl/⌘ + Enter = กดรัน (ทั้งใน CodeMirror และ textarea สำรอง) */
+  /* ผ่านแล้วและยังไม่ได้แก้โค้ดต่อ = Ctrl/⌘ + Enter ไปข้อต่อไปเลย (ปุ่ม "ข้อต่อไป" เป็นปุ่มหลักตอนนั้น) */
+  var passedCode = null;
+  function runFromKeyboard() {
+    if (nextBtn && nextBtn._action && passedCode !== null && getCode() === passedCode) { nextBtn._action(); return; }
+    if (!runBtn.disabled && state.itemIndex >= 0) runBtn.click();
+  }
+  codeTextarea.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runFromKeyboard(); }
+  });
+
+  /* แถบสัญลักษณ์ (จอสัมผัส — CSS ซ่อนบนเครื่องที่มีเมาส์): แป้นมือถือต้องสลับหน้าหาวงเล็บ/เครื่องหมาย
+     pointerdown + preventDefault = ตัวแก้ไม่เสียโฟกัส แป้นพิมพ์ไม่หุบ */
+  var SYMBOL_SETS = {
+    js: ['TAB', '(', ')', '{', '}', '[', ']', ';', '"', "'", '`', '=', '>', '.', ',', ':', '+', '-', '!', '&', '|', '$'],
+    html: ['TAB', '<', '>', '/', '=', '"', "'", ':', ';', '#', '.', '-', '%', '(', ')', '{', '}', ',', '@'],
+    rust: ['TAB', '&', ':', ';', '!', '{', '}', '(', ')', '[', ']', '<', '>', '"', "'", '=', '.', ',', '_', '-', '+', '*'],
+    python: ['TAB', ':', '"', "'", '=', '#', '_', '(', ')', '[', ']', '{', '}', '.', ',', '+', '-', '*', '/', '%', '!', '<', '>']
+  };
+  function symbolSetFor(kind) { return SYMBOL_SETS[kind === 'dom' ? 'js' : kind] || SYMBOL_SETS.js; }
+  function insertText(txt) {
+    if (cm) { cm.replaceSelection(txt); cm.focus(); return; }
+    var a = codeTextarea.selectionStart, b = codeTextarea.selectionEnd;
+    codeTextarea.setRangeText(txt, a, b, 'end');
+    codeTextarea.focus();
+    saveDraft(state.trackId, state.itemIndex, getCode());
+  }
+  var symbolKind = null;
+  function buildSymbols(kind) {
+    if (!symbolBar || kind === symbolKind) return;
+    symbolKind = kind;
+    symbolBar.textContent = '';
+    symbolSetFor(kind).forEach(function (sym) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn sm cx-sym';
+      b.textContent = sym === 'TAB' ? '⇥' : sym;
+      if (sym === 'TAB') b.setAttribute('data-tab', '');
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      b.addEventListener('click', function () {
+        insertText(sym === 'TAB' ? (/^(rust|python)$/.test(trackById(state.trackId).kind) ? '    ' : '  ') : sym);
+      });
+      symbolBar.appendChild(b);
+    });
+    labelSymbolBar();
+  }
+  function labelSymbolBar() {
+    if (!symbolBar) return;
+    symbolBar.setAttribute('aria-label', t('symbolBar'));
+    var tab = symbolBar.querySelector('[data-tab]');
+    if (tab) tab.setAttribute('aria-label', t('tabKey'));
+  }
+
+
+  /* ตัวแสดงคำอธิบาย/โจทย์: ชื่อโค้ดในข้อความ → <code>, ข้อความตัดที่ " — " เป็นย่อหน้านำ + รายการ (เฉพาะคำอธิบาย) ·
+     ทำที่ตัวแสดงผลอย่างเดียว จึงใช้กับแทร็กเสริมจาก R2 ได้เหมือนกัน (textContent/createElement ล้วน ไม่แทรก HTML ดิบ) */
+  var CODE_WORDS = /^(let|const|var|if|else|elif|for|while|loop|function|def|return|fn|mut|match|struct|impl|break|continue|async|await|print|println|vec|String|bool|i32|f64|true|false|null|range|len|sum|append|push|class|import|display|flex|grid|gap|center|required|submit|click|value|textContent|innerHTML|classList|self)$/;
+  var CODE_RE = new RegExp([
+    '`[^`\\n]+`',
+    '[fr]?"[^"\\n]*"',
+    '</?[A-Za-z][^>\\s]*>',
+    '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*!?\\([^()\\n]*\\)',
+    '\\.[A-Za-z_$][\\w$]*(?:\\([^()\\n]*\\))?',
+    '[A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)+',
+    '[A-Za-z_$][\\w$]*\\[[^\\]\\n]*\\]',
+    '[A-Za-z_-]+="[^"]*"',
+    '(?:===|!==|>=|<=|\\+=|\\.\\.=?|->|&mut|&)(?=[\\s,)]|$)',
+    '[{\\[(]\\s?[}\\])]',
+    '@media\\b|[A-Za-z][\\w-]*:\\s?[\\w#.%-]+;?(?=[\\s,)—]|$)',
+    '[A-Za-z_$][\\w$]*(?:/[A-Za-z_$][\\w$]*)+',
+    '\\b[a-z]+(?:-[a-z]+)+\\b',
+    '\\b[A-Za-z_$][\\w$]*\\b'
+  ].join('|'), 'g');
+  function appendWithCode(parent, text) {
+    var last = 0, m;
+    CODE_RE.lastIndex = 0;
+    while ((m = CODE_RE.exec(text))) {
+      var tok = m[0];
+      if (/^[A-Za-z_$][\w$]*$/.test(tok) && !CODE_WORDS.test(tok)) continue;
+      if (tok === 'real-time') continue; /* คำอังกฤษทั่วไป (HTML, Flexbox, Promise) ไม่ใช่โค้ด */
+      if (m.index > last) parent.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var c = document.createElement('code');
+      c.textContent = tok.charAt(0) === '`' ? tok.slice(1, -1) : tok;
+      parent.appendChild(c);
+      last = m.index + tok.length;
+    }
+    if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
+  }
+  function renderExplain(box, text, kind, split) {
+    box.textContent = '';
+    text = String(text == null ? '' : text);
+    if (kind === 'reading') { box.textContent = text; return; }
+    if (!split) {
+      var p0 = document.createElement('p'); appendWithCode(p0, text); box.appendChild(p0); return;
+    }
+    var parts = text.split(/\s+—\s+|\s{2,}/).map(function (x) { return x.trim(); }).filter(Boolean);
+    var lead = document.createElement('p'); lead.className = 'cx-lead';
+    appendWithCode(lead, parts[0] || '');
+    box.appendChild(lead);
+    var rest = parts.slice(1);
+    if (rest.length === 1) { var p1 = document.createElement('p'); appendWithCode(p1, rest[0]); box.appendChild(p1); }
+    else if (rest.length > 1) {
+      var ul = document.createElement('ul'); ul.className = 'cx-points';
+      rest.forEach(function (r) { var li = document.createElement('li'); appendWithCode(li, r); ul.appendChild(li); });
+      box.appendChild(ul);
+    }
+  }
 
   function getCode() { return cm ? cm.getValue() : codeTextarea.value; }
   function setCode(v) { if (cm) cm.setValue(v); else codeTextarea.value = v; }
@@ -1031,9 +1940,15 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function initEditor() {
     if (window.CodeMirror && !cm) {
       cm = window.CodeMirror.fromTextArea(codeTextarea, {
-        lineNumbers: true, mode: 'javascript', indentUnit: 2, tabSize: 2,
-        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity
+        lineNumbers: true, mode: editorModeFor(trackById(state.trackId)), indentUnit: 2, tabSize: 2,
+        matchBrackets: true, autoCloseBrackets: true, viewportMargin: Infinity, spellcheck: false, autocorrect: false, autocapitalize: false,
+        extraKeys: {
+          'Ctrl-Enter': runFromKeyboard, 'Cmd-Enter': runFromKeyboard,
+          Tab: function (c) { if (c.somethingSelected()) c.indentSelected('add'); else c.execCommand('insertSoftTab'); },
+          'Shift-Tab': function (c) { c.indentSelected('subtract'); }
+        }
       });
+      applyEditorSettings(trackById(state.trackId));
       cm.on('change', function () { saveDraft(state.trackId, state.itemIndex, getCode()); });
     }
   }
@@ -1050,12 +1965,13 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     document.documentElement.lang = getUILang();
     document.title = t('pageTitle') + ' | Tanot';
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    if (langToggle) {
-      langToggle.querySelectorAll('span').forEach(function (span) {
-        span.classList.toggle('active', span.getAttribute('data-lt') === getUILang());
-      });
-    }
     runBtn.textContent = runBtnLabel();
+    labelSymbolBar();
+    if (itemMenuBtn) {
+      itemMenuBtn.setAttribute('aria-label', t('pickItem'));
+      prevItemBtn.setAttribute('aria-label', t('prevItem')); prevItemBtn.title = t('prevItem');
+      nextItemBtn.setAttribute('aria-label', t('nextItem')); nextItemBtn.title = t('nextItem');
+    }
     renderGamifyBar();
   }
 
@@ -1131,14 +2047,15 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
   }
 
-  function awardForPass(progress) {
+  function awardForPass(progress, viaSolution) {
     var track = trackById(state.trackId);
     var xp = loadXp();
     var prevLevel = levelFromXp(xp);
-    xp += XP_PER_EXERCISE;
+    var gain = xpForPass(viaSolution);
+    xp += gain;
     var trackJustCompleted = trackCompleted(track, progress);
     if (trackJustCompleted) xp += XP_PER_TRACK_BONUS;
-    if (window.LearnCore) window.LearnCore.award('coding', XP_PER_EXERCISE + (trackJustCompleted ? XP_PER_TRACK_BONUS : 0));
+    if (window.LearnCore) window.LearnCore.award('coding', gain + (trackJustCompleted ? XP_PER_TRACK_BONUS : 0));
     saveXp(xp);
     var streak = bumpStreak();
     var newBadges = checkAwardBadges(progress, streak);
@@ -1163,6 +2080,8 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function trackGroupLabel(tr) {
     if (tr.id === 'career-path') return { th: 'สายอาชีพ', en: 'Career Path' };
     if (tr.id.indexOf('project-') === 0) return { th: 'โปรเจกต์จบคอร์ส', en: 'Capstone Projects' };
+    if (tr.kind === 'rust') return { th: 'Rust', en: 'Rust' };
+    if (tr.kind === 'python') return { th: 'Python', en: 'Python' };
     if (tr.kind === 'html') return { th: 'HTML / CSS', en: 'HTML / CSS' };
     if (tr.id === 'js-dom' || tr.id === 'js-events-forms' || tr.id === 'js-async' || tr.id === 'js-localstorage') {
       return { th: 'JavaScript ขั้นสูง', en: 'Advanced JavaScript' };
@@ -1177,13 +2096,15 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   }
   function toggleTrackMenu() {
     var opening = !trackMenuPanel.classList.contains('open');
+    if (opening) renderTrackTabs(); /* รีเฟรชตัวเลขความคืบหน้าทุกครั้งที่เปิดเมนู */
     trackMenuPanel.classList.toggle('open', opening);
     trackMenuBtn.classList.toggle('open', opening); trackMenuBtn.classList.toggle('on', opening);
     trackMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
   }
-  trackMenuBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleTrackMenu(); });
+  trackMenuBtn.addEventListener('click', function (e) { e.stopPropagation(); if (typeof closeItemMenu === 'function') closeItemMenu(); toggleTrackMenu(); });
   trackMenuPanel.addEventListener('click', function (e) { e.stopPropagation(); });
   document.addEventListener('click', function () { closeTrackMenu(); });
+  window.addEventListener('tanot:coding-tracks', function () { renderTrackTabs(); });
 
   function renderTrackTabs() {
     var lang = getUILang();
@@ -1191,6 +2112,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     currentTrackLabel.textContent = lang === 'en' ? track.labelEn : track.label;
 
     trackMenuPanel.innerHTML = '';
+    var progressAll = loadProgress();
     var lastGroup = null;
     TRACKS.forEach(function (tr) {
       var group = trackGroupLabel(tr);
@@ -1205,7 +2127,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn ghost item cx-track-menu-item' + (tr.id === state.trackId ? ' active' : '');
-      btn.textContent = lang === 'en' ? tr.labelEn : tr.label;
+      var btnLabel = document.createElement('span');
+      btnLabel.textContent = lang === 'en' ? tr.labelEn : tr.label;
+      var passedCount = 0;
+      tr.exercises.forEach(function (ex, i) { if (progressAll[progressKey(tr.id, i + 1)]) passedCount++; });
+      var prog = document.createElement('span');
+      prog.className = 'cx-track-prog' + (passedCount === tr.exercises.length ? ' done' : '');
+      prog.textContent = passedCount === tr.exercises.length ? '✓' : passedCount + '/' + tr.exercises.length;
+      btn.appendChild(btnLabel); btn.appendChild(prog);
       btn.addEventListener('click', function () { selectTrack(tr.id); closeTrackMenu(); });
       trackMenuPanel.appendChild(btn);
     });
@@ -1214,37 +2143,63 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   function renderItemList() {
     var track = trackById(state.trackId);
     var progress = loadProgress();
-    itemList.innerHTML = '';
-    var conceptBtn = document.createElement('button');
-    conceptBtn.type = 'button';
-    conceptBtn.className = 'btn item cx-item' + (state.itemIndex === 0 ? ' active' : '');
-    conceptBtn.textContent = '' + t('conceptLabel');
-    conceptBtn.addEventListener('click', function () { selectItem(0); });
-    itemList.appendChild(conceptBtn);
-
-    track.exercises.forEach(function (ex, i) {
-      var idx = i + 1;
-      var unlocked = isUnlocked(track, idx, progress);
-      var passed = !!progress[progressKey(track.id, idx)];
-      var item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'btn item cx-item' + (idx === state.itemIndex ? ' active' : '') + (unlocked ? '' : ' locked');
-      if (!unlocked) item.setAttribute('aria-disabled', 'true');
-      if (passed || !unlocked) item.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (passed ? 'circle-check' : 'lock') + '"/></svg>';
-      var ttl = document.createElement('span'); ttl.setAttribute('data-i18n-skip', ''); ttl.textContent = idx + '. ' + ex.title; item.appendChild(ttl); /* ชื่อบทโค้ดเป็นเนื้อหา (ไทยล้วน) */
-      item.addEventListener('click', function () {
-        if (unlocked) selectItem(idx);
-        else showLockMsg();
-      });
-      itemList.appendChild(item);
-    });
+    var passedNow = 0;
+    track.exercises.forEach(function (ex, i) { if (progress[progressKey(track.id, i + 1)]) passedNow++; });
+    if (trackProgressText) trackProgressText.textContent = t('progressOf', { done: passedNow, total: track.exercises.length });
+    if (trackProgressFill) trackProgressFill.style.width = Math.round((passedNow / track.exercises.length) * 100) + '%';
+    if (reviewBtn) reviewBtn.style.display = passedExercises().length ? 'inline-flex' : 'none';
+    renderItemNav(track, progress);
   }
 
-  function showLockMsg() {
-    lockMsg.textContent = t('lockedMsg');
-    lockMsg.style.display = 'block';
-    clearTimeout(lockMsg._hideTimer);
-    lockMsg._hideTimer = setTimeout(function () { lockMsg.style.display = 'none'; }, 2600);
+  /* แถบ ‹ [เลือกข้อ] › ในแถบบน (ทุกจอ) — แทนรายการข้อทางซ้ายเดิม */
+  function itemLabel(track, idx) { return idx === 0 ? t('conceptLabel') : idx + '. ' + track.exercises[idx - 1].title; }
+  function renderItemNav(track, progress) {
+    if (!itemMenuBtn) return;
+    itemMenuLabel.textContent = itemLabel(track, state.itemIndex);
+    itemMenuPanel.innerHTML = '';
+    for (var idx = 0; idx <= track.exercises.length; idx++) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'menuitem');
+      b.className = 'btn ghost item cx-track-menu-item' + (idx === state.itemIndex ? ' active' : '');
+      b.setAttribute('data-item', String(idx));
+      var lab = document.createElement('span'); lab.textContent = itemLabel(track, idx); b.appendChild(lab);
+      if (idx > 0 && progress[progressKey(track.id, idx)]) b.insertAdjacentHTML('beforeend', '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-circle-check"/></svg>');
+      itemMenuPanel.appendChild(b);
+    }
+    prevItemBtn.disabled = state.itemIndex <= 0;
+    nextItemBtn.disabled = state.itemIndex >= track.exercises.length;
+  }
+  function closeItemMenu() {
+    if (!itemMenuPanel) return;
+    itemMenuPanel.classList.remove('open');
+    itemMenuBtn.classList.remove('open', 'on');
+    itemMenuBtn.setAttribute('aria-expanded', 'false');
+  }
+  if (itemMenuBtn) {
+    itemMenuBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var opening = !itemMenuPanel.classList.contains('open');
+      closeTrackMenu();
+      itemMenuPanel.classList.toggle('open', opening);
+      itemMenuBtn.classList.toggle('open', opening); itemMenuBtn.classList.toggle('on', opening);
+      itemMenuBtn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (opening) { var act = itemMenuPanel.querySelector('.active'); if (act) { act.scrollIntoView({ block: 'nearest' }); act.focus(); } }
+    });
+    itemMenuPanel.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var b = e.target.closest('[data-item]');
+      if (!b) return;
+      closeItemMenu();
+      selectItem(parseInt(b.getAttribute('data-item'), 10) || 0);
+      itemMenuBtn.focus();
+    });
+    document.addEventListener('click', closeItemMenu);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && itemMenuPanel.classList.contains('open')) { closeItemMenu(); itemMenuBtn.focus(); }
+    });
+    prevItemBtn.addEventListener('click', function () { if (state.itemIndex > 0) selectItem(state.itemIndex - 1); });
+    nextItemBtn.addEventListener('click', function () { if (state.itemIndex < trackById(state.trackId).exercises.length) selectItem(state.itemIndex + 1); });
   }
 
   function selectTrack(trackId) {
@@ -1253,12 +2208,14 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     renderTrackTabs();
     renderItemList();
     var track = trackById(trackId);
-    if (cm) cm.setOption('mode', track.kind === 'html' ? 'htmlmixed' : 'javascript');
+    applyEditorSettings(track);
     selectItem(0);
   }
 
   function selectItem(idx) {
     state.itemIndex = idx;
+    passedCode = null;
+    saveLastPos(state.trackId, idx);
     renderItemList();
     var track = trackById(state.trackId);
     resultBanner.style.display = 'none';
@@ -1268,28 +2225,161 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var isHtml = track.kind === 'html';
     var isDom = track.kind === 'dom';
     var isReading = track.kind === 'reading';
+    var isRust = track.kind === 'rust';
+    var isPy = track.kind === 'python';
     htmlPreviewWrap.style.display = (isHtml || isDom) ? 'block' : 'none';
     outputPanel.style.display = (isHtml || isReading) ? 'none' : 'block'; /* คอนโซล log ไม่เกี่ยวกับแทร็ก HTML/reading เลย ซ่อนไปเลยแทนโชว์เปล่าๆ — DOM ยังโชว์ต่อ เผื่อ debug ด้วย console.log */
     if (openFullBtn) openFullBtn.style.display = isHtml ? 'inline-flex' : 'none'; /* แทร็ก DOM ไม่โชว์ปุ่มนี้ เพราะโค้ดที่พิมพ์เป็น JS ไม่ใช่ HTML แบบ standalone ที่เปิดตรงๆ ได้ */
+    if (cxWork) cxWork.classList.toggle('solo', isReading); /* reading ไม่มีตัวแก้ → โจทย์เต็มความกว้าง */
     if (editorWrapEl) editorWrapEl.style.display = isReading ? 'none' : 'block'; /* แทร็ก reading (สายอาชีพ) ไม่มีโค้ดให้เขียน ซ่อนกล่องแก้ไขทั้งหมด */
     runBtn.textContent = runBtnLabel();
+    var outKey = isRust ? 'outputLabelRust' : (isPy ? 'outputLabelPy' : 'outputLabel');
+    outputLabel.setAttribute('data-i18n', outKey);
+    outputLabel.textContent = t(outKey);
+    buildSymbols(track.kind);
+    if (rustHint) { rustHint.style.display = 'none'; rustHint.textContent = ''; }
+    if (langChipEl) langChipEl.textContent = kindLabel(track);
+    updateNextBtn();
+    renderHints();
+    if (isPy && isWideScreen()) pyEnsure().catch(function () {}); /* จอใหญ่โหลด Python รอไว้ก่อน (มือถือโหลดตอนกดรัน เพื่อไม่กินเน็ตโดยไม่ตั้งใจ) */
 
     var drafts = loadDrafts();
     var draftKey = progressKey(state.trackId, idx);
 
     if (idx === 0) {
       itemHeading.textContent = t('conceptLabel');
-      instructionsBox.textContent = track.concept.explain + (isReading ? '' : ('\n\n' + t('tryExample')));
+      renderExplain(instructionsBox, track.concept.explain, track.kind, true);
       setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : track.concept.example));
     } else {
       var ex = track.exercises[idx - 1];
       itemHeading.textContent = t('exerciseTitle', { n: idx }) + ': ';
       var exTitle = document.createElement('span'); exTitle.setAttribute('data-i18n-skip', ''); exTitle.textContent = ex.title; itemHeading.appendChild(exTitle);
-      instructionsBox.textContent = isReading ? ex.content : ex.instructions;
+      if (isReading) instructionsBox.textContent = ex.content; else renderExplain(instructionsBox, ex.instructions, track.kind, false);
       setCode(isReading ? '' : (drafts[draftKey] !== undefined ? drafts[draftKey] : ex.starter));
     }
     if (isHtml) updateHtmlPreview();
     else if (isDom) updateDomPreviewIdle();
+  }
+
+  /* คำใบ้ 3 ระดับ (ทางเลือก): exercise.hints = ['ทิศทาง', 'โครงโค้ด', 'เกือบเฉลย'] — กดทีละขั้น
+     ข้อที่ไม่มี hints จะไม่โชว์ปุ่ม จึงเติมทีละข้อได้เรื่อยๆ ไม่กระทบข้ออื่น (เก็บแค่ในหน้าจอ ไม่ลง localStorage) */
+  var hintsShown = {};
+  var failedRuns = {};
+  /* ปุ่ม "ดูเฉลย": โผล่ตามกฎ solutionUnlocked (ดูหัวไฟล์ส่วนเฉลย) · กดแล้วถามยืนยัน → ใส่เฉลยลงตัวแก้ (ย้อนด้วย Ctrl+Z / รีเซ็ต) */
+  function renderSolutionBtn(track, ex, hkey, shown) {
+    if (!solutionBtn) return;
+    var fails = triesOf(hkey).f;
+    var show = !!ex && track.kind !== 'reading' && solutionUnlocked(ex, fails, shown);
+    solutionBtn.style.display = show ? 'inline-flex' : 'none';
+  }
+  if (solutionBtn) solutionBtn.addEventListener('click', async function () {
+    var track = trackById(state.trackId);
+    var ex = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+    if (!ex || !ex.solution) return;
+    var ok = window.tanotConfirm ? await window.tanotConfirm(t('solutionConfirm'), { okLabel: t('solutionOk') }) : true;
+    if (!ok) return;
+    var key = progressKey(state.trackId, state.itemIndex);
+    bumpTries(key, { solution: true });
+    setCode(ex.solution);
+    saveDraft(state.trackId, state.itemIndex, ex.solution);
+    if (track.kind === 'html') updateHtmlPreview();
+    resultBanner.textContent = t('solutionApplied');
+    resultBanner.className = 'cx-result-banner';
+    resultBanner.style.display = 'block';
+  });
+  function renderHints() {
+    if (!hintBtn || !hintBox) return;
+    var track = trackById(state.trackId);
+    var ex = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+    var hints = (ex && track.kind !== 'reading' && ex.hints) || null;
+    hintBox.innerHTML = '';
+    var hkey = progressKey(track.id, state.itemIndex);
+    var shown = hintsShown[hkey] || 0;
+    /* ปุ่มคำใบ้โผล่หลังรันไม่ผ่านครั้งแรก (ให้ลองเองก่อน) — เปิดคำใบ้ไปแล้วก็ยังโชว์ต่อ */
+    renderSolutionBtn(track, ex, hkey, shown, hints ? hints.length : 0);
+    if (!hints || !hints.length || (!shown && !failedRuns[hkey])) { hintBtn.style.display = 'none'; hintBox.style.display = 'none'; return; }
+    hintBtn.style.display = 'inline-flex';
+    hintBtn.disabled = shown >= hints.length;
+    hintBtn.textContent = shown >= hints.length ? t('hintsAllUsed') : t('hintBtn', { n: shown, total: hints.length });
+    for (var i = 0; i < shown; i++) {
+      var row = document.createElement('div');
+      row.className = 'cx-hint-item';
+      row.setAttribute('data-i18n-skip', ''); /* คำใบ้เป็นเนื้อหาบทเรียน (ไทยล้วน) */
+      row.textContent = (i + 1) + '. ' + hints[i];
+      hintBox.appendChild(row);
+    }
+    hintBox.style.display = shown ? 'block' : 'none';
+  }
+  if (hintBtn) hintBtn.addEventListener('click', function () {
+    var key = progressKey(state.trackId, state.itemIndex);
+    hintsShown[key] = (hintsShown[key] || 0) + 1;
+    renderHints();
+  });
+
+  /* ทบทวนข้อเก่า: สุ่มข้อที่เคยผ่านแล้ว (ไม่นับแทร็ก reading) — ผ่านซ้ำไม่ให้ XP ซ้ำอยู่แล้ว */
+  function passedExercises() {
+    var progress = loadProgress(), list = [];
+    TRACKS.forEach(function (tr) {
+      if (tr.kind === 'reading') return;
+      tr.exercises.forEach(function (ex, i) { if (progress[progressKey(tr.id, i + 1)]) list.push({ trackId: tr.id, idx: i + 1 }); });
+    });
+    return list;
+  }
+  if (reviewBtn) reviewBtn.addEventListener('click', function () {
+    var list = passedExercises().filter(function (p) { return !(p.trackId === state.trackId && p.idx === state.itemIndex); });
+    if (!list.length) list = passedExercises();
+    if (!list.length) return;
+    var pick = list[Math.floor(Math.random() * list.length)];
+    selectTrack(pick.trackId);
+    selectItem(pick.idx);
+  });
+
+  /* ปุ่ม "ข้อต่อไป/แทร็กถัดไป" โผล่เมื่อข้อปัจจุบันผ่านแล้ว — ไม่ต้องกลับไปหาในรายการด้านข้าง */
+  function updateNextBtn() {
+    if (!nextBtn) return;
+    var track = trackById(state.trackId);
+    var idx = state.itemIndex;
+    var passed = idx > 0 && !!loadProgress()[progressKey(track.id, idx)];
+    nextBtn.style.display = 'none';
+    nextBtn._action = null;
+    nextBtn.classList.remove('primary');
+    runBtn.classList.add('primary');
+    if (!passed) return;
+    if (idx < track.exercises.length) {
+      nextBtn.textContent = t('nextExercise');
+      nextBtn._action = function () { selectItem(idx + 1); };
+    } else {
+      var ti = TRACKS.indexOf(track);
+      if (ti >= TRACKS.length - 1) return;
+      var nextTrack = TRACKS[ti + 1];
+      nextBtn.textContent = t('nextTrack');
+      nextBtn._action = function () { selectTrack(nextTrack.id); };
+    }
+    nextBtn.style.display = 'inline-flex';
+    nextBtn.classList.add('primary');
+    runBtn.classList.remove('primary');
+  }
+  if (nextBtn) nextBtn.addEventListener('click', function () { if (nextBtn._action) nextBtn._action(); });
+
+  /* รีเซ็ตโค้ดกลับเป็นโค้ดตั้งต้นของข้อนี้ — กดสองครั้งเพื่อยืนยัน กันลบงานที่พิมพ์ไว้โดยไม่ตั้งใจ */
+  if (resetBtn) {
+    resetBtn.addEventListener('click', function () {
+      if (!resetBtn._armed) {
+        resetBtn._armed = true;
+        resetBtn.textContent = t('resetConfirm');
+        clearTimeout(resetBtn._timer);
+        resetBtn._timer = setTimeout(function () { resetBtn._armed = false; resetBtn.textContent = t('resetBtn'); }, 3000);
+        return;
+      }
+      clearTimeout(resetBtn._timer);
+      resetBtn._armed = false;
+      resetBtn.textContent = t('resetBtn');
+      var track = trackById(state.trackId);
+      var original = state.itemIndex === 0 ? track.concept.example : track.exercises[state.itemIndex - 1].starter;
+      setCode(original || '');
+      saveDraft(state.trackId, state.itemIndex, original || '');
+      if (track.kind === 'html') updateHtmlPreview();
+    });
   }
 
   function updateHtmlPreview() {
@@ -1361,17 +2451,116 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     });
   }
 
-  function renderTests(results) {
+  /* ข้อตรวจที่ไม่ผ่าน: บอก "ควรได้ / ได้" ถ้ารู้ค่า (ผลพิมพ์ console.log/stdout, ค่าที่ฟังก์ชันคืน)
+     results[i] ตรงกับ tests[i] เสมอ (ตัวตรวจทุกตัว map ตามลำดับ tests) */
+  function clip(s, n) { s = String(s); return s.length > n ? s.slice(0, n) + '…' : s; }
+  function testDetail(test, r, logs) {
+    if (!test || r.pass) return null;
+    if (test.type === 'log-includes' || test.type === 'log-equals') {
+      var lines = (logs || []).filter(function (l) { return String(l).trim() !== ''; });
+      return { expected: String(test.expected), got: lines.length ? clip(lines.slice(-3).join(' · '), 160) : t('noLogs') };
+    }
+    if (test.type === 'call') {
+      var got = r.error ? r.error : (r.actual === undefined ? 'undefined' : JSON.stringify(r.actual));
+      return { expected: JSON.stringify(test.expected), got: clip(got, 160) };
+    }
+    return null;
+  }
+  function renderTests(results, tests, logs) {
     if (!results || !results.length) { testsPanel.style.display = 'none'; return; }
     testsPanel.style.display = 'block';
     testsList.innerHTML = '';
-    results.forEach(function (r) {
+    results.forEach(function (r, i) {
       var row = document.createElement('div');
       row.className = 'cx-test-row ' + (r.pass ? 'pass' : 'fail');
       row.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + (r.pass ? 'circle-check' : 'circle-x') + '"/></svg>';
-      var lbl = document.createElement('span'); lbl.setAttribute('data-i18n-skip', ''); lbl.textContent = r.label; row.appendChild(lbl); /* คำอธิบายข้อตรวจเป็นเนื้อหาบทเรียน */
+      var body = document.createElement('div'); body.className = 'cx-test-body';
+      var lbl = document.createElement('span'); lbl.setAttribute('data-i18n-skip', ''); lbl.textContent = r.label; body.appendChild(lbl); /* คำอธิบายข้อตรวจเป็นเนื้อหาบทเรียน */
+      var d = testDetail(tests && tests[i], r, logs);
+      if (d) {
+        var dl = document.createElement('dl'); dl.className = 'cx-test-diff';
+        [[t('expectedLabel'), d.expected], [t('gotLabel'), d.got]].forEach(function (pair) {
+          var dt = document.createElement('dt'); dt.textContent = pair[0];
+          var dd = document.createElement('dd'); dd.setAttribute('data-i18n-skip', ''); dd.textContent = pair[1];
+          dl.appendChild(dt); dl.appendChild(dd);
+        });
+        body.appendChild(dl);
+      }
+      row.appendChild(body);
       testsList.appendChild(row);
     });
+  }
+
+  /* แสดงผลการรัน Rust: ปัญหาเครือข่าย → แบนเนอร์, คอมไพล์/รันไม่ผ่าน → error + คำใบ้ (ไม่แสดงผลตรวจ
+     เพราะแดงทั้งแผงไม่ช่วยอะไร), รันผ่าน → stdout + ผลตรวจตามปกติ */
+  function showRustResult(res, code, ex) {
+    var netKey = res.networkError ? 'rustNetworkErr' : (res.rateLimited ? 'rustBusyErr' : (res.timeout ? 'rustTimeout' : null));
+    if (netKey) {
+      renderOutput([]);
+      resultBanner.textContent = t(netKey);
+      resultBanner.className = 'cx-result-banner fail';
+      resultBanner.style.display = 'block';
+      return;
+    }
+    var stdoutLines = String(res.stdout || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
+    renderOutput(stdoutLines === '' ? [] : stdoutLines.split('\n'));
+    if (!res.success) {
+      var errText = cleanRustStderr(res.stderr);
+      if (errText.length > 3000) errText = errText.slice(0, 3000) + '\n…';
+      if (errText) {
+        var errEl = document.createElement('div');
+        errEl.className = 'cx-output-line err';
+        errEl.textContent = errText;
+        outputLog.appendChild(errEl);
+      }
+      var hint = rustHintFor(errText);
+      if (hint && rustHint) {
+        rustHint.textContent = t('hintTitle') + ': ' + hint;
+        rustHint.style.display = 'block';
+      }
+      if (ex) {
+        handlePassFail(false);
+        resultBanner.textContent = t('compileFailed');
+      }
+      return;
+    }
+    if (!ex) return; /* หน้าคำอธิบาย: ดูผลลัพธ์เฉยๆ ไม่มีข้อตรวจ */
+    var results = checkRustTests(code, res.stdout, ex.tests);
+    renderTests(results, ex.tests, stdoutLines === '' ? [] : stdoutLines.split(/\n/));
+    handlePassFail(results.length > 0 && results.every(function (r) { return r.pass; }));
+  }
+
+  function isWideScreen() {
+    var c = navigator.connection;
+    return window.innerWidth > 820 && !(c && c.saveData);
+  }
+  /* ผลรัน Python: ติดต่อ/โหลดไม่ได้ → แบนเนอร์, timeout → ข้อความลูปไม่รู้จบ, error ของโค้ด → traceback + ไม่ผ่าน, ผ่านรัน → ตรวจ stdout */
+  function showPyResult(res, code, ex) {
+    if (res.loadError || res.timeout) {
+      renderOutput([]);
+      resultBanner.textContent = t(res.loadError ? 'pyLoadFailed' : 'timeoutMsg');
+      resultBanner.className = 'cx-result-banner fail';
+      resultBanner.style.display = 'block';
+      return;
+    }
+    var stdoutLines = String(res.stdout || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
+    var lines = stdoutLines === '' ? [] : stdoutLines.split('\n');
+    renderOutput(lines);
+    if (!res.success) {
+      var errText = cleanPyStderr(res.stderr);
+      if (errText) {
+        var errEl = document.createElement('div');
+        errEl.className = 'cx-output-line err';
+        errEl.textContent = errText;
+        outputLog.appendChild(errEl);
+      }
+      if (ex) handlePassFail(false);
+      return;
+    }
+    if (!ex) return;
+    var results = checkPyTests(code, res.stdout, ex.tests);
+    renderTests(results, ex.tests, lines);
+    handlePassFail(results.length > 0 && results.every(function (r) { return r.pass; }));
   }
 
   function setBusy(b) {
@@ -1432,6 +2621,33 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       return;
     }
 
+    if (track.kind === 'python') {
+      var exp = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+      setBusy(true);
+      testsPanel.style.display = 'none';
+      outputLog.innerHTML = '<div class="cx-output-empty">' + t('pyStarting') + '</div>';
+      var resp = await runPyCode(code, function (m) {
+        var st = outputLog.firstChild;
+        if (!st || !st.classList || !st.classList.contains('cx-output-empty')) return;
+        st.textContent = m.total ? t('pyLoading', { mb: (m.loaded / 1048576).toFixed(1), total: Math.round(m.total / 1048576) }) : t('pyStarting');
+      });
+      setBusy(false);
+      showPyResult(resp, code, exp);
+      return;
+    }
+
+    if (track.kind === 'rust') {
+      var exr = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
+      setBusy(true);
+      rustHint.style.display = 'none';
+      testsPanel.style.display = 'none';
+      outputLog.innerHTML = '<div class="cx-output-empty">' + t('compiling') + '</div>';
+      var resr = await runRustCode(code);
+      setBusy(false);
+      showRustResult(resr, code, exr);
+      return;
+    }
+
     setBusy(true);
     outputLog.innerHTML = '<div class="cx-output-empty">' + t('running') + '</div>';
     var currentEx = state.itemIndex > 0 ? track.exercises[state.itemIndex - 1] : null;
@@ -1453,7 +2669,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       outputLog.appendChild(errLine);
     }
     if (state.itemIndex > 0) {
-      renderTests(res.testResults);
+      renderTests(res.testResults, currentEx && currentEx.tests, res.logs);
       handlePassFail(!res.runtimeError && res.testResults && res.testResults.length > 0 && res.testResults.every(function (r) { return r.pass; }));
     }
   });
@@ -1463,16 +2679,30 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     var progress = loadProgress();
     var key = progressKey(state.trackId, state.itemIndex);
     var alreadyPassed = !!progress[key];
+    var tries = triesOf(key);
     if (allPass) {
-      progress[key] = { passed: true, at: Date.now() };
+      progress[key] = alreadyPassed ? progress[key] : (tries.s ? { passed: true, at: Date.now(), sol: 1 } : { passed: true, at: Date.now() });
       saveProgress(progress);
+      passedCode = getCode();
       resultBanner.textContent = t('allPassed');
       resultBanner.className = 'cx-result-banner pass';
       renderItemList();
-      if (!alreadyPassed) { awardForPass(progress); spawnConfetti(); }
+      updateNextBtn();
+      if (!alreadyPassed) {
+        awardForPass(progress, tries.s); spawnConfetti();
+        if (tries.f > 0 || tries.s) {
+          var trk = trackById(state.trackId);
+          addCodingCard(makeCodingCard(trk, state.itemIndex, trk.exercises[state.itemIndex - 1], Date.now()));
+        }
+      }
     } else {
-      resultBanner.textContent = t('notAllPassed');
+      bumpTries(key, { fail: true });
+      var failN = testsList ? testsList.querySelectorAll('.cx-test-row.fail').length : 0;
+      var totalN = testsList ? testsList.querySelectorAll('.cx-test-row').length : 0;
+      resultBanner.textContent = (testsPanel.style.display !== 'none' && failN) ? t('notAllPassedN', { n: failN, total: totalN }) : t('notAllPassed');
       resultBanner.className = 'cx-result-banner fail';
+      if (!failedRuns[key]) failedRuns[key] = true;
+      renderHints();
     }
     resultBanner.style.display = 'block';
   }
@@ -1497,18 +2727,16 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     });
   }
 
-  if (langToggle) {
-    langToggle.addEventListener('click', function () { OME_LANG.set(getUILang() === 'en' ? 'th' : 'en'); });
-  }
   window.OME_PAGE_LIVE_LANG = true;
   OME_LANG.onChange(function () { applyI18n(); renderTrackTabs(); renderItemList(); selectItem(state.itemIndex); });
 
   applyI18n();
   renderTrackTabs();
   selectTrack(state.trackId);
+  if (lastPos && lastPos.item) selectItem(lastPos.item);
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { TRACKS: TRACKS, checkHtmlTests: checkHtmlTests, domSpecToHtml: domSpecToHtml };
+  module.exports = { TRACKS: TRACKS, cleanExtra: cleanExtra, checkHtmlTests: checkHtmlTests, domSpecToHtml: domSpecToHtml, checkRustTests: checkRustTests, checkPyTests: checkPyTests, cleanPyStderr: cleanPyStderr, solutionUnlocked: solutionUnlocked, xpForPass: xpForPass, makeCodingCard: makeCodingCard, XP_PER_EXERCISE: XP_PER_EXERCISE, cleanRustStderr: cleanRustStderr, rustHintFor: rustHintFor };
 }
 })();

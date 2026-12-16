@@ -44,8 +44,10 @@
   };
   var BOOK_CARDS = 'tanot:books:cards';
   var LEC_CARDS = 'tanot:lecture:cards';
+  var CODING_CARDS = 'tanot:coding:cards';
+  var CARD_STORE = { books: BOOK_CARDS, lecture: LEC_CARDS, coding: CODING_CARDS };
   var LAW_CARDS = 'tanot:law:cards';
-  var DECK_SRC = ['law', 'lang', 'biz', 'eng', 'books', 'lecture'];
+  var DECK_SRC = ['law', 'lang', 'biz', 'eng', 'books', 'lecture', 'coding'];
   var RATINGS = [
     { r: 1, cls: 'again', label: 'Again' },
     { r: 2, cls: 'hard', label: 'Hard' },
@@ -143,7 +145,7 @@
       lbeDue.eng.length ? lbeQuestions('eng') : null,
       lawStatuteCards(now)
     ]).then(function (res) {
-      var cards = res[3].cards.slice(), missing = { law: res[3].missing, lang: 0, biz: 0, eng: 0, books: 0, lecture: 0 };
+      var cards = res[3].cards.slice(), missing = { law: res[3].missing, lang: 0, biz: 0, eng: 0, books: 0, lecture: 0, coding: 0 };
       (res[0] || []).forEach(function (n) {
         if (n && n.id != null && Number(n.dueAt) <= now) cards.push({ src: 'law', id: n.id, front: n.q, back: n.a, sub: n.subj, due: Number(n.dueAt), rec: n });
       });
@@ -169,6 +171,9 @@
       });
       (LC.read(LEC_CARDS, []) || []).forEach(function (c) {
         if (isObj(c) && c.id && Number(c.dueAt) <= now && c.back) cards.push({ src: 'lecture', id: c.id, front: c.front, back: c.back, sub: c.subject || '', due: Number(c.dueAt), rec: c });
+      });
+      (LC.read(CODING_CARDS, []) || []).forEach(function (c) {
+        if (isObj(c) && c.id && Number(c.dueAt) <= now && c.back) cards.push({ src: 'coding', id: c.id, front: c.front, back: c.back, sub: c.subject || '', due: Number(c.dueAt), rec: c });
       });
       cards.sort(function (a, b) { return a.due - b.due; });
       deck = { cards: cards, missing: missing };
@@ -221,8 +226,8 @@
     ratedCount++;
     var p;
     if (card.src === 'law' && !card.store) p = writeLaw(card, rating, now);
-    else if (card.store || card.src === 'books' || card.src === 'lecture') {
-      LC.update(card.store || (card.src === 'books' ? BOOK_CARDS : LEC_CARDS), function (rows) {
+    else if (card.store || CARD_STORE[card.src]) {
+      LC.update(card.store || CARD_STORE[card.src], function (rows) {
         rows = Array.isArray(rows) ? rows : [];
         for (var i = 0; i < rows.length; i++) if (rows[i] && rows[i].id === card.id) { rows[i] = Object.assign({}, rows[i], FS.schedule(rows[i], rating, now)); break; }
         return rows;
@@ -248,7 +253,7 @@
 
   /* ── วาด ── */
   function previewMs(card, r, now) {
-    if (card.src === 'law' || card.src === 'lang' || card.src === 'books' || card.src === 'lecture') return FS.preview(card.rec, r, now);
+    if (card.src === 'law' || card.src === 'lang' || CARD_STORE[card.src]) return FS.preview(card.rec, r, now);
     return LC.lbeNext(card.rec, r >= 2, now).due - now;
   }
   function renderFilter() {
@@ -356,7 +361,7 @@
   window.addEventListener('tanot:learn', function () { renderKpis(); });
   if (window.TanotData && window.TanotData.onChange) {
     window.TanotData.onChange(function (keys) {
-      var deckChanged = !keys.length || keys.some(function (k) { return /srs$|^idb:tanot-barprep|^tanot:learn:faces|^lang-practice:faces$|^tanot:(books:(cards|items)|lecture:cards|law:cards)/.test(k); });
+      var deckChanged = !keys.length || keys.some(function (k) { return /srs$|^idb:tanot-barprep|^tanot:learn:faces|^lang-practice:faces$|^tanot:(books:(cards|items)|lecture:cards|coding:cards|law:cards)/.test(k); });
       if (deckChanged) loadDeck().then(renderDeck); else renderKpis();
     });
   }

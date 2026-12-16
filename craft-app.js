@@ -14,11 +14,14 @@
    - canvas: id ของ canvas ที่แอปหา (CADCraft = 'cadcraft_canvas'; ไม่ใส่ = prefix)
    - prefs:false = ไม่เขียนธีม/ภาษาลงค่าที่แอปบันทึกเองตอนเริ่ม · liveTheme:true = ตั้งธีมผ่าน window.<prefix>.execute('ui.theme')
      ตอนพร้อมและทุกครั้งที่เว็บสลับสว่าง/มืด (craft-web-api ของแอป — ไม่มี API = เมินเงียบๆ)
-   - liveLang:true = ตั้งภาษาเมนูผ่าน window.<prefix>.execute('ui.language', {lang:'th'|'en'}) ตอนพร้อมและทุกครั้งที่เว็บสลับภาษา
+   - liveLang:true = ตั้งภาษาเมนูผ่าน window.<prefix>.execute('ui.language', {lang, value:'th'|'en'}) ตอนพร้อมและทุกครั้งที่เว็บสลับภาษา
+     (CADCraft อ่าน lang/theme · WordCraft อ่าน value — ส่งทั้งสองชื่อ)
    - mimes: {'.ext': mime} ของไฟล์ที่แอปบันทึก/ส่งออก (ไม่ตรง = mime)
    - recent:true = "ล่าสุด" 10 ไฟล์ต่อแอปใน IndexedDB tanot-craft-recent (เฉพาะเครื่องนี้, ภาพย่อจาก window.<prefix>.screenshot)
    - xfer: {href, from} = ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ (คำสั่ง export ของแอป) ไป href แล้วเปลี่ยนหน้า ·
      เปิดหน้านี้ด้วย ?from=<from> = รับไฟล์ที่ส่งมาเปิดในแอปตอนแอปพร้อม (มือถือ/จอเล็กไม่โหลดแอปเอง — รอผู้ใช้กดเปิดต่อ)
+   - touch:true = แอปใช้บนจอสัมผัสได้: ปัด/ถ่างนิ้วผ่าน craft-touch.js · ปุ่มเต็มจอบน iPhone (ไม่มี Fullscreen API) = ซ่อนแถบเมนูเว็บ ·
+     แป้นพิมพ์ขึ้น = ย่อหน้าตามพื้นที่ที่เหลือ · โหลดแอปไว้ในเครื่องแล้ว = เปิดเลยไม่ถามขนาดซ้ำ
    - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ */
 (function (root, factory) {
   var api = factory(root);
@@ -154,6 +157,18 @@
   }
 
   var FRAME = 'craft-frame.html';
+  /* WebGPU ที่มี adapter แต่สร้าง device ไม่ได้ (ไดรเวอร์/headless บางเครื่อง) ทำให้ eframe ค้างไม่ถอยไป WebGL เอง
+     → ลองสร้าง device ก่อน ล้ม = ส่ง ?webgl ให้แอปใช้ WebGL2 (ไม่มี navigator.gpu เลย wgpu ถอยเองอยู่แล้ว) */
+  function gpuBroken() {
+    var gpu = typeof navigator !== 'undefined' && navigator.gpu;
+    if (!gpu || !gpu.requestAdapter) return Promise.resolve(false);
+    var probe = gpu.requestAdapter().then(function (a) {
+      if (!a) return false;
+      return a.requestDevice().then(function (d) { try { d.destroy(); } catch (e) {} return false; }, function () { return true; });
+    }, function () { return false; });
+    var late = new Promise(function (r) { setTimeout(function () { r(true); }, 4000); });
+    return Promise.race([probe, late]).catch(function () { return false; });
+  }
 
   function create(o) {
     var C = G.TanotCraft;
@@ -177,7 +192,7 @@
     function pushTheme() {
       var a = o.liveTheme && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.theme', { theme: isDark() ? 'dark' : 'light' })).catch(function () {}); } catch (e) {}
+      try { Promise.resolve(a.execute('ui.theme', { theme: isDark() ? 'dark' : 'light', value: isDark() ? 'dark' : 'light' })).catch(function () {}); } catch (e) {}
     }
     if (o.liveTheme && G.OmeTheme && typeof G.OmeTheme.onChange === 'function') G.OmeTheme.onChange(pushTheme);
     function webLang() {
@@ -186,7 +201,7 @@
     function pushLang() {
       var a = o.liveLang && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.language', { lang: webLang() })).catch(function () {}); } catch (e) {}
+      try { Promise.resolve(a.execute('ui.language', { lang: webLang(), value: webLang() })).catch(function () {}); } catch (e) {}
     }
     if (o.liveLang && G.OME_LANG && typeof G.OME_LANG.onChange === 'function') G.OME_LANG.onChange(pushLang);
     /* ภาพย่อของไฟล์ล่าสุด: ขอภาพจอจากแอป (ไม่มี screenshot() = ไม่มีภาพย่อ) */
@@ -281,11 +296,35 @@
       });
     }
 
+    /* คำสั่งของแอปจากเครื่องมือของหน้า (word-pro-tools: document.text, document.selection, edit.paste {text}) ผ่าน craft-web-api
+       → ผลของคำสั่ง · reject .code = 'unavailable' (ยังไม่พร้อม) | 'failed' | 'timeout' */
+    /* แท็บที่ถูกซ่อน = เบราว์เซอร์หยุด requestAnimationFrame แอปไม่รันคำสั่ง → รอให้กลับมาเห็นก่อนส่ง
+       (ส่งเลย = หมดเวลา แล้วแอปรันทีหลัง: ผู้ใช้กดซ้ำได้ข้อความซ้ำ) */
+    function whenVisible() {
+      if (!document.hidden) return Promise.resolve();
+      return new Promise(function (resolve) {
+        document.addEventListener('visibilitychange', function f() {
+          if (document.hidden) return;
+          document.removeEventListener('visibilitychange', f); resolve();
+        });
+      });
+    }
+    function hostCommand(id, text) {
+      var err = function (code) { var e = new Error('command'); e.code = code; return e; };
+      if (!ready || !appApi()) return Promise.reject(err('unavailable'));
+      return whenVisible().then(function () { return new Promise(function (resolve, reject) {
+        setTimeout(function () { reject(err('timeout')); }, 15000);
+        Promise.resolve(appApi().execute(id, text == null ? {} : { text: String(text) })).then(resolve, function () { reject(err('failed')); });
+      }); });
+    }
+
     /* iframe ว่าง (craft-frame.html) — ตั้ง src ตอนเริ่มเท่านั้น (มือถือ/หน้าที่ยังไม่กดเปิดต่อไม่โหลดอะไร) */
     function loadFrame() {
       if (!frameReady) {
         frameReady = new Promise(function (resolve) { frameLoaded = resolve; });
-        frame.src = FRAME + '?id=' + encodeURIComponent(prefix) + '&host=parent' + (o.canvas ? '&canvas=' + encodeURIComponent(o.canvas) : '');
+        gpuBroken().then(function (bad) {
+          frame.src = FRAME + '?id=' + encodeURIComponent(prefix) + '&host=parent' + (o.canvas ? '&canvas=' + encodeURIComponent(o.canvas) : '') + (bad ? '&webgl' : '');
+        });
       }
       return frameReady;
     }
@@ -303,7 +342,7 @@
         started = true;
         set('starting');
         var lang = webLang();
-        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false }, [r[0], r[1]]);
+        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false, touch: !!o.touch }, [r[0], r[1]]);
       }).catch(function (err) { fail(err, 'load'); });
     }
 
@@ -326,6 +365,7 @@
       forget: function (id) { return recentDelete(id).then(function () { emit('recent', {}); }); },
       hasQueue: function () { return queue.length > 0; },
       exportBytes: exportBytes,
+      command: hostCommand,
       remember: remember,
       state: function () { return state; },
       isDirty: function () { return dirty; },
@@ -333,16 +373,27 @@
     };
   }
 
-  /* ขนาดดาวน์โหลดของแอปจาก manifest (ไบต์ดิบของ glue + wasm) — สำหรับป้ายบนหน้า */
-  function sizeOf(lib, files) {
+  /* ไฟล์ wasm รุ่นนี้อยู่ในแคชของ sw.js แล้วครบทุกส่วน (tanot-craft-v1) */
+  function cachedOf(lib) {
+    if (!G.caches || !G.TanotCraft) return Promise.resolve(false);
+    return G.TanotCraft.manifest().then(function (m) {
+      var L = libOf(m, lib), parts = (L && L.wasm && L.wasm.parts) || [];
+      return G.caches.open('tanot-craft-v1').then(function (c) {
+        return Promise.all(parts.map(function (f) { return c.match(new URL(L.dir + '/' + f, G.location.href).href); }));
+      }).then(function (hit) { return hit.length > 0 && hit.every(Boolean); });
+    }).catch(function () { return false; });
+  }
+
+  /* ขนาดดาวน์โหลดของแอปจาก manifest (ไบต์ดิบของ glue + wasm · packed = หลังบีบอัดที่เครือข่ายส่งจริง) — สำหรับป้ายบนหน้า */
+  function sizeOf(lib, files, packed) {
     var C = G.TanotCraft;
     if (!C) return Promise.resolve(0);
     return C.manifest().then(function (m) {
       var L = libOf(m, lib), W = L && L.wasm;
       var n = 0;
       (files || []).forEach(function (f) {
-        if (W && W.parts && W.parts.length && /\.wasm$/.test(f)) n += W.bytes || 0;
-        else if (L && L.files && L.files[f]) n += L.files[f].bytes || 0;
+        if (W && W.parts && W.parts.length && /\.wasm$/.test(f)) n += (packed && W.brotli) || W.bytes || 0;
+        else if (L && L.files && L.files[f]) n += (packed && L.files[f].brotli) || L.files[f].bytes || 0;
       });
       return n;
     }, function () { return 0; });
@@ -354,8 +405,8 @@
      #craRecentBtn + <dialog #craRecent> (ไฟล์ล่าสุด), #craFull (เต็มจอ: Fullscreen API บน .cra-stage — ไม่รองรับ = ซ่อนปุ่ม, Esc ออก) */
   var TXT = {
     th: {
-      ready: 'พร้อมใช้', starting: 'กำลังเปิดโปรแกรม…', saved: 'ดาวน์โหลด {name} แล้ว', unsaved: 'มีการแก้ไขที่ยังไม่ได้บันทึก',
-      mb: '{got} / {total} MB', gate: 'เหมาะกับคอมพิวเตอร์ · ดาวน์โหลด {mb} MB', gateNoSize: 'เหมาะกับคอมพิวเตอร์',
+      ready: 'พร้อมใช้', starting: 'กำลังเปิดโปรแกรม…', saved: 'ดาวน์โหลด {name} แล้ว', unsaved: 'มีการแก้ไขที่ยังไม่ได้บันทึก', unsavedShort: 'ยังไม่บันทึก',
+      mb: '{got} / {total} MB', gate: 'เหมาะกับคอมพิวเตอร์ · ดาวน์โหลด {mb} MB', gateNoSize: 'เหมาะกับคอมพิวเตอร์', gateTouch: 'ดาวน์โหลดครั้งแรกประมาณ {mb} MB',
       reload: 'โหลดหน้าใหม่', retry: 'ลองใหม่', go: 'เปิดต่อ', loading: 'กำลังโหลดโปรแกรม',
       goFull: 'เปิดโปรแกรมเต็มต่อ ({mb} MB)', rotate: 'หมุนจอเป็นแนวนอนจะใช้ง่ายกว่า',
       full: 'เต็มจอ', fullExit: 'ออกจากเต็มจอ',
@@ -364,8 +415,8 @@
       xferFail: 'ส่งแบบไม่สำเร็จ — ลองใหม่อีกครั้ง'
     },
     en: {
-      ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes',
-      mb: '{got} / {total} MB', gate: 'Best on a computer · {mb} MB download', gateNoSize: 'Best on a computer',
+      ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes', unsavedShort: 'Unsaved',
+      mb: '{got} / {total} MB', gate: 'Best on a computer · {mb} MB download', gateNoSize: 'Best on a computer', gateTouch: 'About {mb} MB to download the first time',
       reload: 'Reload page', retry: 'Try again', go: 'Open anyway', loading: 'Loading the app',
       goFull: 'Open the full app ({mb} MB)', rotate: 'Turn the screen sideways for more room',
       full: 'Full screen', fullExit: 'Exit full screen',
@@ -397,7 +448,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, prefs: cfg.prefs, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -418,8 +469,9 @@
           openBtn.disabled = false;
           if (recentBtn && recentDlg) { recentBtn.hidden = false; recentBtn.disabled = false; }
           if (sendBtn) sendBtn.hidden = false;
-          if (fullBtn && canFs) fullBtn.hidden = false; // ปุ่มเต็มจอแสดงเมื่อแอปพร้อม (ก่อนนั้นไม่มีอะไรให้ขยาย)
+          if (fullBtn && (canFs || soft)) fullBtn.hidden = false; // ปุ่มเต็มจอแสดงเมื่อแอปพร้อม (ก่อนนั้นไม่มีอะไรให้ขยาย)
           live(status, function () { return T('ready'); });
+          if (cfg.onReady) { try { cfg.onReady(app); } catch (e) {} } // หน้าที่มีเครื่องมือเสริมนอกแอป (word-pro-tools.js)
           var incoming = xferIn;
           if (incoming) takeIn(); // เอาของที่ส่งมาตอนแอปพร้อมเท่านั้น (มือถือ: หลังกดเปิดต่อ) ไม่ให้ openBytes ไปสั่งโหลด wasm เอง
           // หน้าเริ่ม: มีไฟล์ล่าสุดและยังไม่ได้เปิดไฟล์ใด = แสดงรายการครั้งเดียว
@@ -427,7 +479,7 @@
             app.recent().then(function (l) { if (l.length && !opened && !recentShown) openRecent(); }, function () {});
           }
         } else if (s === 'dirty') {
-          live(status, function () { return info.dirty ? T('unsaved') : T('ready'); });
+          live(status, function () { return info.dirty ? T(cfg.touch && mq('(max-width: 700px)') ? 'unsavedShort' : 'unsaved') : T('ready'); });
         } else if (s === 'saved') {
           live(status, function () { return T('saved', { name: info.name }); });
         } else if (s === 'error') {
@@ -515,22 +567,37 @@
     var fullBtn = $('craFull'), stage = document.querySelector('.cra-stage');
     var fsEl = function () { return document.fullscreenElement || document.webkitFullscreenElement || null; };
     var canFs = !!(stage && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
+    var rootEl = document.documentElement;
+    var soft = !!(stage && cfg.touch && !canFs); // iPhone: ไม่มี Fullscreen API ให้หน้าเว็บ → ซ่อนแถบเมนูเว็บแทน
     function drawFull() {
       if (!fullBtn) return;
-      var on = fsEl() === stage;
+      var on = soft ? rootEl.classList.contains('cra-max') : fsEl() === stage;
       fullBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
       fullBtn.querySelector('use').setAttribute('href', 'icons.svg#i-' + (on ? 'minimize-2' : 'maximize-2'));
       live(fullBtn.querySelector('span'), function () { return on ? T('fullExit') : T('full'); });
     }
-    if (fullBtn && canFs) {
+    if (fullBtn && (canFs || soft)) {
       drawFull();
       fullBtn.addEventListener('click', function () {
+        if (soft) { rootEl.classList.toggle('cra-max'); drawFull(); return; }
         if (fsEl()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
         var rq = stage.requestFullscreen || stage.webkitRequestFullscreen;
         Promise.resolve(rq.call(stage)).then(function () { try { $('craFrame').focus(); } catch (e) {} }, function () {});
       });
       document.addEventListener('fullscreenchange', drawFull);
       document.addEventListener('webkitfullscreenchange', drawFull);
+    }
+
+    // แป้นพิมพ์บนจอ: iOS ไม่ย่อหน้าให้ (แป้นทับครึ่งล่าง) → ย่อ body เท่าส่วนที่มองเห็น แอปวาดใหม่ให้เคอร์เซอร์อยู่ในจอ
+    var vv = G.visualViewport;
+    if (cfg.touch && vv) {
+      var fit = function () {
+        var kb = vv.scale < 1.05 && G.innerHeight - vv.height > 120;
+        document.body.style.height = kb ? Math.round(vv.height) + 'px' : '';
+        rootEl.classList.toggle('cra-kb', kb);
+        if (kb) G.scrollTo(0, 0);
+      };
+      vv.addEventListener('resize', fit);
     }
 
     // ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ไปหน้า cfg.xfer.href · เปิดหน้านี้ด้วย ?from=… = รับของที่ส่งมา
@@ -566,19 +633,20 @@
     function mq(q) { try { return G.matchMedia(q).matches; } catch (e) { return false; } }
     var simple = $('craSimple'), hint = $('craGateHint');
     function gateText() {
-      live($('craGateText'), function () { return total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
+      live($('craGateText'), function () { return cfg.touch ? (total ? T('gateTouch', { mb: Math.ceil(total / 1048576) }) : '') : total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
       // มีลิงก์หน้าแบบง่าย = ปุ่มเปิดต่อบอกขนาดในตัว
       if (simple) live($('craGo'), function () { return phone && total ? T('goFull', { mb: mb(total) }) : T('go'); });
     }
-    sizeOf(cfg.lib, [cfg.glue, cfg.wasm]).then(function (n) {
+    sizeOf(cfg.lib, [cfg.glue, cfg.wasm], cfg.touch).then(function (n) {
       total = n;
       if (shown === 'gate') gateText();
     });
     if (phone || tablet) {
+      if (cfg.touch) cachedOf(cfg.lib).then(function (hit) { if (hit && shown === 'gate') app.start(); });
       show('gate');
       if (simple && phone) simple.hidden = false;
       else $('craGo').classList.add('primary');
-      if (hint && tablet && mq('(orientation: portrait)')) { hint.hidden = false; live(hint, function () { return T('rotate'); }); }
+      if (hint && !cfg.touch && tablet && mq('(orientation: portrait)')) { hint.hidden = false; live(hint, function () { return T('rotate'); }); }
       gateText();
     } else {
       app.start();
