@@ -523,6 +523,16 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       expect(await text()).not.toMatch(/\u200B/);
       expect((await text()).length).toBe(n + 3);
 
+      // กดค้างเฉยๆ = คำใต้นิ้วเป็นแถบสีทันที (แบบมือถือทั่วไป) แล้วกดลบได้
+      await fire('touchStart', [[x, y]]); await page.waitForTimeout(700); await fire('touchEnd', []); await page.waitForTimeout(900);
+      const word = await sel();
+      expect(word.trim().length).toBeGreaterThan(0);
+      expect(word.trim()).not.toMatch(/\s/);
+      n = (await text()).length;
+      await back(0);
+      await expect.poll(async () => (await text()).length).toBe(n - word.length);
+      await page.keyboard.insertText('ไทย');
+
       await fire('touchStart', [[x, y]]); await page.waitForTimeout(520);
       // ลากช้าแบบนิ้วจริง (~1 วิ เกิน 300 ms ของ hold()) ข้ามหลายคำ — เคยได้ mouseleave กลางทางแล้วการเลือกหยุด
       for (let i = 1; i <= 24; i++) { await fire('touchMove', [[x - i * 7, y]]); await page.waitForTimeout(45); }
