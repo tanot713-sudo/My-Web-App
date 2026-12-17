@@ -73,8 +73,11 @@
       document.body.appendChild(box);
     }
     tlog.push(Math.round(performance.now() % 100000) + ' ' + s);
-    if (tlog.length > 26) tlog.shift();
+    if (tlog.length > 40) tlog.shift();
     box.textContent = tlog.join('\n');
+  }
+  function docLen(w) {
+    try { Promise.resolve(window.wordcraft.execute('document.text', {})).then(function (r) { note('> doc ' + w + ' len=' + ((r && r.text) || '').length); }, function () {}); } catch (e) {}
   }
   window.TanotCraftTouch = function (canvas) {
     if (tlog) {
@@ -82,13 +85,16 @@
       ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'contextmenu', 'selectstart', 'keydown', 'beforeinput', 'focusin', 'focusout'].forEach(function (t) {
         var moves = 0;
         window.addEventListener(t, function (e) {
-          if (t === 'touchmove' || t === 'pointermove') { if (++moves % 8 !== 1) return; }
-          else if (t === 'touchend' || t === 'touchcancel' || t === 'pointerup') moves = 0;
+          if (/^pointer/.test(t)) return; // ซ้ำกับ touch — ไม่ต้องเก็บ
+          if (t === 'touchmove') { if (++moves % 10 !== 1) return; }
+          else if (t === 'touchend' || t === 'touchcancel') { if (moves) note('  (touchmove x' + moves + ')'); moves = 0; }
           var tg = e.target === canvas ? 'canvas' : e.target && e.target.tagName ? e.target.tagName.toLowerCase() : 'win';
           var tc = e.touches ? ' n=' + e.touches.length + (e.changedTouches[0] ? ' ' + Math.round(e.changedTouches[0].clientX) + ',' + Math.round(e.changedTouches[0].clientY) + ' ' + (e.changedTouches[0].touchType || '') : '') : '';
           var pe = e.pointerType ? ' ' + e.pointerType + (e.isTrusted ? '' : '*') : '';
           var k = t === 'keydown' ? ' ' + e.key + '/' + e.keyCode + (e.isTrusted ? '' : '*') : t === 'beforeinput' ? ' ' + e.inputType : '';
           note(t + ' ' + tg + tc + pe + k + ' mode=' + mode + (e.defaultPrevented ? ' prev' : ''));
+          if (t === 'keydown' && e.isTrusted) docLen('before');
+          if (t === 'keydown' && e.isTrusted) setTimeout(function () { docLen('after'); }, 400);
         }, { capture: true, passive: true });
       });
     }
