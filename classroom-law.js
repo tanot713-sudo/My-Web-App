@@ -35,7 +35,7 @@
       lrBm: 'คั่นหน้า', lrBmAdd: 'คั่นหน้าแล้ว', lrBmDel: 'เอาคั่นหน้าออกแล้ว', lrProgSw: 'สลับการแสดงความคืบหน้า', lrLeftAll: 'อีก {t} ในวิชานี้', lrLeftAllLt: 'ไม่ถึง 1 นาทีในวิชานี้',
       lrHm: '{h} ชม. {m} นาที', lrM: '{m} นาที', lrPos: 'หัวข้อ {i}/{n} · {p}%', lrPosPg: 'หัวข้อ {i}/{n} · หน้า {a}/{b}', lrPctPg: '{p}% · หน้า {a}/{b}',
       lrFlow: 'การอ่าน', lrPaper: 'รูปแบบ', lrPp0: 'ขาว', lrPp1: 'ครีม', lrPp2: 'เทา', lrPp3: 'ดำ', lrScrollMode: 'เลื่อนลง', lrPageMode: 'พลิกหน้า', lrPen: 'ปากกา', lrTool: 'เครื่องมือ', lrInkMk: 'ปากกาไฮไลต์', lrInkEr: 'ยางลบ',
-      lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrInkClear: 'ล้างลายมือหน้านี้', lrInkClearAsk: 'ลบลายมือ {n} เส้นในหัวข้อนี้? (กดเลิกทำได้)', lrInkClearOk: 'ล้าง', inkClearAll: 'ล้างลายมือทั้งวิชา', inkClearAllAsk: 'ลบลายมือทั้งหมด {n} เส้นของวิชา {s}? กู้คืนไม่ได้', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก',
+      lrInkColor: 'สี', lrPc0: 'สีเข้ม', lrPc1: 'แดง', lrPc2: 'น้ำเงิน', lrDone: 'เสร็จ', lrInkClear: 'ล้างลายมือหน้านี้', lrInkClearAsk: 'ลบลายมือ {n} เส้นในหัวข้อนี้? (กดเลิกทำได้)', lrInkClearOk: 'ล้าง', inkClearAll: 'ล้างลายมือทั้งวิชา', inkClearAllAsk: 'ลบลายมือทั้งหมด {n} เส้นของวิชา {s}? กู้คืนไม่ได้', lrPdfTopic: 'หัวข้อนี้', lrPdfFile: 'ทั้งไฟล์', lrPdfSubj: 'ทั้งวิชา', lrRet: 'กลับไปจุดเดิม', lrSelBar: 'ข้อความที่เลือก', lrFix: 'แก้คำ', fixFrom: 'คำเดิม', fixTo: 'คำที่ถูก', fixScope: 'แก้ที่', fixPart: 'หัวข้อนี้', fixAll: 'ทั้งวิชา', fixSave: 'บันทึก', fixList: 'คำที่แก้ในวิชานี้', fixEmpty: 'ยังไม่มีคำที่แก้', fixNone: 'หาคำนี้ในต้นฉบับไม่เจอ — ลองเลือกให้สั้นลง', fixDone: 'แก้คำแล้ว {n} ที่', fixUndo: 'เลิกแก้', fixUndone: 'เลิกแก้แล้ว', fixGone: '(ลบ)', fixAllTag: 'ทั้งวิชา',
       lrHl: 'ไฮไลต์', lrCopy: 'คัดลอก', lrCopied: 'คัดลอกแล้ว', lrMarks: 'คั่นหน้า·ไฮไลต์', lrFindMk: 'ค้นไฮไลต์และโน้ต', lrColor: 'หมวด', lrC0: 'สำคัญ', lrC1: 'หลักกฎหมาย', lrC2: 'ตัวอย่าง',
       lrRange: 'ช่วง', lrGrowS: 'ขยายต้น', lrShrinkS: 'หดต้น', lrShrinkE: 'หดท้าย', lrGrowE: 'ขยายท้าย', lrDel: 'ลบไฮไลต์', lrDeleted: 'ลบไฮไลต์แล้ว', lrUndo: 'เลิกทำ',
       lrMkCard: 'ทำเป็นการ์ดทบทวน', lrMkCarded: 'มีการ์ดทบทวนแล้ว', lrMkCardDel: 'เอาการ์ดนี้ออก? การ์ดทบทวนไปแล้ว {n} ครั้ง', lrMkCardRm: 'เอาการ์ดออก',
@@ -285,7 +285,7 @@
       lrBm: 'Bookmark', lrBmAdd: 'Bookmarked', lrBmDel: 'Bookmark removed', lrProgSw: 'Switch progress display', lrLeftAll: '{t} left in subject', lrLeftAllLt: 'Under 1 min left in subject',
       lrHm: '{h} h {m} min', lrM: '{m} min', lrPos: 'Topic {i}/{n} · {p}%', lrPosPg: 'Topic {i}/{n} · page {a}/{b}', lrPctPg: '{p}% · page {a}/{b}',
       lrFlow: 'Reading', lrPaper: 'Paper', lrPp0: 'White', lrPp1: 'Cream', lrPp2: 'Grey', lrPp3: 'Black', lrScrollMode: 'Scroll', lrPageMode: 'Pages', lrPen: 'Pen', lrTool: 'Tool', lrInkMk: 'Highlighter', lrInkEr: 'Eraser',
-      lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrInkClear: 'Clear handwriting on this page', lrInkClearAsk: 'Delete {n} handwriting strokes in this topic? (Undo works)', lrInkClearOk: 'Clear', inkClearAll: 'Clear handwriting in this subject', inkClearAllAsk: 'Delete all {n} handwriting strokes in {s}? This cannot be undone.', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text',
+      lrInkColor: 'Colour', lrPc0: 'Dark', lrPc1: 'Red', lrPc2: 'Blue', lrDone: 'Done', lrInkClear: 'Clear handwriting on this page', lrInkClearAsk: 'Delete {n} handwriting strokes in this topic? (Undo works)', lrInkClearOk: 'Clear', inkClearAll: 'Clear handwriting in this subject', inkClearAllAsk: 'Delete all {n} handwriting strokes in {s}? This cannot be undone.', lrPdfTopic: 'This topic', lrPdfFile: 'Whole file', lrPdfSubj: 'Whole subject', lrRet: 'Back to where you were', lrSelBar: 'Selected text', lrFix: 'Fix text', fixFrom: 'Original', fixTo: 'Correct text', fixScope: 'Apply to', fixPart: 'This topic', fixAll: 'Whole subject', fixSave: 'Save', fixList: 'Fixes in this subject', fixEmpty: 'No fixes yet', fixNone: 'This text is not in the source — try a shorter selection', fixDone: 'Fixed {n} places', fixUndo: 'Undo fix', fixUndone: 'Fix removed', fixGone: '(removed)', fixAllTag: 'Whole subject',
       lrHl: 'Highlight', lrCopy: 'Copy', lrCopied: 'Copied', lrMarks: 'Bookmarks & highlights', lrFindMk: 'Find highlights and notes', lrColor: 'Category', lrC0: 'Key point', lrC1: 'Legal rule', lrC2: 'Example',
       lrRange: 'Range', lrGrowS: 'Extend start', lrShrinkS: 'Shrink start', lrShrinkE: 'Shrink end', lrGrowE: 'Extend end', lrDel: 'Delete highlight', lrDeleted: 'Highlight deleted', lrUndo: 'Undo',
       lrMkCard: 'Make a review card', lrMkCarded: 'Review card made', lrMkCardDel: 'Remove this card? It has been reviewed {n} times', lrMkCardRm: 'Remove card',
@@ -715,10 +715,11 @@
       });
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
-  function figuresHtml(subjectId, md) {
+  // fixes = คำที่แก้ (LCALC.fixesFor) แทนเฉพาะส่วนข้อความ ไม่แตะบรรทัดรูป
+  function figuresHtml(subjectId, md, fixes) {
     var map = figMap();
     return FIG.split(md).map(function (seg) {
-      if (seg.type === 'md') return mdToHtml(seg.text);
+      if (seg.type === 'md') return mdToHtml(fixes && fixes.length ? LCALC.applyFixes(seg.text, fixes) : seg.text);
       var alt = seg.alt || '', vf = !FIG.clean(map[FIG.mapKey(subjectId, seg.key)]) && courseFig(subjectId, seg.key);
       if (vf) return vecHtml(vf, seg.caption);
       if (/^img-/.test(seg.key)) return picHtml(subjectId, seg.key);
@@ -2926,6 +2927,62 @@
   function readPos() { return LCALC.cleanPos(TanotData.read(POS_KEY, {})); }
   function findMark(id) { return readMarks().filter(function (m) { return m.id === id; })[0] || null; }
   function lrSubjLabel() { return lr.mode === 'course' ? lr.course.subject.label : ls.subj; }
+  /* ── แก้คำในบทเรียน (แถว 9g16) ── tanot:law:fix (sync list) แทนคำตอนแสดง (figuresHtml) ไม่แตะต้นฉบับใน R2
+     เฉพาะโหมดบทสรุปวิชา (course) · ตรวจว่าคำเดิมมีในต้นฉบับของหัวข้อ/วิชาก่อนบันทึก */
+  var FIX_KEY = 'tanot:law:fix';
+  lr.fixAll = false;
+  function readFixes() { return LCALC.cleanFixes(TanotData.read(FIX_KEY, [])); }
+  function lrFixParts() {
+    var c = lr.course, parts = c ? c.entry.parts : [];
+    return lr.fixAll ? parts : parts.filter(function (p, i) { return i === c.idx; });
+  }
+  function lrFixScope() {
+    $('lrFixPart').setAttribute('aria-pressed', String(!lr.fixAll));
+    $('lrFixAll').setAttribute('aria-pressed', String(lr.fixAll));
+  }
+  function lrFixCheck() {
+    var from = $('lrFixFrom').value, to = $('lrFixTo').value;
+    $('lrFixSave').disabled = !from.trim() || from === to;
+  }
+  function lrFixList() {
+    var c = lr.course, mine = c ? readFixes().filter(function (f) { return f.sid === c.subject.id; }) : [];
+    $('lrFixList').innerHTML = mine.length ? mine.map(function (f) {
+      var lab = f.from + ' → ' + (f.to || T('fixGone'));
+      return '<div class="list-row"><div class="grow"><div class="title" data-i18n-skip title="' + esc(lab) + '">' + esc(lab) + '</div>' +
+        '<div class="meta" data-i18n-skip>' + esc(f.part || T('fixAllTag')) + '</div></div>' +
+        '<div class="end"><button class="btn sm ghost" type="button" data-fxdel="' + esc(f.id) + '">' + esc(T('fixUndo')) + '</button></div></div>';
+    }).join('') : '<p class="empty compact">' + esc(T('fixEmpty')) + '</p>';
+  }
+  function lrFixOpen(text) {
+    if (lr.mode !== 'course' || !lr.course) return;
+    var from = String(text || '').split('\n')[0].trim().slice(0, LCALC.MAX_FIX);
+    $('lrFixFrom').value = from; $('lrFixTo').value = from; $('lrFixMsg').textContent = '';
+    lr.fixAll = false; lrFixScope(); lrFixCheck(); lrFixList();
+    lrClearSel();
+    $('lrFixDlg').showModal();
+    $('lrFixTo').focus(); $('lrFixTo').select();
+  }
+  function lrFixSave() {
+    var c = lr.course, from = $('lrFixFrom').value, to = $('lrFixTo').value;
+    if (!c || !from.trim() || from === to) return;
+    var n = lrFixParts().reduce(function (a, p) { return a + LCALC.countFix(p.md, from); }, 0);
+    if (!n) { $('lrFixMsg').textContent = T('fixNone'); $('lrFixFrom').focus(); return; }
+    var sid = c.subject.id, part = lr.fixAll ? '' : c.entry.parts[c.idx].title, now = Date.now();
+    var fx = LCALC.cleanFix({ id: LCALC.fixId(now, Math.random()), sid: sid, part: part, from: from, to: to, createdAt: now });
+    if (!fx) return;
+    TanotData.update(FIX_KEY, function (a) {
+      return LCALC.cleanFixes(a).filter(function (f) { return !(f.sid === sid && f.part === part && f.from === from); }).concat([fx]);
+    });
+    $('lrFixDlg').close();
+    crsRender();
+    tanotToast(T('fixDone', { n: n }), 'ok');
+  }
+  function lrFixDel(id) {
+    TanotData.update(FIX_KEY, function (a) { return LCALC.cleanFixes(a).filter(function (f) { return f.id !== id; }); });
+    lrFixList();
+    if (lr.mode === 'course') crsRender();
+    tanotToast(T('fixUndone'), 'ok');
+  }
   function lrTextModel(root) {
     root = root || $('lsText');
     var nodes = [], text = '', last = null;
@@ -3144,6 +3201,7 @@
     if (!rg) { var sel = window.getSelection(); if (!lr.sel || !sel.rangeCount) { lrSelHide(); return; } rg = sel.getRangeAt(0); }
     var rects = rg.getClientRects();
     if (!rects.length) { lrSelHide(); return; }
+    bar.querySelector('[data-lrsel="fix"]').hidden = lr.mode !== 'course';
     bar.hidden = false;
     var first = rects[0], last = rects[rects.length - 1], w = bar.offsetWidth, h = bar.offsetHeight;
     var botLimit = window.innerHeight - ($('viewLessons').classList.contains('lr-hide') ? 8 : 120);
@@ -3729,7 +3787,7 @@
       c.entry.parts.forEach(function (p, i) {
         if (!all && i !== c.idx) return;
         var g = crsGroupOf(c.entry, i);
-        out.push({ part: p.title, crumb: c.subject.label + (g ? ' · ' + g : ''), title: p.title, html: '<div class="prose">' + figuresHtml(sid, p.md) + '</div>' });
+        out.push({ part: p.title, crumb: c.subject.label + (g ? ' · ' + g : ''), title: p.title, html: '<div class="prose">' + figuresHtml(sid, p.md, LCALC.fixesFor(readFixes(), sid, p.title)) + '</div>' });
       });
     } else if (lr.mode === 'lessons' && ls.file && ls.lesson) {
       var labs = lsTopicLabels(ls.file), fk = ls.file.k || ls.file.id;
@@ -3829,7 +3887,7 @@
     $('lrName').textContent = $('lsTitle').textContent = p.title;
     $('lsSource').hidden = true;
     $('lsFig').innerHTML = '';
-    $('lsText').innerHTML = '<div class="prose" data-i18n-skip>' + figuresHtml(sid, p.md) + '</div>';
+    $('lsText').innerHTML = '<div class="prose" data-i18n-skip>' + figuresHtml(sid, p.md, LCALC.fixesFor(readFixes(), sid, p.title)) + '</div>';
     $('lsPrev').disabled = c.idx <= 0;
     $('lsNext').disabled = c.idx >= c.entry.parts.length - 1;
     var u = lawUi().course; u = isPlainObj(u) ? u : {}; u[sid] = c.idx; saveLawUi({ course: u });
@@ -4195,8 +4253,17 @@
       var b = e.target.closest('[data-lrsel]'), k = b && b.getAttribute('data-lrsel');
       if (!k || !lr.sel) return;
       if (k === 'copy') { lrCopyText(lr.sel.text); lrClearSel(); }
+      else if (k === 'fix') lrFixOpen(lr.sel.text);
       else lrHlCreate(k === 'note');
     });
+    $('lrFixFrom').addEventListener('input', function () { $('lrFixMsg').textContent = ''; lrFixCheck(); });
+    $('lrFixTo').addEventListener('input', lrFixCheck);
+    $('lrFixTo').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !$('lrFixSave').disabled) { e.preventDefault(); lrFixSave(); } });
+    $('lrFixPart').addEventListener('click', function () { lr.fixAll = false; lrFixScope(); });
+    $('lrFixAll').addEventListener('click', function () { lr.fixAll = true; lrFixScope(); });
+    $('lrFixSave').addEventListener('click', lrFixSave);
+    $('lrFixDlg').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-lrx]')) this.close(); });
+    $('lrFixList').addEventListener('click', function (e) { var b = e.target.closest('[data-fxdel]'); if (b) lrFixDel(b.getAttribute('data-fxdel')); });
     $('lsText').addEventListener('keydown', function (e) {
       var hl = (e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('mark.lr-hl');
       if (hl) { e.preventDefault(); lrOpenSheet(hl.getAttribute('data-mk')); }
