@@ -3,7 +3,7 @@
      แตะ            = คลิก (ส่งต่อตอนยกนิ้ว ในตัวรับ touchend จริง — iOS เปิดแป้นพิมพ์ได้เฉพาะตอนนั้น)
      ปัดหนึ่งนิ้ว     = ล้อเมาส์ (มีแรงเฉื่อย) · ล็อกแนวตั้ง/แนวนอนตามทิศแรก
      ถ่าง/หุบสองนิ้ว = ซูม (ctrl + ล้อ) + เลื่อนตามจุดกึ่งกลาง
-     กดค้างแล้วลาก  = ลากเมาส์ (เลือกข้อความ, แถบเลื่อน, จับมุมรูป)
+     กดค้าง        = เลือกคำใต้นิ้ว (ดับเบิลคลิก) · ลากต่อ = shift+ลาก ขยายการเลือก
    ปากกา (Apple Pencil) = ลากเมาส์ทันทีไม่ต้องกดค้าง · เมาส์จริงผ่านตรงเหมือนเดิม
    แอปฟังทั้ง touch และ pointer ของนิ้วเดียวกัน (ได้คลิกซ้อน → เมนูเปิดแล้วปิดเอง) จึงไม่ปล่อยของนิ้วจริงถึงแอปเลย ส่งแบบเมาส์ชุดเดียว */
 (function () {
@@ -65,8 +65,8 @@
     var mode = 'idle', first = null, last = null, timer = 0, glide = 0, own = false, axis = '', vel = [0, 0], at = 0, pinch = null;
 
     function send(type, ev) { own = true; try { (type === 'mousemove' ? document : canvas).dispatchEvent(ev); } finally { own = false; } }
-    function pointer(type, p) {
-      send(type, new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, clientX: p.x, clientY: p.y }));
+    function pointer(type, p, shift) {
+      send(type, new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, shiftKey: !!shift, clientX: p.x, clientY: p.y }));
     }
     function hover(p) { send('mousemove', new MouseEvent('mousemove', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y })); }
     function leave() { send('mouseleave', new MouseEvent('mouseleave', { cancelable: true })); }
@@ -83,9 +83,9 @@
       if (held) holdTimer = setTimeout(function () { unhold(); leave(); }, 300);
     }
     function unhold() { if (held) { delete held.blur; delete canvas.focus; held = null; } }
-    function press(p) { hold(); hover(p); pointer('pointerdown', p); }
-    function release(p) {
-      pointer('pointerup', p);
+    function press(p, shift) { hold(); hover(p); pointer('pointerdown', p, shift); }
+    function release(p, up) {
+      if (up !== false) pointer('pointerup', p);
       // iOS เปิดแป้นพิมพ์เฉพาะเมื่อ focus ในตัวรับ touchend จริง — ช่องรับข้อความของแอปได้ focus ไปแล้วตอน pointerdown
       var a = document.activeElement;
       if (!held && a && a !== canvas && a.tagName === 'INPUT') { a.blur(); a.focus({ preventScroll: true }); }
@@ -111,20 +111,34 @@
 
     function onStart(e) {
       var t = e.changedTouches[0];
-      if (mode === 'drag') return;
+      if (mode === 'drag' || mode === 'word') return;
       if (mode === 'idle' && t.touchType === 'stylus') { stopGlide(); mode = 'drag'; last = pt(t); press(last); return; }
       stopGlide();
       if (e.touches.length === 1) {
         mode = 'wait'; first = last = pt(t); axis = ''; vel = [0, 0]; at = e.timeStamp;
         clearTimeout(timer);
-        timer = setTimeout(function () { if (mode === 'wait') { mode = 'drag'; press(first); } }, HOLD_MS);
+        timer = setTimeout(function () { if (mode === 'wait') holdWord(); }, HOLD_MS);
       } else if (e.touches.length === 2) {
         clearTimeout(timer);
         mode = 'pinch'; pinch = two(e.touches); hover(pinch);
       }
     }
+    /* กดค้างด้วยนิ้ว = เลือกคำใต้นิ้วทันที (ดับเบิลคลิก) แบบมือถือทั่วไป — เดิมได้แค่เคอร์เซอร์ ไม่มีแถบสี ผู้ใช้จึงคิดว่ายังไม่ติดแล้วยกนิ้ว
+       ลากต่อ = กด shift ที่จุดนิ้วแล้วลาก (ขยายจากคำที่เลือก) · ไม่ลาก = ยกนิ้วแล้วคำยังเลือกอยู่ กดลบได้เลย */
+    var ext = false;
+    function holdWord() {
+      mode = 'word'; ext = false;
+      press(first); pointer('pointerup', first);
+      setTimeout(function () { if (mode === 'word' && !ext) { press(first); pointer('pointerup', first); } }, 40);
+    }
     function onMove(e) {
       if (mode === 'drag') { last = pt(e.changedTouches[0]); hover(last); return; }
+      if (mode === 'word') {
+        last = pt(e.changedTouches[0]);
+        if (ext) hover(last);
+        else if (Math.hypot(last.x - first.x, last.y - first.y) >= SLOP) { ext = true; press(last, true); }
+        return;
+      }
       if (mode === 'pinch' && e.touches.length >= 2) {
         var n = two(e.touches);
         if (Math.abs(n.d - pinch.d) > 0.5) wheel(n, 0, -100 * Math.log(n.d / pinch.d), true);
@@ -152,6 +166,7 @@
     function onEnd(e) {
       clearTimeout(timer);
       if (mode === 'drag') { if (!e.touches.length) { mode = 'idle'; release(last); } return; }
+      if (mode === 'word') { if (!e.touches.length) { mode = 'idle'; release(last, ext); } return; }
       if (mode === 'wait' && e.type === 'touchend') { mode = 'idle'; press(first); release(first); }
       else if (mode === 'pan' && !e.touches.length) {
         if (e.type === 'touchend' && e.timeStamp - at < 60 && Math.hypot(vel[0], vel[1]) > 0.1) startGlide(first); else leave();

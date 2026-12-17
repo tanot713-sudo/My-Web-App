@@ -500,7 +500,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       const sel = async () => (await run('document.selection')).text;
       await run('file.new');
       await run('ui.backstage', { value: false });
-      await run('edit.paste', { text: 'ABCDEFGHIJ '.repeat(60) + 'จบ' }); // ข้อความมีอยู่แล้ว = ช่องรับข้อความว่าง (iOS ไม่มีอะไรให้ลบ)
+      await run('edit.paste', { text: 'การประชุมคณะกรรมการ ครั้งที่หนึ่ง วันนี้ '.repeat(30) + 'จบ' }); // ข้อความมีอยู่แล้ว = ช่องรับข้อความว่าง (iOS ไม่มีอะไรให้ลบ)
       await page.waitForTimeout(1500);
 
       const cdp = await context.newCDPSession(page);
@@ -523,11 +523,22 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       expect(await text()).not.toMatch(/\u200B/);
       expect((await text()).length).toBe(n + 3);
 
+      // กดค้างเฉยๆ = คำใต้นิ้วเป็นแถบสีทันที (แบบมือถือทั่วไป) แล้วกดลบได้
+      await fire('touchStart', [[x, y]]); await page.waitForTimeout(700); await fire('touchEnd', []); await page.waitForTimeout(900);
+      const word = await sel();
+      expect(word.trim().length).toBeGreaterThan(0);
+      expect(word.trim()).not.toMatch(/\s/);
+      n = (await text()).length;
+      await back(0);
+      await expect.poll(async () => (await text()).length).toBe(n - word.length);
+      await page.keyboard.insertText('ไทย');
+
       await fire('touchStart', [[x, y]]); await page.waitForTimeout(520);
-      for (let i = 1; i <= 8; i++) { await fire('touchMove', [[x - i * 12, y]]); await page.waitForTimeout(30); }
+      // ลากช้าแบบนิ้วจริง (~1 วิ เกิน 300 ms ของ hold()) ข้ามหลายคำ — เคยได้ mouseleave กลางทางแล้วการเลือกหยุด
+      for (let i = 1; i <= 24; i++) { await fire('touchMove', [[x - i * 7, y]]); await page.waitForTimeout(45); }
       await fire('touchEnd', []); await page.waitForTimeout(900);
       const picked = await sel();
-      expect(picked.length).toBeGreaterThan(2);
+      expect(picked.length).toBeGreaterThan(12);
       n = (await text()).length;
       await back(0);
       await expect.poll(async () => (await text()).length).toBe(n - picked.length);
