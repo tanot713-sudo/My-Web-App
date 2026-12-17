@@ -59,7 +59,39 @@
       if (!done) tapKey(e.target, /Forward$/.test(e.inputType) ? 'Delete' : 'Backspace');
     }, true);
   }
+  /* ตัวบันทึกชั่วคราว (หาสาเหตุลากเลือกไม่ติดบน iPhone จริง): เฉพาะเมื่อ URL ของหน้าแม่มี ?touchlog=1 — ไม่มี = ไม่ทำอะไรเลย
+     shortcut: ใช้หาบั๊กครั้งเดียว, เอาออกเมื่อแก้เสร็จ */
+  var tlog = null;
+  try { if (/[?&]touchlog=1/.test(parent.location.search)) tlog = []; } catch (e) {}
+  function note(s) {
+    if (!tlog) return;
+    var box = document.getElementById('tanotTouchLog');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'tanotTouchLog';
+      box.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;margin:0;padding:4px 6px;max-width:96vw;font:11px/1.3 monospace;background:rgba(0,0,0,.78);color:#9f9;pointer-events:none;white-space:pre-wrap';
+      document.body.appendChild(box);
+    }
+    tlog.push(Math.round(performance.now() % 100000) + ' ' + s);
+    if (tlog.length > 26) tlog.shift();
+    box.textContent = tlog.join('\n');
+  }
   window.TanotCraftTouch = function (canvas) {
+    if (tlog) {
+      note('ua ' + (/iP(hone|ad)/.test(navigator.userAgent) ? 'ios' : navigator.maxTouchPoints > 1 ? 'mac-touch' : 'other') + ' touch=' + ('ontouchstart' in window));
+      ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'contextmenu', 'selectstart', 'keydown', 'beforeinput', 'focusin', 'focusout'].forEach(function (t) {
+        var moves = 0;
+        window.addEventListener(t, function (e) {
+          if (t === 'touchmove' || t === 'pointermove') { if (++moves % 8 !== 1) return; }
+          else if (t === 'touchend' || t === 'touchcancel' || t === 'pointerup') moves = 0;
+          var tg = e.target === canvas ? 'canvas' : e.target && e.target.tagName ? e.target.tagName.toLowerCase() : 'win';
+          var tc = e.touches ? ' n=' + e.touches.length + (e.changedTouches[0] ? ' ' + Math.round(e.changedTouches[0].clientX) + ',' + Math.round(e.changedTouches[0].clientY) + ' ' + (e.changedTouches[0].touchType || '') : '') : '';
+          var pe = e.pointerType ? ' ' + e.pointerType + (e.isTrusted ? '' : '*') : '';
+          var k = t === 'keydown' ? ' ' + e.key + '/' + e.keyCode + (e.isTrusted ? '' : '*') : t === 'beforeinput' ? ' ' + e.inputType : '';
+          note(t + ' ' + tg + tc + pe + k + ' mode=' + mode + (e.defaultPrevented ? ' prev' : ''));
+        }, { capture: true, passive: true });
+      });
+    }
     if (!('ontouchstart' in window)) return;
     if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) iosKeys(canvas);
     var mode = 'idle', first = null, last = null, timer = 0, glide = 0, own = false, axis = '', vel = [0, 0], at = 0, pinch = null;
@@ -83,9 +115,13 @@
       if (held) holdTimer = setTimeout(function () { unhold(); leave(); }, 300);
     }
     function unhold() { if (held) { delete held.blur; delete canvas.focus; held = null; } }
-    function press(p) { hold(); hover(p); pointer('pointerdown', p); }
+    function press(p) { note('> press ' + Math.round(p.x) + ',' + Math.round(p.y) + ' mode=' + mode); hold(); hover(p); pointer('pointerdown', p); }
     function release(p) {
+      note('> release ' + Math.round(p.x) + ',' + Math.round(p.y));
       pointer('pointerup', p);
+      if (tlog) setTimeout(function () {
+        try { Promise.resolve(window.wordcraft.execute('document.selection', {})).then(function (r) { note('> sel len=' + ((r && r.text) || '').length + ' focus=' + (document.activeElement && document.activeElement.tagName)); }, function () {}); } catch (e) {}
+      }, 250);
       // iOS เปิดแป้นพิมพ์เฉพาะเมื่อ focus ในตัวรับ touchend จริง — ช่องรับข้อความของแอปได้ focus ไปแล้วตอน pointerdown
       var a = document.activeElement;
       if (!held && a && a !== canvas && a.tagName === 'INPUT') { a.blur(); a.focus({ preventScroll: true }); }
@@ -117,7 +153,7 @@
       if (e.touches.length === 1) {
         mode = 'wait'; first = last = pt(t); axis = ''; vel = [0, 0]; at = e.timeStamp;
         clearTimeout(timer);
-        timer = setTimeout(function () { if (mode === 'wait') { mode = 'drag'; press(first); } }, HOLD_MS);
+        timer = setTimeout(function () { note('> hold fired mode=' + mode); if (mode === 'wait') { mode = 'drag'; press(first); } }, HOLD_MS);
       } else if (e.touches.length === 2) {
         clearTimeout(timer);
         mode = 'pinch'; pinch = two(e.touches); hover(pinch);
@@ -137,6 +173,7 @@
         var dx = p.x - first.x, dy = p.y - first.y;
         if (Math.hypot(dx, dy) < SLOP) return;
         clearTimeout(timer);
+        note('> pan after ' + Math.round(e.timeStamp - at) + 'ms');
         mode = 'pan';
         axis = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : '';
         hover(first);
