@@ -314,7 +314,7 @@
     },
     "wordcraft-app": {
       "name": "WordCraft",
-      "dir": "vendor/craft/wordcraft-app-678f947-5",
+      "dir": "vendor/craft/wordcraft-app-678f947-6",
       "source": "https://github.com/storytold/wordcraft",
       "sourceDir": "apps/wordcraft-web",
       "commit": "678f9473d8f488d33a923442730972308e4bd948",
@@ -323,7 +323,8 @@
       "licenseFile": "LICENSE-MIT",
       "patches": [
         "0001-thai-desktop.patch.gz",
-        "0002-web.patch.gz"
+        "0002-web.patch.gz",
+        "0003-builtin-styles.patch.gz"
       ],
       "buildLabel": "tanot",
       "fonts": {
@@ -351,9 +352,9 @@
           "wordcraft_app_bg.2.wasm",
           "wordcraft_app_bg.3.wasm"
         ],
-        "sha256": "4d7fc13de937cb5bcb2c41c533bd9ff546d3c731d86a6dcc2b79491c47491633",
-        "bytes": 56616539,
-        "brotli": 15607822
+        "sha256": "ec61026e8ed1d68d733b30608db5a42a625b6815b55f4da7ac81224f6201e7b8",
+        "bytes": 56617211,
+        "brotli": 15607467
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -382,19 +383,19 @@
           "brotli": 22132
         },
         "wordcraft_app_bg.1.wasm": {
-          "sha256": "e627a40babe8a2a78fc0b58527cdd9f65775fc815a26e46bd8070041bcc8139e",
-          "bytes": 18872180,
-          "brotli": 4796067
+          "sha256": "73d19d4ed1bacfedd82304d10dcb3600405da1018f9fe86e0f6b08614aad273e",
+          "bytes": 18872404,
+          "brotli": 4795511
         },
         "wordcraft_app_bg.2.wasm": {
-          "sha256": "23d420432297a7d63eaff3a430baa6f7c0a7167804e7adf69852b96dca78a3bf",
-          "bytes": 18872180,
-          "brotli": 4332651
+          "sha256": "4b53e1bff02b0dc53a422506da9900da4099c81799c99f2f249a67b112d4e88a",
+          "bytes": 18872404,
+          "brotli": 4334250
         },
         "wordcraft_app_bg.3.wasm": {
-          "sha256": "4a8bf269514d9bb04ecd84789adcf69b5b46641bb388a11d29cd4dd7f6d782fa",
-          "bytes": 18872179,
-          "brotli": 6560344
+          "sha256": "a973fc6b98d8aab1f30d486c485b9d98a5870bf49d3c175c3f18da17110136b6",
+          "bytes": 18872403,
+          "brotli": 6559634
         }
       }
     }

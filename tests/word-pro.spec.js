@@ -36,6 +36,19 @@ async function sampleDocx() {
   return z.generateAsync({ type: 'nodebuffer' });
 }
 
+// styles.xml ที่มีแค่ Normal (ไม่มี Heading/สไตล์ตาราง)
+async function normalOnly(buf) {
+  const z = await JSZip.loadAsync(buf);
+  const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
+  z.file('word/styles.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ' + W + '>'
+    + '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rIdS" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('[Content_Types].xml', (await z.file('[Content_Types].xml').async('string')).replace('</Types>',
+    '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'));
+  return z.generateAsync({ type: 'nodebuffer' });
+}
+
 // รูป BMP สุ่ม (บีบไม่ลง) ~6 MB ในเอกสาร
 async function sampleBigDocx() {
   const z = await JSZip.loadAsync(await sampleDocx());
@@ -142,7 +155,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       window.__opened = [];
       window.addEventListener('message', (e) => { if (e.data && e.data.type === 'wordcraft:open') window.__opened.push(e.data.name + ':' + e.data.bytes.byteLength); });
     });
-    const docx = await sampleDocx();
+    const docx = await normalOnly(await sampleDocx());
     await page.locator('#craFile').setInputFiles({ name: 'ทดสอบ.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: docx });
     await expect.poll(() => app.evaluate(() => window.__opened)).toEqual(['ทดสอบ.docx:' + docx.length]);
     await page.waitForTimeout(1500);
@@ -195,6 +208,12 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     const after = (await page.evaluate(() => window.__craftApp.command('document.text'))).text;
     expect(after.split(/\n+/).filter((l) => l.includes('บรรทัดที่')).map((l) => l.slice(l.indexOf('บรรทัดที่')).slice(0, lines[899].length).trim().split(' ')[1])).toEqual(lines.map((_, i) => String(i)));
 
+    // styles.xml ของไฟล์มีแค่ Normal (Word เขียนสไตล์ลงไฟล์เฉพาะที่ใช้แล้ว — ไฟล์ที่ไม่เคยมีหัวเรื่อง/PDF ที่แปลงมา):
+    // หัวเรื่อง 1-3 + แทรกสเปรดชีต เติมสไตล์มาตรฐานให้เอง (เดิมขึ้น "no style Heading1" / "no table style GridTable1Light" — แพตช์ 0003)
+    for (const n of [1, 2, 3]) await run('para.heading' + n);
+    await run('para.style', { style: 'Normal' });
+    await run('insert.spreadsheet', { csv: 'ตารางก,ตารางข\n1,2' });
+
     await page.locator('#craFrame').click({ position: { x: 640, y: 400 } });
     const dl = page.waitForEvent('download');
     await page.keyboard.press('Control+s');
@@ -206,6 +225,9 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(value).toContain(THAI);
     expect(value).toContain('Second line');
     expect(value).toContain('ถอดเสียงทดสอบ');
+    expect(value).toContain('ตารางก');
+    const styles = await (await JSZip.loadAsync(saved)).file('word/styles.xml').async('string');
+    for (const id of ['Heading1', 'Heading2', 'Heading3', 'GridTable1Light']) expect(styles).toContain('w:styleId="' + id + '"');
     expect(errors).toEqual([]);
   });
 
