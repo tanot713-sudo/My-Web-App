@@ -314,7 +314,7 @@
     },
     "wordcraft-app": {
       "name": "WordCraft",
-      "dir": "vendor/craft/wordcraft-app-678f947-4",
+      "dir": "vendor/craft/wordcraft-app-678f947-5",
       "source": "https://github.com/storytold/wordcraft",
       "sourceDir": "apps/wordcraft-web",
       "commit": "678f9473d8f488d33a923442730972308e4bd948",
@@ -351,9 +351,9 @@
           "wordcraft_app_bg.2.wasm",
           "wordcraft_app_bg.3.wasm"
         ],
-        "sha256": "dcbc28dd7f0d6d6fcc508b1f6d7b4e376d803f9497210ed2c36a61546a8363c1",
-        "bytes": 56616089,
-        "brotli": 15616073
+        "sha256": "4d7fc13de937cb5bcb2c41c533bd9ff546d3c731d86a6dcc2b79491c47491633",
+        "bytes": 56616539,
+        "brotli": 15607822
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -382,19 +382,19 @@
           "brotli": 22132
         },
         "wordcraft_app_bg.1.wasm": {
-          "sha256": "580185ff8a28f5f6c397aec24e8adbbe19586018edaee213536e0a5d81ab9cf1",
-          "bytes": 18872030,
-          "brotli": 4794710
+          "sha256": "e627a40babe8a2a78fc0b58527cdd9f65775fc815a26e46bd8070041bcc8139e",
+          "bytes": 18872180,
+          "brotli": 4796067
         },
         "wordcraft_app_bg.2.wasm": {
-          "sha256": "120927efdcb6bc119ebe26e39130d799264db07940588aeb6210e47d81f76d45",
-          "bytes": 18872030,
-          "brotli": 4332928
+          "sha256": "23d420432297a7d63eaff3a430baa6f7c0a7167804e7adf69852b96dca78a3bf",
+          "bytes": 18872180,
+          "brotli": 4332651
         },
         "wordcraft_app_bg.3.wasm": {
-          "sha256": "9e0ab534d73f66b9d84dc22a0a3e04c734a96e7c092f8a2be8b7ae4fc301acfe",
-          "bytes": 18872029,
-          "brotli": 6556675
+          "sha256": "4a8bf269514d9bb04ecd84789adcf69b5b46641bb388a11d29cd4dd7f6d782fa",
+          "bytes": 18872179,
+          "brotli": 6560344
         }
       }
     }
