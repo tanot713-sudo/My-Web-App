@@ -469,6 +469,124 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect(errors).toEqual([]);
   });
 
+  test('อัดประชุม (เสียงสังเคราะห์): ข้อความขึ้นสด · ไม่ปิดเองเมื่อเงียบ · ตัวจับเวลา + Wake Lock · หยุด = ดาวน์โหลดไฟล์เสียง / ถอดใหม่ทั้งก้อน → สรุปข้อความนั้น · ไม่มีตัวฟังสด = อัดแล้วถอดทีละช่วง', async ({ context, page }) => {
+    // ปุ่มอยู่ในริบบอน (ตรวจทาน › เสียงพูด + แถบมือถือ) ของ wasm รุ่นนี้
+    const wasm = Buffer.concat(PARTS.map((f) => fs.readFileSync(path.join(ROOT, LIB.dir, f))));
+    expect(wasm.includes(Buffer.from('ui.host.record'))).toBe(true);
+    expect(wasm.includes(Buffer.from('อัด\\nประชุม')) || wasm.includes(Buffer.from('อัด\nประชุม'))).toBe(true);
+
+    await page.setViewportSize({ width: 1100, height: 800 });
+    await page.addInitScript(() => {
+      window.TANOT_WORD_VOICE = { idleMs: 800, partMin: 300, partMax: 900 };
+      window.__wake = 0;
+      Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { window.__wake++; return { release() { window.__wakeOff = true; } }; } } });
+      // ไมค์ = เสียงสังเคราะห์ 440 Hz (MediaRecorder / decode16k ตัวจริงของเบราว์เซอร์)
+      navigator.mediaDevices.getUserMedia = async () => {
+        const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain(), d = ac.createMediaStreamDestination();
+        o.frequency.value = 440; g.gain.value = 0.3; o.connect(g).connect(d); o.start(); ac.resume();
+        window.__stream = d.stream; window.__mics = (window.__mics || 0) + 1;
+        return d.stream;
+      };
+      window.SpeechRecognition = window.webkitSpeechRecognition = class {
+        constructor() { window.__sr = this; }
+        start() {}
+        stop() { setTimeout(() => this.onend(), 20); }
+        abort() { this.stop(); }
+        emit(list) { this.onresult({ results: list.map(([t, f]) => { const r = [{ transcript: t, confidence: 0.9 }]; r.isFinal = !!f; return r; }) }); }
+      };
+    });
+    const { errors } = await setup(context, page);
+    await page.goto('/word-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    const app = page.frame({ url: /craft-frame/ });
+    const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
+    const text = async () => (await run('document.text')).text.trim();
+    const tool = () => app.evaluate(() => parent.postMessage({ type: 'wordcraft:tool', id: 'record' }, location.origin));
+    await tool();
+    await expect(page.locator('#wpStatus')).toHaveText('เปิดหรือสร้างเอกสารก่อน');
+    expect(await page.evaluate(() => window.__mics || 0)).toBe(0);
+    await run('file.new');
+    await run('ui.backstage', { value: false });
+    await page.waitForTimeout(1200);
+
+    await tool();
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดอัด');
+    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:0\d$/);
+    await page.evaluate(() => window.__sr.emit([['เปิดประชุมวาระที่หนึ่ง', 1]]));
+    await expect.poll(text).toBe('เปิดประชุมวาระที่หนึ่ง');
+    await page.waitForTimeout(2600); // เงียบเกิน idleMs ของพูดเป็นข้อความ — อัดประชุมต้องฟังต่อ
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดอัด');
+    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:0[2-9]$/);
+    await page.evaluate(() => window.__sr.emit([['เปิดประชุมวาระที่หนึ่ง', 1], ['คำท้าย']]));
+    expect(await page.evaluate(() => window.__wake)).toBeGreaterThan(0);
+    await page.locator('#wpCancel').click(); // ปุ่มหยุดท้ายแถบหัว (หรือกดปุ่มในริบบอนซ้ำ)
+    await expect(page.locator('#wpRec')).toBeVisible();
+    await expect.poll(text).toBe('เปิดประชุมวาระที่หนึ่ง คำท้าย'); // คำที่ยังไม่ยืนยันไม่ถูกทิ้ง
+    await expect(page.locator('#wpRecInfo')).toHaveText(/^อัดไว้ 0:0[3-9] · \d+(\.\d)? MB$/);
+    await expect(page.locator('#wpRecAsr')).toBeVisible();
+    await expect(page.locator('#wpRecSum')).toBeHidden();
+    expect(await page.evaluate(() => window.__stream.getTracks().every((t) => t.readyState === 'ended'))).toBe(true);
+    expect(await page.evaluate(() => window.__wakeOff)).toBe(true);
+    expect(await page.evaluate(() => window.__mics)).toBe(1); // ไมค์ตัวเดียวทั้งพิมพ์สดและเก็บเสียง
+
+    // ดาวน์โหลด = ไฟล์เสียงทั้งประชุม เปิดได้จริง
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#wpRecSave').click()]);
+    expect(dl.suggestedFilename()).toMatch(/^ประชุม-\d{4}-\d\d-\d\d-\d{4}\.(webm|ogg|m4a)$/);
+    const audio = fs.readFileSync(await dl.path());
+    const secs = await page.evaluate(async (b64) => {
+      const u = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      return (await window.TanotMedia.decode16k(u.buffer)).duration;
+    }, audio.toString('base64'));
+    expect(secs).toBeGreaterThan(2.5);
+
+    // ถอดใหม่จากไฟล์ทั้งก้อน (decode16k ตัวจริง) → แทรกที่เคอร์เซอร์ → สรุปเฉพาะข้อความนั้น
+    await page.evaluate(() => {
+      window.TanotMedia.transcribeLocalDetailed = async (o) => { window.__dur = o.dec.duration; return { text: 'ข้อความจากไฟล์ทั้งก้อน', segments: [] }; };
+    });
+    await page.locator('#wpRecAsr').click();
+    await expect.poll(text).toContain('ข้อความจากไฟล์ทั้งก้อน');
+    expect(await page.evaluate(() => window.__dur)).toBeGreaterThan(2.5);
+    await expect(page.locator('#wpRec')).toBeVisible();
+    await expect(page.locator('#wpRecSum')).toBeVisible();
+    await expect(page.locator('#wpRecAsr')).toBeHidden();
+    await page.evaluate(() => {
+      window.AiClient.available = () => true;
+      window.TanotMeeting.cloud = async (t) => { window.__sumIn = t; return 'สรุปสั้น'; };
+    });
+    await page.locator('#wpRecSum').click();
+    await expect.poll(text).toContain('สรุปการประชุม');
+    await expect.poll(text).toContain('สรุปสั้น');
+    expect(await page.evaluate(() => window.__sumIn)).toBe('ข้อความจากไฟล์ทั้งก้อน');
+    await expect(page.locator('#wpRec')).toBeHidden();
+    await expect(page.locator('#wpRecBtn')).toBeVisible(); // เปิดกล่องกลับได้
+    await page.locator('#wpRecBtn').click();
+    await expect(page.locator('#wpRec')).toBeVisible();
+    await page.locator('#wpRecClose').click();
+
+    // EN
+    await page.evaluate(() => window.OME_LANG.set('en'));
+    await expect(page.locator('#wpRecBtn')).toHaveText('Meeting audio');
+    await page.evaluate(() => window.OME_LANG.set('th'));
+
+    // ไม่มีตัวฟังสด → อัดแล้วถอดทีละช่วงจากไมค์ตัวเดียวกัน · ไม่ปิดเอง
+    await page.evaluate(() => {
+      let k = 0;
+      window.AiClient.available = () => false;
+      window.SpeechRecognition = window.webkitSpeechRecognition = undefined;
+      window.TanotMedia.transcribeLocalDetailed = async () => ({ text: 'ช่วง' + (++k), segments: [] });
+    });
+    await tool();
+    await expect(page.locator('#wpCancel')).toHaveText('หยุดอัด');
+    await expect.poll(text, { timeout: 15000 }).toContain('ช่วง2');
+    await tool(); // กดปุ่มในริบบอนซ้ำ = หยุด
+    await expect(page.locator('#wpRec')).toBeVisible();
+    await expect(page.locator('#wpRecAsr')).toBeVisible();
+    expect(await page.evaluate(() => window.__stream.getTracks().every((t) => t.readyState === 'ended'))).toBe(true);
+    expect(await page.evaluate(() => window.__mics)).toBe(2);
+    expect(await page.evaluate(() => localStorage.getItem('tanot:media:log') || '')).not.toMatch(/ประชุม|ช่วง|ก้อน/);
+    expect(errors).toEqual([]);
+  });
+
   for (const [name, size, ua] of [
     ['iPhone', { width: 393, height: 700 }, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'],
     ['iPad', { width: 1024, height: 768 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],

@@ -8,7 +8,9 @@
      ถอดเสียงประชุม = TanotMedia.decode16k → คลาวด์ TanotAsrCloud.transcribe (pages.dev) หรือ TanotMedia.transcribeLocalDetailed
        (ไม่ใช่ iOS) → AsrCalc.paragraphs/render (ย่อหน้าตามช่วงเงียบ แบบหน้า text-to-speech)
      สรุปประชุม    = TanotMeeting.cloud (meeting-summary.js — prompt/แคช D1 เดียวกับหน้า text-to-speech) · คลาวด์เท่านั้น
-   ไม่เก็บเสียง/ข้อความถอด/ผลสรุป (ผลไปอยู่ในเอกสารที่ผู้ใช้เปิด) · problem log ไม่มีเนื้อหา/ชื่อไฟล์ */
+     อัดประชุม     = พูดเป็นข้อความแบบเดียวกัน (ไม่ปิดไมค์เองเมื่อเงียบ) + MediaRecorder อีกตัวเก็บเสียงทั้งประชุมในหน่วยความจำ
+       กดหยุด = กล่อง #wpRec: ถอดใหม่จากไฟล์ทั้งก้อน (ทางเดียวกับถอดเสียงประชุม) → สรุปข้อความนั้น · ดาวน์โหลดไฟล์เสียง
+   ไม่เก็บเสียง/ข้อความถอด/ผลสรุปลง storage หรือคลาวด์ (ผลไปอยู่ในเอกสาร, เสียงประชุมอยู่ในหน่วยความจำจนผู้ใช้ดาวน์โหลด) · problem log ไม่มีเนื้อหา/ชื่อไฟล์ */
 (function () {
   'use strict';
   var G = window;
@@ -24,7 +26,11 @@
       asrFail: 'ถอดเสียงไม่สำเร็จ: {msg}', summarizing: 'กำลังสรุปประชุม…', summaryPart: 'กำลังสรุปช่วงที่ {i}/{n}…', summaryMerge: 'กำลังรวมสรุป…',
       summaryHead: 'สรุปการประชุม', summaryFail: 'สรุปไม่สำเร็จ: {msg}', insertFail: 'แทรกข้อความลงเอกสารไม่ได้ — คลิกในเอกสารแล้วลองใหม่',
       retryInsert: 'แทรกอีกครั้ง', readFail: 'อ่านข้อความจากเอกสารไม่ได้ — ลองใหม่อีกครั้ง',
-      canceled: 'ยกเลิกแล้ว', noTool: 'ใช้ได้เฉพาะที่เว็บหลัก (ต้องใช้คลาวด์)'
+      canceled: 'ยกเลิกแล้ว', noTool: 'ใช้ได้เฉพาะที่เว็บหลัก (ต้องใช้คลาวด์)',
+      stopRec: 'หยุดอัด', recording: 'กำลังอัดประชุม {t}', recTitle: 'เสียงประชุม', recInfo: 'อัดไว้ {t} · {mb} MB',
+      recAsr: 'ถอดใหม่จากไฟล์เสียง', recSum: 'สรุปการประชุม', recSave: 'ดาวน์โหลดไฟล์เสียง', recOpen: 'เสียงประชุม', close: 'ปิด',
+      recReplace: 'เสียงประชุมครั้งก่อนยังไม่ได้ดาวน์โหลด — อัดใหม่แทนเลยไหม', recReplaceOk: 'อัดใหม่', recFile: 'ประชุม',
+      recEmpty: 'ไม่ได้เสียงจากไมโครโฟน — ลองใหม่อีกครั้ง'
     },
     en: {
       speak: 'Read aloud', stopSpeak: 'Stop reading', dictate: 'Dictate', stopDictate: 'Stop listening',
@@ -37,18 +43,24 @@
       asrFail: 'Transcription failed: {msg}', summarizing: 'Summarizing the meeting…', summaryPart: 'Summarizing part {i} of {n}…', summaryMerge: 'Combining the summary…',
       summaryHead: 'Meeting summary', summaryFail: 'Summary failed: {msg}', insertFail: 'Couldn\'t add the text — click in the document and try again',
       retryInsert: 'Add again', readFail: 'Couldn\'t read the document — try again',
-      canceled: 'Canceled', noTool: 'Only on the main site (needs the cloud)'
+      canceled: 'Canceled', noTool: 'Only on the main site (needs the cloud)',
+      stopRec: 'Stop recording', recording: 'Recording the meeting {t}', recTitle: 'Meeting recording', recInfo: 'Recorded {t} · {mb} MB',
+      recAsr: 'Transcribe the recording', recSum: 'Summarize meeting', recSave: 'Download the audio', recOpen: 'Meeting audio', close: 'Close',
+      recReplace: 'The last meeting recording hasn\'t been downloaded — record a new one instead?', recReplaceOk: 'Record new', recFile: 'meeting',
+      recEmpty: 'No audio came from the microphone — try again'
     }
   });
   var $ = function (id) { return document.getElementById(id); };
-  var statusEl = $('wpStatus'), cancelBtn = $('wpCancel'), fileIn = $('wpAudio'), frame = $('craFrame');
+  var statusEl = $('wpStatus'), cancelBtn = $('wpCancel'), fileIn = $('wpAudio'), frame = $('craFrame'), recBtn = $('wpRecBtn'), recDlg = $('wpRec');
   var app = null, busy = '', abort = null, rec = null, pending = '';
+  var meet = null, lastRec = null; // อัดประชุมอยู่ / เสียงประชุมล่าสุด { blob, at, ms, saved, text }
   var TM = function () { return G.TanotMedia || null; };
   var cloud = function () { return !!(G.AiClient && G.AiClient.available()); };
 
-  var sayTimer = 0;
+  var sayTimer = 0, errAt = 0;
   var tell = say;
   function say(fn, cls) {
+    if (cls === 'err') errAt = Date.now();
     G.OME_I18N.live(statusEl, fn);
     if (!fn) statusEl.textContent = '';
     statusEl.className = 'status' + (cls ? ' ' + cls : '');
@@ -58,10 +70,11 @@
   /* ปุ่มเดียวท้ายแถบหัวระหว่างทำงาน: หยุดอ่าน / หยุดฟัง (แล้วถอด) / ยกเลิก · ว่าง + มีข้อความที่แทรกไม่สำเร็จ (pending) = แทรกอีกครั้ง */
   function setBusy(kind) {
     busy = kind;
-    var key = kind === 'speak' ? 'stopSpeak' : kind === 'dictate' ? 'stopDictate' : !kind && pending ? 'retryInsert' : 'cancel';
+    var key = kind === 'speak' ? 'stopSpeak' : kind === 'dictate' ? 'stopDictate' : kind === 'record' ? 'stopRec' : !kind && pending ? 'retryInsert' : 'cancel';
     cancelBtn.textContent = T(key);
     cancelBtn.dataset.k = key;
     cancelBtn.hidden = !kind && !pending;
+    recBtn.hidden = !!kind || !lastRec;
   }
   function errMsg(e) {
     if (e && e.name === 'AiError' && G.AiClient.friendlyMessage) return G.AiClient.friendlyMessage(e);
@@ -97,7 +110,7 @@
     };
     return next().then(function () {
       pending = ''; setBusy(busy);
-      say(function () { return T('inserted'); }, 'ok');
+      if (!meet) say(function () { return T('inserted'); }, 'ok'); // อัดประชุมอยู่ = บรรทัดสถานะเป็นตัวจับเวลา
     }, function (e) {
       if (TM()) TM().logError('word-pro', { name: 'BridgeError', message: (e && e.code) || 'failed', code: (e && e.code) || 'failed' }, { stage: 'insert' });
       pending = left.join(''); setBusy(busy); // ผลถอดเสียง/สรุปห้ามหาย — เก็บในหน่วยความจำให้กดแทรกใหม่
@@ -166,8 +179,8 @@
   function finishAsr(p) {
     return p.then(function (text) {
       setBusy('');
-      if (!text) { say(function () { return T('empty'); }, 'err'); return; }
-      return insert(text);
+      if (!text) { say(function () { return T('empty'); }, 'err'); return ''; }
+      return insert(text).then(function () { return text; });
     }, function (e) {
       setBusy('');
       if (isAbort(e)) { say(function () { return T('canceled'); }); return; }
@@ -183,7 +196,7 @@
   var live = null;
   var IDLE_MS = 120000; // ไม่ได้ยินอะไรนานขนาดนี้ = ปิดไมค์เอง
   var HUNG_MS = 8000;   // iOS: ไม่มี event เลยนานขนาดนี้ = ตัวฟังค้าง
-  var tune = G.TANOT_WORD_VOICE || {}; // เทสต์เท่านั้น: { hungMs, partMin, partMax }
+  var tune = G.TANOT_WORD_VOICE || {}; // เทสต์เท่านั้น: { hungMs, idleMs, partMin, partMax }
   function ios() { return !!(TM() && TM().isIOS()); }
   /* จอดับเอง = iOS หยุดไมค์ → ขอให้จอติดระหว่างฟัง (ไม่รองรับ = ข้าม) */
   var wake = null;
@@ -220,14 +233,19 @@
       if (!text.trim()) return;
       if (L.any && !/^\s/.test(text)) text = ' ' + text; // เว้นระหว่างประโยค
       L.any = true;
-      L.queue = L.queue.then(function () { return insert(text); }).then(function () { if (live === L && L.on && !pending) say(function () { return T('listening'); }); });
+      L.queue = L.queue.then(function () { return insert(text); }).then(function () { if (live === L && L.on && !pending && !meet) say(function () { return T('listening'); }); });
     }
     function finish(msg, cls) {
       if (live !== L) return;
       clearInterval(L.timer);
       commit(L.full.slice(L.put)); L.full = ''; L.put = 0; // iPhone จบรอบโดยไม่ยืนยันคำสุดท้ายได้ — ไม่ทิ้ง
       live = null; L.on = false;
-      preview(''); setBusy(''); keepAwake(false);
+      preview('');
+      if (meet) { // อัดประชุม: เสียงยังอัดต่อ — แค่บอกว่าข้อความสดหยุดแล้ว
+        if (msg) L.queue.then(function () { say(function () { return T(msg); }, cls); });
+        meet.endText(L.queue); return;
+      }
+      setBusy(''); keepAwake(false);
       L.queue.then(function () { if (msg && !busy) say(function () { return T(msg); }, cls); else if (!busy && statusEl.textContent === T('listening')) say(null); });
     }
     /* ตัวฟังสดไปต่อไม่ได้ → เก็บคำที่ได้แล้วลงเอกสาร แล้วอัด+ถอดทีละช่วงต่อ */
@@ -276,7 +294,7 @@
     };
     L.timer = setInterval(function () {
       if (!L.on) return;
-      if (Date.now() - L.heardAt > IDLE_MS) { L.stop(); return; }
+      if (!meet && Date.now() - L.heardAt > (tune.idleMs || IDLE_MS)) { L.stop(); return; } // อัดประชุม = ฟังจนกดหยุด
       if (!ios() || Date.now() - L.beat < (tune.hungMs || HUNG_MS)) return;
       var old = L.sr;
       L.sr = null; // event ที่มาช้าของรอบที่ค้างไม่นับ
@@ -286,6 +304,7 @@
       L.beat = Date.now();
       setTimeout(function () { if (live === L && L.on) round(); }, 300);
     }, 500);
+    if (meet) { round(); return; } // ตรวจเอกสาร/จอ/ปุ่มหยุดแล้วตอนเริ่มอัดประชุม
     keepAwake(true);
     setBusy('dictate');
     say(function () { return T('listening'); });
@@ -293,8 +312,8 @@
     app.command('document.selection').catch(function (e) { if (e.code === 'failed') { finish('noDoc', 'err'); try { L.sr.abort(); } catch (x) {} } }); // ไม่มีเอกสารให้ใส่
   }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && live) live.stop(); // กำลังอัด = อัดต่อ (สลับไปดูแท็บประชุมได้) ข้อความลงเอกสารเมื่อกลับมา
-    else if (!document.hidden && busy === 'dictate') { keepAwake(false); keepAwake(true); } // เบราว์เซอร์ปล่อยเองตอนซ่อน
+    if (document.hidden && live && !meet) live.stop(); // กำลังอัด/อัดประชุม = อัดต่อ (สลับไปดูแท็บประชุมได้) ข้อความลงเอกสารเมื่อกลับมา
+    else if (!document.hidden && (busy === 'dictate' || busy === 'record')) { keepAwake(false); keepAwake(true); } // เบราว์เซอร์ปล่อยเองตอนซ่อน
   });
 
   function dictate() {
@@ -310,15 +329,18 @@
     var R = rec;
     if (!R) return;
     rec = null; R.on = false; R.msg = msg;
-    clearInterval(R.timer); keepAwake(false);
+    clearInterval(R.timer); if (!meet) keepAwake(false); // อัดประชุม: ถอดทีละช่วงล้ม แต่ยังอัดต่อ
     if (R.recorder.state !== 'inactive') R.recorder.stop(); else R.done();
   }
   function record(from) {
-    if (!asrOk()) { setBusy(''); say(function () { return T('noTool'); }, 'err'); return; }
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { setBusy(''); keepAwake(false); say(function () { return T('noMic'); }, 'err'); return; }
+    var M = meet; // อัดประชุม: ใช้ไมค์ตัวเดียวกับตัวเก็บเสียงทั้งประชุม ไม่ปิดเมื่อจบ
+    if (!asrOk()) { if (M) { M.endText(from && from.queue); return; } setBusy(''); say(function () { return T('noTool'); }, 'err'); return; }
+    if (!M && (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined')) { setBusy(''); keepAwake(false); say(function () { return T('noMic'); }, 'err'); return; }
+    if (M) { begin(M.stream); return; } // ทันที — ไม่มีช่วงที่กดหยุดแล้วไม่มีใครรับ
     setBusy('dictate'); // กันกดซ้ำระหว่างรออนุญาตไมค์
     keepAwake(true);
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(begin).catch(function () { setBusy(''); keepAwake(false); say(function () { return T(from ? 'liveLost' : 'noMic'); }, 'err'); });
+    function begin(stream) {
       var R = rec = { on: true, recorder: null, timer: 0, any: !!(from && from.any), err: null, at: 0, loud: false, quietAt: 0 };
       var queue = from ? from.queue : Promise.resolve(), ctx = null, meter = null, wave = null;
       abort = new AbortController();
@@ -329,7 +351,7 @@
         ctx.createMediaStreamSource(stream).connect(meter);
         if (ctx.state === 'suspended') ctx.resume().catch(function () {});
       } catch (e) { meter = null; }
-      var hearing = function () { if (rec === R) say(function () { return T('listeningParts'); }); };
+      var hearing = function () { if (rec === R && !M) say(function () { return T('listeningParts'); }); };
       function take(blob, skip) {
         if (skip || !blob.size) return;
         queue = queue.then(function () {
@@ -342,8 +364,9 @@
         });
       }
       R.done = function () {
-        stream.getTracks().forEach(function (t) { t.stop(); });
         if (ctx) ctx.close().catch(function () {});
+        if (M) { M.endText(queue.then(function () { if (R.err && !isAbort(R.err)) M.textErr = R.err; })); return; }
+        stream.getTracks().forEach(function (t) { t.stop(); });
         setBusy('asr'); say(function () { return T('transcribing'); });
         queue.then(function () {
           var e = R.err;
@@ -383,7 +406,7 @@
       stream.getTracks()[0].addEventListener('ended', function () { if (rec === R) stopRecord('micLost'); });
       part();
       hearing();
-    }).catch(function () { setBusy(''); keepAwake(false); say(function () { return T(from ? 'liveLost' : 'noMic'); }, 'err'); });
+    }
   }
 
   /* ── ถอดเสียงประชุมจากไฟล์ ── */
@@ -400,10 +423,10 @@
   });
 
   /* ── สรุปประชุม: ข้อความที่เลือก (หรือทั้งเอกสาร) → สรุปแทรกที่เคอร์เซอร์ ── */
-  function summary() {
+  function summary(given) {
     if (busy) return;
     if (!cloud()) { say(function () { return T('noTool'); }, 'err'); return; }
-    docText().then(function (text) {
+    (typeof given === 'string' ? Promise.resolve(given) : docText()).then(function (text) {
       if (!text) { say(function () { return T('noText'); }, 'err'); return; }
       setBusy('summary');
       var stopped = false;
@@ -427,7 +450,114 @@
     }, readFail);
   }
 
+  /* ── อัดประชุม: ข้อความขึ้นสดแบบพูดเป็นข้อความ + เก็บเสียงทั้งประชุม (ในหน่วยความจำ) ──
+     ต่างจากพูดเป็นข้อความ: ไม่ปิดไมค์เองเมื่อเงียบ ฟังจนกดหยุด · ตัวจับเวลาในบรรทัดสถานะ · Wake Lock
+     ตัวฟังสดหลุด = อัดแล้วถอดทีละช่วงต่อ (record ใช้ไมค์ตัวเดียวกัน) · ถอดไม่ได้เลย = ยังเก็บเสียงไว้ให้ถอด/ดาวน์โหลดทีหลัง */
+  function clock(ms) {
+    var s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60);
+  }
+  function meetRecord() {
+    if (busy === 'record') { meetStop(); return; }
+    if (busy) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { say(function () { return T('noMic'); }, 'err'); return; }
+    if (lastRec && !lastRec.saved) {
+      G.tanotConfirm(T('recReplace'), { okLabel: T('recReplaceOk') }).then(function (ok) { if (ok && !busy) meetBegin(); });
+      return;
+    }
+    meetBegin();
+  }
+  function meetBegin() {
+    setBusy('record'); // กันกดซ้ำระหว่างรออนุญาตไมค์
+    app.command('document.selection').then(function () { return true; }, function (e) { return !(e && e.code === 'failed'); }).then(function (doc) {
+      if (!doc) { setBusy(''); say(function () { return T('noDoc'); }, 'err'); return; }
+      return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var M = meet = { stream: stream, chunks: [], at: Date.now(), timer: 0, textErr: null };
+        M.textEnd = new Promise(function (done) { M.endText = done; });
+        var mr = M.rec = new MediaRecorder(stream);
+        mr.addEventListener('dataavailable', function (e) { if (e.data && e.data.size) M.chunks.push(e.data); });
+        mr.start(1000); // เก็บทีละวินาที — ตัวอัดล้มกลางทางก็ยังได้ส่วนที่อัดแล้ว
+        var tick = function () { if (meet === M && Date.now() - errAt > 5000) say(function () { return T('recording', { t: clock(Date.now() - M.at) }); }); };
+        M.timer = setInterval(tick, 1000); tick();
+        keepAwake(true);
+        stream.getTracks()[0].addEventListener('ended', function () { if (meet === M) { meetStop(); say(function () { return T('micLost'); }, 'err'); } });
+        var SR = G.SpeechRecognition || G.webkitSpeechRecognition;
+        if (SR) listenLive(SR); else record();
+      });
+    }).catch(function () { meet = null; setBusy(''); keepAwake(false); say(function () { return T('noMic'); }, 'err'); });
+  }
+  function meetStop() {
+    var M = meet;
+    if (!M || M.stopping) return;
+    M.stopping = true;
+    clearInterval(M.timer);
+    var ms = Date.now() - M.at;
+    if (live) live.stop(); else if (rec) stopRecord(); else M.endText();
+    var audio = new Promise(function (done) {
+      if (M.rec.state === 'inactive') { done(); return; }
+      M.rec.addEventListener('stop', function () { done(); }, { once: true });
+      M.rec.stop();
+    });
+    setBusy('asr'); // ข้อความท่อนท้ายกำลังถอด/แทรก — ยกเลิกได้
+    say(null);
+    Promise.all([audio, M.textEnd]).then(function () {
+      M.stream.getTracks().forEach(function (t) { t.stop(); });
+      meet = null; keepAwake(false);
+      var blob = new Blob(M.chunks, { type: M.rec.mimeType || (M.chunks[0] && M.chunks[0].type) || 'audio/webm' });
+      if (blob.size) lastRec = { blob: blob, at: M.at, ms: ms, saved: false, text: '' };
+      setBusy('');
+      if (!blob.size) { say(function () { return T('recEmpty'); }, 'err'); return; }
+      if (M.textErr) say(function () { return T('asrFail', { msg: errMsg(M.textErr) }); }, 'err');
+      else if (!pending && Date.now() - errAt > 5000) say(null); // ช่วงสุดท้ายถอดเสร็จแล้ว — ไม่ค้าง "กำลังถอดเสียง…"
+      showRec();
+    });
+  }
+  /* กล่องหลังกดหยุด: ถอดใหม่ทั้งก้อน → (เสร็จ) สรุปข้อความนั้น · ดาวน์โหลด · ปิด (เปิดกลับได้ที่ปุ่ม "เสียงประชุม" ท้ายแถบหัว) */
+  function showRec() {
+    var R = lastRec;
+    if (!R || !recDlg) return;
+    G.OME_I18N.live($('wpRecInfo'), function () { return T('recInfo', { t: clock(R.ms), mb: G.OME_I18N.number(Math.max(0.1, Math.round(R.blob.size / 104857.6) / 10)) }); });
+    $('wpRecAsr').hidden = !!R.text;
+    $('wpRecSum').hidden = !R.text;
+    if (!recDlg.open) recDlg.showModal();
+    ($('wpRecAsr').hidden ? $('wpRecSum') : $('wpRecAsr')).focus();
+  }
+  function recName(R) {
+    var d = new Date(R.at), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    var ext = /mp4|m4a|aac/.test(R.blob.type) ? 'm4a' : /ogg/.test(R.blob.type) ? 'ogg' : /wav/.test(R.blob.type) ? 'wav' : 'webm';
+    return T('recFile') + '-' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '-' + pad(d.getHours()) + pad(d.getMinutes()) + '.' + ext;
+  }
+  if (recDlg) {
+    $('wpRecAsr').addEventListener('click', function () {
+      var R = lastRec;
+      recDlg.close();
+      if (!R || busy) return;
+      if (!asrOk()) { say(function () { return T('noTool'); }, 'err'); return; }
+      startAsr();
+      finishAsr(R.blob.arrayBuffer().then(function (buf) { return transcribe(buf, 'record'); })).then(function (text) {
+        if (text && lastRec === R) { R.text = text; showRec(); }
+      });
+    });
+    $('wpRecSum').addEventListener('click', function () { recDlg.close(); if (lastRec) summary(lastRec.text); });
+    $('wpRecSave').addEventListener('click', function () {
+      var R = lastRec;
+      if (!R) return;
+      var url = URL.createObjectURL(R.blob), a = document.createElement('a');
+      a.href = url; a.download = recName(R);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      R.saved = true;
+    });
+    $('wpRecClose').addEventListener('click', function () { recDlg.close(); });
+    recBtn.addEventListener('click', function () { if (!busy) showRec(); });
+  }
+  /* เสียงประชุมอยู่ในหน่วยความจำเท่านั้น — ปิดหน้าระหว่างอัด/ก่อนดาวน์โหลด = เตือน */
+  G.addEventListener('beforeunload', function (e) {
+    if (meet || (lastRec && !lastRec.saved)) { e.preventDefault(); e.returnValue = ''; }
+  });
+
   cancelBtn.addEventListener('click', function () {
+    if (busy === 'record') { meetStop(); return; }
     if (busy === 'speak' || busy === 'dictate') { (busy === 'speak' ? speak : dictate)(); return; }
     if (!busy) { if (pending) insert(pending); return; }
     if (abort) abort.abort();
@@ -437,7 +567,7 @@
   function asrOk() { return cloud() || !(TM() && TM().isIOS()); }
 
   /* ปุ่มในริบบอนของแอป → { type:'wordcraft:tool', id } จาก iframe ของหน้านี้เท่านั้น (origin + window เดียวกัน) */
-  var TOOLS = { speak: speak, dictate: dictate, transcribe: meeting, summary: summary };
+  var TOOLS = { speak: speak, dictate: dictate, record: meetRecord, transcribe: meeting, summary: summary };
   G.addEventListener('message', function (e) {
     var d = e.data;
     if (!app || e.origin !== location.origin || !frame || e.source !== frame.contentWindow) return;

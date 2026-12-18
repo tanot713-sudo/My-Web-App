@@ -64,6 +64,7 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
 .cra-rec-body{flex:1;min-width:0;display:flex;flex-direction:column}
 .cra-rec-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cra-rec-meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.wp-rec-foot{flex-wrap:wrap}
 </style>
 </head>
 <body data-layout="app">
@@ -79,6 +80,7 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
     <span class="status" id="craStatus" aria-live="polite"></span>
     <span class="status" id="wpStatus" aria-live="polite"></span>
     <button class="btn ghost sm" id="wpCancel" type="button" hidden data-i18n="wpt.cancel">ยกเลิก</button>
+    <button class="btn ghost sm" id="wpRecBtn" type="button" hidden data-i18n="wpt.recOpen">เสียงประชุม</button>
   </div>
   <input type="file" id="wpAudio" accept="audio/*,video/*,.m4a,.mp3,.wav,.ogg,.webm,.mp4" hidden>
   <input type="file" id="craFile" accept=".docx,.doc,.dotx,.docm,.odt,.rtf,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden>
@@ -111,6 +113,16 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
     <p class="empty" id="craRecentEmpty" hidden data-ome-t="craftapp.recentEmpty">ยังไม่มีไฟล์</p>
   </div>
   <div class="dialog-foot"><button class="btn" id="craRecentClose" type="button" data-ome-t="craftapp.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="wpRec" aria-labelledby="wpRecTitle">
+  <div class="dialog-head"><h2 id="wpRecTitle" data-i18n="wpt.recTitle">เสียงประชุม</h2></div>
+  <div class="dialog-body"><p class="status" id="wpRecInfo"></p></div>
+  <div class="dialog-foot wp-rec-foot">
+    <button class="btn ghost" id="wpRecClose" type="button" data-i18n="wpt.close">ปิด</button>
+    <button class="btn" id="wpRecSave" type="button" data-i18n="wpt.recSave">ดาวน์โหลดไฟล์เสียง</button>
+    <button class="btn primary" id="wpRecAsr" type="button" data-i18n="wpt.recAsr">ถอดใหม่จากไฟล์เสียง</button>
+    <button class="btn primary" id="wpRecSum" type="button" hidden data-i18n="wpt.recSum">สรุปการประชุม</button>
+  </div>
 </dialog>
 </main>
 
