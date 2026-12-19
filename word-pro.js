@@ -26,8 +26,8 @@
     },
     phoneMax: 700,
     tabletMax: 900,
-    onReady: function (app) { if (window.TanotWordTools) window.TanotWordTools.attach(app); }
+    onReady: function (app) { if (window.TanotWordTools) window.TanotWordTools.attach(app); if (window.TanotWordLegal) window.TanotWordLegal.ready(app); }
   });
-  // แม่แบบกฎหมาย (word-pro-legal.js) — ใช้ได้ก่อนแอปพร้อม: openBytes เข้าคิวแล้วเริ่มโหลดเอง
+  // แบบร่างกฎหมายเดิม (word-pro-legal.js) — ใช้ได้ก่อนแอปพร้อม: openBytes เข้าคิวแล้วเริ่มโหลดเอง
   if (window.TanotWordLegal) window.TanotWordLegal.attach(app);
 })();

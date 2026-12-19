@@ -709,26 +709,31 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     });
   }
 
-  test('แม่แบบกฎหมาย 7 แบบ (ย้ายจาก legal.html): .docx ข้อความครบทุกบรรทัด + checklist · เปิดในแอปได้ · แบบร่างเดิม (legal:drafts) เปิดต่อได้ ไม่ถูกแก้ · ลิงก์เก่า #legal เปิดรายการ', async ({ context, page }) => {
+  // ร่างกฎหมาย 7 แบบ (ย้ายจาก legal.html) อยู่ในแกลเลอรีแม่แบบของแอป หมวด "กฎหมาย" (patches/0004) — ค้นในช่องค้นหาแม่แบบแล้วกดการ์ดจริง
+  const LEGAL_IDS = ['plaint', 'answer', 'petition', 'statement', 'counterclaim', 'prayer', 'police-report'];
+  const norm = (t) => t.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  const docText = (page) => page.evaluate(() => window.__craftApp.command('document.text').then((d) => d.text, () => ''));
+  async function pickTemplate(page, query) {
+    // หน้า "ใหม่" ของแอป 1280×800: ช่องค้นหาแม่แบบ (340,193) · ผลแรกของหมวดกฎหมาย (318,350)
+    await page.mouse.click(340, 193);
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(query);
+    await page.waitForTimeout(600);
+    await page.mouse.click(318, 350);
+  }
+
+  test('แม่แบบกฎหมาย 7 แบบในแกลเลอรีของแอป: ลิงก์เก่า #legal เปิดหน้าแม่แบบ · กดการ์ดแล้วข้อความครบทุกบรรทัด + checklist · ไม่มีแบบร่างเดิม = ไม่มีปุ่ม', async ({ context, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     const { errors } = await setup(context, page);
-    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
-    const drafts = { d1: { type: 'answer', name: 'คำให้การคดีเช่า (ทดสอบ)', html: '<p style="text-align:center"><strong>คำให้การสมมุติ</strong></p><p>ย่อหน้าที่สองของแบบร่าง<br>บรรทัดถัดไป</p><p><img src="' + png + '"></p>', updatedAt: Date.UTC(2026, 9, 1) } };
-    const checked = { answer: [true, false] };
-    await context.addInitScript(([d, c]) => {
-      if (!sessionStorage.getItem('seeded')) { localStorage.setItem('legal:drafts', JSON.stringify(d)); localStorage.setItem('legal:checked', JSON.stringify(c)); sessionStorage.setItem('seeded', '1'); }
-    }, [drafts, checked]);
     await page.goto('/word-pro.html#legal');
-    const dlg = page.locator('#wpLegal');
-    await expect(dlg).toBeVisible();
     expect(await page.evaluate(() => location.hash)).toBe('');
-    await expect(page.locator('#wpLegalList > .list-row .title')).toHaveText(['ร่างคำฟ้อง', 'ร่างคำให้การ', 'ร่างคำขอ', 'ร่างคำแถลง', 'ร่างฟ้องแย้ง', 'ร่างคำขอท้ายฟ้อง', 'ร่างเพื่อนำไปแจ้งความ']);
-    await expect(page.locator('#wpLegalSaved > .list-row')).toHaveCount(1);
-    await expect(page.locator('#wpLegalSaved > .list-row .title')).toHaveText(drafts.d1.name);
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    await expect(page.locator('#wpLegalBtn')).toBeHidden();
+    const app = page.frame({ url: /craft-frame/ });
+    await expect.poll(() => app.evaluate(async () => { const u = (await window.wordcraft.uiInspect()).ui; return u.backstage && u.backstagePage; })).toBe('new');
+    if (process.env.LEGAL_SHOTS) { await page.waitForTimeout(1500); await page.screenshot({ path: path.join(process.env.LEGAL_SHOTS, 'gallery.png') }); }
 
-    // .docx ที่หน้าสร้าง อ่านกลับด้วย mammoth: ทุกย่อหน้าของแม่แบบ + ทุกข้อของ checklist อยู่ครบ (กฎ: เนื้อหากฎหมายห้ามย่อ)
-    const norm = (t) => t.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
-    const ids = ['plaint', 'answer', 'petition', 'statement', 'counterclaim', 'prayer', 'police-report'];
+    // ไฟล์ .docx ของแม่แบบสร้างจาก TanotWordLegal.toDocx (ต้นฉบับเดียวกัน) — อ่านกลับด้วย mammoth: ครบทุกย่อหน้า + checklist (กฎ: เนื้อหากฎหมายห้ามย่อ)
     const built = await page.evaluate(async (list) => {
       const L = window.TanotWordLegal, out = {};
       for (const id of list) {
@@ -737,48 +742,69 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
         out[id] = { b64: btoa(String.fromCharCode.apply(null, bytes)), paras: L.paragraphs(t.html).map((p) => p.runs.map((r) => r.t || '').join('')), checklist: t.checklist, title: t.title };
       }
       return out;
-    }, ids);
-    for (const id of ids) {
+    }, LEGAL_IDS);
+    for (const id of LEGAL_IDS) {
       const raw = norm((await mammoth.extractRawText({ buffer: Buffer.from(built[id].b64, 'base64') })).value);
       for (const p of built[id].paras.map(norm).filter(Boolean)) expect(raw, id).toContain(p);
-      expect(raw).toContain('เอกสาร/สิ่งที่ควรเตรียมสำหรับ' + built[id].title);
       for (const c of built[id].checklist) expect(raw, id).toContain('☐ ' + c);
       expect(built[id].paras.join('').length).toBeGreaterThan(200);
     }
 
-    // เปิดแม่แบบทุกแบบในแอปจริง: ข้อความในเอกสารตรงกับแม่แบบ
-    const app = () => page.evaluate(() => window.__craftApp && window.__craftApp.isReady());
-    for (const id of ids) {
-      if (!(await dlg.isVisible())) await page.locator('#wpLegalBtn').click();
-      await page.locator('#wpLegalList > .list-row button').nth(ids.indexOf(id)).click();
-      await expect(dlg).toBeHidden();
-      await expect.poll(app, { timeout: 200000 }).toBe(true);
-      const want = built[id].paras.map(norm).filter(Boolean);
-      await expect.poll(async () => {
-        const r = await page.evaluate(() => window.__craftApp.command('document.text').then((d) => d.text, () => ''));
-        return want.every((p) => norm(r).includes(p)) && norm(r).includes(norm(built[id].checklist[0]));
-      }, { timeout: 30000 }).toBe(true);
+    // กดการ์ดในแกลเลอรีของแอป: เอกสารใหม่มีข้อความแม่แบบครบทุกย่อหน้า + หัว checklist + ทุกข้อ
+    for (const id of LEGAL_IDS) {
+      if (id !== LEGAL_IDS[0]) await page.evaluate(() => window.__craftApp.command('ui.backstage', { value: true, page: 'new' }));
+      await pickTemplate(page, built[id].title);
+      const want = built[id].paras.map(norm).filter(Boolean)
+        .concat(['เอกสาร/สิ่งที่ควรเตรียมสำหรับ' + built[id].title], built[id].checklist.map((c) => '☐ ' + norm(c)));
+      await expect.poll(async () => { const r = norm(await docText(page)); return want.filter((p) => !r.includes(p)); }, { timeout: 30000, message: id }).toEqual([]);
       if (process.env.LEGAL_SHOTS) { await page.waitForTimeout(1200); await page.screenshot({ path: path.join(process.env.LEGAL_SHOTS, id + '.png') }); }
     }
 
-    // แบบร่างที่บันทึกไว้: เปิดได้ (รูปฝังเป็นรูปใน .docx, ข้อที่เคยติ๊ก = ☑) และคีย์เดิมไม่ถูกแก้
+    // EN: ชื่อแม่แบบในแกลเลอรีเป็นอังกฤษ (ค้นด้วยชื่ออังกฤษเจอ)
+    await page.evaluate(() => window.OME_LANG.set('en'));
+    await page.evaluate(() => window.__craftApp.command('ui.backstage', { value: true, page: 'new' }));
+    await pickTemplate(page, 'Police report');
+    await expect.poll(async () => norm(await docText(page)), { timeout: 30000 }).toContain(norm(built['police-report'].paras.filter((p) => norm(p))[0]));
+    expect(errors).toEqual([]);
+  });
+
+  test('แบบร่างกฎหมายเดิม (legal:drafts): ปุ่มโผล่เฉพาะเมื่อมีแบบร่าง · เปิดเข้าแอปได้ (รูป/จัดกลาง/ข้อที่ติ๊ก) · คีย์เดิมไม่ถูกแก้', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const drafts = { d1: { type: 'answer', name: 'คำให้การคดีเช่า (ทดสอบ)', html: '<p style="text-align:center"><strong>คำให้การสมมุติ</strong></p><p>ย่อหน้าที่สองของแบบร่าง<br>บรรทัดถัดไป</p><p><img src="' + png + '"></p>', updatedAt: Date.UTC(2026, 9, 1) } };
+    const checked = { answer: [true, false] };
+    await context.addInitScript(([d, c]) => {
+      if (!sessionStorage.getItem('seeded')) { localStorage.setItem('legal:drafts', JSON.stringify(d)); localStorage.setItem('legal:checked', JSON.stringify(c)); sessionStorage.setItem('seeded', '1'); }
+    }, [drafts, checked]);
+    await page.goto('/word-pro.html');
+    const btn = page.locator('#wpLegalBtn'), dlg = page.locator('#wpLegal');
+    await expect(btn).toBeVisible();
+    await expect(btn).toHaveText('แบบร่างกฎหมายเดิม');
+    await btn.click();
+    await expect(dlg).toBeVisible();
+    await expect(page.locator('#wpLegalSaved > .list-row')).toHaveCount(1);
+    await expect(page.locator('#wpLegalSaved > .list-row .title')).toHaveText(drafts.d1.name);
+
     const draftDocx = await page.evaluate(async (d) => { const b = await window.TanotWordLegal.toDocx(d.html, [{ text: 'ก', done: true }], 'x'); return btoa(String.fromCharCode.apply(null, b)); }, drafts.d1);
     const zip = await JSZip.loadAsync(Buffer.from(draftDocx, 'base64'));
     expect(Object.keys(zip.files)).toContain('word/media/image1.png');
     expect(await zip.file('word/document.xml').async('string')).toContain('<w:jc w:val="center"/>');
     expect((await mammoth.extractRawText({ buffer: Buffer.from(draftDocx, 'base64') })).value).toContain('☑ ก');
-    await page.locator('#wpLegalBtn').click();
+
     await page.locator('#wpLegalSaved > .list-row button').click();
-    await expect.poll(() => page.evaluate(() => window.__craftApp.command('document.text').then((d) => d.text, () => '')), { timeout: 30000 }).toContain('ย่อหน้าที่สองของแบบร่าง');
+    await expect(dlg).toBeHidden();
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 200000 });
+    await expect.poll(() => docText(page), { timeout: 30000 }).toContain('ย่อหน้าที่สองของแบบร่าง');
     expect(await page.evaluate(() => [localStorage.getItem('legal:drafts'), localStorage.getItem('legal:checked')])).toEqual([JSON.stringify(drafts), JSON.stringify(checked)]);
 
-    // EN: ชื่อแม่แบบเป็นอังกฤษ ชื่อแบบร่างของผู้ใช้คงเดิม
+    // EN: ป้ายปุ่ม/หัวกล่องเป็นอังกฤษ ชื่อแบบร่างของผู้ใช้คงเดิม
     await page.evaluate(() => window.OME_LANG.set('en'));
-    await page.locator('#wpLegalBtn').click();
-    await expect(page.locator('#wpLegalTitle')).toHaveText('Legal templates');
-    await expect(page.locator('#wpLegalList > .list-row .title').first()).toHaveText('Plaint');
-    await expect(page.locator('#wpLegalList > .list-row button').first()).toHaveAttribute('aria-label', 'Open Plaint');
+    await expect(btn).toHaveText('Saved legal drafts');
+    await btn.click();
+    await expect(page.locator('#wpLegalTitle')).toHaveText('Saved legal drafts');
     await expect(page.locator('#wpLegalSaved > .list-row .title')).toHaveText(drafts.d1.name);
+    await expect(page.locator('#wpLegalSaved > .list-row button')).toHaveAttribute('aria-label', 'Open ' + drafts.d1.name);
     expect(errors).toEqual([]);
   });
 

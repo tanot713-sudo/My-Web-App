@@ -1,6 +1,7 @@
-/* word-pro-legal.js — แม่แบบกฎหมายของโปรแกรมเอกสาร (word-pro.html) — window.TanotWordLegal
-   ร่าง 7 แบบ (ย้ายมาจากหน้า legal.html เดิมทุกตัวอักษร: html + checklist) → สร้างไฟล์ .docx ในหน้า แล้วเปิดเข้าแอปด้วย app.openBytes
-   แม่แบบในตัวแอป (บันทึกข้อความ/หนังสือภายนอก) ฝังอยู่ใน wasm — เพิ่มแม่แบบที่นั่นต้อง build ใหม่ จึงทำฝั่งหน้าแทน
+/* word-pro-legal.js — ร่างกฎหมายของโปรแกรมเอกสาร (word-pro.html) — window.TanotWordLegal
+   ร่าง 7 แบบ (ย้ายมาจากหน้า legal.html เดิมทุกตัวอักษร: html + checklist) — ต้นฉบับของไฟล์แม่แบบในแอป
+     tools/wasm/wordcraft-app/patches/0004 (crates/engine/templates/legal-*.docx สร้างด้วย toDocx ของไฟล์นี้) → แกลเลอรีของแอปหมวด "กฎหมาย"
+     แก้ข้อความแม่แบบ = แก้ที่นี่ แล้วสร้าง .docx ใหม่ใส่แพตช์ + build WordCraft รุ่นใหม่
    แบบร่างที่ผู้ใช้บันทึกไว้ในหน้าเดิม: คีย์ 'legal:drafts' ({id: {type, name, html, updatedAt}}) + 'legal:checked' ({type: [bool]})
      อ่านอย่างเดียวผ่าน TanotData.read — ไม่เขียน ไม่ลบ ไม่เปลี่ยนชื่อคีย์ (กฎข้อมูลผู้ใช้ห้ามหาย) · เปิดเป็น .docx ได้เหมือนแม่แบบ
    เอกสารที่สร้างเป็นไทยเสมอ (เนื้อหา ไม่ใช่ UI): ฟอนต์ TH Sarabun New 16pt (แอปวาดแทนด้วย Sarabun ขนาดเทียบ) · A4 ขอบซ้าย 3 ซม.
@@ -23,13 +24,13 @@
 
   var T = G.OME_I18N.scope('wpl', {
     th: {
-      btn: 'แม่แบบกฎหมาย', saved: 'แบบร่างที่บันทึกไว้', close: 'ปิด', open: 'เปิด', openName: 'เปิด {name}',
+      btn: 'แบบร่างกฎหมายเดิม', close: 'ปิด', open: 'เปิด', openName: 'เปิด {name}',
       fail: 'เปิดแม่แบบไม่สำเร็จ — ลองใหม่อีกครั้ง',
       'plaint': 'ร่างคำฟ้อง', 'answer': 'ร่างคำให้การ', 'petition': 'ร่างคำขอ', 'statement': 'ร่างคำแถลง',
       'counterclaim': 'ร่างฟ้องแย้ง', 'prayer': 'ร่างคำขอท้ายฟ้อง', 'police-report': 'ร่างเพื่อนำไปแจ้งความ'
     },
     en: {
-      btn: 'Legal templates', saved: 'Saved drafts', close: 'Close', open: 'Open', openName: 'Open {name}',
+      btn: 'Saved legal drafts', close: 'Close', open: 'Open', openName: 'Open {name}',
       fail: 'Couldn\'t open the template — try again',
       'plaint': 'Plaint', 'answer': 'Answer', 'petition': 'Petition', 'statement': 'Statement',
       'counterclaim': 'Counterclaim', 'prayer': 'Prayer for relief', 'police-report': 'Police report'
@@ -243,7 +244,10 @@
   }
   function fileName(name) { return String(name || 'document').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 120) + '.docx'; }
 
-  /* ── ปุ่ม #wpLegalBtn + <dialog #wpLegal> ── */
+  /* ── แบบร่างเดิม: ปุ่ม #wpLegalBtn โผล่เฉพาะเมื่อมีแบบร่างใน legal:drafts + <dialog #wpLegal> ──
+     แม่แบบ 7 แบบอยู่ในแกลเลอรีของแอปเอง (หมวด "กฎหมาย" ในหน้าแรก/แม่แบบเพิ่มเติม — patches/0004 ของ tools/wasm/wordcraft-app) */
+  var wantGallery = /^#legal\b/.test(G.location.hash); // ลิงก์เก่า legal.html → word-pro.html#legal
+  if (wantGallery) { try { G.history.replaceState(null, '', G.location.pathname + G.location.search); } catch (e) {} }
   function attach(app) {
     var $ = function (id) { return document.getElementById(id); };
     var dlg = $('wpLegal'), btn = $('wpLegalBtn');
@@ -255,12 +259,12 @@
         app.openBytes(fileName(name), bytes.buffer);
       }, function () { if (G.tanotToast) G.tanotToast(T('fail'), 'err'); });
     }
-    function row(title, meta, onClick, skip) {
+    function row(title, meta, onClick) {
       var li = document.createElement('div');
       li.className = 'list-row';
       var g = document.createElement('div'); g.className = 'grow';
-      var t = document.createElement('div'); t.className = 'title'; t.textContent = title;
-      if (skip) { t.setAttribute('data-i18n-skip', ''); t.title = title; }
+      var t = document.createElement('div'); t.className = 'title'; t.textContent = title; t.title = title;
+      t.setAttribute('data-i18n-skip', '');
       g.appendChild(t);
       if (meta) { var m = document.createElement('div'); m.className = 'meta'; m.textContent = meta; g.appendChild(m); }
       var b = document.createElement('button');
@@ -272,31 +276,32 @@
       return li;
     }
     function draw() {
-      var list = $('wpLegalList'), saved = $('wpLegalSaved');
-      list.textContent = ''; saved.textContent = '';
-      ORDER.forEach(function (id) {
-        var t = TEMPLATES[id];
-        list.appendChild(row(T(id), '', function () { open(t.title, t.html, id); }));
-      });
-      var drafts = savedDrafts();
-      $('wpLegalSavedHead').hidden = saved.hidden = !drafts.length;
-      drafts.forEach(function (x) {
+      var saved = $('wpLegalSaved');
+      saved.textContent = '';
+      savedDrafts().forEach(function (x) {
         var name = x.d.name || (TEMPLATES[x.d.type] ? TEMPLATES[x.d.type].title : '');
         var when = x.d.updatedAt ? G.OME_I18N.date(new Date(x.d.updatedAt), { day: 'numeric', month: 'short', year: 'numeric' }) : '';
         var kind = TEMPLATES[x.d.type] ? T(x.d.type) : '';
-        saved.appendChild(row(name, [kind, when].filter(Boolean).join(' · '), function () { open(name, x.d.html, x.d.type); }, true));
+        saved.appendChild(row(name, [kind, when].filter(Boolean).join(' · '), function () { open(name, x.d.html, x.d.type); }));
       });
     }
-    function show() { draw(); if (!dlg.open) dlg.showModal(); }
-    btn.addEventListener('click', show);
+    function refresh() {
+      var has = savedDrafts().length > 0;
+      btn.hidden = !has;
+      if (dlg.open) { if (has) draw(); else dlg.close(); }
+    }
+    btn.addEventListener('click', function () { draw(); if (!dlg.open) dlg.showModal(); });
     $('wpLegalClose').addEventListener('click', function () { dlg.close(); });
     if (G.OME_LANG && G.OME_LANG.onChange) G.OME_LANG.onChange(function () { if (dlg.open) draw(); });
-    // ลิงก์เก่า legal.html(#ชนิด) พามาที่ word-pro.html#legal → เปิดรายการแม่แบบให้เลย
-    if (/^#legal\b/.test(G.location.hash)) {
-      show();
-      try { G.history.replaceState(null, '', G.location.pathname + G.location.search); } catch (e) {}
-    }
+    if (G.TanotData && G.TanotData.onChange) G.TanotData.onChange(refresh); // แบบร่างที่ซิงก์มาจากเครื่องอื่นทีหลัง
+    refresh();
+  }
+  /* แอปพร้อมแล้ว: มาจากลิงก์เก่า = เปิดหน้า "สร้าง" (แกลเลอรีแม่แบบ มีหมวดกฎหมาย) ของแอป */
+  function ready(app) {
+    if (!wantGallery || !app) return;
+    wantGallery = false;
+    app.command('ui.backstage', { value: true, page: 'new' }).catch(function () {});
   }
 
-  G.TanotWordLegal = { TEMPLATES: TEMPLATES, ORDER: ORDER, toDocx: toDocx, paragraphs: paragraphs, attach: attach };
+  G.TanotWordLegal = { TEMPLATES: TEMPLATES, ORDER: ORDER, toDocx: toDocx, paragraphs: paragraphs, attach: attach, ready: ready };
 })();
