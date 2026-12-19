@@ -806,7 +806,7 @@ test.describe('หน้าแรก: มือถือ (ตัวชี้ว�
 });
 
 /* ═══ หน้าหมวด (area.html) ═══ */
-const NAV_WORK = { 'word-pro.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel-pro.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
+const NAV_WORK = { 'word-pro.html': NOW_MS - 3600e3, 'electrical.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel-pro.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
 async function openArea(page, a, { nav, width = 1100, theme = 'light', lang } = {}) {
   const errors = await prepare(page, { theme });
   if (lang) await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
@@ -822,8 +822,8 @@ const titles = (page, sel) => page.locator(sel).evaluateAll((els) => els.map((e)
 test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ่มเป็นกล่องคอลัมน์ + ไทล์แบบแถว', () => {
   test('ย้าย "แปลงเสียง ↔ ข้อความ" เข้ากลุ่มเอกสาร (ท้ายกลุ่ม) · หมวดงานไม่มีรายการลอย · ลำดับกลุ่ม/ไทล์ตาม MENU', async ({ page }) => {
     const errors = await openArea(page, 'work');
-    expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['เอกสาร', 'วิศวกรรม', 'ข้อมูล/รายงาน', 'กฎหมาย']);
-    await expect(page.locator('#areaGroups > .tile-group')).toHaveCount(4); // ทุกกล่องมีชื่อกลุ่ม ไม่มีกล่องลอย
+    expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['เอกสาร', 'วิศวกรรม', 'ข้อมูล/รายงาน']);
+    await expect(page.locator('#areaGroups > .tile-group')).toHaveCount(3); // ทุกกล่องมีชื่อกลุ่ม ไม่มีกล่องลอย
     const docs = page.locator('#areaGroups > .tile-group').first();
     expect(await docs.locator('.tile-title').evaluateAll((e) => e.map((x) => x.textContent))).toEqual(['งาน Word', 'งาน Excel', 'งาน PowerPoint', 'โปรแกรมแก้ไข PDF', 'โปรแกรมเขียนแบบ 2 มิติ', 'ดึงข้อความออกจากเอกสาร', 'ตรวจสอบเอกสาร', 'เปรียบเทียบข้อมูล', 'แปลงเสียง ↔ ข้อความ']);
     await expect(docs.locator('a[href$="text-to-speech.html"]')).toHaveCount(1);
@@ -852,9 +852,13 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
       const x = await page.locator('#areaGroups > .tile-group').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)));
       return new Set(x).size;
     };
+    // หมวดงานเหลือ 3 กลุ่ม (กฎหมายย้ายเป็นแม่แบบในงาน Word) — ทุกหมวดตอนนี้มีกล่องไม่พอเต็ม 3 คอลัมน์ จึงตรวจจำนวนคอลัมน์ของ CSS + ที่ใช้จริง
+    const cols = () => page.locator('#areaGroups').evaluate((e) => getComputedStyle(e).columnCount);
     await openArea(page, 'work');
-    expect(await xs(1100)).toBe(3);
+    expect(await xs(1100)).toBe(2);
+    expect(await cols()).toBe('3');
     expect(await xs(800)).toBe(2);
+    expect(await cols()).toBe('2');
     expect(await xs(390)).toBe(1);
   });
 
@@ -874,13 +878,13 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     expect(last).toEqual(['จำลองสิ่งของ', 'จำลองคน']);
   });
 
-  test('ใช้ล่าสุด: 4 ไทล์ เฉพาะหน้าในหมวดนั้น เรียงเปิดล่าสุดก่อน · หลายรายการในเมนูหน้าเดียว = ชื่อกลุ่มแม่ · ไม่มีข้อมูล = ไม่มีแถว', async ({ page }) => {
+  test('ใช้ล่าสุด: 4 ไทล์ เฉพาะหน้าในหมวดนั้น เรียงเปิดล่าสุดก่อน · ไม่มีข้อมูล = ไม่มีแถว', async ({ page }) => {
     const errors = await openArea(page, 'work', { nav: NAV_WORK });
     await expect(page.locator('#hLatest')).toHaveText('ใช้ล่าสุด');
     const tiles = page.locator('#latestRow .tile');
     await expect(tiles).toHaveCount(4);
-    expect(await titles(page, '#latestRow .tile-title')).toEqual(['แปลงเสียง ↔ ข้อความ', 'งาน Word', 'กฎหมาย', 'งานเขียนแบบ CAD (2D/3D)']); // excel (5) ตัด · budget ไม่อยู่ในหมวดนี้
-    await expect(tiles.nth(2)).toHaveAttribute('href', /legal\.html$/); // ไม่มี hash ของร่างเอกสารใดเอกสารหนึ่ง
+    expect(await titles(page, '#latestRow .tile-title')).toEqual(['แปลงเสียง ↔ ข้อความ', 'งาน Word', 'เครื่องคำนวณไฟฟ้า', 'งานเขียนแบบ CAD (2D/3D)']); // excel (5) ตัด · budget ไม่อยู่ในหมวดนี้
+    await expect(tiles.nth(2)).toHaveAttribute('href', /electrical\.html$/);
     await expect(tiles.first().locator('.tile-desc')).toContainText('เปิดล่าสุด');
     await expect(tiles.nth(1).locator('.tile-desc')).toContainText('ชั่วโมง');
     expect(errors).toEqual([]);
@@ -907,8 +911,8 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     expect(await page.evaluate(() => window.__tanotAudit.thaiInEn())).toEqual([]);
     await expect(page.locator('#hLatest')).toHaveText('Recently used');
     await expect(page.locator('#areaTitle')).toHaveText('Work');
-    expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['Documents', 'Engineering', 'Data & reports', 'Law']);
-    await expect(page.locator('#latestRow .tile').nth(2).locator('.tile-title')).toHaveText('Law');
+    expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['Documents', 'Engineering', 'Data & reports']);
+    await expect(page.locator('#latestRow .tile').nth(2).locator('.tile-title')).toHaveText('Electrical calculator');
     await page.evaluate(() => { window.__noReload = 1; });
     await page.click('#omeGearBtn');
     await page.locator('.ome-settings-panel .ome-settings-row').filter({ hasText: 'Language' }).click();
@@ -924,7 +928,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     for (const width of [390, 360]) {
       for (const theme of ['light', 'dark']) {
         test(`มือถือ ${a} ${width}px ${theme}: ตัวชี้วัด mobile* = 0 (มีและไม่มี "ใช้ล่าสุด")`, async ({ page }) => {
-          const nav = { 'word-pro.html': NOW_MS - 1, 'legal.html': NOW_MS - 2, 'budget.html': NOW_MS - 3, 'health.html': NOW_MS - 4, 'books.html': NOW_MS - 5, 'languages.html': NOW_MS - 6, 'music.html': NOW_MS - 7, 'sports.html': NOW_MS - 8, 'data.html': NOW_MS - 9, 'notifications.html': NOW_MS - 10 };
+          const nav = { 'word-pro.html': NOW_MS - 1, 'electrical.html': NOW_MS - 2, 'budget.html': NOW_MS - 3, 'health.html': NOW_MS - 4, 'books.html': NOW_MS - 5, 'languages.html': NOW_MS - 6, 'music.html': NOW_MS - 7, 'sports.html': NOW_MS - 8, 'data.html': NOW_MS - 9, 'notifications.html': NOW_MS - 10 };
           for (const withNav of [true, false]) {
             const errors = await openArea(page, a, { width, theme, nav: withNav ? nav : undefined });
             await page.addScriptTag({ path: AUDIT_JS });

@@ -394,7 +394,8 @@
       if (!ready || !appApi()) return Promise.reject(err('unavailable'));
       return whenVisible().then(function () { return new Promise(function (resolve, reject) {
         setTimeout(function () { reject(err('timeout')); }, 15000);
-        Promise.resolve(appApi().execute(id, text == null ? {} : { text: String(text) })).then(resolve, function () { reject(err('failed')); });
+        var params = text == null ? {} : typeof text === 'object' ? text : { text: String(text) }; // object = พารามิเตอร์ของคำสั่งทั้งก้อน
+        Promise.resolve(appApi().execute(id, params)).then(resolve, function () { reject(err('failed')); });
       }); });
     }
 

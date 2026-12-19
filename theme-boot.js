@@ -32,7 +32,7 @@
     documents: ['word', 'excel', 'slides', 'extract-text', 'doc-check', 'doc-check-file', 'compare'],
     engineering: ['cad', 'electrical', 'maintenance', 'run'],
     report: ['report-dashboard'],
-    law: ['legal', 'classroom-law'],
+    law: ['classroom-law'],
     money: ['budget', 'tax', 'insurance', 'receipts'],
     health: ['health'],
     car: ['car'],

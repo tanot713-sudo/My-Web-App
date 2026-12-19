@@ -27,7 +27,6 @@ const greys = (map) => {
 module.exports = {
   content: [
     'languages.html', 'languages.jsx',
-    'legal.html', 'legal.jsx',
     'classroom-business.html', 'classroom-business.jsx',
     'classroom-engineering.html', 'classroom-engineering.jsx',
   ].map((f) => path.join(ROOT, f)),

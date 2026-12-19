@@ -14,6 +14,9 @@
 #        (ส่ง wordcraft:tool ให้หน้า), ซ่อนของที่ใช้บนเว็บไม่ได้, profile web, About ไม่มีลิงก์ชุมชน + คำแปลไทยของส่วนที่เพิ่ม
 #   0003-builtin-styles.patch.gz  = E:\TanotPDF\wordcraft d43871c1 (เฉพาะ crates/): สไตล์มาตรฐานที่ไฟล์ไม่มี (Heading 1-3, สไตล์ตาราง/ตัวอักษร)
 #        ถูกเติมเข้าไฟล์ก่อนใช้ — เดิมไฟล์ที่ไม่เคยใช้หัวเรื่องขึ้น "no style Heading1" / แทรกสเปรดชีตขึ้น "no table style GridTable1Light"
+#   0004-legal-templates.patch.gz  ของเว็บนี้ (เจ้าของสั่ง 2026-12-19): ร่างกฎหมาย 7 แบบของหน้า legal.html เดิม เป็นแม่แบบในตัวแอป
+#        หมวด "กฎหมาย" (Legal templates) ในหน้าแรกและหน้า "แม่แบบเพิ่มเติม" (file.new {template: "legal-<ชนิด>"})
+#        crates/engine/templates/legal-*.docx สร้างจาก word-pro-legal.js (TanotWordLegal.toDocx — ข้อความครบทุกตัวอักษร + checklist)
 #   สร้างใหม่จากโฟลเดอร์ที่แก้แล้ว: git diff --no-textconv --binary <commit ก่อนหน้า> | gzip -9n  (ไม่มี --no-textconv = Git บน Windows แปลง .docx เป็นข้อความ)
 #   rebrand.mjs: ชื่อแบรนด์ในข้อความ → ชื่อกลาง (ยกเว้นบรรทัดที่มาใน About) · ไอคอนแอปถูกแทนด้วยไอคอนของเว็บนี้
 #   build ล้มถ้า wasm/glue ยังมีชื่อแบรนด์ (brand-check.mjs)
@@ -59,6 +62,7 @@ fetch https://github.com/storytold/craft-i18n "$i18n" "$I18N_REV" locales/th lan
 gunzip -c "$here/patches/0001-thai-desktop.patch.gz" | git -C "$src" apply --whitespace=nowarn
 gunzip -c "$here/patches/0002-web.patch.gz" | git -C "$src" apply --whitespace=nowarn
 gunzip -c "$here/patches/0003-builtin-styles.patch.gz" | git -C "$src" apply --whitespace=nowarn
+gunzip -c "$here/patches/0004-legal-templates.patch.gz" | git -C "$src" apply --whitespace=nowarn
 node "$here/rebrand.mjs" "$src" "$i18n"
 cp "$root/apple-touch-icon.png" "$src/assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png"
 
