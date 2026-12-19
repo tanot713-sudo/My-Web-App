@@ -93,7 +93,7 @@ test.describe('งาน Excel (Table ตัวจริง)', () => {
       expect(crypto.createHash('sha256').update(b).digest('hex'), f).toBe(m.sha256);
       expect(b.length, f).toBeLessThanOrEqual(25 * 1024 * 1024);
     }
-    expect(LIB.dir).toMatch(/table-32d0ebf-2$/);
+    expect(LIB.dir).toMatch(/table-32d0ebf-3$/);
     const parts = LIB.wasm && LIB.wasm.parts ? LIB.wasm.parts : ['table-web_bg.wasm'];
     const whole = Buffer.concat(parts.map((f) => fs.readFileSync(path.join(ROOT, LIB.dir, f))));
     expect(whole.subarray(0, 4).toString('hex')).toBe('0061736d');
@@ -113,7 +113,7 @@ test.describe('งาน Excel (Table ตัวจริง)', () => {
     const app = await boot(page);
     expect(app).toBeTruthy();
     const src = await page.locator('#craFrame').getAttribute('src');
-    expect(src).toMatch(/fonts=\/vendor\/craft\/table-32d0ebf-2\//);
+    expect(src).toMatch(/fonts=\/vendor\/craft\/table-32d0ebf-3\//);
     expect(src).toContain('canvas=table_canvas');
     await expect(page.locator('#craOver')).toBeHidden();
     await expect(page.locator('#craOpen')).toBeEnabled();
@@ -393,3 +393,59 @@ for (const vp of [{ w: 390, h: 844, dpr: 3 }, { w: 768, h: 1024, dpr: 2 }]) {
     });
   });
 }
+
+// iPhone (จอ < 600pt ในแอป): แถบปุ่มแถวเดียวล่างจอแทนริบบอน/แถบสถานะ (แพตช์ 140-web-phone) แบบงาน Word
+test.describe('จอสัมผัส iPhone', () => {
+  test.setTimeout(240000);
+  test('แถบปุ่มแถวเดียวล่างจอ ไม่มีริบบอนเต็ม · ^ กาง/หุบแตะเดียว · แตะเลือกเซลล์ + พิมพ์ · ตัวหนาจากแถบ · ปัด = เลื่อน · เต็มจอไม่ใช้ Fullscreen API', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 393, height: 700 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
+    const page = await context.newPage();
+    // iPhone ไม่มี Fullscreen API ให้หน้าเว็บ
+    await page.addInitScript(() => { for (const k of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(document, k, { get: () => false }); });
+    const { errors } = await setup(context, page);
+    const app = await boot(page);
+    await page.waitForTimeout(1200);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const f = await page.locator('#craFrame').boundingBox();
+    expect(Math.abs(f.y + f.height - 700)).toBeLessThan(2); // แอปถึงขอบล่าง
+    const barY = f.y + f.height - 26; // กลางแถบล่าง (สูง 52)
+    const g0 = (await ui(app)).grid;
+    // ไม่มีริบบอนเต็มด้านบน: ตารางเริ่มใต้แถบชื่อ + แถบสูตรเท่านั้น และกินพื้นที่เกือบทั้งจอ
+    expect(g0[1]).toBeLessThan(110);
+    expect(g0[3]).toBeGreaterThan(f.height * 0.6);
+    const tap = async (x, y) => { await page.touchscreen.tap(x, y); await page.waitForTimeout(700); };
+
+    // ^ (ปุ่มขวาสุด) กางการ์ดริบบอนเหนือแถบ — ตารางเตี้ยลง · แตะซ้ำหุบคืนเท่าเดิม
+    await tap(f.x + f.width - 25, barY);
+    await expect.poll(async () => (await ui(app)).grid[3], { timeout: 5000 }).toBeLessThan(g0[3] - 60);
+    await tap(f.x + f.width - 25, barY);
+    await expect.poll(async () => (await ui(app)).grid[3], { timeout: 5000 }).toBe(g0[3]);
+
+    await clickCell(page, app, 2, 3, true); // C4 ด้วยการแตะ
+    await page.keyboard.type('=4*5', { delay: 20 });
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => Number((await cell(app, 'C4')).value), { timeout: 8000 }).toBe(20);
+    await page.waitForTimeout(800); // แตะทันทีหลัง Enter = นับเป็นแตะซ้อน
+    await clickCell(page, app, 2, 3, true);
+    await tap(f.x + 4 + 21, barY); // ปุ่มแรกของแท็บหน้าแรก = ตัวหนา
+    await expect.poll(async () => !!(await cell(app, 'C4')).style.font.bold, { timeout: 5000 }).toBe(true);
+
+    // ปัดขึ้นบนตาราง = เลื่อน (ไม่กลายเป็นลากเลือก)
+    const s0 = (await ui(app)).scroll[1];
+    const cdp = await context.newCDPSession(page);
+    const fire = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
+    await fire('touchStart', [[200, 520]]);
+    for (let i = 1; i <= 10; i++) { await fire('touchMove', [[200, 520 - 25 * i]]); await page.waitForTimeout(16); }
+    await fire('touchEnd', []);
+    await expect.poll(async () => (await ui(app)).scroll[1], { timeout: 5000 }).toBeGreaterThan(s0 + 50);
+    expect((await doc(app)).activeCell).toBe('C4');
+
+    await page.locator('#craFull').tap();
+    await expect(page.locator('.ome-nav')).toBeHidden();
+    await expect(page.locator('#craFull')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('#craFull').tap();
+    await expect(page.locator('.ome-nav')).toBeVisible();
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+});
