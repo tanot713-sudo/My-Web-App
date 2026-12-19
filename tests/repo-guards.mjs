@@ -18,6 +18,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { findMachinePaths } from '../tools/wasm/path-check.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -188,6 +189,15 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
     for (const L of Object.values(baseMan.libs)) for (const [f, m] of Object.entries((L && L.files) || {})) {
       const p = `${L.dir}/${f}`;
       if (now.has(p) && now.get(p) !== (m && m.sha256)) bad.push(`${p} เปลี่ยนเนื้อไฟล์ทั้งที่ path เดิม deploy แล้ว — ใช้โฟลเดอร์รุ่นใหม่ (${L.dir.replace(/-[^-]+$/, '')}-<รุ่น>)`);
+    }
+  }
+  // ไฟล์ใหม่ (ไม่อยู่ใน manifest ของ base) ต้องไม่มีพาธเครื่อง build — repo public, ชื่อผู้ใช้ Windows เคยหลุดใน wasm (รุ่นเก่าที่ deploy แล้วแก้เนื้อไม่ได้ ต้อง build รุ่นใหม่ — ดู docs/rules/craft.md)
+  if (baseMan && baseMan.libs) {
+    const old = new Set();
+    for (const L of Object.values(baseMan.libs)) for (const f of Object.keys((L && L.files) || {})) old.add(`${L.dir}/${f}`);
+    for (const f of tracked.filter((x) => /^vendor\/craft\/.*\.(wasm|js)$/.test(x) && !old.has(x))) {
+      const n = findMachinePaths(path.join(ROOT, f)).length;
+      if (n) bad.push(`${f} มีพาธเครื่อง build ${n} จุด — build.sh ต้อง remap (tools/wasm/remap-paths.sh)`);
     }
   }
   // ชื่อ ArtCraft เป็นเครื่องหมายการค้า — ห้ามเป็นชื่อเมนู/คำค้นใน MENU ของ shell.js
