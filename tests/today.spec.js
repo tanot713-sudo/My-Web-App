@@ -107,7 +107,7 @@ test.describe('ค้นหาด่วน (palette)', () => {
     await page.fill('.ome-pal-input', 'excel');
     await page.keyboard.press('ArrowDown'); // ไม่มีตัวเลือกที่สอง — ต้องไม่พัง
     await page.keyboard.press('Enter');
-    await page.waitForURL('**/excel.html');
+    await page.waitForURL('**/excel-pro.html');
     expect(errors).toEqual([]);
   });
 

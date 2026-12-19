@@ -806,7 +806,7 @@ test.describe('หน้าแรก: มือถือ (ตัวชี้ว�
 });
 
 /* ═══ หน้าหมวด (area.html) ═══ */
-const NAV_WORK = { 'word-pro.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
+const NAV_WORK = { 'word-pro.html': NOW_MS - 3600e3, 'legal.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 100, 'cad.html': NOW_MS - DAY, 'excel-pro.html': NOW_MS - 2 * DAY, 'budget.html': NOW_MS - 10 };
 async function openArea(page, a, { nav, width = 1100, theme = 'light', lang } = {}) {
   const errors = await prepare(page, { theme });
   if (lang) await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);

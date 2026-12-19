@@ -398,6 +398,105 @@
           "brotli": 6557324
         }
       }
+    },
+    "table": {
+      "name": "Table",
+      "dir": "vendor/craft/table-32d0ebf-2",
+      "source": "https://github.com/chanonss/kruboffice-desktop",
+      "sourceDir": "sources/khitkrub (apps/table-web from the patches)",
+      "commit": "32d0ebfd377e2eb82eb01a73533c3d4095dd032e",
+      "license": "MIT OR Apache-2.0",
+      "licenseFile": "LICENSE-MIT",
+      "patches": [
+        "001-external-links.patch.gz",
+        "002-charts-3d-title.patch.gz",
+        "003-save-cache.patch.gz",
+        "004-xls-print.patch.gz",
+        "005-thai-collation.patch.gz",
+        "090-desktop-thai.patch.gz",
+        "095-excel-look.patch.gz",
+        "096-excel-ribbon.patch.gz",
+        "097-autosave-csv-keys.patch.gz",
+        "098-filter-database.patch.gz",
+        "099-icon.patch.gz",
+        "100-spill-errors-pivot.patch.gz",
+        "101-thai-numbers-dates.patch.gz",
+        "102-shortcuts.patch.gz",
+        "103-pdf-thai.patch.gz",
+        "104-lambda-optional-decimals-cell-address.patch.gz",
+        "105-thai-digit-baseline.patch.gz",
+        "110-web-app.patch.gz",
+        "111-web-size.patch.gz",
+        "120-web-font-base.patch.gz",
+        "130-web-drive.patch.gz"
+      ],
+      "upstream": {
+        "source": "https://github.com/storytold/gridcraft",
+        "note": "KhitKrub is a modified build of GridCraft"
+      },
+      "fonts": {
+        "source": "https://github.com/storytold/craft-fonts",
+        "commit": "aced4137c022f1f587624d48e81ec77e1914a9cc",
+        "license": "OFL-1.1 and similar"
+      },
+      "thaiFace": {
+        "source": "https://github.com/google/fonts",
+        "commit": "e774067705989f0bcb5e32eb0e8f76c24d679f92",
+        "dir": "ofl/sarabun",
+        "license": "OFL-1.1"
+      },
+      "wrapper": "tools/wasm/table-app",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+      "wasmBindgen": "wasm-bindgen 0.2.129",
+      "wasmOpt": "wasm-opt version 133 (version_133)",
+      "files": {
+        "ATTRIBUTION.md": {
+          "sha256": "787f20bb95a300b3a6b84652ca17000ac256b891aafaeac1e935bbac6efd068c",
+          "bytes": 24301
+        },
+        "LICENSE-APACHE": {
+          "sha256": "eb3d7b5485466acbd81f2b496f595ab637d2792e268206b27d99e793bdb67549",
+          "bytes": 10351
+        },
+        "LICENSE-MIT": {
+          "sha256": "7b6e0288d68469fee98354364cdc0e945a1a4d4cd9c02ed11df9406c1715587e",
+          "bytes": 1122
+        },
+        "NOTICE.txt": {
+          "sha256": "cd3ae798bf1313b301d1f72e2bdf6a170cbae477a39919fdf8373d20079fa2fd",
+          "bytes": 1698
+        },
+        "OFL-Sarabun.txt": {
+          "sha256": "b26cae1321380296ba8311b632a397d5eac11b47197f9d0aa0b9310f1531ad60",
+          "bytes": 4387
+        },
+        "Sarabun-Bold.ttf": {
+          "sha256": "d38308ca27d067b9a1b79006337c1f9a66c29aa016d96a9d88d3801da7fa83b9",
+          "bytes": 89804
+        },
+        "Sarabun-Regular.ttf": {
+          "sha256": "226d4f368fbc0457990ddef2692679badfd2c1a4e89e5ac4d43c10ba7743b2f1",
+          "bytes": 90220
+        },
+        "THIRD-PARTY.txt": {
+          "sha256": "48ce89e8adb7d271c0a44bbc660b8ba3f9a1ea3ed64e001527428ba890770215",
+          "bytes": 491230
+        },
+        "index.html": {
+          "sha256": "23920f5a0f53e0f910a31461d7b39bf70866000d49379741a8f4206a208bb29f",
+          "bytes": 1132
+        },
+        "table-web.js": {
+          "sha256": "65002d3dd4e5c8d19c7144537c25ddaba97160054cff9256d17e12f184161f3b",
+          "bytes": 186686,
+          "brotli": 21405
+        },
+        "table-web_bg.wasm": {
+          "sha256": "5d2fc889ab426f418c7698a03eb6f40dc9541e9502844d6462160fc837bdffc8",
+          "bytes": 24481810,
+          "brotli": 8258192
+        }
+      }
     }
   }
 }
