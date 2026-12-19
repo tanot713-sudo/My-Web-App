@@ -75,6 +75,7 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
   <h1 data-i18n="wp.h1">งาน Word</h1>
   <button class="btn" id="craOpen" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="wp.open">เปิดไฟล์</span></button>
   <button class="btn" id="craRecentBtn" type="button" disabled hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-history"/></svg><span data-ome-t="craftapp.recent">ล่าสุด</span></button>
+  <button class="btn" id="wpLegalBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scale"/></svg><span data-i18n="wpl.btn">แม่แบบกฎหมาย</span></button>
   <button class="btn" id="craFull" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span>เต็มจอ</span></button>
   <div class="cra-side">
     <span class="status" id="craStatus" aria-live="polite"></span>
@@ -114,6 +115,15 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
   </div>
   <div class="dialog-foot"><button class="btn" id="craRecentClose" type="button" data-ome-t="craftapp.close">ปิด</button></div>
 </dialog>
+<dialog class="dialog" id="wpLegal" aria-labelledby="wpLegalTitle">
+  <div class="dialog-head"><h2 id="wpLegalTitle" data-i18n="wpl.btn">แม่แบบกฎหมาย</h2></div>
+  <div class="dialog-body">
+    <div class="list plain" id="wpLegalList"></div>
+    <h3 class="sub-head" id="wpLegalSavedHead" hidden data-i18n="wpl.saved">แบบร่างที่บันทึกไว้</h3>
+    <div class="list plain" id="wpLegalSaved" hidden></div>
+  </div>
+  <div class="dialog-foot"><button class="btn" id="wpLegalClose" type="button" data-i18n="wpl.close">ปิด</button></div>
+</dialog>
 <dialog class="dialog" id="wpRec" aria-labelledby="wpRecTitle">
   <div class="dialog-head"><h2 id="wpRecTitle" data-i18n="wpt.recTitle">เสียงประชุม</h2></div>
   <div class="dialog-body"><p class="status" id="wpRecInfo"></p></div>
@@ -131,6 +141,7 @@ html.cra-kb .ome-nav,html.cra-kb .cra-bar:not(:has(#wpCancel:not([hidden]))){dis
 <script src="asr-cloud.js" defer></script>
 <script src="meeting-summary.js" defer></script>
 <script src="word-pro-tools.js" defer></script>
+<script src="word-pro-legal.js" defer></script>
 <script src="word-pro.js" defer></script>
 </body>
 </html>

@@ -160,7 +160,7 @@
     { key: 'home', area: 'today', label: 'วันนี้', labelEn: 'Today', icon: 'house', href: 'index.html', keywords: 'หน้าแรก home today วันนี้' },
     { key: 'work', area: 'work', label: 'งาน', labelEn: 'Work', icon: 'briefcase', href: 'area.html?a=work', keywords: 'งาน work ทำงาน', children: [
         { key: 'documents', label: 'เอกสาร', labelEn: 'Documents', icon: 'folder', children: [
-            { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word-pro.html', keywords: 'word เอกสาร docx พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
+            { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word-pro.html', keywords: 'word เอกสาร docx แม่แบบกฎหมาย คำฟ้อง คำให้การ คำขอ คำแถลง ฟ้องแย้ง คำขอท้ายฟ้อง แจ้งความ พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
             { key: 'excel',        label: 'งาน Excel', labelEn: 'Excel', icon: 'file-spreadsheet', href: 'excel.html', keywords: 'excel ตาราง xlsx' },
             { key: 'powerpoint',   label: 'งาน PowerPoint', labelEn: 'PowerPoint', icon: 'presentation', href: 'slides.html', keywords: 'powerpoint สไลด์ นำเสนอ pptx' },
             { key: 'pdf-pro',      label: 'โปรแกรมแก้ไข PDF', labelEn: 'PDF editor', icon: 'file-text', href: 'pdf-pro.html', keywords: 'pdf แก้ไข pdf editor ใส่ความเห็น annotate ฟอร์ม จัดหน้า' },
@@ -180,16 +180,6 @@
         },
         { key: 'reports', label: 'ข้อมูล/รายงาน', labelEn: 'Data & reports', icon: 'chart-column', children: [
             { key: 'report-dashboard', label: 'นำเสนอรายงาน', labelEn: 'Report dashboard', icon: 'chart-pie', href: 'report-dashboard.html', keywords: 'รายงาน report dashboard' }
-          ]
-        },
-        { key: 'legal', label: 'กฎหมาย', labelEn: 'Law', icon: 'scale', children: [
-            { key: 'legal-plaint',        label: 'ร่างคำฟ้อง', labelEn: 'Draft a plaint', icon: 'scale', href: 'legal.html#plaint', keywords: 'คำฟ้อง กฎหมาย ฟ้อง' },
-            { key: 'legal-answer',        label: 'ร่างคำให้การ', labelEn: 'Draft an answer', icon: 'scale', href: 'legal.html#answer', keywords: 'คำให้การ กฎหมาย' },
-            { key: 'legal-petition',      label: 'ร่างคำขอ', labelEn: 'Draft a petition', icon: 'scale', href: 'legal.html#petition', keywords: 'คำขอ กฎหมาย' },
-            { key: 'legal-statement',     label: 'ร่างคำแถลง', labelEn: 'Draft a statement', icon: 'scale', href: 'legal.html#statement', keywords: 'คำแถลง กฎหมาย' },
-            { key: 'legal-counterclaim',  label: 'ร่างฟ้องแย้ง', labelEn: 'Draft a counterclaim', icon: 'scale', href: 'legal.html#counterclaim', keywords: 'ฟ้องแย้ง กฎหมาย' },
-            { key: 'legal-prayer',        label: 'ร่างคำขอท้ายฟ้อง', labelEn: 'Draft a prayer for relief', icon: 'scale', href: 'legal.html#prayer', keywords: 'คำขอท้ายฟ้อง กฎหมาย' },
-            { key: 'legal-police-report', label: 'ร่างเพื่อนำไปแจ้งความ', labelEn: 'Draft a police report', icon: 'scale', href: 'legal.html#police-report', keywords: 'แจ้งความ ตำรวจ กฎหมาย' }
           ]
         }
       ]

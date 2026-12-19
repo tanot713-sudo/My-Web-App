@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v774';
+const CACHE = 'ome-v775';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -74,7 +74,6 @@ const PRECACHE = [
   './lang-tts.js',
   './lang-pics.js',
   './legal.html',
-  './legal.compiled.js',
   './react-pages.css',
   './vendor/react/react.production.min.js',
   './vendor/react/react-dom.production.min.js',
@@ -160,7 +159,7 @@ const PRECACHE = [
   './pdf-pro.html',
   './pdf-pro.js',
   './word-pro.html',
-  './word-pro.js', './word-pro-tools.js', './meeting-summary.js',
+  './word-pro.js', './word-pro-tools.js', './word-pro-legal.js', './meeting-summary.js',
   './cad-pro.html',
   './cad-pro.js',
   CRAFT_MANIFEST,

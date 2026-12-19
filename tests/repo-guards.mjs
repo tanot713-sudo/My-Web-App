@@ -2,7 +2,7 @@
 //  1. แก้ไฟล์ที่ sw.js เสิร์ฟแบบ cache-first แล้วต้อง bump CACHE  (เทียบกับ GUARD_BASE, ค่าเริ่มต้น origin/main)
 //  2. ทุกไฟล์ใน PRECACHE ต้องมีจริง
 //  3. ไม่มีไฟล์ที่ track ใหญ่เกิน 25 MiB (ลิมิตของ Cloudflare Pages)
-//  4. หน้า React 4 หน้า: *.compiled.js ตรงกับ *.jsx · react-pages.css ตรงกับ Tailwind · ไม่อ้าง CDN (Tailwind/unpkg/Babel)
+//  4. หน้า React 3 หน้า: *.compiled.js ตรงกับ *.jsx · react-pages.css ตรงกับ Tailwind · ไม่อ้าง CDN (Tailwind/unpkg/Babel)
 //  5. CDN/vendor ที่ใช้ต้องมีใน credits.html
 //  6. ห้ามมี package.json ที่ root (Pages จะรัน npm install ทุก build)
 //  7. ทุกหน้าที่ใช้ theme.css โหลด theme-boot.js ก่อน
@@ -54,8 +54,8 @@ const big = tracked.filter((f) => fs.existsSync(path.join(ROOT, f)) && fs.statSy
 if (big.length) fail('file-size', `เกิน 25 MiB: ${big.join(', ')}`);
 else ok('file-size', 'ไม่มีไฟล์เกิน 25 MiB');
 
-/* ── 4. หน้า React 4 หน้า: *.compiled.js ตรงกับ .jsx, react-pages.css ตรงกับ Tailwind ต้นฉบับ, ไม่พึ่ง CDN ── */
-const REACT_PAGES = ['languages', 'legal', 'classroom-business', 'classroom-engineering'];
+/* ── 4. หน้า React 3 หน้า: *.compiled.js ตรงกับ .jsx, react-pages.css ตรงกับ Tailwind ต้นฉบับ, ไม่พึ่ง CDN ── */
+const REACT_PAGES = ['languages', 'classroom-business', 'classroom-engineering'];
 {
   // เทียบโดยตัดช่องว่างทิ้ง: esbuild ต่างเวอร์ชันจัดรูปโค้ดต่างกันเล็กน้อยแต่ความหมายเหมือนกัน
   const squash = (t) => t.replace(/\s+/g, '');
@@ -82,7 +82,7 @@ const REACT_PAGES = ['languages', 'legal', 'classroom-business', 'classroom-engi
     try {
       execFileSync(twBin, ['-c', 'tests/react-build/tailwind.config.js', '-i', 'tests/react-build/input.css', '-o', tmp, '--minify'],
         { cwd: ROOT, stdio: 'pipe' });
-      if (squash(fs.readFileSync(tmp, 'utf8')) !== squash(read('react-pages.css'))) fail('react-css', `react-pages.css ไม่ตรงกับที่ Tailwind คอมไพล์จาก 4 หน้า — ${REBUILD}`);
+      if (squash(fs.readFileSync(tmp, 'utf8')) !== squash(read('react-pages.css'))) fail('react-css', `react-pages.css ไม่ตรงกับที่ Tailwind คอมไพล์จาก 3 หน้า — ${REBUILD}`);
       else ok('react-css', 'react-pages.css ตรงกับต้นฉบับ');
     } catch (e) {
       fail('react-css', 'คอมไพล์ Tailwind ตรวจไม่ได้: ' + String(e.stderr || e.message).split('\n').slice(0, 3).join(' '));
@@ -104,7 +104,7 @@ const REACT_PAGES = ['languages', 'legal', 'classroom-business', 'classroom-engi
     if (!/<body data-layout="(tool|reader|app)"/.test(h)) bad.push(`${page}.html ไม่มี body[data-layout]`);
   }
   if (bad.length) fail('react-no-cdn', `หน้า React ต้องไม่พึ่ง Tailwind/Babel/unpkg ตอนรัน: ${bad.join('; ')}`);
-  else ok('react-no-cdn', '4 หน้าใช้ vendor/ + CSS/JS ที่คอมไพล์แล้ว ไม่มี CDN ของ Tailwind/React/Babel');
+  else ok('react-no-cdn', '3 หน้าใช้ vendor/ + CSS/JS ที่คอมไพล์แล้ว ไม่มี CDN ของ Tailwind/React/Babel');
 }
 
 /* ── 5. credits.html ── */
