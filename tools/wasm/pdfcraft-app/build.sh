@@ -59,7 +59,8 @@ export SOURCE_DATE_EPOCH="$(git -C "$src" log -1 --format=%ct)"
 export PDFCRAFT_BUILD_SHA="$REV"
 export PDFCRAFT_BUILD_LABEL=tanot
 export PDFCRAFT_BUILD_DATE="$(date -u -d "@$SOURCE_DATE_EPOCH" +%Y-%m-%d)"
-export RUSTFLAGS="--remap-path-prefix=$src=/pdfcraft --remap-path-prefix=$fonts=/craft-fonts --remap-path-prefix=$i18n=/craft-i18n --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
+source "$here/../remap-paths.sh"
+export RUSTFLAGS="$(craft_remap_flags "$src=/pdfcraft" "$fonts=/craft-fonts" "$i18n=/craft-i18n")"
 (cd "$src" && cargo "+$RUST" build --release --locked --target wasm32-unknown-unknown -p pdfcraft-web)
 
 tmp="$(mktemp -d)"
@@ -84,6 +85,7 @@ else
   echo "ไม่มี wasm-opt — ข้าม -Oz" >&2
 fi
 
+node "$here/../path-check.mjs" "$tmp"/*.wasm "$tmp"/*.js # พาธเครื่อง build ห้ามหลุด (repo public)
 rm -rf "$out"
 mkdir -p "$out"
 cp "$tmp/pdfcraft_app.js" "$out/"

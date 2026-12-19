@@ -21,6 +21,9 @@ command -v wasm-bindgen >/dev/null || { echo "ไม่พบ wasm-bindgen — c
 have="$(wasm-bindgen --version | awk '{ print $2 }')"
 [ "$have" = "$wbg" ] || { echo "wasm-bindgen $have ไม่ตรงกับ Cargo.lock ($wbg)" >&2; exit 1; }
 
+# พาธเครื่อง build ต้องไม่หลุดลง wasm (repo public) — ดู tools/wasm/remap-paths.sh
+source "$here/../remap-paths.sh"
+export RUSTFLAGS="$(craft_remap_flags "$here=/src")"
 cargo build --release --locked --target wasm32-unknown-unknown
 
 tmp="$(mktemp -d)"
@@ -42,6 +45,7 @@ else
   echo "ไม่มี wasm-opt — ข้าม -Oz" >&2
 fi
 
+node "$here/../path-check.mjs" "$tmp"/*.wasm "$tmp"/*.js # พาธเครื่อง build ห้ามหลุด (repo public)
 mkdir -p "$out"
 cp "$tmp/deckcraft_pptx.js" "$tmp/deckcraft_pptx_bg.wasm" "$out/"
 src="$(cargo metadata --format-version 1 --locked | node -e '

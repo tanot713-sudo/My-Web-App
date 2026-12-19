@@ -75,7 +75,8 @@ export CARGO_TARGET_DIR="$work/cargo"
 export CRAFT_FONTS_DIR="$fonts" CRAFT_FONTS_REQUIRED=1 CRAFT_I18N_DIR="$i18n" CRAFT_I18N_REQUIRED=1 CRAFT_PROOF_EMBED=en
 export SOURCE_DATE_EPOCH="$(git -C "$src" log -1 --format=%ct)"
 export WORDCRAFT_BUILD_SHA="${REV:0:9}-tanot"
-export RUSTFLAGS="-C target-feature=+simd128 --remap-path-prefix=$src=/wordcraft --remap-path-prefix=$fonts=/craft-fonts --remap-path-prefix=$i18n=/craft-i18n --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
+source "$here/../remap-paths.sh"
+export RUSTFLAGS="-C target-feature=+simd128 $(craft_remap_flags "$src=/wordcraft" "$fonts=/craft-fonts" "$i18n=/craft-i18n")"
 # SKIP_CARGO=1 = ใช้ wasm ที่คอมไพล์ไว้แล้ว (แก้เฉพาะขั้นหลังคอมไพล์)
 [ -n "${SKIP_CARGO-}" ] || (cd "$src" && cargo $tc build --locked --profile web --target wasm32-unknown-unknown -p wordcraft-web)
 
@@ -101,6 +102,7 @@ else
 fi
 # ชื่อแบรนด์ต้องไม่เหลือในสิ่งที่ส่งให้ผู้ใช้ (ดูข้อยกเว้นใน brand-check.mjs)
 node "$here/brand-check.mjs" "$tmp/wordcraft_app_bg.wasm" "$tmp/wordcraft_app.js"
+node "$here/../path-check.mjs" "$tmp/wordcraft_app_bg.wasm" "$tmp/wordcraft_app.js" # พาธเครื่อง build ห้ามหลุด (repo public)
 
 rm -rf "$out"
 mkdir -p "$out"

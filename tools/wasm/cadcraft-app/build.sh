@@ -67,7 +67,8 @@ export CADCRAFT_BUILD_SHA="${REV:0:9}-tanot"
 export CARGO_PROFILE_RELEASE_OPT_LEVEL="${CADCRAFT_OPT_LEVEL:-z}"
 export CARGO_PROFILE_RELEASE_LTO="${CADCRAFT_LTO:-fat}"
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS="${CADCRAFT_CGU:-1}"
-export RUSTFLAGS="--remap-path-prefix=$src=/cadcraft --remap-path-prefix=$fonts=/craft-fonts --remap-path-prefix=$cargo_home=/cargo --remap-path-prefix=$HOME/.rustup=/rustup"
+source "$here/../remap-paths.sh"
+export RUSTFLAGS="$(craft_remap_flags "$src=/cadcraft" "$fonts=/craft-fonts")"
 (cd "$src" && cargo "+$RUST" build --release --locked --target wasm32-unknown-unknown -p cadcraft-web)
 
 tmp="$(mktemp -d)"
@@ -94,6 +95,7 @@ fi
 # รุ่นที่แก้ไขแล้วต้องไม่มีลิงก์ ArtCraft/Discord เหลือใน wasm
 ! LC_ALL=C grep -aqi 'getartcraft\|discord\.gg' "$tmp/cadcraft_app_bg.wasm" || { echo "wasm ยังมีลิงก์ ArtCraft/Discord" >&2; exit 1; }
 
+node "$here/../path-check.mjs" "$tmp"/*.wasm "$tmp"/*.js # พาธเครื่อง build ห้ามหลุด (repo public)
 rm -rf "$out"
 mkdir -p "$out"
 cp "$tmp/cadcraft_app.js" "$out/"
