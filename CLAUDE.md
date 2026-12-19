@@ -41,7 +41,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `health.*` | `docs/rules/health.md` |
 | `receipts.*` | `docs/rules/receipts.md` |
 | `compare.*`, `xlsx-recalc*` | `docs/rules/compare-xlsx.md` |
-| `vendor/craft/`, `craft-*.js`, `pdf-pro.*`, `cad-pro.*`, `word-pro.*`, `tools/wasm/` | `docs/rules/craft.md` |
+| `vendor/craft/`, `craft-*.js`, `pdf-pro.*`, `cad-pro.*`, `word-pro.*`, `excel-pro.*`, `tools/wasm/` | `docs/rules/craft.md` |
 | `slides.*` | `docs/rules/slides.md` |
 | `cooking*.js/html` | `docs/rules/cooking.md` |
 | `books.*`, `lecture*.js/html` | `docs/rules/books-lecture.md` |

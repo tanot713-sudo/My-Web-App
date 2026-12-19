@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Table · โปรแกรมตารางคำนวณ</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #f3f3f3; }
+    #table_canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    #table_loading { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #555; font: 14px system-ui, sans-serif; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <canvas id="table_canvas"></canvas>
+  <div id="table_loading">กำลังโหลด Table&hellip;</div>
+  <script type="module">
+    import init from "./table-web.js";
+    init({ module_or_path: "./table-web_bg.wasm" }).catch((e) => {
+      const el = document.getElementById("table_loading");
+      if (el) el.textContent = "โหลด Table ไม่ได้: " + e;
+      console.error(e);
+    });
+  </script>
+</body>
+</html>

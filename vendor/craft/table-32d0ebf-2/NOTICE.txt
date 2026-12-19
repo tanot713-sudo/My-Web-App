@@ -1,0 +1,26 @@
+Table (a modified build of KhitKrub, which is a modified build of GridCraft)
+
+Copyright (c) 2026 ArtCraft Team and the GridCraft contributors.
+Modifications copyright (c) 2026 Chanon Sarasuk (KhitKrub, from the kruboffice-desktop repository).
+Licensed under the MIT License or the Apache License, Version 2.0, at your option
+(LICENSE-MIT and LICENSE-APACHE come with the program).
+
+This is a modified version, built for a personal site. It is not a product of ArtCraft or KrubOffice. Their
+names and logos belong to their owners; this build shows none of them except in the credit line of its
+About dialog.
+Original source: https://github.com/storytold/gridcraft
+KhitKrub source: https://github.com/chanonss/kruboffice-desktop at the commit in vendor/craft/manifest.json,
+with the patches in tools/wasm/table-app/patches of this site's repository (formula, file and chart fixes for
+Excel files; Thai sorting, numbers and dates; Thai fonts; the web runner; no Drive or account features; the
+name and icon).
+
+Fonts. Thai text is drawn in Noto Sans Thai (built into the program) and Sarabun (Sarabun-Regular.ttf and
+Sarabun-Bold.ttf in this folder, loaded by the page). Both are under the SIL Open Font License 1.1: Noto Sans
+Thai, Copyright 2022 The Noto Project Authors; Sarabun, Copyright 2018 The Sarabun Project Authors
+(OFL-Sarabun.txt). The built-in Latin and symbol faces come from the craft-fonts collection (OFL and similar
+licences, listed in ATTRIBUTION.md). TH Sarabun New is not included.
+
+The icon is the site icon of this web site.
+
+Other third-party material and its licences: ATTRIBUTION.md and THIRD-PARTY.txt (every crate linked into the
+program, with its licence and repository).

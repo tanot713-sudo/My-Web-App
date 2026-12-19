@@ -60,10 +60,8 @@ export const DATA_COLOR_VARS = {
   },
   'slides.html': { '--sl-stage-bg': 'พื้นดำของโหมดนำเสนอเต็มจอ (จอฉาย ไม่ตามธีม)' },
   'maintenance.html': { '--mnt-qr-bg': 'QR ต้องดำบนขาวเสมอเพื่อให้สแกนติด', '--mnt-scan-bg': 'พื้นหลังภาพจากกล้องสแกน' },
-  'excel.html': { '--xl-cell-bg': 'พื้นเซลล์ในกริด (ขาว) — ช่องพิมพ์ซ้อนต้องตรงกับเซลล์', '--xl-cell-ink': 'ตัวอักษรเซลล์ในกริด' },
 };
 export const BUTTON_ALLOW = {
-  'excel.html': { '.btn': 'Luckysheet (ไลบรารีของ third-party) โหลด .btn แบบ bootstrap ที่ไม่อยู่ใน layer มาทับปุ่มกลาง — หน้านี้คืนค่าปุ่มกลางด้วยกฎ .btn ชุดเดียว (ดูคอมเมนต์ใน excel.html)' },
 };
 
 const COLOR_RE = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?)\(\s*[\d.]/g;

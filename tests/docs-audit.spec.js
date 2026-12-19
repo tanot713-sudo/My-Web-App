@@ -85,15 +85,6 @@ const txtFile = (name, text) => ({ name, mimeType: 'text/plain', buffer: Buffer.
 
 /* ───────── เป้าหมาย: หน้า + ข้อมูลตั้งต้น + สถานะที่เปิด (สะสมต่อกัน) ───────── */
 const TARGETS = [
-  { page: 'excel.html', seed: { 'tanot:sheet:autosave': SHEET }, wait: async (p) => { await p.waitForSelector('#xlRibbon:not([hidden])', { timeout: 20000 }).catch(() => {}); await settle(p, 600); },
-    states: [
-      ['base', async () => {}],
-      ...['insert', 'formulas', 'data', 'view', 'home'].map((tab) => ['tab-' + tab, async (p) => { await dom(p, `[data-rtab="${tab}"]`); await settle(p); }]),
-      ['di-fuzzy', async (p) => { await dom(p, '#diFuzzyBtn'); await settle(p, 400); }],
-      ['di-summary', async (p) => { await closeAll(p); await dom(p, '#diSummaryBtn'); await settle(p, 400); }],
-      ['di-trend', async (p) => { await closeAll(p); await dom(p, '#diTrendBtn'); await settle(p, 400); }],
-      ['dlg-new', async (p) => { await closeAll(p); await dom(p, '#newBtn'); await settle(p, 300); }]
-    ] },
   { page: 'slides.html', seed: { 'tanot:slides:decks': DECKS, 'tanot:slides:ui': { deckId: 'd1', view: 'outline' } }, init: 'window.TANOT_AI = { enabled: true };',
     states: [
       ['base', async () => {}],
