@@ -32,6 +32,24 @@
       t.focus({ preventScroll: true });
     } catch (e) {}
   }, true);
+  // ขนาดพิกเซลจริงของ canvas: eframe เชื่อ ResizeObserver devicePixelContentBoxSize ถ้ามี ไม่งั้นใช้ contentBox × devicePixelRatio
+  // (ทางของ Safari) — Chromium ที่จำลอง DPR (โหมดมือถือของ DevTools/Playwright deviceScaleFactor) รายงานค่านี้เป็นพิกเซล CSS
+  // → canvas เหลือ 1 เท่าแต่แอปวาดที่ ppp = DPR: หน้าจอใหญ่ DPR เท่า และจุดคลิกคลาดไป (คลิกเลือกเซลล์ไม่ติด)
+  // ตรวจครั้งเดียวก่อนแอปเริ่ม: ค่าไม่สมกับ contentBox × DPR = ซ่อนตัวนี้ให้ eframe ใช้ทางสำรอง · เครื่องจริงค่าถูกจึงไม่แตะ
+  var sized = new Promise(function (done) {
+    var E = window.ResizeObserverEntry;
+    if (!window.ResizeObserver || !E || !('devicePixelContentBoxSize' in E.prototype)) { done(); return; }
+    var ro = new ResizeObserver(function (es) {
+      ro.disconnect();
+      try {
+        var e = es[0], dev = e.devicePixelContentBoxSize[0].inlineSize, css = e.contentBoxSize[0].inlineSize;
+        if (css > 0 && Math.abs(dev - css * window.devicePixelRatio) > 2) delete E.prototype.devicePixelContentBoxSize;
+      } catch (err) {}
+      done();
+    });
+    ro.observe(canvas, { box: 'content-box' });
+    setTimeout(done, 500);
+  });
   var booted = false;
   function fail() { parentWin.postMessage({ type: 'craft:boot-failed' }, location.origin); }
   window.addEventListener('message', function (ev) {
@@ -62,5 +80,5 @@
       return mod.default({ module_or_path: d.wasm });
     }).catch(function () { URL.revokeObjectURL(u); fail(); });
   });
-  parentWin.postMessage({ type: 'craft:frame-ready' }, location.origin);
+  sized.then(function () { parentWin.postMessage({ type: 'craft:frame-ready' }, location.origin); });
 })();

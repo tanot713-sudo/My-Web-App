@@ -27,7 +27,6 @@ const PAGES = [
   'slides.html',
   'image-gen.html',
   'budget.html',
-  'excel.html',
   'cad.html',
   'sim-objects.html',
   'classroom-law.html',

@@ -11,17 +11,22 @@
    - eframe รันได้ครั้งเดียวต่อเอกสาร: ส่ง craft:boot แล้วล้ม → ต้องโหลดหน้าใหม่ (reload:true ใน info)
    UMD: window.TanotCraftApp · ใช้: TanotCraftApp.page({lib, glue, wasm, prefix, ext, mime}) หรือ create({…, frame, onState})
    ตัวเลือกเพิ่ม (ไม่ใส่ = แบบ pdf-pro เดิม):
+   - fonts:true = ส่ง ?fonts=/<โฟลเดอร์ไลบรารีใน manifest>/ ให้แอปที่ไม่ฝังฟอนต์ไทย (Table: Sarabun-Regular/Bold.ttf ข้างไฟล์ wasm)
    - canvas: id ของ canvas ที่แอปหา (CADCraft = 'cadcraft_canvas'; ไม่ใส่ = prefix)
    - prefs:false = ไม่เขียนธีม/ภาษาลงค่าที่แอปบันทึกเองตอนเริ่ม · liveTheme:true = ตั้งธีมผ่าน window.<prefix>.execute('ui.theme')
      ตอนพร้อมและทุกครั้งที่เว็บสลับสว่าง/มืด (craft-web-api ของแอป — ไม่มี API = เมินเงียบๆ)
    - liveLang:true = ตั้งภาษาเมนูผ่าน window.<prefix>.execute('ui.language', {lang, value:'th'|'en'}) ตอนพร้อมและทุกครั้งที่เว็บสลับภาษา
      (CADCraft อ่าน lang/theme · WordCraft อ่าน value — ส่งทั้งสองชื่อ)
+   - themeCmd / langCmd: [id คำสั่ง, ชื่ออาร์กิวเมนต์] ของแอปที่ใช้ชื่อคำสั่งต่างจาก ui.theme / ui.language (Table: ['view.theme','mode'], ['app.language.set','language'])
+   - exportCmd: [id คำสั่ง, ชื่ออาร์กิวเมนต์ format] ของแอปที่ไม่มีคำสั่ง export (Table: ['file.saveBytes','format'] คืน {base64})
    - mimes: {'.ext': mime} ของไฟล์ที่แอปบันทึก/ส่งออก (ไม่ตรง = mime)
    - recent:true = "ล่าสุด" 10 ไฟล์ต่อแอปใน IndexedDB tanot-craft-recent (เฉพาะเครื่องนี้, ภาพย่อจาก window.<prefix>.screenshot)
    - xfer: {href, from} = ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ (คำสั่ง export ของแอป) ไป href แล้วเปลี่ยนหน้า ·
      เปิดหน้านี้ด้วย ?from=<from> = รับไฟล์ที่ส่งมาเปิดในแอปตอนแอปพร้อม (มือถือ/จอเล็กไม่โหลดแอปเอง — รอผู้ใช้กดเปิดต่อ)
+   - autosave:true = (ต้องมี <dialog #craRestore>) เก็บสำเนากู้งานลง IndexedDB ขณะมีการแก้ไขที่ยังไม่บันทึก แล้วถามกู้คืน/ทิ้งตอนเปิดหน้าครั้งถัดไป
    - touch:true = แอปใช้บนจอสัมผัสได้: ปัด/ถ่างนิ้วผ่าน craft-touch.js · ปุ่มเต็มจอบน iPhone (ไม่มี Fullscreen API) = ซ่อนแถบเมนูเว็บ ·
      แป้นพิมพ์ขึ้น = ย่อหน้าตามพื้นที่ที่เหลือ · โหลดแอปไว้ในเครื่องแล้ว = เปิดเลยไม่ถามขนาดซ้ำ
+   - narrowRibbon: <px> = จอกว้าง ≤ ค่านี้ หุบริบบอนของแอปเหลือแถบแท็บ (Table: ui.set {ribbonCollapsed} ของช่องควบคุม)
    - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ */
 (function (root, factory) {
   var api = factory(root);
@@ -92,7 +97,7 @@
 
   /* ── ไฟล์ล่าสุด (IndexedDB tanot-craft-recent, store files keyPath id = '<prefix>|<ชื่อ>') ──
      data-registry.js: ย้าย/สำรองเท่านั้น ไม่ซิงก์ · ไฟล์ใหญ่กว่า RECENT_MAX_BYTES ไม่เก็บ (shortcut: เพดานคงที่, ถ้าเจ้าของใช้แบบใหญ่กว่านี้ค่อยเพิ่ม) */
-  var RECENT_DB = 'tanot-craft-recent', RECENT_KEEP = 10, RECENT_MAX_BYTES = 15 * 1048576;
+  var RECENT_DB = 'tanot-craft-recent', RECENT_KEEP = 10, RECENT_MAX_BYTES = 15 * 1048576, AUTOSAVE_MS = 20000;
   function recentDb() {
     return new Promise(function (resolve, reject) {
       if (!G.indexedDB) { reject(new Error('idb')); return; }
@@ -139,6 +144,18 @@
     });
   }
   function recentDelete(id) { return recentTx('readwrite', function (st) { st.delete(id); }); }
+
+  /* ── กู้งานอัตโนมัติ: แถวเดียวต่อแอป id '<prefix>|autosave' (app:'autosave' จึงไม่ขึ้นในรายการไฟล์ล่าสุด) ในฐานเดียวกับไฟล์ล่าสุด
+     เก็บเฉพาะในเครื่อง ไม่ทับไฟล์ที่ผู้ใช้เปิดจากเครื่อง · ลบเมื่อบันทึก/ส่งออกไฟล์งานแล้ว · เกิน RECENT_MAX_BYTES ไม่เก็บ */
+  function autosaveId(prefix) { return prefix + '|autosave'; }
+  function autosavePut(prefix, name, bytes) {
+    if (!bytes || bytes.byteLength > RECENT_MAX_BYTES) return Promise.resolve(false);
+    return recentTx('readwrite', function (st) {
+      st.put({ id: autosaveId(prefix), app: 'autosave', of: prefix, name: name, at: Date.now(), size: bytes.byteLength, bytes: bytes, thumb: '' });
+    }).then(function () { return true; });
+  }
+  function autosaveGet(prefix) { return recentTx('readonly', function (st) { return st.get(autosaveId(prefix)); }).then(function (r) { return r && r.bytes ? r : null; }); }
+  function autosaveDrop(prefix) { return recentDelete(autosaveId(prefix)); }
 
   /* ภาพย่อ ~320px JPEG จาก PNG base64 ของ screenshot() */
   function shrinkPng(b64) {
@@ -192,7 +209,9 @@
     function pushTheme() {
       var a = o.liveTheme && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.theme', { theme: isDark() ? 'dark' : 'light', value: isDark() ? 'dark' : 'light' })).catch(function () {}); } catch (e) {}
+      var v = isDark() ? 'dark' : 'light', tc = o.themeCmd, args = {};
+      if (tc) args[tc[1]] = v; else args = { theme: v, value: v };
+      try { Promise.resolve(a.execute(tc ? tc[0] : 'ui.theme', args)).catch(function () {}); } catch (e) {}
     }
     if (o.liveTheme && G.OmeTheme && typeof G.OmeTheme.onChange === 'function') G.OmeTheme.onChange(pushTheme);
     function webLang() {
@@ -201,9 +220,23 @@
     function pushLang() {
       var a = o.liveLang && ready && appApi();
       if (!a) return;
-      try { Promise.resolve(a.execute('ui.language', { lang: webLang(), value: webLang() })).catch(function () {}); } catch (e) {}
+      var lc = o.langCmd, args = {};
+      if (lc) args[lc[1]] = webLang(); else args = { lang: webLang(), value: webLang() };
+      try { Promise.resolve(a.execute(lc ? lc[0] : 'ui.language', args)).catch(function () {}); } catch (e) {}
     }
     if (o.liveLang && G.OME_LANG && typeof G.OME_LANG.onChange === 'function') G.OME_LANG.onChange(pushLang);
+    /* จอแคบ (≤ narrowRibbon px): หุบริบบอนของแอปเหลือแถบชื่อแท็บ (แตะแท็บ = กาง, แตะแท็บเดิม = หุบ) ให้ตารางได้พื้นที่
+       ผ่านช่องควบคุมของแอป ui.set {ribbonCollapsed} · กลับมากว้าง = กางคืนเฉพาะที่หน้าหุบเอง (ค่าที่ผู้ใช้ตั้งในแอปไม่ถูกแตะ) */
+    var narrowed = false;
+    function fitRibbon() {
+      var a = o.narrowRibbon && ready && appApi();
+      if (!a || typeof a.request !== 'function') return;
+      var narrow = (G.innerWidth || 0) <= o.narrowRibbon;
+      if (narrow === narrowed) return;
+      narrowed = narrow;
+      try { Promise.resolve(a.request('ui.set', { ribbonCollapsed: narrow })).catch(function () {}); } catch (e) {}
+    }
+    if (o.narrowRibbon) G.addEventListener('resize', fitRibbon);
     /* ภาพย่อของไฟล์ล่าสุด: ขอภาพจอจากแอป (ไม่มี screenshot() = ไม่มีภาพย่อ) */
     function snapThumb(name, delay) {
       if (!o.recent) return;
@@ -225,6 +258,8 @@
     var dirty = false;
     var started = false; // ส่ง glue + wasm ให้ iframe แล้ว (eframe เริ่มได้ครั้งเดียวต่อเอกสาร — ลองใหม่ = โหลดหน้าใหม่)
     var queue = [];
+    var curName = ''; // ชื่อไฟล์ที่เปิด/บันทึกล่าสุด (ใช้ตั้งชื่อสำเนากู้งาน)
+    var asTimer = 0, asBusy = false, holdDirty = false;
     var frameReady = null;
     var frameLoaded = null;
 
@@ -247,17 +282,19 @@
         set('ready');
         pushTheme();
         pushLang();
+        fitRibbon();
         var q = queue; queue = [];
         q.forEach(send);
       } else if (d.type === prefix + ':save') {
         if (!d.bytes) return;
         var name = safeName(d.name, ext);
         // ไฟล์งานของแอป (ext) เก็บเป็นไฟล์ล่าสุดด้วย — ไฟล์ส่งออกอื่น (pdf/png/svg) ไม่เก็บ
-        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); }
+        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); curName = name; holdDirty = false; if (o.autosave) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); } }
         download(d.bytes, name, mimeOf(name));
         emit('saved', { name: name });
       } else if (d.type === prefix + ':dirty') {
-        dirty = !!d.dirty;
+        dirty = !!d.dirty || holdDirty;
+        if (o.autosave) { if (dirty) autosaveStart(); else autosaveStop(); }
         emit('dirty', { dirty: dirty });
       } else if (d.type === prefix + ':failed') {
         // d.error เป็นข้อความเทคนิคของแอป (เช่นไม่มี WebGL) — ไม่ลง log ทั้งก้อน เก็บแค่รหัส
@@ -270,8 +307,28 @@
       e.returnValue = '';
     });
 
+    /* กู้งานอัตโนมัติ (o.autosave): ขณะมีการแก้ไขที่ยังไม่บันทึก ส่งออกสำเนาด้วยคำสั่ง export ลง IndexedDB ทุก AUTOSAVE_MS
+       และทันทีที่แท็บถูกซ่อน/ปิด (iOS ฆ่าแท็บเบื้องหลังได้) · ไม่แตะไฟล์ที่ผู้ใช้เปิดจากเครื่อง ไม่เปลี่ยนสถานะ dirty ของแอป */
+    function autosaveNow() {
+      if (!o.autosave || !dirty || asBusy || !ready) return Promise.resolve();
+      asBusy = true;
+      return exportBytes().then(function (f) {
+        return autosavePut(prefix, curName || f.name, f.bytes).then(function (ok) { if (ok) emit('autosaved', { name: curName || f.name }); });
+      }).catch(function () {}).then(function () { asBusy = false; });
+    }
+    function autosaveStart() { if (!asTimer) asTimer = setInterval(autosaveNow, AUTOSAVE_MS); }
+    function autosaveStop() { if (asTimer) { clearInterval(asTimer); asTimer = 0; } }
+    if (o.autosave) {
+      document.addEventListener('visibilitychange', function () { if (document.hidden) autosaveNow(); });
+      G.addEventListener('pagehide', autosaveNow);
+    }
+
     function send(f) {
-      remember(f.name, f.bytes);
+      curName = f.name;
+      if (o.autosave && !f.restore) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); }
+      // กู้งานแล้ว: สำเนายังเก็บอยู่จนกว่าจะบันทึกจริง และถือว่ายังไม่บันทึก (เตือนก่อนปิดหน้า)
+      if (f.restore) { holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
+      else { holdDirty = false; remember(f.name, f.bytes); }
       snapThumb(f.name, 1500);
       post({ type: prefix + ':open', name: f.name, bytes: f.bytes }, [f.bytes]);
       try { frame.focus(); } catch (e) {}
@@ -283,7 +340,10 @@
       var a = ready && appApi();
       var fail = function (code) { var e = new Error('export:' + code); e.code = code; return e; };
       if (!a || !ext) return Promise.reject(fail('unavailable'));
-      return Promise.resolve(a.execute('export', { format: ext.slice(1) })).then(function (r) {
+      var xc = o.exportCmd; // Table: ['file.saveBytes','format'] (ไม่ใส่ = คำสั่ง export ของ craft-web-api)
+      var xa = {}; xa[xc ? xc[1] : 'format'] = ext.slice(1);
+      return Promise.resolve(a.execute(xc ? xc[0] : 'export', xa)).then(function (r) {
+        if (r && typeof r.base64 === 'string' && typeof r.data !== 'string') r = { data: r.base64 };
         if (!r || typeof r.data !== 'string') throw fail('failed');
         var bin = G.atob(r.data), bytes = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
@@ -294,6 +354,26 @@
       }, function (e) {
         throw fail(/no drawing|not available/i.test(String(e && e.message || e)) ? 'empty' : 'failed');
       });
+    }
+
+    /* ส่งออก PDF ด้วยคำสั่ง o.pdfCmd ของแอป (คืน {base64, pages}) แล้วดาวน์โหลด — ไม่ผ่านกล่องพิมพ์ของเบราว์เซอร์
+       → {name, pages} · reject .code = 'unavailable' | 'failed' */
+    function exportPdf() {
+      var a = ready && appApi();
+      var fail = function (code) { var e = new Error('pdf:' + code); e.code = code; return e; };
+      if (!a || !o.pdfCmd) return Promise.reject(fail('unavailable'));
+      return Promise.resolve(a.execute(o.pdfCmd, {})).then(function (r) {
+        if (!r || typeof r.base64 !== 'string') throw fail('failed');
+        var bin = G.atob(r.base64), bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return Promise.resolve(typeof a.docInspect === 'function' ? a.docInspect().catch(function () { return null; }) : null).then(function (d) {
+          var title = String((d && d.title) || curName || '').replace(/\.[A-Za-z0-9]{1,8}$/, '');
+          var name = safeName(title, '') + '.pdf';
+          download(bytes, name, 'application/pdf');
+          emit('saved', { name: name });
+          return { name: name, pages: r.pages || 0 };
+        });
+      }, function () { throw fail('failed'); });
     }
 
     /* คำสั่งของแอปจากเครื่องมือของหน้า (word-pro-tools: document.text, document.selection, edit.paste {text}) ผ่าน craft-web-api
@@ -323,8 +403,10 @@
     function loadFrame() {
       if (!frameReady) {
         frameReady = new Promise(function (resolve) { frameLoaded = resolve; });
-        gpuBroken().then(function (bad) {
-          frame.src = FRAME + '?id=' + encodeURIComponent(prefix) + '&host=parent' + (o.canvas ? '&canvas=' + encodeURIComponent(o.canvas) : '') + (bad ? '&webgl' : '');
+        /* fonts:true = แอปที่ไม่ฝังฟอนต์ไทย (Table) ดึงจากโฟลเดอร์ของไลบรารีเอง: ?fonts=/<dir ใน manifest>/ */
+        var fontDir = o.fonts ? C.manifest().then(function (m) { var L = libOf(m, o.lib); return L && L.dir ? '/' + String(L.dir).replace(/^\/+|\/+$/g, '') + '/' : ''; }, function () { return ''; }) : Promise.resolve('');
+        Promise.all([gpuBroken(), fontDir]).then(function (r) {
+          frame.src = FRAME + '?id=' + encodeURIComponent(prefix) + '&host=parent' + (o.canvas ? '&canvas=' + encodeURIComponent(o.canvas) : '') + (r[0] ? '&webgl' : '') + (r[1] ? '&fonts=' + encodeURIComponent(r[1]).replace(/%2F/g, '/') : '');
         });
       }
       return frameReady;
@@ -353,8 +435,8 @@
       return file.arrayBuffer().then(function (bytes) { openBytes(file.name, bytes); });
     }
     /* เปิดจากไบต์ (ไฟล์ล่าสุด) — ส่งสำเนา เพราะ postMessage โอน ArrayBuffer ไปแล้วใช้ซ้ำไม่ได้ */
-    function openBytes(name, bytes) {
-      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0) };
+    function openBytes(name, bytes, opt) {
+      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0), restore: !!(opt && opt.restore) };
       if (ready) send(f); else { queue.push(f); start(); }
     }
 
@@ -366,8 +448,12 @@
       forget: function (id) { return recentDelete(id).then(function () { emit('recent', {}); }); },
       hasQueue: function () { return queue.length > 0; },
       exportBytes: exportBytes,
+      exportPdf: exportPdf,
       command: hostCommand,
       remember: remember,
+      autosaved: function () { return o.autosave ? autosaveGet(prefix) : Promise.resolve(null); },
+      autosaveDrop: function () { return autosaveDrop(prefix); },
+      autosaveNow: autosaveNow,
       state: function () { return state; },
       isDirty: function () { return dirty; },
       isReady: function () { return ready; }
@@ -413,7 +499,7 @@
       full: 'เต็มจอ', fullExit: 'ออกจากเต็มจอ',
       recent: 'ล่าสุด', recentEmpty: 'ยังไม่มีไฟล์', open: 'เปิด', del: 'ลบ {name} ออกจากรายการ', close: 'ปิด',
       xferEmpty: 'ยังไม่มีแบบให้ส่ง', xferBig: 'แบบใหญ่เกิน {mb} MB ส่งข้ามหน้าไม่ได้ — บันทึกเป็นไฟล์แล้วเปิดเอง',
-      xferFail: 'ส่งแบบไม่สำเร็จ — ลองใหม่อีกครั้ง'
+      xferFail: 'ส่งแบบไม่สำเร็จ — ลองใหม่อีกครั้ง', pdfFail: 'ส่งออก PDF ไม่สำเร็จ — ลองใหม่อีกครั้ง'
     },
     en: {
       ready: 'Ready', starting: 'Starting…', saved: 'Downloaded {name}', unsaved: 'Unsaved changes', unsavedShort: 'Unsaved',
@@ -423,7 +509,7 @@
       full: 'Full screen', fullExit: 'Exit full screen',
       recent: 'Recent', recentEmpty: 'No files yet', open: 'Open', del: 'Remove {name} from the list', close: 'Close',
       xferEmpty: 'Nothing to send yet', xferBig: 'The drawing is over {mb} MB, too big to hand over. Save it as a file and open it there',
-      xferFail: "Couldn't send the drawing. Try again"
+      xferFail: "Couldn't send the drawing. Try again", pdfFail: "Couldn't export the PDF. Try again"
     }
   };
 
@@ -449,7 +535,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, fonts: cfg.fonts, exportCmd: cfg.exportCmd, pdfCmd: cfg.pdfCmd, autosave: !!(cfg.autosave && $('craRestore')), prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, themeCmd: cfg.themeCmd, langCmd: cfg.langCmd, narrowRibbon: cfg.narrowRibbon, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -470,14 +556,16 @@
           openBtn.disabled = false;
           if (recentBtn && recentDlg) { recentBtn.hidden = false; recentBtn.disabled = false; }
           if (sendBtn) sendBtn.hidden = false;
+          if (pdfBtn) { pdfBtn.hidden = false; pdfBtn.disabled = false; }
           if (fullBtn && (canFs || soft)) fullBtn.hidden = false; // ปุ่มเต็มจอแสดงเมื่อแอปพร้อม (ก่อนนั้นไม่มีอะไรให้ขยาย)
           live(status, function () { return T('ready'); });
           if (cfg.onReady) { try { cfg.onReady(app); } catch (e) {} } // หน้าที่มีเครื่องมือเสริมนอกแอป (word-pro-tools.js)
           var incoming = xferIn;
+          var asked = askRestore();
           if (incoming) takeIn(); // เอาของที่ส่งมาตอนแอปพร้อมเท่านั้น (มือถือ: หลังกดเปิดต่อ) ไม่ให้ openBytes ไปสั่งโหลด wasm เอง
           // หน้าเริ่ม: มีไฟล์ล่าสุดและยังไม่ได้เปิดไฟล์ใด = แสดงรายการครั้งเดียว
           if (recentDlg && !incoming && !opened && !app.hasQueue() && !recentShown) {
-            app.recent().then(function (l) { if (l.length && !opened && !recentShown) openRecent(); }, function () {});
+            asked.then(function (found) { return found ? [] : app.recent(); }).then(function (l) { if (l.length && !opened && !recentShown) openRecent(); }, function () {});
           }
         } else if (s === 'dirty') {
           live(status, function () { return info.dirty ? T(cfg.touch && mq('(max-width: 700px)') ? 'unsavedShort' : 'unsaved') : T('ready'); });
@@ -557,6 +645,21 @@
       recentDlg.addEventListener('click', function (e) { if (e.target === recentDlg) recentDlg.close(); });
       if (L && L.onChange) L.onChange(function () { if (recentDlg.open) drawRecent(); });
     }
+    /* กู้งานอัตโนมัติ: เจอสำเนาที่ยังไม่ได้บันทึกตอนแอปพร้อม = ถามกู้คืน/ทิ้ง (ไม่เปิดเองเงียบๆ) */
+    var restoreDlg = $('craRestore'), restoreChecked = false;
+    function askRestore() {
+      if (!restoreDlg || restoreChecked) return Promise.resolve(false);
+      restoreChecked = true;
+      return app.autosaved().then(function (r) {
+        if (!r || opened || app.hasQueue()) return false;
+        $('craRestoreName').textContent = r.name;
+        live($('craRestoreMeta'), function () { return fmtDate(r.at) + ' · ' + (r.size / 1048576).toFixed(1) + ' MB'; });
+        $('craRestoreYes').onclick = function () { opened = true; restoreDlg.close(); app.openBytes(r.name, r.bytes, { restore: true }); };
+        $('craRestoreNo').onclick = function () { restoreDlg.close(); app.autosaveDrop(); };
+        if (!restoreDlg.open) restoreDlg.showModal();
+        return true;
+      }, function () { return false; });
+    }
     $('craGo').addEventListener('click', function () { app.start(); });
     $('craRetry').addEventListener('click', function () {
       if (reloadNeeded) { location.reload(); return; }
@@ -602,6 +705,11 @@
     }
 
     // ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ไปหน้า cfg.xfer.href · เปิดหน้านี้ด้วย ?from=… = รับของที่ส่งมา
+    var pdfBtn = cfg.pdfCmd ? $('craPdf') : null;
+    if (pdfBtn) pdfBtn.addEventListener('click', function () {
+      pdfBtn.disabled = true;
+      app.exportPdf().catch(function () { if (G.tanotToast) G.tanotToast(T('pdfFail'), 'err'); }).then(function () { pdfBtn.disabled = false; });
+    });
     var X = cfg.xfer && G.TanotCraftXfer;
     var sendBtn = X ? $('craSend') : null;
     var xferIn = false;
