@@ -57,7 +57,23 @@
     var d = ev.data || {};
     if (d.type !== 'craft:boot' || booted || !(d.glue instanceof ArrayBuffer) || !(d.wasm instanceof ArrayBuffer)) return;
     booted = true;
-    if (d.touch && window.TanotCraftTouch) window.TanotCraftTouch(canvas); // ต้องผูกก่อนแอปเริ่ม (ดักท่านิ้วก่อนถึงตัวรับของแอป)
+    // typeAt: แอปที่บอกเองว่าตรงไหนรับข้อความ (Table: uiInspect().keyZones = ช่องชื่อ/ช่องสูตร/เซลล์ที่เลือกอยู่)
+    // uiInspect ตอบเป็น Promise (เฟรมถัดไปของแอป) แต่ต้องรู้ทันทีในตัวรับ touchend → จำค่าล่าสุดไว้ อ่านใหม่ตอนเริ่มแตะ/หลังยกนิ้ว/หลังกดแป้น
+    var zones = null, zoneTimer = 0;
+    function readZones() {
+      var app = window[id];
+      if (!app || typeof app.uiInspect !== 'function') return;
+      Promise.resolve(app.uiInspect()).then(function (u) { zones = u && Array.isArray(u.keyZones) ? u.keyZones : null; }, function () {});
+    }
+    function readZonesSoon() { clearTimeout(zoneTimer); zoneTimer = setTimeout(readZones, 350); }
+    if (d.touch) {
+      window.addEventListener('touchstart', readZones, true);
+      window.addEventListener('touchend', readZonesSoon, true);
+      window.addEventListener('keyup', readZonesSoon, true);
+    }
+    if (d.touch && window.TanotCraftTouch) window.TanotCraftTouch(canvas, { typeAt: function (x, y) { // ต้องผูกก่อนแอปเริ่ม (ดักท่านิ้วก่อนถึงตัวรับของแอป)
+      return !!zones && zones.some(function (r) { return x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3]; });
+    } });
     // ธีม (สว่าง/มืด) และภาษาเมนู (ไทย/อังกฤษ) ตามเว็บ: แก้ค่า "theme"/"language" ในค่าที่แอปบันทึกเอง
     // (localStorage[id] — eframe storage) ก่อนแอปเริ่ม · ค่าอื่นที่ผู้ใช้ตั้งในแอปคงเดิม
     // แอปที่เก็บค่าแบบอื่น (CADCraft: cadcraft.prefs) หน้าแม่ส่ง prefs:false แล้วตั้งธีมผ่าน window.<prefix>.execute แทน

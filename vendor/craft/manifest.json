@@ -402,7 +402,7 @@
     },
     "table": {
       "name": "Table",
-      "dir": "vendor/craft/table-32d0ebf-3",
+      "dir": "vendor/craft/table-32d0ebf-4",
       "source": "https://github.com/chanonss/kruboffice-desktop",
       "sourceDir": "sources/khitkrub (apps/table-web from the patches)",
       "commit": "32d0ebfd377e2eb82eb01a73533c3d4095dd032e",
@@ -489,14 +489,14 @@
           "bytes": 1132
         },
         "table-web.js": {
-          "sha256": "f7a313baad833cc10d257186d7f1799d791e20f25d8968a2daf733f453e7b1f2",
+          "sha256": "adc238876d7a0a787d13dc12581825b31758084526232999efa57822f4073fe9",
           "bytes": 186686,
-          "brotli": 21406
+          "brotli": 21404
         },
         "table-web_bg.wasm": {
-          "sha256": "02ca2a5bcd277d1b90872d303853eb074d70b99892ed35359ffa6083314165ee",
-          "bytes": 24496012,
-          "brotli": 8266231
+          "sha256": "be4c17cf132182cf629abccfe05b7f962ed5c6b99826f9cf5d8605203be407ce",
+          "bytes": 24498015,
+          "brotli": 8268803
         }
       }
     }

@@ -59,7 +59,10 @@
       if (!done) tapKey(e.target, /Forward$/.test(e.inputType) ? 'Delete' : 'Backspace');
     }, true);
   }
-  window.TanotCraftTouch = function (canvas) {
+  /* opts.typeAt(x, y) = จุดนี้ (พิกัดใน canvas) แอปจะรับข้อความหรือไม่ เช่น Table: ช่องสูตร / เซลล์ที่เลือกอยู่ (แตะซ้ำ = แก้เซลล์)
+     แอปให้ focus ช่องรับข้อความเฟรมถัดไป ซึ่งพ้นตัวรับ touchend แล้ว iOS จึงไม่เปิดแป้นพิมพ์ → focus ให้ก่อนเลยในตัวรับ */
+  window.TanotCraftTouch = function (canvas, opts) {
+    opts = opts || {};
     if (!('ontouchstart' in window)) return;
     if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) iosKeys(canvas);
     var mode = 'idle', first = null, last = null, timer = 0, glide = 0, own = false, axis = '', vel = [0, 0], at = 0, pinch = null;
@@ -90,6 +93,17 @@
       var a = document.activeElement;
       if (!held && a && a !== canvas && a.tagName === 'INPUT') { a.blur(); a.focus({ preventScroll: true }); }
       requestAnimationFrame(function () { if (mode === 'idle') leave(); }); // เอาสถานะชี้ค้างออก
+    }
+    function wantsKeys(p) {
+      if (!opts.typeAt) return false;
+      var b = canvas.getBoundingClientRect();
+      try { return !!opts.typeAt(p.x - b.left, p.y - b.top); } catch (err) { return false; }
+    }
+    function focusAgent() {
+      var kids = canvas.parentNode ? canvas.parentNode.children : [];
+      for (var i = 0; i < kids.length; i++) {
+        if (kids[i].tagName === 'INPUT' && kids[i].type !== 'file' && kids[i] !== document.activeElement) { kids[i].focus({ preventScroll: true }); return; }
+      }
     }
     function pt(t) { return { x: t.clientX, y: t.clientY, id: t.identifier }; }
     function stopGlide() { if (glide) { cancelAnimationFrame(glide); glide = 0; leave(); } }
@@ -167,7 +181,7 @@
       clearTimeout(timer);
       if (mode === 'drag') { if (!e.touches.length) { mode = 'idle'; release(last); } return; }
       if (mode === 'word') { if (!e.touches.length) { mode = 'idle'; release(last, ext); } return; }
-      if (mode === 'wait' && e.type === 'touchend') { mode = 'idle'; press(first); release(first); }
+      if (mode === 'wait' && e.type === 'touchend') { var typing = wantsKeys(first); mode = 'idle'; press(first); release(first); if (typing) focusAgent(); }
       else if (mode === 'pan' && !e.touches.length) {
         if (e.type === 'touchend' && e.timeStamp - at < 60 && Math.hypot(vel[0], vel[1]) > 0.1) startGlide(first); else leave();
       } else if (mode === 'pinch' && e.touches.length) { return; }

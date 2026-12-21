@@ -93,7 +93,7 @@ test.describe('งาน Excel (Table ตัวจริง)', () => {
       expect(crypto.createHash('sha256').update(b).digest('hex'), f).toBe(m.sha256);
       expect(b.length, f).toBeLessThanOrEqual(25 * 1024 * 1024);
     }
-    expect(LIB.dir).toMatch(/table-32d0ebf-3$/);
+    expect(LIB.dir).toMatch(/table-32d0ebf-4$/);
     const parts = LIB.wasm && LIB.wasm.parts ? LIB.wasm.parts : ['table-web_bg.wasm'];
     const whole = Buffer.concat(parts.map((f) => fs.readFileSync(path.join(ROOT, LIB.dir, f))));
     expect(whole.subarray(0, 4).toString('hex')).toBe('0061736d');
@@ -113,7 +113,7 @@ test.describe('งาน Excel (Table ตัวจริง)', () => {
     const app = await boot(page);
     expect(app).toBeTruthy();
     const src = await page.locator('#craFrame').getAttribute('src');
-    expect(src).toMatch(/fonts=\/vendor\/craft\/table-32d0ebf-3\//);
+    expect(src).toMatch(/fonts=\/vendor\/craft\/table-32d0ebf-4\//);
     expect(src).toContain('canvas=table_canvas');
     await expect(page.locator('#craOver')).toBeHidden();
     await expect(page.locator('#craOpen')).toBeEnabled();
@@ -397,11 +397,19 @@ for (const vp of [{ w: 390, h: 844, dpr: 3 }, { w: 768, h: 1024, dpr: 2 }]) {
 // iPhone (จอ < 600pt ในแอป): แถบปุ่มแถวเดียวล่างจอแทนริบบอน/แถบสถานะ (แพตช์ 140-web-phone) แบบงาน Word
 test.describe('จอสัมผัส iPhone', () => {
   test.setTimeout(240000);
-  test('แถบปุ่มแถวเดียวล่างจอ ไม่มีริบบอนเต็ม · ^ กาง/หุบแตะเดียว · แตะเลือกเซลล์ + พิมพ์ · ตัวหนาจากแถบ · ปัด = เลื่อน · เต็มจอไม่ใช้ Fullscreen API', async ({ browser }) => {
+  test('แถบปุ่มแถวเดียวล่างจอ ไม่มีริบบอนเต็ม · ^ กาง/หุบแตะเดียว · แตะเลือกเซลล์ + พิมพ์ · ตัวหนาจากแถบ · แตะเซลล์ซ้ำ/ช่องสูตร = แป้นพิมพ์ขึ้น · ปัด = เลื่อน · เต็มจอไม่ใช้ Fullscreen API', async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 393, height: 700 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     const page = await context.newPage();
     // iPhone ไม่มี Fullscreen API ให้หน้าเว็บ
     await page.addInitScript(() => { for (const k of ['fullscreenEnabled', 'webkitFullscreenEnabled']) Object.defineProperty(document, k, { get: () => false }); });
+    // iOS เปิดแป้นพิมพ์เฉพาะเมื่อช่องรับข้อความได้ focus ในตัวรับ touchend เอง (ไม่ใช่เฟรมถัดไปของแอป):
+    // จด focus ของ INPUT ที่เกิดก่อน requestAnimationFrame แรกหลัง touchend (ผูกก่อน craft-touch.js)
+    await page.addInitScript(() => {
+      let inTap = false;
+      window.__keysInTap = 0;
+      addEventListener('touchend', () => { inTap = true; requestAnimationFrame(() => { inTap = false; }); }, true);
+      addEventListener('focusin', (e) => { if (inTap && e.target.tagName === 'INPUT') window.__keysInTap++; }, true);
+    });
     const { errors } = await setup(context, page);
     const app = await boot(page);
     await page.waitForTimeout(1200);
@@ -429,6 +437,32 @@ test.describe('จอสัมผัส iPhone', () => {
     await clickCell(page, app, 2, 3, true);
     await tap(f.x + 4 + 21, barY); // ปุ่มแรกของแท็บหน้าแรก = ตัวหนา
     await expect.poll(async () => !!(await cell(app, 'C4')).style.font.bold, { timeout: 5000 }).toBe(true);
+
+    // แตะเซลล์ที่เลือกอยู่อีกครั้ง = แก้เซลล์ + แป้นพิมพ์ขึ้นในการแตะนั้น · แตะช่องสูตร = พิมพ์ในช่องสูตร
+    const zones = async () => (await ui(app)).keyZones;
+    const keys0 = await app.evaluate(() => window.__keysInTap);
+    const at = (z) => [f.x + z[0] + Math.min(20, z[2] / 2), f.y + z[1] + z[3] / 2];
+    const zc = (await zones()).at(-1); // เซลล์ที่เลือกอยู่ = C4
+    await tap(...at(zc));
+    await expect.poll(async () => !!(await ui(app)).editor, { timeout: 5000 }).toBe(true);
+    expect(await app.evaluate(() => window.__keysInTap)).toBeGreaterThan(keys0);
+    expect(await app.evaluate(() => document.activeElement.tagName)).toBe('INPUT');
+    await page.keyboard.type('7', { delay: 20 });
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => Number((await cell(app, 'C4')).value), { timeout: 8000 }).toBe(228); // แก้ต่อท้ายสูตรเดิม =4*5 → =4*57
+    await page.waitForTimeout(800);
+    await clickCell(page, app, 2, 3, true);
+    const keys1 = await app.evaluate(() => window.__keysInTap);
+    const zf = (await zones())[1]; // ช่องสูตร (ลำดับ: ช่องชื่อ, ช่องสูตร, เซลล์)
+    expect(zf[1]).toBeLessThan(g0[1]);
+    await tap(...at(zf));
+    expect(await app.evaluate(() => window.__keysInTap)).toBeGreaterThan(keys1);
+    await page.keyboard.press('End');
+    await page.keyboard.type('5', { delay: 20 });
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => Number((await cell(app, 'C4')).value), { timeout: 8000 }).toBe(2300); // =4*57 → =4*575
+    await page.waitForTimeout(800);
+    await clickCell(page, app, 2, 3, true);
 
     // ปัดขึ้นบนตาราง = เลื่อน (ไม่กลายเป็นลากเลือก)
     const s0 = (await ui(app)).scroll[1];
