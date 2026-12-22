@@ -2,38 +2,74 @@ const assert = require("assert"); const P = require("../rpg-core.js");
 let n = 0; const t = (name, fn) => { fn(); n++; console.log("ok -", name); };
 let seed = 12345; P.setRng(() => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296));
 
-t("crafting state machine", () => {
-  const it = P.makeItem("sword", 20, "normal");
-  assert(!P.applyStone("fill", it).ok && !P.applyStone("strip", it).ok);
-  assert(P.applyStone("awaken", it).ok && it.rarity === "magic" && it.aff.length === 1);
-  assert(!P.applyStone("awaken", it).ok);
-  assert(P.applyStone("fill", it).ok && it.aff.length === 2 && it.rarity === "magic");
-  assert(P.applyStone("fill", it).ok && it.rarity === "rare" && it.aff.length === 3); // เวทเต็มแล้วขึ้นเป็นหายาก
-  for (let i = 0; i < 3; i++) assert(P.applyStone("fill", it).ok);
-  assert(it.aff.length === 6 && !P.applyStone("fill", it).ok);
-  const before = it.aff.length; assert(P.applyStone("embed", it).ok && it.aff.length === before);
-  assert(P.applyStone("strip", it).ok && it.aff.length === before - 1);
-  it.locked = true; assert(!P.applyStone("embed", it).ok, "ไอเทมปิดตายหลอมไม่ได้");
+const craft = (it, n) => { P.applyStone("awaken", it); P.takeOffer(it, 0); while (it.aff.length < n && P.applyStone("fill", it).ok) P.takeOffer(it, 0); return it; };
+const kind = (a) => P.AFFIX_BY_ID[a.id].type;
+t("stones: awaken → fill ×3 = rare with 4, strip gives a shard, embed uses it", () => {
+  const it = P.makeItem("sword", 20, "normal"), sh = {};
+  assert(!P.applyStone("fill", it).ok && !P.applyStone("strip", it, 0, sh).ok);
+  assert(P.applyStone("awaken", it).ok && it.offer.length === 3 && it.rarity === "normal" && it.aff.length === 0);
+  ["awaken", "fill", "strip", "embed"].forEach((k) => assert(!P.stoneCheck(k, it).ok, "ข้อเสนอค้างอยู่ใช้หินอื่นไม่ได้: " + k));
+  assert(!P.takeOffer(it, 3).ok); const want = it.offer[2]; assert(P.takeOffer(it, 2).ok);
+  assert.deepStrictEqual(it.aff, [want]); assert(it.rarity === "magic" && !("offer" in it) && !P.applyStone("awaken", it).ok);
+  for (let n = 2; n <= 4; n++) { assert(P.applyStone("fill", it).ok && P.takeOffer(it, 0).ok); assert.strictEqual(it.rarity, n === 4 ? "rare" : "magic"); }
+  assert(!P.applyStone("fill", it).ok);
+  const gone = it.aff[1], key = gone.id + ":" + gone.tier; assert(P.applyStone("strip", it, 1, sh).ok);
+  assert.deepStrictEqual(sh, { [key]: 1 }); assert(it.rarity === "magic" && it.aff.length === 3);
+  assert(P.applyStone("embed", it, key, sh).ok); assert.deepStrictEqual(sh, {}); assert(it.rarity === "rare" && it.aff[3].id === gone.id && it.aff[3].tier === gone.tier);
+  assert(!P.applyStone("embed", it, key, sh).ok);
+  for (let k = 0; k < 4; k++) P.applyStone("strip", it, 0, sh); assert(it.rarity === "normal" && it.aff.length === 0);
+  sh["a_atk:0"] = 1; assert(P.applyStone("embed", it, "a_atk:0", sh).ok && it.rarity === "magic", "ฝังลงของธรรมดาได้");
+  it.locked = true; ["fill", "strip", "embed"].forEach((k) => assert(!P.stoneCheck(k, it).ok, "ปิดตาย"));
+  assert(!P.stoneCheck("strip", P.makeUnique(P.UNIQUES[0], 20)).ok);
 });
-t("affix rules over 3000 rares: ≤3 prefix, ≤3 suffix, no duplicate stat, slot-valid", () => {
+t("offers over 3000 items: 3 distinct, legal, within tier; ≤2 prefix ≤2 suffix", () => {
   for (let i = 0; i < 3000; i++) {
-    const b = P.BASES[i % P.BASES.length]; const it = P.makeItem(b.id, 1 + (i % 45), "normal");
-    P.applyStone("awaken", it); while (P.applyStone("fill", it).ok);
-    const pre = it.aff.filter((a) => P.AFFIXES.find((x) => x.id === a.id).type === "prefix").length;
-    assert(pre <= 3 && it.aff.length - pre <= 3 && it.aff.length <= 6);
-    assert(new Set(it.aff.map((a) => a.stat)).size === it.aff.length);
-    it.aff.forEach((a) => assert(P.AFFIXES.find((x) => x.id === a.id).slots.includes(b.slot)));
-    assert(it.aff.length >= 4);
+    const b = P.BASES[i % P.BASES.length], it = P.makeItem(b.id, 1 + (i % 45), "normal"); let stone = "awaken";
+    while (P.applyStone(stone, it).ok) {
+      const o = it.offer; assert(o.length === 3 && new Set(o.map((a) => a.id)).size === 3, b.id + o.length);
+      o.forEach((a) => { const d = P.AFFIX_BY_ID[a.id]; assert(d.slots.includes(b.slot) && a.tier <= P.tierFor(it.ilvl) && !it.aff.some((x) => x.stat === a.stat)); assert(a.v >= Math.round(d.range[0] * P.TIER_MULT[a.tier]) && a.v <= Math.round(d.range[1] * P.TIER_MULT[a.tier])); });
+      P.takeOffer(it, i % 3); stone = "fill";
+    }
+    assert.strictEqual(it.aff.length, 4); assert.strictEqual(it.aff.filter((a) => kind(a) === "prefix").length, 2);
   }
 });
+t("offer survives a save round trip and cannot be rerolled", () => {
+  const it = P.makeItem("ring_ruby", 30, "normal"); P.applyStone("awaken", it);
+  const back = JSON.parse(JSON.stringify(it)); assert.deepStrictEqual(back.offer, it.offer); assert(!P.applyStone("awaken", back).ok);
+});
+t("old 5–6 affix items: untouched, no fill/embed until under 4", () => {
+  const it = P.makeItem("sword", 30, "normal"), ids = ["a_atk", "a_pct", "a_mana", "s_fire", "s_cold", "s_crit"]; it.rarity = "rare";
+  it.aff = ids.map((id) => ({ id, stat: P.AFFIX_BY_ID[id].stat, tier: 1, v: 5 })); const sh = { "s_light:0": 1 };
+  assert(!P.stoneCheck("fill", it).ok && !P.embedCheck(it, "s_light:0").ok); assert.strictEqual(P.itemMods(it).length, 6);
+  P.applyStone("strip", it, 0, sh); P.applyStone("strip", it, 0, sh); assert(it.rarity === "rare" && !P.stoneCheck("fill", it).ok);
+  P.applyStone("strip", it, 0, sh); assert.strictEqual(it.aff.length, 3); assert(P.applyStone("fill", it).ok && it.offer.every((a) => kind(a) === "prefix"), "ฝั่งหลังเต็ม 2 แล้ว (มี 3)");
+});
+t("embed: tier drops to what the item supports, full shards block strip, wrong slot refused", () => {
+  const it = P.makeItem("belt_leather", 5, "normal"), sh = { "a_life:4": 1, "a_atk:0": 1 };
+  assert.deepStrictEqual(P.embedCheck(it, "a_life:4"), { ok: true, id: "a_life", tier: 0, lowered: true }); assert(!P.embedCheck(it, "a_atk:0").ok && !P.embedCheck(it, "x:1").ok);
+  P.applyStone("embed", it, "a_life:4", sh); assert(it.aff[0].tier === 0 && it.aff[0].v <= 14);
+  sh["a_life:0"] = 99; assert(!P.applyStone("strip", it, 0, sh).ok && it.aff.length === 1 && sh["a_life:0"] === 99);
+  assert(P.shardPrice("a_life:4") === 50 && P.shardName("a_life:4").includes("T1"));
+});
 t("tier gating by ilvl", () => {
-  for (let i = 0; i < 500; i++) { const it = P.makeItem("belt_leather", 5, "normal"); P.applyStone("awaken", it); P.applyStone("fill", it); it.aff.forEach((a) => assert(a.tier === 0)); }
-  let t1 = 0; for (let i = 0; i < 500; i++) { const it = P.makeItem("belt_leather", 40, "normal"); P.applyStone("awaken", it); for (let k = 0; k < 3; k++) P.applyStone("fill", it); t1 += it.aff.filter((a) => a.tier === 4).length; }
+  for (let i = 0; i < 500; i++) craft(P.makeItem("belt_leather", 5, "normal"), 4).aff.forEach((a) => assert(a.tier === 0));
+  let t1 = 0; for (let i = 0; i < 500; i++) t1 += craft(P.makeItem("belt_leather", 40, "normal"), 4).aff.filter((a) => a.tier === 4).length;
   assert(t1 > 0);
+});
+t("upgrade: +8% per step to base values only, cost table, never on jewellery", () => {
+  const w = P.makeItem("sword", 10, "normal"), b = P.makeItem("body_es", 10, "normal"), w0 = w.atk, e0 = b.def.es;
+  for (let u = 0; u <= 5; u++) { w.upg = b.upg = u; const s = P.sumStats({ weapon: w, body: b }); assert.strictEqual(s.atk, Math.round(w0 * (1 + 0.08 * u))); assert.strictEqual(s.es, Math.round(e0 * (1 + 0.08 * u))); }
+  assert(P.itemName(w).endsWith(" +5") && P.describe(w)[0].t.includes(String(Math.round(w0 * 1.4))));
+  assert.deepStrictEqual([0, 1, 2, 3, 4].map((l) => P.upgradeCost(l).gold), [25, 71, 130, 200, 280]); assert.deepStrictEqual(P.upgradeCost(4).mats, { kochasi: 5, core: 1 });
+  assert(P.canUpgrade(w) && P.canUpgrade(P.makeUnique(P.UNIQUES[1], 20)) && !P.canUpgrade(P.makeItem("ring_ruby", 10)) && !P.canUpgrade(P.makeItem("belt_chain", 10)));
+});
+t("named shop gear matches the frozen migration table", () => {
+  const M = require("../rpg-migrate.js"); assert.deepStrictEqual(Object.keys(P.NAMED).sort(), Object.keys(M.SHOP).sort());
+  Object.keys(P.NAMED).forEach((id) => { const a = P.makeNamed(id, 1), b = M.shopItem(id, 0); assert(a.name && a.base === b.base && a.slot === b.slot && a.ilvl === b.ilvl && a.gid === id, id); if (b.def.armour) assert.strictEqual(a.def.armour, b.def.armour, id); const imp = b.imp && b.imp.v ? b.imp : null; if (id !== "cloth") assert.deepStrictEqual(a.imp, imp, id); P.refreshName(b); assert.strictEqual(b.name, a.name); });
 });
 t("equip/unequip returns stats exactly (rpg skill check)", () => {
   const base = P.sumStats({});
-  const items = P.BASES.map((b) => { const it = P.makeItem(b.id, 30, "normal"); P.applyStone("awaken", it); P.applyStone("fill", it); return it; });
+  const items = P.BASES.map((b) => { return craft(P.makeItem(b.id, 30, "normal"), 2); });
   const eq = {}; items.forEach((it) => { eq[P.bestSlot(it, eq)] = it; });
   const full = P.sumStats(eq); assert(full.life > 0 || full.armour > 0);
   Object.keys(eq).forEach((k) => delete eq[k]);
@@ -102,31 +138,18 @@ t("balance table (printed)", () => {
     console.log(`${String(L).padStart(4)} | ${String(P.makeItem("sword", L).atk).padStart(10)} | ${String(P.makeItem("body_ar", L).def.armour).padStart(11)} | ${(nm / 20).toFixed(1).padStart(10)} | ${(rm / 20).toFixed(1).padStart(10)}`);
   }
 });
-t("support yantSkills", () => {
-  assert(P.YANT_SKILL_ORDER.length >= 10 && P.YANT_SKILL_ORDER.every((k) => P.YANT_SKILL[k].name && P.YANT_SKILL[k].desc));
-  assert(P.yantSkillSlots(1) === 2 && P.yantSkillSlots(5) === 3 && P.yantSkillSlots(8) === 4);
-  assert(P.yantSkillFits("ys_effic", "heal") && !P.yantSkillFits("ys_brutal", "heal") && !P.yantSkillFits("ys_bleed", "ice") && P.yantSkillFits("ys_bleed", "cleave") && !P.yantSkillFits("ys_echo", "dash"));
-  const a = P.yantSkillAggregate(["ys_brutal", "ys_chain", "ys_bleed"], "cleave");
-  assert(Math.abs(a.dmg - 1.3 * 0.9 * 1.05) < 1e-9 && a.chain === 0.5 && a.bleed === 0.35 && a.n === 3);
-  const b = P.yantSkillAggregate(["ys_bleed", "ys_swift"], "ice"); assert(b.bleed === 0 && b.cd === 0.7 && b.n === 1); // ยันต์วิชาที่ใช้ไม่ได้ถูกข้าม
-  const old = Math.random; let c = 0, kinds = new Set(); P.setRng(() => Math.random());
-  for (let i = 0; i < 4000; i++) { const g = P.rollYantSkillDrop("normal"); if (g) { c++; kinds.add(g); } }
-  assert(c > 80 && c < 250, "normal drop rate " + c); assert(kinds.size >= 8);
-  for (let i = 0; i < 50; i++) assert(P.rollYantSkillDrop("boss"));
-  P.setRng(null);
-});
-t("path tree", () => {
-  const N = P.PATH_TREE.nodes, ids = Object.keys(N);
-  assert(ids.length === 76);
-  Object.values(N).forEach((x) => x.links.forEach((l) => assert(N[l].links.includes(x.id), "links symmetric " + x.id)));
-  Object.entries(P.PATH_TREE.starts).forEach(([c, st]) => { const seen = new Set([st]), q = [st]; while (q.length) { N[q.pop()].links.forEach((l) => { if (!seen.has(l)) { seen.add(l); q.push(l); } }); } assert(seen.size === 76, c + " reaches all"); });
-  Object.values(N).forEach((x) => { if (x.kind !== "start") { assert(x.mods.length > 0 && x.name); x.mods.forEach(([s]) => assert(P.STAT_TEXT[s] || s === "allRes", "text for " + s)); } });
-  assert(P.pathPoints(1) === 0 && P.pathPoints(10) === 11);
-  assert(P.canAllocate([], "o22", "knight") && !P.canAllocate([], "o20", "knight") && !P.canAllocate([], "o23", "knight"));
-  assert(!P.canRefund(["o22", "o21"], "o22", "knight") && P.canRefund(["o22", "o21"], "o21", "knight"));
-  const t = P.sumStats({}); t.armour = 100; t.evasion = 50; P.applyPaths(t, ["o22", "key1"], "knight");
-  assert(t.armourPct === 80 && t.armour === 180 && t.moveSpeed === -8 + 0, JSON.stringify([t.armour, t.moveSpeed]));
-  const t2 = P.sumStats({}); t2.armour = 100; P.applyPaths(t2, ["key2"], "mage"); assert(t2.armour === 0 && t2.evasionPct === 100);
+t("paths: 4 classes × 3 lines × 8, one apex, points, clean, apply", () => {
+  Object.entries(P.PATHS).forEach(([cls, L]) => P.PATH_LINES.forEach((k) => {
+    assert(L[k].nodes.length === 8 && L[k].name && L[k].apex, cls + k); L[k].nodes.forEach((n) => n.forEach(([s, v]) => assert(P.STAT_TEXT[s] && v, s)));
+    assert(L[k].nodes[7].some(([s, v]) => (s === "dmgTaken" ? v > 0 : v < 0)), "ยอดวิชาต้องมีข้อเสีย");
+  }));
+  assert.deepStrictEqual([1, 2, 24, 32, 99].map(P.pathPoints), [0, 1, 12, 16, 16]);
+  const p = { a: 0, b: 0, c: 0 }; assert(!P.pathCanAdd(p, "a", 1) && P.pathCanAdd(p, "a", 2) && !P.pathCanAdd(p, "x", 99));
+  p.a = 8; assert(P.pathCanAdd(p, "b", 40)); p.b = 7; assert(!P.pathCanAdd(p, "b", 40) && P.pathCanAdd(p, "c", 40)); p.c = 1; assert(!P.pathCanAdd(p, "c", 40), "แต้มหมด 16");
+  assert.deepStrictEqual(P.pathClean({ a: 9, b: 8, c: "z" }, 40), { a: 8, b: 7, c: 0 }); assert.deepStrictEqual(P.pathClean(null, 40), { a: 0, b: 0, c: 0 }); assert.deepStrictEqual(P.pathClean({ a: 5 }, 4), { a: 2, b: 0, c: 0 });
+  const t = P.sumStats({}); t.armour = 100; P.applyPaths(t, { a: 8, b: 0, c: 0 }, "knight"); assert.deepStrictEqual([t.life, t.armour, t.moveSpeed], [120, Math.round(280 * 1.8), -8]);
+  const m = P.sumStats({}); P.applyPaths(m, { a: 0, b: 0, c: 8 }, "mage"); assert.deepStrictEqual([m.cdr, m.dmgTaken, m.critChance, m.critMulti], [33, 15, 13, 22]);
+  assert.strictEqual(P.pathResetCost(10), 500);
 });
 t("scroll maps", () => {
   for (let T = 1; T <= 10; T++) { const w = P.rollScroll(T); assert(w.tier === T && w.mods.length === 1 + (T >= 3) + (T >= 7)); assert(new Set(w.mods.map((m) => m.id)).size === w.mods.length); w.mods.forEach((m) => assert(m.v > 0 && P.scrollModText(m).includes(String(m.v)))); }
@@ -134,8 +157,8 @@ t("scroll maps", () => {
   assert(P.rollScroll(99).tier === 10 && P.rollScroll(0).tier === 1);
   const lo = P.scrollAggregate({ tier: 1, mods: [{ id: "hp", v: 26 }] }), hi = P.scrollAggregate({ tier: 9, mods: [{ id: "hp", v: 70 }, { id: "dmg", v: 50 }, { id: "rare", v: 90 }] });
   assert(lo.hp === 26 && hi.rew > lo.rew && hi.dmg === 50, JSON.stringify([lo, hi]));
-  let n1 = 0, nb = 0; for (let i = 0; i < 6000; i++) { if (P.rollScrollDrop("normal", 0, 3)) n1++; } for (let i = 0; i < 400; i++) { const w = P.rollScrollDrop("boss", 0, 3); if (w) { nb++; assert(w.tier >= 3 && w.tier <= 4); } }
-  assert(n1 > 30 && n1 < 130, "normal way drops " + n1); assert(nb > 170 && nb < 310, "boss way drops " + nb);
+  let n1 = 0, nb = 0; for (let i = 0; i < 6000; i++) { assert(!P.rollScrollDrop("normal", 0, 3) && !P.rollScrollDrop("magic", 0, 3)); if (P.rollScrollDrop("rare", 0, 3)) n1++; } for (let i = 0; i < 400; i++) { const w = P.rollScrollDrop("boss", 0, 3); if (w) { nb++; assert(w.tier >= 3 && w.tier <= 4); } }
+  assert(n1 > 600 && n1 < 850, "rare way drops " + n1); assert(nb > 170 && nb < 310, "boss way drops " + nb);
   let r0 = 0, r1 = 0; for (let i = 0; i < 4000; i++) { if (P.rollMonsterRarity(2, {}).rarity !== "normal") r0++; if (P.rollMonsterRarity(2, { rareBonus: 0.1 }).rarity !== "normal") r1++; } assert(r1 > r0 * 1.3, "rareBonus " + r0 + "/" + r1);
 });
 t("school", () => {
@@ -146,7 +169,7 @@ t("school", () => {
   const s = { pick: "wall", nodes: [] };
   assert(P.schoolCanAlloc(s, 1, "knight") && !P.schoolCanAlloc(s, 2, "knight") && !P.schoolCanAlloc(s, 1, "mage"));
   s.nodes = [1, 2, 4]; assert(P.schoolCanAlloc(s, 6, "knight") && !P.schoolCanAlloc(s, 8, "knight") && !P.schoolCanRefund(s, 2) && P.schoolCanRefund(s, 4) && !P.schoolCanRefund(s, 1));
-  const t0 = P.sumStats({}); t0.armour = 100; P.applySchool(t0, { pick: "wall", nodes: [1, 3, 8] }, "knight"); P.applyPaths(t0, [], "knight");
+  const t0 = P.sumStats({}); t0.armour = 100; P.applySchool(t0, { pick: "wall", nodes: [1, 3, 8] }, "knight"); P.applyPaths(t0, null, "knight");
   assert(t0.armour === Math.round((100 + 40) * 1.4) && t0.resFire === 6 && t0.dmgTaken === -10 && t0.lifePct === 15, JSON.stringify(t0));
   const t1 = P.sumStats({}); P.applySchool(t1, { pick: "wall", nodes: [1] }, "mage"); assert(t1.armour === 0); // อาชีพไม่ตรง = ไม่ทำงาน
 });
@@ -159,6 +182,32 @@ t("stone shop prices: every stone priced, rarer=pricier, repeat buys rise, cappe
   for (const o of P.STONE_ORDER) assert(P.stonePrice(o, 0) > 0, o);
   assert(P.stonePrice("embed", 0) > P.stonePrice("strip", 0) && P.stonePrice("strip", 0) > P.stonePrice("fill", 0) && P.stonePrice("fill", 0) > P.stonePrice("awaken", 0));
   assert(P.stonePrice("strip", 10) > P.stonePrice("strip", 0) && P.stonePrice("strip", 999) === P.stonePrice("strip", 40));
+});
+const near = (got, want, n, name) => { const p = want / 1, sd = Math.sqrt(p * (1 - p) / n); assert(Math.abs(got - p) < 5 * sd + 1e-9, `${name}: ได้ ${got.toFixed(4)} ควรได้ ${p.toFixed(4)}`); };
+t("จำลอง 10,000 ครั้ง: ชนิดและเทียร์ของค่าที่เสนอตรงน้ำหนัก", () => {
+  for (const [base, ilvl] of [["sword", 40], ["body_ar", 20], ["ring_ruby", 10]]) {
+    const N = 10000, ids = {}, tiers = {}, list = P.candidateAffixes(P.makeItem(base, ilvl, "normal")), W = list.reduce((s, a) => s + a.w, 0);
+    for (let i = 0; i < N; i++) { const it = P.makeItem(base, ilvl, "normal"); P.applyStone("awaken", it); const o = it.offer[0]; ids[o.id] = (ids[o.id] || 0) + 1; tiers[o.tier] = (tiers[o.tier] || 0) + 1; }
+    list.forEach((a) => near((ids[a.id] || 0) / N, a.w / W, N, base + " " + a.id));
+    const top = P.tierFor(ilvl), T = Array.from({ length: top + 1 }, (_, i) => Math.pow(0.6, top - i)), S = T.reduce((x, y) => x + y, 0);
+    T.forEach((w, i) => near((tiers[i] || 0) / N, w / S, N, base + " เทียร์ " + i));
+  }
+});
+t("จำลอง 10,000 ครั้ง: หินที่ตกตรงน้ำหนัก 100/55/12/8", () => {
+  const c = {}; let n = 0; for (let i = 0; i < 10000; i++) { const d = P.rollDrop(20, { mon: "boss" }); for (const k in d.stones) { c[k] = (c[k] || 0) + d.stones[k]; n += d.stones[k]; } }
+  assert(n > 24000 && n < 26000, n); [["awaken", 100], ["fill", 55], ["strip", 12], ["embed", 8]].forEach(([k, w]) => near(c[k] / n, w / 175, n, k));
+});
+t("จำลอง 10,000 ครั้ง: ร้านหินไม่ทำให้ของตกไร้ค่า และซื้อมาขายต่อไม่กำไร", () => {
+  const N = 10000, L = 12, c = {}; let gold = 0; // เลเวล 12 เจอมอนขั้น 2 · ทองต่อตัวเฉลี่ยของ 4 ชนิดที่พบบ่อย · บอส 1 ใน 60
+  for (let i = 0; i < N; i++) {
+    const boss = i % 60 === 59, d = P.rollDrop(L + 2, { mon: boss ? "boss" : P.rollMonsterRarity(2).rarity });
+    gold += [9, 18, 13, 10][i % 4] * (boss ? 5 : 1); d.items.forEach((it) => { gold += P.sellPrice(it); }); for (const k in d.stones) c[k] = (c[k] || 0) + d.stones[k];
+  }
+  P.STONE_ORDER.forEach((k) => { const r = gold / P.STONE_PRICE[k] / c[k]; assert(r > 2 && r < 7, `${k}: ทองทั้งหมดซื้อได้ ${r.toFixed(1)} เท่าของที่ตก`); });
+  for (let lv = 1; lv <= 60; lv++) for (const b of ["sword", "body_ar"]) {
+    const it = P.makeItem(b, lv, "rare"); while (it.aff.length < 4) it.aff.push({}); // ราคาขายดูแค่ระดับ จำนวนค่า และ ilvl
+    assert(P.sellPrice(it) < P.basePrice(b, lv) + P.STONE_PRICE.awaken + 3 * P.STONE_PRICE.fill, b + " " + lv);
+  }
 });
 t("AI: flee once <20% (kumbhan/hera only), boss rage at <50%", () => {
   assert(P.shouldFlee("kumbhan", 5, 30, false, false) && P.shouldFlee("hera", 2, 16, false, false));

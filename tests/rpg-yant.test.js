@@ -1,63 +1,55 @@
 const test = require("node:test"), assert = require("node:assert/strict");
 const P = require("../rpg-core.js");
 const KINDS = Object.keys(P.YANT_SKILL_TAGS);
-test("ยันต์วิชาทุกตัวใส่ได้อย่างน้อยหนึ่งสกิล และข้อความครบ", () => {
-  for (const id of P.YANT_SKILL_ORDER) {
-    assert.ok(KINDS.some((k) => P.yantSkillFits(id, k)), id + " ไม่มีสกิลใช้ได้");
-    assert.ok(P.YANT_SKILL[id].name && P.YANT_SKILL[id].desc && P.YANT_SKILL[id].icon && P.YANT_SKILL[id].w > 0);
-  }
-  assert.ok(P.YANT_SKILL_ORDER.length === 10);
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, a + " ≠ " + b);
+
+test("ยันต์ 16 ชนิด 3 ระดับ มีชื่อและผล และยันต์วิชาทุกตัวใช้ได้กับบางสกิล", () => {
+  const all = [...P.YANT_ELEM_ORDER, ...P.YANT_SKILL_ORDER]; assert.equal(P.YANT_ELEM_ORDER.length, 6); assert.equal(P.YANT_SKILL_ORDER.length, 10);
+  all.forEach((k) => [0, 1, 2].forEach((t) => { const r = P.yantParse(k + ":" + t); assert.ok(r && r.def.w > 0 && P.yantName(k + ":" + t).includes(r.def.name)); if (r.skill) assert.ok(P.yantSkillDesc(k + ":" + t).length > 5); }));
+  P.YANT_SKILL_ORDER.forEach((id) => assert.ok(KINDS.some((k) => P.yantSkillFits(id, k)), id));
+  ["ye_fire:3", "ye_bad:0", "ye_fire", "", null].forEach((x) => assert.equal(P.yantParse(x), null));
 });
-test("ยันต์วิชาใหม่ใช้ได้เฉพาะสกิลที่เหมาะ", () => {
-  assert.ok(P.yantSkillFits("ys_multi", "multishot")); assert.ok(!P.yantSkillFits("ys_multi", "cleave")); assert.ok(!P.yantSkillFits("ys_multi", "power"));
-  assert.ok(P.yantSkillFits("ys_wide", "slam")); assert.ok(!P.yantSkillFits("ys_wide", "bash")); assert.ok(P.yantSkillFits("ys_wide", "rain"));
-  assert.ok(P.yantSkillFits("ys_chain", "ice")); assert.ok(!P.yantSkillFits("ys_chain", "heal"));
+test("ค่ายันต์ธาตุตามชิ้นและระดับ", () => {
+  assert.deepEqual([0, 1, 2].map((t) => P.yantElemMod("ye_fire:" + t, "weapon")), [["addFire", 2], ["addFire", 3], ["addFire", 5]]);
+  assert.deepEqual([0, 1, 2].map((t) => P.yantElemMod("ye_fire:" + t, "body")), [["resFire", 8], ["resFire", 13], ["resFire", 19]]);
+  assert.equal(P.yantElemMod("ye_fire:0", "ring"), null); assert.equal(P.yantElemMod("ys_echo:0", "weapon"), null);
 });
-test("รวมผลยันต์วิชา: ค่าใหม่ถูกต้องและอยู่ในขอบเขต", () => {
-  const a = P.yantSkillAggregate(["ys_chain", "ys_multi", "ys_wide"], "multishot");
-  assert.equal(a.chain, 0.5); assert.equal(a.extra, 2); assert.equal(a.heal, 0); assert.equal(a.area, 1); // wide ใช้กับ multishot ไม่ได้
-  const w = P.yantSkillAggregate(["ys_wide", "ys_wide"], "slam"); assert.ok(Math.abs(w.area - 1.35 * 1.35) < 1e-9);
-  const empty = P.yantSkillAggregate([], "slam"); assert.deepEqual([empty.chain, empty.extra, empty.area, empty.heal], [0, 0, 1, 0]);
-  // ใส่ 4 ช่องแบบดาเมจแรงสุด ต้องไม่เกิน 4 เท่า และไม่ติดลบ
-  for (const k of KINDS) {
-    const fits = P.YANT_SKILL_ORDER.filter((id) => P.yantSkillFits(id, k));
-    for (let i = 0; i < 40; i++) {
-      const pick = Array.from({ length: 4 }, () => fits[Math.floor(Math.random() * fits.length)]);
-      const g = P.yantSkillAggregate(pick, k);
-      assert.ok(g.dmg > 0 && g.dmg <= 4 && g.mp > 0 && g.cd > 0 && g.cd < 4 && g.extra <= 8 && g.heal <= 0.16 && g.area > 0 && g.area < 4, k + pick);
-    }
-  }
+test("ใส่ เปลี่ยน ถอด ยันต์ฟรีและไม่หาย · 5 ชิ้นเท่านั้น · ของวิเศษใส่ได้", () => {
+  const w = P.makeItem("sword", 10, "normal"), bag = { "ye_fire:1": 1, "ys_echo:0": 1 }, base = P.sumStats({ weapon: w }).addFire;
+  assert.ok(P.describe(w).some((l) => l.k === "yantslot")); assert.ok(P.setYant(w, "ye_fire:1", bag).ok); assert.deepEqual(bag, { "ys_echo:0": 1 });
+  assert.equal(P.sumStats({ weapon: w }).addFire, base + 3); assert.ok(P.describe(w).some((l) => l.k === "yantElem"));
+  assert.ok(P.setYant(w, "ys_echo:0", bag).ok); assert.deepEqual(bag, { "ye_fire:1": 1 }); assert.equal(P.setYant(w, "ye_wind:0", bag).ok, false); assert.equal(w.yant, "ys_echo:0");
+  assert.ok(P.setYant(w, null, bag).ok); assert.deepEqual(bag, { "ye_fire:1": 1, "ys_echo:0": 1 }); assert.equal(w.yant, null);
+  ["ring_ruby", "amulet_jade", "belt_leather"].forEach((b) => assert.equal(P.setYant(P.makeItem(b, 5), "ye_fire:1", bag).ok, false)); assert.equal(bag["ye_fire:1"], 1);
+  assert.ok(P.setYant(P.makeUnique(P.UNIQUES[0], 20), "ye_fire:1", bag).ok);
 });
-test("ดรอปยันต์วิชาใหม่ได้จริง", () => {
-  const seen = new Set(); for (let i = 0; i < 6000; i++) { const g = P.rollYantSkillDrop("boss", 0); if (g) seen.add(g); }
-  for (const id of ["ys_chain", "ys_multi", "ys_wide"]) assert.ok(seen.has(id), id);
+test("รวม 3 → 1 ระดับถัดไป", () => {
+  const bag = { "ye_fire:0": 7, "ys_echo:2": 3 }; assert.ok(P.mergeYant(bag, "ye_fire:0").ok); assert.ok(P.mergeYant(bag, "ye_fire:0").ok);
+  assert.equal(P.mergeYant(bag, "ye_fire:0").ok, false); assert.equal(P.mergeYant(bag, "ys_echo:2").ok, false); assert.deepEqual(bag, { "ye_fire:0": 1, "ye_fire:1": 2, "ys_echo:2": 3 });
+  assert.ok(3 * P.yantSellPrice("ye_fire:0") <= P.yantSellPrice("ye_fire:1") && P.yantSellPrice("ye_fire:0") < P.yantBuyPrice("ye_fire:0"));
 });
-test("ระดับยันต์วิชา: เก่าไม่มี lv = ระดับ 1 และผลแรงขึ้นตามระดับ", () => {
-  const a0 = P.yantSkillAggregate(["ys_brutal"], "cleave"), a1 = P.yantSkillAggregate([{ id: "ys_brutal" }], "cleave"), a1b = P.yantSkillAggregate([{ id: "ys_brutal", lv: 1 }], "cleave");
-  assert.deepEqual(a0, a1); assert.deepEqual(a0, a1b);
-  let prevDmg = 0, prevMpPen = 9;
-  for (let lv = 1; lv <= 5; lv++) { const a = P.yantSkillAggregate([{ id: "ys_brutal", lv }], "cleave"); assert.ok(a.dmg > prevDmg, "ดาเมจเพิ่มตามระดับ"); assert.ok(a.mp < prevMpPen, "ข้อเสียพลังเบาลง"); prevDmg = a.dmg; prevMpPen = a.mp; }
-  assert.ok(Math.abs(P.yantSkillAggregate([{ id: "ys_brutal", lv: 5 }], "cleave").dmg - 1.54) < 1e-9);
-  assert.ok(Math.abs(P.yantSkillAggregate([{ id: "ys_swift", lv: 5 }], "cleave").cd - (1 - 0.3 * 1.8)) < 1e-9);
-  assert.ok(P.yantSkillAggregate([{ id: "ys_swift", lv: 5 }], "cleave").dmg > 0.9, "ข้อเสียดาเมจเบาลง");
-  assert.equal(P.yantSkillAggregate([{ id: "ys_multi", lv: 5 }], "multishot").extra, 3);
-  assert.ok(P.yantSkillAggregate([{ id: "ys_chain", lv: 5 }], "ice").chain <= 0.9);
-  assert.equal(P.yantSkillClampLv(undefined), 1); assert.equal(P.yantSkillClampLv(99), 1); assert.equal(P.yantSkillClampLv("3"), 3);
+test("ยันต์วิชามีผลกับทุกสกิลที่แท็กตรง ชนิดซ้ำนับตัวสูงสุดตัวเดียว", () => {
+  const it = (s, y) => ({ slot: s, yant: y }), eq = { weapon: it("weapon", "ys_brutal:0"), body: it("body", "ys_brutal:2"), helm: it("helm", "ys_chain:1"), gloves: it("gloves", "ye_fire:0"), boots: it("boots", null), belt: it("belt", "ys_echo:0") };
+  assert.deepEqual(P.equippedSkillYants(eq).sort(), ["ys_brutal:2", "ys_chain:1"]); assert.deepEqual(P.equippedSkillYants({}), []);
+  ["cleave", "bash", "slam", "meteor"].forEach((k) => assert.equal(P.yantSkillAggregate(["ys_brutal:2", "ys_chain:1"], k).n, 2, k)); assert.equal(P.yantSkillAggregate(["ys_brutal:2"], "heal").n, 0);
+  assert.deepEqual(P.yantSkillAggregate([], "slam"), { dmg: 1, mp: 1, cd: 1, elem: null, ail: 0, bleed: 0, echo: 0, leech: 0, stun: 0, crit: 0, chain: 0, extra: 0, area: 1, heal: 0, n: 0 });
 });
-test("รวมยันต์วิชา: อัประดับ กินชิ้นซ้ำ ปฏิเสธเคสผิด", () => {
-  const bag = [{ id: "ys_brutal", uid: 1 }, { id: "ys_brutal", uid: 2, lv: 3 }, { id: "ys_swift", uid: 3 }];
-  assert.equal(P.mergeYantSkills(bag, 1, 3).ok, false); assert.equal(P.mergeYantSkills(bag, 1, 1).ok, false); assert.equal(P.mergeYantSkills(bag, 1, 99).ok, false);
-  const r = P.mergeYantSkills(bag, 1, 2); assert.ok(r.ok); assert.equal(bag.length, 2); assert.equal(bag.find((x) => x.uid === 1).lv, 2);
-  const top = [{ id: "ys_brutal", uid: 1, lv: 5 }, { id: "ys_brutal", uid: 2 }]; assert.equal(P.mergeYantSkills(top, 1, 2).ok, false); assert.equal(top.length, 2);
-  assert.ok(P.yantSkillSellPrice(5) > P.yantSkillSellPrice(1));
+test("แท็ก: ใช้ได้เฉพาะสกิลที่เหมาะ", () => {
+  assert.ok(P.yantSkillFits("ys_multi", "multishot") && !P.yantSkillFits("ys_multi", "cleave") && !P.yantSkillFits("ys_multi", "power"));
+  assert.ok(P.yantSkillFits("ys_wide", "slam") && !P.yantSkillFits("ys_wide", "bash") && P.yantSkillFits("ys_wide", "rain"));
+  assert.ok(P.yantSkillFits("ys_effic", "heal") && !P.yantSkillFits("ys_brutal", "heal") && !P.yantSkillFits("ys_bleed", "ice") && !P.yantSkillFits("ys_echo", "dash"));
 });
-test("รวมสูงสุด 4 ช่องระดับ 5 ยังไม่ทะลุเพดาน", () => {
-  for (const k of KINDS) {
-    const fits = P.YANT_SKILL_ORDER.filter((id) => P.yantSkillFits(id, k));
-    for (let i = 0; i < 40; i++) {
-      const sh = fits.slice().sort(() => Math.random() - 0.5).slice(0, 4).map((id) => ({ id, lv: 1 + Math.floor(Math.random() * 5) }));
-      const g = P.yantSkillAggregate(sh, k);
-      assert.ok(g.dmg > 0 && g.dmg < 8 && g.mp > 0 && g.cd >= 0.25 * 0.25 && g.cd < 4 && g.chain <= 0.9 && g.echo <= 0.95 && g.area > 0 && g.area < 6, k + JSON.stringify(sh));
-    }
-  }
+test("ระดับ: ผลดี ×1/×1.4/×1.8 ข้อเสียเบาลง", () => {
+  const g = (id, k) => P.yantSkillAggregate([id], k);
+  near(g("ys_brutal:0", "cleave").dmg, 1.3); near(g("ys_brutal:1", "cleave").dmg, 1.42); near(g("ys_brutal:2", "cleave").dmg, 1.54);
+  near(g("ys_swift:2", "cleave").cd, 1 - 0.3 * 1.8); assert.ok(g("ys_swift:2", "cleave").dmg > g("ys_swift:0", "cleave").dmg);
+  assert.deepEqual([0, 1, 2].map((t) => g("ys_multi:" + t, "multishot").extra), [2, 2, 3]); assert.ok(g("ys_chain:2", "ice").chain <= 0.9 && g("ys_echo:2", "ice").echo <= 0.95);
+});
+test("ห้าชิ้นระดับใหญ่ต่างชนิดยังอยู่ในขอบเขตทุกสกิล", () => {
+  for (const k of KINDS) { const f = P.YANT_SKILL_ORDER.filter((id) => P.yantSkillFits(id, k)).map((id) => id + ":2"); const g = P.yantSkillAggregate(f, k); assert.ok(g.dmg > 0 && g.dmg < 2.5 && g.cd >= 0.4 && g.mp > 0 && g.area < 2, k + JSON.stringify(g)); }
+});
+test("ดรอปยันต์เฉพาะมอนหายาก/บอส ระดับตามเลเวล", () => {
+  for (let i = 0; i < 500; i++) ["normal", "magic"].forEach((m) => assert.deepEqual(P.rollYantDrop(m, 40, 2), {}));
+  const seen = new Set(), low = new Set(); for (let i = 0; i < 3000; i++) { Object.keys(P.rollYantDrop("boss", 40, 1)).forEach((k) => seen.add(k)); Object.keys(P.rollYantDrop("boss", 5, 1)).forEach((k) => low.add(k.slice(-1))); }
+  assert.equal(seen.size, 48); assert.deepEqual([...low], ["0"]); assert.ok(typeof P.rollDrop(10, { mon: "boss" }).yants === "object");
 });

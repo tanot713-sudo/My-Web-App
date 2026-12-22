@@ -19,9 +19,9 @@
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: SKIN }));
 
   const CSS = `
-  body.rpg-touch :is(.rpg-win,.tr-win,.as-win,.mp-win,.yantSkill-win){position:fixed!important;inset:0!important;margin:0!important;transform:none!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;border-radius:0!important;animation:none!important;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-  body.rpg-touch :is(.rpg-win,.as-win,.mp-win,.yantSkill-win){padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
-  body.rpg-touch :is(.rpg-win,.tr-win,.as-win,.mp-win,.yantSkill-win) button{min-width:44px;min-height:44px;touch-action:manipulation}
+  body.rpg-touch .hw{position:fixed;inset:0;margin:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+  body.rpg-touch .hw-h{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.rpg-touch .hw button{min-width:44px;min-height:44px}
   body.rpg-touch :is(.rpg-hud,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#hud-more,#hud-view,#view-btns,#rpg-exit){display:none!important}
   #rpg-touch,#rpg-touch *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #rpg-touch{position:fixed;inset:0;z-index:45;pointer-events:none;font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
