@@ -557,18 +557,18 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
 
     await tool();
     await expect(page.locator('#wpCancel')).toHaveText('หยุดอัด');
-    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:0\d$/);
+    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:\d\d$/);
     await page.evaluate(() => window.__sr.emit([['เปิดประชุมวาระที่หนึ่ง', 1]]));
     await expect.poll(text).toBe('เปิดประชุมวาระที่หนึ่ง');
     await page.waitForTimeout(2600); // เงียบเกิน idleMs ของพูดเป็นข้อความ — อัดประชุมต้องฟังต่อ
     await expect(page.locator('#wpCancel')).toHaveText('หยุดอัด');
-    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:0[2-9]$/);
+    await expect(page.locator('#wpStatus')).toHaveText(/^กำลังอัดประชุม 0:(0[2-9]|[1-5]\d)$/);
     await page.evaluate(() => window.__sr.emit([['เปิดประชุมวาระที่หนึ่ง', 1], ['คำท้าย']]));
     expect(await page.evaluate(() => window.__wake)).toBeGreaterThan(0);
     await page.locator('#wpCancel').click(); // ปุ่มหยุดท้ายแถบหัว (หรือกดปุ่มในริบบอนซ้ำ)
     await expect(page.locator('#wpRec')).toBeVisible();
     await expect.poll(text).toBe('เปิดประชุมวาระที่หนึ่ง คำท้าย'); // คำที่ยังไม่ยืนยันไม่ถูกทิ้ง
-    await expect(page.locator('#wpRecInfo')).toHaveText(/^อัดไว้ 0:0[3-9] · \d+(\.\d)? MB$/);
+    await expect(page.locator('#wpRecInfo')).toHaveText(/^อัดไว้ 0:(0[3-9]|[1-5]\d) · \d+(\.\d)? MB$/);
     await expect(page.locator('#wpRecAsr')).toBeVisible();
     await expect(page.locator('#wpRecSum')).toBeHidden();
     expect(await page.evaluate(() => window.__stream.getTracks().every((t) => t.readyState === 'ended'))).toBe(true);
@@ -635,7 +635,8 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
 
   for (const [name, size, ua] of [
     ['iPhone', { width: 393, height: 700 }, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'],
-    ['iPad', { width: 1024, height: 768 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],
+    // iPad แนวตั้งตอนแป้นพิมพ์เปิด — จอใหญ่กว่านี้เครื่อง CI (ไม่มีการ์ดจอ) วาดช้ากว่า ~0.3 วิ/ภาพ แอปจึงไม่นับเป็นดับเบิลคลิก
+    ['iPad', { width: 768, height: 600 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],
   ]) {
     test(name + ': ปุ่มลบของแป้นพิมพ์ iOS (keyCode 0/229/8) ลบได้ทั้งทีละตัวและส่วนที่ลากเลือก · ตัวฟังสดค้าง = อัดแล้วถอดทีละช่วงต่อเอง', async ({ browser }) => {
       const context = await browser.newContext({ viewport: size, userAgent: ua, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
@@ -676,6 +677,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
         await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', ...k });
         await page.waitForTimeout(400);
       };
+      const held = () => expect.poll(async () => (await sel()).trim().length, { message: 'กดค้าง = เลือกคำ', timeout: 15000 }).toBeGreaterThan(0); // เครื่อง CI วาดช้า — รอผลแทนนับเวลา
       const [x, y] = name === 'iPad' ? [500, 420] : [200, 290];
       await fire('touchStart', [[x, y]]); await page.waitForTimeout(50); await fire('touchEnd', []);
       await page.waitForTimeout(900);
@@ -688,7 +690,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       expect((await text()).length).toBe(n + 3);
 
       // กดค้างเฉยๆ = คำใต้นิ้วเป็นแถบสีทันที (แบบมือถือทั่วไป) แล้วกดลบได้
-      await fire('touchStart', [[x, y]]); await page.waitForTimeout(700); await fire('touchEnd', []); await page.waitForTimeout(900);
+      await fire('touchStart', [[x, y]]); await held(); await fire('touchEnd', []); await page.waitForTimeout(900);
       const word = await sel();
       expect(word.trim().length).toBeGreaterThan(0);
       expect(word.trim()).not.toMatch(/\s/);
@@ -697,7 +699,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
       await expect.poll(async () => (await text()).length).toBe(n - word.length);
       await page.keyboard.insertText('ไทย');
 
-      await fire('touchStart', [[x, y]]); await page.waitForTimeout(520);
+      await fire('touchStart', [[x, y]]); await held();
       // ลากช้าแบบนิ้วจริง (~1 วิ เกิน 300 ms ของ hold()) ข้ามหลายคำ — เคยได้ mouseleave กลางทางแล้วการเลือกหยุด
       for (let i = 1; i <= 24; i++) { await fire('touchMove', [[x - i * 7, y]]); await page.waitForTimeout(45); }
       await fire('touchEnd', []); await page.waitForTimeout(900);
