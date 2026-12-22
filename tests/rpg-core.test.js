@@ -183,6 +183,32 @@ t("stone shop prices: every stone priced, rarer=pricier, repeat buys rise, cappe
   assert(P.stonePrice("embed", 0) > P.stonePrice("strip", 0) && P.stonePrice("strip", 0) > P.stonePrice("fill", 0) && P.stonePrice("fill", 0) > P.stonePrice("awaken", 0));
   assert(P.stonePrice("strip", 10) > P.stonePrice("strip", 0) && P.stonePrice("strip", 999) === P.stonePrice("strip", 40));
 });
+const near = (got, want, n, name) => { const p = want / 1, sd = Math.sqrt(p * (1 - p) / n); assert(Math.abs(got - p) < 5 * sd + 1e-9, `${name}: ได้ ${got.toFixed(4)} ควรได้ ${p.toFixed(4)}`); };
+t("จำลอง 10,000 ครั้ง: ชนิดและเทียร์ของค่าที่เสนอตรงน้ำหนัก", () => {
+  for (const [base, ilvl] of [["sword", 40], ["body_ar", 20], ["ring_ruby", 10]]) {
+    const N = 10000, ids = {}, tiers = {}, list = P.candidateAffixes(P.makeItem(base, ilvl, "normal")), W = list.reduce((s, a) => s + a.w, 0);
+    for (let i = 0; i < N; i++) { const it = P.makeItem(base, ilvl, "normal"); P.applyStone("awaken", it); const o = it.offer[0]; ids[o.id] = (ids[o.id] || 0) + 1; tiers[o.tier] = (tiers[o.tier] || 0) + 1; }
+    list.forEach((a) => near((ids[a.id] || 0) / N, a.w / W, N, base + " " + a.id));
+    const top = P.tierFor(ilvl), T = Array.from({ length: top + 1 }, (_, i) => Math.pow(0.6, top - i)), S = T.reduce((x, y) => x + y, 0);
+    T.forEach((w, i) => near((tiers[i] || 0) / N, w / S, N, base + " เทียร์ " + i));
+  }
+});
+t("จำลอง 10,000 ครั้ง: หินที่ตกตรงน้ำหนัก 100/55/12/8", () => {
+  const c = {}; let n = 0; for (let i = 0; i < 10000; i++) { const d = P.rollDrop(20, { mon: "boss" }); for (const k in d.stones) { c[k] = (c[k] || 0) + d.stones[k]; n += d.stones[k]; } }
+  assert(n > 24000 && n < 26000, n); [["awaken", 100], ["fill", 55], ["strip", 12], ["embed", 8]].forEach(([k, w]) => near(c[k] / n, w / 175, n, k));
+});
+t("จำลอง 10,000 ครั้ง: ร้านหินไม่ทำให้ของตกไร้ค่า และซื้อมาขายต่อไม่กำไร", () => {
+  const N = 10000, L = 12, c = {}; let gold = 0; // เลเวล 12 เจอมอนขั้น 2 · ทองต่อตัวเฉลี่ยของ 4 ชนิดที่พบบ่อย · บอส 1 ใน 60
+  for (let i = 0; i < N; i++) {
+    const boss = i % 60 === 59, d = P.rollDrop(L + 2, { mon: boss ? "boss" : P.rollMonsterRarity(2).rarity });
+    gold += [9, 18, 13, 10][i % 4] * (boss ? 5 : 1); d.items.forEach((it) => { gold += P.sellPrice(it); }); for (const k in d.stones) c[k] = (c[k] || 0) + d.stones[k];
+  }
+  P.STONE_ORDER.forEach((k) => { const r = gold / P.STONE_PRICE[k] / c[k]; assert(r > 2 && r < 7, `${k}: ทองทั้งหมดซื้อได้ ${r.toFixed(1)} เท่าของที่ตก`); });
+  for (let lv = 1; lv <= 60; lv++) for (const b of ["sword", "body_ar"]) {
+    const it = P.makeItem(b, lv, "rare"); while (it.aff.length < 4) it.aff.push({}); // ราคาขายดูแค่ระดับ จำนวนค่า และ ilvl
+    assert(P.sellPrice(it) < P.basePrice(b, lv) + P.STONE_PRICE.awaken + 3 * P.STONE_PRICE.fill, b + " " + lv);
+  }
+});
 t("AI: flee once <20% (kumbhan/hera only), boss rage at <50%", () => {
   assert(P.shouldFlee("kumbhan", 5, 30, false, false) && P.shouldFlee("hera", 2, 16, false, false));
   assert(!P.shouldFlee("kumbhan", 5, 30, false, true) && !P.shouldFlee("kumbhan", 5, 30, true, false), "once only / not boss");

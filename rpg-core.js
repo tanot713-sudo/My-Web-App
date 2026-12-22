@@ -113,7 +113,7 @@
   };
   const STONE_ORDER = Object.keys(STONES);
   // ราคาหินในร้าน (ทอง): ทองเป็นทางลัดซื้อของคราฟต์ แต่แพงกว่าการดรอปมาก ให้ทองมีที่ใช้ตลอดเกม
-  const STONE_PRICE = { awaken: 15, fill: 40, strip: 400, embed: 600 };
+  const STONE_PRICE = { awaken: 40, fill: 120, strip: 400, embed: 600 }; // ปรับจากการจำลอง (docs 3.2 ข้อ 8)
   function stonePrice(o, bought) { return Math.round((STONE_PRICE[o] || 999) * (1 + 0.03 * Math.min(40, bought || 0))); } // ซื้อซ้ำแพงขึ้นทีละ 3% (รีเซ็ตเมื่อรีเฟรชหน้า)
 
   // ---------- ตัวสุ่ม (ฉีด rng เพื่อเทสต์ได้) ----------
