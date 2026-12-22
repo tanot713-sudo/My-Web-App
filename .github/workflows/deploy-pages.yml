@@ -103,7 +103,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     defaults:
       run:
         working-directory: tests
@@ -118,8 +118,8 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: audit ${{ matrix.shard }}/4
-        run: npx playwright test --shard=${{ matrix.shard }}/4 '^(?!.*theme-audit).*-audit\.spec\.js$'
+      - name: audit ${{ matrix.shard }}/8
+        run: npx playwright test --shard=${{ matrix.shard }}/8 '^(?!.*theme-audit).*-audit\.spec\.js$'
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
