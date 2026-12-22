@@ -17,7 +17,7 @@
     try {
       var pd = parentWin.document, ae = pd.activeElement;
       if (ae && ae !== pd.body && ae !== window.frameElement) return;
-      if (pd.querySelector('.ome-drawer.open, .ome-settings-panel.open')) return;
+      if (pd.querySelector('.ome-drawer.open, .ome-sheet.open, .ome-settings-panel.open')) return;
     } catch (e) {}
     HTMLElement.prototype.focus.call(this, opts);
   };
@@ -25,7 +25,7 @@
   // (ฉากหลังบังแอปอยู่ ผู้ใช้คลิกเข้ามาไม่ได้ = ถูกดึงมา) คืน focus ให้หน้าแม่
   window.addEventListener('focus', function () {
     try {
-      var o = parentWin.document.querySelector('.ome-drawer.open, .ome-settings-panel.open');
+      var o = parentWin.document.querySelector('.ome-drawer.open, .ome-sheet.open, .ome-settings-panel.open');
       if (!o) return;
       var t = o.querySelector('a[href], button, [tabindex]:not([tabindex="-1"])') || parentWin.document.body;
       parentWin.focus();

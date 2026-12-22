@@ -136,8 +136,7 @@
     if (!s.any) { el.innerHTML = emptyHtml('wallet', T('emptySpend'), 'budget.html', T('openBudget')); return; }
     var catName = {};
     cats.forEach(function (c) { if (c) catName[c.id] = I18N ? I18N.catName(c) : c.name; });
-    var vals = [baht(s.income), baht(s.expense), baht(Math.abs(s.balance))], long = Math.max.apply(null, vals.map(function (x) { return x.length; })) > 8; // ยาวเกิน ฿xxx,xxx → เรียงแถวบนมือถือ
-    var html = '<div class="strip three' + (long ? ' long' : '') + '">' +
+    var html = '<div class="strip three rows">' +
       '<div class="strip-cell"><span class="k">' + esc(T('income')) + '</span><span class="v" data-s="income">' + baht(s.income) + '</span></div>' +
       '<div class="strip-cell"><span class="k">' + esc(T('expense')) + '</span><span class="v" data-s="expense">' + baht(s.expense) + '</span></div>' +
       '<div class="strip-cell"><span class="k">' + esc(T('balance')) + '</span><span class="v ' + (s.balance < 0 ? 'down' : '') + '" data-s="balance">' + (s.balance < 0 ? '−' : '') + baht(Math.abs(s.balance)) + '</span></div></div>';
@@ -306,7 +305,7 @@
     var st = sum.streak, st2 = studyRows(sum);
     if (!st2.rows.length && !st.count && !sum.total) { el.innerHTML = emptyHtml('graduation-cap', T('emptyLearn'), 'area.html?a=edu', T('openLearn')); return; }
     var pct = Math.min(100, sum.goal ? Math.round(sum.todayXp / sum.goal * 100) : 0);
-    var dots = HM.weekDots(sum.recent, st), wd = I18N ? I18N.weekdays('short') : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
+    var dots = HM.weekDots(sum.recent, st), wd = I18N ? I18N.weekdays('narrow') /* ชื่อย่อเต็ม 7 ช่องซ้อนกันบนมือถือ */ : ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
     var html = '<div class="strip four" data-l="strip">' +
       '<div class="strip-cell"><span class="k">' + esc(T('streak')) + '</span><span class="v" data-l="streak">' + icon('flame', st.count ? 'flame' : '') + '<span class="n">' + num(st.count) + '</span> <small>' + esc(T('days')) + '</small></span></div>' +
       '<div class="strip-cell"><span class="k">' + esc(T('week7')) + '</span><span class="dots" data-l="dots">' + dots.map(function (d) {

@@ -509,6 +509,7 @@
   function mobileFabOverlap(opts) {
     var fab = document.querySelector('.ome-ai-fab');
     if (!fab || !fab.offsetWidth) return [];
+    if (fab.closest('.ome-nav')) return []; // อยู่บนแถบบนทึบ: เนื้อหาที่เลื่อนผ่านใต้แถบไม่ใช่ปุ่มทับ (bottom-nav.spec.js ตรวจว่าปุ่มอยู่บนแถบ)
     var scrollers = [document.scrollingElement].concat([].filter.call(document.querySelectorAll('body *'), function (el) {
       if (el.closest('.ome-ai-panel,.ome-drawer,.ome-settings-panel,.ome-pal')) return false;
       var cs = getComputedStyle(el);
