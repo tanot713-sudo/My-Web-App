@@ -173,7 +173,7 @@ test.describe('เปลี่ยนปุ่ม', () => {
     }
   });
   test('ซิงก์ 2 เครื่อง: อีกเครื่องเปลี่ยนสด ไม่เด้งแถบ "โหลดใหม่"', async ({ browser }) => {
-    const SYNC = 'http://localhost:8154';
+    const SYNC = 'http://localhost:8155';
     await fetch(SYNC + '/__reset', { method: 'POST' });
     const init = () => { /** @type {any} */ (window).TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 }; };
     const A = await touch(browser, PHONE, { baseURL: SYNC, init }), B = await touch(browser, PAD, { baseURL: SYNC, init });

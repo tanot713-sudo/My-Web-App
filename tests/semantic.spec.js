@@ -6,7 +6,7 @@ const { prepare } = require('./helpers');
 const S = require(path.join(__dirname, '..', 'sem-calc.js'));
 
 // เวกเตอร์หลอก 4 มิติ: แต่ละ "แนวคิด" = 1 มิติ (ภาษี / ยา / รถ / อื่นๆ)
-const CONCEPTS = [/ภาษี|tax|ราชการ/i, /ยา|แพทย์|medic/i, /รถ|car|ขับ/i];
+const CONCEPTS = [/ภาษี|tax|สรรพากร/i, /ยา|แพทย์|medic/i, /รถ|car|ขับ/i];
 const fakeVec = (t) => { const v = CONCEPTS.map((re) => (re.test(t) ? 1 : 0)); v.push(v.some(Boolean) ? 0 : 1); return v; };
 
 test.describe('sem-calc', () => {
@@ -104,17 +104,17 @@ const SEED = {
   'tanot:lecture:notes': [{ id: 'lec-t', title: 'การขับขี่', subject: 'LIFE', summary: 'ขับรถอย่างปลอดภัย', points: [], createdAt: 1 }]
 };
 
-test('ค้นตามความหมาย: ถามด้วยคำที่ไม่มีในข้อความ ("ราชการ") แล้วเจอไฮไลต์ภาษี → เปิดไปที่ไฮไลต์นั้น', async ({ page }) => {
+test('ค้นตามความหมาย: ถามด้วยคำที่ไม่มีในข้อความ ("สรรพากร") แล้วเจอไฮไลต์ภาษี → เปิดไปที่ไฮไลต์นั้น', async ({ page }) => {
   const { errors, calls } = await open(page, SEED, true);
   await page.keyboard.press('Control+k');
-  await page.fill('.ome-pal-input', 'ราชการ');
+  await page.fill('.ome-pal-input', 'สรรพากร');
   const sem = page.locator('.ome-pal-sec', { hasText: /ตามความหมาย|By meaning/ });
   await expect(sem).toBeVisible();
   await expect(page.locator('.ome-pal-row').first()).toContainText('ภาษีเงินได้บุคคลธรรมดา');
   await expect(page.locator('.ome-pal-row')).toHaveCount(1);
   // ครั้งแรกส่ง 3 ชิ้น (ไฮไลต์ 2 + โน้ต 1) เป็นชุดเดียว แล้วตามด้วยข้อความค้น
   expect(calls[0]).toHaveLength(3);
-  expect(calls.some((c) => c.length === 1 && c[0] === 'ราชการ')).toBe(true);
+  expect(calls.some((c) => c.length === 1 && c[0] === 'สรรพากร')).toBe(true);
   await page.keyboard.press('Enter');
   await page.waitForURL(/books\.html#note=n1/);
   await expect(page.locator('.bk-note[data-nid="n1"]')).toBeVisible();
@@ -147,7 +147,7 @@ test('ไม่มีคลาวด์ (นอก pages.dev) = ไม่ส่�
   await page.keyboard.press('Control+k');
   await page.fill('.ome-pal-input', 'money');
   await expect(page.locator('.ome-pal-row').first()).toContainText('Money Book');
-  await page.fill('.ome-pal-input', 'ราชการ');
+  await page.fill('.ome-pal-input', 'สรรพากร');
   await page.waitForTimeout(700);
   await expect(page.locator('.ome-pal-sec')).toHaveCount(0);
   expect(calls).toEqual([]);
@@ -161,7 +161,7 @@ test('embed ล้ม (429 โควตา) = ผลว่างเงียบ�
   await page.goto('/index.html', { waitUntil: 'load' });
   await page.waitForSelector('nav.ome-nav');
   await page.keyboard.press('Control+k');
-  await page.fill('.ome-pal-input', 'ราชการ');
+  await page.fill('.ome-pal-input', 'สรรพากร');
   await page.waitForTimeout(800);
   await expect(page.locator('.ome-pal-sec')).toHaveCount(0);
   await expect(page.locator('.ome-pal-empty')).toBeVisible();
@@ -176,7 +176,7 @@ test('มือถือ 390: ส่วน "ตามความหมาย" �
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page, SEED, true);
   await page.keyboard.press('Control+k');
-  await page.fill('.ome-pal-input', 'ราชการ');
+  await page.fill('.ome-pal-input', 'สรรพากร');
   await expect(page.locator('.ome-pal-sec').first()).toBeVisible();
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
   expect(over).toBe(false);

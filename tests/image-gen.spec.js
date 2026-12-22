@@ -1262,7 +1262,7 @@ test.describe('หน้า image-gen.html — พื้นโปร่ง / ล
     await expect(page.locator('#cBar')).toBeVisible();
     await page.click('#cCancel');
     await expect(page.locator('#cut')).toBeHidden();
-    expect(await page.evaluate(() => window.TanotMedia.budget.active())).toEqual([]);
+    await expect.poll(() => page.evaluate(() => window.TanotMedia.budget.active())).toEqual([]);
     await page.click('.ig-item[data-id="ic1"]');
     await page.click('#vCutout');
     await expect(page.locator('#cSave')).toBeEnabled({ timeout: 10000 });

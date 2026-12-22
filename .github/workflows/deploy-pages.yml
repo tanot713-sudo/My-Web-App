@@ -5,6 +5,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '17 19 * * *' # 02:17 เวลาไทย — ชุดเต็มบน main
 
 permissions:
   contents: read
@@ -15,7 +17,7 @@ permissions:
 # — เดิมทุก run อยู่คิว `pages` เดียว คิวรอได้ตัวเดียว run ใหม่จึงยกเลิก run ของ PR อื่น/deploy ที่รออยู่
 # · การ deploy ยังเข้าคิว `pages` ตัวเดียวที่ระดับ job (ด้านล่าง)
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('{0}-{1}', github.event_name, github.ref) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -37,8 +39,7 @@ jobs:
           done
           exit $status
 
-  tests:
-    # Phase 0b — ชุดทดสอบใน tests/ (มี package.json ของตัวเอง ไม่มีที่ root)
+  guards:
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -59,111 +60,191 @@ jobs:
         env:
           GUARD_BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
         run: node repo-guards.mjs
+
+  # ทุก tests/*.spec.js ยกเว้น visual และ *-audit (อยู่ job ของตัวเอง) — ไฟล์ใหม่เข้า CI เอง ไม่ต้องเพิ่มรายชื่อที่นี่
+  # ไม่รันซ้ำตอน push เข้า main (PR ตรวจแล้ว) · รอบกลางคืนตรวจ main ทั้งชุด
+  functional:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: smoke (ทุกหน้าในเมนู)
-        run: npx playwright test smoke.spec.js
+      - name: functional ${{ matrix.shard }}/4
+        run: npx playwright test --shard=${{ matrix.shard }}/4 '^(?!.*(visual|-audit|word-pro)\.spec).*\.spec\.js$'
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            tests/playwright-report
+            tests/test-results
+          if-no-files-found: ignore
+
+  # โปรแกรมเอกสารวาดทั้งจอด้วย CPU (เครื่อง CI ไม่มีการ์ดจอ) — รันสองตัวพร้อมกันแล้วช้าจนกดค้าง/บันทึกไม่ทัน จึงแยกเครื่องและรันทีละตัว
+  word:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: word ${{ matrix.shard }}/3
+        run: npx playwright test --workers=1 --shard=${{ matrix.shard }}/3 word-pro.spec.js
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-word-${{ matrix.shard }}
+          path: |
+            tests/playwright-report
+            tests/test-results
+          if-no-files-found: ignore
+
+  # หน้าตอนมีข้อมูล (*-audit ยกเว้น theme-audit) — ช้ากว่าเทสต์ทั่วไปมาก จึงแยกเครื่อง
+  audit:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: audit ${{ matrix.shard }}/8
+        # final-audit (languages เปิดกว่า 100 สถานะ × 6 จอ/ธีม) ช้ากว่าทุกไฟล์รวมกัน — รันเฉพาะรอบกลางคืน/สั่งเอง
+        env:
+          SKIP: ${{ github.event_name == 'pull_request' && 'theme-audit|final-audit' || 'theme-audit' }}
+        run: npx playwright test --shard=${{ matrix.shard }}/8 "^(?!.*($SKIP)).*-audit\.spec\.js$"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-audit-${{ matrix.shard }}
+          path: |
+            tests/playwright-report
+            tests/test-results
+          if-no-files-found: ignore
+
+  visual:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
       - name: visual (เทียบ baseline)
         run: npx playwright test visual.spec.js
-      - name: theme-audit (คอนทราสต์ axe + control + ตัวอักษรบนภาพพื้นหลัง, มือถือ 360/390/412/430 + แนวนอน 844x390 + กล่อง/ลิ้นชัก, กดสำรวจไม่มี error, ไทยหลุดโหมด EN, สลับภาษาสด — ratchet เทียบ theme-baseline.json)
-        run: npx playwright test theme-audit.spec.js
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-visual
+          path: |
+            tests/playwright-report
+            tests/test-results
+          if-no-files-found: ignore
+
+  theme:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: theme-audit ${{ matrix.shard }}/2 (ratchet เทียบ theme-baseline.json)
+        run: npx playwright test --shard=${{ matrix.shard }}/2 theme-audit.spec.js
         env:
           THEME_AUDIT_WIDTHS: '412,430'
       - name: Upload theme report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: theme-report
+          name: theme-report-${{ matrix.shard }}
           path: tests/theme-report
           if-no-files-found: ignore
-      - name: ai (/api/ai/* + ai-client + วิดเจ็ตแชท/หน้าสรุป บน Workers AI ตัวหลอก)
-        run: npx playwright test ai.spec.js
-      - name: media (เสียง/OCR ไม่ให้ล่ม — ถอดเสียงใน Worker ทีละช่วง/ยกเลิก/หน่วยความจำไม่พอ, ถอดรหัส 16kHz, พูล TTS ทยอยโหลด, งบโมเดลวิดเจ็ตบนมือถือ, บันทึกปัญหา data.html — transformers หลอก)
-        run: npx playwright test media.spec.js
-      - name: ocr (รหัส OCR_PIN ก่อนใช้ Claude Vision + กันเดา 5 ครั้ง/10 นาที ใน D1, ย่อรูป/PDF สแกน/แบ่งช่วงหน้า, allowlist โมเดล, Sauvola + แก้ภาพเอียง + โหมดแม่นยำของ Tesseract — Anthropic ตัวหลอก)
-        run: npx playwright test ocr.spec.js
-      - name: ocr-paddle (อ่านแบบใหม่ทดลอง — เรียงบรรทัด/คลี่หน้าเฉพาะภาพถ่าย/EXIF/หมุนหน้า known-answer, แถบโหลดโมเดล + แคชในเครื่อง, ล้ม → ปุ่มแบบเดิม, WebGPU ล้ม → WASM — PaddleOCR/ORT ตัวหลอก)
-        run: npx playwright test ocr-paddle.spec.js
-      - name: asr (ถอดเสียงแม่นและเร็วขึ้น — รอยต่อท่อนเหลื่อมตัดคำซ้ำ, ส่งขนาน ≤ 3 + ลำดับ/ลองใหม่/ยกเลิก/quota หยุดทั้งชุด, /api/asr allowlist + initial_prompt ตามโดเมน + จำกัดความยาว, WebGPU ล้ม → WASM, ย่อหน้า + สวิตช์เวลา — Workers AI/transformers ตัวหลอก)
-        run: npx playwright test asr.spec.js
-      - name: tts-normalize (ข้อความก่อนพูด — known-answer ทุกกฎ ตัวเลข/เงิน/วันที่/เวลา/ตัวย่อ/ๆ ฯ/อังกฤษปน/markdown, fuzz 2,000 ข้อความต้องอยู่ใน vocab และท่อน ≤ MAX_CHUNK, วิดเจ็ตแชทพูดคำตอบที่มีเลข/markdown/อีโมจิไม่พัง + iOS ใช้ forNative + ช่องว่างประโยค/ย่อหน้า, ดูข้อความที่จะอ่านจริง, ภาษาถอดเสียงเริ่มต้นไทย + จำที่เลือก — transformers ตัวหลอกที่โยน error เมื่อเจอตัวอักษรนอก vocab)
-        run: npx playwright test tts-normalize.spec.js
-      - name: tts-long (เสียงพูดยาว — คำอ่านของฉัน ยาวสุดก่อน/ไม่สนตัวพิมพ์/ติดไทย/แถวผิด vocab ถูกปฏิเสธ, vs/GOD/EP/part, ข้ามอังกฤษในวงเล็บ + รายการคำที่ถูกข้าม + ปุ่มเพิ่มคำอ่าน, รวมบรรทัดในย่อหน้า + ช่วงเงียบ 3 ระดับ, แบ่งไฟล์ตามตอน, Wake Lock, ยกเลิกแล้วได้ไฟล์ที่เสร็จ, ETA, WebGPU ล้ม → WASM + problem log, สร้างซ้ำติดกันไม่ค้าง — transformers ตัวหลอก ข้อความตัวอย่างแต่งเอง)
-        run: npx playwright test tts-long.spec.js
-      - name: tts-misread (บันทึกคำอ่านผิด — sync map 1 คำ = 1 doc, บันทึกอัตโนมัติหลังสร้างเสียงไทยสำเร็จ + นับซ้ำ + ตัวอย่าง ≤ 3, เพดาน 500 คำ, ปิดสวิตช์แล้วไม่บันทึก, แจ้งเอง + เพิ่มเข้าคำอ่านของฉัน, ส่งออก .txt แทนคำอ่านถูก + ไฟล์ที่สอง, JSON, ล้างทั้งหมดต้องยืนยัน, ไม่เข้า problem log — transformers ตัวหลอก ข้อความตัวอย่างแต่งเอง)
-        run: npx playwright test tts-misread.spec.js
-      - name: hf (โมเดลของ Tanotfin ผ่าน /api/hf/ — Function ปฏิเสธ path/method อื่น, ไม่มี HF_TOKEN → 503, token ไป huggingface.co เท่านั้นไม่ตามไป CDN, Range + stream ไม่ buffer, env.fetch เปลี่ยนเฉพาะ URL ของ Tanotfin, เซสชันหมดอายุ → เข้าสู่ระบบใหม่ ไม่ถอยรุ่น — upstream/transformers ตัวหลอก)
-        run: npx playwright test hf.spec.js
-      - name: electrical (สูตรเครื่องคำนวณไฟฟ้าเทียบตัวอย่างที่รู้คำตอบ + หน้า electrical.html)
-        run: npx playwright test electrical.spec.js
-      - name: tax (กฎภาษีแยกปี + สูตรลดหย่อน/เพดานกลุ่มเกษียณ/บำนาญ เทียบตัวเลขคิดมือ + หน้า tax.html)
-        run: npx playwright test tax.spec.js
-      - name: learn (fsrs.js เทียบโค้ดก่อนแยก, ย้าย XP เดิม, วันติดต่อกัน/วันพัก, ทบทวนวันนี้, ซิงก์ XP 2 เครื่อง)
-        run: npx playwright test learn.spec.js
-      - name: languages-ai (หน้า languages แชท AI คลาวด์ก่อน ถอยไปโมเดลในเครื่องเมื่อ canFallback ไม่ใช่ iOS)
-        run: npx playwright test languages-ai.spec.js
-      - name: data + pages (ซิงก์ D1, ย้ายข้อมูลจาก github.io, หน้าวันนี้/ค้นหาด่วน, ประกัน + /api/files)
-        run: npx playwright test sync.spec.js migrate.spec.js today.spec.js insurance.spec.js
-      - name: maintenance (mnt-calc.js known-answer, QR, หน้าบันทึกงานบำรุงรักษา — ออฟไลน์+รูป R2, ซิงก์ 2 เครื่อง, นำเข้า/ส่งออก Excel, report-dashboard)
-        run: npx playwright test maintenance.spec.js
-      - name: push (Web Push VAPID/aes128gcm, /api/push/*, การแจ้งเตือนจากหน้าประกัน/ภาษี/บำรุงรักษา, scheduler ตามเวลาไทย + สำรอง D1 → R2, sw.js)
-        run: npx playwright test push.spec.js
-      - name: health (health-calc.js known-answer, สัญญาณชีพ/กราฟ/ผลตรวจ+ไฟล์ R2/ยา+การแจ้งเตือน, การ์ดหน้าวันนี้, ซิงก์ 2 เครื่อง)
-        run: npx playwright test health.spec.js
-      - name: receipts (receipts-calc.js known-answer, อ่านใบเสร็จฟรี Tesseract+AI ปลอม — ไม่เรียก /api/ocr ถ้าไม่กดปุ่ม Claude, ส่งเข้า budget ไม่ซ้ำ, ประกันสินค้า+reminders, ป้ายภาษี → หน้าภาษี, ไฟล์ R2, ซิงก์ 2 เครื่อง)
-        run: npx playwright test receipts.spec.js
-      - name: compare (compare-calc.js known-answer — diff ตาราง/ข้อความไทย/คะแนนราคา, หน้าเทียบตาราง xlsx 2 ไฟล์ + ส่งออก, เทียบ docx, ใบเสนอราคา + ไฟล์ R2 + ซิงก์ 2 เครื่อง, 20,000 แถว)
-        run: npx playwright test compare.spec.js
-      - name: craft (ไลบรารี wasm ตระกูล Craft — ตัวโหลดกลางตรวจ sha256 ตาม manifest, sha256 ไม่ตรง/404/เครือข่ายล้ม → error + ข้อความ th/en + problem log, bindgen ใน Worker, sw.js แคชแยกไม่ precache ไม่ถูกลบตอน bump CACHE + ลบรุ่นเก่า — wasm ตัวหลอกสร้างในเทสต์)
-        run: npx playwright test craft.spec.js
-      - name: pdf-pages (แยกหน้า PDF ด้วย PdfCraft wasm ตัวจริง — 3 หน้า → 3 ไฟล์ตรงลำดับ/ขนาด/การหมุน + ไบต์เดิมเมื่อแยกซ้ำ, page tree ซ้อนชั้น, ไฟล์เสีย/ไม่มีหน้า = รหัส, ปุ่มใน extract-text ได้ zip + ไม่โหลด pdf-lib, wasm 404 = ข้อความ + problem log — PDF สร้างในเทสต์)
-        run: npx playwright test pdf-pages.spec.js
-      - name: cad-dxf (นำเข้า DXF ด้วย CADCraft wasm ตัวจริง — ชนิดพื้นฐาน/bulge/MTEXT/บล็อกซ้อนหมุนย่อขยาย/เลเยอร์+สี, R12 ANSI_874 ไทย + POLYLINE + extrusion −Z, ELLIPSE/SPLINE, binary DXF, ไฟล์เสีย/ว่าง = รหัส, ปุ่มใน cad.html + EN, wasm 404 = ข้อความ + problem log — DXF สร้างในเทสต์)
-        run: npx playwright test cad-dxf.spec.js
-      - name: cad-live-sketch (ร่างภาพสดใน 3 มิติ — ป้ายขนาดจริงระหว่างลาก, snap กริดร่วมกับแท็บ 2D, Backspace ลบจุดล่าสุดของเส้นหลายจุด, ปุ่มในแถบเครื่องมือไม่นับเป็นคลิกวางจุด)
-        run: npx playwright test cad-live-sketch.spec.js
-      - name: pdf-pro (โปรแกรมแก้ไข PDF — PdfCraft แบบโปรแกรมเต็ม wasm ตัวจริง ขึ้นบน canvas + เปิดไฟล์จากเครื่อง, มือถือไม่โหลดเองจนกดเปิดต่อ + บอก MB, wasm 404/sha256 ไม่ตรง = ข้อความ th/en + problem log, manifest sha256 + ไม่เกิน 25 MiB)
-        run: npx playwright test pdf-pro.spec.js
-      - name: cad-pro (โปรแกรมเขียนแบบ 2 มิติ — CADCraft แบบโปรแกรมเต็ม wasm ตัวจริง, เปิด DXF ไทย + บันทึกเป็นไฟล์ดาวน์โหลด, ธีมสดตามเว็บ, ไฟล์ล่าสุด, ลากวาง, มือถือ/แท็บเล็ตไม่โหลดเอง, wasm 404/sha256 ไม่ตรง = ข้อความ + problem log)
-        run: npx playwright test cad-pro.spec.js
-      - name: slides-pptx (นำเข้า .pptx ด้วย DeckCraft wasm ตัวจริง — pptxToOutline known-answer, ส่งออกจากหน้าแล้วนำเข้ากลับได้หัวข้อ/bullet/ระดับ/โน้ต/ตารางเดิม, ลำดับตาม sldIdLst + ข้ามสไลด์ซ่อน/ส่วนท้าย, ไฟล์เสีย = ข้อความ th/en, wasm 404 = ข้อความ + problem log — pptx สร้างในเทสต์)
-        run: npx playwright test slides-pptx.spec.js
-      - name: slides (slides-calc.js known-answer — parse โครงเรื่อง/เลือกแบบสไลด์, หน้าสร้างสไลด์ + AI ปลอมไม่เรียก /api/ocr, ส่งออก pptx แกะด้วย jszip, รูป R2 + ลบชุด DELETE, ซิงก์ 2 เครื่อง, ออฟไลน์)
-        run: npx playwright test slides.spec.js
-      - name: cooking-plan (cooking-plan-calc.js known-answer — รวมวัตถุดิบ/แปลงหน่วย/ปรับจำนวนที่, แผนสัปดาห์ → รายการซื้อของ, ติ๊ก 2 เครื่องพร้อมกันไม่หาย, ส่ง budget ไม่ซ้ำ, AI ปลอมแยกสูตรและไม่เรียก /api/ocr, XP ครั้งเดียวต่อมื้อ, คีย์เดิมของบทเรียนไม่ถูกแตะ)
-        run: npx playwright test cooking-plan.spec.js
-      - name: car (car-calc.js known-answer — กำหนดต่ออายุ/ตรอ. รถเกิน 7 ปี/นัดเข้าศูนย์ไมล์หรือเวลา/reminders ถูกวัน, หน้าบันทึกรถ, ส่ง budget ไม่ซ้ำ, ไฟล์ R2, อ่านกรมธรรม์รถอย่างเดียว, การ์ดหน้าวันนี้, ซิงก์ 2 เครื่อง)
-        run: npx playwright test car.spec.js
-      - name: typing (ผังแป้นเกษมณีทั้ง 2 ชั้นเทียบตารางในคอมเมนต์, อักษรของบทชั้น Shift ต้องอยู่ในผัง, พิมพ์จบบท th-shift-letters ด้วย event.key + XP, ไฮไลต์ Shift ฝั่งตรงข้ามมือ, เตือนแป้นไม่ใช่ภาษาไทย, บทเดิม/ความคืบหน้าเดิมไม่เปลี่ยน)
-        run: npx playwright test typing.spec.js
-      - name: books (books-calc.js known-answer — Open Library ปลอม ส่งเฉพาะคำค้น, ชั้นหนังสือ/บันทึกการอ่าน/สถิติรายสัปดาห์/เป้าปี, ไฮไลต์ → การ์ด → review.html ให้คะแนนเขียนกลับ, XP แหล่ง books + ยอด legacy เดิมไม่เปลี่ยน, ซิงก์ 2 เครื่อง)
-        run: npx playwright test books.spec.js
-      - name: lecture (lecture-calc.js known-answer — AI สรุปเป็นโน้ต + การ์ดทบทวน, ปุ่มในหน้า text-to-speech, หน้า lecture.html, การ์ดเข้า review.html)
-        run: npx playwright test lecture.spec.js
-      - name: bg-custom (ภาพพื้นหลังที่ผู้ใช้ตั้งเองจาก image-gen — brightLeft known-answer, ปรับ scrim/ฟิลเตอร์ตามความสว่าง, ตัวเลือกในแผงตั้งค่า, ปุ่มใน image-gen)
-        run: npx playwright test bg-custom.spec.js
-      - name: palette (palette-calc.js known-answer — ค้นหนังสือ/โน้ตเรียนใน palette, คำสั่งตั้งการแจ้งเตือนส่งชุดเต็มของ scope custom ไม่ลบของเดิม, ลบที่ notifications.html)
-        run: npx playwright test palette.spec.js
-      - name: law-figures (law-figure-calc.js known-answer — บรรทัด @image ในบทเรียนกฎหมาย, ไม่มีรูป = ไม่แสดงอะไร, เลือกรูปจากคลัง image-gen → ผูก/เอาออก, ref ใน tanot:law:figures · ปุ่มแก้คำในบทเรียน tanot:law:fix)
-        run: npx playwright test law-figures.spec.js law-fix.spec.js
-      - name: invest (invest-calc.js เทียบฟังก์ชันเดิมของหน้าลงทุนทุกหลัก, มูลค่าสินทรัพย์ลงทุน known-answer + snapshot รายวันเวลาไทย, สมุดเทรดรวม, หน้าลงทุนที่ยุบรวมแล้วใช้ /api/proxy เท่านั้น, คีย์ข้อมูลผู้ใช้เดิมไม่เปลี่ยน, หน้า redirect, ซิงก์ 2 เครื่อง)
-        run: npx playwright test invest.spec.js
-      - name: github-redirect (GitHub Pages แบบ redirect ไป pages.dev)
-        run: npx playwright test github-redirect.spec.js
-      - name: session-layout (ช่องวันที่ไม่ล้นทั้งเว็บแบบจำลอง iOS, area เว้นระยะแถวใช้ล่าสุด, แถบเซสชันหมดอายุของ sw.js ตรวจจากหน้าเว็บเอง ไม่วนรีโหลด จำนวนรอซิงก์ เข้าสู่ระบบใหม่ 2 ขั้น)
-        run: npx playwright test session-layout.spec.js
-      - name: Upload Playwright report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: |
-            tests/playwright-report
-            tests/test-results
-          if-no-files-found: ignore
+
+  # ผลรวมบรรทัดเดียวของ PR — เขียวเมื่อทุก job ข้างบนผ่านจริง (ข้าม/ยกเลิก = ไม่ผ่าน)
+  tests:
+    if: always() && github.event_name != 'push'
+    needs: [check, guards, functional, word, audit, visual, theme]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: ทุก job ต้องผ่าน
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for r in $RESULTS; do [ "$r" = success ] || exit 1; done
 
   deploy:
-    if: github.event_name != 'pull_request'
-    needs: [check, tests]
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+    needs: [check, guards]
     concurrency:
       group: pages
       cancel-in-progress: false
