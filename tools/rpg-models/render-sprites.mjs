@@ -1,5 +1,7 @@
 // เรนเดอร์สไปรต์ของ Himavanta จากโมเดลใน models3d.js ด้วย Chromium ของ Playwright (ใช้ตอน build ไม่ใช่ตอนเล่น)
 // ใช้: node tools/rpg-models/render-sprites.mjs [--out assets/rpg/sprites] [--kinds knight,naga]
+//       node tools/rpg-models/render-sprites.mjs --title            ชีทหน้าไตเติล assets/rpg/sprites/title/<อาชีพ>.webp
+//       node tools/rpg-models/render-sprites.mjs --meshes <ไฟล์.json>  ตาข่ายตัวละครให้ render_covers.py (Blender)
 // รูปแบบผลลัพธ์ (ตายตัว — ผลเรนเดอร์จาก Blender ใน G7 วางทับได้โดยไม่แก้โค้ดเกม):
 //   <kind>.webp  ตารางเฟรม 128x128 · แถว = ทิศ 8 ทิศ (rowOf) · คอลัมน์ = ท่าเรียงตาม anims
 //   <kind>.json  { format, frame, dirs, rowOf, cols, anims:[[ท่า,จำนวนเฟรม]], frames:{"<kind>_<ท่า>_<ทิศ>_<เฟรม>":{x,y}} }
@@ -46,6 +48,22 @@ await page.waitForFunction(() => window.RPG_READY === true, null, { timeout: 300
 const ROWS = await page.evaluate(() => window.RPG_RENDER.ROWS);
 fs.mkdirSync(outDir, { recursive: true });
 const save = (name, dataUrl) => fs.writeFileSync(path.join(outDir, name), Buffer.from(dataUrl.split(",")[1], "base64"));
+
+/* ชีทหน้าไตเติล: 1 แถว = idle 12 + atk 12 เฟรม เฟรมละ 320px (rpg-start.js อ่านจำนวนเฟรมชุดนี้ตรงๆ — เปลี่ยนแล้วต้องแก้ที่นั่นด้วย) */
+if (process.argv.includes("--title")) {
+  const dir = path.join(outDir, "title"); fs.mkdirSync(dir, { recursive: true });
+  for (const k of ["knight", "mage", "archer", "rogue"]) {
+    const url = await page.evaluate((x) => window.RPG_RENDER.title(x, [["idle", 12], ["atk", 12]], 320, 0.55), k);
+    fs.writeFileSync(path.join(dir, k + ".webp"), Buffer.from(url.split(",")[1], "base64"));
+  }
+  await browser.close(); server.close(); process.exit(errs.length ? 1 : 0);
+}
+if (arg("meshes", "")) {
+  const want = { knight: ["atk", 0.36], mage: ["idle", 0.2], archer: ["atk", 0.46], rogue: ["walk", 0.2], kochasi: ["atk", 0.38], hera1: ["atk", 0.4], kumbhan: ["atk", 0.35] }, out = {};
+  for (const [k, [st, t]] of Object.entries(want)) out[k] = await page.evaluate(([a, b, c]) => window.RPG_RENDER.meshes(a, b, c), [k, st, t]);
+  fs.writeFileSync(path.resolve(arg("meshes", "")), JSON.stringify(out));
+  await browser.close(); server.close(); process.exit(errs.length ? 1 : 0);
+}
 
 let failed = 0;
 for (const [name, model, layout] of JOBS) {

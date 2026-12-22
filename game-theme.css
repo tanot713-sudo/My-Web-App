@@ -1,0 +1,87 @@
+/* game-theme.css — ธีมของหน้าเกม (games.html + หน้าเริ่มของ rpg.html) · โหลดหลัง theme.css · <body class="game">
+   ข้อยกเว้นที่เจ้าของสั่ง 2026-12-22 "ธีมเกมไม่ใช่เว็บ": สีและฟอนต์ของสองหน้านี้อยู่ที่ไฟล์นี้ไฟล์เดียว (ตัวแปร --game-*)
+   แล้วโยงกลับเข้า --ome-* บน body เพื่อให้ปุ่ม/กล่อง/แถบเมนูของกลางเป็นหน้าตาเกมเอง มืดเสมอทุกธีม/สีเน้น
+   หน้าอื่นห้ามลิงก์ไฟล์นี้ (theme-guards.mjs ตรวจ) · กฎเต็ม: docs/rules/games.md */
+body.game{
+  --game-night:#06130f; --game-plate:#0f241d; --game-plate-2:#17342a; --game-line:#2c4d40; --game-ctrl:#74998a;
+  --game-ink:#f6eeda; --game-dim:#b3c6ba; --game-faint:#7f9a8c;
+  --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600;
+  --game-jade:#43e2b1; --game-jade-soft:#123c30; --game-firefly:#ffe9a8;
+  --game-err:#ff8d7c; --game-err-fill:#b9322b; --game-warn:#ffc46b; --game-white:#ffffff;
+  --game-shade:rgba(3,12,9,.72); --game-clear:rgba(6,19,15,0);
+  --game-font:var(--ome-f);
+  --game-ease:cubic-bezier(.16,.9,.24,1);
+  --game-cut:12px;
+
+  --ome-bg:var(--game-night); --ome-card:var(--game-plate); --ome-ink:var(--game-ink); --ome-muted:var(--game-dim);
+  --ome-line:var(--game-line); --ome-ctrl:var(--game-ctrl); --ome-faint:var(--game-faint);
+  --ome-brand:var(--game-gold); --ome-brand-dk:var(--game-gold-hi); --ome-brand-sf:var(--game-plate-2);
+  --ome-surface-0:var(--game-night); --ome-surface-1:var(--game-plate); --ome-surface-2:var(--game-plate-2);
+  --ome-text-1:var(--game-ink); --ome-text-2:var(--game-dim); --ome-text-3:var(--game-faint);
+  --ome-border:var(--game-line); --ome-border-strong:var(--game-ctrl);
+  --ome-accent:var(--game-gold); --ome-accent-strong:var(--game-gold-hi); --ome-accent-soft:var(--game-plate-2);
+  --ome-on-accent:var(--game-on-gold);
+  --ome-ok:var(--game-jade); --ome-ok-soft:var(--game-jade-soft); --ome-ok-ink:var(--game-jade);
+  --ome-warn:var(--game-warn); --ome-warn-soft:var(--game-plate-2); --ome-warn-ink:var(--game-warn);
+  --ome-err:var(--game-err); --ome-err-fill:var(--game-err-fill); --ome-on-err:var(--game-white);
+  --ome-err-soft:var(--game-plate-2); --ome-err-ink:var(--game-err);
+  --ome-scrim:var(--game-shade);
+  color-scheme:dark; font-family:var(--game-font); -webkit-tap-highlight-color:transparent;
+}
+html:has(> body.game){background:#06130f;color-scheme:dark}
+
+/* ── มุมตัดแบบหินสลัก: ปุ่ม แผ่นข้อมูล ไทล์ ใช้รูปเดียวกัน ── */
+.game :is(.btn,.chip,.card,.input,.callout,.g-frame){--c:var(--game-cut);border-radius:0;
+  clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
+.game :is(.btn,.chip,.input){--c:8px}
+.game :is(.btn,.chip){min-height:44px;font-size:var(--ome-fs-base);user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:background-color .15s,color .15s,filter .15s,transform .15s var(--game-ease)}
+.game :is(.btn,.chip):active{transform:scale(.96)}
+.game .btn:not(.primary,.danger,.ghost){background:var(--game-plate-2);border-color:transparent}
+.game .btn:not(.primary,.danger,.ghost):hover{background:var(--game-line)}
+.game .btn.primary{background:linear-gradient(180deg,var(--game-gold-hi) 0 50%,var(--game-gold) 50% 100%);border-color:transparent;color:var(--game-on-gold);font-weight:700}
+.game .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--game-white) 0 50%,var(--game-gold-hi) 50% 100%)}
+.game .btn.lg{min-height:54px;padding:0 30px;font-size:var(--ome-fs-lg)}
+.game .btn.ghost{color:var(--game-ink)}
+/* clip-path ตัดเส้นโฟกัสด้านนอก — วงโฟกัสจึงอยู่ด้านใน */
+.game :is(.btn,.chip,.input):focus-visible{outline:3px solid var(--game-jade);outline-offset:-5px}
+.game .btn.primary:focus-visible{outline-color:var(--game-on-gold)}
+.game .input{background:var(--game-night);color:var(--game-ink);font-weight:600}
+.game .chip{background:var(--game-plate-2);border-color:transparent;color:var(--game-ink)}
+.game .chip:hover{background:var(--game-line);border-color:transparent}
+.game .chip[aria-pressed="true"]{background:var(--game-gold);color:var(--game-on-gold)}
+
+/* ── ฉากป่าหิมพานต์ 3 ชั้น (Blender: tools/rpg-models/render_covers.py) ──
+   ชั้นเลื่อนตามเมาส์ผ่าน --mx/--my (-1..1) และไหลช้าๆ เองบนจอสัมผัส (translate แยกจาก transform) */
+.g-scene{position:absolute;inset:0;overflow:hidden;background:var(--game-night);--mx:0;--my:0}
+.g-scene > img{position:absolute;inset:-3%;width:106%;height:106%;max-width:none;object-fit:cover;object-position:50% 70%;will-change:transform;
+  transform:translate3d(calc(var(--mx) * var(--d) * -1px),calc(var(--my) * var(--d) * -.5px),0)}
+.g-scene > .far{--d:5}
+.g-scene > .mid{--d:12}
+.g-scene > .near{--d:30;top:-4%;height:108%;width:54%}
+.g-scene > .near.l{left:-4%;right:auto;object-position:0 70%;-webkit-mask-image:linear-gradient(90deg,#000 72%,transparent);mask-image:linear-gradient(90deg,#000 72%,transparent)}
+.g-scene > .near.r{right:-4%;left:auto;object-position:100% 70%;-webkit-mask-image:linear-gradient(-90deg,#000 72%,transparent);mask-image:linear-gradient(-90deg,#000 72%,transparent)}
+@media (max-aspect-ratio:1/1){.g-scene > .near{width:44%}.g-scene > .near.l{left:-12%}.g-scene > .near.r{right:-12%}}
+@media (prefers-reduced-motion:no-preference){
+  .g-scene > .far{animation:g-drift 26s ease-in-out infinite alternate}
+  .g-scene > .near.l{animation:g-sway 11s ease-in-out infinite alternate}
+  .g-scene > .near.r{animation:g-sway 13s ease-in-out -5s infinite alternate}
+}
+@keyframes g-drift{from{translate:-10px 0}to{translate:10px -4px}}
+@keyframes g-sway{from{translate:0 0;rotate:-.35deg}to{translate:6px 4px;rotate:.45deg}}
+
+/* หิ่งห้อย */
+.g-fly{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:var(--game-firefly);
+  box-shadow:0 0 10px 3px var(--game-gold);opacity:0}
+@media (prefers-reduced-motion:no-preference){.g-fly{animation:g-fly var(--t) ease-in-out var(--w) infinite}}
+@media (prefers-reduced-motion:reduce){.g-fly{opacity:.7}}
+@keyframes g-fly{0%{opacity:0;transform:translate3d(0,0,0) scale(.5)}25%{opacity:.95}50%{opacity:.25;transform:translate3d(26px,-34px,0) scale(1)}75%{opacity:.9}100%{opacity:0;transform:translate3d(-14px,-78px,0) scale(.5)}}
+
+.g-logo{display:block;width:100%;height:auto;aspect-ratio:760/140}
+
+/* ── สีประจำเกมในหน้ารวม: --g แสงรอบไทล์ · --g-lo แผ่นชื่อ · --g-hi ตัวอักษรรอง ── */
+.g-himavanta{--g:#2fe0a6;--g-lo:#0b3b31;--g-hi:#a5f0d4}
+.g-typing{--g:#ff7a4d;--g-lo:#7a1f14;--g-hi:#ffd9c2}
+.g-racing{--g:#ff4d5e;--g-lo:#4a1229;--g-hi:#ffc9b8}
+.g-words{--g:#4fd0f0;--g-lo:#0a4468;--g-hi:#c4effb}
+.g-law{--g:#f0b45e;--g-lo:#5a1526;--g-hi:#ffd9c2}

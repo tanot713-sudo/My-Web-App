@@ -16,7 +16,7 @@
   const toast = (m, kind) => { if (root.tanotToast) root.tanotToast(m, kind); };
   const num = (n) => root.OME_I18N.number(n);
 
-  let state = { playing: false, loading: false, creating: false, cls: "knight", name: "" };
+  let state = { playing: false, loading: false, creating: false, tools: false, cls: "knight", name: "" };
 
   function fmtPlayed(ms) { const m = Math.floor(ms / 60000); return m < 60 ? RT("st.minutes", { n: num(m) }) : RT("st.hours", { h: num(Math.floor(m / 60)), m: num(m % 60) }); }
 
@@ -25,13 +25,40 @@
     const host = $("rpg-start"); host.textContent = "";
     const loaded = S.load();
     const save = loaded.save;
-    const head = el("div", "page-head"); const h1 = el("h1", null, "Himavanta"); h1.setAttribute("data-i18n-skip", ""); head.appendChild(h1); host.appendChild(head);
+    host.appendChild(topBar());
+    const h1 = el("h1", "rt-logo"), logo = el("img", "g-logo"); logo.src = "assets/rpg/title/logo.svg"; logo.alt = "Himavanta"; logo.width = 760; logo.height = 140; h1.appendChild(logo); host.appendChild(h1);
     if (loaded.recovered) { const c = el("div", "callout warn", RT("st.recovered")); c.setAttribute("role", "status"); host.appendChild(c); }
     else if (!save && loaded.error) { const c = el("div", "callout err", RT(loaded.error === "newer" ? "st.err.newer" : "st.loadBroken")); c.setAttribute("role", "status"); host.appendChild(c); }
     if (loaded.error === "newer") return; // ห้ามเล่น/สร้างทับเซฟของเกมรุ่นใหม่กว่า — โหลดหน้าใหม่ให้ได้โค้ดล่าสุด
-    if (save && !state.creating) host.appendChild(continueCard(save));
-    else host.appendChild(createCard(!!save));
-    host.appendChild(saveTools(save));
+    const body = el("div", "rt-body"); host.appendChild(body);
+    body.appendChild(save && !state.creating ? home(save) : createView(!!save));
+  }
+  // วาดใหม่แล้วคืนโฟกัสให้ปุ่มที่เกี่ยวข้อง (คีย์บอร์ดไม่หลุดไปต้นหน้า)
+  function redraw(focusSel) { render(); const f = focusSel && $("rpg-start").querySelector(focusSel); if (f) f.focus({ preventScroll: true }); }
+
+  function topBar() {
+    const bar = el("div", "rt-top");
+    const back = el("a", "btn", RT("st.games")); back.href = "games.html"; bar.appendChild(back);
+    const en = root.OME_LANG.get() === "en";
+    const lang = btn(en ? "ไทย" : "English", "", () => { root.OME_LANG.set(en ? "th" : "en"); $("rpg-lang").focus({ preventScroll: true }); }); lang.id = "rpg-lang"; lang.lang = en ? "th" : "en"; lang.setAttribute("data-i18n-skip", ""); bar.appendChild(lang);
+    return bar;
+  }
+  function sprite(cls) { const s = el("span", "hero-sprite"); s.style.backgroundImage = "url(assets/rpg/sprites/title/" + cls + ".webp)"; return s; }
+  function savesButton() {
+    const b = btn(RT("st.saves"), "", () => { state.tools = !state.tools; redraw("#rpg-saves"); });
+    b.id = "rpg-saves"; b.setAttribute("aria-expanded", String(state.tools)); return b;
+  }
+
+  function home(save) {
+    const box = el("div", "rt-home"), menu = el("div", "rt-menu"), me = el("div", "rt-me");
+    menu.appendChild(btn(RT("st.continue"), "primary lg", play));
+    menu.appendChild(btn(RT("st.newChar"), "", () => { state.creating = true; state.tools = false; redraw('.rt-pick[aria-pressed="true"]'); }));
+    menu.appendChild(savesButton());
+    if (state.tools) menu.appendChild(saveTools(save));
+    [...menu.children].forEach((n, i) => n.style.setProperty("--i", i));
+    me.appendChild(sprite(S.summary(save).classId)); me.appendChild(el("span", "rt-ring"));
+    box.appendChild(menu); box.appendChild(me); box.appendChild(saveCard(save));
+    return box;
   }
 
   function row(k, v, skip) {
@@ -39,7 +66,7 @@
     return [a, b];
   }
 
-  function continueCard(save) {
+  function saveCard(save) {
     const s = S.summary(save);
     const card = el("section", "card");
     const h = el("div", "card-head"); const h2 = el("h2", null, s.name || CLS[s.classId]); h2.setAttribute("data-i18n-skip", ""); h.appendChild(h2); card.appendChild(h);
@@ -48,36 +75,41 @@
       row(RT("st.played"), fmtPlayed(s.playMs)), row(RT("st.savedAt"), s.savedAt ? root.OME_I18N.date(s.savedAt, { dateStyle: "medium", timeStyle: "short" }) : "—")]
       .forEach(([k, v]) => { kv.appendChild(k); kv.appendChild(v); });
     card.appendChild(kv);
-    const foot = el("div", "rpg-actions");
-    foot.appendChild(btn(RT("st.continue"), "primary", play));
-    foot.appendChild(btn(RT("st.newChar"), "", () => { state.creating = true; render(); }));
-    card.appendChild(foot);
     return card;
   }
 
-  function createCard(hasSave) {
-    const card = el("section", "card");
-    const h = el("div", "card-head"); h.appendChild(el("h2", null, RT("st.newChar"))); card.appendChild(h);
-    const form = el("form", "rpg-form");
+  function createView(hasSave) {
+    const box = el("div", "rt-new");
+    box.appendChild(el("h2", null, RT("st.newChar")));
+    const fs = el("div", "rt-roster"); fs.setAttribute("role", "group"); fs.setAttribute("aria-label", RT("st.class"));
+    const pick = (b, id) => {
+      state.cls = id;
+      fs.querySelectorAll(".rt-pick").forEach((x) => { const on = x === b; x.setAttribute("aria-pressed", String(on)); x.firstChild.classList.toggle("hit", on); });
+    };
+    S.CLASSES.forEach((id, i) => {
+      const b = el("button", "tile rt-pick"); b.type = "button"; b.style.setProperty("--i", i); b.setAttribute("aria-pressed", String(state.cls === id));
+      const name = el("b", null, CLS[id]); name.setAttribute("data-i18n-skip", "");
+      b.appendChild(sprite(id)); b.appendChild(el("span", "rt-ring")); b.appendChild(name);
+      b.addEventListener("click", () => pick(b, id));
+      fs.appendChild(b);
+    });
+    fs.addEventListener("keydown", (e) => { // ลูกศรซ้าย/ขวาเลือกอาชีพ
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!step) return;
+      const all = [...fs.querySelectorAll(".rt-pick")], at = all.indexOf(document.activeElement); if (at < 0) return;
+      e.preventDefault(); const to = all[(at + step + all.length) % all.length]; to.focus(); to.click();
+    });
+    box.appendChild(fs);
+    const form = el("form", "card rpg-form"); form.style.setProperty("--i", 4);
     const field = el("div", "field"); const lab = el("label", null, RT("st.name")); lab.htmlFor = "rpg-name";
     const inp = el("input", "input"); inp.id = "rpg-name"; inp.type = "text"; inp.maxLength = 12; inp.autocomplete = "off"; inp.value = state.name; inp.setAttribute("enterkeyhint", "go");
     inp.addEventListener("input", () => { state.name = inp.value; });
     field.appendChild(lab); field.appendChild(inp); form.appendChild(field);
-    const fs = el("fieldset", "rpg-classes"); fs.appendChild(el("legend", null, RT("st.class")));
-    const seg = el("div", "rpg-chips");
-    S.CLASSES.forEach((id) => {
-      const b = el("button", "chip", CLS[id]); b.type = "button"; b.setAttribute("data-i18n-skip", ""); b.setAttribute("aria-pressed", String(state.cls === id));
-      b.addEventListener("click", () => { state.cls = id; seg.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
-      seg.appendChild(b);
-    });
-    fs.appendChild(seg); form.appendChild(fs);
-    const foot = el("div", "rpg-actions");
-    const go = el("button", "btn primary", RT("st.create")); go.type = "submit"; foot.appendChild(go);
-    if (hasSave) foot.appendChild(btn(RT("st.cancel"), "ghost", () => { state.creating = false; render(); }));
-    form.appendChild(foot);
+    const go = el("button", "btn primary", RT("st.create")); go.type = "submit"; form.appendChild(go);
+    form.appendChild(hasSave ? btn(RT("st.cancel"), "", () => { state.creating = false; redraw(".rt-menu .btn"); }) : savesButton());
     form.addEventListener("submit", (e) => { e.preventDefault(); createChar(hasSave); });
-    card.appendChild(form);
-    return card;
+    box.appendChild(form);
+    if (!hasSave && state.tools) box.appendChild(saveTools(null));
+    return box;
   }
 
   async function createChar(hasSave) {
@@ -90,13 +122,13 @@
   }
 
   function saveTools(save) {
-    const bar = el("div", "rpg-actions rpg-tools");
+    const bar = el("div", "rpg-tools");
     const file = el("input"); file.type = "file"; file.accept = "application/json,.json"; file.id = "rpg-file"; file.hidden = true;
     file.addEventListener("change", () => { const f = file.files && file.files[0]; file.value = ""; if (f) importFile(f); });
     bar.appendChild(file);
-    bar.appendChild(btn(RT("st.import"), "ghost", () => file.click()));
-    if (save) bar.appendChild(btn(RT("st.export"), "ghost", () => exportSave(save)));
-    if (S.readBackup(root.localStorage).before.length) bar.appendChild(btn(RT("st.restore"), "ghost", restore));
+    bar.appendChild(btn(RT("st.import"), "", () => file.click()));
+    if (save) bar.appendChild(btn(RT("st.export"), "", () => exportSave(save)));
+    if (S.readBackup(root.localStorage).before.length) bar.appendChild(btn(RT("st.restore"), "", restore));
     return bar;
   }
 
@@ -161,7 +193,9 @@
 
   function init() {
     $("rpg-exit").addEventListener("click", exit);
-    render();
+    root.GameScene(document.body, $("rpg-scene"), [$("rpg-scene")]);
+    $("rpg-start").classList.add("rt-in"); render();
+    setTimeout(() => $("rpg-start").classList.remove("rt-in"), 1600);
     root.OME_LANG.onChange(() => {
       $("rpg-exit").textContent = RT("st.exit");
       // ข้อความในเกม (canvas + หน้าต่าง) ตั้งค่าตอนโหลด จึงบันทึกแล้วเปิดหน้าเกมใหม่เป็นภาษาใหม่

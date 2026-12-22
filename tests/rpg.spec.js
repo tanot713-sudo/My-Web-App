@@ -28,19 +28,19 @@ test('เปิดแบบออฟไลน์ เล่นกับ Phaser �
   const loaded = [];
   page.on('request', (r) => loaded.push(new URL(r.url()).pathname));
   await page.goto('/rpg.html');
-  await expect(page.locator('nav.ome-nav')).toBeVisible();
+  await expect(page.locator('nav.ome-nav')).toBeHidden(); // ไตเติลเต็มจอ ไม่มีแถบเว็บ
+  await expect(page.locator('#rpg-start a[href="games.html"]')).toBeVisible();
   expect(loaded.some((p) => /phaser/.test(p)), 'หน้าเริ่มไม่โหลด Phaser').toBe(false);
   await createChar(page, 'ทดสอบ', 'Rishi');
   await expect(page.locator('#rpg-stage canvas')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#rpg-root')).toHaveCount(1, { timeout: 30000 });
-  await expect(page.locator('nav.ome-nav')).toBeHidden();
+  await expect(page.locator('#rpg-start')).toBeHidden();
   await page.waitForTimeout(2500);
   expect(loaded.filter((p) => /three|assets-data/.test(p))).toEqual([]);
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
-  // ออกจากเกม = บันทึกแล้วกลับหน้าเริ่ม (มีแถบของ shell คืน)
+  // ออกจากเกม = บันทึกแล้วกลับหน้าเริ่ม
   await page.locator('#rpg-exit').click();
-  await expect(page.locator('nav.ome-nav')).toBeVisible();
   await expect(page.getByRole('button', { name: 'เล่นต่อ' })).toBeVisible();
 });
 
@@ -106,6 +106,7 @@ test('เซฟที่อ่านไม่ได้ไม่ถูกทั�
 test('ส่งออก → นำเข้า: ตรวจก่อนเขียน สำรองของเดิมก่อนทับ และกู้คืนได้', async ({ page }) => {
   await seed(page, G1_SAVE);
   await page.goto('/rpg.html');
+  await page.locator('#rpg-saves').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'ส่งออกเซฟ' }).click()]);
   const exported = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
   expect(exported).toMatchObject({ v: 2, char: { gold: 77 }, gear: { stones: { awaken: 9 } } });

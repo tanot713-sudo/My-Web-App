@@ -430,5 +430,5 @@
     return cv;
   }
 
-  root.MODELS3D = { renderNpcSheet, renderGameSheet, FRAME, DIRS, ANIMS, COLS, KINDS, pose, renderFrame, renderSheet };
+  root.MODELS3D = { renderNpcSheet, renderGameSheet, FRAME, DIRS, ANIMS, COLS, KINDS, pose, rig, renderFrame, renderSheet };
 })(window);
