@@ -106,6 +106,18 @@ test('จำปุ่มล่วงหน้า: กดก่อนคูลด
   expect(r.rollBuffered).toBe(true);
 });
 
+test('เครื่องช้า 3 เฟรม/วินาที: ปุ่มที่จำไว้ยังออก · แต่หยุดเกมคั่นแล้วกลับมา = ไม่ออกเอง', async ({ page }) => {
+  const r = await run(page, () => {
+    const T = /** @type {any} */ (window).T, out = {}, F = 330;
+    const press2 = () => { T.reset(); const m = T.target(0.8, 0); m.stunUntil = T.now() + 1e9; T.tap('SPACE'); T.step(F); T.step(20); const hp = m.hp; T.tap('SPACE'); return () => hp - m.hp; };
+    let lost = press2(); T.step(F); T.step(F); out.slow = lost();
+    lost = press2(); T.scene.scene.pause(); T.run(3000, 100); T.scene.scene.resume(); T.run(400); out.paused = lost();
+    return out;
+  });
+  expect(r.slow).toBeGreaterThan(0);
+  expect(r.paused).toBe(0);
+});
+
 test('กลิ้งตัดได้ทุกท่าทุกเวลา อมตะตั้งแต่เฟรมแรก ดาเมจที่ปล่อยไปแล้วยังโดน', async ({ page }) => {
   for (const [cls, key] of [['knight', 'SPACE'], ['knight', 'FOUR'], ['rogue', 'ONE'], ['rogue', 'FOUR'], ['mage', 'FOUR'], ['archer', 'THREE']]) {
     for (const at of [0, 30, 150]) {

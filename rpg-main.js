@@ -4328,7 +4328,7 @@
     touchStep(Date.now());
     const dt = Math.min(FEEL.WALK.dtMax, delta > 0 ? delta : 1000 / 60), nowAct = Date.now();
     frameK = (dt * 60) / 1000;
-    if (queued && nowAct >= queued.at) { const q = queued; queued = null; if (nowAct - q.at <= FEEL.BUFFER_MS) q.run(); } // เก่ากว่านั้น = เกมถูกหยุดคั่นไว้ ทิ้ง
+    if (queued && nowAct >= queued.at) { const q = queued; queued = null; if (nowAct - q.at <= FEEL.BUFFER_MS + (delta || 0)) q.run(); } // เก่ากว่าเฟรมที่เพิ่งผ่าน = เกมถูกหยุดคั่นไว้ ทิ้ง
     // ---- เดิน: ออกตัว/หยุดเกือบทันที เปลี่ยนทิศทันที ระยะไม่ขึ้นกับ FPS (ค่าอยู่ใน FEEL.WALK) ----
     const inp = controlsLocked() ? { on: false, x: 0, y: 0 } : moveInput(), ix = inp.x, iy = inp.y;
     const MAX_V = FEEL.WALK.speed * (1 + Math.max(-0.5, gearStats.moveSpeed / 100)) * pChillMul(); // ทุกทิศเร็วเท่ากัน รวมทั้งเดินเฉียง
