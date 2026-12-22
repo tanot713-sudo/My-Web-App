@@ -31,6 +31,11 @@
     try { return new URLSearchParams(location.search).get('embed') === '1'; } catch (e) { return false; }
   }
 
+  /* ── แถบเมนูล่างใช้กับเครื่องที่นิ้วเป็นตัวชี้หลัก (iPhone/iPad) ไม่ใช่คอมที่ใช้เมาส์ (รวมโน้ตบุ๊กจอสัมผัส) — ตั้งคลาสก่อนหน้าวาดเสร็จ กันหน้ากระตุก ── */
+  var touchMq = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
+  function touchFirst() { return !!(touchMq && touchMq.matches); }
+  if (!isEmbedded() && touchFirst()) document.documentElement.classList.add('ome-tb');
+
   /* ── วิดเจ็ตแชท AI ลอย (ปุ่ม 💬 มุมขวาล่างทุกหน้า) — เดิมเป็นหน้าแยก ai-chat.html ย้ายมาเป็นวิดเจ็ต
      ลอยแทนตามที่ผู้ใช้ขอ ฉีด <script> เข้าไปจากที่นี่แทนที่จะต้องแก้ <head>/<body> ของทุกหน้า (30+ไฟล์)
      เอง — ตัว ai-chat-widget.js สร้าง DOM/CSS/logic ของวิดเจ็ตเองทั้งหมด ไม่โหลดโมเดล AI ใดๆ ตอนนี้
@@ -73,6 +78,7 @@
       search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', settings: 'ตั้งค่า',
       accent: 'เลือกธีมเว็บ', style: 'ประเภทธีม', lang: 'ภาษา', font: 'ตัวอักษร', bg: 'ความเข้มภาพพื้นหลัง', bgimg: 'ภาพพื้นหลังหน้านี้…',
       'bg.off': 'ปิด', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง (ปกติ)', 'bg.strong': 'ชัด',
+      tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
       clearData: 'ล้างข้อมูล', help: 'Help', credits: 'เครดิต & ลิขสิทธิ์',
       'accent.teal': 'เขียวน้ำทะเล (ปกติ)', 'accent.blue': 'น้ำเงิน', 'accent.violet': 'ม่วง', 'accent.orange': 'ส้ม', 'accent.graphite': 'เทาเข้ม', 'accent.olive': 'เขียวมะกอก', 'accent.plum': 'ม่วงมังคุด',
       'style.flat': 'เรียบ (ปกติ)', 'style.soft': 'นุ่ม', 'style.outline': 'เส้นขอบ',
@@ -84,6 +90,7 @@
       search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', settings: 'Settings',
       accent: 'Accent colour', style: 'Surface style', lang: 'Language', font: 'Font', bg: 'Background image intensity', bgimg: 'This page background image…',
       'bg.off': 'Off', 'bg.soft': 'Light', 'bg.mid': 'Medium (default)', 'bg.strong': 'Vivid',
+      tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
       clearData: 'Clear data', help: 'Help', credits: 'Credits & licenses',
       'accent.teal': 'Teal (default)', 'accent.blue': 'Blue', 'accent.violet': 'Violet', 'accent.orange': 'Orange', 'accent.graphite': 'Graphite', 'accent.olive': 'Olive', 'accent.plum': 'Mangosteen',
       'style.flat': 'Flat (default)', 'style.soft': 'Soft', 'style.outline': 'Outline',
@@ -373,7 +380,7 @@
     i18nAttr(searchBtn, 'aria-label', 'search');
     searchBtn.setAttribute('aria-haspopup', 'dialog');
     searchBtn.innerHTML = '<svg class="ome-icon" width="16" height="16" aria-hidden="true"><use href="' + BASE + 'icons.svg#i-search"/></svg>';
-    searchBtn.addEventListener('click', function () { openPalette(); });
+    searchBtn.addEventListener('click', function () { closeDrawer(); openPalette(); });
     right.appendChild(searchBtn);
     var themeBtn = document.createElement('button');
     themeBtn.id = 'omeThemeBtn';
@@ -597,6 +604,8 @@
       settingsPanel.appendChild(bgImgRow);
     }
 
+    var settingsEnd = document.createElement('div'); // แถว "แถบเมนูล่าง" แทรกก่อนจุดนี้ (buildTabbar)
+    settingsPanel.appendChild(settingsEnd);
     var SETTINGS_ROWS = [
       { key: 'clearData' },
       { key: 'help', divider: true }
@@ -618,6 +627,7 @@
     function closeSettings() { settingsPanel.classList.remove('open'); gearBtn.setAttribute('aria-expanded', 'false'); }
     gearBtn.addEventListener('click', function (e) {
       e.stopPropagation();
+      closeDrawer(); // หน้า app บนจอสัมผัส ปุ่มนี้อยู่ในหัวลิ้นชัก
       gearBtn.setAttribute('aria-expanded', settingsPanel.classList.toggle('open') ? 'true' : 'false');
     });
     document.addEventListener('click', function (e) {
@@ -668,8 +678,9 @@
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
-    function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); }
-    function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); }
+    var drawerCb = null;
+    function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); if (drawerCb) drawerCb(true); }
+    function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); if (drawerCb) drawerCb(false); }
 
     hamburger.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawer);
@@ -678,6 +689,187 @@
     drawer.addEventListener('click', function (e) {
       if (e.target.closest && e.target.closest('a.ome-menu-link')) closeDrawer();
     });
+
+    buildTabbar({
+      nav: nav, right: right, drawerHead: head, openDrawer: openDrawer, onDrawer: function (fn) { drawerCb = fn; },
+      settingsPanel: settingsPanel, settingsEnd: settingsEnd
+    });
+  }
+
+  /* ── แถบเมนูล่าง (จอสัมผัส iPhone/iPad) — 4 ปุ่มลัดที่ผู้ใช้เลือกได้ + ปุ่มเมนู (เปิดลิ้นชักเดิม) ──
+     แสดงเมื่อเครื่องใช้นิ้วเป็นหลัก (html.ome-tb) · ความสูง/ที่เว้น/การซ่อนตามสถานะ (แป้นพิมพ์ อ่านเต็มจอ แอปเต็มจอ พิมพ์) อยู่ใน theme.css
+     ส่วน "แถบเมนูล่าง" ผ่าน --ome-tb-h / --ome-tb-space · หน้า data-layout="app": แถบล่างแทนแถบบน (ปุ่มค้นหา/ธีม/ตั้งค่าย้ายไปหัวลิ้นชัก) พื้นที่ทำงานจึงเท่าเดิม
+     ค่าที่เลือก: tanot:nav:tabs = [key ของ MENU × 4] ซิงก์ข้ามเครื่อง (ยังไม่เคยเปลี่ยน = ไม่มีคีย์) */
+  var TAB_KEY = 'tanot:nav:tabs';
+  var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
+  /* ป้ายคำเดียวบรรทัดเดียว ต้องพอดีปุ่มกว้าง 72px (จอ 360) แม้ตัวอักษรใหญ่ขึ้น 20% — เทสต์วัดทุกรายการ · ไม่มีในนี้ = ป้ายของ MENU สั้นพออยู่แล้ว */
+  var TAB_SHORT = {
+    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['เขียนแบบ', 'Drafting'],
+    'extract-text': ['OCR', 'OCR'], 'doc-check': ['ตรวจคำ', 'Check'], 'data-compare': ['เทียบ', 'Compare'], tts: ['เสียง', 'Speech'],
+    cad: ['CAD', 'CAD'], 'est-cost': ['ราคา', 'Estimate'], maintenance: ['งานซ่อม', 'Repairs'], electrical: ['ไฟฟ้า', 'Electric'],
+    'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['การเงิน', 'Budget'], insurance: ['ประกัน', 'Policies'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],
+    bitcoin: ['คริปโต', 'Crypto'], 'gov-bond': ['พันธบัตร', 'Bonds'], lottery: ['สลาก', 'Lottery'], journal: ['สมุดเทรด', 'Journal'], news: ['ข่าวหุ้น', 'News'],
+    business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
+    'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
+    cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
+    settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
+  };
+  var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
+  (function walk(nodes, ic, area) {
+    nodes.forEach(function (n) {
+      var i = n.icon || ic, a = area || n;
+      if (n.href && n.status !== 'soon') TAB_NODES[n.key] = { node: n, icon: i, area: a };
+      if (n.children) walk(n.children, i, a);
+    });
+  })(MENU, 'folder', null);
+  /* ค่าที่เก็บ → 4 key ที่ใช้ได้และไม่ซ้ำ (รายการที่หายไปจาก MENU / ข้อมูลเสีย = ค่าเริ่มต้นตัวที่ยังว่าง) */
+  function tabKeys() {
+    var v = null;
+    try { v = window.TanotData ? window.TanotData.read(TAB_KEY, null) : JSON.parse(localStorage.getItem(TAB_KEY) || 'null'); } catch (e) {}
+    if (!Array.isArray(v)) v = [];
+    var out = TAB_DEFAULT.map(function (d, i) {
+      return typeof v[i] === 'string' && Object.prototype.hasOwnProperty.call(TAB_NODES, v[i]) && v.indexOf(v[i]) === i ? v[i] : null;
+    });
+    return out.map(function (k, i) {
+      if (k) return k;
+      k = [TAB_DEFAULT[i]].concat(TAB_DEFAULT).filter(function (d) { return out.indexOf(d) === -1; })[0];
+      out[i] = k;
+      return k;
+    });
+  }
+  function saveTabKeys(keys) {
+    if (window.TanotData && window.TanotData.update) window.TanotData.update(TAB_KEY, function () { return keys; });
+    else try { localStorage.setItem(TAB_KEY, JSON.stringify(keys)); } catch (e) {}
+  }
+  function tabLabel(k) {
+    var s = TAB_SHORT[k];
+    return s ? s[getUILangGlobal() === 'en' ? 1 : 0] : L(TAB_NODES[k].node);
+  }
+  /* ปุ่มไหนคือหน้านี้: ชื่อไฟล์ตรง (Cloudflare Pages ตัด .html ออกจาก URL) + query ตรงถ้า href มี — ไม่สน hash (แท็บในหน้า) */
+  function tabIsHere(href) {
+    var p = href.split('#')[0].split('?'), here = /\.[a-z]+$/i.test(HERE) ? HERE : HERE + '.html';
+    return p[0] === here && (!p[1] || location.search.replace(/^\?/, '').split('&').indexOf(p[1]) !== -1);
+  }
+
+  function buildTabbar(ui) {
+    var root = document.documentElement, onRedraw = [];
+    var bar = document.createElement('nav');
+    bar.className = 'ome-tabbar';
+    i18nAttr(bar, 'aria-label', 'tabbar');
+    var row = document.createElement('div');
+    row.className = 'ome-tabbar-row';
+    bar.appendChild(row);
+    var menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'ome-tabbar-item';
+    menuBtn.setAttribute('aria-haspopup', 'dialog');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.innerHTML = '<span class="ic">' + icon('menu', 22) + '</span>';
+    var menuTx = i18nText(document.createElement('span'), 'tabMenu');
+    menuTx.className = 'tx';
+    menuBtn.appendChild(menuTx);
+    menuBtn.addEventListener('click', ui.openDrawer);
+    ui.onDrawer(function (open) { menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+
+    function draw() {
+      row.innerHTML = '';
+      tabKeys().forEach(function (k) {
+        var a = document.createElement('a');
+        a.className = 'ome-tabbar-item';
+        a.setAttribute('data-tab', k);
+        a.href = BASE + TAB_NODES[k].node.href;
+        if (tabIsHere(TAB_NODES[k].node.href)) a.setAttribute('aria-current', 'page');
+        a.innerHTML = '<span class="ic">' + icon(TAB_NODES[k].icon, 22) + '</span><span class="tx"></span>';
+        a.lastChild.textContent = tabLabel(k);
+        row.appendChild(a);
+      });
+      row.appendChild(menuBtn);
+      onRedraw.forEach(function (f) { f(); });
+    }
+
+    /* แถว "แถบเมนูล่าง" ในแผงตั้งค่า — select ของเครื่อง 4 ช่อง (เลือกซ้ำกับช่องอื่น = สลับที่กัน) */
+    var setRow = document.createElement('button');
+    setRow.type = 'button';
+    setRow.className = 'ome-settings-row ome-tabbar-set';
+    setRow.setAttribute('aria-expanded', 'false');
+    setRow.appendChild(i18nText(document.createElement('span'), 'tabbar'));
+    var setWrap = document.createElement('div');
+    setWrap.className = 'ome-theme-swatches ome-tabbar-set';
+    setWrap.id = 'omeTabbarSet';
+    setRow.setAttribute('aria-controls', setWrap.id);
+    setRow.addEventListener('click', function () { setRow.setAttribute('aria-expanded', setWrap.classList.toggle('open') ? 'true' : 'false'); });
+    var selects = TAB_DEFAULT.map(function (d, i) {
+      var lb = document.createElement('label'), nm = document.createElement('span'), sel = document.createElement('select');
+      lb.className = 'ome-tabbar-pick';
+      lb.appendChild(nm); lb.appendChild(sel);
+      sel.className = 'select';
+      sel.addEventListener('change', function () {
+        var keys = tabKeys(), dup = keys.indexOf(sel.value);
+        if (dup !== -1) keys[dup] = keys[i];
+        keys[i] = sel.value;
+        saveTabKeys(keys);
+        draw();
+      });
+      setWrap.appendChild(lb);
+      return { nm: nm, sel: sel };
+    });
+    var reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'ome-theme-swatch';
+    reset.appendChild(i18nText(document.createElement('span'), 'tabReset'));
+    reset.addEventListener('click', function () { saveTabKeys(TAB_DEFAULT.slice()); draw(); });
+    setWrap.appendChild(reset);
+    onRedraw.push(function () {
+      var keys = tabKeys();
+      selects.forEach(function (s, i) {
+        s.nm.textContent = t('tabSlot', { n: i + 1 });
+        s.sel.innerHTML = '';
+        var area = null, group = null;
+        Object.keys(TAB_NODES).forEach(function (k) {
+          var e = TAB_NODES[k];
+          if (e.area !== area) { area = e.area; group = document.createElement('optgroup'); group.label = L(area); s.sel.appendChild(group); }
+          var o = document.createElement('option');
+          o.value = k; o.textContent = L(e.node);
+          group.appendChild(o);
+        });
+        s.sel.value = keys[i];
+      });
+    });
+    ui.settingsPanel.insertBefore(setRow, ui.settingsEnd);
+    ui.settingsPanel.insertBefore(setWrap, ui.settingsEnd);
+
+    draw();
+    document.body.appendChild(bar);
+    if (window.OME_LANG && window.OME_LANG.onChange) window.OME_LANG.onChange(draw);
+    if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function (keys) { if (keys.indexOf(TAB_KEY) !== -1) draw(); });
+
+    /* หน้า app: แถบบนถูกแทนด้วยแถบล่าง → ปุ่มค้นหา/ธีม/ตั้งค่าอยู่หัวลิ้นชัก · เครื่องที่สลับเป็นเมาส์กลางคัน = กลับที่เดิม */
+    function place() {
+      root.classList.toggle('ome-tb', touchFirst());
+      if (root.classList.contains('ome-tb') && document.body.getAttribute('data-layout') === 'app') ui.drawerHead.insertBefore(ui.right, ui.drawerHead.lastChild);
+      else ui.nav.appendChild(ui.right);
+    }
+    place();
+    if (touchMq && touchMq.addEventListener) touchMq.addEventListener('change', place);
+
+    /* แป้นพิมพ์บนจอ: iOS ไม่ย่อ layout viewport — ดูจากส่วนที่มองเห็น (คูณ scale ไม่ให้การถ่างนิ้วซูมนับเป็นแป้นพิมพ์) */
+    var vv = window.visualViewport;
+    if (vv) vv.addEventListener('resize', function () {
+      root.classList.toggle('ome-kb', window.innerHeight - vv.height * vv.scale > 120);
+    });
+
+    /* เลื่อนหน้าลง = หลบ · เลื่อนขึ้น / ใกล้บนสุด / สุดหน้า = โผล่ — เฉพาะการเลื่อนของตัวหน้า (กล่องที่เลื่อนในตัวมีที่เว้นตายตัว หลบแล้วเหลือแถบว่าง)
+       ขยับด้วย transform อย่างเดียว ที่เว้นท้ายหน้าไม่เปลี่ยน จึงไม่ต้องจัดหน้าใหม่ระหว่างเลื่อน */
+    var lastY = window.scrollY, acc = 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY, d = y - lastY;
+      lastY = y;
+      if (!d) return;
+      acc = (d > 0) === (acc > 0) ? acc + d : d;
+      if (y < 60 || acc < -8 || y + window.innerHeight >= document.documentElement.scrollHeight - 8) bar.classList.remove('off');
+      else if (acc > 24) bar.classList.add('off');
+    }, { passive: true });
+    bar.addEventListener('focusin', function () { bar.classList.remove('off'); });
   }
 
   /* ── ฟุตเตอร์กลางล่างสุดของทุกหน้า — ลิงก์เดียว ไม่มีข้อความอื่นปน ── */
@@ -710,7 +902,7 @@
            (แม้ซ่อนอยู่นอกจอด้วย transform/opacity) ทำให้วัดผิดเป็น viewport เต็มตลอด */
         var curMargin = parseFloat(getComputedStyle(footer).marginTop) || 0;
         var naturalBottom = footer.getBoundingClientRect().bottom - curMargin;
-        var gap = window.innerHeight - naturalBottom;
+        var gap = window.innerHeight - naturalBottom - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0); // ที่เว้นให้แถบเมนูล่าง
         footer.style.marginTop = gap > 0 ? gap + 'px' : '0px';
       });
     }

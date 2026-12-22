@@ -447,7 +447,7 @@ async function handleRedirectedNavigation(req, redirectRes) {
   const cfg = { url: url.href, bypass: bypass.href, relogin: relogin.href, sw: { type: sw.type, status: sw.status } };
   // แถบเริ่มซ่อน (display:none) — แสดงเมื่อหน้าเว็บตรวจเองแล้วไม่ผ่านเท่านั้น
   const bar =
-    '<div id="tanot-relogin" role="status" style="position:fixed;left:0;right:0;bottom:0;z-index:99999;display:none;gap:12px;' +
+    '<div id="tanot-relogin" role="status" style="position:fixed;left:0;right:0;bottom:var(--ome-tb-space,0px);z-index:99999;display:none;gap:12px;' +
     'align-items:center;justify-content:center;flex-wrap:wrap;padding:10px calc(16px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px));' +
     'background:var(--ome-surface-2,#1B2030);color:var(--ome-text-1,#E6EAF2);border-top:1px solid var(--ome-border,#2A3040);' +
     'font:600 14px/1.4 var(--ome-f,system-ui),system-ui,sans-serif;box-shadow:0 -4px 16px rgba(0,0,0,.25)">' +

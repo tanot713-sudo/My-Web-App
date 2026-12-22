@@ -362,7 +362,9 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     const bar = await page.locator('.cra-bar').boundingBox();
     expect(bar.height).toBeLessThan(60);
     const stage = await page.locator('.cra-stage').boundingBox();
-    expect(Math.abs(stage.y + stage.height - 700)).toBeLessThan(2);
+    // หน้า app บนจอสัมผัส: แถบเมนูล่างแทนแถบบน ทั้งแอปอยู่สูงขึ้นเท่าแถบ (UP)
+    const tabbar = await page.locator('.ome-tabbar').boundingBox(), UP = 700 - tabbar.y;
+    expect(Math.abs(stage.y + stage.height - tabbar.y)).toBeLessThan(2);
     const app = page.frame({ url: /craft-frame/ });
     const run = (id, v) => app.evaluate(([i, p]) => window.wordcraft.execute(i, p), [id, v || {}]);
     await run('file.new', { template: 'memo' });
@@ -370,17 +372,17 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await page.waitForTimeout(1500);
 
     const cdp = await context.newCDPSession(page);
-    const fire = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py, id })) });
+    const fire = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([px, py], id) => ({ x: px, y: py - UP, id })) });
     const drag = async (from, to, hold) => {
       await fire('touchStart', from); if (hold) await page.waitForTimeout(hold);
       for (let i = 1; i <= 10; i++) { await fire('touchMove', from.map(([fx, fy], k) => [fx + (to[k][0] - fx) * i / 10, fy + (to[k][1] - fy) * i / 10])); await page.waitForTimeout(16); }
       await fire('touchEnd', []); await page.waitForTimeout(900);
     };
     const tap = async (px, py) => { await fire('touchStart', [[px, py]]); await page.waitForTimeout(50); await fire('touchEnd', []); await page.waitForTimeout(900); };
-    const view = () => page.screenshot({ clip: { x: 40, y: 250, width: 320, height: 380 } });
+    const view = () => page.screenshot({ clip: { x: 40, y: 250 - UP, width: 320, height: 380 } });
 
     // แถบปุ่มแถวเดียวล่างจอ: ^ กางริบบอนเต็มค้างไว้ (คลิกซ้อน = เปิดแล้วปิดทันที) → แตะซ้ำปิด
-    const under = () => page.screenshot({ clip: { x: 0, y: 540, width: 393, height: 100 } });
+    const under = () => page.screenshot({ clip: { x: 0, y: 540 - UP, width: 393, height: 100 } });
     const closed = await under();
     await tap(370, 674);
     expect((await under()).equals(closed)).toBe(false);
@@ -421,7 +423,7 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await tap(330, 305); // ปิดกล่องซูมที่ view.zoom (ไม่ใส่ค่า) เปิดค้างไว้
     await run('insert.table', { rows: 3, cols: 3 });
     await page.waitForTimeout(1200);
-    const edge = () => page.screenshot({ clip: { x: 0, y: 540, width: 10, height: 108 } });
+    const edge = () => page.screenshot({ clip: { x: 0, y: 540 - UP, width: 10, height: 108 } });
     const home = await edge();
     for (const tab of ['Table Design', 'Table Layout']) {
       await run('ui.tab', { tab });
@@ -441,10 +443,10 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     await run('ui.tab', { tab: 'Home' });
 
     await page.locator('#craFull').tap();
-    await expect(page.locator('.ome-nav')).toBeHidden();
+    await expect(page.locator('.ome-tabbar')).toBeHidden();
     await expect(page.locator('#craFull')).toHaveAttribute('aria-pressed', 'true');
     await page.locator('#craFull').tap();
-    await expect(page.locator('.ome-nav')).toBeVisible();
+    await expect(page.locator('.ome-tabbar')).toBeVisible();
     expect(errors).toEqual([]);
     await context.close();
   });
