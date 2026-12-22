@@ -14,6 +14,7 @@ async function play(page) {
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted && document.querySelector('#t-atk'), null, { timeout: 45000 });
   return errors;
 }
+const SLOW = { timeout: 30000 }; // เกมเดินต่อเฟรม เครื่อง CI วาดได้แค่ 2–3 เฟรม/วินาทีในบางรอบ
 const me = (page) => page.evaluate(() => /** @type {any} */ (window).__rpgDebug.me());
 const center = async (page, sel) => { const b = await page.locator(sel).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 async function fingers(page) {
@@ -37,14 +38,14 @@ test('จอย: เดินตามนิ้ว ปล่อยแล้ว�
   const start = await me(page);
   await touch('touchStart', [{ x: 180, y: 260, id: 1 }]);
   await touch('touchMove', [{ x: 120, y: 260, id: 1 }]);
-  await expect.poll(async () => { const p = await me(page); return (p[0] - start[0]) - (p[1] - start[1]); }).toBeLessThan(-1); // ซ้ายบนจอ = x ลด y เพิ่ม
+  await expect.poll(async () => { const p = await me(page); return (p[0] - start[0]) - (p[1] - start[1]); }, SLOW).toBeLessThan(-1); // ซ้ายบนจอ = x ลด y เพิ่ม
   await touch('touchEnd');
   // การผ่อนความเร็วคิดต่อเฟรม (เครื่องช้า = นานกว่า) → รอจนตำแหน่งนิ่งครบ 10 เฟรม ไม่ใช่รอเวลาตายตัว
   await expect.poll(() => page.evaluate(async () => {
     const d = /** @type {any} */ (window).__rpgDebug, a = String(d.me());
     for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(r));
     return String(d.me()) === a;
-  }), { timeout: 10000 }).toBe(true);
+  }), SLOW).toBe(true);
   expect(errors).toEqual([]);
 });
 
@@ -53,11 +54,11 @@ test('โจมตี สกิล และเดินพร้อมตี', 
   const touch = await fingers(page);
   await nearMonster(page);
   await page.locator('#t-atk').tap();
-  await expect.poll(() => targetHp(page)).toBeLessThan(5000);
+  await expect.poll(() => targetHp(page), SLOW).toBeLessThan(5000);
 
   await nearMonster(page);
   await page.locator('#t-sk0').tap();
-  await expect.poll(() => targetHp(page)).toBeLessThan(5000);
+  await expect.poll(() => targetHp(page), SLOW).toBeLessThan(5000);
   await expect(page.locator('#t-sk0 small')).toHaveText(/\d/); // คูลดาวน์
 
   // สองนิ้ว: ค้างจอยไว้แล้วกดโจมตี
@@ -68,8 +69,8 @@ test('โจมตี สกิล และเดินพร้อมตี', 
   await touch('touchMove', [{ ...joy, x: 164 }]); // เดินเบาๆ
   const before = await me(page);
   await touch('touchStart', [{ ...joy, x: 164 }, { ...atk, id: 2 }]);
-  await expect.poll(() => targetHp(page)).toBeLessThan(5000);
-  await expect.poll(async () => { const p = await me(page); return Math.hypot(p[0] - before[0], p[1] - before[1]); }).toBeGreaterThan(0.2);
+  await expect.poll(() => targetHp(page), SLOW).toBeLessThan(5000);
+  await expect.poll(async () => { const p = await me(page); return Math.hypot(p[0] - before[0], p[1] - before[1]); }, SLOW).toBeGreaterThan(0.2);
   await touch('touchEnd');
   expect(errors).toEqual([]);
 });
@@ -165,4 +166,45 @@ test('เริ่มเกมตอนถือแนวตั้ง แล้�
   await expect(page.locator('#rpg-rotate')).toBeHidden();
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   await expect(page.locator('#t-atk')).toBeVisible();
+});
+
+test('ของนอกจอถูกถอดจาก display list แล้วกลับมาครบเมื่อเดินกลับ', async ({ page }) => {
+  const errors = await play(page);
+  // ของในโลกที่อยู่บนจอตอนนี้ (ภาพนิ่ง) + จำนวนของที่ถูกถอด/หลงเหลือ
+  const look = () => page.evaluate(() => {
+    const d = /** @type {any} */ (window).__rpgDebug, s = d.scene(), v = s.cameras.main.worldView;
+    const inView = (o) => o.scrollFactorX === 1 && o.x > v.x && o.x < v.right && o.y > v.y && o.y < v.bottom;
+    const l = s.children.list;
+    return {
+      images: l.filter((o) => o.type === 'Image' && inView(o)).map((o) => `${o.texture.key}@${Math.round(o.x)},${Math.round(o.y)}`),
+      lost: d.parked().filter((o) => o.scene && inView(o)).length,
+      parked: d.parked().length,
+      unsorted: l.filter((o, i) => i && l[i - 1].depth > o.depth).length,
+    };
+  });
+  // กล้องตามทันทีในเทสต์นี้ แล้วรอเป็นจำนวนเฟรม (ไม่ใช่เวลา) — ผลไม่ขึ้นกับความเร็วเครื่อง
+  await page.evaluate(() => { /** @type {any} */ (window).__rpgDebug.scene().cameras.main.setLerp(1, 1); });
+  const settle = async () => {
+    await expect.poll(() => page.evaluate(async () => {
+      const v = /** @type {any} */ (window).__rpgDebug.scene().cameras.main.worldView, at = () => [Math.round(v.centerX), Math.round(v.centerY)].join();
+      const frames = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); };
+      await frames(5);
+      const a = at();
+      await frames(10); // เกิน 8 เฟรม = cullWorld ทำงานอย่างน้อยหนึ่งรอบ
+      return at() === a;
+    }), SLOW).toBe(true);
+    return look();
+  };
+  const before = await settle();
+  const [x, y] = await me(page);
+  expect(before.parked).toBeGreaterThan(1000);
+  await page.evaluate(([px, py]) => /** @type {any} */ (window).__rpgDebug.warp(px + 30, py + 30), [x, y]);
+  const away = await settle();
+  expect(away.lost).toBe(0);
+  await page.evaluate(([px, py]) => /** @type {any} */ (window).__rpgDebug.warp(px, py), [x, y]);
+  const after = await settle();
+  expect(after.lost).toBe(0);
+  expect(after.unsorted).toBe(0);
+  expect(after.images).toEqual(before.images); // ครบและลำดับชั้นเดิม
+  expect(errors).toEqual([]);
 });
