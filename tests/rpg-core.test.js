@@ -202,6 +202,20 @@ t("จุดวางหีบ: ได้ครบ ห่างกัน ซ้�
   assert.equal(P.pickChestSpots(3, 120, 90, () => false, 1, 9).length, 0, "ไม่มีที่วางได้ ต้องไม่ค้าง");
 });
 
+t("G3b walkStep: ระยะและความเร็วไม่ขึ้นกับ FPS", () => {
+  const go = (fps, ms) => { let v = 0, x = 0; for (let i = 0; i < Math.round(ms * fps / 1000); i++) { const r = P.walkStep(v, 2.4, 1000 / fps, P.FEEL.WALK.up); v = r.v; x += r.d; } return { v, x }; };
+  const a = [30, 60, 120].map((f) => go(f, 1000).x); assert(Math.max(...a) / Math.min(...a) - 1 < 0.001, a.join());
+  assert(Math.abs(a[1] - 2.4 * 60) < 4);
+  assert(go(100, 60).v >= 2.4 * 0.9, "ถึง 90% ใน 60 ms");
+  assert(P.walkStep(2.4, 0, 80, P.FEEL.WALK.down).v < 0.12, "หยุดใน 80 ms");
+});
+t("G3b FEEL: ตัวเลขอยู่ในกรอบที่เจ้าของสั่ง", () => {
+  const F = P.FEEL;
+  assert(F.BUFFER_MS >= 120 && F.BUFFER_MS <= 150 && F.ROLL.lock <= F.BUFFER_MS);
+  Object.values(F.ATK_HIT).forEach((v) => assert(v <= 80)); assert(F.ROLL.invuln >= F.ROLL.ms);
+  Object.entries(F.SKILL_HIT).forEach(([k, v]) => assert(v <= (F.BIG.includes(k) ? 600 : 120), k));
+  Object.values(F.HITSTOP).forEach((v) => assert(v >= 40 && v <= 70));
+});
 t("อากาศ: ลดระยะมองเห็นตามความเข้ม พายุให้ XP เพิ่ม ไม่ติดลบ", () => {
   assert.deepStrictEqual(P.weatherMods("none", 1), { aggro: 1, xp: 1 });
   assert.equal(P.weatherMods("fog", 0).aggro, 1);
