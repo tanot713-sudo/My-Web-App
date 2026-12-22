@@ -125,17 +125,14 @@ for (const mode of ['touch', 'desk']) test.describe('G4 ' + (mode === 'touch' ? 
     expect(labels.flatMap((a, i) => labels.slice(i + 1).filter((b) => hit(a, b))).length).toBe(0);
 
     // เซฟที่มีของเกินช่อง: ถอดไม่ได้ เก็บไม่ได้ ของไม่หาย และข้อความเด้งเป็นสีแดงพร้อมจำนวน
-    const before = await ev(() => { const D = window.__rpgDebug, P = window.RpgCore, G = D.gear(); G.inv.length = 0; for (let i = 0; i < 48; i++) G.inv.push(P.makeItem('sword', 10, 'normal')); const g = D.groundLoot.find((x) => x.pay.item); window.__full = g; return { ground: D.groundLoot.length, ok: D.pickupGround(g) }; });
+    // อ่านข้อความเด้งในจังหวะเดียวกับที่สั่ง (ข้อความจางเองตามเวลา เครื่องช้าอ่านไม่ทัน)
+    const before = await ev(() => { const D = window.__rpgDebug, P = window.RpgCore, G = D.gear(); G.inv.length = 0; for (let i = 0; i < 48; i++) G.inv.push(P.makeItem('sword', 10, 'normal')); const g = D.groundLoot.find((x) => x.pay.item); const ground = D.groundLoot.length, ok = D.pickupGround(g); const t = D.scene().children.list.find((o) => o.type === 'Text' && /48\/40/.test(o.text) && o.alpha > 0); return { ground, ok, color: t && t.style.color }; });
     expect(before.ok).toBe(false);
-    await frames();
-    const full = (await texts(/48\/40/))[0];
-    expect(full && full.color).toBe('#fecaca');
+    expect(before.color).toBe('#fecaca');
     expect(await ev(() => [window.__rpgDebug.gear().inv.length, window.__rpgDebug.groundLoot.length])).toEqual([48, before.ground]);
-    const map = await ev(() => { const s = window.__rpgDebug.scene(), m = s.children.list.find((o) => o.texture && /^mini_/.test(o.texture.key) && o.visible); const b = m.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; });
-    await ev(() => { window.__rpgDebug.tp(30, 30); window.__rpgDebug.panels.forgeMenu(); });
-    await frames();
-    const far = (await texts(/ร้านตีเหล็ก/))[0];
-    expect(hit(far, map), 'ข้อความเด้งไม่ทับแผนที่เล็ก').toBe(false);
+    const far = await ev(() => { const D = window.__rpgDebug, s = D.scene(); D.tp(30, 30); D.panels.forgeMenu(); const box = (o) => { const b = o.getBounds(); return { x: b.x, y: b.y, w: b.width, h: b.height }; }; return { toast: box(s.children.list.find((o) => o.type === 'Text' && /ร้านตีเหล็ก/.test(o.text) && o.alpha > 0)), map: box(s.children.list.find((o) => o.texture && /^mini_/.test(o.texture.key) && o.visible)) }; });
+    expect(hit(far.toast, far.map), 'ข้อความเด้งไม่ทับแผนที่เล็ก').toBe(false);
+
     // บทพูดยาว (นักสำรวจ): ข้อความอยู่ในกรอบเหนือปุ่มปิด
     if (mode === 'desk') {
       await ev(() => window.__rpgDebug.panels.say('นักสำรวจ', window.RpgContent.flat(window.RpgContent.lang()).npc.explorer.lines.concat('ถ้าอยากได้ทักษะเพิ่ม ต้องเก็บเลเวลก่อน')));
@@ -201,5 +198,9 @@ test('กระเป๋าเกิน 40 ช่อง (เซฟที่แ�
   const before = await ids();
   await page.reload(); await page.getByRole('button', { name: 'เล่นต่อ' }).click(); await ready();
   expect(await size()).toBe(47); expect(await ids()).toEqual(before);
+  // ของบนพื้นที่เก็บแล้วต้องไม่ทิ้ง tween วนไม่จบไว้ (เล่นนานแล้วค้างสะสม)
+  expect(await ev(async () => { const D = window.__rpgDebug, [x, y] = D.me(); D.gear().inv.length = 0; for (let i = 0; i < 4; i++) D.gearDrop({ x: x + 6, y: y + 6, tier: 3, boss: true, area: 'world' }); D.groundLoot.slice().forEach((q) => D.pickupGround(q));
+    const f = D.scene().game.loop.frame; while (D.scene().game.loop.frame < f + 5) await new Promise((r) => setTimeout(r, 100));
+    return D.scene().tweens.getTweens().filter((t) => t.targets.some((o) => o.type && !o.scene)).map((t) => { const o = t.targets[0]; return o.type + ":" + ((o.texture && o.texture.key) || "") + ":" + t.data.map((d) => d.key).join(); }); })).toEqual([]);
   expect(errors).toEqual([]);
 });
