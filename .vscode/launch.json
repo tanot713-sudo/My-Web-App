@@ -7,7 +7,25 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b -P tools/rpg-models/render_covers.py -- --meshes '${input:meshes}' --out assets --draft"
+    },
+    {
+      "name": "vanguard.py (Blender) — สร้างโมเดล",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/vanguard.py -- --out '${input:blend}'"
+    },
+    {
+      "name": "render_sprites.py (Blender) — สไปรต์ 8 ทิศ",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind knight --out '${input:sprites}'"
     }
   ],
-  "inputs": [{ "id": "meshes", "type": "promptString", "description": "heroes.json", "default": "heroes.json" }]
+  "inputs": [
+    { "id": "meshes", "type": "promptString", "description": "heroes.json", "default": "heroes.json" },
+    { "id": "blend", "type": "promptString", "description": "ไฟล์ .blend", "default": "E:/rpg-build/models/vanguard.blend" },
+    { "id": "sprites", "type": "promptString", "description": "โฟลเดอร์เก็บชีท", "default": "E:/rpg-build/out/knight" }
+  ]
 }
