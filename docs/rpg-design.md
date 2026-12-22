@@ -230,13 +230,14 @@
 
 | ขั้น | ใครทำ | ผล |
 |---|---|---|
-| 1. สคริปต์ตั้งต้น | Claude (Sonnet) | สคริปต์ `bpy` ใน `tools/rpg-models/` สร้างโมเดล low-poly ตั้งต้นจากรูปทรงใน `models3d.js` + กระดูก + ท่า idle/walk/attack/hit/die · `render_sprites.py` ตั้งกล้อง orthographic มุมเดียวกับไอโซเมตริกของเกม หมุน 8 ทิศ × ทุกท่า เรนเดอร์ Eevee พื้นโปร่งใส → spritesheet รูปแบบเดียวกับ 4.2 |
+| 1. สคริปต์ตั้งต้น | Claude (Sonnet) | สคริปต์ `bpy` ใน `tools/rpg-models/` สร้างโมเดลตั้งต้นแบบกึ่งสมจริง ผิวเรียบ + วัสดุ (อ้างอิงท่าจาก `models3d.js` ไม่ใช้รูปทรง) + กระดูก + ท่า idle/walk/attack/hit/die · `render_sprites.py` ตั้งกล้อง orthographic มุมเดียวกับไอโซเมตริกของเกม หมุน 8 ทิศ × ทุกท่า เรนเดอร์ Eevee พื้นโปร่งใส → spritesheet ชื่อเฟรมแบบเดียวกับ 4.2 แต่เฟรม 192–256 px |
 | 2. ปรับโมเดล | **เจ้าของ** ใน Blender 5.2 | รูปทรง สี ท่า ของมอน 5 ชนิด บอส 10 ตัว ตัวละคร 4 อาชีพ อาคารหมู่บ้านทรงไทย ต้นไม้ พื้น — ไฟล์ `.blend` เก็บนอก repo ที่ `E:/rpg-build/models/` |
 | 3. เรนเดอร์ + นำเข้า | Claude (Sonnet) | `blender.exe -b <ไฟล์>.blend -P tools/rpg-models/render_sprites.py -- --out assets/rpg/sprites --dirs 8` → แทน spritesheet ของ G1 + แทน placeholder อาคาร/พื้น · ตรวจขนาด spritesheet (`performance`) |
 
 - สคริปต์ Python ทุกตัวผ่าน Ruff (กฎของเจ้าของ) และสคริปต์ที่รับ argument มีรายการใน `.vscode/launch.json`
 - ใน repo มีแค่สคริปต์ + spritesheet ที่เรนเดอร์แล้ว (ไฟล์ละ ≤ 25 MiB ตาม `repo-guards`) · ภาพที่เรนเดอร์จาก Blender เป็นของเจ้าของ ไม่ติดสัญญาอนุญาตของ Blender
 - โมเดลจากที่อื่น: เฉพาะ CC0 (เช่น Quaternius, Kenney, Poly Haven) และลง `credits.html` · ห้าม Mixamo และโมเดลจากร้านที่ห้ามแจกจ่ายต่อ (repo เป็น public)
+- **คุณภาพโมเดล (เจ้าของสั่ง 2026-12-22)**: ปั้นใหม่ทุกตัวแบบกึ่งสมจริง ไม่เหลี่ยม ชุดเข้ากับโลกหิมพานต์ ทำ Vanguard เป็นตัวแรกให้เจ้าของดูก่อนทำตัวอื่น · รายละเอียดใน `docs/rpg-game-plan.md` ด่าน G7 · ขนาดเฟรมใหม่แทนข้อ "ตายตัว 128 px" ใน 4.2
 - ทิศทางภาพ (สี แสง สัดส่วน) กำหนดตอนเริ่ม G7 ด้วย `ui-design-taste` · (ทางเลือก) ภาพประกอบเนื้อเรื่องผ่าน `/api/ai/image`
 
 ### 4.4 ไลบรารีในหน้าเกม
