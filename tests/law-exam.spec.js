@@ -384,9 +384,55 @@ test('จับเวลา: เขียนด้วยปากกา เป�
   expect(errors).toEqual([]);
 });
 
-// ── ซิงก์ 2 เครื่อง (พอร์ต 8155) ──
-test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8155)', () => {
-  const SRV = 'http://localhost:8155';
+// เริ่มลากเส้นค้างไว้ (ยังไม่ยกปากกา) → คืนตำแหน่ง
+async function hold(page, box, fy) {
+  const pg = page.locator(box + ' .ans-page').first();
+  await pg.evaluate((el, f) => { const r = el.getBoundingClientRect(); window.scrollBy(0, r.top + r.height * f - innerHeight / 2); }, fy);
+  const b = await pg.boundingBox(), at = { x: b.x + 40, y: b.y + b.height * fy };
+  await page.mouse.move(at.x, at.y); await page.mouse.down(); await page.mouse.move(at.x + 60, at.y, { steps: 3 });
+  return at;
+}
+const lastWidth = (page, box) => strokes(page, box).last().evaluate((el) => el.getBoundingClientRect().width);
+
+test('ลายมือ: ตัวบันทึกอัตโนมัติทำงานกลางเส้น เส้นที่ลากอยู่ไม่ถูกตัด', async ({ page }) => {
+  const W = '#clWriteArea', errors = await open(page, '#course-nitikam/exam', { 'tanot:law:ui': { ansMode: 'ink' } });
+  await draw(page, W, 0.1);
+  const at = await hold(page, W, 0.2);
+  await page.clock.fastForward(3100);
+  await expect.poll(() => inkRows(page)).toEqual([['d|nitikam|ex-one|0|1', 1]]); // เส้นแรกลงเครื่องแล้ว
+  await page.mouse.move(at.x + 200, at.y, { steps: 5 }); await page.mouse.up();
+  await expect(strokes(page, W)).toHaveCount(2);
+  expect(await lastWidth(page, W)).toBeGreaterThan(180);
+  await page.clock.fastForward(3100);
+  await expect.poll(() => inkRows(page)).toEqual([['d|nitikam|ex-one|0|1', 2]]);
+  expect(errors).toEqual([]);
+});
+
+for (const [w, h, mode] of [[390, 844, 'type'], [820, 1180, 'ink']]) test(`จอสัมผัส ${w}px: ยังไม่เลือกโหมด = ${mode} · แถบเครื่องมือกดถึงกลางกระดาษ ปุ่มแชทไม่ทับ`, async ({ browser, baseURL }) => {
+  const ctx = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: w, height: h } }), page = await ctx.newPage();
+  await open(page, '#course-nitikam/exam');
+  const fab = page.locator('.ome-ai-fab');
+  await expect(fab).toBeVisible();
+  await page.locator('#clMockStart').click();
+  await expect(page.locator('#clMockArea [data-ansm][aria-pressed="true"]')).toHaveAttribute('data-ansm', mode);
+  await expect(fab).toBeHidden();
+  if (mode === 'ink') {
+    const top = page.locator('#clMockArea .mock-top');
+    expect((await top.boundingBox()).height).toBeLessThan(64); // เวลา + เครื่องมือแถวเดียว
+    await page.locator('#clMockArea .ans-page').evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - innerHeight / 2));
+    const hit = await page.locator('#clMockArea .mock-top button:not([disabled])').evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
+    expect(hit.length).toBeGreaterThan(4); expect(hit.every(Boolean)).toBe(true);
+  }
+  if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: `${process.env.LAW_EXAM_SHOTS}/run-${w}.png` });
+  await page.evaluate(() => { location.hash = '#home'; });
+  await expect(page.locator('#clToday')).toBeVisible();
+  await expect(fab).toBeVisible();
+  await ctx.close();
+});
+
+// ── ซิงก์ 2 เครื่อง (พอร์ต 8156) ──
+test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8156)', () => {
+  const SRV = 'http://localhost:8156';
   test.describe.configure({ mode: 'serial' });
   test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
   const mk = async (browser) => {
@@ -437,6 +483,24 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8155)', 
     await expect.poll(async () => (await inkRows(B))[0][1]).toBe(2);
     expect(await sync(B)).toBe('ok'); expect(await sync(A)).toBe('ok');
     await expect(strokes(A, W)).toHaveCount(2);
+  });
+
+  test('ลายมือ: เส้นจากอีกเครื่องเข้ามากลางเส้นที่ลากอยู่ → เส้นไม่ขาด แล้วเห็นครบหลังยกปากกา', async ({ browser }) => {
+    const A = await mk(browser), B = await mk(browser), W = '#clWriteArea';
+    for (const p of [A, B]) await p.locator(W + ' [data-ansm="ink"]').click();
+    await draw(A, W, 0.1);
+    await A.clock.fastForward(3100);
+    await expect.poll(() => inkRows(A)).toHaveLength(1);
+    expect(await sync(A)).toBe('ok');
+    const at = await hold(B, W, 0.2);
+    expect(await sync(B)).toBe('ok');
+    await expect.poll(() => inkRows(B)).toHaveLength(1); // ของ A ลงเครื่อง B แล้ว ขณะปากกายังแตะกระดาษ
+    await B.mouse.move(at.x + 200, at.y, { steps: 5 }); await B.mouse.up();
+    await expect(strokes(B, W)).toHaveCount(2);
+    const ws = await strokes(B, W).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+    expect(Math.min(...ws)).toBeGreaterThan(180);
+    await B.clock.fastForward(3100);
+    await expect.poll(async () => (await inkRows(B))[0][1]).toBe(2);
   });
 
   test('ออฟไลน์/ซิงก์ไม่ได้: หมดเวลาแล้วยังปิดชุดได้ คำตอบอยู่ครบ', async ({ browser }) => {

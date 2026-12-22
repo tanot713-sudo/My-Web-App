@@ -86,7 +86,7 @@
       exEmpty: 'ไม่พบข้อสอบที่ตรงกับคำค้นครับ ลองคำอื่นหรือล้างตัวกรองดู',
       examLabel: 'ข้อสอบ ข้อ {n}',
       mockQ: 'ข้อที่ {i}/{n}',
-      mockNext: 'ข้อต่อไป →',
+      mockNext: 'ข้อต่อไป',
       cancel: 'ยกเลิก',
       mockAgain: 'ทำชุดใหม่',
       drillDone: 'ทำไป {t} ข้อ ตอบถูก {c} ข้อ ({p}%)',
@@ -372,7 +372,7 @@
       exEmpty: 'No questions match your search — try other words or clear the filter',
       examLabel: 'Exam question {n}',
       mockQ: 'Question {i}/{n}',
-      mockNext: 'Next question →',
+      mockNext: 'Next question',
       cancel: 'Cancel',
       mockAgain: 'New set',
       drillDone: 'Answered {t} questions, {c} correct ({p}%)',
@@ -1696,7 +1696,7 @@
      เก็บใน IndexedDB tanot-law-ink/pages (รูปแบบ + ตรรกะใน law-calc.js) · เขียนลงเป็นชุดทุก ~3 วิ และตอนพับหน้า/เปลี่ยนข้อ/ส่ง
      ansMode ใน tanot:law:ui (ต่อเครื่อง) = 'ink'|'type' — ยังไม่เลือก: จอสัมผัสกว้างตั้งแต่ 700px = เขียน */
   var INK_DB = 'tanot-law-ink';
-  var pen = { keys: {}, ready: false, tool: 'pen', st: null, q: {}, timer: null, undo: [], pages: {}, seq: 0, db: null };
+  var pen = { keys: {}, ready: false, tool: 'pen', st: null, q: {}, timer: null, undo: [], pages: {}, seq: 0, db: null, saves: 0, late: false, redraw: null };
   function ansMode() {
     var m = lawUi().ansMode;
     return m === 'ink' || m === 'type' ? m : window.matchMedia('(any-pointer: coarse) and (min-width: 700px)').matches ? 'ink' : 'type';
@@ -1734,15 +1734,16 @@
     add.forEach(function (k) { delete q.del[k.i]; q.add.push(k); });
     del.forEach(function (i) { q.del[i] = true; q.add = q.add.filter(function (k) { return k.i !== i; }); });
     if (pen.pages[id] && pen.pages[id].length) pen.keys[id] = 1; else delete pen.keys[id];
-    if (!pen.timer) pen.timer = setTimeout(penFlush, 3000);
+    if (!pen.timer) pen.timer = setTimeout(function () { penSave(); }, 3000);
   }
-  function penFlush() {
-    clearTimeout(pen.timer); pen.timer = null;
-    penEnd();
+  // จบเส้นที่ค้างแล้วบันทึก — เฉพาะตอนพับหน้า/เปลี่ยนข้อ/สลับโหมด/หมดเวลา/ส่ง
+  function penFlush() { penEnd(); return penSave(); }
+  // บันทึกเฉพาะเส้นที่จบแล้ว ไม่แตะเส้นที่ปากกายังลากอยู่ (ตัวจับเวลา + วาดใหม่ตอนซิงก์ใช้ตัวนี้)
+  function penSave() {
     var q = pen.q, ids = Object.keys(q);
     clearTimeout(pen.timer); pen.timer = null;
     if (!ids.length) return Promise.resolve();
-    pen.q = {};
+    pen.q = {}; pen.saves++;
     return penTx('readwrite', function (os) {
       ids.forEach(function (id) {
         os.get(id).onsuccess = function (e) {
@@ -1783,13 +1784,16 @@
   }
   function penDraw(svg) { svg.querySelector('g').innerHTML = (pen.pages[svg.getAttribute('data-p')] || []).map(penPath).join(''); }
   function penMount(root) {
+    penSave();
+    var saves = pen.saves;
     Array.prototype.forEach.call(root.querySelectorAll('.ans-ink'), function (el) {
       var key = el.getAttribute('data-ik'), ro = el.hasAttribute('data-ro'), recs = [];
-      penFlush();
       penTx('readonly', function (os) {
         os.openCursor(penRange(key)).onsuccess = function (e) { var c = e.target.result; if (c) { recs.push(c.value); c.continue(); } };
       }).catch(function () {}).then(function () {
-        if (!el.isConnected || (pen.st && el.contains(pen.st.svg))) return;
+        if (!el.isConnected) return;
+        if (pen.st && el.contains(pen.st.svg)) { pen.late = true; return; } // วาดใหม่หลังยกปากกา
+        if (saves !== pen.saves) { penMount(root); return; } // มีเส้นบันทึกหลังเริ่มอ่าน = ที่อ่านมาเก่าแล้ว
         var last = 0;
         Object.keys(pen.pages).forEach(function (id) { if (id.indexOf(key + '|') === 0) pen.pages[id] = []; });
         recs.forEach(function (r) { pen.pages[r.id] = LCALC.pageStrokes(r); });
@@ -1859,6 +1863,7 @@
       pen.undo.push({ id: st.id, add: [], del: [k.i] });
     } else if (st.gone.length) pen.undo.push({ id: st.id, add: st.gone, del: [] });
     penUndoSync();
+    if (pen.late) { pen.late = false; Promise.resolve().then(pen.redraw); }
   }
   function bindPen() {
     ['clMockCard', 'clWriteCard'].forEach(function (cid) {
@@ -1896,7 +1901,8 @@
     });
     window.addEventListener('pagehide', function () { writeFlush(); penFlush(); });
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { writeFlush(); penFlush(); } });
-    var redraw = function () {
+    var redraw = pen.redraw = function () {
+      if (pen.st) { pen.late = true; return; }
       var s = currentSubjectFilter;
       if (route.view === 'home') { renderHome(); return; }
       if (!s || route.view !== 'notes') return;
