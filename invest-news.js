@@ -18,7 +18,7 @@
     th: {
       navInvest: 'การลงทุน', pageTitle: 'ข่าวหุ้น',
       stCountLbl: 'พบข่าว', stTopicLbl: 'หมวดที่เลือก', stUpdatedLbl: 'อัปเดตล่าสุด',
-      searchPh: 'ค้นข่าว เช่น PTT, ปันผล', searchBtn: 'ค้นหา',
+      searchPh: 'เช่น PTT, ปันผล', searchBtn: 'ค้นหา',
       oppdayLinkText: 'Opportunity Day',
       loadingNewsDefault: 'กำลังโหลดข่าว…', loadingDefault: 'กำลังโหลด…',
       chipMarket: 'ตลาดหุ้นไทย', chipEcon: 'เศรษฐกิจไทย', chipRate: 'ดอกเบี้ย/กนง.', chipIpo: 'ข่าว IPO', chipDiv: 'ปันผลหุ้น', chipOppday: 'Opportunity Day',

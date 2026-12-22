@@ -200,7 +200,7 @@
   function logCard(m) {
     var p = m.p, add;
     if (m.key === 'th') {
-      add = '<div class="field" style="flex:1 1 160px"><label for="th_lgFund" data-i18n="lgFundLabel"></label><input class="input" type="text" id="th_lgFund" list="th_fundList" placeholder="SCBRMS50, KFSEQ-A"><datalist id="th_fundList"></datalist></div>' +
+      add = '<div class="field" style="flex:1 1 160px"><label for="th_lgFund" data-i18n="lgFundLabel"></label><input class="input" type="text" id="th_lgFund" list="th_fundList" placeholder="SCBRMS50"><datalist id="th_fundList"></datalist></div>' +
         '<div class="field"><label for="th_lgCat" data-i18n="lgCatLabel"></label><select id="th_lgCat"><option value="general" data-i18n="catGeneral"></option><option value="rmf" data-i18n="catRmf"></option><option value="ssf" data-i18n="catSsf"></option><option value="esg" data-i18n="catEsg"></option></select></div>';
     } else {
       add = '<div class="field"><label for="gl_lgClass" data-i18n="classField"></label><select id="gl_lgClass"><option value="สะสมมูลค่า" data-i18n="classAcc"></option><option value="ปันผล" data-i18n="classDiv"></option></select></div>';

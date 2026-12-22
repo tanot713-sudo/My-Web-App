@@ -21,6 +21,7 @@
 /* สีทั้งหมดมาจาก --game-* ใน game-theme.css */
 .game .page{max-width:none;padding:0}
 /* ── เวทีเกมเด่น ── */
+body.game>main{overflow-x:clip} /* การ์ดที่กำลังเข้าฉาก/แสงรอบการ์ดยื่นเกินจอ 1–2px ชั่วขณะ */
 .gs{position:relative;height:clamp(440px,calc(76svh - var(--ome-nav-h)),660px);overflow:hidden;isolation:isolate}
 .gs-view{position:absolute;inset:0;transform-origin:62% 62%}
 .gs-heroes{position:absolute;left:62%;bottom:2%;height:80%;width:auto;aspect-ratio:1200/1000;max-width:none;--d:20;

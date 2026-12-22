@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="theme-boot.js"></script>
 <script src="data-registry.js"></script>
 <script src="tanot-data.js"></script>
@@ -134,6 +134,10 @@
     </div>
 
     <div class="kpi-grid">
+      <div class="kpi lead">
+        <span class="kpi-label"><svg class="ome-icon"><use href="icons.svg#i-wallet"/></svg><span data-i18n="budget.kBal">คงเหลือสุทธิ</span></span>
+        <span class="kpi-value" id="sumBalance">฿0</span>
+      </div>
       <div class="kpi">
         <span class="kpi-label"><svg class="ome-icon" style="color:var(--ome-chart-1)"><use href="icons.svg#i-trending-up"/></svg><span data-i18n="budget.kIn">รายรับรวม</span></span>
         <span class="kpi-value" id="sumIncome">฿0</span>
@@ -141,10 +145,6 @@
       <div class="kpi">
         <span class="kpi-label"><svg class="ome-icon" style="color:var(--ome-chart-2)"><use href="icons.svg#i-trending-down"/></svg><span data-i18n="budget.kEx">รายจ่ายรวม</span></span>
         <span class="kpi-value" id="sumExpense">฿0</span>
-      </div>
-      <div class="kpi">
-        <span class="kpi-label"><svg class="ome-icon"><use href="icons.svg#i-wallet"/></svg><span data-i18n="budget.kBal">คงเหลือสุทธิ</span></span>
-        <span class="kpi-value" id="sumBalance">฿0</span>
       </div>
     </div>
 

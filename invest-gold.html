@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="theme-boot.js"></script>
 <script src="data-registry.js"></script>
 <script src="tanot-data.js"></script>
@@ -127,7 +127,7 @@
       <div class="field"><label><span data-i18n="rcRiskPctLabel">ยอมเสี่ยงต่อครั้ง</span> <span class="unit" data-i18n="rcUnitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="rcRiskPct" inputmode="decimal" step="0.1" value="2"></div>
     </div>
     <div class="frow">
-      <div class="field"><label data-i18n="rcEntryLabel">ราคาซื้อ (บาท/บาททองคำ)</label><input type="number" id="rcEntry" inputmode="decimal" step="0.01" data-i18n-placeholder="rcEntryPh" placeholder="= ราคาทองคำแท่งวันนี้"></div>
+      <div class="field"><label data-i18n="rcEntryLabel">ราคาซื้อ (บาท/บาททองคำ)</label><input type="number" id="rcEntry" inputmode="decimal" step="0.01" data-i18n-placeholder="rcEntryPh" placeholder="= ราคาวันนี้"></div>
       <div class="field"><label data-i18n="rcStopLabel">ราคาตัดขาดทุน (บาท/บาททองคำ)</label><input type="number" id="rcStop" inputmode="decimal" step="0.01" data-i18n-placeholder="rcStopPh" placeholder="แนะนำอัตโนมัติ"></div>
     </div>
     <div><button class="btn primary" id="rcCalcBtn" type="button" data-i18n="rcCalcBtn">คำนวณ</button></div>
@@ -161,7 +161,7 @@
       <div class="field"><label><span data-i18n="dcaYearsLabel">วางแผนล่วงหน้า</span> <span class="unit" data-i18n="unitYears">(ปี)</span></label><input type="number" id="dcaYears" inputmode="numeric" value="10"></div>
     </div>
     <div class="frow">
-      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้โหลด…"></div>
+      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้…"></div>
       <div class="field"><label><span data-i18n="dcaCagrLabel">สมมติราคาทองโตเฉลี่ย</span> <span class="unit" data-i18n="unitPctYear">(%/ปี)</span></label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="5"></div>
     </div>
     <div><button class="btn primary" id="dcaBtn" type="button" data-i18n="calcPlanBtn">คำนวณแผน</button></div>
@@ -188,7 +188,7 @@
   <div class="card">
     <h2 data-i18n="ddTitle">ตลาดย่อ = โอกาสเติมทอง (ทางเลือก)</h2>
     <div class="frow">
-      <div class="field"><label><span data-i18n="gdNowLabel">ราคาทองตอนนี้</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="gdNow" inputmode="decimal" step="0.01" data-i18n-placeholder="gdNowPh" placeholder="เติมจากราคาวันนี้อัตโนมัติ"></div>
+      <div class="field"><label><span data-i18n="gdNowLabel">ราคาทองตอนนี้</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="gdNow" inputmode="decimal" step="0.01" data-i18n-placeholder="gdNowPh" placeholder="รอราคาวันนี้…"></div>
       <div class="field"><label><span data-i18n="gdAthLabel">จุดสูงสุดที่เคยเห็น (ATH)</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="gdAth" inputmode="decimal" step="0.01" data-i18n-placeholder="gdAthPh" placeholder="กรอกเอง"></div>
       <button class="btn sm" id="gdBtn" type="button" data-i18n="ddBtn">ดูคำแนะนำ</button>
     </div>
