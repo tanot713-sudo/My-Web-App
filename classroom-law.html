@@ -429,13 +429,25 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 #clRefResults:empty{display:none}
 .cl-due{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
 .cl-page #viewHome .card-head{margin-bottom:0}
-#clExamRows .d{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-#clExamRows .near .d{font-size:var(--ome-fs-xl);color:var(--ome-accent-strong)}
-#clExamRows .none .d{font-weight:400;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+/* หน้าแรกใช้ตัวอักษร 3 ระดับ: หัวการ์ด lg · เนื้อหา base · ตัวรอง sm — หนาเฉพาะหัวการ์ด หัวแถว และวันของสนามใกล้สุด */
+.cl-page #viewHome .card > h2,.cl-page #viewHome .card-head h2{font-size:var(--ome-fs-lg)}
+.cl-page #viewHome .meta{font-size:var(--ome-fs-sm)}
+#clExamSet{margin-block:-8px}
+#clToday #clDue[data-due]{margin-block:var(--ome-sp-1) -8px}
+#clExamRows .list-row:first-child{padding-top:0}
+#clExamRows .title{font-weight:400}
+#clExamRows .d{font-variant-numeric:tabular-nums;white-space:nowrap}
+#clExamRows .near .d{font-weight:700;color:var(--ome-accent-strong)}
+#clExamRows .none .d{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 #clPlan:empty,#clMockRows:empty{display:none}
 #clToday .list-row .title{white-space:normal}
-#clToday .refs{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
-.cl-due .n{font-weight:700;font-variant-numeric:tabular-nums}
+#clToday .hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ome-sp-3)}
+#clToday .hd .meta,#clToday .sub > :last-child:not(.one){flex:none;font-variant-numeric:tabular-nums}
+#clToday .sub{display:flex;justify-content:space-between;gap:var(--ome-sp-3)}
+#clToday .sub .one{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#clToday .refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
+#clToday .refs .law{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+#clToday .refs .chip{font-size:var(--ome-fs-sm);font-weight:400}
 .cl-subj{display:flex;flex-direction:column}
 .cl-page .cl-subj .card-head{display:block;margin-bottom:0;padding-bottom:0;border-bottom:0}
 .cl-page #clLessonCard .lhd-row > h2{flex:1 1 auto}
@@ -459,15 +471,15 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
     #clSubjGrid .cl-subj > .cl-slot{padding-top:var(--ome-sp-3)}
   }
 }
-.cl-page .cl-subj .card-head h2{font-size:var(--ome-fs-lg)}
 .cl-subj .card-head h2 a{color:inherit;text-decoration:none}
-.cl-subj .meter-row .name{font-weight:500;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.cl-subj .meter-row .name{font-weight:400;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .cl-subj .card-head h2 a:hover{text-decoration:underline}
 .cl-subj .meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .cl-subj .meter-row .v{font-variant-numeric:tabular-nums;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .cl-subj .meter-row .meter{grid-column:1 / -1}
 .cl-subj .row{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 .cl-subj .last{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-page > .cl-subjhead{margin-bottom:var(--ome-card-gap)}
 .cl-subjhead h2{margin:0;font-size:var(--ome-fs-lg)}
 a.tab{display:inline-flex;align-items:center;text-decoration:none}
 #viewNotes[data-tab="lesson"] > .card:not([data-tab="lesson"]),
@@ -611,7 +623,7 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
 
   <!-- ข้อสอบจำลอง (Mock Exam) — จับเวลาเต็มชุดจากข้อสอบ/สอบเขียนของวิชา (law-exam-calc.js, tanot:law:mock) -->
   <div class="card" id="clMockCard" data-tab="exam" style="display:none">
-    <h2 data-i18n="cl.mockTitle">ข้อสอบจำลอง (Mock Exam)</h2>
+    <h2 data-i18n="cl.mockTitle">ข้อสอบจำลอง</h2>
     <div class="frow" id="clMockSetup">
       <div class="field cl-mxsel"><label for="clMockSel" data-i18n="cl.mxSet">ชุดข้อสอบ</label><select class="select" id="clMockSel"></select></div>
       <div class="field" id="clMockCountF"><label for="clMockCount" data-i18n="cl.qCount">จำนวนข้อ</label>

@@ -105,7 +105,7 @@
       confirm: 'ยืนยัน',
       ok: 'ตกลง',
       noExamDate: 'ยังไม่กรอกวันสอบ',
-      inDays: 'อีก {n} วัน',
+      inDays: 'อีก {n} วัน', inDay1: 'อีก 1 วัน',
       today: 'วันนี้!',
       daysAgo: 'ผ่านไปแล้ว {n} วัน',
       applyOpen: 'เปิดรับสมัคร:',
@@ -202,8 +202,7 @@
       planWeak: 'มาตราที่ยังอ่อน',
       planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
       planOf: '{n} จาก {t} มาตรา',
-      planRead: 'อ่านต่อ: {s}',
-      planParts: '{n} จาก {t} หัวข้อที่เหลือ',
+      planParts: '{n} จาก {t} หัวข้อที่เหลือ', planPartsAll: 'เหลือ {n} หัวข้อ',
       mxRun: 'ข้อสอบที่ทำค้าง: {t}',
       mxLeft: 'เหลือเวลา {t}',
       mxGo: 'ทำต่อ',
@@ -261,7 +260,7 @@
       lessonSum: 'สรุปเนื้อหาบทเรียน',
       exportPdf: 'Export PDF ทั้งวิชา',
       sampleExam: 'ข้อสอบตัวอย่าง',
-      mockTitle: 'ข้อสอบจำลอง (Mock Exam)',
+      mockTitle: 'ข้อสอบจำลอง',
       qCount: 'จำนวนข้อ',
       mockStart: 'เริ่มทำข้อสอบจำลอง',
       drillTitle: 'ฝึกจำเลขมาตรา (Drill)',
@@ -392,7 +391,7 @@
       confirm: 'Confirm',
       ok: 'OK',
       noExamDate: 'Exam date not set',
-      inDays: '{n} days left',
+      inDays: '{n} days left', inDay1: '1 day left',
       today: 'Today!',
       daysAgo: '{n} days ago',
       applyOpen: 'Applications open:',
@@ -487,10 +486,9 @@
       planTitle: 'What to do today',
       planDue: 'Review {n} of {t} due cards',
       planWeak: 'Weak sections',
-      planLearn: 'Key sections not memorised yet',
+      planLearn: 'Key sections to learn',
       planOf: '{n} of {t} sections',
-      planRead: 'Continue reading: {s}',
-      planParts: '{n} of {t} topics left',
+      planParts: '{n} of {t} topics left', planPartsAll: '{n} left',
       mxRun: 'Exam in progress: {t}',
       mxLeft: '{t} left',
       mxGo: 'Continue',
@@ -2130,7 +2128,7 @@
       var days = daysUntil(d.examDate);
       var cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
       if (days !== null) {
-        if (days > 0) { cdTxt = T('inDays', { n: days }); cdCls = 'exam-cd'; }
+        if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
         else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
         else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
       }
@@ -5069,7 +5067,7 @@
   function renderCountdown() {
     var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
     $('clExamRows').innerHTML = rows.map(function (r) {
-      var d = r.days == null ? T('noExamDate') : r.days > 0 ? T('inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
+      var d = r.days == null ? T('noExamDate') : r.days > 0 ? T(r.days === 1 ? 'inDay1' : 'inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
       return '<div class="list-row' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><div class="grow"><div class="title">' + esc(T('exn_' + r.key)) + '</div>' +
         (r.date ? '<div class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</div>' : '') + '</div><div class="end"><span class="d">' + esc(d) + '</span></div></div>';
     }).join('');
@@ -5094,20 +5092,26 @@
       reviewedToday: loadNotes().concat(Array.isArray(all) ? all : []).filter(function (c) { return c && c.lastReview >= day0; }).length,
       cards: readStCards(), stars: readStars(), imp: imp, newPerDay: LCALC.cleanTrack(TanotData.read('tanot:law:track', {})).newPerDay, reading: readingRows() });
     var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0], due = lawDueToday();
+    $('clDue').toggleAttribute('data-due', !!due);
     $('clDue').innerHTML = '<span>' + esc(!due ? T('dueNone') : !rv || rv.n === due ? T('dueToday', { n: N(due) }) : T('planDue', { n: N(rv.n), t: N(due) })) + '</span>' +
       (due ? '<a class="btn sm" href="review.html#law">' + esc(T('reviewGo')) + '</a>' : '');
     $('clPlan').innerHTML = rows.map(function (r) {
       if (r.t === 'review') return '';
       if (r.t === 'read') {
-        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title">' + esc(T('planRead', { s: '' })) + '<span data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</span></div>' +
-          '<div class="meta one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</div>' + (r.n ? '<div class="meta">' + esc(T('planParts', { n: N(r.n), t: N(r.total) })) + '</div>' : '') + '</div>' +
+        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title" data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</div>' +
+          '<div class="meta sub"><span class="one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</span>' + (r.n ? '<span>' + esc(T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) })) + '</span>' : '') + '</div></div>' +
           '<div class="end"><button type="button" class="btn sm" data-cont="' + esc(r.sid) + '">' + esc(T('readCont')) + '</button></div></div>';
       }
-      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</div>' +
-        '<div class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</div><div class="refs">' + r.refs.map(function (k) {
-          var p = k.split(':');
-          return '<button type="button" class="chip" data-ref="' + esc(k) + '" data-i18n-skip>' + esc(LCALC.secLabel(p[0], p[1])) + '</button>';
-        }).join('') + '</div></div></div>';
+      // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มอยู่ใน aria-label
+      var laws = [];
+      r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
+      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="hd"><span class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</span>' +
+        (r.total > r.refs.length ? '<span class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</span>' : '') + '</div>' + laws.map(function (c) {
+          return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
+            var n = k.split(':')[1];
+            return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
+          }).join('') + '</div>';
+        }).join('') + '</div></div>';
     }).join('');
   }
   function renderMockRows() {

@@ -164,6 +164,10 @@ test('วันนี้ทำอะไร: ลำดับจากข้อม
   expect(await p.evaluateAll((a) => a.map((x) => x.dataset.plan))).toEqual(['weak', 'learn', 'read']);
   expect(await page.locator('#clPlan [data-ref]').evaluateAll((a) => a.map((x) => x.dataset.ref))).toEqual(['lawyer:52', 'lawyer:33']);
   await expect(p.nth(2)).toContainText('1 จาก 2 หัวข้อที่เหลือ');
+  // ครบทุกมาตราแล้ว = ไม่บอกจำนวน · ชื่อกฎหมายครั้งเดียว ชิปเหลือเลข ชื่อเต็มอยู่ใน aria-label
+  await expect(p.nth(0).locator('.meta')).toHaveCount(0);
+  await expect(p.nth(0).locator('.chip')).toHaveText('ม.52');
+  expect(await p.nth(0).locator('.chip').getAttribute('aria-label')).toBe(require('../law-calc.js').secLabel('lawyer', '52'));
   await page.locator('#clPlan [data-ref="lawyer:33"]').click();
   await expect(page).toHaveURL(/#course-lawyer474\/statutes$/);
   await expect(page.locator('.st-sec[data-n="33"]')).toBeInViewport({ timeout: 15000 });
@@ -444,6 +448,55 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8155)', 
     await A.clock.fastForward('10:01');
     await expect(A.locator('#clMockArea .callout')).toContainText('หมดเวลา — ตอบ 1 จาก 3 ข้อ');
   });
+});
+
+// จำนวนจริง: อ่อน 8 มาตรา ใหม่ 10 มาตรา หลายกฎหมาย ชื่อบทยาว
+const LONG = 'บทที่ 2 ชื่อบทสมมุติที่ยาวมากเพื่อดูว่าบรรทัดรองตัดคำแล้วจำนวนหัวข้อยังเห็นครบ';
+const BIG_SEED = () => {
+  const ref = (c, n) => c + ':' + n, weak = [52, 33, 40, 51].map((n) => ref('lawyer', n)).concat([1, 2, 3, 4, 5, 6].map((n) => ref('pvp', n)));
+  return Object.assign({}, PLAN_SEED, {
+    'tanot:barprep:examdates': { lawyer: { examDate: '2030-01-11' }, neti2: { examDate: '2030-04-10' } },
+    'tanot:law:cards': weak.map((r, i) => ({ id: 'st-' + r.replace(':', '-') + '-a', kind: 'st', ref: r, createdAt: NOW - 9 * DAY, dueAt: NOW - DAY, lastReview: NOW - (3 + i) * DAY, stability: 1, difficulty: 7, lapses: 1, reps: 1 })),
+    'tanot:law:stars': {}, 'tanot:law:track': { v: 1, exam: '', newPerDay: 10 },
+    'tanot:law:imp': { lawyer474: Object.fromEntries(Array.from({ length: 40 }, (_, i) => [ref(i % 2 ? 'pva' : 'pvp', 100 + i), 2])) },
+    'tanot:law:pos': { nitikam: { part: 'บทที่ 2', frac: 0, label: LONG, at: NOW - 1000 } }
+  });
+};
+for (const lang of ['th', 'en']) for (const width of [390, 1100]) test(`หน้าแรกข้อมูลจำนวนจริง: ${width} ${lang}`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await open(page, '', BIG_SEED(), lang);
+  const p = page.locator('#clPlan [data-plan]');
+  await expect(p).toHaveCount(3);
+  for (const i of [0, 1]) {
+    const row = p.nth(i), hd = await row.locator('.title').boundingBox(), m = await row.locator('.hd .meta').boundingBox();
+    expect(Math.abs(hd.y + hd.height - m.y - m.height)).toBeLessThan(6); // บรรทัดเดียวกัน
+    expect(await row.locator('.law').allTextContents()).toEqual([...new Set(await row.locator('.law').allTextContents())]);
+    expect(await row.locator('.chip').count()).toBeGreaterThan(4);
+  }
+  const sub = p.nth(2).locator('.sub'), h = (await sub.boundingBox()).height;
+  expect(h).toBeLessThan(30);
+  // ตัวอักษร 3 ระดับ (ไม่นับปุ่ม/ช่องค้นหา)
+  const sizes = await page.evaluate(() => {
+    const out = {}, tw = document.createTreeWalker(document.getElementById('viewHome'), NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) { const e = n.parentElement; if (n.nodeValue.trim() && e.getClientRects().length && !e.closest('.btn,input,select')) (out[getComputedStyle(e).fontSize] = out[getComputedStyle(e).fontSize] || []).push(n.nodeValue.trim().slice(0, 20)); }
+    return out;
+  });
+  expect(Object.keys(sizes).length, JSON.stringify(sizes)).toBe(3);
+  // ช่องว่างใต้หัวการ์ดเท่ากันทั้งสองการ์ด
+  const gap = await page.evaluate(() => {
+    const t = (e) => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); };
+    return [['#clExams h2', '#clExamRows .title'], ['#clToday h2', '#clDue span']].map(([a, b]) => t(document.querySelector(b)).top - t(document.querySelector(a)).bottom);
+  });
+  if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `big-${width}-${lang}.png`), fullPage: true });
+  expect(Math.abs(gap[0] - gap[1]), JSON.stringify(gap)).toBeLessThan(7);
+  await page.evaluate(() => { location.hash = '#course-nitikam/exam'; });
+  await expect(page.locator('#clMockStart')).toBeVisible();
+  const g = await page.evaluate(() => {
+    const c = [...document.querySelectorAll('#clSubjHead,#viewNotes > .card')].filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect());
+    return c.slice(1).map((r, i) => Math.round(r.top - c[i].bottom));
+  });
+  if (process.env.LAW_EXAM_SHOTS) await page.screenshot({ path: path.join(process.env.LAW_EXAM_SHOTS, `bigexam-${width}-${lang}.png`) });
+  expect(new Set(g).size, JSON.stringify(g)).toBe(1);
 });
 
 // ตัวตรวจธีม/มือถือกลาง (theme-audit-page.js) ในสถานะที่มีข้อมูล × ภาษาอังกฤษไม่มีไทยหลุด
