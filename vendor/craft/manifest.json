@@ -246,69 +246,89 @@
     },
     "cadcraft-app": {
       "name": "CADCraft",
-      "dir": "vendor/craft/cadcraft-app-7526dc6-2",
+      "dir": "vendor/craft/cadcraft-app-298515c",
       "source": "https://github.com/storytold/cadcraft",
-      "commit": "7526dc62c14e71b3c8d46e73bbf1fa29ef506af1",
-      "version": "0.20.1",
+      "commit": "298515c692d8e90ad93683275c3fbb76b3a4a687",
+      "version": "0.22.1",
       "license": "MIT OR Apache-2.0",
       "licenseFile": "LICENSE-MIT",
       "app": "apps/cadcraft-web",
       "patches": [
-        "0001-remove-artcraft-marks-and-dwg.patch",
-        "0002-thai-interface.patch"
+        "0001-marks-web-dwg-updater.patch",
+        "0002-thai-interface.patch",
+        "0003-desktop-marks-thai-strings.patch",
+        "0004-updater-tests-off.patch",
+        "0005-cli-help.patch",
+        "0006-app-icon.patch",
+        "0007-plano-name.patch",
+        "0008-leftover-names.patch"
       ],
-      "buildLabel": "tanot",
+      "buildLabel": "custom",
       "fonts": {
         "source": "https://github.com/storytold/craft-fonts",
         "commit": "b076417b5880bd4154bd22f00695b1d28c6bea83",
         "license": "OFL-1.1"
       },
       "wrapper": "tools/wasm/cadcraft-app",
-      "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+      "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
       "wasmBindgen": "wasm-bindgen 0.2.129",
-      "wasmOpt": "wasm-opt version 132 (version_132)",
+      "wasmOpt": "wasm-opt version 133 (version_133)",
+      "wasm": {
+        "parts": [
+          "cadcraft_app_bg.1.wasm",
+          "cadcraft_app_bg.2.wasm"
+        ],
+        "sha256": "1d638175c8ee82fc9ecda97fdd8e835103cf1db40b69e8da188fdf1b6b1506ed",
+        "bytes": 34709209,
+        "brotli": 12339362
+      },
       "files": {
         "ATTRIBUTION.md": {
-          "sha256": "755164fd7c8861260982aec18937d667efa6198aa66b13fd8c54f7fc46a57626",
-          "bytes": 14283
+          "sha256": "35637b577c9a4e5ac802777ee96030cbf46526de4543ea1ebc579ef6f931a6fa",
+          "bytes": 28396
         },
         "LICENSE-MIT": {
-          "sha256": "54b0fc87ed7b61b59c20340070dd2b8c7f9d0b53795347819c3bd7c67ea2508a",
-          "bytes": 1100
+          "sha256": "84d49e47a7e1b163ce15df4d70e0300ba0af0babbef8c4dc16ffdb1034d603df",
+          "bytes": 1121
         },
         "NOTICE.txt": {
-          "sha256": "8f6f3c12b194374bb221e2a788565e1799dcf05d704f77a5cd8f09531eaa4bdd",
-          "bytes": 3598
+          "sha256": "8f797b2297258291acceb7fdb3ca7e9baac2584bfc2339b8555608e36031425e",
+          "bytes": 39458
         },
         "OFL-biz-ud-pgothic.txt": {
-          "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc",
-          "bytes": 4408
+          "sha256": "062c81ae55b5ddd56c08331c8fe86598c1ef7f4453560c74706427a008b68534",
+          "bytes": 4501
         },
         "OFL-noto-sans-arabic.txt": {
-          "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
-          "bytes": 4382
+          "sha256": "3b7e321615e412e5fbb9eab5bf1c0a4cb84c732d3d5a9e9e3822972d5fb70b97",
+          "bytes": 4475
         },
         "OFL-noto-sans-georgian.txt": {
-          "sha256": "8c02263c5d73d40544f9ed91e30c4e947407057a3cc430d7b786189aeceff6df",
-          "bytes": 4384
+          "sha256": "2c9d69cc13d29394783a99d12a823fd6bc4b2069e6ce795a5515ae187e858da7",
+          "bytes": 4477
         },
         "OFL-noto-sans-thai.txt": {
-          "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
-          "bytes": 4380
+          "sha256": "0e4067898723c9acddf967edda99a5ed2088cd857a8e9949084f609358efe38a",
+          "bytes": 4473
         },
         "THIRD-PARTY.txt": {
-          "sha256": "f7e2d9d410d7dd2f8bfe7ed35c6de4ef7201d04601ee66addc79bf41ecbf0dfe",
-          "bytes": 430909
+          "sha256": "22692ef6eb5e37855604ff92f5e056677ae2d74700acd30b0a6f5490790a6031",
+          "bytes": 654859
         },
         "cadcraft_app.js": {
-          "sha256": "50910d931a0b0a0d6ba567b581f8127e8902268ba358bf438c568024b07836f0",
-          "bytes": 173617,
-          "brotli": 20635
+          "sha256": "b8805c2fb64fd4bbaddbcb6f28dc137b6f9cded16d5682b9f4187475512242ec",
+          "bytes": 188208,
+          "brotli": 21413
         },
-        "cadcraft_app_bg.wasm": {
-          "sha256": "4b8d0093abeb3d294a03af52162ffcb3555bf2861e6ee465f74b7c13ed772d0a",
-          "bytes": 23897921,
-          "brotli": 8380550
+        "cadcraft_app_bg.1.wasm": {
+          "sha256": "bfee3a0a11985051aa7564df9ef5e8ea674ce985643f841b855e90f097a3fe25",
+          "bytes": 17354605,
+          "brotli": 5073033
+        },
+        "cadcraft_app_bg.2.wasm": {
+          "sha256": "20633eb9112658ee2e0257d95cd5a05272a560ee6a67d7e6c622980e36b304a3",
+          "bytes": 17354604,
+          "brotli": 7314218
         }
       }
     },

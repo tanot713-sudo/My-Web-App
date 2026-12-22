@@ -71,9 +71,9 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     expect(whole.toString('latin1')).not.toMatch(/getartcraft|discord\.gg/i);
     const glue = fs.readFileSync(path.join(ROOT, LIB.dir, 'cadcraft_app.js'), 'utf8');
     expect(glue).not.toMatch(/^\s*import\s.+from\s/m);
-    // ซ่อน DWG: ตัวเลือกไฟล์รับแค่ .dxf/.shx
-    expect(whole.toString('latin1')).toContain('.dxf,.shx');
-    expect(whole.toString('latin1')).not.toContain('.dxf,.dwg,.shx');
+    // ซ่อน DWG: ตัวเลือกไฟล์รับแค่ .dxf/.pdf/.shx
+    expect(whole.toString('latin1')).toContain('.dxf,.pdf,.shx');
+    expect(whole.toString('latin1')).not.toMatch(/\.dxf,[.\w,]*\.dwg/);
   });
 
   test('คอม: แอปขึ้น · เปิด DXF ไทยได้ · ธีมสดตามเว็บ · บันทึก = ดาวน์โหลด .dxf · ไฟล์ล่าสุด · ไม่มี error · ไม่ออกเน็ต', async ({ context, page }, testInfo) => {
