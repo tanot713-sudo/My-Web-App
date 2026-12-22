@@ -210,7 +210,7 @@
     }
     function unequip(slot) {
       const s = host.state(), it = s.eq[slot]; if (!it) return;
-      if (s.inv.length >= P.BAG_SIZE) { host.toast(RT("u.bagFull")); return; }
+      if (s.inv.length >= P.BAG_SIZE) { host.toast(`⚠️ ${RT("u.bagFull")} ${s.inv.length}/${P.BAG_SIZE}`); return; }
       s.inv.push(it); delete s.eq[slot]; host.changed(); pick({ from: "bag", key: s.inv.length - 1 });
     }
     function sell(i) {
