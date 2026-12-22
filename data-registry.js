@@ -101,6 +101,8 @@
     { key: 'tanot:law:writedraft', kind: 'sync', mode: 'map' },                // ร่างสอบเขียน '<วิชา>|<โจทย์>|<ข้อ>' → ข้อความ
     { key: 'tanot:law:mock', kind: 'sync', mode: 'list', idField: 'id' },      // ข้อสอบจับเวลาแต่ละครั้ง (เวลา + สถานะ) — law-exam-calc.js
     { key: 'tanot:law:mockans', kind: 'sync', mode: 'map' },                   // คำตอบข้อสอบจับเวลา '<id ครั้ง>|<คีย์โจทย์>' → ข้อความ
+    { key: 'tanot:law:aifb', kind: 'sync', mode: 'map' },                      // ความเห็น AI ล่าสุดต่อคำตอบ — law-feedback-calc.js
+    { key: 'tanot:law:airates', kind: 'sync', mode: 'list', idField: 'id' },   // ผู้ใช้ประเมินความเห็น AI: ใช้ได้/ผิด
     { key: 'tanot:law:marks', kind: 'sync', mode: 'list', idField: 'id' },     // ไฮไลต์/คั่นหน้าของโหมดอ่าน (ชั้นแยก ไม่แก้ต้นฉบับ)
     { key: 'tanot:law:pos', kind: 'sync', mode: 'map' },                       // ตำแหน่งอ่านค้างต่อวิชา sid → {part, frac, label, at}
     { key: 'tanot:law:ink', kind: 'sync', mode: 'list', idField: 'id' },        // ลายมือปากกาในโหมดอ่าน (ยึดกับย่อหน้า หน่วย em)

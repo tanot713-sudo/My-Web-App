@@ -226,6 +226,32 @@
       mxNoAns: 'ไม่ได้ตอบ',
       mxGone: 'โจทย์ข้อนี้ไม่มีในชุดวิชาตอนนี้',
       mxHist: 'ครั้งก่อน ({n})',
+      fbAsk: 'ขอความเห็น AI',
+      fbAgain: 'ขอความเห็นใหม่',
+      fbBusy: 'กำลังตรวจ…',
+      fbTitle: 'ความเห็น AI',
+      fbTrial: 'ทดลอง',
+      fbCard: 'ความเห็น AI ต่อข้อเขียน',
+      fbUse: 'เปิดใช้',
+      fbMiss: 'มาตราในแนวคำตอบที่ไม่ได้อ้าง',
+      fb_have: 'มี',
+      fb_partial: 'ไม่ครบ',
+      fb_missing: 'ขาด',
+      fb_unsure: 'ยืนยันไม่ได้',
+      fbCut: 'ตัดออก {n} จุดที่ตรวจกับโจทย์ ตัวบท หรือคำตอบแล้วไม่พบ',
+      fbStale: 'คำตอบหรือแนวคำตอบเปลี่ยนไปหลังความเห็นนี้',
+      fbNoInk: 'ไม่รวมส่วนที่เขียนด้วยลายมือ',
+      fbRate: 'ประเมินความเห็นนี้',
+      fbOk: 'ใช้ได้',
+      fbBad: 'ผิด',
+      fbLong: 'คำตอบยาว {n} ตัวอักษร เกิน {m} ที่ส่งได้ ยังไม่ได้ส่ง',
+      fbTotal: 'โจทย์ แนวคำตอบ และตัวบทรวมกันยาวเกินที่ส่งได้ ยังไม่ได้ส่ง',
+      fbMock: 'กำลังจับเวลาทำข้อสอบอยู่ ขอความเห็นได้หลังปิดรอบ',
+      fbFail: 'AI ตอบไม่ได้ตอนนี้ ลองใหม่ได้',
+      fbBadOut: 'ผลจาก AI ตรวจไม่ผ่าน จึงไม่แสดง ลองใหม่ได้',
+      fbPack: 'โหลดตัวบทไม่ได้ ยังไม่ได้ส่ง ลองใหม่ได้',
+      fbSave: 'บันทึกความเห็นลงเครื่องไม่ได้',
+      fbRated: 'ตรวจแล้ว {n} ข้อ (ใช้ได้ {a} · ผิด {b})',
       mxView: 'ดู',
       mxDel: 'ลบ {t}',
       reviewGo: 'ทบทวน',
@@ -512,6 +538,32 @@
       mxNoAns: 'Not answered',
       mxGone: 'This question is no longer in the subject set',
       mxHist: 'Past attempts ({n})',
+      fbAsk: 'Ask AI for feedback',
+      fbAgain: 'Ask again',
+      fbBusy: 'Checking…',
+      fbTitle: 'AI feedback',
+      fbTrial: 'Trial',
+      fbCard: 'AI feedback on written answers',
+      fbUse: 'Turn on',
+      fbMiss: 'Sections in the model answer you did not cite',
+      fb_have: 'Covered',
+      fb_partial: 'Partial',
+      fb_missing: 'Missing',
+      fb_unsure: 'Unverified',
+      fbCut: 'Removed {n} parts not found in the question, statutes or your answer',
+      fbStale: 'Your answer or the model answer changed after this feedback',
+      fbNoInk: 'Handwriting not included',
+      fbRate: 'Rate this feedback',
+      fbOk: 'Useful',
+      fbBad: 'Wrong',
+      fbLong: 'Your answer has {n} characters, over the {m} limit. Nothing was sent',
+      fbTotal: 'The question, model answer and statutes are too long together. Nothing was sent',
+      fbMock: 'A timed exam is running. Ask for feedback after it ends',
+      fbFail: 'The AI could not answer right now. You can try again',
+      fbBadOut: 'The AI output failed the checks and is not shown. You can try again',
+      fbPack: 'Could not load the statutes. Nothing was sent. You can try again',
+      fbSave: 'Could not save the feedback on this device',
+      fbRated: '{n} checked ({a} useful · {b} wrong)',
       mxView: 'View',
       mxDel: 'Delete {t}',
       reviewGo: 'Review',
@@ -1378,6 +1430,7 @@
       Object.keys(m).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete m[k]; });
       return m;
     });
+    fbDrop('m|' + id + '|');
   }
   function mockFinish(id) {
     mockFlush(); penFlush();
@@ -1385,6 +1438,7 @@
     if (!was || was.doneAt != null) return;
     mockPatch(id, function (a) { return LX.finish(a, Date.now()); });
     logActivity('mockexam');
+    fbPaint(); // ปุ่มขอความเห็นในการ์ดสอบเขียนกลับมากดได้
   }
   // เครื่องนี้ยังไม่ได้ซิงก์ตั้งแต่เวลาหมด = อีกเครื่องอาจหยุดพัก/ทำต่ออยู่ → ซิงก์ก่อน (ไม่เกิน 8 วิ) แล้ววาดใหม่ · ออฟไลน์/ซิงก์ไม่ได้ = ปิดรอบตามเครื่องนี้
   function mockNeedSync(a) {
@@ -1501,7 +1555,7 @@
         return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span></span></summary>' +
           '<div class="disclosure-body">' + mockQHtml(a.sid, key) + '<div class="sub-head">' + esc(T('mxMine')) + '</div>' +
           (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '') + (a.ink[key] ? inkHtml('m|' + a.id + '|' + key, true) : a.ans[key] ? '' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
-          (it ? '<details class="disclosure"><summary>' + esc(T('seeAnswer')) + '</summary><div class="disclosure-body ' + (it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + (it.facts != null ? esc(it.a) : mdToHtml(it.a)) + '</div></details>' : '') +
+          (!it ? '' : fbOn() ? fbBox('m|' + a.id + '|' + key) : fbKeyHtml(it, 'seeAnswer')) +
           '</div></details>';
       }).join('') + '<div class="mock-act"><button class="btn" type="button" data-mx="again" id="clMockAgain">' + esc(T('mockAgain')) + '</button></div>';
   }
@@ -1639,12 +1693,12 @@
         var key = sid + '|' + cur.id + '|' + i;
         return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
           ansBoxHtml('d|' + key, typeof drafts[key] === 'string' ? drafts[key] : '', '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>') +
-          '<div class="wr-tools"><button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button></div>' +
-          '<details class="disclosure"><summary>' + esc(T('writeAns')) + '</summary><div class="disclosure-body wr-ans" data-i18n-skip>' + esc(t.answer) + '</div></details></div>';
+          (fbOn() ? fbBox('d|' + key) : '<div class="wr-tools">' + writePrintBtn(i) + '</div>' + fbKeyHtml({ facts: '', a: t.answer }, 'writeAns')) + '</div>';
       }).join('');
     penMount($('clWriteArea'));
     fillFormSel();
   }
+  function writePrintBtn(i) { return '<button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button>'; }
   function fillFormSel() {
     var sel = $('clFormSel');
     if (!sel || !window.LawForm) return;
@@ -1687,7 +1741,172 @@
     });
     $('clWriteArea').addEventListener('input', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-wkey');
-      if (k) saveWriteDraft(k, e.target.value);
+      if (k) { saveWriteDraft(k, e.target.value); fbTouch('d|' + k); }
+    });
+  }
+
+  /* ══════════════════ ความเห็น AI ต่อคำตอบข้อเขียน (แผน B7) ══════════════════
+     ปิดอยู่จนกว่าจะเปิดในตั้งค่า (tanot:law:ui.aiFb, ต่อเครื่อง) · ตรวจผลทุกครั้งใน law-feedback-calc.js · แสดงคู่แนวคำตอบจริงเสมอ
+     คีย์คำตอบ = คีย์เดียวกับลายมือ: 'd|<วิชา>|<โจทย์>|<ข้อ>' (ฝึกสอบเขียน) · 'm|<id ครั้ง>|<คีย์โจทย์>' (ข้อสอบจับเวลาที่ปิดรอบแล้ว)
+     ลายมือ: เพิ่มทีหลังโดยให้ fbOf คืนข้อความที่อ่านจากลายมือซึ่งผู้ใช้ตรวจแล้ว ส่วนอื่นใช้ร่วมกันได้ */
+  var FB = window.LawFeedback, FB_KEY = 'tanot:law:aifb', FB_RATES = 'tanot:law:airates';
+  var fb = { busy: {}, msg: {} }; // คีย์คำตอบ → กำลังตรวจ / ฟังก์ชันคืนข้อความสถานะ
+  function fbOn() { return lawUi().aiFb === 1 && !!window.AiClient && AiClient.available(); }
+  function fbLocked() { return mockRows().some(function (a) { return a.doneAt == null && a.runAt != null; }); }
+  function fbMap() { var m = TanotData.read(FB_KEY, {}); return isPlainObj(m) ? m : {}; }
+  function fbRates() { var l = TanotData.read(FB_RATES, []); return Array.isArray(l) ? l : []; }
+  function fbDrop(prefix) {
+    if (!Object.keys(fbMap()).some(function (k) { return k.indexOf(prefix) === 0; })) return;
+    TanotData.update(FB_KEY, function (m) { Object.keys(m).forEach(function (k) { if (k.indexOf(prefix) === 0) delete m[k]; }); return m; });
+  }
+  // คีย์คำตอบ → {sid, qk, it, text} | null (โจทย์/ครั้งที่ทำไม่มีแล้ว หรือยังไม่ปิดรอบ)
+  function fbOf(key) {
+    var p = key.split('|'), sid, mk, text;
+    if (p[0] === 'd') {
+      var dk = p.slice(1).join('|'), d = dk in writePend ? writePend[dk] : readWriteDrafts()[dk];
+      sid = p[1]; mk = 'w|' + p[2] + '|' + p[3]; text = typeof d === 'string' ? d : '';
+    } else {
+      var a = mockById(p[1]);
+      if (!a || a.doneAt == null) return null;
+      sid = a.sid; mk = p.slice(2).join('|'); text = a.ans[mk] || '';
+    }
+    var it = mockItem(sid, mk);
+    return it ? { sid: sid, qk: sid + '|' + mk, it: it, text: text } : null;
+  }
+  function fbKeyBody(it) { return it.facts != null ? esc(it.a) : mdToHtml(it.a); }
+  function fbKeyHtml(it, label) {
+    return '<details class="disclosure"><summary>' + esc(T(label)) + '</summary><div class="disclosure-body ' + (it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + fbKeyBody(it) + '</div></details>';
+  }
+  function fbBox(key) { return '<div class="fb" data-fb="' + esc(key) + '">' + fbHtml(key) + '</div>'; }
+  // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม ชิปเหลือเลขมาตรา · refs = [{c, n}] · bare = ไม่ขึ้นชื่อ (บอกไว้ข้างบนแล้ว)
+  function fbRefs(refs, bare) {
+    var laws = [];
+    refs.forEach(function (r) { if (laws.indexOf(r.c) < 0) laws.push(r.c); });
+    return laws.map(function (c) {
+      var ci = codeInfo(c);
+      return '<div class="refs" data-i18n-skip>' + (ci && !bare ? '<span class="law">' + esc(ci.short) + '</span>' : '') + refs.filter(function (r) { return r.c === c; }).map(function (r) {
+        return ci ? '<button type="button" class="chip" data-fbst="' + esc(c + '|' + r.n) + '" aria-label="' + esc(LCALC.secLabel(c, r.n)) + '">' + esc(LCALC.secLabel(c, r.n, true).replace(/^มาตรา /, 'ม.')) + '</button>'
+          : '<span class="chip">' + esc('ม.' + r.n) + '</span>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function fbHtml(key) {
+    var o = fbOf(key), draft = key.charAt(0) === 'd', rec = o && FB.cleanRec(fbMap()[key]), busy = !!fb.busy[key], has = o && !!o.text.trim();
+    if (!o) return '';
+    var ask = has || (draft && ansMode() === 'type'), msg = fb.msg[key];
+    var h = '<div class="wr-tools">' + (draft ? writePrintBtn(key.split('|')[3]) : '') +
+      (ask ? '<button type="button" class="btn sm" data-fbgo' + (busy ? ' aria-disabled="true"' : !has || fbLocked() ? ' disabled' : '') + '>' + esc(T(busy ? 'fbBusy' : rec ? 'fbAgain' : 'fbAsk')) + '</button>' : '') + '</div>' +
+      '<p class="fb-msg" role="status">' + (msg ? esc(msg()) : '') + '</p>';
+    if (!rec) return h + fbKeyHtml(o.it, draft ? 'writeAns' : 'seeAnswer');
+    var PILL = { have: 'ok', partial: 'warn', missing: 'err', unsure: '' }, rid = FB.rateId(key, rec), rate = fbRates().filter(function (r) { return r && r.id === rid; })[0];
+    // ทั้งความเห็นมีกฎหมายเดียวและขึ้นชื่อในมาตราที่ขาดแล้ว = ในประเด็นเหลือเลขมาตรา
+    var laws = rec.miss.map(function (m) { return m.c; }), bare = !!laws[0] && laws.concat.apply(laws, rec.items.map(function (x) { return x.r.map(function (id) { return id.split(':')[0]; }); })).every(function (c) { return c === laws[0]; });
+    var rb = function (v, k) { return '<button type="button" data-fbrate="' + v + '" aria-pressed="' + (!!rate && rate.v === v) + '">' + esc(T(k)) + '</button>'; };
+    return h + '<div class="fb-pair"><section class="fb-ai"><div class="sub-head">' + esc(T('fbTitle')) + ' <span class="badge">' + esc(T('fbTrial')) + '</span></div>' +
+      '<p class="fb-stale"' + (FB.stale(rec, o.it, o.text) ? '' : ' hidden') + '>' + esc(T('fbStale')) + '</p>' +
+      (hasInk(key) ? '<p class="fb-note">' + esc(T('fbNoInk')) + '</p>' : '') +
+      (rec.miss.length ? '<div class="fb-miss"><span class="fb-lbl">' + esc(T('fbMiss')) + '</span>' + fbRefs(rec.miss) + '</div>' : '') +
+      '<div class="list plain">' + rec.items.map(function (x) {
+        return '<div class="list-row" data-s="' + x.s + '"><span class="pill ' + PILL[x.s] + '">' + esc(T('fb_' + x.s)) + '</span><div class="grow"><p class="fb-pt" data-i18n-skip>' + esc(x.t) + '</p>' +
+          (x.q ? '<blockquote data-i18n-skip>“' + esc(x.q) + '”</blockquote>' : '') + (x.n ? '<p class="fb-note" data-i18n-skip>' + esc(x.n) + '</p>' : '') +
+          fbRefs(x.r.map(function (id) { var c = id.split(':'); return { c: c[0], n: c[1] }; }), bare) + '</div></div>';
+      }).join('') + '</div>' + (rec.cut ? '<p class="fb-note" data-cut>' + esc(T('fbCut', { n: rec.cut })) + '</p>' : '') +
+      '<div class="fb-rate"><span class="fb-lbl" aria-hidden="true">' + esc(T('fbRate')) + '</span><div class="segmented" role="group" aria-label="' + esc(T('fbRate')) + '">' + rb('ok', 'fbOk') + rb('bad', 'fbBad') + '</div></div></section>' +
+      '<section class="fb-key"><div class="sub-head">' + esc(T('writeAns')) + '</div><div class="' + (o.it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + fbKeyBody(o.it) + '</div></section></div>';
+  }
+  function fbEls(key) { return Array.prototype.filter.call(document.querySelectorAll('[data-fb]'), function (el) { return key == null || el.getAttribute('data-fb') === key; }); }
+  function fbPaint(key) {
+    fbEls(key).forEach(function (el) {
+      var d = el.querySelector('details'), open = d && d.open, f = el.contains(document.activeElement) && document.activeElement;
+      var sel = f && (f.hasAttribute('data-fbrate') ? '[data-fbrate="' + f.getAttribute('data-fbrate') + '"]' : f.hasAttribute('data-fbgo') ? '[data-fbgo]' : '');
+      el.innerHTML = fbHtml(el.getAttribute('data-fb'));
+      if (open && el.querySelector('details')) el.querySelector('details').open = true;
+      if (sel && el.querySelector(sel)) el.querySelector(sel).focus({ preventScroll: true });
+    });
+  }
+  // กำลังพิมพ์: ไม่วาดใหม่ แค่ปุ่มกับป้ายว่าความเห็นเก่าแล้ว
+  function fbTouch(key) {
+    fbEls(key).forEach(function (el) {
+      var o = fbOf(key), b = el.querySelector('[data-fbgo]'), s = el.querySelector('.fb-stale'), rec = o && FB.cleanRec(fbMap()[key]);
+      if (b && !fb.busy[key]) b.disabled = !o || !o.text.trim() || fbLocked();
+      if (s && rec) s.hidden = !FB.stale(rec, o.it, o.text);
+    });
+  }
+  function fbAsk(key) {
+    if (!fbOn() || fb.busy[key]) return;
+    writeFlush();
+    var o = fbOf(key), say = function (fn) { delete fb.busy[key]; fb.msg[key] = fn; fbPaint(key); };
+    if (!o) return;
+    if (fbLocked()) { say(function () { return fbLocked() ? T('fbMock') : ''; }); return; }
+    var N = OME_I18N.number, refs = FB.refs(o.it, SUBJ_PACKS[o.sid]), stop = function (b) {
+      if (b.err) say(b.err === 'long' ? function () { return T('fbLong', { n: N(b.n), m: N(b.max) }); } : b.err === 'total' ? function () { return T('fbTotal'); } : null);
+      return !!b.err;
+    };
+    if (stop(FB.build({ it: o.it, answer: o.text, sections: [] }))) return; // ยาวเกินรู้ก่อนโหลดตัวบท
+    var codes = refs.all.map(function (r) { return r.code; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }), was = FB.cleanRec(fbMap()[key]);
+    fb.busy[key] = true; delete fb.msg[key]; fbPaint(key);
+    Promise.all(codes.map(function (c) { return LPACKS.load(c); })).then(function (packs) {
+      var secs = [];
+      refs.all.forEach(function (r) {
+        var s = r.code && LCALC.findSection(packs[codes.indexOf(r.code)], r.n);
+        if (s) secs.push({ id: r.code + ':' + r.n, name: LCALC.secLabel(r.code, r.n), text: s.t });
+      });
+      var b = FB.build({ it: o.it, answer: o.text, sections: secs });
+      if (stop(b)) return;
+      var ctx = { it: o.it, answer: o.text, ids: secs.map(function (s) { return s.id; }), all: refs.all };
+      // แคช D1 ตอบซ้ำของเดิม: ขอใหม่ทั้งที่คำตอบเดิม หรือของในแคชตรวจไม่ผ่าน = ข้ามแคช
+      var run = function (refresh) {
+        return AiClient.summarize({ task: 'law:feedback', messages: b.messages, model: 'main', maxTokens: 2048, temperature: 0.1, refresh: refresh }).then(function (r) {
+          return FB.check(r.text, ctx) || (r.cached ? run(true) : null);
+        });
+      };
+      return run(!!was && !FB.stale(was, o.it, o.text)).then(function (res) {
+        if (!res) { say(function () { return T('fbBadOut'); }); return; }
+        if (!fbOf(key)) { delete fb.busy[key]; return; } // ครั้งที่ทำถูกลบระหว่างรอ
+        var rec = FB.record(res, { it: o.it, answer: o.text, key: refs.key }, Date.now());
+        try { TanotData.update(FB_KEY, function (m) { m = isPlainObj(m) ? m : {}; m[key] = rec; return m; }); } catch (e) { say(function () { return T('fbSave'); }); return; }
+        say(null);
+      }, function (e) {
+        say(function () { return ['quota', 'offline', 'network', 'auth'].indexOf(e && e.code) >= 0 ? AiClient.friendlyMessage(e) : T('fbFail'); });
+      });
+    }, function () { say(function () { return T('fbPack'); }); });
+  }
+  // กดซ้ำค่าเดิม = ยกเลิกการประเมิน
+  function fbRate(key, v) {
+    var o = fbOf(key), rec = o && FB.cleanRec(fbMap()[key]);
+    if (!rec) return;
+    var id = FB.rateId(key, rec), q = o.it.facts != null ? o.it.facts.split('\n')[0] + ' — ' + o.it.q : o.it.q;
+    TanotData.update(FB_RATES, function (l) {
+      l = Array.isArray(l) ? l : [];
+      var old = l.filter(function (r) { return r && r.id === id; })[0], rest = l.filter(function (r) { return !r || r.id !== id; });
+      return old && old.v === v ? rest : rest.concat([{ id: id, k: o.qk, t: q.length > 80 ? q.slice(0, 80) + '…' : q, v: v, at: Date.now() }]);
+    });
+    fbPaint(key);
+  }
+  function renderFbCard() {
+    var card = $('clFbCard'), t = FB.tally(fbRates());
+    card.hidden = !window.AiClient || !AiClient.available();
+    $('clFbOn').checked = lawUi().aiFb === 1;
+    $('clFbSum').innerHTML = !t.rows.length ? '' : '<details class="disclosure"><summary>' + esc(T('fbRated', { n: t.rows.length, a: t.ok, b: t.bad })) + '</summary><div class="disclosure-body"><div class="list plain">' + t.rows.map(function (r) {
+      return '<div class="list-row"><div class="grow"><div class="title" data-i18n-skip title="' + esc(r.t || '') + '">' + esc(r.t || '') + '</div><div class="meta">' + esc(OME_I18N.date(new Date(r.at))) + '</div></div>' +
+        '<div class="end"><span class="pill ' + (r.v === 'ok' ? 'ok' : 'err') + '">' + esc(T(r.v === 'ok' ? 'fbOk' : 'fbBad')) + '</span></div></div>';
+    }).join('') + '</div></div></details>';
+  }
+  function bindFb() {
+    ['clMockCard', 'clWriteCard'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-fbgo],[data-fbrate],[data-fbst]');
+        if (!b) return;
+        var key = b.closest('[data-fb]').getAttribute('data-fb');
+        if (b.hasAttribute('data-fbst')) { var v = b.getAttribute('data-fbst').split('|'); stGoto(v[0], v[1]); }
+        else if (b.hasAttribute('data-fbrate')) fbRate(key, b.getAttribute('data-fbrate'));
+        else fbAsk(key);
+      });
+    });
+    $('clFbOn').addEventListener('change', function () { saveLawUi({ aiFb: this.checked ? 1 : 0 }); });
+    TanotData.onChange(function (keys) {
+      if (keys.length && keys.indexOf(FB_KEY) < 0 && keys.indexOf(FB_RATES) < 0) return;
+      if (route.view === 'settings') renderFbCard(); else if (route.view === 'notes') fbPaint();
     });
   }
 
@@ -5226,6 +5445,8 @@
     } else if (viewName === 'home') {
       COURSE_SUBJECTS.forEach(ensureCourse);
       renderHome();
+    } else if (viewName === 'settings') {
+      renderFbCard();
     } else if (viewName === 'docs') {
       ldStart();
     } else if (viewName === 'lessons') {
@@ -5309,6 +5530,7 @@
     bindWrite();
     bindMock();
     bindPen();
+    bindFb();
 
     document.title = T('pageTitle');
     OME_LANG.onChange(function () {
@@ -5325,6 +5547,7 @@
       if (reviewQueue.length && reviewIdx < reviewQueue.length) renderReviewCard();
       renderWritingHistory();
       if (route.view === 'home') renderHome();
+      if (route.view === 'settings') renderFbCard();
       renderSubjHead();
       renderTtsBar();
       if ($('clRefSearch').value) renderRefSearchResults($('clRefSearch').value);
