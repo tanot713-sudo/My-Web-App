@@ -1239,6 +1239,8 @@
     backgroundColor: "#17120c",
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     scene: { preload, create, update },
+    // จอสัมผัส: ไม่ให้ Phaser รับนิ้วที่แตะปุ่ม/แผ่น DOM (ไม่งั้นทะลุไปโดนของบนแคนวาสข้างใต้)
+    input: { windowEvents: !(window.RpgTouch && window.RpgTouch.on) },
   };
   new Phaser.Game(config);
 
@@ -4456,7 +4458,9 @@
     const text = sc.add.text(0, 0, label, { fontSize: "12px", color: opts.primary ? "#251a05" : "#f1e2bd", fontStyle: opts.primary ? "bold" : "normal" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
     const hit = sc.add.rectangle(0, 0, 10, 10, 0x000000, 0.001).setScrollFactor(0).setDepth(300002).setInteractive({ useHandCursor: true });
     hit.on("pointerdown", onTap);
-    return { bg, text, hit, primary: !!opts.primary };
+    const btn = { bg, text, hit, primary: !!opts.primary, tap: () => onTap() };
+    hit.__btn = btn; text.__inButton = true; // ใช้ตอนทำแผงเป็นแผ่นบนจอสัมผัส
+    return btn;
   }
   function drawButton(btn, x, y, w, h) {
     btn.bg.clear();
@@ -4495,6 +4499,7 @@
   function toast(msg) {
     if (!uiReady) return;
     pushLog(msg);
+    if (touchUi && uiPanelDim.visible) touchUi.note(msg); // แผ่นบังแคนวาสอยู่
     const important = /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
     const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️|not |need|must|no /i.test(msg);
     if (!important && !isErr && !touchUi) return; // จอสัมผัสไม่มีกล่องบันทึก — ข้อความทุกอันต้องเด้ง
@@ -5110,9 +5115,21 @@
   function closePanelUI() {
     if (uiPanelDim.visible) sfx.close();
     uiPanelDim.setVisible(false); uiPanelBg.setVisible(false); uiPanelTitle.setVisible(false);
+    if (touchUi) touchUi.hidePanel();
     uiPanelClose.bg.setVisible(false); uiPanelClose.text.setVisible(false); uiPanelClose.hit.setVisible(false);
     clearPanelContent();
     flushSave();
+  }
+  // จอสัมผัส: แผงบนแคนวาสสูงเกินจอและตัวเล็ก — ทำสำเนาเป็นแผ่น DOM เต็มจอที่เลื่อนได้
+  function mirrorPanel(width) {
+    if (!touchUi || !uiPanelDim.visible) return;
+    const items = [];
+    uiPanelContentObjs.forEach((o) => {
+      const b = o.__btn;
+      if (b) items.push({ top: o.y - o.height / 2, h: o.height, w: o.width, label: b.text.text, primary: b.primary, off: !(o.input && o.input.enabled), tap: b.tap });
+      else if (o.type === "Text" && !o.__inButton) items.push({ top: o.y - o.height * o.originY, h: o.height, label: o.text, color: o.style.color, bold: /bold/.test(o.style.fontStyle), size: parseInt(o.style.fontSize, 10), center: o.originX === 0.5 });
+    });
+    touchUi.showPanel(uiPanelTitle.text, items, width, () => closePanelUI());
   }
   function openPanelBase(title, wantedH) {
     clearPanelContent();
@@ -5128,6 +5145,7 @@
     uiPanelTitle.setText(title).setPosition(px, py - panelH / 2 + 14).setVisible(true);
     drawButton(uiPanelClose, px, py + panelH / 2 - 24, 70, 30);
     [uiPanelClose.bg, uiPanelClose.text, uiPanelClose.hit].forEach((o) => o.setVisible(true));
+    if (touchUi) queueMicrotask(() => mirrorPanel(panelW)); // หลังผู้เรียกใส่เนื้อหาครบ
     return { px, py, panelW, panelH };
   }
 

@@ -127,3 +127,27 @@ test('แนวตั้ง = หยุดเกม + บอกให้หม�
   await expect.poll(paused).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test('แผงร้านเป็นแผ่นเต็มจอ ซื้อได้ ปุ่มใหญ่พอ · หน้าต่างกระเป๋าเต็มจอ', async ({ page }) => {
+  const errors = await play(page);
+  await page.locator('#t-menu').tap();
+  await page.locator('#t-sheet [data-k="shop"]').tap();
+  const panel = page.locator('#t-panel');
+  await expect(panel).toBeVisible();
+  const buy = panel.locator('.t-body button').first();
+  expect((await buy.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await expect(panel.locator('.t-body')).toContainText('20'); // ทองเริ่มต้น
+  await buy.tap(); // ขวดเลือด 10 ทอง
+  await expect(panel.locator('.t-note')).not.toBeEmpty();
+  await panel.locator('.t-body').evaluate((e) => e.scrollTo(0, e.scrollHeight));
+  await expect(panel.locator('.t-body .t-line').last()).toContainText('10');
+  await panel.locator('header button').tap();
+  await expect(panel).toBeHidden();
+  await expect(page.locator('#t-atk')).toBeVisible();
+
+  await page.locator('#t-menu').tap();
+  await page.locator('#t-sheet [data-k="bag"]').tap();
+  const win = await page.locator('#rpg-root .rpg-win').boundingBox();
+  expect([win.x, win.y, win.width, win.height]).toEqual([0, 0, 844, 390]);
+  expect(errors).toEqual([]);
+});
