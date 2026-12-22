@@ -2,7 +2,7 @@
    ใช้ RpgCore จาก rpg-core.js ; ไม่ยุ่งกับ Phaser เลย สื่อสารผ่าน host callbacks */
 (function (root) {
   "use strict";
-  const P = root.RpgCore;
+  const P = root.RpgCore, RT = root.RpgText.T;
   const css = `
   #rpg-root{position:fixed;inset:0;z-index:50;pointer-events:none;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#eadcb8}
   #rpg-root *{box-sizing:border-box}
@@ -91,7 +91,7 @@
     const hud = el("div", "rpg-hud"); rootEl.appendChild(hud);
     let flaskUid = 0;
     const mkFlask = (kind, key) => {
-      const d = P.FLASK_DEFS[kind], f = el("div", "rpg-flask"); f.title = `${d.name} (กด ${key})`; f.style.setProperty("--fc", d.color);
+      const d = P.FLASK_DEFS[kind], f = el("div", "rpg-flask"); f.title = RT("u.flaskTitle", { p1: d.name, key }); f.style.setProperty("--fc", d.color);
       f.innerHTML = ART.flaskSvg(kind, d.color, ++flaskUid);
       f.append(el("div", "key", key)); const num = el("div", "num", ""); f.appendChild(num);
       f.addEventListener("click", () => host.useFlask && host.useFlask(kind));
@@ -101,21 +101,21 @@
     const side = el("div", "rpg-side"); hud.appendChild(side);
     const esCap = el("div", "rpg-cap"), esBar = el("div", "rpg-bar"), esFill = el("i"); esFill.style.background = "linear-gradient(#7dd3fc,#0284c7)"; esBar.appendChild(esFill);
     const dgCap = el("div", "rpg-cap"), dgBar = el("div", "rpg-bar"), dgFill = el("i"); dgFill.style.background = "linear-gradient(#fde68a,#d97706)"; dgBar.appendChild(dgFill);
-    esCap.append(el("span", null, "ES"), el("span", null, "")); dgCap.append(el("span", null, "กลิ้ง (Shift)"), el("span", null, ""));
+    esCap.append(el("span", null, "ES"), el("span", null, "")); dgCap.append(el("span", null, RT("u.roll")), el("span", null, ""));
     side.append(esCap, esBar, dgCap, dgBar);
     const stEl = el("div", "rpg-status"); rootEl.appendChild(stEl); let stSig = "";
-    const openBtn = el("button", "rpg-open", "ไอเทม (I)"); openBtn.addEventListener("click", () => toggle()); rootEl.appendChild(openBtn);
+    const openBtn = el("button", "rpg-open", RT("m.open.items")); openBtn.addEventListener("click", () => toggle()); rootEl.appendChild(openBtn);
 
     // ----- หน้าต่างหลัก -----
     const win = el("div", "rpg-win"); rootEl.appendChild(win);
-    const head = el("div", "rpg-head"); const h3 = el("h3", null, "ตัวละคร & ไอเทม"); const goldEl = el("span", "rpg-gold");
-    const closeB = el("button", "rpg-btn", "ปิด (Esc)"); closeB.addEventListener("click", () => toggle(false));
+    const head = el("div", "rpg-head"); const h3 = el("h3", null, RT("u.title")); const goldEl = el("span", "rpg-gold");
+    const closeB = el("button", "rpg-btn", RT("u.closeEsc")); closeB.addEventListener("click", () => toggle(false));
     head.append(h3, goldEl, closeB); win.appendChild(head);
     const cols = el("div", "rpg-cols"); win.appendChild(cols);
     const left = el("div"), right = el("div"); cols.append(left, right);
     const eqGrid = el("div", "rpg-eq"), statsBox = el("div", "rpg-stats"); left.append(eqGrid, statsBox);
     const yantElemBox = el("div", "rpg-yantElems"), curBox = el("div", "rpg-cur"), bagGrid = el("div", "rpg-bag"), detail = el("div", "rpg-detail"), hint = el("div", "rpg-hint");
-    const shopToggle = el("button", "rpg-btn", "🛒 ซื้อหินหลอมด้วยทอง"), shopBox = el("div", "rpg-stoneshop"); shopBox.style.cssText = "display:none;margin:0 0 10px;gap:4px;flex-direction:column"; shopToggle.style.margin = "0 0 8px";
+    const shopToggle = el("button", "rpg-btn", RT("u.shopToggle")), shopBox = el("div", "rpg-stoneshop"); shopBox.style.cssText = "display:none;margin:0 0 10px;gap:4px;flex-direction:column"; shopToggle.style.margin = "0 0 8px";
     const boughtN = {}; let shopOpen = false;
     shopToggle.onclick = () => { shopOpen = !shopOpen; shopBox.style.display = shopOpen ? "flex" : "none"; if (shopOpen) renderShop(); };
     function renderShop() {
@@ -123,8 +123,8 @@
       P.STONE_ORDER.forEach((o) => {
         const price = P.stonePrice(o, boughtN[o]), row = el("div"); row.style.cssText = "display:flex;align-items:center;gap:8px;font:12px sans-serif;color:#e8d6a8";
         const nm = el("span", null, `${P.STONES[o].name}`); nm.style.flex = "1"; nm.title = P.STONES[o].desc;
-        const b = el("button", "rpg-btn", `ซื้อ ${price.toLocaleString()} ทอง`); if (host.gold() < price) b.style.opacity = ".5";
-        b.onclick = () => { const p2 = P.stonePrice(o, boughtN[o]); if (host.gold() < p2) { host.toast("ทองไม่พอ"); return; } host.addGold(-p2); const s = host.state(); s.stones[o] = (s.stones[o] || 0) + 1; boughtN[o] = (boughtN[o] || 0) + 1; host.changed(); render(); renderShop(); };
+        const b = el("button", "rpg-btn", RT("u.buy", { p1: price.toLocaleString() })); if (host.gold() < price) b.style.opacity = ".5";
+        b.onclick = () => { const p2 = P.stonePrice(o, boughtN[o]); if (host.gold() < p2) { host.toast(RT("m.shop.noGold")); return; } host.addGold(-p2); const s = host.state(); s.stones[o] = (s.stones[o] || 0) + 1; boughtN[o] = (boughtN[o] || 0) + 1; host.changed(); render(); renderShop(); };
         row.append(nm, b); shopBox.appendChild(row);
       });
     }
@@ -147,13 +147,13 @@
       if (!it || !sel || sel.from === "eq") return [];
       const s = host.state(), slot = P.bestSlot(it, s.eq), cur = s.eq[slot];
       const a = host.stats(), eq2 = { ...s.eq, [slot]: it }, b = P.sumStats(eq2);
-      const keys = [["atk", "โจมตี"], ["pctDmg", "%ดาเมจ"], ["life", "เลือด"], ["es", "ES"], ["armour", "เกราะ"], ["evasion", "หลบ"], ["resFire", "ต้านไฟ"], ["resCold", "ต้านน้ำแข็ง"], ["resLightning", "ต้านสายฟ้า"], ["moveSpeed", "%เดิน"], ["atkSpeed", "%โจมตีไว"], ["critChance", "%คริ"]];
+      const keys = [["atk", RT("u.stat.atk")], ["pctDmg", RT("u.stat.pctDmg")], ["life", RT("u.stat.life")], ["es", "ES"], ["armour", RT("m.shop.armor")], ["evasion", RT("u.stat.evasion")], ["resFire", RT("u.stat.resFire")], ["resCold", RT("u.stat.resCold")], ["resLightning", RT("u.stat.resLightning")], ["moveSpeed", RT("u.stat.moveSpeed")], ["atkSpeed", RT("u.stat.atkSpeed")], ["critChance", RT("u.stat.crit")]];
       const out = []; keys.forEach(([k, n]) => { const d = (b[k] || 0) - (a[k] || 0); if (d) out.push([n, d]); });
       return { cur, out };
     }
     function renderDetail() {
       detail.textContent = ""; const it = itemOf(sel);
-      if (!it) { detail.append(el("div", "base pad", yantElem ? `ถือ ${P.yantElemName(yantElem)} อยู่ — คลิกไอเทมที่มีช่องว่าง (Esc ยกเลิก)` : stone ? `ถือ ${P.STONES[stone].name} อยู่ — คลิกไอเทมที่ต้องการใช้ (Esc ยกเลิก)` : "")); return; }
+      if (!it) { detail.append(el("div", "base pad", yantElem ? RT("u.holdingYant", { p1: P.yantElemName(yantElem) }) : stone ? RT("u.holdingStone", { p1: P.STONES[stone].name }) : "")); return; }
       const col = P.RARITY[it.rarity].color;
       const hd = el("div", "hd"); hd.style.setProperty("--rc2", col + "44");
       const nm = el("div", "nm", it.name); nm.style.color = col; hd.appendChild(nm);
@@ -165,33 +165,33 @@
       });
       const cmp = compareLines(it); let cmpEl = null;
       if (cmp && cmp.out) {
-        const c = el("div", "cmp"); c.appendChild(el("span", null, cmp.cur ? "เทียบกับที่สวมอยู่: " : "ถ้าสวมใส่: "));
-        if (!cmp.out.length) c.append("ไม่เปลี่ยนแปลง");
+        const c = el("div", "cmp"); c.appendChild(el("span", null, cmp.cur ? RT("u.cmpWorn") : RT("u.cmpIf")));
+        if (!cmp.out.length) c.append(RT("u.cmpNone"));
         cmp.out.forEach(([n, d]) => { const sp = el("span", d > 0 ? "rpg-up" : "rpg-dn", ` ${n} ${d > 0 ? "+" : ""}${d} `); c.appendChild(sp); });
         cmpEl = c;
       }
       const row = el("div", "acts");
       if (sel.from === "bag") {
-        const b1 = el("button", "rpg-btn pri", "สวมใส่"); b1.onclick = () => equip(sel.key); row.appendChild(b1);
-        const b2 = el("button", "rpg-btn", `ขาย ${P.sellPrice(it)} ทอง`); b2.onclick = () => sell(sel.key); row.appendChild(b2);
-      } else { const b = el("button", "rpg-btn pri", "ถอดเก็บเข้ากระเป๋า"); b.onclick = () => unequip(sel.key); row.appendChild(b); }
-      if (P.yantSlotMax(it) > P.yantSlotCount(it)) { const cost = P.carveCost(it); const bd = el("button", "rpg-btn", `เจาะช่อง ${cost.toLocaleString()} ทอง`); if (host.gold() < cost) bd.style.opacity = ".5"; const getIt = () => itemOf(sel); bd.onclick = () => drill(getIt); row.appendChild(bd); }
+        const b1 = el("button", "rpg-btn pri", RT("m.shop.equip")); b1.onclick = () => equip(sel.key); row.appendChild(b1);
+        const b2 = el("button", "rpg-btn", RT("u.sell", { p1: P.sellPrice(it) })); b2.onclick = () => sell(sel.key); row.appendChild(b2);
+      } else { const b = el("button", "rpg-btn pri", RT("u.unequip")); b.onclick = () => unequip(sel.key); row.appendChild(b); }
+      if (P.yantSlotMax(it) > P.yantSlotCount(it)) { const cost = P.carveCost(it); const bd = el("button", "rpg-btn", RT("u.carve", { p1: cost.toLocaleString() })); if (host.gold() < cost) bd.style.opacity = ".5"; const getIt = () => itemOf(sel); bd.onclick = () => drill(getIt); row.appendChild(bd); }
       detail.appendChild(row); detail.appendChild(mods); if (cmpEl) detail.appendChild(cmpEl);
     }
     function renderStats() {
       const s = host.stats(), h = host.derived ? host.derived() : {};
-      const res = (t) => { const raw = s["res" + t[0].toUpperCase() + t.slice(1)]; return `${P.effRes(s, t)}%${raw > P.RES_CAP ? ` (เกิน ${raw - P.RES_CAP})` : ""}`; };
+      const res = (t) => { const raw = s["res" + t[0].toUpperCase() + t.slice(1)]; return `${P.effRes(s, t)}%${raw > P.RES_CAP ? RT("u.overCap", { p1: raw - P.RES_CAP }) : ""}`; };
       statsBox.textContent = "";
       const rows = [
-        ["เลือดสูงสุด", h.maxHp], ["ES", s.es], ["โจมตี", h.power], ["ดาเมจเพิ่ม", s.pctDmg + "%"], ["ความเร็วโจมตี", "+" + s.atkSpeed + "%"],
-        ["คริติคอล", h.crit != null ? h.crit + "%" : "-"], ["เกราะ", s.armour], ["โอกาสหลบ", h.evade != null ? h.evade + "%" : "-"],
-        ["ต้านไฟ", res("fire")], ["ต้านน้ำแข็ง", res("cold")], ["ต้านสายฟ้า", res("lightning")], ["ต้านพิษ", res("venom")], ["ความเร็วเดิน", "+" + s.moveSpeed + "%"],
+        [RT("u.maxLife"), h.maxHp], ["ES", s.es], [RT("u.stat.atk"), h.power], [RT("u.addDmg"), s.pctDmg + "%"], [RT("u.atkSpeed"), "+" + s.atkSpeed + "%"],
+        [RT("u.critical"), h.crit != null ? h.crit + "%" : "-"], [RT("m.shop.armor"), s.armour], [RT("u.evadeChance"), h.evade != null ? h.evade + "%" : "-"],
+        [RT("u.stat.resFire"), res("fire")], [RT("u.stat.resCold"), res("cold")], [RT("u.stat.resLightning"), res("lightning")], [RT("u.resVenom"), res("venom")], [RT("u.moveSpeed"), "+" + s.moveSpeed + "%"],
       ];
       rows.forEach(([k, v]) => { const d = el("div"); d.append(el("b", null, k + ": "), String(v)); statsBox.appendChild(d); });
     }
     function render() {
       const s = host.state();
-      goldEl.textContent = "ทอง " + host.gold().toLocaleString(); if (typeof shopOpen !== "undefined" && shopOpen) renderShop();
+      goldEl.textContent = RT("u.gold") + host.gold().toLocaleString(); if (typeof shopOpen !== "undefined" && shopOpen) renderShop();
       // ช่องสวมใส่
       eqGrid.textContent = "";
       const order = ["helm", "amulet", null, "weapon", "body", "belt", "ring1", "gloves", "ring2", null, "boots", null];
@@ -210,18 +210,18 @@
       P.STONE_ORDER.forEach((o) => {
         const n = s.stones[o] || 0, b = el("div", "rpg-stone" + (n ? "" : " zero") + (stone === o ? " sel" : "")); b.insertAdjacentHTML("beforeend", ART.stoneIcon(o, 20)); b.append(String(n));
         b.title = `${P.STONES[o].name}\n${P.STONES[o].desc}`;
-        b.onclick = () => { if (!n) { host.toast("ไม่มี " + P.STONES[o].name); return; } stone = stone === o ? null : o; yantElem = null; sel = null; render(); if (stone) host.toast(`${P.STONES[o].name}: ${P.STONES[o].desc}`); };
+        b.onclick = () => { if (!n) { host.toast(RT("u.no") + P.STONES[o].name); return; } stone = stone === o ? null : o; yantElem = null; sel = null; render(); if (stone) host.toast(`${P.STONES[o].name}: ${P.STONES[o].desc}`); };
         curBox.appendChild(b);
       });
       // ยันต์
       yantElemBox.textContent = ""; const rs = s.yantElems || {};
       const ids = Object.keys(rs).filter((id) => rs[id] > 0 && P.yantElemParse(id)).sort((a, b) => { const A = P.yantElemParse(a), B = P.yantElemParse(b); return P.YANT_ELEM_ORDER.indexOf(A.key) - P.YANT_ELEM_ORDER.indexOf(B.key) || A.tier - B.tier; });
-      if (!ids.length) { const n0 = el("span", "rpg-yantElem none", "◆ ยันต์: ยังไม่มี"); yantElemBox.appendChild(n0); }
+      if (!ids.length) { const n0 = el("span", "rpg-yantElem none", RT("u.yantNone")); yantElemBox.appendChild(n0); }
       ids.forEach((id) => {
         const b = el("span", "rpg-yantElem" + (yantElem === id ? " sel" : ""), `${P.yantElemIcon(id)} ${P.yantElemName(id)} ×${rs[id]}`);
         const mw = P.yantElemMod(id, "weapon"), ma = P.yantElemMod(id, "body");
-        b.title = `อาวุธ: ${P.fmtMod(mw[0], mw[1])}\nเกราะ/หมวก/ถุงมือ/รองเท้า: ${P.fmtMod(ma[0], ma[1])}\nกดยันต์ แล้วคลิกไอเทมที่มีช่องว่าง`;
-        b.onclick = () => { yantElem = yantElem === id ? null : id; stone = null; sel = null; render(); if (yantElem) host.toast(`${P.yantElemName(id)}: คลิกไอเทมที่มีช่อง (◇)`); };
+        b.title = RT("u.yantTip", { p1: P.fmtMod(mw[0], mw[1]), p2: P.fmtMod(ma[0], ma[1]) });
+        b.onclick = () => { yantElem = yantElem === id ? null : id; stone = null; sel = null; render(); if (yantElem) host.toast(RT("u.yantPick", { p1: P.yantElemName(id) })); };
         yantElemBox.appendChild(b);
       });
       // กระเป๋า
@@ -250,13 +250,13 @@
     }
     function useYantElemOn(getIt) {
       const s = host.state(), it = getIt(); if (!yantElem || !it) return;
-      if (!P.yantSlotMax(it)) { host.toast("⚠️ ไอเทมชิ้นนี้ใส่ยันต์ไม่ได้ (ใส่ได้เฉพาะอาวุธ เกราะ หมวก ถุงมือ รองเท้า ที่ไม่ใช่ของวิเศษ)"); return; }
-      if (!P.yantSlotCount(it)) { host.toast("⚠️ ไอเทมนี้ไม่มีช่อง — เลือกไอเทมแล้วกดปุ่มเจาะช่อง"); return; }
+      if (!P.yantSlotMax(it)) { host.toast(RT("u.yantBadItem")); return; }
+      if (!P.yantSlotCount(it)) { host.toast(RT("u.yantNoSlot")); return; }
       if (!(s.yantElems && s.yantElems[yantElem] > 0)) { yantElem = null; render(); return; }
       let r = P.setYantElem(it, yantElem);
       if (r.full) {
         const idx = P.weakestYantSlot(it), old = it.sk[idx];
-        if (!ask("yantElem:" + it.id + ":" + idx, `ช่องเต็ม — ใส่ทับจะทำลาย ${P.yantElemName(old)} ถาวร`)) return;
+        if (!ask("yantElem:" + it.id + ":" + idx, RT("u.yantReplace", { p1: P.yantElemName(old) }))) return;
         r = P.setYantElem(it, yantElem, idx);
       }
       if (!r.ok) { host.toast("⚠️ " + r.msg); return; }
@@ -269,13 +269,13 @@
     function ask(key, msg) {
       const n = Date.now();
       if (pendingAsk && pendingAsk.key === key && n - pendingAsk.t < 4500) { pendingAsk = null; return true; }
-      pendingAsk = { key, t: n }; host.toast("⚠️ " + msg + " — กดซ้ำอีกครั้งเพื่อยืนยัน"); return false;
+      pendingAsk = { key, t: n }; host.toast("⚠️ " + msg + RT("u.askAgain")); return false;
     }
     function drill(getIt) {
       const it = getIt(); if (!it) return;
-      const cost = P.carveCost(it); if (host.gold() < cost) { host.toast("ทองไม่พอ"); return; }
+      const cost = P.carveCost(it); if (host.gold() < cost) { host.toast(RT("m.shop.noGold")); return; }
       const r = P.carveYantSlot(it); if (!r.ok) { host.toast("⚠️ " + r.msg); return; }
-      host.addGold(-cost); host.toast(`🔧 ${r.msg} (-${cost} ทอง)`);
+      host.addGold(-cost); host.toast(RT("u.carved", { p1: r.msg, cost }));
       host.changed(); host.onEquipChange && host.onEquipChange(); render();
     }
     function equip(i, slotWanted) {
@@ -286,13 +286,13 @@
     }
     function unequip(slot) {
       const s = host.state(), it = s.eq[slot]; if (!it) return;
-      if (s.inv.length >= P.BAG_SIZE) { host.toast("กระเป๋าเต็ม"); return; }
+      if (s.inv.length >= P.BAG_SIZE) { host.toast(RT("u.bagFull")); return; }
       s.inv.push(it); delete s.eq[slot]; sel = { from: "bag", key: s.inv.length - 1 };
       host.changed(); host.onEquipChange && host.onEquipChange(); render();
     }
     function sell(i) {
       const s = host.state(), it = s.inv[i]; if (!it) return;
-      if (it.rarity === "rare" || it.rarity === "unique") { if (!ask("sell:" + it.id, `ขาย ${it.name} (${P.RARITY[it.rarity].name})`)) return; }
+      if (it.rarity === "rare" || it.rarity === "unique") { if (!ask("sell:" + it.id, RT("u.sellAsk", { p1: it.name, p2: P.RARITY[it.rarity].name }))) return; }
       host.addGold(P.sellPrice(it)); s.inv.splice(i, 1); sel = null; host.changed(); render();
     }
     function toggle(v) {
@@ -300,7 +300,7 @@
       if (open) { sel = null; stone = null; yantElem = null; render(); } host.onToggle && host.onToggle(open);
     }
     root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyI" && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { toggle(); e.preventDefault(); }
+      if (e.code === "KeyI" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { if (stone || yantElem) { stone = null; yantElem = null; render(); } else toggle(false); e.stopPropagation(); }
     }, true);
 
@@ -312,7 +312,7 @@
       p("life", d.flaskLife); p("mana", d.flaskMana);
       const showEs = d.esMax > 0; esCap.style.display = esBar.style.display = showEs ? "" : "none";
       if (showEs) { esFill.style.width = Math.round((d.es / d.esMax) * 100) + "%"; esCap.lastChild.textContent = Math.round(d.es) + "/" + d.esMax; }
-      dgFill.style.width = Math.round(d.dodgeFrac * 100) + "%"; dgCap.lastChild.textContent = d.dodgeFrac >= 1 ? "พร้อม" : "";
+      dgFill.style.width = Math.round(d.dodgeFrac * 100) + "%"; dgCap.lastChild.textContent = d.dodgeFrac >= 1 ? RT("u.ready") : "";
     }
     return { toggle, render, updateHud, isOpen: () => open, root: rootEl };
   }

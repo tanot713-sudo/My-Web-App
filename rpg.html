@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Himavanta | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* หน้าเริ่ม (เลือกตัวละคร/เซฟ) — คอลัมน์เดียว เลื่อนในหน้า · สีและระยะมาจาก token ของ theme.css */
+.rpg-start{flex:1;min-height:0;overflow:auto;padding:var(--ome-sp-4);width:100%;max-width:640px;margin:0 auto}
+.rpg-start > * + *{margin-top:var(--ome-sp-3)}
+.rpg-start .page-head{margin-bottom:0}
+.rpg-start h1{margin:0}
+.rpg-actions{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.card > .rpg-actions,.card .rpg-form .rpg-actions{margin-top:var(--ome-sp-4)}
+.rpg-classes{border:0;margin:var(--ome-sp-3) 0 0;padding:0}
+.rpg-classes legend{padding:0;margin-bottom:var(--ome-sp-2);font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+.rpg-chips{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+/* โหมดเต็มจอระหว่างเล่น — ซ่อนแถบ/ลิ้นชัก/ปุ่มลอยของ shell (กล่องโต้ตอบและ palette ยังใช้ได้) */
+#rpg-stage{position:fixed;inset:0;z-index:40;background:var(--ome-surface-0)}
+#game-container{position:absolute;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);overflow:hidden}
+#game-container canvas{display:block;outline:none}
+#rpg-exit{position:absolute;z-index:60;left:calc(env(safe-area-inset-left,0px) + var(--ome-sp-2));top:calc(env(safe-area-inset-top,0px) + var(--ome-sp-2))}
+#rpg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#rpg-loading[hidden]{display:none}
+body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-backdrop,.ome-footer,.ome-ai-fab){display:none!important}
+</style>
+</head>
+<body data-layout="app">
+<main class="page">
+  <div class="rpg-start" id="rpg-start"></div>
+</main>
+<div id="rpg-stage" hidden>
+  <div id="game-container"></div>
+  <div id="rpg-loading" hidden><span class="spinner" role="status" aria-label="Himavanta"></span></div>
+  <button type="button" class="btn sm" id="rpg-exit"></button>
+</div>
+<script src="rpg-content.js"></script>
+<script src="rpg-text.js"></script>
+<script src="rpg-save.js"></script>
+<script src="rpg-input.js"></script>
+<script src="rpg-start.js"></script>
+</body>
+</html>

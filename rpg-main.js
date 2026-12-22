@@ -1,57 +1,6 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Himavanta</title>
-<script src="../../vendor/phaser/phaser.min.js"></script>
-<script>
-(function(){var box;function show(m){try{if(!box){box=document.createElement("div");box.style.cssText="position:fixed;left:8px;top:8px;z-index:99999;max-width:90vw;max-height:60vh;overflow:auto;background:#7f1d1dEE;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:6px;white-space:pre-wrap";document.body.appendChild(box);}box.textContent+=m+"\n";}catch(e){}}
-window.__dbg=function(m){try{console.info("[dbg] "+m);}catch(e){}};
-window.__toast=function(m,bad){try{var d=document.createElement("div");d.style.cssText="position:fixed;left:50%;top:34px;transform:translateX(-50%);z-index:99998;background:"+(bad?"#7f1d1dee":"#000000cc")+";color:"+(bad?"#fff":"#9f9")+";font:12px/1.4 monospace;padding:6px 10px;border-radius:6px";d.textContent=m;document.body.appendChild(d);setTimeout(function(){d.remove();},bad?8000:2500);}catch(e){}};
-window.addEventListener("error",function(e){show("ERROR: "+e.message+"\n"+(e.filename||"").split("/").pop()+":"+e.lineno+":"+e.colno+"\n"+((e.error&&e.error.stack)||"").split("\n").slice(0,5).join("\n"));});
-window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});})();
-</script>
-<script src="rpg-content.js"></script>
-<script src="rpg-core.js"></script>
-<script src="rpg-story.js"></script>
-<script src="rpg-art.js"></script>
-<script src="rpg-ui.js"></script>
-<script src="rpg-yant.js"></script>
-<script src="rpg-path.js"></script>
-<script src="rpg-scroll.js"></script>
-<script src="rpg-school.js"></script>
-<script src="rpg-palette.js"></script>
-<script src="rpg-sprites.js"></script>
-<style>
-  :root {
-    box-sizing: border-box;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  html, body { height: 100%; margin: 0; overflow: hidden; background: #120c07; }
-  * { box-sizing: border-box; }
-  #game-container {
-    position: fixed;
-    top: env(safe-area-inset-top, 0px);
-    bottom: env(safe-area-inset-bottom, 0px);
-    left: 0; right: 0;
-  }
-  #game-container::after {
-    content: "";
-    position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.4) 100%);
-  }
-  canvas { display: block; }
-</style>
-
-
-</head>
-<body>
-  <div id="game-container"></div>
-
-<script>
+/* rpg-main.js — ฉาก Phaser ของเกม Himavanta (rpg.html โหลดเมื่อกดเล่น) · ตรรกะล้วนอยู่ rpg-core.js · ข้อความ UI อยู่ rpg-text.js */
 (async function () {
+  window.__dbg = window.__dbg || ((m) => console.debug("[rpg] " + m));
   const C = RpgContent.flat(RpgContent.lang());
   // ================= เสียงประกอบ (สังเคราะห์เองด้วย Web Audio API ไม่พึ่งไฟล์ภายนอก) =================
   const SETTINGS_KEY = "tanot:rpg:settings"; // ค่าตั้งเฉพาะเครื่อง (local)
@@ -124,10 +73,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   // ตัวแปรที่ callback อาจเรียกก่อนโค้ดส่วนล่างรัน — ต้องประกาศไว้บนสุด (กัน TDZ)
   let uiReady = false;
   let mtnReg = null, lastOccT = 0;
-  const SAVE_KEY = "tanot:rpg:save"; // กฎใน data-registry.js + นำเข้า/ส่งออกเซฟ เป็นงาน G2
-  function readSave() { try { const v = localStorage.getItem(SAVE_KEY); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
-  function writeSave(obj) { try { localStorage.setItem(SAVE_KEY, JSON.stringify(obj)); return true; } catch (e) { console.warn("save failed", e); return false; } }
-  const P = window.RpgCore;
+  const S = window.RpgSave; // เซฟ: rpg-save.js (tanot:rpg:save + สำเนา tanot:rpg:backup)
+  const P = window.RpgCore, RT = window.RpgText.T;
   let gearStats = P.emptyStats();
   function cleanName(t) { return String(t == null ? "" : t).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff<>&"'\\]/g, "").replace(/\s+/g, " ").trim().slice(0, 12); }
 
@@ -300,8 +247,30 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     gear: null,
   };
   let myChar = { ...defaultChar };
-  let saveTimer = null;
-  function flushSave() { saveTimer = null; writeSave({ v: 2, savedAt: Date.now(), char: myChar }); }
+  let saveTimer = null, saveFrozen = false, remoteOpen = false, playFrom = Date.now();
+  let stats = { playMs: 0, kills: 0, bosses: 0, scrollBest: 0 };
+  const SAVE_EVERY_MS = 30000; // เขียนแต่ละครั้งเข้าคิวซิงก์ — ไม่เขียนทุกเหตุการณ์ (docs/rpg-design.md 6.2)
+  function flushSave() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (saveFrozen) return;
+    const now = Date.now(); stats.playMs += document.hidden ? 0 : now - playFrom; playFrom = now;
+    stats.bosses = Object.values(myChar.zoneBossKills || {}).reduce((a, b) => a + b, 0);
+    stats.scrollBest = (myChar.gear && myChar.gear.scrolls && myChar.gear.scrolls.best) || 0;
+    const r = S.write(null, S.fromRuntime(myChar, stats));
+    if (!r.ok) { console.warn("save failed:", r.error); if (window.tanotToast) window.tanotToast(RT("st.saveFail"), "err"); }
+    else if (r.big) console.warn("save is over " + S.WARN_BYTES + " bytes: " + r.bytes);
+  }
+  // มีเซฟใหม่จากเครื่องอื่นระหว่างเล่น: หยุดเขียนจนผู้เล่นเลือก — ปิดกล่อง/Esc = โหลดของใหม่ (ไม่ทับเงียบ)
+  async function remoteSave() {
+    if (remoteOpen) return;
+    remoteOpen = true; saveFrozen = true;
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    if (scene) scene.scene.pause();
+    const keep = window.tanotConfirm ? await window.tanotConfirm(RT("st.remoteSave"), { okLabel: RT("st.remoteKeep"), cancelLabel: RT("st.remoteLoad") }) : false;
+    if (!keep) { window.location.reload(); return; }
+    saveFrozen = false; remoteOpen = false; if (scene) scene.scene.resume(); flushSave();
+  }
+  window.RpgGame = { flush: flushSave, remoteSave };
   function saveChar(patch) {
     Object.assign(myChar, patch);
     // เปลี่ยนเกราะ/ตีบวกจนเลือดสูงสุดลดลง ต้องตัดเลือดปัจจุบันไม่ให้เกินเพดาน
@@ -310,12 +279,12 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const mpCapNow = effMaxMp();
     if (!(myChar.mp >= 0) || myChar.mp > mpCapNow) myChar.mp = mpCapNow;
     renderHud();
-    if (!saveTimer) saveTimer = setTimeout(flushSave, 700);
+    if (!saveTimer) saveTimer = setTimeout(flushSave, SAVE_EVERY_MS);
   }
-  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) flushSave(); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
+  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) { const t = Date.now(); stats.playMs += t - playFrom; playFrom = t; flushSave(); } else playFrom = Date.now(); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
   {
-    const saved = readSave();
-    if (saved && saved.char && typeof saved.char === "object") myChar = { ...defaultChar, ...JSON.parse(JSON.stringify(saved.char)) };
+    const loaded = S.load();
+    if (loaded.save) { myChar = { ...defaultChar, ...S.toRuntime(loaded.save) }; stats = { ...stats, ...loaded.save.stats }; }
     myChar.xpToNext = xpForLevel(myChar.level);
     if (!myChar.skillInit) { myChar.skillPoints = Math.max(0, myChar.level - 1); myChar.skillLv = {}; myChar.skillInit = true; }
   }
@@ -365,9 +334,9 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const g = scrollsState(), mon = m.boss ? "boss" : (m.rar ? m.rar.rarity : "normal");
     const base = Math.min(Math.max(2, g.best + 2), 1 + Math.floor(myChar.level / 5) + (m.tier >= 3 ? 1 : 0) + (m.boss ? 1 : 0));
     const w = P.rollScrollDrop(mon, gearStats.rarity, base); if (!w) return;
-    if (g.bag.length >= P.SCROLL_BAG_MAX) { toast("🗺️ กระเป๋า Map Scroll เต็ม"); return; }
+    if (g.bag.length >= P.SCROLL_BAG_MAX) { toast(RT("m.scrollBagFull")); return; }
     w.uid = g.uid++; g.bag.push(w);
-    const pp = toIso(m.x, m.y); floatDamage(pp.x, pp.y - 70, `🗺️ Map Scroll T${w.tier}`, "#d8b4fe", false); toast(`🗺️ ได้ Map Scroll เทียร์ ${w.tier} (กด N เพื่อเปิดแมพ)`);
+    const pp = toIso(m.x, m.y); floatDamage(pp.x, pp.y - 70, `🗺️ Map Scroll T${w.tier}`, "#d8b4fe", false); toast(RT("m.scrollGot", { p1: w.tier }));
   }
   const MAP_KINDS = (T) => { const k = ["naga", "kumbhan"]; if (T >= 3) k.push("hera", "pret"); if (T >= 5) k.push("kochasi"); return k; };
   function hideMon(m) { [m.gfx, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
@@ -388,12 +357,12 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const bk = T >= 5 ? "kochasi" : T >= 3 ? "pret" : "kumbhan", bc = MONSTER_TYPES[bk];
       boss.kind = bk; boss.tier = Math.min(5, tier + 1); boss.variant = 0; boss.baseMaxHp = null; boss.mapActive = true;
       boss.maxHp = Math.round((bc.hpBase + boss.tier * bc.hpPerTier) * 10 * (1 + 0.2 * (T - 1)) * (1 + A.boss / 100));
-      boss.kit = (mapRun && mapRun.kit) || P.BOSS_KITS[Math.floor(Math.random() * P.BOSS_KITS.length)]; boss.title = `👑 ${{ slam: "ผู้ทุบพิภพ", barrage: "จอมห่ากระสุน", charge: "ผู้พุ่งชน", nova: "จอมคลื่นวง", pools: "ผู้หว่านบ่อพิษ" }[boss.kit]} (เทียร์ ${T})`; boss.mapSpd = 1 + A.haste / 100; boss.mapRegen = A.regen; boss.mapDmg = dmgMul; boss.respawnAt = 0; respawnMonster(boss);
+      boss.kit = (mapRun && mapRun.kit) || P.BOSS_KITS[Math.floor(Math.random() * P.BOSS_KITS.length)]; boss.title = RT("m.bossTitle", { p1: { slam: RT("m.kit.slam"), barrage: RT("m.kit.barrage"), charge: RT("m.kit.charge"), nova: RT("m.kit.nova"), pools: RT("m.kit.pools") }[boss.kit], T }); boss.mapSpd = 1 + A.haste / 100; boss.mapRegen = A.regen; boss.mapDmg = dmgMul; boss.respawnAt = 0; respawnMonster(boss);
     }
     return { active, boss: !!boss };
   }
   function startMap(uid) {
-    if (transitioning || playerDead || currentArea.id !== "world") { toast("เปิดแมพได้เฉพาะในโลกภายนอก"); return false; }
+    if (transitioning || playerDead || currentArea.id !== "world") { toast(RT("m.mapOnlyWorld")); return false; }
     const g = scrollsState(), w = g.bag.find((x) => x.uid === uid); if (!w) return false;
     g.bag = g.bag.filter((x) => x.uid !== uid); mapRun = { way: w, done: false, t0: Date.now(), kit: null };
     configureMap(w); saveChar({ gear: myChar.gear });
@@ -403,7 +372,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function mapStatusText() {
     if (!mapRun || currentArea.id !== "mp1") return "";
     const boss = monsters.find((m) => m.area === "mp1" && m.boss);
-    return mapRun.done ? `🗺️ แมพเทียร์ ${mapRun.way.tier} — สำเร็จ! เก็บของแล้วออกทางพอร์ทัลซ้ายล่าง` : `🗺️ แมพเทียร์ ${mapRun.way.tier} · มอนสเตอร์เหลือ ${mapAlive()} · บอส ${boss && boss.alive ? "👑 ยังอยู่" : "ตายแล้ว"}`;
+    return mapRun.done ? RT("m.mapDone", { p1: mapRun.way.tier }) : RT("m.mapStatus", { p1: mapRun.way.tier, p2: mapAlive(), p3: boss && boss.alive ? RT("m.bossAlive") : RT("m.bossDead") });
   }
   function mapOnKill(m) { if (mapRun && m.area === "mp1" && m.boss && !mapRun.done) { mapRun.done = true; mapComplete(); } }
   function mapComplete() {
@@ -416,7 +385,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const yantSkill = P.rollYantSkillDrop("boss", A.rew), gs = yantSkillState(); if (yantSkill) gs.bag.push({ id: yantSkill, uid: gs.uid++ });
     g.done++; g.best = Math.max(g.best, w.tier);
     sfx.levelUp(); shakeCam(300, 0.012);
-    toast(`✅ แมพสำเร็จ! +${gold} 🪙 · Map Scroll เทียร์ ${nw.tier}${yantSkill ? " · 💎 " + P.YANT_SKILL[yantSkill].name : ""}`);
+    toast(RT("m.mapClear", { gold, p2: nw.tier, p3: yantSkill ? " · 💎 " + P.YANT_SKILL[yantSkill].name : "" }));
     saveChar({ gear: myChar.gear });
   }
   function skillYantIds(def) { const g = yantSkillState(), n = P.yantSkillSlots(skillLevel(def)); return (g.sock[def.id] || []).slice(0, n).map((u) => { const o = g.bag.find((x) => x.uid === u); return o ? { id: o.id, lv: P.yantSkillClampLv(o.lv) } : null; }); }
@@ -426,10 +395,10 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     for (let i = 0; i < n; i++) {
       const id = P.rollYantSkillDrop(mon, gearStats.rarity);
       if (!id) continue;
-      if (g.bag.length >= 60) { toast("💎 กระเป๋ายันต์วิชาเต็ม (ขายยันต์วิชาที่ไม่ใช้ได้ในหน้ายันต์วิชา)"); return; }
+      if (g.bag.length >= 60) { toast(RT("m.skillYantBagFull")); return; }
       g.bag.push({ id, uid: g.uid++ });
       const d = P.YANT_SKILL[id], pp = toIso(m.x, m.y);
-      floatDamage(pp.x, pp.y - 54 - i * 14, `💎 ${d.icon} ${d.name}`, "#7dd3fc", false); toast(`💎 ได้ยันต์วิชา: ${d.icon} ${d.name} (กด G)`);
+      floatDamage(pp.x, pp.y - 54 - i * 14, `💎 ${d.icon} ${d.name}`, "#7dd3fc", false); toast(RT("m.skillYantGot", { p1: d.icon, p2: d.name }));
     }
   }
   function recalcGear() { gearStats = P.sumStats(myChar.gear ? myChar.gear.eq : {}); if (myChar.gear) P.applySchool(gearStats, myChar.gear.school, myChar.classId); if (myChar.gear) P.applyPaths(gearStats, myChar.gear.paths || [], myChar.classId); if (esNow > gearStats.es) esNow = gearStats.es; }
@@ -449,22 +418,22 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       .rpg-open:hover,.yantSkill-open:hover,.tr-open:hover,.mp-open:hover,.as-open:hover{opacity:1;transform:translateY(-1px)}
       .rpg-hud{display:contents!important}.rpg-flask{position:absolute!important}.rpg-flask svg{width:100%!important;height:100%!important;display:block}.rpg-flask .key{top:30%!important;font-size:11px!important}.rpg-side{position:absolute!important}.rpg-status{bottom:210px!important}.mp-stat{top:56px!important;font-size:11px!important;padding:2px 10px!important}`;
       document.head.appendChild(st);
-      [[".rpg-open", "ไอเทม (I)"], [".yantSkill-open", "สกิลยันต์วิชา (G)"], [".tr-open", "ต้นไม้เส้นทางวิชา (T)"], [".mp-open", "Map Scroll (N)"], [".as-open", "สำนัก (V)"]].forEach(([q, t]) => { const b = document.querySelector(q); if (b) { b.title = t; b.setAttribute("aria-label", t); } });
+      [[".rpg-open", RT("m.open.items")], [".yantSkill-open", RT("m.open.yantSkill")], [".tr-open", RT("m.open.path")], [".mp-open", "Map Scroll (N)"], [".as-open", RT("m.open.school")]].forEach(([q, t]) => { const b = document.querySelector(q); if (b) { b.title = t; b.setAttribute("aria-label", t); } });
     } catch (e) { /* ไม่กระทบเกม */ }
   }
   function initGearUi() {
     treeUi = RpgPath.create({ alloc: () => myChar.gear.paths, cls: () => myChar.classId, level: () => myChar.level, changed: gearChanged, toast: (m) => toast(m),
-      gold: () => myChar.gold, spendGold: (n) => { saveChar({ gold: myChar.gold - n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (o) sfx.open(); else sfx.close(); } });
+      gold: () => myChar.gold, spendGold: (n) => { saveChar({ gold: myChar.gold - n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (!o) flushSave(); if (o) sfx.open(); else sfx.close(); } });
     schoolUi = RpgSchool.create({ cls: () => myChar.classId, level: () => myChar.level, best: () => scrollsState().best, state: () => myChar.gear.school, changed: gearChanged, toast: (m) => toast(m),
-      gold: () => myChar.gold, spendGold: (n) => { saveChar({ gold: myChar.gold - n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (o) sfx.open(); else sfx.close(); } });
+      gold: () => myChar.gold, spendGold: (n) => { saveChar({ gold: myChar.gold - n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (!o) flushSave(); if (o) sfx.open(); else sfx.close(); } });
     mapsUi = RpgScroll.create({ state: () => scrollsState(), start: (uid) => startMap(uid), inWorld: () => currentArea.id === "world" && !transitioning, toast: (m) => toast(m),
-      onToggle: (o) => { gearOpen = o; if (o) sfx.open(); else sfx.close(); } });
+      onToggle: (o) => { gearOpen = o; if (!o) flushSave(); if (o) sfx.open(); else sfx.close(); } });
     yantSkillUi = RpgYant.create({ state: () => yantSkillState(), skills: () => skillList().map((d) => ({ id: d.id, name: d.name, icon: d.icon, kind: d.kind, lv: skillLevel(d) })),
-      changed: () => saveChar({ gear: myChar.gear }), toast: (m) => toast(m), addGold: (n) => { saveChar({ gold: myChar.gold + n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (o) sfx.open(); else sfx.close(); } });
+      changed: () => saveChar({ gear: myChar.gear }), toast: (m) => toast(m), addGold: (n) => { saveChar({ gold: myChar.gold + n }); sfx.buy(); }, onToggle: (o) => { gearOpen = o; if (!o) flushSave(); if (o) sfx.open(); else sfx.close(); } });
     gearUi = RpgUi.create({
       state: () => myChar.gear, stats: () => gearStats, changed: gearChanged, toast: (m) => toast(m),
       gold: () => myChar.gold, addGold: (n) => { saveChar({ gold: myChar.gold + n }); sfx.buy(); }, derived: gearDerived,
-      useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), onToggle: (o) => { gearOpen = o; if (o) sfx.open(); else sfx.close(); },
+      useFlask: (k) => (k === "life" ? usePotion() : useManaPotion()), onToggle: (o) => { gearOpen = o; if (!o) flushSave(); if (o) sfx.open(); else sfx.close(); },
     });
     tidyGearHud(); placeGearDom();
   }
@@ -476,7 +445,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     Object.entries(yantElems).forEach(([id, n]) => {
       if (!P.yantElemParse(id) || !(n > 0)) return;
       q.yantElems[id] = (q.yantElems[id] || 0) + n; any = true;
-      pushLog(`${P.yantElemIcon(id)} ได้รับ ${P.yantElemName(id)} ×${n}`); toast(`${P.yantElemIcon(id)} ${P.yantElemName(id)} ×${n}`);
+      pushLog(RT("m.gotElemYant", { p1: P.yantElemIcon(id), p2: P.yantElemName(id), n })); toast(`${P.yantElemIcon(id)} ${P.yantElemName(id)} ×${n}`);
     });
     if (any) { sfx.potion(); gearChanged(); }
   }
@@ -505,16 +474,16 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       scene.tweens.add({ targets: beam, alpha: 0.35, duration: 800, yoyo: true, repeat: -1 });
     }
     const g = { x, y, area, pay, t, spr, beam, lshd, born: Date.now(), nextTry: 0 };
-    const onTap = () => { if (area !== currentArea.id) return; if (Math.hypot(myX - g.x, myY - g.y) < 2.6) pickupGround(g); else toast("เดินเข้าไปใกล้ก่อน"); };
+    const onTap = () => { if (area !== currentArea.id) return; if (Math.hypot(myX - g.x, myY - g.y) < 2.6) pickupGround(g); else toast(RT("m.walkCloser")); };
     t.on("pointerdown", onTap); spr.on("pointerdown", onTap);
     groundLoot.push(g);
-    if (it && (it.rarity === "unique")) { sfx.levelUp(); toast(`✨ ของวิเศษ! ${it.name}`); }
+    if (it && (it.rarity === "unique")) { sfx.levelUp(); toast(RT("m.relicGot", { p1: it.name })); }
   }
   function removeGround(g) { g.t.destroy(); g.spr.destroy(); if (g.lshd) g.lshd.destroy(); if (g.beam) g.beam.destroy(); const i = groundLoot.indexOf(g); if (i >= 0) groundLoot.splice(i, 1); }
   function pickupGround(g) {
     const q = myChar.gear, pay = g.pay;
     if (pay.item) {
-      if (q.inv.length >= P.BAG_SIZE) { if (Date.now() - lastBagFullToast > 2500) { lastBagFullToast = Date.now(); toast("🎒 กระเป๋าเต็ม! (กด I เพื่อขาย/จัดของ)"); sfx.deny(); } return false; }
+      if (q.inv.length >= P.BAG_SIZE) { if (Date.now() - lastBagFullToast > 2500) { lastBagFullToast = Date.now(); toast(RT("m.bagFull")); sfx.deny(); } return false; }
       q.inv.push(pay.item);
     } else { q.stones[pay.stone] = (q.stones[pay.stone] || 0) + pay.n; }
     removeGround(g); sfx.potion(); gearChanged();
@@ -552,7 +521,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   // ---- รับดาเมจ: หลบ → ต้านทาน/เกราะ → ES → เลือด ----
   function applyPlayerDamage(raw, dtype, monLevel, fromGx, fromGy) {
     const mp = myIsoPos();
-    if (Math.random() < P.evadeChance(gearStats.evasion, monLevel)) { floatDamage(mp.x, mp.y - 30, "หลบ!", "#a7f3d0"); return 0; }
+    if (Math.random() < P.evadeChance(gearStats.evasion, monLevel)) { floatDamage(mp.x, mp.y - 30, RT("m.dodge"), "#a7f3d0"); return 0; }
     const dmg = Math.max(1, Math.round(P.mitigate(raw, dtype, gearStats) * dmgTakenMul()));
     const r = P.takeHit(esNow, myChar.hp, dmg);
     esNow = r.es; lastHurtAt = Date.now();
@@ -567,11 +536,11 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function applyPlayerAilments(dtype, dmg) {
     const now = Date.now(), mp = myIsoPos(), parts = { phys: 0, fire: 0, cold: 0, lightning: 0 }; parts[dtype] = dmg;
     P.rollAilments(parts, effMaxHp() * 0.5, { player: true }).forEach((a) => {
-      if (a.t === "ignite" && (!pAilActive("ignite", now) || a.dps >= pAil.ignite.dps)) { const was = !!pAilActive("ignite", now); pAil.ignite = { until: now + a.ms, dps: a.dps, next: was ? pAil.ignite.next : now + 1000 }; if (!was) floatDamage(mp.x, mp.y - 50, "🔥 ติดไฟ", "#fb923c"); }
-      else if (a.t === "chill" && (!pAilActive("chill", now) || a.slow >= pAil.chill.slow)) { const was = !!pAilActive("chill", now); pAil.chill = { until: now + a.ms, slow: a.slow }; if (!was) floatDamage(mp.x, mp.y - 50, "❄️ ช้าลง", "#7dd3fc"); }
-      else if (a.t === "shock" && (!pAilActive("shock", now) || a.mag >= pAil.shock.mag)) { const was = !!pAilActive("shock", now); pAil.shock = { until: now + a.ms, mag: a.mag }; if (!was) floatDamage(mp.x, mp.y - 50, "⚡ ช็อต", "#fde047"); }
+      if (a.t === "ignite" && (!pAilActive("ignite", now) || a.dps >= pAil.ignite.dps)) { const was = !!pAilActive("ignite", now); pAil.ignite = { until: now + a.ms, dps: a.dps, next: was ? pAil.ignite.next : now + 1000 }; if (!was) floatDamage(mp.x, mp.y - 50, RT("m.ail.ignite"), "#fb923c"); }
+      else if (a.t === "chill" && (!pAilActive("chill", now) || a.slow >= pAil.chill.slow)) { const was = !!pAilActive("chill", now); pAil.chill = { until: now + a.ms, slow: a.slow }; if (!was) floatDamage(mp.x, mp.y - 50, RT("m.ail.chill"), "#7dd3fc"); }
+      else if (a.t === "shock" && (!pAilActive("shock", now) || a.mag >= pAil.shock.mag)) { const was = !!pAilActive("shock", now); pAil.shock = { until: now + a.ms, mag: a.mag }; if (!was) floatDamage(mp.x, mp.y - 50, RT("m.ail.shock"), "#fde047"); }
       else if (a.t === "freezeBuild" && now >= (pAil.frozenUntil || 0)) {
-        if (a.direct || P.freezeStep(pAil, a.add, now, 1.5)) { pAil.frozenUntil = now + P.AIL.P_FREEZE_MS; pAil.frz = null; velX = 0; velY = 0; floatDamage(mp.x, mp.y - 50, "🧊 แข็ง!", "#bae6fd", true); }
+        if (a.direct || P.freezeStep(pAil, a.add, now, 1.5)) { pAil.frozenUntil = now + P.AIL.P_FREEZE_MS; pAil.frz = null; velX = 0; velY = 0; floatDamage(mp.x, mp.y - 50, RT("m.ail.freeze"), "#bae6fd", true); }
       }
     });
   }
@@ -680,16 +649,16 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function ailFloat(m, text, color) { const p = toIso(m.x, m.y); floatDamage(p.x, p.y - 44, text, color, false); }
   function applyMonAilment(m, a, now) {
     const al = m.ail || (m.ail = {});
-    if (a.t === "ignite") { if (!monAilActive(m, "ignite", now) || a.dps >= al.ignite.dps) { const was = !!monAilActive(m, "ignite", now); al.ignite = { until: now + a.ms, dps: a.dps, next: (was ? al.ignite.next : now + 1000) }; if (!was) ailFloat(m, "🔥 ติดไฟ", "#fb923c"); } }
-    else if (a.t === "chill") { if (!monAilActive(m, "chill", now) || a.slow >= al.chill.slow) { const was = !!monAilActive(m, "chill", now); al.chill = { until: now + a.ms, slow: a.slow }; if (!was) ailFloat(m, "❄️ ช้าลง", "#7dd3fc"); } }
-    else if (a.t === "shock") { if (!monAilActive(m, "shock", now) || a.mag >= al.shock.mag) { const was = !!monAilActive(m, "shock", now); al.shock = { until: now + a.ms, mag: a.mag }; if (!was) ailFloat(m, "⚡ ช็อต", "#fde047"); } }
-    else if (a.t === "bleed") { if (!monAilActive(m, "bleed", now) || a.dps >= al.bleed.dps) { const was = !!monAilActive(m, "bleed", now); al.bleed = { until: now + a.ms, dps: a.dps, next: (was ? al.bleed.next : now + 1000) }; if (!was) ailFloat(m, "🩸 เลือดออก", "#f87171"); } }
+    if (a.t === "ignite") { if (!monAilActive(m, "ignite", now) || a.dps >= al.ignite.dps) { const was = !!monAilActive(m, "ignite", now); al.ignite = { until: now + a.ms, dps: a.dps, next: (was ? al.ignite.next : now + 1000) }; if (!was) ailFloat(m, RT("m.ail.ignite"), "#fb923c"); } }
+    else if (a.t === "chill") { if (!monAilActive(m, "chill", now) || a.slow >= al.chill.slow) { const was = !!monAilActive(m, "chill", now); al.chill = { until: now + a.ms, slow: a.slow }; if (!was) ailFloat(m, RT("m.ail.chill"), "#7dd3fc"); } }
+    else if (a.t === "shock") { if (!monAilActive(m, "shock", now) || a.mag >= al.shock.mag) { const was = !!monAilActive(m, "shock", now); al.shock = { until: now + a.ms, mag: a.mag }; if (!was) ailFloat(m, RT("m.ail.shock"), "#fde047"); } }
+    else if (a.t === "bleed") { if (!monAilActive(m, "bleed", now) || a.dps >= al.bleed.dps) { const was = !!monAilActive(m, "bleed", now); al.bleed = { until: now + a.ms, dps: a.dps, next: (was ? al.bleed.next : now + 1000) }; if (!was) ailFloat(m, RT("m.ail.bleed"), "#f87171"); } }
     else if (a.t === "freezeBuild") {
       if (now < (al.frozenUntil || 0) || owns(m, "cold")) return;
       if (P.freezeStep(m, a.add, now, monFreezeRes(m))) {
         const ms = P.AIL.FREEZE_MS * (m.boss ? 0.4 : 1);
         al.frozenUntil = now + ms; m.stunUntil = Math.max(m.stunUntil || 0, al.frozenUntil);
-        ailFloat(m, "🧊 แข็ง!", "#bae6fd"); shakeCam(110, 0.005);
+        ailFloat(m, RT("m.ail.freeze"), "#bae6fd"); shakeCam(110, 0.005);
       }
     }
   }
@@ -731,7 +700,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const now = Date.now(), p = toIso(m.x, m.y);
     if (m.ail && now < (m.ail.frozenUntil || 0) && !m.boss) { // แข็งแล้วตาย = แตกกระจาย
       for (let i = 0; i < 10; i++) trailDot(p.x + (Math.random() - 0.5) * 30, p.y - 10 - Math.random() * 30, 0xbae6fd, 5);
-      floatDamage(p.x, p.y - 50, "🧊 แตกกระจาย!", "#bae6fd", true);
+      floatDamage(p.x, p.y - 50, RT("m.ail.shatter"), "#bae6fd", true);
     }
     gearResetAil(m);
   }
@@ -747,7 +716,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (now < (m.crushUntil || 0)) { dmg = Math.round(dmg * P.CRUSH_MULT); }
     if (now >= (m.stunUntil || 0) && P.stunBuildUp(m, dmg, gearStats.stunBuild)) {
       m.stunUntil = now + P.STUN_MS * (m.boss ? 0.5 : 1); m.crushUntil = m.stunUntil;
-      const p = toIso(m.x, m.y); floatDamage(p.x, p.y - 40, "💥 สตั๊น!", "#fde047", true); shakeCam(140, 0.007);
+      const p = toIso(m.x, m.y); floatDamage(p.x, p.y - 40, RT("m.ail.stun"), "#fde047", true); shakeCam(140, 0.007);
     }
     return dmg;
   }
@@ -789,7 +758,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       mp: leveledUp ? manaCfg().base + manaCfg().per * (newLevel - 1) : myChar.mp,
     });
     if (extraMsg) toast(extraMsg);
-    if (leveledUp) { zoomPunch(0.04, 420); toast(`🎉 เลเวลอัป! Lv.${newLevel}  ✦ แต้มทักษะ +${gainedPts} (เมนู→ทักษะ)`); sfx.levelUp(); }
+    if (leveledUp) { zoomPunch(0.04, 420); toast(RT("m.levelUp", { newLevel, gainedPts })); sfx.levelUp(); flushSave(); }
   }
 
   // ================= Phaser / โลกเกม (มุมมอง Isometric, open world) =================
@@ -1251,8 +1220,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     Object.assign(MONSTER_TYPES.hera, { origin: 0.85, scale: 0.33, barY: 22 });
     // รายงานไฟล์ที่โหลดไม่ขึ้น (กันสี่เหลี่ยมดำ "texture หาย" โดยไม่รู้สาเหตุ)
     const failed = [];
-    this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] โหลดไม่ขึ้น:", f.key, f.src); });
-    this.load.on("complete", () => { window.__dbg("โหลดเสร็จ ล้มเหลว " + failed.length + " ไฟล์"); });
+    this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
+    this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
     RpgSprites.preload(this);
   }
 
@@ -1303,27 +1272,27 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     { id: "in_smith", name: C.area.in_smith, ox: 360, oy: 0, w: 10, h: 8, theme: "wood", tint: 0xffe3c0, music: "town",
       world: { dx: 8.4, dy: 16.4, emoji: "🔨" },
       furn: [["forge", 8, 1], ["anvil", 2, 2], ["barrel", 1, 1], ["barrel", 1, 2], ["counter", 3, 3], ["counter", 4, 3], ["counter", 5, 3], ["counter", 6, 3], ["barrel", 9, 4]],
-      npc: ["npc_smith", "ช่างตีเหล็ก", 4.5, 2, "smith"] },
+      npc: ["npc_smith", RT("m.npc.smith"), 4.5, 2, "smith"] },
     { id: "in_tavern", name: C.area.in_tavern, ox: 360, oy: 30, w: 10, h: 8, theme: "wood", tint: 0xffdcb0, music: "town",
       world: { dx: 4.2, dy: 14.5, emoji: "🍲" },
       furn: [["stove", 8, 1], ["barrel", 1, 1], ["barrel", 9, 3], ["counter", 2, 2], ["counter", 3, 2], ["counter", 4, 2], ["counter", 5, 2], ["table", 2, 5], ["table", 6, 5], ["table", 8, 4]],
-      npc: ["npc_cook", "แม่ครัว", 3.5, 1, "cook"] },
+      npc: ["npc_cook", RT("m.npc.cook"), 3.5, 1, "cook"] },
     { id: "in_rest", name: C.area.in_rest, ox: 360, oy: 60, w: 10, h: 8, theme: "wood", tint: 0xffe6cc, music: "town",
       world: { dx: 1.6, dy: 15.5, emoji: "🛏️" },
       furn: [["bed", 2, 1], ["bed", 5, 1], ["bed", 8, 1], ["table", 8, 5], ["barrel", 1, 4]],
-      npc: ["npc_innlady", "เจ้าของบ้าน", 5, 4, "rest"] },
+      npc: ["npc_innlady", RT("m.npc.innlady"), 5, 4, "rest"] },
     { id: "in_barracks", name: C.area.in_barracks, ox: 360, oy: 90, w: 10, h: 8, theme: "wood", tint: 0xf0dcc8, music: "town",
       world: { dx: 9.5, dy: 23.5, emoji: "⚔️" },
       furn: [["board", 2, 1], ["barrel", 9, 1], ["barrel", 9, 2]],
-      npc: ["npc_trainer", "ครูฝึก", 4, 4, "trainer"], dummy: [7, 3] },
+      npc: ["npc_trainer", RT("m.npc.trainer"), 4, 4, "trainer"], dummy: [7, 3] },
     { id: "in_stable", name: C.area.in_stable, ox: 360, oy: 120, w: 10, h: 8, theme: "wood", tint: 0xfce2b8, music: "town",
       world: { dx: 8.6, dy: 19.6, emoji: "🐴" },
       furn: [["hay", 1, 1], ["hay", 2, 1], ["hay", 8, 1], ["hay", 9, 1], ["hay", 9, 2], ["table", 6, 5], ["barrel", 1, 4]],
-      npc: ["npc_stable", "คนดูแลม้า", 5, 3, "stable"] },
+      npc: ["npc_stable", RT("m.npc.stable"), 5, 3, "stable"] },
     { id: "in_range", name: C.area.in_range, ox: 360, oy: 150, w: 10, h: 8, theme: "wood", tint: 0xf4e6c8, music: "town",
       world: { dx: 6.4, dy: 22.7, emoji: "🏹" },
       furn: [["target", 2, 1], ["target", 4, 1], ["target", 6, 1], ["target", 8, 1], ["barrel", 1, 5], ["barrel", 9, 5]],
-      npc: ["npc_master", "ปรมาจารย์ธนู", 5, 5, "range"] },
+      npc: ["npc_master", RT("m.npc.master"), 5, 5, "range"] },
   ];
   INTERIOR_DEFS.forEach((d) => { d.b = { x0: d.ox, y0: d.oy, x1: d.ox + d.w - 1, y1: d.oy + d.h - 1 }; d.interior = true; AREAS[d.id] = d; });
   // ถ้ำผลึก 2 ชั้น: ทางเข้าซ่อนในแนวภูเขาด้านตะวันตก ผังถ้ำสร้างจากเมล็ดตายตัว (ทุกผู้เล่นเห็นผังเดียวกัน)
@@ -1788,7 +1757,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       scene.cameras.main.centerOn(p.x, p.y - 20);
       if (currentArea.floor && currentArea.floor > (myChar.dungeonBest || 0)) saveChar({ dungeonBest: currentArea.floor });
       if (currentArea.caveFloor && currentArea.caveFloor > (myChar.caveBest || 0)) saveChar({ caveBest: currentArea.caveFloor });
-      toast(areaId === "world" ? "🌳 กลับสู่โลกภายนอก" : currentArea.isMap ? `🗺️ ${currentArea.name} (เทียร์ ${mapRun ? mapRun.way.tier : "?"})` : currentArea.caveFloor ? `💎 ${currentArea.name} (ชั้น ${currentArea.caveFloor})` : currentArea.floor ? `🏰 ${currentArea.name} (ชั้น ${currentArea.floor})` : `🏠 ${currentArea.name}`);
+      toast(areaId === "world" ? RT("m.backToWorld") : currentArea.isMap ? RT("m.enterMap", { p1: currentArea.name, p2: mapRun ? mapRun.way.tier : "?" }) : currentArea.caveFloor ? RT("m.enterCave", { p1: currentArea.name, p2: currentArea.caveFloor }) : currentArea.floor ? RT("m.enterKeep", { p1: currentArea.name, p2: currentArea.floor }) : `🏠 ${currentArea.name}`);
+      flushSave();
       scene.tweens.add({ targets: uiFade, alpha: 0, duration: 320, onComplete: () => { transitioning = false; } });
     } });
   }
@@ -1918,7 +1888,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     addMaterials(add);
     burst(p.x, p.y - 10, 0xfde047); ringEffect(p.x, p.y, 0xfde047); sfx.levelUp();
     const txt = Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ");
-    toast(`🎁 หีบสมบัติ: 💰${gold} ${txt}${pot ? " 🧪1" : ""}`);
+    toast(RT("m.chestGot", { gold, txt, p3: pot ? " 🧪1" : "" }));
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
     scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) ch.spr.clearTint(); });
   }
@@ -1942,16 +1912,16 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       if (c.camp) {
         glow.setFillStyle(0xef4444, 0.22);
         const flag = sc.add.text(p.x, p.y - 34, "🚩", { fontSize: "18px" }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
-        sc.add.text(p.x, p.y - 52, "ค่ายมอนสเตอร์", { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
+        sc.add.text(p.x, p.y - 52, RT("m.campLabel"), { fontSize: "10px", color: "#fca5a5", stroke: "#000", strokeThickness: 3 }).setOrigin(0.5, 1).setDepth(isoDepth(c.x, c.y) + 2);
         c.camp.flag = flag;
       }
       worldChests.push(ch);
-      interactables.push({ area: "world", x: c.x, y: c.y, r: 1.6, label: "เปิดหีบสมบัติ", disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openWorldChest(ch) });
+      interactables.push({ area: "world", x: c.x, y: c.y, r: 1.6, k: "chest", label: RT("m.chestOpen"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openWorldChest(ch) });
     });
   }
   function openWorldChest(ch) {
     if (ch.opened && Date.now() < ch.reopenAt) return;
-    if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(`🚩 ปราบมอนสเตอร์ในค่ายให้หมดก่อน (เหลือ ${left} ตัว)`); return; } }
+    if (ch.camp) { const left = ch.camp.mons.filter((m) => m.alive).length; if (left > 0) { toast(RT("m.campFirst", { left })); return; } }
     ch.opened = true; ch.reopenAt = Date.now() + 300000;
     ch.spr.setTint(0x666666); ch.glow.setVisible(false);
     const p = toIso(ch.gx, ch.gy), f = Math.max(1, ch.tier * 0.8) * (ch.far ? 1.4 : 1) * (ch.camp ? 2 : 1);
@@ -1967,7 +1937,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     Object.entries(d.stones).forEach(([stone, n]) => addGround(ch.gx, ch.gy, "world", { stone, n }, k++));
     grantYantElems(d.yantElems);
     burst(p.x, p.y - 10, 0xfde047); ringEffect(p.x, p.y, 0xfde047); sfx.levelUp();
-    toast(`🎁 ${ch.camp ? "หีบค่ายมอนสเตอร์" : "หีบสมบัตินอกเส้นทาง"}: 💰${gold} ${Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ")}${d.items.length ? " + ไอเทม" : ""}`);
+    toast(`🎁 ${ch.camp ? RT("m.chestCamp") : RT("m.chestWild")}: 💰${gold} ${Object.entries(add).map(([id, n]) => `${MATERIALS[id].icon}${n}`).join(" ")}${d.items.length ? RT("m.plusItem") : ""}`);
     floatDamage(p.x, p.y - 30, `+${gold}💰`, "#fde047");
     scene.time.delayedCall(300000, () => { if (ch.spr && ch.spr.scene) { ch.spr.clearTint(); ch.glow.setVisible(true); } });
   }
@@ -2003,22 +1973,22 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       // พอร์ทัล
       const down = { x: def.ox + 1, y: def.oy + 13 }, up = { x: def.ox + 20, y: def.oy + 0 };
       const prev = DUNGEON_DEFS[di - 1], next = DUNGEON_DEFS[di + 1];
-      if (def.floor === 1) addPortal(sc, def.id, down, "🚪", "ออกจากปราสาท", 0xfb923c, () => enterArea("world", DOOR_POS.x + 0.9, DOOR_POS.y + 1.4));
-      else addPortal(sc, def.id, down, "⬇️", `ลงไปชั้น ${def.floor - 1}`, 0x60a5fa, () => enterArea(prev.id, prev.ox + 19, prev.oy + 1));
-      if (next) addPortal(sc, def.id, up, "⬆️", `ขึ้นไปชั้น ${def.floor + 1}`, 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + 12));
+      if (def.floor === 1) addPortal(sc, def.id, down, "🚪", RT("m.exitKeep"), 0xfb923c, () => enterArea("world", DOOR_POS.x + 0.9, DOOR_POS.y + 1.4));
+      else addPortal(sc, def.id, down, "⬇️", RT("m.floorDown", { p1: def.floor - 1 }), 0x60a5fa, () => enterArea(prev.id, prev.ox + 19, prev.oy + 1));
+      if (next) addPortal(sc, def.id, up, "⬆️", RT("m.floorUp", { p1: def.floor + 1 }), 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + 12));
       // หีบสมบัติ
       (def.chests || []).forEach((c) => {
         const gx = def.ox + c.x, gy = def.oy + c.y, p = toIso(gx, gy);
         const spr = sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1).setDepth(isoDepth(gx, gy));
         const ch = { spr, gx, gy, floor: def.floor, opened: false, reopenAt: 0, cave: false };
-        interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, label: "เปิดหีบสมบัติ", disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
+        interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, k: "chest", label: RT("m.chestOpen"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
       });
     });
     // ประตูปราสาทในโลกภายนอก
     const d1 = DUNGEON_DEFS[0];
-    addPortal(sc, "world", DOOR_POS, "🚪", "เข้าปราสาท", 0xfb923c, () => {
-      if (myChar.level < 8) toast("⚠️ ภายในอันตรายมาก แนะนำเลเวล 8 ขึ้นไป");
+    addPortal(sc, "world", DOOR_POS, "🚪", RT("m.enterKeepPortal"), 0xfb923c, () => {
+      if (myChar.level < 8) toast(RT("m.warnKeep"));
       enterArea("d1", d1.ox + 2, d1.oy + 12);
     });
   }
@@ -2054,7 +2024,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     flashPlayerHurt(); shakeCam(130, 0.008); sfx.hit(); lastCombatAt = Date.now();
     const rv = screenVecFromGrid(myX - fromGx, myY - fromGy), rl = Math.hypot(rv.x, rv.y) || 1;
     velX += (rv.x / rl) * 6; velY += (rv.y / rl) * 5;
-    if (myChar.hp <= 0) playerDie(); else if (myChar.hp <= 3) { toast("⚠️ HP ต่ำมาก! รีบใช้ยาฟื้นฟู"); sfx.lowHp(); }
+    if (myChar.hp <= 0) playerDie(); else if (myChar.hp <= 3) { toast(RT("m.lowHp")); sfx.lowHp(); }
   }
 
   // ================= เพลงประกอบ (สังเคราะห์สด ไม่ใช้ไฟล์เสียง) =================
@@ -2251,11 +2221,11 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
 
   // ================= อาคารที่เข้าได้: บัฟอาหาร / ภารกิจซ้ำ / หุ่นซ้อม / เดินทางด่วน / มินิเกม =================
   const BUFF_DEFS = {
-    stew:  { icon: "🍖", name: "เนื้อย่าง", desc: "ATK +20%" },
-    soup:  { icon: "🍲", name: "ซุปร้อน", desc: "ฟื้นเลือด 1.5%/วินาที" },
-    bread: { icon: "🥖", name: "ขนมปังน้ำผึ้ง", desc: "XP +25%" },
-    ale:   { icon: "🍺", name: "เบียร์ดำ", desc: "รับดาเมจ -20%" },
-    rest:  { icon: "😴", name: "พักผ่อนเต็มอิ่ม", desc: "XP +15% ฟื้นเลือด 1%/วินาที" },
+    stew:  { icon: "🍖", name: RT("m.buff.stew"), desc: "ATK +20%" },
+    soup:  { icon: "🍲", name: RT("m.buff.soup"), desc: RT("m.buff.soupDesc") },
+    bread: { icon: "🥖", name: RT("m.buff.bread"), desc: "XP +25%" },
+    ale:   { icon: "🍺", name: RT("m.buff.ale"), desc: RT("m.buff.aleDesc") },
+    rest:  { icon: "😴", name: RT("m.buff.rest"), desc: RT("m.buff.restDesc") },
   };
   function buffActive(id) { return ((myChar.buffs || {})[id] || 0) > Date.now(); }
   function addBuff(id, ms) { saveChar({ buffs: { ...(myChar.buffs || {}), [id]: Date.now() + ms } }); }
@@ -2274,7 +2244,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const mcap = effMaxMp();
       if (!playerDead && myChar.mp < mcap) saveChar({ mp: Math.min(mcap, myChar.mp + Math.max(1, Math.round(mcap * manaCfg().regen * (nowMs - lastCombatAt > 5000 ? 2 : 1) * (1 + gearStats.manaRegen / 100)))) });
       if (uiReady && uiBuffText) {
-        const txt = Object.keys(BUFF_DEFS).filter(buffActive).map((id) => `${BUFF_DEFS[id].icon}${Math.ceil(((myChar.buffs[id] || 0) - nowMs) / 60000)}น.`).join("  ");
+        const txt = Object.keys(BUFF_DEFS).filter(buffActive).map((id) => RT("m.minShort", { p1: BUFF_DEFS[id].icon, p2: Math.ceil(((myChar.buffs[id] || 0) - nowMs) / 60000) })).join("  ");
         if (txt !== lastBuffText) { lastBuffText = txt; uiBuffText.setText(txt); }
       }
     }
@@ -2318,49 +2288,49 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     });
   }
   function buyFood(id, cost, ms, name) {
-    if (myChar.gold < cost) { toast("💰 ทองไม่พอ"); sfx.deny(); return; }
+    if (myChar.gold < cost) { toast(RT("m.noGold")); sfx.deny(); return; }
     saveChar({ gold: myChar.gold - cost });
     addBuff(id, ms); sfx.buy();
-    toast(`${BUFF_DEFS[id].icon} ${name}: ${BUFF_DEFS[id].desc} (${Math.round(ms / 60000)} นาที)`);
+    toast(RT("m.buffToast", { p1: BUFF_DEFS[id].icon, name, p3: BUFF_DEFS[id].desc, p4: Math.round(ms / 60000) }));
     openCookNpc();
   }
   function openSmithNpc() {
-    openServicePanel("🔨 ช่างตีเหล็ก", "“อาวุธดีๆ ต้องผ่านไฟ ว่ามาเลยนักผจญภัย”", [
-      { label: "🛒 ซื้ออาวุธ / เกราะ / ยา", onTap: () => openShopUI(), primary: true },
-      { label: "⚒️ ตีบวก และ คราฟต์อุปกรณ์", onTap: () => openForgeUI(), primary: true },
+    openServicePanel(RT("m.smith.title"), RT("m.smith.quote"), [
+      { label: RT("m.smith.shop"), onTap: () => openShopUI(), primary: true },
+      { label: RT("m.smith.forge"), onTap: () => openForgeUI(), primary: true },
     ]);
   }
   function openCookNpc() {
-    const foods = [["stew", "🍖 เนื้อย่าง (ATK +20%)", 60, 10, "เนื้อย่างสมุนไพร"], ["soup", "🍲 ซุปร้อน (ฟื้นเลือดต่อเนื่อง)", 40, 8, "ซุปร้อนๆ"],
-      ["bread", "🥖 ขนมปังน้ำผึ้ง (XP +25%)", 50, 10, "ขนมปังน้ำผึ้ง"], ["ale", "🍺 เบียร์ดำ (รับดาเมจ -20%)", 35, 8, "เบียร์ดำ"]];
+    const foods = [["stew", RT("m.food.stew"), 60, 10, RT("m.food.stewName")], ["soup", RT("m.food.soup"), 40, 8, RT("m.food.soupName")],
+      ["bread", RT("m.food.bread"), 50, 10, RT("m.buff.bread")], ["ale", RT("m.food.ale"), 35, 8, RT("m.buff.ale")]];
     const items = foods.map(([id, label, cost, min, name]) => ({
-      label: `${label}  💰${cost}`, sub: buffActive(id) ? `กำลังมีผลอยู่ (เหลือ ~${Math.ceil(((myChar.buffs[id] || 0) - Date.now()) / 60000)} นาที) กินซ้ำเพื่อต่อเวลา` : `มีผล ${min} นาที`,
+      label: `${label}  💰${cost}`, sub: buffActive(id) ? RT("m.food.active", { p1: Math.ceil(((myChar.buffs[id] || 0) - Date.now()) / 60000) }) : RT("m.food.lasts", { min }),
       can: myChar.gold >= cost, onTap: () => buyFood(id, cost, min * 60000, name),
     }));
-    items.push({ label: "🍞 มื้อด่วน ฟื้นเลือด 30%  💰15", can: myChar.gold >= 15 && myChar.hp < effMaxHp(), onTap: () => { saveChar({ gold: myChar.gold - 15 }); healPlayer(Math.round(effMaxHp() * 0.3)); sfx.potion(); openCookNpc(); } });
-    items.push({ label: "💬 ฟังข่าวลือ", onTap: () => openDialogueUI("แม่ครัว", [
-      "ได้ยินว่าคนที่ฆ่าหัวหน้าทั้งสามโซนได้ จะได้ 💎 แก่นบอส ไปทำของแรงๆ กับช่างตีเหล็กนะ",
+    items.push({ label: RT("m.food.quick"), can: myChar.gold >= 15 && myChar.hp < effMaxHp(), onTap: () => { saveChar({ gold: myChar.gold - 15 }); healPlayer(Math.round(effMaxHp() * 0.3)); sfx.potion(); openCookNpc(); } });
+    items.push({ label: RT("m.cook.rumors"), onTap: () => openDialogueUI(RT("m.npc.cook"), [
+      RT("m.cook.rumor1"),
       C.npc.explorer.keep.replace("{name}", C.boss.d3),
-      "กินของอุ่นๆ ก่อนออกผจญภัยเสมอ ร่างกายจะได้สู้ไหว",
+      RT("m.cook.rumor2"),
     ]) });
-    openServicePanel("🍲 โรงเตี๊ยมหมาป่าหิว", `ทอง ${myChar.gold}   — อาหารให้บัฟชั่วคราว (กินหลายอย่างพร้อมกันได้)`, items);
+    openServicePanel(RT("m.inn.cookTitle"), RT("m.goldLine", { p1: myChar.gold }), items);
   }
   function restAtInn() {
     const cost = 30;
-    if (myChar.gold < cost) { toast("💰 ต้องใช้ 30 ทอง"); sfx.deny(); return; }
+    if (myChar.gold < cost) { toast(RT("m.need30")); sfx.deny(); return; }
     closePanelUI(); saveChar({ gold: myChar.gold - cost }); transitioning = true;
     scene.tweens.add({ targets: uiFade, alpha: 1, duration: 700, onComplete: () => {
       const zz = scene.add.text(scene.scale.width / 2, scene.scale.height / 2, "😴  Zzz...", { fontSize: "36px", color: "#e2e8f0" }).setOrigin(0.5).setScrollFactor(0).setDepth(250001);
       scene.time.delayedCall(1600, () => {
         zz.destroy(); saveChar({ hp: effMaxHp(), mp: effMaxMp() }); addBuff("rest", 15 * 60000); sfx.potion();
-        toast("☀️ ตื่นนอนสดชื่น! เลือดเต็ม + พักผ่อนเต็มอิ่ม 15 นาที");
+        toast(RT("m.rested"));
         scene.tweens.add({ targets: uiFade, alpha: 0, duration: 600, onComplete: () => { transitioning = false; } });
       });
     } });
   }
   function openRestNpc() {
-    openServicePanel("🛏️ บ้านพักผ่อน", "“เหนื่อยมาเหรอ นอนพักสักงีบสิจ๊ะ”", [
-      { label: "🛏️ เช่าเตียงนอน  💰30", sub: "ฟื้นเลือดเต็ม + บัฟ พักผ่อนเต็มอิ่ม 15 นาที (XP +15% ฟื้นเลือด)", can: myChar.gold >= 30, onTap: restAtInn, primary: true },
+    openServicePanel(RT("m.inn.title"), RT("m.inn.quote"), [
+      { label: RT("m.inn.rent"), sub: RT("m.inn.rentSub"), can: myChar.gold >= 30, onTap: restAtInn, primary: true },
     ]);
   }
   function respecCost() { return 150 + 25 * myChar.level; }
@@ -2369,30 +2339,30 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const items = list.map((b) => {
       const prog = Math.min(b.n, bs.prog[b.i] || 0), claimed = bs.claimed.includes(b.i), done = prog >= b.n;
       return {
-        label: claimed ? `✅ ล่า ${MONSTER_TYPES[b.kind].name} ${b.n} ตัว (รับแล้ว)` : `${MONSTER_TYPES[b.kind].killIcon} ล่า ${MONSTER_TYPES[b.kind].name} ${b.n} ตัว  (${prog}/${b.n})${done ? " — รับรางวัล" : ""}`,
-        sub: `รางวัล 💰${b.gold}  ✨${b.xp} XP  ${MATERIALS[b.kind].icon}×${b.mat}`,
+        label: claimed ? RT("m.bounty.claimed", { p1: MONSTER_TYPES[b.kind].name, p2: b.n }) : RT("m.bounty.row", { p1: MONSTER_TYPES[b.kind].killIcon, p2: MONSTER_TYPES[b.kind].name, p3: b.n, prog, p5: done ? RT("m.bounty.claimTail") : "" }),
+        sub: RT("m.bounty.reward", { p1: b.gold, p2: b.xp, p3: MATERIALS[b.kind].icon, p4: b.mat }),
         can: done && !claimed, primary: true,
         onTap: () => {
           const st = bountyState();
           if (st.claimed.includes(b.i)) return;
           saveChar({ bounty: { day: st.day, prog: st.prog, claimed: [...st.claimed, b.i] } });
           addMaterials({ [b.kind]: b.mat }); sfx.quest();
-          gainReward(b.xp, b.gold, `📋 รับรางวัลล่า ${MONSTER_TYPES[b.kind].name}! 💰${b.gold} ✨${b.xp}`);
+          gainReward(b.xp, b.gold, RT("m.bounty.claimToast", { p1: MONSTER_TYPES[b.kind].name, p2: b.gold, p3: b.xp }));
           openBountyUI();
         },
       };
     });
-    items.push({ label: "◀ กลับ", onTap: () => openTrainerNpc() });
-    openServicePanel("📋 ป้ายภารกิจล่ารางวัล", "ภารกิจใหม่ทุกวัน (รีเซ็ตเที่ยงคืนตามเวลา UTC) ฆ่าที่ไหนก็นับ รวมในปราสาท", items);
+    items.push({ label: RT("m.back"), onTap: () => openTrainerNpc() });
+    openServicePanel(RT("m.bounty.title"), "", items);
   }
   function openTrainerNpc() {
     const hasSkills = Object.keys(myChar.skillLv || {}).length > 0;
-    openServicePanel("⚔️ ค่ายทหาร", "ครูฝึก: “หุ่นซ้อมอยู่ข้างๆ ลองตีดู จะเห็นดาเมจ/วินาทีของเจ้าเอง”", [
-      { label: "📋 ป้ายภารกิจล่ารางวัล (ซ้ำได้ทุกวัน)", onTap: () => openBountyUI(), primary: true },
-      { label: `🔄 รีเซ็ตแต้มทักษะ  💰${respecCost()}`, sub: "คืนแต้มที่ใช้ไปทั้งหมดให้เลือกเรียนใหม่", can: hasSkills && myChar.gold >= respecCost(),
+    openServicePanel(RT("m.camp.title"), "", [
+      { label: RT("m.camp.bounty"), onTap: () => openBountyUI(), primary: true },
+      { label: RT("m.camp.respec", { p1: respecCost() }), sub: RT("m.camp.respecSub"), can: hasSkills && myChar.gold >= respecCost(),
         onTap: () => {
           saveChar({ gold: myChar.gold - respecCost(), skillLv: {}, skillPoints: Math.max(0, myChar.level - 1) });
-          sfx.levelUp(); toast(`🔄 คืนแต้มทักษะแล้ว ${Math.max(0, myChar.level - 1)} แต้ม (เมนู → ทักษะ)`); openTrainerNpc();
+          sfx.levelUp(); toast(RT("m.camp.respecDone", { p1: Math.max(0, myChar.level - 1) })); openTrainerNpc();
         } },
     ]);
   }
@@ -2401,25 +2371,25 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     { icon: "🌲", name: C.place.north, x: 14, y: 7.5 }, { icon: "🏰", name: C.place.castle, x: DOOR_POS.x + 0.9, y: DOOR_POS.y + 1.4 },
   ];
   function openStableNpc() {
-    openServicePanel("🐴 คอกม้า", "“ม้าเร็วของข้าพาไปได้ทุกที่ ค่าบริการนิดหน่อย”",
-      travelDestinations().map((sp) => ({ label: `${sp.icon} ไป ${sp.name}  💰20`, can: myChar.gold >= 20, primary: true,
+    openServicePanel(RT("m.stable.title"), RT("m.stable.quote"),
+      travelDestinations().map((sp) => ({ label: RT("m.stable.go", { p1: sp.icon, p2: sp.name }), can: myChar.gold >= 20, primary: true,
         onTap: () => { saveChar({ gold: myChar.gold - 20 }); closePanelUI(); sfx.open(); enterArea("world", sp.x, sp.y); } })));
   }
   function openRangeNpc() {
-    openServicePanel("🏹 สนามยิงธนู", `คะแนนสูงสุดของคุณ: ${myChar.rangeBest || 0}`, [
-      { label: "🎯 เล่นมินิเกมยิงเป้า  💰20", sub: "25 วินาที แตะ/คลิกเป้าให้ตรงกลางที่สุด  80+ แต้มได้ยา 140+ ได้ 💀", can: myChar.gold >= 20, onTap: startRange, primary: true },
-      { label: "💬 คุย", onTap: () => openDialogueUI("ปรมาจารย์ธนู", ["สายตาต้องนิ่ง มือต้องไว เป้ากลางแดงให้ 10 แต้ม", "ข้ายิงมาห้าสิบปี ยังไม่เคยพลาดเลยสักดอก... ก็ไม่เชื่อกันอยู่ดี"]) },
+    openServicePanel(RT("m.range.title"), RT("m.range.best", { p1: myChar.rangeBest || 0 }), [
+      { label: RT("m.range.play"), can: myChar.gold >= 20, onTap: startRange, primary: true },
+      { label: RT("m.talk"), onTap: () => openDialogueUI(RT("m.npc.master"), [RT("m.master.line1"), RT("m.master.line2")]) },
     ]);
   }
 
   // ---- มินิเกมยิงเป้า ----
   let rg = null;
   function startRange() {
-    if (myChar.gold < 20) { toast("💰 ต้องใช้ 20 ทอง"); sfx.deny(); return; }
+    if (myChar.gold < 20) { toast(RT("m.need20")); sfx.deny(); return; }
     saveChar({ gold: myChar.gold - 20 }); closePanelUI(); sfx.skillCast();
     rg = { end: Date.now() + 25000, score: 0, hits: 0, nextSpawn: 0, targets: [],
       hud: scene.add.text(0, 0, "", { fontSize: "18px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 4 }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(260000) };
-    toast("🎯 เริ่ม! แตะ/คลิกเป้าให้ตรงกลางที่สุด");
+    toast(RT("m.range.start"));
   }
   function spawnRangeTarget() {
     const w = scene.scale.width, h = scene.scale.height, r = Phaser.Math.Between(26, 38);
@@ -2451,12 +2421,12 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (sc2 >= 80) saveChar({ potions: myChar.potions + 1 });
     if (sc2 >= 140) addMaterials({ soul: 3 });
     sfx.quest();
-    gainReward(sc2, sc2 * 2, `🎯 จบเกม! ${sc2} แต้ม${sc2 >= best && sc2 > 0 ? " (สถิติใหม่!)" : ""} 💰${sc2 * 2}${sc2 >= 80 ? " 🧪1" : ""}${sc2 >= 140 ? " 💀3" : ""}`);
+    gainReward(sc2, sc2 * 2, RT("m.range.done", { sc2, p2: sc2 >= best && sc2 > 0 ? RT("m.range.newBest") : "", p3: sc2 * 2, p4: sc2 >= 80 ? " 🧪1" : "", p5: sc2 >= 140 ? " 💀3" : "" }));
   }
   function updateRange(nowMs) {
     if (!rg) return;
     const left = Math.max(0, (rg.end - nowMs) / 1000);
-    rg.hud.setText(`🎯 คะแนน ${rg.score}     ⏱ ${left.toFixed(1)}s`).setPosition(scene.scale.width / 2, 76);
+    rg.hud.setText(RT("m.range.hud", { p1: rg.score, p2: left.toFixed(1) })).setPosition(scene.scale.width / 2, 76);
     rg.targets = rg.targets.filter((t) => {
       if (!t.done && nowMs - t.born > t.life) { t.done = true; scene.tweens.add({ targets: t.cont, scale: 0, alpha: 0, duration: 150, onComplete: () => t.cont.destroy() }); }
       return !(t.done && (!t.cont || !t.cont.scene));
@@ -2476,7 +2446,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     floatDamage(p.x, p.y - 44, `-${dmg}`, "#fb923c");
     scene.tweens.add({ targets: dm.spr, angle: 8, duration: 70, yoyo: true });
     flashFlicker(dm.spr);
-    dm.txt.setText(`รวม ${dm.total}   DPS ~${dps}`);
+    dm.txt.setText(RT("m.dummy.total", { p1: dm.total, dps }));
     sfx.hit();
   }
 
@@ -2525,14 +2495,14 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         treePositions.push({ x: gx, y: gy, r: f.r });
         if (f.glow) softGlow(sc, p.x, p.y - f.H - 2, 15, f.glow, 0.7, 0.3, 1.3, 450 + Math.random() * 300);
         if (kind === "board") {
-          interactables.push({ area: def.id, x: gx, y: gy + 1, r: 1.8, label: "ดูป้ายภารกิจล่ารางวัล", action: () => openBountyUI() });
+          interactables.push({ area: def.id, x: gx, y: gy + 1, r: 1.8, label: RT("m.bounty.view"), action: () => openBountyUI() });
         }
       });
       // หุ่นซ้อม
       if (def.dummy) {
         const gx = def.ox + def.dummy[0], gy = def.oy + def.dummy[1], p = toIso(gx, gy);
         const spr = sc.add.image(p.x, p.y + 8, "f_dummy").setOrigin(0.5, 1).setDepth(isoDepth(gx, gy));
-        const txt = sc.add.text(p.x, p.y - 62, "หุ่นซ้อม — ตีเลย!", { fontSize: "11px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(99990);
+        const txt = sc.add.text(p.x, p.y - 62, RT("m.dummy.label"), { fontSize: "11px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(99990);
         trainingDummies.push({ x: gx, y: gy, area: def.id, spr, txt, total: 0, hits: [] });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
       }
@@ -2542,13 +2512,13 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const npc = makeNpcSprite(sc, img, p.x, p.y, isoDepth(gx, gy), def.id);
       sc.add.text(p.x, p.y - 50, name, { fontSize: "10px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(gx, gy) + 1);
       treePositions.push({ x: gx, y: gy, r: 0.45 });
-      interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, label: `คุยกับ ${name}`, action: handlers[kind] });
+      interactables.push({ area: def.id, x: gx, y: gy, r: 2.1, k: "talk", label: RT("m.talkTo", { name }), action: handlers[kind] });
       npc.setInteractive({ useHandCursor: true });
-      npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast("เดินเข้าไปใกล้ก่อน"); });
+      npc.on("pointerdown", () => { if (Math.hypot(myX - gx, myY - gy) < 2.8) interact(); else toast(RT("m.walkCloser")); });
       // ประตูออก + ประตูทางเข้าในโลกภายนอก
       const worldDoor = { x: def.world.dx, y: def.world.dy };
-      addPortal(sc, def.id, { x: def.ox + 1, y: def.oy + def.h - 1 }, "🚪", "ออกจากอาคาร", 0xfb923c, () => enterArea("world", worldDoor.x + 0.7, worldDoor.y + 0.9));
-      addPortal(sc, "world", worldDoor, def.world.emoji, `เข้า ${def.name}`, 0xfbbf24, () => enterArea(def.id, def.ox + 2, def.oy + def.h - 2));
+      addPortal(sc, def.id, { x: def.ox + 1, y: def.oy + def.h - 1 }, "🚪", RT("m.exitBuilding"), 0xfb923c, () => enterArea("world", worldDoor.x + 0.7, worldDoor.y + 0.9));
+      addPortal(sc, "world", worldDoor, def.world.emoji, RT("m.enterPlace", { p1: def.name }), 0xfbbf24, () => enterArea(def.id, def.ox + 2, def.oy + def.h - 2));
     });
   }
 
@@ -2651,24 +2621,24 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       // พอร์ทัล
       const down = { x: def.ox + 1, y: def.oy + def.h - 2 }, up = { x: def.ox + def.w - 2, y: def.oy + 1 };
       const next = CAVE_DEFS[di + 1], prev = CAVE_DEFS[di - 1];
-      if (def.isMap) addPortal(sc, def.id, down, "🚪", "ออกจากแมพ", 0xc4a0e8, () => enterArea("world", MAP_DEVICE.x + 1.0, MAP_DEVICE.y + 0.8));
-      else if (di === 0) addPortal(sc, def.id, down, "🚪", "ออกจากถ้ำ", 0x38bdf8, () => enterArea("world", CAVE_ENTRANCE.x + 1.0, CAVE_ENTRANCE.y + 0.8));
-      else addPortal(sc, def.id, down, "⬆️", "กลับขึ้นไปชั้นบน", 0x60a5fa, () => enterArea(prev.id, prev.ox + prev.w - 3, prev.oy + 2));
-      if (next && !def.isMap) addPortal(sc, def.id, up, "⬇️", "ลงไปห้วงลึก", 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + next.h - 3));
+      if (def.isMap) addPortal(sc, def.id, down, "🚪", RT("m.exitMap"), 0xc4a0e8, () => enterArea("world", MAP_DEVICE.x + 1.0, MAP_DEVICE.y + 0.8));
+      else if (di === 0) addPortal(sc, def.id, down, "🚪", RT("m.exitCave"), 0x38bdf8, () => enterArea("world", CAVE_ENTRANCE.x + 1.0, CAVE_ENTRANCE.y + 0.8));
+      else addPortal(sc, def.id, down, "⬆️", RT("m.backUp"), 0x60a5fa, () => enterArea(prev.id, prev.ox + prev.w - 3, prev.oy + 2));
+      if (next && !def.isMap) addPortal(sc, def.id, up, "⬇️", RT("m.goDeeper"), 0xa78bfa, () => enterArea(next.id, next.ox + 2, next.oy + next.h - 3));
       (def.chests || []).forEach((c) => {
         const gx = def.ox + c.x, gy = def.oy + c.y, p = toIso(gx, gy);
         const spr = sc.add.image(p.x, p.y + 8, "dg_chest").setOrigin(0.5, 1).setDepth(isoDepth(gx, gy));
         const ch = { spr, gx, gy, floor: def.caveFloor, opened: false, reopenAt: 0, cave: true };
-        interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, label: "เปิดหีบผลึก", disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
+        interactables.push({ area: def.id, x: gx, y: gy, r: 1.5, k: "chest", label: RT("m.chestCrystal"), disabled: () => ch.opened && Date.now() < ch.reopenAt, action: () => openChest(ch) });
         treePositions.push({ x: gx, y: gy, r: 0.4 });
       });
     });
     // ทางเข้าถ้ำในโลกภายนอก: รอยแยกเรืองแสงข้างแนวภูเขาด้านตะวันตก
     [[-0.5, -1.1], [0.9, -1.4], [-0.6, 1.0]].forEach(([dx, dy]) => addCrystal(sc, CAVE_ENTRANCE.x + dx, CAVE_ENTRANCE.y + dy, true, biomeAt(Math.round(CAVE_ENTRANCE.x), Math.round(CAVE_ENTRANCE.y))));
-    addPortal(sc, "world", MAP_DEVICE, "🗺️", "แท่นMap Scroll", 0xc4a0e8, () => { if (mapsUi) mapsUi.toggle(true); });
+    addPortal(sc, "world", MAP_DEVICE, "🗺️", RT("m.mapAltar"), 0xc4a0e8, () => { if (mapsUi) mapsUi.toggle(true); });
     const c1 = CAVE_DEFS[0];
-    addPortal(sc, "world", CAVE_ENTRANCE, "🕳️", "เข้าถ้ำผลึก", 0x38bdf8, () => {
-      if (myChar.level < 10) toast("⚠️ ข้างในอันตราย แนะนำเลเวล 10 ขึ้นไป");
+    addPortal(sc, "world", CAVE_ENTRANCE, "🕳️", RT("m.enterCaves"), 0x38bdf8, () => {
+      if (myChar.level < 10) toast(RT("m.warnCave"));
       enterArea("c1", c1.ox + 2, c1.oy + c1.h - 3);
     });
   }
@@ -2681,13 +2651,13 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function openWaypointUI(wp) {
     if (!(myChar.waypoints || {})[wp.id]) {
       saveChar({ waypoints: { ...(myChar.waypoints || {}), [wp.id]: true } });
-      sfx.levelUp(); toast(`✨ ปลดล็อกจุดเดินทาง: ${wp.name}`);
+      sfx.levelUp(); toast(RT("m.wpUnlock", { p1: wp.name }));
     }
     const items = travelDestinations().filter((d) => d.wpId !== wp.id).map((d) => ({
-      label: `${d.icon} ไป ${d.name}  💰10`, can: myChar.gold >= 10, primary: true,
+      label: RT("m.wp.go", { p1: d.icon, p2: d.name }), can: myChar.gold >= 10, primary: true,
       onTap: () => { saveChar({ gold: myChar.gold - 10 }); closePanelUI(); sfx.open(); enterArea("world", d.x, d.y); },
     }));
-    openServicePanel("🔷 ศิลาเดินทาง", `${wp.name} — ไปยังจุดที่ปลดล็อกแล้ว (ปลดล็อกศิลาอื่นด้วยการเดินทางไปถึงมัน)`, items);
+    openServicePanel(RT("m.wp.title"), wp.name, items);
   }
   function buildWorldExtras(sc) {
     makeCrystalTexture(sc);
@@ -2696,9 +2666,9 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const wbio = biomeAt(Math.round(wp.x), Math.round(wp.y));
       sc.add.image(p.x, p.y + 6, crystalKey(wbio)).setOrigin(0.5, 0.96).setScale(1.5).setDepth(isoDepth(wp.x, wp.y));
       addGlow(sc, p.x, p.y - 32, (CRYSTAL_PAL[wbio] || CRYSTAL_PAL.start)[3], 30);
-      sc.add.text(p.x, p.y - 86, `ศิลาเดินทาง\n${wp.name}`, { fontSize: "10px", color: "#bae6fd", align: "center", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(wp.x, wp.y) + 2);
+      sc.add.text(p.x, p.y - 86, RT("m.wp.label", { p1: wp.name }), { fontSize: "10px", color: "#bae6fd", align: "center", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(wp.x, wp.y) + 2);
       treePositions.push({ x: wp.x, y: wp.y, r: 0.7 });
-      addPortal(sc, "world", { x: wp.x, y: wp.y }, "", "ใช้ศิลาเดินทาง", 0x7dd3fc, () => openWaypointUI(wp));
+      addPortal(sc, "world", { x: wp.x, y: wp.y }, "", RT("m.wp.use"), 0x7dd3fc, () => openWaypointUI(wp));
     });
     for (let gy = 0; gy < GRID_H; gy++) for (let gx = 0; gx < GRID_W; gx++) {
       const pl = poolAt(gx, gy);
@@ -2754,13 +2724,13 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         sc.tweens.add({ targets: core, alpha: 0.55, duration: 280 + Math.random() * 250, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       }
       const lp = toIso(ps.cx, ps.cy);
-      sc.add.text(lp.x, lp.y - 54, "ช่องเขา", { fontSize: "11px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(ps.cx, ps.cy) + 5).setAlpha(0.85);
+      sc.add.text(lp.x, lp.y - 54, RT("m.pass"), { fontSize: "11px", color: "#fde68a", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(ps.cx, ps.cy) + 5).setAlpha(0.85);
     }
   }
 
   // ================= สร้างฉาก =================
   function create() {
-    window.__createStarted = true; window.__dbg("create เริ่ม");
+    window.__createStarted = true; window.__dbg("create started");
     scene = this;
     // ----- แอนิเมชัน 8 ทิศของผู้เล่น (ยืน/วิ่ง/โจมตี) -----
     Object.entries(CLASS_SPRITE_SPECS).forEach(([cls, sp]) => {
@@ -2791,6 +2761,15 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       }
     });
     this.input.once("pointerdown", ensureAudio);
+    {
+      // RpgKeys.accept (rpg-input.js): ไม่กลืน Ctrl/⌘/Alt และไม่รับตอนพิมพ์ในช่องกรอก/กล่องของ shell
+      const kbm = this.game.input.keyboard, cv = this.game.canvas;
+      window.addEventListener("keydown", (e) => { kbm.enabled = window.RpgKeys.accept(e); }, true);
+      window.addEventListener("keyup", () => { kbm.enabled = true; }, true);
+      cv.tabIndex = 0; cv.setAttribute("aria-label", "Himavanta");
+      cv.addEventListener("pointerdown", () => cv.focus({ preventScroll: true }));
+      cv.focus({ preventScroll: true });
+    }
     cursors = this.input.keyboard.createCursorKeys();
     keys = this.input.keyboard.addKeys("W,A,S,D,SPACE,E");
     this.input.keyboard.on("keydown-SPACE", () => { ensureAudio(); doAttack(); });
@@ -2905,8 +2884,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     placeBuilding.call(this, "watchtower1", OLD_BOSS.x - 5, 1, 1.0);
     placeBuilding.call(this, "watchtower2", OLD_BOSS.x - 5, 6, 1.0);
 
-    landmark.call(this, SHOP_POS, 0x22c55e, "🛒", "ร้านค้า");
-    landmark.call(this, QUEST_GIVER, 0xfacc15, "❗", "เควส");
+    landmark.call(this, SHOP_POS, 0x22c55e, "🛒", RT("m.shopLabel"));
+    landmark.call(this, QUEST_GIVER, 0xfacc15, "❗", RT("m.questLabel"));
     this.bossIcon = landmark.call(this, BOSS_POS, 0xa855f7, "👹", C.boss.d3);
 
     // คบเพลิงแสงอุ่นกระพริบ ให้ความรู้สึกเป็นจุดพักปลอดภัย
@@ -3144,18 +3123,18 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         uiCam = sc.cameras.add(0, 0, sc.scale.width, sc.scale.height); uiCam.__hudOnly = true; sc.cameras.main.__worldOnly = true;
         sc.scale.on("resize", (gs) => { try { uiCam.setSize(gs.width, gs.height); } catch (e) { /* ข้าม */ } });
       }
-    } catch (e) { window.__dbg("กล้อง UI แยกไม่สำเร็จ: " + e); uiCam = null; }
+    } catch (e) { window.__dbg("separate UI camera failed: " + e); uiCam = null; }
     const saved = +loadPref("view", 3) || 3;
     setViewMode(saved === 1 ? 1 : 3, true);
     try { // ปุ่มมุมมอง
       if (!document.getElementById("view-btns")) {
         const st = document.createElement("style");
-        st.textContent = `#view-btns{position:fixed;left:196px;bottom:174px;z-index:99990;display:flex;gap:4px}
+        st.textContent = `#view-btns{position:fixed;left:calc(196px + env(safe-area-inset-left,0px));bottom:calc(174px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;gap:4px}
         #view-btns button{width:32px;height:32px;border-radius:8px;border:1px solid #a98b4a;background:#1c160ccc;color:#f1e2bd;font:700 15px/1 system-ui,sans-serif;cursor:pointer;opacity:.85}
         #view-btns button.on{background:#8a6a24;color:#fff;opacity:1;box-shadow:0 0 0 1px #fde68a inset}#view-btns button:hover{opacity:1}`;
         document.head.appendChild(st);
         const box = document.createElement("div"); box.id = "view-btns";
-        [[1, "มุมมอง 1 · ใกล้ตัว (V)"], [3, "มุมมอง 3 · ไกล เห็นภาพรวม (V)"]].forEach(([m, tip]) => {
+        [[1, RT("m.view1")], [3, RT("m.view3")]].forEach(([m, tip]) => {
           const b = document.createElement("button"); b.textContent = String(m); b.title = tip; b.dataset.v = m; b.onclick = () => setViewMode(m); box.appendChild(b);
         });
         document.body.appendChild(box);
@@ -3328,7 +3307,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const lost = Math.min(Math.floor(myChar.gold * 0.2), 300 + myChar.level * 40); // เพดานการเสียทอง ไม่ให้คนรวยเสียเป็นหมื่น
     saveChar({ gold: myChar.gold - lost, hp: 0 });
     sfx.lowHp(); shakeCam(260, 0.012); hitStop(140);
-    toast(`💀 คุณถูกโค่นล้ม! เสียทอง ${lost} — กำลังฟื้นที่ร้านค้า...`);
+    toast(RT("m.died", { lost }));
     const sp = myBody.spriteRef;
     sp.stop(); myBody.attackUntil = Date.now() + 5000;
     scene.tweens.add({ targets: sp, angle: dirIsLeft(myDir) ? -90 : 90, y: 7, alpha: 0.55, duration: 480, ease: "Quad.easeIn" });
@@ -3345,7 +3324,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0;
     esNow = gearStats.es;
     saveChar({ hp: Math.max(1, Math.ceil(effMaxHp() * 0.5)), mp: effMaxMp() });
-    toast("🏥 ฟื้นคืนชีพที่ร้านค้า (คุ้มครอง 3 วินาที)");
+    toast(RT("m.revived"));
     scene.tweens.add({ targets: sp, alpha: 0.35, duration: 160, yoyo: true, repeat: 10, onComplete: () => sp.setAlpha(1) });
   }
 
@@ -3368,7 +3347,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         if (currentArea.id !== "mp1") return;
         ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col);
         if (playerDead || Math.hypot(myX - cx, myY - cy) > R * 0.9) return;
-        if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, "หลบทัน!", "#a7f3d0", true); return; }
+        if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
         const hit = applyPlayerDamage(raw, dtype, lvl, srcX, srcY);
         if (!hit) return;
         flashPlayerHurt(); shakeCam(120, 0.007); sfx.hit();
@@ -3381,7 +3360,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const col = { fire: 0xfb923c, cold: 0x7dd3fc, lightning: 0xfde047, venom: 0xc084fc }[dtype] || 0xef4444, lvl = myChar.level + m.tier, raw = monRawDmg(m);
     const mp0 = toIso(m.x, m.y), now0 = Date.now();
     m.telegraphing = true; m.nextAtk = now0 + 2600;
-    floatDamage(mp0.x, mp0.y - m.barY0 - 10, { barrage: "⚠️ ห่ากระสุน!", nova: "⚠️ คลื่นวง!", pools: "⚠️ บ่อพิษ!" }[pattern] || "⚠️ พุ่งชน!", "#f87171", true);
+    floatDamage(mp0.x, mp0.y - m.barY0 - 10, { barrage: RT("m.tel.barrage"), nova: RT("m.tel.nova"), pools: RT("m.tel.pools") }[pattern] || RT("m.tel.charge"), "#f87171", true);
     if (pattern === "nova") {  // สองวงซ้อน: วงในแล้ววงนอก ยืนช่องว่างระหว่างจุดระเบิดเพื่อหลบ
       m.atkUntil = now0 + 2200; const bR = (r, n, off, d0) => { for (let i = 0; i < n; i++) { const a = off + (i / n) * Math.PI * 2; groundBlast(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, 1.25, 1000, col, Math.round(raw * 1.2), dtype, lvl, m.x, m.y, d0); } };
       bR(2.6, 8, 0, 0); bR(5.0, 12, Math.PI / 12, 700); scene.time.delayedCall(2000, () => { m.telegraphing = false; }); return;
@@ -3413,14 +3392,14 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     scene.time.delayedCall(WIND, () => {
       parts.forEach((o) => o.destroy()); m.telegraphing = false;
       if (!m.alive || currentArea.id !== "mp1") return;
-      if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, "ขัดจังหวะ!", "#fde047", true); return; }
+      if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; }
       monsterAttackAnim(m);
       const pHit = (() => { const vx = ex - sx, vy = ey - sy, L2 = vx * vx + vy * vy || 1, t = Phaser.Math.Clamp(((myX - sx) * vx + (myY - sy) * vy) / L2, 0, 1); return Math.hypot(myX - (sx + vx * t), myY - (sy + vy * t)) < 1.15; })();
       const gp = toIso(ex, ey);
       scene.tweens.add({ targets: { v: 0 }, v: 1, duration: 180, onUpdate: (tw) => { const k = tw.getValue(); m.x = sx + (ex - sx) * k; m.y = sy + (ey - sy) * k; }, onComplete: () => { m.x = ex; m.y = ey; } });
       ringEffect(gp.x, gp.y + 8, col); burst(gp.x, gp.y, col); shakeCam(220, 0.011);
       if (playerDead || !pHit) return;
-      if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, "หลบทัน!", "#a7f3d0", true); return; }
+      if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
       const hit = applyPlayerDamage(Math.round(raw * 2.1), dtype, lvl, sx, sy);
       if (!hit) return;
       flashPlayerHurt(); sfx.hit(); if (myChar.hp <= 0) playerDie();
@@ -3453,18 +3432,18 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       ring.destroy(); fill.destroy(); m.telegraphing = false;
       if (m.gfx && m.gfx.scene) scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale, scaleY: m.baseScale, duration: 120 });
       if (!m.alive) return;
-      if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, "ขัดจังหวะ!", "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
+      if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
       monsterAttackAnim(m);
       ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); shakeCam(190, 0.01);
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
-      if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, "หลบทัน!", "#a7f3d0", true); return; }
+      if (Date.now() < invulnUntil) { const ip = myIsoPos(); floatDamage(ip.x, ip.y - 40, RT("m.evaded"), "#a7f3d0", true); return; }
       const hit = applyPlayerDamage(Math.round(monRawDmg(m) * (boss ? 1.9 : 2.2)), dtype, myChar.level + m.tier, m.x, m.y);
       if (!hit) return;
       flashPlayerHurt(); shakeCam(150, 0.009); sfx.hit();
       const rv = screenVecFromGrid(myX - cx, myY - cy), rl = Math.hypot(rv.x, rv.y) || 1;
       velX += (rv.x / rl) * 7; velY += (rv.y / rl) * 5;
-      if (myChar.hp <= 0) playerDie(); else if (myChar.hp <= 3) { toast("⚠️ HP ต่ำมาก! รีบใช้ยาฟื้นฟู"); sfx.lowHp(); }
+      if (myChar.hp <= 0) playerDie(); else if (myChar.hp <= 3) { toast(RT("m.lowHp")); sfx.lowHp(); }
     });
   }
 
@@ -3487,7 +3466,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const rv = screenVecFromGrid(myX - m.x, myY - m.y), rl = Math.hypot(rv.x, rv.y) || 1;
       velX += (rv.x / rl) * 5; velY += (rv.y / rl) * 4;
       if (myChar.hp <= 0) { playerDie(); return; }
-      if (myChar.hp <= 3) { toast("⚠️ HP ต่ำมาก! รีบใช้ยาฟื้นฟู"); sfx.lowHp(); }
+      if (myChar.hp <= 3) { toast(RT("m.lowHp")); sfx.lowHp(); }
     });
   }
 
@@ -3553,7 +3532,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         const xpR = (cfgM.xpBase + m.tier * cfgM.xpPerTier) * mulR * nightXp;
         const goldR = (cfgM.goldBase + m.tier * cfgM.goldPerTier) * mulR;
         if (m.boss) { saveChar({ potions: myChar.potions + 2, zoneBossKills: m.dungeon ? (myChar.zoneBossKills || {}) : { ...(myChar.zoneBossKills || {}), [m.bossKey || m.kind]: ((myChar.zoneBossKills || {})[m.bossKey || m.kind] || 0) + 1 } }); shakeCam(300, 0.012); sfx.bossDown(); }
-        gainReward(xpR, goldR, m.boss ? `🏆 ปราบ ${m.title.replace("👑 ", "")} สำเร็จ! +2 ยา` : `${cfgM.killIcon} ปราบ ${cfgM.name} สำเร็จ! (ระดับ ${m.tier + 1})`);
+        stats.kills++;
+        gainReward(xpR, goldR, m.boss ? RT("m.bossSlain", { p1: m.title.replace("👑 ", "") }) : RT("m.monSlain", { p1: cfgM.killIcon, p2: cfgM.name, p3: m.tier + 1 }));
         dropLoot(m, p);
         gearDrop(m);
         bountyKill(m.kind);
@@ -3575,7 +3555,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         sfx.bossDown(); hitStop(220);
         saveChar({ questBossKills: (myChar.questBossKills || 0) + 1 });
         addMaterials({ core: 2, soul: 4 }); toast("👑 " + C.ui.bossWin.replace("{name}", C.boss.d3));
-        gainReward(40, 30, "🏆 ร่วมสังหารบอสสำเร็จ! รางวัลพิเศษ");
+        gainReward(40, 30, RT("m.bossAssist"));
         // โอกาส 25% ได้ไอเทมระดับตำนานจากบอส (เก็บไว้ ยังไม่สวมใส่อัตโนมัติ ไปสวมได้ที่ร้านค้า)
         // ถ้าสุ่มได้ของที่มีอยู่แล้ว ให้ลองสลับไปอีกชิ้นแทน แทนที่จะเสียโอกาสดรอปไปเฉยๆ
         if (Math.random() < 0.25) {
@@ -3588,11 +3568,11 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
           if (giveWeapon === true) {
             saveChar({ ownedWeapons: [...(myChar.ownedWeapons || []), "legend_blade"] });
             sfx.levelUp();
-            toast("🏆✨ ของหายาก! ได้รับดาบในตำนาน — ไปสวมใส่ได้ที่ร้านค้า");
+            toast(RT("m.dropBlade"));
           } else if (giveWeapon === false) {
             saveChar({ ownedArmors: [...(myChar.ownedArmors || []), "plate"] });
             sfx.levelUp();
-            toast("🏆✨ ของหายาก! ได้รับเกราะเพลทในตำนาน — ไปสวมใส่ได้ที่ร้านค้า");
+            toast(RT("m.dropPlate"));
           }
           // giveWeapon === null แปลว่ามีครบทั้งสองชิ้นแล้ว ไม่ต้องทำอะไรต่อ
         }
@@ -3702,7 +3682,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     // คูลดาวน์โจมตีธรรมดา (กันกดค้าง/กดรัวจนดาเมจเกินจริง)
     if (Date.now() < attackReadyAt) return;
     const target = nearestTargets(1, RANGED_BASIC[cls] || 1.3)[0] || null;
-    if (!target) { toast("ไม่มีเป้าหมายอยู่ใกล้"); sfx.deny(); return; }
+    if (!target) { toast(RT("m.noTarget")); sfx.deny(); return; }
     attackReadyAt = Date.now() + (cls === "rogue" ? 340 : 460) / (1 + gearStats.atkSpeed / 100) / pChillMul();
     gainMp(2); lastCombatAt = Date.now();
     faceTarget(target);
@@ -3712,18 +3692,18 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     playHeroAttackAnim();
     if (cls === "archer") {
       playAttackLunge();
-      fireArrow(from, to, () => safeApply(target, dmg, "ยิง!"));
+      fireArrow(from, to, () => safeApply(target, dmg, RT("m.hit.shoot")));
     } else if (cls === "mage") {
       const mp = myIsoPos();
       magicCircle(mp.x, mp.y, 0xa78bfa);
-      fireMagic(from, to, { color: 0xc4b5fd, size: 7 }, () => safeApply(target, dmg, "เวท!"));
+      fireMagic(from, to, { color: 0xc4b5fd, size: 7 }, () => safeApply(target, dmg, RT("m.hit.spell")));
     } else if (cls === "rogue") {
       swordSwing(cx, cy, { radius: 34, start: -70, sweep: 140, flip, color: 0xfca5a5, dur: 150, width: 7 });
       scene.time.delayedCall(110, () => swordSwing(cx, cy, { radius: 34, start: 70, sweep: -140, flip, color: 0xfca5a5, dur: 150, width: 7 }));
-      scene.time.delayedCall(60, () => safeApply(target, dmg, "ฟัน!"));
+      scene.time.delayedCall(60, () => safeApply(target, dmg, RT("m.hit.slash")));
     } else {
       swordSwing(cx, cy, { radius: 48, start: -95, sweep: 190, flip, color: 0xfff3b0, dur: 240, width: 10 });
-      scene.time.delayedCall(120, () => safeApply(target, dmg, "ฟัน!"));
+      scene.time.delayedCall(120, () => safeApply(target, dmg, RT("m.hit.slash")));
     }
   }
   // ---------- ตัวช่วยทักษะ ----------
@@ -3766,7 +3746,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     atkBuff = { mul: 1 + mulBonus, until: Date.now() + ms };
     if (buffRing) buffRing.destroy();
     buffRing = scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
-    toast(`⚡ พลังโจมตี +${Math.round(mulBonus * 100)}% นาน ${Math.round(ms / 1000)} วินาที`);
+    toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }));
   }
   function smokePuff(x, y) {
     for (let i = 0; i < 9; i++) {
@@ -3790,17 +3770,17 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const def = skillList()[idx];
     if (!def) return;
     const lv = skillLevel(def);
-    if (lv <= 0) { toast(`🔒 ${def.name}: ยังไม่ได้เรียน (เมนู → ทักษะ)`); sfx.deny(); return; }
-    if (!echo && Date.now() < (skillCdMap[def.id] || 0)) { toast("ทักษะยังไม่พร้อมใช้งาน"); sfx.deny(); return; }
+    if (lv <= 0) { toast(RT("m.skillLocked", { p1: def.name })); sfx.deny(); return; }
+    if (!echo && Date.now() < (skillCdMap[def.id] || 0)) { toast(RT("m.skillCooldown")); sfx.deny(); return; }
     const yantSkill = P.yantSkillAggregate(skillYantIds(def), def.kind);
     const mpCost = Math.max(1, Math.round(skillMp(def, lv) * yantSkill.mp));
-    if (!echo && myChar.mp < mpCost) { toast(`💙 ${manaCfg().name} ไม่พอ (ต้องใช้ ${mpCost})`); sfx.deny(); return; }
+    if (!echo && myChar.mp < mpCost) { toast(RT("m.noMana", { p1: manaCfg().name, mpCost })); sfx.deny(); return; }
     const mult = skillMult(def, lv), baseDmg = playerPower(), wAff = P.weaponAffinity(myChar.gear && myChar.gear.eq && myChar.gear.eq.weapon && myChar.gear.eq.weapon.base, def.kind);
     const dmgOf = (k) => Math.round(baseDmg * mult * yantSkill.dmg * wAff * (echo ? yantSkill.echo : 1) * (k || 1));
     const label = `${def.icon} ${def.name}!`;
     const from = chestPos();
     const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skillCast(); };
-    const noTarget = () => { if (echo) return; toast("ไม่มีเป้าหมายอยู่ใกล้"); sfx.deny(); };
+    const noTarget = () => { if (echo) return; toast(RT("m.noTarget")); sfx.deny(); };
     const mp = myIsoPos();
     // สกิลนี้มีธาตุ/โอกาสเลือดออก: ครอบ safeApply ให้ทุกฮิตของสกิลพกบริบทไปด้วย
     const sctx = SKILL_CTX[def.id] || {};
@@ -3816,7 +3796,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         try {
           const gp = targetGridPos(t);
           const o = targetsWithin(gp.x, gp.y, 2.4).find((x) => !(x.type === t.type && x.ref === t.ref));
-          if (o) { const a = toIso(gp.x, gp.y), b = targetIsoPos(o); trailDot(a.x, a.y, 0x93c5fd, 10); trailDot(b.x, b.y, 0x93c5fd, 10); safeApply(o, Math.max(1, Math.round(d * yantSkill.chain)), "🔗 สะท้อน!"); }
+          if (o) { const a = toIso(gp.x, gp.y), b = targetIsoPos(o); trailDot(a.x, a.y, 0x93c5fd, 10); trailDot(b.x, b.y, 0x93c5fd, 10); safeApply(o, Math.max(1, Math.round(d * yantSkill.chain)), RT("m.chainEcho")); }
         } catch (e) { /* ข้าม */ } finally { inChain = false; }
       }
     };
@@ -3965,7 +3945,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
             if (ratio < 0.35) k = 1.8;
             shakeCam(240, 0.01);
           }
-          scene.time.delayedCall(60, () => safeApply(t, dmgOf(k), k > 1 ? "💀 ปลิดชีพ!" : label));
+          scene.time.delayedCall(60, () => safeApply(t, dmgOf(k), k > 1 ? RT("m.execute") : label));
           scene.time.delayedCall(320, () => { for (let i = 0; i < 4; i++) scene.time.delayedCall(i * 30, ghostTrail); dashTo(origX, origY, 220); });
         });
         break;
@@ -3999,19 +3979,19 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const fq = myChar.gear.flasks;
     if (fq.life.ch >= P.FLASK_DEFS.life.cost) {
       const capF = effMaxHp();
-      if (myChar.hp >= capF) { toast("HP เต็มอยู่แล้ว"); sfx.deny(); return; }
+      if (myChar.hp >= capF) { toast(RT("m.hpFull")); sfx.deny(); return; }
       P.flaskUse(fq, "life");
       const healF = Math.max(30, Math.round(capF * P.FLASK_DEFS.life.heal));
-      saveChar({ hp: Math.min(capF, myChar.hp + healF), gear: myChar.gear }); sfx.potion(); toast(`🧪 ขวดเลือด +${healF} HP`);
+      saveChar({ hp: Math.min(capF, myChar.hp + healF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskLife", { healF }));
       return;
     }
-    if (myChar.potions <= 0) { toast("ไม่มียาฟื้นฟู/ขวดเลือดหมด (ฆ่ามอนสเตอร์เพื่อชาร์จ)"); sfx.deny(); return; }
+    if (myChar.potions <= 0) { toast(RT("m.noPotion")); sfx.deny(); return; }
     const cap = effMaxHp();
-    if (myChar.hp >= cap) { toast("HP เต็มอยู่แล้ว"); sfx.deny(); return; }
+    if (myChar.hp >= cap) { toast(RT("m.hpFull")); sfx.deny(); return; }
     const heal = Math.max(30, Math.round(cap * 0.35));
     saveChar({ hp: Math.min(cap, myChar.hp + heal), potions: myChar.potions - 1 });
     sfx.potion();
-    toast(`🧪 ใช้ยาฟื้นฟู +${heal} HP`);
+    toast(RT("m.potionUsed", { heal }));
   }
 
   function useManaPotion() {
@@ -4019,19 +3999,19 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const fqm = myChar.gear.flasks;
     if (fqm.mana.ch >= P.FLASK_DEFS.mana.cost) {
       const capM = effMaxMp();
-      if (myChar.mp >= capM) { toast(`${manaCfg().name} เต็มอยู่แล้ว`); sfx.deny(); return; }
+      if (myChar.mp >= capM) { toast(RT("m.resFull", { p1: manaCfg().name })); sfx.deny(); return; }
       P.flaskUse(fqm, "mana");
       const gainF = Math.max(25, Math.round(capM * P.FLASK_DEFS.mana.heal));
-      saveChar({ mp: Math.min(capM, myChar.mp + gainF), gear: myChar.gear }); sfx.potion(); toast(`💙 ขวดมานา +${gainF}`);
+      saveChar({ mp: Math.min(capM, myChar.mp + gainF), gear: myChar.gear }); sfx.potion(); toast(RT("m.flaskMana", { gainF }));
       return;
     }
-    if ((myChar.mpotions || 0) <= 0) { toast("ไม่มียามานา/ขวดมานาหมด"); sfx.deny(); return; }
+    if ((myChar.mpotions || 0) <= 0) { toast(RT("m.noManaPotion")); sfx.deny(); return; }
     const cap = effMaxMp();
-    if (myChar.mp >= cap) { toast(`${manaCfg().name} เต็มอยู่แล้ว`); sfx.deny(); return; }
+    if (myChar.mp >= cap) { toast(RT("m.resFull", { p1: manaCfg().name })); sfx.deny(); return; }
     const gain = Math.max(25, Math.round(cap * 0.4));
     saveChar({ mp: Math.min(cap, myChar.mp + gain), mpotions: myChar.mpotions - 1 });
     sfx.potion();
-    toast(`💙 ใช้ยามานา +${gain}`);
+    toast(RT("m.manaPotionUsed", { gain }));
   }
   let lastPromptZone = null;
   function checkNearbyPrompts() {
@@ -4039,7 +4019,6 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     let zone = null;
     if (near(SHOP_POS)) zone = "shop";
     else if (near(QUEST_GIVER)) zone = "quest";
-    if (zone && zone !== lastPromptZone) toast(zone === "shop" ? "กด 📋 เมนู → 🛒 ร้านค้า เพื่อซื้อของ" : "กด 📋 เมนู → 📜 เควส เพื่อดูภารกิจ");
     lastPromptZone = zone;
   }
 
@@ -4076,7 +4055,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     scene.tweens.add({ targets: c, scale: 2.6, y: y - 7, alpha: 0, duration: 420, onComplete: () => c.destroy() });
   }
   function update() {
-    if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update วิ่งแล้ว (เกมเริ่ม)"); }
+    if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update running"); }
     // ---- เดิน 8 ทิศ แบบเร่ง/ผ่อนความเร็ว (ไม่กระชากตอนออกตัว/หยุด) ----
     let ix = 0, iy = 0;
     if (!controlsLocked() && (cursors.left.isDown || keys.A.isDown)) ix -= 1;
@@ -4150,7 +4129,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       let moving = false;
       const alerted = nowMs < (m.alertUntil || 0) && dP < aggro * 2; // เพื่อนในฝูงโดนกวน → ตามมาช่วยจากไกลขึ้น
       if (m.boss && !m.enraged && P.bossPhase(m.hp, m.maxHp) === 2) { // บอสครึ่งหลัง: โกรธเกรี้ยว เร็วขึ้น โจมตีถี่ขึ้น
-        m.enraged = true; toast(`🔥 ${(m.title || "บอส").replace("👑 ", "")} โกรธเกรี้ยว!`); shakeCam(260, 0.012);
+        m.enraged = true; toast(RT("m.enraged", { p1: (m.title || RT("m.boss")).replace("👑 ", "") })); shakeCam(260, 0.012);
         if (m.ring) m.ring.setFillStyle(0xef4444, 0.3).setStrokeStyle(2, 0xef4444, 0.95);
       }
       if (!m.fleeUntil && P.shouldFlee(m.kind, m.hp, m.maxHp, !!m.boss, m.fled)) { m.fled = true; m.fleeUntil = nowMs + 2600; const pf = toIso(m.x, m.y); floatDamage(pf.x, pf.y - 30, "💨", "#e5e7eb", false); }
@@ -4226,7 +4205,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (uiReady && currentArea.id === "world") {
       const nf = P.isNightHour(gameHour);
       if (lastNightFlag === null) lastNightFlag = nf;
-      else if (nf !== lastNightFlag) { lastNightFlag = nf; toast(nf ? "🌙 ค่ำแล้ว — มอนสเตอร์ในโลกเปิดดุขึ้น แต่ได้ XP +25%" : "☀️ เช้าแล้ว — มอนสเตอร์สงบลง"); }
+      else if (nf !== lastNightFlag) { lastNightFlag = nf; toast(nf ? RT("m.night") : RT("m.day")); }
     }
     updateWeather(nowMs);
     updateMusic();
@@ -4315,9 +4294,9 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
 
   // ---------- บันทึกระบบ/แชทซ้ายล่าง ----------
   function logColor(m) {
-    if (/💀|⚠️|ไม่พอ|ถูกโค่น|-\d+ HP/.test(m)) return "#fca5a5";
+    if (/💀|⚠️|ไม่พอ|ถูกโค่น|not enough|defeated|-\d+ HP/.test(m)) return "#fca5a5";
     if (/💰|✨|XP|🎁|🏆|📜|🎉|✦/.test(m)) return "#fde68a";
-    if (/🧪|💚|ฟื้น|🍖|🍲|🥖|🍺|😴/.test(m)) return "#86efac";
+    if (/🧪|💚|ฟื้น|🍖|🍲|🥖|🍺|😴|restor|recover/.test(m)) return "#86efac";
     if (/🏰|🌳|🏠|💎|🕳️|🚪/.test(m)) return "#93c5fd";
     return "#e5e7eb";
   }
@@ -4341,7 +4320,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (!uiReady) return;
     pushLog(msg);
     const important = /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
-    const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️/.test(msg);
+    const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️|not |need|must|no /i.test(msg);
     if (!important && !isErr) return;
     uiToastText.setText(msg).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1);
     scene.tweens.killTweensOf(uiToastText);
@@ -4401,8 +4380,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (bioZ === "abyss") return "🌑 " + C.biome.abyss;
     if (Math.hypot(myX - 5, myY - 18) < 9) return "🏘️ " + C.place.village;
     if (Math.hypot(myX - (POND.x0 + 2), myY - (POND.y0 + 1.5)) < 5) return "💧 " + C.place.pond;
-    if (Math.hypot(myX - CASTLE_ANCHOR.x, myY - CASTLE_ANCHOR.y) < 6) return "🏰 ปราสาทร้าง";
-    return "🌲 ทุ่งป่ากว้าง";
+    if (Math.hypot(myX - CASTLE_ANCHOR.x, myY - CASTLE_ANCHOR.y) < 6) return RT("m.zone.ruinedKeep");
+    return RT("m.zone.wilds");
   }
   // แปลงพิกัดกริดเป็นพิกเซลบนมินิแมป (รองรับโหมดแผนที่ใหญ่)
   function miniTransform() {
@@ -4434,8 +4413,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     interactables.forEach((it) => {
       if (it.area !== currentArea.id || (it.disabled && it.disabled())) return;
       const x = px(it.x), y = py(it.y); if (!inside(x, y)) return;
-      const isChest = it.label.includes("หีบ");
-      g.fillStyle(isChest ? 0xb45309 : it.label.startsWith("คุย") ? 0x34d399 : 0xfb923c, 1);
+      const isChest = it.k === "chest";
+      g.fillStyle(isChest ? 0xb45309 : it.k === "talk" ? 0x34d399 : 0xfb923c, 1);
       g.fillRect(x - 2.5 * T.s, y - 2.5 * T.s, 5 * T.s, 5 * T.s);
     });
     if (currentArea.id === "world") {
@@ -4480,10 +4459,10 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     if (!t) return null;
     if (t.type === "monster") {
       const m = t.ref, cfg = MONSTER_TYPES[m.kind];
-      return { name: m.boss ? m.title : cfg.name, sub: `${cfg.killIcon} ระดับ ${m.tier + 1}${m.dungeon ? " • ดันเจี้ยน" : ""}${nowStunned(m) ? " • 💫 มึน" : ""}`, hp: m.hp, max: m.maxHp, color: m.boss ? 0xfacc15 : TIER_COLORS[m.tier], boss: !!m.boss };
+      return { name: m.boss ? m.title : cfg.name, sub: RT("m.monSub", { p1: cfg.killIcon, p2: m.tier + 1, p3: m.dungeon ? RT("m.dungeonTag") : "", p4: nowStunned(m) ? RT("m.stunTag") : "" }), hp: m.hp, max: m.maxHp, color: m.boss ? 0xfacc15 : TIER_COLORS[m.tier], boss: !!m.boss };
     }
     if (t.type === "boss") return { name: "👑 " + C.boss.d3, sub: C.ui.bossSub, hp: bossState.hp, max: bossState.maxHp, color: 0xa855f7, boss: true };
-    return { name: "🎯 หุ่นซ้อม", sub: `ดาเมจรวม ${t.ref.total}`, hp: 1, max: 1, color: 0x9ca3af, boss: false };
+    return { name: RT("m.dummy.name"), sub: RT("m.dummy.sub", { p1: t.ref.total }), hp: 1, max: 1, color: 0x9ca3af, boss: false };
   }
   function updateTargetFrame() {
     const info = currentTargetInfo();
@@ -4583,11 +4562,11 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     hud.bigDim.on("pointerdown", () => toggleBigMap(false));
     uiClockText = sc.add.text(0, 0, "", { fontSize: "11px", color: "#f1e2bd", stroke: "#000000", strokeThickness: 3 }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(D + 1);
     uiMusicBtn = sc.add.text(0, 0, "🎵", { fontSize: "15px" }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true }).setAlpha(musicOn ? 1 : 0.35);
-    uiMusicBtn.on("pointerdown", () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? "🎵 เปิดเพลงประกอบ" : "🎵 ปิดเพลงประกอบ"); });
+    uiMusicBtn.on("pointerdown", () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); });
     uiSfxBtn = sc.add.text(0, 0, "🔊", { fontSize: "15px" }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true }).setAlpha(sfxOn ? 1 : 0.35);
-    uiSfxBtn.on("pointerdown", () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? "🔊 เปิดเสียงเอฟเฟกต์/สภาพอากาศ" : "🔊 ปิดเสียงเอฟเฟกต์/สภาพอากาศ"); });
+    uiSfxBtn.on("pointerdown", () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); });
     uiBuffText = { setText() {} };
-    hud.questHead = sc.add.text(0, 0, "📜 ภารกิจ", { fontSize: "12px", color: "#ffe9a8", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true });
+    hud.questHead = sc.add.text(0, 0, RT("m.hud.quests"), { fontSize: "12px", color: "#ffe9a8", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 1).setInteractive({ useHandCursor: true });
     hud.questHead.on("pointerdown", () => { sfx.open(); openQuestUI(); });
     hud.questLines = Array.from({ length: 4 }, () => sc.add.text(0, 0, "", { fontSize: "10px", color: "#e5e7eb", stroke: "#000000", strokeThickness: 3, align: "right" }).setOrigin(1, 0).setScrollFactor(0).setDepth(D + 1));
     hotbarSlots = {};
@@ -4596,8 +4575,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       .forEach(([k, ic, kl, fn]) => { hotbarSlots[k] = makeSlot(sc, k, ic, kl, fn); });
     hud.goldText = sc.add.text(0, 0, "", { fontSize: "12px", color: "#fde68a", fontStyle: "bold", stroke: "#000000", strokeThickness: 3 }).setOrigin(1, 1).setScrollFactor(0).setDepth(D + 1);
     hud.tip = sc.add.text(0, 0, "", { fontSize: "11px", color: "#ffffff", backgroundColor: "#000000dd", padding: { x: 6, y: 3 } }).setOrigin(0.5, 1).setScrollFactor(0).setDepth(D + 40).setVisible(false);
-    hud.micro = [["🎒", "B", "กระเป๋า", () => openInventoryUI()], ["🌟", "K", "ทักษะ", () => openSkillsUI()], ["📜", "L", "เควส", () => openQuestUI()],
-      ["🎭", "C", "ตัวละคร/อาชีพ", () => openAppearanceUI()], ["🛒", "P", "ร้านค้า", () => openShopUI()], ["☰", "Esc", "เมนูทั้งหมด", () => openMenuUI()]].map(([ic, kl, tip, fn]) => {
+    hud.micro = [["🎒", "B", RT("m.hud.bag"), () => openInventoryUI()], ["🌟", "K", RT("m.hud.skills"), () => openSkillsUI()], ["📜", "L", RT("m.questLabel"), () => openQuestUI()],
+      ["🎭", "C", RT("m.hud.char"), () => openAppearanceUI()], ["🛒", "P", RT("m.shopLabel"), () => openShopUI()], ["☰", "Esc", RT("m.hud.menu"), () => openMenuUI()]].map(([ic, kl, tip, fn]) => {
       const bg = sc.add.graphics().setScrollFactor(0).setDepth(D);
       const it = sc.add.text(0, 0, ic, { fontSize: "16px" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 1);
       const kt = sc.add.text(0, 0, kl, { fontSize: "8px", color: "#e8c874", stroke: "#000000", strokeThickness: 2 }).setOrigin(1, 1).setScrollFactor(0).setDepth(D + 2);
@@ -4628,15 +4607,13 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     uiPanelDim.on("pointerdown", () => closePanelUI());
     uiPanelBg = sc.add.graphics().setScrollFactor(0).setDepth(D + 11);
     uiPanelTitle = sc.add.text(0, 0, "", { fontSize: "15px", color: "#ffe9a8", fontStyle: "bold" }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(D + 12);
-    uiPanelClose = makeTextButton(sc, "ปิด", () => closePanelUI());
+    uiPanelClose = makeTextButton(sc, RT("m.close"), () => closePanelUI());
     [uiPanelDim, uiPanelBg, uiPanelTitle, uiPanelClose.bg, uiPanelClose.text, uiPanelClose.hit].forEach((o) => o.setVisible(false));
 
     hud.miniArea = "world";
     layoutUI(sc);
     sc.scale.on("resize", () => layoutUI(sc));
     uiReady = true;
-    pushLog("ยินดีต้อนรับ! เดิน: ลูกศร/WASD • โจมตี: Space • ทักษะ: 1-4 • ขวดเลือด/ยา: Q • ขวดมานา/ยา: R • กลิ้งหลบ: Shift • ไอเทม: I • โต้ตอบ: F");
-    pushLog("ทางลัด: B กระเป๋า • K ทักษะ • L เควส • C ตัวละคร • P ร้านค้า • M แผนที่ • Esc ปิดหน้าต่าง");
     renderHud(); renderBossBar(); renderLog();
   }
 
@@ -4825,21 +4802,21 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     let box = document.getElementById("hud-more");
     if (!box) {
       const st = document.createElement("style");
-      st.textContent = `#hud-more{position:fixed;z-index:99990}
+      st.textContent = `#hud-more{position:fixed;z-index:45}
       #hud-more-btn{width:30px;height:30px;padding:0;border-radius:7px;border:2px solid #8a6a2f;background:#1c1206f2;color:#e8c874;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
       #hud-more-btn:hover,#hud-more.open #hud-more-btn{border-color:#e8c874;background:#2a1d10}
       #hud-more-pop{display:none;position:absolute;right:0;bottom:calc(100% + 8px);width:214px;flex-wrap:wrap;gap:4px;padding:8px;background:#150d05f2;border:2px solid #8a6a2f;border-radius:10px;box-shadow:0 6px 18px #000a}
       #hud-more.open #hud-more-pop{display:flex}
       #hud-more-pop #view-btns{position:static!important;display:contents!important}
       #hud-more-pop #view-btns button[data-v]{display:none!important}
-      #hud-view{position:fixed;z-index:99990;display:flex;align-items:center;height:30px;border:2px solid #8a6a2f;border-radius:8px;overflow:hidden;background:#1c1206f2}
+      #hud-view{position:fixed;z-index:45;display:flex;align-items:center;height:30px;border:2px solid #8a6a2f;border-radius:8px;overflow:hidden;background:#1c1206f2}
       #hud-view span{padding:0 6px 0 7px;font-size:13px;line-height:1;opacity:.9}
       #hud-view button{width:28px;height:100%;border:0;border-left:1px solid #8a6a2f;background:transparent;color:#d9c79a;font:700 13px/1 system-ui,sans-serif;cursor:pointer;padding:0}
       #hud-view button.on{background:#8a6a24;color:#fff}#hud-view button:hover{color:#fff}
       #hud-more-pop>button,#hud-more-pop #view-btns button{position:static!important;left:auto!important;bottom:auto!important;top:auto!important;margin:0!important;width:38px!important;height:38px!important;opacity:.95}`;
       document.head.appendChild(st);
       box = document.createElement("div"); box.id = "hud-more";
-      const btn = document.createElement("button"); btn.id = "hud-more-btn"; btn.textContent = "⋯"; btn.title = "ไอเทม · ยันต์วิชา · เส้นทางวิชา · ม้วนแผนที่ · สำนัก · มุมมอง";
+      const btn = document.createElement("button"); btn.id = "hud-more-btn"; btn.textContent = "⋯"; btn.title = RT("m.moreTitle");
       const pop = document.createElement("div"); pop.id = "hud-more-pop";
       btn.onclick = (e) => { e.stopPropagation(); box.classList.toggle("open"); sfx.open(); };
       pop.addEventListener("click", () => setTimeout(() => box.classList.remove("open"), 60));
@@ -4847,9 +4824,9 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       box.append(btn, pop); document.body.appendChild(box);
     }
     if (!document.getElementById("hud-view")) {
-      const vb = document.createElement("div"); vb.id = "hud-view"; vb.title = "มุมมองกล้อง (กด V สลับ)";
+      const vb = document.createElement("div"); vb.id = "hud-view"; vb.title = RT("m.viewTitle");
       const eye = document.createElement("span"); eye.textContent = "👁"; vb.appendChild(eye);
-      [[1, "มุมมอง 1 · ใกล้ตัว (V)"], [3, "มุมมอง 3 · ไกล เห็นภาพรวม (V)"]].forEach(([m, tip]) => {
+      [[1, RT("m.view1")], [3, RT("m.view3")]].forEach(([m, tip]) => {
         const b = document.createElement("button"); b.textContent = String(m); b.title = tip; b.dataset.v = m; b.classList.toggle("on", viewMode === m);
         b.onclick = () => { sfx.open(); setViewMode(m); }; vb.appendChild(b);
       });
@@ -4914,7 +4891,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       hud.lastBuffDraw = nowMs;
       const items = [];
       Object.keys(BUFF_DEFS).forEach((id) => { if (buffActive(id)) items.push({ icon: BUFF_DEFS[id].icon, ms: (myChar.buffs[id] || 0) - Date.now(), tip: `${BUFF_DEFS[id].icon} ${BUFF_DEFS[id].name}: ${BUFF_DEFS[id].desc}` }); });
-      if (Date.now() < atkBuff.until) items.push({ icon: "⚡", ms: atkBuff.until - Date.now(), tip: `⚡ พลังโจมตี +${Math.round((atkBuff.mul - 1) * 100)}% (จากทักษะ)` });
+      if (Date.now() < atkBuff.until) items.push({ icon: "⚡", ms: atkBuff.until - Date.now(), tip: RT("m.buff.atk", { p1: Math.round((atkBuff.mul - 1) * 100) }) });
       hud.buffInfo = items.map((b) => b.tip);
       const bs = hud.buffSize, U = hud.U;
       hud.buffIcons.forEach((b, i) => {
@@ -4924,7 +4901,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
         const cx = hud.pad + bs / 2 + i * (bs + 4 * U), cy = hud.buffY + bs / 2;
         b.bg.fillStyle(0x1c1206, 0.95); b.bg.lineStyle(2, 0xe8c874, 1); b.bg.fillRoundedRect(cx - bs / 2, cy - bs / 2, bs, bs, 6); b.bg.strokeRoundedRect(cx - bs / 2, cy - bs / 2, bs, bs, 6);
         b.ic.setPosition(cx, cy - 2).setText(it.icon).setFontSize(Math.round(16 * U));
-        b.tm.setPosition(cx, cy + bs / 2 + 9 * U).setText(it.ms >= 60000 ? Math.ceil(it.ms / 60000) + "น." : Math.ceil(it.ms / 1000) + "ว").setFontSize(Math.round(8 * U));
+        b.tm.setPosition(cx, cy + bs / 2 + 9 * U).setText(it.ms >= 60000 ? Math.ceil(it.ms / 60000) + RT("m.min") : Math.ceil(it.ms / 1000) + RT("m.sec")).setFontSize(Math.round(8 * U));
         b.hit.setPosition(cx, cy).setSize(bs, bs);
       });
     }
@@ -4937,8 +4914,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       });
       const bs = bountyState();
       const open = bountiesForDay(bs.day).find((b) => !bs.claimed.includes(b.i));
-      if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ t: `📋 ล่า ${MONSTER_TYPES[open.kind].name} ${pr}/${open.n}`, c: pr >= open.n ? "#86efac" : "#93c5fd" }); }
-      if (!lines.length) lines.push({ t: "🌟 ทำเควสครบแล้ว!", c: "#fde68a" });
+      if (open) { const pr = Math.min(open.n, bs.prog[open.i] || 0); lines.push({ t: RT("m.hud.hunt", { p1: MONSTER_TYPES[open.kind].name, pr, p3: open.n }), c: pr >= open.n ? "#86efac" : "#93c5fd" }); }
+      if (!lines.length) lines.push({ t: RT("m.hud.allQuests"), c: "#fde68a" });
       hud.questLines.forEach((t, i) => { const L = lines[i]; t.setText(L ? L.t : "").setColor(L ? L.c : "#ffffff"); });
     }
   }
@@ -4949,6 +4926,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     uiPanelDim.setVisible(false); uiPanelBg.setVisible(false); uiPanelTitle.setVisible(false);
     uiPanelClose.bg.setVisible(false); uiPanelClose.text.setVisible(false); uiPanelClose.hit.setVisible(false);
     clearPanelContent();
+    flushSave();
   }
   function openPanelBase(title, wantedH) {
     clearPanelContent();
@@ -4980,28 +4958,28 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const label = scene.add.text(px - panelW / 2 + 16, y, `${item.icon} ${item.name} (${stat})`, { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     let btnLabel, primary = false, onTap = () => {};
     if (!owned && item.dropOnly) {
-      btnLabel = "บอสดรอปเท่านั้น";
+      btnLabel = RT("m.shop.bossOnly");
     } else if (!owned) {
       btnLabel = `${item.price}💰`;
       onTap = () => {
         if ((kind === "weapon" ? (myChar.ownedWeapons || []) : (myChar.ownedArmors || [])).includes(item.id)) return; // กันกดซ้ำ
-        if (myChar.gold < item.price) { toast("ทองไม่พอ"); sfx.deny(); return; }
+        if (myChar.gold < item.price) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
         const patch = { gold: myChar.gold - item.price };
         if (kind === "weapon") { patch.ownedWeapons = [...(myChar.ownedWeapons || []), item.id]; patch.weaponId = item.id; }
         else { patch.ownedArmors = [...(myChar.ownedArmors || []), item.id]; patch.armorId = item.id; }
         saveChar(patch);
         sfx.buy();
-        toast(`ซื้อ${kind === "weapon" ? "อาวุธ" : "เกราะ"}สำเร็จ: ${item.name}`);
+        toast(RT("m.shop.bought", { p1: kind === "weapon" ? RT("m.shop.weapon") : RT("m.shop.armor"), p2: item.name }));
         openShopUI();
       };
     } else if (isEquipped) {
-      btnLabel = "สวมอยู่"; primary = true;
+      btnLabel = RT("m.shop.worn"); primary = true;
     } else {
-      btnLabel = "สวมใส่";
+      btnLabel = RT("m.shop.equip");
       onTap = () => {
         saveChar(kind === "weapon" ? { weaponId: item.id } : { armorId: item.id });
         sfx.open();
-        toast(`สวมใส่ ${item.name} แล้ว`);
+        toast(RT("m.shop.equipped", { p1: item.name }));
         openShopUI();
       };
     }
@@ -5013,37 +4991,37 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   }
 
   function openShopUI() {
-    const { px, py, panelW, panelH } = openPanelBase("🛒 ร้านค้า", 495);
+    const { px, py, panelW, panelH } = openPanelBase(RT("m.shop.title"), 495);
     let y = py - panelH / 2 + 46;
-    shopSectionLabel(px, panelW, y, "ยา"); y += 18;
-    const potionLabel = scene.add.text(px - panelW / 2 + 16, y, "🧪 ยาฟื้นฟู HP (+35% ของเลือดสูงสุด)", { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
+    shopSectionLabel(px, panelW, y, RT("m.shop.potions")); y += 18;
+    const potionLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.hpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     const buyBtn = makeTextButton(scene, "10💰", () => {
-      if (myChar.gold < 10) { toast("ทองไม่พอ"); sfx.deny(); return; }
+      if (myChar.gold < 10) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
       saveChar({ gold: myChar.gold - 10, potions: myChar.potions + 1 });
       sfx.buy();
-      toast("ซื้อยาฟื้นฟูสำเร็จ");
+      toast(RT("m.shop.hpBought"));
       openShopUI();
     }, { primary: true });
     drawButton(buyBtn, px + panelW / 2 - 46, y, 78, 24);
     uiPanelContentObjs.push(potionLabel, buyBtn.bg, buyBtn.text, buyBtn.hit);
     y += 30;
-    const mLabel = scene.add.text(px - panelW / 2 + 16, y, "💙 ยามานา (+40% ของมานาสูงสุด)", { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
+    const mLabel = scene.add.text(px - panelW / 2 + 16, y, RT("m.shop.mpPotion"), { fontSize: "11px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
     const mBuy = makeTextButton(scene, "12💰", () => {
-      if (myChar.gold < 12) { toast("ทองไม่พอ"); sfx.deny(); return; }
+      if (myChar.gold < 12) { toast(RT("m.shop.noGold")); sfx.deny(); return; }
       saveChar({ gold: myChar.gold - 12, mpotions: (myChar.mpotions || 0) + 1 });
-      sfx.buy(); toast("ซื้อยามานาสำเร็จ"); openShopUI();
+      sfx.buy(); toast(RT("m.shop.mpBought")); openShopUI();
     }, { primary: true });
     drawButton(mBuy, px + panelW / 2 - 46, y, 78, 24);
     uiPanelContentObjs.push(mLabel, mBuy.bg, mBuy.text, mBuy.hit);
     y += 32;
 
-    shopSectionLabel(px, panelW, y, "อาวุธ"); y += 18;
+    shopSectionLabel(px, panelW, y, RT("m.shop.weapon")); y += 18;
     Object.values(WEAPONS).filter((w) => w.price > 0 || w.dropOnly || (w.craft && (myChar.ownedWeapons || []).includes(w.id))).forEach((w) => { shopItemRow(px, panelW, y, "weapon", w); y += 30; });
 
-    shopSectionLabel(px, panelW, y, "เกราะ"); y += 18;
+    shopSectionLabel(px, panelW, y, RT("m.shop.armor")); y += 18;
     Object.values(ARMORS).filter((a) => a.price > 0 || a.dropOnly || (a.craft && (myChar.ownedArmors || []).includes(a.id))).forEach((a) => { shopItemRow(px, panelW, y, "armor", a); y += 30; });
 
-    const goldLine = scene.add.text(px, y + 4, `ทองของคุณ: ${myChar.gold}`, { fontSize: "11px", color: "#b79a68" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
+    const goldLine = scene.add.text(px, y + 4, RT("m.shop.gold", { p1: myChar.gold }), { fontSize: "11px", color: "#b79a68" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
     uiPanelContentObjs.push(goldLine);
   }
 
@@ -5066,7 +5044,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     const descText = (q) => `${q.desc}  (${q.progress(myChar)}/${q.need})`;
     const descHeights = slice.map((q) => { const t = scene.add.text(-999, -999, descText(q), descStyle); const hh = t.height; t.destroy(); return hh; });
     const rowHs = descHeights.map((hh) => Math.max(56, 32 + hh + 14));
-    const { px, py, panelW, panelH } = openPanelBase(`${onJournalPage ? "📖 เรื่องราว" : "📜 สายเควสผู้กล้า"} (${page + 1}/${pages})`, 150 + rowHs.reduce((a, b) => a + b, 0) + journal.length * 58);
+    const { px, py, panelW, panelH } = openPanelBase(`${onJournalPage ? RT("m.quest.story") : RT("m.quest.chain")} (${page + 1}/${pages})`, 150 + rowHs.reduce((a, b) => a + b, 0) + journal.length * 58);
     let y = py - panelH / 2 + 46;
     slice.forEach((q, i) => {
       const rowH = rowHs[i];
@@ -5076,14 +5054,14 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const prog = q.progress(myChar);
       const title = scene.add.text(px - panelW / 2 + 16, y, `${idx + 1}. ${q.title}`, { fontSize: "12px", color: claimed ? "#4ade80" : "#f1e2bd", fontStyle: "bold" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
       const desc = scene.add.text(px - panelW / 2 + 16, y + 9, descText(q), descStyle).setOrigin(0, 0).setScrollFactor(0).setDepth(300001);
-      const rewardTxt = scene.add.text(px - panelW / 2 + 16, y + 9 + descHeights[i] + 8, claimed ? "รับรางวัลแล้ว ✅" : `รางวัล: ${questRewardText(q)}`, { fontSize: "10px", color: claimed ? "#4ade80" : "#8fb3d9" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
+      const rewardTxt = scene.add.text(px - panelW / 2 + 16, y + 9 + descHeights[i] + 8, claimed ? RT("m.quest.claimedTag") : RT("m.quest.reward", { p1: questRewardText(q) }), { fontSize: "10px", color: claimed ? "#4ade80" : "#8fb3d9" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
       uiPanelContentObjs.push(title, desc, rewardTxt);
       if (!claimed) {
-        const btn = makeTextButton(scene, done ? "รับรางวัล" : "ยังไม่ครบ", () => {
+        const btn = makeTextButton(scene, done ? RT("m.quest.claim") : RT("m.quest.notYet"), () => {
           if (!done || questClaimed(myChar, q.id)) return;
           saveChar({ questClaimed: [...(myChar.questClaimed || []), q.id] });
           sfx.quest();
-          gainReward(q.xp, q.gold, `📜 ทำเควส "${q.title}" สำเร็จ! ${questRewardText(q)}`);
+          gainReward(q.xp, q.gold, RT("m.quest.done", { p1: q.title, p2: questRewardText(q) }));
           openQuestUI(page);
         }, { primary: done });
         drawButton(btn, px + panelW / 2 - 50, y + 10, 84, 26);
@@ -5093,7 +5071,7 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       y += rowH;
     });
     if (!onJournalPage && page === questPages - 1 && QUEST_CHAIN.every((q) => questClaimed(myChar, q.id))) {
-      const t = scene.add.text(px, y + 4, "🌟 ผู้กล้าแห่งอาณาจักร — ทำสายเควสครบทั้งหมดแล้ว!", { fontSize: "11px", color: "#ffe9a8", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
+      const t = scene.add.text(px, y + 4, RT("m.quest.all"), { fontSize: "11px", color: "#ffe9a8", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
       uiPanelContentObjs.push(t);
     }
     journal.forEach((j) => {
@@ -5101,8 +5079,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       uiPanelContentObjs.push(t); y += 58;
     });
     const navY = py + panelH / 2 - 24;
-    if (page > 0) { const b1 = makeTextButton(scene, "◀ ก่อนหน้า", () => openQuestUI(page - 1)); drawButton(b1, px - 105, navY, 88, 30); uiPanelContentObjs.push(b1.bg, b1.text, b1.hit); }
-    if (page < pages - 1) { const b2 = makeTextButton(scene, "ถัดไป ▶", () => openQuestUI(page + 1)); drawButton(b2, px + 105, navY, 88, 30); uiPanelContentObjs.push(b2.bg, b2.text, b2.hit); }
+    if (page > 0) { const b1 = makeTextButton(scene, RT("m.prev"), () => openQuestUI(page - 1)); drawButton(b1, px - 105, navY, 88, 30); uiPanelContentObjs.push(b1.bg, b1.text, b1.hit); }
+    if (page < pages - 1) { const b2 = makeTextButton(scene, RT("m.next"), () => openQuestUI(page + 1)); drawButton(b2, px + 105, navY, 88, 30); uiPanelContentObjs.push(b2.bg, b2.text, b2.hit); }
   }
 
   // ================= ช่างตีเหล็ก: ตีบวก + คราฟต์ =================
@@ -5118,8 +5096,8 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function nearForge() { return currentArea.id === "in_smith" || (currentArea.id === "world" && Math.hypot(myX - 7, myY - 15) < 8); }
   function openForgeUI(page) {
     page = page || 0;
-    if (!nearForge()) { toast("🔨 เดินไปใกล้ร้านตีเหล็กในหมู่บ้านก่อน (อาคารทางเหนือของร้านค้า)"); sfx.deny(); return; }
-    const { px, py, panelW, panelH } = openPanelBase("⚒️ ช่างตีเหล็ก", 520);
+    if (!nearForge()) { toast(RT("m.forge.far")); sfx.deny(); return; }
+    const { px, py, panelW, panelH } = openPanelBase(RT("m.forge.title"), 520);
     const x0 = px - panelW / 2 + 14;
     let y = py - panelH / 2 + 44;
     const sec = (txt) => { const t = scene.add.text(x0, y, txt, { fontSize: "10px", color: "#e8c874", fontStyle: "bold" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001); uiPanelContentObjs.push(t); y += 18; };
@@ -5130,74 +5108,74 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       if (!can) { b.hit.disableInteractive(); b.bg.setAlpha(0.5); b.text.setAlpha(0.6); }
       uiPanelContentObjs.push(b.bg, b.text, b.hit);
     };
-    sec(`ตีบวกอุปกรณ์ที่สวมอยู่ (สูงสุด +${UPG_MAX})   ทอง ${myChar.gold}`);
-    [["weapon", WEAPONS[myChar.weaponId] || WEAPONS.wood_sword, "ATK +2", myChar.weaponId], ["armor", ARMORS[myChar.armorId] || ARMORS.cloth, "HP สูงสุด +6", myChar.armorId]].forEach(([kind, item, perTxt, id]) => {
+    sec(RT("m.forge.upgrade", { UPG_MAX, p2: myChar.gold }));
+    [["weapon", WEAPONS[myChar.weaponId] || WEAPONS.wood_sword, "ATK +2", myChar.weaponId], ["armor", ARMORS[myChar.armorId] || ARMORS.cloth, RT("m.forge.hpPer"), myChar.armorId]].forEach(([kind, item, perTxt, id]) => {
       const lv = upgLv(id);
       line(`${item.icon} ${item.name}  +${lv}`, 0, "#f1e2bd", "12px");
-      if (lv >= UPG_MAX) { line("ตีบวกสูงสุดแล้ว ✅", 16, "#4ade80"); }
+      if (lv >= UPG_MAX) { line(RT("m.forge.maxed"), 16, "#4ade80"); }
       else {
         const cost = upgCost(lv);
         line(`→ +${lv + 1} (${perTxt}):  💰${cost.gold}  ${matsText(cost.mats)}`, 16, canAfford(cost) ? "#8fb3d9" : "#9a6a6a");
-        btnAt("ตีบวก", canAfford(cost), () => {
+        btnAt(RT("m.forge.upBtn"), canAfford(cost), () => {
           if (upgLv(id) !== lv || !canAfford(cost)) return;
           saveChar({ ...paidPatch(cost), upg: { ...(myChar.upg || {}), [id]: lv + 1 } });
-          sfx.levelUp(); zoomPunch(0.03, 300); toast(`⚒️ ${item.name} +${lv + 1} สำเร็จ!`);
+          sfx.levelUp(); zoomPunch(0.03, 300); toast(RT("m.forge.upOk", { p1: item.name, p2: lv + 1 }));
           openForgeUI(page);
         }, true);
       }
       y += 48;
     });
     const CPP = 4;
-    sec("คราฟต์อุปกรณ์พิเศษ (ต้องใช้ 💎 แก่นบอส + วัตถุดิบเฉพาะ)");
+    sec(RT("m.forge.craftHead"));
     const crafts = [...Object.values(WEAPONS).filter((w) => w.craft).map((w) => ["weapon", w]), ...Object.values(ARMORS).filter((a) => a.craft).map((a) => ["armor", a])];
     const cpages = Math.ceil(crafts.length / CPP);
     crafts.slice(page * CPP, page * CPP + CPP).forEach(([kind, item]) => {
       const owned = (kind === "weapon" ? (myChar.ownedWeapons || []) : (myChar.ownedArmors || [])).includes(item.id);
       const stat = kind === "weapon" ? `ATK +${item.atk}` : `HP +${item.hp}`;
       line(`${item.icon} ${item.name}  (${stat})`, 0, "#f1e2bd", "12px");
-      if (owned) line("มีแล้ว ✅ (สวมใส่ได้ที่ร้านค้า)", 16, "#4ade80");
+      if (owned) line(RT("m.forge.owned"), 16, "#4ade80");
       else {
         line(`💰${item.craft.gold}  ${matsText(item.craft.mats)}`, 16, canAfford(item.craft) ? "#8fb3d9" : "#9a6a6a");
-        btnAt("คราฟต์", canAfford(item.craft), () => {
+        btnAt(RT("m.forge.craftBtn"), canAfford(item.craft), () => {
           if (!canAfford(item.craft) || (kind === "weapon" ? (myChar.ownedWeapons || []) : (myChar.ownedArmors || [])).includes(item.id)) return;
           const patch = { ...paidPatch(item.craft) };
           if (kind === "weapon") { patch.ownedWeapons = [...(myChar.ownedWeapons || []), item.id]; patch.weaponId = item.id; }
           else { patch.ownedArmors = [...(myChar.ownedArmors || []), item.id]; patch.armorId = item.id; }
-          saveChar(patch); sfx.buy(); zoomPunch(0.03, 300); toast(`🔨 คราฟต์ ${item.name} สำเร็จ และสวมใส่แล้ว`);
+          saveChar(patch); sfx.buy(); zoomPunch(0.03, 300); toast(RT("m.forge.craftOk", { p1: item.name }));
           openForgeUI(page);
         }, true);
       }
       y += 48;
     });
     const navY = py + panelH / 2 - 24;
-    if (page > 0) { const b1 = makeTextButton(scene, "◀ ก่อนหน้า", () => openForgeUI(page - 1)); drawButton(b1, px - 100, navY, 88, 28); uiPanelContentObjs.push(b1.bg, b1.text, b1.hit); }
-    if (page < cpages - 1) { const b2 = makeTextButton(scene, `สูตรถัดไป (${page + 1}/${cpages}) ▶`, () => openForgeUI(page + 1)); drawButton(b2, px + 80, navY, 128, 28); uiPanelContentObjs.push(b2.bg, b2.text, b2.hit); }
+    if (page > 0) { const b1 = makeTextButton(scene, RT("m.prev"), () => openForgeUI(page - 1)); drawButton(b1, px - 100, navY, 88, 28); uiPanelContentObjs.push(b1.bg, b1.text, b1.hit); }
+    if (page < cpages - 1) { const b2 = makeTextButton(scene, RT("m.forge.nextRecipes", { p1: page + 1, cpages }), () => openForgeUI(page + 1)); drawButton(b2, px + 80, navY, 128, 28); uiPanelContentObjs.push(b2.bg, b2.text, b2.hit); }
   }
 
   // ================= กระเป๋า =================
   function openInventoryUI() {
     const ids = Object.keys(MATERIALS);
-    const { px, py, panelW, panelH } = openPanelBase("🎒 กระเป๋า", 150 + ids.length * 22 + 80);
+    const { px, py, panelW, panelH } = openPanelBase(RT("m.bag.title"), 150 + ids.length * 22 + 80);
     const x0 = px - panelW / 2 + 16;
     let y = py - panelH / 2 + 46;
     const add = (txt, color, size) => { const t = scene.add.text(x0, y, txt, { fontSize: size || "12px", color: color || "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001); uiPanelContentObjs.push(t); y += 22; };
     const w = WEAPONS[myChar.weaponId] || WEAPONS.wood_sword, a = ARMORS[myChar.armorId] || ARMORS.cloth;
-    add(`💰 ทอง ${myChar.gold}   🧪 ยา ${myChar.potions}   💙 ยามานา ${myChar.mpotions || 0}`);
-    add(`${w.icon} ${w.name} +${upgLv(w.id)}   (ATK รวม +${effAtk()})`, "#fde68a", "11px");
-    add(`${a.icon} ${a.name} +${upgLv(a.id)}   (HP สูงสุด ${effMaxHp()})`, "#fde68a", "11px");
+    add(RT("m.bag.summary", { p1: myChar.gold, p2: myChar.potions, p3: myChar.mpotions || 0 }));
+    add(RT("m.bag.weapon", { p1: w.icon, p2: w.name, p3: upgLv(w.id), p4: effAtk() }), "#fde68a", "11px");
+    add(RT("m.bag.armor", { p1: a.icon, p2: a.name, p3: upgLv(a.id), p4: effMaxHp() }), "#fde68a", "11px");
     y += 4;
-    add("วัตถุดิบ", "#e8c874", "11px");
+    add(RT("m.bag.materials"), "#e8c874", "11px");
     let sellSum = 0;
     ids.forEach((id) => {
       const n = matCount(id), mt = MATERIALS[id];
       if (id !== "core") sellSum += n * mt.price;
-      add(`${mt.icon} ${mt.name}  ×${n}   (ราคา ${mt.price}/ชิ้น${id === "core" ? " — เก็บไว้คราฟต์" : ""})`, n > 0 ? "#f1e2bd" : "#7a6a4a", "11px");
+      add(RT("m.bag.matRow", { p1: mt.icon, p2: mt.name, n, p4: mt.price, p5: id === "core" ? RT("m.bag.keepCraft") : "" }), n > 0 ? "#f1e2bd" : "#7a6a4a", "11px");
     });
-    const btn = makeTextButton(scene, sellSum > 0 ? `ขายวัตถุดิบทั้งหมด (+${sellSum} ทอง)` : "ไม่มีของให้ขาย", () => {
+    const btn = makeTextButton(scene, sellSum > 0 ? RT("m.bag.sellAll", { sellSum }) : RT("m.bag.nothing"), () => {
       if (sellSum <= 0) return;
       const keep = { core: matCount("core") };
       saveChar({ gold: myChar.gold + sellSum, materials: keep });
-      sfx.buy(); toast(`💰 ขายวัตถุดิบได้ ${sellSum} ทอง`); openInventoryUI();
+      sfx.buy(); toast(RT("m.bag.sold", { sellSum })); openInventoryUI();
     }, { primary: sellSum > 0 });
     drawButton(btn, px, y + 18, 230, 30);
     if (sellSum <= 0) { btn.hit.disableInteractive(); btn.bg.setAlpha(0.5); btn.text.setAlpha(0.6); }
@@ -5232,13 +5210,13 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     v.choices.forEach((c) => {
       const btn = makeTextButton(scene, c.t, () => {
         const r = S.choose(id, c.i, storyState(), storyCtx());
-        if (!r) { toast("ทองไม่พอ"); return; }
+        if (!r) { toast(RT("m.shop.noGold")); return; }
         sfx.quest();
         const e = r.effects, st = S.applyFlags(storyState(), e.set);
         saveChar({ story: st });
         if (e.gold < 0) saveChar({ gold: myChar.gold + e.gold });
         if (e.xp || e.gold > 0) gainReward(e.xp, Math.max(0, e.gold), `📖 ${e.xp ? "+" + e.xp + " XP " : ""}${e.gold > 0 ? "+" + e.gold + " Gold" : ""}`);
-        else if (e.gold < 0) toast(`จ่าย ${-e.gold} ทอง`);
+        else if (e.gold < 0) toast(RT("m.pay", { p1: -e.gold }));
         if (r.next) openStoryDialogue(npcKey, r.next); else closePanelUI();
       }, { primary: c.enabled });
       drawButton(btn, px, y + 14, panelW - 40, 30);
@@ -5249,15 +5227,16 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   }
 
   function openMenuUI() {
-    const { px, py, panelH } = openPanelBase("📋 เมนู", 420);
+    const { px, py, panelH } = openPanelBase(RT("m.menu.title"), 420);
     const pts = myChar.skillPoints || 0;
     const items = [
-      ["🎒 กระเป๋า", () => openInventoryUI()],
-      [pts > 0 ? `🌟 ทักษะ  (แต้มว่าง ${pts})` : "🌟 ทักษะ", () => openSkillsUI()],
-      ["📜 เควส", () => openQuestUI()],
-      ["🛒 ร้านค้า", () => openShopUI()],
-      ["⚒️ ช่างตีเหล็ก", () => openForgeUI()],
-      ["🎭 เปลี่ยนรูปร่าง/อาชีพ", () => openAppearanceUI()],
+      [RT("m.bag.title"), () => openInventoryUI()],
+      [pts > 0 ? RT("m.menu.skillsPts", { pts }) : RT("m.menu.skills"), () => openSkillsUI()],
+      [RT("m.menu.quests"), () => openQuestUI()],
+      [RT("m.shop.title"), () => openShopUI()],
+      [RT("m.forge.title"), () => openForgeUI()],
+      [RT("m.menu.char"), () => openAppearanceUI()],
+      [RT("st.exit"), () => window.RpgStart.exit()],
     ];
     let y = py - panelH / 2 + 66;
     items.forEach(([label, fn], i) => {
@@ -5271,10 +5250,10 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   function openSkillsUI() {
     const list = skillList();
     const rowH = 68;
-    const { px, py, panelW, panelH } = openPanelBase("🌟 ทักษะ " + classOf(myChar.classId).name, 120 + list.length * rowH);
+    const { px, py, panelW, panelH } = openPanelBase(RT("m.skills.title") + classOf(myChar.classId).name, 120 + list.length * rowH);
     const pts = myChar.skillPoints || 0;
     let y = py - panelH / 2 + 46;
-    const head = scene.add.text(px, y, `✦ แต้มทักษะที่ใช้ได้: ${pts}   (เลเวลอัปได้ 1 แต้ม)`, { fontSize: "11px", color: pts > 0 ? "#fde047" : "#b79a68", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
+    const head = scene.add.text(px, y, RT("m.skills.points", { pts }), { fontSize: "11px", color: pts > 0 ? "#fde047" : "#b79a68", fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
     uiPanelContentObjs.push(head);
     y += 28;
     list.forEach((def, i) => {
@@ -5283,10 +5262,10 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
       const x0 = px - panelW / 2 + 14;
       const t1 = scene.add.text(x0, y, `${i + 1}. ${def.icon} ${def.name}  ${pips}`, { fontSize: "12px", color: lv > 0 ? "#f1e2bd" : "#8a7a58", fontStyle: "bold" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
       const t2 = scene.add.text(x0, y + 15, def.desc, { fontSize: "10px", color: "#b79a68", wordWrap: { width: panelW - 120 } }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
-      const stat = lv > 0 ? `ดาเมจ x${skillMult(def, lv).toFixed(1)} • คูลดาวน์ ${(skillCd(def, lv) / 1000).toFixed(1)}s • 💙${skillMp(def, lv)} • ✦ถนัด: ${P.affinityWeapons(def.kind).join("/")}` : `ต้องเลเวล ${def.req} • 💙${skillMp(def, 1)}`;
+      const stat = lv > 0 ? RT("m.skills.stat", { p1: skillMult(def, lv).toFixed(1), p2: (skillCd(def, lv) / 1000).toFixed(1), p3: skillMp(def, lv), p4: P.affinityWeapons(def.kind).join("/") }) : RT("m.skills.req", { p1: def.req, p2: skillMp(def, 1) });
       const t3 = scene.add.text(x0, y + 29, stat, { fontSize: "9px", color: "#8fb3d9" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
       uiPanelContentObjs.push(t1, t2, t3);
-      const label = maxed ? "MAX" : locked ? `Lv.${def.req}` : lv === 0 ? "เรียน (1✦)" : "อัป (1✦)";
+      const label = maxed ? "MAX" : locked ? `Lv.${def.req}` : lv === 0 ? RT("m.skills.learn") : RT("m.skills.up");
       const can = !maxed && !locked && pts > 0;
       const btn = makeTextButton(scene, label, () => {
         if (!can || skillLevel(def) !== lv || (myChar.skillPoints || 0) < 1) return;
@@ -5302,16 +5281,16 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
   }
 
   function openAppearanceUI() {
-    const { px, py, panelW } = openPanelBase("🎭 เลือกรูปร่างตัวละคร");
+    const { px, py, panelW } = openPanelBase(RT("m.char.title"));
     let y = py - 90;
     Object.entries(CLASSES).forEach(([id, c]) => {
       const isCurrent = id === myChar.classId;
       const label = scene.add.text(px - panelW / 2 + 16, y, `${c.emoji} ${c.name}`, { fontSize: "12px", color: "#f1e2bd" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001);
-      const btn = makeTextButton(scene, isCurrent ? "กำลังใช้" : "เลือก", () => {
+      const btn = makeTextButton(scene, isCurrent ? RT("m.char.current") : RT("m.char.pick"), () => {
         if (isCurrent) return;
         saveChar({ classId: id });
         setCharacterClass(myBody, scene, id);
-        toast(`เปลี่ยนรูปร่างเป็น ${c.name} แล้ว`);
+        toast(RT("m.char.changed", { p1: c.name }));
         openAppearanceUI();
       }, { primary: isCurrent });
       drawButton(btn, px + panelW / 2 - 46, y, 74, 26);
@@ -5320,6 +5299,3 @@ window.addEventListener("unhandledrejection",function(e){show("PROMISE: "+(e.rea
     });
   }
 })();
-</script>
-</body>
-</html>

@@ -240,7 +240,7 @@
         { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'coding.html', keywords: 'โค้ด code programming' },
         { key: 'image-gen', label: 'สร้างภาพ', labelEn: 'Image generator', icon: 'image', href: 'image-gen.html', keywords: 'ภาพ รูป ai image generate พื้นหลัง ไอคอน' },
         { key: 'typing', label: 'สอนพิมพ์', labelEn: 'Typing', icon: 'keyboard', href: 'typing.html', keywords: 'พิมพ์ดีด typing' },
-        { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: soonHref('เกมที่เล่น'), status: 'soon', keywords: 'เกม game' },
+        { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: 'rpg.html', keywords: 'เกม game rpg himavanta' },
         { key: '3d-sim', label: 'จำลอง 3D', labelEn: '3D simulation', icon: 'box', children: [
             { key: '3d-objects', label: 'จำลองสิ่งของ', labelEn: 'Object simulator', icon: 'box', href: 'sim-objects.html', keywords: '3d จำลอง สิ่งของ three' },
             { key: '3d-people',  label: 'จำลองคน', labelEn: 'People simulator', icon: 'user', href: soonHref('จำลองคน 3D'), status: 'soon', keywords: '3d คน' }

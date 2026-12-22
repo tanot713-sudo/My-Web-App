@@ -2,7 +2,7 @@
    ใช้ RpgCore จาก rpg-core.js ; DOM ล้วน ไม่ยุ่งกับ Phaser */
 (function (root) {
   "use strict";
-  const P = root.RpgCore;
+  const P = root.RpgCore, RT = root.RpgText.T;
   const css = `
   #map-root{position:fixed;inset:0;z-index:53;pointer-events:none;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#eadcb8}
   #map-root *{box-sizing:border-box}
@@ -38,34 +38,34 @@
   function create(host) {
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const rootEl = el("div"); rootEl.id = "map-root"; document.body.appendChild(rootEl);
-    const btn = el("button", "mp-open", "🗺️ แมพ (N)"); rootEl.appendChild(btn);
+    const btn = el("button", "mp-open", RT("sc.open")); rootEl.appendChild(btn);
     const stat = el("div", "mp-stat"); rootEl.appendChild(stat);
     const win = el("div", "mp-win"); rootEl.appendChild(win);
     let open = false, sel = null, lastStat = "";
 
     function render() {
       const g = host.state(); win.innerHTML = "";
-      const h = el("div", "mp-h"); h.appendChild(el("b", null, "🗺️ แท่นMap Scroll")); h.appendChild(el("small", null, `สำเร็จแล้ว ${g.done} แมพ · เทียร์สูงสุด ${g.best || "-"}`));
+      const h = el("div", "mp-h"); h.appendChild(el("b", null, RT("sc.title"))); h.appendChild(el("small", null, RT("sc.done", { p1: g.done, p2: g.best || "-" })));
       const x = el("button", "mp-x", "✕"); x.onclick = () => toggle(false); h.appendChild(x); win.appendChild(h);
       const list = el("div", "mp-list"); win.appendChild(list);
       g.bag.slice().sort((a, b) => b.tier - a.tier || a.uid - b.uid).forEach((w) => {
         const A = P.scrollAggregate(w), c = el("div", "mp-card" + (w.uid === sel ? " sel" : ""));
-        c.appendChild(el("div", "t", `🗺️ Map Scroll เทียร์ ${w.tier}`));
+        c.appendChild(el("div", "t", RT("sc.tier", { p1: w.tier })));
         w.mods.forEach((m) => c.appendChild(el("div", "m", P.scrollModText(m))));
-        c.appendChild(el("div", "r", `รางวัล +${A.rew}%`));
+        c.appendChild(el("div", "r", RT("sc.reward", { p1: A.rew })));
         c.onclick = () => { sel = sel === w.uid ? null : w.uid; render(); };
         list.appendChild(c);
       });
-      if (!g.bag.length) win.appendChild(el("div", "mp-hint", "ยังไม่มี Map Scroll"));
+      if (!g.bag.length) win.appendChild(el("div", "mp-hint", RT("sc.none")));
       const foot = el("div", "mp-foot"); win.appendChild(foot);
-      const go = el("button", "mp-go", "เปิดแมพ ▶"); go.disabled = sel == null || !g.bag.some((w) => w.uid === sel);
-      go.onclick = () => { if (!host.inWorld()) return host.toast("เปิดแมพได้เฉพาะในโลกภายนอก"); const uid = sel; sel = null; toggle(false); host.start(uid); };
+      const go = el("button", "mp-go", RT("sc.go")); go.disabled = sel == null || !g.bag.some((w) => w.uid === sel);
+      go.onclick = () => { if (!host.inWorld()) return host.toast(RT("m.mapOnlyWorld")); const uid = sel; sel = null; toggle(false); host.start(uid); };
       foot.appendChild(go);
     }
     function toggle(v) { open = v == null ? !open : v; win.classList.toggle("open", open); if (open) { sel = null; render(); } host.onToggle && host.onToggle(open); }
     btn.onclick = () => toggle();
     root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyN" && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { toggle(); e.preventDefault(); }
+      if (e.code === "KeyN" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { toggle(false); e.stopPropagation(); }
     }, true);
     function setStatus(t) { if (t === lastStat) return; lastStat = t; stat.textContent = t; stat.style.display = t ? "block" : "none"; }

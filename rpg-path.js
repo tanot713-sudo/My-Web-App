@@ -2,7 +2,7 @@
    ใช้ RpgCore จาก rpg-core.js ; DOM ล้วน ไม่ยุ่งกับ Phaser */
 (function (root) {
   "use strict";
-  const P = root.RpgCore, NS = "http://www.w3.org/2000/svg";
+  const P = root.RpgCore, RT = root.RpgText.T, NS = "http://www.w3.org/2000/svg";
   const css = `
   #tree-root{position:fixed;inset:0;z-index:52;pointer-events:none;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#eadcb8}
   #tree-root *{box-sizing:border-box}
@@ -28,12 +28,12 @@
   function create(host) {
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const rootEl = el("div"); rootEl.id = "tree-root"; document.body.appendChild(rootEl);
-    const btn = el("button", "tr-open", "🌳 เส้นทางวิชา (T)"); rootEl.appendChild(btn);
+    const btn = el("button", "tr-open", RT("p.open")); rootEl.appendChild(btn);
     const win = el("div", "tr-win"); rootEl.appendChild(win);
     const head = el("div", "tr-h"); win.appendChild(head);
-    head.appendChild(el("b", null, "🌳 ต้นไม้เส้นทางวิชา"));
+    head.appendChild(el("b", null, RT("p.title")));
     const pts = el("span", "tr-pts"); head.appendChild(pts);
-    const reset = el("button", "tr-btn", "รีเซ็ตทั้งหมด"); head.appendChild(reset);
+    const reset = el("button", "tr-btn", RT("p.resetAll")); head.appendChild(reset);
     const close = el("button", "tr-btn", "✕"); head.appendChild(close);
     const wrap = el("div", "tr-svgw"); win.appendChild(wrap);
     const tip = el("div", "tr-tip"); wrap.appendChild(tip);
@@ -46,16 +46,16 @@
     function showTip(n, ev) {
       const cls = host.cls(), a = host.alloc(), set = P.pathSet(a, cls);
       let h = `<b>${n.kind === "key" ? "◆ " : n.kind === "major" ? "★ " : ""}${n.name}</b>`;
-      if (n.kind === "key") h += `<div class="s">คีย์สโตน — ${n.desc || ""}</div>`;
-      else if (n.kind === "major") h += `<div class="s">โนดสำคัญ</div>`;
+      if (n.kind === "key") h += `<div class="s">${RT("p.keystone")} — ${n.desc || ""}</div>`;
+      else if (n.kind === "major") h += `<div class="s">${RT("p.notable")}</div>`;
       h += (n.mods || []).map(([s, v]) => `<div class="${n.kind === "key" && v < 0 ? "k" : "m"}">${P.fmtMod(s, v)}</div>`).join("");
-      if (n.kind !== "start") h += `<div class="s">${set.has(n.id) ? (P.canRefund(a, n.id, cls) ? "เลือกแล้ว — คลิกขวาคืนแต้ม" : "เลือกแล้ว (ถูกโนดอื่นพึ่งพาอยู่)") : P.canAllocate(a, n.id, cls) ? "คลิกเพื่อเลือก" : "ยังเดินไปไม่ถึง"}</div>`;
+      if (n.kind !== "start") h += `<div class="s">${set.has(n.id) ? (P.canRefund(a, n.id, cls) ? RT("p.chosenRefund") : RT("p.chosenLocked")) : P.canAllocate(a, n.id, cls) ? RT("p.clickToPick") : RT("p.notReachable")}</div>`;
       tip.innerHTML = h; tip.style.display = "block"; moveTip(ev);
     }
     function moveTip(ev) { const r = wrap.getBoundingClientRect(); let x = ev.clientX - r.left + 14, y = ev.clientY - r.top + 14; if (x > r.width - 240) x -= 260; if (y > r.height - 120) y -= 130; tip.style.left = x + "px"; tip.style.top = y + "px"; }
     function paint() {
       const cls = host.cls(), a = host.alloc(), set = P.pathSet(a, cls);
-      pts.textContent = `แต้มเหลือ ${left()} / ${P.pathPoints(host.level())}`;
+      pts.textContent = RT("p.pointsLeft", { p1: left(), p2: P.pathPoints(host.level()) });
       Object.values(N).forEach((n) => {
         const g = nodeEls[n.id]; if (!g) return;
         const on = set.has(n.id), can = !on && left() > 0 && P.canAllocate(a, n.id, cls), mine = n.kind === "start" && P.pathSet([], cls).has(n.id);
@@ -92,22 +92,22 @@
       if (n.kind === "start") return;
       if (!refund) {
         if (P.pathSet(a, cls).has(n.id)) return;
-        if (left() <= 0) { host.toast("แต้มเส้นทางวิชาหมด (ได้เพิ่มเมื่อเลเวลอัป)"); return; }
-        if (!P.canAllocate(a, n.id, cls)) { host.toast("ต้องเลือกโนดที่ติดกับเส้นทางของคุณก่อน"); return; }
+        if (left() <= 0) { host.toast(RT("p.noPoints")); return; }
+        if (!P.canAllocate(a, n.id, cls)) { host.toast(RT("p.needAdjacent")); return; }
         a.push(n.id); host.changed(); paint(); showTipAfter(n);
       } else {
         if (!P.pathSet(a, cls).has(n.id)) return;
-        if (!P.canRefund(a, n.id, cls)) { host.toast("คืนแต้มไม่ได้: จะทำให้โนดอื่นขาดจากเส้นทาง"); return; }
-        const cost = refundCost(); if (host.gold() < cost) { host.toast(`ทองไม่พอ (ต้องใช้ ${cost} 🪙)`); return; }
-        host.spendGold(cost); a.splice(a.indexOf(n.id), 1); host.changed(); paint(); showTipAfter(n); host.toast(`คืนแต้ม -${cost} 🪙`);
+        if (!P.canRefund(a, n.id, cls)) { host.toast(RT("p.cantRefund")); return; }
+        const cost = refundCost(); if (host.gold() < cost) { host.toast(RT("p.needGold", { cost })); return; }
+        host.spendGold(cost); a.splice(a.indexOf(n.id), 1); host.changed(); paint(); showTipAfter(n); host.toast(RT("p.refunded", { cost }));
       }
     }
     function showTipAfter(n) { if (tip.style.display === "block") { const r = tip.getBoundingClientRect(); showTip(n, { clientX: r.left - 14, clientY: r.top - 14 }); } }
     reset.onclick = () => {
-      const a = host.alloc(); if (!a.length) return host.toast("ยังไม่ได้เลือกเส้นทางวิชา");
-      const cost = resetCost(); if (host.gold() < cost) return host.toast(`ทองไม่พอ (ต้องใช้ ${cost} 🪙)`);
-      if (reset.dataset.arm !== "1") { reset.dataset.arm = "1"; reset.textContent = `ยืนยัน (-${cost} 🪙)`; setTimeout(() => { reset.dataset.arm = ""; reset.textContent = "รีเซ็ตทั้งหมด"; }, 3000); return; }
-      reset.dataset.arm = ""; reset.textContent = "รีเซ็ตทั้งหมด"; host.spendGold(cost); a.length = 0; host.changed(); paint();
+      const a = host.alloc(); if (!a.length) return host.toast(RT("p.nonePicked"));
+      const cost = resetCost(); if (host.gold() < cost) return host.toast(RT("p.needGold", { cost }));
+      if (reset.dataset.arm !== "1") { reset.dataset.arm = "1"; reset.textContent = RT("p.confirm", { cost }); setTimeout(() => { reset.dataset.arm = ""; reset.textContent = RT("p.resetAll"); }, 3000); return; }
+      reset.dataset.arm = ""; reset.textContent = RT("p.resetAll"); host.spendGold(cost); a.length = 0; host.changed(); paint();
     };
     // ลากเลื่อน + ซูม
     let drag = null, moved = false;
@@ -130,7 +130,7 @@
     }
     btn.onclick = () => toggle(); close.onclick = () => toggle(false);
     root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyT" && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { toggle(); e.preventDefault(); }
+      if (e.code === "KeyT" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { toggle(false); e.stopPropagation(); }
     }, true);
     return { toggle, paint, isOpen: () => open };

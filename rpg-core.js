@@ -4,6 +4,7 @@
 (function (root) {
   "use strict";
   const RC = typeof require === "function" ? require("./rpg-content.js") : root.RpgContent;
+  const RT = (typeof require === "function" ? require("./rpg-text.js") : root.RpgText).T;
   const CT = RC.flat(RC.lang());
 
   // ---------- ค่าคงที่ ----------
@@ -232,28 +233,28 @@
   // ---------- คราฟต์ ----------
   // คืน {ok, msg}; แก้ไอเทมตรง ๆ
   function applyStone(stone, it) {
-    if (!it) return { ok: false, msg: "ไม่มีไอเทม" };
-    if (it.locked) return { ok: false, msg: "ไอเทมนี้ปิดตาย หลอมไม่ได้" };
-    if (it.rarity === "unique") return { ok: false, msg: "ใช้กับของวิเศษไม่ได้" };
+    if (!it) return { ok: false, msg: RT("c.noItem") };
+    if (it.locked) return { ok: false, msg: RT("c.locked") };
+    if (it.rarity === "unique") return { ok: false, msg: RT("c.notRelic") };
     const R = it.rarity;
     const fail = (m) => ({ ok: false, msg: m });
     switch (stone) {
-      case "awaken": if (R !== "normal") return fail("ต้องเป็นไอเทมธรรมดา"); it.rarity = "magic"; addAffix(it); break;
+      case "awaken": if (R !== "normal") return fail(RT("c.needNormal")); it.rarity = "magic"; addAffix(it); break;
       case "fill":
-        if (R === "normal") return fail("ต้องเป็นไอเทมเวทหรือหายาก");
+        if (R === "normal") return fail(RT("c.needMagicRare"));
         if (R === "magic" && it.aff.length >= 2) { it.rarity = "rare"; }
-        else if (R === "rare" && it.aff.length >= 6) return fail("แอฟฟิกซ์เต็มแล้ว");
-        if (!addAffix(it)) return fail("ไม่มีแอฟฟิกซ์ให้เพิ่ม");
+        else if (R === "rare" && it.aff.length >= 6) return fail(RT("c.affixFull"));
+        if (!addAffix(it)) return fail(RT("c.noAffixAdd"));
         break;
-      case "strip": if (R === "normal" || !it.aff.length) return fail("ไม่มีแอฟฟิกซ์ให้ลบ");
+      case "strip": if (R === "normal" || !it.aff.length) return fail(RT("c.noAffixRemove"));
         it.aff.splice(Math.floor(rng() * it.aff.length), 1); break;
-      case "embed": if (!it.aff.length) return fail("ไม่มีแอฟฟิกซ์");
+      case "embed": if (!it.aff.length) return fail(RT("c.noAffix"));
         it.aff.forEach((a) => { const d = AFFIX_BY_ID[a.id]; a.v = rollValue(d, a.tier); });
         if (it.imp) { const b = BASE_BY_ID[it.base]; it.imp.v = ri(b.implicit[1], b.implicit[2]); } break;
-      default: return fail("หินไม่รู้จัก");
+      default: return fail(RT("c.unknownStone"));
     }
     refreshName(it);
-    return { ok: true, msg: STONES[stone].name + " สำเร็จ" };
+    return { ok: true, msg: STONES[stone].name + RT("c.success") };
   }
 
 
@@ -404,23 +405,23 @@
   }
   function carveCost(it) { return Math.round((80 + (it.ilvl || 1) * 12) * (1 + yantSlotCount(it) * 1.2)); }
   function carveYantSlot(it) {
-    if (!it) return { ok: false, msg: "ไม่มีไอเทม" };
-    const max = yantSlotMax(it); if (!max) return { ok: false, msg: "ไอเทมนี้เจาะช่องไม่ได้" };
-    const n = yantSlotCount(it); if (n >= max) return { ok: false, msg: "ช่องเต็มแล้ว" };
+    if (!it) return { ok: false, msg: RT("c.noItem") };
+    const max = yantSlotMax(it); if (!max) return { ok: false, msg: RT("c.noCarve") };
+    const n = yantSlotCount(it); if (n >= max) return { ok: false, msg: RT("c.slotsFull") };
     const sk = Array.isArray(it.sk) ? it.sk.slice(0, n) : []; while (sk.length < n) sk.push(null);
     sk.push(null); it.sc = n + 1; it.sk = sk;
-    return { ok: true, msg: "เจาะช่องสำเร็จ" };
+    return { ok: true, msg: RT("c.carved") };
   }
   // ใส่ยันต์: ไม่ระบุ idx = ช่องว่างช่องแรก ; ช่องเต็มต้องระบุ idx (ทับ = ยันต์เดิมถูกทำลาย)
   function setYantElem(it, yantElemId, idx) {
-        if (!yantElemParse(yantElemId)) return { ok: false, msg: "ยันต์ไม่ถูกต้อง" };
-    const n = yantSlotCount(it); if (!n) return { ok: false, msg: "ไอเทมนี้ไม่มีช่อง" };
+        if (!yantElemParse(yantElemId)) return { ok: false, msg: RT("c.badYant") };
+    const n = yantSlotCount(it); if (!n) return { ok: false, msg: RT("c.noSlot") };
     const sk = Array.isArray(it.sk) ? it.sk.slice(0, n) : []; while (sk.length < n) sk.push(null);
     let i = idx;
-    if (i == null) { i = sk.findIndex((x) => !x); if (i < 0) return { ok: false, full: true, msg: "ช่องเต็ม" }; }
-    if (!Number.isInteger(i) || i < 0 || i >= n) return { ok: false, msg: "ช่องไม่ถูกต้อง" };
+    if (i == null) { i = sk.findIndex((x) => !x); if (i < 0) return { ok: false, full: true, msg: RT("c.slotFull") }; }
+    if (!Number.isInteger(i) || i < 0 || i >= n) return { ok: false, msg: RT("c.badSlot") };
     const old = sk[i] || null; sk[i] = yantElemId; it.sk = sk;
-    return { ok: true, replaced: old, msg: old ? `ใส่ ${yantElemName(yantElemId)} ทับ ${yantElemName(old)}` : `ใส่ ${yantElemName(yantElemId)} แล้ว` };
+    return { ok: true, replaced: old, msg: old ? RT("c.yantReplaced", { p1: yantElemName(yantElemId), p2: yantElemName(old) }) : RT("c.yantPlaced", { p1: yantElemName(yantElemId) }) };
   }
   // ช่องที่ควรทับเมื่อเต็ม: ยันต์เทียร์ต่ำสุด
   function weakestYantSlot(it) {
@@ -449,16 +450,16 @@
   }
   function describe(it) {
     const lines = [];
-    if (it.atk) lines.push({ t: `ความเสียหายโจมตี ${it.atk}`, k: "base" });
-    if (it.def.armour) lines.push({ t: `เกราะ ${it.def.armour}`, k: "base" });
-    if (it.def.evasion) lines.push({ t: `ค่าหลบหลีก ${it.def.evasion}`, k: "base" });
-    if (it.def.es) lines.push({ t: `เกราะพลังงาน ${it.def.es}`, k: "base" });
+    if (it.atk) lines.push({ t: RT("c.lineAtk", { p1: it.atk }), k: "base" });
+    if (it.def.armour) lines.push({ t: RT("c.lineArmour", { p1: it.def.armour }), k: "base" });
+    if (it.def.evasion) lines.push({ t: RT("c.lineEvasion", { p1: it.def.evasion }), k: "base" });
+    if (it.def.es) lines.push({ t: RT("c.lineEs", { p1: it.def.es }), k: "base" });
     if (it.imp) lines.push({ t: fmtMod(it.imp.stat, it.imp.v), k: "imp" });
     it.aff.forEach((a) => lines.push({ t: fmtMod(a.stat, a.v), k: a.unique ? "unique" : "aff", tier: a.unique ? "" : tierLabel(a.tier), bad: a.v < 0 }));
-    if (it.locked) lines.push({ t: "🔒 ปิดตาย (หลอมไม่ได้)", k: "cor" });
+    if (it.locked) lines.push({ t: RT("c.lineLocked"), k: "cor" });
     for (let i = 0; i < yantSlotCount(it); i++) {
       const id = it.sk && it.sk[i], m = id ? yantElemMod(id, it.slot) : null;
-      lines.push(m ? { t: `${yantElemIcon(id)} ${yantElemName(id)}: ${fmtMod(m[0], m[1])}`, k: "yantElem" } : { t: "◇ ช่องว่าง (ใส่ยันต์ได้)", k: "yantslot" });
+      lines.push(m ? { t: `${yantElemIcon(id)} ${yantElemName(id)}: ${fmtMod(m[0], m[1])}`, k: "yantElem" } : { t: RT("c.lineSlot"), k: "yantslot" });
     }
     return lines;
   }
@@ -564,11 +565,11 @@
   // รวมยันต์วิชา: ยันต์วิชาชนิดเดียวกัน 2 ชิ้น → ตัวเป้าหมาย +1 ระดับ (กินอีกชิ้น) ; คืน {ok, msg}
   function mergeYantSkills(bag, targetUid, srcUid) {
     const t = bag.find((x) => x.uid === targetUid), s = bag.find((x) => x.uid === srcUid);
-    if (!t || !s || t.uid === s.uid) return { ok: false, msg: "เลือกยันต์วิชาไม่ถูกต้อง" };
-    if (t.id !== s.id) return { ok: false, msg: "ต้องเป็นยันต์วิชาชนิดเดียวกัน" };
-    if (yantSkillClampLv(t.lv) >= YANT_SKILL_MAX_LV) return { ok: false, msg: "ยันต์วิชานี้ถึงระดับสูงสุดแล้ว" };
+    if (!t || !s || t.uid === s.uid) return { ok: false, msg: RT("c.badSkillYant") };
+    if (t.id !== s.id) return { ok: false, msg: RT("c.needSameYant") };
+    if (yantSkillClampLv(t.lv) >= YANT_SKILL_MAX_LV) return { ok: false, msg: RT("c.yantMaxed") };
     t.lv = yantSkillClampLv(t.lv) + 1; bag.splice(bag.indexOf(s), 1);
-    return { ok: true, lv: t.lv, msg: `${YANT_SKILL[t.id].name} อัปเป็นระดับ ${t.lv}` };
+    return { ok: true, lv: t.lv, msg: RT("c.yantUp", { p1: YANT_SKILL[t.id].name, p2: t.lv }) };
   }
   function yantSkillSellPrice(lv) { return 20 + 25 * (yantSkillClampLv(lv) - 1); }
   // ดรอป: คืน id ยันต์วิชา หรือ null  (mon = normal|magic|rare|boss)

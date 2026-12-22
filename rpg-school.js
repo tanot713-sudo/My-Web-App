@@ -2,7 +2,7 @@
    แต้มได้จากการผ่านMap Scroll เทียร์ 2/4/6/8 (ครั้งละ 2 แต้ม รวม 8) ; ใช้ RpgCore จาก rpg-core.js */
 (function (root) {
   "use strict";
-  const P = root.RpgCore, NS = "http://www.w3.org/2000/svg";
+  const P = root.RpgCore, RT = root.RpgText.T, NS = "http://www.w3.org/2000/svg";
   const css = `
   #school-root{position:fixed;inset:0;z-index:54;pointer-events:none;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#eadcb8}
   #school-root *{box-sizing:border-box}
@@ -35,7 +35,7 @@
   function create(host) {
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const rootEl = el("div"); rootEl.id = "school-root"; document.body.appendChild(rootEl);
-    const btn = el("button", "as-open", "🔱 สายอาชีพ (V)"); rootEl.appendChild(btn);
+    const btn = el("button", "as-open", RT("s.open")); rootEl.appendChild(btn);
     const win = el("div", "as-win"); rootEl.appendChild(win);
     let open = false, infoNode = null;
     const left = () => P.schoolPoints(host.best()) - host.state().nodes.length;
@@ -46,15 +46,14 @@
       box.innerHTML = "";
       box.appendChild(el("b", null, `${kind === "key" ? "◆ " : kind === "major" ? "★ " : ""}${d[0]}`));
       d[1].forEach(([k, v]) => box.appendChild(el("div", (kind === "key" && (v < 0 || (k === "dmgTaken" && v > 0) || (k === "armourPct" && v < 0))) ? "k" : "m", P.fmtMod(k, v))));
-      box.appendChild(el("div", "s", on ? (P.schoolCanRefund(s, n) ? "เลือกแล้ว — คลิกขวา/กดค้างคืนแต้ม (เสียทอง)" : "เลือกแล้ว (มีโนดอื่นพึ่งพา)") : P.schoolCanAlloc(s, n, host.cls()) ? "คลิกเพื่อเลือก" : "ยังเดินไปไม่ถึง"));
+      box.appendChild(el("div", "s", on ? (P.schoolCanRefund(s, n) ? RT("s.chosenRefund") : RT("s.chosenLocked")) : P.schoolCanAlloc(s, n, host.cls()) ? RT("p.clickToPick") : RT("p.notReachable")));
     }
     function render() {
       const s = host.state(), cls = host.cls(); win.innerHTML = "";
-      const h = el("div", "as-h"); h.appendChild(el("b", null, "🔱 สำนัก")); const pts = el("span", "as-pts", `แต้มเหลือ ${left()} / ${P.schoolPoints(host.best())}`); h.appendChild(pts);
+      const h = el("div", "as-h"); h.appendChild(el("b", null, RT("s.title"))); const pts = el("span", "as-pts", RT("p.pointsLeft", { p1: left(), p2: P.schoolPoints(host.best()) })); h.appendChild(pts);
       const x = el("button", "as-btn", "✕"); x.onclick = () => toggle(false); h.appendChild(x); win.appendChild(h);
       const a = P.SCHOOL_BY_ID[s.pick];
       if (!a || a.cls !== cls) {
-        win.appendChild(el("div", "as-info", `ปลดล็อกแต้มโดยผ่านMap Scroll เทียร์ ${P.SCHOOL_TIERS.join(" / ")} (ครั้งละ 2 แต้ม) · เลือกสายอาชีพของคุณด้านล่าง`));
         const g = el("div", "as-pick"); g.style.marginTop = "10px"; win.appendChild(g);
         (P.SCHOOLS[cls] || []).forEach((o) => {
           const c = el("div", "as-card"); c.appendChild(el("div", "i", o.icon)); c.appendChild(el("div", "n", o.name)); c.appendChild(el("div", "d", o.desc));
@@ -64,24 +63,24 @@
         return;
       }
       const sub = el("div", "as-h"); sub.appendChild(el("span", null, `${a.icon} ${a.name} — ${a.desc}`));
-      const sw = el("button", "as-btn", "เปลี่ยนสาย"); sw.style.marginLeft = "auto";
-      sw.onclick = () => { const c = switchCost(); if (sw.dataset.arm !== "1") { sw.dataset.arm = "1"; sw.textContent = `ยืนยัน (-${c} 🪙)`; setTimeout(() => render(), 3000); return; } if (host.gold() < c) return host.toast(`ทองไม่พอ (ต้องใช้ ${c} 🪙)`); host.spendGold(c); s.pick = null; s.nodes = []; host.changed(); render(); };
+      const sw = el("button", "as-btn", RT("s.switch")); sw.style.marginLeft = "auto";
+      sw.onclick = () => { const c = switchCost(); if (sw.dataset.arm !== "1") { sw.dataset.arm = "1"; sw.textContent = RT("s.confirm", { c }); setTimeout(() => render(), 3000); return; } if (host.gold() < c) return host.toast(RT("s.needGold", { c })); host.spendGold(c); s.pick = null; s.nodes = []; host.changed(); render(); };
       sub.appendChild(sw); win.appendChild(sub);
       const stage = el("div", "as-stage"); win.appendChild(stage);
       const ox = 150, oy = 165, svg = document.createElementNS(NS, "svg"); svg.setAttribute("width", 300); svg.setAttribute("height", 330); stage.appendChild(svg);
       const pos = (n) => [ox + P.SCHOOL_POS[n][0], oy - (P.SCHOOL_POS[n][1] - 0) + 0];
       for (let n = 1; n <= 8; n++) P.SCHOOL_LINKS[n].forEach((m) => { if (m < n) return; const [x1, y1] = pos(n), [x2, y2] = pos(m), l = document.createElementNS(NS, "line"); const both = s.nodes.includes(n) && s.nodes.includes(m);
         l.setAttribute("x1", x1); l.setAttribute("y1", y1); l.setAttribute("x2", x2); l.setAttribute("y2", y2); l.setAttribute("stroke", both ? "#e8c874" : "#3a2c18"); l.setAttribute("stroke-width", both ? 4 : 2); svg.appendChild(l); });
-      const box = el("div", "as-info", "ชี้ที่โนดเพื่อดูรายละเอียด"); 
+      const box = el("div", "as-info", ""); 
       for (let n = 1; n <= 8; n++) {
         const kind = P.SCHOOL_KIND[n], sz = kind === "key" ? 30 : kind === "major" ? 28 : 20, [px, py] = pos(n), on = s.nodes.includes(n), can = !on && left() > 0 && P.schoolCanAlloc(s, n, cls);
         const d = el("div", "as-node " + (kind === "key" ? "key " : "") + (on ? "on " : "") + (can ? "can" : "")); d.style.width = d.style.height = sz + "px"; d.style.left = px + "px"; d.style.top = py + "px";
         d.textContent = kind === "key" ? "" : kind === "major" ? "★" : "";
         d.onmouseenter = () => info(box, a, n); d.onclick = () => {
-          if (on) return info(box, a, n); if (left() <= 0) return host.toast("แต้ม สำนัก หมด (ผ่านแมพเทียร์สูงขึ้นเพื่อรับเพิ่ม)");
-          if (!P.schoolCanAlloc(s, n, cls)) return host.toast("ต้องเลือกโนดที่ติดกับเส้นทางของคุณก่อน");
+          if (on) return info(box, a, n); if (left() <= 0) return host.toast(RT("s.noPoints"));
+          if (!P.schoolCanAlloc(s, n, cls)) return host.toast(RT("p.needAdjacent"));
           s.nodes.push(n); host.changed(); render(); };
-        const refund = () => { if (!on) return; if (!P.schoolCanRefund(s, n)) return host.toast("คืนแต้มไม่ได้: โนดอื่นพึ่งพาอยู่"); const c = refundCost(); if (host.gold() < c) return host.toast(`ทองไม่พอ (ต้องใช้ ${c} 🪙)`); host.spendGold(c); s.nodes.splice(s.nodes.indexOf(n), 1); host.changed(); render(); };
+        const refund = () => { if (!on) return; if (!P.schoolCanRefund(s, n)) return host.toast(RT("s.cantRefund")); const c = refundCost(); if (host.gold() < c) return host.toast(RT("s.needGold", { c })); host.spendGold(c); s.nodes.splice(s.nodes.indexOf(n), 1); host.changed(); render(); };
         d.oncontextmenu = (e) => { e.preventDefault(); refund(); };
         let hold = null; d.onpointerdown = () => { hold = setTimeout(() => { hold = null; refund(); }, 650); }; d.onpointerup = d.onpointerleave = () => { if (hold) clearTimeout(hold); };
         stage.appendChild(d);
@@ -91,7 +90,7 @@
     function toggle(v) { open = v == null ? !open : v; win.classList.toggle("open", open); if (open) render(); host.onToggle && host.onToggle(open); }
     btn.onclick = () => toggle();
     root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyV" && !e.repeat && !/INPUT|TEXTAREA/.test((e.target || {}).tagName || "")) { toggle(); e.preventDefault(); }
+      if (e.code === "KeyV" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { toggle(false); e.stopPropagation(); }
     }, true);
     return { toggle, render, isOpen: () => open };

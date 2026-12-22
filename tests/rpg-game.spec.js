@@ -1,18 +1,23 @@
-const { chromium } = require("playwright"); const path = require("path"); const fs = require("fs");
-(async () => {
-  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 900, height: 600 } }); const pg = await ctx.newPage();
-  const errs = []; pg.on("pageerror", (e) => errs.push("pageerror: " + e.message)); 
-  await pg.route("**/phaser.min.js", (r) => r.fulfill({ contentType: "text/javascript", body: fs.readFileSync(path.resolve(__dirname, "phaser-mock.js")) }));
-  await pg.route("**/fonts.googleapis.com/**", (r) => r.fulfill({ body: "" }));
-  const base = path.resolve(__dirname, "..");
-  await pg.goto("file://" + base + "/index.html?debug=1");
-  await pg.waitForFunction(() => window.__ready || (window.__errs && window.__errs.length), null, { timeout: 8000 });
+// rpg-game.spec.js — ตรรกะเกมในเบราว์เซอร์ด้วย Phaser จำลอง (fixtures/rpg-phaser-mock.js): ของดรอป สถานะผิดปกติ ท่าบอส ยันต์ เส้นทางวิชา ม้วนแผนที่ สำนัก + หน้าต่าง DOM
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+const MOCK = fs.readFileSync(path.join(__dirname, 'fixtures', 'rpg-phaser-mock.js'), 'utf8');
+
+test('เกมรันครบเส้นทางหลักด้วย Phaser จำลอง', async ({ page: pg }) => {
+  test.setTimeout(120000);
+  const errs = []; pg.on('pageerror', (e) => errs.push('pageerror: ' + e.message));
+  await pg.route('**/vendor/phaser/**', (r) => r.fulfill({ contentType: 'text/javascript', body: MOCK }));
+  await pg.route(/fonts\.g(oogleapis|static)\.com/, (r) => r.fulfill({ body: '' }));
+  await pg.setViewportSize({ width: 900, height: 600 });
+  await pg.goto('/rpg.html?debug=1');
+  await pg.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
+  await pg.waitForFunction(() => window.__ready || (window.__errs && window.__errs.length), null, { timeout: 15000 });
   for (let i = 0; i < 5; i++) await pg.evaluate(() => window.__tick());
-  console.log("ready:", await pg.evaluate(() => !!window.__ready), "| ui root:", await pg.locator("#rpg-root").count());
   // กด Shift / Q / R / I ผ่าน handler ที่เกมลงทะเบียนไว้
   for (const ev of ["keydown-SHIFT", "keydown-Q", "keydown-R", "keydown-SPACE"]) { await pg.evaluate((e) => { const h = window.__kb[e]; if (h) h(); else window.__errs.push("no handler " + e); }, ev); await pg.evaluate(() => window.__tick()); }
   await pg.keyboard.press("KeyI"); await pg.evaluate(() => window.__tick());
-  console.log("inventory opens:", await pg.locator(".rpg-win.open").count() === 1);
   await pg.keyboard.press("Escape");
   const r = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}; const ms = D.monsters(); out.monsters = ms.length;
@@ -28,7 +33,6 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     // ฟื้นคืนชีพมอนสเตอร์ (เส้นทาง respawn) ไม่ควร error
     return out;
   });
-  console.log("runtime:", JSON.stringify(r));
   const ar = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters();
     const fresh = () => { const m = ms.find((x) => x.alive && !x.boss && !x.used); m.used = true; m.maxHp = 100; m.hp = 1000; m.rar = { ...(m.rar || {}), dtype: "phys", rarity: "normal", stunRes: 1 }; return m; };
@@ -60,7 +64,6 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     out.pClears = gone(D.pAil().chill) && gone(D.pAil().ignite) && gone(D.pAil().shock) && !(D.pAil().frozenUntil > Date.now()); Date.now = real;
     return out;
   });
-  console.log("player ailments:", JSON.stringify(pa));
   if (Object.values(pa).some((v) => v !== true)) errs.push("player ailment check failed: " + JSON.stringify(pa));
   const tg = await pg.evaluate(async () => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters(); let off = 20000; Date.now = () => real() + off; const wait = async () => { await new Promise((r) => setTimeout(r, 30)); off += 2000; }; // เดินเวลาข้ามช่วงอมตะของการกลิ้ง
@@ -88,11 +91,10 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     for (let i = 0; i < 40; i++) D.gearDrop(ms.find((x) => x.alive)); out.dropsYantSkill = g.bag.length > 8;
     Date.now = real; return out;
   });
-  console.log("yantSkills:", JSON.stringify(gm));
   if (Object.values(gm).some((v) => v !== true)) errs.push("yantSkill check failed: " + JSON.stringify(gm));
   await pg.keyboard.press("KeyG"); await pg.evaluate(() => window.__tick());
   const gw = { open: await pg.locator(".yantSkill-win.open").count() === 1, socks: await pg.locator(".yantSkill-sock").count(), cells: await pg.locator(".yantSkill-cell").count() };
-  console.log("yantSkill ui:", JSON.stringify(gw)); if (!gw.open || gw.socks < 8 || gw.cells < 3) errs.push("yantSkill ui failed");
+  if (!gw.open || gw.socks < 8 || gw.cells < 3) errs.push("yantSkill ui failed");
   await pg.locator(".yantSkill-cell").first().click(); await pg.locator(".yantSkill-sock:not(.lock)").first().click();
   await pg.keyboard.press("Escape");
   const ps = await pg.evaluate(() => {
@@ -103,10 +105,10 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     a.length = 0; a.push("key0"); D.recalc(); out.glassLowersHp = D.maxHp() < h0; out.glassDmg = D.stats().pctDmg >= 35; a.length = 0; D.recalc(); out.reset = D.maxHp() === h0;
     return out;
   });
-  console.log("paths:", JSON.stringify(ps)); if (Object.values(ps).some((v) => v !== true)) errs.push("path check failed: " + JSON.stringify(ps));
+  if (Object.values(ps).some((v) => v !== true)) errs.push("path check failed: " + JSON.stringify(ps));
   await pg.keyboard.press("KeyT"); await pg.evaluate(() => window.__tick());
   const tw = { open: await pg.locator(".tr-win.open").count() === 1, nodes: await pg.locator(".tr-svgw svg g").count() };
-  console.log("tree ui:", JSON.stringify(tw)); if (!tw.open || tw.nodes !== 76) errs.push("tree ui failed");
+  if (!tw.open || tw.nodes !== 76) errs.push("tree ui failed");
   const tc = await pg.evaluate(() => {
     const D = window.__rpgDebug, C = D.chars(), P = window.RpgCore, a = D.paths(); C.level = Math.max(C.level, 6); a.length = 0;
     const order = Object.keys(P.PATH_TREE.nodes), gs = document.querySelectorAll(".tr-svgw svg g"), st = P.PATH_TREE.starts[C.classId], nb = P.PATH_TREE.nodes[st].links[0], far = order.find((id) => P.PATH_TREE.nodes[id].kind === "small" && !P.PATH_TREE.nodes[st].links.includes(id));
@@ -114,7 +116,7 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     const out = {}; click(far); out.farRejected = a.length === 0; click(nb); out.nearAdded = a.length === 1 && a[0] === nb;
     const gold0 = C.gold; C.gold = 999; click(nb, true); out.refunded = a.length === 0 && C.gold < 999; C.gold = gold0; return out;
   });
-  console.log("tree clicks:", JSON.stringify(tc)); if (Object.values(tc).some((v) => v !== true)) errs.push("tree click failed: " + JSON.stringify(tc));
+  if (Object.values(tc).some((v) => v !== true)) errs.push("tree click failed: " + JSON.stringify(tc));
   await pg.keyboard.press("Escape");
   const wd = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, ms = D.monsters().filter((m) => !m.area || m.area === "world");
@@ -127,7 +129,7 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     let ok = true; for (let i = 0; i < 80; i++) { const n = D.spawnMonster(i % 2 === 0), far = ["frost", "wastes", "abyss"].includes(D.biomeAt(n.x, n.y)); if (far !== (i % 2 === 0)) ok = false; } out.spawnSplit = ok;
     return out;
   });
-  console.log("world:", JSON.stringify(wd)); if (Object.values(wd).some((v) => v !== true)) errs.push("world check failed: " + JSON.stringify(wd));
+  if (Object.values(wd).some((v) => v !== true)) errs.push("world check failed: " + JSON.stringify(wd));
   const mp = await pg.evaluate(async () => {
     const D = window.__rpgDebug, M = D.maps, P = window.RpgCore, C = D.chars(), out = {}, g = M.state(), ms = D.monsters();
     out.starter = g.bag.length >= 2 && g.bag[0].tier === 1;
@@ -157,9 +159,9 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     const wm = ms.find((m) => m.alive && !m.map); const b1 = g.bag.length; wm.boss = true; for (let i = 0; i < 40; i++) D.gearDrop(wm); wm.boss = false; out.worldDrops = g.bag.length > b1;
     return out;
   });
-  console.log("maps:", JSON.stringify(mp)); if (Object.values(mp).some((v) => v !== true)) errs.push("map check failed: " + JSON.stringify(mp));
+  if (Object.values(mp).some((v) => v !== true)) errs.push("map check failed: " + JSON.stringify(mp));
   await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
-  const mw = { open: await pg.locator(".mp-win.open").count() === 1, cards: await pg.locator(".mp-card").count() }; console.log("map ui:", JSON.stringify(mw)); if (!mw.open || mw.cards < 2) errs.push("map ui failed");
+  const mw = { open: await pg.locator(".mp-win.open").count() === 1, cards: await pg.locator(".mp-card").count() }; if (!mw.open || mw.cards < 2) errs.push("map ui failed");
   await pg.locator(".mp-card").first().click(); await pg.keyboard.press("Escape");
   const as = await pg.evaluate(() => {
     const D = window.__rpgDebug, C = D.chars(), P = window.RpgCore, A = D.school(), g = D.maps.state(), out = {}, cls = C.classId, o = P.SCHOOLS[cls][0];
@@ -170,29 +172,56 @@ const { chromium } = require("playwright"); const path = require("path"); const 
     A.pick = null; A.nodes = []; D.recalc(); out.reset = D.maxHp() === h0 && D.stats().armour === a0 && D.stats().pctDmg === pd0;
     g.best = 0; return out;
   });
-  console.log("school:", JSON.stringify(as)); if (Object.values(as).some((v) => v !== true)) errs.push("school check failed: " + JSON.stringify(as));
+  if (Object.values(as).some((v) => v !== true)) errs.push("school check failed: " + JSON.stringify(as));
   const au = await pg.evaluate(async () => { const D = window.__rpgDebug; D.maps.state().best = 6; D.chars().gold = 9999; return true; });
   await pg.keyboard.press("KeyV"); await pg.evaluate(() => window.__tick());
-  const aw = { open: await pg.locator(".as-win.open").count() === 1, cards: await pg.locator(".as-card").count() }; console.log("school ui:", JSON.stringify(aw)); if (!aw.open || aw.cards !== 2) errs.push("school ui failed");
+  const aw = { open: await pg.locator(".as-win.open").count() === 1, cards: await pg.locator(".as-card").count() }; if (!aw.open || aw.cards !== 2) errs.push("school ui failed");
   await pg.locator(".as-card").first().click(); await pg.locator(".as-node").first().click();
   const picked = await pg.evaluate(() => { const A = window.__rpgDebug.school(); return { pick: !!A.pick, n: A.nodes.slice() }; });
-  console.log("school click:", JSON.stringify(picked)); if (!picked.pick || picked.n.join() !== "1") errs.push("school click failed " + JSON.stringify(picked));
+  if (!picked.pick || picked.n.join() !== "1") errs.push("school click failed " + JSON.stringify(picked));
   await pg.locator(".as-node").nth(1).click(); await pg.locator(".as-node").nth(3).click();
   const p2 = await pg.evaluate(() => window.__rpgDebug.school().nodes.slice()); if (p2.join() !== "1,2,4") errs.push("school chain failed " + p2);
   await pg.evaluate(() => { const A = window.__rpgDebug.school(); A.pick = null; A.nodes = []; window.__rpgDebug.maps.state().best = 0; window.__rpgDebug.recalc(); });
   await pg.keyboard.press("Escape");
-  console.log("telegraph:", JSON.stringify(tg));
   if (Object.values(tg).some((v) => v !== true)) errs.push("telegraph check failed: " + JSON.stringify(tg));
-  console.log("ailments:", JSON.stringify(ar));
-  if (Object.values(ar).some((v) => v !== true)) { console.log("AILMENT FAIL"); errs.push("ailment check failed: " + JSON.stringify(ar)); }
+  if (Object.values(ar).some((v) => v !== true)) { errs.push("ailment check failed: " + JSON.stringify(ar)); }
   const rs = await pg.evaluate(() => { const D = window.__rpgDebug, real = Date.now; const off = 200000; Date.now = () => real() + off; for (let i = 0; i < 5; i++) window.__tick(); Date.now = real;
     const ms = D.monsters(); return { alive: ms.filter((m) => m.alive).length, badHp: ms.filter((m) => m.alive && (!(m.hp > 0) || m.hp > m.maxHp + 1)).length, lootLeft: D.groundLoot.length }; });
-  console.log("after +200s:", JSON.stringify(rs));
+  await pg.evaluate(() => window.dispatchEvent(new Event("pagehide")));
   const saved = await pg.evaluate(() => Object.keys(localStorage));
-  console.log("localStorage keys:", saved.join(","));
-  const gear = await pg.evaluate(() => { const v = localStorage.getItem("tanot:rpg:save"); return v && JSON.parse(v).char.gear; });
-  console.log("saved gear:", gear ? "yes inv=" + gear.inv.length + " stones=" + JSON.stringify(gear.stones) : "NO");
+  const gear = await pg.evaluate(() => { const v = localStorage.getItem("tanot:rpg:save"); return v && JSON.parse(v).gear; });
+  expect(gear, "เซฟต้องมี gear ระดับบน").toBeTruthy();
   const all = errs.concat(await pg.evaluate(() => window.__errs));
-  console.log(all.length ? "ERRORS:\n" + all.slice(0, 8).join("\n---\n") : "no runtime errors");
-  await b.close(); process.exit(all.length ? 1 : 0);
-})();
+  expect(all.slice(0, 8), "runtime errors").toEqual([]);
+});
+
+test('หน้าต่างกระเป๋า/หลอมของ (DOM ล้วน) ใช้หิน ใส่แหวน ขายของ', async ({ page: pg }) => {
+  const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text()));
+  await pg.setViewportSize({ width: 1000, height: 700 });
+  await pg.goto('/tests/fixtures/rpg-ui-stub.html');
+  await pg.waitForFunction(() => window.ui);
+  await pg.keyboard.press('KeyI'); await expect(pg.locator('.rpg-win.open')).toHaveCount(1);
+  await pg.locator('.rpg-cell').nth(0).dblclick();
+  expect(await pg.evaluate(() => !!gear.eq.weapon)).toBe(true);
+  // หินปลุกกับอาวุธที่สวมอยู่ แล้วหินยังถูกเลือกอยู่: คลิกไอเทมในกระเป๋าต่อได้เลย
+  await pg.locator('.rpg-stone').nth(0).click(); await pg.locator('.rpg-slot', { hasText: 'อาวุธ' }).click();
+  expect(await pg.evaluate(() => gear.eq.weapon.rarity)).toBe('magic');
+  const idx = await pg.evaluate(() => gear.inv.findIndex((i) => i && i.rarity === 'normal'));
+  await pg.locator('.rpg-cell').nth(idx).click();
+  expect(await pg.evaluate((i) => gear.inv[i].rarity, idx)).toBe('magic');
+  const before = await pg.evaluate(() => gear.stones.awaken);
+  await pg.locator('.rpg-cell').nth(idx).click();
+  expect(await pg.evaluate(() => gear.stones.awaken)).toBe(before);
+  expect((await pg.evaluate(() => toasts)).some((t) => t.includes('⚠️'))).toBe(true);
+  await pg.keyboard.press('Escape');
+  for (let k = 0; k < 2; k++) { const ri = await pg.evaluate(() => gear.inv.findIndex((i) => i.slot === 'ring')); await pg.locator('.rpg-cell').nth(ri).dblclick(); }
+  expect(await pg.evaluate(() => !!(gear.eq.ring1 && gear.eq.ring2))).toBe(true);
+  const g0 = await pg.evaluate(() => getGold()); const ni = await pg.evaluate(() => gear.inv.findIndex((i) => i && i.rarity === 'normal'));
+  await pg.locator('.rpg-cell').nth(ni).click(); await pg.locator('button', { hasText: 'ขาย' }).click();
+  expect(await pg.evaluate(() => getGold())).toBeGreaterThan(g0);
+  await expect(pg.locator('.rpg-stats')).toContainText('ต้านไฟ');
+  await pg.keyboard.press('Escape'); await expect(pg.locator('.rpg-win.open')).toHaveCount(0);
+  // Ctrl/⌘ + ปุ่มลัด ไม่เปิดหน้าต่างเกม
+  await pg.keyboard.press('Control+KeyI'); await expect(pg.locator('.rpg-win.open')).toHaveCount(0);
+  expect(errs).toEqual([]);
+});

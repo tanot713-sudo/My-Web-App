@@ -80,6 +80,6 @@
     placeholders(scene);
   }
 
-  const api = { base: "../../assets/rpg/", FRAME, SHEETS, ITEMS, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);
