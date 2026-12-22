@@ -44,3 +44,9 @@ Pages that are PWA-installable also register `sw.js` (see below) via `shell.js`.
 - ป้ายสั้น: `TAB_SHORT` (หน้า) / `AREA_SHORT` (หมวด) — หน้าใหม่ที่ชื่อยาวเกิน ~8 ตัวอักษรต้องเพิ่ม (เทสต์ "แผ่นเมนู" วัดที่ 360px)
 - หน้าที่ `body` คิดสีธีมเอง (`game-theme.css`) ต้องประกาศ `--ome-fill`/`--ome-fill-hover` ใหม่ด้วย (ค่าที่ `:root` ผูกสีของธีมเว็บไว้แล้ว)
 - โค้ดที่เช็ก "เมนูเปิดอยู่" ต้องดูทั้ง `.ome-drawer.open` และ `.ome-sheet.open` (เช่น `craft-frame.js`)
+
+### ขนาดตัวอักษร · โหมดสี · เปลี่ยนหน้าแบบจาง (`tests/display-settings.spec.js`)
+- **ขนาด** `ome:size` = `small|normal|large` → `html[data-size]` (ปกติ = ไม่มี attribute) เปลี่ยนชุด `--ome-fs-*` ใน `theme.css`; ข้อความ shell ที่เป็น px คูณ `--ome-fz` · จอ ≤ 700px พื้นของ xs/sm คือ `--ome-fs-min` · `[data-doc-area]` ได้ค่าปกติเสมอ · หน้าที่เขียน `font-size` เป็น px เองไม่ขยายตาม
+- **โหมด** `OmeTheme.set('mode', 'light'|'dark'|'auto')`: "ตามเครื่อง" = ลบคีย์ `ome:theme` (ไม่เก็บคำว่า auto) และฟัง `prefers-color-scheme` ขณะเปิดค้าง · `get('theme')` = ที่แสดงจริง, `get('mode')` = ที่เลือก · ปุ่มสลับสว่าง/มืดบนแถบ = เลือกเอง · `color-scheme` ตั้งคู่กับ `data-theme` ใน `theme.css`
+- **จาง** `@view-transition{navigation:auto}` 0.16s เฉพาะ `prefers-reduced-motion:no-preference` — เบราว์เซอร์ที่ไม่รองรับเปลี่ยนหน้าทันที
+- `--ome-seg-on` = พื้นของตัวที่เลือกใน `.segmented`/แถบหมวดของแผ่นเมนู (มืด = สว่างกว่าราง) · แถวท้ายการ์ดที่มีแต่ปุ่ม `.ghost` หักระยะในปุ่มออกเอง

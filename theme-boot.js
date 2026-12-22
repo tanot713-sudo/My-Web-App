@@ -22,7 +22,10 @@
     orange: ['#F4EEE4', '#15100A'], graphite: ['#EEEFF2', '#0C0C0E'], olive: ['#EEF0E8', '#0E100A'], plum: ['#F3EEF1', '#120C10']
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
-  var DEFAULTS = { accent: 'teal', style: 'flat', font: 'ibmplex', bg: 'off' };
+  var SIZES = ['small', 'normal', 'large'];
+  var DEFAULTS = { accent: 'teal', style: 'flat', font: 'ibmplex', bg: 'off', size: 'normal' };
+  /* โหมด 'auto' (ตามเครื่อง) = ไม่มีคีย์ 'ome:theme' — ไม่เก็บคำว่า auto เพราะ theme-boot รุ่นเก่าที่ค้างแคชจะอ่านเป็นชื่อสีเดิม */
+  var DARK_MQ = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
   /* ── ภาพพื้นหลังรายหน้า: แผนที่ชื่อหน้า → กลุ่มภาพ (ที่เดียวของทั้งเว็บ) ──
      ภาพ = assets/backgrounds/<กลุ่ม>-light.webp / <กลุ่ม>-dark.webp — เปลี่ยนภาพได้ด้วยการแทนไฟล์อย่างเดียว
@@ -73,13 +76,14 @@
   }
   function valid(kind, v) {
     if (kind === 'bg') return BG_LEVELS.indexOf(v) >= 0;
+    if (kind === 'size') return SIZES.indexOf(v) >= 0;
     return kind === 'accent' ? ACCENTS.indexOf(v) >= 0 : kind === 'style' ? STYLES.indexOf(v) >= 0 : !!FONTS[v];
   }
   function get(kind) {
-    if (kind === 'theme') {
+    if (kind === 'theme' || kind === 'mode') { // theme = ที่แสดงจริง · mode = ที่ผู้ใช้เลือก
       var t = read('ome:theme');
       if (t === 'light' || t === 'dark') return t;
-      return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      return kind === 'mode' ? 'auto' : DARK_MQ && DARK_MQ.matches ? 'dark' : 'light';
     }
     var v = read('ome:' + kind);
     if (OLD[kind] && OLD[kind][v]) { v = OLD[kind][v]; write('ome:' + kind, v); }
@@ -134,10 +138,11 @@
 
   var listeners = [];
   function apply() {
-    var s = { theme: get('theme'), accent: get('accent'), style: get('style'), font: get('font'), bg: get('bg') };
+    var s = { theme: get('theme'), accent: get('accent'), style: get('style'), font: get('font'), bg: get('bg'), size: get('size') };
     doc.setAttribute('data-theme', s.theme);
     doc.setAttribute('data-accent', s.accent);
     doc.setAttribute('data-style', s.style);
+    if (s.size === 'normal') doc.removeAttribute('data-size'); else doc.setAttribute('data-size', s.size);
     /* ภาพพื้นหลัง: CSS ใน theme.css เลือกไฟล์ -light/-dark ตาม data-theme เอง โหลดเฉพาะภาพของหน้านี้
        (?embed=1 = หน้าที่ฝังในป๊อปอัพ ไม่ใส่ภาพซ้อนกับหน้าแม่) */
     /* ผู้ใช้ตั้งภาพของกลุ่มนี้ไว้เองแต่ไม่เคยเลือกความเข้ม → แสดงภาพนั้น (ค่าเริ่มต้น "ปิด" ปิดเฉพาะภาพตกแต่งที่มากับเว็บ) */
@@ -159,11 +164,21 @@
     return s;
   }
   function set(kind, v) {
+    if (kind === 'mode') {
+      if (v === 'auto') { try { localStorage.removeItem('ome:theme'); } catch (e) {} return changed('theme'); }
+      kind = 'theme';
+    }
     if (kind === 'theme' ? (v !== 'light' && v !== 'dark') : !valid(kind, v)) return;
     write('ome:' + kind, v);
+    changed(kind);
+  }
+  function changed(kind) {
     var s = apply();
     for (var i = 0; i < listeners.length; i++) { try { listeners[i](s, kind); } catch (e) {} }
   }
+  /* เครื่องสลับสว่าง/มืดขณะเปิดหน้าค้าง */
+  function onSystem() { if (get('mode') === 'auto') changed('theme'); }
+  if (DARK_MQ) { if (DARK_MQ.addEventListener) DARK_MQ.addEventListener('change', onSystem); else if (DARK_MQ.addListener) DARK_MQ.addListener(onSystem); }
 
   /* ตั้ง/ล้างภาพของกลุ่ม: อ่านสด → แก้ → เขียน (tanot-data ซิงก์ทีละกลุ่ม) · group ต้องเป็นกลุ่มที่มีจริง */
   function writeBgMap(m) {
@@ -196,7 +211,7 @@
 
   window.OmeTheme = {
     bgAllGroups: bgAllGroups, bgCustom: bgCustom, bgMap: bgMap, setBgCustom: setBgCustom, clearBgCustomById: clearBgCustomById,
-    accents: ACCENTS, styles: STYLES, fonts: FONTS, bgGroups: BG_GROUPS, bgLevels: BG_LEVELS,
+    accents: ACCENTS, styles: STYLES, fonts: FONTS, bgGroups: BG_GROUPS, bgLevels: BG_LEVELS, sizes: SIZES,
     get: get, set: set, apply: apply, loadFont: loadFont, bgGroup: bgGroup,
     onChange: function (fn) { listeners.push(fn); }
   };

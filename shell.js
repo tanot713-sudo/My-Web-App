@@ -76,7 +76,7 @@
   if (I18N) I18N.add('shell', {
     th: {
       mainNav: 'เมนูหลัก Tanot', openMenu: 'เปิดเมนู', closeMenu: 'ปิดเมนู', menu: 'เมนู Tanot', expand: 'ขยาย {label}',
-      search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', settings: 'ตั้งค่า',
+      search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', mode: 'โหมดสี', 'mode.light': 'สว่าง', 'mode.dark': 'มืด', 'mode.auto': 'ตามเครื่อง', size: 'ขนาดตัวอักษร', 'size.small': 'เล็ก', 'size.normal': 'ปกติ', 'size.large': 'ใหญ่', settings: 'ตั้งค่า',
       accent: 'เลือกธีมเว็บ', style: 'ประเภทธีม', lang: 'ภาษา', font: 'ตัวอักษร', bg: 'ความเข้มภาพพื้นหลัง', bgimg: 'ภาพพื้นหลังหน้านี้…',
       'bg.off': 'ปิด (ปกติ)', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง', 'bg.strong': 'ชัด',
       tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
@@ -89,7 +89,7 @@
     },
     en: {
       mainNav: 'Tanot main menu', openMenu: 'Open menu', closeMenu: 'Close menu', menu: 'Tanot menu', expand: 'Expand {label}',
-      search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', settings: 'Settings',
+      search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', mode: 'Appearance', 'mode.light': 'Light', 'mode.dark': 'Dark', 'mode.auto': 'Match device', size: 'Text size', 'size.small': 'Small', 'size.normal': 'Normal', 'size.large': 'Large', settings: 'Settings',
       accent: 'Accent colour', style: 'Surface style', lang: 'Language', font: 'Font', bg: 'Background image intensity', bgimg: 'This page background image…',
       'bg.off': 'Off (default)', 'bg.soft': 'Light', 'bg.mid': 'Medium', 'bg.strong': 'Vivid',
       tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
@@ -482,6 +482,34 @@
     styleRow.addEventListener('click', function () { styleWrap.classList.toggle('open'); });
     settingsPanel.appendChild(styleWrap);
 
+    /* แถวตัวเลือกข้อความล้วนของ OmeTheme (โหมด / ขนาดตัวอักษร) */
+    function pickRow(kind, ids) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'ome-settings-row';
+      row.appendChild(i18nText(document.createElement('span'), kind));
+      var wrap = document.createElement('div');
+      wrap.className = 'ome-theme-swatches';
+      ids.forEach(function (id) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ome-theme-swatch';
+        b.setAttribute('data-' + kind + '-id', id);
+        b.appendChild(i18nText(document.createElement('span'), kind + '.' + id));
+        b.addEventListener('click', function () { themeSet(kind, id); });
+        wrap.appendChild(b);
+      });
+      function mark() {
+        [].forEach.call(wrap.children, function (b) { var on = b.getAttribute('data-' + kind + '-id') === themeGet(kind); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      }
+      mark();
+      if (OT) OT.onChange(mark);
+      row.addEventListener('click', function () { wrap.classList.toggle('open'); });
+      settingsPanel.appendChild(row);
+      settingsPanel.appendChild(wrap);
+    }
+    pickRow('mode', ['light', 'dark', 'auto']);
+
     /* แถว "ภาษา" — จุดกลางเดียวสลับภาษาของทุกเครื่องมือที่รองรับ 2 ภาษา (กลไกเดียวกับ
        แถบเลือกธีมเว็บด้านบน) กดแล้วกางตัวเลือก ไทย/English เลือกแล้วอัปเดตทันทีถ้าเครื่องมือ
        ในหน้าปัจจุบันมี window.omeApplyLang (ไม่มีก็แค่บันทึกค่าไว้ ให้หน้าเครื่องมือถัดไปอ่านเจอ) */
@@ -561,6 +589,7 @@
       fontWrap.classList.toggle('open');
     });
     settingsPanel.appendChild(fontWrap);
+    pickRow('size', ['small', 'normal', 'large']);
 
     /* แถว "ความเข้มภาพพื้นหลัง" — 4 ระดับ ปิด(ค่าเริ่มต้น)/อ่อน/กลาง/ชัด เก็บที่ OmeTheme ('ome:bg') แบบเดียวกับค่าธีมอื่น
        (theme-boot.js ตั้ง html[data-bg-level] ให้ theme.css คุม scrim/ฟิลเตอร์ของภาพ) */
