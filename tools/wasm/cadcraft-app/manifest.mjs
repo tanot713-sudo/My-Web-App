@@ -33,7 +33,7 @@ man.libs['cadcraft-app'] = {
   licenseFile: 'LICENSE-MIT',
   app: 'apps/cadcraft-web',
   patches: fs.readdirSync(path.join(root, 'tools/wasm/cadcraft-app/patches')).filter((f) => f.endsWith('.patch')).sort(),
-  buildLabel: 'tanot',
+  buildLabel: 'custom',
   fonts: { source: 'https://github.com/storytold/craft-fonts', commit: fontsRev, license: 'OFL-1.1' },
   wrapper: 'tools/wasm/cadcraft-app',
   rustc,

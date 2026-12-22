@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v792';
+const CACHE = 'ome-v793';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -169,6 +169,7 @@ const PRECACHE = [
   './excel-pro.js',
   './word-pro.html',
   './word-pro.js', './word-pro-tools.js', './word-pro-legal.js', './meeting-summary.js',
+  './cad-legacy.js',
   './cad-pro.html',
   './cad-pro.js',
   CRAFT_MANIFEST,

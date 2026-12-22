@@ -1,41 +1,55 @@
+From 4720e9478ab693fd02d834b629b434577e1f04ff Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 10:10:42 +0700
+Subject: [PATCH 2/8] 0002
+
+---
+ crates/ui-egui/src/i18n.rs       |   20 +-
+ crates/ui-egui/src/i18n/tests.rs |   16 +-
+ crates/ui-egui/src/i18n/th.tsv   | 1473 ++++++++++++++++++++++++++++++
+ crates/ui-egui/src/menus.rs      |    1 +
+ crates/ui-egui/src/options.rs    |    2 +-
+ crates/ui-egui/src/theme.rs      |    3 +
+ 6 files changed, 1511 insertions(+), 4 deletions(-)
+ create mode 100644 crates/ui-egui/src/i18n/th.tsv
+
 diff --git a/crates/ui-egui/src/i18n.rs b/crates/ui-egui/src/i18n.rs
-index 546ac77..920a8b7 100644
+index bc232172..b7b16776 100644
 --- a/crates/ui-egui/src/i18n.rs
 +++ b/crates/ui-egui/src/i18n.rs
-@@ -51,10 +51,12 @@ pub enum Preference {
-     Bosnian,
-     #[serde(rename = "vi")]
-     Vietnamese,
+@@ -63,9 +63,11 @@ pub enum Preference {
+     Portuguese,
+     #[serde(rename = "fi")]
+     Finnish,
 +    #[serde(rename = "th")]
 +    Thai,
  }
- 
  impl Preference {
--    pub const ALL: [Self; 20] = [
-+    pub const ALL: [Self; 21] = [
+-    pub const ALL: [Self; 26] = [
++    pub const ALL: [Self; 27] = [
          Self::Auto,
          Self::English,
          Self::Greek,
-@@ -75,6 +77,7 @@ impl Preference {
-         Self::Georgian,
-         Self::Bosnian,
-         Self::Vietnamese,
+@@ -92,6 +94,7 @@ impl Preference {
+         Self::Dutch,
+         Self::Portuguese,
+         Self::Finnish,
 +        Self::Thai,
      ];
  
      /// Every preference in the order the Interface Language dialog lists them: Auto, then English
-@@ -125,6 +128,7 @@ impl Preference {
-             Self::Georgian => "ka",
-             Self::Bosnian => "bs",
-             Self::Vietnamese => "vi",
+@@ -148,6 +151,7 @@ impl Preference {
+             Self::Dutch => "nl",
+             Self::Portuguese => "pt-PT",
+             Self::Finnish => "fi",
 +            Self::Thai => "th",
          }
      }
  
-@@ -171,6 +175,14 @@ impl Preference {
-                     "Vietnamese"
-                 }
-             }
+@@ -213,6 +217,14 @@ impl Preference {
+             Self::Dutch => "Nederlands",
+             Self::Portuguese => "Português (Portugal)",
+             Self::Finnish => "Suomi",
 +            // Thai letters come from the craft-fonts `Thai` face (as Georgian does).
 +            Self::Thai => {
 +                if crate::theme::can_show("th") {
@@ -47,57 +61,57 @@ index 546ac77..920a8b7 100644
          }
      }
  
-@@ -204,6 +216,7 @@ impl Preference {
-             Self::Georgian => "ka",
-             Self::Bosnian => "bs",
-             Self::Vietnamese => "vi",
+@@ -253,6 +265,7 @@ impl Preference {
+             Self::Portuguese => "pt-PT",
+             Self::Auto => locales.iter().find_map(|s| resolve_locale(s, language_is_available)).unwrap_or("en"),
+             Self::Finnish => "fi",
 +            Self::Thai => "th",
-             Self::Auto => locales.iter().find_map(|s| locale_language(s)).unwrap_or("en"),
          }
      }
-@@ -220,7 +233,7 @@ pub struct Language {
+ }
+@@ -268,7 +281,7 @@ pub struct Language {
      catalog: OnceLock<Catalog<'static>>,
  }
  
--pub static LANGUAGES: [Language; 19] = [
-+pub static LANGUAGES: [Language; 20] = [
+-pub static LANGUAGES: [Language; 25] = [
++pub static LANGUAGES: [Language; 26] = [
      Language { code: "en", name: "English", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+     Language { code: "pl", name: "Polski", source: include_str!("i18n/pl.tsv"), plural: plural_pl, plural_forms: 3, catalog: OnceLock::new() },
      // Greek: one for exactly 1; other for zero and all other integer counts.
-     Language {
-@@ -279,6 +292,9 @@ pub static LANGUAGES: [Language; 19] = [
-     Language {
-         code: "vi", name: "Tiếng Việt", source: include_str!("i18n/vi.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new()
-     },
+@@ -345,6 +358,9 @@ pub static LANGUAGES: [Language; 25] = [
+     Language { code: "pt-PT", name: "Português (Portugal)", source: "", plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
+     // Finnish plurals follow the English rule: one (1), other (partitive singular after the number).
+     Language { code: "fi", name: "Suomi", source: include_str!("i18n/fi.tsv"), plural: plural_en, plural_forms: 2, catalog: OnceLock::new() },
 +    // Thai has no grammatical plural ("3 คอมมิต"), so one form, the Korean rule. Its letters come
 +    // from the craft-fonts `Thai` face (`theme::can_show`).
 +    Language { code: "th", name: "ไทย", source: include_str!("i18n/th.tsv"), plural: plural_ko, plural_forms: 1, catalog: OnceLock::new() },
  ];
  
- /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8` and `pt_BR.UTF-8`.
+ /// BCP 47 and POSIX locale tags, including `uk-UA`, `uk_UA.UTF-8`, `pt_BR.UTF-8`, `pt-PT`
 diff --git a/crates/ui-egui/src/i18n/tests.rs b/crates/ui-egui/src/i18n/tests.rs
-index 2d13612..4417463 100644
+index 6fca38f3..33b1de55 100644
 --- a/crates/ui-egui/src/i18n/tests.rs
 +++ b/crates/ui-egui/src/i18n/tests.rs
-@@ -206,6 +206,7 @@ fn assert_additional_locale_aliases() {
-         ("vi", &["vi", "vi-VN", "vi_VN.UTF-8", "VI-vn", " vi-VN "]),
-         ("el", &["el", "el-GR", "el_GR.UTF-8", "EL-cy"]),
+@@ -339,6 +339,7 @@ fn assert_additional_locale_aliases() {
          ("ka", &["ka", "ka-GE", "ka_GE.UTF-8", "KA-ge", " ka-GE "]),
+         ("ta", &["ta", "ta-IN", "ta_IN.UTF-8", "TA-in", " ta-LK ", "ta-SG", "ta_MY.UTF-8"]),
+         ("nl", &["nl", "nl-NL", "nl_NL.UTF-8", "NL-nl", " nl-BE ", "nl_BE.UTF-8"]),
 +        ("th", &["th", "th-TH", "th_TH.UTF-8", "TH-th", " th-TH "]),
          ("zh", &["zh", "zh-CN"]),
      ] {
          for tag in tags {
-@@ -485,7 +486,7 @@ fn dialogs_render_in_every_language_and_keep_their_source_ids() {
+@@ -625,7 +626,7 @@ fn dialogs_render_in_every_language_and_keep_their_source_ids() {
  #[test]
  fn interface_fonts_cover_every_letter_in_each_catalog() {
      for language in translated() {
--        let extra_font = ["ko", "zh", "ar", "vi", "ka"].contains(&language.code);
-+        let extra_font = ["ko", "zh", "ar", "vi", "ka", "th"].contains(&language.code);
+-        let extra_font = ["ko", "zh", "ar", "he", "vi", "ka", "ta"].contains(&language.code);
++        let extra_font = ["ko", "zh", "ar", "he", "vi", "ka", "ta", "th"].contains(&language.code);
          if extra_font && !crate::theme::can_show(language.code) {
              continue;
          }
-@@ -656,3 +657,16 @@ fn vietnamese_takes_one_form_and_needs_a_font_with_its_letters() {
-         assert_eq!(Preference::Vietnamese.name(), "Vietnamese");
-     }
+@@ -1049,3 +1050,16 @@ fn default_fonts_cover_finnish_letters_and_quotes() {
+         }
+     });
  }
 +
 +/// Thai takes one form for every count, keeps " or [" before command options, and shows only with
@@ -114,7 +128,7 @@ index 2d13612..4417463 100644
 +}
 diff --git a/crates/ui-egui/src/i18n/th.tsv b/crates/ui-egui/src/i18n/th.tsv
 new file mode 100644
-index 0000000..2653242
+index 00000000..26532426
 --- /dev/null
 +++ b/crates/ui-egui/src/i18n/th.tsv
 @@ -0,0 +1,1473 @@
@@ -1592,47 +1606,47 @@ index 0000000..2653242
 +menu	Modify	ปรับแก้
 +menu	View	มุมมอง
 diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
-index acabe21..1623868 100644
+index 0f60da07..646e7968 100644
 --- a/crates/ui-egui/src/menus.rs
 +++ b/crates/ui-egui/src/menus.rs
-@@ -340,6 +340,7 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
-             }
-             "ar" => "No Arabic font is installed, so the interface stays in English. Install one (Noto Sans Arabic, for example) to use Arabic.",
+@@ -377,6 +377,7 @@ fn run_language_command(app: &mut CadApp, id: &str, params: &Value) -> Option<Re
+             "he" => "No Hebrew font is installed, so the interface stays in English. Install one (Noto Sans Hebrew, for example) to use Hebrew.",
              "ka" => "This build has no Georgian font, so the interface stays in English. Build with craft-fonts (its Geor face) to use Georgian.",
+             "ta" => "No Tamil font is installed, so the interface stays in English. Install one (Noto Sans Tamil or Lohit Tamil, for example) to use Tamil.",
 +            "th" => "This build has no Thai font, so the interface stays in English. Build with craft-fonts (its Thai face) to use Thai.",
              _ => "No Chinese font is installed, so the interface stays in English. Install one (Noto Sans CJK, for example) to use Chinese.",
          });
      }
 diff --git a/crates/ui-egui/src/options.rs b/crates/ui-egui/src/options.rs
-index d81b77f..e92562e 100644
+index 90054219..5ee124fc 100644
 --- a/crates/ui-egui/src/options.rs
 +++ b/crates/ui-egui/src/options.rs
 @@ -10,7 +10,7 @@
  //! |---|---|
  //! | `theme` | `"system"`, `"light"` or `"dark"` |
  //! | `animations` | `"system"`, `"on"` or `"off"`: dialog and menu fades and smoothed scrolling |
--//! | `interfaceLanguage` | `"auto"`, `"en"`, `"uk"`, `"pt-BR"`, `"de"`, `"es"`, `"cs"`, `"ru"`, `"fr"`, `"zh"`, `"it"`, `"ko"`, `"sv"`, `"ar"`, `"hu"`, `"tr"`, `"bs"`, `"vi"`, `"el"` or `"ka"` |
-+//! | `interfaceLanguage` | `"auto"`, `"en"`, `"uk"`, `"pt-BR"`, `"de"`, `"es"`, `"cs"`, `"ru"`, `"fr"`, `"zh"`, `"it"`, `"ko"`, `"sv"`, `"ar"`, `"hu"`, `"tr"`, `"bs"`, `"vi"`, `"el"`, `"ka"` or `"th"` |
+-//! | `interfaceLanguage` | `"auto"`, `"en"`, `"uk"`, `"pt-BR"`, `"de"`, `"es"`, `"cs"`, `"ru"`, `"fr"`, `"zh"`, `"it"`, `"ko"`, `"sv"`, `"ar"`, `"he"`, `"hu"`, `"tr"`, `"bs"`, `"vi"`, `"el"`, `"ka"`, `"ta"`, `"nl"`, `"pt-PT"` or `"fi"` |
++//! | `interfaceLanguage` | `"auto"`, `"en"`, `"uk"`, `"pt-BR"`, `"de"`, `"es"`, `"cs"`, `"ru"`, `"fr"`, `"zh"`, `"it"`, `"ko"`, `"sv"`, `"ar"`, `"he"`, `"hu"`, `"tr"`, `"bs"`, `"vi"`, `"el"`, `"ka"`, `"ta"`, `"nl"`, `"pt-PT"`, `"fi"` or `"th"` |
  //! | `saveFormat` | `"dxf"` or `"dwg"`: the format Save As suggests for new drawings |
  //! | `saveVersion` | `"2000"` … `"2018"`: the version drawings with no file yet are saved in |
  //! | `SAVETIME` | minutes between automatic saves, 0–600 (0: off) |
 diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
-index 48cd8ac..5488531 100644
+index 1674f3b4..5ce7f37d 100644
 --- a/crates/ui-egui/src/theme.rs
 +++ b/crates/ui-egui/src/theme.rs
-@@ -493,6 +493,8 @@ fn embedded_ui_faces<'a>(faces: &[&'a cadcraft_fonts::CraftFont], language: &str
-         out.sort_by_key(|f| !f.scripts.contains(&"Hans"));
+@@ -839,6 +839,8 @@ fn embedded_ui_faces<'a>(faces: &[&'a cadcraft_fonts::CraftFont], language: &str
      }
      out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Geor")));
+     out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Hebr")));
 +    // Thai the same way: layer and file names can be Thai in any interface, and the picker shows ไทย.
 +    out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Thai")));
      if language == "ar" {
          out.extend(faces.iter().copied().filter(|f| f.style == "Regular" && f.scripts.contains(&"Arab")));
      }
-@@ -739,6 +741,7 @@ pub fn can_show(language: &str) -> bool {
-         "vi" => vietnamese_font().is_some(),
-         "ar" => arabic_font().is_some() || embedded_script("Arab"),
+@@ -1277,6 +1279,7 @@ pub fn can_show(language: &str) -> bool {
+         "he" => hebrew_font().is_some() || embedded_script("Hebr"),
          "ka" => embedded_script("Geor"),
+         "ta" => tamil_font().is_some() || embedded_script("Taml"),
 +        "th" => embedded_script("Thai"),
          l if l.starts_with("zh") => cjk_font().is_some() || embedded_script("Hans") || embedded_script("Hant"),
          _ => true,

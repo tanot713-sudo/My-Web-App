@@ -1,0 +1,29 @@
+From 917091bf6859d4a8a04dec3422297dc168284214 Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 10:39:40 +0700
+Subject: [PATCH 4/8] 0004 updater tests off
+
+---
+ crates/ui-egui/src/updates_ui.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index 15539981..5ba05896 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -203,6 +203,7 @@ mod tests {
+ 
+     /// Restart to Update with a drawing unsaved closes through Save Changes. Cancel keeps the drawing and the update.
+     #[test]
++    #[ignore = "Tanot: this build never checks for updates"]
+     fn restart_to_update_with_unsaved_work_asks_to_save() {
+         let ctx = egui::Context::default();
+         let mut app = unsaved_with_update_ready(&ctx);
+@@ -221,6 +222,7 @@ mod tests {
+ 
+     /// Don't Save goes on to the exit, where the update installs.
+     #[test]
++    #[ignore = "Tanot: this build never checks for updates"]
+     fn restart_to_update_without_saving_quits() {
+         let ctx = egui::Context::default();
+         let mut app = unsaved_with_update_ready(&ctx);

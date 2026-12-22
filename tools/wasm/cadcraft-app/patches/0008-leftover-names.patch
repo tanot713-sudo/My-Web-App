@@ -1,0 +1,184 @@
+From cb2ba68e2042586409dd276e74292ed60e46ae15 Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 16:00:14 +0700
+Subject: [PATCH 8/8] 0008 leftover names (ACADVER, web title), tests
+
+---
+ apps/cadcraft-web/index.html              |  4 +--
+ apps/cadcraft-web/src/host.rs             |  4 +--
+ apps/cadcraft-web/src/main.rs             | 30 +++++++++++------------
+ crates/engine/src/sysvars.rs              |  2 +-
+ crates/engine/tests/plotters.rs           |  2 +-
+ crates/io/src/tests.rs                    |  2 +-
+ crates/ui-egui/tests/it/options_dialog.rs |  2 +-
+ 7 files changed, 23 insertions(+), 23 deletions(-)
+
+diff --git a/apps/cadcraft-web/index.html b/apps/cadcraft-web/index.html
+index 6cd4ab97..bb5024ae 100644
+--- a/apps/cadcraft-web/index.html
++++ b/apps/cadcraft-web/index.html
+@@ -3,7 +3,7 @@
+ <head>
+   <meta charset="utf-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+-  <title>CADCraft</title>
++  <title>Plano</title>
+   <link data-trunk rel="rust" data-bin="cadcraft-web" data-wasm-opt="z" data-weak-refs />
+   <style>
+     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #22282f; }
+@@ -14,6 +14,6 @@
+ </head>
+ <body>
+   <canvas id="cadcraft_canvas"></canvas>
+-  <div id="cadcraft_loading">Loading CADCraft&hellip;</div>
++  <div id="cadcraft_loading">Loading Plano&hellip;</div>
+ </body>
+ </html>
+diff --git a/apps/cadcraft-web/src/host.rs b/apps/cadcraft-web/src/host.rs
+index 4cdda381..22a35987 100644
+--- a/apps/cadcraft-web/src/host.rs
++++ b/apps/cadcraft-web/src/host.rs
+@@ -90,7 +90,7 @@ impl Bridge {
+ /// The engine's delivery hook in host mode ([`cadcraft_engine::cmd::file::set_deliver`]): hand
+ /// the file to the host page. `Ok` once it was sent; the engine then counts a drawing as saved.
+ pub fn deliver(name: &str, _mime: &str, bytes: &[u8]) -> Result<(), String> {
+-    let bridge = BRIDGE.with(|b| b.borrow().clone()).ok_or("the page that embeds CADCraft is gone")?;
++    let bridge = BRIDGE.with(|b| b.borrow().clone()).ok_or("the page that embeds Plano is gone")?;
+     bridge.post_save(name, bytes)
+ }
+ 
+@@ -101,7 +101,7 @@ pub fn deliver(name: &str, _mime: &str, bytes: &[u8]) -> Result<(), String> {
+ fn receive_open(name: &str, data: &FileData, inbox: &crate::upload::Inbox) {
+     let name = if name == "document" { DEFAULT_NAME } else { name }.to_string();
+     let FileData::Bytes(array) = data else {
+-        inbox.refuse(format!("Open: {name} came as a File; CADCraft reads bytes"));
++        inbox.refuse(format!("Open: {name} came as a File; Plano reads bytes"));
+         return;
+     };
+     // Refuse an oversized drawing before copying it into the app's memory (the data's own length).
+diff --git a/apps/cadcraft-web/src/main.rs b/apps/cadcraft-web/src/main.rs
+index eb44505c..47171d8c 100644
+--- a/apps/cadcraft-web/src/main.rs
++++ b/apps/cadcraft-web/src/main.rs
+@@ -254,7 +254,7 @@ mod web {
+                 match result {
+                     Ok(()) => el.remove(),
+                     Err(e) => {
+-                        el.set_inner_html(&format!("<p>CADCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
++                        el.set_inner_html(&format!("<p>Plano failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
+                     }
+                 }
+             }
+@@ -274,8 +274,8 @@ fn wants_cpu(query: &str) -> bool {
+ #[cfg(any(target_arch = "wasm32", test))]
+ fn document_title(name: Option<&str>, dirty: bool) -> String {
+     match name.filter(|n| !n.trim().is_empty()) {
+-        Some(name) => format!("{name}{} — CADCraft", if dirty { " •" } else { "" }),
+-        None => "CADCraft".to_string(),
++        Some(name) => format!("{name}{} — Plano", if dirty { " •" } else { "" }),
++        None => "Plano".to_string(),
+     }
+ }
+ 
+@@ -340,12 +340,12 @@ mod tests {
+     /// bullet; a blank or missing name leaves the app name alone and never shows a bullet.
+     #[test]
+     fn viewport_title_names_the_document_and_marks_unsaved_changes() {
+-        assert_eq!(document_title(Some("drawing.dwg"), false), "drawing.dwg — CADCraft");
+-        assert_eq!(document_title(Some("drawing.dwg"), true), "drawing.dwg • — CADCraft");
+-        assert_eq!(document_title(Some("Drawing1"), false), "Drawing1 — CADCraft");
+-        assert_eq!(document_title(None, false), "CADCraft");
+-        assert_eq!(document_title(None, true), "CADCraft");
+-        assert_eq!(document_title(Some("   "), true), "CADCraft");
++        assert_eq!(document_title(Some("drawing.dwg"), false), "drawing.dwg — Plano");
++        assert_eq!(document_title(Some("drawing.dwg"), true), "drawing.dwg • — Plano");
++        assert_eq!(document_title(Some("Drawing1"), false), "Drawing1 — Plano");
++        assert_eq!(document_title(None, false), "Plano");
++        assert_eq!(document_title(None, true), "Plano");
++        assert_eq!(document_title(Some("   "), true), "Plano");
+     }
+ 
+     /// Guards the change signal: a title is sent on open, rename, dirty change and close, but
+@@ -353,17 +353,17 @@ mod tests {
+     #[test]
+     fn viewport_title_follows_open_rename_and_dirty_changes_only() {
+         let mut sent = None;
+-        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false).as_deref(), Some("drawing.dwg — CADCraft"));
++        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false).as_deref(), Some("drawing.dwg — Plano"));
+         // The page already has it: send nothing.
+         assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false), None);
+         // Unsaved changes add the bullet.
+-        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), true).as_deref(), Some("drawing.dwg • — CADCraft"));
++        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), true).as_deref(), Some("drawing.dwg • — Plano"));
+         // A rename shows the new name.
+-        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), true).as_deref(), Some("plan.dwg • — CADCraft"));
++        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), true).as_deref(), Some("plan.dwg • — Plano"));
+         // Saving clears it again.
+-        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), false).as_deref(), Some("plan.dwg — CADCraft"));
++        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), false).as_deref(), Some("plan.dwg — Plano"));
+         // Closing the last drawing leaves the app name only.
+-        assert_eq!(title_to_send(&mut sent, None, false).as_deref(), Some("CADCraft"));
++        assert_eq!(title_to_send(&mut sent, None, false).as_deref(), Some("Plano"));
+         assert_eq!(title_to_send(&mut sent, None, false), None);
+     }
+ 
+@@ -381,6 +381,6 @@ mod tests {
+         assert!(push_title(&mut sent, Some("drawing.dwg"), true, |title| written.push(title.to_owned())));
+         // Closing the drawing writes the app name.
+         assert!(push_title(&mut sent, None, false, |title| written.push(title.to_owned())));
+-        assert_eq!(written, ["drawing.dwg — CADCraft", "drawing.dwg • — CADCraft", "CADCraft"]);
++        assert_eq!(written, ["drawing.dwg — Plano", "drawing.dwg • — Plano", "Plano"]);
+     }
+ }
+diff --git a/crates/engine/src/sysvars.rs b/crates/engine/src/sysvars.rs
+index 948fdb6d..2ab3f327 100644
+--- a/crates/engine/src/sysvars.rs
++++ b/crates/engine/src/sysvars.rs
+@@ -11,7 +11,7 @@ mod table;
+ /// ACADVER: the program's release, as a text AutoCAD documents it and `atof` reads back as a
+ /// number. A drawing's `$ACADVER` header is its file version, which is what a save writes, so the
+ /// two are separate values: `get` gives this text, `list` too, and the header stays as read.
+-pub const ACADVER_TEXT: &str = "24.3s (CADCraft)";
++pub const ACADVER_TEXT: &str = "24.3s (Plano)";
+ 
+ const SESSION_VARS: &[&str] = &[
+     // The release text, with or without a drawing (the header's `$ACADVER` is the file version).
+diff --git a/crates/engine/tests/plotters.rs b/crates/engine/tests/plotters.rs
+index e679eff5..88102daa 100644
+--- a/crates/engine/tests/plotters.rs
++++ b/crates/engine/tests/plotters.rs
+@@ -44,7 +44,7 @@ fn manage_devices() {
+     let mut s = session();
+     let n = names(&mut s);
+     assert_eq!(n[..3], ["Plano PDF", "Plano PNG", "Plano SVG"], "built-in devices first");
+-    let pdf = s.execute("plottermanager", &json!({"action": "get", "name": "cadcraft pdf"})).unwrap();
++    let pdf = s.execute("plottermanager", &json!({"action": "get", "name": "plano pdf"})).unwrap();
+     assert!(pdf["builtin"].as_bool().unwrap());
+     let papers = pdf["papers"].as_array().unwrap();
+     assert!(papers.iter().any(|p| p["name"] == "ISO B1 (707.00 x 1000.00 MM)"));
+diff --git a/crates/io/src/tests.rs b/crates/io/src/tests.rs
+index d47c5c43..290bc801 100644
+--- a/crates/io/src/tests.rs
++++ b/crates/io/src/tests.rs
+@@ -2108,7 +2108,7 @@ fn oversized_dwg_and_dxf_are_rejected_early() {
+     // Lines that aren't even group codes: the size is reported before anything is parsed.
+     let text = "not a group code\nx\n".repeat(60);
+     let e = craft_dxf::parse_with_limit(text.as_bytes(), 50).unwrap_err();
+-    assert_eq!(e.to_string(), "drawing too large: 60 DXF group codes, more than the 50 Plano reads (set CADCRAFT_MAX_DXF_TAGS to read more)");
++    assert_eq!(e.to_string(), "drawing too large: 60 DXF group codes, more than the 50 CADCraft reads (set CADCRAFT_MAX_DXF_TAGS to read more)");
+ }
+ 
+ #[test]
+diff --git a/crates/ui-egui/tests/it/options_dialog.rs b/crates/ui-egui/tests/it/options_dialog.rs
+index e236b481..98b2b355 100644
+--- a/crates/ui-egui/tests/it/options_dialog.rs
++++ b/crates/ui-egui/tests/it/options_dialog.rs
+@@ -326,7 +326,7 @@ fn the_ai_agents_tab_shows_the_launchers_switch() {
+     a.ui.dialog = Some("options:agents".into());
+     a.agents = Agents::new(AgentLink::new(None, "Plano test"), AgentSwitch::fixed(false, true), None);
+     let text = render(&mut a, &ctx);
+-    assert!(text.contains("ArtCraft Launcher") && !text.contains("Folder agents can save to"), "{text}");
++    assert!(text.contains("AI apps work with Plano without a window") && !text.contains("Folder agents can save to"), "{text}");
+     a.agents = Agents::new(AgentLink::new(None, "Plano test"), AgentSwitch::fixed(true, false), None);
+     let text = render(&mut a, &ctx);
+     for shown in ["Control Port", "Folder agents can open from", "Folder agents can save to", "is closed"] {

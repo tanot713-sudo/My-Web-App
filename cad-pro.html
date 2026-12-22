@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-i18n="cp.title">โปรแกรมเขียนแบบ 2 มิติ | Tanot</title>
+<title data-i18n="cp.title">Plano | Tanot</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -41,6 +41,12 @@
 .cra-rec-body{flex:1;min-width:0;display:flex;flex-direction:column}
 .cra-rec-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cra-rec-meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+/* จอแคบ: ปุ่มบนแถบอยู่ใน 2 แถว (โทรศัพท์) / 1 แถว (แท็บเล็ต) — ปุ่มเต็มจอเหลือไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
+@media (max-width:900px){
+  .cra-bar{gap:var(--ome-sp-2);padding-inline:var(--ome-sp-3)}
+  #craFull{gap:0;padding-inline:0;width:40px}
+  #craFull span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
 </style>
 </head>
 <body data-layout="app">
@@ -48,15 +54,16 @@
 <main class="page">
 <div class="cra-bar">
   <nav class="crumb"><a href="area.html?a=work" data-i18n="cp.crumb">งาน</a></nav>
-  <h1 data-i18n="cp.h1">โปรแกรมเขียนแบบ 2 มิติ</h1>
+  <h1 data-i18n="cp.h1">Plano</h1>
   <button class="btn" id="craOpen" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="cp.open">เปิดไฟล์</span></button>
   <button class="btn" id="craRecentBtn" type="button" disabled hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-history"/></svg><span data-ome-t="craftapp.recent">ล่าสุด</span></button>
+  <button class="btn" id="cpLegacy" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-pen-line"/></svg><span data-i18n="cp.legacy">เปิดงานเดิม</span></button>
   <button class="btn" id="craSend" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-send"/></svg><span data-i18n="cp.send">ส่งไปแก้ในหน้า CAD</span></button>
   <button class="btn" id="craFull" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span>เต็มจอ</span></button>
-  <input type="file" id="craFile" accept=".dxf,.shx" hidden>
+  <input type="file" id="craFile" accept=".dxf,.pdf,.shx" hidden>
 </div>
 <div class="cra-stage">
-  <iframe id="craFrame" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen data-i18n-attr="title:cp.h1" title="โปรแกรมเขียนแบบ 2 มิติ"></iframe>
+  <iframe id="craFrame" allow="fullscreen; clipboard-read; clipboard-write" allowfullscreen data-i18n-attr="title:cp.h1" title="Plano"></iframe>
   <div class="cra-over" id="craOver">
     <div class="card cra-card">
       <div class="meter-row" id="craLoad" hidden>
@@ -84,12 +91,24 @@
   </div>
   <div class="dialog-foot"><button class="btn" id="craRecentClose" type="button" data-ome-t="craftapp.close">ปิด</button></div>
 </dialog>
+<dialog class="dialog" id="craRestore" aria-labelledby="craRestoreTitle" data-keep-open>
+  <div class="dialog-head"><h2 id="craRestoreTitle" data-i18n="cp.restoreTitle">พบงานที่ยังไม่ได้บันทึก</h2></div>
+  <div class="dialog-body">
+    <p class="cra-rec-name" id="craRestoreName" data-i18n-skip></p>
+    <p class="status" id="craRestoreMeta"></p>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn ghost" id="craRestoreNo" type="button" data-i18n="cp.restoreNo">ทิ้ง</button>
+    <button class="btn primary" id="craRestoreYes" type="button" data-i18n="cp.restoreYes">กู้คืน</button>
+  </div>
+</dialog>
 <div class="cra-foot"><span class="status" id="craStatus" aria-live="polite"></span></div>
 </main>
 
 <script src="craft-loader.js"></script>
 <script src="craft-xfer.js"></script>
 <script src="craft-app.js"></script>
+<script src="cad-legacy.js"></script>
 <script src="cad-pro.js" defer></script>
 </body>
 </html>

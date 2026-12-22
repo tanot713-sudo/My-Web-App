@@ -192,7 +192,7 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     expect(log).toContain('cadcraft-app/' + PARTS[0]);
     await page.evaluate(() => window.OME_LANG.set('en'));
     await expect(page.locator('#craErrText')).toContainText('were not found');
-    await expect(page.locator('h1')).toHaveText('2D drafting');
+    await expect(page.locator('h1')).toHaveText('Plano');
   });
 
   test('ปุ่มเต็มจอ: แอปขยายเต็มจอ (ไม่มีแถบเมนูเว็บ) · กดซ้ำ/ออกแล้วปุ่มกลับเป็นเต็มจอ · EN', async ({ context, page }) => {
@@ -466,5 +466,63 @@ test.describe('ส่งแบบข้ามหน้า cad ↔ โปรแ�
     await page.goto('/cad.html'); // ไม่มี ?import=pro = ไม่อ่าน ไม่ลบ
     await page.waitForTimeout(500);
     expect(await peekXfer(page)).toMatchObject({ name: 'keep.dxf' });
+  });
+});
+
+/* "เปิดงานเดิม" (แบบ 2 มิติของ cad.html) + กู้งานที่ยังไม่บันทึก */
+test.describe('Plano: งานเดิมและการกู้งาน', () => {
+  test.setTimeout(150000);
+  const { SAVED } = require('./cad-legacy-sample.js');
+  const KEY = 'tanot:cad:autosave';
+  const doc = (app) => app.evaluate(() => window.cadcraft.docInspect().catch(() => null));
+
+  test('ไม่มีงานเดิม = ไม่มีปุ่ม · มีงาน = เปิดได้ครบทุกชนิด คีย์เดิมไม่เปลี่ยนแม้ไบต์เดียว', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    await page.goto('/cad-pro.html');
+    await expect(page.locator('#cpLegacy')).toBeHidden();
+    const raw = JSON.stringify(SAVED);
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, raw]);
+    await page.goto('/cad-pro.html');
+    await expect(page.locator('#cpLegacy')).toBeVisible();
+    const app = await ready(page);
+    await page.locator('#cpLegacy').click();
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBeGreaterThan(20);
+    const d = await doc(app);
+    expect(d.title).toBe('งานเดิม.dxf');
+    expect(d.counts).toMatchObject({ Arc: 1, 'Block Reference': 2, Circle: 2, Dimension: 5, Hatch: 1, Leader: 4, Spline: 2 });
+    expect(d.layers.map((l) => [l.name, l.on])).toEqual(expect.arrayContaining([['ผนัง', true], ['ซ่อนไว้', false]]));
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(raw);
+    expect(errors).toEqual([]);
+  });
+
+  test('งานที่ยังไม่บันทึก: เก็บสำเนา → เปิดหน้าใหม่แล้วกู้ได้ · เปิดไฟล์อื่นสำเนาไม่หาย · ทิ้ง = ไม่ถามอีก', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await page.goto('/cad-pro.html');
+    let app = await ready(page);
+    await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBe(5);
+    await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [10, 10]] }));
+    await expect.poll(async () => (await doc(app)).dirty).toBe(true);
+    const rows = () => page.evaluate(() => window.__craftApp.autosavedRows().then((l) => l.map((r) => r.name)));
+    await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return rows(); }, { timeout: 30000 }).toEqual(['plan.dxf']);
+    await page.locator('#craFile').setInputFiles({ name: 'other.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => (await doc(app)).title, { timeout: 30000 }).toBe('other.dxf');
+    expect(await rows()).toEqual(['plan.dxf']);
+
+    await page.goto('/cad-pro.html');
+    app = await ready(page);
+    await expect(page.locator('#craRestore')).toHaveAttribute('open', '');
+    await expect(page.locator('#craRestoreName')).toHaveText('plan.dxf');
+    await page.locator('#craRestoreYes').click();
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBe(6);
+    expect(await rows()).toEqual(['plan.dxf']); // ยังไม่บันทึก = สำเนายังอยู่
+
+    await page.goto('/cad-pro.html');
+    await ready(page);
+    await page.locator('#craRestoreNo').click();
+    await expect.poll(rows).toEqual([]);
   });
 });
