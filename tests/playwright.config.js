@@ -251,5 +251,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8157/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // rpg.spec.js: เซฟเกม (tanot:rpg:save) ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8170',
+      cwd: __dirname,
+      url: 'http://localhost:8170/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

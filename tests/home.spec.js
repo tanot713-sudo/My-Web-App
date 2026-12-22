@@ -865,7 +865,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
   test('รายการ soon จางพร้อมป้าย "เร็วๆ นี้" ไว้ท้ายกลุ่ม · กลุ่ม "จำลอง 3D": จำลองคน (soon) ท้ายสุด', async ({ page }) => {
     await openArea(page, 'hobby');
     const soon = page.locator('.tile.soon');
-    expect(await soon.count()).toBeGreaterThanOrEqual(2);
+    expect(await soon.count()).toBeGreaterThanOrEqual(1);
     for (const el of await soon.all()) {
       await expect(el.locator('.badge')).toHaveText('เร็วๆ นี้');
       expect(await el.locator('.tile-ic').evaluate((e) => parseFloat(getComputedStyle(e).opacity))).toBeLessThan(1); // จางที่ไอคอน + สีชื่อรอง (ตัวอักษรยังผ่าน 4.5:1)

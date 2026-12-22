@@ -33,7 +33,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { menuPages, prepare } = require('./helpers');
+const { NO_NAV, menuPages, prepare } = require('./helpers');
 
 const PAGES = menuPages();
 if (!PAGES.includes('doc-check-file.html')) PAGES.push('doc-check-file.html'); // หน้าลูกของ doc-check (ไม่อยู่ในเมนู) — รอบ 5
@@ -77,9 +77,11 @@ async function open(page, p, { theme, width, height, lang, bg }) {
   await page.setViewportSize({ width, height: height || 800 });
   await page.clock.setFixedTime(new Date('2026-09-30T10:30:00+07:00'));
   await page.goto('/' + p, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav', { timeout: 30000 });
+  await page.waitForSelector('nav.ome-nav', { timeout: 30000, state: NO_NAV[p] ? 'attached' : 'visible' });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.waitForTimeout(400);
+  // แอนิเมชันเข้าฉากแบบเล่นครั้งเดียว (หน้าเกม) ต้องจบก่อนวัด ไม่งั้นวัดสีตอนยังจางอยู่
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity && a.playState === 'running').map((a) => Promise.race([a.finished.catch(() => 0), new Promise((r) => setTimeout(r, 3000))]))));
   await page.addScriptTag({ path: AUDIT_JS });
   return errors;
 }
@@ -225,6 +227,7 @@ for (const p of PAGES) {
     const overflow = await page.evaluate(() => window.__tanotAudit.mobileOverflow({ shell: false }));
     // แถบหัว + ลิ้นชักเมนู + แผงตั้งค่า: อยู่ในจอ เลื่อนถึงรายการสุดท้ายได้
     const shell = [];
+    if (!NO_NAV[p]) { // หน้าไตเติลเกมไม่มีแถบ/ลิ้นชัก/แผงตั้งค่าให้ตรวจ
     const nav = await page.evaluate(() => { const n = document.querySelector('nav.ome-nav'); const r = n && n.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom, right: r.right, vw: innerWidth, vh: innerHeight } : null; });
     if (!nav || nav.top < -1 || nav.bottom > 120 || nav.right > nav.vw + 1) shell.push({ sel: 'nav.ome-nav', kind: 'แถบหัวไม่อยู่ในจอ', nav });
     await page.click('.ome-hamburger');
@@ -252,6 +255,7 @@ for (const p of PAGES) {
       return out;
     })));
     await page.keyboard.press('Escape');
+    }
     const r = await dialogRound(page, startPath, 10000);
     const samples = { landscape: overflow.concat(shell, r.fit, r.close) };
     const metrics = { landscape: samples.landscape.length };
@@ -340,6 +344,13 @@ for (const p of PAGES) {
     const supported = await page.evaluate(() => typeof window.omeApplyLang === 'function' || !!window.InvestCore); // InvestCore ฟัง OME_LANG.onChange เอง (ไม่มี omeApplyLang แล้ว)
     await page.waitForLoadState('networkidle').catch(() => {});
     const before = await page.evaluate(() => { window.__noReload = 1; return window.__tanotAudit.thaiInEn({ excludeShell: true }).length; });
+    if (NO_NAV[p]) { // ไม่มีแผงตั้งค่า — ใช้ปุ่มสลับภาษาของหน้าเอง
+      await page.click(NO_NAV[p].lang);
+      await expect.poll(() => page.evaluate(() => [document.documentElement.lang, window.__noReload, window.__tanotAudit.thaiInEn({ excludeShell: true }).length])).toEqual(['en', 1, 0]);
+      await page.click(NO_NAV[p].lang);
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('th');
+      return;
+    }
     await page.click('#omeGearBtn');
     await page.locator('.ome-settings-panel .ome-settings-row').filter({ hasText: 'ภาษา' }).click();
     await page.click('.ome-settings-panel [data-lang-id="en"]');
