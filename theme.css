@@ -399,7 +399,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 
 /* สถานะว่าง */
 :where([data-layout]) .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center;color:var(--ome-text-2)}
-:where([data-layout]) .empty .ome-icon{width:36px;height:36px;color:var(--ome-text-3)}
+:where([data-layout]) .empty .ome-icon:not(.btn *){width:36px;height:36px;color:var(--ome-text-3)}
 :where([data-layout]) .empty-title{font-size:var(--ome-fs-md);font-weight:700;color:var(--ome-text-1)}
 
 /* dropzone — โซนวาง/เลือกไฟล์ (div role=button; JS ของหน้าสลับ .over ตอนลากไฟล์เหนือโซน) */
@@ -708,7 +708,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .card-fill-body > .card-foot{margin-top:auto}
 :where([data-layout]) .empty.compact{padding:var(--ome-sp-4) 0;gap:var(--ome-sp-2)}
 :where([data-layout]) .empty.compact p{margin:0}
-:where([data-layout]) .empty.compact .ome-icon{width:28px;height:28px}
+:where([data-layout]) .empty.compact .ome-icon:not(.btn *){width:28px;height:28px}
 :where([data-layout]) .card-fill-body > .empty.compact{flex:1;justify-content:center}
 
 :where([data-layout]) .strip{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:var(--ome-sp-3)}
