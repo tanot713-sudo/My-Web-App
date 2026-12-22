@@ -702,16 +702,17 @@
      ค่าที่เลือก: tanot:nav:tabs = [key ของ MENU × 4] ซิงก์ข้ามเครื่อง (ยังไม่เคยเปลี่ยน = ไม่มีคีย์) */
   var TAB_KEY = 'tanot:nav:tabs';
   var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
-  /* ชื่อสั้นสำหรับปุ่มกว้าง ~70px (ไม่มีในนี้ = ใช้ป้ายของ MENU ตัดด้วย …) */
+  /* ป้ายคำเดียวบรรทัดเดียว ต้องพอดีปุ่มกว้าง 72px (จอ 360) แม้ตัวอักษรใหญ่ขึ้น 20% — เทสต์วัดทุกรายการ · ไม่มีในนี้ = ป้ายของ MENU สั้นพออยู่แล้ว */
   var TAB_SHORT = {
-    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Languages'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['เขียนแบบ', 'Drafting'],
-    'extract-text': ['ดึงข้อความ', 'Extract'], 'doc-check': ['ตรวจเอกสาร', 'Check'], 'data-compare': ['เทียบข้อมูล', 'Compare'], tts: ['เสียง', 'Speech'],
-    cad: ['CAD', 'CAD'], 'est-cost': ['ประเมินราคา', 'Estimate'], maintenance: ['บำรุงรักษา', 'Maintenance'], electrical: ['ไฟฟ้า', 'Electrical'],
-    'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['รับ-จ่าย', 'Budget'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],
+    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['เขียนแบบ', 'Drafting'],
+    'extract-text': ['OCR', 'OCR'], 'doc-check': ['ตรวจคำ', 'Check'], 'data-compare': ['เทียบ', 'Compare'], tts: ['เสียง', 'Speech'],
+    cad: ['CAD', 'CAD'], 'est-cost': ['ราคา', 'Estimate'], maintenance: ['งานซ่อม', 'Repairs'], electrical: ['ไฟฟ้า', 'Electric'],
+    'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['การเงิน', 'Budget'], insurance: ['ประกัน', 'Policies'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],
     bitcoin: ['คริปโต', 'Crypto'], 'gov-bond': ['พันธบัตร', 'Bonds'], lottery: ['สลาก', 'Lottery'], journal: ['สมุดเทรด', 'Journal'], news: ['ข่าวหุ้น', 'News'],
-    business: ['ทำธุรกิจ', 'Business'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
-    cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['จำลอง 3D', '3D'],
-    settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move data'], credits: ['เครดิต', 'Credits']
+    business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
+    'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
+    cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
+    settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
   (function walk(nodes, ic, area) {

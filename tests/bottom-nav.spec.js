@@ -88,8 +88,47 @@ test.describe('หน้าปัจจุบัน + เมนู', () => {
     await page.keyboard.press('Escape');
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
     await page.evaluate(() => window.OME_LANG.set('en'));
-    await expect(page.locator('.ome-tabbar-item')).toHaveText(['Today', 'Law', 'Languages', 'Stocks', 'Menu']);
+    await expect(page.locator('.ome-tabbar-item')).toHaveText(['Today', 'Law', 'Language', 'Stocks', 'Menu']);
     await expect(bar(page)).toHaveAttribute('aria-label', 'Bottom bar');
+    await ctx.close();
+  });
+});
+
+test.describe('ป้าย', () => {
+  test('ทุกหน้าที่เลือกได้ × ไทย/อังกฤษ: คำเดียว บรรทัดเดียว ไม่ถูกตัดที่จอ 360px แม้ตัวอักษรใหญ่ขึ้น 20% · ขนาดเดียวกัน', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, { width: 360, height: 740 });
+    for (const file of ['index.html', 'cad.html']) {
+      await page.goto('/' + file);
+      const bad = await page.evaluate(async (key) => {
+        const w = /** @type {any} */ (window), out = [], de = document.documentElement;
+        await document.fonts.ready;
+        de.style.setProperty('--ome-tb-fs', '14.4px');
+        const keys = [...document.querySelectorAll('.ome-tabbar-pick:first-child option')].map((o) => /** @type {HTMLOptionElement} */ (o).value);
+        const max = document.querySelector('.ome-tabbar').getBoundingClientRect();
+        for (const l of ['en', 'th']) for (const k of keys) {
+          localStorage.setItem(key, JSON.stringify([k]));
+          w.OME_LANG.set(l === 'th' ? 'en' : 'th'); w.OME_LANG.set(l);
+          document.querySelectorAll('.ome-tabbar-item').forEach((el, i) => {
+            const tx = /** @type {HTMLElement} */ (el.querySelector('.tx')), r = document.createRange();
+            tx.style.fontWeight = '700';
+            r.selectNodeContents(tx);
+            const b = r.getBoundingClientRect(), cs = getComputedStyle(tx);
+            if (b.width > el.clientWidth || r.getClientRects().length !== 1 || b.bottom > max.bottom || el.querySelector('.ic').getBoundingClientRect().top < max.top || cs.fontSize !== '14.4px' || (i === 0 && /\s/.test(tx.textContent))) out.push(l + ' ' + k + ' "' + tx.textContent + '" ' + Math.round(b.width));
+          });
+        }
+        return keys.length > 40 ? [...new Set(out)] : ['อ่านรายการไม่ได้'];
+      }, KEY);
+      expect(bad, file).toEqual([]);
+    }
+    await ctx.close();
+  });
+  test('ปุ่มที่เลือกต่างด้วยสี/น้ำหนักเท่านั้น ไม่มีพื้น กรอบ หรือเงา', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE);
+    await page.goto('/index.html');
+    const st = await page.locator('.ome-tabbar-item').evaluateAll((els) => els.map((e) => [e, e.querySelector('.ic'), e.querySelector('.tx')].map((x) => { const c = getComputedStyle(x); return [c.backgroundColor, c.borderTopWidth, c.boxShadow, c.fontSize].join('|'); }).join(' / ')));
+    expect(new Set(st).size).toBe(1);
+    const col = await page.locator('.ome-tabbar-item').evaluateAll((els) => els.map((e) => getComputedStyle(e).color + getComputedStyle(e).fontWeight));
+    expect(col[0]).not.toBe(col[1]);
     await ctx.close();
   });
 });
