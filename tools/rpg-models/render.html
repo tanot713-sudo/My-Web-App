@@ -10,6 +10,28 @@ window.RPG_RENDER = {
   FRAME: M.FRAME, ROWS,
   sheet(kind, layout) { return M.renderGameSheet(kind, layout, ROWS).toDataURL("image/webp", 0.92); },
   npcs(kinds) { return M.renderNpcSheet(kinds).toDataURL("image/webp", 0.92); },
+  // ชีทหน้าไตเติล (rpg.html): แถวเดียว หันเฉียงเข้าหาคนดู เฟรมใหญ่กว่าในเกม
+  title(kind, layout, size, dir) {
+    const model = M.KINDS[kind](), cols = layout.reduce((a, b) => a + b[1], 0), cv = document.createElement("canvas"), r = M.rig();
+    cv.width = cols * size; cv.height = size; r.renderer.setSize(size, size);
+    Object.assign(r.cam, { left: -1.36, right: 1.36, top: 1.66, bottom: -1.06 }).updateProjectionMatrix(); // กว้างกว่าในเกม ไม้เท้า/ดาบไม่หลุดเฟรม
+    let c = 0; layout.forEach(([st, n]) => { for (let i = 0; i < n; i++) { M.renderFrame(model, dir, st, i / n); cv.getContext("2d").drawImage(r.renderer.domElement, c++ * size, 0); } });
+    r.scene.remove(model); r.renderer.setSize(M.FRAME, M.FRAME);
+    return cv.toDataURL("image/webp", 0.9);
+  },
+  // ตาข่ายของตัวละครในท่าหนึ่ง (พิกัดโลก) ให้ render_covers.py ประกอบฉากใน Blender · Y ขึ้น
+  meshes(kind, state, t) {
+    const model = M.KINDS[kind](), out = []; M.pose(model, state, t); model.updateMatrixWorld(true);
+    model.traverse((o) => {
+      if (!o.isMesh || !o.visible) return;
+      for (let p = o.parent; p; p = p.parent) if (!p.visible) return;
+      const pos = o.geometry.attributes.position, v = new THREE.Vector3(), verts = [], m = o.material;
+      for (let i = 0; i < pos.count; i++) { v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld); verts.push(+v.x.toFixed(4), +v.y.toFixed(4), +v.z.toFixed(4)); }
+      const idx = o.geometry.index ? Array.from(o.geometry.index.array) : [...Array(pos.count).keys()];
+      out.push({ verts, idx, color: [m.color.r, m.color.g, m.color.b], rough: m.roughness, metal: m.metalness, emit: m.emissive && m.emissive.getHex() ? [m.emissive.r, m.emissive.g, m.emissive.b] : null });
+    });
+    return out;
+  },
   // นับพิกเซลที่ไม่โปร่งใสของแถวทิศ "ลง" เพื่อกันได้ชีทว่าง
   filled(url) { return new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = M.FRAME; const g = c.getContext("2d"); g.drawImage(im, 0, -ROWS[2] * M.FRAME); const d = g.getImageData(0, 0, M.FRAME, M.FRAME).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; res(n); }; im.src = url; }); },
 };
