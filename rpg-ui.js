@@ -34,7 +34,7 @@
   .rpg-slot .lbl{position:absolute;bottom:0;left:0;right:0;font-size:10px;line-height:1.3;color:#cdb98a;pointer-events:none}
   .hw button:is(.rpg-slot,.rpg-cell).can{box-shadow:0 0 0 2px #4ade80}
   .hw button:is(.rpg-slot,.rpg-cell)[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-  :is(.rpg-cell,.rpg-slot) .badge{position:absolute;right:3px;top:1px;font:700 11px sans-serif;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
+  :is(.rpg-cell,.rpg-slot) .lv{position:absolute;right:3px;top:1px;font:700 11px sans-serif;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
   :is(.rpg-cell,.rpg-slot) .mk{position:absolute;left:3px;top:1px;font:700 11px sans-serif;color:#fde68a;text-shadow:0 0 3px #000,0 0 3px #000;pointer-events:none}
   .rpg-bag{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px}
   .rpg-stats{margin-top:10px;font-size:12px;line-height:1.7}
@@ -91,7 +91,7 @@
       if (it) {
         const col = P.RARITY[it.rarity].color; b.style.setProperty("--rb", col); b.style.setProperty("--rc", col + "30");
         b.insertAdjacentHTML("beforeend", ART.icon(it.base, 36));
-        const g = el("span", "badge", it.ilvl); g.style.color = col; b.appendChild(g);
+        const g = el("span", "lv", it.ilvl); g.style.color = col; b.appendChild(g);
         const mk = (it.locked ? "🔒" : "") + (it.offer ? "✨" : "") + (it.yant ? P.yantIcon(it.yant) : ""); if (mk) b.appendChild(el("span", "mk", mk));
       }
       b.setAttribute("aria-label", (label ? label + ": " : "") + (it ? P.itemName(it) : RT("u.empty")));

@@ -5,7 +5,7 @@
   const P = root.RpgCore, RT = root.RpgText.T, W = root.RpgWin, el = W.el, btn = W.btn;
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
   .ya-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  .ya-piece{display:flex;gap:6px}.ya-piece .hw-row{flex:1;min-width:0}.ya-piece .hw-row.can{border-color:#4ade80}
+  .ya-piece{display:flex;gap:6px}.ya-piece .hw-row{flex:1;min-width:0}.hw .ya-piece .hw-row.has{opacity:1}.ya-piece .hw-row.can{border-color:#4ade80}
   .ya-more{margin:-2px 0 4px;padding:8px 10px}
   @media(max-width:640px){.ya-cols{grid-template-columns:1fr}}` }));
 
@@ -21,7 +21,7 @@
       P.YANT_SLOTS.forEach((k) => {
         const it = g.eq[k], y = it && it.yant, wrap = el("div", "ya-piece");
         const b = btn(W.row("button", y ? P.yantIcon(y) : "◇", it ? P.itemName(it) : P.SLOTS[k].name, !it ? RT("u.empty") : y ? `${P.yantName(y)} · ${P.yantEffect(y, k)}` : RT("c.lineSlot")), () => { const id = sel; if (!(g.yants[id] > 1)) sel = null; say(P.setYant(it, id, g.yants)); },
-          { cls: "hw-row" + (sel && it ? " can" : ""), k: "piece:" + k, why: !it ? RT("y.noItem") : !sel ? RT("y.pickFirst") : "" });
+          { cls: "hw-row" + (it ? " has" : "") + (sel && it ? " can" : ""), k: "piece:" + k, why: !it ? RT("y.noItem") : !sel ? RT("y.pickFirst") : "" });
         b.dataset.piece = k; wrap.appendChild(b);
         if (y) wrap.appendChild(btn(RT("y.takeOff"), () => say(P.setYant(it, null, g.yants)), { k: "off:" + k }));
         box.appendChild(wrap);

@@ -694,7 +694,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { bigMap: () => hud.big, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -724,7 +724,7 @@
     const gainedPts = newLevel - myChar.level;
     saveChar({
       xp: newXp, level: newLevel, xpToNext: newXpToNext,
-      gold: myChar.gold + gold, maxHp: newMaxHp,
+      gold: Math.round(myChar.gold + gold), maxHp: newMaxHp,
       hp: leveledUp ? maxHpWith(newMaxHp) : myChar.hp,
       skillPoints: (myChar.skillPoints || 0) + gainedPts,
       mp: leveledUp ? manaCfg().base + manaCfg().per * (newLevel - 1) : myChar.mp,
@@ -2388,7 +2388,7 @@
   function nearRishi() { return currentArea.id === "world" && Math.hypot(myX - RISHI.x, myY - RISHI.y) < 3; }
   function openRishiNpc() {
     const cost = P.pathResetCost(myChar.level), used = P.pathUsed(myChar.gear.paths);
-    openServicePanel(RT("m.rishi.title"), RT("m.goldLine", { p1: myChar.gold }), [
+    openServicePanel(RT("m.rishi.title"), RT("m.goldLine", { p1: myChar.gold.toLocaleString() }), [
       { label: RT("m.rishi.yants"), onTap: () => { closePanelUI(); yantUi.openShop(); }, primary: true },
       { label: RT("m.rishi.paths"), onTap: () => { closePanelUI(); treeUi.toggle(true); }, primary: true },
       { label: RT("m.rishi.reset", { p1: cost }), sub: RT("m.rishi.resetSub", { p1: used }), can: used > 0 && myChar.gold >= cost, onTap: () => {
@@ -2634,6 +2634,7 @@
   let mapObjs = [];
   function buildMapArea(L) {
     const def = MAP_DEF, sc = scene;
+    groundLoot.filter((g) => g.area === def.id).forEach(removeGround); // ของที่ทิ้งไว้ในแผนที่ก่อนหน้า (ผังเปลี่ยนแล้ว)
     mapObjs.forEach((o) => { sc.tweens.killTweensOf(o); o.destroy(); });
     for (let i = treePositions.length - 1; i >= 0; i--) if (treePositions[i].area === def.id) treePositions.splice(i, 1);
     if (hud.miniArea === def.id) { hud.miniImg.setTexture(hud.mini.world.key); hud.miniArea = null; }
@@ -3730,7 +3731,7 @@
         const mulR = (m.boss ? 5 : m.cave ? 1.8 : m.dungeon ? 1.5 : 1) * (m.far && !m.map ? P.farRewardMul(m.mapDmg) : 1);
         const nightXp = (!m.dungeon && !m.cave && !m.map && currentArea.id === "world") ? P.nightMods(gameHourNow).xp * P.weatherMods(wxKind, wxI).xp : 1;
         const xpR = (cfgM.xpBase + m.tier * cfgM.xpPerTier) * mulR * nightXp;
-        const goldR = (cfgM.goldBase + m.tier * cfgM.goldPerTier) * mulR;
+        const goldR = Math.round((cfgM.goldBase + m.tier * cfgM.goldPerTier) * mulR);
         if (m.boss) { saveChar({ potions: myChar.potions + 2, zoneBossKills: m.dungeon ? (myChar.zoneBossKills || {}) : { ...(myChar.zoneBossKills || {}), [m.bossKey || m.kind]: ((myChar.zoneBossKills || {})[m.bossKey || m.kind] || 0) + 1 } }); shakeCam(300, 0.012); sfx.bossDown(); }
         stats.kills++;
         gainReward(xpR, goldR, m.boss ? RT("m.bossSlain", { p1: m.title.replace("👑 ", "") }) : RT("m.monSlain", { p1: cfgM.killIcon, p2: cfgM.name, p3: m.tier + 1 }));
@@ -5359,21 +5360,21 @@
   function openForgeMenu() { if (nearForge()) openSmithNpc(); else { toast("⚠️ " + RT("m.forge.far")); sfx.deny(); } }
   // แผงแถวของช่าง: แถว = {name, sub, cost?, btn, run} · ไม่มี cost = ทำอะไรกับแถวนี้ไม่ได้
   function openSmithRows(title, rows, nav) {
-    const { px, py, panelW, panelH } = openPanelBase(title, 116 + rows.length * 48 + (nav ? 10 : 0)), x0 = px - panelW / 2 + 14;
+    const { px, py, panelW, panelH } = openPanelBase(title, 116 + rows.length * 56 + (nav ? 10 : 0)), x0 = px - panelW / 2 + 14;
     let y = py - panelH / 2 + 44;
     const line = (txt, dy, color, size) => { const t = scene.add.text(x0, y + dy, txt, { fontSize: size || "10px", color: color || "#b79a68" }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(300001); uiPanelContentObjs.push(t); };
     line(RT("m.goldLine", { p1: myChar.gold.toLocaleString() }), 0, "#e8c874"); y += 24;
     rows.forEach((r) => {
       line(r.name, 0, "#f1e2bd", "12px");
-      if (!r.cost) line(r.sub, 16);
-      else {
-        const can = canAfford(r.cost); line(`${r.sub}  💰${r.cost.gold}  ${matsText(r.cost.mats)}`, 16, can ? "#8fb3d9" : "#d08a8a");
+      line(r.sub, 16, "#8fb3d9");
+      if (r.cost) {
+        const can = canAfford(r.cost); line(`💰${r.cost.gold}  ${matsText(r.cost.mats)}`, 31, can ? null : "#d08a8a");
         const b = makeTextButton(scene, r.btn, () => { if (canAfford(r.cost)) r.run(); }, { primary: can });
-        drawButton(b, px + panelW / 2 - 48, y + 4, 80, 26);
+        drawButton(b, px + panelW / 2 - 48, y + 12, 80, 28);
         if (!can) { b.hit.disableInteractive(); b.bg.setAlpha(0.5); b.text.setAlpha(0.6); }
         uiPanelContentObjs.push(b.bg, b.text, b.hit);
       }
-      y += 48;
+      y += 56;
     });
     (nav || []).forEach(([label, dx, run]) => { const b = makeTextButton(scene, label, run); drawButton(b, px + dx, py + panelH / 2 - 24, 88, 28); uiPanelContentObjs.push(b.bg, b.text, b.hit); });
   }
@@ -5397,7 +5398,7 @@
     const PER = 4, ids = Object.keys(P.NAMED).filter((id) => P.NAMED[id].craft), pages = Math.ceil(ids.length / PER);
     const rows = ids.slice(page * PER, page * PER + PER).map((id) => {
       const it = P.makeNamed(id, myChar.level), cost = P.NAMED[id].craft;
-      return { name: `${it.icon} ${it.name} · ${P.describe(it).filter((l) => l.k === "base" || l.k === "imp").map((l) => l.t).join(" · ")}`, sub: `ilvl ${it.ilvl}`, cost, btn: RT("m.forge.craftBtn"), run: () => {
+      return { name: `${it.icon} ${it.name}`, sub: P.describe(it).filter((l) => l.k === "base" || l.k === "imp").map((l) => l.t).join(" · "), cost, btn: RT("m.forge.craftBtn"), run: () => {
         if (!giveItem(it)) return;
         saveChar(paidPatch(cost)); gearChanged(); sfx.buy(); zoomPunch(0.03, 300); toast(RT("m.forge.craftOk", { p1: it.name })); openCraftUI(page);
       } };

@@ -493,7 +493,7 @@
   // ---------- ราคาขาย / ฟังก์ชันช่วย ----------
   function sellPrice(it) { return Math.max(1, Math.round((2 + it.ilvl * 1.5) * RARITY[it.rarity].mult * 0.5 + it.aff.length * it.ilvl * 0.8)); }
   function fmtMod(stat, v) {
-    const t = STAT_TEXT[stat] || stat; const s = String(Math.abs(v));
+    const t = STAT_TEXT[stat] || stat; const s = String(v).replace("-", ""); // v เป็นช่วง "3–6" ได้ (ชื่อเศษ)
     return t.replace("+#", v < 0 ? "-" + s : "+" + s).replace("#", s);
   }
   function describe(it) {
@@ -814,53 +814,53 @@
   const SCHOOLS = {
     knight: [
       { id: "wall", name: CT.school.wall.name, icon: "🛡️", desc: CT.school.wall.desc, nodes: [
-        ["ผิวเหล็ก", [["armour", 40]]], ["ร่างยักษ์", [["life", 40]]], ["ทนทาน", [["allRes", 6]]], ["ไม่ยอมล้ม", [["lifePct", 10], ["armourPct", 20]]],
-        ["กำแพงเดินได้", [["armourPct", 30], ["dmgTaken", -8]]], ["ผู้ทุบ", [["stunBuild", 25]]], ["แรงสะท้อน", [["atk", 8]]], ["จักรพรรดิเหล็ก", [["lifePct", 15], ["dmgTaken", -10], ["armourPct", 40], ["moveSpeed", -5]]] ] },
+        ["Iron Skin", [["armour", 40]]], ["Giant Frame", [["life", 40]]], ["Hardy", [["allRes", 6]]], ["Unyielding", [["lifePct", 10], ["armourPct", 20]]],
+        ["Walking Wall", [["armourPct", 30], ["dmgTaken", -8]]], ["Smasher", [["stunBuild", 25]]], ["Recoil", [["atk", 8]]], ["Diamond Emperor", [["lifePct", 15], ["dmgTaken", -10], ["armourPct", 40], ["moveSpeed", -5]]] ] },
       { id: "tusk", name: CT.school.tusk.name, icon: "⚔️", desc: CT.school.tusk.desc, nodes: [
-        ["ไฟสงคราม", [["pctDmg", 4]]], ["เลือดนักรบ", [["life", 30]]], ["คมอาวุธ", [["atk", 4]]], ["คลั่งศึก", [["atkSpeed", 10], ["pctDmg", 8]]],
-        ["พลังทุบ", [["stunBuild", 40], ["atk", 8]]], ["ชำนาญบาดแผล", [["ailChance", 10]]], ["กระหายชัย", [["lifeOnKill", 3]]], ["ราชาสงคราม", [["pctDmg", 25], ["atkSpeed", 10], ["dmgTaken", 10]]] ] },
+        ["War Fire", [["pctDmg", 4]]], ["Warrior Blood", [["life", 30]]], ["Keen Edge", [["atk", 4]]], ["Battle Frenzy", [["atkSpeed", 10], ["pctDmg", 8]]],
+        ["Crushing Force", [["stunBuild", 40], ["atk", 8]]], ["Wound Craft", [["ailChance", 10]]], ["Victory Thirst", [["lifeOnKill", 3]]], ["King of War", [["pctDmg", 25], ["atkSpeed", 10], ["dmgTaken", 10]]] ] },
     ],
     mage: [
       { id: "agni", name: CT.school.agni.name, icon: "🔥", desc: CT.school.agni.desc, nodes: [
-        ["ประกายไฟ", [["addFire", 3]]], ["บ่อมานา", [["mana", 30]]], ["จิตร้อนแรง", [["pctDmg", 4]]], ["เปลวลุกโชน", [["addFire", 6], ["ailChance", 12]]],
-        ["หัวใจลาวา", [["pctDmg", 12], ["resFire", 15]]], ["ตาเหยี่ยวเพลิง", [["critChance", 3]]], ["เกราะร้อน", [["es", 20]]], ["ราชันเพลิง", [["addFire", 10], ["pctDmg", 20], ["ailChance", 15], ["lifePct", -10]]] ] },
+        ["Spark", [["addFire", 3]]], ["Mana Well", [["mana", 30]]], ["Burning Mind", [["pctDmg", 4]]], ["Rising Flame", [["addFire", 6], ["ailChance", 12]]],
+        ["Lava Heart", [["pctDmg", 12], ["resFire", 15]]], ["Fire Eye", [["critChance", 3]]], ["Heated Guard", [["es", 20]]], ["Fire Sovereign", [["addFire", 10], ["pctDmg", 20], ["ailChance", 15], ["lifePct", -10]]] ] },
       { id: "hima", name: CT.school.hima.name, icon: "❄️", desc: CT.school.hima.desc, nodes: [
-        ["ประกายเหมันต์", [["addCold", 3]]],
-        ["บ่อมานา", [["mana", 30]]],
-        ["จิตเยือกเย็น", [["pctDmg", 4]]],
-        ["ลมหนาว", [["addCold", 6], ["ailChance", 12]]],
-        ["เกราะน้ำแข็ง", [["es", 30], ["resCold", 15]]],
-        ["ตาเหมันต์", [["critChance", 3]]],
-        ["ผิวเยือกแข็ง", [["allRes", 6]]],
-        ["ราชันเหมันต์", [["addCold", 10], ["pctDmg", 20], ["es", 30], ["critMulti", 20]]] ] },
+        ["Frost Spark", [["addCold", 3]]],
+        ["Mana Well", [["mana", 30]]],
+        ["Calm Mind", [["pctDmg", 4]]],
+        ["Cold Wind", [["addCold", 6], ["ailChance", 12]]],
+        ["Ice Armor", [["es", 30], ["resCold", 15]]],
+        ["Frost Eye", [["critChance", 3]]],
+        ["Frozen Skin", [["allRes", 6]]],
+        ["Frost Sovereign", [["addCold", 10], ["pctDmg", 20], ["es", 30], ["critMulti", 20]]] ] },
     ],
     archer: [
       { id: "eye", name: CT.school.eye.name, icon: "🎯", desc: CT.school.eye.desc, nodes: [
-        ["ก้าวพริ้ว", [["evasion", 30]]], ["สายตาเฉียบ", [["critChance", 2]]], ["เท้าเบา", [["moveSpeed", 3]]], ["ยิงจุดตาย", [["critChance", 5], ["critMulti", 25]]],
-        ["ร่างล่องหน", [["evasionPct", 30], ["moveSpeed", 4]]], ["มือไว", [["atkSpeed", 4]]], ["ลูกธนูคม", [["atk", 4]]], ["ราชาแห่งสายตา", [["critMulti", 45], ["critChance", 6], ["evasionPct", 40], ["armourPct", -50]]] ] },
+        ["Light Step", [["evasion", 30]]], ["Sharp Sight", [["critChance", 2]]], ["Soft Feet", [["moveSpeed", 3]]], ["Vital Shot", [["critChance", 5], ["critMulti", 25]]],
+        ["Vanishing Form", [["evasionPct", 30], ["moveSpeed", 4]]], ["Quick Hands", [["atkSpeed", 4]]], ["Sharp Arrows", [["atk", 4]]], ["Hawkeye King", [["critMulti", 45], ["critChance", 6], ["evasionPct", 40], ["armourPct", -50]]] ] },
       { id: "venom", name: CT.school.venom.name, icon: "☠️", desc: CT.school.venom.desc, nodes: [
-        ["ยาพิษอ่อน", [["ailChance", 6]]],
-        ["มือไว", [["atkSpeed", 3]]],
-        ["ลูกธนูคม", [["atk", 3]]],
-        ["พิษแผ่ซ่าน", [["ailChance", 15], ["pctDmg", 6]]],
-        ["ยิงรัว", [["atkSpeed", 8], ["atk", 4]]],
-        ["ฟื้นจากพิษ", [["lifeOnKill", 2]]],
-        ["เท้าเบา", [["moveSpeed", 3]]],
-        ["ราชันพิษ", [["ailChance", 25], ["atkSpeed", 10], ["pctDmg", 20], ["lifeOnKill", 4]]] ] },
+        ["Mild Venom", [["ailChance", 6]]],
+        ["Quick Hands", [["atkSpeed", 3]]],
+        ["Sharp Arrows", [["atk", 3]]],
+        ["Spreading Venom", [["ailChance", 15], ["pctDmg", 6]]],
+        ["Rapid Fire", [["atkSpeed", 8], ["atk", 4]]],
+        ["Venom Feast", [["lifeOnKill", 2]]],
+        ["Soft Feet", [["moveSpeed", 3]]],
+        ["Venom Sovereign", [["ailChance", 25], ["atkSpeed", 10], ["pctDmg", 20], ["lifeOnKill", 4]]] ] },
     ],
     rogue: [
       { id: "reaper", name: CT.school.reaper.name, icon: "🗡️", desc: CT.school.reaper.desc, nodes: [
-        ["แทงจุดตาย", [["critMulti", 8]]], ["ย่องเงียบ", [["evasion", 20]]], ["ข้อมือพลิ้ว", [["atkSpeed", 3]]], ["ปลิดชีพ", [["critMulti", 30], ["atkSpeed", 6]]],
-        ["คมเฉียบ", [["critChance", 5], ["pctDmg", 8]]], ["เท้าไร้เสียง", [["moveSpeed", 3]]], ["ใบมีดคม", [["atk", 4]]], ["ราชันนักฆ่า", [["critMulti", 60], ["critChance", 5], ["lifePct", -15]]] ] },
+        ["Vital Stab", [["critMulti", 8]]], ["Silent Stalk", [["evasion", 20]]], ["Supple Wrist", [["atkSpeed", 3]]], ["Execute", [["critMulti", 30], ["atkSpeed", 6]]],
+        ["Razor Edge", [["critChance", 5], ["pctDmg", 8]]], ["Soundless Feet", [["moveSpeed", 3]]], ["Keen Blade", [["atk", 4]]], ["Assassin Sovereign", [["critMulti", 60], ["critChance", 5], ["lifePct", -15]]] ] },
       { id: "dance", name: CT.school.dance.name, icon: "🌑", desc: CT.school.dance.desc, nodes: [
-        ["ก้าวเงา", [["evasion", 25]]],
-        ["เท้าเบา", [["moveSpeed", 3]]],
-        ["ข้อมือพลิ้ว", [["atkSpeed", 3]]],
-        ["ร่ายรำ", [["evasionPct", 25], ["moveSpeed", 4]]],
-        ["แทงสายฟ้า", [["critChance", 5], ["atkSpeed", 6]]],
-        ["ตาเฉียบ", [["critChance", 2]]],
-        ["ใบมีดเงา", [["atk", 4]]],
-        ["ราชาแห่งการรำดาบ", [["evasionPct", 35], ["moveSpeed", 10], ["critChance", 6], ["atkSpeed", 10]]] ] },
+        ["Shadow Step", [["evasion", 25]]],
+        ["Soft Feet", [["moveSpeed", 3]]],
+        ["Supple Wrist", [["atkSpeed", 3]]],
+        ["Blade Dance", [["evasionPct", 25], ["moveSpeed", 4]]],
+        ["Lightning Thrust", [["critChance", 5], ["atkSpeed", 6]]],
+        ["Sharp Eye", [["critChance", 2]]],
+        ["Shadow Blade", [["atk", 4]]],
+        ["Blade Dance King", [["evasionPct", 35], ["moveSpeed", 10], ["critChance", 6], ["atkSpeed", 10]]] ] },
     ],
   };
   const SCHOOL_BY_ID = {}; Object.entries(SCHOOLS).forEach(([c, l]) => l.forEach((a) => { a.cls = c; SCHOOL_BY_ID[a.id] = a; }));

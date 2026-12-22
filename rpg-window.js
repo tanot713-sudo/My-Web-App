@@ -72,6 +72,7 @@
     win.tabIndex = -1; win.setAttribute("role", "dialog"); win.setAttribute("aria-label", o.title); noteEl.setAttribute("aria-live", "polite");
     head.append(el("b", null, o.title), noteEl, side, btn(RT("m.close"), () => toggle(false), { k: "close" })); win.append(head, body); rootEl.appendChild(win);
     win.addEventListener("keydown", (e) => e.stopPropagation()); // ปุ่ม/ช่องว่างในหน้าต่างเป็นของหน้าต่าง ไม่ใช่ของตัวละคร
+    ["mousedown", "touchstart"].forEach((t) => win.addEventListener(t, (e) => e.stopPropagation(), { passive: true })); // Phaser ฟังที่ window ด้วย: กดในหน้าต่างต้องไม่ทะลุไปโดนมินิแมป/ปุ่มบนแคนวาสข้างหลัง
     let open = false;
     function render() {
       if (!open) return;
@@ -82,7 +83,7 @@
     function toggle(v) {
       const next = v == null ? !open : v; if (next === open) return;
       if (next) all.forEach((w) => { if (w !== api) w.toggle(false); });
-      open = next; win.classList.toggle("open", open); noteEl.textContent = "";
+      open = next; win.classList.toggle("open", open); rootEl.style.zIndex = open ? 52 : ""; noteEl.textContent = ""; // z 52 = เหนือ HUD ของหน้าต่างกระเป๋า
       if (open) { if (o.onOpen) o.onOpen(); render(); win.scrollTop = 0; win.focus({ preventScroll: true }); }
       else if (win.contains(document.activeElement)) document.activeElement.blur();
       if (o.onToggle) o.onToggle(open);

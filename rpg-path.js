@@ -12,7 +12,7 @@
   .hw button.tr-node.on{background:#4d3c17;border-color:#e8c874;color:#fff3c4}
   .hw button.tr-node.next{border-color:#86efac;color:#e4ffe9}
   @media(max-width:640px){.tr-nodes{grid-template-columns:repeat(4,minmax(0,1fr))}}
-  .tr-foot{display:flex;align-items:center;gap:12px;min-height:58px}.tr-foot>div{flex:1}` }));
+  .tr-foot{position:sticky;bottom:0;box-shadow:0 14px 0 #120b06;display:flex;align-items:center;gap:12px;min-height:58px}.tr-foot>div{flex:1}` }));
 
   // host: { paths(): {a,b,c}, cls(), level(), changed(), toast(m), onToggle(open) }
   function create(host) {
