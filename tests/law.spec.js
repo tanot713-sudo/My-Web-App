@@ -982,6 +982,7 @@ test.describe('หน้า: บทเรียนตามหัวข้อ (�
     await page.setViewportSize({ width: 390, height: 844 });
     const errors = await open(page);
     await page.goto('/classroom-law.html#dashboard');
+    await expect(page.locator('#viewHome')).toBeVisible(); // รอ hashchange แรกทำงานก่อนเปลี่ยนหน้าอีกครั้ง
     await page.goto('/classroom-law.html#lessons');
     await expect(page.locator('#lsSubj')).toHaveCount(0);
     await expect(page.locator('.ls-p').first()).toBeVisible();

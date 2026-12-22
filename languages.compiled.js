@@ -318,7 +318,6 @@
     "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l} ({n} \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E16\u0E36\u0E07\u0E40\u0E27\u0E25\u0E32\u0E17\u0E27\u0E19)": "Practise writing {l} ({n} items due for review)",
     "\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E21\u0E32\u0E01!": "You have practised every category \u2014 great job!",
     "\u0E1D\u0E36\u0E01\u0E1D\u0E19": "Practice",
-    "\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32\u0E41\u0E1A\u0E1A\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25": "Practise languages by typing translations",
     "\u0E1D\u0E36\u0E01\u0E41\u0E25\u0E49\u0E27": "Practised",
     "\u0E1D\u0E36\u0E01\u0E40\u0E2A\u0E23\u0E47\u0E08\u0E41\u0E25\u0E49\u0E27": "Practice done",
     "\u0E1D\u0E36\u0E01\u0E43\u0E2B\u0E21\u0E48 (\u0E2A\u0E38\u0E48\u0E21\u0E42\u0E08\u0E17\u0E22\u0E4C\u0E43\u0E2B\u0E21\u0E48)": "Practise again (new random questions)",
@@ -671,6 +670,13 @@
     "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01": "Remove",
     "\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49": "No pictures here"
   });
+  Object.assign(LP_EN, {
+    "\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D": "Continue",
+    "\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A": "Review {n}",
+    "\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48": "Your languages",
+    "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19": "Other languages",
+    "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32": "Choose a language"
+  });
   const LANG_EN = {
     "lang-en": "English",
     "lang-jp": "Japanese",
@@ -977,6 +983,23 @@
   const readPlans = () => readMapKey(PLAN_KEY, LangCalc.level.cleanPlans);
   const writeLevel = (langId, res) => writeMapKey(LEVEL_KEY, LangCalc.level.cleanLevels, (m) => LangCalc.level.setLevel(m, langId, res, Date.now()));
   const writePlan = (langId, n) => writeMapKey(PLAN_KEY, LangCalc.level.cleanPlans, (m) => LangCalc.level.setPlan(m, langId, n));
+  const LAST_KEY = "lang-practice:last";
+  const readLast = () => readMapKey(LAST_KEY, LangCalc.resume.clean);
+  const writeLast = (langId, pos) => writeMapKey(LAST_KEY, LangCalc.resume.clean, (m) => LangCalc.resume.put(m, langId, pos, Date.now()));
+  const RESUME_SUBS = {
+    practice: { translate: 1, dictation: 1, flashcard: 1 },
+    pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
+    writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14" },
+    listen: { listening: "\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19", shadowing: "\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21", subs: "\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25", roleplay: "\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17", reader: "\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21", daily: "\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49", reading: "\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27", numbers: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48" }
+  };
+  function useSubReport(onSub, sub) {
+    const mounted = useRef(false);
+    useEffect(() => {
+      onSub(sub, mounted.current);
+      mounted.current = true;
+    }, [sub]);
+  }
+  const resumeSub = (view, sub) => RESUME_SUBS[view] && Object.prototype.hasOwnProperty.call(RESUME_SUBS[view], sub) ? sub : null;
   function useMeasuredLevel(langId) {
     const [levels, setLevels] = useState(readLevels);
     useEffect(() => {
@@ -3463,7 +3486,7 @@
     if (!groups.length) return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-400", "data-k": "spell-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14"));
     return /* @__PURE__ */ React.createElement("div", { className: "space-y-5", "data-k": "spell-book" }, groups.map((g) => /* @__PURE__ */ React.createElement("section", { key: g.kind, "data-k": "spell-group", "data-kind": g.kind }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-2 flex-wrap mb-2" }, /* @__PURE__ */ React.createElement("h3", { className: "text-base font-semibold text-gray-800" }, tx(SPELL_KIND_LABEL[g.kind]), " ", /* @__PURE__ */ React.createElement("span", { className: "badge", "data-k": "spell-count" }, tx("{w} \u0E04\u0E33 \xB7 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { w: g.n, n: g.total }))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-drill-btn", onClick: () => setDrill(g.kind), className: "btn primary sm" }, tx("\u0E1D\u0E36\u0E01\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49"))), /* @__PURE__ */ React.createElement("ul", { className: "list plain", "data-i18n-skip": true }, g.words.map((e) => /* @__PURE__ */ React.createElement("li", { key: e.lang + e.word, className: "list-row", "data-k": "spell-word" }, /* @__PURE__ */ React.createElement("span", { className: "flex-1 min-w-0 truncate font-mono" }, e.word), /* @__PURE__ */ React.createElement("span", { className: "badge" }, e.count, "\xD7"), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "spell-del", onClick: () => remove(LangCalc.spell.keyOf(e.lang, e.word)), className: "btn ghost icon sm", "aria-label": tx("\u0E25\u0E1A") }, "\u2715")))))));
   }
-  function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts }) {
+  function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts, startSub, onSub }) {
     const lang = LANGS[langId];
     const hasScript = langId === "lang-cn" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-en" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" || langId === "lang-my" || langId === "lang-mm" || langId === "lang-kh" || langId === "lang-la";
     const SUB_MODES = [
@@ -3475,7 +3498,8 @@
       ...LangCalc.spell.eligible(langId) ? [{ key: "spell", label: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14", Icon: SpellIcon }] : []
     ];
     const langDue = dueCounts && dueCounts[langId] || 0;
-    const [subMode, setSubMode] = useState(hasScript ? "script" : "compose");
+    const [subMode, setSubMode] = useState(startSub || (hasScript ? "script" : "compose"));
+    useSubReport(onSub, subMode);
     const [langPickerOpen, setLangPickerOpen] = useState(false);
     const [modeNotice, setModeNotice] = useState(null);
     useEffect(() => {
@@ -15051,8 +15075,9 @@
     const nPicked = items.filter((x, i) => picked[i]).length;
     return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800 mb-4" }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49")), phase !== "done" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap" }, phase === "recording" ? /* @__PURE__ */ React.createElement("button", { "data-k": "ds-stop", className: "btn primary", onClick: () => stopRec(false) }, tx("\u0E2B\u0E22\u0E38\u0E14\u0E2D\u0E31\u0E14")) : /* @__PURE__ */ React.createElement("button", { "data-k": "ds-rec", className: "btn primary", onClick: startRec, disabled: busy }, /* @__PURE__ */ React.createElement(MicIcon, null), " ", tx("\u0E40\u0E23\u0E34\u0E48\u0E21\u0E2D\u0E31\u0E14")), phase === "recording" && /* @__PURE__ */ React.createElement("span", { role: "timer", "data-k": "ds-timer", className: "text-sm tabular-nums text-gray-600" }, LC.clock(elapsed), " / ", LC.clock(maxSec)), phase === "transcribing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E16\u0E2D\u0E14\u0E40\u0E2A\u0E35\u0E22\u0E07\u2026")), phase === "reviewing" && /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 text-sm text-gray-500", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E15\u0E23\u0E27\u0E08\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u2026")), phase === "idle" && err && textRef.current && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-retry", className: "btn", onClick: review }, tx("\u0E15\u0E23\u0E27\u0E08\u0E43\u0E2B\u0E21\u0E48"))), err && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3", "data-k": "ds-error", role: "alert" }, txs(err)), phase === "done" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("ul", { className: "list plain" }, items.map((x, i) => /* @__PURE__ */ React.createElement("li", { key: i, className: "list-row", "data-k": "ds-row" }, /* @__PURE__ */ React.createElement("label", { className: "check grow" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", "data-k": "ds-pick", checked: !!picked[i], disabled: added > 0, onChange: (e) => setPicked((p) => ({ ...p, [i]: e.target.checked })) }), /* @__PURE__ */ React.createElement("span", { className: "grid gap-x-4 gap-y-1 sm:grid-cols-2 grow" }, /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, tx("\u0E17\u0E35\u0E48\u0E1E\u0E34\u0E21\u0E1E\u0E4C/\u0E1E\u0E39\u0E14")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-orig", "data-i18n-skip": true }, x.orig)), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "block text-xs text-gray-500" }, x.changed ? tx("\u0E09\u0E1A\u0E31\u0E1A\u0E41\u0E01\u0E49") : tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("span", { "data-k": "ds-fixed", "data-i18n-skip": true }, x.fixed)), x.note && /* @__PURE__ */ React.createElement("span", { className: "sm:col-span-2 text-sm text-gray-600", "data-k": "ds-note", "data-i18n-skip": true }, x.note)))))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 flex-wrap mt-4" }, !added && /* @__PURE__ */ React.createElement("button", { "data-k": "ds-save", className: "btn primary", onClick: save, disabled: !nPicked }, tx("\u0E40\u0E01\u0E47\u0E1A\u0E17\u0E35\u0E48\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E1B\u0E47\u0E19\u0E01\u0E32\u0E23\u0E4C\u0E14 ({n})", { n: nPicked })), added > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge ok", "data-k": "ds-added" }, tx("\u0E40\u0E1E\u0E34\u0E48\u0E21\u0E41\u0E25\u0E49\u0E27 {n} \u0E01\u0E32\u0E23\u0E4C\u0E14", { n: added })), /* @__PURE__ */ React.createElement("button", { "data-k": "ds-new", className: "btn ghost", onClick: reset }, tx("\u0E2A\u0E23\u0E38\u0E1B\u0E43\u0E2B\u0E21\u0E48")))));
   }
-  function ListenSpeakView({ langId, setLangId, setXp, srs, setSrs }) {
-    const [subMode, setSubMode] = useState("listening");
+  function ListenSpeakView({ langId, setLangId, setXp, srs, setSrs, startSub, onSub }) {
+    const [subMode, setSubMode] = useState(startSub && (startSub !== "daily" || dailyMicOk()) ? startSub : "listening");
+    useSubReport(onSub, subMode);
     const awardXp = (amt) => setXp((x) => x + amt);
     if (!LISTEN_SPEAK_LANGS.includes(langId)) {
       return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-xl mx-auto p-6 text-center" }, /* @__PURE__ */ React.createElement("p", { className: "text-gray-500 mb-4" }, tx("\u0E42\u0E2B\u0E21\u0E14\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14 \u0E23\u0E2D\u0E07\u0E23\u0E31\u0E1A\u0E40\u0E09\u0E1E\u0E32\u0E30\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E25\u0E32\u0E07 \u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29 \u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19 \u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35 \u0E08\u0E35\u0E19\u0E01\u0E27\u0E32\u0E07\u0E15\u0E38\u0E49\u0E07 \u0E40\u0E22\u0E2D\u0E23\u0E21\u0E31\u0E19 \u0E1D\u0E23\u0E31\u0E48\u0E07\u0E40\u0E28\u0E2A \u0E2D\u0E34\u0E15\u0E32\u0E25\u0E35 \u0E2A\u0E40\u0E1B\u0E19 \u0E42\u0E1B\u0E23\u0E15\u0E38\u0E40\u0E01\u0E2A \u0E23\u0E31\u0E2A\u0E40\u0E0B\u0E35\u0E22 \u0E2E\u0E34\u0E19\u0E14\u0E35 \u0E2D\u0E32\u0E2B\u0E23\u0E31\u0E1A \u0E41\u0E25\u0E30\u0E40\u0E27\u0E35\u0E22\u0E14\u0E19\u0E32\u0E21\u0E15\u0E2D\u0E19\u0E19\u0E35\u0E49")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 justify-center flex-wrap" }, /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-cn"), className: "btn primary" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E25\u0E32\u0E07")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-en"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-jp"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E0D\u0E35\u0E48\u0E1B\u0E38\u0E48\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-kr"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E01\u0E32\u0E2B\u0E25\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-yue"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E08\u0E35\u0E19\u0E01\u0E27\u0E32\u0E07\u0E15\u0E38\u0E49\u0E07")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-de"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E22\u0E2D\u0E23\u0E21\u0E31\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-fr"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E1D\u0E23\u0E31\u0E48\u0E07\u0E40\u0E28\u0E2A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-it"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E34\u0E15\u0E32\u0E25\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-es"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2A\u0E40\u0E1B\u0E19")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-pt"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E42\u0E1B\u0E23\u0E15\u0E38\u0E40\u0E01\u0E2A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-ru"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E23\u0E31\u0E2A\u0E40\u0E0B\u0E35\u0E22")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-in"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-ar"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E32\u0E2B\u0E23\u0E31\u0E1A")), /* @__PURE__ */ React.createElement("button", { onClick: () => setLangId("lang-vn"), className: "btn" }, tx("\u0E2A\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E20\u0E32\u0E29\u0E32\u0E40\u0E27\u0E35\u0E22\u0E14\u0E19\u0E32\u0E21")))));
@@ -15328,7 +15353,7 @@
       setPlans(readPlans());
     } }, choices.map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }, n))))), /* @__PURE__ */ React.createElement("div", { className: "meter" + (day.met ? " ok" : ""), role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct }, /* @__PURE__ */ React.createElement("i", { style: { width: pct + "%" } })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 text-sm text-gray-600" }, day.met && /* @__PURE__ */ React.createElement("span", { className: "badge ok", "data-k": "planMet" }, tx("\u0E04\u0E23\u0E1A\u0E40\u0E1B\u0E49\u0E32\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49")), xpSum && /* @__PURE__ */ React.createElement("span", { "data-k": "planXp" }, tx("XP \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49 {x}/{g}", { x: xpSum.todayXp, g: xpSum.goal })), measured > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge", "data-k": "levelBadge" }, tx("\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E42\u0E14\u0E22\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 {l} \xB7 ~{w} \u0E04\u0E33", { l: LangCalc.LEVEL_NAMES[measured], w: (levels[langId] || { words: 0 }).words }))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelStart", className: "btn", onClick: start }, measured > 0 ? tx("\u0E27\u0E31\u0E14\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E43\u0E2B\u0E21\u0E48") : tx("\u0E27\u0E31\u0E14\u0E23\u0E30\u0E14\u0E31\u0E1A")))), test && test.phase === "none" && /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3", "data-k": "levelNone" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E1E\u0E2D\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E27\u0E31\u0E14\u0E23\u0E30\u0E14\u0E31\u0E1A")), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn", onClick: () => setTest(null) }, tx("\u0E1B\u0E34\u0E14"))), test && test.phase === "words" && /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-k": "levelWords" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 text-sm text-gray-500" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E04\u0E33\u0E19\u0E35\u0E49\u0E04\u0E38\u0E13\u0E23\u0E39\u0E49\u0E44\u0E2B\u0E21")), /* @__PURE__ */ React.createElement("span", { "aria-live": "polite" }, tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: test.i + 1, n: test.items.length }))), /* @__PURE__ */ React.createElement("p", { className: "text-3xl font-bold text-gray-900 break-words text-center my-4", "data-k": "levelWord", "data-i18n-skip": true, lang: LANGS[langId].code }, test.items[test.i].t), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 gap-3" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelKnow", className: "btn primary lg", onClick: () => answerWord(true) }, tx("\u0E23\u0E39\u0E49")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelUnknown", className: "btn lg", onClick: () => answerWord(false) }, tx("\u0E44\u0E21\u0E48\u0E23\u0E39\u0E49"))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelCancel", className: "btn ghost sm", onClick: () => setTest(null) }, tx("\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"))), test && test.phase === "checks" && /* @__PURE__ */ React.createElement("div", { className: "space-y-4", "data-k": "levelChecks" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between gap-3 text-sm text-gray-500" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E41\u0E1B\u0E25\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01")), /* @__PURE__ */ React.createElement("span", { "aria-live": "polite" }, tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: test.i + 1, n: test.checks.length }))), /* @__PURE__ */ React.createElement("p", { className: "text-3xl font-bold text-gray-900 break-words text-center my-4", "data-k": "levelCheckWord", "data-i18n-skip": true, lang: LANGS[langId].code }, test.checks[test.i].t), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2" }, test.checks[test.i].options.map((o, k) => /* @__PURE__ */ React.createElement("button", { key: k, type: "button", "data-k": "levelOpt", className: "btn lg", onClick: () => answerCheck(k) }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, o)))), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelCancel", className: "btn ghost sm", onClick: () => setTest(null) }, tx("\u0E22\u0E01\u0E40\u0E25\u0E34\u0E01"))), test && test.phase === "result" && /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-k": "levelResult" }, res && res.reliable ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-lg font-bold text-gray-900 mb-0", "data-k": "levelResultText" }, tx("\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E42\u0E14\u0E22\u0E1B\u0E23\u0E30\u0E21\u0E32\u0E13 {l} \xB7 ~{w} \u0E04\u0E33", { l: res.name, w: res.words })), res.capped && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 mb-0" }, tx("\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E19\u0E35\u0E49\u0E27\u0E31\u0E14\u0E44\u0E14\u0E49\u0E2A\u0E39\u0E07\u0E2A\u0E38\u0E14\u0E40\u0E17\u0E48\u0E32\u0E19\u0E35\u0E49"))) : /* @__PURE__ */ React.createElement("p", { className: "callout warn mb-0", role: "alert", "data-k": "levelUnreliable" }, tx("\u0E15\u0E2D\u0E1A\u0E02\u0E49\u0E2D\u0E15\u0E23\u0E27\u0E08\u0E44\u0E21\u0E48\u0E1C\u0E48\u0E32\u0E19 \u2014 \u0E25\u0E2D\u0E07\u0E27\u0E31\u0E14\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelAgain", className: "btn", onClick: start }, tx("\u0E27\u0E31\u0E14\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "levelClose", className: "btn primary", onClick: () => setTest(null) }, tx("\u0E1B\u0E34\u0E14")))));
   }
-  function PackView({ langId, srs, setSrs, setXp, source, setSource }) {
+  function PackView({ langId, srs, setSrs, setXp, source, setSource, startSub, onSub }) {
     const lang = LANGS[langId];
     const [state, setState] = useState({ status: "loading" });
     const [retry, setRetry] = useState(0);
@@ -15343,7 +15368,8 @@
     useEffect(() => {
       if (!levelTouched.current && measured) setLevelRaw(measured);
     }, [measured, langId]);
-    const [pmode, setPmode] = useState("flashcard");
+    const [pmode, setPmode] = useState(startSub || "flashcard");
+    useSubReport(onSub, pmode);
     const [cur, setCur] = useState(null);
     const [flipped, setFlipped] = useState(false);
     const [typed, setTyped] = useState("");
@@ -15715,7 +15741,14 @@
   }
   function App() {
     const hashLang = LANGS[location.hash.slice(1)] ? location.hash.slice(1) : null;
-    const initialLang = hashLang || "lang-en";
+    const [initialLang] = useState(() => hashLang || LangCalc.resume.overview(LANGS, {
+      last: readLast(),
+      progress: loadProgress(),
+      srs: loadSrs(),
+      wrong: loadWrong(),
+      notes: loadNotes(),
+      writing: loadWriting()
+    }).filter((o) => o.started).map((o) => o.id)[0] || "lang-en");
     const [view, setView] = useState(hashLang ? "practice" : "stream");
     const [langId, setLangId] = useState(initialLang);
     const [category, setCategory] = useState(Object.keys(LANGS[initialLang].phrases)[0]);
@@ -15827,10 +15860,16 @@
     const totalCategories = allCategoryKeys.length;
     const doneCategories = allCategoryKeys.filter((c) => isCategoryDone(c.id, c.cat)).length;
     const todoCategories = allCategoryKeys.filter((c) => !isCategoryDone(c.id, c.cat));
-    const langStats = LANG_IDS.map((id) => {
-      const cats = Object.keys(LANGS[id].phrases);
-      return { id, title: LANGS[id].title, done: cats.filter((c) => isCategoryDone(id, c)).length, total: cats.length };
-    });
+    const [lastTick, setLastTick] = useState(0);
+    useEffect(() => window.TanotData && TanotData.onChange ? TanotData.onChange((keys) => {
+      if (!keys.length || keys.includes(LAST_KEY)) setLastTick((n) => n + 1);
+    }) : void 0, []);
+    const home = useMemo(() => {
+      if (view !== "stream") return null;
+      const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
+      const started = rows.filter((o) => o.started);
+      return { cont: started[0], started: started.slice(1), rest: rows.filter((o) => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+    }, [view, lastTick, progress, srs, wrong, notes, writing]);
     const resetQuestion = () => {
       setTyped("");
       setResult(null);
@@ -15857,40 +15896,42 @@
       setView("writing");
       setMobileNavOpen(false);
     };
-    const goExam = () => {
-      if (langId === "lang-en") {
+    const goExam = () => openExam(langId);
+    const openExam = (langId2) => {
+      setLangId(langId2);
+      if (langId2 === "lang-en") {
         setView("enexam");
-      } else if (langId === "lang-jp") {
+      } else if (langId2 === "lang-jp") {
         setView("jpexam");
-      } else if (langId === "lang-kr") {
+      } else if (langId2 === "lang-kr") {
         setView("krexam");
-      } else if (langId === "lang-yue") {
+      } else if (langId2 === "lang-yue") {
         setView("yueexam");
-      } else if (langId === "lang-de") {
+      } else if (langId2 === "lang-de") {
         setView("deexam");
-      } else if (langId === "lang-fr") {
+      } else if (langId2 === "lang-fr") {
         setView("frexam");
-      } else if (langId === "lang-it") {
+      } else if (langId2 === "lang-it") {
         setView("itexam");
-      } else if (langId === "lang-es") {
+      } else if (langId2 === "lang-es") {
         setView("esexam");
-      } else if (langId === "lang-pt") {
+      } else if (langId2 === "lang-pt") {
         setView("ptexam");
-      } else if (langId === "lang-ru") {
+      } else if (langId2 === "lang-ru") {
         setView("ruexam");
-      } else if (langId === "lang-in") {
+      } else if (langId2 === "lang-in") {
         setView("hiexam");
-      } else if (langId === "lang-ar") {
+      } else if (langId2 === "lang-ar") {
         setView("arexam");
-      } else if (langId === "lang-vn") {
+      } else if (langId2 === "lang-vn") {
         setView("vnexam");
-      } else if (langId === "lang-my") {
+      } else if (langId2 === "lang-my") {
         setView("myexam");
-      } else if (langId === "lang-mm") {
+      } else if (langId2 === "lang-mm") {
         setView("mmexam");
-      } else if (langId === "lang-kh") {
+      } else if (langId2 === "lang-kh") {
         setView("khexam");
-      } else if (langId === "lang-la") {
+      } else if (langId2 === "lang-la") {
         setView("laexam");
       } else {
         setLangId("lang-cn");
@@ -15907,10 +15948,12 @@
       setCategory(c);
       setIndex(0);
       resetQuestion();
+      setTouch((n) => n + 1);
     };
     const selectMode = (m) => {
       setMode(m);
       resetQuestion();
+      setTouch((n) => n + 1);
     };
     const markProgress = (ok) => {
       if (ok) setProgress((p) => {
@@ -15954,11 +15997,59 @@
     const nextPhrase = () => {
       setIndex((i) => (i + 1) % list.length);
       resetQuestion();
+      setTouch((n) => n + 1);
       if (mode !== "flashcard") setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
     };
     const EXAM_VIEWS = ["hsk", "enexam", "jpexam", "krexam", "yueexam", "deexam", "frexam", "itexam", "esexam", "ptexam", "ruexam", "hiexam", "arexam", "vnexam", "myexam", "mmexam", "khexam", "laexam"];
     const isExamView = EXAM_VIEWS.includes(view);
     const inLangView = view === "practice" || view === "listen" || isExamView;
+    const [touch, setTouch] = useState(0);
+    const subRef = useRef("");
+    const startRef = useRef(null);
+    const subProps = (v) => ({
+      startSub: startRef.current && startRef.current.view === v ? startRef.current.sub : null,
+      onSub: (sub, picked) => {
+        subRef.current = sub;
+        if (picked) setTouch((n) => n + 1);
+      }
+    });
+    useEffect(() => {
+      startRef.current = null;
+    });
+    const posReadyRef = useRef(false);
+    useEffect(() => {
+      if (!posReadyRef.current) {
+        posReadyRef.current = true;
+        return;
+      }
+      if (view === "stream") return;
+      if (view === "practice" && vsource === "basic") writeLast(langId, { view, sub: mode, cat: category, idx: index });
+      else if (isExamView) writeLast(langId, { view: "exam" });
+      else writeLast(langId, { view: view === "practice" ? "pack" : view, sub: subRef.current });
+    }, [xp, srs, wrong, touch]);
+    const goResume = ({ id, pos }) => {
+      const sub = resumeSub(pos.view, pos.sub);
+      if (pos.view === "exam") {
+        openExam(id);
+        return;
+      }
+      if (pos.view === "practice" || pos.view === "pack") {
+        setVsource(pos.view === "pack" ? "pack" : "basic");
+        if (pos.view === "practice") {
+          setMode(sub || "translate");
+          goPractice(id, pos.cat, pos.idx);
+        } else {
+          startRef.current = { view: "pack", sub };
+          selectLang(id);
+        }
+        return;
+      }
+      startRef.current = { view: pos.view, sub };
+      setLangId(id);
+      setView(pos.view);
+      setMobileNavOpen(false);
+    };
+    const resumeLabel = ({ id, pos }) => pos.view === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": isWorkCat(pos.cat) ? void 0 : true }, catLabel(pos.cat)), " \xB7 ", tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: pos.idx + 1, n: LANGS[id].phrases[pos.cat].length })) : pos.view === "pack" ? tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22") : pos.view === "exam" ? tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A") : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === "writing" ? "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19" : "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14");
     const LIST_FEATURE = { icon: ListenIcon, label: "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14-\u0E2D\u0E48\u0E32\u0E19", act: "listen" };
     const EXAM_FEATURES = {
       "lang-cn": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT" },
@@ -16028,7 +16119,7 @@
       if (id === "lang-yue" && filteredLangIds.includes("lang-cn")) return null;
       const isZhGroup = id === "lang-cn";
       return /* @__PURE__ */ React.createElement("div", { key: id, className: "space-y-2" }, isZhGroup && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-1 pb-0.5 text-sm font-bold text-gray-500 uppercase tracking-wider" }, tx("\u0E08\u0E35\u0E19")), renderLangRow(id), isZhGroup && filteredLangIds.includes("lang-yue") && renderLangRow("lang-yue"));
-    })))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("button", { "data-k": "menu", onClick: () => setMobileNavOpen(true), className: "btn ghost icon md:hidden shrink-0", "aria-label": tx("\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39\u0E20\u0E32\u0E29\u0E32") }, /* @__PURE__ */ React.createElement(Menu, null)), /* @__PURE__ */ React.createElement("div", { className: "tabs !border-b-0 min-w-0", role: "tablist" }, /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-stream", onClick: () => setView("stream"), "aria-selected": view === "stream", className: `tab${view === "stream" ? " on" : ""}` }, tx("\u0E2A\u0E15\u0E23\u0E35\u0E21")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-practice", onClick: () => setView("practice"), "aria-selected": view === "practice", className: `tab${view === "practice" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E1D\u0E19")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-writing", onClick: () => setView("writing"), "aria-selected": view === "writing", className: `tab inline-flex items-center gap-1.5${view === "writing" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), totalDue > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, totalDue > 99 ? "99+" : totalDue)), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-exam", onClick: goExam, "aria-selected": isExamView, className: `tab inline-flex items-center gap-1.5${isExamView ? " on" : ""}` }, /* @__PURE__ */ React.createElement(HskIcon, null), " ", tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-listen", onClick: goListen, "aria-selected": view === "listen", className: `tab inline-flex items-center gap-1.5${view === "listen" ? " on" : ""}` }, /* @__PURE__ */ React.createElement(ListenIcon, null), " ", tx("\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14")))), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("a", { href: "./index.html", className: "btn ghost sm" }, tx("\u2190 \u0E01\u0E25\u0E31\u0E1A Tanot")))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto p-4 sm:p-6 space-y-5" }, /* @__PURE__ */ React.createElement("section", { className: "card p-5 sm:p-6" }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold mb-1" }, tx("\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32\u0E41\u0E1A\u0E1A\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("div", { className: "mt-4 flex items-center gap-3 flex-wrap" }, /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-[200px] max-w-xs" }, /* @__PURE__ */ React.createElement("div", { className: "flex justify-between text-sm text-gray-500 mb-1" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E23\u0E27\u0E21")), /* @__PURE__ */ React.createElement("span", null, doneCategories, "/", totalCategories)), /* @__PURE__ */ React.createElement("div", { className: "meter" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${totalCategories ? doneCategories / totalCategories * 100 : 0}%` } }))))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 sm:grid-cols-4 gap-3" }, langStats.map((s) => /* @__PURE__ */ React.createElement("button", { key: s.id, "data-k": "langStat", "data-lang": s.id, onClick: () => selectLang(s.id), className: "stat-card" }, /* @__PURE__ */ React.createElement("span", { className: "nm uppercase truncate" }, langTitle(s.id)), /* @__PURE__ */ React.createElement("span", { className: "pr" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: s.done, b: s.total })), /* @__PURE__ */ React.createElement("div", { className: "meter sm mt-1" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${s.total ? s.done / s.total * 100 : 0}%` } }))))), featureTiles.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-4 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(LanguagesSmallIcon, null), " ", tx("\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: `grid grid-cols-1 sm:grid-cols-${featureTiles.length === 4 ? "4" : "3"} gap-3` }, featureTiles.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.key, "data-k": "feature-" + f.key, onClick: f.act, className: "stat-card" }, /* @__PURE__ */ React.createElement("span", { className: "text-brandStrong" }, /* @__PURE__ */ React.createElement(f.Icon, null)), /* @__PURE__ */ React.createElement("span", { className: "pr" }, tx(f.label)))))), Object.keys(wrong).length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(XCircle, null), " ", tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: Object.keys(wrong).length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, Object.values(wrong).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 6).map((w) => {
+    })))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("button", { "data-k": "menu", onClick: () => setMobileNavOpen(true), className: "btn ghost icon md:hidden shrink-0", "aria-label": tx("\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39\u0E20\u0E32\u0E29\u0E32") }, /* @__PURE__ */ React.createElement(Menu, null)), /* @__PURE__ */ React.createElement("div", { className: "tabs !border-b-0 min-w-0", role: "tablist" }, /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-stream", onClick: () => setView("stream"), "aria-selected": view === "stream", className: `tab${view === "stream" ? " on" : ""}` }, tx("\u0E2A\u0E15\u0E23\u0E35\u0E21")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-practice", onClick: () => setView("practice"), "aria-selected": view === "practice", className: `tab${view === "practice" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E1D\u0E19")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-writing", onClick: () => setView("writing"), "aria-selected": view === "writing", className: `tab inline-flex items-center gap-1.5${view === "writing" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), totalDue > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, totalDue > 99 ? "99+" : totalDue)), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-exam", onClick: goExam, "aria-selected": isExamView, className: `tab inline-flex items-center gap-1.5${isExamView ? " on" : ""}` }, /* @__PURE__ */ React.createElement(HskIcon, null), " ", tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-listen", onClick: goListen, "aria-selected": view === "listen", className: `tab inline-flex items-center gap-1.5${view === "listen" ? " on" : ""}` }, /* @__PURE__ */ React.createElement(ListenIcon, null), " ", tx("\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14")))), /* @__PURE__ */ React.createElement("div", { className: "lp-home flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("a", { href: "./index.html", className: "btn ghost sm" }, tx("\u2190 \u0E01\u0E25\u0E31\u0E1A Tanot")))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto p-4 sm:p-6 space-y-5" }, home.cont && /* @__PURE__ */ React.createElement("section", { className: "card p-5", "data-k": "continueCard", "data-lang": home.cont.id }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold mb-1" }, langTitle(home.cont.id)), /* @__PURE__ */ React.createElement("p", { className: "mb-4", "data-k": "continueAt" }, resumeLabel(home.cont)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-5" }, /* @__PURE__ */ React.createElement("div", { className: "meter flex-1" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${home.cont.done / home.cont.total * 100}%` } })), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500 shrink-0" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: home.cont.done, b: home.cont.total }))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("button", { "data-k": "continue", onClick: () => goResume(home.cont), className: "btn primary lg flex-1 sm:flex-none" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D")), home.due > 0 && /* @__PURE__ */ React.createElement("a", { "data-k": "continueReview", href: "review.html#lang", className: "btn lg shrink-0" }, tx("\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A", { n: home.due })))), home.started.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-1" }, tx("\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48")), /* @__PURE__ */ React.createElement("div", { className: "list plain" }, home.started.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => goResume(o), className: "list-row w-full text-left" }, /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "title block" }, langTitle(o.id)), /* @__PURE__ */ React.createElement("span", { className: "meta one block" }, resumeLabel(o))), /* @__PURE__ */ React.createElement("span", { className: "end amt" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: o.done, b: o.total })))))), home.rest.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3" }, tx(home.cont ? "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19" : "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, home.rest.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => selectLang(o.id), className: "btn font-normal" }, langTitle(o.id))))), featureTiles.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-4 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(LanguagesSmallIcon, null), " ", tx("\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: `grid ${featureTiles.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"} gap-3` }, featureTiles.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.key, "data-k": "feature-" + f.key, onClick: f.act, className: "stat-card" }, /* @__PURE__ */ React.createElement("span", { className: "text-brandStrong" }, /* @__PURE__ */ React.createElement(f.Icon, null)), /* @__PURE__ */ React.createElement("span", { className: "pr" }, tx(f.label)))))), Object.keys(wrong).length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(XCircle, null), " ", tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: Object.keys(wrong).length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, Object.values(wrong).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 6).map((w) => {
       const phrase = (LANGS[w.langId] && LANGS[w.langId].phrases[w.cat] || [])[w.idx];
       if (!phrase) return null;
       return /* @__PURE__ */ React.createElement(
@@ -16042,7 +16133,7 @@
         /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700 truncate", "data-i18n-skip": true }, phrase.target, " ", /* @__PURE__ */ React.createElement("span", { className: "text-gray-500" }, "\u2014 ", phrase.thai)),
         /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge err" }, tx("\u0E1C\u0E34\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { n: w.count })), /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(w.langId)))
       );
-    }))), /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(BookOpen, null), " ", tx("\u0E2B\u0E21\u0E27\u0E14\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08")), todoCategories.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, tx("\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E21\u0E32\u0E01!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, todoCategories.slice(0, 6).map((c) => /* @__PURE__ */ React.createElement(
+    }))), /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(BookOpen, null), " ", tx("\u0E2B\u0E21\u0E27\u0E14\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08")), /* @__PURE__ */ React.createElement("div", { className: "meter-row mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "name" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E23\u0E27\u0E21")), /* @__PURE__ */ React.createElement("span", { className: "val" }, doneCategories, "/", totalCategories), /* @__PURE__ */ React.createElement("div", { className: "meter" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${totalCategories ? doneCategories / totalCategories * 100 : 0}%` } }))), todoCategories.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, tx("\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E21\u0E32\u0E01!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, todoCategories.slice(0, 6).map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: `${c.id}:${c.cat}`,
@@ -16052,7 +16143,7 @@
       },
       /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700", "data-i18n-skip": isWorkCat(c.cat) ? void 0 : true }, catLabel(c.cat)),
       /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(c.id)))
-    )))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-8 min-h-full" }, /* @__PURE__ */ React.createElement("div", { className: "border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E27\u0E25\u0E35\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E1D\u0E36\u0E01 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
+    )))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource, ...subProps("pack") }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-8 min-h-full" }, /* @__PURE__ */ React.createElement("div", { className: "border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E27\u0E25\u0E35\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E1D\u0E36\u0E01 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: c,
@@ -16161,9 +16252,10 @@
         setSrs,
         writing,
         setWriting,
-        dueCounts
+        dueCounts,
+        ...subProps("writing")
       }
-    ) : view === "hsk" ? /* @__PURE__ */ React.createElement(HskExamView, { langId, setLangId, setXp }) : view === "enexam" ? /* @__PURE__ */ React.createElement(EnExamView, { langId, setLangId, setXp }) : view === "jpexam" ? /* @__PURE__ */ React.createElement(JpExamView, { langId, setLangId, setXp }) : view === "krexam" ? /* @__PURE__ */ React.createElement(KrExamView, { langId, setLangId, setXp }) : view === "yueexam" ? /* @__PURE__ */ React.createElement(YueExamView, { langId, setLangId, setXp }) : view === "deexam" ? /* @__PURE__ */ React.createElement(DeExamView, { langId, setLangId, setXp }) : view === "frexam" ? /* @__PURE__ */ React.createElement(FrExamView, { langId, setLangId, setXp }) : view === "itexam" ? /* @__PURE__ */ React.createElement(ItExamView, { langId, setLangId, setXp }) : view === "esexam" ? /* @__PURE__ */ React.createElement(EsExamView, { langId, setLangId, setXp }) : view === "ptexam" ? /* @__PURE__ */ React.createElement(PtExamView, { langId, setLangId, setXp }) : view === "ruexam" ? /* @__PURE__ */ React.createElement(RuExamView, { langId, setLangId, setXp }) : view === "hiexam" ? /* @__PURE__ */ React.createElement(HiExamView, { langId, setLangId, setXp }) : view === "arexam" ? /* @__PURE__ */ React.createElement(ArExamView, { langId, setLangId, setXp }) : view === "vnexam" ? /* @__PURE__ */ React.createElement(VnExamView, { langId, setLangId, setXp }) : view === "myexam" ? /* @__PURE__ */ React.createElement(MyExamView, { langId, setLangId, setXp }) : view === "mmexam" ? /* @__PURE__ */ React.createElement(MmExamView, { langId, setLangId, setXp }) : view === "khexam" ? /* @__PURE__ */ React.createElement(KhExamView, { langId, setLangId, setXp }) : view === "laexam" ? /* @__PURE__ */ React.createElement(LaExamView, { langId, setLangId, setXp }) : /* @__PURE__ */ React.createElement(ListenSpeakView, { langId, setLangId, setXp, srs, setSrs })));
+    ) : view === "hsk" ? /* @__PURE__ */ React.createElement(HskExamView, { langId, setLangId, setXp }) : view === "enexam" ? /* @__PURE__ */ React.createElement(EnExamView, { langId, setLangId, setXp }) : view === "jpexam" ? /* @__PURE__ */ React.createElement(JpExamView, { langId, setLangId, setXp }) : view === "krexam" ? /* @__PURE__ */ React.createElement(KrExamView, { langId, setLangId, setXp }) : view === "yueexam" ? /* @__PURE__ */ React.createElement(YueExamView, { langId, setLangId, setXp }) : view === "deexam" ? /* @__PURE__ */ React.createElement(DeExamView, { langId, setLangId, setXp }) : view === "frexam" ? /* @__PURE__ */ React.createElement(FrExamView, { langId, setLangId, setXp }) : view === "itexam" ? /* @__PURE__ */ React.createElement(ItExamView, { langId, setLangId, setXp }) : view === "esexam" ? /* @__PURE__ */ React.createElement(EsExamView, { langId, setLangId, setXp }) : view === "ptexam" ? /* @__PURE__ */ React.createElement(PtExamView, { langId, setLangId, setXp }) : view === "ruexam" ? /* @__PURE__ */ React.createElement(RuExamView, { langId, setLangId, setXp }) : view === "hiexam" ? /* @__PURE__ */ React.createElement(HiExamView, { langId, setLangId, setXp }) : view === "arexam" ? /* @__PURE__ */ React.createElement(ArExamView, { langId, setLangId, setXp }) : view === "vnexam" ? /* @__PURE__ */ React.createElement(VnExamView, { langId, setLangId, setXp }) : view === "myexam" ? /* @__PURE__ */ React.createElement(MyExamView, { langId, setLangId, setXp }) : view === "mmexam" ? /* @__PURE__ */ React.createElement(MmExamView, { langId, setLangId, setXp }) : view === "khexam" ? /* @__PURE__ */ React.createElement(KhExamView, { langId, setLangId, setXp }) : view === "laexam" ? /* @__PURE__ */ React.createElement(LaExamView, { langId, setLangId, setXp }) : /* @__PURE__ */ React.createElement(ListenSpeakView, { langId, setLangId, setXp, srs, setSrs, ...subProps("listen") })));
   }
   const root = ReactDOM.createRoot(document.getElementById("root"));
   root.render(/* @__PURE__ */ React.createElement(App, null));

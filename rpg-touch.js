@@ -19,9 +19,9 @@
   document.head.appendChild(Object.assign(document.createElement("style"), { textContent: SKIN }));
 
   const CSS = `
-  body.rpg-touch :is(.rpg-win,.tr-win,.as-win,.mp-win,.yantSkill-win){position:fixed!important;inset:0!important;margin:0!important;transform:none!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;border-radius:0!important;animation:none!important;overscroll-behavior:contain;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-  body.rpg-touch :is(.rpg-win,.as-win,.mp-win,.yantSkill-win){padding:calc(10px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))!important}
-  body.rpg-touch :is(.rpg-win,.tr-win,.as-win,.mp-win,.yantSkill-win) button{min-width:44px;min-height:44px;touch-action:manipulation}
+  body.rpg-touch .hw{position:fixed;inset:0;margin:0;transform:none;width:auto;height:auto;max-height:none;border-radius:0;padding:0 calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) calc(14px + env(safe-area-inset-left,0px))}
+  body.rpg-touch .hw-h{padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:4px}
+  body.rpg-touch .hw button{min-width:44px;min-height:44px}
   body.rpg-touch :is(.rpg-hud,.rpg-open,.yantSkill-open,.tr-open,.mp-open,.as-open,#hud-more,#hud-view,#view-btns,#rpg-exit){display:none!important}
   #rpg-touch,#rpg-touch *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
   #rpg-touch{position:fixed;inset:0;z-index:45;pointer-events:none;font-family:'IBM Plex Sans Thai','Noto Sans Thai',system-ui,sans-serif}
@@ -72,7 +72,7 @@
     return n;
   }
 
-  // api: attack(repeat) skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run}]
+  // api: attack(repeat) holdMs skill(i) skillTip(i) potion(kind) roll() talk() view() menu() → [{icon,label,run}]
   //      portrait(isPortrait) sheet(isOpen) · t = ฟังก์ชันแปลข้อความ
   function create(api) {
     const t = api.t;
@@ -127,14 +127,14 @@
     }
     let repeat = null;
     const stopRepeat = () => { clearInterval(repeat); repeat = null; };
-    const atk = button("t-atk", "", "⚔️", t("t.attack"), () => { api.attack(false); stopRepeat(); repeat = setInterval(() => api.attack(true), 120); }, stopRepeat);
-    // สกิล: โค้งรอบปุ่มโจมตี · แตะสั้น = ใช้ · กดค้าง = ดูชื่อ/ค่า
+    const atk = button("t-atk", "", "⚔️", t("t.attack"), () => { api.attack(false); stopRepeat(); repeat = setInterval(() => api.attack(true), api.holdMs); }, stopRepeat);
+    // สกิล: โค้งรอบปุ่มโจมตี · ออกทันทีที่นิ้วแตะ (ไม่รอยกนิ้ว) · กดค้าง = ดูชื่อ/ค่า
     const ARC = [[121, 67], [108, 128], [63, 169], [2, 176]];
     const skills = ARC.map(([x, y], i) => {
-      let timer = null, told = false;
+      let timer = null;
       const b = button("t-sk" + i, "t-sk", "", t("t.skill", { n: i + 1 }),
-        () => { told = false; timer = setTimeout(() => { told = true; api.skillTip(i); }, 450); },
-        (cancelled) => { clearTimeout(timer); if (!told && !cancelled) api.skill(i); });
+        () => { api.skill(i); clearTimeout(timer); timer = setTimeout(() => api.skillTip(i), 450); },
+        () => clearTimeout(timer));
       b.style.setProperty("--x", x + "px"); b.style.setProperty("--y", y + "px");
       return b;
     });

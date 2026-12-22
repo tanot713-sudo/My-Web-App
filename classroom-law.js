@@ -257,7 +257,7 @@
       reviewGo: 'ทบทวน',
       readCont: 'อ่านต่อ',
       readStart: 'เริ่มอ่าน',
-      openSubj: 'เปิดวิชา',
+      grpOther: 'วิชาอื่น',
       lastAt: 'ล่าสุด: {t}',
       lsFull: 'บทเรียนเต็ม',
       home: 'หน้าหลัก',
@@ -569,7 +569,7 @@
       reviewGo: 'Review',
       readCont: 'Continue reading',
       readStart: 'Start reading',
-      openSubj: 'Open subject',
+      grpOther: 'Other subjects',
       lastAt: 'Last: {t}',
       lsFull: 'Full lessons',
       home: 'Home',
@@ -675,25 +675,26 @@
   }
 
   /* ══════════════════ รายวิชากฎหมาย (เนื้อหาจากการเรียนจริงของผู้ใช้ — แยกจาก "วิชาที่ใช้สอบจริง" ด้านบน)
-     ใช้ renderLessonContent()/renderExamQuestions() ชุดเดียวกัน เพราะรับแค่ object ที่มี .id/.label/.full */
+     ใช้ renderLessonContent()/renderExamQuestions() ชุดเดียวกัน เพราะรับแค่ object ที่มี .id/.label/.full
+     exam = สนามสอบของวิชา (คีย์ EXAM_TYPES) ใช้จัดกลุ่มในหน้าแรก — ใส่เฉพาะที่เจ้าของ/เอกสารขอบเขตยืนยันแล้ว (ROADMAP 9g5 9g9 9g11 9g12 9g15) ไม่มี = กลุ่ม "วิชาอื่น" ห้ามเดา */
   var COURSE_SUBJECTS = [
     // นิติกรรมสัญญา — เนื้อหาเต็มไม่ย่อ (kind full) แทนฉบับสรุปเดิม · id เดิม (โน้ต/การ์ด/ตำแหน่งอ่านเดิมยังอยู่)
     { id: 'nitikam', label: 'นิติกรรมสัญญา', full: '' },
     // วิ.แพ่ง — เนื้อหาเต็มไม่ย่อ (kind full) แทนฉบับสรุปเดิม · id เดิม (โน้ต/การ์ด/ตำแหน่งอ่านเดิมยังอยู่)
-    { id: 'vipaeng', label: 'วิ.แพ่ง', full: '' },
+    { id: 'vipaeng', label: 'วิ.แพ่ง', full: '', exam: 'neti2' },
     { id: 'lawyer474', label: 'วิชาชีพทนายความ', full: 'วิชาชีพให้คำปรึกษาด้านกฎหมายและทนายความ (น.474)' },
     // วิชาทนาย — เนื้อหาเต็มไม่ย่อ (kind full) + สอบเขียน · ไม่มีบรรทัดรอง (ไม่ใส่ชื่อสถาบัน/คอร์ส — เจ้าของสั่ง)
-    { id: 'tanai', label: 'วิชาทนาย', full: '' },
+    { id: 'tanai', label: 'วิชาทนาย', full: '', exam: 'lawyer' },
     // วิชาพยาน (กฎหมายลักษณะพยาน) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
     { id: 'phayan', label: 'พยาน', full: '' },
     // วิ.อาญา (วิธีพิจารณาความอาญา) — เนื้อหาเต็มไม่ย่อแบบเดียวกับวิชาทนาย
-    { id: 'viaya', label: 'วิ.อาญา', full: '' },
+    { id: 'viaya', label: 'วิ.อาญา', full: '', exam: 'neti2' },
     // ล้มละลาย (พ.ร.บ.ล้มละลาย คดีล้มละลาย + ฟื้นฟูกิจการ — ขอบเขตสอบ วิ.แพ่ง ข้อ 8–9) — เนื้อหาเต็มไม่ย่อ · ตัวบท bankrupt + bkcourt
-    { id: 'lomlalai', label: 'ล้มละลาย', full: '' },
+    { id: 'lomlalai', label: 'ล้มละลาย', full: '', exam: 'neti2' },
     // ภาษาอังกฤษสำหรับนักกฎหมาย (เนติ ขอบเขตข้อ 10 — แถว 9g11) — เนื้อหาเต็มไม่ย่อ · ไม่มีชุดตัวบท (ไม่อยู่ใน SUBJ_PACKS) · คู่คำศัพท์ในเอกสาร = course.cards
-    { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '' },
+    { id: 'english', label: 'ภาษาอังกฤษกฎหมาย', full: '', exam: 'neti2' },
     // ว่าความ (เนติ ขอบเขตข้อ 9 — แถว 9g12): ไม่มีบทเรียน · ชุดวิชาใน R2 มีแต่ write = โจทย์ร่างเอกสารจากทุกวิชา จัดกลุ่มตาม 5 ประเภทร่าง (สร้างตอน build นอก repo)
-    { id: 'wakwam', label: 'ว่าความ', full: '' }
+    { id: 'wakwam', label: 'ว่าความ', full: '', exam: 'neti2' }
   ];
   function courseSubjectById(id) {
     for (var i = 0; i < COURSE_SUBJECTS.length; i++) { if (COURSE_SUBJECTS[i].id === id) return COURSE_SUBJECTS[i]; }
@@ -3494,11 +3495,21 @@
   function rdSave(p) { saveLawUi({ read: Object.assign(rdUi(), p) }); }
   function rdPick(v, arr, d) { return typeof v === 'number' && arr[v] != null ? v : d; }
   function lrFsIdx() { var r = rdUi(); return rdPick(typeof r.fs === 'number' ? r.fs : lsUi().fs, LD_FS, 2); }
-  // ความกว้างที่ยังไม่ได้เลือกเอง = ตามจอ: คอมจอใหญ่ใช้เต็มจอ (ไม่เกิน 100em) · แท็บเล็ตกว้าง · มือถือปกติ
-  function lrDefW() { var vw = window.innerWidth || 0; return vw >= 1200 ? 3 : vw >= 900 ? 2 : 1; }
+  // ความกว้างที่ยังไม่ได้เลือกเอง = "ปกติ" (แถว 47: บรรทัดไม่เกิน ~72ch ทุกจอ) · หัวข้อที่มีลายมือเก่า (lr.old) = ตามจอแบบเดิม เส้นจึงทับข้อความเดิม
+  function lrDefW() { var vw = window.innerWidth || 0; return !lr.old ? 1 : vw >= 1200 ? 3 : vw >= 900 ? 2 : 1; }
+  /* ลายมือยึดกับบรรทัดที่เห็นตอนเขียน — ฟอนต์/ความกว้างของหน้าอ่านแบบหนังสือทำให้บรรทัดตัดคนละที่
+     หัวข้อที่มีลายมือเขียนก่อนเครื่องนี้ใช้หน้าอ่านแบบใหม่ (tanot:law:ui.readAt, local) จึงคงฟอนต์/ความกว้างเดิมทั้งหัวข้อ */
+  function lrCheckOld() {
+    var at = lawUi().readAt, sid = lrReadKey(), part = lrPartKey();
+    if (typeof at !== 'number') { at = Date.now(); saveLawUi({ readAt: at }); }
+    lr.old = !!part && readInks().some(function (k) { return k.mode === lr.mode && k.sid === sid && k.part === part && k.createdAt < at; });
+    if (lr.old !== $('viewLessons').hasAttribute('data-inkold')) { $('viewLessons').toggleAttribute('data-inkold', lr.old); lrApplyAa(); }
+  }
   function lrApplyAa() {
     var fs = lrFsIdx(), lh = rdPick(rdUi().lh, LR_LH, 1), w = rdPick(rdUi().w, LR_W, lrDefW());
     $('lsText').style.setProperty('--ld-fs', LD_FS[fs] + 'px');
+    $('viewLessons').style.setProperty('--ld-fs', LD_FS[fs] + 'px');
+    $('viewLessons').toggleAttribute('data-book', w === 1 && !lr.old);
     $('lsText').style.setProperty('--lr-lh', LR_LH[lh]);
     $('viewLessons').style.setProperty('--lr-w', LR_W[w]);
     var b = document.querySelectorAll('[data-lsfs]');
@@ -3580,6 +3591,8 @@
       seen = Math.max(0, Math.min(1, (sc.clientHeight - top) / (tx.offsetHeight || 1)));
     }
     lr.fr = lrFrac();
+    // ชื่อหัวข้อบนแถบขึ้นเมื่อชื่อในหน้าเลื่อนพ้นแล้ว (ไม่ซ้ำสองที่ในจอเดียว)
+    $('viewLessons').classList.toggle('lr-attop', pg ? !lr.pg : $('lsTitle').getBoundingClientRect().bottom > sc.getBoundingClientRect().top + 56);
     var pct = Math.round((at + seen) / n * 100), min = Math.ceil(chars * (1 - seen) / LR_CPM), all = Math.ceil((chars * (1 - seen) + after) / LR_CPM);
     var pm = rdPick(rdUi().pm, [0, 1, 2], 0);
     $('lrBar').style.width = pct + '%';
@@ -3762,10 +3775,48 @@
   function lrMarkOn(id) {
     Array.prototype.forEach.call($('lsText').querySelectorAll('mark.lr-hl'), function (el) { el.classList.toggle('on', el.getAttribute('data-mk') === id); });
   }
+  /* ตัวบทในบทเรียน (แถว 47): ย่อหน้าที่ข้อความตรงกับชุดตัวบทของวิชา (LawCalc.lawQuotes) = เยื้องเข้า + เลขมาตราเด่น
+     เพิ่มแค่คลาส/ห่อเลขมาตราในย่อหน้าเดิม ไม่แตะข้อความ → ตำแหน่งไฮไลต์/โน้ตไม่เลื่อน · ชุดยังไม่โหลด = วาดเป็นคำอธิบายไปก่อนแล้วเติมทีหลังโดยคงบรรทัดที่อ่านอยู่ */
+  function lrLawSubj() { return lr.mode === 'course' ? lr.course.subject.id : (COURSE_SUBJECTS.filter(function (s) { return subjLsName(s) && subjLsName(s) === ls.subj; })[0] || {}).id; }
+  function lrMarkLaw() {
+    var root = $('lsText'), key = lrReadKey() + '|' + lrPartKey(), codes = SUBJ_PACKS[lrLawSubj()] || [], seq = lr.lawSeq = (lr.lawSeq || 0) + 1;
+    var els = Array.prototype.filter.call(root.querySelectorAll('p,li,h2,h3,h4'), function (el) { return !el.closest('figure'); });
+    if (!codes.length || !els.some(function (el) { return /^\s*["“]?มาตรา/.test(el.textContent); })) return;
+    var packs = codes.map(function (c) { return lr.packs[c]; });
+    if (packs.every(Boolean)) { lrLawApply(els, packs); return; }
+    Promise.all(codes.map(function (c) { return TanotLawPacks.load(c).then(function (p) { if (p) lr.packs[c] = p; return p; }, function () { return null; }); })).then(function (ps) {
+      ps = ps.filter(Boolean);
+      if (!ps.length || seq !== lr.lawSeq || !lr.mode || key !== lrReadKey() + '|' + lrPartKey() || !els[0].isConnected) return;
+      if (lr.sel || lr.stroke) return; // กำลังเลือกข้อความ/เขียนอยู่ — ครั้งหน้าที่เปิดหัวข้อนี้ชุดโหลดแล้ว
+      var sc = $('lrScroll'), y = sc.getBoundingClientRect().top, fr = lrFrac(), at = els.filter(function (el) { return el.getBoundingClientRect().bottom > y; })[0], t0 = at && at.getBoundingClientRect().top;
+      lrUnpaint();
+      lrLawApply(els, ps);
+      if (lrPgOn()) lrGoPage(Math.round(fr * (lrPgGeom().n - 1))); else if (at && sc.scrollTop > 0) sc.scrollTop += at.getBoundingClientRect().top - t0;
+      lrRepaint();
+      lrQueue();
+    });
+  }
+  function lrLawApply(els, packs) {
+    LCALC.lawQuotes(els.map(function (el) { return { t: el.textContent, h: /^H/.test(el.tagName) }; }), packs).forEach(function (q, i) {
+      if (!q) return;
+      var el = els[i];
+      el.classList.add('law-q');
+      if (!q.len) return;
+      var n = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+      if (!n || n.data.length < q.len) return; // เลขมาตราคร่อมหลาย node = ไม่ห่อ
+      if (n.data.length > q.len) n.splitText(q.len);
+      var b = document.createElement('b');
+      b.className = 'law-no';
+      n.parentNode.insertBefore(b, n);
+      b.appendChild(n);
+    });
+  }
   // หลังวาดหัวข้อ: วาดชั้นไฮไลต์ แล้วเลื่อนไปจุดที่รอ (ไฮไลต์/คั่นหน้า · ตำแหน่งเดิม · ตำแหน่งอ่านค้าง) ในเฟรมถัดไป (หลัง lrTop ของผู้เรียก)
   // พลิกหน้าย้อนจากต้นหัวข้อ (lr.toEnd) = ลงหน้าสุดท้ายของหัวข้อก่อนหน้า
   function lrAfterRender() {
     lrSelHide();
+    lrCheckOld();
+    lrMarkLaw();
     lrPaint();
     lrInkPaint();
     var p = lr.pending, toEnd = lr.toEnd;
@@ -4175,6 +4226,7 @@
        ปากกาไฮไลต์ = ลากทับข้อความ → ไฮไลต์จริงของ S4 · ยางลบ = ลบเส้น/ไฮไลต์ที่แตะ · เลิกทำได้ทีละขั้นในรอบที่เปิดปากกา
      PDF: ประกอบเนื้อหาเต็ม (หัวข้อนี้ / ทั้งไฟล์ / ทั้งวิชา) พร้อมไฮไลต์ + ลายมือใน #lrPrint แล้ว window.print() → "บันทึกเป็น PDF" */
   var INK_KEY = 'tanot:law:ink', SVGNS = 'http://www.w3.org/2000/svg';
+  lr.packs = {}; lr.old = false;
   lr.pg = 0; lr.fr = 0; lr.toEnd = false; lr.ink = false; lr.undo = []; lr.stroke = null; lr.inkPaths = []; lr.touch = null; lr.swiped = 0;
   function readInks() { return LCALC.cleanInks(TanotData.read(INK_KEY, [])); }
   function lrPgOn() { return !!lr.mode && rdUi().pg === 1; }
@@ -5088,7 +5140,7 @@
     // ไฮไลต์/การ์ดจากเครื่องอื่น/แท็บอื่น → วาดชั้นไฮไลต์ใหม่ (ไม่วาดหัวข้อใหม่ ตำแหน่งเลื่อนไม่หลุด)
     if (TanotData.onChange) TanotData.onChange(function (keys) {
       var mk = !keys.length || keys.indexOf(MARKS_KEY) >= 0, cd = !keys.length || keys.indexOf(LAW_CARDS_KEY) >= 0;
-      if (!mk && lr.mode && keys.indexOf(INK_KEY) >= 0) lrInkPaint(); // ลายมือจากเครื่องอื่น
+      if (!mk && lr.mode && keys.indexOf(INK_KEY) >= 0) { lrCheckOld(); lrInkPaint(); } // ลายมือจากเครื่องอื่น
       if (!mk && !cd) return;
       if (mk && lr.mode) { lrRepaint(); lrRenderMarks(); }
       if ($('lrMkDlg').open && lr.edit) { var m = findMark(lr.edit); if (m) lrSheetFill(m); else $('lrMkDlg').close(); }
@@ -5296,7 +5348,7 @@
       return '<div class="list-row' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><div class="grow"><div class="title">' + esc(T('exn_' + r.key)) + '</div>' +
         (r.date ? '<div class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</div>' : '') + '</div><div class="end"><span class="d">' + esc(d) + '</span></div></div>';
     }).join('');
-    return near ? near.days : null;
+    return rows;
   }
   function readingRows() {
     var P = readPos(), readAll = TanotData.read(LESSON_READ_KEY, {}) || {};
@@ -5355,38 +5407,45 @@
     location.hash = '#' + subjBase(s) + '/statutes';
   }
   function renderHome() {
-    var days = renderCountdown();
+    var exams = renderCountdown(), near = LX.nearest(exams);
     renderMockRows();
-    renderPlan(days);
+    renderPlan(near ? near.days : null);
     var P = readPos(), newest = '', newestAt = -1, readAll = TanotData.read(LESSON_READ_KEY, {}) || {}; // อ่านอย่างเดียว ไม่ถือคีย์
     COURSE_SUBJECTS.forEach(function (s) {
       [P[s.id], P['ls:' + subjLsName(s)]].forEach(function (p) { if (p && p.at > newestAt) { newestAt = p.at; newest = s.id; } });
     });
     if (!newest) newest = COURSE_SUBJECTS[0].id;
-    $('clSubjGrid').innerHTML = COURSE_SUBJECTS.map(function (s) {
-      var e = LESSON_CONTENT[s.id], stt = courseState[s.id] || 'loading', body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
+    // กลุ่มตามสนามสอบ เรียงเหมือนกล่องนับถอยหลัง (ใกล้สุดก่อน) · วิชาที่ไม่มี exam = กลุ่มท้าย
+    var groups = exams.map(function (r) { return { t: T('exn_' + r.key), s: COURSE_SUBJECTS.filter(function (s) { return s.exam === r.key; }) }; });
+    groups.push({ t: T('grpOther'), s: COURSE_SUBJECTS.filter(function (s) { return !exams.some(function (r) { return r.key === s.exam; }); }) });
+    // ทุกวิชาไม่มีเนื้อหาด้วยเหตุเดียวกัน (ยังไม่เข้าสู่ระบบ/กำลังโหลด) = บอกครั้งเดียวบนสุด
+    var stOf = function (s) { return courseState[s.id] || 'loading'; }, st0 = stOf(COURSE_SUBJECTS[0]);
+    var same = st0 !== 'ok' && COURSE_SUBJECTS.every(function (s) { return stOf(s) === st0 && !LESSON_CONTENT[s.id]; });
+    var stTxt = function (v) { return '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[v] || 'lcLoading')) + '</p>'; };
+    $('clSubjGrid').innerHTML = (same ? stTxt(st0) : '') + groups.filter(function (g) { return g.s.length; }).map(function (g) {
+      return '<section class="cl-grp"><h2>' + esc(g.t) + '</h2><div class="list plain">' + g.s.map(subjRow).join('') + '</div></section>';
+    }).join('');
+    // ทั้งแถว = ลิงก์เข้าวิชา (a::after คลุมแถว) · ปุ่มอ่านต่อลอยเหนือลิงก์
+    function subjRow(s) {
+      var e = LESSON_CONTENT[s.id], stt = stOf(s), body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
       var hasParts = !!(e && e.parts && e.parts.length);
       // ตำแหน่งที่ซิงก์ชี้หัวข้อที่ไม่มีแล้ว (เนื้อหาเปลี่ยนชุด) = ไม่นับเป็นอ่านค้าง (เหมือน crsLast)
       if (hasParts && last && last === P[s.id] && !e.parts.some(function (p) { return p.title === last.part; })) { last = null; started = false; }
+      var lt = last && (hasParts || pl) ? last.label || last.part : '';
+      if (lt) lt = '<span class="last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</span>';
       if (hasParts) {
         var rm = readAll[s.id] || {}, n = e.parts.filter(function (p) { return rm[p.title]; }).length, pct = Math.round(n / e.parts.length * 100);
         if (n) started = true;
-        body += '<div class="meter-row"><span class="name">' + esc(T('readDone')) + '</span><span class="v">' + n + '/' + e.parts.length + ' · ' + pct + '%</span>' +
-          '<div class="meter" role="progressbar" aria-label="' + esc(s.label + ' ' + pct + '%') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>';
-      } else if (stt !== 'ok') {
-        body += '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[stt] || 'lcLoading')) + '</p>';
+        body = '<div class="meter-row">' + lt + '<div class="meter" role="progressbar" aria-label="' + esc(s.label + ' ' + pct + '%') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+          '<span class="v">' + n + '/' + e.parts.length + ' · ' + pct + '%</span></div>';
+      } else if (stt !== 'ok' && !same) {
+        body = stTxt(stt);
       }
-      var lt = last && (last.label || last.part);
-      // 4 ช่องเสมอ (หัว · แถบ/สถานะ · ล่าสุด · ปุ่ม) ให้ CSS subgrid วางแนวเดียวกันทุกกล่อง
-      body = '<div class="cl-slot">' + body + '</div><div class="cl-slot">' +
-        (lt && (hasParts || pl) ? '<p class="meta last" title="' + esc(lt) + '" data-i18n-skip>' + esc(T('lastAt', { t: lt })) + '</p>' : '') + '</div>';
-      var canRead = hasParts || !!pl;
-      return '<section class="card cl-subj" data-sid="' + esc(s.id) + '">' +
-        '<div class="card-head"><h2><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h2>' + (s.full ? '<p class="meta" data-i18n-skip>' + esc(s.full) + '</p>' : '') + '</div>' +
-        body +
-        '<div class="row">' + (canRead ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '">' + esc(T(started ? 'readCont' : 'readStart')) + '</button>' : '') +
-        '<a class="btn ghost" href="#' + subjBase(s) + '">' + esc(T('openSubj')) + '</a></div></section>';
-    }).join('');
+      if (lt && !hasParts) body += '<div class="meter-row">' + lt + '</div>';
+      var go = T(started ? 'readCont' : 'readStart');
+      return '<div class="list-row cl-subj" data-sid="' + esc(s.id) + '"><div class="grow"><h3 class="title"><a href="#' + subjBase(s) + '" data-i18n-skip>' + esc(s.label) + '</a></h3>' + body + '</div>' +
+        '<div class="end">' + (hasParts || pl ? '<button type="button" class="btn' + (newest === s.id ? ' primary' : '') + '" data-cont="' + esc(s.id) + '" aria-label="' + esc(go + ' ' + s.label) + '">' + esc(go) + '</button>' : '') + icon('chevron-right') + '</div></div>';
+    }
   }
   function navigate(hash) {
     hash = String(hash || '').replace(/^#/, '') || 'home';

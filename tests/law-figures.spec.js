@@ -404,7 +404,7 @@ test('ว่าความ: ไม่มีบทเรียน → เปิ�
   const card = page.locator('.cl-subj[data-sid="wakwam"]');
   await expect(card).toContainText('ว่าความ');
   await expect(card.locator('[data-cont]')).toHaveCount(0);
-  await card.locator('a.btn').click();
+  await card.locator('.title a').click();
   await expect(page).toHaveURL(/#course-wakwam$/);
   await expect(page.locator('#clSubjTabs .tab')).toHaveText(['ข้อสอบ', 'โน้ต']);
   await expect(page.locator('#clWriteCard')).toBeVisible();
