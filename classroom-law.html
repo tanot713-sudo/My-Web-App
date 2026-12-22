@@ -139,6 +139,25 @@ body:has(#viewNotes[data-mock][data-tab="exam"]:not([style*="none"]) .mock-top) 
 .drill-progress{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:10px}
 .wr-facts,.wr-ans{white-space:pre-wrap;line-height:1.7}
 .wr-facts{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px;margin-top:var(--ome-sp-3)}
+#clWriteArea textarea,#clMockArea textarea{padding-block:10px}
+/* ความเห็น AI คู่แนวคำตอบ */
+.fb p,.fb blockquote{margin:0}
+.fb .fb-msg{color:var(--ome-warn-ink);font-size:var(--ome-fs-sm);margin-top:var(--ome-sp-2)}
+.fb .fb-msg:empty{display:none}
+.fb-pair{display:grid;gap:var(--ome-sp-4)}
+.fb-pair > section{min-width:0}
+@media (min-width:900px){.fb-pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--ome-sp-6)}}
+.fb-ai .list-row{align-items:flex-start}
+.fb-ai .list-row .pill{flex:none}
+.fb-ai .list-row .grow > * + *{margin-top:var(--ome-sp-2)}
+.fb-pt{font-weight:500;line-height:1.6}
+.fb blockquote,.fb-note,.fb-lbl{font-size:var(--ome-fs-sm);color:var(--ome-text-2);line-height:1.6;overflow-wrap:anywhere}
+.fb-stale{font-size:var(--ome-fs-sm);color:var(--ome-warn-ink)}
+.fb-rate{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-3);margin-top:var(--ome-sp-3)}
+.fb-miss{margin-bottom:var(--ome-sp-2)}
+.fb .refs{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
+.fb .refs .law{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+.fb .refs .chip{font-size:var(--ome-fs-sm);font-weight:400}
 .wr-task{margin-top:var(--ome-sp-4)}
 .wr-task h3{font-size:var(--ome-fs-base);margin:0 0 6px}
 .wr-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--ome-sp-3)}
@@ -574,6 +593,13 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <div id="bpExamList"></div>
   </div>
 
+  <!-- ความเห็น AI ต่อคำตอบข้อเขียน (แผน B7) — ปิดเป็นค่าเริ่มต้น -->
+  <div class="card" id="clFbCard" hidden>
+    <div class="lhd-row"><h2 data-i18n="cl.fbCard">ความเห็น AI ต่อข้อเขียน</h2><span class="badge" data-i18n="cl.fbTrial">ทดลอง</span></div>
+    <label class="check"><input type="checkbox" id="clFbOn"> <span data-i18n="cl.fbUse">เปิดใช้</span></label>
+    <div id="clFbSum"></div>
+  </div>
+
   <div class="card">
     <h2 data-i18n="cl.career3">เช็กเส้นทาง 3 สายอาชีพ</h2>
     <div class="frow">
@@ -976,7 +1002,9 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="law-figure-calc.js"></script>
 <script src="law-calc.js"></script>
 <script src="law-exam-calc.js"></script>
+<script src="law-feedback-calc.js"></script>
 <script src="law-form.js"></script>
+<script src="ai-client.js"></script>
 <script src="law-pack-load.js"></script>
 <script src="law-content.js"></script>
 <script src="classroom-law.js" defer></script>
