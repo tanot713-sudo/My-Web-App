@@ -193,6 +193,11 @@
     { key: 'tanot:learn:legacy', kind: 'sync', mode: 'list', idField: 'id' }, // learn-core.js: ยอดเดิมของแต่ละหน้า เครื่องละแถว
     { key: 'tanot:learn:settings', kind: 'sync' },                             // learn-core.js: เป้ารายวัน + วันพัก
 
+    // ── เกม Himavanta (rpg-save.js) — เซฟตัวละครซิงก์ทั้งก้อน · ค่าตั้งเครื่อง/สำเนาสำรองอยู่เฉพาะเครื่อง ──
+    { key: 'tanot:rpg:save', kind: 'sync', mode: 'blob' },
+    { key: 'tanot:rpg:settings', kind: 'local' },
+    { key: 'tanot:rpg:backup', kind: 'local' },
+
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
     { prefix: 'tanot:', kind: 'sync' },
     { prefix: 'tanot.', kind: 'sync' },

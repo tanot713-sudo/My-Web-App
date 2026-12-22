@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Himavanta sprite render</title>
+<script type="module">
+import * as THREE from "../../vendor/three/three.module.min.js";
+window.THREE = THREE;
+await new Promise((res, rej) => { const s = document.createElement("script"); s.src = "models3d.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+const M = window.MODELS3D, ROWS = [4, 3, 2, 1, 0, 7, 6, 5]; // แถวของชีทต่อทิศของเกม (0=ขวา 1=ขวาล่าง 2=ลง 3=ซ้ายล่าง 4=ซ้าย 5=ซ้ายบน 6=ขึ้น 7=ขวาบน)
+window.RPG_RENDER = {
+  FRAME: M.FRAME, ROWS,
+  sheet(kind, layout) { return M.renderGameSheet(kind, layout, ROWS).toDataURL("image/webp", 0.92); },
+  npcs(kinds) { return M.renderNpcSheet(kinds).toDataURL("image/webp", 0.92); },
+  // นับพิกเซลที่ไม่โปร่งใสของแถวทิศ "ลง" เพื่อกันได้ชีทว่าง
+  filled(url) { return new Promise((res) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = M.FRAME; const g = c.getContext("2d"); g.drawImage(im, 0, -ROWS[2] * M.FRAME); const d = g.getImageData(0, 0, M.FRAME, M.FRAME).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; res(n); }; im.src = url; }); },
+};
+window.RPG_READY = true;
+</script>
