@@ -100,10 +100,12 @@ test.describe('แผ่นเมนู', () => {
   const openIt = async (page) => { await menuBtn(page).tap(); await expect(sheet(page)).toHaveClass(/open/); await page.waitForTimeout(400); };
   const shut = (page) => expect(sheet(page)).not.toHaveClass(/open/);
 
-  test('ทุกหน้าใน MENU ที่เปิดได้เข้าถึงได้จากแผ่น (หน้าลงทุนย่อยผ่าน invest.html) · ไม่มีรายการ soon · ชื่อบรรทัดเดียวไม่ถูกตัดที่ 360px ทั้งไทย/อังกฤษ', async ({ browser }) => {
+  test('ทุกหน้าใน MENU ที่เปิดได้เข้าถึงได้จากแผ่น (หน้าลงทุนย่อยผ่าน invest.html, เกมผ่าน games.html) · ไม่มีรายการ soon · ชื่อบรรทัดเดียวไม่ถูกตัดที่ 360px ทั้งไทย/อังกฤษ', async ({ browser }) => {
     const { ctx, page, errors } = await touch(browser, { width: 360, height: 740 });
+    await page.goto('/games.html');
+    const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
     await page.goto('/invest.html');
-    const sub = await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
+    sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
     await openIt(page);
     const r = await page.evaluate((viaInvest) => {
       const w = /** @type {any} */ (window), want = [], got = new Set(viaInvest), cut = [];
