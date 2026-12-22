@@ -60,11 +60,11 @@ test('สกิลทุกอัน: เอฟเฟกต์+เสียง�
     for (const [i, [id, dmg]] of Object.entries(old.skills).entries()) {
       const r = await run(page, ({ cls, key }) => {
         const T = /** @type {any} */ (window).T;
-        T.reset(cls); const m = T.target(0.8, 0), s = T.sounds(), n = T.scene.children.list.length;
+        T.reset(cls); const m = T.target(0.8, 0), s = T.sounds(), before = new Set(T.scene.children.list.concat(T.D.parked()));
         T.tap(key);
         const sound = T.sounds() - s;
-        T.step();
-        const fx = T.scene.children.list.length - n, anim = T.attacking();
+        T.step(); // นับเฉพาะของใหม่ที่อยู่ในจอ: จำนวนรวมลดได้เมื่อ cullWorld ถอดของนอกจอในเฟรมเดียวกัน
+        const fx = T.scene.children.list.filter((o) => !before.has(o)).length, anim = T.attacking();
         const hit = T.FRAME + (m.hp < 1e6 ? 0 : T.until(() => m.hp < 1e6, 2000));
         T.run(4500);
         return { sound, fx, anim, hit, dmg: 1e6 - m.hp };
@@ -171,14 +171,18 @@ test('ไม่มีเป้าก็ฟันลม/ร่ายไปข้�
   for (const cls of Object.keys(OLD)) {
     const r = await run(page, ({ cls, KEYS }) => {
       const T = /** @type {any} */ (window).T, out = { anim: [], sound: [], mpUp: 0 };
-      T.reset(cls); T.D.chars().mp = 10; let s = T.sounds(); T.tap('SPACE'); T.step();
+      // มานาฟื้นเองทุก 1 วินาที: เริ่มวัดหลังจังหวะฟื้นเพิ่งผ่าน ไม่งั้นบางรอบนับรวมไปด้วย
+      const fresh = () => { T.D.chars().mp = 5; T.until(() => T.D.chars().mp > 5, 1100); T.D.chars().mp = 10; };
+      T.reset(cls); T.target(0.8, 0); fresh(); T.tap('SPACE'); T.run(300); out.mpHit = T.D.chars().mp - 10;
+      T.reset(cls); fresh(); let s = T.sounds(); T.tap('SPACE'); T.step();
       out.anim.push(T.attacking()); out.sound.push(T.sounds() > s); T.run(100); out.mpUp = T.D.chars().mp - 10;
       for (const k of KEYS) { T.reset(cls); s = T.sounds(); const mp = T.D.chars().mp; T.tap(k); T.step(); out.anim.push(T.attacking()); out.sound.push(T.sounds() > s && T.D.chars().mp < mp); T.run(1500); }
       return out;
     }, { cls, KEYS });
     expect(r.anim, cls).toEqual([true, true, true, true, true]);
     expect(r.sound, cls).toEqual([true, true, true, true, true]);
-    expect(r.mpUp, cls + ' ฟันลมไม่ปั๊มมานา').toBeLessThanOrEqual(1);
+    expect(r.mpUp, cls + ' ฟันลมไม่ปั๊มมานา').toBe(0);
+    expect(r.mpHit, cls + ' ตีโดนได้มานา').toBeGreaterThan(0);
   }
   // ลูกไฟที่ร่ายไปข้างหน้าโดนตัวที่ยืนอยู่ปลายทาง
   const hit = await run(page, () => {
