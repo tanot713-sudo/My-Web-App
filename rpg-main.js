@@ -260,15 +260,22 @@
     if (!r.ok) { console.warn("save failed:", r.error); if (window.tanotToast) window.tanotToast(RT("st.saveFail"), "err"); }
     else if (r.big) console.warn("save is over " + S.WARN_BYTES + " bytes: " + r.bytes);
   }
+  // เหตุผลที่หยุดเกมอยู่ (สลับแอป/จอแนวตั้ง/รอผู้เล่นเลือกเซฟ) — เดินต่อเมื่อไม่เหลือเหตุผล
+  const pauses = new Set();
+  function setPause(why, stop) {
+    if (stop) pauses.add(why); else pauses.delete(why);
+    try { if (scene) { if (pauses.size) scene.scene.pause(); else scene.scene.resume(); } } catch (e) { /* ฉากยังไม่พร้อม */ }
+    try { if (audioCtx) { if (pauses.has("hidden") || pauses.has("portrait")) audioCtx.suspend(); else audioCtx.resume(); } } catch (e) { /* ข้าม */ }
+  }
   // มีเซฟใหม่จากเครื่องอื่นระหว่างเล่น: หยุดเขียนจนผู้เล่นเลือก — ปิดกล่อง/Esc = โหลดของใหม่ (ไม่ทับเงียบ)
   async function remoteSave() {
     if (remoteOpen) return;
     remoteOpen = true; saveFrozen = true;
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-    if (scene) scene.scene.pause();
+    setPause("remote", true);
     const keep = window.tanotConfirm ? await window.tanotConfirm(RT("st.remoteSave"), { okLabel: RT("st.remoteKeep"), cancelLabel: RT("st.remoteLoad") }) : false;
     if (!keep) { window.location.reload(); return; }
-    saveFrozen = false; remoteOpen = false; if (scene) scene.scene.resume(); flushSave();
+    saveFrozen = false; remoteOpen = false; setPause("remote", false); flushSave();
   }
   window.RpgGame = { flush: flushSave, remoteSave };
   function saveChar(patch) {
@@ -281,7 +288,7 @@
     renderHud();
     if (!saveTimer) saveTimer = setTimeout(flushSave, SAVE_EVERY_MS);
   }
-  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) { const t = Date.now(); stats.playMs += t - playFrom; playFrom = t; flushSave(); } else playFrom = Date.now(); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
+  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) { const t = Date.now(); stats.playMs += t - playFrom; playFrom = t; flushSave(); } else playFrom = Date.now(); setPause("hidden", document.hidden); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
   {
     const loaded = S.load();
     if (loaded.save) { myChar = { ...defaultChar, ...S.toRuntime(loaded.save) }; stats = { ...stats, ...loaded.save.stats }; }
@@ -1723,7 +1730,7 @@
 
   // ================= ดันเจี้ยนปราสาท: ระบบพื้นที่ / พอร์ทัล / หีบ / กำแพง =================
   let transitioning = false;
-  function controlsLocked() { return playerDead || transitioning || !!rg || gearOpen || Date.now() < rollUntil || Date.now() < (pAil.frozenUntil || 0); }
+  function controlsLocked() { return pauses.size > 0 || playerDead || transitioning || !!rg || gearOpen || Date.now() < rollUntil || Date.now() < (pAil.frozenUntil || 0); }
   const areaWalls = {};
   const interactables = [];
   function nearestInteractable() {
@@ -3072,6 +3079,7 @@
     buildCaves(this);
     buildWorldExtras(this);
     buildUI(this);
+    initTouch();
   }
 
   // ================= เอฟเฟกต์การต่อสู้ =================
@@ -3172,6 +3180,63 @@
         this.sortChildrenFlag = false;
       };
     } catch (e) { window.__dbg("lean display list failed: " + e); }
+  }
+  // ---- ปุ่มสัมผัส (rpg-touch.js) ----
+  let touchUi = null, nearLabel = null, sheetOpen = false, lastTouchUi = 0;
+  const clickDom = (q) => { const b = document.querySelector(q); if (b) b.click(); };
+  function initTouch() {
+    if (!(window.RpgTouch && window.RpgTouch.on)) return;
+    touchUi = window.RpgTouch.create({
+      t: RT,
+      attack: (repeat) => { ensureAudio(); doAttack(repeat); },
+      skill: (i) => { ensureAudio(); castSkill(i); },
+      skillTip: (i) => { const d = skillList()[i]; if (!d) return; const lv = skillLevel(d); toast(`${d.icon} ${d.name} · Lv ${lv || d.req}${lv ? " · 💙" + skillMp(d, lv) : " 🔒"} · ${d.desc}`); },
+      potion: (kind) => { ensureAudio(); if (kind === "life") usePotion(); else useManaPotion(); },
+      roll: () => { ensureAudio(); dodgeRoll(); },
+      talk: () => { ensureAudio(); interact(); },
+      menu: () => {
+        const panel = (id, fn) => () => { if (controlsLocked()) return; sfx.open(); fn(); hud.panelId = id; };
+        return [
+          { id: "bag", icon: "🎒", label: RT("m.hud.bag"), run: () => clickDom(".rpg-open") },
+          { id: "skills", icon: "🌟", label: RT("m.hud.skills"), run: panel("skills", () => openSkillsUI()) },
+          { id: "path", icon: "🌳", label: RT("m.open.path"), run: () => clickDom(".tr-open") },
+          { id: "school", icon: "👑", label: RT("m.open.school"), run: () => clickDom(".as-open") },
+          { id: "yant", icon: "💎", label: RT("m.open.yantSkill"), run: () => clickDom(".yantSkill-open") },
+          { id: "scroll", icon: "🗺️", label: RT("sc.open"), run: () => clickDom(".mp-open") },
+          { id: "quest", icon: "📜", label: RT("m.questLabel"), run: panel("quest", () => openQuestUI()) },
+          { id: "map", icon: "🧭", label: RT("t.bigMap"), run: () => toggleBigMap(true) },
+          { id: "items", icon: "🧺", label: RT("t.items"), run: panel("bag", () => openInventoryUI()) },
+          { id: "shop", icon: "🛒", label: RT("m.shopLabel"), run: panel("shop", () => openShopUI()) },
+          { id: "forge", icon: "⚒️", label: RT("m.forge.title"), run: panel("forge", () => openForgeUI()) },
+          { id: "char", icon: "🎭", label: RT("m.hud.char"), run: panel("char", () => openAppearanceUI()) },
+          { id: "view", icon: "👁️", label: `${RT("t.view")} ${viewMode === 1 ? 3 : 1}`, run: () => setViewMode(viewMode === 1 ? 3 : 1) },
+          { id: "music", icon: musicOn ? "🎵" : "🔇", label: RT("t.music"), run: () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); } },
+          { id: "sfx", icon: sfxOn ? "🔊" : "🔇", label: RT("t.sfx"), run: () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); } },
+          { id: "exit", icon: "🚪", label: RT("st.exit"), run: () => window.RpgStart.exit() },
+        ];
+      },
+      sheet: (open) => { sheetOpen = open; },
+      portrait: (p) => setPause("portrait", p),
+    });
+    if (uiReady) layoutUI(scene);
+  }
+  function touchStep(nowMs) {
+    if (!touchUi || !uiReady || nowMs - lastTouchUi < 80) return;
+    lastTouchUi = nowMs;
+    const list = skillList(), fq = myChar.gear && myChar.gear.flasks;
+    const off = playerDead || transitioning || gearOpen || sheetOpen || hud.big || uiPanelDim.visible;
+    touchUi.update({
+      off: off && !sheetOpen,
+      skills: [0, 1, 2, 3].map((i) => {
+        const d = list[i], lv = d ? skillLevel(d) : 0;
+        if (!lv) return { icon: "🔒", note: d ? `Lv${d.req}` : "", cd: 0, dim: true };
+        const left = Math.max(0, (skillCdMap[d.id] || 0) - nowMs), total = skillCd(d, lv);
+        return { icon: d.icon, note: left > 0 ? String(Math.ceil(left / 1000)) : "", cd: total ? Math.round((left / total) * 20) / 20 : 0, dim: myChar.mp < skillMp(d, lv) };
+      }),
+      life: fq ? fq.life.ch : 0, mana: fq ? fq.mana.ch : 0,
+      roll: Math.round(Math.max(0, Math.min(1, (rollReadyAt - nowMs) / ROLL_CD)) * 20) / 20,
+      talk: nearLabel && !controlsLocked() ? nearLabel : null,
+    });
   }
   function setupViewCameras(sc) {
     leanDisplayList(sc);
@@ -3747,13 +3812,13 @@
 
   const RANGED_BASIC = { archer: 2.6, mage: 2.4 };
   let attackReadyAt = 0;
-  function doAttack() {
+  function doAttack(quiet) {
     if (controlsLocked()) return;
     const cls = myChar.classId;
     // คูลดาวน์โจมตีธรรมดา (กันกดค้าง/กดรัวจนดาเมจเกินจริง)
     if (Date.now() < attackReadyAt) return;
     const target = nearestTargets(1, RANGED_BASIC[cls] || 1.3)[0] || null;
-    if (!target) { toast(RT("m.noTarget")); sfx.deny(); return; }
+    if (!target) { if (!quiet) { toast(RT("m.noTarget")); sfx.deny(); } return; }
     attackReadyAt = Date.now() + (cls === "rogue" ? 340 : 460) / (1 + gearStats.atkSpeed / 100) / pChillMul();
     gainMp(2); lastCombatAt = Date.now();
     faceTarget(target);
@@ -4162,12 +4227,14 @@
     if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update running"); }
     fxBudget(delta);
     cullWorld();
+    touchStep(Date.now());
     // ---- เดิน 8 ทิศ แบบเร่ง/ผ่อนความเร็ว (ไม่กระชากตอนออกตัว/หยุด) ----
     let ix = 0, iy = 0;
     if (!controlsLocked() && (cursors.left.isDown || keys.A.isDown)) ix -= 1;
     if (!controlsLocked() && (cursors.right.isDown || keys.D.isDown)) ix += 1;
     if (!controlsLocked() && (cursors.up.isDown || keys.W.isDown)) iy -= 1;
     if (!controlsLocked() && (cursors.down.isDown || keys.S.isDown)) iy += 1;
+    if (touchUi && !controlsLocked()) { const j = touchUi.vector(); if (j.x || j.y) { ix = j.x; iy = j.y; } }
     const ilen = Math.hypot(ix, iy);
     const MAX_V = 2.4 * (1 + Math.max(-0.5, gearStats.moveSpeed / 100)) * pChillMul(); // พิกเซลหน้าจอ/เฟรม (ทุกทิศเร็วเท่ากัน รวมทั้งเดินเฉียง)
     const kEase = ilen ? 0.2 : 0.28;
@@ -4361,7 +4428,8 @@
     updateRange(nowMs);
     if (uiReady && uiPromptText) {
       const it = controlsLocked() ? null : nearestInteractable();
-      if (it) { const tx = `[F] ${it.label}`; if (uiPromptText.text !== tx) uiPromptText.setText(tx); uiPromptText.setVisible(true); }
+      if (touchUi) nearLabel = it ? it.label : null;
+      else if (it) { const tx = `[F] ${it.label}`; if (uiPromptText.text !== tx) uiPromptText.setText(tx); uiPromptText.setVisible(true); }
       else uiPromptText.setVisible(false);
     }
     checkNearbyPrompts();
@@ -4429,7 +4497,7 @@
     pushLog(msg);
     const important = /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
     const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️|not |need|must|no /i.test(msg);
-    if (!important && !isErr) return;
+    if (!important && !isErr && !touchUi) return; // จอสัมผัสไม่มีกล่องบันทึก — ข้อความทุกอันต้องเด้ง
     uiToastText.setText(msg).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1);
     scene.tweens.killTweensOf(uiToastText);
     scene.tweens.add({ targets: uiToastText, alpha: 0, delay: isErr ? 1100 : 1900, duration: 400 });
@@ -4729,40 +4797,41 @@
     const w = sc.scale.width, h = sc.scale.height;
     const U = Math.max(0.72, Math.min(1, Math.min(w / 960, h / 640))), pad = Math.round(10 * U);
     hud.U = U; hud.w = w; hud.h = h; hud.pad = pad;
-    const pr = 27 * U, pcx = pad + pr, pcy = pad + pr;
+    const touch = !!touchUi, F = touch ? 1 : U; // จอสัมผัส: กรอบเลือด/มานามุมซ้ายบนขนาดเต็ม (ไม่มีลูกแก้วด้านล่าง)
+    const pr = 27 * F, pcx = pad + pr, pcy = pad + pr;
     hud.portrait.clear(); hud.portrait.fillStyle(0x1c1206, 1); hud.portrait.lineStyle(3, 0xe8c874, 1);
     hud.portrait.fillCircle(pcx, pcy, pr); hud.portrait.strokeCircle(pcx, pcy, pr);
-    hud.emoji.setPosition(pcx, pcy).setFontSize(Math.round(26 * U));
+    hud.emoji.setPosition(pcx, pcy).setFontSize(Math.round(26 * F));
     hud.lvBg.clear(); hud.lvBg.fillStyle(0x1c1206, 1); hud.lvBg.lineStyle(2, 0xe8c874, 1);
-    hud.lvBg.fillCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * U); hud.lvBg.strokeCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * U);
-    hud.lvText.setPosition(pcx + pr * 0.72, pcy + pr * 0.72).setFontSize(Math.round(11 * U)).setColor("#ffe9a8");
-    const bx = pcx + pr + 8 * U, bw = 180 * U;
-    hud.nameText.setPosition(bx, pad).setFontSize(Math.round(12 * U));
-    const hy = pad + 19 * U, hh = 16 * U;
+    hud.lvBg.fillCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F); hud.lvBg.strokeCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F);
+    hud.lvText.setPosition(pcx + pr * 0.72, pcy + pr * 0.72).setFontSize(Math.round(11 * F)).setColor("#ffe9a8");
+    const bx = pcx + pr + 8 * F, bw = 180 * F;
+    hud.nameText.setPosition(bx, pad).setFontSize(Math.round(12 * F));
+    const hy = pad + 19 * F, hh = 16 * F;
     drawBarBg(hud.hpBg, bx, hy, bw, hh);
     hud.hpGeom = { x: bx + 2, y: hy + hh / 2, w: bw - 4, h: hh - 6 };
     hud.hpFill.setPosition(hud.hpGeom.x, hud.hpGeom.y).setSize(hud.hpGeom.w, hud.hpGeom.h);
-    hud.hpText.setPosition(bx + bw / 2, hy + hh / 2).setFontSize(Math.round(10 * U));
-    const mpY = hy + hh + 2 * U, mph = 11 * U;
+    hud.hpText.setPosition(bx + bw / 2, hy + hh / 2).setFontSize(Math.round(10 * F));
+    const mpY = hy + hh + 2 * F, mph = 11 * F;
     drawBarBg(hud.mpBg, bx, mpY, bw, mph);
     hud.mpGeom = { x: bx + 2, y: mpY + mph / 2, w: bw - 4, h: mph - 5 };
     hud.mpFill.setPosition(hud.mpGeom.x, hud.mpGeom.y).setSize(hud.mpGeom.w, hud.mpGeom.h);
-    hud.mpText.setPosition(bx + bw / 2, mpY + mph / 2).setFontSize(Math.max(7, Math.round(8 * U)));
-    const xy = mpY + mph + 3 * U;
-    hud.xpBg.clear(); hud.xpBg.fillStyle(0x150d05, 1); hud.xpBg.fillRoundedRect(bx, xy, bw, 6 * U, 3);
-    hud.xpGeom = { x: bx + 1, y: xy + 3 * U, w: bw - 2 };
-    hud.xpMini.setPosition(hud.xpGeom.x, hud.xpGeom.y).setSize(hud.xpGeom.w, 4 * U);
-    [hud.portrait, hud.emoji, hud.lvBg, hud.lvText, hud.nameText, hud.hpBg, hud.hpFill, hud.hpText, hud.mpBg, hud.mpFill, hud.mpText, hud.xpBg, hud.xpMini].forEach((o) => o.setVisible(false));
+    hud.mpText.setPosition(bx + bw / 2, mpY + mph / 2).setFontSize(Math.max(7, Math.round(8 * F)));
+    const xy = mpY + mph + 3 * F;
+    hud.xpBg.clear(); hud.xpBg.fillStyle(0x150d05, 1); hud.xpBg.fillRoundedRect(bx, xy, bw, 6 * F, 3);
+    hud.xpGeom = { x: bx + 1, y: xy + 3 * F, w: bw - 2 };
+    hud.xpMini.setPosition(hud.xpGeom.x, hud.xpGeom.y).setSize(hud.xpGeom.w, 4 * F);
+    [hud.portrait, hud.emoji, hud.lvBg, hud.lvText, hud.nameText, hud.hpBg, hud.hpFill, hud.hpText, hud.mpBg, hud.mpFill, hud.mpText, hud.xpBg, hud.xpMini].forEach((o) => o.setVisible(touch));
     hud.frameRight = pad;
-    hud.buffY = pad + 4 * U; hud.buffSize = 26 * U;
+    hud.buffY = touch ? pad + 66 : pad + 4 * U; hud.buffSize = 26 * U;
 
     const info = hud.mini[currentArea.id] || hud.mini.world;
     const dw = info.w * info.cell * U, dh = info.h * info.cell * U;
-    hud.mapX = w - pad - dw - 6; hud.mapY = pad + 20 * U; hud.mapW = dw; hud.mapH = dh;
+    hud.mapX = w - pad - dw - 6 - (touch ? 52 : 0); hud.mapY = pad + 20 * U; hud.mapW = dw; hud.mapH = dh;
     hud.miniFrame.clear(); hud.miniFrame.fillStyle(0x150d05, 0.9); hud.miniFrame.lineStyle(2, 0xe8c874, 1);
     hud.miniFrame.fillRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8); hud.miniFrame.strokeRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8);
     hud.miniImg.setTexture(info.key).setPosition(hud.mapX, hud.mapY).setDisplaySize(dw, dh);
-    hud.zoneText.setPosition(w - pad, pad).setFontSize(Math.round(12 * U));
+    hud.zoneText.setPosition(hud.mapX + dw + 6, pad).setFontSize(Math.round(12 * U));
     hud.bigDim.setPosition(w / 2, h / 2).setSize(w, h);
     const cy2 = hud.mapY + dh + 16 * U;
     uiClockText.setPosition(hud.mapX - 6, cy2).setFontSize(Math.round(11 * U));
@@ -4849,6 +4918,15 @@
     uiPromptText.setPosition(w / 2, hud.barTop - 28 * U);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
 
+    if (touch) {
+      // ปุ่มบนแคนวาสถูกแทนด้วยปุ่ม DOM (rpg-touch.js) — ซ่อนไว้ ไม่โชว์ป้ายคีย์บอร์ด
+      [...Object.values(hotbarSlots).flatMap((sl) => Object.values(sl)), ...hud.micro.flatMap((m) => Object.values(m)),
+        hud.gaugeG, hud.lifeGaugeT, hud.manaGaugeT, hud.potL, hud.potR, hud.questBg, hud.questHead, ...hud.questLines,
+        hud.chatBg, ...hud.logTexts, uiSfxBtn, uiMusicBtn, hud.xpBarBg, hud.xpBarFill, hud.xpBarText]
+        .forEach((o) => { if (o && o.setVisible) o.setVisible(false); });
+      hud.goldText.setPosition(hud.mapX + dw + 6, cy2 + 26);
+      uiPromptText.setVisible(false);
+    }
     if (uiPanelDim.visible) closePanelUI();
     renderHud(); renderBossBar(); renderLog(); placeGearDom();
   }
@@ -4871,7 +4949,7 @@
     hud.xpBarText.setText(`Lv.${myChar.level}   ${myChar.xp} / ${myChar.xpToNext}  (${Math.floor(xf * 100)}%)`);
     hud.goldText.setText(`💰 ${myChar.gold.toLocaleString()}`);
     const pts = myChar.skillPoints || 0;
-    hud.micro[1].badge.setText(`${pts}`).setVisible(pts > 0);
+    hud.micro[1].badge.setText(`${pts}`).setVisible(pts > 0 && !touchUi);
     if (hud.gauge) {
       const o = hud.gauge, g = hud.gaugeG; g.clear();
       drawGauge(g, o.lx, o.y, o.R, hf, hf < 0.25 ? 0xb91c1c : 0x9f1414, 0xff6b6b);

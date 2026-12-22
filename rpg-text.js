@@ -448,6 +448,19 @@
       "st.recovered": "เซฟเสียหาย กำลังใช้สำเนาสำรองล่าสุด",
       "st.loadBroken": "อ่านเซฟเดิมไม่ได้ (ยังเก็บไว้) — นำเข้าไฟล์เซฟหรือสร้างตัวใหม่",
       "st.loadError": "โหลดเกมไม่สำเร็จ ลองใหม่เมื่อออนไลน์",
+      "t.attack": "โจมตี",
+      "t.skill": "สกิล {n}",
+      "t.roll": "กลิ้ง",
+      "t.life": "ขวดเลือด",
+      "t.mana": "ขวดมานา",
+      "t.menu": "เมนู",
+      "t.talk": "คุย",
+      "t.items": "กระเป๋าของ",
+      "t.bigMap": "แผนที่ใหญ่",
+      "t.view": "มุมมอง",
+      "t.music": "เพลง",
+      "t.sfx": "เสียงเอฟเฟกต์",
+      "t.rotate": "หมุนจอเป็นแนวนอน",
       "st.exit": "ออกจากเกม",
       "st.remoteSave": "มีเซฟใหม่จากเครื่องอื่น",
       "st.remoteLoad": "โหลดเซฟใหม่",
@@ -897,6 +910,19 @@
       "st.recovered": "The save is damaged; using the latest backup copy",
       "st.loadBroken": "Couldn't read the old save (it is kept). Import a save file or create a new character",
       "st.loadError": "Couldn't load the game. Try again when online",
+      "t.attack": "Attack",
+      "t.skill": "Skill {n}",
+      "t.roll": "Roll",
+      "t.life": "Life flask",
+      "t.mana": "Mana flask",
+      "t.menu": "Menu",
+      "t.talk": "Talk",
+      "t.items": "Supplies",
+      "t.bigMap": "World map",
+      "t.view": "Camera",
+      "t.music": "Music",
+      "t.sfx": "Sound effects",
+      "t.rotate": "Turn your phone sideways",
       "st.exit": "Exit game",
       "st.remoteSave": "A newer save arrived from another device",
       "st.remoteLoad": "Load it",
@@ -908,7 +934,10 @@
   const T = root.OME_I18N && typeof root.OME_I18N.scope === "function"
     ? root.OME_I18N.scope("rpg", DICT)
     : (key, vars) => { const l = lang(), s = Object.prototype.hasOwnProperty.call(DICT[l], key) ? DICT[l][key] : DICT.th[key]; return s == null ? "" : fill(s, vars); };
-  const api = { T, DICT, lang };
+  // โหมดสัมผัสไม่มีคีย์บอร์ด — ตัดป้ายคีย์ เช่น "(กด G)" "(Shift)" "(Esc)" ออกจากทุกข้อความ
+  const KEY_HINT = / ?\((?:กด |press )?(?:Shift|Esc|[BCEFGIKLMNPQRTV])(?: [^)]*)?\)/g;
+  const tr = (key, vars) => { const s = T(key, vars); return root.RpgTouch && root.RpgTouch.on ? s.replace(KEY_HINT, "") : s; };
+  const api = { T: tr, DICT, lang };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.RpgText = api;
 })(typeof window !== "undefined" ? window : globalThis);
