@@ -113,7 +113,7 @@ test.describe('ป้าย', () => {
             tx.style.fontWeight = '700';
             r.selectNodeContents(tx);
             const b = r.getBoundingClientRect(), cs = getComputedStyle(tx);
-            if (b.width > el.clientWidth || r.getClientRects().length !== 1 || b.bottom > max.bottom || el.querySelector('.ic').getBoundingClientRect().top < max.top || cs.fontSize !== '14.4px' || (i === 0 && /\s/.test(tx.textContent))) out.push(l + ' ' + k + ' "' + tx.textContent + '" ' + Math.round(b.width));
+            if (b.width > el.clientWidth || r.getClientRects().length !== 1 || b.bottom > max.bottom || el.querySelector('.ic').getBoundingClientRect().top < max.top || cs.fontSize !== (l === 'en' ? '12.6px' : '14.4px') || (i === 0 && /\s/.test(tx.textContent))) out.push(l + ' ' + k + ' "' + tx.textContent + '" ' + Math.round(b.width));
           });
         }
         return keys.length > 40 ? [...new Set(out)] : ['อ่านรายการไม่ได้'];

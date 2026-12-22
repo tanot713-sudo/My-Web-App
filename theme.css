@@ -903,6 +903,8 @@ html.ome-tb .ome-tabbar.off{transform:translateY(100%)}
 .ome-tabbar-item{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;border:0;
   background:transparent;color:var(--ome-text-2);font:500 var(--ome-tb-fs)/1.3 var(--ome-f);text-decoration:none;cursor:pointer;
   touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+/* ป้ายอังกฤษยาวกว่าไทย: ขนาดไม่เกินที่ปุ่มจอนั้นรับได้ (Language ตัวหนา ฟอนต์ Prompt ที่จอ 360) */
+html[lang="en"] .ome-tabbar-item{font-size:min(var(--ome-tb-fs),3.5vw)}
 .ome-tabbar-item .ic{display:grid;place-items:center;width:48px;height:26px;flex:none;border-radius:var(--ome-radius-pill)}
 .ome-tabbar-item .ic .ome-icon{width:22px;height:22px}
 .ome-tabbar-item .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
