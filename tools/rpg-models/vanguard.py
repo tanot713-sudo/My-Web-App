@@ -802,7 +802,7 @@ def under(P):
 
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
-    S.material("skin", ("#946041", 0.6, 0.0), ("#56302a", 0.6, 0.0), sss=0.1, grain=0.16, grain_scale=260, dirt=0.35)
+    S.material("skin", ("#946041", 0.6, 0.0), ("#7d3a31", 0.5, 0.0), sss=0.1, grain=0.16, grain_scale=260, dirt=0.35)
     S.material("eye", ("#d9cfc0", 0.2, 0.0), ("#1c0f08", 0.12, 0.0))
     S.material("hair", ("#0b0706", 0.42, 0.0), grain=0.12, grain_scale=300, dirt=0.15)
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
@@ -848,9 +848,9 @@ def build(coarse, only):
     add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, 1.62), 0.003 * f, "skin", B.skin_weights, ratio=0.4)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
-    add("face", B.head, *head_box, 0.0015 * f, "skin", "head", mask=B.face_mask, smooth=1, ratio=0.3)
-    add("eyes", B.eyes, (-0.055, -0.12, 1.65), (0.055, -0.06, 1.695), 0.0012 * f, "eye", "head", mask=B.iris, smooth=1)
-    add("brows", B.brows, (-0.07, -0.13, 1.59), (0.07, -0.06, 1.73), 0.0012 * f, "hair", "head", smooth=1)
+    add("face", B.head, *head_box, 0.0012 * f, "skin", "head", mask=B.face_mask, smooth=1, ratio=0.3)
+    add("eyes", B.eyes, (-0.055, -0.12, 1.65), (0.055, -0.055, 1.7), 0.0009 * f, "eye", "head", mask=B.iris, smooth=1)
+    add("brows", B.brows, (-0.07, -0.13, 1.59), (0.07, -0.06, 1.73), 0.0009 * f, "hair", "head", smooth=1)
 
     wear("hair")
     add("hair", B.hair, (-0.12, -0.13, 1.55), (0.12, 0.2, 1.88), 0.0016 * f, "hair", "head", smooth=1, ratio=0.4)

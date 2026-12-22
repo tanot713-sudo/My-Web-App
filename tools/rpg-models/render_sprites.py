@@ -222,6 +222,8 @@ def sheet(a, rig, anims):
         boxes, cuts = [], []
         for s in shots:
             ys, xs = np.nonzero(s[:, :, 3] > 0.004)
+            if not len(ys):  # ชั้นแยก (--layer) ที่ถูกตัวบังทั้งเฟรม
+                ys = xs = np.array([a.frame // 2])
             x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
             cuts.append((int(x0), int(y0), int(x1 - x0), int(y1 - y0)))
             boxes.append((cuts[-1][2] + 2, cuts[-1][3] + 2))  # เว้น 2px กันสีรั่วตอนย่อขยาย
@@ -249,11 +251,23 @@ def stills(a, rig):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cam.data.lens = 85
-    for name, turn, z, dist, height in (("front", 0, 1.02, 6.3, 1.5), ("side", 90, 1.02, 6.3, 1.5), ("back", 180, 1.02, 6.3, 1.5), ("quarter", 38, 1.02, 6.3, 2.2), ("bust", 24, 1.56, 2.5, 1.75)):
+    for name, turn, z, dist, height in (
+        ("front", 0, 1.02, 6.3, 1.5),
+        ("side", 90, 1.02, 6.3, 1.5),
+        ("back", 180, 1.02, 6.3, 1.5),
+        ("quarter", 38, 1.02, 6.3, 2.2),
+        ("bust", 24, 1.56, 2.5, 1.75),
+        ("face", 0, 1.66, 1.35, 1.7),
+        ("face34", 38, 1.66, 1.35, 1.7),
+    ):
         if a.only and name not in a.only.split(","):
             continue
         rig.rotation_mode, rig.rotation_euler = "XYZ", (0, 0, math.radians(turn))
-        aim(cam, (0, -dist, height), (0, 0, z))
+        bpy.context.view_layer.update()
+        at = Vector((0, 0, z))
+        if name.startswith("face"):  # ตามหัวในท่าปัจจุบัน
+            at = rig.matrix_world @ rig.pose.bones["head"].center - Vector((0, 0, 0.02))
+        aim(cam, (at.x, at.y - dist, height + at.z - z), at)
         sc.render.filepath = str(out / f"{a.kind}-{name}.png")
         bpy.ops.render.render(write_still=True)
 
@@ -277,7 +291,7 @@ def main():
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--quality", type=int, default=88)
     ap.add_argument("--stills", action="store_true")
-    ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust")
+    ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust,face,face34")
     a = ap.parse_args(argv)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
     dress([x for x in a.wear.split(",") if x], [x for x in a.layer.split(",") if x])
