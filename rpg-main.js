@@ -260,15 +260,22 @@
     if (!r.ok) { console.warn("save failed:", r.error); if (window.tanotToast) window.tanotToast(RT("st.saveFail"), "err"); }
     else if (r.big) console.warn("save is over " + S.WARN_BYTES + " bytes: " + r.bytes);
   }
+  // เหตุผลที่หยุดเกมอยู่ (สลับแอป/จอแนวตั้ง/รอผู้เล่นเลือกเซฟ) — เดินต่อเมื่อไม่เหลือเหตุผล
+  const pauses = new Set();
+  function setPause(why, stop) {
+    if (stop) pauses.add(why); else pauses.delete(why);
+    try { if (scene) { if (pauses.size) scene.scene.pause(); else scene.scene.resume(); } } catch (e) { /* ฉากยังไม่พร้อม */ }
+    try { if (audioCtx) { if (pauses.has("hidden") || pauses.has("portrait")) audioCtx.suspend(); else audioCtx.resume(); } } catch (e) { /* ข้าม */ }
+  }
   // มีเซฟใหม่จากเครื่องอื่นระหว่างเล่น: หยุดเขียนจนผู้เล่นเลือก — ปิดกล่อง/Esc = โหลดของใหม่ (ไม่ทับเงียบ)
   async function remoteSave() {
     if (remoteOpen) return;
     remoteOpen = true; saveFrozen = true;
     if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
-    if (scene) scene.scene.pause();
+    setPause("remote", true);
     const keep = window.tanotConfirm ? await window.tanotConfirm(RT("st.remoteSave"), { okLabel: RT("st.remoteKeep"), cancelLabel: RT("st.remoteLoad") }) : false;
     if (!keep) { window.location.reload(); return; }
-    saveFrozen = false; remoteOpen = false; if (scene) scene.scene.resume(); flushSave();
+    saveFrozen = false; remoteOpen = false; setPause("remote", false); flushSave();
   }
   window.RpgGame = { flush: flushSave, remoteSave };
   function saveChar(patch) {
@@ -281,7 +288,7 @@
     renderHud();
     if (!saveTimer) saveTimer = setTimeout(flushSave, SAVE_EVERY_MS);
   }
-  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) { const t = Date.now(); stats.playMs += t - playFrom; playFrom = t; flushSave(); } else playFrom = Date.now(); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
+  try { window.addEventListener("pagehide", flushSave); document.addEventListener("visibilitychange", () => { if (document.hidden) { const t = Date.now(); stats.playMs += t - playFrom; playFrom = t; flushSave(); } else playFrom = Date.now(); setPause("hidden", document.hidden); }); } catch (e) { /* ไม่มี window ก็ข้าม */ }
   {
     const loaded = S.load();
     if (loaded.save) { myChar = { ...defaultChar, ...S.toRuntime(loaded.save) }; stats = { ...stats, ...loaded.save.stats }; }
@@ -722,7 +729,7 @@
   }
 
   window.__rpgDebug = { biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), yantSkills: () => yantSkillState(), skillYantIds, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
-  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier, kit) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); const ok = startMap(w.uid); if (mapRun) mapRun.kit = kit; return ok; }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true, t0: Date.now(), kit: null }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier, kit) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); const ok = startMap(w.uid); if (mapRun) mapRun.kit = kit; return ok; }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true, t0: Date.now(), kit: null }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   initGearUi();
@@ -1232,6 +1239,8 @@
     backgroundColor: "#17120c",
     scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
     scene: { preload, create, update },
+    // จอสัมผัส: ไม่ให้ Phaser รับนิ้วที่แตะปุ่ม/แผ่น DOM (ไม่งั้นทะลุไปโดนของบนแคนวาสข้างใต้)
+    input: { windowEvents: !(window.RpgTouch && window.RpgTouch.on) },
   };
   new Phaser.Game(config);
 
@@ -1723,7 +1732,7 @@
 
   // ================= ดันเจี้ยนปราสาท: ระบบพื้นที่ / พอร์ทัล / หีบ / กำแพง =================
   let transitioning = false;
-  function controlsLocked() { return playerDead || transitioning || !!rg || gearOpen || Date.now() < rollUntil || Date.now() < (pAil.frozenUntil || 0); }
+  function controlsLocked() { return pauses.size > 0 || playerDead || transitioning || !!rg || gearOpen || Date.now() < rollUntil || Date.now() < (pAil.frozenUntil || 0); }
   const areaWalls = {};
   const interactables = [];
   function nearestInteractable() {
@@ -2152,6 +2161,19 @@
     src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); src.start();
     wxSnd = { filter, gain };
   }
+  // หมอกนุ่ม: อบวงไล่โปร่งเป็นภาพครั้งเดียว (เดิมวาดวงรีซ้อน 72 วงทุกเฟรม)
+  let wxFog = null;
+  function fogBlobs() {
+    if (wxFog) return wxFog;
+    if (!scene.textures.exists("fog_blob")) {
+      const t = scene.textures.createCanvas("fog_blob", 128, 128), c = t.getContext(), g = c.createRadialGradient(64, 64, 4, 64, 64, 64);
+      g.addColorStop(0, "rgba(232,238,245,1)"); g.addColorStop(0.55, "rgba(232,238,245,.6)"); g.addColorStop(1, "rgba(232,238,245,0)");
+      c.fillStyle = g; c.fillRect(0, 0, 128, 128); t.refresh();
+    }
+    wxFog = Array.from({ length: 8 }, () => scene.add.image(0, 0, "fog_blob").setScrollFactor(0).setDepth(99201));
+    return wxFog;
+  }
+
   function updateWeather(nowMs) {
     const d = desiredWeather();
     if (d.kind !== wxKind) { wxI -= 0.025; if (wxI <= 0.01) { wxI = 0; wxKind = d.kind; if (uiReady && currentArea.id === "world" && wxKind !== "none") { toast(P.weatherNote(wxKind)); if (wxKind === "storm") { try { sfx.thunder(); } catch (e) { /* ข้าม */ } } } } }
@@ -2161,6 +2183,7 @@
       wxParts = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28 }));
     }
     wxGfx.clear();
+    if (wxFog && (wxKind !== "fog" || wxI < 0.02)) wxFog.forEach((b) => b.setVisible(false));
     // เสียงบรรยากาศ
     if (audioCtx) {
       ensureWeatherSound();
@@ -2175,7 +2198,7 @@
     if (wxKind === "none" || wxI < 0.02) return;
     const w = scene.scale.width, h = scene.scale.height, t = nowMs / 1000;
     if (wxKind === "rain" || wxKind === "storm") {
-      const storm = wxKind === "storm", n = Math.floor(190 * wxI);
+      const storm = wxKind === "storm", n = Math.floor((lowFx ? 80 : 190) * wxI);
       wxGfx.fillStyle(0x1e293b, 0.14 * wxI); wxGfx.fillRect(0, 0, w, h);
       wxGfx.lineStyle(1.4, 0xbcd0ff, 0.5);
       for (let k = 0; k < n; k++) {
@@ -2192,13 +2215,13 @@
         if (wxFlash > 0.02) { wxGfx.fillStyle(0xffffff, wxFlash * 0.55); wxGfx.fillRect(0, 0, w, h); wxFlash *= 0.86; }
       }
     } else if (wxKind === "snow") {
-      const n = Math.floor(150 * wxI);
+      const n = Math.floor((lowFx ? 60 : 150) * wxI);
       wxGfx.fillStyle(0xe2e8f0, 0.07 * wxI); wxGfx.fillRect(0, 0, w, h);
       wxGfx.fillStyle(0xffffff, 0.88);
       for (let k = 0; k < n; k++) {
         const p = wxParts[k];
         p.y += (1.2 + p.s * 1.6) / h; p.x += (Math.sin(t * 1.2 + p.ph) * 0.5 - 0.25) / w; if (p.y > 1) { p.y -= 1; p.x = Math.random(); } if (p.x < 0) p.x += 1; if (p.x > 1) p.x -= 1;
-        wxGfx.fillCircle(p.x * w, p.y * h, 1 + p.s * 1.6);
+        const r = 1 + p.s * 1.4; wxGfx.fillRect(p.x * w - r, p.y * h - r, r * 2, r * 2); // สี่เหลี่ยมเล็ก วาดถูกกว่าวงกลมมาก
       }
     } else if (wxKind === "dust") {
       const n = Math.floor(45 * wxI);
@@ -2212,10 +2235,10 @@
       }
     } else if (wxKind === "fog") {
       wxGfx.fillStyle(0xdbe4ee, 0.07 * wxI); wxGfx.fillRect(0, 0, w, h);
-      for (let k = 0; k < 8; k++) {  // หมอกนุ่ม: ซ้อนวงรีหลายชั้นโปร่งมาก ขอบจึงจางไม่เป็นวงแข็ง
-        const p = wxParts[k], x = ((p.x * (w + 800) + t * (6 + p.s * 8)) % (w + 800)) - 400, y = p.y * h, bw = 560 * p.s, bh = 170 + p.s * 90;
-        for (let j = 0; j < 9; j++) { const f = 1 - j * 0.105; wxGfx.fillStyle(0xe8eef5, 0.017 * wxI); wxGfx.fillEllipse(x, y, bw * f, bh * f); }
-      }
+      fogBlobs().forEach((b, k) => {
+        const p = wxParts[k], x = ((p.x * (w + 800) + t * (6 + p.s * 8)) % (w + 800)) - 400;
+        b.setVisible(!lowFx || k < 4).setPosition(x, p.y * h).setDisplaySize(560 * p.s, 170 + p.s * 90).setAlpha(0.16 * wxI);
+      });
     }
   }
 
@@ -2730,6 +2753,7 @@
 
   // ================= สร้างฉาก =================
   function create() {
+    leanShapes();
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
     // ----- แอนิเมชัน 8 ทิศของผู้เล่น (ยืน/วิ่ง/โจมตี) -----
@@ -2801,7 +2825,8 @@
         const key = `groundTex_${cx}_${cy}`, pkey = `groundPx_${cx}_${cy}`, ox = cx * CH, oy = cy * CH;
         const tw = Math.min(CH, Math.ceil(TEX_W - ox)), th = Math.min(CH, Math.ceil(TEX_H - oy));
         try {
-          if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS), Math.ceil(th / PS)); bakeGroundChunk(ct.getContext(), ox, oy, tw, th, PS); ct.refresh(); }
+          // กว้าง/สูงเกินชิ้นไป 1 พิกเซล: ไม่เป็นเลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ขอบซ้ายไม่ดูดสีฝั่งขวามาเป็นเส้นตั้งกลางจอ) และทับรอยต่อด้วยข้อมูลเดียวกัน
+          if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS) + 1, Math.ceil(th / PS) + 1); bakeGroundChunk(ct.getContext(), ox, oy, tw + PS, th + PS, PS); ct.refresh(); }
           this.add.image(ox, oy, pkey).setOrigin(0, 0).setScale(PS).setDepth(-20001);
         } catch (e) { console.warn("pixel ground failed", e); __dbg("pixel ground failed: " + e); }
         if (!this.textures.exists(key)) {
@@ -3057,6 +3082,7 @@
     buildCaves(this);
     buildWorldExtras(this);
     buildUI(this);
+    initTouch();
   }
 
   // ================= เอฟเฟกต์การต่อสู้ =================
@@ -3103,13 +3129,126 @@
   let zoomTween = null, viewMode = 3, viewZoom = 1.25, uiCam = null;
   const VIEW_ZOOM = { 1: 1.9, 3: 1.25 }; // มุมมอง 1 = ใกล้ตัว · มุมมอง 3 = ไกล เห็นภาพรวม
   // ซูมกล้องเข้ากระแทกแล้วคืนตัว (ใช้กับสกิลใหญ่/ฆ่าบอส/เลเวลอัป)
+  // Phaser แตกโค้ง/วงกลมทุกอันเป็น 100 จุด (วงรี 64) แล้ว triangulate ใหม่ทุกเฟรม — แตกตามขนาดจริงแทน
+  function leanShapes() {
+    try {
+      const G = Phaser.GameObjects.Graphics.prototype;
+      if (G.__lean) return;
+      G.__lean = true;
+      const TAU = Math.PI * 2, ellipse = G.fillEllipse;
+      G.fillEllipse = function (x, y, w, h, smooth) { return ellipse.call(this, x, y, w, h, smooth || 20); };
+      G.arc = function (x, y, r, a0, a1, ccw) { // กติกามุมเดียวกับ renderer ของ Phaser
+        let d = a1 - a0;
+        if (ccw) d = d < -TAU ? -TAU : d > 0 ? (d % TAU) - TAU : d;
+        else d = d > TAU ? TAU : d < 0 ? TAU + (d % TAU) : d;
+        const n = Math.max(Math.ceil(Math.abs(d) * 1.9), Math.min(32, Math.ceil(Math.abs(d) * r / 5)));
+        for (let i = 0; i <= n; i++) { const a = a0 + (d * i) / (n || 1); this.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        return this;
+      };
+      for (const [cls, key, val] of [[Phaser.GameObjects.Arc, "_iterations", 1 / 20], [Phaser.GameObjects.Ellipse, "_smoothness", 20]]) {
+        const P2 = cls.prototype, update = P2.updateData;
+        P2.updateData = function () { this[key] = val; return update.call(this); };
+      }
+      // setColor/setFontSize วาดตัวหนังสือใหม่ทุกครั้งแม้ค่าเดิม — HUD เรียกทุกเฟรม
+      const TP = Phaser.GameObjects.Text.prototype, color = TP.setColor, size = TP.setFontSize;
+      TP.setColor = function (c) { return this.style.color === c ? this : color.call(this, c); };
+      TP.setFontSize = function (v) { return this.style.fontSize === (typeof v === "number" ? v + "px" : v) ? this : size.call(this, v); };
+    } catch (e) { window.__dbg("lean shapes failed: " + e); }
+  }
   // แยกกล้อง: กล้องหลัก (ซูมได้) วาดเฉพาะของในโลก · กล้อง UI (ซูม 1 คงที่) วาดเฉพาะ HUD (scrollFactor 0)
+  // ของในฉากมีหลายพันชิ้น: ข้ามชิ้นที่ถูก cull แบบไม่เรียกฟังก์ชัน และ sort เฉพาะตอนลำดับความลึกเปลี่ยนจริง
+  function leanDisplayList(sc) {
+    try {
+      sc.cameras.getVisibleChildren = function (list, cam) {
+        const bit = cam.id, hudOnly = cam.__hudOnly, out = [];
+        for (let i = 0; i < list.length; i++) {
+          const o = list[i];
+          if (o.cameraFilter & bit || (hudOnly && o.scrollFactorX !== 0)) continue;
+          if (o.willRender(cam)) out.push(o);
+        }
+        return out;
+      };
+      const dl = sc.children;
+      dl.depthSort = function () { // เกือบเรียงอยู่แล้วทุกเฟรม: insertion sort (stable) ถูกกว่า sort ใหม่ทั้งก้อน
+        if (!this.sortChildrenFlag) return;
+        const l = this.list;
+        for (let i = 1, moved = 0; i < l.length; i++) {
+          const o = l[i];
+          let j = i - 1;
+          if (l[j]._depth <= o._depth) continue;
+          do { l[j + 1] = l[j]; j--; } while (j >= 0 && l[j]._depth > o._depth);
+          l[j + 1] = o;
+          if ((moved += i - j) > 40000) { l.sort(this.sortByDepth); break; } // ลำดับพังทั้งฉาก (สร้างโลก/ย้ายพื้นที่)
+        }
+        this.sortChildrenFlag = false;
+      };
+    } catch (e) { window.__dbg("lean display list failed: " + e); }
+  }
+  // ---- ปุ่มสัมผัส (rpg-touch.js) ----
+  let touchUi = null, nearLabel = null, sheetOpen = false, lastTouchUi = 0;
+  const clickDom = (q) => { const b = document.querySelector(q); if (b) b.click(); };
+  function initTouch() {
+    if (!(window.RpgTouch && window.RpgTouch.on)) return;
+    touchUi = window.RpgTouch.create({
+      t: RT,
+      attack: (repeat) => { ensureAudio(); doAttack(repeat); },
+      skill: (i) => { ensureAudio(); castSkill(i); },
+      skillTip: (i) => { const d = skillList()[i]; if (!d) return; const lv = skillLevel(d); toast(`${d.icon} ${d.name} · Lv ${lv || d.req}${lv ? " · 💙" + skillMp(d, lv) : " 🔒"} · ${d.desc}`); },
+      potion: (kind) => { ensureAudio(); if (kind === "life") usePotion(); else useManaPotion(); },
+      roll: () => { ensureAudio(); dodgeRoll(); },
+      talk: () => { ensureAudio(); interact(); },
+      menu: () => {
+        const panel = (id, fn) => () => { if (controlsLocked()) return; sfx.open(); fn(); hud.panelId = id; };
+        return [
+          { id: "bag", icon: "🎒", label: RT("m.hud.bag"), run: () => clickDom(".rpg-open") },
+          { id: "skills", icon: "🌟", label: RT("m.hud.skills"), run: panel("skills", () => openSkillsUI()) },
+          { id: "path", icon: "🌳", label: RT("m.open.path"), run: () => clickDom(".tr-open") },
+          { id: "school", icon: "👑", label: RT("m.open.school"), run: () => clickDom(".as-open") },
+          { id: "yant", icon: "💎", label: RT("m.open.yantSkill"), run: () => clickDom(".yantSkill-open") },
+          { id: "scroll", icon: "🗺️", label: RT("sc.open"), run: () => clickDom(".mp-open") },
+          { id: "quest", icon: "📜", label: RT("m.questLabel"), run: panel("quest", () => openQuestUI()) },
+          { id: "map", icon: "🧭", label: RT("t.bigMap"), run: () => toggleBigMap(true) },
+          { id: "items", icon: "🧺", label: RT("t.items"), run: panel("bag", () => openInventoryUI()) },
+          { id: "shop", icon: "🛒", label: RT("m.shopLabel"), run: panel("shop", () => openShopUI()) },
+          { id: "forge", icon: "⚒️", label: RT("m.forge.title"), run: panel("forge", () => openForgeUI()) },
+          { id: "char", icon: "🎭", label: RT("m.hud.char"), run: panel("char", () => openAppearanceUI()) },
+          { id: "view", icon: "👁️", label: `${RT("t.view")} ${viewMode === 1 ? 3 : 1}`, run: () => setViewMode(viewMode === 1 ? 3 : 1) },
+          { id: "music", icon: musicOn ? "🎵" : "🔇", label: RT("t.music"), run: () => { ensureAudio(); setMusicOn(!musicOn); toast(musicOn ? RT("m.musicOn") : RT("m.musicOff")); } },
+          { id: "sfx", icon: sfxOn ? "🔊" : "🔇", label: RT("t.sfx"), run: () => { ensureAudio(); setSfxOn(!sfxOn); toast(sfxOn ? RT("m.sfxOn") : RT("m.sfxOff")); } },
+          { id: "exit", icon: "🚪", label: RT("st.exit"), run: () => window.RpgStart.exit() },
+        ];
+      },
+      sheet: (open) => { sheetOpen = open; },
+      portrait: (p) => setPause("portrait", p),
+    });
+    if (uiReady) layoutUI(scene);
+  }
+  function touchStep(nowMs) {
+    if (!touchUi || !uiReady || nowMs - lastTouchUi < 80) return;
+    lastTouchUi = nowMs;
+    const list = skillList(), fq = myChar.gear && myChar.gear.flasks;
+    const off = playerDead || transitioning || gearOpen || sheetOpen || hud.big || uiPanelDim.visible;
+    touchUi.update({
+      off: off && !sheetOpen,
+      skills: [0, 1, 2, 3].map((i) => {
+        const d = list[i], lv = d ? skillLevel(d) : 0;
+        if (!lv) return { icon: "🔒", note: d ? `Lv${d.req}` : "", cd: 0, dim: true };
+        const left = Math.max(0, (skillCdMap[d.id] || 0) - nowMs), total = skillCd(d, lv);
+        return { icon: d.icon, note: left > 0 ? String(Math.ceil(left / 1000)) : "", cd: total ? Math.round((left / total) * 20) / 20 : 0, dim: myChar.mp < skillMp(d, lv) };
+      }),
+      life: fq ? fq.life.ch : 0, mana: fq ? fq.mana.ch : 0,
+      roll: Math.round(Math.max(0, Math.min(1, (rollReadyAt - nowMs) / ROLL_CD)) * 20) / 20,
+      talk: nearLabel && !controlsLocked() ? nearLabel : null,
+    });
+  }
   function setupViewCameras(sc) {
+    leanDisplayList(sc);
     try {
       const GO = Phaser.GameObjects.GameObject;
       if (GO && GO.prototype && !GO.prototype.__camSplit) {
         const orig = GO.prototype.willRender;
         GO.prototype.willRender = function (camera, ...rest) {
+          if (camera && (this.cameraFilter & camera.id)) return false; // ของนอกจอ (cullWorld)
           if (camera && (camera.__hudOnly || camera.__worldOnly)) {
             let o = this; while (o.parentContainer) o = o.parentContainer;
             const hud = o.scrollFactorX === 0;
@@ -3676,13 +3815,13 @@
 
   const RANGED_BASIC = { archer: 2.6, mage: 2.4 };
   let attackReadyAt = 0;
-  function doAttack() {
+  function doAttack(quiet) {
     if (controlsLocked()) return;
     const cls = myChar.classId;
     // คูลดาวน์โจมตีธรรมดา (กันกดค้าง/กดรัวจนดาเมจเกินจริง)
     if (Date.now() < attackReadyAt) return;
     const target = nearestTargets(1, RANGED_BASIC[cls] || 1.3)[0] || null;
-    if (!target) { toast(RT("m.noTarget")); sfx.deny(); return; }
+    if (!target) { if (!quiet) { toast(RT("m.noTarget")); sfx.deny(); } return; }
     attackReadyAt = Date.now() + (cls === "rogue" ? 340 : 460) / (1 + gearStats.atkSpeed / 100) / pChillMul();
     gainMp(2); lastCombatAt = Date.now();
     faceTarget(target);
@@ -4054,14 +4193,51 @@
     const c = scene.add.circle(x + (Math.random() - 0.5) * 6, y, 3, 0xd6c9a0, 0.5).setDepth(isoDepth(myX, myY) - 1);
     scene.tweens.add({ targets: c, scale: 2.6, y: y - 7, alpha: 0, duration: 420, onComplete: () => c.destroy() });
   }
-  function update() {
+  // ---- ไม่วาดของนอกจอ (Phaser ไม่ตัดให้เอง โลกมีของหลายพันชิ้น) + พักแอนิเมชันวนของชิ้นที่ถูกตัด ----
+  // ใช้บิตของกล้องหลักใน cameraFilter แทน visible เพราะเกมเปิด/ปิด visible เองอยู่แล้ว
+  let cullTick = 0, cullX = 0, cullY = 0;
+  // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
+  let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
+  function fxBudget(delta) {
+    if (lowFx || !(delta < 200) || ++fxWarm < 120) return;
+    slowSum += delta;
+    if (++slowN < 90) return;
+    if (slowSum / slowN > 22) {
+      lowFx = true;
+      for (const o of [...fireflies.map((f) => f.dot), ...waterSparkles.map((w) => w.spark), ...dustMotes.map((d) => d.dot), ...fallingLeaves.map((l) => l.leaf), ...mistBlobs.map((m) => m.blob)]) o.__fx = true;
+    }
+    slowSum = slowN = 0;
+  }
+  function cullWorld() {
+    const cam = scene.cameras.main, v = cam.worldView;
+    if (!v.width) return;
+    if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 48 && Math.abs(v.centerY - cullY) < 48) return;
+    cullX = v.centerX; cullY = v.centerY;
+    const M = 128, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
+    for (const o of scene.children.list) {
+      if (o.scrollFactorX !== 1) continue; // HUD
+      const r = Math.max(Math.abs(o.displayWidth) || 0, Math.abs(o.displayHeight) || 0);
+      if (!r) continue; // Graphics/Container ไม่รู้ขนาด วาดตามเดิม
+      const drop = lowFx && (o.__fx || (o.type === "Ellipse" && o.fillColor === 0)); // particle + เงา
+      if (drop || o.x + r < x0 || o.x - r > x1 || o.y + r < y0 || o.y - r > y1) o.cameraFilter |= bit; else o.cameraFilter &= ~bit;
+    }
+    for (const t of scene.tweens.getTweens()) {
+      if (!t.isInfinite) continue;
+      if (t.targets.every((o) => o.cameraFilter & bit)) { if (!t.paused) t.pause(); } else if (t.paused) t.resume();
+    }
+  }
+  function update(time, delta) {
     if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update running"); }
+    fxBudget(delta);
+    cullWorld();
+    touchStep(Date.now());
     // ---- เดิน 8 ทิศ แบบเร่ง/ผ่อนความเร็ว (ไม่กระชากตอนออกตัว/หยุด) ----
     let ix = 0, iy = 0;
     if (!controlsLocked() && (cursors.left.isDown || keys.A.isDown)) ix -= 1;
     if (!controlsLocked() && (cursors.right.isDown || keys.D.isDown)) ix += 1;
     if (!controlsLocked() && (cursors.up.isDown || keys.W.isDown)) iy -= 1;
     if (!controlsLocked() && (cursors.down.isDown || keys.S.isDown)) iy += 1;
+    if (touchUi && !controlsLocked()) { const j = touchUi.vector(); if (j.x || j.y) { ix = j.x; iy = j.y; } }
     const ilen = Math.hypot(ix, iy);
     const MAX_V = 2.4 * (1 + Math.max(-0.5, gearStats.moveSpeed / 100)) * pChillMul(); // พิกเซลหน้าจอ/เฟรม (ทุกทิศเร็วเท่ากัน รวมทั้งเดินเฉียง)
     const kEase = ilen ? 0.2 : 0.28;
@@ -4117,6 +4293,8 @@
       if (!m.alive) { if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const cfg = MONSTER_TYPES[m.kind];
       const dP = Math.hypot(myX - m.x, myY - m.y);
+      // มอนนอกจอที่ยังไม่เกี่ยวกับการต่อสู้ไม่ต้องคิดทุกเฟรม
+      if (!m.engaged && dP > 14 && m.hp >= m.maxHp && !m.ail && (m.gfx.cameraFilter & scene.cameras.main.id)) return;
       const aggro = (cfg.aggro || 0) * (m.boss ? 1.3 : 1) * (!m.dungeon && !m.cave && !m.map && currentArea.id === "world" ? P.nightMods(gameHourNow).aggro * P.weatherMods(wxKind, wxI).aggro : 1);
       const leash = Math.hypot(m.x - m.homeX, m.y - m.homeY) < (m.boss ? 9 : 6.5);
       const stunned = nowMs < (m.stunUntil || 0);
@@ -4253,7 +4431,8 @@
     updateRange(nowMs);
     if (uiReady && uiPromptText) {
       const it = controlsLocked() ? null : nearestInteractable();
-      if (it) { const tx = `[F] ${it.label}`; if (uiPromptText.text !== tx) uiPromptText.setText(tx); uiPromptText.setVisible(true); }
+      if (touchUi) nearLabel = it ? it.label : null;
+      else if (it) { const tx = `[F] ${it.label}`; if (uiPromptText.text !== tx) uiPromptText.setText(tx); uiPromptText.setVisible(true); }
       else uiPromptText.setVisible(false);
     }
     checkNearbyPrompts();
@@ -4280,7 +4459,9 @@
     const text = sc.add.text(0, 0, label, { fontSize: "12px", color: opts.primary ? "#251a05" : "#f1e2bd", fontStyle: opts.primary ? "bold" : "normal" }).setOrigin(0.5).setScrollFactor(0).setDepth(300001);
     const hit = sc.add.rectangle(0, 0, 10, 10, 0x000000, 0.001).setScrollFactor(0).setDepth(300002).setInteractive({ useHandCursor: true });
     hit.on("pointerdown", onTap);
-    return { bg, text, hit, primary: !!opts.primary };
+    const btn = { bg, text, hit, primary: !!opts.primary, tap: () => onTap() };
+    hit.__btn = btn; text.__inButton = true; // ใช้ตอนทำแผงเป็นแผ่นบนจอสัมผัส
+    return btn;
   }
   function drawButton(btn, x, y, w, h) {
     btn.bg.clear();
@@ -4319,9 +4500,10 @@
   function toast(msg) {
     if (!uiReady) return;
     pushLog(msg);
+    if (touchUi && uiPanelDim.visible) touchUi.note(msg); // แผ่นบังแคนวาสอยู่
     const important = /🎉|🏆|💀|🏥|📜|🏰|🌳|🏠|💎|🎁|🌟|👑|✦|😴/.test(msg);
     const isErr = !important && /ไม่|ยังไม่|ต้อง|⚠️|not |need|must|no /i.test(msg);
-    if (!important && !isErr) return;
+    if (!important && !isErr && !touchUi) return; // จอสัมผัสไม่มีกล่องบันทึก — ข้อความทุกอันต้องเด้ง
     uiToastText.setText(msg).setColor(isErr ? "#fecaca" : "#ffffff").setAlpha(1);
     scene.tweens.killTweensOf(uiToastText);
     scene.tweens.add({ targets: uiToastText, alpha: 0, delay: isErr ? 1100 : 1900, duration: 400 });
@@ -4425,8 +4607,9 @@
     monsters.forEach((m) => {
       if (!m.alive || (m.area || "world") !== currentArea.id || Math.hypot(m.x - myX, m.y - myY) > reach) return;
       const x = px(m.x), y = py(m.y); if (!inside(x, y)) return;
-      g.fillStyle(m.boss ? 0xfacc15 : 0xef4444, 1); g.fillCircle(x, y, (m.boss ? 3.6 : 2) * T.s);
-      if (m.boss) { g.lineStyle(1, 0x000000, 1); g.strokeCircle(x, y, 3.6 * T.s); }
+      // มอนธรรมดาเป็นสี่เหลี่ยมจุดเล็ก: แคนวาส Graphics คำนวณรูปใหม่ทุกเฟรม วงกลมหลายร้อยจุดกินเฟรม
+      if (!m.boss) { g.fillStyle(0xef4444, 1); g.fillRect(x - 1.8 * T.s, y - 1.8 * T.s, 3.6 * T.s, 3.6 * T.s); }
+      else { g.fillStyle(0xfacc15, 1); g.fillCircle(x, y, 3.6 * T.s); g.lineStyle(1, 0x000000, 1); g.strokeCircle(x, y, 3.6 * T.s); }
     });
     if (currentArea.id === "d3" && bossState.alive) { g.fillStyle(0xa855f7, 1); g.fillCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); g.lineStyle(1, 0xffffff, 1); g.strokeCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); }
     const mx = px(myX), my = py(myY), v = DIR_VEC[myDir];
@@ -4621,40 +4804,41 @@
     const w = sc.scale.width, h = sc.scale.height;
     const U = Math.max(0.72, Math.min(1, Math.min(w / 960, h / 640))), pad = Math.round(10 * U);
     hud.U = U; hud.w = w; hud.h = h; hud.pad = pad;
-    const pr = 27 * U, pcx = pad + pr, pcy = pad + pr;
+    const touch = !!touchUi, F = touch ? 1 : U; // จอสัมผัส: กรอบเลือด/มานามุมซ้ายบนขนาดเต็ม (ไม่มีลูกแก้วด้านล่าง)
+    const pr = 27 * F, pcx = pad + pr, pcy = pad + pr;
     hud.portrait.clear(); hud.portrait.fillStyle(0x1c1206, 1); hud.portrait.lineStyle(3, 0xe8c874, 1);
     hud.portrait.fillCircle(pcx, pcy, pr); hud.portrait.strokeCircle(pcx, pcy, pr);
-    hud.emoji.setPosition(pcx, pcy).setFontSize(Math.round(26 * U));
+    hud.emoji.setPosition(pcx, pcy).setFontSize(Math.round(26 * F));
     hud.lvBg.clear(); hud.lvBg.fillStyle(0x1c1206, 1); hud.lvBg.lineStyle(2, 0xe8c874, 1);
-    hud.lvBg.fillCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * U); hud.lvBg.strokeCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * U);
-    hud.lvText.setPosition(pcx + pr * 0.72, pcy + pr * 0.72).setFontSize(Math.round(11 * U)).setColor("#ffe9a8");
-    const bx = pcx + pr + 8 * U, bw = 180 * U;
-    hud.nameText.setPosition(bx, pad).setFontSize(Math.round(12 * U));
-    const hy = pad + 19 * U, hh = 16 * U;
+    hud.lvBg.fillCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F); hud.lvBg.strokeCircle(pcx + pr * 0.72, pcy + pr * 0.72, 10 * F);
+    hud.lvText.setPosition(pcx + pr * 0.72, pcy + pr * 0.72).setFontSize(Math.round(11 * F)).setColor("#ffe9a8");
+    const bx = pcx + pr + 8 * F, bw = 180 * F;
+    hud.nameText.setPosition(bx, pad).setFontSize(Math.round(12 * F));
+    const hy = pad + 19 * F, hh = 16 * F;
     drawBarBg(hud.hpBg, bx, hy, bw, hh);
     hud.hpGeom = { x: bx + 2, y: hy + hh / 2, w: bw - 4, h: hh - 6 };
     hud.hpFill.setPosition(hud.hpGeom.x, hud.hpGeom.y).setSize(hud.hpGeom.w, hud.hpGeom.h);
-    hud.hpText.setPosition(bx + bw / 2, hy + hh / 2).setFontSize(Math.round(10 * U));
-    const mpY = hy + hh + 2 * U, mph = 11 * U;
+    hud.hpText.setPosition(bx + bw / 2, hy + hh / 2).setFontSize(Math.round(10 * F));
+    const mpY = hy + hh + 2 * F, mph = 11 * F;
     drawBarBg(hud.mpBg, bx, mpY, bw, mph);
     hud.mpGeom = { x: bx + 2, y: mpY + mph / 2, w: bw - 4, h: mph - 5 };
     hud.mpFill.setPosition(hud.mpGeom.x, hud.mpGeom.y).setSize(hud.mpGeom.w, hud.mpGeom.h);
-    hud.mpText.setPosition(bx + bw / 2, mpY + mph / 2).setFontSize(Math.max(7, Math.round(8 * U)));
-    const xy = mpY + mph + 3 * U;
-    hud.xpBg.clear(); hud.xpBg.fillStyle(0x150d05, 1); hud.xpBg.fillRoundedRect(bx, xy, bw, 6 * U, 3);
-    hud.xpGeom = { x: bx + 1, y: xy + 3 * U, w: bw - 2 };
-    hud.xpMini.setPosition(hud.xpGeom.x, hud.xpGeom.y).setSize(hud.xpGeom.w, 4 * U);
-    [hud.portrait, hud.emoji, hud.lvBg, hud.lvText, hud.nameText, hud.hpBg, hud.hpFill, hud.hpText, hud.mpBg, hud.mpFill, hud.mpText, hud.xpBg, hud.xpMini].forEach((o) => o.setVisible(false));
+    hud.mpText.setPosition(bx + bw / 2, mpY + mph / 2).setFontSize(Math.max(7, Math.round(8 * F)));
+    const xy = mpY + mph + 3 * F;
+    hud.xpBg.clear(); hud.xpBg.fillStyle(0x150d05, 1); hud.xpBg.fillRoundedRect(bx, xy, bw, 6 * F, 3);
+    hud.xpGeom = { x: bx + 1, y: xy + 3 * F, w: bw - 2 };
+    hud.xpMini.setPosition(hud.xpGeom.x, hud.xpGeom.y).setSize(hud.xpGeom.w, 4 * F);
+    [hud.portrait, hud.emoji, hud.lvBg, hud.lvText, hud.nameText, hud.hpBg, hud.hpFill, hud.hpText, hud.mpBg, hud.mpFill, hud.mpText, hud.xpBg, hud.xpMini].forEach((o) => o.setVisible(touch));
     hud.frameRight = pad;
-    hud.buffY = pad + 4 * U; hud.buffSize = 26 * U;
+    hud.buffY = touch ? pad + 66 : pad + 4 * U; hud.buffSize = 26 * U;
 
     const info = hud.mini[currentArea.id] || hud.mini.world;
     const dw = info.w * info.cell * U, dh = info.h * info.cell * U;
-    hud.mapX = w - pad - dw - 6; hud.mapY = pad + 20 * U; hud.mapW = dw; hud.mapH = dh;
+    hud.mapX = w - pad - dw - 6 - (touch ? 52 : 0); hud.mapY = pad + 20 * U; hud.mapW = dw; hud.mapH = dh;
     hud.miniFrame.clear(); hud.miniFrame.fillStyle(0x150d05, 0.9); hud.miniFrame.lineStyle(2, 0xe8c874, 1);
     hud.miniFrame.fillRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8); hud.miniFrame.strokeRoundedRect(hud.mapX - 6, hud.mapY - 6, dw + 12, dh + 12, 8);
     hud.miniImg.setTexture(info.key).setPosition(hud.mapX, hud.mapY).setDisplaySize(dw, dh);
-    hud.zoneText.setPosition(w - pad, pad).setFontSize(Math.round(12 * U));
+    hud.zoneText.setPosition(hud.mapX + dw + 6, pad).setFontSize(Math.round(12 * U));
     hud.bigDim.setPosition(w / 2, h / 2).setSize(w, h);
     const cy2 = hud.mapY + dh + 16 * U;
     uiClockText.setPosition(hud.mapX - 6, cy2).setFontSize(Math.round(11 * U));
@@ -4741,6 +4925,15 @@
     uiPromptText.setPosition(w / 2, hud.barTop - 28 * U);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
 
+    if (touch) {
+      // ปุ่มบนแคนวาสถูกแทนด้วยปุ่ม DOM (rpg-touch.js) — ซ่อนไว้ ไม่โชว์ป้ายคีย์บอร์ด
+      [...Object.values(hotbarSlots).flatMap((sl) => Object.values(sl)), ...hud.micro.flatMap((m) => Object.values(m)),
+        hud.gaugeG, hud.lifeGaugeT, hud.manaGaugeT, hud.potL, hud.potR, hud.questBg, hud.questHead, ...hud.questLines,
+        hud.chatBg, ...hud.logTexts, uiSfxBtn, uiMusicBtn, hud.xpBarBg, hud.xpBarFill, hud.xpBarText]
+        .forEach((o) => { if (o && o.setVisible) o.setVisible(false); });
+      hud.goldText.setPosition(hud.mapX + dw + 6, cy2 + 26);
+      uiPromptText.setVisible(false);
+    }
     if (uiPanelDim.visible) closePanelUI();
     renderHud(); renderBossBar(); renderLog(); placeGearDom();
   }
@@ -4763,7 +4956,7 @@
     hud.xpBarText.setText(`Lv.${myChar.level}   ${myChar.xp} / ${myChar.xpToNext}  (${Math.floor(xf * 100)}%)`);
     hud.goldText.setText(`💰 ${myChar.gold.toLocaleString()}`);
     const pts = myChar.skillPoints || 0;
-    hud.micro[1].badge.setText(`${pts}`).setVisible(pts > 0);
+    hud.micro[1].badge.setText(`${pts}`).setVisible(pts > 0 && !touchUi);
     if (hud.gauge) {
       const o = hud.gauge, g = hud.gaugeG; g.clear();
       drawGauge(g, o.lx, o.y, o.R, hf, hf < 0.25 ? 0xb91c1c : 0x9f1414, 0xff6b6b);
@@ -4924,9 +5117,21 @@
   function closePanelUI() {
     if (uiPanelDim.visible) sfx.close();
     uiPanelDim.setVisible(false); uiPanelBg.setVisible(false); uiPanelTitle.setVisible(false);
+    if (touchUi) touchUi.hidePanel();
     uiPanelClose.bg.setVisible(false); uiPanelClose.text.setVisible(false); uiPanelClose.hit.setVisible(false);
     clearPanelContent();
     flushSave();
+  }
+  // จอสัมผัส: แผงบนแคนวาสสูงเกินจอและตัวเล็ก — ทำสำเนาเป็นแผ่น DOM เต็มจอที่เลื่อนได้
+  function mirrorPanel(width) {
+    if (!touchUi || !uiPanelDim.visible) return;
+    const items = [];
+    uiPanelContentObjs.forEach((o) => {
+      const b = o.__btn;
+      if (b) items.push({ top: o.y - o.height / 2, h: o.height, w: o.width, label: b.text.text, primary: b.primary, off: !(o.input && o.input.enabled), tap: b.tap });
+      else if (o.type === "Text" && !o.__inButton) items.push({ top: o.y - o.height * o.originY, h: o.height, label: o.text, color: o.style.color, bold: /bold/.test(o.style.fontStyle), size: parseInt(o.style.fontSize, 10), center: o.originX === 0.5 });
+    });
+    touchUi.showPanel(uiPanelTitle.text, items, width, () => closePanelUI());
   }
   function openPanelBase(title, wantedH) {
     clearPanelContent();
@@ -4942,6 +5147,7 @@
     uiPanelTitle.setText(title).setPosition(px, py - panelH / 2 + 14).setVisible(true);
     drawButton(uiPanelClose, px, py + panelH / 2 - 24, 70, 30);
     [uiPanelClose.bg, uiPanelClose.text, uiPanelClose.hit].forEach((o) => o.setVisible(true));
+    if (touchUi) queueMicrotask(() => mirrorPanel(panelW)); // หลังผู้เรียกใส่เนื้อหาครบ
     return { px, py, panelW, panelH };
   }
 

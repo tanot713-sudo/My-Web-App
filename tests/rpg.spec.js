@@ -232,7 +232,7 @@ test('ภาษาอังกฤษ: หน้าเริ่มและหน
   await page.waitForFunction(() => window.__ready);
   expect(await thaiLeaks(page)).toEqual([]);
   await page.evaluate(() => { const D = window.__rpgDebug; D.chars().level = 20; D.chars().gold = 99999; for (let i = 0; i < 60; i++) D.gearDrop(D.monsters()[0]); D.maps.state().best = 6; });
-  for (const key of ['KeyI', 'KeyG', 'KeyT', 'KeyV', 'KeyN']) {
+  for (const key of ['KeyI', 'KeyG', 'KeyT', 'KeyJ', 'KeyN']) {
     await page.keyboard.press(key);
     await page.evaluate(() => window.__tick());
     expect(await thaiLeaks(page), key).toEqual([]);

@@ -174,7 +174,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   });
   if (Object.values(as).some((v) => v !== true)) errs.push("school check failed: " + JSON.stringify(as));
   const au = await pg.evaluate(async () => { const D = window.__rpgDebug; D.maps.state().best = 6; D.chars().gold = 9999; return true; });
-  await pg.keyboard.press("KeyV"); await pg.evaluate(() => window.__tick());
+  await pg.keyboard.press("KeyJ"); await pg.evaluate(() => window.__tick());
   const aw = { open: await pg.locator(".as-win.open").count() === 1, cards: await pg.locator(".as-card").count() }; if (!aw.open || aw.cards !== 2) errs.push("school ui failed");
   await pg.locator(".as-card").first().click(); await pg.locator(".as-node").first().click();
   const picked = await pg.evaluate(() => { const A = window.__rpgDebug.school(); return { pick: !!A.pick, n: A.nodes.slice() }; });

@@ -1,4 +1,4 @@
-/* rpg-school.js — หน้าต่าง สำนัก (ซับคลาส) เปิดด้วยปุ่ม V
+/* rpg-school.js — หน้าต่าง สำนัก (ซับคลาส) เปิดด้วยปุ่ม J
    แต้มได้จากการผ่านMap Scroll เทียร์ 2/4/6/8 (ครั้งละ 2 แต้ม รวม 8) ; ใช้ RpgCore จาก rpg-core.js */
 (function (root) {
   "use strict";
@@ -90,7 +90,7 @@
     function toggle(v) { open = v == null ? !open : v; win.classList.toggle("open", open); if (open) render(); host.onToggle && host.onToggle(open); }
     btn.onclick = () => toggle();
     root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyV" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
+      if (e.code === "KeyJ" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
       else if (e.code === "Escape" && open) { toggle(false); e.stopPropagation(); }
     }, true);
     return { toggle, render, isOpen: () => open };
