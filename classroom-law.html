@@ -101,6 +101,18 @@ details.lesson > summary button{flex-shrink:0}
 .exempty,.note-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:8px 2px}
 .mock-hd{display:flex;justify-content:space-between;align-items:center}
 .mock-timer{font-size:var(--ome-fs-lg);font-weight:700;color:var(--ome-accent-strong);font-variant-numeric:tabular-nums}
+.mock-timer.warn{color:var(--ome-warn-ink)}
+.mock-ans{min-height:220px;margin-top:var(--ome-sp-3)}
+.mock-act{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:var(--ome-sp-3)}
+#clMockArea h3{margin-top:var(--ome-sp-3)}
+#clMockArea summary > .grow{flex:1;min-width:0}
+.mock-my{white-space:pre-wrap;overflow-wrap:break-word}
+#clMockSetup{align-items:flex-end}
+#clMockSetup .field{flex:1 1 110px}
+#clMockSetup .cl-mxsel{flex:3 1 240px;min-width:0}
+#clMockHist:empty{display:none}
+/* กำลังทำข้อสอบจับเวลา: แท็บข้อสอบเหลือแค่ชุดที่ทำ (ไม่เห็นเฉลยของการ์ดอื่น) */
+#viewNotes[data-mock][data-tab="exam"] > .card:not(#clMockCard){display:none!important}
 .mock-progress{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600}
 .drill-card{background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);padding:16px;text-align:center}
 .drill-scenario{font-size:var(--ome-fs-base);font-weight:600;line-height:1.6;margin-bottom:14px}
@@ -406,17 +418,25 @@ button.fsrs-easy:hover:not(:disabled){background:var(--ome-ok-soft)}
 /* ── วิชาของฉัน (หน้าเริ่มต้น) + แท็บรายวิชา ── */
 #clRefResults:empty{display:none}
 .cl-due{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3)}
+.cl-page #viewHome .card-head{margin-bottom:0}
+#clExamRows .d{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clExamRows .near .d{font-size:var(--ome-fs-xl);color:var(--ome-accent-strong)}
+#clExamRows .none .d{font-weight:400;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+#clPlan:empty,#clMockRows:empty{display:none}
+#clToday .list-row .title{white-space:normal}
+#clToday .refs{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:var(--ome-sp-2)}
 .cl-due .n{font-weight:700;font-variant-numeric:tabular-nums}
 .cl-subj{display:flex;flex-direction:column}
 .cl-page .cl-subj .card-head{display:block;margin-bottom:0;padding-bottom:0;border-bottom:0}
 .cl-page #clLessonCard .lhd-row > h2{flex:1 1 auto}
 .cl-page .cl-subj > .row{margin-top:auto;padding-top:var(--ome-sp-3)}
-/* จอกว้าง: ช่องค้น + ถึงกำหนดทบทวน แถวเดียวกัน */
+/* จอกว้าง: วันนี้ทำอะไร + นับถอยหลังสอบ แถวเดียวกัน */
 @media (min-width:1000px){
-  #viewHome{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch}
-  #viewHome > .card{display:flex;flex-direction:column;justify-content:center}
-  #viewHome > .card > * + *{margin-top:var(--ome-sp-3)}
-  #clSubjGrid{grid-column:1 / -1}
+  #viewHome{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+  #viewHome > .card:first-child,#clSubjGrid{grid-column:1 / -1}
+  #clToday{order:1}
+  #clExams{order:2}
+  #clSubjGrid{order:3}
 }
 /* คอม/iPad: กล่องวิชาเรียงแถวเดียวกัน (กว้างพอดีเนื้อหา สูงเท่ากัน) · มือถือ ≤ 700px คอลัมน์เดียวเหมือนเดิม */
 @media (min-width:701px){
@@ -489,7 +509,16 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <input type="search" class="input" id="clRefSearch" enterkeyhint="search" autocomplete="off" aria-label="ค้นหามาตรา/ฎีกา (ทุกวิชา)" placeholder="ค้นมาตรา/ฎีกา เช่น ม.150" data-i18n-attr="placeholder:cl.refPh,aria-label:cl.refSearch">
     <div id="clRefResults"></div>
   </div>
-  <div class="card"><div class="cl-due" id="clDue"></div></div>
+  <div class="card" id="clExams">
+    <div class="card-head"><h2 data-i18n="cl.exCount">นับถอยหลังสอบ</h2><button class="btn ghost sm" id="clExamSet" type="button" data-i18n="cl.exSet">ตั้งวันสอบ</button></div>
+    <div class="list plain" id="clExamRows"></div>
+  </div>
+  <div class="card" id="clToday">
+    <h2 data-i18n="cl.planTitle">วันนี้ทำอะไร</h2>
+    <div class="list plain" id="clMockRows"></div>
+    <div class="cl-due" id="clDue"></div>
+    <div class="list plain" id="clPlan"></div>
+  </div>
   <div id="clSubjGrid" class="view"></div>
 </div>
 
@@ -570,18 +599,19 @@ a.tab{display:inline-flex;align-items:center;text-decoration:none}
     <div id="clExamBody"></div>
   </div>
 
-  <!-- ข้อสอบจำลอง (Mock Exam) — สุ่มจากธนาคารข้อสอบด้านบน จับเวลาเอง -->
+  <!-- ข้อสอบจำลอง (Mock Exam) — จับเวลาเต็มชุดจากข้อสอบ/สอบเขียนของวิชา (law-exam-calc.js, tanot:law:mock) -->
   <div class="card" id="clMockCard" data-tab="exam" style="display:none">
     <h2 data-i18n="cl.mockTitle">ข้อสอบจำลอง (Mock Exam)</h2>
     <div class="frow" id="clMockSetup">
-      <div class="field" style="flex:1 1 120px"><label for="clMockCount" data-i18n="cl.qCount">จำนวนข้อ</label>
-        <input type="number" id="clMockCount" value="5" min="1" max="30">
-      </div>
-      <div class="field" style="flex:2 1 200px"><label>&nbsp;</label>
-        <button class="btn primary sm" id="clMockStart" type="button" data-i18n="cl.mockStart">เริ่มทำข้อสอบจำลอง</button>
-      </div>
+      <div class="field cl-mxsel"><label for="clMockSel" data-i18n="cl.mxSet">ชุดข้อสอบ</label><select class="select" id="clMockSel"></select></div>
+      <div class="field" id="clMockCountF"><label for="clMockCount" data-i18n="cl.qCount">จำนวนข้อ</label>
+        <input type="number" class="input" id="clMockCount" value="10" min="1" inputmode="numeric"></div>
+      <div class="field"><label for="clMockMin" data-i18n="cl.mxMin">เวลา (นาที)</label>
+        <input type="number" class="input" id="clMockMin" min="1" max="600" inputmode="numeric"></div>
+      <button class="btn primary" id="clMockStart" type="button" data-i18n="cl.mockStart">เริ่มทำข้อสอบจำลอง</button>
     </div>
     <div id="clMockArea"></div>
+    <div id="clMockHist"></div>
   </div>
 
   <!-- ฝึกจำเลขมาตรา (drill สั้นๆ) -->
@@ -916,6 +946,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="learn-core.js" defer></script>
 <script src="law-figure-calc.js"></script>
 <script src="law-calc.js"></script>
+<script src="law-exam-calc.js"></script>
 <script src="law-form.js"></script>
 <script src="law-pack-load.js"></script>
 <script src="law-content.js"></script>

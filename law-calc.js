@@ -973,7 +973,7 @@
   }
 
   return {
-    speechRuns: speechRuns,
+    speechRuns: speechRuns, hash53: hash53,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
     fixId: fixId, cleanFix: cleanFix, cleanFixes: cleanFixes, fixesFor: fixesFor, applyFixes: applyFixes, countFix: countFix, MAX_FIX: MAX_FIX,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,

@@ -86,10 +86,8 @@
       exEmpty: 'ไม่พบข้อสอบที่ตรงกับคำค้นครับ ลองคำอื่นหรือล้างตัวกรองดู',
       examLabel: 'ข้อสอบ ข้อ {n}',
       mockQ: 'ข้อที่ {i}/{n}',
-      mockFinish: 'ส่งคำตอบ / ดูสรุปผล',
       mockNext: 'ข้อต่อไป →',
       cancel: 'ยกเลิก',
-      mockDone: 'ทำครบ {n} ข้อ ใช้เวลาไป {t}',
       mockAgain: 'ทำชุดใหม่',
       drillDone: 'ทำไป {t} ข้อ ตอบถูก {c} ข้อ ({p}%)',
       reveal: 'ดูเฉลย',
@@ -192,6 +190,43 @@
       tabNotes: 'โน้ต',
       dueToday: 'ถึงกำหนดทบทวนวันนี้ {n} ใบ',
       dueNone: 'ไม่มีการ์ดถึงกำหนดวันนี้',
+      exCount: 'นับถอยหลังสอบ',
+      exSet: 'ตั้งวันสอบ',
+      exn_neti1: 'เนติบัณฑิต ภาค 1',
+      exn_neti2: 'เนติบัณฑิต ภาค 2',
+      exn_judge: 'ผู้ช่วยผู้พิพากษา',
+      exn_prosecutor: 'อัยการผู้ช่วย',
+      exn_lawyer: 'ตั๋วทนายความ',
+      planTitle: 'วันนี้ทำอะไร',
+      planDue: 'ทบทวนการ์ด {n} จาก {t} ใบที่ถึงกำหนด',
+      planWeak: 'มาตราที่ยังอ่อน',
+      planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
+      planOf: '{n} จาก {t} มาตรา',
+      planRead: 'อ่านต่อ: {s}',
+      planParts: '{n} จาก {t} หัวข้อที่เหลือ',
+      mxRun: 'ข้อสอบที่ทำค้าง: {t}',
+      mxLeft: 'เหลือเวลา {t}',
+      mxGo: 'ทำต่อ',
+      mxSet: 'ชุดข้อสอบ',
+      mxMin: 'เวลา (นาที)',
+      mxExam: 'ข้อสอบ ({n} ข้อ)',
+      mxAllOf: '{g} — ทั้งชุด ({n} ข้อ)',
+      mxAns: 'คำตอบ',
+      mxPrev: 'ข้อก่อนหน้า',
+      mxPause: 'หยุดพัก',
+      mxPaused: 'หยุดพักอยู่ — เหลือเวลา {t}',
+      mxUnans: 'ยังไม่ได้ตอบ {n} ข้อ ส่งเลยไหม',
+      mxSubmit: 'ส่งคำตอบ',
+      mxDrop: 'ยกเลิกชุดนี้และลบคำตอบที่เขียนไว้ไหม',
+      mxDropOk: 'ลบชุดนี้',
+      mxTimeout: 'หมดเวลา — ตอบ {a} จาก {n} ข้อ',
+      mxDone: 'ส่งแล้ว — ตอบ {a} จาก {n} ข้อ ใช้เวลา {t}',
+      mxMine: 'คำตอบของฉัน',
+      mxNoAns: 'ไม่ได้ตอบ',
+      mxGone: 'โจทย์ข้อนี้ไม่มีในชุดวิชาตอนนี้',
+      mxHist: 'ครั้งก่อน ({n})',
+      mxView: 'ดู',
+      mxDel: 'ลบ {t}',
       reviewGo: 'ทบทวน',
       readCont: 'อ่านต่อ',
       readStart: 'เริ่มอ่าน',
@@ -336,10 +371,8 @@
       exEmpty: 'No questions match your search — try other words or clear the filter',
       examLabel: 'Exam question {n}',
       mockQ: 'Question {i}/{n}',
-      mockFinish: 'Submit / see results',
       mockNext: 'Next question →',
       cancel: 'Cancel',
-      mockDone: 'Completed {n} questions in {t}',
       mockAgain: 'New set',
       drillDone: 'Answered {t} questions, {c} correct ({p}%)',
       reveal: 'Show answer',
@@ -442,6 +475,43 @@
       tabNotes: 'Notes',
       dueToday: '{n} cards due for review today',
       dueNone: 'No cards due today',
+      exCount: 'Exam countdown',
+      exSet: 'Set exam dates',
+      exn_neti1: 'Thai Bar, term 1',
+      exn_neti2: 'Thai Bar, term 2',
+      exn_judge: 'Assistant judge',
+      exn_prosecutor: 'Assistant prosecutor',
+      exn_lawyer: 'Lawyer licence',
+      planTitle: 'What to do today',
+      planDue: 'Review {n} of {t} due cards',
+      planWeak: 'Weak sections',
+      planLearn: 'Key sections not memorised yet',
+      planOf: '{n} of {t} sections',
+      planRead: 'Continue reading: {s}',
+      planParts: '{n} of {t} topics left',
+      mxRun: 'Exam in progress: {t}',
+      mxLeft: '{t} left',
+      mxGo: 'Continue',
+      mxSet: 'Exam set',
+      mxMin: 'Time (minutes)',
+      mxExam: 'Exam questions ({n})',
+      mxAllOf: '{g} — full set ({n} questions)',
+      mxAns: 'Answer',
+      mxPrev: 'Previous question',
+      mxPause: 'Pause',
+      mxPaused: 'Paused — {t} left',
+      mxUnans: '{n} questions are unanswered. Submit now?',
+      mxSubmit: 'Submit answers',
+      mxDrop: 'Cancel this set and delete the answers you wrote?',
+      mxDropOk: 'Delete this set',
+      mxTimeout: 'Time is up — answered {a} of {n} questions',
+      mxDone: 'Submitted — answered {a} of {n} questions in {t}',
+      mxMine: 'My answer',
+      mxNoAns: 'Not answered',
+      mxGone: 'This question is no longer in the subject set',
+      mxHist: 'Past attempts ({n})',
+      mxView: 'View',
+      mxDel: 'Delete {t}',
       reviewGo: 'Review',
       readCont: 'Continue reading',
       readStart: 'Start reading',
@@ -781,7 +851,7 @@
       if (cur && cur.id === sid && $('viewNotes').style.display !== 'none') {
         renderLessonContent(cur);
         renderExamQuestions(cur);
-        if (!mockState) renderMockCard(cur);
+        renderMockCard(cur);
         if (!drillState) renderDrillCard(cur);
         renderWriteCard(cur);
         renderScope(cur);
@@ -1258,11 +1328,6 @@
   /* ══════════════════ ข้อสอบจำลอง (Mock Exam) — สุ่มจากธนาคาร EXAM_QUESTIONS ของวิชาที่เลือก จับเวลาเอง ══════════════════
      ต่างจากการ์ด "ข้อสอบตัวอย่าง" ด้านบนตรงที่ไม่เปิดเฉลยทีละข้อระหว่างทำ — ต้องทำให้ครบชุดก่อนถึงจะเห็น
      แนวคำตอบทั้งหมดพร้อมเวลารวมที่ใช้ จำลองบรรยากาศห้องสอบจริงได้ใกล้เคียงกว่า */
-  function fmtMmSs(ms) {
-    var s = Math.max(Math.floor(ms / 1000), 0);
-    var mm = Math.floor(s / 60), ss = s % 60;
-    return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
-  }
   function shuffleIndexes(n) {
     var a = []; for (var i = 0; i < n; i++) a.push(i);
     for (var i2 = a.length - 1; i2 > 0; i2--) {
@@ -1271,72 +1336,217 @@
     }
     return a;
   }
-  var mockState = null; // { list, idxs, idx, startTs, timerId }
+  /* ข้อสอบจับเวลาเต็มชุด — ตรรกะใน law-exam-calc.js · แต่ละครั้ง = แถวใน tanot:law:mock (เขียนด้วย TanotData.update เฉพาะแถวนั้น)
+     วิชาหนึ่งทำค้างได้ทีละชุด · ครั้งที่ส่งแล้วเปิดดูย้อนหลังได้ */
+  var LX = window.LawExam, MOCK_KEY = 'tanot:law:mock';
+  var mock = { view: '', sig: '', ticker: null, saveT: null, pend: null }; // view = id ครั้งที่เปิดดูผล · pend = {id, key, text} รอบันทึก
+  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, [])); }
+  function mockById(id) { return mockRows().filter(function (a) { return a.id === id; })[0] || null; }
+  function mockActive(sid) { return mockRows().filter(function (a) { return a.sid === sid && a.doneAt == null; })[0] || null; }
+  // fn(แถวสดที่ clean แล้ว) → แถวใหม่ | null = ลบแถว (แถวอื่นไม่แตะ)
+  function mockPatch(id, fn) {
+    TanotData.update(MOCK_KEY, function (list) {
+      return (Array.isArray(list) ? list : []).map(function (r) {
+        if (!r || r.id !== id) return r;
+        var c = LX.clean(r), n = c && fn(c);
+        return n === null && c ? null : c ? Object.assign({}, r, n) : r; // ฟิลด์ที่รุ่นนี้ไม่รู้จักอยู่ครบ
+      }).filter(function (r) { return r !== null; });
+    });
+  }
+  function mockFlush() {
+    clearTimeout(mock.saveT); mock.saveT = null;
+    var p = mock.pend; mock.pend = null;
+    if (p) mockPatch(p.id, function (a) {
+      if (a.doneAt != null) return a; // ส่งไปแล้วจากอีกแท็บ/เครื่อง
+      if (p.text) a.ans[p.key] = p.text; else delete a.ans[p.key];
+      return a;
+    });
+  }
+  function mockFinish(id) {
+    mockFlush();
+    var was = mockById(id);
+    if (!was || was.doneAt != null) return;
+    mockPatch(id, function (a) { return LX.finish(a, Date.now()); });
+    logActivity('mockexam');
+  }
+  // ชุดที่หมดเวลาระหว่างปิดหน้า/อยู่หน้าอื่น = ปิดรอบ (คำตอบอยู่ครบ)
+  function mockSettle() {
+    mockRows().forEach(function (a) {
+      if (!LX.expired(a, Date.now())) return;
+      mock.view = a.id; // เปิดแท็บข้อสอบของวิชา = เห็นผลของชุดนี้เลย
+      mockFinish(a.id);
+      a = mockById(a.id);
+      if (a && window.tanotToast) tanotToast(a.title + ': ' + T('mxTimeout', { a: a.q.length - LX.unanswered(a), n: a.q.length }));
+    });
+  }
+  function mockExamKey(item) { return 'e|' + LCALC.hash53(item.q); }
+  // คีย์โจทย์ → {facts?, q, a, points?} จากเนื้อหาวิชาที่โหลดอยู่ (ไม่มีแล้ว = null)
+  function mockItem(sid, key) {
+    var p = key.split('|');
+    if (p[0] === 'e') return (EXAM_QUESTIONS[sid] || []).filter(function (x) { return mockExamKey(x) === key; })[0] || null;
+    var w = (WRITE_TASKS[sid] || []).filter(function (x) { return x.id === p[1]; })[0], t = w && w.tasks[+p[2]];
+    return t ? { facts: w.title + '\n\n' + w.facts, q: t.title, a: t.answer, points: t.points } : null;
+  }
+  // ชุดที่เลือกได้: ข้อสอบ · สอบเขียนทั้งกลุ่ม (กลุ่มที่มี ≥ 2 โจทย์) · สอบเขียนทีละโจทย์ (ทุกข้อในโจทย์)
+  function mockSets(sid) {
+    var ex = EXAM_QUESTIONS[sid] || [], ws = WRITE_TASKS[sid] || [], out = [], groups = {};
+    var keys = function (w) { return w.tasks.map(function (t, i) { return 'w|' + w.id + '|' + i; }); };
+    if (ex.length) out.push({ v: 'e', label: T('mxExam', { n: ex.length }), title: T('sampleExam'), q: ex.map(mockExamKey).filter(function (k, i, a) { return a.indexOf(k) === i; }) });
+    ws.forEach(function (w) { (groups[w.group || ''] = groups[w.group || ''] || []).push(w); });
+    Object.keys(groups).forEach(function (g) {
+      if (!g || groups[g].length < 2) return;
+      var q = groups[g].reduce(function (a, w) { return a.concat(keys(w)); }, []);
+      out.push({ v: 'g|' + g, label: T('mxAllOf', { g: g, n: q.length }), title: g, q: q });
+    });
+    ws.forEach(function (w) { out.push({ v: 'w|' + w.id, label: w.title, title: w.title, q: keys(w) }); });
+    return out;
+  }
+  function mockSetupSync() {
+    var v = $('clMockSel').value, m = lawUi().mockMin || {}, exam = v === 'e';
+    $('clMockCountF').hidden = !exam;
+    $('clMockMin').value = LX.minutes(exam ? m.e : m.w, exam ? 240 : 60);
+  }
+  function mockStop() { clearInterval(mock.ticker); mock.ticker = null; }
+  function mockTick() {
+    var a = mock.run, el = $('clMockTimer');
+    if (!a || !el) { mockStop(); return; }
+    var now = Date.now(), l = LX.left(a, now);
+    if (l <= 0) { renderMockCard(currentSubjectFilter); return; } // mockSettle ปิดรอบ
+    el.textContent = LX.clock(l, true);
+    el.classList.toggle('warn', l <= 10 * 60000 && l <= a.limit / 4);
+  }
+  function mockSig(a) { return a ? [a.id, a.idx, a.used, a.runAt, a.doneAt].join('/') : ''; }
   function renderMockCard(subject) {
     var card = $('clMockCard');
-    if (!card) return;
-    var list = subject && EXAM_QUESTIONS[subject.id];
-    if (!subject || !list || !list.length) { card.style.display = 'none'; return; }
-    card.style.display = '';
-    $('clMockSetup').style.display = '';
-    $('clMockArea').innerHTML = '';
+    mockFlush(); mockStop(); mock.run = null;
+    $('viewNotes').removeAttribute('data-mock');
+    if (!subject) { card.style.display = 'none'; return; }
+    mockSettle();
+    var sid = subject.id, a = mockActive(sid), done = mockRows().filter(function (r) { return r.sid === sid && r.doneAt != null; });
+    var view = !a && done.filter(function (r) { return r.id === mock.view; })[0], sets = mockSets(sid);
+    mock.sig = mockSig(a);
+    card.style.display = a || sets.length || done.length ? '' : 'none';
+    $('clMockSetup').hidden = !!a || !!view || !sets.length;
+    $('clMockArea').innerHTML = a ? mockRunHtml(a) : view ? mockResultHtml(view) : '';
+    $('clMockHist').innerHTML = a || view || !done.length ? '' : mockHistHtml(done);
+    if (a) {
+      $('viewNotes').setAttribute('data-mock', '1');
+      if (a.runAt != null) { mock.run = a; mockTick(); if (mock.run) mock.ticker = setInterval(mockTick, 1000); }
+      return;
+    }
+    var was = $('clMockSel').value;
+    $('clMockSel').innerHTML = sets.map(function (s) { return '<option value="' + esc(s.v) + '"' + (s.v === was ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('');
+    if (sets.length) { $('clMockCount').max = sets[0].q.length; mockSetupSync(); }
   }
-  function abortMockExam() {
-    if (mockState && mockState.timerId) clearInterval(mockState.timerId);
-    mockState = null;
-    var area = $('clMockArea'), setup = $('clMockSetup');
-    if (area) area.innerHTML = '';
-    if (setup) setup.style.display = '';
+  function mockQHtml(sid, key) {
+    var it = mockItem(sid, key);
+    if (!it) return '<p class="mini">' + esc(T(courseState[sid] === 'ok' ? 'mxGone' : 'lcLoading')) + '</p>';
+    return it.facts != null
+      ? '<div class="wr-facts" data-i18n-skip>' + esc(it.facts) + '</div><h3><span data-i18n-skip>' + esc(it.q) + '</span>' + (it.points ? ' <span class="badge">' + esc(T('writePts', { n: it.points })) + '</span>' : '') + '</h3>'
+      : '<div class="mock-q" data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + it.q) + '</div>';
+  }
+  function mockRunHtml(a) {
+    var btn = function (act, key, cls, id) { return '<button class="btn' + (cls || '') + '" type="button" data-mx="' + act + '"' + (id ? ' id="' + id + '"' : '') + '>' + esc(T(key)) + '</button>'; };
+    if (a.runAt == null) {
+      return '<p role="status">' + esc(T('mxPaused', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</p><div class="mock-act">' +
+        btn('resume', 'mxGo', ' primary', 'clMockResume') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+    }
+    var last = a.idx === a.q.length - 1, key = a.q[a.idx];
+    return '<div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
+      '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' +
+      mockQHtml(a.sid, key) +
+      '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>' +
+      '<div class="mock-act">' + (a.idx ? btn('prev', 'mxPrev', '', 'clMockPrev') : '') + (last ? '' : btn('next', 'mockNext', ' primary', 'clMockNext')) +
+      btn('submit', 'mxSubmit', last ? ' primary' : '', 'clMockFinish') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+  }
+  function mockResultHtml(a) {
+    var n = a.q.length, v = { a: n - LX.unanswered(a), n: n, t: LX.clock(a.used) };
+    return '<div class="callout ' + (a.end === 'timeout' ? 'warn' : 'ok') + '" role="status">' + esc(T(a.end === 'timeout' ? 'mxTimeout' : 'mxDone', v)) + '</div>' +
+      a.q.map(function (key, i) {
+        var it = mockItem(a.sid, key), q = it ? it.q : '';
+        return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span></span></summary>' +
+          '<div class="disclosure-body">' + mockQHtml(a.sid, key) + '<div class="sub-head">' + esc(T('mxMine')) + '</div>' +
+          (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
+          (it ? '<details class="disclosure"><summary>' + esc(T('seeAnswer')) + '</summary><div class="disclosure-body ' + (it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + (it.facts != null ? esc(it.a) : mdToHtml(it.a)) + '</div></details>' : '') +
+          '</div></details>';
+      }).join('') + '<div class="mock-act"><button class="btn" type="button" data-mx="again" id="clMockAgain">' + esc(T('mockAgain')) + '</button></div>';
+  }
+  function mockHistHtml(rows) {
+    return '<details class="disclosure"><summary>' + esc(T('mxHist', { n: rows.length })) + '</summary><div class="disclosure-body"><div class="list plain">' + rows.map(function (a) {
+      var name = a.title + ' · ' + OME_I18N.date(new Date(a.at));
+      return '<div class="list-row"><div class="grow"><div class="title" data-i18n-skip title="' + esc(a.title) + '">' + esc(a.title) + '</div><div class="meta">' + esc(OME_I18N.date(new Date(a.at)) + ' · ' + (a.q.length - LX.unanswered(a)) + '/' + a.q.length + ' · ' + LX.clock(a.used)) + '</div></div>' +
+        '<div class="end"><button class="btn sm" type="button" data-mx="view" data-id="' + esc(a.id) + '">' + esc(T('mxView')) + '</button>' +
+        '<button class="btn ghost icon sm" type="button" data-mx="del" data-id="' + esc(a.id) + '" aria-label="' + esc(T('mxDel', { t: name })) + '">' + icon('trash-2') + '</button></div></div>';
+    }).join('') + '</div></div></details>';
   }
   function startMockExam(subject) {
-    var list = EXAM_QUESTIONS[subject.id] || [];
-    if (!list.length) return;
-    var wanted = Math.max(1, Math.min(parseInt($('clMockCount').value, 10) || 5, list.length));
-    mockState = { list: list, idxs: shuffleIndexes(list.length).slice(0, wanted), idx: 0, startTs: Date.now(), timerId: null };
-    $('clMockSetup').style.display = 'none';
-    renderMockQuestion();
-    mockState.timerId = setInterval(function () {
-      var el = $('clMockTimer');
-      if (!el) { if (mockState) clearInterval(mockState.timerId); return; }
-      el.textContent = fmtMmSs(Date.now() - mockState.startTs);
-    }, 1000);
+    var set = mockSets(subject.id).filter(function (s) { return s.v === $('clMockSel').value; })[0];
+    if (!set || mockActive(subject.id)) { renderMockCard(subject); return; }
+    var q = set.q, exam = set.v === 'e', min = LX.minutes($('clMockMin').value, exam ? 240 : 60), ui = Object.assign({}, lawUi().mockMin);
+    if (exam) q = shuffleIndexes(q.length).slice(0, Math.max(1, Math.min(parseInt($('clMockCount').value, 10) || 10, q.length))).map(function (i) { return set.q[i]; });
+    ui[exam ? 'e' : 'w'] = min;
+    saveLawUi({ mockMin: ui });
+    var a = LX.begin({ sid: subject.id, title: set.title, q: q, minutes: min, rnd: Math.random().toString(36).slice(2, 8) || '0' }, Date.now());
+    TanotData.update(MOCK_KEY, function (list) { return (Array.isArray(list) ? list : []).concat([a]); });
+    mock.view = '';
+    renderMockCard(subject);
   }
-  function renderMockQuestion() {
-    var area = $('clMockArea');
-    var item = mockState.list[mockState.idxs[mockState.idx]];
-    var isLast = mockState.idx === mockState.idxs.length - 1;
-    area.innerHTML =
-      '<div class="mock-hd"><span class="mock-timer" id="clMockTimer">00:00</span>' +
-      '<span class="mock-progress">' + esc(T('mockQ', { i: mockState.idx + 1, n: mockState.idxs.length })) + '</span></div>' +
-      '<div class="mock-q" data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
-      '<div class="frow" style="margin-top:12px">' +
-      (isLast
-        ? '<button class="btn primary sm" id="clMockFinish" type="button">' + esc(T('mockFinish')) + '</button>'
-        : '<button class="btn primary sm" id="clMockNext" type="button">' + esc(T('mockNext')) + '</button>') +
-      '<button class="btn sm" id="clMockAbort" type="button">' + esc(T('cancel')) + '</button></div>';
-    if (isLast) { $('clMockFinish').addEventListener('click', finishMockExam); }
-    else { $('clMockNext').addEventListener('click', function () { mockState.idx++; renderMockQuestion(); }); }
-    $('clMockAbort').addEventListener('click', abortMockExam);
+  function mockAct(act, id) {
+    var s = currentSubjectFilter, a = s && mockActive(s.id), now = Date.now();
+    mockFlush();
+    var patch = function (fn) { if (a) mockPatch(a.id, fn); renderMockCard(s); };
+    if (act === 'view') { mock.view = id; renderMockCard(s); }
+    else if (act === 'again') { mock.view = ''; renderMockCard(s); }
+    else if (act === 'del') {
+      var row = mockById(id);
+      if (row) tanotConfirmDelete(row.title + ' · ' + OME_I18N.date(new Date(row.at))).then(function (ok) {
+        if (ok) { mockPatch(id, function () { return null; }); renderMockCard(currentSubjectFilter); }
+      });
+    }
+    else if (!a) renderMockCard(s);
+    else if (act === 'pause') patch(function (r) { return LX.expired(r, now) ? r : LX.pause(r, now); }); // หมดเวลาพอดี = mockSettle ปิดรอบ
+    else if (act === 'resume') patch(function (r) { return LX.resume(r, now); });
+    else if (act === 'prev' || act === 'next') {
+      patch(function (r) { r.idx = Math.max(0, Math.min(r.q.length - 1, r.idx + (act === 'next' ? 1 : -1))); return r; });
+      if ($('clMockCard').getBoundingClientRect().top < 0) $('clMockCard').scrollIntoView();
+    }
+    else if (act === 'drop') tanotConfirm(T('mxDrop'), { danger: true, okLabel: T('mxDropOk') }).then(function (ok) {
+      if (!ok) return;
+      mock.pend = null;
+      mockPatch(a.id, function (r) { return r.doneAt == null ? null : r; });
+      renderMockCard(currentSubjectFilter);
+    });
+    else if (act === 'submit') {
+      a = mockById(a.id);
+      var n = LX.unanswered(a), go = function () { mock.view = a.id; mockFinish(a.id); renderMockCard(currentSubjectFilter); };
+      if (!n) go(); else tanotConfirm(T('mxUnans', { n: n }), { okLabel: T('mxSubmit') }).then(function (ok) { if (ok) go(); });
+    }
   }
-  function finishMockExam() {
-    var elapsedMs = Date.now() - mockState.startTs;
-    if (mockState.timerId) clearInterval(mockState.timerId);
-    var idxs = mockState.idxs, list = mockState.list;
-    var reviewHtml = idxs.map(function (qi, n) {
-      var item = list[qi];
-      return '<details class="lesson disclosure"><summary>' + esc(T('qNo', { n: n + 1 })) + '<span data-i18n-skip>' +
-        esc(item.q.length > 60 ? item.q.slice(0, 60) + '…' : item.q) + '</span></summary>' +
-        '<div class="disclosure-body"><div data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
-        '<details class="disclosure" style="margin-top:8px"><summary>' + esc(T('seeAnswer')) + '</summary><div class="disclosure-body prose" data-i18n-skip>' +
-        mdToHtml(item.a) + '</div></details></div></details>';
-    }).join('');
-    $('clMockArea').innerHTML =
-      '<div class="callout ok">' + esc(T('mockDone', { n: idxs.length, t: fmtMmSs(elapsedMs) })) + '</div>' +
-      reviewHtml +
-      '<div class="frow" style="margin-top:14px"><button class="btn sm" id="clMockAgain" type="button">' + esc(T('mockAgain')) + '</button></div>';
-    logActivity('mockexam');
-    mockState = null;
-    $('clMockAgain').addEventListener('click', function () { $('clMockArea').innerHTML = ''; $('clMockSetup').style.display = ''; });
+  function bindMock() {
+    $('clMockSel').addEventListener('change', mockSetupSync);
+    $('clMockStart').addEventListener('click', function () { if (currentSubjectFilter) startMockExam(currentSubjectFilter); });
+    $('clMockCard').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-mx]');
+      if (b) mockAct(b.getAttribute('data-mx'), b.getAttribute('data-id'));
+    });
+    $('clMockArea').addEventListener('input', function (e) {
+      if (e.target.id !== 'clMockAns') return;
+      mock.pend = { id: e.target.getAttribute('data-id'), key: e.target.getAttribute('data-key'), text: e.target.value };
+      clearTimeout(mock.saveT);
+      mock.saveT = setTimeout(mockFlush, 400);
+    });
+    window.addEventListener('pagehide', mockFlush);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') mockFlush();
+      else if (mock.run) mockTick();
+      else if (route.view === 'home') renderHome(); // เปิดค้างข้ามวัน = วันที่เหลือ/แผนของวันนี้
+    });
+    // อีกแท็บ/เครื่องหยุดพัก ส่ง หรือเปลี่ยนข้อ = วาดใหม่ (คำตอบอย่างเดียวเปลี่ยน = ไม่แตะช่องที่กำลังพิมพ์)
+    TanotData.onChange(function (keys) {
+      if (keys.length && keys.indexOf(MOCK_KEY) < 0) return;
+      var s = currentSubjectFilter;
+      if (s && route.view === 'notes' && mockSig(mockActive(s.id)) !== mock.sig) renderMockCard(s);
+    });
   }
 
   /* ══════════════════ ฝึกสอบเขียน — ร่างคำฟ้อง/คำร้อง/หนังสือ จากชุดวิชาใน R2 (write) ══════════════════
@@ -1650,13 +1860,7 @@
   function saveExamDates(d) {
     try { localStorage.setItem(EXAM_KEY, JSON.stringify(d)); } catch (e) {}
   }
-  function daysUntil(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(dateStr + 'T00:00:00');
-    if (isNaN(d.getTime())) return null;
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    return Math.round((d - today) / DAY_MS);
-  }
+  function daysUntil(dateStr) { return window.LawExam.daysLeft(dateStr, Date.now()); }
   function renderExams() {
     var dates = loadExamDates();
     var wrap = $('bpExamList');
@@ -4500,6 +4704,7 @@
   function subjBase(s) { return (isCourse(s) ? 'course-' : 'subject-') + s.id; }
   function hasExam(s) {
     var id = s.id;
+    if (mockActive(id)) return true; // ทำข้อสอบค้างอยู่ — กลับมาทำต่อได้แม้เนื้อหายังโหลดไม่เสร็จ/ออฟไลน์
     return courseState[id] === 'ok' && !!((EXAM_QUESTIONS[id] || []).length || (DRILL_QUESTIONS[id] || []).length || (WRITE_TASKS[id] || []).length);
   }
   // ชุดวิชาที่โหลดแล้วไม่มีหัวข้อบทเรียน (ว่าความ) = ไม่มีแท็บบทเรียน เปิดที่แท็บแรกที่มี (ข้อสอบ)
@@ -4598,10 +4803,71 @@
     if (window.LearnCore && LearnCore.dueCounts) return LearnCore.dueCounts(loadNotes(), now).law;
     return loadNotes().filter(function (n) { return n.dueAt <= now; }).length;
   }
-  function renderHome() {
-    var due = lawDueToday();
-    $('clDue').innerHTML = '<span>' + esc(due ? T('dueToday', { n: OME_I18N.number(due) }) : T('dueNone')) + '</span>' +
+  /* ── หน้าแรก: นับถอยหลัง + วันนี้ทำอะไร (law-exam-calc.js) ── */
+  var EXAM_ALWAYS = ['lawyer', 'neti2']; // สองสนามที่เตรียมสอบ — แสดงแม้ยังไม่ตั้งวัน (วันสอบมาจากที่ผู้ใช้กรอกเท่านั้น)
+  function renderCountdown() {
+    var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
+    $('clExamRows').innerHTML = rows.map(function (r) {
+      var d = r.days == null ? T('noExamDate') : r.days > 0 ? T('inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
+      return '<div class="list-row' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><div class="grow"><div class="title">' + esc(T('exn_' + r.key)) + '</div>' +
+        (r.date ? '<div class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</div>' : '') + '</div><div class="end"><span class="d">' + esc(d) + '</span></div></div>';
+    }).join('');
+    return near ? near.days : null;
+  }
+  function readingRows() {
+    var P = readPos(), readAll = TanotData.read(LESSON_READ_KEY, {}) || {};
+    return COURSE_SUBJECTS.map(function (s) {
+      var e = LESSON_CONTENT[s.id], pl = lsNewer(s), p = pl || P[s.id];
+      if (!p) return null;
+      if (pl) return { sid: s.id, label: p.label || p.part, at: p.at, left: null };
+      if (!e || !e.parts || !e.parts.some(function (x) { return x.title === p.part; })) return null;
+      var rm = readAll[s.id] || {};
+      return { sid: s.id, label: p.label || p.part, at: p.at, left: e.parts.filter(function (x) { return !rm[x.title]; }).length };
+    }).filter(Boolean);
+  }
+  function renderPlan(days) {
+    var now = Date.now(), day0 = LX.dayStart(now), all = TanotData.read(LAW_CARDS_KEY, []);
+    var imp = LX.mergeImp(TanotData.read(IMP_KEY, {}));
+    Object.keys(imp).forEach(function (k) { if (!codeInfo(k.split(':')[0])) delete imp[k]; }); // ไม่มีชุดตัวบท = เปิดไม่ได้
+    var rows = LX.plan({ now: now, days: days, due: lawDueToday(),
+      reviewedToday: loadNotes().concat(Array.isArray(all) ? all : []).filter(function (c) { return c && c.lastReview >= day0; }).length,
+      cards: readStCards(), stars: readStars(), imp: imp, newPerDay: LCALC.cleanTrack(TanotData.read('tanot:law:track', {})).newPerDay, reading: readingRows() });
+    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0], due = lawDueToday();
+    $('clDue').innerHTML = '<span>' + esc(!due ? T('dueNone') : !rv || rv.n === due ? T('dueToday', { n: N(due) }) : T('planDue', { n: N(rv.n), t: N(due) })) + '</span>' +
       (due ? '<a class="btn sm" href="review.html#law">' + esc(T('reviewGo')) + '</a>' : '');
+    $('clPlan').innerHTML = rows.map(function (r) {
+      if (r.t === 'review') return '';
+      if (r.t === 'read') {
+        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title">' + esc(T('planRead', { s: '' })) + '<span data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</span></div>' +
+          '<div class="meta one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</div>' + (r.n ? '<div class="meta">' + esc(T('planParts', { n: N(r.n), t: N(r.total) })) + '</div>' : '') + '</div>' +
+          '<div class="end"><button type="button" class="btn sm" data-cont="' + esc(r.sid) + '">' + esc(T('readCont')) + '</button></div></div>';
+      }
+      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</div>' +
+        '<div class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</div><div class="refs">' + r.refs.map(function (k) {
+          var p = k.split(':');
+          return '<button type="button" class="chip" data-ref="' + esc(k) + '" data-i18n-skip>' + esc(LCALC.secLabel(p[0], p[1])) + '</button>';
+        }).join('') + '</div></div></div>';
+    }).join('');
+  }
+  function renderMockRows() {
+    mockSettle();
+    $('clMockRows').innerHTML = mockRows().filter(function (a) { return a.doneAt == null && courseSubjectById(a.sid); }).map(function (a) {
+      return '<div class="list-row"><div class="grow"><div class="title">' + esc(T('mxRun', { t: '' })) + '<span data-i18n-skip>' + esc(a.title) + '</span></div>' +
+        '<div class="meta">' + esc(T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</div></div>' +
+        '<div class="end"><a class="btn sm" href="#course-' + esc(a.sid) + '/exam">' + esc(T('mxGo')) + '</a></div></div>';
+    }).join('');
+  }
+  // มาตราจากแผนวันนี้ → แท็บตัวบทของวิชาที่มีชุดนั้น (ชุดหลักของวิชาก่อน)
+  function planGoto(ref) {
+    var p = ref.split(':'), has = COURSE_SUBJECTS.filter(function (s) { return (SUBJ_PACKS[s.id] || []).indexOf(p[0]) >= 0; });
+    var s = has.filter(function (x) { return SUBJ_PACKS[x.id][0] === p[0]; })[0] || has[0] || COURSE_SUBJECTS[0];
+    st.go = { code: p[0], n: p[1] };
+    location.hash = '#' + subjBase(s) + '/statutes';
+  }
+  function renderHome() {
+    var days = renderCountdown();
+    renderMockRows();
+    renderPlan(days);
     var P = readPos(), newest = '', newestAt = -1, readAll = TanotData.read(LESSON_READ_KEY, {}) || {}; // อ่านอย่างเดียว ไม่ถือคีย์
     COURSE_SUBJECTS.forEach(function (s) {
       [P[s.id], P['ls:' + subjLsName(s)]].forEach(function (p) { if (p && p.at > newestAt) { newestAt = p.at; newest = s.id; } });
@@ -4678,7 +4944,6 @@
       ensureCourse(subject);
       renderLessonContent(subject);
       renderExamQuestions(subject);
-      abortMockExam();
       renderMockCard(subject);
       stopDrill();
       renderDrillCard(subject);
@@ -4718,7 +4983,6 @@
     $('bpNoteCancelEdit').addEventListener('click', cancelEditNote);
     $('bpAutoFlash').addEventListener('click', function () { autoFlashFromHighlights(currentSubjectFilter); });
     $('bpReviewBtn').addEventListener('click', startReview);
-    $('clMockStart').addEventListener('click', function () { if (currentSubjectFilter) startMockExam(currentSubjectFilter); });
     $('clExportPdf').addEventListener('click', function () { if (currentSubjectFilter) exportSubjectPdf(currentSubjectFilter); });
     $('clDrillStart').addEventListener('click', function () { if (currentSubjectFilter) startDrill(currentSubjectFilter); });
     var refSearchTimer = null;
@@ -4735,6 +4999,16 @@
       var v = b.getAttribute('data-scst').split('|');
       stGoto(v[0], v[1]);
     });
+    $('clPlan').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cont],[data-ref]');
+      if (!b) return;
+      if (b.hasAttribute('data-ref')) planGoto(b.getAttribute('data-ref'));
+      else contRead(courseSubjectById(b.getAttribute('data-cont')));
+    });
+    $('clExamSet').addEventListener('click', function () {
+      location.hash = '#settings';
+      setTimeout(function () { $('bpExamList').closest('.card').scrollIntoView(); }, 0); // หลัง hashchange วาดหน้าตั้งค่า
+    });
     $('clSubjGrid').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-cont]');
       if (b) contRead(courseSubjectById(b.getAttribute('data-cont')));
@@ -4743,7 +5017,7 @@
     // ตำแหน่งอ่านค้าง/อ่านแล้ว/การ์ดจากเครื่องอื่น → วาดหน้าวิชาของฉันใหม่
     if (TanotData.onChange) TanotData.onChange(function (keys) {
       if (route.view !== 'home') return;
-      if (!keys.length || keys.some(function (k) { return k === POS_KEY || k === LESSON_READ_KEY || k === LAW_CARDS_KEY; })) renderHome();
+      if (!keys.length || keys.some(function (k) { return k === POS_KEY || k === LESSON_READ_KEY || k === LAW_CARDS_KEY || k === EXAM_KEY || k === MOCK_KEY || k === STARS_KEY || k === 'tanot:law:track'; })) renderHome();
     });
     $('clRefSearch').addEventListener('input', function () {
       var val = this.value;
@@ -4762,6 +5036,7 @@
     bindDocs();
     bindLessons();
     bindWrite();
+    bindMock();
 
     document.title = T('pageTitle');
     OME_LANG.onChange(function () {
@@ -4770,7 +5045,7 @@
       if (localStorage.getItem(CAREER_KEY)) renderCareerResult(readCareer());
       renderLessonContent(currentSubjectFilter);
       renderExamQuestions(currentSubjectFilter);
-      if (mockState && mockState.list) renderMockQuestion();
+      renderMockCard(currentSubjectFilter);
       if (drillState) renderDrillQuestion();
       renderWriteCard(currentSubjectFilter);
       renderNoteList();
