@@ -151,3 +151,15 @@ test('แผงร้านเป็นแผ่นเต็มจอ ซื้�
   expect([win.x, win.y, win.width, win.height]).toEqual([0, 0, 844, 390]);
   expect(errors).toEqual([]);
 });
+
+test('เริ่มเกมตอนถือแนวตั้ง แล้วหมุนเป็นแนวนอน = เล่นได้', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rpg.html?debug=1');
+  await page.locator('#rpg-name').fill('ทดสอบ');
+  await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).tap();
+  await expect(page.locator('#rpg-rotate')).toBeVisible({ timeout: 45000 });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator('#rpg-rotate')).toBeHidden();
+  await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  await expect(page.locator('#t-atk')).toBeVisible();
+});
