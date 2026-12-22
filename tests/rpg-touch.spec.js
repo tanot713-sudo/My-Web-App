@@ -187,3 +187,44 @@ test('เริ่มเกมตอนถือแนวตั้ง แล้�
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   await expect(page.locator('#t-atk')).toBeVisible();
 });
+
+test('ของนอกจอถูกถอดจาก display list แล้วกลับมาครบเมื่อเดินกลับ', async ({ page }) => {
+  const errors = await play(page);
+  // ของในโลกที่อยู่บนจอตอนนี้ (ภาพนิ่ง) + จำนวนของที่ถูกถอด/หลงเหลือ
+  const look = () => page.evaluate(() => {
+    const d = /** @type {any} */ (window).__rpgDebug, s = d.scene(), v = s.cameras.main.worldView;
+    const inView = (o) => o.scrollFactorX === 1 && o.x > v.x && o.x < v.right && o.y > v.y && o.y < v.bottom;
+    const l = s.children.list;
+    return {
+      images: l.filter((o) => o.type === 'Image' && inView(o)).map((o) => `${o.texture.key}@${Math.round(o.x)},${Math.round(o.y)}`),
+      lost: d.parked().filter((o) => o.scene && inView(o)).length,
+      parked: d.parked().length,
+      unsorted: l.filter((o, i) => i && l[i - 1].depth > o.depth).length,
+    };
+  });
+  // กล้องตามทันทีในเทสต์นี้ แล้วรอเป็นจำนวนเฟรม (ไม่ใช่เวลา) — ผลไม่ขึ้นกับความเร็วเครื่อง
+  await page.evaluate(() => { /** @type {any} */ (window).__rpgDebug.scene().cameras.main.setLerp(1, 1); });
+  const settle = async () => {
+    await expect.poll(() => page.evaluate(async () => {
+      const v = /** @type {any} */ (window).__rpgDebug.scene().cameras.main.worldView, at = () => [Math.round(v.centerX), Math.round(v.centerY)].join();
+      const frames = async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); };
+      await frames(5);
+      const a = at();
+      await frames(10); // เกิน 8 เฟรม = cullWorld ทำงานอย่างน้อยหนึ่งรอบ
+      return at() === a;
+    }), SLOW).toBe(true);
+    return look();
+  };
+  const before = await settle();
+  const [x, y] = await me(page);
+  expect(before.parked).toBeGreaterThan(1000);
+  await page.evaluate(([px, py]) => /** @type {any} */ (window).__rpgDebug.warp(px + 30, py + 30), [x, y]);
+  const away = await settle();
+  expect(away.lost).toBe(0);
+  await page.evaluate(([px, py]) => /** @type {any} */ (window).__rpgDebug.warp(px, py), [x, y]);
+  const after = await settle();
+  expect(after.lost).toBe(0);
+  expect(after.unsorted).toBe(0);
+  expect(after.images).toEqual(before.images); // ครบและลำดับชั้นเดิม
+  expect(errors).toEqual([]);
+});

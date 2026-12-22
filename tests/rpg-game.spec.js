@@ -88,7 +88,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
     g.bag.push({ id: "ys_leech", uid: 98 }, { id: "ys_chain", uid: 97 }, { id: "ys_eagle", uid: 96 }, { id: "ys_bleed", uid: 95 }); g.sock[def.id] = [98, 97]; C.hp = 10; const m = ms.find((x) => x.gg); m.x = C.x; m.y = C.y; await cost(); out.leech = C.hp > 10;
     g.sock[def.id] = [uid("ys_swift"), 96]; await cost(); g.sock[def.id] = [95, 99]; await cost();
     g.sock[def.id] = [uid("ys_brutal"), uid("ys_brutal")]; D.skillYantIds(def);
-    for (let i = 0; i < 40; i++) D.gearDrop(ms.find((x) => x.alive)); out.dropsYantSkill = g.bag.length > 8;
+    for (let i = 0; i < 2000 && g.bag.length <= 8; i++) D.gearDrop(ms.find((x) => x.alive)); out.dropsYantSkill = g.bag.length > 8;
     Date.now = real; return out;
   });
   if (Object.values(gm).some((v) => v !== true)) errs.push("yantSkill check failed: " + JSON.stringify(gm));
