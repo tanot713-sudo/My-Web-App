@@ -5418,12 +5418,16 @@
     // กลุ่มตามสนามสอบ เรียงเหมือนกล่องนับถอยหลัง (ใกล้สุดก่อน) · วิชาที่ไม่มี exam = กลุ่มท้าย
     var groups = exams.map(function (r) { return { t: T('exn_' + r.key), s: COURSE_SUBJECTS.filter(function (s) { return s.exam === r.key; }) }; });
     groups.push({ t: T('grpOther'), s: COURSE_SUBJECTS.filter(function (s) { return !exams.some(function (r) { return r.key === s.exam; }); }) });
-    $('clSubjGrid').innerHTML = groups.filter(function (g) { return g.s.length; }).map(function (g) {
+    // ทุกวิชาไม่มีเนื้อหาด้วยเหตุเดียวกัน (ยังไม่เข้าสู่ระบบ/กำลังโหลด) = บอกครั้งเดียวบนสุด
+    var stOf = function (s) { return courseState[s.id] || 'loading'; }, st0 = stOf(COURSE_SUBJECTS[0]);
+    var same = st0 !== 'ok' && COURSE_SUBJECTS.every(function (s) { return stOf(s) === st0 && !LESSON_CONTENT[s.id]; });
+    var stTxt = function (v) { return '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[v] || 'lcLoading')) + '</p>'; };
+    $('clSubjGrid').innerHTML = (same ? stTxt(st0) : '') + groups.filter(function (g) { return g.s.length; }).map(function (g) {
       return '<section class="cl-grp"><h2>' + esc(g.t) + '</h2><div class="list plain">' + g.s.map(subjRow).join('') + '</div></section>';
     }).join('');
     // ทั้งแถว = ลิงก์เข้าวิชา (a::after คลุมแถว) · ปุ่มอ่านต่อลอยเหนือลิงก์
     function subjRow(s) {
-      var e = LESSON_CONTENT[s.id], stt = courseState[s.id] || 'loading', body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
+      var e = LESSON_CONTENT[s.id], stt = stOf(s), body = '', pl = lsNewer(s), last = pl || P[s.id], started = !!last;
       var hasParts = !!(e && e.parts && e.parts.length);
       // ตำแหน่งที่ซิงก์ชี้หัวข้อที่ไม่มีแล้ว (เนื้อหาเปลี่ยนชุด) = ไม่นับเป็นอ่านค้าง (เหมือน crsLast)
       if (hasParts && last && last === P[s.id] && !e.parts.some(function (p) { return p.title === last.part; })) { last = null; started = false; }
@@ -5434,8 +5438,8 @@
         if (n) started = true;
         body = '<div class="meter-row">' + lt + '<div class="meter" role="progressbar" aria-label="' + esc(s.label + ' ' + pct + '%') + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
           '<span class="v">' + n + '/' + e.parts.length + ' · ' + pct + '%</span></div>';
-      } else if (stt !== 'ok') {
-        body = '<p class="meta" role="status">' + esc(T({ off: 'lcOff', none: 'lcNone', error: 'lcError' }[stt] || 'lcLoading')) + '</p>';
+      } else if (stt !== 'ok' && !same) {
+        body = stTxt(stt);
       }
       if (lt && !hasParts) body += '<div class="meter-row">' + lt + '</div>';
       var go = T(started ? 'readCont' : 'readStart');

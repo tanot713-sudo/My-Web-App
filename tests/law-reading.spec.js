@@ -228,3 +228,10 @@ test('แถววิชา: คีย์บอร์ด Tab → Enter เปิ
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#course-vipaeng$/);
 });
+
+test('สถานะเนื้อหาที่เหมือนกันทุกวิชา (ยังไม่เข้าสู่ระบบ) บอกครั้งเดียว · ทุกแถวยังเปิดวิชาได้', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/classroom-law.html');
+  await expect(page.locator('#clSubjGrid [role="status"]')).toHaveCount(1);
+  await expect(page.locator('.cl-subj .title a')).toHaveCount(9);
+});
