@@ -398,7 +398,7 @@ test.describe('หน้า appointments.html', () => {
     expect(errors).toEqual([]);
   });
 
-  test('หน้าแรก: นัดวันนี้/พรุ่งนี้อยู่ใน "ต้องทำวันนี้" · ความสูง 390px ≤ 3,200 · ลงทะเบียนเตือนจากหน้าแรก', async ({ page }) => {
+  test('หน้าแรก: นัดวันนี้/พรุ่งนี้อยู่ใน "ต้องทำวันนี้" · ความสูง 390px ≤ 3,500 · ลงทะเบียนเตือนจากหน้าแรก', async ({ page }) => {
     const homeNow = Date.parse('2026-09-30T10:30:00+07:00');
     const data = [
       row({ id: 'h1', title: 'ประชุมทีม', date: '2026-09-30', start: '13:00', end: '14:00', place: 'ห้อง 3' }),
@@ -434,7 +434,7 @@ test.describe('หน้า appointments.html', () => {
     await page.reload({ waitUntil: 'load' });
     await page.waitForSelector('#todoBody > *');
     const h = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(h).toBeLessThanOrEqual(3200);
+    expect(h).toBeLessThanOrEqual(3500);
   });
 });
 

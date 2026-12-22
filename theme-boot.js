@@ -1,7 +1,7 @@
 /* theme-boot.js — ตั้งธีมก่อนวาดจอ (โหลดใน <head> แบบไม่ defer ก่อน theme.css) กันจอกะพริบ
    และเป็นที่เดียวที่เก็บค่าตั้งธีม: shell.js (แผงตั้งค่า) อ่าน/เขียนผ่าน window.OmeTheme
    ชุดคัดสรร: สีเน้น 7 · สไตล์พื้นผิว 3 · ฟอนต์ 4 — ค่าเดิมที่เคยเลือกไว้ถูกแปลงให้อัตโนมัติครั้งเดียว
-   + ภาพพื้นหลังรายหน้า (data-bg + data-bg-level บน <html>; 'ome:bg' = 'off' | 'soft' | 'mid' (ค่าเริ่มต้น) | 'strong') + <html lang> จาก 'ome:lang' */
+   + ภาพพื้นหลังรายหน้า (data-bg + data-bg-level บน <html>; 'ome:bg' = 'off' (ค่าเริ่มต้น — พื้นเรียบ) | 'soft' | 'mid' | 'strong'; ยังไม่เคยเลือกแต่ตั้งภาพของกลุ่มไว้เอง = 'mid') + <html lang> จาก 'ome:lang' */
 (function () {
   var doc = document.documentElement;
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -16,13 +16,13 @@
     anuphan: { family: "'Hanken Grotesk','Anuphan',system-ui,-apple-system,sans-serif", google: 'Hanken+Grotesk:wght@400;500;600;700&family=Anuphan:wght@400;500;600;700' },
     looped: { family: "'IBM Plex Sans','IBM Plex Sans Thai Looped',system-ui,-apple-system,sans-serif", google: 'IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai+Looped:wght@400;500;600;700' }
   };
-  /* สีแถบเบราว์เซอร์ (theme-color) = สีพื้น nav (--ome-card) ของแต่ละสีเน้น [สว่าง, มืด] */
+  /* สีแถบเบราว์เซอร์ (theme-color) = สีพื้น nav (--ome-bg) ของแต่ละสีเน้น [สว่าง, มืด] */
   var BAR = {
-    teal: ['#FFFFFF', '#1F2536'], blue: ['#FFFFFF', '#202A3E'], violet: ['#FFFFFF', '#24203A'],
-    orange: ['#FFFFFF', '#2C2219'], graphite: ['#FFFFFF', '#212125'], olive: ['#FFFFFF', '#23271B'], plum: ['#FFFFFF', '#2A1F26']
+    teal: ['#F0F1F3', '#0C0F15'], blue: ['#E9EEF8', '#0D1320'], violet: ['#F0EFF8', '#100E1C'],
+    orange: ['#F4EEE4', '#15100A'], graphite: ['#EEEFF2', '#0C0C0E'], olive: ['#EEF0E8', '#0E100A'], plum: ['#F3EEF1', '#120C10']
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
-  var DEFAULTS = { accent: 'teal', style: 'flat', font: 'prompt', bg: 'mid' };
+  var DEFAULTS = { accent: 'teal', style: 'flat', font: 'ibmplex', bg: 'off' };
 
   /* ── ภาพพื้นหลังรายหน้า: แผนที่ชื่อหน้า → กลุ่มภาพ (ที่เดียวของทั้งเว็บ) ──
      ภาพ = assets/backgrounds/<กลุ่ม>-light.webp / <กลุ่ม>-dark.webp — เปลี่ยนภาพได้ด้วยการแทนไฟล์อย่างเดียว
@@ -140,6 +140,8 @@
     doc.setAttribute('data-style', s.style);
     /* ภาพพื้นหลัง: CSS ใน theme.css เลือกไฟล์ -light/-dark ตาม data-theme เอง โหลดเฉพาะภาพของหน้านี้
        (?embed=1 = หน้าที่ฝังในป๊อปอัพ ไม่ใส่ภาพซ้อนกับหน้าแม่) */
+    /* ผู้ใช้ตั้งภาพของกลุ่มนี้ไว้เองแต่ไม่เคยเลือกความเข้ม → แสดงภาพนั้น (ค่าเริ่มต้น "ปิด" ปิดเฉพาะภาพตกแต่งที่มากับเว็บ) */
+    if (s.bg === 'off' && !valid('bg', read('ome:bg')) && bgCustom(bgGroup())) s.bg = 'mid';
     var grp = s.bg !== 'off' && !/[?&]embed=1(&|$)/.test(location.search) ? bgGroup() : null;
     if (grp) { doc.setAttribute('data-bg', grp); doc.setAttribute('data-bg-level', s.bg); }
     else { doc.removeAttribute('data-bg'); doc.removeAttribute('data-bg-level'); }
@@ -152,7 +154,7 @@
       doc.removeAttribute('data-bg-custom'); doc.removeAttribute('data-bg-lum'); doc.style.removeProperty('--ome-bg-url');
     }
     doc.style.setProperty('--ome-f', FONTS[s.font].family);
-    if (s.font !== 'prompt') loadFont(FONTS[s.font].google);
+    loadFont(FONTS[s.font].google);
     setBarColor(s.accent, s.theme);
     return s;
   }

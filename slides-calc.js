@@ -74,7 +74,7 @@
       p.coverBg = p.bg; p.coverTitle = p.title; p.coverText = p.muted; p.sectionBg = p.panel; p.sectionTitle = p.title; p.sectionText = p.muted;
       p.headFill = a; p.headText = p.onAccent;
     } else if (t === 'accent') {
-      p.bg = 'FFFFFF'; p.title = '1F2430'; p.text = '33394A'; p.muted = '727C93'; p.panel = 'F3F5F9'; p.line = 'DDE2EC';
+      p.bg = 'FFFFFF'; p.title = '1F2430'; p.text = '33394A'; p.muted = '656F86'; p.panel = 'F3F5F9'; p.line = 'DDE2EC';
       p.coverBg = a; p.coverTitle = p.onAccent; p.coverText = p.onAccent; p.sectionBg = a; p.sectionTitle = p.onAccent; p.sectionText = p.onAccent;
       p.headFill = a; p.headText = p.onAccent; p.bar = false;
     } else if (t === 'plain') {
@@ -82,7 +82,7 @@
       p.coverBg = p.bg; p.coverTitle = p.title; p.coverText = p.muted; p.sectionBg = p.bg; p.sectionTitle = p.title; p.sectionText = p.muted;
       p.headFill = 'EEEEEE'; p.headText = '000000'; p.bar = false;
     } else {
-      p.bg = 'FFFFFF'; p.title = '1F2430'; p.text = '33394A'; p.muted = '727C93'; p.panel = 'F3F5F9'; p.line = 'DDE2EC';
+      p.bg = 'FFFFFF'; p.title = '1F2430'; p.text = '33394A'; p.muted = '656F86'; p.panel = 'F3F5F9'; p.line = 'DDE2EC';
       p.coverBg = p.bg; p.coverTitle = p.title; p.coverText = p.muted; p.sectionBg = p.panel; p.sectionTitle = p.title; p.sectionText = p.muted;
       p.headFill = a; p.headText = p.onAccent;
     }

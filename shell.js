@@ -77,24 +77,24 @@
       mainNav: 'เมนูหลัก Tanot', openMenu: 'เปิดเมนู', closeMenu: 'ปิดเมนู', menu: 'เมนู Tanot', expand: 'ขยาย {label}',
       search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', settings: 'ตั้งค่า',
       accent: 'เลือกธีมเว็บ', style: 'ประเภทธีม', lang: 'ภาษา', font: 'ตัวอักษร', bg: 'ความเข้มภาพพื้นหลัง', bgimg: 'ภาพพื้นหลังหน้านี้…',
-      'bg.off': 'ปิด', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง (ปกติ)', 'bg.strong': 'ชัด',
+      'bg.off': 'ปิด (ปกติ)', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง', 'bg.strong': 'ชัด',
       tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
       clearData: 'ล้างข้อมูล', help: 'Help', credits: 'เครดิต & ลิขสิทธิ์',
       'accent.teal': 'เขียวน้ำทะเล (ปกติ)', 'accent.blue': 'น้ำเงิน', 'accent.violet': 'ม่วง', 'accent.orange': 'ส้ม', 'accent.graphite': 'เทาเข้ม', 'accent.olive': 'เขียวมะกอก', 'accent.plum': 'ม่วงมังคุด',
       'style.flat': 'เรียบ (ปกติ)', 'style.soft': 'นุ่ม', 'style.outline': 'เส้นขอบ',
-      'font.prompt': 'Prompt (ปกติ)', 'font.ibmplex': 'IBM Plex Sans Thai', 'font.anuphan': 'Hanken Grotesk + อนุพันธ์', 'font.looped': 'IBM Plex + ไทยมีหัว',
+      'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (ปกติ)', 'font.anuphan': 'Hanken Grotesk + อนุพันธ์', 'font.looped': 'IBM Plex + ไทยมีหัว',
       ok: 'ตกลง', cancel: 'ยกเลิก', del: 'ลบ', confirmDelete: 'ลบ{what}?', confirmDeleteGeneric: 'ลบรายการนี้?', soon: 'เร็วๆ นี้'
     },
     en: {
       mainNav: 'Tanot main menu', openMenu: 'Open menu', closeMenu: 'Close menu', menu: 'Tanot menu', expand: 'Expand {label}',
       search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', settings: 'Settings',
       accent: 'Accent colour', style: 'Surface style', lang: 'Language', font: 'Font', bg: 'Background image intensity', bgimg: 'This page background image…',
-      'bg.off': 'Off', 'bg.soft': 'Light', 'bg.mid': 'Medium (default)', 'bg.strong': 'Vivid',
+      'bg.off': 'Off (default)', 'bg.soft': 'Light', 'bg.mid': 'Medium', 'bg.strong': 'Vivid',
       tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
       clearData: 'Clear data', help: 'Help', credits: 'Credits & licenses',
       'accent.teal': 'Teal (default)', 'accent.blue': 'Blue', 'accent.violet': 'Violet', 'accent.orange': 'Orange', 'accent.graphite': 'Graphite', 'accent.olive': 'Olive', 'accent.plum': 'Mangosteen',
       'style.flat': 'Flat (default)', 'style.soft': 'Soft', 'style.outline': 'Outline',
-      'font.prompt': 'Prompt (default)', 'font.ibmplex': 'IBM Plex Sans Thai', 'font.anuphan': 'Hanken Grotesk + Anuphan', 'font.looped': 'IBM Plex + Thai Looped',
+      'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (default)', 'font.anuphan': 'Hanken Grotesk + Anuphan', 'font.looped': 'IBM Plex + Thai Looped',
       ok: 'OK', cancel: 'Cancel', del: 'Delete', confirmDelete: 'Delete {what}?', confirmDeleteGeneric: 'Delete this item?', soon: 'Coming soon'
     }
   });
@@ -128,7 +128,7 @@
     { id: 'plum',     swatch: '#8E2C5E' }
   ];
   var STYLES = [{ id: 'flat' }, { id: 'soft' }, { id: 'outline' }];
-  var FONTS = [{ id: 'prompt' }, { id: 'ibmplex' }, { id: 'anuphan' }, { id: 'looped' }];
+  var FONTS = [{ id: 'ibmplex' }, { id: 'prompt' }, { id: 'anuphan' }, { id: 'looped' }];
   function themeGet(kind) { return OT ? OT.get(kind) : (kind === 'theme' ? 'light' : ''); }
   function themeSet(kind, v) { if (OT) OT.set(kind, v); }
   function syncThemeBtn() {
@@ -558,7 +558,7 @@
     });
     settingsPanel.appendChild(fontWrap);
 
-    /* แถว "ความเข้มภาพพื้นหลัง" — 4 ระดับ ปิด/อ่อน/กลาง(ค่าเริ่มต้น)/ชัด เก็บที่ OmeTheme ('ome:bg') แบบเดียวกับค่าธีมอื่น
+    /* แถว "ความเข้มภาพพื้นหลัง" — 4 ระดับ ปิด(ค่าเริ่มต้น)/อ่อน/กลาง/ชัด เก็บที่ OmeTheme ('ome:bg') แบบเดียวกับค่าธีมอื่น
        (theme-boot.js ตั้ง html[data-bg-level] ให้ theme.css คุม scrim/ฟิลเตอร์ของภาพ) */
     var bgRow = document.createElement('button');
     bgRow.type = 'button';
