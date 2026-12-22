@@ -223,5 +223,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8153/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // bottom-nav.spec.js: ปุ่มของแถบเมนูล่าง (tanot:nav:tabs) ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8154',
+      cwd: __dirname,
+      url: 'http://localhost:8154/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

@@ -703,7 +703,7 @@
     var bar = document.createElement('div');
     bar.id = 'tanot-sync-bar';
     bar.setAttribute('role', 'status');
-    bar.style.cssText = 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99998;display:flex;gap:10px;align-items:center;' +
+    bar.style.cssText = 'position:fixed;left:50%;bottom:calc(16px + var(--ome-tb-space,0px));transform:translateX(-50%);z-index:99998;display:flex;gap:10px;align-items:center;' +
       'padding:8px 10px 8px 16px;border-radius:999px;background:var(--ome-surface-2,#1B2030);color:var(--ome-text-1,#E6EAF2);' +
       'border:1px solid var(--ome-border,#2A3040);box-shadow:0 6px 20px rgba(0,0,0,.2);font:600 13px/1.4 inherit;max-width:calc(100vw - 32px)';
     var t = document.createElement('span'); t.textContent = 'มีข้อมูลใหม่จากเครื่องอื่น';
