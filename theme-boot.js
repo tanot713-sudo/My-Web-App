@@ -159,6 +159,7 @@
       doc.removeAttribute('data-bg-custom'); doc.removeAttribute('data-bg-lum'); doc.style.removeProperty('--ome-bg-url');
     }
     doc.style.setProperty('--ome-f', FONTS[s.font].family);
+    doc.toggleAttribute('data-font-set', valid('font', read('ome:font'))); /* ผู้ใช้เลือกฟอนต์เอง (ไม่ใช่ค่าเริ่มต้น) — หน้าอ่านกฎหมายใช้ฟอนต์นั้นกับเนื้อความ */
     loadFont(FONTS[s.font].google);
     setBarColor(s.accent, s.theme);
     return s;

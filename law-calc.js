@@ -441,6 +441,35 @@
     return k && pack.byN[k] != null ? pack.s[pack.byN[k]] : null;
   }
 
+  /* ย่อหน้าไหนในบทเรียนเป็น "ตัวบท" (แถว 47) — ตัดสินจากข้อความที่ตรงกับชุดตัวบทเท่านั้น ไม่เดาจากคำว่า "มาตรา"
+     blocks = [{t: ข้อความ, h: เป็นหัวข้อ}] เรียงตามเนื้อหา · packs = ชุดของวิชา → ลำดับเดียวกัน: null | {code, n, len}
+       len = จำนวนตัวอักษรของ "มาตรา N" ต้นย่อหน้า (0 = วรรคต่อ) · หัวข้อ "มาตรา N" ไม่ถูกทำเครื่องหมาย แต่เปิดทางให้ย่อหน้าถัดไป
+     เทียบแบบไม่สนช่องว่าง/เลขไทย-อารบิก/เครื่องหมายคำพูด · ไม่ตรง = คำอธิบาย (null) */
+  var LAW_HEAD = new RegExp('^\\s*["“]?(มาตรา\\s*' + N_SRC + ')');
+  function lawNorm(s) { return arabic(s).replace(/[\s"“”\u200b]/g, ''); }
+  function lawQuotes(blocks, packs) {
+    var out = blocks.map(function () { return null; }), cur = null, wait = -1; // wait = ย่อหน้าที่มีแต่เลขมาตรา รอข้อความบรรทัดถัดไป
+    blocks.forEach(function (b, i) {
+      var m = LAW_HEAD.exec(arabic(b.t)), n = m ? canonN(m.slice(1)) : '', body = lawNorm(m ? b.t.slice(m[0].length) : b.t);
+      if (m) {
+        var secs = packs.map(function (p) { var s = findSection(p, n); return s && { code: p.code, n: n, t: lawNorm(s.t) }; }).filter(Boolean);
+        wait = -1;
+        if (b.h || !body) { cur = secs; if (!b.h) wait = i; return; }
+        cur = secs.filter(function (s) { return s.t === body || (body.length >= 15 && s.t.indexOf(body) >= 0); });
+        if (cur.length) out[i] = { code: cur[0].code, n: n, len: m[0].length };
+        return;
+      }
+      if (b.h || !cur || !cur.length) { cur = null; wait = -1; return; }
+      cur = cur.filter(function (s) { return s.t === body || (body.length >= 8 && s.t.indexOf(body) >= 0); });
+      if (cur.length) {
+        out[i] = { code: cur[0].code, n: cur[0].n, len: 0 };
+        if (wait >= 0) out[wait] = { code: cur[0].code, n: cur[0].n, len: LAW_HEAD.exec(arabic(blocks[wait].t))[0].length };
+      }
+      wait = -1;
+    });
+    return out;
+  }
+
   // ค้นในชุด: เลขมาตรา (ถ้าพิมพ์เป็นเลข) ขึ้นก่อน แล้วค้นคำในข้อความ/หัวหมวด
   // เลขไทย/อารบิกเทียบกันได้ ไม่สนช่องว่างซ้ำ/ตัวพิมพ์ละติน → [{n, b, exact?, at, len, pre, hit, post}] ≤ limit
   function foldSearch(s) { return arabic(String(s).normalize('NFC')).toLowerCase(); }
@@ -1024,7 +1053,7 @@
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanScope: cleanScope, secOrd: secOrd, inSecRange: inSecRange, scopeImportant: scopeImportant, scopeMatch: scopeMatch, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
-    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,
+    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, lawQuotes: lawQuotes, searchPack: searchPack,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,
     CODES: CODES, SUBJECT_IDS: SUBJECT_IDS, EXAMS: EXAMS, MAX_DEKA_TEXT: MAX_DEKA_TEXT,
     normalizeCode: normalizeCode, parseSectionRef: parseSectionRef, extractSections: extractSections, refKey: refKey,
