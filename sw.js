@@ -162,7 +162,7 @@ const PRECACHE = [
   './craft-frame.js',
   './craft-touch.js',
   './games.html', './games.js', './game-scene.js', './game-theme.css',
-  './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
+  './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-migrate.js', './rpg-window.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
   './pdf-pro.html',
   './pdf-pro.js',
   './excel-pro.html',

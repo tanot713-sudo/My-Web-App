@@ -8,7 +8,7 @@
       const t = e.target;
       if (!t || !t.closest) return true; // window/document
       if (t.closest("input, textarea, select, [contenteditable], dialog[open]")) return false;
-      return t === document.body || t === document.documentElement || !!t.closest("#rpg-stage, #rpg-root");
+      return t === document.body || t === document.documentElement || !!t.closest("#rpg-stage, .hw-root");
     },
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

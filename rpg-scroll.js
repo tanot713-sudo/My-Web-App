@@ -1,75 +1,34 @@
-/* rpg-scroll.js — แท่นMap Scroll: เลือก Map Scroll แล้วเปิดแมพ (กด N) + ป้ายสถานะแมพ
-   ใช้ RpgCore จาก rpg-core.js ; DOM ล้วน ไม่ยุ่งกับ Phaser */
+/* rpg-scroll.js — หน้าต่างม้วนแผนที่ (ปุ่ม N): เลือกม้วนแล้วเปิดที่ Map Shrine + ป้ายสถานะแมพ
+   กติกาอยู่ใน rpg-core.js · โครงหน้าต่างอยู่ใน rpg-window.js */
 (function (root) {
   "use strict";
-  const P = root.RpgCore, RT = root.RpgText.T;
-  const css = `
-  #map-root{position:fixed;inset:0;z-index:53;pointer-events:none;font-family:'Noto Sans Thai',system-ui,sans-serif;color:#eadcb8}
-  #map-root *{box-sizing:border-box}
-  .mp-open{pointer-events:auto;position:absolute;left:316px;bottom:184px;background:linear-gradient(#4a2f5f,#1d1028);border:1px solid #d8b4fe;border-radius:6px;color:#f3e8ff;font:700 12px 'Noto Sans Thai',sans-serif;padding:3px 9px;cursor:pointer}
-  .mp-open:hover{background:linear-gradient(#5f3d7a,#2a1739)}
-  .mp-stat{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#0b0612cc;border:1px solid #d8b4fe;border-radius:14px;padding:3px 14px;font:700 12px 'Noto Sans Thai',sans-serif;color:#f3e8ff;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
-  .mp-win{display:none;pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;
-    background:linear-gradient(#1a1020,#0a0610);border:2px solid #8b5fb0;border-radius:6px;box-shadow:0 10px 40px #000c,inset 0 0 30px #000;padding:12px 14px}
-  .mp-win.open{display:block}
-  .mp-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-  .mp-h b{font:700 18px 'Noto Sans Thai',serif;color:#f3e8ff}
-  .mp-h small{color:#a78bba;margin-left:auto}
-  .mp-x,.mp-go{background:linear-gradient(#5a3a72,#2a1739);border:1px solid #d8b4fe;color:#f3e8ff;border-radius:5px;cursor:pointer;padding:3px 10px;font:700 12px 'Noto Sans Thai',sans-serif}
-  .mp-go{background:linear-gradient(#7a3a9a,#3a1550);padding:6px 16px;font-size:13px}
-  .mp-go[disabled]{opacity:.4;cursor:not-allowed}
+  const P = root.RpgCore, RT = root.RpgText.T, W = root.RpgWin, el = W.el, btn = W.btn;
+  document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `
+  .mp-stat{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#0b0612cc;border:1px solid #d8b4fe;border-radius:14px;padding:3px 14px;font-weight:700;font-size:12px;color:#f3e8ff;display:none;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
   .mp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
-  .mp-card{border:1px solid #4a3560;background:#00000066;border-radius:6px;padding:7px 9px;cursor:pointer;font-size:12px;line-height:1.5}
-  .mp-card:hover{border-color:#d8b4fe}
-  .mp-card.sel{border-color:#7dd3fc;box-shadow:0 0 10px #7dd3fc88}
-  .mp-card .t{font-weight:700;font-size:14px;color:#e9d5ff}
-  .mp-card .r{color:#fde68a;font-size:11px}
-  .mp-card .m{color:#9ec5ff}
-  .mp-foot{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .mp-sec{font:700 12px 'Noto Sans Thai',sans-serif;color:#c4a5e0;margin:12px 0 6px}
-  .mp-node{display:flex;align-items:center;gap:9px;border:1px solid #4a3560;background:#00000066;border-radius:6px;padding:6px 9px;margin-bottom:5px;cursor:pointer;font-size:12px}
-  .mp-node:hover{border-color:#d8b4fe}.mp-node.full{opacity:.6}.mp-node .ic{font-size:20px;width:26px;text-align:center}.mp-node .tx{flex:1}.mp-node .tx b{font-size:13px;color:#e9d5ff}.mp-node .rk{color:#fde68a;font-weight:700;white-space:nowrap}
-  .mp-kits{display:flex;gap:6px;margin:4px 0 8px;flex-wrap:wrap}.mp-kit{cursor:pointer;border:1px solid #4a3560;border-radius:5px;padding:3px 9px;font-size:12px;background:#00000066}.mp-kit.sel{border-color:#7dd3fc;box-shadow:0 0 8px #7dd3fc88}
-  .mp-hint{font-size:11px;color:#8a7a9a;margin-top:8px;text-align:center}
-  `;
-  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  .hw button.mp-card{padding:9px 11px;background:#0e0804;border:1px solid #5a4326;border-radius:6px;text-align:left;font-weight:400}
+  .mp-card .t{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffe9a8}.mp-card .r{color:#fde68a}
+  .mp-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;margin:10px -14px -14px;padding:8px 14px;background:#120b06}` }));
 
-  // host: { state(): {bag,done,best}, start(uid): bool, inWorld(): bool, toast(m), onToggle(open) }
+  // host: { state(): {bag,done,best}, start(uid): bool, blocked(): เหตุผลที่เปิดไม่ได้ | "", toast(m), onToggle(open) }
   function create(host) {
-    const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-    const rootEl = el("div"); rootEl.id = "map-root"; document.body.appendChild(rootEl);
-    const btn = el("button", "mp-open", RT("sc.open")); rootEl.appendChild(btn);
-    const stat = el("div", "mp-stat"); rootEl.appendChild(stat);
-    const win = el("div", "mp-win"); rootEl.appendChild(win);
-    let open = false, sel = null, lastStat = "";
-
-    function render() {
-      const g = host.state(); win.innerHTML = "";
-      const h = el("div", "mp-h"); h.appendChild(el("b", null, RT("sc.title"))); h.appendChild(el("small", null, RT("sc.done", { p1: g.done, p2: g.best || "-" })));
-      const x = el("button", "mp-x", "✕"); x.onclick = () => toggle(false); h.appendChild(x); win.appendChild(h);
-      const list = el("div", "mp-list"); win.appendChild(list);
+    let sel = null, last = "";
+    function draw(body, side) {
+      const g = host.state(); side.textContent = RT("sc.done", { p1: g.done, p2: g.best || "-" });
+      const list = el("div", "mp-list"); body.appendChild(list);
       g.bag.slice().sort((a, b) => b.tier - a.tier || a.uid - b.uid).forEach((w) => {
-        const A = P.scrollAggregate(w), c = el("div", "mp-card" + (w.uid === sel ? " sel" : ""));
-        c.appendChild(el("div", "t", RT("sc.tier", { p1: w.tier })));
-        w.mods.forEach((m) => c.appendChild(el("div", "m", P.scrollModText(m))));
-        c.appendChild(el("div", "r", RT("sc.reward", { p1: A.rew })));
-        c.onclick = () => { sel = sel === w.uid ? null : w.uid; render(); };
-        list.appendChild(c);
+        const f = document.createDocumentFragment(), t = el("div", "t", RT("sc.tier", { p1: w.tier })); t.appendChild(el("span", "r", "+" + P.scrollAggregate(w).rew + "%"));
+        f.append(t); w.mods.forEach((m) => f.append(el("div", null, P.scrollModText(m))));
+        const b = btn(f, () => { sel = sel === w.uid ? null : w.uid; ui.render(); }, { cls: "mp-card", k: "scroll:" + w.uid, on: w.uid === sel }); b.querySelector(".r").title = RT("sc.reward", { p1: P.scrollAggregate(w).rew }); list.appendChild(b);
       });
-      if (!g.bag.length) win.appendChild(el("div", "mp-hint", RT("sc.none")));
-      const foot = el("div", "mp-foot"); win.appendChild(foot);
-      const go = el("button", "mp-go", RT("sc.go")); go.disabled = sel == null || !g.bag.some((w) => w.uid === sel);
-      go.onclick = () => { if (!host.inWorld()) return host.toast(RT("m.mapOnlyWorld")); const uid = sel; sel = null; toggle(false); host.start(uid); };
-      foot.appendChild(go);
+      if (!g.bag.length) { body.appendChild(el("div", "hw-dim", RT("sc.none"))); return; }
+      const foot = el("div", "mp-foot"); body.appendChild(foot);
+      foot.appendChild(btn(RT("sc.go"), () => { const uid = sel; ui.toggle(false); host.start(uid); }, { cls: "hw-btn pri mp-go", k: "go", why: host.blocked() || (sel == null ? RT("sc.pick") : "") }));
     }
-    function toggle(v) { open = v == null ? !open : v; win.classList.toggle("open", open); if (open) { sel = null; render(); } host.onToggle && host.onToggle(open); }
-    btn.onclick = () => toggle();
-    root.addEventListener("keydown", (e) => {
-      if (e.code === "KeyN" && !e.repeat && (!root.RpgKeys || root.RpgKeys.accept(e))) { toggle(); e.preventDefault(); }
-      else if (e.code === "Escape" && open) { toggle(false); e.stopPropagation(); }
-    }, true);
-    function setStatus(t) { if (t === lastStat) return; lastStat = t; stat.textContent = t; stat.style.display = t ? "block" : "none"; }
-    return { toggle, render, setStatus, isOpen: () => open };
+    const ui = W.create({ id: "map-root", cls: "mp-win", openCls: "mp-open", openLabel: RT("sc.open"), title: RT("sc.title"), code: "KeyN", draw, onToggle: host.onToggle, onOpen() { sel = null; } });
+    const stat = el("div", "mp-stat"); document.getElementById("map-root").appendChild(stat);
+    function setStatus(t) { if (t === last) return; last = t; stat.textContent = t; stat.style.display = t ? "block" : "none"; }
+    return { toggle: ui.toggle, render: ui.render, setStatus, isOpen: ui.isOpen };
   }
   root.RpgScroll = { create };
 })(window);

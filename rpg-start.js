@@ -4,7 +4,7 @@
   "use strict";
   const S = root.RpgSave, RT = root.RpgText.T;
   const CLS = root.RpgContent.DATA.cls;
-  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-art.js", "rpg-ui.js", "rpg-yant.js",
+  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-art.js", "rpg-window.js", "rpg-ui.js", "rpg-yant.js",
     "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-main.js"];
 
   root.TANOT_NO_RELOAD_BAR = true; // หน้านี้จัดการ "มีเซฟใหม่จากเครื่องอื่น" เอง
