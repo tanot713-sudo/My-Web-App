@@ -829,7 +829,34 @@
     return t;
   }
 
+  // ---------- ความรู้สึกตอนกด (G3b) — ปรับที่ตารางนี้ที่เดียว ----------
+  // เวลาเป็น ms · ระยะเป็นช่องกริด (px = พิกเซลโลก) · ท่าใน G7 ต้องทำตามเวลานี้: ง้าง 1–2 เฟรม → ดาเมจ → ท่าเก็บที่ตัดได้
+  const FEEL = {
+    BUFFER_MS: 140,  // กดก่อนพร้อมได้นานสุดเท่านี้ (ยาวกว่า 150 ตัวละครจะทำท่าเองหลังปล่อยปุ่ม)
+    HOLD_MS: 120,    // กดปุ่มโจมตีค้างบนจอสัมผัส: ตีซ้ำทุกเท่านี้
+    WALK: { speed: 2.4, up: 18, down: 22, dtMax: 100 }, // speed = px ต่อ 1/60 วิ · up/down = ค่าเวลา (tau) ออกตัว/หยุด: ถึง 90% ใน 2.3 tau
+    PUSH_MS: 51,     // แรงผลักตอนโดนตีจางลง (tau)
+    ROLL: { px: 96, ms: 220, lock: 140, invuln: 380, cd: 900 }, // lock = ช่วงที่ทำอย่างอื่นไม่ได้ ต้องไม่เกิน BUFFER_MS
+    ATK_CD: { knight: 460, mage: 460, archer: 460, rogue: 340 },
+    ATK_HIT: { knight: 60, mage: 65, archer: 60, rogue: 40 },   // กด → ดาเมจ
+    ATK_RANGE: { knight: 1.3, mage: 2.4, archer: 2.6, rogue: 1.3 },
+    SKILL_HIT: { cleave: 100, bash: 80, slam: 100, projectile: 100, ice: 90, meteor: 520, multishot: 80, power: 100, rain: 180, dash: 100, execute: 100, poison: 70, warcry: 60, heal: 60, focus: 60, smoke: 60 },
+    BIG: ["meteor", "rain"],    // ท่าใหญ่ ดาเมจช้ากว่า 120 ms ได้ แต่เอฟเฟกต์เริ่มทันที
+    ANIM: { start: 3, hit: 5, count: 8, tail: 50 }, // เริ่มที่เฟรมง้างสุด → เฟรมปะทะตรงเวลาดาเมจ → ท่าเก็บเฟรมละ tail
+    DASH: { ms: 80, back: 380, backMs: 220, air: 1.6 }, // สกิลพุ่งแทง: ถึงเป้าใน ms → อีก back ถอยกลับ (ขยับเองก่อน = ไม่ถอย)
+    LUNGE: { range: 0.9, stop: 1.0, ms: 50 },       // เป้าเกินระยะไม่เกิน range → พุ่งไปหยุดห่างเป้า stop
+    AIR: { dist: 2.2, r: 0.9 },                     // ยิง/ร่ายไม่มีเป้า: ไปข้างหน้า dist โดนตัวที่อยู่ในรัศมี r ของปลายทาง
+    HITSTOP: { hit: 40, crit: 60, kill: 70 },       // ค้างเฉพาะมอนที่โดน
+    RING: 90.5,      // กว้างของวงเตือนต่อรัศมี 1 ช่อง (√2 × TILE_W) = เท่าวงที่โดนจริง
+  };
+  // ความเร็ว v วิ่งเข้าหา target ในเวลา dt (tau = ค่าเวลา) → {v ใหม่, d ระยะที่ได้} · คิดแบบสูตรปิด ผลจึงไม่ขึ้นกับ FPS
+  function walkStep(v, target, dt, tau) {
+    const k = Math.exp(-dt / tau), F = 1000 / 60;
+    return { v: target + (v - target) * k, d: (target * dt + (v - target) * tau * (1 - k)) / F };
+  }
+
   const api = {
+    FEEL, walkStep,
     RARITY, SLOTS, SLOT_ORDER, BASES, BASE_BY_ID, AFFIXES, UNIQUES, STONES, STONE_ORDER, STONE_PRICE, stonePrice, STAT_TEXT, FLASK_DEFS, MON_MODS,
     RES_CAP, BAG_SIZE, TIER_ILVL, ES_DELAY_MS, STUN_MS, CRUSH_MULT,
     setRng, makeItem, makeUnique, rollAffixes, addAffix, rollDrop, applyStone, refreshName,

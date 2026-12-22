@@ -66,11 +66,34 @@ test('โจมตี สกิล และเดินพร้อมตี', 
   const joy = { x: 180, y: 260, id: 1 };
   await touch('touchStart', [joy]);
   await touch('touchMove', [{ ...joy, x: 164 }]); // เดินเบาๆ
+  await page.evaluate(() => { // เป้าตามติดตัวเรา: วัดว่าปุ่มทำงานพร้อมจอย ไม่ใช่ว่าเครื่องเทสต์ส่งนิ้วทันก่อนเดินพ้นระยะไหม
+    const w = /** @type {any} */ (window), m = w.__target;
+    w.__pin = setInterval(() => { const [x, y] = w.__rpgDebug.me(); m.x = m.homeX = x + 0.6; m.y = m.homeY = y; }, 16);
+  });
   const before = await me(page);
   await touch('touchStart', [{ ...joy, x: 164 }, { ...atk, id: 2 }]);
   await expect.poll(() => targetHp(page)).toBeLessThan(5000);
   await expect.poll(async () => { const p = await me(page); return Math.hypot(p[0] - before[0], p[1] - before[1]); }).toBeGreaterThan(0.2);
+  await page.evaluate(() => clearInterval(/** @type {any} */ (window).__pin));
   await touch('touchEnd');
+  expect(errors).toEqual([]);
+});
+
+test('สกิลออกตอนนิ้วแตะ ไม่รอยกนิ้ว · จอสั่นปิดได้จากเมนู ≡ และจำค่าไว้', async ({ page }) => {
+  const errors = await play(page);
+  const touch = await fingers(page);
+  await nearMonster(page);
+  await touch('touchStart', [{ ...(await center(page, '#t-sk0')), id: 1 }]);
+  await expect.poll(() => targetHp(page)).toBeLessThan(5000); // นิ้วยังแตะอยู่
+  await touch('touchEnd');
+
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:rpg:settings') || '{}').shake);
+  for (const on of [false, true]) {
+    await page.locator('#t-menu').tap();
+    await page.locator('#t-sheet [data-k="shake"]').tap();
+    expect(await saved()).toBe(on);
+    if (await page.locator('#t-sheet').isVisible()) await page.locator('#t-menu').tap();
+  }
   expect(errors).toEqual([]);
 });
 
