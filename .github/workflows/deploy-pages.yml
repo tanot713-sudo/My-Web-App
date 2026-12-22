@@ -85,12 +85,46 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: functional ${{ matrix.shard }}/4
-        run: npx playwright test --shard=${{ matrix.shard }}/4 '^(?!.*(visual|-audit)\.spec).*\.spec\.js$'
+        run: npx playwright test --shard=${{ matrix.shard }}/4 '^(?!.*(visual|-audit|word-pro)\.spec).*\.spec\.js$'
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report-${{ matrix.shard }}
+          path: |
+            tests/playwright-report
+            tests/test-results
+          if-no-files-found: ignore
+
+  # โปรแกรมเอกสารวาดทั้งจอด้วย CPU (เครื่อง CI ไม่มีการ์ดจอ) — รันสองตัวพร้อมกันแล้วช้าจนกดค้าง/บันทึกไม่ทัน จึงแยกเครื่องและรันทีละตัว
+  word:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: word ${{ matrix.shard }}/3
+        run: npx playwright test --workers=1 --shard=${{ matrix.shard }}/3 word-pro.spec.js
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-word-${{ matrix.shard }}
           path: |
             tests/playwright-report
             tests/test-results
@@ -198,7 +232,7 @@ jobs:
   # ผลรวมบรรทัดเดียวของ PR — เขียวเมื่อทุก job ข้างบนผ่านจริง (ข้าม/ยกเลิก = ไม่ผ่าน)
   tests:
     if: always() && github.event_name != 'push'
-    needs: [check, guards, functional, audit, visual, theme]
+    needs: [check, guards, functional, word, audit, visual, theme]
     runs-on: ubuntu-24.04
     steps:
       - name: ทุก job ต้องผ่าน
