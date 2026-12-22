@@ -1470,8 +1470,94 @@
     };
   })();
 
+  // ── เรียนต่อ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
+  // lang-practice:last = {langId: {view, sub?, cat?, idx?, at}} จุดที่ฝึกล่าสุดของแต่ละภาษา · ข้อมูลเก่าที่ไม่มีคีย์นี้ เดาจากความคืบหน้าเดิม
+  var resume = (function () {
+    var VIEWS = ['practice', 'pack', 'writing', 'listen', 'exam'];
+    function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+    function obj(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
+    function time(x) { x = Number(x); return x > 0 && isFinite(x) ? x : 0; }
+    function clean(map) {
+      var out = {};
+      map = obj(map);
+      Object.keys(map).forEach(function (id) {
+        var r = obj(map[id]);
+        if (!has(LANG_CODE, id) || VIEWS.indexOf(r.view) < 0 || !time(r.at)) return;
+        var o = { view: r.view, at: time(r.at) };
+        if (typeof r.sub === 'string' && /^[a-zA-Z]{1,20}$/.test(r.sub)) o.sub = r.sub;
+        if (r.view === 'practice') {
+          if (typeof r.cat !== 'string') return;
+          o.cat = r.cat; o.idx = Math.floor(time(r.idx));
+        }
+        out[id] = o;
+      });
+      return out;
+    }
+    function put(map, langId, pos, now) {
+      var next = clean(map), one = {};
+      one[langId] = Object.assign({}, pos, { at: now });
+      return Object.assign(next, clean(one));
+    }
+    // langs = {id: {phrases: {หมวด: [ประโยค]}}} · d = {last, progress, srs, wrong, notes, writing} (ค่าของ lang-practice:*)
+    // → [{id, started, at, done, total, pos}] ภาษาที่เริ่มแล้วก่อน เรียงใช้ล่าสุด (ไม่มีเวลา = ท้ายกลุ่ม ตามจำนวนข้อที่ทำได้)
+    function overview(langs, d) {
+      var last = clean(d.last), progress = obj(d.progress), notes = obj(d.notes), srsBy = {}, wrongBy = {}, writeBy = {};
+      function newest(by, id, at, v) { if (has(langs, id) && (!by[id] || at > by[id].at)) by[id] = { at: at, v: v }; }
+      var srs = obj(d.srs), wrong = obj(d.wrong);
+      Object.keys(srs).forEach(function (k) { newest(srsBy, k.split('::')[0], time(obj(srs[k]).lastReview), k); });
+      Object.keys(wrong).forEach(function (k) { var w = obj(wrong[k]); newest(wrongBy, w.langId, time(w.last), w); });
+      (Array.isArray(d.writing) ? d.writing : []).forEach(function (w) { w = obj(w); newest(writeBy, w.langId, time(w.createdAt), w); });
+
+      return Object.keys(langs).map(function (id) {
+        var phrases = langs[id].phrases, cats = Object.keys(phrases), hits = 0, touched = {};
+        function firstOpen(cat) {
+          var arr = progress[id + ':' + cat];
+          for (var i = 0; i < phrases[cat].length; i++) if (!Array.isArray(arr) || !arr[i]) return i;
+          return -1;
+        }
+        var open = cats.filter(function (c) { return firstOpen(c) >= 0; });
+        cats.forEach(function (c) {
+          var arr = progress[id + ':' + c], n = Array.isArray(arr) ? arr.filter(Boolean).length : 0;
+          if (n) { hits += n; touched[c] = 1; }
+        });
+        var w = wrongBy[id], card = srsBy[id], wr = writeBy[id], note = obj(notes[id]);
+        var wrongCat = w && has(phrases, w.v.cat) ? w.v.cat : '';
+        if (wrongCat) touched[wrongCat] = 1;
+
+        function at(cat) { return { view: 'practice', cat: cat, idx: Math.max(0, firstOpen(cat)) }; }
+        function guess() {
+          if (!hits && !wrongCat) {
+            if (wr && (!card || wr.at >= card.at)) return { view: 'writing', sub: wr.v.subMode };
+            if (card) return { view: /::[ws]::/.test(card.v) ? 'pack' : /::u::/.test(card.v) ? 'listen' : 'writing' };
+          }
+          var part = open.filter(function (c) { return touched[c]; });
+          return at(part.indexOf(wrongCat) >= 0 ? wrongCat : part[part.length - 1] || open[0] || cats[0]);
+        }
+        function saved(p) {
+          if (p.view !== 'practice') return p;
+          if (!has(phrases, p.cat)) return guess();
+          var n = phrases[p.cat].length, idx = p.idx < n ? p.idx : 0;
+          // จบหมวดแล้ว (อยู่ข้อท้าย หรือวนกลับข้อแรก) = หมวดถัดไปที่ยังไม่เสร็จ
+          if (open.length && open.indexOf(p.cat) < 0 && (idx === 0 || idx === n - 1)) {
+            var from = cats.indexOf(p.cat);
+            return Object.assign(at(open.filter(function (c) { return cats.indexOf(c) > from; })[0] || open[0]), { sub: p.sub });
+          }
+          return { view: 'practice', sub: p.sub, cat: p.cat, idx: idx };
+        }
+        var p = last[id];
+        return {
+          id: id, hits: hits, done: cats.length - open.length, total: cats.length,
+          started: !!(p || hits || w || card || wr || note.text || note.drawing),
+          at: p ? p.at : Math.max(w ? w.at : 0, card ? card.at : 0, wr ? wr.at : 0, time(note.updatedAt)),
+          pos: p ? saved(p) : guess()
+        };
+      }).sort(function (a, b) { return (b.started - a.started) || (b.at - a.at) || (b.hits - a.hits); });
+    }
+    return { clean: clean, put: put, overview: overview };
+  })();
+
   return {
-    cueCard: cueCard, pics: pics,
+    cueCard: cueCard, pics: pics, resume: resume,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
     levelOf: levelOf, tokenize: tokenize, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
