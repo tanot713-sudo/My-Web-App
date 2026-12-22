@@ -77,47 +77,38 @@ test('เกมรันครบเส้นทางหลักด้วย P
   });
   const gm = await pg.evaluate(async () => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters(); let off = 50000; Date.now = () => real() + off; const wait = async () => { await new Promise((r) => setTimeout(r, 30)); off += 30000; };
-    const g = D.yantSkills(), C = D.chars(); out.starter = g.bag.length >= 3;
-    const def = D.skillList()[0], mkm = () => { const m = ms.find((x) => x.alive && !x.boss && !x.gg); m.gg = true; m.maxHp = 100000; m.hp = 100000; m.x = C.x; m.y = C.y; return m; };
+    const P = window.RpgCore, C = D.chars(), G = D.gear(), eq = G.eq, bare = { ...eq }; out.starter = G.yants["ys_brutal:0"] === 1 && G.yants["ys_effic:0"] === 1 && G.yants["ys_swift:0"] === 1;
+    const wear = (...ids) => { P.YANT_SLOTS.forEach((k) => delete eq[k]); ids.forEach((id, i) => { const k = P.YANT_SLOTS[i]; eq[k] = P.makeItem({ weapon: "sword", body: "body_ar", helm: "helm_ar" }[k] || P.BASES.find((b) => b.slot === k).id, 5, "normal"); eq[k].yant = id; }); D.recalc(); };
+    const mkm = () => { const m = ms.find((x) => x.alive && !x.boss && !x.gg); m.gg = true; m.maxHp = 100000; m.hp = 100000; m.x = C.x; m.y = C.y; return m; };
     mkm(); const cost = async () => { const [mx, my] = D.me(); ms.filter((q) => q.gg).forEach((q) => { q.x = mx; q.y = my; q.alive = true; q.hp = q.maxHp; q.stunUntil = 0; }); C.hp = Math.max(C.hp, 20); C.mp = D.maxMp(); const m0 = C.mp; D.cast(0); const a1 = C.mp; await wait(); return m0 - a1; };
-    const base = await cost(); out.baseCost = base > 0;
-    const uid = (id) => g.bag.find((x) => x.id === id).uid;
-    g.sock[def.id] = [uid("ys_brutal"), null]; { const e0 = D.skillYantIds(def)[0]; out.ids = (e0 && e0.id) === "ys_brutal" && e0.lv === 1; }
-    const c2 = await cost(); out.brutalCost = c2 > base * 1.15 && c2 <= Math.ceil(base * 1.25) + 1;
-    g.bag.push({ id: "ys_echo", uid: 99 }); g.sock[def.id] = [uid("ys_effic"), 99]; const c3 = await cost(); out.echoOnceCharged = c3 > 0 && c3 < base * 1.2;
-    g.bag.push({ id: "ys_leech", uid: 98 }, { id: "ys_chain", uid: 97 }, { id: "ys_eagle", uid: 96 }, { id: "ys_bleed", uid: 95 }); g.sock[def.id] = [98, 97]; C.hp = 10; const m = ms.find((x) => x.gg); m.x = C.x; m.y = C.y; await cost(); out.leech = C.hp > 10;
-    g.sock[def.id] = [uid("ys_swift"), 96]; await cost(); g.sock[def.id] = [95, 99]; await cost();
-    g.sock[def.id] = [uid("ys_brutal"), uid("ys_brutal")]; D.skillYantIds(def);
-    for (let i = 0; i < 2000 && g.bag.length <= 8; i++) D.gearDrop(ms.find((x) => x.alive)); out.dropsYantSkill = g.bag.length > 8;
+    wear(); const base = await cost(); out.baseCost = base > 0;
+    wear("ys_brutal:0"); const c2 = await cost(); out.brutalCostsMore = c2 > base; wear("ys_effic:2"); const c3 = await cost(); out.efficCostsLess = c3 > 0 && c3 < base;
+    wear("ys_leech:2", "ys_chain:2", "ys_echo:2"); C.hp = 20; await cost(); out.leech = C.hp > 20;
+    wear("ys_swift:2", "ys_eagle:2", "ys_bleed:2"); await cost();
+    // ยันต์ธาตุเข้าค่ารวมของตัวละคร · ถอดแล้วกลับค่าเดิม
+    wear("ye_fire:0"); out.elem = D.stats().addFire > 0; wear(); out.elemOff = !D.stats().addFire;
+    P.YANT_SLOTS.forEach((k) => delete eq[k]); Object.assign(eq, bare); D.recalc();
+    const n0 = Object.values(G.yants).reduce((a, b) => a + b, 0); const rm = ms.find((x) => x.alive && !x.boss); rm.rar = { ...(rm.rar || {}), rarity: "rare" }; for (let i = 0; i < 200; i++) D.gearDrop(rm); out.dropsYant = Object.values(G.yants).reduce((a, b) => a + b, 0) > n0;
     Date.now = real; return out;
   });
-  if (Object.values(gm).some((v) => v !== true)) errs.push("yantSkill check failed: " + JSON.stringify(gm));
-  await pg.keyboard.press("KeyG"); await pg.evaluate(() => window.__tick());
-  const gw = { open: await pg.locator(".yantSkill-win.open").count() === 1, socks: await pg.locator(".yantSkill-sock").count(), cells: await pg.locator(".yantSkill-cell").count() };
-  if (!gw.open || gw.socks < 8 || gw.cells < 3) errs.push("yantSkill ui failed");
-  await pg.locator(".yantSkill-cell").first().click(); await pg.locator(".yantSkill-sock:not(.lock)").first().click();
+  if (Object.values(gm).some((v) => v !== true)) errs.push("yant check failed: " + JSON.stringify(gm));
+  const G = (fn, arg) => pg.evaluate(fn, arg);
+  // หน้าต่างยันต์: ใส่ → ถอด → รวมไม่ได้ถ้าไม่อยู่ข้างช่าง
+  await G(() => { const d = window.__rpgDebug, g = d.gear(), P = window.RpgCore; g.eq.weapon = P.makeItem("sword", 5, "normal"); g.yants["ys_brutal:0"] = 3; d.recalc(); });
+  await pg.keyboard.press("KeyG"); await expect(pg.locator(".yantSkill-win.open")).toHaveCount(1); await expect(pg.locator("[data-piece]")).toHaveCount(5);
+  await pg.locator('[data-yant="ys_brutal:0"]').click(); await pg.locator('[data-k="merge"]').click({ force: true }); expect(await G(() => window.__rpgDebug.gear().yants["ys_brutal:0"])).toBe(3);
+  await pg.locator('[data-piece="weapon"]').click(); expect(await G(() => [window.__rpgDebug.gear().eq.weapon.yant, window.__rpgDebug.gear().yants["ys_brutal:0"]])).toEqual(["ys_brutal:0", 2]);
+  await pg.locator('[data-k="off:weapon"]').click(); expect(await G(() => [window.__rpgDebug.gear().eq.weapon.yant || null, window.__rpgDebug.gear().yants["ys_brutal:0"]])).toEqual([null, 3]);
+  await pg.keyboard.press("Escape"); await pg.keyboard.press("Escape"); await expect(pg.locator(".hw.open")).toHaveCount(0);
+  // เส้นทางวิชา: เปิดเรียงจากซ้าย มีผลกับค่าจริง และล้างที่ฤๅษีได้แต้มคืนครบ
+  const lv0 = await G(() => { const C = window.__rpgDebug.chars(), l = C.level; C.level = 12; return l; });
+  const hp0 = await G(() => { window.__rpgDebug.recalc(); return JSON.stringify(window.__rpgDebug.stats()); });
+  await pg.keyboard.press("KeyT"); await expect(pg.locator(".tr-win.open")).toHaveCount(1); await expect(pg.locator("[data-node]")).toHaveCount(24);
+  await pg.locator('[data-node="a3"]').click(); await pg.locator('.tr-win [data-k="open"]').click({ force: true }); expect(await G(() => window.__rpgDebug.paths().a)).toBe(0);
+  await pg.locator('[data-node="a1"]').click(); for (let i = 0; i < 3; i++) await pg.locator('.tr-win [data-k="open"]').click();
+  expect(await G(() => window.__rpgDebug.paths())).toEqual({ a: 3, b: 0, c: 0 }); expect(await G(() => JSON.stringify(window.__rpgDebug.stats()))).not.toBe(hp0);
   await pg.keyboard.press("Escape");
-  const ps = await pg.evaluate(() => {
-    const D = window.__rpgDebug, C = D.chars(), out = {}, a = D.paths(), P = window.RpgCore; a.length = 0;
-    D.recalc(); const h0 = D.maxHp(), st = P.PATH_TREE.starts[C.classId];
-    const nb = P.PATH_TREE.nodes[st].links.find((l) => P.PATH_TREE.nodes[l].kind === "small" && P.PATH_TREE.nodes[l].mods[0][0] === "life") || P.PATH_TREE.nodes[st].links[0];
-    a.push(nb); D.recalc(); out.applied = JSON.stringify(P.PATH_TREE.nodes[nb].mods) !== "[]";
-    a.length = 0; a.push("key0"); D.recalc(); out.glassLowersHp = D.maxHp() < h0; out.glassDmg = D.stats().pctDmg >= 35; a.length = 0; D.recalc(); out.reset = D.maxHp() === h0;
-    return out;
-  });
-  if (Object.values(ps).some((v) => v !== true)) errs.push("path check failed: " + JSON.stringify(ps));
-  await pg.keyboard.press("KeyT"); await pg.evaluate(() => window.__tick());
-  const tw = { open: await pg.locator(".tr-win.open").count() === 1, nodes: await pg.locator(".tr-svgw svg g").count() };
-  if (!tw.open || tw.nodes !== 76) errs.push("tree ui failed");
-  const tc = await pg.evaluate(() => {
-    const D = window.__rpgDebug, C = D.chars(), P = window.RpgCore, a = D.paths(); C.level = Math.max(C.level, 6); a.length = 0;
-    const order = Object.keys(P.PATH_TREE.nodes), gs = document.querySelectorAll(".tr-svgw svg g"), st = P.PATH_TREE.starts[C.classId], nb = P.PATH_TREE.nodes[st].links[0], far = order.find((id) => P.PATH_TREE.nodes[id].kind === "small" && !P.PATH_TREE.nodes[st].links.includes(id));
-    const click = (id, ctx) => gs[order.indexOf(id)].dispatchEvent(ctx ? new MouseEvent("contextmenu", { bubbles: true, cancelable: true }) : new MouseEvent("click", { bubbles: true }));
-    const out = {}; click(far); out.farRejected = a.length === 0; click(nb); out.nearAdded = a.length === 1 && a[0] === nb;
-    const gold0 = C.gold; C.gold = 999; click(nb, true); out.refunded = a.length === 0 && C.gold < 999; C.gold = gold0; return out;
-  });
-  if (Object.values(tc).some((v) => v !== true)) errs.push("tree click failed: " + JSON.stringify(tc));
-  await pg.keyboard.press("Escape");
+  await G((l) => { const d = window.__rpgDebug, p = d.paths(); p.a = 0; d.chars().level = l; d.recalc(); }, lv0); expect(await G(() => JSON.stringify(window.__rpgDebug.stats()))).toBe(hp0);
   const wd = await pg.evaluate(() => {
     const D = window.__rpgDebug, out = {}, ms = D.monsters().filter((m) => !m.area || m.area === "world");
     out.grid = D.grid()[0] === 120 && D.grid()[1] === 90;
@@ -132,22 +123,26 @@ test('เกมรันครบเส้นทางหลักด้วย P
   if (Object.values(wd).some((v) => v !== true)) errs.push("world check failed: " + JSON.stringify(wd));
   const mp = await pg.evaluate(async () => {
     const D = window.__rpgDebug, M = D.maps, P = window.RpgCore, C = D.chars(), out = {}, g = M.state(), ms = D.monsters();
-    out.starter = g.bag.length >= 2 && g.bag[0].tier === 1;
+    out.starter = g.bag.length === 0 || g.bag.every((w) => w.tier >= 1);
     const slots = ms.filter((m) => m.area === "mp1"); out.slots = slots.length === 25 && slots.filter((m) => m.boss).length === 1;
-    const w = { tier: 6, uid: 500, mods: [{ id: "hp", v: 60 }, { id: "pack", v: 40 }, { id: "dmg", v: 30 }] };
+    const w = { tier: 6, seed: 12345, uid: 500, mods: [{ id: "hp", v: 60 }, { id: "pack", v: 40 }, { id: "dmg", v: 30 }] };
     const r = M.configure(w); const act = slots.filter((m) => m.mapActive && !m.boss), boss = slots.find((m) => m.boss);
     out.packScaled = r.active === 20 && act.length === 20 && M.alive() === 20;
     out.hpScaled = act.every((m) => m.maxHp >= 100 && m.mapDmg > 1.4) && boss.maxHp > act.reduce((s, m) => s + m.maxHp, 0) / act.length * 2 && boss.alive && boss.title.includes("6");
+    // ผังมาจาก seed: ทุกตัวยืนบนพื้นที่เดินถึง ไม่ทับกำแพง · seed เดิมได้ผังเดิม
+    { const L = P.scrollLayout(12345), ox = Math.min(...slots.map((m) => m.homeX)), at = act.map((m) => [m.homeX, m.homeY].join()).sort().join("|"), n0 = D.walls().length;
+      out.layout = act.every((m) => D.walls().every((t) => t.area !== "mp1" || Math.hypot(t.x - m.homeX, t.y - m.homeY) > 0.9)) && ox > 0 && L.mons.length === 24;
+      M.configure(w); out.sameSeed = act.map((m) => [m.homeX, m.homeY].join()).sort().join("|") === at && D.walls().length === n0; }
     out.noRespawn = slots.filter((m) => !m.mapActive).every((m) => !m.alive && m.respawnAt === Infinity);
-    M.setArea("mp1"); out.status = M.status().includes("เทียร์ 6") && /\b(1[6-9]|20)\b/.test(M.status()); out.quant = M.quant() > 20;
+    M.setArea("mp1"); out.status = /ระดับ 6 /.test(M.status()) && /\b(1[6-9]|20)\b/.test(M.status()); out.quant = M.quant() > 20;
     const gold0 = C.gold, bag0 = g.bag.length, ground0 = D.groundLoot.length;
     boss.hp = 1; D.applyDamage({ type: "monster", ref: boss }, 9999, "t", false); window.__tick();
-    out.bossDead = !boss.alive; window.__tick(); window.__tick(); out.done = M.run().done === true && M.status().includes("สำเร็จ");
+    out.bossDead = !boss.alive; window.__tick(); window.__tick(); out.done = M.run().done === true && M.status().includes("🗺️");
     out.rewards = C.gold > gold0 && g.bag.length === bag0 + 1 && g.done >= 1 && g.best === 6 && D.groundLoot.length > ground0;
     const dead = act[0]; dead.hp = 1; D.applyDamage({ type: "monster", ref: dead }, 9999, "t", false); out.noWayDropInMap = g.bag.length === bag0 + 1;
     // เฟส G: ม็อดใหม่ + ท่าบอส
     M.setArea("world");
-    const w2 = { tier: 5, uid: 501, mods: [{ id: "regen", v: 2 }, { id: "haste", v: 20 }, { id: "burn", v: 2 }] };
+    const w2 = { tier: 5, seed: 999, uid: 501, mods: [{ id: "regen", v: 2 }, { id: "haste", v: 20 }, { id: "burn", v: 2 }] };
     M.configure(w2); const bs = slots.find((m) => m.boss), a2 = slots.filter((m) => m.mapActive && !m.boss);
     out.g_mods = a2.every((m) => Math.abs(m.mapSpd - 1.2) < 1e-9 && m.mapRegen === 2) && P.BOSS_KITS.includes(bs.kit) && bs.mapSpd === 1.2;
     M.setArea("mp1"); C.hp = 999;
@@ -155,33 +150,43 @@ test('เกมรันครบเส้นทางหลักด้วย P
     out.g_patterns = thrown === null; if (thrown) out.g_err = thrown;
     M.setArea("world");
     M.setArea("world"); out.statusEmpty = M.status() === "";
-    // ดรอป scroll นอกแมพ: ฆ่ามอนสเตอร์บอสซ้ำ ๆ ต้องมี scroll ตก
-    const wm = ms.find((m) => m.alive && !m.map); const b1 = g.bag.length; wm.boss = true; for (let i = 0; i < 40; i++) D.gearDrop(wm); wm.boss = false; out.worldDrops = g.bag.length > b1;
+    // ม้วนนอกแมพ: มอนหายากของแดนชั้นในเท่านั้น
+    const inner = ms.find((m) => m.alive && m.far && !m.boss), outer = ms.find((m) => m.alive && !m.far && !m.boss && m.area !== "mp1"), rare = (m) => { m.rar = { ...(m.rar || {}), rarity: "rare" }; };
+    rare(inner); rare(outer); g.bag.length = 0; for (let i = 0; i < 100; i++) D.gearDrop(outer); out.outerNone = g.bag.length === 0; for (let i = 0; i < 100; i++) D.gearDrop(inner); out.innerDrops = g.bag.length > 0;
     return out;
   });
   if (Object.values(mp).some((v) => v !== true)) errs.push("map check failed: " + JSON.stringify(mp));
   await pg.keyboard.press("KeyN"); await pg.evaluate(() => window.__tick());
-  const mw = { open: await pg.locator(".mp-win.open").count() === 1, cards: await pg.locator(".mp-card").count() }; if (!mw.open || mw.cards < 2) errs.push("map ui failed");
-  await pg.locator(".mp-card").first().click(); await pg.keyboard.press("Escape");
+  await expect(pg.locator(".mp-win.open")).toHaveCount(1); await pg.locator(".mp-card").first().click(); await pg.locator(".mp-go").click({ force: true });
+  expect(await G(() => window.__rpgDebug.area())).toBe("world"); await expect(pg.locator(".mp-win.open .hw-note")).not.toBeEmpty(); await pg.keyboard.press("Escape"); // ไกลจาก Map Shrine
   const as = await pg.evaluate(() => {
     const D = window.__rpgDebug, C = D.chars(), P = window.RpgCore, A = D.school(), g = D.maps.state(), out = {}, cls = C.classId, o = P.SCHOOLS[cls][0];
     D.recalc(); const h0 = D.maxHp(), a0 = D.stats().armour, pd0 = D.stats().pctDmg, before = { ...D.stats() };
-    A.pick = o.id; A.nodes = [1, 2, 3]; D.recalc(); const s = D.stats(), sum = {};
+    A.open = true; A.pick = o.id; A.nodes = [1, 2, 3]; D.recalc(); const s = D.stats(), sum = {};
     o.nodes.slice(0, 3).forEach((n) => n[1].forEach(([k, v]) => { if (k === "allRes") { ["resFire", "resCold", "resLightning"].forEach((r) => (sum[r] = (sum[r] || 0) + v)); } else sum[k] = (sum[k] || 0) + v; }));
     out.applied = Object.entries(sum).filter(([k]) => !/Pct$/.test(k)).every(([k, v]) => Math.abs((s[k] || 0) - (before[k] || 0) - v) < 1e-6) && Object.keys(sum).length > 0;
     A.pick = null; A.nodes = []; D.recalc(); out.reset = D.maxHp() === h0 && D.stats().armour === a0 && D.stats().pctDmg === pd0;
-    g.best = 0; return out;
+    g.best = 0; A.open = false; return out;
   });
   if (Object.values(as).some((v) => v !== true)) errs.push("school check failed: " + JSON.stringify(as));
-  const au = await pg.evaluate(async () => { const D = window.__rpgDebug; D.maps.state().best = 6; D.chars().gold = 9999; return true; });
+  await pg.evaluate(() => { const D = window.__rpgDebug; D.maps.state().best = 6; D.chars().gold = 9999; });
   await pg.keyboard.press("KeyJ"); await pg.evaluate(() => window.__tick());
-  const aw = { open: await pg.locator(".as-win.open").count() === 1, cards: await pg.locator(".as-card").count() }; if (!aw.open || aw.cards !== 2) errs.push("school ui failed");
-  await pg.locator(".as-card").first().click(); await pg.locator(".as-node").first().click();
-  const picked = await pg.evaluate(() => { const A = window.__rpgDebug.school(); return { pick: !!A.pick, n: A.nodes.slice() }; });
-  if (!picked.pick || picked.n.join() !== "1") errs.push("school click failed " + JSON.stringify(picked));
-  await pg.locator(".as-node").nth(1).click(); await pg.locator(".as-node").nth(3).click();
-  const p2 = await pg.evaluate(() => window.__rpgDebug.school().nodes.slice()); if (p2.join() !== "1,2,4") errs.push("school chain failed " + p2);
-  await pg.evaluate(() => { const A = window.__rpgDebug.school(); A.pick = null; A.nodes = []; window.__rpgDebug.maps.state().best = 0; window.__rpgDebug.recalc(); });
+  await expect(pg.locator(".as-win.open .as-card")).toHaveCount(2);
+  await pg.locator(".as-card").first().click({ force: true }); expect(await G(() => window.__rpgDebug.school().pick), "ยังไม่ผ่านบททดสอบ").toBe(null);
+  await pg.keyboard.press("Escape");
+  // บททดสอบ: ใช้ขวดระหว่างสู้ = ไม่ผ่าน · รอบใหม่ไม่ใช้ = ผ่าน
+  const trial = await G(() => {
+    const real = Date.now; Date.now = () => real() + 1e7; // พ้นเวลาล็อกท่าที่บล็อกก่อนหน้าเดินนาฬิกาไว้
+    const d = window.__rpgDebug, A = d.school(), C = d.chars(), key = window.RpgCore.trialBoss(C.zoneBossKills), boss = d.monsters().find((m) => m.boss && !m.dungeon && (m.bossKey || m.kind) === key), out = [];
+    const kill = (potion) => { A.trial = key; boss.alive = true; boss.trialVoid = false; boss.maxHp = 5000; boss.hp = 4000; if (potion) { C.hp = 5; d.gear().flasks.life.ch = 99; window.__kb["keydown-Q"](); } boss.hp = 1; d.applyDamage({ type: "monster", ref: boss }, 9999, "t", false); out.push(boss.alive, A.open); };
+    kill(true); kill(false); out.push(A.trial); Date.now = real; return out;
+  });
+  expect(trial).toEqual([false, false, false, true, null]);
+  await pg.keyboard.press("KeyJ"); await pg.locator(".as-card").first().click();
+  const open = async (n) => { await pg.locator(`[data-node="${n}"]`).last().click(); await pg.locator('.as-win [data-k="open"]').click({ force: true }); };
+  await open(1); await open(2); await open(5); // 5 ไม่ติดกับที่เปิดไว้หรือแต้มหมดก็ต้องไม่พัง
+  const p2 = await G(() => window.__rpgDebug.school().nodes.slice()); if (p2.slice(0, 2).join() !== "1,2") errs.push("school chain failed " + p2);
+  await G(() => { const A = window.__rpgDebug.school(); A.pick = null; A.nodes = []; window.__rpgDebug.maps.state().best = 0; window.__rpgDebug.recalc(); });
   await pg.keyboard.press("Escape");
   if (Object.values(tg).some((v) => v !== true)) errs.push("telegraph check failed: " + JSON.stringify(tg));
   if (Object.values(ar).some((v) => v !== true)) { errs.push("ailment check failed: " + JSON.stringify(ar)); }
@@ -201,23 +206,22 @@ test('หน้าต่างกระเป๋า/หลอมของ (DOM �
   await pg.goto('/tests/fixtures/rpg-ui-stub.html');
   await pg.waitForFunction(() => window.ui);
   await pg.keyboard.press('KeyI'); await expect(pg.locator('.rpg-win.open')).toHaveCount(1);
+  const K = (k) => pg.locator(`.rpg-win [data-k="${k}"]`), ev = (f) => pg.evaluate(f);
   await pg.locator('.rpg-cell').nth(0).dblclick();
-  expect(await pg.evaluate(() => !!gear.eq.weapon)).toBe(true);
-  // หินปลุกกับอาวุธที่สวมอยู่ แล้วหินยังถูกเลือกอยู่: คลิกไอเทมในกระเป๋าต่อได้เลย
-  await pg.locator('.rpg-stone').nth(0).click(); await pg.locator('.rpg-slot', { hasText: 'อาวุธ' }).click();
-  expect(await pg.evaluate(() => gear.eq.weapon.rarity)).toBe('magic');
-  const idx = await pg.evaluate(() => gear.inv.findIndex((i) => i && i.rarity === 'normal'));
-  await pg.locator('.rpg-cell').nth(idx).click();
-  expect(await pg.evaluate((i) => gear.inv[i].rarity, idx)).toBe('magic');
-  const before = await pg.evaluate(() => gear.stones.awaken);
-  await pg.locator('.rpg-cell').nth(idx).click();
-  expect(await pg.evaluate(() => gear.stones.awaken)).toBe(before);
-  expect((await pg.evaluate(() => toasts)).some((t) => t.includes('⚠️'))).toBe(true);
-  await pg.keyboard.press('Escape');
-  for (let k = 0; k < 2; k++) { const ri = await pg.evaluate(() => gear.inv.findIndex((i) => i.slot === 'ring')); await pg.locator('.rpg-cell').nth(ri).dblclick(); }
-  expect(await pg.evaluate(() => !!(gear.eq.ring1 && gear.eq.ring2))).toBe(true);
+  expect(await ev(() => !!gear.eq.weapon)).toBe(true);
+  // ปลุก: เสนอ 3 ค่า ข้อเสนอเก็บในตัวไอเทม หินอื่นใช้ไม่ได้จนกว่าจะเลือก
+  await K('stone:awaken').click(); expect(await ev(() => [gear.eq.weapon.offer.length, gear.eq.weapon.aff.length, gear.stones.awaken])).toEqual([3, 0, 4]);
+  await pg.keyboard.press('Escape'); await pg.keyboard.press('KeyI'); await pg.locator('[data-slot="weapon"]').click(); await expect(pg.locator('.rpg-pick .hw-row')).toHaveCount(3);
+  await K('stone:fill').click({ force: true }); expect(await ev(() => gear.stones.fill)).toBe(3); await expect(pg.locator('.rpg-win .hw-note')).toContainText('⚠️');
+  const want = await ev(() => gear.eq.weapon.offer[1].id); await K('offer:1').click(); expect(await ev(() => [gear.eq.weapon.aff.map((a) => a.id), gear.eq.weapon.offer || null])).toEqual([[want], null]);
+  await K('stone:fill').click(); await K('offer:0').click(); expect(await ev(() => gear.eq.weapon.aff.length)).toBe(2);
+  // แยก → ได้เศษ → ฝังกลับ
+  await K('stone:strip').click(); await K('strip:0').click(); expect(await ev(() => [gear.eq.weapon.aff.length, Object.values(gear.shards)])).toEqual([1, [1]]);
+  await K('stone:embed').click(); await pg.locator('[data-k^="embed:"]').click(); expect(await ev(() => [gear.eq.weapon.aff.length, Object.keys(gear.shards).length, gear.stones.embed || 0])).toEqual([2, 0, 0]);
+  for (let k = 0; k < 2; k++) { const ri = await ev(() => gear.inv.findIndex((i) => i.slot === 'ring')); await pg.locator('.rpg-cell').nth(ri).dblclick(); }
+  expect(await ev(() => !!(gear.eq.ring1 && gear.eq.ring2))).toBe(true);
   const g0 = await pg.evaluate(() => getGold()); const ni = await pg.evaluate(() => gear.inv.findIndex((i) => i && i.rarity === 'normal'));
-  await pg.locator('.rpg-cell').nth(ni).click(); await pg.locator('button', { hasText: 'ขาย' }).click();
+  await pg.locator('.rpg-cell').nth(ni).click(); await K('sell').click();
   expect(await pg.evaluate(() => getGold())).toBeGreaterThan(g0);
   await expect(pg.locator('.rpg-stats')).toContainText('ต้านไฟ');
   await pg.keyboard.press('Escape'); await expect(pg.locator('.rpg-win.open')).toHaveCount(0);

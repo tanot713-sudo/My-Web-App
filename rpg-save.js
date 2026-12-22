@@ -1,17 +1,18 @@
 /* rpg-save.js — เซฟของเกม Himavanta (docs/rpg-design.md หัวข้อ 6) · UMD ไม่แตะ DOM: ในเบราว์เซอร์คือ window.RpgSave, ใน node require() ได้
    คีย์: tanot:rpg:save (sync blob) · tanot:rpg:settings (local) · tanot:rpg:backup (local) — กฎอยู่ใน data-registry.js
-   รูปแบบเซฟรุ่นปัจจุบัน: { v: 2, savedAt, char, gear, story, stats }
+   รูปแบบเซฟรุ่นปัจจุบัน: { v: 3, savedAt, char, gear, story, stats } — รุ่นเก่าแปลงใน rpg-migrate.js (ต้องโหลดก่อนไฟล์นี้)
      char  = ตัวละคร (เลเวล ทอง ตำแหน่ง ของ ฯลฯ) · gear = กระเป๋า/อุปกรณ์/หินหลอม/ยันต์/เส้นทางวิชา/สำนัก/ม้วนแผนที่
      story = { flags } เนื้อเรื่อง · stats = { playMs, kills, bosses, scrollBest }
-   G1 เก็บ { v: 2, savedAt, char } โดยมี gear/story ซ้อนอยู่ใน char — normalize() ยกออกมาเป็นระดับบนให้
+   G1 เก็บ { savedAt, char } โดยมี gear/story ซ้อนอยู่ใน char — normalize() ยกออกมาเป็นระดับบนให้
    ห้ามทำข้อมูลผู้เล่นหาย: ฟิลด์ที่ไม่รู้จักไม่ถูกตัด (เกมอ่านเฉพาะที่รู้จัก) · ทุกการเขียนทับต้องสำรองของเดิมก่อน */
 (function (root) {
   "use strict";
   const KEY_SAVE = "tanot:rpg:save", KEY_SETTINGS = "tanot:rpg:settings", KEY_BACKUP = "tanot:rpg:backup";
-  const VERSION = 2;
+  const M = typeof module !== "undefined" && module.exports ? require("./rpg-migrate.js") : root.RpgMigrate;
+  const VERSION = M.VERSION;
   const MAX_BYTES = 900 * 1024;          // /api/sync รับ ≤ 1 MB ต่อ doc (functions/api/sync.js MAX_DATA) — เผื่อไว้
   const WARN_BYTES = 256 * 1024;         // เกินนี้ = ควรแยกกระเป๋าเป็นอีกคีย์ (docs/rpg-design.md 6.2)
-  const BACKUP_KEEP = 3;
+  const BACKUP_KEEP = 3, PRE_KEEP = 3;
   const CLASSES = ["knight", "mage", "archer", "rogue"];
   const BAD_KEYS = ["__proto__", "constructor", "prototype"];
 
@@ -32,16 +33,21 @@
   function normalize(doc) {
     if (!isObj(doc)) return { ok: false, error: "format" };
     if (doc.v != null && (typeof doc.v !== "number" || doc.v > VERSION || doc.v < 2)) return { ok: false, error: doc.v > VERSION ? "newer" : "version" };
-    if (!isObj(doc.char)) return { ok: false, error: "format" };
-    const clean = scrub(doc, 0);
+    const v65 = M.isV65(doc);
+    if (!v65 && !isObj(doc.char)) return { ok: false, error: "format" };
+    let clean = scrub(doc, 0);
     if (!clean) return { ok: false, error: "format" };
-    const char = clean.char;
+    if (v65) { try { clean = M.migrate(clean); } catch (e) { return { ok: false, error: "migrate" }; } }
+    let char = clean.char;
     // G1: gear/story ซ้อนอยู่ใน char → ยกขึ้นระดับบน (ถ้าระดับบนมีแล้วให้ระดับบนชนะ)
-    const gear = isObj(clean.gear) ? clean.gear : (isObj(char.gear) ? char.gear : null);
+    let gear = isObj(clean.gear) ? clean.gear : (isObj(char.gear) ? char.gear : null);
     const story = isObj(clean.story) ? clean.story : (isObj(char.story) ? char.story : { flags: {} });
     if (gear && ((gear.inv != null && !Array.isArray(gear.inv)) || (gear.eq != null && !isObj(gear.eq)))) return { ok: false, error: "format" };
     delete char.gear; delete char.story;
     if (!isObj(story.flags)) story.flags = {};
+    if (clean.v !== VERSION) {
+      try { const m = M.migrate({ v: clean.v || 2, char, gear }); char = m.char; gear = m.gear; } catch (e) { return { ok: false, error: "migrate" }; }
+    }
     const num = (n, lo, hi, d) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d);
     if (char.level != null) char.level = Math.floor(num(char.level, 1, 999, 1));
     if (char.gold != null) char.gold = Math.floor(num(char.gold, 0, 1e12, 0));
@@ -59,15 +65,26 @@
   const store = (s) => s || (typeof localStorage !== "undefined" ? localStorage : null);
   function getJson(s, key) { try { const v = s.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
-  // ----- สำรอง: { v:1, loaded, before: [ {at, save} … ], corrupt: <ข้อความดิบของเซฟที่อ่านไม่ได้ล่าสุด> } -----
-  function readBackup(s) { const b = getJson(s, KEY_BACKUP); return isObj(b) ? { loaded: isObj(b.loaded) ? b.loaded : null, before: Array.isArray(b.before) ? b.before.filter(isObj) : [], corrupt: typeof b.corrupt === "string" ? b.corrupt : null } : { loaded: null, before: [], corrupt: null }; }
+  // ----- สำรอง: { v:1, loaded, before: [ {at, save} … ], pre: [ {at, save} … ] = เซฟรุ่นเก่าก่อนแปลง (ดิบ), corrupt: <ข้อความดิบของเซฟที่อ่านไม่ได้ล่าสุด> } -----
+  function readBackup(s) { const b = getJson(s, KEY_BACKUP); return isObj(b) ? { loaded: isObj(b.loaded) ? b.loaded : null, before: Array.isArray(b.before) ? b.before.filter(isObj) : [], pre: Array.isArray(b.pre) ? b.pre.filter(isObj) : [], corrupt: typeof b.corrupt === "string" ? b.corrupt : null } : { loaded: null, before: [], pre: [], corrupt: null }; }
   function writeBackup(s, b) {
     const out = { v: 1, loaded: b.loaded || null, before: (b.before || []).slice(0, BACKUP_KEEP - 1) };
+    if (b.pre && b.pre.length) out.pre = b.pre;
     if (b.corrupt) out.corrupt = b.corrupt;
     try { s.setItem(KEY_BACKUP, JSON.stringify(out)); return true; } catch (e) { return false; }
   }
   function backupLoaded(s, save) { const b = readBackup(s); b.loaded = { at: Date.now(), save: clone(save) }; return writeBackup(s, b); }
   function backupBefore(s, save) { const b = readBackup(s); b.before.unshift({ at: Date.now(), save: clone(save) }); return writeBackup(s, b); }
+
+  // เซฟรุ่นเก่าต้องถูกเก็บดิบให้สำเร็จก่อนมีอะไรเขียนทับ · ชุดแรกสุดไม่ถูกไล่ออก ที่เหลือเก็บชุดล่าสุด
+  const isOld = (doc) => isObj(doc) && (isObj(doc.char) || M.isV65(doc)) && (doc.v == null || doc.v < VERSION);
+  function keepPre(s, doc) {
+    const b = readBackup(s), text = JSON.stringify(doc);
+    if (b.pre.some((e) => JSON.stringify(e.save) === text)) return true;
+    b.pre.push({ at: Date.now(), save: doc });
+    if (b.pre.length > PRE_KEEP) b.pre.splice(1, b.pre.length - PRE_KEEP);
+    return writeBackup(s, b);
+  }
 
   // ----- อ่านเซฟ: คืน { save|null, recovered, error } · เซฟพัง → ใช้สำเนา "loaded" ล่าสุด -----
   function load(storage) {
@@ -76,9 +93,11 @@
     if (!raw) return { save: null, recovered: false, error: null };
     let doc = null; try { doc = JSON.parse(raw); } catch (e) { doc = null; }
     const n = doc ? normalize(doc) : { ok: false, error: "format" };
+    if (isOld(doc)) keepPre(s, doc); // เก็บไม่ได้ = write() จะลองอีกครั้งและไม่ยอมทับ
     if (n.ok) { backupLoaded(s, n.save); return { save: n.save, recovered: false, error: null }; }
     // เซฟจากเกมรุ่นใหม่กว่า (ซิงก์มาหาหน้าเก่าที่ค้างแคช): ไม่ถอยไปใช้สำเนา และ write() จะไม่ยอมทับ
-    if (n.error === "newer") return { save: null, recovered: false, error: "newer" };
+    // แปลงรุ่นไม่สำเร็จ: เช่นเดียวกัน (สำเนา loaded เก่ากว่าเซฟจริง)
+    if (n.error === "newer" || n.error === "migrate") return { save: null, recovered: false, error: n.error };
     const bk = readBackup(s);
     if (bk.corrupt !== raw) { bk.corrupt = raw; writeBackup(s, bk); } // เก็บของดิบไว้ก่อนมีอะไรเขียนทับ
     const cand = bk.loaded && bk.loaded.save ? normalize(bk.loaded.save) : { ok: false };
@@ -93,6 +112,10 @@
     if (!n.ok) return { ok: false, error: n.error };
     const old = getJson(s, KEY_SAVE);
     if (old && typeof old.v === "number" && old.v > VERSION) return { ok: false, error: "newer" };
+    if (isOld(old)) {
+      if (normalize(old).error === "migrate") return { ok: false, error: "migrate" };
+      if (!keepPre(s, old)) return { ok: false, error: "backup" };
+    }
     const text = JSON.stringify(n.save);
     try { s.setItem(KEY_SAVE, text); } catch (e) { return { ok: false, error: "quota" }; }
     return { ok: true, bytes: text.length, big: text.length > WARN_BYTES };

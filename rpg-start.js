@@ -4,7 +4,7 @@
   "use strict";
   const S = root.RpgSave, RT = root.RpgText.T;
   const CLS = root.RpgContent.DATA.cls;
-  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-art.js", "rpg-ui.js", "rpg-yant.js",
+  const GAME_SCRIPTS = ["vendor/phaser/phaser.min.js", "rpg-core.js", "rpg-story.js", "rpg-art.js", "rpg-window.js", "rpg-ui.js", "rpg-yant.js",
     "rpg-path.js", "rpg-scroll.js", "rpg-school.js", "rpg-palette.js", "rpg-sprites.js", "rpg-main.js"];
 
   root.TANOT_NO_RELOAD_BAR = true; // หน้านี้จัดการ "มีเซฟใหม่จากเครื่องอื่น" เอง
@@ -28,8 +28,9 @@
     host.appendChild(topBar());
     const h1 = el("h1", "rt-logo"), logo = el("img", "g-logo"); logo.src = "assets/rpg/title/logo.svg"; logo.alt = "Himavanta"; logo.width = 760; logo.height = 140; h1.appendChild(logo); host.appendChild(h1);
     if (loaded.recovered) { const c = el("div", "callout warn", RT("st.recovered")); c.setAttribute("role", "status"); host.appendChild(c); }
-    else if (!save && loaded.error) { const c = el("div", "callout err", RT(loaded.error === "newer" ? "st.err.newer" : "st.loadBroken")); c.setAttribute("role", "status"); host.appendChild(c); }
+    else if (!save && loaded.error) { const c = el("div", "callout err", RT(["newer", "migrate"].includes(loaded.error) ? "st.err." + loaded.error : "st.loadBroken")); c.setAttribute("role", "status"); host.appendChild(c); }
     if (loaded.error === "newer") return; // ห้ามเล่น/สร้างทับเซฟของเกมรุ่นใหม่กว่า — โหลดหน้าใหม่ให้ได้โค้ดล่าสุด
+    if (loaded.error === "migrate") { host.appendChild(btn(RT("st.export"), "primary", () => download(root.localStorage.getItem(S.KEY_SAVE)))); return; } // แปลงรุ่นไม่ได้: ไม่มีทางเขียนทับ ให้เก็บไฟล์เดิมไว้ก่อน
     const body = el("div", "rt-body"); host.appendChild(body);
     body.appendChild(save && !state.creating ? home(save) : createView(!!save));
   }
@@ -128,7 +129,9 @@
     bar.appendChild(file);
     bar.appendChild(btn(RT("st.import"), "", () => file.click()));
     if (save) bar.appendChild(btn(RT("st.export"), "", () => exportSave(save)));
-    if (S.readBackup(root.localStorage).before.length) bar.appendChild(btn(RT("st.restore"), "", restore));
+    const bk = S.readBackup(root.localStorage);
+    if (bk.before.length) bar.appendChild(btn(RT("st.restore"), "", () => restore(bk.before[0])));
+    bk.pre.slice().reverse().forEach((e) => bar.appendChild(btn(RT("st.restorePre", { date: root.OME_I18N.date(e.at) }), "", () => restore(e))));
     return bar;
   }
 
@@ -145,15 +148,15 @@
     state.creating = false; render(); toast(RT("st.importOk"), "ok");
   }
 
-  function exportSave(save) {
+  const exportSave = (save) => download(S.exportText(save));
+  function download(text) {
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
-    const url = URL.createObjectURL(new Blob([S.exportText(save)], { type: "application/json" }));
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
     const a = el("a"); a.href = url; a.download = "himavanta-save-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + ".json";
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  async function restore() {
-    const before = S.readBackup(root.localStorage).before[0]; if (!before) return;
+  async function restore(before) {
     const n = S.normalize(before.save); if (!n.ok) { toast(RT("st.err." + n.error), "err"); return; }
     const m = S.summary(n.save);
     const msg = RT("st.restoreConfirm", { name: m.name || CLS[m.classId], level: num(m.level), gold: num(m.gold) });

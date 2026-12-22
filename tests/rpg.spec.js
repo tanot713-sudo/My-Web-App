@@ -53,7 +53,7 @@ test('เซฟ → รีโหลด → ตัวละครเดิม (�
   await page.reload();
   await expect(page.locator('#rpg-start .card h2')).toHaveText('bทอง/b'); // cleanName ตัด < > และช่องว่าง
   const s = await read(page, SAVE);
-  expect(s.v).toBe(2);
+  expect(s.v).toBe(3);
   expect(s.char).toMatchObject({ classId: 'archer', gold: 321 });
   expect(s.char.gear, 'gear อยู่ระดับบน ไม่ซ้อนใน char').toBeUndefined();
   expect(s.gear.stones).toBeTruthy();
@@ -90,7 +90,7 @@ test('เซฟเสีย → ใช้สำเนาสำรอง แล�
 });
 
 test('เซฟที่อ่านไม่ได้ไม่ถูกทับ: รุ่นใหม่กว่า = ไม่ให้เล่น/สร้าง · เสีย = เก็บของดิบไว้ก่อน', async ({ page }) => {
-  const newer = JSON.stringify({ v: 3, char: { level: 40 } });
+  const newer = JSON.stringify({ v: 4, char: { level: 40 } });
   await seed(page, newer);
   await page.goto('/rpg.html');
   await expect(page.locator('#rpg-start .callout.err')).toBeVisible();
@@ -109,7 +109,7 @@ test('ส่งออก → นำเข้า: ตรวจก่อนเข�
   await page.locator('#rpg-saves').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'ส่งออกเซฟ' }).click()]);
   const exported = JSON.parse(fs.readFileSync(await dl.path(), 'utf8'));
-  expect(exported).toMatchObject({ v: 2, char: { gold: 77 }, gear: { stones: { awaken: 9 } } });
+  expect(exported).toMatchObject({ v: 3, char: { gold: 77 }, gear: { stones: { awaken: 9 } } });
 
   const pick = (content) => page.locator('#rpg-file').setInputFiles({ name: 's.json', mimeType: 'application/json', buffer: Buffer.from(content) });
   const before = await page.evaluate((k) => localStorage.getItem(k), SAVE);
@@ -148,6 +148,37 @@ test('ตัวละครใหม่ทับตัวเดิม: ถาม
   await page.locator('dialog.dialog').getByRole('button', { name: 'ตัวละครใหม่' }).click();
   await expect.poll(async () => (await read(page, SAVE)).char.name).toBe('ใหม่');
   expect((await read(page, BACKUP)).before[0].save.char.gold).toBe(77);
+});
+
+test('เปิดเซฟรุ่น 2 จากเกมที่ปล่อยแล้ว: แปลงครบ เก็บต้นฉบับ และกดกู้ฉบับก่อนแปลงได้', async ({ page }) => {
+  const errors = await prepare(page);
+  await mockPhaser(page);
+  const old = JSON.stringify(require('./fixtures/rpg-save-v2.json').full);
+  await seed(page, old);
+  await page.goto('/rpg.html?debug=1');
+  await page.getByRole('button', { name: 'เล่นต่อ' }).click();
+  await page.waitForFunction(() => window.__ready);
+  for (let i = 0; i < 5; i++) await page.evaluate(() => window.__tick());
+  const mem = await page.evaluate(() => { const g = window.__rpgDebug.gear(); return [g.inv.length, Object.keys(g.eq).length, Object.keys(g.yants).length]; });
+  await page.evaluate(() => window.RpgGame.flush());
+  const s = await read(page, SAVE);
+  expect([s.v, s.gear.inv.length, Object.keys(s.gear.eq).length, Object.keys(s.gear.yants).length]).toEqual([3, ...mem]);
+  expect(JSON.stringify((await read(page, BACKUP)).pre[0].save)).toBe(old);
+  await page.evaluate(() => { window.__rpgDebug.chars().gold = 1; window.RpgGame.flush(); });
+  await page.reload();
+  await page.locator('#rpg-saves').click();
+  const restore = page.getByRole('button', { name: /ก่อนแปลง|ก่อนอัปเดต/ });
+  await restore.click();
+  await page.locator('dialog.dialog .primary, dialog.dialog .btn').last().click();
+  await expect(page.locator('#rpg-start .card')).toContainText('5,732');
+  expect(errors).toEqual([]);
+});
+
+test('ตรรกะเกมบน Node: ทุกไฟล์ tests/rpg-*.test.js ผ่าน', () => {
+  for (const f of fs.readdirSync(__dirname).filter((n) => /^rpg-.*\.test\.js$/.test(n))) {
+    const r = require('child_process').spawnSync(process.execPath, [path.join(__dirname, f)], { encoding: 'utf8' });
+    expect(r.status, f + '\n' + r.stdout.slice(-1500) + r.stderr.slice(-1500)).toBe(0);
+  }
 });
 
 test('กฎคีย์: save ซิงก์ · settings/backup อยู่เฉพาะเครื่อง', async ({ page }) => {
@@ -195,14 +226,16 @@ test('ซิงก์ 2 เครื่อง: ตัวละครไปเค
 test('ขนาดเซฟตอนกระเป๋าเต็มทุกช่องต่ำกว่าเพดาน /api/sync มาก', () => {
   const P = require('../rpg-core.js');
   const S = require('../rpg-save.js');
-  const gear = { v: 1, inv: [], eq: {}, stones: {}, yantElems: {}, flasks: P.newFlasks(), paths: [], school: { pick: 'wall', nodes: [1, 2, 3, 4, 5, 6, 7, 8] }, yantSkills: { bag: [], sock: {}, uid: 100 }, scrolls: { bag: [], uid: 30 } };
-  const rare = () => { const it = P.makeItem('sword', 40, 'normal'); P.applyStone('awaken', it); while (P.applyStone('fill', it).ok); it.yant = 'ye_fire:2'; return it; };
+  const gear = { v: 3, inv: [], eq: {}, stones: {}, yants: {}, shards: {}, flasks: P.newFlasks(), paths: { a: 8, b: 8, c: 8 }, school: { pick: 'wall', nodes: [1, 2, 3, 4, 5, 6, 7, 8], open: true, trial: null }, scrolls: { bag: [], uid: 100, done: 99, best: 10, init: true } };
+  const rare = () => { const it = P.makeItem('sword', 40, 'rare'); it.yant = 'ye_fire:2'; it.upg = 5; it.offer = it.aff.slice(0, 3); return it; };
   for (let i = 0; i < P.BAG_SIZE; i++) gear.inv.push(rare());
   for (const s of ['weapon', 'body', 'helm', 'gloves', 'boots', 'belt', 'amulet', 'ring1', 'ring2']) gear.eq[s] = rare();
-  for (let i = 0; i < 60; i++) gear.yantSkills.bag.push({ id: 'ys_brutal', uid: i, lv: 5 });
-  for (let i = 0; i < 20; i++) gear.scrolls.bag.push({ tier: 10, uid: i, mods: [{ id: 'hp', v: 60 }, { id: 'pack', v: 40 }, { id: 'dmg', v: 30 }] });
-  const n = S.normalize({ v: 2, savedAt: 1, char: { level: 99, gold: 1e9, gear }, story: { flags: Object.fromEntries(Array.from({ length: 200 }, (_, i) => ['flag' + i, 1])) } });
+  for (const k of [...P.YANT_ELEM_ORDER, ...P.YANT_SKILL_ORDER]) for (const t of [0, 1, 2]) gear.yants[k + ':' + t] = 9999;
+  for (const a of P.AFFIXES) for (let t = 0; t < 5; t++) gear.shards[a.id + ':' + t] = P.SHARD_MAX;
+  for (let i = 0; i < P.SCROLL_BAG_MAX; i++) gear.scrolls.bag.push({ tier: 10, seed: 4294967295, uid: i, mods: [{ id: 'hp', v: 60 }, { id: 'pack', v: 40 }, { id: 'dmg', v: 30 }] });
+  const n = S.normalize({ v: 3, savedAt: 1, char: { level: 99, gold: 1e9 }, gear, story: { flags: Object.fromEntries(Array.from({ length: 200 }, (_, i) => ['flag' + i, 1])) } });
   expect(n.ok).toBe(true);
+  expect(n.save.gear.inv).toHaveLength(P.BAG_SIZE);
   const bytes = JSON.stringify(n.save).length;
   expect(bytes).toBeLessThan(S.WARN_BYTES);
 });
@@ -232,6 +265,7 @@ test('ภาษาอังกฤษ: หน้าเริ่มและหน
   await page.waitForFunction(() => window.__ready);
   expect(await thaiLeaks(page)).toEqual([]);
   await page.evaluate(() => { const D = window.__rpgDebug; D.chars().level = 20; D.chars().gold = 99999; for (let i = 0; i < 60; i++) D.gearDrop(D.monsters()[0]); D.maps.state().best = 6; });
+  await page.evaluate(() => { const D = window.__rpgDebug, P = window.RpgCore; D.school().open = true; for (let i = 0; i < 3; i++) D.maps.state().bag.push({ ...P.rollScroll(3 + i), uid: 900 + i }); D.gear().eq.weapon = P.makeItem('sword', 20, 'rare'); });
   for (const key of ['KeyI', 'KeyG', 'KeyT', 'KeyJ', 'KeyN']) {
     await page.keyboard.press(key);
     await page.evaluate(() => window.__tick());
