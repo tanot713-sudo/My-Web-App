@@ -722,7 +722,7 @@
   }
 
   window.__rpgDebug = { biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), yantSkills: () => yantSkillState(), skillYantIds, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
-  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier, kit) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); const ok = startMap(w.uid); if (mapRun) mapRun.kit = kit; return ok; }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true, t0: Date.now(), kit: null }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
+  window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier, kit) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); const ok = startMap(w.uid); if (mapRun) mapRun.kit = kit; return ok; }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true, t0: Date.now(), kit: null }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
   initGearUi();
@@ -2152,6 +2152,19 @@
     src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination); src.start();
     wxSnd = { filter, gain };
   }
+  // หมอกนุ่ม: อบวงไล่โปร่งเป็นภาพครั้งเดียว (เดิมวาดวงรีซ้อน 72 วงทุกเฟรม)
+  let wxFog = null;
+  function fogBlobs() {
+    if (wxFog) return wxFog;
+    if (!scene.textures.exists("fog_blob")) {
+      const t = scene.textures.createCanvas("fog_blob", 128, 128), c = t.getContext(), g = c.createRadialGradient(64, 64, 4, 64, 64, 64);
+      g.addColorStop(0, "rgba(232,238,245,1)"); g.addColorStop(0.55, "rgba(232,238,245,.6)"); g.addColorStop(1, "rgba(232,238,245,0)");
+      c.fillStyle = g; c.fillRect(0, 0, 128, 128); t.refresh();
+    }
+    wxFog = Array.from({ length: 8 }, () => scene.add.image(0, 0, "fog_blob").setScrollFactor(0).setDepth(99201));
+    return wxFog;
+  }
+
   function updateWeather(nowMs) {
     const d = desiredWeather();
     if (d.kind !== wxKind) { wxI -= 0.025; if (wxI <= 0.01) { wxI = 0; wxKind = d.kind; if (uiReady && currentArea.id === "world" && wxKind !== "none") { toast(P.weatherNote(wxKind)); if (wxKind === "storm") { try { sfx.thunder(); } catch (e) { /* ข้าม */ } } } } }
@@ -2161,6 +2174,7 @@
       wxParts = Array.from({ length: 220 }, () => ({ x: Math.random(), y: Math.random(), s: 0.6 + Math.random() * 0.8, ph: Math.random() * 6.28 }));
     }
     wxGfx.clear();
+    if (wxFog && (wxKind !== "fog" || wxI < 0.02)) wxFog.forEach((b) => b.setVisible(false));
     // เสียงบรรยากาศ
     if (audioCtx) {
       ensureWeatherSound();
@@ -2175,7 +2189,7 @@
     if (wxKind === "none" || wxI < 0.02) return;
     const w = scene.scale.width, h = scene.scale.height, t = nowMs / 1000;
     if (wxKind === "rain" || wxKind === "storm") {
-      const storm = wxKind === "storm", n = Math.floor(190 * wxI);
+      const storm = wxKind === "storm", n = Math.floor((lowFx ? 80 : 190) * wxI);
       wxGfx.fillStyle(0x1e293b, 0.14 * wxI); wxGfx.fillRect(0, 0, w, h);
       wxGfx.lineStyle(1.4, 0xbcd0ff, 0.5);
       for (let k = 0; k < n; k++) {
@@ -2192,13 +2206,13 @@
         if (wxFlash > 0.02) { wxGfx.fillStyle(0xffffff, wxFlash * 0.55); wxGfx.fillRect(0, 0, w, h); wxFlash *= 0.86; }
       }
     } else if (wxKind === "snow") {
-      const n = Math.floor(150 * wxI);
+      const n = Math.floor((lowFx ? 60 : 150) * wxI);
       wxGfx.fillStyle(0xe2e8f0, 0.07 * wxI); wxGfx.fillRect(0, 0, w, h);
       wxGfx.fillStyle(0xffffff, 0.88);
       for (let k = 0; k < n; k++) {
         const p = wxParts[k];
         p.y += (1.2 + p.s * 1.6) / h; p.x += (Math.sin(t * 1.2 + p.ph) * 0.5 - 0.25) / w; if (p.y > 1) { p.y -= 1; p.x = Math.random(); } if (p.x < 0) p.x += 1; if (p.x > 1) p.x -= 1;
-        wxGfx.fillCircle(p.x * w, p.y * h, 1 + p.s * 1.6);
+        const r = 1 + p.s * 1.4; wxGfx.fillRect(p.x * w - r, p.y * h - r, r * 2, r * 2); // สี่เหลี่ยมเล็ก วาดถูกกว่าวงกลมมาก
       }
     } else if (wxKind === "dust") {
       const n = Math.floor(45 * wxI);
@@ -2212,10 +2226,10 @@
       }
     } else if (wxKind === "fog") {
       wxGfx.fillStyle(0xdbe4ee, 0.07 * wxI); wxGfx.fillRect(0, 0, w, h);
-      for (let k = 0; k < 8; k++) {  // หมอกนุ่ม: ซ้อนวงรีหลายชั้นโปร่งมาก ขอบจึงจางไม่เป็นวงแข็ง
-        const p = wxParts[k], x = ((p.x * (w + 800) + t * (6 + p.s * 8)) % (w + 800)) - 400, y = p.y * h, bw = 560 * p.s, bh = 170 + p.s * 90;
-        for (let j = 0; j < 9; j++) { const f = 1 - j * 0.105; wxGfx.fillStyle(0xe8eef5, 0.017 * wxI); wxGfx.fillEllipse(x, y, bw * f, bh * f); }
-      }
+      fogBlobs().forEach((b, k) => {
+        const p = wxParts[k], x = ((p.x * (w + 800) + t * (6 + p.s * 8)) % (w + 800)) - 400;
+        b.setVisible(!lowFx || k < 4).setPosition(x, p.y * h).setDisplaySize(560 * p.s, 170 + p.s * 90).setAlpha(0.16 * wxI);
+      });
     }
   }
 
@@ -2730,6 +2744,7 @@
 
   // ================= สร้างฉาก =================
   function create() {
+    leanShapes();
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
     // ----- แอนิเมชัน 8 ทิศของผู้เล่น (ยืน/วิ่ง/โจมตี) -----
@@ -3103,13 +3118,69 @@
   let zoomTween = null, viewMode = 3, viewZoom = 1.25, uiCam = null;
   const VIEW_ZOOM = { 1: 1.9, 3: 1.25 }; // มุมมอง 1 = ใกล้ตัว · มุมมอง 3 = ไกล เห็นภาพรวม
   // ซูมกล้องเข้ากระแทกแล้วคืนตัว (ใช้กับสกิลใหญ่/ฆ่าบอส/เลเวลอัป)
+  // Phaser แตกโค้ง/วงกลมทุกอันเป็น 100 จุด (วงรี 64) แล้ว triangulate ใหม่ทุกเฟรม — แตกตามขนาดจริงแทน
+  function leanShapes() {
+    try {
+      const G = Phaser.GameObjects.Graphics.prototype;
+      if (G.__lean) return;
+      G.__lean = true;
+      const TAU = Math.PI * 2, ellipse = G.fillEllipse;
+      G.fillEllipse = function (x, y, w, h, smooth) { return ellipse.call(this, x, y, w, h, smooth || 20); };
+      G.arc = function (x, y, r, a0, a1, ccw) { // กติกามุมเดียวกับ renderer ของ Phaser
+        let d = a1 - a0;
+        if (ccw) d = d < -TAU ? -TAU : d > 0 ? (d % TAU) - TAU : d;
+        else d = d > TAU ? TAU : d < 0 ? TAU + (d % TAU) : d;
+        const n = Math.max(Math.ceil(Math.abs(d) * 1.9), Math.min(32, Math.ceil(Math.abs(d) * r / 5)));
+        for (let i = 0; i <= n; i++) { const a = a0 + (d * i) / (n || 1); this.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        return this;
+      };
+      for (const [cls, key, val] of [[Phaser.GameObjects.Arc, "_iterations", 1 / 20], [Phaser.GameObjects.Ellipse, "_smoothness", 20]]) {
+        const P2 = cls.prototype, update = P2.updateData;
+        P2.updateData = function () { this[key] = val; return update.call(this); };
+      }
+      // setColor/setFontSize วาดตัวหนังสือใหม่ทุกครั้งแม้ค่าเดิม — HUD เรียกทุกเฟรม
+      const TP = Phaser.GameObjects.Text.prototype, color = TP.setColor, size = TP.setFontSize;
+      TP.setColor = function (c) { return this.style.color === c ? this : color.call(this, c); };
+      TP.setFontSize = function (v) { return this.style.fontSize === (typeof v === "number" ? v + "px" : v) ? this : size.call(this, v); };
+    } catch (e) { window.__dbg("lean shapes failed: " + e); }
+  }
   // แยกกล้อง: กล้องหลัก (ซูมได้) วาดเฉพาะของในโลก · กล้อง UI (ซูม 1 คงที่) วาดเฉพาะ HUD (scrollFactor 0)
+  // ของในฉากมีหลายพันชิ้น: ข้ามชิ้นที่ถูก cull แบบไม่เรียกฟังก์ชัน และ sort เฉพาะตอนลำดับความลึกเปลี่ยนจริง
+  function leanDisplayList(sc) {
+    try {
+      sc.cameras.getVisibleChildren = function (list, cam) {
+        const bit = cam.id, hudOnly = cam.__hudOnly, out = [];
+        for (let i = 0; i < list.length; i++) {
+          const o = list[i];
+          if (o.cameraFilter & bit || (hudOnly && o.scrollFactorX !== 0)) continue;
+          if (o.willRender(cam)) out.push(o);
+        }
+        return out;
+      };
+      const dl = sc.children;
+      dl.depthSort = function () { // เกือบเรียงอยู่แล้วทุกเฟรม: insertion sort (stable) ถูกกว่า sort ใหม่ทั้งก้อน
+        if (!this.sortChildrenFlag) return;
+        const l = this.list;
+        for (let i = 1, moved = 0; i < l.length; i++) {
+          const o = l[i];
+          let j = i - 1;
+          if (l[j]._depth <= o._depth) continue;
+          do { l[j + 1] = l[j]; j--; } while (j >= 0 && l[j]._depth > o._depth);
+          l[j + 1] = o;
+          if ((moved += i - j) > 40000) { l.sort(this.sortByDepth); break; } // ลำดับพังทั้งฉาก (สร้างโลก/ย้ายพื้นที่)
+        }
+        this.sortChildrenFlag = false;
+      };
+    } catch (e) { window.__dbg("lean display list failed: " + e); }
+  }
   function setupViewCameras(sc) {
+    leanDisplayList(sc);
     try {
       const GO = Phaser.GameObjects.GameObject;
       if (GO && GO.prototype && !GO.prototype.__camSplit) {
         const orig = GO.prototype.willRender;
         GO.prototype.willRender = function (camera, ...rest) {
+          if (camera && (this.cameraFilter & camera.id)) return false; // ของนอกจอ (cullWorld)
           if (camera && (camera.__hudOnly || camera.__worldOnly)) {
             let o = this; while (o.parentContainer) o = o.parentContainer;
             const hud = o.scrollFactorX === 0;
@@ -4054,8 +4125,43 @@
     const c = scene.add.circle(x + (Math.random() - 0.5) * 6, y, 3, 0xd6c9a0, 0.5).setDepth(isoDepth(myX, myY) - 1);
     scene.tweens.add({ targets: c, scale: 2.6, y: y - 7, alpha: 0, duration: 420, onComplete: () => c.destroy() });
   }
-  function update() {
+  // ---- ไม่วาดของนอกจอ (Phaser ไม่ตัดให้เอง โลกมีของหลายพันชิ้น) + พักแอนิเมชันวนของชิ้นที่ถูกตัด ----
+  // ใช้บิตของกล้องหลักใน cameraFilter แทน visible เพราะเกมเปิด/ปิด visible เองอยู่แล้ว
+  let cullTick = 0, cullX = 0, cullY = 0;
+  // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
+  let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
+  function fxBudget(delta) {
+    if (lowFx || !(delta < 200) || ++fxWarm < 120) return;
+    slowSum += delta;
+    if (++slowN < 90) return;
+    if (slowSum / slowN > 22) {
+      lowFx = true;
+      for (const o of [...fireflies.map((f) => f.dot), ...waterSparkles.map((w) => w.spark), ...dustMotes.map((d) => d.dot), ...fallingLeaves.map((l) => l.leaf), ...mistBlobs.map((m) => m.blob)]) o.__fx = true;
+    }
+    slowSum = slowN = 0;
+  }
+  function cullWorld() {
+    const cam = scene.cameras.main, v = cam.worldView;
+    if (!v.width) return;
+    if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 48 && Math.abs(v.centerY - cullY) < 48) return;
+    cullX = v.centerX; cullY = v.centerY;
+    const M = 128, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
+    for (const o of scene.children.list) {
+      if (o.scrollFactorX !== 1) continue; // HUD
+      const r = Math.max(Math.abs(o.displayWidth) || 0, Math.abs(o.displayHeight) || 0);
+      if (!r) continue; // Graphics/Container ไม่รู้ขนาด วาดตามเดิม
+      const drop = lowFx && (o.__fx || (o.type === "Ellipse" && o.fillColor === 0)); // particle + เงา
+      if (drop || o.x + r < x0 || o.x - r > x1 || o.y + r < y0 || o.y - r > y1) o.cameraFilter |= bit; else o.cameraFilter &= ~bit;
+    }
+    for (const t of scene.tweens.getTweens()) {
+      if (!t.isInfinite) continue;
+      if (t.targets.every((o) => o.cameraFilter & bit)) { if (!t.paused) t.pause(); } else if (t.paused) t.resume();
+    }
+  }
+  function update(time, delta) {
     if (!window.__updStarted) { window.__updStarted = true; window.__dbg("update running"); }
+    fxBudget(delta);
+    cullWorld();
     // ---- เดิน 8 ทิศ แบบเร่ง/ผ่อนความเร็ว (ไม่กระชากตอนออกตัว/หยุด) ----
     let ix = 0, iy = 0;
     if (!controlsLocked() && (cursors.left.isDown || keys.A.isDown)) ix -= 1;
@@ -4117,6 +4223,8 @@
       if (!m.alive) { if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const cfg = MONSTER_TYPES[m.kind];
       const dP = Math.hypot(myX - m.x, myY - m.y);
+      // มอนนอกจอที่ยังไม่เกี่ยวกับการต่อสู้ไม่ต้องคิดทุกเฟรม
+      if (!m.engaged && dP > 14 && m.hp >= m.maxHp && !m.ail && (m.gfx.cameraFilter & scene.cameras.main.id)) return;
       const aggro = (cfg.aggro || 0) * (m.boss ? 1.3 : 1) * (!m.dungeon && !m.cave && !m.map && currentArea.id === "world" ? P.nightMods(gameHourNow).aggro * P.weatherMods(wxKind, wxI).aggro : 1);
       const leash = Math.hypot(m.x - m.homeX, m.y - m.homeY) < (m.boss ? 9 : 6.5);
       const stunned = nowMs < (m.stunUntil || 0);
