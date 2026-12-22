@@ -17,6 +17,8 @@
 #   0004-legal-templates.patch.gz  ของเว็บนี้ (เจ้าของสั่ง 2026-12-19): ร่างกฎหมาย 7 แบบของหน้า legal.html เดิม เป็นแม่แบบในตัวแอป
 #        หมวด "กฎหมาย" (Legal templates) ในหน้าแรกและหน้า "แม่แบบเพิ่มเติม" (file.new {template: "legal-<ชนิด>"})
 #        crates/engine/templates/legal-*.docx สร้างจาก word-pro-legal.js (TanotWordLegal.toDocx — ข้อความครบทุกตัวอักษร + checklist)
+#   0005-phone-table.patch.gz  แถบปุ่มมือถือ (ribbon/phone.rs) ของแท็บออกแบบตาราง/เค้าโครงตาราง: ไม่กางริบบอนเต็ม — เมนูกริดสไตล์ตาราง + เมนู
+#        ตัวเลือกสไตล์/เส้นขอบ, แรเงา · เลือก/แทรก/ลบ(เมนู)/ผสาน/แยก/ปรับพอดี(เมนู)/กระจาย/จัดแนวเซลล์(เมนู)/หัวตารางซ้ำ/เรียง/เส้นตาราง/คุณสมบัติ
 #   สร้างใหม่จากโฟลเดอร์ที่แก้แล้ว: git diff --no-textconv --binary <commit ก่อนหน้า> | gzip -9n  (ไม่มี --no-textconv = Git บน Windows แปลง .docx เป็นข้อความ)
 #   rebrand.mjs: ชื่อแบรนด์ในข้อความ → ชื่อกลาง (ยกเว้นบรรทัดที่มาใน About) · ไอคอนแอปถูกแทนด้วยไอคอนของเว็บนี้
 #   build ล้มถ้า wasm/glue ยังมีชื่อแบรนด์ (brand-check.mjs)
@@ -63,6 +65,7 @@ gunzip -c "$here/patches/0001-thai-desktop.patch.gz" | git -C "$src" apply --whi
 gunzip -c "$here/patches/0002-web.patch.gz" | git -C "$src" apply --whitespace=nowarn
 gunzip -c "$here/patches/0003-builtin-styles.patch.gz" | git -C "$src" apply --whitespace=nowarn
 gunzip -c "$here/patches/0004-legal-templates.patch.gz" | git -C "$src" apply --whitespace=nowarn
+gunzip -c "$here/patches/0005-phone-table.patch.gz" | git -C "$src" apply --whitespace=nowarn
 node "$here/rebrand.mjs" "$src" "$i18n"
 cp "$root/apple-touch-icon.png" "$src/assets/app-icon/hicolor/128x128/apps/ai.storyteller.wordcraft.png"
 
