@@ -48,6 +48,8 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `car.*`, `appointments.*`, `appt-calc.js`, `ics-calc.js` | `docs/rules/car-appointments.md` |
 | `text-to-speech.*`, `tts-*.js`, `asr-*.js`, `media-*.js`, `audio-*.js`, `functions/api/hf/`, `functions/_lib/hf.js` | `docs/rules/tts-asr.md` |
 | `ocr-*.js`, `file-reader.js`, `functions/api/ocr.js`, `doc-check*.js`, PaddleOCR | `docs/rules/ocr.md` |
+| `rpg.html`, `rpg-*.js`, `vendor/phaser/`, `assets/rpg/`, `tools/rpg-models/` | `docs/rules/rpg.md` |
+| `games.html/js`, `game-theme.css`, `game-scene.js`, `assets/games/`, ไตเติลของ `rpg.html` | `docs/rules/games.md` |
 | `report-dashboard.*`, `sim-objects.js` | `docs/rules/other-tools.md` |
 | สร้าง/แก้/รับ skill | `docs/rules/skills.md` |
 
