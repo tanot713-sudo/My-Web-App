@@ -4607,8 +4607,9 @@
     monsters.forEach((m) => {
       if (!m.alive || (m.area || "world") !== currentArea.id || Math.hypot(m.x - myX, m.y - myY) > reach) return;
       const x = px(m.x), y = py(m.y); if (!inside(x, y)) return;
-      g.fillStyle(m.boss ? 0xfacc15 : 0xef4444, 1); g.fillCircle(x, y, (m.boss ? 3.6 : 2) * T.s);
-      if (m.boss) { g.lineStyle(1, 0x000000, 1); g.strokeCircle(x, y, 3.6 * T.s); }
+      // มอนธรรมดาเป็นสี่เหลี่ยมจุดเล็ก: แคนวาส Graphics คำนวณรูปใหม่ทุกเฟรม วงกลมหลายร้อยจุดกินเฟรม
+      if (!m.boss) { g.fillStyle(0xef4444, 1); g.fillRect(x - 1.8 * T.s, y - 1.8 * T.s, 3.6 * T.s, 3.6 * T.s); }
+      else { g.fillStyle(0xfacc15, 1); g.fillCircle(x, y, 3.6 * T.s); g.lineStyle(1, 0x000000, 1); g.strokeCircle(x, y, 3.6 * T.s); }
     });
     if (currentArea.id === "d3" && bossState.alive) { g.fillStyle(0xa855f7, 1); g.fillCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); g.lineStyle(1, 0xffffff, 1); g.strokeCircle(px(BOSS_POS.x), py(BOSS_POS.y), 4.2 * T.s); }
     const mx = px(myX), my = py(myY), v = DIR_VEC[myDir];
