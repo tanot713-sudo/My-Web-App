@@ -39,10 +39,12 @@ test('จอย: เดินตามนิ้ว ปล่อยแล้ว�
   await touch('touchMove', [{ x: 120, y: 260, id: 1 }]);
   await expect.poll(async () => { const p = await me(page); return (p[0] - start[0]) - (p[1] - start[1]); }).toBeLessThan(-1); // ซ้ายบนจอ = x ลด y เพิ่ม
   await touch('touchEnd');
-  await page.waitForTimeout(600);
-  const a = await me(page);
-  await page.waitForTimeout(300);
-  expect(await me(page)).toEqual(a);
+  // การผ่อนความเร็วคิดต่อเฟรม (เครื่องช้า = นานกว่า) → รอจนตำแหน่งนิ่งครบ 10 เฟรม ไม่ใช่รอเวลาตายตัว
+  await expect.poll(() => page.evaluate(async () => {
+    const d = /** @type {any} */ (window).__rpgDebug, a = String(d.me());
+    for (let i = 0; i < 10; i++) await new Promise((r) => requestAnimationFrame(r));
+    return String(d.me()) === a;
+  }), { timeout: 10000 }).toBe(true);
   expect(errors).toEqual([]);
 });
 

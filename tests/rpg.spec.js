@@ -1,12 +1,12 @@
 // rpg.spec.js — หน้า rpg.html (เกม Himavanta, ROADMAP 13g2): เปิดออฟไลน์ · เซฟ/รีโหลด · แปลงเซฟ G1 · นำเข้า/ส่งออก + สำรองก่อนทับ
-//   ซิงก์ 2 เครื่อง (เซิร์ฟเวอร์จริง พอร์ต 8156) · ภาษาอังกฤษไม่มีไทยหลุด · สลับภาษาสด · คีย์ลัดไม่กลืน Ctrl/⌘
+//   ซิงก์ 2 เครื่อง (เซิร์ฟเวอร์จริง พอร์ต 8157) · ภาษาอังกฤษไม่มีไทยหลุด · สลับภาษาสด · คีย์ลัดไม่กลืน Ctrl/⌘
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 const { prepare } = require('./helpers');
 
 const MOCK = fs.readFileSync(path.join(__dirname, 'fixtures', 'rpg-phaser-mock.js'), 'utf8');
-const SYNC = 'http://localhost:8156';
+const SYNC = 'http://localhost:8157';
 const SAVE = 'tanot:rpg:save';
 const BACKUP = 'tanot:rpg:backup';
 
