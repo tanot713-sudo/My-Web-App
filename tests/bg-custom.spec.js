@@ -79,7 +79,10 @@ test.describe('brightLeft (known-answer)', () => {
 });
 
 test.describe('ภาพที่ผู้ใช้ตั้งเอง — หน้า', () => {
-  test('ไม่มีค่าตั้ง = ภาพเดิมของกลุ่ม ไม่มี attribute ใหม่ และไม่ขอ /api/files', async ({ page }) => {
+  test('ไม่มีค่าตั้ง: ค่าเริ่มต้นไม่มีภาพ · เลือกระดับไว้ = ภาพเดิมของกลุ่ม ไม่มี attribute ใหม่ และไม่ขอ /api/files', async ({ page }) => {
+    await open(page, 'index.html');
+    expect(await attr(page, 'data-bg')).toBeNull();
+    await page.context().addInitScript(() => localStorage.setItem('ome:bg', 'mid'));
     const { requests } = await open(page, 'index.html');
     expect(await attr(page, 'data-bg')).toBe('today');
     expect(await attr(page, 'data-bg-custom')).toBeNull();
@@ -98,6 +101,7 @@ test.describe('ภาพที่ผู้ใช้ตั้งเอง — ห
   });
 
   test('กลุ่มอื่นไม่ถูกแตะ · id ผิดรูปแบบ/ชนิดผิดถูกเมิน', async ({ page }) => {
+    await page.context().addInitScript(() => localStorage.setItem('ome:bg', 'mid'));
     await open(page, 'budget.html', { map: { today: { id: ID, l: 0.5 }, money: { id: '../etc/x', l: 0.5 } } });
     expect(await attr(page, 'data-bg')).toBe('money');
     expect(await attr(page, 'data-bg-custom')).toBeNull();

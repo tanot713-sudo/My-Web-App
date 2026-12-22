@@ -22,7 +22,7 @@
 //   ต่อหน้า (รอบ 9) dialogs — 390×800: กดปุ่มที่ปลอดภัยทีละปุ่ม ทุกกล่อง <dialog class="dialog"> ที่เปิดต้องไม่ล้นจอ/เลื่อนได้/ปุ่มท้ายไม่ตกขอบ และปิดได้เมื่อแตะนอกกล่อง
 //   ต่อหน้า (ome:lang = en): thaiInEn — ข้อความไทยที่มองเห็นใน UI (ยกเว้น [data-i18n-skip])
 //   + bg-level: ทุกกลุ่มภาพ (หน้าตัวแทนกลุ่มละ 1) × 390/1100 × สว่าง/มืด × ระดับภาพพื้นหลัง "อ่อน" และ "ชัด" — ตัวอักษรบนภาพต้องไม่เกิน baseline
-//     ("กลาง" = ค่าเริ่มต้น อยู่ในชุด theme ด้านบนแล้ว) · ตั้ง THEME_AUDIT_BG=soft|mid|strong เพื่อรันชุดเต็มทั้งเว็บที่ระดับนั้น
+//     ("ปิด" = ค่าเริ่มต้น อยู่ในชุด theme ด้านบนแล้ว) · ตั้ง THEME_AUDIT_BG=soft|mid|strong เพื่อรันชุดเต็มทั้งเว็บที่ระดับนั้น
 //   + สลับภาษาสดจากแผงตั้งค่า (หน้าที่มี window.omeApplyLang): ข้อความเปลี่ยนโดยไม่โหลดหน้าใหม่
 // ratchet: เทียบ tests/theme-baseline.json ช่อง "runtime" — ล้มเฉพาะตัวเลขที่ "เพิ่มขึ้น" (คีย์ใหม่ = baseline 0)
 // รายงาน: tests/theme-report/report.json + report.html + summary.md (ไม่ commit — CI อัปโหลดเป็น artifact)
@@ -49,9 +49,9 @@ const AXE_JS = require.resolve('axe-core/axe.min.js');
 const PARTS = path.join(__dirname, 'theme-report', 'parts');
 const BASELINE = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'theme-baseline.json'), 'utf8')); } catch (e) { return {}; } })();
 const UPDATING = !!process.env.THEME_AUDIT_UPDATE;
-// ระดับภาพพื้นหลังของชุดเต็ม (ไม่ตั้ง = ค่าเริ่มต้นของเว็บ "กลาง") — ผลลงรายงานต่อท้ายคีย์ด้วย @ระดับ แต่ตรวจกับ baseline เดียวกัน
+// ระดับภาพพื้นหลังของชุดเต็ม (ไม่ตั้ง = ค่าเริ่มต้นของเว็บ "ปิด") — ผลลงรายงานต่อท้ายคีย์ด้วย @ระดับ แต่ตรวจกับ baseline เดียวกัน
 const BG = process.env.THEME_AUDIT_BG || '';
-const BG_SUFFIX = BG && BG !== 'mid' ? '@' + BG : '';
+const BG_SUFFIX = BG && BG !== 'off' ? '@' + BG : '';
 
 test.describe.configure({ timeout: 120000 });
 
@@ -120,7 +120,7 @@ for (const p of PAGES) {
         if (width < 700) Object.assign(samples, await page.evaluate((o) => window.__tanotAudit.mobile(o), { shell: WITH_SHELL(p) }));
         const metrics = {};
         for (const k of Object.keys(samples)) if (k !== 'targetSize' || width < 700) metrics[k] = samples[k].length;
-        writePart(key + BG_SUFFIX, p, { width, theme, bg: BG || 'mid' }, metrics, samples);
+        writePart(key + BG_SUFFIX, p, { width, theme, bg: BG || 'off' }, metrics, samples);
         ratchet(key, metrics, samples);
       });
     }
@@ -309,7 +309,7 @@ test('dialog: แตะนอกกล่องปิด (กลาง)', async 
   expect(await page.evaluate(() => document.querySelectorAll('dialog[open]').length)).toBe(0);
 });
 
-/* ระดับภาพพื้นหลัง "อ่อน"/"ชัด" ทุกกลุ่มภาพ — ตัวอักษรบนภาพวัดจากพิกเซลจริง ต้องไม่เกิน baseline ของหน้าเดียวกัน (ไม่มี baseline = 0) */
+/* ระดับภาพพื้นหลัง "อ่อน"/"กลาง"/"ชัด" ทุกกลุ่มภาพ — ตัวอักษรบนภาพวัดจากพิกเซลจริง ต้องไม่เกิน baseline ของหน้าเดียวกัน (ไม่มี baseline = 0) */
 const BG_PAGES = (() => {
   const boot = fs.readFileSync(path.join(__dirname, '..', 'theme-boot.js'), 'utf8');
   const block = (boot.match(/var BG_GROUPS = \{([\s\S]*?)\n  \};/) || [])[1] || '';
@@ -319,7 +319,7 @@ const BG_PAGES = (() => {
   return out.filter((p) => PAGES.includes(p));
 })();
 for (const p of BG_PAGES) {
-  for (const level of ['soft', 'strong']) {
+  for (const level of ['soft', 'mid', 'strong']) {
     for (const width of [390, 1100]) {
       for (const theme of ['light', 'dark']) {
         test(`bg-level: ${p}|${width}|${theme}|${level}`, async ({ page }) => {

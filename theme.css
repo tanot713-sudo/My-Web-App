@@ -18,11 +18,11 @@
 /* ── สีของทุกสีเน้น × สว่าง/มืด ผ่านเกณฑ์คอนทราสต์ (ตรวจด้วย tests/theme-audit.spec.js + ตารางใน PR รอบ 1):
      ตัวอักษรรอง (--ome-muted) ≥ 4.5 บนการ์ด/พื้น/surface-2 · ตัวอักษรบนปุ่มหลัก (on-accent บน accent) ≥ 4.5
      · ลิงก์/ป้าย (--ome-brand-dk) ≥ 4.5 บนการ์ด/พื้น/accent-soft · ขอบ control (--ome-ctrl) ≥ 3:1 บนการ์ด/พื้น/surface-2
-     · การ์ดแยกจากพื้นด้วยพื้นที่เข้มขึ้น + เส้นขอบ (--ome-line) + เงาบางระดับ 1 — ไม่ใช่เงาหนาทุกกล่อง
+     · แนวเรียบแบบแอป iPhone (เจ้าของเลือก 2026-12-22): กล่องแยกจากพื้นด้วยสีพื้นอย่างเดียว ไม่มีเส้นขอบ/เงา — กรอบกล่องคุมที่ --ome-box-line, --ome-box-shadow
    --ome-brand ในโหมดสว่างเข้มพอให้ตัวอักษรขาวอ่านได้ (หน้าเดิมที่ใช้ brand + #fff ผ่านไปด้วย) ── */
 :root{
   /* ── แกนสีเดิม (สีเน้น teal = ค่าเริ่มต้น) — ชื่อเดิมคงไว้เพราะหน้าเดิมอ้างอยู่ ── */
-  --ome-bg:#EEF1F6; --ome-card:#FFFFFF; --ome-ink:#1A1F2B; --ome-muted:#5B657B;
+  --ome-bg:#F0F1F3; --ome-card:#FFFFFF; --ome-ink:#1A1F2B; --ome-muted:#5B657B;
   --ome-line:#D7DCE6; --ome-brand:#0F8475; --ome-brand-dk:#0A6A5F; --ome-brand-sf:#E3F3F0;
   --ome-ctrl:#7E879B; --ome-faint:#8790A3;
   /* ── สีกระดาษของโหมดอ่าน (ห้องเรียนกฎหมาย) — คงที่ทุกธีม · ครีม: ink 11:1 muted 6:1 ctrl 3.5:1 บนพื้น · เทา: ink 11:1 muted 7.4:1 ctrl 3.9:1 ── */
@@ -33,7 +33,7 @@
   --ome-paper-gray-line:#545458; --ome-paper-gray-ctrl:#8A8A90;
   --ome-violet:#6C63D9; --ome-amber:#F5A524; --ome-rose:#EC5E8A; --ome-sky:#3B9BEA;
   --ome-ok:#17B26A; --ome-warn:#E08700; --ome-err:#C9353A; --ome-err-fill:#C9353A;
-  --ome-f:'Prompt',system-ui,-apple-system,sans-serif;
+  --ome-f:'IBM Plex Sans Thai',system-ui,-apple-system,sans-serif;
   --ome-r:16px; --ome-sh:0 1px 2px rgba(16,22,38,.06), 0 2px 8px rgba(16,22,38,.05);
   /* บวก safe-area-inset-top เข้าไปในตัวแปรนี้ตัวเดียว — จุดอื่นที่อ้างอิง var(--ome-nav-h) ทั้งหมด
      (เช่น sticky top ของแถบข้าง, top ของแผงตั้งค่า) จะเลื่อนเผื่อรอยบากอัตโนมัติไปด้วย */
@@ -44,7 +44,10 @@
   --ome-sp-5:24px; --ome-sp-6:32px; --ome-sp-7:48px;
   --ome-fs-xs:12.5px; --ome-fs-sm:13.5px; --ome-fs-base:15px; --ome-fs-md:16px;
   --ome-fs-lg:18px; --ome-fs-xl:21px; --ome-fs-2xl:24px; --ome-fs-3xl:28px;
-  --ome-card-r:16px; --ome-card-pad:18px; --ome-card-gap:14px;
+  --ome-fs-hero:40px;                       /* ตัวเลขสำคัญตัวเดียวของหน้า (.big-num) */
+  --ome-card-r:16px; --ome-card-pad:16px; --ome-card-gap:16px;
+  --ome-group-gap:28px;                     /* ระหว่างกลุ่ม (หัวข้อนอกกล่อง + กล่อง) — หัวข้อถึงกล่อง = --ome-sp-3 */
+  --ome-box-line:transparent; --ome-box-shadow:none;   /* กรอบ/เงาของกล่องบนพื้นหน้า */
 
   /* ── โทเคน v2 (คอมโพเนนต์กลางใช้ชุดนี้) — ผูกกับแกนสีเดิม เปลี่ยนสีเน้น/มืด แล้วตามกันเอง ── */
   --ome-surface-0:var(--ome-bg);
@@ -59,6 +62,10 @@
   --ome-accent-strong:var(--ome-brand-dk);  /* ตัวอักษรสีเน้น (ลิงก์/ป้าย/แท็บที่เลือก) */
   --ome-accent-soft:var(--ome-brand-sf);
   --ome-on-accent:#FFFFFF;
+  --ome-fill:color-mix(in srgb, var(--ome-ink) 7%, transparent);        /* พื้นปุ่มรอง/ชิป (โปร่ง ใช้ได้ทั้งบนกล่องและบนพื้นหน้า) */
+  --ome-fill-hover:color-mix(in srgb, var(--ome-ink) 12%, transparent);
+  --ome-seg-on:var(--ome-card);            /* ตัวที่เลือกใน .segmented / แถบหมวดของแผ่นเมนู */
+  --ome-fz:1; --ome-fs-min:14px; color-scheme:light;
   --ome-on-err:#FFFFFF;
   --ome-info:var(--ome-sky);
   --ome-ok-soft:color-mix(in srgb, var(--ome-ok) 13%, var(--ome-card));
@@ -70,8 +77,8 @@
   --ome-err-ink:color-mix(in srgb, var(--ome-err) 75%, var(--ome-ink));
   --ome-info-ink:color-mix(in srgb, var(--ome-info) 60%, var(--ome-ink));
 
-  --ome-radius-sm:6px; --ome-radius-md:10px; --ome-radius-lg:14px; --ome-radius-pill:999px;
-  /* ระดับความสูง: 1 = การ์ด/กล่องบนพื้น (เส้นขอบทำงานหลัก เงาแค่เส้นผม) · 2 = เมนู/ป๊อปโอเวอร์ · 3 = dialog */
+  --ome-radius-sm:8px; --ome-radius-md:12px; --ome-radius-lg:16px; --ome-radius-pill:999px;
+  /* ระดับความสูง: 0 = กล่องบนพื้น (--ome-box-shadow) · 1 = ปุ่มที่เลือกใน segmented · 2 = เมนู/ป๊อปโอเวอร์ · 3 = dialog */
   --ome-shadow-1:0 1px 2px rgba(16,22,38,.07);
   --ome-shadow-2:0 1px 2px rgba(16,22,38,.06), 0 6px 18px rgba(16,22,38,.08);
   --ome-shadow-3:0 16px 48px rgba(16,22,38,.20);
@@ -92,13 +99,24 @@
   --ome-chart-grid:color-mix(in srgb, var(--ome-line) 85%, var(--ome-card));
   --ome-chart-axis:var(--ome-muted);
 }
+/* ขนาดตัวอักษร เล็ก/ใหญ่ (theme-boot.js: html[data-size]; ปกติ = ไม่มี attribute) · --ome-fz = ตัวคูณของข้อความใน shell ที่กำหนดเป็น px
+   --ome-fs-min = พื้นของ xs/sm บนจอแคบ */
+[data-size="small"]{--ome-fz:.93; --ome-fs-min:14px; --ome-fs-xs:12px; --ome-fs-sm:13px; --ome-fs-base:14px; --ome-fs-md:15px;
+  --ome-fs-lg:17px; --ome-fs-xl:19px; --ome-fs-2xl:22px; --ome-fs-3xl:25px; --ome-fs-hero:36px}
+[data-size="large"]{--ome-fz:1.12; --ome-fs-min:16px; --ome-fs-xs:14.5px; --ome-fs-sm:15.5px; --ome-fs-base:17px; --ome-fs-md:18px;
+  --ome-fs-lg:20px; --ome-fs-xl:23.5px; --ome-fs-2xl:27px; --ome-fs-3xl:31px; --ome-fs-hero:45px}
+[data-size] [data-doc-area]{--ome-fz:1; --ome-fs-xs:12.5px; --ome-fs-sm:13.5px; --ome-fs-base:15px; --ome-fs-md:16px;
+  --ome-fs-lg:18px; --ome-fs-xl:21px; --ome-fs-2xl:24px; --ome-fs-3xl:28px; --ome-fs-hero:40px} /* กระดาษ/กริด/สไลด์ = ขนาดของไฟล์ */
 [data-theme="dark"]{
+  color-scheme:dark;
+  --ome-seg-on:color-mix(in srgb, var(--ome-ink) 24%, var(--ome-card)); /* สว่างกว่าราง */
   --ome-bg:#0C0F15; --ome-card:#1F2536; --ome-ink:#E8ECF3; --ome-muted:#99A2B5;
   --ome-line:#343C50; --ome-brand:#2BC4B2; --ome-brand-dk:#5EDCCB; --ome-brand-sf:#173832;
   --ome-ctrl:#707A91; --ome-faint:#747D92;
   --ome-err:#F0646A; --ome-err-fill:#C9353A;
   --ome-sh:0 1px 2px rgba(0,0,0,.3);
   --ome-on-accent:#0B1A18;
+  --ome-fill:color-mix(in srgb, var(--ome-ink) 8%, transparent); --ome-fill-hover:color-mix(in srgb, var(--ome-ink) 14%, transparent);
   /* โหมดมืดเงาแทบมองไม่เห็น — ระดับ 1 ใช้เส้นขอบ + ไฮไลต์ขอบบนบางๆ แทน */
   --ome-shadow-1:0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.03);
   --ome-shadow-2:0 1px 2px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.4);
@@ -200,7 +218,8 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   font-size:var(--ome-fs-base);line-height:1.6;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 :where([data-layout]) :where(*,*::before,*::after){box-sizing:border-box}
 :where([data-layout]) :where(h1,h2,h3,h4){margin:0 0 .5em;line-height:1.3;font-weight:700;color:var(--ome-text-1)}
-:where([data-layout]) :where(h1){font-size:var(--ome-fs-xl)}
+:where([data-layout]) :where(h1){font-size:var(--ome-fs-3xl);line-height:1.25}
+:where([data-layout="app"]) :where(h1){font-size:var(--ome-fs-xl)}
 :where([data-layout]) :where(h2){font-size:var(--ome-fs-lg)}
 :where([data-layout]) :where(h3){font-size:var(--ome-fs-md)}
 :where([data-layout]) :where(p){margin:0 0 .75em}
@@ -221,26 +240,30 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 .ome-icon{width:1.15em;height:1.15em;flex-shrink:0;vertical-align:-.2em;stroke-width:2}
 
 /* ปุ่ม: 4 แบบ (ค่าปกติ/primary/ghost/danger) × 3 ขนาด (sm/ค่าปกติ/lg) + .icon ปุ่มไอคอนสี่เหลี่ยม */
-:where([data-layout]) .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:38px;
-  padding:0 16px;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);background:var(--ome-surface-1);
+:where([data-layout]) .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;
+  padding:0 16px;border:1px solid transparent;border-radius:var(--ome-radius-md);background:var(--ome-fill);
   color:var(--ome-text-1);font-size:var(--ome-fs-sm);font-weight:600;line-height:1;white-space:nowrap;
   text-decoration:none;cursor:pointer;transition:background var(--ome-dur-1),border-color var(--ome-dur-1),color var(--ome-dur-1)}
-:where([data-layout]) .btn:hover:not(:disabled){background:var(--ome-surface-2);border-color:var(--ome-text-2)}
+:where([data-layout]) .btn:hover:not(:disabled){background:var(--ome-fill-hover)}
 :where([data-layout]) .btn:disabled{opacity:.45;cursor:not-allowed}
 :where([data-layout]) .btn.primary{background:var(--ome-accent);border-color:var(--ome-accent);color:var(--ome-on-accent)}
 :where([data-layout]) .btn.primary:hover:not(:disabled){background:color-mix(in srgb, var(--ome-accent) 86%, var(--ome-text-1));
   border-color:transparent}
+/* ปุ่มที่เป็นแถวรายการบนพื้นหน้า (รายชื่อบทเรียน) = พื้นกล่อง ไม่ใช่พื้นเทา */
+:where([data-layout]) .btn.item:not(.on,.active,[aria-pressed="true"]){background:var(--ome-surface-1)}
 :where([data-layout]) .btn.ghost{background:transparent;border-color:transparent;color:var(--ome-text-2)}
-:where([data-layout]) .btn.ghost:hover:not(:disabled){background:var(--ome-surface-2);color:var(--ome-text-1)}
+:where([data-layout]) .btn.ghost:hover:not(:disabled){background:var(--ome-fill);color:var(--ome-text-1)}
 :where([data-layout]) .btn.danger{background:var(--ome-err-fill);border-color:var(--ome-err-fill);color:var(--ome-on-err)}
 :where([data-layout]) .btn.danger:hover:not(:disabled){background:color-mix(in srgb, var(--ome-err-fill) 86%, #000)}
 /* โหมดมืด: พื้นปุ่มลบ (ต้องเข้มพอให้ตัวอักษรขาว ≥ 4.5) ต่างจากพื้นการ์ดแค่ ~2.95:1 — ขอบสีแดงสว่างให้ขอบ control ≥ 3:1 */
 [data-theme="dark"] :where([data-layout]) .btn.danger{border-color:var(--ome-err)}
 :where([data-layout]) .btn.sm{height:30px;padding:0 10px;gap:6px;font-size:var(--ome-fs-xs);border-radius:var(--ome-radius-sm)}
-:where([data-layout]) .btn.lg{height:46px;padding:0 22px;font-size:var(--ome-fs-md);border-radius:var(--ome-radius-lg)}
-:where([data-layout]) .btn.icon{width:38px;padding:0}
+:where([data-layout]) .btn.lg{height:48px;padding:0 22px;font-size:var(--ome-fs-md)}
+/* .block = ปุ่มหลักเต็มความกว้างกล่อง */
+:where([data-layout]) .btn.block{display:flex;width:100%;height:48px;font-size:var(--ome-fs-md)}
+:where([data-layout]) .btn.icon{width:40px;padding:0}
 :where([data-layout]) .btn.sm.icon{width:30px}
-:where([data-layout]) .btn.lg.icon{width:46px}
+:where([data-layout]) .btn.lg.icon{width:48px}
 /* .btn.item — ปุ่มรายการเลือกบท/หมวด (เมนูบทเรียนของ music · sports · cooking · coding): ชิดซ้าย เต็มความกว้าง ตัดบรรทัดได้
    .locked = ยังไม่ปลดล็อก (กดแล้วแสดงข้อความ ไม่ใช่ disabled) · สถานะเลือก = .on/.active ของ .btn */
 :where([data-layout]) .btn.item{width:100%;justify-content:flex-start;text-align:left;height:auto;min-height:40px;padding:8px 12px;
@@ -254,20 +277,37 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   border:2px solid var(--ome-accent-soft);border-top-color:var(--ome-accent);animation:ome-spin .7s linear infinite}
 @keyframes ome-spin{to{transform:rotate(360deg)}}
 
-/* การ์ด — style flat มีเส้นขอบ+เงาบาง, soft ไม่มีขอบ+เงานุ่ม, outline ขอบอย่างเดียว */
-:where([data-layout]) .card{background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-card-r);
-  padding:var(--ome-card-pad);box-shadow:var(--ome-shadow-1)}
+/* กลุ่ม — หัวข้ออยู่นอกกล่อง: <section class="group"><div class="group-head"><h2>…</h2><a class="btn ghost sm">…</a></div><div class="card">…</div></section> */
+:where([data-layout]) .group{display:flex;flex-direction:column;gap:var(--ome-sp-3);min-width:0}
+:where([data-layout]) .group[hidden]{display:none}
+:where([data-layout]) .group > .card{flex:1 0 auto}
+:where([data-layout]) .group-head{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3);min-height:24px}
+:where([data-layout]) .group-head > :where(h2,h3){margin:0;font-size:var(--ome-fs-md)}
+/* ลิงก์ท้ายหัวข้อ: ข้อความชิดขอบขวาของกล่อง · พื้นที่กดสูงกว่าบรรทัดโดยไม่ดันระยะ */
+:where([data-layout]) .group-head > .btn.ghost{margin:-8px -10px -8px 0;color:var(--ome-accent-strong)}
+/* ตัวเลขสำคัญตัวเดียวของหน้า + หน่วยเล็กข้างๆ */
+:where([data-layout]) .big-num{display:flex;align-items:baseline;gap:6px;font-size:var(--ome-fs-hero);font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+:where([data-layout]) .big-num small{font-size:var(--ome-fs-base);font-weight:400;color:var(--ome-text-2)}
+
+/* การ์ด — style flat พื้นล้วน (ไม่มีขอบ/เงา), soft เงานุ่ม, outline ขอบอย่างเดียว */
+:where([data-layout]) .card{background:var(--ome-surface-1);border:1px solid var(--ome-box-line);border-radius:var(--ome-card-r);
+  padding:var(--ome-card-pad);box-shadow:var(--ome-box-shadow)}
 :where([data-layout]) .card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
-:where([data-layout]) .card-head :where(h2,h3){margin:0}
+:where([data-layout]) .card-head :where(h2,h3){margin:0;font-size:var(--ome-fs-md)}
 :where([data-layout]) .stack{display:flex;flex-direction:column;gap:var(--ome-card-gap)}
 :where([data-layout]) .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* แถวท้ายการ์ดที่มีแต่ปุ่ม ghost: ปุ่มไม่มีพื้นให้เห็น จึงหักระยะในปุ่มออก ให้ตัวหนังสือตรงแนวเนื้อหาและไม่เหลือช่องว่างบนล่าง */
+:where([data-layout]) .card > :is(.row,[class$="-foot"]:not(.card-foot)):last-child:has(> .btn.ghost):not(:has(> :not(.btn.ghost,[hidden]))){margin:-6px -16px -10px}
+:where([data-layout]) .card > :is(.row,[class$="-foot"]:not(.card-foot)):last-child:has(> .btn.ghost.sm):not(:has(> :not(.btn.ghost,[hidden]))){margin-inline:-10px}
 :where([data-layout]) .spacer{flex:1}
 
 /* ช่องกรอก — .field ครอบ label + input/select/textarea, .frow เรียงหลายช่องในแถวเดียว */
 :where([data-layout]) .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 :where([data-layout]) .field > label{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
-:where([data-layout]) :is(.input,.select,.textarea,.field input:not([type=checkbox]):not([type=radio]):not([type=range]),.field select,.field textarea){
-  width:100%;height:38px;padding:0 12px;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);
+/* แยกตัวเลือกด้วยลูกน้ำ ไม่รวมใน :is() — :is() ยกความจำเพาะทุกตัวเท่า .field input:not(…) แล้วกฎของ textarea ด้านล่างแพ้ (ข้อความชิดขอบบน) */
+:where([data-layout]) .input,:where([data-layout]) .select,:where([data-layout]) .textarea,:where([data-layout]) .field select,:where([data-layout]) .field textarea,
+:where([data-layout]) .field input:not([type=checkbox]):not([type=radio]):not([type=range]){
+  width:100%;height:40px;padding:0 12px;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);
   background:var(--ome-surface-1);color:var(--ome-text-1);font-size:var(--ome-fs-sm);
   transition:border-color var(--ome-dur-1),box-shadow var(--ome-dur-1)}
 :where([data-layout]) :is(.textarea,.field textarea){height:auto;min-height:96px;padding:10px 12px;line-height:1.6;resize:vertical}
@@ -275,33 +315,37 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   border-color:var(--ome-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--ome-accent) 22%, transparent)}
 :where([data-layout]) :is(.input,.select,.textarea,.field input,.field select,.field textarea)::placeholder{color:var(--ome-text-3)}
 :where([data-layout]) .field.invalid :is(input,select,textarea){border-color:var(--ome-err)}
+/* ช่องเลือกไฟล์ที่ไม่ได้ซ่อน: ปุ่มข้างในหน้าตาเดียวกับ .btn */
+:where([data-layout]) .field input[type=file]:not([hidden],#_){height:auto;min-height:44px;padding:5px;line-height:32px}
+:where([data-layout]) input[type=file]::file-selector-button{height:32px;margin:0 10px 0 0;padding:0 14px;border:0;border-radius:var(--ome-radius-sm);
+  background:var(--ome-fill);color:var(--ome-text-1);font:600 var(--ome-fs-sm)/32px var(--ome-f);cursor:pointer}
 :where([data-layout]) .field .error{font-size:var(--ome-fs-xs);color:var(--ome-err-ink)}
 :where([data-layout]) .frow{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 :where([data-layout]) .frow > .field{flex:1 1 160px}
 
 /* ตาราง — ห่อด้วย .table-wrap ให้เลื่อนแนวนอนได้บนมือถือ, .num ชิดขวา+ตัวเลขความกว้างเท่ากัน */
-:where([data-layout]) .table-wrap{overflow-x:auto;border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);background:var(--ome-surface-1)}
+:where([data-layout]) .table-wrap{overflow-x:auto;border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-lg);background:var(--ome-surface-1)}
 :where([data-layout]) .table{width:100%;border-collapse:collapse;font-size:var(--ome-fs-sm)}
 :where([data-layout]) .table :is(th,td){padding:10px 14px;text-align:left;border-bottom:1px solid var(--ome-border);white-space:nowrap}
-:where([data-layout]) .table th{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);background:var(--ome-surface-2)}
+:where([data-layout]) .table th{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);background:var(--ome-surface-1)}
 :where([data-layout]) .table tbody tr:last-child td{border-bottom:0}
 :where([data-layout]) .table tbody tr:hover td{background:color-mix(in srgb, var(--ome-surface-2) 60%, transparent)}
 :where([data-layout]) .table :is(th,td).num{text-align:right;font-variant-numeric:tabular-nums}
 
 /* badge (ป้ายสถานะ อ่านอย่างเดียว) / chip (ปุ่มกรองแบบเม็ดยา กดสลับได้) */
 :where([data-layout]) .badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:var(--ome-radius-pill);
-  background:var(--ome-surface-2);color:var(--ome-text-2);font-size:12px;font-weight:600;white-space:nowrap}
+  background:var(--ome-surface-2);color:var(--ome-text-2);font-size:max(12px,calc(12px*var(--ome-fz)));font-weight:600;white-space:nowrap}
 :where([data-layout]) .badge.wrap{height:auto;min-height:22px;padding:3px 10px;white-space:normal;border-radius:var(--ome-radius-md);max-width:100%;line-height:1.4}
 :where([data-layout]) .badge.accent{background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
 :where([data-layout]) .badge.ok{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
 :where([data-layout]) .badge.warn{background:var(--ome-warn-soft);color:var(--ome-warn-ink)}
 :where([data-layout]) .badge.err{background:var(--ome-err-soft);color:var(--ome-err-ink)}
 :where([data-layout]) .badge.info{background:var(--ome-info-soft);color:var(--ome-info-ink)}
-:where([data-layout]) .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--ome-border-strong);
-  border-radius:var(--ome-radius-pill);background:var(--ome-surface-1);color:var(--ome-text-2);font-size:var(--ome-fs-sm);
-  font-weight:600;cursor:pointer;white-space:nowrap}
+:where([data-layout]) .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid transparent;
+  border-radius:var(--ome-radius-pill);background:var(--ome-fill);color:var(--ome-text-1);font-size:var(--ome-fs-sm);
+  font-weight:500;cursor:pointer;white-space:nowrap}
 :where([data-layout]) a.chip{text-decoration:none}
-:where([data-layout]) .chip:hover{color:var(--ome-text-1);border-color:var(--ome-text-2)}
+:where([data-layout]) .chip:hover{background:var(--ome-fill-hover)}
 :where([data-layout]) :is(.chip[aria-pressed="true"],.chip.on){background:var(--ome-accent-soft);border-color:var(--ome-accent);color:var(--ome-accent-strong)}
 
 /* แท็บ (เปลี่ยนมุมมองในหน้า) / segmented (ตัวเลือกสั้นๆ 2–4 ค่า) — สถานะเลือกใช้ aria-selected/aria-pressed หรือ .on */
@@ -312,14 +356,14 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) :is(.tab[aria-selected="true"],.tab.on){color:var(--ome-text-1);border-bottom-color:var(--ome-accent)}
 :where([data-layout]) .segmented{display:inline-flex;gap:2px;padding:3px;border-radius:var(--ome-radius-md);background:var(--ome-surface-2);
   border:1px solid var(--ome-border-strong)}
-:where([data-layout]) .segmented > button{height:30px;padding:0 12px;border:0;border-radius:7px;background:transparent;
+:where([data-layout]) .segmented > button{height:30px;padding:0 12px;border:0;border-radius:9px;background:transparent;
   color:var(--ome-text-2);font-size:var(--ome-fs-sm);font-weight:600;cursor:pointer}
-:where([data-layout]) .segmented > :is(button[aria-pressed="true"],button.on,button.active){background:var(--ome-surface-1);color:var(--ome-text-1);box-shadow:var(--ome-shadow-1)}
+:where([data-layout]) .segmented > :is(button[aria-pressed="true"],button.on,button.active){background:var(--ome-seg-on);color:var(--ome-text-1);box-shadow:var(--ome-shadow-1)}
 
 /* KPI — ตัวเลขหลักใช้ตัวเลขปกติ (ไม่ tabular) ตามแนวทาง hero number */
 :where([data-layout]) .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
 :where([data-layout]) .kpi{display:flex;flex-direction:column;gap:4px;padding:16px;background:var(--ome-surface-1);
-  border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-shadow-1);min-width:0}
+  border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-box-shadow);min-width:0}
 :where([data-layout]) .kpi-label{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
 :where([data-layout]) .kpi-value{font-size:var(--ome-fs-2xl);font-weight:700;line-height:1.2;color:var(--ome-text-1)}
 :where([data-layout]) .kpi-delta{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
@@ -328,15 +372,34 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .kpi-value.dn{color:var(--ome-err-ink)}
 :where([data-layout]) .kpi-delta.up{color:var(--ome-ok-ink)}
 :where([data-layout]) .kpi-delta.down{color:var(--ome-err-ink)}
+/* จอแคบ: จำนวนใบเป็นเลขคี่ (≥ 3) = กล่องเดียว แถวชื่อซ้าย ค่าขวา ไม่มีช่องกำพร้า · ใบแรกที่เป็น .kpi.lead = ตัวเลขใหญ่ตัวเดียวของหน้า
+   !important: ชนะขนาด/คอลัมน์ที่ตั้งไว้รายหน้า (.xx-page .kpi-value, .kpi-grid) */
+@media (max-width:700px){
+  :where([data-layout]) .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)){container-type:inline-size;grid-template-columns:minmax(0,1fr)!important;gap:0;padding:0 var(--ome-card-pad);
+    background:var(--ome-surface-1);border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-box-shadow)}
+  :where([data-layout]) :is(.card,.dialog) .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)){padding:0;background:none;border:0;box-shadow:none}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:nth-child(n){display:grid;grid-template-columns:minmax(40%,1fr) minmax(0,auto);align-items:center;align-content:center;gap:2px var(--ome-sp-3);
+    min-height:52px;padding:10px 0;background:none;border:0;border-radius:0;box-shadow:none}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi + .kpi{border-top:1px solid var(--ome-border)}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) .kpi-label{font-size:var(--ome-fs-base);font-weight:400;color:var(--ome-text-1)}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) .kpi-value{font-size:var(--ome-fs-base)!important;font-weight:500;text-align:right}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) .kpi-value:not(.up,.dn,.grow){color:var(--ome-text-1)}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) :is(.kpi-value small,.kpi-delta,.sub){font-weight:400}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) > .row{flex-direction:row-reverse;flex-wrap:nowrap;justify-content:flex-start}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi:not(.lead) > :nth-child(n+3){grid-column:1 / -1}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi.lead{display:flex;align-items:flex-start;gap:2px;padding:var(--ome-card-pad) 0 var(--ome-sp-3)}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi.lead .kpi-label{font-size:var(--ome-fs-sm);font-weight:400}
+  .kpi-grid:has(> .kpi:last-child:nth-child(odd):not(:first-child)) > .kpi.lead .kpi-value{font-size:min(var(--ome-fs-hero),12cqw)!important;white-space:nowrap}
+}
 
 /* แถบเครื่องมือ */
 :where([data-layout]) .toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px;background:var(--ome-surface-1);
-  border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg)}
+  border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-lg)}
 :where([data-layout]) .toolbar .sep{width:1px;height:22px;background:var(--ome-border);margin:0 2px}
 
 /* สถานะว่าง */
 :where([data-layout]) .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:40px 16px;text-align:center;color:var(--ome-text-2)}
-:where([data-layout]) .empty .ome-icon{width:36px;height:36px;color:var(--ome-text-3)}
+:where([data-layout]) .empty .ome-icon:not(.btn *){width:36px;height:36px;color:var(--ome-text-3)}
 :where([data-layout]) .empty-title{font-size:var(--ome-fs-md);font-weight:700;color:var(--ome-text-1)}
 
 /* dropzone — โซนวาง/เลือกไฟล์ (div role=button; JS ของหน้าสลับ .over ตอนลากไฟล์เหนือโซน) */
@@ -373,21 +436,21 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .dialog-msg{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* list-row — รายการแนวตั้ง (การตั้งค่า/รายการธุรกรรม/ไฟล์) */
-:where([data-layout]) .list{display:flex;flex-direction:column;background:var(--ome-surface-1);border:1px solid var(--ome-border);
-  border-radius:var(--ome-radius-lg);overflow:hidden}
-:where([data-layout]) .list-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:0;
+:where([data-layout]) .list{display:flex;flex-direction:column;background:var(--ome-surface-1);border:1px solid var(--ome-box-line);
+  border-radius:var(--ome-radius-lg);padding:0 var(--ome-card-pad);overflow:hidden}
+:where([data-layout]) .list-row{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 0;border:0;
   border-top:1px solid var(--ome-border);background:transparent;color:inherit;text-align:left;text-decoration:none;width:100%}
 :where([data-layout]) .list-row:first-child{border-top:0}
 :where([data-layout]) :is(a.list-row,button.list-row){cursor:pointer}
-:where([data-layout]) :is(a.list-row,button.list-row):hover{background:var(--ome-surface-2)}
+:where([data-layout]) :is(a.list-row,button.list-row):hover{background:var(--ome-surface-2);box-shadow:calc(-1 * var(--ome-card-pad)) 0 0 var(--ome-surface-2),var(--ome-card-pad) 0 0 var(--ome-surface-2)}
 :where([data-layout]) .list-row .lead{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--ome-radius-md);
-  background:var(--ome-accent-soft);color:var(--ome-accent-strong);flex-shrink:0}
+  background:var(--ome-surface-2);color:var(--ome-text-2);flex-shrink:0}
 :where([data-layout]) .list-row .grow{flex:1;min-width:0}
-:where([data-layout]) .list-row .title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:where([data-layout]) .list-row .title{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :where([data-layout]) .list-row .meta{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 /* .end = กลุ่มป้าย/จำนวนเงิน/ปุ่มชิดขวาของแถว · จอ ≤ 640px ตัดลงบรรทัดใหม่ชิดซ้ายใต้ข้อความ (เยื้อง 48px = .lead 36 + ช่องว่าง 12) */
 :where([data-layout]) .list-row .end{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
-:where([data-layout]) .list-row .amt{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+:where([data-layout]) .list-row .amt{font-variant-numeric:tabular-nums;color:var(--ome-text-2);text-align:right}
 @media (max-width:640px){
   :where([data-layout]) .list-row:has(> .end){flex-wrap:wrap}
   :where([data-layout]) .list-row:has(> .end) > .end{width:100%;justify-content:flex-start;padding-left:48px}
@@ -435,7 +498,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   background:var(--ome-accent);color:var(--ome-on-accent);font-size:var(--ome-fs-xs);font-weight:700}
 
 /* disclosure — <details class="disclosure"> พับ/กางได้ */
-:where([data-layout]) details.disclosure{border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);background:var(--ome-surface-1);overflow:hidden}
+:where([data-layout]) details.disclosure{border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-md);background:var(--ome-surface-1);overflow:hidden}
 :where([data-layout]) details.disclosure > summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:0 14px;cursor:pointer;
   font-size:var(--ome-fs-sm);font-weight:600;list-style:none;user-select:none}
 :where([data-layout]) details.disclosure > summary::-webkit-details-marker{display:none}
@@ -454,21 +517,22 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
    ยกเว้นพื้นที่แก้เอกสารของหน้า app (word/excel/slides): ใส่ data-doc-area ที่กล่องเอกสาร/ตาราง/สไลด์ แล้วคืนค่า token เดิมในกล่องนั้น
    (ขนาดตัวอักษรในกล่องเหล่านั้นเป็นส่วนของไฟล์ที่ผู้ใช้แก้ ไม่ใช่กรอบหน้า) */
 @media (max-width:700px){
-  body[data-layout]{--ome-fs-xs:14px;--ome-fs-sm:14px}
+  body[data-layout]{--ome-fs-xs:var(--ome-fs-min);--ome-fs-sm:var(--ome-fs-min)}
   body[data-layout] [data-doc-area]{--ome-fs-xs:12.5px;--ome-fs-sm:13.5px}
   body[data-layout] :is(.tabs,.subnav-row,.subnav-groups){gap:var(--ome-sp-2)}
   body[data-layout] .segmented > button{white-space:nowrap}
   body[data-layout] :is(sub,sup){font-size:max(12px,.8em);line-height:0} /* ตัวห้อย/ตัวยกในสูตร (uk, Ires ฯลฯ) ไม่เล็กกว่า 12px */
   body[data-layout] .card-head{flex-wrap:wrap;gap:var(--ome-sp-2)}
   body[data-layout] .toolbar{gap:var(--ome-sp-2)}
+  :where([data-layout]) .card > div:empty:has(+ .row:last-child){display:none!important} /* ช่องว่างที่จองไว้ให้กริดจอกว้าง ไม่กินที่บนจอแคบ */
   /* ตารางกว้างเลื่อนแนวนอนใน .table-wrap — คอลัมน์แรก (ชื่อสินทรัพย์/วันที่) ตรึงซ้ายให้รู้ว่าแถวไหน */
   body[data-layout] .table-wrap .table :is(th,td):first-child{position:sticky;left:0;z-index:1;background:var(--ome-surface-1)}
-  body[data-layout] .table-wrap .table th:first-child{background:var(--ome-surface-2)}
   body[data-layout] [data-doc-area] .table-wrap .table :is(th,td):first-child{position:static;background:inherit}
 }
 
 /* .stat-card — การ์ดสรุปตัวเลขที่กดเลือกได้ (invest-gold #markets) */
-:where([data-layout]) .stat-card{background:var(--ome-surface-2);border:1.5px solid transparent;border-radius:var(--ome-radius-lg);padding:12px 13px;text-align:left;font-family:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+:where([data-layout]) .card .stat-card{background:var(--ome-surface-2)}
+:where([data-layout]) .stat-card{background:var(--ome-surface-1);border:1.5px solid transparent;border-radius:var(--ome-radius-lg);padding:12px 13px;text-align:left;font-family:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
 :where([data-layout]) .stat-card:hover{border-color:var(--ome-border)}
 :where([data-layout]) .stat-card.on{background:var(--ome-accent-soft);border-color:var(--ome-accent)}
 :where([data-layout]) .stat-card .nm{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);margin-top:2px;line-height:1.3}
@@ -579,26 +643,39 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 
 /* เป้ากดบนจอแคบ ≥ 40px (theme-audit วัดที่ 390px) — ขนาด sm/ไอคอนบนจอใหญ่ยังเล็กเท่าเดิม */
 @media (max-width:700px){
-  :where([data-layout]) :is(.btn,.btn.sm){height:40px;min-width:40px}
-  :where([data-layout]) :is(.btn.icon,.btn.sm.icon){width:40px}
+  :where([data-layout]) .btn{height:44px;min-width:44px}
+  :where([data-layout]) .btn.sm{height:40px;min-width:40px}
+  :where([data-layout]) .btn.icon{width:44px}
+  :where([data-layout]) .btn.sm.icon{width:40px}
+  :where([data-layout="app"]) .btn{height:40px;min-width:40px} /* editor เต็มจอ: แถบเครื่องมือไม่กว้างขึ้น */
+  :where([data-layout="app"]) .btn.icon{width:40px}
+  :where([data-layout]) .btn.block{height:48px}
+  :where([data-layout]:not([data-layout="app"])) .card > .btn.primary{width:100%;height:48px;font-size:var(--ome-fs-md)} /* ปุ่มหลักของกล่องเต็มความกว้าง */
   :where([data-layout]) :is(.chip,.segmented > button){height:40px}
   /* สวิตช์ภาษา ไทย/EN: เป้ากด ≥ 40px + ตัวอักษร ≥ 12px */
   :where([data-layout]) .lang-toggle{min-height:40px;box-sizing:border-box}
   :where([data-layout]) .lang-toggle span{font-size:12px;display:inline-flex;align-items:center;padding:0 12px;min-height:32px}
   :where([data-layout]) .segmented > button{min-width:40px}
-  :where([data-layout]) :is(.input,.select,.field input:not([type=checkbox]):not([type=radio]):not([type=range]),.field select){height:40px}
+  :where([data-layout]) :is(.input,.select,.field input:not([type=checkbox]):not([type=radio]):not([type=range]),.field select){height:44px}
+  :where([data-layout="app"]) :is(.input,.select,.field input:not([type=checkbox]):not([type=radio]):not([type=range]),.field select){height:40px}
 }
 
 /* ── สไตล์พื้นผิว (data-style) ของคอมโพเนนต์กลาง ── */
 [data-style="soft"] :where([data-layout]) :is(.card,.kpi,.list,.table-wrap,.toolbar){border-color:transparent;box-shadow:var(--ome-shadow-2)}
+/* กล่องที่อยู่ในกล่อง/ใน dialog (พื้นขาวเหมือนกัน): รายการกับตารางไม่มีกรอบซ้อน · KPI เป็นพื้นรอง · แถบเครื่องมือ/ส่วนพับมีเส้นบางให้เห็นขอบ */
+:where([data-layout]) :is(.card,.dialog) :is(.list:not(.plain),.table-wrap){border-color:transparent;border-radius:0;background:transparent;box-shadow:none}
+:where([data-layout]) :is(.card,.dialog) .list:not(.plain){padding:0}
+:where([data-layout]) :is(.card,.dialog) .kpi{background:var(--ome-surface-2);padding:var(--ome-sp-3)}
+:where([data-layout]) :is(.card,.dialog) :is(.toolbar,details.disclosure){border-color:var(--ome-border)}
 [data-style="soft"] :where([data-layout]) .btn:not(.primary):not(.danger):not(.ghost){border-color:transparent;background:var(--ome-surface-2)}
-[data-style="outline"] :where([data-layout]) :is(.card,.kpi,.list,.table-wrap,.toolbar){box-shadow:none;border-width:1.5px}
+[data-style="outline"] :where([data-layout]) :is(.card,.kpi,.list:not(.plain),.table-wrap,.toolbar,details.disclosure){box-shadow:none;border-width:1.5px;border-color:var(--ome-border)}
+[data-style="outline"] :where([data-layout]) :is(.btn:not(.primary,.danger,.ghost,.on,.active,[aria-pressed="true"]),.chip:not(.on,[aria-pressed="true"])){border-color:var(--ome-border-strong);background:var(--ome-surface-1)}
 
 /* ══ รอบ 3 — คอมโพเนนต์ของหน้าแรก/แดชบอร์ดรวม (ใช้กับหน้าอื่นได้) ═══════════════════════════════
    .pill        ป้ายสถานะตามความเร่ง (.err/.warn/.info/.ok/.accent) กว้างขั้นต่ำเท่ากัน — เรียงตรงกันในรายการ (ต่างจาก .badge ที่ตามเนื้อหา)
    .meter       แถบสัดส่วน (.ok/.warn/.err, .sm) · .meter-row = ชื่อ + ค่า + แถบ · .meter-list = กองของ .meter-row
    .card.fill   การ์ดเนื้อหา flex column — ส่วนท้ายที่ใส่ .card-foot ชิดล่างเสมอ (กล่องคู่ที่สูงเท่ากันจบระดับเดียวกัน) · .card-fill-body = พื้นที่เนื้อหาที่ขยายเต็ม
-   .strip       แถวช่องสถิติ (.two/.three/.four) ของ .strip-cell > .k/.v/.s — ที่ ≤ 900px .four เป็น 2×2, ที่ ≤ 520px .three เรียงเป็นแถว
+   .strip       แถวช่องสถิติ (.two/.three/.four) ของ .strip-cell > .k/.v/.s — ที่ ≤ 900px .four เป็น 2×2, .rows ที่ ≤ 700px = แถวชื่อซ้าย ค่าขวา
    .dots        จุดสถานะรายวัน (.dot.done/.rest/.miss/.today) + ป้ายวันใต้จุด
    .spark       กราฟเส้นเล็ก (SVG preserveAspectRatio=none: path.spark-area + path.spark-line + i.spark-dot ตำแหน่ง %) สีจาก --ome-chart-1
    .list.plain  .list ที่ไม่มีกรอบ/พื้น (อยู่ในการ์ด) · .list.plain.cols-2 = 2 คอลัมน์เท่ากันที่ ≥ 900px
@@ -620,7 +697,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .meter.err > i{background:var(--ome-err)}
 :where([data-layout]) .meter-list{display:flex;flex-direction:column;gap:var(--ome-sp-3)}
 :where([data-layout]) .meter-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;font-size:var(--ome-fs-base)}
-:where([data-layout]) .meter-row .name{font-weight:600;overflow-wrap:anywhere}
+:where([data-layout]) .meter-row .name{font-weight:400;overflow-wrap:anywhere}
 :where([data-layout]) .meter-row .val{font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums;text-align:right}
 :where([data-layout]) .meter-row .meter{grid-column:1 / -1}
 
@@ -631,22 +708,21 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .card-fill-body > .card-foot{margin-top:auto}
 :where([data-layout]) .empty.compact{padding:var(--ome-sp-4) 0;gap:var(--ome-sp-2)}
 :where([data-layout]) .empty.compact p{margin:0}
-:where([data-layout]) .empty.compact .ome-icon{width:28px;height:28px}
+:where([data-layout]) .empty.compact .ome-icon:not(.btn *){width:28px;height:28px}
 :where([data-layout]) .card-fill-body > .empty.compact{flex:1;justify-content:center}
 
 :where([data-layout]) .strip{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:var(--ome-sp-3)}
 :where([data-layout]) .strip.two{--cols:2}
 :where([data-layout]) .strip.three{--cols:3}
 :where([data-layout]) .strip.four{--cols:4}
-:where([data-layout]) .strip-cell{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ome-sp-1);min-width:0;padding:var(--ome-sp-3);
-  background:var(--ome-surface-2);border-radius:var(--ome-radius-md)}
-:where([data-layout]) .strip-cell .k{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
+:where([data-layout]) .strip-cell{display:flex;flex-direction:column;align-items:flex-start;gap:var(--ome-sp-1);min-width:0}
+:where([data-layout]) .strip-cell .k{font-size:var(--ome-fs-sm);font-weight:400;color:var(--ome-text-2)}
 :where([data-layout]) .strip{container-type:inline-size}
 :where([data-layout]) .strip-cell .v{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;font-size:var(--ome-fs-xl);font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums;white-space:nowrap}
 :where([data-layout]) .strip.three .v{font-size:clamp(14px, 6cqw, 18px)}
 /* ตัวเลข/หน่วย: .n = ก้อนที่ห้ามตัดกลางตัว (118/76, ฿24,940) — หน่วยที่ตามมาขึ้นบรรทัดใหม่ทั้งก้อนได้ */
 :where([data-layout]) .n{white-space:nowrap}
-:where([data-layout]) .strip-cell .v small{font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2)}
+:where([data-layout]) .strip-cell .v small{font-size:var(--ome-fs-sm);font-weight:400;color:var(--ome-text-2)}
 :where([data-layout]) .strip-cell .v .ome-icon{align-self:center}
 :where([data-layout]) .strip-cell .v.warn{color:var(--ome-warn-ink)}
 :where([data-layout]) .strip-cell .v.err,:where([data-layout]) .strip-cell .v.down{color:var(--ome-err-ink)}
@@ -656,10 +732,14 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 @media (max-width:900px){:where([data-layout]) .strip.four{--cols:2}}
 @media (max-width:700px){
   :where([data-layout]) .strip{gap:var(--ome-sp-2)}
-  :where([data-layout]) .strip-cell{padding:var(--ome-sp-2) 10px}
-  /* .long = ตัวเลขยาวเกินกว่าจะอยู่ช่องละ 1/3 (หลักแสนขึ้นไป) → เรียงเป็นแถว ป้ายซ้าย ค่าขวา — ตัวเลขห้ามขาด/ล้น */
-  :where([data-layout]) .strip.three.long{--cols:1}
-  :where([data-layout]) .strip.three.long .strip-cell{flex-direction:row;align-items:baseline;justify-content:space-between}
+  /* .rows = แถวรายการ ชื่อซ้าย ค่าขวา คั่นเส้นบาง (ตัวเลขยาวแค่ไหนก็ไม่ขาด/ไม่ล้น) */
+  :where([data-layout]) .strip.rows{--cols:1;gap:0}
+  :where([data-layout]) .card-fill-body > .strip.rows:first-child{margin-top:-10px}
+  :where([data-layout]) .strip.rows .strip-cell{flex-direction:row;align-items:center;justify-content:space-between;gap:var(--ome-sp-3);min-height:52px}
+  :where([data-layout]) .strip.rows .strip-cell + .strip-cell{border-top:1px solid var(--ome-border)}
+  :where([data-layout]) .strip.rows .k{font-size:var(--ome-fs-base);color:var(--ome-text-1)}
+  :where([data-layout]) .strip.rows .v:not(.warn,.err,.down){color:var(--ome-text-2)}
+  :where([data-layout]) .strip.rows .v{font-size:var(--ome-fs-base);font-weight:400}
 }
 
 :where([data-layout]) .dots{display:flex;justify-content:space-between;gap:2px;align-self:stretch}
@@ -676,7 +756,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .spark-area{fill:color-mix(in srgb, var(--ome-chart-1) 14%, transparent);stroke:none}
 :where([data-layout]) .spark-dot{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--ome-chart-1);box-shadow:0 0 0 3px var(--ome-surface-1)}
 
-:where([data-layout]) .list.plain{background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+:where([data-layout]) .list.plain{padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
 :where([data-layout]) .list.plain .list-row{padding-left:0;padding-right:0}
 :where([data-layout]) .list-row .grow > .meter{margin-top:6px}
 :where([data-layout]) .row-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--ome-sp-2)}
@@ -699,10 +779,12 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .todo-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pill body act";align-items:center;gap:var(--ome-sp-3);
   padding:var(--ome-sp-3) 0;border-top:1px solid var(--ome-border)}
 :where([data-layout]) .todo-row > .pill{grid-area:pill}
+/* ในแถว: สถานะเป็นตัวอักษรสี ไม่มีพื้นเม็ดยา (พื้นสีทุกแถว = ไม่มีแถวไหนเด่น) */
+:where([data-layout]) .todo-row > .pill{justify-content:flex-start;height:auto;min-height:20px;padding:0;background:none;font-size:var(--ome-fs-sm);font-weight:600}
 :where([data-layout]) .todo-row > .grow{grid-area:body;min-width:0}
 :where([data-layout]) .todo-row > .end{grid-area:act}
 :where([data-layout]) .todo-row:first-child{border-top:0}
-:where([data-layout]) .todo-row .title{font-weight:600;overflow-wrap:anywhere}
+:where([data-layout]) .todo-row .title{font-weight:400;overflow-wrap:anywhere}
 :where([data-layout]) .todo-row .meta{font-size:var(--ome-fs-sm);color:var(--ome-text-2);overflow-wrap:anywhere}
 :where([data-layout]) .todo-row .end{display:flex;align-items:center;gap:var(--ome-sp-2)}
 /* จอแคบ: ปุ่มอยู่บรรทัดเดียวกับเนื้อหา ชิดขวาเสมอ (คอลัมน์ [เนื้อหา 1fr][ปุ่ม auto]) — pill อยู่บรรทัดบนของข้อความ ไม่ตกลงไปใต้เนื้อหา */
@@ -711,6 +793,10 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   :where([data-layout]) .todo-row > .pill{justify-self:start}
 }
 :where([data-layout]) .todo-toggle{margin-top:var(--ome-sp-2);align-self:flex-start}
+/* ปุ่มข้อความท้ายกล่อง: ตัวอักษรชิดแนวเดียวกับแถวข้างบน */
+:where([data-layout]) :is(.todo-toggle,.card-foot.btn.ghost){align-self:flex-start;padding:0;color:var(--ome-accent-strong)}
+/* แถวแรกของกล่องมีระยะในตัวแล้ว → หักจาก padding ของกล่อง */
+:where([data-layout]) .card-fill-body > .list.plain:first-child{margin-top:-8px}
 :where([data-layout]) .todo-none{display:flex;align-items:center;gap:var(--ome-sp-2);color:var(--ome-text-2)}
 }
 
@@ -719,6 +805,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .page{width:100%;margin:0 auto;padding:var(--ome-sp-5) var(--ome-sp-4) var(--ome-sp-7)}
 :where([data-layout]) .page-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-5)}
 :where([data-layout]) .page-head h1{margin:0;flex:1;min-width:0}
+@media (max-width:700px){:where([data-layout]) .page-head h1{flex-basis:60%}} /* ปุ่ม/ตัวเลือกที่กว้างลงบรรทัดใหม่ ไม่บีบชื่อหน้า */
 
 /* tool — เครื่องมือทั่วไป คอลัมน์เดียวกว้างพออ่านสบาย */
 [data-layout="tool"] .page{max-width:960px}
@@ -730,7 +817,7 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
 
 /* reader — บทเรียน/เนื้อหายาว ~72 ตัวอักษรต่อบรรทัด ฟอนต์ Sarabun (หน้าโหลดฟอนต์เองผ่าน OmeTheme.loadFont) */
 [data-layout="reader"] .page{max-width:calc(72ch + 2 * var(--ome-sp-4))}
-[data-layout="reader"] .prose{font-family:var(--ome-font-reader);font-size:17px;line-height:1.85;max-width:72ch}
+[data-layout="reader"] .prose{font-family:var(--ome-font-reader);font-size:calc(17px*var(--ome-fz));line-height:1.85;max-width:72ch}
 [data-layout="reader"] .prose :where(h2,h3){margin-top:1.6em}
 [data-layout="reader"] .prose :where(ul,ol){padding-left:1.4em}
 
@@ -749,7 +836,7 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
 [data-layout="hub"] .page{max-width:1100px}
 [data-layout="hub"] .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 [data-layout="hub"] .tile{display:flex;flex-direction:column;gap:8px;padding:16px;background:var(--ome-surface-1);
-  border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-shadow-1);color:inherit;text-decoration:none;
+  border:1px solid var(--ome-box-line);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-box-shadow);color:inherit;text-decoration:none;
   transition:border-color var(--ome-dur-1),transform var(--ome-dur-1)}
 [data-layout="hub"] .tile:hover{border-color:var(--ome-accent)}
 [data-layout="hub"] .tile .ome-icon{width:22px;height:22px;color:var(--ome-accent-strong)}
@@ -764,7 +851,7 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
 [data-layout="hub"] .tile.row.soon{opacity:1}
 [data-layout="hub"] .tile.row.soon .tile-title{color:var(--ome-text-2);font-weight:500}
 [data-layout="hub"] .tile.row.soon .tile-ic{opacity:.5}
-[data-layout="hub"] .tile-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--ome-radius-md);background:var(--ome-accent-soft);color:var(--ome-accent-strong);flex-shrink:0}
+[data-layout="hub"] .tile-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:var(--ome-radius-md);background:var(--ome-surface-2);color:var(--ome-text-2);flex-shrink:0}
 [data-layout="hub"] .tile-ic .ome-icon{width:18px;height:18px}
 [data-layout="hub"] .tile-text{flex:1;min-width:0;display:flex;flex-direction:column}
 [data-layout="hub"] .tile-desc{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
@@ -773,7 +860,7 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
 [data-layout="hub"] .tile-group{break-inside:avoid;margin:0 0 var(--ome-card-gap);padding:var(--ome-sp-3)}
 [data-layout="hub"] .tile-group > h2{margin:0;padding:var(--ome-sp-1) 10px var(--ome-sp-2);font-size:var(--ome-fs-md)}
 [data-layout="hub"] .tile-latest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ome-sp-3)}
-[data-layout="hub"] .tile-latest .tile.row{background:var(--ome-surface-1);border:1px solid var(--ome-border);box-shadow:var(--ome-shadow-1)}
+[data-layout="hub"] .tile-latest .tile.row{background:var(--ome-surface-1);border:1px solid var(--ome-box-line);box-shadow:var(--ome-box-shadow)}
 [data-layout="hub"] .tile-latest .tile.row:hover{border-color:var(--ome-accent)}
 [data-layout="hub"] .area-sec{margin:0 0 var(--ome-card-gap)}
 [data-layout="hub"] .area-sec > h2{margin:0 0 var(--ome-sp-3);font-size:var(--ome-fs-md)}
@@ -781,6 +868,7 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
 @media (max-width:900px){[data-layout="hub"] .tile-latest{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){[data-layout="hub"] .tile-cols{columns:1}}
 [data-style="soft"] [data-layout="hub"] .tile{border-color:transparent;box-shadow:var(--ome-shadow-2)}
+[data-style="outline"] [data-layout="hub"] .tile:not(.row),[data-style="outline"] [data-layout="hub"] .tile-latest .tile.row{border-color:var(--ome-border)}
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -798,13 +886,13 @@ body{padding-bottom:0!important}
 
 /* ── แถบนำทางกลาง (ฉีดโดย shell.js) — ปุ่มแฮมเบอร์เกอร์ + ลิ้นชักเมนู ──── */
 .ome-nav{position:sticky;top:0;z-index:100;height:var(--ome-nav-h);box-sizing:border-box;
-  background:var(--ome-card);border-bottom:1px solid var(--ome-line);
+  background:var(--ome-bg); /* สีเดียวกับพื้นหน้า ไม่มีเส้น/เงา · theme-color ใน theme-boot.js (BAR) ต้องเป็นสีเดียวกัน */
   display:flex;align-items:center;gap:4px;padding:env(safe-area-inset-top, 0px) calc(10px + env(safe-area-inset-right,0px)) 0 calc(10px + env(safe-area-inset-left,0px));
-  font-family:var(--ome-f);font-size:13.5px;box-shadow:0 1px 3px rgba(24,31,54,.04)}
+  font-family:var(--ome-f);font-size:max(12px,calc(13.5px*var(--ome-fz)))}
 .ome-nav a,.ome-nav button{font-family:var(--ome-f)}
 .ome-hamburger{width:40px;height:40px;border-radius:10px;border:none;background:transparent;
   color:var(--ome-ink);cursor:pointer;display:grid;place-items:center;flex-shrink:0}
-.ome-hamburger:hover{background:var(--ome-bg)}
+.ome-hamburger:hover{background:var(--ome-fill)}
 .ome-nav-logo{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--ome-ink);
   text-decoration:none;margin-left:6px;margin-right:4px;font-size:14.5px;flex:1;min-width:0}
 .ome-nav-logo .dot{width:22px;height:22px;border-radius:7px;background:var(--ome-brand);
@@ -814,7 +902,7 @@ body{padding-bottom:0!important}
 .ome-theme-btn{width:36px;height:36px;border-radius:9px;border:0;
   background:transparent;color:var(--ome-muted);cursor:pointer;display:grid;
   place-items:center;font-size:15px;transition:.15s}
-.ome-theme-btn:hover{color:var(--ome-ink);background:var(--ome-bg)}
+.ome-theme-btn:hover{color:var(--ome-ink);background:var(--ome-fill)}
 
 /* ── ลิ้นชักเมนู (backdrop + panel เลื่อนจากซ้าย) ──────────────────── */
 /* ตอนปิด visibility:hidden ด้วย (ไม่ใช่แค่ opacity 0) — ฉากเต็มจอที่โปร่งใสยังถูก hit-test/ตัวตรวจนับว่าทับเนื้อหา */
@@ -837,11 +925,11 @@ body{padding-bottom:0!important}
 .ome-menu{overflow-y:auto;flex:1;padding:8px}
 .ome-menu-row{display:flex;align-items:stretch}
 .ome-menu-row a.ome-menu-link{flex:1;display:flex;align-items:center;gap:9px;padding:10px 10px;
-  border-radius:10px;color:var(--ome-ink);text-decoration:none;font-size:14px;font-weight:500}
+  border-radius:10px;color:var(--ome-ink);text-decoration:none;font-size:max(12px,calc(14px*var(--ome-fz)));font-weight:500}
 .ome-menu-row a.ome-menu-link:hover{background:var(--ome-bg)}
 .ome-menu-row a.ome-menu-link.active{background:var(--ome-brand-sf);color:var(--ome-brand-dk);font-weight:700}
 .ome-menu-row .ome-menu-cat{flex:1;display:flex;align-items:center;gap:9px;padding:10px 10px;
-  border-radius:10px;font-size:14px;font-weight:500;color:var(--ome-ink)}
+  border-radius:10px;font-size:max(12px,calc(14px*var(--ome-fz)));font-weight:500;color:var(--ome-ink)}
 .ome-menu-toggle{width:34px;flex-shrink:0;border:none;background:transparent;color:var(--ome-muted);
   cursor:pointer;font-size:12px;display:grid;place-items:center;transition:transform .15s}
 .ome-menu-toggle.open{transform:rotate(90deg)}
@@ -859,7 +947,7 @@ body{padding-bottom:0!important}
 }
 
 /* ── ฟุตเตอร์กลางล่างสุด (ฉีดโดย shell.js ทุกหน้า) ─────────────────── */
-.ome-footer{text-align:center;padding:26px 16px calc(34px + env(safe-area-inset-bottom, 0px));font-size:12.5px;font-family:var(--ome-f)}
+.ome-footer{text-align:center;padding:26px 16px calc(34px + env(safe-area-inset-bottom, 0px));font-size:max(12px,calc(12.5px*var(--ome-fz)));font-family:var(--ome-f)}
 .ome-footer a{color:var(--ome-muted);text-decoration:none;font-weight:600}
 .ome-footer a:hover{color:var(--ome-brand-dk);text-decoration:underline}
 
@@ -871,7 +959,7 @@ body{padding-bottom:0!important}
 /* ตอนปิด visibility:hidden ด้วย — แผงโปร่งใสที่ยัง visible ถูก hit-test ว่าทับเนื้อหา และปุ่มข้างในยังกด Tab เข้าได้ */
 .ome-settings-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);transition:opacity .15s,transform .15s,visibility 0s}
 .ome-settings-row{width:100%;display:flex;align-items:center;gap:10px;padding:10px 10px;border:none;
-  background:transparent;border-radius:9px;color:var(--ome-ink);font-size:13.5px;font-weight:500;
+  background:transparent;border-radius:9px;color:var(--ome-ink);font-size:max(12px,calc(13.5px*var(--ome-fz)));font-weight:500;
   cursor:pointer;text-align:left}
 .ome-settings-row:hover{background:var(--ome-bg)}
 .ome-settings-row .ic{width:18px;text-align:center;flex-shrink:0;font-size:14px}
@@ -881,7 +969,7 @@ body{padding-bottom:0!important}
 .ome-theme-swatches{overflow:hidden;max-height:0;transition:max-height .2s ease}
 .ome-theme-swatches.open{max-height:400px}
 .ome-theme-swatch{width:100%;display:flex;align-items:center;gap:9px;padding:8px 10px 8px 20px;
-  border:none;background:transparent;border-radius:9px;color:var(--ome-ink);font-size:13px;
+  border:none;background:transparent;border-radius:9px;color:var(--ome-ink);font-size:max(12px,calc(13px*var(--ome-fz)));
   font-weight:500;cursor:pointer;text-align:left}
 .ome-theme-swatch:hover{background:var(--ome-bg)}
 .ome-theme-swatch .dot{width:13px;height:13px;border-radius:50%;flex-shrink:0;
@@ -894,7 +982,7 @@ body{padding-bottom:0!important}
    --ome-tb-h     = ความสูงแถบ ไม่รวม safe-area → ของลอยที่มี env(safe-area-inset-bottom) อยู่แล้วบวกตัวนี้เพิ่ม · 0 เมื่อแถบไม่แสดง
    --ome-tb-fs    = ขนาดป้าย (แถบรับได้ถึง ~15px ที่จอ 360px — เทสต์ "ป้าย") · --ome-tb-space = รวม safe-area · --ome-tb-pad = ที่เว้นท้ายหน้า/กล่องเต็มจอ คงที่แม้แถบซ่อนชั่วคราว (หน้าไม่ขยับตอนแป้นพิมพ์ขึ้น) */
 .ome-tabbar,.ome-tabbar-set{display:none}
-html.ome-tb{--ome-tb-fs:12px;--ome-tb-h:52px;--ome-tb-space:calc(var(--ome-tb-h) + env(safe-area-inset-bottom,0px));--ome-tb-pad:calc(52px + env(safe-area-inset-bottom,0px))}
+html.ome-tb{--ome-tb-fs:max(12px,calc(12px*var(--ome-fz)));--ome-tb-h:52px;--ome-tb-space:calc(var(--ome-tb-h) + env(safe-area-inset-bottom,0px));--ome-tb-pad:calc(52px + env(safe-area-inset-bottom,0px))}
 html.ome-tb .ome-tabbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:calc(var(--ome-z-popover) + 10);box-sizing:border-box;
   padding:0 calc(4px + env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) calc(4px + env(safe-area-inset-left,0px));
   background:var(--ome-surface-1);border-top:1px solid var(--ome-border);font-family:var(--ome-f);transition:transform var(--ome-dur-2) var(--ome-ease)}
@@ -909,7 +997,8 @@ html[lang="en"] .ome-tabbar-item{font-size:min(var(--ome-tb-fs),3.5vw)}
 .ome-tabbar-item .ic .ome-icon{width:22px;height:22px}
 .ome-tabbar-item .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ome-tabbar-item:active .ic{background:var(--ome-surface-2)}
-.ome-tabbar-item[aria-current="page"]{color:var(--ome-accent-strong);font-weight:700}
+.ome-tabbar-item:is([aria-current="page"],[aria-expanded="true"]){color:var(--ome-accent-strong);font-weight:700}
+html.ome-sheet-on .ome-tabbar-item[aria-current="page"]{color:var(--ome-text-2);font-weight:500} /* แผ่นเมนูเปิด: "เมนู" เป็นปุ่มเดียวที่เลือก */
 .ome-tabbar-item:focus-visible{outline:2px solid var(--ome-accent);outline-offset:-3px;border-radius:var(--ome-radius-md)}
 /* แนวนอนของมือถือ (จอเตี้ย): ไอคอนกับชื่ออยู่บรรทัดเดียว แถบเตี้ยลง */
 @media (max-height:500px){
@@ -944,12 +1033,55 @@ html.ome-tb [class~="h-[calc(100vh-48px)]"]{height:calc(100dvh - var(--ome-nav-h
 html.ome-tb aside.fixed.bottom-0{bottom:var(--ome-tb-space)}
 /* เครื่องเล่นเสียงอ่านบทเรียนที่ติดขอบล่าง (classroom-law) */
 html.ome-tb .ld-player{bottom:calc(var(--ome-sp-3) + env(safe-area-inset-bottom,0px) + var(--ome-tb-h))}
-.ome-drawer-head .ome-nav-right{margin-left:auto;gap:0}
+/* ── แผ่นเมนู (shell.js buildSheet) — เหนือแถบล่าง ใต้ z ของแถบ ความสูงคงที่ทุกหมวด ─────────── */
+html.ome-tb .ome-hamburger{display:none}
+html.ome-tb .ome-nav-logo{margin-left:6px}
+.ome-sheet,.ome-sheet-backdrop{visibility:hidden;pointer-events:none}
+.ome-sheet-backdrop{position:fixed;inset:0;z-index:calc(var(--ome-z-popover) + 8);background:rgba(15,20,30,.45);opacity:0;transition:opacity var(--ome-dur-2),visibility 0s linear var(--ome-dur-2)}
+.ome-sheet{outline:none;position:fixed;left:0;right:0;bottom:var(--ome-tb-space,0px);z-index:calc(var(--ome-z-popover) + 9);box-sizing:border-box;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;
+  height:540px;max-height:calc(100dvh - var(--ome-tb-space,0px) - env(safe-area-inset-top,0px) - 12px);padding:0 calc(var(--ome-sp-4) + env(safe-area-inset-right,0px)) 0 calc(var(--ome-sp-4) + env(safe-area-inset-left,0px));
+  background:var(--ome-surface-1);border-radius:20px 20px 0 0;font-family:var(--ome-f);color:var(--ome-text-1);outline:0;
+  transform:translateY(100%);transition:transform var(--ome-dur-3) var(--ome-ease),visibility 0s linear var(--ome-dur-3)}
+.ome-sheet.open,.ome-sheet-backdrop.open{visibility:visible;pointer-events:auto;transition-delay:0s}
+.ome-sheet.open{transform:none}
+.ome-sheet-backdrop.open{opacity:1}
+html.ome-sheet-on{overflow:hidden}
+.ome-sheet-grab{flex:none;height:20px;display:grid;place-items:center}
+.ome-sheet-grab::before{content:'';width:36px;height:5px;border-radius:3px;background:var(--ome-border-strong)}
+.ome-sheet-head{flex:none;display:flex;align-items:center;gap:var(--ome-sp-1)}
+.ome-sheet-head .ome-theme-btn{width:44px;height:44px;flex:none}
+.ome-sheet-head [hidden]{display:none}
+.ome-sheet-find{flex:1;min-width:0;height:44px;margin-right:var(--ome-sp-1);padding:0 12px;display:flex;align-items:center;gap:var(--ome-sp-2);border:0;border-radius:var(--ome-radius-md);
+  background:var(--ome-fill);color:var(--ome-text-2);font:400 calc(15px*var(--ome-fz))/1.5 var(--ome-f);text-align:left;cursor:pointer}
+.ome-sheet-areas{flex:none;display:flex;gap:2px;margin:var(--ome-sp-3) 0 var(--ome-sp-1);padding:3px;border-radius:var(--ome-radius-md);background:var(--ome-fill)}
+.ome-sheet-areas > button{flex:1 1 auto;min-width:0;height:40px;padding:0 4px;border:0;border-radius:calc(var(--ome-radius-md) - 3px);background:transparent;color:var(--ome-text-2);
+  font:500 clamp(12.5px,calc(14px*var(--ome-fz)),4vw)/1.4 var(--ome-f);white-space:nowrap;cursor:pointer}
+.ome-sheet-areas > button[aria-pressed="true"]{background:var(--ome-seg-on);color:var(--ome-text-1);font-weight:600;box-shadow:var(--ome-shadow-1)}
+.ome-sheet-grid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:var(--ome-sp-1) 0;padding:var(--ome-sp-3) 0}
+.ome-sheet-item{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:88px;box-sizing:border-box;padding:var(--ome-sp-2) 2px;border-radius:var(--ome-radius-md);
+  color:var(--ome-text-1);font:400 max(12px,calc(13px*var(--ome-fz)))/1.4 var(--ome-f);text-align:center;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.ome-sheet-item .ic{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:14px;background:var(--ome-fill);color:var(--ome-text-1)}
+.ome-sheet-item .ic .ome-icon{width:24px;height:24px}
+.ome-sheet-item .tx{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ome-sheet-item:active .ic{background:var(--ome-fill-hover)}
+.ome-sheet-item[aria-current="page"]{color:var(--ome-accent-strong);font-weight:600}
+.ome-sheet-item[aria-current="page"] .ic{background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+.ome-sheet :is(a,button):focus-visible{outline:2px solid var(--ome-accent);outline-offset:-2px}
+@media (max-height:500px){ /* แนวนอนของมือถือ: หัวแผ่นกับหมวดอยู่แถวเดียว ไอคอน 6 คอลัมน์ */
+  .ome-sheet{flex-flow:row wrap;align-content:flex-start;column-gap:var(--ome-sp-3)}
+  .ome-sheet-grab{flex:0 0 100%;height:14px}
+  .ome-sheet-head{flex:1 1 200px;min-width:0}
+  .ome-sheet-areas{flex:0 1 auto;margin:0}
+  .ome-sheet-areas > button{padding:0 8px}
+  .ome-sheet-grid{flex:0 0 100%;height:calc(100% - 60px);box-sizing:border-box;grid-template-columns:repeat(6,minmax(0,1fr));padding:var(--ome-sp-2) 0}
+}
+@media (prefers-reduced-motion:reduce){.ome-sheet,.ome-sheet-backdrop{transition:none}}
+html.ome-tb:is(.ome-kb,.cra-kb,.lr-on,.cra-max) :is(.ome-sheet,.ome-sheet-backdrop){display:none}
+@media print{.ome-sheet,.ome-sheet-backdrop{display:none!important}}
 /* แผงตั้งค่า: เลือกปุ่ม */
 html.ome-tb .ome-settings-row.ome-tabbar-set{display:flex}
-html.ome-tb:has(.ome-settings-panel.open) .ome-ai-fab{visibility:hidden} /* จอเตี้ย: แผงยาวถึงมุมที่ปุ่มแชทอยู่ */
 html.ome-tb .ome-theme-swatches.ome-tabbar-set{display:block}
-.ome-tabbar-pick{display:flex;align-items:center;gap:var(--ome-sp-2);padding:4px 10px;font-size:13px;color:var(--ome-text-2)}
+.ome-tabbar-pick{display:flex;align-items:center;gap:var(--ome-sp-2);padding:4px 10px;font-size:max(12px,calc(13px*var(--ome-fz)));color:var(--ome-text-2)}
 .ome-tabbar-pick > span{flex:none}
 .ome-tabbar-pick > select{flex:1;min-width:0;height:44px;padding:0 8px;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-md);
   background-color:var(--ome-surface-1);color:var(--ome-text-1);font-family:var(--ome-f);font-size:16px}
@@ -1003,7 +1135,7 @@ html[data-bg]:has(> body:is([data-layout="app"],[data-layout="dashboard"]))::bef
 /* พื้นรองของตัวอักษรที่วางบนพื้นหน้าโดยตรง (ชื่อหน้า, breadcrumb, แถบแท็บ) — แผ่นโปร่งสี surface-0 + blur
    แผ่นหุ้มเฉพาะตัวอักษร (ไม่ยืดเต็มความกว้าง ภาพจึงยังเห็นรอบๆ) และเยื้องออก 12px ด้วย margin ติดลบ
    ตัวอักษรจึงไม่ขยับเทียบกับการ์ดด้านล่าง · ไม่ใช้ในการ์ด/dialog */
-html[data-bg] :is(.page-head > :is(h1,.head-text),.crumb,.tabs):not(.card *,.dialog *,dialog *){
+html[data-bg] :is(.page-head > :is(h1,.head-text),.crumb,.tabs,.group-head > :is(h2,h3)):not(.card *,.dialog *,dialog *){
   background:color-mix(in srgb, var(--ome-surface-0) var(--ome-bg-plate), transparent);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   padding:4px 12px;margin-left:-12px;border-radius:var(--ome-radius-lg)}
@@ -1013,6 +1145,8 @@ html[data-bg] .crumb:not(.card *,.dialog *,dialog *){width:fit-content;max-width
 html[data-bg] .btn.ghost:not(.card *,.dialog *,dialog *,.toolbar *){
   background:color-mix(in srgb, var(--ome-surface-0) var(--ome-bg-plate), transparent);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+/* ปุ่มรอง/ชิปบนพื้นหน้า: พื้นโปร่งอ่านไม่ออกบนภาพ → พื้นกล่องทึบ */
+html[data-bg] :is(.btn:not(.primary,.danger,.ghost,.on,.active,[aria-pressed="true"]),.chip:not(.on,[aria-pressed="true"])):not(.card *,.dialog *,dialog *,.toolbar *){background:var(--ome-surface-1)}
 /* แถบแท็บเลื่อนแนวนอนได้ — ข้อความแท็บที่ล้นขอบขวาต้องยังอยู่บนพื้นรอง จึงขยายพื้นรองไปถึงขอบจอ (ชดเชย padding หน้า 16px) */
 html[data-bg] .tabs:not(.card *,.dialog *,dialog *){padding-block:0;margin-right:calc(-1 * var(--ome-sp-4));border-bottom-left-radius:0;border-bottom-right-radius:0}
 /* หน้า app (editor) ไม่มี padding ข้าง — ห้ามเยื้องออกนอกจอ (จะเกิดแถบเลื่อนแนวนอน) */
@@ -1189,3 +1323,15 @@ html{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .bgc-groups{display:flex;flex-direction:column;gap:var(--ome-sp-2,8px)}
 .bgc-grow{display:flex;gap:var(--ome-sp-2,8px);align-items:center}
 .bgc-grow > .btn:first-child{flex:1;justify-content:flex-start}
+
+/* หน้า React ใช้คลาสขนาดของ Tailwind (rem) — ขยายตามการตั้งค่าขนาดตัวอักษรด้วยตัวคูณเดียวกัน */
+html[data-size] #root .text-xs{font-size:max(12px,calc(.75rem*var(--ome-fz)))}
+html[data-size] #root .text-sm{font-size:max(13px,calc(.875rem*var(--ome-fz)))}
+html[data-size] #root .text-base{font-size:calc(1rem*var(--ome-fz))}
+html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
+
+/* เปลี่ยนหน้าแบบจาง (cross-document view transition — เบราว์เซอร์ที่ไม่รู้จักจะเปลี่ยนหน้าทันทีตามเดิม) */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
+}

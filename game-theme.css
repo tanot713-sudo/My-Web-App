@@ -3,6 +3,7 @@
    แล้วโยงกลับเข้า --ome-* บน body เพื่อให้ปุ่ม/กล่อง/แถบเมนูของกลางเป็นหน้าตาเกมเอง มืดเสมอทุกธีม/สีเน้น
    หน้าอื่นห้ามลิงก์ไฟล์นี้ (theme-guards.mjs ตรวจ) · กฎเต็ม: docs/rules/games.md */
 body.game{
+  --ome-fill:color-mix(in srgb, var(--ome-text-1) 8%, transparent); --ome-fill-hover:color-mix(in srgb, var(--ome-text-1) 14%, transparent); --ome-seg-on:color-mix(in srgb, var(--ome-text-1) 24%, var(--ome-surface-1)); /* คิดใหม่จากสีข้อความของธีมเกม — ค่าที่ :root ผูกกับสีของธีมเว็บ */
   --game-night:#06130f; --game-plate:#0f241d; --game-plate-2:#17342a; --game-line:#2c4d40; --game-ctrl:#74998a;
   --game-ink:#f6eeda; --game-dim:#b3c6ba; --game-faint:#7f9a8c;
   --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600;

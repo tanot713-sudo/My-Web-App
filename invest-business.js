@@ -43,7 +43,7 @@
       chkLicense: 'ธุรกิจนี้ไม่ต้องมีใบอนุญาต/คุณสมบัติเฉพาะ หรือมีครบแล้ว (เช่น ใบอนุญาตขายอาหาร ตั๋ววิชาชีพ)',
       ynYes: 'ใช่', ynNo: 'ยัง', lblOwnCapital: 'ทุนที่มีอยู่จริงตอนนี้', phOwnCapital: 'เช่น 25000', chkBtn: 'ตรวจเช็กลิสต์',
       logTitle: 'บันทึกไอเดียที่กำลังพิจารณา',
-      lblIdeaName: 'ชื่อไอเดีย', phIdeaName: 'เช่น ขายขนมออนไลน์', addBtn: 'บันทึกไอเดียนี้',
+      lblIdeaName: 'ชื่อไอเดีย', phIdeaName: 'เช่น ขายขนม', addBtn: 'บันทึกไอเดียนี้',
       logEmptyDefault: 'ยังไม่มีไอเดียที่บันทึก',
       logThIdea: 'ไอเดีย', logThStartup: 'ลงทุนเริ่มต้น', logThBreakeven: 'คุ้มทุน(หน่วย/ด)', logThPayback: 'คืนทุน(ด)', logThProjected: 'กำไรคาด/ด',
       alertPrice: 'กรอกราคาขายเฉลี่ยต่อหน่วยให้ถูกต้อง',

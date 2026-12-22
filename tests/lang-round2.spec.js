@@ -72,17 +72,17 @@ async function thaiVisible(page) {
 }
 
 test.describe('ความเข้มภาพพื้นหลัง', () => {
-  test('ค่าเริ่มต้น = กลาง · ค่าเดิม on → กลาง (แปลงในที่เก็บ) · off = ไม่มีภาพ', async ({ page }) => {
+  test('ค่าเริ่มต้น = ปิด · ค่าเดิม on → กลาง (แปลงในที่เก็บ) · off = ไม่มีภาพ', async ({ page }) => {
     await open(page, 'health.html', { seed: {} });
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-bg'))).toBe('health');
-    expect(await page.evaluate(() => document.documentElement.getAttribute('data-bg-level'))).toBe('mid');
-    expect(await page.evaluate(() => window.OmeTheme.get('bg'))).toBe('mid');
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('data-bg'))).toBe(false);
+    expect(await page.evaluate(() => window.OmeTheme.get('bg'))).toBe('off');
 
     const p2 = await page.context().newPage();
     await prepare(p2, {});
     await p2.addInitScript(() => { localStorage.setItem('ome:bg', 'on'); });
     await p2.goto('/health.html');
     expect(await p2.evaluate(() => document.documentElement.getAttribute('data-bg-level'))).toBe('mid');
+    expect(await p2.evaluate(() => document.documentElement.getAttribute('data-bg'))).toBe('health');
     expect(await p2.evaluate(() => localStorage.getItem('ome:bg'))).toBe('mid');
 
     const p3 = await page.context().newPage();
@@ -99,7 +99,7 @@ test.describe('ความเข้มภาพพื้นหลัง', () =>
     await page.locator('.ome-settings-panel .ome-settings-row').filter({ hasText: 'ความเข้มภาพพื้นหลัง' }).click();
     const alpha = async () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ome-bg-scrim-m')) || 0);
     const labels = await page.locator('.ome-settings-panel [data-bg-id]').allInnerTexts();
-    expect(labels).toEqual(['ปิด', 'อ่อน', 'กลาง (ปกติ)', 'ชัด']);
+    expect(labels).toEqual(['ปิด (ปกติ)', 'อ่อน', 'กลาง', 'ชัด']);
     await page.click('.ome-settings-panel [data-bg-id="soft"]');
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-bg-level'))).toBe('soft');
     const soft = await alpha();
@@ -113,11 +113,12 @@ test.describe('ความเข้มภาพพื้นหลัง', () =>
     await page.click('.ome-settings-panel [data-bg-id="mid"]');
     expect(await page.evaluate(() => document.documentElement.getAttribute('data-bg'))).toBe('health');
     await page.evaluate(() => window.OME_LANG.set('en'));
-    expect(await page.locator('.ome-settings-panel [data-bg-id]').allInnerTexts()).toEqual(['Off', 'Light', 'Medium (default)', 'Vivid']);
+    expect(await page.locator('.ome-settings-panel [data-bg-id]').allInnerTexts()).toEqual(['Off (default)', 'Light', 'Medium', 'Vivid']);
     await expect(page.locator('.ome-settings-panel .ome-settings-row').filter({ hasText: 'Background image intensity' })).toHaveCount(1);
   });
 
   test('จอแคบ ≤ 700px: แถบภาพหัวหน้าสูง 300px · จอกว้างหน้า dashboard 280px', async ({ page }) => {
+    await page.context().addInitScript(() => localStorage.setItem('ome:bg', 'mid'));
     await open(page, 'health.html', { seed: {}, width: 390 });
     const h = await page.evaluate(() => getComputedStyle(document.documentElement, '::before').height);
     expect(h).toBe('300px');
