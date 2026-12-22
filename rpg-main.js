@@ -728,7 +728,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), yantSkills: () => yantSkillState(), skillYantIds, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), yantSkills: () => yantSkillState(), skillYantIds, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier, kit) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); const ok = startMap(w.uid); if (mapRun) mapRun.kit = kit; return ok; }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true, t0: Date.now(), kit: null }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -3172,18 +3172,20 @@
       dl.depthSort = function () { // เกือบเรียงอยู่แล้วทุกเฟรม: insertion sort (stable) ถูกกว่า sort ใหม่ทั้งก้อน
         if (!this.sortChildrenFlag) return;
         const l = this.list;
+        // ความลึกเท่ากันเรียงตาม __seq (ลำดับสร้าง จาก cullWorld) ของที่เอากลับเข้า list จึงไม่สลับชั้นกันเอง
         for (let i = 1, moved = 0; i < l.length; i++) {
           const o = l[i];
           let j = i - 1;
-          if (l[j]._depth <= o._depth) continue;
-          do { l[j + 1] = l[j]; j--; } while (j >= 0 && l[j]._depth > o._depth);
+          if (!above(l[j], o)) continue;
+          do { l[j + 1] = l[j]; j--; } while (j >= 0 && above(l[j], o));
           l[j + 1] = o;
-          if ((moved += i - j) > 40000) { l.sort(this.sortByDepth); break; } // ลำดับพังทั้งฉาก (สร้างโลก/ย้ายพื้นที่)
+          if ((moved += i - j) > 40000) { l.sort((a, b) => a._depth - b._depth || a.__seq - b.__seq || 0); break; } // ลำดับพังทั้งฉาก (สร้างโลก/ย้ายพื้นที่)
         }
         this.sortChildrenFlag = false;
       };
     } catch (e) { window.__dbg("lean display list failed: " + e); }
   }
+  const above = (a, b) => a._depth > b._depth || (a._depth === b._depth && a.__seq > b.__seq);
   // ---- ปุ่มสัมผัส (rpg-touch.js) ----
   let touchUi = null, nearLabel = null, sheetOpen = false, lastTouchUi = 0;
   const clickDom = (q) => { const b = document.querySelector(q); if (b) b.click(); };
@@ -3862,7 +3864,7 @@
   // ซ่อนแถบเลือด/ป้ายชื่อของมอนสเตอร์ที่ถูกภูเขาบัง (ตัวมอนถูกภูเขาทับแต่แถบเลือดลอยอยู่)
   function occlusionStep(now) {
     if (now - lastOccT < 250) return; lastOccT = now;
-    if (!mtnReg) { mtnReg = []; scene.children.list.forEach((o) => { const k = o.texture && o.texture.key; if (k && k.indexOf("mtn_") === 0 && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
+    if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked).forEach((o) => { const k = o.texture && o.texture.key; if (k && k.indexOf("mtn_") === 0 && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
     for (const m of monsters) {
       if (!m.alive || !m.gfx || !m.bar) continue;
       let occ = false;
@@ -4193,9 +4195,11 @@
     const c = scene.add.circle(x + (Math.random() - 0.5) * 6, y, 3, 0xd6c9a0, 0.5).setDepth(isoDepth(myX, myY) - 1);
     scene.tweens.add({ targets: c, scale: 2.6, y: y - 7, alpha: 0, duration: 420, onComplete: () => c.destroy() });
   }
-  // ---- ไม่วาดของนอกจอ (Phaser ไม่ตัดให้เอง โลกมีของหลายพันชิ้น) + พักแอนิเมชันวนของชิ้นที่ถูกตัด ----
-  // ใช้บิตของกล้องหลักใน cameraFilter แทน visible เพราะเกมเปิด/ปิด visible เองอยู่แล้ว
-  let cullTick = 0, cullX = 0, cullY = 0;
+  // ---- ของนอกจอ: ถอดออกจาก display list ไว้ชั่วคราว + พักแอนิเมชันวน ----
+  // โลกมีของหลายพันชิ้น ถ้าอยู่ใน list Phaser จะไล่และเรียงทั้งหมดทุกเฟรม · ไม่ destroy ไม่แตะ visible (เกมเปิด/ปิดเอง)
+  // บิตของกล้องหลักใน cameraFilter = "อยู่นอกจอ" · โค้ดที่ต้องหาของทุกชิ้นในโลกต้องรวม parked ด้วย
+  let cullTick = 0, cullX = 0, cullY = 0, cullSeq = 0;
+  const parked = [];
   // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
   let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
   function fxBudget(delta) {
@@ -4214,13 +4218,25 @@
     if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 48 && Math.abs(v.centerY - cullY) < 48) return;
     cullX = v.centerX; cullY = v.centerY;
     const M = 128, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
-    for (const o of scene.children.list) {
-      if (o.scrollFactorX !== 1) continue; // HUD
-      const r = Math.max(Math.abs(o.displayWidth) || 0, Math.abs(o.displayHeight) || 0);
-      if (!r) continue; // Graphics/Container ไม่รู้ขนาด วาดตามเดิม
-      const drop = lowFx && (o.__fx || (o.type === "Ellipse" && o.fillColor === 0)); // particle + เงา
-      if (drop || o.x + r < x0 || o.x - r > x1 || o.y + r < y0 || o.y - r > y1) o.cameraFilter |= bit; else o.cameraFilter &= ~bit;
+    const off = (o, r) => o.scrollFactorX === 1 && r > 0 // HUD และ Graphics/Container (ไม่รู้ขนาด) วาดตามเดิม
+      && ((lowFx && (o.__fx || (o.type === "Ellipse" && o.fillColor === 0))) // particle + เงา
+        || o.x + r < x0 || o.x - r > x1 || o.y + r < y0 || o.y - r > y1);
+    const list = scene.children.list, back = [];
+    let n = 0;
+    for (const o of parked) { // ขนาดจำไว้ตอนถอด: ของที่ถอดมีหลายพันชิ้น อ่าน displayWidth ใหม่ทุกรอบแพง
+      if (!o.scene) continue; // ถูก destroy ไปแล้ว
+      if (off(o, o.__r)) parked[n++] = o; else back.push(o);
     }
+    parked.length = n;
+    n = 0;
+    for (const o of list) {
+      if (o.__seq === undefined) o.__seq = ++cullSeq;
+      const r = o.scrollFactorX === 1 ? Math.max(Math.abs(o.displayWidth) || 0, Math.abs(o.displayHeight) || 0) : 0;
+      if (off(o, r)) { o.__r = r; o.cameraFilter |= bit; parked.push(o); } else list[n++] = o;
+    }
+    list.length = n;
+    for (const o of back) { o.cameraFilter &= ~bit; list.push(o); }
+    if (back.length) scene.children.queueDepthSort();
     for (const t of scene.tweens.getTweens()) {
       if (!t.isInfinite) continue;
       if (t.targets.every((o) => o.cameraFilter & bit)) { if (!t.paused) t.pause(); } else if (t.paused) t.resume();
