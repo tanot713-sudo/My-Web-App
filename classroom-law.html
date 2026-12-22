@@ -103,6 +103,16 @@ details.lesson > summary button{flex-shrink:0}
 .mock-timer{font-size:var(--ome-fs-lg);font-weight:700;color:var(--ome-accent-strong);font-variant-numeric:tabular-nums}
 .mock-timer.warn{color:var(--ome-warn-ink)}
 .mock-ans{min-height:220px;margin-top:var(--ome-sp-3)}
+.ans-bar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2)}
+.mock-top,#clWriteArea > .ans-bar{position:sticky;top:var(--ome-nav-h);z-index:2;background:var(--ome-surface-1);padding:var(--ome-sp-2) 0}
+.mock-top .ans-bar{margin-top:var(--ome-sp-2)}
+#clWriteArea > .ans-bar{margin-top:var(--ome-sp-3)}
+.ans-ink{margin-top:var(--ome-sp-3);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.ans-page{display:block;width:100%;max-width:900px;height:auto;margin-inline:auto;background:var(--ome-surface-1);border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-sm);touch-action:pan-y pinch-zoom}
+.ans-page + .ans-page{margin-top:var(--ome-sp-3)}
+.ans-ink:not([data-ro]) .ans-page{cursor:crosshair}
+.ans-page path{fill:none;stroke:var(--ome-text-1);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.ans-page .rule{stroke:var(--ome-border);stroke-width:2}
 .mock-act{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:var(--ome-sp-3)}
 #clMockArea h3{margin-top:var(--ome-sp-3)}
 #clMockArea summary > .grow{flex:1;min-width:0}

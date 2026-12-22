@@ -143,7 +143,7 @@
     }).filter(Boolean).sort(function (a, b) { return b.at - a.at; });
   }
   // แถวที่เก็บ (ไม่มีคำตอบ)
-  function row(a) { var o = Object.assign({}, a); delete o.ans; return o; }
+  function row(a) { var o = Object.assign({}, a); delete o.ans; delete o.ink; return o; }
   // เวลาที่ชุดนี้จะหมด (ms) · หยุดพัก/จบแล้ว = null
   function endsAt(a) { return a.runAt == null ? null : a.runAt + a.limit - a.used; }
   function used(a, now) { return Math.min(a.limit, a.used + (a.runAt == null ? 0 : Math.max(0, now - a.runAt))); }
@@ -157,7 +157,8 @@
     var out = expired(a, now);
     return Object.assign({}, a, { used: used(a, now), runAt: null, doneAt: out && a.runAt != null ? endsAt(a) : now, end: out ? 'timeout' : 'submit' });
   }
-  function unanswered(a) { return a.q.filter(function (k) { return !(a.ans[k] || '').trim(); }).length; }
+  // a.ink = {คีย์โจทย์: true} ข้อที่เขียนด้วยปากกา (หน้าเว็บใส่ให้ ไม่เก็บในแถว)
+  function unanswered(a) { return a.q.filter(function (k) { return !(a.ans[k] || '').trim() && !(a.ink && a.ink[k]); }).length; }
   // 'H:MM:SS' · up = ปัดขึ้น (เวลาที่เหลือ)
   function clock(ms, up) {
     var s = Math.max(0, up ? Math.ceil(ms / 1000) : Math.floor(ms / 1000)), p = function (n) { return (n < 10 ? '0' : '') + n; };

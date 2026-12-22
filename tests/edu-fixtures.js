@@ -386,6 +386,8 @@ function law(h) {
     ['nitikam-exam-filter', async (p) => { if (!(await p.locator('#exqSearch').isVisible())) return; await val(p, '#exqSearch', ''); await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await settle(p, 300); }],
     ['vipaeng-mock-paused', go('#course-vipaeng/exam')],
     ['vipaeng-mock-run', async (p) => { await dom(p, '#clMockResume'); await settle(p, 300); }],
+    ['vipaeng-mock-ink', async (p) => { await dom(p, '#clMockArea [data-ansm="ink"]'); await settle(p, 400); }],
+    ['vipaeng-mock-type', async (p) => { await dom(p, '#clMockArea [data-ansm="type"]'); await settle(p, 300); }],
     ['vipaeng-mock-done', async (p) => { await dom(p, '#clMockNext'); await val(p, '#clMockAns', 'Second answer'); await dom(p, '#clMockFinish'); await settle(p, 400); }],
     ['vipaeng-mock-history', async (p) => { await dom(p, '#clMockAgain'); await p.evaluate(() => document.querySelectorAll('#clMockHist details').forEach((d) => { d.open = true; })); await settle(p, 300); }],
     ['nitikam-exam-back', go('#course-nitikam/exam')],

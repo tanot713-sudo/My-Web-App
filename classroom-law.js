@@ -212,6 +212,7 @@
       mxExam: 'ข้อสอบ ({n} ข้อ)',
       mxAllOf: '{g} — ทั้งชุด ({n} ข้อ)',
       mxAns: 'คำตอบ',
+      ansWay: 'วิธีตอบ', ansInk: 'เขียน', ansType: 'พิมพ์', inkPage: 'กระดาษคำตอบหน้า {n}', inkFail: 'บันทึกลายมือลงเครื่องไม่สำเร็จ — พื้นที่เครื่องอาจเต็ม',
       mxPrev: 'ข้อก่อนหน้า',
       mxPause: 'หยุดพัก',
       mxClosing: 'หมดเวลา — กำลังบันทึก…',
@@ -498,6 +499,7 @@
       mxExam: 'Exam questions ({n})',
       mxAllOf: '{g} — full set ({n} questions)',
       mxAns: 'Answer',
+      ansWay: 'Answer by', ansInk: 'Write', ansType: 'Type', inkPage: 'Answer sheet, page {n}', inkFail: 'Handwriting was not saved on this device — storage may be full',
       mxPrev: 'Previous question',
       mxPause: 'Pause',
       mxClosing: 'Time is up — saving…',
@@ -1342,7 +1344,11 @@
      วิชาหนึ่งทำค้างได้ทีละชุด · ครั้งที่ส่งแล้วเปิดดูย้อนหลังได้ */
   var LX = window.LawExam, MOCK_KEY = 'tanot:law:mock', MOCK_ANS = 'tanot:law:mockans';
   var mock = { view: '', sig: '', ticker: null, saveT: null, pend: null, tried: 0, syncing: false }; // view = id ครั้งที่เปิดดูผล · pend = {id, key, text} รอบันทึก
-  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, []), TanotData.read(MOCK_ANS, {})); }
+  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, []), TanotData.read(MOCK_ANS, {})).map(function (a) {
+    a.ink = {};
+    a.q.forEach(function (k) { if (hasInk('m|' + a.id + '|' + k)) a.ink[k] = true; });
+    return a;
+  }); }
   function mockById(id) { return mockRows().filter(function (a) { return a.id === id; })[0] || null; }
   function mockActive(sid) { return mockRows().filter(function (a) { return a.sid === sid && a.doneAt == null; })[0] || null; }
   // fn(แถวสดที่ clean แล้ว) → แถวใหม่ | null = ลบแถว (แถวอื่นไม่แตะ)
@@ -1367,6 +1373,7 @@
   }
   function mockDrop(id) {
     mock.pend = null;
+    penDrop('m|' + id);
     mockPatch(id, function () { return null; });
     TanotData.update(MOCK_ANS, function (m) {
       m = isPlainObj(m) ? m : {};
@@ -1375,7 +1382,7 @@
     });
   }
   function mockFinish(id) {
-    mockFlush();
+    mockFlush(); penFlush();
     var was = mockById(id);
     if (!was || was.doneAt != null) return;
     mockPatch(id, function (a) { return LX.finish(a, Date.now()); });
@@ -1397,6 +1404,7 @@
   }
   // ชุดที่หมดเวลา (เปิดอยู่ ระหว่างปิดหน้า หรืออยู่หน้าอื่น) = ปิดรอบ คำตอบอยู่ครบ
   function mockSettle() {
+    if (!pen.ready) return; // รอรู้ว่าข้อไหนเขียนด้วยปากกา (bindPen วาดใหม่ให้)
     mockRows().forEach(function (a) {
       if (!LX.expired(a, Date.now()) || mockNeedSync(a)) return;
       mock.view = a.id; // เปิดแท็บข้อสอบของวิชา = เห็นผลของชุดนี้เลย
@@ -1444,7 +1452,7 @@
   function mockSig(a) { return a ? [a.id, a.idx, a.used, a.runAt, a.doneAt].join('/') : ''; }
   function renderMockCard(subject) {
     var card = $('clMockCard');
-    mockFlush(); mockStop(); mock.run = null;
+    mockFlush(); penFlush(); mockStop(); mock.run = null;
     $('viewNotes').removeAttribute('data-mock');
     if (!subject) { card.style.display = 'none'; return; }
     mockSettle();
@@ -1454,6 +1462,7 @@
     card.style.display = a || sets.length || done.length ? '' : 'none';
     $('clMockSetup').hidden = !!a || !!view || !sets.length;
     $('clMockArea').innerHTML = a ? mockRunHtml(a) : view ? mockResultHtml(view) : '';
+    penMount($('clMockArea'));
     $('clMockHist').innerHTML = a || view || !done.length ? '' : mockHistHtml(done);
     if (a) {
       $('viewNotes').setAttribute('data-mock', '1');
@@ -1479,10 +1488,10 @@
     }
     if (LX.expired(a, Date.now())) return '<p role="status">' + esc(T('mxClosing')) + '</p>'; // รอซิงก์ (mockNeedSync)
     var last = a.idx === a.q.length - 1, key = a.q[a.idx];
-    return '<div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
-      '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' +
+    return '<div class="mock-top"><div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
+      '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' + ansBarHtml() + '</div>' +
       mockQHtml(a.sid, key) +
-      '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>' +
+      ansBoxHtml('m|' + a.id + '|' + key, a.ans[key] || '', '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>') +
       '<div class="mock-act">' + (a.idx ? btn('prev', 'mxPrev', '', 'clMockPrev') : '') + (last ? '' : btn('next', 'mockNext', ' primary', 'clMockNext')) +
       btn('submit', 'mxSubmit', last ? ' primary' : '', 'clMockFinish') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
   }
@@ -1493,7 +1502,7 @@
         var it = mockItem(a.sid, key), q = it ? it.q : '';
         return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span></span></summary>' +
           '<div class="disclosure-body">' + mockQHtml(a.sid, key) + '<div class="sub-head">' + esc(T('mxMine')) + '</div>' +
-          (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
+          (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '') + (a.ink[key] ? inkHtml('m|' + a.id + '|' + key, true) : a.ans[key] ? '' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
           (it ? '<details class="disclosure"><summary>' + esc(T('seeAnswer')) + '</summary><div class="disclosure-body ' + (it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + (it.facts != null ? esc(it.a) : mdToHtml(it.a)) + '</div></details>' : '') +
           '</div></details>';
       }).join('') + '<div class="mock-act"><button class="btn" type="button" data-mx="again" id="clMockAgain">' + esc(T('mockAgain')) + '</button></div>';
@@ -1584,26 +1593,31 @@
   var WRITE_TASKS = {};
   var WRITE_DRAFT_KEY = 'tanot:law:writedraft';
   var writeSel = {}; // sid → id โจทย์ที่เลือก (หน่วยความจำ)
-  var writeTimers = {};
+  var writePend = {}, writeTimer = null; // คีย์ → ข้อความที่รอบันทึก
   function readWriteDrafts() {
     var m = window.TanotData ? TanotData.read(WRITE_DRAFT_KEY, {}) : {};
     return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
   }
   function saveWriteDraft(key, text) {
-    clearTimeout(writeTimers[key]);
-    writeTimers[key] = setTimeout(function () {
-      delete writeTimers[key];
-      if (!window.TanotData) return;
-      TanotData.update(WRITE_DRAFT_KEY, function (m) {
-        m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
-        if (text) m[key] = text; else delete m[key];
-        return m;
-      });
-    }, 400);
+    writePend[key] = text;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(writeFlush, 400);
+  }
+  function writeFlush() {
+    clearTimeout(writeTimer); writeTimer = null;
+    var p = writePend, ks = Object.keys(p);
+    writePend = {};
+    if (!ks.length || !window.TanotData) return;
+    TanotData.update(WRITE_DRAFT_KEY, function (m) {
+      m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+      ks.forEach(function (k) { if (p[k]) m[k] = p[k]; else delete m[k]; });
+      return m;
+    });
   }
   function renderWriteCard(subject) {
     var card = $('clWriteCard');
     if (!card) return;
+    writeFlush(); penFlush();
     var list = subject && WRITE_TASKS[subject.id];
     if (!list || !list.length) { card.style.display = 'none'; return; }
     card.style.display = '';
@@ -1622,14 +1636,15 @@
     }).join('');
     var drafts = readWriteDrafts();
     $('clWriteArea').innerHTML = '<div class="wr-facts" data-i18n-skip>' + esc(cur.facts) + '</div>' +
-      '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' +
+      '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' + ansBarHtml() +
       cur.tasks.map(function (t, i) {
         var key = sid + '|' + cur.id + '|' + i;
         return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
-          '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>' +
+          ansBoxHtml('d|' + key, typeof drafts[key] === 'string' ? drafts[key] : '', '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>') +
           '<div class="wr-tools"><button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button></div>' +
           '<details class="disclosure"><summary>' + esc(T('writeAns')) + '</summary><div class="disclosure-body wr-ans" data-i18n-skip>' + esc(t.answer) + '</div></details></div>';
       }).join('');
+    penMount($('clWriteArea'));
     fillFormSel();
   }
   function fillFormSel() {
@@ -1676,6 +1691,222 @@
       var k = e.target.getAttribute && e.target.getAttribute('data-wkey');
       if (k) saveWriteDraft(k, e.target.value);
     });
+  }
+
+  /* ══════════════════ เขียนคำตอบด้วยปากกา (ฝึกสอบเขียน + ข้อสอบจับเวลา) ══════════════════
+     กระดาษมีเส้นบรรทัด หน้าใหม่ต่อท้ายเองเมื่อเริ่มเขียนหน้าสุดท้าย · ปากกา/เมาส์เขียน นิ้วเลื่อนหน้า
+     เก็บใน IndexedDB tanot-law-ink/pages (รูปแบบ + ตรรกะใน law-calc.js) · เขียนลงเป็นชุดทุก ~3 วิ และตอนพับหน้า/เปลี่ยนข้อ/ส่ง
+     ansMode ใน tanot:law:ui (ต่อเครื่อง) = 'ink'|'type' — ยังไม่เลือก: จอสัมผัสกว้างตั้งแต่ 700px = เขียน */
+  var INK_DB = 'tanot-law-ink';
+  var pen = { keys: {}, ready: false, tool: 'pen', st: null, q: {}, timer: null, undo: [], pages: {}, seq: 0, db: null };
+  function ansMode() {
+    var m = lawUi().ansMode;
+    return m === 'ink' || m === 'type' ? m : window.matchMedia('(any-pointer: coarse) and (min-width: 700px)').matches ? 'ink' : 'type';
+  }
+  function penDb() {
+    return pen.db || (pen.db = new Promise(function (resolve, reject) {
+      var r = indexedDB.open(INK_DB, 1);
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('pages')) r.result.createObjectStore('pages', { keyPath: 'id' }); };
+      r.onsuccess = function () { r.result.onversionchange = function () { r.result.close(); pen.db = null; }; resolve(r.result); };
+      r.onerror = function () { pen.db = null; reject(r.error); };
+    }));
+  }
+  function penTx(mode, fn) {
+    return penDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('pages', mode), out = {};
+        fn(tx.objectStore('pages'), out);
+        tx.oncomplete = function () { resolve(out); };
+        tx.onerror = tx.onabort = function () { reject(tx.error); };
+      });
+    });
+  }
+  function penRange(key) { return IDBKeyRange.bound(key + '|', key + '|\uffff'); }
+  function hasInk(key) { return Object.keys(pen.keys).some(function (id) { return LCALC.inkPageOf(id).key === key; }); }
+  // รู้ว่าข้อไหนมีลายมือ (id หน้าเท่านั้น ไม่โหลดเส้น)
+  function penLoadKeys() {
+    return penTx('readonly', function (os, out) { os.getAllKeys().onsuccess = function (e) { out.k = e.target.result; }; }).then(function (o) {
+      pen.keys = {};
+      o.k.forEach(function (id) { pen.keys[id] = 1; });
+      Object.keys(pen.q).forEach(function (id) { if (pen.q[id].add.length) pen.keys[id] = 1; });
+    }, function () {}).then(function () { pen.ready = true; });
+  }
+  function penQueue(id, add, del) {
+    var q = pen.q[id] || (pen.q[id] = { add: [], del: {} });
+    add.forEach(function (k) { delete q.del[k.i]; q.add.push(k); });
+    del.forEach(function (i) { q.del[i] = true; q.add = q.add.filter(function (k) { return k.i !== i; }); });
+    if (pen.pages[id] && pen.pages[id].length) pen.keys[id] = 1; else delete pen.keys[id];
+    if (!pen.timer) pen.timer = setTimeout(penFlush, 3000);
+  }
+  function penFlush() {
+    clearTimeout(pen.timer); pen.timer = null;
+    penEnd();
+    var q = pen.q, ids = Object.keys(q);
+    clearTimeout(pen.timer); pen.timer = null;
+    if (!ids.length) return Promise.resolve();
+    pen.q = {};
+    return penTx('readwrite', function (os) {
+      ids.forEach(function (id) {
+        os.get(id).onsuccess = function (e) {
+          var s = LCALC.mergePage(e.target.result, q[id].add, q[id].del);
+          if (s.length) os.put({ id: id, v: 1, at: Date.now(), s: s }); else if (e.target.result) os.delete(id);
+        };
+      });
+    }).catch(function () { // เขียนลงเครื่องไม่ได้: เส้นยังอยู่บนจอและในคิว ลองใหม่รอบหน้า
+      ids.forEach(function (id) {
+        var n = pen.q[id] || { add: [], del: {} };
+        pen.q[id] = { add: q[id].add.filter(function (k) { return !n.del[k.i]; }).concat(n.add), del: Object.assign({}, q[id].del, n.del) };
+      });
+      if (window.tanotToast) tanotToast(T('inkFail'), 'err');
+    });
+  }
+  function penDrop(key) {
+    Object.keys(pen.q).concat(Object.keys(pen.keys)).forEach(function (id) { if (id.indexOf(key + '|') === 0) { delete pen.q[id]; delete pen.keys[id]; } });
+    penTx('readwrite', function (os) { os.delete(penRange(key)); }).catch(function () {});
+  }
+  // แถบเลือก เขียน/พิมพ์ + เครื่องมือปากกา (1 แถบต่อการ์ด)
+  function ansBarHtml() {
+    var ink = ansMode() === 'ink', b = function (attr, v, on, key, ic) {
+      return '<button type="button" ' + attr + '="' + v + '" aria-pressed="' + on + '"' + (ic ? ' aria-label="' + esc(T(key)) + '" title="' + esc(T(key)) + '">' + icon(ic) : '>' + esc(T(key))) + '</button>';
+    };
+    return '<div class="ans-bar"><div class="segmented" role="group" aria-label="' + esc(T('ansWay')) + '">' + b('data-ansm', 'ink', ink, 'ansInk') + b('data-ansm', 'type', !ink, 'ansType') + '</div>' +
+      (ink ? '<div class="segmented" role="group" aria-label="' + esc(T('lrTool')) + '">' + b('data-pent', 'pen', pen.tool === 'pen', 'lrPen', 'pen-tool') + b('data-pent', 'er', pen.tool === 'er', 'lrInkEr', 'eraser') + '</div>' +
+        '<button type="button" class="btn icon" data-penundo aria-label="' + esc(T('lrUndo')) + '" title="' + esc(T('lrUndo')) + '" disabled>' + icon('undo-2') + '</button>' : '') + '</div>';
+  }
+  function inkHtml(key, ro) { return '<div class="ans-ink" data-ik="' + esc(key) + '"' + (ro ? ' data-ro' : '') + '></div>'; }
+  // ช่องตอบของข้อ: โหมดเขียน = กระดาษ (ข้อความที่พิมพ์ไว้ขึ้นก่อน) · โหมดพิมพ์ = ช่องพิมพ์ (ลายมือที่มีอยู่ต่อท้าย)
+  function ansBoxHtml(key, typed, textarea) {
+    return ansMode() === 'ink' ? (typed ? '<div class="mock-my" data-i18n-skip>' + esc(typed) + '</div>' : '') + inkHtml(key) : textarea + (hasInk(key) ? inkHtml(key, true) : '');
+  }
+  function penPath(k) { return '<path data-i="' + esc(k.i) + '" d="' + lrPathD(LCALC.unpackStroke(k.p)) + '"/>'; }
+  function penRules() { for (var d = '', y = 202; y < LCALC.PAGE_H; y += 101) d += 'M0 ' + y + 'H' + LCALC.PAGE_W; return d; }
+  function penPageHtml(key, n) {
+    return '<svg class="ans-page" viewBox="0 0 ' + LCALC.PAGE_W + ' ' + LCALC.PAGE_H + '" data-p="' + esc(key + '|' + n) + '" role="img" aria-label="' + esc(T('inkPage', { n: n })) + '"><path class="rule" d="' + penRules() + '"/><g></g></svg>';
+  }
+  function penDraw(svg) { svg.querySelector('g').innerHTML = (pen.pages[svg.getAttribute('data-p')] || []).map(penPath).join(''); }
+  function penMount(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('.ans-ink'), function (el) {
+      var key = el.getAttribute('data-ik'), ro = el.hasAttribute('data-ro'), recs = [];
+      penFlush();
+      penTx('readonly', function (os) {
+        os.openCursor(penRange(key)).onsuccess = function (e) { var c = e.target.result; if (c) { recs.push(c.value); c.continue(); } };
+      }).catch(function () {}).then(function () {
+        if (!el.isConnected || (pen.st && el.contains(pen.st.svg))) return;
+        var last = 0;
+        Object.keys(pen.pages).forEach(function (id) { if (id.indexOf(key + '|') === 0) pen.pages[id] = []; });
+        recs.forEach(function (r) { pen.pages[r.id] = LCALC.pageStrokes(r); });
+        Object.keys(pen.q).forEach(function (id) { if (id.indexOf(key + '|') === 0) pen.pages[id] = LCALC.mergePage({ s: pen.pages[id] }, pen.q[id].add, pen.q[id].del); }); // เขียนระหว่างรออ่าน
+        Object.keys(pen.pages).forEach(function (id) { if (id.indexOf(key + '|') === 0 && pen.pages[id].length) last = Math.max(last, LCALC.inkPageOf(id).n); });
+        if (!ro) last++;
+        while (el.children.length > last) el.removeChild(el.lastChild);
+        while (el.children.length < last) el.insertAdjacentHTML('beforeend', penPageHtml(key, el.children.length + 1));
+        Array.prototype.forEach.call(el.children, penDraw);
+      });
+    });
+    penUndoSync();
+  }
+  function penUndoSync() { Array.prototype.forEach.call(document.querySelectorAll('[data-penundo]'), function (b) { b.disabled = !penLast(b.closest('.card')); }); }
+  // การเขียน/ลบล่าสุดที่อยู่ในการ์ดนี้
+  function penLast(card) {
+    for (var i = pen.undo.length - 1; i >= 0; i--) if (card && card.querySelector('.ans-ink:not([data-ro]) [data-p="' + CSS.escape(pen.undo[i].id) + '"]')) return pen.undo[i];
+    return null;
+  }
+  function penApply(id, add, del) {
+    pen.pages[id] = LCALC.mergePage({ s: pen.pages[id] || [] }, add, del.reduce(function (m, i) { m[i] = true; return m; }, {}));
+    penQueue(id, add, del);
+    var svg = document.querySelector('.ans-ink:not([data-ro]) [data-p="' + CSS.escape(id) + '"]'), g = svg && svg.querySelector('g');
+    if (!g) return;
+    del.forEach(function (i) { var p = g.querySelector('[data-i="' + CSS.escape(i) + '"]'); if (p) g.removeChild(p); });
+    add.forEach(function (k) { g.insertAdjacentHTML('beforeend', penPath(k)); });
+    if (add.length && !svg.nextElementSibling) { var o = LCALC.inkPageOf(id); svg.parentNode.insertAdjacentHTML('beforeend', penPageHtml(o.key, o.n + 1)); }
+  }
+  function penPos(e) { var r = pen.st.box; return [(e.clientX - r.left) * LCALC.PAGE_W / r.width, (e.clientY - r.top) * LCALC.PAGE_H / r.height]; }
+  function penErase(e) {
+    var p = penPos(e), id = pen.st.id, hit = (pen.pages[id] || []).filter(function (k) { return LCALC.strokeHit(LCALC.unpackStroke(k.p), p[0], p[1], 24); });
+    if (!hit.length) return;
+    pen.st.gone = pen.st.gone.concat(hit);
+    penApply(id, [], hit.map(function (k) { return k.i; }));
+  }
+  function penDown(e) {
+    var svg = e.target.closest && e.target.closest('.ans-ink:not([data-ro]) .ans-page');
+    if (!svg || e.button > 0 || e.pointerType === 'touch' || pen.st) return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    // ปลายยางลบของปากกา (buttons 32) = ลบเสมอ
+    pen.st = { svg: svg, id: svg.getAttribute('data-p'), pid: e.pointerId, box: svg.getBoundingClientRect(), er: pen.tool === 'er' || e.buttons === 32, pts: [], gone: [], path: null };
+    if (pen.st.er) { penErase(e); return; }
+    pen.st.pts = penPos(e);
+    pen.st.path = document.createElementNS(SVGNS, 'path');
+    pen.st.path.setAttribute('d', lrPathD(pen.st.pts));
+    svg.appendChild(pen.st.path);
+  }
+  function penMove(e) {
+    var st = pen.st;
+    if (!st || e.pointerId !== st.pid) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    (evs.length ? evs : [e]).forEach(function (v) { if (st.er) penErase(v); else Array.prototype.push.apply(st.pts, penPos(v)); });
+    if (st.path) st.path.setAttribute('d', lrPathD(st.pts));
+  }
+  // จบเส้น (ยกปากกา / ระบบขัดจังหวะ / หมดเวลา) = เก็บส่วนที่เขียนแล้วเสมอ
+  function penEnd(e) {
+    var st = pen.st;
+    if (!st || (e && e.pointerId !== st.pid)) return;
+    pen.st = null;
+    if (st.path) {
+      if (st.path.parentNode) st.path.parentNode.removeChild(st.path);
+      var k = { i: Date.now().toString(36) + (pen.seq++).toString(36) + Math.random().toString(36).slice(2, 5), p: LCALC.packStroke(st.pts) };
+      penApply(st.id, [k], []);
+      pen.undo.push({ id: st.id, add: [], del: [k.i] });
+    } else if (st.gone.length) pen.undo.push({ id: st.id, add: st.gone, del: [] });
+    penUndoSync();
+  }
+  function bindPen() {
+    ['clMockCard', 'clWriteCard'].forEach(function (cid) {
+      var card = $(cid);
+      card.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-ansm],[data-pent],[data-penundo]');
+        if (!b) return;
+        if (b.hasAttribute('data-ansm')) {
+          mockFlush(); writeFlush(); penFlush();
+          saveLawUi({ ansMode: b.getAttribute('data-ansm') });
+          renderMockCard(currentSubjectFilter); renderWriteCard(currentSubjectFilter);
+          var n = card.querySelector('[data-ansm][aria-pressed="true"]');
+          if (n) n.focus({ preventScroll: true });
+        } else if (b.hasAttribute('data-pent')) {
+          pen.tool = b.getAttribute('data-pent');
+          Array.prototype.forEach.call(document.querySelectorAll('[data-pent]'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-pent') === pen.tool)); });
+        } else {
+          var u = penLast(card);
+          if (!u) return;
+          pen.undo.splice(pen.undo.indexOf(u), 1);
+          penApply(u.id, u.add, u.del); penUndoSync();
+        }
+      });
+      card.addEventListener('pointerdown', penDown);
+      card.addEventListener('pointermove', penMove);
+      card.addEventListener('pointerup', penEnd);
+      card.addEventListener('pointercancel', penEnd);
+      // ปากกาไม่เลื่อนจอ และฝ่ามือที่แตะระหว่างเขียนไม่ขยับหน้า
+      var hold = function (e) {
+        var t = e.touches && e.touches[0], on = e.target.closest && e.target.closest('.ans-ink:not([data-ro])');
+        if (on && e.cancelable && (pen.st || (t && t.touchType === 'stylus'))) e.preventDefault();
+      };
+      card.addEventListener('touchstart', hold, { passive: false });
+      card.addEventListener('touchmove', hold, { passive: false });
+    });
+    window.addEventListener('pagehide', function () { writeFlush(); penFlush(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { writeFlush(); penFlush(); } });
+    var redraw = function () {
+      var s = currentSubjectFilter;
+      if (route.view === 'home') { renderHome(); return; }
+      if (!s || route.view !== 'notes') return;
+      if (mockActive(s.id) && !LX.expired(mockActive(s.id), Date.now())) penMount($('clMockArea')); else renderMockCard(s);
+      penMount($('clWriteArea'));
+    };
+    penLoadKeys().then(redraw);
+    TanotData.onChange(function (keys) { if (keys.indexOf('idb:' + INK_DB + '/pages') >= 0) penLoadKeys().then(redraw); });
   }
 
   /* ══════════════════ ฝึกจำเลขมาตรา (drill สั้นๆ) — โจทย์สั้น ทายมาตรา ให้คะแนนตัวเอง (ชุดโจทย์จากชุดวิชาใน R2: drill) ══════════════════ */
@@ -5067,6 +5298,7 @@
     bindLessons();
     bindWrite();
     bindMock();
+    bindPen();
 
     document.title = T('pageTitle');
     OME_LANG.onChange(function () {

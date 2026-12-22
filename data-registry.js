@@ -216,6 +216,8 @@
     // ไฟล์ล่าสุดของโปรแกรมเต็มตระกูล *Craft (craft-app.js, cad-pro.html) — ไบต์ของไฟล์ + ภาพย่อ ย้าย/สำรองเท่านั้น ไม่ซิงก์
     // (+ แถวเดียว id 'xfer|handoff' ของ craft-xfer.js = แบบที่กำลังส่งข้ามหน้า cad ↔ cad-pro อ่านแล้วลบ ≤ 10 นาที)
     { db: 'tanot-craft-recent', version: 1, stores: { files: { keyPath: 'id' } }, sync: [] },
+    // คำตอบกฎหมายที่เขียนด้วยปากกา 1 แถวต่อหน้ากระดาษ (law-calc.js packStroke)
+    { db: 'tanot-law-ink', version: 1, stores: { pages: { keyPath: 'id' } }, sync: ['pages'] },
     { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] }
   ];
   // ผลตรวจบำรุงรักษา: 1 ฐานข้อมูลต่อปีของรอบ — ซิงก์เฉพาะปีปัจจุบัน ±1 เพราะ tanot-data อ่านทั้ง store ทุกครั้งที่โหลดหน้า
