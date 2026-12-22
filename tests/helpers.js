@@ -25,6 +25,68 @@ function menuPages() {
   return [...out.values()].filter((p) => fs.existsSync(path.join(ROOT, p.split('?')[0])));
 }
 
+// หน้าตัวแทนของแต่ละประเภท layout (tool / app / reader / dashboard / hub) — หน้าที่พึ่งเน็ต/เวลาจริงไม่เลือก — ชุดของ visual.spec.js
+const VISUAL_PAGES = [
+  'index.html',
+  'invest.html',
+  'invest-gold.html',
+  'invest-bitcoin.html',
+  'invest-fund.html',
+  'invest-gov-bond.html',
+  'invest-lottery.html',
+  'invest-news.html',
+  'invest-business.html',
+  'invest-trade-journal.html',
+  'electrical.html',
+  'tax.html',
+  'insurance.html',
+  'health.html',
+  'receipts.html',
+  'car.html',
+  'maintenance.html',
+  'compare.html',
+  'slides.html',
+  'image-gen.html',
+  'budget.html',
+  'cad.html',
+  'sim-objects.html',
+  'classroom-law.html',
+  'classroom-business.html',
+  'classroom-engineering.html',
+  'languages.html',
+  'review.html',
+  'music.html',
+  'sports.html',
+  'cooking.html',
+  'coding.html',
+  'typing.html',
+  'books.html',
+  'doc-check.html',
+  'doc-check-file.html',
+  'extract-text.html',
+  'text-to-speech.html',
+  'report-dashboard.html',
+  'soon.html?label=demo',
+  'credits.html',
+  'notifications.html',
+  'area.html?a=work',
+  'area.html?a=edu',
+];
+
+/** ชุดของ theme-audit.spec.js: ทุกหน้าในเมนู + หน้าลูกของ doc-check + งาน Excel (ถ้าไม่อยู่ในเมนู) */
+function themePages() {
+  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html'])];
+}
+
+/** กรองชุดหน้าตาม AFFECTED_PAGES (ชื่อไฟล์คั่นด้วยเว้นวรรค จาก affected-pages.js) — ไม่ตั้ง/ว่าง = ครบทุกหน้า · ชื่อที่ไม่มีในชุด = error ไม่ตรวจน้อยลงเงียบๆ */
+function selectPages(list) {
+  const want = (process.env.AFFECTED_PAGES || '').split(/\s+/).filter(Boolean);
+  if (!want.length) return list;
+  const unknown = want.filter((w) => !list.some((p) => p.split('?')[0] === w));
+  if (unknown.length) throw new Error('AFFECTED_PAGES ไม่อยู่ในชุดนี้: ' + unknown.join(' '));
+  return list.filter((p) => want.includes(p.split('?')[0]));
+}
+
 /** error ที่รู้สาเหตุและไม่ใช่บั๊ก — ใส่เหตุผลกำกับทุกรายการ อย่าเพิ่มโดยไม่มีเหตุผล */
 const KNOWN_NOISE = [
   // run.html ลอง /tools/tools.json ก่อนแล้ว fallback ไป /tool/tools.json โดยตั้งใจ (404 แรกเป็นปกติ)
@@ -70,4 +132,4 @@ async function prepare(page, { theme = 'light' } = {}) {
   return errors;
 }
 
-module.exports = { ROOT, menuPages, prepare };
+module.exports = { ROOT, VISUAL_PAGES, menuPages, prepare, selectPages, themePages };
