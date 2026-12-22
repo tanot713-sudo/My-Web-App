@@ -10,7 +10,7 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await page.addInitScript((l) => localStorage.setItem('ome:lang', l), lang);
     await page.goto('/rpg.html?debug=1'); await page.locator('#rpg-name').fill('Tan');
     await page.getByRole('button', { name: lang === 'th' ? 'สร้างและเริ่มเล่น' : 'Create and play' }).click();
-    await page.waitForFunction(() => window.__updStarted && window.__rpgDebug, null, { timeout: 45000 }); await page.waitForTimeout(1200);
+    await page.waitForFunction(() => window.__updStarted && window.__rpgDebug, null, { timeout: 45000 });
     const ev = (f, a) => page.evaluate(f, a);
     const tap = async (sel) => { await page.locator(sel).first().evaluate((e) => e.scrollIntoView({ block: 'center' })); return tap0(sel); };
     const tap0 = (sel) => (mode === 'touch' ? page.locator(sel).first().tap({ force: true }) : page.locator(sel).first().click({ force: true }));
@@ -20,9 +20,11 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     const close = async () => { await tap('.hw.open [data-k="close"]'); await expect(page.locator('.hw.open')).toHaveCount(0); expect(await ev(() => window.__rpgDebug.bigMap()), 'กดปิดหน้าต่างไม่ทะลุไปเปิดแผนที่ใหญ่').toBe(false); };
     const btn = async (re) => { // ปุ่มในแผง: จอสัมผัส = DOM · จอคอม = แคนวาส
       if (mode === 'touch') return page.locator('#t-panel button').filter({ hasText: re }).first().tap();
+      const f = await ev(() => window.__rpgDebug.scene().game.loop.frame); await page.waitForFunction((n) => window.__rpgDebug.scene().game.loop.frame > n + 1, f); // Phaser รับคลิกของปุ่มใหม่ในเฟรมถัดไป
       const p = await ev((s) => { const r = new RegExp(s), sc = window.__rpgDebug.scene(), t = sc.children.list.find((o) => o.type === 'Text' && o.visible && o.depth >= 300000 && r.test(o.text)); const c = sc.game.canvas.getBoundingClientRect(), k = c.width / sc.scale.width; const b = t && t.getCenter(); return t && [c.x + b.x * k, c.y + b.y * k]; }, re.source);
       if (!p) throw new Error('no button ' + re); await page.mouse.click(p[0], p[1]);
     };
+    const arrived = (id) => page.waitForFunction((a) => window.__rpgDebug.area() === a && !window.__rpgDebug.moving(), id, { timeout: 45000 });
     const panel = (k, a) => ev(([k, a]) => window.__rpgDebug.panels[k](a), [k, a]);
     // --- เตรียม
     await ev(() => {
@@ -45,16 +47,16 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     await tap('[data-k="yant"]'); await tap('[data-k^="put:"]');
     await tap('[data-k="tab:shards"]'); await tap('[data-k="tab:shop"]'); await tap('[data-k="buy:strip"]'); await small('stoneshop'); await wide('bag'); await close();
     // --- ยันต์
-    await win('KeyG', 'yant'); await tap('[data-yant="ys_chain:1"]'); await small('yant'); await wide('yant'); await tap('[data-piece="weapon"]'); expect(await ev(() => window.__rpgDebug.gear().eq.weapon.yant)).toBe('ys_chain:1'); await close();
+    await win('KeyG', 'yant'); await tap('[data-yant="ys_chain:1"]'); await small('yant'); await wide('yant'); await tap('[data-piece="weapon"]'); await expect.poll(() => ev(() => window.__rpgDebug.gear().eq.weapon.yant)).toBe('ys_chain:1'); await close();
     // --- เส้นทางวิชา
     await win('KeyT', 'path'); await tap('[data-node="a1"]'); for (let i = 0; i < 8; i++) await tap('.tr-win [data-k="open"]'); await tap('[data-node="b1"]'); await tap('.tr-win [data-k="open"]'); await small('paths'); await wide('paths');
-    expect(await ev(() => window.__rpgDebug.paths())).toEqual({ a: 8, b: 1, c: 0 }); await close();
+    await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 8, b: 1, c: 0 }); await close();
     // --- แผงช่าง ร้าน ฤๅษี ค่ายฝึก
-    await panel('smith'); await panel('forge'); await btn(/^\+1$/); expect(await ev(() => window.__rpgDebug.chars().upgBest)).toBe(1);
+    await panel('smith'); await panel('forge'); await btn(/^\+1$/); await expect.poll(() => ev(() => window.__rpgDebug.chars().upgBest)).toBe(1);
     await panel('craft', 0); await btn(lang === 'th' ? /^สร้าง$/ : /^Craft$/); await panel('craft', 1); await panel('shop'); await btn(/^\d+💰$/); await panel('close');
-    await ev(() => { const D = window.__rpgDebug; D.tp(5.6, 24.4); }); await page.waitForTimeout(700);
+    await ev(() => { const D = window.__rpgDebug; D.tp(5.6, 24.4); });
     await panel('rishi'); await btn(lang === 'th' ? /ซื้อขายยันต์/ : /Yant shop/); await expect(page.locator('.yantSkill-win.open')).toHaveCount(1); await small('yantshop'); await tap('[data-k="buy:ye_fire:0"]'); await close();
-    await panel('rishi'); await btn(lang === 'th' ? /ล้างเส้นทาง/ : /Reset paths/); expect(await ev(() => window.__rpgDebug.paths())).toEqual({ a: 0, b: 0, c: 0 }); await panel('close');
+    await panel('rishi'); await btn(lang === 'th' ? /ล้างเส้นทาง/ : /Reset paths/); await expect.poll(() => ev(() => window.__rpgDebug.paths())).toEqual({ a: 0, b: 0, c: 0 }); await panel('close');
     await panel('trainer'); await btn(lang === 'th' ? /บททดสอบสำนัก/ : /School trial/); await panel('close');
     await win('KeyJ', 'school'); await close();
     await ev(() => { const D = window.__rpgDebug, k = D.school().trial, b = D.monsters().find((m) => m.boss && !m.dungeon && (m.bossKey || m.kind) === k); b.hp = 1; D.applyDamage({ type: 'monster', ref: b }, 9999, 't', false); });
@@ -63,12 +65,12 @@ for (const mode of ['touch', 'desk']) test.describe(mode === 'touch' ? 'จอ�
     // --- ม้วนแผนที่ 2 รอบ
     await ev(() => { const D = window.__rpgDebug, P = window.RpgCore, g = D.maps.state(); [1, 4, 6, 10].forEach((t) => { const w = P.rollScroll(t); w.uid = g.uid++; g.bag.push(w); }); });
     for (let r = 0; r < 2; r++) {
-      await ev(() => window.__rpgDebug.tp(5.6, 24.4)); await page.waitForTimeout(500);
+      await ev(() => window.__rpgDebug.tp(5.6, 24.4));
       await win('KeyN', 'scroll'); await tap('.mp-card >> nth=' + r); await small('scrolls'); await wide('scrolls'); await tap('.mp-go');
-      await page.waitForFunction(() => window.__rpgDebug.area() === 'mp1', null, { timeout: 15000 }); await page.waitForTimeout(1500);
+      await arrived('mp1');
       await ev(() => { const D = window.__rpgDebug; window.RpgCore; const b = D.monsters().find((m) => m.area === 'mp1' && m.boss); D.chars().hp = D.maxHp(); D.monsters().filter((m) => m.area === 'mp1' && !m.boss && m.alive).forEach((m) => { m.hp = 1; D.applyDamage({ type: 'monster', ref: m }, 9999, 't', false); }); b.hp = 1; D.applyDamage({ type: 'monster', ref: b }, 9999, 't', false); D.warp(b.x - 1.5, b.y + 1.5); });
-      await page.waitForTimeout(1500); expect(await ev(() => window.__rpgDebug.maps.run().done)).toBe(true);
-      await ev(() => window.__rpgDebug.enter('world')); await page.waitForFunction(() => window.__rpgDebug.area() === 'world'); await page.waitForTimeout(1500);
+      await page.waitForFunction(() => window.__rpgDebug.maps.run().done, null, { timeout: 30000 });
+      await ev(() => window.__rpgDebug.enter('world')); await arrived('world');
     }
     expect(errors).toEqual([]);
   });

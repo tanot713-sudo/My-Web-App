@@ -758,18 +758,18 @@
   }
   // อากาศมีผลต่อการเล่น: ฝน/พายุ/หมอก/พายุทราย ลดระยะที่มอนสเตอร์มองเห็นผู้เล่น (ตามความเข้ม i 0..1) พายุฟ้าคะนองให้ XP +10%
   const WX_EFFECT = {
-    rain: { aggro: 0.12, xp: 0, note: "🌧️ ฝนตก — มอนสเตอร์มองเห็นได้สั้นลงเล็กน้อย" },
-    storm: { aggro: 0.2, xp: 0.1, note: "⛈️ พายุ — มอนสเตอร์มองเห็นได้สั้นลง แต่ได้ XP +10%" },
-    fog: { aggro: 0.35, xp: 0, note: "🌫️ หมอกลง — มอนสเตอร์มองเห็นได้สั้นลงมาก ย่องผ่านได้ง่าย" },
-    dust: { aggro: 0.25, xp: 0, note: "🌪️ พายุทราย — มอนสเตอร์มองเห็นได้สั้นลง" },
-    snow: { aggro: 0.08, xp: 0, note: "❄️ หิมะตก — มอนสเตอร์มองเห็นได้สั้นลงเล็กน้อย" },
+    rain: { aggro: 0.12, xp: 0 },
+    storm: { aggro: 0.2, xp: 0.1 },
+    fog: { aggro: 0.35, xp: 0 },
+    dust: { aggro: 0.25, xp: 0 },
+    snow: { aggro: 0.08, xp: 0 },
   };
   function weatherMods(kind, i) {
     const e = WX_EFFECT[kind]; if (!e) return { aggro: 1, xp: 1 };
     const k = Math.max(0, Math.min(1, i || 0));
     return { aggro: 1 - e.aggro * k, xp: 1 + e.xp * k };
   }
-  function weatherNote(kind) { return WX_EFFECT[kind] ? WX_EFFECT[kind].note : ""; }
+  function weatherNote(kind) { return WX_EFFECT[kind] ? RT("c.wx." + kind) : ""; }
   function farRewardMul(f) { return f > 1 ? 1 + (f - 1) * 2.4 : 1; }
   // ---- AI มอนสเตอร์ (ฟังก์ชันล้วน ทดสอบได้) ----
   const FLEERS = { kumbhan: 1, hera: 1 }, ENRAGE = { spd: 1.25, atk: 0.7, tele: 0.7 };
