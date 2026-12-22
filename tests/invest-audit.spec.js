@@ -54,8 +54,9 @@ const RSS = '<?xml version="1.0"?><rss><channel>' + [
 /* [หน้า#แท็บ, สคริปต์เตรียมหลังเปิด (ถ้ามี)] — เปิดทุกหน้า/แท็บ */
 const TARGETS = [
   ['invest.html'],
-  ['invest-stock.html#th', async (page) => { await page.fill('#sym', 'PTT'); await page.click('#fetchBtn'); await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }).catch(() => {}); }],
-  ['invest-stock.html#us', async (page) => { await page.fill('#sym', 'AAPL'); await page.click('#fetchBtn'); await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }).catch(() => {}); }],
+  ['invest-stock.html#th', async (page) => { await page.waitForSelector('#holdRows', { timeout: 8000 }); }], // หน้ารวม
+  ['invest-stock.html?sym=PTT#th', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); await page.click('#calcBtn'); await page.click('#checkBtn'); }],
+  ['invest-stock.html?sym=AAPL#us', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); }],
   ['invest-stock.html#scan'],
   ['invest-stock.html#paper'],
   ['invest-fund.html#th'],

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>หุ้น — ตัวช่วยเข้า/ออก | Tanot</title>
+<title>หุ้น | Tanot</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,21 +24,70 @@
 <script src="ai-client.js"></script>
 <style>
 /* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/ตาราง/แท็บ/ชิป มาจาก theme.css (data-layout="tool") */
-/* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/ตาราง/แท็บ/ชิป มาจาก theme.css (data-layout="tool") */
-.shead{display:none;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:14px;margin-bottom:var(--ome-sp-4);border-bottom:1px solid var(--ome-border)}
-.sid{display:flex;gap:12px;align-items:center;min-width:0}
-.sid .tile{width:42px;height:42px;border-radius:var(--ome-radius-md);background:var(--ome-text-1);color:var(--ome-surface-1);display:grid;place-items:center;flex-shrink:0;font-weight:700;font-size:var(--ome-fs-xs)}
-.sid h1{font-size:var(--ome-fs-lg);margin:0}
-.sid .tk{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:6px}
-.sid .row{margin-top:6px}
-.chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
-.pxblock{text-align:right;margin-left:auto}
-.pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;letter-spacing:-.02em;line-height:1.2}
-.pxblock .delta{font-size:var(--ome-fs-base);font-weight:700}
-.whybox{margin-bottom:var(--ome-sp-4);font-weight:400}
-.whybox ul{margin:6px 0 0;padding-left:18px;line-height:1.8}
 .tabs{margin-bottom:var(--ome-sp-4)}
-.tabpanel[hidden]{display:none}
+.tabpanel[hidden],#viewHome[hidden],#viewStock[hidden]{display:none}
+.up{color:var(--ome-ok-ink)}.dn{color:var(--ome-err-ink)}
+
+/* หุ้นที่ถืออยู่ */
+.hold-total{font-size:clamp(28px,8vw,var(--ome-fs-3xl));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hold-k,.hold-sum .strip-cell .k,#heldStrip .k{font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
+.hold-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--ome-sp-3)}
+.hold-sum{display:flex;gap:var(--ome-sp-6);margin-top:var(--ome-sp-2)}
+.hold-sum .strip-cell{padding:0;gap:0;background:none;border:0}
+.hold-sum .s:empty{display:none}
+.hold-sum .strip-cell .v,#heldStrip .v{font-size:var(--ome-fs-base)}
+#pfBox .title,#pfBox .amt{font-weight:400}
+.held-act{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);justify-content:space-between}
+#pfBox{flex:1 0 100%}
+#pfBox.one{flex:none;order:1}
+#pfBox.one .pf-del{color:var(--ome-err-ink)}
+#holdNote .badge{margin-right:var(--ome-sp-2)}
+/* แถวหุ้น: ชื่อ | กราฟ 5 วัน | ตัวเลข 2 คอลัมน์กว้างคงที่ (ล่าสุด เปลี่ยน / กำไร %) — หัวกลุ่มใช้กริดเดียวกันจึงตรงแนวทุกแถว */
+.stock-row,.stock-group{display:flex;align-items:center;gap:var(--ome-sp-3);font-variant-numeric:tabular-nums}
+.list-row.stock-row{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.stock-group{padding:var(--ome-sp-3) 0 var(--ome-sp-1);border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
+.stock-row + .stock-row{box-shadow:0 -1px 0 var(--ome-border)}
+.stock-row .grow,.stock-group .grow{flex:1;min-width:0}
+.stock-row .title,.stock-row .meta{display:block}
+.stock-row .title{overflow-wrap:anywhere}
+.stock-row .spark,.stock-group .sp{flex:none;width:48px;text-align:center}
+.stock-row .spark{height:22px}
+.nums{flex:none;display:grid;grid-template-columns:5.2rem 4rem;gap:0 var(--ome-sp-1);text-align:right;white-space:nowrap;font-size:var(--ome-fs-xs);line-height:1.6}
+.stock-row .nums{color:var(--ome-text-2);align-items:baseline}
+.stock-row .nums .up{color:var(--ome-ok-ink)}.stock-row .nums .dn{color:var(--ome-err-ink)}
+.stock-row .nums b{font-size:var(--ome-fs-base);font-weight:600;color:var(--ome-text-1)}
+.stock-row .nums .wide{grid-column:1/-1}
+@media(min-width:701px){.stock-row .spark,.stock-group .sp{width:180px}.stock-row .spark{height:28px}}
+@media(max-width:374px){.stock-row .spark,.stock-group .sp{display:none}}
+.hold-foot{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);justify-content:space-between;margin-top:var(--ome-sp-2)}
+.hold-foot #journalLink{margin-left:auto}
+.find-row{display:flex;gap:var(--ome-sp-2)}
+.find-row .input{flex:1;min-width:0}
+#watchBox .sub-head{margin-top:0}
+
+/* หัวหุ้น */
+.stock-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap}
+#watchBtn[aria-pressed="true"] .ome-icon{fill:currentColor}
+.shead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ome-sp-3)}
+.sid{min-width:0;flex:1}
+.sid h1{font-size:var(--ome-fs-xl);margin:0}
+#stkSym:focus-visible{outline:none!important}
+.sid .nm{font-size:var(--ome-fs-sm);color:var(--ome-text-2);margin-bottom:6px}
+.chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
+#checkBtn{margin-top:var(--ome-sp-2)}
+#verdictChip{align-self:flex-start;max-width:100%;height:auto;min-height:40px;white-space:normal;text-align:left}
+.pxblock{text-align:right;margin-left:auto}
+.pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pxblock .delta{font-size:var(--ome-fs-sm);font-weight:400;font-variant-numeric:tabular-nums}
+.mini{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
+.mini:empty,#viewStock .status:empty,#sellBox:empty,#heldStrip .s:empty{display:none}
+.rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px var(--ome-sp-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
+.rng[hidden]{display:none}
+.rng-bar{position:relative;height:6px;border-radius:3px;background:var(--ome-surface-2);border:1px solid var(--ome-border)}
+.rng-bar i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ome-accent);border:2px solid var(--ome-surface-1)}
+.rng-cap{grid-column:1/-1;text-align:center;font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
+.whybox{font-size:var(--ome-fs-sm)}
+.whybox ul{margin:4px 0 0;padding-left:18px;line-height:1.7}
 .fx-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:4px}
 .scan-filter{display:inline-flex;align-items:center;gap:6px;font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
 .scan-filter input{width:15px;height:15px;accent-color:var(--ome-accent)}
@@ -51,8 +100,6 @@
 .market-live-dot.live{background:var(--ome-ok)}
 .market-live-dot.delay{background:var(--ome-warn)}
 #marketLiveMeta{color:var(--ome-text-2);flex:1;min-width:160px}
-.market-settings{border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);padding:14px;display:flex;flex-direction:column;gap:12px}
-.market-settings-title{font-weight:700;font-size:var(--ome-fs-sm)}
 .det-kv{display:grid;grid-template-columns:1fr auto;gap:6px 12px;font-size:var(--ome-fs-sm)}
 .det-kv .k{color:var(--ome-text-2)}
 .det-kv .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
@@ -78,13 +125,7 @@
 
 #checkResult .chk-list{margin-top:12px}
 
-/* พอร์ต */
-.pf-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:8px 0}
-.pf-table input{width:90px;text-align:right}
-.pf-pl.up{font-weight:700}.pf-pl.down{color:var(--ome-err-ink);font-weight:700}
-.pf-actions{display:flex;gap:6px;justify-content:flex-end}
-.pf-sellrow td{padding:0 14px 12px;white-space:normal;overflow-wrap:anywhere}
-.table tbody tr.pf-sellrow:hover td{background:transparent}
+/* ที่ถืออยู่ */
 .sell-levels{list-style:none;margin:8px 0 0;padding:0}
 .sell-levels li{padding:7px 0;border-top:1px dashed var(--ome-border)}
 .sell-levels li:first-child{border-top:none}
@@ -93,17 +134,18 @@
 .sell-levels .row.warn .price{color:var(--ome-warn-ink)}
 .sell-levels .row.tp .price{color:var(--ome-ok-ink)}
 .sell-levels .reason{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px;line-height:1.4}
-.company-card{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:10px 13px;margin-top:8px;font-size:var(--ome-fs-sm);line-height:1.6}
+.company-card{font-size:var(--ome-fs-sm);line-height:1.6}
 .company-card .cname{font-weight:700}
-.company-card .csector{margin-left:6px}
 .company-card .creminders{margin:6px 0 0 16px;padding:0;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 
 /* ข่าว */
 .news-block{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
 .news-list{list-style:none;margin:4px 0 0;padding:0}
-.news-list li{padding:6px 0;border-top:1px dashed var(--ome-border);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.news-list a,.news-search-link{color:var(--ome-accent-strong);font-weight:600}
-.news-date{font-size:var(--ome-fs-xs);white-space:nowrap}
+.news-list li{padding:10px 0;border-top:1px solid var(--ome-border)}
+.news-list li:first-child{border-top:0;padding-top:0}
+.news-list a{display:block}
+.news-list a{color:var(--ome-text-1);font-size:var(--ome-fs-base);font-weight:400;line-height:1.5}
+.news-date{font-size:var(--ome-fs-xs)}
 .s50wrap{max-height:520px;overflow-y:auto;border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg)}
 .s50wrap .table{border:0}
 .s50wrap thead th{position:sticky;top:0;z-index:1}
@@ -112,7 +154,7 @@
 .s50wrap th.c-sig,.s50wrap td.c-sig{text-align:center}
 .s50wrap th.c-num,.s50wrap td:not(.c-sym):not(.c-sig){text-align:right}
 .s50wrap td.c-sym{font-weight:700;color:var(--ome-accent-strong)}
-.s50wrap .up,.up{color:var(--ome-ok-ink);font-weight:700}.s50wrap .dn,.dn{color:var(--ome-err-ink);font-weight:700}
+.s50wrap .up,.s50wrap .dn{font-weight:700}
 .sigdot{display:inline-block;width:8px;height:8px;border-radius:50%}
 .sigdot.green{background:var(--ome-ok)}.sigdot.yellow{background:var(--ome-warn)}.sigdot.red{background:var(--ome-err)}
 @media(max-width:520px){ .s50wrap th.c-chg,.s50wrap td.c-chg{display:none} }
@@ -133,71 +175,217 @@
 
   <div class="tabs" id="stockTabs"></div>
 
-  <!-- ═══ #th / #us: วิเคราะห์หุ้นรายตัว (โค้ดชุดเดียว ปรับตามตลาด) ═══ -->
-  <div class="tabpanel stack" id="panelAnalysis">
+  <!-- ═══ #th / #us: หุ้นของฉัน (หน้ารวม) + รายละเอียดหุ้นรายตัว (?sym=) — โค้ดชุดเดียว ปรับตามตลาด ═══ -->
+  <div class="tabpanel" id="panelAnalysis">
 
-  <div class="shead" id="shead">
-    <div class="sid">
-      <span class="tile" id="stkSym">?</span>
-      <div>
-        <h1 id="stkName">—</h1>
+  <!-- หน้ารวม: หุ้นที่ถืออยู่ → หาหุ้นตัวใหม่ -->
+  <div class="stack" id="viewHome">
+    <h1 class="sr-only" data-i18n="crumbStock" data-i18n-aria="crumbStock" aria-label="หุ้น">หุ้น</h1>
+
+    <section class="card" id="holdCard" aria-labelledby="holdHead">
+      <div class="card-head">
+        <h2 id="holdHead" data-i18n="holdHead">หุ้นที่ถืออยู่</h2>
         <div class="row">
-          <span class="badge" id="stkSector">—</span>
-          <button class="chip" id="verdictChip" type="button">
-            <span class="dot" id="verdictDot"></span><span id="verdictTxt" data-i18n="defaultSignal">สัญญาณ —</span>
-          </button>
+          <button class="btn ghost icon" id="holdRefresh" type="button" data-i18n-aria="refreshPrices" aria-label="อัปเดตราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+          <button class="btn sm" id="pfOpen" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addStock">เพิ่มหุ้น</span></button>
         </div>
       </div>
-    </div>
-    <div class="pxblock">
-      <div class="big" id="px">—</div>
-      <div class="delta" id="chg">—</div>
-    </div>
-  </div>
+      <div id="holdBody"></div>
+      <div class="hold-foot">
+        <button class="btn ghost sm" id="holdAll" type="button" hidden></button>
+        <a class="btn ghost sm" id="journalLink" href="invest-trade-journal.html#th" data-i18n="journalBtn">สมุดเทรด</a>
+      </div>
+    </section>
 
-  <div class="whybox callout info" id="whyBox" hidden>
-    <strong id="whyTitle" data-i18n="whyTitleDefault">เหตุผลของสัญญาณ</strong>
-    <ul id="whyList"></ul>
-  </div>
-
-  <!-- STEP 1: ราคา -->
-  <div class="card" id="stepPriceCard">
-    <h2><span class="step">1</span> <span data-i18n="step1Title">ราคาหุ้นตอนนี้</span></h2>
-    <div class="stack">
-      <div class="frow">
-        <div class="field">
-          <label for="sym" id="symLabel" data-i18n="symLabel">ชื่อย่อหุ้น</label>
-          <input type="text" id="sym" placeholder="PTT" autocomplete="off" spellcheck="false">
+    <section class="card" id="findCard" aria-labelledby="findHead">
+      <div class="card-head">
+        <h2 id="findHead" data-i18n="findHead">หาหุ้นตัวใหม่</h2>
+        <div class="segmented" id="mktSeg" role="group" data-i18n-aria="mktAria" aria-label="ตลาด"><button type="button" data-mkt="th" aria-pressed="true" data-i18n="mktTh">ไทย</button><button type="button" data-mkt="us" aria-pressed="false" data-i18n="mktUs">ต่างประเทศ</button></div>
+      </div>
+      <div class="stack">
+        <form class="find-row" id="findForm" novalidate>
+          <input class="input" type="search" id="sym" placeholder="PTT" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search" data-i18n-aria="symLabel" aria-label="ชื่อย่อหุ้น">
+          <button class="btn primary" id="fetchBtn" type="submit" data-i18n="fetchBtn">ดูหุ้น</button>
+        </form>
+        <p class="form-msg" id="findMsg" role="alert"></p>
+        <div class="row">
+          <button class="btn" id="goScan" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-search"/></svg><span data-i18n="goScan">สแกน SET50</span></button>
+          <button class="btn ghost" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
         </div>
-        <button class="btn primary" id="fetchBtn" type="button" data-i18n="fetchBtn">ลองดึงราคา</button>
+        <div id="watchBox" hidden>
+          <h3 class="sub-head" data-i18n="watchHead">ติดตาม</h3>
+          <div class="list plain" id="watchList"></div>
+          <button class="btn ghost sm" id="watchAll" type="button" hidden></button>
+        </div>
       </div>
-      <div class="frow">
-        <div class="field"><label for="price" data-i18n="priceNowLabel">ราคาตอนนี้</label><input type="number" id="price" inputmode="decimal" step="0.01" data-i18n-placeholder="priceNowPh" placeholder="เช่น 35.50"></div>
-        <div class="field"><label for="hi" data-i18n="priceHiLabel">ราคาสูงสุดของรอบ</label><input type="number" id="hi" inputmode="decimal" step="0.01" data-i18n-placeholder="periodPh" placeholder="ช่วง 3 เดือน"></div>
-        <div class="field"><label for="lo" data-i18n="priceLoLabel">ราคาต่ำสุดของรอบ</label><input type="number" id="lo" inputmode="decimal" step="0.01" data-i18n-placeholder="periodPh" placeholder="ช่วง 3 เดือน"></div>
+    </section>
+  </div>
+
+  <!-- รายละเอียดหุ้นที่แตะ: ราคา → ที่ถืออยู่ → กราฟ → ข่าว → บริษัท/AI → เครื่องมือ -->
+  <div class="stack" id="viewStock" hidden>
+    <div class="stock-bar">
+      <button class="btn ghost" id="backBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg><span data-i18n="tabMine">หุ้นของฉัน</span></button>
+      <div class="row">
+        <button class="btn icon" id="marketRefresh" type="button" data-i18n-aria="refreshPrices" aria-label="อัปเดตราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+        <button class="btn icon" id="watchBtn" type="button" aria-pressed="false" data-i18n-aria="watchHead" aria-label="ติดตาม"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg></button>
+        <button class="btn" id="pfAddThis" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddShort">เข้าพอร์ต</span></button>
       </div>
-      <div class="mini" id="priceFx"></div>
-      <div class="market-livebar" id="marketLiveBar" aria-live="polite">
-        <span class="market-live-dot" id="marketLiveDot"></span>
-        <b id="marketLiveLabel" data-i18n="liveModeHistorical">โหมดข้อมูล: ย้อนหลัง</b>
-        <span id="marketLiveMeta"></span>
-        <button class="btn sm" id="marketRefresh" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="refreshBtn">รีเฟรช</span></button>
-        <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่าข้อมูลตลาด</span></button>
+    </div>
+
+    <section class="card" id="priceCard">
+      <div class="stack">
+        <div class="shead" id="shead" style="display:none">
+          <div class="sid">
+            <h1 id="stkSym" tabindex="-1">—</h1>
+            <div class="nm" id="stkName"></div>
+            <span class="badge" id="stkSector">—</span>
+          </div>
+          <div class="pxblock">
+            <div class="big" id="px">—</div>
+            <div class="delta" id="chg">—</div>
+            <div class="mini" id="priceFx"></div>
+          </div>
+        </div>
+        <div class="mini" id="pxAsOf"></div>
+        <div class="rng" id="rngBox" hidden>
+          <span class="n" id="rngLo"></span>
+          <span class="rng-bar" id="rngBar" role="img"><i id="rngDot"></i></span>
+          <span class="n" id="rngHi"></span>
+          <span class="rng-cap" id="rngCap"></span>
+        </div>
+        <div class="status" id="fetchStatus" role="status"></div>
+        <button class="chip" id="verdictChip" type="button" aria-expanded="true" aria-controls="whyBox" hidden>
+          <span class="dot" id="verdictDot"></span><span id="verdictTxt" data-i18n="defaultSignal">สัญญาณ —</span>
+        </button>
+        <div class="whybox" id="whyBox" hidden>
+          <strong data-i18n="whyTitleDefault">เหตุผลของสัญญาณ</strong>
+          <ul id="whyList"></ul>
+        </div>
       </div>
-      <div class="status" id="fetchStatus"></div>
-      <div class="actions">
-        <button class="btn primary" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมินให้หน่อย</button>
-        <button class="btn" id="demoBtn" type="button" data-i18n="demoBtn">ดูกราฟตัวอย่าง (ฝึกอ่าน)</button>
+    </section>
+
+    <section class="card" id="heldCard" hidden>
+      <h2 data-i18n="heldHead">ที่ถืออยู่</h2>
+      <div class="stack">
+        <div class="strip four" id="heldStrip"></div>
+        <div class="held-act"><div id="pfBox"></div><button class="btn sm pf-sell" id="sellCheckBtn" type="button" data-i18n="pfSellBtn">ควรขาย?</button></div>
+        <div id="sellBox"></div>
       </div>
-      <details class="disclosure">
-        <summary data-i18n="pasteSummary">วางราคาย้อนหลังเอง (ทางเลือก)</summary>
+    </section>
+
+    <section class="card" id="chartCard" style="display:none">
+      <div class="stack">
+        <div class="card-head"><h2 data-i18n="chartTitle">กราฟราคา</h2><span class="badge wrap" id="chartSource"></span></div>
+        <div class="chart-toolbar">
+          <div class="segmented" id="tfGroup">
+            <button class="tf" data-tf="21" type="button" data-i18n="tf1m">1เดือน</button>
+            <button class="tf on" data-tf="63" type="button" data-i18n="tf3m">3เดือน</button>
+            <button class="tf" data-tf="126" type="button" data-i18n="tf6m">6เดือน</button>
+            <button class="tf" data-tf="252" type="button" data-i18n="tf1y">1ปี</button>
+          </div>
+          <div class="tg-group" id="tgGroup">
+            <button class="chip tg on" data-tg="ma20" type="button" data-i18n="tgMa20">เฉลี่ย 20</button>
+            <button class="chip tg on" data-tg="ma50" type="button" data-i18n="tgMa50">เฉลี่ย 50</button>
+            <button class="chip tg on" data-tg="vol" type="button">Volume</button>
+            <button class="chip tg" data-tg="rsi" type="button">RSI</button>
+          </div>
+        </div>
+        <div class="lw-legend" id="lwLegend"></div>
+        <div class="lw-chart" id="lwChart"></div>
+        <div class="lw-rsi" id="lwRsi" style="display:none"></div>
+        <div class="chart-cap">
+          <span><i class="sw-up"></i><span data-i18n="capUp">แท่งขึ้น</span></span>
+          <span><i class="sw-dn"></i><span data-i18n="capDn">แท่งลง</span></span>
+          <span><i class="sw-1"></i><span data-i18n="capMa20">เฉลี่ย 20 วัน</span></span>
+          <span><i class="sw-2"></i><span data-i18n="capMa50">เฉลี่ย 50 วัน</span></span>
+        </div>
+        <details class="disclosure" id="detailsBox" style="display:none">
+          <summary data-i18n="techDetailsSummary">รายละเอียดทางเทคนิค</summary>
+          <div class="disclosure-body"><div class="det-kv" id="detKv"></div></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="card" id="stockNewsCard" style="display:none">
+      <div class="card-head"><h2 id="stockNewsTitle" data-i18n="stockNewsDefault">ข่าว</h2><span class="mini" id="newsAsOf"></span></div>
+      <div class="stack">
+        <div id="stockNewsBlock" class="news-block" aria-live="polite"></div>
+        <div class="row">
+          <a class="btn sm" id="newsMore" target="_blank" rel="noopener"><span data-i18n="searchNewsMyself">ค้นหาข่าวเอง</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-external-link"/></svg></a>
+          <a class="btn sm" id="oppdayLink" href="https://www.set.or.th/oppday" target="_blank" rel="noopener"><span data-i18n="oppdayLinkText">Opportunity Day</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-external-link"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="companyCard" hidden>
+      <h2 data-i18n="companyHead">ข้อมูลบริษัท</h2>
+      <div id="companyBox"></div>
+    </section>
+
+    <!-- สรุปหุ้นด้วย AI (คลาวด์อย่างเดียว — ซ่อนเมื่อไม่ใช่ pages.dev) -->
+    <section class="card" id="aiSumCard" style="display:none">
+      <h2 data-i18n="aiSumTitle">สรุปหุ้นด้วย AI</h2>
+      <div class="stack">
+        <div><button class="btn sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button></div>
+        <div class="status" id="aiSumStatus"></div>
+        <div class="callout" id="aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div>
+      </div>
+    </section>
+
+    <section class="card" id="toolsCard">
+      <h2 data-i18n="toolsHead">เครื่องมือ</h2>
+      <div class="stack">
+      <details class="disclosure" id="calcBox">
+        <summary data-i18n="step2Title">คำนวณขนาดไม้และจุดขาย</summary>
         <div class="disclosure-body stack">
-          <textarea class="textarea" id="pasteBox" rows="3" placeholder="34.50 34.75 35.00 34.80 35.25 35.50 ..."></textarea>
-          <div><button class="btn sm" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button></div>
+          <div class="frow">
+            <div class="field"><label for="capital" data-i18n="capitalLabel">เงินลงทุนทั้งพอร์ต</label><input type="number" id="capital" inputmode="numeric" data-i18n-placeholder="capitalPh" placeholder="เช่น 100000" value="100000"></div>
+            <div class="field"><label for="riskPct"><span data-i18n="riskPctLabel">ยอมเสี่ยงต่อไม้</span> <span class="unit" data-i18n="unitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="2"></div>
+          </div>
+          <div class="frow">
+            <div class="field"><label for="entry" data-i18n="entryLabel">ราคาเข้าซื้อ</label><input type="number" id="entry" inputmode="decimal" step="0.01" data-i18n-placeholder="entryPh" placeholder="= ราคาตอนนี้"></div>
+            <div class="field"><label for="stop" data-i18n="stopLabel">ราคาตัดขาดทุน (Stop)</label><input type="number" id="stop" inputmode="decimal" step="0.01" data-i18n-placeholder="stopPh" placeholder="แนะนำอัตโนมัติ"></div>
+            <div class="field"><label for="comm"><span data-i18n="commLabel">ค่าคอมฯ</span> <span class="unit" data-i18n="unitPctPerTrade">(% ต่อครั้ง)</span></label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.157"></div>
+            <div class="field" id="commMinField"><label for="commMin"><span data-i18n="commMinLabel">ค่าคอมฯ ขั้นต่ำ</span> <span class="unit" data-i18n="unitBahtPerDay">(บาท/วัน)</span></label><input type="number" id="commMin" inputmode="numeric" step="1" value="50"></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="calcBtn" type="button" data-i18n="calcBtn">คำนวณ</button>
+            <button class="btn" id="saveBtn" type="button" style="display:none" data-i18n="saveToPortfolioBtn">บันทึกเข้าพอร์ต</button>
+          </div>
+          <div class="result" id="riskResult">
+            <div class="big-out" id="riskHeadline"></div>
+            <div class="kv" id="riskKv"></div>
+            <div class="tp-row" id="tpRow"></div>
+          </div>
+        </div>
+      </details>
+      <details class="disclosure" id="checkBox">
+        <summary data-i18n="checklistTitle">เช็กลิสต์ก่อนเข้าไม้</summary>
+        <div class="disclosure-body stack">
+          <div><button class="btn" id="checkBtn" type="button" data-i18n="checkBtn">ตรวจเช็กลิสต์</button></div>
+          <div id="checkResult" style="display:none">
+            <div class="callout" id="checkVerdict"></div>
+            <ul class="chk-list" id="chkList"></ul>
+          </div>
+        </div>
+      </details>
+      <details class="disclosure" id="manualBox">
+        <summary data-i18n="manualTitle">กรอกราคาเอง</summary>
+        <div class="disclosure-body stack">
+          <div class="frow">
+            <div class="field"><label for="price" data-i18n="priceNowLabel">ราคาตอนนี้</label><input type="number" id="price" inputmode="decimal" step="0.01" data-i18n-placeholder="priceNowPh" placeholder="เช่น 35.50"></div>
+            <div class="field"><label for="hi" data-i18n="priceHiLabel">ราคาสูงสุดของรอบ</label><input type="number" id="hi" inputmode="decimal" step="0.01" data-i18n-placeholder="periodPh" placeholder="ช่วง 3 เดือน"></div>
+            <div class="field"><label for="lo" data-i18n="priceLoLabel">ราคาต่ำสุดของรอบ</label><input type="number" id="lo" inputmode="decimal" step="0.01" data-i18n-placeholder="periodPh" placeholder="ช่วง 3 เดือน"></div>
+          </div>
+          <div><button class="btn" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมินให้หน่อย</button></div>
+          <div class="field"><label for="pasteBox" data-i18n="pasteSummary">วางราคาปิดย้อนหลัง</label>
+          <textarea class="textarea" id="pasteBox" rows="3" inputmode="decimal" placeholder="34.50 34.75 35.00 34.80 35.25 35.50 ..."></textarea></div>
+          <div><button class="btn" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button></div>
+          <div class="status" id="manualStatus" role="status"></div>
         </div>
       </details>
       <details class="disclosure" id="fxBox" hidden>
-        <summary data-i18n="fxSummary">แปลงเป็นเงินบาท (ทางเลือก)</summary>
+        <summary data-i18n="fxSummary">แปลงเป็นเงินบาท</summary>
         <div class="disclosure-body stack">
           <div class="frow">
             <div class="field"><label for="fxRate"><span data-i18n="fxRateLabel">อัตราแลกเปลี่ยน</span> <span class="unit" data-i18n="unitBahtPerUsd">(บาทต่อ 1 USD)</span></label><input type="number" id="fxRate" inputmode="decimal" step="0.01" data-i18n-placeholder="fxRatePh" placeholder="เช่น 36.00"></div>
@@ -207,113 +395,14 @@
           <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowLabel">แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้</span></label>
         </div>
       </details>
-    </div>
-  </div>
-
-  <!-- กราฟราคา -->
-  <div class="card" id="chartCard" style="display:none">
-    <div class="stack">
-      <h2 data-i18n="chartTitle">กราฟราคา</h2>
-      <div><span class="badge wrap" id="chartSource"></span></div>
-      <div class="chart-toolbar">
-        <div class="segmented" id="tfGroup">
-          <button class="tf" data-tf="21" type="button" data-i18n="tf1m">1เดือน</button>
-          <button class="tf on" data-tf="63" type="button" data-i18n="tf3m">3เดือน</button>
-          <button class="tf" data-tf="126" type="button" data-i18n="tf6m">6เดือน</button>
-          <button class="tf" data-tf="252" type="button" data-i18n="tf1y">1ปี</button>
-        </div>
-        <div class="tg-group" id="tgGroup">
-          <button class="chip tg on" data-tg="ma20" type="button" data-i18n="tgMa20">เฉลี่ย 20</button>
-          <button class="chip tg on" data-tg="ma50" type="button" data-i18n="tgMa50">เฉลี่ย 50</button>
-          <button class="chip tg on" data-tg="vol" type="button">Volume</button>
-          <button class="chip tg" data-tg="rsi" type="button">RSI</button>
-        </div>
+      <div class="market-livebar" id="marketLiveBar">
+        <span class="market-live-dot" id="marketLiveDot"></span>
+        <b id="marketLiveLabel" data-i18n="liveModeHistorical">โหมดข้อมูล: ย้อนหลัง</b>
+        <span id="marketLiveMeta"></span>
+        <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่าข้อมูลตลาด</span></button>
       </div>
-      <div class="lw-legend" id="lwLegend"></div>
-      <div class="lw-chart" id="lwChart"></div>
-      <div class="lw-rsi" id="lwRsi" style="display:none"></div>
-      <div class="chart-cap">
-        <span><i class="sw-up"></i><span data-i18n="capUp">แท่งขึ้น</span></span>
-        <span><i class="sw-dn"></i><span data-i18n="capDn">แท่งลง</span></span>
-        <span><i class="sw-1"></i><span data-i18n="capMa20">เฉลี่ย 20 วัน</span></span>
-        <span><i class="sw-2"></i><span data-i18n="capMa50">เฉลี่ย 50 วัน</span></span>
       </div>
-      <details class="disclosure" id="detailsBox" style="display:none">
-        <summary data-i18n="techDetailsSummary">รายละเอียดทางเทคนิค</summary>
-        <div class="disclosure-body"><div class="det-kv" id="detKv"></div></div>
-      </details>
-    </div>
-  </div>
-
-  <!-- สรุปหุ้นด้วย AI (คลาวด์อย่างเดียว — ซ่อนเมื่อไม่ใช่ pages.dev) -->
-  <div class="card" id="aiSumCard" style="display:none">
-    <h2 data-i18n="aiSumTitle">สรุปหุ้นด้วย AI</h2>
-    <div class="stack">
-      <div><button class="btn primary sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button></div>
-      <div class="status" id="aiSumStatus"></div>
-      <div class="callout" id="aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div>
-    </div>
-  </div>
-
-  <!-- STEP 2: คุมเงิน -->
-  <div class="card">
-    <h2><span class="step">2</span> <span data-i18n="step2Title">ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน</span></h2>
-    <div class="stack">
-      <div class="frow">
-        <div class="field"><label for="capital" data-i18n="capitalLabel">เงินลงทุนทั้งพอร์ต</label><input type="number" id="capital" inputmode="numeric" data-i18n-placeholder="capitalPh" placeholder="เช่น 100000" value="100000"></div>
-        <div class="field"><label for="riskPct"><span data-i18n="riskPctLabel">ยอมเสี่ยงต่อไม้</span> <span class="unit" data-i18n="unitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="2"></div>
-      </div>
-      <div class="frow">
-        <div class="field"><label for="entry" data-i18n="entryLabel">ราคาเข้าซื้อ</label><input type="number" id="entry" inputmode="decimal" step="0.01" data-i18n-placeholder="entryPh" placeholder="= ราคาตอนนี้"></div>
-        <div class="field"><label for="stop" data-i18n="stopLabel">ราคาตัดขาดทุน (Stop)</label><input type="number" id="stop" inputmode="decimal" step="0.01" data-i18n-placeholder="stopPh" placeholder="แนะนำอัตโนมัติ"></div>
-        <div class="field"><label for="comm"><span data-i18n="commLabel">ค่าคอมฯ</span> <span class="unit" data-i18n="unitPctPerTrade">(% ต่อครั้ง)</span></label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.157"></div>
-        <div class="field" id="commMinField"><label for="commMin"><span data-i18n="commMinLabel">ค่าคอมฯ ขั้นต่ำ</span> <span class="unit" data-i18n="unitBahtPerDay">(บาท/วัน)</span></label><input type="number" id="commMin" inputmode="numeric" step="1" value="50"></div>
-      </div>
-      <div class="actions">
-        <button class="btn primary" id="calcBtn" type="button" data-i18n="calcBtn">คำนวณ</button>
-        <button class="btn" id="saveBtn" type="button" style="display:none" data-i18n="saveToPortfolioBtn">บันทึกเข้าพอร์ต</button>
-      </div>
-      <div class="result" id="riskResult">
-        <div class="big-out" id="riskHeadline"></div>
-        <div class="kv" id="riskKv"></div>
-        <div class="tp-row" id="tpRow"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- เช็กลิสต์ก่อนเข้าไม้ -->
-  <div class="card">
-    <h2 data-i18n="checklistTitle">ตรวจก่อนเข้าไม้ — ควรซื้อไหม?</h2>
-    <div class="stack">
-      <div><button class="btn" id="checkBtn" type="button" data-i18n="checkBtn">ตรวจเช็กลิสต์</button></div>
-      <div id="checkResult" style="display:none">
-        <div class="callout" id="checkVerdict"></div>
-        <ul class="chk-list" id="chkList"></ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- พอร์ต -->
-  <div class="card">
-    <div class="card-head"><h2 id="pfTitle" data-i18n="pfTitle">พอร์ตของฉัน</h2><a class="btn ghost sm" id="journalLink" href="invest-trade-journal.html#th" data-i18n="journalBtn">สมุดเทรด →</a></div>
-    <div class="stack">
-      <div class="frow pf-addform">
-        <div class="field"><label for="pfSym" data-i18n="pfSymLabel">ชื่อหุ้น</label><input type="text" id="pfSym" placeholder="PTT" autocomplete="off" spellcheck="false"></div>
-        <div class="field"><label for="pfShares" data-i18n="pfSharesLabel">จำนวนหุ้น</label><input type="number" id="pfShares" inputmode="numeric" placeholder="100"></div>
-        <div class="field"><label for="pfCost" data-i18n="pfCostLabel">ราคาต้นทุน/หุ้น</label><input type="number" id="pfCost" inputmode="decimal" step="0.01" placeholder="35.50"></div>
-        <button class="btn sm" id="pfAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</span></button>
-      </div>
-      <div id="pfBox"></div>
-    </div>
-  </div>
-
-  <!-- ข่าวหุ้นตัวที่กำลังดู -->
-  <div class="card" id="stockNewsCard" style="display:none">
-    <h2 id="stockNewsTitle" data-i18n="stockNewsDefault">ข่าวหุ้น</h2>
-    <div class="stack">
-      <div id="stockNewsBlock" class="news-block"></div>
-      <div id="oppdayRow"><a class="btn sm" id="oppdayLink" href="https://www.set.or.th/oppday" target="_blank" rel="noopener"><span data-i18n="oppdayLinkText">Opportunity Day</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-external-link"/></svg></a></div>
-    </div>
+    </section>
   </div>
 
   </div><!-- /panelAnalysis -->
@@ -405,6 +494,25 @@
   </div>
 
 </main>
+
+<dialog class="dialog dialog-form" id="pfDlg" aria-labelledby="pfDlgTitle">
+  <form method="dialog" id="pfForm" novalidate>
+    <div class="dialog-head"><h2 id="pfDlgTitle" data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</h2></div>
+    <div class="dialog-body">
+      <div><div class="segmented" id="pfMkt" role="group" data-i18n-aria="mktAria" aria-label="ตลาด"><button type="button" data-mkt="th" aria-pressed="true" data-i18n="tabTh">หุ้นไทย</button><button type="button" data-mkt="us" aria-pressed="false" data-i18n="tabUs">หุ้นต่างประเทศ</button></div></div>
+      <div class="field"><label for="pfSym" data-i18n="pfSymLabel">ชื่อหุ้น</label><input type="text" id="pfSym" placeholder="PTT" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+      <div class="frow">
+        <div class="field"><label for="pfShares" data-i18n="pfSharesLabel">จำนวนหุ้น</label><input type="number" id="pfShares" inputmode="decimal" step="any" placeholder="100"></div>
+        <div class="field"><label for="pfCost"><span data-i18n="pfCostLabel">ราคาต้นทุน/หุ้น</span> <span class="unit" id="pfCcy">(฿)</span></label><input type="number" id="pfCost" inputmode="decimal" step="any" placeholder="35.50"></div>
+      </div>
+      <p class="form-msg" id="pfMsg" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="button" id="pfCancel" data-i18n="cancelBtn">ยกเลิก</button>
+      <button class="btn primary" type="submit" id="pfAdd" data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</button>
+    </div>
+  </form>
+</dialog>
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
