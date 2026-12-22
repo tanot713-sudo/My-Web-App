@@ -345,13 +345,18 @@
       G.addEventListener('pagehide', autosaveNow);
     }
 
+    /* multiDoc: เอกสารใหม่ขึ้นมาบังเอกสารที่แก้ค้าง → เก็บสำเนาของเอกสารนั้นก่อน (รอบเก็บปกติเก็บเฉพาะเอกสารที่เปิดอยู่) */
     function send(f) {
+      if (o.multiDoc && appDirty) autosaveNow().then(function () { sendNow(f); });
+      else sendNow(f);
+    }
+    function sendNow(f) {
       curName = f.name;
       if (o.autosave && !o.multiDoc && !f.restore) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); }
       // กู้งานแล้ว: สำเนายังเก็บอยู่จนกว่าจะบันทึกจริง และถือว่ายังไม่บันทึก (เตือนก่อนปิดหน้า)
       if (f.restore) { if (o.multiDoc) autosavePut(prefix, f.name, f.bytes.slice(0), f.name, f.row).catch(function () {}); holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
-      else { if (!o.multiDoc) holdDirty = false; remember(f.name, f.bytes); }
-      snapThumb(f.name, 1500);
+      else { if (!o.multiDoc) holdDirty = false; if (!f.fresh) remember(f.name, f.bytes); }
+      if (!f.fresh) snapThumb(f.name, 1500);
       post({ type: prefix + ':open', name: f.name, bytes: f.bytes }, [f.bytes]);
       try { frame.focus(); } catch (e) {}
     }
@@ -456,9 +461,10 @@
       if (!file) return Promise.resolve();
       return file.arrayBuffer().then(function (bytes) { openBytes(file.name, bytes); });
     }
+    /* opt.fresh = เอกสารที่หน้าเว็บสร้างให้ (แม่แบบ/งานเดิม) ไม่ใช่ไฟล์ของผู้ใช้ → ไม่ลงไฟล์ล่าสุดจนกว่าจะบันทึก */
     /* เปิดจากไบต์ (ไฟล์ล่าสุด) — ส่งสำเนา เพราะ postMessage โอน ArrayBuffer ไปแล้วใช้ซ้ำไม่ได้ */
     function openBytes(name, bytes, opt) {
-      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0), restore: !!(opt && opt.restore), row: opt && opt.row };
+      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0), restore: !!(opt && opt.restore), row: opt && opt.row, fresh: !!(opt && opt.fresh) };
       if (ready) send(f); else { queue.push(f); start(); }
     }
 
