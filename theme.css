@@ -237,6 +237,8 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) .btn.primary{background:var(--ome-accent);border-color:var(--ome-accent);color:var(--ome-on-accent)}
 :where([data-layout]) .btn.primary:hover:not(:disabled){background:color-mix(in srgb, var(--ome-accent) 86%, var(--ome-text-1));
   border-color:transparent}
+/* ปุ่มที่เป็นแถวรายการบนพื้นหน้า (รายชื่อบทเรียน) = พื้นกล่อง ไม่ใช่พื้นเทา */
+:where([data-layout]) .btn.item:not(.on,.active,[aria-pressed="true"]){background:var(--ome-surface-1)}
 :where([data-layout]) .btn.ghost{background:transparent;border-color:transparent;color:var(--ome-text-2)}
 :where([data-layout]) .btn.ghost:hover:not(:disabled){background:var(--ome-fill);color:var(--ome-text-1)}
 :where([data-layout]) .btn.danger{background:var(--ome-err-fill);border-color:var(--ome-err-fill);color:var(--ome-on-err)}
