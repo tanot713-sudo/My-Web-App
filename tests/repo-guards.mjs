@@ -296,6 +296,8 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   const worse = tg.compareStatic(cur, tg.loadBaseline());
   const stale = tg.staleAllowList(cur);
   if (stale.length) fail('theme-static-allow', 'allowlist ใน theme-guards.mjs มีชื่อที่หน้าไม่ได้ใช้แล้ว (ลบออก): ' + stale.map((x) => x.page + ' ' + x.name).join(', '));
+  const stray = tg.strayGameTheme();
+  if (stray.length) fail('game-theme', 'game-theme.css ใช้ได้เฉพาะ ' + tg.GAME_PAGES.join(', ') + ' — เอาออกจาก ' + stray.join(', '));
   if (worse.length) {
     fail('theme-static', 'แย่ลงจาก tests/theme-baseline.json (ใช้ var(--ome-*)/คอมโพเนนต์กลางแทน — ดู skill tanot-design): ' +
       worse.map((w) => `${w.page} ${w.metric} ${w.base}→${w.now}${w.detail ? ' (' + w.detail + ')' : ''}`).join('; '));

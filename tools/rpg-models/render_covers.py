@@ -440,7 +440,7 @@ def scene_title(_meshes, render):
 
 def scene_heroes(meshes, render):
     camera((0, -9.2, 1.5), (0.1, 0, 1.2), 88)
-    area((-4, -5, 6), (0, 0, 1), 520, "#fff0d2", 3)
+    area((-4, -6, 5), (0, 0, 1), 1150, "#fff0d2", 3)
     area((4, 4, 4), (0, 0, 1.2), 900, JADE, 2.5)
     area((-5, 4, 3), (0, 0, 1.2), 700, GOLD, 2.5)
     lay = layer("heroes")
@@ -471,7 +471,7 @@ def cover_himavanta(meshes, render):
     area((-1.5, -7, 3), (0, -4, 1.2), 260, "#fff0d2", 2)
     area((3, -1, 3), (0, -4, 1.2), 420, JADE, 1.5)
     fg = layer("fg")
-    character(meshes["knight"], (-0.12, -4.6, 0.3), 0.42, 1.12)
+    character(meshes["knight"], (-0.1, -4.6, 0.12), 0.42, 1.62)
     render("games/himavanta-fg", (640, 640), [fg])
 
 

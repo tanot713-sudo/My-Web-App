@@ -3,7 +3,7 @@
 ออกแบบ: `docs/rpg-design.md` · แผนด่าน: `docs/rpg-game-plan.md` (แถว 13g* ใน ROADMAP)
 
 ## ไฟล์
-- `rpg.html` + `rpg-start.js` = หน้าเริ่ม (เล่นต่อ/สร้าง/นำเข้า/ส่งออก/กู้) · เกมหนัก (`vendor/phaser/` + `rpg-main.js` และโมดูล) โหลดเมื่อกดเล่นเท่านั้น · โหมดเต็มจอ = `body.rpg-playing`
+- `rpg.html` + `rpg-start.js` = หน้าไตเติลเต็มจอ (เล่นต่อ/ตัวละครใหม่/เซฟ → นำเข้า ส่งออก กู้; ธีมเกม + ฉาก ดู `docs/rules/games.md`) · เกมหนัก (`vendor/phaser/` + `rpg-main.js` และโมดูล) โหลดเมื่อกดเล่นเท่านั้น · โหมดเต็มจอ = `body.rpg-playing`
 - `rpg-save.js` (UMD, ไม่แตะ DOM) = รูปเซฟ `{v:2,savedAt,char,gear,story,stats}` · `rpg-core.js` ตรรกะล้วน · `rpg-text.js` ข้อความ UI th/en (`RT("m.xxx",{…})`) · `rpg-content.js` เนื้อหา + ชื่อเฉพาะ · `rpg-input.js` กรองคีย์
 - Phaser 3.70 (`vendor/phaser/phaser.min.js` — sha256 ตรงกับ npm `phaser@3.70.0`) · หน้าเกมไม่มี three.js / CDN / Google Fonts
 - ภาพ `assets/rpg/` เรนเดอร์ด้วย `tools/rpg-models/` · แคช SW `tanot-rpg-v1` (Phaser + ภาพ, stale-while-revalidate, ไม่ถูกลบตอน bump `CACHE`)
@@ -13,7 +13,7 @@
 - เกมถือ `gear`/`story` อยู่ใน `myChar`; แยกเป็นระดับบนตอนเขียนเท่านั้น (`fromRuntime`/`toRuntime`)
 - เขียนเซฟแบบหน่วง 30 วินาที + ทันทีตอนเลเวลอัป/เปลี่ยนพื้นที่/ปิดหน้าต่าง/ซ่อนแท็บ · มีเซฟใหม่จากเครื่องอื่นระหว่างเล่น = หยุดเขียนจนผู้เล่นเลือก
 - ข้อความ UI ใหม่ต้องเข้า `rpg-text.js` ทั้ง th/en (เกมอ่านภาษาตอนโหลด: สลับภาษาระหว่างเล่น = บันทึกแล้วเปิดหน้าใหม่) · คีย์ลัดใหม่ต้องผ่าน `RpgKeys.accept`
-- สีใน canvas/หน้าต่างเกมเป็นสีงานศิลป์ (`rpg-palette.js`, `rpg-ui.js`) ไม่ตาม token — `theme-guards.mjs` สแกนเฉพาะ `<style>`/.css ของหน้า · ส่วน DOM ของหน้าเริ่มใช้ token + คอมโพเนนต์กลาง
+- สีใน canvas/หน้าต่างเกมเป็นสีงานศิลป์ (`rpg-palette.js`, `rpg-ui.js`) ไม่ตาม token — `theme-guards.mjs` สแกนเฉพาะ `<style>`/.css ของหน้า · ส่วน DOM ของหน้าเริ่มใช้คอมโพเนนต์กลางที่ได้สีจาก `game-theme.css`
 
 ## ค้างไว้ให้ด่านถัดไป
 - G3: จอแนวตั้งของ HUD เดิมทับกัน (390px) + ปุ่มสัมผัส + ย้ายปุ่ม V

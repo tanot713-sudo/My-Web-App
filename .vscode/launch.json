@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "render_covers.py (Blender)",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b -P tools/rpg-models/render_covers.py -- --meshes '${input:meshes}' --out assets --draft"
+    }
+  ],
+  "inputs": [{ "id": "meshes", "type": "promptString", "description": "heroes.json", "default": "heroes.json" }]
+}

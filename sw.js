@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v781';
+const CACHE = 'ome-v782';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -159,6 +159,7 @@ const PRECACHE = [
   './craft-frame.html',
   './craft-frame.js',
   './craft-touch.js',
+  './games.html', './games.js', './game-scene.js', './game-theme.css',
   './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
   './pdf-pro.html',
   './pdf-pro.js',
@@ -543,7 +544,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1) {
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1) {
     e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());
