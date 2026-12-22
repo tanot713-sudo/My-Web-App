@@ -306,11 +306,11 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     expect(order.slice(2)).toEqual(['cooking', 'law', 'biz', 'music', 'eng']);
     // % + บทถัดไป มาจากยอดรวมในหน้าวิชา (ดึงครั้งเดียวแล้วเก็บแคช)
     const en = l.locator('[data-lang="lang-en"]');
-    await expect(en.locator('[data-p]')).toHaveText('19%'); // 6 / 32 วลี
+    await expect(en.locator('[data-p]')).toHaveText('2%'); // 6 / 252 วลี (ชุด "งาน:" 10 หมวด × 22)
     await expect(en).toContainText('ภาษาอังกฤษ');
     await expect(en).toContainText('บทถัดไป: การเดินทางและร้านอาหาร');
     await expect(en.locator('a.btn')).toHaveAttribute('href', 'languages.html#lang-en');
-    await expect(en.locator('.meter')).toHaveAttribute('aria-valuenow', '19');
+    await expect(en.locator('.meter')).toHaveAttribute('aria-valuenow', '2');
     const biz = l.locator('[data-src=biz]');
     await expect(biz.locator('[data-p]')).toHaveText('17%'); // 2 / 12 หัวข้อ
     await expect(biz).toContainText('บทถัดไป: การตลาด');
@@ -330,7 +330,7 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     const reqs = [];
     page.on('request', (r) => { if (/\/(languages|classroom-business|classroom-engineering)\.html$/.test(r.url())) reqs.push(new URL(r.url()).pathname); });
     await openHome(page);
-    await expect(page.locator('[data-lang="lang-en"] [data-p]')).toHaveText('19%');
+    await expect(page.locator('[data-lang="lang-en"] [data-p]')).toHaveText('2%');
     expect(reqs.sort()).toEqual(['/classroom-business.html', '/classroom-engineering.html', '/languages.html']);
     reqs.length = 0;
     await page.reload(); await page.waitForSelector('[data-lang="lang-en"] [data-p]');

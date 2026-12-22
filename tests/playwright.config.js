@@ -223,5 +223,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8153/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // slides-pptx.spec.js: แยกจาก slides.spec.js (8134) เพราะ CI รันทุกไฟล์พร้อมกัน แล้ว /__reset ล้างข้อมูลของอีกไฟล์
+      command: 'node --no-warnings sync-server.mjs 8154',
+      cwd: __dirname,
+      url: 'http://localhost:8154/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

@@ -8,8 +8,8 @@ const JSZip = require('jszip');
 const { prepare } = require('./helpers');
 
 const C = require(path.join(__dirname, '..', 'slides-calc.js'));
-const SRV = 'http://localhost:8134';
-test.describe.configure({ mode: 'serial' }); // เซิร์ฟเวอร์เดียวกับ slides.spec.js (มี /__reset)
+const SRV = 'http://localhost:8154';
+test.describe.configure({ mode: 'serial' }); // เซิร์ฟเวอร์ 8154 มี /__reset — ห้ามรันขนานในไฟล์
 
 /* ── pptx ที่เขียน XML เอง: ลำดับใน sldIdLst สลับกับเลขชื่อไฟล์ · หัวข้อ placeholder · bullet 2 ระดับ · ตาราง · โน้ต · สไลด์ซ่อน · ส่วนท้าย ── */
 const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
