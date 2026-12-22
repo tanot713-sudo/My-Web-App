@@ -128,8 +128,15 @@
     var ext = false;
     function holdWord() {
       mode = 'word'; ext = false;
+      // แอปนับดับเบิลคลิกจากเวลาที่วาดแต่ละเฟรม (egui: < 0.3 วิ) — เครื่องที่วาดช้ากว่านั้นจึงไม่เคยเลือกคำ
+      // → หยุดนาฬิกาของเฟรมนี้ไว้ระหว่างสองคลิก แล้วคืนหลังแอปวาดคลิกที่สองแล้ว
+      var t0 = performance.now(), thaw = function () { delete performance.now; };
+      performance.now = function () { return t0; };
       press(first); pointer('pointerup', first);
-      setTimeout(function () { if (mode === 'word' && !ext) { press(first); pointer('pointerup', first); } }, 40);
+      setTimeout(function () {
+        try { if (mode === 'word' && !ext) { press(first); pointer('pointerup', first); } }
+        finally { requestAnimationFrame(function () { requestAnimationFrame(thaw); }); }
+      }, 40);
     }
     function onMove(e) {
       if (mode === 'drag') { last = pt(e.changedTouches[0]); hover(last); return; }

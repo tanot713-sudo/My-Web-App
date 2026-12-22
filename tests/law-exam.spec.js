@@ -380,9 +380,9 @@ test('จับเวลา: เขียนด้วยปากกา เป�
   expect(errors).toEqual([]);
 });
 
-// ── ซิงก์ 2 เครื่อง (พอร์ต 8154) ──
-test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8154)', () => {
-  const SRV = 'http://localhost:8154';
+// ── ซิงก์ 2 เครื่อง (พอร์ต 8155) ──
+test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8155)', () => {
+  const SRV = 'http://localhost:8155';
   test.describe.configure({ mode: 'serial' });
   test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
   const mk = async (browser) => {
