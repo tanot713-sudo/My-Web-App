@@ -429,7 +429,6 @@
             "ฝึกเขียนภาษา{l} ({n} รายการถึงเวลาทวน)": "Practise writing {l} ({n} items due for review)",
             "ฝึกครบทุกหมวดแล้ว เยี่ยมมาก!": "You have practised every category — great job!",
             "ฝึกฝน": "Practice",
-            "ฝึกภาษาแบบพิมพ์คำแปล": "Practise languages by typing translations",
             "ฝึกแล้ว": "Practised",
             "ฝึกเสร็จแล้ว": "Practice done",
             "ฝึกใหม่ (สุ่มโจทย์ใหม่)": "Practise again (new random questions)",
@@ -785,6 +784,14 @@
             'เอาออก': 'Remove',
             'ยังไม่มีภาพในกลุ่มนี้': 'No pictures here'
         });
+        // ── หน้าแรก "เรียนต่อ"
+        Object.assign(LP_EN, {
+            'เรียนต่อ': 'Continue',
+            'ทบทวน {n} ใบ': 'Review {n}',
+            'ภาษาที่เรียนอยู่': 'Your languages',
+            'ภาษาอื่น': 'Other languages',
+            'เลือกภาษา': 'Choose a language'
+        });
         const LANG_EN = { 'lang-en': 'English', 'lang-jp': 'Japanese', 'lang-cn': 'Mandarin Chinese', 'lang-yue': 'Cantonese', 'lang-kr': 'Korean',
             'lang-de': 'German', 'lang-in': 'Hindi', 'lang-fr': 'French', 'lang-it': 'Italian', 'lang-mm': 'Burmese', 'lang-kh': 'Khmer',
             'lang-la': 'Lao', 'lang-vn': 'Vietnamese', 'lang-my': 'Malay', 'lang-ar': 'Arabic', 'lang-es': 'Spanish', 'lang-pt': 'Portuguese (Brazil)',
@@ -1078,6 +1085,23 @@
         const readPlans = () => readMapKey(PLAN_KEY, LangCalc.level.cleanPlans);
         const writeLevel = (langId, res) => writeMapKey(LEVEL_KEY, LangCalc.level.cleanLevels, m => LangCalc.level.setLevel(m, langId, res, Date.now()));
         const writePlan = (langId, n) => writeMapKey(PLAN_KEY, LangCalc.level.cleanPlans, m => LangCalc.level.setPlan(m, langId, n));
+        // ── เรียนต่อ: จุดที่ฝึกล่าสุดต่อภาษา (ตรรกะ/ตัวล้างอยู่ใน LangCalc.resume)
+        const LAST_KEY = 'lang-practice:last';
+        const readLast = () => readMapKey(LAST_KEY, LangCalc.resume.clean);
+        const writeLast = (langId, pos) => writeMapKey(LAST_KEY, LangCalc.resume.clean, m => LangCalc.resume.put(m, langId, pos, Date.now()));
+        // โหมดย่อยที่กลับไปได้ → ชื่อที่แสดงในกล่องเรียนต่อ
+        const RESUME_SUBS = {
+            practice: { translate: 1, dictation: 1, flashcard: 1 },
+            pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
+            writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด' },
+            listen: { listening: 'ฟังเรื่องสั้น', shadowing: 'พูดตาม', subs: 'ซับไตเติล', roleplay: 'สนทนาสวมบทบาท', reader: 'อ่านจากข้อความ', daily: 'สรุปงานวันนี้', reading: 'อ่านเรื่องยาว', numbers: 'ตัวเลข-วันที่' },
+        };
+        // หน้าลูกแจ้งโหมดย่อยให้ App จดจุดล่าสุด (picked = ผู้ใช้เปลี่ยนโหมด ไม่ใช่ค่าตอนเปิดหน้า)
+        function useSubReport(onSub, sub) {
+            const mounted = useRef(false);
+            useEffect(() => { onSub(sub, mounted.current); mounted.current = true; }, [sub]);
+        }
+        const resumeSub = (view, sub) => (RESUME_SUBS[view] && Object.prototype.hasOwnProperty.call(RESUME_SUBS[view], sub) ? sub : null);
         // ระดับที่วัดไว้ของภาษา (0 = ยังไม่เคยวัด) — ใช้เป็นค่าเริ่มต้นของตัวเลือกระดับ, อัปเดตเมื่ออีกเครื่องวัดใหม่ · ค่าที่ผู้ใช้เลือกเองแล้วไม่ถูกทับ
         function useMeasuredLevel(langId) {
             const [levels, setLevels] = useState(readLevels);
@@ -3734,7 +3758,7 @@
         }
 
         // ── shell ของหน้า "ฝึกเขียน" — เลือกภาษา + สลับโหมดย่อย 5 แบบ ──────────────────────
-        function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts }) {
+        function WritingView({ langId, setLangId, xp, setXp, srs, setSrs, writing, setWriting, dueCounts, startSub, onSub }) {
             const lang = LANGS[langId];
             const hasScript = langId === 'lang-cn' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-en' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' || langId === 'lang-my' || langId === 'lang-mm' || langId === 'lang-kh' || langId === 'lang-la';
             // srsBased: true = โหมดนี้ดึงคิวจาก dueVocab(langId, srs) เหมือนกันหมด (ใช้ pool เดียวกันจริงๆ
@@ -3749,7 +3773,8 @@
                 ...(LangCalc.spell.eligible(langId) ? [{ key: 'spell', label: 'คำที่สะกดผิด', Icon: SpellIcon }] : []),
             ];
             const langDue = (dueCounts && dueCounts[langId]) || 0;
-            const [subMode, setSubMode] = useState(hasScript ? 'script' : 'compose');
+            const [subMode, setSubMode] = useState(startSub || (hasScript ? 'script' : 'compose'));
+            useSubReport(onSub, subMode);
             // เดิมหน้านี้มีแถวปุ่มเลือกภาษาของตัวเอง (14 ปุ่มโชว์ตลอด) ซึ่งซ้ำกับปุ่มดินสอที่แถบข้าง
             // ตอนนี้พาเข้ามาแบบเลือกภาษาไว้แล้ว เลยยุบเป็น chip + ปุ่ม "เปลี่ยนภาษา" แทน กางออกเฉพาะตอนต้องใช้จริง
             const [langPickerOpen, setLangPickerOpen] = useState(false);
@@ -18428,8 +18453,9 @@
             );
         }
 
-        function ListenSpeakView({ langId, setLangId, setXp, srs, setSrs }) {
-            const [subMode, setSubMode] = useState('listening');
+        function ListenSpeakView({ langId, setLangId, setXp, srs, setSrs, startSub, onSub }) {
+            const [subMode, setSubMode] = useState(startSub && (startSub !== 'daily' || dailyMicOk()) ? startSub : 'listening');
+            useSubReport(onSub, subMode);
             const awardXp = (amt) => setXp(x => x + amt);
 
             if (!LISTEN_SPEAK_LANGS.includes(langId)) {
@@ -18832,7 +18858,7 @@
             );
         }
 
-        function PackView({ langId, srs, setSrs, setXp, source, setSource }) {
+        function PackView({ langId, srs, setSrs, setXp, source, setSource, startSub, onSub }) {
             const lang = LANGS[langId];
             const [state, setState] = useState({ status: 'loading' }); // loading | ok | none | error
             const [retry, setRetry] = useState(0);
@@ -18842,7 +18868,8 @@
             const levelTouched = useRef(false); // เลือกระดับเองแล้ว = ไม่ทับด้วยระดับที่วัดไว้
             const setLevel = (v) => { levelTouched.current = true; setLevelRaw(v); };
             useEffect(() => { if (!levelTouched.current && measured) setLevelRaw(measured); }, [measured, langId]);
-            const [pmode, setPmode] = useState('flashcard'); // flashcard | translate | dictation
+            const [pmode, setPmode] = useState(startSub || 'flashcard'); // flashcard | translate | dictation
+            useSubReport(onSub, pmode);
             const [cur, setCur] = useState(null);     // การ์ดที่กำลังทำ (ล็อกไว้จนให้คะแนน)
             const [flipped, setFlipped] = useState(false);
             const [typed, setTyped] = useState('');
@@ -19329,7 +19356,10 @@
         function App() {
             // เปิดภาษาตรงจาก URL hash ได้ เช่น #lang-jp (ลิงก์มาจากเมนูแอปหลัก)
             const hashLang = LANGS[location.hash.slice(1)] ? location.hash.slice(1) : null;
-            const initialLang = hashLang || 'lang-en';
+            // ไม่ระบุภาษา = ภาษาที่เรียนล่าสุด (แท็บและฟีเจอร์เสริมตรงกับกล่องเรียนต่อ)
+            const [initialLang] = useState(() => hashLang || LangCalc.resume.overview(LANGS, {
+                last: readLast(), progress: loadProgress(), srs: loadSrs(), wrong: loadWrong(), notes: loadNotes(), writing: loadWriting(),
+            }).filter(o => o.started).map(o => o.id)[0] || 'lang-en');
             const [view, setView] = useState(hashLang ? 'practice' : 'stream'); // 'stream' | 'practice' | 'writing'
             const [langId, setLangId] = useState(initialLang);
             const [category, setCategory] = useState(Object.keys(LANGS[initialLang].phrases)[0]);
@@ -19434,10 +19464,15 @@
             const totalCategories = allCategoryKeys.length;
             const doneCategories = allCategoryKeys.filter(c => isCategoryDone(c.id, c.cat)).length;
             const todoCategories = allCategoryKeys.filter(c => !isCategoryDone(c.id, c.cat));
-            const langStats = LANG_IDS.map(id => {
-                const cats = Object.keys(LANGS[id].phrases);
-                return { id, title: LANGS[id].title, done: cats.filter(c => isCategoryDone(id, c)).length, total: cats.length };
-            });
+            const [lastTick, setLastTick] = useState(0);
+            useEffect(() => (window.TanotData && TanotData.onChange
+                ? TanotData.onChange(keys => { if (!keys.length || keys.includes(LAST_KEY)) setLastTick(n => n + 1); }) : undefined), []);
+            const home = useMemo(() => {
+                if (view !== 'stream') return null;
+                const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
+                const started = rows.filter(o => o.started);
+                return { cont: started[0], started: started.slice(1), rest: rows.filter(o => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+            }, [view, lastTick, progress, srs, wrong, notes, writing]);
 
             const resetQuestion = () => { setTyped(''); setResult(null); setFlashFlipped(false); };
 
@@ -19470,7 +19505,9 @@
             // อิตาลี→PLIDA A1, สเปน→DELE A1, โปรตุเกส→CELPE-Bras, รัสเซีย→ТРКИ-1/TORFL A1, ฮินดี→แบบทดสอบ
             // ความเข้าใจที่แต่งเอง, อาหรับ→ALPT, เวียดนาม→VLPT) — ถ้ากำลังอยู่ภาษาที่มีข้อสอบอยู่แล้วให้ไปหน้า
             // ข้อสอบของภาษานั้นเลย ภาษาอื่นนอกเหนือจากนี้ยัง fallback ไปจีนกลาง
-            const goExam = () => {
+            const goExam = () => openExam(langId);
+            const openExam = (langId) => {
+                setLangId(langId);
                 if (langId === 'lang-en') {
                     setView('enexam');
                 } else if (langId === 'lang-jp') {
@@ -19524,11 +19561,13 @@
                 setCategory(c);
                 setIndex(0);
                 resetQuestion();
+                setTouch(n => n + 1);
             };
 
             const selectMode = (m) => {
                 setMode(m);
                 resetQuestion();
+                setTouch(n => n + 1);
             };
 
             const markProgress = (ok) => {
@@ -19568,12 +19607,51 @@
             const nextPhrase = () => {
                 setIndex(i => (i + 1) % list.length);
                 resetQuestion();
+                setTouch(n => n + 1);
                 if (mode !== 'flashcard') setTimeout(() => inputRef.current && inputRef.current.focus(), 0);
             };
 
             const EXAM_VIEWS = ['hsk', 'enexam', 'jpexam', 'krexam', 'yueexam', 'deexam', 'frexam', 'itexam', 'esexam', 'ptexam', 'ruexam', 'hiexam', 'arexam', 'vnexam', 'myexam', 'mmexam', 'khexam', 'laexam'];
             const isExamView = EXAM_VIEWS.includes(view);
             const inLangView = view === 'practice' || view === 'listen' || isExamView;
+
+            // ── เรียนต่อ: จดจุดที่อยู่เมื่อมีการฝึกจริง (ได้ XP/ให้คะแนนการ์ด/ข้อต่อไป/เลือกหมวดหรือโหมด) — แค่เปิดภาษาดูไม่นับ
+            const [touch, setTouch] = useState(0);
+            const subRef = useRef('');       // โหมดย่อยที่หน้าลูกเปิดอยู่
+            const startRef = useRef(null);   // {view, sub} ให้หน้าลูกเปิดที่โหมดเดิมตอน mount — ใช้ครั้งเดียว
+            const subProps = (v) => ({
+                startSub: startRef.current && startRef.current.view === v ? startRef.current.sub : null,
+                onSub: (sub, picked) => { subRef.current = sub; if (picked) setTouch(n => n + 1); },
+            });
+            useEffect(() => { startRef.current = null; });
+            const posReadyRef = useRef(false);
+            useEffect(() => {
+                if (!posReadyRef.current) { posReadyRef.current = true; return; }
+                if (view === 'stream') return;
+                if (view === 'practice' && vsource === 'basic') writeLast(langId, { view, sub: mode, cat: category, idx: index });
+                else if (isExamView) writeLast(langId, { view: 'exam' });
+                else writeLast(langId, { view: view === 'practice' ? 'pack' : view, sub: subRef.current });
+            }, [xp, srs, wrong, touch]);
+            const goResume = ({ id, pos }) => {
+                const sub = resumeSub(pos.view, pos.sub);
+                if (pos.view === 'exam') { openExam(id); return; }
+                if (pos.view === 'practice' || pos.view === 'pack') {
+                    setVsource(pos.view === 'pack' ? 'pack' : 'basic');
+                    if (pos.view === 'practice') { setMode(sub || 'translate'); goPractice(id, pos.cat, pos.idx); }
+                    else { startRef.current = { view: 'pack', sub }; selectLang(id); }
+                    return;
+                }
+                startRef.current = { view: pos.view, sub };
+                setLangId(id);
+                setView(pos.view);
+                setMobileNavOpen(false);
+            };
+            // ชื่อจุดที่ค้าง: หมวด · ข้อ หรือชื่อโหมด
+            const resumeLabel = ({ id, pos }) => pos.view === 'practice'
+                ? <><span data-i18n-skip={isWorkCat(pos.cat) ? undefined : true}>{catLabel(pos.cat)}</span> · {tx('ข้อ {i}/{n}', { i: pos.idx + 1, n: LANGS[id].phrases[pos.cat].length })}</>
+                : pos.view === 'pack' ? tx('คำที่ใช้บ่อย')
+                : pos.view === 'exam' ? tx('ข้อสอบ')
+                : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === 'writing' ? 'ฝึกเขียน' : 'ฟัง-พูด');
             // ฟีเจอร์เสริมของแต่ละภาษา (ปุ่มลัดไปหน้าฝึกเขียน/ข้อสอบ/ฟัง-พูด) — ข้อความเป็นคีย์ tx
             const LIST_FEATURE = { icon: ListenIcon, label: 'ฟัง-พูด-อ่าน', act: 'listen' };
             const EXAM_FEATURES = {
@@ -19707,7 +19785,7 @@
                                     </button>
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2 flex-wrap">
+                            <div className="lp-home flex items-center gap-2 flex-wrap">
                                 <a href="./index.html" className="btn ghost sm">{tx('← กลับ Tanot')}</a>
                             </div>
                         </header>
@@ -19715,32 +19793,53 @@
                         {view === 'stream' ? (
                         <div className="flex-1 overflow-y-auto bg-gray-50">
                             <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
-                                <section className="card p-5 sm:p-6">
-                                    <h2 className="text-xl font-bold mb-1">{tx('ฝึกภาษาแบบพิมพ์คำแปล')}</h2>
-                                    <div className="mt-4 flex items-center gap-3 flex-wrap">
-                                        <div className="flex-1 min-w-[200px] max-w-xs">
-                                            <div className="flex justify-between text-sm text-gray-500 mb-1">
-                                                <span>{tx('ความคืบหน้ารวม')}</span><span>{doneCategories}/{totalCategories}</span>
-                                            </div>
-                                            <div className="meter"><i style={{ width: `${totalCategories ? (doneCategories / totalCategories * 100) : 0}%` }}></i></div>
+                                {home.cont && (
+                                    <section className="card p-5" data-k="continueCard" data-lang={home.cont.id}>
+                                        <h2 className="text-xl font-bold mb-1">{langTitle(home.cont.id)}</h2>
+                                        <p className="mb-4" data-k="continueAt">{resumeLabel(home.cont)}</p>
+                                        <div className="flex items-center gap-3 mb-5">
+                                            <div className="meter flex-1"><i style={{ width: `${home.cont.done / home.cont.total * 100}%` }}></i></div>
+                                            <span className="text-sm text-gray-500 shrink-0">{tx('{a}/{b} หมวด', { a: home.cont.done, b: home.cont.total })}</span>
                                         </div>
-                                    </div>
-                                </section>
+                                        <div className="flex gap-3">
+                                            <button data-k="continue" onClick={() => goResume(home.cont)} className="btn primary lg flex-1 sm:flex-none">{tx('เรียนต่อ')}</button>
+                                            {home.due > 0 && <a data-k="continueReview" href="review.html#lang" className="btn lg shrink-0">{tx('ทบทวน {n} ใบ', { n: home.due })}</a>}
+                                        </div>
+                                    </section>
+                                )}
 
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                    {langStats.map(s => (
-                                        <button key={s.id} data-k="langStat" data-lang={s.id} onClick={() => selectLang(s.id)} className="stat-card">
-                                            <span className="nm uppercase truncate">{langTitle(s.id)}</span>
-                                            <span className="pr">{tx('{a}/{b} หมวด', { a: s.done, b: s.total })}</span>
-                                            <div className="meter sm mt-1"><i style={{ width: `${s.total ? (s.done / s.total * 100) : 0}%` }}></i></div>
-                                        </button>
-                                    ))}
-                                </div>
+                                {home.started.length > 0 && (
+                                    <section className="card p-5">
+                                        <h3 className="font-bold mb-1">{tx('ภาษาที่เรียนอยู่')}</h3>
+                                        <div className="list plain">
+                                            {home.started.map(o => (
+                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => goResume(o)} className="list-row w-full text-left">
+                                                    <span className="grow min-w-0">
+                                                        <span className="title block">{langTitle(o.id)}</span>
+                                                        <span className="meta one block">{resumeLabel(o)}</span>
+                                                    </span>
+                                                    <span className="end amt">{tx('{a}/{b} หมวด', { a: o.done, b: o.total })}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
+
+                                {home.rest.length > 0 && (
+                                    <section className="card p-5">
+                                        <h3 className="font-bold mb-3">{tx(home.cont ? 'ภาษาอื่น' : 'เลือกภาษา')}</h3>
+                                        <div className="flex flex-wrap gap-2">
+                                            {home.rest.map(o => (
+                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => selectLang(o.id)} className="btn font-normal">{langTitle(o.id)}</button>
+                                            ))}
+                                        </div>
+                                    </section>
+                                )}
 
                                 {featureTiles.length > 0 && (
                                     <section className="card p-5">
                                         <h3 className="font-bold mb-4 flex items-center gap-2"><LanguagesSmallIcon /> {tx('ฟีเจอร์เสริมสำหรับภาษา{l}', { l: langTitle(langId) })}</h3>
-                                        <div className={`grid grid-cols-1 sm:grid-cols-${featureTiles.length === 4 ? '4' : '3'} gap-3`}>
+                                        <div className={`grid ${featureTiles.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'} gap-3`}>
                                             {featureTiles.map(f => (
                                                 <button key={f.key} data-k={'feature-' + f.key} onClick={f.act} className="stat-card">
                                                     <span className="text-brandStrong"><f.Icon /></span>
@@ -19779,6 +19878,10 @@
 
                                 <section className="card p-5">
                                     <h3 className="font-bold mb-3 flex items-center gap-2"><BookOpen /> {tx('หมวดที่ยังไม่เสร็จ')}</h3>
+                                    <div className="meter-row mb-3">
+                                        <span className="name">{tx('ความคืบหน้ารวม')}</span><span className="val">{doneCategories}/{totalCategories}</span>
+                                        <div className="meter"><i style={{ width: `${totalCategories ? (doneCategories / totalCategories * 100) : 0}%` }}></i></div>
+                                    </div>
                                     {todoCategories.length === 0 ? (
                                         <p className="text-sm text-gray-500">{tx('ฝึกครบทุกหมวดแล้ว เยี่ยมมาก!')}</p>
                                     ) : (
@@ -19796,7 +19899,7 @@
                             </div>
                         </div>
                         ) : view === 'practice' && vsource === 'pack' ? (
-                        <PackView langId={langId} srs={srs} setSrs={setSrs} setXp={setXp} source={vsource} setSource={setVsource} />
+                        <PackView langId={langId} srs={srs} setSrs={setSrs} setXp={setXp} source={vsource} setSource={setVsource} {...subProps('pack')} />
                         ) : view === 'practice' ? (
                         <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden">
 
@@ -20010,7 +20113,7 @@
                             xp={xp} setXp={setXp}
                             srs={srs} setSrs={setSrs}
                             writing={writing} setWriting={setWriting}
-                            dueCounts={dueCounts}
+                            dueCounts={dueCounts} {...subProps('writing')}
                         />
                         ) : view === 'hsk' ? (
                         <HskExamView langId={langId} setLangId={setLangId} setXp={setXp} />
@@ -20049,7 +20152,7 @@
                         ) : view === 'laexam' ? (
                         <LaExamView langId={langId} setLangId={setLangId} setXp={setXp} />
                         ) : (
-                        <ListenSpeakView langId={langId} setLangId={setLangId} setXp={setXp} srs={srs} setSrs={setSrs} />
+                        <ListenSpeakView langId={langId} setLangId={setLangId} setXp={setXp} srs={srs} setSrs={setSrs} {...subProps('listen')} />
                         )}
                     </main>
                 </div>
