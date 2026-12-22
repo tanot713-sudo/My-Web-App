@@ -635,7 +635,8 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
 
   for (const [name, size, ua] of [
     ['iPhone', { width: 393, height: 700 }, 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'],
-    ['iPad', { width: 1024, height: 768 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],
+    // iPad แนวตั้งตอนแป้นพิมพ์เปิด — จอใหญ่กว่านี้เครื่อง CI (ไม่มีการ์ดจอ) วาดช้ากว่า ~0.3 วิ/ภาพ แอปจึงไม่นับเป็นดับเบิลคลิก
+    ['iPad', { width: 768, height: 600 }, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15'],
   ]) {
     test(name + ': ปุ่มลบของแป้นพิมพ์ iOS (keyCode 0/229/8) ลบได้ทั้งทีละตัวและส่วนที่ลากเลือก · ตัวฟังสดค้าง = อัดแล้วถอดทีละช่วงต่อเอง', async ({ browser }) => {
       const context = await browser.newContext({ viewport: size, userAgent: ua, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
