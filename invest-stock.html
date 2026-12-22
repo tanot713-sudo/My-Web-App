@@ -30,21 +30,35 @@
 
 /* หุ้นที่ถืออยู่ */
 .hold-total{font-size:clamp(28px,8vw,var(--ome-fs-3xl));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hold-k{font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
-.hold-sum{margin-top:var(--ome-sp-3)}
-.hold-sum .strip-cell .v{font-size:clamp(15px,5cqw,var(--ome-fs-lg))}
-.hold-note{margin:var(--ome-sp-2) 0 0;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.hold-note .badge{margin-right:var(--ome-sp-2)}
-.hold-head{display:flex;gap:var(--ome-sp-2);margin-top:var(--ome-sp-4);padding-bottom:var(--ome-sp-1);border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.hold-head span:first-child{flex:1}
-.hold-head span:not(:first-child),.px-col{width:5.6rem;text-align:right}
-.hold-head span:last-child,.pl-col{width:6.8rem;text-align:right}
-.list-row.stock-row{width:100%;border:0;gap:var(--ome-sp-2);background:none;font:inherit;color:inherit;text-align:left}
+.hold-k,.hold-sum .strip-cell .k,#heldStrip .k{font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
+.hold-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--ome-sp-3)}
+.hold-sum{display:flex;gap:var(--ome-sp-6);margin-top:var(--ome-sp-2)}
+.hold-sum .strip-cell{padding:0;gap:0;background:none;border:0}
+.hold-sum .s:empty{display:none}
+.hold-sum .strip-cell .v,#heldStrip .v{font-size:var(--ome-fs-base)}
+#pfBox .title,#pfBox .amt{font-weight:400}
+.held-act{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);justify-content:space-between}
+#pfBox{flex:1 0 100%}
+#pfBox.one{flex:none;order:1}
+#pfBox.one .pf-del{color:var(--ome-err-ink)}
+#holdNote .badge{margin-right:var(--ome-sp-2)}
+/* แถวหุ้น: ชื่อ | กราฟ 5 วัน | ตัวเลข 2 คอลัมน์กว้างคงที่ (ล่าสุด เปลี่ยน / กำไร %) — หัวกลุ่มใช้กริดเดียวกันจึงตรงแนวทุกแถว */
+.stock-row,.stock-group{display:flex;align-items:center;gap:var(--ome-sp-3);font-variant-numeric:tabular-nums}
+.list-row.stock-row{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:left}
+.stock-group{padding:var(--ome-sp-3) 0 var(--ome-sp-1);border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 .stock-row + .stock-row{box-shadow:0 -1px 0 var(--ome-border)}
+.stock-row .grow,.stock-group .grow{flex:1;min-width:0}
 .stock-row .title,.stock-row .meta{display:block}
-.stock-row .col{flex:none;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stock-row .col small{display:block;font-size:var(--ome-fs-xs);font-weight:600}
-.stock-row .col small:not(.up):not(.dn){color:var(--ome-text-2);font-weight:400}
+.stock-row .title{overflow-wrap:anywhere}
+.stock-row .spark,.stock-group .sp{flex:none;width:48px;text-align:center}
+.stock-row .spark{height:22px}
+.nums{flex:none;display:grid;grid-template-columns:5.2rem 4rem;gap:0 var(--ome-sp-1);text-align:right;white-space:nowrap;font-size:var(--ome-fs-xs);line-height:1.6}
+.stock-row .nums{color:var(--ome-text-2);align-items:baseline}
+.stock-row .nums .up{color:var(--ome-ok-ink)}.stock-row .nums .dn{color:var(--ome-err-ink)}
+.stock-row .nums b{font-size:var(--ome-fs-base);font-weight:600;color:var(--ome-text-1)}
+.stock-row .nums .wide{grid-column:1/-1}
+@media(min-width:701px){.stock-row .spark,.stock-group .sp{width:180px}.stock-row .spark{height:28px}}
+@media(max-width:374px){.stock-row .spark,.stock-group .sp{display:none}}
 .hold-foot{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);justify-content:space-between;margin-top:var(--ome-sp-2)}
 .hold-foot #journalLink{margin-left:auto}
 .find-row{display:flex;gap:var(--ome-sp-2)}
@@ -64,10 +78,10 @@
 #verdictChip{align-self:flex-start;max-width:100%;height:auto;min-height:40px;white-space:normal;text-align:left}
 .pxblock{text-align:right;margin-left:auto}
 .pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pxblock .delta{font-size:var(--ome-fs-base);font-weight:700;font-variant-numeric:tabular-nums}
+.pxblock .delta{font-size:var(--ome-fs-sm);font-weight:400;font-variant-numeric:tabular-nums}
 .mini{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 .mini:empty,#viewStock .status:empty,#sellBox:empty,#heldStrip .s:empty{display:none}
-.rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px var(--ome-sp-2);font-size:var(--ome-fs-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px var(--ome-sp-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
 .rng[hidden]{display:none}
 .rng-bar{position:relative;height:6px;border-radius:3px;background:var(--ome-surface-2);border:1px solid var(--ome-border)}
 .rng-bar i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ome-accent);border:2px solid var(--ome-surface-1)}
@@ -122,7 +136,6 @@
 .sell-levels .reason{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px;line-height:1.4}
 .company-card{font-size:var(--ome-fs-sm);line-height:1.6}
 .company-card .cname{font-weight:700}
-.company-card .csector{margin-left:6px}
 .company-card .creminders{margin:6px 0 0 16px;padding:0;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 
 /* ข่าว */
@@ -131,7 +144,7 @@
 .news-list li{padding:10px 0;border-top:1px solid var(--ome-border)}
 .news-list li:first-child{border-top:0;padding-top:0}
 .news-list a{display:block}
-.news-list a{color:var(--ome-text-1);font-size:var(--ome-fs-base);font-weight:600;line-height:1.5}
+.news-list a{color:var(--ome-text-1);font-size:var(--ome-fs-base);font-weight:400;line-height:1.5}
 .news-date{font-size:var(--ome-fs-xs)}
 .s50wrap{max-height:520px;overflow-y:auto;border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg)}
 .s50wrap .table{border:0}
@@ -180,7 +193,7 @@
       <div id="holdBody"></div>
       <div class="hold-foot">
         <button class="btn ghost sm" id="holdAll" type="button" hidden></button>
-        <a class="btn ghost sm" id="journalLink" href="invest-trade-journal.html#th" data-i18n="journalBtn">สมุดเทรด →</a>
+        <a class="btn ghost sm" id="journalLink" href="invest-trade-journal.html#th" data-i18n="journalBtn">สมุดเทรด</a>
       </div>
     </section>
 
@@ -255,8 +268,7 @@
       <h2 data-i18n="heldHead">ที่ถืออยู่</h2>
       <div class="stack">
         <div class="strip four" id="heldStrip"></div>
-        <div id="pfBox"></div>
-        <div><button class="btn sm pf-sell" id="sellCheckBtn" type="button" data-i18n="pfSellBtn">ควรขาย?</button></div>
+        <div class="held-act"><div id="pfBox"></div><button class="btn sm pf-sell" id="sellCheckBtn" type="button" data-i18n="pfSellBtn">ควรขาย?</button></div>
         <div id="sellBox"></div>
       </div>
     </section>
@@ -295,7 +307,7 @@
     </section>
 
     <section class="card" id="stockNewsCard" style="display:none">
-      <div class="card-head"><h2 id="stockNewsTitle" data-i18n="stockNewsDefault">ข่าวหุ้น</h2><span class="mini" id="newsAsOf"></span></div>
+      <div class="card-head"><h2 id="stockNewsTitle" data-i18n="stockNewsDefault">ข่าว</h2><span class="mini" id="newsAsOf"></span></div>
       <div class="stack">
         <div id="stockNewsBlock" class="news-block" aria-live="polite"></div>
         <div class="row">
@@ -314,7 +326,7 @@
     <section class="card" id="aiSumCard" style="display:none">
       <h2 data-i18n="aiSumTitle">สรุปหุ้นด้วย AI</h2>
       <div class="stack">
-        <div><button class="btn primary sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button></div>
+        <div><button class="btn sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button></div>
         <div class="status" id="aiSumStatus"></div>
         <div class="callout" id="aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div>
       </div>

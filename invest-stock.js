@@ -283,6 +283,10 @@
   };
   var DICT = {
  "th": {
+  "col5d": "5 วัน",
+  "colChg": "เปลี่ยน",
+  "colPricePl": "ล่าสุด/กำไร",
+  "colChgPl": "เปลี่ยน/%",
   "updatedAgo": "อัปเดต {age}",
   "pfAddShort": "เข้าพอร์ต",
   "newsSaved": "ข่าวที่บันทึกไว้ {age}",
@@ -386,16 +390,14 @@
   "pfCostLabel": "ราคาต้นทุน/หุ้น",
   "pfAddBtn": "เพิ่มเข้าพอร์ต",
   "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
-  "pfThSym": "หุ้น",
   "pfThPl": "กำไร/ขาดทุน",
   "pfSellBtn": "ควรขาย?",
   "pfDelTitle": "ลบ",
-  "stockNewsDefault": "ข่าวหุ้น",
-  "stockNewsWithSym": "ข่าวหุ้น {sym}",
+  "stockNewsDefault": "ข่าว",
   "oppdayLinkText": "Opportunity Day",
   "liveReal": "สด / Real-time",
-  "liveFallback": "สำรอง / Historical",
-  "liveNoConn": "แหล่งข้อมูลสดยังเชื่อมต่อไม่ได้ · ใช้ราคาย้อนหลังเป็น fallback",
+  "liveFallback": "สำรอง",
+  "liveNoConn": "ใช้ราคาย้อนหลัง",
   "liveYahooMeta": "ใช้ Yahoo สำหรับกราฟย้อนหลัง",
   "liveModePrefix": "โหมดข้อมูล: ",
   "updatedAt": "อัปเดต ",
@@ -567,10 +569,14 @@
   "tabUs": "หุ้นต่างประเทศ",
   "tabScan": "สแกนเนอร์",
   "tabPaper": "พอร์ตจำลอง",
-  "journalBtn": "สมุดเทรด →",
+  "journalBtn": "สมุดเทรด",
   "defaultSector_us": "หุ้นต่างประเทศ"
  },
  "en": {
+  "col5d": "5 days",
+  "colChg": "Change",
+  "colPricePl": "Last · P/L",
+  "colChgPl": "Chg · %",
   "updatedAgo": "Updated {age}",
   "pfAddShort": "Portfolio",
   "newsSaved": "Saved {age}",
@@ -683,16 +689,14 @@
   "pfCostLabel": "Cost/share",
   "pfAddBtn": "Add to Portfolio",
   "pfEmptyDefault": "No holdings yet",
-  "pfThSym": "Stock",
   "pfThPl": "P/L",
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
-  "stockNewsDefault": "Stock News",
-  "stockNewsWithSym": "{sym} News",
+  "stockNewsDefault": "News",
   "oppdayLinkText": "Opportunity Day",
   "liveReal": "Live / Real-time",
-  "liveFallback": "Fallback / Historical",
-  "liveNoConn": "Live data source not reachable yet · using historical price as fallback",
+  "liveFallback": "Fallback",
+  "liveNoConn": "Using historical prices",
   "liveYahooMeta": "Using Yahoo for historical charts",
   "liveModePrefix": "Data mode: ",
   "updatedAt": "updated ",
@@ -890,7 +894,7 @@
   "tabUs": "Global stocks",
   "tabScan": "Scanner",
   "tabPaper": "Paper portfolio",
-  "journalBtn": "Trade journal →",
+  "journalBtn": "Trade journal",
   "defaultSector_us": "Global stock"
  }
 };
@@ -1189,7 +1193,7 @@
   }
 
   /* ══ Live (Gateway/Twelve Data) — ตั้งค่าในกล่องเดียวของ InvestCore ══ */
-  var liveUIArgs = null; // label/meta เป็นข้อความหรือฟังก์ชัน (ฟังก์ชัน = แปลใหม่ตอนสลับภาษา)
+  var liveErr = '', liveUIArgs = null; // label/meta เป็นข้อความหรือฟังก์ชัน (ฟังก์ชัน = แปลใหม่ตอนสลับภาษา)
   function setLiveUI(kind, label, meta) {
     liveUIArgs = [kind, label, meta];
     $('marketLiveDot').className = 'market-live-dot ' + (kind === 'live' ? 'live' : kind === 'delay' ? 'delay' : '');
@@ -1198,21 +1202,21 @@
   function liveTime(q) { return q.timestamp ? new Date(q.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'; }
   function applyLiveQuote(sym, q) {
     if (view.sym !== sym || lastSource.kind !== 'real') return;
-    lastLive = q;
+    lastLive = q; liveErr = '';
     $('price').value = Number(q.price).toFixed(2);
     autofill('entry', q.price); renderPrice();
     setLiveUI('live', function () { return t('liveReal'); }, function () { return q.source + ' · ' + t('updatedAt') + liveTime(q); });
   }
   function startLive() {
-    IC.live.stop();
+    IC.live.stop(); liveErr = '';
     if (IC.live.cfg().provider === 'yahoo') { setLiveUI('', function () { return t('liveHistorical'); }, function () { return t('liveYahooMeta'); }); return; }
     if (!view.sym) return;
     var sym = view.sym;
     IC.live.start(sym, M.live, function (q) { applyLiveQuote(sym, q); }, function (err) {
       if (view.sym !== sym) return;
-      var reason = err && err.message;
+      liveErr = err && err.message || ''; // รายละเอียดเทคนิคอยู่ในกล่องตั้งค่า
       lastLive = null; if (lastSource.kind === 'real') renderPrice();
-      setLiveUI('delay', function () { return t('liveFallback'); }, function () { return reason ? (t('liveNoConn') + ' — ' + reason) : t('liveNoConn'); });
+      setLiveUI('delay', function () { return t('liveFallback'); }, function () { return t('liveNoConn'); });
     });
   }
 
@@ -1278,7 +1282,6 @@
     var sym = view.sym, q = M.newsQ(sym), box = $('stockNewsBlock');
     lastNewsItems = null;
     $('stockNewsCard').style.display = 'block';
-    $('stockNewsTitle').textContent = t('stockNewsWithSym', { sym: sym });
     $('oppdayLink').hidden = market !== 'th';
     $('newsMore').href = IC.newsSearchUrl(q);
     $('newsAsOf').textContent = ''; box.textContent = t('searchingNews', { sym: sym });
@@ -1343,7 +1346,7 @@
     if (!c) return '<div class="company-card"><div class="cname">' + t('noCompanyInfo') + '</div><div class="cbiz">' + t('companyInfoFallback', { url: companyInfoUrl(sym), sym: esc(sym) }) + '</div></div>';
     var cTh = T.th[sym];
     var factors = (IC.getLang() === 'en' ? T.fen[c.sector] : T.fth[cTh.sector]) || [];
-    var html = '<div class="company-card"><span class="cname">' + c.name + '</span><span class="badge accent csector">' + c.sector + '</span><div class="cbiz">' + c.business + '</div>';
+    var html = '<div class="company-card"><div class="cbiz">' + c.business + '</div>';
     if (factors.length) html += '<ul class="creminders">' + factors.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>';
     return html + '</div>';
   }
@@ -1428,13 +1431,32 @@
     return Calc.stockBook(data, Calc.collectPrices(IC.lsJson, data), Date.now());
   }
   var MAX_ROWS = 8, quoteFail = {}, refreshing = false;
-  function priceCol(price, ccy, mv, src) {
-    var sub = src === 'manual' ? '<small>' + esc(t('typedPrice')) + '</small>'
-      : mv ? (mv.fresh ? '<small class="' + dirCls(mv.chg) + '">' + pctS(mv.pct) + '</small>' : '<small>' + esc(dayText(mv.day)) + '</small>') : '<small>' + (price == null ? esc(t('noPrice')) : '—') + '</small>';
-    return '<span class="col px-col">' + (price == null ? '—' : IC.money(price, ccy, 2)) + sub + '</span>';
+  function span(txt, cls) { return '<span class="' + (cls || '') + '">' + esc(txt) + '</span>'; }
+  /* เส้น 5 วันจากราคาปิดในแคช (InvestCalc.closes5) — ไม่ครบ 2 จุด = ไม่มีเส้น */
+  function sparkHtml(yahoo) {
+    var c = Calc.closes5(IC.lsJson, yahoo); if (c.length < 2) return '';
+    var lo = Math.min.apply(null, c), hi = Math.max.apply(null, c);
+    return '<span class="spark" aria-hidden="true"><svg viewBox="0 0 48 22" preserveAspectRatio="none"><path class="spark-line" d="M' + c.map(function (v, i) {
+      return (1 + i * 46 / (c.length - 1)).toFixed(1) + ' ' + (hi > lo ? 20 - (v - lo) / (hi - lo) * 18 : 11).toFixed(1);
+    }).join('L') + '"/></svg></span>';
   }
-  function rowHtml(mkt, sym, meta, cols) {
-    return '<button type="button" class="list-row stock-row" data-mkt="' + mkt + '" data-sym="' + esc(sym) + '"><span class="grow"><span class="title">' + esc(sym) + '</span><span class="meta one">' + esc(meta) + '</span></span>' + cols + '</button>';
+  /* สกุลเงินบอกที่หัวกลุ่มครั้งเดียว ตัวเลขในแถวไม่มีสัญลักษณ์ */
+  function plain(n) { return n == null ? '—' : fmt(n); }
+  function signedPlain(n, ccy) { return signed(n, ccy).replace(/[฿$]/, ''); }
+  function moveSpan(price, mv, src) {
+    if (src === 'manual') return span(t('typedPrice'));
+    if (!mv) return span(price == null ? t('noPrice') : '—');
+    return mv.fresh ? span(pctS(mv.pct), dirCls(mv.chg)) : span(dayText(mv.day)); // ราคาเก่า = วันที่ ไม่ใช่ %
+  }
+  function rowHtml(r, meta, line2) {
+    return '<button type="button" class="list-row stock-row" data-mkt="' + r.mkt + '" data-sym="' + esc(r.sym) + '"><span class="grow"><span class="title">' + esc(r.sym) + '</span>' + (meta ? '<span class="meta one">' + esc(meta) + '</span>' : '') + '</span>' +
+      sparkHtml(r.yahoo) + '<span class="nums"><b>' + plain(r.price) + '</b>' + moveSpan(r.price, r.move, r.src) + (line2 || '') + '</span></button>';
+  }
+  function groupsHtml(rows, pl, toRow) {
+    return ['th', 'us'].map(function (m) {
+      var g = rows.filter(function (r) { return r.mkt === m; }); if (!g.length) return '';
+      return '<div class="stock-group"><span class="grow">' + esc(t(m === 'th' ? 'mktTh' : 'mktUs') + ' (' + MARKETS[m].cur + ')') + '</span><span class="sp">' + esc(t('col5d')) + '</span><span class="nums">' + span(t(pl ? 'colPricePl' : 'colPrice')) + span(t(pl ? 'colChgPl' : 'colChg')) + '</span></div>' + g.map(toRow).join('');
+    }).join('');
   }
   function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
   function moreBtn(btn, n, all) { btn.hidden = n <= MAX_ROWS; btn.textContent = all ? t('showLess') : t('showAll', { n: n }); btn.setAttribute('aria-expanded', String(!!all)); }
@@ -1445,25 +1467,23 @@
     /* ไม่มีอัตราแลกเปลี่ยนและถือแต่หุ้นต่างประเทศ = รวมเป็นดอลลาร์ (ไม่เดาอัตรา) */
     var usdOnly = !b.counted, us = b.markets.us, th = b.markets.th, ccy = usdOnly ? 'USD' : 'THB';
     var total = usdOnly ? us.value : b.total, pl = usdOnly ? us.pl : b.pl, plPct = usdOnly ? us.plPct : b.plPct, cells = '';
-    html += '<div class="hold-k">' + esc(t('totalValue')) + '</div><div class="hold-total" id="holdTotal">' + IC.money(total, ccy, 0) + '</div>';
-    if (b.day) cells += cell(b.day.when === 'today' ? t('dayToday') : b.day.when === 'mixed' ? t('dayMixed') : t('dayOn', { day: dayText(b.day.when) }), signed(b.day.pl, 'THB'), pctS(b.day.pct) + (b.day.n < b.rows.length ? ' · ' + esc(t('nOfM', { n: b.day.n, m: b.rows.length })) : ''), dirCls(b.day.pl));
+    if (b.day) cells += cell(b.day.when === 'today' ? t('dayToday') : b.day.when === 'mixed' ? t('dayMixed') : t('dayOn', { day: dayText(b.day.when) }), signed(b.day.pl, 'THB'), b.day.n < b.rows.length ? esc(t('nOfM', { n: b.day.n, m: b.rows.length })) : '', dirCls(b.day.pl));
     else cells += cell(t('dayToday'), '—');
-    cells += plPct == null || !b.rows.some(function (r) { return r.price != null; }) ? cell(t('plTotal'), '—') : cell(t('plTotal'), signed(pl, ccy), pctS(plPct), dirCls(pl));
-    if (th.n && us.n) cells += cell(t('tabTh'), IC.money(th.value, 'THB', 0), th.plPct == null ? '' : pctS(th.plPct)) + cell(t('tabUs'), IC.money(us.value, 'USD', 0), us.plPct == null ? '' : pctS(us.plPct));
-    html += '<div class="strip ' + (th.n && us.n ? 'four' : 'two') + ' hold-sum" id="holdSum">' + cells + '</div>';
+    cells += plPct == null || !b.rows.some(function (r) { return r.price != null; }) ? cell(t('plTotal'), '—') : cell(t('plTotal'), signed(pl, ccy), '', dirCls(pl));
 
     var failed = b.rows.filter(function (r) { return quoteFail[r.yahoo]; }), oldest = Math.min.apply(null, (failed.length ? failed : b.rows).map(function (r) { return r.priceTs || Infinity; })), notes = '';
     if (b.missingFx && !usdOnly) notes += '<span class="badge warn">' + esc(t('noFx')) + '</span>';
     if (refreshing) notes += esc(t('refreshing'));
     else if (failed.length) notes += '<span class="badge warn">' + esc(t('quotesFail', { n: failed.length })) + '</span>' + (isFinite(oldest) ? esc(t('savedPrice', { age: cacheAgeText(oldest) })) : '');
     else if (isFinite(oldest)) notes += esc(t('updatedAgo', { age: cacheAgeText(oldest) }));
-    html += '<p class="hold-note" id="holdNote" role="status">' + notes + '</p>';
+    html += '<div class="hold-top"><span class="hold-k">' + esc(t('totalValue')) + '</span><span class="hold-k" id="holdNote" role="status">' + notes + '</span></div><div class="hold-total" id="holdTotal">' + IC.money(total, ccy, 0) + '</div>' +
+      (th.n && us.n ? '<div class="hold-k" id="holdMarkets">' + esc(t('mktTh') + ' ' + IC.money(th.value, 'THB', 0) + ' · ' + t('mktUs') + ' ' + IC.money(us.value, 'USD', us.value < 1000 ? 2 : 0)) + '</div>' : '') +
+      '<div class="hold-sum" id="holdSum">' + cells + '</div>';
 
     var rows = ui.stockAll ? b.rows : b.rows.slice(0, MAX_ROWS);
-    html += '<div class="hold-head" aria-hidden="true"><span>' + esc(t('pfThSym')) + '</span><span>' + esc(t('colPrice')) + '</span><span>' + esc(t('pfThPl')) + '</span></div><div class="list plain" id="holdRows">' + rows.map(function (r) {
-      return rowHtml(r.mkt, r.sym, t('nShares', { n: qtyText(r.qty) }), priceCol(r.price, r.ccy, r.move, r.src) +
-        '<span class="col pl-col ' + (r.pl == null ? '' : dirCls(r.pl)) + '">' + (r.pl == null ? '—<small>' + esc(r.avg == null ? t('noCost') : '') + '</small>' : signed(r.pl, r.ccy) + '<small class="' + dirCls(r.pl) + '">' + pctS(r.plPct, 1) + '</small>') + '</span>');
-    }).join('') + '</div>';
+    html += '<div class="list plain" id="holdRows">' + groupsHtml(rows, true, function (r) {
+      return rowHtml(r, '', r.pl == null ? (r.avg == null ? span(t('noCost'), 'wide') : '') : span(signedPlain(r.pl, r.ccy), dirCls(r.pl)) + span(pctS(r.plPct, 1), dirCls(r.pl)));
+    }) + '</div>';
     box.innerHTML = html;
     moreBtn($('holdAll'), b.rows.length, ui.stockAll);
   }
@@ -1490,10 +1510,11 @@
   function renderWatch() {
     var list = watchRows(), all = IC.ui.get().stockWatchAll, now = Date.now();
     $('watchBox').hidden = !list.length;
-    $('watchList').innerHTML = (all ? list : list.slice(0, MAX_ROWS)).map(function (w) {
+    $('watchList').innerHTML = groupsHtml(all ? list : list.slice(0, MAX_ROWS), false, function (w) {
       var q = Calc.cachedQuote(IC.lsJson, w.yahoo), c = companyIn(w.mkt, w.sym);
-      return rowHtml(w.mkt, w.sym, c ? c.name : t(w.mkt === 'th' ? 'tabTh' : 'tabUs'), priceCol(q ? q.price : null, w.ccy, Calc.dayMove(w.yahoo, q, now), ''));
-    }).join('');
+      w.price = q ? q.price : null; w.move = Calc.dayMove(w.yahoo, q, now);
+      return rowHtml(w, c ? c.name : '');
+    });
     moreBtn($('watchAll'), list.length, all);
   }
   function renderHome() {
@@ -1530,7 +1551,10 @@
     $('heldStrip').innerHTML = cell(t('pfSharesLabel'), qtyText(r.qty)) + cell(t('avgCost'), r.avg == null ? '—' : IC.money(r.avg, r.ccy, 2)) +
       cell(t('heldValue'), IC.money(r.value, r.ccy, r.ccy === 'USD' && r.value < 1000 ? 2 : 0), fxSpan(r.value)) +
       (r.pl == null ? cell(t('pfThPl'), '—', esc(r.avg == null ? t('noCost') : t('noPrice'))) : cell(t('pfThPl'), signed(r.pl, r.ccy), pctS(r.plPct) + fxSpan(r.pl), dirCls(r.pl)));
-    $('pfBox').innerHTML = '<div class="list plain">' + lotsOf(view.sym).map(function (h) {
+    var lots = lotsOf(view.sym);
+    $('pfBox').classList.toggle('one', lots.length === 1);
+    /* ล็อตเดียว = ตัวเลขซ้ำกับสรุปข้างบน เหลือแค่ปุ่มลบ */
+    $('pfBox').innerHTML = lots.length === 1 ? '<div data-ts="' + esc(lots[0].ts) + '"><button class="btn ghost sm pf-del" type="button">' + esc(t('pfDelTitle')) + '</button></div>' : '<div class="list plain">' + lots.map(function (h) {
       var n = num(h.shares), c = num(h.cost), pl = r.price != null && c > 0 ? (r.price - c) * n : null;
       return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div></div>' +
         '<div class="end"><span class="amt pf-pl ' + (pl == null ? '' : dirCls(pl)) + '">' + (pl == null ? '—' : signed(pl, r.ccy)) + '</span><button class="btn ghost icon pf-del" type="button" aria-label="' + esc(t('pfDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div></div>';
@@ -1708,7 +1732,7 @@
     $('backBtn').addEventListener('click', goBack);
     $('watchBtn').addEventListener('click', toggleWatch);
     $('marketRefresh').addEventListener('click', function () { loadStock({ force: true }); showStockNews(true); });
-    $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive); });
+    $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive, liveErr); });
     $('verdictChip').addEventListener('click', function () { var open = $('verdictChip').getAttribute('aria-expanded') !== 'true'; $('verdictChip').setAttribute('aria-expanded', String(open)); $('whyBox').hidden = !open; });
     $('pfBox').addEventListener('click', function (e) { var b = e.target.closest('.pf-del'); if (b) deleteLot(Number(b.closest('[data-ts]').dataset.ts)); });
     $('sellCheckBtn').addEventListener('click', doSellCheck);

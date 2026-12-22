@@ -360,7 +360,7 @@
     return true;
   }
   /* กล่องตั้งค่าเดียวใช้ทุกหน้าที่มีราคาสด — <dialog class="dialog"> สร้างครั้งแรกที่เปิด · onSaved() หลังบันทึก */
-  function liveOpenSettings(onSaved) {
+  function liveOpenSettings(onSaved, note) {
     if (typeof HTMLDialogElement === 'undefined') return;
     if (!liveDlg) {
       var dlg = document.createElement('dialog');
@@ -399,7 +399,7 @@
     var c = liveCfg();
     d.querySelector('#ilProvider').value = c.provider; d.querySelector('#ilGateway').value = c.gateway || '';
     d.querySelector('#ilKey').value = ''; d.querySelector('#ilEvery').value = String(c.interval || 5);
-    d.querySelector('#ilStatus').textContent = '';
+    d.querySelector('#ilStatus').textContent = note || '';
     d._onSaved = onSaved || null;
     if (!d.open) d.showModal();
   }

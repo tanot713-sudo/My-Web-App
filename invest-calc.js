@@ -964,6 +964,12 @@
     if (!best) return null;
     return { price: best.price, ts: best.ts, src: 'market', prev: best.prev > 0 ? +best.prev : null, day: best.day };
   }
+  /* ราคาปิด 5 วันล่าสุดที่มีในแคช (เส้นเล็กในแถวหุ้น ช่วงเท่ากันทุกแถว) — จากแคชตัวที่ใหม่กว่า ไม่มี = [] */
+  function closes5(read, sym) {
+    var q = read(quoteKey(sym)), s = read(seriesKey(sym)), a = q && q.spark, b = s && s.c;
+    var use = b && b.length && (!(a && a.length) || +s.ts > +q.ts) ? b : a;
+    return (Array.isArray(use) ? use : []).filter(function (v) { return typeof v === 'number' && isFinite(v); }).slice(-5);
+  }
   /* เปลี่ยนแปลงของวันซื้อขายล่าสุดต่อหุ้น · fresh = ราคานี้คือรอบล่าสุดที่รู้ (ของวันนี้ / เพิ่งดึงมา / ยังไม่มีการซื้อขายหลังจากดึง) */
   var FRESH_MS = 20 * 60000;
   function dayMove(sym, q, now) {
@@ -1157,7 +1163,7 @@
     JOURNAL_KEYS: JOURNAL_KEYS, journalRows: journalRows, journalStats: journalStats,
     thaiDate: thaiDate, CLASS_LABELS: CLASS_LABELS, classLabel: classLabel, rowLabel: rowLabel, CLASSES: CLASSES, GRAM_PER_BAHT: GRAM_PER_BAHT, STALE_MS: STALE_MS,
     seriesKey: seriesKey, quoteKey: quoteKey, FX_KEY: FX_KEY, GOLD_TH_KEY: GOLD_TH_KEY, NAV_KEY: NAV_KEY,
-    usDst: usDst, exDay: exDay, marketOpen: marketOpen, tradedSince: tradedSince, cachedQuote: cachedQuote, dayMove: dayMove, stockBook: stockBook, stockWatch: stockWatch,
+    usDst: usDst, exDay: exDay, marketOpen: marketOpen, tradedSince: tradedSince, cachedQuote: cachedQuote, closes5: closes5, dayMove: dayMove, stockBook: stockBook, stockWatch: stockWatch,
     collectPrices: collectPrices, netWorth: netWorth, snapshotRow: snapshotRow, shouldWriteSnapshot: shouldWriteSnapshot
   };
 });
