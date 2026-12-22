@@ -27,4 +27,5 @@ Pages that are PWA-installable also register `sw.js` (see below) via `shell.js`.
 - **ของที่ลอย/ติดขอบล่างชิ้นใหม่ต้องยกหนีแถบ**: มี `env(safe-area-inset-bottom)` อยู่แล้ว → บวก `var(--ome-tb-h,0px)` · ไม่มี → ใช้ `var(--ome-tb-space,0px)` (รวม safe-area). สองตัวนี้เป็น 0 เมื่อแถบไม่แสดง · `--ome-tb-pad` = ที่เว้นท้ายหน้า คงที่แม้แถบซ่อนชั่วคราว
 - หน้า `data-layout="app"`: แถบล่าง (48px, จอเตี้ย 45px) **แทนแถบบน** พื้นที่ทำงานจึงไม่เล็กลง — ค้นหา/ธีม/ตั้งค่าย้ายไปหัวลิ้นชัก · `body` สูง `100dvh - --ome-tb-space`
 - ซ่อนเมื่อ: `ome-kb` (แป้นพิมพ์ จาก `visualViewport`), `cra-kb`, `cra-max` (เต็มจอของ craft บน iPhone), `lr-on` (อ่านแบบหนังสือของห้องเรียนกฎหมาย), `:has(:fullscreen)`, พิมพ์ — โหมดเต็มจอแบบใหม่ที่ไม่ใช้ Fullscreen API ต้องเพิ่มคลาสของตัวเองในรายการนี้ · เลื่อนหน้าลง = `.off` (transform อย่างเดียว หน้าไม่ขยับ) เฉพาะการเลื่อนของตัวหน้า ไม่นับกล่องที่เลื่อนข้างใน
+- `<body data-no-tabbar>` = ไม่มีแถบเลย (เกมเต็มจอ `rpg.html` — แถบทับปุ่มขวดยา/กลิ้ง) · หน้าแบบนี้ต้องอยู่ใน `NO_NAV` (`tests/helpers.js`) และมีทางออกของตัวเอง
 - เทสต์: `tests/bottom-nav.spec.js`

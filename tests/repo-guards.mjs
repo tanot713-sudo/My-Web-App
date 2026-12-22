@@ -319,6 +319,7 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   const ALLOW = [
     [/\.sl-stage\b/, 'โหมดนำเสนอเต็มจอ: ภาพสไลด์ 16:9 กลางจอ ไม่มีปุ่ม/ข้อความชิดขอบ'],
     [/html\[data-bg\]::(before|after)/, 'ภาพ/scrim พื้นหลังตกแต่ง ไม่มีเนื้อหา'],
+    [/^\s*\.launch\s*$/, 'games.html: ภาพปกขยายเต็มจอ 0.56 วิ ตอนกดเข้าเกม ไม่มีปุ่ม/ข้อความ (pointer-events:none) ตำแหน่งมาจาก transform'],
     [/#presentationOverlay|\.lg-modal-ov|\.dashboard-project-detail|\.dashboard-project-backdrop/, 'โอเวอร์เลย์เต็มจอ (inset:0) เนื้อหาอยู่ในกล่องกลางที่มี padding/ขอบของมันเอง'],
   ];
   const sources = tracked.filter((f) => /^[^/]+\.(html|css|js)$/.test(f) && !/\.(compiled|min)\.js$/.test(f) && f !== 'sw.js');

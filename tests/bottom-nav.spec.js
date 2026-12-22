@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { menuPages, prepare, ROOT } = require('./helpers');
+const { NO_NAV, menuPages, prepare, ROOT } = require('./helpers');
 
 const PHONE = { width: 390, height: 844 }, PHONE_L = { width: 844, height: 390 }, PAD = { width: 820, height: 1180 }, PAD_L = { width: 1180, height: 820 };
 const KEY = 'tanot:nav:tabs';
@@ -292,7 +292,17 @@ test.describe('หน้า app', () => {
 });
 
 test.describe('ไม่ทับกัน — ทุกหน้าในเมนู', () => {
-  for (const p of menuPages()) {
+  for (const p of Object.keys(NO_NAV)) {
+    test(p + ' (เกมเต็มจอ): ไม่มีแถบ', async ({ browser }) => {
+      const { ctx, page } = await touch(browser, PHONE_L);
+      await page.goto('/' + p);
+      await expect(page.locator(NO_NAV[p].back)).toBeVisible();
+      await expect(bar(page)).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.classList.contains('ome-tb'))).toBe(false);
+      await ctx.close();
+    });
+  }
+  for (const p of menuPages().filter((x) => !NO_NAV[x])) {
     test(p, async ({ browser }) => {
       for (const vp of [PHONE, PHONE_L, PAD]) {
         const { ctx, page } = await touch(browser, vp);

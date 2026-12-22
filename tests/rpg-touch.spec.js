@@ -92,6 +92,7 @@ test('ปุ่มไม่ทับกันและใหญ่พอ (844×3
     const boxes = await page.locator('#rpg-touch button:visible').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.id, x: r.x, y: r.y, w: r.width, h: r.height }; }));
     for (const a of boxes) {
       expect(Math.min(a.w, a.h), a.id).toBeGreaterThanOrEqual(44);
+      expect(await page.evaluate(({ id, x, y }) => document.getElementById(id).contains(document.elementFromPoint(x, y)), { id: a.id, x: a.x + a.w / 2, y: a.y + a.h / 2 }), a.id + ' ไม่มีอะไรทับ (เช่นแถบเมนูล่างของเว็บ)').toBe(true);
       expect(a.x >= 0 && a.y >= 0 && a.x + a.w <= size.width && a.y + a.h <= size.height, a.id + ' อยู่ในจอ').toBeTruthy();
       for (const b of boxes) {
         if (a.id >= b.id) continue;

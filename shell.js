@@ -33,7 +33,7 @@
 
   /* ── แถบเมนูล่างใช้กับเครื่องที่นิ้วเป็นตัวชี้หลัก (iPhone/iPad) ไม่ใช่คอมที่ใช้เมาส์ (รวมโน้ตบุ๊กจอสัมผัส) — ตั้งคลาสก่อนหน้าวาดเสร็จ กันหน้ากระตุก ── */
   var touchMq = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
-  function touchFirst() { return !!(touchMq && touchMq.matches); }
+  function touchFirst() { return !!(touchMq && touchMq.matches) && !document.body.hasAttribute('data-no-tabbar'); } // เกมเต็มจอ (rpg.html) ไม่มีแถบ — จะทับปุ่มในเกม
   if (!isEmbedded() && touchFirst()) document.documentElement.classList.add('ome-tb');
 
   /* ── วิดเจ็ตแชท AI ลอย (ปุ่ม 💬 มุมขวาล่างทุกหน้า) — เดิมเป็นหน้าแยก ai-chat.html ย้ายมาเป็นวิดเจ็ต
@@ -715,6 +715,7 @@
     business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
     'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
     cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
+    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'],
     settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
