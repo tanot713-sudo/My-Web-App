@@ -416,6 +416,30 @@ test.describe('โปรแกรมเอกสาร (WordCraft ตัวจ�
     expect((await run('view.zoom')).zoom).toBeGreaterThan(0.6);
     expect((await run('document.text')).text).toBe(text);
 
+    // แท็บตาราง 2 แท็บมีแถบปุ่มแถวเดียวของตัวเอง — ไม่กางริบบอนเต็มทับครึ่งจอเหมือนแท็บที่ไม่มีแถบ
+    // (วัดที่ขอบซ้ายนอกกระดาษเหนือแถบ: ไม่มีเคอร์เซอร์กะพริบ · ริบบอนเต็ม/แถบสูงเกินจะทับตรงนั้น)
+    await tap(330, 305); // ปิดกล่องซูมที่ view.zoom (ไม่ใส่ค่า) เปิดค้างไว้
+    await run('insert.table', { rows: 3, cols: 3 });
+    await page.waitForTimeout(1200);
+    const edge = () => page.screenshot({ clip: { x: 0, y: 540, width: 10, height: 108 } });
+    const home = await edge();
+    for (const tab of ['Table Design', 'Table Layout']) {
+      await run('ui.tab', { tab });
+      await page.waitForTimeout(900);
+      expect((await edge()).equals(home), tab).toBe(true);
+    }
+    // ปุ่มแรกของเค้าโครงตาราง = เมนูเลือก → เลือกตาราง
+    await tap(26, 674);
+    await tap(60, 630); // เลือกตาราง
+    const all = await run('document.selection');
+    expect(all.anchor).not.toEqual(all.focus);
+    await run('ui.tab', { tab: 'Table Design' });
+    await page.waitForTimeout(600);
+    await tap(26, 674); // เมนูกริดสไตล์ตารางเปิดเหนือแถบ (ทับขอบซ้าย)
+    expect((await edge()).equals(home)).toBe(false);
+    await tap(26, 674);
+    await run('ui.tab', { tab: 'Home' });
+
     await page.locator('#craFull').tap();
     await expect(page.locator('.ome-nav')).toBeHidden();
     await expect(page.locator('#craFull')).toHaveAttribute('aria-pressed', 'true');
