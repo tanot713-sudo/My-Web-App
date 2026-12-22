@@ -180,22 +180,21 @@
     });
   }
 
-  /* quote ย่อ 5 วัน — แคช {ts, price, prev, spark} ที่ quoteKey() · ตลาดปิดแน่ๆ + มีแคช = ไม่ยิงซ้ำ (force ข้าม) */
+  /* quote ย่อ 5 วัน — แคช {ts, price, prev, spark, mt?} ที่ quoteKey() · ตลาดปิดแน่ๆ + มีแคช = ไม่ยิงซ้ำ (force ข้าม) */
   function marketLikelyOpen(sym) {
     if (/-USD$/.test(sym) || /=F$/.test(sym) || /=X$/.test(sym) || sym === 'DX-Y.NYB') return true;
-    var now = new Date(), day = now.getDay();
-    if (day === 0 || day === 6) return false;
-    if (/\.BK$/.test(sym) || /^\^SET/.test(sym)) { var h = (now.getUTCHours() + 7) % 24; return h >= 9 && h < 17; }
-    return true;
+    return Calc.marketOpen(/^\^SET/.test(sym) ? 'SET.BK' : sym, Date.now());
   }
+  /* แคชที่เก็บระหว่างตลาดเปิดแล้วตลาดปิดไปแล้ว = ยังไม่ใช่ราคาปิด ต้องดึงอีกครั้ง */
+  function settled(sym, ts) { return !marketLikelyOpen(sym) && !Calc.tradedSince(/^\^SET/.test(sym) ? 'SET.BK' : sym, ts, Date.now()); }
   function quote(sym, opts) {
     opts = opts || {};
     var o = lsJson(quoteKey(sym)), cached = (o && isFinite(o.price)) ? o : null;
     var maxAge = opts.maxAge != null ? opts.maxAge : 3600000;
-    if (cached && !opts.force && (Date.now() - cached.ts < maxAge || !marketLikelyOpen(sym))) return Promise.resolve({ price: cached.price, prev: cached.prev, spark: cached.spark || [], ts: cached.ts, stale: false });
+    if (cached && !opts.force && (Date.now() - cached.ts < maxAge || settled(sym, cached.ts))) return Promise.resolve({ price: cached.price, prev: cached.prev, spark: cached.spark || [], ts: cached.ts, stale: false });
     return dedupe('q:' + sym, function () {
       return fetchParsed(YAHOO + encodeURIComponent(sym) + '?range=5d&interval=1d', Calc.parseQuoteLite, { timeout: 7000 }).then(function (q) {
-        var rec = { ts: Date.now(), price: q.price, prev: q.prev, spark: q.spark };
+        var rec = { ts: Date.now(), price: q.price, prev: q.prev, spark: q.spark, mt: q.mt }; // mt = เวลาซื้อขายล่าสุดของตลาด
         lsSet(quoteKey(sym), rec);
         return { price: q.price, prev: q.prev, spark: q.spark, ts: rec.ts, stale: false };
       }, function (e) {
@@ -421,15 +420,18 @@
 
   /* ═══ UI กลาง ═══ */
   /* tabs — กติกาหัวข้อ 2: hash → แท็บที่จำไว้ใน ui.tabs[page] → ค่าเริ่ม · สลับด้วย history.replaceState (ไม่เพิ่มประวัติ back) + ฟัง hashchange
-     โหลดแท็บครั้งแรกที่เปิดเท่านั้น (onShow(key, first)) — แท็บที่ไม่ได้เปิดไม่ยิงเน็ต · tabs: [{key, label}] หรือ labelKey+t */
+     โหลดแท็บครั้งแรกที่เปิดเท่านั้น (onShow(key, first)) — แท็บที่ไม่ได้เปิดไม่ยิงเน็ต · tabs: [{key, label}] หรือ labelKey+t
+     also: ['us'] = hash อื่นที่ใช้แท็บปุ่มเดียวกัน (หน้าหุ้น: #th/#us อยู่ใต้ "หุ้นของฉัน") — onShow ได้ key จริง */
   function tabs(o) {
-    var el = o.el, keys = o.tabs.map(function (x) { return x.key; }), shown = {}, cur = null;
+    var el = o.el, owner = {}, shown = {}, cur = null;
+    o.tabs.forEach(function (x) { owner[x.key] = x.key; (x.also || []).forEach(function (k) { owner[k] = x.key; }); });
+    var keys = Object.keys(owner);
     el.className = (el.className ? el.className + ' ' : '') + 'tabs';
     el.setAttribute('role', 'tablist');
     function labelOf(x) { return x.labelKey && o.t ? o.t(x.labelKey) : x.label; }
     function render() {
       el.innerHTML = o.tabs.map(function (x) {
-        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="' + (x.key === cur) + '">' + esc(labelOf(x)) + '</button>';
+        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="' + (x.key === owner[cur]) + '">' + esc(labelOf(x)) + '</button>';
       }).join('');
     }
     function pick() {
@@ -447,13 +449,13 @@
         var h = '#' + key;
         if (location.hash !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { location.hash = h; } }
       }
-      [].forEach.call(el.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === key ? 'true' : 'false'); });
+      [].forEach.call(el.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === owner[key] ? 'true' : 'false'); });
       if (o.onShow) o.onShow(key, first);
     }
     render();
     el.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.tab'); if (!b) return;
-      show(b.getAttribute('data-tab'), false);
+      var k = b.getAttribute('data-tab'); show(owner[cur] === k ? cur : k, false);
     });
     window.addEventListener('hashchange', function () {
       var h = (location.hash || '').replace(/^#/, '');

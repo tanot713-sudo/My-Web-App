@@ -215,8 +215,18 @@
     if (!meta || !isFinite(meta.regularMarketPrice)) throw new Error('no meta');
     var q = res.indicators && res.indicators.quote && res.indicators.quote[0], spark = [];
     if (q && q.close) { for (var i = 0; i < q.close.length; i++) if (q.close[i] != null && isFinite(q.close[i])) spark.push(q.close[i]); }
-    var prev = isFinite(meta.previousClose) ? meta.previousClose : (isFinite(meta.chartPreviousClose) ? meta.chartPreviousClose : NaN);
-    return { price: meta.regularMarketPrice, prev: prev, prevClose: prev, spark: spark };
+    /* ปิดก่อนหน้า: meta.previousClose → แท่งก่อนแท่งของวันซื้อขายล่าสุด → chartPreviousClose (range=5d คือราคาก่อนช่วง 5 วัน ไม่ใช่เมื่อวาน — ใช้เมื่อไม่มีแท่งเท่านั้น) */
+    var mt = isFinite(meta.regularMarketTime) && meta.regularMarketTime > 0 ? meta.regularMarketTime * 1000 : undefined, prev = NaN;
+    if (isFinite(meta.previousClose)) prev = meta.previousClose;
+    else if (spark.length) {
+      var lastTs = null, k;
+      for (k = q.close.length - 1; k >= 0 && lastTs == null; k--) if (q.close[k] != null && isFinite(q.close[k])) lastTs = res.timestamp && res.timestamp[k] ? res.timestamp[k] * 1000 : NaN;
+      var barOlder = mt && isFinite(lastTs) && new Date(lastTs).toISOString().slice(0, 10) < new Date(mt).toISOString().slice(0, 10);
+      if (barOlder) prev = spark[spark.length - 1]; // แท่งของวันนี้ยังว่าง → แท่งสุดท้ายที่มีคือเมื่อวาน
+      else if (spark.length > 1) prev = spark[spark.length - 2];
+    }
+    if (!isFinite(prev) && isFinite(meta.chartPreviousClose)) prev = meta.chartPreviousClose;
+    return { price: meta.regularMarketPrice, prev: prev, prevClose: prev, spark: spark, mt: mt };
   }
   /* อัตราแลกเปลี่ยน (THB=X) — meta ก่อน ไม่มีใช้ close ล่าสุด */
   function parseFxRate(j) {
@@ -918,15 +928,56 @@
     var seen = {};
     return out.filter(function (s) { if (seen[s]) return false; seen[s] = 1; return true; });
   }
+  /* ═══ เวลาซื้อขายของตลาด (ไม่รู้วันหยุดตลาด — ใช้ตัดสินว่า "ราคาในแคชเป็นของรอบล่าสุดหรือยัง" เท่านั้น ห้ามเอาไปขึ้นป้ายว่าเปิด/ปิด)
+     .BK = เวลาไทย 10:00–17:00 · อื่นๆ = นิวยอร์ก 9:30–17:00 (เผื่อราคาหน่วง) จันทร์–ศุกร์ */
+  function usDst(ms) { // อาทิตย์ที่ 2 ของ มี.ค. 07:00Z → อาทิตย์แรกของ พ.ย. 06:00Z
+    var y = new Date(ms).getUTCFullYear();
+    var mar = 14 - new Date(Date.UTC(y, 2, 14)).getUTCDay(), nov = 7 - new Date(Date.UTC(y, 10, 7)).getUTCDay();
+    return ms >= Date.UTC(y, 2, mar, 7) && ms < Date.UTC(y, 10, nov, 6);
+  }
+  function exLocal(sym, ms) { return new Date(ms + (/\.BK$/i.test(sym) ? 7 : usDst(ms) ? -4 : -5) * 3600000); }
+  function exDay(sym, ms) { return exLocal(sym, ms).toISOString().slice(0, 10); }
+  function exHour(d) { return d.getUTCHours() + d.getUTCMinutes() / 60; }
+  function exOpen(sym) { return /\.BK$/i.test(sym) ? 10 : 9.5; }
+  function isWeekday(d) { var w = d.getUTCDay(); return w > 0 && w < 6; }
+  function marketOpen(sym, ms) { var d = exLocal(sym, ms), h = exHour(d); return isWeekday(d) && h >= exOpen(sym) && h < 17; }
+  /* วันของรอบซื้อขายล่าสุดที่เริ่มไปแล้ว ณ เวลา ms (from = ชั่วโมงที่ถือว่าเริ่ม) → Date แบบเวลาท้องถิ่นของตลาด */
+  function lastSession(sym, ms, from) {
+    var d = exLocal(sym, ms);
+    if (!(isWeekday(d) && exHour(d) >= from)) { do { d = new Date(d.getTime() - 86400000); } while (!isWeekday(d)); }
+    return d;
+  }
+  /* มีการซื้อขายเกิดขึ้นหลัง ts หรือไม่ (จริง = ราคาที่เก็บไว้ตอน ts อาจไม่ใช่ราคาล่าสุด) */
+  function tradedSince(sym, ts, now) {
+    if (marketOpen(sym, now)) return ts < now;
+    var close = lastSession(sym, now, 17); close.setUTCHours(17, 0, 0, 0);
+    return exLocal(sym, ts).getTime() < close.getTime();
+  }
+  /* ราคาล่าสุดของสัญลักษณ์จากแคช quote/series (ตัวที่ใหม่กว่า) → { price, ts, src, prev, day } หรือ null · day = วันซื้อขายของราคานั้น (เวลาตลาด) */
+  function cachedQuote(read, sym) {
+    var best = null, q = read(quoteKey(sym)), s = read(seriesKey(sym));
+    if (q && isFinite(q.price) && isFinite(q.ts)) best = { price: +q.price, ts: +q.ts, prev: q.prev, day: q.mt ? exDay(sym, +q.mt) : lastSession(sym, +q.ts, exOpen(sym)).toISOString().slice(0, 10) };
+    if (s && s.c && s.c.length && isFinite(s.c[s.c.length - 1]) && isFinite(s.ts) && (!best || +s.ts > best.ts)) {
+      var n = s.c.length;
+      best = { price: +s.c[n - 1], ts: +s.ts, prev: s.c[n - 2], day: s.t && s.t.length === n ? s.t[n - 1] : lastSession(sym, +s.ts, exOpen(sym)).toISOString().slice(0, 10) };
+    }
+    if (!best) return null;
+    return { price: best.price, ts: best.ts, src: 'market', prev: best.prev > 0 ? +best.prev : null, day: best.day };
+  }
+  /* เปลี่ยนแปลงของวันซื้อขายล่าสุดต่อหุ้น · fresh = ราคานี้คือรอบล่าสุดที่รู้ (ของวันนี้ / เพิ่งดึงมา / ยังไม่มีการซื้อขายหลังจากดึง) */
+  var FRESH_MS = 20 * 60000;
+  function dayMove(sym, q, now) {
+    if (!q || !(q.prev > 0)) return null;
+    var today = q.day === exDay(sym, now);
+    return { chg: q.price - q.prev, pct: (q.price / q.prev - 1) * 100, day: q.day, today: today, fresh: today || now - q.ts < FRESH_MS || !tradedSince(sym, q.ts, now) };
+  }
   /* อ่านราคาจากแคช — ไม่ยิงเน็ต · read(key) คืนค่าที่ parse แล้วหรือ null
      คืน { quotes: {yahooSym: {price, ts, src:'market'}}, thaiGold, nav, fx (อัตรา|null), fxTs } */
   function collectPrices(read, data) {
     var quotes = {};
     yahooSyms(data).concat(['THB=X']).forEach(function (sym) {
-      var best = null, q = read(quoteKey(sym)), s = read(seriesKey(sym));
-      if (q && isFinite(q.price) && isFinite(q.ts)) best = { price: +q.price, ts: +q.ts };
-      if (s && s.c && s.c.length && isFinite(s.c[s.c.length - 1]) && isFinite(s.ts) && (!best || +s.ts > best.ts)) best = { price: +s.c[s.c.length - 1], ts: +s.ts };
-      if (best) quotes[sym] = { price: best.price, ts: best.ts, src: 'market' };
+      var best = cachedQuote(read, sym);
+      if (best) quotes[sym] = best;
     });
     var fxc = read(FX_KEY), fx = null, fxTs = null;
     if (fxc && isFinite(fxc.rate) && fxc.rate > 0) { fx = +fxc.rate; fxTs = numOr(fxc.ts, 0); }
@@ -951,12 +1002,12 @@
     }
     function stockRows(cls, list, suffix, ccy, link) {
       groupBy(list, function (r) { return r.sym; }).forEach(function (g) {
-        var qty = 0, cost = 0;
-        g.rows.forEach(function (r) { qty += numOr(r.shares, 0); cost += numOr(r.shares, 0) * numOr(r.cost, 0); });
+        var qty = 0, cost = 0, noCost = false; // noCost = มีล็อตที่ไม่ได้บันทึกต้นทุน → ไม่คิดกำไร/ขาดทุนของตัวนั้น (ไม่งั้นมูลค่าทั้งก้อนกลายเป็นกำไร)
+        g.rows.forEach(function (r) { var n = numOr(r.shares, 0), c = numOr(r.cost, 0); qty += n; cost += n * c; if (n > 0 && !(c > 0)) noCost = true; });
         if (!(qty > 0)) return;
         var p = px(g.key + suffix, g.rows);
         var price = p ? p.price : cost / qty;
-        rows.push({ cls: cls, key: g.key, label: g.key, qty: qty, costCcy: cost, valueCcy: qty * price, ccy: ccy,
+        rows.push({ cls: cls, key: g.key, label: g.key, qty: qty, costCcy: cost, valueCcy: qty * price, ccy: ccy, noCost: noCost,
           src: p ? p.src : 'cost', priceTs: p ? p.priceTs : null, stale: p ? p.stale : false, price: price, href: link });
       });
     }
@@ -1018,7 +1069,7 @@
       });
     });
 
-    var byClass = {}, total = 0, cost = 0, n = 0, missingFx = false, stale = false;
+    var byClass = {}, total = 0, cost = 0, pl = 0, plBase = 0, n = 0, missingFx = false, stale = false;
     CLASSES.forEach(function (c) { byClass[c] = { value: 0, cost: 0, n: 0 }; });
     rows.forEach(function (r) {
       var f = r.ccy === 'USD' ? (fxOk ? fx : null) : 1;
@@ -1027,11 +1078,48 @@
       if (r.stale) stale = true;
       if (f == null) { missingFx = true; return; }
       total += r.valueThb; cost += r.costThb; n++;
+      if (!r.noCost) { pl += r.valueThb - r.costThb; plBase += r.costThb; }
       var b = byClass[r.cls]; b.value += r.valueThb; b.cost += r.costThb; b.n++;
     });
-    var pl = total - cost;
-    return { total: total, cost: cost, pl: pl, plPct: cost > 0 ? pl / cost * 100 : NaN, byClass: byClass, rows: rows, n: n,
+    return { total: total, cost: cost, pl: pl, plPct: plBase > 0 ? pl / plBase * 100 : NaN, byClass: byClass, rows: rows, n: n,
       missingFx: missingFx, stale: stale, maturedCount: matured, fx: fxOk ? fx : null, date: today };
+  }
+
+  /* สมุดหุ้นที่ถือ (บนสุดของหน้าหุ้น) — มูลค่า/กำไรมาจาก netWorth ตัวเดียวกับหน้าแรก จึงตรงกันเสมอ
+     rows เรียงมูลค่ามาก→น้อย, ตัวเลขต่อแถวเป็นสกุลของตลาดนั้น: price/avg/pl/dayPl = null เมื่อไม่รู้ (ไม่มีราคา / ไม่ได้บันทึกต้นทุน / ราคาไม่ใช่รอบล่าสุด)
+     day = กำไร/ขาดทุนของวันซื้อขายล่าสุด เทียบราคาปิดก่อนหน้า × จำนวนที่ถือตอนนี้ (บาท) · day.when = 'today' | 'YYYY-MM-DD' (วันเดียวกันทุกตัว) | 'mixed' */
+  function stockBook(data, prices, now) {
+    var fx = prices.fx, nw = netWorth({ thstock: data.thstock, globalstock: data.globalstock }, prices, fx, now);
+    var mk = { th: { n: 0, value: 0, pl: 0, plBase: 0, plPct: null, ccy: 'THB' }, us: { n: 0, value: 0, pl: 0, plBase: 0, plPct: null, ccy: 'USD' } };
+    var dayPl = 0, dayBase = 0, dayN = 0, days = {}, allToday = true;
+    var rows = nw.rows.map(function (r) {
+      var mkt = r.cls === 'stockTh' ? 'th' : 'us', ysym = r.key + (mkt === 'th' ? '.BK' : ''), priced = r.src !== 'cost', m = mk[mkt];
+      var pl = priced && !r.noCost ? r.valueCcy - r.costCcy : null, mv = r.src === 'market' ? dayMove(ysym, prices.quotes[ysym], now) : null;
+      m.n++; m.value += r.valueCcy;
+      if (!r.noCost) { m.pl += r.valueCcy - r.costCcy; m.plBase += r.costCcy; }
+      if (mv && mv.fresh && r.valueThb != null) {
+        var f = r.ccy === 'USD' ? fx : 1;
+        dayPl += mv.chg * r.qty * f; dayBase += (r.price - mv.chg) * r.qty * f; dayN++;
+        days[mv.day] = 1; if (!mv.today) allToday = false;
+      }
+      return { mkt: mkt, sym: r.key, yahoo: ysym, ccy: r.ccy, qty: r.qty, price: priced ? r.price : null, src: r.src, priceTs: r.priceTs,
+        avg: r.noCost ? null : r.costCcy / r.qty, value: r.valueCcy, valueThb: r.valueThb, pl: pl, plPct: pl == null ? null : pl / r.costCcy * 100,
+        move: mv, dayPl: mv && mv.fresh ? mv.chg * r.qty : null };
+    }).sort(function (a, b) { return (b.valueThb == null ? -1 : b.valueThb) - (a.valueThb == null ? -1 : a.valueThb) || b.value - a.value; });
+    ['th', 'us'].forEach(function (k) { if (mk[k].plBase > 0) mk[k].plPct = mk[k].pl / mk[k].plBase * 100; });
+    var ds = Object.keys(days);
+    return { rows: rows, total: nw.total, pl: nw.pl, plPct: isFinite(nw.plPct) ? nw.plPct : null, missingFx: nw.missingFx, fx: nw.fx, counted: nw.n, markets: mk,
+      day: dayN ? { pl: dayPl, pct: dayPl / dayBase * 100, n: dayN, when: allToday ? 'today' : ds.length === 1 ? ds[0] : 'mixed' } : null };
+  }
+
+  /* รายการติดตาม (คีย์ hub:watch:thai|global เดิม) เฉพาะหุ้น ไม่รวมดัชนี/คริปโต/ล่วงหน้า และไม่รวมตัวที่ถืออยู่ */
+  function stockWatch(list, heldSyms) {
+    var seen = {}, held = {};
+    (heldSyms || []).forEach(function (s) { held[String(s || '').toUpperCase()] = 1; });
+    return (Array.isArray(list) ? list : []).map(function (s) { return String(s || '').trim().toUpperCase(); }).filter(function (s) {
+      if (!s || s === 'SET' || /=[FX]$|^\^|-USD$|^DX-Y/.test(s) || held[s] || seen[s]) return false;
+      seen[s] = 1; return true;
+    });
   }
 
   function round2(x) { return Math.round(x * 100) / 100; }
@@ -1069,6 +1157,7 @@
     JOURNAL_KEYS: JOURNAL_KEYS, journalRows: journalRows, journalStats: journalStats,
     thaiDate: thaiDate, CLASS_LABELS: CLASS_LABELS, classLabel: classLabel, rowLabel: rowLabel, CLASSES: CLASSES, GRAM_PER_BAHT: GRAM_PER_BAHT, STALE_MS: STALE_MS,
     seriesKey: seriesKey, quoteKey: quoteKey, FX_KEY: FX_KEY, GOLD_TH_KEY: GOLD_TH_KEY, NAV_KEY: NAV_KEY,
+    usDst: usDst, exDay: exDay, marketOpen: marketOpen, tradedSince: tradedSince, cachedQuote: cachedQuote, dayMove: dayMove, stockBook: stockBook, stockWatch: stockWatch,
     collectPrices: collectPrices, netWorth: netWorth, snapshotRow: snapshotRow, shouldWriteSnapshot: shouldWriteSnapshot
   };
 });

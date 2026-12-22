@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════
    Tanot — หุ้น (ยุบรวมหน้าลงทุน ขั้น 6, docs/invest-consolidation-design.md หัวข้อ 2)
-   #th หุ้นไทย / #us หุ้นต่างประเทศ = โค้ดชุดเดียว ปรับตามตลาด (MARKETS) · สูตร/ไฟจราจร/คุมเงิน/ควรขาย/เช็กลิสต์อยู่ใน InvestCalc
+   #th/#us = แท็บ "หุ้นของฉัน" แท็บเดียว: หน้ารวม (หุ้นที่ถือสองตลาด → หาหุ้นใหม่ → ติดตาม) และ ?sym=PTT#th = รายละเอียดหุ้นตัวนั้น · โค้ดชุดเดียวปรับตามตลาด (MARKETS) · สูตร/ไฟจราจร/คุมเงิน/ควรขาย/เช็กลิสต์อยู่ใน InvestCalc
    ดึงราคา/ข่าว/FX/Live ผ่าน InvestCore (/api/proxy อย่างเดียว) · AI = คลาวด์อย่างเดียว (ซ่อนปุ่มเมื่อไม่ใช่ pages.dev)
    พอร์ตหุ้นเขียนคีย์เดิม tanot:invest:thstock | globalstock รูปแบบเดิม {sym, shares, cost, ts, cur?} แบบ อ่านสด → แก้ → เขียน ลบ/แก้ด้วย ts
    ตัดแล้ว: Expectancy (ใช้ของจริงจากสมุดเทรด), สมุดเทรดในหน้านี้ (ลิงก์ไป invest-trade-journal.html), Google Drive, โหมด embed
@@ -283,13 +283,56 @@
   };
   var DICT = {
  "th": {
+  "updatedAgo": "อัปเดต {age}",
+  "pfAddShort": "เข้าพอร์ต",
+  "newsSaved": "ข่าวที่บันทึกไว้ {age}",
+  "addedPf": "เพิ่ม {sym} เข้าพอร์ตแล้ว",
+  "showLess": "ย่อรายการ",
+  "showAll": "ดูทั้งหมด ({n})",
+  "heldValue": "มูลค่า",
+  "avgCost": "ต้นทุนเฉลี่ย",
+  "lotLine": "{n} หุ้น × {cost}",
+  "nShares": "{n} หุ้น",
+  "colPrice": "ล่าสุด",
+  "savedPrice": "ใช้ราคาที่บันทึกไว้ {age}",
+  "quotesFail": "อัปเดตราคาไม่ได้ {n} ตัว",
+  "refreshing": "กำลังอัปเดตราคา…",
+  "noFx": "ยังไม่รวมหุ้นต่างประเทศ — ไม่มีอัตราแลกเปลี่ยน",
+  "nOfM": "{n} จาก {m} ตัว",
+  "plTotal": "กำไร/ขาดทุนรวม",
+  "dayMixed": "วันซื้อขายล่าสุด",
+  "dayOn": "เปลี่ยนแปลง {day}",
+  "dayToday": "วันนี้",
+  "totalValue": "มูลค่ารวม",
+  "noCost": "ไม่มีต้นทุน",
+  "noPrice": "ไม่มีราคา",
+  "typedPrice": "กรอกเอง",
+  "liveAsOf": "สด · {source} · {time}",
+  "pxAsOf": "ราคา {day} · อัปเดต {age}",
+  "rngAria": "ต่ำสุด {lo} สูงสุด {hi} ตอนนี้ {price}",
+  "rngCap": "ช่วงราคาปิด {days} วันล่าสุด",
+  "cancelBtn": "ยกเลิก",
+  "manualTitle": "กรอกราคาเอง",
+  "toolsHead": "เครื่องมือ",
+  "companyHead": "ข้อมูลบริษัท",
+  "heldHead": "ที่ถืออยู่",
+  "watchRemoved": "เลิกติดตาม {sym} แล้ว",
+  "watchAdded": "ติดตาม {sym} แล้ว",
+  "watchHead": "ติดตาม",
+  "goScan": "สแกน SET50",
+  "mktUs": "ต่างประเทศ",
+  "mktTh": "ไทย",
+  "mktAria": "ตลาด",
+  "findHead": "หาหุ้นตัวใหม่",
+  "refreshPrices": "อัปเดตราคา",
+  "addStock": "เพิ่มหุ้น",
+  "holdHead": "หุ้นที่ถืออยู่",
+  "tabMine": "หุ้นของฉัน",
   "whyTitleDefault": "เหตุผลของสัญญาณ",
   "defaultSignal": "สัญญาณ —",
   "defaultSector": "หุ้นไทย",
-  "step1Title": "ราคาหุ้นตอนนี้",
-  "symLabel": "ชื่อย่อหุ้น (เช่น PTT, ADVANC)",
-  "symLabel_us": "ชื่อย่อหุ้น (เช่น AAPL, MSFT)",
-  "fetchBtn": "ลองดึงราคา",
+  "symLabel": "ชื่อย่อหุ้น",
+  "fetchBtn": "ดูหุ้น",
   "priceNowLabel": "ราคาตอนนี้ (บาท)",
   "priceNowLabel_us": "ราคาตอนนี้ (USD)",
   "priceNowPh": "เช่น 35.50",
@@ -300,22 +343,9 @@
   "liveModeHistorical": "โหมดข้อมูล: ย้อนหลัง",
   "refreshBtn": "รีเฟรช",
   "marketSettingsBtn": "ตั้งค่าข้อมูลตลาด",
-  "marketSettingsTitle": "ข้อมูลตลาดแบบสด",
-  "providerLabel": "แหล่งข้อมูล",
-  "providerGateway": "Tanot Data Gateway (แนะนำ)",
-  "providerYahoo": "Yahoo / ย้อนหลัง",
-  "apiKeyLabel": "Twelve Data API Key",
-  "apiKeyNote": "(เก็บในเครื่องเท่านั้น)",
-  "apiKeyPh": "ใส่เมื่อมี API key",
-  "intervalLabel": "รีเฟรชทุก",
-  "interval5": "5 วินาที",
-  "interval10": "10 วินาที",
-  "interval30": "30 วินาที",
-  "saveSettingsBtn": "บันทึกการตั้งค่า",
-  "clearApiKeyBtn": "ล้าง API Key",
   "analyzeBtn": "ประเมินให้หน่อย",
-  "demoBtn": "ดูกราฟตัวอย่าง (ฝึกอ่าน)",
-  "pasteSummary": "วางราคาย้อนหลังเอง (ทางเลือก)",
+  "demoBtn": "กราฟตัวอย่าง",
+  "pasteSummary": "วางราคาปิดย้อนหลัง",
   "pasteBtn": "ใช้ราคานี้",
   "chartTitle": "กราฟราคา",
   "tf1m": "1เดือน",
@@ -329,10 +359,9 @@
   "capMa20": "เฉลี่ย 20 วัน",
   "capMa50": "เฉลี่ย 50 วัน",
   "techDetailsSummary": "รายละเอียดทางเทคนิค",
-  "techDetailsSummary_us": "ดูรายละเอียดทางเทคนิค ",
   "aiSumTitle": "สรุปหุ้นด้วย AI",
   "aiSumBtn": "สรุปให้หน่อย",
-  "step2Title": "ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน",
+  "step2Title": "คำนวณขนาดไม้และจุดขาย",
   "capitalLabel": "เงินลงทุนทั้งพอร์ต (บาท)",
   "capitalLabel_us": "เงินลงทุนทั้งพอร์ต (USD)",
   "capitalPh": "เช่น 100000",
@@ -350,23 +379,15 @@
   "unitBahtPerDay": "(บาท/วัน)",
   "calcBtn": "คำนวณ",
   "saveToPortfolioBtn": "บันทึกเข้าพอร์ต",
-  "savedBtn": "บันทึกแล้ว",
   "checklistTitle": "ตรวจก่อนเข้าไม้ — ควรซื้อไหม?",
   "checkBtn": "ตรวจเช็กลิสต์",
-  "pfTitle": "พอร์ตของฉัน (หุ้นไทย)",
-  "pfTitle_us": "พอร์ตของฉัน (หุ้นต่างประเทศ)",
   "pfSymLabel": "ชื่อหุ้น",
   "pfSharesLabel": "จำนวนหุ้น",
   "pfCostLabel": "ราคาต้นทุน/หุ้น",
   "pfAddBtn": "เพิ่มเข้าพอร์ต",
   "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
   "pfThSym": "หุ้น",
-  "pfThShares": "จำนวน",
-  "pfThCost": "ต้นทุน/หุ้น",
-  "pfThCur": "ราคาปัจจุบัน",
   "pfThPl": "กำไร/ขาดทุน",
-  "pfPricePh": "ราคา",
-  "pfSellTitle": "เช็กควรขาย?",
   "pfSellBtn": "ควรขาย?",
   "pfDelTitle": "ลบ",
   "stockNewsDefault": "ข่าวหุ้น",
@@ -379,30 +400,20 @@
   "liveModePrefix": "โหมดข้อมูล: ",
   "updatedAt": "อัปเดต ",
   "liveHistorical": "ย้อนหลัง / Historical",
-  "settingsSaved": "บันทึกการตั้งค่าแล้ว · ระบบจะดึงข้อมูลตามช่วงเวลาที่ตั้ง",
-  "apiKeyCleared": "ล้าง API Key จากเครื่องแล้ว",
   "typeSymFirst": "พิมพ์ชื่อย่อหุ้นก่อน เช่น PTT",
   "typeSymFirst_us": "พิมพ์ชื่อย่อหุ้นก่อน เช่น AAPL",
   "fetchingData": "กำลังดึงข้อมูล {sym}…",
-  "latestPriceMsg": "ราคาล่าสุด {price} บาท · {source} · {time}",
-  "liveFromMsg": "ราคา {sym} สดจาก {source} · กราฟย้อนหลัง {days} วัน",
-  "staleDataMsg": "แหล่งข้อมูลสดใช้ไม่ได้ · ใช้ข้อมูลย้อนหลังที่บันทึกไว้ ({age}) · {days} วัน",
-  "histFromMsg": "ขณะนี้ใช้ราคาย้อนหลังจาก {source} · {days} วัน",
+  "staleDataMsg": "อัปเดตราคาไม่ได้ — ใช้ราคาที่บันทึกไว้ {age}",
   "notFoundMsg": "ไม่พบข้อมูลของ {sym} — ตรวจชื่อหุ้นหรือการเชื่อมต่อข้อมูลตลาด",
   "enterPriceFirst": "กรอกอย่างน้อย \"ราคาตอนนี้\" ก่อนนะครับ",
   "chartLibFail": "โหลดไลบรารีกราฟไม่ได้ (ลองออนไลน์แล้วรีเฟรช) — ส่วนไฟจราจร/คำนวณเงินยังใช้ได้",
   "pasteAtLeast5": "วางราคาปิดอย่างน้อย 5 วันก่อนนะครับ",
   "pastedMsg": "ใช้ราคาที่วางแล้ว ({days} วัน)",
-  "demoMsg": "กำลังแสดง \"ข้อมูลตัวอย่าง\" (ไม่ใช่ราคาจริง) — ไว้ลองเล่นกราฟและฝึกอ่าน",
   "demoBadge": "ข้อมูลตัวอย่าง — ไม่ใช่ราคาจริง (ไว้ฝึกอ่านกราฟ)",
   "pastedBadge": "ราคาที่วางเอง · {days} วัน",
   "realBadgeLabel": "ราคาจริง",
   "realBadge": "{label} · {status} · {days} วัน",
   "staleLatestPrice": "ราคาล่าสุด {age}",
-  "justNow": "เมื่อสักครู่",
-  "minsAgo": "{n} นาทีก่อน",
-  "hrsAgo": "{n} ชม.ก่อน",
-  "daysAgo": "{n} วันก่อน",
   "legendOpen": "เปิด",
   "legendHigh": "สูง",
   "legendLow": "ต่ำ",
@@ -442,7 +453,6 @@
   "whyExpensivePct": "ราคาอยู่ค่อนไปทางแพงของรอบ (~{pct}% ของช่วง ต่ำ→สูง)",
   "whyMidPct": "ราคาอยู่กลางกรอบ (~{pct}% ของช่วง ต่ำ→สูง)",
   "gapNeedInfo": "กรอกราคาสูง/ต่ำของรอบ เพื่อประเมินถูก-แพง",
-  "gapNeedInfoWhy": "หรือกด \"ดูกราฟตัวอย่าง (ฝึกอ่าน)\" เพื่อลองเล่นกราฟ — ตอนนี้ทำได้เฉพาะคำนวณเงินด้านล่าง",
   "stopMustBeLower": "ราคาตัดขาดทุนต้องต่ำกว่าราคาเข้าซื้อ",
   "minLotNote": "ขั้นต่ำ 100 หุ้น ทำให้ความเสี่ยงเกิน {pct}% ที่ตั้งไว้เล็กน้อย — พิจารณาขยับ stop ให้แคบลง หรือเพิ่มทุน",
   "capitalLimitNote": "จำกัดจำนวนตามเงินที่มี (ทุนไม่พอซื้อเท่าที่ความเสี่ยงอนุญาต)",
@@ -468,14 +478,14 @@
   "rsiHot": "ร้อนแรงเกินไป (RSI {rsi} ≥ 70) เสี่ยงย่อ",
   "rsiNeedChart": "RSI: ต้องมีข้อมูลกราฟก่อน",
   "stopSetOk": "ตั้งจุดตัดขาดทุน (Stop) แล้ว",
-  "stopNotSet": "ยังไม่ตั้งจุดตัดขาดทุน — กด \"คำนวณ\" ในขั้นที่ 2 ก่อน",
+  "stopNotSet": "ยังไม่ตั้งจุดตัดขาดทุน",
   "riskOk": "เสี่ยงต่อไม้ ≤ 2% ({pct}%)",
   "riskHigh": "เสี่ยงต่อไม้สูงไป ({pct}) — ควร ≤ 2%",
   "rrOk": "กำไรคาดหวัง:เสี่ยง ≥ 2:1 ({rr}:1)",
   "rrLow": "กำไร:เสี่ยงน้อยไป ({rr}:1) — ควร ≥ 2:1",
   "rrNeedInfo": "กำไร:เสี่ยง: ต้องมีแนวต้านจากกราฟ + ตั้ง Stop ก่อน",
   "checklistFail": "ยังไม่ควรเข้า — ติด {n} ข้อ ควรแก้ให้ครบก่อนซื้อ",
-  "checklistUnknown": "ข้อมูลไม่พอประเมินครบ — กด \"ประเมิน\"/\"ดึงราคา\" แล้ว \"คำนวณ\" ก่อน",
+  "checklistUnknown": "ข้อมูลไม่พอประเมินครบ",
   "checklistGo": "เข้าได้ตามแผน — ผ่านครบทุกข้อ (แต่ยังไม่การันตีกำไร ทำตามแผนและตัดขาดทุนเสมอ)",
   "sellSarDn": "พิจารณาขาย — สัญญาณเทรนด์กลับตัว (SAR พลิกลง)",
   "sellBelowTrend": "พิจารณาขาย/ตัดขาดทุน — ราคาหลุดแนวโน้ม (ต่ำกว่าเส้นค่าเฉลี่ย)",
@@ -507,20 +517,13 @@
   "sellCostLabel": " · ต้นทุน {cost} · ",
   "sellProfit": "กำไร ",
   "sellLoss": "ขาดทุน ",
-  "searchNewsMyself": "ค้นหาข่าวเอง ↗",
-  "searchingNews": "กำลังค้นข่าว {sym}… ",
-  "moreNews": "ดูข่าวเพิ่มเติม ",
-  "newsAutoFail": "ดึงข่าวอัตโนมัติไม่ได้ตอนนี้ ",
-  "iosNotSupported": "ฟีเจอร์นี้ (AI รันในเครื่อง) ยังไม่รองรับ iPhone/iPad ตอนนี้ — หน่วยความจำต่อแท็บของ Safari/iOS จำกัดเกินกว่าจะรันโมเดลได้อย่างเสถียร ลองใช้งานจากคอมพิวเตอร์แทนได้ครับ",
-  "needStockData": "ยังไม่มีข้อมูลหุ้นให้สรุป — ดึงราคาหรือดูกราฟตัวอย่างก่อนนะครับ",
+  "searchNewsMyself": "ค้นหาข่าวเอง",
+  "searchingNews": "กำลังค้นข่าว {sym}…",
+  "newsAutoFail": "ดึงข่าวไม่ได้ตอนนี้",
+  "needStockData": "ยังไม่มีข้อมูลหุ้นให้สรุป",
   "summarizing": "กำลังสรุป… (ครั้งแรกอาจต้องโหลดโมเดล AI ~350MB ก่อน)",
-  "loadingModel": "กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {file} {pct}",
   "summarizeFail": "สรุปไม่สำเร็จ ลองอีกครั้ง",
   "summarizeFailWith": "สรุปไม่สำเร็จ: {msg}",
-  "unknownReason": "ไม่ทราบสาเหตุ",
-  "memErrorMsg": "โหลดโมเดล AI ไม่สำเร็จ เพราะหน่วยความจำที่เบราว์เซอร์เหลือให้ใช้ไม่พอ (มักเกิดถ้าเปิดแท็บ/โปรแกรมอื่นพร้อมกันเยอะ) ลองปิดแท็บ/โปรแกรมอื่นแล้วกดสรุปใหม่อีกครั้ง",
-  "diskErrorMsg": "บันทึกไฟล์โมเดล AI ไม่สำเร็จ เพราะพื้นที่จัดเก็บของเบราว์เซอร์สำหรับเว็บไซต์นี้เต็ม (คนละเรื่องกับโปรแกรม/แท็บอื่นที่เปิดอยู่) ลองล้างข้อมูลเว็บไซต์นี้ในเบราว์เซอร์ หรือเพิ่มพื้นที่ว่างในดิสก์แล้วลองใหม่",
-  "thisStock": "หุ้นนี้",
   "sampleWord": "ตัวอย่าง",
   "enterEntryFirst": "กรอกราคาเข้าซื้อ (หรือราคาตอนนี้) ก่อน",
   "ctxStock": "หุ้น: {v}",
@@ -546,8 +549,7 @@
   "ctxAdxWeak": " (อ่อน)",
   "ctxNewsWithCount": "หัวข้อข่าวล่าสุด ({n} ข่าว): {v}",
   "ctxNoNews": "หัวข้อข่าวล่าสุด: ไม่มีข้อมูลข่าว",
-  "gatewayUrlLabel": "Gateway URL",
-  "fxSummary": "แปลงเป็นเงินบาท (ทางเลือก)",
+  "fxSummary": "แปลงเป็นเงินบาท",
   "fxRateLabel": "อัตราแลกเปลี่ยน",
   "fxRatePh": "เช่น 36.00",
   "unitBahtPerUsd": "(บาทต่อ 1 USD)",
@@ -558,9 +560,7 @@
   "fxUsingSaved": "ดึงสดไม่ได้ — ใช้อัตราที่บันทึกไว้ ({age})",
   "fxAutoFail": "ดึงอัตโนมัติไม่ได้ตอนนี้ — กรอกอัตราแลกเปลี่ยนเองด้านบน",
   "perShareAtRate": "≈ {v} ต่อหุ้น (ตามอัตราที่ตั้งไว้)",
-  "detNoData": "—",
   "minShareNote": "ขั้นต่ำ 1 หุ้น ทำให้ความเสี่ยงเกิน {riskPct}% ที่ตั้งไว้เล็กน้อย — พิจารณาขยับ stop ให้แคบลง หรือเพิ่มทุน",
-  "summarizeCached": "ผลสรุปนี้คำนวณไว้แล้ว (โหลดจากแคช ไม่ต้องเรียก AI ใหม่)",
   "crumbHome": "การลงทุน",
   "crumbStock": "หุ้น",
   "tabTh": "หุ้นไทย",
@@ -571,14 +571,56 @@
   "defaultSector_us": "หุ้นต่างประเทศ"
  },
  "en": {
+  "updatedAgo": "Updated {age}",
+  "pfAddShort": "Portfolio",
+  "newsSaved": "Saved {age}",
+  "addedPf": "Added {sym} to portfolio",
+  "showLess": "Show fewer",
+  "showAll": "Show all ({n})",
+  "heldValue": "Value",
+  "avgCost": "Average cost",
+  "lotLine": "{n} shares × {cost}",
+  "nShares": "{n} shares",
+  "colPrice": "Last",
+  "savedPrice": "Using prices saved {age}",
+  "quotesFail": "Couldn’t update {n}",
+  "refreshing": "Updating prices…",
+  "noFx": "Global stocks not included — no exchange rate",
+  "nOfM": "{n} of {m}",
+  "plTotal": "Total P/L",
+  "dayMixed": "Latest session",
+  "dayOn": "Change on {day}",
+  "dayToday": "Today",
+  "totalValue": "Total value",
+  "noCost": "No cost",
+  "noPrice": "No price",
+  "typedPrice": "Typed in",
+  "liveAsOf": "Live · {source} · {time}",
+  "pxAsOf": "Price of {day} · updated {age}",
+  "rngAria": "Low {lo}, high {hi}, now {price}",
+  "rngCap": "Closing range, last {days} days",
+  "cancelBtn": "Cancel",
+  "manualTitle": "Enter prices myself",
+  "toolsHead": "Tools",
+  "companyHead": "Company",
+  "heldHead": "My position",
+  "watchRemoved": "Stopped watching {sym}",
+  "watchAdded": "Watching {sym}",
+  "watchHead": "Watchlist",
+  "goScan": "Scan SET50",
+  "mktUs": "Global",
+  "mktTh": "Thai",
+  "mktAria": "Market",
+  "findHead": "Find a stock",
+  "refreshPrices": "Update prices",
+  "addStock": "Add stock",
+  "holdHead": "Stocks I hold",
+  "tabMine": "My stocks",
   "whyTitleDefault": "Reason for signal",
   "defaultSignal": "Signal —",
   "defaultSector": "Thai stock",
-  "step1Title": "Current stock price",
-  "symLabel": "Ticker (e.g. PTT, ADVANC)",
-  "symLabel_us": "Ticker (e.g. AAPL, MSFT)",
-  "fetchBtn": "Try Fetching Price",
-  "fetchBtn_us": "Try fetching price",
+  "symLabel": "Ticker",
+  "fetchBtn": "View",
   "priceNowLabel": "Current price (THB)",
   "priceNowLabel_us": "Current price (USD)",
   "priceNowPh": "e.g. 35.50",
@@ -590,26 +632,10 @@
   "liveModeHistorical": "Data mode: Historical",
   "refreshBtn": "Refresh",
   "marketSettingsBtn": "Market Data Settings",
-  "marketSettingsTitle": "Live Market Data",
-  "providerLabel": "Data source",
-  "providerGateway": "Tanot Data Gateway (recommended)",
-  "providerYahoo": "Yahoo / Historical",
-  "apiKeyLabel": "Twelve Data API Key",
-  "apiKeyNote": "(stored locally only)",
-  "apiKeyPh": "Enter if you have an API key",
-  "intervalLabel": "Refresh every",
-  "interval5": "5 seconds",
-  "interval10": "10 seconds",
-  "interval30": "30 seconds",
-  "saveSettingsBtn": "Save Settings",
-  "saveSettingsBtn_us": "Save settings",
-  "clearApiKeyBtn": "Clear API Key",
   "analyzeBtn": "Analyze It",
   "analyzeBtn_us": "Analyze it for me",
-  "demoBtn": "View Sample Chart (Practice)",
-  "demoBtn_us": "View sample chart (practice)",
-  "pasteSummary": "Paste historical prices manually (optional)",
-  "pasteSummary_us": "Paste historical prices yourself (optional)",
+  "demoBtn": "Sample chart",
+  "pasteSummary": "Paste past closing prices",
   "pasteBtn": "Use This Price",
   "pasteBtn_us": "Use this price",
   "chartTitle": "Price Chart",
@@ -629,11 +655,9 @@
   "capMa50": "50-day average",
   "capMa50_us": "50-day MA",
   "techDetailsSummary": "Technical details",
-  "techDetailsSummary_us": "View technical details (no need to understand it)",
   "aiSumTitle": "AI Stock Summary",
   "aiSumBtn": "Summarize It",
-  "step2Title": "How much to invest, and where to sell",
-  "step2Title_us": "If buying, how much to put in and where to sell",
+  "step2Title": "Position size and exit prices",
   "capitalLabel": "Total portfolio capital (THB)",
   "capitalLabel_us": "Total portfolio capital (USD)",
   "capitalPh": "e.g. 100000",
@@ -652,23 +676,15 @@
   "unitBahtPerDay": "(THB/day)",
   "calcBtn": "Calculate",
   "saveToPortfolioBtn": "Save to Portfolio",
-  "savedBtn": "Saved",
   "checklistTitle": "Pre-Trade Checklist — Should You Buy?",
   "checkBtn": "Run Checklist",
-  "pfTitle": "My Portfolio (Thai Stocks)",
-  "pfTitle_us": "My Portfolio (Global Stocks)",
   "pfSymLabel": "Ticker",
   "pfSharesLabel": "Shares",
   "pfCostLabel": "Cost/share",
   "pfAddBtn": "Add to Portfolio",
   "pfEmptyDefault": "No holdings yet",
   "pfThSym": "Stock",
-  "pfThShares": "Shares",
-  "pfThCost": "Cost/share",
-  "pfThCur": "Current price",
   "pfThPl": "P/L",
-  "pfPricePh": "Price",
-  "pfSellTitle": "Check should I sell?",
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
   "stockNewsDefault": "Stock News",
@@ -681,18 +697,10 @@
   "liveModePrefix": "Data mode: ",
   "updatedAt": "updated ",
   "liveHistorical": "Historical",
-  "settingsSaved": "Settings saved · data will refresh at the interval you set",
-  "settingsSaved_us": "Settings saved · the system will fetch data at the interval you set",
-  "apiKeyCleared": "API Key cleared from this device",
   "typeSymFirst": "Type a ticker first, e.g. PTT",
   "typeSymFirst_us": "Type a ticker first, e.g. AAPL",
   "fetchingData": "Fetching {sym} data…",
-  "latestPriceMsg": "Latest price {price} THB · {source} · {time}",
-  "liveFromMsg": "Live price for {sym} from {source} · {days} days of history",
-  "liveFromMsg_us": "Live {sym} price from {source} · {days}-day historical chart",
-  "staleDataMsg": "Live source unavailable · using saved historical data ({age}) · {days} days",
-  "histFromMsg": "Currently using historical price from {source} · {days} days",
-  "histFromMsg_us": "Currently using historical prices from {source} · {days} days",
+  "staleDataMsg": "Couldn’t update the price — using the one saved {age}",
   "notFoundMsg": "No data found for {sym} — check the ticker or your market data connection",
   "enterPriceFirst": "Please enter at least the \"current price\" first",
   "chartLibFail": "Couldn’t load the charting library (try going online and refreshing) — the signal light/money calculator still work",
@@ -700,8 +708,6 @@
   "pasteAtLeast5": "Please paste at least 5 days of closing prices",
   "pastedMsg": "Using pasted price ({days} days)",
   "pastedMsg_us": "Using pasted prices ({days} days)",
-  "demoMsg": "Showing \"sample data\" (not real prices) — for practicing reading charts",
-  "demoMsg_us": "Showing \"sample data\" (not a real price) — for trying the chart and practicing reading it",
   "demoBadge": "Sample data — not real prices (for practicing chart reading)",
   "demoBadge_us": "Sample data — not real prices (for practicing reading charts)",
   "pastedBadge": "Pasted price · {days} days",
@@ -709,10 +715,6 @@
   "realBadgeLabel": "Real price",
   "realBadge": "{label} · {status} · {days} days",
   "staleLatestPrice": "Latest price {age}",
-  "justNow": "just now",
-  "minsAgo": "{n} min ago",
-  "hrsAgo": "{n} hr ago",
-  "daysAgo": "{n} days ago",
   "legendOpen": "Open",
   "legendHigh": "High",
   "legendLow": "Low",
@@ -759,8 +761,6 @@
   "whyMidPct_us": "Price is in the middle of the range (~{pct}% of low→high)",
   "gapNeedInfo": "Enter the period high/low to assess cheap-vs-expensive",
   "gapNeedInfo_us": "Enter the period high/low to assess cheap vs. expensive",
-  "gapNeedInfoWhy": "Or click \"View Sample Chart\" to try the chart — for now only the money calculator below works",
-  "gapNeedInfoWhy_us": "Or click \"View sample chart (practice)\" to try the chart — for now only the money calculator below is available",
   "stopMustBeLower": "Stop-loss price must be lower than the entry price",
   "stopMustBeLower_us": "The stop-loss price must be lower than the entry price",
   "minLotNote": "Minimum 100 shares means your risk slightly exceeds the {pct}% you set — consider tightening the stop, or adding capital",
@@ -790,14 +790,14 @@
   "rsiHot": "Overheated (RSI {rsi} ≥ 70), risk of pullback",
   "rsiNeedChart": "RSI: needs chart data first",
   "stopSetOk": "Stop-loss is set",
-  "stopNotSet": "Stop-loss not set yet — click \"Calculate\" in step 2 first",
+  "stopNotSet": "Stop-loss not set yet",
   "riskOk": "Risk per trade ≤ 2% ({pct}%)",
   "riskHigh": "Risk per trade too high ({pct}) — should be ≤ 2%",
   "rrOk": "Reward:risk ≥ 2:1 ({rr}:1)",
   "rrLow": "Reward:risk too low ({rr}:1) — should be ≥ 2:1",
   "rrNeedInfo": "Reward:risk: needs resistance from the chart + a stop set first",
   "checklistFail": "Not ready to enter — {n} item(s) failed, fix them all before buying",
-  "checklistUnknown": "Not enough data to fully assess — click \"Analyze\"/\"Fetch Price\" then \"Calculate\" first",
+  "checklistUnknown": "Not enough data to assess every item",
   "checklistGo": "Ready to enter per plan — all items passed (still not a profit guarantee, follow your plan and always cut losses)",
   "checklistGo_us": "Ready to enter per plan — all items passed (still no profit guarantee — follow the plan and always cut losses)",
   "sellSarDn": "Consider selling — trend reversal signal (SAR flipped down)",
@@ -840,21 +840,13 @@
   "sellCostLabel": " · cost {cost} · ",
   "sellProfit": "profit ",
   "sellLoss": "loss ",
-  "searchNewsMyself": "Search news myself ↗",
-  "searchingNews": "Searching news for {sym}… ",
-  "moreNews": "More news ",
-  "newsAutoFail": "Couldn’t auto-fetch news right now ",
-  "newsAutoFail_us": "Couldn't auto-fetch news right now ",
-  "iosNotSupported": "This feature (on-device AI) isn’t supported on iPhone/iPad yet — Safari/iOS per-tab memory is too limited to run the model reliably. Try from a computer instead",
-  "needStockData": "No stock data to summarize yet — fetch a price or view the sample chart first",
+  "searchNewsMyself": "Search news",
+  "searchingNews": "Searching news for {sym}…",
+  "newsAutoFail": "Couldn’t load news right now",
+  "needStockData": "No stock data to summarize yet",
   "summarizing": "Summarizing… (first time may need to download the ~350MB AI model)",
-  "loadingModel": "Loading model (first time only) {file} {pct}",
   "summarizeFail": "Summary failed, try again",
   "summarizeFailWith": "Summary failed: {msg}",
-  "unknownReason": "unknown reason",
-  "memErrorMsg": "Failed to load the AI model because the browser doesn’t have enough free memory (usually from having many tabs/programs open at once). Try closing other tabs/programs and summarizing again",
-  "diskErrorMsg": "Failed to save the AI model file because this site’s browser storage is full (unrelated to other open tabs/programs). Try clearing this site’s data in your browser, or free up disk space, then try again",
-  "thisStock": "this stock",
   "sampleWord": "Sample",
   "enterEntryFirst": "Enter the entry price (or current price) first",
   "ctxStock": "Stock: {v}",
@@ -880,8 +872,7 @@
   "ctxAdxWeak": " (weak)",
   "ctxNewsWithCount": "Latest headlines ({n} articles): {v}",
   "ctxNoNews": "Latest headlines: no news data",
-  "gatewayUrlLabel": "Gateway URL",
-  "fxSummary": "Convert to Thai baht (optional)",
+  "fxSummary": "Convert to baht",
   "fxRateLabel": "Exchange rate",
   "fxRatePh": "e.g. 36.00",
   "unitBahtPerUsd": "(baht per 1 USD)",
@@ -892,9 +883,7 @@
   "fxUsingSaved": "Live fetch failed — using saved rate ({age})",
   "fxAutoFail": "Couldn't auto-fetch right now — enter the exchange rate yourself above",
   "perShareAtRate": "≈ {v} per share (at the rate you set)",
-  "detNoData": "—",
   "minShareNote": "Minimum 1 share, which makes the risk slightly exceed the {riskPct}% you set — consider tightening the stop, or adding capital",
-  "summarizeCached": "Already summarized (loaded from cache — no new AI call needed)",
   "crumbHome": "Investing",
   "crumbStock": "Stocks",
   "tabTh": "Thai stocks",
@@ -916,19 +905,29 @@
   function tl(key, vars) { return { toString: function () { return t(key, vars); } }; }
   function applyStaticI18n() {
     [].forEach.call(document.querySelectorAll('[data-i18n]'), function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
-    [].forEach.call(document.querySelectorAll('[data-i18n-html]'), function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
     [].forEach.call(document.querySelectorAll('[data-i18n-placeholder]'), function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-placeholder'))); });
+    [].forEach.call(document.querySelectorAll('[data-i18n-aria]'), function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
   }
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : NaN; }
   function fmt(n, d) { return IC.fmt(n, d); }
   function fmt0(n) { return isFinite(n) ? Math.round(n).toLocaleString('th-TH') : '—'; }
+  function qtyText(n) { return Number(n).toLocaleString('th-TH', { maximumFractionDigits: 6 }); } // เศษหุ้นสหรัฐฯ ไม่ปัดทิ้ง
   function esc(s) { return IC.esc(s); }
-  function baht(n) { if (!isFinite(n)) return '—'; return (n < 0 ? '−' : '') + '฿' + Math.round(Math.abs(n)).toLocaleString('th-TH'); }
-  function usd0(n) { if (!isFinite(n)) return '—'; return (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('th-TH', { maximumFractionDigits: 0 }); }
+  function baht(n) { return IC.money(n, 'THB', 0); }
+  function usd0(n) { return IC.money(n, 'USD', 0); }
   function money0(n) { return M.ccy === 'USD' ? usd0(n) : baht(n); }
+  function sgn(n) { return n > 0 ? '+' : n < 0 ? '−' : ''; }
+  function signed(n, ccy) { var d = ccy === 'USD' && Math.abs(n) < 1000 ? 2 : 0, r = Number(Math.abs(n).toFixed(d)); return (r ? sgn(n) : '') + IC.money(r, ccy, d); }
+  function pctS(n, d) { d = d == null ? 2 : d; var r = Number(Math.abs(n).toFixed(d)); return (r ? sgn(n) : '') + fmt(r, d) + '%'; }
+  function dirCls(n) { return n > 0 ? 'up' : n < 0 ? 'dn' : ''; }
+  function dayText(day) { return IC.date(new Date(day + 'T12:00:00'), { day: 'numeric', month: 'short' }); }
   function cacheAgeText(ts) { return IC.ago(ts); }
+  function norm(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/\.BK$/, ''); }
 
+  /* หุ้นที่กำลังดู: sym = null → หน้ารวม (หรือกราฟตัวอย่างเมื่อ demo) · เปลี่ยนหุ้น/โหลดใหม่ = tok ใหม่ ผลของรอบเก่าทิ้ง */
+  var view = { sym: null, mkt: null, demo: false }, loadTok = 0, loadedAt = 0;
   var lastSeries = null, lastAnalysis = null, lastNewsItems = null, lastSource = { kind: 'real' }, lastLive = null;
+  var auto = { entry: true, stop: true }; // ช่องที่ผู้ใช้ยังไม่ได้พิมพ์เอง = ตามราคาล่าสุดได้
 
   /* ── รหัสจาก InvestCalc → ข้อความ ── */
   var WHY_KEY = { cheapRange: 'whyCheap', expensiveRange: 'whyExpensive', rsiLow: 'whySellEase', rsiHigh: 'whyHot', momUp: 'whyMomUp', momDn: 'whyMomDn',
@@ -954,7 +953,6 @@
 
   /* ── ดึงราคา ── */
   function yahooOf(sym) { return sym + M.suffix; }
-  function getSeries(sym) { return IC.series(yahooOf(sym)); }
 
   /* ══ กราฟ lightweight-charts ══ */
   var LWC = null, chart = null, candle = null, volS = null, ma20S = null, ma50S = null, rsiChart = null, rsiS = null;
@@ -1086,50 +1084,73 @@
   /* ══ ป้อนชุดข้อมูล → วิเคราะห์ + วาดกราฟ ══ */
   var statusKeep = '', statusCls = '';
   function setStatus(msg, cls) { statusKeep = msg; statusCls = cls; var el = $('fetchStatus'); el.textContent = String(msg == null ? '' : msg); el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setManualStatus(msg, cls) { var el = $('manualStatus'); el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
   function setSourceBadge(src, days) {
-    var el = $('chartSource'); if (!el) return;
+    var el = $('chartSource');
     if (src) lastSource = src; else src = lastSource;
     if (src.kind === 'demo') { el.className = 'badge wrap warn'; el.textContent = t('demoBadge'); }
     else if (src.kind === 'paste') { el.className = 'badge wrap'; el.textContent = t('pastedBadge', { days: days }); }
-    else { el.className = 'badge wrap ok'; el.textContent = t('realBadge', { label: src.label || t('realBadgeLabel'), status: src.stale ? t('staleLatestPrice', { age: cacheAgeText(src.cachedAt) }) : t('realBadgeLabel'), days: days }); }
+    else { el.className = 'badge wrap' + (src.stale ? ' warn' : ' ok'); el.textContent = t('realBadge', { label: src.label, status: src.stale ? t('staleLatestPrice', { age: cacheAgeText(src.cachedAt) }) : t('realBadgeLabel'), days: days }); }
   }
-  function useSeries(s, msg, cls, src) {
+  function useSeries(s, src) {
     lastSeries = s;
-    var c = s.closes;
-    $('price').value = c[c.length - 1].toFixed(2);
-    $('hi').value = Math.max.apply(null, c).toFixed(2);
-    $('lo').value = Math.min.apply(null, c).toFixed(2);
-    if (msg) setStatus(msg, cls);
+    var c = s.closes, last = c[c.length - 1], lo = Math.min.apply(null, c), hi = Math.max.apply(null, c);
+    $('price').value = last.toFixed(2); $('hi').value = hi.toFixed(2); $('lo').value = lo.toFixed(2);
     setSourceBadge(src, c.length);
     showAnalysis(analyze(s));
+    $('rngBox').hidden = !(hi > lo);
+    $('rngLo').textContent = fmt(lo); $('rngHi').textContent = fmt(hi);
+    $('rngCap').textContent = t('rngCap', { days: c.length });
+    $('rngBar').setAttribute('aria-label', t('rngAria', { lo: fmt(lo), hi: fmt(hi), price: fmt(last) }));
+    $('rngDot').style.left = (hi > lo ? (last - lo) / (hi - lo) * 100 : 50) + '%';
     if (!buildChart(s)) setStatus(tl('chartLibFail'), 'err');
-    updatePriceFx();
   }
-  function companyOf(sym) { return getCompanyInfo(sym); }
-  function updateStockHead(sym) {
+  function updateStockHead() {
+    var c = view.sym && getCompanyInfo(view.sym);
     $('shead').style.display = 'flex';
-    $('stkSym').textContent = sym;
-    var c = companyOf(sym);
-    $('stkName').textContent = c ? c.name : sym;
-    $('stkSector').textContent = c ? c.sector : t('defaultSector');
+    $('stkSym').textContent = view.demo ? t('sampleWord') : view.sym;
+    $('stkName').textContent = c ? c.name : '';
+    $('stkSector').textContent = c ? c.sector : t('defaultSector'); $('stkSector').hidden = view.demo;
+    $('crumbHere').textContent = $('stkSym').textContent;
   }
+  /* ราคาที่หัวหุ้น: สด → แคช quote/series ตัวใหม่กว่า (ค่าเดียวกับแถวในหน้ารวม) → ราคาที่กรอก/วาง/ตัวอย่าง */
+  function renderPrice() {
+    var price = NaN, chg = null, pct = null, asOf = '', real = view.sym && lastSource.kind === 'real';
+    var q = real ? Calc.cachedQuote(IC.lsJson, yahooOf(view.sym)) : null;
+    if (real && lastLive) {
+      price = Number(lastLive.price); chg = lastLive.change; pct = lastLive.pct;
+      asOf = t('liveAsOf', { source: lastLive.source, time: liveTime(lastLive) });
+    } else if (q) {
+      var mv = Calc.dayMove(yahooOf(view.sym), q, Date.now());
+      price = q.price; if (mv) { chg = mv.chg; pct = mv.pct; }
+      asOf = t('pxAsOf', { day: dayText(q.day), age: cacheAgeText(q.ts) });
+    } else if (lastAnalysis) {
+      price = lastAnalysis.price;
+      var c = lastSeries && lastSeries.closes, prev = c && c.length > 1 ? c[c.length - 2] : NaN;
+      if (prev) { chg = price - prev; pct = chg / prev * 100; }
+      asOf = lastSource.kind === 'manual' ? t('typedPrice') : '';
+    }
+    $('px').textContent = isFinite(price) ? IC.money(price, M.ccy, 2) : '—';
+    var ok = chg != null && isFinite(chg) && isFinite(pct);
+    $('chg').textContent = ok ? sgn(chg) + fmt(Math.abs(chg)) + ' (' + pctS(pct) + ')' : '';
+    $('chg').className = 'delta ' + (ok ? dirCls(chg) : '');
+    $('pxAsOf').textContent = asOf;
+    $('priceFx').textContent = fxOn() && isFinite(price) ? t('perShareAtRate', { v: IC.money(price * fxRate, 'THB', 2) }) : '';
+    return price;
+  }
+  function autofill(id, v) { if (auto[id] && isFinite(v)) $(id).value = Number(v).toFixed(2); }
   function showAnalysis(a) {
     lastAnalysis = a;
     var bulbColors = { green: 'var(--ome-ok)', yellow: 'var(--ome-warn)', red: 'var(--ome-err)' };
     $('verdictDot').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
     $('verdictTxt').textContent = a.verdict;
-    $('whyTitle').textContent = a.verdict;
-    var lines = [a.why];
+    var lines = a.why ? [a.why] : [];
     if (a.prosT && a.prosT.length > 1) lines = lines.concat(a.prosT.slice(1));
     if (a.consT && a.consT.length) lines = lines.concat(a.consT);
+    lines = lines.filter(function (x, i) { return lines.indexOf(x) === i; }); // เหตุผลหลักซ้ำกับข้อแรกของ cons ได้
     $('whyList').innerHTML = lines.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
-    $('px').textContent = fmt(a.price);
-    var prevClose = (lastSeries && lastSeries.closes.length > 1) ? lastSeries.closes[lastSeries.closes.length - 2] : NaN;
-    if (isFinite(prevClose) && prevClose) {
-      var diff = a.price - prevClose, pct = diff / prevClose * 100;
-      $('chg').textContent = (diff >= 0 ? '+' : '−') + fmt(Math.abs(diff)) + ' (' + (diff >= 0 ? '+' : '−') + fmt(Math.abs(pct)) + '%)';
-      $('chg').className = 'delta ' + (diff >= 0 ? 'up' : 'dn');
-    } else { $('chg').textContent = '—'; $('chg').className = 'delta'; }
+    $('verdictChip').hidden = false; $('whyBox').hidden = !lines.length || $('verdictChip').getAttribute('aria-expanded') !== 'true';
+    var price = renderPrice();
     if (a.det && !a.simple && isFinite(a.det.rsi)) {
       var d = a.det, rows = [
         [t('detEma20'), fmt(d.ema20)], [t('detEma50'), fmt(d.ema50)],
@@ -1143,136 +1164,140 @@
       $('detKv').innerHTML = html;
       $('detailsBox').style.display = 'block';
     } else { $('detailsBox').style.display = 'none'; }
-    if (!$('entry').value) $('entry').value = a.price.toFixed(2);
-    if (!$('stop').value && isFinite(a.suggestStop)) $('stop').value = a.suggestStop.toFixed(2);
+    autofill('entry', price); autofill('stop', a.suggestStop);
     if (a.light && a.light !== 'gray' && IC.aiAvailable()) {
       $('aiSumCard').style.display = 'block';
       $('aiSumOut').style.display = 'none'; $('aiSumOut').textContent = '';
       setAiStatus('', '');
     } else $('aiSumCard').style.display = 'none';
   }
+  /* ราคาที่ผู้ใช้กรอกเอง (ไม่มี/ไม่ใช้ข้อมูลจากเน็ต) */
   function doAnalyze() {
     if (lastSeries) { useSeries(lastSeries); return; }
     var price = num($('price').value), hi = num($('hi').value), lo = num($('lo').value);
-    if (!isFinite(price)) { setStatus(tl('enterPriceFirst'), 'err'); return; }
-    $('chartCard').style.display = 'none';
-    if (isFinite(hi) && isFinite(lo) && hi > lo) showAnalysis(decorate(Calc.analyzeSimple(price, hi, lo)));
-    else {
-      showAnalysis({ light: 'gray', verdict: t('gapNeedInfo'), why: t('gapNeedInfoWhy'), prosT: [], consT: [], pros: [], cons: [], price: price, suggestStop: price * 0.95, resistance: NaN, det: {}, simple: true });
-      $('detailsBox').style.display = 'none';
-    }
-    updatePriceFx();
+    if (!(price > 0)) { setManualStatus(t('enterPriceFirst'), 'err'); return; }
+    setManualStatus(''); setStatus(''); destroyChart(); $('rngBox').hidden = true;
+    lastSource = { kind: 'manual' };
+    if (hi > lo) showAnalysis(decorate(Calc.analyzeSimple(price, hi, lo)));
+    else showAnalysis({ light: 'gray', verdict: t('gapNeedInfo'), why: '', prosT: [], consT: [], pros: [], cons: [], price: price, suggestStop: price * 0.95, resistance: NaN, det: {}, simple: true });
+  }
+  function onManualInput(e) {
+    loadTok++; IC.live.stop(); lastLive = null; lastSeries = null; // เลิกรอผลจากเน็ต ไม่ให้มาทับค่าที่กำลังพิมพ์
+    /* หุ้นที่ถืออยู่และไม่มีราคาตลาดในแคช: ราคานี้คือราคาที่ใช้คิดมูลค่าพอร์ต (ฟิลด์ cur เดิม) */
+    var v = num($('price').value);
+    if (e.target.id === 'price' && view.sym && v > 0 && !Calc.cachedQuote(IC.lsJson, yahooOf(view.sym)) && lotsOf(view.sym).length) { setCur(view.sym, v); renderHeld(); }
   }
 
   /* ══ Live (Gateway/Twelve Data) — ตั้งค่าในกล่องเดียวของ InvestCore ══ */
   var liveUIArgs = null; // label/meta เป็นข้อความหรือฟังก์ชัน (ฟังก์ชัน = แปลใหม่ตอนสลับภาษา)
   function setLiveUI(kind, label, meta) {
     liveUIArgs = [kind, label, meta];
-    var dot = $('marketLiveDot'), title = $('marketLiveLabel'), m = $('marketLiveMeta');
-    dot.className = 'market-live-dot ' + (kind === 'live' ? 'live' : kind === 'delay' ? 'delay' : '');
-    var val = function (x) { return typeof x === 'function' ? x() : x; };
-    title.textContent = t('liveModePrefix') + val(label); m.textContent = val(meta) || '';
+    $('marketLiveDot').className = 'market-live-dot ' + (kind === 'live' ? 'live' : kind === 'delay' ? 'delay' : '');
+    $('marketLiveLabel').textContent = t('liveModePrefix') + label(); $('marketLiveMeta').textContent = meta() || '';
   }
-  function curSym() { return ($('sym').value || '').trim().toUpperCase().replace(/\.BK$/, ''); }
-  function applyLiveQuote(q) {
+  function liveTime(q) { return q.timestamp ? new Date(q.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'; }
+  function applyLiveQuote(sym, q) {
+    if (view.sym !== sym || lastSource.kind !== 'real') return;
     lastLive = q;
-    var p = $('price'); if (p) { p.value = Number(q.price).toFixed(2); p.dispatchEvent(new Event('input', { bubbles: true })); }
-    var e = $('entry'); if (e && !e.value) e.value = Number(q.price).toFixed(2);
-    var ch = isFinite(q.change) ? (q.change >= 0 ? '+' : '−') + Number(Math.abs(q.change)).toFixed(2) : '—';
-    var pc = isFinite(q.pct) ? ' (' + (q.pct >= 0 ? '+' : '') + Number(q.pct).toFixed(2) + '%)' : '';
-    var tm = q.timestamp ? new Date(q.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
-    setLiveUI('live', function () { return t('liveReal'); }, function () { return q.source + ' · ' + ch + pc + ' · ' + t('updatedAt') + tm; });
-    setStatus(tl('latestPriceMsg', { price: Number(q.price).toFixed(2), source: q.source, time: tm }), 'ok');
+    $('price').value = Number(q.price).toFixed(2);
+    autofill('entry', q.price); renderPrice();
+    setLiveUI('live', function () { return t('liveReal'); }, function () { return q.source + ' · ' + t('updatedAt') + liveTime(q); });
   }
   function startLive() {
     IC.live.stop();
-    var c = IC.live.cfg();
-    if (c.provider === 'yahoo') { setLiveUI('', function () { return t('liveHistorical'); }, function () { return t('liveYahooMeta'); }); return; }
-    IC.live.start(curSym, M.live, applyLiveQuote, function (err) {
+    if (IC.live.cfg().provider === 'yahoo') { setLiveUI('', function () { return t('liveHistorical'); }, function () { return t('liveYahooMeta'); }); return; }
+    if (!view.sym) return;
+    var sym = view.sym;
+    IC.live.start(sym, M.live, function (q) { applyLiveQuote(sym, q); }, function (err) {
+      if (view.sym !== sym) return;
       var reason = err && err.message;
+      lastLive = null; if (lastSource.kind === 'real') renderPrice();
       setLiveUI('delay', function () { return t('liveFallback'); }, function () { return reason ? (t('liveNoConn') + ' — ' + reason) : t('liveNoConn'); });
     });
   }
-  function refreshLive() {
-    var c = IC.live.cfg(), sym = curSym();
-    if (!sym || c.provider === 'yahoo') { setLiveUI('', t('liveHistorical'), t('liveYahooMeta')); return; }
-    IC.live.quote(sym, M.live).then(applyLiveQuote, function (err) { setLiveUI('delay', t('liveFallback'), err && err.message ? t('liveNoConn') + ' — ' + err.message : t('liveNoConn')); });
-  }
 
-  function doFetch() {
-    var sym = curSym();
-    if (!sym) { setStatus(tl('typeSymFirst'), 'err'); return; }
-    setStatus(tl('fetchingData', { sym: sym })); $('fetchBtn').disabled = true;
-    updateStockHead(sym);
-    var c = IC.live.cfg();
-    var livePromise = c.provider === 'yahoo' ? Promise.reject(new Error('historical')) : IC.live.quote(sym, M.live);
-    livePromise.then(function (q) {
-      applyLiveQuote(q);
-      return getSeries(sym).then(function (r) { useSeries(r.series, tl('liveFromMsg', { sym: sym, source: q.source, days: r.series.closes.length }), 'ok', { kind: 'real', label: sym }); showStockNews(sym); });
-    }).catch(function () {
-      return getSeries(sym).then(function (r) {
-        var s = r.series;
-        if (r.stale) useSeries(s, tl('staleDataMsg', { age: cacheAgeText(r.cachedAt), days: s.closes.length }), 'ok', { kind: 'real', label: sym, stale: true, cachedAt: r.cachedAt });
-        else useSeries(s, tl('histFromMsg', { source: 'Yahoo', days: s.closes.length }), 'ok', { kind: 'real', label: sym });
-        showStockNews(sym);
-      });
-    }).catch(function () { setStatus(tl('notFoundMsg', { sym: sym }), 'err'); }).then(function () { $('fetchBtn').disabled = false; });
+  /* ══ โหลดหุ้นตัวที่เปิด: แคชขึ้นก่อน แล้วแทนด้วยของใหม่ ══ */
+  function loadStock(opts) {
+    opts = opts || {};
+    var sym = view.sym, y = yahooOf(sym), my = ++loadTok, cached = IC.loadSeries(y);
+    lastSource = { kind: 'real', label: sym };
+    if (cached && (!lastSeries || opts.first)) useSeries(cached, { kind: 'real', label: sym, stale: true, cachedAt: cached.cachedAt });
+    else renderPrice();
+    setStatus(tl('fetchingData', { sym: sym })); $('marketRefresh').disabled = true;
+    startLive();
+    return IC.series(y, { maxAge: opts.force ? 0 : 5 * 60000 }).then(function (r) {
+      if (my !== loadTok) return;
+      loadedAt = Date.now();
+      setStatus(r.stale ? tl('staleDataMsg', { age: cacheAgeText(r.cachedAt) }) : '', r.stale ? 'err' : '');
+      useSeries(r.series, { kind: 'real', label: sym, stale: r.stale, cachedAt: r.cachedAt });
+      renderHeld();
+    }, function (e) {
+      if (my !== loadTok) return;
+      var other = market === 'th' ? 'us' : 'th';
+      if (opts.searched && /http 404/.test(String(e && e.message))) {
+        return IC.series(sym + MARKETS[other].suffix).then(function () { if (my === loadTok) go(other, sym, true); }, function () { if (my === loadTok) loadFailed(sym); });
+      }
+      loadFailed(sym);
+    }).then(function () { if (my === loadTok) $('marketRefresh').disabled = false; });
   }
-  function doDemo() { $('stockNewsCard').style.display = 'none'; updateStockHead(t('sampleWord')); useSeries(Calc.demoData(M.key === 'us' ? 150 : 32), tl('demoMsg'), 'ok', { kind: 'demo' }); }
+  function loadFailed(sym) {
+    var q = Calc.cachedQuote(IC.lsJson, yahooOf(sym));
+    setStatus(q ? tl('staleDataMsg', { age: cacheAgeText(q.ts) }) : tl('notFoundMsg', { sym: sym }), 'err');
+    if (q && !$('price').value) $('price').value = q.price.toFixed(2);
+    $('manualBox').open = true;
+  }
   function doPaste() {
     var s = Calc.parsePaste($('pasteBox').value || '');
-    if (!s) { setStatus(tl('pasteAtLeast5'), 'err'); return; }
-    $('stockNewsCard').style.display = 'none';
-    useSeries(s, tl('pastedMsg', { days: s.closes.length }), 'ok', { kind: 'paste' });
+    if (!s) { setManualStatus(t('pasteAtLeast5'), 'err'); return; }
+    loadTok++; IC.live.stop(); lastLive = null; setStatus('');
+    useSeries(s, { kind: 'paste' });
+    setManualStatus(t('pastedMsg', { days: s.closes.length }), 'ok');
   }
 
   /* ══ อัตราแลกเปลี่ยน (เฉพาะ #us) — ≈ ฿ ในผลลัพธ์ ══ */
   var fxRate = NaN;
-  function fxOn() { return market === 'us' && !!($('fxShowChk') && $('fxShowChk').checked) && isFinite(fxRate) && fxRate > 0; }
+  function fxOn() { return market === 'us' && $('fxShowChk').checked && fxRate > 0; }
   function fxSpan(n) { return (fxOn() && isFinite(n)) ? (' <span class="fx-sub">(≈ ' + baht(n * fxRate) + ')</span>') : ''; }
-  function updatePriceFx() {
-    var el = $('priceFx'); if (!el) return;
-    var p = num($('price').value);
-    el.textContent = (fxOn() && isFinite(p)) ? t('perShareAtRate', { v: baht(p * fxRate) }) : '';
-  }
-  function setFxStatus(msg, cls) { var el = $('fxStatus'); if (el) { el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); } }
+  function setFxStatus(msg, cls) { var el = $('fxStatus'); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function onFxChange() { renderPrice(); renderHeld(); if ($('riskResult').classList.contains('show')) doCalc(); }
   function doFxFetch() {
     setFxStatus(t('fxFetching'));
     IC.fx('USD', { force: true }).then(function (r) {
       fxRate = r.rate; $('fxRate').value = r.rate.toFixed(2);
       setFxStatus(r.stale ? t('fxUsingSaved', { age: cacheAgeText(r.ts) }) : t('fxFromYahoo'), 'ok');
-      updatePriceFx(); if ($('riskResult').classList.contains('show')) doCalc(); renderPf();
+      onFxChange();
     }, function () { setFxStatus(t('fxAutoFail'), 'err'); });
   }
 
-  /* ══ ข่าวหุ้นตัวที่กำลังดู ══ */
-  var newsSym = null;
-  function showStockNews(sym) {
-    newsSym = sym;
+  /* ══ ข่าวของหุ้นตัวนี้ — หัวข้อ + แหล่ง + เวลา ══ */
+  function newsTitle(n) { // Google News ต่อท้ายหัวข้อด้วย " - แหล่ง" ซ้ำกับบรรทัดแหล่งข่าว
+    var tail = ' - ' + n.source;
+    return n.source && n.title.slice(-tail.length) === tail ? n.title.slice(0, -tail.length) : n.title;
+  }
+  function showStockNews(force) {
+    var sym = view.sym, q = M.newsQ(sym), box = $('stockNewsBlock');
+    lastNewsItems = null;
     $('stockNewsCard').style.display = 'block';
     $('stockNewsTitle').textContent = t('stockNewsWithSym', { sym: sym });
-    $('oppdayRow').style.display = market === 'th' ? '' : 'none';
-    renderNewsBlock($('stockNewsBlock'), sym, true);
-  }
-  function renderNewsBlock(el, sym, main) {
-    if (!el) return;
-    if (main) lastNewsItems = null;
-    var q = M.newsQ(sym);
-    var link = '<a class="news-search-link" target="_blank" rel="noopener" href="' + esc(IC.newsSearchUrl(q)) + '">' + t('searchNewsMyself') + '</a>';
-    el.innerHTML = t('searchingNews', { sym: esc(sym) }) + link;
-    IC.news(q, { limit: 5, maxAge: 8 * 3600000 }).then(function (r) {
-      el.innerHTML = '<ul class="news-list">' + r.items.map(function (n) {
-        return '<li><a href="' + esc(n.link) + '" target="_blank" rel="noopener">' + esc(n.title) + '</a><span class="news-date">' + esc(IC.newsDate(n.pubDate)) + '</span></li>';
-      }).join('') + '</ul>' + t('moreNews') + link;
-      if (main) lastNewsItems = r.items;
-    }, function () { el.innerHTML = t('newsAutoFail') + link; });
+    $('oppdayLink').hidden = market !== 'th';
+    $('newsMore').href = IC.newsSearchUrl(q);
+    $('newsAsOf').textContent = ''; box.textContent = t('searchingNews', { sym: sym });
+    IC.news(q, { limit: 6, maxAge: 3600000, force: force }).then(function (r) {
+      if (view.sym !== sym) return;
+      lastNewsItems = r.items;
+      box.innerHTML = '<ul class="news-list">' + r.items.map(function (n) {
+        var when = IC.newsDate(n.pubDate);
+        return '<li><a href="' + esc(/^https?:/i.test(n.link) ? n.link : '#') + '" target="_blank" rel="noopener">' + esc(newsTitle(n)) + '</a><span class="news-date">' + esc([n.source, when].filter(Boolean).join(' · ')) + '</span></li>';
+      }).join('') + '</ul>';
+      $('newsAsOf').textContent = r.stale ? t('newsSaved', { age: cacheAgeText(r.cachedAt) }) : '';
+    }, function () { if (view.sym === sym) box.textContent = t('newsAutoFail'); });
   }
 
   /* ══ สรุปด้วย AI (คลาวด์อย่างเดียว) ══ */
   function setAiStatus(text, cls) { var el = $('aiSumStatus'); if (!el) return; el.textContent = text || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
   function buildStockContext() {
     var a = lastAnalysis; if (!a || !a.det) return null;
-    var sym = (lastSource && lastSource.label) ? lastSource.label : (curSym() || t(market === 'us' ? 'thisStockFallback' : 'thisStock'));
+    var sym = view.sym || t('sampleWord');
     var lines = [t('ctxStock', { v: sym }), t('ctxLatestPrice', { v: fmt(a.price) }), t('ctxVerdict', { v: a.verdict, why: a.why })];
     if (a.prosT && a.prosT.length) lines.push(t('ctxPros', { v: a.prosT.join(', ') }));
     if (a.consT && a.consT.length) lines.push(t('ctxCons', { v: a.consT.join(', ') }));
@@ -1310,7 +1335,8 @@
     return market === 'th' ? { th: COMPANY_INFO, en: COMPANY_INFO_EN, fth: SECTOR_FACTORS, fen: SECTOR_FACTORS_EN }
       : { th: US_COMPANY_INFO, en: US_COMPANY_INFO_EN, fth: US_SECTOR_FACTORS, fen: US_SECTOR_FACTORS_EN };
   }
-  function getCompanyInfo(sym) { var T = companyTables(); return (IC.getLang() === 'en' ? T.en : T.th)[sym]; }
+  function getCompanyInfo(sym) { return companyIn(market, sym); }
+  function companyIn(mkt, sym) { var en = IC.getLang() === 'en'; return (mkt === 'th' ? (en ? COMPANY_INFO_EN : COMPANY_INFO) : (en ? US_COMPANY_INFO_EN : US_COMPANY_INFO))[sym]; }
   function companyInfoUrl(sym) { return 'https://www.google.com/search?q=' + encodeURIComponent(sym + ' บริษัท ทำธุรกิจอะไร'); }
   function companyInfoHtml(sym) {
     var c = getCompanyInfo(sym), T = companyTables();
@@ -1350,7 +1376,7 @@
     var capital = num($('capital').value), riskPct = num($('riskPct').value);
     var entry = num($('entry').value), stop = num($('stop').value), comm = num($('comm').value), commMin = num($('commMin').value);
     if (!isFinite(entry)) entry = num($('price').value);
-    if (!isFinite(entry)) { setStatus(tl('enterEntryFirst'), 'err'); return; }
+    if (!isFinite(entry)) { $('riskHeadline').innerHTML = '<span class="dn">' + esc(t('enterEntryFirst')) + '</span>'; $('riskKv').innerHTML = ''; $('tpRow').innerHTML = ''; $('riskResult').classList.add('show'); $('saveBtn').style.display = 'none'; return; }
     if (!isFinite(stop)) { stop = (lastAnalysis && isFinite(lastAnalysis.suggestStop)) ? lastAnalysis.suggestStop : entry * 0.95; $('stop').value = stop.toFixed(2); }
     if (!isFinite(capital) || capital <= 0) { capital = M.capital; $('capital').value = capital; }
     if (!isFinite(riskPct) || riskPct <= 0) { riskPct = 2; $('riskPct').value = riskPct; }
@@ -1380,26 +1406,141 @@
     if (res.note) $('tpRow').innerHTML += '<div class="callout warn">' + esc(noteText(res)) + '</div>';
     if (res.minKicksIn) $('tpRow').innerHTML += '<div class="callout warn">' + t('commMinNote', { min: fmt0(commMin), pct: fmt(res.commPct, 1), breakeven: fmt(res.breakeven) }) + '</div>';
     box.classList.add('show');
-    $('saveBtn').style.display = 'inline-flex';
-    $('saveBtn')._data = { sym: curSym() || t('thisStock'), shares: res.shares, cost: entry };
+    $('saveBtn').style.display = view.sym ? 'inline-flex' : 'none'; // กราฟตัวอย่างไม่มีชื่อหุ้นให้บันทึก
+    $('saveBtn')._data = view.sym ? { sym: view.sym, shares: res.shares, cost: entry } : null;
   }
 
   /* ══ พอร์ต — อ่านสด → แก้ → เขียน (คีย์เดิม) · แก้/ลบด้วย ts ══ */
-  function pfKey() { return P + M.pf; }
-  function loadPf() { try { var a = JSON.parse(localStorage.getItem(pfKey())); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-  function writePf(a) { try { localStorage.setItem(pfKey(), JSON.stringify(a)); } catch (e) {} }
+  function pfKey(mkt) { return P + MARKETS[mkt || market].pf; }
+  function loadPf(mkt) { var a = IC.lsJson(pfKey(mkt)); return Array.isArray(a) ? a : []; }
+  function writePf(a, mkt) { IC.lsSet(pfKey(mkt), a); }
   function uniqueTs(list) { var ts = Date.now(); while (list.some(function (r) { return r && r.ts === ts; })) ts++; return ts; }
-  function addHolding(sym, shares, cost) {
-    var pf = loadPf(); pf.push({ sym: sym, shares: shares, cost: cost, ts: uniqueTs(pf) }); writePf(pf);
+  function addHolding(mkt, sym, shares, cost) {
+    var pf = loadPf(mkt); pf.push({ sym: sym, shares: shares, cost: cost, ts: uniqueTs(pf) }); writePf(pf, mkt);
   }
-  function updateHolding(ts, mut) {
-    var pf = loadPf(); pf.forEach(function (h) { if (h && h.ts === ts) mut(h); }); writePf(pf);
-  }
+  function lotsOf(sym) { return loadPf().filter(function (h) { return h && norm(h.sym) === sym; }); }
+  function setCur(sym, price) { var pf = loadPf(); pf.forEach(function (h) { if (h && norm(h.sym) === sym) h.cur = price; }); writePf(pf); }
   function removeHolding(ts) { writePf(loadPf().filter(function (h) { return !(h && h.ts === ts); })); }
-  function plHtml(pl, pct) {
-    return (pl >= 0 ? '+' : '−') + money0(Math.abs(pl)).replace(/^−/, '') + ' (' + (pct >= 0 ? '+' : '') + fmt(pct, 1) + '%)' + fxSpan(pl);
+
+  /* มูลค่า/กำไรทุกตัวมาจาก InvestCalc.stockBook (netWorth ตัวเดียวกับกล่องพอร์ตหน้าแรก) */
+  function book() {
+    var data = { thstock: loadPf('th'), globalstock: loadPf('us') };
+    return Calc.stockBook(data, Calc.collectPrices(IC.lsJson, data), Date.now());
   }
-  function sellLevelsHtml(levels, a) {
+  var MAX_ROWS = 8, quoteFail = {}, refreshing = false;
+  function priceCol(price, ccy, mv, src) {
+    var sub = src === 'manual' ? '<small>' + esc(t('typedPrice')) + '</small>'
+      : mv ? (mv.fresh ? '<small class="' + dirCls(mv.chg) + '">' + pctS(mv.pct) + '</small>' : '<small>' + esc(dayText(mv.day)) + '</small>') : '<small>' + (price == null ? esc(t('noPrice')) : '—') + '</small>';
+    return '<span class="col px-col">' + (price == null ? '—' : IC.money(price, ccy, 2)) + sub + '</span>';
+  }
+  function rowHtml(mkt, sym, meta, cols) {
+    return '<button type="button" class="list-row stock-row" data-mkt="' + mkt + '" data-sym="' + esc(sym) + '"><span class="grow"><span class="title">' + esc(sym) + '</span><span class="meta one">' + esc(meta) + '</span></span>' + cols + '</button>';
+  }
+  function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
+  function moreBtn(btn, n, all) { btn.hidden = n <= MAX_ROWS; btn.textContent = all ? t('showLess') : t('showAll', { n: n }); btn.setAttribute('aria-expanded', String(!!all)); }
+  function renderHold() {
+    var b = book(), ui = IC.ui.get(), html = '', box = $('holdBody');
+    $('holdRefresh').hidden = !b.rows.length; $('journalLink').hidden = !b.rows.length;
+    if (!b.rows.length) { moreBtn($('holdAll'), 0); box.innerHTML = '<div class="empty compact"><p>' + esc(t('pfEmptyDefault')) + '</p></div>'; return; }
+    /* ไม่มีอัตราแลกเปลี่ยนและถือแต่หุ้นต่างประเทศ = รวมเป็นดอลลาร์ (ไม่เดาอัตรา) */
+    var usdOnly = !b.counted, us = b.markets.us, th = b.markets.th, ccy = usdOnly ? 'USD' : 'THB';
+    var total = usdOnly ? us.value : b.total, pl = usdOnly ? us.pl : b.pl, plPct = usdOnly ? us.plPct : b.plPct, cells = '';
+    html += '<div class="hold-k">' + esc(t('totalValue')) + '</div><div class="hold-total" id="holdTotal">' + IC.money(total, ccy, 0) + '</div>';
+    if (b.day) cells += cell(b.day.when === 'today' ? t('dayToday') : b.day.when === 'mixed' ? t('dayMixed') : t('dayOn', { day: dayText(b.day.when) }), signed(b.day.pl, 'THB'), pctS(b.day.pct) + (b.day.n < b.rows.length ? ' · ' + esc(t('nOfM', { n: b.day.n, m: b.rows.length })) : ''), dirCls(b.day.pl));
+    else cells += cell(t('dayToday'), '—');
+    cells += plPct == null || !b.rows.some(function (r) { return r.price != null; }) ? cell(t('plTotal'), '—') : cell(t('plTotal'), signed(pl, ccy), pctS(plPct), dirCls(pl));
+    if (th.n && us.n) cells += cell(t('tabTh'), IC.money(th.value, 'THB', 0), th.plPct == null ? '' : pctS(th.plPct)) + cell(t('tabUs'), IC.money(us.value, 'USD', 0), us.plPct == null ? '' : pctS(us.plPct));
+    html += '<div class="strip ' + (th.n && us.n ? 'four' : 'two') + ' hold-sum" id="holdSum">' + cells + '</div>';
+
+    var failed = b.rows.filter(function (r) { return quoteFail[r.yahoo]; }), oldest = Math.min.apply(null, (failed.length ? failed : b.rows).map(function (r) { return r.priceTs || Infinity; })), notes = '';
+    if (b.missingFx && !usdOnly) notes += '<span class="badge warn">' + esc(t('noFx')) + '</span>';
+    if (refreshing) notes += esc(t('refreshing'));
+    else if (failed.length) notes += '<span class="badge warn">' + esc(t('quotesFail', { n: failed.length })) + '</span>' + (isFinite(oldest) ? esc(t('savedPrice', { age: cacheAgeText(oldest) })) : '');
+    else if (isFinite(oldest)) notes += esc(t('updatedAgo', { age: cacheAgeText(oldest) }));
+    html += '<p class="hold-note" id="holdNote" role="status">' + notes + '</p>';
+
+    var rows = ui.stockAll ? b.rows : b.rows.slice(0, MAX_ROWS);
+    html += '<div class="hold-head" aria-hidden="true"><span>' + esc(t('pfThSym')) + '</span><span>' + esc(t('colPrice')) + '</span><span>' + esc(t('pfThPl')) + '</span></div><div class="list plain" id="holdRows">' + rows.map(function (r) {
+      return rowHtml(r.mkt, r.sym, t('nShares', { n: qtyText(r.qty) }), priceCol(r.price, r.ccy, r.move, r.src) +
+        '<span class="col pl-col ' + (r.pl == null ? '' : dirCls(r.pl)) + '">' + (r.pl == null ? '—<small>' + esc(r.avg == null ? t('noCost') : '') + '</small>' : signed(r.pl, r.ccy) + '<small class="' + dirCls(r.pl) + '">' + pctS(r.plPct, 1) + '</small>') + '</span>');
+    }).join('') + '</div>';
+    box.innerHTML = html;
+    moreBtn($('holdAll'), b.rows.length, ui.stockAll);
+  }
+
+  /* ══ ติดตาม — คีย์ hub:watch:thai|global เดิม (ใช้ร่วมกับหน้าการลงทุนและหน้าแรก) · ดัชนี/คริปโตที่อยู่ในคีย์ไม่แตะ ══ */
+  var WATCH = { th: P + 'hub:watch:thai', us: P + 'hub:watch:global' };
+  function loadWatch(mkt) { var a = IC.lsJson(WATCH[mkt]); return Array.isArray(a) ? a : []; }
+  function isWatched() { return loadWatch(market).map(norm).indexOf(view.sym) >= 0; }
+  function toggleWatch() {
+    var a = loadWatch(market), on = isWatched();
+    a = on ? a.filter(function (s) { return norm(s) !== view.sym; }) : a.concat(view.sym);
+    if (a.length) IC.lsSet(WATCH[market], a); else localStorage.removeItem(WATCH[market]); // ว่าง = ลบคีย์ แบบเดียวกับหน้าการลงทุน
+    renderWatchBtn();
+    window.tanotToast(t(on ? 'watchRemoved' : 'watchAdded', { sym: view.sym }), 'ok');
+  }
+  function renderWatchBtn() { $('watchBtn').setAttribute('aria-pressed', String(!!view.sym && isWatched())); }
+  function watchRows() {
+    var out = [];
+    ['th', 'us'].forEach(function (m) {
+      Calc.stockWatch(loadWatch(m), loadPf(m).map(function (r) { return r && norm(r.sym); })).forEach(function (s) { out.push({ mkt: m, sym: s, yahoo: s + MARKETS[m].suffix, ccy: MARKETS[m].ccy }); });
+    });
+    return out;
+  }
+  function renderWatch() {
+    var list = watchRows(), all = IC.ui.get().stockWatchAll, now = Date.now();
+    $('watchBox').hidden = !list.length;
+    $('watchList').innerHTML = (all ? list : list.slice(0, MAX_ROWS)).map(function (w) {
+      var q = Calc.cachedQuote(IC.lsJson, w.yahoo), c = companyIn(w.mkt, w.sym);
+      return rowHtml(w.mkt, w.sym, c ? c.name : t(w.mkt === 'th' ? 'tabTh' : 'tabUs'), priceCol(q ? q.price : null, w.ccy, Calc.dayMove(w.yahoo, q, now), ''));
+    }).join('');
+    moreBtn($('watchAll'), list.length, all);
+  }
+  function renderHome() {
+    var a = document.activeElement, k = a && a.classList.contains('stock-row') ? a : null, mkt = k && k.dataset.mkt, sym = k && k.dataset.sym;
+    renderHold(); renderWatch();
+    if (k) { var again = [].filter.call(document.querySelectorAll('.stock-row'), function (x) { return x.dataset.mkt === mkt && x.dataset.sym === sym; })[0]; if (again) again.focus({ preventScroll: true }); }
+  }
+  /* ดึงราคาของตัวที่ถือ + ที่ติดตาม ทีละ 3 ตัว วาดใหม่เมื่อแต่ละตัวมาถึง · ดึงไม่ได้ = ราคาในแคช + เวลา */
+  var refreshTok = 0, drawTimer = 0;
+  function drawSoon() { clearTimeout(drawTimer); drawTimer = setTimeout(function () { if (!$('viewHome').hidden) renderHome(); }, 80); }
+  function refreshQuotes(force) {
+    var my = ++refreshTok, held = book().rows, seen = {}, i = 0;
+    var q = held.concat(watchRows()).map(function (r) { return r.yahoo; }).filter(function (s) { if (seen[s]) return false; seen[s] = 1; return true; });
+    if (!q.length) return;
+    var opts = { maxAge: 5 * 60000, force: force };
+    function lane() {
+      if (my !== refreshTok || i >= q.length) return Promise.resolve();
+      var s = q[i++];
+      return IC.quote(s, opts).then(function (r) { quoteFail[s] = r.stale; }, function () { quoteFail[s] = true; }).then(function () { drawSoon(); return lane(); });
+    }
+    var fx = held.some(function (r) { return r.ccy === 'USD'; }) ? IC.fx('USD', { force: force }).then(drawSoon, function () {}) : null;
+    refreshing = true; $('holdRefresh').disabled = true; renderHold();
+    Promise.all([lane(), lane(), lane(), fx]).then(function () {
+      if (my !== refreshTok) return;
+      refreshing = false; $('holdRefresh').disabled = false; drawSoon();
+    });
+  }
+
+  /* ══ ที่ถืออยู่ของหุ้นตัวนี้ ══ */
+  function renderHeld() {
+    var r = view.sym && book().rows.filter(function (x) { return x.mkt === market && norm(x.sym) === view.sym; })[0];
+    $('heldCard').hidden = !r;
+    if (!r) return;
+    $('heldStrip').innerHTML = cell(t('pfSharesLabel'), qtyText(r.qty)) + cell(t('avgCost'), r.avg == null ? '—' : IC.money(r.avg, r.ccy, 2)) +
+      cell(t('heldValue'), IC.money(r.value, r.ccy, r.ccy === 'USD' && r.value < 1000 ? 2 : 0), fxSpan(r.value)) +
+      (r.pl == null ? cell(t('pfThPl'), '—', esc(r.avg == null ? t('noCost') : t('noPrice'))) : cell(t('pfThPl'), signed(r.pl, r.ccy), pctS(r.plPct) + fxSpan(r.pl), dirCls(r.pl)));
+    $('pfBox').innerHTML = '<div class="list plain">' + lotsOf(view.sym).map(function (h) {
+      var n = num(h.shares), c = num(h.cost), pl = r.price != null && c > 0 ? (r.price - c) * n : null;
+      return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div></div>' +
+        '<div class="end"><span class="amt pf-pl ' + (pl == null ? '' : dirCls(pl)) + '">' + (pl == null ? '—' : signed(pl, r.ccy)) + '</span><button class="btn ghost icon pf-del" type="button" aria-label="' + esc(t('pfDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div></div>';
+    }).join('') + '</div>';
+  }
+  function deleteLot(ts) {
+    var h = loadPf().filter(function (x) { return x && x.ts === ts; })[0]; if (!h) return;
+    window.tanotConfirmDelete(h.sym + ' ' + t('nShares', { n: qtyText(num(h.shares) || 0) })).then(function (ok) { if (ok) { removeHolding(ts); renderHeld(); } });
+  }
+  function sellLevelsHtml(levels) {
     var LBL = { sar: 'sarLabel', stop: 'stopRiskLabel', ema20: 'ema20Label', resistance: 'resistLabel' };
     var html = '<ul class="sell-levels">';
     levels.forEach(function (lv) {
@@ -1418,136 +1559,211 @@
     return html + '</ul>';
   }
   var SELL_KEY = { sarDown: 'sellSarDn', belowTrend: 'sellBelowTrend', hotRsi: 'sellHotRsi', nearResist: 'sellNearResist', hold: 'sellHold' };
-  function renderPf() {
-    var pf = loadPf(), box = $('pfBox');
-    if (!pf.length) { box.innerHTML = '<div class="pf-empty">' + t('pfEmptyDefault') + '</div>'; return; }
-    var html = '<div class="table-wrap"><table class="table pf-table"><thead><tr><th>' + t('pfThSym') + '</th><th>' + t('pfThShares') + '</th><th>' + t('pfThCost') + '</th><th>' + t('pfThCur') + '</th><th>' + t('pfThPl') + '</th><th></th></tr></thead><tbody>';
-    pf.forEach(function (h) {
-      html += '<tr data-ts="' + h.ts + '"><td>' + esc(h.sym) + '</td><td>' + fmt0(h.shares) + '</td><td>' + fmt(h.cost) + '</td>' +
-        '<td><input type="number" class="input pf-price" inputmode="decimal" step="0.01" placeholder="' + t('pfPricePh') + '" value="' + (h.cur != null ? h.cur : '') + '"></td>' +
-        '<td class="pf-pl">—</td><td class="pf-actions"><button class="btn sm pf-sell" title="' + t('pfSellTitle') + '">' + t('pfSellBtn') + '</button><button class="btn sm ghost icon pf-del" title="' + t('pfDelTitle') + '" aria-label="' + t('pfDelTitle') + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>' +
-        '<tr class="pf-sellrow" data-sr="' + h.ts + '"><td colspan="6"></td></tr>';
-    });
-    box.innerHTML = html + '</tbody></table></div>';
-    [].forEach.call(box.querySelectorAll('tr[data-ts]'), function (tr) {
-      var ts = Number(tr.getAttribute('data-ts')), h = pf.filter(function (x) { return x.ts === ts; })[0];
-      var inp = tr.querySelector('.pf-price'), cell = tr.querySelector('.pf-pl');
-      var sellCell = box.querySelector('tr[data-sr="' + ts + '"] td');
-      function upd() {
-        var cur = num(inp.value);
-        if (!isFinite(cur)) { cell.textContent = '—'; cell.className = 'pf-pl'; return; }
-        var pl = (cur - h.cost) * h.shares, pct = (cur / h.cost - 1) * 100;
-        cell.innerHTML = plHtml(pl, pct); cell.className = 'pf-pl ' + (pl >= 0 ? 'up' : 'down');
-      }
-      inp.addEventListener('input', function () { upd(); var v = num(inp.value); updateHolding(ts, function (r) { r.cur = v; }); });
-      tr.querySelector('.pf-del').addEventListener('click', function () { removeHolding(ts); renderPf(); });
-      tr.querySelector('.pf-sell').addEventListener('click', function () {
-        sellCell.innerHTML = '<div class="callout warn">' + t('fetchingSellPrice', { sym: esc(h.sym) }) + '</div>';
-        getSeries(h.sym).then(function (r) {
-          var s = r.series, a = analyze(s), v = Calc.sellVerdict(a), price = s.closes[s.closes.length - 1];
-          inp.value = price.toFixed(2); updateHolding(ts, function (x) { x.cur = price; }); h.cur = price; upd();
-          var pl = (price - h.cost) * h.shares, pct = (price / h.cost - 1) * 100;
-          sellCell.innerHTML = '<div class="sell-detail"><div class="sell-verdict ' + v.cls + '">' + t(SELL_KEY[v.code]) +
-            '<br><span class="sub">' + t('sellLatestPrice', { price: fmt(price) }) + (r.stale ? t('sellSavedAge', { age: cacheAgeText(r.cachedAt) }) : '') +
-            t('sellCostLabel', { cost: fmt(h.cost) }) + (pl >= 0 ? t('sellProfit') : t('sellLoss')) + money0(Math.abs(pl)) + fxSpan(pl) + ' (' + (pct >= 0 ? '+' : '') + fmt(pct, 1) + '%)</span>' +
-            sellLevelsHtml(v.levels, a) + '</div>' + companyInfoHtml(h.sym) + '<div class="news-block"></div></div>';
-          renderNewsBlock(sellCell.querySelector('.news-block'), h.sym, false);
-        }, function () {
-          sellCell.innerHTML = '<div class="sell-detail"><div class="callout warn">' + t('sellFetchFail', { sym: esc(h.sym) }) + '</div>' + companyInfoHtml(h.sym) + '</div>';
-        });
-      });
-      upd();
-    });
+  function doSellCheck() {
+    var sym = view.sym, box = $('sellBox');
+    box.innerHTML = '<div class="callout warn">' + t('fetchingSellPrice', { sym: esc(sym) }) + '</div>';
+    IC.series(yahooOf(sym), { maxAge: 5 * 60000 }).then(function (r) {
+      if (view.sym !== sym) return;
+      var s = r.series, a = analyze(s), v = Calc.sellVerdict(a), price = s.closes[s.closes.length - 1];
+      setCur(sym, price); renderHeld();
+      var lots = lotsOf(sym), n = 0, cost = 0, noCost = false;
+      lots.forEach(function (h) { var c = num(h.cost); n += num(h.shares) || 0; if (c > 0) cost += c * (num(h.shares) || 0); else noCost = true; });
+      var pl = price * n - cost;
+      box.innerHTML = '<div class="sell-detail"><div class="sell-verdict ' + v.cls + '">' + t(SELL_KEY[v.code]) +
+        '<br><span class="sub">' + t('sellLatestPrice', { price: fmt(price) }) + (r.stale ? t('sellSavedAge', { age: cacheAgeText(r.cachedAt) }) : '') +
+        (noCost || !(cost > 0) ? '' : t('sellCostLabel', { cost: fmt(cost / n) }) + (pl >= 0 ? t('sellProfit') : t('sellLoss')) + money0(Math.abs(pl)) + fxSpan(pl) + ' (' + pctS(pl / cost * 100, 1) + ')') + '</span></div>' + sellLevelsHtml(v.levels) + '</div>';
+    }, function () { if (view.sym === sym) box.innerHTML = '<div class="callout warn">' + t('sellFetchFail', { sym: esc(sym) }) + '</div>'; });
   }
 
-  /* ══ สลับตลาด (แท็บ #th / #us) ══ */
-  function resetForMarket() {
-    IC.live.stop(); lastSeries = null; lastAnalysis = null; lastNewsItems = null; newsSym = null; lastLive = null; lastSource = { kind: 'real' };
-    destroyChart();
-    ['shead'].forEach(function (id) { $(id).style.display = 'none'; });
-    $('whyBox').hidden = true; $('aiSumCard').style.display = 'none'; $('stockNewsCard').style.display = 'none';
-    $('riskResult').classList.remove('show'); $('saveBtn').style.display = 'none'; $('checkResult').style.display = 'none';
-    ['price', 'hi', 'lo', 'entry', 'stop', 'pasteBox'].forEach(function (id) { $(id).value = ''; });
-    $('sym').value = ''; $('capital').value = M.capital; $('comm').value = M.comm; $('commMin').value = M.commMin;
+  /* ── กล่องเพิ่มเข้าพอร์ต ── */
+  var pfMkt = 'th';
+  function setPfMkt(m) {
+    pfMkt = m; $('pfCcy').textContent = '(' + MARKETS[m].cur + ')'; $('pfSym').placeholder = MARKETS[m].defSym;
+    [].forEach.call($('pfMkt').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.mkt === m)); });
+  }
+  function openAdd(sym) {
+    $('pfForm').reset(); $('pfMsg').textContent = ''; setPfMkt(market); $('pfSym').value = sym || '';
+    $('pfDlg').showModal(); $(sym ? 'pfShares' : 'pfSym').focus();
+  }
+  function submitAdd(e) {
+    e.preventDefault();
+    var raw = $('pfSym').value, sym = norm(raw), shares = num($('pfShares').value), cost = num($('pfCost').value);
+    if (/\.BK\s*$/i.test(raw)) setPfMkt('th');
+    if (!sym) { $('pfMsg').textContent = t('alertEnterSym'); $('pfSym').focus(); return; }
+    if (!(shares > 0) || !(cost > 0)) { $('pfMsg').textContent = t('alertEnterValid'); $(shares > 0 ? 'pfCost' : 'pfShares').focus(); return; }
+    addHolding(pfMkt, sym, shares, cost); $('pfDlg').close();
+    window.tanotToast(t('addedPf', { sym: sym }), 'ok');
+    if (view.sym) renderHeld(); else { renderHome(); refreshQuotes(); }
+  }
+
+  /* ══ หน้ารวม ↔ รายละเอียด: อยู่ใน URL (?sym=PTT#th) เพื่อให้ปัดกลับ/รีเฟรช/ลิงก์จากหน้าอื่นใช้ได้ ══ */
+  var homeScroll = 0, tabsApi = null, marketReady = false, searched = false;
+  function applyMarket(key) {
+    if (marketReady && market === key) return;
+    marketReady = true; market = key; M = MARKETS[key];
+    $('capital').value = M.capital; $('comm').value = M.comm; $('commMin').value = M.commMin;
     $('commMinField').style.display = market === 'th' ? '' : 'none';
-    $('fxBox').hidden = market !== 'us'; $('priceFx').textContent = '';
-    $('sym').placeholder = M.defSym; $('pfSym').placeholder = M.defSym;
+    $('fxBox').hidden = market !== 'us';
+    $('sym').placeholder = M.defSym;
     $('pasteBox').placeholder = market === 'th' ? '34.50 34.75 35.00 34.80 35.25 35.50 ...' : '180.50 181.20 182.00 181.40 183.10 184.00 ...';
     $('journalLink').setAttribute('href', 'invest-trade-journal.html#' + market);
-    $('crumbHere').textContent = t(market === 'th' ? 'tabTh' : 'tabUs');
-    setStatus('', ''); applyStaticI18n(); renderPf(); startLive();
+    [].forEach.call($('mktSeg').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.mkt === key)); });
+    applyStaticI18n();
   }
-  function onMarketTab(key, first) {
+  function clearStock() {
+    loadTok++; IC.live.stop(); lastSeries = lastAnalysis = lastNewsItems = lastLive = null; lastSource = { kind: 'real' }; auto = { entry: true, stop: true };
+    view = { sym: null, mkt: null, demo: false };
+    destroyChart();
+    $('shead').style.display = 'none';
+    ['verdictChip', 'whyBox', 'rngBox', 'heldCard', 'companyCard'].forEach(function (id) { $(id).hidden = true; });
+    $('aiSumCard').style.display = $('stockNewsCard').style.display = $('saveBtn').style.display = $('checkResult').style.display = 'none';
+    $('riskResult').classList.remove('show');
+    ['price', 'hi', 'lo', 'entry', 'stop', 'pasteBox'].forEach(function (id) { $(id).value = ''; });
+    ['calcBox', 'checkBox', 'manualBox', 'fxBox', 'detailsBox'].forEach(function (id) { $(id).open = false; });
+    $('sellBox').innerHTML = ''; $('marketRefresh').disabled = false;
+    setStatus('', ''); setManualStatus('');
+  }
+  function showView(stock) {
+    if (stock && !$('viewHome').hidden) homeScroll = window.scrollY;
+    $('viewHome').hidden = stock; $('viewStock').hidden = !stock;
+  }
+  function showHome() {
+    var back = $('viewHome').hidden;
+    clearStock(); showView(false); $('sym').value = ''; $('findMsg').textContent = '';
+    $('crumbHere').textContent = t('crumbStock');
+    renderHome(); refreshQuotes();
+    if (back) window.scrollTo(0, homeScroll);
+  }
+  function renderCompany() { $('companyCard').hidden = !view.sym; if (view.sym) $('companyBox').innerHTML = companyInfoHtml(view.sym); }
+  function openView(sym) {
+    clearStock(); refreshTok++; refreshing = false; $('holdRefresh').disabled = false; showView(true);
+    view = { sym: sym, mkt: market, demo: !sym };
+    ['watchBtn', 'pfAddThis', 'marketRefresh'].forEach(function (id) { $(id).hidden = !sym; });
+    updateStockHead(); renderWatchBtn(); renderHeld(); renderCompany();
+    window.scrollTo(0, 0); $('stkSym').focus({ preventScroll: true });
+  }
+  function showStock(sym) {
+    openView(sym); $('sym').value = sym;
+    showStockNews(); loadStock({ first: true, searched: searched }); searched = false;
+  }
+  function showDemo() { openView(null); useSeries(Calc.demoData(M.key === 'us' ? 150 : 32), { kind: 'demo' }); }
+  function route() {
+    if (curTab !== 'th' && curTab !== 'us') return;
+    applyMarket(curTab);
+    var sym = norm(new URLSearchParams(location.search).get('sym'));
+    if (sym) { if (view.sym !== sym || view.mkt !== market) showStock(sym); }
+    else if (history.state && history.state.demo) { if (!view.demo) showDemo(); }
+    else showHome();
+  }
+  /* sym = null → หน้ารวม · replace = แก้รายการปัจจุบันแทนการเพิ่มประวัติ */
+  function go(mkt, sym, replace, state) {
+    var st = Object.assign({ inApp: replace ? !!(history.state && history.state.inApp) : true }, state || {});
+    history[replace ? 'replaceState' : 'pushState'](st, '', location.pathname + (sym ? '?sym=' + encodeURIComponent(sym) : '') + '#' + mkt);
+    if (mkt !== curTab) tabsApi.show(mkt); else route();
+  }
+  function goBack() { if (history.state && history.state.inApp) history.back(); else go(market, null, true); }
+  function doSearch() {
+    var raw = $('sym').value, sym = norm(raw), other = market === 'th' ? 'us' : 'th', mkt = market;
+    if (!sym) { $('findMsg').textContent = t('typeSymFirst'); $('sym').focus(); return; }
+    if (/\.BK\s*$/i.test(raw)) mkt = 'th';
+    else if (!companyIn(market, sym) && companyIn(other, sym)) mkt = other;
+    $('sym').blur(); searched = true;
+    go(mkt, sym);
+  }
+  function tabTitle() { return curTab === 'scan' ? t('tabScan') : curTab === 'paper' ? t('tabPaper') : view.demo ? t('sampleWord') : view.sym || t('crumbStock'); }
+  function onMarketTab(key) {
     var isStock = key === 'th' || key === 'us';
     curTab = key;
     $('panelAnalysis').hidden = !isStock; $('panelScan').hidden = key !== 'scan'; $('panelPaper').hidden = key !== 'paper';
-    if (!isStock) applyStaticI18n(); // เปิดหน้าที่แท็บสแกน/พอร์ตจำลองตรงๆ: ข้อความคงที่ของหน้า (ลิงก์ crumb ฯลฯ) ยังไม่ถูกแปลตามภาษา
-    $('crumbHere').textContent = t(key === 'th' ? 'tabTh' : key === 'us' ? 'tabUs' : key === 'scan' ? 'tabScan' : 'tabPaper');
-    if (!isStock) {
-      IC.live.stop();
-      /* invest-scan.js / invest-paper.js โหลดหลังไฟล์นี้ (defer ตามลำดับ) — รอจนทุกสคริปต์พร้อมก่อนเปิดแท็บ */
-      var openLater = function () {
-        if (curTab === 'scan' && window.InvestScan) window.InvestScan.init(market);
-        if (curTab === 'paper' && window.InvestPaper) window.InvestPaper.init();
-      };
-      if (document.readyState === 'complete') openLater(); else window.addEventListener('load', openLater);
-      return;
-    }
-    market = key; M = MARKETS[key];
-    resetForMarket();
-    var q = new URLSearchParams(location.search).get('sym');
-    if (q && first) { $('sym').value = q.toUpperCase().replace(/\.BK$/, ''); doFetch(); }
+    if (isStock) { route(); return; }
+    clearStock(); refreshTok++; refreshing = false; showView(false); applyStaticI18n();
+    $('crumbHere').textContent = tabTitle();
+    /* invest-scan.js / invest-paper.js โหลดหลังไฟล์นี้ (defer ตามลำดับ) — รอจนทุกสคริปต์พร้อมก่อนเปิดแท็บ */
+    var openLater = function () {
+      if (curTab === 'scan' && window.InvestScan) window.InvestScan.init(market);
+      if (curTab === 'paper' && window.InvestPaper) window.InvestPaper.init();
+    };
+    if (document.readyState === 'complete') openLater(); else window.addEventListener('load', openLater);
   }
 
   function init() {
     IC.subnav($('ivSubRow'), 'stock');
-    $('verdictChip').addEventListener('click', function () { $('whyBox').hidden = !$('whyBox').hidden; });
-    $('fetchBtn').addEventListener('click', doFetch);
-    $('marketRefresh').addEventListener('click', refreshLive);
-    $('marketSettings').addEventListener('click', function () { IC.live.openSettings(function () { startLive(); }); });
-    $('analyzeBtn').addEventListener('click', doAnalyze);
-    $('demoBtn').addEventListener('click', doDemo);
-    $('pasteBtn').addEventListener('click', doPaste);
-    $('calcBtn').addEventListener('click', doCalc);
-    $('sym').addEventListener('keydown', function (e) { if (e.key === 'Enter') doFetch(); });
-    $('sym').addEventListener('input', function () { IC.live.stop(); clearTimeout(init._d); init._d = setTimeout(startLive, 700); });
-    ['price', 'hi', 'lo'].forEach(function (id) { $(id).addEventListener('input', function () { lastSeries = null; updatePriceFx(); }); });
+    /* หน้ารวม */
+    $('findForm').addEventListener('submit', function (e) { e.preventDefault(); doSearch(); });
+    $('sym').addEventListener('input', function () { $('findMsg').textContent = ''; });
+    $('mktSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b && b.dataset.mkt !== market) go(b.dataset.mkt, null, true); });
+    ['holdBody', 'watchList'].forEach(function (id) { $(id).addEventListener('click', function (e) { var b = e.target.closest('.stock-row'); if (b) go(b.dataset.mkt, norm(b.dataset.sym)); }); });
+    $('holdAll').addEventListener('click', function () { IC.ui.set({ stockAll: !IC.ui.get().stockAll }); renderHold(); });
+    $('watchAll').addEventListener('click', function () { IC.ui.set({ stockWatchAll: !IC.ui.get().stockWatchAll }); renderWatch(); });
+    $('holdRefresh').addEventListener('click', function () { refreshQuotes(true); });
+    $('goScan').addEventListener('click', function () { history.pushState(null, '', '#scan'); tabsApi.show('scan'); });
+    $('demoBtn').addEventListener('click', function () { go(market, null, false, { demo: true }); });
+    /* กล่องเพิ่มหุ้น */
+    $('pfOpen').addEventListener('click', function () { openAdd(''); });
+    $('pfAddThis').addEventListener('click', function () { openAdd(view.sym); });
+    $('pfMkt').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b) setPfMkt(b.dataset.mkt); });
+    $('pfCancel').addEventListener('click', function () { $('pfDlg').close(); });
+    $('pfForm').addEventListener('submit', submitAdd);
+    /* รายละเอียด */
+    $('backBtn').addEventListener('click', goBack);
+    $('watchBtn').addEventListener('click', toggleWatch);
+    $('marketRefresh').addEventListener('click', function () { loadStock({ force: true }); showStockNews(true); });
+    $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive); });
+    $('verdictChip').addEventListener('click', function () { var open = $('verdictChip').getAttribute('aria-expanded') !== 'true'; $('verdictChip').setAttribute('aria-expanded', String(open)); $('whyBox').hidden = !open; });
+    $('pfBox').addEventListener('click', function (e) { var b = e.target.closest('.pf-del'); if (b) deleteLot(Number(b.closest('[data-ts]').dataset.ts)); });
+    $('sellCheckBtn').addEventListener('click', doSellCheck);
     $('tfGroup').addEventListener('click', function (e) { var b = e.target.closest('.tf'); if (b) applyTF(+b.getAttribute('data-tf')); });
     $('tgGroup').addEventListener('click', function (e) { var b = e.target.closest('.tg'); if (!b) return; var k = b.getAttribute('data-tg'); tg[k] = !tg[k]; applyToggles(); });
+    $('aiSumBtn').addEventListener('click', doAiSummary);
+    ['price', 'hi', 'lo'].forEach(function (id) { $(id).addEventListener('input', onManualInput); });
+    ['entry', 'stop'].forEach(function (id) { $(id).addEventListener('input', function () { auto[id] = $(id).value === ''; }); });
+    $('analyzeBtn').addEventListener('click', doAnalyze);
+    $('pasteBtn').addEventListener('click', doPaste);
+    $('calcBtn').addEventListener('click', doCalc);
+    $('checkBtn').addEventListener('click', doChecklist);
     $('saveBtn').addEventListener('click', function () {
       var d = $('saveBtn')._data; if (!d) return;
-      addHolding(d.sym, d.shares, d.cost); renderPf();
-      $('saveBtn').textContent = t('savedBtn');
-      setTimeout(function () { $('saveBtn').innerHTML = t('saveToPortfolioBtn'); }, 1500);
+      addHolding(market, d.sym, d.shares, d.cost); renderHeld();
+      window.tanotToast(t('addedPf', { sym: d.sym }), 'ok');
     });
-    $('checkBtn').addEventListener('click', doChecklist);
-    $('pfAdd').addEventListener('click', function () {
-      var sym = ($('pfSym').value || '').trim().toUpperCase(), shares = num($('pfShares').value), cost = num($('pfCost').value);
-      if (!sym) { window.tanotAlert(t('alertEnterSym')); return; }
-      if (!isFinite(shares) || shares <= 0 || !isFinite(cost) || cost <= 0) { window.tanotAlert(t('alertEnterValid')); return; }
-      addHolding(sym, shares, cost); $('pfSym').value = ''; $('pfShares').value = ''; $('pfCost').value = ''; renderPf();
-    });
-    $('aiSumBtn').addEventListener('click', doAiSummary);
     $('fxFetchBtn').addEventListener('click', doFxFetch);
-    $('fxShowChk').addEventListener('change', function () { updatePriceFx(); if ($('riskResult').classList.contains('show')) doCalc(); renderPf(); });
-    $('fxRate').addEventListener('input', function () { fxRate = num($('fxRate').value); updatePriceFx(); if ($('riskResult').classList.contains('show')) doCalc(); renderPf(); });
+    $('fxShowChk').addEventListener('change', onFxChange);
+    $('fxRate').addEventListener('input', function () { fxRate = num($('fxRate').value); onFxChange(); });
     var fxc = IC.lsJson(Calc.FX_KEY); if (fxc && isFinite(fxc.rate)) { fxRate = fxc.rate; $('fxRate').value = fxc.rate.toFixed(2); }
 
     window.addEventListener('beforeunload', IC.live.stop);
-    IC.tabs({ el: $('stockTabs'), page: 'stock', def: 'th', t: t,
-      tabs: [{ key: 'th', labelKey: 'tabTh' }, { key: 'us', labelKey: 'tabUs' }, { key: 'scan', labelKey: 'tabScan' }, { key: 'paper', labelKey: 'tabPaper' }],
+    window.addEventListener('popstate', function () { // Chromium ไม่ยิง hashchange เมื่อ ?sym= เปลี่ยนไปพร้อม hash → สลับตลาด/แท็บเองที่นี่
+      var k = location.hash.slice(1) || curTab;
+      if (k !== curTab) tabsApi.show(k); else route();
+    });
+    document.addEventListener('visibilitychange', function () { // กลับเข้าแอป: ราคาเก่ากว่า 5 นาที = ดึงใหม่
+      if (document.hidden || (curTab !== 'th' && curTab !== 'us')) return;
+      if (view.sym) { if (lastSource.kind === 'real' && Date.now() - loadedAt > 5 * 60000) loadStock(); } else if (!view.demo) refreshQuotes();
+    });
+    /* แตะแท็บขณะเปิดหุ้นอยู่ = ออกจากหุ้นตัวนั้น (ล้าง ?sym= ก่อน IC.tabs จัดการต่อ) */
+    $('stockTabs').addEventListener('click', function (e) {
+      if (e.target.closest('.tab') && (location.search || (history.state && history.state.demo))) history.pushState(null, '', location.pathname + location.hash);
+    }, true);
+    tabsApi = IC.tabs({ el: $('stockTabs'), page: 'stock', def: 'th', t: t,
+      tabs: [{ key: 'th', also: ['us'], labelKey: 'tabMine' }, { key: 'scan', labelKey: 'tabScan' }, { key: 'paper', labelKey: 'tabPaper' }],
       onShow: onMarketTab });
     IC.onLang(function () {
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'stock');
-      if (statusKeep) setStatus(statusKeep, statusCls);
-      if (liveUIArgs) setLiveUI(liveUIArgs[0], liveUIArgs[1], liveUIArgs[2]);
-      if (newsSym && $('stockNewsCard').style.display === 'block') showStockNews(newsSym);
-      $('crumbHere').textContent = t(curTab === 'th' ? 'tabTh' : curTab === 'us' ? 'tabUs' : curTab === 'scan' ? 'tabScan' : 'tabPaper');
-      if ($('shead').style.display === 'flex' && $('stkSym').textContent) updateStockHead(lastSource && lastSource.kind === 'demo' ? t('sampleWord') : $('stkSym').textContent);
-      if (lastSeries) useSeries(lastSeries);
-      renderPf();
+      if (curTab === 'th' || curTab === 'us') {
+        if (view.sym || view.demo) {
+          updateStockHead(); renderHeld(); renderCompany(); $('sellBox').innerHTML = '';
+          if (statusKeep) setStatus(statusKeep, statusCls);
+          if (view.sym) showStockNews();
+          if (lastSeries) useSeries(lastSeries); else renderPrice();
+          if ($('riskResult').classList.contains('show')) doCalc();
+          if ($('checkResult').style.display === 'block') doChecklist();
+        } else renderHome();
+        setPfMkt(pfMkt);
+        if (liveUIArgs) setLiveUI(liveUIArgs[0], liveUIArgs[1], liveUIArgs[2]);
+      }
+      $('crumbHere').textContent = tabTitle();
     });
-    if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { renderPf(); });
+    if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { if (view.sym) { renderHeld(); renderWatchBtn(); } else if (!view.demo) renderHome(); });
   }
   init();
 })();
