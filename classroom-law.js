@@ -86,10 +86,8 @@
       exEmpty: 'ไม่พบข้อสอบที่ตรงกับคำค้นครับ ลองคำอื่นหรือล้างตัวกรองดู',
       examLabel: 'ข้อสอบ ข้อ {n}',
       mockQ: 'ข้อที่ {i}/{n}',
-      mockFinish: 'ส่งคำตอบ / ดูสรุปผล',
-      mockNext: 'ข้อต่อไป →',
+      mockNext: 'ข้อต่อไป',
       cancel: 'ยกเลิก',
-      mockDone: 'ทำครบ {n} ข้อ ใช้เวลาไป {t}',
       mockAgain: 'ทำชุดใหม่',
       drillDone: 'ทำไป {t} ข้อ ตอบถูก {c} ข้อ ({p}%)',
       reveal: 'ดูเฉลย',
@@ -107,7 +105,7 @@
       confirm: 'ยืนยัน',
       ok: 'ตกลง',
       noExamDate: 'ยังไม่กรอกวันสอบ',
-      inDays: 'อีก {n} วัน',
+      inDays: 'อีก {n} วัน', inDay1: 'อีก 1 วัน',
       today: 'วันนี้!',
       daysAgo: 'ผ่านไปแล้ว {n} วัน',
       applyOpen: 'เปิดรับสมัคร:',
@@ -192,6 +190,70 @@
       tabNotes: 'โน้ต',
       dueToday: 'ถึงกำหนดทบทวนวันนี้ {n} ใบ',
       dueNone: 'ไม่มีการ์ดถึงกำหนดวันนี้',
+      exCount: 'นับถอยหลังสอบ',
+      exSet: 'ตั้งวันสอบ',
+      exn_neti1: 'เนติบัณฑิต ภาค 1',
+      exn_neti2: 'เนติบัณฑิต ภาค 2',
+      exn_judge: 'ผู้ช่วยผู้พิพากษา',
+      exn_prosecutor: 'อัยการผู้ช่วย',
+      exn_lawyer: 'ตั๋วทนายความ',
+      planTitle: 'วันนี้ทำอะไร',
+      planDue: 'ทบทวนการ์ด {n} จาก {t} ใบที่ถึงกำหนด',
+      planWeak: 'มาตราที่ยังอ่อน',
+      planLearn: 'มาตราสำคัญที่ยังไม่ได้ท่อง',
+      planOf: '{n} จาก {t} มาตรา',
+      planParts: '{n} จาก {t} หัวข้อที่เหลือ', planPartsAll: 'เหลือ {n} หัวข้อ',
+      mxRun: 'ข้อสอบที่ทำค้าง: {t}',
+      mxLeft: 'เหลือเวลา {t}',
+      mxGo: 'ทำต่อ',
+      mxSet: 'ชุดข้อสอบ',
+      mxMin: 'เวลา (นาที)',
+      mxExam: 'ข้อสอบ ({n} ข้อ)',
+      mxAllOf: '{g} — ทั้งชุด ({n} ข้อ)',
+      mxAns: 'คำตอบ',
+      ansWay: 'วิธีตอบ', ansInk: 'เขียน', ansType: 'พิมพ์', inkPage: 'กระดาษคำตอบหน้า {n}', inkFail: 'บันทึกลายมือลงเครื่องไม่สำเร็จ — พื้นที่เครื่องอาจเต็ม',
+      mxPrev: 'ข้อก่อนหน้า',
+      mxPause: 'หยุดพัก',
+      mxClosing: 'หมดเวลา — กำลังบันทึก…',
+      mxPaused: 'หยุดพักอยู่ — เหลือเวลา {t}',
+      mxUnans: 'ยังไม่ได้ตอบ {n} ข้อ ส่งเลยไหม',
+      mxSubmit: 'ส่งคำตอบ',
+      mxDrop: 'ยกเลิกชุดนี้และลบคำตอบที่เขียนไว้ไหม',
+      mxDropOk: 'ลบชุดนี้',
+      mxTimeout: 'หมดเวลา — ตอบ {a} จาก {n} ข้อ',
+      mxDone: 'ส่งแล้ว — ตอบ {a} จาก {n} ข้อ ใช้เวลา {t}',
+      mxMine: 'คำตอบของฉัน',
+      mxNoAns: 'ไม่ได้ตอบ',
+      mxGone: 'โจทย์ข้อนี้ไม่มีในชุดวิชาตอนนี้',
+      mxHist: 'ครั้งก่อน ({n})',
+      fbAsk: 'ขอความเห็น AI',
+      fbAgain: 'ขอความเห็นใหม่',
+      fbBusy: 'กำลังตรวจ…',
+      fbTitle: 'ความเห็น AI',
+      fbTrial: 'ทดลอง',
+      fbCard: 'ความเห็น AI ต่อข้อเขียน',
+      fbUse: 'เปิดใช้',
+      fbMiss: 'มาตราในแนวคำตอบที่ไม่ได้อ้าง',
+      fb_have: 'มี',
+      fb_partial: 'ไม่ครบ',
+      fb_missing: 'ขาด',
+      fb_unsure: 'ยืนยันไม่ได้',
+      fbCut: 'ตัดออก {n} จุดที่ตรวจกับโจทย์ ตัวบท หรือคำตอบแล้วไม่พบ',
+      fbStale: 'คำตอบหรือแนวคำตอบเปลี่ยนไปหลังความเห็นนี้',
+      fbNoInk: 'ไม่รวมส่วนที่เขียนด้วยลายมือ',
+      fbRate: 'ประเมินความเห็นนี้',
+      fbOk: 'ใช้ได้',
+      fbBad: 'ผิด',
+      fbLong: 'คำตอบยาว {n} ตัวอักษร เกิน {m} ที่ส่งได้ ยังไม่ได้ส่ง',
+      fbTotal: 'โจทย์ แนวคำตอบ และตัวบทรวมกันยาวเกินที่ส่งได้ ยังไม่ได้ส่ง',
+      fbMock: 'กำลังจับเวลาทำข้อสอบอยู่ ขอความเห็นได้หลังปิดรอบ',
+      fbFail: 'AI ตอบไม่ได้ตอนนี้ ลองใหม่ได้',
+      fbBadOut: 'ผลจาก AI ตรวจไม่ผ่าน จึงไม่แสดง ลองใหม่ได้',
+      fbPack: 'โหลดตัวบทไม่ได้ ยังไม่ได้ส่ง ลองใหม่ได้',
+      fbSave: 'บันทึกความเห็นลงเครื่องไม่ได้',
+      fbRated: 'ตรวจแล้ว {n} ข้อ (ใช้ได้ {a} · ผิด {b})',
+      mxView: 'ดู',
+      mxDel: 'ลบ {t}',
       reviewGo: 'ทบทวน',
       readCont: 'อ่านต่อ',
       readStart: 'เริ่มอ่าน',
@@ -224,7 +286,7 @@
       lessonSum: 'สรุปเนื้อหาบทเรียน',
       exportPdf: 'Export PDF ทั้งวิชา',
       sampleExam: 'ข้อสอบตัวอย่าง',
-      mockTitle: 'ข้อสอบจำลอง (Mock Exam)',
+      mockTitle: 'ข้อสอบจำลอง',
       qCount: 'จำนวนข้อ',
       mockStart: 'เริ่มทำข้อสอบจำลอง',
       drillTitle: 'ฝึกจำเลขมาตรา (Drill)',
@@ -336,10 +398,8 @@
       exEmpty: 'No questions match your search — try other words or clear the filter',
       examLabel: 'Exam question {n}',
       mockQ: 'Question {i}/{n}',
-      mockFinish: 'Submit / see results',
-      mockNext: 'Next question →',
+      mockNext: 'Next question',
       cancel: 'Cancel',
-      mockDone: 'Completed {n} questions in {t}',
       mockAgain: 'New set',
       drillDone: 'Answered {t} questions, {c} correct ({p}%)',
       reveal: 'Show answer',
@@ -357,7 +417,7 @@
       confirm: 'Confirm',
       ok: 'OK',
       noExamDate: 'Exam date not set',
-      inDays: '{n} days left',
+      inDays: '{n} days left', inDay1: '1 day left',
       today: 'Today!',
       daysAgo: '{n} days ago',
       applyOpen: 'Applications open:',
@@ -442,6 +502,70 @@
       tabNotes: 'Notes',
       dueToday: '{n} cards due for review today',
       dueNone: 'No cards due today',
+      exCount: 'Exam countdown',
+      exSet: 'Set exam dates',
+      exn_neti1: 'Thai Bar, term 1',
+      exn_neti2: 'Thai Bar, term 2',
+      exn_judge: 'Assistant judge',
+      exn_prosecutor: 'Assistant prosecutor',
+      exn_lawyer: 'Lawyer licence',
+      planTitle: 'What to do today',
+      planDue: 'Review {n} of {t} due cards',
+      planWeak: 'Weak sections',
+      planLearn: 'Key sections to learn',
+      planOf: '{n} of {t} sections',
+      planParts: '{n} of {t} topics left', planPartsAll: '{n} left',
+      mxRun: 'Exam in progress: {t}',
+      mxLeft: '{t} left',
+      mxGo: 'Continue',
+      mxSet: 'Exam set',
+      mxMin: 'Time (minutes)',
+      mxExam: 'Exam questions ({n})',
+      mxAllOf: '{g} — full set ({n} questions)',
+      mxAns: 'Answer',
+      ansWay: 'Answer by', ansInk: 'Write', ansType: 'Type', inkPage: 'Answer sheet, page {n}', inkFail: 'Handwriting was not saved on this device — storage may be full',
+      mxPrev: 'Previous question',
+      mxPause: 'Pause',
+      mxClosing: 'Time is up — saving…',
+      mxPaused: 'Paused — {t} left',
+      mxUnans: '{n} questions are unanswered. Submit now?',
+      mxSubmit: 'Submit answers',
+      mxDrop: 'Cancel this set and delete the answers you wrote?',
+      mxDropOk: 'Delete this set',
+      mxTimeout: 'Time is up — answered {a} of {n} questions',
+      mxDone: 'Submitted — answered {a} of {n} questions in {t}',
+      mxMine: 'My answer',
+      mxNoAns: 'Not answered',
+      mxGone: 'This question is no longer in the subject set',
+      mxHist: 'Past attempts ({n})',
+      fbAsk: 'Ask AI for feedback',
+      fbAgain: 'Ask again',
+      fbBusy: 'Checking…',
+      fbTitle: 'AI feedback',
+      fbTrial: 'Trial',
+      fbCard: 'AI feedback on written answers',
+      fbUse: 'Turn on',
+      fbMiss: 'Sections in the model answer you did not cite',
+      fb_have: 'Covered',
+      fb_partial: 'Partial',
+      fb_missing: 'Missing',
+      fb_unsure: 'Unverified',
+      fbCut: 'Removed {n} parts not found in the question, statutes or your answer',
+      fbStale: 'Your answer or the model answer changed after this feedback',
+      fbNoInk: 'Handwriting not included',
+      fbRate: 'Rate this feedback',
+      fbOk: 'Useful',
+      fbBad: 'Wrong',
+      fbLong: 'Your answer has {n} characters, over the {m} limit. Nothing was sent',
+      fbTotal: 'The question, model answer and statutes are too long together. Nothing was sent',
+      fbMock: 'A timed exam is running. Ask for feedback after it ends',
+      fbFail: 'The AI could not answer right now. You can try again',
+      fbBadOut: 'The AI output failed the checks and is not shown. You can try again',
+      fbPack: 'Could not load the statutes. Nothing was sent. You can try again',
+      fbSave: 'Could not save the feedback on this device',
+      fbRated: '{n} checked ({a} useful · {b} wrong)',
+      mxView: 'View',
+      mxDel: 'Delete {t}',
       reviewGo: 'Review',
       readCont: 'Continue reading',
       readStart: 'Start reading',
@@ -781,7 +905,7 @@
       if (cur && cur.id === sid && $('viewNotes').style.display !== 'none') {
         renderLessonContent(cur);
         renderExamQuestions(cur);
-        if (!mockState) renderMockCard(cur);
+        renderMockCard(cur);
         if (!drillState) renderDrillCard(cur);
         renderWriteCard(cur);
         renderScope(cur);
@@ -1258,11 +1382,6 @@
   /* ══════════════════ ข้อสอบจำลอง (Mock Exam) — สุ่มจากธนาคาร EXAM_QUESTIONS ของวิชาที่เลือก จับเวลาเอง ══════════════════
      ต่างจากการ์ด "ข้อสอบตัวอย่าง" ด้านบนตรงที่ไม่เปิดเฉลยทีละข้อระหว่างทำ — ต้องทำให้ครบชุดก่อนถึงจะเห็น
      แนวคำตอบทั้งหมดพร้อมเวลารวมที่ใช้ จำลองบรรยากาศห้องสอบจริงได้ใกล้เคียงกว่า */
-  function fmtMmSs(ms) {
-    var s = Math.max(Math.floor(ms / 1000), 0);
-    var mm = Math.floor(s / 60), ss = s % 60;
-    return (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
-  }
   function shuffleIndexes(n) {
     var a = []; for (var i = 0; i < n; i++) a.push(i);
     for (var i2 = a.length - 1; i2 > 0; i2--) {
@@ -1271,72 +1390,254 @@
     }
     return a;
   }
-  var mockState = null; // { list, idxs, idx, startTs, timerId }
+  /* ข้อสอบจับเวลาเต็มชุด — ตรรกะใน law-exam-calc.js · แต่ละครั้ง = แถวใน tanot:law:mock (เขียนด้วย TanotData.update เฉพาะแถวนั้น) · คำตอบ = tanot:law:mockans
+     วิชาหนึ่งทำค้างได้ทีละชุด · ครั้งที่ส่งแล้วเปิดดูย้อนหลังได้ */
+  var LX = window.LawExam, MOCK_KEY = 'tanot:law:mock', MOCK_ANS = 'tanot:law:mockans';
+  var mock = { view: '', sig: '', ticker: null, saveT: null, pend: null, tried: 0, syncing: false }; // view = id ครั้งที่เปิดดูผล · pend = {id, key, text} รอบันทึก
+  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, []), TanotData.read(MOCK_ANS, {})).map(function (a) {
+    a.ink = {};
+    a.q.forEach(function (k) { if (hasInk('m|' + a.id + '|' + k)) a.ink[k] = true; });
+    return a;
+  }); }
+  function mockById(id) { return mockRows().filter(function (a) { return a.id === id; })[0] || null; }
+  function mockActive(sid) { return mockRows().filter(function (a) { return a.sid === sid && a.doneAt == null; })[0] || null; }
+  // fn(แถวสดที่ clean แล้ว) → แถวใหม่ | null = ลบแถว (แถวอื่นไม่แตะ)
+  function mockPatch(id, fn) {
+    TanotData.update(MOCK_KEY, function (list) {
+      return (Array.isArray(list) ? list : []).map(function (r) {
+        if (!r || r.id !== id) return r;
+        var c = LX.clean(r), n = c && fn(c);
+        return n === null && c ? null : c ? LX.row(Object.assign({}, r, n)) : r; // ฟิลด์ที่รุ่นนี้ไม่รู้จักอยู่ครบ
+      }).filter(function (r) { return r !== null; });
+    });
+  }
+  function mockFlush() {
+    clearTimeout(mock.saveT); mock.saveT = null;
+    var p = mock.pend; mock.pend = null;
+    if (!p || !mockById(p.id)) return; // ชุดถูกลบไปแล้วจากอีกแท็บ/เครื่อง
+    TanotData.update(MOCK_ANS, function (m) {
+      m = isPlainObj(m) ? m : {};
+      if (p.text) m[LX.ansKey(p.id, p.key)] = p.text; else delete m[LX.ansKey(p.id, p.key)];
+      return m;
+    });
+  }
+  function mockDrop(id) {
+    mock.pend = null;
+    penDrop('m|' + id);
+    mockPatch(id, function () { return null; });
+    TanotData.update(MOCK_ANS, function (m) {
+      m = isPlainObj(m) ? m : {};
+      Object.keys(m).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete m[k]; });
+      return m;
+    });
+    fbDrop('m|' + id + '|');
+  }
+  function mockFinish(id) {
+    mockFlush(); penFlush();
+    var was = mockById(id);
+    if (!was || was.doneAt != null) return;
+    mockPatch(id, function (a) { return LX.finish(a, Date.now()); });
+    logActivity('mockexam');
+    fbPaint(); // ปุ่มขอความเห็นในการ์ดสอบเขียนกลับมากดได้
+  }
+  // เครื่องนี้ยังไม่ได้ซิงก์ตั้งแต่เวลาหมด = อีกเครื่องอาจหยุดพัก/ทำต่ออยู่ → ซิงก์ก่อน (ไม่เกิน 8 วิ) แล้ววาดใหม่ · ออฟไลน์/ซิงก์ไม่ได้ = ปิดรอบตามเครื่องนี้
+  function mockNeedSync(a) {
+    if (!TanotData.enabled || !navigator.onLine || TanotData.status().lastSyncAt >= LX.endsAt(a) || mock.tried >= LX.endsAt(a)) return false;
+    if (mock.syncing) return true;
+    mock.syncing = true;
+    var over = false, done = function () {
+      if (over) return;
+      over = true; mock.syncing = false; mock.tried = Date.now();
+      if (route.view === 'home') renderHome(); else if (route.view === 'notes') renderMockCard(currentSubjectFilter);
+    };
+    TanotData.syncNow().then(done, done);
+    setTimeout(done, 8000);
+    return true;
+  }
+  // ชุดที่หมดเวลา (เปิดอยู่ ระหว่างปิดหน้า หรืออยู่หน้าอื่น) = ปิดรอบ คำตอบอยู่ครบ
+  function mockSettle() {
+    if (!pen.ready) return; // รอรู้ว่าข้อไหนเขียนด้วยปากกา (bindPen วาดใหม่ให้)
+    mockRows().forEach(function (a) {
+      if (!LX.expired(a, Date.now()) || mockNeedSync(a)) return;
+      mock.view = a.id; // เปิดแท็บข้อสอบของวิชา = เห็นผลของชุดนี้เลย
+      mockFinish(a.id);
+      a = mockById(a.id);
+      if (a && window.tanotToast) tanotToast(a.title + ': ' + T('mxTimeout', { a: a.q.length - LX.unanswered(a), n: a.q.length }));
+    });
+  }
+  function mockExamKey(item) { return 'e|' + LCALC.hash53(item.q); }
+  // คีย์โจทย์ → {facts?, q, a, points?} จากเนื้อหาวิชาที่โหลดอยู่ (ไม่มีแล้ว = null)
+  function mockItem(sid, key) {
+    var p = key.split('|');
+    if (p[0] === 'e') return (EXAM_QUESTIONS[sid] || []).filter(function (x) { return mockExamKey(x) === key; })[0] || null;
+    var w = (WRITE_TASKS[sid] || []).filter(function (x) { return x.id === p[1]; })[0], t = w && w.tasks[+p[2]];
+    return t ? { facts: w.title + '\n\n' + w.facts, q: t.title, a: t.answer, points: t.points } : null;
+  }
+  // ชุดที่เลือกได้: ข้อสอบ · สอบเขียนทั้งกลุ่ม (กลุ่มที่มี ≥ 2 โจทย์) · สอบเขียนทีละโจทย์ (ทุกข้อในโจทย์)
+  function mockSets(sid) {
+    var ex = EXAM_QUESTIONS[sid] || [], ws = WRITE_TASKS[sid] || [], out = [], groups = {};
+    var keys = function (w) { return w.tasks.map(function (t, i) { return 'w|' + w.id + '|' + i; }); };
+    if (ex.length) out.push({ v: 'e', label: T('mxExam', { n: ex.length }), title: T('sampleExam'), q: ex.map(mockExamKey).filter(function (k, i, a) { return a.indexOf(k) === i; }) });
+    ws.forEach(function (w) { (groups[w.group || ''] = groups[w.group || ''] || []).push(w); });
+    Object.keys(groups).forEach(function (g) {
+      if (!g || groups[g].length < 2) return;
+      var q = groups[g].reduce(function (a, w) { return a.concat(keys(w)); }, []);
+      out.push({ v: 'g|' + g, label: T('mxAllOf', { g: g, n: q.length }), title: g, q: q });
+    });
+    ws.forEach(function (w) { out.push({ v: 'w|' + w.id, label: w.title, title: w.title, q: keys(w) }); });
+    return out;
+  }
+  function mockSetupSync() {
+    var v = $('clMockSel').value, m = lawUi().mockMin || {}, exam = v === 'e';
+    $('clMockCountF').hidden = !exam;
+    $('clMockMin').value = LX.minutes(exam ? m.e : m.w, exam ? 240 : 60);
+  }
+  function mockStop() { clearInterval(mock.ticker); mock.ticker = null; }
+  function mockTick() {
+    var a = mock.run, el = $('clMockTimer');
+    if (!a || !el) { mockStop(); return; }
+    var now = Date.now(), l = LX.left(a, now);
+    if (l <= 0) { renderMockCard(currentSubjectFilter); return; } // mockSettle ปิดรอบ
+    el.textContent = LX.clock(l, true);
+    el.classList.toggle('warn', l <= 10 * 60000 && l <= a.limit / 4);
+  }
+  function mockSig(a) { return a ? [a.id, a.idx, a.used, a.runAt, a.doneAt].join('/') : ''; }
   function renderMockCard(subject) {
     var card = $('clMockCard');
-    if (!card) return;
-    var list = subject && EXAM_QUESTIONS[subject.id];
-    if (!subject || !list || !list.length) { card.style.display = 'none'; return; }
-    card.style.display = '';
-    $('clMockSetup').style.display = '';
-    $('clMockArea').innerHTML = '';
+    mockFlush(); penFlush(); mockStop(); mock.run = null;
+    $('viewNotes').removeAttribute('data-mock');
+    if (!subject) { card.style.display = 'none'; return; }
+    mockSettle();
+    var sid = subject.id, a = mockActive(sid), done = mockRows().filter(function (r) { return r.sid === sid && r.doneAt != null; });
+    var view = !a && done.filter(function (r) { return r.id === mock.view; })[0], sets = mockSets(sid);
+    mock.sig = mockSig(a);
+    card.style.display = a || sets.length || done.length ? '' : 'none';
+    $('clMockSetup').hidden = !!a || !!view || !sets.length;
+    $('clMockArea').innerHTML = a ? mockRunHtml(a) : view ? mockResultHtml(view) : '';
+    penMount($('clMockArea'));
+    $('clMockHist').innerHTML = a || view || !done.length ? '' : mockHistHtml(done);
+    if (a) {
+      $('viewNotes').setAttribute('data-mock', '1');
+      if (a.runAt != null && !LX.expired(a, Date.now())) { mock.run = a; mockTick(); if (mock.run) mock.ticker = setInterval(mockTick, 1000); }
+      return;
+    }
+    var was = $('clMockSel').value;
+    $('clMockSel').innerHTML = sets.map(function (s) { return '<option value="' + esc(s.v) + '"' + (s.v === was ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('');
+    if (sets.length) { $('clMockCount').max = sets[0].q.length; mockSetupSync(); }
   }
-  function abortMockExam() {
-    if (mockState && mockState.timerId) clearInterval(mockState.timerId);
-    mockState = null;
-    var area = $('clMockArea'), setup = $('clMockSetup');
-    if (area) area.innerHTML = '';
-    if (setup) setup.style.display = '';
+  function mockQHtml(sid, key) {
+    var it = mockItem(sid, key);
+    if (!it) return '<p class="mini">' + esc(T(courseState[sid] === 'ok' ? 'mxGone' : 'lcLoading')) + '</p>';
+    return it.facts != null
+      ? '<div class="wr-facts" data-i18n-skip>' + esc(it.facts) + '</div><h3><span data-i18n-skip>' + esc(it.q) + '</span>' + (it.points ? ' <span class="badge">' + esc(T('writePts', { n: it.points })) + '</span>' : '') + '</h3>'
+      : '<div class="mock-q" data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + it.q) + '</div>';
+  }
+  function mockRunHtml(a) {
+    var btn = function (act, key, cls, id) { return '<button class="btn' + (cls || '') + '" type="button" data-mx="' + act + '"' + (id ? ' id="' + id + '"' : '') + '>' + esc(T(key)) + '</button>'; };
+    if (a.runAt == null) {
+      return '<p role="status">' + esc(T('mxPaused', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</p><div class="mock-act">' +
+        btn('resume', 'mxGo', ' primary', 'clMockResume') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+    }
+    if (LX.expired(a, Date.now())) return '<p role="status">' + esc(T('mxClosing')) + '</p>'; // รอซิงก์ (mockNeedSync)
+    var last = a.idx === a.q.length - 1, key = a.q[a.idx];
+    return '<div class="mock-top"><div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
+      '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' + ansBarHtml() + '</div>' +
+      mockQHtml(a.sid, key) +
+      ansBoxHtml('m|' + a.id + '|' + key, a.ans[key] || '', '<textarea class="textarea mock-ans" id="clMockAns" data-id="' + esc(a.id) + '" data-key="' + esc(key) + '" aria-label="' + esc(T('mxAns')) + '" placeholder="' + esc(T('mxAns')) + '" data-i18n-skip>' + esc(a.ans[key] || '') + '</textarea>') +
+      '<div class="mock-act">' + (a.idx ? btn('prev', 'mxPrev', '', 'clMockPrev') : '') + (last ? '' : btn('next', 'mockNext', ' primary', 'clMockNext')) +
+      btn('submit', 'mxSubmit', last ? ' primary' : '', 'clMockFinish') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
+  }
+  function mockResultHtml(a) {
+    var n = a.q.length, v = { a: n - LX.unanswered(a), n: n, t: LX.clock(a.used) };
+    return '<div class="callout ' + (a.end === 'timeout' ? 'warn' : 'ok') + '" role="status">' + esc(T(a.end === 'timeout' ? 'mxTimeout' : 'mxDone', v)) + '</div>' +
+      a.q.map(function (key, i) {
+        var it = mockItem(a.sid, key), q = it ? it.q : '';
+        return '<details class="lesson disclosure"><summary><span class="grow">' + esc(T('qNo', { n: i + 1 })) + '<span data-i18n-skip>' + esc(q.length > 60 ? q.slice(0, 60) + '…' : q) + '</span></span></summary>' +
+          '<div class="disclosure-body">' + mockQHtml(a.sid, key) + '<div class="sub-head">' + esc(T('mxMine')) + '</div>' +
+          (a.ans[key] ? '<div class="mock-my" data-i18n-skip>' + esc(a.ans[key]) + '</div>' : '') + (a.ink[key] ? inkHtml('m|' + a.id + '|' + key, true) : a.ans[key] ? '' : '<p class="mini">' + esc(T('mxNoAns')) + '</p>') +
+          (!it ? '' : fbOn() ? fbBox('m|' + a.id + '|' + key) : fbKeyHtml(it, 'seeAnswer')) +
+          '</div></details>';
+      }).join('') + '<div class="mock-act"><button class="btn" type="button" data-mx="again" id="clMockAgain">' + esc(T('mockAgain')) + '</button></div>';
+  }
+  function mockHistHtml(rows) {
+    return '<details class="disclosure"><summary>' + esc(T('mxHist', { n: rows.length })) + '</summary><div class="disclosure-body"><div class="list plain">' + rows.map(function (a) {
+      var name = a.title + ' · ' + OME_I18N.date(new Date(a.at));
+      return '<div class="list-row"><div class="grow"><div class="title" data-i18n-skip title="' + esc(a.title) + '">' + esc(a.title) + '</div><div class="meta">' + esc(OME_I18N.date(new Date(a.at)) + ' · ' + (a.q.length - LX.unanswered(a)) + '/' + a.q.length + ' · ' + LX.clock(a.used)) + '</div></div>' +
+        '<div class="end"><button class="btn sm" type="button" data-mx="view" data-id="' + esc(a.id) + '">' + esc(T('mxView')) + '</button>' +
+        '<button class="btn ghost icon sm" type="button" data-mx="del" data-id="' + esc(a.id) + '" aria-label="' + esc(T('mxDel', { t: name })) + '">' + icon('trash-2') + '</button></div></div>';
+    }).join('') + '</div></div></details>';
   }
   function startMockExam(subject) {
-    var list = EXAM_QUESTIONS[subject.id] || [];
-    if (!list.length) return;
-    var wanted = Math.max(1, Math.min(parseInt($('clMockCount').value, 10) || 5, list.length));
-    mockState = { list: list, idxs: shuffleIndexes(list.length).slice(0, wanted), idx: 0, startTs: Date.now(), timerId: null };
-    $('clMockSetup').style.display = 'none';
-    renderMockQuestion();
-    mockState.timerId = setInterval(function () {
-      var el = $('clMockTimer');
-      if (!el) { if (mockState) clearInterval(mockState.timerId); return; }
-      el.textContent = fmtMmSs(Date.now() - mockState.startTs);
-    }, 1000);
+    var set = mockSets(subject.id).filter(function (s) { return s.v === $('clMockSel').value; })[0];
+    if (!set || mockActive(subject.id)) { renderMockCard(subject); return; }
+    var q = set.q, exam = set.v === 'e', min = LX.minutes($('clMockMin').value, exam ? 240 : 60), ui = Object.assign({}, lawUi().mockMin);
+    if (exam) q = shuffleIndexes(q.length).slice(0, Math.max(1, Math.min(parseInt($('clMockCount').value, 10) || 10, q.length))).map(function (i) { return set.q[i]; });
+    ui[exam ? 'e' : 'w'] = min;
+    saveLawUi({ mockMin: ui });
+    var a = LX.begin({ sid: subject.id, title: set.title, q: q, minutes: min, rnd: Math.random().toString(36).slice(2, 8) || '0' }, Date.now());
+    TanotData.update(MOCK_KEY, function (list) { return (Array.isArray(list) ? list : []).concat([LX.row(a)]); });
+    mock.view = '';
+    renderMockCard(subject);
   }
-  function renderMockQuestion() {
-    var area = $('clMockArea');
-    var item = mockState.list[mockState.idxs[mockState.idx]];
-    var isLast = mockState.idx === mockState.idxs.length - 1;
-    area.innerHTML =
-      '<div class="mock-hd"><span class="mock-timer" id="clMockTimer">00:00</span>' +
-      '<span class="mock-progress">' + esc(T('mockQ', { i: mockState.idx + 1, n: mockState.idxs.length })) + '</span></div>' +
-      '<div class="mock-q" data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
-      '<div class="frow" style="margin-top:12px">' +
-      (isLast
-        ? '<button class="btn primary sm" id="clMockFinish" type="button">' + esc(T('mockFinish')) + '</button>'
-        : '<button class="btn primary sm" id="clMockNext" type="button">' + esc(T('mockNext')) + '</button>') +
-      '<button class="btn sm" id="clMockAbort" type="button">' + esc(T('cancel')) + '</button></div>';
-    if (isLast) { $('clMockFinish').addEventListener('click', finishMockExam); }
-    else { $('clMockNext').addEventListener('click', function () { mockState.idx++; renderMockQuestion(); }); }
-    $('clMockAbort').addEventListener('click', abortMockExam);
+  function mockAct(act, id) {
+    var s = currentSubjectFilter, a = s && mockActive(s.id), now = Date.now();
+    mockFlush();
+    var patch = function (fn) { if (a) mockPatch(a.id, fn); renderMockCard(s); };
+    if (act === 'view') { mock.view = id; renderMockCard(s); }
+    else if (act === 'again') { mock.view = ''; renderMockCard(s); }
+    else if (act === 'del') {
+      var row = mockById(id);
+      if (row) tanotConfirmDelete(row.title + ' · ' + OME_I18N.date(new Date(row.at))).then(function (ok) {
+        if (ok) { mockDrop(id); renderMockCard(currentSubjectFilter); }
+      });
+    }
+    else if (!a) renderMockCard(s);
+    else if (act === 'pause') patch(function (r) { return LX.expired(r, now) ? r : LX.pause(r, now); }); // หมดเวลาพอดี = mockSettle ปิดรอบ
+    else if (act === 'resume') patch(function (r) { return LX.resume(r, now); });
+    else if (act === 'prev' || act === 'next') {
+      patch(function (r) { r.idx = Math.max(0, Math.min(r.q.length - 1, r.idx + (act === 'next' ? 1 : -1))); return r; });
+      if ($('clMockCard').getBoundingClientRect().top < 0) $('clMockCard').scrollIntoView();
+    }
+    else if (act === 'drop') tanotConfirm(T('mxDrop'), { danger: true, okLabel: T('mxDropOk') }).then(function (ok) {
+      if (!ok) return;
+      var cur = mockById(a.id);
+      if (cur && cur.doneAt == null) mockDrop(a.id); // ส่งไปแล้วระหว่างถาม = เก็บไว้
+      renderMockCard(currentSubjectFilter);
+    });
+    else if (act === 'submit') {
+      a = mockById(a.id);
+      var n = LX.unanswered(a), go = function () { mock.view = a.id; mockFinish(a.id); renderMockCard(currentSubjectFilter); };
+      if (!n) go(); else tanotConfirm(T('mxUnans', { n: n }), { okLabel: T('mxSubmit') }).then(function (ok) { if (ok) go(); });
+    }
   }
-  function finishMockExam() {
-    var elapsedMs = Date.now() - mockState.startTs;
-    if (mockState.timerId) clearInterval(mockState.timerId);
-    var idxs = mockState.idxs, list = mockState.list;
-    var reviewHtml = idxs.map(function (qi, n) {
-      var item = list[qi];
-      return '<details class="lesson disclosure"><summary>' + esc(T('qNo', { n: n + 1 })) + '<span data-i18n-skip>' +
-        esc(item.q.length > 60 ? item.q.slice(0, 60) + '…' : item.q) + '</span></summary>' +
-        '<div class="disclosure-body"><div data-i18n-skip>' + mdToHtml('**โจทย์**\n\n' + item.q) + '</div>' +
-        '<details class="disclosure" style="margin-top:8px"><summary>' + esc(T('seeAnswer')) + '</summary><div class="disclosure-body prose" data-i18n-skip>' +
-        mdToHtml(item.a) + '</div></details></div></details>';
-    }).join('');
-    $('clMockArea').innerHTML =
-      '<div class="callout ok">' + esc(T('mockDone', { n: idxs.length, t: fmtMmSs(elapsedMs) })) + '</div>' +
-      reviewHtml +
-      '<div class="frow" style="margin-top:14px"><button class="btn sm" id="clMockAgain" type="button">' + esc(T('mockAgain')) + '</button></div>';
-    logActivity('mockexam');
-    mockState = null;
-    $('clMockAgain').addEventListener('click', function () { $('clMockArea').innerHTML = ''; $('clMockSetup').style.display = ''; });
+  function bindMock() {
+    $('clMockSel').addEventListener('change', mockSetupSync);
+    $('clMockStart').addEventListener('click', function () { if (currentSubjectFilter) startMockExam(currentSubjectFilter); });
+    $('clMockCard').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-mx]');
+      if (b) mockAct(b.getAttribute('data-mx'), b.getAttribute('data-id'));
+    });
+    $('clMockArea').addEventListener('input', function (e) {
+      if (e.target.id !== 'clMockAns') return;
+      mock.pend = { id: e.target.getAttribute('data-id'), key: e.target.getAttribute('data-key'), text: e.target.value };
+      clearTimeout(mock.saveT);
+      mock.saveT = setTimeout(mockFlush, 400);
+    });
+    window.addEventListener('pagehide', mockFlush);
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') mockFlush();
+      else if (mock.run) mockTick();
+      else if (route.view === 'home') renderHome(); // เปิดค้างข้ามวัน = วันที่เหลือ/แผนของวันนี้
+    });
+    // อีกแท็บ/เครื่องหยุดพัก ส่ง หรือเปลี่ยนข้อ = วาดใหม่ (คำตอบอย่างเดียวเปลี่ยน = ไม่แตะช่องที่กำลังพิมพ์)
+    TanotData.onChange(function (keys) {
+      if (keys.length && keys.indexOf(MOCK_KEY) < 0 && keys.indexOf(MOCK_ANS) < 0) return;
+      var s = currentSubjectFilter, a = s && route.view === 'notes' && mockActive(s.id), el = $('clMockAns');
+      if (!s || route.view !== 'notes') return;
+      if (mockSig(a || null) !== mock.sig) { renderMockCard(s); return; }
+      // คำตอบข้อนี้จากอีกเครื่อง: ใส่ให้เมื่อไม่ได้กำลังพิมพ์ในช่อง
+      if (a && el && document.activeElement !== el && !mock.pend) el.value = a.ans[el.getAttribute('data-key')] || '';
+    });
   }
 
   /* ══════════════════ ฝึกสอบเขียน — ร่างคำฟ้อง/คำร้อง/หนังสือ จากชุดวิชาใน R2 (write) ══════════════════
@@ -1344,26 +1645,31 @@
   var WRITE_TASKS = {};
   var WRITE_DRAFT_KEY = 'tanot:law:writedraft';
   var writeSel = {}; // sid → id โจทย์ที่เลือก (หน่วยความจำ)
-  var writeTimers = {};
+  var writePend = {}, writeTimer = null; // คีย์ → ข้อความที่รอบันทึก
   function readWriteDrafts() {
     var m = window.TanotData ? TanotData.read(WRITE_DRAFT_KEY, {}) : {};
     return m && typeof m === 'object' && !Array.isArray(m) ? m : {};
   }
   function saveWriteDraft(key, text) {
-    clearTimeout(writeTimers[key]);
-    writeTimers[key] = setTimeout(function () {
-      delete writeTimers[key];
-      if (!window.TanotData) return;
-      TanotData.update(WRITE_DRAFT_KEY, function (m) {
-        m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
-        if (text) m[key] = text; else delete m[key];
-        return m;
-      });
-    }, 400);
+    writePend[key] = text;
+    clearTimeout(writeTimer);
+    writeTimer = setTimeout(writeFlush, 400);
+  }
+  function writeFlush() {
+    clearTimeout(writeTimer); writeTimer = null;
+    var p = writePend, ks = Object.keys(p);
+    writePend = {};
+    if (!ks.length || !window.TanotData) return;
+    TanotData.update(WRITE_DRAFT_KEY, function (m) {
+      m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+      ks.forEach(function (k) { if (p[k]) m[k] = p[k]; else delete m[k]; });
+      return m;
+    });
   }
   function renderWriteCard(subject) {
     var card = $('clWriteCard');
     if (!card) return;
+    writeFlush(); penFlush();
     var list = subject && WRITE_TASKS[subject.id];
     if (!list || !list.length) { card.style.display = 'none'; return; }
     card.style.display = '';
@@ -1382,16 +1688,17 @@
     }).join('');
     var drafts = readWriteDrafts();
     $('clWriteArea').innerHTML = '<div class="wr-facts" data-i18n-skip>' + esc(cur.facts) + '</div>' +
-      '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' +
+      '<div class="wr-tools"><button type="button" class="btn" data-wprint="all">' + icon('printer') + ' ' + esc(T('writePrintAll')) + '</button></div>' + ansBarHtml() +
       cur.tasks.map(function (t, i) {
         var key = sid + '|' + cur.id + '|' + i;
         return '<div class="wr-task"><h3><span data-i18n-skip>' + esc(t.title) + '</span>' + (t.points ? ' <span class="badge">' + esc(T('writePts', { n: t.points })) + '</span>' : '') + '</h3>' +
-          '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>' +
-          '<div class="wr-tools"><button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button></div>' +
-          '<details class="disclosure"><summary>' + esc(T('writeAns')) + '</summary><div class="disclosure-body wr-ans" data-i18n-skip>' + esc(t.answer) + '</div></details></div>';
+          ansBoxHtml('d|' + key, typeof drafts[key] === 'string' ? drafts[key] : '', '<textarea class="textarea" rows="10" data-wkey="' + esc(key) + '" aria-label="' + esc(T('writeDraft')) + '" placeholder="' + esc(T('writeDraft')) + '">' + esc(typeof drafts[key] === 'string' ? drafts[key] : '') + '</textarea>') +
+          (fbOn() ? fbBox('d|' + key) : '<div class="wr-tools">' + writePrintBtn(i) + '</div>' + fbKeyHtml({ facts: '', a: t.answer }, 'writeAns')) + '</div>';
       }).join('');
+    penMount($('clWriteArea'));
     fillFormSel();
   }
+  function writePrintBtn(i) { return '<button type="button" class="btn sm ghost" data-wprint="' + i + '">' + esc(T('writePrintTask')) + '</button>'; }
   function fillFormSel() {
     var sel = $('clFormSel');
     if (!sel || !window.LawForm) return;
@@ -1434,8 +1741,395 @@
     });
     $('clWriteArea').addEventListener('input', function (e) {
       var k = e.target.getAttribute && e.target.getAttribute('data-wkey');
-      if (k) saveWriteDraft(k, e.target.value);
+      if (k) { saveWriteDraft(k, e.target.value); fbTouch('d|' + k); }
     });
+  }
+
+  /* ══════════════════ ความเห็น AI ต่อคำตอบข้อเขียน (แผน B7) ══════════════════
+     ปิดอยู่จนกว่าจะเปิดในตั้งค่า (tanot:law:ui.aiFb, ต่อเครื่อง) · ตรวจผลทุกครั้งใน law-feedback-calc.js · แสดงคู่แนวคำตอบจริงเสมอ
+     คีย์คำตอบ = คีย์เดียวกับลายมือ: 'd|<วิชา>|<โจทย์>|<ข้อ>' (ฝึกสอบเขียน) · 'm|<id ครั้ง>|<คีย์โจทย์>' (ข้อสอบจับเวลาที่ปิดรอบแล้ว)
+     ลายมือ: เพิ่มทีหลังโดยให้ fbOf คืนข้อความที่อ่านจากลายมือซึ่งผู้ใช้ตรวจแล้ว ส่วนอื่นใช้ร่วมกันได้ */
+  var FB = window.LawFeedback, FB_KEY = 'tanot:law:aifb', FB_RATES = 'tanot:law:airates';
+  var fb = { busy: {}, msg: {} }; // คีย์คำตอบ → กำลังตรวจ / ฟังก์ชันคืนข้อความสถานะ
+  function fbOn() { return lawUi().aiFb === 1 && !!window.AiClient && AiClient.available(); }
+  function fbLocked() { return mockRows().some(function (a) { return a.doneAt == null && a.runAt != null; }); }
+  function fbMap() { var m = TanotData.read(FB_KEY, {}); return isPlainObj(m) ? m : {}; }
+  function fbRates() { var l = TanotData.read(FB_RATES, []); return Array.isArray(l) ? l : []; }
+  function fbDrop(prefix) {
+    if (!Object.keys(fbMap()).some(function (k) { return k.indexOf(prefix) === 0; })) return;
+    TanotData.update(FB_KEY, function (m) { Object.keys(m).forEach(function (k) { if (k.indexOf(prefix) === 0) delete m[k]; }); return m; });
+  }
+  // คีย์คำตอบ → {sid, qk, it, text} | null (โจทย์/ครั้งที่ทำไม่มีแล้ว หรือยังไม่ปิดรอบ)
+  function fbOf(key) {
+    var p = key.split('|'), sid, mk, text;
+    if (p[0] === 'd') {
+      var dk = p.slice(1).join('|'), d = dk in writePend ? writePend[dk] : readWriteDrafts()[dk];
+      sid = p[1]; mk = 'w|' + p[2] + '|' + p[3]; text = typeof d === 'string' ? d : '';
+    } else {
+      var a = mockById(p[1]);
+      if (!a || a.doneAt == null) return null;
+      sid = a.sid; mk = p.slice(2).join('|'); text = a.ans[mk] || '';
+    }
+    var it = mockItem(sid, mk);
+    return it ? { sid: sid, qk: sid + '|' + mk, it: it, text: text } : null;
+  }
+  function fbKeyBody(it) { return it.facts != null ? esc(it.a) : mdToHtml(it.a); }
+  function fbKeyHtml(it, label) {
+    return '<details class="disclosure"><summary>' + esc(T(label)) + '</summary><div class="disclosure-body ' + (it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + fbKeyBody(it) + '</div></details>';
+  }
+  function fbBox(key) { return '<div class="fb" data-fb="' + esc(key) + '">' + fbHtml(key) + '</div>'; }
+  // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม ชิปเหลือเลขมาตรา · refs = [{c, n}] · bare = ไม่ขึ้นชื่อ (บอกไว้ข้างบนแล้ว)
+  function fbRefs(refs, bare) {
+    var laws = [];
+    refs.forEach(function (r) { if (laws.indexOf(r.c) < 0) laws.push(r.c); });
+    return laws.map(function (c) {
+      var ci = codeInfo(c);
+      return '<div class="refs" data-i18n-skip>' + (ci && !bare ? '<span class="law">' + esc(ci.short) + '</span>' : '') + refs.filter(function (r) { return r.c === c; }).map(function (r) {
+        return ci ? '<button type="button" class="chip" data-fbst="' + esc(c + '|' + r.n) + '" aria-label="' + esc(LCALC.secLabel(c, r.n)) + '">' + esc(LCALC.secLabel(c, r.n, true).replace(/^มาตรา /, 'ม.')) + '</button>'
+          : '<span class="chip">' + esc('ม.' + r.n) + '</span>';
+      }).join('') + '</div>';
+    }).join('');
+  }
+  function fbHtml(key) {
+    var o = fbOf(key), draft = key.charAt(0) === 'd', rec = o && FB.cleanRec(fbMap()[key]), busy = !!fb.busy[key], has = o && !!o.text.trim();
+    if (!o) return '';
+    var ask = has || (draft && ansMode() === 'type'), msg = fb.msg[key];
+    var h = '<div class="wr-tools">' + (draft ? writePrintBtn(key.split('|')[3]) : '') +
+      (ask ? '<button type="button" class="btn sm" data-fbgo' + (busy ? ' aria-disabled="true"' : !has || fbLocked() ? ' disabled' : '') + '>' + esc(T(busy ? 'fbBusy' : rec ? 'fbAgain' : 'fbAsk')) + '</button>' : '') + '</div>' +
+      '<p class="fb-msg" role="status">' + (msg ? esc(msg()) : '') + '</p>';
+    if (!rec) return h + fbKeyHtml(o.it, draft ? 'writeAns' : 'seeAnswer');
+    var PILL = { have: 'ok', partial: 'warn', missing: 'err', unsure: '' }, rid = FB.rateId(key, rec), rate = fbRates().filter(function (r) { return r && r.id === rid; })[0];
+    // ทั้งความเห็นมีกฎหมายเดียวและขึ้นชื่อในมาตราที่ขาดแล้ว = ในประเด็นเหลือเลขมาตรา
+    var laws = rec.miss.map(function (m) { return m.c; }), bare = !!laws[0] && laws.concat.apply(laws, rec.items.map(function (x) { return x.r.map(function (id) { return id.split(':')[0]; }); })).every(function (c) { return c === laws[0]; });
+    var rb = function (v, k) { return '<button type="button" data-fbrate="' + v + '" aria-pressed="' + (!!rate && rate.v === v) + '">' + esc(T(k)) + '</button>'; };
+    return h + '<div class="fb-pair"><section class="fb-ai"><div class="sub-head">' + esc(T('fbTitle')) + ' <span class="badge">' + esc(T('fbTrial')) + '</span></div>' +
+      '<p class="fb-stale"' + (FB.stale(rec, o.it, o.text) ? '' : ' hidden') + '>' + esc(T('fbStale')) + '</p>' +
+      (hasInk(key) ? '<p class="fb-note">' + esc(T('fbNoInk')) + '</p>' : '') +
+      (rec.miss.length ? '<div class="fb-miss"><span class="fb-lbl">' + esc(T('fbMiss')) + '</span>' + fbRefs(rec.miss) + '</div>' : '') +
+      '<div class="list plain">' + rec.items.map(function (x) {
+        return '<div class="list-row" data-s="' + x.s + '"><span class="pill ' + PILL[x.s] + '">' + esc(T('fb_' + x.s)) + '</span><div class="grow"><p class="fb-pt" data-i18n-skip>' + esc(x.t) + '</p>' +
+          (x.q ? '<blockquote data-i18n-skip>“' + esc(x.q) + '”</blockquote>' : '') + (x.n ? '<p class="fb-note" data-i18n-skip>' + esc(x.n) + '</p>' : '') +
+          fbRefs(x.r.map(function (id) { var c = id.split(':'); return { c: c[0], n: c[1] }; }), bare) + '</div></div>';
+      }).join('') + '</div>' + (rec.cut ? '<p class="fb-note" data-cut>' + esc(T('fbCut', { n: rec.cut })) + '</p>' : '') +
+      '<div class="fb-rate"><span class="fb-lbl" aria-hidden="true">' + esc(T('fbRate')) + '</span><div class="segmented" role="group" aria-label="' + esc(T('fbRate')) + '">' + rb('ok', 'fbOk') + rb('bad', 'fbBad') + '</div></div></section>' +
+      '<section class="fb-key"><div class="sub-head">' + esc(T('writeAns')) + '</div><div class="' + (o.it.facts != null ? 'wr-ans' : 'prose') + '" data-i18n-skip>' + fbKeyBody(o.it) + '</div></section></div>';
+  }
+  function fbEls(key) { return Array.prototype.filter.call(document.querySelectorAll('[data-fb]'), function (el) { return key == null || el.getAttribute('data-fb') === key; }); }
+  function fbPaint(key) {
+    fbEls(key).forEach(function (el) {
+      var d = el.querySelector('details'), open = d && d.open, f = el.contains(document.activeElement) && document.activeElement;
+      var sel = f && (f.hasAttribute('data-fbrate') ? '[data-fbrate="' + f.getAttribute('data-fbrate') + '"]' : f.hasAttribute('data-fbgo') ? '[data-fbgo]' : '');
+      el.innerHTML = fbHtml(el.getAttribute('data-fb'));
+      if (open && el.querySelector('details')) el.querySelector('details').open = true;
+      if (sel && el.querySelector(sel)) el.querySelector(sel).focus({ preventScroll: true });
+    });
+  }
+  // กำลังพิมพ์: ไม่วาดใหม่ แค่ปุ่มกับป้ายว่าความเห็นเก่าแล้ว
+  function fbTouch(key) {
+    fbEls(key).forEach(function (el) {
+      var o = fbOf(key), b = el.querySelector('[data-fbgo]'), s = el.querySelector('.fb-stale'), rec = o && FB.cleanRec(fbMap()[key]);
+      if (b && !fb.busy[key]) b.disabled = !o || !o.text.trim() || fbLocked();
+      if (s && rec) s.hidden = !FB.stale(rec, o.it, o.text);
+    });
+  }
+  function fbAsk(key) {
+    if (!fbOn() || fb.busy[key]) return;
+    writeFlush();
+    var o = fbOf(key), say = function (fn) { delete fb.busy[key]; fb.msg[key] = fn; fbPaint(key); };
+    if (!o) return;
+    if (fbLocked()) { say(function () { return fbLocked() ? T('fbMock') : ''; }); return; }
+    var N = OME_I18N.number, refs = FB.refs(o.it, SUBJ_PACKS[o.sid]), stop = function (b) {
+      if (b.err) say(b.err === 'long' ? function () { return T('fbLong', { n: N(b.n), m: N(b.max) }); } : b.err === 'total' ? function () { return T('fbTotal'); } : null);
+      return !!b.err;
+    };
+    if (stop(FB.build({ it: o.it, answer: o.text, sections: [] }))) return; // ยาวเกินรู้ก่อนโหลดตัวบท
+    var codes = refs.all.map(function (r) { return r.code; }).filter(function (c, i, a) { return c && a.indexOf(c) === i; }), was = FB.cleanRec(fbMap()[key]);
+    fb.busy[key] = true; delete fb.msg[key]; fbPaint(key);
+    Promise.all(codes.map(function (c) { return LPACKS.load(c); })).then(function (packs) {
+      var secs = [];
+      refs.all.forEach(function (r) {
+        var s = r.code && LCALC.findSection(packs[codes.indexOf(r.code)], r.n);
+        if (s) secs.push({ id: r.code + ':' + r.n, name: LCALC.secLabel(r.code, r.n), text: s.t });
+      });
+      var b = FB.build({ it: o.it, answer: o.text, sections: secs });
+      if (stop(b)) return;
+      var ctx = { it: o.it, answer: o.text, ids: secs.map(function (s) { return s.id; }), all: refs.all };
+      // แคช D1 ตอบซ้ำของเดิม: ขอใหม่ทั้งที่คำตอบเดิม หรือของในแคชตรวจไม่ผ่าน = ข้ามแคช
+      var run = function (refresh) {
+        return AiClient.summarize({ task: 'law:feedback', messages: b.messages, model: 'main', maxTokens: 2048, temperature: 0.1, refresh: refresh }).then(function (r) {
+          return FB.check(r.text, ctx) || (r.cached ? run(true) : null);
+        });
+      };
+      return run(!!was && !FB.stale(was, o.it, o.text)).then(function (res) {
+        if (!res) { say(function () { return T('fbBadOut'); }); return; }
+        if (!fbOf(key)) { delete fb.busy[key]; return; } // ครั้งที่ทำถูกลบระหว่างรอ
+        var rec = FB.record(res, { it: o.it, answer: o.text, key: refs.key }, Date.now());
+        try { TanotData.update(FB_KEY, function (m) { m = isPlainObj(m) ? m : {}; m[key] = rec; return m; }); } catch (e) { say(function () { return T('fbSave'); }); return; }
+        say(null);
+      }, function (e) {
+        say(function () { return ['quota', 'offline', 'network', 'auth'].indexOf(e && e.code) >= 0 ? AiClient.friendlyMessage(e) : T('fbFail'); });
+      });
+    }, function () { say(function () { return T('fbPack'); }); });
+  }
+  // กดซ้ำค่าเดิม = ยกเลิกการประเมิน
+  function fbRate(key, v) {
+    var o = fbOf(key), rec = o && FB.cleanRec(fbMap()[key]);
+    if (!rec) return;
+    var id = FB.rateId(key, rec), q = o.it.facts != null ? o.it.facts.split('\n')[0] + ' — ' + o.it.q : o.it.q;
+    TanotData.update(FB_RATES, function (l) {
+      l = Array.isArray(l) ? l : [];
+      var old = l.filter(function (r) { return r && r.id === id; })[0], rest = l.filter(function (r) { return !r || r.id !== id; });
+      return old && old.v === v ? rest : rest.concat([{ id: id, k: o.qk, t: q.length > 80 ? q.slice(0, 80) + '…' : q, v: v, at: Date.now() }]);
+    });
+    fbPaint(key);
+  }
+  function renderFbCard() {
+    var card = $('clFbCard'), t = FB.tally(fbRates());
+    card.hidden = !window.AiClient || !AiClient.available();
+    $('clFbOn').checked = lawUi().aiFb === 1;
+    $('clFbSum').innerHTML = !t.rows.length ? '' : '<details class="disclosure"><summary>' + esc(T('fbRated', { n: t.rows.length, a: t.ok, b: t.bad })) + '</summary><div class="disclosure-body"><div class="list plain">' + t.rows.map(function (r) {
+      return '<div class="list-row"><div class="grow"><div class="title" data-i18n-skip title="' + esc(r.t || '') + '">' + esc(r.t || '') + '</div><div class="meta">' + esc(OME_I18N.date(new Date(r.at))) + '</div></div>' +
+        '<div class="end"><span class="pill ' + (r.v === 'ok' ? 'ok' : 'err') + '">' + esc(T(r.v === 'ok' ? 'fbOk' : 'fbBad')) + '</span></div></div>';
+    }).join('') + '</div></div></details>';
+  }
+  function bindFb() {
+    ['clMockCard', 'clWriteCard'].forEach(function (id) {
+      $(id).addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-fbgo],[data-fbrate],[data-fbst]');
+        if (!b) return;
+        var key = b.closest('[data-fb]').getAttribute('data-fb');
+        if (b.hasAttribute('data-fbst')) { var v = b.getAttribute('data-fbst').split('|'); stGoto(v[0], v[1]); }
+        else if (b.hasAttribute('data-fbrate')) fbRate(key, b.getAttribute('data-fbrate'));
+        else fbAsk(key);
+      });
+    });
+    $('clFbOn').addEventListener('change', function () { saveLawUi({ aiFb: this.checked ? 1 : 0 }); });
+    TanotData.onChange(function (keys) {
+      if (keys.length && keys.indexOf(FB_KEY) < 0 && keys.indexOf(FB_RATES) < 0) return;
+      if (route.view === 'settings') renderFbCard(); else if (route.view === 'notes') fbPaint();
+    });
+  }
+
+  /* ══════════════════ เขียนคำตอบด้วยปากกา (ฝึกสอบเขียน + ข้อสอบจับเวลา) ══════════════════
+     กระดาษมีเส้นบรรทัด หน้าใหม่ต่อท้ายเองเมื่อเริ่มเขียนหน้าสุดท้าย · ปากกา/เมาส์เขียน นิ้วเลื่อนหน้า
+     เก็บใน IndexedDB tanot-law-ink/pages (รูปแบบ + ตรรกะใน law-calc.js) · เขียนลงเป็นชุดทุก ~3 วิ และตอนพับหน้า/เปลี่ยนข้อ/ส่ง
+     ansMode ใน tanot:law:ui (ต่อเครื่อง) = 'ink'|'type' — ยังไม่เลือก: จอสัมผัสกว้างตั้งแต่ 700px = เขียน */
+  var INK_DB = 'tanot-law-ink';
+  var pen = { keys: {}, ready: false, tool: 'pen', st: null, q: {}, timer: null, undo: [], pages: {}, seq: 0, db: null, saves: 0, late: false, redraw: null };
+  function ansMode() {
+    var m = lawUi().ansMode;
+    return m === 'ink' || m === 'type' ? m : window.matchMedia('(any-pointer: coarse) and (min-width: 700px)').matches ? 'ink' : 'type';
+  }
+  function penDb() {
+    return pen.db || (pen.db = new Promise(function (resolve, reject) {
+      var r = indexedDB.open(INK_DB, 1);
+      r.onupgradeneeded = function () { if (!r.result.objectStoreNames.contains('pages')) r.result.createObjectStore('pages', { keyPath: 'id' }); };
+      r.onsuccess = function () { r.result.onversionchange = function () { r.result.close(); pen.db = null; }; resolve(r.result); };
+      r.onerror = function () { pen.db = null; reject(r.error); };
+    }));
+  }
+  function penTx(mode, fn) {
+    return penDb().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction('pages', mode), out = {};
+        fn(tx.objectStore('pages'), out);
+        tx.oncomplete = function () { resolve(out); };
+        tx.onerror = tx.onabort = function () { reject(tx.error); };
+      });
+    });
+  }
+  function penRange(key) { return IDBKeyRange.bound(key + '|', key + '|\uffff'); }
+  function hasInk(key) { return Object.keys(pen.keys).some(function (id) { return LCALC.inkPageOf(id).key === key; }); }
+  // รู้ว่าข้อไหนมีลายมือ (id หน้าเท่านั้น ไม่โหลดเส้น)
+  function penLoadKeys() {
+    return penTx('readonly', function (os, out) { os.getAllKeys().onsuccess = function (e) { out.k = e.target.result; }; }).then(function (o) {
+      pen.keys = {};
+      o.k.forEach(function (id) { pen.keys[id] = 1; });
+      Object.keys(pen.q).forEach(function (id) { if (pen.q[id].add.length) pen.keys[id] = 1; });
+    }, function () {}).then(function () { pen.ready = true; });
+  }
+  function penQueue(id, add, del) {
+    var q = pen.q[id] || (pen.q[id] = { add: [], del: {} });
+    add.forEach(function (k) { delete q.del[k.i]; q.add.push(k); });
+    del.forEach(function (i) { q.del[i] = true; q.add = q.add.filter(function (k) { return k.i !== i; }); });
+    if (pen.pages[id] && pen.pages[id].length) pen.keys[id] = 1; else delete pen.keys[id];
+    if (!pen.timer) pen.timer = setTimeout(function () { penSave(); }, 3000);
+  }
+  // จบเส้นที่ค้างแล้วบันทึก — เฉพาะตอนพับหน้า/เปลี่ยนข้อ/สลับโหมด/หมดเวลา/ส่ง
+  function penFlush() { penEnd(); return penSave(); }
+  // บันทึกเฉพาะเส้นที่จบแล้ว ไม่แตะเส้นที่ปากกายังลากอยู่ (ตัวจับเวลา + วาดใหม่ตอนซิงก์ใช้ตัวนี้)
+  function penSave() {
+    var q = pen.q, ids = Object.keys(q);
+    clearTimeout(pen.timer); pen.timer = null;
+    if (!ids.length) return Promise.resolve();
+    pen.q = {}; pen.saves++;
+    return penTx('readwrite', function (os) {
+      ids.forEach(function (id) {
+        os.get(id).onsuccess = function (e) {
+          var s = LCALC.mergePage(e.target.result, q[id].add, q[id].del);
+          if (s.length) os.put({ id: id, v: 1, at: Date.now(), s: s }); else if (e.target.result) os.delete(id);
+        };
+      });
+    }).catch(function () { // เขียนลงเครื่องไม่ได้: เส้นยังอยู่บนจอและในคิว ลองใหม่รอบหน้า
+      ids.forEach(function (id) {
+        var n = pen.q[id] || { add: [], del: {} };
+        pen.q[id] = { add: q[id].add.filter(function (k) { return !n.del[k.i]; }).concat(n.add), del: Object.assign({}, q[id].del, n.del) };
+      });
+      if (window.tanotToast) tanotToast(T('inkFail'), 'err');
+    });
+  }
+  function penDrop(key) {
+    Object.keys(pen.q).concat(Object.keys(pen.keys)).forEach(function (id) { if (id.indexOf(key + '|') === 0) { delete pen.q[id]; delete pen.keys[id]; } });
+    penTx('readwrite', function (os) { os.delete(penRange(key)); }).catch(function () {});
+  }
+  // แถบเลือก เขียน/พิมพ์ + เครื่องมือปากกา (1 แถบต่อการ์ด)
+  function ansBarHtml() {
+    var ink = ansMode() === 'ink', b = function (attr, v, on, key, ic) {
+      return '<button type="button" ' + attr + '="' + v + '" aria-pressed="' + on + '"' + (ic ? ' aria-label="' + esc(T(key)) + '" title="' + esc(T(key)) + '">' + icon(ic) : '>' + esc(T(key))) + '</button>';
+    };
+    return '<div class="ans-bar"><div class="segmented" role="group" aria-label="' + esc(T('ansWay')) + '">' + b('data-ansm', 'ink', ink, 'ansInk') + b('data-ansm', 'type', !ink, 'ansType') + '</div>' +
+      (ink ? '<div class="segmented" role="group" aria-label="' + esc(T('lrTool')) + '">' + b('data-pent', 'pen', pen.tool === 'pen', 'lrPen', 'pen-tool') + b('data-pent', 'er', pen.tool === 'er', 'lrInkEr', 'eraser') + '</div>' +
+        '<button type="button" class="btn icon" data-penundo aria-label="' + esc(T('lrUndo')) + '" title="' + esc(T('lrUndo')) + '" disabled>' + icon('undo-2') + '</button>' : '') + '</div>';
+  }
+  function inkHtml(key, ro) { return '<div class="ans-ink" data-ik="' + esc(key) + '"' + (ro ? ' data-ro' : '') + '></div>'; }
+  // ช่องตอบของข้อ: โหมดเขียน = กระดาษ (ข้อความที่พิมพ์ไว้ขึ้นก่อน) · โหมดพิมพ์ = ช่องพิมพ์ (ลายมือที่มีอยู่ต่อท้าย)
+  function ansBoxHtml(key, typed, textarea) {
+    return ansMode() === 'ink' ? (typed ? '<div class="mock-my" data-i18n-skip>' + esc(typed) + '</div>' : '') + inkHtml(key) : textarea + (hasInk(key) ? inkHtml(key, true) : '');
+  }
+  function penPath(k) { return '<path data-i="' + esc(k.i) + '" d="' + lrPathD(LCALC.unpackStroke(k.p)) + '"/>'; }
+  function penRules() { for (var d = '', y = 202; y < LCALC.PAGE_H; y += 101) d += 'M0 ' + y + 'H' + LCALC.PAGE_W; return d; }
+  function penPageHtml(key, n) {
+    return '<svg class="ans-page" viewBox="0 0 ' + LCALC.PAGE_W + ' ' + LCALC.PAGE_H + '" data-p="' + esc(key + '|' + n) + '" role="img" aria-label="' + esc(T('inkPage', { n: n })) + '"><path class="rule" d="' + penRules() + '"/><g></g></svg>';
+  }
+  function penDraw(svg) { svg.querySelector('g').innerHTML = (pen.pages[svg.getAttribute('data-p')] || []).map(penPath).join(''); }
+  function penMount(root) {
+    penSave();
+    var saves = pen.saves;
+    Array.prototype.forEach.call(root.querySelectorAll('.ans-ink'), function (el) {
+      var key = el.getAttribute('data-ik'), ro = el.hasAttribute('data-ro'), recs = [];
+      penTx('readonly', function (os) {
+        os.openCursor(penRange(key)).onsuccess = function (e) { var c = e.target.result; if (c) { recs.push(c.value); c.continue(); } };
+      }).catch(function () {}).then(function () {
+        if (!el.isConnected) return;
+        if (pen.st && el.contains(pen.st.svg)) { pen.late = true; return; } // วาดใหม่หลังยกปากกา
+        if (saves !== pen.saves) { penMount(root); return; } // มีเส้นบันทึกหลังเริ่มอ่าน = ที่อ่านมาเก่าแล้ว
+        var last = 0;
+        Object.keys(pen.pages).forEach(function (id) { if (id.indexOf(key + '|') === 0) pen.pages[id] = []; });
+        recs.forEach(function (r) { pen.pages[r.id] = LCALC.pageStrokes(r); });
+        Object.keys(pen.q).forEach(function (id) { if (id.indexOf(key + '|') === 0) pen.pages[id] = LCALC.mergePage({ s: pen.pages[id] }, pen.q[id].add, pen.q[id].del); }); // เขียนระหว่างรออ่าน
+        Object.keys(pen.pages).forEach(function (id) { if (id.indexOf(key + '|') === 0 && pen.pages[id].length) last = Math.max(last, LCALC.inkPageOf(id).n); });
+        if (!ro) last++;
+        while (el.children.length > last) el.removeChild(el.lastChild);
+        while (el.children.length < last) el.insertAdjacentHTML('beforeend', penPageHtml(key, el.children.length + 1));
+        Array.prototype.forEach.call(el.children, penDraw);
+      });
+    });
+    penUndoSync();
+  }
+  function penUndoSync() { Array.prototype.forEach.call(document.querySelectorAll('[data-penundo]'), function (b) { b.disabled = !penLast(b.closest('.card')); }); }
+  // การเขียน/ลบล่าสุดที่อยู่ในการ์ดนี้
+  function penLast(card) {
+    for (var i = pen.undo.length - 1; i >= 0; i--) if (card && card.querySelector('.ans-ink:not([data-ro]) [data-p="' + CSS.escape(pen.undo[i].id) + '"]')) return pen.undo[i];
+    return null;
+  }
+  function penApply(id, add, del) {
+    pen.pages[id] = LCALC.mergePage({ s: pen.pages[id] || [] }, add, del.reduce(function (m, i) { m[i] = true; return m; }, {}));
+    penQueue(id, add, del);
+    var svg = document.querySelector('.ans-ink:not([data-ro]) [data-p="' + CSS.escape(id) + '"]'), g = svg && svg.querySelector('g');
+    if (!g) return;
+    del.forEach(function (i) { var p = g.querySelector('[data-i="' + CSS.escape(i) + '"]'); if (p) g.removeChild(p); });
+    add.forEach(function (k) { g.insertAdjacentHTML('beforeend', penPath(k)); });
+    if (add.length && !svg.nextElementSibling) { var o = LCALC.inkPageOf(id); svg.parentNode.insertAdjacentHTML('beforeend', penPageHtml(o.key, o.n + 1)); }
+  }
+  function penPos(e) { var r = pen.st.box; return [(e.clientX - r.left) * LCALC.PAGE_W / r.width, (e.clientY - r.top) * LCALC.PAGE_H / r.height]; }
+  function penErase(e) {
+    var p = penPos(e), id = pen.st.id, hit = (pen.pages[id] || []).filter(function (k) { return LCALC.strokeHit(LCALC.unpackStroke(k.p), p[0], p[1], 24); });
+    if (!hit.length) return;
+    pen.st.gone = pen.st.gone.concat(hit);
+    penApply(id, [], hit.map(function (k) { return k.i; }));
+  }
+  function penDown(e) {
+    var svg = e.target.closest && e.target.closest('.ans-ink:not([data-ro]) .ans-page');
+    if (!svg || e.button > 0 || e.pointerType === 'touch' || pen.st) return;
+    e.preventDefault();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    // ปลายยางลบของปากกา (buttons 32) = ลบเสมอ
+    pen.st = { svg: svg, id: svg.getAttribute('data-p'), pid: e.pointerId, box: svg.getBoundingClientRect(), er: pen.tool === 'er' || e.buttons === 32, pts: [], gone: [], path: null };
+    if (pen.st.er) { penErase(e); return; }
+    pen.st.pts = penPos(e);
+    pen.st.path = document.createElementNS(SVGNS, 'path');
+    pen.st.path.setAttribute('d', lrPathD(pen.st.pts));
+    svg.appendChild(pen.st.path);
+  }
+  function penMove(e) {
+    var st = pen.st;
+    if (!st || e.pointerId !== st.pid) return;
+    e.preventDefault();
+    var evs = (e.getCoalescedEvents && e.getCoalescedEvents()) || [];
+    (evs.length ? evs : [e]).forEach(function (v) { if (st.er) penErase(v); else Array.prototype.push.apply(st.pts, penPos(v)); });
+    if (st.path) st.path.setAttribute('d', lrPathD(st.pts));
+  }
+  // จบเส้น (ยกปากกา / ระบบขัดจังหวะ / หมดเวลา) = เก็บส่วนที่เขียนแล้วเสมอ
+  function penEnd(e) {
+    var st = pen.st;
+    if (!st || (e && e.pointerId !== st.pid)) return;
+    pen.st = null;
+    if (st.path) {
+      if (st.path.parentNode) st.path.parentNode.removeChild(st.path);
+      var k = { i: Date.now().toString(36) + (pen.seq++).toString(36) + Math.random().toString(36).slice(2, 5), p: LCALC.packStroke(st.pts) };
+      penApply(st.id, [k], []);
+      pen.undo.push({ id: st.id, add: [], del: [k.i] });
+    } else if (st.gone.length) pen.undo.push({ id: st.id, add: st.gone, del: [] });
+    penUndoSync();
+    if (pen.late) { pen.late = false; Promise.resolve().then(pen.redraw); }
+  }
+  function bindPen() {
+    ['clMockCard', 'clWriteCard'].forEach(function (cid) {
+      var card = $(cid);
+      card.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-ansm],[data-pent],[data-penundo]');
+        if (!b) return;
+        if (b.hasAttribute('data-ansm')) {
+          mockFlush(); writeFlush(); penFlush();
+          saveLawUi({ ansMode: b.getAttribute('data-ansm') });
+          renderMockCard(currentSubjectFilter); renderWriteCard(currentSubjectFilter);
+          var n = card.querySelector('[data-ansm][aria-pressed="true"]');
+          if (n) n.focus({ preventScroll: true });
+        } else if (b.hasAttribute('data-pent')) {
+          pen.tool = b.getAttribute('data-pent');
+          Array.prototype.forEach.call(document.querySelectorAll('[data-pent]'), function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-pent') === pen.tool)); });
+        } else {
+          var u = penLast(card);
+          if (!u) return;
+          pen.undo.splice(pen.undo.indexOf(u), 1);
+          penApply(u.id, u.add, u.del); penUndoSync();
+        }
+      });
+      card.addEventListener('pointerdown', penDown);
+      card.addEventListener('pointermove', penMove);
+      card.addEventListener('pointerup', penEnd);
+      card.addEventListener('pointercancel', penEnd);
+      // ปากกาไม่เลื่อนจอ และฝ่ามือที่แตะระหว่างเขียนไม่ขยับหน้า
+      var hold = function (e) {
+        var t = e.touches && e.touches[0], on = e.target.closest && e.target.closest('.ans-ink:not([data-ro])');
+        if (on && e.cancelable && (pen.st || (t && t.touchType === 'stylus'))) e.preventDefault();
+      };
+      card.addEventListener('touchstart', hold, { passive: false });
+      card.addEventListener('touchmove', hold, { passive: false });
+    });
+    window.addEventListener('pagehide', function () { writeFlush(); penFlush(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { writeFlush(); penFlush(); } });
+    var redraw = pen.redraw = function () {
+      if (pen.st) { pen.late = true; return; }
+      var s = currentSubjectFilter;
+      if (route.view === 'home') { renderHome(); return; }
+      if (!s || route.view !== 'notes') return;
+      if (mockActive(s.id) && !LX.expired(mockActive(s.id), Date.now())) penMount($('clMockArea')); else renderMockCard(s);
+      penMount($('clWriteArea'));
+    };
+    penLoadKeys().then(redraw);
+    TanotData.onChange(function (keys) { if (keys.indexOf('idb:' + INK_DB + '/pages') >= 0) penLoadKeys().then(redraw); });
   }
 
   /* ══════════════════ ฝึกจำเลขมาตรา (drill สั้นๆ) — โจทย์สั้น ทายมาตรา ให้คะแนนตัวเอง (ชุดโจทย์จากชุดวิชาใน R2: drill) ══════════════════ */
@@ -1650,13 +2344,7 @@
   function saveExamDates(d) {
     try { localStorage.setItem(EXAM_KEY, JSON.stringify(d)); } catch (e) {}
   }
-  function daysUntil(dateStr) {
-    if (!dateStr) return null;
-    var d = new Date(dateStr + 'T00:00:00');
-    if (isNaN(d.getTime())) return null;
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-    return Math.round((d - today) / DAY_MS);
-  }
+  function daysUntil(dateStr) { return window.LawExam.daysLeft(dateStr, Date.now()); }
   function renderExams() {
     var dates = loadExamDates();
     var wrap = $('bpExamList');
@@ -1665,7 +2353,7 @@
       var days = daysUntil(d.examDate);
       var cdCls = 'exam-cd unset', cdTxt = T('noExamDate');
       if (days !== null) {
-        if (days > 0) { cdTxt = T('inDays', { n: days }); cdCls = 'exam-cd'; }
+        if (days > 0) { cdTxt = T(days === 1 ? 'inDay1' : 'inDays', { n: days }); cdCls = 'exam-cd'; }
         else if (days === 0) { cdTxt = T('today'); cdCls = 'exam-cd'; }
         else { cdTxt = T('daysAgo', { n: -days }); cdCls = 'exam-cd past'; }
       }
@@ -4500,6 +5188,7 @@
   function subjBase(s) { return (isCourse(s) ? 'course-' : 'subject-') + s.id; }
   function hasExam(s) {
     var id = s.id;
+    if (mockActive(id)) return true; // ทำข้อสอบค้างอยู่ — กลับมาทำต่อได้แม้เนื้อหายังโหลดไม่เสร็จ/ออฟไลน์
     return courseState[id] === 'ok' && !!((EXAM_QUESTIONS[id] || []).length || (DRILL_QUESTIONS[id] || []).length || (WRITE_TASKS[id] || []).length);
   }
   // ชุดวิชาที่โหลดแล้วไม่มีหัวข้อบทเรียน (ว่าความ) = ไม่มีแท็บบทเรียน เปิดที่แท็บแรกที่มี (ข้อสอบ)
@@ -4598,10 +5287,77 @@
     if (window.LearnCore && LearnCore.dueCounts) return LearnCore.dueCounts(loadNotes(), now).law;
     return loadNotes().filter(function (n) { return n.dueAt <= now; }).length;
   }
-  function renderHome() {
-    var due = lawDueToday();
-    $('clDue').innerHTML = '<span>' + esc(due ? T('dueToday', { n: OME_I18N.number(due) }) : T('dueNone')) + '</span>' +
+  /* ── หน้าแรก: นับถอยหลัง + วันนี้ทำอะไร (law-exam-calc.js) ── */
+  var EXAM_ALWAYS = ['lawyer', 'neti2']; // สองสนามที่เตรียมสอบ — แสดงแม้ยังไม่ตั้งวัน (วันสอบมาจากที่ผู้ใช้กรอกเท่านั้น)
+  function renderCountdown() {
+    var rows = LX.countdown(TanotData.read(EXAM_KEY, {}), EXAM_TYPES.map(function (e) { return e.key; }), EXAM_ALWAYS, Date.now()), near = LX.nearest(rows);
+    $('clExamRows').innerHTML = rows.map(function (r) {
+      var d = r.days == null ? T('noExamDate') : r.days > 0 ? T(r.days === 1 ? 'inDay1' : 'inDays', { n: OME_I18N.number(r.days) }) : r.days === 0 ? T('today') : T('daysAgo', { n: OME_I18N.number(-r.days) });
+      return '<div class="list-row' + (r === near ? ' near' : r.days == null || r.days < 0 ? ' none' : '') + '" data-exam="' + r.key + '"><div class="grow"><div class="title">' + esc(T('exn_' + r.key)) + '</div>' +
+        (r.date ? '<div class="meta">' + esc(OME_I18N.date(new Date(r.date + 'T00:00:00'))) + '</div>' : '') + '</div><div class="end"><span class="d">' + esc(d) + '</span></div></div>';
+    }).join('');
+    return near ? near.days : null;
+  }
+  function readingRows() {
+    var P = readPos(), readAll = TanotData.read(LESSON_READ_KEY, {}) || {};
+    return COURSE_SUBJECTS.map(function (s) {
+      var e = LESSON_CONTENT[s.id], pl = lsNewer(s), p = pl || P[s.id];
+      if (!p) return null;
+      if (pl) return { sid: s.id, label: p.label || p.part, at: p.at, left: null };
+      if (!e || !e.parts || !e.parts.some(function (x) { return x.title === p.part; })) return null;
+      var rm = readAll[s.id] || {};
+      return { sid: s.id, label: p.label || p.part, at: p.at, left: e.parts.filter(function (x) { return !rm[x.title]; }).length };
+    }).filter(Boolean);
+  }
+  function renderPlan(days) {
+    var now = Date.now(), day0 = LX.dayStart(now), all = TanotData.read(LAW_CARDS_KEY, []);
+    var imp = LX.mergeImp(TanotData.read(IMP_KEY, {}));
+    Object.keys(imp).forEach(function (k) { if (!codeInfo(k.split(':')[0])) delete imp[k]; }); // ไม่มีชุดตัวบท = เปิดไม่ได้
+    var rows = LX.plan({ now: now, days: days, due: lawDueToday(),
+      reviewedToday: loadNotes().concat(Array.isArray(all) ? all : []).filter(function (c) { return c && c.lastReview >= day0; }).length,
+      cards: readStCards(), stars: readStars(), imp: imp, newPerDay: LCALC.cleanTrack(TanotData.read('tanot:law:track', {})).newPerDay, reading: readingRows() });
+    var N = OME_I18N.number, rv = rows.filter(function (r) { return r.t === 'review'; })[0], due = lawDueToday();
+    $('clDue').toggleAttribute('data-due', !!due);
+    $('clDue').innerHTML = '<span>' + esc(!due ? T('dueNone') : !rv || rv.n === due ? T('dueToday', { n: N(due) }) : T('planDue', { n: N(rv.n), t: N(due) })) + '</span>' +
       (due ? '<a class="btn sm" href="review.html#law">' + esc(T('reviewGo')) + '</a>' : '');
+    $('clPlan').innerHTML = rows.map(function (r) {
+      if (r.t === 'review') return '';
+      if (r.t === 'read') {
+        return '<div class="list-row" data-plan="read"><div class="grow"><div class="title" data-i18n-skip>' + esc(courseSubjectById(r.sid).label) + '</div>' +
+          '<div class="meta sub"><span class="one" data-i18n-skip title="' + esc(r.label) + '">' + esc(r.label) + '</span>' + (r.n ? '<span>' + esc(T(r.total > r.n ? 'planParts' : 'planPartsAll', { n: N(r.n), t: N(r.total) })) + '</span>' : '') + '</div></div>' +
+          '<div class="end"><button type="button" class="btn sm" data-cont="' + esc(r.sid) + '">' + esc(T('readCont')) + '</button></div></div>';
+      }
+      // ชื่อกฎหมายครั้งเดียวต่อกลุ่ม (ลำดับกฎหมายตามมาตราที่ควรทำก่อน) ชิปเหลือเลขมาตรา · ชื่อเต็มอยู่ใน aria-label
+      var laws = [];
+      r.refs.forEach(function (k) { var c = k.split(':')[0]; if (laws.indexOf(c) < 0) laws.push(c); });
+      return '<div class="list-row" data-plan="' + r.t + '"><div class="grow"><div class="hd"><span class="title">' + esc(T(r.t === 'weak' ? 'planWeak' : 'planLearn')) + '</span>' +
+        (r.total > r.refs.length ? '<span class="meta">' + esc(T('planOf', { n: N(r.refs.length), t: N(r.total) })) + '</span>' : '') + '</div>' + laws.map(function (c) {
+          return '<div class="refs" data-i18n-skip><span class="law">' + esc(codeInfo(c).short) + '</span>' + r.refs.filter(function (k) { return k.split(':')[0] === c; }).map(function (k) {
+            var n = k.split(':')[1];
+            return '<button type="button" class="chip" data-ref="' + esc(k) + '" aria-label="' + esc(LCALC.secLabel(c, n)) + '">' + esc(LCALC.secLabel(c, n, true).replace(/^มาตรา /, 'ม.')) + '</button>';
+          }).join('') + '</div>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+  function renderMockRows() {
+    mockSettle();
+    $('clMockRows').innerHTML = mockRows().filter(function (a) { return a.doneAt == null && courseSubjectById(a.sid); }).map(function (a) {
+      return '<div class="list-row"><div class="grow"><div class="title">' + esc(T('mxRun', { t: '' })) + '<span data-i18n-skip>' + esc(a.title) + '</span></div>' +
+        '<div class="meta">' + esc(T(a.runAt == null ? 'mxPaused' : 'mxLeft', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</div></div>' +
+        '<div class="end"><a class="btn sm" href="#course-' + esc(a.sid) + '/exam">' + esc(T('mxGo')) + '</a></div></div>';
+    }).join('');
+  }
+  // มาตราจากแผนวันนี้ → แท็บตัวบทของวิชาที่มีชุดนั้น (ชุดหลักของวิชาก่อน)
+  function planGoto(ref) {
+    var p = ref.split(':'), has = COURSE_SUBJECTS.filter(function (s) { return (SUBJ_PACKS[s.id] || []).indexOf(p[0]) >= 0; });
+    var s = has.filter(function (x) { return SUBJ_PACKS[x.id][0] === p[0]; })[0] || has[0] || COURSE_SUBJECTS[0];
+    st.go = { code: p[0], n: p[1] };
+    location.hash = '#' + subjBase(s) + '/statutes';
+  }
+  function renderHome() {
+    var days = renderCountdown();
+    renderMockRows();
+    renderPlan(days);
     var P = readPos(), newest = '', newestAt = -1, readAll = TanotData.read(LESSON_READ_KEY, {}) || {}; // อ่านอย่างเดียว ไม่ถือคีย์
     COURSE_SUBJECTS.forEach(function (s) {
       [P[s.id], P['ls:' + subjLsName(s)]].forEach(function (p) { if (p && p.at > newestAt) { newestAt = p.at; newest = s.id; } });
@@ -4678,7 +5434,6 @@
       ensureCourse(subject);
       renderLessonContent(subject);
       renderExamQuestions(subject);
-      abortMockExam();
       renderMockCard(subject);
       stopDrill();
       renderDrillCard(subject);
@@ -4690,6 +5445,8 @@
     } else if (viewName === 'home') {
       COURSE_SUBJECTS.forEach(ensureCourse);
       renderHome();
+    } else if (viewName === 'settings') {
+      renderFbCard();
     } else if (viewName === 'docs') {
       ldStart();
     } else if (viewName === 'lessons') {
@@ -4718,7 +5475,6 @@
     $('bpNoteCancelEdit').addEventListener('click', cancelEditNote);
     $('bpAutoFlash').addEventListener('click', function () { autoFlashFromHighlights(currentSubjectFilter); });
     $('bpReviewBtn').addEventListener('click', startReview);
-    $('clMockStart').addEventListener('click', function () { if (currentSubjectFilter) startMockExam(currentSubjectFilter); });
     $('clExportPdf').addEventListener('click', function () { if (currentSubjectFilter) exportSubjectPdf(currentSubjectFilter); });
     $('clDrillStart').addEventListener('click', function () { if (currentSubjectFilter) startDrill(currentSubjectFilter); });
     var refSearchTimer = null;
@@ -4735,6 +5491,16 @@
       var v = b.getAttribute('data-scst').split('|');
       stGoto(v[0], v[1]);
     });
+    $('clPlan').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-cont],[data-ref]');
+      if (!b) return;
+      if (b.hasAttribute('data-ref')) planGoto(b.getAttribute('data-ref'));
+      else contRead(courseSubjectById(b.getAttribute('data-cont')));
+    });
+    $('clExamSet').addEventListener('click', function () {
+      location.hash = '#settings';
+      setTimeout(function () { $('bpExamList').closest('.card').scrollIntoView(); }, 0); // หลัง hashchange วาดหน้าตั้งค่า
+    });
     $('clSubjGrid').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-cont]');
       if (b) contRead(courseSubjectById(b.getAttribute('data-cont')));
@@ -4743,7 +5509,7 @@
     // ตำแหน่งอ่านค้าง/อ่านแล้ว/การ์ดจากเครื่องอื่น → วาดหน้าวิชาของฉันใหม่
     if (TanotData.onChange) TanotData.onChange(function (keys) {
       if (route.view !== 'home') return;
-      if (!keys.length || keys.some(function (k) { return k === POS_KEY || k === LESSON_READ_KEY || k === LAW_CARDS_KEY; })) renderHome();
+      if (!keys.length || keys.some(function (k) { return k === POS_KEY || k === LESSON_READ_KEY || k === LAW_CARDS_KEY || k === EXAM_KEY || k === MOCK_KEY || k === STARS_KEY || k === 'tanot:law:track'; })) renderHome();
     });
     $('clRefSearch').addEventListener('input', function () {
       var val = this.value;
@@ -4762,6 +5528,9 @@
     bindDocs();
     bindLessons();
     bindWrite();
+    bindMock();
+    bindPen();
+    bindFb();
 
     document.title = T('pageTitle');
     OME_LANG.onChange(function () {
@@ -4770,7 +5539,7 @@
       if (localStorage.getItem(CAREER_KEY)) renderCareerResult(readCareer());
       renderLessonContent(currentSubjectFilter);
       renderExamQuestions(currentSubjectFilter);
-      if (mockState && mockState.list) renderMockQuestion();
+      renderMockCard(currentSubjectFilter);
       if (drillState) renderDrillQuestion();
       renderWriteCard(currentSubjectFilter);
       renderNoteList();
@@ -4778,6 +5547,7 @@
       if (reviewQueue.length && reviewIdx < reviewQueue.length) renderReviewCard();
       renderWritingHistory();
       if (route.view === 'home') renderHome();
+      if (route.view === 'settings') renderFbCard();
       renderSubjHead();
       renderTtsBar();
       if ($('clRefSearch').value) renderRefSearchResults($('clRefSearch').value);

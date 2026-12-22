@@ -99,6 +99,10 @@
     { key: 'tanot:law:deka', kind: 'sync', mode: 'list', idField: 'id' },      // ฎีกาที่เพิ่มเอง (ข้อความเต็ม)
     { key: 'tanot:law:track', kind: 'sync' },                                  // {v, exam, newPerDay}
     { key: 'tanot:law:writedraft', kind: 'sync', mode: 'map' },                // ร่างสอบเขียน '<วิชา>|<โจทย์>|<ข้อ>' → ข้อความ
+    { key: 'tanot:law:mock', kind: 'sync', mode: 'list', idField: 'id' },      // ข้อสอบจับเวลาแต่ละครั้ง (เวลา + สถานะ) — law-exam-calc.js
+    { key: 'tanot:law:mockans', kind: 'sync', mode: 'map' },                   // คำตอบข้อสอบจับเวลา '<id ครั้ง>|<คีย์โจทย์>' → ข้อความ
+    { key: 'tanot:law:aifb', kind: 'sync', mode: 'map' },                      // ความเห็น AI ล่าสุดต่อคำตอบ — law-feedback-calc.js
+    { key: 'tanot:law:airates', kind: 'sync', mode: 'list', idField: 'id' },   // ผู้ใช้ประเมินความเห็น AI: ใช้ได้/ผิด
     { key: 'tanot:law:marks', kind: 'sync', mode: 'list', idField: 'id' },     // ไฮไลต์/คั่นหน้าของโหมดอ่าน (ชั้นแยก ไม่แก้ต้นฉบับ)
     { key: 'tanot:law:pos', kind: 'sync', mode: 'map' },                       // ตำแหน่งอ่านค้างต่อวิชา sid → {part, frac, label, at}
     { key: 'tanot:law:ink', kind: 'sync', mode: 'list', idField: 'id' },        // ลายมือปากกาในโหมดอ่าน (ยึดกับย่อหน้า หน่วย em)
@@ -215,6 +219,8 @@
     // ไฟล์ล่าสุดของโปรแกรมเต็มตระกูล *Craft (craft-app.js, cad-pro.html) — ไบต์ของไฟล์ + ภาพย่อ ย้าย/สำรองเท่านั้น ไม่ซิงก์
     // (+ แถวเดียว id 'xfer|handoff' ของ craft-xfer.js = แบบที่กำลังส่งข้ามหน้า cad ↔ cad-pro อ่านแล้วลบ ≤ 10 นาที)
     { db: 'tanot-craft-recent', version: 1, stores: { files: { keyPath: 'id' } }, sync: [] },
+    // คำตอบกฎหมายที่เขียนด้วยปากกา 1 แถวต่อหน้ากระดาษ (law-calc.js packStroke)
+    { db: 'tanot-law-ink', version: 1, stores: { pages: { keyPath: 'id' } }, sync: ['pages'] },
     { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] }
   ];
   // ผลตรวจบำรุงรักษา: 1 ฐานข้อมูลต่อปีของรอบ — ซิงก์เฉพาะปีปัจจุบัน ±1 เพราะ tanot-data อ่านทั้ง store ทุกครั้งที่โหลดหน้า

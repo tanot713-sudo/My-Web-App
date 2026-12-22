@@ -29,7 +29,7 @@ Pages that are PWA-installable also register `sw.js` (see below) via `shell.js`.
 - ซ่อนเมื่อ: `ome-kb` (แป้นพิมพ์ จาก `visualViewport`), `cra-kb`, `cra-max` (เต็มจอของ craft บน iPhone), `lr-on` (อ่านแบบหนังสือของห้องเรียนกฎหมาย), `:has(:fullscreen)`, พิมพ์ — โหมดเต็มจอแบบใหม่ที่ไม่ใช้ Fullscreen API ต้องเพิ่มคลาสของตัวเองในรายการนี้ · เลื่อนหน้าลง = `.off` (transform อย่างเดียว หน้าไม่ขยับ) เฉพาะการเลื่อนของตัวหน้า ไม่นับกล่องที่เลื่อนข้างใน
 - เทสต์: `tests/bottom-nav.spec.js`
 
-### แนวเรียบแบบแอป iPhone (เจ้าของเลือก 2026-12-22 · ROADMAP แถว 44)
+### แนวเรียบแบบแอป iPhone (เจ้าของเลือก 2026-12-22 · ROADMAP แถว 45)
 - กล่องแยกจากพื้นด้วยสีพื้นอย่างเดียว: กรอบ/เงาของกล่องคุมที่ `--ome-box-line` / `--ome-box-shadow` (style `soft`/`outline` ใส่กลับเอง) ห้ามใส่ `border`/`box-shadow` ให้กล่องรายหน้า · ช่องกรอกและ `.segmented` ยังใช้ `--ome-border-strong` (≥ 3:1)
 - หัวข้ออยู่นอกกล่อง: `.group` > `.group-head` (h2 + ลิงก์ ghost) + `.card` · ระหว่างกลุ่ม `--ome-group-gap` (28px) · ตัวเลขสำคัญตัวเดียวของหน้า `.big-num` (`--ome-fs-hero`) + `small`
 - แถวรายการ: `.list` ถือ padding ข้าง `.list-row` ไม่มี (เส้นคั่นอยู่ใน padding) · `.strip.rows` = ช่องสถิติที่เป็นแถวชื่อซ้าย ค่าขวา บนจอ ≤ 700px
