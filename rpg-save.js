@@ -39,6 +39,7 @@
     // G1: gear/story ซ้อนอยู่ใน char → ยกขึ้นระดับบน (ถ้าระดับบนมีแล้วให้ระดับบนชนะ)
     const gear = isObj(clean.gear) ? clean.gear : (isObj(char.gear) ? char.gear : null);
     const story = isObj(clean.story) ? clean.story : (isObj(char.story) ? char.story : { flags: {} });
+    if (gear && ((gear.inv != null && !Array.isArray(gear.inv)) || (gear.eq != null && !isObj(gear.eq)))) return { ok: false, error: "format" };
     delete char.gear; delete char.story;
     if (!isObj(story.flags)) story.flags = {};
     const num = (n, lo, hi, d) => (typeof n === "number" && Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d);
@@ -58,10 +59,11 @@
   const store = (s) => s || (typeof localStorage !== "undefined" ? localStorage : null);
   function getJson(s, key) { try { const v = s.getItem(key); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 
-  // ----- สำรอง: { v:1, loaded: <save>|null, before: [ {at, save} … ] } รวมไม่เกิน BACKUP_KEEP ชุด -----
-  function readBackup(s) { const b = getJson(s, KEY_BACKUP); return isObj(b) ? { loaded: isObj(b.loaded) ? b.loaded : null, before: Array.isArray(b.before) ? b.before.filter(isObj) : [] } : { loaded: null, before: [] }; }
+  // ----- สำรอง: { v:1, loaded, before: [ {at, save} … ], corrupt: <ข้อความดิบของเซฟที่อ่านไม่ได้ล่าสุด> } -----
+  function readBackup(s) { const b = getJson(s, KEY_BACKUP); return isObj(b) ? { loaded: isObj(b.loaded) ? b.loaded : null, before: Array.isArray(b.before) ? b.before.filter(isObj) : [], corrupt: typeof b.corrupt === "string" ? b.corrupt : null } : { loaded: null, before: [], corrupt: null }; }
   function writeBackup(s, b) {
     const out = { v: 1, loaded: b.loaded || null, before: (b.before || []).slice(0, BACKUP_KEEP - 1) };
+    if (b.corrupt) out.corrupt = b.corrupt;
     try { s.setItem(KEY_BACKUP, JSON.stringify(out)); return true; } catch (e) { return false; }
   }
   function backupLoaded(s, save) { const b = readBackup(s); b.loaded = { at: Date.now(), save: clone(save) }; return writeBackup(s, b); }
@@ -75,7 +77,10 @@
     let doc = null; try { doc = JSON.parse(raw); } catch (e) { doc = null; }
     const n = doc ? normalize(doc) : { ok: false, error: "format" };
     if (n.ok) { backupLoaded(s, n.save); return { save: n.save, recovered: false, error: null }; }
+    // เซฟจากเกมรุ่นใหม่กว่า (ซิงก์มาหาหน้าเก่าที่ค้างแคช): ไม่ถอยไปใช้สำเนา และ write() จะไม่ยอมทับ
+    if (n.error === "newer") return { save: null, recovered: false, error: "newer" };
     const bk = readBackup(s);
+    if (bk.corrupt !== raw) { bk.corrupt = raw; writeBackup(s, bk); } // เก็บของดิบไว้ก่อนมีอะไรเขียนทับ
     const cand = bk.loaded && bk.loaded.save ? normalize(bk.loaded.save) : { ok: false };
     if (cand.ok) return { save: cand.save, recovered: true, error: n.error };
     return { save: null, recovered: false, error: n.error };
@@ -86,6 +91,8 @@
     const s = store(storage); if (!s) return { ok: false, error: "nostorage" };
     const n = normalize(Object.assign({}, save, { savedAt: Date.now() }));
     if (!n.ok) return { ok: false, error: n.error };
+    const old = getJson(s, KEY_SAVE);
+    if (old && typeof old.v === "number" && old.v > VERSION) return { ok: false, error: "newer" };
     const text = JSON.stringify(n.save);
     try { s.setItem(KEY_SAVE, text); } catch (e) { return { ok: false, error: "quota" }; }
     return { ok: true, bytes: text.length, big: text.length > WARN_BYTES };

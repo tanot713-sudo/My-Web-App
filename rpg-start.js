@@ -27,7 +27,8 @@
     const save = loaded.save;
     const head = el("div", "page-head"); const h1 = el("h1", null, "Himavanta"); h1.setAttribute("data-i18n-skip", ""); head.appendChild(h1); host.appendChild(head);
     if (loaded.recovered) { const c = el("div", "callout warn", RT("st.recovered")); c.setAttribute("role", "status"); host.appendChild(c); }
-    else if (!save && loaded.error) { const c = el("div", "callout err", RT("st.loadBroken")); c.setAttribute("role", "status"); host.appendChild(c); }
+    else if (!save && loaded.error) { const c = el("div", "callout err", RT(loaded.error === "newer" ? "st.err.newer" : "st.loadBroken")); c.setAttribute("role", "status"); host.appendChild(c); }
+    if (loaded.error === "newer") return; // ห้ามเล่น/สร้างทับเซฟของเกมรุ่นใหม่กว่า — โหลดหน้าใหม่ให้ได้โค้ดล่าสุด
     if (save && !state.creating) host.appendChild(continueCard(save));
     else host.appendChild(createCard(!!save));
     host.appendChild(saveTools(save));

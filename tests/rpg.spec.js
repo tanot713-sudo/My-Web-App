@@ -89,6 +89,20 @@ test('เซฟเสีย → ใช้สำเนาสำรอง แล�
   await expect(page.locator('#rpg-start .card')).toContainText('77');
 });
 
+test('เซฟที่อ่านไม่ได้ไม่ถูกทับ: รุ่นใหม่กว่า = ไม่ให้เล่น/สร้าง · เสีย = เก็บของดิบไว้ก่อน', async ({ page }) => {
+  const newer = JSON.stringify({ v: 3, char: { level: 40 } });
+  await seed(page, newer);
+  await page.goto('/rpg.html');
+  await expect(page.locator('#rpg-start .callout.err')).toBeVisible();
+  await expect(page.locator('#rpg-name')).toHaveCount(0);
+  expect(await page.evaluate(() => window.RpgSave.write(null, { v: 2, char: { level: 1 } }))).toEqual({ ok: false, error: 'newer' });
+  expect(await page.evaluate((k) => localStorage.getItem(k), SAVE)).toBe(newer);
+  await page.evaluate((k) => localStorage.setItem(k, '{เสีย'), SAVE);
+  await page.reload();
+  await createChar(page, 'x');
+  expect((await read(page, BACKUP)).corrupt).toBe('{เสีย');
+});
+
 test('ส่งออก → นำเข้า: ตรวจก่อนเขียน สำรองของเดิมก่อนทับ และกู้คืนได้', async ({ page }) => {
   await seed(page, G1_SAVE);
   await page.goto('/rpg.html');
