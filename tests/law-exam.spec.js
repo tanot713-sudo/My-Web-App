@@ -91,7 +91,9 @@ test.describe('law-exam-calc', () => {
   test('clean: ทิ้งแถวผิดรูป ไม่ตัดคำตอบยาว', () => {
     const a = X.begin({ sid: 's', title: 't', q: ['e|a'], minutes: 5, rnd: 'q' }, NOW), long = 'ก'.repeat(200000);
     expect(X.clean(Object.assign({}, a, { ans: { 'e|a': long, other: 'x' } })).ans).toEqual({ 'e|a': long });
-    expect(X.cleanAll([null, {}, Object.assign({}, a, { id: '<x>' }), Object.assign({}, a, { q: [] }), a])).toEqual([a]);
+    expect(X.cleanAll([null, {}, Object.assign({}, a, { id: '<x>' }), Object.assign({}, a, { q: [] }), X.row(a)], { [a.id + '|e|a']: long, [a.id + '|e|zz']: 'x' })).toEqual([Object.assign({}, a, { ans: { 'e|a': long } })]);
+    expect(X.row(a)).not.toHaveProperty('ans');
+    expect([X.endsAt(a), X.endsAt(X.pause(a, NOW + MIN))]).toEqual([NOW + 5 * MIN, null]);
   });
 });
 
@@ -103,7 +105,9 @@ const COURSE = { v: 1, subject: 'nitikam', kind: 'summary', topics: {}, drill: [
     { id: 'ex-two', group: 'กลุ่มหนึ่ง', title: 'โจทย์สอง', facts: 'ข้อเท็จจริงที่สอง', tasks: [{ title: 'ร่างคำร้อง', answer: 'แนว ค' }] }] };
 const rows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:mock') || '[]'));
 
-async function open(page, hash, seed, lang) {
+const answers = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:law:mockans') || '{}'));
+
+async function open(page, hash, seed, lang, sync) {
   const files = { idx00001: { v: 1, at: '2026-11-29T00:00:00Z', courses: { nitikam: { summary: 'crs00001' } }, subjects: [] }, crs00001: COURSE };
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -113,12 +117,13 @@ async function open(page, hash, seed, lang) {
     const f = files[u.searchParams.get('id')];
     return f ? r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(f) }) : r.fulfill({ status: 404, body: '' });
   });
-  await page.addInitScript(([s, l]) => {
+  await page.addInitScript(([s, l, y]) => {
+    if (y) window.TANOT_SYNC = { enabled: true, initialDelay: 1e8, interval: 1e9 };
     window.TANOT_FILES = { enabled: true };
     if (localStorage.getItem('__seeded')) return;
     localStorage.setItem('__seeded', '1'); localStorage.setItem('ome:lang', l);
     Object.keys(s).forEach((k) => localStorage.setItem(k, JSON.stringify(s[k])));
-  }, [seed || {}, lang || 'th']);
+  }, [seed || {}, lang || 'th', !!sync]);
   await page.clock.install({ time: new Date(NOW) });
   await page.goto('/classroom-law.html' + hash);
   await page.waitForFunction(() => window.__barprep && document.querySelector('#clMockCard, #clSubjGrid .cl-subj'));
@@ -212,6 +217,7 @@ test('จับเวลา: ตั้งเวลา เริ่ม เขี�
   await page.locator('#clMockHist [data-mx="del"]').click();
   await page.locator('dialog[open] .btn.danger').click();
   await expect.poll(() => rows(page)).toEqual([]);
+  expect(await answers(page)).toEqual({});
   expect(errors).toEqual([]);
 });
 
@@ -223,7 +229,7 @@ test('จับเวลา: หมดเวลาขณะเปิดอยู
   await page.locator('#clMockAns').fill('ทันก่อนหมดเวลา');
   await page.clock.fastForward('10:01');
   await expect(page.locator('#clMockArea .callout')).toContainText('หมดเวลา — ตอบ 1 จาก 2 ข้อ');
-  expect(Object.values((await rows(page))[0].ans)).toEqual(['ทันก่อนหมดเวลา']);
+  expect(Object.values(await answers(page))).toEqual(['ทันก่อนหมดเวลา']);
   await page.locator('#clMockAgain').click();
   await page.locator('#clMockStart').click();
   await page.locator('#clMockAns').fill('ก่อนปิดหน้า');
@@ -250,6 +256,80 @@ test('จับเวลา: ส่งทั้งที่ยังตอบไ
   await page.locator('dialog[open] .btn.danger').click();
   await expect(page.locator('#clMockStart')).toBeVisible();
   expect(await rows(page)).toEqual([]);
+});
+
+test('กรณีขอบ: วันสอบผ่านไปแล้ว/วันนี้ · ไม่มีข้อมูล = หน้าไม่พังและไม่มีแผนปลอม · ข้อมูลเสียไม่ล้ม', async ({ page }) => {
+  const errors = await open(page, '', { 'tanot:barprep:examdates': { lawyer: { examDate: '2030-01-01' }, neti2: { examDate: '2030-01-10' } }, 'tanot:law:cards': 'x', 'tanot:law:imp': { a: 5 }, 'tanot:law:mock': [null, { id: 3 }], 'tanot:law:mockans': [1] });
+  await expect(page.locator('#clExamRows .d')).toHaveText(['วันนี้!', 'ผ่านไปแล้ว 9 วัน']);
+  await expect(page.locator('#clDue')).toHaveText('ไม่มีการ์ดถึงกำหนดวันนี้');
+  await expect(page.locator('#clPlan')).toBeEmpty();
+  await expect(page.locator('#clMockRows')).toBeEmpty();
+  expect(errors).toEqual([]);
+});
+
+test('จับเวลา: สลับภาษากลางการพิมพ์ — ข้อความ เวลา และข้อที่ทำอยู่คงเดิม', async ({ page }) => {
+  await open(page, '#course-nitikam/exam');
+  await page.locator('#clMockStart').click();
+  await page.locator('#clMockNext').click();
+  await page.locator('#clMockAns').fill('กำลังพิมพ์');
+  await page.evaluate(() => OME_LANG.set('en'));
+  await expect(page.locator('.mock-progress')).toHaveText('Question 2/3');
+  await expect(page.locator('#clMockAns')).toHaveValue('กำลังพิมพ์');
+  await expect(page.locator('#clMockTimer')).toHaveText(/^(4:00:00|3:59:5\d)$/);
+  await page.evaluate(() => OME_LANG.set('th'));
+  await expect(page.locator('.mock-progress')).toHaveText('ข้อที่ 2/3');
+  await expect(page.locator('#clMockAns')).toHaveValue('กำลังพิมพ์');
+});
+
+// ── ซิงก์ 2 เครื่อง (พอร์ต 8154) ──
+test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8154)', () => {
+  const SRV = 'http://localhost:8154';
+  test.describe.configure({ mode: 'serial' });
+  test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
+  const mk = async (browser) => {
+    const ctx = await browser.newContext({ baseURL: SRV }), page = await ctx.newPage();
+    await open(page, '#course-nitikam/exam', {}, 'th', true);
+    return page;
+  };
+  const sync = (p) => p.evaluate(() => TanotData.syncNow().then((s) => s.state));
+
+  test('เริ่มเครื่อง A ทำต่อเครื่อง B · A ที่เปิดค้างจนเวลาเดิมหมดไม่ปิดชุดทับ B · คำตอบสองเครื่องอยู่ครบ', async ({ browser }) => {
+    const A = await mk(browser), B = await mk(browser);
+    await A.locator('#clMockSel').selectOption('w|ex-one');
+    await A.locator('#clMockMin').fill('10');
+    await A.locator('#clMockStart').click();
+    await A.locator('#clMockAns').fill('จากเครื่อง A');
+    await A.locator('#clMockNext').click();
+    expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
+    await expect(B.locator('.mock-progress')).toHaveText('ข้อที่ 2/2');
+    await B.locator('#clMockPause').click();
+    await B.clock.fastForward('20:00');
+    await B.locator('#clMockResume').click();
+    await B.locator('#clMockAns').fill('จากเครื่อง B');
+    await B.clock.fastForward(1000);
+    expect(await sync(B)).toBe('ok');
+    // A ยังไม่รู้เรื่อง: นาฬิกาของ A เดินเลยเวลาเดิม → ต้องซิงก์ก่อน แล้วเห็นว่ายังทำต่ออยู่
+    await A.clock.fastForward('20:02');
+    await expect(A.locator('#clMockTimer')).toBeVisible();
+    await expect(A.locator('#clMockAns')).toHaveValue('จากเครื่อง B');
+    expect((await rows(A))[0].doneAt).toBeNull();
+    await A.locator('#clMockFinish').click();
+    await expect(A.locator('#clMockArea .callout')).toContainText('ตอบ 2 จาก 2 ข้อ');
+    expect(await sync(A)).toBe('ok'); expect(await sync(B)).toBe('ok');
+    await expect(B.locator('#clMockTimer')).toHaveCount(0);
+    expect((await rows(B))[0].end).toBe('submit');
+    expect(Object.values(await answers(B)).sort()).toEqual(['จากเครื่อง A', 'จากเครื่อง B']);
+  });
+
+  test('ออฟไลน์/ซิงก์ไม่ได้: หมดเวลาแล้วยังปิดชุดได้ คำตอบอยู่ครบ', async ({ browser }) => {
+    const A = await mk(browser);
+    await A.locator('#clMockMin').fill('10');
+    await A.locator('#clMockStart').click();
+    await A.locator('#clMockAns').fill('ก่อนเน็ตหลุด');
+    await A.route('**/api/sync**', (r) => r.abort());
+    await A.clock.fastForward('10:01');
+    await expect(A.locator('#clMockArea .callout')).toContainText('หมดเวลา — ตอบ 1 จาก 3 ข้อ');
+  });
 });
 
 // ตัวตรวจธีม/มือถือกลาง (theme-audit-page.js) ในสถานะที่มีข้อมูล × ภาษาอังกฤษไม่มีไทยหลุด

@@ -4,8 +4,9 @@
    · แผนวันนี้: การ์ดถึงกำหนด → มาตราที่ยังอ่อน (ประวัติ FSRS จริง + มาตราสำคัญ) → มาตราสำคัญที่ยังไม่ท่อง → บทที่อ่านค้าง
      จำนวนต่อวัน = (ที่เหลือ + ที่ทำไปแล้ววันนี้) ÷ วันที่เหลือก่อนสอบ − ที่ทำไปแล้ววันนี้
    · จับเวลาทำข้อสอบเต็มชุด: tanot:law:mock (sync list) แถวละครั้ง
-     {id, sid, title, q:[คีย์โจทย์], ans:{คีย์: ข้อความ}, idx, limit, used, runAt|null, at, doneAt|null, end:''|'submit'|'timeout'}
+     {id, sid, title, q:[คีย์โจทย์], idx, limit, used, runAt|null, at, doneAt|null, end:''|'submit'|'timeout'}
      เวลาเดินตามนาฬิกาจริง (runAt = เวลาที่เริ่ม/ทำต่อล่าสุด) จึงปิดหน้าแล้วกลับมาได้โดยไม่ต้องบันทึกทุกวินาที · หยุดพัก = runAt null
+     คำตอบอยู่แยกใน tanot:law:mockans (sync map '<id>|<คีย์โจทย์>' → ข้อความ) — เวลา/สถานะที่ซิงก์ชนกันจึงไม่ทับคำตอบของอีกเครื่อง
      คีย์โจทย์: 'e|<แฮชข้อความโจทย์>' (ข้อสอบ) · 'w|<id โจทย์เขียน>|<ข้อ>' (สอบเขียน) — ไม่เก็บข้อความโจทย์
    UMD: window.LawExam ในหน้าเว็บ, require() ใน Node (tests)
    ══════════════════════════════════════════════════════════════════ */
@@ -131,7 +132,20 @@
       used: num(a.used) ? Math.max(0, Math.min(a.limit, a.used)) : 0, runAt: !done && num(a.runAt) ? a.runAt : null, at: a.at,
       doneAt: done ? a.doneAt : null, end: done ? (a.end === 'timeout' ? 'timeout' : 'submit') : '' };
   }
-  function cleanAll(list) { return (Array.isArray(list) ? list : []).map(clean).filter(Boolean).sort(function (a, b) { return b.at - a.at; }); }
+  function ansKey(id, k) { return id + '|' + k; }
+  // แถวทั้งหมด + คำตอบจาก map → ใหม่สุดก่อน
+  function cleanAll(list, ans) {
+    ans = isObj(ans) ? ans : {};
+    return (Array.isArray(list) ? list : []).map(function (r) {
+      var a = clean(r);
+      if (a) a.q.forEach(function (k) { var v = ans[ansKey(a.id, k)]; if (typeof v === 'string' && v) a.ans[k] = v; });
+      return a;
+    }).filter(Boolean).sort(function (a, b) { return b.at - a.at; });
+  }
+  // แถวที่เก็บ (ไม่มีคำตอบ)
+  function row(a) { var o = Object.assign({}, a); delete o.ans; return o; }
+  // เวลาที่ชุดนี้จะหมด (ms) · หยุดพัก/จบแล้ว = null
+  function endsAt(a) { return a.runAt == null ? null : a.runAt + a.limit - a.used; }
   function used(a, now) { return Math.min(a.limit, a.used + (a.runAt == null ? 0 : Math.max(0, now - a.runAt))); }
   function left(a, now) { return a.limit - used(a, now); }
   function expired(a, now) { return a.doneAt == null && left(a, now) <= 0; }
@@ -141,7 +155,7 @@
   function finish(a, now) {
     if (a.doneAt != null) return a;
     var out = expired(a, now);
-    return Object.assign({}, a, { used: used(a, now), runAt: null, doneAt: out && a.runAt != null ? a.runAt + a.limit - a.used : now, end: out ? 'timeout' : 'submit' });
+    return Object.assign({}, a, { used: used(a, now), runAt: null, doneAt: out && a.runAt != null ? endsAt(a) : now, end: out ? 'timeout' : 'submit' });
   }
   function unanswered(a) { return a.q.filter(function (k) { return !(a.ans[k] || '').trim(); }).length; }
   // 'H:MM:SS' · up = ปัดขึ้น (เวลาที่เหลือ)
@@ -152,7 +166,7 @@
 
   return {
     dayStart: dayStart, daysLeft: daysLeft, countdown: countdown, nearest: nearest, perDay: perDay, mergeImp: mergeImp, weakRefs: weakRefs, plan: plan,
-    minutes: minutes, begin: begin, clean: clean, cleanAll: cleanAll, used: used, left: left, expired: expired, pause: pause, resume: resume,
+    minutes: minutes, begin: begin, clean: clean, cleanAll: cleanAll, ansKey: ansKey, row: row, endsAt: endsAt, used: used, left: left, expired: expired, pause: pause, resume: resume,
     finish: finish, unanswered: unanswered, clock: clock
   };
 });

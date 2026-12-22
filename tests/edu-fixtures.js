@@ -316,7 +316,8 @@ function law(h) {
     'tanot:law:ui': { pack: 'lawyer' }, // ชุดแรกใน index.json คือ ppk — ให้แท็บตัวบทเปิดชุดที่ติดดาวไว้
     'tanot:law:cards': LAW_ST_CARDS(t0),
     'tanot:law:imp': { vipaeng: { 'pvp:55': 2, 'pvp:1': 1 } },
-    'tanot:law:mock': [{ id: 'mx-a-b', sid: 'vipaeng', title: 'Sample set', q: ['e|x', 'e|y'], ans: { 'e|x': 'Answer' }, idx: 0, limit: 3600000, used: 60000, runAt: null, at: t0 - 1000, doneAt: null, end: '' }]
+    'tanot:law:mock': [{ id: 'mx-a-b', sid: 'vipaeng', title: 'Sample set', q: ['e|x', 'e|y'], idx: 0, limit: 3600000, used: 60000, runAt: null, at: t0 - 1000, doneAt: null, end: '' }],
+    'tanot:law:mockans': { 'mx-a-b|e|x': 'Answer' }
   });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const go = (hash) => async (p) => { await closeAll(p); await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 500); };

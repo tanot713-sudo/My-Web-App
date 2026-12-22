@@ -214,6 +214,7 @@
       mxAns: 'คำตอบ',
       mxPrev: 'ข้อก่อนหน้า',
       mxPause: 'หยุดพัก',
+      mxClosing: 'หมดเวลา — กำลังบันทึก…',
       mxPaused: 'หยุดพักอยู่ — เหลือเวลา {t}',
       mxUnans: 'ยังไม่ได้ตอบ {n} ข้อ ส่งเลยไหม',
       mxSubmit: 'ส่งคำตอบ',
@@ -499,6 +500,7 @@
       mxAns: 'Answer',
       mxPrev: 'Previous question',
       mxPause: 'Pause',
+      mxClosing: 'Time is up — saving…',
       mxPaused: 'Paused — {t} left',
       mxUnans: '{n} questions are unanswered. Submit now?',
       mxSubmit: 'Submit answers',
@@ -1336,11 +1338,11 @@
     }
     return a;
   }
-  /* ข้อสอบจับเวลาเต็มชุด — ตรรกะใน law-exam-calc.js · แต่ละครั้ง = แถวใน tanot:law:mock (เขียนด้วย TanotData.update เฉพาะแถวนั้น)
+  /* ข้อสอบจับเวลาเต็มชุด — ตรรกะใน law-exam-calc.js · แต่ละครั้ง = แถวใน tanot:law:mock (เขียนด้วย TanotData.update เฉพาะแถวนั้น) · คำตอบ = tanot:law:mockans
      วิชาหนึ่งทำค้างได้ทีละชุด · ครั้งที่ส่งแล้วเปิดดูย้อนหลังได้ */
-  var LX = window.LawExam, MOCK_KEY = 'tanot:law:mock';
-  var mock = { view: '', sig: '', ticker: null, saveT: null, pend: null }; // view = id ครั้งที่เปิดดูผล · pend = {id, key, text} รอบันทึก
-  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, [])); }
+  var LX = window.LawExam, MOCK_KEY = 'tanot:law:mock', MOCK_ANS = 'tanot:law:mockans';
+  var mock = { view: '', sig: '', ticker: null, saveT: null, pend: null, tried: 0, syncing: false }; // view = id ครั้งที่เปิดดูผล · pend = {id, key, text} รอบันทึก
+  function mockRows() { return LX.cleanAll(TanotData.read(MOCK_KEY, []), TanotData.read(MOCK_ANS, {})); }
   function mockById(id) { return mockRows().filter(function (a) { return a.id === id; })[0] || null; }
   function mockActive(sid) { return mockRows().filter(function (a) { return a.sid === sid && a.doneAt == null; })[0] || null; }
   // fn(แถวสดที่ clean แล้ว) → แถวใหม่ | null = ลบแถว (แถวอื่นไม่แตะ)
@@ -1349,17 +1351,27 @@
       return (Array.isArray(list) ? list : []).map(function (r) {
         if (!r || r.id !== id) return r;
         var c = LX.clean(r), n = c && fn(c);
-        return n === null && c ? null : c ? Object.assign({}, r, n) : r; // ฟิลด์ที่รุ่นนี้ไม่รู้จักอยู่ครบ
+        return n === null && c ? null : c ? LX.row(Object.assign({}, r, n)) : r; // ฟิลด์ที่รุ่นนี้ไม่รู้จักอยู่ครบ
       }).filter(function (r) { return r !== null; });
     });
   }
   function mockFlush() {
     clearTimeout(mock.saveT); mock.saveT = null;
     var p = mock.pend; mock.pend = null;
-    if (p) mockPatch(p.id, function (a) {
-      if (a.doneAt != null) return a; // ส่งไปแล้วจากอีกแท็บ/เครื่อง
-      if (p.text) a.ans[p.key] = p.text; else delete a.ans[p.key];
-      return a;
+    if (!p || !mockById(p.id)) return; // ชุดถูกลบไปแล้วจากอีกแท็บ/เครื่อง
+    TanotData.update(MOCK_ANS, function (m) {
+      m = isPlainObj(m) ? m : {};
+      if (p.text) m[LX.ansKey(p.id, p.key)] = p.text; else delete m[LX.ansKey(p.id, p.key)];
+      return m;
+    });
+  }
+  function mockDrop(id) {
+    mock.pend = null;
+    mockPatch(id, function () { return null; });
+    TanotData.update(MOCK_ANS, function (m) {
+      m = isPlainObj(m) ? m : {};
+      Object.keys(m).forEach(function (k) { if (k.indexOf(id + '|') === 0) delete m[k]; });
+      return m;
     });
   }
   function mockFinish(id) {
@@ -1369,10 +1381,24 @@
     mockPatch(id, function (a) { return LX.finish(a, Date.now()); });
     logActivity('mockexam');
   }
-  // ชุดที่หมดเวลาระหว่างปิดหน้า/อยู่หน้าอื่น = ปิดรอบ (คำตอบอยู่ครบ)
+  // เครื่องนี้ยังไม่ได้ซิงก์ตั้งแต่เวลาหมด = อีกเครื่องอาจหยุดพัก/ทำต่ออยู่ → ซิงก์ก่อน (ไม่เกิน 8 วิ) แล้ววาดใหม่ · ออฟไลน์/ซิงก์ไม่ได้ = ปิดรอบตามเครื่องนี้
+  function mockNeedSync(a) {
+    if (!TanotData.enabled || !navigator.onLine || TanotData.status().lastSyncAt >= LX.endsAt(a) || mock.tried >= LX.endsAt(a)) return false;
+    if (mock.syncing) return true;
+    mock.syncing = true;
+    var over = false, done = function () {
+      if (over) return;
+      over = true; mock.syncing = false; mock.tried = Date.now();
+      if (route.view === 'home') renderHome(); else if (route.view === 'notes') renderMockCard(currentSubjectFilter);
+    };
+    TanotData.syncNow().then(done, done);
+    setTimeout(done, 8000);
+    return true;
+  }
+  // ชุดที่หมดเวลา (เปิดอยู่ ระหว่างปิดหน้า หรืออยู่หน้าอื่น) = ปิดรอบ คำตอบอยู่ครบ
   function mockSettle() {
     mockRows().forEach(function (a) {
-      if (!LX.expired(a, Date.now())) return;
+      if (!LX.expired(a, Date.now()) || mockNeedSync(a)) return;
       mock.view = a.id; // เปิดแท็บข้อสอบของวิชา = เห็นผลของชุดนี้เลย
       mockFinish(a.id);
       a = mockById(a.id);
@@ -1431,7 +1457,7 @@
     $('clMockHist').innerHTML = a || view || !done.length ? '' : mockHistHtml(done);
     if (a) {
       $('viewNotes').setAttribute('data-mock', '1');
-      if (a.runAt != null) { mock.run = a; mockTick(); if (mock.run) mock.ticker = setInterval(mockTick, 1000); }
+      if (a.runAt != null && !LX.expired(a, Date.now())) { mock.run = a; mockTick(); if (mock.run) mock.ticker = setInterval(mockTick, 1000); }
       return;
     }
     var was = $('clMockSel').value;
@@ -1451,6 +1477,7 @@
       return '<p role="status">' + esc(T('mxPaused', { t: LX.clock(LX.left(a, Date.now()), true) })) + '</p><div class="mock-act">' +
         btn('resume', 'mxGo', ' primary', 'clMockResume') + btn('drop', 'cancel', ' ghost', 'clMockAbort') + '</div>';
     }
+    if (LX.expired(a, Date.now())) return '<p role="status">' + esc(T('mxClosing')) + '</p>'; // รอซิงก์ (mockNeedSync)
     var last = a.idx === a.q.length - 1, key = a.q[a.idx];
     return '<div class="mock-hd"><span class="mock-timer" id="clMockTimer" role="timer"></span>' +
       '<span class="mock-progress">' + esc(T('mockQ', { i: a.idx + 1, n: a.q.length })) + '</span>' + btn('pause', 'mxPause', ' sm', 'clMockPause') + '</div>' +
@@ -1487,7 +1514,7 @@
     ui[exam ? 'e' : 'w'] = min;
     saveLawUi({ mockMin: ui });
     var a = LX.begin({ sid: subject.id, title: set.title, q: q, minutes: min, rnd: Math.random().toString(36).slice(2, 8) || '0' }, Date.now());
-    TanotData.update(MOCK_KEY, function (list) { return (Array.isArray(list) ? list : []).concat([a]); });
+    TanotData.update(MOCK_KEY, function (list) { return (Array.isArray(list) ? list : []).concat([LX.row(a)]); });
     mock.view = '';
     renderMockCard(subject);
   }
@@ -1500,7 +1527,7 @@
     else if (act === 'del') {
       var row = mockById(id);
       if (row) tanotConfirmDelete(row.title + ' · ' + OME_I18N.date(new Date(row.at))).then(function (ok) {
-        if (ok) { mockPatch(id, function () { return null; }); renderMockCard(currentSubjectFilter); }
+        if (ok) { mockDrop(id); renderMockCard(currentSubjectFilter); }
       });
     }
     else if (!a) renderMockCard(s);
@@ -1512,8 +1539,8 @@
     }
     else if (act === 'drop') tanotConfirm(T('mxDrop'), { danger: true, okLabel: T('mxDropOk') }).then(function (ok) {
       if (!ok) return;
-      mock.pend = null;
-      mockPatch(a.id, function (r) { return r.doneAt == null ? null : r; });
+      var cur = mockById(a.id);
+      if (cur && cur.doneAt == null) mockDrop(a.id); // ส่งไปแล้วระหว่างถาม = เก็บไว้
       renderMockCard(currentSubjectFilter);
     });
     else if (act === 'submit') {
@@ -1543,9 +1570,12 @@
     });
     // อีกแท็บ/เครื่องหยุดพัก ส่ง หรือเปลี่ยนข้อ = วาดใหม่ (คำตอบอย่างเดียวเปลี่ยน = ไม่แตะช่องที่กำลังพิมพ์)
     TanotData.onChange(function (keys) {
-      if (keys.length && keys.indexOf(MOCK_KEY) < 0) return;
-      var s = currentSubjectFilter;
-      if (s && route.view === 'notes' && mockSig(mockActive(s.id)) !== mock.sig) renderMockCard(s);
+      if (keys.length && keys.indexOf(MOCK_KEY) < 0 && keys.indexOf(MOCK_ANS) < 0) return;
+      var s = currentSubjectFilter, a = s && route.view === 'notes' && mockActive(s.id), el = $('clMockAns');
+      if (!s || route.view !== 'notes') return;
+      if (mockSig(a || null) !== mock.sig) { renderMockCard(s); return; }
+      // คำตอบข้อนี้จากอีกเครื่อง: ใส่ให้เมื่อไม่ได้กำลังพิมพ์ในช่อง
+      if (a && el && document.activeElement !== el && !mock.pend) el.value = a.ans[el.getAttribute('data-key')] || '';
     });
   }
 
