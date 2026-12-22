@@ -1,6 +1,6 @@
 """เรนเดอร์โมเดลใน .blend เป็นสไปรต์ชีท 8 ทิศของ Himavanta (Blender 5.x)
 
-ใช้:  blender -b E:/rpg-build/models/vanguard.blend -P tools/rpg-models/render_sprites.py -- --kind knight --out <โฟลเดอร์>
+ใช้:  blender -b E:/rpg-build/models/vanguard_m.blend -P tools/rpg-models/render_sprites.py -- --kind knight --out <โฟลเดอร์>
       … --pack grid            ตารางเฟรมเท่ากัน โครง .json เดียวกับ render-sprites.mjs (himavanta-sprite-1)
       … --pack trim            ตัดขอบว่างแล้วจัดชิด โหลดด้วย scene.load.atlas ของ Phaser ได้ตรงๆ (ชื่อเฟรมชุดเดียวกัน) — ค่าเริ่มต้น
       … --stills               ภาพนิ่งใกล้ หน้า/ข้าง/หลัง/เฉียง แทนชีท
@@ -97,6 +97,24 @@ def setup(engine, samples, size):
 def aim(cam, loc, target):
     cam.location = loc
     cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
+
+
+def dress(wear, layer):
+    """wear = ชุดที่สวม (ชื่อคอลเลกชัน) · layer = วาดเฉพาะชุดเหล่านี้ ที่เหลือเจาะเป็นช่องใสตรงที่บัง จึงวางทับชีทตัวได้พอดี"""
+
+    def walk(lc):
+        for c in lc.children:
+            yield c
+            yield from walk(c)
+
+    groups = {c.name: c for c in walk(bpy.context.view_layer.layer_collection) if any(o.type == "MESH" for o in c.collection.objects)}
+    missing = [n for n in wear + layer if n not in groups]
+    if missing:
+        raise SystemExit(f"ไม่มีชุด {', '.join(missing)} ในไฟล์นี้ (มี: {', '.join(groups)})")
+    for n, c in groups.items():
+        on = n in wear if wear else not c.collection.hide_render
+        c.collection.hide_render, c.collection.hide_viewport = not on, not on
+        c.holdout = bool(layer) and n not in layer
 
 
 def set_pose(rig, action, frame):
@@ -245,6 +263,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--kind", default="knight", help="ชื่อไฟล์และคำนำหน้าชื่อเฟรม")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--wear", default="", help="ชุดที่สวม คั่นด้วยจุลภาค เช่น body,hair,cloth,body_ev,sword (ค่าเริ่มต้น = ตามที่บันทึกในไฟล์)")
+    ap.add_argument("--layer", default="", help="วาดเฉพาะชุดนี้เป็นชั้นแยก เช่น sword (ชุดอื่นที่สวมบังเป็นช่องใส)")
     ap.add_argument("--dirs", type=int, default=8, choices=(4, 8))
     ap.add_argument("--frame", type=int, default=256, help="ขนาดเฟรม (px)")
     ap.add_argument("--span", type=float, default=3.0, help="ความกว้างโลกที่หนึ่งเฟรมเห็น (เมตร)")
@@ -260,6 +280,7 @@ def main():
     ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust")
     a = ap.parse_args(argv)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
+    dress([x for x in a.wear.split(",") if x], [x for x in a.layer.split(",") if x])
     if a.stills:
         stills(a, rig)
         return
