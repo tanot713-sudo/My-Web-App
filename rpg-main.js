@@ -2825,7 +2825,8 @@
         const key = `groundTex_${cx}_${cy}`, pkey = `groundPx_${cx}_${cy}`, ox = cx * CH, oy = cy * CH;
         const tw = Math.min(CH, Math.ceil(TEX_W - ox)), th = Math.min(CH, Math.ceil(TEX_H - oy));
         try {
-          if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS), Math.ceil(th / PS)); bakeGroundChunk(ct.getContext(), ox, oy, tw, th, PS); ct.refresh(); }
+          // กว้าง/สูงเกินชิ้นไป 1 พิกเซล: ไม่เป็นเลขยกกำลังสอง Phaser จึงไม่ตั้ง REPEAT (ขอบซ้ายไม่ดูดสีฝั่งขวามาเป็นเส้นตั้งกลางจอ) และทับรอยต่อด้วยข้อมูลเดียวกัน
+          if (!this.textures.exists(pkey)) { const ct = this.textures.createCanvas(pkey, Math.ceil(tw / PS) + 1, Math.ceil(th / PS) + 1); bakeGroundChunk(ct.getContext(), ox, oy, tw + PS, th + PS, PS); ct.refresh(); }
           this.add.image(ox, oy, pkey).setOrigin(0, 0).setScale(PS).setDepth(-20001);
         } catch (e) { console.warn("pixel ground failed", e); __dbg("pixel ground failed: " + e); }
         if (!this.textures.exists(key)) {

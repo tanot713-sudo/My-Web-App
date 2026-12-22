@@ -24,7 +24,7 @@
       "m.open.items": "ไอเทม (I)",
       "m.open.yantSkill": "สกิลยันต์วิชา (G)",
       "m.open.path": "ต้นไม้เส้นทางวิชา (T)",
-      "m.open.school": "สำนัก (V)",
+      "m.open.school": "สำนัก (J)",
       "m.gotElemYant": "{p1} ได้รับ {p2} ×{n}",
       "m.walkCloser": "เดินเข้าไปใกล้ก่อน",
       "m.relicGot": "✨ ของวิเศษ! {p1}",
@@ -367,7 +367,7 @@
       "p.refunded": "คืนแต้ม -{cost} 🪙",
       "p.nonePicked": "ยังไม่ได้เลือกเส้นทางวิชา",
       "p.confirm": "ยืนยัน (-{cost} 🪙)",
-      "s.open": "🔱 สายอาชีพ (V)",
+      "s.open": "🔱 สายอาชีพ (J)",
       "s.chosenRefund": "เลือกแล้ว — คลิกขวา/กดค้างคืนแต้ม (เสียทอง)",
       "s.chosenLocked": "เลือกแล้ว (มีโนดอื่นพึ่งพา)",
       "s.title": "🔱 สำนัก",
@@ -486,7 +486,7 @@
       "m.open.items": "Items (I)",
       "m.open.yantSkill": "Skill Yants (G)",
       "m.open.path": "Paths (T)",
-      "m.open.school": "Schools (V)",
+      "m.open.school": "Schools (J)",
       "m.gotElemYant": "{p1} Got {p2} ×{n}",
       "m.walkCloser": "Move closer first",
       "m.relicGot": "✨ Relic! {p1}",
@@ -829,7 +829,7 @@
       "p.refunded": "Refunded -{cost} 🪙",
       "p.nonePicked": "No path chosen yet",
       "p.confirm": "Confirm (-{cost} 🪙)",
-      "s.open": "🔱 School (V)",
+      "s.open": "🔱 School (J)",
       "s.chosenRefund": "Chosen — right-click / long-press to refund (costs gold)",
       "s.chosenLocked": "Chosen (other nodes depend on it)",
       "s.title": "🔱 School",
@@ -935,7 +935,7 @@
     ? root.OME_I18N.scope("rpg", DICT)
     : (key, vars) => { const l = lang(), s = Object.prototype.hasOwnProperty.call(DICT[l], key) ? DICT[l][key] : DICT.th[key]; return s == null ? "" : fill(s, vars); };
   // โหมดสัมผัสไม่มีคีย์บอร์ด — ตัดป้ายคีย์ เช่น "(กด G)" "(Shift)" "(Esc)" ออกจากทุกข้อความ
-  const KEY_HINT = / ?\((?:กด |press )?(?:Shift|Esc|[BCEFGIKLMNPQRTV])(?: [^)]*)?\)/g;
+  const KEY_HINT = / ?\((?:กด |press )?(?:Shift|Esc|[BCEFGIJKLMNPQRTV])(?: [^)]*)?\)/g;
   const tr = (key, vars) => { const s = T(key, vars); return root.RpgTouch && root.RpgTouch.on ? s.replace(KEY_HINT, "") : s; };
   const api = { T: tr, DICT, lang };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
