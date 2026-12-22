@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><body style="background:#222;margin:0">
+<script src="../rpg-content.js"></script><script src="../rpg-core.js"></script><script src="../rpg-art.js"></script><script src="../rpg-ui.js"></script>
+<script>
+const P=RpgCore; const gear={inv:[],eq:{},stones:{awaken:5,fill:3,strip:1,embed:1},flasks:P.newFlasks()};
+let gold=100,toasts=[];
+for(const b of ["sword","helm_es","ring_ruby","ring_sapphire","body_ar","boots_ev"]) gear.inv.push(P.makeItem(b,20,"normal"));
+gear.inv.push(P.makeUnique(P.UNIQUES[0],20));
+window.ui=RpgUi.create({state:()=>gear,stats:()=>P.sumStats(gear.eq),changed(){},toast:m=>toasts.push(m),gold:()=>gold,addGold:n=>gold+=n,
+ derived:()=>({maxHp:100,power:30,crit:5,evade:3}),useFlask(k){toasts.push("flask "+k)}});
+window.gear=gear;window.toasts=toasts;window.getGold=()=>gold;
+ui.updateHud({flaskLife:30,flaskMana:12,es:20,esMax:40,dodgeFrac:0.5});
+</script>

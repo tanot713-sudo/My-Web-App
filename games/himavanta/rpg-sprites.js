@@ -1,0 +1,85 @@
+/* rpg-sprites.js — โหลดสไปรต์ของเกม + วาดภาพชั่วคราวสีเรียบ (อาคาร ต้นไม้ ภูเขา แคคตัส น้ำ ถนน หญ้า) ด้วย canvas
+   สไปรต์ตัวละคร/มอน/NPC มาจากไฟล์ assets/rpg/sprites/<kind>.webp (+ .json) ที่ tools/rpg-models/render-sprites.mjs เรนเดอร์ไว้
+   ชุดภาพที่ Blender เรนเดอร์ใน G7 วางทับชื่อไฟล์เดิมได้โดยไม่แก้ไฟล์นี้ */
+(function (root) {
+  "use strict";
+  const PAL = (root.RpgPalette || {}).PALETTE || {};
+  const FRAME = 128;
+  const SHEETS = {
+    char_knight: "knight", char_mage: "mage", char_rogue: "rogue", char_archer: "archer",
+    mon_naga: "naga", mon_kumbhan: "kumbhan", mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
+  };
+  const ITEMS = ["loot_sack", "loot_chest", "loot_chest_u", "loot_beam", "stone_awaken", "stone_fill", "stone_strip", "stone_embed"];
+
+  function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
+  function poly(g, pts, fill, stroke) {
+    g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath();
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+  }
+  // กล่องไอโซเมตริก: หลังคาเป็นสี่เหลี่ยมขนมเปียกปูนด้านบน + ผนังซ้าย/ขวา (ตึกสูง = tall)
+  function box(w, h, left, right, roof, line) {
+    const [c, g] = canvas(w, h), t = h * 0.42;
+    poly(g, [[0, t / 2], [w / 2, t], [w / 2, h], [0, h - t / 2]], left, line);
+    poly(g, [[w / 2, t], [w, t / 2], [w, h - t / 2], [w / 2, h]], right, line);
+    poly(g, [[w / 2, 0], [w, t / 2], [w / 2, t], [0, t / 2]], roof, line);
+    return c;
+  }
+  function tree(w, h, dead) {
+    const [c, g] = canvas(w, h);
+    g.fillStyle = PAL.treeTrunk; g.fillRect(w * 0.44, h * 0.55, w * 0.12, h * 0.45);
+    if (dead) { g.strokeStyle = PAL.treeDead; g.lineWidth = Math.max(2, w * 0.07); g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, h * 0.2); g.moveTo(w / 2, h * 0.55); g.lineTo(w * 0.2, h * 0.3); g.moveTo(w / 2, h * 0.42); g.lineTo(w * 0.8, h * 0.2); g.stroke(); return c; }
+    g.fillStyle = PAL.treeLeafDark; g.beginPath(); g.ellipse(w / 2, h * 0.4, w * 0.5, h * 0.4, 0, 0, 7); g.fill();
+    g.fillStyle = PAL.treeLeaf; g.beginPath(); g.ellipse(w * 0.46, h * 0.36, w * 0.4, h * 0.32, 0, 0, 7); g.fill();
+    return c;
+  }
+  function mountain(w, h) {
+    const [c, g] = canvas(w, h);
+    poly(g, [[0, h], [w * 0.42, 0], [w, h]], PAL.mountain);
+    poly(g, [[w * 0.42, 0], [w, h], [w * 0.55, h]], PAL.mountainLight);
+    poly(g, [[w * 0.42, 0], [w * 0.5, h * 0.22], [w * 0.36, h * 0.2]], PAL.mountainSnow);
+    return c;
+  }
+  function cactus(w, h) {
+    const [c, g] = canvas(w, h); g.fillStyle = PAL.cactus;
+    const r = Math.max(2, w * 0.12);
+    g.beginPath(); g.roundRect(w * 0.38, 0, w * 0.24, h, r); g.fill();
+    g.beginPath(); g.roundRect(w * 0.08, h * 0.38, w * 0.22, h * 0.14, r); g.fill(); g.beginPath(); g.roundRect(w * 0.08, h * 0.2, w * 0.14, h * 0.32, r); g.fill();
+    g.beginPath(); g.roundRect(w * 0.7, h * 0.5, w * 0.22, h * 0.14, r); g.fill(); g.beginPath(); g.roundRect(w * 0.78, h * 0.3, w * 0.14, h * 0.34, r); g.fill();
+    return c;
+  }
+  // กระเบื้อง 82x82: ข้าวหลามตัดอยู่ครึ่งล่าง (กว้าง 82 สูง 41)
+  function tile(color, edge) {
+    const [c, g] = canvas(82, 82); poly(g, [[0, 61.5], [41, 41], [82, 61.5], [41, 82]], color, edge); return c;
+  }
+  function grassPatch() {
+    const [c, g] = canvas(384, 192); poly(g, [[0, 96], [192, 0], [384, 96], [192, 192]], PAL.grassPatch); return c;
+  }
+
+  const BUILDINGS = { house1: [100, 79, "wall"], home1: [110, 87, "wall"], home5: [100, 80, "wall"], blacksmith: [110, 93, "wall"], barracks: [170, 134, "stone"], archery: [160, 116, "wall"], stables: [150, 118, "wall"], watchtower1: [202, 150, "stone"], watchtower2: [202, 150, "stone"], castle: [240, 202, "stone"] };
+  const TREES = { tree_small: [49, 55], tree_medium: [61, 75], tree_large: [64, 85], tree_round: [64, 60], tree_dead: [56, 80] };
+  const MOUNTAINS = [[130, 68], [155, 127], [180, 184], [130, 94], [155, 151], [180, 194], [130, 144], [155, 149]];
+  const CACTI = [[24, 30], [23, 35], [46, 40], [28, 45], [29, 50], [43, 55]];
+
+  function placeholders(scene) {
+    const T = scene.textures, add = (key, cv) => { if (!T.exists(key)) T.addCanvas(key, cv); };
+    Object.entries(TREES).forEach(([k, [w, h]]) => add(k, tree(w, h, k === "tree_dead")));
+    Object.entries(BUILDINGS).forEach(([k, [w, h, kind]]) => add(k, kind === "stone" ? box(w, h, PAL.stoneLeft, PAL.stoneRight, PAL.stoneRoof, "#00000033") : box(w, h, PAL.wallLeft, PAL.wallRight, PAL.roof, "#00000033")));
+    MOUNTAINS.forEach(([w, h], i) => add("mtn_" + i, mountain(w, h)));
+    CACTI.forEach(([w, h], i) => add("cactus_" + i, cactus(w, h)));
+    ["mid", "w", "e", "s", "n"].forEach((s) => add("water_" + s, tile(PAL.waterTile, PAL.waterEdge)));
+    add("road_h", tile(PAL.road, null));
+    add("grass_patch", grassPatch());
+  }
+
+  // วางคิวโหลดสไปรต์ + ไอเทมตกพื้น แล้วสร้าง placeholder ทันที (canvas ไม่ต้องรอโหลด)
+  function preload(scene) {
+    const base = api.base;
+    Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
+    ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
+    placeholders(scene);
+  }
+
+  const api = { base: "../../assets/rpg/", FRAME, SHEETS, ITEMS, preload, placeholders };
+  root.RpgSprites = api;
+})(typeof window !== "undefined" ? window : globalThis);

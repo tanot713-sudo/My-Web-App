@@ -81,6 +81,7 @@
 - ภาพ: ที่มาชัด + อนุญาต → เก็บ + ลง credits · ไม่ชัด → แทน (models3d / SVG) หรือใช้ placeholder สีเรียบก่อน
 - ปรับเทสต์เดิมให้ผ่านทั้งหมดหลังเปลี่ยนชื่อ (`node --test`)
 - เสร็จเมื่อ: grep ชื่อเดิม = 0, เทสต์เดิมผ่าน, ทุกภาพมีที่มาในรายการ
+- ✅ 2026-12-22: ล้างชื่อ/ระบบเดิมใน `games/himavanta/` (grep รายการ "ชื่อเดิม" ของ `docs/rpg-design.md` หัวข้อ 5 = 0) · ตัดผู้เล่นหลายคน/ออร่า/ลูกสมุน/เครื่องราง/Atlas/คอร์รัปต์ · เนื้อหาเป็น `{th,en}` ใน `rpg-content.js` (`RpgContent.flat(lang)`) · สไปรต์เรนเดอร์จาก `models3d.js` ด้วย `tools/rpg-models/render-sprites.mjs` เป็น `assets/rpg/sprites/<kind>.webp` + `.json` (ตารางเฟรม 128px แถว = 8 ทิศ คอลัมน์ = idle 4 · walk 6 · atk n · die n · hit 2) · อาคาร/ต้นไม้/น้ำ = placeholder สีเรียบ (`rpg-sprites.js` + `rpg-palette.js`) · ภาพ hash 52 ไฟล์ + `assets-data.js` ไม่เข้า repo
 
 ### G2 — เข้าเว็บ (หน้า `rpg.html`) · Sonnet 5.5 · high · skill ดูหัวข้อ 4.1
 - โครงหน้า + ลำดับ `<head>` + `data-layout="app"` + โหมดเต็มจอ (ซ่อนแถบเมนูของ shell ระหว่างเล่น มีปุ่มออก)
