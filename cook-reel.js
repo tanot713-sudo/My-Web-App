@@ -21,7 +21,13 @@
       { v: 'wash', s: 5.4, th: ['ล้างด้วยน้ำไหล', 'แยกใบให้น้ำผ่านถึงซอก ไม่แช่ทิ้งไว้'], en: ['Rinse under running water', 'Separate the leaves, do not soak'] },
       { v: 'marinate', s: 5.6, th: ['หมักให้พอดี', 'ชิ้นเล็ก 30 นาที–2 ชั่วโมง นานไปเนื้อเละ'], en: ['Marinate just enough', 'Small pieces 30 min–2 h, longer turns mushy'] },
       { v: 'blanch', s: 6.4, th: ['ลวกแล้วลงน้ำแข็ง', 'เดือดจัด 30 วินาที–2 นาที ผักเขียวและยังกรอบ'], en: ['Blanch, then ice', 'Hard boil 30 s–2 min, stays green and crisp'] },
-      { v: 'roomtemp', s: 5.4, th: ['ขนมอบ พักของให้หายเย็น', 'เนย ไข่ นม ตั้งไว้ที่อุณหภูมิห้องก่อนใช้'], en: ['Baking: lose the chill', 'Bring butter, eggs and milk to room temperature'] }]
+      { v: 'roomtemp', s: 5.4, th: ['ขนมอบ พักของให้หายเย็น', 'เนย ไข่ นม ตั้งไว้ที่อุณหภูมิห้องก่อนใช้'], en: ['Baking: lose the chill', 'Bring butter, eggs and milk to room temperature'] }],
+    'kitchen-basics::3': [
+      { v: 'saute', s: 5.4, th: ['ผัด', 'ไฟแรง น้ำมันน้อย ขยับกระทะตลอด'], en: ['Sauté', 'High heat, little oil, keep it moving'] },
+      { v: 'deepfry', s: 5.4, th: ['ทอดจมน้ำมัน', 'น้ำมันท่วมชิ้น สุกเหลืองรอบด้าน'], en: ['Deep-fry', 'Fully covered in oil, golden all round'] },
+      { v: 'heat3', s: 5.4, th: ['น้ำร้อน 3 ระดับ', 'เดือดจัด เคี่ยว และลวกไข่ ใช้ไฟไม่เท่ากัน'], en: ['Three water heats', 'Boil, simmer and poach'], tag: [[27, 20, ['ต้ม 100°C', 'Boil 100°C']], [73, 20, ['เคี่ยว 85–96°C', 'Simmer 85–96°C']], [50, 88, ['โพช 60–82°C', 'Poach 60–82°C']]] },
+      { v: 'steaming', s: 5.4, th: ['นึ่ง', 'ไอน้ำทำให้สุก อาหารไม่โดนน้ำ'], en: ['Steam', 'Cooked by steam, never touching the water'] },
+      { v: 'braise', s: 6.8, th: ['จี่แล้วตุ๋น', 'ทำผิวให้เกรียมก่อน แล้วเคี่ยวไฟอ่อนจนเปื่อย'], en: ['Sear, then braise', 'Brown first, then cook low until tender'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
