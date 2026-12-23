@@ -13,14 +13,30 @@
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
   var W = root.CodeSpaceWeb, SETS = { js: C.LEVELS, web: W.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
   function setOf(lv) { return lv.web ? SETS.web : SETS.js; }
+  function no(lv) { var i = setOf(lv).indexOf(lv); return i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
   function homeOf(lv) { return lv.web ? '#web' : '#'; }
   var T = root.OME_I18N.scope('codespace', {
     th: Object.assign({}, W.TEXT.th, {
       name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
-      gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
+      gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', winBoss2: 'เรดาร์ทำงานแล้ว', gBoss2: 'เปิดเรดาร์', mapN: 'แผนที่ {n} จาก {all}', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
       'p1-1': 'ก้าวแรก', 'p1-2': 'หักเลี้ยว', 'p1-3': 'ทางไหนมีแร่', 'p1-4': 'ป้ายสัญญาณ', 'p1-5': 'จำเลขไว้ใช้', 'p1-6': 'ไกลสองเท่า', 'p1-7': 'จุดไฟให้ฐาน',
+      'p2-1': 'มองก่อนเดิน', 'p2-2': 'ไปทางไหนดี', 'p2-3': 'ร้อนหรือเย็น', 'p2-4': 'สามแยก', 'p2-5': 'ต้องครบสองข้อ', 'p2-6': 'ฝนอุกกาบาต', 'p2-7': 'เปิดเรดาร์',
+      'p2-1b': 'ดาวดวงนี้มีอุกกาบาตตกขวางทางเป็นบางครั้ง `robot.scan()` มองช่องข้างหน้าให้ โค้ดใน `if { }` ทำเฉพาะเมื่อเงื่อนไขเป็นจริง ใส่ `robot.zap();` ยิงทิ้งไว้ในนั้น',
+      'p2-2b': 'บางครั้งทางตรงว่าง ไป 4 ช่อง บางครั้งเป็นหิน ต้องหันขวาไป 3 ช่อง `else { }` คือสิ่งที่ทำเมื่อเงื่อนไขไม่จริง',
+      'p2-3b': 'ป้ายบอกอุณหภูมิ ถ้าเกิน 50 ให้ไปแท่นด้านซ้ายของ Bolt ถ้าไม่เกินให้ไปด้านขวา `t > 50` แปลว่า t มากกว่า 50',
+      'p2-4b': 'เลขบนป้ายคือทางที่ต้องไป 1 ซ้าย 2 ตรง 3 ขวา เพิ่มเงื่อนไขต่อได้ด้วย `else if (n === 3) { }`',
+      'p2-5b': 'ทางตรงไปได้เมื่อแบตเกิน 5 และข้างหน้าว่าง ถ้าขาดข้อใดข้อหนึ่งให้ไปทางขวา `&&` แปลว่าต้องจริงทั้งสองข้าง',
+      'p2-6b': 'อุกกาบาตอาจตกก่อนเลี้ยวหรือหลังเลี้ยว หรือทั้งสองที่ ตรวจทุกช่วงก่อนเดิน แล้วไปให้ถึงแท่น',
+      'p2-7b': 'เรดาร์ต้องใช้เลขที่มากกว่าจากป้ายสองใบ อ่านเก็บไว้ใน `a` กับ `b` แล้วเลือกเติม `robot.charge(a);` หรือ `robot.charge(b);`',
+      'p2-1h1': 'ยิงเฉพาะตอนมีอุกกาบาต ถ้ายิงตอนทางว่างจะไม่ผ่าน', 'p2-1h2': 'ใส่ robot.zap(); ในบรรทัดว่างระหว่างปีกกา',
+      'p2-2h1': 'ทางตรงเขียนไว้แล้ว เหลือกรณีที่ข้างหน้าเป็นหิน', 'p2-2h2': 'ต่อท้ายด้วย else { } ข้างในหันขวาแล้วเดิน 3',
+      'p2-3h1': 'บรรทัด robot.move(3); ใช้ร่วมกันทั้งสองทาง ในปีกกามีแค่การหัน', 'p2-3h2': 'ปีกกาแรกใส่ robot.turnLeft(); ปีกกาหลังใส่ robot.turnRight();',
+      'p2-4h1': 'เลข 2 ไม่ต้องหัน จึงไม่ต้องเขียนอะไรให้มัน', 'p2-4h2': 'ต่อท้ายปีกกาแรกด้วย else if (n === 3) { } ข้างในหันขวา',
+      'p2-5h1': 'แก้แค่ในวงเล็บของ if ให้ตรวจสองข้อ', 'p2-5h2': 'ต่อท้าย e > 5 ด้วย && robot.scan() === "clear"',
+      'p2-6h1': 'ใช้ if แบบด่าน 1 สองครั้ง ก่อนเดินแต่ละช่วง', 'p2-6h2': 'ตรวจแล้วยิง เดิน 3 หันขวา ตรวจแล้วยิง เดิน 3',
+      'p2-7h1': 'หลังหันขวาตรวจอุกกาบาตก่อนเดิน แล้วอ่านป้ายใบที่สองเก็บใน b', 'p2-7h2': 'ที่เรดาร์ใช้ if (a > b) เติม a ส่วน else เติม b',
       'p1-1b': 'ยานตกบนดาวร้าง เหลือหุ่น Bolt ตัวเดียว พาไปที่แท่นพลังงานด้วย `robot.move(1);` เลขในวงเล็บคือจำนวนช่อง',
       'p1-2b': 'คอมพิวเตอร์ทำตามทีละบรรทัดจากบนลงล่าง `robot.turnRight();` ให้ Bolt หันขวาอยู่กับที่ แล้วค่อยเดินต่อ',
       'p1-3b': 'ไปได้สองทาง แต่มีทางเดียวที่มีแร่ หันซ้ายใช้ `robot.turnLeft();`',
@@ -35,17 +51,32 @@
       'p1-5h1': 'สองช่วงยาวเท่ากัน และเท่ากับเลขบนป้าย', 'p1-5h2': 'เดิน d หันขวา แล้วเดิน d อีกครั้ง',
       'p1-6h1': 'อ่านป้ายเก็บใน d ก่อน เดิน d แล้วหันซ้าย', 'p1-6h2': 'ช่วงหลังใส่ d * 2 ในวงเล็บได้เลย',
       'p1-7h1': 'ที่ป้ายใบที่สอง ใช้ total = total + robot.read(); อีกครั้ง', 'p1-7h2': 'หันขวาลงไป 3 ช่อง อ่านป้าย หันซ้าย เดิน 3 ช่อง แล้วเติมพลังงาน',
-      eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องปั่นไฟแล้ว แต่ยังไม่ได้เติมพลังงาน',
-      eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่องปั่นไฟ', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
+      eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องแล้ว แต่ยังไม่ได้เติมพลังงาน', eMeteor: 'ชนอุกกาบาต ต้องยิงทิ้งก่อนเดิน', eMiss: 'ยิงไปที่ช่องที่ไม่มีอุกกาบาต ให้ยิงเฉพาะตอนที่ scan เจอ', eAssign: 'ใน if ใช้ === เพื่อเทียบค่า เครื่องหมาย = ตัวเดียวคือเก็บค่าใส่ตัวแปร', eWord: 'scan ไม่เคยตอบว่า "{v}" มีแค่ "clear" "rock" และ "meteor"',
+      eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่อง', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
-      eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n'
+      eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
     en: Object.assign({}, W.TEXT.en, {
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
-      gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', winBoss2: 'The radar is online', gBoss2: 'Turn on the radar', mapN: 'Map {n} of {all}', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       'p1-1': 'First steps', 'p1-2': 'Take a turn', 'p1-3': 'Follow the crystals', 'p1-4': 'The signal post', 'p1-5': 'Remember the number', 'p1-6': 'Twice as far', 'p1-7': 'Light up the base',
+      'p2-1': 'Look first', 'p2-2': 'Which way?', 'p2-3': 'Hot or cold', 'p2-4': 'Three ways', 'p2-5': 'Both at once', 'p2-6': 'Meteor rain', 'p2-7': 'Start the radar',
+      'p2-1b': 'Meteors sometimes block the way here. `robot.scan()` looks at the tile ahead. Code inside `if { }` runs only when the condition is true. Put `robot.zap();` in there to blast the meteor.',
+      'p2-2b': 'Sometimes the way ahead is clear for 4 tiles. Sometimes it is rock, and Bolt must turn right and go 3. `else { }` runs when the condition is not true.',
+      'p2-3b': 'The post shows the temperature. Above 50, go to the pad on Bolt’s left. Otherwise go right. `t > 50` means t is greater than 50.',
+      'p2-4b': 'The post shows which way to go: 1 left, 2 ahead, 3 right. Add another condition with `else if (n === 3) { }`',
+      'p2-5b': 'Go straight only when the battery is above 5 and the way ahead is clear. If either fails, go right. `&&` means both sides must be true.',
+      'p2-6b': 'A meteor may land before the turn, after it, or both. Check each stretch before moving, then reach the pad.',
+      'p2-7b': 'The radar needs the larger number from the two posts. Keep them in `a` and `b`, then pick `robot.charge(a);` or `robot.charge(b);`',
+      'p2-1h1': 'Zap only when there is a meteor. Zapping a clear tile fails.', 'p2-1h2': 'Put robot.zap(); on the empty line between the braces.',
+      'p2-2h1': 'The way ahead is already written. Rock ahead is the case left to handle.', 'p2-2h2': 'Add else { } at the end. Inside, turn right and move 3.',
+      'p2-3h1': 'Both ways share robot.move(3); so the braces only need a turn.', 'p2-3h2': 'Put robot.turnLeft(); in the first braces and robot.turnRight(); in the second.',
+      'p2-4h1': 'Number 2 needs no turn, so it needs no code.', 'p2-4h2': 'After the first closing brace add else if (n === 3) { } and turn right inside.',
+      'p2-5h1': 'Only the brackets after if need to change, so they check two things.', 'p2-5h2': 'After e > 5 add && robot.scan() === "clear"',
+      'p2-6h1': 'Use the if from level 1 twice, once before each stretch.', 'p2-6h2': 'Check and zap, move 3, turn right, check and zap, move 3.',
+      'p2-7h1': 'After turning right, check for a meteor before moving. Then read the second post into b.', 'p2-7h2': 'At the radar, use if (a > b) to charge a, and else to charge b.',
       'p1-1b': 'Your ship crashed and only the robot Bolt still works. Send it to the power pad with `robot.move(1);` The number is how many tiles to move.',
       'p1-2b': 'A computer follows your lines from top to bottom. `robot.turnRight();` turns Bolt on the spot, then it can move on.',
       'p1-3b': 'There are two ways, but only one has crystals. Turn left with `robot.turnLeft();`',
@@ -60,10 +91,10 @@
       'p1-5h1': 'Both stretches are the same length as the number on the post.', 'p1-5h2': 'Move d, turn right, then move d again.',
       'p1-6h1': 'Read the post into d first, move d, then turn left.', 'p1-6h2': 'For the second stretch, put d * 2 inside the brackets.',
       'p1-7h1': 'At the second post, use total = total + robot.read(); again.', 'p1-7h2': 'Turn right, move 3, read the post, turn left, move 3, then charge.',
-      eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the generator but has not charged it.',
-      eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the generator to charge it.', eCharge: 'The generator needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
+      eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the machine but has not charged it.', eMeteor: 'Hit a meteor. Zap it before moving.', eMiss: 'Zapped a tile with no meteor. Zap only when scan finds one.', eAssign: 'Use === to compare inside if. A single = stores a value in a variable.', eWord: 'scan never answers "{v}". It says "clear", "rock" or "meteor".',
+      eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the machine to charge it.', eCharge: 'The machine needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
       eName: '{v} is not a known word. Check the spelling and capital letters.', eCommand: 'Bolt has no command {v}. Check the spelling and capital letters.', eConst: 'This value cannot change because it was made with const.', eSyntax: 'This line cannot be read. Check for missing or extra brackets, signs or dots.', eEmpty: 'Bolt has no commands yet.',
-      eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n'
+      eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n', other2: 'This map is not the same as the first one. One piece of code must pass every map.\n'
     })
   });
   var page = document.getElementById('cs');
@@ -101,6 +132,8 @@
       if (k === 'go') tone(n % 2 ? 190 : 220, 0, .07, 'triangle', .07);
       else if (k === 'turn') tone(300, 0, .12, 'sine', .06, 420);
       else if (k === 'read') { tone(880, 0, .07, 'square', .025); tone(1175, .1, .1, 'square', .025); }
+      else if (k === 'scan') tone(520, 0, .22, 'sine', .06, 1040);
+      else if (k === 'zap') { tone(1400, 0, .18, 'sawtooth', .05, 180); tone(120, .14, .22, 'square', .05, 50); }
       else if (k === 'ore') [0, 4, 7].forEach(function (s, i) { tone(660 * Math.pow(2, (s + n * 2) / 12), i * .05, .2, 'sine', .08); });
       else if (k === 'crash') { tone(150, 0, .28, 'sawtooth', .09, 45); tone(90, 0, .2, 'square', .05, 40); }
       else if (k === 'sad') { tone(392, 0, .3, 'triangle', .08, 350); tone(311, .28, .6, 'triangle', .08, 220); }
@@ -158,7 +191,7 @@
     return { href: 'coding.html#' + (to || ids[0]), n: n, all: all };
   }
   function home() {
-    var save = load(SAVE), total = 0, next = -1, tab = location.hash === '#web' ? 'web' : 'js', list = SETS[tab];
+    var save = load(SAVE), total = 0, next = -1, tab = location.hash === '#web' ? 'web' : 'js', list = SETS[tab], lit = tab === 'js';
     list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
     var box = el('div', 'cs-home'), base = el('div', 'cs-base'), hd = el('div', 'cs-hd'), done = load('tanot:coding:progress'), panel = el('div', 'cs-panel');
     if (next !== 0) {
@@ -171,21 +204,21 @@
     Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k === 'web' ? 'web' : ''; }); tabs.append(x); });
     panel.append(tabs);
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
-    var ul = el('ul', 'cs-levels');
+    var ul, now = 0;
     list.forEach(function (lv, i) {
+      if (now !== (lv.planet || 1)) { now = lv.planet || 1; if (tab === 'js') { var ph = el('h2', 'cs-pl p' + now); ph.append(el('i'), T('planet' + now)); panel.append(ph); } ul = el('ul', 'cs-levels'); panel.append(ul); }
       var b = bits(save, lv.id), can = opened(save, list, i), li = el('li');
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
       x.dataset.id = lv.id; x.disabled = !can;
-      x.append(el('span', 'nm', (i + 1) + '. ' + T(lv.id)));
+      x.append(el('span', 'nm', no(lv) + '. ' + T(lv.id)));
       if (can) { var st = el('span', 'stars'); [1, 2, 4].forEach(function (k) { st.append(star(b & k)); }); st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(b), all: 3 })); x.append(st); }
       else { var lk = icon('lock'); lk.setAttribute('aria-hidden', 'false'); lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', T('lockedLv')); x.append(lk); }
       li.append(x); ul.append(li);
     });
-    panel.append(ul);
     var pl = el('ol', 'cs-path');
     PATH.forEach(function (ids, k) {
       var d = drill(ids, done), li = el('li', 'p' + (k + 1)), tx = el('div'), x = el('a', 'btn ghost'); x.href = d.href;
-      tx.append(el('b', null, T('topic' + (k + 1))), el('small', null, T('planet' + (k + 1)) + (k ? ' · ' + T('soon') : '')));
+      tx.append(el('b', null, T('topic' + (k + 1))), el('small', null, T('planet' + (k + 1)) + (k > 1 ? ' · ' + T('soon') : '')));
       x.append(T('drill'), el('span', null, d.n + '/' + d.all)); li.append(el('i'), tx, x); pl.append(li);
     });
     var mr = el('div', 'cs-more');
@@ -195,7 +228,7 @@
     });
     panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box);
-    mount(base, function () { stage.base(list.map(function (lv) { return !!(bits(save, lv.id) & C.PASS); })); });
+    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0); });
     document.title = T('name') + ' | Tanot';
   }
 
@@ -215,7 +248,7 @@
   }
   function goals(lv, b, res) {
     var n = lv.web ? 0 : C.maps(lv)[0].ore.length, used = lv.kind === 'html' ? ['wTags', 'wTagsUsed'] : ['gShort', 'gUsed'];
-    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
+    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' + (lv.planet || '') : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
       var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
     });
   }
@@ -227,17 +260,17 @@
     var ed = el('div', 'cs-ed'), gut = el('div', 'cs-gut'), ta = el('textarea', 'textarea');
     gut.id = 'cs-gut'; gut.setAttribute('aria-hidden', 'true'); ed.setAttribute('data-i18n-skip', '');
     ta.id = 'cs-code'; ta.value = S.code; ta.wrap = 'off'; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'none'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-label', T('editor'));
-    ta.selectionStart = ta.selectionEnd = ta.value.length;
+    var gap = S.code === lv.starter && !lv.web ? S.code.indexOf('  \n}') : -1; ta.selectionStart = ta.selectionEnd = gap < 0 ? ta.value.length : gap + 2; // โค้ดตั้งต้นมีบรรทัดว่างในปีกกา = เริ่มพิมพ์ตรงนั้น
     ta.addEventListener('input', edited);
     ta.addEventListener('scroll', function () { gut.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!S.busy) run(); } });
     ed.append(gut, ta);
     var keys = el('div', 'cs-keys'); keys.setAttribute('role', 'group'); keys.setAttribute('aria-label', T('keys')); keys.setAttribute('data-i18n-skip', '');
-    var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);'); if (lv.web) K = lv.keys;
+    var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);'); if (lv.keys) K = lv.keys;
     K.forEach(function (k) {
-      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : k.replace('robot.', '').replace(/;$|\s*=\s*$/, '')); b.type = 'button'; b.title = k.replace('|', '').trim();
+      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : /^(if|else)/.test(k) ? /^else if|^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').replace(/;$|\w\s*=\s*$/, function (x) { return x === ';' ? '' : x[0]; }).trim()); b.type = 'button'; b.title = k.replace('|', '').replace(/\s+/g, ' ').trim();
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // ไม่แย่งโฟกัส แป้นพิมพ์มือถือจึงไม่เด้งปิด/เปิด
-      b.addEventListener('click', function () { lv.web ? insertWeb(k) : insert(k); });
+      b.addEventListener('click', function () { lv.keys && k.indexOf('|') >= 0 ? insertLine(k) : insert(k); });
       keys.append(b);
     });
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
@@ -248,11 +281,17 @@
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
     rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
     bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
-    screen(true); page.replaceChildren(top((i + 1) + '. ' + T(lv.id)), wrap);
+    screen(true); page.replaceChildren(top(no(lv) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
-    if (lv.web) { pending = null; S.web = W.stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else mount(scene, function () { stage.map(C.maps(lv)[0]); });
+    if (lv.web) { pending = null; S.web = W.stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
     gutter(); refresh();
   }
+  function picker(lv) { // ดูแผนที่อื่นของด่านก่อนเขียนได้ เพราะโค้ดเดียวต้องผ่านทุกแผนที่
+    var g = el('div', 'cs-maps'); g.setAttribute('role', 'group');
+    C.maps(lv).forEach(function (m, i, all) { var b = el('button', 'chip', String(i + 1)); b.type = 'button'; b.setAttribute('aria-label', T('mapN', { n: i + 1, all: all.length })); b.setAttribute('aria-pressed', String(!i)); b.addEventListener('click', function () { if (S.busy) halt(); if (!stage || page.querySelector('.cs-win')) return; stage.map(m); picked(m); }); g.append(b); });
+    return g;
+  }
+  function picked(m) { var s = JSON.stringify(m), i = C.maps(S.lv).findIndex(function (x) { return JSON.stringify(x) === s; }); page.querySelectorAll('.cs-maps button').forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
   function refresh() { // ส่วนที่เปลี่ยนตามสถานะ
     var b = bits(load(SAVE), S.lv.id), r = $('cs-run'), h = $('cs-hint'), m = $('cs-msg');
     $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b));
@@ -279,21 +318,22 @@
     if (!S.peek) draft(S.lv.id, S.code);
   }
   function insert(k) {
-    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = /;$|= $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = /;$|\w = $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
     if (whole && v.slice(at, a).trim()) { var end = v.indexOf('\n', b); if (end < 0) end = v.length; a = b = end; k = '\n' + k; } // คำสั่งเต็มบรรทัดลงบรรทัดใหม่เสมอ
     ta.setRangeText(k, a, b, 'end');
     var num = k.indexOf('(1)'); if (num >= 0) ta.setSelectionRange(a + num + 1, a + num + 2); // เลือกเลขไว้ พิมพ์ทับได้เลย
     ta.focus(); edited();
   }
-  function insertWeb(k) { // ลงบรรทัดใหม่ถัดจากบรรทัดที่เคอร์เซอร์อยู่ ย่อหน้าตามบรรทัดเดิม · บรรทัดว่าง = ใส่ตรงนั้น · แท็ก: ถ้าเลือกข้อความไว้ให้ครอบ
-    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, css = S.lv.kind === 'css', cut = k.indexOf('|'), pre = k.slice(0, cut), post = k.slice(cut + 1);
-    if (!css && b > a) { ta.setRangeText(pre + v.slice(a, b) + post, a, b, 'end'); ta.focus(); edited(); return; }
+  function insertLine(k) { // ลงบรรทัดใหม่ถัดจากบรรทัดที่เคอร์เซอร์อยู่ ย่อหน้าตามบรรทัดเดิม · บรรทัดว่าง = ใส่ตรงนั้น · แท็ก: ถ้าเลือกข้อความไว้ให้ครอบ
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, css = S.lv.kind === 'css', js = !S.lv.web, cut = k.indexOf('|'), pre = k.slice(0, cut), post = k.slice(cut + 1);
+    if (!css && !js && b > a) { ta.setRangeText(pre + v.slice(a, b) + post, a, b, 'end'); ta.focus(); edited(); return; }
     var eol = v.indexOf('\n', a), head = v.slice(0, eol < 0 ? v.length : eol), shut = v.lastIndexOf('}');
     if (css && shut > 0 && head.split('{').length === head.split('}').length) a = v.lastIndexOf('\n', shut); // อยู่นอกปีกกา → ท้ายกฎสุดท้าย
     var at = v.lastIndexOf('\n', a - 1) + 1, end = v.indexOf('\n', a); if (end < 0) end = v.length;
-    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (/[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += '  '; if (css && !pad) pad = '  ';
+    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (/[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += '  '; if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
     if (line.trim()) { ta.setRangeText('\n' + pad + pre + post, end, end, 'end'); at = end + 1; } else ta.setRangeText(pad + pre + post, at, end, 'end');
-    ta.selectionStart = ta.selectionEnd = at + pad.length + pre.length; ta.focus(); edited();
+    var to = at + pad.length + pre.length, one = js ? pre.indexOf('(1)') : -1; ta.focus();
+    if (one >= 0) ta.setSelectionRange(at + pad.length + one + 1, at + pad.length + one + 2); else ta.setSelectionRange(to, to); edited();
   }
   function reset() { halt(); S.peek = false; S.code = S.lv.starter; S.msg = null; draft(S.lv.id, null); play(); $('cs-code').focus(); }
   async function hint() {
@@ -306,17 +346,18 @@
   /* ── ฉาก ── */
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   async function show(m, r, token) { // เล่นภาพตาม steps · false = ถูกหยุดกลางทาง
-    stage.map(m);
+    stage.map(m); tell(''); picked(m);
     var ms = r.steps.length > 40 ? 90 : STEP_MS, ores = 0;
     await wait(180);
     for (var i = 0; i < r.steps.length; i++) {
       if (S.busy !== token) return false;
       var s = r.steps[i]; mark(s.line, 'on'); stage.step(s, ms); if (s.op !== 'charge') sfx(s.op, i);
-      await wait(s.op === 'read' ? ms * 2 : s.op === 'crash' && !still.matches ? 800 : ms);
+      tell(s.op === 'scan' ? '"' + s.v + '"' : ''); await wait(s.op === 'read' || s.op === 'scan' ? ms * 2 : s.op === 'crash' && !still.matches ? 800 : ms);
       if (s.ore != null && S.busy === token) sfx('ore', ores++);
     }
-    return S.busy === token;
+    tell(''); return S.busy === token;
   }
+  function tell(t) { var o = $('cs-tell'); if (o) { o.textContent = t; o.hidden = !t; } } // คำตอบของ robot.scan() ลอยบนฉาก
 
   /* ── รันโค้ด ── */
   var worker = null;
@@ -345,7 +386,7 @@
     }
     if (r.end) {
       k = r.end;
-      return [k.why === 'number' ? T('eNumber', { v: k.info }) : k.why === 'charge' ? T('eCharge', k.info) : T({ crash: 'eCrash', long: 'eLong', nobeacon: 'eBeacon', nocharger: 'eCharger' }[k.why]), k.line];
+      return [k.why === 'number' ? T('eNumber', { v: k.info }) : k.why === 'charge' ? T('eCharge', k.info) : T({ crash: 'eCrash', meteor: 'eMeteor', miss: 'eMiss', long: 'eLong', nobeacon: 'eBeacon', nocharger: 'eCharger' }[k.why]), k.line];
     }
     return [T(!r.home ? 'eShort' : 'eUncharged'), 0];
   }
@@ -359,7 +400,7 @@
     if (res.pass) { if (S.peek) res.stars = C.PASS; earn(lv.id, res.stars); sfx('win'); web.win(); refresh(); won(res); return; }
     web.mood('sad'); sfx('sad'); S.fails++; S.at = res.bad.line || 0; S.msg = T('w' + res.bad.why, res.bad); mark(S.at, 'bad'); refresh();
   }
-  function halt() { if (!S || !S.busy) return; S.busy = null; if (worker) worker.terminate(); if (S.web) $('cs-scene').classList.remove('scan'); mark(0); refresh(); }
+  function halt() { if (!S || !S.busy) return; S.busy = null; tell(''); if (worker) worker.terminate(); if (S.web) $('cs-scene').classList.remove('scan'); mark(0); refresh(); }
   async function run() {
     if (S.lv.web) return check();
     var lv = S.lv, code = $('cs-code').value, ms = C.maps(lv), rs = [], token = S.busy = {}, mine = S;
@@ -381,22 +422,23 @@
       await stage.win(); if (S !== mine || S.busy !== token) return;
       S.busy = null; refresh(); won(res); return;
     }
-    S.busy = null; var w = why(ms[at], rs[at]);
+    S.busy = null; var sl = C.slip(code), w = sl ? [T(sl.why === 'assign' ? 'eAssign' : 'eWord', sl), sl.line] : why(ms[at], rs[at]);
     stage.mood('sad'); sfx('sad'); S.fails++; S.at = w[1]; S.msg = w[0];
-    if (at) S.msg = T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
+    if (at && !sl) S.msg = lv.planet ? T('other2') + S.msg : T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
     mark(w[1], 'bad'); refresh();
   }
   function cover(on) { ['.cs-scroll', '.cs-bar'].forEach(function (q) { page.querySelector(q).inert = on; }); } // แผ่นชนะทับอยู่: ของข้างใต้กด/โฟกัสไม่ได้
   function unwin() { var w = page.querySelector('.cs-win'); if (w) { w.remove(); cover(false); } }
   function won(res) {
-    var lv = S.lv, list = setOf(lv), nx = list[list.indexOf(lv) + 1], box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
+    var lv = S.lv, list = setOf(lv), nx = lv.boss ? null : list[list.indexOf(lv) + 1], // จบดาว = กลับฐานไปดูของที่เพิ่งซ่อมเสร็จ
+      box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'cs-won');
     [1, 2, 4].forEach(function (k) { st.append(star(res.stars & k)); });
     st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(res.stars), all: 3 }));
     ul.append.apply(ul, goals(lv, res.stars, res));
     var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : homeOf(lv); go.id = 'cs-next';
-    acts.append(btn('', T('again'), function () { unwin(); if (S.web) { S.web.mood('calm'); S.web.show(S.code); } else stage.map(C.maps(lv)[0]); $('cs-code').focus(); }), go);
-    var h = el('h2', null, T(lv.boss ? lv.web ? 'winWeb' : 'winBoss' : 'win')); h.id = 'cs-won';
+    acts.append(btn('', T('again'), function () { unwin(); if (S.web) { S.web.mood('calm'); S.web.show(S.code); } else { stage.map(C.maps(lv)[0]); picked(C.maps(lv)[0]); } $('cs-code').focus(); }), go);
+    var h = el('h2', null, T(lv.boss ? lv.web ? 'winWeb' : 'winBoss' + (lv.planet || '') : 'win')); h.id = 'cs-won';
     box.append(h, st, ul, acts); cover(true); page.querySelector('.cs-side').append(box); go.focus();
   }
 

@@ -97,7 +97,7 @@
     var doc = root.document, box = doc.createElement('div'), bolt = doc.createElement('img'), code = '', dead = false, api, plan, mine;
     var sky = doc.createElement('template');
     sky.innerHTML = '<svg class="cw-sky" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="f-white tw">' + [[60, 70], [150, 190], [250, 60], [330, 150], [430, 40], [560, 130], [680, 210], [740, 60], [90, 300], [710, 330]].map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (1.6 + i % 3) + '"/>'; }).join('') +
-      '</g><g transform="translate(655 105) rotate(-16)"><circle r="42" class="f-planet"/><path d="M0 -42a42 42 0 0 1 0 84a60 60 0 0 0 0 -84Z" class="f-planet-lo"/><ellipse rx="72" ry="14" class="s-ring" stroke-width="5"/></g>' +
+      '</g><g transform="translate(668 172) rotate(-16)"><circle r="42" class="f-planet"/><path d="M0 -42a42 42 0 0 1 0 84a60 60 0 0 0 0 -84Z" class="f-planet-lo"/><ellipse rx="72" ry="14" class="s-ring" stroke-width="5"/></g>' +
       '<path d="M0 430Q130 330 270 400T520 370T800 410V600H0Z" class="f-ground-lo"/><path d="M0 500Q240 450 460 480T800 470V600H0Z" class="f-ground"/><ellipse cx="130" cy="555" rx="60" ry="12" class="f-ground-lo"/><ellipse cx="640" cy="530" rx="44" ry="9" class="f-ground-hi"/></svg>';
     box.className = 'cw-box'; box.style.width = W + 'px'; box.style.height = H + 'px';
     function face(m) { bolt.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; bolt.className = 'cw-bolt ' + m; }

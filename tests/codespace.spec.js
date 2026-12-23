@@ -33,7 +33,7 @@ test('ทุกด่าน: เฉลยได้ 3 ดาวพอดีเป
   for (const lv of C.LEVELS) {
     expect(judge(lv.id, lv.solution), lv.id).toMatchObject({ pass: true, stars: 7, commands: lv.par });
     expect(judge(lv.id, lv.starter).pass, lv.id).toBe(false);
-    for (const m of C.maps(lv)) for (const p of [m.start, m.goal, ...m.ore, ...m.beacon]) { expect(C.isOpen(m, p[0], p[1]), lv.id + p).toBe(true); expect(p[0] < m.w && p[1] < m.h).toBe(true); }
+    for (const m of C.maps(lv)) for (const p of [m.start, m.goal, ...m.ore, ...m.beacon, ...(m.met || [])]) { expect(C.isOpen(m, p[0], p[1]), lv.id + p).toBe(true); expect(p[0] < m.w && p[1] < m.h).toBe(true); }
   }
 });
 
@@ -56,6 +56,49 @@ test('หุ่น: ค่าที่ไม่ใช่จำนวนเต็
   expect(end('p1-1', 'robot.charge(1)')).toBe('nocharger');
   expect(end('p1-1', 'while(true) robot.turnLeft()')).toBe('long');
   expect(C.countCommands('// a; b\nlet s = "x;y"; /* c;\nd; */\n\nrobot.move(1)\n}')).toBe(2);
+});
+
+test('ดาว 2: ทุกด่านบังคับใช้เงื่อนไข (ทำทางเดียวไม่ผ่าน) · มอง/ยิงถูกช่อง · จับ = ใน if และคำที่ scan ไม่ตอบ', () => {
+  for (const [id, code] of [['p2-1', 'robot.zap();robot.move(4);'], ['p2-1', 'robot.move(4);'], ['p2-2', 'robot.move(4);'], ['p2-3', 'robot.turnLeft();robot.move(3);'], ['p2-4', 'robot.move(3);'],
+    ['p2-5', 'if (robot.read() > 5) { robot.move(4); } else { robot.turnRight(); robot.move(3); }'], ['p2-5', 'if (robot.scan() === "clear") { robot.move(4); } else { robot.turnRight(); robot.move(3); }'],
+    ['p2-6', 'robot.zap();robot.move(3);robot.turnRight();robot.zap();robot.move(3);']]) expect(judge(id, code).pass, id + code).toBe(false);
+  for (const ab of ['a', 'b']) expect(judge('p2-7', C.level('p2-7').solution.replace(/if \(a > b\)[\s\S]*/, `robot.charge(${ab});`)).pass).toBe(false);
+  const go = (map, code) => { const b = C.makeRobot(C.maps(C.level('p2-1'))[map]); try { new Function('robot', code)(b.api); } catch (e) { /* หยุดโดยตั้งใจ */ } return b.result(); };
+  expect(go(0, 'robot.scan();robot.zap();robot.scan();robot.turnLeft();robot.scan()').steps.filter((s) => s.op === 'scan').map((s) => s.v)).toEqual(['meteor', 'clear', 'rock']);
+  expect(go(0, 'robot.move(1)').end.why).toBe('meteor'); expect(go(1, 'robot.zap()').end.why).toBe('miss');
+  expect(C.countCommands('if (a) { robot.zap(); } else { robot.move(1); }')).toBe(3);
+  expect(C.slip('let a = 1;\nif (a = 2) {}')).toEqual({ why: 'assign', line: 2 }); expect(C.slip('if (robot.scan() === "Meteor") {}')).toEqual({ why: 'word', line: 1, v: 'Meteor' });
+  for (const ok of ['if (a >= 2 && b !== 3) {}', 'if (a == 1) { a = 2; }', '// if (a = 2)', 'if (robot.scan() !== "rock") {}']) expect(C.slip(ok), ok).toBeNull();
+});
+
+test('ดาว 2 เล่นจริง: เลือกดูแผนที่ · บอกเหตุที่ผิด · ปุ่มประกอบโค้ดครบด่าน 6 · จบบอสแล้วดาวเทียมครบที่ฐาน', async ({ page }) => {
+  const errors = await open(page, 'p2-1', upTo(12)); const msg = page.locator('#cs-msg'), code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip').getByText(t, { exact: true });
+  await expect(page.locator('.met')).toHaveCount(1); await page.locator('.cs-maps button').nth(1).click(); await expect(page.locator('.met')).toHaveCount(0); await expect(page.locator('.cs-maps [aria-pressed="true"]')).toHaveText('2');
+  await key('zap()').click(); await expect(code).toHaveValue(C.level('p2-1').solution + '\n');
+  for (const [text, want] of [['robot.move(4);', 'ชนอุกกาบาต'], ['robot.zap();\nrobot.move(4);', 'ไม่เหมือนแผนที่แรก'], ['if (robot.scan() = "meteor") {}', 'ใช้ === เพื่อเทียบ'], ['if (robot.scan() === "metoer") {\n  robot.zap();\n}\nrobot.move(4);', '"metoer"']]) { await run(page, text); await expect(msg, text).toContainText(want); }
+  await run(page, C.level('p2-1').solution); await expect(page.locator('.cs-win .st.on')).toHaveCount(3); await page.click('#cs-next');
+  await expect(page.locator('h1')).toHaveText('2. ไปทางไหนดี');
+  await page.goto('/codespace.html#p2-6'); await expect(page.locator('h1')).toContainText('6.');
+  for (let i = 0; i < 2; i++) {
+    for (const t of ['if', 'scan()', '===', '"meteor"']) await key(t).click();
+    await page.keyboard.press('ArrowDown'); await key('zap()').click(); await page.keyboard.press('ArrowDown');
+    await key('move(1)').click(); await page.keyboard.type('3'); if (!i) await key('turnRight()').click();
+  }
+  await expect(code).toHaveValue(C.level('p2-6').solution);
+  await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 15000 });
+  await page.goto('/codespace.html#p2-7'); await expect(page.locator('h1')).toContainText('7.'); await run(page, C.level('p2-7').solution); await expect(page.locator('.cs-win h2')).toHaveText('เรดาร์ทำงานแล้ว', { timeout: 20000 }); // เล่นภาพ ~9 วิ
+  await page.click('#cs-next');
+  await expect(page.locator('.cs-base .sat')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveCount(0); await expect(page.locator('.cs-pl')).toHaveText(['ไฟฟ้า', 'เรดาร์']);
+  expect(errors).toEqual([]);
+});
+
+test('ดาว 2 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
+  const errors = await open3d(page, 'p2-1', upTo(10)); await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const sky = () => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.S.background.image.getContext('2d').getImageData(0, 200, 1, 1).data.join()), ice = await sky();
+  await run(page, C.level('p2-1').solution); await expect(page.locator('#cs-tell')).toHaveText('"meteor"', GL);
+  await expect(page.locator('.cs-win')).toBeVisible(GL); await expect(page.locator('#cs-tell')).toBeHidden();
+  await page.click('#cs-back', { force: true }); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-sats', '3', GL); expect(await sky()).not.toBe(ice);
+  expect(errors).toEqual([]);
 });
 
 test('เล่นจริง: ผ่านด่านแรก ได้ 3 ดาว + XP ปลดล็อกด่านถัดไป · เล่นซ้ำไม่ได้ XP เพิ่ม · รีโหลดแล้วยังอยู่', async ({ page }) => {
@@ -145,7 +188,7 @@ test('ด่านที่ล็อก/ลิงก์มั่ว = หน้�
   await page.click('#cs-run');
   await page.click('#cs-next');
   await expect(page.locator('.cs-base .lit')).toHaveCount(7);
-  await expect(page.locator('#cs-go')).toHaveCount(0);
+  await expect(page.locator('#cs-go')).toHaveAttribute('href', '#p2-1');
   expect(errors).toEqual([]);
 });
 
@@ -341,5 +384,6 @@ for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×$
   await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 });
   await ok();
   await page.goto('/codespace.html#h1-1'); await expect(page.locator('.cw-mine')).toBeVisible(); await ok();
+  await page.goto('/codespace.html#p2-1'); await expect(page.locator('.cs-maps')).toBeVisible(); await ok(); await page.goto('/codespace.html#h1-1'); await expect(page.locator('.cw-mine')).toBeVisible();
   await run(page, '<h1>x</h1>'); await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 }); await ok();
 });
