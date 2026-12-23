@@ -2,8 +2,8 @@
 const { test, expect } = require('@playwright/test');
 const { prepare } = require('./helpers');
 
-// #open = โหลดทันที (หน้าที่มี craft-load.js + craft-continue.js แล้ว)
-const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html#open', Table: 'excel-pro.html#open' };
+// #open = โหลดทันทีทุกขนาดจอ (craft-continue.js)
+const APPS = { Verbo: 'word-pro.html#open', Pagino: 'pdf-pro.html#open', Plano: 'cad-pro.html#open', Table: 'excel-pro.html#open' };
 
 test('หน้าเลือกแอป: ครบทุกหน้าของหมวดงาน ไอคอนโหลดได้ ไม่โหลดตัวแอปก่อนกด', async ({ page }) => {
   const errors = await prepare(page);
@@ -125,6 +125,17 @@ test('ทำต่อ → งานที่ยังไม่บันทึก
   await expect.poll(entities(page), { timeout: 30000 }).toBe(5);
 });
 
+test('ทำต่อ → Verbo บนมือถือ: เปิดไฟล์ที่เลือก ไม่ขึ้นรายการล่าสุดทับ', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await seed(page, [rec('wordcraft', 'บันทึก.txt', 1, 'สวัสดี Tanot')]);
+  await page.goto('/apps.html');
+  await page.locator('#contList .list-row').first().click();
+  await expect.poll(() => page.evaluate(() => window.__craftApp && window.__craftApp.isReady()), { timeout: 60000 }).toBe(true);
+  await expect.poll(() => page.evaluate(() => window.__craftApp.command('document.text').then((r) => JSON.stringify(r)).catch(() => '')), { timeout: 20000 }).toContain('สวัสดี Tanot');
+  await expect(page.locator('#craRecent')).toBeHidden();
+});
+
 test('ทำต่อ → Table บนมือถือ: เปิดไฟล์ที่เลือก', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -139,7 +150,7 @@ test('ทำต่อ → Table บนมือถือ: เปิดไฟล�
 });
 
 /* ── จอโหลด (craft-load.js) ── */
-for (const [name, file, icon] of [['Plano', 'cad-pro.html', 'plano'], ['Table', 'excel-pro.html', 'excel']]) {
+for (const [name, file, icon] of [['Verbo', 'word-pro.html', 'verbo'], ['Pagino', 'pdf-pro.html', 'pagino'], ['Plano', 'cad-pro.html', 'plano'], ['Table', 'excel-pro.html', 'excel']]) {
   test(`จอโหลด: แตะ ${name} บนมือถือ = โหลดทันที ไอคอนขยับตามจำนวนที่โหลด พร้อมแล้วหายไป`, async ({ page }) => {
     const errors = await prepare(page);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -157,6 +168,8 @@ for (const [name, file, icon] of [['Plano', 'cad-pro.html', 'plano'], ['Table', 
     await page.evaluate(() => document.getElementById('craLoadMeter').setAttribute('aria-valuenow', '50'));
     await expect.poll(() => page.evaluate(() => parseFloat(document.querySelector('.crl .meter i').style.width))).toBeCloseTo(50, 0);
     if (icon === 'excel') expect(await page.locator('.crl .pop.on').count()).toBe(4);
+    else if (icon === 'verbo') expect(await page.locator('.crl clipPath rect').evaluateAll((r) => r.map((e) => Math.round(e.getAttribute('width') / 60)))).toEqual([10, 3, 0]); // บรรทัดแรกครบ บรรทัดสองราว 1/4
+    else if (icon === 'pagino') expect(Number(await page.locator('.crl .dr').evaluate((e) => e.style.strokeDashoffset))).toBeCloseTo(1 - 0.5 / 0.86, 1);
     else expect(Number(await page.locator('.crl .dr').evaluate((e) => e.style.strokeDashoffset))).toBeCloseTo(0.5, 1);
     go();
     await expect.poll(() => page.evaluate(() => window.__craftApp.isReady()), { timeout: 60000 }).toBe(true);

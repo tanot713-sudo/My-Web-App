@@ -1,6 +1,6 @@
 # แผน UI/UX: เลือกแอป → โหลด → ใช้งาน
 
-สถานะ 2026-12-23: จอ 1 ทำแล้ว (รวม "ทำต่อ") · จอ 2 ทำแล้วใน Plano กับ Table (`craft-load.js`, ไม่แตะ `craft-app.js`) · Verbo/Pagino รอรวม branch `claude/verbo-pagino-2ec13d` (ยังไม่อยู่บน GitHub) · จอ 3 ยังไม่ทำ
+สถานะ 2026-12-23: จอ 1 และจอ 2 ทำแล้วทั้ง 4 แอป (`craft-load.js`, ไม่แตะ `craft-app.js`) · จอ 3 ยังไม่ทำ รอรวม branch `claude/verbo-pagino-2ec13d` (ยังไม่อยู่บน GitHub)
 
 ## ที่เห็นจากหน้าจริง (iPhone 390, iPad 768, คอม 1100)
 
@@ -18,7 +18,7 @@
 - ไม่มีหัวหน้าและลิงก์ "งาน" (เจ้าของสั่ง) · h1 เป็น `.sr-only`
 - "ทำต่อ" ใต้ไอคอน: ไม่เกิน 4 แถวจากทุกแอป งานที่ยังไม่บันทึกมาก่อน แล้วตามด้วยไฟล์ล่าสุด · ไม่มีไฟล์ = ไม่แสดง
   - แตะแล้วแอปโหลดและเปิดไฟล์นั้นเลย (`craft-continue.js`) · มีงานค้างอยู่ = กล่องกู้งานถามก่อน
-  - ใช้ได้แล้ว: Plano, Excel · Verbo ยังขึ้นรายการล่าสุดให้กดอีกครั้ง: หลังรวม branch เพิ่ม `<script src="craft-continue.js" defer></script>` ท้าย `word-pro.html`
+  - ใช้ได้แล้ว: Verbo, Plano, Table
   - Pagino ยังไม่เก็บไฟล์ล่าสุด (`recent` ใน `pdf-pro.js`) จึงยังไม่มีแถว
 - ไม่ใส่ขอบนูน แสงวาว หรือเงาสีที่ไอคอน (เจ้าของ: ดูเหมือน Windows Vista) · แตะแล้วพื้นช่องเปลี่ยนสีและไอคอนย่อเล็กน้อย
 - แอปใหม่ (Lamino, Solido) เพิ่มเป็นช่องเมื่อใช้ได้จริงเท่านั้น
@@ -33,7 +33,7 @@
          6.2 / 15 MB
 ```
 
-- เปิดใช้ในหน้าใหม่ (Verbo, Pagino): `<link rel="expect" href="#craPage" blocking="render">` ใน `<head>` + `<script src="craft-load.js" data-icon="verbo" data-name="Verbo"></script>` ตัวแรกใน `<body>` + `<main id="craPage">` + `craft-continue.js defer` ท้ายหน้า แล้วเติม `#open` ที่ลิงก์ใน `apps.html` · ภาพขยับของทั้ง 4 แอปอยู่ในไฟล์แล้ว
+- ส่วนที่หน้าแอปต้องมี: `<link rel="expect" href="#craPage" blocking="render">` ใน `<head>` + `<script src="craft-load.js" data-icon="verbo" data-name="Verbo"></script>` ตัวแรกใน `<body>` + `<main id="craPage">` + `craft-continue.js defer` ท้ายหน้า แล้วเติม `#open` ที่ลิงก์ใน `apps.html` · ภาพขยับของทั้ง 4 แอปอยู่ในไฟล์แล้ว
 - เข้าหน้าแอปเองบนมือถือ (จากเมนู ไม่ผ่านหน้าเลือกแอป) ยังถามก่อนดาวน์โหลดตามเดิม
 - เริ่มโหลดทันที ไม่มีปุ่ม · อยู่กลางจอตำแหน่งเดียวกันทุกแอป ไม่มีกล่อง
 - ไอคอนเลื่อนและขยายต่อเนื่องจากช่องที่กดในจอ 1 มากลางจอ (View Transitions ข้ามหน้า) · เครื่องที่ไม่รองรับ = เปลี่ยนหน้าตามปกติ
@@ -66,6 +66,6 @@
 ## ลำดับทำ
 
 1. รวม branch Verbo/Pagino แล้วรันเทสต์ Word/PDF/Excel/CAD
-2. ใส่จอ 2 ใน `word-pro.html`, `pdf-pro.html`
+2. ✅ จอ 2 ทั้ง 4 แอป
 3. จอ 3 ทีละแอป เริ่มจาก Plano (ตก 2 แถวบน iPhone)
 4. เจ้าของลองบน iPhone/iPad จริง: ครั้งแรก, ครั้งที่สอง, เน็ตหลุดกลางทาง
