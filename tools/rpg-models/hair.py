@@ -186,7 +186,7 @@ def nape_at(a, z, off):
     return k * math.sin(a), 0.02 + k * math.cos(a), z
 
 
-def temple(rnd, n=8500, m=26, locks=22, ahead=0.0024):
+def temple(rnd, n=11000, m=26, locks=30, ahead=0.0024):
     """ผมขมับชาย: ขึ้นจากไรผม เสยเป็นช่อโค้งไปข้างหลังเหนือใบหู แล้วลอดใต้ผ้าคาด (ฝั่ง +x)"""
     line = np.array(((-0.0495, 0.068), (-0.0465, 0.058), (-0.0435, 0.049), (-0.0378, 0.036), (-0.031, 0.022), (-0.0245, 0.009), (-0.0155, -0.006)))
     k = np.linspace(0, 1, len(line))
@@ -200,20 +200,20 @@ def temple(rnd, n=8500, m=26, locks=22, ahead=0.0024):
     t = np.linspace(0, 1, m)[None]
     pull = np.clip(s[:, None] - v[:, None] / locks * 0.24 * np.sin(np.pi * np.clip(t * 1.15, 0, 1)), 0, 1)  # เส้นในช่อรวบเข้าหากลางช่อ
     y0, z0 = np.interp(pull, k, line[:, 0]), np.interp(pull, k, line[:, 1])
-    y0 = y0 + np.abs(rnd.normal(0, 0.0035, (n, 1))) - ahead + 0.0028 * bend[:, None] * (1 - under[:, None])
+    y0 = y0 + np.abs(rnd.normal(0, 0.0035, (n, 1))) - ahead + 0.0016 * bend[:, None] * (1 - under[:, None])
     y3 = y0 + 0.074 + 0.005 * bend[:, None]
     z3 = B.band_mid(y3) - 0.006
-    y1, z1, y2, z2 = y0 + 0.026, z0 - 0.007 + 0.0025 * bend[:, None], y0 + 0.056, z0 + 0.22 * (z3 - z0)
+    y1, z1, y2, z2 = y0 + 0.026, z0 - 0.0115 + 0.0016 * bend[:, None], y0 + 0.056, z0 + 0.22 * (z3 - z0)
     q = 1 - t
     y = q**3 * y0 + 3 * q**2 * t * y1 + 3 * q * t**2 * y2 + t**3 * y3
     z = q**3 * z0 + 3 * q**2 * t * z1 + 3 * q * t**2 * z2 + t**3 * z3
     ear = np.clip(1 - ((y - 0.0225) / 0.0205) ** 2, 0, None)
-    z = np.maximum(z, np.where(ear > 0, -0.0065 + 0.0345 * np.sqrt(ear) + 0.004 * (1 - s[:, None]), -1))
+    z = np.maximum(z, np.where(ear > 0, -0.0065 + 0.0328 * np.sqrt(ear) + 0.004 * (1 - s[:, None]), -1))
     for _ in range(5):
         z[:, 1:-1] = (z[:, :-2] + 2 * z[:, 1:-1] + z[:, 2:]) / 4
     z = np.minimum(z, B.band_mid(y) - 0.004)
     skin, cap = on_side(B.skull, y, z), on_side(cap_at, y, z)
-    lift = (0.0008 + 0.0072 * puff[:, None] * (1 - v[:, None] ** 2)) * np.sin(np.pi * np.clip(t * 0.98 + 0.02, 0, 1)) ** 0.8 * rnd.uniform(0.2, 1, (n, 1)) ** 0.5
+    lift = (0.0008 + 0.0036 * puff[:, None] * (1 - v[:, None] ** 2)) * np.sin(np.pi * np.clip(t * 0.98 + 0.02, 0, 1)) ** 0.8 * rnd.uniform(0.2, 1, (n, 1)) ** 0.5
     lift = np.where(under[:, None], 0.25 * lift, lift)
     x = skin + np.maximum(cap - skin, 0) * smooth(0.02, 0.5, t) + 0.0003 + lift * clear_band(np.stack((skin, y, z), -1), 0.95)
     return np.stack((x, y, z), -1)
@@ -284,33 +284,35 @@ def face_hair():
 
 def brow_hair(rnd):
     """ขนคิ้ว: หัวคิ้วตั้งขึ้น แล้วค่อยๆ เอนไปทางหางคิ้ว ขนบนล่างลู่เข้าหากัน"""
-    n, m = B.mf(1700, 460), B.mf(8, 6)
+    n, m = B.mf(5200, 460), B.mf(8, 6)
     pts, rad = B.S.curve(*B.brow_line())
     pts, k = np.array(pts), np.linspace(0, 1, len(pts))
-    s, v = rnd.uniform(0, 0.97, n), rnd.uniform(-1, 1, n)
+    s, v = rnd.uniform(0, B.mf(0.93, 0.97), n), rnd.uniform(-1, 1, n)
+    if B.SEX == "m":  # กลางคิ้วหนาแน่น ขอบบางลงเป็นขน
+        v = np.clip(rnd.normal(0, 0.55, n), -1.12, 1.12)
     x, z, r = (np.interp(s, k, c) for c in (pts[:, 0], pts[:, 2], rad))
     dx, dz = (np.interp(s, k, np.gradient(c)) for c in (pts[:, 0], pts[:, 2]))
-    turn = np.arctan2(dz, dx) + 0.8 * np.clip(1 - s * 4, 0, 1) + 0.2 * (1 - s) - 0.32 * v + rnd.normal(0, B.mf(0.022, 0.04), n)
+    turn = np.arctan2(dz, dx) + 0.8 * np.clip(1 - s * 4, 0, 1) + 0.2 * (1 - s) - 0.32 * v + rnd.normal(0, B.mf(0.06, 0.04), n)
     t = np.linspace(0, 1, m)[None]
-    long = (B.mf(0.0086, 0.0064) * (1 - 0.35 * s) * rnd.uniform(0.75, 1.1, n))[:, None] * (t - 0.45)  # กลางเส้นอยู่ที่จุดสุ่ม ปลายจึงไม่ล้นรูปคิ้ว
-    z = z + v * r * B.mf(0.7, 0.8)
+    long = (B.mf(0.0094, 0.0064) * (1 - 0.35 * s) * rnd.uniform(B.mf(0.5, 0.75), B.mf(1.2, 1.1), n))[:, None] * (t - B.mf(0.38, 0.45))  # กลางเส้นอยู่ที่จุดสุ่ม ปลายจึงไม่ล้นรูปคิ้ว
+    z = z + v * r * B.mf(0.82, 0.8)
     q = on_brow(x[:, None] + long * np.cos(turn)[:, None], z[:, None] + long * np.sin(turn)[:, None])
-    q[..., 1] -= B.mf(0.0005, 0.0004) + B.mf(0.0006, 0.0007) * np.sin(np.pi * t)
-    return q, B.mf(0.00013, 0.00021)
+    q[..., 1] -= B.mf(0.0003, 0.0004) + B.mf(0.0008, 0.0007) * np.sin(np.pi * t)
+    return q, B.mf(0.00012, 0.00021)
 
 
 def lashes(rnd):
-    n, m = B.mf(40, 90), 8
+    n, m = B.mf(120, 90), 8
     c, sn, wide, *_, dx, dz = B.lid()
     out = []
-    for up, count, size in ((1, n, B.mf(0.0016, 0.0044)), (-1, n * 2 // 3, 0.0017))[: B.mf(1, 2)]:
-        u = np.linspace(-0.15 if up > 0 else -0.2, 1.0 if up > 0 else 0.9, count) + rnd.normal(0, 0.015, count)
+    for up, count, size in ((1, n, B.mf(0.0021, 0.0044)), (-1, n * 2 // 3, 0.0017))[: B.mf(1, 2)]:
+        u = np.linspace(B.mf(-0.6, -0.15) if up > 0 else -0.2, 1.0 if up > 0 else 0.9, count) + rnd.normal(0, 0.015, count)
         top, low = B.lid_edge(u, np.clip(np.abs(u), 0, 1))
         v = top if up > 0 else -low
         a, w = u * wide, B.eye_at()[0]
         root = on_brow(w + dx + a * c - v * sn, dz + a * sn + v * c)
         t = np.linspace(0, 1, m)[None]
         long = (size * (0.6 + 0.4 * smooth(-0.6, 0.8, u)) * rnd.uniform(0.85, 1.1, count))[:, None]
-        q = root[:, None] + np.stack((long * t * (0.1 + 0.75 * np.clip(u, -0.4, 1))[:, None], -long * (t - 0.25 * t**2) * 0.85, up * long * (0.05 * t + 0.62 * t**2)), -1)
-        out.append((q, 0.00022))
+        q = root[:, None] + np.stack((long * t * (0.1 + 0.75 * np.clip(u, -0.4, 1))[:, None], -long * (t - 0.25 * t**2) * 0.85, up * long * (0.05 * t + B.mf(0.4, 0.62) * t**2)), -1)
+        out.append((q, B.mf(0.00011, 0.00022)))
     return out

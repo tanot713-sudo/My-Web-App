@@ -296,7 +296,7 @@ def rgb(h):
     return (*[v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c], 1.0)
 
 
-def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0, tint=False, gloss=0.5):
+def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0, tint=False, gloss=0.5, crease=0.0):
     """a, b = (สี, ความหยาบ, ความเป็นโลหะ) · b ใช้ตรง attribute "mask" · grain = ผิวไม่เรียบเล็กๆ · dirt = คราบในร่อง"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -332,7 +332,22 @@ def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, she
         if grain:
             bump = new("ShaderNodeBump")
             bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = grain, 0.004
-            wire(no.outputs[0], bump.inputs["Height"])
+            high = no.outputs[0]
+            if crease:  # ริ้วผิวละเอียดเป็นตาข่าย
+                cell = new("ShaderNodeTexVoronoi")
+                cell.feature = "DISTANCE_TO_EDGE"
+                cell.inputs["Scale"].default_value = 620
+                warp = new("ShaderNodeMapping")
+                warp.inputs["Scale"].default_value, warp.inputs["Rotation"].default_value = (0.7, 1, 1.5), (0.3, 0.5, 0.2)
+                wire(tex.outputs["Object"], warp.inputs["Vector"])
+                wire(warp.outputs[0], cell.inputs["Vector"])
+                add = new("ShaderNodeMath")
+                add.operation = "MULTIPLY_ADD"
+                add.inputs[1].default_value = crease
+                wire(cell.outputs[0], add.inputs[0])
+                wire(high, add.inputs[2])
+                high = add.outputs[0]
+            wire(high, bump.inputs["Height"])
             wire(bump.outputs[0], bs.inputs["Normal"])
     if dirt:
         bend = new("ShaderNodeAttribute")

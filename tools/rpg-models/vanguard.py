@@ -759,13 +759,13 @@ def under(P):
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
-    S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.14, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=0.25, gloss=0.4)
-    S.material("face", (tone, B.mf(0.5, 0.56), 0.0), tint=True, sss=B.mf(0.14, 0.18), grain=B.mf(0.17, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=0.4)
-    S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=0.12)
-    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.38, 0.45), 0.0), gloss=B.mf(0.36, 0.5))
+    S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
+    S.material("face", (tone, B.mf(0.47, 0.56), 0.0), tint=True, sss=B.mf(0.09, 0.18), grain=B.mf(0.14, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
+    S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.12))
+    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.5, 0.45), 0.0), gloss=B.mf(0.26, 0.5))
     if B.SEX == "m":  # สีผมต่างกันนิดๆ ทีละเส้น จึงเห็นเป็นเส้น ไม่เป็นแผ่นดำ
-        S.material("brow_hair", ("#1b120d", 0.55, 0.0), gloss=0.24)
-        for name, dark, light in (("strand", "#0c0a09", "#37312b"), ("brow_hair", "#0d0a08", "#3a2d24")):
+        S.material("brow_hair", ("#1b120d", 0.5, 0.0), gloss=0.3)
+        for name, dark, light in (("strand", "#0f0f12", "#4a453e"), ("brow_hair", "#090807", "#4a3e36")):
             nt = S.MATS[name].node_tree
             geo, ramp = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeValToRGB")
             ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = S.rgb(dark), S.rgb(light)
@@ -823,13 +823,24 @@ def build(coarse, only):
     sx = (-c.x - 0.07, -c.x + 0.07)
 
     wear("body")
-    add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, 1.64), 0.003 * f, "skin", B.skin_weights, ratio=0.4)
+    add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "skin", B.skin_weights, ratio=0.4)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
     add("face", B.head, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
-    add("lips", B.lips_patch, *high((-0.044, -0.125, 1.572), (0.044, -0.05, 1.622)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1)
+    if B.SEX == "m":
+        add("lids", B.lids_patch, *high((-0.076, -0.12, 1.66), (0.076, -0.02, 1.722)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1)
+    add(
+        "lips",
+        B.lips_patch,
+        *high((B.mf(-0.048, -0.044), -0.125, B.mf(1.564, 1.572)), (B.mf(0.048, 0.044), B.mf(-0.03, -0.05), B.mf(1.64, 1.622))),
+        0.0004 * f,
+        "face",
+        "head",
+        paint=B.face_paint,
+        smooth=1,
+    )
     strands("face_hair", H.face_hair, B.mf("brow_hair", "brow"))
 
     wear("hair")
