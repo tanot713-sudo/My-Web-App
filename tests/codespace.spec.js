@@ -758,10 +758,10 @@ test('ภารกิจเว็บ: เฉลยทุกด่านได้
     await page.click('#cs-run'); await expect(page.locator('#cs-err'), lv.id).toBeVisible();
     await run(page, lv.solution);
     await expect(page.locator('.cs-win .st.on'), lv.id).toHaveCount(3);
-    await page.click('#cs-next');
+    await page.click('#cs-next'); if (lv.id === 'h1-7') await page.click('#cs-go'); // จบตอนแรกกลับฐาน
   }
-  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(21);
-  expect(Object.keys(await saved(page)).length).toBe(7);
+  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(45); await expect(page.locator('.cs-planet')).toHaveCount(2);
+  expect(Object.keys(await saved(page)).length).toBe(15);
   expect(real(errors)).toEqual([]);
 });
 
@@ -776,6 +776,13 @@ test('ภารกิจเว็บ: ชิ้นส่วนโผล่ทั
   await run(page, '.dome { background: orange; width: 58.82%; }'); // 200px พอดีเฉพาะจอนี้
   await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-4'].stars).toBe(5);
   await next('h1-6'); await run(page, '.field {\n  display: flex;\n  justify-content: space-between;\n}'); await expect(msg).toContainText('ยังไม่อยู่ในเส้นประ');
+});
+
+test('จอของยาน: บอกสิ่งที่ขาด · เปลี่ยนกฎจอกว้างไม่ได้ดาวที่ 2 · รูปแมวขึ้นโดยไม่ต่อเน็ต', async ({ page }) => {
+  await open(page, 'h2-1', webTo(14)); const msg = page.locator('#cs-msg');
+  for (const [id, src, has] of [['h2-1', '<h1>a</h1><a>Map</a>', 'href="map.html"'], ['h2-2', '<h1>a</h1><img src="cat.png">', 'alt='], ['h2-3', '<label for="a">N</label><input id="b"><button>S</button>', 'คำเดียวกัน'], ['h2-4', '<h1>Log</h1><header></header><main><p>a</p></main><footer><p>b</p></footer>', 'ต้องอยู่ข้างใน <header>'], ['h2-5', '.card { padding: 16px; border: 2px solid red; margin-bottom: 20px; }', 'border-top-color'], ['h2-6', '.title { font-size: 32px; color: orange; }', 'text-align'], ['h2-7', '.badge { position: absolute; top: 8px; right: 8px; }', '.badge'], ['h2-8', '@media (max-width: 360px) {\n  .list {\n    gap: 1px;\n  }\n', 'ปีกกา']]) { await page.evaluate((h) => { location.hash = h; }, id); await expect(page.locator('.cw-mine')).toBeVisible(); await run(page, src); await expect(msg, id).toContainText(has); }
+  await run(page, '.list { display: grid; gap: 10px; grid-template-columns: 1fr; }'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2); await expect(page.locator('.cs-win')).toContainText('จอกว้างยังเหมือนเดิม');
+  await page.evaluate(() => { location.hash = 'h2-2'; }); await page.fill('#cs-code', W.level('h2-2').solution); await expect.poll(() => part(page, 'img').evaluate((e) => getComputedStyle(e).content.slice(0, 9))).toBe('url("data');
 });
 
 test('ภารกิจเว็บ: โค้ดผู้เล่นรันสคริปต์ไม่ได้ โหลดของจากเน็ตไม่ได้ และแตะหน้าเว็บหลักไม่ได้', async ({ page }) => {
