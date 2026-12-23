@@ -8,10 +8,9 @@ on:
   schedule:
     - cron: '17 19 * * *' # 02:17 เวลาไทย — ชุดเต็มบน main
 
+# สิทธิ์เผยแพร่ Pages ให้เฉพาะ job deploy — job อื่นอ่านโค้ดได้อย่างเดียว
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # คิวแยกต่อ PR (push ใหม่ใน PR เดียวกันยกเลิกรอบเก่าของ PR นั้น) และต่อ ref สำหรับ push/workflow_dispatch
 # — เดิมทุก run อยู่คิว `pages` เดียว คิวรอได้ตัวเดียว run ใหม่จึงยกเลิก run ของ PR อื่น/deploy ที่รออยู่
@@ -265,6 +264,10 @@ jobs:
   deploy:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: [check, guards]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     concurrency:
       group: pages
       cancel-in-progress: false
