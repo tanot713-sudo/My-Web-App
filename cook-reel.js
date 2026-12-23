@@ -27,7 +27,12 @@
       { v: 'deepfry', s: 5.4, th: ['ทอดจมน้ำมัน', 'น้ำมันท่วมชิ้น สุกเหลืองรอบด้าน'], en: ['Deep-fry', 'Fully covered in oil, golden all round'] },
       { v: 'heat3', s: 5.4, th: ['น้ำร้อน 3 ระดับ', 'เดือดจัด เคี่ยว และลวกไข่ ใช้ไฟไม่เท่ากัน'], en: ['Three water heats', 'Boil, simmer and poach'], tag: [[27, 20, ['ต้ม 100°C', 'Boil 100°C']], [73, 20, ['เคี่ยว 85–96°C', 'Simmer 85–96°C']], [50, 88, ['โพช 60–82°C', 'Poach 60–82°C']]] },
       { v: 'steaming', s: 5.4, th: ['นึ่ง', 'ไอน้ำทำให้สุก อาหารไม่โดนน้ำ'], en: ['Steam', 'Cooked by steam, never touching the water'] },
-      { v: 'braise', s: 6.8, th: ['จี่แล้วตุ๋น', 'ทำผิวให้เกรียมก่อน แล้วเคี่ยวไฟอ่อนจนเปื่อย'], en: ['Sear, then braise', 'Brown first, then cook low until tender'] }]
+      { v: 'braise', s: 6.8, th: ['จี่แล้วตุ๋น', 'ทำผิวให้เกรียมก่อน แล้วเคี่ยวไฟอ่อนจนเปื่อย'], en: ['Sear, then braise', 'Brown first, then cook low until tender'] }],
+    'kitchen-basics::4': [
+      { v: 'danger', s: 5.8, th: ['โซนอันตราย 4–60°C', 'เชื้อโตเร็วสุด วางไว้ไม่เกิน 2 ชั่วโมง'], en: ['Danger zone 4–60°C', 'Bacteria grow fastest, 2 hours at most'] },
+      { v: 'cores', s: 5.4, th: ['วัดกลางชิ้น', 'เนื้อชิ้นพักต่ออย่างน้อย 3 นาทีก่อนตัด'], en: ['Check the centre', 'Rest whole cuts at least 3 minutes'], tag: [[20, 73, ['สัตว์ปีก 74°C', 'Poultry 74°C']], [50, 83, ['เนื้อบด 71°C', 'Ground 71°C']], [77, 73, ['เนื้อชิ้น 63°C', 'Whole cuts 63°C']]] },
+      { v: 'cross', s: 5.4, th: ['แยกเขียง', 'เนื้อดิบเขียงหนึ่ง ผักกินสดอีกเขียง ล้างมือทุกครั้ง'], en: ['Separate boards', 'Raw meat on one, fresh food on another, wash hands'] },
+      { v: 'oilfire', s: 6.2, th: ['น้ำมันลุก ปิดฝา', 'ปิดฝาตัดอากาศ ห้ามสาดน้ำเด็ดขาด'], en: ['Oil fire: lid on', 'Cut off the air, never use water'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
