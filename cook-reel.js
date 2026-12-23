@@ -32,7 +32,11 @@
       { v: 'danger', s: 5.8, th: ['โซนอันตราย 4–60°C', 'เชื้อโตเร็วสุด วางไว้ไม่เกิน 2 ชั่วโมง'], en: ['Danger zone 4–60°C', 'Bacteria grow fastest, 2 hours at most'] },
       { v: 'cores', s: 5.4, th: ['วัดกลางชิ้น', 'เนื้อชิ้นพักต่ออย่างน้อย 3 นาทีก่อนตัด'], en: ['Check the centre', 'Rest whole cuts at least 3 minutes'], tag: [[20, 73, ['สัตว์ปีก 74°C', 'Poultry 74°C']], [50, 83, ['เนื้อบด 71°C', 'Ground 71°C']], [77, 73, ['เนื้อชิ้น 63°C', 'Whole cuts 63°C']]] },
       { v: 'cross', s: 5.4, th: ['แยกเขียง', 'เนื้อดิบเขียงหนึ่ง ผักกินสดอีกเขียง ล้างมือทุกครั้ง'], en: ['Separate boards', 'Raw meat on one, fresh food on another, wash hands'] },
-      { v: 'oilfire', s: 6.2, th: ['น้ำมันลุก ปิดฝา', 'ปิดฝาตัดอากาศ ห้ามสาดน้ำเด็ดขาด'], en: ['Oil fire: lid on', 'Cut off the air, never use water'] }]
+      { v: 'oilfire', s: 6.2, th: ['น้ำมันลุก ปิดฝา', 'ปิดฝาตัดอากาศ ห้ามสาดน้ำเด็ดขาด'], en: ['Oil fire: lid on', 'Cut off the air, never use water'] }],
+    'kitchen-basics::5': [
+      { v: 'knives3', s: 5.4, th: ['มีด 3 เล่ม', 'มีครบสามเล่มก็ทำได้เกือบทุกงาน'], en: ['Three knives', 'These three cover almost every job'], tag: [[50, 20, ['มีดเชฟ', 'Chef\'s']], [50, 57, ['มีดปอก', 'Paring']], [50, 79, ['มีดหยัก', 'Bread']]] },
+      { v: 'pots4', s: 5.6, th: ['หม้อกับกระทะ', 'เลือกตามปริมาณและความติดกระทะ'], en: ['Pots and pans', 'Pick by volume and how much food sticks'], tag: [[33, 16, ['หม้อด้าม: ซอส', 'Saucepan']], [74, 12, ['หม้อใหญ่: ซุป', 'Stockpot']], [30, 90, ['กระทะก้นแบน', 'Sauté pan']], [76, 90, ['กันติด: ไข่', 'Non-stick']]] },
+      { v: 'tools4', s: 5.6, th: ['ของที่ควรมี', 'วัดได้ ตวงได้ คีบได้ ไม่ต้องกะด้วยตา'], en: ['Handy tools', 'Measure and grip instead of guessing'], tag: [[30, 21, ['เขียงแยกสี', 'Colour boards']], [63, 30, ['เทอร์โมมิเตอร์', 'Thermometer']], [33, 85, ['ถ้วยตวง', 'Measuring cups']], [75, 89, ['คีม', 'Tongs']]] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
