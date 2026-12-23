@@ -4,18 +4,17 @@ const { prepare } = require('./helpers');
 
 const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html', Excel: 'excel-pro.html' };
 
-test('หน้าเลือกแอป: 4 แอป ไอคอนโหลดได้ ไม่โหลดตัวแอปก่อนกด', async ({ page }) => {
+test('หน้าเลือกแอป: ครบทุกหน้าของหมวดงาน ไอคอนโหลดได้ ไม่โหลดตัวแอปก่อนกด', async ({ page }) => {
   const errors = await prepare(page);
   const craft = [];
   page.on('request', (r) => { if (/vendor\/craft\/|\.wasm/.test(r.url())) craft.push(r.url()); });
   await page.goto('/apps.html', { waitUntil: 'networkidle' });
-  const got = await page.locator('#appMain a').evaluateAll((as) => as.map((a) => [a.querySelector('.tile-title').textContent, a.getAttribute('href'), a.querySelector('img').naturalWidth > 0]));
-  expect(got).toEqual(Object.entries(APPS).map(([n, h]) => [n, h, true]));
-  // เครื่องมืออื่นของหมวดงาน: ครบทุกหน้าในเมนู (เพิ่มหน้าใน MENU แล้วลืมไอคอน = ล้มตรงนี้)
-  const tools = await page.locator('#appTools a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.querySelector('img').naturalWidth > 0]));
+  const got = await page.locator('#appGrid a').evaluateAll((as) => as.map((a) => [a.querySelector('.tile-title').textContent, a.getAttribute('href'), a.querySelector('img').naturalWidth > 0]));
+  expect(got.slice(0, 4)).toEqual(Object.entries(APPS).map(([n, h]) => [n, h, true]));
+  expect(got.every((t) => t[2])).toBe(true);
+  // ครบทุกหน้าของหมวดงานในเมนู (เพิ่มหน้าใน MENU แล้วลืมไอคอน = ล้มตรงนี้)
   const menu = await page.evaluate(() => { const out = []; const walk = (n) => (n.children || []).forEach((c) => { if (c.href) out.push(c.href); else walk(c); }); walk(window.OME_MENU.find((n) => n.key === 'work')); return out; });
-  expect(tools.every((t) => t[1])).toBe(true);
-  expect([...tools.map((t) => t[0]), ...Object.values(APPS), 'apps.html'].sort()).toEqual(menu.sort());
+  expect([...got.map((t) => t[1]), 'apps.html'].sort()).toEqual(menu.sort());
   expect(craft).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -23,7 +22,7 @@ test('หน้าเลือกแอป: 4 แอป ไอคอนโหล
 test('หน้าเลือกแอป: กดแล้วเข้าหน้าแอป', async ({ page }) => {
   await prepare(page);
   await page.goto('/apps.html');
-  await page.locator('#appMain').getByRole('link', { name: /Plano/ }).click();
+  await page.locator('#appGrid').getByRole('link', { name: /Plano/ }).click();
   await expect(page).toHaveURL(/cad-pro\.html/);
 });
 
@@ -32,7 +31,7 @@ test('หน้าเลือกแอป: ภาษาอังกฤษ', asy
   await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
   await page.goto('/apps.html');
   await expect(page.locator('h1')).toHaveText('Apps');
-  await expect(page.locator('#appMain')).toContainText('Sheets');
+  await expect(page.locator('#appGrid')).toContainText('Compare');
   await expect(page).toHaveTitle('Apps | Tanot');
 });
 
