@@ -100,4 +100,5 @@ body.game.space{
   --sp-tile:#a98bc4; --sp-tile-hi:#c4aada; --sp-tile-lo:#6d4c86;
   --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
   --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
+  --sp-dawn:#f47c7c; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
 }

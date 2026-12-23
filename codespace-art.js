@@ -1,4 +1,4 @@
-/* codespace-art.js — ภาพของเกม codespace.html เป็น SVG ล้วน (สีมาจากคลาส .f-* / .s-* ในหน้า ห้ามใส่สีตรงๆ)
+/* codespace-art.js — ภาพสำรองของ codespace.html เมื่อเปิด 3D (codespace-3d.js) ไม่ได้ เป็น SVG ล้วน (สีมาจากคลาส .f-* / .s-* ในหน้า ห้ามใส่สีตรงๆ)
    base(passed[]) = ฐานหน้าแรก ชิ้นที่ i ติดไฟเมื่อผ่านด่าน i · map(m) = แผนที่ด่าน ช่องละ 64 */
 (function (root) {
   'use strict';
@@ -83,5 +83,27 @@
       s + planet + hills + part(0, lampPost) + part(3, tower) + part(2, dome(570, 82, [[-44, 40, 24, 24], [-10, 40, 24, 24], [24, 40, 24, 24]])) + part(4, dome(780, 58, [[-26, 34, 20, 20], [6, 34, 20, 20]])) +
       part(5, tube) + part(1, solar) + part(6, core) + ship + botG + '</svg>';
   }
-  root.CodeSpaceArt = { U: U, map: map, base: base, bot: bot, crystal: crystal };
+  /* ฉาก SVG: ใช้เมื่อเครื่องเปิด 3D ไม่ได้ · หน้าตาเดียวกับ create() ใน codespace-3d.js (mount/map/step/win/base) */
+  function svgStage() {
+    var box = null, spin = 0, $ = function (id) { return document.getElementById(id); };
+    function set(html) { var old = box.querySelector(':scope > svg'); if (old) old.remove(); box.insertAdjacentHTML('afterbegin', html); }
+    function put(id, x, y) { $(id).style.transform = 'translate(' + (x * U + 32) + 'px,' + (y * U + 32) + 'px)'; }
+    function face() { $('cs-turn').style.transform = 'rotate(' + spin * 90 + 'deg)'; }
+    return {
+      kind: 'svg',
+      mount: function (host, draw) { box = host; draw(); },
+      map: function (m) { set(map(m)); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face(); },
+      base: function (passed) { set(base(passed)); },
+      step: function (s, ms) {
+        box.style.setProperty('--step', ms + 'ms');
+        if (s.op === 'go') { put('cs-bot', s.x, s.y); if (s.ore != null) box.querySelectorAll('.ore')[s.ore].classList.add('got'); }
+        else if (s.op === 'turn') { spin += s.by; face(); }
+        else if (s.op === 'read') box.querySelectorAll('.sig')[s.at].textContent = s.v;
+        else if (s.op === 'charge') $('cs-pad').classList.add('done');
+        else if (s.op === 'crash') { put('cs-boom', s.x, s.y); $('cs-boom').classList.add('on'); $('cs-bot').classList.add('hit'); }
+      },
+      win: function () { $('cs-pad').classList.add('done'); return Promise.resolve(); }
+    };
+  }
+  root.CodeSpaceArt = { svgStage: svgStage };
 })(window);

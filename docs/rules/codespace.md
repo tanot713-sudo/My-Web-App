@@ -1,11 +1,14 @@
-# เกมเขียนโค้ดกู้ยาน (`codespace.html`, ชื่อชั่วคราว "Homeward")
+# เกมเขียนโค้ดกู้ยาน (`codespace.html`, ชื่อ "Homeward" เจ้าของยืนยันแล้ว)
 
 เจ้าของสั่ง 2026-12-23: หน้าเขียนโค้ดต้องทำให้อยากเรียน → เกมปริศนา + สร้างฐาน ธีมอวกาศ เขียน JavaScript จริงสั่งหุ่น Bolt · แผน 5 ดาวอยู่ที่ ROADMAP แถว 48
 
 ## ไฟล์
 - `codespace-core.js` (UMD ไม่แตะ DOM) = ตาราง `LEVELS`, หุ่น `makeRobot`, นับคำสั่ง, ให้ดาว `judge` · ใช้ร่วมกันทั้งหน้า worker และเทสต์
 - `codespace-worker.js` = รันโค้ดผู้เรียน 1 แผนที่ต่อ 1 Worker (หมดเวลา 2 วิ = ปิด Worker) · โหลดโค้ดด้วย `importScripts(blob)` ไม่ใช่ `eval` เพื่อให้ได้เลขบรรทัดจริงทุกเบราว์เซอร์ · error ปล่อยไป `onerror` ของหน้า
-- `codespace-art.js` = ภาพ SVG ทั้งหมด ใช้คลาส `.f-*`/`.s-*` เท่านั้น (สีจาก `--game-*`/`--sp-*` ใน `game-theme.css` ใต้ `body.game.space`)
+- `codespace-3d.js` (ES module, Three.js ใน `vendor/three`) = ฉากหลัก: เกาะในด่าน, ฐาน, Bolt · เจ้าของเลือก 2026-12-23: "ของเล่นจิ๋ว" 3D, ในด่านโทนรุ่งเช้า, ฐานเริ่มกลางคืนแล้วสว่างตามจำนวนด่านที่ผ่าน (`NIGHT`→`DAWN`), หน้าตา Bolt ห้ามเปลี่ยนเอง
+  - วาดเฉพาะตอน `tweens` ไม่ว่าง ห้ามเพิ่มลูปวาดตลอดเวลา (แบตมือถือ) · ของที่ไม่ขยับต้องผ่าน `bake()` · `prefers-reduced-motion` = ข้ามแอนิเมชันทั้งหมด
+  - ฉากมีหน้าตา `mount/map/step/win/base` เหมือนกันสองตัว (3D กับ `svgStage()`) แก้ตัวหนึ่งต้องแก้อีกตัว
+- `codespace-art.js` = ภาพ SVG สำรองเมื่อเปิด WebGL2 ไม่ได้ ใช้คลาส `.f-*`/`.s-*` เท่านั้น (สีจาก `--game-*`/`--sp-*` ใน `game-theme.css` ใต้ `body.game.space`)
 - `codespace.js` = หน้าฐาน, หน้าในด่าน, เล่นภาพตาม `steps`, ข้อความผิดพลาด · เส้นทาง `#<id ด่าน>`
 
 ## กติกา
@@ -18,6 +21,6 @@
 1 แถวใน `LEVELS` (`id` ห้ามเปลี่ยนหลังขึ้นเว็บ — เป็นคีย์ในเซฟ) + ข้อความ `<id>`, `<id>b`, `<id>h1`, `<id>h2` ทั้ง th/en · `par` = จำนวนคำสั่งของ `solution` ที่ได้ 3 ดาว (เทสต์บังคับ) · ก่อนทำดาว 3 (ลูป) แก้ `countCommands` ให้ `for (;;)` นับเป็น 1 · ชื่อเกมอยู่ที่ `name` ใน `codespace.js`, `games.js`, `shell.js`, `<title>`
 
 ## storage
-`tanot:codespace:save` (sync map) · `tanot:codespace:drafts` (local)
+`tanot:codespace:save` (sync map) · `tanot:codespace:drafts` (local) · `tanot:codespace:mute` (local)
 
 ภาพปก: `node tools/codespace/render-cover.mjs <url>` · เทสต์: `tests/codespace.spec.js`

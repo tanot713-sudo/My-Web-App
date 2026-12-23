@@ -67,7 +67,7 @@ test('เล่นจริง: ผ่านด่านแรก ได้ 3 �
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
   await page.reload();
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
-  await expect(page.locator('.cs-base .lit')).toHaveCount(1);
+  await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-lit', '1');
   expect(errors).toEqual([]);
 });
 
@@ -132,8 +132,35 @@ test('ด่านที่ล็อก/ลิงก์มั่ว = หน้�
   await expect(page.locator('h1')).toHaveText('7. Light up the base');
   await page.click('#cs-run');
   await page.click('#cs-next');
-  await expect(page.locator('.cs-base .lit')).toHaveCount(7);
+  await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-lit', '7');
   await expect(page.locator('#cs-go')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('เครื่องเปิด WebGL ไม่ได้: ใช้ภาพ SVG แทนและเล่นจนชนะได้', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
+  const errors = await open(page, 'p1-7');
+  await expect(page.locator('.cs-scene > svg')).toHaveCount(1);
+  await run(page, C.level('p1-7').solution);
+  await page.click('#cs-next', { timeout: 15000 });
+  await expect(page.locator('.cs-base .lit')).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
+
+test('ฉาก 3D: หุ่นไปหยุดที่เป้า แร่หาย · อยู่เฉยๆ ไม่วาดต่อเนื่อง · ปิดเสียงแล้วจำค่า', async ({ page }) => {
+  const errors = await open(page, 'p1-1');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.cs-scene canvas')).toHaveAttribute('data-view', 'level');
+  const at = () => page.evaluate(() => { const p = window.CodeSpaceStage.parts.bolt.g.position; return [p.x, p.z]; });
+  expect(await at()).toEqual([-2, 0]);
+  await run(page, 'robot.move(4);');
+  await expect(page.locator('#cs-next')).toBeVisible({ timeout: 15000 });
+  const [x, z] = await at(); expect(x).toBeCloseTo(2, 3); expect(z).toBeCloseTo(0, 3);
+  await page.waitForTimeout(1200);
+  const drawn = await page.evaluate(async () => { const i = window.CodeSpaceStage.parts.R.info.render, a = i.frame; await new Promise((r) => setTimeout(r, 1500)); return i.frame - a; });
+  expect(drawn, 'กะพริบตาได้ช่วงสั้นๆ เท่านั้น').toBeLessThan(75);
+  await page.click('#cs-sound'); await page.reload();
+  await expect(page.locator('#cs-sound')).toHaveAttribute('aria-label', 'เปิดเสียง');
   expect(errors).toEqual([]);
 });
 
