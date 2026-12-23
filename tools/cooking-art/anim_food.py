@@ -131,7 +131,40 @@ def lf(s=1.,kind=0,seed=None): return leaf(RN.randrange(8) if seed is None else 
 def stalk(L=1.6,R=.13,c='#e3e8ae',c2='#9cc05a'): o=tb([(-L/2,0,0),(-L/2+.03,0,0),(-L*.2,0,.02),(L*.2,0,0),(L/2-.03,0,0),(L/2,0,0)],[R*.6,R*1.15,R*1.05,R*.92,R*.85,R*.5],c,rough=.35,scale=5); tb([(L*.12,0,0),(L/2-.02,0,0),(L/2+.02,0,0)],[R*.9,R*.9,R*.6],c2,par=o); o.rotation_euler=(0,0,U(0,6)); return o
 def coin(R=.42,h=.13,c='#f3e0b0',edge='#c98d66'): o=ob(lt(('coin',R,h),[(0,h),(R-.03,h),(R,h-.03)],40),c,rot=(U(-.2,.2),U(-.2,.2),U(0,6)),scale=6); ob(lt(('coine',R,h),[(R,h-.03),(R*1.02,h*.5),(R,.02),(0,0)],40),edge,par=o); return o
 def mush(s=.4): o=ob(lt('mush',[(0,1.),(.45,.92),(.8,.6),(.92,.2),(.8,-.1),(.45,-.18),(.4,-.5),(.45,-.85),(0,-.9)],48),'#cdb79a',rot=(U(1.,1.6),0,U(0,6)),sc=s,rough=.3,sss=.3,coat=.4); return o
+def tomcut():
+    """เนื้อมะเขือเทศผ่าขวาง: วาดเป็นภาพ (ผนังเนื้อ ช่องวุ้น เมล็ด แกนกลาง) + ภาพความสูงให้ช่องวุ้นบุ๋ม เมล็ดนูน"""
+    if 'tomcut' in C: return C['tomcut']
+    N=640; g=(np.arange(N)+.5)/N*2-1; X,Y=np.meshgrid(g,g); r=np.hypot(X,Y); p=np.arctan2(Y,X); K=5; W=tau/K; hx=lambda s:np.array([int(s[i:i+2],16)/255 for i in(1,3,5)]); ss=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1)); mixc=lambda A,B,k:A*(1-k[...,None])+B*k[...,None]
+    wob=.05*np.sin(p*3+1)+.03*np.sin(p*7); q=(p+wob+W/2)%W-W/2; i=np.floor((p+wob+W/2)/W)%K; a=.80+.015*np.sin(p*4+2); b=r*np.sin(np.clip(W/2-np.abs(q),0,1.5))-.055; e=.035; d=-e*np.log(np.exp(-(r-.27)/e)+np.exp(-(a-r)/e)+np.exp(-b/e))   # >0 = ในช่องวุ้น
+    st=.5+.5*np.sin(p*46+4*np.sin(r*9)); I=mixc(hx('#e8452c')[None,None],hx('#f2745a')[None,None],ss(.98,.80,r)); I=mixc(I,hx('#fbb79c')[None,None],ss(.34,.05,r)*.85); I=mixc(I,hx('#f9a184')[None,None],st*.22*ss(.95,.6,r)); I=mixc(I,hx('#b9180c')[None,None],ss(.945,.985,r))
+    k=ss(-.012,.02,d); G=mixc(hx('#e0562a')[None,None]+0*I,hx('#c5260f')[None,None],ss(.0,.11,d)); I=mixc(I,G,k); H=.5-.28*k; R_=random.Random(4)
+    for c in range(K):
+        for j in range(9):
+            u=(j-4)/4; rr=(.42 if j%2 else .60)+R_.uniform(-.03,.03); aa=c*W+u*W*(.27 if j%2 else .31)-.05*math.sin(c*W*3+1); x0,y0=rr*math.cos(aa),rr*math.sin(aa); th=aa+R_.uniform(-.35,.35); dx,dy=X-x0,Y-y0; U_=dx*math.cos(th)+dy*math.sin(th); V_=-dx*math.sin(th)+dy*math.cos(th); s=np.hypot(U_/.058,V_/(.030*(1+.35*U_/.058))); I=mixc(I,hx('#ef8a3e')[None,None],.55*ss(1.75,1.1,s)*k); m=ss(1.06,.92,s)*k; I=mixc(I,mixc(hx('#f9e6b4')[None,None]+0*I,hx('#dba650')[None,None],ss(.55,1.,s)),m); H=np.maximum(H,m*(.62-.2*s))
+    im=bpy.data.images.new('tomcut',N,N); im.pixels.foreach_set(np.dstack([I,np.ones((N,N))]).astype('f').ravel()); im.pack(); hm=bpy.data.images.new('tomh',N,N,is_data=True); hm.pixels.foreach_set(np.dstack([H,H,H,np.ones((N,N))]).astype('f').ravel()); hm.pack()
+    m=bpy.data.materials.new('tomcut'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; B=n['Principled BSDF']; tc=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(.5,.5,0); mp.inputs['Scale'].default_value=(.5,.5,1); l.new(tc.outputs['Object'],mp.inputs[0])
+    A,D=[n.new('ShaderNodeTexImage') for _ in range(2)]; A.image=im; D.image=hm; [l.new(mp.outputs[0],o.inputs[0]) for o in(A,D)]; l.new(A.outputs[0],B.inputs['Base Color']); bp=n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.7; bp.inputs['Distance'].default_value=.12; l.new(D.outputs[0],bp.inputs['Height']); l.new(bp.outputs[0],B.inputs['Normal'])
+    B.inputs['Roughness'].default_value=.42; B.inputs['Coat Weight'].default_value=.12; B.inputs['Coat Roughness'].default_value=.25; B.inputs['Subsurface Weight'].default_value=.12; B.inputs['Subsurface Radius'].default_value=(.5,.2,.1); B.inputs['Subsurface Scale'].default_value=.08; C['tomcut']=m; return m
+def tomhalf(s=1.,stem=False,seg=96,n=40):
+    """มะเขือเทศครึ่งลูก รอยตัดหงายที่ z=0 ผลอยู่ทาง -z (stem = มีขั้วดาว)"""
+    key='tomh%d'%stem
+    if key not in C:
+        v=[]
+        for j in range(n+1):
+            b=j/n*math.pi/2
+            for i in range(seg): a=i/seg*tau; r=max(1e-3,math.cos(b))**.86; z=.86*math.sin(b)**.94; L=(1+.028*math.cos(5*a)*(z/.86)**1.2*(1-.3*z)); dip=(.2 if stem else .045)*math.exp(-(r/.27)**2)*(1+.3*math.cos(5*a)*(r/.4 if r<.4 else 1)); v.append((r*L*math.cos(a),r*L*math.sin(a),-z+dip))
+        C[key]=mesh(v,[(j*seg+i,(j+1)*seg+i,(j+1)*seg+(i+1)%seg,j*seg+(i+1)%seg) for j in range(n) for i in range(seg)])
+    sk=mat([(.3,'#cf1c0e'),(.55,'#dd2a16'),(.75,'#e63c20')],.46,.2,.12,1.1,spec=.35); o=add(C[key],sk,sc=(s,)*3); f=add(lt('tomf',[(0,0),(.5,0),(.965,0),(1.0,-.015)],96),tomcut()); f.parent=o
+    if stem:
+        gm=mat([(.3,'#2f7a22'),(.7,'#5fae3a')],.42,.1,.2,5,bump=.2); z0=-.86+.2
+        for i in range(6):
+            a=i/6*tau+.2*math.sin(i*2.3); L=.62+.1*math.sin(i*3.1); V=[]
+            for j in range(13): u=j/12; w=.105*(1-u)**.75*(.55+1.3*min(u,.35)); x=.03+L*u; h=-.86*max(.0,1-(x/1.02)**2)**.47+.2*math.exp(-(x/.27)**2); zz=h-.035-.10*max(0,u-.55)**1.3*2.2; V+=[(x,-w,zz),(x,0,zz+.012),(x,w,zz)]
+            e=add(mesh([(x*math.cos(a)-y*math.sin(a),x*math.sin(a)+y*math.cos(a),z) for x,y,z in V],[(q*3+c,q*3+c+1,q*3+c+4,q*3+c+3) for q in range(12) for c in(0,1)]),gm); e.parent=o; k=e.modifiers.new('t','SOLIDIFY'); k.thickness=.022; k.offset=0
+        e=tube([(0,0,z0+.03),(.01,0,z0-.08),(.05,.02,z0-.24),(.06,.02,z0-.26)],[.075,.06,.075,.05],gm,12); e.parent=o
+    return o
 def halfball(s,c,cut,seeds=None,ribs=0):
+    if c=='#e02a18': return tomhalf(s)   # มะเขือเทศ
     o=ob(lt('half',[(0,-1.),(.4,-.92),(.75,-.66),(.95,-.3),(1,0),(.97,.02)],56),c,sc=s,rough=.2,coat=.6); ob(lt('hcap',[(0,.03),(.9,.03),(.97,.02)],56),cut,par=o,rough=.25,coat=.5,sss=.4)
     for i in range(ribs): ob(bx(.72,.035,.03,.01),'#f6fbe2',(.45*math.cos(i/ribs*tau),.45*math.sin(i/ribs*tau),.035),(0,0,i/ribs*tau),par=o)
     if seeds: [ob(ico(1,0,1,2),seeds,(.55*math.cos(i*tau/9),.55*math.sin(i*tau/9),.05),(0,0,i*tau/9),(.13,.06,.03),par=o) for i in range(9)]

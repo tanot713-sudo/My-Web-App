@@ -4,32 +4,29 @@ import os
 _h=os.path.dirname(os.path.abspath(__file__)); _d=_h; exec(open(os.path.join(_h,'anim_food.py')).read())
 def water(c='#cfe9f2'): return c
 # ── ลับมีด ──
-@scene(60)
+RODR=.17
+def honeM(t):
+    """คมแตะผิวแท่งเหล็กพอดี สันเอนออกจากแท่ง · จบจังหวะแล้วดึงปลายมีดพ้นแท่งก่อนค่อยสลับข้าง"""
+    u=(t*2)%1; s=1 if t<.5 else -1; A=math.radians(18); lo=lambda x:.42*max(0,(x/5.3-.35)/.65)**2.2
+    d=ease(cl(u/.56)); p=ease(cl((u-.54)/.14)); k=ease(cl((u-.66)/.12)); b=ease(cl((u-.76)/.24)); lx=lerp(lerp(1.5,4.3,d),6.0,p); lx=lerp(lx,1.5,b); z=lerp(lerp(3.0,1.1,d),3.0,ease(cl((u-.56)/.36)))
+    s2=lerp(s,-s,k); y=s2*(RODR+.004)-s2*lo(min(lx,5.3))*math.sin(A)*(1-p if u<.76 else b)+s2*.35*(p*(1-b)); return T(-lx,y,z)@Rx(-s2*18)
+@scene(72)
 def hone():      # เหล็กลับตั้งบนเขียง รูดมีดลงสลับข้าง
-    table(); board(13,11); lights(160); cam((5,15,9),(0,0,2.1),27); add(lathe([(0,0),(.2,0),(.2,.05),(.17,.1),(.17,4.4),(0,4.45)]),mat([(.3,'#8d96a3'),(.7,'#c9d0da')],.35,metal=.8,scale=9)); o=tube([(0,0,4.35),(0,0,4.45),(0,0,4.6),(0,0,5.6),(0,0,5.7)],[.2,.34,.24,.28,.15],WOOD()); K=knife(); h=Hand(); h.arm=ARM
-    def step(t):
-        u=(t*2)%1; s=1 if t<.5 else -1; d=ease(cl(u/.62)); b=ease(cl((u-.62)/.38)); z=lerp(3.6,.9,d)+2.7*b; x=lerp(-.6,-3.6,d)+3.*b; y=s*.24+ (0 if b==0 else lerp(0,-2*s*.24,b)+s*1.1*math.sin(b*math.pi)*0); M=T(x,y,z)@T(0,0,1.2*0)@Rx(s*lerp(18,-18,b) if b else s*18)@Ry(-6)
-        K.matrix_world=M; h.fit(M,PINCH)
+    table(); board(13,11); lights(160); cam((5,15,10),(-.5,0,2.),28); add(lathe([(0,0),(RODR,0),(RODR,.05),(RODR,.1),(RODR,4.4),(0,4.45)]),mat([(.3,'#8d96a3'),(.7,'#c9d0da')],.35,metal=.8,scale=9)); o=tube([(0,0,4.35),(0,0,4.45),(0,0,4.6),(0,0,5.6),(0,0,5.7)],[.2,.3,.24,.28,.15],WOOD()); K=knife(); h=Hand(); h.arm=ARM
+    def step(t): M=honeM(t); K.matrix_world=M; h.fit(M,PINCH)
     return step
 @scene(60)
 def stone():     # หินลับเปียก มีดเอียง 15-20 องศา ถูไปกลับ
     table(); board(13,11); lights(150); cam((12.5,7.5,6.5),(1.1,-.1,.7),24); add(bx(7.2,2.7,.42,.06),mat([(.3,'#7f8f98'),(.7,'#a7b6bd')],.55,0,.25,14,bump=.15),(1.2,0,.42)); add(bx(7.2,2.7,.36,.06),mat([(.3,'#b8794a'),(.7,'#cf9562')],.5,0,.2,12),(1.2,0,.18)); K=knife(); h=Hand(); h.arm=ARM; r=random.Random(3); W=[ob(ico(i%5,.2,1,3),'#dfeef2',(1.2+r.uniform(-3.3,3.3),r.uniform(-1.2,1.2),.635),(0,0,i),(r.uniform(.06,.2),r.uniform(.05,.14),.025),rough=.03,sss=0,coat=1,trans=.6,var=.02) for i in range(46)]
     def step(t): s=math.sin(t*tau*2); M=T(.2+.5*math.sin(t*tau),.75*s,.66)@Rz(4)@Rx(-72)@T(0,0,0); K.matrix_world=M; h.fit(M,PINCH); [setattr(o,'location',(o.location.x,o.location.y,.635)) for o in W]
     return step
-@scene(60)
-def tomato():    # ทดสอบคม: ลากเบาๆ มะเขือเทศขาด
-    table(); board(13,11); lights(75); cam((12,7,9),(1.6,0,.9),24); K=knife(); h=Hand(); h.arm=ARM; X=2.4; m=mat([(.3,'#d3210f'),(.7,'#f2482a')],.14,.3,.9,2); R=1.25; HF=[]
-    for s in(1,-1):
-        g=empty(); o=add(lathe([(0,-1.),(.5,-.9),(.85,-.55),(1,0),(.96,.0)],64),m); o.parent=g; o.scale=(R,R,R*.98); o=add(lathe([(0,0),(.96,0)],64),mat([(.3,'#f0644a'),(.6,'#f58a6a'),(.8,'#ffb49a')],.15,.4,.9,2.2)); o.parent=g; o.scale=(R,)*3
-        for i in range(5):
-            a=i*tau/5; o=add(ico(2,.08,1),mat([(.3,'#c92a14'),(.7,'#e8553a')],.1,.3,1.,3),(R*.55*math.cos(a),R*.55*math.sin(a),.01),(0,0,a),(.32,.2,.02)); o.parent=g
-            for q in range(5): o=add(ico(1,0,1,2),mat([(.3,'#ffe6a6'),(.7,'#fff3c9')],.3,.2,.5,3),(R*.55*math.cos(a)+.13*math.cos(q*1.3),R*.55*math.sin(a)+.1*math.sin(q*1.3),.03),(0,0,q),(.06,.035,.02)); o.parent=g
-        HF.append((g,s))
-    st=[lf(.8,0,i) for i in range(4)]
+@scene(64)
+def tomato():    # ทดสอบคม: มะเขือเทศนอนตะแคง ขั้วไปทางขวา ลากมีดเบาๆ ขาดเป็นสองซีก
+    table(); board(13,11); lights(75); cam((12,7,9),(1.7,0,.95),24); K=knife(); h=Hand(); h.arm=ARM; X=2.4; R=1.28; HF=[(tomhalf(R,s>0),s) for s in(1,-1)]; P=[Vector(v.co) for v in HF[0][0].data.vertices]
     def step(t):
-        d=ease((t-.12)/.42); up=ease((t-.6)/.14); M=T(-1.4+2.6*d*.0+lerp(1.6,-.9,d),0,lerp(2.7,.02,d)+3.6*up)@Ry(4*(1-d)); K.matrix_world=M; h.fit(M,PINCH); op=ease((t-.56)/.26)
-        for g,s in HF: g.matrix_world=T(X,s*(.004+.95*op),lerp(1.2,1.12,op))@Rx(s*lerp(90,38,op))
-        for i,o in enumerate(st): o.location=(X+.25*math.cos(i*1.57),-.95*op+.25*math.sin(i*1.57),2.42-.5*op) if i<2 else AWAY; o.scale=(.5,)*3
+        d=ease((t-.10)/.40); up=ease((t-.54)/.14); M=T(lerp(1.4,-1.1,d),0,lerp(2.75,.02,d)+3.8*up)@Ry(4*(1-d)); K.matrix_world=M; h.fit(M,PINCH); op=ease((t-.58)/.24); c=ease((t-.14)/.3)
+        for g,s in HF:
+            q=Rx(s*lerp(90,40 if s>0 else 24,op))@Rz(20)@Sc(R); g.matrix_world=T(X+.25*s*op,s*(.05*c+1.2*op),-min((q@v).z for v in P)+.005)@q
     return step
 @scene(60)
 def knifecare(): # ล้างน้ำ เช็ด เสียบบล็อกไม้
