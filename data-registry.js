@@ -206,6 +206,7 @@
     { key: 'tanot:rpg:backup', kind: 'local' },
     { key: 'tanot:codespace:save', kind: 'sync', mode: 'map' }, // เกมเขียนโค้ด codespace.html: {ด่าน: {stars: บิต 1 ผ่าน/2 แร่ครบ/4 โค้ดสั้น, at}} ด่านละ doc
     { key: 'tanot:codespace:mute', kind: 'local' }, // ปิดเสียงเกม codespace.html (ต่อเครื่อง)
+    { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
