@@ -139,6 +139,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .sq-view td{overflow-wrap:anywhere;white-space:pre-line;vertical-align:top}.sq-view td:last-child,.sq-view tr:is(.good,.bad) td:nth-child(n+2){min-width:7.5ch}.sq-view th{white-space:nowrap}
 .sq-view .good td:last-child{color:var(--sp-screen-key)}.sq-view .bad td:last-child{color:var(--sp-screen-bad)}
 .sq-view p{margin:12px 10px;font-size:var(--ome-fs-sm)}
+.sq-view .xl :is(th,td){padding:6px 5px;border:1px solid var(--sp-screen-hi)}.sq-view .xl tr>:first-child{width:1%;color:var(--sp-screen-key);text-align:center;font-weight:600}.sq-view .xl thead th{text-align:center}.sq-view .xl .num{text-align:right;font-variant-numeric:tabular-nums}.sq-view .xl td{overflow-wrap:normal;min-width:0}
+.sq-view .xl .hot{outline:2px solid var(--game-gold);outline-offset:-2px;color:var(--game-gold);font-weight:600}.sq-view .xl .off{outline-color:var(--sp-screen-bad);color:var(--sp-screen-bad)}
 .solved .sq-view td{color:var(--sp-screen-key)}
 .solved .sq-box{border-color:var(--game-gold)}
 .sq-cat{position:absolute;left:14px;bottom:-6px;width:min(190px,46%)}
@@ -263,6 +265,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="codespace-py.js"></script>
 <script src="codespace-pyd.js"></script>
 <script src="codespace-ai.js"></script>
+<script src="codespace-xl.js"></script>
 <script src="codespace-web.js"></script>
 <script src="codespace.js"></script>
 </body>

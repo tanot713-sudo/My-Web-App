@@ -1,5 +1,5 @@
 /* codespace-screen.js — จอในยานของด่านที่ตอบด้วยข้อมูล (SQL, Node.js, Git): แท็บหน้าต่างๆ + ผลล่าสุด · กฎ: docs/rules/codespace.md
-   CodeSpaceScreen(ฉาก, {pages: [ชื่อแท็บ], label?(ชื่อ) → ข้อความบนแท็บ, page(ชื่อ) → {cols, rows, marks?} | {text} | {node}, check(โค้ด) → ผลแบบ W.stage + show, out/outKey/noneKey: ข้อความ, gift: SVG ตอนจบชุด, ready?}) */
+   CodeSpaceScreen(ฉาก, {pages: [ชื่อแท็บ], label?(ชื่อ) → ข้อความบนแท็บ, page(ชื่อ) → {cols, rows, marks?, grid?: ชีต Excel + hot/off = ช่องที่ต้องเติม/ผิด} | {text} | {node}, check(โค้ด) → ผลแบบ W.stage + show, out/outKey/noneKey: ข้อความ, gift: SVG ตอนจบชุด, ready?}) */
 (function (root) {
   'use strict';
   var ROOM = '<svg class="cw-sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H800V600H0Z" class="f-tile-lo"/><path d="M0 0H800V470H0Z" class="f-ground-lo"/><g class="f-ground"><path d="M0 0H86V470H0ZM714 0H800V470H714Z"/><path d="M0 442H800V470H0Z"/></g>' +
@@ -21,8 +21,8 @@
       if (d.text != null) { view.replaceChildren(el('pre', '', d.text)); return; }
       var t = el('table'), h = el('tr'), th = el('thead'), tb = el('tbody');
       d.cols.forEach(function (c) { var x = el('th', null, c); x.scope = 'col'; h.append(x); }); th.append(h);
-      d.rows.forEach(function (r, i) { var tr = el('tr', (fresh ? 'in ' : '') + (d.marks && d.marks[i] || '')); tr.style.setProperty('--i', Math.min(i, 12)); r.forEach(function (v) { tr.append(el('td', '', v == null ? 'NULL' : String(v))); }); tb.append(tr); });
-      t.append(th, tb); view.replaceChildren(t); if (!d.rows.length) view.append(el('p', null, T(kit.noneKey)));
+      d.rows.forEach(function (r, i) { var tr = el('tr', (fresh ? 'in ' : '') + (d.marks && d.marks[i] || '')); tr.style.setProperty('--i', Math.min(i, 12)); r.forEach(function (v) { tr.append(el('td', '', v == null ? 'NULL' : String(v))); }); if (d.grid) r.forEach(function (v, c) { var k = String.fromCharCode(64 + c) + (i + 1), x = tr.childNodes[c]; if (c && v !== '' && !isNaN(v)) x.classList.add('num'); if (d.hot.indexOf(k) >= 0) { x.classList.add('hot'); x.dataset.cell = k; if (k === d.off) x.classList.add('off'); } }); tb.append(tr); });
+      if (d.grid) t.className = 'xl'; t.append(th, tb); view.replaceChildren(t); if (!d.rows.length) view.append(el('p', null, T(kit.noneKey)));
     }
     draw(); box.append(tabs, view); host.replaceChildren(sky.content.firstChild, box);
     var ready = Promise.resolve(kit.ready).then(function () { if (!dead && kit.ready) draw(); });

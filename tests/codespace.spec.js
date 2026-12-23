@@ -242,13 +242,13 @@ test('SQL: ข้อความครบสองภาษา · ตัวเ�
 });
 
 test('SQL เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · จบคดีเจอแมว · รอยเท้าที่ฐาน', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(17)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(27)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
   for (const l of Q.LEVELS) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
-    await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+    await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); if (l.part < 3) await run(page, l.solution); else { if (l.caret) await page.locator('#cs-code').evaluate((t, n) => t.setSelectionRange(n, n), l.caret[0]); for (const k of l.type) await page.locator('.cs-keys').getByRole('button', { name: k.trim(), exact: true }).click(); await page.click('#cs-run'); } await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
     if (l.id === 'q10') { await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); }
   }
-  await expect(page.locator('#cs-won')).toHaveText('รายงานถึงมือกัปตันแล้ว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(8);
+  await expect(page.locator('#cs-won')).toHaveText('รู้แล้วว่าแต่ละดาวขนได้มากสุดเท่าไร'); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(3); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10);
   await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('#cs-pick b')).toHaveText('SQL'); await expect(page.locator('#cs-pick b')).toBeInViewport();
   expect(errors).toEqual([]);
 });
@@ -519,6 +519,32 @@ test('AI: บอกจุดผิดเป็นภาษาคน', async ({ p
   for (const [id, src, has] of [['a3', A.level('a3').starter, 'Leo is probably in the kitchen.'], ['a5', s('a5').replace(' Reply as JSON.', ''), 'ไม่ใช่ JSON'], ['a7', s('a7').replace('> 40', '> 400'), 'อ่านได้ 60'], ['a10', 'from brain import ask\nprint(ask(open("notes.txt").read()))', 'ยาวเกินที่โมเดลอ่านได้'], ['a11', A.level('a11').starter, 'ไม่มี text'], ['a1', 'from brain import think', 'ไม่มี think'], ['a1', 'from brain import ask\nask(5)', 'ต้องส่งข้อความ']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(page.locator('#cs-msg'), src).toContainText(has, { timeout: 25000 }); }
 });
 
+/* ── ชุด Excel (codespace-xl.js): ตัวคิดสูตรในหน้าเว็บ ── */
+const E = require('../codespace-xl.js'), xlDone = (n) => Object.fromEntries(E.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Excel: ข้อความครบสองภาษา · เฉลยถูกทั้งสองตาราง · ค่าตรงกับที่ LibreOffice คิด', () => {
+  expect(Object.keys(E.TEXT.en)).toEqual(Object.keys(E.TEXT.th)); for (const l of E.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(E.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); for (const i of [0, 1]) expect(E.judge(l, l.solution, i).bad, l.id + i).toBeNull(); }
+  const T = [['p', 'n'], ['Mars', 40], ['Moon', 25], ['Mars', 60], ['Venus', 10], ['Moon', 35]], calc = (f) => { try { return E.show(E.calc(f, (c, r) => (T[r] || [])[c] ?? null, 0, 0)); } catch (e) { return e.why; } };
+  for (const [f, v] of [['-2^2', '4'], ['2^3^2', '64'], ['10-2-3', '5'], ['"a"&1+2', 'a3'], ['ROUND(2.675,2)', '2.68'], ['ROUND(-1.5,0)', '-2'], ['1/0', '#DIV/0!'], ['IFERROR(1/0,"x")', 'x'], ['IF(1/0,1,2)', '#DIV/0!'], ['"A"="a"', 'TRUE'], ['COUNTIF(B2:B6,">=20")', '4'], ['COUNTIF(A2:A6,"M*")', '4'], ['COUNTIF(A2:A6,"<>Mars")', '3'], ['SUM(A1:B6)', '170'], ['MEDIAN(B2:B5)', '32.5'], ['50%', '0.5'], ['AVERAGEIF(A2:A6,"Mars",B2:B6)', '50'], ['TRIM("  a   b ")', 'a b'], ['"x"+1', '#VALUE!'], ['"5"+1', '6'], ['COUNTA(A1:C6)', '12'], ['COUNT(A1:C6)', '5'], ['COUNTIFS(A2:A6,"Mars",B2:B6,">50")', '1'], ['"b">5', 'TRUE'], ['constructor(1)', 'efn'], ['SUM(B2:B6', 'eparen'], ['SUM(B2;B3)', 'esemi'], ['SUMIF(A2:A6,"Mars",B2:B4)', 'esize'], ['B2:B6*2', 'emany']]) expect(calc(f), f).toBe(v);
+});
+
+test('Excel เล่นจริง: ปุ่มช่วยพิมพ์พอทุกด่าน ได้ 3 ดาว · จบชุดแล้วกราฟแท่งขึ้นที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 'e1', xlDone(11)), win = page.locator('.cs-win .st.on');
+  for (const l of E.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-play')).toBeVisible(); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.xl .hot').first()).toHaveText(/^\?1?$/);
+    for (const k of l.type) await page.locator('.cs-keys').getByRole('button', { name: k.replace('|', ''), exact: true }).click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution);
+    await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3); const got = E.fill(l, l.solution, l.sheets[0]); for (const k in got) await expect(page.locator(`.xl [data-cell="${k}"]`)).toHaveText(E.show(got[k]));
+  }
+  await expect(page.locator('#cs-won')).toHaveText('รายงานพร้อมส่งกัปตัน'); await page.click('#cs-next'); await expect(page.locator('.cs-base .br')).toHaveCount(12); await expect(page.locator('#cs-pick b')).toHaveText('Excel'); expect(errors).toEqual([]);
+});
+
+test('Excel: บอกจุดผิดเป็นภาษาคน · ลืม $ ชี้ช่องที่เพี้ยน · พิมพ์ค่าตายตัวไม่ได้ดาวที่ 2 · เครื่องหมายคำพูดโค้งของ iPhone ใช้ได้', async ({ page }) => {
+  await open(page, 'e3', xlDone(11)); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on'); const go = async (id, src) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); };
+  await go('e3', '=B2*E2'); await expect(msg).toContainText('C3 ต้องได้ 214 กลับได้ 0'); await expect(page.locator('.xl .off')).toHaveAttribute('data-cell', 'C3');
+  for (const [id, src, has] of [['e1', 'B2*C2', 'เริ่มด้วย ='], ['e2', '=SUM(B2:B5', 'ปิดวงเล็บ'], ['e2', '=SUM(B2:B6)', 'ใช้ค่าของตัวเอง'], ['e2', '=ADD(B2:B5)', 'ไม่มีฟังก์ชัน ADD'], ['e4', '=IF(B2<10,buy,"ok")', 'ไม่รู้จัก buy'], ['e6', '=SUMIF(A2:A6,D2,B2:B6)', 'E3 ต้องได้ 60'], ['e9', '=XLOOKUP(A2,$D$2:$D$4,$E$2:$E$4)', 'B3 หาไม่เจอ'], ['e10', '=B3-B2/B2', 'C3 ต้องได้ 0.25'], ['e12', '=SUM(C2:C5)', 'E3 ยังว่าง'], ['e12', '=SUM(C2:C5)\n=SUM(', 'บรรทัด 2']]) { await go(id, src); await expect(msg, src).toContainText(has); }
+  await go('e2', '=50'); await expect(win).toHaveCount(2); await go('e4', '=IF(B2<10,“buy”,“ok”)'); await expect(win).toHaveCount(3);
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
@@ -587,12 +613,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(13); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(14); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
-  await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(13); await page.locator('.cs-sets [data-set="js"]').click();
+  await chip('data').click(); expect(await sets()).toEqual(['xl', 'sql', 'py', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#xl$/);
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(5); await chip('all').click(); await expect(rows).toHaveCount(14); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
