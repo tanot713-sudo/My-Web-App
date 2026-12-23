@@ -11,21 +11,22 @@
     ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch']], ['py', ['py-basics', 'py-flow', 'py-data']],
     ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs']], ['career', ['career-path']]];
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
-  var W = root.CodeSpaceWeb, P = root.CodeSpacePy, Q = root.CodeSpaceSql, N = root.CodeSpaceNode, G = root.CodeSpaceGit, X = root.CodeSpaceTs, R = root.CodeSpaceRust, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS, sql: Q.LEVELS, node: N.LEVELS, git: G.LEVELS, ts: X.LEVELS, rs: R.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
+  var W = root.CodeSpaceWeb, P = root.CodeSpacePy, Q = root.CodeSpaceSql, N = root.CodeSpaceNode, G = root.CodeSpaceGit, X = root.CodeSpaceTs, R = root.CodeSpaceRust, V = root.CodeSpaceJava, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS, sql: Q.LEVELS, node: N.LEVELS, git: G.LEVELS, ts: X.LEVELS, rs: R.LEVELS, java: V.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
   var DATA = { // ชุดที่ตอบบนจอ (codespace-screen.js): ข้อความดาว 1/2, ข้อความจบชุด, ชื่อบนปุ่มช่วยพิมพ์
     sql: { api: Q, goal: 'gAnswer', wide: 'gWide', win: 'winSql', chip: function (k) { return k.trim(); } },
     node: { api: N, goal: 'gReply', wide: 'gOther', win: 'winNode', chip: function (k) { return /^if /.test(k) ? 'if' : k.replace('|', '').replace(/^const text = await |^const text = /, '').replace(/;$/, '').replace(/\(('signal.txt'|'ships.json'), 'utf8'\)/, '($1)').trim(); } },
     git: { api: G, goal: 'gDone', wide: 'gClean', win: 'winGit', chip: function (k) { return k.replace(/\|| ""/g, '').trim(); } },
     ts: { api: X, goal: 'gCrates', wide: 'gOther', win: 'winTs', chip: function (k) { return /^if /.test(k) ? 'if' : k.replace(/;\|$/, '').trim(); } },
-    rs: { api: R, goal: 'gEngine', wide: 'gOther', win: 'winRs', chip: function (k) { return /^for /.test(k) ? 'for' : k.replace(/[;,]?\|$|\|/, '').trim(); } }
+    rs: { api: R, goal: 'gEngine', wide: 'gOther', win: 'winRs', chip: function (k) { return /^for /.test(k) ? 'for' : k.replace(/[;,]?\|$|\|/, '').trim(); } },
+    java: { api: V, goal: 'gRobots', wide: 'gOther', win: 'winJava', chip: function (k) { return /^(for|if|String job) ?\(|^String job/.test(k) ? /^String/.test(k) ? 'job()' : k.split(' ')[0] : k.replace(/;?\|;?$|\|/, '').trim(); } }
   };
   function data(lv) { return DATA[kindOf(lv)]; }
-  function kindOf(lv) { return lv.rs ? 'rs' : lv.ts ? 'ts' : lv.git ? 'git' : lv.node ? 'node' : lv.sql ? 'sql' : lv.web ? 'web' : lv.py ? 'py' : 'js'; }
+  function kindOf(lv) { return lv.java ? 'java' : lv.rs ? 'rs' : lv.ts ? 'ts' : lv.git ? 'git' : lv.node ? 'node' : lv.sql ? 'sql' : lv.web ? 'web' : lv.py ? 'py' : 'js'; }
   function setOf(lv) { return SETS[kindOf(lv)]; }
   function no(lv) { var i = setOf(lv).indexOf(lv); return lv.py || data(lv) ? i + 1 : i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
   function homeOf(lv) { var k = kindOf(lv); return k === 'js' ? '#' : '#' + k; }
   var T = root.OME_I18N.scope('codespace', {
-    th: Object.assign({}, W.TEXT.th, P.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, {
+    th: Object.assign({}, W.TEXT.th, P.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, V.TEXT.th, {
       name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
@@ -110,7 +111,7 @@
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
-    en: Object.assign({}, W.TEXT.en, P.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, {
+    en: Object.assign({}, W.TEXT.en, P.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, V.TEXT.en, {
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
@@ -335,7 +336,7 @@
     screen(false); page.replaceChildren(box); var on = tabs.querySelector('[aria-pressed="true"]'); tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; // ภาษาเยอะกว่าจอ: เลื่อนให้เห็นแท็บที่เลือก
     mount(base, function () { // ฐานโชว์รางวัลของชุดที่เปิดอยู่เท่านั้น ไม่กองรวมทุกภาษา
       var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }, js = function (n) { return tab === 'js' ? C.planet(n).filter(ok).length : 0; }, of = function (k) { return tab === k ? SETS[k].filter(ok).length : 0; };
-      stage.base((lit ? C.planet(1) : list).map(ok), js(2), js(3), js(4), js(5), of('py'), of('sql'), of('node'), of('git'), of('ts'), of('rs'));
+      stage.base((lit ? C.planet(1) : list).map(ok), js(2), js(3), js(4), js(5), of('py'), of('sql'), of('node'), of('git'), of('ts'), of('rs'), of('java'));
     });
     document.title = T('name') + ' | Tanot';
   }
@@ -433,7 +434,7 @@
     if (!S.peek) draft(S.lv.id, S.code);
   }
   function insert(k) {
-    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = !S.lv.py && /;$|\w = $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = !S.lv.py && !S.lv.java && /;$|\w = $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
     if (S.lv.sql && S.lv.solution.indexOf('\n' + k.trim()) >= 0 && v.slice(at, a).trim()) { while (v[a - 1] === ' ') a--; k = '\n' + k; } // ประโยคใหม่ของ SQL ขึ้นบรรทัดใหม่ตามเฉลย
     if (whole && v.slice(at, a).trim()) { var end = v.indexOf('\n', b); if (end < 0) end = v.length; a = b = end; k = '\n' + k; } // คำสั่งเต็มบรรทัดลงบรรทัดใหม่เสมอ
     ta.setRangeText(k, a, b, 'end');
@@ -582,7 +583,7 @@
   /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */
   function route() {
     halt();
-    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id) || P.level(id) || Q.level(id) || N.level(id) || G.level(id) || X.level(id) || R.level(id);
+    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id) || P.level(id) || Q.level(id) || N.level(id) || G.level(id) || X.level(id) || R.level(id) || V.level(id);
     if (lv && opened(load(SAVE), setOf(lv), setOf(lv).indexOf(lv))) open(lv); else { S = null; home(); }
   }
   root.addEventListener('hashchange', route);
