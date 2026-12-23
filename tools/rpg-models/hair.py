@@ -60,7 +60,13 @@ def swept(rnd, n, goal, m=16):
     u = np.linspace(0, 1, m)[None]
     d = d + side[:, None] * ((0.05 * shift[:, None] + 0.4 * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, 0.008))[..., None]
     lift = 0.0004 + (0.0012 + 0.0042 * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
-    return on_cap(d, lift)
+    return on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))
+
+
+def clear_band(q):
+    """0.2 ใต้ผ้าคาด → 1 นอกผ้าคาด: ผมไม่โผล่ทะลุผ้า"""
+    h = np.abs(q[..., 2] - 0.052 + 0.16 * (q[..., 1] - 0.02))
+    return 0.2 + 0.8 * smooth(0.014, 0.032, h)
 
 
 def flyaway(rnd, paths, share, lift):
@@ -71,7 +77,8 @@ def flyaway(rnd, paths, share, lift):
     out = q - np.array((0, 0.02, 0.04))
     out /= np.linalg.norm(out, axis=-1, keepdims=True)
     amp = rnd.uniform(0.2, 1, (n, 1)) * lift
-    return q + out * (amp * np.sin(np.pi * t))[..., None] + rnd.normal(0, 0.0022, (n, 1, 3)) * t[..., None]
+    keep = clear_band(q)
+    return q + out * (amp * np.sin(np.pi * t) * keep)[..., None] + rnd.normal(0, 0.0022, (n, 1, 3)) * (t * keep)[..., None]
 
 
 def bundle(rnd, pts, n, spread, m=16, tip=0.25):
@@ -95,8 +102,8 @@ def coil(rnd, n, c, r, axis, turns, m=22, fuzz=0.0015):
     """มวย/จุก: เส้นม้วนรอบแกน axis (1 = หลัง, 2 = ตั้ง) บนทรงรี"""
     t = np.linspace(0, 1, m)[None]
     a = rnd.uniform(0, 6.28, (n, 1)) + t * turns * 6.28 * rnd.uniform(0.7, 1.2, (n, 1))
-    h0 = rnd.uniform(-0.95, 0.95, (n, 1))
-    h = np.clip(h0 + 0.35 * np.sin(t * 3.14 + rnd.uniform(0, 6.28, (n, 1))), -0.98, 0.98)
+    h0 = rnd.uniform(-1, 1, (n, 1))
+    h = np.clip(h0 + 0.35 * np.sin(t * 3.14 + rnd.uniform(0, 6.28, (n, 1))), -0.998, 0.998)
     k = np.sqrt(1 - h**2)
     q = np.stack((np.cos(a) * k, np.sin(a) * k, h), -1)
     q = q[..., [0, 2, 1]] if axis == 1 else q
