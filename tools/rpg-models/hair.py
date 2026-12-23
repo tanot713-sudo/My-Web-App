@@ -40,14 +40,18 @@ def swept(rnd, n, goal, m=26):
     """ผมหวีจากไรผมรอบหัวไปหา goal (จุดรวบ)"""
     k = n // 6  # ส่วนหนึ่งไว้หลังหู ที่ไรผมชันจนเส้นห่าง
     phi = np.sort(np.concatenate((rnd.uniform(-np.pi, np.pi, n - k), rnd.normal(1.98, 0.09, k) * rnd.choice((-1, 1), k))))
+    if B.SEX == "m":  # ไรผมขมับชันเช่นกัน เติมเส้นให้แน่น
+        j = rnd.choice(n, n // 5, replace=False)
+        phi[j] = rnd.normal(1.2, 0.13, len(j)) * rnd.choice((-1, 1), len(j))
+        phi = np.sort(phi)
     low = B.mf(0.103, 0.111)
     zs = np.linspace(0.038 - low, 0.075, 160)[:, None]  # จุดแรกบนก้อนผมที่พ้นไรผม ไล่จากล่างขึ้นบน
     k = np.clip(1 - np.abs((zs - 0.034) / low) ** 2.25, 0, 1) ** (1 / 2.25)
     ys = 0.0155 - np.cos(phi) * 0.1015 * k
     i = np.argmax(zs >= B.hairline(ys) + 0.002, axis=0)
     r = np.arange(n)
-    x, y, z = (np.sin(phi) * 0.088 * k)[i, r], ys[i, r], zs[i, 0]
-    z = np.where((y > 0.046) & (y < 0.066), z + (0.02 - z) * rnd.uniform(0, 1, n), z)  # หลังหูไรผมเกือบตั้ง โคนผมกระจายตามสูง
+    x, y, z = (np.sin(phi) * B.mf(0.091, 0.088) * k)[i, r], ys[i, r], zs[i, 0]
+    z = np.where((y > B.mf(0.042, 0.046)) & (y < B.mf(0.062, 0.066)), z + (0.02 - z) * rnd.uniform(0, 1, n), z)  # หลังหูไรผมเกือบตั้ง โคนผมกระจายตามสูง
     z = z + np.abs(rnd.normal(0, 0.0035, n))
     c = np.array((0, 0.02, 0.04))
     a, b = np.stack((x, y, z), -1) - c, np.array(goal) - c
@@ -70,7 +74,7 @@ def swept(rnd, n, goal, m=26):
 
 def over_ear(q):
     """ผมที่ผ่านใบหูอ้อมขึ้นเหนือหู"""
-    yc, zc, size = B.mf((0.031, 0.002, 0.0335), (0.0275, -0.0135, 0.0345))
+    yc, zc, size = B.mf((0.0275, -0.006, 0.0335), (0.0275, -0.0135, 0.0345))
     t = np.clip(1 - ((q[..., 1] - yc) / 0.0235) ** 2, 0, None)
     top = np.where((t > 0) & (np.abs(q[..., 0]) > 0.055), zc + size * np.sqrt(t), -1)
     q[..., 2] = np.maximum(q[..., 2], top)
@@ -158,13 +162,24 @@ def strands():
             pts = [B.on_head(s * a * wide, z, off) for a, z, off in ((0.34, 0.099, 0.0), (0.48, 0.106, 0.012), (0.62, 0.098, 0.0195), (0.73, 0.076, 0.0205), (0.79, 0.05, 0.0165), (0.81, low, 0.011))]
             out.append((bundle(rnd, pts, n, 0.0042 if n > 20 else 0.0014, m=22, tip=0.12), 0.0003))
         for s in (1, -1):  # จอนและลูกผมขมับ
-            for y, low, wide in ((-0.002, -0.022, 0.0075), (0.005, -0.012, 0.0075)):
-                pts = [(s * 0.0775, y - 0.024, 0.04), (s * 0.081, y - 0.011, 0.014), (s * 0.08, y, low)]
-                out.append((bundle(rnd, pts, 170, wide, tip=0.12), 0.0003))
-        for a in np.linspace(-0.95, 0.95, 17):  # ปลายผมสั้นที่ท้ายทอย
-            x, y = math.sin(a) * 0.071, 0.02 + math.cos(a) * 0.07
-            low = -0.046 - 0.006 * math.cos(a) + rnd.uniform(-0.004, 0.004)
-            out.append((bundle(rnd, [(x, y, -0.018), (x * 1.0, y, -0.034), (x * 0.96, y - 0.002, low)], 60, 0.0066, m=10, tip=0.1), 0.0003))
+            for y, low in ((-0.006, -0.026), (0.0, -0.017)):
+                pts = [(s * 0.0775, y - 0.01, 0.016), (s * 0.0815, y - 0.006, 0.002), (s * 0.08, y, low)]
+                out.append((bundle(rnd, pts, 150, 0.0062, tip=0.12), 0.00028))
+            for z0 in np.linspace(-0.009, 0.05, 30):  # ผมขมับเสยโค้งจากไรผมไปข้างหลัง อ้อมเหนือใบหู
+                y0 = float(np.interp(z0, (-0.008, 0.008, 0.031, 0.048, 0.06), (-0.0075, -0.0135, -0.034, -0.046, -0.06)))
+                x0 = float(np.interp(y0, (-0.06, -0.046, -0.034, -0.0135), (0.054, 0.063, 0.069, 0.0745)))
+                over = 0.031 + 0.26 * (z0 + 0.008)
+                pts = [
+                    (s * x0, y0 + 0.001, z0),
+                    (s * (x0 + 0.004 + 0.1 * max(z0, 0)), y0 + 0.009, z0 + 0.35 * max(over - z0, 0)),
+                    (s * (0.0815 + 0.16 * max(z0, 0)), y0 + 0.021, 0.4 * z0 + 0.6 * over),
+                ]
+                pts += [(s * (0.0855 + 0.11 * max(z0, 0)), max(y0 + 0.045, 0.02), over), (s * 0.087, 0.06, over + 0.002)]
+                out.append((bundle(rnd, pts, 150, 0.0034, m=24, tip=0.8), 0.00026))
+        for a in np.linspace(-0.95, 0.95, 27):  # ปลายผมสั้นที่ท้ายทอย
+            x, y = math.sin(a) * B.mf(0.073, 0.071), 0.02 + math.cos(a) * B.mf(0.074, 0.07)
+            low = -0.05 - 0.006 * math.cos(a) + rnd.uniform(-0.007, 0.004)
+            out.append((bundle(rnd, [(x, y, -0.018), (x * 1.0, y, -0.034), (x * 1.02, y + 0.004, low)], 50, 0.0055, m=10, tip=0.1), 0.0003))
         return out
     for s in (1, -1):
         out.append((braid(rnd, 110, s), 0.0003))
@@ -214,7 +229,7 @@ def lashes(rnd):
     n, m = B.mf(40, 90), 8
     c, sn, wide, *_, dx, dz = B.lid()
     out = []
-    for up, count, size in ((1, n, B.mf(0.0016, 0.0044)), (-1, n * 2 // 3, B.mf(0.0006, 0.0017))):
+    for up, count, size in ((1, n, B.mf(0.0016, 0.0044)), (-1, n * 2 // 3, 0.0017))[: B.mf(1, 2)]:
         u = np.linspace(-0.15 if up > 0 else -0.2, 1.0 if up > 0 else 0.9, count) + rnd.normal(0, 0.015, count)
         top, low = B.lid_edge(u, np.clip(np.abs(u), 0, 1))
         v = top if up > 0 else -low
