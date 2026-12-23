@@ -648,7 +648,7 @@ test.describe('Plano: แม่แบบและบล็อกไทย', () =
     await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
     await expect.poll(async () => (await doc(app))?.entityCount, { timeout: 30000 }).toBe(5);
     await add();
-    await expect(page.locator('.toast').filter({ hasText: 'เพิ่มบล็อกไทยแล้ว' })).toBeVisible();
+    await expect(page.locator('.toast').filter({ hasText: 'เพิ่มบล็อกไทยแล้ว' })).toBeVisible({ timeout: 30000 }); // แอปทำ import + ลบชิ้น — เครื่อง CI ที่ช้าเกิน 5 วิ
     let d = await doc(app);
     expect([...d.blocks].sort()).toEqual(NAMES);
     expect(d.entityCount).toBe(5);
