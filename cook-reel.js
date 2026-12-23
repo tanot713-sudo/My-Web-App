@@ -63,7 +63,14 @@
       { v: 'st1', s: 5.6, th: ['ตำกระเทียม พริก', 'พอแตกหยาบๆ ไม่ต้องละเอียด'], en: ['Pound garlic and chili', 'Roughly broken, not fine'] },
       { v: 'st2', s: 5.4, th: ['ถั่วฝักยาว ถั่วลิสง', 'ตำเบาๆ ให้บุบแต่ยังกรอบ'], en: ['Long beans, peanuts', 'Pound gently, keep them crisp'] },
       { v: 'st3', s: 5.8, th: ['มะเขือเทศ กุ้งแห้ง น้ำปรุง', 'น้ำปลา มะนาว น้ำตาลปีบ ตำให้เข้ากัน'], en: ['Tomato, shrimp, dressing', 'Fish sauce, lime, palm sugar'] },
-      { v: 'st4', s: 6.2, th: ['ตำสลับพลิก', 'ตำ 3–4 ครั้ง แล้วใช้ช้อนพลิกก้นครกขึ้นมา'], en: ['Pound and flip', 'Pound 3–4 times, then turn it over with a spoon'] }]
+      { v: 'st4', s: 6.2, th: ['ตำสลับพลิก', 'ตำ 3–4 ครั้ง แล้วใช้ช้อนพลิกก้นครกขึ้นมา'], en: ['Pound and flip', 'Pound 3–4 times, then turn it over with a spoon'] }],
+    'thai-recipes::4': [
+      { v: 'st1', s: 5.6, th: ['โขลกกระเทียม พริก', 'แตกหยาบๆ พอ'], en: ['Pound garlic and chili', 'Rough is enough'] },
+      { v: 'kp2', s: 5.4, th: ['ลงน้ำมันร้อนจัด', 'ผัด 30 วินาที–1 นาที จนหอม'], en: ['Into very hot oil', '30 s–1 min until fragrant'] },
+      { v: 'kp3', s: 6.4, th: ['หมูสับ อย่าเพิ่งคน', 'ทิ้งไว้ 20 วินาทีให้เกรียม แล้วค่อยคน'], en: ['Pork: wait first', 'Sear 20 seconds, then break it up'] },
+      { v: 'kp4', s: 5.4, th: ['ราดซอส', 'หมูเกือบสุกค่อยราด ผัดให้เข้ากัน'], en: ['Pour in the sauce', 'When the pork is nearly cooked, then toss'] },
+      { v: 'kp5', s: 5.8, th: ['ปิดไฟ ใส่กะเพรา', 'ความร้อนที่เหลือทำให้ใบสลดพอดี'], en: ['Heat off, add basil', 'Leftover heat wilts the leaves'] },
+      { v: 'kp6', s: 5.8, th: ['ไข่ดาวขอบกรอบ', 'น้ำมันร้อนจัด ตักราดหน้าไข่'], en: ['Crispy fried egg', 'Very hot oil, spooned over the top'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
