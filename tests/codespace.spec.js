@@ -176,7 +176,7 @@ test('Python เล่นจริง: เฉลยทุกด่านได�
   }, [Object.fromEntries(P.LEVELS.map((l) => [l.id, l.starter]))]);
   expect(Object.entries(left).filter((x) => x[1])).toEqual([]);
   for (const l of P.LEVELS) { await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter); await run(page, l.solution); await expect(page.locator('.cs-win .st.on'), l.id).toHaveCount(3, { timeout: 25000 }); }
-  await expect(page.locator('.cs-win h2')).toHaveText('Bolt พูด Python ได้แล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .sn')).toHaveCount(15); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Python');
+  await expect(page.locator('.cs-win h2')).toHaveText('Bolt พูด Python ได้แล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .sn')).toHaveCount(15); await expect(page.locator('#cs-pick b')).toHaveText('Python');
   expect(errors).toEqual([]);
 });
 
@@ -195,6 +195,37 @@ test('Python โหลดไม่ได้: บอกเหตุและล�
   await pyodide(page); await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 25000 });
 });
 
+/* ── Python ตอนที่ 2 ห้องเสบียง (codespace-pyd.js) ── */
+const D = require('../codespace-pyd.js'), pydDone = (n) => ({ ...pyDone(15), ...Object.fromEntries(D.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 2 }])) });
+
+test('ห้องเสบียง: ข้อความครบสองภาษา · ตัวเทียบบอกถูกว่าผิดตรงไหน', () => {
+  for (const l of D.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(D.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(Object.keys(D.TEXT.en)).toEqual(Object.keys(D.TEXT.th));
+  const why = (w, out, saved = {}) => (D.compare(typeof w === 'string' ? { out: w, saved: {} } : { out: '', saved: w }, { out, saved }) || {}).why;
+  expect([why('a\nb', 'a\nb\n'), why('a', ''), why('a\nb', 'a\n\nb\n'), why('a\nb', 'a\n'), why('a', 'a\nb'), why('a', 'c')]).toEqual([undefined, 'dquiet', 'dblank', 'dless', 'dmore', 'dprint']);
+  expect([why({ f: 'a\nb\n' }, '', { f: 'a\nb' }), why({ f: 'a\nb\n' }, ''), why({ f: 'a\nb\n' }, '', { f: 'ab' }), why({ f: 'a\nb\n' }, '', { f: 'x' })]).toEqual([undefined, 'dfile0', 'dnl', 'dsaved']);
+});
+
+for (const [start, from, won] of [['y16', 0, 'สมุดเสบียงเรียบร้อยแล้ว'], ['y26', 10, 'กัปตันได้รายงานซ่อมบำรุงแล้ว']]) test('ห้องเสบียง/ซ่อมบำรุงเล่นจริงจาก ' + start + ': เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นทุกตอน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, start, pydDone(from + 9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
+  for (const l of D.LEVELS.slice(from, from + 10)) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { const t = await b.textContent(); for (let k = { y25: /"w"/, y35: /"w"/, y30: /seen.add/ }[l.id]?.test(t) ? l.id === 'y30' ? 1 : 2 : 0; k; k--) await page.click('#cs-out'); if (l.id === 'y33' && /^mtbf/.test(t)) break; await b.click(); }
+    if (l.id === 'y33') { const chip = page.locator('.cs-keys .chip'), tap = (k) => chip.filter({ hasText: k }).last().click(); await page.fill('#cs-code', l.starter); await page.evaluate((n) => document.getElementById('cs-code').setSelectionRange(n, n), l.caret[0]); await chip.filter({ hasText: /^mttr/ }).click(); await chip.filter({ hasText: /^sum/ }).click(); await tap(/^\/$/); await tap(/^len/); await tap(/^mtbf/); await tap(/^\(month/); await tap(/^\/$/); await tap(/^len/); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter);
+    await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 25000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(3); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
+});
+
+test('ห้องเสบียง: บอกจุดผิดเป็นภาษาคน · คำตอบตายตัวไม่ได้ดาวที่ 2 · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'y16', pydDone(9), true); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 25000 }); };
+  await bad('y16', 'stock = {"fish": 5}\nprint(stock["fsh"])', 'ไม่มีชื่อ fsh'); await expect(msg).toContainText('บรรทัด 2'); await bad('y16', '# ว่าง', 'ยังไม่');
+  await bad('y20', 'print("5" + 1)', 'แปลงด้วย int()'); await bad('y20', 'print(int("fish"))', "'fish' เป็นตัวเลขไม่ได้"); await bad('y21', 'print(open("stok.txt").read())', 'ไม่มีไฟล์ stok.txt'); await bad('y21', 'for line in open("stock.txt"):\n    print(line)', 'บรรทัดว่างเกิน');
+  await bad('y22', D.level('y22').starter, 'except'); await bad('y24', 'with open("list.txt") as f:\n    pass', 'ไม่มีไฟล์ list.txt'); await bad('y24', D.level('y24').solution.replace('\\n', ''), 'ติดกันเป็นบรรทัดเดียว'); await bad('y25', 'with open("raw.txt") as f:\n    f.write("x")', 'เปิดด้วย "w"'); await bad('y18', 'stock = {"a": 1}\nfor a, b in stock:\n    print(a)', 'จำนวนชื่อกับจำนวนค่า');
+  await bad('y16', 'while True:\n    pass', 'วนซ้ำไม่หยุด'); await run(page, 'print(5)'); await expect(win).toHaveCount(2, { timeout: 25000 });
+});
+
 /* ── ชุด SQL (codespace-sql.js): SQLite จริงใน worker ── */
 const Q = require('../codespace-sql.js'), sqlDone = (n) => Object.fromEntries(Q.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 
@@ -208,13 +239,14 @@ test('SQL: ข้อความครบสองภาษา · ตัวเ�
 });
 
 test('SQL เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · จบคดีเจอแมว · รอยเท้าที่ฐาน', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(17)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
   for (const l of Q.LEVELS) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+    if (l.id === 'q10') { await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); }
   }
-  await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); await page.click('#cs-next');
-  await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('SQL'); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toBeInViewport();
+  await expect(page.locator('#cs-won')).toHaveText('รายงานถึงมือกัปตันแล้ว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(8);
+  await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('#cs-pick b')).toHaveText('SQL'); await expect(page.locator('#cs-pick b')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -225,6 +257,18 @@ test('SQL: ปุ่มประกอบคำสั่งขึ้นบรร
   for (const [src, at, has] of [['SELECT * FROM crews', 1, 'crews'], ['SELECT name\nFROM crew\nWHERE job = engineer', 3, 'engineer'], ["SELECT name FROM crew WHERE job = 'x", 1, 'คำพูด'], ['SELECT id FROM doors JOIN crew ON crew.id = crew_id', 1, 'crew.id']]) { await run(page, src); await expect(msg).toContainText('บรรทัด ' + at, { timeout: 15000 }); await expect(msg).toContainText(has); }
   await page.evaluate(() => { location.hash = 'q7'; }); await run(page, 'WITH RECURSIVE a(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM a) SELECT COUNT(*) FROM a'); await expect(msg).toContainText('นานเกินไป', { timeout: 15000 });
   await run(page, 'SELECT 5'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+test('SQL ตอนแก้สมุด: บอกว่าแก้/ลบเกินกี่แถว · ยังไม่เปลี่ยน · โครงตารางผิดตรงไหน · รหัสตายตัวไม่ได้ดาวที่ 2 · จบคดีแล้วตอนใหม่เปิด', async ({ page }) => {
+  test.setTimeout(60000); await open(page, 'q12', sqlDone(17)); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 15000 }); };
+  await bad('q12', "UPDATE cargo SET room = 'power'", 'โดนไป 6 แถว ต้องเป็น 1 แถว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(7);
+  await bad('q12', 'SELECT * FROM cargo', 'ยังไม่เปลี่ยน'); await bad('q13', 'DELETE FROM cargo', 'โดนไป 7 แถว');
+  await bad('q11', "INSERT INTO cargo VALUES (8, 'cat bed', 'sleep')", '4 คอลัมน์ แต่ใส่มา 3 ค่า'); await bad('q11', "INSERT INTO cargo VALUES (1, 'cat bed', 'sleep', 4)", 'ยังไม่ตรงโจทย์'); await bad('q11', "DELETE FROM cargo", 'แค่เพิ่มของใหม่'); await bad('q11', 'INSERT INTO cargo', 'ยังเขียนไม่จบ');
+  await bad('q14', 'SELECT food FROM meals WHERE crew_id = NULL', 'ได้ 0 แถว'); await bad('q16', 'SELECT crew_id, COUNT(*) FROM doors WHERE COUNT(*) > 1 GROUP BY crew_id', 'HAVING');
+  await bad('q17', 'SELECT 1', 'ยังไม่มีหน้า visits'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT)', 'ขาดคอลัมน์ hour'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT, hour TEXT)', 'hour ต้องเป็นชนิด INTEGER'); await bad('q17', 'CREATE TABLE visits (id INTEGER, name TEXT, hour INTEGER)', 'PRIMARY KEY');
+  await page.evaluate(() => { location.hash = 'q12'; }); await run(page, "UPDATE cargo SET room = 'power' WHERE id = 2"); await expect(win).toHaveCount(2, { timeout: 15000 });
+  await page.evaluate((v) => { localStorage.setItem('tanot:codespace:save', JSON.stringify(v)); location.hash = 'sql'; }, sqlDone(10)); await expect(page.locator('.cs-planet[open] .cs-lv').first()).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-sum')).toHaveCount(0);
 });
 
 /* ── ชุด Node.js (codespace-node.js): Node จำลองใน worker ── */
@@ -248,7 +292,7 @@ test('Node เล่นจริง: เฉลยทุกด่านได้ 
     if (l !== N.LEVELS[9]) { for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter); }
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.sq-view .good')).toHaveCount(2); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Node.js');
+  await expect(page.locator('.sq-view .good')).toHaveCount(2); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Node.js');
   expect(errors).toEqual([]);
 });
 
@@ -287,7 +331,7 @@ test('Git เล่นจริง: เฉลยทุกด่านได้ 3
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.sq-view table')).toBeVisible();
     for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Git');
+  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Git');
   expect(errors).toEqual([]);
 });
 
@@ -297,6 +341,35 @@ test('Git: บอกจุดผิดพร้อมบรรทัด · ไ�
   for (const [src, has, at] of [['git merge tset', 'tset', 1], ['git merge test\ngit comit -m "a"', 'git comit', 2], ['echo "Home > course.txt', 'คำพูด', 1]]) { await run(page, src); await expect(msg).toContainText(has); await expect(msg).toContainText('บรรทัด ' + at); }
   await page.evaluate(() => { location.hash = 'g4'; }); await run(page, 'git add .\ngit commit -m "all"'); await expect(msg).toContainText('key.txt');
   await page.evaluate(() => { location.hash = 'g9'; }); await run(page, 'git reset --hard HEAD~1'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+/* ── ชุด Linux (codespace-sh.js): Bash จำลอง ── */
+const H = require('../codespace-sh.js'), shDone = (n) => Object.fromEntries(H.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Linux: ข้อความครบสองภาษา · Bash จำลองให้ผลเหมือน bash จริง', async ({}, info) => {
+  for (const l of H.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(H.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(Object.keys(H.TEXT.en)).toEqual(Object.keys(H.TEXT.th));
+  const { spawnSync } = require('child_process'), home = info.outputPath('sh'), disk = { 'a/x.txt': 'b 2\na 10\nb 2\nB 1\n', 'a/.hid': 'h\n', 'n.txt': '10\n9\n2\n9\n', 'two words.txt': 'hi\n', 'run.sh': 'echo "in $1" > made.txt\nls\n'.replace(' $1', ''), 'e': null };
+  const more = ['ls -a a', 'ls a n.txt', 'ls a e', 'cat *.txt', 'cat "two words.txt"', "echo 'a  b' c\\ d # x", 'sort -n n.txt', 'sort -nr n.txt | uniq -c', 'sort -u a/x.txt', 'head -n 2 a/x.txt', 'tail -1 a/x.txt', 'tail -n 3 n.txt | head -2', 'wc -l n.txt', 'cat n.txt | wc -l', 'grep -n b a/x.txt', 'grep -iv b a/x.txt', 'grep -c 9 n.txt', 'grep 1 n.txt a/x.txt', 'grep zzz n.txt', 'grep "^b" a/x.txt',
+    'cp -r a c\nls c', 'cp a c', 'cp n.txt e/m.txt', 'cp n.txt no/m.txt', 'cp n.txt "two words.txt" e', 'mv a e', 'mv n.txt e\ncd e\nls ..', 'mv n.txt "two words.txt"', 'mv a n.txt', 'rm a', 'rm -r a', 'rm no.txt', 'rm -f no.txt', 'rm *.zip', 'mkdir e', 'mkdir -p p/q/r', 'mkdir p/q', 'touch t n.txt\nls', 'echo 1 > z\necho 2 >> z\ncat z', 'echo hi > e', 'cat e', 'cd n.txt', 'cd a; ls && cat x.txt', './run.sh', 'run.sh', 'chmod +x run.sh\n./run.sh', 'bash run.sh', 'chmod +x run.sh\nchmod -x run.sh\n./run.sh', 'lss', 'cat no.txt > out.txt', 'ls |', 'echo "a', 'cd e\ncp ../n.txt .\nls', 'cat a/x.txt | grep b | sort | uniq > r.txt', 'mv n.txt n.txt', 'ls *.txt', 'echo *', 'cp a/x.txt n.txt', 'cd a\ncd ~\nls'];
+  const cases = H.LEVELS.flatMap((l) => l.disks.map((d) => [d, l.solution])).concat(more.map((c) => [disk, c]));
+  for (const [i, [d, code]] of cases.entries()) {
+    const cwd = path.join(home, 'r' + i); fs.mkdirSync(cwd, { recursive: true }); for (const p of Object.keys(d)) { const f = path.join(cwd, p); if (d[p] === null) fs.mkdirSync(f, { recursive: true }); else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, d[p]); } }
+    let out = '', err = false; const file = path.join(home, 'c' + i); let done = ''; // รันทีละบรรทัดในเชลล์เดียว หยุดเมื่อผิด · grep ที่ไม่เจอไม่ถือว่าผิด
+    fs.writeFileSync(file, code.split('\n').map((c, k) => `${c}\nr=$?; [ $r -eq 0 ] || { case ${JSON.stringify(c.split(' ')[0])} in grep) ;; *) exit 7;; esac; }`).join('\n')); const r = spawnSync('bash', [file], { cwd, env: { PATH: process.env.PATH, HOME: cwd, LC_ALL: 'C' }, encoding: 'utf8' }); out = r.stdout; err = !!r.status;
+    const real = {}; (function walk(p) { for (const n of fs.readdirSync(path.join(cwd, p))) { const q = p ? p + '/' + n : n; if (fs.statSync(path.join(cwd, q)).isDirectory()) { real[q] = null; walk(q); } else real[q] = fs.readFileSync(path.join(cwd, q), 'utf8'); } })('');
+    const s = H.run(code, H.boot(d)), sim = { ...s.m.fs }; delete sim['']; expect({ err: !!s.error, fs: sim, out: s.error ? '' : s.out }, code).toEqual({ err, fs: real, out: err ? '' : out });
+  }
+});
+
+test('Linux เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอทุกด่าน · เพนกวินที่ฐาน · บอกจุดผิด', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'b1', shDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  for (const l of H.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue('');
+    for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('.sq-view pre')).toContainText('engine on'); await page.click('#cs-next'); await expect(page.locator('.cs-base .pg')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Linux');
+  for (const [id, src, has] of [['b2', 'ls logs', 'เข้าไปอยู่ใน logs'], ['b6', 'rm *', 'crew.txt หายไป'], ['b6', 'rm a1.tmp', 'ยังมี b2.tmp'], ['b7', 'cat log.txt', 'ยังไม่แสดงสิ่งที่ขอ'], ['b9', 'uniq seen.txt > crew.txt', 'crew.txt ยังไม่ตรง'], ['b10', './start.sh', 'chmod +x'], ['b10', 'start.sh', './start.sh'], ['b3', 'cat day2.txt', 'ไม่เจอ day2.txt'], ['b1', 'sl', 'ไม่รู้จักคำสั่ง sl']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has); }
+  await page.evaluate(() => { location.hash = 'b8'; }); await run(page, 'echo 3'); await expect(win).toHaveCount(2, { timeout: 15000 }); expect(errors).toEqual([]);
 });
 
 /* ── ชุด TypeScript (codespace-ts.js): ตัวตรวจจริงใน vendor/typescript ── */
@@ -316,7 +389,7 @@ test('TypeScript เล่นจริง: เฉลยทุกด่านไ�
     if (!['t2', 't10'].includes(l.id)) for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
   }
-  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('TypeScript');
+  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('TypeScript');
   expect(errors).toEqual([]);
 });
 
@@ -348,7 +421,7 @@ test('Rust เล่นจริง: เฉลยทุกด่านได้ 
     if (l.id !== 'r10') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  expect(seen).toHaveLength(10); await page.click('#cs-next'); await expect(page.locator('.cs-base .rg')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Rust');
+  expect(seen).toHaveLength(10); await page.click('#cs-next'); await expect(page.locator('.cs-base .rg')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Rust');
   expect(errors).toEqual([]);
 });
 
@@ -381,7 +454,7 @@ test('Java เล่นจริง: เฉลยทุกด่านได้ 
     if (l.id !== 'j9') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await page.click('#cs-next'); await expect(page.locator('.cs-base .rb')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Java'); expect(errors).toEqual([]);
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .rb')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Java'); expect(errors).toEqual([]);
 });
 
 test('Java: บอกจุดผิดพร้อมบรรทัด · วนไม่หยุดไม่ค้าง · ผิดเฉพาะค่าอีกชุดได้ดาวไม่ครบ', async ({ page }) => {
@@ -394,11 +467,38 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
-  await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-tabs')).toBeHidden(); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(9); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
+  await pick.click(); await expect(rows).toHaveCount(10); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
+  await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
+  await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(10); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
+});
+
+/* AI จำลอง: จำคำขอไว้ใน asks แล้วตอบตาม reply (null = โควตาหมด) */
+async function fakeAi(page, asks, reply) {
+  await page.addInitScript(() => { /** @type {any} */ (window).TANOT_AI = { enabled: true }; });
+  await page.route('**/api/ai/chat', (r) => { asks.push(r.request().postDataJSON()); const t = reply(); return t === null ? r.fulfill({ status: 429, json: { code: 'quota', error: 'quota' } }) : r.fulfill({ contentType: 'text/event-stream', body: `data: ${JSON.stringify({ t: t.slice(0, 5) })}\n\ndata: ${JSON.stringify({ t: t.slice(5) })}\n\ndata: {"done":true}\n\n` }); });
+}
+test('ทำไมไม่ผ่าน: โผล่ครั้งที่สอง · ส่งโค้ดกับโจทย์ให้ AI · คำตอบเป็นข้อความล้วน · รันใหม่แล้วล้าง · โควตาหมดกดซ้ำได้ · ไม่มีคลาวด์ไม่มีปุ่ม', async ({ page }) => {
+  const asks = [], errors = await open(page, 'h1-1', {}); await expect(page.locator('.g-why')).toBeHidden(); // localhost ไม่มีคลาวด์
+  for (let i = 0; i < 2; i++) { await run(page, '<p>x</p>'); await expect(page.locator('#cs-err')).toBeVisible(); } await expect(page.locator('.g-why')).toBeHidden();
+  let say = 'บรรทัด 1 ใช้ `<p>` **แทน** <img src=x onerror=alert(1)>'; await fakeAi(page, asks, () => say); await page.reload(); const b = page.locator('.g-why button'), p = page.locator('.g-why p');
+  await run(page, '<p>x</p>'); await expect(page.locator('#cs-err')).toBeVisible(); await expect(b).toBeHidden();
+  await page.click('#cs-run'); await b.click(); await expect(p).toHaveText('บรรทัด 1 ใช้ <p> แทน <img src=x onerror=alert(1)>'); await expect(p.locator('code')).toHaveText('<p>'); await expect(p.locator('img')).toHaveCount(0); await expect(b).toBeHidden();
+  const [sys, user] = asks[0].messages; expect(sys.content).toContain('Thai'); expect(user.content).toContain('1| <p>x</p>'); expect(user.content).toContain(W.level('h1-1').solution);
+  await page.click('#cs-hint'); await expect(p).toBeVisible(); // ขอคำใบ้แล้วคำตอบยังอยู่
+  say = /** @type {any} */ (null); await page.click('#cs-run'); await expect(p).toBeHidden(); await b.click(); await expect(p).toContainText('โควตา'); await expect(b).toBeVisible();
+  await run(page, W.level('h1-1').solution); await expect(page.locator('.cs-win')).toBeVisible(); expect(asks).toHaveLength(2); expect(errors.filter((e) => !/429/.test(e))).toEqual([]);
+});
+test('ทำไมไม่ผ่าน ในแบบฝึก: ครั้งที่สองมีปุ่ม ส่งผลตรวจที่ไม่ผ่านไปด้วย', async ({ page }) => {
+  const asks = []; await fakeAi(page, asks, () => 'ลองดูบรรทัด 1'); await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('ome:lang', 'en'); }); const errors = await prepare(page); await fakeAi(page, asks, () => 'Look at line 1');
+  await page.goto('/coding.html#js-variables'); await page.locator('#itemMenuLabel').waitFor(); await page.goto('/coding.html'); await page.evaluate(() => { localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 } })); }); await page.goto('/coding.html?x#js-variables');
+  await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('.g-why')).toBeHidden();
+  await page.click('#runBtn'); await page.locator('.g-why button').click(); await expect(page.locator('.g-why p')).toHaveText('Look at line 1'); expect(asks[0].messages[0].content).toContain('simple English'); expect(asks[0].messages[1].content).toContain('1| console.log("x")');
+  expect(errors).toEqual([]);
 });
 
 test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
@@ -590,7 +690,7 @@ test('หน้าแรก: ครบทุกแทร็กของบทเ
   await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
   const errors = await open(page); const n = page.locator('.cs-path a span, .cs-more div span');
   const sums = [], hrefs = []; for (const [tab, k] of [['js', 8], ['web', 2], ['py', 1], ['rs', 1], ['java', 0], ['js', 8]]) { // แบบฝึกอยู่ในแท็บของภาษานั้น (โปรเจกต์อยู่ทั้ง JavaScript และ HTML + CSS)
-    await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator(`.cs-tabs [data-set="${tab}"]`)).toHaveAttribute('aria-pressed', 'true'); await expect(n).toHaveCount(k);
+    await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator('#cs-pick')).toHaveAttribute('data-set', tab); await expect(n).toHaveCount(k);
     for (const x of await page.locator('.cs-path a, .cs-more a').all()) { const h = await x.getAttribute('href'); if (!hrefs.includes(h)) { hrefs.push(h); sums.push((await x.locator('span').first().textContent()).split('/').map(Number)); } }
   }
   expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
@@ -636,7 +736,7 @@ test('อ่าน HTML/CSS: นับแท็ก/คำสั่ง · แท�
 
 test('ภารกิจเว็บ: เฉลยทุกด่านได้ 3 ดาวในฉากจริง · โค้ดตั้งต้นไม่ผ่าน · เล่นต่อกันจนจบแล้วกลับหน้าภารกิจเดิม', async ({ page }) => {
   const errors = await open(page, 'web', {});
-  await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('HTML + CSS');
+  await expect(page.locator('#cs-pick b')).toHaveText('HTML + CSS');
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(1);
   await page.click('#cs-go');
   for (const lv of W.LEVELS) {

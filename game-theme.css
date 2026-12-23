@@ -143,6 +143,7 @@ body.space.sky{background:
 .g-line{display:inline-block;margin-right:8px;padding:0 10px;border-radius:99px;background:var(--game-err);color:var(--game-night);font-size:var(--ome-fs-sm);font-weight:700;line-height:1.7}
 .g-tip{display:flex;gap:10px;padding:12px 18px;background:var(--sp-tip)}
 .g-tip > .ome-icon{flex:none;width:20px;height:20px;margin-top:3px;color:var(--sp-tip-ink)}
-.g-talk[hidden],.g-tip[hidden]{display:none}
+.g-why{margin-top:8px}.g-why p{margin:0;max-height:30svh;overflow:auto;padding-top:8px;border-top:1px solid var(--game-line)}.g-why [hidden]{display:none}
+.g-why[hidden],.g-talk[hidden],.g-tip[hidden]{display:none}
 @media (max-width:760px){.g-talk > img{width:60px;height:60px}.g-bub,.g-tip{padding:12px 16px;border-radius:22px}.g-bub{border-bottom-left-radius:6px}}
 @media (max-height:500px){.g-talk > img{display:none}}

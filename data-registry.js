@@ -207,6 +207,7 @@
     { key: 'tanot:codespace:mute', kind: 'local' }, // ปิดเสียงเกม codespace.html (ต่อเครื่อง)
     { key: 'tanot:codespace:works', kind: 'sync', mode: 'map' }, // ผลงานของฉัน codespace-make.html: {examdays: {step, code[], name, date, at}, 'examdays:data': {store, at}}
     { key: 'tanot:codespace:workdrafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างในขั้นสร้างของใช้ {examdays: {<ขั้น>: โค้ด}} (ต่อเครื่อง)
+    { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
