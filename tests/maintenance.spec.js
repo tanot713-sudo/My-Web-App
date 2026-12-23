@@ -137,6 +137,42 @@ test.describe('mnt-calc.js (known-answer)', () => {
     expect(C.foldWo(wo, [])).toMatchObject({ status: 'open', matCost: 0 });
   });
 
+  test('slaState: 24 ชม. / เวลาทำงานข้ามวันหยุด / หยุดนับตอนรออะไหล่ / เข้าถึง+ซ่อมเสร็จ / ไม่มี SLA', () => {
+    const T = (s) => new Date(s).getTime(), H = 3600000; // เวลาเครื่อง — ใช้ผลต่างในวันเดียวกัน/ข้ามวัน ไม่ขึ้นกับโซน
+    const wo = { id: 'w', no: 'x', kind: 'cm', asset: 'e', site: 's', reportedAt: T('2026-11-13T16:00:00'), priority: 'high', createdAt: 0 }; // ศุกร์
+    const ev = (at, set) => ({ id: String(at), wo: 'w', at: T(at), dev: 'A', set });
+    const sla = { high: { respond: 1, fix: 4 }, normal: { respond: null, fix: null }, clock: '24' };
+    const at = (evs, now, over) => C.slaState(C.foldWo(wo, evs), Object.assign({}, sla, over), T(now));
+    let s = at([], '2026-11-13T16:30:00');
+    expect(s.respond).toMatchObject({ left: H / 2, done: false, late: false, due: T('2026-11-13T17:00:00') });
+    expect(s.next).toBe(s.respond);
+    s = at([ev('2026-11-13T18:00:00', { arriveAt: T('2026-11-13T17:30:00') })], '2026-11-13T19:00:00');
+    expect(s.respond).toMatchObject({ left: -H / 2, done: true, late: true });
+    expect(s.next).toBe(s.fix);
+    expect(s.fix).toMatchObject({ left: H, due: T('2026-11-13T20:00:00') });
+    // เวลาทำงาน 8–17 จ–ศ: ศุกร์ 16–17 (1 ชม.) + จันทร์ 8–10 (2 ชม.) → เหลือ 1 ชม. ครบจันทร์ 11:00
+    const work = { clock: 'work', from: '08:00', to: '17:00', days: 5 };
+    expect(at([], '2026-11-16T10:00:00', work).fix).toMatchObject({ left: H, due: T('2026-11-16T11:00:00') });
+    expect(at([], '2026-11-13T16:30:00', work).fix.due).toBe(T('2026-11-16T11:00:00'));
+    expect(at([], '2026-11-14T12:00:00', Object.assign({}, work, { days: 6 })).fix.late).toBe(true); // เสาร์นับด้วย
+    // รออะไหล่ 17:00–20:00
+    const parts = [ev('2026-11-13T17:00:00', { status: 'parts', startAt: T('2026-11-13T16:30:00') })];
+    expect(at(parts, '2026-11-13T21:00:00', { pauseParts: true })).toMatchObject({ paused: true, fix: { left: 3 * H, due: null, late: false } });
+    expect(at(parts, '2026-11-13T21:00:00').fix.late).toBe(true);
+    const back = parts.concat(ev('2026-11-13T20:00:00', { status: 'progress' }), ev('2026-11-13T22:00:00', { status: 'done', endAt: T('2026-11-13T22:00:00') }));
+    expect(at(back, '2026-12-01T00:00:00', { pauseParts: true })).toMatchObject({ paused: false, next: null, fix: { left: H, done: true, late: false } });
+    // ไม่มี SLA: ระดับที่ไม่ตั้ง · PM · ยกเลิก · ไม่มีค่าตั้ง
+    expect(at([ev('2026-11-13T16:10:00', { priority: 'normal' })], '2026-11-13T17:00:00')).toBeNull();
+    expect(at([ev('2026-11-13T16:10:00', { status: 'cancel' })], '2026-11-13T17:00:00')).toBeNull();
+    expect(C.slaState(C.foldWo(Object.assign({}, wo, { kind: 'pm' }), []), sla, T('2026-11-13T17:00:00'))).toBeNull();
+    expect(C.slaState(C.foldWo(wo, []), undefined, 0)).toBeNull();
+    // ลำดับ: SLA เหลือน้อยก่อน แล้วความเร่งด่วน แล้วแจ้งก่อน
+    const f = (id, priority, h) => C.foldWo(Object.assign({}, wo, { id, priority, reportedAt: wo.reportedAt - h * H }), []);
+    expect(C.sortWo([f('n1', 'normal', 0), f('l', 'low', 9), f('n2', 'normal', 5), f('h1', 'high', 0), f('h2', 'high', 2)], sla, wo.reportedAt).map((x) => x.id)).toEqual(['h2', 'h1', 'n2', 'n1', 'l']);
+    // ซ่อมชั่วคราวที่ปิดแล้วยังต้องกลับไปทำ
+    expect([{ status: 'done', fixType: 'temp' }, { status: 'done', fixType: 'perm' }, { status: 'done', fixType: '' }, { status: 'parts' }].map(C.needsWork)).toEqual([true, false, false, true]);
+  });
+
   test('splitChecklist: เลขนำหน้า / บูลเล็ต / บรรทัดว่าง / ;', () => {
     expect(C.splitChecklist('1. ตรวจราวจับ\n2) ตรวจหวี\n- วัดกระแส\n• ทำความสะอาด\n\n   \n3.ตรวจเสียง; ตรวจน้ำมัน')).toEqual(
       ['ตรวจราวจับ', 'ตรวจหวี', 'วัดกระแส', 'ทำความสะอาด', 'ตรวจเสียง', 'ตรวจน้ำมัน']);
@@ -258,6 +294,7 @@ test.describe('mnt-calc.js (known-answer)', () => {
     expect(cm[H('Actual End')]).toBeInstanceOf(Date);
     expect(byNo['CM-261107-CCC'][H('Status')]).toBe('ล่าช้า'); // รออะไหล่แต่เลย planFinish
     expect(byNo['CM-261107-CCC'][H('Failure Mode')]).toBeNull(); // ช่องว่างเป็นค่าว่าง
+    expect(byNo['CM-261107-CCC'][H('Downtime (h)')]).toBeNull(); // ยังไม่รู้ downtime ≠ 0 (MTTR จะต่ำเกินจริง)
     const pm = byNo['PM-RN05-ESC-01-M3-2026-11'];
     expect(pm[H('Work Order Type')]).toBe('PM');
     expect(pm[H('Status')]).toBe('เสร็จ ล่าช้า');
@@ -384,12 +421,15 @@ async function newDevice(browser, { seed = true, sync = false, files = true, now
   const errors = await prepare(page);
   await page.clock.setFixedTime(now);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/maintenance.html');
+  await page.goto('/maintenance.html#tab=assets');
   await page.waitForSelector('nav.ome-nav');
   return { ctx, page, errors };
 }
 const mnt = (page, fn, ...args) => page.evaluate(fn, ...args);
 const idbAll = (page, db, store) => page.evaluate(([d, s]) => window.__mnt.idbAll(d, s), [db, store]);
+const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+const XLSX_LOCAL = path.join(__dirname, 'node_modules', 'xlsx', 'dist', 'xlsx.full.min.js');
+async function withXlsx(page) { await page.route(XLSX_CDN, (r) => r.fulfill({ path: XLSX_LOCAL, contentType: 'application/javascript' })); }
 async function openAsset(page, id) { await page.evaluate((id) => { location.hash = '#asset=' + id; }, id); await page.waitForSelector('#assetView [data-act="insp"]'); }
 async function fillInsp(page, { by = 'สมชาย', i1 = 'ok', i2 = 28.4, i3 = 'ok' } = {}) {
   await page.fill('#inspBy', by);
@@ -547,7 +587,7 @@ test.describe('หน้า maintenance.html', () => {
     await expect(page.locator('#dlgWoNew')).toHaveAttribute('open', '');
     await expect(page.locator('#wnSymptom')).toHaveValue('ตรวจหวีขั้นบันได');
     await expect(page.locator('#wnAsset')).toBeDisabled();
-    await page.selectOption('#wnPrio', 'high');
+    await page.click('#wnPrio [data-prio="high"]');
     await page.click('#formWoNew button[type="submit"]');
     await expect(page.locator('#dlgWoNew')).not.toHaveAttribute('open', '');
     await expect(page.locator('#dlgInsp')).not.toHaveAttribute('open', '');
@@ -589,6 +629,7 @@ test.describe('หน้า maintenance.html', () => {
     await A.page.click('#wNew');
     await A.page.fill('#wnAsset', 'RN05-ESC-01');
     await A.page.fill('#wnSymptom', 'เสียงดัง');
+    await A.page.click('#wnMore > summary');
     await A.page.fill('#wnBy', 'สมชาย');
     await A.page.click('#formWoNew button[type="submit"]');
     await expect(A.page.locator('#wList .list-row')).toHaveCount(1);
@@ -598,6 +639,7 @@ test.describe('หน้า maintenance.html', () => {
     await expect(B.page.locator('#wList .list-row')).toHaveCount(1);
     // ต่างคนต่างแก้ตอนยังไม่ซิงก์
     await A.page.locator('#wList .list-row').click();
+    await A.page.click('#woMore > summary');
     await A.page.selectOption('#woStatus', 'progress');
     await A.page.fill('#woAssignee', 'ช่างเอ');
     await A.page.click('#formWo button[type="submit"]');
@@ -729,7 +771,7 @@ test.describe('ปฏิทิน PM + compliance', () => {
     localStorage.setItem('tanot:mnt:assets', JSON.stringify([mk('e1', 'RN05-ESC-01', 's1', 2), mk('e2', 'RN05-ESC-02', 's1', 1), mk('e3', 'RN05-ESC-03', 's1', 2), mk('e4', 'RN05-ESC-04', 's1', 1), mk('e5', 'S02-ESC-01', 's2', 2)]));
     localStorage.setItem('tanot:mnt:plans', JSON.stringify([{ id: 'ESC|M3', type: 'ESC', typeName: 'บันไดเลื่อน', freq: 'M3', hours: 2, shift: '', edited: false, items, updatedAt: 1 }]));
     localStorage.setItem('tanot:mnt:settings', JSON.stringify({ v: 1, startMonth: '2026-10', project: '', line: '', inspector: '', labelSize: '3x8' }));
-    localStorage.setItem('tanot:mnt:ui', JSON.stringify({ tab: 'calendar', status: 'active' }));
+    localStorage.setItem('tanot:mnt:ui', JSON.stringify({ tab: 'calendar', day: '2026-11-18', status: 'active' }));
   }
 
   test('กลุ่มเลยกำหนด/ถึงกำหนด/ทั้งเดือน + ป้ายงานค้างในรายการอุปกรณ์ + ตรวจทั้งสถานที่ลงใบตรวจรอบเดียวกัน + compliance', async ({ browser }) => {
@@ -795,10 +837,127 @@ test.describe('ปฏิทิน PM + compliance', () => {
   });
 });
 
+test.describe('แท็บวันนี้ + ขั้นตอนใบงาน + SLA', () => {
+  test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
+  const fold = (page) => page.evaluate(async () => {
+    const wos = await window.__mnt.idbAll('tanot-mnt', 'wo'), evs = await window.__mnt.idbAll('tanot-mnt', 'woev');
+    return wos.map((w) => { const f = window.MntCalc.foldWo(w, evs); return Object.assign(f, { evs: f.timeline.length, timeline: null }); });
+  });
+
+  test('ตั้ง SLA → แจ้งซ่อม → ถึงหน้างาน → เริ่ม → ปิดแบบชั่วคราวพร้อมเหตุผล → แก้ถาวร · เวลาลงเอง · วันนี้เปิดเป็นหน้าแรก', async ({ browser }) => {
+    const { ctx, page, errors } = await newDevice(browser);
+    await page.click('[data-tab="io"]');
+    await page.fill('#sla_high_respond', '1');
+    await page.fill('#sla_high_fix', '4');
+    await page.locator('#sla_high_fix').blur();
+    expect((await page.evaluate(() => window.__mnt.getSettings())).sla).toMatchObject({ high: { respond: 1, fix: 4 }, normal: { respond: null, fix: null }, clock: '24' });
+    // วันใหม่: แท็บที่จำไว้ไม่ใช้ — เปิดมาเป็นวันนี้
+    await page.evaluate(() => { const u = JSON.parse(localStorage.getItem('tanot:mnt:ui')); u.day = '2026-11-17'; localStorage.setItem('tanot:mnt:ui', JSON.stringify(u)); });
+    await page.reload();
+    await expect(page.locator('[data-tab="today"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('[data-today="due"] [data-aid="e1"]')).toHaveCount(1);
+
+    await page.click('#tNew');
+    await page.fill('#wnAsset', 'rn05-esc-01');
+    await page.fill('#wnSymptom', 'หยุดเอง');
+    await page.click('#wnPrio [data-prio="high"]');
+    await page.click('#wnMore > summary');
+    await page.fill('#wnAt', '2026-11-18T23:59');
+    await page.click('#formWoNew button[type="submit"]');
+    await expect(page.locator('#wnMsg')).not.toBeEmpty(); // อนาคต
+    expect(await fold(page)).toHaveLength(0);
+    await page.fill('#wnAt', await page.evaluate(() => { const d = new Date(Date.now() - 2 * 3600000), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()); })); // แจ้งไว้ 2 ชม. ก่อน
+    await page.click('#formWoNew button[type="submit"]');
+    const row = page.locator('[data-today="wo"] .list-row');
+    await expect(row).toHaveCount(1);
+    await expect(row.locator('.badge.err').first()).toContainText('เข้าถึงเกิน 1 ชม.');
+
+    await row.click();
+    await expect(page.locator('#woLate')).toBeVisible();
+    await page.click('[data-step="arrive"]');
+    await expect(page.locator('[data-step].primary')).toHaveAttribute('data-step', 'start');
+    await page.clock.setFixedTime(NOW.getTime() + 10 * 60000); // เวลาจริงเดินเสมอ (id ของ event มาจากเวลา)
+    await expect(page.locator('[data-step].primary')).toHaveAttribute('data-step', 'start');
+    await page.click('[data-step="start"]');
+    await expect(page.locator('[data-step].primary')).toHaveAttribute('data-step', 'close');
+    let f = (await fold(page))[0];
+    expect(f).toMatchObject({ status: 'progress', arriveAt: NOW.getTime(), startAt: NOW.getTime() + 10 * 60000, endAt: null, evs: 2 });
+    expect(f.reportedAt).toBe(NOW.getTime() - 2 * 3600000);
+
+    await page.clock.setFixedTime(NOW.getTime() + 60 * 60000);
+    // กดปิดงานแล้วเปลี่ยนใจ = ไม่มีอะไรถูกบันทึก
+    await page.click('[data-step="close"]');
+    await expect(page.locator('#woCause')).toBeVisible();
+    await page.click('#woClose');
+    expect((await fold(page))[0]).toMatchObject({ status: 'progress', evs: 2 });
+
+    await row.click();
+    await page.click('[data-step="close"]');
+    await page.fill('#woCause', 'เซ็นเซอร์หลวม');
+    await page.click('[data-fix="temp"]');
+    await page.fill('#woReason', 'เข้าพื้นที่ไม่ได้');
+    await page.click('#woSave');
+    await expect(page.locator('#dlgWo')).not.toHaveAttribute('open', '');
+    f = (await fold(page))[0];
+    expect(f).toMatchObject({ status: 'done', fixType: 'temp', cause: 'เซ็นเซอร์หลวม', slaReason: 'เข้าพื้นที่ไม่ได้', endAt: NOW.getTime() + 60 * 60000, downtimeH: 3, evs: 3 });
+    await expect(row).toHaveCount(0);
+
+    await page.clock.setFixedTime(NOW.getTime() + 5 * 3600000);
+    // ชั่วคราว → ยังอยู่ในวันนี้จนแก้ถาวร · เวลาเสร็จเดิมไม่ถูกแก้
+    await page.locator('[data-today="temp"] .list-row').click();
+    await page.click('[data-step="perm"]');
+    await page.fill('#woAction', 'เปลี่ยนเซ็นเซอร์');
+    await page.click('#woSave');
+    await expect(page.locator('[data-today="temp"]')).toHaveCount(0);
+    expect((await fold(page))[0]).toMatchObject({ status: 'done', fixType: 'perm', action: 'เปลี่ยนเซ็นเซอร์', endAt: NOW.getTime() + 60 * 60000, downtimeH: 3, evs: 4 });
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
+  test('ใบงานเก่า (ไม่มีช่องใหม่): เปิดแล้วบันทึกแค่โน้ต = event ไม่มีค่าอื่นติดไป · เวลาสลับลำดับถูกเตือน', async ({ browser }) => {
+    const { ctx, page, errors } = await newDevice(browser);
+    await page.evaluate(async (t) => {
+      await window.__mnt.idbPut('tanot-mnt', 'wo', { id: 'w1', no: 'CM-261105-AAA', kind: 'cm', asset: 'e1', site: 's1', reportedAt: t - 86400000, priority: 'normal', symptom: 'เสียงดัง', dev: 'dx', createdAt: t });
+      await window.__mnt.idbPut('tanot-mnt', 'woev', { id: 'w1|a|dx', wo: 'w1', at: t, dev: 'dx', set: { status: 'done', endAt: t, downtimeH: 4 }, note: '', photos: [] });
+    }, NOW.getTime());
+    await page.evaluate(() => window.__mnt.openWo('w1'));
+    await expect(page.locator('#dlgWo')).toHaveAttribute('open', '');
+    await expect(page.locator('#woSteps')).toBeHidden();
+    await expect(page.locator('#woSla')).toBeHidden();
+    await page.fill('#woNote', 'ตรวจซ้ำแล้ว');
+    await page.click('#woSave');
+    await expect(page.locator('#dlgWo')).not.toHaveAttribute('open', '');
+    const last = (await idbAll(page, 'tanot-mnt', 'woev')).find((e) => e.note === 'ตรวจซ้ำแล้ว');
+    expect(last.set).toEqual({});
+    await page.evaluate(() => window.__mnt.openWo('w1'));
+    await page.click('#woMore > summary');
+    await page.fill('#woStart', '2026-11-19T10:00');
+    await page.click('#woSave');
+    await expect(page.locator('#woMsg')).toContainText('ลำดับเวลาไม่ถูกต้อง');
+    expect(await idbAll(page, 'tanot-mnt', 'woev')).toHaveLength(2);
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
+  test('หน้ารายงาน: ใบแจ้งซ่อมที่ยังไม่เริ่มนับเป็นงานค้าง และไม่ดึง MTTR ลง', async ({ browser }) => {
+    const { ctx, page } = await newDevice(browser);
+    await page.evaluate(async (t) => {
+      const D = 86400000, put = window.__mnt.idbPut;
+      for (const [id, d] of [['w1', 3], ['w2', 2], ['w3', 1]]) await put('tanot-mnt', 'wo', { id, no: 'CM-' + id, kind: 'cm', asset: 'e1', site: 's1', reportedAt: t - d * D, priority: 'normal', symptom: 'x', dev: 'dx', createdAt: t });
+      await put('tanot-mnt', 'woev', { id: 'w1|a|dx', wo: 'w1', at: t - 3 * D + 9 * 3600000, dev: 'dx', set: { status: 'done', startAt: t - 3 * D, endAt: t - 3 * D + 9 * 3600000, downtimeH: 9 }, note: '', photos: [] });
+      await put('tanot-mnt', 'woev', { id: 'w3|a|dx', wo: 'w3', at: t, dev: 'dx', set: { status: 'progress', startAt: t - D }, note: '', photos: [] });
+    }, NOW.getTime());
+    await withXlsx(page);
+    await page.goto('/report-dashboard.html?src=maintenance&from=2026-11-01&to=2026-11-30');
+    const kpi = page.locator('.mn-kpi-primary');
+    await expect(kpi.filter({ hasText: /MTTR/ }).locator('.v')).toContainText('9.0', { timeout: 20000 });
+    await expect(kpi.nth(2).locator('.v')).toContainText('2');
+    await ctx.close();
+  });
+});
+
 test.describe('นำเข้า/ส่งออก Excel', () => {
   const XLSX = require('xlsx');
-  const XLSX_CDN = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-  const XLSX_LOCAL = path.join(__dirname, 'node_modules', 'xlsx', 'dist', 'xlsx.full.min.js');
   test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
 
   // ไฟล์ input ของ est-cost ตามสัญญาคอลัมน์ในเอกสารหัวข้อ 1.1 (5 ชีต, 2 สถานี, 3 ประเภท)
@@ -815,7 +974,6 @@ test.describe('นำเข้า/ส่งออก Excel', () => {
     add('PROJECT', [['PROJECT'], ['key', '', 'value'], ['project_name', null, 'โครงการทดสอบ'], ['project_short_name', null, 'LN1']]);
     return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
   }
-  async function withXlsx(page) { await page.route(XLSX_CDN, (r) => r.fulfill({ path: XLSX_LOCAL, contentType: 'application/javascript' })); }
 
   test('B6 นำเข้า: จำนวนอุปกรณ์/แผน/รายการตรวจตรง · เติม settings · นำเข้าซ้ำไม่เพิ่มซ้ำ · ไฟล์ผิดไม่เขียนอะไร', async ({ browser }) => {
     const { ctx, page, errors } = await newDevice(browser, { seed: false });

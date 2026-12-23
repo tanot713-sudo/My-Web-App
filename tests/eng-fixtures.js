@@ -130,7 +130,9 @@ function maintenance(h) {
       await p.reload(); await p.waitForSelector('nav.ome-nav'); await settle(p, 700);
     },
     states: [
-      ['base', async (p) => { await settle(p, 500); }],
+      ['tab-today', async (p) => { await tab('today')(p); }],
+      ['dlg-today-new', async (p) => { await dom(p, '#tNew'); await p.evaluate(() => { document.getElementById('wnMore').open = true; }); await settle(p, 250); }],
+      ['base', async (p) => { await tab('assets')(p); }],
       ['filter-empty', async (p) => { await p.fill('#aSearch', 'zzzz'); await settle(p, 300); }],
       ['filter-reset', async (p) => { await p.fill('#aSearch', ''); await settle(p, 300); }],
       ['sites-plans-open', async (p) => { await p.evaluate(() => { document.getElementById('dSites').open = true; document.getElementById('dPlans').open = true; }); await settle(p, 300); }],
@@ -161,7 +163,7 @@ function maintenance(h) {
       ['wo-filter-all', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); }],
       ['wo-filter-empty', async (p) => { await sel(p, '#wfStatus', 'cancel'); await settle(p, 300); }],
       ['dlg-wo', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); await dom(p, '#wList [data-wid="w1"]'); await settle(p, 600); }],
-      ['dlg-wo-edit', async (p) => { await dom(p, '#woPartAdd'); await sel(p, '#woStatus', 'done'); await val(p, '#woLabor', 300); await settle(p, 250); }],
+      ['dlg-wo-edit', async (p) => { await p.evaluate(() => { document.getElementById('woMore').open = true; }); await dom(p, '#woPartAdd'); await sel(p, '#woStatus', 'done'); await val(p, '#woLabor', 300); await settle(p, 250); }],
       ['dlg-wo-nochange', async (p) => { await closeAll(p); await dom(p, '#wList [data-wid="w2"]'); await settle(p, 500); await dom(p, '#formWo button[type=submit]'); await settle(p, 250); }],
       ['tab-io', async (p) => { await tab('io')(p); }],
       ['io-bad-file', async (p) => { await p.setInputFiles('#ioFile', { name: 'bad.xlsx', mimeType: 'application/octet-stream', buffer: estCostXlsx(XLSX, 'bad') }); await settle(p, 900); }],

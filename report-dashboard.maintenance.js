@@ -101,6 +101,7 @@
       equipmentno: roleCol(st,['equipmentno','equipment no','equipment id','รหัสเครื่องจักร','รหัสอุปกรณ์']),
       equipmenttype: roleCol(st,['equipmenttype','equipment type','ประเภทเครื่องจักร','ประเภทอุปกรณ์']),
       downtime: roleCol(st,['downtime','เวลาหยุด','หยุดทำงาน']),
+      planstart: roleCol(st,['planstart','plan start','planworkstart']),
       planfinish: roleCol(st,['planfinish','plan finish','planworkfinish','กำหนดเสร็จ']),
       actstart: roleCol(st,['actworkstart','actualstart','actual start','เริ่มปฏิบัติงาน','เริ่มจริง']),
       actend: roleCol(st,['actworkend','actualend','actual end','เสร็จปฏิบัติงาน','เสร็จจริง']),
@@ -126,12 +127,14 @@
       var actend=date(c.actend?r[c.actend.key]:null);
       var actstart=date(c.actstart?r[c.actstart.key]:null);
       var planfinish=date(c.planfinish?r[c.planfinish.key]:null);
+      var planstart=date(c.planstart?r[c.planstart.key]:null);
       return {
         raw:r,i:i,
         workorder: c.workorder?text(r[c.workorder.key]):('WO-'+(i+1)),
         equipmentno: c.equipmentno?text(r[c.equipmentno.key])||L('(ไม่ระบุ)','(unspecified)'):L('(ไม่ระบุ)','(unspecified)'),
         equipmenttype: c.equipmenttype?text(r[c.equipmenttype.key]):'',
         downtime: num(c.downtime?r[c.downtime.key]:null),
+        planstart: planstart,
         planfinish: planfinish,
         actstart: actstart,
         actend: actend,
@@ -141,7 +144,7 @@
         failuremode: c.failuremode?text(r[c.failuremode.key]):'',
         workordertype: c.workordertype?text(r[c.workordertype.key]):'',
         line: c.line?text(r[c.line.key]):'',
-        anchorDate: actend||actstart||planfinish
+        anchorDate: actend||actstart||planfinish||planstart /* ใบแจ้งซ่อมที่ยังไม่เริ่มมีแค่วันแจ้ง — ห้ามหล่นหาย */
       };
     }).filter(function(r){return r.anchorDate;});
     if(rows.length<2) return ov==='maintenance' ? {st:st,rows:[],cols:c,noMatch:true} : null;
@@ -387,12 +390,16 @@
      เทียบกับ 7 วันก่อนหน้าเพื่อโชว์ delta แบบ "จากสัปดาห์ก่อน" ตาม template */
   function backlogAsOf(rows, asOf){
     return rows.filter(function(r){
-      if(!r.actstart||r.actstart>asOf)return false;
+      /* งาน CM ที่แจ้งแล้วแต่ยังไม่เริ่มซ่อม = ค้างเหมือนกัน (นับจากวันแจ้ง) เว้นแต่สถานะบอกว่าปิด/ยกเลิก */
+      var from=r.actstart;
+      if(!from&&classifyWO(r.workordertype,r.failuremode,r.status)==='cm'&&woStatus(r.status)!=='done'&&!/ยกเลิก|cancel/i.test(r.status))from=r.planstart;
+      if(!from||from>asOf)return false;
       return !r.actend||r.actend>asOf;
     }).length;
   }
   function computeBacklog(rows){
-    var maxDate=rows.reduce(function(m,r){return (!m||r.anchorDate>m)?r.anchorDate:m;},null);
+    var maxDate=null;
+    rows.forEach(function(r){[r.anchorDate,r.actstart,r.planstart].forEach(function(d){if(d&&(!maxDate||d>maxDate))maxDate=d;});});
     if(!maxDate)return {value:0,delta:0};
     var weekAgo=new Date(maxDate.getTime()-7*86400000);
     return {value:backlogAsOf(rows,maxDate), delta:backlogAsOf(rows,maxDate)-backlogAsOf(rows,weekAgo)};

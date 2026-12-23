@@ -184,6 +184,11 @@
   note: '',                     // บันทึกในไทม์ไลน์ (ไม่บังคับ)
   photos: [ PhotoRef ] }
 ```
+
+ช่องที่เพิ่มใน `set` (ไม่ต้องขึ้นรุ่น IndexedDB; ใบเก่าที่ไม่มี = ค่าว่าง): `arriveAt` (ms ถึงหน้างาน) · `slaReason` (เหตุผลที่เกิน SLA) · `fixType` (`'temp'` ซ่อมชั่วคราว รอแก้ถาวร | `'perm'` | `''`)
+
+`settings.sla` = `{ high|normal|low: { respond, fix } (ชั่วโมง, null = ไม่กำหนด), clock: '24'|'work', from, to: 'HH:MM', days: 5|6|7, pauseParts }`
+
 สถานะปัจจุบัน = `MntCalc.foldWo(wo, events)`: เรียง event ตาม `at` (เท่ากันตัดสินด้วย `dev`) แต่ละช่องใน `set` ค่าหลังสุดชนะ · `note`/`photos` สะสมเป็นไทม์ไลน์ · `matCost` = Σ qty×unitCost · ลบใบงาน = event `status:'cancel'` (ไม่ลบ doc)
 
 ### 3.3 IndexedDB `tanot-mnt-<ปี ค.ศ.>` (version 1) — ผลตรวจเช็ก แยกฐานข้อมูลรายปี

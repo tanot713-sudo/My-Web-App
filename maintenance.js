@@ -93,7 +93,7 @@
     remarks: 'หมายเหตุ',
     woKind: 'ชนิดงาน',
     kindCm: 'ซ่อม (CM)',
-    priority: 'ความสำคัญ',
+    priority: 'ความเร่งด่วน',
     prioHigh: 'สูง',
     prioNormal: 'ปกติ',
     prioLow: 'ต่ำ',
@@ -119,7 +119,7 @@
     type: 'ประเภท',
     calendar: 'ปฏิทิน PM',
     month: 'เดือน',
-    io: 'นำเข้า/ส่งออก',
+    io: 'ข้อมูล/ตั้งค่า',
     labelSize: 'ขนาดป้าย',
     note: 'บันทึก',
     addSiteFirst: 'เพิ่มสถานที่ก่อน',
@@ -287,7 +287,55 @@
     w_planNoEquip: 'PM_PLAN: code "{c}" ไม่มีใน EQUIPMENT',
     w_noPlanSheet: 'ไม่มีชีต PM_PLAN',
     w_equipNoPlan: 'EQUIPMENT: code "{c}" ไม่มีแผนใน PM_PLAN',
-    noOpenWos: 'ไม่มีใบงานที่เปิดอยู่'
+    noOpenWos: 'ไม่มีใบงานที่เปิดอยู่',
+    today: 'วันนี้',
+    repairs: 'งานซ่อม',
+    pmOverdue: 'PM เลยกำหนด',
+    pmDue: 'PM ถึงกำหนด',
+    tempJobs: 'รอแก้ถาวร',
+    seeAll: 'ดูทั้งหมด ({n})',
+    allClear: 'ไม่มีงานค้าง',
+    more: 'เพิ่มเติม',
+    reportedTime: 'เวลาที่แจ้ง',
+    result: 'ผลการซ่อม',
+    details: 'รายละเอียด',
+    fixType: 'การซ่อม',
+    fixPerm: 'ถาวร',
+    fixTemp: 'ชั่วคราว',
+    arriveAt: 'ถึงหน้างาน',
+    slaReason: 'เหตุผลที่เกิน SLA',
+    rsAccess: 'เข้าพื้นที่ไม่ได้',
+    rsParts: 'รออะไหล่',
+    rsApprove: 'รออนุมัติ',
+    rsBusy: 'ติดงานด่วนอื่น',
+    stArrive: 'ถึงหน้างาน',
+    stStart: 'เริ่มซ่อม',
+    stClose: 'ปิดงาน',
+    stParts: 'รออะไหล่',
+    stResume: 'ซ่อมต่อ',
+    stPerm: 'แก้ถาวรแล้ว',
+    timeOrder: 'ลำดับเวลาไม่ถูกต้อง: แจ้ง → ถึงหน้างาน → เริ่ม → เสร็จ',
+    futureTime: 'เวลาที่แจ้งอยู่ในอนาคต',
+    respLeft: 'เข้าถึงใน {t}',
+    respOver: 'เข้าถึงเกิน {t}',
+    respOk: 'เข้าถึงทัน',
+    fixLeft: 'ซ่อมเสร็จใน {t}',
+    fixOver: 'ซ่อมเกิน {t}',
+    fixOk: 'ซ่อมทัน',
+    dueAt: 'ครบ {t}',
+    slaPaused: 'หยุดนับ SLA',
+    minN: '{n} นาที',
+    slaTitle: 'SLA งานซ่อม (CM)',
+    slaResp: 'เข้าถึง (ชม.)',
+    slaFix: 'ซ่อมเสร็จ (ชม.)',
+    slaClock: 'นับเวลา',
+    clock24: '24 ชั่วโมง',
+    clockWork: 'เวลาทำงาน',
+    workDays: 'วันทำงาน',
+    d5: 'จ–ศ',
+    d6: 'จ–ส',
+    d7: 'ทุกวัน',
+    pauseParts: 'หยุดนับระหว่างรออะไหล่'
   },
   en: {
     title: 'Maintenance log',
@@ -361,7 +409,7 @@
     remarks: 'Remarks',
     woKind: 'Work type',
     kindCm: 'Repair (CM)',
-    priority: 'Priority',
+    priority: 'Urgency',
     prioHigh: 'High',
     prioNormal: 'Normal',
     prioLow: 'Low',
@@ -387,7 +435,7 @@
     type: 'Type',
     calendar: 'PM calendar',
     month: 'Month',
-    io: 'Import / export',
+    io: 'Data / settings',
     labelSize: 'Label size',
     note: 'Note',
     addSiteFirst: 'Add a site first',
@@ -555,7 +603,55 @@
     w_planNoEquip: 'PM_PLAN: code "{c}" is not in EQUIPMENT',
     w_noPlanSheet: 'No PM_PLAN sheet',
     w_equipNoPlan: 'EQUIPMENT: code "{c}" has no plan in PM_PLAN',
-    noOpenWos: 'No open work orders'
+    noOpenWos: 'No open work orders',
+    today: 'Today',
+    repairs: 'Repairs',
+    pmOverdue: 'PM overdue',
+    pmDue: 'PM due',
+    tempJobs: 'Awaiting permanent fix',
+    seeAll: 'See all ({n})',
+    allClear: 'Nothing pending',
+    more: 'More',
+    reportedTime: 'Reported at',
+    result: 'Repair result',
+    details: 'Details',
+    fixType: 'Repair type',
+    fixPerm: 'Permanent',
+    fixTemp: 'Temporary',
+    arriveAt: 'On site',
+    slaReason: 'Reason SLA was missed',
+    rsAccess: 'No site access',
+    rsParts: 'Waiting for parts',
+    rsApprove: 'Waiting for approval',
+    rsBusy: 'Busy with another urgent job',
+    stArrive: 'Arrived on site',
+    stStart: 'Start repair',
+    stClose: 'Close job',
+    stParts: 'Waiting for parts',
+    stResume: 'Resume repair',
+    stPerm: 'Permanently fixed',
+    timeOrder: 'Times are out of order: reported → on site → start → finish',
+    futureTime: 'Reported time is in the future',
+    respLeft: 'Respond in {t}',
+    respOver: 'Response late by {t}',
+    respOk: 'Responded in time',
+    fixLeft: 'Fix in {t}',
+    fixOver: 'Fix late by {t}',
+    fixOk: 'Fixed in time',
+    dueAt: 'Due {t}',
+    slaPaused: 'SLA paused',
+    minN: '{n} min',
+    slaTitle: 'Repair (CM) SLA',
+    slaResp: 'Respond (h)',
+    slaFix: 'Fix (h)',
+    slaClock: 'Clock',
+    clock24: '24 hours',
+    clockWork: 'Working hours',
+    workDays: 'Working days',
+    d5: 'Mon–Fri',
+    d6: 'Mon–Sat',
+    d7: 'Every day',
+    pauseParts: 'Pause while waiting for parts'
   }
   });
 
@@ -619,10 +715,11 @@
   var ui = (function () {
     var v = {};
     try { v = JSON.parse(localStorage.getItem(K.ui)) || {}; } catch (e) {}
-    return { tab: v.tab || 'assets', site: v.site || '', system: v.system || '', type: v.type || '', status: v.status === '' ? '' : (v.status || 'active'), by: v.by || '', q: '' };
+    return { tab: v.day === today() && v.tab || 'today', // เปิดครั้งแรกของวัน = แท็บวันนี้
+       site: v.site || '', system: v.system || '', type: v.type || '', status: v.status === '' ? '' : (v.status || 'active'), by: v.by || '', q: '' };
   })();
   function saveUi() {
-    try { localStorage.setItem(K.ui, JSON.stringify({ tab: ui.tab, site: ui.site, system: ui.system, type: ui.type, status: ui.status, by: ui.by })); } catch (e) {}
+    try { localStorage.setItem(K.ui, JSON.stringify({ tab: ui.tab, day: today(), site: ui.site, system: ui.system, type: ui.type, status: ui.status, by: ui.by })); } catch (e) {}
   }
 
   /* ── IndexedDB (สคีมามาจาก registry) ── */
@@ -729,12 +826,15 @@
   }
 
   /* ══════════ แท็บ ══════════ */
-  var TABS = [{ id: 'assets', key: 'assets', icon: 'wrench' }];
+  var TABS = [{ id: 'today', key: 'today', icon: 'list-checks' }, { id: 'wo', key: 'wos', icon: 'wrench' }, { id: 'calendar', key: 'calendar', icon: 'calendar-clock' },
+    { id: 'assets', key: 'assets', icon: 'box' }, { id: 'io', key: 'io', icon: 'settings' }];
   var renderers = {}; // tab id → ฟังก์ชันวาด
   function renderTabs() {
     $('tabs').innerHTML = TABS.map(function (t) {
       return '<button class="tab" type="button" role="tab" data-tab="' + t.id + '" aria-selected="' + (ui.tab === t.id) + '">' + icon(t.icon) + ' ' + esc(T(t.key)) + '</button>';
     }).join('');
+    var on = $('tabs').querySelector('[aria-selected="true"]');
+    if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function showTab(id) {
     if (!TABS.some(function (t) { return t.id === id; })) id = TABS[0].id;
@@ -1706,7 +1806,6 @@
   window.addEventListener('load', function () { flushOutbox(); updatePending(); });
 
   /* ══════════ แท็บปฏิทิน PM + compliance ══════════ */
-  TABS.push({ id: 'calendar', key: 'calendar', icon: 'calendar-clock' });
   var calMonth = today().slice(0, 7);
   var calToken = 0;
 
@@ -1828,7 +1927,6 @@
 
   /* ══════════ แท็บใบสั่งงาน ══════════
      wo = header สร้างครั้งเดียว ไม่แก้อีก · woev = event ต่อท้ายอย่างเดียว (แต่ละเครื่องเขียนแต่ของตัวเอง) · สถานะปัจจุบัน = MntCalc.foldWo */
-  TABS.push({ id: 'wo', key: 'wos', icon: 'wrench' });
   var WO_KEYS = { open: 'wsOpen', progress: 'wsProgress', parts: 'wsParts', done: 'wsDone', cancel: 'wsCancel' };
   function woStatus(k) { return WO_KEYS[k] ? T(WO_KEYS[k]) : k; }
   var WO_BADGE = { open: 'accent', progress: 'info', parts: 'warn', done: 'ok', cancel: '' };
@@ -1843,11 +1941,10 @@
       return r.wos.map(function (w) { return C.foldWo(w, by[w.id] || []); });
     });
   }
-  function isOpenWo(f) { return f.status === 'open' || f.status === 'progress' || f.status === 'parts'; }
   renderers.openWoCounts = function () {
     return loadFolded().then(function (list) {
       var m = {};
-      list.forEach(function (f) { if (isOpenWo(f)) m[f.asset] = (m[f.asset] || 0) + 1; });
+      list.forEach(function (f) { if (C.needsWork(f)) m[f.asset] = (m[f.asset] || 0) + 1; });
       return m;
     }).catch(function () { return {}; });
   };
@@ -1855,11 +1952,20 @@
     var end = f.status === 'done' && f.endAt ? f.endAt : Date.now(), d = Math.max(0, Math.floor((end - f.reportedAt) / 86400000));
     return T('daysN', { n: d });
   }
-  function woRow(f, assets, sites) {
-    var a = assets[f.asset];
-    return '<div class="list-row" data-wid="' + esc(f.id) + '"><div class="grow"><div class="title">' + esc(f.no) + ' · ' + esc(a ? a.code : '?') + '</div>' +
-      '<div class="meta">' + esc(f.symptom || '—') + '</div>' +
-      '<div class="badges">' + (f.priority === 'high' ? '<span class="badge err">' + esc(T('prioHigh')) + '</span>' : '') + '<span class="badge ' + (WO_BADGE[f.status] || '') + '">' + esc(woStatus(f.status)) + '</span>' +
+  function durText(ms) { var m = Math.max(1, Math.round(Math.abs(ms) / 60000)); return m < 60 ? T('minN', { n: m }) : T('hoursUnit', { n: num(m / 60, 1) }); }
+  function slaBadge(k, x, paused) { // k = 'resp' | 'fix'
+    if (!x) return '';
+    if (x.late) return '<span class="badge err">' + esc(T(k + 'Over', { t: durText(x.left) })) + '</span>';
+    if (x.done) return '<span class="badge ok">' + esc(T(k + 'Ok')) + '</span>';
+    return '<span class="badge ' + (paused ? '' : x.left < x.limit / 4 ? 'warn' : 'info') + '">' + esc(T(k + 'Left', { t: durText(x.left) })) + '</span>';
+  }
+  function slaNow(f) { return C.slaState(f, getSettings().sla, Date.now()); }
+  function woRow(f, assets) {
+    var a = assets[f.asset], s = slaNow(f), n = s && s.next;
+    return '<div class="list-row" data-wid="' + esc(f.id) + '"><div class="grow"><div class="title">' + esc(a ? a.code : '?') + ' · ' + esc(f.symptom || '—') + '</div>' +
+      '<div class="meta">' + esc([siteName(f.site), f.no].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="badges">' + (n ? slaBadge(n === s.respond ? 'resp' : 'fix', n, s.paused) : '') + (f.priority === 'high' ? '<span class="badge err">' + esc(T('prioHigh')) + '</span>' : '') +
+      '<span class="badge ' + (WO_BADGE[f.status] || '') + '">' + esc(woStatus(f.status)) + '</span>' + (f.status === 'done' && f.fixType === 'temp' ? '<span class="badge warn">' + esc(T('tempJobs')) + '</span>' : '') +
       '<span class="badge">' + esc(ageText(f)) + '</span></div></div></div>';
   }
   function renderWo() {
@@ -1872,14 +1978,15 @@
     loadFolded().then(function (list) {
       if (token !== woToken) return;
       var rows = list.filter(function (f) {
-        if (woFilter.status === 'active' ? !isOpenWo(f) : woFilter.status && f.status !== woFilter.status) return false;
+        if (woFilter.status === 'active' ? !C.needsWork(f) : woFilter.status && f.status !== woFilter.status) return false;
         if (woFilter.site && f.site !== woFilter.site) return false;
         if (woFilter.prio && f.priority !== woFilter.prio) return false;
         return true;
-      }).sort(function (a, b) { return b.reportedAt - a.reportedAt; });
+      });
+      rows = woFilter.status === 'active' ? C.sortWo(rows, getSettings().sla, Date.now()) : rows.sort(function (a, b) { return b.reportedAt - a.reportedAt; });
       $('wList').innerHTML = !list.length ? '<div class="empty">' + icon('wrench') + '<p class="empty-title">' + esc(T('noWos')) + '</p></div>'
         : !rows.length ? '<div class="empty">' + icon('circle-check') + '<p>' + esc(T('noWosFilter')) + '</p></div>'
-        : '<div class="list">' + rows.map(function (f) { return woRow(f, assets, sites); }).join('') + '</div>';
+        : '<div class="list">' + rows.map(function (f) { return woRow(f, assets); }).join('') + '</div>';
     });
   }
   renderers.wo = renderWo;
@@ -1891,18 +1998,68 @@
     if (row) openWo(row.getAttribute('data-wid'));
   });
 
+  /* ══════════ แท็บวันนี้: งานซ่อมค้าง (ใกล้หมด SLA ก่อน) → PM เลยกำหนด/ถึงกำหนด → ซ่อมชั่วคราวที่ต้องกลับไปแก้ ══════════ */
+  var TODAY_MAX = 5, todayToken = 0;
+  function renderToday() {
+    var token = ++todayToken, assets = getAssets(), by = {};
+    assets.forEach(function (a) { by[a.id] = a; });
+    if (!assets.length) {
+      $('tBody').innerHTML = '<div class="empty">' + icon('box') + '<p class="empty-title">' + esc(T('noAssets')) + '</p><button class="btn" type="button" data-go="assets">' + icon('plus') + esc(T('addAsset')) + '</button></div>';
+      return;
+    }
+    Promise.all([loadFolded(), loadAllInsp()]).then(function (r) {
+      if (token !== todayToken) return;
+      var due = C.dueList({ assets: assets, plans: getPlans(), settings: getSettings(), done: C.doneIndex(r[1]), today: today(), ahead: 0 });
+      var work = r[0].filter(C.needsWork), pm = function (st) { return due.filter(function (x) { return x.state === st; }); };
+      var card = function (id, title, list, row, go, cls) {
+        return !list.length ? '' : '<section class="card" data-today="' + id + '"><div class="card-head"><h2>' + esc(T(title)) + '</h2><span class="badge ' + cls + '">' + num(list.length) + '</span></div>' +
+          '<div class="list">' + list.slice(0, TODAY_MAX).map(row).join('') + '</div>' +
+          (list.length > TODAY_MAX ? '<button class="btn sm ghost" type="button" data-go="' + go + '">' + esc(T('seeAll', { n: num(list.length) })) + '</button>' : '') + '</section>';
+      };
+      var wr = function (f) { return woRow(f, by); }, cr = function (x) { return calRow(x); };
+      $('tBody').innerHTML = card('wo', 'repairs', C.sortWo(work.filter(function (f) { return f.status !== 'done'; }), getSettings().sla, Date.now()), wr, 'wo', '') +
+        card('overdue', 'pmOverdue', pm('overdue'), cr, 'calendar', 'err') + card('due', 'pmDue', pm('due'), cr, 'calendar', '') +
+        card('temp', 'tempJobs', work.filter(function (f) { return f.status === 'done'; }), wr, 'wo', 'warn') ||
+        '<div class="empty">' + icon('circle-check') + '<p class="empty-title">' + esc(T('allClear')) + '</p></div>';
+    });
+  }
+  renderers.today = renderToday;
+  $('tNew').addEventListener('click', function () { openWoNew(null); });
+  $('tScan').addEventListener('click', function () { openScan(); });
+  $('tBody').addEventListener('click', function (e) {
+    var go = e.target.closest('[data-go]'), w = e.target.closest('[data-wid]'), p = e.target.closest('[data-aid]');
+    if (go) {
+      if (go.getAttribute('data-go') === 'wo') woFilter = { status: 'active', site: '', prio: '' };
+      showTab(go.getAttribute('data-go')); $('main').scrollTop = 0;
+    } else if (w) openWo(w.getAttribute('data-wid'));
+    else if (p) openInsp(p.getAttribute('data-aid'), p.getAttribute('data-freq'), p.getAttribute('data-period'));
+  });
+  setInterval(function () { // เวลา SLA เดินต่อแม้ไม่มีใครแตะหน้า
+    if (document.visibilityState === 'visible' && (ui.tab === 'today' || ui.tab === 'wo') && !/^#asset=/.test(location.hash) && !anyDialogOpen()) renderers[ui.tab]();
+  }, 60000);
+
   /* ── แจ้งซ่อม / สร้างจากข้อที่ไม่ผ่าน ── */
   var woNew = null; // { offer: {…}|null, done: fn }
   function fillAssetList() {
     $('woAssetList').innerHTML = getAssets().filter(function (a) { return a.status !== 'retired'; }).map(function (a) { return '<option value="' + esc(a.code) + '">' + esc(a.name) + '</option>'; }).join('');
   }
+  function setPrio(p) { // ปุ่มความเร่งด่วน + ชั่วโมงซ่อมตาม SLA ที่ตั้งไว้
+    var sla = getSettings().sla || {};
+    woNew.prio = p;
+    $('wnPrio').innerHTML = ['high', 'normal', 'low'].map(function (k) {
+      var h = sla[k] && sla[k].fix;
+      return '<button type="button" data-prio="' + k + '" aria-pressed="' + (k === p) + '">' + esc(T(PRIO_KEYS[k]) + (h ? ' · ' + T('hoursUnit', { n: num(h, 1) }) : '')) + '</button>';
+    }).join('');
+  }
+  $('wnPrio').addEventListener('click', function (e) { var b = e.target.closest('[data-prio]'); if (b) setPrio(b.getAttribute('data-prio')); });
   function openWoNew(asset, opts) {
     opts = opts || {};
     woNew = { offer: opts.offer || null, done: opts.done || null };
     fillAssetList();
     $('woNewTitle').textContent = opts.offer ? T('woFromFail') : T('reportFault');
     $('wnAsset').value = asset ? asset.code : ''; $('wnAsset').disabled = !!opts.offer;
-    $('wnKind').value = 'cm'; $('wnPrio').value = 'normal';
+    $('wnKind').value = 'cm'; setPrio('normal'); $('wnMore').open = false;
+    woNew.at = msToLocal(Date.now()); $('wnAt').value = woNew.at;
     $('wnSymptom').value = opts.symptom || '';
     $('wnBy').value = getSettings().inspector || ui.by || '';
     $('wnSkip').hidden = !opts.offer; $('wnMsg').textContent = '';
@@ -1930,8 +2087,10 @@
     var symptom = $('wnSymptom').value.trim();
     if (!symptom) { $('wnMsg').textContent = T('symptomReq'); return; }
     var now = Date.now(), offer = woNew && woNew.offer;
-    var wo = { id: C.uid('w'), no: C.woNo($('wnKind').value, now), kind: $('wnKind').value, asset: a.id, site: a.site, reportedAt: now, reportedBy: $('wnBy').value.trim(),
-      symptom: symptom, priority: $('wnPrio').value, fromInsp: offer ? { year: offer.year, id: offer.docId, items: offer.items } : null, dev: deviceId(), createdAt: now };
+    var at = $('wnAt').value && $('wnAt').value !== woNew.at ? localToMs($('wnAt').value) : now; // ไม่ได้แก้ = เวลาจริงตอนกด
+    if (at > now) { $('wnMore').open = true; $('wnMsg').textContent = T('futureTime'); return; }
+    var wo = { id: C.uid('w'), no: C.woNo($('wnKind').value, at), kind: $('wnKind').value, asset: a.id, site: a.site, reportedAt: at, reportedBy: $('wnBy').value.trim(),
+      symptom: symptom, priority: woNew.prio, fromInsp: offer ? { year: offer.year, id: offer.docId, items: offer.items } : null, dev: deviceId(), createdAt: now };
     idbPut('tanot-mnt', 'wo', wo).then(function () {
       if (!offer) return;
       // เก็บ id ใบงานกลับในแถวของใบตรวจ
@@ -1957,7 +2116,7 @@
   function localToMs(s) { if (!s) return null; var t = new Date(s).getTime(); return isNaN(t) ? null : t; }
   function numField(id) { var v = $(id).value; return v === '' ? null : (isNaN(+v) ? null : +v); }
   function openWo(id) {
-    loadWos().then(function (r) {
+    return loadWos().then(function (r) {
       var wo = r.wos.filter(function (x) { return x.id === id; })[0];
       if (!wo) return;
       var f = C.foldWo(wo, r.events), a = assetById(wo.asset);
@@ -1966,14 +2125,67 @@
       $('woMeta').textContent = [a ? a.code + ' · ' + a.name : '', siteName(wo.site), T('reportedAt', { t: dateTime(wo.reportedAt) }), wo.reportedBy].filter(Boolean).join(' · ');
       $('woStatus').innerHTML = Object.keys(WO_KEYS).map(function (k) { return opt(k, woStatus(k), f.status === k); }).join('');
       $('woPrio').value = f.priority; $('woAssignee').value = f.assignee || ''; $('woSymptom').value = f.symptom || '';
-      $('woPlanFinish').value = f.planFinish || ''; $('woStart').value = msToLocal(f.startAt); $('woEnd').value = msToLocal(f.endAt);
+      $('woPlanFinish').value = f.planFinish || ''; $('woArrive').value = msToLocal(f.arriveAt); $('woStart').value = msToLocal(f.startAt); $('woEnd').value = msToLocal(f.endAt);
       $('woDown').value = f.downtimeH != null ? f.downtimeH : '';
       $('woFailure').value = f.failureMode || ''; $('woCause').value = f.cause || ''; $('woAction').value = f.action || '';
       $('woLabor').value = f.laborCost || ''; $('woOther').value = f.otherCost || ''; $('woNote').value = ''; $('woMsg').textContent = '';
-      renderParts(); renderWoPhotos(); renderTimeline();
-      $('dlgWo').showModal();
+      $('woReason').value = f.slaReason || '';
+      $('woReasonList').innerHTML = ['rsAccess', 'rsParts', 'rsApprove', 'rsBusy'].map(function (k) { return '<option value="' + esc(T(k)) + '">'; }).join('');
+      W.fixType = f.fixType; W.closing = false;
+      $('woResult').open = f.status === 'done'; $('woMore').open = false;
+      renderParts(); renderWoPhotos(); renderTimeline(); renderFix(); renderWoSteps();
+      if (!$('dlgWo').open) $('dlgWo').showModal();
+      $('dlgWo').querySelector('.dialog-body').scrollTop = 0;
     });
   }
+
+  /* ── ขั้นถัดไปของงาน: กดครั้งเดียว = ลงเวลา + เปลี่ยนสถานะ + บันทึก (ใช้ทางบันทึกเดียวกับฟอร์ม เวลาแก้ได้ใน "รายละเอียด") ── */
+  function stepsOf(f) { // ตัวแรก = ปุ่มหลัก
+    if (f.status === 'open') return f.arriveAt ? ['start', 'close'] : ['arrive', 'start', 'close'];
+    if (f.status === 'progress') return ['close', 'parts'];
+    if (f.status === 'parts') return ['resume', 'close'];
+    return f.status === 'done' && f.fixType === 'temp' ? ['perm'] : [];
+  }
+  var STEP = { arrive: ['stArrive', 'map-pin'], start: ['stStart', 'wrench'], close: ['stClose', 'circle-check'], parts: ['stParts', 'package'], resume: ['stResume', 'wrench'], perm: ['stPerm', 'circle-check'] };
+  function renderWoSteps() {
+    var steps = W.closing ? [] : stepsOf(W.f), s = slaNow(W.f), n = s && s.next;
+    $('woSteps').hidden = !steps.length;
+    $('woSteps').innerHTML = steps.map(function (k, i) { return '<button class="btn' + (i ? '' : ' primary') + '" type="button" data-step="' + k + '">' + icon(STEP[k][1]) + esc(T(STEP[k][0])) + '</button>'; }).join('');
+    $('woSla').hidden = !s;
+    $('woSla').innerHTML = !s ? '' : slaBadge('resp', s.respond, s.paused) + slaBadge('fix', s.fix, s.paused) + (s.paused ? '<span class="badge warn">' + esc(T('slaPaused')) + '</span>' : '') +
+      (n && n.due ? '<span class="meta">' + esc(T('dueAt', { t: dateTime(n.due) })) + '</span>' : '');
+    $('woLate').hidden = !W.f.slaReason && !(s && ((s.respond && s.respond.late) || (s.fix && s.fix.late)));
+    $('woSave').className = 'btn' + (steps.length ? '' : ' primary');
+    $('woSave').textContent = W.closing ? T(W.f.status === 'done' ? 'stPerm' : 'stClose') : T('save');
+    $('woClose').textContent = T(W.closing ? 'cancel' : 'close'); // 'ปิด' ข้าง 'ปิดงาน' กดสลับกันง่าย
+  }
+  function renderFix() {
+    $('woFix').innerHTML = [['perm', 'fixPerm'], ['temp', 'fixTemp']].map(function (o) { return '<button type="button" data-fix="' + o[0] + '" aria-pressed="' + (W.fixType === o[0]) + '">' + esc(T(o[1])) + '</button>'; }).join('');
+  }
+  $('woFix').addEventListener('click', function (e) { var b = e.target.closest('[data-fix]'); if (b) { W.fixType = b.getAttribute('data-fix'); renderFix(); } });
+  function startClosing() { // ยังไม่บันทึกจนกดปุ่มท้ายกล่อง
+    W.closing = true;
+    if (W.f.status === 'done' || !W.fixType) W.fixType = 'perm';
+    if (W.f.status !== 'done') {
+      if (!$('woEnd').value) $('woEnd').value = msToLocal(Date.now());
+      if ($('woDown').value === '') { // แนะนำ downtime = เสร็จ − แจ้ง (ชม.) แก้ได้
+        var end = localToMs($('woEnd').value);
+        if (end) $('woDown').value = Math.max(0, Math.round((end - W.wo.reportedAt) / 360000) / 10);
+      }
+    }
+    $('woResult').open = true;
+    renderFix(); renderWoSteps();
+  }
+  $('woSteps').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-step]');
+    if (!b || W.busy) return;
+    var k = b.getAttribute('data-step'), now = msToLocal(Date.now());
+    if (k === 'close' || k === 'perm') { $('woStatus').value = 'done'; startClosing(); $('woResult').scrollIntoView({ block: 'nearest' }); return; }
+    if ((k === 'arrive' || k === 'start') && !$('woArrive').value) $('woArrive').value = now;
+    if (k === 'start' && !$('woStart').value) $('woStart').value = now;
+    if (k !== 'arrive') $('woStatus').value = k === 'parts' ? 'parts' : 'progress';
+    saveWo(true);
+  });
   function matSum() { return W.parts.reduce(function (a, p) { return a + (+p.qty || 0) * (+p.unitCost || 0); }, 0); }
   function renderParts() {
     $('woParts').innerHTML = W.parts.map(function (p, i) {
@@ -1997,12 +2209,8 @@
     if (b && row) { W.parts.splice(+row.getAttribute('data-i'), 1); renderParts(); }
   });
   $('woStatus').addEventListener('change', function () {
-    if (this.value !== 'done') return;
-    if (!$('woEnd').value) $('woEnd').value = msToLocal(Date.now());
-    if ($('woDown').value === '') { // แนะนำ downtime = เสร็จ − แจ้ง (ชม.) แก้ได้
-      var end = localToMs($('woEnd').value);
-      if (end) $('woDown').value = Math.max(0, Math.round((end - W.wo.reportedAt) / 360000) / 10);
-    }
+    if (this.value === 'done' && W.f.status !== 'done') startClosing();
+    else if (W.closing) { W.closing = false; W.fixType = W.f.fixType; $('woEnd').value = msToLocal(W.f.endAt); $('woDown').value = W.f.downtimeH != null ? W.f.downtimeH : ''; renderFix(); renderWoSteps(); }
   });
   function evPhotoHtml(p) {
     var src = p.pending ? thumbUrls[p.pending] : (p.id && filesAvailable() && navigator.onLine !== false ? '/api/files?id=' + encodeURIComponent(p.id) : '');
@@ -2017,6 +2225,9 @@
     $('woTimeline').innerHTML = evs.length ? '<div class="list">' + evs.map(function (e) {
       var set = e.set || {}, bits = [];
       if (set.status) bits.push(T('tlStatus', { s: woStatus(set.status) }));
+      if (set.arriveAt) bits.push(T('arriveAt') + ' ' + dateTime(set.arriveAt));
+      if (set.fixType) bits.push(T('fixType') + ': ' + T(set.fixType === 'temp' ? 'fixTemp' : 'fixPerm'));
+      if (set.slaReason) bits.push(T('slaReason') + ': ' + set.slaReason);
       if (set.assignee) bits.push(T('tlAssignee', { a: set.assignee }));
       if (set.parts) bits.push(T('tlParts', { n: set.parts.length }));
       return '<div class="list-row"><div class="grow"><div class="title">' + esc(dateTime(e.at)) + '</div>' +
@@ -2054,11 +2265,12 @@
   $('woClose').addEventListener('click', closeWo);
   $('dlgWo').addEventListener('cancel', function () { if (W) W.photos.forEach(function (p) { if (p.pending) idbDelete(OUTBOX.db, 'q', p.pending).catch(function () {}); }); });
   $('dlgWo').addEventListener('close', function () { W = null; renderCurrent(); });
-  $('formWo').addEventListener('submit', function (e) {
-    e.preventDefault();
+  $('formWo').addEventListener('submit', function (e) { e.preventDefault(); if (!W.busy) saveWo(false); });
+  function saveWo(stay) { // stay = ปุ่มขั้นถัดไป: บันทึกแล้วเปิดใบเดิมต่อ
     var f = W.f, set = {}, nv = {
       status: $('woStatus').value, priority: $('woPrio').value, assignee: $('woAssignee').value.trim(), symptom: $('woSymptom').value.trim(),
-      planFinish: $('woPlanFinish').value, startAt: localToMs($('woStart').value), endAt: localToMs($('woEnd').value), downtimeH: numField('woDown'),
+      planFinish: $('woPlanFinish').value, arriveAt: localToMs($('woArrive').value), slaReason: $('woReason').value.trim(), fixType: W.fixType,
+      startAt: localToMs($('woStart').value), endAt: localToMs($('woEnd').value), downtimeH: numField('woDown'),
       failureMode: $('woFailure').value.trim(), cause: $('woCause').value.trim(), action: $('woAction').value.trim(),
       parts: W.parts.filter(function (p) { return String(p.name).trim(); }).map(function (p) { return { name: String(p.name).trim(), qty: +p.qty || 0, unitCost: +p.unitCost || 0 }; }),
       laborCost: numField('woLabor') || 0, otherCost: numField('woOther') || 0
@@ -2067,27 +2279,32 @@
       var cur = f[k], v = nv[k];
       if (JSON.stringify(cur == null ? '' : cur) !== JSON.stringify(v == null ? '' : v)) set[k] = v;
     });
+    var times = [Math.floor(W.wo.reportedAt / 60000) * 60000, nv.arriveAt, nv.startAt, nv.endAt].filter(function (t) { return t != null; });
+    if (('arriveAt' in set || 'startAt' in set || 'endAt' in set) && times.some(function (t, i) { return i && t < times[i - 1]; })) { $('woMore').open = true; $('woMsg').textContent = T('timeOrder'); return; }
     var note = $('woNote').value.trim(), photos = W.photos.slice();
     if (!Object.keys(set).length && !note && !photos.length) { $('woMsg').textContent = T('noChange'); return; }
     var at = Date.now(), dev = deviceId(), evId = W.wo.id + '|' + at.toString(36) + '|' + dev;
     var ev = { id: evId, wo: W.wo.id, at: at, dev: dev, set: set, note: note, photos: photos };
+    W.busy = true;
     // รูปของ event นี้: ใส่ id เจ้าของจริงแล้วปลดธงร่าง
     Promise.all(photos.filter(function (p) { return p.pending; }).map(function (p) {
       return idbUpdate(OUTBOX.db, 'q', p.pending, function (rec) { return rec ? Object.assign(rec, { owner: { db: 'tanot-mnt', store: 'woev', id: evId }, draft: false }) : undefined; });
     })).then(function () { return idbPut('tanot-mnt', 'woev', ev); }).then(function () {
       W.photos = []; // ส่งต่อให้ตัวส่งแล้ว — ปิดกล่องไม่ต้องลบ
       toast(T('saved'));
-      $('dlgWo').close();
       flushOutbox(); updatePending();
-    }).catch(function (err) { $('woMsg').textContent = (err && err.message) || T('saveFail'); });
-  });
+      if (stay) return openWo(ev.wo);
+      $('dlgWo').close();
+    }).catch(function (err) { if (W) W.busy = false; $('woMsg').textContent = (err && err.message) || T('saveFail'); });
+  }
 
   /* ── ส่วนในมุมมองอุปกรณ์: ใบงานที่ยังเปิด + แจ้งซ่อม ── */
   viewSections.push(function (a) {
     return loadFolded().then(function (list) {
-      var open = list.filter(function (f) { return f.asset === a.id && isOpenWo(f); }).sort(function (x, y) { return y.reportedAt - x.reportedAt; });
+      var by = {}, open = C.sortWo(list.filter(function (f) { return f.asset === a.id && C.needsWork(f); }), getSettings().sla, Date.now());
+      by[a.id] = a;
       return '<section class="card" data-sec="wo"><div class="card-head"><h2>' + esc(T('wos')) + '</h2><button class="btn sm primary" type="button" data-act="wo-new">' + icon('wrench') + esc(T('reportFault')) + '</button></div>' +
-        (open.length ? '<div class="list">' + open.map(function (f) { return woRow(f, {}, []).replace('data-wid', 'data-act="wo-open" data-wid'); }).join('') + '</div>' : '<div class="empty"><p>' + esc(T('noOpenWos')) + '</p></div>') + '</section>';
+        (open.length ? '<div class="list">' + open.map(function (f) { return woRow(f, by).replace('data-wid', 'data-act="wo-open" data-wid'); }).join('') + '</div>' : '<div class="empty"><p>' + esc(T('noOpenWos')) + '</p></div>') + '</section>';
     }).catch(function () { return ''; });
   });
   var prevViewAction = renderers.viewAction;
@@ -2100,7 +2317,6 @@
   /* ══════════ แท็บนำเข้า/ส่งออก ══════════
      นำเข้า = อ่านไฟล์ input ของ est-cost ที่ผู้ใช้เลือก (อ่านอย่างเดียว ไม่แก้ไฟล์ ไม่แตะ tool/est-cost) · ส่งออก = ชีต WorkOrders ฯลฯ (7.2)
      SheetJS โหลดแบบ lazy จาก CDN เดียวกับ report-dashboard (ใช้แคชร่วม) เฉพาะที่นี่ — ส่วนที่ต้องใช้ออฟไลน์ (QR) ไม่พึ่ง CDN */
-  TABS.push({ id: 'io', key: 'io', icon: 'file-spreadsheet' });
   var XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; // SheetJS (Apache-2.0)
   var xlsxPromise = null;
   function loadXlsx() {
@@ -2252,6 +2468,31 @@
     }).join('');
   }
   function setSetting(k, v) { var s = getSettings(); if (s[k] === v) return; s[k] = v; saveSettings(s); } // อ่านสด→แก้ช่องเดียว→เขียน
+  var slaClock = '24';
+  function renderSla() {
+    var s = getSettings().sla || {}, act = document.activeElement;
+    slaClock = s.clock || '24';
+    ['high', 'normal', 'low'].forEach(function (k) {
+      ['respond', 'fix'].forEach(function (f) { var el = $('sla_' + k + '_' + f), v = s[k] && s[k][f]; if (act !== el) el.value = v || ''; });
+    });
+    if (act !== $('slaFrom')) $('slaFrom').value = s.from || '08:00';
+    if (act !== $('slaTo')) $('slaTo').value = s.to || '17:00';
+    $('slaDays').innerHTML = [5, 6, 7].map(function (d) { return opt(d, T('d' + d), (s.days || 5) === d); }).join('');
+    $('slaPause').checked = !!s.pauseParts;
+    $('slaClock').innerHTML = [['24', 'clock24'], ['work', 'clockWork']].map(function (o) { return '<button type="button" data-c="' + o[0] + '" aria-pressed="' + (slaClock === o[0]) + '">' + esc(T(o[1])) + '</button>'; }).join('');
+    $('slaWork').hidden = slaClock !== 'work';
+  }
+  function saveSla() {
+    var o = { clock: slaClock, from: $('slaFrom').value, to: $('slaTo').value, days: +$('slaDays').value, pauseParts: $('slaPause').checked };
+    ['high', 'normal', 'low'].forEach(function (k) {
+      var n = function (f) { var v = numField('sla_' + k + '_' + f); return v > 0 ? v : null; };
+      o[k] = { respond: n('respond'), fix: n('fix') };
+    });
+    $('slaMsg').textContent = slaClock === 'work' && !(o.from && o.to && o.to > o.from) ? T('badRange') : '';
+    if (!$('slaMsg').textContent) setSetting('sla', o);
+  }
+  $('ioSla').addEventListener('change', saveSla);
+  $('slaClock').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b) { slaClock = b.getAttribute('data-c'); saveSla(); renderSla(); } });
   $('stStart').addEventListener('change', function () { setSetting('startMonth', this.value); });
   $('stInspector').addEventListener('change', function () { setSetting('inspector', this.value.trim()); });
   $('stProject').addEventListener('change', function () { setSetting('project', this.value.trim()); });
@@ -2264,7 +2505,7 @@
     var t = today();
     if (!$('exFrom').value) $('exFrom').value = t.slice(0, 4) + '-01-01';
     if (!$('exTo').value) $('exTo').value = t;
-    renderExFreqs(); renderIoSettings(); renderIoPreview();
+    renderExFreqs(); renderIoSettings(); renderSla(); renderIoPreview();
   };
 
   /* ── เริ่มต้น ── */

@@ -264,7 +264,7 @@
 
   /* ── ใบสั่งงาน ────────────────────────────────────────────────── */
   var SET_FIELDS = ['status', 'assignee', 'priority', 'symptom', 'planFinish', 'startAt', 'endAt', 'downtimeH',
-    'failureMode', 'cause', 'action', 'parts', 'laborCost', 'otherCost'];
+    'failureMode', 'cause', 'action', 'parts', 'laborCost', 'otherCost', 'arriveAt', 'slaReason', 'fixType'];
   function foldWo(wo, events) {
     var evs = (events || []).filter(function (e) { return e && e.wo === wo.id; }).slice().sort(function (a, b) {
       return a.at - b.at || (a.dev < b.dev ? -1 : a.dev > b.dev ? 1 : 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -273,6 +273,7 @@
       id: wo.id, no: wo.no, kind: wo.kind, asset: wo.asset, site: wo.site, reportedAt: wo.reportedAt, reportedBy: wo.reportedBy || '',
       fromInsp: wo.fromInsp || null, status: 'open', priority: wo.priority || 'normal', symptom: wo.symptom || '',
       assignee: '', planFinish: '', startAt: null, endAt: null, downtimeH: null, failureMode: '', cause: '', action: '',
+      arriveAt: null, slaReason: '', fixType: '', // fixType: 'temp' = ใช้งานได้แล้วแต่ต้องกลับมาแก้ถาวร | 'perm' | ''
       parts: [], laborCost: 0, otherCost: 0, matCost: 0, timeline: [], notes: [], photos: [], updatedAt: wo.createdAt || wo.reportedAt || 0
     };
     evs.forEach(function (e) {
@@ -286,6 +287,72 @@
     out.matCost = (out.parts || []).reduce(function (a, p) { return a + (+p.qty || 0) * (+p.unitCost || 0); }, 0);
     out.cancelled = out.status === 'cancel';
     return out;
+  }
+  function needsWork(f) { return f.status === 'open' || f.status === 'progress' || f.status === 'parts' || (f.status === 'done' && f.fixType === 'temp'); }
+
+  /* ── SLA ของงาน CM (settings.sla) ─────────────────────────────────
+     { high|normal|low: { respond, fix } (ชั่วโมง, null = ไม่กำหนด), clock: '24'|'work', from:'08:00', to:'17:00', days: 5|6|7 (จ–ศ | จ–ส | ทุกวัน), pauseParts: bool }
+     shortcut: ใช้ค่าตั้งปัจจุบันกับใบงานทุกใบ — ถ้าสัญญาเปลี่ยนแล้วต้องเก็บผลเก่าตามเกณฑ์เดิม ให้บันทึก sla ลงหัวใบงานตอนสร้าง */
+  function hm(s) { var m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : null; }
+  function workDay(sla, d) { // [เริ่ม, จบ] ms ของเวลาทำงานในวันของ d หรือ null (วันหยุด)
+    var w = (d.getDay() + 6) % 7, a = hm(sla.from), b = hm(sla.to);
+    if (w >= (sla.days || 5)) return null;
+    return [new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, a).getTime(), new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, b).getTime()];
+  }
+  function isWorkClock(sla) { return sla.clock === 'work' && hm(sla.from) != null && hm(sla.to) != null && hm(sla.to) > hm(sla.from); }
+  function slaMs(sla, from, to) { // เวลาที่นับ SLA ระหว่าง from–to
+    if (to <= from) return 0;
+    if (!isWorkClock(sla)) return to - from;
+    var sum = 0;
+    for (var d = new Date(from); ; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      if (d.getTime() >= to) return sum;
+      var w = workDay(sla, d);
+      if (w) sum += Math.max(0, Math.min(to, w[1]) - Math.max(from, w[0]));
+    }
+  }
+  function slaAdd(sla, from, ms) { // เวลาที่ครบกำหนด เมื่อเหลือ ms นับจาก from
+    if (!isWorkClock(sla)) return from + ms;
+    for (var d = new Date(from); ; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      var w = workDay(sla, d), a = w && Math.max(from, w[0]);
+      if (!w || a >= w[1]) continue;
+      if (a + ms <= w[1]) return a + ms;
+      ms -= w[1] - a;
+    }
+  }
+  /* f = ผลของ foldWo → null (ไม่มี SLA) | { respond, fix, next, paused } · แต่ละช่อง = null | { limit, left (ms, ติดลบ = เกิน), done, late, due (ms|null) }
+     next = ช่องที่ยังไม่จบและใกล้หมดเวลาที่สุด */
+  function slaState(f, sla, now) {
+    var lv = sla && sla[f.priority];
+    if (!lv || f.kind !== 'cm' || f.cancelled) return null;
+    var pauses = [], open = null;
+    if (sla.pauseParts) {
+      f.timeline.forEach(function (e) {
+        var st = e.set && e.set.status;
+        if (!st) return;
+        if (st === 'parts') { if (open == null) open = e.at; } else if (open != null) { pauses.push([open, e.at]); open = null; }
+      });
+      if (open != null) pauses.push([open, now]);
+    }
+    var paused = open != null, finished = f.status === 'done';
+    function part(hours, end) {
+      if (!(hours > 0)) return null;
+      var to = end || now, used = slaMs(sla, f.reportedAt, to);
+      pauses.forEach(function (p) { used -= slaMs(sla, Math.max(p[0], f.reportedAt), Math.min(p[1], to)); });
+      var limit = hours * 3600000, left = limit - used;
+      return { limit: limit, left: left, done: !!end, late: left < 0, due: end || paused || left < 0 ? null : slaAdd(sla, now, left) };
+    }
+    var endAt = finished ? f.endAt || f.updatedAt : null;
+    var o = { respond: part(lv.respond, f.arriveAt || f.startAt || endAt), fix: part(lv.fix, endAt), next: null, paused: paused };
+    if (!o.respond && !o.fix) return null;
+    [o.respond, o.fix].forEach(function (x) { if (x && !x.done && (!o.next || x.left < o.next.left)) o.next = x; });
+    return o;
+  }
+  /* ลำดับงานซ่อม: เวลา SLA เหลือน้อยก่อน → ไม่มี SLA เรียงตามความเร่งด่วน → แจ้งก่อนอยู่บน */
+  function sortWo(list, sla, now) {
+    var rank = { high: 0, normal: 1, low: 2 };
+    return list.map(function (f) { var s = slaState(f, sla, now); return { f: f, k: s && s.next ? s.next.left : Infinity }; }).sort(function (a, b) {
+      return (a.k === b.k ? 0 : a.k < b.k ? -1 : 1) || rank[a.f.priority] - rank[b.f.priority] || a.f.reportedAt - b.f.reportedAt;
+    }).map(function (x) { return x.f; });
   }
 
   /* ── รายการตรวจ ───────────────────────────────────────────────── */
@@ -474,7 +541,8 @@
     function row(no, type, a, status, prio, fm, ps, pf, as, ae, dt, mat, lab, oth, who, cause, action) {
       var st = siteBy[a.site];
       rows.push([no, type, a.code, typeNameBy[a.type] || a.type, a.system || null, st ? st.name : null, line || null, prio, status,
-        fm || null, dateCell(ps), dateCell(pf), dateCell(as), dateCell(ae), dt == null ? 0 : dt, mat || 0, lab || 0, oth || 0,
+        fm || null, dateCell(ps), dateCell(pf), dateCell(as), dateCell(ae), dt == null ? null : dt, // ไม่รู้ downtime = ว่าง ไม่ใช่ 0 (0 ทำให้ MTTR ต่ำเกินจริง)
+        mat || 0, lab || 0, oth || 0,
         who || null, cause || null, action || null]);
     }
     /* CM (และใบงานที่ kind = pm ที่เปิดเอง) */
@@ -567,6 +635,6 @@
     ymd: ymd, parseYmd: parseYmd, addMonths: addMonths, addDays: addDays, daysBetween: daysBetween,
     periodOf: periodOf, window: window_, periodYear: periodYear, dueMonths: dueMonths, periods: periods,
     assignPhases: assignPhases, doneIndex: doneIndex, status: status, dueList: dueList, compliance: compliance,
-    foldWo: foldWo, splitChecklist: splitChecklist, fromEstCost: fromEstCost, reportRows: reportRows
+    foldWo: foldWo, needsWork: needsWork, slaState: slaState, sortWo: sortWo, splitChecklist: splitChecklist, fromEstCost: fromEstCost, reportRows: reportRows
   };
 });

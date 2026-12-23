@@ -100,6 +100,15 @@
 .insp-draft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:var(--ome-radius-md);background:var(--ome-warn-soft);color:var(--ome-warn-ink);font-size:var(--ome-fs-sm)}
 .insp-draft[hidden]{display:none}
 .insp-draft .grow{flex:1}
+.mnt-steps{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
+.mnt-steps > *{flex:1 1 0}
+.mnt-steps > :first-child{flex-basis:100%}
+.mnt-steps[hidden],.mnt-state[hidden]{display:none}
+.mnt-sla{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--ome-sp-2) var(--ome-sp-3);align-items:center;font-size:var(--ome-fs-sm)}
+#wnPrio,#woFix{display:flex}
+#wnPrio > button,#woFix > button{flex:1 1 auto}
+#wnMore,#woResult,#woMore{flex:none}
+#woMore .disclosure-body,#woResult .disclosure-body,#wnMore .disclosure-body{display:flex;flex-direction:column;gap:var(--ome-sp-3)}
 .mnt-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #printArea{display:none}
 @media print{
@@ -136,7 +145,14 @@
 
   <div class="mnt-main" id="main">
     <div class="mnt-wrap" id="listView">
-      <section id="tab-assets" role="tabpanel" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets">
+      <section id="tab-today" role="tabpanel" aria-label="วันนี้" hidden data-i18n-attr="aria-label:mnt.today">
+        <div class="mnt-bar">
+          <button class="btn primary" type="button" id="tNew"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-wrench"/></svg><span data-i18n="mnt.reportFault">แจ้งซ่อม</span></button>
+          <button class="btn" type="button" id="tScan"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg><span data-i18n="mnt.scan">สแกน</span></button>
+        </div>
+        <div class="stack" id="tBody" style="margin-top:var(--ome-sp-3)"></div>
+      </section>
+      <section id="tab-assets" hidden role="tabpanel" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets">
         <div class="mnt-bar">
           <input id="aSearch" class="input grow" type="search" placeholder="รหัส / ชื่อ / เลขเครื่อง" autocomplete="off" aria-label="ค้นหา" data-i18n-attr="placeholder:mnt.searchPh,aria-label:mnt.search">
           <button class="btn primary" type="button" id="aAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.addAsset">เพิ่มอุปกรณ์</span></button>
@@ -183,13 +199,13 @@
         <div class="mnt-bar">
           <select id="wfStatus" class="select" aria-label="สถานะ" data-i18n-attr="aria-label:mnt.status"></select>
           <select id="wfSite" class="select" aria-label="สถานที่" data-i18n-attr="aria-label:mnt.site"></select>
-          <select id="wfPrio" class="select" aria-label="ความสำคัญ" data-i18n-attr="aria-label:mnt.priority"></select>
+          <select id="wfPrio" class="select" aria-label="ความเร่งด่วน" data-i18n-attr="aria-label:mnt.priority"></select>
           <span class="grow"></span>
           <button class="btn primary" type="button" id="wNew"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-wrench"/></svg><span data-i18n="mnt.reportFault">แจ้งซ่อม</span></button>
         </div>
         <div id="wList" style="margin-top:var(--ome-sp-3)"></div>
       </section>
-      <section id="tab-io" role="tabpanel" aria-label="นำเข้า/ส่งออก" hidden data-i18n-attr="aria-label:mnt.io">
+      <section id="tab-io" role="tabpanel" aria-label="ข้อมูล/ตั้งค่า" hidden data-i18n-attr="aria-label:mnt.io">
         <div class="stack">
           <section class="card" id="ioImport">
             <div class="card-head"><h2 data-i18n="mnt.importFrom">นำเข้าจาก est-cost</h2></div>
@@ -209,6 +225,29 @@
             <div class="row" style="margin-top:var(--ome-sp-3)"><button class="btn primary" type="button" id="exGo"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="mnt.export">ส่งออก</span></button>
               <button class="btn" type="button" id="exOpen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chart-column"/></svg><span data-i18n="mnt.openInReport">เปิดใน นำเสนอรายงาน</span></button></div>
           </section>
+          <section class="card" id="ioSla">
+            <div class="card-head"><h2 data-i18n="mnt.slaTitle">SLA งานซ่อม (CM)</h2></div>
+            <div class="mnt-sla">
+              <span></span><span id="slaHR" class="muted" data-i18n="mnt.slaResp">เข้าถึง (ชม.)</span><span id="slaHF" class="muted" data-i18n="mnt.slaFix">ซ่อมเสร็จ (ชม.)</span>
+              <span id="sla_l_high" data-i18n="mnt.prioHigh">สูง</span>
+              <input class="input" id="sla_high_respond" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHR sla_l_high">
+              <input class="input" id="sla_high_fix" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHF sla_l_high">
+              <span id="sla_l_normal" data-i18n="mnt.prioNormal">ปกติ</span>
+              <input class="input" id="sla_normal_respond" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHR sla_l_normal">
+              <input class="input" id="sla_normal_fix" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHF sla_l_normal">
+              <span id="sla_l_low" data-i18n="mnt.prioLow">ต่ำ</span>
+              <input class="input" id="sla_low_respond" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHR sla_l_low">
+              <input class="input" id="sla_low_fix" type="number" inputmode="decimal" min="0" step="any" aria-labelledby="slaHF sla_l_low">
+            </div>
+            <div class="field" style="margin-top:var(--ome-sp-3)"><label data-i18n="mnt.slaClock">นับเวลา</label><div class="segmented" id="slaClock" role="group" aria-label="นับเวลา" data-i18n-attr="aria-label:mnt.slaClock"></div></div>
+            <div class="frow" id="slaWork" style="margin-top:var(--ome-sp-3)" hidden>
+              <div class="field"><label for="slaFrom" data-i18n="mnt.from">ตั้งแต่</label><input id="slaFrom" type="time"></div>
+              <div class="field"><label for="slaTo" data-i18n="mnt.to">ถึง</label><input id="slaTo" type="time"></div>
+              <div class="field"><label for="slaDays" data-i18n="mnt.workDays">วันทำงาน</label><select id="slaDays"></select></div>
+            </div>
+            <label class="check" style="margin-top:var(--ome-sp-3)"><input type="checkbox" id="slaPause"> <span data-i18n="mnt.pauseParts">หยุดนับระหว่างรออะไหล่</span></label>
+            <p class="mnt-msg" id="slaMsg" role="alert"></p>
+          </section>
           <section class="card" id="ioSettings">
             <div class="card-head"><h2 data-i18n="mnt.settings">ค่าตั้ง</h2></div>
             <div class="frow">
@@ -223,7 +262,6 @@
           </section>
         </div>
       </section>
-      <!-- @tabs: แท็บอื่นเพิ่มตามขั้นงาน -->
     </div>
 
     <div class="mnt-wrap mnt-view" id="assetView" hidden></div>
@@ -367,13 +405,14 @@
   <form method="dialog" id="formWoNew" novalidate>
     <div class="dialog-head"><h2 id="woNewTitle">แจ้งซ่อม</h2></div>
     <div class="dialog-body">
-      <div class="frow">
-        <div class="field"><label for="wnAsset" data-i18n="mnt.assetCode">รหัสอุปกรณ์</label><input id="wnAsset" type="text" list="woAssetList" autocomplete="off"><datalist id="woAssetList"></datalist></div>
+      <div class="field"><label for="wnAsset" data-i18n="mnt.assetCode">รหัสอุปกรณ์</label><input id="wnAsset" type="text" list="woAssetList" autocomplete="off"><datalist id="woAssetList"></datalist></div>
+      <div class="field"><label for="wnSymptom" data-i18n="mnt.symptom">อาการ</label><textarea id="wnSymptom" rows="2" maxlength="500"></textarea></div>
+      <div class="field"><label data-i18n="mnt.priority">ความเร่งด่วน</label><div class="segmented" id="wnPrio" role="group" aria-label="ความเร่งด่วน" data-i18n-attr="aria-label:mnt.priority"></div></div>
+      <details class="disclosure" id="wnMore"><summary data-i18n="mnt.more">เพิ่มเติม</summary><div class="disclosure-body">
+        <div class="field"><label for="wnAt" data-i18n="mnt.reportedTime">เวลาที่แจ้ง</label><input id="wnAt" type="datetime-local"></div>
+        <div class="field"><label for="wnBy" data-i18n="mnt.reporter">ผู้แจ้ง</label><input id="wnBy" type="text" maxlength="80" autocomplete="off"></div>
         <div class="field"><label for="wnKind" data-i18n="mnt.woKind">ชนิดงาน</label><select id="wnKind"><option value="cm" data-i18n="mnt.kindCm">ซ่อม (CM)</option><option value="pm">PM</option></select></div>
-        <div class="field"><label for="wnPrio" data-i18n="mnt.priority">ความสำคัญ</label><select id="wnPrio"><option value="high" data-i18n="mnt.prioHigh">สูง</option><option value="normal" selected data-i18n="mnt.prioNormal">ปกติ</option><option value="low" data-i18n="mnt.prioLow">ต่ำ</option></select></div>
-      </div>
-      <div class="field"><label for="wnSymptom" data-i18n="mnt.symptom">อาการ</label><textarea id="wnSymptom" rows="3" maxlength="500"></textarea></div>
-      <div class="field"><label for="wnBy" data-i18n="mnt.reporter">ผู้แจ้ง</label><input id="wnBy" type="text" maxlength="80" autocomplete="off"></div>
+      </div></details>
       <p class="mnt-msg" id="wnMsg" role="alert"></p>
     </div>
     <div class="dialog-foot">
@@ -389,29 +428,38 @@
     <div class="dialog-head insp-head"><h2 id="woTitle" class="t">ใบสั่งงาน</h2></div>
     <div class="dialog-body">
       <div class="muted" id="woMeta"></div>
-      <div class="frow">
-        <div class="field"><label for="woStatus" data-i18n="mnt.status">สถานะ</label><select id="woStatus"></select></div>
-        <div class="field"><label for="woPrio" data-i18n="mnt.priority">ความสำคัญ</label><select id="woPrio"><option value="high" data-i18n="mnt.prioHigh">สูง</option><option value="normal" data-i18n="mnt.prioNormal">ปกติ</option><option value="low" data-i18n="mnt.prioLow">ต่ำ</option></select></div>
-        <div class="field"><label for="woAssignee" data-i18n="mnt.assignee">ผู้รับผิดชอบ / ช่าง</label><input id="woAssignee" type="text" maxlength="80" autocomplete="off"></div>
-      </div>
-      <div class="field"><label for="woSymptom" data-i18n="mnt.symptom">อาการ</label><textarea id="woSymptom" rows="2" maxlength="500"></textarea></div>
-      <div class="frow">
-        <div class="field"><label for="woPlanFinish" data-i18n="mnt.planFinish">กำหนดเสร็จ</label><input id="woPlanFinish" type="date"></div>
-        <div class="field"><label for="woStart" data-i18n="mnt.startAt">เริ่มงาน</label><input id="woStart" type="datetime-local"></div>
-        <div class="field"><label for="woEnd" data-i18n="mnt.endAt">เสร็จงาน</label><input id="woEnd" type="datetime-local"></div>
-        <div class="field"><label for="woDown" data-i18n="mnt.downtime">Downtime (ชม.)</label><input id="woDown" type="number" inputmode="decimal" min="0" step="any"></div>
-      </div>
-      <div class="field"><label for="woFailure" data-i18n="mnt.failureMode">รูปแบบการเสีย</label><input id="woFailure" type="text" maxlength="200" autocomplete="off"></div>
+      <div class="mnt-state" id="woSla" hidden></div>
+      <div class="mnt-steps" id="woSteps"></div>
+      <div class="field" id="woLate" hidden><label for="woReason" data-i18n="mnt.slaReason">เหตุผลที่เกิน SLA</label><input id="woReason" type="text" list="woReasonList" maxlength="200" autocomplete="off"><datalist id="woReasonList"></datalist></div>
+      <details class="disclosure" id="woResult"><summary data-i18n="mnt.result">ผลการซ่อม</summary><div class="disclosure-body">
+      <div class="field"><label data-i18n="mnt.fixType">การซ่อม</label><div class="segmented" id="woFix" role="group" aria-label="การซ่อม" data-i18n-attr="aria-label:mnt.fixType"></div></div>
       <div class="field"><label for="woCause" data-i18n="mnt.cause">สาเหตุ</label><textarea id="woCause" rows="2" maxlength="500"></textarea></div>
       <div class="field"><label for="woAction" data-i18n="mnt.action">วิธีแก้</label><textarea id="woAction" rows="2" maxlength="500"></textarea></div>
       <div class="field"><label data-i18n="mnt.partsUsed">อะไหล่ที่ใช้</label>
         <div class="mnt-items" id="woParts"></div>
         <div class="row" style="justify-content:space-between"><button class="btn sm" type="button" id="woPartAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.addPart">เพิ่มอะไหล่</span></button><span class="muted" id="woMat"></span></div>
       </div>
+      </div></details>
+      <details class="disclosure" id="woMore"><summary data-i18n="mnt.details">รายละเอียด</summary><div class="disclosure-body">
+      <div class="frow">
+        <div class="field"><label for="woStatus" data-i18n="mnt.status">สถานะ</label><select id="woStatus"></select></div>
+        <div class="field"><label for="woPrio" data-i18n="mnt.priority">ความเร่งด่วน</label><select id="woPrio"><option value="high" data-i18n="mnt.prioHigh">สูง</option><option value="normal" data-i18n="mnt.prioNormal">ปกติ</option><option value="low" data-i18n="mnt.prioLow">ต่ำ</option></select></div>
+        <div class="field"><label for="woAssignee" data-i18n="mnt.assignee">ผู้รับผิดชอบ / ช่าง</label><input id="woAssignee" type="text" maxlength="80" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="woSymptom" data-i18n="mnt.symptom">อาการ</label><textarea id="woSymptom" rows="2" maxlength="500"></textarea></div>
+      <div class="frow">
+        <div class="field"><label for="woPlanFinish" data-i18n="mnt.planFinish">กำหนดเสร็จ</label><input id="woPlanFinish" type="date"></div>
+        <div class="field"><label for="woArrive" data-i18n="mnt.arriveAt">ถึงหน้างาน</label><input id="woArrive" type="datetime-local"></div>
+        <div class="field"><label for="woStart" data-i18n="mnt.startAt">เริ่มงาน</label><input id="woStart" type="datetime-local"></div>
+        <div class="field"><label for="woEnd" data-i18n="mnt.endAt">เสร็จงาน</label><input id="woEnd" type="datetime-local"></div>
+        <div class="field"><label for="woDown" data-i18n="mnt.downtime">Downtime (ชม.)</label><input id="woDown" type="number" inputmode="decimal" min="0" step="any"></div>
+      </div>
+      <div class="field"><label for="woFailure" data-i18n="mnt.failureMode">รูปแบบการเสีย</label><input id="woFailure" type="text" maxlength="200" autocomplete="off"></div>
       <div class="frow">
         <div class="field"><label for="woLabor" data-i18n="mnt.labor">ค่าแรง (บาท)</label><input id="woLabor" type="number" inputmode="decimal" min="0" step="any"></div>
         <div class="field"><label for="woOther" data-i18n="mnt.otherCost">ค่าใช้จ่ายอื่น (บาท)</label><input id="woOther" type="number" inputmode="decimal" min="0" step="any"></div>
       </div>
+      </div></details>
       <div class="field"><label for="woNote" data-i18n="mnt.note">บันทึก</label><textarea id="woNote" rows="2" maxlength="500"></textarea></div>
       <div class="insp-photos" id="woPhotos"></div>
       <input type="file" id="woFile" accept="image/*" capture="environment" hidden>
@@ -420,7 +468,7 @@
     </div>
     <div class="dialog-foot">
       <button class="btn" type="button" id="woClose" data-i18n="mnt.close">ปิด</button>
-      <button class="btn primary" type="submit" data-i18n="mnt.save">บันทึก</button>
+      <button class="btn primary" type="submit" id="woSave">บันทึก</button>
     </div>
   </form>
 </dialog>
