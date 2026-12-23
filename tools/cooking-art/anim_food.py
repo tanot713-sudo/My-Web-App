@@ -187,6 +187,16 @@ def strands(n,L,R,c,r=.045,seed=1,zmax=.5,wav=.35,**k):
         for j in range(12): u=j/11-.5; b=d+kx*u; P.append((math.cos(b)*L*u+wav*.3*math.sin(u*9+i),math.sin(b)*L*u+wav*.3*math.cos(u*8+i*2),.07*math.sin(u*7+i)))
         o=tb(P,[r*.7]+[r]*10+[r*.7],c,8,**{'rough':.25,'coat':.5,'sss':.3,**k}); o.location=m+Vector((0,0,h)); a.append(o)
     return a
+def noodles(n,L,R,c,r=.055,seed=1,zmax=.9,**k):
+    """กองเส้นนุ่ม: เดินโค้งไปมา วกกลับเมื่อใกล้ขอบกอง พาดตามเนินของกอง (เส้นสุกไม่ตรงแข็ง)"""
+    q=random.Random(seed); a=[]; N=30
+    for i in range(n):
+        d=q.uniform(0,tau); m=.75*R*math.sqrt(q.random()); x,y=m*math.cos(d),m*math.sin(d); b=q.uniform(0,tau); A,B,f,g,u,w=q.uniform(.8,2.),q.uniform(.5,1.4),q.uniform(1.2,2.4),q.uniform(3.,5.),q.uniform(0,tau),q.uniform(0,tau); ly=(i+.5)/n; P=[]
+        for j in range(N):
+            e=math.hypot(x,y); P.append(Vector((x,y,max(0,zmax*(1-(e/(R*1.12))**2))*(.25+.75*ly)+.05*math.sin(j*.55+u)))); h=L/N
+            c_=A*math.sin(f*j*h+u)+B*math.sin(g*j*h+w); s_=math.atan2(math.sin(math.atan2(-y,-x)-b),math.cos(math.atan2(-y,-x)-b)); b+=(c_+3.2*s_*cl((e/R-.7)/.3))*h; x+=math.cos(b)*h; y+=math.sin(b)*h
+        o0=sum(P,Vector())/N; o=tb([p-o0 for p in P],[r*.7]+[r]*(N-2)+[r*.7],c,8,**{'rough':.5,'sss':.3,**k}); o.location=o0+Vector((0,0,.06)); a.append(o)
+    return a
 def egg_(c='#e7b489',s=.62): o=ob(ico(1,0,1,5),c,sc=(s*.8,s*.8,s),rough=.45,sss=.3,coat=.1,scale=8,var=.05); return o
 def broc(s=.5,c='#3f8f34'):
     o=tb([(0,0,-.9),(0,0,-.4),(0,0,.1)],[.28,.3,.42],'#a9cf7c'); K=[]

@@ -75,7 +75,7 @@ def pt2():       # กุ้ง+เต้าหู้ ดันข้าง ต�
         for i,(o,p) in enumerate(eg): b=ease((t-.66-i*.003)/.1); o.location=mixer(p,i,t,.68,.99,.8,.3)+Vector((.4*(1-ba),-.3*(1-ba),0)); o.scale=(.36*b+.001,.3*b+.001,.18*b+.001)
         stirrer(sp,t,.64,.94,1.,1.3)
     return step
-def nest(n=54,c='#fbf3e2',R=1.5,z=1.,seed=2): return [(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(strands(n,2.7,R,c,.062,seed,z))]
+def nest(n=54,c='#fbf3e2',R=1.5,z=1.,seed=2): return [(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(noodles(n,4.6,R,c,.06,seed,z))]
 def tossn(NS,t,a,b,dz=.25,hop=.6):
     on=cl((t-a)*10)*cl((b-t)*10)
     for o,p,i,r in NS: k=ease((t-a)/(b-a)); ang=300*k*(.85+.3*((i*.37)%1)); q=turn(p,ang); L=on*max(0,math.sin(t*tau*3.5+i*.35))**2; o.location=q+Vector((0,0,dz+hop*L*(.5+((i*.618)%1)))); o.rotation_euler=(.35*L*math.sin(i),.35*L*math.cos(i),math.radians(ang))
@@ -91,6 +91,7 @@ def pt3():       # เส้นลงกระทะ ราดซอส
         for i,(o,p) in enumerate(A): o.location=mixer(p,i,t,.46,.97,.8,.6); o.rotation_euler=(.2,.2,i*1.3+3*seg(t,.46,.97))
     return step
 def sprout(): o=tb([(-.5,0,0),(-.2,.06,.03),(.2,-.04,.04),(.5,.05,0)],[.03,.065,.065,.05],'#fffdf0',8,rough=.2,sss=.4,coat=.6); ob(ico(2,.05,1,2),'#f3d96a',(.56,.06,0),sc=(.12,.08,.08),par=o); return o
+def sprout_(i): o=sprout(); o.rotation_euler=(0,0,.75+.25*math.sin(i*5)); return o
 def chive(): return ob(bx(1.0,.13,.05,.02),'#2f8f2c',rot=(U(-.2,.2),U(-.2,.2),U(0,6)),coat=.5)
 @scene(60)
 def pt4():
@@ -102,7 +103,7 @@ def pt4():
     return step
 @scene(64)
 def pt5():       # จาน โรยถั่ว
-    table(); board(12,10); lights(0); view(0,44,17.5,(0,0,.7),25.5); plate_(1.08); [paint(o,mx('#c97a36','#e2a05a',(i*.618)%1)) or setattr(o,'location',p*.85+Vector((-.2,.1,.2))) for o,p,i,r in nest(76,z=1.35,R=1.7)]; A=[(shrimp(1.1),Vector((-.2+1.05*math.cos(a),.1+.95*math.sin(a),1.35-.25*(i%2)))) for i,a in enumerate((.4,1.7,2.9,4.1,5.3))]; [(curl(o,1),setattr(o,'rotation_euler',(.3,.2,i*1.4))) for i,(o,_) in enumerate(A)]; Pn=[(ob(ico(i%8,.3,1.3,2),('#d9a458','#c98a3c','#efcb8a')[i%3],sc=U(.05,.11),bump=.3),p+Vector((-.2,.1,1.2+.3*(1-(p.x**2+p.y**2)/2.2)))) for i,p in enumerate(spread(110,1.35,4))]; L=halfball(.55,'#4f9a24','#dff0a0',ribs=9); Sp=[(sprout(),Vector((1.95+.25*math.sin(i*2),-1.0+.3*math.cos(i*3),.35+.03*i)),i) for i in range(14)]
+    table(); board(12,10); lights(0); view(0,44,17.5,(0,0,.7),25.5); plate_(1.08); [paint(o,mx('#c97a36','#e2a05a',(i*.618)%1)) or setattr(o,'location',p*.85+Vector((-.2,.1,.2))) for o,p,i,r in nest(76,z=1.3,R=1.75)]; [(setattr(o,'location',p*.92+Vector((-.2,.1,.3+1.15*(1-(p.x**2+p.y**2)/3.2)))),setattr(o,'rotation_euler',(.3*math.sin(i*3),.3*math.cos(i*2),i*2.4))) for i,(o,p) in enumerate(((chive,sprout,lambda:chunk(.24,'#ffd34a',.5,seed=len(C)%8),chive,lambda:ob(bx(.42,.36,.3,.05),'#e5a23c',sss=.4))[i%5](),p) for i,p in enumerate(spread(44,1.5,8)))]; A=[(shrimp(1.1),Vector((-.2+1.05*math.cos(a),.1+.95*math.sin(a),1.35-.25*(i%2)))) for i,a in enumerate((.4,1.7,2.9,4.1,5.3))]; [(curl(o,1),setattr(o,'rotation_euler',(.3,.2,i*1.4))) for i,(o,_) in enumerate(A)]; Pn=[(ob(ico(i%8,.3,1.3,2),('#d9a458','#c98a3c','#efcb8a')[i%3],sc=U(.05,.11),bump=.3),p+Vector((-.2,.1,1.2+.3*(1-(p.x**2+p.y**2)/2.2)))) for i,p in enumerate(spread(110,1.35,4))]; L=halfball(.55,'#4f9a24','#dff0a0',ribs=9); Sp=[(sprout_(i),Vector((1.78+.16*math.sin(i*2),-1.2+.16*math.cos(i*3),.3+.03*i)),i) for i in range(14)]
     def step(t):
         for i,(o,p) in enumerate(A): fall(o,t,.0+i*.025,p,6,.09,2)
         fall(L,t,.2,(-2.05,-1.35,.62),6,.1,2,(-.5,.2,.4))
@@ -122,7 +123,7 @@ def gc1():       # หัวกะทิแตกมัน
 def gc2():       # พริกแกงลง ผัดจนเขียว
     F,S=wokset(); w=Liquid(2.8,.42,'#f3e8c8',80); O=curryoil(80,2.6,.42,'#9dbb2e'); B=[(ob(ico(i,.25,1.4,4,.15),'#5f8f22',sc=.55,bump=.8,rough=.5,scale=8),p) for i,p in enumerate(spread(5,.75,2,.62))]; sp=spatula()
     def step(t):
-        F(t); g=seg(t,.26,.8); w(t,.6,mx('#f3e8c8','#9fb84a',g)); oilon(O,t,.35+.65*g,.44,160); S(t,.5)
+        F(t); g=seg(t,.26,.8); w(t,.6,mx('#f3e8c8','#9fb84a',g)); oilon(O,t,.35+.65*g,.44,160); [paint(o,mx('#ecd27a','#9dbb2e',g)) for o,_,_ in O]; S(t,.5)
         for i,(o,p) in enumerate(B): fall(o,t,.01+i*.025,turn(p,200*seg(t,.24,.8))*(1+.7*g)-Vector((0,0,.5*g)),6,.09); k=.6*(1-seg(t,.28,.72)); o.scale=(k+.001,k+.001,k*.75+.001)
         stirrer(sp,t,.24,.94,1.2,2.2,.52)
     return step
