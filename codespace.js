@@ -106,7 +106,7 @@
     } catch (e) { /* ไม่มีเสียงก็เล่นได้ */ }
   }
 
-  /* Bolt ร้อง "Tanot" (tools/codespace/bolt-voice.sh) */
+  /* Bolt ร้อง "Tanot" (tools/codespace/bolt-voice.py) */
   var voice = null, saying = null;
   function say() {
     if (muted) return;
@@ -116,7 +116,7 @@
       voice = voice || fetch('assets/games/bolt-tanot.mp3').then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ac.decodeAudioData(b, ok, no); }); });
       voice.then(function (buf) {
         if (muted) return; if (saying) saying.stop();
-        var s = saying = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = .94 + Math.random() * .2; s.connect(ac.destination); s.start();
+        var s = saying = ac.createBufferSource(); s.buffer = buf; s.playbackRate.value = .97 + Math.random() * .06; s.connect(ac.destination); s.start();
       }).catch(function () { voice = null; });
     } catch (e) { /* ไม่มีเสียงก็เล่นได้ */ }
   }
