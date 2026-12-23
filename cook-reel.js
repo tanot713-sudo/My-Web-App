@@ -2,7 +2,15 @@
    REEL['<แทร็ก>::<ลำดับบท>'] = [{ v: ไฟล์ assets/cooking/v-<v>.mp4|webp, s: วินาทีที่อยู่ในฉาก, th/en: [หัวข้อ, คำอธิบาย], tag: ป้ายบนภาพ [ซ้าย%, บน%, ข้อความ] }] */
 (function (w) {
   'use strict';
-  var D = 'assets/cooking/v-', REEL = {   // เติมบทเมื่อไฟล์ v-*.mp4 ครบ
+  var D = 'assets/cooking/v-', REEL = {
+    'kitchen-basics::0': [
+      { v: 'pinch', s: 8, th: ['หนีบโคนใบมีด', 'นิ้วโป้งกับนิ้วชี้หนีบใบ อีกสามนิ้วกำด้าม'], en: ['Pinch the blade', 'Thumb and index on the blade, three fingers on the handle'] },
+      { v: 'claw', s: 6.6, th: ['งอนิ้วเป็นกรงเล็บ', 'ข้อนิ้วกันใบมีดไว้ ปลายนิ้วหลบเข้าใน'], en: ['Curl into a claw', 'Knuckles guide the blade, fingertips tucked in'] },
+      { v: 'rock', s: 7, th: ['โยกมีด', 'ปลายมีดแตะเขียงไว้ ยกแค่ด้ามขึ้นลง'], en: ['Rock the knife', 'Keep the tip on the board, lift only the handle'] },
+      { v: 'julienne', s: 6.6, th: ['ซอยเส้น', 'หนา 3 มม. ยาว 4–5 ซม. ผัดแล้วสุกพร้อมกัน'], en: ['Julienne', '3 mm sticks, 4–5 cm long, cook evenly'] },
+      { v: 'brunoise', s: 6.6, th: ['เต๋าจิ๋ว', 'เอาเส้นซอยมาตัดขวาง ได้ลูกเต๋า 3 มม.'], en: ['Brunoise', 'Cut the sticks across into 3 mm cubes'] },
+      { v: 'dice', s: 6, th: ['เต๋า 3 ขนาด', 'ชิ้นเล็กสุกเร็วกว่าชิ้นใหญ่'], en: ['Three dice sizes', 'Small pieces cook faster'], tag: [[17, 66, '5'], [47, 72, '13'], [80, 78, '20']] },
+      { v: 'chiffonade', s: 10, th: ['ม้วนใบแล้วซอย', 'ซ้อนใบ ม้วนให้แน่น ซอยขวาง ใบไม่ช้ำ'], en: ['Roll and slice', 'Stack, roll tight, slice across, no bruising'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */

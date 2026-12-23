@@ -164,7 +164,7 @@ function cooking(h) {
     ['cook-fin', async (p) => { for (let i = 0; i < 5; i++) await ck('#cook footer [data-go="1"]')(p); }], ['cook-fin-quit', ck('#cook [data-quit]')],
     ['gear', ck('[data-gear="pan"]')], ['gear-no', ck('#gear [data-ga="1"]')], ['gear-ok', ck('#gear [data-ga="0"]')], ['gear-pick', ck('#gear [data-gn]')], ['gear-quit', ck('#gear [data-gx]')],
     ['game-order', ck('[data-game="order"]')], ['game-order-no', ck('#game [data-pick="3"]')], ['game-order-close', ck('#game [data-x]')], ['game-taste', ck('[data-game="taste"]')], ['game-taste-mix', ck('#game [data-mix="0"]')], ['game-taste-close', ck('#game [data-x]')],
-    ['tab-lessons-open', tab('lessons')]
+    ['tab-lessons-open', tab('lessons')], ['reel-pause', async (p) => { await p.click('.reel [data-r="0"]'); await h.settle(p, 200); }], ['reel-tags', async (p) => { for (let i = 0; i < 5; i++) await p.click('.reel [data-r="1"]'); await h.settle(p, 400); }], ['reel-full', async (p) => { await p.click('#instructionsBox summary'); await h.settle(p, 200); }]
   ].concat(lessonStates(h, [0, 1], () => [0, 1, 2]));
   states.push(['conv-open', async (p) => { await h.dom(p, '#convBtn'); await h.settle(p, 250); }]);
   states.push(['conv-edit', async (p) => { await p.fill('#convVolIn', '3').catch(() => {}); await h.settle(p, 200); }]);

@@ -296,6 +296,31 @@ test.describe('หน้า cooking.html', () => {
     expect(errors).toEqual([]);
   });
 
+  test('บทเรียนจับมีด: แอนิเมชัน 7 ฉาก คำบรรยายสั้น · เนื้อหาเต็มพับไว้ · บทอื่นยังเหมือนเดิม', async ({ page }) => {
+    const { errors } = await openPage(page, '#lessons', { width: 390 });
+    const reel = page.locator('.reel');
+    await expect(reel).toHaveCount(1);
+    await expect(page.locator('#instructionsBox svg[role="img"]')).toHaveCount(0);
+    await expect(page.locator('#instructionsBox details p').first()).toBeHidden();
+    await expect(page.locator('#stepModeBtn')).toBeHidden();
+    const seen = [];
+    for (let i = 0; i < 7; i++) {
+      const v = await reel.locator('video').getAttribute('poster');
+      const r = await page.evaluate(async (u) => { const m = await fetch(u.replace('.webp', '.mp4')), b = new Uint8Array(await m.arrayBuffer()), im = new Image(); im.src = u; await im.decode(); return { ok: m.ok, ftyp: String.fromCharCode(...b.slice(4, 8)), w: im.naturalWidth }; }, v);
+      expect(r).toEqual({ ok: true, ftyp: 'ftyp', w: 640 });
+      await expect.poll(() => reel.locator('video').getAttribute('src')).toMatch(/^blob:/);
+      seen.push(await reel.locator('h3').textContent());
+      if (i < 6) await reel.locator('[data-r="1"]').click();
+    }
+    expect(new Set(seen).size).toBe(7);
+    await expect(reel.locator('[data-r="1"]')).toBeDisabled();
+    await page.click('#markReadBtn');
+    await expect(reel).toHaveCount(0);
+    await expect(page.locator('#stepModeBtn')).toBeVisible();
+    await expect(page.locator('#instructionsBox svg[role="img"]').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('ตำรับ: แตะสูตร = หน้าอ่าน · ฟอร์มแก้โชว์วัตถุดิบบรรทัดละอย่าง แตะแล้วค่อยเปิดช่อง แก้แล้วบันทึกครบ', async ({ page }) => {
     const { errors } = await openPage(page, '#recipes', { width: 390 });
     await page.locator('#cpList .cp-recipe', { hasText: 'ผัดกะเพรา' }).click();
