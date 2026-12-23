@@ -185,12 +185,12 @@ test('หน้าแรก: กลุ่มวิชาเรียงตาม
   const groups = () => page.locator('.cl-grp').evaluateAll((a) => a.map((g) => [g.querySelector('h2').textContent, ...[...g.querySelectorAll('.cl-subj')].map((r) => r.dataset.sid)]));
   await open(page, { seed: { 'tanot:barprep:examdates': { lawyer: { examDate: day(90) }, neti2: { examDate: day(30) } } } });
   await expect(page.locator('.cl-subj')).toHaveCount(9);
-  const neti = ['เนติบัณฑิต ภาค 2', 'vipaeng', 'viaya', 'lomlalai', 'english', 'wakwam'], law = ['ตั๋วทนายความ', 'tanai'], other = ['วิชาอื่น', 'nitikam', 'lawyer474', 'phayan'];
-  expect(await groups()).toEqual([neti, law, other]);
+  const neti = ['เนติบัณฑิต ภาค 2', 'nitikam', 'vipaeng', 'phayan', 'viaya', 'lomlalai', 'english', 'wakwam'], law = ['ตั๋วทนายความ', 'lawyer474', 'tanai']; // ทุกวิชามีสนามแล้ว = ไม่มีกลุ่ม "วิชาอื่น"
+  expect(await groups()).toEqual([neti, law]);
   await page.evaluate((d) => localStorage.setItem('tanot:barprep:examdates', JSON.stringify({ lawyer: { examDate: d } })), day(10));
   await page.reload();
   await expect(page.locator('.cl-subj')).toHaveCount(9);
-  expect(await groups()).toEqual([law, neti, other]);
+  expect(await groups()).toEqual([law, neti]);
   const y = await page.evaluate(() => ['clExams', 'clToday', 'clSubjGrid'].map((i) => document.getElementById(i).getBoundingClientRect().top));
   expect(y).toEqual([...y].sort((a, b) => a - b));
 });
