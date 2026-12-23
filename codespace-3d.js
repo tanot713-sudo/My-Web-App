@@ -382,8 +382,27 @@ export function create() {
     });
     base.snake.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.snake = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); carry(false);
+  function paws(n) { // ชุด SQL: ด่านละหนึ่งรอยเท้าแมว ครบ 10 = Nibs นอนกอดแบต
+    if (!base.paws) {
+      const f = part2(), pad = new T.CylinderGeometry(1, 1, .03, 18); base.paws = Array.from({ length: 10 }, (_, i) => { const q = new T.Group(); q.position.set(.35 + i * .28, .03, 2.75 + i * .035 + (i % 2) * .22); q.rotation.y = Math.PI - .1; f.add(q); for (const [x, z, s] of [[.03, 0, .085], [-.09, -.075, .036], [-.115, 0, .036], [-.09, .075, .036]]) { const m = mesh(q, pad, M.navy, x, 0, z); m.scale.set(s, 1, s); } return q; });
+      const c = base.cat = part2(); c.position.set(3.75, 0, 3.2); c.scale.setScalar(1.7); c.rotation.y = .1; mesh(c, slab(.95, .3, .55, .1, .04), M.gold, 0, .15, 0); mesh(c, new T.CylinderGeometry(.09, .09, .1, 16), M.navy, .52, .16, 0).rotation.z = HALF;
+      const y = mesh(c, new T.SphereGeometry(.3, 28, 20), M.white, .1, .42, 0); y.scale.set(1.25, .72, .85); const h = new T.Group(); h.position.set(-.27, .45, .14); c.add(h); mesh(h, new T.SphereGeometry(.18, 24, 18), M.white, 0, 0, 0);
+      for (const k of [-1, 1]) { mesh(h, new T.ConeGeometry(.07, .15, 14), M.orange, k * .1, .17, 0).rotation.z = -k * .3; mesh(h, new T.BoxGeometry(.07, .014, .02), M.navy, k * .07, .01, .17); } mesh(h, new T.SphereGeometry(.022, 10, 8), M.red, 0, -.04, .18);
+      const t = mesh(c, new T.TorusGeometry(.26, .055, 12, 28, Math.PI * .9), M.orange, .24, .33, .16); t.rotation.x = HALF; for (const x of [.02, .2]) mesh(c, new T.TorusGeometry(.215, .03, 8, 24, Math.PI), M.orange, x, .43, 0).rotation.y = HALF;
+    }
+    function part2() { const g = new T.Group(); base.g.add(g); return g; }
+    base.paws.forEach((g, i) => { g.visible = i < n; }); base.cat.visible = n >= 10; canvas.dataset.paws = n;
+  }
+  function fleet(n) { // ชุด Node.js: ด่านละหนึ่งยานลำเล็กมาลอยเหนือฐาน
+    if (!base.fleet) base.fleet = Array.from({ length: 10 }, (_, i) => {
+      const q = new T.Group(), a = (i - 4.5) / 4.5; q.position.set(a * 4.4, 4 - a * a * .8, -2.4); q.rotation.set(0, -.35, .06); q.scale.setScalar(.8); base.g.add(q);
+      const b = mesh(q, new T.SphereGeometry(.3, 28, 18), M.white, 0, 0, 0); b.scale.set(1.35, .62, .8); const v = mesh(q, new T.SphereGeometry(.17, 20, 14), M.visor, .16, .1, .06); v.scale.set(1.1, .7, 1);
+      for (const k of [-1, 1]) { const w = mesh(q, new T.BoxGeometry(.24, .04, .3), i % 2 ? M.leaf : M.orange, -.14, -.02, k * .3); w.rotation.y = k * .5; } mesh(q, new T.SphereGeometry(.08, 14, 10), M.gold, -.42, 0, 0); return q;
+    });
+    base.fleet.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.fleet = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();

@@ -100,7 +100,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-gut .on{background:var(--game-jade);color:var(--game-night);font-weight:700}
 .cs-gut .bad{background:var(--game-err);color:var(--game-night);font-weight:700}
 .game .cs-ed .textarea{flex:1;min-width:0;width:auto;height:auto;min-height:0;margin:0;padding:10px;border:0;border-radius:0;resize:none;background:transparent;color:var(--game-ink);font:inherit;line-height:26px;white-space:pre;overflow:auto;tab-size:2}
-.game .cs-ed .textarea:focus-visible{outline:2px solid var(--game-jade);outline-offset:-2px}
+.game .cs-ed .textarea:is(:focus,:focus-visible){outline:0;box-shadow:none}.cs-ed:has(.textarea:focus-visible){box-shadow:0 0 0 2px var(--game-jade)}
 .cs-keys{display:flex;flex-wrap:wrap;gap:8px}
 .game .cs-keys .chip{font-family:var(--ome-font-mono);font-size:14px;padding:0 12px}
 .cs-msg{margin:0;white-space:pre-line}
@@ -119,13 +119,36 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .game .cs-win .acts > *{height:48px}
 .cs-win .acts .primary{flex:1}
 
+/* ── จอสมุดบันทึกของด่าน SQL (codespace-sql.js) ── */
+.sq-box{position:absolute;inset:14px 14px 16px;max-width:640px;max-height:520px;margin:auto;display:flex;flex-direction:column;border:8px solid var(--sp-hull);border-radius:26px;background:var(--sp-dark);box-shadow:0 8px 0 var(--sp-hull-lo),var(--sp-float);color:var(--sp-screen)}
+.sq-tabs{flex:none;display:flex;gap:6px;padding:8px 8px 0}
+.sq-tabs button{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:none;color:inherit;font:600 var(--ome-fs-sm)/1.4 var(--ome-font-mono);cursor:pointer}
+.sq-tabs .out{font-family:inherit}
+.sq-tabs button[aria-pressed="true"]{background:var(--sp-screen-hi)}
+.sq-tabs button:focus-visible,.sq-view:focus-visible{outline:3px solid var(--game-gold);outline-offset:-3px}
+.sq-view{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:4px 8px 12px;border-radius:0 0 18px 18px}
+.sq-view table{width:100%;border-collapse:collapse;font:500 14px/1.5 var(--ome-font-mono)}
+@media (min-width:761px){.sq-view table{font-size:16px}}
+.sq-view th{position:sticky;top:-4px;padding:6px 10px;background:var(--sp-dark);color:var(--sp-screen-key);text-align:left;font-weight:600}
+.sq-view td{padding:5px 10px;border-top:1px solid var(--sp-screen-hi)}
+.sq-view pre{margin:8px 10px;font:500 15px/1.6 var(--ome-font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:none;border:0;padding:0}
+.sq-view td{overflow-wrap:anywhere;white-space:pre-line;vertical-align:top}
+.sq-view .good td:last-child{color:var(--sp-screen-key)}.sq-view .bad td:last-child{color:var(--sp-screen-bad)}
+.sq-view p{margin:12px 10px;font-size:var(--ome-fs-sm)}
+.solved .sq-view td{color:var(--sp-screen-key)}
+.solved .sq-box{border-color:var(--game-gold)}
+.cs-scene > .cw-bolt{z-index:1;right:18px;bottom:4px;filter:drop-shadow(0 4px 8px var(--sp-shadow))}
+.sq-cat{position:absolute;left:14px;bottom:-6px;width:min(190px,46%)}
+.sq-ships{position:absolute;right:20px;bottom:-20px;width:min(230px,52%)}
+.scan .sq-view{opacity:.35}
+
 /* ── ฉากแบบแปลนของด่าน HTML/CSS (codespace-web.js) ── */
 .cs-scene:has(.cw-box){background:var(--sp-sky)}
 .cw-box{position:absolute;left:50%;bottom:0;transform-origin:50% 100%}
 .cw-box iframe{position:absolute;inset:0 auto auto 0;width:100%;height:100%;border:0;background:none;pointer-events:none}
 .cw-bolt{position:absolute;right:22px;bottom:-6px;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .scan .cw-box::after{content:"";position:absolute;inset:0 4px auto;height:3px;background:var(--game-jade);box-shadow:0 0 16px 4px var(--game-jade)}
-.cs-tabs{justify-self:start;max-width:100%}
+.cs-tabs{justify-self:start;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.cs-tabs > button{flex:none}
 .game .cs-tabs button{height:44px;padding:0 18px;font-size:var(--ome-fs-base)}
 .game .cs-tabs button[aria-pressed="true"]{background:var(--ome-accent);color:var(--ome-on-accent)}
 
@@ -136,7 +159,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .f-hull{fill:var(--sp-hull)}.f-hull-lo{fill:var(--sp-hull-lo)}.f-dark{fill:var(--sp-dark)}.f-off{fill:var(--sp-off)}
 .f-gold{fill:var(--game-gold)}.f-gold-lo{fill:var(--game-gold-lo)}.f-jade{fill:var(--game-jade)}.f-white{fill:var(--game-white)}.f-err{fill:var(--game-err)}
 .f-planet{fill:var(--sp-planet)}.f-planet-lo{fill:var(--sp-planet-lo)}
-.s-hull{stroke:var(--sp-hull-lo);fill:none}.s-ring{stroke:var(--sp-ring);fill:none}.s-jade{stroke:var(--game-jade);fill:none}.s-dark{stroke:var(--sp-dark);fill:none}
+.s-hull{stroke:var(--sp-hull-lo);fill:none}.s-ring{stroke:var(--sp-ring);fill:none}.s-jade{stroke:var(--game-jade);fill:none}.s-dark{stroke:var(--sp-dark);fill:none}.s-gold{stroke:var(--game-gold-lo);fill:none}
 .lamp{fill:var(--sp-off);transition:fill .6s}
 .lit .lamp{fill:var(--game-gold)}
 .lit .lamp.j{fill:var(--game-jade)}
@@ -157,6 +180,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .cs-win .st.on{animation:cs-pop .5s var(--game-ease) backwards}
   .cs-win .st:nth-child(2){animation-delay:.18s}.cs-win .st:nth-child(3){animation-delay:.36s}
   .bot.hit .bot-body{animation:cs-hit .3s linear}
+  .sq-view .in{animation:sq-in .28s var(--game-ease) calc(var(--i) * 60ms) backwards}
   .scan .cw-box::after{animation:cw-scan .5s linear}
   .cw-bolt.hop{animation:cw-hop .5s var(--game-ease) 4}
   .cw-bolt.angry{animation:cw-stomp .26s linear 8}
@@ -168,12 +192,14 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @keyframes cs-pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
 @keyframes cs-up{from{transform:translateY(60%);opacity:0}}
 @keyframes cs-hit{25%{transform:translateX(7px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
+@keyframes sq-in{from{opacity:0;transform:translateX(-14px)}}
 @keyframes cw-scan{to{transform:translateY(236px)}}
 @keyframes cw-hop{40%{transform:translateY(-34px) rotate(-6deg)}}
 @keyframes cw-stomp{25%{transform:rotate(-5deg)}75%{transform:translateY(-4px) rotate(5deg)}}
 @keyframes cs-tw{from{opacity:.35}to{opacity:1}}
 
 @media (max-width:760px){
+  .cs-scene > .cw-bolt{top:10px;right:20px;bottom:auto;width:64px;height:64px} /* ข้างแท็บ ไม่บังตาราง */
   .cs-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .cs-keys{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;flex:none;margin:0 -16px;padding:0 16px}.cs-keys > *{flex:none}
   .cs-more{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -196,6 +222,9 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="learn-core.js"></script>
 <script src="codespace-core.js"></script>
 <script src="codespace-art.js"></script>
+<script src="codespace-screen.js"></script>
+<script src="codespace-sql.js"></script>
+<script src="codespace-node.js"></script>
 <script src="codespace-py.js"></script>
 <script src="codespace-web.js"></script>
 <script src="codespace.js"></script>

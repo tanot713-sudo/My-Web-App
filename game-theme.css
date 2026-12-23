@@ -102,7 +102,7 @@ body.game.space{
   --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
   --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
   --sp-dawn:#f47c7c; --sp-star:#8f8ad0; --ome-info-ink:#8fd0ff; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
-  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0); --sp-bad:#4a2444; --sp-bub:#2b2860; --game-gold-lip:#e09a32; --sp-float:0 6px 20px rgba(4,4,20,.4); --sp-tip:#3a3038; --sp-tip-ink:#ffc75a;
+  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0); --sp-bad:#4a2444; --sp-bub:#2b2860; --sp-screen:#e9e7ff; --sp-screen-hi:#34316e; --sp-screen-key:#7ff0e4; --sp-screen-bad:#ffb3a6; --game-gold-lip:#e09a32; --sp-float:0 6px 20px rgba(4,4,20,.4); --sp-tip:#3a3038; --sp-tip-ink:#ffc75a;
 }
 /* โหมดสว่างของหน้าอวกาศ: ตามปุ่มสว่าง/มืดของเว็บ (theme-boot.js) — เปลี่ยนเฉพาะค่าสี ห้ามมีกฎหน้าตาแยกโหมด
    ทองใช้เป็นพื้นปุ่ม/ดาวเท่านั้น ตัวหนังสือเน้นและเส้นใช้ม่วงเข้มเพราะทองบนพื้นขาวอ่านไม่ออก */
@@ -114,7 +114,7 @@ html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:
   --game-jade:#006e8a; --game-jade-soft:#d5f1f7; --game-err:#b52a24; --game-warn:#855000;
   --game-shade:rgba(240,238,255,.72); --game-clear:rgba(240,238,255,0);
   --sp-sky:#eae6ff; --sp-ground:#c9b3e0; --sp-ground-lo:#a98fc6; --sp-ground-hi:#dccbee;
-  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c; --sp-bad:#ffe6e4; --sp-bub:#ffffff; --game-gold-lip:#eba21c; --sp-float:0 1px 0 #d9d2f5,0 8px 24px rgba(70,50,150,.16); --sp-tip:#fff1cf; --sp-tip-ink:#96600c;
+  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c; --sp-bad:#ffe6e4; --sp-bub:#ffffff; --sp-screen:#e9e7ff; --sp-screen-hi:#34316e; --sp-screen-key:#7ff0e4; --sp-screen-bad:#ffb3a6; --game-gold-lip:#eba21c; --sp-float:0 1px 0 #d9d2f5,0 8px 24px rgba(70,50,150,.16); --sp-tip:#fff1cf; --sp-tip-ink:#96600c;
   --ome-accent:#5636c9; --ome-accent-strong:#43279f; --ome-on-accent:#ffffff; --ome-brand:#5636c9; --ome-brand-dk:#43279f; --ome-info-ink:#1f5fa8;
   --ome-scrim:rgba(28,24,66,.45);
   color-scheme:light;
