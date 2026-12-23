@@ -179,13 +179,27 @@ def normals(v, f):
     return vn / np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-12)
 
 
-MATS = {}
+MATS, EXACT = {}, {}
+
+
+def surface_normals(me, fn, e=0.0004):
+    """ตั้งทิศผิวของตาข่ายจากความชันของ fn"""
+    v = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", v)
+    v = v.reshape(-1, 3)
+    g = np.stack([fn(tuple(v[:, i] + e * (i == k) for i in range(3))) - fn(tuple(v[:, i] - e * (i == k) for i in range(3))) for k in range(3)], -1)
+    g /= np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+    n = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("normal", n)
+    side = np.sign(np.median((n.reshape(-1, 3) * g).sum(1)))  # หันด้านเดียวกับหน้าตาข่าย ไม่งั้นแสงกลับด้านจนดำ
+    me.normals_split_custom_set_from_vertices(g * side)
 
 
 class Part:
     """ชิ้นส่วนหนึ่งชิ้นของตัวละคร: ตาข่าย + วัสดุ + น้ำหนักกระดูก"""
 
-    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40, paint=None):
+    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40, paint=None, exact=None):
+        self.exact = exact  # ฟังก์ชันผิวจริง: ใช้หาทิศแสงแทนทิศของหน้าตาข่าย แผ่นที่ซ้อนกันจึงเรียบต่อเนื่อง
         v, f = polygonize(fn, lo, hi, vox)
         if not len(v):
             raise ValueError(f"{name}: ได้ตาข่ายว่าง")
@@ -228,6 +242,8 @@ class Part:
             me.materials.append(MATS[self.material])
             o = bpy.data.objects.new(name, me)
             coll.objects.link(o)
+            if self.exact:
+                EXACT[name] = self.exact
             weights = b(tuple(v[:, i] for i in range(3))) if callable(b) else ({b: None} if isinstance(b, str) else near_bones(v, b, bones))
             for bone, w in weights.items():
                 g = o.vertex_groups.new(name=bone)
@@ -245,11 +261,11 @@ class Part:
 
 
 class Strands(Part):
-    """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน), …] ในแกนโลก"""
+    """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน[, ความสว่าง (n, m)]), …] ในแกนโลก"""
 
     def __init__(self, name, groups, material, bones, thick=1.0):
-        vs, fs, base = [], [], 0
-        for q, r in groups:
+        vs, fs, base, tone = [], [], 0, []
+        for q, r, *glow in groups:
             n, m = q.shape[:2]
             t = np.gradient(q, axis=1)
             t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-9)
@@ -263,10 +279,11 @@ class Strands(Part):
             i = base + (np.arange(n)[:, None] * m + np.arange(m - 1)[None]).ravel() * 3
             fs += [np.stack((i + k, i + (k + 1) % 3, i + 3 + (k + 1) % 3, i + 3 + k), -1) for k in range(3)]
             base += n * m * 3
+            tone += [np.repeat(k.ravel(), 3) for k in glow]
         v, f = np.concatenate(vs), np.concatenate(fs)
-        self.bend, self.paint = np.full(len(v), 0.5), None
+        self.bend, self.paint = np.full(len(v), 0.5), np.repeat(np.concatenate(tone)[:, None], 3, 1) if tone else None
         self.sides = [(name, v, f, None, bones)]
-        self.material, self.ratio, self.steps = material, 1.0, 40
+        self.material, self.ratio, self.steps, self.exact = material, 1.0, 40, None
 
 
 def finish(rig):
@@ -279,6 +296,8 @@ def finish(rig):
         o.data = me
         bpy.data.meshes.remove(old)
         me.name = name
+        if name in EXACT:
+            surface_normals(me, EXACT[name])
         o.modifiers.new("rig", "ARMATURE").object = rig
 
 

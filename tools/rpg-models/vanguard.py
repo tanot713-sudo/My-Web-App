@@ -760,17 +760,24 @@ def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
     S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
-    S.material("face", (tone, B.mf(0.47, 0.56), 0.0), tint=True, sss=B.mf(0.09, 0.18), grain=B.mf(0.14, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
+    S.material("face", (tone, B.mf(0.52, 0.56), 0.0), tint=True, sss=B.mf(0.09, 0.18), grain=B.mf(0.14, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=B.mf(0.36, 0.4), crease=B.mf(0.2, 0))
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.12))
-    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.5, 0.45), 0.0), gloss=B.mf(0.26, 0.5))
+    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.42, 0.45), 0.0), gloss=B.mf(0.38, 0.5))
     if B.SEX == "m":  # สีผมต่างกันนิดๆ ทีละเส้น จึงเห็นเป็นเส้น ไม่เป็นแผ่นดำ
         S.material("brow_hair", ("#1b120d", 0.5, 0.0), gloss=0.3)
-        for name, dark, light in (("strand", "#0f0f12", "#4a453e"), ("brow_hair", "#090807", "#4a3e36")):
+        for name, dark, light in (("strand", "#222226", "#a59782"), ("brow_hair", "#090807", "#33291f")):
             nt = S.MATS[name].node_tree
             geo, ramp = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeValToRGB")
             ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = S.rgb(dark), S.rgb(light)
             nt.links.new(geo.outputs["Random Per Island"], ramp.inputs[0])
-            nt.links.new(ramp.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
+            src = ramp.outputs[0]
+            if name == "strand":  # คูณความสว่างตามแนวเส้นจาก hair.strands
+                at, mul = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeVectorMath")
+                at.attribute_name, mul.operation = "tint", "MULTIPLY"
+                nt.links.new(src, mul.inputs[0])
+                nt.links.new(at.outputs["Color"], mul.inputs[1])
+                src = mul.outputs[0]
+            nt.links.new(src, nt.nodes["Principled BSDF"].inputs["Base Color"])
     S.material("brow", (B.mf("#1b120d", "#21150f"), B.mf(0.62, 0.8), 0.0), grain=B.mf(0.1, 0.5), grain_scale=700, gloss=B.mf(0.18, 0.2))
     S.material("hair", (B.mf("#060505", "#14100e"), B.mf(0.95, 0.75), 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=B.mf(0.02, 0.2))
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
@@ -809,7 +816,7 @@ def build(coarse, only):
 
     def strands(name, make, material="strand"):
         if not only or name in only or group in only:
-            jobs.append((group, name, ([(q + np.array(B.HEAD), r) for q, r in make()], material, "head"), {"thick": f**0.5}))
+            jobs.append((group, name, ([(q + np.array(B.HEAD), *r) for q, *r in make()], material, "head"), {"thick": f**0.5}))
 
     up = B.HEAD.z - 1.672  # กล่องของชิ้นบนหัววัดไว้ที่ระดับตา 1.672
 
@@ -826,11 +833,11 @@ def build(coarse, only):
     add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "skin", B.skin_weights, ratio=0.4)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
-    add("face", B.head, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5)
+    add("face", B.head, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5, exact=B.mf(B.head, None))
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
     if B.SEX == "m":
-        add("lids", B.lids_patch, *high((-0.076, -0.12, 1.66), (0.076, -0.02, 1.722)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1)
+        add("lids", B.lids_patch, *high((-0.076, -0.12, 1.66), (0.076, -0.02, 1.722)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1, exact=B.head)
     add(
         "lips",
         B.lips_patch,
@@ -840,6 +847,7 @@ def build(coarse, only):
         "head",
         paint=B.face_paint,
         smooth=1,
+        exact=B.mf(B.head, None),
     )
     strands("face_hair", H.face_hair, B.mf("brow_hair", "brow"))
 
