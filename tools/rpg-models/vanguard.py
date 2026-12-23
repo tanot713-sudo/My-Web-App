@@ -785,7 +785,7 @@ def materials():
     S.material("brow_hair", ("#1b120d", 0.75, 0.0), gloss=0.08)
     if B.SEX == "f":
         S.material("lip", (tone, 0.5, 0.0), (tone, 0.42, 0.0), tint=True, sss=0.12, grain=0.05, grain_scale=1700, dirt=0.1, gloss=0.42)
-        tint_strands("#2c2e2c", "#838680", "#251d1a", "#85776d", "#3d322c")
+        tint_strands("#4c4a47", "#7c7a75", "#32261f", "#867269", "#50403a")
     if B.SEX == "m":
         S.material("lip", (tone, 0.42, 0.0), (tone, 0.34, 0.0), tint=True, sss=0.09, grain=0.16, grain_scale=1700, dirt=0.12, gloss=0.42, crease=0.2)  # เงาเฉพาะเนื้อปาก (mask) ขอบแผ่นจึงกลืนกับหน้า
         S.material("torso_skin", (tone, 0.45, 0.0), tint=True, sss=0.07, grain=0.16, grain_scale=1400, dirt=0.08, gloss=0.46, crease=0.35)
