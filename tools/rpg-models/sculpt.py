@@ -263,7 +263,7 @@ class Part:
 class Strands(Part):
     """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน[, ความสว่าง (n, m)]), …] ในแกนโลก"""
 
-    def __init__(self, name, groups, material, bones, thick=1.0):
+    def __init__(self, name, groups, material, bones, thick=1.0, carry=False):
         vs, fs, base, tone = [], [], 0, []
         for q, r, *glow in groups:
             n, m = q.shape[:2]
@@ -271,6 +271,9 @@ class Strands(Part):
             t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-9)
             u = np.cross(t, (0.31, 0.55, 0.77))
             u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9)
+            for i in range(1, m if carry else 0):  # หมุนกรอบตามเส้น ท่อจึงไม่บี้แบนตรงที่เส้นขนานกับแกนอ้างอิง
+                k = u[:, i - 1] - (u[:, i - 1] * t[:, i]).sum(-1, keepdims=True) * t[:, i]
+                u[:, i] = k / np.maximum(np.linalg.norm(k, axis=-1, keepdims=True), 1e-9)
             w = np.cross(t, u)
             s = np.linspace(0, 1, m)[None, :, None]
             rad = r * thick * np.clip(1.15 - s**4, 0.15, 1) * np.clip(0.25 + s * 9, 0, 1)

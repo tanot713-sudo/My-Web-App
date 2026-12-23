@@ -781,11 +781,11 @@ def materials():
     S.material("skin", (tone, B.mf(0.46, 0.5), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
     S.material("face", (tone, B.mf(0.42, 0.4), 0.0), tint=True, sss=B.mf(0.07, 0.18), grain=B.mf(0.15, 0.095), grain_scale=1500, dirt=0.12, gloss=B.mf(0.42, 0.5), crease=B.mf(0.3, 0))
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.02))
-    S.material("strand", ("#15120f", 0.38, 0.0), gloss=0.3)
+    S.material("strand", ("#15120f", B.mf(0.38, 0.3), 0.0), gloss=B.mf(0.3, 0.45))
     S.material("brow_hair", ("#1b120d", 0.75, 0.0), gloss=0.08)
     if B.SEX == "f":
         S.material("lip", (tone, 0.5, 0.0), (tone, 0.42, 0.0), tint=True, sss=0.12, grain=0.05, grain_scale=1700, dirt=0.1, gloss=0.42)
-        tint_strands("#4c4a47", "#7c7a75", "#32261f", "#867269", "#50403a")
+        tint_strands("#4c4a47", "#7c7a75", "#342a28", "#8a7a74", "#53463f")
     if B.SEX == "m":
         S.material("lip", (tone, 0.42, 0.0), (tone, 0.34, 0.0), tint=True, sss=0.09, grain=0.16, grain_scale=1700, dirt=0.12, gloss=0.42, crease=0.2)  # เงาเฉพาะเนื้อปาก (mask) ขอบแผ่นจึงกลืนกับหน้า
         S.material("torso_skin", (tone, 0.45, 0.0), tint=True, sss=0.07, grain=0.16, grain_scale=1400, dirt=0.08, gloss=0.46, crease=0.35)
@@ -828,7 +828,7 @@ def build(coarse, only):
 
     def strands(name, make, material="strand"):
         if not only or name in only or group in only:
-            jobs.append((group, name, ([(q + np.array(B.HEAD), *r) for q, *r in make()], material, "head"), {"thick": f**0.5}))
+            jobs.append((group, name, ([(q + np.array(B.HEAD), *r) for q, *r in make()], material, "head"), {"thick": f**0.5, "carry": B.SEX == "f"}))
 
     up = B.HEAD.z - 1.672  # กล่องของชิ้นบนหัววัดไว้ที่ระดับตา 1.672
 
