@@ -2690,6 +2690,10 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     }
   });
 
+  var tutor = window.CodeTutor.create(function () { // ปุ่ม "ทำไมไม่ผ่าน" ในกล่องผล (code-tutor.js)
+    var tr = trackById(state.trackId), ex = tr.exercises[state.itemIndex - 1], bad = [].map.call(testsList.querySelectorAll('.cx-test-row.fail'), function (r) { return r.textContent.trim(); }).join('\n');
+    return { lang: kindLabel(tr), task: ex.title + '\n' + ex.instructions, code: getCode(), error: bad + '\nOutput:\n' + outputLog.textContent.trim().slice(0, 1500), solution: ex.solution };
+  });
   function handlePassFail(allPass) {
     if (state.itemIndex === 0) return;
     var progress = loadProgress();
@@ -2719,6 +2723,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       resultBanner.className = 'cx-result-banner fail';
       if (!failedRuns[key]) failedRuns[key] = true;
       renderHints();
+      tutor.show(false); tutor.show(triesOf(key).f > 1); resultBanner.append(tutor.el);
     }
     showBanner();
   }

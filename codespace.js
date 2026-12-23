@@ -403,7 +403,7 @@
     }
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
-    var err = el('div', 'g-talk bad'), eb = el('div', 'g-bub'), who = talk('', brief), face = who.firstChild, tip = el('div', 'g-tip'); eb.append(msg); err.append(eb); err.id = 'cs-err'; face.id = 'cs-face'; face.draggable = false; face.addEventListener('click', say); tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
+    var err = el('div', 'g-talk bad'), eb = el('div', 'g-bub'), who = talk('', brief), face = who.firstChild, tip = el('div', 'g-tip'); S.why = root.CodeTutor.create(function () { return { lang: T('set' + kindOf(lv)), task: T(lv.id + 'b') + (lv.html ? '\nHTML (fixed): ' + lv.html : !lv.web ? '\nRobot map (x grows right, y grows down; start = [x, y, heading: 0 right, 1 down, 2 left, 3 up]; open = walkable segments [x1, y1, x2, y2]; everything else is rock): ' + JSON.stringify(C.maps(lv)[0]) : ''), code: S.code, error: $('cs-msg').textContent, solution: lv.solution }; }); eb.append(msg, S.why.el); err.append(eb); err.id = 'cs-err'; face.id = 'cs-face'; face.draggable = false; face.addEventListener('click', say); tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
     sc.append(who, gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
@@ -428,6 +428,7 @@
     h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
     $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
     m.replaceChildren(); if (S.msg) { if (S.at) m.append(el('b', 'g-line', T('line', { n: S.at }))); m.append(S.msg); }
+    S.why.show(!!S.msg && S.fails > 1 && !S.down); // ครั้งแรกให้ลองคิดจากข้อความของ Bolt ก่อน
     $('cs-err').hidden = !S.msg; $('cs-tip').hidden = !S.hints;
   }
   function gutter() {
@@ -548,7 +549,7 @@
     if (S !== mine || S.busy !== token) return;
     var res = await web.check(); if (S !== mine || S.busy !== token) return; $('cs-scene').classList.remove('scan'); S.busy = null;
     if (res.pass) { if (S.peek) res.stars = C.PASS; earn(lv.id, res.stars); sfx('win'); web.win(); refresh(); won(res); return; }
-    web.mood('sad'); sfx('sad'); S.fails++; S.at = res.bad.line || 0; S.msg = T('w' + res.bad.why, res.bad); mark(S.at, 'bad'); refresh();
+    web.mood('sad'); sfx('sad'); S.fails++; S.down = /load$/.test(res.bad.why); S.at = res.bad.line || 0; S.msg = T('w' + res.bad.why, res.bad); mark(S.at, 'bad'); refresh();
   }
   function halt() { if (!S || !S.busy) return; S.busy = null; tell(''); if (worker) worker.terminate(); if (S.web) $('cs-scene').classList.remove('scan'); mark(0); refresh(); }
   async function run() {
@@ -574,7 +575,7 @@
       S.busy = null; refresh(); won(res); return;
     }
     S.busy = null; var sl = (lv.py ? P : C).slip(code), w = sl ? [T({ assign: 'eAssign', word: 'eWord', call: 'eCall', pycall: 'ePyCall' }[sl.why], sl), sl.line] : why(ms[at], rs[at]);
-    stage.mood('sad'); sfx('sad'); S.fails++; S.at = w[1]; S.msg = w[0];
+    stage.mood('sad'); sfx('sad'); S.fails++; S.down = w[0] === T('eWorker'); S.at = w[1]; S.msg = w[0];
     if (at && !sl) S.msg = lv.planet ? T('other2') + S.msg : T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
     mark(w[1], 'bad'); refresh();
   }
