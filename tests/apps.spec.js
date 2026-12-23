@@ -30,3 +30,105 @@ test('หน้าเลือกแอป: ภาษาอังกฤษ', asy
   await expect(page.locator('.app-tiles')).toContainText('Spreadsheets');
   await expect(page).toHaveTitle('Apps | Tanot');
 });
+
+/* ── ทำต่อ ── */
+const T0 = Date.parse('2026-12-20T03:00:00Z');
+const dxf = (n) => ['0', 'SECTION', '2', 'ENTITIES', ...Array.from({ length: n }, (_, i) => ['0', 'LINE', '8', '0', '10', i, '20', '0', '11', i, '21', '50']).flat(), '0', 'ENDSEC', '0', 'EOF', ''].join('\n');
+/** ใส่แถวแบบเดียวกับที่ craft-app.js เขียน (recentPut / autosavePut) */
+async function seed(page, rows) {
+  await page.goto('/credits.html');
+  await page.evaluate((list) => new Promise((res, rej) => {
+    const rq = indexedDB.open('tanot-craft-recent', 1);
+    rq.onupgradeneeded = () => rq.result.createObjectStore('files', { keyPath: 'id' });
+    rq.onerror = rej;
+    rq.onsuccess = () => {
+      const tx = rq.result.transaction('files', 'readwrite');
+      for (const r of list) { const b = new TextEncoder().encode(r.text || 'x').buffer; tx.objectStore('files').put({ id: r.of ? `${r.of}|autosave${r.doc ? '|' + r.doc : ''}` : `${r.app}|${r.name}`, app: r.app, of: r.of, name: r.name, at: r.at, size: b.byteLength, bytes: b, thumb: '' }); }
+      tx.oncomplete = () => { rq.result.close(); res(); };
+    };
+  }), rows);
+}
+const rec = (app, name, min, text) => ({ app, name, at: T0 + min * 60000, text });
+const unsaved = (of, name, min, text) => ({ app: 'autosave', of, doc: of === 'cadcraft' ? name : '', name, at: T0 + min * 60000, text });
+const entities = (page) => async () => {
+  const f = page.frame({ url: /craft-frame/ });
+  if (!f) return null;
+  const d = await f.evaluate(() => window.cadcraft && window.cadcraft.docInspect().catch(() => null)).catch(() => null);
+  return d && d.entityCount;
+};
+
+test('ทำต่อ: ไม่มีไฟล์ = ไม่มีหัวข้อ', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/apps.html', { waitUntil: 'networkidle' });
+  await expect(page.locator('#cont')).toBeHidden();
+});
+
+test('ทำต่อ: รวมทุกแอป ใหม่สุดก่อน ไม่เกิน 4 · งานที่ยังไม่บันทึกขึ้นก่อนและไม่ซ้ำกับไฟล์ชื่อเดียวกัน · ไม่นับของที่ส่งข้ามหน้า', async ({ page }) => {
+  const errors = await prepare(page);
+  await seed(page, [
+    rec('wordcraft', 'สัญญา <b>1</b>.docx', 5), rec('gridcraft', 'งบ 50% #2.xlsx', 9), rec('gridcraft', 'เก่า.xlsx', 1), rec('cadcraft', 'บ้าน.dxf', 7), rec('cadcraft', 'รั้ว.dxf', 6),
+    rec('xfer', 'ส่งข้ามหน้า.dxf', 99), unsaved('cadcraft', 'บ้าน.dxf', 2), unsaved('cadcraft', 'โรงรถ.dxf', 1),
+  ]);
+  await page.goto('/apps.html');
+  const rows = page.locator('#contList .list-row');
+  await expect(rows).toHaveCount(4);
+  expect(await rows.evaluateAll((e) => e.map((a) => [a.querySelector('.title').textContent, a.querySelector('img').alt, a.getAttribute('href')]))).toEqual([
+    ['บ้าน.dxf', 'Plano', 'cad-pro.html#file='],
+    ['งบ 50% #2.xlsx', 'Excel', 'excel-pro.html#file=' + encodeURIComponent('งบ 50% #2.xlsx')],
+    ['รั้ว.dxf', 'Plano', 'cad-pro.html#file=' + encodeURIComponent('รั้ว.dxf')],
+    ['สัญญา <b>1</b>.docx', 'Verbo', 'word-pro.html#file=' + encodeURIComponent('สัญญา <b>1</b>.docx')],
+  ]);
+  await expect(rows.first()).toContainText('ยังไม่บันทึก');
+  await page.evaluate(() => window.OME_LANG.set('en'));
+  await expect(page.locator('#contH')).toHaveText('Continue');
+  await expect(rows.first()).toContainText('Not saved');
+  expect(errors).toEqual([]);
+});
+
+test('ทำต่อ → Plano บนมือถือ: โหลดเองไม่ต้องกดเปิดต่อ เปิดไฟล์ที่เลือก ไม่ขึ้นรายการล่าสุดทับ', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page);
+  await seed(page, [rec('cadcraft', 'บ้าน 1.dxf', 1, dxf(3)), rec('cadcraft', 'อื่น.dxf', 2, dxf(7))]);
+  await page.goto('/apps.html');
+  await page.locator('#contList .list-row', { hasText: 'บ้าน 1.dxf' }).click();
+  await expect.poll(entities(page), { timeout: 90000 }).toBe(3);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  expect(page.url()).toMatch(/cad-pro\.html$/);
+});
+
+test('ทำต่อ → Plano ที่มีงานค้าง: กล่องกู้งานถามก่อน กดทิ้งแล้วจึงเปิดไฟล์ที่เลือก', async ({ page }) => {
+  test.setTimeout(120000);
+  await prepare(page);
+  await seed(page, [rec('cadcraft', 'บ้าน.dxf', 1, dxf(3)), unsaved('cadcraft', 'ค้าง.dxf', 2, dxf(5))]);
+  await page.goto('/apps.html');
+  await page.locator('#contList .list-row', { hasText: 'บ้าน.dxf' }).click();
+  await expect(page.locator('#craRestore')).toBeVisible({ timeout: 90000 });
+  await expect(page.locator('#craRestoreName')).toHaveText('ค้าง.dxf');
+  expect(await entities(page)()).not.toBe(3);
+  await page.locator('#craRestoreNo').click();
+  await expect.poll(entities(page), { timeout: 30000 }).toBe(3);
+});
+
+test('ทำต่อ → งานที่ยังไม่บันทึก: กู้คืนได้งานเดิม', async ({ page }) => {
+  test.setTimeout(120000);
+  await prepare(page);
+  await seed(page, [unsaved('cadcraft', 'ค้าง.dxf', 2, dxf(5))]);
+  await page.goto('/apps.html');
+  await page.locator('#contList .list-row').click();
+  await page.locator('#craRestoreYes').click({ timeout: 90000 });
+  await expect.poll(entities(page), { timeout: 30000 }).toBe(5);
+});
+
+test('ทำต่อ → Excel บนมือถือ: เปิดไฟล์ที่เลือก', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await prepare(page);
+  await seed(page, [rec('gridcraft', 'งบ.csv', 1, 'a,b\n1,2\n')]);
+  await page.goto('/apps.html');
+  await page.locator('#contList .list-row').click();
+  await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 90000 });
+  // แอปรับไฟล์แล้ว = craft-app.js บันทึกเวลาเปิดใหม่ในไฟล์ล่าสุด
+  await expect.poll(() => page.evaluate(() => window.__craftApp.recent().then((l) => l[0] && l[0].name === 'งบ.csv' && l[0].at)), { timeout: 20000 }).toBeGreaterThan(T0 + 3600000);
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
