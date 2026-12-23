@@ -247,7 +247,8 @@
         { key: 'music',  label: 'เรียนดนตรี', labelEn: 'Music', icon: 'music', href: 'music.html', keywords: 'ดนตรี music' },
         { key: 'sports', label: 'เรียนกีฬา', labelEn: 'Sports', icon: 'dumbbell', href: 'sports.html', keywords: 'กีฬา sports' },
         { key: 'cooking', label: 'เรียนทำอาหาร', labelEn: 'Cooking', icon: 'chef-hat', href: 'cooking.html', keywords: 'ทำอาหาร cooking' },
-        { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'coding.html', keywords: 'โค้ด code programming' },
+        { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'codespace.html', keywords: 'โค้ด code programming เกม อวกาศ หุ่นยนต์ homeward bolt' },
+        { key: 'coding-lessons', label: 'บทเรียนโค้ด', labelEn: 'Coding lessons', icon: 'book-open', href: 'coding.html', keywords: 'บทเรียน แบบฝึก โค้ด javascript html css python rust' },
         { key: 'image-gen', label: 'สร้างภาพ', labelEn: 'Image generator', icon: 'image', href: 'image-gen.html', keywords: 'ภาพ รูป ai image generate พื้นหลัง ไอคอน' },
         { key: 'typing', label: 'สอนพิมพ์', labelEn: 'Typing', icon: 'keyboard', href: 'typing.html', keywords: 'พิมพ์ดีด typing' },
         { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: 'games.html', keywords: 'เกม game rpg himavanta', children: [
@@ -743,7 +744,7 @@
     business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
     'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
     cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
-    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'],
+    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'], 'coding-lessons': ['บทเรียน', 'Lessons'],
     settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
