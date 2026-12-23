@@ -212,7 +212,7 @@ class Part:
             self.sides.append((name + ".R", v * (-1, 1, 1), f[:, ::-1], m, rb))
         self.material, self.ratio, self.steps = material, ratio, steps
 
-    def build(self, rig, bones, coll):
+    def build(self, rig, bones, coll, hide=None):
         for name, v, f, m, b in self.sides:
             me = bpy.data.meshes.new(name)
             me.from_pydata(v, [], f)
@@ -232,6 +232,8 @@ class Part:
                 q = np.round(np.broadcast_to(w, len(v)) * self.steps).astype(int)  # น้ำหนักเป็นขั้น 1/steps เพื่อเพิ่มเป็นกลุ่ม
                 for lv in np.unique(q[q > 0]):
                     g.add(np.nonzero(q == lv)[0].tolist(), lv / self.steps, "REPLACE")
+            for g, inside in (hide(name) if hide else {}).items():
+                o.vertex_groups.new(name=g).add(np.nonzero(np.broadcast_to(inside(tuple(v[:, i] for i in range(3))), len(v)))[0].tolist(), 1.0, "REPLACE")
             if self.ratio < 1:
                 o.modifiers.new("decimate", "DECIMATE").ratio = self.ratio
             o.parent = rig

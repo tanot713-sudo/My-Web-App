@@ -115,6 +115,12 @@ def dress(wear, layer):
         on = n in wear if wear else not c.collection.hide_render
         c.collection.hide_render, c.collection.hide_viewport = not on, not on
         c.holdout = bool(layer) and n not in layer
+    for o in bpy.data.objects:  # ผิว/ผ้าชั้นในที่ชุดคลุมมิดไม่ต้องวาด จึงไม่โผล่ทะลุตอนงอข้อ
+        for m in [m for m in o.modifiers if m.type == "MASK"]:
+            o.modifiers.remove(m)
+        for g in [g.name for g in o.vertex_groups if g.name.startswith("under:") and g.name[6:] in wear]:
+            m = o.modifiers.new(g, "MASK")
+            m.vertex_group, m.invert_vertex_group, m.threshold = g, True, 0.5
 
 
 def set_pose(rig, action, frame):

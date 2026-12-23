@@ -76,11 +76,14 @@ def main():
     bpy.context.view_layer.update()
     for i, (gi, inner) in enumerate(worn):
         v, n = points(inner, a.points, way[inner.name])
+        under = {g.index for g in inner.vertex_groups if g.name.startswith("under:") and g.name[6:] in wear}  # จุดที่ render_sprites.py ซ่อน
+        step = max(1, len(inner.data.vertices) // a.points)
+        shown = [not any(g.group in under and g.weight > 0.5 for g in x.groups) for x in inner.data.vertices[:][::step]]
         for go, outer in worn[i + 1 :]:
             if go == gi:
                 continue
             box = [np.min(np.array(outer.bound_box), 0), np.max(np.array(outer.bound_box), 0)]
-            hit = [k for k in near(v, box, 0.01) if outer.ray_cast(Vector(v[k]), Vector(n[k]), distance=0.03)[0]]
+            hit = [k for k in near(v, box, 0.01) if outer.ray_cast(Vector(v[k]), Vector(n[k]), distance=0.03)[0] and shown[k]]
             if len(hit) >= a.min:
                 pairs.append((inner, outer, np.array(hit)))
     rig.data.pose_position = "POSE"

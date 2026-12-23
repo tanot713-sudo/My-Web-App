@@ -450,8 +450,8 @@ def iron_shoulder(P, rim=False):
 
 
 def shoulder_weights(P):
-    """ชั้นบนอยู่กับบ่า ชั้นล่างเลื่อนตามต้นแขน"""
-    k = 0.85 * smoothstep(0.03, 0.1, B.ARM.local(P)[2])
+    """ขอบบนอยู่กับบ่า ที่เหลือไปกับต้นแขน แขนเสื้อจึงไม่กลืนแผ่นเหล็กตอนยกแขน"""
+    k = smoothstep(-0.05, 0.05, B.ARM.local(P)[2])
     return {"pauldron.L": 1 - k, "upper_arm.L": k}
 
 
@@ -462,15 +462,20 @@ def shoulder_mask(P):
     return np.maximum(smoothstep(0.004, 0.0025, np.abs(rho - 0.026 - 0.012 * petal)), smoothstep(0.012, 0.01, rho)) * (u > 0.02) * (w < 0.045)
 
 
+def padded_region(P):
+    w = B.ARM.local((np.abs(P[0]), P[1], P[2]))[2]
+    neck = 0.062 - S.length(P[0], P[1] - 0.012, (P[2] - 1.56) * 0.9)
+    arm_on = smoothstep(B.SHOULDER.x - 0.03, B.SHOULDER.x + 0.03, np.abs(P[0]))
+    return np.maximum(np.maximum(neck, 1.16 - P[2] - 0.6 * arm_on), (w - 0.215) * arm_on - 0.05 * (1 - arm_on))
+
+
 def padded(P):
     """เสื้อบุนวมใต้เกราะ แขนสั้น เย็บเป็นลอน"""
     ax = (np.abs(P[0]), P[1], P[2])
     w = B.ARM.local(ax)[2]
     quilt = 0.0022 * np.abs(np.sin(w * 95)) * smoothstep(0.0, 0.04, ax[0] - 0.13)
-    neck = 0.062 - S.length(P[0], P[1] - 0.012, (P[2] - 1.56) * 0.9)
     quilt = quilt + 0.0022 * np.abs(np.sin(np.arctan2(P[0], P[1] - 0.012) * 14)) * smoothstep(1.49, 1.53, P[2])
-    arm_on = smoothstep(B.SHOULDER.x - 0.03, B.SHOULDER.x + 0.03, ax[0])
-    return smax(shell(B.skin(P), 0.0015, 0.0075 + quilt), np.maximum(np.maximum(neck, 1.16 - P[2] - 0.6 * arm_on), (w - 0.215) * arm_on - 0.05 * (1 - arm_on)), 0.004)
+    return smax(shell(B.skin(P), 0.0015, 0.0075 + quilt), padded_region(P), 0.004)
 
 
 # ---------- gloves_ar: ถุงมือเหล็ก ----------
@@ -881,7 +886,7 @@ def obi(P):
     return smax(shell(vest_base(P), 0.011, 0.0215 + fold), np.maximum(1.058 - z, z - 1.15), 0.005)
 
 
-HEM = 0.44
+HEM = 0.505
 
 
 def skirt_at(P):
@@ -930,14 +935,38 @@ def fitted_weights(P):
 
 def skirt_weights(P):
     """ตามต้นขาแต่ละข้าง ตะเข็บหลังแบ่งครึ่ง"""
-    k = smoothstep(1.0, 0.86, P[2])
+    k = smoothstep(0.985, 0.86, P[2])
     left = smoothstep(-0.07, 0.07, P[0])
-    return {"hips": 1 - k, "thigh.L": k * left, "thigh.R": k * (1 - left)}
+    calf = 0.3 * smoothstep(0.62, 0.5, P[2]) * smoothstep(-0.02, 0.07, P[1])  # ชายหลังถูกน่องดันตอนพับเข่า
+    out = {"hips": 1 - k}
+    for s, w in ((".L", k * left), (".R", k * (1 - left))):
+        out["thigh" + s], out["shin" + s] = w * (1 - calf), w * calf
+    return out
 
 
 def tail_weights(P):
     k = smoothstep(0.02, -0.08, P[2] - B.HEAD.z)
     return {"head": 1 - k, "tail": k}
+
+
+# ---------- ส่วนที่มองไม่เห็นใต้ของสวม ----------
+# ชุด → {ชิ้นใน: (ฟังก์ชันระยะ, ระยะเผื่อจากขอบชุด)} · จุดที่ลึกกว่าระยะเผื่อเข้ากลุ่ม "under:<ชุด>" แล้ว render_sprites.py ซ่อนเมื่อสวมชุดนั้น
+UNDER = {
+    "cloth": {"leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
+    "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (padded_region, 0.03)},
+    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006)},
+    "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0)},
+}
+
+
+def hide_under(part):
+    """กลุ่มจุดของชิ้นในที่ถูกชุดคลุมมิด ท่าไหนก็ไม่มีวันโผล่"""
+    out = {}
+    for group, parts in UNDER.items():
+        if part in parts:
+            fn, pad = parts[part]
+            out["under:" + group] = lambda P, fn=fn, pad=pad: fn(P) < -pad
+    return out
 
 
 # ---------- ประกอบ ----------

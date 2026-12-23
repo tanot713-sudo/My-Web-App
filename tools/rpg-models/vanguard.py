@@ -934,7 +934,7 @@ def main():
             coll = bpy.data.collections.new(group)
             root.children.link(coll)
             coll.hide_viewport = coll.hide_render = group not in STARTER
-        part.build(rig, B.BONES, coll)
+        part.build(rig, B.BONES, coll, items.hide_under)
     S.finish(rig)
     B.animate(rig)
     rig.scale = [B.SCALE[a.sex]] * 3
