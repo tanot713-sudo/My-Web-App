@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Homeward | Tanot</title>
+<title>การเขียนโค้ด | Tanot</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -19,7 +19,7 @@
 <script src="shell.js" defer></script>
 <style>
 /* สีทั้งหมดมาจาก --game-* / --sp-* ใน game-theme.css */
-body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .game .page{padding:0!important;overflow:hidden}
 .game [hidden]{display:none!important}
 .cs-top{display:flex;align-items:center;gap:var(--ome-sp-3);flex:none;
@@ -27,7 +27,7 @@ body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-top h1{margin:0;flex:1;min-width:0;font-size:var(--ome-fs-lg);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .game .cs-top :is(a,button){min-height:44px;height:44px;flex:none}
 .st{width:18px;height:18px;flex:none;fill:none;stroke:var(--game-ctrl);stroke-width:1.8;overflow:visible}
-.st.on{fill:var(--game-gold);stroke:none}
+.st.on{fill:var(--game-gold);stroke:var(--sp-edge)}
 
 /* ── หน้าฐาน ── */
 .cs-home{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
@@ -44,11 +44,29 @@ body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-lv .stars,.cs-win .stars{display:flex;gap:4px}
 .game .cs-lv.next{background:var(--game-line)}
 .game .cs-lv:disabled{opacity:1;background:var(--game-plate);color:var(--game-faint)}
-.cs-planets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.cs-planets li{display:flex;align-items:center;gap:10px;color:var(--game-dim);font-size:var(--ome-fs-sm);line-height:1.4;min-width:0}
-.cs-planets li[aria-current]{color:var(--game-ink);font-weight:600}
-.cs-planets i{width:30px;height:30px;border-radius:50%;flex:none;background:var(--p);box-shadow:inset -7px -5px 0 var(--game-shade)}
+.cs-hd{position:absolute;inset:0 0 auto;z-index:1;display:flex;align-items:center;justify-content:space-between;width:min(1160px,100%);margin:0 auto;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 16px) 0 calc(env(safe-area-inset-left,0px) + 16px)}
+.cs-hd h1{margin:0;font-size:var(--ome-fs-2xl);line-height:1.3}
+.game .cs-hd button{pointer-events:auto;min-height:44px;height:44px;width:44px}
+.cs-panel h2{margin:var(--ome-sp-4) 0 0;font-size:var(--ome-fs-lg);line-height:1.35}
+.cs-path{list-style:none;margin:0;padding:0 var(--ome-sp-4);background:var(--game-plate)}
+.cs-path li{display:flex;align-items:center;gap:var(--ome-sp-3);padding:10px 0}
+.cs-path li + li{border-top:1px solid var(--game-line)}
+.cs-path i{width:34px;height:34px;border-radius:50%;flex:none;background:var(--p);box-shadow:inset -8px -6px 0 var(--sp-shadow)}
 .p1{--p:var(--sp-p1)}.p2{--p:var(--sp-p2)}.p3{--p:var(--sp-p3)}.p4{--p:var(--sp-p4)}.p5{--p:var(--sp-p5)}
+.cs-path div{flex:1;min-width:0;display:grid;line-height:1.45}
+.cs-path b{font-weight:600;font-size:var(--ome-fs-md)}
+.cs-path small{color:var(--game-dim);font-size:var(--ome-fs-sm)}
+.cs-path a span{color:var(--game-dim);font-weight:500;font-variant-numeric:tabular-nums}
+.cs-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cs-sub{display:grid;gap:10px;padding:14px 16px;background:var(--game-plate);color:var(--game-ink);text-decoration:none;transition:background-color .15s}
+.cs-sub:hover{background:var(--game-plate-2)}
+.cs-sub:focus-visible{outline:3px solid var(--game-jade);outline-offset:-3px}
+.cs-sub div{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cs-sub b{font-weight:600;min-width:0}
+.cs-sub div span{color:var(--game-dim);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
+.cs-sub .tr{display:block;height:6px;background:var(--game-line);overflow:hidden}
+.cs-sub .tr i{display:block;height:100%;background:var(--ome-accent)}
 
 /* ── ในด่าน ── */
 .cs-play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);grid-template-rows:minmax(0,1fr)}
@@ -122,8 +140,8 @@ body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @media (max-width:760px){
   .cs-levels{grid-template-columns:minmax(0,1fr);gap:8px}
   .game .cs-lv{min-height:52px;flex-direction:row;align-items:center;padding:8px 14px}
-  .cs-planets li{flex-direction:column;gap:6px;text-align:center}
-  .cs-base{height:34svh}
+  .cs-more{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cs-base{height:38svh}
   .cs-go a{width:100%}
   .cs-play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,34svh) minmax(0,1fr)}
   .cs-scroll{padding-top:var(--ome-sp-3)}
@@ -134,7 +152,7 @@ body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 }
 </style>
 </head>
-<body class="game space" data-layout="app" data-no-tabbar>
+<body class="game space" data-layout="app">
 <main class="page" id="cs"></main>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 <script src="learn-core.js"></script>

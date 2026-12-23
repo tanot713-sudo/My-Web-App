@@ -1569,7 +1569,7 @@ function setUILang(l) { try { localStorage.setItem(UI_LANG_KEY, l); } catch (e) 
 
 var I18N = {
   th: {
-    pageTitle: 'การเขียนโค้ด', gameBtn: 'เกมเขียนโค้ด', crumbResp: 'งานที่รับผิดชอบ', crumbCoding: 'การเขียนโค้ด',
+    pageTitle: 'บทเรียนโค้ด', backBase: 'ฐาน', playBtn: 'เล่นในเกม',
     conceptLabel: 'คำอธิบาย', runBtn: 'รัน', running: 'กำลังรัน…',
     outputLabel: 'ผลลัพธ์ (console.log)', previewLabel: 'พรีวิว', testsLabel: 'ผลตรวจ',
     noOutput: '(ยังไม่มีผลลัพธ์ — ลองกดรันดู)', timeoutMsg: 'โค้ดรันนานเกินไป (อาจมีลูปไม่รู้จบ) — ระบบหยุดให้แล้ว ลองตรวจสอบเงื่อนไขการวนซ้ำดูอีกครั้ง',
@@ -1589,8 +1589,8 @@ var I18N = {
     rustTimeout: 'รอผลคอมไพล์นานเกินไป — กดรันใหม่อีกครั้ง',
     compileFailed: 'โปรแกรมยังรันไม่สำเร็จ — อ่านคำใบ้และข้อความ error ด้านล่าง แล้วแก้โค้ด',
     hintTitle: 'คำใบ้', hintBtn: 'ขอคำใบ้ ({n}/{total})', hintsAllUsed: 'ใช้คำใบ้ครบแล้ว',
-    reviewBtn: 'ทบทวนข้อเก่า (สุ่ม)', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
-    nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: 'ผ่านแล้ว {done}/{total} ข้อ',
+    reviewBtn: 'ทบทวนข้อเก่า', resetBtn: 'รีเซ็ตโค้ด', resetConfirm: 'กดอีกครั้งเพื่อยืนยัน',
+    nextExercise: 'ข้อต่อไป', nextTrack: 'แทร็กถัดไป', progressOf: '{done}/{total} ข้อ',
     solutionBtn: 'ดูเฉลย',
     solutionConfirm: 'ใส่เฉลยลงในตัวแก้โค้ด? โค้ดที่คุณพิมพ์ไว้จะถูกแทนที่ (กด Ctrl/⌘ + Z ย้อนกลับได้) และเมื่อผ่านข้อนี้จะได้ XP ครึ่งเดียว',
     solutionOk: 'ใส่เฉลย', solutionApplied: 'ใส่เฉลยแล้ว — กดรันเพื่อตรวจ (ผ่านแล้วได้ XP ครึ่งเดียว)',
@@ -1598,7 +1598,7 @@ var I18N = {
     pyLoadFailed: 'โหลด Python ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดรันใหม่', pyRunning: 'กำลังรัน Python…'
   },
   en: {
-    pageTitle: 'Coding', gameBtn: 'Coding game', crumbResp: 'Responsibilities', crumbCoding: 'Coding',
+    pageTitle: 'Coding lessons', backBase: 'Base', playBtn: 'Play it in the game',
     conceptLabel: 'Explanation', runBtn: 'Run', running: 'Running…',
     outputLabel: 'Output (console.log)', previewLabel: 'Preview', testsLabel: 'Test Results',
     noOutput: '(No output yet — try clicking Run)', timeoutMsg: 'Your code took too long to run (possibly an infinite loop) — it was stopped automatically. Check your loop condition.',
@@ -1618,8 +1618,8 @@ var I18N = {
     rustTimeout: 'Waiting for the compiler took too long — run again.',
     compileFailed: 'The program did not run successfully — read the hint and error below, then fix your code.',
     hintTitle: 'Hint', hintBtn: 'Get a hint ({n}/{total})', hintsAllUsed: 'All hints used',
-    reviewBtn: 'Review a past exercise (random)', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
-    nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total} passed',
+    reviewBtn: 'Review', resetBtn: 'Reset code', resetConfirm: 'Click again to confirm',
+    nextExercise: 'Next exercise', nextTrack: 'Next track', progressOf: '{done}/{total}',
     solutionBtn: 'Show solution',
     solutionConfirm: 'Put the solution into the editor? Your current code is replaced (Ctrl/⌘ + Z brings it back) and passing this exercise earns half XP.',
     solutionOk: 'Show solution', solutionApplied: 'Solution is in the editor — run it to check (half XP on pass).',
@@ -1810,9 +1810,25 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       confettiLayer = $('confettiLayer'), editorWrapEl = $('editorWrap'),
       resetBtn = $('resetBtn'), nextBtn = $('nextBtn'), langChipEl = $('langChip'),
       rustHint = $('rustHint'), trackProgressText = $('trackProgressText'), trackProgressFill = $('trackProgressFill'),
-      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), solutionBtn = $('solutionBtn');
+      hintBtn = $('hintBtn'), hintBox = $('hintBox'), reviewBtn = $('reviewBtn'), solutionBtn = $('solutionBtn'), boltSay = $('boltSay'), boltFace = $('boltFace'), playBtn = $('playBtn');
 
-  var lastPos = loadLastPos();
+  /* ข้อความผล + สีหน้า Bolt (ผ่าน = ดีใจ, ไม่ผ่าน = เศร้า) */
+  function showBanner() {
+    var pass = resultBanner.classList.contains('pass'), fail = resultBanner.classList.contains('fail');
+    resultBanner.style.display = 'block'; boltSay.hidden = false; boltSay.className = 'cx-say' + (pass ? ' pass' : fail ? ' fail' : '');
+    boltFace.hidden = !pass && !fail; if (!boltFace.hidden) boltFace.src = 'assets/games/bolt-' + (pass ? 'happy' : 'sad') + '.webp';
+    playBtn.hidden = !(pass && state.trackId === 'js-variables'); /* ดาวที่มีเกมแล้ว: ดาว 1 = ตัวแปร */
+  }
+
+  /* coding.html#<แทร็ก> (ลิงก์จากหน้าแรกของเกม): ข้อแรกที่ยังไม่ผ่าน · ยังไม่เริ่ม = คำอธิบาย */
+  function fromHash() {
+    var id = location.hash.slice(1), tr = TRACKS.filter(function (x) { return x.id === id; })[0]; if (!tr) return null;
+    var p = loadProgress(), item = 0, any = false;
+    tr.exercises.forEach(function (ex, i) { if (p[progressKey(id, i + 1)]) any = true; else if (!item) item = i + 1; });
+    return { track: id, item: any ? item : 0 };
+  }
+
+  var lastPos = fromHash() || loadLastPos();
   var state = { trackId: lastPos ? lastPos.track : TRACKS[0].id, itemIndex: 0, busy: false };
   var cm = null; /* CodeMirror instance ถ้าโหลดสำเร็จ — ไม่งั้น fallback ไปใช้ textarea ธรรมดา */
 
@@ -2218,7 +2234,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     saveLastPos(state.trackId, idx);
     renderItemList();
     var track = trackById(state.trackId);
-    resultBanner.style.display = 'none';
+    boltSay.hidden = true;
     resultBanner.className = 'cx-result-banner';
     testsPanel.style.display = 'none';
     outputLog.innerHTML = '';
@@ -2285,7 +2301,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
     if (track.kind === 'html') updateHtmlPreview();
     resultBanner.textContent = t('solutionApplied');
     resultBanner.className = 'cx-result-banner';
-    resultBanner.style.display = 'block';
+    showBanner();
   });
   function renderHints() {
     if (!hintBtn || !hintBox) return;
@@ -2499,7 +2515,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       renderOutput([]);
       resultBanner.textContent = t(netKey);
       resultBanner.className = 'cx-result-banner fail';
-      resultBanner.style.display = 'block';
+      showBanner();
       return;
     }
     var stdoutLines = String(res.stdout || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
@@ -2540,7 +2556,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       renderOutput([]);
       resultBanner.textContent = t(res.loadError ? 'pyLoadFailed' : 'timeoutMsg');
       resultBanner.className = 'cx-result-banner fail';
-      resultBanner.style.display = 'block';
+      showBanner();
       return;
     }
     var stdoutLines = String(res.stdout || '').replace(/\r\n/g, '\n').replace(/\n$/, '');
@@ -2581,7 +2597,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
     var code = getCode();
     saveDraft(state.trackId, state.itemIndex, code);
-    resultBanner.style.display = 'none';
+    boltSay.hidden = true;
 
     if (track.kind === 'html') {
       updateHtmlPreview();
@@ -2605,7 +2621,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
         renderOutput([]);
         resultBanner.textContent = t('timeoutMsg');
         resultBanner.className = 'cx-result-banner fail';
-        resultBanner.style.display = 'block';
+        showBanner();
         return;
       }
       renderOutput(resd.logs);
@@ -2658,7 +2674,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       renderOutput([]);
       resultBanner.textContent = t('timeoutMsg');
       resultBanner.className = 'cx-result-banner fail';
-      resultBanner.style.display = 'block';
+      showBanner();
       return;
     }
     renderOutput(res.logs);
@@ -2704,7 +2720,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
       if (!failedRuns[key]) failedRuns[key] = true;
       renderHints();
     }
-    resultBanner.style.display = 'block';
+    showBanner();
   }
 
   /* เปิดหน้า HTML ที่พิมพ์อยู่เป็นแท็บใหม่เต็มจอ — ใช้ Blob URL แทน data: URI ตรงๆ เพราะเบราว์เซอร์
@@ -2732,8 +2748,9 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
 
   applyI18n();
   renderTrackTabs();
-  selectTrack(state.trackId);
-  if (lastPos && lastPos.item) selectItem(lastPos.item);
+  function openPos() { selectTrack(state.trackId); if (lastPos && lastPos.item) selectItem(lastPos.item); }
+  openPos();
+  window.addEventListener('hashchange', function () { var h = fromHash(); if (h) { lastPos = h; state.trackId = h.track; openPos(); } });
 }
 
 if (typeof module !== 'undefined' && module.exports) {

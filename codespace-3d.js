@@ -8,6 +8,9 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 /* โทนสี: NIGHT = ฐานยังมืด, DAWN = ดาว 1 / ฐานติดไฟครบ — ฐานไล่จากมืดไปสว่างตามจำนวนด่านที่ผ่าน */
 const NIGHT = { sky0: '#2b2163', sky1: '#141040', sky2: '#070719', ground: '#33286b', ground2: '#271d55', cliff: '#1b1440', rock: '#372c70', rock2: '#4a3d8c', plant: '#7a4f9c', cry: '#1597c9', planet: '#c9654c', key: '#a9a6ff', keyI: 1.15, amb: '#5a50d8', ambI: .75, rim: '#ff6fb5', star: 1 };
 const DAWN = { sky0: '#ffb38a', sky1: '#f47c7c', sky2: '#6d4598', ground: '#d9683f', ground2: '#b54a34', cliff: '#8d3b3f', rock: '#b8513f', rock2: '#d9704f', plant: '#3fc7a0', cry: '#00a9b8', planet: '#ffe9c9', key: '#fff1d6', keyI: 3.2, amb: '#ff9f9a', ambI: 1.3, rim: '#8f7bff', star: .45 };
+/* โหมดสว่างของเว็บ (data-theme="light"): EVE = เช้าหมอกม่วงอ่อน, DAY = กลางวันฟ้าใส — ไล่จากฐานดับไปติดครบแบบเดียวกัน */
+const EVE = { sky0: '#e3d3f2', sky1: '#cdc6f4', sky2: '#b7bdf0', ground: '#8f7fc4', ground2: '#7566ad', cliff: '#5e5096', rock: '#8272ba', rock2: '#a294d3', plant: '#a67fd0', cry: '#1fa3cf', planet: '#f0a08c', key: '#fff3ea', keyI: 1.7, amb: '#c9c4ff', ambI: 1.35, rim: '#ffb3d6', star: 0 };
+const DAY = { sky0: '#ffe9cf', sky1: '#cfe6ff', sky2: '#a5c9fb', ground: '#ef9a63', ground2: '#cf7348', cliff: '#a9563f', rock: '#d3764f', rock2: '#eb9a70', plant: '#35bd95', cry: '#00a2b5', planet: '#ffd9b8', key: '#fffaf0', keyI: 3.1, amb: '#e6efff', ambI: 1.5, rim: '#a9b6ff', star: 0 };
 const WHITE = '#fbfaff', NAVY = '#2b3060', ORANGE = '#ff9b2f', GOLD = '#ffd35c', CYAN = '#6ff4ff', RED = '#ff5d5d', LAMP_OFF = '#1a1b3a', LAMP_ON = '#ffb52e';
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], YAW = .5, HALF = Math.PI / 2;
 const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 - (1 - k) ** 3, pop: (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 };
@@ -96,12 +99,12 @@ export function create() {
 
   /* ── หุ่น Bolt: หน้าหันไปทาง +x ── */
   const bolt = (() => {
-    const g = new T.Group(), body = new T.Group(), head = new T.Group(), wheels = [], eyes = [], dizzy = new T.Group(); g.add(body); body.add(head);
+    const g = new T.Group(), body = new T.Group(), head = new T.Group(), wheels = [], eyes = [], arms = [], glad = [], brows = [], dizzy = new T.Group(); g.add(body); body.add(head);
     for (const k of [-1, 1]) {
       const w = new T.Group(); w.position.set(0, .13, k * .235); g.add(w); wheels.push(w);
       mesh(w, new T.CapsuleGeometry(.125, .3, 8, 16), M.navy).rotation.z = HALF;
       for (const u of [-.15, 0, .15]) mesh(w, new T.CylinderGeometry(.06, .06, .02, 16), M.orange, u, 0, k * .13).rotation.x = HALF;
-      mesh(body, new T.SphereGeometry(.075, 16, 12), M.white, .06, .34, k * .29);
+      arms.push(mesh(body, new T.SphereGeometry(.075, 16, 12), M.white, .06, .34, k * .29));
       const e = mesh(head, new T.CapsuleGeometry(.036, .055, 6, 12), M.eye, .315, .015, k * .098); eyes.push(e); glow(e, '#5deaff', .24, .03, 0, 0, .4, true);
       mesh(head, new T.CylinderGeometry(.085, .085, .07, 20), M.orange, 0, 0, k * .345).rotation.x = HALF;
     }
@@ -113,9 +116,40 @@ export function create() {
     mesh(head, new T.CylinderGeometry(.013, .013, .17, 8), M.navy, -.05, .32, 0); mesh(head, new T.SphereGeometry(.05, 14, 10), M.red, -.05, .42, 0);
     for (let i = 0; i < 3; i++) mesh(dizzy, new T.OctahedronGeometry(.07), M.gold, Math.cos(i * 2.1) * .4, .5, Math.sin(i * 2.1) * .4);
     dizzy.visible = false; head.add(dizzy);
-    return { g, body, head, wheels, eyes, dizzy };
+    const arc = (r, x, y, z, flip) => { const o = mesh(head, new T.TorusGeometry(r, .014, 8, 16, Math.PI), M.eye, x, y, z); o.rotation.set(flip ? Math.PI : 0, HALF, 0); o.visible = false; return o; };
+    for (const k of [-1, 1]) { glad.push(arc(.045, .315, 0, k * .1)); const b = mesh(head, new T.BoxGeometry(.016, .02, .105), M.red, .3, .085, k * .1); b.visible = false; brows.push(b); }
+    const smile = arc(.04, .315, -.055, 0, true), frown = arc(.034, .305, -.095, 0), tear = mesh(head, new T.SphereGeometry(.026, 12, 10), M.cry, .315, -.03, .13); tear.visible = false;
+    return { g, body, head, wheels, eyes, arms, glad, brows, smile, frown, tear, dizzy };
   })();
-  function pose() { for (const o of [bolt.body, bolt.head, ...bolt.wheels]) o.rotation.set(0, 0, 0); bolt.body.position.y = 0; bolt.dizzy.visible = false; bolt.eyes.forEach((e) => { e.scale.y = 1; }); }
+  let mood = 'calm';
+  const EYE = { calm: 1, happy: 1, sad: .7, angry: .62, dizzy: .3 };
+  function face(m) { // สีหน้า: calm happy sad angry dizzy
+    const b = bolt; b.eyes.forEach((e) => { e.visible = m !== 'happy'; e.scale.y = EYE[m]; }); b.glad.forEach((e) => { e.visible = m === 'happy'; });
+    b.brows.forEach((e, i) => { e.visible = m === 'sad' || m === 'angry'; e.material = m === 'angry' ? M.red : M.eye; e.rotation.x = (i ? 1 : -1) * (m === 'angry' ? -.5 : .5); });
+    b.smile.visible = m === 'happy'; b.frown.visible = m === 'sad' || m === 'angry'; b.tear.visible = false; b.dizzy.visible = m === 'dizzy';
+  }
+  const armY = (y) => bolt.arms.forEach((a) => { a.position.y = y; });
+  function pose() { for (const o of [bolt.body, bolt.head, ...bolt.wheels]) o.rotation.set(0, 0, 0); bolt.body.position.y = 0; bolt.head.position.y = .7; armY(.34); mood = 'calm'; face(mood); }
+  function toCam() { const a = Math.atan2(cam.position.x, cam.position.z) - HALF - bolt.g.rotation.y; return Math.atan2(Math.sin(a), Math.cos(a)); } // หันแค่หัวเข้าหากล้อง ทิศของตัวยังบอกทางเดิน
+  function look(to, ms = 260) { const a = bolt.head.rotation.y; return tween(ms, (k) => { bolt.head.rotation.y = a + (to - a) * k; }); }
+  function feel(m) { // sad = แพ้ · angry = ปล่อยให้รอนาน (งอนแบบน่ารัก) · calm = กลับมาเล่น
+    if (m === mood) return; mood = m; const b = bolt, e = epoch, ok = () => e === epoch && mood === m; b.head.rotation.x = b.head.rotation.z = 0; face(m); idle();
+    if (m === 'calm') { look(0); armY(.34); b.head.position.y = .7; kick(); return; }
+    look(toCam());
+    if (m === 'sad') { armY(.27); tween(700, (k, t) => { if (!ok()) return; b.head.position.y = .7 - .05 * k; b.head.rotation.z = -.22 * k; b.body.rotation.x = Math.sin(t * Math.PI * 3) * .05 * (1 - t); }).then(() => { if (!ok() || still.matches) return; b.tear.visible = true; tween(1100, (k) => { b.tear.position.y = -.03 - .16 * k; b.tear.scale.setScalar(1.001 - k * .5); if (k === 1) b.tear.visible = false; }, EASE.line); }); }
+    if (m === 'angry') stomp(6);
+  }
+  function stomp(n) {
+    const b = bolt, e = epoch, y = toCam(); if (still.matches) return; armY(.4);
+    for (const k of [-1, 1]) for (const wait of [0, 420]) setTimeout(() => { if (e === epoch && mood === 'angry') puff(k); }, wait);
+    tween(n * 210, (k, t) => { if (e !== epoch || mood !== 'angry') return; b.body.position.y = Math.abs(Math.sin(t * n * Math.PI)) * .09; b.body.rotation.x = Math.sin(t * n * Math.PI) * .09; b.head.rotation.y = y + Math.sin(t * n * Math.PI) * .22; }, EASE.line).then(() => { if (e === epoch) b.body.rotation.x = 0; });
+  }
+  function puff(k) { const o = mesh(bolt.head, new T.SphereGeometry(.06, 12, 10), M.white, 0, .1, k * .4); tween(620, (q) => { o.position.set(0, .1 + .32 * q, k * (.4 + .18 * q)); o.scale.setScalar(Math.sin(Math.min(1, q + .15) * Math.PI) * 1.3 + .001); }, EASE.out).then(() => { bolt.head.remove(o); o.geometry.dispose(); }); }
+  function hello() { // แตะโดน: ร้องชื่อ กระโดด ยกแขน
+    const b = bolt, e = epoch, free = !tweens.length, was = mood === 'angry' ? 'calm' : mood; face('happy'); const y = toCam();
+    tween(850, (k, t) => { if (e !== epoch) return; b.smile.scale.setScalar(1 + .5 * Math.abs(Math.sin(t * Math.PI * 2))); if (!free) return; b.body.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * .22; armY(.34 + .24 * Math.sin(t * Math.PI)); b.head.rotation.y = y * Math.min(1, t * 4); b.head.rotation.z = Math.sin(t * Math.PI * 4) * .12; }, EASE.line)
+      .then(() => { if (e !== epoch) return; mood = was; face(was); if (free) { b.head.rotation.z = 0; look(was === 'calm' ? 0 : y); } });
+  }
   function burst(p, x, y, z, m, n) { // เศษกระจาย
     if (still.matches) return;
     const bits = Array.from({ length: n }, (_, i) => { const o = mesh(p, new T.TetrahedronGeometry(.05 + (i % 3) * .02), m, x, y, z), a = i / n * 6.28; o.userData.v = [Math.cos(a) * (.5 + (i % 2) * .35), .7 + (i % 4) * .22, Math.sin(a) * (.5 + (i % 2) * .35)]; return o; });
@@ -131,8 +165,12 @@ export function create() {
   const stars = (() => { const a = []; for (let i = 0; i < 420; i++) { const t = rnd() * 6.28, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u) * 60; a.push(q * Math.cos(t), u * 60, q * Math.sin(t)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, transparent: true })); })(); S.add(stars);
   const planet = new T.Group(); mesh(planet, new T.SphereGeometry(1, 40, 28), M.planet).receiveShadow = false; { const r = mesh(planet, new T.RingGeometry(1.35, 1.9, 64), flat('#ffd8ae', { side: T.DoubleSide, transparent: true, opacity: .55 })); r.rotation.set(1.95, .35, 0); } planet.children.forEach((o) => { o.castShadow = false; }); S.add(planet);
   const sun = new T.Group(); mesh(sun, new T.SphereGeometry(1, 32, 20), M.sun); glow(sun, '#ffd9a0', 7, 0, 0, 0, .8, true); S.add(sun);
-  const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(NIGHT[n]).lerp(cb.set(DAWN[n]), t), num = (n, t) => NIGHT[n] + (DAWN[n] - NIGHT[n]) * t;
+  const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, DAWN] : [EVE, DAY];
+  let [lo, hi] = tone(), lit = 1;
+  const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(lo[n]).lerp(cb.set(hi[n]), t), num = (n, t) => lo[n] + (hi[n] - lo[n]) * t;
+  new MutationObserver(() => { const was = lo; [lo, hi] = tone(); if (lo !== was) { paint(lit); if (view) kick(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   function paint(t) {
+    lit = t;
     for (const n of ['ground', 'ground2', 'cliff', 'rock', 'rock2', 'plant', 'cry', 'planet']) M[n].color.copy(mix(n, t));
     M.plant.emissive.copy(M.plant.color); M.cry.emissive.copy(M.cry.color);
     const g = skyC.getContext('2d'), l = g.createLinearGradient(0, 256, 0, 0); ['sky0', 'sky1', 'sky2'].forEach((n, i) => l.addColorStop(i / 2, '#' + mix(n, t).getHexString())); g.fillStyle = l; g.fillRect(0, 0, 4, 256); sky.needsUpdate = true;
@@ -156,7 +194,7 @@ export function create() {
     } else {
       cam = persp; cam.aspect = a; const tall = Math.tan(cam.fov / 2 * Math.PI / 180), d = Math.max(4.1 / tall, 6.5 / tall / a);
       cam.position.set(.6, 1.2 + d * .32, d * .95); cam.lookAt(0, 1.05, 0); cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(ex, ey, ez);
-      const H = tall * 70, W = H * a; hang(planet, W * .62, H * .56, 70, H * .17); hang(sun, -W * .55, H * (base.day === 1 ? .3 : -.5), 75, H * .13); sun.visible = base.day === 1; planet.visible = true;
+      const H = tall * 70, W = H * a; hang(planet, W * (a < 1.7 ? .12 : .62), H * (a < 1.7 ? .68 : .56), 70, H * (a < 1.7 ? .12 : .17)); hang(sun, -W * .55, H * (base.day === 1 ? .3 : -.5), 75, H * .13); sun.visible = base.day === 1; planet.visible = true;
     }
     cam.updateProjectionMatrix();
   }
@@ -224,16 +262,16 @@ export function create() {
       const dx = s.x - pos[0], dz = s.y - pos[1], x = px(pos[0]), z = pz(pos[1]);
       setTimeout(() => { if (e === epoch) burst(level.g, x + dx * .6, .5, z + dz * .6, M.rock2, 10); }, still.matches ? 0 : 110);
       tween(420, (k) => { const q = k < .3 ? k / .3 : 1 - EASE.out((k - .3) / .7); b.g.position.x = x + dx * .3 * q; b.g.position.z = z + dz * .3 * q; b.body.rotation.z = .3 * (k < .3 ? -q : q); }, EASE.line);
-      b.eyes.forEach((v) => { v.scale.y = .3; }); b.dizzy.visible = true;
-      tween(1500, (k) => { b.dizzy.rotation.y = k * 9; b.head.rotation.x = Math.sin(k * 14) * .16 * (1 - k); }, EASE.line);
+      face('dizzy');
+      tween(1100, (k) => { if (mood !== 'calm') return; b.dizzy.rotation.y = k * 9; b.head.rotation.x = Math.sin(k * 14) * .16 * (1 - k); }, EASE.line);
     }
   }
   function win() { // กระโดดหมุนตัว + ซูมเข้า แล้วค่อยขึ้นกล่องดาว
-    done(); const b = bolt, y = b.g.rotation.y, face = YAW - HALF, turn = face - y + Math.PI * 2 * Math.ceil((y - face) / (Math.PI * 2) + .5);
+    done(); mood = 'happy'; face(mood); armY(.52); bolt.head.rotation.set(0, 0, 0); const b = bolt, y = b.g.rotation.y, front = YAW - HALF, turn = front - y + Math.PI * 2 * Math.ceil((y - front) / (Math.PI * 2) + .5);
     const wx = b.g.position.dot(ex) - (cam.left + cam.right) / 2, wy = b.g.position.dot(ey) - (cam.top + cam.bottom) / 2, box = [cam.left, cam.right, cam.top, cam.bottom], c = cam;
     if (still.matches) return Promise.resolve();
     return tween(1150, (k, t) => {
-      const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (t < .5 ? .75 : .4); b.g.position.y = .2 + hop; b.g.rotation.y = y + turn * EASE.out(Math.min(1, t * 2)); b.body.rotation.z = Math.sin(t * Math.PI * 2) * .1;
+      const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (t < .5 ? .75 : .4); b.g.position.y = .2 + hop; b.g.rotation.y = y + turn * EASE.out(Math.min(1, t * 2)); b.body.rotation.z = Math.sin(t * Math.PI * 2) * .1; armY(.46 + .12 * Math.sin(t * Math.PI * 8));
       const z = 1 - .16 * k; c.left = box[0] + wx * .25 * k; c.right = box[1] + wx * .25 * k; c.top = box[2] + wy * .25 * k; c.bottom = box[3] + wy * .25 * k; c.zoom = 1 / z; c.updateProjectionMatrix();
     });
   }
@@ -273,7 +311,7 @@ export function create() {
     setTimeout(() => {
       if (e !== epoch) return;
       tween(1600, (k) => { fresh.forEach((v, i) => { if (v) light(i, k); }); paint(a + (b - a) * k); if (up) sun.position.lerpVectors(low, up, k); });
-      if (!still.matches) tween(700, (k, t) => { bolt.g.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * .4; });
+      if (!still.matches) face('happy'), tween(900, (k, t) => { armY(.34 + .22 * Math.sin(t * Math.PI)); if (k === 1 && mood === 'calm') face(mood); bolt.g.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * .4; });
     }, still.matches ? 0 : 500);
   }
 
@@ -283,15 +321,21 @@ export function create() {
     clearTimeout(timer); if (still.matches) return;
     timer = setTimeout(() => {
       if (!canvas.isConnected) return;
-      if (!tweens.length && !document.hidden && !bolt.dizzy.visible) { const look = (Math.random() - .5) * .9; tween(900, (k, t) => { bolt.head.rotation.y = look * Math.sin(t * Math.PI); bolt.eyes.forEach((e) => { e.scale.y = t > .42 && t < .58 ? .12 : 1; }); }, EASE.line); }
+      if (!tweens.length && !document.hidden && mood === 'angry') stomp(3); else if (!tweens.length && !document.hidden && mood === 'calm') { const turn = (Math.random() - .5) * .9; tween(900, (k, t) => { if (mood !== 'calm') return; bolt.head.rotation.y = turn * Math.sin(t * Math.PI); bolt.eyes.forEach((e) => { e.scale.y = t > .42 && t < .58 ? .12 : 1; }); }, EASE.line); }
       idle();
     }, 2600 + Math.random() * 1800);
   }
+  /* ── แตะโดน Bolt ── */
+  const ray = new T.Raycaster(), ball = new T.Sphere(), at = new T.Vector2();
+  function onBolt(e) { const q = canvas.getBoundingClientRect(); at.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2); ray.setFromCamera(at, cam); ball.center.copy(bolt.g.position); ball.center.y += .58 * bolt.g.scale.y; ball.radius = .62 * bolt.g.scale.y; return ray.ray.intersectsSphere(ball); }
+  canvas.addEventListener('click', (e) => { if (view && onBolt(e)) { hello(); if (api.onTap) api.onTap(); } });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && view) canvas.style.cursor = onBolt(e) ? 'pointer' : ''; });
   M.dish = mat(WHITE, { roughness: .35, side: T.DoubleSide });
 
-  return {
-    kind: '3d', map, step, win, base: drawBase,
+  const api = {
+    kind: '3d', map, step, win, base: drawBase, mood: feel, onTap: null,
     mount(host, draw) { host.prepend(canvas); draw(); },
-    parts: { T, R, S, bolt, planet, stars, get cam() { return cam; }, render: () => R.render(S, cam) } // ใช้ทำภาพปก (tools/codespace)
+    parts: { T, R, S, bolt, planet, stars, get cam() { return cam; }, face, get mood() { return mood; }, get sky() { return lo === NIGHT ? 'dark' : 'light'; }, render: () => R.render(S, cam) } // ใช้ทำภาพปก (tools/codespace)
   };
+  return api;
 }

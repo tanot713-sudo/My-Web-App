@@ -9,7 +9,7 @@ const judge = (id, code) => { const lv = C.level(id); return C.judge(lv, code, s
 const upTo = (n) => Object.fromEntries(C.LEVELS.slice(0, n).map((l) => [l.id, { stars: 1, at: 1 }]));
 async function open(page, id, save) {
   const errors = await prepare(page);
-  await page.addInitScript(([k, v]) => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem(k, JSON.stringify(v)); } }, [SAVE, save || upTo(6)]);
+  await page.addInitScript(([k, v]) => { if (window.origin !== 'null' && !sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem(k, JSON.stringify(v)); } }, [SAVE, save || upTo(6)]);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/codespace.html' + (id ? '#' + id : ''));
   return errors;
@@ -162,6 +162,69 @@ test('ฉาก 3D: หุ่นไปหยุดที่เป้า แร�
   await page.click('#cs-sound'); await page.reload();
   await expect(page.locator('#cs-sound')).toHaveAttribute('aria-label', 'เปิดเสียง');
   expect(errors).toEqual([]);
+});
+
+const mood = (page) => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.mood);
+const ready3d = (page) => page.waitForFunction(() => /** @type {any} */ (window).CodeSpaceStage?.kind === '3d');
+const boltAt = (page) => page.evaluate(() => { // จุดกลางตัว Bolt บนจอ
+  const { bolt, cam } = /** @type {any} */ (window).CodeSpaceStage.parts, r = document.querySelector('canvas').getBoundingClientRect(), v = bolt.g.position.clone(); v.y += .58 * bolt.g.scale.y; v.project(cam);
+  return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
+});
+
+test('แตะ Bolt = ร้อง Tanot (ไฟล์เสียงเปิดได้) · แตะที่อื่น/ปิดเสียง = เงียบ', async ({ page }) => {
+  await page.addInitScript(() => { const w = /** @type {any} */ (window); w.said = []; const d = AudioContext.prototype.decodeAudioData; AudioContext.prototype.decodeAudioData = function (b, ok, no) { return d.call(this, b, (x) => { w.said.push(x.duration); ok(x); }, no); }; const s = AudioBufferSourceNode.prototype.start; w.plays = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.plays++; return s.apply(this, a); }; });
+  const errors = await open(page, '', upTo(2)); await ready3d(page);
+  const plays = () => page.evaluate(() => /** @type {any} */ (window).plays);
+  const box = await page.locator('.cs-base canvas').boundingBox();
+  await page.mouse.click(box.x + 8, box.y + box.height - 8); expect(await plays()).toBe(0);
+  const [x, y] = await boltAt(page); await page.mouse.click(x, y);
+  await expect.poll(plays).toBe(1);
+  const len = await page.evaluate(() => /** @type {any} */ (window).said[0]); expect(len).toBeGreaterThan(.4); expect(len).toBeLessThan(2);
+  await page.click('#cs-sound'); await page.mouse.click(x, y); await page.waitForTimeout(200); expect(await plays()).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('อารมณ์ Bolt: แพ้เศร้า ชนะดีใจ (เล่นแอนิเมชันจริง) ไม่มี error', async ({ page }) => {
+  const errors = await open(page, 'p1-1'); await page.emulateMedia({ reducedMotion: 'no-preference' }); await ready3d(page);
+  await run(page, 'robot.move(1);'); await expect.poll(() => mood(page)).toBe('sad');
+  await run(page, 'robot.move(4);'); await expect.poll(() => mood(page), { intervals: [50] }).toBe('happy');
+  await expect(page.locator('.cs-win')).toBeVisible();
+  const turn = await page.evaluate(() => { const g = /** @type {any} */ (window).CodeSpaceStage.parts.bolt.g; return [Math.sin(g.rotation.y), g.position.y]; }); // หันหน้าเข้ากล้องหลังหมุนฉลอง
+  expect(turn[0]).toBeCloseTo(Math.sin(.5 - Math.PI / 2), 2);
+  expect(errors).toEqual([]);
+});
+
+test('ไม่แตะอะไร 1 นาที = งอน · แตะแล้วหาย · ระหว่างนั้นถ้ายังพิมพ์อยู่ไม่งอน', async ({ page }) => {
+  await page.clock.install(); const errors = await open(page, 'p1-1'); await ready3d(page);
+  await page.clock.runFor(50000); await page.press('#cs-code', 'End'); await page.clock.runFor(50000); expect(await mood(page)).toBe('calm');
+  await page.clock.runFor(12000); expect(await mood(page)).toBe('angry');
+  await page.press('#cs-code', 'End'); expect(await mood(page)).toBe('calm');
+  expect(errors).toEqual([]);
+});
+
+test('หน้าแรก: ครบทุกแทร็กของบทเรียน จำนวนข้อตรงจริง · ลิงก์เปิดข้อที่ยังไม่ผ่าน · กลับฐานได้', async ({ page }) => {
+  const { TRACKS } = require('../coding.js'), all = TRACKS.reduce((n, t) => n + t.exercises.length, 0);
+  await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
+  const errors = await open(page); const n = page.locator('.cs-path a span, .cs-sub div span');
+  await expect(n).toHaveCount(11);
+  const sums = (await n.allTextContents()).map((t) => t.split('/').map(Number));
+  expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
+  const ids = TRACKS.map((t) => t.id); for (const h of await page.locator('.cs-path a, a.cs-sub').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) expect(ids).toContain(h.split('#')[1]);
+  await page.locator('.cs-path a').first().click();
+  await expect(page).toHaveURL(/coding\.html#js-variables$/); await expect(page.locator('#itemMenuLabel')).toContainText('2.');
+  await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('#playBtn')).toBeHidden();
+  await page.click('#cxBack'); await expect(page).toHaveURL(/codespace\.html$/); await expect(page.locator('#cs-go')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('ปุ่มสว่าง/มืดของเว็บเปลี่ยนทั้งหน้าและฉาก 3D ทันที · ค้างไว้ในหน้าบทเรียน', async ({ page }) => {
+  const errors = await open(page); await ready3d(page);
+  const look = () => page.evaluate(() => { const w = /** @type {any} */ (window), p = w.CodeSpaceStage?.parts; return [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).backgroundColor, p?.sky, p?.S.background.image.getContext('2d').getImageData(0, 0, 1, 1).data.join()]; });
+  const a = await look(); expect(a[2]).toBe(a[0]);
+  await page.click('#omeThemeBtn'); await expect.poll(async () => (await look())[2]).not.toBe(a[2]);
+  const b = await look(); expect(b[0]).toBe(b[2]); expect(b[1]).not.toBe(a[1]); expect(b[3]).not.toBe(a[3]);
+  await page.goto('/coding.html'); const c = await look(); expect(c.slice(0, 2)).toEqual(b.slice(0, 2));
+  expect(errors.filter((e) => !/sandboxed/.test(e))).toEqual([]);
 });
 
 for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×${h}: ปุ่มรันและโค้ดอยู่ในจอ ไม่ล้นแนวนอน กล่องชนะไม่ถูกตัด`, async ({ page }) => {

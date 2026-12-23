@@ -1,12 +1,13 @@
 /* game-theme.css — ธีมของหน้าเกม (games.html + หน้าเริ่มของ rpg.html) · โหลดหลัง theme.css · <body class="game">
    ข้อยกเว้นที่เจ้าของสั่ง 2026-12-22 "ธีมเกมไม่ใช่เว็บ": สีและฟอนต์ของสองหน้านี้อยู่ที่ไฟล์นี้ไฟล์เดียว (ตัวแปร --game-*)
    แล้วโยงกลับเข้า --ome-* บน body เพื่อให้ปุ่ม/กล่อง/แถบเมนูของกลางเป็นหน้าตาเกมเอง มืดเสมอทุกธีม/สีเน้น
+   (ยกเว้น body.space = codespace.html + coding.html ที่มีชุดสว่างตามปุ่มโหมดของเว็บ เจ้าของสั่ง 2026-12-23)
    หน้าอื่นห้ามลิงก์ไฟล์นี้ (theme-guards.mjs ตรวจ) · กฎเต็ม: docs/rules/games.md */
 body.game{
   --ome-fill:color-mix(in srgb, var(--ome-text-1) 8%, transparent); --ome-fill-hover:color-mix(in srgb, var(--ome-text-1) 14%, transparent); --ome-seg-on:color-mix(in srgb, var(--ome-text-1) 24%, var(--ome-surface-1)); /* คิดใหม่จากสีข้อความของธีมเกม — ค่าที่ :root ผูกกับสีของธีมเว็บ */
   --game-night:#06130f; --game-plate:#0f241d; --game-plate-2:#17342a; --game-line:#2c4d40; --game-ctrl:#74998a;
   --game-ink:#f6eeda; --game-dim:#b3c6ba; --game-faint:#7f9a8c;
-  --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600;
+  --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600; --game-gold-top:#ffffff;
   --game-jade:#43e2b1; --game-jade-soft:#123c30; --game-firefly:#ffe9a8;
   --game-err:#ff8d7c; --game-err-fill:#b9322b; --game-warn:#ffc46b; --game-white:#ffffff;
   --game-shade:rgba(3,12,9,.72); --game-clear:rgba(6,19,15,0);
@@ -41,7 +42,7 @@ html:has(> body.game){background:#06130f;color-scheme:dark}
 .game .btn:not(.primary,.danger,.ghost){background:var(--game-plate-2);border-color:transparent}
 .game .btn:not(.primary,.danger,.ghost):hover{background:var(--game-line)}
 .game .btn.primary{background:linear-gradient(180deg,var(--game-gold-hi) 0 50%,var(--game-gold) 50% 100%);border-color:transparent;color:var(--game-on-gold);font-weight:700}
-.game .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--game-white) 0 50%,var(--game-gold-hi) 50% 100%)}
+.game .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--game-gold-top) 0 50%,var(--game-gold-hi) 50% 100%)}
 .game .btn.lg{min-height:54px;padding:0 30px;font-size:var(--ome-fs-lg)}
 .game .btn.ghost{color:var(--game-ink)}
 /* clip-path ตัดเส้นโฟกัสด้านนอก — วงโฟกัสจึงอยู่ด้านใน */
@@ -100,5 +101,27 @@ body.game.space{
   --sp-tile:#a98bc4; --sp-tile-hi:#c4aada; --sp-tile-lo:#6d4c86;
   --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
   --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
-  --sp-dawn:#f47c7c; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
+  --sp-dawn:#f47c7c; --sp-star:#8f8ad0; --ome-info-ink:#8fd0ff; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
+  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0);
 }
+/* โหมดสว่างของหน้าอวกาศ: ตามปุ่มสว่าง/มืดของเว็บ (theme-boot.js) — เปลี่ยนเฉพาะค่าสี ห้ามมีกฎหน้าตาแยกโหมด
+   ทองใช้เป็นพื้นปุ่ม/ดาวเท่านั้น ตัวหนังสือเน้นและเส้นใช้ม่วงเข้มเพราะทองบนพื้นขาวอ่านไม่ออก */
+html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:light}
+[data-theme="light"] body.game.space{
+  --game-night:#f0eeff; --game-plate:#ffffff; --game-plate-2:#dcd6f8; --game-line:#c8c0ee; --game-ctrl:#7a73b5;
+  --game-ink:#1c1842; --game-dim:#524c84; --game-faint:#67618f;
+  --game-gold:#ffc247; --game-gold-hi:#ffd985; --game-gold-lo:#96600c; --game-gold-top:#ffe9b8;
+  --game-jade:#006e8a; --game-jade-soft:#d5f1f7; --game-err:#b52a24; --game-warn:#855000;
+  --game-shade:rgba(240,238,255,.72); --game-clear:rgba(240,238,255,0);
+  --sp-sky:#eae6ff; --sp-ground:#c9b3e0; --sp-ground-lo:#a98fc6; --sp-ground-hi:#dccbee;
+  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c;
+  --ome-accent:#5636c9; --ome-accent-strong:#43279f; --ome-on-accent:#ffffff; --ome-brand:#5636c9; --ome-brand-dk:#43279f; --ome-info-ink:#1f5fa8;
+  --ome-scrim:rgba(28,24,66,.45);
+  color-scheme:light;
+}
+/* พื้นดาวของหน้าบทเรียน (coding.html) */
+body.space.sky{background:
+  radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 34% 62%,var(--sp-star) 98%,var(--game-clear)),
+  radial-gradient(1.5px 1.5px at 57% 9%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 71% 44%,var(--sp-star) 98%,var(--game-clear)),
+  radial-gradient(2px 2px at 88% 73%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 6% 86%,var(--sp-star) 98%,var(--game-clear)) 0 0/420px 420px,
+  linear-gradient(var(--game-night),var(--sp-sky)) fixed var(--game-night)}

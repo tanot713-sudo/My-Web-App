@@ -16,6 +16,7 @@
 <script src="tanot-data.js"></script>
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
 <script src="shell.js" defer></script>
 <!-- CodeMirror 5 (ตัวแก้ไขโค้ด) — โหลดผ่าน CDN แบบ global script เหมือนที่หน้าอื่นในเว็บนี้โหลด
      tesseract.js/mammoth/docx — ถ้าโหลดไม่สำเร็จ coding.js จะ fallback ไปใช้ <textarea> ธรรมดาแทน
@@ -40,7 +41,14 @@
   --ome-fs-xs:14px;--ome-fs-sm:15px;--ome-fs-base:16px;--ome-fs-lg:20px;--cx-code-fs:15px}
 .crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
 .crumb-row .crumb{margin-bottom:0}
-.cx-page .page-head{margin-bottom:var(--ome-sp-4)}
+.cx-top{display:flex;align-items:center;gap:var(--ome-sp-3);margin-bottom:var(--ome-sp-3)}
+.cx-top h1{margin:0;font-size:var(--ome-fs-xl)}
+.cx-say{display:flex;align-items:center;gap:var(--ome-sp-3);flex-wrap:wrap}
+.cx-say[hidden],.cx-say [hidden]{display:none}
+.cx-say img{width:96px;height:96px;flex:none}
+@media (prefers-reduced-motion:no-preference){.cx-say.pass img{animation:cx-hop .45s var(--ome-ease) 3 alternate}.cx-say.fail img{animation:cx-droop .7s var(--ome-ease)}}
+@keyframes cx-hop{to{transform:translateY(-14px) rotate(-6deg)}}
+@keyframes cx-droop{from{transform:translateY(-8px)}40%{transform:translateY(3px) rotate(7deg)}}
 
 /* ── แถบเกม: เลเวล/XP/สตรีค/เหรียญตรา ── */
 .cx-gamebar[hidden]{display:none}
@@ -172,7 +180,7 @@
 .cx-track-progress .cx-xp-track{width:88px;background:var(--ome-border)}
 .cx-track-progress-text{font-family:var(--cx-mono);font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .cx-item-nav{display:flex;align-items:center;gap:var(--ome-sp-2);margin-left:auto;flex:0 1 400px;min-width:0}
-@media(max-width:700px){.cx-item-nav{flex:1 1 100%;margin-left:0}}
+@media(max-width:700px){.cx-item-nav{flex:1 1 100%;margin-left:0}.cx-bar{row-gap:8px}.cx-track-progress .cx-xp-track{display:none}#reviewBtn{margin-left:auto}}
 .cx-work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--ome-sp-4);align-items:start}
 .cx-work.solo{grid-template-columns:minmax(0,1fr)}
 @media(max-width:960px){.cx-work{grid-template-columns:minmax(0,1fr)}}
@@ -228,15 +236,11 @@
 /* ปุ่มรองข้างปุ่มรัน (คำใบ้/รัน หลังผ่านแล้ว): พื้นอ่อน ไม่มีกรอบ — ปุ่มหลักเหลือสีเต็มปุ่มเดียว */
 </style>
 </head>
-<body data-layout="reader">
+<body class="game space sky" data-layout="reader">
 <main class="page cx-page" id="codingRoot">
-<div class="crumb-row">
-  <nav class="crumb"><a href="area.html?a=work" data-i18n="crumbResp">งานที่รับผิดชอบ</a><span class="sep">/</span><span data-i18n="crumbCoding">การเขียนโค้ด</span></nav>
-</div>
-
-<div class="page-head">
-  <h1 data-i18n="pageTitle">การเขียนโค้ด</h1>
-  <a class="btn" href="codespace.html"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-gamepad-2"/></svg><span data-i18n="gameBtn">เกมเขียนโค้ด</span></a>
+<div class="cx-top">
+  <a class="btn ghost" id="cxBack" href="codespace.html"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg><span data-i18n="backBase">ฐาน</span></a>
+  <h1 data-i18n="pageTitle">บทเรียนโค้ด</h1>
 </div>
 <div class="cx-gamebar card" id="gameBar" hidden>
   <div class="cx-level-chip">
@@ -261,7 +265,7 @@
     <span class="cx-track-progress-text" id="trackProgressText"></span>
     <div class="cx-xp-track"><div class="cx-xp-fill" id="trackProgressFill"></div></div>
   </div>
-  <button class="btn ghost sm" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า (สุ่ม)</button>
+  <button class="btn ghost sm" id="reviewBtn" type="button" style="display:none" data-i18n="reviewBtn">ทบทวนข้อเก่า</button>
   <div class="cx-item-nav" id="itemNav">
     <button class="btn ghost icon" id="prevItemBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
     <div class="cx-item-menu">
@@ -292,7 +296,11 @@
       <button class="btn" id="hintBtn" type="button" style="display:none"></button>
       <button class="btn ghost" id="solutionBtn" type="button" style="display:none" data-i18n="solutionBtn">ดูเฉลย</button>
       <button class="btn ghost" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
+    </div>
+    <div class="cx-say" id="boltSay" hidden>
+      <img id="boltFace" alt="" width="96" height="96">
       <div class="cx-result-banner" id="resultBanner" role="status"></div>
+      <a class="btn" id="playBtn" href="codespace.html" data-i18n="playBtn" hidden>เล่นในเกม</a>
     </div>
     <div class="cx-hint-box" id="hintBox" aria-live="polite"></div>
     <div class="cx-html-preview-wrap cx-panel" id="htmlPreviewWrap">
