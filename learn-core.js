@@ -37,7 +37,7 @@
     music:   { area: 'hobby', label: 'ดนตรี',     href: 'music.html',                 icon: 'music' },
     sports:  { area: 'hobby', label: 'กีฬา',      href: 'sports.html',                icon: 'dumbbell' },
     cooking: { area: 'hobby', label: 'ทำอาหาร',   href: 'cooking.html',               icon: 'chef-hat' },
-    coding:  { area: 'hobby', label: 'เขียนโค้ด',  href: 'coding.html',                icon: 'code' },
+    coding:  { area: 'hobby', label: 'เขียนโค้ด',  href: 'codespace.html',             icon: 'code' },
     typing:  { area: 'hobby', label: 'พิมพ์ดีด',   href: 'typing.html',                icon: 'keyboard' },
     books:   { area: 'edu',   label: 'หนังสือ',   href: 'books.html',                 icon: 'book-open' },
     lecture: { area: 'edu',   label: 'โน้ตจากเสียง', href: 'lecture.html',            icon: 'notebook-pen' }

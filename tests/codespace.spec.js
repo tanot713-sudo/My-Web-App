@@ -1,0 +1,345 @@
+// codespace.spec.js — เกมเขียนโค้ดกู้ยาน: ด่านแก้ได้จริง · ให้ดาวถูก · worker รายงานบรรทัดที่ผิด · เซฟ/ปลดล็อก/เฉลย
+const { test, expect } = require('@playwright/test');
+const C = require('../codespace-core.js');
+const W = require('../codespace-web.js');
+const { prepare } = require('./helpers');
+
+const SAVE = 'tanot:codespace:save', DRAFTS = 'tanot:codespace:drafts';
+const sim = (lv, code) => C.maps(lv).map((m) => { const b = C.makeRobot(m); try { new Function('robot', code)(b.api); } catch (e) { if (!b.result().end) throw e; } return b.result(); });
+const judge = (id, code) => { const lv = C.level(id); return C.judge(lv, code, sim(lv, code)); };
+const upTo = (n) => Object.fromEntries(C.LEVELS.slice(0, n).map((l) => [l.id, { stars: 1, at: 1 }]));
+async function open(page, id, save) {
+  const errors = await prepare(page);
+  await page.addInitScript(([k, v]) => { if (window.origin !== 'null' && !sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.setItem(k, JSON.stringify(v)); } }, [SAVE, save || upTo(6)]);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/codespace.html' + (id ? '#' + id : ''));
+  return errors;
+}
+const run = async (page, code) => { await page.fill('#cs-code', code); await page.click('#cs-run'); };
+const saved = (page, k = SAVE) => page.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
+
+/* เครื่องเทสต์ไม่มีการ์ดจอ หน้าเว็บจึงใช้ภาพ SVG เอง — เทสต์ที่ตรวจฉาก 3D ต้องบังคับ และให้เวลามากกว่าเพราะ CPU เป็นคนวาด */
+const GL = { timeout: 45000 };
+async function open3d(page, id, save) {
+  test.setTimeout(150000);
+  await page.addInitScript(() => { /** @type {any} */ (window).CODESPACE_3D = true; });
+  const errors = await open(page, id, save);
+  await page.waitForFunction(() => /** @type {any} */ (window).CodeSpaceStage?.kind === '3d', null, GL);
+  return errors;
+}
+
+test('ทุกด่าน: เฉลยได้ 3 ดาวพอดีเป้า · โค้ดตั้งต้นไม่ผ่านเอง · จุดเริ่ม/เป้า/แร่/ป้ายอยู่บนทางเดิน', () => {
+  expect(new Set(C.LEVELS.map((l) => l.id)).size).toBe(C.LEVELS.length);
+  for (const lv of C.LEVELS) {
+    expect(judge(lv.id, lv.solution), lv.id).toMatchObject({ pass: true, stars: 7, commands: lv.par });
+    expect(judge(lv.id, lv.starter).pass, lv.id).toBe(false);
+    for (const m of C.maps(lv)) for (const p of [m.start, m.goal, ...m.ore, ...m.beacon]) { expect(C.isOpen(m, p[0], p[1]), lv.id + p).toBe(true); expect(p[0] < m.w && p[1] < m.h).toBe(true); }
+  }
+});
+
+test('ดาวแยกกัน: ทางไม่มีแร่ = ไม่ได้ดาวแร่ · โค้ดยาว = ไม่ได้ดาวสั้น · เลขตายตัวไม่ผ่านด่านตัวแปร', () => {
+  expect(judge('p1-3', 'robot.move(2);robot.turnLeft();robot.move(3);robot.turnRight();robot.move(3);').stars).toBe(C.PASS | C.SHORT);
+  expect(judge('p1-1', 'robot.move();\nrobot.move();\nrobot.move();\nrobot.move();').stars).toBe(C.PASS | C.ORE);
+  for (const id of ['p1-4', 'p1-5', 'p1-6', 'p1-7']) {
+    const lv = C.level(id), m = C.maps(lv)[0];
+    let i = 0; const fixed = lv.solution.replace(/robot\.read\(\)/g, () => m.beacon[i++][2]);
+    expect(judge(id, fixed), id).toMatchObject({ pass: false, show: 1 });
+  }
+});
+
+test('หุ่น: ค่าที่ไม่ใช่จำนวนเต็ม ชนหิน อ่านผิดที่ และเดินไม่หยุด หยุดพร้อมเหตุผล · นับคำสั่งไม่หลงคอมเมนต์/ข้อความ', () => {
+  const end = (id, code) => { const b = C.makeRobot(C.maps(C.level(id))[0]); try { new Function('robot', code)(b.api); } catch (e) { /* หยุดโดยตั้งใจ */ } return b.result().end.why; };
+  for (const v of ['"2"', '1.5', '-1', 'NaN', 'null']) expect(end('p1-1', `robot.move(${v})`), v).toBe('number');
+  expect(end('p1-1', 'robot.move(Infinity)')).toBe('crash');
+  expect(end('p1-1', 'try{robot.move(9)}catch(e){} robot.turnLeft()'), 'จับ error แล้วเดินต่อไม่ได้').toBe('crash');
+  expect(end('p1-1', 'robot.read()')).toBe('nobeacon');
+  expect(end('p1-1', 'robot.charge(1)')).toBe('nocharger');
+  expect(end('p1-1', 'while(true) robot.turnLeft()')).toBe('long');
+  expect(C.countCommands('// a; b\nlet s = "x;y"; /* c;\nd; */\n\nrobot.move(1)\n}')).toBe(2);
+});
+
+test('เล่นจริง: ผ่านด่านแรก ได้ 3 ดาว + XP ปลดล็อกด่านถัดไป · เล่นซ้ำไม่ได้ XP เพิ่ม · รีโหลดแล้วยังอยู่', async ({ page }) => {
+  const errors = await open(page, '', {});
+  await expect(page.locator('.cs-lv:enabled')).toHaveCount(1);
+  await page.click('#cs-go');
+  await run(page, 'robot.move(4);');
+  await expect(page.locator('#cs-next')).toBeFocused();
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(3);
+  const xp = () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:learn:xp'))[0].xp);
+  expect((await saved(page))['p1-1'].stars).toBe(7);
+  expect(await xp()).toBe(25);
+  await page.locator('.cs-win .btn').first().click(); await expect(page.locator('.cs-win')).toHaveCount(0);
+  await run(page, 'robot.move(2);\nrobot.move(2);');
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(2);
+  expect((await saved(page))['p1-1'].stars, 'ดาวที่ได้แล้วไม่หาย').toBe(7);
+  expect(await xp()).toBe(25);
+  await page.click('#cs-next');
+  await expect(page.locator('h1')).toContainText('2.');
+  await page.goBack(); await page.goBack();
+  await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
+  await expect(page.locator('.cs-base .lit')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
+test('ผิดแล้วบอกบรรทัดที่ผิด · แผนที่อื่นไม่ผ่านบอกเลขใหม่ · ลูปไม่รู้จบไม่ค้าง', async ({ page }) => {
+  await open(page, 'p1-4');
+  const msg = page.locator('#cs-msg'), bad = page.locator('#cs-gut .bad');
+  for (const [code, text, line] of [
+    ['\nrobt.move(1);', 'robt', 2], ['\n\nrobot.mov(1);', 'robot.mov', 3], ['let a = 1;\nrobot.move(2', 'อ่านบรรทัดนี้ไม่ออก', 2],
+    ['const a = 1;\na = 2;', 'const', 2], ['robot.turnLeft();\nrobot.move(1);', 'ชนหิน', 2], ['robot.move("1");', '"1"', 1]]) {
+    await run(page, code);
+    await expect(msg, code).toContainText(text); await expect(bad, code).toHaveText(String(line));
+  }
+  await run(page, 'robot.move(3);');
+  await expect(msg).toContainText('ป้ายบอก 5');
+  await run(page, 'while (true) {}');
+  await expect(msg).toContainText('ไม่หยุด');
+  await run(page, '// ว่าง');
+  await expect(msg).toContainText('ยังไม่มีคำสั่ง');
+  await run(page, C.level('p1-4').solution);
+  await expect(page.locator('#cs-next')).toBeVisible();
+});
+
+test('คำใบ้โผล่หลังพลาด · เปิดเฉลย = ดาวเดียวและไม่เก็บเป็นร่าง · เริ่มใหม่แล้วเขียนเองได้ครบ', async ({ page }) => {
+  await open(page, 'p1-2', upTo(1));
+  await expect(page.locator('#cs-hint')).toBeHidden();
+  await run(page, 'robot.move(1);');
+  await page.click('#cs-hint'); await page.click('#cs-hint');
+  await expect(page.locator('#cs-hints li')).toHaveCount(2);
+  await page.click('#cs-hint');
+  await page.locator('dialog[open] .btn.primary').click();
+  await expect(page.locator('#cs-code')).toHaveValue(C.level('p1-2').solution);
+  await page.click('#cs-run');
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(1);
+  expect((await saved(page))['p1-2'].stars).toBe(1);
+  expect((await saved(page, DRAFTS))['p1-2']).toBeUndefined();
+  await page.locator('.cs-win .btn').first().click(); await page.click('#cs-reset');
+  await run(page, C.level('p1-2').solution);
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(3);
+});
+
+test('ปุ่มคำสั่งใส่โค้ดบรรทัดใหม่และเลือกเลขให้พิมพ์ทับ · ร่างอยู่ครบหลังรีโหลด · หยุดกลางทางได้', async ({ page }) => {
+  await open(page, 'p1-3');
+  const code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip', { hasText: t });
+  await key('move').click(); await page.keyboard.type('4');
+  await key('turnLeft').click(); await key('move').click(); await page.keyboard.type('3');
+  await expect(code).toHaveValue('robot.move(4);\nrobot.turnLeft();\nrobot.move(3);');
+  await page.reload();
+  await expect(code).toHaveValue('robot.move(4);\nrobot.turnLeft();\nrobot.move(3);');
+  await page.click('#cs-run'); await page.click('#cs-run');
+  await expect(page.locator('#cs-run')).toHaveText('รัน');
+  await expect(page.locator('#cs-gut .on')).toHaveCount(0);
+});
+
+test('ด่านที่ล็อก/ลิงก์มั่ว = หน้าฐาน · เซฟเสียไม่พัง · จบบอสแล้วฐานติดไฟครบ · สลับอังกฤษในด่านไม่ทิ้งโค้ด', async ({ page }) => {
+  const errors = await open(page, 'p1-5', { 'p1-1': 'เสีย', 'p1-2': null });
+  await expect(page.locator('#cs-go')).toBeVisible();
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [SAVE, upTo(6)]);
+  await page.goto('/codespace.html?x#p1-7');
+  await page.fill('#cs-code', C.level('p1-7').solution);
+  await page.click('#cs-lang');
+  await expect(page.locator('#cs-code')).toHaveValue(C.level('p1-7').solution);
+  await expect(page.locator('h1')).toHaveText('7. Light up the base');
+  await page.click('#cs-run');
+  await page.click('#cs-next');
+  await expect(page.locator('.cs-base .lit')).toHaveCount(7);
+  await expect(page.locator('#cs-go')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('เครื่องไม่มีการ์ดจอ: ใช้ภาพ SVG เอง ไม่ฝืนวาด 3D', async ({ page }) => {
+  const errors = await open(page, 'p1-1');
+  await expect(page.locator('.cs-scene > svg')).toHaveCount(1); await expect(page.locator('.cs-scene canvas')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('เครื่องเปิด WebGL ไม่ได้: ใช้ภาพ SVG แทนและเล่นจนชนะได้', async ({ page }) => {
+  await page.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; });
+  const errors = await open(page, 'p1-7');
+  await expect(page.locator('.cs-scene > svg')).toHaveCount(1);
+  await run(page, C.level('p1-7').solution);
+  await page.click('#cs-next', { timeout: 15000 });
+  await expect(page.locator('.cs-base .lit')).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
+
+test('ฉาก 3D: หุ่นไปหยุดที่เป้า แร่หาย · อยู่เฉยๆ ไม่วาดต่อเนื่อง · ปิดเสียงแล้วจำค่า', async ({ page }) => {
+  const errors = await open3d(page, 'p1-1');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('.cs-scene canvas')).toHaveAttribute('data-view', 'level');
+  const at = () => page.evaluate(() => { const p = window.CodeSpaceStage.parts.bolt.g.position; return [p.x, p.z]; });
+  expect(await at()).toEqual([-2, 0]);
+  await run(page, 'robot.move(4);');
+  await expect(page.locator('#cs-next')).toBeVisible(GL);
+  const [x, z] = await at(); expect(x).toBeCloseTo(2, 3); expect(z).toBeCloseTo(0, 3);
+  await page.waitForTimeout(1200);
+  const drawn = await page.evaluate(async () => { const i = window.CodeSpaceStage.parts.R.info.render, a = i.frame; await new Promise((r) => setTimeout(r, 1500)); return i.frame - a; });
+  expect(drawn, 'กะพริบตาได้ช่วงสั้นๆ เท่านั้น').toBeLessThan(75);
+  await page.click('#cs-sound'); await page.reload();
+  await expect(page.locator('#cs-sound')).toHaveAttribute('aria-label', 'เปิดเสียง');
+  expect(errors).toEqual([]);
+});
+
+const mood = (page) => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.mood);
+const boltAt = (page) => page.evaluate(() => { // จุดกลางตัว Bolt บนจอ
+  const { bolt, cam } = /** @type {any} */ (window).CodeSpaceStage.parts, r = document.querySelector('canvas').getBoundingClientRect(), v = bolt.g.position.clone(); v.y += .58 * bolt.g.scale.y; v.project(cam);
+  return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
+});
+
+test('แตะ Bolt = ร้อง Tanot (ไฟล์เสียงเปิดได้) · แตะที่อื่น/ปิดเสียง = เงียบ', async ({ page }) => {
+  await page.addInitScript(() => { const w = /** @type {any} */ (window); w.said = []; const d = AudioContext.prototype.decodeAudioData; AudioContext.prototype.decodeAudioData = function (b, ok, no) { return d.call(this, b, (x) => { w.said.push(x.duration); ok(x); }, no); }; const s = AudioBufferSourceNode.prototype.start; w.plays = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.plays++; return s.apply(this, a); }; });
+  const errors = await open3d(page, '', upTo(2));
+  const plays = () => page.evaluate(() => /** @type {any} */ (window).plays);
+  const box = await page.locator('.cs-base canvas').boundingBox();
+  await page.mouse.click(box.x + 8, box.y + box.height - 8); expect(await plays()).toBe(0);
+  const [x, y] = await boltAt(page); await page.mouse.click(x, y);
+  await expect.poll(plays, GL).toBe(1);
+  const len = await page.evaluate(() => /** @type {any} */ (window).said[0]); expect(len).toBeGreaterThan(.4); expect(len).toBeLessThan(2);
+  await page.click('#cs-sound'); await page.mouse.click(x, y); await page.waitForTimeout(200); expect(await plays()).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test('อารมณ์ Bolt: แพ้เศร้า ชนะดีใจ (เล่นแอนิเมชันจริง) ไม่มี error', async ({ page }) => {
+  const errors = await open3d(page, 'p1-1'); await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await run(page, 'robot.move(1);'); await expect.poll(() => mood(page), GL).toBe('sad');
+  await run(page, 'robot.move(4);'); await expect.poll(() => mood(page), { ...GL, intervals: [50] }).toBe('happy');
+  await expect(page.locator('.cs-win')).toBeVisible(GL);
+  const turn = await page.evaluate(() => { const g = /** @type {any} */ (window).CodeSpaceStage.parts.bolt.g; return [Math.sin(g.rotation.y), g.position.y]; }); // หันหน้าเข้ากล้องหลังหมุนฉลอง
+  expect(turn[0]).toBeCloseTo(Math.sin(.5 - Math.PI / 2), 2);
+  expect(errors).toEqual([]);
+});
+
+test('ไม่แตะอะไร 1 นาที = งอน · แตะแล้วหาย · ระหว่างนั้นถ้ายังพิมพ์อยู่ไม่งอน', async ({ page }) => {
+  await page.clock.install(); const errors = await open3d(page, 'p1-1');
+  await page.clock.runFor(50000); await page.press('#cs-code', 'End'); await page.clock.runFor(50000); expect(await mood(page)).toBe('calm');
+  await page.clock.runFor(12000); expect(await mood(page)).toBe('angry');
+  await page.press('#cs-code', 'End'); expect(await mood(page)).toBe('calm');
+  expect(errors).toEqual([]);
+});
+
+test('หน้าแรก: ครบทุกแทร็กของบทเรียน จำนวนข้อตรงจริง · ลิงก์เปิดข้อที่ยังไม่ผ่าน · กลับฐานได้', async ({ page }) => {
+  const { TRACKS } = require('../coding.js'), all = TRACKS.reduce((n, t) => n + t.exercises.length, 0);
+  await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
+  const errors = await open(page); const n = page.locator('.cs-path a span, .cs-sub div span');
+  await expect(n).toHaveCount(11);
+  const sums = (await n.allTextContents()).map((t) => t.split('/').map(Number));
+  expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
+  const ids = TRACKS.map((t) => t.id); for (const h of await page.locator('.cs-path a, a.cs-sub').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) expect(ids).toContain(h.split('#')[1]);
+  await page.locator('.cs-path a').first().click();
+  await expect(page).toHaveURL(/coding\.html#js-variables$/); await expect(page.locator('#itemMenuLabel')).toContainText('2.');
+  await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('#playBtn')).toBeHidden();
+  await page.click('#cxBack'); await expect(page).toHaveURL(/codespace\.html$/); await expect(page.locator('#cs-go')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('ปุ่มสว่าง/มืดของเว็บเปลี่ยนทั้งหน้าและฉาก 3D ทันที · ค้างไว้ในหน้าบทเรียน', async ({ page }) => {
+  const errors = await open3d(page);
+  const look = () => page.evaluate(() => { const w = /** @type {any} */ (window), p = w.CodeSpaceStage?.parts; return [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).backgroundColor, p?.sky, p?.S.background.image.getContext('2d').getImageData(0, 0, 1, 1).data.join()]; });
+  const a = await look(); expect(a[2]).toBe(a[0]);
+  await page.click('#omeThemeBtn'); await expect.poll(async () => (await look())[2], GL).not.toBe(a[2]); await expect.poll(async () => (await look())[1], GL).not.toBe(a[1]);
+  const b = await look(); expect(b[0]).toBe(b[2]); expect(b[3]).not.toBe(a[3]);
+  expect(await page.evaluate(() => localStorage.getItem('ome:theme'))).toBe(b[0]);
+  await page.goto('/coding.html'); const c = await look(); await page.click('#omeThemeBtn'); // prepare() ตั้งโหมดใหม่ทุกครั้งที่โหลด จึงกดสลับในหน้านี้เอง
+  await expect.poll(async () => (await look())[1]).not.toBe(c[1]);
+  expect(errors.filter((e) => !/sandboxed/.test(e))).toEqual([]);
+});
+
+/* ── ภารกิจ HTML + CSS (codespace-web.js) ── */
+const webTo = (n) => Object.fromEntries(W.LEVELS.slice(0, n).map((l) => [l.id, { stars: 1, at: 1 }]));
+const real = (errors) => errors.filter((e) => !/sandboxed/.test(e)); // init script ของเทสต์เองถูกกันในกรอบ = กรอบปิดสคริปต์จริง
+const part = (page, sel) => page.frameLocator('.cw-mine').locator(sel);
+
+test('อ่าน HTML/CSS: นับแท็ก/คำสั่ง · แท็กค้าง ปีกกา โคลอน เซมิโคลอนหาย บอกบรรทัดถูก', () => {
+  for (const lv of W.LEVELS) { const r = (lv.kind === 'html' ? W.readHtml : W.readCss)(lv.solution); expect(r.issues, lv.id).toEqual([]); expect(r.count, lv.id).toBe(lv.par); }
+  const h = (c) => W.readHtml(c).issues.map((x) => [x.why, x.v, x.line]), c = (x) => W.readCss(x).issues.map((i) => [i.why, i.line]);
+  expect(h('<h1>a\n<p>b</p>')).toEqual([['open', '</h1>', 1]]);
+  expect(h('<ul>\n<li>a\n</ul>')).toEqual([['open', '</li>', 2]]);
+  expect(h('<p>a</p>\n</p>')).toEqual([['extra', '</p>', 2]]);
+  expect(h('<!-- <p>\n -->\n<h1 a</h1>')[0]).toEqual(['bracket', '<h1>', 3]);
+  expect(h('<img src="a>b"><br>')).toEqual([]);
+  expect(c('.a {\n gap 2px;\n}')).toEqual([['colon', 2]]);
+  expect(c('.a {\n display: flex\n gap: 2px;\n}')).toEqual([['semi', 2]]);
+  expect(c('.a {\n gap: 2px;\n')).toEqual([['brace', 2]]);
+  expect(c('/* { */\ngap: 2px;')).toEqual([['brace', 2]]);
+  expect(c('.a { gap: 2px }')).toEqual([]);
+});
+
+test('ภารกิจเว็บ: เฉลยทุกด่านได้ 3 ดาวในฉากจริง · โค้ดตั้งต้นไม่ผ่าน · เล่นต่อกันจนจบแล้วกลับหน้าภารกิจเดิม', async ({ page }) => {
+  const errors = await open(page, 'web', {});
+  await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('HTML + CSS');
+  await expect(page.locator('.cs-lv:enabled')).toHaveCount(1);
+  await page.click('#cs-go');
+  for (const lv of W.LEVELS) {
+    await expect(page.locator('#cs-code')).toHaveValue(lv.starter);
+    await page.click('#cs-run'); await expect(page.locator('#cs-err'), lv.id).toBeVisible();
+    await run(page, lv.solution);
+    await expect(page.locator('.cs-win .st.on'), lv.id).toHaveCount(3);
+    await page.click('#cs-next');
+  }
+  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(21);
+  expect(Object.keys(await saved(page)).length).toBe(7);
+  expect(real(errors)).toEqual([]);
+});
+
+test('ภารกิจเว็บ: ชิ้นส่วนโผล่ทันทีที่พิมพ์ · บอกสาเหตุและบรรทัด · แท็กค้างยังผ่านแต่ไม่ได้ดาวปิดแท็ก · เลขตายตัวไม่ได้ดาวจอเล็ก', async ({ page }) => {
+  await open(page, 'h1-3', webTo(6)); const msg = page.locator('#cs-msg'), code = page.locator('#cs-code'), next = async (id) => { await page.goto('/codespace.html#' + id); await expect(page.locator('.cw-mine')).toBeVisible(); };
+  await code.fill('<ul><li>Water</li></ul>'); await expect(part(page, 'li')).toHaveText('Water');
+  for (const [text, want] of [['<h1>a</h1>\n<ul></ul>\n<li>x</li><li>x</li><li>x</li>', 'ต้องอยู่ข้างใน <ul>'], ['<h1>a</h1>\n<ul><li>x</li></ul>', 'ต้องมี <li> 3'], ['<h1></h1>\n<ul><li>x</li><li>x</li><li>x</li></ul>', 'ยังไม่มีข้อความ'], ['<h1>a</h1>\n<lu>x</lu>', 'บรรทัด 2ไม่รู้จักแท็ก <lu>']]) { await run(page, text); await expect(msg, text).toContainText(want); }
+  await run(page, '<h1>a</h1>\n<ul>\n<li>x\n<li>x\n<li>x\n</ul>');
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-3'].stars).toBe(5);
+  await next('h1-4');
+  for (const [text, want] of [['.dome {\n  background: orenge;\n}', 'บรรทัด 2ใช้ค่า orenge'], ['.dome {\n  backgroud: orange;\n}', 'ไม่รู้จักคำสั่ง backgroud'], ['.dome {\n  background: orange;\n}', 'ขนาดของ .dome'], ['.dome {\n  width: 200px;\n}', 'สีของ .dome']]) { await run(page, text); await expect(msg, text).toContainText(want); }
+  await run(page, '.dome { background: orange; width: 58.82%; }'); // 200px พอดีเฉพาะจอนี้
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-4'].stars).toBe(5);
+  await next('h1-6'); await run(page, '.field {\n  display: flex;\n  justify-content: space-between;\n}'); await expect(msg).toContainText('ยังไม่อยู่ในเส้นประ');
+});
+
+test('ภารกิจเว็บ: โค้ดผู้เล่นรันสคริปต์ไม่ได้ โหลดของจากเน็ตไม่ได้ และแตะหน้าเว็บหลักไม่ได้', async ({ page }) => {
+  await open(page, 'h1-1', {}); const hits = [], cut = []; page.on('request', (r) => { if (/evil/.test(r.url())) hits.push(r.url()); }); page.on('requestfailed', (r) => { if (/evil/.test(r.url()) && r.failure().errorText === 'csp') cut.push(r.url()); }); // csp = ถูกกันก่อนออกจากเบราว์เซอร์
+  expect(await page.locator('.cw-mine').getAttribute('sandbox')).toBe('allow-same-origin');
+  await page.fill('#cs-code', '<h1 onclick="parent.pwned=1">x</h1><img src="https://evil.test/a.png" onerror="parent.pwned=1"><script>parent.pwned=1</' + 'script><svg onload="parent.pwned=1"></svg><iframe srcdoc="<script>top.pwned=1</' + 'script>"></iframe><style>@import url(https://evil.test/b.css);h1{background:url(https://evil.test/c.png)}</style>');
+  await expect(part(page, 'h1')).toHaveText('x'); await page.waitForTimeout(400);
+  await page.evaluate(() => { const f = /** @type {HTMLIFrameElement} */ (document.querySelector('.cw-mine')); /** @type {any} */ (f.contentDocument.querySelector('h1')).click(); });
+  expect(await page.evaluate(() => /** @type {any} */ (window).pwned)).toBeUndefined(); expect(hits.length).toBeGreaterThan(0); expect(cut.sort()).toEqual(hits.sort());
+});
+
+test('ภารกิจเว็บ: ปุ่มใส่โค้ดลงถูกที่ · เปิดเฉลยได้ดาวเดียว · สลับอังกฤษและธีมสดไม่ทิ้งโค้ด · Bolt งอนได้ · แตะ Bolt ไม่พัง', async ({ page }) => {
+  await page.clock.install(); const errors = await open(page, 'h1-3', webTo(6)); const code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip', { hasText: t });
+  await key('<ul>').click(); await key('<li>').click(); await page.keyboard.type('Water');
+  await expect(code).toHaveValue('<h1>Storage</h1>\n<ul></ul>\n<li>Water</li>');
+  await page.goto('/codespace.html#h1-7'); await expect(page.locator('h1')).toContainText('7.');
+  await code.evaluate((t) => { /** @type {any} */ (t).setSelectionRange(5, 5); }); await key('grid-template').click(); await page.keyboard.type('1fr');
+  await expect(code).toHaveValue('.base {\n  grid-template-columns: 1fr;\n  display: grid;\n}\n\n.hall {\n  \n}\n');
+  await code.evaluate((t) => { const x = /** @type {any} */ (t); x.setSelectionRange(x.value.length - 3, x.value.length - 3); }); await key('grid-column').click(); await page.keyboard.type('span 2');
+  await expect(code).toHaveValue(/\.hall \{\n {2}grid-column: span 2;\n\}/);
+  await page.click('#cs-lang'); await expect(page.locator('#cs-run')).toHaveText('Check'); await expect(code).toHaveValue(/span 2/);
+  const sky = () => part(page, 'html').evaluate((h) => h.style.getPropertyValue('--sp-off') + h.style.colorScheme), was = await sky();
+  await page.evaluate(() => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'light' ? 'dark' : 'light'; }); await expect.poll(sky).not.toBe(was);
+  await page.locator('.cw-bolt').click(); await page.clock.runFor(61000); await expect(page.locator('.cw-bolt')).toHaveClass(/angry/);
+  await page.press('#cs-code', 'End'); await expect(page.locator('.cw-bolt')).toHaveClass(/calm/);
+  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cw-bolt')).toHaveClass(/sad/);
+  for (let i = 0; i < 3; i++) await page.click('#cs-hint');
+  await page.locator('dialog[open] .btn.primary').click(); await expect(code).toHaveValue(W.level('h1-7').solution);
+  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cs-win .st.on')).toHaveCount(1);
+  expect(real(errors)).toEqual([]);
+});
+
+for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×${h}: ปุ่มรันและโค้ดอยู่ในจอ ไม่ล้นแนวนอน กล่องชนะไม่ถูกตัด`, async ({ page }) => {
+  await page.setViewportSize({ width: w, height: h });
+  await open(page, 'p1-7');
+  const ok = async () => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await expect(page.locator('#cs-run')).toBeInViewport({ ratio: 1 });
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.cs-win > *, .cs-win .acts > *')].filter((e) => { const r = e.getBoundingClientRect(), s = document.querySelector('.cs-side').getBoundingClientRect(); return r.top < s.top - 1 || r.bottom > s.bottom + 1; }).length);
+    expect(cut, 'กล่องชนะไม่ถูกตัด').toBe(0);
+  };
+  await ok();
+  await run(page, C.level('p1-7').solution);
+  await expect(page.locator('#cs-next')).toBeVisible({ timeout: 15000 }); // เล่นภาพครบทุกก้าว ~6 วิ
+  await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 });
+  await ok();
+  await page.goto('/codespace.html#h1-1'); await expect(page.locator('.cw-mine')).toBeVisible(); await ok();
+  await run(page, '<h1>x</h1>'); await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 }); await ok();
+});
