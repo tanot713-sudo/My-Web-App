@@ -251,7 +251,8 @@
         { key: 'image-gen', label: 'สร้างภาพ', labelEn: 'Image generator', icon: 'image', href: 'image-gen.html', keywords: 'ภาพ รูป ai image generate พื้นหลัง ไอคอน' },
         { key: 'typing', label: 'สอนพิมพ์', labelEn: 'Typing', icon: 'keyboard', href: 'typing.html', keywords: 'พิมพ์ดีด typing' },
         { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: 'games.html', keywords: 'เกม game rpg himavanta', children: [
-            { key: 'games-himavanta', label: 'Himavanta', labelEn: 'Himavanta', icon: 'gamepad-2', href: 'rpg.html', keywords: 'เกม rpg himavanta สวมบทบาท' }
+            { key: 'games-himavanta', label: 'Himavanta', labelEn: 'Himavanta', icon: 'gamepad-2', href: 'rpg.html', keywords: 'เกม rpg himavanta สวมบทบาท' },
+            { key: 'games-codespace', label: 'Homeward', labelEn: 'Homeward', icon: 'code', href: 'codespace.html', keywords: 'เกม เขียนโค้ด อวกาศ หุ่นยนต์ code game space robot homeward' }
           ]
         },
         { key: '3d-sim', label: 'จำลอง 3D', labelEn: '3D simulation', icon: 'box', children: [
@@ -743,7 +744,7 @@
     business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
     'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
     cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
-    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'],
+    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'], 'games-codespace': ['เกมโค้ด', 'Code'],
     settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}

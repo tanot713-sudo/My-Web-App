@@ -86,3 +86,18 @@ html:has(> body.game){background:#06130f;color-scheme:dark}
 .g-racing{--g:#ff4d5e;--g-lo:#4a1229;--g-hi:#ffc9b8}
 .g-words{--g:#4fd0f0;--g-lo:#0a4468;--g-hi:#c4effb}
 .g-law{--g:#f0b45e;--g-lo:#5a1526;--g-hi:#ffd9c2}
+.g-codespace{--g:#8b7bff;--g-lo:#2a1d63;--g-hi:#d6ceff}
+
+/* ── เกมเขียนโค้ดกู้ยาน (codespace.html): โครงเดียวกัน เปลี่ยนเป็นสีอวกาศ ── */
+html:has(> body.game.space){background:#0a0a1f}
+body.game.space{
+  --game-night:#0a0a1f; --game-plate:#17163a; --game-plate-2:#252353; --game-line:#3b3878; --game-ctrl:#8a86c9;
+  --game-ink:#f3f1ff; --game-dim:#bdb9e6; --game-faint:#918dc4;
+  --game-gold:#ffc75a; --game-gold-hi:#ffe3a1; --game-gold-lo:#c98a2b; --game-on-gold:#241600;
+  --game-jade:#5fe6ff; --game-jade-soft:#123a55;
+  --game-shade:rgba(8,8,28,.72); --game-clear:rgba(10,10,31,0);
+  --sp-sky:#1b1648; --sp-ground:#5b3a6e; --sp-ground-lo:#452a59; --sp-ground-hi:#74508a;
+  --sp-tile:#a98bc4; --sp-tile-hi:#c4aada; --sp-tile-lo:#6d4c86;
+  --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
+  --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
+}

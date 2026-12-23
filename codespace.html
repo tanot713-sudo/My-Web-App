@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Homeward | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* สีทั้งหมดมาจาก --game-* / --sp-* ใน game-theme.css */
+body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+.game .page{padding:0!important;overflow:hidden}
+.game [hidden]{display:none!important}
+.cs-top{display:flex;align-items:center;gap:var(--ome-sp-3);flex:none;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) calc(env(safe-area-inset-right,0px) + 16px) 8px calc(env(safe-area-inset-left,0px) + 16px)}
+.cs-top h1{margin:0;flex:1;min-width:0;font-size:var(--ome-fs-lg);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .cs-top :is(a,button){min-height:44px;height:44px;flex:none}
+.st{width:18px;height:18px;flex:none;fill:none;stroke:var(--game-ctrl);stroke-width:1.8;overflow:visible}
+.st.on{fill:var(--game-gold);stroke:none}
+
+/* ── หน้าฐาน ── */
+.cs-home{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}
+.cs-base{position:relative;flex:1 0 auto;height:clamp(230px,48svh,560px);overflow:hidden;background:var(--game-night)}
+.cs-base svg{position:absolute;inset:0;width:100%;height:100%}
+.cs-panel{position:relative;flex:none;width:min(1160px,100%);margin:0 auto;display:grid;gap:var(--ome-sp-4);
+  padding:var(--ome-sp-4) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 20px) calc(env(safe-area-inset-left,0px) + 16px)}
+.cs-go{display:flex;align-items:center;gap:var(--ome-sp-4);flex-wrap:wrap}
+.cs-sum{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--ome-fs-md);font-weight:600;font-variant-numeric:tabular-nums}
+.cs-levels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.game .cs-lv{width:100%;height:auto;min-height:104px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;text-align:left;white-space:normal;font-weight:500}
+.cs-lv .nm{line-height:1.4;font-size:var(--ome-fs-base)}
+.cs-lv .stars,.cs-win .stars{display:flex;gap:4px}
+.game .cs-lv.next{background:var(--game-line)}
+.game .cs-lv:disabled{opacity:1;background:var(--game-plate);color:var(--game-faint)}
+.cs-planets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cs-planets li{display:flex;align-items:center;gap:10px;color:var(--game-dim);font-size:var(--ome-fs-sm);line-height:1.4;min-width:0}
+.cs-planets li[aria-current]{color:var(--game-ink);font-weight:600}
+.cs-planets i{width:30px;height:30px;border-radius:50%;flex:none;background:var(--game-line);box-shadow:inset -7px -5px 0 var(--game-plate-2)}
+.cs-planets li[aria-current] i{background:var(--sp-tile);box-shadow:inset -7px -5px 0 var(--sp-ground)}
+
+/* ── ในด่าน ── */
+.cs-play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);grid-template-rows:minmax(0,1fr)}
+.cs-scene{position:relative;min-height:0;overflow:hidden;background:var(--sp-ground)}
+.cs-scene > svg{position:absolute;inset:0;width:100%;height:100%}
+.cs-side{min-height:0;display:flex;flex-direction:column;background:var(--game-plate)}
+.cs-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--ome-sp-3);padding:var(--ome-sp-4) 16px var(--ome-sp-3)}
+.cs-brief{margin:0;line-height:1.65;font-size:var(--ome-fs-base)}
+.cs-brief code{font-family:var(--ome-font-mono);font-size:.95em;color:var(--game-jade);background:none;border:0;padding:0;white-space:nowrap}
+.cs-goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--ome-fs-sm);color:var(--game-dim)}
+.cs-goals li{display:flex;align-items:center;gap:6px}
+.cs-ed{position:relative;flex:1 0 156px;display:flex;background:var(--game-night);font-family:var(--ome-font-mono);font-size:16px;line-height:26px;overflow:hidden}
+.cs-gut{flex:none;width:40px;overflow:hidden;padding:10px 0;color:var(--game-faint);text-align:right;font-size:14px;user-select:none;-webkit-user-select:none}
+.cs-gut div{height:26px;padding-right:8px;border-radius:0}
+.cs-gut .on{background:var(--game-jade);color:var(--game-night);font-weight:700}
+.cs-gut .bad{background:var(--game-err);color:var(--game-night);font-weight:700}
+.game .cs-ed .textarea{flex:1;min-width:0;width:auto;height:auto;min-height:0;margin:0;padding:10px;border-radius:0;resize:none;background:transparent;color:var(--game-ink);font:inherit;line-height:26px;white-space:pre;overflow:auto;tab-size:2}
+.game .cs-ed .textarea:focus-visible{outline:2px solid var(--game-jade);outline-offset:-2px}
+.cs-keys{display:flex;flex-wrap:wrap;gap:8px}
+.game .cs-keys .chip{font-family:var(--ome-font-mono);font-size:14px;padding:0 12px}
+.cs-msg{margin:0;white-space:pre-line;line-height:1.55;font-size:var(--ome-fs-base)}
+.cs-msg:empty{display:none}
+.cs-msg.err{color:var(--game-err)}
+.cs-hints{margin:0;padding-left:1.4em;display:grid;gap:4px;line-height:1.55;font-size:var(--ome-fs-base)}
+.cs-bar{flex:none;display:flex;gap:8px;padding:10px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 12px) 16px}
+.game .cs-bar button{height:48px}
+.game .cs-bar .primary{flex:1}
+.cs-win{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;background:var(--game-shade);text-align:center}
+.cs-win h2{margin:0;font-size:var(--ome-fs-xl);line-height:1.3}
+.cs-win .st{width:54px;height:54px}
+.cs-win .stars{gap:10px}
+.cs-win ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:var(--ome-fs-base);line-height:1.5;color:var(--game-dim)}
+.cs-win li.on{color:var(--game-ink)}
+.cs-win .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* ── ภาพ (SVG) ── */
+.g-top{stop-color:var(--game-night)}.g-low{stop-color:var(--sp-sky)}.f-ground{fill:var(--sp-ground)}.f-ground-lo{fill:var(--sp-ground-lo)}.f-ground-hi{fill:var(--sp-ground-hi)}
+.f-tile{fill:var(--sp-tile)}.f-tile-hi{fill:var(--sp-tile-hi)}.f-tile-lo{fill:var(--sp-tile-lo)}
+.f-rock{fill:var(--sp-rock)}.f-rock-hi{fill:var(--sp-rock-hi)}.f-rock-lo{fill:var(--sp-rock-lo)}
+.f-hull{fill:var(--sp-hull)}.f-hull-lo{fill:var(--sp-hull-lo)}.f-dark{fill:var(--sp-dark)}.f-off{fill:var(--sp-off)}
+.f-gold{fill:var(--game-gold)}.f-gold-lo{fill:var(--game-gold-lo)}.f-jade{fill:var(--game-jade)}.f-white{fill:var(--game-white)}.f-err{fill:var(--game-err)}
+.f-planet{fill:var(--sp-planet)}.f-planet-lo{fill:var(--sp-planet-lo)}
+.s-hull{stroke:var(--sp-hull-lo);fill:none}.s-ring{stroke:var(--sp-ring);fill:none}.s-jade{stroke:var(--game-jade);fill:none}.s-dark{stroke:var(--sp-dark);fill:none}
+.lamp{fill:var(--sp-off);transition:fill .6s}
+.lit .lamp{fill:var(--game-gold)}
+.lit .lamp.j{fill:var(--game-jade)}
+.glow{opacity:0;transition:opacity .8s}
+.lit .glow{opacity:1}
+.bot,.bot-turn{transition:transform var(--step,0ms) linear}
+.bot-turn{transform-origin:0 0}
+.ore{transition:opacity .2s,transform .3s;transform-box:fill-box;transform-origin:center}
+.ore.got{opacity:0;transform:translateY(-22px) scale(1.4)}
+.sig{font:700 24px var(--ome-font-mono);text-anchor:middle;fill:var(--game-jade)}
+.pad.done .f-off{fill:var(--game-gold)}
+.boom{opacity:0}
+.boom.on{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .pad .ring{animation:cs-ring 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .cs-win .st.on{animation:cs-pop .5s var(--game-ease) backwards}
+  .cs-win .st:nth-child(2){animation-delay:.18s}.cs-win .st:nth-child(3){animation-delay:.36s}
+  .bot.hit .bot-body{animation:cs-hit .3s linear}
+  .tw{animation:cs-tw 3.2s ease-in-out infinite alternate}
+  .tw:nth-child(3n){animation-delay:-1.4s}
+}
+@media (prefers-reduced-motion:reduce){.bot,.bot-turn,.ore,.lamp,.glow{transition:none}}
+@keyframes cs-ring{from{opacity:.9;transform:scale(.55)}to{opacity:0;transform:scale(1.15)}}
+@keyframes cs-pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+@keyframes cs-hit{25%{transform:translateX(7px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
+@keyframes cs-tw{from{opacity:.35}to{opacity:1}}
+
+@media (max-width:760px){
+  .cs-levels{grid-template-columns:minmax(0,1fr);gap:8px}
+  .game .cs-lv{min-height:52px;flex-direction:row;align-items:center;padding:8px 14px}
+  .cs-planets li{flex-direction:column;gap:6px;text-align:center}
+  .cs-base{height:34svh}
+  .cs-go a{width:100%}
+  .cs-play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,34svh) minmax(0,1fr)}
+  .cs-scroll{padding-top:var(--ome-sp-3)}
+  .cs-win{gap:8px;padding:8px}
+  .cs-win h2{font-size:var(--ome-fs-lg)}
+  .cs-win .st{width:36px;height:36px}
+  .cs-win ul{grid-auto-flow:row;font-size:14px;line-height:1.4}
+}
+</style>
+</head>
+<body class="game space" data-layout="app" data-no-tabbar>
+<main class="page" id="cs"></main>
+<script src="learn-core.js"></script>
+<script src="codespace-core.js"></script>
+<script src="codespace-art.js"></script>
+<script src="codespace.js"></script>
+</body>
+</html>

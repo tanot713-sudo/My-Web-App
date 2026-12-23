@@ -14,7 +14,7 @@ test('แสดงทุกเกม เลือกประเภทแล้�
   const errors = await prepare(page);
   await page.goto('/games.html');
   const all = await shown(page);
-  expect(all).toEqual(['himavanta', 'typing', 'racing', 'words', 'law']);
+  expect(all).toEqual(['himavanta', 'typing', 'codespace', 'racing', 'words', 'law']);
   const cats = await page.locator('#cats .chip').evaluateAll((n) => n.map((x) => x.dataset.cat));
   expect(cats[0]).toBe('all');
   for (const c of cats.slice(1)) {

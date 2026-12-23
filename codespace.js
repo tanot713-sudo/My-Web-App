@@ -1,0 +1,312 @@
+/* codespace.js — หน้าเกมเขียนโค้ดกู้ยาน (codespace.html): หน้าฐาน, หน้าในด่าน, เล่นภาพตามผลจาก worker · กฎ: docs/rules/codespace.md
+   ตรรกะด่าน/ดาวอยู่ codespace-core.js · ภาพอยู่ codespace-art.js */
+(function (root) {
+  'use strict';
+  var C = root.CodeSpace, A = root.CodeSpaceArt, U = A.U;
+  var SAVE = 'tanot:codespace:save', DRAFTS = 'tanot:codespace:drafts', RUN_MS = 2000, STEP_MS = 300;
+  var XP_PASS = 10, XP_STAR = 5;
+  var T = root.OME_I18N.scope('codespace', {
+    th: {
+      name: 'Homeward', games: 'เกม', base: 'ฐาน', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
+      run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
+      planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', planets: 'ดาวเคราะห์', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
+      gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว',
+      'p1-1': 'ก้าวแรก', 'p1-2': 'หักเลี้ยว', 'p1-3': 'ทางไหนมีแร่', 'p1-4': 'ป้ายสัญญาณ', 'p1-5': 'จำเลขไว้ใช้', 'p1-6': 'ไกลสองเท่า', 'p1-7': 'จุดไฟให้ฐาน',
+      'p1-1b': 'ยานตกบนดาวร้าง เหลือหุ่น Bolt ตัวเดียว พาไปที่แท่นพลังงานด้วย `robot.move(1);` เลขในวงเล็บคือจำนวนช่อง',
+      'p1-2b': 'คอมพิวเตอร์ทำตามทีละบรรทัดจากบนลงล่าง `robot.turnRight();` ให้ Bolt หันขวาอยู่กับที่ แล้วค่อยเดินต่อ',
+      'p1-3b': 'ไปได้สองทาง แต่มีทางเดียวที่มีแร่ หันซ้ายใช้ `robot.turnLeft();`',
+      'p1-4b': 'ระยะทางเปลี่ยนทุกครั้ง ป้ายบอกว่าต้องเดินกี่ช่อง `let d = robot.read();` อ่านเลขแล้วเก็บไว้ในตัวแปรชื่อ d ใช้ d แทนตัวเลขได้เลย',
+      'p1-5b': 'อ่านป้ายได้แค่ตรงจุดเริ่ม แต่ต้องใช้เลขเดิมสองครั้ง ตัวแปรจำให้ได้ ใช้กี่ครั้งก็ได้',
+      'p1-6b': 'ทางช่วงที่สองยาวเป็นสองเท่าของเลขบนป้าย คิดเลขกับตัวแปรได้ คูณใช้ `*` บวกใช้ `+`',
+      'p1-7b': 'เครื่องปั่นไฟต้องการพลังงานเท่ากับเลขบนป้ายสองใบรวมกัน เก็บยอดไว้ใน `total` แล้วเติมด้วย `robot.charge(total);`',
+      'p1-1h1': 'นับช่องจาก Bolt ถึงแท่น ไม่นับช่องที่ยืนอยู่', 'p1-1h2': 'แก้เลข 1 ในวงเล็บเป็นจำนวนช่องที่นับได้',
+      'p1-2h1': 'เดินให้สุดทางก่อนแล้วค่อยหัน', 'p1-2h2': 'ใช้สามบรรทัด: เดิน หันขวา เดิน',
+      'p1-3h1': 'แร่อยู่ทางขวาสุด เดินตรงไปให้ถึงก่อนค่อยเลี้ยวขึ้น', 'p1-3h2': 'เดิน 4 หันซ้าย เดิน 3 แล้วหันกลับไปทางแท่น',
+      'p1-4h1': 'บรรทัดแรกอ่านเลขเก็บไว้ใน d แล้ว เหลือแค่สั่งเดิน', 'p1-4h2': 'ใส่ d ในวงเล็บของ robot.move แทนตัวเลข',
+      'p1-5h1': 'สองช่วงยาวเท่ากัน และเท่ากับเลขบนป้าย', 'p1-5h2': 'เดิน d หันขวา แล้วเดิน d อีกครั้ง',
+      'p1-6h1': 'อ่านป้ายเก็บใน d ก่อน เดิน d แล้วหันซ้าย', 'p1-6h2': 'ช่วงหลังใส่ d * 2 ในวงเล็บได้เลย',
+      'p1-7h1': 'ที่ป้ายใบที่สอง ใช้ total = total + robot.read(); อีกครั้ง', 'p1-7h2': 'หันขวาลงไป 3 ช่อง อ่านป้าย หันซ้าย เดิน 3 ช่อง แล้วเติมพลังงาน',
+      eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องปั่นไฟแล้ว แต่ยังไม่ได้เติมพลังงาน',
+      eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่องปั่นไฟ', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
+      eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
+      eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}: ', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n'
+    },
+    en: {
+      name: 'Homeward', games: 'Games', base: 'Base', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
+      run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
+      planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', planets: 'Planets', soon: 'Coming soon', lockedLv: 'Locked',
+      gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Collect {n} crystals', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power',
+      'p1-1': 'First steps', 'p1-2': 'Take a turn', 'p1-3': 'Follow the crystals', 'p1-4': 'The signal post', 'p1-5': 'Remember the number', 'p1-6': 'Twice as far', 'p1-7': 'Light up the base',
+      'p1-1b': 'Your ship crashed and only the robot Bolt still works. Send it to the power pad with `robot.move(1);` The number is how many tiles to move.',
+      'p1-2b': 'A computer follows your lines from top to bottom. `robot.turnRight();` turns Bolt on the spot, then it can move on.',
+      'p1-3b': 'There are two ways, but only one has crystals. Turn left with `robot.turnLeft();`',
+      'p1-4b': 'The distance changes every time, and the post shows how many tiles to go. `let d = robot.read();` reads the number and keeps it in a variable called d. Use d in place of a number.',
+      'p1-5b': 'You can only read the post at the start, but you need its number twice. A variable remembers it for as many uses as you like.',
+      'p1-6b': 'The second stretch is twice the number on the post. You can do maths with variables: `*` multiplies and `+` adds.',
+      'p1-7b': 'The generator needs the numbers from both posts added together. Keep the sum in `total`, then use `robot.charge(total);`',
+      'p1-1h1': 'Count the tiles from Bolt to the pad, leaving out the one it stands on.', 'p1-1h2': 'Change the 1 in the brackets to the number you counted.',
+      'p1-2h1': 'Move to the end of the path before turning.', 'p1-2h2': 'Three lines: move, turn right, move.',
+      'p1-3h1': 'The crystals are on the far right. Go all the way there before turning up.', 'p1-3h2': 'Move 4, turn left, move 3, then turn back towards the pad.',
+      'p1-4h1': 'The first line already keeps the number in d. You only need to move.', 'p1-4h2': 'Put d inside the brackets of robot.move instead of a number.',
+      'p1-5h1': 'Both stretches are the same length as the number on the post.', 'p1-5h2': 'Move d, turn right, then move d again.',
+      'p1-6h1': 'Read the post into d first, move d, then turn left.', 'p1-6h2': 'For the second stretch, put d * 2 inside the brackets.',
+      'p1-7h1': 'At the second post, use total = total + robot.read(); again.', 'p1-7h2': 'Turn right, move 3, read the post, turn left, move 3, then charge.',
+      eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the generator but has not charged it.',
+      eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the generator to charge it.', eCharge: 'The generator needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
+      eName: '{v} is not a known word. Check the spelling and capital letters.', eCommand: 'Bolt has no command {v}. Check the spelling and capital letters.', eConst: 'This value cannot change because it was made with const.', eSyntax: 'This line cannot be read. Check for missing or extra brackets, signs or dots.', eEmpty: 'Bolt has no commands yet.',
+      eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}: ', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n'
+    }
+  });
+  var page = document.getElementById('cs');
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function btn(cls, text, fn) { var b = el('button', 'btn ' + cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function icon(name) { var t = document.createElement('template'); t.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + name + '"/></svg>'; return t.content.firstChild; }
+  function star(on) { var t = document.createElement('template'); t.innerHTML = '<svg class="st' + (on ? ' on' : '') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.1.9-5.2 5 1.3 7.2L12 18l-6.3 3.5L7 14.3l-5.2-5 7.1-.9z"/></svg>'; return t.content.firstChild; }
+  root.OME_PAGE_LIVE_LANG = true;
+
+  /* ── เซฟ: {ด่าน: {stars: บิต, at}} ── */
+  function load(key) { var s = root.TanotData.read(key, null); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
+  function bits(save, id) { return save[id] ? (Number(save[id].stars) || 0) & 7 : 0; }
+  function earn(id, got) {
+    var s = load(SAVE), old = bits(s, id), now = old | got, fresh = C.starCount(now) - C.starCount(old);
+    if (!fresh) return;
+    s[id] = { stars: now, at: Date.now() };
+    localStorage.setItem(SAVE, JSON.stringify(s));
+    root.LearnCore.award('coding', (old & C.PASS ? 0 : XP_PASS) + fresh * XP_STAR);
+  }
+  function draft(id, code) { var d = load(DRAFTS); if (code == null) delete d[id]; else d[id] = code; try { localStorage.setItem(DRAFTS, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: เล่นต่อได้ แค่ไม่จำร่าง */ } }
+  function opened(save, i) { return i === 0 || !!(bits(save, C.LEVELS[i - 1].id) & C.PASS) || !!bits(save, C.LEVELS[i].id); }
+
+  /* ── หน้าฐาน ── */
+  function top(back, title, onBack) {
+    var bar = el('header', 'cs-top'), a = el('a', 'btn ghost'); a.href = back; a.id = 'cs-back';
+    a.append(icon('chevron-left'), onBack ? T('base') : T('games'));
+    var lang = btn('ghost', root.OME_LANG.get() === 'en' ? 'ไทย' : 'EN', function () { root.OME_LANG.set(root.OME_LANG.get() === 'en' ? 'th' : 'en'); $('cs-lang').focus(); });
+    lang.id = 'cs-lang'; lang.setAttribute('aria-label', root.OME_I18N.t('lang.toggle')); lang.setAttribute('data-i18n-skip', '');
+    bar.append(a, el('h1', null, title), lang); return bar;
+  }
+  function home() {
+    var save = load(SAVE), total = 0, next = -1;
+    C.LEVELS.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
+    var box = el('div', 'cs-home'), base = el('div', 'cs-base'), panel = el('div', 'cs-panel');
+    base.innerHTML = A.base(C.LEVELS.map(function (lv) { return !!(bits(save, lv.id) & C.PASS); }));
+    if (next !== 0) {
+      var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: C.LEVELS.length * 3 }));
+    }
+    if (next >= 0) {
+      var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + C.LEVELS[next].id; go.id = 'cs-go';
+    }
+    var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
+    var ul = el('ul', 'cs-levels');
+    C.LEVELS.forEach(function (lv, i) {
+      var b = bits(save, lv.id), can = opened(save, i), li = el('li');
+      var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
+      x.dataset.id = lv.id; x.disabled = !can;
+      x.append(el('span', 'nm', (i + 1) + '. ' + T(lv.id)));
+      if (can) { var st = el('span', 'stars'); [1, 2, 4].forEach(function (k) { st.append(star(b & k)); }); st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(b), all: 3 })); x.append(st); }
+      else { var lk = icon('lock'); lk.setAttribute('aria-hidden', 'false'); lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', T('lockedLv')); x.append(lk); }
+      li.append(x); ul.append(li);
+    });
+    panel.append(ul);
+    var pl = el('ol', 'cs-planets'); pl.setAttribute('aria-label', T('planets'));
+    for (var k = 1; k <= 5; k++) {
+      var p = el('li'), nm = el('span', null, T('planet' + k)); p.append(el('i'), nm);
+      if (k === 1) p.setAttribute('aria-current', 'step'); else { nm.append(el('br'), T('soon')); }
+      pl.append(p);
+    }
+    panel.append(pl); box.append(base, panel);
+    page.replaceChildren(top('games.html', T('name')), box);
+    document.title = T('name') + ' | Tanot';
+  }
+
+  /* ── ในด่าน ── */
+  var S = null; // {lv, code, peek, fails, hints, busy: token ของรอบที่เล่นอยู่, msg, won}
+  function open(lv) {
+    var d = load(DRAFTS)[lv.id];
+    S = { lv: lv, code: typeof d === 'string' ? d : lv.starter, peek: false, fails: 0, hints: 0, busy: null, msg: null };
+    play();
+  }
+  function briefInto(node, text) { text.split('`').forEach(function (s, i) { node.append(i % 2 ? el('code', null, s) : s); }); }
+  function goals(lv, b, res) {
+    var n = C.maps(lv)[0].ore.length;
+    return [[1, T(lv.boss ? 'gBoss' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]].map(function (g) {
+      var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
+    });
+  }
+  function play() {
+    var lv = S.lv, i = C.LEVELS.indexOf(lv), wrap = el('div', 'cs-play'), scene = el('div', 'cs-scene'), side = el('section', 'cs-side'), sc = el('div', 'cs-scroll');
+    scene.id = 'cs-scene';
+    var brief = el('p', 'cs-brief'); briefInto(brief, T(lv.id + 'b'));
+    var gl = el('ul', 'cs-goals'); gl.id = 'cs-goals'; gl.setAttribute('aria-label', T('goals'));
+    var ed = el('div', 'cs-ed'), gut = el('div', 'cs-gut'), ta = el('textarea', 'textarea');
+    gut.id = 'cs-gut'; gut.setAttribute('aria-hidden', 'true'); ed.setAttribute('data-i18n-skip', '');
+    ta.id = 'cs-code'; ta.value = S.code; ta.wrap = 'off'; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'none'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-label', T('editor'));
+    ta.selectionStart = ta.selectionEnd = ta.value.length;
+    ta.addEventListener('input', edited);
+    ta.addEventListener('scroll', function () { gut.scrollTop = ta.scrollTop; });
+    ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!S.busy) run(); } });
+    ed.append(gut, ta);
+    var keys = el('div', 'cs-keys'); keys.setAttribute('role', 'group'); keys.setAttribute('aria-label', T('keys')); keys.setAttribute('data-i18n-skip', '');
+    var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);');
+    K.forEach(function (k) {
+      var b = el('button', 'chip', k.replace('robot.', '').replace(/;$|\s*=\s*$/, '')); b.type = 'button'; b.title = k.trim();
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // ไม่แย่งโฟกัส แป้นพิมพ์มือถือจึงไม่เด้งปิด/เปิด
+      b.addEventListener('click', function () { insert(k); });
+      keys.append(b);
+    });
+    var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
+    var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
+    sc.append(brief, gl, ed, keys, msg, hints);
+    var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
+    rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
+    rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
+    bar.append(xb, hb, rb); side.append(sc, bar); wrap.append(scene, side);
+    page.replaceChildren(top('#', (i + 1) + '. ' + T(lv.id), true), wrap);
+    document.title = T(lv.id) + ' | ' + T('name');
+    draw(C.maps(lv)[0]); gutter(); refresh();
+  }
+  function refresh() { // ส่วนที่เปลี่ยนตามสถานะ
+    var b = bits(load(SAVE), S.lv.id), r = $('cs-run'), h = $('cs-hint'), m = $('cs-msg');
+    $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b));
+    r.replaceChildren(icon(S.busy ? 'square' : 'play'), T(S.busy ? 'stop' : 'run'));
+    h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
+    $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
+    m.textContent = S.msg || ''; m.className = 'cs-msg err';
+  }
+  function gutter() {
+    var n = $('cs-code').value.split('\n').length, g = $('cs-gut');
+    while (g.children.length > n) g.lastChild.remove();
+    while (g.children.length < n) g.append(el('div', null, String(g.children.length + 1)));
+  }
+  function mark(line, cls) {
+    var g = $('cs-gut'); [].forEach.call(g.children, function (d) { d.className = ''; });
+    var d = line && g.children[line - 1]; if (!d) return;
+    d.className = cls;
+    var ta = $('cs-code'), y = (line - 1) * 26; if (y < ta.scrollTop || y > ta.scrollTop + ta.clientHeight - 46) ta.scrollTop = Math.max(0, y - 26);
+  }
+  function edited() {
+    if (S.busy) halt();
+    S.code = $('cs-code').value; mark(0); gutter();
+    if (!S.peek) draft(S.lv.id, S.code);
+  }
+  function insert(k) {
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = /;$|= $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
+    if (whole && v.slice(at, a).trim()) { var end = v.indexOf('\n', b); if (end < 0) end = v.length; a = b = end; k = '\n' + k; } // คำสั่งเต็มบรรทัดลงบรรทัดใหม่เสมอ
+    ta.setRangeText(k, a, b, 'end');
+    var num = k.indexOf('(1)'); if (num >= 0) ta.setSelectionRange(a + num + 1, a + num + 2); // เลือกเลขไว้ พิมพ์ทับได้เลย
+    ta.focus(); edited();
+  }
+  function reset() { halt(); S.peek = false; S.code = S.lv.starter; S.msg = null; draft(S.lv.id, null); play(); $('cs-code').focus(); }
+  async function hint() {
+    if (S.hints < 2) { S.hints++; refresh(); $('cs-hints').lastChild.scrollIntoView({ block: 'nearest' }); return; }
+    var mine = S; if (!await root.tanotConfirm(T('revealAsk'), { okLabel: T('reveal') }) || S !== mine) return;
+    halt(); S.peek = true; S.hints = 3; S.msg = null; draft(S.lv.id, null);
+    $('cs-code').value = S.code = S.lv.solution; gutter(); mark(0); refresh(); $('cs-run').focus();
+  }
+
+  /* ── ฉาก ── */
+  var spin = 0;
+  function draw(m) {
+    $('cs-scene').innerHTML = A.map(m); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face();
+  }
+  function put(id, x, y) { $(id).style.transform = 'translate(' + (x * U + 32) + 'px,' + (y * U + 32) + 'px)'; }
+  function face() { $('cs-turn').style.transform = 'rotate(' + spin * 90 + 'deg)'; }
+  function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  async function show(m, r, token) { // เล่นภาพตาม steps · false = ถูกหยุดกลางทาง
+    draw(m);
+    var ms = r.steps.length > 40 ? 90 : STEP_MS;
+    $('cs-scene').style.setProperty('--step', ms + 'ms');
+    await wait(180);
+    for (var i = 0; i < r.steps.length; i++) {
+      if (S.busy !== token) return false;
+      var s = r.steps[i]; mark(s.line, 'on');
+      if (s.op === 'go') { put('cs-bot', s.x, s.y); await wait(ms); if (S.busy !== token) return false; if (s.ore != null) document.querySelectorAll('#cs-scene .ore')[s.ore].classList.add('got'); }
+      else if (s.op === 'turn') { spin += s.by; face(); await wait(ms); }
+      else if (s.op === 'read') { document.querySelectorAll('#cs-scene .sig')[s.at].textContent = s.v; await wait(ms * 2); }
+      else if (s.op === 'charge') { $('cs-pad').classList.add('done'); await wait(ms); }
+      else if (s.op === 'crash') { put('cs-boom', s.x, s.y); $('cs-boom').classList.add('on'); $('cs-bot').classList.add('hit'); await wait(ms); }
+    }
+    return S.busy === token;
+  }
+
+  /* ── รันโค้ด ── */
+  var worker = null;
+  function runMap(lv, code, i) { // → ผลจาก worker + error {msg, line} | 'loop'
+    return new Promise(function (ok) {
+      var got = null, err = null, w;
+      try { w = worker = new Worker('codespace-worker.js'); } catch (e) { ok(fail('worker')); return; }
+      function fail(e) { return Object.assign(got ? got.result : { steps: [], end: null, home: false, ores: 0 }, { error: e }); }
+      function done(r) { clearTimeout(t); w.terminate(); ok(r); }
+      var t = setTimeout(function () { done(fail('loop')); }, RUN_MS);
+      function both() { if (got && (got.done || err)) done(got.done ? got.result : got.result.end ? got.result : fail(err)); }
+      w.onmessage = function (e) { got = e.data; both(); };
+      w.onerror = function (e) { e.preventDefault(); err = { msg: String(e.message || ''), line: e.lineno || 0, own: /^blob:/.test(e.filename || '') }; if (!got && !err.own && !err.msg) done(fail('worker')); else both(); };
+      w.postMessage({ level: lv.id, map: i, code: code });
+    });
+  }
+  function why(m, r) { // → [ข้อความ, บรรทัด]
+    var e = r.error, k;
+    if (e === 'loop') return [T('eLong'), 0];
+    if (e === 'worker') return [T('eWorker'), 0];
+    if (e) {
+      if ((k = /([^\s:]+) is not defined|find variable: (\S+)/.exec(e.msg))) return [T('eName', { v: k[1] || k[2] }), e.line];
+      if ((k = /(\S+) is not a function/.exec(e.msg))) return [T('eCommand', { v: k[1] }), e.line];
+      if (/constant|readonly|read.only/i.test(e.msg)) return [T('eConst'), e.line];
+      return [/SyntaxError/.test(e.msg) ? T('eSyntax') : e.msg, e.line];
+    }
+    if (r.end) {
+      k = r.end;
+      return [k.why === 'number' ? T('eNumber', { v: k.info }) : k.why === 'charge' ? T('eCharge', k.info) : T({ crash: 'eCrash', long: 'eLong', nobeacon: 'eBeacon', nocharger: 'eCharger' }[k.why]), k.line];
+    }
+    return [T(!r.home ? 'eShort' : 'eUncharged'), 0];
+  }
+  function halt() { if (!S || !S.busy) return; S.busy = null; if (worker) worker.terminate(); mark(0); refresh(); }
+  async function run() {
+    var lv = S.lv, code = $('cs-code').value, ms = C.maps(lv), rs = [], token = S.busy = {}, mine = S;
+    var win = page.querySelector('.cs-win'); if (win) win.remove();
+    S.msg = null; mark(0); refresh();
+    if (document.activeElement === $('cs-code') && root.matchMedia('(pointer: coarse)').matches) $('cs-code').blur(); // ปิดแป้นพิมพ์ให้เห็นฉาก
+    if (!C.countCommands(code)) { S.busy = null; S.msg = T('eEmpty'); refresh(); return; }
+    for (var i = 0; i < ms.length; i++) {
+      rs.push(await runMap(lv, code, i));
+      if (S !== mine || S.busy !== token) return;
+      if (!C.judge(lv, code, rs).pass) break;
+    }
+    var res = C.judge(lv, code, rs), at = res.show;
+    if (!await show(ms[at], rs[at], token) || S !== mine) return;
+    S.busy = null;
+    if (res.pass) {
+      if (S.peek) res.stars = C.PASS;
+      $('cs-pad').classList.add('done'); mark(0);
+      earn(lv.id, res.stars); refresh(); won(res); return;
+    }
+    var w = why(ms[at], rs[at]);
+    S.fails++; S.msg = (w[1] ? T('line', { n: w[1] }) : '') + w[0];
+    if (at) S.msg = T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
+    mark(w[1], 'bad'); refresh(); $('cs-msg').scrollIntoView({ block: 'nearest' });
+  }
+  function won(res) {
+    var lv = S.lv, i = C.LEVELS.indexOf(lv), nx = C.LEVELS[i + 1], box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
+    box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'cs-won');
+    [1, 2, 4].forEach(function (k) { st.append(star(res.stars & k)); });
+    st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(res.stars), all: 3 }));
+    ul.append.apply(ul, goals(lv, res.stars, res));
+    var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : '#'; go.id = 'cs-next';
+    acts.append(btn('', T('again'), function () { box.remove(); draw(C.maps(lv)[0]); $('cs-code').focus(); }), go);
+    var h = el('h2', null, T(lv.boss ? 'winBoss' : 'win')); h.id = 'cs-won';
+    box.append(h, st, ul, acts); $('cs-scene').append(box); go.focus();
+  }
+
+  /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */
+  function route() {
+    halt();
+    var lv = C.level(location.hash.slice(1));
+    if (lv && opened(load(SAVE), C.LEVELS.indexOf(lv))) open(lv); else { S = null; home(); }
+  }
+  root.addEventListener('hashchange', route);
+  root.OME_LANG.onChange(function () { halt(); if (S) { S.msg = null; play(); } else home(); });
+  root.TanotData.onChange(function (keys) { if (keys.indexOf(SAVE) >= 0) { if (S) refresh(); else home(); } });
+  var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = getComputedStyle(document.body).getPropertyValue('--game-night').trim();
+  route();
+})(window);

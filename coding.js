@@ -1569,7 +1569,7 @@ function setUILang(l) { try { localStorage.setItem(UI_LANG_KEY, l); } catch (e) 
 
 var I18N = {
   th: {
-    pageTitle: 'การเขียนโค้ด', crumbResp: 'งานที่รับผิดชอบ', crumbCoding: 'การเขียนโค้ด',
+    pageTitle: 'การเขียนโค้ด', gameBtn: 'เกมเขียนโค้ด', crumbResp: 'งานที่รับผิดชอบ', crumbCoding: 'การเขียนโค้ด',
     conceptLabel: 'คำอธิบาย', runBtn: 'รัน', running: 'กำลังรัน…',
     outputLabel: 'ผลลัพธ์ (console.log)', previewLabel: 'พรีวิว', testsLabel: 'ผลตรวจ',
     noOutput: '(ยังไม่มีผลลัพธ์ — ลองกดรันดู)', timeoutMsg: 'โค้ดรันนานเกินไป (อาจมีลูปไม่รู้จบ) — ระบบหยุดให้แล้ว ลองตรวจสอบเงื่อนไขการวนซ้ำดูอีกครั้ง',
@@ -1598,7 +1598,7 @@ var I18N = {
     pyLoadFailed: 'โหลด Python ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วกดรันใหม่', pyRunning: 'กำลังรัน Python…'
   },
   en: {
-    pageTitle: 'Coding', crumbResp: 'Responsibilities', crumbCoding: 'Coding',
+    pageTitle: 'Coding', gameBtn: 'Coding game', crumbResp: 'Responsibilities', crumbCoding: 'Coding',
     conceptLabel: 'Explanation', runBtn: 'Run', running: 'Running…',
     outputLabel: 'Output (console.log)', previewLabel: 'Preview', testsLabel: 'Test Results',
     noOutput: '(No output yet — try clicking Run)', timeoutMsg: 'Your code took too long to run (possibly an infinite loop) — it was stopped automatically. Check your loop condition.',
