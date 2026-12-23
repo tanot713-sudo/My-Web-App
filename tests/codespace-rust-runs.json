@@ -1,0 +1,236 @@
+[
+ {
+  "id": "r1",
+  "code": "fn main() {\n    println!(\"Engine on\");\n}",
+  "out": {
+   "success": true,
+   "stdout": "Engine on\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r1",
+  "code": "fn main() {\n    \n}",
+  "out": {
+   "success": true,
+   "stdout": "",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r2",
+  "code": "fn fill() -> i32 {\n    let mut fuel = 3;\n    fuel = fuel + 5;\n    fuel\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@8\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r2",
+  "code": "fn fill() -> i32 {\n    let fuel = 3;\n    fuel = fuel + 5;\n    fuel\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0384]: cannot assign twice to immutable variable `fuel`\n --> src/main.rs:3:5\n  |\n2 |     let fuel = 3;\n  |         ---- first assignment to `fuel`\n3 |     fuel = fuel + 5;\n  |     ^^^^^^^^^^^^^^^ cannot assign twice to immutable variable\n  |\nhelp: consider making this binding mutable\n  |\n2 |     let mut fuel = 3;\n  |         +++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0384`.\n"
+  }
+ },
+ {
+  "id": "r3",
+  "code": "fn double(n: i32) -> i32 {\n    n * 2\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@8\n@@0\n@@42\n@@-6\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r3",
+  "code": "fn double(n: i32) -> i32 {\n    \n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0308]: mismatched types\n --> src/main.rs:1:22\n  |\n1 | fn double(n: i32) -> i32 {\n  |    ------            ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n  |\nhelp: consider returning the local binding `n`\n  |\n1 | fn double(n: i32) -> i32 {\n2 ~     n\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+  }
+ },
+ {
+  "id": "r4",
+  "code": "fn speed(heat: i32) -> i32 {\n    if heat > 90 {\n        0\n    } else {\n        5\n    }\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@0\n@@5\n@@5\n@@0\n@@5\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r4",
+  "code": "fn speed(heat: i32) -> i32 {\n    if  {\n        0\n    } else {\n        5\n    }\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error: missing condition for `if` expression\n --> src/main.rs:2:7\n  |\n2 |     if  {\n  |       ^ - if this block is the condition of the `if` expression, then it must be followed by another block\n  |       |\n  |       expected condition here\n\nerror: aborting due to 1 previous error\n\n"
+  }
+ },
+ {
+  "id": "r5",
+  "code": "fn count(n: i32) -> i32 {\n    let mut sum = 0;\n    for i in 1..=n {\n        sum += i;\n    }\n    sum\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@6\n@@1\n@@55\n@@0\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r5",
+  "code": "fn count(n: i32) -> i32 {\n    let mut sum = 0;\n    \n    sum\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@0\n@@0\n@@0\n@@0\n",
+   "stderr": "warning: variable does not need to be mutable\n --> src/main.rs:2:9\n  |\n2 |     let mut sum = 0;\n  |         ----^^^\n  |         |\n  |         help: remove this `mut`\n  |\n  = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: unused variable: `n`\n --> src/main.rs:1:10\n  |\n1 | fn count(n: i32) -> i32 {\n  |          ^ help: if this is intentional, prefix it with an underscore: `_n`\n  |\n  = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 2 warnings emitted\n\n"
+  }
+ },
+ {
+  "id": "r6",
+  "code": "fn pack() -> String {\n    let part = String::from(\"gear\");\n    let spare = part.clone();\n    format!(\"{} {}\", part, spare)\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@gear gear\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r6",
+  "code": "fn pack() -> String {\n    let part = String::from(\"gear\");\n    let spare = part;\n    format!(\"{} {}\", part, spare)\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0382]: borrow of moved value: `part`\n --> src/main.rs:4:22\n  |\n2 |     let part = String::from(\"gear\");\n  |         ---- move occurs because `part` has type `String`, which does not implement the `Copy` trait\n3 |     let spare = part;\n  |                 ---- value moved here\n4 |     format!(\"{} {}\", part, spare)\n  |                      ^^^^ value borrowed here after move\n  |\nhelp: consider cloning the value if the performance cost is acceptable\n  |\n3 |     let spare = part.clone();\n  |                     ++++++++\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0382`.\n"
+  }
+ },
+ {
+  "id": "r7",
+  "code": "fn weigh(part: &String) -> usize {\n    part.len()\n}\nfn twice() -> usize {\n    let part = String::from(\"gear\");\n    weigh(&part) + weigh(&part)\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@8\n@@9\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r7",
+  "code": "fn weigh(part: String) -> usize {\n    part.len()\n}\nfn twice() -> usize {\n    let part = String::from(\"gear\");\n    weigh(&part) + weigh(&part)\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0308]: mismatched types\n --> src/main.rs:6:11\n  |\n6 |     weigh(&part) + weigh(&part)\n  |     ----- ^^^^^ expected `String`, found `&String`\n  |     |\n  |     arguments to this function are incorrect\n  |\nnote: function defined here\n --> src/main.rs:1:4\n  |\n1 | fn weigh(part: String) -> usize {\n  |    ^^^^^ ------------\nhelp: consider removing the borrow\n  |\n6 -     weigh(&part) + weigh(&part)\n6 +     weigh(part) + weigh(&part)\n  |\n\nerror[E0308]: mismatched types\n --> src/main.rs:6:26\n  |\n6 |     weigh(&part) + weigh(&part)\n  |                    ----- ^^^^^ expected `String`, found `&String`\n  |                    |\n  |                    arguments to this function are incorrect\n  |\nnote: function defined here\n --> src/main.rs:1:4\n  |\n1 | fn weigh(part: String) -> usize {\n  |    ^^^^^ ------------\nhelp: consider removing the borrow\n  |\n6 -     weigh(&part) + weigh(&part)\n6 +     weigh(&part) + weigh(part)\n  |\n\nerror[E0308]: mismatched types\n  --> src/main.rs:10:28\n   |\n10 |     println!(\"@@{}\", weigh(&String::from(\"belt pump\")));\n   |                      ----- ^^^^^^^^^^^^^^^^^^^^^^^^^^ expected `String`, found `&String`\n   |                      |\n   |                      arguments to this function are incorrect\n   |\nnote: function defined here\n  --> src/main.rs:1:4\n   |\n 1 | fn weigh(part: String) -> usize {\n   |    ^^^^^ ------------\nhelp: consider removing the borrow\n   |\n10 -     println!(\"@@{}\", weigh(&String::from(\"belt pump\")));\n10 +     println!(\"@@{}\", weigh(String::from(\"belt pump\")));\n   |\n\nerror: aborting due to 3 previous errors\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+  }
+ },
+ {
+  "id": "r8",
+  "code": "enum Light {\n    Red,\n    Green,\n}\nfn start(light: Light) -> bool {\n    match light {\n        Light::Red => false,\n        Light::Green => true,\n    }\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@false\n@@true\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r8",
+  "code": "enum Light {\n    Red,\n    Green,\n}\nfn start(light: Light) -> bool {\n    match light {\n        Light::Red => false,\n        \n    }\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0004]: non-exhaustive patterns: `Light::Green` not covered\n --> src/main.rs:6:11\n  |\n6 |     match light {\n  |           ^^^^^ pattern `Light::Green` not covered\n  |\nnote: `Light` defined here\n --> src/main.rs:1:6\n  |\n1 | enum Light {\n  |      ^^^^^\n2 |     Red,\n3 |     Green,\n  |     ----- not covered\n  = note: the matched value is of type `Light`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern or an explicit pattern as shown\n  |\n7 ~         Light::Red => false,\n8 ~         Light::Green => todo!(),\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`.\n"
+  }
+ },
+ {
+  "id": "r9",
+  "code": "fn next(mut tanks: Vec<i32>) -> i32 {\n    match tanks.pop() {\n        Some(n) => n,\n        None => 0,\n    }\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@7\n@@0\n@@-2\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r9",
+  "code": "fn next(mut tanks: Vec<i32>) -> i32 {\n    match tanks.pop() {\n        \n    }\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0004]: non-exhaustive patterns: `None` and `Some(_)` not covered\n --> src/main.rs:2:11\n  |\n2 |     match tanks.pop() {\n  |           ^^^^^^^^^^^ patterns `None` and `Some(_)` not covered\n  |\nnote: `Option<i32>` defined here\n --> /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/option.rs:597:0\n ::: /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/option.rs:601:4\n  |\n  = note: not covered\n ::: /rustc/2d8144b7880597b6e6d3dfd63a9a9efae3f533d3/library/core/src/option.rs:605:4\n  |\n  = note: not covered\n  = note: the matched value is of type `Option<i32>`\nhelp: ensure that all possible cases are being handled by adding a match arm with a wildcard pattern, a match arm with multiple or-patterns as shown, or multiple match arms\n  |\n2 |     match tanks.pop() {\n3 ~         None | Some(_) => todo!(),\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0004`.\n"
+  }
+ },
+ {
+  "id": "r10",
+  "code": "struct Engine {\n    heat: i32,\n    parts: i32,\n}\nfn ready(e: &Engine) -> bool {\n    e.heat < 90 && e.parts >= 2\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@true\n@@false\n@@false\n@@true\n@@false\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r10",
+  "code": "struct Engine {\n    heat: i32,\n    \n}\nfn ready(e: ) -> bool {\n    \n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error: expected type, found `)`\n --> src/main.rs:5:13\n  |\n5 | fn ready(e: ) -> bool {\n  |             ^ expected type\n\nerror[E0308]: mismatched types\n --> src/main.rs:5:18\n  |\n5 | fn ready(e: ) -> bool {\n  |    -----         ^^^^ expected `bool`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n\nerror[E0560]: struct `Engine` has no field named `parts`\n --> src/main.rs:9:48\n  |\n9 |     println!(\"@@{}\", ready(&Engine { heat: 40, parts: 2 }));\n  |                                                ^^^^^ `Engine` does not have this field\n  |\n  = note: all struct fields are already assigned\n\nerror[E0560]: struct `Engine` has no field named `parts`\n  --> src/main.rs:10:48\n   |\n10 |     println!(\"@@{}\", ready(&Engine { heat: 95, parts: 2 }));\n   |                                                ^^^^^ `Engine` does not have this field\n   |\n   = note: all struct fields are already assigned\n\nerror[E0560]: struct `Engine` has no field named `parts`\n  --> src/main.rs:11:48\n   |\n11 |     println!(\"@@{}\", ready(&Engine { heat: 40, parts: 1 }));\n   |                                                ^^^^^ `Engine` does not have this field\n   |\n   = note: all struct fields are already assigned\n\nerror[E0560]: struct `Engine` has no field named `parts`\n  --> src/main.rs:12:48\n   |\n12 |     println!(\"@@{}\", ready(&Engine { heat: 89, parts: 5 }));\n   |                                                ^^^^^ `Engine` does not have this field\n   |\n   = note: all struct fields are already assigned\n\nerror[E0560]: struct `Engine` has no field named `parts`\n  --> src/main.rs:13:48\n   |\n13 |     println!(\"@@{}\", ready(&Engine { heat: 90, parts: 2 }));\n   |                                                ^^^^^ `Engine` does not have this field\n   |\n   = note: all struct fields are already assigned\n\nerror: aborting due to 7 previous errors\n\nSome errors have detailed explanations: E0308, E0560.\nFor more information about an error, try `rustc --explain E0308`.\n"
+  }
+ },
+ {
+  "id": "r1",
+  "code": "fn main() {\n    println(\"Engine on\");\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0423]: expected function, found macro `println`\n --> src/main.rs:2:5\n  |\n2 |     println(\"Engine on\");\n  |     ^^^^^^^ not a function\n  |\nhelp: use `!` to invoke the macro\n  |\n2 |     println!(\"Engine on\");\n  |            +\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0423`.\n"
+  }
+ },
+ {
+  "id": "r3",
+  "code": "fn double(n: i32) -> i32 {\n    n * 2;\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0308]: mismatched types\n --> src/main.rs:1:22\n  |\n1 | fn double(n: i32) -> i32 {\n  |    ------            ^^^ expected `i32`, found `()`\n  |    |\n  |    implicitly returns `()` as its body has no tail or `return` expression\n2 |     n * 2;\n  |          - help: remove this semicolon to return this value\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+  }
+ },
+ {
+  "id": "r3",
+  "code": "fn double(n: i32) -> i32 {\n    m * 2\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0425]: cannot find value `m` in this scope\n --> src/main.rs:2:5\n  |\n2 |     m * 2\n  |     ^\n  |\nhelp: a local variable with a similar name exists\n  |\n2 -     m * 2\n2 +     n * 2\n  |\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0425`.\n"
+  }
+ },
+ {
+  "id": "r5",
+  "code": "fn count(n: i32) -> i32 {\n    let mut sum = 0;\n    for i in 1..n {\n        sum += i;\n    }\n    sum\n}",
+  "out": {
+   "success": true,
+   "stdout": "@@3\n@@0\n@@45\n@@0\n",
+   "stderr": ""
+  }
+ },
+ {
+  "id": "r8",
+  "code": "enum Light {\n    Red,\n    Green,\n}\nfn start(light: Light) -> bool {\n    match light {\n        Light::Red => false,\n        Light::Green => 1,\n    }\n}",
+  "out": {
+   "success": false,
+   "stdout": "",
+   "stderr": "error[E0308]: `match` arms have incompatible types\n --> src/main.rs:8:25\n  |\n6 | /     match light {\n7 | |         Light::Red => false,\n  | |                       ----- this is found to be of type `bool`\n8 | |         Light::Green => 1,\n  | |                         ^ expected `bool`, found integer\n9 | |     }\n  | |_____- `match` arms have incompatible types\n\nerror: aborting due to 1 previous error\n\nFor more information about this error, try `rustc --explain E0308`.\n"
+  }
+ },
+ {
+  "id": "r9",
+  "code": "fn next(mut tanks: Vec<i32>) -> i32 {\n    tanks[0]\n}",
+  "out": {
+   "success": false,
+   "stdout": "@@5\n",
+   "stderr": "warning: variable does not need to be mutable\n --> src/main.rs:1:9\n  |\n1 | fn next(mut tanks: Vec<i32>) -> i32 {\n  |         ----^^^^^\n  |         |\n  |         help: remove this `mut`\n  |\n  = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default\n\nwarning: 1 warning emitted\n\n\nthread 'main' (22691) panicked at src/main.rs:2:10:\nindex out of bounds: the len is 0 but the index is 0\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n"
+  }
+ }
+]

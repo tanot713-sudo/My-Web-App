@@ -260,6 +260,113 @@ test('Node: จอบอกว่าต้องตอบอะไร · บอ�
   await page.evaluate(() => { location.hash = 'n4'; }); await run(page, 'while (true) {}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 15000 }); await run(page, N.level('n4').solution); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 15000 });
 });
 
+/* ── ชุด Git (codespace-git.js): Git จำลอง ── */
+const G = require('../codespace-git.js'), gitDone = (n) => Object.fromEntries(G.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Git: ข้อความครบสองภาษา · Git จำลองให้ผลเหมือน Git จริง', async ({}, info) => {
+  for (const l of G.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(G.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+  expect(Object.keys(G.TEXT.en)).toEqual(Object.keys(G.TEXT.th));
+  const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), home = info.outputPath('git'); fs.mkdirSync(home, { recursive: true });
+  const env = { PATH: process.env.PATH, HOME: home, GIT_CONFIG_NOSYSTEM: '1', GIT_EDITOR: 'true', GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.com', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.com' }; fs.writeFileSync(path.join(home, '.gitconfig'), '[init]\n\tdefaultBranch = main\n');
+  const more = [['g4', 'git add .\ngit commit -m x'], ['g9', 'git reset --hard HEAD~1'], ['g10', 'git merge test'], ['g10', 'git merge test\ngit switch test'], ['g10', 'git merge test\ngit merge --abort'], ['g10', 'git merge test\ngit commit -m x'], ['g7', 'git switch main'], ['g7', 'git commit -am z\ngit switch main\ngit merge test'], ['g8', 'echo "mine" > shield.txt\ngit merge test'], ['g8', 'echo "mine" > shield.txt\ngit switch test'],
+    ['g5', 'git add map.txt\ngit restore map.txt'], ['g5', 'git add map.txt\ngit restore --staged map.txt'], ['g3', 'git switch -c new'], ['g5', 'rm map.txt\ngit add .\ngit commit -m gone'], ['g6', 'git reset HEAD~1'], ['g6', 'git switch -c main'], ['g8', 'echo "hi" > note.txt\ngit add .\ngit commit -m n\ngit merge test'], ['g10', 'git merge test\necho "Home" > course.txt\ngit commit -am done']];
+  for (const [i, [id, code]] of G.LEVELS.map((l) => [l.id, l.solution]).concat(more).entries()) {
+    const l = G.level(id), cwd = path.join(home, 'r' + i), git = (...a) => spawnSync('git', a, { cwd, env, encoding: 'utf8' }).stdout.trim(), sh = (c) => spawnSync('bash', ['-c', c], { cwd, env, encoding: 'utf8' }); fs.mkdirSync(cwd); sh(l.setup);
+    let err = false; for (const c of code.split('\n')) { const r = sh(c); if (r.status && !/CONFLICT/.test(r.stdout)) { err = true; break; } }
+    const rows = (s) => s.split('\n').filter(Boolean), mark = (s) => s.trim().replace(/>>>>>>> .*/, '>'), real = { err, head: git('symbolic-ref', '--short', 'HEAD'), files: {}, b: {} }, x = G.run(code, G.run(l.setup).repo), r = x.repo, sim = { err: !!x.error, head: r.head, files: {}, b: {} };
+    for (const f of fs.readdirSync(cwd).filter((n) => n !== '.git')) real.files[f] = mark(fs.readFileSync(path.join(cwd, f), 'utf8')); for (const f of Object.keys(r.files)) sim.files[f] = mark(r.files[f]);
+    for (const b of rows(git('for-each-ref', '--format=%(refname:short)', 'refs/heads'))) real.b[b] = [Object.fromEntries(rows(git('ls-tree', '--name-only', b)).map((f) => [f, git('show', b + ':' + f)])), git('rev-list', '--parents', '-n1', b).split(' ').length - 1];
+    for (const b of Object.keys(r.branches)) if (r.branches[b]) sim.b[b] = [r.commits[r.branches[b]].tree, r.commits[r.branches[b]].parents.length];
+    expect(sim, id + ': ' + code).toEqual(real);
+  }
+});
+
+test('Git เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · ประตูเวลาที่ฐาน', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'g1', gitDone(9)), win = page.locator('.cs-win .st.on');
+  for (const l of G.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.sq-view table')).toBeVisible();
+    for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Git');
+  expect(errors).toEqual([]);
+});
+
+test('Git: บอกจุดผิดพร้อมบรรทัด · ไฟล์ชนกันเห็นข้างใน · ล้างประวัติแทน revert ไม่ได้ดาวที่ 2', async ({ page }) => {
+  await open(page, 'g10', gitDone(9)); const msg = page.locator('#cs-msg');
+  await run(page, 'git merge test'); await expect(msg).toContainText('course.txt ชนกัน'); await expect(page.locator('.sq-view .bad')).toContainText('<<<<<<< HEAD');
+  for (const [src, has, at] of [['git merge tset', 'tset', 1], ['git merge test\ngit comit -m "a"', 'git comit', 2], ['echo "Home > course.txt', 'คำพูด', 1]]) { await run(page, src); await expect(msg).toContainText(has); await expect(msg).toContainText('บรรทัด ' + at); }
+  await page.evaluate(() => { location.hash = 'g4'; }); await run(page, 'git add .\ngit commit -m "all"'); await expect(msg).toContainText('key.txt');
+  await page.evaluate(() => { location.hash = 'g9'; }); await run(page, 'git reset --hard HEAD~1'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+/* ── ชุด TypeScript (codespace-ts.js): ตัวตรวจจริงใน vendor/typescript ── */
+const X = require('../codespace-ts.js'), tsDone = (n) => Object.fromEntries(X.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('TypeScript: ข้อความครบสองภาษา · เฉลยตรวจของถูกครบสองชุด · โค้ดตั้งต้นและ any ไม่ผ่าน', async () => {
+  const ts = require('../vendor/typescript/typescript.min.js'), lib = require('fs').readFileSync(require('path').join(__dirname, '../vendor/typescript/lib.d.ts'), 'utf8');
+  const go = (l, code) => { const all = l.crates.concat(l.more), r = X.inspect(ts, lib, l, code, all); return r.error || X.compare(all, r); };
+  expect(Object.keys(X.TEXT.en)).toEqual(Object.keys(X.TEXT.th));
+  for (const l of X.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(X.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(go(l, l.solution), l.id).toBeNull(); expect(go(l, l.starter), l.id).not.toBeNull(); expect(go(l, l.solution.replace(/: (number|string|Crate)\b|: 'red' \| 'green'/, ': any')), l.id + ' any').not.toBeNull(); }
+});
+
+test('TypeScript เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · กล่องที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 't1', tsDone(9)), win = page.locator('.cs-win .st.on');
+  for (const l of X.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
+    if (!['t2', 't10'].includes(l.id)) for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
+    await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
+  }
+  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('TypeScript');
+  expect(errors).toEqual([]);
+});
+
+test('TypeScript: บอกจุดผิดพร้อมบรรทัด · ของหลุดด่านขึ้นแดง · วนไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(90000); await open(page, 't3', tsDone(9)); const msg = page.locator('#cs-msg'), T3 = X.level('t3').solution;
+  for (const [src, has, at] of [[X.level('t3').starter, 'kg', 1], [T3.replace('number', 'nubmer'), 'nubmer', 1], [T3.replace('}', ''), 'ปีกกา', 0], [T3.replace('number', 'any'), "load('5')", 0]]) { await run(page, src); await expect(msg).toContainText(has, { timeout: 30000 }); if (at) await expect(msg).toContainText('บรรทัด ' + at); }
+  await expect(page.locator('.sq-view .bad')).toContainText("load('5')");
+  await run(page, 'function load(kg: number) {\n  while (true) {}\n  return kg;\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await run(page, T3); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
+});
+
+/* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
+const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
+async function playground(page, seen = []) { await page.route('https://play.rust-lang.org/execute', (r) => { const src = r.request().postDataJSON().code, hit = RUNS.find((x) => R.build(R.level(x.id), x.code) === src); seen.push(src); return hit ? r.fulfill({ json: hit.out, headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 429, body: '', headers: { 'access-control-allow-origin': '*' } }); }); return seen; }
+
+test('Rust: ข้อความครบสองภาษา · ผลจาก rustc จริง เฉลยถูกครบสองชุด โค้ดตั้งต้นไม่ผ่าน', async () => {
+  expect(Object.keys(R.TEXT.en)).toEqual(Object.keys(R.TEXT.th));
+  for (const l of R.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(R.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    const go = (code) => { const hit = RUNS.find((x) => x.id === l.id && x.code === code); expect(hit, l.id + ': รัน node tests/codespace-rust-record.js ใหม่').toBeTruthy(); const r = R.read(l, code, hit.out); return r.error || R.compare(l.calls.concat(l.more), r.got); };
+    expect(go(l.solution), l.id).toBeNull(); const bad = go(l.starter); expect(bad, l.id).not.toBeNull(); expect(R.TEXT.th['w' + bad.why]).toBeTruthy();
+  }
+});
+
+test('Rust เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · เตาที่ฐาน', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'r1', rsDone(9)), win = page.locator('.cs-win .st.on'), seen = await playground(page);
+  for (const l of R.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
+    if (l.id !== 'r10') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
+    await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  expect(seen).toHaveLength(10); await page.click('#cs-next'); await expect(page.locator('.cs-base .rg')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Rust');
+  expect(errors).toEqual([]);
+});
+
+test('Rust: แปล error พร้อมบรรทัด · โค้ดเดิมไม่ยิงซ้ำ · บริการไม่ว่างหรือไม่มีเน็ตบอกตรงๆ', async ({ page }) => {
+  await open(page, 'r2', rsDone(9)); const seen = await playground(page), msg = page.locator('#cs-msg'), go = async (id, code) => { await page.evaluate((x) => { location.hash = x; }, id); await expect(page.locator('#cs-back')).toBeVisible(); await run(page, code); };
+  for (const [id, code, has, at] of [['r2', R.level('r2').starter, 'let mut', 3], ['r6', R.level('r6').starter, 'part ถูกยก', 4], ['r7', R.level('r7').starter, 'ให้ยืม', 6], ['r8', R.level('r8').starter, 'Light::Green', 6], ['r1', rsWrong('r1'), 'println ต้องมี !', 2], ['r3', rsWrong('r3'), 'มี ; ไหม', 1], ['r5', rsWrong('r5'), 'count(3) ต้องได้ 6 ตอนนี้ได้ 3', 0], ['r9', rsWrong('r9'), 'หยุดกะทันหัน', 2]]) { await go(id, code); await expect(msg, id).toContainText(has, { timeout: 15000 }); if (at) await expect(msg).toContainText('บรรทัด ' + at); }
+  const n = seen.length; await page.click('#cs-run'); await expect(msg).toContainText('หยุดกะทันหัน'); expect(seen).toHaveLength(n);
+  await run(page, 'fn next() {}'); await expect(msg).toContainText('ไม่ว่าง'); await page.unroute('https://play.rust-lang.org/execute'); await page.route('https://play.rust-lang.org/execute', (r) => r.abort()); await run(page, 'fn next2() {}'); await expect(msg).toContainText('ต้องต่อเน็ต');
+});
+
+test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
+  await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
+  await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();
+  await run(page, 'git merge test'); await expect(page.locator('#cs-msg')).toContainText('ชนกัน'); await expect(wrap).not.toHaveClass(/idle/); await expect(page.locator('#cs-play img')).toHaveCount(1); await expect(page.locator('#cs-face')).toHaveAttribute('src', /sad/);
+  await page.evaluate(() => { location.hash = 'g9'; }); await expect(goals.locator('li')).toHaveCount(2); await page.evaluate(() => { location.hash = 'g8'; }); await expect(goals).toBeHidden();
+  await page.click('#cs-back'); await expect(page.locator('.cs-base .gl')).toHaveCount(9); await expect(page.locator('.cs-base .fl')).toHaveCount(0);
+});
+
 test('ดาว 2–5 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
   const errors = await open3d(page, 'p2-1', upTo(10)); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const sky = () => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.S.background.image.getContext('2d').getImageData(0, 200, 1, 1).data.join()), ice = await sky();

@@ -401,8 +401,31 @@ export function create() {
     });
     base.fleet.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.fleet = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); carry(false);
+  function gate(n) { // ชุด Git: ประตูเวลาหลังฐาน ด่านละหนึ่งดวง ครบ 10 = ประตูเปิด
+    if (!base.arch) {
+      const q = base.arch = new T.Group(); q.position.set(-.3, .1, -3); base.g.add(q); mesh(q, new T.TorusGeometry(2.9, .2, 18, 64, Math.PI), M.white, 0, 0, 0);
+      base.bulbs = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (1 - (i + .5) / 10); return mesh(q, new T.SphereGeometry(.15, 20, 14), M.navy, Math.cos(a) * 2.9, Math.sin(a) * 2.9, .16); });
+      base.warp = new T.Mesh(new T.CircleGeometry(2.72, 48, 0, Math.PI), flat(CYAN, { transparent: true, opacity: .4, side: T.DoubleSide, depthWrite: false })); q.add(base.warp);
+    }
+    base.arch.visible = n > 0; base.warp.visible = n >= 10; base.bulbs.forEach((l, i) => { l.material = i < n ? M.gold : M.navy; }); canvas.dataset.gate = n;
+  }
+  function pile(n) { // ชุด TypeScript: ด่านละหนึ่งกล่องที่ตรวจแล้ว เรียงเป็นพีระมิด 4-3-2-1
+    if (!base.pile) {
+      const q = new T.Group(); q.position.set(1.1, 0, 3); q.rotation.y = -.12; base.g.add(q); base.pile = [];
+      for (let r = 0, i = 0; r < 4; r++) for (let c = 0; c < 4 - r; c++, i++) { const b = new T.Group(); b.position.set(c * .62 + r * .31, .02 + r * .54, 0); q.add(b); mesh(b, slab(.56, .5, .56, .07, .03), [M.gold, M.white, M.leaf][i % 3], 0, 0, 0); mesh(b, new T.BoxGeometry(.12, .52, .58), M.navy, 0, .25, 0); base.pile.push(b); }
+    }
+    base.pile.forEach((b, i) => { b.visible = i < n; }); canvas.dataset.pile = n;
+  }
+  function furnace(n) { // ชุด Rust: เตาเครื่องยนต์ ด่านละหนึ่งวง ครบ 10 = ติดเครื่อง
+    if (!base.rings) {
+      const q = new T.Group(); q.position.set(2.2, 0, 2.9); base.g.add(q);
+      base.rings = Array.from({ length: 10 }, (_, i) => { const w = .78 - i * .035, g = mesh(q, new T.CylinderGeometry(w - .03, w, .2, 40), [M.navy, M.gold, M.white][i % 3], 0, .12 + i * .215, 0); return g; });
+      base.spark = new T.Group(); base.spark.position.y = 2.5; q.add(base.spark); mesh(base.spark, new T.SphereGeometry(.3, 28, 20), mat(CYAN, { emissive: CYAN, emissiveIntensity: .9, roughness: .3 }), 0, 0, 0); mesh(base.spark, new T.TorusGeometry(.46, .05, 12, 40), M.gold, 0, 0, 0).rotation.x = HALF;
+    }
+    base.rings.forEach((g, i) => { g.visible = i < n; }); base.spark.visible = n >= 10; canvas.dataset.rings = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
