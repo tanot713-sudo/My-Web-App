@@ -74,15 +74,23 @@ def swept(rnd, n, goal, m=26):
         under = rnd.random(n) < 0.5
         mid, mid_lock = np.where(under, 0, mid), np.where(under, 1, mid_lock)
     u = np.linspace(0, 1, m)[None]
-    d = d + side[:, None] * ((B.mf(0.085, 0.05) * shift[:, None] + B.mf(0.42, 0.4) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.005, 0.008)))[..., None]
-    lift = 0.0004 + (0.0016 + B.mf(0.0065, 0.0075) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.4) * rnd.uniform(B.mf(0.82, 0.25), 1, (n, 1))
+    d = d + side[:, None] * ((B.mf(0.055, 0.05) * shift[:, None] + B.mf(0.26, 0.4) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.005, 0.008)))[..., None]
+    if B.SEX == "m":  # แต่ละช่อโค้งเป็นตัว S ไม่เท่ากัน
+        curl = np.random.default_rng(12).normal(0, 0.036, 200)[(lock.astype(int) + 100) % 200]
+        d = d + side[:, None] * (curl[:, None] * np.sin(2 * np.pi * u))[..., None]
+    lift = 0.0004 + (0.0016 + B.mf(0.0045, 0.0075) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.4) * rnd.uniform(B.mf(0.82, 0.25), 1, (n, 1))
     if B.SEX == "m":  # ช่อผมนูนมน กลางช่อสูงกว่าขอบ
-        lift = lift + 0.0032 * np.clip(1 - (2 * many * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
+        lift = lift + 0.0024 * np.clip(1 - (2 * many * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
     lift = lift * np.where(under, 0.45, 1)[:, None]
     own = np.random.default_rng(11)  # ตัวสุ่มแยก ลำดับสุ่มของทรงผมส่วนอื่นจึงไม่ขยับ
     glow = own.uniform(0, 1, 200)[(lock.astype(int) + 100) % 200][:, None]  # แต่ละช่อรับแสงไม่เท่ากัน
     at = u - 0.13 * shift[:, None] - 0.075 * np.where(lock % 2, 1, -1)[:, None] + own.normal(0, 0.022, (n, 1))  # ขอบแสงเป็นเส้นไม่เท่ากัน
-    shine = 0.17 + 2.1 * (0.12 + 0.88 * glow**1.3) * np.exp(-(((at - 0.44) / 0.07) ** 2)) + 0.28 * (1 - glow) * np.exp(-(((at - 0.2) / 0.06) ** 2)) + 1.3 * glow * np.exp(-(((at - 0.78) / 0.08) ** 2))
+    shine = (
+        0.17
+        + 2.3 * (0.12 + 0.88 * glow**1.3) * np.exp(-(((at - 0.44) / 0.07) ** 2))
+        + (0.35 + 0.5 * (1 - glow)) * np.exp(-(((at - 0.2) / 0.065) ** 2))
+        + 0.9 * glow * np.exp(-(((at - 0.78) / 0.08) ** 2))
+    )
     return over_ear(on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))), shine
 
 
@@ -242,15 +250,15 @@ def strands():
     """ทุกเส้นของทรงผม → รายการ (แนวเส้น, รัศมีโคน)"""
     rnd = np.random.default_rng(7)
     _, _, _, level = B.knot()
-    cap, shine = swept(rnd, B.mf(18000, 9000), tuple(B.knot_world(np.array((0.0, 0.0, level - 0.004)))))
-    out = [(cap, B.mf(0.00026, RADIUS)), (flyaway(rnd, cap, B.mf(0.008, 0.02), 0.006), 0.0002), (bun(rnd, 3200), RADIUS)]
+    cap, shine = swept(rnd, B.mf(24000, 9000), tuple(B.knot_world(np.array((0.0, 0.0, level - 0.004)))))
+    out = [(cap, B.mf(0.00021, RADIUS)), (flyaway(rnd, cap, B.mf(0.008, 0.02), 0.006), 0.0002), (bun(rnd, 3200), RADIUS)]
     if B.SEX == "m":
-        for s, wide, low, n in ((1, 0.86, 0.034, 200), (-1, 0.96, 0.024, 210), (1, 0.8, 0.046, 12), (-1, 0.88, 0.04, 12)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
+        for s, wide, low, n in ((1, 0.86, 0.034, 420), (-1, 0.96, 0.024, 440), (1, 0.8, 0.046, 12), (-1, 0.88, 0.04, 12)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
             pts = [
                 B.on_head(s * a * wide, z, off)
                 for a, z, off in ((0.3, 0.07, 0.003), (0.35, 0.0815, 0.0095), (0.46, 0.0885, 0.0165), (0.59, 0.0855, 0.0205), (0.7, 0.072, 0.0205), (0.765, 0.05, 0.0155), (0.785, low - 0.004, 0.01))
             ]
-            out.append((bundle(rnd, pts, n, 0.0066 if n > 20 else 0.0016, m=26, tip=0.12), 0.0003))
+            out.append((bundle(rnd, pts, n, 0.0066 if n > 20 else 0.0016, m=26, tip=0.12), 0.00021 if n > 20 else 0.0003))
         for s in (1, -1):  # จอนและลูกผมขมับ
             for q, r in ((temple(rnd), 0.00027), (temple(rnd, 900, ahead=0.005), 0.00013), (sideburn(rnd), 0.00022)):
                 out.append((q * np.array((s, 1, 1)), r))

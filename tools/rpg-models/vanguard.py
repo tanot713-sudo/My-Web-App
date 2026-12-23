@@ -760,14 +760,14 @@ def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
     S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
-    S.material("face", (tone, B.mf(0.42, 0.56), 0.0), tint=True, sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=B.mf(0.42, 0.4), crease=B.mf(0.2, 0))
+    S.material("face", (tone, B.mf(0.42, 0.56), 0.0), tint=True, sss=B.mf(0.07, 0.18), grain=B.mf(0.15, 0.02), grain_scale=B.mf(1500, 260), dirt=0.12, gloss=B.mf(0.42, 0.4), crease=B.mf(0.3, 0))
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.12))
     S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.38, 0.45), 0.0), gloss=B.mf(0.3, 0.5))
     if B.SEX == "m":  # สีผมต่างกันนิดๆ ทีละเส้น จึงเห็นเป็นเส้น ไม่เป็นแผ่นดำ
         S.material("brow_hair", ("#1b120d", 0.75, 0.0), gloss=0.08)
         S.material("lip", (tone, 0.42, 0.0), (tone, 0.34, 0.0), tint=True, sss=0.09, grain=0.16, grain_scale=1700, dirt=0.12, gloss=0.42, crease=0.2)  # เงาเฉพาะเนื้อปาก (mask) ขอบแผ่นจึงกลืนกับหน้า
-        S.material("torso_skin", (tone, 0.46, 0.0), tint=True, sss=0.09, grain=0.14, grain_scale=1700, dirt=0.08, gloss=0.46, crease=0.2)
-        for name, dark, light in (("strand", "#47464a", "#917f63"), ("brow_hair", "#070708", "#575049")):
+        S.material("torso_skin", (tone, 0.45, 0.0), tint=True, sss=0.07, grain=0.16, grain_scale=1400, dirt=0.08, gloss=0.46, crease=0.35)
+        for name, dark, light in (("strand", "#3e434e", "#88806c"), ("brow_hair", "#070708", "#575049")):
             nt = S.MATS[name].node_tree
             geo, ramp = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeValToRGB")
             ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = S.rgb(dark), S.rgb(light)
@@ -863,7 +863,7 @@ def build(coarse, only):
         "headband",
         B.headband,
         *high((-0.12, -0.13, 1.52), (0.12, 0.24, 1.78)),
-        B.mf(0.0006, 0.0009) * f,
+        B.mf(0.00042, 0.0009) * f,
         "band",
         headband_weights,
         mask=B.headband_mask,
