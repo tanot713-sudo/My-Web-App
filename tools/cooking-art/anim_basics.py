@@ -234,8 +234,8 @@ def spoons3():   # 3 ช้อนชา = 1 ช้อนโต๊ะ
     def step(t):
         lv=0
         for i,(e,l_,st) in enumerate(sm):
-            a=.04+i*.26; u=ease((t-a)/.09); g=ease((t-a-.09)/.07); o=ease((t-a-.2)/.08); e.location=(-.4+4.8*(1-u)+4.8*o,-.6,2.5+.35*(i==9)); e.location=e.location if 0<u and o<1 else AWAY; e.rotation_euler=(0,-math.radians(48)*g*(1-o),.12); dr=ease((t-a-.12)/.09); lv+=dr; k=1-dr; l_.scale=(.5*k+.001,.37*k+.001,1)
-            f=cl((t-a-.12)/.03); h=cl((t-a-.2)/.03); top=2.35-1.7*h; bot=2.35-1.7*f; st.location=(-1.1,-.65,top) if f>0 and h<1 else AWAY; st.scale=(1,1,max(.01,top-bot))
+            a=.04+i*.26; u=ease((t-a)/.09); g=ease((t-a-.09)/.07); o=ease((t-a-.215)/.075); e.location=(-.4+4.8*(1-u)+4.8*o,-.6,2.5+.35*(i==9)); e.location=e.location if 0<u and o<1 else AWAY; e.rotation_euler=(0,-math.radians(48)*g*(1-o),.12); dr=ease((t-a-.14)/.09); lv+=dr; k=1-dr; l_.scale=(.5*k+.001,.37*k+.001,1)
+            f=cl((t-a-.125)/.03); h=cl((t-a-.19)/.02); p=T(*e.location)@e.rotation_euler.to_matrix().to_4x4()@Vector((-.76,0,.03)); zb=.38+.3*lv/3; top=lerp(p.z,zb,h); bot=lerp(p.z,zb,f); st.location=(p.x,p.y,top) if f>0 and h<1 else AWAY   # ไหลจากปลายช้อนจริง; st.scale=(1,1,max(.01,top-bot))
         q=(lv/3)**.5; lq.location=(-.9,-.6,.36+.3*lv/3); lq.scale=(1.38*q+.001,1.02*q+.001,1); lq.rotation_euler=(0,0,.12)
     return step
 @scene(64)
