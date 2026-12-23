@@ -274,7 +274,7 @@
   /* ── หน้าฐาน ── */
   function top(title) {
     var bar = el('header', 'cs-top'), a = el('a', 'btn ghost'); a.href = homeOf(S.lv); a.id = 'cs-back';
-    a.append(icon('chevron-left'), T('base'));
+    a.append(icon('chevron-left'), el('span', null, T('base'))); a.setAttribute('aria-label', T('base'));
     var lang = btn('ghost', root.OME_LANG.get() === 'en' ? 'ไทย' : 'EN', function () { root.OME_LANG.set(root.OME_LANG.get() === 'en' ? 'th' : 'en'); $('cs-lang').focus(); });
     lang.id = 'cs-lang'; lang.setAttribute('aria-label', root.OME_I18N.t('lang.toggle')); lang.setAttribute('data-i18n-skip', '');
     bar.append(a, el('h1', null, title), sound(), lang); return bar;
@@ -331,7 +331,10 @@
     });
     panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box); var on = tabs.querySelector('[aria-pressed="true"]'); tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; // ภาษาเยอะกว่าจอ: เลื่อนให้เห็นแท็บที่เลือก
-    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0, lit ? C.planet(3).filter(ok).length : 0, lit ? C.planet(4).filter(ok).length : 0, lit ? C.planet(5).filter(ok).length : 0, lit ? P.LEVELS.filter(ok).length : 0, lit ? Q.LEVELS.filter(ok).length : 0, lit ? N.LEVELS.filter(ok).length : 0, lit ? G.LEVELS.filter(ok).length : 0); });
+    mount(base, function () { // ฐานโชว์รางวัลของชุดที่เปิดอยู่เท่านั้น ไม่กองรวมทุกภาษา
+      var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }, js = function (n) { return tab === 'js' ? C.planet(n).filter(ok).length : 0; }, of = function (k) { return tab === k ? SETS[k].filter(ok).length : 0; };
+      stage.base((lit ? C.planet(1) : list).map(ok), js(2), js(3), js(4), js(5), of('py'), of('sql'), of('node'), of('git'));
+    });
     document.title = T('name') + ' | Tanot';
   }
 
@@ -357,7 +360,7 @@
   }
   function play() {
     shut(); var lv = S.lv, i = setOf(lv).indexOf(lv), wrap = el('div', 'cs-play'), scene = el('div', 'cs-scene'), side = el('section', 'cs-side'), sc = el('div', 'cs-scroll');
-    scene.id = 'cs-scene';
+    scene.id = 'cs-scene'; wrap.id = 'cs-play';
     var brief = el('p', 'cs-brief'); briefInto(brief, T(lv.id + 'b'));
     var gl = el('ul', 'cs-goals'); gl.id = 'cs-goals'; gl.setAttribute('aria-label', T('goals'));
     var ed = el('div', 'cs-ed'), gut = el('div', 'cs-gut'), ta = el('textarea', 'textarea');
@@ -384,15 +387,15 @@
     }
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
-    var err = talk('bad', msg), tip = el('div', 'g-tip'); err.id = 'cs-err'; tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
-    sc.append(talk('', brief), gl, ed, keys); side.append(sc, err, tip);
+    var err = el('div', 'g-talk bad'), eb = el('div', 'g-bub'), who = talk('', brief), face = who.firstChild, tip = el('div', 'g-tip'); eb.append(msg); err.append(eb); err.id = 'cs-err'; face.id = 'cs-face'; face.draggable = false; face.addEventListener('click', say); tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
+    sc.append(who, gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
     rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
     bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
     screen(true); page.replaceChildren(top(no(lv) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
-    if (lv.web) { pending = null; S.web = (data(lv) ? data(lv).api : W).stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet && lv.variants) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
+    if (lv.web) { pending = null; S.web = (data(lv) ? data(lv).api : W).stage(scene, lv); S.web.onTap = say; if (data(lv)) S.web.onMood = function (m) { face.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; face.className = m; }; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet && lv.variants) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
     gutter(); refresh();
   }
   function picker(lv) { // ดูแผนที่อื่นของด่านก่อนเขียนได้ เพราะโค้ดเดียวต้องผ่านทุกแผนที่
@@ -403,7 +406,8 @@
   function picked(m) { var s = JSON.stringify(m), i = C.maps(S.lv).findIndex(function (x) { return JSON.stringify(x) === s; }); page.querySelectorAll('.cs-maps button').forEach(function (b, k) { b.setAttribute('aria-pressed', String(k === i)); }); }
   function refresh() { // ส่วนที่เปลี่ยนตามสถานะ
     var b = bits(load(SAVE), S.lv.id), r = $('cs-run'), h = $('cs-hint'), m = $('cs-msg');
-    $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b));
+    $('cs-goals').hidden = !(b & C.PASS) || (b & 7) === 7; $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b).filter(function (g, i) { return !(b & [1, 2, 4][i]); })); // เล่นครั้งแรกโฟกัสโจทย์อย่างเดียว ผ่านแล้วค่อยบอกดาวที่ยังขาด
+    $('cs-play').classList.toggle('idle', S.code === S.lv.starter && !S.busy);
     r.replaceChildren(icon(S.busy ? 'square' : 'play'), S.busy && S.lv.py && !pyOn ? T('loadPy', { n: pyPct }) : T(S.busy ? 'stop' : S.lv.web && !data(S.lv) ? 'check' : 'run'));
     h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
     $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
@@ -423,7 +427,7 @@
   }
   function edited() {
     if (S.busy) halt();
-    S.code = $('cs-code').value; mark(0); gutter(); if (S.web) S.web.show(S.code);
+    S.code = $('cs-code').value; $('cs-play').classList.toggle('idle', S.code === S.lv.starter); mark(0); gutter(); if (S.web) S.web.show(S.code);
     if (!S.peek) draft(S.lv.id, S.code);
   }
   function insert(k) {

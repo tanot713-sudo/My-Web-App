@@ -1,4 +1,4 @@
-/* codespace-screen.js — จอในยานของด่านที่ตอบด้วยข้อมูล (SQL, Node.js, Git): แท็บหน้าต่างๆ + ผลล่าสุด + Bolt · กฎ: docs/rules/codespace.md
+/* codespace-screen.js — จอในยานของด่านที่ตอบด้วยข้อมูล (SQL, Node.js, Git): แท็บหน้าต่างๆ + ผลล่าสุด · กฎ: docs/rules/codespace.md
    CodeSpaceScreen(ฉาก, {pages: [ชื่อแท็บ], label?(ชื่อ) → ข้อความบนแท็บ, page(ชื่อ) → {cols, rows, marks?} | {text} | {node}, check(โค้ด) → ผลแบบ W.stage + show, out/outKey/noneKey: ข้อความ, gift: SVG ตอนจบชุด, ready?}) */
 (function (root) {
   'use strict';
@@ -10,12 +10,11 @@
     var doc = root.document, code = '', dead = false, api, now = kit.pages[0], res = null;
     var T = function (k) { return kit.out[root.OME_LANG && root.OME_LANG.get() === 'en' ? 'en' : 'th'][k]; };
     function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-    var sky = doc.createElement('template'), box = el('div', 'sq-box'), tabs = el('div', 'sq-tabs'), view = el('div', 'sq-view'), bolt = el('img');
+    var sky = doc.createElement('template'), box = el('div', 'sq-box'), tabs = el('div', 'sq-tabs'), view = el('div', 'sq-view');
     sky.innerHTML = ROOM; box.setAttribute('data-i18n-skip', ''); tabs.setAttribute('role', 'group'); view.tabIndex = 0; view.setAttribute('role', 'region');
-    bolt.alt = ''; bolt.width = bolt.height = 88; bolt.draggable = false; bolt.addEventListener('click', function () { if (api.onTap) api.onTap(); });
-    function face(m) { bolt.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; bolt.className = 'cw-bolt ' + m; }
     function name(n) { return kit.label ? kit.label(n) : n; }
     function draw(fresh) { // แท็บ = แต่ละหน้า + ผลล่าสุด
+      tabs.hidden = !res && !!kit.label && kit.pages.length < 2; // หน้าเดียวและไม่ใช่ชื่อตารางที่ต้องพิมพ์ = ไม่ต้องมีแท็บ
       tabs.replaceChildren.apply(tabs, kit.pages.concat(res ? ['='] : []).map(function (n) { var b = el('button', n === '=' ? 'out' : '', n === '=' ? T(kit.outKey) : name(n)); b.type = 'button'; b.setAttribute('aria-pressed', String(n === now)); b.addEventListener('click', function () { now = n; draw(); }); return b; }));
       var d = now === '=' ? res : kit.page(now); view.setAttribute('aria-label', now === '=' ? T(kit.outKey) : name(now)); view.scrollTop = 0;
       if (d.node) { view.replaceChildren(d.node); return; }
@@ -25,13 +24,13 @@
       d.rows.forEach(function (r, i) { var tr = el('tr', (fresh ? 'in ' : '') + (d.marks && d.marks[i] || '')); tr.style.setProperty('--i', Math.min(i, 12)); r.forEach(function (v) { tr.append(el('td', '', v == null ? 'NULL' : String(v))); }); tb.append(tr); });
       t.append(th, tb); view.replaceChildren(t); if (!d.rows.length) view.append(el('p', null, T(kit.noneKey)));
     }
-    face('calm'); draw(); box.append(tabs, view); host.replaceChildren(sky.content.firstChild, box, bolt);
+    draw(); box.append(tabs, view); host.replaceChildren(sky.content.firstChild, box);
     var ready = Promise.resolve(kit.ready).then(function () { if (!dead && kit.ready) draw(); });
     api = {
-      onTap: null, ready: ready, mood: face,
+      onTap: null, onMood: null, ready: ready, mood: function (m) { if (api.onMood) api.onMood(m); }, // หน้า Bolt อยู่ข้างกล่องพูดตัวเดียว ไม่ซ้ำในจอ
       show: function (text) { code = text; host.classList.remove('solved'); if (res) { res = null; if (now === '=') now = kit.pages[0]; draw(); } },
       check: async function () { var r = await kit.check(code); if (dead) return null; if (r.show) { res = r.show; now = '='; draw(true); } return r; },
-      win: function () { face('happy'); bolt.classList.add('hop'); host.classList.add('solved'); if (kit.gift && !box.querySelector('.sq-gift')) { var c = doc.createElement('template'); c.innerHTML = kit.gift; box.append(c.content.firstChild); } },
+      win: function () { api.mood('hop'); host.classList.add('solved'); if (kit.gift && !box.querySelector('.sq-gift')) { var c = doc.createElement('template'); c.innerHTML = kit.gift; box.append(c.content.firstChild); } },
       close: function () { dead = true; host.classList.remove('solved'); }
     };
     return api;

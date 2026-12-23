@@ -93,6 +93,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-brief{margin:0;line-height:1.65;font-size:var(--ome-fs-base)}
 .cs-brief code{font-family:var(--ome-font-mono);font-size:.95em;color:var(--game-jade);background:none;border:0;padding:0;white-space:nowrap}
 .cs-goals{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--ome-fs-sm);color:var(--game-dim)}
+.cs-goals[hidden]{display:none}
 .cs-goals li{display:flex;align-items:center;gap:6px}
 .cs-ed{border-radius:20px;position:relative;flex:1 0 156px;display:flex;background:var(--game-night);font-family:var(--ome-font-mono);font-size:16px;line-height:26px;overflow:hidden}
 .cs-gut{flex:none;width:40px;overflow:hidden;padding:10px 0;color:var(--game-faint);text-align:right;font-size:14px;user-select:none;-webkit-user-select:none}
@@ -109,6 +110,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-bar{flex:none;display:flex;gap:8px;padding:10px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 12px) 16px}
 .game .cs-bar button{height:48px}
 .game .cs-bar .primary{flex:1}
+.game .idle .cs-bar .primary{background:var(--game-plate-2);color:var(--game-ink);box-shadow:none} /* ยังไม่ได้พิมพ์: ช่องโค้ดเด่นกว่าปุ่ม */
+.idle .cs-ed{box-shadow:0 0 0 3px var(--game-gold)}
 .cs-win{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:center;gap:12px;max-height:100%;overflow:auto;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--game-jade-soft);border-top:2px solid var(--game-jade);border-radius:20px 20px 0 0;text-align:center}
 .cs-win h2{margin:0;font-size:var(--ome-fs-xl);line-height:1.3}
 .cs-win .st{width:44px;height:44px}
@@ -122,6 +125,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 /* ── จอสมุดบันทึกของด่าน SQL (codespace-sql.js) ── */
 .sq-box{position:absolute;inset:14px 14px 16px;max-width:640px;max-height:520px;margin:auto;display:flex;flex-direction:column;border:8px solid var(--sp-hull);border-radius:26px;background:var(--sp-dark);box-shadow:0 8px 0 var(--sp-hull-lo),var(--sp-float);color:var(--sp-screen)}
 .sq-tabs{flex:none;display:flex;gap:6px;padding:8px 8px 0}
+.sq-tabs[hidden]{display:none}
 .sq-tabs button{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:none;color:inherit;font:600 var(--ome-fs-sm)/1.4 var(--ome-font-mono);cursor:pointer}
 .sq-tabs .out{font-family:inherit}
 .sq-tabs button[aria-pressed="true"]{background:var(--sp-screen-hi)}
@@ -148,7 +152,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .gt-dot{fill:var(--sp-screen-key)}.gt-me,.gt-none{fill:none;stroke:var(--game-gold);stroke-width:3}.gt-none{stroke-dasharray:4 4}
 .gt-line .off{opacity:.3}
 .gt-tag{fill:var(--sp-screen-hi)}.gt-tag.me{fill:var(--game-gold)}.gt-line .gt-b.me{fill:var(--sp-dark)}
-.gt-ring{position:absolute;right:12px;bottom:-14px;width:min(110px,18%)}
+.gt-ring{position:absolute;right:14px;top:10px;width:clamp(56px,14%,84px)}
 .gt-hand{fill:none;stroke:var(--game-gold);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .scan .sq-view{opacity:.35}
 
@@ -192,8 +196,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .bot.hit .bot-body{animation:cs-hit .3s linear}
   .sq-view .in{animation:sq-in .28s var(--game-ease) calc(var(--i) * 60ms) backwards}
   .scan .cw-box::after{animation:cw-scan .5s linear}
-  .cw-bolt.hop{animation:cw-hop .5s var(--game-ease) 4}
-  .cw-bolt.angry{animation:cw-stomp .26s linear 8}
+  :is(.cw-bolt,#cs-face).hop{animation:cw-hop .5s var(--game-ease) 4}
+  :is(.cw-bolt,#cs-face).angry{animation:cw-stomp .26s linear 8}
   .tw{animation:cs-tw 3.2s ease-in-out infinite alternate}
   .tw:nth-child(3n){animation-delay:-1.4s}
 }
@@ -209,12 +213,12 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @keyframes cs-tw{from{opacity:.35}to{opacity:1}}
 
 @media (max-width:760px){
-  .cs-scene > .cw-bolt{top:10px;right:20px;bottom:auto;width:64px;height:64px} /* ข้างแท็บ ไม่บังตาราง */
   .cs-levels{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .cs-keys{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;flex:none;margin:0 -16px;padding:0 16px}.cs-keys > *{flex:none}
   .cs-more{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs-base{height:38svh}
   .cs-go a{width:100%}
+  #cs-back span{display:none}
   .cs-play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,34svh) minmax(0,1fr)}
   .cs-scroll{padding-top:var(--ome-sp-3)}
   .cs-side:has(#cs-tip:not([hidden])) .cs-scroll > .g-talk{display:none}

@@ -299,6 +299,14 @@ test('Git: บอกจุดผิดพร้อมบรรทัด · ไ�
   await page.evaluate(() => { location.hash = 'g9'; }); await run(page, 'git reset --hard HEAD~1'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
 });
 
+test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
+  await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
+  await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();
+  await run(page, 'git merge test'); await expect(page.locator('#cs-msg')).toContainText('ชนกัน'); await expect(wrap).not.toHaveClass(/idle/); await expect(page.locator('#cs-play img')).toHaveCount(1); await expect(page.locator('#cs-face')).toHaveAttribute('src', /sad/);
+  await page.evaluate(() => { location.hash = 'g9'; }); await expect(goals.locator('li')).toHaveCount(2); await page.evaluate(() => { location.hash = 'g8'; }); await expect(goals).toBeHidden();
+  await page.click('#cs-back'); await expect(page.locator('.cs-base .gl')).toHaveCount(9); await expect(page.locator('.cs-base .fl')).toHaveCount(0);
+});
+
 test('ดาว 2–5 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
   const errors = await open3d(page, 'p2-1', upTo(10)); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const sky = () => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.S.background.image.getContext('2d').getImageData(0, 200, 1, 1).data.join()), ice = await sky();

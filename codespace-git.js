@@ -110,7 +110,7 @@
     cat: function (r, a) { if (!own(r.files, a[0])) throw oops('gtfile', a[0] || ''); r.out.push(r.files[a[0]]); },
     ls: function (r) { r.out.push(Object.keys(r.files).sort().join('  ')); },
     rm: function (r, a) { a.forEach(function (f) { if (!own(r.files, f)) throw oops('gtfile', f); delete r.files[f]; }); },
-    git: function (r, a) { if (!a.length) throw oops('gtwhat', 'git'); if (!own(GIT, a[0])) throw oops('gtcmd', 'git ' + a[0]); if (!r.init && a[0] !== 'init') throw oops('gtrepo'); GIT[a[0]](r, a.slice(1)); }
+    git: function (r, a) { if (!a.length) throw oops('gtwhat', 'git'); if (!own(GIT, a[0])) throw oops('gtcmd', 'git ' + a[0]); if (!r.init && a[0] !== 'init') throw oops('gtrepo'); var k = r.out.length; GIT[a[0]](r, a.slice(1)); if (!/^(status|log|diff|branch)$/.test(a[0])) r.out.length = k; } // โชว์เฉพาะคำตอบของคำสั่งที่ถาม ที่เหลือเห็นจากเส้นเวลาแล้ว
   };
   /* รันทีละบรรทัดต่อจาก repo เดิม (ไม่แก้ของเดิม) → {repo, error: {why, v, line} | null} · หยุดที่บรรทัดแรกที่ผิด */
   function run(code, from) {
