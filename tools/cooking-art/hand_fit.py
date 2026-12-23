@@ -1,5 +1,5 @@
 """หาท่ามือจากจุดที่อยากให้ข้อนิ้วไปแตะ (least squares) แล้วพิมพ์ค่าไปใส่ใน anim_*.py
-ใช้: python hand_fit.py <pinch|claw|...>  (ต้องมี bpy + scipy)"""
+(ท่ากำมีดใช้ grip_fit.py) ใช้: python hand_fit.py claw  (ต้องมี bpy + scipy)"""
 import os,sys,math
 W=sys.argv[1]; sys.argv=['x','/tmp','fit','1','64','0']; exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'anim_kit.py')).read())
 import numpy as np; from scipy.optimize import least_squares
@@ -22,11 +22,6 @@ def fk(v,left):
     put('thumb-tip',A,t); out['wrist']=v[:3]; return out
 LO=np.array([-20]*3+[-200]*3+[-10,2,0,-12]*4+[-50,-50,-40,-30,-5,-25.]); HI=np.array([20]*3+[200]*3+[88,100,60,12]*4+[50,50,40,40,60,25.])
 I='index-finger-';Mi='middle-finger-';Ri='ring-finger-';Pi='pinky-finger-'; PIP='phalanx-intermediate';DIP='phalanx-distal';MCP='phalanx-proximal'
-if W=='pinch':   # K อยู่ที่จุดเริ่ม
-    left=False; x0=[-1.6,-1.0,2.4,0,0,-90]
-    T_={'thumb-tip':(.62,.24,.86,3),'thumb-phalanx-distal':(-.05,.36,1.05,2),I+'tip':(.55,-.24,.62,3),I+DIP:(.42,-.34,.75,1.5),I+PIP:(.35,-.62,1.0,1.5),
-        Mi+'tip':(-.62,.42,.72,2),Mi+PIP:(-.45,-.62,.45,1.5),Mi+DIP:(-.5,.0,.28,2),Ri+'tip':(-1.3,.42,.74,2),Ri+PIP:(-1.15,-.6,.45,1.5),Ri+DIP:(-1.2,.0,.26,2),Pi+'tip':(-1.95,.40,.72,2),Pi+PIP:(-1.85,-.5,.42,1.5),Pi+DIP:(-1.9,.0,.27,2),
-        Mi+MCP:(-.55,-.72,1.35,1),Pi+MCP:(-1.95,-.65,1.15,1),'wrist':(-3.6,-.75,2.5,.5)}
 if W=='claw':   # มีดอยู่ระนาบ y=0 ปลายมีด +x ผักยาวไปทาง +y ผิวบน z~.95 · คนยืนทาง -x นิ้วชี้อยู่ฝั่งตัวคน
     left=True; x0=[-1.2,3.8,2.9,0,0,90]
     T_={}

@@ -2,9 +2,10 @@
 ใช้: python anim_knife.py <out> <pinch|claw|rock|julienne|brunoise|dice|chiffonade> <spp> <ขนาด px> <เฟรม เช่น 0 หรือ 0:72:1>"""
 import os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'anim_kit.py')).read())
-PINCH=[-2.047,.508,2.818,46.2,-40.7,-109.5,27.7,60.5,35.6,12.,57.1,68.,47.7,-9.7,59.1,75.9,44.9,-12.,61.2,81.5,43.8,-12.,3.5,12.4,-28.8,-10.,10.9,7.8]
+PINCH=[-2.123,-0.028,2.477,51.3,-30.4,-94.9,5.0,46,36,10.0,59.2,84.7,57.3,-4.1,82.8,73.0,41.7,-1.6,88.0,66.6,38.4,-1.9,13.4,-2.3,-26.5,-12.1,-5.0,4.5]   # PY=.6 TX=.95 WA=1.3 python grip_fit.py 0 แล้วคลายนิ้วชี้ให้ไม่ทะลุใบ
+ARM=(-.81,.2,.55)
 CLAW=[-0.269, 3.458, 2.649, 142.0, -101.3, 127.5, 19.4, 88.5, 46.7, -12.0, 15.8, 95.9, 51.6, -4.2, 10.1, 89.3, 49.2, 5.3, 8.4, 68.9, 41.9, 3.3, 13.7, 21.8, -18.2, -30.0, -5.0, -6.8]
-FIST=PINCH[:6]+[56,72,46,2]+PINCH[10:]; FIST[0]-=1.15
+FIST=PINCH[:6]+[48,84,52,1]+PINCH[10:]; FIST[0]-=1.15
 OPEN=PINCH[:]
 for _i in range(4): OPEN[6+_i*4]*=.55; OPEN[7+_i*4]*=.5; OPEN[8+_i*4]*=.5
 OPEN[24]=-8; OPEN[25]=2
@@ -22,7 +23,7 @@ def rock(t,up=13,piv=4.7):
 def fall(age,dn,far): return ease((age-dn)/(far))
 def cutting(food,step_food,N,camera,X=2.25,lh=True,lift=0):
     """ฉากหั่นวนลูป 1 จังหวะ: ผักเลื่อนเข้าหามีดตอนมีดยก ชิ้นที่หั่นแล้วล้มไปทาง -y"""
-    table(); board(13,11).location.y=-1; K=knife(); h=Hand(); l=Hand('left') if lh else None; lights(75); cam(*camera)
+    table(); board(13,11).location.y=-1; K=knife(); h=Hand(); h.arm=ARM; l=Hand('left') if lh else None; lights(75); cam(*camera)
     def step(t):
         M=rock(t); K.matrix_world=M; h.fit(M,PINCH)
         if l: b=math.sin(max(0,math.sin((t-.62)*tau))*math.pi/2); v=CLAW[:]; v[1]+=.05+.09*b; [v.__setitem__(6+i*4,v[6+i*4]+3*b) for i in range(4)]; l.fit(T(X,.05,lift),v)
@@ -30,7 +31,7 @@ def cutting(food,step_food,N,camera,X=2.25,lh=True,lift=0):
     run(step,N)
 push=lambda t:ease((t-.68)/.3)
 if SC=='pinch':
-    table(); board(13,9); K=knife(); h=Hand(); lights(180); cam((.6,15,9),(-.5,0,1.45),21)
+    table(); board(13,9); K=knife(); h=Hand(); h.arm=ARM; lights(180); cam((.6,15,9),(-.5,0,1.45),21)
     def step(t):
         if t<.22: w=math.sin(t/.22*tau*1.5)*math.sin(t/.22*math.pi); M=T(0,0,.9)@T(-2.6,0,.8)@Ry(8*w)@Rx(7*w)@T(2.6,0,-.8); v=FIST
         elif t<.46: a=seg(t,.22,.3); b=seg(t,.27,.4); c=seg(t,.38,.46); M=T(0,0,.9); o=OPEN[:]; o[0]=lerp(FIST[0],PINCH[0],b); v=mixv(mixv(FIST,o,a),PINCH,c)
@@ -57,7 +58,7 @@ if SC=='claw':
             r=random.Random(3); g.matrix_world=T(X,y,0)@T(0,0,lerp(Rr,.33,f if i==1 else 1))@Rx(th)
     cutting(None,food,40,((14.5,7.5,10.5),(1.35,.0,1.0),24))
 if SC=='rock':
-    table(); board(13,11); K=knife(); h=Hand(); lights(150); cam((3.5,14,10.5),(1.5,0,.8),28); r=random.Random(2)
+    table(); board(13,11); K=knife(); h=Hand(); h.arm=ARM; lights(150); cam((3.5,14,10.5),(1.5,0,.8),28); r=random.Random(2)
     g1=[mat([(.3,'#2f7d25'),(.6,'#57a839'),(.8,'#9bd267')],.35,.25,.3,3),mat([(.3,'#dff0b6'),(.7,'#f6fbe2')],.3,.4,.3,3),mat([(.3,'#4f9c33'),(.7,'#86c654')],.35,.25,.3,3)]; B=[]
     for i in range(520):
         a=r.uniform(0,tau); q=math.sqrt(r.random()); x=2.35+math.cos(a)*q*1.95; y=math.sin(a)*q*1.35; z=.05+.34*max(0,1-q)*r.random(); o=add(lathe([(.085,0),(.1,.0),(.1,.09),(.085,.09),(.085,0)],14),g1[(i*7)%3],(x,y,z)); o.scale=[r.uniform(.7,1.25)]*3; B.append((o,Vector((x,y,z)),Vector((r.uniform(-2,2),r.uniform(-2,2),r.uniform(0,6))),r.random()))
@@ -108,7 +109,7 @@ if SC=='dice':   # เต๋า 5 / 13 / 20 มม. ตามสัดส่ว�
             u=(t-t0)/.13; h_=0 if u>=1.7 else (7*(1-cl(u)**2) if u<1 else .45*math.sin((u-1)/.7*math.pi)*o.dimensions.z**.5); o.location=p+Vector((0,0,max(0,h_))) if u>0 else Vector((0,0,60)); k=1-cl(u); o.rotation_euler=(sp*k,sp*k*.6,rz+k*2)
     run(step,72)
 if SC=='chiffonade':
-    table(); board(13,11).location.y=-.5; K=knife(); h=Hand(); l=Hand('left'); lights(75); cam((12.5,6.4,9.6),(1.7,.2,.6),27); X=2.3; TH=.075; Wd=3.0; Ln=4.4; Y0=-1.3; NS=9; CUTS=[Y0+.35+i*.34 for i in range(NS)]
+    table(); board(13,11).location.y=-.5; K=knife(); h=Hand(); h.arm=ARM; l=Hand('left'); lights(75); cam((12.5,6.4,9.6),(1.7,.2,.6),27); X=2.3; TH=.075; Wd=3.0; Ln=4.4; Y0=-1.3; NS=9; CUTS=[Y0+.35+i*.34 for i in range(NS)]
     mt=[mat([(.25,'#1d7a22'),(.5,'#3faa2c'),(.8,'#7fd048')],.32,.25,.3,3,bump=.2),mat([(.25,'#2a8a28'),(.5,'#56b53a'),(.8,'#97da62')],.32,.25,.3,3,bump=.2)]; tmp=[]
     def width(y): u=cl((y-Y0)/Ln); return Wd*(math.sin(math.pi*(.06+.9*u)**.85)**.62)
     def sheet(ya,yb,p,loose,off,dy,layer,sd):

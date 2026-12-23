@@ -28,7 +28,7 @@ class Hand:
         k=s.m.modifiers.new('ss','SUBSURF'); k.levels=k.render_levels=2; s.m.data.materials.clear(); s.m.data.materials.append(SKIN()); s.m.data.polygons.foreach_set('use_smooth',[True]*len(s.m.data.polygons))
         s.P={b.name:b.head_local.copy() for b in s.a.data.bones}; s.W=s.P['wrist'].copy()
         # แขนเสื้อเชฟ
-        w=mat([(.3,'#f4efe6'),(.7,'#fffdf8')],.6,.1,0,2); o=add(lathe([(.030,-.02),(.040,-.022),(.045,-.012),(.045,.018),(.043,.026),(.046,.034),(.052,.26),(0,.26)],64),w); o.parent=s.root; o.matrix_basis=T(s.W.x-.002,s.W.y+.002,s.W.z+.03)@Matrix.Diagonal((.9,1.08,1,1)); s.sl=o
+        w=mat([(.3,'#f4efe6'),(.7,'#fffdf8')],.6,.1,0,2); o=add(lathe([(.030,-.02),(.040,-.022),(.045,-.012),(.045,.018),(.043,.026),(.046,.034),(.052,.26),(0,.26)],64),w); o.parent=s.root; s.sb=o.matrix_basis=T(s.W.x-.002,s.W.y+.002,s.W.z+.03)@Matrix.Diagonal((.9,1.08,1,1)); s.sl=o; s.arm=None   # arm = ทิศแขนในกรอบ K (ข้อมือพับได้ ไม่ต้องตรงกับมือ)
     def pose(s,M,curl,thumb,spread=(4,0,-4,-9),ab=0):
         """M = เมทริกซ์ข้อมือ (พิกัดโลก) curl = {นิ้ว:(โคน,กลาง,ปลาย)} องศา thumb = [(ข้อ,แกน,องศา)...]"""
         s.root.matrix_world=M@s.flip@Sc(25)@Matrix.Translation(-s.W); D={'wrist':Matrix()}
@@ -52,6 +52,7 @@ class Hand:
         """ท่าจาก hand_fit.py ในกรอบ K (เฉลี่ยสองท่าได้: ส่งค่าที่ lerp แล้ว)"""
         M=K@T(*v[:3])@Rz(v[5])@Ry(v[4])@Rx(v[3]); c=[v[6+i*4:10+i*4] for i in range(4)]; q=v[22:28]
         s.pose(M,[a[:3] for a in c],[('metacarpal',(0,0,1),q[0]),('metacarpal',(0,1,0),q[1]),('metacarpal',(1,0,0),q[2]),('phalanx-proximal',(1,0,0),q[3]),('phalanx-proximal',(0,1,0),q[5]),('phalanx-distal',(1,0,0),q[4])],[a[3] for a in c])
+        if s.arm: q=(Vector((0,0,1)).rotation_difference((s.root.matrix_world.to_3x3().normalized().inverted()@(K.to_3x3()@Vector(s.arm))).normalized())).to_matrix().to_4x4(); s.sl.matrix_basis=T(*s.W)@q@T(*-s.W)@s.sb
     def at(s,n): return s.root.matrix_world@(s.D[n]@s.P[n])
 def knife():
     """คมอยู่ z=0 โคนใบ x=0 ปลาย x=5.3 ด้ามไปทาง -x"""
