@@ -57,7 +57,7 @@
   }
 
   /* ฐาน 1200×600 จุดสำคัญอยู่ช่วง x 330–870 เพราะจอแนวตั้งเห็นแค่กลางภาพ */
-  function base(on, n) {
+  function base(on, n, n3) {
     var s = '', i;
     for (i = 0; i < 90; i++) s += '<circle cx="' + (rnd(i, 1) * 1200).toFixed(0) + '" cy="' + (rnd(i, 2) * 400).toFixed(0) + '" r="' + (1 + rnd(i, 3) * 1.8).toFixed(1) + '" class="f-white tw" opacity=".7"/>';
     var planet = '<g transform="translate(765 215) rotate(-16)">' + c(0, 0, 60, 'f-planet') + p('M0 -60a60 60 0 0 1 0 120a86 86 0 0 0 0 -120Z', 'f-planet-lo') + '<ellipse rx="100" ry="20" class="s-ring" stroke-width="6"/>' +
@@ -80,11 +80,12 @@
     var core = '<g class="glow"><path d="M556 470L520 40H640L604 470Z" class="f-jade" opacity=".16"/><circle cx="580" cy="500" r="120" class="f-jade" opacity=".12"/></g>' +
       r(540, 494, 80, 46, 'f-hull', 10) + r(540, 528, 80, 14, 'f-hull-lo', 6) + p('M585 500l-15 18h10l-4 14l15 -18h-10Z', 'lamp j');
     var ship = '<g transform="translate(980 470) rotate(-24)">' + p('M-90 24Q-40 -34 70 -20Q104 -10 112 6Q60 34 -90 24Z', 'f-hull') + p('M-90 24Q20 30 112 6Q60 34 -90 24Z', 'f-hull-lo') + p('M-84 20l-26 -46l44 22Z', 'f-err') + e(52, -4, 20, 9, 'f-dark') + '</g>' + e(985, 512, 150, 20, 'f-ground-hi');
+    var heap = [430, 700, 850, 520, 820, 640, 380].slice(0, n3 || 0).map(function (x, k) { return '<g class="heap">' + crystal(x, 562 - (k % 2) * 12) + '</g>'; }).join(''); // ดาว 3: ด่านละก้อน
     var sats = ''; for (i = 0; i < (n || 0); i++) sats += '<g class="sat" transform="translate(' + (345 + i * 82) + ' ' + (150 + Math.round(34 * Math.sin(i * 2.1))) + ') rotate(' + (-20 + i * 13) + ')">' + r(-22, -5, 14, 10, 'f-jade', 1) + r(8, -5, 14, 10, 'f-jade', 1) + r(-7, -7, 14, 14, 'f-hull', 3) + '</g>'; // ดาว 2: ด่านละดวง
     var botG = '<g class="bot" transform="translate(470 545)">' + e(0, 24, 40, 8, 'f-ground-lo') + r(-34, 6, 68, 18, 'f-dark', 9) + r(-26, -34, 52, 44, 'f-hull', 14) + r(-18, -25, 36, 20, 'f-dark', 9) + c(-7, -15, 4, 'f-jade') + c(8, -15, 4, 'f-jade') + p('M0 -34V-48', 's-hull', ' stroke-width="4"') + c(0, -51, 5, 'f-err') + '</g>';
     return '<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + '<defs><linearGradient id="cs-sky" x2="0" y2="1"><stop class="g-top"/><stop offset=".7" class="g-low"/></linearGradient></defs><rect width="1200" height="600" fill="url(#cs-sky)"/>' +
       s + planet + hills + part(0, lampPost) + part(3, tower) + part(2, dome(570, 82, [[-44, 40, 24, 24], [-10, 40, 24, 24], [24, 40, 24, 24]])) + part(4, dome(780, 58, [[-26, 34, 20, 20], [6, 34, 20, 20]])) +
-      part(5, tube) + part(1, solar) + part(6, core) + ship + botG + sats + '</svg>';
+      part(5, tube) + part(1, solar) + part(6, core) + ship + botG + heap + sats + '</svg>';
   }
   /* ฉาก SVG: ใช้เมื่อเครื่องเปิด 3D ไม่ได้ · หน้าตาเดียวกับ create() ใน codespace-3d.js (mount/map/step/win/base) */
   function svgStage() {
@@ -97,7 +98,7 @@
       onTap: null, mood: function () { },
       mount: function (host, draw) { var me = this; box = host; host.onclick = function (e) { if (me.onTap && e.target.closest('.bot')) me.onTap(); }; draw(); },
       map: function (m) { set(map(m)); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face(); },
-      base: function (passed, n) { set(base(passed, n)); },
+      base: function (passed, n, n3) { set(base(passed, n, n3)); },
       step: function (s, ms) {
         box.style.setProperty('--step', ms + 'ms');
         if (s.op === 'go') { put('cs-bot', s.x, s.y); if (s.ore != null) box.querySelectorAll('.ore:not(.met)')[s.ore].classList.add('got'); }
