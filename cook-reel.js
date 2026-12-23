@@ -58,7 +58,12 @@
       { v: 'gc2', s: 5.8, th: ['ผัดพริกแกง', '1–2 นาที จนหอม'], en: ['Fry the curry paste', '1–2 minutes until fragrant'] },
       { v: 'gc3', s: 5.8, th: ['ใส่ไก่', 'ผัดจนด้านนอกเปลี่ยนเป็นสีขาว'], en: ['Add the chicken', 'Stir until the outside turns white'] },
       { v: 'gc4', s: 6, th: ['หางกะทิ แล้วมะเขือ', 'พอเดือดค่อยใส่มะเขือ ปรุงรส'], en: ['Coconut milk, eggplant', 'Add eggplant once it boils, then season'] },
-      { v: 'gc5', s: 5.4, th: ['ปิดไฟ ใส่ใบหอม', 'ใบมะกรูดกับโหระพา คนให้ทั่ว'], en: ['Heat off, add leaves', 'Lime leaf and Thai basil, stir through'] }]
+      { v: 'gc5', s: 5.4, th: ['ปิดไฟ ใส่ใบหอม', 'ใบมะกรูดกับโหระพา คนให้ทั่ว'], en: ['Heat off, add leaves', 'Lime leaf and Thai basil, stir through'] }],
+    'thai-recipes::3': [
+      { v: 'st1', s: 5.6, th: ['ตำกระเทียม พริก', 'พอแตกหยาบๆ ไม่ต้องละเอียด'], en: ['Pound garlic and chili', 'Roughly broken, not fine'] },
+      { v: 'st2', s: 5.4, th: ['ถั่วฝักยาว ถั่วลิสง', 'ตำเบาๆ ให้บุบแต่ยังกรอบ'], en: ['Long beans, peanuts', 'Pound gently, keep them crisp'] },
+      { v: 'st3', s: 5.8, th: ['มะเขือเทศ กุ้งแห้ง น้ำปรุง', 'น้ำปลา มะนาว น้ำตาลปีบ ตำให้เข้ากัน'], en: ['Tomato, shrimp, dressing', 'Fish sauce, lime, palm sugar'] },
+      { v: 'st4', s: 6.2, th: ['ตำสลับพลิก', 'ตำ 3–4 ครั้ง แล้วใช้ช้อนพลิกก้นครกขึ้นมา'], en: ['Pound and flip', 'Pound 3–4 times, then turn it over with a spoon'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
