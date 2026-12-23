@@ -401,6 +401,30 @@ test('เลือกภาษาบนจอแคบ: ปุ่มเดีย
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
+/* AI จำลอง: จำคำขอไว้ใน asks แล้วตอบตาม reply (null = โควตาหมด) */
+async function fakeAi(page, asks, reply) {
+  await page.addInitScript(() => { /** @type {any} */ (window).TANOT_AI = { enabled: true }; });
+  await page.route('**/api/ai/chat', (r) => { asks.push(r.request().postDataJSON()); const t = reply(); return t === null ? r.fulfill({ status: 429, json: { code: 'quota', error: 'quota' } }) : r.fulfill({ contentType: 'text/event-stream', body: `data: ${JSON.stringify({ t: t.slice(0, 5) })}\n\ndata: ${JSON.stringify({ t: t.slice(5) })}\n\ndata: {"done":true}\n\n` }); });
+}
+test('ทำไมไม่ผ่าน: โผล่ครั้งที่สอง · ส่งโค้ดกับโจทย์ให้ AI · คำตอบเป็นข้อความล้วน · รันใหม่แล้วล้าง · โควตาหมดกดซ้ำได้ · ไม่มีคลาวด์ไม่มีปุ่ม', async ({ page }) => {
+  const asks = [], errors = await open(page, 'h1-1', {}); await expect(page.locator('.g-why')).toBeHidden(); // localhost ไม่มีคลาวด์
+  for (let i = 0; i < 2; i++) { await run(page, '<p>x</p>'); await expect(page.locator('#cs-err')).toBeVisible(); } await expect(page.locator('.g-why')).toBeHidden();
+  let say = 'บรรทัด 1 ใช้ `<p>` **แทน** <img src=x onerror=alert(1)>'; await fakeAi(page, asks, () => say); await page.reload(); const b = page.locator('.g-why button'), p = page.locator('.g-why p');
+  await run(page, '<p>x</p>'); await expect(page.locator('#cs-err')).toBeVisible(); await expect(b).toBeHidden();
+  await page.click('#cs-run'); await b.click(); await expect(p).toHaveText('บรรทัด 1 ใช้ <p> แทน <img src=x onerror=alert(1)>'); await expect(p.locator('code')).toHaveText('<p>'); await expect(p.locator('img')).toHaveCount(0); await expect(b).toBeHidden();
+  const [sys, user] = asks[0].messages; expect(sys.content).toContain('Thai'); expect(user.content).toContain('1| <p>x</p>'); expect(user.content).toContain(W.level('h1-1').solution);
+  await page.click('#cs-hint'); await expect(p).toBeVisible(); // ขอคำใบ้แล้วคำตอบยังอยู่
+  say = /** @type {any} */ (null); await page.click('#cs-run'); await expect(p).toBeHidden(); await b.click(); await expect(p).toContainText('โควตา'); await expect(b).toBeVisible();
+  await run(page, W.level('h1-1').solution); await expect(page.locator('.cs-win')).toBeVisible(); expect(asks).toHaveLength(2); expect(errors.filter((e) => !/429/.test(e))).toEqual([]);
+});
+test('ทำไมไม่ผ่าน ในแบบฝึก: ครั้งที่สองมีปุ่ม ส่งผลตรวจที่ไม่ผ่านไปด้วย', async ({ page }) => {
+  const asks = []; await fakeAi(page, asks, () => 'ลองดูบรรทัด 1'); await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('ome:lang', 'en'); }); const errors = await prepare(page); await fakeAi(page, asks, () => 'Look at line 1');
+  await page.goto('/coding.html#js-variables'); await page.locator('#itemMenuLabel').waitFor(); await page.goto('/coding.html'); await page.evaluate(() => { localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 } })); }); await page.goto('/coding.html?x#js-variables');
+  await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('.g-why')).toBeHidden();
+  await page.click('#runBtn'); await page.locator('.g-why button').click(); await expect(page.locator('.g-why p')).toHaveText('Look at line 1'); expect(asks[0].messages[0].content).toContain('simple English'); expect(asks[0].messages[1].content).toContain('1| console.log("x")');
+  expect(errors).toEqual([]);
+});
+
 test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
   await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
   await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();
