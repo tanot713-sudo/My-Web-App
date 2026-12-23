@@ -35,11 +35,13 @@ var RUN = [
   '            t = t.tb_next',
   '        return [type(e).__name__, str(e), n]'
 ], DISK = [
-  'import io, os, shutil',
+  'import importlib, io, os, shutil',
+  'if "/tmp/bolt" not in sys.path: sys.path.append("/tmp/bolt")', // ชุด AI: import brain จากไฟล์ของด่าน
   'def _run(code, files):',
   '    os.chdir("/"); shutil.rmtree("/tmp/bolt", ignore_errors=True); os.makedirs("/tmp/bolt"); os.chdir("/tmp/bolt")',
   '    for k, v in files.items():',
   '        with open(k, "w") as f: f.write(v)',
+  '    sys.modules.pop("brain", None); importlib.invalidate_caches()',
   '    keep, sys.stdout = sys.stdout, io.StringIO()',
   '    try: err = _go(code, {})',
   '    finally: out, sys.stdout = sys.stdout.getvalue(), keep',
