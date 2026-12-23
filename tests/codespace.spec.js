@@ -299,6 +299,34 @@ test('Git: บอกจุดผิดพร้อมบรรทัด · ไ�
   await page.evaluate(() => { location.hash = 'g9'; }); await run(page, 'git reset --hard HEAD~1'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
 });
 
+/* ── ชุด TypeScript (codespace-ts.js): ตัวตรวจจริงใน vendor/typescript ── */
+const X = require('../codespace-ts.js'), tsDone = (n) => Object.fromEntries(X.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('TypeScript: ข้อความครบสองภาษา · เฉลยตรวจของถูกครบสองชุด · โค้ดตั้งต้นและ any ไม่ผ่าน', async () => {
+  const ts = require('../vendor/typescript/typescript.min.js'), lib = require('fs').readFileSync(require('path').join(__dirname, '../vendor/typescript/lib.d.ts'), 'utf8');
+  const go = (l, code) => { const all = l.crates.concat(l.more), r = X.inspect(ts, lib, l, code, all); return r.error || X.compare(all, r); };
+  expect(Object.keys(X.TEXT.en)).toEqual(Object.keys(X.TEXT.th));
+  for (const l of X.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(X.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(go(l, l.solution), l.id).toBeNull(); expect(go(l, l.starter), l.id).not.toBeNull(); expect(go(l, l.solution.replace(/: (number|string|Crate)\b|: 'red' \| 'green'/, ': any')), l.id + ' any').not.toBeNull(); }
+});
+
+test('TypeScript เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · กล่องที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 't1', tsDone(9)), win = page.locator('.cs-win .st.on');
+  for (const l of X.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
+    if (!['t2', 't10'].includes(l.id)) for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
+    await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
+  }
+  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('TypeScript');
+  expect(errors).toEqual([]);
+});
+
+test('TypeScript: บอกจุดผิดพร้อมบรรทัด · ของหลุดด่านขึ้นแดง · วนไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(90000); await open(page, 't3', tsDone(9)); const msg = page.locator('#cs-msg'), T3 = X.level('t3').solution;
+  for (const [src, has, at] of [[X.level('t3').starter, 'kg', 1], [T3.replace('number', 'nubmer'), 'nubmer', 1], [T3.replace('}', ''), 'ปีกกา', 0], [T3.replace('number', 'any'), "load('5')", 0]]) { await run(page, src); await expect(msg).toContainText(has, { timeout: 30000 }); if (at) await expect(msg).toContainText('บรรทัด ' + at); }
+  await expect(page.locator('.sq-view .bad')).toContainText("load('5')");
+  await run(page, 'function load(kg: number) {\n  while (true) {}\n  return kg;\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await run(page, T3); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
+});
+
 test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
   await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
   await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();

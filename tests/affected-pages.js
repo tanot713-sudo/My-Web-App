@@ -24,6 +24,9 @@ const LOADS_HTML = {
   'craft-app.js': ['craft-frame.html'], // iframe
 };
 
+// ไม่โหลดไฟล์ใดต่อ แต่มีสตริงหน้าตาเหมือนเส้นทาง ("vendor/", "index.js") — ไม่อ่านข้างใน ไม่งั้นหน้าที่ใช้จะดูเหมือนโหลดทั้ง repo
+const LEAF = new Set(['vendor/typescript/typescript.min.js']);
+
 const isFile = (root, f) => { try { return fs.statSync(path.join(root, f)).isFile(); } catch (e) { return false; } };
 const isDir = (root, f) => { try { return fs.statSync(path.join(root, f)).isDirectory(); } catch (e) { return false; } };
 
@@ -58,7 +61,7 @@ function buildGraph(root) {
     while (todo.length) {
       const f = todo.pop();
       const textOnly = f !== page && f.endsWith('.html') && f !== 'craft-frame.html'; // ถูก fetch มาอ่านข้อความ สคริปต์ในนั้นไม่ทำงาน
-      if (f === 'sw.js' || textOnly || !/\.(html|m?js|css|json)$/.test(f)) continue;
+      if (f === 'sw.js' || LEAF.has(f) || textOnly || !/\.(html|m?js|css|json)$/.test(f)) continue;
       for (const r of refs(f)) if (!seen.has(r)) { seen.add(r); todo.push(r); }
     }
     graph.set(page, seen);
