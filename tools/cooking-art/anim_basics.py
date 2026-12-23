@@ -214,16 +214,17 @@ def pots4():     # หม้อด้าม หม้อใหญ่ กระ�
     return step
 @scene(64)
 def tools4():    # เขียงแยกสี เทอร์โมมิเตอร์ ถ้วยตวง คีม
-    table(); lights(0); view(0,54,20,(.1,.2,.2),25.5); s=STEEL(); B=[ob(bx(3.1,2.3,.22,.1),c,rough=.4,sss=0,var=.05) for c in('#d2453a','#4aa850')]; p=probe(2.6); G=[]
+    table(); lights(0); view(0,54,22,(.1,-.1,.2),25.5); s=STEEL(); B=[ob(bx(3.1,2.3,.22,.1),c,rough=.4,sss=0,var=.05) for c in('#d2453a','#4aa850')]; p=probe(2.6); G=[]
     for R in(.95,.72,.52): e=empty(); o=add(lathe([(0,0),(R*.85,0),(R,.1),(R*1.02,R*1.1),(R*.95,R*1.1),(R*.9,.12),(0,.06)]),s); o.parent=e; o=tube([(R,0,R*1.03),(R+.8,0,R*1.06),(R+1.1,0,R*1.06),(R+1.14,0,R*1.06)],[.07,.1,.12,.06],s); o.parent=e; G.append(e)
     tg=empty(); A=[]
     for q in(1,-1): e=empty(tg); o=tube([(-2.2,0,0),(-1.9,0,.0),(.6,0,0),(1.5,0,0)],[.07,.1,.11,.09],s); o.parent=e; o=add(ico(1,0,1,4),mat([(.3,'#e2502e'),(.7,'#f2683e')],.4,0,.4),(1.75,0,0),(0,0,0),(.48,.12,.26)); o.parent=e; A.append((e,q))
+    o=add(ico(1,0,1,4),s,(-2.2,0,0),(0,0,0),(.2,.2,.15)); o.parent=tg
     def step(t):
         f=lambda i:(lambda u:12*(1-cl(u)**2) if u<1 else .15*math.sin(cl(u-1)*math.pi))((t-.03-i*.13)/.12)
         B[0].location=(-2.2,2.0,-.3+f(0)); B[1].location=(-1.8,1.6,-.05+f(.5)); B[0].rotation_euler=(0,0,.12); B[1].rotation_euler=(0,0,-.08); p.rotation_euler=(math.radians(82),0,math.radians(-38)); p.location=(1.2,1.7,.1+f(1.5))
-        for i,e in enumerate(G): e.location=(-3.1+i*1.45-.12*i*i,-1.9-.1*i,-.3+f(2.5+i*.4)); e.rotation_euler=(0,0,-.5)
-        tg.location=(2.5,-1.1,.0+f(4)); tg.rotation_euler=(0,0,.42); w=.10+.16*abs(math.sin((t-.7)*tau*2)) if t>.7 else .26
-        for e,q in A: e.rotation_euler=(0,0,q*w); e.location=(-.0,q*.0,0)
+        for i,e in enumerate(G): e.location=((-3.2,-1.2,.42)[i],-1.35-.05*i,-.3+f(2.5+i*.4)); e.rotation_euler=(0,0,-1.45)   # ด้ามชี้ลงคนละแนว ไม่ชนถ้วยข้างๆ
+        tg.location=(2.95,-1.3,-.1+f(4)); tg.rotation_euler=(0,0,1.25); w=.06+.10*abs(math.cos((t-.7)*tau*1.667)) if t>.7 else .16
+        for e,q in A: e.matrix_basis=T(-2.2,0,0)@Rz(math.degrees(q*w))@T(2.2,0,0)   # บานพับอยู่ปลายด้านเดียว หุบ-อ้าเป็นรูปตัว V
     return step
 # ── หน่วยตวง ──
 @scene(64)
