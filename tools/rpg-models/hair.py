@@ -64,24 +64,25 @@ def swept(rnd, n, goal, m=26):
     side = np.cross(a, b)
     side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 0.35)  # ใกล้แนวกลางหัวไม่เบน จึงไม่เกิดแสก
     # ช่อผม: เส้นในช่อเดียวกันเบนเข้าหากลางช่อ
-    lock = np.floor((phi + 0.12 * np.sin(phi * 9)) * 11)
+    many = B.mf(17, 11)
+    lock = np.floor((phi + 0.12 * np.sin(phi * 9)) * many)
     shift = np.array([rnd.uniform(-1, 1) for _ in range(200)])[(lock.astype(int) + 100) % 200]
     puff = np.array([rnd.uniform(0, 1) for _ in range(200)])[(lock.astype(int) + 100) % 200]
-    mid = mid_lock = (lock + 0.5) / 11 - phi
+    mid = mid_lock = (lock + 0.5) / many - phi
     under = np.zeros(n, bool)
     if B.SEX == "m":  # ครึ่งหนึ่งเป็นผมชั้นล่างเรียบแนบ ปิดช่องระหว่างช่อ
         under = rnd.random(n) < 0.5
         mid, mid_lock = np.where(under, 0, mid), np.where(under, 1, mid_lock)
     u = np.linspace(0, 1, m)[None]
-    d = d + side[:, None] * ((0.05 * shift[:, None] + B.mf(0.22, 0.4) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.012, 0.008)))[..., None]
+    d = d + side[:, None] * ((B.mf(0.085, 0.05) * shift[:, None] + B.mf(0.42, 0.4) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.005, 0.008)))[..., None]
     lift = 0.0004 + (0.0016 + B.mf(0.0065, 0.0075) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.4) * rnd.uniform(B.mf(0.82, 0.25), 1, (n, 1))
     if B.SEX == "m":  # ช่อผมนูนมน กลางช่อสูงกว่าขอบ
-        lift = lift + 0.0032 * np.clip(1 - (2 * 11 * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
+        lift = lift + 0.0032 * np.clip(1 - (2 * many * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
     lift = lift * np.where(under, 0.45, 1)[:, None]
     own = np.random.default_rng(11)  # ตัวสุ่มแยก ลำดับสุ่มของทรงผมส่วนอื่นจึงไม่ขยับ
     glow = own.uniform(0, 1, 200)[(lock.astype(int) + 100) % 200][:, None]  # แต่ละช่อรับแสงไม่เท่ากัน
-    at = u - 0.1 * shift[:, None] + own.normal(0, 0.035, (n, 1))  # ขอบแสงเป็นเส้นไม่เท่ากัน
-    shine = 0.17 + 1.75 * glow**1.5 * np.exp(-(((at - 0.44) / 0.1) ** 2)) + 0.45 * (1 - glow) * np.exp(-(((at - 0.2) / 0.06) ** 2)) + 0.8 * glow * np.exp(-(((at - 0.78) / 0.08) ** 2))
+    at = u - 0.13 * shift[:, None] - 0.075 * np.where(lock % 2, 1, -1)[:, None] + own.normal(0, 0.022, (n, 1))  # ขอบแสงเป็นเส้นไม่เท่ากัน
+    shine = 0.17 + 2.1 * (0.12 + 0.88 * glow**1.3) * np.exp(-(((at - 0.44) / 0.07) ** 2)) + 0.28 * (1 - glow) * np.exp(-(((at - 0.2) / 0.06) ** 2)) + 1.3 * glow * np.exp(-(((at - 0.78) / 0.08) ** 2))
     return over_ear(on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))), shine
 
 
@@ -227,11 +228,11 @@ def temple(rnd, n=11000, m=26, locks=30, ahead=0.0024):
 def sideburn(rnd, n=1900, m=12):
     """จอน: ลิ่มแหลมหน้าใบหู โคนกว้างปลายสอบ (ฝั่ง +x)"""
     a = rnd.uniform(-1, 1, n)
-    y0, z0 = -0.0085 + 0.0088 * a, 0.013 - 0.003 * a + rnd.uniform(-0.018, 0.02, n)
+    y0, z0 = -0.0085 + 0.0078 * a, 0.013 - 0.003 * a + rnd.uniform(-0.009, 0.02, n)
     y0 = y0 + rnd.normal(0, 0.0013, n) - 0.95 * np.clip(z0 - 0.014, 0, None)  # โคนบนไล่ตามไรผมขมับ จอนจึงต่อเนื่องกับผมข้าง
-    y1, z1 = -0.0075 + 0.0038 * a + rnd.normal(0, 0.0009, n), -0.0272 + 0.013 * np.abs(a) ** 1.2 + rnd.uniform(0, 0.011, n)
+    y1, z1 = -0.0075 + 0.0024 * a + rnd.normal(0, 0.0006, n), -0.0272 + 0.013 * np.abs(a) ** 1.2 + rnd.uniform(0, 0.011, n)
     t = np.linspace(0, 1, m)[None]
-    y = y0[:, None] + (y1 - y0)[:, None] * t**1.25
+    y = y0[:, None] + (y1 - y0)[:, None] * (1 - (1 - t) ** 2.4)  # เสยหลังก่อนแล้วจึงลง ขอบหน้าจอนจึงเว้า
     z = z0[:, None] + (z1 - z0)[:, None] * t
     x = on_side(B.skull, y, z) + 0.0002 + 0.0019 * np.sin(np.pi * np.clip(t, 0, 1)) * (1 - 0.6 * a[:, None] ** 2) * rnd.uniform(0.2, 1, (n, 1))
     return np.stack((x, y, z), -1)
@@ -262,7 +263,7 @@ def strands():
             out.append((bundle(rnd, [nape_at(a, z + 0.018, 0.0008), nape_at(a, z + 0.004, 0.0028), tuple(tip)], 36, 0.0032, m=10, tip=0.05), 0.0002))
 
         def tone(q):  # ผมส่วนอื่นสว่างกลางเส้นนิดหน่อย
-            return np.broadcast_to(0.24 + 0.2 * np.sin(np.pi * np.linspace(0, 1, q.shape[1])) ** 2, q.shape[:2])
+            return np.broadcast_to(0.3 + 0.3 * np.sin(np.pi * np.linspace(0, 1, q.shape[1])) ** 2, q.shape[:2])
 
         return [(q, r, shine if q is cap else tone(q)) for q, r in out]
     for s in (1, -1):
