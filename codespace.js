@@ -11,12 +11,13 @@
     ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch']], ['py', ['py-basics', 'py-flow', 'py-data']],
     ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs']], ['career', ['career-path']]];
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
-  var W = root.CodeSpaceWeb, SETS = { js: C.LEVELS, web: W.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
-  function setOf(lv) { return lv.web ? SETS.web : SETS.js; }
-  function no(lv) { var i = setOf(lv).indexOf(lv); return i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
-  function homeOf(lv) { return lv.web ? '#web' : '#'; }
+  var W = root.CodeSpaceWeb, P = root.CodeSpacePy, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
+  function kindOf(lv) { return lv.web ? 'web' : lv.py ? 'py' : 'js'; }
+  function setOf(lv) { return SETS[kindOf(lv)]; }
+  function no(lv) { var i = setOf(lv).indexOf(lv); return lv.py ? i + 1 : i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
+  function homeOf(lv) { var k = kindOf(lv); return k === 'js' ? '#' : '#' + k; }
   var T = root.OME_I18N.scope('codespace', {
-    th: Object.assign({}, W.TEXT.th, {
+    th: Object.assign({}, W.TEXT.th, P.TEXT.th, {
       name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
@@ -101,7 +102,7 @@
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
-    en: Object.assign({}, W.TEXT.en, {
+    en: Object.assign({}, W.TEXT.en, P.TEXT.en, {
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
@@ -283,7 +284,7 @@
     return { href: 'coding.html#' + (to || ids[0]), n: n, all: all };
   }
   function home() {
-    var save = load(SAVE), total = 0, next = -1, tab = location.hash === '#web' ? 'web' : 'js', list = SETS[tab], lit = tab === 'js';
+    var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : 'js', list = SETS[tab], lit = tab !== 'web'; // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
     list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
     var box = el('div', 'cs-home'), base = el('div', 'cs-base'), hd = el('div', 'cs-hd'), done = load('tanot:coding:progress'), panel = el('div', 'cs-panel');
     if (next !== 0) {
@@ -293,18 +294,19 @@
       var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + list[next].id; go.id = 'cs-go';
     }
     var tabs = el('div', 'segmented cs-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', T('missions'));
-    Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k === 'web' ? 'web' : ''; }); tabs.append(x); });
+    Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k === 'js' ? '' : k; }); tabs.append(x); });
     panel.append(tabs);
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul, now = 0;
     list.forEach(function (lv, i) {
-      if (now !== (lv.planet || 1)) { now = lv.planet || 1; ul = el('ul', 'cs-levels'); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
+      var pn = tab === 'js' ? lv.planet || 1 : 1; if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' ? ' five' : '')); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
           var mine = C.planet(now), dt = el('details', 'disclosure cs-planet'), sm = el('summary'), ph = el('h2', 'cs-pl p' + now), got = el('span', 'n', mine.reduce(function (a, l) { return a + C.starCount(bits(save, l.id)); }, 0) + '/' + mine.length * 3);
           dt.open = next < 0 ? now === (list[list.length - 1].planet || 1) : now === (list[next].planet || 1); ph.append(el('i'), T('planet' + now)); got.prepend(star(true)); sm.append(ph, got); dt.append(sm, ul); panel.append(dt);
         } }
-      var b = bits(save, lv.id), can = opened(save, list, i), li = el('li');
+      var b = bits(save, lv.id), can = opened(save, list, i), li = el('li', 'p' + (lv.planet || 1));
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
       x.dataset.id = lv.id; x.disabled = !can;
+      { var mp = el('span', 'mini'); if (lv.web) mp.append(el('code', null, /^<?\w+>?/.exec(lv.keys[0])[0])); else mp.innerHTML = root.CodeSpaceArt.mini(C.maps(lv)[0]); mp.setAttribute('aria-hidden', 'true'); x.append(mp); }
       x.append(el('span', 'nm', no(lv) + '. ' + T(lv.id)));
       if (can) { var st = el('span', 'stars'); [1, 2, 4].forEach(function (k) { st.append(star(b & k)); }); st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(b), all: 3 })); x.append(st); }
       else { var lk = icon('lock'); lk.setAttribute('aria-hidden', 'false'); lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', T('lockedLv')); x.append(lk); }
@@ -323,7 +325,7 @@
     });
     panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box);
-    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0, lit ? C.planet(3).filter(ok).length : 0, lit ? C.planet(4).filter(ok).length : 0, lit ? C.planet(5).filter(ok).length : 0); });
+    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0, lit ? C.planet(3).filter(ok).length : 0, lit ? C.planet(4).filter(ok).length : 0, lit ? C.planet(5).filter(ok).length : 0, lit ? P.LEVELS.filter(ok).length : 0); });
     document.title = T('name') + ' | Tanot';
   }
 
@@ -343,7 +345,7 @@
   }
   function goals(lv, b, res) {
     var n = lv.web ? 0 : C.maps(lv)[0].ore.length, used = lv.kind === 'html' ? ['wTags', 'wTagsUsed'] : ['gShort', 'gUsed'];
-    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' + (lv.planet || '') : C.maps(lv)[0].slot ? 'gBox' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
+    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? lv.py ? 'gPy' : 'gBoss' + (lv.planet || '') : C.maps(lv)[0].slot ? 'gBox' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
       var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
     });
   }
@@ -355,7 +357,7 @@
     var ed = el('div', 'cs-ed'), gut = el('div', 'cs-gut'), ta = el('textarea', 'textarea');
     gut.id = 'cs-gut'; gut.setAttribute('aria-hidden', 'true'); ed.setAttribute('data-i18n-skip', '');
     ta.id = 'cs-code'; ta.value = S.code; ta.wrap = 'off'; ta.spellcheck = false; ta.setAttribute('autocapitalize', 'none'); ta.setAttribute('autocorrect', 'off'); ta.setAttribute('autocomplete', 'off'); ta.setAttribute('aria-label', T('editor'));
-    var gap = S.code === lv.starter && !lv.web ? S.code.indexOf('  \n}') : -1; ta.selectionStart = ta.selectionEnd = gap < 0 ? ta.value.length : gap + 2; // โค้ดตั้งต้นมีบรรทัดว่างในปีกกา = เริ่มพิมพ์ตรงนั้น
+    var gap = S.code === lv.starter && !lv.web ? S.code.search(lv.py ? / {4}\n/ : / {2}\n\}/) : -1; ta.selectionStart = ta.selectionEnd = gap < 0 ? ta.value.length : gap + (lv.py ? 4 : 2); // โค้ดตั้งต้นมีบรรทัดว่างในปีกกา = เริ่มพิมพ์ตรงนั้น
     ta.addEventListener('input', edited);
     ta.addEventListener('scroll', function () { gut.scrollTop = ta.scrollTop; });
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!S.busy) run(); } });
@@ -363,15 +365,21 @@
     var keys = el('div', 'cs-keys'); keys.setAttribute('role', 'group'); keys.setAttribute('aria-label', T('keys')); keys.setAttribute('data-i18n-skip', '');
     var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);'); if (lv.keys) K = lv.keys;
     K.forEach(function (k) {
-      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : /^(if|else|for|while) ?[({]/.test(k) || /^else/.test(k) ? /^else if|^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').replace(/;$|\w\s*=\s*$/, function (x) { return x === ';' ? '' : x[0]; }).trim()); b.type = 'button'; b.title = k.replace('|', '').replace(/\s+/g, ' ').trim();
+      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : lv.py ? /^(if|else|for|while)\b/.test(k) ? /^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').trim() : /^(if|else|for|while) ?[({]/.test(k) || /^else/.test(k) ? /^else if|^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').replace(/;$|\w\s*=\s*$/, function (x) { return x === ';' ? '' : x[0]; }).trim()); b.type = 'button'; b.title = k.replace('|', '').replace(/\s+/g, ' ').trim();
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // ไม่แย่งโฟกัส แป้นพิมพ์มือถือจึงไม่เด้งปิด/เปิด
       b.addEventListener('click', function () { lv.keys && k.indexOf('|') >= 0 ? insertLine(k) : insert(k); });
       keys.append(b);
     });
+    if (lv.py) { // Python จบบล็อกด้วยการย่อหน้าออก: ปุ่มนี้ + Enter ที่คงย่อหน้าเดิม
+      var ob = el('button', 'chip'); ob.type = 'button'; ob.id = 'cs-out'; ob.append(icon('indent-decrease')); ob.setAttribute('aria-label', T('outdent')); ob.title = T('outdent');
+      ob.addEventListener('pointerdown', function (e) { e.preventDefault(); }); ob.addEventListener('click', outdent); keys.prepend(ob);
+      ta.addEventListener('beforeinput', function (e) { var g = ta.value.slice(ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1, ta.selectionStart), n = ta.selectionStart; if (e.inputType === 'insertLineBreak') { e.preventDefault(); ta.setRangeText('\n' + /^ */.exec(g)[0] + (/:\s*$/.test(g) ? '    ' : ''), n, ta.selectionEnd, 'end'); edited(); } else if (e.inputType === 'deleteContentBackward' && n === ta.selectionEnd && /^( {4})+$/.test(g)) { e.preventDefault(); ta.setRangeText('', n - 4, n, 'end'); edited(); } });
+      pyWarm();
+    }
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
     var err = talk('bad', msg), tip = el('div', 'g-tip'); err.id = 'cs-err'; tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
-    sc.append(talk('', brief, 'Bolt'), gl, ed, keys); side.append(sc, err, tip);
+    sc.append(talk('', brief), gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
     rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
@@ -390,7 +398,7 @@
   function refresh() { // ส่วนที่เปลี่ยนตามสถานะ
     var b = bits(load(SAVE), S.lv.id), r = $('cs-run'), h = $('cs-hint'), m = $('cs-msg');
     $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b));
-    r.replaceChildren(icon(S.busy ? 'square' : 'play'), T(S.busy ? 'stop' : S.lv.web ? 'check' : 'run'));
+    r.replaceChildren(icon(S.busy ? 'square' : 'play'), S.busy && S.lv.py && !pyOn ? T('loadPy', { n: pyPct }) : T(S.busy ? 'stop' : S.lv.web ? 'check' : 'run'));
     h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
     $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
     m.replaceChildren(); if (S.msg) { if (S.at) m.append(el('b', 'g-line', T('line', { n: S.at }))); m.append(S.msg); }
@@ -413,11 +421,16 @@
     if (!S.peek) draft(S.lv.id, S.code);
   }
   function insert(k) {
-    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = /;$|\w = $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, whole = !S.lv.py && /;$|\w = $/.test(k), at = v.lastIndexOf('\n', a - 1) + 1;
     if (whole && v.slice(at, a).trim()) { var end = v.indexOf('\n', b); if (end < 0) end = v.length; a = b = end; k = '\n' + k; } // คำสั่งเต็มบรรทัดลงบรรทัดใหม่เสมอ
     ta.setRangeText(k, a, b, 'end');
     var num = k.indexOf('(1)'); if (num >= 0) ta.setSelectionRange(a + num + 1, a + num + 2); // เลือกเลขไว้ พิมพ์ทับได้เลย
     ta.focus(); edited();
+  }
+  function outdent() { // บรรทัดว่างที่ย่อหน้าอยู่ → ถอย 4 ช่อง · บรรทัดที่มีโค้ด → ขึ้นบรรทัดใหม่ที่ถอยแล้ว
+    var ta = $('cs-code'), v = ta.value, at = v.lastIndexOf('\n', ta.selectionStart - 1) + 1, end = v.indexOf('\n', at); if (end < 0) end = v.length;
+    var line = v.slice(at, end), n = Math.max(0, /^ */.exec(line)[0].length - 4), pad = new Array(n + 1).join(' ');
+    if (line.trim()) ta.setRangeText('\n' + pad, end, end, 'end'); else ta.setRangeText(pad, at, end, 'end'); ta.focus(); edited();
   }
   function insertLine(k) { // ลงบรรทัดใหม่ถัดจากบรรทัดที่เคอร์เซอร์อยู่ ย่อหน้าตามบรรทัดเดิม · บรรทัดว่าง = ใส่ตรงนั้น · แท็ก: ถ้าเลือกข้อความไว้ให้ครอบ
     var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, css = S.lv.kind === 'css', js = !S.lv.web, cut = k.indexOf('|'), pre = k.slice(0, cut), post = k.slice(cut + 1);
@@ -425,8 +438,8 @@
     var eol = v.indexOf('\n', a), head = v.slice(0, eol < 0 ? v.length : eol), shut = v.lastIndexOf('}');
     if (css && shut > 0 && head.split('{').length === head.split('}').length) a = v.lastIndexOf('\n', shut); // อยู่นอกปีกกา → ท้ายกฎสุดท้าย
     var at = v.lastIndexOf('\n', a - 1) + 1, end = v.indexOf('\n', a); if (end < 0) end = v.length;
-    var nl = v.indexOf('\n', end + 1), under = v.slice(end + 1, nl < 0 ? v.length : nl); if (js && /\{\s*$/.test(v.slice(at, end)) && end < v.length && under && !under.trim()) { at = end + 1; end = at + under.length; } // หัวบล็อก + บรรทัดว่างรออยู่ = ใส่ในบล็อก
-    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (/[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += '  '; if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
+    var nl = v.indexOf('\n', end + 1), under = v.slice(end + 1, nl < 0 ? v.length : nl); if (js && (S.lv.py ? /:\s*$/ : /\{\s*$/).test(v.slice(at, end)) && end < v.length && under && !under.trim()) { at = end + 1; end = at + under.length; } // หัวบล็อก + บรรทัดว่างรออยู่ = ใส่ในบล็อก
+    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (S.lv.py ? /:\s*$/.test(line) : /[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += S.lv.py ? '    ' : '  '; if (S.lv.py && /^else/.test(k) && line.trim()) pad = pad.slice(4); if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
     if (line.trim()) { ta.setRangeText('\n' + pad + pre + post, end, end, 'end'); at = end + 1; } else ta.setRangeText(pad + pre + post, at, end, 'end');
     var to = at + pad.length + pre.length, one = js ? pre.indexOf('(1)') : -1; ta.focus();
     if (one >= 0) ta.setSelectionRange(at + pad.length + one + 1, at + pad.length + one + 2); else ta.setSelectionRange(to, to); edited();
@@ -456,7 +469,21 @@
   function tell(t) { var o = $('cs-tell'); if (o) { o.textContent = t; o.hidden = !t; } } // คำตอบของ robot.scan() ลอยบนฉาก
 
   /* ── รันโค้ด ── */
-  var worker = null;
+  var worker = null, pyW = null, pyOn = false, pyPct = 0, pyWait = [];
+  function pyWarm() { // เริ่มโหลด Python ตั้งแต่เปิดด่าน (ครั้งแรก ~11 MB ครั้งต่อไปมาจากแคชของเบราว์เซอร์)
+    if (pyW) return; pyOn = false; pyPct = 0; var w; try { w = pyW = new Worker('codespace-py-worker.js'); } catch (e) { pyW = null; return; }
+    function end(ok) { if (pyW !== w) return; pyOn = ok; if (!ok) { w.terminate(); pyW = null; } pyWait.splice(0).forEach(function (f) { f(ok); }); if (S && S.busy) refresh(); }
+    w.onmessage = function (e) { var d = e.data; if (d.type === 'progress') { pyPct = Math.floor(d.loaded / d.total * 100); if (S && S.busy && S.lv.py) refresh(); } else if (d.type) end(d.type === 'ready'); else if (w.got && d.job === w.job) w.got(d); };
+    w.onerror = function (e) { e.preventDefault(); end(false); }; w.postMessage({ type: 'init' });
+  }
+  function pyReady() { pyWarm(); return pyOn ? Promise.resolve(true) : new Promise(function (ok) { if (pyW) pyWait.push(ok); else ok(false); }); }
+  function runPy(lv, code, i) {
+    return new Promise(function (ok) {
+      var w = pyW, t = setTimeout(function () { w.terminate(); pyW = null; pyWarm(); ok({ steps: [], end: null, home: false, ores: 0, error: 'loop' }); }, RUN_MS * 2);
+      w.got = function (d) { clearTimeout(t); w.got = null; ok(d.error ? Object.assign(d.result, { error: d.error }) : d.result); };
+      w.job = (w.job || 0) + 1; w.postMessage({ job: w.job, level: lv.id, map: i, code: code }); // ผลของรอบที่กดหยุดไปแล้วไม่ปนกับรอบใหม่
+    });
+  }
   function runMap(lv, code, i) { // → ผลจาก worker + error {msg, line} | 'loop'
     return new Promise(function (ok) {
       var got = null, err = null, w;
@@ -471,7 +498,7 @@
     });
   }
   function why(m, r) { // → [ข้อความ, บรรทัด]
-    var e = r.error, k;
+    var e = r.error, k, px = e && e.kind && P.explain(e, S.code); if (px) return [T(px[0], px[1]), e.line];
     if (e === 'loop') return [T('eLong'), 0];
     if (e === 'worker') return [T('eWorker'), 0];
     if (e) {
@@ -504,13 +531,14 @@
     S.msg = null; mark(0); refresh(); if (ac && ac.state !== 'running') ac.resume(); else if (!ac) sfx('turn'); // iOS ให้เปิดเสียงได้เฉพาะตอนกด
     if (document.activeElement === $('cs-code') && root.matchMedia('(pointer: coarse)').matches) $('cs-code').blur(); // ปิดแป้นพิมพ์ให้เห็นฉาก
     await ready; if (S !== mine || S.busy !== token) return;
-    if (!C.countCommands(code)) { S.busy = null; S.at = 0; S.msg = T('eEmpty'); refresh(); return; }
+    var count = lv.py ? P.count : C.countCommands; if (lv.py && !await pyReady()) { if (S !== mine || S.busy !== token) return; S.busy = null; S.at = 0; S.msg = T('eLoad'); refresh(); return; } if (S !== mine || S.busy !== token) return; refresh();
+    if (!count(code)) { S.busy = null; S.at = 0; S.msg = T('eEmpty'); refresh(); return; }
     for (var i = 0; i < ms.length; i++) {
-      rs.push(await runMap(lv, code, i));
+      rs.push(await (lv.py ? runPy : runMap)(lv, code, i));
       if (S !== mine || S.busy !== token) return;
-      if (!C.judge(lv, code, rs).pass) break;
+      if (!C.judge(lv, code, rs, count).pass) break;
     }
-    var res = C.judge(lv, code, rs), at = res.show;
+    var res = C.judge(lv, code, rs, count), at = res.show;
     if (!await show(ms[at], rs[at], token) || S !== mine) return;
     if (res.pass) {
       if (S.peek) res.stars = C.PASS;
@@ -518,7 +546,7 @@
       await stage.win(); if (S !== mine || S.busy !== token) return;
       S.busy = null; refresh(); won(res); return;
     }
-    S.busy = null; var sl = C.slip(code), w = sl ? [T({ assign: 'eAssign', word: 'eWord', call: 'eCall' }[sl.why], sl), sl.line] : why(ms[at], rs[at]);
+    S.busy = null; var sl = (lv.py ? P : C).slip(code), w = sl ? [T({ assign: 'eAssign', word: 'eWord', call: 'eCall', pycall: 'ePyCall' }[sl.why], sl), sl.line] : why(ms[at], rs[at]);
     stage.mood('sad'); sfx('sad'); S.fails++; S.at = w[1]; S.msg = w[0];
     if (at && !sl) S.msg = lv.planet ? T('other2') + S.msg : T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
     mark(w[1], 'bad'); refresh();
@@ -534,14 +562,14 @@
     ul.append.apply(ul, goals(lv, res.stars, res));
     var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : homeOf(lv); go.id = 'cs-next';
     acts.append(btn('', T('again'), function () { unwin(); if (S.web) { S.web.mood('calm'); S.web.show(S.code); } else { stage.map(C.maps(lv)[0]); picked(C.maps(lv)[0]); } $('cs-code').focus(); }), go);
-    var h = el('h2', null, T(lv.boss ? lv.web ? 'winWeb' : 'winBoss' + (lv.planet || '') : 'win')); h.id = 'cs-won';
+    var h = el('h2', null, T(lv.boss ? lv.py ? 'winPy' : lv.web ? 'winWeb' : 'winBoss' + (lv.planet || '') : 'win')); h.id = 'cs-won';
     box.append(h, st, ul, acts); cover(true); page.querySelector('.cs-side').append(box); go.focus();
   }
 
   /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */
   function route() {
     halt();
-    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id);
+    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id) || P.level(id);
     if (lv && opened(load(SAVE), setOf(lv), setOf(lv).indexOf(lv))) open(lv); else { S = null; home(); }
   }
   root.addEventListener('hashchange', route);
