@@ -317,7 +317,7 @@
     var tabs = el('div', 'segmented cs-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', T('missions'));
     Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k; }); tabs.append(x); });
     panel.append(langs(save, tab), tabs);
-    var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
+    var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row, root.CodeSpaceMake.card(tab)); // การ์ด "สร้างของใช้จริง / ผลงานของฉัน"
     var ul, now = 0;
     list.forEach(function (lv, i) {
       var pn = tab === 'js' ? lv.planet || 1 : 1; if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' || DATA[tab] ? ' five' : '')); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
@@ -601,7 +601,7 @@
   }
   root.addEventListener('hashchange', route);
   root.OME_LANG.onChange(function () { halt(); if (S) { S.msg = null; play(); } else home(); });
-  root.TanotData.onChange(function (keys) { if (keys.indexOf(SAVE) >= 0 || keys.indexOf('tanot:coding:progress') >= 0) { if (S) refresh(); else home(); } });
+  root.TanotData.onChange(function (keys) { if (keys.indexOf(SAVE) >= 0 || keys.indexOf(root.CodeSpaceMake.WORKS) >= 0 || keys.indexOf('tanot:coding:progress') >= 0) { if (S) refresh(); else home(); } });
   var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = getComputedStyle(document.body).getPropertyValue('--game-night').trim();
   route(); awake();
 })(window);

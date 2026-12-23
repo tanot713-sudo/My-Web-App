@@ -73,9 +73,9 @@ const VISUAL_PAGES = [
   'area.html?a=edu',
 ];
 
-/** ชุดของ theme-audit.spec.js: ทุกหน้าในเมนู + หน้าลูกของ doc-check + งาน Excel (ถ้าไม่อยู่ในเมนู) */
+/** ชุดของ theme-audit.spec.js: ทุกหน้าในเมนู + หน้าลูกของ doc-check + ตัวนับวันสอบของ Homeward + งาน Excel (ถ้าไม่อยู่ในเมนู) */
 function themePages() {
-  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html'])];
+  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html', 'codespace-make.html'])];
 }
 
 /** กรองชุดหน้าตาม AFFECTED_PAGES (ชื่อไฟล์คั่นด้วยเว้นวรรค จาก affected-pages.js) — ไม่ตั้ง/ว่าง = ครบทุกหน้า · ชื่อที่ไม่มีในชุด = error ไม่ตรวจน้อยลงเงียบๆ */
@@ -91,8 +91,8 @@ function selectPages(list) {
 const KNOWN_NOISE = [
   // run.html ลอง /tools/tools.json ก่อนแล้ว fallback ไป /tool/tools.json โดยตั้งใจ (404 แรกเป็นปกติ)
   { re: /Failed to load resource.*404/, url: /\/tools\/tools\.json/ },
-  // coding.html รันโค้ดผู้ใช้ใน iframe sandbox (ไม่มี allow-same-origin) ซึ่ง shell.js ในกรอบนั้นเข้าถึง serviceWorker ไม่ได้
-  { re: /Failed to read the 'serviceWorker' property/, page: /coding\.html/ },
+  // coding.html และตัวนับวันสอบ (codespace-make.html + การ์ดบน codespace.html) รันโค้ดผู้ใช้ใน iframe sandbox (ไม่มี allow-same-origin) ซึ่ง shell.js ในกรอบนั้นเข้าถึง serviceWorker ไม่ได้
+  { re: /Failed to read the 'serviceWorker' property/, page: /(coding|codespace|codespace-make)\.html/ },
 ];
 function isKnownNoise(text, loc, pageUrl) {
   return KNOWN_NOISE.some((n) => n.re.test(text) && (!n.url || n.url.test(loc || text)) && (!n.page || n.page.test(pageUrl)));
@@ -134,6 +134,7 @@ async function prepare(page, { theme = 'light' } = {}) {
 
 /** หน้าที่ซ่อนแถบเว็บโดยตั้งใจ (ไตเติลเกมเต็มจอ — docs/rules/games.md): แถบยังถูกสร้างแต่มองไม่เห็น หน้ามีปุ่มกลับ/สลับภาษาของตัวเอง
  *  { page: { back: selector ของทางออก, lang: selector ของปุ่มสลับภาษา } } */
-const NO_NAV = { 'rpg.html': { back: '#rpg-start a[href="games.html"]', lang: '#rpg-lang' } };
+const NO_NAV = { 'rpg.html': { back: '#rpg-start a[href="games.html"]', lang: '#rpg-lang' },
+  'codespace-make.html': { back: '#mk-back' } }; // ในด่านเหมือน codespace.html — ภาษา/ธีมเลือกจากหน้าฐาน (ไม่มีปุ่มภาษา เทสต์สลับผ่าน OME_LANG)
 
 module.exports = { ROOT, NO_NAV, VISUAL_PAGES, menuPages, prepare, selectPages, themePages };
