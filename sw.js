@@ -162,7 +162,7 @@ const PRECACHE = [
   './craft-frame.js',
   './craft-touch.js',
   './games.html', './games.js', './game-scene.js', './game-theme.css',
-  './codespace.html', './codespace.js', './codespace-core.js', './codespace-art.js', './codespace-web.js', './codespace-3d.js', './codespace-worker.js', './codespace-py.js', './codespace-screen.js', './codespace-node.js', './codespace-git.js', './codespace-ts.js', './codespace-rust.js', './codespace-ts-worker.js', './codespace-node-worker.js', './codespace-sql.js', './codespace-sql-worker.js', './codespace-py-worker.js',
+  './codespace.html', './codespace.js', './codespace-core.js', './codespace-art.js', './codespace-web.js', './codespace-3d.js', './codespace-worker.js', './codespace-py.js', './codespace-screen.js', './codespace-node.js', './codespace-git.js', './codespace-ts.js', './codespace-rust.js', './codespace-java-run.js', './codespace-java.js', './codespace-ts-worker.js', './codespace-node-worker.js', './codespace-sql.js', './codespace-sql-worker.js', './codespace-py-worker.js',
   './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-migrate.js', './rpg-window.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
   './pdf-pro.html',
   './pdf-pro.js',
