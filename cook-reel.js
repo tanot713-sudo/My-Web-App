@@ -12,9 +12,9 @@
       { v: 'dice', s: 6, th: ['เต๋า 3 ขนาด', 'ชิ้นเล็กสุกเร็วกว่าชิ้นใหญ่'], en: ['Three dice sizes', 'Small pieces cook faster'], tag: [[17, 66, ['5 มม.', '5 mm']], [47, 72, ['13 มม.', '13 mm']], [80, 78, ['20 มม.', '20 mm']]] },
       { v: 'chiffonade', s: 10, th: ['ม้วนใบแล้วซอย', 'ซ้อนใบ ม้วนให้แน่น ซอยขวาง ใบไม่ช้ำ'], en: ['Roll and slice', 'Stack, roll tight, slice across, no bruising'] }],
     'kitchen-basics::1': [
-      { v: 'hone', s: 5.4, th: ['ปรับคมก่อนใช้', 'รูดกับเหล็กแกว่ง ดัดคมที่งอให้กลับมาตรง'], en: ['Hone before use', 'A honing rod straightens a bent edge'] },
+      { v: 'hone', s: 6.4, th: ['ปรับคมก่อนใช้', 'รูดกับเหล็กแกว่ง ดัดคมที่งอให้กลับมาตรง'], en: ['Hone before use', 'A honing rod straightens a bent edge'] },
       { v: 'stone', s: 5.4, th: ['ทื่อจริงค่อยลับ', 'เอียงใบมีดให้มุมคงที่ตลอดหิน'], en: ['Sharpen when dull', 'Hold the same angle along the stone'], tag: [[50, 14, ['ตะวันตก 18–22° · ญี่ปุ่น 12–17°', 'Western 18–22° · Japanese 12–17°']]] },
-      { v: 'tomato', s: 5.4, th: ['ลองคมกับมะเขือเทศ', 'มีดคมผ่านผิวได้โดยไม่ต้องกดแรง'], en: ['Test on a tomato', 'A sharp knife slips through the skin'] },
+      { v: 'tomato', s: 5.6, th: ['ลองคมกับมะเขือเทศ', 'มีดคมผ่านผิวได้โดยไม่ต้องกดแรง'], en: ['Test on a tomato', 'A sharp knife slips through the skin'] },
       { v: 'knifecare', s: 5.4, th: ['ล้าง เช็ด เก็บบล็อก', 'ล้างมีดด้วยมือ เช็ดแห้งทันที ไม่ปนกับช้อนส้อม'], en: ['Wash, dry, store', 'Hand-wash, dry at once, keep in a block'] }],
     'kitchen-basics::2': [
       { v: 'mise', s: 5.8, th: ['เตรียมให้ครบก่อนเปิดไฟ', 'ล้าง หั่น ตวง แยกถ้วยไว้ พอลงกระทะจะได้ไม่ต้องหยุด'], en: ['Prep before heat', 'Wash, cut, measure, then cook without stopping'] },
