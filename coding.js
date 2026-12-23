@@ -1815,7 +1815,7 @@ if (typeof document !== 'undefined' && document.getElementById('codingRoot')) {
   /* ข้อความผล + สีหน้า Bolt (ผ่าน = ดีใจ, ไม่ผ่าน = เศร้า) */
   function showBanner() {
     var pass = resultBanner.classList.contains('pass'), fail = resultBanner.classList.contains('fail');
-    resultBanner.style.display = 'block'; boltSay.hidden = false; boltSay.className = 'cx-say' + (pass ? ' pass' : fail ? ' fail' : '');
+    resultBanner.classList.add('g-bub'); resultBanner.style.display = 'block'; boltSay.hidden = false; boltSay.className = 'cx-say g-talk' + (pass ? ' good pass' : fail ? ' bad fail' : '');
     boltFace.hidden = !pass && !fail; if (!boltFace.hidden) boltFace.src = 'assets/games/bolt-' + (pass ? 'happy' : 'sad') + '.webp';
     playBtn.hidden = !(pass && state.trackId === 'js-variables'); /* ดาวที่มีเกมแล้ว: ดาว 1 = ตัวแปร */
   }

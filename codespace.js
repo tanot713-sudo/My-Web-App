@@ -35,7 +35,7 @@
       eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องปั่นไฟแล้ว แต่ยังไม่ได้เติมพลังงาน',
       eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่องปั่นไฟ', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
-      eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}: ', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n'
+      eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n'
     },
     en: {
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
@@ -60,7 +60,7 @@
       eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the generator but has not charged it.',
       eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the generator to charge it.', eCharge: 'The generator needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
       eName: '{v} is not a known word. Check the spelling and capital letters.', eCommand: 'Bolt has no command {v}. Check the spelling and capital letters.', eConst: 'This value cannot change because it was made with const.', eSyntax: 'This line cannot be read. Check for missing or extra brackets, signs or dots.', eEmpty: 'Bolt has no commands yet.',
-      eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}: ', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n'
+      eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n'
     }
   });
   var page = document.getElementById('cs');
@@ -201,6 +201,10 @@
     play();
   }
   function briefInto(node, text) { text.split('`').forEach(function (s, i) { node.append(i % 2 ? el('code', null, s) : s); }); }
+  function talk(mood, node, name) { // กล่องพูดของ Bolt: หน้า + ข้อความ (หน้าตาอยู่ที่ .g-talk ใน game-theme.css)
+    var d = el('div', 'g-talk ' + (mood || '')), im = el('img'), t = el('div', 'g-bub'); im.src = 'assets/games/bolt-' + (mood === 'bad' ? 'sad' : 'happy') + '.webp'; im.alt = ''; im.width = im.height = 64;
+    if (name) t.append(el('b', 'g-who', name)); t.append(node); d.append(im, t); return d;
+  }
   function goals(lv, b, res) {
     var n = C.maps(lv)[0].ore.length;
     return [[1, T(lv.boss ? 'gBoss' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]].map(function (g) {
@@ -230,11 +234,12 @@
     });
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
-    sc.append(brief, gl, ed, keys, msg, hints);
+    var err = talk('bad', msg), tip = el('div', 'g-tip'); err.id = 'cs-err'; tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
+    sc.append(talk('', brief, 'Bolt'), gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
     rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');
-    bar.append(xb, hb, rb); side.append(sc, bar); wrap.append(scene, side);
+    bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
     screen(true); page.replaceChildren(top((i + 1) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
     mount(scene, function () { stage.map(C.maps(lv)[0]); }); gutter(); refresh();
@@ -245,7 +250,8 @@
     r.replaceChildren(icon(S.busy ? 'square' : 'play'), T(S.busy ? 'stop' : 'run'));
     h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
     $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
-    m.textContent = S.msg || ''; m.className = 'cs-msg err';
+    m.replaceChildren(); if (S.msg) { if (S.at) m.append(el('b', 'g-line', T('line', { n: S.at }))); m.append(S.msg); }
+    $('cs-err').hidden = !S.msg; $('cs-tip').hidden = !S.hints;
   }
   function gutter() {
     var n = $('cs-code').value.split('\n').length, g = $('cs-gut');
@@ -272,7 +278,7 @@
   }
   function reset() { halt(); S.peek = false; S.code = S.lv.starter; S.msg = null; draft(S.lv.id, null); play(); $('cs-code').focus(); }
   async function hint() {
-    if (S.hints < 2) { S.hints++; refresh(); $('cs-hints').lastChild.scrollIntoView({ block: 'nearest' }); return; }
+    if (S.hints < 2) { S.hints++; refresh(); return; }
     var mine = S; if (!await root.tanotConfirm(T('revealAsk'), { okLabel: T('reveal') }) || S !== mine) return;
     halt(); S.peek = true; S.hints = 3; S.msg = null; draft(S.lv.id, null);
     $('cs-code').value = S.code = S.lv.solution; gutter(); mark(0); refresh(); $('cs-run').focus();
@@ -327,11 +333,11 @@
   function halt() { if (!S || !S.busy) return; S.busy = null; if (worker) worker.terminate(); mark(0); refresh(); }
   async function run() {
     var lv = S.lv, code = $('cs-code').value, ms = C.maps(lv), rs = [], token = S.busy = {}, mine = S;
-    var win = page.querySelector('.cs-win'); if (win) win.remove();
+    unwin();
     S.msg = null; mark(0); refresh(); if (ac && ac.state !== 'running') ac.resume(); else if (!ac) sfx('turn'); // iOS ให้เปิดเสียงได้เฉพาะตอนกด
     if (document.activeElement === $('cs-code') && root.matchMedia('(pointer: coarse)').matches) $('cs-code').blur(); // ปิดแป้นพิมพ์ให้เห็นฉาก
     await ready; if (S !== mine || S.busy !== token) return;
-    if (!C.countCommands(code)) { S.busy = null; S.msg = T('eEmpty'); refresh(); return; }
+    if (!C.countCommands(code)) { S.busy = null; S.at = 0; S.msg = T('eEmpty'); refresh(); return; }
     for (var i = 0; i < ms.length; i++) {
       rs.push(await runMap(lv, code, i));
       if (S !== mine || S.busy !== token) return;
@@ -346,10 +352,12 @@
       S.busy = null; refresh(); won(res); return;
     }
     S.busy = null; var w = why(ms[at], rs[at]);
-    stage.mood('sad'); sfx('sad'); S.fails++; S.msg = (w[1] ? T('line', { n: w[1] }) : '') + w[0];
+    stage.mood('sad'); sfx('sad'); S.fails++; S.at = w[1]; S.msg = w[0];
     if (at) S.msg = T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
-    mark(w[1], 'bad'); refresh(); $('cs-msg').scrollIntoView({ block: 'nearest' });
+    mark(w[1], 'bad'); refresh();
   }
+  function cover(on) { ['.cs-scroll', '.cs-bar'].forEach(function (q) { page.querySelector(q).inert = on; }); } // แผ่นชนะทับอยู่: ของข้างใต้กด/โฟกัสไม่ได้
+  function unwin() { var w = page.querySelector('.cs-win'); if (w) { w.remove(); cover(false); } }
   function won(res) {
     var lv = S.lv, i = C.LEVELS.indexOf(lv), nx = C.LEVELS[i + 1], box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'cs-won');
@@ -357,9 +365,9 @@
     st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(res.stars), all: 3 }));
     ul.append.apply(ul, goals(lv, res.stars, res));
     var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : '#'; go.id = 'cs-next';
-    acts.append(btn('', T('again'), function () { box.remove(); stage.map(C.maps(lv)[0]); $('cs-code').focus(); }), go);
+    acts.append(btn('', T('again'), function () { unwin(); stage.map(C.maps(lv)[0]); $('cs-code').focus(); }), go);
     var h = el('h2', null, T(lv.boss ? 'winBoss' : 'win')); h.id = 'cs-won';
-    box.append(h, st, ul, acts); $('cs-scene').append(box); go.focus();
+    box.append(h, st, ul, acts); cover(true); page.querySelector('.cs-side').append(box); go.focus();
   }
 
   /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */

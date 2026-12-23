@@ -72,7 +72,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-play{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);grid-template-rows:minmax(0,1fr)}
 .cs-scene{position:relative;min-height:0;overflow:hidden;background:var(--sp-dawn)}
 .cs-scene > svg{position:absolute;inset:0;width:100%;height:100%}
-.cs-side{min-height:0;display:flex;flex-direction:column;background:var(--game-plate)}
+.cs-side{position:relative;min-height:0;display:flex;flex-direction:column;background:var(--game-plate)}
 .cs-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:var(--ome-sp-3);padding:var(--ome-sp-4) 16px var(--ome-sp-3)}
 .cs-brief{margin:0;line-height:1.65;font-size:var(--ome-fs-base)}
 .cs-brief code{font-family:var(--ome-font-mono);font-size:.95em;color:var(--game-jade);background:none;border:0;padding:0;white-space:nowrap}
@@ -87,20 +87,21 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .game .cs-ed .textarea:focus-visible{outline:2px solid var(--game-jade);outline-offset:-2px}
 .cs-keys{display:flex;flex-wrap:wrap;gap:8px}
 .game .cs-keys .chip{font-family:var(--ome-font-mono);font-size:14px;padding:0 12px}
-.cs-msg{margin:0;white-space:pre-line;line-height:1.55;font-size:var(--ome-fs-base)}
-.cs-msg:empty{display:none}
-.cs-msg.err{color:var(--game-err)}
-.cs-hints{margin:0;padding-left:1.4em;display:grid;gap:4px;line-height:1.55;font-size:var(--ome-fs-base)}
+.cs-msg{margin:0;white-space:pre-line}
+.cs-side > :is(.g-talk,.g-tip){flex:none;margin:4px 16px 4px}
+.cs-hints{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .cs-bar{flex:none;display:flex;gap:8px;padding:10px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 12px) 16px}
 .game .cs-bar button{height:48px}
 .game .cs-bar .primary{flex:1}
-.cs-win{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;padding:16px;background:var(--game-shade);text-align:center}
+.cs-win{position:absolute;inset:auto 0 0;z-index:2;display:grid;justify-items:center;gap:12px;max-height:100%;overflow:auto;padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--game-jade-soft);border-top:2px solid var(--game-jade);border-radius:20px 20px 0 0;text-align:center}
 .cs-win h2{margin:0;font-size:var(--ome-fs-xl);line-height:1.3}
-.cs-win .st{width:54px;height:54px}
+.cs-win .st{width:44px;height:44px}
 .cs-win .stars{gap:10px}
 .cs-win ul{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:var(--ome-fs-base);line-height:1.5;color:var(--game-dim)}
 .cs-win li.on{color:var(--game-ink)}
-.cs-win .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.cs-win .acts{display:flex;gap:8px;width:100%}
+.game .cs-win .acts > *{height:48px}
+.cs-win .acts .primary{flex:1}
 
 /* ── ภาพ (SVG) ── */
 .g-top{stop-color:var(--game-night)}.g-low{stop-color:var(--sp-sky)}.f-ground{fill:var(--sp-ground)}.f-ground-lo{fill:var(--sp-ground-lo)}.f-ground-hi{fill:var(--sp-ground-hi)}
@@ -125,6 +126,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .boom.on{opacity:1}
 @media (prefers-reduced-motion:no-preference){
   .pad .ring{animation:cs-ring 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}
+  .cs-win{animation:cs-up .28s var(--game-ease)}
   .cs-win .st.on{animation:cs-pop .5s var(--game-ease) backwards}
   .cs-win .st:nth-child(2){animation-delay:.18s}.cs-win .st:nth-child(3){animation-delay:.36s}
   .bot.hit .bot-body{animation:cs-hit .3s linear}
@@ -134,6 +136,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @media (prefers-reduced-motion:reduce){.bot,.bot-turn,.ore,.lamp,.glow{transition:none}}
 @keyframes cs-ring{from{opacity:.9;transform:scale(.55)}to{opacity:0;transform:scale(1.15)}}
 @keyframes cs-pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
+@keyframes cs-up{from{transform:translateY(60%);opacity:0}}
 @keyframes cs-hit{25%{transform:translateX(7px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
 @keyframes cs-tw{from{opacity:.35}to{opacity:1}}
 
@@ -145,10 +148,12 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .cs-go a{width:100%}
   .cs-play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,34svh) minmax(0,1fr)}
   .cs-scroll{padding-top:var(--ome-sp-3)}
-  .cs-win{gap:8px;padding:8px}
-  .cs-win h2{font-size:var(--ome-fs-lg)}
-  .cs-win .st{width:36px;height:36px}
-  .cs-win ul{grid-auto-flow:row;font-size:14px;line-height:1.4}
+  .cs-side:has(#cs-tip:not([hidden])) .cs-scroll > .g-talk{display:none}
+}
+@media (max-height:500px){
+  .cs-side:has(#cs-err:not([hidden])) .cs-scroll > :is(.g-talk,.cs-goals){display:none}
+  .cs-win{gap:6px;padding-top:12px}
+  .cs-win .st{width:32px;height:32px}
 }
 </style>
 </head>

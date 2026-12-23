@@ -43,9 +43,8 @@
 .crumb-row .crumb{margin-bottom:0}
 .cx-top{display:flex;align-items:center;gap:var(--ome-sp-3);margin-bottom:var(--ome-sp-3)}
 .cx-top h1{margin:0;font-size:var(--ome-fs-xl)}
-.cx-say{display:flex;align-items:center;gap:var(--ome-sp-3);flex-wrap:wrap}
+.cx-say{flex-wrap:wrap}
 .cx-say[hidden],.cx-say [hidden]{display:none}
-.cx-say img{width:96px;height:96px;flex:none}
 @media (prefers-reduced-motion:no-preference){.cx-say.pass img{animation:cx-hop .45s var(--ome-ease) 3 alternate}.cx-say.fail img{animation:cx-droop .7s var(--ome-ease)}}
 @keyframes cx-hop{to{transform:translateY(-14px) rotate(-6deg)}}
 @keyframes cx-droop{from{transform:translateY(-8px)}40%{transform:translateY(3px) rotate(7deg)}}
@@ -102,9 +101,6 @@
 .cx-instructions p{margin:0 0 10px}
 .cx-instructions p:last-child{margin-bottom:0}
 .cx-toolbar{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
-.cx-result-banner{display:none;margin-top:14px;padding:11px 14px;border-radius:var(--ome-radius-md);font-size:var(--ome-fs-sm);font-weight:600}
-.cx-result-banner.pass{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
-.cx-result-banner.fail{background:var(--ome-warn-soft);color:var(--ome-warn-ink)}
 
 /* ── เฉพาะหน้านี้ ── */
 .cx-instructions{max-width:68ch;line-height:1.85}
@@ -205,7 +201,6 @@
 .cx-tests-panel{display:none}
 #testsList{padding:10px}
 #testsList .cx-test-row:last-child{margin-bottom:0}
-.cx-result-banner{margin-top:0;border-radius:12px}
 .cx-hint-box{margin-top:0}
 /* ── ลดเส้น: หัวแผงไม่มีแถบเทา · ผลตรวจเป็นบรรทัดเรียบ · ข้อความผลอยู่แถวเดียวกับปุ่มรัน ── */
 .cx-panel-head{background:transparent;border-bottom:0;min-height:40px;padding:6px 6px 0 16px}
@@ -214,7 +209,6 @@
 .cx-symbar{border-top:0;padding-top:4px}
 .cx-output-panel{margin:4px 10px 10px;border-radius:8px;min-height:56px}
 .cx-html-preview-wrap #htmlPreview{margin:4px 10px 10px;width:calc(100% - 20px);border-radius:8px}
-.cx-result-banner{flex:1 1 220px;margin:0;padding:8px 14px;border-radius:var(--ome-radius-pill);font-size:var(--ome-fs-sm)}
 #testsList{padding:4px 16px 12px}
 .cx-test-row,.cx-test-row.pass,.cx-test-row.fail{background:transparent;padding:6px 0;margin:0;border-radius:0}
 .cx-test-row+.cx-test-row{border-top:1px solid var(--ome-border)}
@@ -297,9 +291,9 @@
       <button class="btn ghost" id="solutionBtn" type="button" style="display:none" data-i18n="solutionBtn">ดูเฉลย</button>
       <button class="btn ghost" id="openFullBtn" type="button" style="display:none" data-i18n="openFullBtn">เปิดดูเต็มจอ</button>
     </div>
-    <div class="cx-say" id="boltSay" hidden>
-      <img id="boltFace" alt="" width="96" height="96">
-      <div class="cx-result-banner" id="resultBanner" role="status"></div>
+    <div class="cx-say g-talk" id="boltSay" hidden>
+      <img id="boltFace" alt="" width="64" height="64">
+      <div class="cx-result-banner g-bub" id="resultBanner" role="status"></div>
       <a class="btn" id="playBtn" href="codespace.html" data-i18n="playBtn" hidden>เล่นในเกม</a>
     </div>
     <div class="cx-hint-box" id="hintBox" aria-live="polite"></div>

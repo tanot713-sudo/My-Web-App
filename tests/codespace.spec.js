@@ -57,6 +57,7 @@ test('เล่นจริง: ผ่านด่านแรก ได้ 3 �
   const xp = () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:learn:xp'))[0].xp);
   expect((await saved(page))['p1-1'].stars).toBe(7);
   expect(await xp()).toBe(25);
+  await page.locator('.cs-win .btn').first().click(); await expect(page.locator('.cs-win')).toHaveCount(0);
   await run(page, 'robot.move(2);\nrobot.move(2);');
   await expect(page.locator('.cs-win .st.on')).toHaveCount(2);
   expect((await saved(page))['p1-1'].stars, 'ดาวที่ได้แล้วไม่หาย').toBe(7);
@@ -103,7 +104,7 @@ test('คำใบ้โผล่หลังพลาด · เปิดเฉ�
   await expect(page.locator('.cs-win .st.on')).toHaveCount(1);
   expect((await saved(page))['p1-2'].stars).toBe(1);
   expect((await saved(page, DRAFTS))['p1-2']).toBeUndefined();
-  await page.click('#cs-reset');
+  await page.locator('.cs-win .btn').first().click(); await page.click('#cs-reset');
   await run(page, C.level('p1-2').solution);
   await expect(page.locator('.cs-win .st.on')).toHaveCount(3);
 });
@@ -223,7 +224,9 @@ test('ปุ่มสว่าง/มืดของเว็บเปลี่�
   const a = await look(); expect(a[2]).toBe(a[0]);
   await page.click('#omeThemeBtn'); await expect.poll(async () => (await look())[2]).not.toBe(a[2]);
   const b = await look(); expect(b[0]).toBe(b[2]); expect(b[1]).not.toBe(a[1]); expect(b[3]).not.toBe(a[3]);
-  await page.goto('/coding.html'); const c = await look(); expect(c.slice(0, 2)).toEqual(b.slice(0, 2));
+  expect(await page.evaluate(() => localStorage.getItem('ome:theme'))).toBe(b[0]);
+  await page.goto('/coding.html'); const c = await look(); await page.click('#omeThemeBtn'); // prepare() ตั้งโหมดใหม่ทุกครั้งที่โหลด จึงกดสลับในหน้านี้เอง
+  await expect.poll(async () => (await look())[1]).not.toBe(c[1]);
   expect(errors.filter((e) => !/sandboxed/.test(e))).toEqual([]);
 });
 
@@ -233,11 +236,12 @@ for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×$
   const ok = async () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await expect(page.locator('#cs-run')).toBeInViewport({ ratio: 1 });
-    const cut = await page.evaluate(() => [...document.querySelectorAll('.cs-win > *, .cs-win .acts > *')].filter((e) => { const r = e.getBoundingClientRect(), s = document.getElementById('cs-scene').getBoundingClientRect(); return r.top < s.top - 1 || r.bottom > s.bottom + 1; }).length);
+    const cut = await page.evaluate(() => [...document.querySelectorAll('.cs-win > *, .cs-win .acts > *')].filter((e) => { const r = e.getBoundingClientRect(), s = document.querySelector('.cs-side').getBoundingClientRect(); return r.top < s.top - 1 || r.bottom > s.bottom + 1; }).length);
     expect(cut, 'กล่องชนะไม่ถูกตัด').toBe(0);
   };
   await ok();
   await run(page, C.level('p1-7').solution);
   await expect(page.locator('#cs-next')).toBeVisible({ timeout: 15000 }); // เล่นภาพครบทุกก้าว ~6 วิ
+  await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 });
   await ok();
 });
