@@ -18,6 +18,8 @@ const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 
 export function create() {
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
   if (!gl) throw new Error('no webgl2');
+  const info = gl.getExtension('WEBGL_debug_renderer_info'); // ไม่มีการ์ดจอ = วาดด้วย CPU หน้าค้างหลายวินาที → ใช้ภาพ SVG (window.CODESPACE_3D = true บังคับ 3D ในเทสต์/ทำภาพปก)
+  if (!window.CODESPACE_3D && info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) { gl.getExtension('WEBGL_lose_context')?.loseContext(); throw new Error('software gl'); }
   canvas.className = 'cs-3d'; canvas.setAttribute('aria-hidden', 'true');
   const R = new T.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
   R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .86;

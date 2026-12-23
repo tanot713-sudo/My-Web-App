@@ -17,6 +17,16 @@ async function open(page, id, save) {
 const run = async (page, code) => { await page.fill('#cs-code', code); await page.click('#cs-run'); };
 const saved = (page, k = SAVE) => page.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
 
+/* เครื่องเทสต์ไม่มีการ์ดจอ หน้าเว็บจึงใช้ภาพ SVG เอง — เทสต์ที่ตรวจฉาก 3D ต้องบังคับ และให้เวลามากกว่าเพราะ CPU เป็นคนวาด */
+const GL = { timeout: 45000 };
+async function open3d(page, id, save) {
+  test.setTimeout(150000);
+  await page.addInitScript(() => { /** @type {any} */ (window).CODESPACE_3D = true; });
+  const errors = await open(page, id, save);
+  await page.waitForFunction(() => /** @type {any} */ (window).CodeSpaceStage?.kind === '3d', null, GL);
+  return errors;
+}
+
 test('ทุกด่าน: เฉลยได้ 3 ดาวพอดีเป้า · โค้ดตั้งต้นไม่ผ่านเอง · จุดเริ่ม/เป้า/แร่/ป้ายอยู่บนทางเดิน', () => {
   expect(new Set(C.LEVELS.map((l) => l.id)).size).toBe(C.LEVELS.length);
   for (const lv of C.LEVELS) {
@@ -68,7 +78,7 @@ test('เล่นจริง: ผ่านด่านแรก ได้ 3 �
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
   await page.reload();
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(2);
-  await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-lit', '1');
+  await expect(page.locator('.cs-base .lit')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -133,8 +143,14 @@ test('ด่านที่ล็อก/ลิงก์มั่ว = หน้�
   await expect(page.locator('h1')).toHaveText('7. Light up the base');
   await page.click('#cs-run');
   await page.click('#cs-next');
-  await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-lit', '7');
+  await expect(page.locator('.cs-base .lit')).toHaveCount(7);
   await expect(page.locator('#cs-go')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('เครื่องไม่มีการ์ดจอ: ใช้ภาพ SVG เอง ไม่ฝืนวาด 3D', async ({ page }) => {
+  const errors = await open(page, 'p1-1');
+  await expect(page.locator('.cs-scene > svg')).toHaveCount(1); await expect(page.locator('.cs-scene canvas')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -149,13 +165,13 @@ test('เครื่องเปิด WebGL ไม่ได้: ใช้ภ�
 });
 
 test('ฉาก 3D: หุ่นไปหยุดที่เป้า แร่หาย · อยู่เฉยๆ ไม่วาดต่อเนื่อง · ปิดเสียงแล้วจำค่า', async ({ page }) => {
-  const errors = await open(page, 'p1-1');
+  const errors = await open3d(page, 'p1-1');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(page.locator('.cs-scene canvas')).toHaveAttribute('data-view', 'level');
   const at = () => page.evaluate(() => { const p = window.CodeSpaceStage.parts.bolt.g.position; return [p.x, p.z]; });
   expect(await at()).toEqual([-2, 0]);
   await run(page, 'robot.move(4);');
-  await expect(page.locator('#cs-next')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('#cs-next')).toBeVisible(GL);
   const [x, z] = await at(); expect(x).toBeCloseTo(2, 3); expect(z).toBeCloseTo(0, 3);
   await page.waitForTimeout(1200);
   const drawn = await page.evaluate(async () => { const i = window.CodeSpaceStage.parts.R.info.render, a = i.frame; await new Promise((r) => setTimeout(r, 1500)); return i.frame - a; });
@@ -166,7 +182,6 @@ test('ฉาก 3D: หุ่นไปหยุดที่เป้า แร�
 });
 
 const mood = (page) => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.mood);
-const ready3d = (page) => page.waitForFunction(() => /** @type {any} */ (window).CodeSpaceStage?.kind === '3d');
 const boltAt = (page) => page.evaluate(() => { // จุดกลางตัว Bolt บนจอ
   const { bolt, cam } = /** @type {any} */ (window).CodeSpaceStage.parts, r = document.querySelector('canvas').getBoundingClientRect(), v = bolt.g.position.clone(); v.y += .58 * bolt.g.scale.y; v.project(cam);
   return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height];
@@ -174,29 +189,29 @@ const boltAt = (page) => page.evaluate(() => { // จุดกลางตัว
 
 test('แตะ Bolt = ร้อง Tanot (ไฟล์เสียงเปิดได้) · แตะที่อื่น/ปิดเสียง = เงียบ', async ({ page }) => {
   await page.addInitScript(() => { const w = /** @type {any} */ (window); w.said = []; const d = AudioContext.prototype.decodeAudioData; AudioContext.prototype.decodeAudioData = function (b, ok, no) { return d.call(this, b, (x) => { w.said.push(x.duration); ok(x); }, no); }; const s = AudioBufferSourceNode.prototype.start; w.plays = 0; AudioBufferSourceNode.prototype.start = function (...a) { w.plays++; return s.apply(this, a); }; });
-  const errors = await open(page, '', upTo(2)); await ready3d(page);
+  const errors = await open3d(page, '', upTo(2));
   const plays = () => page.evaluate(() => /** @type {any} */ (window).plays);
   const box = await page.locator('.cs-base canvas').boundingBox();
   await page.mouse.click(box.x + 8, box.y + box.height - 8); expect(await plays()).toBe(0);
   const [x, y] = await boltAt(page); await page.mouse.click(x, y);
-  await expect.poll(plays).toBe(1);
+  await expect.poll(plays, GL).toBe(1);
   const len = await page.evaluate(() => /** @type {any} */ (window).said[0]); expect(len).toBeGreaterThan(.4); expect(len).toBeLessThan(2);
   await page.click('#cs-sound'); await page.mouse.click(x, y); await page.waitForTimeout(200); expect(await plays()).toBe(1);
   expect(errors).toEqual([]);
 });
 
 test('อารมณ์ Bolt: แพ้เศร้า ชนะดีใจ (เล่นแอนิเมชันจริง) ไม่มี error', async ({ page }) => {
-  const errors = await open(page, 'p1-1'); await page.emulateMedia({ reducedMotion: 'no-preference' }); await ready3d(page);
-  await run(page, 'robot.move(1);'); await expect.poll(() => mood(page)).toBe('sad');
-  await run(page, 'robot.move(4);'); await expect.poll(() => mood(page), { intervals: [50] }).toBe('happy');
-  await expect(page.locator('.cs-win')).toBeVisible();
+  const errors = await open3d(page, 'p1-1'); await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await run(page, 'robot.move(1);'); await expect.poll(() => mood(page), GL).toBe('sad');
+  await run(page, 'robot.move(4);'); await expect.poll(() => mood(page), { ...GL, intervals: [50] }).toBe('happy');
+  await expect(page.locator('.cs-win')).toBeVisible(GL);
   const turn = await page.evaluate(() => { const g = /** @type {any} */ (window).CodeSpaceStage.parts.bolt.g; return [Math.sin(g.rotation.y), g.position.y]; }); // หันหน้าเข้ากล้องหลังหมุนฉลอง
   expect(turn[0]).toBeCloseTo(Math.sin(.5 - Math.PI / 2), 2);
   expect(errors).toEqual([]);
 });
 
 test('ไม่แตะอะไร 1 นาที = งอน · แตะแล้วหาย · ระหว่างนั้นถ้ายังพิมพ์อยู่ไม่งอน', async ({ page }) => {
-  await page.clock.install(); const errors = await open(page, 'p1-1'); await ready3d(page);
+  await page.clock.install(); const errors = await open3d(page, 'p1-1');
   await page.clock.runFor(50000); await page.press('#cs-code', 'End'); await page.clock.runFor(50000); expect(await mood(page)).toBe('calm');
   await page.clock.runFor(12000); expect(await mood(page)).toBe('angry');
   await page.press('#cs-code', 'End'); expect(await mood(page)).toBe('calm');
@@ -219,11 +234,11 @@ test('หน้าแรก: ครบทุกแทร็กของบทเ
 });
 
 test('ปุ่มสว่าง/มืดของเว็บเปลี่ยนทั้งหน้าและฉาก 3D ทันที · ค้างไว้ในหน้าบทเรียน', async ({ page }) => {
-  const errors = await open(page); await ready3d(page);
+  const errors = await open3d(page);
   const look = () => page.evaluate(() => { const w = /** @type {any} */ (window), p = w.CodeSpaceStage?.parts; return [document.documentElement.dataset.theme, getComputedStyle(document.documentElement).backgroundColor, p?.sky, p?.S.background.image.getContext('2d').getImageData(0, 0, 1, 1).data.join()]; });
   const a = await look(); expect(a[2]).toBe(a[0]);
-  await page.click('#omeThemeBtn'); await expect.poll(async () => (await look())[2]).not.toBe(a[2]);
-  const b = await look(); expect(b[0]).toBe(b[2]); expect(b[1]).not.toBe(a[1]); expect(b[3]).not.toBe(a[3]);
+  await page.click('#omeThemeBtn'); await expect.poll(async () => (await look())[2], GL).not.toBe(a[2]); await expect.poll(async () => (await look())[1], GL).not.toBe(a[1]);
+  const b = await look(); expect(b[0]).toBe(b[2]); expect(b[3]).not.toBe(a[3]);
   expect(await page.evaluate(() => localStorage.getItem('ome:theme'))).toBe(b[0]);
   await page.goto('/coding.html'); const c = await look(); await page.click('#omeThemeBtn'); // prepare() ตั้งโหมดใหม่ทุกครั้งที่โหลด จึงกดสลับในหน้านี้เอง
   await expect.poll(async () => (await look())[1]).not.toBe(c[1]);

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 let pw; try { pw = createRequire(import.meta.url)('playwright'); } catch { pw = createRequire(new URL('../../tests/', import.meta.url))('@playwright/test'); }
 const b = await pw.chromium.launch(), page = await b.newPage({ viewport: { width: 640, height: 640 }, reducedMotion: 'reduce' });
+await page.addInitScript(() => { window.CODESPACE_3D = true; });
 await page.goto(process.argv[2] + '/codespace.html');
 await page.waitForFunction(() => window.CodeSpaceStage && window.CodeSpaceStage.kind === '3d');
 const out = await page.evaluate(async () => {
