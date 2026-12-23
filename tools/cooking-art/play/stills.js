@@ -11,5 +11,5 @@ mk('s4-ok',{heat:3,oil:.4},s=>{aro(s,1);pork(s,.85,1.1,0)});mk('s4-bad',{heat:3,
 mk('s5-ok',{heat:2,oil:.3},s=>{aro(s,1);pork(s,.95,1.1,1)});mk('s5-bad',{heat:2,over:1,oil:.3},s=>{aro(s,1);pork(s,1,1.2,1)});
 const lf=c=>s=>{s.drop('leaf',26,1.02,1.8,1.5,0);s.F.forEach(f=>{if(f.t=='leaf')f.c=c})};
 mk('s6-ok',{heat:0,oil:.2,steam:1},s=>{aro(s,1);pork(s,.95,1.1,1);lf(.45)(s)});mk('s6-bad',{heat:3,oil:.2,burn:.5},s=>{aro(s,1.2);pork(s,1,1.2,1);lf(1.85)(s)});
-mk('hero',{w:750,h:560,vessel:'plate',bg:'board',shot:9.6,cy:.52,steam:1},s=>{s.eggC=2},3);return O});
+mk('hero',{w:750,h:560,vessel:'plate',bg:'board',shot:9.6,cx:.37,cy:.55,steam:1},s=>{s.eggC=2},3);return O});
 for(const k in out)fs.writeFileSync(`${__dirname}/ck/img/${k}.webp`,Buffer.from(out[k].split(',')[1],'base64'));await b.close()})()

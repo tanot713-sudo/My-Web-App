@@ -19,7 +19,7 @@
     var c = cv.getContext('2d'), S = 60, W, H, cx, cy, dpr = 1, me = this, bgc = null, bgk = '';
     me.F = []; me.heat = 0; me.fl = 0; me.vessel = 'mortar'; me.bg = 'board'; me.oil = 0; me.sauce = 0; me.over = 0; me.eggC = -1; me.egg = { x: 0, y: 0, vx: 0, vy: 0, t: 0 }; me.pourK = -1; me.tool = null; me.t = 0; me.slide = 0; me.zoom = 1; me.zt = 1; me.flash = 0; me.dirty = 0;
     var fx = [], bub = [], st = [], rip = [];
-    me.size = function () { dpr = Math.min(2, w.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx = W / 2; cy = H * (me.shot ? me.cy || .5 : H > W ? .445 : .43); var need = Math.max(W, 2 * Math.max(cy, H - cy)) / FR; S = me.shot ? W / me.shot : need; bgk = ''; };
+    me.size = function () { dpr = Math.min(2, w.devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx = W * (me.shot && me.cx || .5); cy = H * (me.shot ? me.cy || .5 : H > W ? .445 : .43); var need = Math.max(W, 2 * Math.max(cy, H - cy)) / FR; S = me.shot ? W / me.shot : need; bgk = ''; };
     function X(x) { return cx + x * S; } function Y(y, z) { return cy - (y * SY + (z || 0) * CZ) * S; }
     me.at = function (px, py) { var b = cv.getBoundingClientRect(); return [(px - b.left - cx) / S, -(py - b.top - cy) / S / SY]; };
     me.put = function (o) { o.vx = o.vx || 0; o.vy = o.vy || 0; o.vz = o.vz || 0; o.z = o.z || 0; o.c = o.c || 0; o.l = o.l == null ? R() : o.l; o.g = 0; o.v = o.v == null ? R() * 8 | 0 : o.v; o.k = .75 + R() * .5; me.F.push(o); return o; };
