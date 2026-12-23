@@ -15,7 +15,13 @@
       { v: 'hone', s: 5.4, th: ['ปรับคมก่อนใช้', 'รูดกับเหล็กแกว่ง ดัดคมที่งอให้กลับมาตรง'], en: ['Hone before use', 'A honing rod straightens a bent edge'] },
       { v: 'stone', s: 5.4, th: ['ทื่อจริงค่อยลับ', 'เอียงใบมีดให้มุมคงที่ตลอดหิน'], en: ['Sharpen when dull', 'Hold the same angle along the stone'], tag: [[50, 14, ['ตะวันตก 18–22° · ญี่ปุ่น 12–17°', 'Western 18–22° · Japanese 12–17°']]] },
       { v: 'tomato', s: 5.4, th: ['ลองคมกับมะเขือเทศ', 'มีดคมผ่านผิวได้โดยไม่ต้องกดแรง'], en: ['Test on a tomato', 'A sharp knife slips through the skin'] },
-      { v: 'knifecare', s: 5.4, th: ['ล้าง เช็ด เก็บบล็อก', 'ล้างมีดด้วยมือ เช็ดแห้งทันที ไม่ปนกับช้อนส้อม'], en: ['Wash, dry, store', 'Hand-wash, dry at once, keep in a block'] }]
+      { v: 'knifecare', s: 5.4, th: ['ล้าง เช็ด เก็บบล็อก', 'ล้างมีดด้วยมือ เช็ดแห้งทันที ไม่ปนกับช้อนส้อม'], en: ['Wash, dry, store', 'Hand-wash, dry at once, keep in a block'] }],
+    'kitchen-basics::2': [
+      { v: 'mise', s: 5.8, th: ['เตรียมให้ครบก่อนเปิดไฟ', 'ล้าง หั่น ตวง แยกถ้วยไว้ พอลงกระทะจะได้ไม่ต้องหยุด'], en: ['Prep before heat', 'Wash, cut, measure, then cook without stopping'] },
+      { v: 'wash', s: 5.4, th: ['ล้างด้วยน้ำไหล', 'แยกใบให้น้ำผ่านถึงซอก ไม่แช่ทิ้งไว้'], en: ['Rinse under running water', 'Separate the leaves, do not soak'] },
+      { v: 'marinate', s: 5.6, th: ['หมักให้พอดี', 'ชิ้นเล็ก 30 นาที–2 ชั่วโมง นานไปเนื้อเละ'], en: ['Marinate just enough', 'Small pieces 30 min–2 h, longer turns mushy'] },
+      { v: 'blanch', s: 6.4, th: ['ลวกแล้วลงน้ำแข็ง', 'เดือดจัด 30 วินาที–2 นาที ผักเขียวและยังกรอบ'], en: ['Blanch, then ice', 'Hard boil 30 s–2 min, stays green and crisp'] },
+      { v: 'roomtemp', s: 5.4, th: ['ขนมอบ พักของให้หายเย็น', 'เนย ไข่ นม ตั้งไว้ที่อุณหภูมิห้องก่อนใช้'], en: ['Baking: lose the chill', 'Bring butter, eggs and milk to room temperature'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
