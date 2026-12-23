@@ -88,7 +88,7 @@ test('ดาว 2 เล่นจริง: เลือกดูแผนที
   await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 15000 });
   await page.goto('/codespace.html#p2-7'); await expect(page.locator('h1')).toContainText('7.'); await run(page, C.level('p2-7').solution); await expect(page.locator('.cs-win h2')).toHaveText('เรดาร์ทำงานแล้ว', { timeout: 20000 }); // เล่นภาพ ~9 วิ
   await page.click('#cs-next');
-  await expect(page.locator('.cs-base .sat')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveAttribute('href', '#p3-1'); await expect(page.locator('.cs-pl')).toHaveText(['ไฟฟ้า', 'เรดาร์', 'เหมืองแร่']);
+  await expect(page.locator('.cs-base .sat')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveAttribute('href', '#p3-1'); await expect(page.locator('.cs-pl')).toHaveText(['ไฟฟ้า', 'เรดาร์', 'เหมืองแร่', 'โรงงานหุ่น']);
   await expect(page.locator('.cs-planet[open] .cs-lv').first()).toHaveAttribute('data-id', 'p3-1'); await expect(page.locator('.cs-planet[open]')).toHaveCount(1); await page.locator('.cs-planet summary').first().click(); await expect(page.locator('.cs-lv[data-id="p1-1"]')).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -111,18 +111,38 @@ test('ดาว 3 เล่นจริง: ปุ่มประกอบลู
   await page.keyboard.press('ArrowDown'); await key('move(1)').click(); await key('total = total + read()').click(); await page.keyboard.press('ArrowDown'); await key('move(1)').click(); await key('charge(total)').click();
   await expect(code).toHaveValue(C.level('p3-7').solution);
   await page.click('#cs-run'); await expect(page.locator('.cs-win h2')).toHaveText('เหมืองเปิดแล้ว', { timeout: 20000 }); await expect(page.locator('.cs-win .st.on')).toHaveCount(3); await page.click('#cs-next');
-  await expect(page.locator('.cs-base .heap')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveCount(0);
+  await expect(page.locator('.cs-base .heap')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveAttribute('href', '#p4-1');
   expect(errors).toEqual([]);
 });
 
-test('ดาว 2–3 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
+test('ดาว 4: หยิบ/วางกล่องผิดจังหวะบอกเหตุ · ฟังก์ชันที่ไม่ได้เรียก · ค่าตายตัวไม่ผ่าน', () => {
+  const T1 = C.level('p4-1').solution, why = (id, code) => { const b = C.makeRobot(C.maps(C.level(id))[0]); try { new Function('robot', code)(b.api); } catch (e) { if (!b.result().end) throw e; } return (b.result().end || {}).why; };
+  expect(why('p4-1', 'robot.drop();')).toBe('empty'); expect(why('p4-1', 'robot.pick();robot.pick();')).toBe('full'); expect(why('p4-1', 'robot.turnRight();robot.pick();')).toBe('nobox'); expect(why('p4-1', 'robot.pick();robot.drop();')).toBe('noslot'); expect(why('p4-1', 'robot.move(1);')).toBe('shelf');
+  expect(judge('p4-1', T1.replace('robot.drop();', '')).pass).toBe(false);
+  for (const [id, a, b] of [['p4-2', 'load();\nload();\nload();', 'load();\nload();\nrobot.move(1);'], ['p4-3', 'move(n)', 'move(5)'], ['p4-4', 'i < n', 'i < 2'], ['p4-5', 'return d - 5', 'return d'], ['p4-6', 'if (hasBox())', 'if (true)'], ['p4-7', 'robot.read()', '6']]) expect(judge(id, C.level(id).solution.replace(a, b)).pass, id).toBe(false);
+  expect(C.slip('function go() {\n robot.move(1);\n}\ngo;')).toEqual({ why: 'call', line: 1, v: 'go' }); expect(C.slip('function go() { }\n// go();')).toMatchObject({ why: 'call' }); expect(C.slip('function go() { }\ngo();')).toBeNull();
+});
+
+test('ดาว 4 เล่นจริง: เติมท่าใหม่ด้วยปุ่ม · ลืมเรียกบอกชื่อท่า · จบบอสแล้วหุ่นช่วยงานครบ', async ({ page }) => {
+  const errors = await open(page, 'p4-1', upTo(27)); const code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip').getByText(t, { exact: true });
+  await run(page, 'function turnAround() {\n  robot.turnRight();\n}\nrobot.pick();'); await expect(page.locator('#cs-msg')).toContainText('turnAround();', { timeout: 20000 });
+  await page.click('#cs-reset'); await code.evaluate((el) => { el.focus(); el.setSelectionRange(26, 26); }); await key('turnRight()').click(); await key('turnRight()').click();
+  await expect(code).toHaveValue(C.level('p4-1').solution + '\n'); await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 20000 });
+  await page.goto('/codespace.html#p4-7'); await expect(page.locator('h1')).toContainText('7.'); await run(page, C.level('p4-7').solution);
+  await expect(page.locator('.cs-win h2')).toHaveText('โรงงานเดินเครื่องแล้ว', { timeout: 20000 }); await page.click('#cs-next'); await expect(page.locator('.cs-base .crew')).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
+
+test('ดาว 2–4 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
   const errors = await open3d(page, 'p2-1', upTo(10)); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const sky = () => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.S.background.image.getContext('2d').getImageData(0, 200, 1, 1).data.join()), ice = await sky();
   await run(page, C.level('p2-1').solution); await expect(page.locator('#cs-tell')).toHaveText('"meteor"', GL);
   await expect(page.locator('.cs-win')).toBeVisible(GL); await expect(page.locator('#cs-tell')).toBeHidden();
   await page.click('#cs-back', { force: true }); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-sats', '3', GL); expect(await sky()).not.toBe(ice);
   await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [SAVE, upTo(17)]); await page.goto('/codespace.html#p3-1'); await expect(page.locator('.cs-scene canvas')).toHaveAttribute('data-view', 'level', GL); expect(await sky()).not.toBe(ice);
-  await page.click('#cs-back'); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-heap', '3', GL);
+  await page.click('#cs-back'); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-heap', '3', GL); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-crew', '0');
+  await page.evaluate(([k, v]) => localStorage.setItem(k, JSON.stringify(v)), [SAVE, upTo(23)]); await page.goto('/codespace.html#p4-2'); await expect(page.locator('.cs-scene canvas')).toHaveAttribute('data-view', 'level', GL); expect(await sky()).not.toBe(ice);
+  await page.click('#cs-back'); await expect(page.locator('.cs-base canvas')).toHaveAttribute('data-crew', '2', GL);
   expect(errors).toEqual([]);
 });
 

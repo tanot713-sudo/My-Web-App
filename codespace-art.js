@@ -44,20 +44,23 @@
       c(gx, gy, 18, 'f-off') + p('M' + (gx + 3) + ' ' + (gy - 14) + 'l-12 16h8l-3 12l12 -16h-8Z', 'f-jade') + '</g>';
     var ore = m.ore.map(function (o) { return '<g class="ore">' + crystal(o[0] * U + 32, o[1] * U + 34) + '</g>'; }).join('');
     var met = (m.met || []).map(function (o) { return '<g class="ore met">' + rock(o[0] * U + 32, o[1] * U + 30, .9, true) + c(o[0] * U + 26, o[1] * U + 32, 5, 'f-err') + c(o[0] * U + 40, o[1] * U + 26, 3, 'f-err') + '</g>'; }).join('');
+    function crate(x, y, k) { return '<g class="crate"' + (k ? ' style="opacity:0"' : '') + '>' + r(x - 15, y - 15, 30, 30, 'f-gold', 4) + r(x - 15, y - 3, 30, 6, 'f-gold-lo') + r(x - 3, y - 15, 6, 30, 'f-gold-lo') + '</g>'; }
+    function rack(o) { return r(o[0] * U + 6, o[1] * U + 10, U - 12, U - 14, 'f-dark', 8) + r(o[0] * U + 10, o[1] * U + 8, U - 20, U - 20, 'f-hull-lo', 6); }
+    var box = (m.box || []).map(function (o) { return rack(o) + '<g class="box">' + crate(o[0] * U + 32, o[1] * U + 30) + '</g>'; }).join('') + (m.slot || []).map(function (o) { return rack(o) + '<rect x="' + (o[0] * U + 17) + '" y="' + (o[1] * U + 15) + '" width="30" height="30" rx="4" class="s-jade" stroke-width="3" stroke-dasharray="5 4"/><g class="slot">' + crate(o[0] * U + 32, o[1] * U + 30, true) + '</g>'; }).join('');
     var sig = m.beacon.map(function (b) { // ป้ายสัญญาณลอยเหนือช่อง หุ่นยืนอยู่ก็ยังเห็นเลข
       var bx = b[0] * U + 32, by = b[1] * U - 22;
       return '<g class="beacon">' + p('M' + bx + ' ' + (by + 14) + 'V' + (by + 32), 's-dark', ' stroke-width="5"') + r(bx - 24, by - 18, 48, 36, 'f-dark', 8) +
         '<text class="sig" x="' + bx + '" y="' + (by + 9) + '">?</text></g>';
     }).join('');
     return '<svg viewBox="0 -44 ' + W + ' ' + (H + 60) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
-      r(-8 * U, -13 * U, (m.w + 16) * U, (m.h + 26) * U, 'f-ground') + g + lo + hi + pad + ore + met +
+      r(-8 * U, -13 * U, (m.w + 16) * U, (m.h + 26) * U, 'f-ground') + g + lo + hi + pad + box + ore + met +
       '<g class="look" id="cs-look">' + p('M20 0L70 -26V26Z', 'f-jade') + '</g><path class="zap" id="cs-zap" d="M22 0H58"/>' +
       '<g class="boom" id="cs-boom">' + p('M0 -26L7 -9L25 -12L12 1L22 17L4 11L-6 26L-9 9L-26 8L-12 -3L-18 -19L-3 -11Z', 'f-gold') + '</g>' +
-      '<g class="bot" id="cs-bot"><g class="bot-turn" id="cs-turn"><g class="bot-body">' + bot() + '</g></g></g>' + sig + '</svg>';
+      '<g class="bot" id="cs-bot"><g class="bot-turn" id="cs-turn"><g class="bot-body">' + bot() + '<g id="cs-held" style="opacity:0">' + r(20, -11, 22, 22, 'f-gold', 3) + r(29, -11, 4, 22, 'f-gold-lo') + '</g></g></g></g>' + sig + '</svg>';
   }
 
   /* ฐาน 1200×600 จุดสำคัญอยู่ช่วง x 330–870 เพราะจอแนวตั้งเห็นแค่กลางภาพ */
-  function base(on, n, n3) {
+  function base(on, n, n3, n4) {
     var s = '', i;
     for (i = 0; i < 90; i++) s += '<circle cx="' + (rnd(i, 1) * 1200).toFixed(0) + '" cy="' + (rnd(i, 2) * 400).toFixed(0) + '" r="' + (1 + rnd(i, 3) * 1.8).toFixed(1) + '" class="f-white tw" opacity=".7"/>';
     var planet = '<g transform="translate(765 215) rotate(-16)">' + c(0, 0, 60, 'f-planet') + p('M0 -60a60 60 0 0 1 0 120a86 86 0 0 0 0 -120Z', 'f-planet-lo') + '<ellipse rx="100" ry="20" class="s-ring" stroke-width="6"/>' +
@@ -81,11 +84,12 @@
       r(540, 494, 80, 46, 'f-hull', 10) + r(540, 528, 80, 14, 'f-hull-lo', 6) + p('M585 500l-15 18h10l-4 14l15 -18h-10Z', 'lamp j');
     var ship = '<g transform="translate(980 470) rotate(-24)">' + p('M-90 24Q-40 -34 70 -20Q104 -10 112 6Q60 34 -90 24Z', 'f-hull') + p('M-90 24Q20 30 112 6Q60 34 -90 24Z', 'f-hull-lo') + p('M-84 20l-26 -46l44 22Z', 'f-err') + e(52, -4, 20, 9, 'f-dark') + '</g>' + e(985, 512, 150, 20, 'f-ground-hi');
     var heap = [430, 700, 850, 520, 820, 640, 380].slice(0, n3 || 0).map(function (x, k) { return '<g class="heap">' + crystal(x, 562 - (k % 2) * 12) + '</g>'; }).join(''); // ดาว 3: ด่านละก้อน
+    var crew = [410, 745, 545, 660, 805, 350, 600].slice(0, n4 || 0).map(function (x, k) { return '<g class="crew" transform="translate(' + x + ' ' + (572 - (k % 3) * 9) + ') scale(.62)">' + r(-26, 4, 52, 16, 'f-dark', 8) + r(-20, -28, 40, 36, k % 2 ? 'f-hull' : 'f-gold', 12) + r(-14, -20, 28, 16, 'f-dark', 7) + c(-6, -12, 3.4, 'f-jade') + c(6, -12, 3.4, 'f-jade') + c(0, -36, 4, 'f-err') + '</g>'; }).join(''); // ดาว 4: ด่านละตัว
     var sats = ''; for (i = 0; i < (n || 0); i++) sats += '<g class="sat" transform="translate(' + (345 + i * 82) + ' ' + (150 + Math.round(34 * Math.sin(i * 2.1))) + ') rotate(' + (-20 + i * 13) + ')">' + r(-22, -5, 14, 10, 'f-jade', 1) + r(8, -5, 14, 10, 'f-jade', 1) + r(-7, -7, 14, 14, 'f-hull', 3) + '</g>'; // ดาว 2: ด่านละดวง
     var botG = '<g class="bot" transform="translate(470 545)">' + e(0, 24, 40, 8, 'f-ground-lo') + r(-34, 6, 68, 18, 'f-dark', 9) + r(-26, -34, 52, 44, 'f-hull', 14) + r(-18, -25, 36, 20, 'f-dark', 9) + c(-7, -15, 4, 'f-jade') + c(8, -15, 4, 'f-jade') + p('M0 -34V-48', 's-hull', ' stroke-width="4"') + c(0, -51, 5, 'f-err') + '</g>';
     return '<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + '<defs><linearGradient id="cs-sky" x2="0" y2="1"><stop class="g-top"/><stop offset=".7" class="g-low"/></linearGradient></defs><rect width="1200" height="600" fill="url(#cs-sky)"/>' +
       s + planet + hills + part(0, lampPost) + part(3, tower) + part(2, dome(570, 82, [[-44, 40, 24, 24], [-10, 40, 24, 24], [24, 40, 24, 24]])) + part(4, dome(780, 58, [[-26, 34, 20, 20], [6, 34, 20, 20]])) +
-      part(5, tube) + part(1, solar) + part(6, core) + ship + botG + heap + sats + '</svg>';
+      part(5, tube) + part(1, solar) + part(6, core) + ship + botG + heap + crew + sats + '</svg>';
   }
   /* ฉาก SVG: ใช้เมื่อเครื่องเปิด 3D ไม่ได้ · หน้าตาเดียวกับ create() ใน codespace-3d.js (mount/map/step/win/base) */
   function svgStage() {
@@ -98,7 +102,7 @@
       onTap: null, mood: function () { },
       mount: function (host, draw) { var me = this; box = host; host.onclick = function (e) { if (me.onTap && e.target.closest('.bot')) me.onTap(); }; draw(); },
       map: function (m) { set(map(m)); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face(); },
-      base: function (passed, n, n3) { set(base(passed, n, n3)); },
+      base: function (passed, n, n3, n4) { set(base(passed, n, n3, n4)); },
       step: function (s, ms) {
         box.style.setProperty('--step', ms + 'ms');
         if (s.op === 'go') { put('cs-bot', s.x, s.y); if (s.ore != null) box.querySelectorAll('.ore:not(.met)')[s.ore].classList.add('got'); }
@@ -109,6 +113,8 @@
           var f = $(s.op === 'scan' ? 'cs-look' : 'cs-zap'), at = $('cs-bot').style.transform; f.style.transform = at + ' rotate(' + spin * 90 + 'deg)'; f.classList.add('on'); setTimeout(function () { f.classList.remove('on'); }, ms);
           if (s.op === 'zap' && s.at >= 0) box.querySelectorAll('.met')[s.at].classList.add('got');
         }
+        else if (s.op === 'pick') { box.querySelectorAll('.box .crate')[s.at].style.opacity = 0; $('cs-held').style.opacity = 1; }
+        else if (s.op === 'drop') { box.querySelectorAll('.slot .crate')[s.at].style.opacity = 1; $('cs-held').style.opacity = 0; }
         else if (s.op === 'crash') { put('cs-boom', s.x, s.y); $('cs-boom').classList.add('on'); $('cs-bot').classList.add('hit'); }
       },
       win: function () { $('cs-pad').classList.add('done'); return Promise.resolve(); }

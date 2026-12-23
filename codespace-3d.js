@@ -17,6 +17,9 @@ const DAY2 = { ...DAY, sky0: '#e6fbef', sky1: '#bfeaf0', sky2: '#93c9ee', ground
 /* ดาว 3 เหมืองแร่: ถ้ำม่วง คริสตัลเขียว */
 const DAWN3 = { ...DAWN, sky0: '#f3a6c8', sky1: '#8a55b8', sky2: '#2f1f63', ground: '#8f57b5', ground2: '#6f3f98', cliff: '#4c2c74', rock: '#7a479f', rock2: '#a670c9', plant: '#ffb84d', cry: '#2fe08a', planet: '#9fe3ff', amb: '#d8a6ff', rim: '#7fe0ff' };
 const DAY3 = { ...DAY, sky0: '#ffeaf3', sky1: '#e6d3fa', sky2: '#bfb4f2', ground: '#b98bdc', ground2: '#9a6cc2', cliff: '#77509f', rock: '#a477c9', rock2: '#cba6e6', plant: '#f0a040', cry: '#14b871', planet: '#a9dcf5', amb: '#f3e6ff', rim: '#a9d8ff' };
+/* ดาว 4 โรงงานหุ่น: ป่าเขียว ฟ้าเหลือง คริสตัลชมพู */
+const DAWN4 = { ...DAWN, sky0: '#ffe39a', sky1: '#6fc296', sky2: '#24506b', ground: '#4f9d63', ground2: '#3b7f58', cliff: '#2b5a50', rock: '#467f63', rock2: '#6bab7e', plant: '#ffd257', cry: '#ff6fae', planet: '#ffb59c', amb: '#c9f0b5', rim: '#ffd9a0' };
+const DAY4 = { ...DAY, sky0: '#fff6d2', sky1: '#d3f2dc', sky2: '#a3dcd0', ground: '#86cf8e', ground2: '#65b07c', cliff: '#4c8a6e', rock: '#6aac83', rock2: '#9fdca4', plant: '#f2b93b', cry: '#ea4f92', planet: '#ffc7b0', amb: '#f1ffe6', rim: '#ffe2b0' };
 const WHITE = '#fbfaff', NAVY = '#2b3060', ORANGE = '#ff9b2f', GOLD = '#ffd35c', CYAN = '#6ff4ff', RED = '#ff5d5d', LAMP_OFF = '#1a1b3a', LAMP_ON = '#ffb52e';
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], YAW = .5, HALF = Math.PI / 2;
 const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 - (1 - k) ** 3, pop: (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 };
@@ -173,7 +176,7 @@ export function create() {
   const stars = (() => { const a = []; for (let i = 0; i < 420; i++) { const t = rnd() * 6.28, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u) * 60; a.push(q * Math.cos(t), u * 60, q * Math.sin(t)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, transparent: true })); })(); S.add(stars);
   const planet = new T.Group(); mesh(planet, new T.SphereGeometry(1, 40, 28), M.planet).receiveShadow = false; { const r = mesh(planet, new T.RingGeometry(1.35, 1.9, 64), flat('#ffd8ae', { side: T.DoubleSide, transparent: true, opacity: .55 })); r.rotation.set(1.95, .35, 0); } planet.children.forEach((o) => { o.castShadow = false; }); S.add(planet);
   const sun = new T.Group(); mesh(sun, new T.SphereGeometry(1, 32, 20), M.sun); glow(sun, '#ffd9a0', 7, 0, 0, 0, .8, true); S.add(sun);
-  let hue = 1; const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, [DAWN, DAWN2, DAWN3][hue - 1]] : [EVE, [DAY, DAY2, DAY3][hue - 1]];
+  let hue = 1; const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, [DAWN, DAWN2, DAWN3, DAWN4][hue - 1]] : [EVE, [DAY, DAY2, DAY3, DAY4][hue - 1]];
   let [lo, hi] = tone(), lit = 1;
   const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(lo[n]).lerp(cb.set(hi[n]), t), num = (n, t) => lo[n] + (hi[n] - lo[n]) * t;
   new MutationObserver(() => { const was = lo; [lo, hi] = tone(); if (lo !== was) { paint(lit); if (view) kick(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -215,6 +218,8 @@ export function create() {
   let pos = [0, 0], dir = 0, moved = 0, epoch = 0;
   const px = (x) => x - (level.m.w - 1) / 2, pz = (y) => y - (level.m.h - 1) / 2;
   function screen(s, text) { s.g.fillStyle = '#10163a'; s.g.fillRect(0, 0, 128, 128); s.g.fillStyle = CYAN; s.g.font = 'bold 96px ui-monospace,monospace'; s.g.textAlign = 'center'; s.g.fillText(text, 64, 98); s.tex.needsUpdate = true; }
+  function crate(p, x, y, z, s) { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s); p.add(g); mesh(g, slab(.46, .42, .46, .06, .03), M.orange); for (const d of [0, HALF]) mesh(g, new T.BoxGeometry(.48, .07, .1), M.white, 0, .22, 0).rotation.y = d; mesh(g, new T.BoxGeometry(.1, .02, .49), M.white, 0, .425, 0); return g; }
+  function carry(on) { if (!bolt.load) { if (!on) return; bolt.load = crate(bolt.body, .36, .16, 0, .72); } bolt.load.visible = on; }
   function build(m) {
     wipe(level && level.g); const g = new T.Group(), stat = new T.Group(), C = window.CodeSpace; seed = m.w * 31 + m.h * 7 + m.goal[0]; level = { m, g, fit: [], ore: [], sig: [] }; S.add(g);
     const rx = m.w / 2 + .75, rz = m.h / 2 + .75; island(stat, rx, rz);
@@ -222,7 +227,7 @@ export function create() {
     for (let y = -1; y <= m.h; y++) for (let x = -1; x <= m.w; x++) {
       const X = px(x), Z = pz(y);
       if (C.isOpen(m, x, y)) { mesh(stat, slab(.94, .2, .94, .16), (x + y) % 2 ? M.tileA : M.tileB, X, 0, Z); level.fit.push(new T.Vector3(X - .95, -.3, Z + .95), new T.Vector3(X + .95, -.3, Z + .95), new T.Vector3(X - .95, 0, Z - .95), new T.Vector3(X + .95, 0, Z - .95), new T.Vector3(X, 1.5, Z)); continue; }
-      if (posts.some((c) => c[0] === x && c[1] === y)) continue;
+      if (posts.concat(m.box || [], m.slot || []).some((c) => c && c[0] === x && c[1] === y)) continue;
       const jx = X + (rnd() - .5) * .3, jz = Z + (rnd() - .5) * .3, q = rnd(); if (!inside(jx, jz, rx, rz)) continue;
       const near = DIRS.some((d) => C.isOpen(m, x + d[0], y + d[1])); // ช่องติดทางเดินเป็นหินเสมอ ตรงกับข้อความ "ชนหิน"
       if (near) rock(stat, X + (rnd() - .5) * .12, .1, Z + (rnd() - .5) * .12, .19 + rnd() * .13); else if (q < .4) rock(stat, jx, .12, jz, .22 + rnd() * .2); else if (q < .65) plant(stat, jx, jz, 1); else if (q < .85) crater(stat, jx, jz, .2 + rnd() * .12);
@@ -237,6 +242,9 @@ export function create() {
     level.bolt = mesh(g, new T.ExtrudeGeometry(sh, { depth: .07, bevelSize: .015, bevelThickness: .015 }), M.gold, gx, .75, gz); level.bolt.rotation.y = YAW; level.halo = glow(g, '#ffc23d', 1.5, gx, .7, gz, .28);
     level.ore = m.ore.map((o) => crystal(g, px(o[0]), .2, pz(o[1])));
     level.met = (m.met || []).map(([x, y]) => { const o = new T.Group(); o.position.set(px(x), .2, pz(y)); g.add(o); rock(o, 0, .3, 0, .36); rock(o, .2, .12, .2, .16); rock(o, -.24, .1, .12, .13); o.children.forEach((c) => { c.material = M.met; }); glow(o, '#ff7a3a', 1.5, 0, .3, 0, .4); return o; });
+    const rack = (o) => { const X = px(o[0]), Z = pz(o[1]); mesh(g, slab(.8, .22, .8, .1), M.navy, X, .02, Z); mesh(g, slab(.68, .05, .68, .08, .02), M.tileB, X, .24, Z); level.fit.push(new T.Vector3(X - .5, 0, Z + .5), new T.Vector3(X + .5, 0, Z - .5), new T.Vector3(X, .9, Z)); return [X, Z]; };
+    level.box = (m.box || []).map((o) => { const [X, Z] = rack(o); return crate(g, X, .3, Z, 1); });
+    level.slot = (m.slot || []).map((o) => { const [X, Z] = rack(o), q = mesh(g, new T.TorusGeometry(.2, .03, 8, 28), M.ring, X, .32, Z); q.rotation.x = HALF; return crate(g, X, .3, Z, 1); });
     level.sig = posts.map((c, i) => {
       const [, , d] = c, b = m.beacon[i], o = new T.Group(); o.position.set(px(b[0]) + d[0] * .74, 0, pz(b[1]) + d[1] * .74); g.add(o);
       mesh(o, new T.CylinderGeometry(.035, .05, .8, 10), M.navy, 0, .4, 0); const top = new T.Group(); top.position.y = 1.02; top.rotation.y = YAW; o.add(top); mesh(top, slab(.62, .54, .12, .05, .03), M.white, 0, -.27, 0);
@@ -246,7 +254,7 @@ export function create() {
   function map(m) {
     epoch++; tweens = []; if (base) base.g.visible = false;
     const same = level && JSON.stringify(level.m) === JSON.stringify(m); if (!same) build(m);
-    level.g.visible = true; level.done = false; level.met.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.ore.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.sig.forEach((s) => screen(s, '?'));
+    level.g.visible = true; level.done = false; carry(false); level.box.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.slot.forEach((o) => { o.visible = false; }); level.met.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.ore.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.sig.forEach((s) => screen(s, '?'));
     level.beam.material.opacity = .2; level.beam.scale.set(1, 1, 1); level.halo.material.opacity = .28; level.halo.scale.setScalar(1.5);
     pos = m.start.slice(0, 2); dir = m.start[2]; pose(); bolt.g.position.set(px(pos[0]), .2, pz(pos[1])); bolt.g.rotation.set(0, -dir * HALF, 0); bolt.g.scale.setScalar(1.12);
     hue = m.planet || 1; [lo, hi] = tone(); paint(1); view = canvas.dataset.view = 'level'; fit(); kick(); idle();
@@ -275,6 +283,10 @@ export function create() {
       const l = mesh(level.g, new T.CylinderGeometry(.045, .045, 1, 10), M.red, px(pos[0]) + (s.x - pos[0]) * .55, .78, pz(pos[1]) + (s.y - pos[1]) * .55); l.rotation.set(0, -dir * HALF, HALF, 'YXZ'); const o = s.at < 0 ? null : level.met[s.at];
       if (o) setTimeout(() => { if (e !== epoch) return; burst(level.g, o.position.x, .5, o.position.z, M.met, 16); tween(260, (k) => { o.scale.setScalar(1.001 - k); if (k === 1) o.visible = false; }, EASE.out); }, still.matches ? 0 : ms * .3);
       tween(ms * .8, (k, t) => { l.scale.set(1.6 - 1.5 * t, 1, 1.6 - 1.5 * t); b.body.position.x = -.07 * Math.sin(t * Math.PI); }, EASE.line).then(() => { b.body.position.x = 0; l.removeFromParent(); l.geometry.dispose(); });
+    } else if (s.op === 'pick') {
+      const o = level.box[s.at]; tween(ms * .9, (k, t) => { o.position.y = .3 + .3 * k; o.scale.setScalar(1.001 - k); armY(.34 + .1 * Math.sin(t * Math.PI)); if (k === 1) { o.visible = false; o.position.y = .3; if (e === epoch) carry(true); } });
+    } else if (s.op === 'drop') {
+      const o = level.slot[s.at]; carry(false); o.visible = true; tween(ms * .9, (k) => { o.scale.setScalar(.6 + .4 * k); o.position.y = .3 + .35 * (1 - k); if (k === 1 && e === epoch) burst(level.g, o.position.x, .5, o.position.z, M.gold, 6); }, EASE.pop);
     } else if (s.op === 'charge') done();
     else if (s.op === 'crash') {
       const dx = s.x - pos[0], dz = s.y - pos[1], x = px(pos[0]), z = pz(pos[1]);
@@ -331,8 +343,19 @@ export function create() {
     if (!base.heap) { base.ore = mat('#1fcf80', { emissive: '#12b56c', emissiveIntensity: .5, roughness: .2, flatShading: true }); base.heap = HEAP.map(([x, z, s]) => { const g = crystal(base.g, x, 0, z, s); g.traverse((o) => { if (o.isMesh) o.material = base.ore; if (o.isSprite) o.material.color.set('#2fe08a'); }); return g; }); }
     base.heap.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.heap = n;
   }
-  function drawBase(passed, up2, up3) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0);
+  const CREW = [[-3, .9, 2.4], [2.9, 2.3, 3.6], [-3.9, 2.9, .4], [.9, 1.9, -.6], [3.6, -.3, 2.9], [-2.6, -.2, .9], [.2, 3.2, 1.6]];
+  function crew(n) { // ดาว 4: ผ่านด่านละหนึ่ง = หุ่นช่วยงานหนึ่งตัว
+    if (!base.crew) base.crew = CREW.map(([x, z, a], i) => {
+      const q = new T.Group(); q.position.set(x, 0, z); q.rotation.y = -1.15 + Math.sin(a) * .5; q.scale.setScalar(1.15); base.g.add(q);
+      mesh(q, new T.CapsuleGeometry(.1, .2, 6, 14), M.navy, 0, .1, .13).rotation.z = HALF; mesh(q, new T.CapsuleGeometry(.1, .2, 6, 14), M.navy, 0, .1, -.13).rotation.z = HALF;
+      mesh(q, slab(.34, .3, .4, .1, .05), i % 2 ? M.white : M.orange, 0, .16, 0); const h = mesh(q, new T.SphereGeometry(.2, 24, 18), M.white, 0, .6, 0); h.scale.set(.95, .8, 1.1);
+      mesh(q, new T.SphereGeometry(.17, 20, 16), M.visor, .07, .6, 0).scale.set(.85, .62, .95); for (const k of [-1, 1]) mesh(q, new T.SphereGeometry(.026, 10, 8), M.eye, .205, .61, k * .055);
+      mesh(q, new T.CylinderGeometry(.01, .01, .14, 6), M.navy, 0, .8, 0); mesh(q, new T.SphereGeometry(.035, 10, 8), i % 2 ? M.red : M.gold, 0, .88, 0); return q;
+    });
+    base.crew.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.crew = n;
+  }
+  function drawBase(passed, up2, up3, up4) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
