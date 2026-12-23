@@ -1,0 +1,110 @@
+/* codespace-art.js — ภาพสำรองของ codespace.html เมื่อเปิด 3D (codespace-3d.js) ไม่ได้ เป็น SVG ล้วน (สีมาจากคลาส .f-* / .s-* ในหน้า ห้ามใส่สีตรงๆ)
+   base(passed[]) = ฐานหน้าแรก ชิ้นที่ i ติดไฟเมื่อผ่านด่าน i · map(m) = แผนที่ด่าน ช่องละ 64 */
+(function (root) {
+  'use strict';
+  var U = 64;
+  function rnd(a, b) { var v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); } // ตายตัว: ภาพเดิมทุกครั้ง
+  function r(x, y, w, h, cls, rx) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx || 0) + '" class="' + cls + '"/>'; }
+  function c(x, y, q, cls) { return '<circle cx="' + x + '" cy="' + y + '" r="' + q + '" class="' + cls + '"/>'; }
+  function e(x, y, a, b, cls, more) { return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + a + '" ry="' + b + '" class="' + cls + '"' + (more || '') + '/>'; }
+  function p(d, cls, more) { return '<path d="' + d + '" class="' + cls + '"' + (more || '') + '/>'; }
+
+  /* หุ่น Bolt มองจากบน หันขวา ศูนย์กลาง 0,0 */
+  function bot() {
+    return p('M20 -13L64 -26V26L20 13Z', 'f-gold', ' opacity=".22"') +
+      r(-22, -25, 40, 11, 'f-dark', 5) + r(-22, 14, 40, 11, 'f-dark', 5) +
+      r(-20, -18, 40, 36, 'f-hull-lo', 11) + r(-20, -18, 38, 32, 'f-hull', 11) +
+      r(-14, -9, 13, 18, 'f-jade', 4) + r(4, -11, 13, 22, 'f-dark', 6) + c(11, -4, 3.2, 'f-jade') + c(11, 5, 3.2, 'f-jade') + c(-17, 0, 3, 'f-err');
+  }
+  function crystal(x, y) {
+    return p('M' + x + ' ' + (y - 20) + 'l11 13l-4 19h-14l-4 -19Z', 'f-jade') + p('M' + x + ' ' + (y - 20) + 'l-11 13l4 19h7Z', 'f-white', ' opacity=".45"');
+  }
+  function rock(x, y, k, s) {
+    var q = 13 + k * 10;
+    return e(x, y + q * .55, q * 1.15, q * .5, 'f-rock-lo') + p('M' + (x - q) + ' ' + (y + q * .5) + 'l' + q * .3 + ' ' + -q * 1.1 + 'l' + q * .8 + ' ' + -q * .5 + 'l' + q * .7 + ' ' + q * .6 + 'l' + q * .3 + ' ' + q + 'Z', 'f-rock') +
+      (s ? p('M' + (x - q * .7) + ' ' + (y - q * .6) + 'l' + q * .8 + ' ' + -q * .5 + 'l' + q * .1 + ' ' + q * .7 + 'Z', 'f-rock-hi') : '');
+  }
+
+  function map(m) {
+    var W = m.w * U, H = m.h * U, g = '', x, y, C = root.CodeSpace;
+    for (y = -13; y < m.h + 13; y++) for (x = -8; x < m.w + 8; x++) { // เกินขอบแผนที่ ให้จอทุกสัดส่วนเห็นพื้นเต็ม
+      if (C.isOpen(m, x, y)) continue;
+      var v = rnd(x + 9, y + 5), px = x * U + 32 + (rnd(y, x) - .5) * 14, py = y * U + 32 + (rnd(x, y + 3) - .5) * 14;
+      if (v < .2) g += e(px, py, 20, 14, 'f-ground-lo') + e(px, py + 3, 16, 10, 'f-ground-hi', ' opacity=".45"');
+      else if (v < .52) g += rock(px, py, rnd(x + 2, y + 8), v < .4);
+      else if (v < .7) g += c(px, py, 3, 'f-ground-hi') + c(px + 13, py + 9, 2, 'f-ground-lo');
+    }
+    var lo = '', hi = '';
+    for (y = 0; y < m.h; y++) for (x = 0; x < m.w; x++) if (C.isOpen(m, x, y)) {
+      lo += r(x * U + 1, y * U + 8, U - 2, U - 1, 'f-tile-lo', 9);
+      hi += r(x * U + 2, y * U + 2, U - 4, U - 4, (x + y) % 2 ? 'f-tile' : 'f-tile-hi', 8);
+    }
+    var gx = m.goal[0] * U + 32, gy = m.goal[1] * U + 32;
+    var pad = '<g class="pad" id="cs-pad">' + c(gx, gy, 25, 'f-dark') + '<circle cx="' + gx + '" cy="' + gy + '" r="27" class="s-jade ring" stroke-width="3"/>' +
+      c(gx, gy, 18, 'f-off') + p('M' + (gx + 3) + ' ' + (gy - 14) + 'l-12 16h8l-3 12l12 -16h-8Z', 'f-jade') + '</g>';
+    var ore = m.ore.map(function (o) { return '<g class="ore">' + crystal(o[0] * U + 32, o[1] * U + 34) + '</g>'; }).join('');
+    var sig = m.beacon.map(function (b) { // ป้ายสัญญาณลอยเหนือช่อง หุ่นยืนอยู่ก็ยังเห็นเลข
+      var bx = b[0] * U + 32, by = b[1] * U - 22;
+      return '<g class="beacon">' + p('M' + bx + ' ' + (by + 14) + 'V' + (by + 32), 's-dark', ' stroke-width="5"') + r(bx - 24, by - 18, 48, 36, 'f-dark', 8) +
+        '<text class="sig" x="' + bx + '" y="' + (by + 9) + '">?</text></g>';
+    }).join('');
+    return '<svg viewBox="0 -44 ' + W + ' ' + (H + 60) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+      r(-8 * U, -13 * U, (m.w + 16) * U, (m.h + 26) * U, 'f-ground') + g + lo + hi + pad + ore +
+      '<g class="boom" id="cs-boom">' + p('M0 -26L7 -9L25 -12L12 1L22 17L4 11L-6 26L-9 9L-26 8L-12 -3L-18 -19L-3 -11Z', 'f-gold') + '</g>' +
+      '<g class="bot" id="cs-bot"><g class="bot-turn" id="cs-turn"><g class="bot-body">' + bot() + '</g></g></g>' + sig + '</svg>';
+  }
+
+  /* ฐาน 1200×600 จุดสำคัญอยู่ช่วง x 330–870 เพราะจอแนวตั้งเห็นแค่กลางภาพ */
+  function base(on) {
+    var s = '', i;
+    for (i = 0; i < 90; i++) s += '<circle cx="' + (rnd(i, 1) * 1200).toFixed(0) + '" cy="' + (rnd(i, 2) * 400).toFixed(0) + '" r="' + (1 + rnd(i, 3) * 1.8).toFixed(1) + '" class="f-white tw" opacity=".7"/>';
+    var planet = '<g transform="translate(765 215) rotate(-16)">' + c(0, 0, 60, 'f-planet') + p('M0 -60a60 60 0 0 1 0 120a86 86 0 0 0 0 -120Z', 'f-planet-lo') + '<ellipse rx="100" ry="20" class="s-ring" stroke-width="6"/>' +
+      p('M-60 0a60 60 0 0 1 120 0Z', 'f-planet') + p('M0 -60a60 60 0 0 1 60 60H22A86 86 0 0 0 0 -60Z', 'f-planet-lo') + '</g>';
+    var hills = p('M0 420Q160 340 330 400T660 385T960 395T1200 370V600H0Z', 'f-ground-lo') + p('M0 470Q240 430 520 455T1200 440V600H0Z', 'f-ground');
+    for (i = 0; i < 16; i++) hills += e(rnd(i, 7) * 1200, 520 + rnd(i, 8) * 70, 16 + rnd(i, 9) * 26, 6 + rnd(i, 9) * 6, i % 2 ? 'f-ground-lo' : 'f-ground-hi', ' opacity=".6"');
+    function part(n, d) { return '<g class="' + (on[n] ? 'lit' : '') + '">' + d + '</g>'; }
+    var lampPost = '';
+    [360, 845].forEach(function (x) { lampPost += '<circle cx="' + x + '" cy="398" r="46" class="f-gold glow" opacity=".16" fill-opacity=".2"/>' + r(x - 3, 400, 6, 80, 'f-hull-lo') + c(x, 398, 10, 'lamp'); });
+    var solar = '';
+    [385, 455].forEach(function (x) { solar += r(x + 26, 470, 6, 34, 'f-hull-lo') + p('M' + x + ' 480l14 -40h50l-14 40Z', 'lamp j') + p('M' + (x + 7) + ' 460h50M' + (x + 25) + ' 480l14 -40', 's-dark', ' stroke-width="2"'); });
+    function dome(x, w, wins) {
+      var d = p('M' + (x - w) + ' 480a' + w + ' ' + w * .92 + ' 0 0 1 ' + 2 * w + ' 0Z', 'f-hull') + p('M' + (x + w * .3) + ' ' + (480 - w * .875) + 'A' + w + ' ' + w * .92 + ' 0 0 1 ' + (x + w) + ' 480h' + -w * .35 + 'Q' + (x + w * .62) + ' ' + (480 - w * .5) + ' ' + (x + w * .3) + ' ' + (480 - w * .875) + 'Z', 'f-hull-lo') + r(x - w - 6, 478, 2 * w + 12, 12, 'f-hull-lo', 4);
+      wins.forEach(function (q) { d += r(x + q[0], 480 - q[1], q[2], q[3], 'lamp', 6); });
+      return d;
+    }
+    var tower = p('M676 480L694 300L712 480M682 420H706M680 450H708M687 370H701', 's-hull', ' stroke-width="5"') + p('M664 292a32 32 0 0 0 56 -22Z', 'f-hull') + c(686, 268, 6, 'lamp j') +
+      '<g class="glow"><path d="M660 262a36 36 0 0 1 20 -28M646 256a54 54 0 0 1 28 -40" class="s-jade" stroke-width="4" stroke-linecap="round"/></g>';
+    var tube = r(612, 452, 160, 26, 'f-hull-lo', 10); for (i = 0; i < 6; i++) tube += r(624 + i * 24, 459, 14, 12, 'lamp', 4);
+    var core = '<g class="glow"><path d="M556 470L520 40H640L604 470Z" class="f-jade" opacity=".16"/><circle cx="580" cy="500" r="120" class="f-jade" opacity=".12"/></g>' +
+      r(540, 494, 80, 46, 'f-hull', 10) + r(540, 528, 80, 14, 'f-hull-lo', 6) + p('M585 500l-15 18h10l-4 14l15 -18h-10Z', 'lamp j');
+    var ship = '<g transform="translate(980 470) rotate(-24)">' + p('M-90 24Q-40 -34 70 -20Q104 -10 112 6Q60 34 -90 24Z', 'f-hull') + p('M-90 24Q20 30 112 6Q60 34 -90 24Z', 'f-hull-lo') + p('M-84 20l-26 -46l44 22Z', 'f-err') + e(52, -4, 20, 9, 'f-dark') + '</g>' + e(985, 512, 150, 20, 'f-ground-hi');
+    var botG = '<g class="bot" transform="translate(470 545)">' + e(0, 24, 40, 8, 'f-ground-lo') + r(-34, 6, 68, 18, 'f-dark', 9) + r(-26, -34, 52, 44, 'f-hull', 14) + r(-18, -25, 36, 20, 'f-dark', 9) + c(-7, -15, 4, 'f-jade') + c(8, -15, 4, 'f-jade') + p('M0 -34V-48', 's-hull', ' stroke-width="4"') + c(0, -51, 5, 'f-err') + '</g>';
+    return '<svg viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">' + '<defs><linearGradient id="cs-sky" x2="0" y2="1"><stop class="g-top"/><stop offset=".7" class="g-low"/></linearGradient></defs><rect width="1200" height="600" fill="url(#cs-sky)"/>' +
+      s + planet + hills + part(0, lampPost) + part(3, tower) + part(2, dome(570, 82, [[-44, 40, 24, 24], [-10, 40, 24, 24], [24, 40, 24, 24]])) + part(4, dome(780, 58, [[-26, 34, 20, 20], [6, 34, 20, 20]])) +
+      part(5, tube) + part(1, solar) + part(6, core) + ship + botG + '</svg>';
+  }
+  /* ฉาก SVG: ใช้เมื่อเครื่องเปิด 3D ไม่ได้ · หน้าตาเดียวกับ create() ใน codespace-3d.js (mount/map/step/win/base) */
+  function svgStage() {
+    var box = null, spin = 0, $ = function (id) { return document.getElementById(id); };
+    function set(html) { var old = box.querySelector(':scope > svg'); if (old) old.remove(); box.insertAdjacentHTML('afterbegin', html); }
+    function put(id, x, y) { $(id).style.transform = 'translate(' + (x * U + 32) + 'px,' + (y * U + 32) + 'px)'; }
+    function face() { $('cs-turn').style.transform = 'rotate(' + spin * 90 + 'deg)'; }
+    return {
+      kind: 'svg',
+      onTap: null, mood: function () { },
+      mount: function (host, draw) { var me = this; box = host; host.onclick = function (e) { if (me.onTap && e.target.closest('.bot')) me.onTap(); }; draw(); },
+      map: function (m) { set(map(m)); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face(); },
+      base: function (passed) { set(base(passed)); },
+      step: function (s, ms) {
+        box.style.setProperty('--step', ms + 'ms');
+        if (s.op === 'go') { put('cs-bot', s.x, s.y); if (s.ore != null) box.querySelectorAll('.ore')[s.ore].classList.add('got'); }
+        else if (s.op === 'turn') { spin += s.by; face(); }
+        else if (s.op === 'read') box.querySelectorAll('.sig')[s.at].textContent = s.v;
+        else if (s.op === 'charge') $('cs-pad').classList.add('done');
+        else if (s.op === 'crash') { put('cs-boom', s.x, s.y); $('cs-boom').classList.add('on'); $('cs-bot').classList.add('hit'); }
+      },
+      win: function () { $('cs-pad').classList.add('done'); return Promise.resolve(); }
+    };
+  }
+  root.CodeSpaceArt = { svgStage: svgStage };
+})(window);

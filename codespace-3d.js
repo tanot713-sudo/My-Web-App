@@ -1,0 +1,343 @@
+/* codespace-3d.js — ฉาก 3D ของ codespace.html (Three.js): เกาะในด่าน, ฐาน, หุ่น Bolt · กฎ: docs/rules/codespace.md
+   create() คืนฉากที่มีหน้าตาเดียวกับ svgStage() ใน codespace-art.js · เปิด WebGL ไม่ได้ = โยน error แล้วหน้าใช้ภาพ SVG แทน
+   วาดเฉพาะตอนมีการเคลื่อนไหว (tweens ไม่ว่าง) ไม่มีลูปวาดตลอดเวลา */
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
+/* โทนสี: NIGHT = ฐานยังมืด, DAWN = ดาว 1 / ฐานติดไฟครบ — ฐานไล่จากมืดไปสว่างตามจำนวนด่านที่ผ่าน */
+const NIGHT = { sky0: '#2b2163', sky1: '#141040', sky2: '#070719', ground: '#33286b', ground2: '#271d55', cliff: '#1b1440', rock: '#372c70', rock2: '#4a3d8c', plant: '#7a4f9c', cry: '#1597c9', planet: '#c9654c', key: '#a9a6ff', keyI: 1.15, amb: '#5a50d8', ambI: .75, rim: '#ff6fb5', star: 1 };
+const DAWN = { sky0: '#ffb38a', sky1: '#f47c7c', sky2: '#6d4598', ground: '#d9683f', ground2: '#b54a34', cliff: '#8d3b3f', rock: '#b8513f', rock2: '#d9704f', plant: '#3fc7a0', cry: '#00a9b8', planet: '#ffe9c9', key: '#fff1d6', keyI: 3.2, amb: '#ff9f9a', ambI: 1.3, rim: '#8f7bff', star: .45 };
+/* โหมดสว่างของเว็บ (data-theme="light"): EVE = เช้าหมอกม่วงอ่อน, DAY = กลางวันฟ้าใส — ไล่จากฐานดับไปติดครบแบบเดียวกัน */
+const EVE = { sky0: '#e3d3f2', sky1: '#cdc6f4', sky2: '#b7bdf0', ground: '#8f7fc4', ground2: '#7566ad', cliff: '#5e5096', rock: '#8272ba', rock2: '#a294d3', plant: '#a67fd0', cry: '#1fa3cf', planet: '#f0a08c', key: '#fff3ea', keyI: 1.7, amb: '#c9c4ff', ambI: 1.35, rim: '#ffb3d6', star: 0 };
+const DAY = { sky0: '#ffe9cf', sky1: '#cfe6ff', sky2: '#a5c9fb', ground: '#ef9a63', ground2: '#cf7348', cliff: '#a9563f', rock: '#d3764f', rock2: '#eb9a70', plant: '#35bd95', cry: '#00a2b5', planet: '#ffd9b8', key: '#fffaf0', keyI: 3.1, amb: '#e6efff', ambI: 1.5, rim: '#a9b6ff', star: 0 };
+const WHITE = '#fbfaff', NAVY = '#2b3060', ORANGE = '#ff9b2f', GOLD = '#ffd35c', CYAN = '#6ff4ff', RED = '#ff5d5d', LAMP_OFF = '#1a1b3a', LAMP_ON = '#ffb52e';
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], YAW = .5, HALF = Math.PI / 2;
+const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 - (1 - k) ** 3, pop: (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 };
+
+export function create() {
+  const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: true, alpha: true });
+  if (!gl) throw new Error('no webgl2');
+  const info = gl.getExtension('WEBGL_debug_renderer_info'); // ไม่มีการ์ดจอ = วาดด้วย CPU หน้าค้างหลายวินาที → ใช้ภาพ SVG (window.CODESPACE_3D = true บังคับ 3D ในเทสต์/ทำภาพปก)
+  if (!window.CODESPACE_3D && info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))) { gl.getExtension('WEBGL_lose_context')?.loseContext(); throw new Error('software gl'); }
+  canvas.className = 'cs-3d'; canvas.setAttribute('aria-hidden', 'true');
+  const R = new T.WebGLRenderer({ canvas, context: gl, antialias: true, alpha: true });
+  R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = .86;
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const S = new T.Scene(), still = matchMedia('(prefers-reduced-motion: reduce)');
+  const env = () => { const p = new T.PMREMGenerator(R); S.environment = p.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .22; p.dispose(); };
+  env();
+
+  /* ── เวลา: tween ที่กำลังวิ่ง = เหตุผลเดียวที่จะวาดเฟรมใหม่ ── */
+  let tweens = [], raf = 0, last = 0, slow = 0;
+  function frame(now) {
+    raf = 0;
+    if (last && now - last > 45) { if (++slow === 15) R.setPixelRatio(1); } else if (slow > 0 && slow < 15) slow--; // เครื่องช้า = ลดความละเอียด
+    last = now;
+    tweens = tweens.filter((t) => { if (t.t0 == null) t.t0 = now; const k = Math.min(1, (now - t.t0) / t.ms); if (k >= 0) t.fn(t.ease(Math.max(0, k)), k); if (k === 1 && t.ok) t.ok(); return k < 1; });
+    R.render(S, cam);
+    if (tweens.length) kick(); else last = 0;
+  }
+  function kick() { if (!raf && canvas.isConnected) raf = requestAnimationFrame(frame); }
+  function tween(ms, fn, ease = EASE.inout) {
+    if (still.matches || !canvas.isConnected) { fn(1, 1); kick(); return Promise.resolve(); }
+    return new Promise((ok) => { tweens.push({ ms, fn, ease, ok }); kick(); });
+  }
+
+  /* ── ชิ้นส่วน ── */
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const mat = (color, o) => new T.MeshStandardMaterial({ color, roughness: .75, ...o });
+  const flat = (color, o) => new T.MeshBasicMaterial({ color, ...o });
+  const M = { // วัสดุใช้ร่วมกันทั้งฉาก: paint() เปลี่ยนสีที่นี่ที่เดียว
+    ground: mat(DAWN.ground, { roughness: .9 }), ground2: mat(DAWN.ground2, { roughness: .9, flatShading: true, side: T.DoubleSide }), cliff: mat(DAWN.cliff, { roughness: .9, flatShading: true, side: T.DoubleSide }),
+    rock: mat(DAWN.rock, { flatShading: true }), rock2: mat(DAWN.rock2, { flatShading: true }), plant: mat(DAWN.plant, { emissive: DAWN.plant, emissiveIntensity: .3 }), cry: mat(DAWN.cry, { emissive: DAWN.cry, emissiveIntensity: .45, roughness: .2, flatShading: true }), planet: mat(DAWN.planet, { roughness: 1 }),
+    tileA: mat('#ffe2ba', { roughness: .55 }), tileB: mat('#f7c48f', { roughness: .55 }), white: mat(WHITE, { roughness: .3 }), navy: mat(NAVY, { roughness: .45 }), orange: mat(ORANGE, { roughness: .4 }), visor: mat('#141833', { roughness: .08, metalness: .3 }),
+    eye: flat('#7ff6ff'), red: flat(RED), gold: mat(GOLD, { emissive: '#ffae00', emissiveIntensity: .8 }), ring: flat(GOLD), panel: mat('#2466d6', { roughness: .15, metalness: .5, emissive: '#1b4fc0' }), stripe: flat('#c9d8ff'), sun: flat('#fff3cf', { toneMapped: false })
+  };
+  const mesh = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; p.add(o); return o; };
+  const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+  const glowTex = canvasTex(128, 128, (g) => { const l = g.createRadialGradient(64, 64, 0, 64, 64, 64); l.addColorStop(0, 'rgba(255,255,255,1)'); l.addColorStop(.25, 'rgba(255,255,255,.45)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); });
+  const beamTex = canvasTex(4, 64, (g) => { const l = g.createLinearGradient(0, 0, 0, 64); l.addColorStop(0, '#000'); l.addColorStop(1, '#fff'); g.fillStyle = l; g.fillRect(0, 0, 4, 64); });
+  function glow(p, color, s, x, y, z, opacity, depthTest = false) { const g = new T.Sprite(new T.SpriteMaterial({ map: glowTex, color, blending: T.AdditiveBlending, depthWrite: false, depthTest, opacity })); g.scale.setScalar(s); g.position.set(x, y, z); p.add(g); return g; }
+  function slab(w, h, d, r = .12, b = .05) { // กล่องมุมมน
+    const s = new T.Shape(), x = w / 2 - b, y = d / 2 - b;
+    s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.quadraticCurveTo(x, -y, x, -y + r); s.lineTo(x, y - r); s.quadraticCurveTo(x, y, x - r, y); s.lineTo(-x + r, y); s.quadraticCurveTo(-x, y, -x, y - r); s.lineTo(-x, -y + r); s.quadraticCurveTo(-x, -y, -x + r, -y);
+    const g = new T.ExtrudeGeometry(s, { depth: h - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 3, curveSegments: 5 }); g.rotateX(-HALF); g.translate(0, b, 0); return g;
+  }
+  function rock(p, x, y, z, s) {
+    const g = new T.IcosahedronGeometry(s, 1), a = g.attributes.position, h = {};
+    for (let i = 0; i < a.count; i++) { const k = [a.getX(i), a.getY(i), a.getZ(i)].map((v) => v.toFixed(3)).join(); h[k] ??= .72 + rnd() * .5; a.setXYZ(i, a.getX(i) * h[k], a.getY(i) * h[k] * 1.15, a.getZ(i) * h[k]); }
+    g.computeVertexNormals(); mesh(p, g, rnd() > .5 ? M.rock : M.rock2, x, y, z).rotation.y = rnd() * 6;
+  }
+  function crystal(p, x, y, z, s = 1) {
+    const q = new T.Group(); q.position.set(x, y, z); q.scale.setScalar(s); p.add(q);
+    for (const [dx, dz, h, tilt] of [[0, 0, .62, 0], [.15, .05, .36, -.4], [-.14, .06, .3, .42]]) {
+      const one = new T.Group(), tip = new T.CylinderGeometry(.001, .11, h * .35, 6), low = new T.CylinderGeometry(.11, .075, h * .5, 6); tip.translate(0, h * .675, 0); low.translate(0, h * .25, 0);
+      mesh(one, tip, M.cry); mesh(one, low, M.cry); one.position.set(dx, 0, dz); one.rotation.z = tilt; q.add(one);
+    }
+    glow(q, '#12c4e8', 1.4, 0, .3, 0, .26); return q;
+  }
+  function plant(p, x, z, s) { for (let i = 0; i < 3; i++) { const h = (.25 + rnd() * .35) * s, dx = (i - 1) * .14 * s; mesh(p, new T.CylinderGeometry(.02, .03, h, 6), M.cliff, x + dx, h / 2, z + (i % 2) * .1); mesh(p, new T.SphereGeometry(.085 * s, 12, 10), M.plant, x + dx, h + .04, z + (i % 2) * .1); } }
+  function crater(p, x, z, s) { const t = mesh(p, new T.TorusGeometry(s, s * .22, 8, 24), M.ground2, x, 0, z); t.rotation.x = HALF; t.scale.z = .6; mesh(p, new T.CircleGeometry(s, 24), M.cliff, x, .012, z).rotation.x = -HALF; }
+  const inside = (x, z, rx, rz) => (x / rx) ** 4 + (z / rz) ** 4 < .72;
+  function island(p, rx, rz) { // ผิวโค้งมน + หน้าผาหินด้านล่าง
+    const n = 64, ring = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = (c ** 4 + s ** 4) ** -.25; return [c * q * rx * (1 + .03 * Math.sin(a * 5) + .025 * Math.sin(a * 9 + 1)), s * q * rz * (1 + .03 * Math.cos(a * 6) + .025 * Math.sin(a * 8))]; });
+    const lv = [[1, 0], [1.015, -.22], [.95, -.7], [.8, -1.35], [.52, -2.2], [.2, -2.9]];
+    const at = (j, L) => { const u = ring[j % n], k = L[0] * (L === lv[0] ? 1 : 1 + .08 * Math.sin((j % n) * 2.4 + L[1] * 5)); return [u[0] * k, L[1] + (L === lv[0] ? 0 : .12 * Math.sin((j % n) * 1.7)), u[1] * k]; };
+    const v = [[], [], []];
+    for (let i = 0; i < n; i++) {
+      v[0].push(0, 0, 0, ...at(i + 1, lv[0]), ...at(i, lv[0]));
+      for (let l = 0; l < 5; l++) v[l ? 2 : 1].push(...at(i, lv[l]), ...at(i + 1, lv[l]), ...at(i, lv[l + 1]), ...at(i + 1, lv[l]), ...at(i + 1, lv[l + 1]), ...at(i, lv[l + 1]));
+    }
+    v.forEach((a, i) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); g.computeVertexNormals(); mesh(p, g, [M.ground, M.ground2, M.cliff][i]); });
+  }
+  function bake(g) { // รวมชิ้นที่ไม่ขยับและใช้วัสดุเดียวกันเป็นก้อนเดียว ลดภาระการ์ดจอมือถือ
+    const by = new Map(), out = new T.Group(); g.updateMatrixWorld(true);
+    g.traverse((o) => { if (!o.isMesh) return; let q = o.geometry; if (q.index) q = q.toNonIndexed(); else q = q.clone(); q.applyMatrix4(o.matrixWorld); q.deleteAttribute('uv'); o.geometry.dispose(); by.set(o.material, (by.get(o.material) || []).concat(q)); });
+    by.forEach((list, m) => { mesh(out, mergeGeometries(list), m); list.forEach((q) => q.dispose()); }); return out;
+  }
+  function wipe(g) { if (!g) return; g.traverse((o) => { if (o.isMesh) o.geometry.dispose(); if (o.isSprite || o.userData.own) { if (o.userData.own && o.material.map) o.material.map.dispose(); o.material.dispose(); } }); S.remove(g); }
+
+  /* ── หุ่น Bolt: หน้าหันไปทาง +x ── */
+  const bolt = (() => {
+    const g = new T.Group(), body = new T.Group(), head = new T.Group(), wheels = [], eyes = [], arms = [], glad = [], brows = [], dizzy = new T.Group(); g.add(body); body.add(head);
+    for (const k of [-1, 1]) {
+      const w = new T.Group(); w.position.set(0, .13, k * .235); g.add(w); wheels.push(w);
+      mesh(w, new T.CapsuleGeometry(.125, .3, 8, 16), M.navy).rotation.z = HALF;
+      for (const u of [-.15, 0, .15]) mesh(w, new T.CylinderGeometry(.06, .06, .02, 16), M.orange, u, 0, k * .13).rotation.x = HALF;
+      arms.push(mesh(body, new T.SphereGeometry(.075, 16, 12), M.white, .06, .34, k * .29));
+      const e = mesh(head, new T.CapsuleGeometry(.036, .055, 6, 12), M.eye, .315, .015, k * .098); eyes.push(e); glow(e, '#5deaff', .24, .03, 0, 0, .4, true);
+      mesh(head, new T.CylinderGeometry(.085, .085, .07, 20), M.orange, 0, 0, k * .345).rotation.x = HALF;
+    }
+    mesh(body, new T.SphereGeometry(.25, 28, 20), M.white, 0, .33, 0).scale.set(1, .8, 1);
+    mesh(body, new T.TorusGeometry(.225, .028, 8, 32), M.orange, 0, .35, 0).rotation.x = HALF;
+    head.position.y = .7;
+    mesh(head, new T.SphereGeometry(.31, 32, 24), M.white).scale.set(.93, .82, 1.12);
+    mesh(head, new T.SphereGeometry(.28, 32, 24), M.visor, .085, -.005, 0).scale.set(.86, .66, .98);
+    mesh(head, new T.CylinderGeometry(.013, .013, .17, 8), M.navy, -.05, .32, 0); mesh(head, new T.SphereGeometry(.05, 14, 10), M.red, -.05, .42, 0);
+    for (let i = 0; i < 3; i++) mesh(dizzy, new T.OctahedronGeometry(.07), M.gold, Math.cos(i * 2.1) * .4, .5, Math.sin(i * 2.1) * .4);
+    dizzy.visible = false; head.add(dizzy);
+    const arc = (r, x, y, z, flip) => { const o = mesh(head, new T.TorusGeometry(r, .014, 8, 16, Math.PI), M.eye, x, y, z); o.rotation.set(flip ? Math.PI : 0, HALF, 0); o.visible = false; return o; };
+    for (const k of [-1, 1]) { glad.push(arc(.045, .315, 0, k * .1)); const b = mesh(head, new T.BoxGeometry(.016, .02, .105), M.red, .3, .085, k * .1); b.visible = false; brows.push(b); }
+    const smile = arc(.04, .315, -.055, 0, true), frown = arc(.034, .305, -.095, 0), tear = mesh(head, new T.SphereGeometry(.026, 12, 10), M.cry, .315, -.03, .13); tear.visible = false;
+    return { g, body, head, wheels, eyes, arms, glad, brows, smile, frown, tear, dizzy };
+  })();
+  let mood = 'calm';
+  const EYE = { calm: 1, happy: 1, sad: .7, angry: .62, dizzy: .3 };
+  function face(m) { // สีหน้า: calm happy sad angry dizzy
+    const b = bolt; b.eyes.forEach((e) => { e.visible = m !== 'happy'; e.scale.y = EYE[m]; }); b.glad.forEach((e) => { e.visible = m === 'happy'; });
+    b.brows.forEach((e, i) => { e.visible = m === 'sad' || m === 'angry'; e.material = m === 'angry' ? M.red : M.eye; e.rotation.x = (i ? 1 : -1) * (m === 'angry' ? -.5 : .5); });
+    b.smile.visible = m === 'happy'; b.frown.visible = m === 'sad' || m === 'angry'; b.tear.visible = false; b.dizzy.visible = m === 'dizzy';
+  }
+  const armY = (y) => bolt.arms.forEach((a) => { a.position.y = y; });
+  function pose() { for (const o of [bolt.body, bolt.head, ...bolt.wheels]) o.rotation.set(0, 0, 0); bolt.body.position.y = 0; bolt.head.position.y = .7; armY(.34); mood = 'calm'; face(mood); }
+  function toCam() { const a = Math.atan2(cam.position.x, cam.position.z) - HALF - bolt.g.rotation.y; return Math.atan2(Math.sin(a), Math.cos(a)); } // หันแค่หัวเข้าหากล้อง ทิศของตัวยังบอกทางเดิน
+  function look(to, ms = 260) { const a = bolt.head.rotation.y; return tween(ms, (k) => { bolt.head.rotation.y = a + (to - a) * k; }); }
+  function feel(m) { // sad = แพ้ · angry = ปล่อยให้รอนาน (งอนแบบน่ารัก) · calm = กลับมาเล่น
+    if (m === mood) return; mood = m; const b = bolt, e = epoch, ok = () => e === epoch && mood === m; b.head.rotation.x = b.head.rotation.z = 0; face(m); idle();
+    if (m === 'calm') { look(0); armY(.34); b.head.position.y = .7; kick(); return; }
+    look(toCam());
+    if (m === 'sad') { armY(.27); tween(700, (k, t) => { if (!ok()) return; b.head.position.y = .7 - .05 * k; b.head.rotation.z = -.22 * k; b.body.rotation.x = Math.sin(t * Math.PI * 3) * .05 * (1 - t); }).then(() => { if (!ok() || still.matches) return; b.tear.visible = true; tween(1100, (k) => { b.tear.position.y = -.03 - .16 * k; b.tear.scale.setScalar(1.001 - k * .5); if (k === 1) b.tear.visible = false; }, EASE.line); }); }
+    if (m === 'angry') stomp(6);
+  }
+  function stomp(n) {
+    const b = bolt, e = epoch, y = toCam(); if (still.matches) return; armY(.4);
+    for (const k of [-1, 1]) for (const wait of [0, 420]) setTimeout(() => { if (e === epoch && mood === 'angry') puff(k); }, wait);
+    tween(n * 210, (k, t) => { if (e !== epoch || mood !== 'angry') return; b.body.position.y = Math.abs(Math.sin(t * n * Math.PI)) * .09; b.body.rotation.x = Math.sin(t * n * Math.PI) * .09; b.head.rotation.y = y + Math.sin(t * n * Math.PI) * .22; }, EASE.line).then(() => { if (e === epoch) b.body.rotation.x = 0; });
+  }
+  function puff(k) { const o = mesh(bolt.head, new T.SphereGeometry(.06, 12, 10), M.white, 0, .1, k * .4); tween(620, (q) => { o.position.set(0, .1 + .32 * q, k * (.4 + .18 * q)); o.scale.setScalar(Math.sin(Math.min(1, q + .15) * Math.PI) * 1.3 + .001); }, EASE.out).then(() => { bolt.head.remove(o); o.geometry.dispose(); }); }
+  function hello() { // แตะโดน: ร้องชื่อ กระโดด ยกแขน
+    const b = bolt, e = epoch, free = !tweens.length, was = mood === 'angry' ? 'calm' : mood; face('happy'); const y = toCam();
+    tween(850, (k, t) => { if (e !== epoch) return; b.smile.scale.setScalar(1 + .5 * Math.abs(Math.sin(t * Math.PI * 2))); if (!free) return; b.body.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * .22; armY(.34 + .24 * Math.sin(t * Math.PI)); b.head.rotation.y = y * Math.min(1, t * 4); b.head.rotation.z = Math.sin(t * Math.PI * 4) * .12; }, EASE.line)
+      .then(() => { if (e !== epoch) return; mood = was; face(was); if (free) { b.head.rotation.z = 0; look(was === 'calm' ? 0 : y); } });
+  }
+  function burst(p, x, y, z, m, n) { // เศษกระจาย
+    if (still.matches) return;
+    const bits = Array.from({ length: n }, (_, i) => { const o = mesh(p, new T.TetrahedronGeometry(.05 + (i % 3) * .02), m, x, y, z), a = i / n * 6.28; o.userData.v = [Math.cos(a) * (.5 + (i % 2) * .35), .7 + (i % 4) * .22, Math.sin(a) * (.5 + (i % 2) * .35)]; return o; });
+    tween(620, (k) => bits.forEach((o) => { const v = o.userData.v; o.position.set(x + v[0] * k, y + v[1] * k * 1.8 - 1.9 * k * k, z + v[2] * k); o.rotation.set(k * 7, k * 9, 0); o.scale.setScalar(1.001 - k); }), EASE.line).then(() => bits.forEach((o) => { p.remove(o); o.geometry.dispose(); }));
+  }
+
+  /* ── ท้องฟ้าและแสง ── */
+  const skyC = document.createElement('canvas'); skyC.width = 4; skyC.height = 256;
+  const sky = new T.CanvasTexture(skyC); sky.colorSpace = T.SRGBColorSpace; S.background = sky;
+  const key = new T.DirectionalLight(DAWN.key, 3), hemi = new T.HemisphereLight(DAWN.amb, DAWN.cliff, 1), rim = new T.DirectionalLight(DAWN.rim, 1.6);
+  key.position.set(-3, 9, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, far: 30 }); key.shadow.radius = 3; key.shadow.bias = -.0006; key.shadow.normalBias = .03; rim.position.set(6, 3, -8);
+  S.add(key, hemi, rim, bolt.g);
+  const stars = (() => { const a = []; for (let i = 0; i < 420; i++) { const t = rnd() * 6.28, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u) * 60; a.push(q * Math.cos(t), u * 60, q * Math.sin(t)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, transparent: true })); })(); S.add(stars);
+  const planet = new T.Group(); mesh(planet, new T.SphereGeometry(1, 40, 28), M.planet).receiveShadow = false; { const r = mesh(planet, new T.RingGeometry(1.35, 1.9, 64), flat('#ffd8ae', { side: T.DoubleSide, transparent: true, opacity: .55 })); r.rotation.set(1.95, .35, 0); } planet.children.forEach((o) => { o.castShadow = false; }); S.add(planet);
+  const sun = new T.Group(); mesh(sun, new T.SphereGeometry(1, 32, 20), M.sun); glow(sun, '#ffd9a0', 7, 0, 0, 0, .8, true); S.add(sun);
+  const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, DAWN] : [EVE, DAY];
+  let [lo, hi] = tone(), lit = 1;
+  const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(lo[n]).lerp(cb.set(hi[n]), t), num = (n, t) => lo[n] + (hi[n] - lo[n]) * t;
+  new MutationObserver(() => { const was = lo; [lo, hi] = tone(); if (lo !== was) { paint(lit); if (view) kick(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function paint(t) {
+    lit = t;
+    for (const n of ['ground', 'ground2', 'cliff', 'rock', 'rock2', 'plant', 'cry', 'planet']) M[n].color.copy(mix(n, t));
+    M.plant.emissive.copy(M.plant.color); M.cry.emissive.copy(M.cry.color);
+    const g = skyC.getContext('2d'), l = g.createLinearGradient(0, 256, 0, 0); ['sky0', 'sky1', 'sky2'].forEach((n, i) => l.addColorStop(i / 2, '#' + mix(n, t).getHexString())); g.fillStyle = l; g.fillRect(0, 0, 4, 256); sky.needsUpdate = true;
+    key.color.copy(mix('key', t)); key.intensity = num('keyI', t); hemi.color.copy(mix('amb', t)); hemi.groundColor.copy(mix('cliff', t)); hemi.intensity = num('ambI', t); rim.color.copy(mix('rim', t)); stars.material.opacity = num('star', t);
+  }
+
+  /* ── กล้อง: พอดีกับกล่องทุกสัดส่วนจอ ── */
+  const ortho = new T.OrthographicCamera(-1, 1, 1, -1, -60, 140), persp = new T.PerspectiveCamera(30, 1, .1, 220);
+  let cam = persp, view = null, level = null, base = null;
+  const ex = new T.Vector3(), ey = new T.Vector3(), ez = new T.Vector3();
+  function hang(o, x, y, far, s) { o.position.copy(cam.position).addScaledVector(ez, -far).addScaledVector(ex, x).addScaledVector(ey, y); o.scale.setScalar(s); } // แขวนไว้บนฟ้าตามพิกัดจอ
+  function fit() {
+    const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || !view) return;
+    R.setSize(w, h, false); const a = w / h;
+    if (view === 'level') {
+      cam = ortho; cam.position.set(Math.sin(YAW) * 12, 11, Math.cos(YAW) * 12); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(ex, ey, ez);
+      const b = new T.Box2(); for (const p of level.fit) b.expandByPoint(new T.Vector2(p.dot(ex), p.dot(ey)));
+      const c = b.getCenter(new T.Vector2()), s = b.getSize(new T.Vector2()), hh = Math.max(s.y / 2, s.x / 2 / a), hw = hh * a;
+      Object.assign(cam, { left: c.x - hw, right: c.x + hw, top: c.y + hh, bottom: c.y - hh, zoom: 1 });
+      hang(planet, c.x + hw * .74, c.y + hh * .8, 40, Math.min(hh, hw) * .16); sun.visible = false; planet.visible = true;
+    } else {
+      cam = persp; cam.aspect = a; const tall = Math.tan(cam.fov / 2 * Math.PI / 180), d = Math.max(4.1 / tall, 6.5 / tall / a);
+      cam.position.set(.6, 1.2 + d * .32, d * .95); cam.lookAt(0, 1.05, 0); cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(ex, ey, ez);
+      const H = tall * 70, W = H * a; hang(planet, W * (a < 1.7 ? .12 : .62), H * (a < 1.7 ? .68 : .56), 70, H * (a < 1.7 ? .12 : .17)); hang(sun, -W * .55, H * (base.day === 1 ? .3 : -.5), 75, H * .13); sun.visible = base.day === 1; planet.visible = true;
+    }
+    cam.updateProjectionMatrix();
+  }
+  new ResizeObserver(() => { fit(); kick(); }).observe(canvas);
+  canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+  canvas.addEventListener('webglcontextrestored', () => { env(); sky.needsUpdate = true; fit(); kick(); });
+
+  /* ── ในด่าน ── */
+  let pos = [0, 0], dir = 0, moved = 0, epoch = 0;
+  const px = (x) => x - (level.m.w - 1) / 2, pz = (y) => y - (level.m.h - 1) / 2;
+  function screen(s, text) { s.g.fillStyle = '#10163a'; s.g.fillRect(0, 0, 128, 128); s.g.fillStyle = CYAN; s.g.font = 'bold 96px ui-monospace,monospace'; s.g.textAlign = 'center'; s.g.fillText(text, 64, 98); s.tex.needsUpdate = true; }
+  function build(m) {
+    wipe(level && level.g); const g = new T.Group(), stat = new T.Group(), C = window.CodeSpace; seed = m.w * 31 + m.h * 7 + m.goal[0]; level = { m, g, fit: [], ore: [], sig: [] }; S.add(g);
+    const rx = m.w / 2 + .75, rz = m.h / 2 + .75; island(stat, rx, rz);
+    const posts = m.beacon.map(([x, y]) => [[0, -1], [-1, 0], [0, 1], [1, 0]].map((d) => [x + d[0], y + d[1], d]).find((c) => !C.isOpen(m, c[0], c[1])));
+    for (let y = -1; y <= m.h; y++) for (let x = -1; x <= m.w; x++) {
+      const X = px(x), Z = pz(y);
+      if (C.isOpen(m, x, y)) { mesh(stat, slab(.94, .2, .94, .16), (x + y) % 2 ? M.tileA : M.tileB, X, 0, Z); level.fit.push(new T.Vector3(X - .95, -.3, Z + .95), new T.Vector3(X + .95, -.3, Z + .95), new T.Vector3(X - .95, 0, Z - .95), new T.Vector3(X + .95, 0, Z - .95), new T.Vector3(X, 1.5, Z)); continue; }
+      if (posts.some((c) => c[0] === x && c[1] === y)) continue;
+      const jx = X + (rnd() - .5) * .3, jz = Z + (rnd() - .5) * .3, q = rnd(); if (!inside(jx, jz, rx, rz)) continue;
+      const near = DIRS.some((d) => C.isOpen(m, x + d[0], y + d[1])); // ช่องติดทางเดินเป็นหินเสมอ ตรงกับข้อความ "ชนหิน"
+      if (near) rock(stat, X + (rnd() - .5) * .12, .1, Z + (rnd() - .5) * .12, .19 + rnd() * .13); else if (q < .4) rock(stat, jx, .12, jz, .22 + rnd() * .2); else if (q < .65) plant(stat, jx, jz, 1); else if (q < .85) crater(stat, jx, jz, .2 + rnd() * .12);
+    }
+    const gx = px(m.goal[0]), gz = pz(m.goal[1]);
+    mesh(stat, new T.CylinderGeometry(.37, .42, .1, 32), M.navy, gx, .25, gz);
+    if (m.need) for (const [dx, dz] of [[-.36, -.36], [.36, -.36], [.36, .36], [-.36, .36]]) { mesh(stat, new T.CylinderGeometry(.035, .05, .5, 10), M.navy, gx + dx, .45, gz + dz); mesh(stat, new T.SphereGeometry(.075, 14, 10), M.orange, gx + dx, .74, gz + dz); }
+    g.add(bake(stat));
+    level.ring = mesh(g, new T.TorusGeometry(.31, .03, 8, 36), M.ring, gx, .31, gz); level.ring.rotation.x = HALF;
+    level.beam = new T.Mesh(new T.CylinderGeometry(.3, .3, 1.6, 28, 1, true), flat(GOLD, { transparent: true, opacity: .2, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending, alphaMap: beamTex })); level.beam.geometry.translate(0, .8, 0); level.beam.position.set(gx, .3, gz); g.add(level.beam);
+    const sh = new T.Shape(); [[.05, .22], [-.13, -.03], [-.01, -.03], [-.05, -.22], [.13, .05], [.01, .05]].forEach((v, i) => (i ? sh.lineTo(...v) : sh.moveTo(...v)));
+    level.bolt = mesh(g, new T.ExtrudeGeometry(sh, { depth: .07, bevelSize: .015, bevelThickness: .015 }), M.gold, gx, .75, gz); level.bolt.rotation.y = YAW; level.halo = glow(g, '#ffc23d', 1.5, gx, .7, gz, .28);
+    level.ore = m.ore.map((o) => crystal(g, px(o[0]), .2, pz(o[1])));
+    level.sig = posts.map((c, i) => {
+      const [, , d] = c, b = m.beacon[i], o = new T.Group(); o.position.set(px(b[0]) + d[0] * .74, 0, pz(b[1]) + d[1] * .74); g.add(o);
+      mesh(o, new T.CylinderGeometry(.035, .05, .8, 10), M.navy, 0, .4, 0); const top = new T.Group(); top.position.y = 1.02; top.rotation.y = YAW; o.add(top); mesh(top, slab(.62, .54, .12, .05, .03), M.white, 0, -.27, 0);
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const f = new T.Mesh(new T.PlaneGeometry(.48, .42), flat('#fff', { map: tex })); f.position.z = .065; f.userData.own = true; top.add(f); return { top, tex, g: cv.getContext('2d') };
+    });
+  }
+  function map(m) {
+    epoch++; tweens = []; if (base) base.g.visible = false;
+    const same = level && JSON.stringify(level.m) === JSON.stringify(m); if (!same) build(m);
+    level.g.visible = true; level.done = false; level.ore.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.sig.forEach((s) => screen(s, '?'));
+    level.beam.material.opacity = .2; level.beam.scale.set(1, 1, 1); level.halo.material.opacity = .28; level.halo.scale.setScalar(1.5);
+    pos = m.start.slice(0, 2); dir = m.start[2]; pose(); bolt.g.position.set(px(pos[0]), .2, pz(pos[1])); bolt.g.rotation.set(0, -dir * HALF, 0); bolt.g.scale.setScalar(1.12);
+    paint(1); view = canvas.dataset.view = 'level'; fit(); kick(); idle();
+  }
+  function done() {
+    if (level.done) return; level.done = true; burst(level.g, level.ring.position.x, .5, level.ring.position.z, M.gold, 12);
+    tween(500, (k) => { level.beam.material.opacity = .2 + .6 * k; level.beam.scale.y = 1 + k; level.halo.material.opacity = .28 + .5 * k; level.halo.scale.setScalar(1.5 + 1.6 * k); }, EASE.out);
+  }
+  function step(s, ms) {
+    const b = bolt, e = epoch;
+    if (s.op === 'go') {
+      const [ax, ay] = pos; pos = [s.x, s.y]; moved++;
+      const sway = moved % 2 ? 1 : -1;
+      tween(ms, (k) => { b.g.position.x = px(ax + (s.x - ax) * k); b.g.position.z = pz(ay + (s.y - ay) * k); b.body.position.y = Math.sin(k * Math.PI) * .05; b.body.rotation.set(sway * Math.sin(k * Math.PI) * .06, 0, -.07); }, EASE.line).then(() => { if (e === epoch) b.body.rotation.set(0, 0, 0); });
+      if (s.ore != null) setTimeout(() => { if (e !== epoch) return; const o = level.ore[s.ore]; burst(level.g, o.position.x, .5, o.position.z, M.cry, 10); tween(260, (k) => { o.scale.setScalar(1 + .5 * k); if (k === 1) o.visible = false; }, EASE.out); }, still.matches ? 0 : ms * .7);
+    } else if (s.op === 'turn') {
+      const a = dir; dir += s.by; tween(ms, (k) => { b.g.rotation.y = -(a + s.by * k) * HALF; b.head.rotation.y = -s.by * Math.sin(k * Math.PI) * .35; b.body.rotation.x = s.by * Math.sin(k * Math.PI) * .12; });
+    } else if (s.op === 'read') {
+      const o = level.sig[s.at]; screen(o, String(s.v));
+      tween(ms * 2, (k) => { const q = Math.sin(k * Math.PI); o.top.scale.setScalar(1 + .3 * q); b.head.rotation.z = .3 * q; b.body.position.y = .04 * q; });
+    } else if (s.op === 'charge') done();
+    else if (s.op === 'crash') {
+      const dx = s.x - pos[0], dz = s.y - pos[1], x = px(pos[0]), z = pz(pos[1]);
+      setTimeout(() => { if (e === epoch) burst(level.g, x + dx * .6, .5, z + dz * .6, M.rock2, 10); }, still.matches ? 0 : 110);
+      tween(420, (k) => { const q = k < .3 ? k / .3 : 1 - EASE.out((k - .3) / .7); b.g.position.x = x + dx * .3 * q; b.g.position.z = z + dz * .3 * q; b.body.rotation.z = .3 * (k < .3 ? -q : q); }, EASE.line);
+      face('dizzy');
+      tween(1100, (k) => { if (mood !== 'calm') return; b.dizzy.rotation.y = k * 9; b.head.rotation.x = Math.sin(k * 14) * .16 * (1 - k); }, EASE.line);
+    }
+  }
+  function win() { // กระโดดหมุนตัว + ซูมเข้า แล้วค่อยขึ้นกล่องดาว
+    done(); mood = 'happy'; face(mood); armY(.52); bolt.head.rotation.set(0, 0, 0); const b = bolt, y = b.g.rotation.y, front = YAW - HALF, turn = front - y + Math.PI * 2 * Math.ceil((y - front) / (Math.PI * 2) + .5);
+    const wx = b.g.position.dot(ex) - (cam.left + cam.right) / 2, wy = b.g.position.dot(ey) - (cam.top + cam.bottom) / 2, box = [cam.left, cam.right, cam.top, cam.bottom], c = cam;
+    if (still.matches) return Promise.resolve();
+    return tween(1150, (k, t) => {
+      const hop = Math.abs(Math.sin(t * Math.PI * 2)) * (t < .5 ? .75 : .4); b.g.position.y = .2 + hop; b.g.rotation.y = y + turn * EASE.out(Math.min(1, t * 2)); b.body.rotation.z = Math.sin(t * Math.PI * 2) * .1; armY(.46 + .12 * Math.sin(t * Math.PI * 8));
+      const z = 1 - .16 * k; c.left = box[0] + wx * .25 * k; c.right = box[1] + wx * .25 * k; c.top = box[2] + wy * .25 * k; c.bottom = box[3] + wy * .25 * k; c.zoom = 1 / z; c.updateProjectionMatrix();
+    });
+  }
+
+  /* ── ฐาน: ชิ้นที่ i ติดไฟเมื่อผ่านด่าน i ── */
+  function buildBase() {
+    const g = new T.Group(), lamps = [], glows = [], b = { g, lamps, glows, lit: [], day: 0 }; S.add(g); seed = 11;
+    for (let i = 0; i < 7; i++) { lamps.push(mat(LAMP_OFF, { roughness: .3, emissive: LAMP_ON, emissiveIntensity: 0 })); glows.push([]); }
+    const stat = new T.Group(), shine = (i, s, x, y, z, o) => glows[i].push(Object.assign(glow(g, '#ffb84d', s, x, y, z, 0, true), { userData: { o } })), P = (geo, m, x, y, z) => mesh(stat, geo, m, x, y, z);
+    island(stat, 6.6, 4.3);
+    for (const [x, z] of [[-1.9, 2.5], [.35, 2.95], [-4.4, 2.2]]) { P(new T.CylinderGeometry(.04, .07, 1.3, 10), M.navy, x, .65, z); P(new T.SphereGeometry(.16, 18, 14), lamps[0], x, 1.4, z); shine(0, 1.7, x, 1.4, z + .1, .6); }
+    for (let i = 0; i < 3; i++) { const q = new T.Group(); q.position.set(-3.4 - i * .25, 0, -1.7 + i * 1.25); q.rotation.y = .5; stat.add(q); mesh(q, new T.CylinderGeometry(.05, .07, .7, 10), M.navy, 0, .35, 0); const p = mesh(q, slab(1.35, .06, .85, .05, .02), M.panel, 0, .7, 0); p.rotation.x = .55; for (const u of [-.33, 0, .33]) mesh(p, new T.BoxGeometry(.02, .01, .8), M.stripe, u, .065, 0); mesh(q, new T.SphereGeometry(.08, 14, 10), lamps[1], .55, .5, .42); }
+    const dome = (i, x, z, r) => {
+      P(new T.CylinderGeometry(r * 1.08, r * 1.14, .24, 40), M.navy, x, .12, z); P(new T.SphereGeometry(r, 40, 20, 0, Math.PI * 2, 0, HALF), M.white, x, .22, z); P(new T.TorusGeometry(r * 1.005, .05, 8, 48), M.orange, x, .3, z).rotation.x = HALF;
+      for (let k = -2; k <= 2; k++) { const a = .1 + k * .5, s = Math.sin(a), c = Math.cos(a); P(new T.SphereGeometry(r * .17, 18, 14), lamps[i], x + s * r * .86, .22 + r * .42, z + c * r * .86); shine(i, r * .8, x + s * r * 1.05, .22 + r * .42, z + c * r * 1.05, .3); }
+    };
+    dome(2, -.5, -1, 1.5); dome(4, 2.3, -1.3, .95);
+    P(new T.CylinderGeometry(.06, .16, 2.6, 10), M.navy, 4.2, 1.3, -1.9); // เสาเรดาร์
+    const dish = new T.Group(); dish.position.set(4.2, 2.75, -1.8); dish.rotation.set(1.05, 0, .35); stat.add(dish); { const s = new T.SphereGeometry(.85, 28, 12, 0, Math.PI * 2, 0, .95); s.scale(1, -1, 1); s.translate(0, .8, 0); s.index.array.reverse(); s.computeVertexNormals(); const d = mesh(dish, s, M.dish); d.castShadow = false; mesh(dish, new T.CylinderGeometry(.02, .02, .6, 8), M.navy, 0, .3, 0); mesh(dish, new T.SphereGeometry(.12, 16, 12), lamps[3], 0, .64, 0); } shine(3, 1.5, 4.0, 3.1, -1.1, .6);
+    P(new T.CylinderGeometry(.34, .34, 1.6, 24), M.white, 1.1, .45, -1.1).rotation.z = HALF; for (const x of [.98, 1.18]) P(new T.TorusGeometry(.345, .045, 8, 28), lamps[5], x, .45, -1.1).rotation.y = HALF; shine(5, 1.2, 1.08, .55, -.7, .5);
+    { const x = 1.75, z = .95; P(new T.CylinderGeometry(.5, .58, .22, 32), M.navy, x, .11, z); P(new T.CylinderGeometry(.3, .3, .8, 24), lamps[6], x, .6, z); P(new T.CylinderGeometry(.36, .36, .12, 24), M.white, x, 1.05, z); for (const k of [0, 1, 2]) P(new T.TorusGeometry(.33, .035, 8, 28), M.orange, x, .36 + k * .24, z).rotation.x = HALF; shine(6, 2.2, x, .7, z + .3, .5); }
+    const sh = new T.Group(); sh.position.set(4.6, .35, 1.3); sh.rotation.set(0, .5, -.32); stat.add(sh); // ยานที่ตก
+    mesh(sh, new T.LatheGeometry(new T.SplineCurve([[0, -1.3], [.42, -1.2], [.6, -.4], [.55, .4], [.3, 1.05], [0, 1.35]].map((v) => new T.Vector2(...v))).getPoints(24), 32), M.white).rotation.z = -HALF; mesh(sh, new T.SphereGeometry(.3, 20, 14), M.visor, .55, .38, .12); for (const k of [-1, 1]) mesh(sh, slab(.7, .09, .7, .1, .03), M.orange, -.85, 0, k * .65).rotation.x = k * .4;
+    crystal(g, -3.3, 0, 2.7, 1.1); crystal(g, 2.8, 0, 2.7, .95); crystal(g, 3.4, 0, 1.9, .7);
+    for (let i = 0; i < 16; i++) { const a = i * 2.4; if (Math.sin(a) > .75) continue; rock(stat, Math.cos(a) * 5.4, .08, Math.sin(a) * 3.4, .18 + rnd() * .26); } for (const [x, z] of [[-5.3, .6], [3.5, .1], [-2.3, -3], [4.2, 2.8]]) plant(stat, x, z, 1.4); crater(stat, 1.6, 3, .3); crater(stat, -2.3, 1.1, .28);
+    g.add(bake(stat)); return b;
+  }
+  function light(i, k) { base.lamps[i].emissiveIntensity = k * 1.15; base.lamps[i].color.set(LAMP_OFF).lerp(cb.set(LAMP_ON), k); base.glows[i].forEach((s) => { s.material.opacity = s.userData.o * k; }); if (i === 1) M.panel.emissiveIntensity = .05 + .6 * k; }
+  let shown = null; // ชุดไฟที่เห็นครั้งก่อน: กลับมาพร้อมดาวใหม่จะเห็นไฟติดต่อหน้า
+  function drawBase(passed) {
+    epoch++; tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true;
+    const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
+    shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
+    from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
+    if (!fresh.some(Boolean)) return;
+    const a = n(from), b = n(passed), e = epoch, up = base.day ? sun.position.clone() : null, low = up && up.clone().addScaledVector(ey, -30); if (up && !still.matches) sun.position.copy(low);
+    setTimeout(() => {
+      if (e !== epoch) return;
+      tween(1600, (k) => { fresh.forEach((v, i) => { if (v) light(i, k); }); paint(a + (b - a) * k); if (up) sun.position.lerpVectors(low, up, k); });
+      if (!still.matches) face('happy'), tween(900, (k, t) => { armY(.34 + .22 * Math.sin(t * Math.PI)); if (k === 1 && mood === 'calm') face(mood); bolt.g.position.y = Math.abs(Math.sin(t * Math.PI * 2)) * .4; });
+    }, still.matches ? 0 : 500);
+  }
+
+  /* ── อยู่เฉยๆ: กะพริบตา/หันมองเป็นครั้งคราว (ช่วงสั้นๆ ไม่วาดตลอด) ── */
+  let timer = 0;
+  function idle() {
+    clearTimeout(timer); if (still.matches) return;
+    timer = setTimeout(() => {
+      if (!canvas.isConnected) return;
+      if (!tweens.length && !document.hidden && mood === 'angry') stomp(3); else if (!tweens.length && !document.hidden && mood === 'calm') { const turn = (Math.random() - .5) * .9; tween(900, (k, t) => { if (mood !== 'calm') return; bolt.head.rotation.y = turn * Math.sin(t * Math.PI); bolt.eyes.forEach((e) => { e.scale.y = t > .42 && t < .58 ? .12 : 1; }); }, EASE.line); }
+      idle();
+    }, 2600 + Math.random() * 1800);
+  }
+  /* ── แตะโดน Bolt ── */
+  const ray = new T.Raycaster(), ball = new T.Sphere(), at = new T.Vector2();
+  function onBolt(e) { const q = canvas.getBoundingClientRect(); at.set((e.clientX - q.left) / q.width * 2 - 1, 1 - (e.clientY - q.top) / q.height * 2); ray.setFromCamera(at, cam); ball.center.copy(bolt.g.position); ball.center.y += .58 * bolt.g.scale.y; ball.radius = .62 * bolt.g.scale.y; return ray.ray.intersectsSphere(ball); }
+  canvas.addEventListener('click', (e) => { if (view && onBolt(e)) { hello(); if (api.onTap) api.onTap(); } });
+  canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && view) canvas.style.cursor = onBolt(e) ? 'pointer' : ''; });
+  M.dish = mat(WHITE, { roughness: .35, side: T.DoubleSide });
+
+  const api = {
+    kind: '3d', map, step, win, base: drawBase, mood: feel, onTap: null,
+    mount(host, draw) { host.prepend(canvas); draw(); },
+    parts: { T, R, S, bolt, planet, stars, get cam() { return cam; }, face, get mood() { return mood; }, get sky() { return lo === NIGHT ? 'dark' : 'light'; }, render: () => R.render(S, cam) } // ใช้ทำภาพปก (tools/codespace)
+  };
+  return api;
+}
