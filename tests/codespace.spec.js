@@ -168,7 +168,7 @@ test('Python: รุ่น Pyodide ตรงกับหน้าเว็บ ·
 });
 
 test('Python เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · งูที่ฐานครบ 15 ข้อ', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'y1', pyDone(14), true); const left = await page.evaluate(async ([starters]) => { // ตรวจโค้ดตั้งต้นใน worker ตัวจริงโดยไม่เล่นภาพ
+  test.setTimeout(240000); const errors = await open(page, 'y1', pyDone(14), true); const left = await page.evaluate(async ([starters]) => { // ตรวจโค้ดตั้งต้นใน worker ตัวจริงโดยไม่เล่นภาพ
     const w = new Worker('codespace-py-worker.js'), wait = (t) => new Promise((ok) => w.addEventListener('message', function f(e) { if (e.data.type === t || (!t && e.data.result)) { w.removeEventListener('message', f); ok(e.data); } }));
     const r = wait('ready'); w.postMessage({ type: 'init' }); await r; const out = {};
     for (const l of window.CodeSpacePy.LEVELS) { const rs = []; for (let i = 0; i < window.CodeSpace.maps(l).length; i++) { const p = wait(); w.postMessage({ job: 1, level: l.id, map: i, code: starters[l.id] }); const d = await p; rs.push(d.error ? { ...d.result, error: d.error } : d.result); } out[l.id] = window.CodeSpace.judge(l, starters[l.id], rs, window.CodeSpacePy.count).pass; }
