@@ -1,5 +1,6 @@
 """ภาพอาหารแนวอนิเมะระบายสี (ไม่มีเส้นขอบ) เป็นชิ้นแยก สำหรับฉากเล่นแบบเรียลไทม์
 ใช้: python paint.py <out> <sheet|egg|pan|mortar|stove|board|plate> [spp]"""
+import os
 import bpy, math, random, sys, os, bmesh
 from mathutils import Vector, noise
 OUT,WHAT=sys.argv[1],sys.argv[2]; SPP=int(sys.argv[3]) if len(sys.argv)>3 else 48
@@ -133,8 +134,13 @@ def bowl(x,y,s,c): add(lathe([(0,.05),(.5,.06),(.85,.3),(1.0,.62),(1.05,.64),(1.
 def bg(stove):
     r=random.Random(4)
     for i in range(-8,9): add(ico(0,0,1,2),mat([(0,'#000000')])) if 0 else None
-    for i in range(12):
-        y=-10+i*1.75; b=bpy.data.meshes.new('p'); bm=bmesh.new(); bmesh.ops.create_cube(bm,size=1); bm.to_mesh(b); bm.free(); o=add(b,mat([(.28,'#4a2410'),(.5,'#7d4420'),(.75,'#a9662f')],.45,0,.12,2.2,wood=True,bump=.25),(r.uniform(-3,3),y,-.75),(0,0,0),(30,1.71,.4)); b.polygons.foreach_set('use_smooth',[False]*6); k=o.modifiers.new('b','BEVEL'); k.width=.02
+    # โต๊ะไม้แผ่นใหญ่จากภาพ woodtex.png (wood.py)
+    b=bpy.data.meshes.new('table'); b.from_pydata([(-16,-12,-.55),(16,-12,-.55),(16,12,-.55),(-16,12,-.55)],[],[(0,1,2,3)]); u=b.uv_layers.new()
+    for l,(p,q) in zip(u.data,((0,0),(2,0),(2,2),(0,2))): l.uv=(p,q)
+    m=bpy.data.materials.new('table'); m.use_nodes=True; n=m.node_tree.nodes; k=m.node_tree.links; B=n['Principled BSDF']; B.inputs['Roughness'].default_value=.42; B.inputs['Coat Weight'].default_value=.12
+    T=n.new('ShaderNodeTexImage'); T.image=bpy.data.images.load(os.path.abspath('woodtex.png')); G=n.new('ShaderNodeGamma'); G.inputs[1].default_value=1.45; Q=n.new('ShaderNodeHueSaturation'); Q.inputs['Saturation'].default_value=1.12; Q.inputs['Hue'].default_value=.508; k.new(T.outputs[0],G.inputs[0]); k.new(G.outputs[0],Q.inputs['Color']); k.new(Q.outputs[0],B.inputs['Base Color'])
+    Z=n.new('ShaderNodeTexImage'); Z.image=bpy.data.images.load(os.path.abspath('woodh.png')); Z.image.colorspace_settings.name='Non-Color'; U=n.new('ShaderNodeBump'); U.inputs['Strength'].default_value=.35; U.inputs['Distance'].default_value=.05; k.new(Z.outputs[0],U.inputs['Height']); k.new(U.outputs[0],B.inputs['Normal'])
+    o=bpy.data.objects.new('table',b); bpy.context.collection.objects.link(o); b.materials.append(m)
     if stove:
         dk=mat([(.3,'#121317'),(.7,'#1d1f25')],.22,0,.6,2,metal=.4); add(lathe([(0,-.42),(3.5,-.42),(3.62,-.46),(3.66,-.56)]),dk); add(lathe([(1.0,-.4),(1.05,-.3),(1.5,-.3),(1.55,-.4)]),mat([(.3,'#3a3c44'),(.7,'#5c5f69')],.35,metal=.9))
         for i in range(6): a=i*tau/6+.26; tube([(math.cos(a)*q,math.sin(a)*q,-.2) for q in (1.7,2.4,3.3,3.4)],[.09,.09,.09,.05],mat([(.3,'#0c0d10'),(.7,'#1b1c21')],.5,metal=.3))

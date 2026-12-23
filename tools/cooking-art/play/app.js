@@ -37,12 +37,12 @@
     var h = '';
     if (tab === 'learn') {
       var id = nextId(), r = recipes[id], L = log[id] || {}, done = STAGES.filter(passed).length, cur = STAGES.filter(function (s) { return !passed(s); })[0];
-      h = '<section class="hero"><div class="hero-pic">' + CkArt.kitchen(id) + '</div><div class="hero-tx"><p class="muted">' + (okOf(id) ? 'ทำอีกครั้งให้ผ่านด่าน' : 'จานต่อไป') + '</p><h2>' + esc(r.name) + '</h2>' +
+      h = '<section class="hero"><div class="hero-pic">' + CkArt.kitchen(id) + '</div><div class="hero-tx"><p class="muted">' + (okOf(id) ? 'ทำอีกจานเดียวก็ผ่าน' : 'จานต่อไป') + '</p><h2>' + esc(r.name) + '</h2>' +
         (L.note ? '<p class="note">' + ic('notebook-pen') + '<span>' + esc(L.note) + '</span></p>' : '') +
-        '<div class="hero-act"><button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + 'ทำจริง</button>' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + 'เล่น</button>' : '') + '<button class="btn lg ghost" type="button" data-dish="' + id + '">ดูสูตร</button></div></div></section>' +
-        '<div class="cols"><section class="group"><div class="gh"><h2>เส้นทางฝึก</h2><span class="muted">ผ่าน ' + done + ' จาก ' + STAGES.length + ' ด่าน</span></div><ol class="path">' +
+        '<div class="hero-act"><button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + 'ลงครัว</button>' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + 'เล่น</button>' : '') + '<button class="btn lg ghost" type="button" data-dish="' + id + '">ดูสูตร</button></div></div></section>' +
+        '<div class="cols"><section class="group"><div class="gh"><h2>ไต่ขั้นเป็นเชฟ</h2><span class="muted">ผ่าน ' + done + ' จาก ' + STAGES.length + ' ด่าน</span></div><ol class="path">' +
         STAGES.map(function (s, i) { var p = passed(s); return '<li class="' + (p ? 'done' : s === cur ? 'cur' : '') + '"><span class="node">' + (p ? ic('check') : i + 1) + '</span><div class="st"><h3>' + s[0] + '</h3><div class="dishes">' + s[1].map(function (d) { return tile(K(d)); }).join('') + '</div></div></li>'; }).join('') + '</ol></section>' +
-        '<section class="group"><div class="gh"><h2>เกมสั้น</h2></div><div class="games"><button class="card game" type="button" data-game="order"><span class="gp" style="background-image:url(img/s1-ok.webp)"></span><span class="gt"><b>เรียงขั้นตอน</b><small>' + esc(recipes[K('kaprao')].name) + '</small></span></button>' +
+        '<section class="group"><div class="gh"><h2>ลับฝีมือ</h2></div><div class="games"><button class="card game" type="button" data-game="order"><span class="gp" style="background-image:url(img/s1-ok.webp)"></span><span class="gt"><b>เรียงขั้นตอน</b><small>' + esc(recipes[K('kaprao')].name) + '</small></span></button>' +
         '<button class="card game" type="button" data-game="taste"><span class="gp w">' + CkArt.dish(K('yumwoonsen'), '') + '</span><span class="gt"><b>แก้รส</b><small>ยำที่เค็มเกินไป</small></span></button></div></section></div>';
     } else if (tab === 'recipes') h = '<div class="gallery">' + Object.keys(recipes).map(tile).join('') + '</div>';
     else h = '<div class="card empty compact">' + ic(tab === 'plan' ? 'calendar' : 'list-checks') + '<p>ส่วนนี้ใช้ของเดิมในเว็บ ไม่เปลี่ยน</p></div>';
@@ -54,7 +54,7 @@
     var r = recipes[id], L = log[id] || {};
     $('dish').innerHTML = '<div class="dialog-head"><h2>' + esc(r.name) + '</h2><button class="btn ghost icon" type="button" data-x aria-label="ปิด">' + ic('x') + '</button></div><div class="dialog-body dbody"><div class="dpic">' + CkArt.dish(id, r.name) + '</div><div>' +
       (L.note ? '<p class="note">' + ic('notebook-pen') + '<span>' + esc(L.note) + '</span></p>' : '') +
-      '<h3>วัตถุดิบสำหรับ ' + r.servings + ' ที่</h3><ul class="ing">' + r.ingredients.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + qty(i, 1) + '</span></li>'; }).join('') + '</ul><h3>ขั้นตอน</h3><ol class="stp">' + stepsOf(id).map(function (s) { return '<li>' + esc(s.title) + '</li>'; }).join('') + '</ol></div></div><div class="dialog-foot">' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + 'เล่น</button>' : '') + '<button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + 'ทำจริง</button></div>';
+      '<h3>วัตถุดิบสำหรับ ' + r.servings + ' ที่</h3><ul class="ing">' + r.ingredients.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + qty(i, 1) + '</span></li>'; }).join('') + '</ul><h3>ขั้นตอน</h3><ol class="stp">' + stepsOf(id).map(function (s) { return '<li>' + esc(s.title) + '</li>'; }).join('') + '</ol></div></div><div class="dialog-foot">' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + 'เล่น</button>' : '') + '<button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + 'ลงครัว</button></div>';
     $('dish').showModal();
   }
 
@@ -76,9 +76,9 @@
       var left = r.ingredients.filter(function (_, j) { return !C.got[j]; }).length;
       h = '<div class="prep paper"><div class="gh"><h2>เตรียมของให้ครบก่อนเปิดไฟ</h2><div class="serv"><button class="btn icon" type="button" data-serv="-1" aria-label="ลดจำนวนที่">' + ic('minus') + '</button><b>' + C.serv + ' ที่</b><button class="btn icon" type="button" data-serv="1" aria-label="เพิ่มจำนวนที่">' + ic('plus') + '</button></div></div><div class="ticks">' +
         r.ingredients.map(function (i, j) { return '<label class="' + (C.got[j] ? 'got' : '') + '"><input type="checkbox" id="g' + j + '" data-got="' + j + '"' + (C.got[j] ? ' checked' : '') + '><span>' + esc(i.name) + '</span><b>' + qty(i, k) + '</b></label>'; }).join('') + '</div></div>';
-      foot = left ? '<button class="btn lg wide" type="button" data-go="1">ข้ามไปเริ่มเลย (ขาด ' + left + ')</button>' : '<button class="btn primary lg wide" type="button" data-go="1">ของครบ เริ่มทำ</button>';
+      foot = left ? '<button class="btn lg wide" type="button" data-go="1">ติดเตาเลย (ขาด ' + left + ')</button>' : '<button class="btn primary lg wide" type="button" data-go="1">ของครบ ติดเตา</button>';
     } else if (C.i >= n) {
-      h = '<div class="fin paper"><label class="photo">' + (C.photo ? '<img alt="รูปจานที่ทำ" src="' + C.photo + '">' : '<span class="dim">' + CkArt.dish(C.id, '') + '</span><span class="btn">' + ic('camera') + 'ใส่รูปจานนี้</span>') + '<input type="file" id="ph" accept="image/*" aria-label="ใส่รูปจานนี้"></label><div><h2>จานนี้เป็นอย่างไร</h2>' +
+      h = '<div class="fin paper"><label class="photo">' + (C.photo ? '<img alt="รูปจานที่ทำ" src="' + C.photo + '">' : '<span class="dim">' + CkArt.dish(C.id, '') + '</span><span class="btn">' + ic('camera') + 'ใส่รูปจานนี้</span>') + '<input type="file" id="ph" accept="image/*" aria-label="ใส่รูปจานนี้"></label><div><h2>ชิมแล้วเป็นไง</h2>' +
         [['taste', 'รสชาติ'], ['done', 'ความสุก'], ['look', 'หน้าตา']].map(function (q) { return '<div class="rate"><span>' + q[1] + '</span><div class="segmented" role="group" aria-label="' + q[1] + '">' + ['ต้องแก้', 'พอได้', 'ดี'].map(function (t, v) { return '<button type="button" data-rate="' + q[0] + '" data-v="' + v + '" aria-pressed="' + (C.rate[q[0]] === v) + '">' + t + '</button>'; }).join('') + '</div></div>'; }).join('') +
         '<div class="field"><label for="nt">ครั้งหน้าจะแก้อะไร</label><textarea id="nt" class="textarea" rows="2">' + esc(C.note || '') + '</textarea></div></div></div>';
       foot = '<button class="btn primary lg wide" type="button" data-save' + (Object.keys(C.rate).length < 3 ? ' disabled' : '') + '>บันทึก</button>';
@@ -88,7 +88,7 @@
       h = '<div class="ckstep"><div class="scene">' + pic + (s.heat != null ? '<span class="heat h' + s.heat + '">' + (s.heat ? '<span class="fs">' + [1, 2, 3].map(function (n) { return ic('flame').replace('ome-icon', 'ome-icon' + (n <= s.heat ? ' on' : '')); }).join('') + '</span>' : '') + HEAT[s.heat] + '</span>' : '') + '</div><div class="tx paper"><h2 tabindex="-1">' + esc(s.title) + '</h2>' +
         (use.length ? '<ul class="use">' + use.map(function (i) { return '<li>' + esc(i.name) + ' <b>' + qty(i, k) + '</b></li>'; }).join('') + '</ul>' : '') +
         (side ? '<div class="see"><div class="segmented" role="group" aria-label="ดูภาพเทียบ"><button type="button" data-bad="0" aria-pressed="' + !C.bad + '">ได้ที่แล้ว</button><button type="button" data-bad="1" aria-pressed="' + C.bad + '">ถ้าพลาด</button></div><div class="say">' + CkArt.chef(C.bad ? 'shock' : 'joy') + '<p>' + side[0] + '</p></div></div>' : '') + '</div></div>';
-      foot = '<button class="btn lg icon" type="button" data-go="-1" aria-label="ขั้นก่อนหน้า">' + ic('chevron-left') + '</button>' + (s.t ? '<button class="btn lg" type="button" data-timer' + (run ? ' disabled' : '') + '>' + ic('clock') + 'จับเวลา ' + mmss(s.t) + '</button>' : '') + '<button class="btn primary lg wide" type="button" data-go="1">' + (C.i === n - 1 ? 'เสร็จแล้ว' : 'ขั้นต่อไป') + '</button>';
+      foot = '<button class="btn lg icon" type="button" data-go="-1" aria-label="ขั้นก่อนหน้า">' + ic('chevron-left') + '</button>' + (s.t ? '<button class="btn lg" type="button" data-timer' + (run ? ' disabled' : '') + '>' + ic('clock') + 'จับเวลา ' + mmss(s.t) + '</button>' : '') + '<button class="btn primary lg wide" type="button" data-go="1">' + (C.i === n - 1 ? 'ตักขึ้นจาน' : 'ขั้นต่อไป') + '</button>';
     }
     $('cook').innerHTML = '<header><button class="btn ghost icon" type="button" data-quit aria-label="ออกจากโหมดทำอาหาร">' + ic('x') + '</button>' + prog + '<button class="btn ghost icon" type="button" data-say aria-label="อ่านออกเสียง">' + ic('volume-2') + '</button></header><div class="tms" id="tms" aria-live="polite"></div><div class="cbody">' + h + '</div><footer>' + foot + '</footer>';
     drawTimers();
@@ -99,7 +99,7 @@
   }
   function beep() { try { var a = new (window.AudioContext || window.webkitAudioContext)(); [0, .3, .6].forEach(function (d) { var o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .2; o.connect(g); g.connect(a.destination); o.start(a.currentTime + d); o.stop(a.currentTime + d + .18); }); } catch (e) {} if (navigator.vibrate) navigator.vibrate([200, 100, 200]); }
   function addTimer() { var s = stepsOf(C.id)[C.i]; timers.push({ i: C.i, name: s.title, end: Date.now() + s.t * 1000 }); if (!tick) tick = setInterval(function () { timers.forEach(function (t) { if (!t.rang && t.end <= Date.now()) { t.rang = 1; beep(); } }); drawTimers(); }, 500); drawCook(); }
-  function say() { var t = C.i < 0 ? 'เตรียมของให้ครบก่อนเปิดไฟ' : C.i >= stepsOf(C.id).length ? 'จานนี้เป็นอย่างไร' : (function (s) { return s.title + ' ' + (s.heat != null ? HEAT[s.heat] : '') + ' ' + (s.ok ? s.ok[0] : ''); })(stepsOf(C.id)[C.i]); try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; speechSynthesis.speak(u); } catch (e) {} }
+  function say() { var t = C.i < 0 ? 'เตรียมของให้ครบก่อนเปิดไฟ' : C.i >= stepsOf(C.id).length ? 'ชิมแล้วเป็นไง' : (function (s) { return s.title + ' ' + (s.heat != null ? HEAT[s.heat] : '') + ' ' + (s.ok ? s.ok[0] : ''); })(stepsOf(C.id)[C.i]); try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'th-TH'; speechSynthesis.speak(u); } catch (e) {} }
   function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove('show'); }, 3200); }
   function save() {
     var C0 = C.id;
@@ -118,7 +118,7 @@
   }
   function face(m) { return '<span class="face">' + CkArt.chef(m) + '</span>'; }
   function clear(name, id) {
-    $('clear').innerHTML = '<div class="cbg" aria-hidden="true"></div><div class="cshow" aria-hidden="true">' + CkArt.chef('joy', 1) + '<div class="cdish">' + CkArt.dish(id, '') + '<i class="cst"></i><i class="cst"></i><i class="cst"></i></div></div><div class="cl"><p>ผ่านด่าน</p><h2>' + name + '</h2><button class="gbtn main" type="button" data-x>ไปด่านต่อไป</button></div>';
+    $('clear').innerHTML = '<div class="cbg" aria-hidden="true"></div><div class="cshow" aria-hidden="true">' + CkArt.chef('joy', 1) + '<div class="cdish">' + CkArt.dish(id, '') + '<i class="cst"></i><i class="cst"></i><i class="cst"></i></div></div><div class="cl"><p>ผ่านด่าน</p><h2>' + name + '</h2><button class="gbtn main" type="button" data-x>ไปจานต่อไป</button></div>';
     $('clear').showModal();
   }
   function drawGame() {
