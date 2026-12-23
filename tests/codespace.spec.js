@@ -205,15 +205,16 @@ test('ห้องเสบียง: ข้อความครบสองภ
   expect([why({ f: 'a\nb\n' }, '', { f: 'a\nb' }), why({ f: 'a\nb\n' }, ''), why({ f: 'a\nb\n' }, '', { f: 'ab' }), why({ f: 'a\nb\n' }, '', { f: 'x' })]).toEqual([undefined, 'dfile0', 'dnl', 'dsaved']);
 });
 
-test('ห้องเสบียงเล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นสองตอน', async ({ page }) => {
-  test.setTimeout(150000); const errors = await open(page, 'y16', pydDone(9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
-  for (const l of D.LEVELS) {
+for (const [start, from, won] of [['y16', 0, 'สมุดเสบียงเรียบร้อยแล้ว'], ['y26', 10, 'กัปตันได้รายงานซ่อมบำรุงแล้ว']]) test('ห้องเสบียง/ซ่อมบำรุงเล่นจริงจาก ' + start + ': เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นทุกตอน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, start, pydDone(from + 9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
+  for (const l of D.LEVELS.slice(from, from + 10)) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
-    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { if (l.id === 'y25' && /"w"/.test(await b.textContent())) { await page.click('#cs-out'); await page.click('#cs-out'); } await b.click(); }
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { const t = await b.textContent(); for (let k = { y25: /"w"/, y35: /"w"/, y30: /seen.add/ }[l.id]?.test(t) ? l.id === 'y30' ? 1 : 2 : 0; k; k--) await page.click('#cs-out'); if (l.id === 'y33' && /^mtbf/.test(t)) break; await b.click(); }
+    if (l.id === 'y33') { const chip = page.locator('.cs-keys .chip'), tap = (k) => chip.filter({ hasText: k }).last().click(); await page.fill('#cs-code', l.starter); await page.evaluate((n) => document.getElementById('cs-code').setSelectionRange(n, n), l.caret[0]); await chip.filter({ hasText: /^mttr/ }).click(); await chip.filter({ hasText: /^sum/ }).click(); await tap(/^\/$/); await tap(/^len/); await tap(/^mtbf/); await tap(/^\(month/); await tap(/^\/$/); await tap(/^len/); }
     await expect(code, l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 25000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('#cs-won')).toHaveText('สมุดเสบียงเรียบร้อยแล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(3); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
 });
 
 test('ห้องเสบียง: บอกจุดผิดเป็นภาษาคน · คำตอบตายตัวไม่ได้ดาวที่ 2 · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
@@ -310,36 +311,79 @@ test('Git: ข้อความครบสองภาษา · Git จำล�
   for (const l of G.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(G.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
   expect(Object.keys(G.TEXT.en)).toEqual(Object.keys(G.TEXT.th));
   const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), home = info.outputPath('git'); fs.mkdirSync(home, { recursive: true });
-  const env = { PATH: process.env.PATH, HOME: home, GIT_CONFIG_NOSYSTEM: '1', GIT_EDITOR: 'true', GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.com', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.com' }; fs.writeFileSync(path.join(home, '.gitconfig'), '[init]\n\tdefaultBranch = main\n');
+  const env = { PATH: process.env.PATH, HOME: home, GIT_CEILING_DIRECTORIES: home, GIT_CONFIG_NOSYSTEM: '1', GIT_EDITOR: 'true', GIT_AUTHOR_NAME: 'a', GIT_AUTHOR_EMAIL: 'a@example.com', GIT_COMMITTER_NAME: 'a', GIT_COMMITTER_EMAIL: 'a@example.com' }; fs.writeFileSync(path.join(home, '.gitconfig'), '[init]\n\tdefaultBranch = main\n');
   const more = [['g4', 'git add .\ngit commit -m x'], ['g9', 'git reset --hard HEAD~1'], ['g10', 'git merge test'], ['g10', 'git merge test\ngit switch test'], ['g10', 'git merge test\ngit merge --abort'], ['g10', 'git merge test\ngit commit -m x'], ['g7', 'git switch main'], ['g7', 'git commit -am z\ngit switch main\ngit merge test'], ['g8', 'echo "mine" > shield.txt\ngit merge test'], ['g8', 'echo "mine" > shield.txt\ngit switch test'],
-    ['g5', 'git add map.txt\ngit restore map.txt'], ['g5', 'git add map.txt\ngit restore --staged map.txt'], ['g3', 'git switch -c new'], ['g5', 'rm map.txt\ngit add .\ngit commit -m gone'], ['g6', 'git reset HEAD~1'], ['g6', 'git switch -c main'], ['g8', 'echo "hi" > note.txt\ngit add .\ngit commit -m n\ngit merge test'], ['g10', 'git merge test\necho "Home" > course.txt\ngit commit -am done']];
+    ['g5', 'git add map.txt\ngit restore map.txt'], ['g5', 'git add map.txt\ngit restore --staged map.txt'], ['g3', 'git switch -c new'], ['g5', 'rm map.txt\ngit add .\ngit commit -m gone'], ['g6', 'git reset HEAD~1'], ['g6', 'git switch -c main'], ['g8', 'echo "hi" > note.txt\ngit add .\ngit commit -m n\ngit merge test'], ['g10', 'git merge test\necho "Home" > course.txt\ngit commit -am done'],
+    ['g11', 'git clone https://example.com/nope.git'], ['g11', G.level('g11').solution + '\ncd ship\necho "x" > x.txt\ngit add .\ngit commit -m x\ngit push'], ['g11', G.level('g11').solution + '\ngit push'], ['g12', 'echo "*.txt" > .gitignore\ngit add .\ngit commit -m a'], ['g12', 'echo "key.txt" > .gitignore\ngit add key.txt'], ['g12', 'git push'], ['g12', 'git push origin main'], ['g12', 'git pull'],
+    ['g13', 'git remote add origin https://example.com/ship.git\ngit push'], ['g13', 'git remote add origin https://example.com/nope.git\ngit push -u origin main'], ['g13', 'git remote add origin https://example.com/nope.git\ngit remote set-url origin https://example.com/ship.git\ngit push origin main\ngit push'], ['g13', 'git remote add origin https://example.com/ship.git\ngit push -u origin mian'],
+    ['g14', 'git push'], ['g14', 'git merge origin/main'], ['g14', 'git fetch'], ['g14', 'git fetch\ngit merge origin/main'], ['g14', 'echo "mine" > map.txt\ngit pull'], ['g14', 'echo "mine" > map.txt\ngit commit -am m\ngit pull --no-rebase'], ['g14', 'git switch -c a\ngit pull'], ['g14', 'git switch -c a\ngit pull origin main'],
+    ['g15', 'git push'], ['g15', 'git pull'], ['g15', 'git pull --no-rebase\ngit push'], ['g15', 'git push --force'], ['g15', 'git fetch\ngit push'], ['g16', 'git push'], ['g16', 'git push origin lamp\ngit push'], ['g16', 'git push -u origin main'], ['g17', 'git switch radar'], ['g17', 'git fetch\ngit merge radar'], ['g17', 'git fetch\ngit switch -c radar\ngit push'], ['g17', 'git pull\ngit merge origin/radar\ngit push'], ['g18', 'git commit -am x\ngit push']];
+  const crew = `far() { git init -q --bare "$FAR"; }
+mia() { ( rm -rf "$FAR.mia"; git clone -q "$FAR" "$FAR.mia" 2>/dev/null; cd "$FAR.mia"; git switch -q "$1" 2>/dev/null || git switch -q -c "$1" 2>/dev/null; echo "$3" > "$2"; git add .; git commit -q -m "$4"; git push -q origin "$1" ) }
+gh() { if [ "$2" = merge ]; then b=$(git branch --show-current); ( rm -rf "$FAR.hub"; git clone -q "$FAR" "$FAR.hub"; cd "$FAR.hub"; git merge -q --no-ff -m pr "origin/$b"; git push -q origin main ); fi; }
+[ -d ship ] && [ "$IN" = 1 ] && cd ship
+`;
   for (const [i, [id, code]] of G.LEVELS.map((l) => [l.id, l.solution]).concat(more).entries()) {
-    const l = G.level(id), cwd = path.join(home, 'r' + i), git = (...a) => spawnSync('git', a, { cwd, env, encoding: 'utf8' }).stdout.trim(), sh = (c) => spawnSync('bash', ['-c', c], { cwd, env, encoding: 'utf8' }); fs.mkdirSync(cwd); sh(l.setup);
-    let err = false; for (const c of code.split('\n')) { const r = sh(c); if (r.status && !/CONFLICT/.test(r.stdout)) { err = true; break; } }
-    const rows = (s) => s.split('\n').filter(Boolean), mark = (s) => s.trim().replace(/>>>>>>> .*/, '>'), real = { err, head: git('symbolic-ref', '--short', 'HEAD'), files: {}, b: {} }, x = G.run(code, G.run(l.setup).repo), r = x.repo, sim = { err: !!x.error, head: r.head, files: {}, b: {} };
-    for (const f of fs.readdirSync(cwd).filter((n) => n !== '.git')) real.files[f] = mark(fs.readFileSync(path.join(cwd, f), 'utf8')); for (const f of Object.keys(r.files)) sim.files[f] = mark(r.files[f]);
+    const l = G.level(id), cwd = path.join(home, 'r' + i), far = cwd + '.git', E = { ...env, FAR: far, IN: '', GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'url.' + far + '.insteadOf', GIT_CONFIG_VALUE_0: 'https://example.com/ship.git', GIT_ALLOW_PROTOCOL: 'file' }, dir = () => fs.existsSync(path.join(cwd, 'ship')) ? path.join(cwd, 'ship') : cwd, git = (...a) => spawnSync('git', a, { cwd: dir(), env: E, encoding: 'utf8' }).stdout.trim(), sh = (c) => spawnSync('bash', ['-c', crew + c], { cwd, env: E, encoding: 'utf8' }); fs.mkdirSync(cwd); sh(l.setup);
+    let err = false; for (const c of code.split('\n')) { if (c === 'cd ship') { E.IN = '1'; continue; } const r = sh(c); if (r.status && !/CONFLICT/.test(r.stdout)) { err = true; break; } }
+    const rows = (s) => s.split('\n').filter(Boolean), mark = (s) => s.trim().replace(/>>>>>>> .*/, '>'), real = { err, head: git('symbolic-ref', '--short', 'HEAD'), files: {}, b: {} }, x = G.run(code, G.run(l.setup).repo), r = x.repo, sim = { err: !!x.error, head: r.init ? r.head : '', files: {}, b: {} };
+    for (const f of fs.readdirSync(dir()).filter((n) => n !== '.git')) real.files[f] = mark(fs.readFileSync(path.join(dir(), f), 'utf8')); for (const f of Object.keys(r.files)) sim.files[f] = mark(r.files[f]);
     for (const b of rows(git('for-each-ref', '--format=%(refname:short)', 'refs/heads'))) real.b[b] = [Object.fromEntries(rows(git('ls-tree', '--name-only', b)).map((f) => [f, git('show', b + ':' + f)])), git('rev-list', '--parents', '-n1', b).split(' ').length - 1];
     for (const b of Object.keys(r.branches)) if (r.branches[b]) sim.b[b] = [r.commits[r.branches[b]].tree, r.commits[r.branches[b]].parents.length];
-    expect(sim, id + ': ' + code).toEqual(real);
+    const log = (...a) => rows(git('log', '--format=%s', ...a)).length, count = (id) => { const s = new Set(), go = (x) => { if (!s.has(x)) { s.add(x); r.commits[x].parents.forEach(go); } }; go(id); return s.size; }; real.far = {}; sim.far = {}; real.track = {}; sim.track = {}; real.up = rows(git('for-each-ref', '--format=%(refname:short) %(upstream:short)', 'refs/heads')).filter((x) => / ./.test(x)).sort(); sim.up = Object.keys(r.up).filter((b) => r.branches[b]).map((b) => b + ' ' + r.up[b]).sort();
+    if (r.far) { for (const b of rows(git('--git-dir=' + far, 'for-each-ref', '--format=%(refname:short)', 'refs/heads'))) real.far[b] = [Object.fromEntries(rows(git('--git-dir=' + far, 'ls-tree', '--name-only', b)).map((f) => [f, git('--git-dir=' + far, 'show', b + ':' + f)])), rows(git('--git-dir=' + far, 'log', '--format=%s', b)).length]; for (const b of Object.keys(r.far.branches)) sim.far[b] = [r.commits[r.far.branches[b]].tree, count(r.far.branches[b])]; }
+    for (const b of rows(git('for-each-ref', '--format=%(refname:lstrip=2)', 'refs/remotes')).filter((x) => !/HEAD/.test(x))) real.track[b] = log(b); for (const b of Object.keys(r.track)) sim.track[b] = count(r.track[b]);
+    expect.soft(sim, id + ': ' + code).toEqual(real);
   }
 });
 
 test('Git เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · ประตูเวลาที่ฐาน', async ({ page }) => {
-  test.setTimeout(90000); const errors = await open(page, 'g1', gitDone(9)), win = page.locator('.cs-win .st.on');
+  test.setTimeout(90000); const errors = await open(page, 'g1', gitDone(17)), win = page.locator('.cs-win .st.on');
   for (const l of G.LEVELS) {
-    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.sq-view table')).toBeVisible();
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.sq-view table').first()).toBeVisible();
     for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Git');
+  await expect(page.locator('.gt-dot')).toHaveCount(3); await expect(page.locator('.sq-view')).toContainText('รวมแล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Git');
   expect(errors).toEqual([]);
 });
 
 test('Git: บอกจุดผิดพร้อมบรรทัด · ไฟล์ชนกันเห็นข้างใน · ล้างประวัติแทน revert ไม่ได้ดาวที่ 2', async ({ page }) => {
-  await open(page, 'g10', gitDone(9)); const msg = page.locator('#cs-msg');
+  test.setTimeout(60000); await open(page, 'g10', gitDone(17)); const msg = page.locator('#cs-msg');
   await run(page, 'git merge test'); await expect(msg).toContainText('course.txt ชนกัน'); await expect(page.locator('.sq-view .bad')).toContainText('<<<<<<< HEAD');
   for (const [src, has, at] of [['git merge tset', 'tset', 1], ['git merge test\ngit comit -m "a"', 'git comit', 2], ['echo "Home > course.txt', 'คำพูด', 1]]) { await run(page, src); await expect(msg).toContainText(has); await expect(msg).toContainText('บรรทัด ' + at); }
   await page.evaluate(() => { location.hash = 'g4'; }); await run(page, 'git add .\ngit commit -m "all"'); await expect(msg).toContainText('key.txt');
+  for (const [id, src, has] of [['g11', 'git clone https://example.com/shp.git', 'ลองดูที่อยู่'], ['g12', 'git add .\ngit commit -m "all"', 'key.txt ถูกบันทึกไปด้วย'], ['g13', 'git push', 'git remote add origin'], ['g14', 'git fetch', 'map.txt ต้องเป็น'], ['g15', 'git push', 'งานที่เรายังไม่มี'], ['g15', 'git pull', 'git merge origin/main'], ['g16', 'gh pr create --fill', 'ส่งกิ่ง lamp'], ['g16', 'git push -u origin lamp', 'ยังไม่ได้เปิด PR'], ['g17', 'git switch radar', 'ไม่มีเส้นเวลาชื่อ radar']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has); }
+  await page.evaluate(() => { location.hash = 'g15'; }); await run(page, 'git push --force'); await expect(msg).toContainText('food.txt');
   await page.evaluate(() => { location.hash = 'g9'; }); await run(page, 'git reset --hard HEAD~1'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+/* ── ชุด Linux (codespace-sh.js): Bash จำลอง ── */
+const H = require('../codespace-sh.js'), shDone = (n) => Object.fromEntries(H.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Linux: ข้อความครบสองภาษา · Bash จำลองให้ผลเหมือน bash จริง', async ({}, info) => {
+  for (const l of H.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(H.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(Object.keys(H.TEXT.en)).toEqual(Object.keys(H.TEXT.th));
+  const { spawnSync } = require('child_process'), home = info.outputPath('sh'), disk = { 'a/x.txt': 'b 2\na 10\nb 2\nB 1\n', 'a/.hid': 'h\n', 'n.txt': '10\n9\n2\n9\n', 'two words.txt': 'hi\n', 'run.sh': 'echo "in $1" > made.txt\nls\n'.replace(' $1', ''), 'e': null };
+  const more = ['ls -a a', 'ls a n.txt', 'ls a e', 'cat *.txt', 'cat "two words.txt"', "echo 'a  b' c\\ d # x", 'sort -n n.txt', 'sort -nr n.txt | uniq -c', 'sort -u a/x.txt', 'head -n 2 a/x.txt', 'tail -1 a/x.txt', 'tail -n 3 n.txt | head -2', 'wc -l n.txt', 'cat n.txt | wc -l', 'grep -n b a/x.txt', 'grep -iv b a/x.txt', 'grep -c 9 n.txt', 'grep 1 n.txt a/x.txt', 'grep zzz n.txt', 'grep "^b" a/x.txt',
+    'cp -r a c\nls c', 'cp a c', 'cp n.txt e/m.txt', 'cp n.txt no/m.txt', 'cp n.txt "two words.txt" e', 'mv a e', 'mv n.txt e\ncd e\nls ..', 'mv n.txt "two words.txt"', 'mv a n.txt', 'rm a', 'rm -r a', 'rm no.txt', 'rm -f no.txt', 'rm *.zip', 'mkdir e', 'mkdir -p p/q/r', 'mkdir p/q', 'touch t n.txt\nls', 'echo 1 > z\necho 2 >> z\ncat z', 'echo hi > e', 'cat e', 'cd n.txt', 'cd a; ls && cat x.txt', './run.sh', 'run.sh', 'chmod +x run.sh\n./run.sh', 'bash run.sh', 'chmod +x run.sh\nchmod -x run.sh\n./run.sh', 'lss', 'cat no.txt > out.txt', 'ls |', 'echo "a', 'cd e\ncp ../n.txt .\nls', 'cat a/x.txt | grep b | sort | uniq > r.txt', 'mv n.txt n.txt', 'ls *.txt', 'echo *', 'cp a/x.txt n.txt', 'cd a\ncd ~\nls'];
+  const cases = H.LEVELS.flatMap((l) => l.disks.map((d) => [d, l.solution])).concat(more.map((c) => [disk, c]));
+  for (const [i, [d, code]] of cases.entries()) {
+    const cwd = path.join(home, 'r' + i); fs.mkdirSync(cwd, { recursive: true }); for (const p of Object.keys(d)) { const f = path.join(cwd, p); if (d[p] === null) fs.mkdirSync(f, { recursive: true }); else { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, d[p]); } }
+    let out = '', err = false; const file = path.join(home, 'c' + i); let done = ''; // รันทีละบรรทัดในเชลล์เดียว หยุดเมื่อผิด · grep ที่ไม่เจอไม่ถือว่าผิด
+    fs.writeFileSync(file, code.split('\n').map((c, k) => `${c}\nr=$?; [ $r -eq 0 ] || { case ${JSON.stringify(c.split(' ')[0])} in grep) ;; *) exit 7;; esac; }`).join('\n')); const r = spawnSync('bash', [file], { cwd, env: { PATH: process.env.PATH, HOME: cwd, LC_ALL: 'C' }, encoding: 'utf8' }); out = r.stdout; err = !!r.status;
+    const real = {}; (function walk(p) { for (const n of fs.readdirSync(path.join(cwd, p))) { const q = p ? p + '/' + n : n; if (fs.statSync(path.join(cwd, q)).isDirectory()) { real[q] = null; walk(q); } else real[q] = fs.readFileSync(path.join(cwd, q), 'utf8'); } })('');
+    const s = H.run(code, H.boot(d)), sim = { ...s.m.fs }; delete sim['']; expect({ err: !!s.error, fs: sim, out: s.error ? '' : s.out }, code).toEqual({ err, fs: real, out: err ? '' : out });
+  }
+});
+
+test('Linux เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอทุกด่าน · เพนกวินที่ฐาน · บอกจุดผิด', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'b1', shDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  for (const l of H.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue('');
+    for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('.sq-view pre')).toContainText('engine on'); await page.click('#cs-next'); await expect(page.locator('.cs-base .pg')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Linux');
+  for (const [id, src, has] of [['b2', 'ls logs', 'เข้าไปอยู่ใน logs'], ['b6', 'rm *', 'crew.txt หายไป'], ['b6', 'rm a1.tmp', 'ยังมี b2.tmp'], ['b7', 'cat log.txt', 'ยังไม่แสดงสิ่งที่ขอ'], ['b9', 'uniq seen.txt > crew.txt', 'crew.txt ยังไม่ตรง'], ['b10', './start.sh', 'chmod +x'], ['b10', 'start.sh', './start.sh'], ['b3', 'cat day2.txt', 'ไม่เจอ day2.txt'], ['b1', 'sl', 'ไม่รู้จักคำสั่ง sl']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has); }
+  await page.evaluate(() => { location.hash = 'b8'; }); await run(page, 'echo 3'); await expect(win).toHaveCount(2, { timeout: 15000 }); expect(errors).toEqual([]);
 });
 
 /* ── ชุด TypeScript (codespace-ts.js): ตัวตรวจจริงใน vendor/typescript ── */
@@ -438,12 +482,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(9); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(10); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
-  await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(3); await chip('all').click(); await expect(rows).toHaveCount(9); await page.locator('.cs-sets [data-set="js"]').click();
+  await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(10); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
@@ -714,10 +758,10 @@ test('ภารกิจเว็บ: เฉลยทุกด่านได้
     await page.click('#cs-run'); await expect(page.locator('#cs-err'), lv.id).toBeVisible();
     await run(page, lv.solution);
     await expect(page.locator('.cs-win .st.on'), lv.id).toHaveCount(3);
-    await page.click('#cs-next');
+    await page.click('#cs-next'); if (lv.id === 'h1-7') await page.click('#cs-go'); // จบตอนแรกกลับฐาน
   }
-  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(21);
-  expect(Object.keys(await saved(page)).length).toBe(7);
+  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(45); await expect(page.locator('.cs-planet')).toHaveCount(2);
+  expect(Object.keys(await saved(page)).length).toBe(15);
   expect(real(errors)).toEqual([]);
 });
 
@@ -732,6 +776,13 @@ test('ภารกิจเว็บ: ชิ้นส่วนโผล่ทั
   await run(page, '.dome { background: orange; width: 58.82%; }'); // 200px พอดีเฉพาะจอนี้
   await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-4'].stars).toBe(5);
   await next('h1-6'); await run(page, '.field {\n  display: flex;\n  justify-content: space-between;\n}'); await expect(msg).toContainText('ยังไม่อยู่ในเส้นประ');
+});
+
+test('จอของยาน: บอกสิ่งที่ขาด · เปลี่ยนกฎจอกว้างไม่ได้ดาวที่ 2 · รูปแมวขึ้นโดยไม่ต่อเน็ต', async ({ page }) => {
+  await open(page, 'h2-1', webTo(14)); const msg = page.locator('#cs-msg');
+  for (const [id, src, has] of [['h2-1', '<h1>a</h1><a>Map</a>', 'href="map.html"'], ['h2-2', '<h1>a</h1><img src="cat.png">', 'alt='], ['h2-3', '<label for="a">N</label><input id="b"><button>S</button>', 'คำเดียวกัน'], ['h2-4', '<h1>Log</h1><header></header><main><p>a</p></main><footer><p>b</p></footer>', 'ต้องอยู่ข้างใน <header>'], ['h2-5', '.card { padding: 16px; border: 2px solid red; margin-bottom: 20px; }', 'border-top-color'], ['h2-6', '.title { font-size: 32px; color: orange; }', 'text-align'], ['h2-7', '.badge { position: absolute; top: 8px; right: 8px; }', '.badge'], ['h2-8', '@media (max-width: 360px) {\n  .list {\n    gap: 1px;\n  }\n', 'ปีกกา']]) { await page.evaluate((h) => { location.hash = h; }, id); await expect(page.locator('.cw-mine')).toBeVisible(); await run(page, src); await expect(msg, id).toContainText(has); }
+  await run(page, '.list { display: grid; gap: 10px; grid-template-columns: 1fr; }'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2); await expect(page.locator('.cs-win')).toContainText('จอกว้างยังเหมือนเดิม');
+  await page.evaluate(() => { location.hash = 'h2-2'; }); await page.fill('#cs-code', W.level('h2-2').solution); await expect.poll(() => part(page, 'img').evaluate((e) => getComputedStyle(e).content.slice(0, 9))).toBe('url("data');
 });
 
 test('ภารกิจเว็บ: โค้ดผู้เล่นรันสคริปต์ไม่ได้ โหลดของจากเน็ตไม่ได้ และแตะหน้าเว็บหลักไม่ได้', async ({ page }) => {
