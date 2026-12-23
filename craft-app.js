@@ -165,8 +165,9 @@
       return (all || []).filter(function (r) { return r && r.app === 'autosave' && r.of === prefix && r.bytes; }).sort(function (a, b) { return b.at - a.at; });
     });
   }
-  function autosaveDropAll(prefix) {
-    return autosaveAll(prefix).then(function (rows) { return recentTx('readwrite', function (st) { rows.forEach(function (r) { st.delete(r.id); }); }); });
+  /* keep = {ชื่อเอกสาร: 1} ที่ยังต้องเก็บสำเนา */
+  function autosaveDropAll(prefix, keep) {
+    return autosaveAll(prefix).then(function (rows) { return recentTx('readwrite', function (st) { rows.forEach(function (r) { if (!keep || !keep[r.id.slice(autosaveId(prefix).length + 1)]) st.delete(r.id); }); }); });
   }
 
   /* ภาพย่อ ~320px JPEG จาก PNG base64 ของ screenshot() */
@@ -272,6 +273,7 @@
     var queue = [];
     var curName = ''; // ชื่อไฟล์ที่เปิด/บันทึกล่าสุด (ใช้ตั้งชื่อสำเนากู้งาน)
     var asTimer = 0, asBusy = false, holdDirty = false, appDirty = false; // appDirty = ที่แอปบอกล่าสุด (ไม่รวมงานที่กู้มา)
+    var held = Object.create(null); // multiDoc: เอกสารที่กู้มาแล้วยังไม่บันทึก — แอปถือว่าสะอาด จึงต้องจำเองทีละชื่อ (holdDirty = ยังมีเหลือ)
     var frameReady = null;
     var frameLoaded = null;
 
@@ -301,14 +303,14 @@
         if (!d.bytes) return;
         var name = safeName(d.name, ext);
         // ไฟล์งานของแอป (ext) เก็บเป็นไฟล์ล่าสุดด้วย — ไฟล์ส่งออกอื่น (pdf/png/svg) ไม่เก็บ
-        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); curName = name; holdDirty = false; if (o.autosave) savedDoc(name); }
+        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); curName = name; if (!o.multiDoc) holdDirty = false; if (o.autosave) savedDoc(name); }
         download(d.bytes, name, mimeOf(name));
         emit('saved', { name: name });
       } else if (d.type === prefix + ':dirty') {
         var was = appDirty;
         appDirty = !!d.dirty;
         dirty = appDirty || holdDirty;
-        if (o.multiDoc && o.autosave && was && !dirty) autosaveDropAll(prefix).catch(function () {}); // ทุกเอกสารบันทึก/ปิดแล้ว
+        if (o.multiDoc && o.autosave && was && !appDirty) autosaveDropAll(prefix, held).catch(function () {}); // ทุกเอกสารบันทึก/ปิดแล้ว เว้นที่กู้มาและยังไม่บันทึก
         if (o.autosave) { if (dirty) autosaveStart(); else autosaveStop(); }
         emit('dirty', { dirty: dirty });
       } else if (d.type === prefix + ':failed') {
@@ -327,8 +329,10 @@
     function savedDoc(name) {
       if (!o.multiDoc) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); return; }
       recentDelete(autosaveId(prefix) + '|' + name).catch(function () {});
+      delete held[name];
+      holdDirty = Object.keys(held).length > 0;
       // งานที่กู้มาแล้วบันทึกโดยไม่ได้แก้ต่อ: แอปไม่ส่ง dirty อีก จึงปิดสถานะเอง
-      if (dirty && !appDirty) { dirty = false; autosaveStop(); autosaveDropAll(prefix).catch(function () {}); emit('dirty', { dirty: false }); }
+      if (dirty && !appDirty && !holdDirty) { dirty = false; autosaveStop(); autosaveDropAll(prefix).catch(function () {}); emit('dirty', { dirty: false }); }
     }
     function autosaveNow() {
       if (!o.autosave || !dirty || asBusy || !ready) return Promise.resolve();
@@ -354,7 +358,7 @@
       curName = f.name;
       if (o.autosave && !o.multiDoc && !f.restore) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); }
       // กู้งานแล้ว: สำเนายังเก็บอยู่จนกว่าจะบันทึกจริง และถือว่ายังไม่บันทึก (เตือนก่อนปิดหน้า)
-      if (f.restore) { if (o.multiDoc) autosavePut(prefix, f.name, f.bytes.slice(0), f.name, f.row).catch(function () {}); holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
+      if (f.restore) { if (o.multiDoc) { held[f.name] = 1; autosavePut(prefix, f.name, f.bytes.slice(0), f.name, f.row).catch(function () {}); } holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
       else { if (!o.multiDoc) holdDirty = false; if (!f.fresh) remember(f.name, f.bytes); }
       if (!f.fresh) snapThumb(f.name, 1500);
       post({ type: prefix + ':open', name: f.name, bytes: f.bytes }, [f.bytes]);

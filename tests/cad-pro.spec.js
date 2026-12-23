@@ -526,6 +526,44 @@ test.describe('Plano: งานเดิมและการกู้งาน'
     await page.locator('#craRestoreNo').click();
     await expect.poll(rows).toEqual([]);
   });
+
+  for (const edit of [false, true]) test('กู้สองแบบแล้วบันทึกแบบเดียว: สำเนาอีกแบบยังอยู่และยังเตือน จนบันทึกครบ' + (edit ? ' (แก้ต่อก่อนบันทึก)' : ''), async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await page.goto('/cad-pro.html');
+    let app = await ready(page);
+    const rows = () => page.evaluate(() => window.__craftApp.autosavedRows().then((l) => l.map((r) => r.name).sort()));
+    const dirty = () => page.evaluate(() => window.__craftApp.isDirty());
+    const save = async () => {
+      const dl = page.waitForEvent('download');
+      await page.locator('#craFrame').click({ position: { x: 600, y: 330 } });
+      await page.keyboard.press('Control+s');
+      return (await dl).suggestedFilename();
+    };
+    for (const n of ['a.dxf', 'b.dxf']) {
+      await page.locator('#craFile').setInputFiles({ name: n, mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+      await expect.poll(async () => (await doc(app))?.title, { timeout: 30000 }).toBe(n);
+      await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [10, 10]] }));
+      await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return (await rows()).includes(n); }, { timeout: 30000 }).toBe(true);
+    }
+    await page.goto('/cad-pro.html');
+    app = await ready(page);
+    await page.locator('#craRestoreYes').click();
+    await expect.poll(async () => { const d = await doc(app); return d && [d.title, d.entityCount]; }, { timeout: 30000 }).toEqual(['a.dxf', 6]);
+    if (edit) {
+      await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [20, 10]] }));
+      await expect.poll(async () => (await doc(app)).dirty).toBe(true);
+    }
+    expect(await save()).toBe('a.dxf');
+    await expect.poll(async () => [(await doc(app)).dirty, await rows()]).toEqual([false, ['b.dxf']]);
+    expect(await dirty()).toBe(true);
+
+    await app.evaluate(() => window.cadcraft.execute('document.next'));
+    await expect.poll(async () => (await doc(app)).title).toBe('b.dxf');
+    expect(await save()).toBe('b.dxf');
+    await expect.poll(async () => [await dirty(), await rows()]).toEqual([false, []]);
+  });
 });
 
 /* แม่แบบ + บล็อกไทย (assets/cad/*.dxf) */
