@@ -495,9 +495,9 @@ test.describe('xlsx-recalc.js + GridCraft (known-answer)', () => {
     expect(() => calc(Buffer.from('not a zip'), ['A'], [0, 0, 0])).toThrow();
     // template est-cost: C5 = C4*100/107, D5 = 100%, E4 = BAHTTEXT(C4)
     const est = calc(fs.readFileSync(path.join(__dirname, '..', 'tool', 'est-cost', 'Est_Cost_MA_v5_clean.xlsx')), ['Summary Cost'], [0, 4, 2, 0, 4, 3, 0, 3, 4]);
-    expect(est[0].v).toBeCloseTo(22500000 * 100 / 107, 6);
+    expect(est[0].v).toBeCloseTo(10700000 * 100 / 107, 6);
     expect(est[1]).toMatchObject({ t: 'n', v: 1, z: '0%' });
-    expect(est[2]).toMatchObject({ t: 's', v: 'ยี่สิบสองล้านห้าแสนบาทถ้วน' });
+    expect(est[2]).toMatchObject({ t: 's', v: 'สิบล้านเจ็ดแสนบาทถ้วน' });
   });
 
   test('apply: เติมเฉพาะเซลล์ว่าง ไม่ทับค่าที่มี · วันที่ตามรูปแบบ · error · ขยาย !ref', () => {
@@ -685,7 +685,7 @@ test.describe('xlsx-recalc.js — เติมค่าลงไฟล์ (run.h
     expect(await (await JSZip.loadAsync(await opxBook(99))).file('xl/workbook.xml').async('string')).toContain(FULLCALC);
   });
 
-  test('fillXlsx: template est-cost จริง → 51 เซลล์ครบ ทุกสูตรมีค่าใน SheetJS · ส่วนอื่นของไฟล์ไม่เปลี่ยน', async () => {
+  test('fillXlsx: template est-cost → 51 เซลล์ครบ ทุกสูตรมีค่าใน SheetJS · ส่วนอื่นของไฟล์ไม่เปลี่ยน', async () => {
     fakeWorker('ok');
     const src = fs.readFileSync(path.join(__dirname, '..', 'tool', 'est-cost', 'Est_Cost_MA_v5_clean.xlsx'));
     const r = await R.fillXlsx(JSZip, src);
@@ -695,8 +695,8 @@ test.describe('xlsx-recalc.js — เติมค่าลงไฟล์ (run.h
     for (const n of wb.SheetNames) for (const [a, x] of Object.entries(wb.Sheets[n])) if (a[0] !== '!' && x.f && x.v === undefined) empty.push(n + '!' + a);
     expect(empty).toEqual([]);
     const s = wb.Sheets['Summary Cost'];
-    expect(s.C5.v).toBeCloseTo(22500000 * 100 / 107, 6);
-    expect(s.E4.v).toBe('ยี่สิบสองล้านห้าแสนบาทถ้วน');
+    expect(s.C5.v).toBeCloseTo(10700000 * 100 / 107, 6);
+    expect(s.E4.v).toBe('สิบล้านเจ็ดแสนบาทถ้วน');
     const z0 = await JSZip.loadAsync(src), z1 = await JSZip.loadAsync(r.bytes);
     const changed = [];
     for (const p of Object.keys(z0.files)) if (!z0.files[p].dir && (await z0.file(p).async('base64')) !== (await z1.file(p).async('base64'))) changed.push(p);

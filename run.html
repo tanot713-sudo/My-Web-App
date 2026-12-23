@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>เครื่องมืองานเอกสาร | AMR Asia</title>
+<title>เครื่องมืองานเอกสาร | Tanot</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -399,7 +399,7 @@ async function boot(){
 
   // ชื่อเครื่องมือมาจาก tools.json (name / nameEn) — เป็นเนื้อหาที่เจ้าของตั้งเอง ไม่มี nameEn = ใช้ชื่อไทย
   const toolName = () => (OME_LANG.get() === 'en' && tool.nameEn) || tool.name;
-  const showName = () => { document.title = toolName() + ' | AMR Asia'; OME_I18N.live($('title'), toolName); };
+  const showName = () => { document.title = toolName() + ' | Tanot'; OME_I18N.live($('title'), toolName); };
   showName(); OME_LANG.onChange(showName);
   $('file').accept = tool.accept || '';
   if (tool.hasCheck) $('check').hidden = false;

@@ -260,7 +260,7 @@
     qa('[data-trend-scale]',host).forEach(function(b){b.onclick=function(){TREND_SCALE=b.getAttribute('data-trend-scale');renderTrend(rows);};});
   }
 
-  /* Stage 4b (เพิ่มตามที่ผู้ใช้ขอ): "Tracked Tasks" — เทียบเท่า "รายการงานที่ติดตาม" ของ AMR O&M template
+  /* Stage 4b (เพิ่มตามที่ผู้ใช้ขอ): "Tracked Tasks" — เทียบเท่า "รายการงานที่ติดตาม" ของ O&M template
      (Task/Assignee/Due/Status/Progress) เลือกงานที่ยังไม่เสร็จและใกล้ครบกำหนดที่สุดก่อน ถ้าไม่มีงานที่
      เข้าเงื่อนไขเลย (เช่น ทุกงานเสร็จหมดแล้ว หรือไม่มีวันที่ finish ที่ใช้ได้) ให้ซ่อนทั้งแผงไปเลยตามที่
      ผู้ใช้ขอไว้ ("ถ้าไม่มีข้อมูลก็ไม่ต้องแสดง") */
@@ -522,7 +522,7 @@
     // ของตัวเอง) เพื่อให้ mutual-exclusion check ของโมดูลอื่นๆ มองเห็นว่า Project Control ครองพื้นที่อยู่
     // ได้ถูกต้อง (บั๊กเดิม: ใช้ชื่อ attribute ไม่ตรงกัน โมดูลอื่นเลยตรวจไม่เจอเลย)
     layout.setAttribute('data-built','1');
-    /* Stage 4 (ตามที่ผู้ใช้ยืนยัน): ตัดส่วนที่ไม่มีอยู่ใน template "Project / KPI Tracking" ของ AMR O&M
+    /* Stage 4 (ตามที่ผู้ใช้ยืนยัน): ตัดส่วนที่ไม่มีอยู่ใน template "Project / KPI Tracking" ของ O&M
        ออกทั้งหมด (Attention grid, Progress vs Plan chart, Project Analysis pivot, Cost/Value, Forecast
        Finish, ตาราง Project Health แบบละเอียดรายโครงการ) เหลือแค่ส่วนที่ template มีจริง แล้วจัดผัง 3
        คอลัมน์ท้ายสุด (Project Health/Status | Milestones/Upcoming | Progress Trend) ให้ตรงกับ template
@@ -706,7 +706,7 @@
 /* BUGFIX Stage 2: .f56-health-header/.f53-health-row/.f53-pill/.f56-positive/.f56-negative ไม่เคยมี
    CSS จัดคอลัมน์/รูปทรงเลย (มีแค่ position:sticky กับ min-height ที่เพิ่มทีหลัง) — ผลคือชื่อโปรเจกต์+
    สถานะ+ตัวเลขไหลรวมกันเป็นบรรทัดเดียวไม่มีช่องไฟ ให้เป็น grid 5 คอลัมน์ตาม header (Project/Status/
-   Actual/Plan/Δ) และให้ .f53-pill เป็นทรงยาแคปซูลสีตามสถานะแบบเดียวกับ AMR O&M template */
+   Actual/Plan/Δ) และให้ .f53-pill เป็นทรงยาแคปซูลสีตามสถานะแบบเดียวกับ O&M template */
 #projectControlLayout .f56-health-header{display:grid;grid-template-columns:1fr 88px 60px 60px 56px;gap:8px;align-items:center;padding:7px 10px;font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2);border-bottom:1px solid var(--ome-border)}
 #projectControlLayout .f56-health-header span:not(:first-child){text-align:right}
 #projectControlLayout .f53-health-row{display:grid;grid-template-columns:1fr 88px 60px 60px 56px;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-xs)}
@@ -746,7 +746,7 @@
 #projectControlLayout .f53-list b{font-weight:600;color:var(--ome-text-1);white-space:normal;overflow-wrap:break-word;line-height:1.35;flex:1 1 auto;min-width:0}
 #projectControlLayout .f53-list span{font-variant-numeric:tabular-nums;font-size:var(--ome-fs-xs);color:var(--ome-text-2);white-space:nowrap;flex:none;margin-left:auto;padding-top:1px}
 #projectControlLayout .f53-forecast{display:grid;grid-template-columns:1fr 1fr;gap:9px 15px;padding-top:7px}.f53-forecast b{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}.f53-forecast strong{font-size:var(--ome-fs-xs)}
-/* Stage 4b: ตาราง "Tracked Tasks" — สไตล์อ้างอิงจาก template AMR O&M (table + status pill + bar-cell) */
+/* Stage 4b: ตาราง "Tracked Tasks" — สไตล์อ้างอิงจาก template O&M (table + status pill + bar-cell) */
 #projectControlLayout .table-wrap{overflow-x:auto}
 #projectControlLayout .table-wrap table{width:100%;border-collapse:collapse;font-size:var(--ome-fs-xs)}
 #projectControlLayout .table-wrap thead th{text-align:left;font-weight:700;color:var(--ome-text-2);font-size:var(--ome-fs-xs);padding:0 10px 8px;border-bottom:1px solid var(--ome-border);white-space:nowrap}
@@ -763,7 +763,7 @@
 /* BUGFIX Stage 2b: .f56-status-item/.f56-status-top/.f56-status-track/.f56-status-message (สรุปย่อย
    "On Track/At Risk/Delayed/Monitoring" ในการ์ด "Project Health / Status" ตัวเล็กบนแดชบอร์ด) ไม่เคยมี
    CSS เลยเช่นกัน — สีของจุด/แถบมาจาก inline style ที่ JS ใส่ให้อยู่แล้ว (ถูกต้อง) แต่ไม่มี layout ใดๆ
-   ทำให้ label+ตัวเลข+แถบไหลติดกันเป็นพืด เพิ่ม layout ตามแพทเทิร์น .health-row ของ AMR O&M (จุดสี+label
+   ทำให้ label+ตัวเลข+แถบไหลติดกันเป็นพืด เพิ่ม layout ตามแพทเทิร์น .health-row ของ O&M (จุดสี+label
    ซ้าย ตัวเลขขวา แล้วมีแถบ progress บางๆ ด้านล่าง) */
 #projectControlLayout .f56-status-summary{display:flex;flex-direction:column;gap:11px}
 #projectControlLayout .f56-status-item{display:flex;flex-direction:column;gap:5px}

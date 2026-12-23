@@ -20,8 +20,8 @@ MA Cost Estimation Generator v5
 input ต้องมี 6 sheet: PROJECT, EQUIPMENT, PM_PLAN, TOOLS_SPARE, PM_ACTIVITY, OUTSOURCE
 
 วิธีใช้ใน Colab:
-    !python generate_v5.py Est_Cost_MA_v5_clean.xlsx input_data_RedLine_Dark.xlsx
-    !python generate_v5.py --check input_data_RedLine_Dark.xlsx
+    !python generate_v5.py Est_Cost_MA_v5_clean.xlsx input_data_sample.xlsx
+    !python generate_v5.py --check input_data_sample.xlsx
     !python generate_v5.py --clean Est_Cost_MA_v3_final.xlsx Est_Cost_MA_v5_clean.xlsx
     !python generate_v5.py --dump  Est_Cost_MA_v3_final.xlsx "PM Schedule plan"
 """
@@ -94,12 +94,12 @@ LAYOUT = {
     },
 
     "mprate": {
-        "rows": [(4, "Management Group Cost",      "management_group", 0),
-                 (5, "Maintenance Project Leader", "project_leader",   0),
-                 (6, "Supervisor",                 "supervisor",       0),
-                 (7, "Engineer",                   "engineer",         2000),
-                 (8, "Technician",                 "technician",       2000),
-                 (9, "Admin",                      "admin",            0)],
+        "rows": [(4, "Management Group Cost",      "management_group"),
+                 (5, "Maintenance Project Leader", "project_leader"),
+                 (6, "Supervisor",                 "supervisor"),
+                 (7, "Engineer",                   "engineer"),
+                 (8, "Technician",                 "technician"),
+                 (9, "Admin",                      "admin")],
         "c_pos": 2, "c_salary": 3, "c_benefit": 4,
     },
 
@@ -256,29 +256,40 @@ def load_input(path):
     def f(k, dv): return float(d.get(k, dv))
     def i(k, dv): return int(d.get(k, dv))
 
+    # ราคา/จำนวนคนไม่มีค่าเริ่มต้นในโค้ด (repo สาธารณะ) — ขาดคีย์ไหน validate() แจ้ง error ไม่คิดเป็น 0 เงียบๆ
+    missing = []
+    def need(k, cast=float):
+        if d.get(k) is None or str(d[k]).strip() == "":
+            missing.append(k)
+            return cast(0)
+        return cast(d[k])
+
     project = {
         "tender_no": d.get("tender_no", ""),
         "project_name": str(d.get("project_name", "โครงการ")),
         "project_short_name": str(d.get("project_short_name", "") or ""),
         "project_value_include_vat": f("project_value_include_vat", 0),
         "contract_duration_months": i("contract_duration_months", 12),
-        "report_document_cost": f("report_document_cost", 2000),
-        "travel_cost": f("travel_cost", 3000),
-        "meeting_cost": f("meeting_cost", 15000),
+        "report_document_cost": need("report_document_cost"),
+        "travel_cost": need("travel_cost"),
+        "meeting_cost": need("meeting_cost"),
     }
     manpower = {
-        "management_group": {"count": i("mgmt_count", 1),        "months": i("mgmt_months", 3),        "salary": f("mgmt_salary", 150000)},
-        "project_leader":   {"count": i("leader_count", 1),      "months": i("leader_months", 12),     "salary": f("leader_salary", 50000)},
-        "supervisor":       {"count": i("supervisor_count", 2),  "months": i("supervisor_months", 12), "salary": f("supervisor_salary", 30000)},
-        "engineer":         {"count": i("engineer_count", 5),    "months": i("engineer_months", 12),   "salary": f("engineer_salary", 24000)},
-        "technician":       {"count": i("technician_count", 34), "months": i("technician_months", 12), "salary": f("technician_salary", 19000)},
-        "admin":            {"count": i("admin_count", 1),       "months": i("admin_months", 12),      "salary": f("admin_salary", 15000)},
+        "management_group": {"count": need("mgmt_count", int),        "months": need("mgmt_months", int),        "salary": need("mgmt_salary")},
+        "project_leader":   {"count": need("leader_count", int),      "months": i("leader_months", 12),     "salary": need("leader_salary")},
+        "supervisor":       {"count": need("supervisor_count", int),  "months": i("supervisor_months", 12), "salary": need("supervisor_salary")},
+        "engineer":         {"count": need("engineer_count", int),    "months": i("engineer_months", 12),   "salary": need("engineer_salary")},
+        "technician":       {"count": need("technician_count", int), "months": i("technician_months", 12), "salary": need("technician_salary")},
+        "admin":            {"count": need("admin_count", int),       "months": i("admin_months", 12),      "salary": need("admin_salary")},
     }
+    for key, k in (("engineer", "engineer_benefit"), ("technician", "technician_benefit")):
+        manpower[key]["benefit"] = f(k, 0)          # ส่วนของ salary ที่แยกแสดงเป็น Other benefit
+    hq = {"name": str(d.get("hq_name") or "").strip(), "lat": d.get("hq_lat"), "lng": d.get("hq_lng")}
     telephone = {
-        "project_leader": {"count": manpower["project_leader"]["count"], "cost": f("tel_leader_cost", 800)},
-        "supervisor":     {"count": manpower["supervisor"]["count"],     "cost": f("tel_supervisor_cost", 399)},
-        "engineer":       {"count": manpower["engineer"]["count"],       "cost": f("tel_engineer_cost", 399)},
-        "technician":     {"count": manpower["technician"]["count"],     "cost": f("tel_technician_cost", 299)},
+        "project_leader": {"count": manpower["project_leader"]["count"], "cost": need("tel_leader_cost")},
+        "supervisor":     {"count": manpower["supervisor"]["count"],     "cost": need("tel_supervisor_cost")},
+        "engineer":       {"count": manpower["engineer"]["count"],       "cost": need("tel_engineer_cost")},
+        "technician":     {"count": manpower["technician"]["count"],     "cost": need("tel_technician_cost")},
     }
 
     # ---- EQUIPMENT ----
@@ -368,7 +379,8 @@ def load_input(path):
     return {"project": project, "manpower": manpower, "telephone": telephone,
             "tools": tools, "spare_parts": spares, "outsource": outsource,
             "equipment_list": equipment, "action_bank": action_bank, "activity": activity,
-            "route": route, "shift_map": shift_map, "param": param}
+            "route": route, "shift_map": shift_map, "param": param,
+            "hq": hq, "missing": missing}
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -531,6 +543,12 @@ def validate(cfg):
     if not codes:
         err.append("EQUIPMENT sheet ว่าง")
 
+    missing = list(cfg["missing"])
+    if any(r.get("circuit") for r in cfg["route"]):
+        missing += [f"hq_{k}" for k in ("name", "lat", "lng") if cfg["hq"][k] in (None, "")]
+    if missing:
+        err.append("PROJECT sheet ขาดค่า: " + ", ".join(missing))
+
     no_plan = sorted({e["code"] for e in cfg["equipment_list"]
                       if not cfg["action_bank"].get(e["code"])})
     if no_plan:
@@ -667,7 +685,8 @@ def patch_telephone(wb, cfg):
 def patch_mprate(wb, cfg):
     L = LAYOUT["mprate"]
     ws = wb[LAYOUT["sheets"]["mprate"]]
-    for row, pos, key, benefit in L["rows"]:
+    for row, pos, key in L["rows"]:
+        benefit = cfg["manpower"][key].get("benefit", 0)
         w(ws, row, L["c_pos"],     pos)
         w(ws, row, L["c_salary"],  cfg["manpower"][key]["salary"] - benefit)
         w(ws, row, L["c_benefit"], benefit or None)
@@ -1194,7 +1213,7 @@ def patch_shift_plan(wb, cfg, rows):
 def patch_routing_images(wb, cfg, out_dir):
     """
     ชีต 'Routing' — ภาพเส้นทางฝังในไฟล์ Excel เลย พร้อมหัวข้อและระยะทางรวม
-    ฟอร์แมตตามเอกสารอ้างอิงของ AMR:
+    ฟอร์แมตตามเอกสารอ้างอิง:
         PM Routing no.1        ระยะทางรวม : 209 km.
                                เวลารวม : 176 min or 2.93 hr.
         [ภาพเส้นทาง]
@@ -1209,7 +1228,7 @@ def patch_routing_images(wb, cfg, out_dir):
         return
 
     p = cfg["param"]
-    circuits = RT.build_circuits(cfg["route"], p)
+    circuits = RT.build_circuits(cfg["route"], p, cfg["hq"])
     if not circuits:
         return
 
@@ -1301,7 +1320,7 @@ def patch_pm_routing(wb, cfg, rows, svg_dir=None):
     ws = wb.create_sheet("PM Routing")
 
     p = cfg["param"]
-    circuits = RT.build_circuits(cfg["route"], p)
+    circuits = RT.build_circuits(cfg["route"], p, cfg["hq"])
     plan, summ = RT.plan_year(circuits, rows, cfg["shift_map"], p, cfg)
 
     def title(r, text, span=9):
@@ -1332,7 +1351,7 @@ def patch_pm_routing(wb, cfg, rows, svg_dir=None):
 
     # B. เส้นทางมาตรฐาน + ระยะแต่ละขา
     r += 1
-    title(r, f"B. เส้นทางมาตรฐาน — ออกจาก {RT.HQ_NAME} ({RT.HQ_LAT}, {RT.HQ_LNG})")
+    title(r, f"B. เส้นทางมาตรฐาน — ออกจาก {cfg['hq']['name']} ({cfg['hq']['lat']}, {cfg['hq']['lng']})")
     r += 1
     header(r, ["วง (Circuit)", "ขาที่", "จาก", "ถึง", "ระยะทาง (km)",
                "เวลา กลางวัน (นาที)", "เวลา กลางคืน (นาที)", "", ""])
