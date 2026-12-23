@@ -737,7 +737,7 @@ def shoe_strap(P):
 
 # ---------- ประกอบ ----------
 def headband_weights(P):
-    k = smoothstep(0.112, 0.15, P[1]) * smoothstep(1.71, 1.67, P[2])
+    k = smoothstep(0.098, 0.118, P[1]) * smoothstep(0.0, -0.04, P[2] - B.HEAD.z - B.mf(0.052, 0.02))
     return {"head": 1 - k, "tail": k}
 
 
@@ -758,16 +758,17 @@ def under(P):
 
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
-    S.material("skin", ("#b3734e", 0.56, 0.0), sss=0.18, grain=0.04, grain_scale=260, dirt=0.25, gloss=0.4)
-    S.material("face", ("#b3734e", 0.56, 0.0), tint=True, sss=0.18, grain=0.02, grain_scale=260, dirt=0.12, gloss=0.4)
+    tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
+    S.material("skin", (tone, 0.56, 0.0), sss=0.18, grain=0.04, grain_scale=260, dirt=0.25, gloss=0.4)
+    S.material("face", (tone, 0.56, 0.0), tint=True, sss=0.18, grain=0.02, grain_scale=260, dirt=0.12, gloss=0.4)
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=0.12)
-    S.material("strand", ("#120e0d", 0.48, 0.0), gloss=0.42)
-    S.material("brow", ("#1a100c", 0.8, 0.0), grain=0.5, grain_scale=700, gloss=0.2)
-    S.material("hair", ("#0b0807", 0.75, 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=0.2)
+    S.material("strand", ("#1f1b1a", 0.45, 0.0), gloss=0.5)
+    S.material("brow", ("#21150f", 0.8, 0.0), grain=0.5, grain_scale=700, gloss=0.2)
+    S.material("hair", ("#14100e", 0.75, 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=0.2)
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
     S.material("check", ("#d8c39a", 0.85, 0.0), ("#8e2a22", 0.85, 0.0), sheen=0.1, grain=0.3, grain_scale=260, dirt=0.5)
     S.material("wrap", ("#9b4a30", 0.85, 0.0), sheen=0.12, grain=0.3, grain_scale=260, dirt=0.55)
-    S.material("band", ("#98262a", 0.88, 0.0), ("#d0702f", 0.85, 0.0), sheen=0.1, grain=0.45, grain_scale=420, dirt=0.35)
+    S.material("band", ("#98262a", 0.88, 0.0), ("#c4703f", 0.85, 0.0), sheen=0.1, grain=0.45, grain_scale=420, dirt=0.35)
     S.material("twine", ("#4a2d1c", 0.9, 0.0), grain=0.4, grain_scale=300, dirt=0.5)
     S.material("hide", ("#4a2b1b", 0.5, 0.0), ("#e0c48c", 0.8, 0.0), grain=0.35, grain_scale=90, dirt=0.7)
     S.material("strap", ("#261610", 0.5, 0.0), ("#c9a874", 0.8, 0.0), grain=0.35, grain_scale=110, dirt=0.55)
@@ -798,9 +799,9 @@ def build(coarse, only):
         if not only or name in only or group in only:
             jobs.append((group, name, args, kw))
 
-    def strands(name, make):
+    def strands(name, make, material="strand"):
         if not only or name in only or group in only:
-            jobs.append((group, name, ([(q + np.array(B.HEAD), r) for q, r in make()], "strand", "head"), {"thick": f**0.5}))
+            jobs.append((group, name, ([(q + np.array(B.HEAD), r) for q, r in make()], material, "head"), {"thick": f**0.5}))
 
     up = B.HEAD.z - 1.672  # กล่องของชิ้นบนหัววัดไว้ที่ระดับตา 1.672
 
@@ -819,15 +820,15 @@ def build(coarse, only):
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
     add("face", B.head, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
-    add("brows", B.brows, *high((-0.07, -0.12, 1.65), (0.07, -0.04, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
-    strands("face_hair", H.face_hair)
+    add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
+    add("lips", B.lips_patch, *high((-0.044, -0.125, 1.572), (0.044, -0.05, 1.622)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1)
+    strands("face_hair", H.face_hair, "brow")
 
     wear("hair")
     add("hair", B.hair, *high((-0.12, -0.13, 1.54), (0.12, 0.2, 1.9)), 0.0012 * f, "hair", "head", smooth=1, ratio=0.4)
     strands("strands", H.strands)
     add("headband", B.headband, *high((-0.12, -0.13, 1.52), (0.12, 0.24, 1.78)), 0.0009 * f, "band", headband_weights, mask=B.headband_mask, smooth=1)
-    if B.SEX == "m":
-        add("knot_cord", B.knot_cord, *high((-0.04, 0.0, 1.78), (0.04, 0.11, 1.85)), 0.0008 * f, "twine", "head", smooth=1)
+    add("knot_cord", B.knot_cord, *high((-0.045, 0.0, 1.75), (0.045, 0.11, 1.85)), 0.0008 * f, B.mf("twine", "band"), "head", smooth=1)
 
     wear("cloth")
     add("trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.09), 0.0036 * f, "linen", B.trouser_weights, ratio=0.3)

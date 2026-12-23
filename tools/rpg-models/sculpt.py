@@ -257,7 +257,7 @@ class Strands(Part):
             u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9)
             w = np.cross(t, u)
             s = np.linspace(0, 1, m)[None, :, None]
-            rad = r * thick * np.clip(1.15 - s**4, 0.15, 1)
+            rad = r * thick * np.clip(1.15 - s**4, 0.15, 1) * np.clip(0.25 + s * 9, 0, 1)
             ring = [q + rad * (u * math.cos(a) + w * math.sin(a)) for a in (0, 2.0944, 4.1888)]
             vs.append(np.stack(ring, 2).reshape(-1, 3))
             i = base + (np.arange(n)[:, None] * m + np.arange(m - 1)[None]).ravel() * 3
