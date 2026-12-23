@@ -423,7 +423,7 @@ def body_paint(P):
     spots = (np.sin(a) * np.sin(b + 1) * np.sin(c + 2) + 0.6 * np.sin(1.9 * a + c) * np.sin(2.1 * c - b)) * smoothstep(1.05, 1.2, z) * smoothstep(0.3, 0.22, x)
     col = np.stack([np.full(np.shape(x), c, np.float32) for c in skin_tone()], axis=-1)
     neck = smoothstep(1.49, 1.53, z) * smoothstep(0.02, -0.02, y) * smoothstep(0.075, 0.05, x)
-    col = col * (1 - neck[..., None] * np.array((0.17, 0.22, 0.24), np.float32))  # เงาคอใต้คาง
+    col = col * (1 - neck[..., None] * np.array((0.24, 0.29, 0.31), np.float32))  # เงาคอใต้คาง
     return col * (1 + k[..., None] * np.array((0.0, 0.075, 0.12), np.float32) + spots[..., None] * np.array((0.01, 0.017, 0.02), np.float32))
 
 
@@ -456,7 +456,7 @@ def head(P):
         d = d + 0.0034 * np.exp(-((b / 0.013) ** 2) - ((a - 0.002) / 0.027) ** 2) * smoothstep(0.02, -0.03, y)
         d = d - 0.0018 * bump(0.062, -0.07, 0.011, 0.024)  # มุมกราม
         a, b = (ax - 0.054) * 0.371 + (z + 0.07) * 0.928, (ax - 0.054) * 0.928 - (z + 0.07) * 0.371  # สันกรามจากใต้โหนกแก้มเฉียงลงหามุมคาง แบ่งระนาบหน้ากับระนาบข้าง
-        d = d - 0.002 * np.exp(-((b / 0.0085) ** 2) - (a / 0.03) ** 2) * smoothstep(0.02, -0.03, y)
+        d = d - 0.0027 * np.exp(-((b / 0.0078) ** 2) - (a / 0.031) ** 2) * smoothstep(0.02, -0.03, y)
         for z0, w in ((0.0405, 0.03), (0.0335, 0.022)):  # รอยย่นหน้าผากจางๆ
             line = z - z0 - 0.0016 * np.cos(ax * 95) - 0.0005 * np.sin(ax * 410)
             d = d + 0.00022 * np.exp(-((line / 0.0011) ** 2)) * smoothstep(w, 0.4 * w, ax) * (y < -0.05)
@@ -566,12 +566,14 @@ def face_paint(P):
 
         # ระนาบหน้าลงสีแบบภาพวาด: สันจมูกสว่าง ข้างจมูกเข้ม เงาใต้โหนกแก้มเฉียงหามุมปาก แนวกรามรับแสง
         shade = 0.17 * band((0, -0.002), (0, -0.044), 0.0032) - 0.12 * band((0.0115, -0.002), (0.0145, -0.029), 0.0045)
-        shade = shade - 0.07 * band((0.057, -0.034), (0.042, -0.07), 0.0125) + 0.07 * band((0.068, -0.055), (0.043, -0.096), 0.0065) + 0.06 * spot((0.052, -0.018), 0.014, 0.008)
+        shade = shade - 0.13 * band((0.056, -0.034), (0.041, -0.074), 0.011) + 0.17 * band((0.0655, -0.046), (0.0435, -0.097), 0.0062) + 0.06 * spot((0.052, -0.018), 0.014, 0.008)
         under = smoothstep(-0.099, -0.11, z) * smoothstep(-0.088, -0.066, y)
-        col = col * (1 - under[..., None] * np.array((0.17, 0.22, 0.24), np.float32))  # ใต้คางสีเดียวกับเงาคอ
-        stub = 0.42 * spot((0.0185, -0.056), 0.013, 0.0065) + 0.2 * smoothstep(1.1, 0.5, S.length(x / 0.05, (z + 0.106) / 0.02)) * (y < 0.0)
+        col = col * (1 - under[..., None] * np.array((0.24, 0.29, 0.31), np.float32))  # ใต้คางสีเดียวกับเงาคอ
+        stub = 0.42 * spot((0.0185, -0.056), 0.013, 0.0065) + 0.36 * smoothstep(1.1, 0.5, S.length(x / 0.05, (z + 0.112) / 0.018)) * (y < 0.0)
         mix((0.44, 0.3, 0.225), stub)  # เงาหนวดสองข้างร่องปาก และใต้คาง
-        shade = shade - 0.15 * np.exp(-(((y + 0.03) / 0.032) ** 2) - ((z + 0.045) / 0.024) ** 2) * smoothstep(0.04, 0.055, x)  # แก้มข้างเข้มกว่า
+        shade = shade - (0.21 * np.exp(-(((y + 0.03) / 0.032) ** 2) - ((z + 0.045) / 0.026) ** 2) + 0.08 * np.exp(-(((y + 0.03) / 0.026) ** 2) - ((z - 0.005) / 0.022) ** 2)) * smoothstep(
+            0.04, 0.055, x
+        )  # แก้มข้างเข้มกว่า
         col = col * (1 + shade[..., None] * np.where(shade[..., None] < 0, np.array((0.62, 1.12, 1.25), np.float32), np.array((0.85, 1, 1.1), np.float32)))  # เงาออกแดง
         return col * (1 + np.array((0.012, 0.019, 0.023), np.float32) * spots[..., None])
     c = (0.0104, -0.0512)
@@ -663,7 +665,7 @@ def headband_paint(P):
     mix((0.42, 0.075, 0.07), smoothstep(0.66, 0.69, q))
     mix((0.8, 0.29, 0.16), smoothstep(0.055, 0.035, np.abs(q - 0.79)))
     mix((0.56, 0.115, 0.095), smoothstep(0.86, 0.89, q))
-    return col * (0.86 + 0.14 * np.cos(h * 2 * math.pi / 0.00223))[..., None]
+    return col * (0.82 + 0.18 * np.cos(h * 2 * math.pi / 0.00223))[..., None]
 
 
 def knot():
@@ -745,6 +747,9 @@ def headband(P):
     rim = 0.0009 * np.exp(-(((np.abs(h) - mf(0.0112, 0.0125)) / 0.002) ** 2))  # ขอบถักนูน
     if SEX == "m":  # แถวเส้นด้ายพุ่ง/ยืน
         rim = rim + 0.00045 * np.cos(h * 2 * math.pi / 0.00223) * np.cos(np.arctan2(x, 0.014 - y) * 250)
+        a = np.arctan2(x, 0.014 - y) / (2 * math.pi)
+        gem = np.abs(S.cell(a * 27 + 0.2 * np.sin(4 * math.pi * a), 1)) / 0.43 + np.abs(h) / 0.0134 / 0.54
+        rim = rim + 0.0007 * smoothstep(1.06, 0.94, gem) * smoothstep(0.46, 0.58, gem) * (0.55 + 0.45 * np.cos(h * 2 * math.pi / 0.00223))  # ดอกปักนูนจากพื้นผ้า
     out = smax(shell(d, -0.002, 0.0045 + rim + 0.0012 * back * np.sin(h * 900)), np.abs(h) - mf(0.0134, 0.0148) + 0.0055 * back, 0.002)
     c = (0, 0.1235, band_mid(0.1235))
     knot = ell(Q, c, mf((0.014, 0.0125, 0.0155), (0.0115, 0.0105, 0.0125))) + 0.0009 * np.sin(x * 420 + (z - c[2]) * 520)
