@@ -5,12 +5,16 @@ const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { PDFDocument, StandardFonts } = require('pdf-lib');
+const { PDFDocument, PDFName, PDFDict, StandardFonts } = require('pdf-lib');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/craft/manifest.json'), 'utf8'));
 const LIB = MAN.libs['pdfcraft-app'];
 const WASM_RE = /\/vendor\/craft\/pdfcraft-app-[^/]+\/pdfcraft_app_bg\.\d+\.wasm$/;
+
+// ส่วนของแอปที่เทียบภาพ นับจากมุมบนซ้ายของ iframe: แถบเมนู (ใต้แถบแท็บ) · พื้นที่ใต้แถบเมนู (หน้าเอกสาร + แผงข้าง)
+const MENU = { x: 0, y: 40, w: 760, h: 44 };
+const BODY = { x: 280, y: 90, w: 940, h: 500 };
 
 async function samplePdf() {
   const doc = await PDFDocument.create();
@@ -104,6 +108,94 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     const saved = fs.readFileSync(await file.path());
     expect(saved.subarray(0, 5).toString('latin1')).toBe('%PDF-');
     expect(errors).toEqual([]);
+  });
+
+  // แอปวาดบน canvas ล้วน (ไม่มี DOM ให้อ่าน) → เทียบภาพของส่วนหนึ่งใน iframe · รอจนภาพนิ่ง 2 ครั้งติดและไม่ใช่ภาพ not
+  const shot = (page, r) => page.locator('#craFrame').boundingBox()
+    .then((b) => page.screenshot({ clip: { x: b.x + r.x, y: b.y + r.y, width: r.w, height: r.h } })).then((b) => b.toString('base64'));
+  async function settled(page, r, not) {
+    let last = '';
+    await expect.poll(async () => {
+      const now = await shot(page, r), ok = now === last && now !== not && now.length > 2500; // สั้นกว่านี้ = ยังเป็นพื้นเปล่า
+      last = now;
+      return ok;
+    }, { timeout: 15000, intervals: [400] }).toBe(true);
+    return last;
+  }
+  const setLang = (page, l) => page.evaluate((v) => window.OME_LANG.set(v), l);
+
+  test('สลับภาษาในเว็บ = เมนูในแอปเปลี่ยนทันที · หน้า/iframe ไม่โหลดใหม่ · งานที่แก้ค้างยังอยู่', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    await page.goto('/pdf-pro.html');
+    await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 150000 });
+    const app = page.frame({ url: /craft-frame\.html\?id=pdfcraft/ });
+    await page.evaluate(() => { window.__same = 1; });
+    await app.evaluate(() => {
+      window.__same = 1;
+      window.__dirty = null;
+      window.parent.addEventListener('message', (e) => { if (e.data && e.data.type === 'pdfcraft:dirty') window.__dirty = e.data.dirty; });
+    });
+    const home = await settled(page, BODY);
+    await page.locator('#craFile').setInputFiles({ name: 'sample.pdf', mimeType: 'application/pdf', buffer: await samplePdf() });
+    const opened = await settled(page, BODY, home);
+    // แก้โดยไม่บันทึก: เพิ่มบุ๊กมาร์ก (Ctrl+B) แล้วพิมพ์ชื่อ
+    await page.locator('#craFrame').click({ position: { x: 700, y: 400 } });
+    await page.keyboard.press('Control+b');
+    await expect.poll(() => shot(page, BODY), { timeout: 15000 }).not.toBe(opened); // แผงบุ๊กมาร์กเปิด ช่องชื่อรับการพิมพ์
+    await page.keyboard.type('KeepMe');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => app.evaluate(() => window.__dirty)).toBe(true);
+    await page.mouse.move(2, 2); // เมาส์อยู่นอกแอป: เมนูต้องวาดใหม่เองโดยไม่ต้องขยับเมาส์
+
+    const th = await settled(page, MENU);
+    await setLang(page, 'en');
+    const en = await settled(page, MENU, th);
+    await setLang(page, 'th');
+    expect(await settled(page, MENU, en)).toBe(th);
+    await setLang(page, 'en');
+    expect(await settled(page, MENU, th)).toBe(en);
+    await setLang(page, 'th');
+    await settled(page, MENU, en);
+
+    expect(await page.evaluate(() => window.__same)).toBe(1);
+    expect(await app.evaluate(() => [window.__same, window.__dirty])).toEqual([1, true]);
+    // บันทึกหลังสลับ: ไฟล์เดิม และการแก้ที่ค้างอยู่ติดไปด้วย
+    await page.locator('#craFrame').click({ position: { x: 700, y: 400 } });
+    const dl = page.waitForEvent('download');
+    await page.keyboard.press('Control+s');
+    const file = await dl;
+    expect(file.suggestedFilename()).toBe('sample.pdf');
+    const out = await PDFDocument.load(fs.readFileSync(await file.path()));
+    expect(out.getPageCount()).toBe(1);
+    const outlines = out.catalog.lookup(PDFName.of('Outlines'), PDFDict);
+    expect(outlines.lookup(PDFName.of('First'), PDFDict).lookup(PDFName.of('Title')).decodeText()).toContain('KeepMe');
+    // คำสั่ง/ภาษาที่ไม่รู้จัก = ปฏิเสธ ไม่ล้ม
+    const refused = await app.evaluate(() => Promise.all([['ui.language', { value: 'xx' }], ['ui.language', undefined], ['file.close', {}]]
+      .map((a) => window.pdfcraft.execute(a[0], a[1]).then(() => 'ok', () => 'refused'))));
+    expect(refused).toEqual(['refused', 'refused', 'refused']);
+    expect(errors).toEqual([]);
+  });
+
+  test('สลับภาษาระหว่างแอปยังโหลดไม่เสร็จ = ขึ้นมาเป็นภาษาล่าสุด', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    await page.goto('/pdf-pro.html');
+    // แอปได้ภาษาเริ่มต้น (th) ไปแล้วแต่ยังไม่ ready → สลับตอนนั้นพอดี
+    const readyAtSwitch = await page.evaluate(() => new Promise((done) => {
+      (function wait() {
+        if (!/"language":"th"/.test(localStorage.getItem('pdfcraft') || '')) return setTimeout(wait, 5);
+        window.OME_LANG.set('en');
+        done(window.__craftApp.isReady());
+      })();
+    }));
+    expect(readyAtSwitch).toBe(false);
+    await page.waitForFunction(() => window.__craftApp.isReady(), null, { timeout: 150000 });
+    const first = await settled(page, MENU);
+    await setLang(page, 'th');
+    await settled(page, MENU, first); // ไทยต้องต่างจากที่ขึ้นมา = ขึ้นมาไม่ใช่ไทย
+    await setLang(page, 'en');
+    await expect.poll(() => shot(page, MENU), { timeout: 15000 }).toBe(first);
   });
 
   test('มือถือ 390: ไม่โหลดแอปเอง · แสดงสถานะ + ขนาด MB + ปุ่มเปิดต่อ → เริ่มโหลด', async ({ context, page }) => {
