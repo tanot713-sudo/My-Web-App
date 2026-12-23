@@ -36,7 +36,11 @@
     'kitchen-basics::5': [
       { v: 'knives3', s: 5.4, th: ['มีด 3 เล่ม', 'มีครบสามเล่มก็ทำได้เกือบทุกงาน'], en: ['Three knives', 'These three cover almost every job'], tag: [[50, 20, ['มีดเชฟ', 'Chef\'s']], [50, 57, ['มีดปอก', 'Paring']], [50, 79, ['มีดหยัก', 'Bread']]] },
       { v: 'pots4', s: 5.6, th: ['หม้อกับกระทะ', 'เลือกตามปริมาณและความติดกระทะ'], en: ['Pots and pans', 'Pick by volume and how much food sticks'], tag: [[33, 16, ['หม้อด้าม: ซอส', 'Saucepan']], [74, 12, ['หม้อใหญ่: ซุป', 'Stockpot']], [30, 90, ['กระทะก้นแบน', 'Sauté pan']], [76, 90, ['กันติด: ไข่', 'Non-stick']]] },
-      { v: 'tools4', s: 5.6, th: ['ของที่ควรมี', 'วัดได้ ตวงได้ คีบได้ ไม่ต้องกะด้วยตา'], en: ['Handy tools', 'Measure and grip instead of guessing'], tag: [[30, 21, ['เขียงแยกสี', 'Colour boards']], [63, 30, ['เทอร์โมมิเตอร์', 'Thermometer']], [33, 85, ['ถ้วยตวง', 'Measuring cups']], [75, 89, ['คีม', 'Tongs']]] }]
+      { v: 'tools4', s: 5.6, th: ['ของที่ควรมี', 'วัดได้ ตวงได้ คีบได้ ไม่ต้องกะด้วยตา'], en: ['Handy tools', 'Measure and grip instead of guessing'], tag: [[30, 21, ['เขียงแยกสี', 'Colour boards']], [63, 30, ['เทอร์โมมิเตอร์', 'Thermometer']], [33, 85, ['ถ้วยตวง', 'Measuring cups']], [75, 89, ['คีม', 'Tongs']]] }],
+    'kitchen-basics::6': [
+      { v: 'spoons3', s: 5.6, th: ['3 ช้อนชา = 1 ช้อนโต๊ะ', 'หนึ่งช้อนโต๊ะเท่ากับ 15 มล.'], en: ['3 tsp = 1 tbsp', 'One tablespoon is 15 ml'] },
+      { v: 'cup240', s: 5.6, th: ['1 ถ้วย = 240 มล.', 'เท่ากับ 16 ช้อนโต๊ะ'], en: ['1 cup = 240 ml', 'That is 16 tablespoons'], tag: [[14, 37, ['240 มล.', '240 ml']]] },
+      { v: 'weigh', s: 5.6, th: ['ถ้วยเท่ากัน หนักไม่เท่ากัน', 'สูตรบอกเป็นกรัม ใช้ตาชั่ง'], en: ['Same cup, different weight', 'If the recipe says grams, use a scale'], tag: [[20, 22, ['แป้ง 120 ก.', 'Flour 120 g']], [80, 72, ['น้ำตาล 200 ก.', 'Sugar 200 g']]] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */

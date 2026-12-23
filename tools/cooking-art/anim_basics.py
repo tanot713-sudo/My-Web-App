@@ -240,9 +240,9 @@ def spoons3():   # 3 ช้อนชา = 1 ช้อนโต๊ะ
     return step
 @scene(64)
 def cup240():    # ถ้วยแก้วมีขีด น้ำขึ้นถึง 240
-    table(); board(13,10); lights(0); view(0,26,18,(0,0,2.3),25); g=glass(); R=1.75; add(lathe([(0,.0),(R,.0),(R+.05,.1),(R+.12,4.1),(R+.02,4.12),(R-.05,.2),(0,.16)]),g); o=tube([(R,0,3.4),(R+.9,0,3.3),(R+1.15,0,2.4),(R+.9,0,1.3),(R,0,1.1)],[.15,.17,.17,.17,.15],g)
-    w=ob(lt('col',[(0,0),(R-.08,0),(R-.06,.02),(R-.03,1),(0,1)]),'#57b7e6',(0,0,.18),rough=.05,sss=.3,coat=.6,var=.04); red='#d5261b'; [ob(bx(.9 if i%2 else .55,.03,.07,.01),red,(-.55+(.17 if i%2 else 0),-math.sqrt((R+.1)**2-.3)-.01,.2+i*.8),rough=.4,sss=0) for i in range(1,5)]; po=Pour('#57b7e6',(-.2,0,1.2),-1,.15,h=4.4,s_=.95)
-    def step(t): k=po(t,.06,.66); w.scale=(1,1,.02+3.2*k+.01*math.sin(t*tau*9)*(0<k<1)); po.s.scale=(1,1,max(.01,min(po.s.scale[2],po.s.location.z-(.2+3.2*k)))) if po.s.location.z<50 else (1,1,.01)
+    table(); board(13,10); lights(0); view(0,7,18,(0,0,2.3),25); g=glass(); R=1.75; add(lathe([(0,.0),(R,.0),(R+.05,.1),(R+.12,4.1),(R+.02,4.12),(R-.05,.2),(0,.16)]),g); o=tube([(R,0,3.4),(R+.9,0,3.3),(R+1.15,0,2.4),(R+.9,0,1.3),(R,0,1.1)],[.15,.17,.17,.17,.15],g)
+    w=ob(lt('col',[(0,0),(R-.08,0),(R-.06,.02),(R-.03,1),(0,1)]),WATER,(0,0,.18),rough=.05,sss=.3,coat=.6,var=.04); red='#d5261b'; [ob(bx(.9 if i%2 else .55,.03,.07,.01),red,(-.55+(.17 if i%2 else 0),-math.sqrt((R+.1)**2-.3)-.01,.2+i*.8),rough=.4,sss=0) for i in range(1,5)]; po=Pour(WATER,(-.2,0,.2),-1,.15,h=5.4,s_=.95)
+    def step(t): k=po(t,.06,.66); w.location=(0,0,.18) if k>.002 else AWAY; w.scale=(1,1,.02+3.2*k+.01*math.sin(t*tau*9)*(0<k<1)); po.s.scale=(1,1,max(.01,min(po.s.scale[2],po.s.location.z-(.2+3.2*k)))) if po.s.location.z<50 else (1,1,.01)
     return step
 @scene(64)
 def weigh():     # ถ้วยเท่ากัน หนักไม่เท่ากัน: แป้งกับน้ำตาล บนคานชั่ง
