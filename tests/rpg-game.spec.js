@@ -20,7 +20,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   await pg.keyboard.press("KeyI"); await pg.evaluate(() => window.__tick());
   await pg.keyboard.press("Escape");
   const r = await pg.evaluate(() => {
-    const D = window.__rpgDebug, out = {}; const ms = D.monsters(); out.monsters = ms.length;
+    const D = window.__rpgDebug, out = {}; const ms = D.monsters(); out.monsters = ms.length; window.__yants0 = { ...D.gear().yants }; // นับยันต์เริ่มต้นก่อนฆ่าตัวแรก (มอนสเตอร์สุ่มดรอปยันต์เข้ากระเป๋า)
     const rar = {}; ms.forEach((m) => { rar[m.rar ? m.rar.rarity : "none"] = (rar[m.rar ? m.rar.rarity : "none"] || 0) + 1; }); out.rar = rar;
     const m = ms.find((x) => x.alive && !x.boss) || ms[0];
     for (let i = 0; i < 60; i++) D.gearDrop(m); window.__tick(); out.ground = D.groundLoot.length;
@@ -77,7 +77,7 @@ test('เกมรันครบเส้นทางหลักด้วย P
   });
   const gm = await pg.evaluate(async () => {
     const D = window.__rpgDebug, out = {}, real = Date.now, ms = D.monsters(); let off = 50000; Date.now = () => real() + off; const wait = async () => { await new Promise((r) => setTimeout(r, 30)); off += 30000; };
-    const P = window.RpgCore, C = D.chars(), G = D.gear(), eq = G.eq, bare = { ...eq }; out.starter = G.yants["ys_brutal:0"] === 1 && G.yants["ys_effic:0"] === 1 && G.yants["ys_swift:0"] === 1;
+    const P = window.RpgCore, C = D.chars(), G = D.gear(), eq = G.eq, bare = { ...eq }; out.starter = window.__yants0["ys_brutal:0"] === 1 && window.__yants0["ys_effic:0"] === 1 && window.__yants0["ys_swift:0"] === 1;
     const wear = (...ids) => { P.YANT_SLOTS.forEach((k) => delete eq[k]); ids.forEach((id, i) => { const k = P.YANT_SLOTS[i]; eq[k] = P.makeItem({ weapon: "sword", body: "body_ar", helm: "helm_ar" }[k] || P.BASES.find((b) => b.slot === k).id, 5, "normal"); eq[k].yant = id; }); D.recalc(); };
     const mkm = () => { const m = ms.find((x) => x.alive && !x.boss && !x.gg); m.gg = true; m.maxHp = 100000; m.hp = 100000; m.x = C.x; m.y = C.y; return m; };
     mkm(); const cost = async () => { const [mx, my] = D.me(); ms.filter((q) => q.gg).forEach((q) => { q.x = mx; q.y = my; q.alive = true; q.hp = q.maxHp; q.stunUntil = 0; }); C.hp = Math.max(C.hp, 20); C.mp = D.maxMp(); const m0 = C.mp; D.cast(0); const a1 = C.mp; await wait(); return m0 - a1; };

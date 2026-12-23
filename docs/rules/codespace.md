@@ -77,6 +77,16 @@
 - ตัวตรวจจริงจาก `vendor/typescript` (5.9.3 ย่อด้วย esbuild ~3.6 MB, ส่งจริง ~1 MB, ไม่อยู่ใน `PRECACHE`) ใน Worker ที่ใช้ซ้ำ · `lib.d.ts` = lib.es5 + es2015.core ตัดคอมเมนต์ + `console` · โค้ดรันจริงเฉพาะของที่มีค่าคาดหวัง
 - ข้อความ error แปลจากรหัสของ TypeScript ใน `explain` · ที่ฐาน: ด่านละหนึ่งกล่อง (`pile`)
 
+## ชุด React "แผงควบคุมยาน" (`codespace-react.js`, `codespace-react-dom.js`, `codespace-react-worker.js`, แท็บ `#react`, 2026-12-23)
+- 10 ด่าน `x1`–`x10`: JSX → `{ }` → component → props → `.map()` + key → `&&` → `onClick` → `useState` → `onChange` → รวม · React + ReactDOM ตัวจริงจาก `vendor/react` แปลง JSX ด้วย `vendor/typescript`
+- **โค้ดผู้เล่นรันใน Worker บน DOM จำลองเท่านั้น** หน้าเว็บได้แค่ผังจอ แล้ววาดเองด้วยแท็กใน `SAFE` ไม่พาแอตทริบิวต์มา ห้ามเปลี่ยนไปใส่ HTML ตรงๆ หรือรันในหน้า · จอทั้ง "เป้าหมาย" และ "ของเรา" กดได้จริง (ส่งการกดไปที่ Worker)
+- ตรวจ = วาดเฉลยกับของผู้เล่น ลองทำ `acts` ทีละขั้น แล้วเทียบผังจอ · รอบที่สองใช้ `vary`/`acts[1]` (ดาวที่ 2) · ที่ฐาน: ด่านละหนึ่งจอ (`wall`)
+
+## ชุด Docker "แคปซูลขนส่ง" (`codespace-docker.js`, แท็บ `#docker`, 2026-12-23)
+- 10 ด่าน `k1`–`k10`: run, `-d -p`, ps/logs, stop/rm, COPY + CMD, RUN, ลำดับชั้น (cache), build, `-v`, compose · `mode`: `cli` พิมพ์คำสั่ง · `file` เขียน Dockerfile · `yaml` เขียน compose.yaml
+- **Docker จำลองในหน่วยความจำ** (`run`, `bake`, `yaml`) มีแค่ที่ด่านใช้ คำสั่ง/ตัวเลือกอื่นต้องบอก `wkopt`/`wkcmd` ห้ามเดา · เคสผ่าน/ไม่ผ่านในเทสต์เทียบกับ Docker Engine 29 ตัวจริงแล้ว (2026-12-23) เพิ่มคำสั่งต้องเทียบของจริงก่อน · จงใจเข้มกว่าของจริงสองจุด: `-p 8080` เลขเดียว และ `-v ชื่อ` ที่ไม่บอกโฟลเดอร์
+- ด่าน `k7` สร้าง image ซ้ำหลังแก้ `app.py` แล้วดูว่าขั้น `RUN` ต้องทำใหม่ไหม (`key` ของแต่ละขั้น) · ด่าน `k3` ไม่มีปุ่มชื่อแคปซูล เพราะชื่อคือสิ่งที่ต้องหา · ที่ฐาน: ด่านละหนึ่งแคปซูล (`pods`)
+
 ## ชุด Rust "ห้องเครื่อง" (`codespace-rust.js`, แท็บ `#rs`, 2026-12-23)
 - 10 ด่าน `r1`–`r10`: println! → mut → fn → if → for → clone → & → match → Option → struct · ส่งไป Rust Playground (ต้องมีเน็ต, จำผลของโค้ดเดิม) · `build` ต่อ `main` ท้ายโค้ดผู้เล่น พิมพ์คำตอบทุกแถวด้วยหัว `@@` ในคำขอเดียว
 - แปล error จากรหัส `E0xxx` ใน `explain` · เทสต์ใช้ผลจาก `rustc` จริงที่บันทึกไว้ใน `tests/codespace-rust-runs.json` — แก้ด่านแล้วต้องสร้างใหม่ด้วย `node tests/codespace-rust-record.js` (ต้องมี `rustc`)
@@ -120,3 +130,8 @@
 `tanot:codespace:save` (sync map) · `tanot:codespace:drafts` (local) · `tanot:codespace:mute` (local)
 
 ภาพปก: `node tools/codespace/render-cover.mjs <url>` · เทสต์: `tests/codespace.spec.js`
+
+## ชุด AI (`codespace-ai.js`, แท็บ `#ai`, 2026-12-24)
+- ตอนที่ 1 "คุยกับโมเดล" `a1`–`a7`: ask, system, บริบท, ห้ามเดา, JSON, ตรวจค่า, token · ตอนที่ 2 "ผู้ช่วยของยาน" `a8`–`a14`: embedding, ค้นด้วยความหมาย, RAG, เครื่องมือ, กันคำสั่งแปลกปลอม, วัดผล, agent
+- โค้ดผู้เรียนรันด้วย Python จริง ใช้ฉาก `jobs`/`compare`/`stage` ของ `codespace-pyd.js` · **โมเดลเป็นตัวจำลอง** `brain.py` (`BRAIN`) ใส่เป็นไฟล์ในทุกด่าน ซ่อนจากแท็บด้วย `hide` · ตอบตามกฎตายตัว: หาบรรทัดที่คำซ้ำกับคำถามมากสุด ไม่เจอ = เดา ("is probably in the kitchen") · ไม่เรียก `/api/ai/*` เพื่อให้ตรวจคำตอบได้และไม่กินโควตา · ด่านแรกบอกผู้เล่นแล้วว่าเป็นตัวจำลอง ห้ามเอาออก
+- `count_tokens` = ตัวอักษร ÷ 4 (ค่าประมาณของภาษาอังกฤษ) จำกัด 60 ต่อครั้ง · ที่ฐาน: โครงข่าย ด่านละหนึ่งจุด (`mind`)
