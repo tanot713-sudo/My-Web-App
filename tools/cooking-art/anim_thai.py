@@ -75,7 +75,7 @@ def pt2():       # กุ้ง+เต้าหู้ ดันข้าง ต�
         for i,(o,p) in enumerate(eg): b=ease((t-.66-i*.003)/.1); o.location=mixer(p,i,t,.68,.99,.8,.3)+Vector((.4*(1-ba),-.3*(1-ba),0)); o.scale=(.36*b+.001,.3*b+.001,.18*b+.001)
         stirrer(sp,t,.64,.94,1.,1.3)
     return step
-def nest(n=54,c='#fbf3e2',R=1.75,z=1.,seed=2): return [(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(strands(n,2.7,R,c,.062,seed,z))]
+def nest(n=54,c='#fbf3e2',R=1.5,z=1.,seed=2): return [(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(strands(n,2.7,R,c,.062,seed,z))]
 def tossn(NS,t,a,b,dz=.25,hop=.6):
     on=cl((t-a)*10)*cl((b-t)*10)
     for o,p,i,r in NS: k=ease((t-a)/(b-a)); ang=300*k*(.85+.3*((i*.37)%1)); q=turn(p,ang); L=on*max(0,math.sin(t*tau*3.5+i*.35))**2; o.location=q+Vector((0,0,dz+hop*L*(.5+((i*.618)%1)))); o.rotation_euler=(.35*L*math.sin(i),.35*L*math.cos(i),math.radians(ang))
@@ -116,7 +116,7 @@ def oilon(O,t,g,z,rot=60):
 @scene(66)
 def gc1():       # หัวกะทิแตกมัน
     F,S=wokset(); w=Liquid(2.3,.42,'#fffdf5',80); O=curryoil(90,2.15,.42,'#ecd27a'); sp=spatula()
-    def step(t): F(t); g=seg(t,.3,.92); w(t,.45+.4*g,mx('#fffdf5','#f3e8c8',g),amp=.05); oilon(O,t,g,.44,140); S(t,.4); stirrer(sp,t,.08,.94,1.2,2.4,.35)
+    def step(t): F(t); g=seg(t,.3,.92); w(t,.45+.4*g,mx('#fffdf5','#f3e8c8',g),amp=.05); oilon(O,t,g,.44,140); S(t,.4); stirrer(sp,t,.08,.94,1.2,2.4,.52)
     return step
 @scene(66)
 def gc2():       # พริกแกงลง ผัดจนเขียว
@@ -124,7 +124,7 @@ def gc2():       # พริกแกงลง ผัดจนเขียว
     def step(t):
         F(t); g=seg(t,.26,.8); w(t,.6,mx('#f3e8c8','#9fb84a',g)); oilon(O,t,.35+.65*g,.44,160); S(t,.5)
         for i,(o,p) in enumerate(B): fall(o,t,.01+i*.025,turn(p,200*seg(t,.24,.8))*(1+.7*g)-Vector((0,0,.5*g)),6,.09); k=.6*(1-seg(t,.28,.72)); o.scale=(k+.001,k+.001,k*.75+.001)
-        stirrer(sp,t,.24,.94,1.2,2.2,.35)
+        stirrer(sp,t,.24,.94,1.2,2.2,.52)
     return step
 @scene(66)
 def gc3():       # ไก่ลง เปลี่ยนเป็นขาว
@@ -132,7 +132,7 @@ def gc3():       # ไก่ลง เปลี่ยนเป็นขาว
     def step(t):
         F(t); w(t,.6); oilon(O,t,1,.44,90); S(t,.45); g=seg(t,.24,.84)
         for i,(o,p) in enumerate(A): fall(o,t,.01+i*.011,mixer(p,i,t,.28,.95,.8,.3),6,.085); paint(o,mx('#f5a79a','#f3ecc4',g))
-        stirrer(sp,t,.3,.9,1.2,1.6,.4)
+        stirrer(sp,t,.3,.9,1.2,1.6,.52)
     return step
 def eggp(s=.5): o=ob(ico(1,.03,1,4),'#93c65c',sc=(s,s,s*.9),rough=.18,coat=.8,sss=.3); ob(ico(3,.25,2,3),'#3f7a24',(0,0,.85),sc=(.5,.5,.2),par=o); tb([(0,0,.95),(0,.03,1.25)],[.12,.1],'#5a9434',8,par=o); return o
 @scene(68)
@@ -187,13 +187,13 @@ def st3():       # มะเขือเทศ กุ้งแห้ง น้�
     return step
 @scene(70)
 def st4():       # มะละกอเส้น ตำสลับพลิก
-    pe=morset(); NS=[(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(strands(90,1.9,1.45,'#eff3cc',.05,4,.95,.3,coat=.7))]; [paint(o,'#f08a2c') for o,p,i,r in NS if i%6==0]; A=[(halfball(.4,'#e02a18','#f58a6a','#ffe6a6'),p) for p in spread(5,1.2,5,1.3)]+[(tb([(-.55,0,0),(0,.05,.02),(.55,.03,0)],[.09,.12,.09],'#4fa035',coat=.6),p) for p in spread(8,1.4,3,1.35)]+[(chil(.75,.085),p) for p in spread(5,1.2,7,1.45)]; sp=spoon(3.8,1.7)
+    pe=morset(); NS=[(o,o.location.copy(),i,o.rotation_euler.copy()) for i,o in enumerate(strands(90,1.75,1.2,'#eff3cc',.05,4,.95,.3,coat=.7))]; [paint(o,'#f08a2c') for o,p,i,r in NS if i%6==0]; A=[(halfball(.4,'#e02a18','#f58a6a','#ffe6a6'),p) for p in spread(5,1.2,5,1.3)]+[(tb([(-.55,0,0),(0,.05,.02),(.55,.03,0)],[.09,.12,.09],'#4fa035',coat=.6),p) for p in spread(8,1.4,3,1.35)]+[(chil(.75,.085),p) for p in spread(5,1.2,7,1.45)]; sp=spoon(3.8,1.7)
     def step(t):
         u=pound(pe,t,.26,.95,7,.45,1.05); on=.26<t<.95; s_=thud(u) if on else 0; k=ease((t-.2)/.08)*(1-ease((t-.95)/.05)); fl=math.sin(cl((u%1)/.6)*math.pi) if on else 0; g=seg(t,.28,.9)
         sp.location=(-1.15,-.25,1.0+.75*fl+4*(1-k)) if k>0 else AWAY; sp.rotation_euler=(.2,-.6-.35*fl,math.radians(205))
         for o,p,i,r in NS:
             a=cl((t-.01-i*.0016)/.09); near=max(0,1-(p.x+.9)**2-(p.y)**2*.5) if on else 0; q=turn(p,70*g); o.location=q+Vector((.5*fl*near,0,.45+6*(1-a*a)+s_*(.6+.5*(i%3))+.9*fl*near)) if a>0 else AWAY; o.rotation_euler=(.5*fl*near,.6*fl*near,math.radians(70*g)); paint(o,mx('#eff3cc' if i%6 else '#f08a2c','#e0b46a' if i%6 else '#d96a1c',.6*g))
-        for i,(o,p) in enumerate(A): o.location=turn(p,70*g)+Vector((0,0,-.75+.95*g+s_)); 
+        for i,(o,p) in enumerate(A): o.location=turn(p,70*g)+Vector((0,0,-.75+.62*g+s_)); 
     return step
 # ── ผัดกะเพรา ──
 @scene(60)

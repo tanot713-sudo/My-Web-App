@@ -296,7 +296,7 @@ test.describe('หน้า cooking.html', () => {
     expect(errors).toEqual([]);
   });
 
-  test('บทเรียนจับมีด: แอนิเมชัน 7 ฉาก คำบรรยายสั้น · เนื้อหาเต็มพับไว้ · บทอื่นยังเหมือนเดิม', async ({ page }) => {
+  test('บทเรียนจับมีด: แอนิเมชัน 7 ฉาก คำบรรยายสั้น · เนื้อหาเต็มพับไว้', async ({ page }) => {
     const { errors } = await openPage(page, '#lessons', { width: 390 });
     const reel = page.locator('.reel');
     await expect(reel).toHaveCount(1);
@@ -305,20 +305,32 @@ test.describe('หน้า cooking.html', () => {
     await expect(page.locator('#stepModeBtn')).toBeHidden();
     const seen = [];
     for (let i = 0; i < 7; i++) {
-      const v = await reel.locator('video').getAttribute('poster');
-      const r = await page.evaluate(async (u) => { const m = await fetch(u.replace('.webp', '.mp4')), b = new Uint8Array(await m.arrayBuffer()), im = new Image(); im.src = u; await im.decode(); return { ok: m.ok, ftyp: String.fromCharCode(...b.slice(4, 8)), w: im.naturalWidth }; }, v);
-      expect(r).toEqual({ ok: true, ftyp: 'ftyp', w: 640 });
       await expect.poll(() => reel.locator('video').getAttribute('src')).toMatch(/^blob:/);
       seen.push(await reel.locator('h3').textContent());
       if (i < 6) await reel.locator('[data-r="1"]').click();
     }
     expect(new Set(seen).size).toBe(7);
     await expect(reel.locator('[data-r="1"]')).toBeDisabled();
-    await page.click('#markReadBtn');
-    await expect(reel).toHaveCount(0);
-    await expect(page.locator('#stepModeBtn')).toBeVisible();
-    await expect(page.locator('#instructionsBox svg[role="img"]').first()).toBeVisible();
     expect(errors).toEqual([]);
+  });
+
+  test('ทุกฉากใน REEL: คีย์ตรงกับบทจริง มีไฟล์ mp4 + ภาพนิ่งจัตุรัส คำบรรยาย/ป้ายครบ 2 ภาษา', async ({ page }) => {
+    await openPage(page, '#lessons', { width: 390 });
+    const bad = await page.evaluate(async () => {
+      const out = [], R = CkReel.REEL, two = (a) => Array.isArray(a) && a.length === 2 && a.every(Boolean);
+      for (const k of Object.keys(R)) {
+        const [tr, i] = k.split('::'), T = TRACKS.find((x) => x.id === tr);
+        if (!T || !T.items[+i]) out.push(k + ' ไม่มีบทนี้');
+        for (const s of R[k]) {
+          if (!two(s.th) || !two(s.en) || !(s.s > 4) || (s.tag || []).some((g) => !two(g[2]))) out.push(k + ' ' + s.v + ' ข้อความ');
+          const m = await fetch('assets/cooking/v-' + s.v + '.mp4'), b = new Uint8Array(await m.arrayBuffer()), im = new Image(); im.src = 'assets/cooking/v-' + s.v + '.webp';
+          await im.decode().catch(() => {});
+          if (!m.ok || String.fromCharCode(...b.slice(4, 8)) !== 'ftyp' || im.naturalWidth < 512 || im.naturalWidth !== im.naturalHeight) out.push(k + ' ' + s.v + ' ไฟล์');
+        }
+      }
+      return out;
+    });
+    expect(bad).toEqual([]);
   });
 
   test('ตำรับ: แตะสูตร = หน้าอ่าน · ฟอร์มแก้โชว์วัตถุดิบบรรทัดละอย่าง แตะแล้วค่อยเปิดช่อง แก้แล้วบันทึกครบ', async ({ page }) => {

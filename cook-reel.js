@@ -1,5 +1,5 @@
 /* บทเรียนแบบแอนิเมชัน: ฉากสั้นเล่นต่อกันเอง คำบรรยายฉากละบรรทัด (ภาพสร้างด้วย tools/cooking-art/anim_*.py)
-   REEL['<แทร็ก>::<ลำดับบท>'] = [{ v: ไฟล์ assets/cooking/v-<v>.mp4|webp, s: วินาทีที่อยู่ในฉาก, th/en: [หัวข้อ, คำอธิบาย], tag: ป้ายบนภาพ [ซ้าย%, บน%, ข้อความ] }] */
+   REEL['<แทร็ก>::<ลำดับบท>'] = [{ v: ไฟล์ assets/cooking/v-<v>.mp4|webp, s: วินาทีที่อยู่ในฉาก, th/en: [หัวข้อ, คำอธิบาย], tag: ป้ายบนภาพ [ซ้าย%, บน%, [ไทย, อังกฤษ]] }] */
 (function (w) {
   'use strict';
   var D = 'assets/cooking/v-', REEL = {
@@ -9,7 +9,7 @@
       { v: 'rock', s: 7, th: ['โยกมีด', 'ปลายมีดแตะเขียงไว้ ยกแค่ด้ามขึ้นลง'], en: ['Rock the knife', 'Keep the tip on the board, lift only the handle'] },
       { v: 'julienne', s: 6.6, th: ['ซอยเส้น', 'หนา 3 มม. ยาว 4–5 ซม. ผัดแล้วสุกพร้อมกัน'], en: ['Julienne', '3 mm sticks, 4–5 cm long, cook evenly'] },
       { v: 'brunoise', s: 6.6, th: ['เต๋าจิ๋ว', 'เอาเส้นซอยมาตัดขวาง ได้ลูกเต๋า 3 มม.'], en: ['Brunoise', 'Cut the sticks across into 3 mm cubes'] },
-      { v: 'dice', s: 6, th: ['เต๋า 3 ขนาด', 'ชิ้นเล็กสุกเร็วกว่าชิ้นใหญ่'], en: ['Three dice sizes', 'Small pieces cook faster'], tag: [[17, 66, '5'], [47, 72, '13'], [80, 78, '20']] },
+      { v: 'dice', s: 6, th: ['เต๋า 3 ขนาด', 'ชิ้นเล็กสุกเร็วกว่าชิ้นใหญ่'], en: ['Three dice sizes', 'Small pieces cook faster'], tag: [[17, 66, ['5 มม.', '5 mm']], [47, 72, ['13 มม.', '13 mm']], [80, 78, ['20 มม.', '20 mm']]] },
       { v: 'chiffonade', s: 10, th: ['ม้วนใบแล้วซอย', 'ซ้อนใบ ม้วนให้แน่น ซอยขวาง ใบไม่ช้ำ'], en: ['Roll and slice', 'Stack, roll tight, slice across, no bruising'] }]
   };
   var mem = {}, cur = null;
@@ -28,7 +28,7 @@
     function show(i) {
       var s = L[i], x = s[lang] || s.th; C.i = i; C.at = 0; V.poster = D + s.v + '.webp'; V.removeAttribute('src'); V.load();
       el.querySelector('.rc h3').textContent = x[0]; el.querySelector('.rc p').textContent = x[1];
-      el.querySelector('.tags').innerHTML = (s.tag || []).map(function (g) { return '<span style="left:' + g[0] + '%;top:' + g[1] + '%">' + g[2] + ' ' + (lang === 'en' ? 'mm' : 'มม.') + '</span>'; }).join('');
+      el.querySelector('.tags').innerHTML = (s.tag || []).map(function (g) { return '<span style="left:' + g[0] + '%;top:' + g[1] + '%">' + g[2][lang === 'en' ? 1 : 0] + '</span>'; }).join('');
       el.querySelector('[data-r="-1"]').disabled = !i; el.querySelector('[data-r="1"]').disabled = i === L.length - 1; bar(); btn();
       src(s.v).then(function (u) { if (C === cur && C.i === i) { V.src = u; play(); } }, function () {});
       if (L[i + 1]) { src(L[i + 1].v).catch(function () {}); new Image().src = D + L[i + 1].v + '.webp'; }

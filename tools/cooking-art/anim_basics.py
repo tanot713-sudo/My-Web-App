@@ -195,7 +195,7 @@ def blade(kind):
     o=tube([(-2.9*q,0,z-.12),(-2.85*q,0,z-.12),(-2.5*q,0,z-.08),(-1.5*q,0,z),(-.3*q,0,z),(.05,0,z)],[.1,.23*q,.3*q,.27*q,.28*q,.24*q],mat([(.3,'#4a2412'),(.7,'#8a4c25')],.35,0,.5,3,wood=True)); o.scale=(1,.68,1); o.parent=e; return e
 @scene(60)
 def knives3():   # มีดเชฟ มีดปอก มีดหยัก วางลงทีละเล่ม
-    table(); board(13,10); lights(0); view(0,58,20,(.1,.45,.1),24); K=[(knife(),1.9,.9),(blade('paring'),.1,1.),(blade('bread'),-1.9,.92)]
+    table(); board(13,10); lights(0); view(0,58,20,(.1,.45,.1),24); K=[(knife(),1.9,.9),(blade('paring'),.1,1.),(blade('bread'),-1.9,.8)]
     def step(t):
         for i,(k,y,s_) in enumerate(K): u=ease((t-.04-i*.2)/.2); b=(1-u); k.matrix_world=T(-.95 if i!=1 else -.1,y+.5,.12+5*b)@Rz(10*b)@Rx(90-60*b)@Sc(s_)
     return step
@@ -207,7 +207,7 @@ def pots4():     # หม้อด้าม หม้อใหญ่ กระ�
     P=[(a,-1.9,1.9),(b,2.1,1.7),(c,-1.8,-1.9),(d,1.9,-1.9)]
     def step(t):
         w(t,.4)
-        for i,(e,x,y) in enumerate(P): u=(t-.03-i*.17)/.13; z=6*(1-cl(u)**2) if u<1 else .15*math.sin(cl(u-1)*math.pi); e.location=(x,y,z)
+        for i,(e,x,y) in enumerate(P): u=(t-.03-i*.17)/.13; z=11*(1-cl(u)**2) if u<1 else .15*math.sin(cl(u-1)*math.pi); e.location=(x,y,z)
     return step
 @scene(64)
 def tools4():    # เขียงแยกสี เทอร์โมมิเตอร์ ถ้วยตวง คีม
@@ -216,10 +216,10 @@ def tools4():    # เขียงแยกสี เทอร์โมมิเ
     tg=empty(); A=[]
     for q in(1,-1): e=empty(tg); o=tube([(-2.2,0,0),(-1.9,0,.0),(.6,0,0),(1.5,0,0)],[.07,.1,.11,.09],s); o.parent=e; o=add(ico(1,0,1,4),mat([(.3,'#e2502e'),(.7,'#f2683e')],.4,0,.4),(1.75,0,0),(0,0,0),(.48,.12,.26)); o.parent=e; A.append((e,q))
     def step(t):
-        f=lambda i:(lambda u:6*(1-cl(u)**2) if u<1 else .15*math.sin(cl(u-1)*math.pi))((t-.03-i*.13)/.12)
-        B[0].location=(-2.2,2.0,-.3+f(0)); B[1].location=(-1.8,1.6,-.05+f(.5)); B[0].rotation_euler=(0,0,.12); B[1].rotation_euler=(0,0,-.08); p.rotation_euler=(math.radians(82),0,math.radians(-38)); p.location=(1.1,.9,.1+f(1.5))
-        for i,e in enumerate(G): e.location=(-3.0+i*1.02,-1.7-.1*i,-.4+.12*i+f(2.5+i*.4)); e.rotation_euler=(0,0,-.5)
-        tg.location=(2.2,-1.7,.0+f(4)); tg.rotation_euler=(0,0,.35); w=.10+.16*abs(math.sin((t-.7)*tau*2)) if t>.7 else .26
+        f=lambda i:(lambda u:12*(1-cl(u)**2) if u<1 else .15*math.sin(cl(u-1)*math.pi))((t-.03-i*.13)/.12)
+        B[0].location=(-2.2,2.0,-.3+f(0)); B[1].location=(-1.8,1.6,-.05+f(.5)); B[0].rotation_euler=(0,0,.12); B[1].rotation_euler=(0,0,-.08); p.rotation_euler=(math.radians(82),0,math.radians(-38)); p.location=(1.2,1.7,.1+f(1.5))
+        for i,e in enumerate(G): e.location=(-3.1+i*1.45-.12*i*i,-1.9-.1*i,-.3+f(2.5+i*.4)); e.rotation_euler=(0,0,-.5)
+        tg.location=(2.5,-1.1,.0+f(4)); tg.rotation_euler=(0,0,.42); w=.10+.16*abs(math.sin((t-.7)*tau*2)) if t>.7 else .26
         for e,q in A: e.rotation_euler=(0,0,q*w); e.location=(-.0,q*.0,0)
     return step
 # ── หน่วยตวง ──

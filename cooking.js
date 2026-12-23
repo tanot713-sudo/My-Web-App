@@ -978,9 +978,12 @@ if (typeof document !== 'undefined' && document.getElementById('cookingRoot')) {
     if (speakBtn) speakBtn.hidden = reel;
     if (stepModeBtn) stepModeBtn.hidden = reel;
     if (reel) {   // บทที่มีแอนิเมชันแล้ว: ฉากสั้นนำ เนื้อหาเต็มพับไว้
-      instructionsBox.innerHTML = '<div></div><details class="disclosure"><summary>' + t('readFull') + '</summary>' + paras.map(function (p) { return '<p data-i18n-skip>' + p + '</p>'; }).join('') + '</details>';
+      instructionsBox.innerHTML = '<div></div><div></div><details class="disclosure"><summary>' + t('readFull') + '</summary>' + paras.map(function (p) { return '<p data-i18n-skip>' + p + '</p>'; }).join('') + '</details>';
       if (stepNav) stepNav.style.display = 'none';
       CkReel.mount(instructionsBox.firstChild, rk, getUILang(), t);
+      var tool = instructionsBox.children[1], dg = item.diagram || '';   // ของที่กดใช้ได้ในบท (จับเวลาลวก, แปลงหน่วย) ไม่พับ
+      if (dg.indexOf('unitConvWidget') !== -1) { tool.innerHTML = unitConverterHtml(); wireUnitConverter(tool); }
+      else if (dg.indexOf('ck-timer') !== -1) { tool.innerHTML = dg.slice(dg.indexOf('<div class="ck-timer"')); wireTimers(tool); }
       return;
     }
     if (state.stepMode) {
