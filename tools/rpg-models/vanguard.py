@@ -43,6 +43,8 @@ from sculpt import (
     union,
 )
 
+REFS = Path("E:/rpg-build/refs")  # ภาพอ้างอิงของเจ้าของ อยู่นอก repo
+
 
 # ---------- เกราะ ----------
 def chest_region(P):
@@ -756,20 +758,31 @@ def under(P):
     return union(0.07, B.torso(P), ell(P, (0, 0.005, 1.12), (0.138, 0.097, 0.15))) - 0.001
 
 
+def face_photo():
+    """ภาพผิวหน้า (หน้าตรง, ด้านข้าง) ที่ face_tex.py เตรียมไว้นอก repo · ไม่มีไฟล์ = ใช้สีที่คำนวณเอง"""
+    files = [REFS / f"tex_{B.SEX}_{k}.png" for k in ("front", "side")]
+    return files if all(f.exists() for f in files) else None
+
+
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
-    skin = {"sss": 0.2, "grain": 0.13, "grain_scale": 260, "dirt": 0.35}
-    S.material("skin", ("#a76c49", 0.54, 0.0), **skin)
-    S.material("face", ("#a76c49", 0.55, 0.0), tint=True, **skin)
-    S.material("eye", ("#e2d8cd", 0.2, 0.0), ("#8d5f4d", 0.3, 0.0))
+    skin = {"sss": 0.12, "grain": 0.13, "grain_scale": 260, "dirt": 0.35}
+    S.material("skin", ("#ab7656", 0.54, 0.0), **skin)
+    if face_photo():  # ผิวและตาฉายจากภาพอ้างอิง (face_tex.py)
+        S.material("face", ("#a76c49", 0.52, 0.0), photo=face_photo(), sss=0.08, grain=0.05, grain_scale=260, gloss=0.35)
+        S.material("eye", ("#e2d8cd", 0.5, 0.0), photo=face_photo(), gloss=0.25)
+    else:
+        S.material("face", ("#a76c49", 0.55, 0.0), tint=True, **skin)
+        S.material("eye", ("#e2d8cd", 0.2, 0.0), ("#8d5f4d", 0.3, 0.0))
     S.material("iris", ("#47220f", 0.28, 0.0), ("#0a0403", 0.1, 0.0))
-    S.material("strand", ("#120c09", 0.36, 0.0))
+    S.material("strand", ("#0f0c0b", 0.36, 0.0), gloss=0.55)
     S.material("brow", ("#120c09", 0.85, 0.0))
-    S.material("hair", ("#0f0a08", 0.56, 0.0), grain=0.1, grain_scale=300, dirt=0.15)
+    S.material("hair", ("#0b0807", 0.75, 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=0.2)
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
     S.material("check", ("#d8c39a", 0.85, 0.0), ("#8e2a22", 0.85, 0.0), sheen=0.1, grain=0.3, grain_scale=260, dirt=0.5)
     S.material("wrap", ("#9b4a30", 0.85, 0.0), sheen=0.12, grain=0.3, grain_scale=260, dirt=0.55)
-    S.material("band", ("#a3262a", 0.82, 0.0), ("#c08a48", 0.7, 0.2), grain=0.25, grain_scale=260, dirt=0.4)
+    S.material("band", ("#98262a", 0.88, 0.0), ("#d0702f", 0.85, 0.0), sheen=0.1, grain=0.45, grain_scale=420, dirt=0.35)
+    S.material("twine", ("#4a2d1c", 0.9, 0.0), grain=0.4, grain_scale=300, dirt=0.5)
     S.material("hide", ("#4a2b1b", 0.5, 0.0), ("#e0c48c", 0.8, 0.0), grain=0.35, grain_scale=90, dirt=0.7)
     S.material("strap", ("#261610", 0.5, 0.0), ("#c9a874", 0.8, 0.0), grain=0.35, grain_scale=110, dirt=0.55)
     S.material("indigo", ("#2f6394", 0.82, 0.0), sheen=0.12, grain=0.35, grain_scale=240, dirt=0.5)
@@ -814,17 +827,21 @@ def build(coarse, only):
     add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, 1.62), 0.003 * f, "skin", B.skin_weights, ratio=0.4)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
-    add("face", B.head, *head_box, 0.0009 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.35)
+    add("face", B.head, *head_box, 0.0009 * f, "face", "head", paint=B.face_paint, proj=B.face_uv, smooth=1, ratio=0.35)
     eye_box = ((-0.066, -0.1, 1.64), (0.066, -0.03, 1.705))
-    add("eyes", B.eyes, *eye_box, 0.0009 * f, "eye", "head", mask=B.eyes_mask, smooth=1)
-    add("iris", B.iris, *eye_box, 0.0006 * f, "iris", "head", mask=B.iris_mask)
-    add("brows", B.brows, (-0.07, -0.12, 1.65), (0.07, -0.04, 1.71), 0.0007 * f, "brow", "head", smooth=1)
-    strands("face_hair", H.face_hair)
+    add("eyes", B.eyes, *eye_box, 0.0009 * f, "eye", "head", mask=B.eyes_mask, proj=B.face_uv, smooth=1)
+    painted = not face_photo()  # มีภาพผิวแล้ว ม่านตา คิ้ว และขนตามากับภาพ
+    if painted:
+        add("iris", B.iris, *eye_box, 0.0006 * f, "iris", "head", mask=B.iris_mask)
+        add("brows", B.brows, (-0.07, -0.12, 1.65), (0.07, -0.04, 1.71), 0.0007 * f, "brow", "head", smooth=1)
+        strands("face_hair", H.face_hair)
 
     wear("hair")
     add("hair", B.hair, (-0.12, -0.13, 1.54), (0.12, 0.2, 1.9), 0.0012 * f, "hair", "head", smooth=1, ratio=0.4)
     strands("strands", H.strands)
-    add("headband", B.headband, (-0.12, -0.13, 1.52), (0.12, 0.24, 1.78), 0.0015 * f, "band", headband_weights, mask=B.headband_mask, smooth=1, ratio=0.5)
+    add("headband", B.headband, (-0.12, -0.13, 1.52), (0.12, 0.24, 1.78), 0.0009 * f, "band", headband_weights, mask=B.headband_mask, smooth=1)
+    if B.SEX == "m":
+        add("knot_cord", B.knot_cord, (-0.04, 0.0, 1.78), (0.04, 0.1, 1.84), 0.0008 * f, "twine", "head", smooth=1)
 
     wear("cloth")
     add("trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.09), 0.0036 * f, "linen", B.trouser_weights, ratio=0.3)

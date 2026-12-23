@@ -7,6 +7,7 @@ import body as B
 import numpy as np
 
 RADIUS = 0.00042
+BUN = (0, 0.134, -0.021)  # กลางมวยหญิง ใต้ปมผ้าคาด
 
 
 def smooth(a, b, x):
@@ -59,7 +60,7 @@ def swept(rnd, n, goal, m=16):
     mid = (lock + 0.5) / 11 - phi
     u = np.linspace(0, 1, m)[None]
     d = d + side[:, None] * ((0.05 * shift[:, None] + 0.4 * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, 0.008))[..., None]
-    lift = 0.0004 + (0.0012 + 0.0042 * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
+    lift = 0.0004 + (0.0016 + 0.0075 * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
     return on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))
 
 
@@ -152,26 +153,24 @@ def strands():
     rnd = np.random.default_rng(7)
     out = []
     if B.SEX == "m":
-        cap = swept(rnd, 5200, (0, 0.045, 0.15))
+        cap = swept(rnd, 5200, (0, 0.055, 0.137))
         out += [(cap, RADIUS), (flyaway(rnd, cap, 0.035, 0.006), 0.00022)]
         out.append((tuft(rnd, 1500, B.KNOT[0], B.KNOT[1]), RADIUS))
         for s, wide, low, n in ((1, 0.9, 0.012, 44), (-1, 0.93, 0.002, 58), (1, 0.8, 0.03, 12), (-1, 0.74, 0.03, 10)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
             pts = [B.on_head(s * a * wide, z, off) for a, z, off in ((0.22, 0.122, -0.006), (0.42, 0.103, 0.004), (0.66, 0.07, 0.0112), (0.86, 0.04, 0.0085), (0.97, low, 0.003))]
-            out.append((bundle(rnd, pts, n, 0.0032 if n > 20 else 0.002, m=22), 0.00036))
+            out.append((bundle(rnd, pts, n, 0.0026 if n > 20 else 0.0014, m=22), 0.0003))
         for s in (1, -1):  # จอนและลูกผมขมับ
-            pts = [(s * 0.0745, -0.034, 0.04), (s * 0.0765, -0.033, 0.018), (s * 0.0765, -0.029, -0.014)]
+            pts = [(s * 0.0775, -0.024, 0.036), (s * 0.0795, -0.014, 0.008), (s * 0.0785, -0.009, -0.03)]
             out.append((bundle(rnd, pts, 90, 0.006, tip=0.45), 0.0003))
         return out
     cap = swept(rnd, 5200, (0, 0.125, 0.0))
     out += [(cap, RADIUS), (flyaway(rnd, cap, 0.028, 0.0045), 0.00022)]
-    out.append((coil(rnd, 1300, (0, 0.135, 0.0), (0.045, 0.034, 0.042), 1, 0.9), RADIUS))
+    out.append((coil(rnd, 1500, BUN, (0.04, 0.03, 0.04), 1, 0.9), RADIUS))
     for s in (1, -1):
         out.append((resample(braid(rnd, 64, s), 50), 0.00036))
-        top = [B.on_head(s * a, z, off) for a, z, off in ((0.62, 0.07, -0.002), (0.78, 0.05, 0.001), (0.9, 0.026, 0.005))] + [(s * 0.0808, -0.046, -0.003)]
+        top = [B.on_head(s * a, z, off) for a, z, off in ((0.72, 0.07, -0.002), (0.9, 0.05, 0.001), (1.08, 0.032, 0.004))] + [(s * 0.0855, -0.0125, 0.004)]
         out.append((bundle(rnd, top, 170, 0.0068, tip=0.62), 0.00036))
-        out.append((bundle(rnd, [(s * 0.0745, -0.053, -0.081), (s * 0.075, -0.053, -0.094), (s * 0.0745, -0.054, -0.112)], 110, 0.0052, tip=0.5), 0.00034))
-        wisp = [B.on_head(s * a, z, off) for a, z, off in ((0.5, 0.07, -0.002), (0.62, 0.05, 0.001), (0.78, 0.024, 0.0025), (0.84, -0.008, 0.002))]
-        out.append((bundle(rnd, wisp, 14, 0.0026), 0.00024))
+        out.append((bundle(rnd, [(s * 0.081, -0.012, -0.081), (s * 0.081, -0.0125, -0.098), (s * 0.08, -0.013, -0.122)], 110, 0.0052, tip=0.5), 0.00034))
     return out
 
 
@@ -215,8 +214,8 @@ def lashes(rnd):
     for up, count, size in ((1, n, B.mf(0.0034, 0.0066)), (-1, n * 2 // 3, B.mf(0.0014, 0.0026))):
         u = np.linspace(-0.75, 1.0, count) + rnd.normal(0, 0.015, count)
         k = np.clip(np.abs(u), 0, 1)
-        v = B.mf(0.0071, 0.0113) * (1 - k ** B.mf(2.4, 2.3)) * (1 + 0.1 * np.clip(-u, -1, 1)) if up > 0 else -B.mf(0.0058, 0.0076) * (1 - k**2)
-        a, w = u * B.mf(0.0148, 0.0178), B.eye_at()[0]
+        v = B.mf(0.0066, 0.0084) * (1 - k ** B.mf(2.4, 2.3)) * (1 + 0.1 * np.clip(-u, -1, 1)) if up > 0 else -B.mf(0.0058, 0.0078) * (1 - k**2)
+        a, w = u * B.mf(0.0148, 0.0168), B.eye_at()[0]
         root = on_brow(w + a * c - v * sn, a * sn + v * c)
         t = np.linspace(0, 1, m)[None]
         long = (size * (0.6 + 0.4 * smooth(-0.6, 0.8, u)) * rnd.uniform(0.85, 1.1, count))[:, None]

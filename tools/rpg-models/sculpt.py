@@ -185,13 +185,14 @@ MATS = {}
 class Part:
     """ชิ้นส่วนหนึ่งชิ้นของตัวละคร: ตาข่าย + วัสดุ + น้ำหนักกระดูก"""
 
-    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40, paint=None):
+    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40, paint=None, proj=None):
         v, f = polygonize(fn, lo, hi, vox)
         if not len(v):
             raise ValueError(f"{name}: ได้ตาข่ายว่าง")
         P = tuple(v[:, i] for i in range(3))
         m = None if mask is None else np.clip(np.broadcast_to(mask(P), len(v)), 0, 1)
         self.paint = None if paint is None else paint(P)  # สีรายจุด (sRGB) → attribute "tint"
+        self.proj = {} if proj is None else proj(P)  # พิกัดฉายภาพ {ชื่อ attribute: (n, 3)} คู่กับ material(photo=…)
         mean = relax(f, len(v))
         for _ in range(smooth):
             v = v + 0.5 * (mean(v) - v)
@@ -224,6 +225,8 @@ class Part:
                 c = np.clip(self.paint, 0, 1)
                 c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
                 me.attributes.new("tint", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.column_stack((c, np.ones(len(v)))).astype(np.float32).ravel())
+            for key, q in self.proj.items():
+                me.attributes.new(key, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.ascontiguousarray(q, np.float32).ravel())
             me.shade_smooth()
             me.materials.append(MATS[self.material])
             o = bpy.data.objects.new(name, me)
@@ -265,6 +268,7 @@ class Strands(Part):
             base += n * m * 3
         v, f = np.concatenate(vs), np.concatenate(fs)
         self.bend, self.paint = np.full(len(v), 0.5), None
+        self.proj = {}
         self.sides = [(name, v, f, None, bones)]
         self.material, self.ratio, self.steps = material, 1.0, 40
 
@@ -296,7 +300,7 @@ def rgb(h):
     return (*[v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c], 1.0)
 
 
-def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0, tint=False):
+def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0, tint=False, photo=None, gloss=0.5):
     """a, b = (สี, ความหยาบ, ความเป็นโลหะ) · b ใช้ตรง attribute "mask" · grain = ผิวไม่เรียบเล็กๆ · dirt = คราบในร่อง"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -305,6 +309,7 @@ def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, she
     new, wire = nt.nodes.new, nt.links.new
     color, rough, metal = rgb(a[0]), a[1], a[2]
     bs.inputs["Base Color"].default_value, bs.inputs["Roughness"].default_value, bs.inputs["Metallic"].default_value = color, rough, metal
+    bs.inputs["Specular IOR Level"].default_value = gloss
     src = None
     if b:
         at = new("ShaderNodeAttribute")
@@ -323,6 +328,22 @@ def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, she
         at = new("ShaderNodeAttribute")
         at.attribute_name = "tint"
         src = at.outputs["Color"]
+    if photo:  # (ภาพหน้าตรง, ภาพด้านข้าง) ฉายตามพิกัดจาก Part(proj=…) · z ของ proj_side = น้ำหนักภาพด้านข้าง
+        cols = []
+        for key, file in zip(("proj_front", "proj_side"), photo):
+            at, im = new("ShaderNodeAttribute"), new("ShaderNodeTexImage")
+            at.attribute_name = key
+            im.image, im.extension = bpy.data.images.load(str(file), check_existing=True), "EXTEND"
+            im.image.pack()
+            wire(at.outputs["Vector"], im.inputs["Vector"])
+            cols.append(im.outputs["Color"])
+        sep, mix = new("ShaderNodeSeparateXYZ"), new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        wire(at.outputs["Vector"], sep.inputs[0])
+        wire(sep.outputs[2], mix.inputs[0])
+        wire(cols[0], mix.inputs[6])
+        wire(cols[1], mix.inputs[7])
+        src = mix.outputs[2]
     if grain or dirt:
         tex = new("ShaderNodeTexCoord")
         no = new("ShaderNodeTexNoise")
