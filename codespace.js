@@ -295,6 +295,7 @@
   function recent(save) { // เปิดหน้าเปล่าๆ = กลับไปภาษาที่เล่นล่าสุด (ดูจากเวลาในเซฟ)
     var best = 'js', at = 0; Object.keys(SETS).forEach(function (k) { SETS[k].forEach(function (lv) { var t = save[lv.id] && Number(save[lv.id].at) || 0; if (t > at) { at = t; best = k; } }); }); return best;
   }
+  function partOf(lv) { return lv.part || (kindOf(lv) === 'js' && lv.planet) || 1; } // ตอนของด่านในชุดที่แบ่งตอน (JavaScript = ดาว)
   function tally(save, k) { var n = SETS[k].reduce(function (a, lv) { return a + C.starCount(bits(save, lv.id)); }, 0), s = el('span', 'n', n + '/' + SETS[k].length * 3); s.prepend(star(n > 0)); return s; }
   function langs(save, tab) { // จอแคบ: ปุ่มเดียวเปิดรายชื่อทุกภาษาพร้อมดาว แทนแถบที่ต้องเลื่อนหา
     var b = btn('cs-pick', null); b.id = 'cs-pick'; b.setAttribute('aria-haspopup', 'dialog'); b.append(el('b', null, T('set' + tab)), tally(save, tab), icon('chevron-down'));
@@ -305,10 +306,10 @@
     }); return b;
   }
   function home() {
-    var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : recent(save), list = SETS[tab], lit = tab !== 'web'; // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
+    var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : recent(save), list = SETS[tab], lit = tab !== 'web', parts = tab === 'js' || list.some(function (l) { return l.part > 1; }); // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
     list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
     var box = el('div', 'cs-home'), base = el('div', 'cs-base'), hd = el('div', 'cs-hd'), done = load('tanot:coding:progress'), panel = el('div', 'cs-panel');
-    if (next !== 0 && tab !== 'js') { // JavaScript บอกดาวที่หัวดาวแต่ละดวงแล้ว
+    if (next !== 0 && !parts) { // ชุดที่แบ่งตอนบอกดาวที่หัวแต่ละตอนแล้ว
       var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: list.length * 3 }));
     }
     if (next >= 0) {
@@ -320,9 +321,9 @@
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul, now = 0;
     list.forEach(function (lv, i) {
-      var pn = tab === 'js' ? lv.planet || 1 : 1; if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' || DATA[tab] ? ' five' : '')); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
-          var mine = C.planet(now), dt = el('details', 'disclosure cs-planet'), sm = el('summary'), ph = el('h2', 'cs-pl p' + now), got = el('span', 'n', mine.reduce(function (a, l) { return a + C.starCount(bits(save, l.id)); }, 0) + '/' + mine.length * 3);
-          dt.open = next < 0 ? now === (list[list.length - 1].planet || 1) : now === (list[next].planet || 1); ph.append(el('i'), T('planet' + now)); got.prepend(star(true)); sm.append(ph, got); dt.append(sm, ul); panel.append(dt);
+      var pn = partOf(lv); if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' || DATA[tab] ? ' five' : '')); if (!parts) panel.append(ul); else { // กางเฉพาะตอนที่กำลังเล่น
+          var mine = list.filter(function (l) { return partOf(l) === now; }), dt = el('details', 'disclosure cs-planet'), sm = el('summary'), ph = el('h2', 'cs-pl p' + now), got = el('span', 'n', mine.reduce(function (a, l) { return a + C.starCount(bits(save, l.id)); }, 0) + '/' + mine.length * 3);
+          dt.open = now === partOf(list[next < 0 ? list.length - 1 : next]); ph.append(el('i'), T(tab === 'js' ? 'planet' + now : tab + 'part' + now)); got.prepend(star(true)); sm.append(ph, got); dt.append(sm, ul); panel.append(dt);
         } }
       var b = bits(save, lv.id), can = opened(save, list, i), li = el('li', 'p' + (lv.planet || 1));
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
@@ -403,7 +404,7 @@
     }
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
-    var err = el('div', 'g-talk bad'), eb = el('div', 'g-bub'), who = talk('', brief), face = who.firstChild, tip = el('div', 'g-tip'); S.why = root.CodeTutor.create(function () { return { lang: T('set' + kindOf(lv)), task: T(lv.id + 'b') + (lv.html ? '\nHTML (fixed): ' + lv.html : !lv.web ? '\nRobot map (x grows right, y grows down; start = [x, y, heading: 0 right, 1 down, 2 left, 3 up]; open = walkable segments [x1, y1, x2, y2]; everything else is rock): ' + JSON.stringify(C.maps(lv)[0]) : ''), code: S.code, error: $('cs-msg').textContent, solution: lv.solution }; }); eb.append(msg, S.why.el); err.append(eb); err.id = 'cs-err'; face.id = 'cs-face'; face.draggable = false; face.addEventListener('click', say); tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
+    var err = el('div', 'g-talk bad'), eb = el('div', 'g-bub'), who = talk('', brief), face = who.firstChild, tip = el('div', 'g-tip'); S.why = root.CodeTutor.create(function () { return { lang: T('set' + kindOf(lv)), task: T(lv.id + 'b') + (lv.html ? '\nHTML (fixed): ' + lv.html : lv.sql ? '\nTables: ' + JSON.stringify(Q.COLS) : !lv.web ? '\nRobot map (x grows right, y grows down; start = [x, y, heading: 0 right, 1 down, 2 left, 3 up]; open = walkable segments [x1, y1, x2, y2]; everything else is rock): ' + JSON.stringify(C.maps(lv)[0]) : ''), code: S.code, error: $('cs-msg').textContent, solution: lv.solution }; }); eb.append(msg, S.why.el); err.append(eb); err.id = 'cs-err'; face.id = 'cs-face'; face.draggable = false; face.addEventListener('click', say); tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
     sc.append(who, gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
@@ -590,7 +591,7 @@
     ul.append.apply(ul, goals(lv, res.stars, res));
     var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : homeOf(lv); go.id = 'cs-next';
     acts.append(btn('', T('again'), function () { unwin(); if (S.web) { S.web.mood('calm'); S.web.show(S.code); } else { stage.map(C.maps(lv)[0]); picked(C.maps(lv)[0]); } $('cs-code').focus(); }), go);
-    var h = el('h2', null, T(lv.boss ? lv.py ? 'winPy' : data(lv) ? data(lv).win : lv.web ? 'winWeb' : 'winBoss' + (lv.planet || '') : 'win')); h.id = 'cs-won';
+    var h = el('h2', null, T(lv.boss ? lv.win ? lv.win : lv.py ? 'winPy' : data(lv) ? data(lv).win : lv.web ? 'winWeb' : 'winBoss' + (lv.planet || '') : 'win')); h.id = 'cs-won';
     box.append(h, st, ul, acts); cover(true); page.querySelector('.cs-side').append(box); go.focus();
   }
 

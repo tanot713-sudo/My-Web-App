@@ -208,12 +208,13 @@ test('SQL: ข้อความครบสองภาษา · ตัวเ�
 });
 
 test('SQL เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · จบคดีเจอแมว · รอยเท้าที่ฐาน', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(17)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
   for (const l of Q.LEVELS) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+    if (l.id === 'q10') { await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); }
   }
-  await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); await page.click('#cs-next');
+  await expect(page.locator('#cs-won')).toHaveText('รายงานถึงมือกัปตันแล้ว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(8);
   await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('SQL'); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toBeInViewport();
   expect(errors).toEqual([]);
 });
@@ -225,6 +226,18 @@ test('SQL: ปุ่มประกอบคำสั่งขึ้นบรร
   for (const [src, at, has] of [['SELECT * FROM crews', 1, 'crews'], ['SELECT name\nFROM crew\nWHERE job = engineer', 3, 'engineer'], ["SELECT name FROM crew WHERE job = 'x", 1, 'คำพูด'], ['SELECT id FROM doors JOIN crew ON crew.id = crew_id', 1, 'crew.id']]) { await run(page, src); await expect(msg).toContainText('บรรทัด ' + at, { timeout: 15000 }); await expect(msg).toContainText(has); }
   await page.evaluate(() => { location.hash = 'q7'; }); await run(page, 'WITH RECURSIVE a(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM a) SELECT COUNT(*) FROM a'); await expect(msg).toContainText('นานเกินไป', { timeout: 15000 });
   await run(page, 'SELECT 5'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+test('SQL ตอนแก้สมุด: บอกว่าแก้/ลบเกินกี่แถว · ยังไม่เปลี่ยน · โครงตารางผิดตรงไหน · รหัสตายตัวไม่ได้ดาวที่ 2 · จบคดีแล้วตอนใหม่เปิด', async ({ page }) => {
+  test.setTimeout(60000); await open(page, 'q12', sqlDone(17)); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 15000 }); };
+  await bad('q12', "UPDATE cargo SET room = 'power'", 'โดนไป 6 แถว ต้องเป็น 1 แถว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(7);
+  await bad('q12', 'SELECT * FROM cargo', 'ยังไม่เปลี่ยน'); await bad('q13', 'DELETE FROM cargo', 'โดนไป 7 แถว');
+  await bad('q11', "INSERT INTO cargo VALUES (8, 'cat bed', 'sleep')", '4 คอลัมน์ แต่ใส่มา 3 ค่า'); await bad('q11', "INSERT INTO cargo VALUES (1, 'cat bed', 'sleep', 4)", 'ยังไม่ตรงโจทย์'); await bad('q11', "DELETE FROM cargo", 'แค่เพิ่มของใหม่'); await bad('q11', 'INSERT INTO cargo', 'ยังเขียนไม่จบ');
+  await bad('q14', 'SELECT food FROM meals WHERE crew_id = NULL', 'ได้ 0 แถว'); await bad('q16', 'SELECT crew_id, COUNT(*) FROM doors WHERE COUNT(*) > 1 GROUP BY crew_id', 'HAVING');
+  await bad('q17', 'SELECT 1', 'ยังไม่มีหน้า visits'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT)', 'ขาดคอลัมน์ hour'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT, hour TEXT)', 'hour ต้องเป็นชนิด INTEGER'); await bad('q17', 'CREATE TABLE visits (id INTEGER, name TEXT, hour INTEGER)', 'PRIMARY KEY');
+  await page.evaluate(() => { location.hash = 'q12'; }); await run(page, "UPDATE cargo SET room = 'power' WHERE id = 2"); await expect(win).toHaveCount(2, { timeout: 15000 });
+  await page.evaluate((v) => { localStorage.setItem('tanot:codespace:save', JSON.stringify(v)); location.hash = 'sql'; }, sqlDone(10)); await expect(page.locator('.cs-planet[open] .cs-lv').first()).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-sum')).toHaveCount(0);
 });
 
 /* ── ชุด Node.js (codespace-node.js): Node จำลองใน worker ── */
