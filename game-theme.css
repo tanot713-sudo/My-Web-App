@@ -102,7 +102,7 @@ body.game.space{
   --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
   --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
   --sp-dawn:#f47c7c; --sp-star:#8f8ad0; --ome-info-ink:#8fd0ff; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
-  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0); --sp-bad:#3d1f3f; --sp-tip:#3a3038; --sp-tip-ink:#ffc75a;
+  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0); --sp-bad:#4a2444; --sp-bub:#2b2860; --game-gold-lip:#e09a32; --sp-float:0 6px 20px rgba(4,4,20,.4); --sp-tip:#3a3038; --sp-tip-ink:#ffc75a;
 }
 /* โหมดสว่างของหน้าอวกาศ: ตามปุ่มสว่าง/มืดของเว็บ (theme-boot.js) — เปลี่ยนเฉพาะค่าสี ห้ามมีกฎหน้าตาแยกโหมด
    ทองใช้เป็นพื้นปุ่ม/ดาวเท่านั้น ตัวหนังสือเน้นและเส้นใช้ม่วงเข้มเพราะทองบนพื้นขาวอ่านไม่ออก */
@@ -114,11 +114,15 @@ html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:
   --game-jade:#006e8a; --game-jade-soft:#d5f1f7; --game-err:#b52a24; --game-warn:#855000;
   --game-shade:rgba(240,238,255,.72); --game-clear:rgba(240,238,255,0);
   --sp-sky:#eae6ff; --sp-ground:#c9b3e0; --sp-ground-lo:#a98fc6; --sp-ground-hi:#dccbee;
-  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c; --sp-bad:#ffe6e4; --sp-tip:#fff1cf; --sp-tip-ink:#96600c;
+  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c; --sp-bad:#ffe6e4; --sp-bub:#ffffff; --game-gold-lip:#eba21c; --sp-float:0 1px 0 #d9d2f5,0 8px 24px rgba(70,50,150,.16); --sp-tip:#fff1cf; --sp-tip-ink:#96600c;
   --ome-accent:#5636c9; --ome-accent-strong:#43279f; --ome-on-accent:#ffffff; --ome-brand:#5636c9; --ome-brand-dk:#43279f; --ome-info-ink:#1f5fa8;
   --ome-scrim:rgba(28,24,66,.45);
   color-scheme:light;
 }
+/* หน้าอวกาศใช้มุมมนนุ่มแทนมุมตัดของเกมอื่น (เจ้าของเลือก 2026-12-23) ให้เข้ากับหุ่นและฉาก 3D */
+.game.space :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:16px}
+.game.space .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
+.game.space .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
 /* พื้นดาวของหน้าบทเรียน (coding.html) */
 body.space.sky{background:
   radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 34% 62%,var(--sp-star) 98%,var(--game-clear)),
@@ -129,16 +133,16 @@ body.space.sky{background:
 /* ── กล่องข้อความของ Bolt (codespace.html + coding.html) ──
    .g-talk = หน้า Bolt + กล่องพูดมีหาง · .bad ไม่ผ่าน · .good ผ่าน · .g-tip = คำใบ้ (ไม่มีหน้า จึงไม่แย่งความเด่น)
    ตัวหนังสือในกล่องเป็นสีหลักเสมอ สีบอกสถานะอยู่ที่พื้น ขอบ และป้าย .g-line */
-.g-talk{--b:var(--game-plate-2);--e:var(--game-line);display:flex;align-items:flex-end;gap:14px}
-.g-talk.bad{--b:var(--sp-bad);--e:var(--game-err)}
-.g-talk.good{--b:var(--game-jade-soft);--e:var(--game-jade)}
-.g-talk > img{flex:none;width:64px;height:64px;object-fit:contain;scale:1.35}
-.g-bub{position:relative;flex:1 1 0;min-width:0;padding:10px 14px;border:2px solid var(--e);border-radius:16px;background:var(--b);color:var(--game-ink);font-size:var(--ome-fs-base);line-height:1.6;overflow-wrap:anywhere}
-.g-bub::before{content:"";position:absolute;left:-9px;bottom:20px;width:14px;height:14px;background:var(--b);border:solid var(--e);border-width:0 0 2px 2px;transform:rotate(45deg)}
-.g-who{display:block;color:var(--ome-accent);font-size:var(--ome-fs-sm);font-weight:700;line-height:1.5}
-.g-line{display:inline-block;margin-right:8px;padding:0 9px;border-radius:8px;background:var(--game-err);color:var(--game-night);font-size:var(--ome-fs-sm);font-weight:700;line-height:1.7}
-.g-tip{display:flex;gap:10px;padding:10px 14px;border-radius:16px;background:var(--sp-tip);color:var(--game-ink);font-size:var(--ome-fs-base);line-height:1.6}
+.g-talk{--b:var(--sp-bub);display:flex;align-items:center;gap:10px}
+.g-talk.bad{--b:var(--sp-bad)}
+.g-talk.good{--b:var(--game-jade-soft)}
+.g-talk > img{flex:none;width:72px;height:72px;object-fit:contain;scale:1.2}
+.g-bub,.g-tip{border-radius:26px;box-shadow:var(--sp-float);color:var(--game-ink);font-size:var(--ome-fs-base);line-height:1.65}
+.g-bub{flex:1 1 0;min-width:0;padding:14px 18px;border-bottom-left-radius:6px;background:var(--b);overflow-wrap:anywhere}
+.g-bub code{padding:1px 6px;border-radius:7px;background:var(--game-plate-2)}
+.g-line{display:inline-block;margin-right:8px;padding:0 10px;border-radius:99px;background:var(--game-err);color:var(--game-night);font-size:var(--ome-fs-sm);font-weight:700;line-height:1.7}
+.g-tip{display:flex;gap:10px;padding:12px 18px;background:var(--sp-tip)}
 .g-tip > .ome-icon{flex:none;width:20px;height:20px;margin-top:3px;color:var(--sp-tip-ink)}
 .g-talk[hidden],.g-tip[hidden]{display:none}
-@media (max-width:760px){.g-talk{gap:12px}.g-talk > img{width:52px;height:52px}.g-bub,.g-tip{padding:8px 12px}}
-@media (max-height:500px){.g-talk > img,.g-bub::before{display:none}}
+@media (max-width:760px){.g-talk > img{width:60px;height:60px}.g-bub,.g-tip{padding:12px 16px;border-radius:22px}.g-bub{border-bottom-left-radius:6px}}
+@media (max-height:500px){.g-talk > img{display:none}}

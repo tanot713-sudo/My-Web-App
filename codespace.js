@@ -299,13 +299,14 @@
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul, now = 0;
     list.forEach(function (lv, i) {
-      var pn = tab === 'js' ? lv.planet || 1 : 1; if (now !== pn) { now = pn; ul = el('ul', 'cs-levels'); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
+      var pn = tab === 'js' ? lv.planet || 1 : 1; if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' ? ' five' : '')); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
           var mine = C.planet(now), dt = el('details', 'disclosure cs-planet'), sm = el('summary'), ph = el('h2', 'cs-pl p' + now), got = el('span', 'n', mine.reduce(function (a, l) { return a + C.starCount(bits(save, l.id)); }, 0) + '/' + mine.length * 3);
           dt.open = next < 0 ? now === (list[list.length - 1].planet || 1) : now === (list[next].planet || 1); ph.append(el('i'), T('planet' + now)); got.prepend(star(true)); sm.append(ph, got); dt.append(sm, ul); panel.append(dt);
         } }
-      var b = bits(save, lv.id), can = opened(save, list, i), li = el('li');
+      var b = bits(save, lv.id), can = opened(save, list, i), li = el('li', 'p' + (lv.planet || 1));
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
       x.dataset.id = lv.id; x.disabled = !can;
+      { var mp = el('span', 'mini'); if (lv.web) mp.append(el('code', null, /^<?\w+>?/.exec(lv.keys[0])[0])); else mp.innerHTML = root.CodeSpaceArt.mini(C.maps(lv)[0]); mp.setAttribute('aria-hidden', 'true'); x.append(mp); }
       x.append(el('span', 'nm', no(lv) + '. ' + T(lv.id)));
       if (can) { var st = el('span', 'stars'); [1, 2, 4].forEach(function (k) { st.append(star(b & k)); }); st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(b), all: 3 })); x.append(st); }
       else { var lk = icon('lock'); lk.setAttribute('aria-hidden', 'false'); lk.setAttribute('role', 'img'); lk.setAttribute('aria-label', T('lockedLv')); x.append(lk); }
@@ -378,7 +379,7 @@
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
     var hints = el('ul', 'cs-hints'); hints.id = 'cs-hints';
     var err = talk('bad', msg), tip = el('div', 'g-tip'); err.id = 'cs-err'; tip.id = 'cs-tip'; tip.append(icon('lightbulb'), hints);
-    sc.append(talk('', brief, 'Bolt'), gl, ed, keys); side.append(sc, err, tip);
+    sc.append(talk('', brief), gl, ed, keys); side.append(sc, err, tip);
     var bar = el('div', 'cs-bar'), rb = btn('primary', '', function () { S.busy ? halt() : run(); }), hb = btn('', '', hint), xb = btn('ghost icon', null, reset);
     rb.id = 'cs-run'; hb.id = 'cs-hint'; xb.id = 'cs-reset'; xb.append(icon('rotate-ccw')); xb.setAttribute('aria-label', T('reset')); xb.title = T('reset');
     rb.setAttribute('aria-keyshortcuts', 'Control+Enter Meta+Enter');

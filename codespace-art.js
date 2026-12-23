@@ -124,5 +124,14 @@
       win: function () { $('cs-pad').classList.add('done'); return Promise.resolve(); }
     };
   }
-  root.CodeSpaceArt = { svgStage: svgStage };
+  function mini(m) { // ภาพย่อของแผนที่บนการ์ดเลือกด่าน
+    var o = '', x0 = 99, y0 = 99, x1 = 0, y1 = 0, C = root.CodeSpace, x, y;
+    for (y = 0; y < m.h; y++) for (x = 0; x < m.w; x++) if (C.isOpen(m, x, y)) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); o += '<rect class="mt" x="' + (x + .06) + '" y="' + (y + .06) + '" width=".88" height=".88" rx=".24"/>'; }
+    function dot(k, r, a) { return '<circle class="' + k + '" cx="' + (a[0] + .5) + '" cy="' + (a[1] + .5) + '" r="' + r + '"/>'; }
+    m.ore.forEach(function (a) { o += dot('mo', .17, a); }); (m.met || []).forEach(function (a) { o += dot('mm', .32, a); });
+    (m.box || []).concat(m.slot || []).forEach(function (a) { x0 = Math.min(x0, a[0]); y0 = Math.min(y0, a[1]); x1 = Math.max(x1, a[0]); y1 = Math.max(y1, a[1]); o += '<rect class="mb" x="' + (a[0] + .2) + '" y="' + (a[1] + .2) + '" width=".6" height=".6" rx=".12"/>'; });
+    o += dot('mg', .32, m.goal) + dot('ms', .34, m.start) + '<rect class="mv" x="' + (m.start[0] + .28) + '" y="' + (m.start[1] + .4) + '" width=".44" height=".22" rx=".11"/>';
+    var w = Math.max(x1 - x0 + 1, 5), h = Math.max(y1 - y0 + 1, 2.6); return '<svg viewBox="' + (x0 - (w - x1 + x0 - 1) / 2) + ' ' + (y0 - (h - y1 + y0 - 1) / 2) + ' ' + w + ' ' + h + '" aria-hidden="true">' + o + '</svg>';
+  }
+  root.CodeSpaceArt = { svgStage: svgStage, mini: mini };
 })(window);
