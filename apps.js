@@ -7,9 +7,9 @@
   var I = window.OME_I18N, SHOW = 4;
   I.add('apps', {
     th: { title: 'เลือกแอป | Tanot', h1: 'เลือกแอป', crumb: 'งาน', cont: 'ทำต่อ', unsaved: 'ยังไม่บันทึก',
-      slides: 'สไลด์', extract: 'ดึงข้อความ', check: 'ตรวจเอกสาร', compare: 'เทียบข้อมูล', speech: 'แปลงเสียง', cad3: 'CAD 2D/3D', estimate: 'ประเมินราคา', repairs: 'งานซ่อม', electrical: 'ไฟฟ้า', reports: 'รายงาน' },
+      slides: 'สไลด์', extract: 'ดึงข้อความ', check: 'ตรวจคำ', compare: 'เทียบข้อมูล', speech: 'แปลงเสียง', cad3: 'CAD', estimate: 'คิดราคา', repairs: 'งานซ่อม', electrical: 'ไฟฟ้า', reports: 'รายงาน' },
     en: { title: 'Apps | Tanot', h1: 'Apps', crumb: 'Work', cont: 'Continue', unsaved: 'Not saved',
-      slides: 'Slides', extract: 'OCR', check: 'Doc check', compare: 'Compare', speech: 'Speech', cad3: 'CAD 2D/3D', estimate: 'Estimate', repairs: 'Repairs', electrical: 'Electrical', reports: 'Reports' }
+      slides: 'Slides', extract: 'OCR', check: 'Check', compare: 'Compare', speech: 'Speech', cad3: 'CAD', estimate: 'Estimate', repairs: 'Repairs', electrical: 'Electrical', reports: 'Reports' }
   });
   // prefix ของ craft-app.js → หน้า, ไอคอน, ชื่อ (PDF ยังไม่เก็บไฟล์ล่าสุด)
   var APPS = {
