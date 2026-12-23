@@ -89,7 +89,7 @@ class Liquid:
     """ผิวน้ำเป็นจาน กระเพื่อมด้วยคลื่น + ฟอง (vigor 0..1)"""
     def __init__(s,R,z,c,nb=60,seed=3,rough=.08,trans=0.,bs=1.,par=None):
         s.R=R; s.z=z; NR,NA=34,100; s.xy=np.array([(0,0)]+[(R*i/NR*math.cos(a/NA*tau),R*i/NR*math.sin(a/NA*tau)) for i in range(1,NR+1) for a in range(NA)]); f=[(0,1+a,1+(a+1)%NA) for a in range(NA)]+[(1+i*NA+a,1+(i+1)*NA+a,1+(i+1)*NA+(a+1)%NA,1+i*NA+(a+1)%NA) for i in range(NR-1) for a in range(NA)]
-        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans,gl=.5); r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs
+        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans,gl=.5); s.o['tool']=1; r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs
         for i in range(nb): q=math.sqrt(r.random())*.93*R; a=r.uniform(0,tau); s.b.append((ob(ico(1,0,1,3),c,par=par,rough=.05,sss=0,coat=1.,var=.02,trans=.12),q*math.cos(a),q*math.sin(a),r.random(),r.choice((2,3,3,4)),r.uniform(.07,.2)*bs,i/max(nb,1)))
     def __call__(s,t,vigor=1.,c=None,amp=.05,z=None,sw=0):
         s.c=c or s.c; paint(s.o,s.c); s.z=s.z if z is None else z; s.o.location.z=s.z; x,y=s.xy.T; h=amp*vigor*(np.sin(x*3.1+t*tau*3)*np.cos(y*2.7-t*tau*2)+.6*np.sin(x*5.3-y*4.1+t*tau*4))+.012*np.sin(np.hypot(x,y)*5-t*tau*2); bc=mx(s.c,'#ffffff',.3)
@@ -103,7 +103,7 @@ class Steam:
         for o,x,y,p,q in s.o: u=(t*2*1+p)%1; g=(.35+.95*u)*q; o.location=(x*s.R*(.6+.5*u)+.25*math.sin(u*5+p*9),y*s.R*.6,s.z+u*h); o.scale=(g,g,g*1.25) if k>.01 else (0,0,0); paint(o,s.c,k*math.sin(u*math.pi)**.8)
 class Pour:
     """ชามเล็ก/ช้อนเทของเหลวลงที่ to"""
-    def __init__(s,c,to=(0,0,1.),side=1,r=.09,bc='#f2ead9',s_=.75,h=2.5): s.to=Vector(to); s.d=side; s.h=h; s.k=s_; s.b=bowl_(bc,s_); s.l=ob(lt('disc',[(0,0),(1,0)]),c,(0,0,.45),(0,0,0),(.88,)*3,s.b,rough=.08,coat=.8,sss=.1,var=.04,gl=.5); s.s=tb([(0,0,0),(0,0,-.34),(0,0,-.67),(0,0,-1)],[r*1.5,r,r*.85,r*.9],c,rough=.06,coat=.8,sss=.1,var=.04,gl=.5)
+    def __init__(s,c,to=(0,0,1.),side=1,r=.09,bc='#f2ead9',s_=.75,h=2.5): s.to=Vector(to); s.d=side; s.h=h; s.k=s_; s.b=bowl_(bc,s_); s.b['tool']=1; s.l=ob(lt('disc',[(0,0),(1,0)]),c,(0,0,.45),(0,0,0),(.88,)*3,s.b,rough=.08,coat=.8,sss=.1,var=.04,gl=.5); s.s=tb([(0,0,0),(0,0,-.34),(0,0,-.67),(0,0,-1)],[r*1.5,r,r*.85,r*.9],c,rough=.06,coat=.8,sss=.1,var=.04,gl=.5); s.s['tool']=1
     def __call__(s,t,a,b):
         i=seg(t,a,a+.09); o=seg(t,b,b+.09); lip=s.to+Vector((0,0,s.h)); w=seg(t,a+.07,a+.13)*(1-seg(t,b-.03,b+.03)); th=-s.d*(62*w+8*i); c=lip+Vector((s.d*(1.05*s.k*math.cos(math.radians(62*w))+7*(1-i)+7*o),0,.75*w+2.5*(1-i)+2*o)); s.b.location=c if 0<i and o<1 else AWAY; s.b.rotation_euler=(0,math.radians(th),0)
         g=cl((t-a-.10)/.04); e=cl((t-b)/.05); top=lip.z+.05-s.h*e; bot=lip.z-s.h*g; s.s.location=(s.to.x,s.to.y,top) if g>0 and e<1 else AWAY; s.s.scale=(1,1,max(.01,top-bot)); s.l.scale=(.88*(1-.55*seg(t,a+.1,b)),)*2+(1,); return seg(t,a+.13,b+.04)
@@ -210,5 +210,33 @@ SCN={}
 def scene(N=60):
     def d(f): SCN[f.__name__]=(f,N); return f
     return d
+# ── ของต้องอยู่ในภาชนะ: ดันเข้าหากลางถ้าจุดไหนของชิ้นล้ำผนังด้านใน ──
+CN=None
+def vessel(pr):
+    """pr = [(z,รัศมีด้านใน)] เรียกหลังสร้างภาชนะ น้ำ ไอ — ของที่สร้างทีหลังทุกชิ้นถูกคุมให้อยู่ข้างใน (ช้อน ตะหลิว สาก ไม่นับ)"""
+    global CN; z,r=zip(*pr); CN=(np.array(z),np.array(r),{o.name for o in bpy.data.objects})
+def _vw(o,M):
+    a=[]
+    if o.type=='MESH' and len(o.data.vertices): v=np.empty(len(o.data.vertices)*3); o.data.vertices.foreach_get('co',v); m=np.array(M); a.append(v.reshape(-1,3)@m[:3,:3].T+m[:3,3])
+    for c in o.children: a+=_vw(c,M@c.matrix_parent_inverse@_mb(c))
+    return a
+def _mb(o): return Matrix.LocRotScale(o.location,o.rotation_euler,o.scale)
+def contain(pad=.03):
+    """คืน (ล้ำก่อนดัน, ล้ำหลังดัน) มากสุดของเฟรม"""
+    if not CN: return 0,0
+    b=e=0
+    for o in bpy.data.objects:
+        if o.parent or o.type!='MESH' or o.name in CN[2] or o.get('tool') or o.location.z>40 or max(o.scale)<.01: continue
+        V=np.concatenate(_vw(o,_mb(o))); lim=np.interp(V[:,2],CN[0],CN[1])-pad; p=V[:,:2].copy(); w=0
+        for k in range(12):
+            r=np.hypot(p[:,0],p[:,1]); d=r-lim; j=int(d.argmax()); w=d[j]
+            if k==0: b=max(b,w+pad)
+            if w<=1e-3: break
+            p-=p[j]/r[j]*w
+        q=p[0]-V[0,:2]; o.location.x+=q[0]; o.location.y+=q[1]; e=max(e,w+pad if w>1e-3 else 0)
+    return b,e
 def go():
-    f,N=SCN[SC]; bpy.context.scene.cycles.transparent_max_bounces=48; run(f(),N)
+    f,N=SCN[SC]; bpy.context.scene.cycles.transparent_max_bounces=48; g=f()
+    if os.environ.get('CHECK'):
+        g(0); r=[(g(i/N),contain())[1] for i in range(0,N,2)]; print('CONTAIN',SC,'before %.2f after %.2f'%tuple(max(x) for x in zip(*r))); return
+    run(lambda t:(g(t),contain()),N)

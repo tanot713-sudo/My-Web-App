@@ -3,8 +3,8 @@
 import os
 _h=os.path.dirname(os.path.abspath(__file__)); _d=_h; exec(open(os.path.join(_h,'anim_food.py')).read())
 Zb=lambda t,i,a=.07,f=2:Vector((a*.6*math.sin(t*tau*f+i*1.7),a*.6*math.cos(t*tau*f+i*2.3),a*math.sin(t*tau*(f+1)+i)))
-def potset(level,c,nb=70,el=47): F=stove(); lights(0); view(0,el,18.5,(0,.1,1.05),25.5); pot(2.5,1.75); return F,Liquid(2.4,level,c,nb),Steam(1.7,1.5,14)
-def wokset(el=48,tz=.75,az=0): F=stove(); lights(0); view(az,el,18.5,(.1,0,tz),25.5); wok(1.12); return F,Steam(1.6,.8,12)
+def potset(level,c,nb=70,el=47): F=stove(); lights(0); view(0,el,18.5,(0,.1,1.05),25.5); pot(2.5,1.75); w=Liquid(2.4,level,c,nb); S=Steam(1.7,1.5,14); vessel([(0,2.42),(2,2.42)]); return F,w,S
+def wokset(el=48,tz=.75,az=0): F=stove(); lights(0); view(az,el,18.5,(.1,0,tz),25.5); wok(1.12); S=Steam(1.6,.8,12); vessel([(.09,2.4),(.38,2.74),(.96,3.08),(1.1,3.18)]); return F,S
 def mixer(p,i,t,a,b,turns=1.,hop=.35,seed=0):
     """ผัด: หมุนวนตามตะหลิวและกระเด้งขึ้นเป็นจังหวะ (ค่าเริ่มกับค่าจบนิ่ง)"""
     k=ease((t-a)/(b-a)); on=cl((t-a)*12)*cl((b-t)*12); q=turn(p,360*turns*k*(.8+.4*((i*.37)%1))); return q*(1-.12*on*math.sin(t*tau*4+i))+Vector((0,0,hop*on*max(0,math.sin(t*tau*5+i*2.1))**2))
@@ -46,7 +46,7 @@ def ty4():
     return step
 @scene(64)
 def ty5():       # ชามเสิร์ฟ ปิดไฟแล้ว บีบมะนาว โรยผักชี
-    table(); board(12,10); lights(0); view(0,46,17.5,(0,.1,1.),25.5); bowl_('#f4efe4',2.55); w=Liquid(2.12,1.12,'#d8431a',0); q=spread(17,1.7,3,1.2); A=[(shrimp(1.),q[i*2]) for i in range(6)]; [curl(o,1) for o,_ in A]; M=[(mush(.36),q[i*2+1]) for i in range(5)]+[(chil(.8,.085),q[i+11]) for i in range(4)]; R_=[(ob(lt('disc',[(0,.012),(.8,.012),(1,0)],24),'#e8501c',(p.x,p.y,1.16),sc=(.05+.08*((i*.618)%1),)*2+(1,),rough=.05,coat=1.),p) for i,p in enumerate(spread(40,1.95,6))]; L=halfball(.72,'#4f9a24','#dff0a0',ribs=9); D=[(ob(ico(1,0,1,2),'#eef7c4',rough=.03,coat=1.,trans=.2,var=.02),r_) for r_ in np.linspace(0,1,9)]; Cc=[(lf(.55,0),p) for p in spread(20,1.6,9,1.42)]
+    table(); board(12,10); lights(0); view(0,46,17.5,(0,.1,1.),25.5); bowl_('#f4efe4',2.55); w=Liquid(2.4,1.12,'#d8431a',0); vessel([(.5,1.9),(.77,2.17),(1.58,2.55)]); q=spread(17,1.7,3,1.2); A=[(shrimp(1.),q[i*2]) for i in range(6)]; [curl(o,1) for o,_ in A]; M=[(mush(.36),q[i*2+1]) for i in range(5)]+[(chil(.8,.085),q[i+11]) for i in range(4)]; R_=[(ob(lt('disc',[(0,.012),(.8,.012),(1,0)],24),'#e8501c',(p.x,p.y,1.16),sc=(.05+.08*((i*.618)%1),)*2+(1,),rough=.05,coat=1.),p) for i,p in enumerate(spread(40,1.95,6))]; L=halfball(.72,'#4f9a24','#dff0a0',ribs=9); D=[(ob(ico(1,0,1,2),'#eef7c4',rough=.03,coat=1.,trans=.2,var=.02),r_) for r_ in np.linspace(0,1,9)]; Cc=[(lf(.55,0),p) for p in spread(20,1.6,9,1.42)]
     def step(t):
         w(t,.35); k=seg(t,.02,.14)*(1-seg(t,.5,.6)); sq=k*(.5+.5*math.sin(t*tau*5)); L.location=(.2,.2,3.6+4*(1-k)); L.rotation_euler=(math.radians(180),0,.3); L.scale=(.72*(1-.22*sq),.72*(1+.08*sq),.72)
         for o,p in D: u=(t*6+p)%1; v=k>.95; o.location=(.2+.15*math.sin(p*40),.2+.12*math.cos(p*31),3.5-2.3*u*u); o.scale=(.075*v,.075*v,.12*v)
@@ -56,7 +56,7 @@ def ty5():       # ชามเสิร์ฟ ปิดไฟแล้ว บ�
 # ── ผัดไทย ──
 @scene(66)
 def pt1():       # น้ำตาลปีบละลาย เทน้ำมะขาม เคี่ยวข้น
-    F=stove(); lights(0); view(0,48,17.5,(.1,0,.9),25.5); e=pot(2.3,1.25,ears=False); o=tube([(2.2,.0,1.),(2.7,.1,1.15),(4.6,.6,1.6),(4.7,.62,1.6)],[.12,.15,.19,.08],DARK()); w=Liquid(2.2,.3,'#d99a45',80); su=[(ob(lt('sugar',[(0,.5),(.75,.45),(.95,.2),(1,-.2),(.8,-.4)],40),'#d9a45a',p,rough=.6,coat=.05,bump=.4,scale=9),p) for p in spread(5,1.25,3,.5)]; po=Pour('#6a2c10',(0,0,.6),1,.12); sp=spatula(); S=Steam(1.4,1.,10)
+    F=stove(); lights(0); view(0,48,17.5,(.1,0,.9),25.5); e=pot(2.3,1.25,ears=False); o=tube([(2.2,.0,1.),(2.7,.1,1.15),(4.6,.6,1.6),(4.7,.62,1.6)],[.12,.15,.19,.08],DARK()); w=Liquid(2.2,.3,'#d99a45',80); S=Steam(1.4,1.,10); vessel([(0,2.22),(2,2.22)]); su=[(ob(lt('sugar',[(0,.5),(.75,.45),(.95,.2),(1,-.2),(.8,-.4)],40),'#d9a45a',p,rough=.6,coat=.05,bump=.4,scale=9),p) for p in spread(5,1.25,3,.5)]; po=Pour('#6a2c10',(0,0,.6),1,.12); sp=spatula()
     def step(t):
         F(t,.7); k=po(t,.36,.56); g=seg(t,.05,.36); w(t,.35+.5*seg(t,.6,.7),mx(mx('#e2ab58','#b5661c',g),'#7a330e',k),z=.18+.28*g+.3*k,amp=.04); S(t,.35)
         for i,(o,p) in enumerate(su): s_=.62*(1-seg(t,.05+i*.02,.34+i*.02)); o.scale=(s_*1.1+.001,s_*1.1+.001,s_*.9+.001); o.location=p+Vector((.1*math.sin(t*9+i),0,-.25*g))
@@ -115,12 +115,12 @@ def oilon(O,t,g,z,rot=60):
     for o,p,i in O: s_=(.07+.13*((i*.618)%1))*ease((g-(i%10)*.07)/.3); q=turn(p,rot*t); o.location=(q.x,q.y,z+.03+.015*math.sin(t*15+i)); o.scale=(s_+.0001,s_+.0001,1)
 @scene(66)
 def gc1():       # หัวกะทิแตกมัน
-    F,S=wokset(); w=Liquid(2.3,.42,'#fffdf5',80); O=curryoil(90,2.15,.42,'#ecd27a'); sp=spatula()
+    F,S=wokset(); w=Liquid(2.8,.42,'#fffdf5',80); O=curryoil(90,2.6,.42,'#ecd27a'); sp=spatula()
     def step(t): F(t); g=seg(t,.3,.92); w(t,.45+.4*g,mx('#fffdf5','#f3e8c8',g),amp=.05); oilon(O,t,g,.44,140); S(t,.4); stirrer(sp,t,.08,.94,1.2,2.4,.52)
     return step
 @scene(66)
 def gc2():       # พริกแกงลง ผัดจนเขียว
-    F,S=wokset(); w=Liquid(2.3,.42,'#f3e8c8',80); O=curryoil(80,2.15,.42,'#9dbb2e'); B=[(ob(ico(i,.25,1.4,4,.15),'#5f8f22',sc=.55,bump=.8,rough=.5,scale=8),p) for i,p in enumerate(spread(5,.75,2,.62))]; sp=spatula()
+    F,S=wokset(); w=Liquid(2.8,.42,'#f3e8c8',80); O=curryoil(80,2.6,.42,'#9dbb2e'); B=[(ob(ico(i,.25,1.4,4,.15),'#5f8f22',sc=.55,bump=.8,rough=.5,scale=8),p) for i,p in enumerate(spread(5,.75,2,.62))]; sp=spatula()
     def step(t):
         F(t); g=seg(t,.26,.8); w(t,.6,mx('#f3e8c8','#9fb84a',g)); oilon(O,t,.35+.65*g,.44,160); S(t,.5)
         for i,(o,p) in enumerate(B): fall(o,t,.01+i*.025,turn(p,200*seg(t,.24,.8))*(1+.7*g)-Vector((0,0,.5*g)),6,.09); k=.6*(1-seg(t,.28,.72)); o.scale=(k+.001,k+.001,k*.75+.001)
@@ -128,7 +128,7 @@ def gc2():       # พริกแกงลง ผัดจนเขียว
     return step
 @scene(66)
 def gc3():       # ไก่ลง เปลี่ยนเป็นขาว
-    F,S=wokset(); w=Liquid(2.3,.42,'#9fb84a',50); O=curryoil(60,2.15,.42,'#7da324'); A=[(chunk(.5,'#f5a79a',.7,seed=i%8,coat=.6),p) for i,p in enumerate(spread(18,1.75,3,.6))]; sp=spatula()
+    F,S=wokset(); w=Liquid(2.8,.42,'#9fb84a',50); O=curryoil(60,2.6,.42,'#7da324'); A=[(chunk(.5,'#f5a79a',.7,seed=i%8,coat=.6),p) for i,p in enumerate(spread(18,1.75,3,.6))]; sp=spatula()
     def step(t):
         F(t); w(t,.6); oilon(O,t,1,.44,90); S(t,.45); g=seg(t,.24,.84)
         for i,(o,p) in enumerate(A): fall(o,t,.01+i*.011,mixer(p,i,t,.28,.95,.8,.3),6,.085); paint(o,mx('#f5a79a','#f3ecc4',g))
@@ -158,7 +158,7 @@ def pestle_(): return tube([(0,0,0),(0,0,.06),(0,0,.4),(0,0,1.2),(0,0,3.4),(0,0,
 def pound(o,t,a,b,n,r=.55,z=.5):
     """สากตำ n ครั้งระหว่าง a-b คืนจำนวนครั้งที่กระแทกแล้ว (ทศนิยม)"""
     i=ease((t-a+.07)/.08); e=ease((t-b)/.08); u=cl((t-a)/(b-a))*n; f=u%1; h=1.5*math.sin(min(1,f/.72)*math.pi)**.8 if f<.72 else 0; k=int(u); q=lambda k:Vector((r*math.cos(k*2.4),r*math.sin(k*2.4),0)); p=q(k).lerp(q(k+1),ease(f/.6)); o.location=p+Vector((0,0,z+h))+Vector((1.,1.5,5))*(1-i+e) if i>0 and e<1 else AWAY; o.rotation_euler=(-.16-.05*p.y,.14+.08*p.x,0); return u
-def morset(): table(); board(12,10); lights(0); view(0,53,17.5,(0,.1,1.05),25); mortar_(); return pestle_()
+def morset(): table(); board(12,10); lights(0); view(0,53,17.5,(0,.1,1.05),25); mortar_(); p=pestle_(); vessel([(.4,1.35),(.58,1.5),(1.1,1.9),(1.6,2.12),(1.72,2.3)]); return p
 def crumbs(n,cs,s=(.06,.13),R=1.2,z=.55,seed=3): r=random.Random(seed); return [(ob(ico(i%8,.3,1.4,2),cs[i%len(cs)],rot=(i,i,i),bump=.2,coat=.5),p+Vector((0,0,.12*r.random())),r.uniform(*s),r.random()) for i,p in enumerate(spread(n,R,seed,z))]
 def crumbon(K,t,g,shake=0):
     for i,(o,p,s_,f) in enumerate(K): k=ease((g-f*.75)/.2); o.scale=(s_*k+.0001,s_*k+.0001,s_*.65*k+.0001); o.location=turn(p,25*g)+Vector((0,0,shake*(.5+f)))
@@ -180,7 +180,7 @@ def st2():       # ถั่วฝักยาว + ถั่วลิสง ต
     return step
 @scene(66)
 def st3():       # มะเขือเทศ กุ้งแห้ง น้ำปลา มะนาว น้ำตาล
-    pe=morset(); w=Liquid(1.55,.4,'#c9702a',0); K=crumbs(70,('#fff3d6','#e02413','#c91c10'),z=.75); A=[(halfball(.42,'#e02a18','#f58a6a','#ffe6a6'),p) for p in spread(6,1.05,5,.95)]; D=[(shrimp(.36),p) for p in spread(12,1.15,3,1.05)]; [curl(o,1) for o,_ in D]; B=[(tb([(-.6,0,0),(-.2,.05,.02),(.2,.0,.02),(.6,.06,0)],[.09,.12,.12,.09],'#4fa035',coat=.6),p) for p in spread(9,1.2,8,.72)]; [setattr(o,'location',p) for o,p in B]; po=Pour('#a85a16',(0,0,1.),1,.09,h=2.9)
+    pe=morset(); w=Liquid(1.68,.4,'#c9702a',0); K=crumbs(70,('#fff3d6','#e02413','#c91c10'),z=.75); A=[(halfball(.42,'#e02a18','#f58a6a','#ffe6a6'),p) for p in spread(6,1.05,5,.95)]; D=[(shrimp(.36),p) for p in spread(12,1.15,3,1.05)]; [curl(o,1) for o,_ in D]; B=[(tb([(-.6,0,0),(-.2,.05,.02),(.2,.0,.02),(.6,.06,0)],[.09,.12,.12,.09],'#4fa035',coat=.6),p) for p in spread(9,1.2,8,.72)]; [setattr(o,'location',p) for o,p in B]; po=Pour('#a85a16',(0,0,1.),1,.09,h=2.9)
     def step(t):
         k=po(t,.3,.5); u=pound(pe,t,.64,.95,3.,.5,.95); s_=thud(u) if .64<t<.95 else 0; w(t,.4,z=.35+.38*k); crumbon(K,t,1.1,s_)
         for i,(o,p) in enumerate(A+D): fall(o,t,.005+i*.012,p+Vector((0,0,s_*.8)),6,.085,2,(.4*math.sin(i*2),.4*math.cos(i*2),i))
@@ -198,7 +198,7 @@ def st4():       # มะละกอเส้น ตำสลับพลิก
 # ── ผัดกะเพรา ──
 @scene(60)
 def kp2():       # กระเทียมพริกลงน้ำมันร้อน
-    F,S=wokset(); w=Liquid(1.75,.14,'#e8b43a',70,bs=.5); K=[(ob(ico(i%8,.3,1.4,2),('#fff3d6','#e02413','#f8e4b4','#fff3d6')[i%4],rot=(i,i,i),coat=.6),p,U(.09,.18),i) for i,p in enumerate(spread(120,1.55,3,.24))]; sp=spatula()
+    F,S=wokset(); w=Liquid(2.46,.14,'#e8b43a',70,bs=.5); K=[(ob(ico(i%8,.3,1.4,2),('#fff3d6','#e02413','#f8e4b4','#fff3d6')[i%4],rot=(i,i,i),coat=.6),p,U(.09,.18),i) for i,p in enumerate(spread(120,1.55,3,.24))]; sp=spatula()
     def step(t):
         F(t); w(t,.3+.6*seg(t,.1,.2),amp=.03); S(t,.35); g=seg(t,.2,.9)
         for o,p,s_,i in K: fall(o,t,.01+i*.0012,mixer(p,i,t,.3,.95,.9,.35)+Vector((0,0,.04*math.sin(t*50+i))),6,.09); o.scale=(s_,s_,s_*.65); (i%4!=1) and paint(o,mx('#fff3d6','#e2a03c',g))
@@ -235,7 +235,7 @@ def kp5():       # ปิดไฟ ใบกะเพราลงคลุก
     return step
 @scene(66)
 def kp6():       # ไข่ดาวขอบกรอบ ตักน้ำมันราด
-    F,S=wokset(50); w=Liquid(2.05,.3,'#eab63c',90,bs=.6); N=120; Q=26; r=random.Random(5); xy=[(0,0)]+[(i/Q,a/N*tau) for i in range(1,Q+1) for a in range(N)]; RR=lambda a:1+.07*math.sin(3*a+1)+.05*math.sin(5*a+2)+.02*math.sin(17*a); f=[(0,1+a,1+(a+1)%N) for a in range(N)]+[(1+i*N+a,1+(i+1)*N+a,1+(i+1)*N+(a+1)%N,1+i*N+(a+1)%N) for i in range(Q-1) for a in range(N)]
+    F,S=wokset(50); w=Liquid(2.66,.3,'#eab63c',90,bs=.6); N=120; Q=26; r=random.Random(5); xy=[(0,0)]+[(i/Q,a/N*tau) for i in range(1,Q+1) for a in range(N)]; RR=lambda a:1+.07*math.sin(3*a+1)+.05*math.sin(5*a+2)+.02*math.sin(17*a); f=[(0,1+a,1+(a+1)%N) for a in range(N)]+[(1+i*N+a,1+(i+1)*N+a,1+(i+1)*N+(a+1)%N,1+i*N+(a+1)%N) for i in range(Q-1) for a in range(N)]
     v=[(0,0,.12)]+[(RR(a)*q*math.cos(a),RR(a)*q*math.sin(a),.1*(1-q**4)+(.13*max(0,(q-.72)/.28)*(.6+noise.noise(Vector((math.cos(a)*6,math.sin(a)*6,q*7))))*math.sin(min(1,(q-.72)/.28)*math.pi*.8) if q>.72 else 0)) for q,a in xy[1:]]
     m0=mat([(.3,'#fffdf4'),(.76,'#fff6e0'),(.88,'#eeb75c'),(.97,'#b9651a')],.28,.45,.5,5,radial=.22); eg=add(mesh(v,f),m0); raw=ob(ico(2,.1,1.5,5),'#fbf6e4',rough=.1,coat=1.,sss=.4); yk=ob(ico(1,.02,1,5),'#ff9a10',rough=.1,coat=1.,sss=.5); sp=spoon(4.,1.5); st=tb([(0,0,0),(0,0,-.5),(0,0,-1)],[.11,.08,.1],'#f0c552',rough=.05,coat=1.); B=[(ob(ico(1,0,1,2),'#ffe39a',rough=.05,coat=1.,var=.02),r.uniform(0,tau),r.random(),r.uniform(.07,.15)) for _ in range(90)]
     def step(t):
