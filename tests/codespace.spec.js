@@ -205,15 +205,16 @@ test('ห้องเสบียง: ข้อความครบสองภ
   expect([why({ f: 'a\nb\n' }, '', { f: 'a\nb' }), why({ f: 'a\nb\n' }, ''), why({ f: 'a\nb\n' }, '', { f: 'ab' }), why({ f: 'a\nb\n' }, '', { f: 'x' })]).toEqual([undefined, 'dfile0', 'dnl', 'dsaved']);
 });
 
-test('ห้องเสบียงเล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นสองตอน', async ({ page }) => {
-  test.setTimeout(150000); const errors = await open(page, 'y16', pydDone(9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
-  for (const l of D.LEVELS) {
+for (const [start, from, won] of [['y16', 0, 'สมุดเสบียงเรียบร้อยแล้ว'], ['y26', 10, 'กัปตันได้รายงานซ่อมบำรุงแล้ว']]) test('ห้องเสบียง/ซ่อมบำรุงเล่นจริงจาก ' + start + ': เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นทุกตอน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, start, pydDone(from + 9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
+  for (const l of D.LEVELS.slice(from, from + 10)) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
-    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { if (l.id === 'y25' && /"w"/.test(await b.textContent())) { await page.click('#cs-out'); await page.click('#cs-out'); } await b.click(); }
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { const t = await b.textContent(); for (let k = { y25: /"w"/, y35: /"w"/, y30: /seen.add/ }[l.id]?.test(t) ? l.id === 'y30' ? 1 : 2 : 0; k; k--) await page.click('#cs-out'); if (l.id === 'y33' && /^mtbf/.test(t)) break; await b.click(); }
+    if (l.id === 'y33') { const chip = page.locator('.cs-keys .chip'), tap = (k) => chip.filter({ hasText: k }).last().click(); await page.fill('#cs-code', l.starter); await page.evaluate((n) => document.getElementById('cs-code').setSelectionRange(n, n), l.caret[0]); await chip.filter({ hasText: /^mttr/ }).click(); await chip.filter({ hasText: /^sum/ }).click(); await tap(/^\/$/); await tap(/^len/); await tap(/^mtbf/); await tap(/^\(month/); await tap(/^\/$/); await tap(/^len/); }
     await expect(code, l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 25000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('#cs-won')).toHaveText('สมุดเสบียงเรียบร้อยแล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(3); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
 });
 
 test('ห้องเสบียง: บอกจุดผิดเป็นภาษาคน · คำตอบตายตัวไม่ได้ดาวที่ 2 · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
