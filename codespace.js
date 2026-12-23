@@ -378,7 +378,7 @@
   }
   function goals(lv, b, res) {
     var n = lv.web ? 0 : C.maps(lv)[0].ore.length, used = lv.kind === 'html' ? ['wTags', 'wTagsUsed'] : ['gShort', 'gUsed'];
-    return (lv.web ? [[1, T(data(lv) ? data(lv).goal : 'wGoal')], [2, T(data(lv) ? data(lv).wide : lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? lv.py ? 'gPy' : 'gBoss' + (lv.planet || '') : C.maps(lv)[0].slot ? 'gBox' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
+    return (lv.web ? [[1, T(data(lv) ? data(lv).goal : 'wGoal')], [2, T(data(lv) ? data(lv).wide : lv.kind === 'html' ? 'wClosed' : lv.phone ? 'wWide' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? lv.py ? 'gPy' : 'gBoss' + (lv.planet || '') : C.maps(lv)[0].slot ? 'gBox' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
       var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
     });
   }
