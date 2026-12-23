@@ -1,5 +1,5 @@
 diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
-index ffa5a06..11a0b1b 100644
+index ffa5a06..eb742a0 100644
 --- a/apps/pdfcraft-web/src/main.rs
 +++ b/apps/pdfcraft-web/src/main.rs
 @@ -62,6 +62,8 @@ fn main() {
@@ -36,7 +36,7 @@ index ffa5a06..11a0b1b 100644
 +            ctx.request_repaint();
 +            let reply = js_sys::Object::new();
 +            let _ = js_sys::Reflect::set(&reply, &"language".into(), &language.into());
-+            js_sys::Promise::resolve(&reply)
++            js_sys::Promise::resolve(&reply.into())
 +        });
 +        let Some(window) = web_sys::window() else { return };
 +        // `window.pdfcraft` is otherwise the canvas (named access by its id); an own property wins.
