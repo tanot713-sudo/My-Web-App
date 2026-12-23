@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="apps.title">เลือกแอป | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="shell.js" defer></script>
+<script src="apps.js" defer></script>
+<style>
+.app-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ome-card-gap)}
+[data-layout="hub"] .app-tiles .tile{align-items:center;text-align:center;gap:var(--ome-sp-3);padding:var(--ome-sp-5) var(--ome-sp-3)}
+.app-tiles img{width:min(112px,70%);height:auto;aspect-ratio:1}
+.app-tiles .tile-text{flex:none}
+@media (max-width:760px){.app-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body data-layout="hub">
+<main class="page">
+  <nav class="crumb"><a href="area.html?a=work" data-i18n="apps.crumb">งาน</a></nav>
+  <header class="page-head"><h1 data-i18n="apps.h1">เลือกแอป</h1></header>
+  <div class="app-tiles">
+    <a class="tile" href="word-pro.html"><img src="docs/app-icons/verbo.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Verbo</span><span class="tile-desc" data-i18n="apps.word">Word</span></span></a>
+    <a class="tile" href="pdf-pro.html"><img src="docs/app-icons/pagino.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Pagino</span><span class="tile-desc" data-i18n="apps.pdf">PDF</span></span></a>
+    <a class="tile" href="cad-pro.html"><img src="docs/app-icons/plano.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Plano</span><span class="tile-desc" data-i18n="apps.cad">เขียนแบบ 2 มิติ</span></span></a>
+    <a class="tile" href="excel-pro.html"><img src="docs/app-icons/excel.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Excel</span><span class="tile-desc" data-i18n="apps.excel">ตาราง</span></span></a>
+  </div>
+</main>
+</body>
+</html>
