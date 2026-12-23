@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v823';
+const CACHE = 'ome-v824';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -164,7 +164,7 @@ const PRECACHE = [
   './games.html', './games.js', './game-scene.js', './game-theme.css',
   './codespace.html', './codespace.js', './codespace-core.js', './codespace-art.js', './codespace-web.js', './codespace-3d.js', './codespace-worker.js', './codespace-py.js', './codespace-screen.js', './codespace-node.js', './codespace-git.js', './codespace-ts.js', './codespace-rust.js', './codespace-java-run.js', './codespace-java.js', './codespace-ts-worker.js', './codespace-node-worker.js', './codespace-sql.js', './codespace-sql-worker.js', './codespace-py-worker.js',
   './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-migrate.js', './rpg-window.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
-  './apps.html', './apps.js', './craft-continue.js',
+  './apps.html', './apps.js', './craft-continue.js', './craft-load.js',
   './docs/app-icons/verbo.svg', './docs/app-icons/pagino.svg', './docs/app-icons/plano.svg', './docs/app-icons/excel.svg',
   './docs/app-icons/slides.svg', './docs/app-icons/extract-text.svg', './docs/app-icons/doc-check.svg', './docs/app-icons/compare.svg', './docs/app-icons/speech.svg', './docs/app-icons/cad.svg', './docs/app-icons/estimate.svg', './docs/app-icons/repairs.svg', './docs/app-icons/electrical.svg', './docs/app-icons/reports.svg',
   './pdf-pro.html',

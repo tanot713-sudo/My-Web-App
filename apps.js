@@ -71,6 +71,14 @@
   }
   function refresh() { read().then(function (all) { rows = pick(all); draw(); }); }
   refresh();
+  /* ไอคอนที่แตะเลื่อนไปเป็นไอคอนกลางจอโหลดของแอป (craft-load.js ใช้ชื่อเดียวกัน) — ชื่อซ้ำในหน้าเดียวไม่ได้ จึงตั้งเฉพาะตัวที่แตะ */
+  var moving = null;
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('#appGrid a[href*="#open"], #contList a');
+    if (moving) moving.style.viewTransitionName = '';
+    moving = a && a.querySelector('img');
+    if (moving) moving.style.viewTransitionName = 'app-icon';
+  });
   window.addEventListener('pageshow', function (e) { if (e.persisted) refresh(); }); // กดย้อนกลับจากแอป
   window.OME_LANG.onChange(draw);
 })();

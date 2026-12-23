@@ -2,7 +2,8 @@
 const { test, expect } = require('@playwright/test');
 const { prepare } = require('./helpers');
 
-const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html', Table: 'excel-pro.html' };
+// #open = โหลดทันที (หน้าที่มี craft-load.js + craft-continue.js แล้ว)
+const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html#open', Table: 'excel-pro.html#open' };
 
 test('หน้าเลือกแอป: ครบทุกหน้าของหมวดงาน ไอคอนโหลดได้ ไม่โหลดตัวแอปก่อนกด', async ({ page }) => {
   const errors = await prepare(page);
@@ -14,7 +15,7 @@ test('หน้าเลือกแอป: ครบทุกหน้าขอ
   expect(got.every((t) => t[2])).toBe(true);
   // ครบทุกหน้าของหมวดงานในเมนู (เพิ่มหน้าใน MENU แล้วลืมไอคอน = ล้มตรงนี้)
   const menu = await page.evaluate(() => { const out = []; const walk = (n) => (n.children || []).forEach((c) => { if (c.href) out.push(c.href); else walk(c); }); walk(window.OME_MENU.find((n) => n.key === 'work')); return out; });
-  expect([...got.map((t) => t[1]), 'apps.html'].sort()).toEqual(menu.sort());
+  expect([...got.map((t) => t[1].replace('#open', '')), 'apps.html'].sort()).toEqual(menu.sort());
   expect(craft).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -135,4 +136,64 @@ test('ทำต่อ → Table บนมือถือ: เปิดไฟล�
   // แอปรับไฟล์แล้ว = craft-app.js บันทึกเวลาเปิดใหม่ในไฟล์ล่าสุด
   await expect.poll(() => page.evaluate(() => window.__craftApp.recent().then((l) => l[0] && l[0].name === 'งบ.csv' && l[0].at)), { timeout: 20000 }).toBeGreaterThan(T0 + 3600000);
   await expect(page.locator('dialog[open]')).toHaveCount(0);
+});
+
+/* ── จอโหลด (craft-load.js) ── */
+for (const [name, file, icon] of [['Plano', 'cad-pro.html', 'plano'], ['Table', 'excel-pro.html', 'excel']]) {
+  test(`จอโหลด: แตะ ${name} บนมือถือ = โหลดทันที ไอคอนขยับตามจำนวนที่โหลด พร้อมแล้วหายไป`, async ({ page }) => {
+    const errors = await prepare(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    // หน่วงไฟล์แอปไว้จนตรวจจอโหลดเสร็จ
+    let go; const gate = new Promise((r) => { go = r; });
+    await page.route(/vendor\/craft\/.*\.wasm/, async (r) => { await gate; await r.continue(); });
+    await page.goto('/apps.html');
+    await page.locator('#appGrid').getByRole('link', { name }).click();
+    await expect(page).toHaveURL(new RegExp(file));
+    await expect(page.locator('.crl')).toBeVisible();
+    await expect(page.locator('.crl-name')).toHaveText(name);
+    await expect(page.locator('.crl-art svg .g')).toHaveCount(1);
+    await expect.poll(() => page.evaluate(() => window.__craftApp.state())).toBe('loading');
+    // ความคืบหน้าจริงจากแถบของ craft-app.js
+    await page.evaluate(() => document.getElementById('craLoadMeter').setAttribute('aria-valuenow', '50'));
+    await expect.poll(() => page.evaluate(() => parseFloat(document.querySelector('.crl .meter i').style.width))).toBeCloseTo(50, 0);
+    if (icon === 'excel') expect(await page.locator('.crl .pop.on').count()).toBe(4);
+    else expect(Number(await page.locator('.crl .dr').evaluate((e) => e.style.strokeDashoffset))).toBeCloseTo(0.5, 1);
+    go();
+    await expect.poll(() => page.evaluate(() => window.__craftApp.isReady()), { timeout: 60000 }).toBe(true);
+    await expect(page.locator('.crl')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test('จอโหลด: โหลดไม่สำเร็จ = เห็นข้อความกับปุ่มลองใหม่ · ลองใหม่แล้วจอโหลดกลับมา', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route(/vendor\/craft\/.*\.wasm/, (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto('/excel-pro.html#open');
+  await expect(page.locator('#craErr')).toBeVisible();
+  await expect(page.locator('.crl')).toHaveCount(0);
+  await page.unroute(/vendor\/craft\/.*\.wasm/);
+  await page.route(/vendor\/craft\/.*\.wasm/, () => {}); // ค้างไว้
+  await page.locator('#craRetry').click();
+  await expect(page.locator('.crl')).toBeVisible();
+  await page.locator('.crl-back').click(); // ยกเลิก
+  await expect(page).toHaveURL(/apps\.html/);
+});
+
+test('จอโหลด: เข้าหน้าแอปเองบนมือถือ (ไม่ผ่านหน้าเลือกแอป) = ยังถามก่อนดาวน์โหลด', async ({ page }) => {
+  await prepare(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/cad-pro.html');
+  await expect(page.locator('#craGate')).toBeVisible();
+  await expect(page.locator('.crl')).toHaveCount(0);
+});
+
+test('จอโหลด: ลดการเคลื่อนไหว = ไอคอนนิ่ง เหลือแถบ', async ({ page }) => {
+  await prepare(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route(/vendor\/craft\/.*\.wasm/, () => {});
+  await page.goto('/excel-pro.html#open');
+  await expect(page.locator('.crl .meter')).toBeVisible();
+  await page.waitForTimeout(600);
+  await expect(page.locator('.crl-art img')).toHaveCount(1);
 });
