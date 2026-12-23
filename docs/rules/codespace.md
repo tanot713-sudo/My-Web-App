@@ -130,3 +130,8 @@
 `tanot:codespace:save` (sync map) · `tanot:codespace:drafts` (local) · `tanot:codespace:mute` (local)
 
 ภาพปก: `node tools/codespace/render-cover.mjs <url>` · เทสต์: `tests/codespace.spec.js`
+
+## ชุด AI (`codespace-ai.js`, แท็บ `#ai`, 2026-12-24)
+- ตอนที่ 1 "คุยกับโมเดล" `a1`–`a7`: ask, system, บริบท, ห้ามเดา, JSON, ตรวจค่า, token · ตอนที่ 2 "ผู้ช่วยของยาน" `a8`–`a14`: embedding, ค้นด้วยความหมาย, RAG, เครื่องมือ, กันคำสั่งแปลกปลอม, วัดผล, agent
+- โค้ดผู้เรียนรันด้วย Python จริง ใช้ฉาก `jobs`/`compare`/`stage` ของ `codespace-pyd.js` · **โมเดลเป็นตัวจำลอง** `brain.py` (`BRAIN`) ใส่เป็นไฟล์ในทุกด่าน ซ่อนจากแท็บด้วย `hide` · ตอบตามกฎตายตัว: หาบรรทัดที่คำซ้ำกับคำถามมากสุด ไม่เจอ = เดา ("is probably in the kitchen") · ไม่เรียก `/api/ai/*` เพื่อให้ตรวจคำตอบได้และไม่กินโควตา · ด่านแรกบอกผู้เล่นแล้วว่าเป็นตัวจำลอง ห้ามเอาออก
+- `count_tokens` = ตัวอักษร ÷ 4 (ค่าประมาณของภาษาอังกฤษ) จำกัด 60 ต่อครั้ง · ที่ฐาน: โครงข่าย ด่านละหนึ่งจุด (`mind`)

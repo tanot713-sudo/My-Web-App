@@ -457,8 +457,20 @@ export function create() {
     });
     base.pods.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.pods = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); carry(false);
+  function mind(n) { // ชุด AI: โครงข่าย 3-4-4-3 ด่านละหนึ่งจุด ต่อเส้นกับชั้นก่อนหน้า
+    if (!base.mind) {
+      const q = new T.Group(), at = []; q.position.set(1.15, 0, 3); q.rotation.y = -.1; base.g.add(q); base.mind = [];
+      [3, 4, 4, 3].forEach((c, col) => { for (let r = 0; r < c; r++) at.push([col, new T.Vector3(col * .92, .32 + (r + (4 - c) / 2) * .56, (col % 2) * .12)]); });
+      at.forEach(([col, p], i) => {
+        const g = new T.Group(); q.add(g); mesh(g, new T.SphereGeometry(.19, 28, 20), [mat(CYAN, { emissive: CYAN, emissiveIntensity: .7, roughness: .3 }), M.white, M.gold, M.orange][col], p.x, p.y, p.z);
+        at.slice(0, i).forEach(([c2, p2]) => { if (col - c2 !== 1 || Math.abs(p.y - p2.y) > .6) return; const d = p.clone().sub(p2), m = mesh(g, new T.CylinderGeometry(.018, .018, d.length(), 8), M.navy, (p.x + p2.x) / 2, (p.y + p2.y) / 2, (p.z + p2.z) / 2); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); });
+        base.mind.push(g);
+      });
+    }
+    base.mind.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.mind = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();

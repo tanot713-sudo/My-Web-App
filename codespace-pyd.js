@@ -89,12 +89,12 @@
       return { cols: [file ? t.dwantin.replace('{v}', file) : w.out && Object.keys(w.saved).length ? t.dboth : t.dwant].concat(got ? [t.dgot] : []), rows: rows, marks: got && rows.map(function (r) { return r[0] === r[1] ? 'good' : 'bad'; }) };
     }
     return root.CodeSpaceScreen(host, {
-      pages: ['want'].concat(Object.keys(lv.files[0])), label: function (n) { return n === 'want' ? lang().dgoal : n; }, page: function (n) { return n === 'want' ? sheet() : { text: lv.files[0][n] }; }, out: TEXT, outKey: 'dresult', noneKey: 'dresult', gift: lv.id === 'y25' ? GIFT : '',
+      pages: ['want'].concat(Object.keys(lv.files[0]).filter(function (n) { return n !== lv.hide; })), label: function (n) { return n === 'want' ? lang().dgoal : n; }, page: function (n) { return n === 'want' ? sheet() : { text: lv.files[0][n] }; }, out: TEXT, outKey: 'dresult', noneKey: 'dresult', gift: lv.id === 'y25' ? GIFT : '',
       /* → ดาว: 1 ตรงทุกบรรทัด / 2 ถูกกับข้อมูลอีกชุด / 4 ไม่เกิน par */
       check: async function (code) {
         var n = P.count(code), no = function (bad) { return { pass: false, stars: 0, commands: n, bad: bad }; }; if (!n) return no({ why: '', key: 'eEmpty' });
         var r = await run(jobs(lv, code)); if (r === 'load') return no({ why: 'dload' }); if (r === 'loop') return no({ why: '', key: 'eLong' });
-        var bad = r[0].error ? explain(r[0].error, code) : compare(lv.want[0], r[0]); if (bad && bad.why === 'dfile0' && bad.v in lv.files[0]) bad.why = 'dkept'; var wide = !bad && !r[1].error && !compare(lv.want[1], r[1]);
+        var bad = r[0].error ? lv.explain && lv.explain(r[0].error) || explain(r[0].error, code) : compare(lv.want[0], r[0]); if (bad && bad.why === 'dfile0' && bad.v in lv.files[0]) bad.why = 'dkept'; var wide = !bad && !r[1].error && !compare(lv.want[1], r[1]);
         return { pass: !bad, commands: n, bad: bad, stars: bad ? 0 : 1 | (wide ? 2 : 0) | (n <= lv.par ? 4 : 0), show: r[0].error && !r[0].out ? null : sheet(r[0]) };
       }
     });

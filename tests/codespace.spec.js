@@ -493,6 +493,32 @@ test('Docker เล่นจริง: เฉลยทุกด่านได�
   await page.evaluate(() => { location.hash = 'k3'; }); await run(page, 'docker ps -a'); await expect(page.locator('.sq-view pre')).toContainText('old-radio'); expect(errors).toEqual([]);
 });
 
+/* ── ชุด AI (codespace-ai.js): โมเดลจำลองใน brain.py ── */
+const A = require('../codespace-ai.js'), aiDone = (n) => Object.fromEntries(A.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 3 }]));
+
+test('AI: ข้อความครบสองภาษา · เฉลยถูกทั้งสองชุดใน Python จริง · โค้ดตั้งต้นไม่ผ่าน', ({}, info) => {
+  const { spawnSync } = require('child_process'); let n = 0; expect(Object.keys(A.TEXT.en)).toEqual(Object.keys(A.TEXT.th));
+  for (const l of A.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(A.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    for (const [i, j] of [...D.jobs(l, l.solution).entries(), [2, D.jobs(l, l.starter)[0]]]) { const cwd = info.outputPath('ai' + n++); fs.mkdirSync(cwd, { recursive: true }); for (const f in j.files) fs.writeFileSync(path.join(cwd, f), j.files[f]); const r = spawnSync('python3', ['-c', j.code], { cwd, encoding: 'utf8' }), ok = r.status === 0 && !D.compare(l.want[i % 2], { out: r.stdout, saved: {} }); expect(ok, l.id + ' ' + i + r.stderr).toBe(i < 2); }
+  }
+});
+
+for (const [from, to, won] of [[0, 7, 'คุยกับโมเดลเป็นแล้ว'], [7, 14, 'ยานมีผู้ช่วยแล้ว']]) test('AI เล่นจริงด่าน ' + (from + 1) + '–' + to + ': เฉลยได้ 3 ดาว · ปุ่มช่วยพิมพ์พอทุกด่าน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, A.LEVELS[from].id, aiDone(to - 1), true), win = page.locator('.cs-win .st.on'), code = page.locator('#cs-code');
+  for (const l of A.LEVELS.slice(from, to)) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter); await expect(page.locator('.sq-tabs')).not.toContainText('brain.py');
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { if (l.id === 'a14' && /^name/.test(await b.textContent())) await page.click('#cs-out'); await b.click(); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 25000 });
+  }
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-base .nd')).toHaveCount(to); await expect(page.locator('#cs-pick b')).toHaveText('AI'); expect(errors).toEqual([]);
+});
+
+test('AI: บอกจุดผิดเป็นภาษาคน', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'a3', aiDone(13), true); const s = (id) => A.level(id).solution;
+  for (const [id, src, has] of [['a3', A.level('a3').starter, 'Leo is probably in the kitchen.'], ['a5', s('a5').replace(' Reply as JSON.', ''), 'ไม่ใช่ JSON'], ['a7', s('a7').replace('> 40', '> 400'), 'อ่านได้ 60'], ['a10', 'from brain import ask\nprint(ask(open("notes.txt").read()))', 'ยาวเกินที่โมเดลอ่านได้'], ['a11', A.level('a11').starter, 'ไม่มี text'], ['a1', 'from brain import think', 'ไม่มี think'], ['a1', 'from brain import ask\nask(5)', 'ต้องส่งข้อความ']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(page.locator('#cs-msg'), src).toContainText(has, { timeout: 25000 }); }
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
@@ -561,12 +587,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(12); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(13); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
   await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(12); await page.locator('.cs-sets [data-set="js"]').click();
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(13); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
