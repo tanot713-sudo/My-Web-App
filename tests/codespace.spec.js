@@ -432,6 +432,93 @@ test('TypeScript: บอกจุดผิดพร้อมบรรทัด �
   await run(page, 'function load(kg: number) {\n  while (true) {}\n  return kg;\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await run(page, T3); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
 });
 
+/* ── ชุด React (codespace-react.js): React ตัวจริงบน DOM จำลอง ── */
+const K = require('../codespace-react.js'), reactDone = (n) => Object.fromEntries(K.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('React: ข้อความครบสองภาษา · เฉลยผ่านทั้งสองชุด · โค้ดตั้งต้นไม่ผ่าน · บอกถูกว่าผิดตรงไหน', () => {
+  const vm = require('vm'), fs = require('fs'), path = require('path'), g = /** @type {any} */ ({ console: { error() {}, log() {} }, setTimeout, clearTimeout, performance }); g.self = g; const c = vm.createContext(g), open = require('../codespace-react-dom.js').make(g);
+  for (const f of ['react', 'react-dom']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../vendor/react/' + f + '.production.min.js'), 'utf8'), c); g.ts = require('../vendor/typescript/typescript.min.js');
+  const why = (id, code) => { const l = K.level(id), r = K.judge(g, open, l, code); return r.runs.map((x) => (K.compare(l, x, code) || {}).why); };
+  expect(Object.keys(K.TEXT.en)).toEqual(Object.keys(K.TEXT.th));
+  for (const l of K.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const t of ['th', 'en']) expect(K.TEXT[t][l.id + k], t + l.id + k).toBeTruthy(); expect(why(l.id, l.solution), l.id).toEqual([undefined, undefined]); expect(why(l.id, l.starter)[0], l.id).toBeTruthy(); }
+  const s = (id, a, b) => why(id, K.level(id).solution.replace(a, b))[0];
+  expect([s('x7', '() => ', ''), s('x5', ' key={ship}', ''), s('x2', '{fuel}', 'fuel'), s('x7', 'setN(n + 1)', 'n'), s('x9', 'setName(e', 'String(e'), s('x1', '</h1>', ''), s('x3', '<Lamp />', '<Lmp />'), s('x5', '.map', '.mapp'), s('x8', "'react'", "'vue'"), s('x1', 'h1>Homeward</h1', 'p>Homeward</p'), s('x1', 'return <h1>Homeward</h1>', 'return'), s('x1', '<h1>Homeward</h1>', '{ a: 1 }')])
+    .toEqual(['xloop', 'xkey', 'xtext', 'xdead', 'xmute', 'xclose', 'xname', 'xcall', 'xmod', 'xtag', 'xblank', 'xobj']);
+  expect(why('x2', K.level('x2').solution.replace('{fuel}', '80'))).toEqual([undefined, 'xtext']);
+});
+
+test('React เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · จอที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 'x1', reactDone(9)), win = page.locator('.cs-win .st.on'), code = page.locator('#cs-code');
+  for (const l of K.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
+    for (const b of await page.locator('.cs-keys .chip').all()) { if (l.id === 'x10' && /map/.test(await b.textContent())) await page.evaluate(() => { const c = document.getElementById('cs-code'), at = c.value.indexOf('<ul>\n') + 13; c.setSelectionRange(at, at); }); for (let k = l.id === 'x3' ? 3 : 1; k; k--) await b.click(); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
+  }
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .mn')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('React'); expect(errors).toEqual([]);
+});
+
+test('React: จอเป้าหมายกดได้จริง · จอของเราไม่พาลิงก์/รูปออกมา · วนไม่จบแล้วเล่นต่อได้', async ({ page }) => {
+  test.setTimeout(90000); await open(page, 'x9', reactDone(9)); const rx = page.locator('.rx'), msg = page.locator('#cs-msg');
+  await rx.locator('input').fill('Mia', { timeout: 30000 }); await expect(rx.locator('p')).toHaveText('Hello Mia'); await expect(rx.locator('input')).toBeFocused();
+  await run(page, "export default function App() {\n  return <div><a href=\"https://evil.test\">go</a><img src=\"https://evil.test/a.png\" /><iframe src=\"/\" /></div>;\n}"); await expect(msg).toContainText('<input>', { timeout: 30000 }); await expect(rx.locator('a, img, iframe')).toHaveCount(0); await expect(rx.locator('span')).toHaveCount(3);
+  await page.evaluate(() => { location.hash = 'x7'; }); await rx.locator('button').click({ timeout: 30000 }); await expect(rx.locator('button')).toHaveText('Boost 1');
+  await run(page, 'export default function App() {\n  while (true) {}\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await rx.locator('button').click(); await expect(rx.locator('button')).toHaveText('Boost 0', { timeout: 30000 });
+  await run(page, K.level('x7').solution); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
+});
+
+/* ── ชุด Docker (codespace-docker.js): Docker จำลอง ── */
+const O = require('../codespace-docker.js'), dockDone = (n) => Object.fromEntries(O.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Docker: ข้อความครบสองภาษา · เฉลยผ่านทั้งสองชุด · Docker จำลองให้ผลเหมือนของจริง', () => {
+  expect(Object.keys(O.TEXT.en)).toEqual(Object.keys(O.TEXT.th)); const why = (f) => { try { return { out: f() }; } catch (e) { if (!e.why) throw e; return e.why; } };
+  for (const l of O.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const t of ['th', 'en']) expect(O.TEXT[t][l.id + k], t + l.id + k).toBeTruthy(); for (const i of [0, 1]) expect(O.judge(l, l.solution, i).bad, l.id).toBeNull(); expect(O.judge(l, l.starter, 0).bad, l.id).toBeTruthy(); }
+  // ผลของแต่ละบรรทัดเทียบกับ Docker Engine 29 จริง (true = ผ่าน)
+  const cli = { 'docker run moon-radio': true, 'docker run --rm moon-radio': true, 'docker run -dp 8080:3000 star-map': true, 'docker run star-map -d': 'korder', 'docker run -d -p 8080:3000 star-map\ndocker run -d -p 8080:3000 star-map': 'kbusy', 'docker run --name aa moon-radio\ndocker run --name aa moon-radio': 'kname', 'docker run --name aa moon-radio\ndocker logs aa': true, 'docker run -d --name mm star-map\ndocker rm mm': 'kup', 'docker run -d --name mm star-map\ndocker rm -f mm': true, 'docker run -d --name mm star-map\ndocker stop mm\ndocker rm mm': true, 'docker logs nope': 'kbox', 'docker stop nope': 'kbox', 'docker runn moon-radio': 'kcmd', 'docker run -v logs:/data black-box': true, 'docker run': 'karg', 'docker run -p': 'karg' };
+  for (const c in cli) { const r = O.run(c, O.boot(O.level('k1'), 0)); expect(r.error ? r.error.why : true, c).toBe(cli[c]); }
+  const F = 'FROM python:3.12-slim\n', C = 'CMD ["python", "app.py"]', cat = O.level('k5').disks[0], km = O.level('k6').disks[0], meow = { out: 'Meow from orbit' }, far = { out: '384,400 km to the Moon' };
+  for (const [code, disk, want] of [[F + 'COPY app.py .\n' + C, cat, meow], [F + 'COPY app.py /x/\nCMD python /x/app.py', cat, meow], [F + 'WORKDIR /a\nWORKDIR b\nCOPY app.py main.py\nCMD ["python","/a/b/main.py"]', cat, meow], [F + 'WORKDIR /app\nCOPY app.py .\nRUN pip install humanize\n' + C, km, far], [F + 'COPY app.py .\nWORKDIR /app\n' + C, cat, 'kpy'], [F + 'WORKDIR /app\nCOPY . .\n' + C, km, 'kmod'], [F + 'RUN pip install -r requirements.txt\nCOPY . .\n' + C, km, 'kreq'], [F + 'COPY ap.py .\n' + C, cat, 'kcopy'], ['COPY app.py .\n' + C, cat, 'kfrom'], [F + 'COPYY app.py .\n' + C, cat, 'kinst'], [F + 'COPY app.py\n' + C, cat, 'kcopy2'], [F + 'COPY app.py .\nCMD ["node","app.py"]', cat, 'knoprog'], [F + "COPY app.py .\nCMD ['python', 'app.py']", cat, 'kjson'], [F + 'COPY app.py .', cat, 'knocmd'], ['FROM alpine:3\nCOPY app.py .\n' + C, cat, 'knoprog']]) expect(why(() => O.start(O.bake(code, disk).image)), code).toEqual(want);
+  const y = O.level('k10').solution, bad = (a, b) => (O.judge(O.level('k10'), y.replace(a, b), 0).bad || {}).why; expect([bad('"8080:3000"', '8080:3000'), bad('8080:3000', '3000:8080'), bad('image: redis', 'image:redis'), bad('- data', '-data'), bad('    image', '   image'), bad('    image: redis:8\n', ''), bad('- data:/data', '')]).toEqual([undefined, 'kydiff', 'kspace', 'kdash', 'kindent', 'kyneed', 'kyempty']);
+});
+
+test('Docker เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอทุกด่าน · แคปซูลที่ฐาน · บอกจุดผิด', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'k1', dockDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
+  for (const l of O.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter); const chips = page.locator('.cs-keys .chip');
+    if (l.id === 'k4') { for (const i of [0, 2, 1, 2]) await chips.nth(i).click(); } else for (const b of await chips.all()) await b.click();
+    if (l.id === 'k3') { expect(await page.locator('.cs-keys').innerText()).not.toContain('old-radio'); await code.pressSequentially('old-radio'); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .pod')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Docker');
+  for (const [id, src, has] of [['k2', 'docker run star-map', 'ใส่ -d'], ['k2', 'docker run -d star-map', 'ใส่ -p 8080:3000'], ['k2', 'docker run -d -p 3000:8080 star-map', 'ต้องต่อช่อง 8080:3000'], ['k3', 'docker ps -a', 'ยังไม่แสดงสิ่งที่ขอ'], ['k4', 'docker rm old-radio', 'ยังเปิดอยู่'], ['k6', O.level('k6').starter, 'ยังไม่ได้ติดตั้ง humanize'], ['k7', O.level('k6').solution, 'ต้องติดตั้งใหม่ทั้งหมด'], ['k8', 'docker build -t cat-feeder', 'ใส่จุดท้ายคำสั่ง'], ['k9', 'docker run black-box', 'logs:/data']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has); }
+  await page.evaluate(() => { location.hash = 'k3'; }); await run(page, 'docker ps -a'); await expect(page.locator('.sq-view pre')).toContainText('old-radio'); expect(errors).toEqual([]);
+});
+
+/* ── ชุด AI (codespace-ai.js): โมเดลจำลองใน brain.py ── */
+const A = require('../codespace-ai.js'), aiDone = (n) => Object.fromEntries(A.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 3 }]));
+
+test('AI: ข้อความครบสองภาษา · เฉลยถูกทั้งสองชุดใน Python จริง · โค้ดตั้งต้นไม่ผ่าน', ({}, info) => {
+  const { spawnSync } = require('child_process'); let n = 0; expect(Object.keys(A.TEXT.en)).toEqual(Object.keys(A.TEXT.th));
+  for (const l of A.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(A.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    for (const [i, j] of [...D.jobs(l, l.solution).entries(), [2, D.jobs(l, l.starter)[0]]]) { const cwd = info.outputPath('ai' + n++); fs.mkdirSync(cwd, { recursive: true }); for (const f in j.files) fs.writeFileSync(path.join(cwd, f), j.files[f]); const r = spawnSync('python3', ['-c', j.code], { cwd, encoding: 'utf8' }), ok = r.status === 0 && !D.compare(l.want[i % 2], { out: r.stdout, saved: {} }); expect(ok, l.id + ' ' + i + r.stderr).toBe(i < 2); }
+  }
+});
+
+for (const [from, to, won] of [[0, 7, 'คุยกับโมเดลเป็นแล้ว'], [7, 14, 'ยานมีผู้ช่วยแล้ว']]) test('AI เล่นจริงด่าน ' + (from + 1) + '–' + to + ': เฉลยได้ 3 ดาว · ปุ่มช่วยพิมพ์พอทุกด่าน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, A.LEVELS[from].id, aiDone(to - 1), true), win = page.locator('.cs-win .st.on'), code = page.locator('#cs-code');
+  for (const l of A.LEVELS.slice(from, to)) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter); await expect(page.locator('.sq-tabs')).not.toContainText('brain.py');
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { if (l.id === 'a14' && /^name/.test(await b.textContent())) await page.click('#cs-out'); await b.click(); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 25000 });
+  }
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-base .nd')).toHaveCount(to); await expect(page.locator('#cs-pick b')).toHaveText('AI'); expect(errors).toEqual([]);
+});
+
+test('AI: บอกจุดผิดเป็นภาษาคน', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'a3', aiDone(13), true); const s = (id) => A.level(id).solution;
+  for (const [id, src, has] of [['a3', A.level('a3').starter, 'Leo is probably in the kitchen.'], ['a5', s('a5').replace(' Reply as JSON.', ''), 'ไม่ใช่ JSON'], ['a7', s('a7').replace('> 40', '> 400'), 'อ่านได้ 60'], ['a10', 'from brain import ask\nprint(ask(open("notes.txt").read()))', 'ยาวเกินที่โมเดลอ่านได้'], ['a11', A.level('a11').starter, 'ไม่มี text'], ['a1', 'from brain import think', 'ไม่มี think'], ['a1', 'from brain import ask\nask(5)', 'ต้องส่งข้อความ']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(page.locator('#cs-msg'), src).toContainText(has, { timeout: 25000 }); }
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
@@ -500,12 +587,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(10); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(13); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
   await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(10); await page.locator('.cs-sets [data-set="js"]').click();
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(4); await chip('all').click(); await expect(rows).toHaveCount(13); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
