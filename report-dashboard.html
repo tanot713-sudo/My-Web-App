@@ -504,7 +504,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 .group-name{color:var(--ome-text-1)}
 .group-count{color:var(--ome-text-2);font-weight:500;margin-left:8px;font-size:var(--ome-fs-xs)}
 .group-subtotal{color:var(--ome-accent-strong);font-weight:700;margin-left:16px;font-size:var(--ome-fs-xs)}
-/* ── โทนสี+ตัวอักษร: ปรับให้ใกล้เคียง AMR O&M Dashboard Templates (โทนน้ำเงิน-เทา, IBM Plex Sans/Mono)
+/* ── โทนสี+ตัวอักษร: ปรับให้ใกล้เคียง O&M Dashboard Templates (โทนน้ำเงิน-เทา, IBM Plex Sans/Mono)
    Stage 1 ของการ restyle — เปลี่ยนแค่ "ค่า" ของตัวแปรสี/ฟอนต์ที่ทั้งไฟล์ใช้อยู่แล้ว (--bg/--ink/--muted/
    --line/--brand ฯลฯ) ไม่เปลี่ยนชื่อตัวแปรหรือโครงสร้าง เพื่อให้ทุกจุดที่ใช้ var(...) อยู่แล้วเปลี่ยนตามกัน
    โดยไม่ต้องแก้ selector อื่นเพิ่ม — ขั้นถัดไป (ทรง KPI/สถานะ/ตาราง/Gantt ให้เหมือน template เป๊ะขึ้น) จะทำเป็น
@@ -779,7 +779,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 <style>
 /* ===== Final 8: UI polish / Excel-like filtering / typography ===== */
 
-/* ── ตัวเลข/ค่า KPI ใช้ IBM Plex Mono (tabular figures) ให้เข้าชุดกับ template AMR O&M ── */
+/* ── ตัวเลข/ค่า KPI ใช้ IBM Plex Mono (tabular figures) ให้เข้าชุดกับ template O&M ── */
 .rd-page .stat-tile .val,.rd-page .risk-matrix td,.rd-page .widget-body.wb-kpi .wt-val,
 .rd-page td.num,.rd-page th.num,.rd-page .cellsel-summary b,.rd-page .dh-table td,
 .rd-page .bg-opacity-val,.rd-page .scada-progress-kpi .v,.rd-page .project-kpi .pk-value,
@@ -1750,7 +1750,7 @@ function savePrefs(){
   localStorage.setItem('tanot:density:'+st.fileName, (q('#dashboardDensitySel')||{}).value||'comfortable');
 }
 /* BUGFIX Stage 3 (ตามที่ผู้ใช้ขอ): เดิมบรรทัดนี้ต่อท้ายด้วย "· N rows · M columns" ที่ (ก) ไม่ตรงกับ
-   template AMR O&M เลย (หัวข้อ Dashboard ของ template ไม่มีบรรทัดข้อมูลเสริมแบบนี้) และ (ข) มีบั๊กจริงคือ
+   template O&M เลย (หัวข้อ Dashboard ของ template ไม่มีบรรทัดข้อมูลเสริมแบบนี้) และ (ข) มีบั๊กจริงคือ
    ค้างที่ "0 rows · 0 columns" ตลอดเพราะฟังก์ชันนี้ถูกเรียกครั้งเดียวตอนเริ่มหน้า ก่อนไฟล์ Excel โหลดเสร็จ
    (ไม่เคยถูกเรียกซ้ำหลังอัปโหลดไฟล์) — เอาบรรทัดนี้ออกทั้งหมดตามที่ขอ แล้วเปลี่ยนหัวข้อ "Dashboard" ให้
    กด/พิมพ์แก้ชื่อเองได้ (contenteditable) พร้อมจำชื่อที่ตั้งไว้ผ่าน localStorage */
