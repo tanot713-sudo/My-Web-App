@@ -20,9 +20,54 @@
       name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
-      gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', winBoss2: 'เรดาร์ทำงานแล้ว', gBoss2: 'เปิดเรดาร์', mapN: 'แผนที่ {n} จาก {all}', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
+      gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', winBoss2: 'เรดาร์ทำงานแล้ว', gBoss2: 'เปิดเรดาร์', winBoss3: 'เหมืองเปิดแล้ว', gBoss3: 'เปิดเหมือง', winBoss5: 'Bolt ได้กลับบ้านแล้ว', gBoss5: 'ปล่อยจรวด', winBoss4: 'โรงงานเดินเครื่องแล้ว', gBoss4: 'เปิดโรงงาน', gBox: 'ส่งกล่องครบและถึงแท่น', mapN: 'แผนที่ {n} จาก {all}', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
       'p1-1': 'ก้าวแรก', 'p1-2': 'หักเลี้ยว', 'p1-3': 'ทางไหนมีแร่', 'p1-4': 'ป้ายสัญญาณ', 'p1-5': 'จำเลขไว้ใช้', 'p1-6': 'ไกลสองเท่า', 'p1-7': 'จุดไฟให้ฐาน',
       'p2-1': 'มองก่อนเดิน', 'p2-2': 'ไปทางไหนดี', 'p2-3': 'ร้อนหรือเย็น', 'p2-4': 'สามแยก', 'p2-5': 'ต้องครบสองข้อ', 'p2-6': 'ฝนอุกกาบาต', 'p2-7': 'เปิดเรดาร์',
+      'p5-1': 'รายการทาง', 'p5-2': 'เดินตามรายการ', 'p5-3': 'จดลงสมุด', 'p5-4': 'เลขที่มากที่สุด', 'p5-5': 'คัดเชื้อเพลิง', 'p5-6': 'ภาษาของ Bolt', 'p5-7': 'กลับบ้าน',
+      'p5-1b': 'อาร์เรย์คือรายการของหลายค่าในชื่อเดียว ช่องแรกคือ `route[0]` ช่องต่อไปคือ `route[1]` เดินตามรายการทั้งสามช่วงให้ถึงแท่น',
+      'p5-2b': 'ป้ายให้รายการทางมา แต่ละแผนที่ยาวไม่เท่ากัน `route.length` คือจำนวนช่อง ใช้ลูปกับ `route[i]` เดินทีละช่วงแล้วเลี้ยวขวา',
+      'p5-3b': '`log.push(5);` ต่อเลข 5 ท้ายรายการ จดเลขจากทุกป้ายลงใน `log` แล้วเติมทั้งรายการให้เครื่อง',
+      'p5-4b': 'เครื่องต้องการเลขที่มากที่สุดในรายการ ไล่ดูทีละช่อง ถ้าเจอเลขที่มากกว่า `best` ให้เก็บไว้แทน',
+      'p5-5b': 'เลขที่มากกว่า 5 เท่านั้นที่ใช้เป็นเชื้อเพลิงได้ คัดลงในรายการ `good` ตามลำดับเดิม',
+      'p5-6b': 'รายการนี้เป็นคำสั่ง `"F"` เดินหน้า `"R"` หันขวา `"L"` หันซ้าย เขียนโค้ดที่อ่านทีละตัวแล้วทำตาม',
+      'p5-7b': 'เดินตาม `route` ทุกหัวมุมมีป้ายเชื้อเพลิง เก็บเฉพาะเลขที่มากกว่า 5 ลงใน `fuel` แล้วเติมให้จรวด',
+      'p5-1h1': 'ลำดับเริ่มนับจาก 0 ช่องที่สามจึงเป็น route[2]', 'p5-1h2': 'เดิน route[1] หันขวา แล้วเดิน route[2]',
+      'p5-2h1': 'ให้ลูปวนเท่ากับจำนวนช่อง คือ i < route.length', 'p5-2h2': 'ในลูปใส่ robot.move(route[i]); แล้ว robot.turnRight();',
+      'p5-3h1': 'ใส่เลขที่อ่านได้ไว้ในวงเล็บของ push', 'p5-3h2': 'ในลูปหลังเดิน ใส่ log.push(robot.read());',
+      'p5-4h1': 'ใช้ลูปวน nums.length รอบ แล้วเทียบ nums[i] กับ best', 'p5-4h2': 'ในลูปใส่ if (nums[i] > best) { best = nums[i]; }',
+      'p5-5h1': 'ใช้ if ในลูป แล้ว push เฉพาะตัวที่ผ่าน', 'p5-5h2': 'ในลูปใส่ if (nums[i] > 5) { good.push(nums[i]); }',
+      'p5-6h1': 'เพิ่ม if อีกสองอันต่อจากอันแรก สำหรับ "R" และ "L"', 'p5-6h2': 'if (plan[i] === "R") { robot.turnRight(); } แล้วทำแบบเดียวกันกับ "L"',
+      'p5-7h1': 'แต่ละรอบ: เดิน อ่านป้าย ตรวจเลข แล้วเลี้ยวขวา', 'p5-7h2': 'ในลูปใช้ let f = robot.read(); แล้ว if (f > 5) { fuel.push(f); } จบลูปค่อยเติม fuel',
+      'p4-1': 'สอนท่าใหม่', 'p4-2': 'เรียกซ้ำได้', 'p4-3': 'บอกจำนวนก้าว', 'p4-4': 'ก้าวอย่างปลอดภัย', 'p4-5': 'ถอดรหัสป้าย', 'p4-6': 'มีกล่องไหม', 'p4-7': 'เปิดโรงงาน',
+      'p4-1b': 'ฟังก์ชันคือท่าใหม่ที่ตั้งชื่อเอง เขียนวิธีทำไว้ใน `function turnAround() { }` แล้วสั่งด้วย `turnAround();` สอนให้ Bolt หันหลังกลับ เพื่อเอากล่องไปวางอีกฝั่ง',
+      'p4-2b': 'ท่า `load` เดินหนึ่งช่องแล้วย้ายกล่องจากชั้นบนลงชั้นล่าง เขียนไว้ครั้งเดียว เรียกกี่ครั้งก็ได้ ย้ายให้ครบทั้งสามกล่อง',
+      'p4-3b': 'ตัวแปรในวงเล็บรับค่าตอนเรียก `go(5);` ทำให้ `n` เป็น 5 แก้ให้ `go` เดินตามเลขที่บอก แล้วเรียกต่อจนถึงแท่น',
+      'p4-4b': 'สอนท่า `safe(n)` ให้เดิน n ช่องโดยตรวจอุกกาบาตก่อนทุกก้าว ส่วนเส้นทางเขียนไว้ให้แล้ว',
+      'p4-5b': 'เลขบนป้ายถูกเข้ารหัส ถ้าเกิน 5 ต้องลบ 5 ก่อนใช้ `return` คือการส่งคำตอบกลับไปให้ที่ที่เรียก',
+      'p4-6b': 'บางช่องมีกล่อง บางช่องไม่มี ให้ `hasBox()` ส่งคำตอบกลับด้วย `return v;` แล้วใช้คู่กับ `if` ว่าจะเรียก `load();` ไหม',
+      'p4-7b': 'ใช้ท่า `safe` กับ `load` พา Bolt ส่งกล่องสองจุด แล้วอ่านป้ายที่เครื่องจักรและเติมด้วย `robot.charge(robot.read());`',
+      'p4-1h1': 'หันหลังกลับ คือหันทางเดิมสองครั้ง', 'p4-1h2': 'ในปีกกาใส่ robot.turnRight(); สองบรรทัด',
+      'p4-2h1': 'เรียกหนึ่งครั้งย้ายได้หนึ่งกล่อง', 'p4-2h2': 'เรียก load(); ให้ครบสามครั้ง แล้ว robot.move(1); ไปที่แท่น',
+      'p4-3h1': 'ใน go เปลี่ยนเลข 1 เป็น n', 'p4-3h2': 'ช่วงทางยาว 5, 4, 5 และ 2 ช่อง',
+      'p4-4h1': 'เหมือนด่าน 3 ของเหมืองแร่ แต่วนตาม n', 'p4-4h2': 'for (let i = 0; i < n; i++) ข้างในตรวจ ยิง แล้วเดิน 1',
+      'p4-5h1': 'ก่อน return d; ให้ตรวจว่า d มากกว่า 5 ไหม', 'p4-5h2': 'เพิ่ม if (d > 5) { return d - 5; } ไว้ก่อน return d;',
+      'p4-6h1': 'เติม return v; ท้าย hasBox ก่อน แล้วค่อยเขียน if ในลูป', 'p4-6h2': 'ในลูปหลังเดิน ใส่ if (hasBox()) { load(); }',
+      'p4-7h1': 'ชั้นวางชุดแรกอยู่กลางทางช่วงแรก ชุดที่สองอยู่กลางทางช่วงสุดท้าย', 'p4-7h2': 'safe(2) load safe(2) หันขวา safe(3) หันซ้าย safe(1) load safe(1) แล้วเติม',
+      'p3-1': 'ขั้นบันได', 'p3-2': 'แถวอุกกาบาต', 'p3-3': 'ยิงเฉพาะที่มี', 'p3-4': 'เดินจนสุดทาง', 'p3-5': 'สุดแล้วเลี้ยว', 'p3-6': 'ก้นหอย', 'p3-7': 'เปิดเหมือง',
+      'p3-1b': 'บันไดทุกขั้นเดินเหมือนกัน ไม่ต้องเขียนซ้ำ `for (let i = 0; i < 1; i++) { }` ทำสิ่งที่อยู่ในปีกกาซ้ำตามจำนวนรอบ ตอนนี้ตั้งไว้ 1 รอบ',
+      'p3-2b': 'อุกกาบาตเรียงติดกัน ป้ายบอกว่ามีกี่ก้อน ลูปวนครบ `n` รอบให้แล้ว เขียนสิ่งที่ต้องทำในแต่ละรอบ',
+      'p3-3b': 'ทางยาว 5 ช่อง อุกกาบาตตกไม่ซ้ำที่ ใส่ `if` ไว้ในลูปเพื่อตรวจทุกช่องก่อนเดิน',
+      'p3-4b': 'ไม่มีป้ายบอกระยะ `while ( ) { }` ทำซ้ำตราบที่เงื่อนไขยังเป็นจริง ให้ Bolt เดินต่อเมื่อข้างหน้ายังว่าง',
+      'p3-5b': 'สองช่วงยาวไม่เท่ากัน และเปลี่ยนทุกแผนที่ เดินจนสุดทาง หันขวา แล้วเดินจนสุดอีกครั้ง',
+      'p3-6b': 'ทางวนออกยาวขึ้นทีละช่อง 1 2 3 4 5 ตัวแปร `i` นับรอบให้อยู่แล้ว เอามาใช้แทนตัวเลขได้',
+      'p3-7b': 'มีป้าย 4 ใบเรียงกัน รวมเลขทุกใบไว้ใน `total` ระวังอุกกาบาต แล้วเดินอีกช่องไปเติม `robot.charge(total);`',
+      'p3-1h1': 'นับขั้นบันไดจาก Bolt ถึงแท่น', 'p3-1h2': 'แก้ i < 1 เป็น i < 4',
+      'p3-2h1': 'หนึ่งรอบจัดการอุกกาบาตหนึ่งก้อน แล้วขยับไปหนึ่งช่อง', 'p3-2h2': 'ในปีกกาใส่ robot.zap(); แล้วตามด้วย robot.move(1);',
+      'p3-3h1': 'ใช้ if แบบดาวเรดาร์ วางไว้ก่อน robot.move(1); ในลูป', 'p3-3h2': 'ในลูปใส่ if (robot.scan() === "meteor") { robot.zap(); }',
+      'p3-4h1': 'เงื่อนไขเขียนไว้แล้ว ในปีกกาต้องมีคำสั่งเดินทีละช่อง', 'p3-4h2': 'ใส่ robot.move(1); ในปีกกา',
+      'p3-5h1': 'ใช้ while แบบด่านที่แล้วสองครั้ง', 'p3-5h2': 'while เดิน หันขวา แล้ว while เดินอีกครั้ง',
+      'p3-6h1': 'รอบแรก i เป็น 1 รอบสอง i เป็น 2 ตรงกับความยาวของทาง', 'p3-6h2': 'เปลี่ยน robot.move(1); เป็น robot.move(i);',
+      'p3-7h1': 'วน 4 รอบ แต่ละรอบ: ตรวจอุกกาบาต เดิน 1 ช่อง บวกเลขจากป้าย', 'p3-7h2': 'ในลูปใช้ total = total + robot.read(); หลังลูปเดิน 1 แล้วเติม total',
       'p2-1b': 'ดาวดวงนี้มีอุกกาบาตตกขวางทางเป็นบางครั้ง `robot.scan()` มองช่องข้างหน้าให้ โค้ดใน `if { }` ทำเฉพาะเมื่อเงื่อนไขเป็นจริง ใส่ `robot.zap();` ยิงทิ้งไว้ในนั้น',
       'p2-2b': 'บางครั้งทางตรงว่าง ไป 4 ช่อง บางครั้งเป็นหิน ต้องหันขวาไป 3 ช่อง `else { }` คือสิ่งที่ทำเมื่อเงื่อนไขไม่จริง',
       'p2-3b': 'ป้ายบอกอุณหภูมิ ถ้าเกิน 50 ให้ไปแท่นด้านซ้ายของ Bolt ถ้าไม่เกินให้ไปด้านขวา `t > 50` แปลว่า t มากกว่า 50',
@@ -51,8 +96,8 @@
       'p1-5h1': 'สองช่วงยาวเท่ากัน และเท่ากับเลขบนป้าย', 'p1-5h2': 'เดิน d หันขวา แล้วเดิน d อีกครั้ง',
       'p1-6h1': 'อ่านป้ายเก็บใน d ก่อน เดิน d แล้วหันซ้าย', 'p1-6h2': 'ช่วงหลังใส่ d * 2 ในวงเล็บได้เลย',
       'p1-7h1': 'ที่ป้ายใบที่สอง ใช้ total = total + robot.read(); อีกครั้ง', 'p1-7h2': 'หันขวาลงไป 3 ช่อง อ่านป้าย หันซ้าย เดิน 3 ช่อง แล้วเติมพลังงาน',
-      eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องแล้ว แต่ยังไม่ได้เติมพลังงาน', eMeteor: 'ชนอุกกาบาต ต้องยิงทิ้งก่อนเดิน', eMiss: 'ยิงไปที่ช่องที่ไม่มีอุกกาบาต ให้ยิงเฉพาะตอนที่ scan เจอ', eAssign: 'ใน if ใช้ === เพื่อเทียบค่า เครื่องหมาย = ตัวเดียวคือเก็บค่าใส่ตัวแปร', eWord: 'scan ไม่เคยตอบว่า "{v}" มีแค่ "clear" "rock" และ "meteor"',
-      eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่อง', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
+      eCrash: 'ชนหิน ลองนับช่องหรือดูทิศที่ Bolt หันอยู่', eShort: 'โค้ดหมดแล้ว แต่ Bolt ยังไม่ถึงแท่นพลังงาน', eUncharged: 'ถึงเครื่องแล้ว แต่ยังไม่ได้เติมพลังงาน', eMeteor: 'ชนอุกกาบาต ต้องยิงทิ้งก่อนเดิน', eUndef: 'ช่องที่เรียกไม่มีค่า รายการเริ่มนับจาก 0 และช่องสุดท้ายคือ length ลบ 1', eShelf: 'ตรงนี้เป็นชั้นวาง เดินเข้าไปไม่ได้', eNoBox: 'ข้างหน้าไม่มีกล่องให้หยิบ ดูทิศที่ Bolt หันอยู่', eFull: 'Bolt ถือกล่องอยู่แล้ว ต้องวางก่อน', eNoSlot: 'ข้างหน้าไม่ใช่ชั้นว่าง วางตรงนี้ไม่ได้', eHands: 'Bolt ยังไม่ได้ถือกล่อง', eSent: 'ถึงแท่นแล้ว แต่ยังส่งกล่องไม่ครบ', eCall: 'สร้าง {v} แล้ว แต่ยังไม่ได้เรียกใช้ สั่งด้วย {v}();', eMiss: 'ยิงไปที่ช่องที่ไม่มีอุกกาบาต ให้ยิงเฉพาะตอนที่ scan เจอ', eAssign: 'ใน if ใช้ === เพื่อเทียบค่า เครื่องหมาย = ตัวเดียวคือเก็บค่าใส่ตัวแปร', eWord: 'scan ไม่เคยตอบว่า "{v}" มีแค่ "clear" "rock" "meteor" และ "box"',
+      eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่อง', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'โค้ดวนซ้ำไม่หยุด ลองดูเงื่อนไขของลูปว่ามีวันเป็นเท็จไหม',
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
@@ -60,9 +105,54 @@
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
-      gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', winBoss2: 'The radar is online', gBoss2: 'Turn on the radar', mapN: 'Map {n} of {all}', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
+      gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', winBoss2: 'The radar is online', gBoss2: 'Turn on the radar', winBoss3: 'The mine is open', gBoss3: 'Open the mine', winBoss5: 'Bolt is going home', gBoss5: 'Launch the rocket', winBoss4: 'The factory is running', gBoss4: 'Start the factory', gBox: 'Deliver every box and reach the pad', mapN: 'Map {n} of {all}', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
       'p1-1': 'First steps', 'p1-2': 'Take a turn', 'p1-3': 'Follow the crystals', 'p1-4': 'The signal post', 'p1-5': 'Remember the number', 'p1-6': 'Twice as far', 'p1-7': 'Light up the base',
       'p2-1': 'Look first', 'p2-2': 'Which way?', 'p2-3': 'Hot or cold', 'p2-4': 'Three ways', 'p2-5': 'Both at once', 'p2-6': 'Meteor rain', 'p2-7': 'Start the radar',
+      'p5-1': 'A list of steps', 'p5-2': 'Follow the list', 'p5-3': 'Write it down', 'p5-4': 'The largest number', 'p5-5': 'Sort the fuel', 'p5-6': 'Bolt’s own language', 'p5-7': 'Homeward',
+      'p5-1b': 'An array is a list of values under one name. The first is `route[0]`, the next is `route[1]`. Follow all three stretches to the pad.',
+      'p5-2b': 'The post gives the route as a list, and its length changes with the map. `route.length` is how many items it has. Loop with `route[i]`: move, then turn right.',
+      'p5-3b': '`log.push(5);` adds 5 to the end of the list. Write the number from every post into `log`, then give the whole list to the machine.',
+      'p5-4b': 'The machine needs the largest number in the list. Check each one, and when it is greater than `best`, keep it instead.',
+      'p5-5b': 'Only numbers above 5 work as fuel. Put those into the list `good`, in the same order.',
+      'p5-6b': 'This list is a set of orders: `"F"` go forward, `"R"` turn right, `"L"` turn left. Write code that reads each one and does it.',
+      'p5-7b': 'Follow `route`. Every corner has a fuel post. Keep only the numbers above 5 in `fuel`, then charge the rocket with it.',
+      'p5-1h1': 'Counting starts at 0, so the third item is route[2].', 'p5-1h2': 'Move route[1], turn right, then move route[2].',
+      'p5-2h1': 'Loop once for each item: i < route.length', 'p5-2h2': 'In the loop put robot.move(route[i]); then robot.turnRight();',
+      'p5-3h1': 'Put the number you read inside the brackets of push.', 'p5-3h2': 'In the loop after the move, add log.push(robot.read());',
+      'p5-4h1': 'Loop nums.length times and compare nums[i] with best.', 'p5-4h2': 'In the loop add if (nums[i] > best) { best = nums[i]; }',
+      'p5-5h1': 'Use if in the loop and push only the numbers that pass.', 'p5-5h2': 'In the loop add if (nums[i] > 5) { good.push(nums[i]); }',
+      'p5-6h1': 'Add two more ifs after the first one, for "R" and "L".', 'p5-6h2': 'if (plan[i] === "R") { robot.turnRight(); } and the same idea for "L".',
+      'p5-7h1': 'Each round: move, read the post, check the number, turn right.', 'p5-7h2': 'In the loop use let f = robot.read(); then if (f > 5) { fuel.push(f); } and charge fuel after the loop.',
+      'p4-1': 'Teach a move', 'p4-2': 'Use it again', 'p4-3': 'How many tiles', 'p4-4': 'Safe steps', 'p4-5': 'Decode the post', 'p4-6': 'Any box here?', 'p4-7': 'Start the factory',
+      'p4-1b': 'A function is a new move that you name. Write how to do it in `function turnAround() { }` and use it with `turnAround();` Teach Bolt to face the other way, so the box goes to the far shelf.',
+      'p4-2b': 'The move `load` goes one tile, then shifts a box from the top shelf to the bottom one. It is written once and works any number of times. Move all three boxes.',
+      'p4-3b': 'The name in the brackets gets its value from the call: `go(5);` makes `n` 5. Make `go` move that many tiles, then keep calling it until the pad.',
+      'p4-4b': 'Teach `safe(n)` to move n tiles and check for a meteor before each one. The route is already written.',
+      'p4-5b': 'The posts are in code: a number above 5 is 5 too big. `return` sends the answer back to where the function was called.',
+      'p4-6b': 'Some tiles have a box and some do not. Make `hasBox()` answer with `return v;` then use it with `if` to decide on `load();`',
+      'p4-7b': 'Use `safe` and `load` to deliver at two places, then read the post at the machine and finish with `robot.charge(robot.read());`',
+      'p4-1h1': 'Turning around is the same turn twice.', 'p4-1h2': 'Put robot.turnRight(); on two lines inside the braces.',
+      'p4-2h1': 'One call moves one box.', 'p4-2h2': 'Call load(); three times in all, then robot.move(1); to the pad.',
+      'p4-3h1': 'In go, change the 1 to n.', 'p4-3h2': 'The stretches are 5, 4, 5 and 2 tiles.',
+      'p4-4h1': 'It works like mine level 3, but loops n times.', 'p4-4h2': 'for (let i = 0; i < n; i++) and inside: check, zap, move 1.',
+      'p4-5h1': 'Before return d; check whether d is greater than 5.', 'p4-5h2': 'Add if (d > 5) { return d - 5; } before return d;',
+      'p4-6h1': 'Finish hasBox with return v; first, then write the if in the loop.', 'p4-6h2': 'In the loop after the move, add if (hasBox()) { load(); }',
+      'p4-7h1': 'The first shelves are halfway along the first stretch, the others halfway along the last.', 'p4-7h2': 'safe(2) load safe(2) right safe(3) left safe(1) load safe(1), then charge.',
+      'p3-1': 'Stairs', 'p3-2': 'Meteor row', 'p3-3': 'Only if needed', 'p3-4': 'To the end', 'p3-5': 'End, then turn', 'p3-6': 'Spiral', 'p3-7': 'Open the mine',
+      'p3-1b': 'Every stair is the same, so write it once. `for (let i = 0; i < 1; i++) { }` repeats what is inside the braces. It is set to 1 round now.',
+      'p3-2b': 'Meteors stand in a row and the post says how many. The loop already runs `n` rounds. Write what happens in each round.',
+      'p3-3b': 'The path is 5 tiles and meteors land in different places. Put an `if` inside the loop to check every tile before moving.',
+      'p3-4b': 'No post shows the distance. `while ( ) { }` repeats as long as the condition stays true. Keep Bolt moving while the way ahead is clear.',
+      'p3-5b': 'The two stretches differ and change on every map. Move to the end, turn right, then move to the end again.',
+      'p3-6b': 'The spiral grows one tile at a time: 1 2 3 4 5. The variable `i` already counts the rounds, so use it in place of a number.',
+      'p3-7b': 'Four posts stand in a row. Add all their numbers into `total`, watch for meteors, then move one more tile and use `robot.charge(total);`',
+      'p3-1h1': 'Count the stairs from Bolt to the pad.', 'p3-1h2': 'Change i < 1 to i < 4.',
+      'p3-2h1': 'Each round deals with one meteor, then moves one tile.', 'p3-2h2': 'Inside the braces put robot.zap(); then robot.move(1);',
+      'p3-3h1': 'Use the if from the radar planet, before robot.move(1); in the loop.', 'p3-3h2': 'In the loop add if (robot.scan() === "meteor") { robot.zap(); }',
+      'p3-4h1': 'The condition is ready. The braces need a one-tile move.', 'p3-4h2': 'Put robot.move(1); inside the braces.',
+      'p3-5h1': 'Use the while from the last level twice.', 'p3-5h2': 'while and move, turn right, then while and move again.',
+      'p3-6h1': 'In round one i is 1, in round two it is 2, just like the path lengths.', 'p3-6h2': 'Change robot.move(1); to robot.move(i);',
+      'p3-7h1': 'Loop 4 times. Each round: check for a meteor, move 1, add the post.', 'p3-7h2': 'In the loop use total = total + robot.read(); After it, move 1 and charge total.',
       'p2-1b': 'Meteors sometimes block the way here. `robot.scan()` looks at the tile ahead. Code inside `if { }` runs only when the condition is true. Put `robot.zap();` in there to blast the meteor.',
       'p2-2b': 'Sometimes the way ahead is clear for 4 tiles. Sometimes it is rock, and Bolt must turn right and go 3. `else { }` runs when the condition is not true.',
       'p2-3b': 'The post shows the temperature. Above 50, go to the pad on Bolt’s left. Otherwise go right. `t > 50` means t is greater than 50.',
@@ -91,8 +181,8 @@
       'p1-5h1': 'Both stretches are the same length as the number on the post.', 'p1-5h2': 'Move d, turn right, then move d again.',
       'p1-6h1': 'Read the post into d first, move d, then turn left.', 'p1-6h2': 'For the second stretch, put d * 2 inside the brackets.',
       'p1-7h1': 'At the second post, use total = total + robot.read(); again.', 'p1-7h2': 'Turn right, move 3, read the post, turn left, move 3, then charge.',
-      eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the machine but has not charged it.', eMeteor: 'Hit a meteor. Zap it before moving.', eMiss: 'Zapped a tile with no meteor. Zap only when scan finds one.', eAssign: 'Use === to compare inside if. A single = stores a value in a variable.', eWord: 'scan never answers "{v}". It says "clear", "rock" or "meteor".',
-      eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the machine to charge it.', eCharge: 'The machine needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
+      eCrash: 'Hit a rock. Count the tiles again or check which way Bolt is facing.', eShort: 'The code ended before Bolt reached the power pad.', eUncharged: 'Bolt is at the machine but has not charged it.', eMeteor: 'Hit a meteor. Zap it before moving.', eUndef: 'There is no value at that place in the list. Counting starts at 0 and the last place is length minus 1.', eShelf: 'That is a shelf. Bolt cannot move into it.', eNoBox: 'There is no box ahead. Check which way Bolt is facing.', eFull: 'Bolt already holds a box. Drop it first.', eNoSlot: 'There is no empty shelf ahead to drop the box on.', eHands: 'Bolt is not holding a box.', eSent: 'Bolt reached the pad, but some boxes are not delivered.', eCall: '{v} is written but never used. Call it with {v}();', eMiss: 'Zapped a tile with no meteor. Zap only when scan finds one.', eAssign: 'Use === to compare inside if. A single = stores a value in a variable.', eWord: 'scan never answers "{v}". It says "clear", "rock", "meteor" or "box".',
+      eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the machine to charge it.', eCharge: 'The machine needs {need} but got {got}.', eLong: 'The code repeats and never stops. Check that the loop condition can become false.',
       eName: '{v} is not a known word. Check the spelling and capital letters.', eCommand: 'Bolt has no command {v}. Check the spelling and capital letters.', eConst: 'This value cannot change because it was made with const.', eSyntax: 'This line cannot be read. Check for missing or extra brackets, signs or dots.', eEmpty: 'Bolt has no commands yet.',
       eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n', other2: 'This map is not the same as the first one. One piece of code must pass every map.\n'
     })
@@ -133,6 +223,8 @@
       else if (k === 'turn') tone(300, 0, .12, 'sine', .06, 420);
       else if (k === 'read') { tone(880, 0, .07, 'square', .025); tone(1175, .1, .1, 'square', .025); }
       else if (k === 'scan') tone(520, 0, .22, 'sine', .06, 1040);
+      else if (k === 'pick') tone(260, 0, .14, 'triangle', .1, 520);
+      else if (k === 'drop') { tone(420, 0, .1, 'triangle', .1, 210); tone(130, .08, .12, 'square', .04, 80); }
       else if (k === 'zap') { tone(1400, 0, .18, 'sawtooth', .05, 180); tone(120, .14, .22, 'square', .05, 50); }
       else if (k === 'ore') [0, 4, 7].forEach(function (s, i) { tone(660 * Math.pow(2, (s + n * 2) / 12), i * .05, .2, 'sine', .08); });
       else if (k === 'crash') { tone(150, 0, .28, 'sawtooth', .09, 45); tone(90, 0, .2, 'square', .05, 40); }
@@ -206,7 +298,10 @@
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul, now = 0;
     list.forEach(function (lv, i) {
-      if (now !== (lv.planet || 1)) { now = lv.planet || 1; if (tab === 'js') { var ph = el('h2', 'cs-pl p' + now); ph.append(el('i'), T('planet' + now)); panel.append(ph); } ul = el('ul', 'cs-levels'); panel.append(ul); }
+      if (now !== (lv.planet || 1)) { now = lv.planet || 1; ul = el('ul', 'cs-levels'); if (tab !== 'js') panel.append(ul); else { // กางเฉพาะดาวที่กำลังเล่น
+          var mine = C.planet(now), dt = el('details', 'disclosure cs-planet'), sm = el('summary'), ph = el('h2', 'cs-pl p' + now), got = el('span', 'n', mine.reduce(function (a, l) { return a + C.starCount(bits(save, l.id)); }, 0) + '/' + mine.length * 3);
+          dt.open = next < 0 ? now === (list[list.length - 1].planet || 1) : now === (list[next].planet || 1); ph.append(el('i'), T('planet' + now)); got.prepend(star(true)); sm.append(ph, got); dt.append(sm, ul); panel.append(dt);
+        } }
       var b = bits(save, lv.id), can = opened(save, list, i), li = el('li');
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
       x.dataset.id = lv.id; x.disabled = !can;
@@ -218,7 +313,7 @@
     var pl = el('ol', 'cs-path');
     PATH.forEach(function (ids, k) {
       var d = drill(ids, done), li = el('li', 'p' + (k + 1)), tx = el('div'), x = el('a', 'btn ghost'); x.href = d.href;
-      tx.append(el('b', null, T('topic' + (k + 1))), el('small', null, T('planet' + (k + 1)) + (k > 1 ? ' · ' + T('soon') : '')));
+      tx.append(el('b', null, T('topic' + (k + 1))), el('small', null, T('planet' + (k + 1))));
       x.append(T('drill'), el('span', null, d.n + '/' + d.all)); li.append(el('i'), tx, x); pl.append(li);
     });
     var mr = el('div', 'cs-more');
@@ -228,7 +323,7 @@
     });
     panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box);
-    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0); });
+    mount(base, function () { var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }; stage.base((lit ? C.planet(1) : list).map(ok), lit ? C.planet(2).filter(ok).length : 0, lit ? C.planet(3).filter(ok).length : 0, lit ? C.planet(4).filter(ok).length : 0, lit ? C.planet(5).filter(ok).length : 0); });
     document.title = T('name') + ' | Tanot';
   }
 
@@ -248,7 +343,7 @@
   }
   function goals(lv, b, res) {
     var n = lv.web ? 0 : C.maps(lv)[0].ore.length, used = lv.kind === 'html' ? ['wTags', 'wTagsUsed'] : ['gShort', 'gUsed'];
-    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' + (lv.planet || '') : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
+    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' + (lv.planet || '') : C.maps(lv)[0].slot ? 'gBox' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
       var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
     });
   }
@@ -268,7 +363,7 @@
     var keys = el('div', 'cs-keys'); keys.setAttribute('role', 'group'); keys.setAttribute('aria-label', T('keys')); keys.setAttribute('data-i18n-skip', '');
     var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);'); if (lv.keys) K = lv.keys;
     K.forEach(function (k) {
-      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : /^(if|else)/.test(k) ? /^else if|^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').replace(/;$|\w\s*=\s*$/, function (x) { return x === ';' ? '' : x[0]; }).trim()); b.type = 'button'; b.title = k.replace('|', '').replace(/\s+/g, ' ').trim();
+      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : /^(if|else|for|while) ?[({]/.test(k) || /^else/.test(k) ? /^else if|^\w+/.exec(k)[0] : k.replace('|', '').replace('robot.', '').replace(/;$|\w\s*=\s*$/, function (x) { return x === ';' ? '' : x[0]; }).trim()); b.type = 'button'; b.title = k.replace('|', '').replace(/\s+/g, ' ').trim();
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // ไม่แย่งโฟกัส แป้นพิมพ์มือถือจึงไม่เด้งปิด/เปิด
       b.addEventListener('click', function () { lv.keys && k.indexOf('|') >= 0 ? insertLine(k) : insert(k); });
       keys.append(b);
@@ -283,7 +378,7 @@
     bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
     screen(true); page.replaceChildren(top(no(lv) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
-    if (lv.web) { pending = null; S.web = W.stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
+    if (lv.web) { pending = null; S.web = W.stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet && lv.variants) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
     gutter(); refresh();
   }
   function picker(lv) { // ดูแผนที่อื่นของด่านก่อนเขียนได้ เพราะโค้ดเดียวต้องผ่านทุกแผนที่
@@ -330,6 +425,7 @@
     var eol = v.indexOf('\n', a), head = v.slice(0, eol < 0 ? v.length : eol), shut = v.lastIndexOf('}');
     if (css && shut > 0 && head.split('{').length === head.split('}').length) a = v.lastIndexOf('\n', shut); // อยู่นอกปีกกา → ท้ายกฎสุดท้าย
     var at = v.lastIndexOf('\n', a - 1) + 1, end = v.indexOf('\n', a); if (end < 0) end = v.length;
+    var nl = v.indexOf('\n', end + 1), under = v.slice(end + 1, nl < 0 ? v.length : nl); if (js && /\{\s*$/.test(v.slice(at, end)) && end < v.length && under && !under.trim()) { at = end + 1; end = at + under.length; } // หัวบล็อก + บรรทัดว่างรออยู่ = ใส่ในบล็อก
     var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (/[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += '  '; if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
     if (line.trim()) { ta.setRangeText('\n' + pad + pre + post, end, end, 'end'); at = end + 1; } else ta.setRangeText(pad + pre + post, at, end, 'end');
     var to = at + pad.length + pre.length, one = js ? pre.indexOf('(1)') : -1; ta.focus();
@@ -347,9 +443,9 @@
   function wait(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   async function show(m, r, token) { // เล่นภาพตาม steps · false = ถูกหยุดกลางทาง
     stage.map(m); tell(''); picked(m);
-    var ms = r.steps.length > 40 ? 90 : STEP_MS, ores = 0;
+    var long = r.end && r.end.why === 'long', n = long ? 30 : r.steps.length, ms = n > 40 ? 90 : n > 20 ? 220 : STEP_MS, ores = 0; // วนไม่จบ: เล่นให้เห็นพอเข้าใจ
     await wait(180);
-    for (var i = 0; i < r.steps.length; i++) {
+    for (var i = 0; i < n; i++) {
       if (S.busy !== token) return false;
       var s = r.steps[i]; mark(s.line, 'on'); stage.step(s, ms); if (s.op !== 'charge') sfx(s.op, i);
       tell(s.op === 'scan' ? '"' + s.v + '"' : ''); await wait(s.op === 'read' || s.op === 'scan' ? ms * 2 : s.op === 'crash' && !still.matches ? 800 : ms);
@@ -386,9 +482,9 @@
     }
     if (r.end) {
       k = r.end;
-      return [k.why === 'number' ? T('eNumber', { v: k.info }) : k.why === 'charge' ? T('eCharge', k.info) : T({ crash: 'eCrash', meteor: 'eMeteor', miss: 'eMiss', long: 'eLong', nobeacon: 'eBeacon', nocharger: 'eCharger' }[k.why]), k.line];
+      return [k.why === 'number' ? T('eNumber', { v: k.info }) : k.why === 'charge' ? T('eCharge', k.info) : T({ crash: 'eCrash', meteor: 'eMeteor', undef: 'eUndef', shelf: 'eShelf', nobox: 'eNoBox', full: 'eFull', noslot: 'eNoSlot', empty: 'eHands', miss: 'eMiss', long: 'eLong', nobeacon: 'eBeacon', nocharger: 'eCharger' }[k.why]), k.line];
     }
-    return [T(!r.home ? 'eShort' : 'eUncharged'), 0];
+    return [T(!r.home ? 'eShort' : m.slot && !r.sent ? 'eSent' : 'eUncharged'), 0];
   }
   function shut() { if (S && S.web) { S.web.close(); S.web = null; } }
   async function check() { // ด่าน HTML/CSS: ไม่มีอะไรต้องรัน แค่เทียบกับแบบแปลน
@@ -422,7 +518,7 @@
       await stage.win(); if (S !== mine || S.busy !== token) return;
       S.busy = null; refresh(); won(res); return;
     }
-    S.busy = null; var sl = C.slip(code), w = sl ? [T(sl.why === 'assign' ? 'eAssign' : 'eWord', sl), sl.line] : why(ms[at], rs[at]);
+    S.busy = null; var sl = C.slip(code), w = sl ? [T({ assign: 'eAssign', word: 'eWord', call: 'eCall' }[sl.why], sl), sl.line] : why(ms[at], rs[at]);
     stage.mood('sad'); sfx('sad'); S.fails++; S.at = w[1]; S.msg = w[0];
     if (at && !sl) S.msg = lv.planet ? T('other2') + S.msg : T('other', { v: ms[at].beacon.map(function (b) { return b[2]; }).join(', ') }) + S.msg;
     mark(w[1], 'bad'); refresh();
