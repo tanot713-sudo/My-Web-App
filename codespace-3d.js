@@ -11,6 +11,9 @@ const DAWN = { sky0: '#ffb38a', sky1: '#f47c7c', sky2: '#6d4598', ground: '#d968
 /* โหมดสว่างของเว็บ (data-theme="light"): EVE = เช้าหมอกม่วงอ่อน, DAY = กลางวันฟ้าใส — ไล่จากฐานดับไปติดครบแบบเดียวกัน */
 const EVE = { sky0: '#e3d3f2', sky1: '#cdc6f4', sky2: '#b7bdf0', ground: '#8f7fc4', ground2: '#7566ad', cliff: '#5e5096', rock: '#8272ba', rock2: '#a294d3', plant: '#a67fd0', cry: '#1fa3cf', planet: '#f0a08c', key: '#fff3ea', keyI: 1.7, amb: '#c9c4ff', ambI: 1.35, rim: '#ffb3d6', star: 0 };
 const DAY = { sky0: '#ffe9cf', sky1: '#cfe6ff', sky2: '#a5c9fb', ground: '#ef9a63', ground2: '#cf7348', cliff: '#a9563f', rock: '#d3764f', rock2: '#eb9a70', plant: '#35bd95', cry: '#00a2b5', planet: '#ffd9b8', key: '#fffaf0', keyI: 3.1, amb: '#e6efff', ambI: 1.5, rim: '#a9b6ff', star: 0 };
+/* ดาว 2 เรดาร์ (ในด่าน m.planet = 2): ดาวน้ำแข็งสีเขียวฟ้า พืชชมพู */
+const DAWN2 = { ...DAWN, sky0: '#a9ecd2', sky1: '#4aa3ad', sky2: '#2f3f86', ground: '#3d93a0', ground2: '#2c7386', cliff: '#25526f', rock: '#33788f', rock2: '#4f9fb0', plant: '#ff8fc0', cry: '#ffb52e', planet: '#ffc2a0', amb: '#9fe6e0', rim: '#c9a0ff' };
+const DAY2 = { ...DAY, sky0: '#e6fbef', sky1: '#bfeaf0', sky2: '#93c9ee', ground: '#6cc3bd', ground2: '#4ba2a5', cliff: '#3b7f8d', rock: '#4b9fa8', rock2: '#7ccbc8', plant: '#f58ab8', cry: '#f0a010', planet: '#ffc9ad', amb: '#e2fbf6', rim: '#b9b0ff' };
 const WHITE = '#fbfaff', NAVY = '#2b3060', ORANGE = '#ff9b2f', GOLD = '#ffd35c', CYAN = '#6ff4ff', RED = '#ff5d5d', LAMP_OFF = '#1a1b3a', LAMP_ON = '#ffb52e';
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], YAW = .5, HALF = Math.PI / 2;
 const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 - (1 - k) ** 3, pop: (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 };
@@ -53,7 +56,7 @@ export function create() {
     ground: mat(DAWN.ground, { roughness: .9 }), ground2: mat(DAWN.ground2, { roughness: .9, flatShading: true, side: T.DoubleSide }), cliff: mat(DAWN.cliff, { roughness: .9, flatShading: true, side: T.DoubleSide }),
     rock: mat(DAWN.rock, { flatShading: true }), rock2: mat(DAWN.rock2, { flatShading: true }), plant: mat(DAWN.plant, { emissive: DAWN.plant, emissiveIntensity: .3 }), cry: mat(DAWN.cry, { emissive: DAWN.cry, emissiveIntensity: .45, roughness: .2, flatShading: true }), planet: mat(DAWN.planet, { roughness: 1 }),
     tileA: mat('#ffe2ba', { roughness: .55 }), tileB: mat('#f7c48f', { roughness: .55 }), white: mat(WHITE, { roughness: .3 }), navy: mat(NAVY, { roughness: .45 }), orange: mat(ORANGE, { roughness: .4 }), visor: mat('#141833', { roughness: .08, metalness: .3 }),
-    eye: flat('#7ff6ff'), red: flat(RED), gold: mat(GOLD, { emissive: '#ffae00', emissiveIntensity: .8 }), ring: flat(GOLD), panel: mat('#2466d6', { roughness: .15, metalness: .5, emissive: '#1b4fc0' }), stripe: flat('#c9d8ff'), sun: flat('#fff3cf', { toneMapped: false })
+    met: mat('#4a3350', { roughness: .8, flatShading: true, emissive: '#ff5a2a', emissiveIntensity: .22 }), eye: flat('#7ff6ff'), red: flat(RED), gold: mat(GOLD, { emissive: '#ffae00', emissiveIntensity: .8 }), ring: flat(GOLD), panel: mat('#2466d6', { roughness: .15, metalness: .5, emissive: '#1b4fc0' }), stripe: flat('#c9d8ff'), sun: flat('#fff3cf', { toneMapped: false })
   };
   const mesh = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; p.add(o); return o; };
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -167,7 +170,7 @@ export function create() {
   const stars = (() => { const a = []; for (let i = 0; i < 420; i++) { const t = rnd() * 6.28, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u) * 60; a.push(q * Math.cos(t), u * 60, q * Math.sin(t)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, transparent: true })); })(); S.add(stars);
   const planet = new T.Group(); mesh(planet, new T.SphereGeometry(1, 40, 28), M.planet).receiveShadow = false; { const r = mesh(planet, new T.RingGeometry(1.35, 1.9, 64), flat('#ffd8ae', { side: T.DoubleSide, transparent: true, opacity: .55 })); r.rotation.set(1.95, .35, 0); } planet.children.forEach((o) => { o.castShadow = false; }); S.add(planet);
   const sun = new T.Group(); mesh(sun, new T.SphereGeometry(1, 32, 20), M.sun); glow(sun, '#ffd9a0', 7, 0, 0, 0, .8, true); S.add(sun);
-  const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, DAWN] : [EVE, DAY];
+  let hue = 1; const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, hue === 2 ? DAWN2 : DAWN] : [EVE, hue === 2 ? DAY2 : DAY];
   let [lo, hi] = tone(), lit = 1;
   const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(lo[n]).lerp(cb.set(hi[n]), t), num = (n, t) => lo[n] + (hi[n] - lo[n]) * t;
   new MutationObserver(() => { const was = lo; [lo, hi] = tone(); if (lo !== was) { paint(lit); if (view) kick(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -197,6 +200,7 @@ export function create() {
       cam = persp; cam.aspect = a; const tall = Math.tan(cam.fov / 2 * Math.PI / 180), d = Math.max(4.1 / tall, 6.5 / tall / a);
       cam.position.set(.6, 1.2 + d * .32, d * .95); cam.lookAt(0, 1.05, 0); cam.updateMatrixWorld(); cam.matrixWorld.extractBasis(ex, ey, ez);
       const H = tall * 70, W = H * a; hang(planet, W * (a < 1.7 ? .12 : .62), H * (a < 1.7 ? .68 : .56), 70, H * (a < 1.7 ? .12 : .17)); hang(sun, -W * .55, H * (base.day === 1 ? .3 : -.5), 75, H * .13); sun.visible = base.day === 1; planet.visible = true;
+      base.sats.forEach((g, i) => { hang(g, W * (-.72 + i * .235), H * (.5 + .16 * Math.sin(i * 2.1)), 60, H * .034); g.rotation.set(.5, .6 + i, .3); });
     }
     cam.updateProjectionMatrix();
   }
@@ -229,6 +233,7 @@ export function create() {
     const sh = new T.Shape(); [[.05, .22], [-.13, -.03], [-.01, -.03], [-.05, -.22], [.13, .05], [.01, .05]].forEach((v, i) => (i ? sh.lineTo(...v) : sh.moveTo(...v)));
     level.bolt = mesh(g, new T.ExtrudeGeometry(sh, { depth: .07, bevelSize: .015, bevelThickness: .015 }), M.gold, gx, .75, gz); level.bolt.rotation.y = YAW; level.halo = glow(g, '#ffc23d', 1.5, gx, .7, gz, .28);
     level.ore = m.ore.map((o) => crystal(g, px(o[0]), .2, pz(o[1])));
+    level.met = (m.met || []).map(([x, y]) => { const o = new T.Group(); o.position.set(px(x), .2, pz(y)); g.add(o); rock(o, 0, .3, 0, .36); rock(o, .2, .12, .2, .16); rock(o, -.24, .1, .12, .13); o.children.forEach((c) => { c.material = M.met; }); glow(o, '#ff7a3a', 1.5, 0, .3, 0, .4); return o; });
     level.sig = posts.map((c, i) => {
       const [, , d] = c, b = m.beacon[i], o = new T.Group(); o.position.set(px(b[0]) + d[0] * .74, 0, pz(b[1]) + d[1] * .74); g.add(o);
       mesh(o, new T.CylinderGeometry(.035, .05, .8, 10), M.navy, 0, .4, 0); const top = new T.Group(); top.position.y = 1.02; top.rotation.y = YAW; o.add(top); mesh(top, slab(.62, .54, .12, .05, .03), M.white, 0, -.27, 0);
@@ -238,10 +243,10 @@ export function create() {
   function map(m) {
     epoch++; tweens = []; if (base) base.g.visible = false;
     const same = level && JSON.stringify(level.m) === JSON.stringify(m); if (!same) build(m);
-    level.g.visible = true; level.done = false; level.ore.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.sig.forEach((s) => screen(s, '?'));
+    level.g.visible = true; level.done = false; level.met.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.ore.forEach((o) => { o.visible = true; o.scale.setScalar(1); }); level.sig.forEach((s) => screen(s, '?'));
     level.beam.material.opacity = .2; level.beam.scale.set(1, 1, 1); level.halo.material.opacity = .28; level.halo.scale.setScalar(1.5);
     pos = m.start.slice(0, 2); dir = m.start[2]; pose(); bolt.g.position.set(px(pos[0]), .2, pz(pos[1])); bolt.g.rotation.set(0, -dir * HALF, 0); bolt.g.scale.setScalar(1.12);
-    paint(1); view = canvas.dataset.view = 'level'; fit(); kick(); idle();
+    hue = m.planet || 1; [lo, hi] = tone(); paint(1); view = canvas.dataset.view = 'level'; fit(); kick(); idle();
   }
   function done() {
     if (level.done) return; level.done = true; burst(level.g, level.ring.position.x, .5, level.ring.position.z, M.gold, 12);
@@ -259,6 +264,14 @@ export function create() {
     } else if (s.op === 'read') {
       const o = level.sig[s.at]; screen(o, String(s.v));
       tween(ms * 2, (k) => { const q = Math.sin(k * Math.PI); o.top.scale.setScalar(1 + .3 * q); b.head.rotation.z = .3 * q; b.body.position.y = .04 * q; });
+    } else if (s.op === 'scan') {
+      const f = new T.Mesh(new T.CircleGeometry(.95, 20, -.42, .84), flat(s.v === 'clear' ? CYAN : s.v === 'meteor' ? RED : GOLD, { transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })), h = new T.Group();
+      f.rotation.x = -HALF; h.position.set(px(pos[0]), .32, pz(pos[1])); h.rotation.y = -dir * HALF; h.add(f); level.g.add(h);
+      tween(ms * 2, (k, t) => { f.material.opacity = .6 * Math.sin(t * Math.PI); f.scale.setScalar(.4 + .9 * k); b.head.rotation.z = -.16 * Math.sin(t * Math.PI); }).then(() => { h.removeFromParent(); f.geometry.dispose(); f.material.dispose(); });
+    } else if (s.op === 'zap') {
+      const l = mesh(level.g, new T.CylinderGeometry(.045, .045, 1, 10), M.red, px(pos[0]) + (s.x - pos[0]) * .55, .78, pz(pos[1]) + (s.y - pos[1]) * .55); l.rotation.set(0, -dir * HALF, HALF, 'YXZ'); const o = s.at < 0 ? null : level.met[s.at];
+      if (o) setTimeout(() => { if (e !== epoch) return; burst(level.g, o.position.x, .5, o.position.z, M.met, 16); tween(260, (k) => { o.scale.setScalar(1.001 - k); if (k === 1) o.visible = false; }, EASE.out); }, still.matches ? 0 : ms * .3);
+      tween(ms * .8, (k, t) => { l.scale.set(1.6 - 1.5 * t, 1, 1.6 - 1.5 * t); b.body.position.x = -.07 * Math.sin(t * Math.PI); }, EASE.line).then(() => { b.body.position.x = 0; l.removeFromParent(); l.geometry.dispose(); });
     } else if (s.op === 'charge') done();
     else if (s.op === 'crash') {
       const dx = s.x - pos[0], dz = s.y - pos[1], x = px(pos[0]), z = pz(pos[1]);
@@ -303,8 +316,15 @@ export function create() {
   }
   function light(i, k) { base.lamps[i].emissiveIntensity = k * 1.15; base.lamps[i].color.set(LAMP_OFF).lerp(cb.set(LAMP_ON), k); base.glows[i].forEach((s) => { s.material.opacity = s.userData.o * k; }); if (i === 1) M.panel.emissiveIntensity = .05 + .6 * k; }
   let shown = null; // ชุดไฟที่เห็นครั้งก่อน: กลับมาพร้อมดาวใหม่จะเห็นไฟติดต่อหน้า
-  function drawBase(passed) {
-    epoch++; tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true;
+  function sats(n) { // ดาว 2: ผ่านด่านละหนึ่ง = ดาวเทียมขึ้นฟ้าหนึ่งดวง ครบ 7 = จานเรดาร์ยิงลำแสง
+    if (!base.sats) {
+      base.sats = Array.from({ length: 7 }, () => { const g = new T.Group(); base.g.add(g); mesh(g, new T.BoxGeometry(.7, .7, .7), M.white); for (const k of [-1, 1]) mesh(g, new T.BoxGeometry(1.3, .06, .8), M.panel, k * 1.1, 0, 0); mesh(g, new T.SphereGeometry(.2, 12, 10), M.gold, 0, .55, 0); g.traverse((o) => { o.castShadow = o.receiveShadow = false; }); return g; });
+      const w = base.wave = new T.Mesh(new T.CylinderGeometry(1.5, .12, 6, 28, 1, true), flat(CYAN, { transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false, alphaMap: beamTex })); w.geometry.translate(0, 3.6, 0); w.position.set(4.2, 2.75, -1.8); w.rotation.set(.35, 0, .2); base.g.add(w);
+    }
+    base.sats.forEach((g, i) => { g.visible = i < n; }); base.wave.visible = n === 7; canvas.dataset.sats = n;
+  }
+  function drawBase(passed, up2) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();

@@ -27,22 +27,49 @@
     { id: 'p1-7', par: 9, boss: true, starter: 'let total = 0;\nrobot.move(3);\ntotal = total + robot.read();\n',
       solution: 'let total = 0;\nrobot.move(3);\ntotal = total + robot.read();\nrobot.turnRight();\nrobot.move(3);\ntotal = total + robot.read();\nrobot.turnLeft();\nrobot.move(3);\nrobot.charge(total);',
       variants: [[3, 4], [5, 4], [1, 5]],
-      build: function (v) { return { w: 9, h: 6, start: [1, 1, 0], goal: [7, 4], open: [[1, 1, 4, 1], [4, 1, 4, 4], [4, 4, 7, 4]], ore: [[2, 1], [4, 2], [6, 4]], beacon: [[4, 1, v[0]], [4, 4, v[1]]], need: v[0] + v[1] }; } }
+      build: function (v) { return { w: 9, h: 6, start: [1, 1, 0], goal: [7, 4], open: [[1, 1, 4, 1], [4, 1, 4, 4], [4, 4, 7, 4]], ore: [[2, 1], [4, 2], [6, 4]], beacon: [[4, 1, v[0]], [4, 4, v[1]]], need: v[0] + v[1] }; } },
+
+    /* ดาว 2 เรดาร์: เงื่อนไข · met = อุกกาบาตขวางทาง (ยิงทิ้งได้ด้วย zap) · keys = ปุ่มใส่โค้ด, | = ตำแหน่งเคอร์เซอร์ */
+    { id: 'p2-1', planet: 2, par: 3, starter: 'if (robot.scan() === "meteor") {\n  \n}\nrobot.move(4);\n', solution: 'if (robot.scan() === "meteor") {\n  robot.zap();\n}\nrobot.move(4);', variants: [1, 0],
+      keys: ['robot.zap();|', 'robot.move(1);|'],
+      build: function (v) { return { w: 7, h: 3, start: [1, 1, 0], goal: [5, 1], open: [[1, 1, 5, 1]], ore: [[3, 1]], beacon: [], met: v ? [[2, 1]] : [] }; } },
+    { id: 'p2-2', planet: 2, par: 4, starter: 'if (robot.scan() === "clear") {\n  robot.move(4);\n}\n', solution: 'if (robot.scan() === "clear") {\n  robot.move(4);\n} else {\n  robot.turnRight();\n  robot.move(3);\n}', variants: [1, 0],
+      keys: ['else {\n  |\n}', 'robot.turnRight();|', 'robot.move(1);|'],
+      build: function (v) { return { w: 7, h: 6, start: [1, 1, 0], goal: v ? [5, 1] : [1, 4], open: [v ? [1, 1, 5, 1] : [1, 1, 1, 4]], ore: [v ? [3, 1] : [1, 3]], beacon: [], met: [] }; } },
+    { id: 'p2-3', planet: 2, par: 5, starter: 'let t = robot.read();\nif (t > 50) {\n  \n} else {\n  \n}\nrobot.move(3);\n', solution: 'let t = robot.read();\nif (t > 50) {\n  robot.turnLeft();\n} else {\n  robot.turnRight();\n}\nrobot.move(3);', variants: [80, 20, 50],
+      keys: ['robot.turnLeft();|', 'robot.turnRight();|'],
+      build: function (t) { var up = t > 50; return { w: 5, h: 9, start: [2, 4, 0], goal: [2, up ? 1 : 7], open: [[2, 1, 2, 7]], ore: [[2, up ? 2 : 6]], beacon: [[2, 4, t]], met: [] }; } },
+    { id: 'p2-4', planet: 2, par: 6, starter: 'let n = robot.read();\nif (n === 1) {\n  robot.turnLeft();\n}\nrobot.move(3);\n', solution: 'let n = robot.read();\nif (n === 1) {\n  robot.turnLeft();\n} else if (n === 3) {\n  robot.turnRight();\n}\nrobot.move(3);', variants: [1, 3, 2],
+      keys: ['else if (n === |) {\n  \n}', 'robot.turnRight();|'],
+      build: function (n) { var g = [[2, 1], [5, 4], [2, 7]][n - 1]; return { w: 7, h: 9, start: [2, 4, 0], goal: g, open: [[2, 1, 2, 7], [2, 4, 5, 4]], ore: [[[2, 2], [4, 4], [2, 6]][n - 1]], beacon: [[2, 4, n]], met: [] }; } },
+    { id: 'p2-5', planet: 2, par: 5, starter: 'let e = robot.read();\nif (e > 5) {\n  robot.move(4);\n} else {\n  robot.turnRight();\n  robot.move(3);\n}\n', solution: 'let e = robot.read();\nif (e > 5 && robot.scan() === "clear") {\n  robot.move(4);\n} else {\n  robot.turnRight();\n  robot.move(3);\n}', variants: [[8, 1], [9, 0], [2, 1]],
+      keys: [' && ', 'robot.scan()', ' === ', '"clear"'],
+      build: function (v) { var far = v[0] > 5 && v[1]; return { w: 7, h: 6, start: [1, 1, 0], goal: far ? [5, 1] : [1, 4], open: [[1, 1, 1, 4]].concat(v[1] ? [[1, 1, 5, 1]] : []), ore: [far ? [4, 1] : [1, 3]], beacon: [[1, 1, v[0]]], met: [] }; } },
+    { id: 'p2-6', planet: 2, par: 7, starter: '', solution: 'if (robot.scan() === "meteor") {\n  robot.zap();\n}\nrobot.move(3);\nrobot.turnRight();\nif (robot.scan() === "meteor") {\n  robot.zap();\n}\nrobot.move(3);', variants: [[1, 0], [0, 1], [1, 1]],
+      keys: ['if (|) {\n  \n}', 'robot.scan()', ' === ', '"meteor"', 'robot.zap();|', 'robot.move(1);|', 'robot.turnRight();|'],
+      build: function (v) { return { w: 6, h: 6, start: [1, 1, 0], goal: [4, 4], open: [[1, 1, 4, 1], [4, 1, 4, 4]], ore: [[3, 1], [4, 3]], beacon: [], met: (v[0] ? [[2, 1]] : []).concat(v[1] ? [[4, 2]] : []) }; } },
+    { id: 'p2-7', planet: 2, par: 12, boss: true, starter: 'robot.move(3);\nlet a = robot.read();\nrobot.turnRight();\n',
+      solution: 'robot.move(3);\nlet a = robot.read();\nrobot.turnRight();\nif (robot.scan() === "meteor") {\n  robot.zap();\n}\nrobot.move(3);\nlet b = robot.read();\nrobot.turnLeft();\nrobot.move(3);\nif (a > b) {\n  robot.charge(a);\n} else {\n  robot.charge(b);\n}',
+      variants: [[7, 4, 1], [3, 9, 0], [5, 6, 1]],
+      keys: ['if (|) {\n  \n}', 'else {\n  |\n}', 'robot.scan()', ' === ', '"meteor"', 'robot.zap();|', 'robot.move(1);|', 'let b = robot.read();|', 'robot.turnLeft();|', 'robot.charge(a);|'],
+      build: function (v) { return { w: 9, h: 6, start: [1, 1, 0], goal: [7, 4], open: [[1, 1, 4, 1], [4, 1, 4, 4], [4, 4, 7, 4]], ore: [[2, 1], [4, 3], [6, 4]], beacon: [[4, 1, v[0]], [4, 4, v[1]]], met: v[2] ? [[4, 2]] : [], need: Math.max(v[0], v[1]) }; } }
   ];
   function level(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
-  function maps(lv) { return (lv.variants || [null]).map(function (v) { return lv.build(v); }); }
+  function maps(lv) { return (lv.variants || [null]).map(function (v) { var m = lv.build(v); if (lv.planet) m.planet = lv.planet; return m; }); }
+  function planet(n) { return LEVELS.filter(function (l) { return (l.planet || 1) === n; }); }
   function isOpen(m, x, y) { return m.open.some(function (o) { return x >= o[0] && x <= o[2] && y >= o[1] && y <= o[3]; }); }
 
   /* หุ่นบนแผนที่ m: ทุกคำสั่งเขียนลง steps (หน้าเว็บเอาไปเล่นภาพ) · ผิดพลาด = บันทึก end แล้วโยน error หยุดโค้ดผู้เรียน
      lineNo() = บรรทัดของโค้ดผู้เรียนที่กำลังเรียก (0 = ไม่รู้) */
   function makeRobot(m, lineNo) {
-    var x = m.start[0], y = m.start[1], dir = m.start[2], steps = [], left = m.ore.map(String), end = null;
+    var x = m.start[0], y = m.start[1], dir = m.start[2], steps = [], left = m.ore.map(String), met = (m.met || []).map(String), end = null;
     function add(s) {
       if (end) throw new Error('robot stopped');
       if (steps.length >= MAX_STEPS) stop('long');
       s.line = lineNo ? lineNo() : 0; steps.push(s); return s;
     }
     function stop(why, info) { end = { why: why, info: info, line: lineNo ? lineNo() : 0 }; throw new Error('robot stopped'); }
+    function front() { return [x + DIRS[dir][0], y + DIRS[dir][1]]; }
     function turn(k) { dir = (dir + k + 4) % 4; add({ op: 'turn', by: k }); }
     return {
       steps: steps,
@@ -58,6 +85,7 @@
           for (var i = 0; i < n; i++) {
             var nx = x + DIRS[dir][0], ny = y + DIRS[dir][1];
             if (!isOpen(m, nx, ny)) { add({ op: 'crash', x: nx, y: ny }); stop('crash'); }
+            if (met.indexOf(nx + ',' + ny) >= 0) { add({ op: 'crash', x: nx, y: ny }); stop('meteor'); }
             x = nx; y = ny;
             var s = add({ op: 'go', x: x, y: y }), k = left.indexOf(x + ',' + y);
             if (k >= 0) { left.splice(k, 1); s.ore = m.ore.map(String).indexOf(x + ',' + y); }
@@ -72,6 +100,16 @@
           }
           stop('nobeacon');
         },
+        scan: function () { // มองช่องข้างหน้า: "clear" ว่าง · "rock" หิน เดินไม่ได้ · "meteor" อุกกาบาต ยิงได้
+          if (end) throw new Error('robot stopped');
+          var f = front(), v = !isOpen(m, f[0], f[1]) ? 'rock' : met.indexOf(String(f)) >= 0 ? 'meteor' : 'clear';
+          add({ op: 'scan', x: f[0], y: f[1], v: v }); return v;
+        },
+        zap: function () {
+          if (end) throw new Error('robot stopped');
+          var f = front(), k = met.indexOf(String(f)); add({ op: 'zap', x: f[0], y: f[1], at: k < 0 ? -1 : (m.met || []).map(String).indexOf(String(f)) });
+          if (k < 0) stop('miss'); met.splice(k, 1);
+        },
         charge: function (n) {
           if (end) throw new Error('robot stopped');
           if (m.need === undefined || x !== m.goal[0] || y !== m.goal[1]) stop('nocharger');
@@ -82,11 +120,20 @@
     };
   }
 
-  /* จำนวนคำสั่ง = ท่อนที่คั่นด้วย ; หรือขึ้นบรรทัดใหม่ (ไม่นับคอมเมนต์/ข้อความ/ปีกกาเดี่ยว)
+  /* จำนวนคำสั่ง = ท่อนที่คั่นด้วย ; ปีกกา หรือขึ้นบรรทัดใหม่ (ไม่นับคอมเมนต์/ข้อความ/else เดี่ยว) if (...) = 1
      shortcut: for (;;) นับเป็น 3 — แก้ก่อนทำดาว 3 ที่สอนลูป */
   function countCommands(code) {
     return String(code).replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, function (s) { return s[0] === '/' ? '' : '0'; })
-      .split(/[;\n]/).filter(function (s) { return s.replace(/[{}\s]/g, ''); }).length;
+      .split(/[;\n{}]/).filter(function (s) { return s.trim() && s.trim() !== 'else'; }).length;
+  }
+  /* จุดพลาดที่ JavaScript ไม่ฟ้อง: = ใน if · เทียบ scan() กับคำที่ไม่มี → {why, line, v} | null (ใช้เมื่อรันแล้วไม่ผ่านเท่านั้น) */
+  function slip(code) {
+    var bare = String(code).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, function (s) { return s.replace(/[^\n]/g, ' '); }), lines = bare.split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      var k = /\bif\s*\((.*)/.exec(lines[i]); if (k && /[^=!<>]=(?![=>])/.test(k[1].split('{')[0].replace(/"[^"]*"|'[^']*'/g, '""'))) return { why: 'assign', line: i + 1 };
+      var w = /scan\(\)\s*[=!]==?\s*(["'])(.*?)\1/.exec(lines[i]); if (w && ['clear', 'rock', 'meteor'].indexOf(w[2]) < 0) return { why: 'word', line: i + 1, v: w[2] };
+    }
+    return null;
   }
   function passed(m, r) { return !r.end && !r.error && r.home && (m.need === undefined || r.charged); }
 
@@ -103,6 +150,6 @@
   }
   function starCount(bits) { return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1); }
 
-  return { LEVELS: LEVELS, DIRS: DIRS, PASS: PASS, ORE: ORE, SHORT: SHORT, level: level, maps: maps, isOpen: isOpen, makeRobot: makeRobot,
+  return { LEVELS: LEVELS, DIRS: DIRS, PASS: PASS, ORE: ORE, SHORT: SHORT, level: level, planet: planet, slip: slip, maps: maps, isOpen: isOpen, makeRobot: makeRobot,
     countCommands: countCommands, judge: judge, starCount: starCount };
 });
