@@ -6,9 +6,9 @@
   'use strict';
   var I = window.OME_I18N, SHOW = 4;
   I.add('apps', {
-    th: { title: 'เลือกแอป | Tanot', h1: 'เลือกแอป', crumb: 'งาน', cont: 'ทำต่อ', unsaved: 'ยังไม่บันทึก',
+    th: { title: 'เลือกแอป | Tanot', h1: 'เลือกแอป', cont: 'ทำต่อ', unsaved: 'ยังไม่บันทึก',
       slides: 'สไลด์', extract: 'ดึงข้อความ', check: 'ตรวจคำ', compare: 'เทียบข้อมูล', speech: 'แปลงเสียง', cad3: 'CAD', estimate: 'คิดราคา', repairs: 'งานซ่อม', electrical: 'ไฟฟ้า', reports: 'รายงาน' },
-    en: { title: 'Apps | Tanot', h1: 'Apps', crumb: 'Work', cont: 'Continue', unsaved: 'Not saved',
+    en: { title: 'Apps | Tanot', h1: 'Apps', cont: 'Continue', unsaved: 'Not saved',
       slides: 'Slides', extract: 'OCR', check: 'Check', compare: 'Compare', speech: 'Speech', cad3: 'CAD', estimate: 'Estimate', repairs: 'Repairs', electrical: 'Electrical', reports: 'Reports' }
   });
   // prefix ของ craft-app.js → หน้า, ไอคอน, ชื่อ (PDF ยังไม่เก็บไฟล์ล่าสุด)
