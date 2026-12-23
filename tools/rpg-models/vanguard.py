@@ -759,22 +759,24 @@ def under(P):
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
-    S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.14, 0.18), grain=B.mf(0.13, 0.04), grain_scale=B.mf(1500, 260), dirt=0.25, gloss=0.4)
-    S.material("face", (tone, B.mf(0.46, 0.56), 0.0), tint=True, sss=B.mf(0.14, 0.18), grain=B.mf(0.11, 0.02), grain_scale=B.mf(1500, 260), dirt=0.12, gloss=0.4)
+    S.material("skin", (tone, B.mf(0.46, 0.56), 0.0), sss=B.mf(0.14, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=0.25, gloss=0.4)
+    S.material("face", (tone, B.mf(0.5, 0.56), 0.0), tint=True, sss=B.mf(0.14, 0.18), grain=B.mf(0.17, 0.02), grain_scale=B.mf(1700, 260), dirt=0.12, gloss=0.4)
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=0.12)
-    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.48, 0.45), 0.0), gloss=B.mf(0.34, 0.5))
+    S.material("strand", (B.mf("#15120f", "#1f1b1a"), B.mf(0.38, 0.45), 0.0), gloss=B.mf(0.36, 0.5))
     if B.SEX == "m":  # สีผมต่างกันนิดๆ ทีละเส้น จึงเห็นเป็นเส้น ไม่เป็นแผ่นดำ
-        nt = S.MATS["strand"].node_tree
-        geo, ramp = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeValToRGB")
-        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = S.rgb("#0c0a09"), S.rgb("#37312b")
-        nt.links.new(geo.outputs["Random Per Island"], ramp.inputs[0])
-        nt.links.new(ramp.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
-    S.material("brow", (B.mf("#1b120d", "#21150f"), B.mf(0.5, 0.8), 0.0), grain=B.mf(0.1, 0.5), grain_scale=700, gloss=B.mf(0.35, 0.2))
-    S.material("hair", ("#14100e", B.mf(0.5, 0.75), 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=B.mf(0.4, 0.2))
+        S.material("brow_hair", ("#1b120d", 0.55, 0.0), gloss=0.24)
+        for name, dark, light in (("strand", "#0c0a09", "#37312b"), ("brow_hair", "#0d0a08", "#3a2d24")):
+            nt = S.MATS[name].node_tree
+            geo, ramp = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeValToRGB")
+            ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = S.rgb(dark), S.rgb(light)
+            nt.links.new(geo.outputs["Random Per Island"], ramp.inputs[0])
+            nt.links.new(ramp.outputs[0], nt.nodes["Principled BSDF"].inputs["Base Color"])
+    S.material("brow", (B.mf("#1b120d", "#21150f"), B.mf(0.62, 0.8), 0.0), grain=B.mf(0.1, 0.5), grain_scale=700, gloss=B.mf(0.18, 0.2))
+    S.material("hair", (B.mf("#060505", "#14100e"), B.mf(0.95, 0.75), 0.0), grain=0.1, grain_scale=300, dirt=0.15, gloss=B.mf(0.02, 0.2))
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
     S.material("check", ("#d8c39a", 0.85, 0.0), ("#8e2a22", 0.85, 0.0), sheen=0.1, grain=0.3, grain_scale=260, dirt=0.5)
     S.material("wrap", ("#9b4a30", 0.85, 0.0), sheen=0.12, grain=0.3, grain_scale=260, dirt=0.55)
-    S.material("band", (B.mf("#a02c24", "#98262a"), 0.88, 0.0), (B.mf("#d08048", "#c4703f"), 0.85, 0.0), sheen=0.1, grain=0.45, grain_scale=420, dirt=0.35)
+    S.material("band", ("#98262a", 0.88, 0.0), ("#c4703f", 0.85, 0.0), sheen=0.1, grain=0.45, grain_scale=B.mf(900, 420), dirt=0.35, tint=B.SEX == "m")
     S.material("twine", ("#4a2d1c", 0.9, 0.0), grain=0.4, grain_scale=300, dirt=0.5)
     S.material("hide", ("#4a2b1b", 0.5, 0.0), ("#e0c48c", 0.8, 0.0), grain=0.35, grain_scale=90, dirt=0.7)
     S.material("strap", ("#261610", 0.5, 0.0), ("#c9a874", 0.8, 0.0), grain=0.35, grain_scale=110, dirt=0.55)
@@ -828,12 +830,22 @@ def build(coarse, only):
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
     add("lips", B.lips_patch, *high((-0.044, -0.125, 1.572), (0.044, -0.05, 1.622)), 0.0004 * f, "face", "head", paint=B.face_paint, smooth=1)
-    strands("face_hair", H.face_hair, "brow")
+    strands("face_hair", H.face_hair, B.mf("brow_hair", "brow"))
 
     wear("hair")
     add("hair", B.hair, *high((-0.12, -0.13, 1.54), (0.12, 0.2, 1.9)), 0.0012 * f, "hair", "head", smooth=1, ratio=0.4)
     strands("strands", H.strands)
-    add("headband", B.headband, *high((-0.12, -0.13, 1.52), (0.12, 0.24, 1.78)), 0.0009 * f, "band", headband_weights, mask=B.headband_mask, smooth=1)
+    add(
+        "headband",
+        B.headband,
+        *high((-0.12, -0.13, 1.52), (0.12, 0.24, 1.78)),
+        B.mf(0.0006, 0.0009) * f,
+        "band",
+        headband_weights,
+        mask=B.headband_mask,
+        smooth=B.mf(0, 1),
+        paint=B.mf(B.headband_paint, None),
+    )
     add("knot_cord", B.knot_cord, *high((-0.045, 0.0, 1.75), (0.045, 0.11, 1.85)), 0.0008 * f, B.mf("twine", "band"), "head", smooth=1)
 
     wear("cloth")

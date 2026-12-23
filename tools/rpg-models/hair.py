@@ -53,6 +53,8 @@ def swept(rnd, n, goal, m=26):
     x, y, z = (np.sin(phi) * B.mf(0.091, 0.088) * k)[i, r], ys[i, r], zs[i, 0]
     z = np.where((y > B.mf(0.042, 0.046)) & (y < B.mf(0.062, 0.066)), z + (0.02 - z) * rnd.uniform(0, 1, n), z)  # หลังหูไรผมเกือบตั้ง โคนผมกระจายตามสูง
     z = z + np.abs(rnd.normal(0, 0.0035, n))
+    if B.SEX == "m":  # ด้านหน้าและขมับโคนผมซ่อนใต้ผ้าคาด ส่วนใต้ผ้าคาดเป็นหน้าที่ของ temple()
+        z = np.where(y < 0.036, np.maximum(z, B.band_mid(y) - 0.009), z)
     c = np.array((0, 0.02, 0.04))
     a, b = np.stack((x, y, z), -1) - c, np.array(goal) - c
     a, b = a / np.linalg.norm(a, axis=1, keepdims=True), b / np.linalg.norm(b)
@@ -65,25 +67,34 @@ def swept(rnd, n, goal, m=26):
     lock = np.floor((phi + 0.12 * np.sin(phi * 9)) * 11)
     shift = np.array([rnd.uniform(-1, 1) for _ in range(200)])[(lock.astype(int) + 100) % 200]
     puff = np.array([rnd.uniform(0, 1) for _ in range(200)])[(lock.astype(int) + 100) % 200]
-    mid = (lock + 0.5) / 11 - phi
+    mid = mid_lock = (lock + 0.5) / 11 - phi
+    under = np.zeros(n, bool)
+    if B.SEX == "m":  # ครึ่งหนึ่งเป็นผมชั้นล่างเรียบแนบ ปิดช่องระหว่างช่อ
+        under = rnd.random(n) < 0.5
+        mid, mid_lock = np.where(under, 0, mid), np.where(under, 1, mid_lock)
     u = np.linspace(0, 1, m)[None]
-    d = d + side[:, None] * ((0.05 * shift[:, None] + 0.4 * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, 0.008))[..., None]
-    lift = 0.0004 + (0.0016 + B.mf(0.009, 0.0075) * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
+    d = d + side[:, None] * ((0.05 * shift[:, None] + B.mf(0.22, 0.4) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, 0.008))[..., None]
+    lift = 0.0004 + (0.0016 + B.mf(0.009, 0.0075) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.4) * rnd.uniform(B.mf(0.82, 0.25), 1, (n, 1))
+    if B.SEX == "m":  # ช่อผมนูนมน กลางช่อสูงกว่าขอบ
+        lift = lift + 0.0042 * np.clip(1 - (2 * 11 * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
+    lift = lift * np.where(under, 0.45, 1)[:, None]
     return over_ear(on_cap(d, lift * clear_band(on_cap(d, 0 * lift))))
 
 
 def over_ear(q):
     """ผมที่ผ่านใบหูอ้อมขึ้นเหนือหู"""
-    yc, zc, size = B.mf((0.0275, -0.006, 0.0335), (0.0275, -0.0135, 0.0345))
+    yc, zc, size = B.mf((0.0225, -0.0065, 0.0335), (0.0275, -0.0135, 0.0345))
     t = np.clip(1 - ((q[..., 1] - yc) / 0.0235) ** 2, 0, None)
     top = np.where((t > 0) & (np.abs(q[..., 0]) > 0.055), zc + size * np.sqrt(t), -1)
     q[..., 2] = np.maximum(q[..., 2], top)
     return q
 
 
-def clear_band(q):
+def clear_band(q, low=0.35):
     """0.05 ใต้ผ้าคาด → 1 นอกผ้าคาด: ผมไม่โผล่ทะลุผ้า"""
     h = np.abs(q[..., 2] - B.band_mid(q[..., 1]))
+    if B.SEX == "m":  # เหนือผ้าผมพองขึ้นทันที ใต้ผ้าแนบกว่า
+        return np.where(q[..., 2] > B.band_mid(q[..., 1]), 0.05 + 0.95 * smooth(0.0105, 0.019, h), 0.05 + low * smooth(0.0135, 0.035, h))
     return 0.05 + 0.95 * smooth(0.015, 0.032, h)
 
 
@@ -151,35 +162,98 @@ def braid(rnd, per, side, m=16):
     return q
 
 
+def on_side(fn, y, z):
+    """x ของผิว fn (แกนโลก) ที่ตำแหน่ง y, z มองจากด้านข้าง"""
+    lo, hi, h = np.full_like(y, 0.03), np.full_like(y, 0.12), B.HEAD
+    for _ in range(16):
+        x = (lo + hi) / 2
+        out = fn((np.float32(x + h.x), np.float32(y + h.y), np.float32(z + h.z))) > 0
+        lo, hi = np.where(out, lo, x), np.where(out, x, hi)
+    return hi
+
+
+def cap_at(P):
+    return B.hair_cap([p - c for p, c in zip(P, B.HEAD)])
+
+
+def nape_at(a, z, off):
+    """จุดนอกสุดของผม/คอชายที่ความสูง z มุม a จากข้างหลัง ลอยจากผิว off"""
+    r = np.linspace(0.03, 0.14, 221)
+    q = np.float32(r * math.sin(a)), np.float32(0.02 + r * math.cos(a)), np.full(221, z, np.float32)
+    P = [c + h for c, h in zip(q, B.HEAD)]
+    solid = np.minimum(np.minimum(B.skull(P), B.skin(P)), B.hair_cap(q)) < 0
+    k = r[np.nonzero(solid)[0].max()] + off
+    return k * math.sin(a), 0.02 + k * math.cos(a), z
+
+
+def temple(rnd, n=8500, m=26, locks=22, ahead=0.0024):
+    """ผมขมับชาย: ขึ้นจากไรผม เสยเป็นช่อโค้งไปข้างหลังเหนือใบหู แล้วลอดใต้ผ้าคาด (ฝั่ง +x)"""
+    line = np.array(((-0.0495, 0.068), (-0.0465, 0.058), (-0.0435, 0.049), (-0.0378, 0.036), (-0.031, 0.022), (-0.0245, 0.009), (-0.0155, -0.006)))
+    k = np.linspace(0, 1, len(line))
+    s = np.sort(rnd.uniform(0, 1, n))
+    wavy = s * locks + 0.18 * np.sin(s * 47)
+    lock = np.clip(np.floor(wavy), 0, locks - 1)
+    v = np.clip((wavy - lock - 0.5) * 2, -1, 1)
+    under = rnd.uniform(0, 1, n) < 0.5  # ชั้นล่างเรียบแนบ ปิดช่องระหว่างช่อ
+    v = np.where(under, 0, v)
+    puff, bend = rnd.uniform(0.45, 1, locks)[lock.astype(int)], rnd.uniform(-1, 1, locks)[lock.astype(int)]
+    t = np.linspace(0, 1, m)[None]
+    pull = np.clip(s[:, None] - v[:, None] / locks * 0.24 * np.sin(np.pi * np.clip(t * 1.15, 0, 1)), 0, 1)  # เส้นในช่อรวบเข้าหากลางช่อ
+    y0, z0 = np.interp(pull, k, line[:, 0]), np.interp(pull, k, line[:, 1])
+    y0 = y0 + np.abs(rnd.normal(0, 0.0035, (n, 1))) - ahead + 0.0028 * bend[:, None] * (1 - under[:, None])
+    y3 = y0 + 0.074 + 0.005 * bend[:, None]
+    z3 = B.band_mid(y3) - 0.006
+    y1, z1, y2, z2 = y0 + 0.026, z0 - 0.007 + 0.0025 * bend[:, None], y0 + 0.056, z0 + 0.22 * (z3 - z0)
+    q = 1 - t
+    y = q**3 * y0 + 3 * q**2 * t * y1 + 3 * q * t**2 * y2 + t**3 * y3
+    z = q**3 * z0 + 3 * q**2 * t * z1 + 3 * q * t**2 * z2 + t**3 * z3
+    ear = np.clip(1 - ((y - 0.0225) / 0.0205) ** 2, 0, None)
+    z = np.maximum(z, np.where(ear > 0, -0.0065 + 0.0345 * np.sqrt(ear) + 0.004 * (1 - s[:, None]), -1))
+    for _ in range(5):
+        z[:, 1:-1] = (z[:, :-2] + 2 * z[:, 1:-1] + z[:, 2:]) / 4
+    z = np.minimum(z, B.band_mid(y) - 0.004)
+    skin, cap = on_side(B.skull, y, z), on_side(cap_at, y, z)
+    lift = (0.0008 + 0.0072 * puff[:, None] * (1 - v[:, None] ** 2)) * np.sin(np.pi * np.clip(t * 0.98 + 0.02, 0, 1)) ** 0.8 * rnd.uniform(0.2, 1, (n, 1)) ** 0.5
+    lift = np.where(under[:, None], 0.25 * lift, lift)
+    x = skin + np.maximum(cap - skin, 0) * smooth(0.02, 0.5, t) + 0.0003 + lift * clear_band(np.stack((skin, y, z), -1), 0.95)
+    return np.stack((x, y, z), -1)
+
+
+def sideburn(rnd, n=900, m=12):
+    """จอน: ลิ่มแหลมหน้าใบหู โคนกว้างปลายสอบ (ฝั่ง +x)"""
+    a = rnd.uniform(-1, 1, n)
+    y0, z0 = -0.0125 + 0.0112 * a, 0.005 - 0.0065 * a + rnd.uniform(-0.012, 0.004, n)
+    y1, z1 = -0.0075 + 0.0038 * a + rnd.normal(0, 0.0009, n), -0.0295 + 0.016 * np.abs(a) ** 1.2 + rnd.uniform(0, 0.008, n)
+    t = np.linspace(0, 1, m)[None]
+    y = y0[:, None] + (y1 - y0)[:, None] * t**1.25
+    z = z0[:, None] + (z1 - z0)[:, None] * t
+    x = on_side(B.skull, y, z) + 0.0002 + 0.0019 * np.sin(np.pi * np.clip(t, 0, 1)) * (1 - 0.6 * a[:, None] ** 2) * rnd.uniform(0.2, 1, (n, 1))
+    return np.stack((x, y, z), -1)
+
+
 def strands():
     """ทุกเส้นของทรงผม → รายการ (แนวเส้น, รัศมีโคน)"""
     rnd = np.random.default_rng(7)
     _, _, _, level = B.knot()
-    cap = swept(rnd, 9000, tuple(B.knot_world(np.array((0.0, 0.0, level - 0.004)))))
+    cap = swept(rnd, B.mf(13000, 9000), tuple(B.knot_world(np.array((0.0, 0.0, level - 0.004)))))
     out = [(cap, RADIUS), (flyaway(rnd, cap, 0.02, 0.006), 0.0002), (bun(rnd, 3200), RADIUS)]
     if B.SEX == "m":
         for s, wide, low, n in ((1, 0.86, 0.034, 170), (-1, 0.96, 0.024, 180), (1, 0.8, 0.046, 12), (-1, 0.88, 0.04, 12)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
-            pts = [B.on_head(s * a * wide, z, off) for a, z, off in ((0.34, 0.099, 0.0), (0.48, 0.106, 0.012), (0.62, 0.098, 0.0195), (0.73, 0.076, 0.0205), (0.79, 0.05, 0.0165), (0.81, low, 0.011))]
-            out.append((bundle(rnd, pts, n, 0.0042 if n > 20 else 0.0014, m=22, tip=0.12), 0.0003))
+            pts = [
+                B.on_head(s * a * wide, z, off)
+                for a, z, off in ((0.3, 0.07, 0.003), (0.35, 0.0815, 0.0095), (0.46, 0.0885, 0.0165), (0.59, 0.0855, 0.0205), (0.7, 0.072, 0.0205), (0.765, 0.05, 0.0155), (0.785, low - 0.004, 0.01))
+            ]
+            out.append((bundle(rnd, pts, n, 0.006 if n > 20 else 0.0016, m=26, tip=0.08), 0.0003))
         for s in (1, -1):  # จอนและลูกผมขมับ
-            for y, low in ((-0.006, -0.026), (0.0, -0.017)):
-                pts = [(s * 0.0775, y - 0.01, 0.016), (s * 0.0815, y - 0.006, 0.002), (s * 0.08, y, low)]
-                out.append((bundle(rnd, pts, 150, 0.0062, tip=0.12), 0.00028))
-            for z0 in np.linspace(-0.009, 0.05, 30):  # ผมขมับเสยโค้งจากไรผมไปข้างหลัง อ้อมเหนือใบหู
-                y0 = float(np.interp(z0, (-0.008, 0.008, 0.031, 0.048, 0.06), (-0.0075, -0.0135, -0.034, -0.046, -0.06)))
-                x0 = float(np.interp(y0, (-0.06, -0.046, -0.034, -0.0135), (0.054, 0.063, 0.069, 0.0745)))
-                over = 0.031 + 0.26 * (z0 + 0.008)
-                pts = [
-                    (s * x0, y0 + 0.001, z0),
-                    (s * (x0 + 0.004 + 0.1 * max(z0, 0)), y0 + 0.009, z0 + 0.35 * max(over - z0, 0)),
-                    (s * (0.0815 + 0.16 * max(z0, 0)), y0 + 0.021, 0.4 * z0 + 0.6 * over),
-                ]
-                pts += [(s * (0.0855 + 0.11 * max(z0, 0)), max(y0 + 0.045, 0.02), over), (s * 0.087, 0.06, over + 0.002)]
-                out.append((bundle(rnd, pts, 150, 0.0034, m=24, tip=0.8), 0.00026))
-        for a in np.linspace(-0.95, 0.95, 27):  # ปลายผมสั้นที่ท้ายทอย
-            x, y = math.sin(a) * B.mf(0.073, 0.071), 0.02 + math.cos(a) * B.mf(0.074, 0.07)
-            low = -0.05 - 0.006 * math.cos(a) + rnd.uniform(-0.007, 0.004)
-            out.append((bundle(rnd, [(x, y, -0.018), (x * 1.0, y, -0.034), (x * 1.02, y + 0.004, low)], 50, 0.0055, m=10, tip=0.1), 0.0003))
+            for q, r in ((temple(rnd), 0.00027), (temple(rnd, 900, ahead=0.005), 0.00013), (sideburn(rnd), 0.00022)):
+                out.append((q * np.array((s, 1, 1)), r))
+        for a in np.linspace(-1.45, 1.45, 130):  # ปลายผมสั้นไล่ตามไรผมเฉียงจากหลังหูลงท้ายทอย ชี้ลงและไปข้างหลัง
+            z = -0.03
+            for _ in range(12):
+                z = 0.5 * z + 0.5 * float(B.hairline(nape_at(a, z, 0)[1]))
+            r, long = rnd.uniform(-1, 1, 2), rnd.uniform(0.005, 0.0165)
+            tip = np.array(nape_at(a, z - long, 0.0036 + 0.0014 * r[0])) + np.array((0.0025 * r[1], 0.0065, 0))
+            out.append((bundle(rnd, [nape_at(a, z + 0.018, 0.0008), nape_at(a, z + 0.004, 0.0028), tuple(tip)], 36, 0.0032, m=10, tip=0.05), 0.0002))
         return out
     for s in (1, -1):
         out.append((braid(rnd, 110, s), 0.0003))
@@ -210,19 +284,19 @@ def face_hair():
 
 def brow_hair(rnd):
     """ขนคิ้ว: หัวคิ้วตั้งขึ้น แล้วค่อยๆ เอนไปทางหางคิ้ว ขนบนล่างลู่เข้าหากัน"""
-    n, m = B.mf(620, 460), 6
+    n, m = B.mf(1700, 460), B.mf(8, 6)
     pts, rad = B.S.curve(*B.brow_line())
     pts, k = np.array(pts), np.linspace(0, 1, len(pts))
     s, v = rnd.uniform(0, 0.97, n), rnd.uniform(-1, 1, n)
     x, z, r = (np.interp(s, k, c) for c in (pts[:, 0], pts[:, 2], rad))
     dx, dz = (np.interp(s, k, np.gradient(c)) for c in (pts[:, 0], pts[:, 2]))
-    turn = np.arctan2(dz, dx) + 0.8 * np.clip(1 - s * 4, 0, 1) + 0.2 * (1 - s) - 0.32 * v + rnd.normal(0, 0.04, n)
+    turn = np.arctan2(dz, dx) + 0.8 * np.clip(1 - s * 4, 0, 1) + 0.2 * (1 - s) - 0.32 * v + rnd.normal(0, B.mf(0.022, 0.04), n)
     t = np.linspace(0, 1, m)[None]
-    long = (0.0064 * (1 - 0.35 * s) * rnd.uniform(0.75, 1.1, n))[:, None] * (t - 0.45)  # กลางเส้นอยู่ที่จุดสุ่ม ปลายจึงไม่ล้นรูปคิ้ว
-    z = z + v * r * 0.8
+    long = (B.mf(0.0086, 0.0064) * (1 - 0.35 * s) * rnd.uniform(0.75, 1.1, n))[:, None] * (t - 0.45)  # กลางเส้นอยู่ที่จุดสุ่ม ปลายจึงไม่ล้นรูปคิ้ว
+    z = z + v * r * B.mf(0.7, 0.8)
     q = on_brow(x[:, None] + long * np.cos(turn)[:, None], z[:, None] + long * np.sin(turn)[:, None])
-    q[..., 1] -= 0.0004 + 0.0007 * np.sin(np.pi * t)
-    return q, 0.00021
+    q[..., 1] -= B.mf(0.0005, 0.0004) + B.mf(0.0006, 0.0007) * np.sin(np.pi * t)
+    return q, B.mf(0.00013, 0.00021)
 
 
 def lashes(rnd):
