@@ -27,7 +27,7 @@ test('หน้าเลือกแอป: ภาษาอังกฤษ', asy
   await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
   await page.goto('/apps.html');
   await expect(page.locator('h1')).toHaveText('Apps');
-  await expect(page.locator('.app-tiles')).toContainText('Spreadsheets');
+  await expect(page.locator('.app-tiles')).toContainText('Sheets');
   await expect(page).toHaveTitle('Apps | Tanot');
 });
 

@@ -6,8 +6,8 @@
   'use strict';
   var I = window.OME_I18N, SHOW = 4;
   I.add('apps', {
-    th: { title: 'เลือกแอป | Tanot', h1: 'เลือกแอป', crumb: 'งาน', word: 'Word', pdf: 'PDF', cad: 'เขียนแบบ 2 มิติ', excel: 'ตาราง', cont: 'ทำต่อ', unsaved: 'ยังไม่บันทึก' },
-    en: { title: 'Apps | Tanot', h1: 'Apps', crumb: 'Work', word: 'Word', pdf: 'PDF', cad: '2D drafting', excel: 'Spreadsheets', cont: 'Continue', unsaved: 'Not saved' }
+    th: { title: 'เลือกแอป | Tanot', h1: 'เลือกแอป', crumb: 'งาน', word: 'Word', pdf: 'PDF', cad: 'เขียนแบบ', excel: 'ตาราง', cont: 'ทำต่อ', unsaved: 'ยังไม่บันทึก' },
+    en: { title: 'Apps | Tanot', h1: 'Apps', crumb: 'Work', word: 'Word', pdf: 'PDF', cad: 'Drafting', excel: 'Sheets', cont: 'Continue', unsaved: 'Not saved' }
   });
   // prefix ของ craft-app.js → หน้า, ไอคอน, ชื่อ (PDF ยังไม่เก็บไฟล์ล่าสุด)
   var APPS = {

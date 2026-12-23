@@ -18,15 +18,16 @@
 <script src="shell.js" defer></script>
 <script src="apps.js" defer></script>
 <style>
-.app-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ome-card-gap)}
-[data-layout="hub"] .app-tiles .tile{align-items:center;text-align:center;gap:var(--ome-sp-3);padding:var(--ome-sp-5) var(--ome-sp-3)}
-.app-tiles img{width:min(112px,70%);height:auto;aspect-ratio:1}
+/* เรียงแบบหน้าจอ iPhone: ไอคอน 60px แถวละ 4 ไม่มีกล่อง */
+.app-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,112px));gap:var(--ome-sp-3) var(--ome-sp-2)}
+[data-layout="hub"] .app-tiles .tile{align-items:center;text-align:center;gap:var(--ome-sp-2);padding:var(--ome-sp-2) 0;background:transparent;border-color:transparent;box-shadow:none}
+[data-layout="hub"] .app-tiles .tile:hover{background:var(--ome-surface-2)}
+.app-tiles img{width:60px;height:60px}
 .app-tiles .tile-text{flex:none}
 .app-cont{margin-top:var(--ome-group-gap)}
 .app-cont[hidden]{display:none}
 .app-cont .list-row img{flex:none;width:36px;height:36px}
 .app-cont .unsaved{color:var(--ome-warn-ink)}
-@media (max-width:760px){.app-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body data-layout="hub">
@@ -34,10 +35,10 @@
   <nav class="crumb"><a href="area.html?a=work" data-i18n="apps.crumb">งาน</a></nav>
   <header class="page-head"><h1 data-i18n="apps.h1">เลือกแอป</h1></header>
   <div class="app-tiles">
-    <a class="tile" href="word-pro.html"><img src="docs/app-icons/verbo.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Verbo</span><span class="tile-desc" data-i18n="apps.word">Word</span></span></a>
-    <a class="tile" href="pdf-pro.html"><img src="docs/app-icons/pagino.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Pagino</span><span class="tile-desc" data-i18n="apps.pdf">PDF</span></span></a>
-    <a class="tile" href="cad-pro.html"><img src="docs/app-icons/plano.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Plano</span><span class="tile-desc" data-i18n="apps.cad">เขียนแบบ 2 มิติ</span></span></a>
-    <a class="tile" href="excel-pro.html"><img src="docs/app-icons/excel.svg" width="112" height="112" alt=""><span class="tile-text"><span class="tile-title">Excel</span><span class="tile-desc" data-i18n="apps.excel">ตาราง</span></span></a>
+    <a class="tile" href="word-pro.html"><img src="docs/app-icons/verbo.svg" width="60" height="60" alt=""><span class="tile-text"><span class="tile-title">Verbo</span><span class="tile-desc" data-i18n="apps.word">Word</span></span></a>
+    <a class="tile" href="pdf-pro.html"><img src="docs/app-icons/pagino.svg" width="60" height="60" alt=""><span class="tile-text"><span class="tile-title">Pagino</span><span class="tile-desc" data-i18n="apps.pdf">PDF</span></span></a>
+    <a class="tile" href="cad-pro.html"><img src="docs/app-icons/plano.svg" width="60" height="60" alt=""><span class="tile-text"><span class="tile-title">Plano</span><span class="tile-desc" data-i18n="apps.cad">เขียนแบบ</span></span></a>
+    <a class="tile" href="excel-pro.html"><img src="docs/app-icons/excel.svg" width="60" height="60" alt=""><span class="tile-text"><span class="tile-title">Excel</span><span class="tile-desc" data-i18n="apps.excel">ตาราง</span></span></a>
   </div>
   <section class="group app-cont" id="cont" aria-labelledby="contH" hidden>
     <div class="group-head"><h2 id="contH" data-i18n="apps.cont">ทำต่อ</h2></div>
