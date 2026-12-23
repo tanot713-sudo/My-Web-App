@@ -432,6 +432,40 @@ test('TypeScript: บอกจุดผิดพร้อมบรรทัด �
   await run(page, 'function load(kg: number) {\n  while (true) {}\n  return kg;\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await run(page, T3); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
 });
 
+/* ── ชุด React (codespace-react.js): React ตัวจริงบน DOM จำลอง ── */
+const K = require('../codespace-react.js'), reactDone = (n) => Object.fromEntries(K.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('React: ข้อความครบสองภาษา · เฉลยผ่านทั้งสองชุด · โค้ดตั้งต้นไม่ผ่าน · บอกถูกว่าผิดตรงไหน', () => {
+  const vm = require('vm'), fs = require('fs'), path = require('path'), g = /** @type {any} */ ({ console: { error() {}, log() {} }, setTimeout, clearTimeout, performance }); g.self = g; const c = vm.createContext(g), open = require('../codespace-react-dom.js').make(g);
+  for (const f of ['react', 'react-dom']) vm.runInContext(fs.readFileSync(path.join(__dirname, '../vendor/react/' + f + '.production.min.js'), 'utf8'), c); g.ts = require('../vendor/typescript/typescript.min.js');
+  const why = (id, code) => { const l = K.level(id), r = K.judge(g, open, l, code); return r.runs.map((x) => (K.compare(l, x, code) || {}).why); };
+  expect(Object.keys(K.TEXT.en)).toEqual(Object.keys(K.TEXT.th));
+  for (const l of K.LEVELS) { for (const k of ['', 'b', 'h1', 'h2']) for (const t of ['th', 'en']) expect(K.TEXT[t][l.id + k], t + l.id + k).toBeTruthy(); expect(why(l.id, l.solution), l.id).toEqual([undefined, undefined]); expect(why(l.id, l.starter)[0], l.id).toBeTruthy(); }
+  const s = (id, a, b) => why(id, K.level(id).solution.replace(a, b))[0];
+  expect([s('x7', '() => ', ''), s('x5', ' key={ship}', ''), s('x2', '{fuel}', 'fuel'), s('x7', 'setN(n + 1)', 'n'), s('x9', 'setName(e', 'String(e'), s('x1', '</h1>', ''), s('x3', '<Lamp />', '<Lmp />'), s('x5', '.map', '.mapp'), s('x8', "'react'", "'vue'"), s('x1', 'h1>Homeward</h1', 'p>Homeward</p'), s('x1', 'return <h1>Homeward</h1>', 'return'), s('x1', '<h1>Homeward</h1>', '{ a: 1 }')])
+    .toEqual(['xloop', 'xkey', 'xtext', 'xdead', 'xmute', 'xclose', 'xname', 'xcall', 'xmod', 'xtag', 'xblank', 'xobj']);
+  expect(why('x2', K.level('x2').solution.replace('{fuel}', '80'))).toEqual([undefined, 'xtext']);
+});
+
+test('React เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · จอที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 'x1', reactDone(9)), win = page.locator('.cs-win .st.on'), code = page.locator('#cs-code');
+  for (const l of K.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
+    for (const b of await page.locator('.cs-keys .chip').all()) { if (l.id === 'x10' && /map/.test(await b.textContent())) await page.evaluate(() => { const c = document.getElementById('cs-code'), at = c.value.indexOf('<ul>\n') + 13; c.setSelectionRange(at, at); }); for (let k = l.id === 'x3' ? 3 : 1; k; k--) await b.click(); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
+  }
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .mn')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('React'); expect(errors).toEqual([]);
+});
+
+test('React: จอเป้าหมายกดได้จริง · จอของเราไม่พาลิงก์/รูปออกมา · วนไม่จบแล้วเล่นต่อได้', async ({ page }) => {
+  test.setTimeout(90000); await open(page, 'x9', reactDone(9)); const rx = page.locator('.rx'), msg = page.locator('#cs-msg');
+  await rx.locator('input').fill('Mia', { timeout: 30000 }); await expect(rx.locator('p')).toHaveText('Hello Mia'); await expect(rx.locator('input')).toBeFocused();
+  await run(page, "export default function App() {\n  return <div><a href=\"https://evil.test\">go</a><img src=\"https://evil.test/a.png\" /><iframe src=\"/\" /></div>;\n}"); await expect(msg).toContainText('<input>', { timeout: 30000 }); await expect(rx.locator('a, img, iframe')).toHaveCount(0); await expect(rx.locator('span')).toHaveCount(3);
+  await page.evaluate(() => { location.hash = 'x7'; }); await rx.locator('button').click({ timeout: 30000 }); await expect(rx.locator('button')).toHaveText('Boost 1');
+  await run(page, 'export default function App() {\n  while (true) {}\n}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 30000 }); await rx.locator('button').click(); await expect(rx.locator('button')).toHaveText('Boost 0', { timeout: 30000 });
+  await run(page, K.level('x7').solution); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 30000 });
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;

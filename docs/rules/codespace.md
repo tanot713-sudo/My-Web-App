@@ -77,6 +77,11 @@
 - ตัวตรวจจริงจาก `vendor/typescript` (5.9.3 ย่อด้วย esbuild ~3.6 MB, ส่งจริง ~1 MB, ไม่อยู่ใน `PRECACHE`) ใน Worker ที่ใช้ซ้ำ · `lib.d.ts` = lib.es5 + es2015.core ตัดคอมเมนต์ + `console` · โค้ดรันจริงเฉพาะของที่มีค่าคาดหวัง
 - ข้อความ error แปลจากรหัสของ TypeScript ใน `explain` · ที่ฐาน: ด่านละหนึ่งกล่อง (`pile`)
 
+## ชุด React "แผงควบคุมยาน" (`codespace-react.js`, `codespace-react-dom.js`, `codespace-react-worker.js`, แท็บ `#react`, 2026-12-23)
+- 10 ด่าน `x1`–`x10`: JSX → `{ }` → component → props → `.map()` + key → `&&` → `onClick` → `useState` → `onChange` → รวม · React + ReactDOM ตัวจริงจาก `vendor/react` แปลง JSX ด้วย `vendor/typescript`
+- **โค้ดผู้เล่นรันใน Worker บน DOM จำลองเท่านั้น** หน้าเว็บได้แค่ผังจอ แล้ววาดเองด้วยแท็กใน `SAFE` ไม่พาแอตทริบิวต์มา ห้ามเปลี่ยนไปใส่ HTML ตรงๆ หรือรันในหน้า · จอทั้ง "เป้าหมาย" และ "ของเรา" กดได้จริง (ส่งการกดไปที่ Worker)
+- ตรวจ = วาดเฉลยกับของผู้เล่น ลองทำ `acts` ทีละขั้น แล้วเทียบผังจอ · รอบที่สองใช้ `vary`/`acts[1]` (ดาวที่ 2) · ที่ฐาน: ด่านละหนึ่งจอ (`wall`)
+
 ## ชุด Rust "ห้องเครื่อง" (`codespace-rust.js`, แท็บ `#rs`, 2026-12-23)
 - 10 ด่าน `r1`–`r10`: println! → mut → fn → if → for → clone → & → match → Option → struct · ส่งไป Rust Playground (ต้องมีเน็ต, จำผลของโค้ดเดิม) · `build` ต่อ `main` ท้ายโค้ดผู้เล่น พิมพ์คำตอบทุกแถวด้วยหัว `@@` ในคำขอเดียว
 - แปล error จากรหัส `E0xxx` ใน `explain` · เทสต์ใช้ผลจาก `rustc` จริงที่บันทึกไว้ใน `tests/codespace-rust-runs.json` — แก้ด่านแล้วต้องสร้างใหม่ด้วย `node tests/codespace-rust-record.js` (ต้องมี `rustc`)
