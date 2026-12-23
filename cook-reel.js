@@ -46,7 +46,13 @@
       { v: 'ty2', s: 5.8, th: ['ใส่สมุนไพร', 'ตะไคร้ ข่า ใบมะกรูด หอมแดง พริก ต้มให้กลิ่นออก'], en: ['Add the herbs', 'Lemongrass, galangal, lime leaf, shallot, chili'] },
       { v: 'ty3', s: 5.6, th: ['น้ำพริกเผา น้ำปลา', 'คนให้ละลาย แล้วชิม'], en: ['Chili paste, fish sauce', 'Stir until dissolved, then taste'] },
       { v: 'ty4', s: 6.2, th: ['เห็ดก่อน กุ้งทีหลัง', 'กุ้งแค่ 30 วินาที–1 นาที นานไปเหนียว'], en: ['Mushrooms, then shrimp', 'Shrimp 30 s–1 min, longer turns rubbery'] },
-      { v: 'ty5', s: 5.6, th: ['ปิดไฟแล้วบีบมะนาว', 'บีบตอนเดือดจะขมและหายหอม โรยผักชี'], en: ['Heat off, then lime', 'Boiling makes it bitter, finish with cilantro'] }]
+      { v: 'ty5', s: 5.6, th: ['ปิดไฟแล้วบีบมะนาว', 'บีบตอนเดือดจะขมและหายหอม โรยผักชี'], en: ['Heat off, then lime', 'Boiling makes it bitter, finish with cilantro'] }],
+    'thai-recipes::1': [
+      { v: 'pt1', s: 5.8, th: ['เคี่ยวซอส', 'น้ำตาลปีบ มะขามเปียก น้ำปลา'], en: ['Simmer the sauce', 'Palm sugar, tamarind, fish sauce'] },
+      { v: 'pt2', s: 6.4, th: ['กุ้ง เต้าหู้ แล้วไข่', 'ผัดสุกแล้วดันไปข้าง ตอกไข่ คนให้กระจาย'], en: ['Shrimp, tofu, egg', 'Push aside, crack the egg, scramble'] },
+      { v: 'pt3', s: 5.8, th: ['ใส่เส้น ราดซอส', 'ไฟแรง ผัดเร็ว ให้เส้นซึมซอสแต่ไม่แฉะ'], en: ['Noodles and sauce', 'High heat, quick toss, not soggy'] },
+      { v: 'pt4', s: 5.4, th: ['ถั่วงอก กุยช่าย', 'ผัดเร็วๆ ให้ผักยังกรอบ'], en: ['Sprouts and chives', 'Toss fast so they stay crisp'] },
+      { v: 'pt5', s: 5.6, th: ['ปิดไฟ จัดจาน', 'โรยถั่วลิสง เสิร์ฟกับมะนาวและถั่วงอกสด'], en: ['Heat off, plate', 'Peanuts on top, lime and fresh sprouts aside'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
