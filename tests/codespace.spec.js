@@ -392,6 +392,15 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
   await go('j8', s('j8')); await go('j3', 'static int twice(int n) {\n  return n == 4 ? 8 : 0;\n}'); await expect(page.locator('.cs-win .st')).toHaveCount(3, { timeout: 15000 }); await expect(page.locator('.cs-win .st.on')).toHaveCount(2);
 });
 
+test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
+  await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-tabs')).toBeHidden(); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
+  await pick.click(); await expect(rows).toHaveCount(9); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
+  await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
+  await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
+});
+
 test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
   await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
   await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();
@@ -580,10 +589,12 @@ test('หน้าแรก: ครบทุกแทร็กของบทเ
   const { TRACKS } = require('../coding.js'), all = TRACKS.reduce((n, t) => n + t.exercises.length, 0);
   await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
   const errors = await open(page); const n = page.locator('.cs-path a span, .cs-sub div span');
-  await expect(n).toHaveCount(11);
-  const sums = (await n.allTextContents()).map((t) => t.split('/').map(Number));
+  const sums = [], hrefs = []; for (const [tab, k] of [['js', 8], ['web', 2], ['py', 1], ['rs', 1], ['java', 0], ['js', 8]]) { // แบบฝึกอยู่ในแท็บของภาษานั้น (โปรเจกต์อยู่ทั้ง JavaScript และ HTML + CSS)
+    await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator(`.cs-tabs [data-set="${tab}"]`)).toHaveAttribute('aria-pressed', 'true'); await expect(n).toHaveCount(k);
+    for (const x of await page.locator('.cs-path a, a.cs-sub').all()) { const h = await x.getAttribute('href'); if (!hrefs.includes(h)) { hrefs.push(h); sums.push((await x.locator('span').first().textContent()).split('/').map(Number)); } }
+  }
   expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
-  const ids = TRACKS.map((t) => t.id); for (const h of await page.locator('.cs-path a, a.cs-sub').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) expect(ids).toContain(h.split('#')[1]);
+  const ids = TRACKS.map((t) => t.id); for (const h of hrefs) expect(ids).toContain(h.split('#')[1]);
   await page.locator('.cs-path a').first().click();
   await expect(page).toHaveURL(/coding\.html#js-variables$/); await expect(page.locator('#itemMenuLabel')).toContainText('2.');
   await page.fill('#codeTextarea', 'console.log("x")'); await page.click('#runBtn'); await expect(page.locator('#boltFace')).toHaveAttribute('src', /bolt-sad/); await expect(page.locator('#playBtn')).toBeHidden();
@@ -674,9 +685,9 @@ test('ภารกิจเว็บ: ปุ่มใส่โค้ดลงถ
   await page.click('#cs-lang'); await expect(page.locator('#cs-run')).toHaveText('Check'); await expect(code).toHaveValue(/span 2/);
   const sky = () => part(page, 'html').evaluate((h) => h.style.getPropertyValue('--sp-off') + h.style.colorScheme), was = await sky();
   await page.evaluate(() => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'light' ? 'dark' : 'light'; }); await expect.poll(sky).not.toBe(was);
-  await page.locator('.cw-bolt').click(); await page.clock.runFor(61000); await expect(page.locator('.cw-bolt')).toHaveClass(/angry/);
-  await page.press('#cs-code', 'End'); await expect(page.locator('.cw-bolt')).toHaveClass(/calm/);
-  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cw-bolt')).toHaveClass(/sad/);
+  await expect(page.locator('img[src*="bolt-"]:visible')).toHaveCount(1); await page.locator('#cs-face').click(); await page.clock.runFor(61000); await expect(page.locator('#cs-face')).toHaveClass(/angry/);
+  await page.press('#cs-code', 'End'); await expect(page.locator('#cs-face')).toHaveClass(/calm/);
+  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('#cs-face')).toHaveClass(/sad/);
   for (let i = 0; i < 3; i++) await page.click('#cs-hint');
   await page.locator('dialog[open] .btn.primary').click(); await expect(code).toHaveValue(W.level('h1-7').solution);
   await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cs-win .st.on')).toHaveCount(1);
