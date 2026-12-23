@@ -401,8 +401,16 @@ export function create() {
     });
     base.fleet.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.fleet = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); carry(false);
+  function gate(n) { // ชุด Git: ประตูเวลาหลังฐาน ด่านละหนึ่งดวง ครบ 10 = ประตูเปิด
+    if (!base.arch) {
+      const q = base.arch = new T.Group(); q.position.set(-.3, .1, -3); base.g.add(q); mesh(q, new T.TorusGeometry(2.9, .2, 18, 64, Math.PI), M.white, 0, 0, 0);
+      base.bulbs = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (1 - (i + .5) / 10); return mesh(q, new T.SphereGeometry(.15, 20, 14), M.navy, Math.cos(a) * 2.9, Math.sin(a) * 2.9, .16); });
+      base.warp = new T.Mesh(new T.CircleGeometry(2.72, 48, 0, Math.PI), flat(CYAN, { transparent: true, opacity: .4, side: T.DoubleSide, depthWrite: false })); q.add(base.warp);
+    }
+    base.arch.visible = n > 0; base.warp.visible = n >= 10; base.bulbs.forEach((l, i) => { l.material = i < n ? M.gold : M.navy; }); canvas.dataset.gate = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();

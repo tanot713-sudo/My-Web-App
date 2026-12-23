@@ -1,5 +1,5 @@
-/* codespace-screen.js — จอในยานของด่านที่ตอบด้วยข้อมูล (SQL, Node.js): แท็บหน้าต่างๆ + ผลล่าสุด + Bolt · กฎ: docs/rules/codespace.md
-   CodeSpaceScreen(ฉาก, {pages: [ชื่อแท็บ], label?(ชื่อ) → ข้อความบนแท็บ, page(ชื่อ) → {cols, rows, marks?} | {text}, check(โค้ด) → ผลแบบ W.stage + show, out/outKey/noneKey: ข้อความ, gift: SVG ตอนจบชุด, ready?}) */
+/* codespace-screen.js — จอในยานของด่านที่ตอบด้วยข้อมูล (SQL, Node.js, Git): แท็บหน้าต่างๆ + ผลล่าสุด + Bolt · กฎ: docs/rules/codespace.md
+   CodeSpaceScreen(ฉาก, {pages: [ชื่อแท็บ], label?(ชื่อ) → ข้อความบนแท็บ, page(ชื่อ) → {cols, rows, marks?} | {text} | {node}, check(โค้ด) → ผลแบบ W.stage + show, out/outKey/noneKey: ข้อความ, gift: SVG ตอนจบชุด, ready?}) */
 (function (root) {
   'use strict';
   var ROOM = '<svg class="cw-sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H800V600H0Z" class="f-tile-lo"/><path d="M0 0H800V470H0Z" class="f-ground-lo"/><g class="f-ground"><path d="M0 0H86V470H0ZM714 0H800V470H714Z"/><path d="M0 442H800V470H0Z"/></g>' +
@@ -18,6 +18,7 @@
     function draw(fresh) { // แท็บ = แต่ละหน้า + ผลล่าสุด
       tabs.replaceChildren.apply(tabs, kit.pages.concat(res ? ['='] : []).map(function (n) { var b = el('button', n === '=' ? 'out' : '', n === '=' ? T(kit.outKey) : name(n)); b.type = 'button'; b.setAttribute('aria-pressed', String(n === now)); b.addEventListener('click', function () { now = n; draw(); }); return b; }));
       var d = now === '=' ? res : kit.page(now); view.setAttribute('aria-label', now === '=' ? T(kit.outKey) : name(now)); view.scrollTop = 0;
+      if (d.node) { view.replaceChildren(d.node); return; }
       if (d.text != null) { view.replaceChildren(el('pre', '', d.text)); return; }
       var t = el('table'), h = el('tr'), th = el('thead'), tb = el('tbody');
       d.cols.forEach(function (c) { var x = el('th', null, c); x.scope = 'col'; h.append(x); }); th.append(h);
