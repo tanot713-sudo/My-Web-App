@@ -195,6 +195,38 @@ test('Python โหลดไม่ได้: บอกเหตุและล�
   await pyodide(page); await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 25000 });
 });
 
+/* ── ชุด SQL (codespace-sql.js): SQLite จริงใน worker ── */
+const Q = require('../codespace-sql.js'), sqlDone = (n) => Object.fromEntries(Q.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('SQL: ข้อความครบสองภาษา · ตัวเทียบผลบอกถูกว่าผิดตรงไหน · นับคำหลักไม่รวมคอมเมนต์/ข้อความ', () => {
+  for (const l of Q.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(Q.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+  expect(Object.keys(Q.TEXT.en)).toEqual(Object.keys(Q.TEXT.th));
+  const w = { cols: ['name', 'job'], rows: [['a', 'x'], ['b', 'y']] }, why = (cols, rows, o) => (Q.diff(w, { cols, rows }, o) || {}).why;
+  expect(why(['name', 'job'], [['b', 'y'], ['a', 'x']])).toBeUndefined(); expect(why(['name', 'job'], [['b', 'y'], ['a', 'x']], true)).toBe('qorder'); expect(why(['job', 'name'], [['x', 'a'], ['y', 'b']])).toBe('qswap');
+  expect(why(['name'], [['a']])).toBe('qcols'); expect(why(['name', 'id'], [['a', 1], ['b', 2]])).toBe('qcol'); expect(why(['name', 'job'], [['a', 'x']])).toBe('qfew'); expect(why([], [])).toBe('qnone');
+  expect(Q.count("SELECT 'from' -- where\nFROM crew ORDER  BY id")).toBe(3);
+});
+
+test('SQL เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · จบคดีเจอแมว · รอยเท้าที่ฐาน', async ({ page }) => {
+  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  for (const l of Q.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
+    await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); await page.click('#cs-next');
+  await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('SQL'); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('SQL: ปุ่มประกอบคำสั่งขึ้นบรรทัดให้ · ดูหน้าสมุดได้ · บอกจุดผิด · คำตอบตายตัวไม่ได้ดาวที่ 2 · วนไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(60000); await open(page, 'q6', sqlDone(9)); const code = page.locator('#cs-code'), msg = page.locator('#cs-msg'), view = page.locator('.sq-view');
+  await code.fill("SELECT crew_id FROM doors\nWHERE room = 'power'\nORDER BY hour"); for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(code).toHaveValue(Q.level('q6').solution);
+  await page.evaluate(() => { location.hash = 'q9'; }); await page.locator('.sq-tabs button', { hasText: 'crew' }).click(); await expect(view.locator('tbody tr')).toHaveCount(7);
+  for (const [src, at, has] of [['SELECT * FROM crews', 1, 'crews'], ['SELECT name\nFROM crew\nWHERE job = engineer', 3, 'engineer'], ["SELECT name FROM crew WHERE job = 'x", 1, 'คำพูด'], ['SELECT id FROM doors JOIN crew ON crew.id = crew_id', 1, 'crew.id']]) { await run(page, src); await expect(msg).toContainText('บรรทัด ' + at, { timeout: 15000 }); await expect(msg).toContainText(has); }
+  await page.evaluate(() => { location.hash = 'q7'; }); await run(page, 'WITH RECURSIVE a(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM a) SELECT COUNT(*) FROM a'); await expect(msg).toContainText('นานเกินไป', { timeout: 15000 });
+  await run(page, 'SELECT 5'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
 test('ดาว 2–5 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {
   const errors = await open3d(page, 'p2-1', upTo(10)); await page.emulateMedia({ reducedMotion: 'no-preference' });
   const sky = () => page.evaluate(() => /** @type {any} */ (window).CodeSpaceStage.parts.S.background.image.getContext('2d').getImageData(0, 200, 1, 1).data.join()), ice = await sky();
