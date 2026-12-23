@@ -3,6 +3,7 @@
 ใช้:  blender -b E:/rpg-build/models/vanguard_m.blend -P tools/rpg-models/render_sprites.py -- --kind knight --out <โฟลเดอร์>
       … --pack grid            ตารางเฟรมเท่ากัน โครง .json เดียวกับ render-sprites.mjs (himavanta-sprite-1)
       … --pack trim            ตัดขอบว่างแล้วจัดชิด โหลดด้วย scene.load.atlas ของ Phaser ได้ตรงๆ (ชื่อเฟรมชุดเดียวกัน) — ค่าเริ่มต้น
+      … --layer axe --frame 320 --span 3.75   ชั้นอาวุธใช้กรอบกว้างขึ้นที่สเกลเดิม (85.33 px/ม.) ปลายอาวุธยาวจึงไม่ล้นขอบ วางทับตัวที่จุด origin ของแต่ละชีท
       … --stills               ภาพนิ่งใกล้ หน้า/ข้าง/หลัง/เฉียง แทนชีท
 
 ไฟล์ .blend ต้องมีกระดูกที่มี custom property "himavanta_anims" = [[ท่า, จำนวนเฟรม, ก้าว], …] และแอ็กชันชื่อเดียวกับท่า

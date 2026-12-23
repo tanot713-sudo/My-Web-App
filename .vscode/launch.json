@@ -27,7 +27,7 @@
       "type": "node-terminal",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind '${input:arm}' --wear '${input:body},${input:arm}' --layer '${input:arm}' --out '${input:sprites}'"
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind '${input:arm}' --wear '${input:body},${input:arm}' --layer '${input:arm}' --frame 320 --span 3.75 --out '${input:sprites}'"
     },
     {
       "name": "check_fit.py (Blender) — ตรวจของสวมทะลุ/จม",

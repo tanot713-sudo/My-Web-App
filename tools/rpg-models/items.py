@@ -331,7 +331,7 @@ def quiver_arrows(parts):
 def quiver_strap(P):
     """สายสะพายพาดไหล่ขวาลงสะโพกซ้าย"""
     r = (-P[0] - 0.118) * 0.862 - (P[2] - 1.5) * 0.507
-    return smax(shell(vest_base(P), 0.0125, 0.0225), np.maximum(np.abs(r) - 0.0145, np.maximum(1.085 - P[2], P[2] - 1.53)), 0.004)
+    return smax(shell(vest_base(P), 0.0125, 0.0275), np.maximum(np.abs(r) - 0.0145, np.maximum(1.085 - P[2], P[2] - 1.53)), 0.004)
 
 
 # ---------- body_ar: เกราะแผ่นเหล็ก ----------
@@ -953,7 +953,7 @@ def tail_weights(P):
 # ชุด → {ชิ้นใน: (ฟังก์ชันระยะ, ระยะเผื่อจากขอบชุด)} · จุดที่ลึกกว่าระยะเผื่อเข้ากลุ่ม "under:<ชุด>" แล้ว render_sprites.py ซ่อนเมื่อสวมชุดนั้น
 UNDER = {
     "cloth": {"leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
-    "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (padded_region, 0.03)},
+    "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0)},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
     "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006)},
     "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0)},
 }

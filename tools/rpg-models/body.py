@@ -578,7 +578,7 @@ GUARD = {
     "fl": (0.15, -0.17, 0.095), "fr": (-0.19, 0.15, 0.095), "pl": (0, 0, 8), "pr": (0, 0, -34),
     "cape": (3, 3, 4), "front": (-3, 2), "plume": 0,
     "aim": (0, -1, 0), "pull": -BRACE, "hold": 0, "draw": 0, "arrow": 0,  # ธนู: ทิศยิง ระยะสาย มือซ้ายจับคันตั้ง มือขวาอยู่ที่สาย มีลูกศร
-    "cant": (-8, 10, 0), "drop": 0,  # ธนูตอนไม่ได้ยิง: เอียงในมือให้พ้นหัวกับขา, หลุดมือไปวางข้างตัว
+    "cant": (-8, 10, 0), "drop": 0,  # ธนูตอนไม่ได้ยิง: เอียงในมือให้พ้นหัวกับขา (แกนสุดท้าย = หมุนรอบคัน), หลุดมือไปวางข้างตัว
 }  # fmt: skip
 
 
@@ -607,7 +607,11 @@ DROP_AT, DROP_ALONG = Vector((0.8, -0.12, 0.035)), Vector((-0.12, 1, 0))
 
 def bend_bow(po, p):
     side_axis = ARM.u * math.cos(BOW_TURN) - ARM.w * math.sin(BOW_TURN)
-    tilt = Matrix.Rotation(math.radians(p["cant"][1] * (1 - p["hold"])), 3, "Y") @ Matrix.Rotation(math.radians(p["cant"][0] * (1 - p["hold"])), 3, "X")
+    tilt = (
+        Matrix.Rotation(math.radians(p["cant"][1] * (1 - p["hold"])), 3, "Y")
+        @ Matrix.Rotation(math.radians(p["cant"][0] * (1 - p["hold"])), 3, "X")
+        @ Matrix.Rotation(math.radians(p["cant"][2] * (1 - p["hold"])), 3, "Z")
+    )
     po.G["bow"] = tilt @ po.parent("bow")
     po.move["bow"] = Vector()  # คีย์ทุกท่า ไม่งั้นค่าจากท่าอื่นค้าง
     if p["drop"]:
@@ -707,7 +711,8 @@ def pose_walk(t):
     p.update(
         off=(0.012 * s, 0, -0.05 - 0.028 * math.cos(2 * t * math.tau - 0.9)), hips=(11, 0, -9 * sw), spine=(4, 0, 6 * sw), chest=(4, 0, 11 * sw), neck=(-6, 0, -4 * sw), head=(-6, 0, -5 * sw),
         hr=(-0.44, -0.12 - 0.13 * sw, 1.03 + 0.03 * c2), blade=(-0.5, -0.25 - 0.14 * sw, 0.8 + 0.06 * c2),
-        hl=(0.33, -0.2 + 0.1 * sw, 1.13), shield=(0.8, -0.6, 0.05), cant=(-12, 16, 0),
+        hl=(0.33, -0.2 + 0.1 * sw, 1.13), shield=(0.8, -0.6, 0.05), cant=(25, 20, -60),  # ธนู: หันสายออกนอกตัว
+       
         fl=fl, fr=fr, pl=(al, 0, 4), pr=(ar, 0, -4),
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
