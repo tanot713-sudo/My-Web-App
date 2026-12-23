@@ -442,8 +442,35 @@ export function create() {
     });
     base.birds.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.birds = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); carry(false);
+  function wall(n) { // ชุด React: แผงจอ ด่านละหนึ่งจอ สองแถว
+    if (!base.wall) base.wall = Array.from({ length: 10 }, (_, i) => {
+      const q = new T.Group(); q.position.set(.8 + (i % 5) * .8, .42 + (i > 4 ? .66 : 0), 3 - (i > 4 ? .16 : 0)); q.rotation.x = -.24; base.g.add(q); mesh(q, slab(.74, .6, .12, .08), M.white, 0, -.3, 0); mesh(q, slab(.6, .46, .04, .05, .01), M.navy, 0, -.23, .07);
+      [[.12, .2], [-.04, .34], [-.12, .26]].forEach(([y, w], k) => { mesh(q, new T.BoxGeometry(w + (i * k % 3) * .05, .05, .02), (i + k) % 3 ? mat(CYAN, { emissive: CYAN, emissiveIntensity: .8 }) : M.gold, -.05, y - .0, .11); }); return q;
+    });
+    base.wall.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.wall = n;
+  }
+  function pods(n) { // ชุด Docker: แคปซูลด่านละหนึ่งลำ ยืนสองแถว
+    if (!base.pods) base.pods = Array.from({ length: 10 }, (_, i) => {
+      const q = new T.Group(), back = i > 4; q.position.set(.75 + (i % 5) * .82 + (back ? .4 : 0), 0, back ? 2.45 : 3.35); base.g.add(q);
+      mesh(q, new T.CapsuleGeometry(.29, .42, 10, 28), M.white, 0, .6, 0); mesh(q, new T.CylinderGeometry(.305, .305, .14, 32), [M.leaf, M.gold, M.orange][i % 3], 0, .42, 0); mesh(q, new T.CylinderGeometry(.2, .27, .14, 24), M.navy, 0, .07, 0);
+      mesh(q, new T.SphereGeometry(.15, 24, 16), M.visor, 0, .76, .19).scale.set(1, .85, .8); return q;
+    });
+    base.pods.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.pods = n;
+  }
+  function mind(n) { // ชุด AI: โครงข่าย 3-4-4-3 ด่านละหนึ่งจุด ต่อเส้นกับชั้นก่อนหน้า
+    if (!base.mind) {
+      const q = new T.Group(), at = []; q.position.set(1.15, 0, 3); q.rotation.y = -.1; base.g.add(q); base.mind = [];
+      [3, 4, 4, 3].forEach((c, col) => { for (let r = 0; r < c; r++) at.push([col, new T.Vector3(col * .92, .32 + (r + (4 - c) / 2) * .56, (col % 2) * .12)]); });
+      at.forEach(([col, p], i) => {
+        const g = new T.Group(); q.add(g); mesh(g, new T.SphereGeometry(.19, 28, 20), [mat(CYAN, { emissive: CYAN, emissiveIntensity: .7, roughness: .3 }), M.white, M.gold, M.orange][col], p.x, p.y, p.z);
+        at.slice(0, i).forEach(([c2, p2]) => { if (col - c2 !== 1 || Math.abs(p.y - p2.y) > .6) return; const d = p.clone().sub(p2), m = mesh(g, new T.CylinderGeometry(.018, .018, d.length(), 8), M.navy, (p.x + p2.x) / 2, (p.y + p2.y) / 2, (p.z + p2.z) / 2); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); });
+        base.mind.push(g);
+      });
+    }
+    base.mind.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.mind = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
