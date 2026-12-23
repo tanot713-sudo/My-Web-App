@@ -205,24 +205,27 @@ test('ห้องเสบียง: ข้อความครบสองภ
   expect([why({ f: 'a\nb\n' }, '', { f: 'a\nb' }), why({ f: 'a\nb\n' }, ''), why({ f: 'a\nb\n' }, '', { f: 'ab' }), why({ f: 'a\nb\n' }, '', { f: 'x' })]).toEqual([undefined, 'dfile0', 'dnl', 'dsaved']);
 });
 
-for (const [start, from, won] of [['y16', 0, 'สมุดเสบียงเรียบร้อยแล้ว'], ['y26', 10, 'กัปตันได้รายงานซ่อมบำรุงแล้ว']]) test('ห้องเสบียง/ซ่อมบำรุงเล่นจริงจาก ' + start + ': เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นทุกตอน', async ({ page }) => {
+for (const [start, from, won] of [['y16', 0, 'สมุดเสบียงเรียบร้อยแล้ว'], ['y26', 10, 'กัปตันได้รายงานซ่อมบำรุงแล้ว'], ['y36', 20, 'ข้อมูลไหลเข้าคลังเองได้แล้ว']]) test('ห้องเสบียง/ซ่อมบำรุงเล่นจริงจาก ' + start + ': เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นทุกตอน', async ({ page }) => {
   test.setTimeout(150000); const errors = await open(page, start, pydDone(from + 9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
   for (const l of D.LEVELS.slice(from, from + 10)) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
-    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { const t = await b.textContent(); for (let k = { y25: /"w"/, y35: /"w"/, y30: /seen.add/ }[l.id]?.test(t) ? l.id === 'y30' ? 1 : 2 : 0; k; k--) await page.click('#cs-out'); if (l.id === 'y33' && /^mtbf/.test(t)) break; await b.click(); }
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { const t = await b.textContent(); const step = ({ y25: [[/"w"/, 2]], y35: [[/"w"/, 2]], y30: [[/seen.add/, 1]], y36: [[/^for/, 1]], y38: [[/^else/, 1]], y44: [[/^except/, 1]], y45: [[/^else/, 1], [/"w"/, 3], [/^print/, 1]] }[l.id] || []).find((x) => x[0].test(t));
+      for (let k = step ? step[1] : 0; k; k--) await page.click('#cs-out'); if ({ y40: /^print/, y43: /^json/ }[l.id]?.test(t)) await page.evaluate(() => { const c = document.getElementById('cs-code'); c.setSelectionRange(c.value.length, c.value.length); });
+      if (l.id === 'y33' && /^mtbf/.test(t)) break; await b.click(); }
     if (l.id === 'y33') { const chip = page.locator('.cs-keys .chip'), tap = (k) => chip.filter({ hasText: k }).last().click(); await page.fill('#cs-code', l.starter); await page.evaluate((n) => document.getElementById('cs-code').setSelectionRange(n, n), l.caret[0]); await chip.filter({ hasText: /^mttr/ }).click(); await chip.filter({ hasText: /^sum/ }).click(); await tap(/^\/$/); await tap(/^len/); await tap(/^mtbf/); await tap(/^\(month/); await tap(/^\/$/); await tap(/^len/); }
     await expect(code, l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 25000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(3); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(4); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
 });
 
 test('ห้องเสบียง: บอกจุดผิดเป็นภาษาคน · คำตอบตายตัวไม่ได้ดาวที่ 2 · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
-  test.setTimeout(120000); await open(page, 'y16', pydDone(9), true); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  test.setTimeout(120000); await open(page, 'y16', pydDone(29), true); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
   const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 25000 }); };
   await bad('y16', 'stock = {"fish": 5}\nprint(stock["fsh"])', 'ไม่มีชื่อ fsh'); await expect(msg).toContainText('บรรทัด 2'); await bad('y16', '# ว่าง', 'ยังไม่');
   await bad('y20', 'print("5" + 1)', 'แปลงด้วย int()'); await bad('y20', 'print(int("fish"))', "'fish' เป็นตัวเลขไม่ได้"); await bad('y21', 'print(open("stok.txt").read())', 'ไม่มีไฟล์ stok.txt'); await bad('y21', 'for line in open("stock.txt"):\n    print(line)', 'บรรทัดว่างเกิน');
   await bad('y22', D.level('y22').starter, 'except'); await bad('y24', 'with open("list.txt") as f:\n    pass', 'ไม่มีไฟล์ list.txt'); await bad('y24', D.level('y24').solution.replace('\\n', ''), 'ติดกันเป็นบรรทัดเดียว'); await bad('y25', 'with open("raw.txt") as f:\n    f.write("x")', 'เปิดด้วย "w"'); await bad('y18', 'stock = {"a": 1}\nfor a, b in stock:\n    print(a)', 'จำนวนชื่อกับจำนวนค่า');
+  await bad('y41', D.level('y41').solution.replace('"a"', '"w"'), 'log.txt ยังไม่ตรง'); await bad('y42', D.level('y42').solution.replace('            last = n\n', ''), 'last.txt ยังเหมือนเดิม');
   await bad('y16', 'while True:\n    pass', 'วนซ้ำไม่หยุด'); await run(page, 'print(5)'); await expect(win).toHaveCount(2, { timeout: 25000 });
 });
 
@@ -285,22 +288,37 @@ test('Node: ข้อความครบสองภาษา · Node จำ�
   const a = await node(srv("res.end('{\"a\": 1}')"), 0, ['GET /']), b = await node(srv("res.end('{\"a\":1}')"), 0, ['GET /']); expect(N.compare(a, b)).toBeNull();
 });
 
+test('Node ตอนที่ 2: เฉลยให้ผลเดียวกับ Node จริงที่ต่อเซิร์ฟเวอร์จริง ทั้งสองโลก', async () => {
+  const http = require('http'), { spawn } = require('child_process'), Async = Object.getPrototypeOf(async () => {}).constructor;
+  for (const w of [0, 1]) {
+    const srv = http.createServer((q, s) => { let b = ''; q.on('data', (c) => { b += c; }); q.on('end', () => { const a = N.api(N.WORLDS[w], q.method, N.HOST + q.url, q.headers, b); s.writeHead(a[0], { 'content-type': 'application/json' }); s.end(JSON.stringify(a[1])); }); });
+    await new Promise((ok) => srv.listen(0, '127.0.0.1', () => ok(0))); const host = 'http://127.0.0.1:' + /** @type {any} */ (srv.address()).port;
+    for (const l of N.LEVELS.slice(10, 17)) {
+      const out = await new Promise((ok) => { const p = spawn(process.execPath, ['--input-type=module', '-e', l.solution.replace(N.HOST, host)], { env: { PATH: process.env.PATH, API_KEY: N.WORLDS[w].key } }); let t = ''; p.stdout.on('data', (c) => { t += c; }); p.stderr.on('data', (c) => { t += c; }); p.on('close', () => ok(t.trim())); });
+      const sim = await N.makeNode(new Async('require', 'console', 'process', 'module', 'fetch', l.solution), N.DISKS[w], [], 60, w); expect(sim.error, l.id).toBeNull(); expect(sim.logs.join('\n'), l.id + w).toBe(out);
+    }
+    await new Promise((ok) => srv.close(ok));
+  }
+});
+
 test('Node เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · ยานที่ฐาน', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'n1', nodeDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  test.setTimeout(120000); const errors = await open(page, 'n1', nodeDone(17)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
   for (const l of N.LEVELS) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
-    if (l !== N.LEVELS[9]) { for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter); }
+    if (!['n10', 'n14'].includes(l.id)) { for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter); }
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.sq-view .good')).toHaveCount(2); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Node.js');
+  await expect(page.locator('.sq-view .good')).toHaveCount(1); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Node.js');
   expect(errors).toEqual([]);
 });
 
 test('Node: จอบอกว่าต้องตอบอะไร · บอกจุดผิดพร้อมบรรทัด · ตอบตายตัวไม่ได้ดาวที่ 2 · วนไม่จบแล้วรันใหม่ได้', async ({ page }) => {
-  test.setTimeout(60000); await open(page, 'n6', nodeDone(9)); const msg = page.locator('#cs-msg'), sol = N.level('n6').solution;
+  test.setTimeout(60000); await open(page, 'n6', nodeDone(17)); const msg = page.locator('#cs-msg'), sol = N.level('n6').solution;
   await expect(page.locator('.sq-view tbody tr')).toHaveCount(2); await expect(page.locator('.sq-view tbody tr').nth(1)).toContainText('404 not found');
   for (const [src, has, at] of [[sol.replace('404', '400'), '404', 0], [sol.replace("end('not", "ends('not"), 'res.ends', 7], [sol.replace("'http'", "'htp'"), 'htp', 1], [sol.replace("('not found')", "('not found'"), 'วงเล็บ', 7]]) { await run(page, src); await expect(msg).toContainText(has, { timeout: 15000 }); if (at) await expect(msg).toContainText('บรรทัด ' + at); }
   await run(page, sol.replace("req.url === '/'", "req.url !== '/moon'")); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+  for (const [id, a, b, has] of [['n11', 'await fetch', 'fetch', 'await หน้า fetch'], ['n11', '/ships', '/shps', 'ตอบ 404'], ['n11', 'API +', "'https://evil.test' +", 'ไม่มีปลายทาง'], ['n13', ' + planet)', ')', 'ตอบ 400'], ['n15', "  method: 'POST',\n", '', 'method เป็น POST'], ['n15', "  headers: { 'Content-Type': 'application/json' },\n", '', 'ตอบ 415'], ['n16', "'Bearer ' + ", '', 'ตอบ 401'], ['n17', 'page = data.next;', '', 'วนไม่หยุด']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, N.level(id).solution.replace(a, b)); await expect(msg, id + b).toContainText(has, { timeout: 15000 }); }
+  await page.evaluate(() => { location.hash = 'n16'; }); await page.locator('.sq-tabs button, .sq-view').first().waitFor(); await run(page, N.level('n16').solution.replace('process.env.API_KEY', "'moon-42'")); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
   await page.evaluate(() => { location.hash = 'n4'; }); await run(page, 'while (true) {}'); await expect(msg).toContainText('วนไม่หยุด', { timeout: 15000 }); await run(page, N.level('n4').solution); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 15000 });
 });
 
