@@ -18,7 +18,7 @@ const out = await page.evaluate(async () => {
   bolt.g.visible = true; S.background = null; S.children.forEach((o) => { if (o !== bolt.g && !o.isLight) o.visible = false; });
   bolt.g.position.set(0, 0, 0); bolt.g.scale.setScalar(1); cam.zoom = 1; cam.fov = 30; cam.position.set(.35, 1.1, 3.1); cam.lookAt(0, .55, 0); cam.updateProjectionMatrix();
   const o = { 'codespace-bg': bg, 'codespace-fg': snap() }; cam.zoom = 1.12; cam.updateProjectionMatrix(); R.setSize(288, 288, false);
-  for (const m of ['happy', 'sad']) { stage.parts.face(m); bolt.arms.forEach((a) => { a.position.y = m === 'happy' ? .54 : .27; }); bolt.head.rotation.z = m === 'sad' ? -.2 : 0; o['bolt-' + m] = snap(); }
+  for (const m of ['happy', 'sad', 'angry']) { stage.parts.face(m); bolt.arms.forEach((a) => { a.position.y = m === 'happy' ? .54 : .27; }); bolt.head.rotation.z = m === 'sad' ? -.2 : 0; o['bolt-' + m] = snap(); }
   return o;
 });
 for (const k in out) fs.writeFileSync(new URL(`../../assets/games/${k}.webp`, import.meta.url), Buffer.from(out[k], 'base64'));

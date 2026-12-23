@@ -1,6 +1,7 @@
 // codespace.spec.js — เกมเขียนโค้ดกู้ยาน: ด่านแก้ได้จริง · ให้ดาวถูก · worker รายงานบรรทัดที่ผิด · เซฟ/ปลดล็อก/เฉลย
 const { test, expect } = require('@playwright/test');
 const C = require('../codespace-core.js');
+const W = require('../codespace-web.js');
 const { prepare } = require('./helpers');
 
 const SAVE = 'tanot:codespace:save', DRAFTS = 'tanot:codespace:drafts';
@@ -245,6 +246,86 @@ test('ปุ่มสว่าง/มืดของเว็บเปลี่�
   expect(errors.filter((e) => !/sandboxed/.test(e))).toEqual([]);
 });
 
+/* ── ภารกิจ HTML + CSS (codespace-web.js) ── */
+const webTo = (n) => Object.fromEntries(W.LEVELS.slice(0, n).map((l) => [l.id, { stars: 1, at: 1 }]));
+const real = (errors) => errors.filter((e) => !/sandboxed/.test(e)); // init script ของเทสต์เองถูกกันในกรอบ = กรอบปิดสคริปต์จริง
+const part = (page, sel) => page.frameLocator('.cw-mine').locator(sel);
+
+test('อ่าน HTML/CSS: นับแท็ก/คำสั่ง · แท็กค้าง ปีกกา โคลอน เซมิโคลอนหาย บอกบรรทัดถูก', () => {
+  for (const lv of W.LEVELS) { const r = (lv.kind === 'html' ? W.readHtml : W.readCss)(lv.solution); expect(r.issues, lv.id).toEqual([]); expect(r.count, lv.id).toBe(lv.par); }
+  const h = (c) => W.readHtml(c).issues.map((x) => [x.why, x.v, x.line]), c = (x) => W.readCss(x).issues.map((i) => [i.why, i.line]);
+  expect(h('<h1>a\n<p>b</p>')).toEqual([['open', '</h1>', 1]]);
+  expect(h('<ul>\n<li>a\n</ul>')).toEqual([['open', '</li>', 2]]);
+  expect(h('<p>a</p>\n</p>')).toEqual([['extra', '</p>', 2]]);
+  expect(h('<!-- <p>\n -->\n<h1 a</h1>')[0]).toEqual(['bracket', '<h1>', 3]);
+  expect(h('<img src="a>b"><br>')).toEqual([]);
+  expect(c('.a {\n gap 2px;\n}')).toEqual([['colon', 2]]);
+  expect(c('.a {\n display: flex\n gap: 2px;\n}')).toEqual([['semi', 2]]);
+  expect(c('.a {\n gap: 2px;\n')).toEqual([['brace', 2]]);
+  expect(c('/* { */\ngap: 2px;')).toEqual([['brace', 2]]);
+  expect(c('.a { gap: 2px }')).toEqual([]);
+});
+
+test('ภารกิจเว็บ: เฉลยทุกด่านได้ 3 ดาวในฉากจริง · โค้ดตั้งต้นไม่ผ่าน · เล่นต่อกันจนจบแล้วกลับหน้าภารกิจเดิม', async ({ page }) => {
+  const errors = await open(page, 'web', {});
+  await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('HTML + CSS');
+  await expect(page.locator('.cs-lv:enabled')).toHaveCount(1);
+  await page.click('#cs-go');
+  for (const lv of W.LEVELS) {
+    await expect(page.locator('#cs-code')).toHaveValue(lv.starter);
+    await page.click('#cs-run'); await expect(page.locator('#cs-err'), lv.id).toBeVisible();
+    await run(page, lv.solution);
+    await expect(page.locator('.cs-win .st.on'), lv.id).toHaveCount(3);
+    await page.click('#cs-next');
+  }
+  await expect(page).toHaveURL(/#web$/); await expect(page.locator('.cs-lv .st.on')).toHaveCount(21);
+  expect(Object.keys(await saved(page)).length).toBe(7);
+  expect(real(errors)).toEqual([]);
+});
+
+test('ภารกิจเว็บ: ชิ้นส่วนโผล่ทันทีที่พิมพ์ · บอกสาเหตุและบรรทัด · แท็กค้างยังผ่านแต่ไม่ได้ดาวปิดแท็ก · เลขตายตัวไม่ได้ดาวจอเล็ก', async ({ page }) => {
+  await open(page, 'h1-3', webTo(6)); const msg = page.locator('#cs-msg'), code = page.locator('#cs-code'), next = async (id) => { await page.goto('/codespace.html#' + id); await expect(page.locator('.cw-mine')).toBeVisible(); };
+  await code.fill('<ul><li>Water</li></ul>'); await expect(part(page, 'li')).toHaveText('Water');
+  for (const [text, want] of [['<h1>a</h1>\n<ul></ul>\n<li>x</li><li>x</li><li>x</li>', 'ต้องอยู่ข้างใน <ul>'], ['<h1>a</h1>\n<ul><li>x</li></ul>', 'ต้องมี <li> 3'], ['<h1></h1>\n<ul><li>x</li><li>x</li><li>x</li></ul>', 'ยังไม่มีข้อความ'], ['<h1>a</h1>\n<lu>x</lu>', 'บรรทัด 2ไม่รู้จักแท็ก <lu>']]) { await run(page, text); await expect(msg, text).toContainText(want); }
+  await run(page, '<h1>a</h1>\n<ul>\n<li>x\n<li>x\n<li>x\n</ul>');
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-3'].stars).toBe(5);
+  await next('h1-4');
+  for (const [text, want] of [['.dome {\n  background: orenge;\n}', 'บรรทัด 2ใช้ค่า orenge'], ['.dome {\n  backgroud: orange;\n}', 'ไม่รู้จักคำสั่ง backgroud'], ['.dome {\n  background: orange;\n}', 'ขนาดของ .dome'], ['.dome {\n  width: 200px;\n}', 'สีของ .dome']]) { await run(page, text); await expect(msg, text).toContainText(want); }
+  await run(page, '.dome { background: orange; width: 58.82%; }'); // 200px พอดีเฉพาะจอนี้
+  await expect(page.locator('.cs-win .st.on')).toHaveCount(2); expect((await saved(page))['h1-4'].stars).toBe(5);
+  await next('h1-6'); await run(page, '.field {\n  display: flex;\n  justify-content: space-between;\n}'); await expect(msg).toContainText('ยังไม่อยู่ในเส้นประ');
+});
+
+test('ภารกิจเว็บ: โค้ดผู้เล่นรันสคริปต์ไม่ได้ โหลดของจากเน็ตไม่ได้ และแตะหน้าเว็บหลักไม่ได้', async ({ page }) => {
+  await open(page, 'h1-1', {}); const hits = [], cut = []; page.on('request', (r) => { if (/evil/.test(r.url())) hits.push(r.url()); }); page.on('requestfailed', (r) => { if (/evil/.test(r.url()) && r.failure().errorText === 'csp') cut.push(r.url()); }); // csp = ถูกกันก่อนออกจากเบราว์เซอร์
+  expect(await page.locator('.cw-mine').getAttribute('sandbox')).toBe('allow-same-origin');
+  await page.fill('#cs-code', '<h1 onclick="parent.pwned=1">x</h1><img src="https://evil.test/a.png" onerror="parent.pwned=1"><script>parent.pwned=1</' + 'script><svg onload="parent.pwned=1"></svg><iframe srcdoc="<script>top.pwned=1</' + 'script>"></iframe><style>@import url(https://evil.test/b.css);h1{background:url(https://evil.test/c.png)}</style>');
+  await expect(part(page, 'h1')).toHaveText('x'); await page.waitForTimeout(400);
+  await page.evaluate(() => { const f = /** @type {HTMLIFrameElement} */ (document.querySelector('.cw-mine')); /** @type {any} */ (f.contentDocument.querySelector('h1')).click(); });
+  expect(await page.evaluate(() => /** @type {any} */ (window).pwned)).toBeUndefined(); expect(hits.length).toBeGreaterThan(0); expect(cut.sort()).toEqual(hits.sort());
+});
+
+test('ภารกิจเว็บ: ปุ่มใส่โค้ดลงถูกที่ · เปิดเฉลยได้ดาวเดียว · สลับอังกฤษและธีมสดไม่ทิ้งโค้ด · Bolt งอนได้ · แตะ Bolt ไม่พัง', async ({ page }) => {
+  await page.clock.install(); const errors = await open(page, 'h1-3', webTo(6)); const code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip', { hasText: t });
+  await key('<ul>').click(); await key('<li>').click(); await page.keyboard.type('Water');
+  await expect(code).toHaveValue('<h1>Storage</h1>\n<ul></ul>\n<li>Water</li>');
+  await page.goto('/codespace.html#h1-7'); await expect(page.locator('h1')).toContainText('7.');
+  await code.evaluate((t) => { /** @type {any} */ (t).setSelectionRange(5, 5); }); await key('grid-template').click(); await page.keyboard.type('1fr');
+  await expect(code).toHaveValue('.base {\n  grid-template-columns: 1fr;\n  display: grid;\n}\n\n.hall {\n  \n}\n');
+  await code.evaluate((t) => { const x = /** @type {any} */ (t); x.setSelectionRange(x.value.length - 3, x.value.length - 3); }); await key('grid-column').click(); await page.keyboard.type('span 2');
+  await expect(code).toHaveValue(/\.hall \{\n {2}grid-column: span 2;\n\}/);
+  await page.click('#cs-lang'); await expect(page.locator('#cs-run')).toHaveText('Check'); await expect(code).toHaveValue(/span 2/);
+  const sky = () => part(page, 'html').evaluate((h) => h.style.getPropertyValue('--sp-off') + h.style.colorScheme), was = await sky();
+  await page.evaluate(() => { const h = document.documentElement; h.dataset.theme = h.dataset.theme === 'light' ? 'dark' : 'light'; }); await expect.poll(sky).not.toBe(was);
+  await page.locator('.cw-bolt').click(); await page.clock.runFor(61000); await expect(page.locator('.cw-bolt')).toHaveClass(/angry/);
+  await page.press('#cs-code', 'End'); await expect(page.locator('.cw-bolt')).toHaveClass(/calm/);
+  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cw-bolt')).toHaveClass(/sad/);
+  for (let i = 0; i < 3; i++) await page.click('#cs-hint');
+  await page.locator('dialog[open] .btn.primary').click(); await expect(code).toHaveValue(W.level('h1-7').solution);
+  await page.click('#cs-run'); await page.clock.runFor(600); await expect(page.locator('.cs-win .st.on')).toHaveCount(1);
+  expect(real(errors)).toEqual([]);
+});
+
 for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×${h}: ปุ่มรันและโค้ดอยู่ในจอ ไม่ล้นแนวนอน กล่องชนะไม่ถูกตัด`, async ({ page }) => {
   await page.setViewportSize({ width: w, height: h });
   await open(page, 'p1-7');
@@ -259,4 +340,6 @@ for (const [w, h] of [[360, 740], [844, 390], [1100, 800]]) test(`จอ ${w}×$
   await expect(page.locator('#cs-next')).toBeVisible({ timeout: 15000 }); // เล่นภาพครบทุกก้าว ~6 วิ
   await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 });
   await ok();
+  await page.goto('/codespace.html#h1-1'); await expect(page.locator('.cw-mine')).toBeVisible(); await ok();
+  await run(page, '<h1>x</h1>'); await expect(page.locator('#cs-next')).toBeInViewport({ ratio: 1 }); await ok();
 });
