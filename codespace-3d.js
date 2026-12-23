@@ -20,6 +20,9 @@ const DAY3 = { ...DAY, sky0: '#ffeaf3', sky1: '#e6d3fa', sky2: '#bfb4f2', ground
 /* ดาว 4 โรงงานหุ่น: ป่าเขียว ฟ้าเหลือง คริสตัลชมพู */
 const DAWN4 = { ...DAWN, sky0: '#ffe39a', sky1: '#6fc296', sky2: '#24506b', ground: '#4f9d63', ground2: '#3b7f58', cliff: '#2b5a50', rock: '#467f63', rock2: '#6bab7e', plant: '#ffd257', cry: '#ff6fae', planet: '#ffb59c', amb: '#c9f0b5', rim: '#ffd9a0' };
 const DAY4 = { ...DAY, sky0: '#fff6d2', sky1: '#d3f2dc', sky2: '#a3dcd0', ground: '#86cf8e', ground2: '#65b07c', cliff: '#4c8a6e', rock: '#6aac83', rock2: '#9fdca4', plant: '#f2b93b', cry: '#ea4f92', planet: '#ffc7b0', amb: '#f1ffe6', rim: '#ffe2b0' };
+/* ดาว 5 จรวดกลับบ้าน: ทะเลทรายทอง ฟ้าค่ำน้ำเงิน คริสตัลฟ้า */
+const DAWN5 = { ...DAWN, sky0: '#ffc46b', sky1: '#7a6fc4', sky2: '#1c2461', ground: '#e0a848', ground2: '#c98a3a', cliff: '#8a5230', rock: '#b9803f', rock2: '#e6b762', plant: '#58d6c0', cry: '#4fc3ff', planet: '#d7b8ff', amb: '#ffe2ad', rim: '#ffd08a' };
+const DAY5 = { ...DAY, sky0: '#fff0cf', sky1: '#d9e2ff', sky2: '#a9c0f5', ground: '#f3cb74', ground2: '#e0ac57', cliff: '#b87c46', rock: '#d6a35c', rock2: '#ffe0a0', plant: '#2fb8a2', cry: '#2f9fe8', planet: '#d9c6ff', amb: '#fff4dc', rim: '#ffe6b8' };
 const WHITE = '#fbfaff', NAVY = '#2b3060', ORANGE = '#ff9b2f', GOLD = '#ffd35c', CYAN = '#6ff4ff', RED = '#ff5d5d', LAMP_OFF = '#1a1b3a', LAMP_ON = '#ffb52e';
 const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], YAW = .5, HALF = Math.PI / 2;
 const EASE = { line: (k) => k, inout: (k) => k * k * (3 - 2 * k), out: (k) => 1 - (1 - k) ** 3, pop: (k) => 1 + 2.7 * (k - 1) ** 3 + 1.7 * (k - 1) ** 2 };
@@ -176,7 +179,7 @@ export function create() {
   const stars = (() => { const a = []; for (let i = 0; i < 420; i++) { const t = rnd() * 6.28, u = rnd() * 2 - 1, q = Math.sqrt(1 - u * u) * 60; a.push(q * Math.cos(t), u * 60, q * Math.sin(t)); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, transparent: true })); })(); S.add(stars);
   const planet = new T.Group(); mesh(planet, new T.SphereGeometry(1, 40, 28), M.planet).receiveShadow = false; { const r = mesh(planet, new T.RingGeometry(1.35, 1.9, 64), flat('#ffd8ae', { side: T.DoubleSide, transparent: true, opacity: .55 })); r.rotation.set(1.95, .35, 0); } planet.children.forEach((o) => { o.castShadow = false; }); S.add(planet);
   const sun = new T.Group(); mesh(sun, new T.SphereGeometry(1, 32, 20), M.sun); glow(sun, '#ffd9a0', 7, 0, 0, 0, .8, true); S.add(sun);
-  let hue = 1; const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, [DAWN, DAWN2, DAWN3, DAWN4][hue - 1]] : [EVE, [DAY, DAY2, DAY3, DAY4][hue - 1]];
+  let hue = 1; const tone = () => document.documentElement.getAttribute('data-theme') === 'dark' ? [NIGHT, [DAWN, DAWN2, DAWN3, DAWN4, DAWN5][hue - 1]] : [EVE, [DAY, DAY2, DAY3, DAY4, DAY5][hue - 1]];
   let [lo, hi] = tone(), lit = 1;
   const ca = new T.Color(), cb = new T.Color(), mix = (n, t) => ca.set(lo[n]).lerp(cb.set(hi[n]), t), num = (n, t) => lo[n] + (hi[n] - lo[n]) * t;
   new MutationObserver(() => { const was = lo; [lo, hi] = tone(); if (lo !== was) { paint(lit); if (view) kick(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -217,13 +220,13 @@ export function create() {
   /* ── ในด่าน ── */
   let pos = [0, 0], dir = 0, moved = 0, epoch = 0;
   const px = (x) => x - (level.m.w - 1) / 2, pz = (y) => y - (level.m.h - 1) / 2;
-  function screen(s, text) { s.g.fillStyle = '#10163a'; s.g.fillRect(0, 0, 128, 128); s.g.fillStyle = CYAN; s.g.font = 'bold 96px ui-monospace,monospace'; s.g.textAlign = 'center'; s.g.fillText(text, 64, 98); s.tex.needsUpdate = true; }
+  function screen(s, text) { s.g.fillStyle = '#10163a'; s.g.fillRect(0, 0, 128, 128); s.g.fillStyle = CYAN; const rows = window.CodeSpace.sign(text), px = rows.length > 1 || rows[0].length > 2 ? 56 : 96; s.g.font = `bold ${px}px ui-monospace,monospace`; s.g.textAlign = 'center'; rows.forEach((t, i) => s.g.fillText(t, 64, rows.length > 1 ? 56 + i * 56 : 64 + px * .36, 120)); s.tex.needsUpdate = true; }
   function crate(p, x, y, z, s) { const g = new T.Group(); g.position.set(x, y, z); g.scale.setScalar(s); p.add(g); mesh(g, slab(.46, .42, .46, .06, .03), M.orange); for (const d of [0, HALF]) mesh(g, new T.BoxGeometry(.48, .07, .1), M.white, 0, .22, 0).rotation.y = d; mesh(g, new T.BoxGeometry(.1, .02, .49), M.white, 0, .425, 0); return g; }
   function carry(on) { if (!bolt.load) { if (!on) return; bolt.load = crate(bolt.body, .36, .16, 0, .72); } bolt.load.visible = on; }
   function build(m) {
     wipe(level && level.g); const g = new T.Group(), stat = new T.Group(), C = window.CodeSpace; seed = m.w * 31 + m.h * 7 + m.goal[0]; level = { m, g, fit: [], ore: [], sig: [] }; S.add(g);
     const rx = m.w / 2 + .75, rz = m.h / 2 + .75; island(stat, rx, rz);
-    const posts = m.beacon.map(([x, y]) => [[0, -1], [-1, 0], [0, 1], [1, 0]].map((d) => [x + d[0], y + d[1], d]).find((c) => !C.isOpen(m, c[0], c[1])));
+    const posts = m.beacon.map(([x, y, v]) => (Array.isArray(v) ? [[-1, 0], [0, -1], [0, 1], [1, 0]] : [[0, -1], [-1, 0], [0, 1], [1, 0]]).map((d) => [x + d[0], y + d[1], d]).find((c) => !C.isOpen(m, c[0], c[1])));
     for (let y = -1; y <= m.h; y++) for (let x = -1; x <= m.w; x++) {
       const X = px(x), Z = pz(y);
       if (C.isOpen(m, x, y)) { mesh(stat, slab(.94, .2, .94, .16), (x + y) % 2 ? M.tileA : M.tileB, X, 0, Z); level.fit.push(new T.Vector3(X - .95, -.3, Z + .95), new T.Vector3(X + .95, -.3, Z + .95), new T.Vector3(X - .95, 0, Z - .95), new T.Vector3(X + .95, 0, Z - .95), new T.Vector3(X, 1.5, Z)); continue; }
@@ -247,7 +250,8 @@ export function create() {
     level.slot = (m.slot || []).map((o) => { const [X, Z] = rack(o), q = mesh(g, new T.TorusGeometry(.2, .03, 8, 28), M.ring, X, .32, Z); q.rotation.x = HALF; return crate(g, X, .3, Z, 1); });
     level.sig = posts.map((c, i) => {
       const [, , d] = c, b = m.beacon[i], o = new T.Group(); o.position.set(px(b[0]) + d[0] * .74, 0, pz(b[1]) + d[1] * .74); g.add(o);
-      mesh(o, new T.CylinderGeometry(.035, .05, .8, 10), M.navy, 0, .4, 0); const top = new T.Group(); top.position.y = 1.02; top.rotation.y = YAW; o.add(top); mesh(top, slab(.62, .54, .12, .05, .03), M.white, 0, -.27, 0);
+      mesh(o, new T.CylinderGeometry(.035, .05, .8, 10), M.navy, 0, .4, 0); const top = new T.Group(); top.position.y = 1.02; top.rotation.y = YAW; o.add(top); if (Array.isArray(b[2])) { o.position.x += d[0] * .2; top.scale.setScalar(1.6); top.position.y = 1.25; level.fit.push(new T.Vector3(o.position.x - .4, 1.7, o.position.z + .4), new T.Vector3(o.position.x, 1.75, o.position.z)); } // ป้ายรายการ: ใหญ่กว่า และไม่อยู่หลังหุ่น
+      mesh(top, slab(.62, .54, .12, .05, .03), M.white, 0, -.27, 0);
       const cv = document.createElement('canvas'); cv.width = cv.height = 128; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const f = new T.Mesh(new T.PlaneGeometry(.48, .42), flat('#fff', { map: tex })); f.position.z = .065; f.userData.own = true; top.add(f); return { top, tex, g: cv.getContext('2d') };
     });
   }
@@ -273,7 +277,7 @@ export function create() {
     } else if (s.op === 'turn') {
       const a = dir; dir += s.by; tween(ms, (k) => { b.g.rotation.y = -(a + s.by * k) * HALF; b.head.rotation.y = -s.by * Math.sin(k * Math.PI) * .35; b.body.rotation.x = s.by * Math.sin(k * Math.PI) * .12; });
     } else if (s.op === 'read') {
-      const o = level.sig[s.at]; screen(o, String(s.v));
+      const o = level.sig[s.at]; screen(o, s.v);
       tween(ms * 2, (k) => { const q = Math.sin(k * Math.PI); o.top.scale.setScalar(1 + .3 * q); b.head.rotation.z = .3 * q; b.body.position.y = .04 * q; });
     } else if (s.op === 'scan') {
       const f = new T.Mesh(new T.CircleGeometry(.95, 20, -.42, .84), flat(s.v === 'clear' ? CYAN : s.v === 'meteor' ? RED : GOLD, { transparent: true, opacity: 0, side: T.DoubleSide, depthWrite: false })), h = new T.Group();
@@ -323,7 +327,7 @@ export function create() {
     const dish = new T.Group(); dish.position.set(4.2, 2.75, -1.8); dish.rotation.set(1.05, 0, .35); stat.add(dish); { const s = new T.SphereGeometry(.85, 28, 12, 0, Math.PI * 2, 0, .95); s.scale(1, -1, 1); s.translate(0, .8, 0); s.index.array.reverse(); s.computeVertexNormals(); const d = mesh(dish, s, M.dish); d.castShadow = false; mesh(dish, new T.CylinderGeometry(.02, .02, .6, 8), M.navy, 0, .3, 0); mesh(dish, new T.SphereGeometry(.12, 16, 12), lamps[3], 0, .64, 0); } shine(3, 1.5, 4.0, 3.1, -1.1, .6);
     P(new T.CylinderGeometry(.34, .34, 1.6, 24), M.white, 1.1, .45, -1.1).rotation.z = HALF; for (const x of [.98, 1.18]) P(new T.TorusGeometry(.345, .045, 8, 28), lamps[5], x, .45, -1.1).rotation.y = HALF; shine(5, 1.2, 1.08, .55, -.7, .5);
     { const x = 1.75, z = .95; P(new T.CylinderGeometry(.5, .58, .22, 32), M.navy, x, .11, z); P(new T.CylinderGeometry(.3, .3, .8, 24), lamps[6], x, .6, z); P(new T.CylinderGeometry(.36, .36, .12, 24), M.white, x, 1.05, z); for (const k of [0, 1, 2]) P(new T.TorusGeometry(.33, .035, 8, 28), M.orange, x, .36 + k * .24, z).rotation.x = HALF; shine(6, 2.2, x, .7, z + .3, .5); }
-    const sh = new T.Group(); sh.position.set(4.6, .35, 1.3); sh.rotation.set(0, .5, -.32); stat.add(sh); // ยานที่ตก
+    const sh = new T.Group(); sh.position.set(4.6, .35, 1.3); sh.rotation.set(0, .5, -.32); g.add(sh); b.ship = sh; // ยานที่ตก
     mesh(sh, new T.LatheGeometry(new T.SplineCurve([[0, -1.3], [.42, -1.2], [.6, -.4], [.55, .4], [.3, 1.05], [0, 1.35]].map((v) => new T.Vector2(...v))).getPoints(24), 32), M.white).rotation.z = -HALF; mesh(sh, new T.SphereGeometry(.3, 20, 14), M.visor, .55, .38, .12); for (const k of [-1, 1]) mesh(sh, slab(.7, .09, .7, .1, .03), M.orange, -.85, 0, k * .65).rotation.x = k * .4;
     crystal(g, -3.3, 0, 2.7, 1.1); crystal(g, 2.8, 0, 2.7, .95); crystal(g, 3.4, 0, 1.9, .7);
     for (let i = 0; i < 16; i++) { const a = i * 2.4; if (Math.sin(a) > .75) continue; rock(stat, Math.cos(a) * 5.4, .08, Math.sin(a) * 3.4, .18 + rnd() * .26); } for (const [x, z] of [[-5.3, .6], [3.5, .1], [-2.3, -3], [4.2, 2.8]]) plant(stat, x, z, 1.4); crater(stat, 1.6, 3, .3); crater(stat, -2.3, 1.1, .28);
@@ -354,8 +358,24 @@ export function create() {
     });
     base.crew.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.crew = n;
   }
-  function drawBase(passed, up2, up3, up4) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); carry(false);
+  function rocket(n) { // ดาว 5: ผ่านด่านละหนึ่ง = จรวดได้ชิ้นส่วนหนึ่งชิ้นแทนยานที่ตก ครบ 7 = บินขึ้นแล้วกลับมาจอด
+    if (!base.rocket) {
+      const R = new T.Group(), fly = new T.Group(), P = []; R.position.set(4.5, 0, 1.2); base.g.add(R); R.add(fly); const part = (p = fly) => { const q = new T.Group(); p.add(q); P.push(q); return q; };
+      let q = part(R); mesh(q, new T.CylinderGeometry(1, 1.1, .16, 40), M.navy, 0, .08, 0); mesh(q, new T.TorusGeometry(.82, .035, 8, 48), M.ring, 0, .18, 0).rotation.x = HALF;
+      q = part(); mesh(q, new T.CylinderGeometry(.2, .34, .3, 28), M.navy, 0, .42, 0);
+      q = part(); for (let k = 0; k < 3; k++) { const f = new T.Group(); f.rotation.y = k * Math.PI * 2 / 3 + .5; q.add(f); const w = mesh(f, slab(.5, .1, .7, .1, .03), M.orange, .52, .72, 0); w.rotation.set(HALF, 0, 0); w.position.z = -.05; }
+      q = part(); mesh(q, new T.CylinderGeometry(.48, .36, .6, 36), M.white, 0, .86, 0);
+      q = part(); mesh(q, new T.CylinderGeometry(.44, .48, .7, 36), M.white, 0, 1.5, 0); mesh(q, new T.TorusGeometry(.485, .04, 8, 40), M.orange, 0, 1.16, 0).rotation.x = HALF; const w = new T.Group(); w.rotation.y = YAW; q.add(w); mesh(w, new T.SphereGeometry(.2, 24, 18), M.visor, 0, 1.52, .36); mesh(w, new T.TorusGeometry(.2, .035, 10, 32), M.gold, 0, 1.52, .44);
+      q = part(); mesh(q, new T.LatheGeometry(new T.SplineCurve([[.44, 0], [.36, .34], [.18, .66], [0, .82]].map((v) => new T.Vector2(...v))).getPoints(18), 36), M.orange, 0, 1.85, 0);
+      q = part(); mesh(q, new T.CylinderGeometry(.015, .015, .3, 8), M.navy, 0, 2.75, 0); mesh(q, new T.SphereGeometry(.07, 14, 10), M.gold, 0, 2.92, 0);
+      const fire = base.fire = new T.Group(); fly.add(fire); mesh(fire, new T.ConeGeometry(.24, .9, 20), M.gold, 0, -.18, 0).rotation.x = Math.PI; glow(fire, '#ffb84d', 2.4, 0, 0, 0, .8, true); fire.visible = false; base.rocket = P; base.fly = fly;
+    }
+    base.rocket.forEach((g, i) => { g.visible = i < n; }); base.ship.visible = !n; base.fly.position.y = 0; base.fire.visible = false; canvas.dataset.rocket = n;
+    const go = n === 7 && base.had !== undefined && base.had < 7; base.had = n; if (!go || still.matches) return; const e = epoch;
+    setTimeout(() => { if (e !== epoch) return; base.fire.visible = true; tween(4200, (k, t) => { if (e !== epoch) return; base.fly.position.y = 7 * Math.sin(t * Math.PI) ** 2; base.fire.scale.y = 1 + .25 * Math.sin(t * 90); if (t === 1) { base.fire.visible = false; burst(base.g, 4.5, .3, 1.2, M.gold, 14); } }, EASE.line); }, 900);
+  }
+  function drawBase(passed, up2, up3, up4, up5) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();

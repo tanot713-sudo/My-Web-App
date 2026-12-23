@@ -49,8 +49,9 @@
     var box = (m.box || []).map(function (o) { return rack(o) + '<g class="box">' + crate(o[0] * U + 32, o[1] * U + 30) + '</g>'; }).join('') + (m.slot || []).map(function (o) { return rack(o) + '<rect x="' + (o[0] * U + 17) + '" y="' + (o[1] * U + 15) + '" width="30" height="30" rx="4" class="s-jade" stroke-width="3" stroke-dasharray="5 4"/><g class="slot">' + crate(o[0] * U + 32, o[1] * U + 30, true) + '</g>'; }).join('');
     var sig = m.beacon.map(function (b) { // ป้ายสัญญาณลอยเหนือช่อง หุ่นยืนอยู่ก็ยังเห็นเลข
       var bx = b[0] * U + 32, by = b[1] * U - 22;
-      return '<g class="beacon">' + p('M' + bx + ' ' + (by + 14) + 'V' + (by + 32), 's-dark', ' stroke-width="5"') + r(bx - 24, by - 18, 48, 36, 'f-dark', 8) +
-        '<text class="sig" x="' + bx + '" y="' + (by + 9) + '">?</text></g>';
+      var rows = window.CodeSpace.sign(b[2]), hw = Array.isArray(b[2]) ? 34 : 24;
+      return '<g class="beacon">' + p('M' + bx + ' ' + (by + 14) + 'V' + (by + 32), 's-dark', ' stroke-width="5"') + r(bx - hw, by - (rows.length > 1 ? 40 : 18), hw * 2, rows.length > 1 ? 58 : 36, 'f-dark', 8) +
+        '<text class="sig" x="' + bx + '" y="' + (by + (rows.length > 1 ? -2 : 9)) + '" data-x="' + bx + '">?</text></g>';
     }).join('');
     return '<svg viewBox="0 -44 ' + W + ' ' + (H + 60) + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
       r(-8 * U, -13 * U, (m.w + 16) * U, (m.h + 26) * U, 'f-ground') + g + lo + hi + pad + box + ore + met +
@@ -60,7 +61,8 @@
   }
 
   /* ฐาน 1200×600 จุดสำคัญอยู่ช่วง x 330–870 เพราะจอแนวตั้งเห็นแค่กลางภาพ */
-  function base(on, n, n3, n4) {
+  function esc(t) { return String(t).replace(/[&<]/g, function (k) { return k === '&' ? '&amp;' : '&lt;'; }); }
+  function base(on, n, n3, n4, n5) {
     var s = '', i;
     for (i = 0; i < 90; i++) s += '<circle cx="' + (rnd(i, 1) * 1200).toFixed(0) + '" cy="' + (rnd(i, 2) * 400).toFixed(0) + '" r="' + (1 + rnd(i, 3) * 1.8).toFixed(1) + '" class="f-white tw" opacity=".7"/>';
     var planet = '<g transform="translate(765 215) rotate(-16)">' + c(0, 0, 60, 'f-planet') + p('M0 -60a60 60 0 0 1 0 120a86 86 0 0 0 0 -120Z', 'f-planet-lo') + '<ellipse rx="100" ry="20" class="s-ring" stroke-width="6"/>' +
@@ -83,6 +85,7 @@
     var core = '<g class="glow"><path d="M556 470L520 40H640L604 470Z" class="f-jade" opacity=".16"/><circle cx="580" cy="500" r="120" class="f-jade" opacity=".12"/></g>' +
       r(540, 494, 80, 46, 'f-hull', 10) + r(540, 528, 80, 14, 'f-hull-lo', 6) + p('M585 500l-15 18h10l-4 14l15 -18h-10Z', 'lamp j');
     var ship = '<g transform="translate(980 470) rotate(-24)">' + p('M-90 24Q-40 -34 70 -20Q104 -10 112 6Q60 34 -90 24Z', 'f-hull') + p('M-90 24Q20 30 112 6Q60 34 -90 24Z', 'f-hull-lo') + p('M-84 20l-26 -46l44 22Z', 'f-err') + e(52, -4, 20, 9, 'f-dark') + '</g>' + e(985, 512, 150, 20, 'f-ground-hi');
+    if (n5) ship = '<g class="rocket" transform="translate(985 505)">' + [e(0, 6, 92, 13, 'f-dark') + e(0, 3, 74, 9, 'f-ground-hi'), p('M-20 -8h40l-8 -22h-24Z', 'f-dark'), p('M-34 -62l-36 54l40 -14ZM34 -62l36 54l-40 -14Z', 'f-err'), p('M-30 -28h60l8 -52h-76Z', 'f-hull'), p('M-38 -80h76l-4 -58h-68Z', 'f-hull') + c(0, -108, 17, 'f-gold') + c(0, -108, 12, 'f-dark'), p('M-34 -138h68Q26 -186 0 -206Q-26 -186 -34 -138Z', 'f-err'), p('M0 -204V-226', 's-hull', ' stroke-width="4"') + c(0, -230, 6, 'f-gold')].slice(0, n5).map(function (g) { return '<g class="rk">' + g + '</g>'; }).join('') + '</g>'; // ดาว 5: ชิ้นส่วนละด่าน
     var heap = [430, 700, 850, 520, 820, 640, 380].slice(0, n3 || 0).map(function (x, k) { return '<g class="heap">' + crystal(x, 562 - (k % 2) * 12) + '</g>'; }).join(''); // ดาว 3: ด่านละก้อน
     var crew = [410, 745, 545, 660, 805, 350, 600].slice(0, n4 || 0).map(function (x, k) { return '<g class="crew" transform="translate(' + x + ' ' + (572 - (k % 3) * 9) + ') scale(.62)">' + r(-26, 4, 52, 16, 'f-dark', 8) + r(-20, -28, 40, 36, k % 2 ? 'f-hull' : 'f-gold', 12) + r(-14, -20, 28, 16, 'f-dark', 7) + c(-6, -12, 3.4, 'f-jade') + c(6, -12, 3.4, 'f-jade') + c(0, -36, 4, 'f-err') + '</g>'; }).join(''); // ดาว 4: ด่านละตัว
     var sats = ''; for (i = 0; i < (n || 0); i++) sats += '<g class="sat" transform="translate(' + (345 + i * 82) + ' ' + (150 + Math.round(34 * Math.sin(i * 2.1))) + ') rotate(' + (-20 + i * 13) + ')">' + r(-22, -5, 14, 10, 'f-jade', 1) + r(8, -5, 14, 10, 'f-jade', 1) + r(-7, -7, 14, 14, 'f-hull', 3) + '</g>'; // ดาว 2: ด่านละดวง
@@ -102,12 +105,12 @@
       onTap: null, mood: function () { },
       mount: function (host, draw) { var me = this; box = host; host.onclick = function (e) { if (me.onTap && e.target.closest('.bot')) me.onTap(); }; draw(); },
       map: function (m) { set(map(m)); spin = m.start[2]; put('cs-bot', m.start[0], m.start[1]); face(); },
-      base: function (passed, n, n3, n4) { set(base(passed, n, n3, n4)); },
+      base: function (passed, n, n3, n4, n5) { set(base(passed, n, n3, n4, n5)); },
       step: function (s, ms) {
         box.style.setProperty('--step', ms + 'ms');
         if (s.op === 'go') { put('cs-bot', s.x, s.y); if (s.ore != null) box.querySelectorAll('.ore:not(.met)')[s.ore].classList.add('got'); }
         else if (s.op === 'turn') { spin += s.by; face(); }
-        else if (s.op === 'read') box.querySelectorAll('.sig')[s.at].textContent = s.v;
+        else if (s.op === 'read') { var sg = box.querySelectorAll('.sig')[s.at], rw = window.CodeSpace.sign(s.v); sg.innerHTML = rw.length < 2 ? esc(rw[0]) : '<tspan x="' + sg.dataset.x + '" y="' + (sg.getAttribute('y') - 14) + '">' + esc(rw[0]) + '</tspan><tspan x="' + sg.dataset.x + '" dy="26">' + esc(rw[1]) + '</tspan>'; }
         else if (s.op === 'charge') $('cs-pad').classList.add('done');
         else if (s.op === 'scan' || s.op === 'zap') { // พัดเรดาร์/ลำแสงจากตัวหุ่น ชี้ตามทิศที่หัน
           var f = $(s.op === 'scan' ? 'cs-look' : 'cs-zap'), at = $('cs-bot').style.transform; f.style.transform = at + ' rotate(' + spin * 90 + 'deg)'; f.classList.add('on'); setTimeout(function () { f.classList.remove('on'); }, ms);

@@ -11,6 +11,11 @@
 
   /* แผนที่: open = ช่วงทางเดิน [x1,y1,x2,y2] ที่เหลือเป็นหิน · beacon [x,y,ค่า]
      ด่านที่มี variants ใช้แผนที่หลายแบบ โค้ดเดียวต้องผ่านทุกแบบ (จึงเขียนเลขตายตัวไม่ได้) */
+  function walk(legs, more) { // เดินตามรายการ เลี้ยวขวาทุกช่วง → แผนที่ (ช่วงหลังสั้นกว่า จึงไม่ทับทางเดิม)
+    var x = 1, y = 1, w = 1, h = 1, open = [];
+    legs.forEach(function (n, i) { var a = x, b = y, d = DIRS[i % 4]; x += d[0] * n; y += d[1] * n; w = Math.max(w, x); h = Math.max(h, y); open.push([Math.min(a, x), Math.min(b, y), Math.max(a, x), Math.max(b, y)]); });
+    var m = { w: w + 2, h: h + 2, start: [1, 1, 0], goal: [x, y], open: open, beacon: [] }; for (var k in more) m[k] = more[k]; return m;
+  }
   var LEVELS = [
     { id: 'p1-1', par: 1, starter: 'robot.move(1);\n', solution: 'robot.move(4);',
       build: function () { return { w: 7, h: 3, start: [1, 1, 0], goal: [5, 1], open: [[1, 1, 5, 1]], ore: [[3, 1]], beacon: [] }; } },
@@ -101,7 +106,30 @@
     { id: 'p4-7', planet: 4, par: 22, boss: true, starter: 'function safe(n) {\n  for (let i = 0; i < n; i++) {\n    if (robot.scan() === "meteor") {\n      robot.zap();\n    }\n    robot.move(1);\n  }\n}\nfunction load() {\n  robot.turnLeft();\n  robot.pick();\n  robot.turnRight();\n  robot.turnRight();\n  robot.drop();\n  robot.turnLeft();\n}\nsafe(2);\nload();\n', solution: 'function safe(n) {\n  for (let i = 0; i < n; i++) {\n    if (robot.scan() === "meteor") {\n      robot.zap();\n    }\n    robot.move(1);\n  }\n}\nfunction load() {\n  robot.turnLeft();\n  robot.pick();\n  robot.turnRight();\n  robot.turnRight();\n  robot.drop();\n  robot.turnLeft();\n}\nsafe(2);\nload();\nsafe(2);\nrobot.turnRight();\nsafe(3);\nrobot.turnLeft();\nsafe(1);\nload();\nsafe(1);\nrobot.charge(robot.read());', variants: [[1, 0, 1, 0, 6], [0, 1, 0, 1, 9], [1, 1, 1, 1, 3]],
       keys: ['safe(1);|', 'load();|', 'robot.turnRight();|', 'robot.turnLeft();|', 'robot.charge(robot.read());|'],
       build: function (v) { return { w: 9, h: 6, start: [1, 1, 0], goal: [7, 4], open: [[1, 1, 5, 1], [5, 1, 5, 4], [5, 4, 7, 4]], ore: [[2, 1], [5, 2]], beacon: [[7, 4, v[4]]], box: [[3, 0], [6, 3]], slot: [[3, 2], [6, 5]],
-        met: [[3, 1], [4, 1], [5, 3], [7, 4]].filter(function (m, i) { return v[i]; }), need: v[4] }; } }
+        met: [[3, 1], [4, 1], [5, 3], [7, 4]].filter(function (m, i) { return v[i]; }), need: v[4] }; } },
+
+    /* ดาว 5 จรวดกลับบ้าน: อาร์เรย์ · ป้ายที่ค่าเป็นรายการ read() คืนสำเนา · need เป็นรายการ = charge() เทียบทุกช่องตามลำดับ */
+    { id: 'p5-1', planet: 5, par: 6, starter: 'let route = [4, 2, 3];\nrobot.move(route[0]);\nrobot.turnRight();\n', solution: 'let route = [4, 2, 3];\nrobot.move(route[0]);\nrobot.turnRight();\nrobot.move(route[1]);\nrobot.turnRight();\nrobot.move(route[2]);',
+      keys: ['robot.move(route[|]);', 'robot.turnRight();|'],
+      build: function () { return walk([4, 2, 3], { ore: [[3, 1], [3, 3]] }); } },
+    { id: 'p5-2', planet: 5, par: 4, starter: 'let route = robot.read();\n', solution: 'let route = robot.read();\nfor (let i = 0; i < route.length; i++) {\n  robot.move(route[i]);\n  robot.turnRight();\n}', variants: [[5, 4, 3], [5, 4, 5, 2], [3, 2]],
+      keys: ['for (let i = 0; i < |; i++) {\n  \n}', 'route.length', 'robot.move(route[i]);|', 'robot.turnRight();|'],
+      build: function (v) { return walk(v, { ore: [[2, 1]], beacon: [[1, 1, v]] }); } },
+    { id: 'p5-3', planet: 5, par: 6, starter: 'let log = [];\nfor (let i = 0; i < 4; i++) {\n  robot.move(1);\n  \n}\nrobot.move(1);\nrobot.charge(log);\n', solution: 'let log = [];\nfor (let i = 0; i < 4; i++) {\n  robot.move(1);\n  log.push(robot.read());\n}\nrobot.move(1);\nrobot.charge(log);', variants: [[3, 8, 2, 5], [7, 7, 1, 4], [9, 6, 3, 2]],
+      keys: ['log.push(|);', 'robot.read()'],
+      build: function (v) { return walk([5], { ore: [[3, 1]], beacon: v.map(function (n, i) { return [2 + i, 1, n]; }), need: v }); } },
+    { id: 'p5-4', planet: 5, par: 7, starter: 'let nums = robot.read();\nlet best = 0;\n\nrobot.move(5);\nrobot.charge(best);\n', solution: 'let nums = robot.read();\nlet best = 0;\nfor (let i = 0; i < nums.length; i++) {\n  if (nums[i] > best) {\n    best = nums[i];\n  }\n}\nrobot.move(5);\nrobot.charge(best);', variants: [[3, 8, 5], [9, 2, 4, 6], [1, 4, 7]],
+      keys: ['for (let i = 0; i < |; i++) {\n  \n}', 'nums.length', 'if (|) {\n  \n}', 'nums[i] > best', 'best = nums[i];|'],
+      build: function (v) { return walk([5], { ore: [[4, 1]], beacon: [[1, 1, v]], need: Math.max.apply(null, v) }); } },
+    { id: 'p5-5', planet: 5, par: 9, starter: 'let nums = robot.read();\nlet good = [];\nfor (let i = 0; i < nums.length; i++) {\n  \n}\nrobot.move(4);\nrobot.turnRight();\nrobot.move(2);\nrobot.charge(good);\n', solution: 'let nums = robot.read();\nlet good = [];\nfor (let i = 0; i < nums.length; i++) {\n  if (nums[i] > 5) {\n    good.push(nums[i]);\n  }\n}\nrobot.move(4);\nrobot.turnRight();\nrobot.move(2);\nrobot.charge(good);', variants: [[7, 2, 9], [4, 6, 8, 1], [5, 9]],
+      keys: ['if (|) {\n  \n}', 'nums[i] > 5', 'good.push(nums[i]);|'],
+      build: function (v) { return walk([4, 2], { ore: [[5, 2]], beacon: [[1, 1, v]], need: v.filter(function (n) { return n > 5; }) }); } },
+    { id: 'p5-6', planet: 5, par: 8, starter: 'let plan = robot.read();\nfor (let i = 0; i < plan.length; i++) {\n  if (plan[i] === "F") {\n    robot.move(1);\n  }\n  \n}\n', solution: 'let plan = robot.read();\nfor (let i = 0; i < plan.length; i++) {\n  if (plan[i] === "F") {\n    robot.move(1);\n  }\n  if (plan[i] === "R") {\n    robot.turnRight();\n  }\n  if (plan[i] === "L") {\n    robot.turnLeft();\n  }\n}', variants: ['FFRFLF', 'FRFFLF', 'FFFRFRF'],
+      keys: ['if (|) {\n  \n}', 'plan[i] === ', '"R"', '"L"', 'robot.turnRight();|', 'robot.turnLeft();|'],
+      build: function (v) { var x = 1, y = 1, d = 0, open = [[1, 1, 1, 1]]; v.split('').forEach(function (c) { if (c === 'F') { x += DIRS[d][0]; y += DIRS[d][1]; open.push([x, y, x, y]); } else d = (d + (c === 'R' ? 1 : 3)) % 4; }); return { w: 6, h: 5, start: [1, 1, 0], goal: [x, y], open: open, ore: [[2, 1]], beacon: [[1, 1, v.split('')]] }; } },
+    { id: 'p5-7', planet: 5, par: 9, boss: true, starter: 'let route = robot.read();\nlet fuel = [];\n', solution: 'let route = robot.read();\nlet fuel = [];\nfor (let i = 0; i < route.length; i++) {\n  robot.move(route[i]);\n  let f = robot.read();\n  if (f > 5) {\n    fuel.push(f);\n  }\n  robot.turnRight();\n}\nrobot.charge(fuel);', variants: [[[5, 4, 3], [7, 2, 9]], [[5, 4, 5, 2], [3, 8, 6, 1]], [[4, 3, 4], [6, 4, 9]]],
+      keys: ['for (let i = 0; i < |; i++) {\n  \n}', 'route.length', 'robot.move(route[i]);|', 'let f = robot.read();|', 'if (|) {\n  \n}', 'f > 5', 'fuel.push(f);|', 'robot.turnRight();|', 'robot.charge(fuel);|'],
+      build: function (v) { var x = 1, y = 1; return walk(v[0], { ore: [[2, 1], [1 + v[0][0], 3]], beacon: [[1, 1, v[0]]].concat(v[0].map(function (n, i) { x += DIRS[i % 4][0] * n; y += DIRS[i % 4][1] * n; return [x, y, v[1][i]]; })), need: v[1].filter(function (n) { return n > 5; }) }); } }
   ];
   function level(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
   function maps(lv) { return (lv.variants || [null]).map(function (v) { var m = lv.build(v); if (lv.planet) m.planet = lv.planet; return m; }); }
@@ -110,6 +138,10 @@
 
   /* หุ่นบนแผนที่ m: ทุกคำสั่งเขียนลง steps (หน้าเว็บเอาไปเล่นภาพ) · ผิดพลาด = บันทึก end แล้วโยน error หยุดโค้ดผู้เรียน
      lineNo() = บรรทัดของโค้ดผู้เรียนที่กำลังเรียก (0 = ไม่รู้) */
+  function sign(v) { // ข้อความบนป้าย: รายการแบ่งสองแถวให้อ่านออกบนจอเล็ก
+    if (!Array.isArray(v)) return [String(v)]; var k = Math.ceil(v.length / 2), g = typeof v[0] === 'string' ? '' : ' '; return v.length < 3 ? [v.join(g)] : [v.slice(0, k).join(g), v.slice(k).join(g)];
+  }
+  function show(v) { return Array.isArray(v) ? '[' + v.map(show).join(', ') + ']' : String(v); }
   function makeRobot(m, lineNo) {
     var x = m.start[0], y = m.start[1], dir = m.start[2], steps = [], left = m.ore.map(String), met = (m.met || []).map(String), box = (m.box || []).map(String), slot = (m.slot || []).map(String), held = false, end = null;
     function add(s) {
@@ -129,7 +161,7 @@
       api: {
         move: function (n) {
           if (end) throw new Error('robot stopped');
-          if (n === undefined) n = 1;
+          if (n === undefined) { if (arguments.length) stop('undef'); n = 1; } // move(route[9]) = ช่องที่ไม่มี
           if (typeof n !== 'number' || !(n >= 0) || n % 1) stop('number', typeof n === 'string' ? '"' + n + '"' : String(n));
           for (var i = 0; i < n; i++) {
             var nx = x + DIRS[dir][0], ny = y + DIRS[dir][1];
@@ -145,7 +177,7 @@
         read: function () {
           if (end) throw new Error('robot stopped');
           for (var i = 0; i < m.beacon.length; i++) if (m.beacon[i][0] === x && m.beacon[i][1] === y) {
-            add({ op: 'read', at: i, v: m.beacon[i][2] }); return m.beacon[i][2];
+            var v = m.beacon[i][2]; add({ op: 'read', at: i, v: v }); return Array.isArray(v) ? v.slice() : v;
           }
           stop('nobeacon');
         },
@@ -172,7 +204,7 @@
         charge: function (n) {
           if (end) throw new Error('robot stopped');
           if (m.need === undefined || x !== m.goal[0] || y !== m.goal[1]) stop('nocharger');
-          if (n !== m.need) stop('charge', { need: m.need, got: String(n) });
+          if (show(n) !== show(m.need) || typeof n !== typeof m.need) stop('charge', { need: show(m.need), got: show(n) });
           add({ op: 'charge', v: n });
         }
       }
@@ -212,6 +244,6 @@
   }
   function starCount(bits) { return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1); }
 
-  return { LEVELS: LEVELS, DIRS: DIRS, PASS: PASS, ORE: ORE, SHORT: SHORT, level: level, planet: planet, slip: slip, maps: maps, isOpen: isOpen, makeRobot: makeRobot,
+  return { LEVELS: LEVELS, DIRS: DIRS, PASS: PASS, ORE: ORE, SHORT: SHORT, level: level, planet: planet, slip: slip, maps: maps, isOpen: isOpen, sign: sign, makeRobot: makeRobot,
     countCommands: countCommands, judge: judge, starCount: starCount };
 });
