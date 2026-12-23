@@ -433,8 +433,17 @@ export function create() {
     });
     base.team.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.robots = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); carry(false);
+  function birds(n) { // ชุด Linux: เพนกวินด่านละหนึ่งตัว ยืนสองแถว
+    if (!base.birds) base.birds = Array.from({ length: 10 }, (_, i) => {
+      const q = new T.Group(), back = i > 4, ball = (r, m, x, y, z, sx, sy, sz) => { const o = mesh(q, new T.SphereGeometry(r, 20, 16), m, x, y, z); o.scale.set(sx, sy, sz); return o; }; q.position.set(.75 + (i % 5) * .82 + (back ? .4 : 0), 0, back ? 2.45 : 3.35); q.rotation.y = (i % 3 - 1) * .25; base.g.add(q);
+      ball(.3, M.navy, 0, .42, 0, 1, 1.4, .95); ball(.25, M.white, 0, .36, .1, .92, 1.25, .85);
+      for (const x of [-.1, .1]) { ball(.055, M.white, x, .68, .23, 1, 1, .7); ball(.026, M.navy, x, .68, .275, 1, 1, .7); ball(.09, M.gold, x * 1.1, .04, .14, 1, .4, 1.5); ball(.12, M.navy, x * 3, .42, 0, .4, 1.6, .9).rotation.z = x * 3; }
+      ball(.06, M.gold, 0, .58, .3, 1, .55, 1.3); return q;
+    });
+    base.birds.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.birds = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
