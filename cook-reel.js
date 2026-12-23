@@ -40,7 +40,13 @@
     'kitchen-basics::6': [
       { v: 'spoons3', s: 5.6, th: ['3 ช้อนชา = 1 ช้อนโต๊ะ', 'หนึ่งช้อนโต๊ะเท่ากับ 15 มล.'], en: ['3 tsp = 1 tbsp', 'One tablespoon is 15 ml'] },
       { v: 'cup240', s: 5.6, th: ['1 ถ้วย = 240 มล.', 'เท่ากับ 16 ช้อนโต๊ะ'], en: ['1 cup = 240 ml', 'That is 16 tablespoons'], tag: [[14, 37, ['240 มล.', '240 ml']]] },
-      { v: 'weigh', s: 5.6, th: ['ถ้วยเท่ากัน หนักไม่เท่ากัน', 'สูตรบอกเป็นกรัม ใช้ตาชั่ง'], en: ['Same cup, different weight', 'If the recipe says grams, use a scale'], tag: [[20, 22, ['แป้ง 120 ก.', 'Flour 120 g']], [80, 72, ['น้ำตาล 200 ก.', 'Sugar 200 g']]] }]
+      { v: 'weigh', s: 5.6, th: ['ถ้วยเท่ากัน หนักไม่เท่ากัน', 'สูตรบอกเป็นกรัม ใช้ตาชั่ง'], en: ['Same cup, different weight', 'If the recipe says grams, use a scale'], tag: [[20, 22, ['แป้ง 120 ก.', 'Flour 120 g']], [80, 72, ['น้ำตาล 200 ก.', 'Sugar 200 g']]] }],
+    'thai-recipes::0': [
+      { v: 'ty1', s: 5.6, th: ['ต้มหัวกับเปลือกกุ้ง', 'จนน้ำเป็นสีส้ม แล้วช้อนเปลือกทิ้ง'], en: ['Boil the shells', 'Until the water turns orange, then strain'] },
+      { v: 'ty2', s: 5.8, th: ['ใส่สมุนไพร', 'ตะไคร้ ข่า ใบมะกรูด หอมแดง พริก ต้มให้กลิ่นออก'], en: ['Add the herbs', 'Lemongrass, galangal, lime leaf, shallot, chili'] },
+      { v: 'ty3', s: 5.6, th: ['น้ำพริกเผา น้ำปลา', 'คนให้ละลาย แล้วชิม'], en: ['Chili paste, fish sauce', 'Stir until dissolved, then taste'] },
+      { v: 'ty4', s: 6.2, th: ['เห็ดก่อน กุ้งทีหลัง', 'กุ้งแค่ 30 วินาที–1 นาที นานไปเหนียว'], en: ['Mushrooms, then shrimp', 'Shrimp 30 s–1 min, longer turns rubbery'] },
+      { v: 'ty5', s: 5.6, th: ['ปิดไฟแล้วบีบมะนาว', 'บีบตอนเดือดจะขมและหายหอม โรยผักชี'], en: ['Heat off, then lime', 'Boiling makes it bitter, finish with cilantro'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
