@@ -825,7 +825,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
     expect(await titles(page, '#areaGroups > .tile-group > h2')).toEqual(['เอกสาร', 'วิศวกรรม', 'ข้อมูล/รายงาน']);
     await expect(page.locator('#areaGroups > .tile-group')).toHaveCount(3); // ทุกกล่องมีชื่อกลุ่ม ไม่มีกล่องลอย
     const docs = page.locator('#areaGroups > .tile-group').first();
-    expect(await docs.locator('.tile-title').evaluateAll((e) => e.map((x) => x.textContent))).toEqual(['งาน Word', 'งาน Excel', 'งาน PowerPoint', 'โปรแกรมแก้ไข PDF', 'โปรแกรมเขียนแบบ 2 มิติ', 'ดึงข้อความออกจากเอกสาร', 'ตรวจสอบเอกสาร', 'เปรียบเทียบข้อมูล', 'แปลงเสียง ↔ ข้อความ']);
+    expect(await docs.locator('.tile-title').evaluateAll((e) => e.map((x) => x.textContent))).toEqual(['งาน Word', 'งาน Excel', 'งาน PowerPoint', 'โปรแกรมแก้ไข PDF', 'Plano เขียนแบบ 2 มิติ', 'ดึงข้อความออกจากเอกสาร', 'ตรวจสอบเอกสาร', 'เปรียบเทียบข้อมูล', 'แปลงเสียง ↔ ข้อความ']);
     await expect(docs.locator('a[href$="text-to-speech.html"]')).toHaveCount(1);
     // PM (บันทึกงานบำรุงรักษา) อยู่กลุ่มวิศวกรรมเหมือนเดิม
     await expect(page.locator('#areaGroups > .tile-group').nth(1).locator('a[href$="maintenance.html"]')).toHaveCount(1);

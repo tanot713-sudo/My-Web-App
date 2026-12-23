@@ -174,7 +174,7 @@
             { key: 'excel',        label: 'งาน Excel', labelEn: 'Excel', icon: 'file-spreadsheet', href: 'excel-pro.html', keywords: 'excel ตาราง xlsx' },
             { key: 'powerpoint',   label: 'งาน PowerPoint', labelEn: 'PowerPoint', icon: 'presentation', href: 'slides.html', keywords: 'powerpoint สไลด์ นำเสนอ pptx' },
             { key: 'pdf-pro',      label: 'โปรแกรมแก้ไข PDF', labelEn: 'PDF editor', icon: 'file-text', href: 'pdf-pro.html', keywords: 'pdf แก้ไข pdf editor ใส่ความเห็น annotate ฟอร์ม จัดหน้า' },
-            { key: 'cad-pro',      label: 'โปรแกรมเขียนแบบ 2 มิติ', labelEn: '2D drafting', icon: 'pencil-ruler', href: 'cad-pro.html', keywords: 'cad dxf เขียนแบบ แบบ 2d drafting drawing autocad ร่างแบบ' },
+            { key: 'cad-pro',      label: 'Plano เขียนแบบ 2 มิติ', labelEn: 'Plano 2D drafting', icon: 'pencil-ruler', href: 'cad-pro.html', keywords: 'plano cad dxf เขียนแบบ แบบ 2d drafting drawing autocad ร่างแบบ' },
             { key: 'extract-text', label: 'ดึงข้อความออกจากเอกสาร', labelEn: 'Extract text from documents', icon: 'copy', href: 'extract-text.html', keywords: 'ocr ดึงข้อความ pdf' },
             { key: 'doc-check',    label: 'ตรวจสอบเอกสาร', labelEn: 'Document check', icon: 'circle-check', href: 'doc-check.html', keywords: 'ตรวจเอกสาร สะกด ไวยากรณ์ proofread' },
             { key: 'data-compare', label: 'เปรียบเทียบข้อมูล', labelEn: 'Compare data', icon: 'arrow-up-down', href: 'compare.html', keywords: 'เปรียบเทียบ diff compare เทียบ ใบเสนอราคา ให้คะแนน จัดซื้อ' },
@@ -735,7 +735,7 @@
   var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
   /* ป้ายคำเดียวบรรทัดเดียว ต้องพอดีปุ่มกว้าง 72px (จอ 360) แม้ตัวอักษรใหญ่ขึ้น 20% — เทสต์วัดทุกรายการ · ไม่มีในนี้ = ป้ายของ MENU สั้นพออยู่แล้ว */
   var TAB_SHORT = {
-    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['เขียนแบบ', 'Drafting'],
+    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['Plano', 'Plano'],
     'extract-text': ['OCR', 'OCR'], 'doc-check': ['ตรวจคำ', 'Check'], 'data-compare': ['เทียบ', 'Compare'], tts: ['เสียง', 'Speech'],
     cad: ['CAD', 'CAD'], 'est-cost': ['ราคา', 'Estimate'], maintenance: ['งานซ่อม', 'Repairs'], electrical: ['ไฟฟ้า', 'Electric'],
     'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['การเงิน', 'Budget'], insurance: ['ประกัน', 'Policies'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],

@@ -1,0 +1,7234 @@
+  0
+SECTION
+  2
+HEADER
+  9
+$ACADVER
+  1
+AC1032
+  9
+$DWGCODEPAGE
+  3
+ANSI_1252
+  9
+$EXTMIN
+ 10
+-75.0
+ 20
+-5550.0
+ 30
+0.0
+  9
+$EXTMAX
+ 10
+11875.0
+ 20
+1400.0
+ 30
+0.0
+  9
+$INSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$LIMMIN
+ 10
+0.0
+ 20
+0.0
+  9
+$LIMMAX
+ 10
+420.0
+ 20
+297.0
+  9
+$SNAPUNIT
+ 10
+0.5
+ 20
+0.5
+  9
+$GRIDUNIT
+ 10
+0.5
+ 20
+0.5
+  9
+$FILLMODE
+ 70
+1
+  9
+$MIRRTEXT
+ 70
+0
+  9
+$LTSCALE
+ 40
+1.0
+  9
+$ATTMODE
+ 70
+1
+  9
+$TEXTSIZE
+ 40
+2.5
+  9
+$TEXTSTYLE
+  7
+ไทย
+  9
+$CTABLESTYLE
+  7
+Standard
+  9
+$CLAYER
+  8
+0
+  9
+$CELTYPE
+  6
+ByLayer
+  9
+$CECOLOR
+ 62
+256
+  9
+$CELTSCALE
+ 40
+1.0
+  9
+$DIMSCALE
+ 40
+50.0
+  9
+$DIMSTYLE
+  2
+มิติ 1-50
+  9
+$LUNITS
+ 70
+2
+  9
+$LUPREC
+ 70
+2
+  9
+$AUNITS
+ 70
+0
+  9
+$AUPREC
+ 70
+0
+  9
+$ELEVATION
+ 40
+0.0
+  9
+$THICKNESS
+ 40
+0.0
+  9
+$FILLETRAD
+ 40
+0.0
+  9
+$ANGBASE
+ 50
+0.0
+  9
+$ANGDIR
+ 70
+0
+  9
+$PDMODE
+ 70
+0
+  9
+$PDSIZE
+ 40
+0.0
+  9
+$CELWEIGHT
+370
+-1
+  9
+$LWDISPLAY
+290
+0
+  9
+$INSUNITS
+ 70
+4
+  9
+$MEASUREMENT
+ 70
+1
+  9
+$REGENMODE
+ 70
+1
+  9
+$PSLTSCALE
+ 70
+1
+  9
+$DIMASZ
+ 40
+2.5
+  9
+$DIMEXO
+ 40
+0.0625
+  9
+$DIMEXE
+ 40
+0.18
+  9
+$DIMTXT
+ 40
+2.5
+  9
+$DIMGAP
+ 40
+0.09
+  9
+$DIMDEC
+ 70
+0
+  9
+$DIMADEC
+ 70
+0
+  9
+$DIMLFAC
+ 40
+1.0
+  9
+$DIMTAD
+ 70
+0
+  9
+$DIMTIH
+ 70
+1
+  9
+$DIMTOH
+ 70
+1
+  9
+$DIMBLK
+  1
+
+  9
+$DIMBLK1
+  1
+
+  9
+$DIMBLK2
+  1
+
+  9
+$DIMTSZ
+ 40
+0.0
+  9
+$DIMCLRD
+ 70
+0
+  9
+$DIMCLRE
+ 70
+0
+  9
+$DIMCLRT
+ 70
+0
+  9
+$DIMTFILL
+ 70
+0
+  9
+$DIMTFILLCLR
+ 70
+0
+  9
+$DIMTXSTY
+  7
+ไทย
+  9
+$DIMPOST
+  1
+
+  9
+$DIMCEN
+ 40
+0.09
+  9
+$DIMZIN
+ 70
+0
+  9
+$DIMLUNIT
+ 70
+2
+  9
+$DIMTOL
+ 70
+0
+  9
+$DIMTP
+ 40
+0.0
+  9
+$DIMTM
+ 40
+0.0
+  9
+$DIMDLI
+ 40
+0.38
+  9
+$DIMDLE
+ 40
+0.0
+  9
+$DIMJUST
+ 70
+0
+  9
+$DIMRND
+ 40
+0.0
+  9
+$DIMDSEP
+ 70
+46
+  9
+$DIMFRAC
+ 70
+0
+  9
+$DIMLIM
+ 70
+0
+  9
+$DIMTDEC
+ 70
+4
+  9
+$DIMTFAC
+ 40
+1.0
+  9
+$DIMTZIN
+ 70
+0
+  9
+$DIMALT
+ 70
+0
+  9
+$DIMALTF
+ 40
+25.4
+  9
+$DIMALTD
+ 70
+2
+  9
+$DIMAPOST
+  1
+
+  9
+$DIMALTRND
+ 40
+0.0
+  9
+$DIMALTU
+ 70
+2
+  9
+$DIMALTZ
+ 70
+0
+  9
+$DIMAUNIT
+ 70
+0
+  9
+$DIMSE1
+ 70
+0
+  9
+$DIMSE2
+ 70
+0
+  9
+$DIMSD1
+ 70
+0
+  9
+$DIMSD2
+ 70
+0
+  9
+$DIMATFIT
+ 70
+3
+  9
+$DIMTIX
+ 70
+0
+  9
+$DIMSOXD
+ 70
+0
+  9
+$DIMTOFL
+ 70
+0
+  9
+$DIMTMOVE
+ 70
+0
+  9
+$DIMTVP
+ 40
+0.0
+  9
+$DIMTOLJ
+ 70
+1
+  9
+$DIMAZIN
+ 70
+0
+  9
+$DIMARCSYM
+ 70
+0
+  9
+$DIMLDRBLK
+  1
+
+  9
+$DIMLWD
+ 70
+-2
+  9
+$DIMLWE
+ 70
+-2
+  9
+$DIMFXLON
+ 70
+0
+  9
+$DIMFXL
+ 40
+1.0
+  9
+$DIMJOGANG
+ 40
+0.7853981633974483
+  9
+$HANDSEED
+  5
+121B
+  0
+ENDSEC
+  0
+SECTION
+  2
+CLASSES
+  0
+CLASS
+  1
+TABLESTYLE
+  2
+AcDbTableStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+ 91
+1
+280
+0
+281
+0
+  0
+CLASS
+  1
+MLEADERSTYLE
+  2
+AcDbMLeaderStyle
+  3
+ObjectDBX Classes
+ 90
+4095
+ 91
+1
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBDICTIONARYWDFLT
+  2
+AcDbDictionaryWithDefault
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+1
+280
+0
+281
+0
+  0
+CLASS
+  1
+ACDBPLACEHOLDER
+  2
+AcDbPlaceHolder
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+1
+280
+0
+281
+0
+  0
+CLASS
+  1
+SCALE
+  2
+AcDbScale
+  3
+ObjectDBX Classes
+ 90
+0
+ 91
+17
+280
+0
+281
+0
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+VPORT
+  5
+11C2
+330
+0
+100
+AcDbSymbolTable
+ 70
+1
+  0
+VPORT
+  5
+11C3
+330
+11C2
+100
+AcDbSymbolTableRecord
+100
+AcDbViewportTableRecord
+  2
+*Active
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+1.0
+ 21
+1.0
+ 12
+5900.0
+ 22
+-2075.0
+ 13
+0.0
+ 23
+0.0
+ 14
+0.5
+ 24
+0.5
+ 15
+0.5
+ 25
+0.5
+ 16
+0.0
+ 26
+0.0
+ 36
+1.0
+ 17
+0.0
+ 27
+0.0
+ 37
+0.0
+ 40
+8215.625
+ 41
+1.6
+ 42
+50.0
+ 50
+0.0
+ 51
+0.0
+ 74
+3
+ 65
+1
+110
+0.0
+120
+0.0
+130
+0.0
+111
+1.0
+121
+0.0
+131
+0.0
+112
+0.0
+122
+1.0
+132
+0.0
+ 79
+0
+146
+0.0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LTYPE
+  5
+11C4
+330
+0
+100
+AcDbSymbolTable
+ 70
+5
+  0
+LTYPE
+  5
+11C5
+330
+11C4
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByBlock
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+-0.0
+  0
+LTYPE
+  5
+11C6
+330
+11C4
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+ByLayer
+ 70
+0
+  3
+
+ 72
+65
+ 73
+0
+ 40
+-0.0
+  0
+LTYPE
+  5
+11C7
+330
+11C4
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+Continuous
+ 70
+0
+  3
+Solid line
+ 72
+65
+ 73
+0
+ 40
+-0.0
+  0
+LTYPE
+  5
+11C8
+330
+11C4
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+CENTER
+ 70
+0
+  3
+Center ____ _ ____ _ ____
+ 72
+65
+ 73
+4
+ 40
+50.800000000000004
+ 49
+31.75
+ 74
+0
+ 49
+-6.35
+ 74
+0
+ 49
+6.35
+ 74
+0
+ 49
+-6.35
+ 74
+0
+  0
+LTYPE
+  5
+11C9
+330
+11C4
+100
+AcDbSymbolTableRecord
+100
+AcDbLinetypeTableRecord
+  2
+HIDDEN
+ 70
+0
+  3
+Hidden __ __ __ __
+ 72
+65
+ 73
+2
+ 40
+9.524999999999999
+ 49
+6.35
+ 74
+0
+ 49
+-3.175
+ 74
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+LAYER
+  5
+11CA
+330
+0
+100
+AcDbSymbolTable
+ 70
+15
+  0
+LAYER
+  5
+11CB
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+0
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+-3
+390
+11BE
+  0
+LAYER
+  5
+11CC
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Defpoints
+ 70
+0
+ 62
+7
+  6
+Continuous
+290
+0
+370
+-3
+390
+11BE
+  0
+LAYER
+  5
+11CD
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ผนัง
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+50
+390
+11BE
+  0
+LAYER
+  5
+11CE
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ประตูหน้าต่าง
+ 70
+0
+ 62
+4
+  6
+Continuous
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11CF
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+สุขภัณฑ์
+ 70
+0
+ 62
+6
+  6
+Continuous
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11D0
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ไฟฟ้า
+ 70
+0
+ 62
+1
+  6
+Continuous
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11D1
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ชิ้นงาน
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+50
+390
+11BE
+  0
+LAYER
+  5
+11D2
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+เส้นศูนย์กลาง
+ 70
+0
+ 62
+1
+  6
+CENTER
+370
+18
+390
+11BE
+  0
+LAYER
+  5
+11D3
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+เส้นซ่อน
+ 70
+0
+ 62
+3
+  6
+HIDDEN
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11D4
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+แรเงา
+ 70
+0
+ 62
+8
+  6
+Continuous
+370
+13
+390
+11BE
+  0
+LAYER
+  5
+11D5
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+มิติ
+ 70
+0
+ 62
+2
+  6
+Continuous
+370
+18
+390
+11BE
+  0
+LAYER
+  5
+11D6
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ข้อความ
+ 70
+0
+ 62
+3
+  6
+Continuous
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11D7
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+กรอบแบบ
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+70
+390
+11BE
+  0
+LAYER
+  5
+11D8
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ตารางรายการแบบ
+ 70
+0
+ 62
+7
+  6
+Continuous
+370
+25
+390
+11BE
+  0
+LAYER
+  5
+11D9
+330
+11CA
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+ช่องมองภาพ
+ 70
+0
+ 62
+8
+  6
+Continuous
+290
+0
+370
+13
+390
+11BE
+  0
+ENDTAB
+  0
+TABLE
+  2
+STYLE
+  5
+11DA
+330
+0
+100
+AcDbSymbolTable
+ 70
+2
+  0
+STYLE
+  5
+11DB
+330
+11DA
+100
+AcDbSymbolTableRecord
+100
+AcDbTextStyleTableRecord
+  2
+Standard
+ 70
+0
+ 40
+0.0
+ 41
+1.0
+ 50
+0.0
+ 71
+0
+ 42
+0.2
+  3
+Noto Sans Thai
+  4
+
+  0
+STYLE
+  5
+11DC
+330
+11DA
+100
+AcDbSymbolTableRecord
+100
+AcDbTextStyleTableRecord
+  2
+ไทย
+ 70
+0
+ 40
+0.0
+ 41
+1.0
+ 50
+0.0
+ 71
+0
+ 42
+0.2
+  3
+Noto Sans Thai
+  4
+
+  0
+ENDTAB
+  0
+TABLE
+  2
+VIEW
+  5
+11DD
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+UCS
+  5
+11DE
+330
+0
+100
+AcDbSymbolTable
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+APPID
+  5
+11DF
+330
+0
+100
+AcDbSymbolTable
+ 70
+5
+  0
+APPID
+  5
+11E0
+330
+11DF
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+ACAD
+ 70
+0
+  0
+APPID
+  5
+11E1
+330
+11DF
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+CADCRAFT
+ 70
+0
+  0
+APPID
+  5
+11E2
+330
+11DF
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+AcadAnnotative
+ 70
+0
+  0
+APPID
+  5
+11E3
+330
+11DF
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+AcCmTransparency
+ 70
+0
+  0
+APPID
+  5
+11E4
+330
+11DF
+100
+AcDbSymbolTableRecord
+100
+AcDbRegAppTableRecord
+  2
+AcAecLayerStandard
+ 70
+0
+  0
+ENDTAB
+  0
+TABLE
+  2
+DIMSTYLE
+  5
+11E5
+330
+0
+100
+AcDbSymbolTable
+ 70
+6
+100
+AcDbDimStyleTable
+ 71
+0
+  0
+DIMSTYLE
+105
+11E6
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+Standard
+ 70
+0
+  3
+
+ 40
+1.0
+ 41
+0.18
+ 42
+0.0625
+ 43
+0.38
+ 44
+0.18
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+0.18
+141
+0.09
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.09
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+1
+ 74
+1
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+4
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DC
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+0
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+1
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+11E7
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+ISO-25
+ 70
+0
+  3
+
+ 40
+1.0
+ 41
+2.5
+ 42
+0.625
+ 43
+3.75
+ 44
+1.25
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+2.5
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.625
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+0
+ 74
+0
+ 75
+0
+ 76
+0
+ 77
+1
+ 78
+8
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+2
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DB
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+1
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+0
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+11E8
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+มิติ 1-1
+ 70
+0
+  3
+
+ 40
+1.0
+ 41
+2.5
+ 42
+0.0625
+ 43
+0.38
+ 44
+0.18
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+0.09
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.09
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+1
+ 74
+1
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+2
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DC
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+0
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+1
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+11E9
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+มิติ 1-20
+ 70
+0
+  3
+
+ 40
+20.0
+ 41
+2.5
+ 42
+0.0625
+ 43
+0.38
+ 44
+0.18
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+0.09
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.09
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+1
+ 74
+1
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+0
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DC
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+0
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+1
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+11EA
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+มิติ 1-100
+ 70
+0
+  3
+
+ 40
+100.0
+ 41
+2.5
+ 42
+0.0625
+ 43
+0.38
+ 44
+0.18
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+0.09
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.09
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+1
+ 74
+1
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+0
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DC
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+0
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+1
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+DIMSTYLE
+105
+11EB
+330
+11E5
+100
+AcDbSymbolTableRecord
+100
+AcDbDimStyleTableRecord
+  2
+มิติ 1-50
+ 70
+0
+  3
+
+ 40
+50.0
+ 41
+2.5
+ 42
+0.0625
+ 43
+0.38
+ 44
+0.18
+ 45
+0.0
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+140
+2.5
+141
+0.09
+142
+0.0
+143
+25.4
+144
+1.0
+146
+1.0
+147
+0.09
+148
+0.0
+ 71
+0
+ 72
+0
+ 73
+1
+ 74
+1
+ 75
+0
+ 76
+0
+ 77
+0
+ 78
+0
+170
+0
+171
+2
+176
+0
+177
+0
+178
+0
+179
+0
+271
+0
+272
+4
+273
+2
+275
+0
+276
+0
+277
+2
+278
+46
+280
+0
+284
+0
+285
+0
+340
+11DC
+ 49
+1.0
+ 50
+0.7853981633974483
+ 79
+0
+ 90
+0
+145
+0.0
+172
+0
+174
+0
+175
+0
+279
+0
+281
+0
+282
+0
+283
+1
+289
+3
+290
+0
+371
+-2
+372
+-2
+  0
+ENDTAB
+  0
+TABLE
+  2
+BLOCK_RECORD
+  5
+11EC
+330
+0
+100
+AcDbSymbolTable
+ 70
+16
+  0
+BLOCK_RECORD
+  5
+1191
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Model_Space
+340
+11BF
+  0
+BLOCK_RECORD
+  5
+1192
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Paper_Space
+340
+11C0
+  0
+BLOCK_RECORD
+  5
+1193
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Paper_Space0
+340
+11C1
+  0
+BLOCK_RECORD
+  5
+1194
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ความหยาบผิว
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1195
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ตารางรายการแบบ
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1196
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ประตูบานคู่
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1197
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ประตูบานเดี่ยว
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1198
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ผิวตัดเนื้อ
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+1199
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+ผิวห้ามตัดเนื้อ
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119A
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+สวิตช์ไฟ
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119B
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+หน้าต่าง
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119C
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+อ่างล้างหน้า
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119D
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+อ่างอาบน้ำ
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119E
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+เต้ารับไฟฟ้า
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+119F
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+โคมไฟเพดาน
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+BLOCK_RECORD
+  5
+11A0
+330
+11EC
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+โถสุขภัณฑ์
+340
+0
+ 70
+0
+280
+1
+281
+0
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+BLOCKS
+  0
+BLOCK
+  5
+11ED
+330
+1191
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Model_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Model_Space
+  1
+
+  0
+ENDBLK
+  5
+11EE
+330
+1191
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11EF
+330
+1192
+100
+AcDbEntity
+ 67
+1
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Paper_Space
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Paper_Space
+  1
+
+  0
+ENDBLK
+  5
+11F0
+330
+1192
+100
+AcDbEntity
+ 67
+1
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11F1
+330
+1193
+100
+AcDbEntity
+ 67
+1
+  8
+0
+100
+AcDbBlockBegin
+  2
+*Paper_Space0
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+*Paper_Space0
+  1
+
+  0
+ENDBLK
+  5
+11F2
+330
+1193
+100
+AcDbEntity
+ 67
+1
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11F3
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ความหยาบผิว
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ความหยาบผิว
+  1
+
+  4
+ไม่กำหนดวิธีทำผิว ปลายแหลมแตะผิว แบบ 1:50 ใส่สเกล 50
+  0
+LINE
+  5
+13A
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-2.0207259421636907
+ 20
+3.5
+ 30
+0.0
+ 11
+0.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+13B
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+4.3301270189221945
+ 21
+7.5
+ 31
+0.0
+  0
+LINE
+  5
+13C
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+4.3301270189221945
+ 20
+7.5
+ 30
+0.0
+ 11
+17.330127018922195
+ 21
+7.5
+ 31
+0.0
+  0
+ATTDEF
+  5
+13D
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+5.130127018922194
+ 20
+4.0
+ 30
+0.0
+ 40
+2.5
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ค่าความหยาบผิว เช่น Ra 3.2
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+ENDBLK
+  5
+11F4
+330
+1194
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11F5
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ตารางรายการแบบ
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ตารางรายการแบบ
+  1
+
+  4
+กว้าง 180 สูง 34 มม. บนกระดาษ จุดแทรกที่มุมล่างขวา
+  0
+LWPOLYLINE
+  5
+164
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+-180.0
+ 20
+0.0
+ 10
+0.0
+ 20
+0.0
+ 10
+0.0
+ 20
+34.0
+ 10
+-180.0
+ 20
+34.0
+  0
+LINE
+  5
+165
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-180.0
+ 20
+23.0
+ 30
+0.0
+ 11
+0.0
+ 21
+23.0
+ 31
+0.0
+  0
+LINE
+  5
+166
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-180.0
+ 20
+12.0
+ 30
+0.0
+ 11
+0.0
+ 21
+12.0
+ 31
+0.0
+  0
+LINE
+  5
+167
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-135.0
+ 20
+0.0
+ 30
+0.0
+ 11
+-135.0
+ 21
+12.0
+ 31
+0.0
+  0
+LINE
+  5
+168
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-90.0
+ 20
+0.0
+ 30
+0.0
+ 11
+-90.0
+ 21
+12.0
+ 31
+0.0
+  0
+LINE
+  5
+169
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-45.0
+ 20
+0.0
+ 30
+0.0
+ 11
+-45.0
+ 21
+12.0
+ 31
+0.0
+  0
+TEXT
+  5
+16A
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-177.0
+ 20
+26.5
+ 30
+0.0
+ 40
+2.5
+  1
+ชื่อโครงการ
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+16B
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-152.0
+ 20
+26.5
+ 30
+0.0
+ 40
+4.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ชื่อโครงการ
+  2
+ชื่อโครงการ
+ 70
+0
+280
+0
+  0
+TEXT
+  5
+16C
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-177.0
+ 20
+15.5
+ 30
+0.0
+ 40
+2.5
+  1
+ชื่อแบบ
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+16D
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-152.0
+ 20
+15.5
+ 30
+0.0
+ 40
+4.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ชื่อแบบ
+  2
+ชื่อแบบ
+ 70
+0
+280
+0
+  0
+TEXT
+  5
+16E
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-178.0
+ 20
+8.4
+ 30
+0.0
+ 40
+1.8
+  1
+มาตราส่วน
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+16F
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-178.0
+ 20
+2.4
+ 30
+0.0
+ 40
+3.0
+  1
+1:50
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+มาตราส่วน
+  2
+มาตราส่วน
+ 70
+0
+280
+0
+  0
+TEXT
+  5
+170
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-133.0
+ 20
+8.4
+ 30
+0.0
+ 40
+1.8
+  1
+วันที่
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+171
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-133.0
+ 20
+2.4
+ 30
+0.0
+ 40
+3.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+วันที่
+  2
+วันที่
+ 70
+0
+280
+0
+  0
+TEXT
+  5
+172
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-88.0
+ 20
+8.4
+ 30
+0.0
+ 40
+1.8
+  1
+ผู้ออกแบบ
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+173
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-88.0
+ 20
+2.4
+ 30
+0.0
+ 40
+3.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ผู้ออกแบบ
+  2
+ผู้ออกแบบ
+ 70
+0
+280
+0
+  0
+TEXT
+  5
+174
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-43.0
+ 20
+8.4
+ 30
+0.0
+ 40
+1.8
+  1
+เลขที่แบบ
+  7
+ไทย
+100
+AcDbText
+  0
+ATTDEF
+  5
+175
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-43.0
+ 20
+2.4
+ 30
+0.0
+ 40
+3.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+เลขที่แบบ
+  2
+เลขที่แบบ
+ 70
+0
+280
+0
+  0
+ENDBLK
+  5
+11F6
+330
+1195
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11F7
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ประตูบานคู่
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ประตูบานคู่
+  1
+
+  4
+ช่องกว้าง 1800 มม. จุดแทรกที่บานพับซ้าย
+  0
+LWPOLYLINE
+  5
+108
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+40.0
+ 20
+0.0
+ 10
+40.0
+ 20
+900.0
+ 10
+0.0
+ 20
+900.0
+  0
+ARC
+  5
+109
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+900.0
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+  0
+LWPOLYLINE
+  5
+10A
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+1760.0
+ 20
+0.0
+ 10
+1800.0
+ 20
+0.0
+ 10
+1800.0
+ 20
+900.0
+ 10
+1760.0
+ 20
+900.0
+  0
+ARC
+  5
+10B
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+1800.0
+ 20
+0.0
+ 30
+0.0
+ 40
+900.0
+100
+AcDbArc
+ 50
+90.0
+ 51
+180.0
+  0
+ENDBLK
+  5
+11F8
+330
+1196
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11F9
+330
+1197
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ประตูบานเดี่ยว
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ประตูบานเดี่ยว
+  1
+
+  4
+ช่องกว้าง 900 มม. จุดแทรกที่บานพับ
+  0
+LWPOLYLINE
+  5
+102
+330
+1197
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+40.0
+ 20
+0.0
+ 10
+40.0
+ 20
+900.0
+ 10
+0.0
+ 20
+900.0
+  0
+ARC
+  5
+103
+330
+1197
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+900.0
+100
+AcDbArc
+ 50
+0.0
+ 51
+90.0
+  0
+ENDBLK
+  5
+11FA
+330
+1197
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11FB
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ผิวตัดเนื้อ
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ผิวตัดเนื้อ
+  1
+
+  4
+ต้องตัดเนื้อวัสดุออก ปลายแหลมแตะผิว แบบ 1:50 ใส่สเกล 50
+  0
+LINE
+  5
+143
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-2.0207259421636907
+ 20
+3.5
+ 30
+0.0
+ 11
+0.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+144
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+4.3301270189221945
+ 21
+7.5
+ 31
+0.0
+  0
+LINE
+  5
+145
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+4.3301270189221945
+ 20
+7.5
+ 30
+0.0
+ 11
+17.330127018922195
+ 21
+7.5
+ 31
+0.0
+  0
+LINE
+  5
+146
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-2.0207259421636907
+ 20
+3.5
+ 30
+0.0
+ 11
+2.0207259421636907
+ 21
+3.5
+ 31
+0.0
+  0
+ATTDEF
+  5
+147
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+5.130127018922194
+ 20
+4.0
+ 30
+0.0
+ 40
+2.5
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ค่าความหยาบผิว เช่น Ra 3.2
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+ENDBLK
+  5
+11FC
+330
+1198
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11FD
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+ผิวห้ามตัดเนื้อ
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+ผิวห้ามตัดเนื้อ
+  1
+
+  4
+ห้ามตัดเนื้อวัสดุออก ปลายแหลมแตะผิว แบบ 1:50 ใส่สเกล 50
+  0
+LINE
+  5
+14D
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-2.0207259421636907
+ 20
+3.5
+ 30
+0.0
+ 11
+0.0
+ 21
+0.0
+ 31
+0.0
+  0
+LINE
+  5
+14E
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+4.3301270189221945
+ 21
+7.5
+ 31
+0.0
+  0
+LINE
+  5
+14F
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+4.3301270189221945
+ 20
+7.5
+ 30
+0.0
+ 11
+17.330127018922195
+ 21
+7.5
+ 31
+0.0
+  0
+CIRCLE
+  5
+150
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+2.3333333333333335
+ 30
+0.0
+ 40
+1.1666666666666667
+  0
+ATTDEF
+  5
+151
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+5.130127018922194
+ 20
+4.0
+ 30
+0.0
+ 40
+2.5
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttributeDefinition
+280
+0
+  3
+ค่าความหยาบผิว เช่น Ra 3.2
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+ENDBLK
+  5
+11FE
+330
+1199
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+11FF
+330
+119A
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+สวิตช์ไฟ
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+สวิตช์ไฟ
+  1
+
+  4
+วงกลม 150 มม. จุดแทรกกลางวงกลม
+  0
+CIRCLE
+  5
+12E
+330
+119A
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+75.0
+  0
+TEXT
+  5
+12F
+330
+119A
+100
+AcDbEntity
+  8
+0
+100
+AcDbText
+ 10
+-34.60084033613445
+ 20
+-45.0
+ 30
+0.0
+ 40
+90.0
+  1
+S
+  7
+ไทย
+ 72
+1
+ 11
+0.0
+ 21
+0.0
+ 31
+0.0
+100
+AcDbText
+ 73
+2
+  0
+ENDBLK
+  5
+1200
+330
+119A
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1201
+330
+119B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+หน้าต่าง
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+หน้าต่าง
+  1
+
+  4
+กว้าง 1200 มม. หนา 100 มม. จุดแทรกที่ปลายซ้าย กลางผนัง
+  0
+LWPOLYLINE
+  5
+10F
+330
+119B
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+-50.0
+ 10
+1200.0
+ 20
+-50.0
+ 10
+1200.0
+ 20
+50.0
+ 10
+0.0
+ 20
+50.0
+  0
+LINE
+  5
+110
+330
+119B
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+-16.666666666666668
+ 30
+0.0
+ 11
+1200.0
+ 21
+-16.666666666666668
+ 31
+0.0
+  0
+LINE
+  5
+111
+330
+119B
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+16.666666666666668
+ 30
+0.0
+ 11
+1200.0
+ 21
+16.666666666666668
+ 31
+0.0
+  0
+ENDBLK
+  5
+1202
+330
+119B
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1203
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+อ่างล้างหน้า
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+อ่างล้างหน้า
+  1
+
+  4
+กว้าง 500 ลึก 400 มม. จุดแทรกกลางด้านที่ชิดผนัง
+  0
+LWPOLYLINE
+  5
+11C
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+8
+ 70
+1
+ 10
+-250.0
+ 20
+-360.0
+ 42
+0.41421356237309503
+ 10
+-210.0
+ 20
+-400.0
+ 10
+210.0
+ 20
+-400.0
+ 42
+0.41421356237309503
+ 10
+250.0
+ 20
+-360.0
+ 10
+250.0
+ 20
+-40.0
+ 42
+0.41421356237309503
+ 10
+210.0
+ 20
+0.0
+ 10
+-210.0
+ 20
+0.0
+ 42
+0.41421356237309503
+ 10
+-250.0
+ 20
+-40.0
+  0
+ELLIPSE
+  5
+11D
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbEllipse
+ 10
+0.0
+ 20
+-220.0
+ 30
+0.0
+ 11
+190.0
+ 21
+0.0
+ 31
+0.0
+ 40
+0.7
+ 41
+0.0
+ 42
+6.283185307179586
+  0
+CIRCLE
+  5
+11E
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+-220.0
+ 30
+0.0
+ 40
+20.0
+  0
+CIRCLE
+  5
+11F
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+-45.0
+ 30
+0.0
+ 40
+18.0
+  0
+ENDBLK
+  5
+1204
+330
+119C
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1205
+330
+119D
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+อ่างอาบน้ำ
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+อ่างอาบน้ำ
+  1
+
+  4
+กว้าง 700 ยาว 1600 มม. จุดแทรกที่มุมล่างซ้าย
+  0
+LWPOLYLINE
+  5
+123
+330
+119D
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+4
+ 70
+1
+ 10
+0.0
+ 20
+0.0
+ 10
+700.0
+ 20
+0.0
+ 10
+700.0
+ 20
+1600.0
+ 10
+0.0
+ 20
+1600.0
+  0
+LWPOLYLINE
+  5
+124
+330
+119D
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+8
+ 70
+1
+ 10
+60.0
+ 20
+260.0
+ 42
+0.41421356237309503
+ 10
+260.0
+ 20
+60.0
+ 10
+440.0
+ 20
+60.0
+ 42
+0.41421356237309503
+ 10
+640.0
+ 20
+260.0
+ 10
+640.0
+ 20
+1340.0
+ 42
+0.41421356237309503
+ 10
+440.0
+ 20
+1540.0
+ 10
+260.0
+ 20
+1540.0
+ 42
+0.41421356237309503
+ 10
+60.0
+ 20
+1340.0
+  0
+CIRCLE
+  5
+125
+330
+119D
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+350.0
+ 20
+1380.0
+ 30
+0.0
+ 40
+30.0
+  0
+ENDBLK
+  5
+1206
+330
+119D
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1207
+330
+119E
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+เต้ารับไฟฟ้า
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+เต้ารับไฟฟ้า
+  1
+
+  4
+วงกลม 150 มม. จุดแทรกกลางวงกลม
+  0
+CIRCLE
+  5
+129
+330
+119E
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+75.0
+  0
+LINE
+  5
+12A
+330
+119E
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-25.0
+ 20
+-110.0
+ 30
+0.0
+ 11
+-25.0
+ 21
+110.0
+ 31
+0.0
+  0
+LINE
+  5
+12B
+330
+119E
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+25.0
+ 20
+-110.0
+ 30
+0.0
+ 11
+25.0
+ 21
+110.0
+ 31
+0.0
+  0
+ENDBLK
+  5
+1208
+330
+119E
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+1209
+330
+119F
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+โคมไฟเพดาน
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+โคมไฟเพดาน
+  1
+
+  4
+วงกลม 300 มม. จุดแทรกกลางวงกลม
+  0
+CIRCLE
+  5
+133
+330
+119F
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+150.0
+  0
+LINE
+  5
+134
+330
+119F
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-106.066
+ 20
+-106.066
+ 30
+0.0
+ 11
+106.066
+ 21
+106.066
+ 31
+0.0
+  0
+LINE
+  5
+135
+330
+119F
+100
+AcDbEntity
+  8
+0
+100
+AcDbLine
+ 10
+-106.066
+ 20
+106.066
+ 30
+0.0
+ 11
+106.066
+ 21
+-106.066
+ 31
+0.0
+  0
+ENDBLK
+  5
+120A
+330
+119F
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+BLOCK
+  5
+120B
+330
+11A0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+โถสุขภัณฑ์
+ 70
+0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+โถสุขภัณฑ์
+  1
+
+  4
+กว้าง 400 ลึก 700 มม. จุดแทรกกลางด้านที่ชิดผนัง
+  0
+LWPOLYLINE
+  5
+115
+330
+11A0
+100
+AcDbEntity
+  8
+0
+100
+AcDbPolyline
+ 90
+8
+ 70
+1
+ 10
+-200.0
+ 20
+-150.0
+ 42
+0.41421356237309503
+ 10
+-170.0
+ 20
+-180.0
+ 10
+170.0
+ 20
+-180.0
+ 42
+0.41421356237309503
+ 10
+200.0
+ 20
+-150.0
+ 10
+200.0
+ 20
+-30.0
+ 42
+0.41421356237309503
+ 10
+170.0
+ 20
+0.0
+ 10
+-170.0
+ 20
+0.0
+ 42
+0.41421356237309503
+ 10
+-200.0
+ 20
+-30.0
+  0
+ELLIPSE
+  5
+116
+330
+11A0
+100
+AcDbEntity
+  8
+0
+100
+AcDbEllipse
+ 10
+0.0
+ 20
+-440.0
+ 30
+0.0
+ 11
+0.0
+ 21
+-260.0
+ 31
+0.0
+ 40
+0.7
+ 41
+0.0
+ 42
+6.283185307179586
+  0
+ELLIPSE
+  5
+117
+330
+11A0
+100
+AcDbEntity
+  8
+0
+100
+AcDbEllipse
+ 10
+0.0
+ 20
+-450.0
+ 30
+0.0
+ 11
+0.0
+ 21
+-190.0
+ 31
+0.0
+ 40
+0.65
+ 41
+0.0
+ 42
+6.283185307179586
+  0
+ENDBLK
+  5
+120C
+330
+11A0
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+INSERT
+  5
+176
+330
+1191
+100
+AcDbEntity
+  8
+ประตูหน้าต่าง
+100
+AcDbBlockReference
+  2
+ประตูบานเดี่ยว
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+177
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+0.0
+ 20
+-300.0
+ 30
+0.0
+ 40
+110.0
+  1
+ประตูบานเดี่ยว
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+178
+330
+1191
+100
+AcDbEntity
+  8
+ประตูหน้าต่าง
+100
+AcDbBlockReference
+  2
+ประตูบานคู่
+ 10
+1700.0
+ 20
+0.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+179
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+1700.0
+ 20
+-300.0
+ 30
+0.0
+ 40
+110.0
+  1
+ประตูบานคู่
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+17A
+330
+1191
+100
+AcDbEntity
+  8
+ประตูหน้าต่าง
+100
+AcDbBlockReference
+  2
+หน้าต่าง
+ 10
+4300.0
+ 20
+0.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+17B
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+4300.0
+ 20
+-300.0
+ 30
+0.0
+ 40
+110.0
+  1
+หน้าต่าง
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+17C
+330
+1191
+100
+AcDbEntity
+  8
+สุขภัณฑ์
+100
+AcDbBlockReference
+  2
+โถสุขภัณฑ์
+ 10
+6700.0
+ 20
+500.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+17D
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+6500.0
+ 20
+-500.0
+ 30
+0.0
+ 40
+110.0
+  1
+โถสุขภัณฑ์
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+17E
+330
+1191
+100
+AcDbEntity
+  8
+สุขภัณฑ์
+100
+AcDbBlockReference
+  2
+อ่างล้างหน้า
+ 10
+8500.0
+ 20
+500.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+17F
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+8250.0
+ 20
+-500.0
+ 30
+0.0
+ 40
+110.0
+  1
+อ่างล้างหน้า
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+180
+330
+1191
+100
+AcDbEntity
+  8
+สุขภัณฑ์
+100
+AcDbBlockReference
+  2
+อ่างอาบน้ำ
+ 10
+10000.0
+ 20
+-200.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+181
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+10000.0
+ 20
+-500.0
+ 30
+0.0
+ 40
+110.0
+  1
+อ่างอาบน้ำ
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+182
+330
+1191
+100
+AcDbEntity
+  8
+ไฟฟ้า
+100
+AcDbBlockReference
+  2
+เต้ารับไฟฟ้า
+ 10
+0.0
+ 20
+-1900.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+183
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+0.0
+ 20
+-2400.0
+ 30
+0.0
+ 40
+110.0
+  1
+เต้ารับไฟฟ้า
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+184
+330
+1191
+100
+AcDbEntity
+  8
+ไฟฟ้า
+100
+AcDbBlockReference
+  2
+สวิตช์ไฟ
+ 10
+1700.0
+ 20
+-1900.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+185
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+1700.0
+ 20
+-2400.0
+ 30
+0.0
+ 40
+110.0
+  1
+สวิตช์ไฟ
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+186
+330
+1191
+100
+AcDbEntity
+  8
+ไฟฟ้า
+100
+AcDbBlockReference
+  2
+โคมไฟเพดาน
+ 10
+3400.0
+ 20
+-1900.0
+ 30
+0.0
+ 41
+1.0
+ 42
+1.0
+ 43
+1.0
+ 50
+0.0
+  0
+TEXT
+  5
+187
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+3400.0
+ 20
+-2400.0
+ 30
+0.0
+ 40
+110.0
+  1
+โคมไฟเพดาน
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+188
+330
+1191
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbBlockReference
+ 66
+1
+  2
+ความหยาบผิว
+ 10
+5300.0
+ 20
+-2100.0
+ 30
+0.0
+ 41
+50.0
+ 42
+50.0
+ 43
+50.0
+ 50
+0.0
+  0
+ATTRIB
+  5
+120D
+330
+188
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbText
+ 10
+5556.50635094611
+ 20
+-1900.0
+ 30
+0.0
+ 40
+125.0
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+SEQEND
+  5
+120E
+330
+188
+100
+AcDbEntity
+  8
+มิติ
+  0
+TEXT
+  5
+189
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+5300.0
+ 20
+-2600.0
+ 30
+0.0
+ 40
+110.0
+  1
+ความหยาบผิว (สเกล 50)
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+18A
+330
+1191
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbBlockReference
+ 66
+1
+  2
+ผิวตัดเนื้อ
+ 10
+7300.0
+ 20
+-2100.0
+ 30
+0.0
+ 41
+50.0
+ 42
+50.0
+ 43
+50.0
+ 50
+0.0
+  0
+ATTRIB
+  5
+120F
+330
+18A
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbText
+ 10
+7556.50635094611
+ 20
+-1900.0
+ 30
+0.0
+ 40
+125.0
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+SEQEND
+  5
+1210
+330
+18A
+100
+AcDbEntity
+  8
+มิติ
+  0
+TEXT
+  5
+18B
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+7300.0
+ 20
+-2600.0
+ 30
+0.0
+ 40
+110.0
+  1
+ผิวตัดเนื้อ (สเกล 50)
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+18C
+330
+1191
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbBlockReference
+ 66
+1
+  2
+ผิวห้ามตัดเนื้อ
+ 10
+9400.0
+ 20
+-2100.0
+ 30
+0.0
+ 41
+50.0
+ 42
+50.0
+ 43
+50.0
+ 50
+0.0
+  0
+ATTRIB
+  5
+1211
+330
+18C
+100
+AcDbEntity
+  8
+มิติ
+100
+AcDbText
+ 10
+9656.50635094611
+ 20
+-1900.0
+ 30
+0.0
+ 40
+125.0
+  1
+Ra 3.2
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ค่าผิว
+ 70
+0
+280
+0
+  0
+SEQEND
+  5
+1212
+330
+18C
+100
+AcDbEntity
+  8
+มิติ
+  0
+TEXT
+  5
+18D
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+9400.0
+ 20
+-2600.0
+ 30
+0.0
+ 40
+110.0
+  1
+ผิวห้ามตัดเนื้อ (สเกล 50)
+  7
+ไทย
+100
+AcDbText
+  0
+INSERT
+  5
+18E
+330
+1191
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbBlockReference
+ 66
+1
+  2
+ตารางรายการแบบ
+ 10
+10700.0
+ 20
+-5200.0
+ 30
+0.0
+ 41
+50.0
+ 42
+50.0
+ 43
+50.0
+ 50
+0.0
+  0
+ATTRIB
+  5
+1213
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+3100.0
+ 20
+-3875.0
+ 30
+0.0
+ 40
+200.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ชื่อโครงการ
+ 70
+0
+280
+0
+  0
+ATTRIB
+  5
+1214
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+3100.0
+ 20
+-4425.0
+ 30
+0.0
+ 40
+200.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ชื่อแบบ
+ 70
+0
+280
+0
+  0
+ATTRIB
+  5
+1215
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+1800.0
+ 20
+-5080.0
+ 30
+0.0
+ 40
+150.0
+  1
+1:50
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+มาตราส่วน
+ 70
+0
+280
+0
+  0
+ATTRIB
+  5
+1216
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+4050.0
+ 20
+-5080.0
+ 30
+0.0
+ 40
+150.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+วันที่
+ 70
+0
+280
+0
+  0
+ATTRIB
+  5
+1217
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+6300.0
+ 20
+-5080.0
+ 30
+0.0
+ 40
+150.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+ผู้ออกแบบ
+ 70
+0
+280
+0
+  0
+ATTRIB
+  5
+1218
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+100
+AcDbText
+ 10
+8550.0
+ 20
+-5080.0
+ 30
+0.0
+ 40
+150.0
+  1
+-
+  7
+ไทย
+100
+AcDbAttribute
+280
+0
+  2
+เลขที่แบบ
+ 70
+0
+280
+0
+  0
+SEQEND
+  5
+1219
+330
+18E
+100
+AcDbEntity
+  8
+ตารางรายการแบบ
+  0
+TEXT
+  5
+18F
+330
+1191
+100
+AcDbEntity
+  8
+ข้อความ
+100
+AcDbText
+ 10
+1700.0
+ 20
+-5550.0
+ 30
+0.0
+ 40
+110.0
+  1
+ตารางรายการแบบ (สเกล 50)
+  7
+ไทย
+100
+AcDbText
+  0
+ENDSEC
+  0
+SECTION
+  2
+OBJECTS
+  0
+DICTIONARY
+  5
+11A5
+330
+0
+100
+AcDbDictionary
+281
+1
+  3
+ACAD_GROUP
+350
+11A6
+  3
+ACAD_LAYOUT
+350
+11A7
+  3
+ACAD_MLEADERSTYLE
+350
+121A
+  3
+ACAD_MLINESTYLE
+350
+11A1
+  3
+ACAD_PLOTSTYLENAME
+350
+11BD
+  3
+ACAD_TABLESTYLE
+350
+11A8
+  3
+CADCRAFT_HANDSEED
+350
+11A9
+  3
+CADCRAFT_MLEADERSTYLE
+350
+11AA
+  3
+ACAD_SCALELIST
+350
+11AB
+  0
+DICTIONARY
+  5
+11A6
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  0
+DICTIONARY
+  5
+121A
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+11A4
+  0
+MLEADERSTYLE
+  5
+11A4
+102
+{ACAD_REACTORS
+330
+121A
+102
+}
+330
+121A
+100
+AcDbMLeaderStyle
+179
+2
+170
+2
+171
+1
+172
+0
+ 90
+2
+ 40
+0.0
+ 41
+0.0
+173
+1
+ 91
+-1056964608
+340
+11C5
+ 92
+-2
+290
+1
+ 42
+0.625
+291
+1
+ 43
+5.0
+  3
+
+ 44
+2.5
+300
+
+342
+11DB
+174
+1
+178
+1
+175
+1
+176
+0
+ 93
+-1056964608
+ 45
+2.5
+292
+0
+297
+0
+ 46
+4.0
+ 94
+-1056964608
+ 47
+1.0
+ 49
+1.0
+140
+1.0
+293
+1
+141
+0.0
+294
+1
+177
+0
+142
+1.0
+295
+0
+296
+0
+143
+0.125
+271
+0
+272
+9
+273
+9
+  0
+DICTIONARY
+  5
+11A1
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+STANDARD
+350
+11A2
+  0
+MLINESTYLE
+  5
+11A2
+102
+{ACAD_REACTORS
+330
+11A1
+102
+}
+330
+11A1
+100
+AcDbMlineStyle
+  2
+STANDARD
+ 70
+0
+  3
+
+ 62
+256
+ 51
+90.0
+ 52
+90.0
+ 71
+2
+ 49
+0.5
+ 62
+256
+  6
+BYLAYER
+ 49
+-0.5
+ 62
+256
+  6
+BYLAYER
+  0
+DICTIONARY
+  5
+11A8
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+Standard
+350
+11A3
+  0
+TABLESTYLE
+  5
+11A3
+102
+{ACAD_REACTORS
+330
+11A8
+102
+}
+330
+11A8
+100
+AcDbTableStyle
+  3
+
+ 70
+0
+ 71
+0
+ 40
+1.0
+ 41
+1.0
+280
+0
+281
+0
+  7
+Standard
+140
+2.5
+170
+4
+ 62
+0
+ 63
+7
+283
+0
+274
+-2
+275
+-2
+276
+-2
+277
+-2
+278
+-2
+279
+-2
+284
+1
+285
+1
+286
+1
+287
+1
+288
+1
+289
+1
+ 64
+0
+ 65
+0
+ 66
+0
+ 67
+0
+ 68
+0
+ 69
+0
+  7
+Standard
+140
+2.5
+170
+5
+ 62
+0
+ 63
+7
+283
+0
+274
+-2
+275
+-2
+276
+-2
+277
+-2
+278
+-2
+279
+-2
+284
+1
+285
+1
+286
+1
+287
+1
+288
+1
+289
+1
+ 64
+0
+ 65
+0
+ 66
+0
+ 67
+0
+ 68
+0
+ 69
+0
+  7
+Standard
+140
+3.5
+170
+5
+ 62
+0
+ 63
+7
+283
+0
+274
+-2
+275
+-2
+276
+-2
+277
+-2
+278
+-2
+279
+-2
+284
+1
+285
+1
+286
+1
+287
+1
+288
+1
+289
+1
+ 64
+0
+ 65
+0
+ 66
+0
+ 67
+0
+ 68
+0
+ 69
+0
+  0
+ACDBDICTIONARYWDFLT
+  5
+11BD
+102
+{ACAD_REACTORS
+330
+11A5
+102
+}
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+Normal
+350
+11BE
+100
+AcDbDictionaryWithDefault
+340
+11BE
+  0
+ACDBPLACEHOLDER
+  5
+11BE
+102
+{ACAD_REACTORS
+330
+11BD
+102
+}
+330
+11BD
+  0
+XRECORD
+  5
+11A9
+102
+{ACAD_REACTORS
+330
+11A5
+102
+}
+330
+11A5
+100
+AcDbXrecord
+280
+1
+  1
+190
+  0
+XRECORD
+  5
+11AA
+102
+{ACAD_REACTORS
+330
+11A5
+102
+}
+330
+11A5
+100
+AcDbXrecord
+280
+1
+  1
+Standard
+  0
+DICTIONARY
+  5
+11AB
+102
+{ACAD_REACTORS
+330
+11A5
+102
+}
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+S0
+350
+11AC
+  3
+S1
+350
+11AD
+  3
+S2
+350
+11AE
+  3
+S3
+350
+11AF
+  3
+S4
+350
+11B0
+  3
+S5
+350
+11B1
+  3
+S6
+350
+11B2
+  3
+S7
+350
+11B3
+  3
+S8
+350
+11B4
+  3
+S9
+350
+11B5
+  3
+S10
+350
+11B6
+  3
+S11
+350
+11B7
+  3
+S12
+350
+11B8
+  3
+S13
+350
+11B9
+  3
+S14
+350
+11BA
+  3
+S15
+350
+11BB
+  3
+S16
+350
+11BC
+  0
+SCALE
+  5
+11AC
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:1
+140
+1.0
+141
+1.0
+290
+1
+  0
+SCALE
+  5
+11AD
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:2
+140
+1.0
+141
+2.0
+290
+0
+  0
+SCALE
+  5
+11AE
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:4
+140
+1.0
+141
+4.0
+290
+0
+  0
+SCALE
+  5
+11AF
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:5
+140
+1.0
+141
+5.0
+290
+0
+  0
+SCALE
+  5
+11B0
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:8
+140
+1.0
+141
+8.0
+290
+0
+  0
+SCALE
+  5
+11B1
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:10
+140
+1.0
+141
+10.0
+290
+0
+  0
+SCALE
+  5
+11B2
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:16
+140
+1.0
+141
+16.0
+290
+0
+  0
+SCALE
+  5
+11B3
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:20
+140
+1.0
+141
+20.0
+290
+0
+  0
+SCALE
+  5
+11B4
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:30
+140
+1.0
+141
+30.0
+290
+0
+  0
+SCALE
+  5
+11B5
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:40
+140
+1.0
+141
+40.0
+290
+0
+  0
+SCALE
+  5
+11B6
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:50
+140
+1.0
+141
+50.0
+290
+0
+  0
+SCALE
+  5
+11B7
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+1:100
+140
+1.0
+141
+100.0
+290
+0
+  0
+SCALE
+  5
+11B8
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+2:1
+140
+2.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+11B9
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+4:1
+140
+4.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+11BA
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+8:1
+140
+8.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+11BB
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+10:1
+140
+10.0
+141
+1.0
+290
+0
+  0
+SCALE
+  5
+11BC
+102
+{ACAD_REACTORS
+330
+11AB
+102
+}
+330
+11AB
+100
+AcDbScale
+ 70
+0
+300
+100:1
+140
+100.0
+141
+1.0
+290
+0
+  0
+DICTIONARY
+  5
+11A7
+330
+11A5
+100
+AcDbDictionary
+281
+1
+  3
+Model
+350
+11BF
+  3
+Layout1
+350
+11C0
+  3
+Layout2
+350
+11C1
+  0
+LAYOUT
+  5
+11BF
+330
+11A7
+100
+AcDbPlotSettings
+  1
+
+  2
+none_device
+  4
+ANSI_A_(8.50_x_11.00_Inches)
+  6
+
+ 40
+6.35
+ 41
+6.35
+ 42
+6.35
+ 43
+6.35
+ 44
+215.9
+ 45
+279.4
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+1712
+ 72
+1
+ 73
+1
+ 74
+1
+  7
+
+ 75
+0
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Model
+ 70
+1
+ 71
+0
+ 10
+0.0
+ 20
+0.0
+ 11
+12.0
+ 21
+9.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+0.0
+ 24
+0.0
+ 34
+0.0
+ 15
+0.0
+ 25
+0.0
+ 35
+0.0
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+0
+330
+1191
+1001
+CADCRAFT
+1000
+PSUNITS
+1002
+{
+1070
+2
+1002
+}
+  0
+LAYOUT
+  5
+11C0
+330
+11A7
+100
+AcDbPlotSettings
+  1
+
+  2
+none_device
+  4
+ANSI_A_(8.50_x_11.00_Inches)
+  6
+
+ 40
+6.35
+ 41
+6.35
+ 42
+6.35
+ 43
+6.35
+ 44
+215.9
+ 45
+279.4
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+688
+ 72
+1
+ 73
+1
+ 74
+5
+  7
+
+ 75
+16
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Layout1
+ 70
+1
+ 71
+1
+ 10
+0.0
+ 20
+0.0
+ 11
+12.0
+ 21
+9.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+0.0
+ 24
+0.0
+ 34
+0.0
+ 15
+0.0
+ 25
+0.0
+ 35
+0.0
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+0
+330
+1192
+1001
+CADCRAFT
+1000
+PSUNITS
+1002
+{
+1070
+2
+1002
+}
+  0
+LAYOUT
+  5
+11C1
+330
+11A7
+100
+AcDbPlotSettings
+  1
+
+  2
+none_device
+  4
+ANSI_A_(8.50_x_11.00_Inches)
+  6
+
+ 40
+6.35
+ 41
+6.35
+ 42
+6.35
+ 43
+6.35
+ 44
+215.9
+ 45
+279.4
+ 46
+0.0
+ 47
+0.0
+ 48
+0.0
+ 49
+0.0
+140
+0.0
+141
+0.0
+142
+1.0
+143
+1.0
+ 70
+688
+ 72
+1
+ 73
+1
+ 74
+5
+  7
+
+ 75
+16
+147
+1.0
+148
+0.0
+149
+0.0
+100
+AcDbLayout
+  1
+Layout2
+ 70
+1
+ 71
+2
+ 10
+0.0
+ 20
+0.0
+ 11
+12.0
+ 21
+9.0
+ 12
+0.0
+ 22
+0.0
+ 32
+0.0
+ 14
+0.0
+ 24
+0.0
+ 34
+0.0
+ 15
+0.0
+ 25
+0.0
+ 35
+0.0
+146
+0.0
+ 13
+0.0
+ 23
+0.0
+ 33
+0.0
+ 16
+1.0
+ 26
+0.0
+ 36
+0.0
+ 17
+0.0
+ 27
+1.0
+ 37
+0.0
+ 76
+0
+330
+1193
+1001
+CADCRAFT
+1000
+PSUNITS
+1002
+{
+1070
+2
+1002
+}
+  0
+ENDSEC
+  0
+EOF

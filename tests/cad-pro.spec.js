@@ -71,9 +71,9 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     expect(whole.toString('latin1')).not.toMatch(/getartcraft|discord\.gg/i);
     const glue = fs.readFileSync(path.join(ROOT, LIB.dir, 'cadcraft_app.js'), 'utf8');
     expect(glue).not.toMatch(/^\s*import\s.+from\s/m);
-    // ซ่อน DWG: ตัวเลือกไฟล์รับแค่ .dxf/.shx
-    expect(whole.toString('latin1')).toContain('.dxf,.shx');
-    expect(whole.toString('latin1')).not.toContain('.dxf,.dwg,.shx');
+    // ซ่อน DWG: ตัวเลือกไฟล์รับแค่ .dxf/.pdf/.shx
+    expect(whole.toString('latin1')).toContain('.dxf,.pdf,.shx');
+    expect(whole.toString('latin1')).not.toMatch(/\.dxf,[.\w,]*\.dwg/);
   });
 
   test('คอม: แอปขึ้น · เปิด DXF ไทยได้ · ธีมสดตามเว็บ · บันทึก = ดาวน์โหลด .dxf · ไฟล์ล่าสุด · ไม่มี error · ไม่ออกเน็ต', async ({ context, page }, testInfo) => {
@@ -192,7 +192,7 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     expect(log).toContain('cadcraft-app/' + PARTS[0]);
     await page.evaluate(() => window.OME_LANG.set('en'));
     await expect(page.locator('#craErrText')).toContainText('were not found');
-    await expect(page.locator('h1')).toHaveText('2D drafting');
+    await expect(page.locator('h1')).toHaveText('Plano');
   });
 
   test('ปุ่มเต็มจอ: แอปขยายเต็มจอ (ไม่มีแถบเมนูเว็บ) · กดซ้ำ/ออกแล้วปุ่มกลับเป็นเต็มจอ · EN', async ({ context, page }) => {
@@ -466,5 +466,210 @@ test.describe('ส่งแบบข้ามหน้า cad ↔ โปรแ�
     await page.goto('/cad.html'); // ไม่มี ?import=pro = ไม่อ่าน ไม่ลบ
     await page.waitForTimeout(500);
     expect(await peekXfer(page)).toMatchObject({ name: 'keep.dxf' });
+  });
+});
+
+/* "เปิดงานเดิม" (แบบ 2 มิติของ cad.html) + กู้งานที่ยังไม่บันทึก */
+test.describe('Plano: งานเดิมและการกู้งาน', () => {
+  test.setTimeout(150000);
+  const { SAVED } = require('./cad-legacy-sample.js');
+  const KEY = 'tanot:cad:autosave';
+  const doc = (app) => app.evaluate(() => window.cadcraft.docInspect().catch(() => null));
+
+  test('ไม่มีงานเดิม = ไม่มีปุ่ม · มีงาน = เปิดได้ครบทุกชนิด คีย์เดิมไม่เปลี่ยนแม้ไบต์เดียว', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    await page.goto('/cad-pro.html');
+    await expect(page.locator('#cpLegacy')).toBeHidden();
+    const raw = JSON.stringify(SAVED);
+    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, raw]);
+    await page.goto('/cad-pro.html');
+    await expect(page.locator('#cpLegacy')).toBeVisible();
+    const app = await ready(page);
+    await page.locator('#cpLegacy').click();
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBeGreaterThan(20);
+    const d = await doc(app);
+    expect(d.title).toMatch(/^งานเดิม [\d-]+ [\d.]+\.dxf$/);
+    expect(await page.evaluate(() => window.__craftApp.recent())).toEqual([]); // ไม่ใช่ไฟล์ของผู้ใช้จนกว่าจะบันทึก
+    expect(d.counts).toMatchObject({ Arc: 1, 'Block Reference': 2, Circle: 2, Dimension: 5, Hatch: 1, Leader: 4, Spline: 2 });
+    expect(d.layers.map((l) => [l.name, l.on])).toEqual(expect.arrayContaining([['ผนัง', true], ['ซ่อนไว้', false]]));
+    expect(await page.evaluate((k) => localStorage.getItem(k), KEY)).toBe(raw);
+    expect(errors).toEqual([]);
+  });
+
+  test('งานที่ยังไม่บันทึก: เก็บสำเนา → เปิดหน้าใหม่แล้วกู้ได้ · เปิดไฟล์อื่นสำเนาไม่หาย · ทิ้ง = ไม่ถามอีก', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await page.goto('/cad-pro.html');
+    let app = await ready(page);
+    await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBe(5);
+    await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [10, 10]] }));
+    await expect.poll(async () => (await doc(app)).dirty).toBe(true);
+    const rows = () => page.evaluate(() => window.__craftApp.autosavedRows().then((l) => l.map((r) => r.name)));
+    await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return rows(); }, { timeout: 30000 }).toEqual(['plan.dxf']);
+    await page.locator('#craFile').setInputFiles({ name: 'other.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => (await doc(app)).title, { timeout: 30000 }).toBe('other.dxf');
+    expect(await rows()).toEqual(['plan.dxf']);
+
+    await page.goto('/cad-pro.html');
+    app = await ready(page);
+    await expect(page.locator('#craRestore')).toHaveAttribute('open', '');
+    await expect(page.locator('#craRestoreName')).toHaveText('plan.dxf');
+    await page.locator('#craRestoreYes').click();
+    await expect.poll(async () => { const d = await doc(app); return d && d.entityCount; }, { timeout: 30000 }).toBe(6);
+    expect(await rows()).toEqual(['plan.dxf']); // ยังไม่บันทึก = สำเนายังอยู่
+
+    await page.goto('/cad-pro.html');
+    await ready(page);
+    await page.locator('#craRestoreNo').click();
+    await expect.poll(rows).toEqual([]);
+  });
+
+  for (const edit of [false, true]) test('กู้สองแบบแล้วบันทึกแบบเดียว: สำเนาอีกแบบยังอยู่และยังเตือน จนบันทึกครบ' + (edit ? ' (แก้ต่อก่อนบันทึก)' : ''), async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    page.on('dialog', (d) => d.accept().catch(() => {}));
+    await page.goto('/cad-pro.html');
+    let app = await ready(page);
+    const rows = () => page.evaluate(() => window.__craftApp.autosavedRows().then((l) => l.map((r) => r.name).sort()));
+    const dirty = () => page.evaluate(() => window.__craftApp.isDirty());
+    const save = async () => {
+      const dl = page.waitForEvent('download');
+      await page.locator('#craFrame').click({ position: { x: 600, y: 330 } });
+      await page.keyboard.press('Control+s');
+      return (await dl).suggestedFilename();
+    };
+    for (const n of ['a.dxf', 'b.dxf']) {
+      await page.locator('#craFile').setInputFiles({ name: n, mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+      await expect.poll(async () => (await doc(app))?.title, { timeout: 30000 }).toBe(n);
+      await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [10, 10]] }));
+      await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return (await rows()).includes(n); }, { timeout: 30000 }).toBe(true);
+    }
+    await page.goto('/cad-pro.html');
+    app = await ready(page);
+    await page.locator('#craRestoreYes').click();
+    await expect.poll(async () => { const d = await doc(app); return d && [d.title, d.entityCount]; }, { timeout: 30000 }).toEqual(['a.dxf', 6]);
+    if (edit) {
+      await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [20, 10]] }));
+      await expect.poll(async () => (await doc(app)).dirty).toBe(true);
+    }
+    expect(await save()).toBe('a.dxf');
+    await expect.poll(async () => [(await doc(app)).dirty, await rows()]).toEqual([false, ['b.dxf']]);
+    expect(await dirty()).toBe(true);
+
+    await app.evaluate(() => window.cadcraft.execute('document.next'));
+    await expect.poll(async () => (await doc(app)).title).toBe('b.dxf');
+    expect(await save()).toBe('b.dxf');
+    await expect.poll(async () => [await dirty(), await rows()]).toEqual([false, []]);
+  });
+});
+
+/* แม่แบบ + บล็อกไทย (assets/cad/*.dxf) */
+test.describe('Plano: แม่แบบและบล็อกไทย', () => {
+  test.setTimeout(150000);
+  const NAMES = ['ความหยาบผิว', 'ตารางรายการแบบ', 'ประตูบานคู่', 'ประตูบานเดี่ยว', 'ผิวตัดเนื้อ', 'ผิวห้ามตัดเนื้อ', 'สวิตช์ไฟ', 'หน้าต่าง', 'อ่างล้างหน้า', 'อ่างอาบน้ำ', 'เต้ารับไฟฟ้า', 'โคมไฟเพดาน', 'โถสุขภัณฑ์'].sort();
+  const SHEETS = [['a4-landscape', 297, 210], ['a4-portrait', 210, 297], ['a3-landscape', 420, 297], ['a1-landscape', 841, 594]];
+  const doc = (app) => app.evaluate(() => window.cadcraft.docInspect().catch(() => null));
+  const run = (app, id, args) => app.evaluate(([i, a]) => window.cadcraft.execute(i, a), [id, args || {}]);
+  const pick = async (page, app, tpl) => {
+    const before = (await doc(app))?.title;
+    await page.locator('#cpTpl').click();
+    await page.locator(`#cpTemplates [data-tpl="${tpl}"]`).click();
+    await expect(page.locator('#cpTemplates')).toBeHidden();
+    await expect.poll(async () => { const d = await doc(app); return !!d && d.title !== before && /^แบบใหม่ /.test(d.title); }, { timeout: 30000 }).toBe(true);
+    return doc(app);
+  };
+
+  test('แต่ละแม่แบบ: 13 บล็อก · กระดาษและสเกล 1:50 · แก้ช่องในตารางรายการแบบได้ · PDF ขนาดถูกและฝังฟอนต์ไทย', async ({ context, page }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { errors } = await setup(context, page);
+    const hits = [];
+    page.on('request', (r) => { if (/assets\/cad\//.test(r.url())) hits.push(path.basename(r.url())); });
+    await page.goto('/cad-pro.html');
+    const app = await ready(page);
+    expect(hits).toEqual([]); // โหลดเมื่อเลือกเท่านั้น
+    for (const [tpl, w, h] of SHEETS) {
+      const d = await pick(page, app, tpl);
+      expect(hits.pop(), tpl).toBe(`template-${tpl}.dxf`);
+      expect(d.title).not.toContain('template');
+      expect(d.path, 'ไม่มีไฟล์ผูกอยู่').toBeNull();
+      expect([...d.blocks].sort(), tpl).toEqual(NAMES);
+      expect(d.layouts).toHaveLength(1);
+      await run(app, 'layout.set', { name: d.layouts[0] });
+      const sheet = await doc(app);
+      const vp = sheet.entities.find((e) => e.type === 'Viewport').geometry;
+      expect(vp.viewHeight / vp.height, tpl).toBeCloseTo(50, 6);
+      const table = sheet.entities.find((e) => e.geometry.block === 'ตารางรายการแบบ');
+      expect(await run(app, 'attedit', { handle: table.handle, values: { ชื่อโครงการ: 'บ้านพักอาศัย ชั้นที่ ๒ น้ำ' } })).toMatchObject({ changed: 1 });
+      const after = (await doc(app)).entities.find((e) => e.handle === table.handle);
+      expect(after.geometry.attribs.find((a) => a.tag === 'ชื่อโครงการ').text.value).toBe('บ้านพักอาศัย ชั้นที่ ๒ น้ำ');
+      const pdf = Buffer.from((await run(app, 'plot', { layout: d.layouts[0] })).data, 'base64');
+      fs.writeFileSync(testInfo.outputPath(tpl + '.pdf'), pdf);
+      const box = /MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/.exec(pdf.toString('latin1'));
+      expect(Math.abs(box[1] * 25.4 / 72 - w), tpl).toBeLessThan(0.5);
+      expect(Math.abs(box[2] * 25.4 / 72 - h), tpl).toBeLessThan(0.5);
+      expect(pdf.toString('latin1')).toContain('NotoSansThai');
+      if (tpl === 'a4-landscape') { await run(app, 'zoom', { window: [[100, 8], [290, 48]] }).catch(() => {}); await page.locator('#craFrame').screenshot({ path: testInfo.outputPath('title-block.png') }); }
+    }
+    expect(await page.evaluate(() => window.__craftApp.recent())).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('แบบที่แก้ค้างไม่หายเมื่อเริ่มแม่แบบ · บันทึก = ชื่อแบบใหม่ ไม่ใช่ชื่อแม่แบบ', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    await page.goto('/cad-pro.html');
+    const app = await ready(page);
+    await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => (await doc(app))?.entityCount, { timeout: 30000 }).toBe(5);
+    await run(app, 'line', { points: [[0, 0], [10, 10]] });
+    await expect.poll(() => page.evaluate(() => window.__craftApp.isDirty())).toBe(true);
+    const d = await pick(page, app, 'a4-portrait');
+    expect(await page.evaluate(() => window.__craftApp.autosavedRows().then((l) => l.map((r) => r.name)))).toEqual(['plan.dxf']); // สำเนาก่อนถูกบัง
+    const dl = page.waitForEvent('download');
+    await page.locator('#craFrame').click({ position: { x: 600, y: 330 } });
+    await page.keyboard.press('Control+s');
+    expect((await dl).suggestedFilename()).toBe(d.title);
+    await run(app, 'close', {}); // แบบเดิมยังอยู่ในแท็บของมัน พร้อมเส้นที่เพิ่ม
+    await expect.poll(async () => { const x = await doc(app); return x && [x.title, x.entityCount, x.dirty]; }).toEqual(['plan.dxf', 6, true]);
+  });
+
+  test('เพิ่มบล็อกไทยในแบบที่เปิดอยู่: ได้นิยาม 13 ตัว ไม่มีชิ้นเพิ่มในแบบ · เลิกทำครั้งเดียว · ไม่มีแบบ = ข้อความ', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    await page.goto('/cad-pro.html');
+    const app = await ready(page);
+    const add = async () => { await page.locator('#cpTpl').click(); await page.locator('#cpBlocks').click(); };
+    await add();
+    await expect(page.locator('.toast').filter({ hasText: 'ยังไม่มีแบบที่เปิดอยู่' })).toBeVisible();
+    await page.locator('#cpTplClose').click();
+    await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => (await doc(app))?.entityCount, { timeout: 30000 }).toBe(5);
+    await add();
+    await expect(page.locator('.toast').filter({ hasText: 'เพิ่มบล็อกไทยแล้ว' })).toBeVisible({ timeout: 30000 }); // แอปทำ import + ลบชิ้น — เครื่อง CI ที่ช้าเกิน 5 วิ
+    let d = await doc(app);
+    expect([...d.blocks].sort()).toEqual(NAMES);
+    expect(d.entityCount).toBe(5);
+    await run(app, 'insert', { name: 'ประตูบานเดี่ยว', at: [0, 0] });
+    expect((await doc(app)).counts['Block Reference']).toBe(1);
+    await run(app, 'undo', { count: 2 });
+    d = await doc(app);
+    expect([d.entityCount, d.blocks]).toEqual([5, []]);
+  });
+
+  test('โหลดแม่แบบไม่ได้ (หรือได้หน้าเข้าสู่ระบบแทน) = ข้อความ ไม่เปิดอะไร · อังกฤษครบ', async ({ context, page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await setup(context, page);
+    await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
+    await context.route('**/assets/cad/**', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>Sign in</title>' }));
+    await page.goto('/cad-pro.html');
+    const app = await ready(page);
+    await page.locator('#cpTpl').click();
+    expect(await page.locator('#cpTemplates').innerText()).not.toMatch(/[\u0E00-\u0E7F]/);
+    await page.locator('[data-tpl="a3-landscape"]').click();
+    await expect(page.locator('.toast').filter({ hasText: "Couldn't load the template" })).toBeVisible();
+    expect(await doc(app)).toBeNull();
   });
 });

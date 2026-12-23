@@ -24,6 +24,7 @@
    - xfer: {href, from} = ส่งไฟล์ข้ามหน้าในเครื่อง (craft-xfer.js): ปุ่ม #craSend ส่งแบบที่เปิดอยู่ (คำสั่ง export ของแอป) ไป href แล้วเปลี่ยนหน้า ·
      เปิดหน้านี้ด้วย ?from=<from> = รับไฟล์ที่ส่งมาเปิดในแอปตอนแอปพร้อม (มือถือ/จอเล็กไม่โหลดแอปเอง — รอผู้ใช้กดเปิดต่อ)
    - autosave:true = (ต้องมี <dialog #craRestore>) เก็บสำเนากู้งานลง IndexedDB ขณะมีการแก้ไขที่ยังไม่บันทึก แล้วถามกู้คืน/ทิ้งตอนเปิดหน้าครั้งถัดไป
+   - multiDoc:true = แอปเปิดหลายเอกสารพร้อมกัน (CADCraft): สำเนากู้งานแยกแถวต่อเอกสาร เปิดไฟล์อื่นไม่ลบสำเนาเดิม · ลบเมื่อไม่มีเอกสารค้างบันทึกแล้ว
    - touch:true = แอปใช้บนจอสัมผัสได้: ปัด/ถ่างนิ้วผ่าน craft-touch.js · ปุ่มเต็มจอบน iPhone (ไม่มี Fullscreen API) = ซ่อนแถบเมนูเว็บ ·
      แป้นพิมพ์ขึ้น = ย่อหน้าตามพื้นที่ที่เหลือ · โหลดแอปไว้ในเครื่องแล้ว = เปิดเลยไม่ถามขนาดซ้ำ
    - narrowRibbon: <px> = จอกว้าง ≤ ค่านี้ หุบริบบอนของแอปเหลือแถบแท็บ (Table: ui.set {ribbonCollapsed} ของช่องควบคุม)
@@ -148,14 +149,26 @@
   /* ── กู้งานอัตโนมัติ: แถวเดียวต่อแอป id '<prefix>|autosave' (app:'autosave' จึงไม่ขึ้นในรายการไฟล์ล่าสุด) ในฐานเดียวกับไฟล์ล่าสุด
      เก็บเฉพาะในเครื่อง ไม่ทับไฟล์ที่ผู้ใช้เปิดจากเครื่อง · ลบเมื่อบันทึก/ส่งออกไฟล์งานแล้ว · เกิน RECENT_MAX_BYTES ไม่เก็บ */
   function autosaveId(prefix) { return prefix + '|autosave'; }
-  function autosavePut(prefix, name, bytes) {
+  /* doc (multiDoc) = ชื่อเอกสารในแอป → แถว '<prefix>|autosave|<doc>' · drop = id แถวเก่าที่แทนด้วยแถวนี้ */
+  function autosavePut(prefix, name, bytes, doc, drop) {
     if (!bytes || bytes.byteLength > RECENT_MAX_BYTES) return Promise.resolve(false);
+    var id = autosaveId(prefix) + (doc ? '|' + doc : '');
     return recentTx('readwrite', function (st) {
-      st.put({ id: autosaveId(prefix), app: 'autosave', of: prefix, name: name, at: Date.now(), size: bytes.byteLength, bytes: bytes, thumb: '' });
+      if (drop && drop !== id) st.delete(drop);
+      st.put({ id: id, app: 'autosave', of: prefix, name: name, at: Date.now(), size: bytes.byteLength, bytes: bytes, thumb: '' });
     }).then(function () { return true; });
   }
   function autosaveGet(prefix) { return recentTx('readonly', function (st) { return st.get(autosaveId(prefix)); }).then(function (r) { return r && r.bytes ? r : null; }); }
   function autosaveDrop(prefix) { return recentDelete(autosaveId(prefix)); }
+  function autosaveAll(prefix) {
+    return recentTx('readonly', function (st) { return st.getAll(); }).then(function (all) {
+      return (all || []).filter(function (r) { return r && r.app === 'autosave' && r.of === prefix && r.bytes; }).sort(function (a, b) { return b.at - a.at; });
+    });
+  }
+  /* keep = {ชื่อเอกสาร: 1} ที่ยังต้องเก็บสำเนา */
+  function autosaveDropAll(prefix, keep) {
+    return autosaveAll(prefix).then(function (rows) { return recentTx('readwrite', function (st) { rows.forEach(function (r) { if (!keep || !keep[r.id.slice(autosaveId(prefix).length + 1)]) st.delete(r.id); }); }); });
+  }
 
   /* ภาพย่อ ~320px JPEG จาก PNG base64 ของ screenshot() */
   function shrinkPng(b64) {
@@ -259,7 +272,8 @@
     var started = false; // ส่ง glue + wasm ให้ iframe แล้ว (eframe เริ่มได้ครั้งเดียวต่อเอกสาร — ลองใหม่ = โหลดหน้าใหม่)
     var queue = [];
     var curName = ''; // ชื่อไฟล์ที่เปิด/บันทึกล่าสุด (ใช้ตั้งชื่อสำเนากู้งาน)
-    var asTimer = 0, asBusy = false, holdDirty = false;
+    var asTimer = 0, asBusy = false, holdDirty = false, appDirty = false; // appDirty = ที่แอปบอกล่าสุด (ไม่รวมงานที่กู้มา)
+    var held = Object.create(null); // multiDoc: เอกสารที่กู้มาแล้วยังไม่บันทึก — แอปถือว่าสะอาด จึงต้องจำเองทีละชื่อ (holdDirty = ยังมีเหลือ)
     var frameReady = null;
     var frameLoaded = null;
 
@@ -289,11 +303,14 @@
         if (!d.bytes) return;
         var name = safeName(d.name, ext);
         // ไฟล์งานของแอป (ext) เก็บเป็นไฟล์ล่าสุดด้วย — ไฟล์ส่งออกอื่น (pdf/png/svg) ไม่เก็บ
-        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); curName = name; holdDirty = false; if (o.autosave) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); } }
+        if (ext && name.toLowerCase().slice(-ext.length) === ext) { remember(name, d.bytes); snapThumb(name, 0); curName = name; if (!o.multiDoc) holdDirty = false; if (o.autosave) savedDoc(name); }
         download(d.bytes, name, mimeOf(name));
         emit('saved', { name: name });
       } else if (d.type === prefix + ':dirty') {
-        dirty = !!d.dirty || holdDirty;
+        var was = appDirty;
+        appDirty = !!d.dirty;
+        dirty = appDirty || holdDirty;
+        if (o.multiDoc && o.autosave && was && !appDirty) autosaveDropAll(prefix, held).catch(function () {}); // ทุกเอกสารบันทึก/ปิดแล้ว เว้นที่กู้มาและยังไม่บันทึก
         if (o.autosave) { if (dirty) autosaveStart(); else autosaveStop(); }
         emit('dirty', { dirty: dirty });
       } else if (d.type === prefix + ':failed') {
@@ -309,10 +326,19 @@
 
     /* กู้งานอัตโนมัติ (o.autosave): ขณะมีการแก้ไขที่ยังไม่บันทึก ส่งออกสำเนาด้วยคำสั่ง export ลง IndexedDB ทุก AUTOSAVE_MS
        และทันทีที่แท็บถูกซ่อน/ปิด (iOS ฆ่าแท็บเบื้องหลังได้) · ไม่แตะไฟล์ที่ผู้ใช้เปิดจากเครื่อง ไม่เปลี่ยนสถานะ dirty ของแอป */
+    function savedDoc(name) {
+      if (!o.multiDoc) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); return; }
+      recentDelete(autosaveId(prefix) + '|' + name).catch(function () {});
+      delete held[name];
+      holdDirty = Object.keys(held).length > 0;
+      // งานที่กู้มาแล้วบันทึกโดยไม่ได้แก้ต่อ: แอปไม่ส่ง dirty อีก จึงปิดสถานะเอง
+      if (dirty && !appDirty && !holdDirty) { dirty = false; autosaveStop(); autosaveDropAll(prefix).catch(function () {}); emit('dirty', { dirty: false }); }
+    }
     function autosaveNow() {
       if (!o.autosave || !dirty || asBusy || !ready) return Promise.resolve();
       asBusy = true;
       return exportBytes().then(function (f) {
+        if (o.multiDoc) return f.dirty === false ? null : autosavePut(prefix, f.name, f.bytes, f.title || f.name).then(function (ok) { if (ok) emit('autosaved', { name: f.name }); });
         return autosavePut(prefix, curName || f.name, f.bytes).then(function (ok) { if (ok) emit('autosaved', { name: curName || f.name }); });
       }).catch(function () {}).then(function () { asBusy = false; });
     }
@@ -323,13 +349,18 @@
       G.addEventListener('pagehide', autosaveNow);
     }
 
+    /* multiDoc: เอกสารใหม่ขึ้นมาบังเอกสารที่แก้ค้าง → เก็บสำเนาของเอกสารนั้นก่อน (รอบเก็บปกติเก็บเฉพาะเอกสารที่เปิดอยู่) */
     function send(f) {
+      if (o.multiDoc && appDirty) autosaveNow().then(function () { sendNow(f); });
+      else sendNow(f);
+    }
+    function sendNow(f) {
       curName = f.name;
-      if (o.autosave && !f.restore) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); }
+      if (o.autosave && !o.multiDoc && !f.restore) { autosaveStop(); autosaveDrop(prefix).catch(function () {}); }
       // กู้งานแล้ว: สำเนายังเก็บอยู่จนกว่าจะบันทึกจริง และถือว่ายังไม่บันทึก (เตือนก่อนปิดหน้า)
-      if (f.restore) { holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
-      else { holdDirty = false; remember(f.name, f.bytes); }
-      snapThumb(f.name, 1500);
+      if (f.restore) { if (o.multiDoc) { held[f.name] = 1; autosavePut(prefix, f.name, f.bytes.slice(0), f.name, f.row).catch(function () {}); } holdDirty = true; dirty = true; emit('dirty', { dirty: true }); autosaveStart(); }
+      else { if (!o.multiDoc) holdDirty = false; if (!f.fresh) remember(f.name, f.bytes); }
+      if (!f.fresh) snapThumb(f.name, 1500);
       post({ type: prefix + ':open', name: f.name, bytes: f.bytes }, [f.bytes]);
       try { frame.focus(); } catch (e) {}
     }
@@ -349,7 +380,7 @@
         for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return Promise.resolve(typeof a.docInspect === 'function' ? a.docInspect().catch(function () { return null; }) : null).then(function (d) {
           var title = String((d && d.title) || '').replace(/\.[A-Za-z0-9]{1,8}$/, '');
-          return { name: safeName(title, '') + ext, bytes: bytes.buffer };
+          return { name: safeName(title, '') + ext, bytes: bytes.buffer, title: String((d && d.title) || ''), dirty: d ? d.dirty : undefined };
         });
       }, function (e) {
         throw fail(/no drawing|not available/i.test(String(e && e.message || e)) ? 'empty' : 'failed');
@@ -434,9 +465,10 @@
       if (!file) return Promise.resolve();
       return file.arrayBuffer().then(function (bytes) { openBytes(file.name, bytes); });
     }
+    /* opt.fresh = เอกสารที่หน้าเว็บสร้างให้ (แม่แบบ/งานเดิม) ไม่ใช่ไฟล์ของผู้ใช้ → ไม่ลงไฟล์ล่าสุดจนกว่าจะบันทึก */
     /* เปิดจากไบต์ (ไฟล์ล่าสุด) — ส่งสำเนา เพราะ postMessage โอน ArrayBuffer ไปแล้วใช้ซ้ำไม่ได้ */
     function openBytes(name, bytes, opt) {
-      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0), restore: !!(opt && opt.restore) };
+      var f = { name: String(name || '').slice(0, MAX_NAME) || 'document', bytes: bytes.slice(0), restore: !!(opt && opt.restore), row: opt && opt.row, fresh: !!(opt && opt.fresh) };
       if (ready) send(f); else { queue.push(f); start(); }
     }
 
@@ -452,7 +484,8 @@
       command: hostCommand,
       remember: remember,
       autosaved: function () { return o.autosave ? autosaveGet(prefix) : Promise.resolve(null); },
-      autosaveDrop: function () { return autosaveDrop(prefix); },
+      autosavedRows: function () { return !o.autosave ? Promise.resolve([]) : o.multiDoc ? autosaveAll(prefix) : autosaveGet(prefix).then(function (r) { return r ? [r] : []; }); },
+      autosaveDrop: function () { return o.multiDoc ? autosaveDropAll(prefix) : autosaveDrop(prefix); },
       autosaveNow: autosaveNow,
       state: function () { return state; },
       isDirty: function () { return dirty; },
@@ -535,7 +568,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, fonts: cfg.fonts, exportCmd: cfg.exportCmd, pdfCmd: cfg.pdfCmd, autosave: !!(cfg.autosave && $('craRestore')), prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, themeCmd: cfg.themeCmd, langCmd: cfg.langCmd, narrowRibbon: cfg.narrowRibbon, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, fonts: cfg.fonts, exportCmd: cfg.exportCmd, pdfCmd: cfg.pdfCmd, autosave: !!(cfg.autosave && $('craRestore')), multiDoc: cfg.multiDoc, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, themeCmd: cfg.themeCmd, langCmd: cfg.langCmd, narrowRibbon: cfg.narrowRibbon, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -650,11 +683,12 @@
     function askRestore() {
       if (!restoreDlg || restoreChecked) return Promise.resolve(false);
       restoreChecked = true;
-      return app.autosaved().then(function (r) {
-        if (!r || opened || app.hasQueue()) return false;
-        $('craRestoreName').textContent = r.name;
-        live($('craRestoreMeta'), function () { return fmtDate(r.at) + ' · ' + (r.size / 1048576).toFixed(1) + ' MB'; });
-        $('craRestoreYes').onclick = function () { opened = true; restoreDlg.close(); app.openBytes(r.name, r.bytes, { restore: true }); };
+      return app.autosavedRows().then(function (rows) {
+        if (!rows.length || opened || app.hasQueue()) return false;
+        var size = rows.reduce(function (n, r) { return n + r.size; }, 0);
+        $('craRestoreName').textContent = rows.map(function (r) { return r.name; }).join(', ');
+        live($('craRestoreMeta'), function () { return fmtDate(rows[0].at) + ' · ' + (size / 1048576).toFixed(1) + ' MB'; });
+        $('craRestoreYes').onclick = function () { opened = true; restoreDlg.close(); rows.forEach(function (r) { app.openBytes(r.name, r.bytes, { restore: true, row: r.id }); }); };
         $('craRestoreNo').onclick = function () { restoreDlg.close(); app.autosaveDrop(); };
         if (!restoreDlg.open) restoreDlg.showModal();
         return true;

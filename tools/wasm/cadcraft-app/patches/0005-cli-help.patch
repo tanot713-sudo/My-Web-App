@@ -1,0 +1,22 @@
+From e6994404204c86593c7debab99fa0c33761e70e3 Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 10:40:00 +0700
+Subject: [PATCH 5/8] 0005 cli help text
+
+---
+ apps/cadcraft-cli/src/mcp.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/apps/cadcraft-cli/src/mcp.rs b/apps/cadcraft-cli/src/mcp.rs
+index fd8217a0..935e4f07 100644
+--- a/apps/cadcraft-cli/src/mcp.rs
++++ b/apps/cadcraft-cli/src/mcp.rs
+@@ -16,7 +16,7 @@ pub(crate) fn mcp(a: &McpArgs) -> Result {
+             };
+             // Once the bridge serves: a failed start says only why it failed.
+             eprintln!(
+-                "cadcraft-cli: `mcp --connect` is deprecated and goes in a later release; plain `cadcraft-cli mcp` finds the open CADCraft window while ArtCraft Launcher › Settings › AI agents lets agents use it"
++                "cadcraft-cli: `mcp --connect` is deprecated and goes in a later release; plain `cadcraft-cli mcp` finds the open CADCraft window while this computer's AI agents setting lets agents use it"
+             );
+             Box::new(remote)
+         }
