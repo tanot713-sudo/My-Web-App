@@ -5,16 +5,18 @@
   else root.CodeSpaceSql = factory(root);
 })(typeof self !== 'undefined' ? self : this, function (root) {
   'use strict';
-  var COLS = { crew: ['id', 'name', 'job', 'height'], cargo: ['id', 'item', 'room', 'weight'], doors: ['id', 'crew_id', 'room', 'hour'] };
+  var COLS = { crew: ['id', 'name', 'job', 'height'], cargo: ['id', 'item', 'room', 'weight'], doors: ['id', 'crew_id', 'room', 'hour'], meals: ['id', 'food', 'crew_id'], report: ['name', 'times'] };
   /* สมุดเล่มจริง + สมุดเล่มอื่น (ดาวที่ 2: คำสั่งเดียวต้องตอบถูกเมื่อข้อมูลเปลี่ยน) */
   var BOOKS = [{
     crew: [[1, 'Mira', 'captain', 172], [2, 'Otto', 'engineer', 181], [3, 'Suda', 'medic', 158], [4, 'Ken', 'engineer', 165], [5, 'Lin', 'botanist', 169], [6, 'Tao', 'pilot', 175], [7, 'Nibs', 'cat', 25]],
     cargo: [[1, 'water', 'lab', 60], [2, 'battery', 'sleep', 45], [3, 'blanket', 'sleep', 3], [4, 'seeds', 'garden', 12], [5, 'mattress', 'sleep', 40], [6, 'drill', 'power', 55], [7, 'fish', 'kitchen', 8]],
-    doors: [[1, 2, 'power', 9], [2, 5, 'garden', 10], [3, 7, 'power', 23], [4, 3, 'lab', 11], [5, 4, 'power', 14], [6, 2, 'power', 16], [7, 7, 'kitchen', 18], [8, 1, 'power', 20], [9, 7, 'sleep', 22]]
+    doors: [[1, 2, 'power', 9], [2, 5, 'garden', 10], [3, 7, 'power', 23], [4, 3, 'lab', 11], [5, 4, 'power', 14], [6, 2, 'power', 16], [7, 7, 'kitchen', 18], [8, 1, 'power', 20], [9, 7, 'sleep', 22]],
+    meals: [[1, 'soup', 1], [2, 'rice', 2], [3, 'tuna', null], [4, 'bread', 5], [5, 'milk', null]], report: []
   }, {
     crew: [[1, 'Ada', 'engineer', 170], [2, 'Bo', 'pilot', 160], [3, 'Cy', 'engineer', 190], [4, 'Dee', 'cat', 30]],
-    cargo: [[1, 'pillow', 'sleep', 2], [2, 'robot', 'sleep', 70], [3, 'battery', 'power', 45], [4, 'bed', 'sleep', 41]],
-    doors: [[1, 3, 'power', 21], [2, 1, 'power', 5], [3, 2, 'lab', 23], [4, 3, 'sleep', 8], [5, 4, 'power', 12], [6, 3, 'garden', 6]]
+    cargo: [[1, 'pillow', 'sleep', 2], [2, 'robot', 'sleep', 70], [3, 'battery', 'lab', 45], [4, 'bed', 'sleep', 41], [5, 'fish', 'kitchen', 9]],
+    doors: [[1, 3, 'power', 21], [2, 1, 'power', 5], [3, 2, 'lab', 23], [4, 3, 'sleep', 8], [5, 4, 'power', 12], [6, 3, 'garden', 6]],
+    meals: [[1, 'egg', 2], [2, 'shrimp', null], [3, 'corn', 3]], report: []
   }];
   var JOIN = 'SELECT crew.name, doors.room\nFROM doors\nJOIN crew ON crew.id = doors.crew_id';
   /* [id, หน้าสมุด, โค้ดตั้งต้น, เฉลย, ปุ่มช่วยพิมพ์, คำที่สอน, สีดาว, ต้องเรียงลำดับ] */
@@ -29,11 +31,21 @@
     ['q8', ['doors'], 'SELECT crew_id, COUNT(*)\nFROM doors\n', 'SELECT crew_id, COUNT(*)\nFROM doors\nGROUP BY crew_id', ['GROUP BY ', 'crew_id '], 'GROUP BY', 4],
     ['q9', ['doors', 'crew'], 'SELECT crew.name, doors.room\nFROM doors\nJOIN crew ON ', JOIN, ['crew.id ', '= ', 'doors.crew_id '], 'JOIN', 5],
     ['q10', ['doors', 'crew'], '', "SELECT crew.name\nFROM doors\nJOIN crew ON crew.id = doors.crew_id\nWHERE doors.room = 'power'\nORDER BY doors.hour DESC\nLIMIT 1",
-      ['SELECT ', 'crew.name ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'ORDER BY ', 'doors.hour ', 'DESC ', 'LIMIT ', '1'], 'Nibs?', 5, true]
-  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4], tag: r[5], planet: r[6], ordered: !!r[7], caret: r[0] === 'q7' ? [7, 7] : null, par: count(r[3]), boss: i === all.length - 1 }; });
+      ['SELECT ', 'crew.name ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'ORDER BY ', 'doors.hour ', 'DESC ', 'LIMIT ', '1'], 'Nibs?', 5, true],
+    /* ตอนที่ 2 แก้สมุด: ช่องที่ 9 = ตารางที่ตรวจหลังรัน (visits = ตรวจโครงตาราง) ช่องที่ 10 = ตำแหน่งเคอร์เซอร์ */
+    ['q11', ['cargo'], 'INSERT INTO cargo\n', "INSERT INTO cargo\nVALUES (8, 'cat bed', 'sleep', 4)", ['VALUES ', '(8, ', "'cat bed', ", "'sleep', ", '4)'], 'INSERT', 2, false, 'cargo'],
+    ['q12', ['cargo'], "UPDATE cargo\nSET room = 'power'\n", "UPDATE cargo\nSET room = 'power'\nWHERE item = 'battery'", ['WHERE ', 'item ', '= ', "'battery'"], 'UPDATE', 2, false, 'cargo'],
+    ['q13', ['cargo'], '', "DELETE FROM cargo\nWHERE item = 'fish'", ['DELETE ', 'FROM ', 'cargo ', 'WHERE ', 'item ', '= ', "'fish'"], 'DELETE', 2, false, 'cargo'],
+    ['q14', ['meals'], 'SELECT food FROM meals\n', 'SELECT food FROM meals\nWHERE crew_id IS NULL', ['WHERE ', 'crew_id ', 'IS NULL'], 'IS NULL', 3],
+    ['q15', ['crew', 'meals'], 'SELECT crew.name, meals.food\nFROM crew\nJOIN meals ON meals.crew_id = crew.id', 'SELECT crew.name, meals.food\nFROM crew\nLEFT JOIN meals ON meals.crew_id = crew.id', ['LEFT '], 'LEFT JOIN', 3, false, '', 39],
+    ['q16', ['doors'], 'SELECT crew_id, COUNT(*)\nFROM doors\nGROUP BY crew_id\n', 'SELECT crew_id, COUNT(*)\nFROM doors\nGROUP BY crew_id\nHAVING COUNT(*) > 1', ['HAVING ', 'COUNT(*) ', '> ', '1'], 'HAVING', 4],
+    ['q17', ['doors'], 'CREATE TABLE visits (\n  id INTEGER PRIMARY KEY,\n  \n)', 'CREATE TABLE visits (\n  id INTEGER PRIMARY KEY,\n  name TEXT,\n  hour INTEGER\n)', ['name ', 'TEXT', ', ', 'hour ', 'INTEGER'], 'CREATE', 4, false, 'visits', 50],
+    ['q18', ['doors', 'crew', 'report'], '', "INSERT INTO report\nSELECT crew.name, COUNT(*)\nFROM doors\nJOIN crew ON crew.id = doors.crew_id\nWHERE doors.room = 'power'\nGROUP BY crew.name",
+      ['INSERT INTO ', 'report ', 'SELECT ', 'crew.name', ', ', 'COUNT(*) ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'GROUP BY '], 'report', 5, false, 'report']
+  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4], tag: r[5], planet: r[6], ordered: !!r[7], after: r[8] || '', part: i < 10 ? 1 : 2, caret: r[0] === 'q7' ? [7, 7] : r[9] ? [r[9], r[9]] : null, par: count(r[3]), boss: i === 9 || i === all.length - 1, win: i > 9 ? 'winSql2' : '' }; });
 
   function bare(s) { return String(s).replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'/g, function (x) { return x.replace(/[^\n]/g, ' '); }); } // ตัดคอมเมนต์กับข้อความในเครื่องหมายคำพูด เลขบรรทัดไม่เลื่อน
-  function count(code) { return (bare(code).match(/\b(select|from|where|and|or|join|on|order\s+by|group\s+by|having|limit|union|with|distinct)\b/gi) || []).length; }
+  function count(code) { return (bare(code).match(/\b(select|from|where|and|or|join|on|order\s+by|group\s+by|having|limit|union|with|distinct|insert|values|update|set|delete|create)\b/gi) || []).length; }
   function lineOf(code, word) { // บรรทัดแรกที่มีคำนี้
     var i = word ? String(code).toLowerCase().indexOf(String(word).toLowerCase()) : -1; return i < 0 ? 0 : code.slice(0, i).split('\n').length;
   }
@@ -52,12 +64,32 @@
     if (a.slice().sort().join() === b.slice().sort().join()) return ordered ? { why: 'qorder' } : null;
     return { why: 'qvalue' };
   }
+  /* ด่านที่แก้สมุด: เทียบตารางก่อน/หลังรัน → null = ตรง | {why, n, got} · schema = แถวของโครงตาราง [ชื่อ, ชนิด, เป็นคีย์] */
+  function change(before, want, got) {
+    function keys(t) { return t.rows.map(function (r) { return JSON.stringify(r); }).sort(); }
+    function lost(a, b) { b = b.slice(); return a.filter(function (x) { var i = b.indexOf(x); if (i >= 0) b.splice(i, 1); return i < 0; }).length; } // กี่แถวเดิมที่หายหรือถูกแก้
+    var o = keys(before), w = keys(want), g = keys(got); if (w.join() === g.join()) return null;
+    if (o.join() === g.join()) return { why: 'qsame' };
+    var n = lost(o, w), m = lost(o, g); if (m > n) return { why: n ? 'qtoo' : 'qhurt', n: n, got: m };
+    if (g.length !== w.length) return { why: g.length > w.length ? 'qmany' : 'qfew', n: w.length, got: g.length };
+    return { why: 'qwrong' };
+  }
+  function schema(want, got) {
+    if (!got.rows.length) return { why: 'qnomake' };
+    var by = {}, bad = null, up = function (r) { return String(r[1]).toUpperCase(); }; got.rows.forEach(function (r) { by[String(r[0]).toLowerCase()] = r; });
+    want.rows.some(function (r) { var g = by[r[0]]; bad = !g ? { why: 'qcol', v: r[0] } : up(g) !== up(r) ? { why: 'qtype', v: r[0], n: r[1] } : !g[2] !== !r[2] ? { why: 'qpk', v: r[0] } : null; return bad; });
+    return bad || (got.rows.length > want.rows.length ? { why: 'qcols', n: want.rows.length, got: got.rows.length } : null);
+  }
+  function judge(lv, before, want, got) { return lv.after === 'visits' ? schema(want, got) : lv.after ? change(before, want, got) : diff(want, got, lv.ordered); }
   function explain(msg, code) { // ข้อความของ SQLite → {why, v, line}
     var k, lines = String(code).trimEnd().split('\n').length;
     if ((k = /no such table: (\S+)/.exec(msg))) return { why: 'qtable', v: k[1], line: lineOf(code, k[1]) };
     if ((k = /no such column: (\S+)/.exec(msg))) return { why: 'qnocol', v: k[1], line: lineOf(code, k[1]) };
     if ((k = /no such function: (\S+)/.exec(msg))) return { why: 'qfunc', v: k[1], line: lineOf(code, k[1]) };
     if ((k = /ambiguous column name: (\S+)/.exec(msg))) return { why: 'qboth', v: k[1], line: lineOf(code, k[1]) };
+    if (/misuse of aggregate/.test(msg)) return { why: 'qagg', line: lineOf(code, 'where') };
+    if ((k = /has (\d+) columns but (\d+) values/.exec(msg))) return { why: 'qvals', n: +k[1], got: +k[2], line: lineOf(code, 'values') || lineOf(code, 'select') };
+    if (/UNIQUE constraint/.test(msg)) return { why: 'qdup', line: 0 };
     if (/unrecognized token/.test(msg)) return { why: 'qquote', line: lineOf(code, "'") || lineOf(code, '"') };
     if (/incomplete input/.test(msg)) return { why: 'qend', line: lines };
     if ((k = /near "([^"]+)": syntax error/.exec(msg))) return { why: 'qnear', v: k[1], line: lineOf(code, k[1]) };
@@ -87,7 +119,7 @@
         var n = count(text); if (!bare(text).trim()) return { pass: false, stars: 0, commands: 0, bad: { why: 'qempty' } };
         var r = await ask(lv.id, text);
         if (r.error) return { pass: false, stars: 0, commands: n, bad: r.error === 'load' ? { why: 'qload' } : r.error === 'slow' ? { why: 'qslow' } : explain(r.error, text) };
-        var bad = diff(r.want[0], r.main, lv.ordered), wide = !bad && !diff(r.want[1], r.alt, lv.ordered);
+        var bad = judge(lv, r.before[0], r.want[0], r.main), wide = !bad && !judge(lv, r.before[1], r.want[1], r.alt);
         return { pass: !bad, commands: n, bad: bad, stars: bad ? 0 : 1 | (wide ? 2 : 0) | (n <= lv.par ? 4 : 0), show: r.main && r.main.cols.length ? r.main : null };
       }
     });
@@ -95,7 +127,7 @@
 
   var TEXT = {
     th: {
-      setsql: 'SQL', qresult: 'ผลลัพธ์', qzero: 'ไม่มีแถวที่ตรง', gAnswer: 'ได้คำตอบ', gWide: 'ใช้กับสมุดเล่มอื่นได้', winSql: 'เจอแล้ว แมวนอนกอดแบต',
+      setsql: 'SQL', qresult: 'ผลลัพธ์', sqlpart1: 'คดีแบตหาย', sqlpart2: 'แก้สมุดของยาน', winSql2: 'รายงานถึงมือกัปตันแล้ว', qzero: 'ไม่มีข้อมูล', gAnswer: 'ได้คำตอบ', gWide: 'ใช้กับสมุดเล่มอื่นได้', winSql: 'เจอแล้ว แมวนอนกอดแบต',
       q1: 'เปิดสมุดลูกเรือ', q2: 'เอาแค่ที่อยากรู้', q3: 'ใครถือกุญแจ', q4: 'ของหนักในห้องนอน', q5: 'ไล่ตามเวลา', q6: 'คนสุดท้าย', q7: 'เปิดกี่ครั้ง', q8: 'ใครเดินบ่อย', q9: 'รหัสนี้คือใคร', q10: 'ปิดคดีแบตหาย',
       q1b: 'เช้านี้แบตหลักหายไป เบาะแสอยู่ในสมุดของยาน เริ่มจากดูลูกเรือทุกคน `SELECT *` แปลว่าเอาทุกคอลัมน์ `FROM crew` แปลว่าจากหน้า crew',
       q2b: 'สมุดมีข้อมูลเยอะเกินไป เปลี่ยน `*` เป็นชื่อคอลัมน์ที่อยากได้ คั่นด้วยจุลภาค ตอนนี้ขอแค่ `name` กับ `job`',
@@ -107,6 +139,23 @@
       q8b: 'ใครเดินไปมาบ่อยที่สุด นับแยกทีละคนด้วย `GROUP BY` แถวที่ `crew_id` เหมือนกันจะรวมเป็นกลุ่มเดียว',
       q9b: 'บันทึกประตูมีแต่รหัส ชื่ออยู่ในสมุดลูกเรือ ต่อสองหน้าด้วย `JOIN` โดยบอกหลัง `ON` ว่า `crew.id` ตรงกับ `doors.crew_id`',
       q10b: 'ปิดคดีด้วยคำสั่งเดียว ขอชื่อคนสุดท้ายที่เข้าห้อง power ใช้ทุกอย่างที่เรียนมา',
+      q11: 'ที่นอนแมว', q12: 'แบตกลับบ้าน', q13: 'ปลาหายไปไหน', q14: 'จานไม่มีเจ้าของ', q15: 'ใครยังไม่ได้กิน', q16: 'ขาประจำ', q17: 'สมุดเล่มใหม่', q18: 'รายงานถึงกัปตัน',
+      q11b: 'Nibs ได้ที่นอนใหม่ จดลงหน้า cargo ด้วย `INSERT INTO` แล้วใส่ค่าหลัง `VALUES` ตามลำดับคอลัมน์ รหัส 8 ชื่อ `\'cat bed\'` ห้อง `\'sleep\'` หนัก 4',
+      q12b: 'แบตกลับห้อง power แล้ว แต่คำสั่งนี้จะย้ายของทุกชิ้น เติม `WHERE` ให้แก้เฉพาะแถวที่ `item` เป็น `\'battery\'`',
+      q13b: 'ปลาในครัวโดน Nibs กินไปแล้ว ลบแถวนั้นออกด้วย `DELETE FROM` อย่าลืม `WHERE` ไม่อย่างนั้นจะหายทั้งหน้า',
+      q14b: 'มีจานที่ไม่มีใครจดชื่อ ช่องว่างแบบนี้เรียกว่า `NULL` หาอาหารที่ `crew_id` ว่าง โดยใช้ `IS NULL` เพราะเครื่องหมาย `=` ใช้กับ `NULL` ไม่ได้',
+      q15b: 'กัปตันอยากเห็นลูกเรือทุกคน รวมคนที่ยังไม่ได้กิน แต่ `JOIN` ทิ้งคนที่ไม่มีคู่ เติม `LEFT` ข้างหน้าเพื่อเก็บทุกคนจากหน้าแรกไว้',
+      q16b: 'ใครผ่านประตูมากกว่า 1 ครั้ง `WHERE` กรองทีละแถวก่อนจัดกลุ่ม ส่วน `HAVING` กรองกลุ่มหลังนับเสร็จ',
+      q17b: 'สร้างหน้าใหม่ชื่อ visits ไว้จดแขก บอกชื่อคอลัมน์กับชนิดข้อมูล ข้อความคือ `TEXT` ตัวเลขคือ `INTEGER` เติม `name` กับ `hour` ให้ครบ',
+      q18b: 'ทำรายงานให้กัปตัน นับว่าแต่ละคนเข้าห้อง power กี่ครั้ง แล้วเก็บลงหน้า report ในคำสั่งเดียว ต่อ `INSERT INTO report` ด้วย `SELECT` ได้เลย ไม่ต้องใช้ `VALUES`',
+      q11h1: 'ค่าสี่ตัวอยู่ในวงเล็บเดียว คั่นด้วยจุลภาค', q11h2: "บรรทัดที่สอง: VALUES (8, 'cat bed', 'sleep', 4)",
+      q12h1: 'WHERE ใช้เหมือนตอนค้นหา', q12h2: "บรรทัดที่สาม: WHERE item = 'battery'",
+      q13h1: 'DELETE FROM ชื่อหน้า แล้วตามด้วย WHERE', q13h2: "DELETE FROM cargo แล้วขึ้นบรรทัดใหม่ WHERE item = 'fish'",
+      q14h1: 'WHERE คอลัมน์ IS NULL', q14h2: 'บรรทัดที่สอง: WHERE crew_id IS NULL',
+      q15h1: 'แก้แค่คำหน้า JOIN', q15h2: 'บรรทัดที่สาม: LEFT JOIN meals ON meals.crew_id = crew.id',
+      q16h1: 'HAVING อยู่หลัง GROUP BY', q16h2: 'บรรทัดสุดท้าย: HAVING COUNT(*) > 1',
+      q17h1: 'แต่ละคอลัมน์คือชื่อ เว้นวรรค แล้วชนิด คั่นด้วยจุลภาค ตัวสุดท้ายไม่ต้องมีจุลภาค', q17h2: 'ในที่ว่าง: name TEXT, hour INTEGER',
+      q18h1: 'เขียน SELECT ให้ได้ชื่อกับจำนวนก่อน แล้วค่อยใส่ INSERT INTO report ไว้บนสุด', q18h2: "ต่อสองหน้า กรอง doors.room = 'power' แล้ว GROUP BY crew.name",
       q1h1: 'เขียนสี่คำต่อกันในบรรทัดเดียว เว้นวรรคระหว่างคำ', q1h2: 'SELECT * FROM crew',
       q2h1: 'แก้เฉพาะระหว่าง SELECT กับ FROM', q2h2: 'SELECT name, job FROM crew',
       q3h1: 'ต่อท้ายด้วย WHERE คอลัมน์ = ค่า', q3h2: "บรรทัดที่สอง: WHERE job = 'engineer'",
@@ -119,10 +168,11 @@
       q10h1: 'ลำดับคือ SELECT, FROM, JOIN, WHERE, ORDER BY, LIMIT', q10h2: "ต่อสองหน้าเหมือนด่าน 9 กรอง doors.room = 'power' แล้วเรียง doors.hour DESC เอาแถวเดียว",
       wqempty: 'ยังไม่มีคำสั่ง', wqload: 'เปิดสมุดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง', wqslow: 'คำสั่งนี้ทำงานนานเกินไป',
       wqtable: 'ไม่มีหน้า {v} ในสมุด ดูชื่อหน้าที่แท็บบนจอ', wqnocol: 'ไม่มีคอลัมน์ {v} ดูตัวสะกดที่หัวตาราง ถ้าเป็นข้อความให้ใส่ใน \' \'', wqfunc: 'ไม่รู้จัก {v} ลองดูตัวสะกด', wqboth: '{v} มีอยู่ทั้งสองหน้า ใส่ชื่อหน้าไว้ข้างหน้า เช่น crew.{v}', wqquote: 'เครื่องหมายคำพูดไม่ครบคู่', wqend: 'คำสั่งยังเขียนไม่จบ', wqnear: 'อ่านไม่ออกตรง {v} ลองดูคำก่อนหน้าด้วย', wqother: 'SQLite บอกว่า {v}',
-      wqnone: 'คำสั่งนี้ไม่ได้ขอดูข้อมูล เริ่มด้วย SELECT', wqcols: 'คำตอบต้องมี {n} คอลัมน์ ตอนนี้มี {got}', wqcol: 'ยังขาดคอลัมน์ {v}', wqswap: 'เรียงคอลัมน์เป็น {v}', wqmany: 'ได้ {got} แถว มากไป คำตอบมี {n} แถว', wqfew: 'ได้ {got} แถว คำตอบมี {n} แถว', wqorder: 'แถวถูกแล้ว แต่ลำดับยังไม่ใช่', wqvalue: 'จำนวนแถวถูก แต่ข้อมูลข้างในยังไม่ใช่'
+      wqnone: 'คำสั่งนี้ไม่ได้ขอดูข้อมูล เริ่มด้วย SELECT', wqcols: 'คำตอบต้องมี {n} คอลัมน์ ตอนนี้มี {got}', wqcol: 'ยังขาดคอลัมน์ {v}', wqswap: 'เรียงคอลัมน์เป็น {v}', wqmany: 'ได้ {got} แถว มากไป คำตอบมี {n} แถว', wqfew: 'ได้ {got} แถว คำตอบมี {n} แถว', wqorder: 'แถวถูกแล้ว แต่ลำดับยังไม่ใช่', wqvalue: 'จำนวนแถวถูก แต่ข้อมูลข้างในยังไม่ใช่',
+      wqsame: 'ข้อมูลในสมุดยังไม่เปลี่ยน', wqtoo: 'โดนไป {got} แถว ต้องเป็น {n} แถว เช็กเงื่อนไขหลัง WHERE', wqhurt: 'ข้อมูลเดิมหายหรือเปลี่ยนไป {got} แถว งานนี้แค่เพิ่มของใหม่', wqwrong: 'ยังไม่ตรงโจทย์ ดูค่าในแถวที่เปลี่ยนอีกที', wqnomake: 'ยังไม่มีหน้า visits', wqtype: 'คอลัมน์ {v} ต้องเป็นชนิด {n}', wqpk: 'ตรวจ PRIMARY KEY อีกที ต้องอยู่ที่ id ที่เดียว', wqagg: 'COUNT ใช้ใน WHERE ไม่ได้ กรองกลุ่มด้วย HAVING หลัง GROUP BY', wqvals: 'หน้านี้มี {n} คอลัมน์ แต่ใส่มา {got} ค่า', wqdup: 'รหัสนี้มีคนใช้แล้ว'
     },
     en: {
-      setsql: 'SQL', qresult: 'Result', qzero: 'No matching rows', gAnswer: 'Find the answer', gWide: 'Works on another log', winSql: 'Found it. The cat is asleep on the battery',
+      setsql: 'SQL', qresult: 'Result', sqlpart1: 'The missing battery', sqlpart2: 'Fix the log', winSql2: 'The captain has the report', qzero: 'No rows', gAnswer: 'Find the answer', gWide: 'Works on another log', winSql: 'Found it. The cat is asleep on the battery',
       q1: 'Open the crew log', q2: 'Only what you need', q3: 'Who has the key?', q4: 'Heavy in the bedroom', q5: 'Follow the clock', q6: 'The last one in', q7: 'How many times?', q8: 'Who walks the most?', q9: 'Who is this number?', q10: 'Close the case',
       q1b: 'The main battery is gone this morning, and the clues are in the ship log. Start with the whole crew. `SELECT *` means every column, and `FROM crew` means from the crew page.',
       q2b: 'That is too much to read. Replace `*` with the columns you want, separated by commas. Ask for only `name` and `job`.',
@@ -134,6 +184,23 @@
       q8b: 'Who moves around the most? Count each one separately with `GROUP BY`. Rows with the same `crew_id` become one group.',
       q9b: 'The door log only has numbers. The names are in the crew log. Put the two pages together with `JOIN`, and say after `ON` that `crew.id` equals `doors.crew_id`.',
       q10b: 'Close the case with one query. Ask for the name of the last one into the power room, using everything so far.',
+      q11: 'A bed for the cat', q12: 'The battery goes home', q13: 'Where is the fish?', q14: 'Nobody signed for it', q15: 'Who has not eaten?', q16: 'The regulars', q17: 'A new page', q18: 'Report to the captain',
+      q11b: 'Nibs has a new bed. Write it on the cargo page with `INSERT INTO`. After `VALUES`, give the values in column order: number 8, `\'cat bed\'`, room `\'sleep\'`, weight 4.',
+      q12b: 'The battery is back in the power room, but this command would move everything. Add `WHERE` so only the row where `item` is `\'battery\'` changes.',
+      q13b: 'Nibs ate the fish in the kitchen. Remove that row with `DELETE FROM`. Remember `WHERE`, or the whole page is gone.',
+      q14b: 'Some plates have no name. An empty box like this is called `NULL`. Find the food where `crew_id` is empty with `IS NULL`, because `=` does not work with `NULL`.',
+      q15b: 'The captain wants to see the whole crew, even those who have not eaten. `JOIN` drops anyone without a match. Put `LEFT` in front to keep everyone from the first page.',
+      q16b: 'Who used a door more than once? `WHERE` filters rows before they are grouped. `HAVING` filters the groups after counting.',
+      q17b: 'Make a new page called visits for guests. Give each column a name and a type. `TEXT` is for words and `INTEGER` is for whole numbers. Add `name` and `hour`.',
+      q18b: 'Write the report for the captain. Count how many times each one entered the power room and store it on the report page in one command. `INSERT INTO report` can be followed by a `SELECT` instead of `VALUES`.',
+      q11h1: 'All four values go in one pair of brackets, separated by commas.', q11h2: "Line two: VALUES (8, 'cat bed', 'sleep', 4)",
+      q12h1: 'WHERE works the same way as in a search.', q12h2: "Line three: WHERE item = 'battery'",
+      q13h1: 'DELETE FROM the page, then WHERE.', q13h2: "DELETE FROM cargo, then on a new line WHERE item = 'fish'",
+      q14h1: 'WHERE column IS NULL', q14h2: 'Line two: WHERE crew_id IS NULL',
+      q15h1: 'Only the word before JOIN changes.', q15h2: 'Line three: LEFT JOIN meals ON meals.crew_id = crew.id',
+      q16h1: 'HAVING goes after GROUP BY.', q16h2: 'Last line: HAVING COUNT(*) > 1',
+      q17h1: 'Each column is a name, a space, then a type. Separate them with commas, but not after the last one.', q17h2: 'In the gap: name TEXT, hour INTEGER',
+      q18h1: 'First write the SELECT that gives names and counts. Then put INSERT INTO report above it.', q18h2: "Join the two pages, keep doors.room = 'power', then GROUP BY crew.name.",
       q1h1: 'Write four words on one line with spaces between them.', q1h2: 'SELECT * FROM crew',
       q2h1: 'Change only the part between SELECT and FROM.', q2h2: 'SELECT name, job FROM crew',
       q3h1: 'Add WHERE column = value at the end.', q3h2: "Line two: WHERE job = 'engineer'",
@@ -146,9 +213,10 @@
       q10h1: 'The order is SELECT, FROM, JOIN, WHERE, ORDER BY, LIMIT.', q10h2: "Join the pages as in level 9, keep doors.room = 'power', sort by doors.hour DESC and take one row.",
       wqempty: 'There is no query yet.', wqload: 'The log could not open. Check the internet and try again.', wqslow: 'This query takes too long.',
       wqtable: 'The log has no page called {v}. The page names are on the tabs.', wqnocol: 'There is no column {v}. Check the spelling in the table header. If it is text, put it inside \' \'.', wqfunc: '{v} is not a known function. Check the spelling.', wqboth: 'Both pages have {v}. Put the page name in front, such as crew.{v}.', wqquote: 'A quote mark is missing its pair.', wqend: 'The query is not finished yet.', wqnear: 'Something is wrong near {v}. Check the word before it too.', wqother: 'SQLite says: {v}',
-      wqnone: 'This query does not ask for any data. Start with SELECT.', wqcols: 'The answer needs {n} columns. You have {got}.', wqcol: 'The column {v} is missing.', wqswap: 'Put the columns in this order: {v}.', wqmany: 'You got {got} rows, which is too many. The answer has {n}.', wqfew: 'You got {got} rows. The answer has {n}.', wqorder: 'The rows are right but the order is not.', wqvalue: 'The number of rows is right but the data is not.'
+      wqnone: 'This query does not ask for any data. Start with SELECT.', wqcols: 'The answer needs {n} columns. You have {got}.', wqcol: 'The column {v} is missing.', wqswap: 'Put the columns in this order: {v}.', wqmany: 'You got {got} rows, which is too many. The answer has {n}.', wqfew: 'You got {got} rows. The answer has {n}.', wqorder: 'The rows are right but the order is not.', wqvalue: 'The number of rows is right but the data is not.',
+      wqsame: 'Nothing in the log has changed yet.', wqtoo: 'That changed {got} rows. It should be {n}. Check the condition after WHERE.', wqhurt: '{got} old rows were lost or changed. This job only adds something new.', wqwrong: 'Not what was asked yet. Check the values in the row you changed.', wqnomake: 'There is no visits page yet.', wqtype: 'The column {v} must be {n}.', wqpk: 'Check PRIMARY KEY. It belongs only on id.', wqagg: 'COUNT cannot be used in WHERE. Filter groups with HAVING after GROUP BY.', wqvals: 'This page has {n} columns, but you gave {got} values.', wqdup: 'That number is already taken.'
     }
   };
   function level(id) { return LEVELS.filter(function (l) { return l.id === id; })[0] || null; }
-  return { LEVELS: LEVELS, BOOKS: BOOKS, COLS: COLS, TEXT: TEXT, level: level, count: count, diff: diff, explain: explain, stage: stage };
+  return { LEVELS: LEVELS, BOOKS: BOOKS, COLS: COLS, TEXT: TEXT, level: level, count: count, diff: diff, change: change, schema: schema, explain: explain, stage: stage };
 });

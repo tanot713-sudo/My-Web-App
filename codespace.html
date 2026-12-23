@@ -36,7 +36,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-base > svg{position:absolute;inset:0;width:100%;height:100%}
 .cs-panel{position:relative;flex:none;width:min(1160px,100%);margin:0 auto;display:grid;gap:var(--ome-sp-4);
   padding:var(--ome-sp-4) calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 20px) calc(env(safe-area-inset-left,0px) + 16px)}
-.cs-go{display:flex;align-items:center;gap:var(--ome-sp-4);flex-wrap:wrap}
+.cs-go{display:flex;align-items:center;gap:var(--ome-sp-4);flex-wrap:wrap}.cs-go:empty{display:none}
 .cs-sum{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--ome-fs-md);font-weight:600;font-variant-numeric:tabular-nums}
 .cs-levels{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
 @media (min-width:1000px){.cs-levels{grid-template-columns:repeat(7,minmax(0,1fr))}.cs-levels.five{grid-template-columns:repeat(5,minmax(0,1fr))}} /* เต็มแถว ไม่เหลือใบเดียว */
@@ -141,7 +141,6 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .sq-view p{margin:12px 10px;font-size:var(--ome-fs-sm)}
 .solved .sq-view td{color:var(--sp-screen-key)}
 .solved .sq-box{border-color:var(--game-gold)}
-.cs-scene > .cw-bolt{z-index:1;right:18px;bottom:4px;filter:drop-shadow(0 4px 8px var(--sp-shadow))}
 .sq-cat{position:absolute;left:14px;bottom:-6px;width:min(190px,46%)}
 .sq-ships{position:absolute;right:20px;bottom:-20px;width:min(230px,52%)}
 .gt-sc{overflow-x:auto;padding:2px 4px 4px}
@@ -162,11 +161,18 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .cs-scene:has(.cw-box){background:var(--sp-sky)}
 .cw-box{position:absolute;left:50%;bottom:0;transform-origin:50% 100%}
 .cw-box iframe{position:absolute;inset:0 auto auto 0;width:100%;height:100%;border:0;background:none;pointer-events:none}
-.cw-bolt{position:absolute;right:22px;bottom:-6px;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .scan .cw-box::after{content:"";position:absolute;inset:0 4px auto;height:3px;background:var(--game-jade);box-shadow:0 0 16px 4px var(--game-jade)}
-.cs-tabs{justify-self:start;max-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}.cs-tabs > button{flex:none}
-.game .cs-tabs button{height:44px;padding:0 18px;font-size:var(--ome-fs-base)}
-.game .cs-tabs button[aria-pressed="true"]{background:var(--ome-accent);color:var(--ome-on-accent)}
+/* เลือกภาษาจากปุ่มเดียว กรองตามสายอาชีพ */
+.cs-tracks{display:flex;flex-wrap:wrap;gap:8px;padding:4px 16px 6px}
+.game .cs-pick{display:flex;justify-content:flex-start;height:auto;align-items:center;gap:10px;width:100%;max-width:380px;min-height:52px;padding:0 18px;border:0;border-radius:18px;background:var(--game-plate);box-shadow:var(--sp-float);color:var(--game-ink);font:inherit;font-size:var(--ome-fs-md);cursor:pointer}
+.cs-pick b,.cs-sets b{flex:1;text-align:left;font-weight:600}
+:is(.cs-pick,.cs-sets) .n{display:flex;align-items:center;gap:6px;color:var(--game-dim);font-size:var(--ome-fs-sm);font-weight:600;font-variant-numeric:tabular-nums}
+.cs-sets{width:min(500px,calc(100vw - 32px));max-height:min(86svh,680px);overflow:auto}
+.cs-sets ul{list-style:none;margin:0;padding:8px 10px 14px}
+.game.cs-sets li button{display:flex;justify-content:flex-start;height:auto;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--game-ink);font:inherit;font-size:var(--ome-fs-md);cursor:pointer}
+@media (hover:hover){.game.cs-sets li button:hover{background:var(--game-plate-2)}}
+.game.cs-sets li button[aria-current]{background:var(--ome-accent);color:var(--ome-on-accent)}.cs-sets li [aria-current] .n{color:inherit}.cs-sets [aria-current] .st{fill:currentColor;stroke:currentColor}
+:is(.cs-pick,.cs-sets li button):focus-visible{outline:3px solid var(--game-jade);outline-offset:2px}
 
 /* ── ภาพ (SVG) ── */
 .g-top{stop-color:var(--game-night)}.g-low{stop-color:var(--sp-sky)}.f-ground{fill:var(--sp-ground)}.f-ground-lo{fill:var(--sp-ground-lo)}.f-ground-hi{fill:var(--sp-ground-hi)}
@@ -198,8 +204,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .bot.hit .bot-body{animation:cs-hit .3s linear}
   .sq-view .in{animation:sq-in .28s var(--game-ease) calc(var(--i) * 60ms) backwards}
   .scan .cw-box::after{animation:cw-scan .5s linear}
-  :is(.cw-bolt,#cs-face).hop{animation:cw-hop .5s var(--game-ease) 4}
-  :is(.cw-bolt,#cs-face).angry{animation:cw-stomp .26s linear 8}
+  #cs-face.hop{animation:cw-hop .5s var(--game-ease) 4}
+  #cs-face.angry{animation:cw-stomp .26s linear 8}
   .tw{animation:cs-tw 3.2s ease-in-out infinite alternate}
   .tw:nth-child(3n){animation-delay:-1.4s}
 }
@@ -220,6 +226,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .cs-more{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cs-base{height:38svh}
   .cs-go a{width:100%}
+  .game .cs-pick{max-width:none}.cs-go .cs-sum,.cs-go:not(:has(a)){display:none}
+
   #cs-back span{display:none}
   .cs-play{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,34svh) minmax(0,1fr)}
   .cs-scroll{padding-top:var(--ome-sp-3)}
@@ -236,6 +244,8 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <main class="page" id="cs"></main>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 <script src="learn-core.js"></script>
+<script src="ai-client.js"></script>
+<script src="code-tutor.js"></script>
 <script src="codespace-core.js"></script>
 <script src="codespace-art.js"></script>
 <script src="codespace-screen.js"></script>
@@ -246,7 +256,9 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="codespace-rust.js"></script>
 <script src="codespace-java-run.js"></script>
 <script src="codespace-java.js"></script>
+<script src="codespace-sh.js"></script>
 <script src="codespace-py.js"></script>
+<script src="codespace-pyd.js"></script>
 <script src="codespace-web.js"></script>
 <script src="codespace.js"></script>
 </body>

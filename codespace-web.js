@@ -94,15 +94,13 @@
     ':is(h1,p,button,li)::after,[data-p]::after{content:attr(data-n);position:absolute;inset:0;display:grid;place-content:center;font:600 13px ui-monospace,monospace;color:var(--ghost)}.tower{clip-path:none}ul{border-radius:4px}html.lit :is(h1,p,button,ul,li,[data-p]){visibility:hidden}';
 
   function stage(host, lv) {
-    var doc = root.document, box = doc.createElement('div'), bolt = doc.createElement('img'), code = '', dead = false, api, plan, mine;
+    var doc = root.document, box = doc.createElement('div'), code = '', dead = false, api, plan, mine;
     var sky = doc.createElement('template');
     sky.innerHTML = '<svg class="cw-sky" viewBox="0 0 800 600" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><g class="f-white tw">' + [[60, 70], [150, 190], [250, 60], [330, 150], [430, 40], [560, 130], [680, 210], [740, 60], [90, 300], [710, 330]].map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (1.6 + i % 3) + '"/>'; }).join('') +
       '</g><g transform="translate(668 172) rotate(-16)"><circle r="42" class="f-planet"/><path d="M0 -42a42 42 0 0 1 0 84a60 60 0 0 0 0 -84Z" class="f-planet-lo"/><ellipse rx="72" ry="14" class="s-ring" stroke-width="5"/></g>' +
       '<path d="M0 430Q130 330 270 400T520 370T800 410V600H0Z" class="f-ground-lo"/><path d="M0 500Q240 450 460 480T800 470V600H0Z" class="f-ground"/><ellipse cx="130" cy="555" rx="60" ry="12" class="f-ground-lo"/><ellipse cx="640" cy="530" rx="44" ry="9" class="f-ground-hi"/></svg>';
     box.className = 'cw-box'; box.style.width = W + 'px'; box.style.height = H + 'px';
-    function face(m) { bolt.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; bolt.className = 'cw-bolt ' + m; }
-    bolt.alt = ''; bolt.width = bolt.height = 88; bolt.draggable = false; face('calm');
-    bolt.addEventListener('click', function () { if (api.onTap) api.onTap(); });
+    function face(m) { if (api.onMood) api.onMood(m); } // Bolt มีตัวเดียวอยู่ในแผง (codespace.js)
     function frame(cls) {
       var f = doc.createElement('iframe'); f.className = cls; f.title = ''; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true'); f.setAttribute('sandbox', 'allow-same-origin');
       f.srcdoc = '<!DOCTYPE html><html><head><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'"><style></style><style></style></head><body' + (lv.kind === 'html' ? ' class="hall-in"' : '') + '></body></html>';
@@ -127,7 +125,7 @@
     function fit() { var k = Math.min(host.clientWidth / W, host.clientHeight / H); box.style.transform = 'translateX(-50%) scale(' + k + ')'; }
     var ro = new root.ResizeObserver(fit), mo = new root.MutationObserver(function () { ready.then(function () { if (!dead) paint(); }); });
     ro.observe(host); mo.observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    box.append(plan, mine, bolt); host.replaceChildren(sky.content.firstChild, box); fit();
+    box.append(plan, mine); host.replaceChildren(sky.content.firstChild, box); fit();
 
     function lit(on) { [plan, mine].forEach(function (f) { f.contentDocument.documentElement.classList.toggle('lit', on); }); } // ชนะ: ไฟติด เส้นประหาย
     function narrow(w) { [plan, mine].forEach(function (f) { f.contentDocument.documentElement.style.setProperty('width', w, 'important'); }); } // ย่อที่ <html> ข้างใน ไม่ใช่ที่ iframe เพราะขนาด iframe ใหม่ยังไม่มีผลจนกว่าจะวาดเฟรมถัดไป
@@ -168,7 +166,7 @@
         if (!bad && lv.kind === 'css') { narrow(NARROW + 'px'); neat = !diff(); narrow(''); }
         return { pass: !bad, commands: r.count, bad: bad && (r.issues[0] || unknown(r) || bad), stars: bad ? 0 : 1 | (neat ? 2 : 0) | (r.count <= lv.par ? 4 : 0) };
       },
-      win: function () { lit(true); face('happy'); bolt.classList.add('hop'); },
+      win: function () { lit(true); face('win'); },
       close: function () { dead = true; ro.disconnect(); mo.disconnect(); }
     };
     return api;
