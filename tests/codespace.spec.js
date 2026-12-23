@@ -359,6 +359,39 @@ test('Rust: แปล error พร้อมบรรทัด · โค้ดเ
   await run(page, 'fn next() {}'); await expect(msg).toContainText('ไม่ว่าง'); await page.unroute('https://play.rust-lang.org/execute'); await page.route('https://play.rust-lang.org/execute', (r) => r.abort()); await run(page, 'fn next2() {}'); await expect(msg).toContainText('ต้องต่อเน็ต');
 });
 
+/* ── ชุด Java (codespace-java.js, codespace-java-run.js) เทียบกับ javac/java จริง (codespace-java-runs.json) ── */
+const V = require('../codespace-java.js'), JR = require('../codespace-java-run.js'), JRUNS = require('./codespace-java-runs.json'), jvDone = (n) => Object.fromEntries(V.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Java: ตัวรันให้ผลตรงกับ Java จริงทุกโปรแกรม ทั้งค่าที่พิมพ์และบรรทัดที่ผิด · ข้อความครบสองภาษา', async () => {
+  expect(JRUNS.length).toBeGreaterThan(90);
+  for (const r of JRUNS) { const m = JR.run(r.code); expect({ ok: m.ok, out: m.out, line: m.ok ? undefined : m.error.line }, r.code + '\n' + (r.says || '')).toEqual({ ok: r.ok, out: r.out, line: r.line }); if (!m.ok) { const w = 'w' + m.error.why + (m.error.why === 'jcrash' ? m.error.v : ''); expect(V.TEXT.th[w] && V.TEXT.en[w], w).toBeTruthy(); } }
+  expect(Object.keys(V.TEXT.en)).toEqual(Object.keys(V.TEXT.th));
+  for (const l of V.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(V.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    for (const c of [l.solution, l.starter]) expect(JRUNS.some((r) => r.code === V.build(l, c)), l.id + ': รัน node tests/codespace-java-record.js ใหม่').toBeTruthy();
+    const go = (c) => { const r = V.inspect(l, c); return r.error || V.compare(l.calls.concat(l.more), r.got); }; expect(go(l.solution), l.id).toBeNull(); expect(go(l.starter), l.id).not.toBeNull();
+  }
+  for (const c of ['switch (1) { }', 'char c;', 'long x;', '"a".charAt(0);', 'Runnable r = () -> { };']) expect(JR.run('class Main { public static void main(String[] a) { ' + c + ' } }').error.why, c).toBe('jlater');
+});
+
+test('Java เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · ปุ่มช่วยพิมพ์พอสำหรับทุกด่าน · หุ่นลูกทีมที่ฐาน', async ({ page }) => {
+  test.setTimeout(90000); const errors = await open(page, 'j1', jvDone(9)), win = page.locator('.cs-win .st.on');
+  for (const l of V.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
+    if (l.id !== 'j9') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
+    await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .rb')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Java'); expect(errors).toEqual([]);
+});
+
+test('Java: บอกจุดผิดพร้อมบรรทัด · วนไม่หยุดไม่ค้าง · ผิดเฉพาะค่าอีกชุดได้ดาวไม่ครบ', async ({ page }) => {
+  await open(page, 'j3', jvDone(9)); const msg = page.locator('#cs-msg'), go = async (id, code) => { await page.evaluate((x) => { location.hash = x; }, id); await expect(page.locator('#cs-code')).toHaveValue(V.level(id).starter); await run(page, code); }, s = (id) => V.level(id).solution;
+  for (const [id, code, has, at] of [['j1', s('j1').replace(';', ''), 'ขาด ;', 3], ['j2', s('j2').replace('100', '"100"'), 'ต้องเป็น int แต่ได้ String', 2], ['j5', s('j5').replace('<', '<='), 'มี 3 ช่อง', 4], ['j6', V.level('j6').starter, 'ต้องได้ true ตอนนี้ได้ false', 0], ['j4', s('j4').replace('if (power < 20)', 'while (true)').replace('return "sleep";', ''), 'ไม่มีทาง', 5]]) { await go(id, code); await expect(msg, id).toContainText(has, { timeout: 15000 }); if (at) await expect(msg).toContainText('บรรทัด ' + at); }
+  await go('j10', s('j10').replace('count++;', 'count++;\n        while (count > 0) { }')); await expect(msg).toContainText('วนไม่หยุด', { timeout: 15000 });
+  await go('j9', s('j9')); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 15000 });
+  await go('j8', s('j8')); await go('j3', 'static int twice(int n) {\n  return n == 4 ? 8 : 0;\n}'); await expect(page.locator('.cs-win .st')).toHaveCount(3, { timeout: 15000 }); await expect(page.locator('.cs-win .st.on')).toHaveCount(2);
+});
+
 test('โฟกัสตอนเล่น: เป้าดาวซ่อนจนกว่าจะผ่าน · ปุ่มรันเด่นเมื่อพิมพ์แล้ว · Bolt ในแผงตัวเดียว · ฐานโชว์รางวัลของแท็บที่เปิด', async ({ page }) => {
   await open(page, 'g10', { ...gitDone(9), ...nodeDone(9), g9: { stars: 1, at: 1 } }); const wrap = page.locator('#cs-play'), goals = page.locator('#cs-goals');
   await expect(goals).toBeHidden(); await expect(wrap).toHaveClass(/idle/); await expect(page.locator('.sq-tabs')).toBeHidden();
