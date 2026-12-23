@@ -11,8 +11,11 @@
     ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch']], ['py', ['py-basics', 'py-flow', 'py-data']],
     ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs']], ['career', ['career-path']]];
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
+  var W = root.CodeSpaceWeb, SETS = { js: C.LEVELS, web: W.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
+  function setOf(lv) { return lv.web ? SETS.web : SETS.js; }
+  function homeOf(lv) { return lv.web ? '#web' : '#'; }
   var T = root.OME_I18N.scope('codespace', {
-    th: {
+    th: Object.assign({}, W.TEXT.th, {
       name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
@@ -36,8 +39,8 @@
       eNumber: 'robot.move ต้องได้จำนวนเต็ม แต่ได้ {v}', eBeacon: 'ตรงนี้ไม่มีป้ายให้อ่าน', eCharger: 'ต้องเติมพลังงานตอนยืนบนเครื่องปั่นไฟ', eCharge: 'เครื่องต้องการ {need} แต่ได้ {got}', eLong: 'Bolt เดินไม่หยุด ลองดูว่าโค้ดวนซ้ำหรือเปล่า',
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n'
-    },
-    en: {
+    }),
+    en: Object.assign({}, W.TEXT.en, {
       name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
@@ -61,7 +64,7 @@
       eNumber: 'robot.move needs a whole number, but got {v}.', eBeacon: 'There is no post to read here.', eCharger: 'Bolt must stand on the generator to charge it.', eCharge: 'The generator needs {need} but got {got}.', eLong: 'Bolt never stops. Check whether the code repeats forever.',
       eName: '{v} is not a known word. Check the spelling and capital letters.', eCommand: 'Bolt has no command {v}. Check the spelling and capital letters.', eConst: 'This value cannot change because it was made with const.', eSyntax: 'This line cannot be read. Check for missing or extra brackets, signs or dots.', eEmpty: 'Bolt has no commands yet.',
       eWorker: 'The code runner could not start. Try reloading the page.', line: 'Line {n}', other: 'This time the post says {v}, unlike last time. The code must work for any number.\n'
-    }
+    })
   });
   var page = document.getElementById('cs');
   var $ = function (id) { return document.getElementById(id); };
@@ -82,7 +85,7 @@
     root.LearnCore.award('coding', (old & C.PASS ? 0 : XP_PASS) + fresh * XP_STAR);
   }
   function draft(id, code) { var d = load(DRAFTS); if (code == null) delete d[id]; else d[id] = code; try { localStorage.setItem(DRAFTS, JSON.stringify(d)); } catch (e) { /* ที่เก็บเต็ม: เล่นต่อได้ แค่ไม่จำร่าง */ } }
-  function opened(save, i) { return i === 0 || !!(bits(save, C.LEVELS[i - 1].id) & C.PASS) || !!bits(save, C.LEVELS[i].id); }
+  function opened(save, list, i) { return i === 0 || !!(bits(save, list[i - 1].id) & C.PASS) || !!bits(save, list[i].id); }
 
   /* ── เสียงสังเคราะห์สั้นๆ เริ่มหลังกดรันเท่านั้น ── */
   var ac = null, muted = localStorage.getItem(MUTE) === '1';
@@ -124,8 +127,8 @@
   /* ปล่อยไว้นาน = งอน · แตะ/พิมพ์/เลื่อนเมื่อไรก็หาย */
   var sulk = 0, sulking = false;
   function awake() {
-    clearTimeout(sulk); sulk = setTimeout(function () { if (!stage || (S && S.busy) || page.querySelector('.cs-win')) { awake(); return; } sulking = true; stage.mood('angry'); if (ac) sfx('angry'); }, SULK_MS);
-    if (sulking) { sulking = false; stage.mood('calm'); }
+    clearTimeout(sulk); sulk = setTimeout(function () { if (!stage || (S && S.busy) || page.querySelector('.cs-win')) { awake(); return; } sulking = true; actor().mood('angry'); if (ac) sfx('angry'); }, SULK_MS);
+    if (sulking) { sulking = false; actor().mood('calm'); }
   }
   ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'].forEach(function (k) { root.addEventListener(k, awake, { passive: true, capture: true }); });
 
@@ -134,9 +137,11 @@
   var ready = import('./codespace-3d.js').then(function (m) { return m.create(); }).catch(function () { return root.CodeSpaceArt.svgStage(); }).then(function (s) { stage = root.CodeSpaceStage = s; s.onTap = say; if (pending) pending(); });
   function mount(host, draw) { pending = function () { if (host.isConnected) stage.mount(host, draw); }; if (stage) pending(); }
 
+  function actor() { return S && S.web || stage; } // Bolt ตัวที่อยู่บนจอตอนนี้
+
   /* ── หน้าฐาน ── */
   function top(title) {
-    var bar = el('header', 'cs-top'), a = el('a', 'btn ghost'); a.href = '#'; a.id = 'cs-back';
+    var bar = el('header', 'cs-top'), a = el('a', 'btn ghost'); a.href = homeOf(S.lv); a.id = 'cs-back';
     a.append(icon('chevron-left'), T('base'));
     var lang = btn('ghost', root.OME_LANG.get() === 'en' ? 'ไทย' : 'EN', function () { root.OME_LANG.set(root.OME_LANG.get() === 'en' ? 'th' : 'en'); $('cs-lang').focus(); });
     lang.id = 'cs-lang'; lang.setAttribute('aria-label', root.OME_I18N.t('lang.toggle')); lang.setAttribute('data-i18n-skip', '');
@@ -153,19 +158,22 @@
     return { href: 'coding.html#' + (to || ids[0]), n: n, all: all };
   }
   function home() {
-    var save = load(SAVE), total = 0, next = -1;
-    C.LEVELS.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
+    var save = load(SAVE), total = 0, next = -1, tab = location.hash === '#web' ? 'web' : 'js', list = SETS[tab];
+    list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
     var box = el('div', 'cs-home'), base = el('div', 'cs-base'), hd = el('div', 'cs-hd'), done = load('tanot:coding:progress'), panel = el('div', 'cs-panel');
     if (next !== 0) {
-      var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: C.LEVELS.length * 3 }));
+      var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: list.length * 3 }));
     }
     if (next >= 0) {
-      var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + C.LEVELS[next].id; go.id = 'cs-go';
+      var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + list[next].id; go.id = 'cs-go';
     }
+    var tabs = el('div', 'segmented cs-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', T('missions'));
+    Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k === 'web' ? 'web' : ''; }); tabs.append(x); });
+    panel.append(tabs);
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul = el('ul', 'cs-levels');
-    C.LEVELS.forEach(function (lv, i) {
-      var b = bits(save, lv.id), can = opened(save, i), li = el('li');
+    list.forEach(function (lv, i) {
+      var b = bits(save, lv.id), can = opened(save, list, i), li = el('li');
       var x = btn('cs-lv' + (i === next ? ' next' : ''), null, function () { location.hash = lv.id; });
       x.dataset.id = lv.id; x.disabled = !can;
       x.append(el('span', 'nm', (i + 1) + '. ' + T(lv.id)));
@@ -187,7 +195,7 @@
     });
     panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box);
-    mount(base, function () { stage.base(C.LEVELS.map(function (lv) { return !!(bits(save, lv.id) & C.PASS); })); });
+    mount(base, function () { stage.base(list.map(function (lv) { return !!(bits(save, lv.id) & C.PASS); })); });
     document.title = T('name') + ' | Tanot';
   }
 
@@ -197,7 +205,7 @@
   var S = null; // {lv, code, peek, fails, hints, busy: token ของรอบที่เล่นอยู่, msg, won}
   function open(lv) {
     var d = load(DRAFTS)[lv.id];
-    S = { lv: lv, code: typeof d === 'string' ? d : lv.starter, peek: false, fails: 0, hints: 0, busy: null, msg: null };
+    S = { lv: lv, web: null, code: typeof d === 'string' ? d : lv.starter, peek: false, fails: 0, hints: 0, busy: null, msg: null };
     play();
   }
   function briefInto(node, text) { text.split('`').forEach(function (s, i) { node.append(i % 2 ? el('code', null, s) : s); }); }
@@ -206,13 +214,13 @@
     if (name) t.append(el('b', 'g-who', name)); t.append(node); d.append(im, t); return d;
   }
   function goals(lv, b, res) {
-    var n = C.maps(lv)[0].ore.length;
-    return [[1, T(lv.boss ? 'gBoss' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]].map(function (g) {
+    var n = lv.web ? 0 : C.maps(lv)[0].ore.length, used = lv.kind === 'html' ? ['wTags', 'wTagsUsed'] : ['gShort', 'gUsed'];
+    return (lv.web ? [[1, T('wGoal')], [2, T(lv.kind === 'html' ? 'wClosed' : 'wSmall')], [4, res ? T(used[1], { n: res.commands, par: lv.par }) : T(used[0], { n: lv.par })]] : [[1, T(lv.boss ? 'gBoss' : 'gGoal')], [2, T('gOre', { n: n })], [4, res ? T('gUsed', { n: res.commands, par: lv.par }) : T('gShort', { n: lv.par })]]).map(function (g) {
       var li = el('li', b & g[0] ? 'on' : ''); if (!res) li.append(star(b & g[0])); li.append(g[1]); return li;
     });
   }
   function play() {
-    var lv = S.lv, i = C.LEVELS.indexOf(lv), wrap = el('div', 'cs-play'), scene = el('div', 'cs-scene'), side = el('section', 'cs-side'), sc = el('div', 'cs-scroll');
+    shut(); var lv = S.lv, i = setOf(lv).indexOf(lv), wrap = el('div', 'cs-play'), scene = el('div', 'cs-scene'), side = el('section', 'cs-side'), sc = el('div', 'cs-scroll');
     scene.id = 'cs-scene';
     var brief = el('p', 'cs-brief'); briefInto(brief, T(lv.id + 'b'));
     var gl = el('ul', 'cs-goals'); gl.id = 'cs-goals'; gl.setAttribute('aria-label', T('goals'));
@@ -225,11 +233,11 @@
     ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!S.busy) run(); } });
     ed.append(gut, ta);
     var keys = el('div', 'cs-keys'); keys.setAttribute('role', 'group'); keys.setAttribute('aria-label', T('keys')); keys.setAttribute('data-i18n-skip', '');
-    var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);');
+    var K = ['robot.move(1);', 'robot.turnRight();']; if (i > 1) K.push('robot.turnLeft();'); if (i > 2) K.push('let d = ', 'robot.read()'); if (lv.boss) K.push('robot.charge(total);'); if (lv.web) K = lv.keys;
     K.forEach(function (k) {
-      var b = el('button', 'chip', k.replace('robot.', '').replace(/;$|\s*=\s*$/, '')); b.type = 'button'; b.title = k.trim();
+      var b = el('button', 'chip', lv.web ? k.replace(/<\/.*|: .*|\|/g, '') : k.replace('robot.', '').replace(/;$|\s*=\s*$/, '')); b.type = 'button'; b.title = k.replace('|', '').trim();
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); }); // ไม่แย่งโฟกัส แป้นพิมพ์มือถือจึงไม่เด้งปิด/เปิด
-      b.addEventListener('click', function () { insert(k); });
+      b.addEventListener('click', function () { lv.web ? insertWeb(k) : insert(k); });
       keys.append(b);
     });
     var msg = el('p', 'cs-msg'); msg.id = 'cs-msg'; msg.setAttribute('role', 'status');
@@ -242,12 +250,13 @@
     bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
     screen(true); page.replaceChildren(top((i + 1) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
-    mount(scene, function () { stage.map(C.maps(lv)[0]); }); gutter(); refresh();
+    if (lv.web) { pending = null; S.web = W.stage(scene, lv); S.web.onTap = say; S.web.show(S.code); } else mount(scene, function () { stage.map(C.maps(lv)[0]); });
+    gutter(); refresh();
   }
   function refresh() { // ส่วนที่เปลี่ยนตามสถานะ
     var b = bits(load(SAVE), S.lv.id), r = $('cs-run'), h = $('cs-hint'), m = $('cs-msg');
     $('cs-goals').replaceChildren.apply($('cs-goals'), goals(S.lv, b));
-    r.replaceChildren(icon(S.busy ? 'square' : 'play'), T(S.busy ? 'stop' : 'run'));
+    r.replaceChildren(icon(S.busy ? 'square' : 'play'), T(S.busy ? 'stop' : S.lv.web ? 'check' : 'run'));
     h.hidden = !S.fails || S.hints > 2; h.textContent = T(S.hints < 2 ? 'hint' : 'reveal');
     $('cs-hints').replaceChildren.apply($('cs-hints'), [1, 2].slice(0, S.hints).map(function (n) { return el('li', null, T(S.lv.id + 'h' + n)); }));
     m.replaceChildren(); if (S.msg) { if (S.at) m.append(el('b', 'g-line', T('line', { n: S.at }))); m.append(S.msg); }
@@ -266,7 +275,7 @@
   }
   function edited() {
     if (S.busy) halt();
-    S.code = $('cs-code').value; mark(0); gutter();
+    S.code = $('cs-code').value; mark(0); gutter(); if (S.web) S.web.show(S.code);
     if (!S.peek) draft(S.lv.id, S.code);
   }
   function insert(k) {
@@ -276,12 +285,22 @@
     var num = k.indexOf('(1)'); if (num >= 0) ta.setSelectionRange(a + num + 1, a + num + 2); // เลือกเลขไว้ พิมพ์ทับได้เลย
     ta.focus(); edited();
   }
+  function insertWeb(k) { // ลงบรรทัดใหม่ถัดจากบรรทัดที่เคอร์เซอร์อยู่ ย่อหน้าตามบรรทัดเดิม · บรรทัดว่าง = ใส่ตรงนั้น · แท็ก: ถ้าเลือกข้อความไว้ให้ครอบ
+    var ta = $('cs-code'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, css = S.lv.kind === 'css', cut = k.indexOf('|'), pre = k.slice(0, cut), post = k.slice(cut + 1);
+    if (!css && b > a) { ta.setRangeText(pre + v.slice(a, b) + post, a, b, 'end'); ta.focus(); edited(); return; }
+    var eol = v.indexOf('\n', a), head = v.slice(0, eol < 0 ? v.length : eol), shut = v.lastIndexOf('}');
+    if (css && shut > 0 && head.split('{').length === head.split('}').length) a = v.lastIndexOf('\n', shut); // อยู่นอกปีกกา → ท้ายกฎสุดท้าย
+    var at = v.lastIndexOf('\n', a - 1) + 1, end = v.indexOf('\n', a); if (end < 0) end = v.length;
+    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (/[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += '  '; if (css && !pad) pad = '  ';
+    if (line.trim()) { ta.setRangeText('\n' + pad + pre + post, end, end, 'end'); at = end + 1; } else ta.setRangeText(pad + pre + post, at, end, 'end');
+    ta.selectionStart = ta.selectionEnd = at + pad.length + pre.length; ta.focus(); edited();
+  }
   function reset() { halt(); S.peek = false; S.code = S.lv.starter; S.msg = null; draft(S.lv.id, null); play(); $('cs-code').focus(); }
   async function hint() {
     if (S.hints < 2) { S.hints++; refresh(); return; }
     var mine = S; if (!await root.tanotConfirm(T('revealAsk'), { okLabel: T('reveal') }) || S !== mine) return;
     halt(); S.peek = true; S.hints = 3; S.msg = null; draft(S.lv.id, null);
-    $('cs-code').value = S.code = S.lv.solution; gutter(); mark(0); refresh(); $('cs-run').focus();
+    $('cs-code').value = S.code = S.lv.solution; if (S.web) S.web.show(S.code); gutter(); mark(0); refresh(); $('cs-run').focus();
   }
 
   /* ── ฉาก ── */
@@ -330,8 +349,19 @@
     }
     return [T(!r.home ? 'eShort' : 'eUncharged'), 0];
   }
-  function halt() { if (!S || !S.busy) return; S.busy = null; if (worker) worker.terminate(); mark(0); refresh(); }
+  function shut() { if (S && S.web) { S.web.close(); S.web = null; } }
+  async function check() { // ด่าน HTML/CSS: ไม่มีอะไรต้องรัน แค่เทียบกับแบบแปลน
+    var lv = S.lv, mine = S, token = S.busy = {}, web = S.web; unwin(); S.msg = null; mark(0); refresh(); sfx('turn');
+    if (document.activeElement === $('cs-code') && root.matchMedia('(pointer: coarse)').matches) $('cs-code').blur();
+    web.show($('cs-code').value); web.mood('calm'); $('cs-scene').classList.add('scan'); await web.ready; await wait(still.matches ? 0 : 520);
+    if (S !== mine || S.busy !== token) return;
+    $('cs-scene').classList.remove('scan'); var res = web.check(); S.busy = null;
+    if (res.pass) { if (S.peek) res.stars = C.PASS; earn(lv.id, res.stars); sfx('win'); web.win(); refresh(); won(res); return; }
+    web.mood('sad'); sfx('sad'); S.fails++; S.at = res.bad.line || 0; S.msg = T('w' + res.bad.why, res.bad); mark(S.at, 'bad'); refresh();
+  }
+  function halt() { if (!S || !S.busy) return; S.busy = null; if (worker) worker.terminate(); if (S.web) $('cs-scene').classList.remove('scan'); mark(0); refresh(); }
   async function run() {
+    if (S.lv.web) return check();
     var lv = S.lv, code = $('cs-code').value, ms = C.maps(lv), rs = [], token = S.busy = {}, mine = S;
     unwin();
     S.msg = null; mark(0); refresh(); if (ac && ac.state !== 'running') ac.resume(); else if (!ac) sfx('turn'); // iOS ให้เปิดเสียงได้เฉพาะตอนกด
@@ -359,22 +389,22 @@
   function cover(on) { ['.cs-scroll', '.cs-bar'].forEach(function (q) { page.querySelector(q).inert = on; }); } // แผ่นชนะทับอยู่: ของข้างใต้กด/โฟกัสไม่ได้
   function unwin() { var w = page.querySelector('.cs-win'); if (w) { w.remove(); cover(false); } }
   function won(res) {
-    var lv = S.lv, i = C.LEVELS.indexOf(lv), nx = C.LEVELS[i + 1], box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
+    var lv = S.lv, list = setOf(lv), nx = list[list.indexOf(lv) + 1], box = el('div', 'cs-win'), st = el('div', 'stars'), ul = el('ul'), acts = el('div', 'acts');
     box.setAttribute('role', 'group'); box.setAttribute('aria-labelledby', 'cs-won');
     [1, 2, 4].forEach(function (k) { st.append(star(res.stars & k)); });
     st.setAttribute('role', 'img'); st.setAttribute('aria-label', T('stars', { n: C.starCount(res.stars), all: 3 }));
     ul.append.apply(ul, goals(lv, res.stars, res));
-    var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : '#'; go.id = 'cs-next';
-    acts.append(btn('', T('again'), function () { unwin(); stage.map(C.maps(lv)[0]); $('cs-code').focus(); }), go);
-    var h = el('h2', null, T(lv.boss ? 'winBoss' : 'win')); h.id = 'cs-won';
+    var go = el('a', 'btn primary', T(nx ? 'next' : 'base')); go.href = nx ? '#' + nx.id : homeOf(lv); go.id = 'cs-next';
+    acts.append(btn('', T('again'), function () { unwin(); if (S.web) { S.web.mood('calm'); S.web.show(S.code); } else stage.map(C.maps(lv)[0]); $('cs-code').focus(); }), go);
+    var h = el('h2', null, T(lv.boss ? lv.web ? 'winWeb' : 'winBoss' : 'win')); h.id = 'cs-won';
     box.append(h, st, ul, acts); cover(true); page.querySelector('.cs-side').append(box); go.focus();
   }
 
   /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */
   function route() {
     halt();
-    var lv = C.level(location.hash.slice(1));
-    if (lv && opened(load(SAVE), C.LEVELS.indexOf(lv))) open(lv); else { S = null; home(); }
+    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id);
+    if (lv && opened(load(SAVE), setOf(lv), setOf(lv).indexOf(lv))) open(lv); else { S = null; home(); }
   }
   root.addEventListener('hashchange', route);
   root.OME_LANG.onChange(function () { halt(); if (S) { S.msg = null; play(); } else home(); });

@@ -103,6 +103,16 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .game .cs-win .acts > *{height:48px}
 .cs-win .acts .primary{flex:1}
 
+/* ── ฉากแบบแปลนของด่าน HTML/CSS (codespace-web.js) ── */
+.cs-scene:has(.cw-box){background:var(--sp-sky)}
+.cw-box{position:absolute;left:50%;bottom:0;transform-origin:50% 100%}
+.cw-box iframe{position:absolute;inset:0 auto auto 0;width:100%;height:100%;border:0;background:none;pointer-events:none}
+.cw-bolt{position:absolute;right:22px;bottom:-6px;cursor:pointer;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.scan .cw-box::after{content:"";position:absolute;inset:0 4px auto;height:3px;background:var(--game-jade);box-shadow:0 0 16px 4px var(--game-jade)}
+.cs-tabs{justify-self:start;max-width:100%}
+.game .cs-tabs button{height:44px;padding:0 18px;font-size:var(--ome-fs-base)}
+.game .cs-tabs button[aria-pressed="true"]{background:var(--ome-accent);color:var(--ome-on-accent)}
+
 /* ── ภาพ (SVG) ── */
 .g-top{stop-color:var(--game-night)}.g-low{stop-color:var(--sp-sky)}.f-ground{fill:var(--sp-ground)}.f-ground-lo{fill:var(--sp-ground-lo)}.f-ground-hi{fill:var(--sp-ground-hi)}
 .f-tile{fill:var(--sp-tile)}.f-tile-hi{fill:var(--sp-tile-hi)}.f-tile-lo{fill:var(--sp-tile-lo)}
@@ -130,6 +140,9 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
   .cs-win .st.on{animation:cs-pop .5s var(--game-ease) backwards}
   .cs-win .st:nth-child(2){animation-delay:.18s}.cs-win .st:nth-child(3){animation-delay:.36s}
   .bot.hit .bot-body{animation:cs-hit .3s linear}
+  .scan .cw-box::after{animation:cw-scan .5s linear}
+  .cw-bolt.hop{animation:cw-hop .5s var(--game-ease) 4}
+  .cw-bolt.angry{animation:cw-stomp .26s linear 8}
   .tw{animation:cs-tw 3.2s ease-in-out infinite alternate}
   .tw:nth-child(3n){animation-delay:-1.4s}
 }
@@ -138,6 +151,9 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @keyframes cs-pop{0%{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25) rotate(6deg)}100%{transform:none}}
 @keyframes cs-up{from{transform:translateY(60%);opacity:0}}
 @keyframes cs-hit{25%{transform:translateX(7px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
+@keyframes cw-scan{to{transform:translateY(236px)}}
+@keyframes cw-hop{40%{transform:translateY(-34px) rotate(-6deg)}}
+@keyframes cw-stomp{25%{transform:rotate(-5deg)}75%{transform:translateY(-4px) rotate(5deg)}}
 @keyframes cs-tw{from{opacity:.35}to{opacity:1}}
 
 @media (max-width:760px){
@@ -163,6 +179,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="learn-core.js"></script>
 <script src="codespace-core.js"></script>
 <script src="codespace-art.js"></script>
+<script src="codespace-web.js"></script>
 <script src="codespace.js"></script>
 </body>
 </html>
