@@ -150,7 +150,7 @@
     },
     "pdfcraft-app": {
       "name": "PdfCraft",
-      "dir": "vendor/craft/pdfcraft-app-f42fda7-2",
+      "dir": "vendor/craft/pdfcraft-app-f42fda7-3",
       "source": "https://github.com/storytold/pdfcraft",
       "commit": "f42fda734243b66f54db87923d7c981d5221419e",
       "version": "0.18.1",
@@ -158,7 +158,9 @@
       "licenseFile": "LICENSE-MIT",
       "app": "apps/pdfcraft-web",
       "patches": [
-        "0001-remove-artcraft-marks.patch"
+        "0001-remove-artcraft-marks.patch",
+        "0002-live-language.patch",
+        "0003-no-build-path-in-web.patch"
       ],
       "buildLabel": "tanot",
       "fonts": {
@@ -174,16 +176,16 @@
       "wrapper": "tools/wasm/pdfcraft-app",
       "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
       "wasmBindgen": "wasm-bindgen 0.2.129",
-      "wasmOpt": "wasm-opt version 133 (version_133)",
+      "wasmOpt": "wasm-opt version 132 (version_132)",
       "wasm": {
         "parts": [
           "pdfcraft_app_bg.1.wasm",
           "pdfcraft_app_bg.2.wasm",
           "pdfcraft_app_bg.3.wasm"
         ],
-        "sha256": "1c975b82b00aa579d8f50072b441068150ddce4ccb8ff99ce3391d47b991554a",
-        "bytes": 62216754,
-        "brotli": 15753926
+        "sha256": "075dece9779a5caa7f61aaab516ff1eb4ff527b72728c0c06f2dbdcac18f9e7f",
+        "bytes": 59516069,
+        "brotli": 15183247
       },
       "files": {
         "ATTRIBUTION.md": {
@@ -195,52 +197,52 @@
           "bytes": 1100
         },
         "LICENSE-MIT-craft-i18n.txt": {
-          "sha256": "4265b73c41a4f898f2340fd47c7a51afbc379a0f41880199beaccd5b2da85ac0",
-          "bytes": 1123
+          "sha256": "55c6959261d5cc6c6234c7e636383c2d1ea65b21abcddc181fad1c8a2d2bea5b",
+          "bytes": 1102
         },
         "NOTICE.txt": {
           "sha256": "9f854f730719af962cd840529324d089e05e68a30bd245c50e33f96e009b4314",
           "bytes": 5651
         },
         "OFL-biz-ud-pgothic.txt": {
-          "sha256": "062c81ae55b5ddd56c08331c8fe86598c1ef7f4453560c74706427a008b68534",
-          "bytes": 4501
+          "sha256": "e753d7155d53c747d037a445e584c8ecfca6dd79846db610417e282a736b28bc",
+          "bytes": 4408
         },
         "OFL-noto-sans-arabic.txt": {
-          "sha256": "3b7e321615e412e5fbb9eab5bf1c0a4cb84c732d3d5a9e9e3822972d5fb70b97",
-          "bytes": 4475
+          "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+          "bytes": 4382
         },
         "OFL-noto-sans-hebrew.txt": {
-          "sha256": "1acb8a4cf8e3d441eb573174faab52139071fee5cfa5e3e3f148becf90a54631",
-          "bytes": 4475
+          "sha256": "9b9fe028b5ba74d231659a1bbaf0ed09b11e759d1ca6a070999e16d151616b47",
+          "bytes": 4382
         },
         "OFL-noto-sans-thai.txt": {
-          "sha256": "0e4067898723c9acddf967edda99a5ed2088cd857a8e9949084f609358efe38a",
-          "bytes": 4473
+          "sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+          "bytes": 4380
         },
         "THIRD-PARTY.txt": {
           "sha256": "bf1a6672bf97cc464eb1e03991a33a7f8517ca1bd3d54cee82e682b3baac7bce",
           "bytes": 749728
         },
         "pdfcraft_app.js": {
-          "sha256": "d87fd93bff0739471af4bcec5ae47cb283dc3154d500ad59dc9f39e66aa7f897",
-          "bytes": 177829,
-          "brotli": 21432
+          "sha256": "c6d86a13d48798f19c8633a51a67240356558040b2adce832a17427fd0c91d1d",
+          "bytes": 179901,
+          "brotli": 21523
         },
         "pdfcraft_app_bg.1.wasm": {
-          "sha256": "41c75b2cba7fa4bf2b65d1867d23e47883ef2329b65092dcef0701cc85e27e9c",
-          "bytes": 20738918,
-          "brotli": 4572008
+          "sha256": "e7d34d5b14f58f0fed4458263effcbb0cb94bf86bd2b3118ea4ec3718d211a7f",
+          "bytes": 19838690,
+          "brotli": 4355136
         },
         "pdfcraft_app_bg.2.wasm": {
-          "sha256": "fa6312adaf8f9247eede09ad287926b5f9cfd510972ce76f67e2dc75ee59889b",
-          "bytes": 20738918,
-          "brotli": 6176628
+          "sha256": "265cd2c0bf33383ed68e603a2d7b1e7137d4e959b438dde22f70d6b7c7a4ac19",
+          "bytes": 19838690,
+          "brotli": 6251457
         },
         "pdfcraft_app_bg.3.wasm": {
-          "sha256": "c1a617b509dba02cfa1c5ea912b74c3efd891fa07754da7d94297cc83c5063b3",
-          "bytes": 20738918,
-          "brotli": 5169215
+          "sha256": "79e4f8739990d807ac90b0e9d3cf3391ea053cbb4d22d31dd5a15075c4fcc0e1",
+          "bytes": 19838689,
+          "brotli": 4733704
         }
       }
     },
