@@ -195,6 +195,36 @@ test('Python โหลดไม่ได้: บอกเหตุและล�
   await pyodide(page); await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 25000 });
 });
 
+/* ── Python ตอนที่ 2 ห้องเสบียง (codespace-pyd.js) ── */
+const D = require('../codespace-pyd.js'), pydDone = (n) => ({ ...pyDone(15), ...Object.fromEntries(D.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 2 }])) });
+
+test('ห้องเสบียง: ข้อความครบสองภาษา · ตัวเทียบบอกถูกว่าผิดตรงไหน', () => {
+  for (const l of D.LEVELS) for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(D.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); expect(Object.keys(D.TEXT.en)).toEqual(Object.keys(D.TEXT.th));
+  const why = (w, out, saved = {}) => (D.compare(typeof w === 'string' ? { out: w, saved: {} } : { out: '', saved: w }, { out, saved }) || {}).why;
+  expect([why('a\nb', 'a\nb\n'), why('a', ''), why('a\nb', 'a\n\nb\n'), why('a\nb', 'a\n'), why('a', 'a\nb'), why('a', 'c')]).toEqual([undefined, 'dquiet', 'dblank', 'dless', 'dmore', 'dprint']);
+  expect([why({ f: 'a\nb\n' }, '', { f: 'a\nb' }), why({ f: 'a\nb\n' }, ''), why({ f: 'a\nb\n' }, '', { f: 'ab' }), why({ f: 'a\nb\n' }, '', { f: 'x' })]).toEqual([undefined, 'dfile0', 'dnl', 'dsaved']);
+});
+
+test('ห้องเสบียงเล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · ปุ่มช่วยพิมพ์พอทุกด่าน · จบแล้วกลับฐานเห็นสองตอน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, 'y16', pydDone(9), true), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg'), code = page.locator('#cs-code');
+  for (const l of D.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter);
+    for (const b of await page.locator('.cs-keys .chip:not(#cs-out)').all()) { if (l.id === 'y25' && /"w"/.test(await b.textContent())) { await page.click('#cs-out'); await page.click('#cs-out'); } await b.click(); }
+    await expect(code, l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter);
+    await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 25000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+  }
+  await expect(page.locator('#cs-won')).toHaveText('สมุดเสบียงเรียบร้อยแล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(10); await expect(page.locator('.cs-base .sn')).toHaveCount(15); expect(errors).toEqual([]);
+});
+
+test('ห้องเสบียง: บอกจุดผิดเป็นภาษาคน · คำตอบตายตัวไม่ได้ดาวที่ 2 · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'y16', pydDone(9), true); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 25000 }); };
+  await bad('y16', 'stock = {"fish": 5}\nprint(stock["fsh"])', 'ไม่มีชื่อ fsh'); await expect(msg).toContainText('บรรทัด 2'); await bad('y16', '# ว่าง', 'ยังไม่');
+  await bad('y20', 'print("5" + 1)', 'แปลงด้วย int()'); await bad('y20', 'print(int("fish"))', "'fish' เป็นตัวเลขไม่ได้"); await bad('y21', 'print(open("stok.txt").read())', 'ไม่มีไฟล์ stok.txt'); await bad('y21', 'for line in open("stock.txt"):\n    print(line)', 'บรรทัดว่างเกิน');
+  await bad('y22', D.level('y22').starter, 'except'); await bad('y24', 'with open("list.txt") as f:\n    pass', 'ไม่มีไฟล์ list.txt'); await bad('y24', D.level('y24').solution.replace('\\n', ''), 'ติดกันเป็นบรรทัดเดียว'); await bad('y25', 'with open("raw.txt") as f:\n    f.write("x")', 'เปิดด้วย "w"'); await bad('y18', 'stock = {"a": 1}\nfor a, b in stock:\n    print(a)', 'จำนวนชื่อกับจำนวนค่า');
+  await bad('y16', 'while True:\n    pass', 'วนซ้ำไม่หยุด'); await run(page, 'print(5)'); await expect(win).toHaveCount(2, { timeout: 25000 });
+});
+
 /* ── ชุด SQL (codespace-sql.js): SQLite จริงใน worker ── */
 const Q = require('../codespace-sql.js'), sqlDone = (n) => Object.fromEntries(Q.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 
