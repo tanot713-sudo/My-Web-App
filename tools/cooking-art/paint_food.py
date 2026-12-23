@@ -164,3 +164,32 @@ if WHAT=='plate':
     for i in range(13): a=r.uniform(0,tau);q=math.sqrt(r.random())*1.2; chili(.78+math.cos(a)*q,-.6+math.sin(a)*q*.9,.36+.42*(1-(q/1.3)**2),r.uniform(0,6),.42,.06,stem=False)
     for i in range(14): a=r.uniform(0,tau);q=math.sqrt(r.random())*1.2; add(ico(i,.2,1),GGO(),(.78+math.cos(a)*q,-.6+math.sin(a)*q*.9,.34+.4*(1-(q/1.3)**2)),(i,i,i),(.1,.08,.07))
     suns(); shoot('plate',6.4,5.7,170,(0,0,.2))
+def knife(loc,rot):
+    st=mat([(.3,'#d3d8e0'),(.7,'#e9edf2')],.24,metal=.7); ed=mat([(.3,'#f7f9fc'),(.7,'#ffffff')],.2,metal=.5); w=mat([(.3,'#2e1a10'),(.7,'#5b3420')],.35,0,.5,3,wood=True); rv=mat([(.3,'#d8b46a'),(.7,'#f1d48f')],.25,metal=1)
+    e=bpy.data.objects.new('e',None); bpy.context.collection.objects.link(e); L=4.3; N=40
+    def prof(t): hi=.48-.62*max(0,(t-.62)/.38)**2.0; lo=-.48+.34*max(0,(t-.45)/.55)**2.1; return hi,min(lo,hi-.004)
+    def sheet(a,b,z,m):
+        v=[]
+        for i in range(N+1):
+            t=i/N; hi,lo=prof(t)
+            for s in(a,b): v.append((-t*L,hi+(lo-hi)*s,z*(1-s)+.006))
+            for s in(a,b): v.append((-t*L,hi+(lo-hi)*s,-z*(1-s)-.006))
+        f=[]
+        for i in range(N): k=i*4; f+=[(k,k+1,k+5,k+4),(k+2,k+6,k+7,k+3),(k,k+4,k+6,k+2),(k+1,k+3,k+7,k+5)]
+        f+=[(0,2,3,1),(4*N,4*N+1,4*N+3,4*N+2)]; me=mesh(v,f); o=add(me,m); me.polygons.foreach_set('use_smooth',[False]*len(me.polygons)); return o
+    P=[sheet(0,.86,.045,st),sheet(.86,1,.045,ed),tube([(0,.1,0),(.12,.1,0),(.34,.08,0)],[.3,.24,.2],st,24),tube([(.3,.08,0),(.36,.08,0),(.9,.02,0),(1.5,.03,0),(2.1,.0,0),(2.42,-.07,0),(2.5,-.08,0)],[.12,.22,.24,.21,.24,.27,.12],w,28)]
+    P+=[add(ico(1,0,1,3),rv,(x,.03,.2),(0,0,0),(.07,.07,.05)) for x in(.75,1.35,1.95)]
+    for o in P: o.parent=e
+    e.location=loc; e.rotation_euler=rot
+if WHAT=='knife': knife((.9,0,.1),(0,0,math.radians(12))); suns(); shoot('knife',7.6,3.4,150)
+if WHAT=='knifeup': knife((0,-1.2,.6),(math.radians(90),0,math.radians(-84))); suns(); shoot('knifeup',2.2,7.2,130,(0,.0,.4))
+if WHAT=='cutboard':
+    b=bpy.data.meshes.new('p'); m=bmesh.new(); bmesh.ops.create_cube(m,size=1); m.to_mesh(b); m.free(); o=add(b,mat([(.3,'#c98f52'),(.5,'#dba968'),(.72,'#ecc58a')],.5,0,.08,2.2,wood=True,bump=.12),(0,0,-.2),(0,0,0),(8,4.9,.36))
+    bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.transform_apply(scale=True); k=o.modifiers.new('b','BEVEL'); k.width=.16; k.segments=6
+    c=add(lathe([(0,-1),(.3,-1),(.3,1),(0,1)],48),mat([(.3,'#5a3216'),(.7,'#5a3216')]),(3.4,1.85,-.2)); c.hide_render=True; q=o.modifiers.new('h','BOOLEAN'); q.object=c; q.operation='DIFFERENCE'; suns(); shoot('cutboard',8.6,5.0,140,(0,0,-.2))
+if WHAT=='cuke':
+    g=mat([(.3,'#1f5a26'),(.48,'#2f7a33'),(.62,'#4f9a42'),(.8,'#a9cf74')],.28,.12,.5,2.2,wood=True,bump=.12); N=40; P=[(-2.9+5.8*i/N,.07*math.sin(i/N*3),.0) for i in range(N+1)]; tube(P,[.56*min(1,(1-(abs(i/N-.5)*2)**7)**.5+.02) for i in range(N+1)],g,40); tube([(2.85,0,0),(3.1,.03,.05),(3.2,.05,.1)],[.12,.07,.06],mat([(.3,'#4a7a34'),(.7,'#6d9c4c')],.5)); suns(); shoot('cuke',6.8,1.6,170)
+if WHAT=='pot':
+    st=mat([(.3,'#cfd3db'),(.7,'#e2e5eb')],.22,metal=.8); add(lathe([(0,0),(2.2,0),(2.36,.12),(2.4,.5),(2.4,2.2),(2.52,2.26),(2.56,2.2),(2.5,2.1),(2.5,.1),(2.3,-.12),(0,-.12)]),st); add(lathe([(0,1.35),(2.39,1.35)]),mat([(.3,'#a9d3dc'),(.7,'#cfe9ec')],.05,0,1,1.2,trans=.35,bump=.3))
+    for s in(-1,1): tube([(s*2.45,-.55,1.75),(s*2.85,-.5,1.85),(s*3.1,-.25,1.9),(s*3.1,.25,1.9),(s*2.85,.5,1.85),(s*2.45,.55,1.75)],[.12,.12,.13,.13,.12,.12],mat([(.3,'#22242a'),(.7,'#3b3e47')],.4),20)
+    suns(); shoot('pot',7,6.4,140,(0,0,.9))

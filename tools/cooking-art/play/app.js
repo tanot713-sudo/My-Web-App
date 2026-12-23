@@ -40,7 +40,7 @@
       h = '<section class="hero"><div class="hero-pic">' + CkArt.kitchen(id) + '</div><div class="hero-tx"><p class="muted">' + (okOf(id) ? 'ทำอีกจานเดียวก็ผ่าน' : 'จานต่อไป') + '</p><h2>' + esc(r.name) + '</h2>' +
         (L.note ? '<p class="note">' + ic('notebook-pen') + '<span>' + esc(L.note) + '</span></p>' : '') +
         '<div class="hero-act"><button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + 'ลงครัว</button>' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + 'เล่น</button>' : '') + '<button class="btn lg ghost" type="button" data-dish="' + id + '">ดูสูตร</button></div></div></section>' +
-        '<div class="cols"><section class="group"><div class="gh"><h2>ไต่ขั้นเป็นเชฟ</h2><span class="muted">ผ่าน ' + done + ' จาก ' + STAGES.length + ' ด่าน</span></div><ol class="path">' +
+        '<div class="cols"><section class="group gear"><div class="gh"><h2>รู้จักเครื่องครัว</h2><span class="muted">เรียนแล้ว ' + CkGear.count() + ' ชิ้น</span></div><div class="grs">' + CkGear.tiles() + '</div></section><section class="group"><div class="gh"><h2>ไต่ขั้นเป็นเชฟ</h2><span class="muted">ผ่าน ' + done + ' จาก ' + STAGES.length + ' ด่าน</span></div><ol class="path">' +
         STAGES.map(function (s, i) { var p = passed(s); return '<li class="' + (p ? 'done' : s === cur ? 'cur' : '') + '"><span class="node">' + (p ? ic('check') : i + 1) + '</span><div class="st"><h3>' + s[0] + '</h3><div class="dishes">' + s[1].map(function (d) { return tile(K(d)); }).join('') + '</div></div></li>'; }).join('') + '</ol></section>' +
         '<section class="group"><div class="gh"><h2>ลับฝีมือ</h2></div><div class="games"><button class="card game" type="button" data-game="order"><span class="gp" style="background-image:url(img/s1-ok.webp)"></span><span class="gt"><b>เรียงขั้นตอน</b><small>' + esc(recipes[K('kaprao')].name) + '</small></span></button>' +
         '<button class="card game" type="button" data-game="taste"><span class="gp w">' + CkArt.dish(K('yumwoonsen'), '') + '</span><span class="gt"><b>แก้รส</b><small>ยำที่เค็มเกินไป</small></span></button></div></section></div>';
@@ -159,4 +159,5 @@
   document.addEventListener('input', function (e) { if (e.target.id === 'nt') C.note = e.target.value; });
   $('cook').addEventListener('cancel', function (e) { e.preventDefault(); endCook(); });
   render();
+  window.CkApp = { render: function () { if (tab === 'learn') render(); } };
 })();
