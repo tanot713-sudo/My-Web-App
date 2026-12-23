@@ -52,7 +52,13 @@
       { v: 'pt2', s: 6.4, th: ['กุ้ง เต้าหู้ แล้วไข่', 'ผัดสุกแล้วดันไปข้าง ตอกไข่ คนให้กระจาย'], en: ['Shrimp, tofu, egg', 'Push aside, crack the egg, scramble'] },
       { v: 'pt3', s: 5.8, th: ['ใส่เส้น ราดซอส', 'ไฟแรง ผัดเร็ว ให้เส้นซึมซอสแต่ไม่แฉะ'], en: ['Noodles and sauce', 'High heat, quick toss, not soggy'] },
       { v: 'pt4', s: 5.4, th: ['ถั่วงอก กุยช่าย', 'ผัดเร็วๆ ให้ผักยังกรอบ'], en: ['Sprouts and chives', 'Toss fast so they stay crisp'] },
-      { v: 'pt5', s: 5.6, th: ['ปิดไฟ จัดจาน', 'โรยถั่วลิสง เสิร์ฟกับมะนาวและถั่วงอกสด'], en: ['Heat off, plate', 'Peanuts on top, lime and fresh sprouts aside'] }]
+      { v: 'pt5', s: 5.6, th: ['ปิดไฟ จัดจาน', 'โรยถั่วลิสง เสิร์ฟกับมะนาวและถั่วงอกสด'], en: ['Heat off, plate', 'Peanuts on top, lime and fresh sprouts aside'] }],
+    'thai-recipes::2': [
+      { v: 'gc1', s: 5.8, th: ['หัวกะทิแตกมัน', 'คน 3–5 นาที จนน้ำมันลอยขึ้นมา'], en: ['Split the coconut cream', 'Stir 3–5 min until the oil rises'] },
+      { v: 'gc2', s: 5.8, th: ['ผัดพริกแกง', '1–2 นาที จนหอม'], en: ['Fry the curry paste', '1–2 minutes until fragrant'] },
+      { v: 'gc3', s: 5.8, th: ['ใส่ไก่', 'ผัดจนด้านนอกเปลี่ยนเป็นสีขาว'], en: ['Add the chicken', 'Stir until the outside turns white'] },
+      { v: 'gc4', s: 6, th: ['หางกะทิ แล้วมะเขือ', 'พอเดือดค่อยใส่มะเขือ ปรุงรส'], en: ['Coconut milk, eggplant', 'Add eggplant once it boils, then season'] },
+      { v: 'gc5', s: 5.4, th: ['ปิดไฟ ใส่ใบหอม', 'ใบมะกรูดกับโหระพา คนให้ทั่ว'], en: ['Heat off, add leaves', 'Lime leaf and Thai basil, stir through'] }]
   };
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
