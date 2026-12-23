@@ -7,9 +7,9 @@
   var XP_PASS = 10, XP_STAR = 5, SULK_MS = 60000; // ไม่แตะอะไรเลย 1 นาที = Bolt งอน
   /* บทเรียนใน coding.html ที่ลิงก์จากหน้าแรก: แทร็กละ 4 ข้อ ยกเว้นที่ระบุ (codespace.spec.js เทียบกับ TRACKS จริง) */
   var PATH = [['js-variables'], ['js-conditionals'], ['js-loops'], ['js-functions'], ['js-arrays', 'js-objects']];
-  var MORE = [['html', ['html-basics', 'html-css', 'html-flexbox', 'html-grid', 'html-responsive-forms']], ['js', ['js-dom', 'js-events-forms', 'js-async', 'js-localstorage']],
-    ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch']], ['py', ['py-basics', 'py-flow', 'py-data']],
-    ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs']], ['career', ['career-path']]];
+  var MORE = [['html', ['html-basics', 'html-css', 'html-flexbox', 'html-grid', 'html-responsive-forms'], 'web'], ['js', ['js-dom', 'js-events-forms', 'js-async', 'js-localstorage'], 'js'],
+    ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch'], 'js web'], ['py', ['py-basics', 'py-flow', 'py-data'], 'py'],
+    ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs'], 'rs'], ['career', ['career-path'], 'js']]; // ตัวท้าย = แท็บที่แสดง
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
   var W = root.CodeSpaceWeb, P = root.CodeSpacePy, Q = root.CodeSpaceSql, N = root.CodeSpaceNode, G = root.CodeSpaceGit, X = root.CodeSpaceTs, R = root.CodeSpaceRust, V = root.CodeSpaceJava, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS, sql: Q.LEVELS, node: N.LEVELS, git: G.LEVELS, ts: X.LEVELS, rs: R.LEVELS, java: V.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
   var DATA = { // ชุดที่ตอบบนจอ (codespace-screen.js): ข้อความดาว 1/2, ข้อความจบชุด, ชื่อบนปุ่มช่วยพิมพ์
@@ -24,10 +24,10 @@
   function kindOf(lv) { return lv.java ? 'java' : lv.rs ? 'rs' : lv.ts ? 'ts' : lv.git ? 'git' : lv.node ? 'node' : lv.sql ? 'sql' : lv.web ? 'web' : lv.py ? 'py' : 'js'; }
   function setOf(lv) { return SETS[kindOf(lv)]; }
   function no(lv) { var i = setOf(lv).indexOf(lv); return lv.py || data(lv) ? i + 1 : i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
-  function homeOf(lv) { var k = kindOf(lv); return k === 'js' ? '#' : '#' + k; }
+  function homeOf(lv) { var k = kindOf(lv); return '#' + k; }
   var T = root.OME_I18N.scope('codespace', {
     th: Object.assign({}, W.TEXT.th, P.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, V.TEXT.th, {
-      name: 'Homeward', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
+      name: 'Homeward', close: 'ปิด', langs: 'ภาษา', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
       gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', winBoss2: 'เรดาร์ทำงานแล้ว', gBoss2: 'เปิดเรดาร์', winBoss3: 'เหมืองเปิดแล้ว', gBoss3: 'เปิดเหมือง', winBoss5: 'Bolt ได้กลับบ้านแล้ว', gBoss5: 'ปล่อยจรวด', winBoss4: 'โรงงานเดินเครื่องแล้ว', gBoss4: 'เปิดโรงงาน', gBox: 'ส่งกล่องครบและถึงแท่น', mapN: 'แผนที่ {n} จาก {all}', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
@@ -112,7 +112,7 @@
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
     en: Object.assign({}, W.TEXT.en, P.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, V.TEXT.en, {
-      name: 'Homeward', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
+      name: 'Homeward', close: 'Close', langs: 'Languages', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
       gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', winBoss2: 'The radar is online', gBoss2: 'Turn on the radar', winBoss3: 'The mine is open', gBoss3: 'Open the mine', winBoss5: 'Bolt is going home', gBoss5: 'Launch the rocket', winBoss4: 'The factory is running', gBoss4: 'Start the factory', gBox: 'Deliver every box and reach the pad', mapN: 'Map {n} of {all}', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
@@ -292,19 +292,31 @@
     ids.forEach(function (id) { var size = SIZE[id] || 4, k = 0; for (var i = 1; i <= size; i++) if (done[id + '::' + i]) k++; n += k; all += size; if (!to && k < size) to = id; });
     return { href: 'coding.html#' + (to || ids[0]), n: n, all: all };
   }
+  function recent(save) { // เปิดหน้าเปล่าๆ = กลับไปภาษาที่เล่นล่าสุด (ดูจากเวลาในเซฟ)
+    var best = 'js', at = 0; Object.keys(SETS).forEach(function (k) { SETS[k].forEach(function (lv) { var t = save[lv.id] && Number(save[lv.id].at) || 0; if (t > at) { at = t; best = k; } }); }); return best;
+  }
+  function tally(save, k) { var n = SETS[k].reduce(function (a, lv) { return a + C.starCount(bits(save, lv.id)); }, 0), s = el('span', 'n', n + '/' + SETS[k].length * 3); s.prepend(star(n > 0)); return s; }
+  function langs(save, tab) { // จอแคบ: ปุ่มเดียวเปิดรายชื่อทุกภาษาพร้อมดาว แทนแถบที่ต้องเลื่อนหา
+    var b = btn('cs-pick', null); b.id = 'cs-pick'; b.setAttribute('aria-haspopup', 'dialog'); b.append(el('b', null, T('set' + tab)), tally(save, tab), icon('chevron-down'));
+    b.addEventListener('click', function () {
+      var d = el('dialog', 'dialog game space cs-sets'), h = el('div', 'dialog-head'), x = btn('ghost icon', null, function () { d.close(); }), ul = el('ul'); x.append(icon('x')); x.setAttribute('aria-label', T('close')); h.append(el('h2', null, T('langs')), x);
+      Object.keys(SETS).forEach(function (k) { var li = el('li'), o = btn('ghost', null); o.dataset.set = k; if (k === tab) o.setAttribute('aria-current', 'true'); o.append(el('b', null, T('set' + k)), tally(save, k)); o.addEventListener('click', function () { d.close(); location.hash = k; }); li.append(o); ul.append(li); });
+      d.append(h, ul); d.addEventListener('close', function () { d.remove(); }); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); document.body.append(d); d.showModal(); (ul.querySelector('[aria-current]') || x).focus();
+    }); return b;
+  }
   function home() {
-    var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : 'js', list = SETS[tab], lit = tab !== 'web'; // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
+    var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : recent(save), list = SETS[tab], lit = tab !== 'web'; // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
     list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
     var box = el('div', 'cs-home'), base = el('div', 'cs-base'), hd = el('div', 'cs-hd'), done = load('tanot:coding:progress'), panel = el('div', 'cs-panel');
-    if (next !== 0) {
+    if (next !== 0 && tab !== 'js') { // JavaScript บอกดาวที่หัวดาวแต่ละดวงแล้ว
       var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: list.length * 3 }));
     }
     if (next >= 0) {
       var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + list[next].id; go.id = 'cs-go';
     }
     var tabs = el('div', 'segmented cs-tabs'); tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', T('missions'));
-    Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k === 'js' ? '' : k; }); tabs.append(x); });
-    panel.append(tabs);
+    Object.keys(SETS).forEach(function (k) { var x = el('button', null, T('set' + k)); x.type = 'button'; x.dataset.set = k; x.setAttribute('aria-pressed', String(k === tab)); x.addEventListener('click', function () { location.hash = k; }); tabs.append(x); });
+    panel.append(langs(save, tab), tabs);
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
     var ul, now = 0;
     list.forEach(function (lv, i) {
@@ -329,10 +341,11 @@
     });
     var mr = el('div', 'cs-more');
     MORE.forEach(function (m) {
+      if (m[2].split(' ').indexOf(tab) < 0) return;
       var d = drill(m[1], done), x = el('a', 'cs-sub'), r = el('div'), t = el('span', 'tr'), f = el('i'); x.href = d.href; f.style.width = d.n / d.all * 100 + '%'; t.append(f);
       r.append(el('b', null, T(m[0])), el('span', null, d.n + '/' + d.all)); x.append(r, t); mr.append(x);
     });
-    panel.append(el('h2', null, T('path')), pl, el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
+    if (tab === 'js') panel.append(el('h2', null, T('path')), pl); if (mr.firstChild) panel.append(el('h2', null, T('more')), mr); hd.append(el('h1', null, T('name')), sound()); base.append(hd); box.append(base, panel);
     screen(false); page.replaceChildren(box); var on = tabs.querySelector('[aria-pressed="true"]'); tabs.scrollLeft = on.offsetLeft - (tabs.clientWidth - on.offsetWidth) / 2; // ภาษาเยอะกว่าจอ: เลื่อนให้เห็นแท็บที่เลือก
     mount(base, function () { // ฐานโชว์รางวัลของชุดที่เปิดอยู่เท่านั้น ไม่กองรวมทุกภาษา
       var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }, js = function (n) { return tab === 'js' ? C.planet(n).filter(ok).length : 0; }, of = function (k) { return tab === k ? SETS[k].filter(ok).length : 0; };
@@ -398,7 +411,7 @@
     bar.append(xb, hb, rb); side.append(bar); wrap.append(scene, side);
     screen(true); page.replaceChildren(top(no(lv) + '. ' + T(lv.id)), wrap);
     document.title = T(lv.id) + ' | ' + T('name');
-    if (lv.web) { pending = null; S.web = (data(lv) ? data(lv).api : W).stage(scene, lv); S.web.onTap = say; if (data(lv)) S.web.onMood = function (m) { face.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; face.className = m; }; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet && lv.variants) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
+    if (lv.web) { pending = null; S.web = (data(lv) ? data(lv).api : W).stage(scene, lv); S.web.onMood = function (m) { face.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; face.className = m === 'win' ? 'hop' : m; }; S.web.show(S.code); } else { var ot = el('output', 'cs-tell'); ot.id = 'cs-tell'; ot.hidden = true; ot.setAttribute('data-i18n-skip', ''); scene.append(ot); if (lv.planet && lv.variants) scene.append(picker(lv)); mount(scene, function () { stage.map(C.maps(lv)[0]); }); }
     gutter(); refresh();
   }
   function picker(lv) { // ดูแผนที่อื่นของด่านก่อนเขียนได้ เพราะโค้ดเดียวต้องผ่านทุกแผนที่
