@@ -16,7 +16,7 @@
   var DATA = { // ชุดที่ตอบบนจอ (codespace-screen.js): ข้อความดาว 1/2, ข้อความจบชุด, ชื่อบนปุ่มช่วยพิมพ์
     sql: { api: Q, goal: 'gAnswer', wide: 'gWide', win: 'winSql', chip: function (k) { return k.trim(); } },
     pyd: { api: D, goal: 'gPyd', wide: 'gOther', win: 'winPyd', chip: function (k) { return /^(with|for|except)\b/.test(k) ? /"w"/.test(k) ? 'with "w"' : /^\w+/.exec(k)[0] : k.replace(/\(\|\)\|?/, '()').replace(/\|$/, '').trim(); } },
-    node: { api: N, goal: 'gReply', wide: 'gOther', win: 'winNode', chip: function (k) { return /^if /.test(k) ? 'if' : k.replace('|', '').replace(/^const text = await |^const text = /, '').replace(/;$/, '').replace(/\(('signal.txt'|'ships.json'), 'utf8'\)/, '($1)').trim(); } },
+    node: { api: N, goal: 'gReply', wide: 'gOther', win: 'winNode', chip: function (k) { return /^(if|for|while) /.test(k) ? k.split(' ')[0] : k.replace('|', '').replace(/^const \w+ = (await )?/, '').replace(/;$/, '').replace(/\(('signal.txt'|'ships.json'), 'utf8'\)/, '($1)').trim(); } },
     sh: { api: H, goal: 'gSh', wide: 'gOther', win: 'winSh', chip: function (k) { return k.replace(/\|$/, '').trim(); } },
     git: { api: G, goal: 'gDone', wide: 'gClean', win: 'winGit', chip: function (k) { return k.replace(/\|| ""/g, '').trim(); } },
     ts: { api: X, goal: 'gCrates', wide: 'gOther', win: 'winTs', chip: function (k) { return /^if /.test(k) ? 'if' : k.replace(/;\|$/, '').trim(); } },
