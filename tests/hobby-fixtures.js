@@ -2,7 +2,11 @@
 //   music · sports · cooking · coding · typing · image-gen · notifications · data · credits
 // targets(h) คืน [{ page, seed, init, route, wait, user, skipSel, overlay, states, ignoreErrors }] — โครงเดียวกับ edu-fixtures.js
 // ทุก selector ในสถานะต้องไม่พึ่งข้อความไทย (spec รันซ้ำด้วย ome:lang=en) — ใช้ id / class / data-*
-const ALLOW = [];
+const ALLOW = [
+  // หน้าทำอาหารมีธีมโต๊ะไม้ของตัวเอง (เจ้าของสั่ง 2026-12-23, docs/rules/cooking.md): ปุ่มที่เป็นภาพ/จุดแตะบนภาพ และหัวข้อฟอนต์ป้าย Pattaya
+  { page: /^cooking\.html$/, metric: 'nonCentral', sel: /button\.(gr|dish|card\.game|tm|hot|opt)\b/ },
+  { page: /^cooking\.html$/, metric: 'mobileFont', sel: /(> h[12]|#[rs]DlgTitle)$/ }
+];
 const NOW = new Date('2026-10-03T03:00:00Z').getTime();
 const DAY = 86400000;
 

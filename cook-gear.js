@@ -21,7 +21,7 @@
       { k: 'heat', q: 'ลดเป็นไฟอ่อนสำหรับเคี่ยว', r: [.5, 1.35], ok: 'ดี ไฟอ่อนเดือดเบาๆ เนื้อนุ่ม น้ำไม่แห้งเร็ว' },
       { k: 'pick', q: 'ได้กลิ่นแก๊สในครัว', s: [['stove', -22, -22, 144, 0]], o: [['ปิดวาล์ว เปิดประตูหน้าต่าง แล้วออกไปข้างนอก', 1, 'ถูกต้อง และห้ามจุดไฟหรือแตะสวิตช์ใดๆ จนกลิ่นหมด'], ['เปิดพัดลมดูดอากาศ', 0, 'สวิตช์ไฟอาจเกิดประกาย ห้ามแตะ ให้เปิดหน้าต่างแทน']] }] },
     { id: 'pan', end: 'คุมกระทะอยู่มือแล้ว', s: [['pan', -36, -40, 160, 0]], t: [
-      { k: 'spot', q: 'ยกกระทะร้อน จับตรงไหน', s: PAN, o: [[80, 60, 1, 'ใช่ จับกลางด้าม ถ้าหนักให้ใช้อีกมือถือผ้าช่วยประคอง', 'ด้ามไม้'], [14, 14, 0, 'ขอบกระทะร้อนเท่าก้นกระทะ จับที่ด้ามเท่านั้น', 'ขอบกระทะ'], [65, 52, 0, 'โคนด้ามเป็นเหล็ก ร้อนมาก เลื่อนออกมาที่ด้ามไม้', 'โคนด้าม']] },
+      { k: 'spot', q: 'ยกกระทะร้อน จับตรงไหน', s: PAN, o: [[86, 63, 1, 'ใช่ จับกลางด้าม ถ้าหนักให้ใช้อีกมือถือผ้าช่วยประคอง', 'ด้ามไม้'], [14, 14, 0, 'ขอบกระทะร้อนเท่าก้นกระทะ จับที่ด้ามเท่านั้น', 'ขอบกระทะ'], [65, 52, 0, 'โคนด้ามเป็นเหล็ก ร้อนมาก เลื่อนออกมาที่ด้ามไม้', 'โคนด้าม']] },
       { k: 'pick', q: 'วางกระทะบนเตา หันด้ามไปทางไหน', s: PAN, o: [['หันเข้าด้านข้างเตา ไม่ยื่นออกมา', 1, 'ถูกต้อง เดินผ่านแล้วไม่เกี่ยว เด็กเอื้อมไม่ถึง'], ['หันออกมาหาตัว จะได้หยิบง่าย', 0, 'ตัวไปชนด้ามแล้วกระทะคว่ำได้ หันไปด้านข้าง']] },
       { k: 'pick', q: 'น้ำมันในกระทะไฟลุก', s: PAN, o: [['ปิดเตา แล้วเอาฝาครอบกระทะ', 1, 'ใช่ ไฟขาดอากาศก็ดับ ทิ้งไว้จนเย็นค่อยเปิดฝา'], ['ราดน้ำดับไฟ', 0, 'ห้ามเด็ดขาด น้ำทำให้น้ำมันลุกพุ่งใส่ตัว'], ['ยกกระทะไปที่อ่างล้าง', 0, 'น้ำมันติดไฟจะหกใส่ตัว อย่าขยับกระทะ']] }] },
     { id: 'mortar', end: 'โขลกได้ไม่กระเด็นแล้ว', s: [['mortar', -30, -26, 160, 0]], t: [
@@ -43,7 +43,7 @@
     var head = '<header><button class="btn icon" type="button" data-gx aria-label="' + CkT('quitGear') + '">' + ic('x') + '</button><div class="prog" role="img" aria-label="' + CkT('qN', { n: Math.min(n, G.i + 1), m: n }) + '">' + g.t.map(function (_, j) { return '<i class="' + (j <= G.i ? 'on' : '') + '"></i>'; }).join('') + '</div></header>';
     if (!t) { h = '<div class="gst end">' + CkArt.chef('joy', 1) + '</div>'; body = '<h2 tabindex="-1" data-i18n-skip>' + g.end + '</h2><div class="gf"><button class="btn primary lg" type="button" data-gx>' + CkT('other') + '</button></div>'; }
     else {
-      h = '<div class="gst"><div class="sq' + (t.s && t.s[0][0] === 'stove' ? ' clip' : '') + '" id="gsq">' + (t.k === 'slice' || t.k === 'heat' ? '<canvas id="gcv"></canvas>' : pics(t.s)) + (t.k === 'spot' ? t.o.map(function (o, j) { return '<button class="hot" type="button" data-ga="' + j + '" style="left:' + o[0] + '%;top:' + o[1] + '%" aria-label="' + o[4] + '"></button>'; }).join('') : '') + '</div></div>';
+      h = '<div class="gst"><div class="sq' + (t.s && t.s[0][0] === 'stove' ? ' clip' : '') + '" id="gsq">' + (t.k === 'slice' || t.k === 'heat' ? '<canvas id="gcv"></canvas>' : pics(t.s)) + (t.k === 'spot' ? t.o.map(function (o, j) { return '<button class="hot" type="button" data-i18n-skip data-ga="' + j + '" style="left:' + o[0] + '%;top:' + o[1] + '%" aria-label="' + o[4] + '"></button>'; }).join('') : '') + '</div></div>';
       body = '<h2 tabindex="-1" data-i18n-skip>' + t.q + '</h2><div id="gout" aria-live="polite"></div><div id="gact"></div>';
     }
     $('gear').innerHTML = head + h + '<div class="paper gp2">' + body + '</div>';

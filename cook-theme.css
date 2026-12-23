@@ -272,3 +272,4 @@ html[data-bg]:has(>body.ck)::before,html[data-bg]:has(>body.ck)::after{display:n
 html[data-bg] body.ck :is(.page-head > h1,.crumb,.tabs):not(.card *,.dialog *,dialog *){background:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding-inline:0;margin-inline:0}
 html[data-bg] body.ck .btn.ghost:not(.card *,.dialog *,dialog *,.toolbar *){background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .ck .hero .muted{color:var(--ome-text)}
+.ck #planRoot .btn.danger{border-color:#e8837f}

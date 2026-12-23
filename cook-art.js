@@ -48,7 +48,7 @@
     'seed-padthai': function () { return plate(scatter([['strand', ['#d28a45', '#c0743a', '#e2a55f'], 66, 27], ['strand', '#f5f1df', 14, 13], ['strand', '#3f9148', 10, 12], ['shrimp', '#f0805a', 4, 14], ['bit', '#e8c98c', 26, 3]], 64, 19, 100, 100) + '<path d="M140 52a24 24 0 0 1 32 32z" fill="#6fae3f"/><path d="M144 56a19 19 0 0 1 24 24z" fill="#d8ec9c"/>'); },
     'seed-namprik': function () { return plate(scatter([['leaf', ['#7db65c', '#a9cf7e'], 9, 18], ['strand', '#3f9148', 12, 22]], 68, 23, 100, 100) + '<circle cx="86" cy="92" r="36" fill="#2f5d8a"/><circle cx="86" cy="92" r="31" fill="#7d4a30"/>' + scatter([['bit', ['#9c6242', '#623622'], 22, 5], ['chili', '#d6322b', 5, 5]], 29, 5, 86, 92) + '<ellipse cx="142" cy="122" rx="19" ry="15" fill="#fff"/><circle cx="142" cy="122" r="9" fill="#f7b02c"/>'); }
   };
-  function svg(inner, vb, label) { return '<svg viewBox="' + vb + '" role="img" aria-label="' + (label || '') + '">' + inner + '</svg>'; }
+  function svg(inner, vb, label) { return '<svg viewBox="' + vb + '"' + (label ? ' data-i18n-skip role="img" aria-label="' + label + '"' : ' aria-hidden="true"') + '>' + inner + '</svg>'; }
   /* กระทะ + เปลวไฟรอบขอบตามระดับไฟ 0-3 */
 
   /* ── เชฟ: mood = smile | joy | shock | think | fire (ตัวละครของเว็บ ออกแบบเอง) ── */
