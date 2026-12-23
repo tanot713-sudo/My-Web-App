@@ -185,12 +185,13 @@ MATS = {}
 class Part:
     """ชิ้นส่วนหนึ่งชิ้นของตัวละคร: ตาข่าย + วัสดุ + น้ำหนักกระดูก"""
 
-    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40):
+    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40, paint=None):
         v, f = polygonize(fn, lo, hi, vox)
         if not len(v):
             raise ValueError(f"{name}: ได้ตาข่ายว่าง")
         P = tuple(v[:, i] for i in range(3))
         m = None if mask is None else np.clip(np.broadcast_to(mask(P), len(v)), 0, 1)
+        self.paint = None if paint is None else paint(P)  # สีรายจุด (sRGB) → attribute "tint"
         mean = relax(f, len(v))
         for _ in range(smooth):
             v = v + 0.5 * (mean(v) - v)
@@ -219,6 +220,10 @@ class Part:
             me.attributes.new("bend", "FLOAT", "POINT").data.foreach_set("value", self.bend.astype(np.float32))
             if m is not None:
                 me.attributes.new("mask", "FLOAT", "POINT").data.foreach_set("value", m.astype(np.float32))
+            if self.paint is not None:
+                c = np.clip(self.paint, 0, 1)
+                c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+                me.attributes.new("tint", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.column_stack((c, np.ones(len(v)))).astype(np.float32).ravel())
             me.shade_smooth()
             me.materials.append(MATS[self.material])
             o = bpy.data.objects.new(name, me)
@@ -237,6 +242,31 @@ class Part:
             if self.ratio < 1:
                 o.modifiers.new("decimate", "DECIMATE").ratio = self.ratio
             o.parent = rig
+
+
+class Strands(Part):
+    """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน), …] ในแกนโลก"""
+
+    def __init__(self, name, groups, material, bones, thick=1.0):
+        vs, fs, base = [], [], 0
+        for q, r in groups:
+            n, m = q.shape[:2]
+            t = np.gradient(q, axis=1)
+            t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-9)
+            u = np.cross(t, (0.31, 0.55, 0.77))
+            u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9)
+            w = np.cross(t, u)
+            s = np.linspace(0, 1, m)[None, :, None]
+            rad = r * thick * np.clip(1.15 - s**4, 0.15, 1)
+            ring = [q + rad * (u * math.cos(a) + w * math.sin(a)) for a in (0, 2.0944, 4.1888)]
+            vs.append(np.stack(ring, 2).reshape(-1, 3))
+            i = base + (np.arange(n)[:, None] * m + np.arange(m - 1)[None]).ravel() * 3
+            fs += [np.stack((i + k, i + (k + 1) % 3, i + 3 + (k + 1) % 3, i + 3 + k), -1) for k in range(3)]
+            base += n * m * 3
+        v, f = np.concatenate(vs), np.concatenate(fs)
+        self.bend, self.paint = np.full(len(v), 0.5), None
+        self.sides = [(name, v, f, None, bones)]
+        self.material, self.ratio, self.steps = material, 1.0, 40
 
 
 def finish(rig):
@@ -266,7 +296,7 @@ def rgb(h):
     return (*[v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4 for v in c], 1.0)
 
 
-def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0):
+def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, sheen=0.0, sss=0.0, emit=0.0, tint=False):
     """a, b = (สี, ความหยาบ, ความเป็นโลหะ) · b ใช้ตรง attribute "mask" · grain = ผิวไม่เรียบเล็กๆ · dirt = คราบในร่อง"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -289,6 +319,10 @@ def material(name, a, b=None, grain=0.0, grain_scale=60, dirt=0.0, coat=0.0, she
             r.inputs[3].default_value, r.inputs[4].default_value = x, y
             wire(at.outputs["Fac"], r.inputs[0])
             wire(r.outputs[0], bs.inputs[sock])
+    if tint:  # สีจาก Part(paint=…)
+        at = new("ShaderNodeAttribute")
+        at.attribute_name = "tint"
+        src = at.outputs["Color"]
     if grain or dirt:
         tex = new("ShaderNodeTexCoord")
         no = new("ShaderNodeTexNoise")
