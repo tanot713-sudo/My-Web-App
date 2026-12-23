@@ -198,6 +198,6 @@
   OME_LANG.onChange(render);
   if (TD && TD.onChange) TD.onChange(function (keys) { if (!keys.length || keys.indexOf(K_LOG) >= 0 || keys.indexOf('tanot:cooking:recipes') >= 0) render(); });
 
-  window.CkHome = { render: render, gearDone: gearDone, gearSave: gearSave };
+  window.CkHome = { render: render, openDish: openDish, gearDone: gearDone, gearSave: gearSave };
   render();
 })();

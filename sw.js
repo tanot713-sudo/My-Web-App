@@ -235,7 +235,7 @@ const PRECACHE = [
   './sports.js',
   './sports-log.js',
   './cooking.html',
-  './cooking.js',
+  './cooking.js', './cook-reel.js',
   './cooking-plan.js',
   './cooking-plan-calc.js',
   './cook-theme.css', './cook-str.js', './cook-art.js', './cook-scene.js', './cook-play.js', './cook-gear.js', './cook-home.js', // ภาพ assets/cooking/ อยู่ RPG_CACHE

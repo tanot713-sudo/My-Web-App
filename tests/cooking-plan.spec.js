@@ -296,6 +296,26 @@ test.describe('หน้า cooking.html', () => {
     expect(errors).toEqual([]);
   });
 
+  test('ตำรับ: แตะสูตร = หน้าอ่าน · ฟอร์มแก้โชว์วัตถุดิบบรรทัดละอย่าง แตะแล้วค่อยเปิดช่อง แก้แล้วบันทึกครบ', async ({ page }) => {
+    const { errors } = await openPage(page, '#recipes', { width: 390 });
+    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดกะเพรา' }).click();
+    await expect(page.locator('#dish .ing li')).toHaveCount(9);
+    await page.click('#dish [data-editr]');
+    const rows = page.locator('#rIngs .cp-ing');
+    await expect(page.locator('#rIngs input:visible')).toHaveCount(0);
+    await expect(page.locator('#rPasteBox')).toBeHidden();
+    await rows.nth(0).locator('[data-open]').click();
+    await rows.nth(1).locator('[data-open]').click();
+    await expect(page.locator('#rIngs input:visible')).toHaveCount(3);
+    await rows.nth(1).locator('[data-f="qty"]').fill('2');
+    await expect(rows.nth(1).locator('[data-open]')).toContainText('2 กำ');
+    await page.click('#rSave');
+    const r = (await store(page, 'tanot:cooking:recipes'))[0];
+    expect(r.ingredients).toHaveLength(9);
+    expect(r.ingredients[1]).toMatchObject({ qty: 2, unit: 'กำ', cat: 'veg' });
+    expect(errors).toEqual([]);
+  });
+
   test('เรียนเครื่องครัว: ตอบผิดลองใหม่ได้ · จบแล้วจำไว้ · โหมดเล่นและเกมสั้นเปิดได้', async ({ page }) => {
     const { errors } = await openPage(page, '', { width: 390 });
     await page.click('[data-gear="mortar"]');
@@ -333,6 +353,7 @@ test.describe('หน้า cooking.html', () => {
     expect(JSON.stringify(log.chat[0].messages)).toContain('กะหล่ำปลี 200 กรัม');
     expect(log.ocr).toHaveLength(0);
 
+    await page.click('#rMore summary');
     await page.setInputFiles('#rPhotoInput', { name: 'a.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.locator('#rPhotoImg')).toBeVisible();
     await page.click('#rSave');
@@ -345,7 +366,7 @@ test.describe('หน้า cooking.html', () => {
     expect(await (await request.get(SRV + '/__files')).json()).toEqual(['recipes/' + rows[0].photo.id]);
 
     // ลบ → ลบไฟล์ใน R2 ด้วย
-    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดผักรวม' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดผักรวม' }).click(); await page.click('#dish [data-editr]');
     page.once('dialog', (d) => d.accept());
     await page.click('#rDel');
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);
@@ -367,12 +388,12 @@ test.describe('หน้า cooking.html', () => {
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(13);
     expect(log.ocr).toHaveLength(0);
 
-    await page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวหมูสับ' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวหมูสับ' }).click(); await page.click('#dish [data-editr]');
     await page.fill('#rName', 'ไข่เจียวฟู');
     await page.click('#rSave');
     await expect(page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวฟู' })).toHaveCount(1);
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(13);
-    await page.locator('#cpList .cp-recipe', { hasText: 'ต้มยำกุ้ง' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ต้มยำกุ้ง' }).click(); await page.click('#dish [data-editr]');
     page.once('dialog', (d) => d.accept());
     await page.click('#rDel');
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);

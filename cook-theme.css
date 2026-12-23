@@ -242,6 +242,10 @@ body.ck,.ck #cook{background-size:auto,1200px auto;background-position:0 0,cente
 #gear{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;color:var(--ome-ink);font-family:var(--ome-f);background:linear-gradient(rgb(28 14 7/var(--wood-dim)),rgb(28 14 7/var(--wood-dim))),#5a3523 url(assets/cooking/wood.webp) center top/1200px auto}
 #gear[open]{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);column-gap:var(--ome-sp-7);max-width:none;padding-inline:max(16px,calc((100vw - 1040px)/2))}
 #gear header{grid-column:1/-1;display:flex;align-items:center;gap:var(--ome-sp-3);padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}#gear header .btn{background:rgb(28 14 7/.45);color:inherit}
+.reel{display:grid;gap:var(--ome-sp-3);max-width:560px;margin:0 auto var(--ome-sp-4)}.rv{position:relative;aspect-ratio:1;border-radius:22px;overflow:hidden;background:var(--ome-fill-hover)}.rv video{display:block;width:100%;height:100%;object-fit:cover}
+.rv .prog{position:absolute;inset:12px 14px auto}.rv .prog i{height:4px;overflow:hidden;background:rgb(28 14 7/.4)}.rv .prog b{display:block;height:100%;background:var(--yolk);transform:scaleX(0);transform-origin:left}
+.tags span{position:absolute;transform:translateX(-50%);padding:2px 12px;border-radius:99px;background:rgb(28 14 7/.78);color:#fff7ea;font-size:17px;white-space:nowrap}
+.rc{text-align:center}.ck .rc h3{margin:0;font-size:30px;color:var(--ome-brand-dk)}.ck .rc p{margin:0;font-size:18px;min-height:3.1em}.rb{display:flex;justify-content:center;gap:var(--ome-sp-3)}.rb .btn{width:52px;height:52px}
 #gear .prog i{background:rgb(255 247 234/.3)}#gear .prog .on{background:var(--yolk)}
 .gst{display:grid;place-items:center;min-height:0;min-width:0;container-type:size}.gst .sq{width:min(100cqw,100cqh);height:auto}.gst canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:26px;touch-action:manipulation}
 .gst.end .chef{height:min(100%,520px);width:auto;max-width:100%;object-fit:contain;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}

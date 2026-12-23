@@ -176,7 +176,8 @@ function cooking(h) {
   states.push(['tab-recipes', tab('recipes')]);
   states.push(['recipes-filter', async (p) => { await p.fill('#cpQ', 'rice').catch(() => {}); await h.settle(p, 250); await p.fill('#cpQ', '').catch(() => {}); await h.settle(p, 200); }]);
   states.push(['recipes-none', async (p) => { await p.fill('#cpQ', 'zzzzzz').catch(() => {}); await h.settle(p, 250); await p.fill('#cpQ', '').catch(() => {}); await h.settle(p, 200); }]);
-  states.push(['recipe-edit', async (p) => { await p.evaluate(() => document.querySelector('#planRoot [data-act="edit"][data-id="r1"]').click()); await h.settle(p, 400); }]);
+  states.push(['recipe-edit', async (p) => { await p.evaluate(() => document.querySelector('#planRoot [data-act="edit"][data-id="r1"]').click()); await h.settle(p, 300); await h.dom(p, '#dish [data-editr]'); await h.settle(p, 400); }]);
+  states.push(['recipe-ing-open', async (p) => { await h.dom(p, '#rIngs [data-open]'); await h.settle(p, 200); }]);
   states.push(['recipe-ing-add', async (p) => { await h.dom(p, '#rAddIng'); await h.settle(p, 250); }]);
   states.push(['recipe-error', async (p) => { await p.fill('#rName', ''); await h.dom(p, '#rSave'); await h.settle(p, 300); }]);
   states.push(['recipe-close', closeDlg]);

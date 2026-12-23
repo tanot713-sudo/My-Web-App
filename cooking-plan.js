@@ -23,7 +23,7 @@
     th: {
       tKitchen: 'เข้าครัว', tLessons: 'บทเรียน', cook: 'ลงครัว {n}', cat: 'หมวด', tRecipes: 'ตำรับ', tPlan: 'แผนเมนู', tShop: 'จ่ายตลาด',
       recipe: 'สูตรอาหาร', paste: 'วางสูตรเป็นข้อความ', parse: 'แยกเป็นวัตถุดิบ/ขั้นตอน', name: 'ชื่อเมนู', servings: 'จำนวนที่', ingredients: 'วัตถุดิบ',
-      addIng: 'เพิ่มวัตถุดิบ', steps: 'ขั้นตอน (บรรทัดละขั้น)', tags: 'แท็ก (คั่นด้วยจุลภาค)', photo: 'รูป', photoDel: 'เอารูปออก', del: 'ลบ', cancel: 'ยกเลิก', save: 'บันทึก', clear: 'ล้างช่อง',
+      addIng: 'เพิ่มวัตถุดิบ', more: 'แท็กและรูป', steps: 'ขั้นตอน (บรรทัดละขั้น)', tags: 'แท็ก (คั่นด้วยจุลภาค)', photo: 'รูป', photoDel: 'เอารูปออก', del: 'ลบ', cancel: 'ยกเลิก', save: 'บันทึก', clear: 'ล้างช่อง',
       search: 'ค้นหาสูตร', allTags: 'ทุกแท็ก', addRecipe: 'เพิ่มสูตร', pasteRecipe: 'วางสูตร', noRecipe: 'ไม่พบสูตร', sv: 'ที่', ingN: 'วัตถุดิบ {n} อย่าง',
       ingName: 'ชื่อ', ingQty: 'จำนวน', ingUnit: 'หน่วย', rm: 'เอาออก',
       eName: 'ใส่ชื่อเมนู', eIng: 'วัตถุดิบมีได้ไม่เกิน 80 รายการ', confirmDelRecipe: 'ลบสูตรนี้?',
@@ -38,7 +38,7 @@
     en: {
       tKitchen: 'Kitchen', tLessons: 'Lessons', cook: 'Cook {n}', cat: 'Category', tRecipes: 'Recipes', tPlan: 'Week', tShop: 'Shop',
       recipe: 'Recipe', paste: 'Paste a recipe as text', parse: 'Split into ingredients / steps', name: 'Dish name', servings: 'Servings', ingredients: 'Ingredients',
-      addIng: 'Add ingredient', steps: 'Steps (one per line)', tags: 'Tags (comma separated)', photo: 'Photo', photoDel: 'Remove photo', del: 'Delete', cancel: 'Cancel', save: 'Save', clear: 'Clear slot',
+      addIng: 'Add ingredient', more: 'Tags and photo', steps: 'Steps (one per line)', tags: 'Tags (comma separated)', photo: 'Photo', photoDel: 'Remove photo', del: 'Delete', cancel: 'Cancel', save: 'Save', clear: 'Clear slot',
       search: 'Search recipes', allTags: 'All tags', addRecipe: 'Add recipe', pasteRecipe: 'Paste recipe', noRecipe: 'No recipes found', sv: 'servings', ingN: '{n} ingredients',
       ingName: 'Name', ingQty: 'Qty', ingUnit: 'Unit', rm: 'Remove',
       eName: 'Enter a dish name', eIng: 'At most 80 ingredients', confirmDelRecipe: 'Delete this recipe?',
@@ -164,16 +164,22 @@
   }
 
   var R = null; // สถานะกล่องสูตร { id, base, photo, newBlob, removePhoto }
+  function ingSum(o) { return '<span>' + esc(o.name || L('ingName')) + '</span><span class="muted">' + esc([o.qty == null ? '' : o.qty, o.unit].join(' ').trim()) + '</span>'; }
+  /* 1 วัตถุดิบ = 1 บรรทัด แตะแล้วค่อยเปิดช่องแก้ */
   function ingRow(i) {
-    i = i || { name: '', qty: '', unit: '', cat: 'other' };
-    return '<div class="cp-ing">' +
+    var blank = !i || typeof i !== 'object';
+    if (blank) i = { name: '', qty: '', unit: '', cat: 'other' };
+    return '<div class="cp-ing' + (blank ? ' open' : '') + '"><button class="btn ghost cp-ing-sum" type="button" data-open aria-expanded="' + blank + '" data-i18n-skip>' + ingSum(i) + '</button><div class="cp-ing-ed">' +
       '<input class="input" data-f="name" type="text" maxlength="120" placeholder="' + esc(L('ingName')) + '" aria-label="' + esc(L('ingName')) + '" value="' + esc(i.name) + '">' +
       '<input class="input" data-f="qty" type="text" inputmode="decimal" placeholder="' + esc(L('ingQty')) + '" aria-label="' + esc(L('ingQty')) + '" value="' + esc(i.qty == null ? '' : i.qty) + '">' +
       '<input class="input" data-f="unit" type="text" maxlength="40" placeholder="' + esc(L('ingUnit')) + '" aria-label="' + esc(L('ingUnit')) + '" value="' + esc(i.unit) + '">' +
       '<select data-f="cat" class="select cp-ing-cat" aria-label="cat">' + CP.CATS.map(function (c) { return '<option value="' + c.key + '"' + (c.key === i.cat ? ' selected' : '') + '>' + esc(pick2(c)) + '</option>'; }).join('') + '</select>' +
-      '<button class="btn sm ghost icon" type="button" data-rm aria-label="' + esc(L('rm')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>';
+      '<button class="btn sm ghost icon" type="button" data-rm aria-label="' + esc(L('rm')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div></div>';
   }
-  function setIngs(list) { $('rIngs').innerHTML = (list && list.length ? list : [null]).map(ingRow).join(''); }
+  function openIng(row) {
+    $('rIngs').querySelectorAll('.cp-ing').forEach(function (x) { var on = x === row && !x.classList.contains('open'); x.classList.toggle('open', on); x.querySelector('[data-open]').setAttribute('aria-expanded', on); });
+  }
+  function setIngs(list) { $('rIngs').innerHTML = (list && list.length ? list : [null]).map(function (i) { return ingRow(i); }).join(''); }
   function readIngs() {
     return Array.prototype.map.call($('rIngs').querySelectorAll('.cp-ing'), function (row) {
       var o = {};
@@ -188,7 +194,7 @@
     setIngs(r ? r.ingredients : []);
     $('rSteps').value = r ? r.steps.join('\n') : ''; $('rTags').value = r ? r.tags.join(', ') : '';
     $('rPaste').value = ''; $('rParseMsg').textContent = ''; $('rMsg').textContent = '';
-    $('rPasteBox').open = !!withPaste;
+    $('rPasteBox').open = !!withPaste; $('rPasteBox').hidden = !!r; $('rMore').open = false;
     $('rDel').hidden = !r;
     $('rPhotoRow').hidden = !filesAvailable();
     refreshPhoto();
@@ -465,7 +471,7 @@
     var act = el.getAttribute('data-act'), slot = el.getAttribute('data-slot');
     if (act === 'add') openRecipe(null, false);
     else if (act === 'addPaste') openRecipe(null, true);
-    else if (act === 'edit') openRecipe(el.getAttribute('data-id'), false);
+    else if (act === 'edit') CkHome.openDish(el.getAttribute('data-id'));
     else if (act === 'wprev') { S.week = CP.addDays(S.week, -7); render(); }
     else if (act === 'wnext') { S.week = CP.addDays(S.week, 7); render(); }
     else if (act === 'wnow') { S.week = CP.weekStart(Date.now()); render(); }
@@ -522,9 +528,11 @@
   $('rCancel').addEventListener('click', function () { R = null; closeDlg('rDlg'); });
   $('rDlg').addEventListener('close', function () { if (R && R.newBlobUrl) URL.revokeObjectURL(R.newBlobUrl); R = null; });
   $('rDel').addEventListener('click', deleteRecipe);
-  $('rAddIng').addEventListener('click', function () { $('rIngs').insertAdjacentHTML('beforeend', ingRow()); });
+  $('rAddIng').addEventListener('click', function () { openIng(null); $('rIngs').insertAdjacentHTML('beforeend', ingRow()); $('rIngs').lastChild.querySelector('input').focus(); });
+  $('rIngs').addEventListener('input', function (e) { var w = e.target.closest('.cp-ing'), o = {}; w.querySelectorAll('[data-f]').forEach(function (el) { o[el.getAttribute('data-f')] = el.value; }); w.querySelector('[data-open]').innerHTML = ingSum(o); });
   $('rIngs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-rm]');
+    var b = e.target.closest('[data-rm]'), o = e.target.closest('[data-open]');
+    if (o) { openIng(o.parentNode); o.parentNode.querySelector('[data-f="qty"]').focus(); }
     if (!b) return;
     var rows = $('rIngs').querySelectorAll('.cp-ing');
     if (rows.length > 1) b.closest('.cp-ing').remove(); else setIngs([]);
