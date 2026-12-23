@@ -138,7 +138,16 @@ def kaprao_plate():
     for i in range(12): a=rng.uniform(0,tau);q=math.sqrt(rng.random())*1.1; leaf(.72+math.cos(a)*q,-.62+math.sin(a)*q,.55+.35*(1-q),.42,rng.choice(GR),.7,rng)
     for i in range(9): a=rng.uniform(0,tau);q=math.sqrt(rng.random())*1.15; chili(.72+math.cos(a)*q,-.62+math.sin(a)*q,.5+.4*(1-q),CH,rng,.24)
     egg(-.72,.72,.74,1.02)
+def cloves():
+    mortar(); rng=random.Random(2)
+    for i in range(5): a=i*1.26+.3; obj(blob(i,.12,1),mat('#fff4d8',.4,'#e3cfa8'),(math.cos(a)*.75-.2,math.sin(a)*.7,.45),(0,rng.uniform(-.4,.4),rng.uniform(0,6)),(.42,.25,.24),ink=.03)
+    for i in range(10): chili(rng.uniform(-1,.8),rng.uniform(-.9,.9),.62+.03*i,CH,rng,.36)
 S={
+ 's6-raw':lambda:(pan(0),heap(2.0,.5,430,.2,SA,3,gl=.7),chilis(1.7,5,12,.45,H=.3)),
+ 's1-raw':cloves,
+ 's2-raw':lambda:(pan(2,2.3),egg(0,0,.1,1.5,'#f4efdc',True)),
+ 's3-raw':lambda:(pan(2,2.05),garlics(['#fff6dc','#f6ecca','#fffaf0'],1.6,7),chilis(1.6,5,13,.17)),
+ 's4-raw':lambda:(pan(3),heap(1.5,.85,170,.27,['#f59a98','#ee8583','#f9b3ae'],3,gl=.3),chilis(2.0,5,9,.15)),
  'kaprao':kaprao_plate,
  's1-ok':lambda:(mortar(),heap(1.35,.25,46,.17,['#fff3cf','#f7e2ab','#fdf8e4'],3,z0=.25,gl=.6),chilis(1.2,5,17,.55)),
  's1-bad':lambda:(mortar(),heap(1.4,.3,420,.13,['#e8a283','#dd8b6c','#f0bea2'],3,z0=.2,gl=.5)),
