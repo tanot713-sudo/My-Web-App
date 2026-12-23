@@ -176,7 +176,7 @@ test('Python เล่นจริง: เฉลยทุกด่านได�
   }, [Object.fromEntries(P.LEVELS.map((l) => [l.id, l.starter]))]);
   expect(Object.entries(left).filter((x) => x[1])).toEqual([]);
   for (const l of P.LEVELS) { await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter); await run(page, l.solution); await expect(page.locator('.cs-win .st.on'), l.id).toHaveCount(3, { timeout: 25000 }); }
-  await expect(page.locator('.cs-win h2')).toHaveText('Bolt พูด Python ได้แล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .sn')).toHaveCount(15); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Python');
+  await expect(page.locator('.cs-win h2')).toHaveText('Bolt พูด Python ได้แล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .sn')).toHaveCount(15); await expect(page.locator('#cs-pick b')).toHaveText('Python');
   expect(errors).toEqual([]);
 });
 
@@ -208,13 +208,14 @@ test('SQL: ข้อความครบสองภาษา · ตัวเ�
 });
 
 test('SQL เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · จบคดีเจอแมว · รอยเท้าที่ฐาน', async ({ page }) => {
-  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(9)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
+  test.setTimeout(120000); const errors = await open(page, 'q1', sqlDone(17)), win = page.locator('.cs-win .st.on'), msg = page.locator('#cs-msg');
   for (const l of Q.LEVELS) {
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter);
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
+    if (l.id === 'q10') { await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); }
   }
-  await expect(page.locator('.sq-view td')).toHaveText('Nibs'); await expect(page.locator('.sq-cat')).toBeVisible(); await page.click('#cs-next');
-  await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('SQL'); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toBeInViewport();
+  await expect(page.locator('#cs-won')).toHaveText('รายงานถึงมือกัปตันแล้ว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-planet')).toHaveCount(2); await expect(page.locator('.cs-planet[open] .cs-lv')).toHaveCount(8);
+  await expect(page.locator('.cs-base .pw')).toHaveCount(10); await expect(page.locator('.cs-base .cat')).toHaveCount(1); await expect(page.locator('#cs-pick b')).toHaveText('SQL'); await expect(page.locator('#cs-pick b')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -225,6 +226,18 @@ test('SQL: ปุ่มประกอบคำสั่งขึ้นบรร
   for (const [src, at, has] of [['SELECT * FROM crews', 1, 'crews'], ['SELECT name\nFROM crew\nWHERE job = engineer', 3, 'engineer'], ["SELECT name FROM crew WHERE job = 'x", 1, 'คำพูด'], ['SELECT id FROM doors JOIN crew ON crew.id = crew_id', 1, 'crew.id']]) { await run(page, src); await expect(msg).toContainText('บรรทัด ' + at, { timeout: 15000 }); await expect(msg).toContainText(has); }
   await page.evaluate(() => { location.hash = 'q7'; }); await run(page, 'WITH RECURSIVE a(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM a) SELECT COUNT(*) FROM a'); await expect(msg).toContainText('นานเกินไป', { timeout: 15000 });
   await run(page, 'SELECT 5'); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 15000 });
+});
+
+test('SQL ตอนแก้สมุด: บอกว่าแก้/ลบเกินกี่แถว · ยังไม่เปลี่ยน · โครงตารางผิดตรงไหน · รหัสตายตัวไม่ได้ดาวที่ 2 · จบคดีแล้วตอนใหม่เปิด', async ({ page }) => {
+  test.setTimeout(60000); await open(page, 'q12', sqlDone(17)); const msg = page.locator('#cs-msg'), win = page.locator('.cs-win .st.on');
+  const bad = async (id, src, has) => { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(msg, src).toContainText(has, { timeout: 15000 }); };
+  await bad('q12', "UPDATE cargo SET room = 'power'", 'โดนไป 6 แถว ต้องเป็น 1 แถว'); await expect(page.locator('.sq-view tbody tr')).toHaveCount(7);
+  await bad('q12', 'SELECT * FROM cargo', 'ยังไม่เปลี่ยน'); await bad('q13', 'DELETE FROM cargo', 'โดนไป 7 แถว');
+  await bad('q11', "INSERT INTO cargo VALUES (8, 'cat bed', 'sleep')", '4 คอลัมน์ แต่ใส่มา 3 ค่า'); await bad('q11', "INSERT INTO cargo VALUES (1, 'cat bed', 'sleep', 4)", 'ยังไม่ตรงโจทย์'); await bad('q11', "DELETE FROM cargo", 'แค่เพิ่มของใหม่'); await bad('q11', 'INSERT INTO cargo', 'ยังเขียนไม่จบ');
+  await bad('q14', 'SELECT food FROM meals WHERE crew_id = NULL', 'ได้ 0 แถว'); await bad('q16', 'SELECT crew_id, COUNT(*) FROM doors WHERE COUNT(*) > 1 GROUP BY crew_id', 'HAVING');
+  await bad('q17', 'SELECT 1', 'ยังไม่มีหน้า visits'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT)', 'ขาดคอลัมน์ hour'); await bad('q17', 'CREATE TABLE visits (id INTEGER PRIMARY KEY, name TEXT, hour TEXT)', 'hour ต้องเป็นชนิด INTEGER'); await bad('q17', 'CREATE TABLE visits (id INTEGER, name TEXT, hour INTEGER)', 'PRIMARY KEY');
+  await page.evaluate(() => { location.hash = 'q12'; }); await run(page, "UPDATE cargo SET room = 'power' WHERE id = 2"); await expect(win).toHaveCount(2, { timeout: 15000 });
+  await page.evaluate((v) => { localStorage.setItem('tanot:codespace:save', JSON.stringify(v)); location.hash = 'sql'; }, sqlDone(10)); await expect(page.locator('.cs-planet[open] .cs-lv').first()).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'q11'); await expect(page.locator('.cs-sum')).toHaveCount(0);
 });
 
 /* ── ชุด Node.js (codespace-node.js): Node จำลองใน worker ── */
@@ -248,7 +261,7 @@ test('Node เล่นจริง: เฉลยทุกด่านได้ 
     if (l !== N.LEVELS[9]) { for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.fill('#cs-code', l.starter); }
     await page.click('#cs-run'); await expect(msg, l.id).not.toBeEmpty({ timeout: 15000 }); await run(page, l.solution); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.sq-view .good')).toHaveCount(2); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Node.js');
+  await expect(page.locator('.sq-view .good')).toHaveCount(2); await page.click('#cs-next'); await expect(page.locator('.cs-base .fl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Node.js');
   expect(errors).toEqual([]);
 });
 
@@ -287,7 +300,7 @@ test('Git เล่นจริง: เฉลยทุกด่านได้ 3
     await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(''); await expect(page.locator('.sq-view table')).toBeVisible();
     for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Git');
+  await expect(page.locator('.gt-dot')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .gl')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Git');
   expect(errors).toEqual([]);
 });
 
@@ -316,7 +329,7 @@ test('TypeScript เล่นจริง: เฉลยทุกด่านไ�
     if (!['t2', 't10'].includes(l.id)) for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 30000 });
   }
-  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('TypeScript');
+  await expect(page.locator('.sq-view .good')).toHaveCount(4); await page.click('#cs-next'); await expect(page.locator('.cs-base .cr')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('TypeScript');
   expect(errors).toEqual([]);
 });
 
@@ -348,7 +361,7 @@ test('Rust เล่นจริง: เฉลยทุกด่านได้ 
     if (l.id !== 'r10') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  expect(seen).toHaveLength(10); await page.click('#cs-next'); await expect(page.locator('.cs-base .rg')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Rust');
+  expect(seen).toHaveLength(10); await page.click('#cs-next'); await expect(page.locator('.cs-base .rg')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Rust');
   expect(errors).toEqual([]);
 });
 
@@ -381,7 +394,7 @@ test('Java เล่นจริง: เฉลยทุกด่านได้ 
     if (l.id !== 'j9') for (const b of await page.locator('.cs-keys .chip').all()) await b.click(); else await page.fill('#cs-code', l.solution);
     await expect(page.locator('#cs-code'), l.id).toHaveValue(l.solution); await page.click('#cs-run'); await expect(win, l.id).toHaveCount(3, { timeout: 15000 });
   }
-  await page.click('#cs-next'); await expect(page.locator('.cs-base .rb')).toHaveCount(10); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Java'); expect(errors).toEqual([]);
+  await page.click('#cs-next'); await expect(page.locator('.cs-base .rb')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('Java'); expect(errors).toEqual([]);
 });
 
 test('Java: บอกจุดผิดพร้อมบรรทัด · วนไม่หยุดไม่ค้าง · ผิดเฉพาะค่าอีกชุดได้ดาวไม่ครบ', async ({ page }) => {
@@ -394,10 +407,13 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
-  await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-tabs')).toBeHidden(); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
+  await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
   await pick.click(); await expect(rows).toHaveCount(9); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
+  await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
+  await chip('data').click(); expect(await sets()).toEqual(['py', 'sql', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#py$/);
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(3); await chip('all').click(); await expect(rows).toHaveCount(9); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
@@ -614,7 +630,7 @@ test('หน้าแรก: ครบทุกแทร็กของบทเ
   await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
   const errors = await open(page); const n = page.locator('.cs-path a span, .cs-sub div span');
   const sums = [], hrefs = []; for (const [tab, k] of [['js', 8], ['web', 2], ['py', 1], ['rs', 1], ['java', 0], ['js', 8]]) { // แบบฝึกอยู่ในแท็บของภาษานั้น (โปรเจกต์อยู่ทั้ง JavaScript และ HTML + CSS)
-    await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator(`.cs-tabs [data-set="${tab}"]`)).toHaveAttribute('aria-pressed', 'true'); await expect(n).toHaveCount(k);
+    await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator('#cs-pick')).toHaveAttribute('data-set', tab); await expect(n).toHaveCount(k);
     for (const x of await page.locator('.cs-path a, a.cs-sub').all()) { const h = await x.getAttribute('href'); if (!hrefs.includes(h)) { hrefs.push(h); sums.push((await x.locator('span').first().textContent()).split('/').map(Number)); } }
   }
   expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
@@ -660,7 +676,7 @@ test('อ่าน HTML/CSS: นับแท็ก/คำสั่ง · แท�
 
 test('ภารกิจเว็บ: เฉลยทุกด่านได้ 3 ดาวในฉากจริง · โค้ดตั้งต้นไม่ผ่าน · เล่นต่อกันจนจบแล้วกลับหน้าภารกิจเดิม', async ({ page }) => {
   const errors = await open(page, 'web', {});
-  await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('HTML + CSS');
+  await expect(page.locator('#cs-pick b')).toHaveText('HTML + CSS');
   await expect(page.locator('.cs-lv:enabled')).toHaveCount(1);
   await page.click('#cs-go');
   for (const lv of W.LEVELS) {
