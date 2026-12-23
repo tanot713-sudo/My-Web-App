@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { ROOT, VISUAL_PAGES, prepare, selectPages, themePages } = require('./helpers');
+const { NO_NAV, ROOT, VISUAL_PAGES, prepare, selectPages, themePages } = require('./helpers');
 const { affected, buildGraph, changedFiles, loads, plan } = require('./affected-pages');
 
 test.describe('เลือกหน้า', () => {
@@ -110,7 +110,7 @@ for (const p of new Set([...themePages(), ...VISUAL_PAGES])) {
     await prepare(page);
     if (p === 'index.html') { await page.addInitScript(seedFull); await page.clock.setFixedTime(NOW); } // มีข้อมูล = ดึงยอดรวมบทจากหน้าอื่น
     await page.goto('/' + p, { waitUntil: 'load' });
-    await page.waitForSelector('nav.ome-nav');
+    await page.waitForSelector('nav.ome-nav', { state: NO_NAV[p] ? 'attached' : 'visible' });
     await page.waitForTimeout(500);
     const name = p.split('?')[0], deps = graph.get(name);
     const missed = [...asked].filter((f) => f && fs.existsSync(path.join(ROOT, f)) && !loads(deps, f))
