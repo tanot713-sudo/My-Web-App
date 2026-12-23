@@ -136,7 +136,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 .sq-view th{position:sticky;top:-4px;padding:6px 10px;background:var(--sp-dark);color:var(--sp-screen-key);text-align:left;font-weight:600}
 .sq-view td{padding:5px 10px;border-top:1px solid var(--sp-screen-hi)}
 .sq-view pre{margin:8px 10px;font:500 15px/1.6 var(--ome-font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:none;border:0;padding:0}
-.sq-view td{overflow-wrap:anywhere;white-space:pre-line;vertical-align:top}
+.sq-view td{overflow-wrap:anywhere;white-space:pre-line;vertical-align:top}.sq-view td:last-child{min-width:7.5ch}.sq-view th{white-space:nowrap}
 .sq-view .good td:last-child{color:var(--sp-screen-key)}.sq-view .bad td:last-child{color:var(--sp-screen-bad)}
 .sq-view p{margin:12px 10px;font-size:var(--ome-fs-sm)}
 .solved .sq-view td{color:var(--sp-screen-key)}
@@ -243,6 +243,7 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="codespace-node.js"></script>
 <script src="codespace-git.js"></script>
 <script src="codespace-ts.js"></script>
+<script src="codespace-rust.js"></script>
 <script src="codespace-py.js"></script>
 <script src="codespace-web.js"></script>
 <script src="codespace.js"></script>
