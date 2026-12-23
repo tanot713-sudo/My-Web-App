@@ -152,7 +152,16 @@ function cooking(h) {
   const tab = (m) => async (p) => { await h.dom(p, `#planTabs [data-mode="${m}"]`); await h.settle(p, 350); };
   const act = (a, extra) => async (p) => { await p.evaluate(([a, extra]) => { const e = document.querySelector(`#planRoot [data-act="${a}"]${extra || ''}`); if (e) e.click(); }, [a, extra]); await h.settle(p, 350); };
   const closeDlg = async (p) => { await h.closeAll(p); await h.settle(p, 200); };
-  const states = lessonStates(h, [0, 1], () => [0, 1, 2]);
+  const ck = (sel) => async (p) => { await p.evaluate((s) => { const e = document.querySelector(s); if (e) e.click(); }, sel); await h.settle(p, 350); };
+  const states = [
+    ['kitchen', async () => {}], ['kitchen-dish', ck('[data-dish="seed-kaprao"]')], ['kitchen-dish-close', ck('#dish [data-x]')],
+    ['cook-prep', ck('.hero [data-cook]')], ['cook-step', ck('#cook [data-go="1"]')], ['cook-quit', ck('#cook [data-quit]')],
+    ['cook-guide-open', ck('[data-dish="seed-kaprao"]')], ['cook-guide-prep', ck('#dish [data-cook]')], ['cook-guide-1', ck('#cook [data-go="1"]')], ['cook-guide-2', ck('#cook [data-go="1"]')], ['cook-guide-timer', ck('#cook [data-timer]')], ['cook-guide-bad', ck('#cook [data-bad="1"]')],
+    ['cook-fin', async (p) => { for (let i = 0; i < 5; i++) await ck('#cook footer [data-go="1"]')(p); }], ['cook-fin-quit', ck('#cook [data-quit]')],
+    ['gear', ck('[data-gear="pan"]')], ['gear-no', ck('#gear [data-ga="1"]')], ['gear-ok', ck('#gear [data-ga="0"]')], ['gear-pick', ck('#gear [data-gn]')], ['gear-quit', ck('#gear [data-gx]')],
+    ['game-order', ck('[data-game="order"]')], ['game-order-no', ck('#game [data-pick="3"]')], ['game-order-close', ck('#game [data-x]')], ['game-taste', ck('[data-game="taste"]')], ['game-taste-mix', ck('#game [data-mix="0"]')], ['game-taste-close', ck('#game [data-x]')],
+    ['tab-lessons-open', tab('lessons')]
+  ].concat(lessonStates(h, [0, 1], () => [0, 1, 2]));
   states.push(['conv-open', async (p) => { await h.dom(p, '#convBtn'); await h.settle(p, 250); }]);
   states.push(['conv-edit', async (p) => { await p.fill('#convVolIn', '3').catch(() => {}); await h.settle(p, 200); }]);
   states.push(['conv-close', async (p) => { await p.mouse.click(5, 300).catch(() => {}); await h.settle(p, 150); }]);
@@ -186,14 +195,15 @@ function cooking(h) {
   states.push(['shop-budget', async (p) => { await act('budget')(p); }]);
   states.push(['shop-delete-asks', async (p) => { p.once('dialog', (d) => d.dismiss()); await act('delShop')(p); }]);
   states.push(['shop-next-week-empty', async (p) => { await act('wnext')(p); }]);
-  states.push(['tab-lessons', tab('')]);
+  states.push(['tab-kitchen', tab('')]);
   return {
     page: 'cooking.html', overlay: '#trackMenuPanel.open, #convPanel.open', wait: lessonWait('cooking'), states,
     init: 'window.TANOT_FILES = { enabled: true }; window.TANOT_AI = { enabled: false };',
     seed: {
       'tanot:cooking:recipes': recipes, 'tanot:cooking:plans': [plan], 'tanot:cooking:shopping': [shop, ticks],
       'budget:categories': [{ id: 'c1', name: 'Food', type: 'expense', color: 'chart-1' }],
-      'tanot:cooking:notes': {}
+      'tanot:cooking:notes': {},
+      'tanot:cooking:log': [{ id: 'c1', recipeId: 'seed-kaprao', name: 'x', at: NOW - DAY, serv: 2, rate: { taste: 1, done: 2, look: 2 }, good: true, note: 'Less fish sauce', photo: null }, { id: 'gear-knife', kind: 'gear', at: NOW - DAY }]
     }
   };
 }

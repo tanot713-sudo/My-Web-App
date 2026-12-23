@@ -196,14 +196,32 @@ const sync = (p) => p.evaluate(() => window.TanotData.syncNow().then((s) => s.st
 const PLAN3 = { 'tanot:cooking:plans': [{ id: 'week-' + WEEK, week: WEEK, slots: { '0:l': { recipeId: 'seed-kaprao', servings: 4 }, '1:d': { recipeId: 'seed-omelet', servings: 2 }, '2:d': { recipeId: 'seed-kaprao', servings: 2 } }, done: {}, awarded: {}, updatedAt: 1 }] };
 const AI_RECIPE = JSON.stringify({ name: 'ผัดผักรวม', servings: 2, ingredients: [{ name: 'กะหล่ำปลี', qty: 200, unit: 'กรัม', cat: 'veg' }, { name: 'น้ำมันหอย', qty: 1, unit: 'ช้อนโต๊ะ', cat: 'sauce' }], steps: ['1. ผัดกระเทียม', '2. ใส่ผัก'], tags: ['ผัก'] });
 
+test('บันทึกการทำจริง: ทำได้ดี 2 ครั้ง = ผ่านจาน · ครบทุกจาน = ผ่านด่าน · แถวเครื่องครัวไม่นับ', () => {
+  const r = { id: 'seed-omelet', name: 'ไข่เจียว', servings: 2 };
+  const a = C.logRow('a', r, { rate: { taste: 2, done: 1, look: 1 }, note: ' เค็มไป ' }, 100), b = C.logRow('b', r, { rate: { taste: 2, done: 0, look: 2 } }, 200), c = C.logRow('c', r, { rate: { taste: 1, done: 1, look: 1 }, serv: 4 }, 300);
+  expect(a).toEqual({ id: 'a', recipeId: 'seed-omelet', name: 'ไข่เจียว', at: 100, serv: 2, rate: { taste: 2, done: 1, look: 1 }, good: true, note: 'เค็มไป', photo: null });
+  expect([b.good, c.serv]).toEqual([false, 4]);
+  expect(C.goodCount([a, b, { id: 'gear-knife', kind: 'gear', at: 1 }], 'seed-omelet')).toBe(1);
+  expect(C.nextDish([a, b])).toBe('seed-omelet');
+  expect(C.stagePassed([a, b, c], 0)).toBe(true);
+  expect(C.nextDish([a, b, c])).toBe('seed-tomjued');
+  expect(C.cooksOf([a, b, c], 'seed-omelet').map((x) => x.id)).toEqual(['c', 'b', 'a']);
+  expect(C.stageOf('seed-friedrice')).toBe(2);
+  const ids = C.STAGES.flat(), seeds = C.seedRecipes(0).map((x) => x.id);
+  expect(ids.filter((x) => !seeds.includes(x))).toEqual([]);
+});
+
 test.describe('หน้า cooking.html', () => {
   test.use({ baseURL: SRV });
   test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
 
-  test('เปิดมาเป็นบทเรียนเหมือนเดิม · แท็บสูตร/แผน/ซื้อของ สลับได้ · สูตรตั้งต้น 12 เมนูพร้อมใช้ และยังไม่เขียนอะไรลงที่เก็บ', async ({ page }) => {
+  test('เปิดมาเป็นหน้าเข้าครัว · บทเรียนเดิมอยู่แท็บบทเรียน · แท็บสูตร/แผน/ซื้อของ สลับได้ · สูตรตั้งต้น 12 เมนูพร้อมใช้ และยังไม่เขียนอะไรลงที่เก็บ', async ({ page }) => {
     const { errors } = await openPage(page, '', { old: OLD_KEYS });
-    await expect(page.locator('#lessonsView')).toBeVisible();
+    await expect(page.locator('#kitchenView .hero')).toBeVisible();
+    await expect(page.locator('#lessonsView')).toBeHidden();
     await expect(page.locator('#planRoot')).toBeHidden();
+    await page.click('#planTabs [data-mode="lessons"]');
+    await expect(page.locator('#lessonsView')).toBeVisible();
     await page.click('#planTabs [data-mode="recipes"]');
     await expect(page.locator('#lessonsView')).toBeHidden();
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);
@@ -214,7 +232,71 @@ test.describe('หน้า cooking.html', () => {
     expect(await page.locator('#cpList .cp-recipe').count()).toBeGreaterThan(1);
     expect(await store(page, 'tanot:cooking:recipes')).toBeNull();
     await page.click('#planTabs [data-mode=""]');
-    await expect(page.locator('#lessonsView')).toBeVisible();
+    await expect(page.locator('#kitchenView')).toBeVisible();
+    expect(await store(page, 'tanot:cooking:log')).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('ทำจริง: สูตรที่แก้เองถูกใช้ · บันทึกผล + รูป R2 · XP วันละครั้งต่อจาน · ลบบันทึกลบรูป · คีย์เดิมไม่ถูกแตะ', async ({ page, request }) => {
+    const mine = Object.assign({}, C.seedRecipes(1).find((r) => r.id === 'seed-omelet'), { name: 'ไข่เจียวของฉัน', steps: ['ตีไข่', 'ทอด'] });
+    const { errors, log } = await openPage(page, '', { old: OLD_KEYS, rows: { 'tanot:cooking:recipes': [mine] } });
+    const xp = () => page.evaluate(() => (JSON.parse(localStorage.getItem('tanot:learn:xp') || '[]')).filter((r) => r.src === 'cooking' && r.d !== undefined).reduce((s, r) => s + r.xp, 0));
+    const cook = async (v, photo) => {
+      await page.click('.hero [data-cook]');
+      await expect(page.locator('#cook .ticks label')).toHaveCount(4);
+      await page.click('#cook [data-serv="1"]');
+      await expect(page.locator('#cook .ticks')).toContainText('4.5 ฟอง');
+      await page.click('#cook [data-go="1"]');
+      await expect(page.locator('#cook h2')).toHaveText('ตีไข่');
+      await page.click('#cook [data-go="1"]'); await page.click('#cook [data-go="1"]');
+      await expect(page.locator('#cook [data-save]')).toBeDisabled();
+      for (const k of ['taste', 'done', 'look']) await page.click(`#cook [data-rate="${k}"][data-v="${v}"]`);
+      await page.fill('#nt', 'เค็มไป');
+      if (photo) { await page.setInputFiles('#ph', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await expect(page.locator('#cook .photo img')).toBeVisible(); await expect(page.locator('#nt')).toHaveValue('เค็มไป'); }
+      await page.click('#cook [data-save]');
+      await expect(page.locator('#cook')).toBeHidden();
+    };
+    const x0 = await xp();
+    await cook(2, true);
+    await expect(page.locator('.hero .note')).toHaveText('เค็มไป');
+    await expect.poll(async () => ((await store(page, 'tanot:cooking:log'))[0].photo || {}).id).toBeTruthy();
+    expect(await xp() - x0).toBe(10);
+    await page.click('.hero [data-dish]');
+    await expect(page.locator('#dish .hist li')).toHaveCount(1);
+    page.once('dialog', (d) => d.accept());
+    await page.click('#dish [data-dellog]');
+    await expect(page.locator('#dish .hist li')).toHaveCount(0);
+    await expect.poll(async () => (await request.get(SRV + '/__files')).json()).toEqual([]);
+    await page.click('#dish [data-x]');
+    await cook(1); await cook(1);
+    await expect(page.locator('#clear')).toBeVisible();
+    await page.click('#clear [data-x]');
+    await expect(page.locator('.hero h2')).toHaveText('ต้มจืดเต้าหู้หมูสับ');
+    expect(await xp() - x0).toBeLessThanOrEqual(20);
+    expect(await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, localStorage.getItem(k)])), Object.keys(OLD_KEYS))).toEqual(OLD_KEYS);
+    expect(log.ocr).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('เรียนเครื่องครัว: ตอบผิดลองใหม่ได้ · จบแล้วจำไว้ · โหมดเล่นและเกมสั้นเปิดได้', async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await page.click('[data-gear="mortar"]');
+    await page.click('#gear [data-ga="1"]');
+    await expect(page.locator('#gear [data-gn]')).toHaveCount(0);
+    await page.click('#gear [data-ga="0"]'); await page.click('#gear [data-gn]');
+    await page.click('#gear [data-ga="0"]'); await page.click('#gear [data-gn]');
+    await page.click('#gear .paper [data-gx]');
+    await expect(page.locator('[data-gear="mortar"] .ck1')).toBeVisible();
+    expect(await store(page, 'tanot:cooking:log')).toMatchObject([{ id: 'gear-mortar', kind: 'gear' }]);
+    await page.click('[data-game="order"]');
+    for (const i of [0, 1, 2, 3, 4, 5]) await page.click(`#game [data-pick="${i}"]`);
+    await expect(page.locator('#game [data-cook]')).toBeVisible();
+    await page.click('#game [data-x]');
+    await page.click('[data-dish="seed-kaprao"]');
+    await page.click('#dish [data-play]');
+    await expect(page.locator('#play [data-stop]')).toBeVisible({ timeout: 15000 });
+    await page.click('#play [data-end]');
+    await expect(page.locator('#play')).toBeHidden();
     expect(errors).toEqual([]);
   });
 

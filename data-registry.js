@@ -123,6 +123,7 @@
     { key: 'tanot:cooking:recipes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:plans', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:shopping', kind: 'sync', mode: 'list', idField: 'id' },
+    { key: 'tanot:cooking:log', kind: 'sync', mode: 'list', idField: 'id' },     // ทำจริง 1 ครั้ง / เรียนเครื่องครัว 1 ชิ้น = 1 แถว (cook-home.js)
     // ── คลังใบเสร็จ (receipts.html) — 1 ใบเสร็จ = 1 แถว · taxsummary = ยอดป้ายลดหย่อนต่อปีที่หน้าภาษีอ่าน (เขียนใหม่จากรายการได้เสมอ) ──
     { key: 'tanot:receipts:items', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:receipts:taxsummary', kind: 'sync' },

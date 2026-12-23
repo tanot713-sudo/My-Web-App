@@ -359,6 +359,24 @@
     return out;
   }
 
+  /* ── บันทึกการทำจริง (tanot:cooking:log) ──
+     1 ครั้งที่ทำ = 1 แถว { id, recipeId, name, at, serv, rate:{taste,done,look} (0 ต้องแก้ · 1 พอได้ · 2 ดี), good, note, photo }
+     เรียนเครื่องครัวจบ 1 ชิ้น = 1 แถว { id:'gear-<ชิ้น>', kind:'gear', at }
+     ด่านผ่านเมื่อทุกจานในด่านทำได้ดีครบ PASS ครั้ง */
+  var PASS = 2;
+  var STAGES = [['omelet'], ['tomjued'], ['morningglory', 'friedrice'], ['kaprao'], ['garlicpork'], ['yumwoonsen'], ['palo', 'greencurry'], ['tomyum', 'padthai']]
+    .map(function (s) { return s.map(function (d) { return 'seed-' + d; }); });
+  function logRow(id, recipe, o, now) {
+    var r = {}, good = true;
+    ['taste', 'done', 'look'].forEach(function (k) { r[k] = Math.max(0, Math.min(2, Math.round(Number(o.rate && o.rate[k]) || 0))); if (!r[k]) good = false; });
+    return { id: id, recipeId: recipe.id, name: String(recipe.name || '').slice(0, 120), at: now, serv: o.serv || recipe.servings, rate: r, good: good, note: String(o.note || '').trim().slice(0, 500), photo: null };
+  }
+  function cooksOf(rows, recipeId) { return (rows || []).filter(function (r) { return r && r.kind !== 'gear' && r.recipeId === recipeId; }).sort(function (a, b) { return b.at - a.at; }); }
+  function goodCount(rows, recipeId) { return cooksOf(rows, recipeId).filter(function (r) { return r.good; }).length; }
+  function stagePassed(rows, i) { return STAGES[i].every(function (d) { return goodCount(rows, d) >= PASS; }); }
+  function stageOf(recipeId) { for (var i = 0; i < STAGES.length; i++) if (STAGES[i].indexOf(recipeId) >= 0) return i; return -1; }
+  function nextDish(rows) { for (var i = 0; i < STAGES.length; i++) for (var j = 0; j < STAGES[i].length; j++) if (goodCount(rows, STAGES[i][j]) < PASS) return STAGES[i][j]; return STAGES[STAGES.length - 1][1]; }
+
   return {
     effectiveRecipes: effectiveRecipes,
     CATS: CATS, MEALS: MEALS, XP_PER_MEAL: XP_PER_MEAL, UNITS: UNITS,
@@ -370,6 +388,7 @@
     tickRowId: tickRowId, isTickRow: isTickRow, setField: setField, mergeLines: mergeLines, cleanPrice: cleanPrice, shoppingView: shoppingView, newShopping: newShopping,
     defaultCategory: defaultCategory, budgetId: budgetId, budgetRecord: budgetRecord,
     recipeMessages: recipeMessages, parseRecipe: parseRecipe, textToSteps: textToSteps,
-    seedRecipes: seedRecipes
+    seedRecipes: seedRecipes,
+    PASS: PASS, STAGES: STAGES, logRow: logRow, cooksOf: cooksOf, goodCount: goodCount, stagePassed: stagePassed, stageOf: stageOf, nextDish: nextDish
   };
 });

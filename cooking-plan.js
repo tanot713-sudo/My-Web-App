@@ -21,7 +21,7 @@
 
   var T = {
     th: {
-      tLessons: 'บทเรียน', cat: 'หมวด', tRecipes: 'สูตร', tPlan: 'แผนสัปดาห์', tShop: 'ซื้อของ',
+      tKitchen: 'เข้าครัว', tLessons: 'บทเรียน', cook: 'ลงครัว {n}', cat: 'หมวด', tRecipes: 'ตำรับ', tPlan: 'แผนเมนู', tShop: 'จ่ายตลาด',
       recipe: 'สูตรอาหาร', paste: 'วางสูตรเป็นข้อความ', parse: 'แยกเป็นวัตถุดิบ/ขั้นตอน', name: 'ชื่อเมนู', servings: 'จำนวนที่', ingredients: 'วัตถุดิบ',
       addIng: 'เพิ่มวัตถุดิบ', steps: 'ขั้นตอน (บรรทัดละขั้น)', tags: 'แท็ก (คั่นด้วยจุลภาค)', photo: 'รูป', photoDel: 'เอารูปออก', del: 'ลบ', cancel: 'ยกเลิก', save: 'บันทึก', clear: 'ล้างช่อง',
       search: 'ค้นหาสูตร', allTags: 'ทุกแท็ก', addRecipe: 'เพิ่มสูตร', pasteRecipe: 'วางสูตร', noRecipe: 'ไม่พบสูตร', sv: 'ที่', ingN: 'วัตถุดิบ {n} อย่าง',
@@ -36,7 +36,7 @@
       days: ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'], months: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'], yearOff: 543
     },
     en: {
-      tLessons: 'Lessons', cat: 'Category', tRecipes: 'Recipes', tPlan: 'Weekly plan', tShop: 'Shopping',
+      tKitchen: 'Kitchen', tLessons: 'Lessons', cook: 'Cook {n}', cat: 'Category', tRecipes: 'Recipes', tPlan: 'Week', tShop: 'Shop',
       recipe: 'Recipe', paste: 'Paste a recipe as text', parse: 'Split into ingredients / steps', name: 'Dish name', servings: 'Servings', ingredients: 'Ingredients',
       addIng: 'Add ingredient', steps: 'Steps (one per line)', tags: 'Tags (comma separated)', photo: 'Photo', photoDel: 'Remove photo', del: 'Delete', cancel: 'Cancel', save: 'Save', clear: 'Clear slot',
       search: 'Search recipes', allTags: 'All tags', addRecipe: 'Add recipe', pasteRecipe: 'Paste recipe', noRecipe: 'No recipes found', sv: 'servings', ingN: '{n} ingredients',
@@ -105,11 +105,11 @@
 
   /* ── สถานะหน้า ── */
   var S = { mode: '', week: CP.weekStart(Date.now()), q: '', tag: '', bcat: '' };
-  var MODES = ['', 'recipes', 'plan', 'shop'];
+  var MODES = ['', 'lessons', 'recipes', 'plan', 'shop'];
 
   function modeFromHash() { var h = (location.hash || '').replace(/^#/, ''); return MODES.indexOf(h) >= 0 ? h : ''; }
   function showTabs() {
-    var tabs = [['', 'tLessons'], ['recipes', 'tRecipes'], ['plan', 'tPlan'], ['shop', 'tShop']];
+    var tabs = [['', 'tKitchen'], ['lessons', 'tLessons'], ['recipes', 'tRecipes'], ['plan', 'tPlan'], ['shop', 'tShop']];
     $('planTabs').innerHTML = '<div class="tabs" role="tablist">' + tabs.map(function (t) {
       return '<button class="tab" role="tab" type="button" data-mode="' + t[0] + '" aria-selected="' + (S.mode === t[0]) + '">' + esc(L(t[1])) + '</button>';
     }).join('') + '</div>';
@@ -124,8 +124,10 @@
   function render() {
     showTabs();
     applyLabels();
-    $('lessonsView').hidden = S.mode !== '';
-    root.hidden = S.mode === '';
+    $('kitchenView').hidden = S.mode !== '';
+    $('lessonsView').hidden = S.mode !== 'lessons';
+    root.hidden = S.mode === '' || S.mode === 'lessons';
+    if (S.mode === '' && window.CkHome) CkHome.render(); // สูตรอาจถูกแก้จากแท็บอื่นของหน้า
     if (S.mode === 'recipes') renderRecipes();
     else if (S.mode === 'plan') renderPlan();
     else if (S.mode === 'shop') renderShop();
@@ -153,10 +155,11 @@
   function renderRecipeList() {
     var list = recipes().filter(function (r) { return CP.recipeMatches(r, S.q, S.tag); }).sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
     $('cpList').innerHTML = list.length ? '<div class="list">' + list.map(function (r) {
-      return '<button class="btn item cp-recipe" type="button" data-act="edit" data-id="' + esc(r.id) + '">' +
-        (r.photo ? '<img class="cp-thumb" alt="" loading="lazy" src="/api/files?id=' + encodeURIComponent(r.photo.id) + '">' : '') +
+      return '<div class="cp-rr"><button class="btn item cp-recipe" type="button" data-act="edit" data-id="' + esc(r.id) + '">' +
+        (r.photo ? '<img class="cp-thumb" alt="" loading="lazy" src="/api/files?id=' + encodeURIComponent(r.photo.id) + '">' : CkArt.dish(r.id, '') ? '<span class="cp-thumb art">' + CkArt.dish(r.id, '') + '</span>' : '') +
         '<span class="cp-main"><span class="cp-name" data-i18n-skip>' + esc(r.name) + '</span><span class="cp-meta"><span>' + r.servings + ' ' + esc(L('sv')) + '</span><span>' + esc(L('ingN', { n: r.ingredients.length })) + '</span>' +
-        (r.tags || []).map(function (t) { return '<span class="badge" data-i18n-skip>' + esc(t) + '</span>'; }).join('') + '</span></span></button>';
+        (r.tags || []).map(function (t) { return '<span class="badge" data-i18n-skip>' + esc(t) + '</span>'; }).join('') + '</span></span></button>' +
+        (r.steps.length ? '<button class="btn icon" type="button" data-cook="' + esc(r.id) + '" aria-label="' + esc(L('cook', { n: r.name })) + '" data-i18n-skip><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flame"/></svg></button>' : '') + '</div>';
     }).join('') + '</div>' : '<div class="empty">' + esc(L('noRecipe')) + '</div>';
   }
 
@@ -560,6 +563,9 @@
   if (TD && TD.onChange) TD.onChange(function (keys) {
     if (!keys.length || keys.some(function (k) { return k === K_REC || k === K_PLAN || k === K_SHOP || k === REC_KEY || k === CAT_KEY; })) renderSoon();
   });
+
+  /* ใช้ร่วมกับ cook-home.js (โหลดต่อจากไฟล์นี้) */
+  window.CookPlanUI = { esc: esc, rd: rd, upd: upd, upsert: upsert, recipeById: recipeById, openRecipe: openRecipe, filesAvailable: filesAvailable, shrink: shrink, upload: upload, deleteRemote: deleteRemote };
 
   S.mode = modeFromHash();
   render();
