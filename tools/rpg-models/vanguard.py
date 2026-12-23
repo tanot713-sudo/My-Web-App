@@ -760,7 +760,7 @@ def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
     S.material("skin", (tone, 0.56, 0.0), sss=0.18, grain=0.04, grain_scale=260, dirt=0.25, gloss=0.4)
-    S.material("face", (tone, 0.56, 0.0), tint=True, sss=0.18, grain=0.02, grain_scale=260, dirt=0.12, gloss=0.4)
+    S.material("face", (tone, B.mf(0.5, 0.56), 0.0), tint=True, sss=B.mf(0.08, 0.18), grain=0.02, grain_scale=260, dirt=0.12, gloss=0.4)
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=0.12)
     S.material("strand", ("#1f1b1a", 0.45, 0.0), gloss=0.5)
     S.material("brow", ("#21150f", 0.8, 0.0), grain=0.5, grain_scale=700, gloss=0.2)
