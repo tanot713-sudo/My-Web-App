@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v784';
+const CACHE = 'ome-v796';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -35,6 +35,9 @@ const PADDLE_CACHE = 'tanot-paddle-models';
 const CRAFT_CACHE = 'tanot-craft-v1';
 const CRAFT_DIR = '/vendor/craft/';
 const CRAFT_MANIFEST = './vendor/craft/manifest.json';
+/* เกม Himavanta: Phaser (vendor/phaser/) + สไปรต์ (assets/rpg/) หลาย MB — ไม่อยู่ใน PRECACHE และไม่ถูกล้างตอน bump CACHE
+   stale-while-revalidate (ภาพถูกเรนเดอร์ทับชื่อเดิมได้ใน G7) · โค้ด rpg-*.js อยู่แคชหลักตามปกติ */
+const RPG_CACHE = 'tanot-rpg-v1';
 const OBSOLETE_CACHE_PREFIXES = ['tanot-f5-models-'];
 const isObsoleteCache = (k) => k !== CACHE && (/^ome-v\d+$/.test(k) || OBSOLETE_CACHE_PREFIXES.some((p) => k.indexOf(p) === 0));
 const PRECACHE = [
@@ -54,6 +57,8 @@ const PRECACHE = [
   './classroom-law.html',
   './law-figure-calc.js',
   './law-calc.js',
+  './law-exam-calc.js',
+  './law-feedback-calc.js',
   './law-form.js',
   './law-pack-load.js',
   './law-content.js',
@@ -156,6 +161,8 @@ const PRECACHE = [
   './craft-frame.html',
   './craft-frame.js',
   './craft-touch.js',
+  './games.html', './games.js', './game-scene.js', './game-theme.css',
+  './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-migrate.js', './rpg-window.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
   './pdf-pro.html',
   './pdf-pro.js',
   './excel-pro.html',
@@ -529,6 +536,18 @@ self.addEventListener('fetch', (e) => {
 
   if (url.pathname.indexOf('/assets/backgrounds/') !== -1) {
     e.respondWith(caches.open(BG_CACHE).then((c) => c.match(req).then((hit) => {
+      const net = fetch(req).then((res) => {
+        if (res.ok && res.type === 'basic') c.put(req, res.clone());
+        return res;
+      });
+      if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
+      return net;
+    })));
+    return;
+  }
+
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1) {
+    e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());
         return res;

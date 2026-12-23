@@ -5,7 +5,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { menuPages, prepare, ROOT } = require('./helpers');
+const { NO_NAV, menuPages, prepare, ROOT } = require('./helpers');
 
 const PHONE = { width: 390, height: 844 }, PHONE_L = { width: 844, height: 390 }, PAD = { width: 820, height: 1180 }, PAD_L = { width: 1180, height: 820 };
 const KEY = 'tanot:nav:tabs';
@@ -78,12 +78,13 @@ test.describe('หน้าปัจจุบัน + เมนู', () => {
     await expect(page).toHaveURL(/invest-stock\.html#th$/);
     await ctx.close();
   });
-  test('ปุ่มเมนูเปิดลิ้นชักเดิม · aria-expanded · สลับอังกฤษสด', async ({ browser }) => {
+  test('ปุ่มเมนูเปิดแผ่นล่าง ไม่ใช่ลิ้นชัก · aria-expanded · สลับอังกฤษสด', async ({ browser }) => {
     const { ctx, page } = await touch(browser, PHONE);
     await page.goto('/index.html');
     const btn = page.locator('.ome-tabbar button');
     await btn.tap();
-    await expect(page.locator('.ome-drawer')).toHaveClass(/open/);
+    await expect(page.locator('.ome-sheet')).toHaveClass(/open/);
+    await expect(page.locator('.ome-drawer')).not.toHaveClass(/open/);
     await expect(btn).toHaveAttribute('aria-expanded', 'true');
     await page.keyboard.press('Escape');
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
@@ -91,6 +92,173 @@ test.describe('หน้าปัจจุบัน + เมนู', () => {
     await expect(page.locator('.ome-tabbar-item')).toHaveText(['Today', 'Law', 'Language', 'Stocks', 'Menu']);
     await expect(bar(page)).toHaveAttribute('aria-label', 'Bottom bar');
     await ctx.close();
+  });
+});
+
+test.describe('แผ่นเมนู', () => {
+  const sheet = (page) => page.locator('.ome-sheet'), menuBtn = (page) => page.locator('.ome-tabbar button');
+  const openIt = async (page) => { await menuBtn(page).tap(); await expect(sheet(page)).toHaveClass(/open/); await page.waitForTimeout(400); };
+  const shut = (page) => expect(sheet(page)).not.toHaveClass(/open/);
+
+  test('ทุกหน้าใน MENU ที่เปิดได้เข้าถึงได้จากแผ่น (หน้าลงทุนย่อยผ่าน invest.html, เกมผ่าน games.html) · ไม่มีรายการ soon · ชื่อบรรทัดเดียวไม่ถูกตัดที่ 360px ทั้งไทย/อังกฤษ', async ({ browser }) => {
+    const { ctx, page, errors } = await touch(browser, { width: 360, height: 740 });
+    await page.goto('/games.html');
+    const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
+    await page.goto('/invest.html');
+    sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
+    await openIt(page);
+    const r = await page.evaluate((viaInvest) => {
+      const w = /** @type {any} */ (window), want = [], got = new Set(viaInvest), cut = [];
+      (function walk(a) { a.forEach((n) => { if (n.href && n.status !== 'soon') want.push(n.href); if (n.children) walk(n.children); }); })(w.OME_MENU);
+      for (const l of ['en', 'th']) {
+        w.OME_LANG.set(l);
+        document.querySelectorAll('.ome-sheet-areas button').forEach((_, i) => {
+          /** @type {HTMLElement} */ (document.querySelectorAll('.ome-sheet-areas button')[i]).click();
+          document.querySelectorAll('.ome-sheet-grid a').forEach((a) => got.add(a.getAttribute('href').replace(/^.*\//, '')));
+          document.querySelectorAll('.ome-sheet .tx,.ome-sheet-areas button').forEach((e) => { if (e.scrollWidth > e.clientWidth) cut.push(l + ' ' + e.textContent); });
+        });
+      }
+      document.querySelectorAll('.ome-tabbar a').forEach((a) => got.add(a.getAttribute('href').replace(/^.*\//, '')));
+      return { miss: want.filter((h) => !got.has(h)), soon: [...got].filter((h) => /^soon/.test(h)), cut };
+    }, sub);
+    expect(r).toEqual({ miss: [], soon: [], cut: [] });
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+  test('เปิดตรงหมวดของหน้านี้ · ไฮไลต์หน้านี้ · URL ไม่มี .html · สลับหมวดความสูงแผ่นไม่เปลี่ยน', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE);
+    await page.route(/\/health$/, (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'health.html'), 'utf8') }));
+    for (const [url, area, key] of [['/index.html', 'work', null], ['/health', 'life', 'health'], ['/invest-news.html', 'life', 'invest'], ['/classroom-law.html', 'edu', 'classroom-law'], ['/typing.html', 'hobby', 'typing'], ['/data.html', 'settings', 'data'], ['/area.html?a=edu', 'edu', 'edu']]) {
+      await page.goto(url);
+      await openIt(page);
+      await expect(page.locator('.ome-sheet-areas [aria-pressed="true"]'), url).toHaveAttribute('data-area', area);
+      const cur = page.locator('.ome-sheet-grid [aria-current="page"]');
+      await expect(cur, url).toHaveCount(key ? 1 : 0);
+      if (key) await expect(cur, url).toHaveAttribute('data-key', key);
+    }
+    const h = (await sheet(page).boundingBox()).height;
+    await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+    expect((await sheet(page).boundingBox()).height).toBe(h);
+    await page.locator('.ome-sheet-grid [data-key="maintenance"]').tap();
+    await expect(page).toHaveURL(/maintenance\.html$/);
+    await ctx.close();
+  });
+  for (const [name, vp] of Object.entries({ 'iPhone ตั้ง': PHONE, 'iPhone นอน': PHONE_L, 'iPad ตั้ง': PAD, 'iPad นอน': PAD_L })) {
+    test(name + ': อยู่เหนือแถบล่าง ในจอ กว้าง ≤ 640 กลางจอ · เป้ากด ≥ 40px · รายการสุดท้ายเลื่อนถึง', async ({ browser }) => {
+      const { ctx, page } = await touch(browser, vp);
+      await page.goto('/cad.html'); // หมวดงาน = รายการมากสุด
+      await openIt(page);
+      const s = await sheet(page).boundingBox(), b = await bar(page).boundingBox();
+      expect(Math.abs(s.y + s.height - b.y)).toBeLessThanOrEqual(1);
+      expect(s.y).toBeGreaterThanOrEqual(0);
+      expect(s.width).toBe(Math.min(640, vp.width));
+      expect(Math.round(s.x + s.width / 2)).toBe(vp.width / 2);
+      const small = await page.locator('.ome-sheet a,.ome-sheet button').evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.width < 40 || r.height < 40); }).map((e) => e.outerHTML.slice(0, 80)));
+      expect(small).toEqual([]);
+      await page.locator('.ome-sheet-grid').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+      const last = await page.locator('.ome-sheet-grid a').last().boundingBox();
+      expect(last.y + last.height).toBeLessThanOrEqual(b.y);
+      await expect(page.locator('.ome-tabbar [aria-current="page"]')).toHaveCount(0);
+      await ctx.close();
+    });
+  }
+  test('ปิด: แตะนอกแผ่น / กดเมนูซ้ำ / Esc / ปัดลง — ปัดนิดเดียวไม่ปิด · หน้าหลังไม่เลื่อน', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE);
+    await page.goto('/budget.html');
+    await openIt(page);
+    await page.touchscreen.tap(195, 100); await shut(page);
+    await openIt(page); await menuBtn(page).tap(); await shut(page);
+    await openIt(page); await page.keyboard.press('Escape'); await shut(page);
+    await expect(menuBtn(page)).toHaveAttribute('aria-expanded', 'false');
+    const cdp = await ctx.newCDPSession(page);
+    const swipe = async (y, d) => {
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y }] });
+      for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: y + d * i / 6 }] }); await page.waitForTimeout(30); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await openIt(page);
+    const top = (await sheet(page).boundingBox()).y;
+    await swipe(top + 10, 20);
+    await expect(sheet(page)).toHaveClass(/open/);
+    await swipe(top + 200, -150); // กริดที่ไม่ยาวเกินแผ่น: ปัดขึ้นไม่ทำอะไร
+    await expect(sheet(page)).toHaveClass(/open/);
+    await page.waitForTimeout(400);
+    expect((await sheet(page).boundingBox()).y).toBe(top);
+    await swipe(top + 10, 200);
+    await shut(page);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await ctx.close();
+  });
+  test('โฟกัส: อยู่ในแผ่นเมื่อ Tab วน · ปิดแล้วกลับปุ่มเมนู · ค้นหาเปิด palette · สลับธีมในแผ่น', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE);
+    await page.goto('/index.html');
+    await menuBtn(page).focus();
+    await page.keyboard.press('Enter');
+    await expect(sheet(page)).toBeFocused();
+    const n = await page.locator('.ome-sheet a:visible,.ome-sheet button:visible').count();
+    for (let i = 0; i < n + 2; i++) {
+      await page.keyboard.press('Tab');
+      expect(await page.evaluate(() => !!document.activeElement.closest('.ome-sheet'))).toBe(true);
+    }
+    await page.keyboard.press('Escape');
+    await expect(menuBtn(page)).toBeFocused();
+    await openIt(page);
+    await page.locator('.ome-sheet .ome-theme-toggle').tap();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.locator('.ome-sheet-find').tap();
+    await shut(page);
+    await expect(page.locator('.ome-pal')).toBeVisible();
+    await ctx.close();
+  });
+  test('หน้า app: ปุ่มแชทอยู่ในแผ่นและเปิดแผงได้ · หน้าที่ซ่อนแชทไม่มี · เอา "วันนี้" ออกจากแถบ = มีปุ่มกลับหน้าแรกในแผ่น', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE, { init: ([k, v]) => localStorage.setItem(k, v), arg: [KEY, '["finance"]'] });
+    const chat = page.locator('.ome-sheet').getByRole('button', { name: 'ผู้ช่วย AI' });
+    await page.goto('/cad.html');
+    await expect(page.locator('.ome-ai-fab')).toBeAttached();
+    await openIt(page);
+    await expect(page.locator('.ome-sheet-head a[href$="index.html"]')).toBeVisible();
+    await chat.tap();
+    await expect(page.locator('.ome-ai-panel')).toBeVisible();
+    await page.goto('/word-pro.html');
+    await expect(page.locator('.ome-ai-fab')).toBeAttached();
+    await openIt(page);
+    await expect(chat).toBeHidden();
+    await ctx.close();
+  });
+  test('จอสัมผัสไม่มีปุ่ม ☰ บนแถบบน · คอมใช้ลิ้นชักซ้ายเดิม', async ({ page, browser }) => {
+    const t = await touch(browser, PAD);
+    await t.page.goto('/index.html');
+    await expect(bar(t.page)).toBeVisible();
+    await expect(t.page.locator('.ome-hamburger')).toBeHidden();
+    await t.ctx.close();
+    await prepare(page);
+    await page.goto('/index.html');
+    await page.locator('.ome-hamburger').click();
+    await expect(page.locator('.ome-drawer')).toHaveClass(/open/);
+    await expect(page.locator('.ome-sheet')).toHaveCount(0);
+  });
+});
+
+test.describe('กล่องสรุปจำนวนคี่บนจอแคบ', () => {
+  test('รวมเป็นกล่องเดียว เรียงแถว ตัวเลขไม่ตัดกลาง (ยอดหลักสิบล้าน จอ 360) · จอกว้างแถวเดียว', async ({ page }) => {
+    await prepare(page);
+    for (const [file, sel] of [['budget.html', '.kpi-grid'], ['tax.html', '#txKpi'], ['health.html', '#kpis']]) {
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.goto('/' + file);
+      const grid = page.locator(sel).first();
+      await expect(grid.locator('.kpi').nth(2)).toBeVisible();
+      const r = await grid.evaluate((g) => {
+        g.querySelectorAll('.kpi-value').forEach((v) => { v.textContent = '−฿12,345,678'; });
+        const k = [...g.querySelectorAll('.kpi')], box = g.getBoundingClientRect();
+        return { xs: new Set(k.map((e) => e.getBoundingClientRect().left)).size, bg: k.map((e) => getComputedStyle(e).backgroundColor),
+          bad: [...g.querySelectorAll('.kpi-value')].filter((v) => { const q = document.createRange(); q.selectNodeContents(v); const b = q.getBoundingClientRect(); return q.getClientRects().length > 1 || b.right > box.right || b.left < box.left; }).length };
+      });
+      expect(r.xs, file).toBe(1);
+      expect(new Set(r.bg), file).toEqual(new Set(['rgba(0, 0, 0, 0)']));
+      expect(r.bad, file).toBe(0);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      expect(await grid.locator('.kpi').evaluateAll((e) => new Set(e.map((x) => x.getBoundingClientRect().top)).size), file).toBe(1);
+    }
   });
 });
 
@@ -142,7 +310,6 @@ test.describe('เปลี่ยนปุ่ม', () => {
     await page.locator('button.ome-tabbar-set').tap();
     const sel = page.locator('.ome-tabbar-pick select');
     await expect(sel).toHaveCount(4);
-    await expect(page.locator('.ome-ai-fab')).toBeHidden(); // แผงยาวถึงมุมปุ่มแชทบนจอเตี้ย
     // ทุกหน้าที่เมนูลิงก์ไปเลือกได้
     const n = await page.evaluate(() => { let c = 0; (function w(a) { a.forEach((x) => { if (x.href && x.status !== 'soon') c++; if (x.children) w(x.children); }); })(/** @type {any} */ (window).OME_MENU); return c; });
     await expect(sel.first().locator('option')).toHaveCount(n);
@@ -268,7 +435,7 @@ test.describe('ซ่อน', () => {
 
 test.describe('หน้า app', () => {
   for (const file of ['word-pro.html', 'cad.html', 'slides.html', 'maintenance.html']) {
-    test(file + ': พื้นที่ทำงานไม่เล็กกว่าตอนไม่มีแถบ · ค้นหา/ธีม/ตั้งค่าอยู่ในลิ้นชัก', async ({ browser }) => {
+    test(file + ': พื้นที่ทำงานไม่เล็กกว่าตอนไม่มีแถบ · ค้นหา/ธีม/ตั้งค่าอยู่ในแผ่นเมนู', async ({ browser }) => {
       for (const vp of [PHONE, PHONE_L, PAD]) {
         const { ctx, page } = await touch(browser, vp);
         await page.goto('/' + file);
@@ -280,8 +447,8 @@ test.describe('หน้า app', () => {
         expect(on.h).toBeGreaterThanOrEqual((await size()).h);
         await page.evaluate(() => document.documentElement.classList.add('ome-tb'));
         await page.locator('.ome-tabbar button').tap();
-        await page.locator('.ome-drawer #omeGearBtn').tap();
-        await expect(page.locator('.ome-drawer')).not.toHaveClass(/open/);
+        await page.locator('.ome-sheet').getByRole('button', { name: 'ตั้งค่า', exact: true }).tap();
+        await expect(page.locator('.ome-sheet')).not.toHaveClass(/open/);
         await expect(page.locator('.ome-settings-panel')).toHaveClass(/open/);
         const p = await page.locator('.ome-settings-panel').boundingBox();
         expect(p.y + p.height).toBeLessThanOrEqual((await bar(page).boundingBox()).y);
@@ -292,7 +459,17 @@ test.describe('หน้า app', () => {
 });
 
 test.describe('ไม่ทับกัน — ทุกหน้าในเมนู', () => {
-  for (const p of menuPages()) {
+  for (const p of Object.keys(NO_NAV)) {
+    test(p + ' (เกมเต็มจอ): ไม่มีแถบ', async ({ browser }) => {
+      const { ctx, page } = await touch(browser, PHONE_L);
+      await page.goto('/' + p);
+      await expect(page.locator(NO_NAV[p].back)).toBeVisible();
+      await expect(bar(page)).toBeHidden();
+      expect(await page.evaluate(() => document.documentElement.classList.contains('ome-tb'))).toBe(false);
+      await ctx.close();
+    });
+  }
+  for (const p of menuPages().filter((x) => !NO_NAV[x])) {
     test(p, async ({ browser }) => {
       for (const vp of [PHONE, PHONE_L, PAD]) {
         const { ctx, page } = await touch(browser, vp);
@@ -319,8 +496,7 @@ test.describe('ไม่ทับกัน — ทุกหน้าในเม
             }
             out.bad.push((el.id || el.className || el.tagName) + ' ' + Math.round(r.top) + '-' + Math.round(r.bottom));
           });
-          const f = document.querySelector('.ome-ai-fab').getBoundingClientRect();
-          if (f.width && f.bottom > top - 8) out.bad.push('fab ' + f.bottom);
+          if (!document.querySelector('.ome-nav-right > .ome-ai-fab')) out.bad.push('ปุ่มแชทไม่อยู่บนแถบบน');
           if (innerWidth <= 700) out.fab = w.__tanotAudit.mobile({}).mobileFabOverlap;
           out.overflow = de.scrollWidth - innerWidth;
           return out;

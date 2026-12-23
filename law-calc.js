@@ -441,6 +441,35 @@
     return k && pack.byN[k] != null ? pack.s[pack.byN[k]] : null;
   }
 
+  /* ย่อหน้าไหนในบทเรียนเป็น "ตัวบท" (แถว 47) — ตัดสินจากข้อความที่ตรงกับชุดตัวบทเท่านั้น ไม่เดาจากคำว่า "มาตรา"
+     blocks = [{t: ข้อความ, h: เป็นหัวข้อ}] เรียงตามเนื้อหา · packs = ชุดของวิชา → ลำดับเดียวกัน: null | {code, n, len}
+       len = จำนวนตัวอักษรของ "มาตรา N" ต้นย่อหน้า (0 = วรรคต่อ) · หัวข้อ "มาตรา N" ไม่ถูกทำเครื่องหมาย แต่เปิดทางให้ย่อหน้าถัดไป
+     เทียบแบบไม่สนช่องว่าง/เลขไทย-อารบิก/เครื่องหมายคำพูด · ไม่ตรง = คำอธิบาย (null) */
+  var LAW_HEAD = new RegExp('^\\s*["“]?(มาตรา\\s*' + N_SRC + ')');
+  function lawNorm(s) { return arabic(s).replace(/[\s"“”\u200b]/g, ''); }
+  function lawQuotes(blocks, packs) {
+    var out = blocks.map(function () { return null; }), cur = null, wait = -1; // wait = ย่อหน้าที่มีแต่เลขมาตรา รอข้อความบรรทัดถัดไป
+    blocks.forEach(function (b, i) {
+      var m = LAW_HEAD.exec(arabic(b.t)), n = m ? canonN(m.slice(1)) : '', body = lawNorm(m ? b.t.slice(m[0].length) : b.t);
+      if (m) {
+        var secs = packs.map(function (p) { var s = findSection(p, n); return s && { code: p.code, n: n, t: lawNorm(s.t) }; }).filter(Boolean);
+        wait = -1;
+        if (b.h || !body) { cur = secs; if (!b.h) wait = i; return; }
+        cur = secs.filter(function (s) { return s.t === body || (body.length >= 15 && s.t.indexOf(body) >= 0); });
+        if (cur.length) out[i] = { code: cur[0].code, n: n, len: m[0].length };
+        return;
+      }
+      if (b.h || !cur || !cur.length) { cur = null; wait = -1; return; }
+      cur = cur.filter(function (s) { return s.t === body || (body.length >= 8 && s.t.indexOf(body) >= 0); });
+      if (cur.length) {
+        out[i] = { code: cur[0].code, n: cur[0].n, len: 0 };
+        if (wait >= 0) out[wait] = { code: cur[0].code, n: cur[0].n, len: LAW_HEAD.exec(arabic(blocks[wait].t))[0].length };
+      }
+      wait = -1;
+    });
+    return out;
+  }
+
   // ค้นในชุด: เลขมาตรา (ถ้าพิมพ์เป็นเลข) ขึ้นก่อน แล้วค้นคำในข้อความ/หัวหมวด
   // เลขไทย/อารบิกเทียบกันได้ ไม่สนช่องว่างซ้ำ/ตัวพิมพ์ละติน → [{n, b, exact?, at, len, pre, hit, post}] ≤ limit
   function foldSearch(s) { return arabic(String(s).normalize('NFC')).toLowerCase(); }
@@ -957,6 +986,49 @@
     return Math.max(0, frags.length - 1);
   }
 
+  /* ── คำตอบเขียนด้วยปากกา (สอบเขียน/ข้อสอบจับเวลา) ──
+     1 หน้ากระดาษ = 1 แถวใน IndexedDB tanot-law-ink/pages { id '<คีย์คำตอบ>|<หน้า>', v:1, at, s:[{ i: id เส้น, p: 'x y dx dy …' }] }
+     คีย์คำตอบ: 'd|<วิชา>|<โจทย์>|<ข้อ>' (ฝึกสอบเขียน) · 'm|<id ครั้ง>|<คีย์โจทย์>' (จับเวลา)
+     พิกัดเป็นจำนวนเต็มบนกระดาษกว้าง PAGE_W สูง PAGE_H (สัดส่วน A4) → ทุกจอเห็นเหมือนกัน · จุดถัดไปเก็บเป็นส่วนต่าง */
+  var PAGE_W = 2000, PAGE_H = 2828;
+  function packStroke(pts) {
+    var s = inkSimplify(pts, 3), out = [], x = 0, y = 0;
+    for (var i = 0; i + 1 < s.length; i += 2) {
+      var a = Math.round(Math.max(0, Math.min(PAGE_W, s[i]))), b = Math.round(Math.max(0, Math.min(PAGE_H, s[i + 1])));
+      if (i && a === x && b === y) continue;
+      out.push(a - x, b - y); x = a; y = b;
+    }
+    return out.join(' ');
+  }
+  function unpackStroke(p) {
+    var v = typeof p === 'string' && /^\d+ \d+( -?\d+ -?\d+)*$/.test(p) ? p.split(' ') : [], out = [], x = 0, y = 0;
+    for (var i = 0; i + 1 < v.length; i += 2) { x += +v[i]; y += +v[i + 1]; out.push(x, y); }
+    return out;
+  }
+  // เส้นของหน้าจาก storage (เส้นผิดรูป/id ซ้ำทิ้ง)
+  function pageStrokes(rec) {
+    var seen = {};
+    return (isObj(rec) && Array.isArray(rec.s) ? rec.s : []).filter(function (k) {
+      if (!isObj(k) || typeof k.i !== 'string' || !k.i || seen['$' + k.i] || !unpackStroke(k.p).length) return false;
+      return (seen['$' + k.i] = true);
+    });
+  }
+  // รวมการเขียน/ลบเข้ากับแถวสด: add = เส้นใหม่, del = {id: true}
+  function mergePage(rec, add, del) {
+    var have = {}, s = pageStrokes(rec).concat(add).filter(function (k) { if (del[k.i] || have['$' + k.i]) return false; return (have['$' + k.i] = true); });
+    return s;
+  }
+  function inkPageOf(id) { var k = id.lastIndexOf('|'); return { key: id.slice(0, k), n: parseInt(id.slice(k + 1), 10) || 0 }; }
+  // ยางลบโดนเส้นไหม: ระยะจากจุดถึงช่วงเส้น ≤ r
+  function strokeHit(pts, x, y, r) {
+    for (var i = 0; i < pts.length; i += 2) {
+      var j = i + 2 < pts.length ? i + 2 : i, dx = pts[j] - pts[i], dy = pts[j + 1] - pts[i + 1], l = dx * dx + dy * dy;
+      var t = l ? Math.max(0, Math.min(1, ((x - pts[i]) * dx + (y - pts[i + 1]) * dy) / l)) : 0;
+      if (Math.hypot(pts[i] + t * dx - x, pts[i + 1] + t * dy - y) <= r) return true;
+    }
+    return false;
+  }
+
   /* ── เสียงอ่านสองภาษา (หน้าเรียน): แบ่งข้อความเป็นช่วงตามภาษา → [{lang:'th'|'en', text}]
      อักษรไทย = th · อักษรละติน = en · ที่เหลือ (ช่องว่าง ตัวเลข วรรคตอน) เป็นกลาง ติดไปกับช่วงที่มาก่อน (ต้นข้อความ = ช่วงแรก)
      ตัดช่องว่างที่ขอบช่วง · ช่วงที่ไม่มีตัวอักษร/ตัวเลขทิ้ง (เช่น ")" เดี่ยว) */
@@ -973,14 +1045,15 @@
   }
 
   return {
-    speechRuns: speechRuns,
+    speechRuns: speechRuns, hash53: hash53,
+    PAGE_W: PAGE_W, PAGE_H: PAGE_H, packStroke: packStroke, unpackStroke: unpackStroke, pageStrokes: pageStrokes, mergePage: mergePage, inkPageOf: inkPageOf, strokeHit: strokeHit,
     inkId: inkId, cleanInk: cleanInk, cleanInks: cleanInks, inkSimplify: inkSimplify, inkFlow: inkFlow, inkPos: inkPos, inkFrag: inkFrag,
     fixId: fixId, cleanFix: cleanFix, cleanFixes: cleanFixes, fixesFor: fixesFor, applyFixes: applyFixes, countFix: countFix, MAX_FIX: MAX_FIX,
     markId: markId, cleanMark: cleanMark, cleanMarks: cleanMarks, anchorOf: anchorOf, locate: locate, nudge: nudge,
     hlCardId: hlCardId, hlCard: hlCard, marksMd: marksMd, cleanPos: cleanPos, MAX_QUOTE: MAX_QUOTE,
     cleanContentIndex: cleanContentIndex, cleanCourse: cleanCourse, cleanScope: cleanScope, secOrd: secOrd, inSecRange: inSecRange, scopeImportant: scopeImportant, scopeMatch: scopeMatch, cleanOutline: cleanOutline, cleanLesson: cleanLesson,
     secLabel: secLabel, starCards: starCards, cardFace: cardFace,
-    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, searchPack: searchPack,
+    packFile: packFile, isGzip: isGzip, preparePack: preparePack, findSection: findSection, lawQuotes: lawQuotes, searchPack: searchPack,
     MAX_SECTION_TEXT: MAX_SECTION_TEXT,
     CODES: CODES, SUBJECT_IDS: SUBJECT_IDS, EXAMS: EXAMS, MAX_DEKA_TEXT: MAX_DEKA_TEXT,
     normalizeCode: normalizeCode, parseSectionRef: parseSectionRef, extractSections: extractSections, refKey: refKey,

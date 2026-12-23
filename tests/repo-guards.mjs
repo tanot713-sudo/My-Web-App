@@ -296,6 +296,8 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   const worse = tg.compareStatic(cur, tg.loadBaseline());
   const stale = tg.staleAllowList(cur);
   if (stale.length) fail('theme-static-allow', 'allowlist ใน theme-guards.mjs มีชื่อที่หน้าไม่ได้ใช้แล้ว (ลบออก): ' + stale.map((x) => x.page + ' ' + x.name).join(', '));
+  const stray = tg.strayGameTheme();
+  if (stray.length) fail('game-theme', 'game-theme.css ใช้ได้เฉพาะ ' + tg.GAME_PAGES.join(', ') + ' — เอาออกจาก ' + stray.join(', '));
   if (worse.length) {
     fail('theme-static', 'แย่ลงจาก tests/theme-baseline.json (ใช้ var(--ome-*)/คอมโพเนนต์กลางแทน — ดู skill tanot-design): ' +
       worse.map((w) => `${w.page} ${w.metric} ${w.base}→${w.now}${w.detail ? ' (' + w.detail + ')' : ''}`).join('; '));
@@ -317,6 +319,7 @@ else ok('credits', `${used.size} ไลบรารีมีใน credits.html 
   const ALLOW = [
     [/\.sl-stage\b/, 'โหมดนำเสนอเต็มจอ: ภาพสไลด์ 16:9 กลางจอ ไม่มีปุ่ม/ข้อความชิดขอบ'],
     [/html\[data-bg\]::(before|after)/, 'ภาพ/scrim พื้นหลังตกแต่ง ไม่มีเนื้อหา'],
+    [/^\s*\.launch\s*$/, 'games.html: ภาพปกขยายเต็มจอ 0.56 วิ ตอนกดเข้าเกม ไม่มีปุ่ม/ข้อความ (pointer-events:none) ตำแหน่งมาจาก transform'],
     [/#presentationOverlay|\.lg-modal-ov|\.dashboard-project-detail|\.dashboard-project-backdrop/, 'โอเวอร์เลย์เต็มจอ (inset:0) เนื้อหาอยู่ในกล่องกลางที่มี padding/ขอบของมันเอง'],
   ];
   const sources = tracked.filter((f) => /^[^/]+\.(html|css|js)$/.test(f) && !/\.(compiled|min)\.js$/.test(f) && f !== 'sw.js');

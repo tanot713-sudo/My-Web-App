@@ -10,6 +10,7 @@
 
   var BASE = location.pathname.replace(/[^/]*$/, '');
   var HERE = location.pathname.split('/').pop() || 'index.html';
+  if (!/\.[a-z]+$/i.test(HERE)) HERE += '.html'; // Cloudflare Pages ตัด .html ออกจาก URL (x.html → /x)
   var HERE_FULL = HERE + location.search; // เทียบกับ href ที่มี query string (เช่น run.html?tool=est-cost)
   var HERE_HASH = HERE + location.hash;    // เทียบกับ href ที่มี hash (เช่น legal.html#plaint)
   var HERE_FULL_HASH = HERE + location.search + location.hash;
@@ -33,7 +34,7 @@
 
   /* ── แถบเมนูล่างใช้กับเครื่องที่นิ้วเป็นตัวชี้หลัก (iPhone/iPad) ไม่ใช่คอมที่ใช้เมาส์ (รวมโน้ตบุ๊กจอสัมผัส) — ตั้งคลาสก่อนหน้าวาดเสร็จ กันหน้ากระตุก ── */
   var touchMq = window.matchMedia ? window.matchMedia('(hover: none) and (pointer: coarse)') : null;
-  function touchFirst() { return !!(touchMq && touchMq.matches); }
+  function touchFirst() { return !!(touchMq && touchMq.matches) && !document.body.hasAttribute('data-no-tabbar'); } // เกมเต็มจอ (rpg.html) ไม่มีแถบ — จะทับปุ่มในเกม
   if (!isEmbedded() && touchFirst()) document.documentElement.classList.add('ome-tb');
 
   /* ── วิดเจ็ตแชท AI ลอย (ปุ่ม 💬 มุมขวาล่างทุกหน้า) — เดิมเป็นหน้าแยก ai-chat.html ย้ายมาเป็นวิดเจ็ต
@@ -75,26 +76,28 @@
   if (I18N) I18N.add('shell', {
     th: {
       mainNav: 'เมนูหลัก Tanot', openMenu: 'เปิดเมนู', closeMenu: 'ปิดเมนู', menu: 'เมนู Tanot', expand: 'ขยาย {label}',
-      search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', settings: 'ตั้งค่า',
+      search: 'ค้นหา (Ctrl+K)', themeToggle: 'สลับโหมดสว่าง/มืด', mode: 'โหมดสี', 'mode.light': 'สว่าง', 'mode.dark': 'มืด', 'mode.auto': 'ตามเครื่อง', size: 'ขนาดตัวอักษร', 'size.small': 'เล็ก', 'size.normal': 'ปกติ', 'size.large': 'ใหญ่', settings: 'ตั้งค่า',
       accent: 'เลือกธีมเว็บ', style: 'ประเภทธีม', lang: 'ภาษา', font: 'ตัวอักษร', bg: 'ความเข้มภาพพื้นหลัง', bgimg: 'ภาพพื้นหลังหน้านี้…',
-      'bg.off': 'ปิด', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง (ปกติ)', 'bg.strong': 'ชัด',
+      'bg.off': 'ปิด (ปกติ)', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง', 'bg.strong': 'ชัด',
       tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
+      find: 'ค้นหา', areas: 'หมวด', overview: 'ภาพรวม', chat: 'ผู้ช่วย AI',
       clearData: 'ล้างข้อมูล', help: 'Help', credits: 'เครดิต & ลิขสิทธิ์',
       'accent.teal': 'เขียวน้ำทะเล (ปกติ)', 'accent.blue': 'น้ำเงิน', 'accent.violet': 'ม่วง', 'accent.orange': 'ส้ม', 'accent.graphite': 'เทาเข้ม', 'accent.olive': 'เขียวมะกอก', 'accent.plum': 'ม่วงมังคุด',
       'style.flat': 'เรียบ (ปกติ)', 'style.soft': 'นุ่ม', 'style.outline': 'เส้นขอบ',
-      'font.prompt': 'Prompt (ปกติ)', 'font.ibmplex': 'IBM Plex Sans Thai', 'font.anuphan': 'Hanken Grotesk + อนุพันธ์', 'font.looped': 'IBM Plex + ไทยมีหัว',
+      'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (ปกติ)', 'font.anuphan': 'Hanken Grotesk + อนุพันธ์', 'font.looped': 'IBM Plex + ไทยมีหัว',
       ok: 'ตกลง', cancel: 'ยกเลิก', del: 'ลบ', confirmDelete: 'ลบ{what}?', confirmDeleteGeneric: 'ลบรายการนี้?', soon: 'เร็วๆ นี้'
     },
     en: {
       mainNav: 'Tanot main menu', openMenu: 'Open menu', closeMenu: 'Close menu', menu: 'Tanot menu', expand: 'Expand {label}',
-      search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', settings: 'Settings',
+      search: 'Search (Ctrl+K)', themeToggle: 'Toggle light/dark mode', mode: 'Appearance', 'mode.light': 'Light', 'mode.dark': 'Dark', 'mode.auto': 'Match device', size: 'Text size', 'size.small': 'Small', 'size.normal': 'Normal', 'size.large': 'Large', settings: 'Settings',
       accent: 'Accent colour', style: 'Surface style', lang: 'Language', font: 'Font', bg: 'Background image intensity', bgimg: 'This page background image…',
-      'bg.off': 'Off', 'bg.soft': 'Light', 'bg.mid': 'Medium (default)', 'bg.strong': 'Vivid',
+      'bg.off': 'Off (default)', 'bg.soft': 'Light', 'bg.mid': 'Medium', 'bg.strong': 'Vivid',
       tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
+      find: 'Search', areas: 'Sections', overview: 'Overview', chat: 'AI assistant',
       clearData: 'Clear data', help: 'Help', credits: 'Credits & licenses',
       'accent.teal': 'Teal (default)', 'accent.blue': 'Blue', 'accent.violet': 'Violet', 'accent.orange': 'Orange', 'accent.graphite': 'Graphite', 'accent.olive': 'Olive', 'accent.plum': 'Mangosteen',
       'style.flat': 'Flat (default)', 'style.soft': 'Soft', 'style.outline': 'Outline',
-      'font.prompt': 'Prompt (default)', 'font.ibmplex': 'IBM Plex Sans Thai', 'font.anuphan': 'Hanken Grotesk + Anuphan', 'font.looped': 'IBM Plex + Thai Looped',
+      'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (default)', 'font.anuphan': 'Hanken Grotesk + Anuphan', 'font.looped': 'IBM Plex + Thai Looped',
       ok: 'OK', cancel: 'Cancel', del: 'Delete', confirmDelete: 'Delete {what}?', confirmDeleteGeneric: 'Delete this item?', soon: 'Coming soon'
     }
   });
@@ -128,14 +131,14 @@
     { id: 'plum',     swatch: '#8E2C5E' }
   ];
   var STYLES = [{ id: 'flat' }, { id: 'soft' }, { id: 'outline' }];
-  var FONTS = [{ id: 'prompt' }, { id: 'ibmplex' }, { id: 'anuphan' }, { id: 'looped' }];
+  var FONTS = [{ id: 'ibmplex' }, { id: 'prompt' }, { id: 'anuphan' }, { id: 'looped' }];
   function themeGet(kind) { return OT ? OT.get(kind) : (kind === 'theme' ? 'light' : ''); }
   function themeSet(kind, v) { if (OT) OT.set(kind, v); }
   function syncThemeBtn() {
-    var btn = document.getElementById('omeThemeBtn');
-    if (btn) btn.innerHTML = icon(themeGet('theme') === 'dark' ? 'sun' : 'moon');
+    [].forEach.call(document.querySelectorAll('.ome-theme-toggle'), function (btn) { btn.innerHTML = icon(themeGet('theme') === 'dark' ? 'sun' : 'moon'); });
   }
   if (OT) OT.onChange(syncThemeBtn);
+  function flipTheme() { themeSet('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); }
 
   /* ── ภาษา UI: จุดกลางเดียวให้ทุกเครื่องมือที่รองรับ 2 ภาษาอ่าน/เขียนร่วมกัน ──────────
      เดิมแต่ละเครื่องมือ (cad/word/excel/doc-check ใช้ 'tanot:doclang' ร่วมกันอยู่แล้ว ส่วน
@@ -247,7 +250,10 @@
         { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'coding.html', keywords: 'โค้ด code programming' },
         { key: 'image-gen', label: 'สร้างภาพ', labelEn: 'Image generator', icon: 'image', href: 'image-gen.html', keywords: 'ภาพ รูป ai image generate พื้นหลัง ไอคอน' },
         { key: 'typing', label: 'สอนพิมพ์', labelEn: 'Typing', icon: 'keyboard', href: 'typing.html', keywords: 'พิมพ์ดีด typing' },
-        { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: soonHref('เกมที่เล่น'), status: 'soon', keywords: 'เกม game' },
+        { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: 'games.html', keywords: 'เกม game rpg himavanta', children: [
+            { key: 'games-himavanta', label: 'Himavanta', labelEn: 'Himavanta', icon: 'gamepad-2', href: 'rpg.html', keywords: 'เกม rpg himavanta สวมบทบาท' }
+          ]
+        },
         { key: '3d-sim', label: 'จำลอง 3D', labelEn: '3D simulation', icon: 'box', children: [
             { key: '3d-objects', label: 'จำลองสิ่งของ', labelEn: 'Object simulator', icon: 'box', href: 'sim-objects.html', keywords: '3d จำลอง สิ่งของ three' },
             { key: '3d-people',  label: 'จำลองคน', labelEn: 'People simulator', icon: 'user', href: soonHref('จำลองคน 3D'), status: 'soon', keywords: '3d คน' }
@@ -384,13 +390,11 @@
     right.appendChild(searchBtn);
     var themeBtn = document.createElement('button');
     themeBtn.id = 'omeThemeBtn';
-    themeBtn.className = 'ome-theme-btn';
+    themeBtn.className = 'ome-theme-btn ome-theme-toggle';
     themeBtn.type = 'button';
     i18nAttr(themeBtn, 'aria-label', 'themeToggle');
     themeBtn.innerHTML = icon(themeGet('theme') === 'dark' ? 'sun' : 'moon');
-    themeBtn.addEventListener('click', function () {
-      themeSet('theme', document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
-    });
+    themeBtn.addEventListener('click', flipTheme);
     right.appendChild(themeBtn);
 
     var gearBtn = document.createElement('button');
@@ -478,6 +482,34 @@
     styleRow.addEventListener('click', function () { styleWrap.classList.toggle('open'); });
     settingsPanel.appendChild(styleWrap);
 
+    /* แถวตัวเลือกข้อความล้วนของ OmeTheme (โหมด / ขนาดตัวอักษร) */
+    function pickRow(kind, ids) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'ome-settings-row';
+      row.appendChild(i18nText(document.createElement('span'), kind));
+      var wrap = document.createElement('div');
+      wrap.className = 'ome-theme-swatches';
+      ids.forEach(function (id) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ome-theme-swatch';
+        b.setAttribute('data-' + kind + '-id', id);
+        b.appendChild(i18nText(document.createElement('span'), kind + '.' + id));
+        b.addEventListener('click', function () { themeSet(kind, id); });
+        wrap.appendChild(b);
+      });
+      function mark() {
+        [].forEach.call(wrap.children, function (b) { var on = b.getAttribute('data-' + kind + '-id') === themeGet(kind); b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      }
+      mark();
+      if (OT) OT.onChange(mark);
+      row.addEventListener('click', function () { wrap.classList.toggle('open'); });
+      settingsPanel.appendChild(row);
+      settingsPanel.appendChild(wrap);
+    }
+    pickRow('mode', ['light', 'dark', 'auto']);
+
     /* แถว "ภาษา" — จุดกลางเดียวสลับภาษาของทุกเครื่องมือที่รองรับ 2 ภาษา (กลไกเดียวกับ
        แถบเลือกธีมเว็บด้านบน) กดแล้วกางตัวเลือก ไทย/English เลือกแล้วอัปเดตทันทีถ้าเครื่องมือ
        ในหน้าปัจจุบันมี window.omeApplyLang (ไม่มีก็แค่บันทึกค่าไว้ ให้หน้าเครื่องมือถัดไปอ่านเจอ) */
@@ -557,8 +589,9 @@
       fontWrap.classList.toggle('open');
     });
     settingsPanel.appendChild(fontWrap);
+    pickRow('size', ['small', 'normal', 'large']);
 
-    /* แถว "ความเข้มภาพพื้นหลัง" — 4 ระดับ ปิด/อ่อน/กลาง(ค่าเริ่มต้น)/ชัด เก็บที่ OmeTheme ('ome:bg') แบบเดียวกับค่าธีมอื่น
+    /* แถว "ความเข้มภาพพื้นหลัง" — 4 ระดับ ปิด(ค่าเริ่มต้น)/อ่อน/กลาง/ชัด เก็บที่ OmeTheme ('ome:bg') แบบเดียวกับค่าธีมอื่น
        (theme-boot.js ตั้ง html[data-bg-level] ให้ theme.css คุม scrim/ฟิลเตอร์ของภาพ) */
     var bgRow = document.createElement('button');
     bgRow.type = 'button';
@@ -627,7 +660,6 @@
     function closeSettings() { settingsPanel.classList.remove('open'); gearBtn.setAttribute('aria-expanded', 'false'); }
     gearBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      closeDrawer(); // หน้า app บนจอสัมผัส ปุ่มนี้อยู่ในหัวลิ้นชัก
       gearBtn.setAttribute('aria-expanded', settingsPanel.classList.toggle('open') ? 'true' : 'false');
     });
     document.addEventListener('click', function (e) {
@@ -678,9 +710,8 @@
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
-    var drawerCb = null;
-    function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); if (drawerCb) drawerCb(true); }
-    function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); if (drawerCb) drawerCb(false); }
+    function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); }
+    function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); }
 
     hamburger.addEventListener('click', openDrawer);
     closeBtn.addEventListener('click', closeDrawer);
@@ -691,14 +722,14 @@
     });
 
     buildTabbar({
-      nav: nav, right: right, drawerHead: head, openDrawer: openDrawer, onDrawer: function (fn) { drawerCb = fn; },
+      closeDrawer: closeDrawer, openSettings: function () { gearBtn.click(); },
       settingsPanel: settingsPanel, settingsEnd: settingsEnd
     });
   }
 
-  /* ── แถบเมนูล่าง (จอสัมผัส iPhone/iPad) — 4 ปุ่มลัดที่ผู้ใช้เลือกได้ + ปุ่มเมนู (เปิดลิ้นชักเดิม) ──
+  /* ── แถบเมนูล่าง (จอสัมผัส iPhone/iPad) — 4 ปุ่มลัดที่ผู้ใช้เลือกได้ + ปุ่มเมนู (แผ่นเลื่อนขึ้นจากล่าง buildSheet) ──
      แสดงเมื่อเครื่องใช้นิ้วเป็นหลัก (html.ome-tb) · ความสูง/ที่เว้น/การซ่อนตามสถานะ (แป้นพิมพ์ อ่านเต็มจอ แอปเต็มจอ พิมพ์) อยู่ใน theme.css
-     ส่วน "แถบเมนูล่าง" ผ่าน --ome-tb-h / --ome-tb-space · หน้า data-layout="app": แถบล่างแทนแถบบน (ปุ่มค้นหา/ธีม/ตั้งค่าย้ายไปหัวลิ้นชัก) พื้นที่ทำงานจึงเท่าเดิม
+     ส่วน "แถบเมนูล่าง" ผ่าน --ome-tb-h / --ome-tb-space · หน้า data-layout="app": แถบล่างแทนแถบบน (ค้นหา/ธีม/ตั้งค่า/แชทอยู่หัวแผ่นเมนู) พื้นที่ทำงานจึงเท่าเดิม
      ค่าที่เลือก: tanot:nav:tabs = [key ของ MENU × 4] ซิงก์ข้ามเครื่อง (ยังไม่เคยเปลี่ยน = ไม่มีคีย์) */
   var TAB_KEY = 'tanot:nav:tabs';
   var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
@@ -712,6 +743,7 @@
     business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
     'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
     cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
+    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'],
     settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
@@ -745,10 +777,164 @@
     var s = TAB_SHORT[k];
     return s ? s[getUILangGlobal() === 'en' ? 1 : 0] : L(TAB_NODES[k].node);
   }
-  /* ปุ่มไหนคือหน้านี้: ชื่อไฟล์ตรง (Cloudflare Pages ตัด .html ออกจาก URL) + query ตรงถ้า href มี — ไม่สน hash (แท็บในหน้า) */
+  /* ปุ่มไหนคือหน้านี้: ชื่อไฟล์ตรง + query ตรงถ้า href มี — ไม่สน hash (แท็บในหน้า) */
   function tabIsHere(href) {
-    var p = href.split('#')[0].split('?'), here = /\.[a-z]+$/i.test(HERE) ? HERE : HERE + '.html';
-    return p[0] === here && (!p[1] || location.search.replace(/^\?/, '').split('&').indexOf(p[1]) !== -1);
+    var p = href.split('#')[0].split('?');
+    return p[0] === HERE && (!p[1] || location.search.replace(/^\?/, '').split('&').indexOf(p[1]) !== -1);
+  }
+
+  /* ── แผ่นเมนู (จอสัมผัส) — เลื่อนขึ้นเหนือแถบล่าง · รายการทั้งหมดมาจาก MENU: หมวด = ด้านที่มี children, ไอคอน = หน้าแรกที่มี href ในแต่ละกิ่ง
+     (หน้าย่อยการลงทุนเข้าทาง "การลงทุน" ซึ่งมีแถบไปครบทุกหน้า) เรียงตาม MENU ตำแหน่งจึงคงที่ · สร้างตอนเปิดครั้งแรก
+     ปิด: แตะนอกแผ่น / ปัดลง / กดเมนูซ้ำ / Esc */
+  var AREA_SHORT = { edu: ['เรียน', 'Study'], settings: ['ข้อมูล', 'Data'] };
+  function areaLabel(n) { var s = AREA_SHORT[n.key]; return s ? s[getUILangGlobal() === 'en' ? 1 : 0] : tabLabel(n.key); }
+  function areaPages(area) {
+    var out = [];
+    (function walk(nodes) {
+      nodes.forEach(function (n) {
+        if (n.href) { if (n.status !== 'soon') out.push(n); } else if (n.children) walk(n.children);
+      });
+    })(area.children);
+    return out;
+  }
+  function buildSheet(ui) {
+    var root = document.documentElement, areas = MENU.filter(function (n) { return n.children && n.children.length; });
+    var cur = areas.filter(function (n) { return activePath.indexOf(n) !== -1; })[0] || areas[0];
+    var sheet = null, backdrop, segs, grid, chatBtn, homeLink, lastFocus = null;
+
+    function btn(cls, ic, key, fn) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = cls;
+      i18nAttr(b, 'aria-label', key);
+      b.innerHTML = icon(ic, 20);
+      b.addEventListener('click', fn);
+      return b;
+    }
+    function item(n, label, ic, here) {
+      var a = document.createElement('a');
+      a.className = 'ome-sheet-item';
+      a.href = BASE + n.href;
+      a.setAttribute('data-key', n.key);
+      if (here) a.setAttribute('aria-current', 'page');
+      a.innerHTML = '<span class="ic">' + icon(ic, 24) + '</span><span class="tx"></span>';
+      a.lastChild.textContent = label;
+      return a;
+    }
+    function redraw() {
+      if (!sheet) return;
+      segs.innerHTML = '';
+      areas.forEach(function (n) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('data-area', n.key);
+        b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
+        b.textContent = areaLabel(n);
+        b.addEventListener('click', function () {
+          cur = n; redraw();
+          grid.scrollTop = 0;
+          segs.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+        });
+        segs.appendChild(b);
+      });
+      grid.innerHTML = '';
+      areaPages(cur).forEach(function (n) { grid.appendChild(item(n, tabLabel(n.key), TAB_NODES[n.key].icon, activePath.indexOf(n) !== -1)); });
+      grid.appendChild(item(cur, t('overview'), 'layout-grid', nodeMatches(cur)));
+      homeLink.hidden = tabKeys().indexOf('home') !== -1; // เอา "วันนี้" ออกจากแถบแล้ว ต้องยังมีทางกลับ
+    }
+    function build() {
+      backdrop = document.createElement('div');
+      backdrop.className = 'ome-sheet-backdrop';
+      sheet = document.createElement('div');
+      sheet.className = 'ome-sheet';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.tabIndex = -1;
+      i18nAttr(sheet, 'aria-label', 'menu');
+      var grab = document.createElement('div');
+      grab.className = 'ome-sheet-grab';
+      grab.setAttribute('aria-hidden', 'true');
+      var head = document.createElement('div');
+      head.className = 'ome-sheet-head';
+      var find = document.createElement('button');
+      find.type = 'button';
+      find.className = 'ome-sheet-find';
+      find.setAttribute('aria-haspopup', 'dialog');
+      find.innerHTML = icon('search', 18);
+      find.appendChild(i18nText(document.createElement('span'), 'find'));
+      find.addEventListener('click', function () { close(); openPalette(); });
+      homeLink = document.createElement('a');
+      homeLink.className = 'ome-theme-btn';
+      homeLink.href = BASE + 'index.html';
+      homeLink.setAttribute('aria-label', L(TAB_NODES.home.node));
+      homeLink.innerHTML = icon('house', 20);
+      chatBtn = btn('ome-theme-btn', 'message-circle', 'chat', function () { close(); document.querySelector('.ome-ai-fab').click(); });
+      var themeBtn = btn('ome-theme-btn ome-theme-toggle', 'moon', 'themeToggle', flipTheme);
+      var gear = btn('ome-theme-btn', 'settings', 'settings', function (e) { e.stopPropagation(); close(); ui.openSettings(); });
+      [find, homeLink, chatBtn, themeBtn, gear].forEach(function (el) { head.appendChild(el); });
+      segs = document.createElement('div');
+      segs.className = 'ome-sheet-areas';
+      segs.setAttribute('role', 'group');
+      i18nAttr(segs, 'aria-label', 'areas');
+      grid = document.createElement('div');
+      grid.className = 'ome-sheet-grid';
+      [grab, head, segs, grid].forEach(function (el) { sheet.appendChild(el); });
+      document.body.appendChild(backdrop);
+      document.body.appendChild(sheet);
+      syncThemeBtn();
+      redraw();
+
+      backdrop.addEventListener('click', close);
+      backdrop.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+      grid.addEventListener('click', function (e) { if (e.target.closest('a')) close(); });
+      sheet.addEventListener('keydown', function (e) {
+        if (e.key !== 'Tab') return;
+        var f = [].filter.call(sheet.querySelectorAll('a[href],button'), function (el) { return el.getClientRects().length; });
+        var first = f[0], last = f[f.length - 1], at = document.activeElement;
+        if (e.shiftKey ? at === first || at === sheet : at === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+      });
+      /* ปัดลง: เริ่มที่หัวแผ่น หรือในกริดที่เลื่อนอยู่บนสุดแล้ว · การเลื่อนอื่นในแผ่นต้องไม่ลากหน้าหลังตาม (iOS) */
+      var y0 = null, dy = 0, t0 = 0;
+      sheet.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; t0 = Date.now(); }, { passive: true });
+      sheet.addEventListener('touchmove', function (e) {
+        if (y0 === null) return;
+        var d = e.touches[0].clientY - y0, scrolls = grid.contains(e.target) && grid.scrollHeight > grid.clientHeight;
+        if (!dy && scrolls && (d < 0 || grid.scrollTop > 0)) { y0 = null; return; } // กริดเลื่อนเอง
+        if (e.cancelable) e.preventDefault();
+        dy = Math.max(0, d);
+        sheet.style.transition = 'none';
+        sheet.style.transform = 'translateY(' + dy + 'px)';
+      }, { passive: false });
+      function drop() {
+        var shut = dy > 90 || (dy > 24 && dy / Math.max(1, Date.now() - t0) > 0.5);
+        sheet.style.transition = sheet.style.transform = '';
+        y0 = null; dy = 0;
+        if (shut) close();
+      }
+      sheet.addEventListener('touchend', drop);
+      sheet.addEventListener('touchcancel', function () { dy = 0; drop(); });
+    }
+    function isOpen() { return !!sheet && sheet.classList.contains('open'); }
+    function open() {
+      if (!sheet) build();
+      var fab = document.querySelector('.ome-ai-fab'), aiPanel = document.querySelector('.ome-ai-panel.open');
+      if (aiPanel) aiPanel.classList.remove('open');
+      chatBtn.hidden = document.body.getAttribute('data-layout') !== 'app' || !fab || getComputedStyle(fab).display === 'none'; // หน้าอื่นมีบนแถบบนแล้ว
+      ui.bar.classList.remove('off');
+      lastFocus = document.activeElement;
+      void sheet.offsetWidth; // ให้เลื่อนขึ้นจริงในครั้งแรกที่สร้าง
+      sheet.classList.add('open'); backdrop.classList.add('open'); root.classList.add('ome-sheet-on');
+      ui.menuBtn.setAttribute('aria-expanded', 'true');
+      sheet.focus({ preventScroll: true });
+    }
+    function close() {
+      if (!isOpen()) return;
+      sheet.classList.remove('open'); backdrop.classList.remove('open'); root.classList.remove('ome-sheet-on');
+      ui.menuBtn.setAttribute('aria-expanded', 'false');
+      if (sheet.contains(document.activeElement)) (lastFocus && lastFocus !== document.body && lastFocus.isConnected ? lastFocus : ui.menuBtn).focus({ preventScroll: true });
+    }
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    return { toggle: function () { if (isOpen()) close(); else open(); }, close: close, redraw: redraw };
   }
 
   function buildTabbar(ui) {
@@ -768,8 +954,8 @@
     var menuTx = i18nText(document.createElement('span'), 'tabMenu');
     menuTx.className = 'tx';
     menuBtn.appendChild(menuTx);
-    menuBtn.addEventListener('click', ui.openDrawer);
-    ui.onDrawer(function (open) { menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+    var sheet = buildSheet({ bar: bar, menuBtn: menuBtn, openSettings: ui.openSettings });
+    menuBtn.addEventListener('click', sheet.toggle);
 
     function draw() {
       row.innerHTML = '';
@@ -784,6 +970,7 @@
         row.appendChild(a);
       });
       row.appendChild(menuBtn);
+      sheet.redraw();
       onRedraw.forEach(function (f) { f(); });
     }
 
@@ -843,11 +1030,10 @@
     if (window.OME_LANG && window.OME_LANG.onChange) window.OME_LANG.onChange(draw);
     if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function (keys) { if (keys.indexOf(TAB_KEY) !== -1) draw(); });
 
-    /* หน้า app: แถบบนถูกแทนด้วยแถบล่าง → ปุ่มค้นหา/ธีม/ตั้งค่าอยู่หัวลิ้นชัก · เครื่องที่สลับเป็นเมาส์กลางคัน = กลับที่เดิม */
+    /* เครื่องที่สลับนิ้ว ↔ เมาส์กลางคัน (iPad ต่อเมาส์): เมนูของอีกแบบต้องไม่ค้าง */
     function place() {
       root.classList.toggle('ome-tb', touchFirst());
-      if (root.classList.contains('ome-tb') && document.body.getAttribute('data-layout') === 'app') ui.drawerHead.insertBefore(ui.right, ui.drawerHead.lastChild);
-      else ui.nav.appendChild(ui.right);
+      sheet.close(); ui.closeDrawer();
     }
     place();
     if (touchMq && touchMq.addEventListener) touchMq.addEventListener('change', place);
@@ -855,7 +1041,9 @@
     /* แป้นพิมพ์บนจอ: iOS ไม่ย่อ layout viewport — ดูจากส่วนที่มองเห็น (คูณ scale ไม่ให้การถ่างนิ้วซูมนับเป็นแป้นพิมพ์) */
     var vv = window.visualViewport;
     if (vv) vv.addEventListener('resize', function () {
-      root.classList.toggle('ome-kb', window.innerHeight - vv.height * vv.scale > 120);
+      var kb = window.innerHeight - vv.height * vv.scale > 120;
+      root.classList.toggle('ome-kb', kb);
+      if (kb) sheet.close();
     });
 
     /* เลื่อนหน้าลง = หลบ · เลื่อนขึ้น / ใกล้บนสุด / สุดหน้า = โผล่ — เฉพาะการเลื่อนของตัวหน้า (กล่องที่เลื่อนในตัวมีที่เว้นตายตัว หลบแล้วเหลือแถบว่าง)
@@ -1086,7 +1274,7 @@
   function recordOpen() {
     if (isEmbedded()) return;
     try {
-      var page = /\.[a-z]+$/i.test(HERE) ? HERE : HERE + '.html'; // Cloudflare Pages ตัด .html ออกจาก URL (x.html → /x)
+      var page = HERE;
       var known = false;
       (function walk(nodes) {
         nodes.forEach(function (n) {

@@ -1,7 +1,7 @@
 // Phase 3 Web Push: /api/push/* ตัวจริง + คีย์ VAPID ที่สร้างตอนเริ่ม · /__pushsink/<id> = บริการ push ตัวหลอก (เก็บคำขอที่เข้ารหัสแล้วไว้ที่ /__pushlog,
 //   /__pushsink?status=<code>&id=<id> ตั้งรหัสตอบกลับ) · /__tick?now= /__daily?now= รัน functions/_lib/scheduler.js · /__push = ดูตาราง push_subs/reminders · /__vapid?off=1 จำลองยังไม่ตั้งคีย์
 // เซิร์ฟเวอร์ทดสอบ Phase 1/4: เสิร์ฟไฟล์ static จาก root + รัน functions/api/sync.js และ functions/api/ai/*, asr.js ตัวจริง บน SQLite ของ Node (แทน D1)
-// Phase 4: env.AI เป็นตัวหลอก (ไม่เรียก Workers AI จริง) — /__ai?mode=ok|quota|down คุมพฤติกรรม, /__ai?limit=N ตั้งเพดาน Neurons/วัน, /__ailog ดูคำขอที่โมเดลได้รับ
+// Phase 4: env.AI เป็นตัวหลอก (ไม่เรียก Workers AI จริง) — /__ai?mode=ok|quota|down คุมพฤติกรรม, /__ai?limit=N ตั้งเพดาน Neurons/วัน, /__ai?text=… กำหนดคำตอบที่ไม่สตรีม (ว่าง = เลิก), /__ailog ดูคำขอที่โมเดลได้รับ
 // ใช้ schema จริงจาก migrations/*.sql — รัน: node sync-server.mjs [port]   (POST /__reset ล้างฐานข้อมูล, /__offline=1|0 จำลองเซิร์ฟเวอร์ล่ม)
 // SYNC_DATA_DIR=<โฟลเดอร์นอก repo> = เก็บ D1 (d1.sqlite) + R2 (r2/<key>) ลงดิสก์ ไม่หายตอนปิดเซิร์ฟเวอร์ — ใช้ลองเนื้อหากฎหมายในเครื่อง (แถว 9h/9z) · /__reset ถูกปิด
 import http from 'node:http';
@@ -49,7 +49,7 @@ function resetDb() {
 resetDb();
 
 // Workers AI ตัวหลอก: gemma (main) ตอบรูปแบบ { response } / สตรีม data:{"response"}, qwen (fast) ตอบรูปแบบ chat-completions + <think> เพื่อทดสอบตัวแปลงทั้ง 2 แบบ
-let aiMode = 'ok', aiLimit, aiLog = [];
+let aiMode = 'ok', aiLimit, aiLog = [], aiText = '';
 const PNG_1X1 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const sse = (obj) => 'data: ' + JSON.stringify(obj) + '\n\n';
 const AI = {
@@ -87,6 +87,7 @@ const AI = {
         start(c) { for (let i = 0; i < bytes.length; i += 17) c.enqueue(bytes.slice(i, i + 17)); c.close(); },
       });
     }
+    if (aiText) return { response: aiText, usage: { prompt_tokens: 20, completion_tokens: 9 } };
     return qwen
       ? { choices: [{ message: { content: '<think>x</think>สรุปเร็ว' } }], usage: { prompt_tokens: 20, completion_tokens: 9 } }
       : { response: 'สรุปหลัก', usage: { prompt_tokens: 20, completion_tokens: 9 } };
@@ -223,6 +224,7 @@ http.createServer(async (req, res) => {
   if (url.pathname === '/__offline') { offline = url.searchParams.get('v') === '1'; res.end('ok'); return; }
   if (url.pathname === '/__ai') {
     if (url.searchParams.has('mode')) aiMode = url.searchParams.get('mode');
+    if (url.searchParams.has('text')) aiText = url.searchParams.get('text');
     if (url.searchParams.has('limit')) aiLimit = url.searchParams.get('limit') || undefined;
     res.end('ok'); return;
   }

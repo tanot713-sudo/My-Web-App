@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เกม | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* สีทั้งหมดมาจาก --game-* ใน game-theme.css */
+.game .page{max-width:none;padding:0}
+/* ── เวทีเกมเด่น ── */
+body.game>main{overflow-x:clip} /* การ์ดที่กำลังเข้าฉาก/แสงรอบการ์ดยื่นเกินจอ 1–2px ชั่วขณะ */
+.gs{position:relative;height:clamp(440px,calc(76svh - var(--ome-nav-h)),660px);overflow:hidden;isolation:isolate}
+.gs-view{position:absolute;inset:0;transform-origin:62% 62%}
+.gs-heroes{position:absolute;left:62%;bottom:2%;height:80%;width:auto;aspect-ratio:1200/1000;max-width:none;--d:20;
+  transform:translate3d(calc(-50% + var(--mx,0) * -20px),calc(var(--my,0) * -8px),0)}
+.gs::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(0deg,var(--game-night),var(--game-clear) 26%),linear-gradient(90deg,var(--game-shade),var(--game-clear) 56%)}
+.gs-info{position:absolute;z-index:1;left:max(24px,calc((100% - 1160px) / 2));bottom:clamp(36px,9%,72px);width:min(460px,42%);display:grid;gap:18px;justify-items:start}
+.gs-info h2{margin:0;width:100%}
+.gs-meta{margin:0;font-size:var(--ome-fs-lg);font-weight:600;color:var(--game-ink)}
+.gs-meta:empty{display:none}
+@media (min-width:641px){.gs-view .g-scene{left:24%;-webkit-mask-image:linear-gradient(90deg,transparent,black 34%);mask-image:linear-gradient(90deg,transparent,black 34%)}}
+/* ── ชั้นเกม ── */
+.shelf{max-width:1160px;margin:0 auto;padding:var(--ome-sp-4) 24px var(--ome-sp-7)}
+.shelf-head{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-bottom:22px}
+.shelf-head h1{margin:0;font-size:28px;line-height:1.3}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+.games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;grid-auto-flow:dense}
+.games > li{min-width:0;aspect-ratio:1/1.2}
+.games > li.big{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.gt{position:relative;display:flex;flex-direction:column;height:100%;color:var(--game-ink);text-decoration:none;perspective:900px;
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;outline:none}
+.gt-tilt{position:relative;flex:1;display:flex;flex-direction:column;transform-style:preserve-3d;transition:transform .35s var(--game-ease);
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.gt-glow{position:absolute;inset:-14px;opacity:0;transition:opacity .3s;background:radial-gradient(closest-side,var(--g),transparent);pointer-events:none}
+.g-frame{position:absolute;inset:0;background:var(--g-lo);overflow:hidden}
+.gt-bg{position:absolute;inset:0 0 auto;width:100%;height:calc(100% - var(--bar));object-fit:cover;transition:transform .5s var(--game-ease)}
+.gt-shine{position:absolute;inset:0;opacity:0;transition:opacity .25s;
+  background:radial-gradient(circle at var(--sx,50%) var(--sy,30%),color-mix(in srgb,var(--game-white) 34%,transparent),transparent 46%)}
+.gt-fg{position:absolute;left:0;right:0;bottom:var(--bar);width:100%;height:calc(100% - var(--bar));object-fit:contain;object-position:50% 100%;pointer-events:none;
+  transform:translateZ(1px);transition:transform .45s var(--game-ease);transform-origin:50% 100%}
+.gt-name{position:absolute;inset:auto 0 0;height:var(--bar);display:flex;flex-direction:column;justify-content:center;padding:0 16px;gap:1px;background:var(--g-lo);z-index:1}
+.gt-name b{font-size:var(--ome-fs-md);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt-name span{font-size:14px;line-height:1.4;color:var(--g-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.games{--bar:62px}
+.games > li.big{--bar:78px}
+.big .gt-name b{font-size:var(--ome-fs-xl)}
+a.gt:is(.near,:focus-visible) .gt-glow{opacity:.55}
+a.gt:is(.near,:focus-visible) .gt-shine{opacity:1}
+a.gt:is(.near,:focus-visible) .gt-bg{transform:scale(1.07)}
+a.gt:is(.near,:focus-visible) .gt-fg{transform:translate3d(0,-4%,36px) scale(1.07)}
+a.gt:active .gt-tilt{transform:scale(.96)}
+a.gt:focus-visible .g-frame{outline:4px solid var(--game-jade);outline-offset:-5px}
+.gt.soon :is(.gt-bg,.gt-fg){filter:saturate(.35) brightness(.55)}
+.gt.soon .gt-name{background:var(--game-plate)}
+.gt.soon .gt-name span{color:var(--game-dim)}
+.games > li[hidden]{display:none!important}
+/* ภาพเกมขยายพาเข้าเกม */
+.launch{position:fixed;z-index:9000;left:0;top:0;transform-origin:0 0;overflow:hidden;background:var(--game-night);will-change:transform;pointer-events:none}
+.launch img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.launch img + img{object-fit:contain;object-position:50% 100%}
+.veil{position:fixed;inset:0;z-index:9001;background:var(--game-night);opacity:0;pointer-events:none}
+
+@media (max-width:640px){
+  .gs{height:clamp(420px,calc(74svh - var(--ome-nav-h)),620px)}
+  .gs-view{transform-origin:50% 55%}
+  .gs-heroes{left:50%;bottom:27%;height:auto;width:min(92%,420px)}
+  .gs::after{background:linear-gradient(0deg,var(--game-night) 14%,var(--game-clear) 52%)}
+  .gs-info{left:16px;right:16px;bottom:20px;width:auto;gap:14px;justify-items:center;text-align:center}
+  .gs-info > a{width:100%}
+  .shelf{padding:20px 16px 40px}
+  .shelf-head{margin-bottom:16px}
+  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;--bar:58px}
+  .gt-name{padding:0 12px}
+  .games > li.big{aspect-ratio:1/1}
+  .cats{gap:8px}
+  .cats .chip{padding:0 11px}
+}
+@media (min-width:641px) and (max-width:900px) and (min-height:481px){.gs-info{width:32%}}
+@media (max-height:480px) and (min-width:641px){.gs{height:max(300px,calc(100svh - var(--ome-nav-h) - 20px))}.gs-info{gap:12px;bottom:28px;width:40%}}
+@media (prefers-reduced-motion:reduce){
+  .gt-tilt,.gt-bg,.gt-fg,.gt-glow,.gt-shine{transition:none}
+  .gt-tilt,a.gt .gt-fg,a.gt .gt-bg{transform:none!important}
+}
+</style>
+</head>
+<body class="game" data-layout="hub">
+<main class="page">
+  <section class="gs" id="stage" aria-labelledby="stage-name">
+    <div class="gs-view" id="stage-view">
+      <div class="g-scene" id="scene">
+        <img class="far" src="assets/rpg/title/far.webp" alt="" width="1920" height="1080">
+        <img class="mid" src="assets/rpg/title/mid.webp" alt="" width="1920" height="1080" fetchpriority="high">
+        <img class="near l" src="assets/rpg/title/near.webp" alt="" width="1920" height="1080">
+        <img class="near r" src="assets/rpg/title/near.webp" alt="" width="1920" height="1080">
+      </div>
+      <img class="gs-heroes" src="assets/rpg/title/heroes.webp" alt="" width="1200" height="1000">
+    </div>
+    <div class="gs-info">
+      <h2 id="stage-name"><img class="g-logo" src="assets/rpg/title/logo.svg" alt="Himavanta" width="760" height="140"></h2>
+      <p class="gs-meta" id="stage-meta"></p>
+      <a class="btn primary lg" id="stage-play" href="rpg.html"></a>
+    </div>
+  </section>
+  <section class="shelf" aria-labelledby="shelf-name">
+    <div class="shelf-head">
+      <h1 id="shelf-name" data-i18n="games.title">เกม</h1>
+      <div class="cats" id="cats" role="group" data-i18n-attr="aria-label:games.cats"></div>
+    </div>
+    <ul class="games" id="games"></ul>
+  </section>
+</main>
+<script src="game-scene.js"></script>
+<script src="games.js"></script>
+</body>
+</html>

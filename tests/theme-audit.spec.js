@@ -22,7 +22,7 @@
 //   ต่อหน้า (รอบ 9) dialogs — 390×800: กดปุ่มที่ปลอดภัยทีละปุ่ม ทุกกล่อง <dialog class="dialog"> ที่เปิดต้องไม่ล้นจอ/เลื่อนได้/ปุ่มท้ายไม่ตกขอบ และปิดได้เมื่อแตะนอกกล่อง
 //   ต่อหน้า (ome:lang = en): thaiInEn — ข้อความไทยที่มองเห็นใน UI (ยกเว้น [data-i18n-skip])
 //   + bg-level: ทุกกลุ่มภาพ (หน้าตัวแทนกลุ่มละ 1) × 390/1100 × สว่าง/มืด × ระดับภาพพื้นหลัง "อ่อน" และ "ชัด" — ตัวอักษรบนภาพต้องไม่เกิน baseline
-//     ("กลาง" = ค่าเริ่มต้น อยู่ในชุด theme ด้านบนแล้ว) · ตั้ง THEME_AUDIT_BG=soft|mid|strong เพื่อรันชุดเต็มทั้งเว็บที่ระดับนั้น
+//     ("ปิด" = ค่าเริ่มต้น อยู่ในชุด theme ด้านบนแล้ว) · ตั้ง THEME_AUDIT_BG=soft|mid|strong เพื่อรันชุดเต็มทั้งเว็บที่ระดับนั้น
 //   + สลับภาษาสดจากแผงตั้งค่า (หน้าที่มี window.omeApplyLang): ข้อความเปลี่ยนโดยไม่โหลดหน้าใหม่
 // ratchet: เทียบ tests/theme-baseline.json ช่อง "runtime" — ล้มเฉพาะตัวเลขที่ "เพิ่มขึ้น" (คีย์ใหม่ = baseline 0)
 // รายงาน: tests/theme-report/report.json + report.html + summary.md (ไม่ commit — CI อัปโหลดเป็น artifact)
@@ -33,7 +33,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { prepare, selectPages, themePages } = require('./helpers');
+const { NO_NAV, prepare, selectPages, themePages } = require('./helpers');
 
 const PAGES = selectPages(themePages()); // PR = เฉพาะหน้าที่กระทบ (affected-pages.js)
 // ความกว้างมือถือที่ตรวจทุกหน้า: 360 (Android เล็ก) · 390 (iPhone) — รอบ 9 ทุกหน้าตรวจครบทั้งสองขนาด (เดิมเลือกเฉพาะหน้าที่แก้ในรอบนั้น)
@@ -47,9 +47,9 @@ const AXE_JS = require.resolve('axe-core/axe.min.js');
 const PARTS = path.join(__dirname, 'theme-report', 'parts');
 const BASELINE = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'theme-baseline.json'), 'utf8')); } catch (e) { return {}; } })();
 const UPDATING = !!process.env.THEME_AUDIT_UPDATE;
-// ระดับภาพพื้นหลังของชุดเต็ม (ไม่ตั้ง = ค่าเริ่มต้นของเว็บ "กลาง") — ผลลงรายงานต่อท้ายคีย์ด้วย @ระดับ แต่ตรวจกับ baseline เดียวกัน
+// ระดับภาพพื้นหลังของชุดเต็ม (ไม่ตั้ง = ค่าเริ่มต้นของเว็บ "ปิด") — ผลลงรายงานต่อท้ายคีย์ด้วย @ระดับ แต่ตรวจกับ baseline เดียวกัน
 const BG = process.env.THEME_AUDIT_BG || '';
-const BG_SUFFIX = BG && BG !== 'mid' ? '@' + BG : '';
+const BG_SUFFIX = BG && BG !== 'off' ? '@' + BG : '';
 
 test.describe.configure({ timeout: 120000 });
 
@@ -75,9 +75,11 @@ async function open(page, p, { theme, width, height, lang, bg }) {
   await page.setViewportSize({ width, height: height || 800 });
   await page.clock.setFixedTime(new Date('2026-09-30T10:30:00+07:00'));
   await page.goto('/' + p, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav', { timeout: 30000 });
+  await page.waitForSelector('nav.ome-nav', { timeout: 30000, state: NO_NAV[p] ? 'attached' : 'visible' });
   await page.evaluate(() => document.fonts && document.fonts.ready);
   await page.waitForTimeout(400);
+  // แอนิเมชันเข้าฉากแบบเล่นครั้งเดียว (หน้าเกม) ต้องจบก่อนวัด ไม่งั้นวัดสีตอนยังจางอยู่
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getTiming().iterations !== Infinity && a.playState === 'running').map((a) => Promise.race([a.finished.catch(() => 0), new Promise((r) => setTimeout(r, 3000))]))));
   await page.addScriptTag({ path: AUDIT_JS });
   return errors;
 }
@@ -116,7 +118,7 @@ for (const p of PAGES) {
         if (width < 700) Object.assign(samples, await page.evaluate((o) => window.__tanotAudit.mobile(o), { shell: WITH_SHELL(p) }));
         const metrics = {};
         for (const k of Object.keys(samples)) if (k !== 'targetSize' || width < 700) metrics[k] = samples[k].length;
-        writePart(key + BG_SUFFIX, p, { width, theme, bg: BG || 'mid' }, metrics, samples);
+        writePart(key + BG_SUFFIX, p, { width, theme, bg: BG || 'off' }, metrics, samples);
         ratchet(key, metrics, samples);
       });
     }
@@ -223,6 +225,7 @@ for (const p of PAGES) {
     const overflow = await page.evaluate(() => window.__tanotAudit.mobileOverflow({ shell: false }));
     // แถบหัว + ลิ้นชักเมนู + แผงตั้งค่า: อยู่ในจอ เลื่อนถึงรายการสุดท้ายได้
     const shell = [];
+    if (!NO_NAV[p]) { // หน้าไตเติลเกมไม่มีแถบ/ลิ้นชัก/แผงตั้งค่าให้ตรวจ
     const nav = await page.evaluate(() => { const n = document.querySelector('nav.ome-nav'); const r = n && n.getBoundingClientRect(); return r ? { top: r.top, bottom: r.bottom, right: r.right, vw: innerWidth, vh: innerHeight } : null; });
     if (!nav || nav.top < -1 || nav.bottom > 120 || nav.right > nav.vw + 1) shell.push({ sel: 'nav.ome-nav', kind: 'แถบหัวไม่อยู่ในจอ', nav });
     await page.click('.ome-hamburger');
@@ -250,6 +253,7 @@ for (const p of PAGES) {
       return out;
     })));
     await page.keyboard.press('Escape');
+    }
     const r = await dialogRound(page, startPath, 10000);
     const samples = { landscape: overflow.concat(shell, r.fit, r.close) };
     const metrics = { landscape: samples.landscape.length };
@@ -303,7 +307,7 @@ test('dialog: แตะนอกกล่องปิด (กลาง)', async 
   expect(await page.evaluate(() => document.querySelectorAll('dialog[open]').length)).toBe(0);
 });
 
-/* ระดับภาพพื้นหลัง "อ่อน"/"ชัด" ทุกกลุ่มภาพ — ตัวอักษรบนภาพวัดจากพิกเซลจริง ต้องไม่เกิน baseline ของหน้าเดียวกัน (ไม่มี baseline = 0) */
+/* ระดับภาพพื้นหลัง "อ่อน"/"กลาง"/"ชัด" ทุกกลุ่มภาพ — ตัวอักษรบนภาพวัดจากพิกเซลจริง ต้องไม่เกิน baseline ของหน้าเดียวกัน (ไม่มี baseline = 0) */
 const BG_PAGES = (() => {
   const boot = fs.readFileSync(path.join(__dirname, '..', 'theme-boot.js'), 'utf8');
   const block = (boot.match(/var BG_GROUPS = \{([\s\S]*?)\n  \};/) || [])[1] || '';
@@ -313,7 +317,7 @@ const BG_PAGES = (() => {
   return out.filter((p) => PAGES.includes(p));
 })();
 for (const p of BG_PAGES) {
-  for (const level of ['soft', 'strong']) {
+  for (const level of ['soft', 'mid', 'strong']) {
     for (const width of [390, 1100]) {
       for (const theme of ['light', 'dark']) {
         test(`bg-level: ${p}|${width}|${theme}|${level}`, async ({ page }) => {
@@ -338,6 +342,13 @@ for (const p of PAGES) {
     const supported = await page.evaluate(() => typeof window.omeApplyLang === 'function' || !!window.InvestCore); // InvestCore ฟัง OME_LANG.onChange เอง (ไม่มี omeApplyLang แล้ว)
     await page.waitForLoadState('networkidle').catch(() => {});
     const before = await page.evaluate(() => { window.__noReload = 1; return window.__tanotAudit.thaiInEn({ excludeShell: true }).length; });
+    if (NO_NAV[p]) { // ไม่มีแผงตั้งค่า — ใช้ปุ่มสลับภาษาของหน้าเอง
+      await page.click(NO_NAV[p].lang);
+      await expect.poll(() => page.evaluate(() => [document.documentElement.lang, window.__noReload, window.__tanotAudit.thaiInEn({ excludeShell: true }).length])).toEqual(['en', 1, 0]);
+      await page.click(NO_NAV[p].lang);
+      await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('th');
+      return;
+    }
     await page.click('#omeGearBtn');
     await page.locator('.ome-settings-panel .ome-settings-row').filter({ hasText: 'ภาษา' }).click();
     await page.click('.ome-settings-panel [data-lang-id="en"]');

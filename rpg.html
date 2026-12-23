@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Himavanta | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* หน้าไตเติล (เล่นต่อ/เลือกอาชีพ/เซฟ) เต็มจอ ไม่มีแถบเว็บ — สีจาก --game-* ใน game-theme.css */
+body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+.game .page{position:relative;isolation:isolate;overflow:hidden;padding-bottom:0!important} /* ปุ่มแชทลอยถูกซ่อนในหน้านี้ ไม่ต้องเว้นที่ */
+.rpg-playing .page{display:none}
+.g-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--game-shade),var(--game-clear) 48%)}
+.rpg-start{position:relative;z-index:1;flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;width:100%;max-width:1180px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 18px) calc(env(safe-area-inset-left,0px) + 20px)}
+.rt-top{display:flex;justify-content:space-between;gap:12px;flex-shrink:0}
+.game .rt-top :is(a,button){background:color-mix(in srgb,var(--game-plate) 86%,transparent)}
+.rt-logo{margin:0 auto;width:min(620px,100%);flex-shrink:0}
+.rpg-start .callout{width:min(620px,100%);margin:0 auto;flex-shrink:0}
+.rt-body{flex:1 0 auto;display:flex}
+/* มีเซฟ: เมนู · ตัวละครของเรา · แผ่นข้อมูล */
+.rt-home{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:24px;align-items:end;width:100%;margin-top:auto}
+.rt-menu{display:grid;gap:10px}
+.rt-menu button{justify-content:flex-start;width:100%;padding-inline:17px}
+.game .rt-menu button.lg{padding-inline:17px}
+.rt-body .card{margin:0}
+.rpg-tools{display:grid;gap:8px;padding-left:18px}
+.rt-me{display:grid;justify-items:center;align-self:end}
+/* ตัวละคร: ชีทแถวเดียว 24 เฟรม (0-11 ยืน · 12-23 โจมตี) */
+.hero-sprite{display:block;aspect-ratio:1;background-repeat:no-repeat;background-size:2400% 100%;background-position:0 0}
+@media (prefers-reduced-motion:no-preference){
+  .hero-sprite{animation:h-idle 1.5s steps(12) infinite}
+  .hero-sprite.hit{animation:h-atk .75s steps(12) 1,h-idle 1.5s steps(12) .75s infinite}
+}
+@keyframes h-idle{from{background-position:0 0}to{background-position:52.1739% 0}}
+@keyframes h-atk{from{background-position:52.1739% 0}to{background-position:104.3478% 0}}
+.rt-me .hero-sprite{width:min(460px,100%,56svh)}
+.rt-ring{display:block;height:26px;width:62%;margin-top:-34px;border-radius:50%;background:radial-gradient(closest-side,var(--game-jade),transparent);opacity:.6}
+.rt-ring + *,.rt-me .hero-sprite{position:relative;z-index:1}
+.rt-home .card h2{font-size:21px;overflow-wrap:anywhere}
+.rt-home .card{background:color-mix(in srgb,var(--game-plate) 92%,transparent)}
+/* สร้างตัวละคร: 4 อาชีพยืนเรียงกัน */
+.rt-new{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;margin-top:auto;justify-items:center}
+.rt-new h2,.rt-pick b{position:relative;z-index:1;padding:5px 14px;font-size:var(--ome-fs-md);line-height:1.5;background:var(--game-plate);clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,8px 100%,0 50%)}
+.rt-new h2{z-index:0;margin:0 0 4svh;padding:5px 22px;font-size:var(--ome-fs-lg)}
+.rt-roster{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(960px,100%);min-width:0;border:0;margin:0;padding:0}
+.game .rt-pick{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:end;height:auto;padding:0 0 8px;border:0;background:none;box-shadow:none;color:var(--game-ink);font:inherit;cursor:pointer;min-width:0;
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.rt-pick .hero-sprite{width:min(150%,40svh);filter:brightness(.84) saturate(.85);transform-origin:50% 92%;transition:filter .25s,transform .35s var(--game-ease)}
+.rt-pick .rt-ring{opacity:0;transition:opacity .25s;margin-top:-26px}
+.rt-pick:is([aria-pressed="true"],:focus-visible) .hero-sprite{filter:none}
+.rt-pick[aria-pressed="true"] .hero-sprite{transform:scale(1.12)}
+.rt-pick[aria-pressed="true"] .rt-ring{opacity:.75}
+.rt-pick[aria-pressed="true"] b{background:var(--game-gold);color:var(--game-on-gold)}
+.rt-pick:focus-visible{outline:none}
+.rt-pick:focus-visible b{outline:3px solid var(--game-jade);outline-offset:-4px}
+.rt-pick[aria-pressed="true"]:focus-visible b{outline-color:var(--game-on-gold)}
+@media (hover:hover) and (pointer:fine){.rt-pick:hover .hero-sprite{filter:none}}
+.game .rpg-form{display:flex;align-items:end;gap:10px;width:min(760px,100%);padding:14px 18px}
+.rpg-form .field{flex:1;min-width:0;margin:0}
+.rpg-form .input{height:48px}
+.rpg-form button{min-height:48px;padding:0 22px}
+@media (max-width:640px){
+  .rpg-start{padding-inline:calc(env(safe-area-inset-left,0px) + 16px) calc(env(safe-area-inset-right,0px) + 16px)}
+  .rt-home{grid-template-columns:minmax(0,1fr);gap:12px}
+  .rt-me{order:-1}
+  .rt-me .hero-sprite{width:min(82vw,30svh);margin-top:-16px}
+  .rt-home .card{order:0;padding:12px 16px}
+  .rt-home .kv{gap:3px 12px}
+  .rt-menu{order:1;grid-template-columns:1fr 1fr}
+  .rt-menu button{justify-content:center;padding:0 10px}
+  .rt-menu > .primary,.rpg-tools{grid-column:1/-1}
+  .rpg-tools{padding:0}
+  .rt-roster{--w:min(58vw,40svh);width:calc(100% + 16px);margin-inline:-8px;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .rt-pick .hero-sprite{width:var(--w)}
+  .rt-pick b{padding:5px 4px;font-size:12px}
+  .game .rpg-form{flex-wrap:wrap;padding:14px 16px}
+  .rpg-form .field{flex:1 0 100%}
+  .rpg-form button{flex:1}
+}
+@media (max-width:400px){.rt-pick:last-of-type b{justify-self:end}} /* Shadowblade: ฟอนต์กว้างก็ยื่นเข้าในจอ ไม่ล้นขอบขวา */
+@media (max-height:700px) and (min-width:641px){.rt-new h2{display:none}}
+/* แท็บเล็ตแนวตั้ง: ตัวละครอยู่เหนือเมนูกับการ์ดเซฟ */
+@media (min-width:641px) and (max-width:900px) and (min-height:481px){
+  .rt-home{grid-template-columns:260px minmax(0,1fr)}
+  .rt-me{order:-1;grid-column:1/-1}
+}
+/* iPhone แนวนอน: โลโก้อยู่แถวบนระหว่างปุ่ม ที่เหลือให้ตัวละคร */
+@media (max-height:480px) and (min-width:641px){
+  .rpg-start{gap:6px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+  .rt-logo{width:min(300px,38%);margin-top:-48px;pointer-events:none}
+  .rt-home{grid-template-columns:220px minmax(0,1fr) 270px;gap:14px}
+  .rt-me .hero-sprite{width:min(100%,62svh)}
+  .rt-home .card{padding:12px 16px}
+  .rt-home .card-head{margin-bottom:4px}
+  .rt-home .kv{gap:2px 10px}
+  .rt-menu{gap:8px}
+  .game .rt-menu > .primary{min-height:46px}
+  .rt-new{gap:6px}
+  .rt-new h2{display:none}
+  .rt-pick .hero-sprite{width:min(120%,48svh)}
+  .game .rpg-form{padding:8px 14px;align-items:center}
+  .rpg-form .field{display:flex;flex-direction:row;align-items:center;gap:10px}
+  .rpg-form .input{height:44px}
+  .rpg-form .field label{margin:0;white-space:nowrap}
+}
+/* เข้าฉาก: โลโก้ตกลงมา ตัวละครเดินขึ้นเวที เมนูตามหลัง (ครั้งแรกที่เปิดหน้าเท่านั้น) */
+@media (prefers-reduced-motion:no-preference){
+  .rt-in .rt-logo{animation:rt-logo .8s var(--game-ease) .15s backwards}
+  .rt-in :is(.rt-pick,.rt-me,.rt-menu > *,.rt-home > .card,.rpg-form){animation:rt-up .6s var(--game-ease) calc(.35s + var(--i,0) * 90ms) backwards}
+}
+@keyframes rt-logo{from{opacity:0;transform:translateY(-26px) scale(1.12)}}
+@keyframes rt-up{from{opacity:0;transform:translateY(34px)}}
+/* โหมดเต็มจอระหว่างเล่น — ซ่อนแถบ/ลิ้นชัก/ปุ่มลอยของ shell (กล่องโต้ตอบและ palette ยังใช้ได้) */
+#rpg-stage{position:fixed;inset:0;z-index:40;background:var(--ome-surface-0)}
+#game-container{position:absolute;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right,0px);overflow:hidden}
+#game-container canvas{display:block;outline:none}
+#rpg-exit{position:absolute;z-index:60;left:calc(env(safe-area-inset-left,0px) + var(--ome-sp-2));top:calc(env(safe-area-inset-top,0px) + var(--ome-sp-2))}
+#rpg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#rpg-loading[hidden]{display:none}
+body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-backdrop,.ome-footer,.ome-ai-fab){display:none!important}
+</style>
+</head>
+<body class="game" data-layout="app" data-no-tabbar>
+<main class="page">
+  <div class="g-scene" id="rpg-scene" aria-hidden="true">
+    <img class="far" src="assets/rpg/title/far.webp" alt="" width="1920" height="1080">
+    <img class="mid" src="assets/rpg/title/mid.webp" alt="" width="1920" height="1080" fetchpriority="high">
+    <img class="near l" src="assets/rpg/title/near.webp" alt="" width="1920" height="1080">
+    <img class="near r" src="assets/rpg/title/near.webp" alt="" width="1920" height="1080">
+  </div>
+  <div class="rpg-start" id="rpg-start"></div>
+</main>
+<div id="rpg-stage" hidden>
+  <div id="game-container"></div>
+  <div id="rpg-loading" hidden><span class="spinner" role="status" aria-label="Himavanta"></span></div>
+  <button type="button" class="btn sm" id="rpg-exit"></button>
+</div>
+<script src="rpg-content.js"></script>
+<script src="rpg-text.js"></script>
+<script src="rpg-migrate.js"></script>
+<script src="rpg-save.js"></script>
+<script src="rpg-input.js"></script>
+<script src="game-scene.js"></script>
+<script src="rpg-touch.js"></script>
+<script src="rpg-start.js"></script>
+</body>
+</html>

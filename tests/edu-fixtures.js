@@ -314,7 +314,10 @@ function law(h) {
     'tanot:barprep:career': { neti: 'yes', exp: 3, master: 'th', lawyer: 'no' },
     'tanot:law:stars': { 'lawyer:52': { at: t0 - DAY }, 'lawyer:83': { at: t0 - DAY } },
     'tanot:law:ui': { pack: 'lawyer' }, // ชุดแรกใน index.json คือ ppk — ให้แท็บตัวบทเปิดชุดที่ติดดาวไว้
-    'tanot:law:cards': LAW_ST_CARDS(t0)
+    'tanot:law:cards': LAW_ST_CARDS(t0),
+    'tanot:law:imp': { vipaeng: { 'pvp:55': 2, 'pvp:1': 1 } },
+    'tanot:law:mock': [{ id: 'mx-a-b', sid: 'vipaeng', title: 'Sample set', q: ['e|x', 'e|y'], idx: 0, limit: 3600000, used: 60000, runAt: null, at: t0 - 1000, doneAt: null, end: '' }],
+    'tanot:law:mockans': { 'mx-a-b|e|x': 'Answer' }
   });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
   const go = (hash) => async (p) => { await closeAll(p); await p.evaluate((x) => { location.hash = x; }, hash); await settle(p, 500); };
@@ -381,6 +384,13 @@ function law(h) {
     ['nitikam-exam-open', async (p) => { await p.evaluate(() => { const d = document.querySelector('#clExamBody details.examq'); if (d) d.open = true; const s = d && d.querySelector('details.disclosure'); if (s) s.open = true; }); await settle(p, 300); }],
     ['nitikam-exam-search', async (p) => { if (!(await p.locator('#exqSearch').isVisible())) return; await val(p, '#exqSearch', 'zzqqxx'); await settle(p, 300); }],
     ['nitikam-exam-filter', async (p) => { if (!(await p.locator('#exqSearch').isVisible())) return; await val(p, '#exqSearch', ''); await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s && s.options.length > 1) { s.selectedIndex = 1; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await settle(p, 300); }],
+    ['vipaeng-mock-paused', go('#course-vipaeng/exam')],
+    ['vipaeng-mock-run', async (p) => { await dom(p, '#clMockResume'); await settle(p, 300); }],
+    ['vipaeng-mock-ink', async (p) => { await dom(p, '#clMockArea [data-ansm="ink"]'); await settle(p, 400); }],
+    ['vipaeng-mock-type', async (p) => { await dom(p, '#clMockArea [data-ansm="type"]'); await settle(p, 300); }],
+    ['vipaeng-mock-done', async (p) => { await dom(p, '#clMockNext'); await val(p, '#clMockAns', 'Second answer'); await dom(p, '#clMockFinish'); await settle(p, 400); }],
+    ['vipaeng-mock-history', async (p) => { await dom(p, '#clMockAgain'); await p.evaluate(() => document.querySelectorAll('#clMockHist details').forEach((d) => { d.open = true; })); await settle(p, 300); }],
+    ['nitikam-exam-back', go('#course-nitikam/exam')],
     ['nitikam-mock-start', async (p) => { if (!(await p.locator('#clMockCount').isVisible())) return; await p.evaluate(() => { const s = document.getElementById('exqTopicFilter'); if (s) { s.selectedIndex = 0; s.dispatchEvent(new Event('change', { bubbles: true })); } }); await val(p, '#clMockCount', 3); await dom(p, '#clMockStart'); await settle(p, 400); }],
     ['nitikam-mock-next', async (p) => { await dom(p, '#clMockNext'); await settle(p, 300); }],
     ['nitikam-mock-finish', async (p) => { for (let i = 0; i < 4; i++) { const f = await dom(p, '#clMockFinish'); if (f) break; await dom(p, '#clMockNext'); } await settle(p, 400); }],

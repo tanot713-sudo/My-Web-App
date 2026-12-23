@@ -121,8 +121,8 @@
     var n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
     return Math.round((d - today) / 86400000);
   }
-  function kpi(label, value, cls, sub) {
-    return '<div class="kpi"><div class="kpi-label">' + label + '</div><div class="kpi-value' + (cls ? ' ' + cls : '') + '">' + value + '</div>' +
+  function kpi(label, value, cls, sub, lead) {
+    return '<div class="kpi' + (lead ? ' lead' : '') + '"><div class="kpi-label">' + label + '</div><div class="kpi-value' + (cls ? ' ' + cls : '') + '">' + value + '</div>' +
       (sub ? '<div class="sub">' + sub + '</div>' : '') + '</div>';
   }
   function callout(cls, html) { return '<div class="callout ' + cls + '">' + html + '</div>'; }
@@ -335,7 +335,7 @@
   }
 
   function renderKpi(res) {
-    var rr = R(), html = kpi(t('kTax'), baht(res.tax), '', t('kTaxSub', { e: pct(res.effectiveRate, 1), m: pct(res.marginalRate) }));
+    var rr = R(), html = kpi(t('kTax'), baht(res.tax), '', t('kTaxSub', { e: pct(res.effectiveRate, 1), m: pct(res.marginalRate) }), true);
     if (res.withheld > 0) {
       var b = res.balance;
       html += kpi(b > 0 ? t('kPay') : b < 0 ? t('kRefund') : t('kEven'), baht(Math.abs(b)), b > 0 ? 'dn' : b < 0 ? 'grow' : '', t('kWithheldSub', { v: baht(res.withheld) }));

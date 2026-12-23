@@ -237,5 +237,26 @@ module.exports = defineConfig({
       url: 'http://localhost:8155/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // law-exam.spec.js: ข้อสอบจับเวลา + ลายมือคำตอบ ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8156',
+      cwd: __dirname,
+      url: 'http://localhost:8156/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // law-feedback.spec.js: ความเห็น AI ต่อข้อเขียนผ่าน /api/ai/summarize ตัวจริง + AI จำลอง + ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8157',
+      cwd: __dirname,
+      url: 'http://localhost:8157/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      // rpg.spec.js: เซฟเกม (tanot:rpg:save) ซิงก์ 2 เครื่อง — แยกพอร์ตเพราะ /__reset
+      command: 'node --no-warnings sync-server.mjs 8170',
+      cwd: __dirname,
+      url: 'http://localhost:8170/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });

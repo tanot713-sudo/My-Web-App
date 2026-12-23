@@ -665,7 +665,7 @@ test.describe('หน้าแรก: ภาษา', () => {
   });
 });
 
-test.describe('หน้าแรก: มือถือไม่รก (รีวิว PR #43) — แถวปุ่มท้ายบรรทัดเดียว · ตัดรายการ 5/8 + ดูทั้งหมด · ตัวเลขไม่ขาด · ความสูง ≤ 3,200px', () => {
+test.describe('หน้าแรก: มือถือไม่รก (รีวิว PR #43) — แถวปุ่มท้ายบรรทัดเดียว · ตัดรายการ 5/8 + ดูทั้งหมด · ตัวเลขไม่ขาด · ความสูง ≤ 3,500px', () => {
   test('ต้องทำวันนี้: มือถือ 5 แถว / จอกว้าง 8 แถว + "ดูทั้งหมด (n)" กางในที่ · น้อยกว่าเกณฑ์ไม่มีปุ่ม · EN', async ({ page }) => {
     await openHome(page, { width: 390 });
     await expect(todo(page)).toHaveCount(5);
@@ -725,19 +725,19 @@ test.describe('หน้าแรก: มือถือไม่รก (รี�
       for (const r of res) { expect(r.sameLine, r.text).toBe(true); expect(r.flushRight, r.text).toBe(true); expect(r.pillAbove, r.text).toBe(true); expect(r.small, r.text).toBe(true); expect(r.hit, r.text).toBe(true); }
     });
 
-    test(`${width}px: เงินเดือนนี้ = 3 ช่องแนวนอนเท่ากัน ตัวเลขไม่ขาด/ไม่ล้น · เลขหลักล้านเรียงเป็นแถว (ยังไม่ขาด) · ความดัน/น้ำหนักไม่ขาดกลางตัวเลข`, async ({ page }) => {
+    test(`${width}px: เงินเดือนนี้ = 3 แถว ชื่อซ้าย ค่าชิดขวา ตัวเลขไม่ขาด/ไม่ล้น (รวมเลขหลักล้าน) · ความดัน/น้ำหนักไม่ขาดกลางตัวเลข`, async ({ page }) => {
       await openHome(page, { width });
       const measure = (pg) => pg.locator('#spendBody .strip-cell').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(), v = e.querySelector('.v'), vr = v.getBoundingClientRect(); return { top: Math.round(r.top), w: Math.round(r.width), vh: Math.round(vr.height), over: v.scrollWidth - v.clientWidth, vRight: vr.right, cRight: r.right }; }));
       let cells = await measure(page);
-      expect(new Set(cells.map((c) => c.top)).size).toBe(1); // ปกติ: 3 ช่องแถวเดียว
+      expect(cells.length).toBe(3);
+      expect(new Set(cells.map((c) => c.top)).size).toBe(3); // แถวละเรื่อง
       expect(Math.max(...cells.map((c) => c.w)) - Math.min(...cells.map((c) => c.w))).toBeLessThanOrEqual(1);
-      for (const c of cells) { expect(c.vh, 'ตัวเลขบรรทัดเดียว').toBeLessThan(30); expect(c.over).toBeLessThanOrEqual(1); expect(c.vRight).toBeLessThanOrEqual(c.cRight + 1); }
-      // หลักล้าน: ไม่ขาด ไม่ล้น (เรียงเป็นแถว)
+      for (const c of cells) { expect(c.vh, 'ตัวเลขบรรทัดเดียว').toBeLessThan(30); expect(c.over).toBeLessThanOrEqual(1); expect(Math.abs(c.vRight - c.cRight), 'ค่าชิดขวา').toBeLessThanOrEqual(1); }
+      // หลักล้าน: ไม่ขาด ไม่ล้น
       const p2 = await page.context().newPage();
       await openHome(p2, { width, overrides: { 'budget:records': [{ id: 'i', date: '2026-09-01', type: 'income', categoryId: 'cat-salary', amount: 1234567.5 }, { id: 'e', date: '2026-09-02', type: 'expense', categoryId: 'cat-rice', amount: 1000000 }] } });
-      await expect(p2.locator('#spendBody .strip')).toHaveClass(/long/);
       cells = await measure(p2);
-      for (const c of cells) { expect(c.vh, 'ตัวเลขบรรทัดเดียว').toBeLessThan(30); expect(c.over).toBeLessThanOrEqual(1); expect(c.vRight).toBeLessThanOrEqual(c.cRight + 1); }
+      for (const c of cells) { expect(c.vh, 'ตัวเลขบรรทัดเดียว').toBeLessThan(30); expect(c.over).toBeLessThanOrEqual(1); expect(Math.abs(c.vRight - c.cRight), 'ค่าชิดขวา').toBeLessThanOrEqual(1); }
       await expect(p2.locator('[data-s=income]')).toHaveText('฿1,234,567.5');
       // ความดัน/น้ำหนัก: ก้อนตัวเลข (.n) อยู่บรรทัดเดียว
       const lines = await page.locator('#healthBody [data-h=bp] .n, #healthBody [data-h=weight] .n').evaluateAll((els) => els.map((el) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map((q) => Math.round(q.top))).size; }));
@@ -758,18 +758,18 @@ test.describe('หน้าแรก: มือถือไม่รก (รี�
     });
   }
 
-  test('ความสูงหน้า 390px ตอนมี seed ชุดเดิม ≤ 3,200px (เดิม ~4,966) และ 360px ไม่เกิน 3,300px · ว่าง ≤ 1,800px', async ({ page, browser }) => {
+  test('ความสูงหน้า 390px ตอนมี seed ชุดเดิม ≤ 3,500px (เดิม ~4,966 · แนวเรียบแบบ iPhone เว้นกลุ่ม 28px + แถว 52px) และ 360px ไม่เกิน 3,600px · ว่าง ≤ 1,950px', async ({ page, browser }) => {
     await openHome(page, { width: 390 });
     await page.waitForSelector('#studyList [data-p]');
     const h390 = await page.evaluate(() => document.documentElement.scrollHeight);
-    expect(h390, 'scrollHeight 390px').toBeLessThanOrEqual(3200);
+    expect(h390, 'scrollHeight 390px').toBeLessThanOrEqual(3500);
     const p2 = await page.context().newPage();
     await openHome(p2, { width: 360 });
     await p2.waitForSelector('#studyList [data-p]');
-    expect(await p2.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(3300);
+    expect(await p2.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(3600);
     const p3 = await (await browser.newContext()).newPage(); // context ใหม่ — ไม่ใช้ storage ที่ seed ไว้
     await openHome(p3, { width: 390, data: false });
-    expect(await p3.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1800);
+    expect(await p3.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(1950);
   });
 
   test('กฎตรวจใหม่จับของจริง: ตัวเลขถูกตัดกลางตัว (mobileClip) + ปุ่มท้ายแถวตกใต้เนื้อหา (mobileRowBreak) · ของที่ถูกต้องไม่ถูกนับ', async ({ page }) => {
@@ -865,7 +865,7 @@ test.describe('หน้าหมวด: ใช้ล่าสุด + กลุ
   test('รายการ soon จางพร้อมป้าย "เร็วๆ นี้" ไว้ท้ายกลุ่ม · กลุ่ม "จำลอง 3D": จำลองคน (soon) ท้ายสุด', async ({ page }) => {
     await openArea(page, 'hobby');
     const soon = page.locator('.tile.soon');
-    expect(await soon.count()).toBeGreaterThanOrEqual(2);
+    expect(await soon.count()).toBeGreaterThanOrEqual(1);
     for (const el of await soon.all()) {
       await expect(el.locator('.badge')).toHaveText('เร็วๆ นี้');
       expect(await el.locator('.tile-ic').evaluate((e) => parseFloat(getComputedStyle(e).opacity))).toBeLessThan(1); // จางที่ไอคอน + สีชื่อรอง (ตัวอักษรยังผ่าน 4.5:1)
