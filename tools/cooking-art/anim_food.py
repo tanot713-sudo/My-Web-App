@@ -3,6 +3,7 @@
 import re
 exec(open(os.path.join(_d,'anim_kit.py')).read())
 import numpy as np
+from mathutils import Euler
 PINCH=eval(re.search(r'^PINCH=(\[.*?\])',open(os.path.join(_d,'anim_knife.py')).read(),re.M).group(1)); ARM=(-.81,.2,.55)
 RN=random.Random(7); U=lambda a,b:RN.uniform(a,b)
 def hx(c): return rgb(c)[:3] if isinstance(c,str) else c
@@ -194,8 +195,16 @@ BR={}
 def probe(L=2.4):
     """เทอร์โมมิเตอร์ปลายแหลม ปลายอยู่ที่ (0,0,0) ชี้ลง"""
     e=empty(); o=tube([(0,0,0),(0,0,.12),(0,0,L)],[.02,.055,.055],STEEL()); o.parent=e; o=add(lathe([(0,L+.0),(.35,L),(.5,L+.08),(.5,L+.28),(.42,L+.34),(0,L+.34)]),mat([(.3,'#e23b2e'),(.7,'#f1564a')],.3,0,.6)); o.parent=e; o=add(lathe([(0,L+.35),(.36,L+.35)]),mat([(.3,'#eaf6ee'),(.7,'#f8fffa')],.2,0,.6)); o.parent=e; return e
-def sub(P,seed=0):   # ลำน้ำไหล
-    return P
+WATER='#a4d6e8'   # น้ำเปล่า: ฟ้าอ่อนเห็นชัดว่าเป็นน้ำ (เจ้าของสั่ง: ใสมากแล้วดูไม่เหมือนน้ำ)
+class Stream:
+    """สายน้ำจากก๊อก z0 → z1: ผิวเป็นริ้วไหลลง + วงฟองขาวตรงที่ตกกระทบ"""
+    def __init__(s,z0,z1,r=.2,n=44,S=24):
+        s.z0,s.z1,s.n,s.S,s.r=z0,z1,n,S,r; s.o=ob(mesh([(0,0,0)]*(n*S),[(i*S+j,i*S+(j+1)%S,(i+1)*S+(j+1)%S,(i+1)*S+j) for i in range(n-1) for j in range(S)]),'#c2e6f3',rough=.1,sss=.3,coat=.8,trans=.28,var=.14,scale=4)
+        q=random.Random(8); s.f=[(ob(ico(i%5,.12,1.5,3),'#f3fbfe',rough=.3,sss=.4,coat=.4,var=.03,gl=.5),q.uniform(0,tau),q.random(),q.uniform(.09,.17)) for i in range(30)]
+    def __call__(s,t):
+        u,a=np.meshgrid(np.linspace(0,1,s.n),np.arange(s.S)/s.S*tau,indexing='ij'); r=s.r*(1-.22*np.sqrt(u)+.35*np.clip(u-.9,0,1)*10*.5)*(1+.10*np.sin(3*a+u*7+t*tau*2)*u+.09*np.sin(u*26-t*tau*9+np.sin(a)*1.2)*(.3+u)+.05*np.sin(5*a-u*11-t*tau*4))
+        s.o.data.vertices.foreach_set('co',np.dstack([r*np.cos(a),r*np.sin(a),s.z0+(s.z1-s.z0)*u]).ravel()); s.o.data.update()
+        for o,b,p,g in s.f: v=(t*6+p)%1; d=.1+.42*v; k=g*(1-.75*v); o.location=(d*math.cos(b),d*math.sin(b),s.z1+.05+.16*math.sin(v*math.pi)); o.scale=(k,k,k*.7)
 SCN={}
 def scene(N=60):
     def d(f): SCN[f.__name__]=(f,N); return f

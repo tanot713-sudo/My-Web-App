@@ -14,9 +14,9 @@ def shellhead(s=.62): o=ob(ico(2,.05,1,4),'#d98a66',sc=(s,s*.55,s*.5),rough=.25,
 # ── ต้มยำกุ้ง ──
 @scene(64)
 def ty1():
-    F,w,S=potset(1.3,'#d6e8ea'); P=[(shellhead(),p) for p in spread(12,1.9,2,1.38)]
+    F,w,S=potset(1.3,WATER); P=[(shellhead(),p) for p in spread(12,1.9,2,1.38)]
     def step(t):
-        g=seg(t,.12,.85); F(t); w(t,.9,mx('#d6e8ea','#ee8a3c',g)); S(t,.5)
+        g=seg(t,.12,.85); F(t); w(t,.9,mx(WATER,'#ee8a3c',g)); S(t,.5)
         for i,(o,p) in enumerate(P): fall(o,t,.01+i*.012,turn(p,25*t)+Zb(t,i,.1),6,.09,3,(.3*math.sin(i),.3,i*1.1)); paint(o,mx('#c79a7c','#f0592a',g))
     return step
 @scene(66)

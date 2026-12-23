@@ -49,14 +49,20 @@ def mise():      # ถ้วยเล็กเรียง ของร่วง
     def step(t): [fall(o,t,t0,p,6,.075) for o,t0,p in it]
     return step
 @scene(60)
-def wash():      # น้ำไหลผ่านใบผักในกระชอน
-    table(); lights(0); view(12,40,17,(0,0,1.1),26); s=STEEL(); add(lathe([(0,.0),(1.6,.06),(2.5,.7),(2.95,1.6),(3.1,1.68),(3.05,1.75),(2.85,1.62),(2.4,.78),(1.5,.16),(0,.1)]),s); r=random.Random(4); L=[]
-    for i in range(30): a=r.uniform(0,tau); q=math.sqrt(r.random())*2.; o=lf(1.7,0,i%8); L.append((o,Vector((q*math.cos(a),q*math.sin(a),.75+.9*(1-q/2.3)+r.uniform(0,.3))),r.uniform(0,6),o.rotation_euler.copy()))
-    tube([(0,2.2,7.2),(0,1.6,7.3),(0,.5,7.1),(0,.05,6.4),(0,0,5.6),(0,0,5.5)],[.34,.34,.34,.34,.36,.3],s,24); st=tb([(0,0,5.6),(0,0,4.6),(0,0,3.4),(0,0,1.7)],[.2,.17,.16,.2],'#d6eef6',rough=.03,sss=0,coat=1,trans=.75,var=.05,scale=5); D=[(ob(ico(1,0,1,2),'#e4f4fa',rough=.03,sss=0,coat=1,trans=.6,var=.02),r.uniform(0,tau),r.random(),r.uniform(.5,1.3),r.uniform(.04,.1)) for i in range(90)]
+def wash():      # น้ำไหลผ่านใบผักในชาม ใบอยู่ในชามครบ (ตรวจทุกจุดของใบกับผนังชามก่อนเรนเดอร์)
+    table(); lights(0); view(12,42,17,(0,0,1.25),26); s=STEEL(); add(lathe([(0,.0),(1.6,.06),(2.5,.7),(2.95,1.6),(3.1,1.68),(3.05,1.75),(2.85,1.62),(2.4,.78),(1.5,.16),(0,.1)]),s); r=random.Random(4); L=[]; WL=.86; w=Liquid(2.42,WL,WATER,16,bs=.7); inn=lambda z:np.interp(z,[.1,.16,.78,1.62,1.75],[0,1.5,2.4,2.85,3.05])
+    for i in range(26):
+        a=i*2.39996; q=1.62*math.sqrt((i+.5)/26); o=lf(1.45,0,i%8); e=(r.uniform(-.2,.2),r.uniform(-.2,.2),r.uniform(0,6)); V=np.array([v.co for v in o.data.vertices])*1.45; z=WL+.05+.62*(1-(q/1.7)**2)+r.uniform(0,.12); p=Vector((q*math.cos(a),q*math.sin(a),z))
+        for _ in range(60):   # ดันเข้าหากลาง/ขึ้น จนทุกจุดของใบอยู่ในชาม
+            W=V@np.array(Euler(e).to_matrix()).T+np.array(p); m=(inn(W[:,2])-np.hypot(W[:,0],W[:,1])).min()
+            if m>.16: break
+            p.x*=.96; p.y*=.96; p.z+=.012
+        assert m>.1,(i,m); L.append((o,p,r.uniform(0,6),e))
+    tube([(0,2.2,7.2),(0,1.6,7.3),(0,.5,7.1),(0,.05,6.4),(0,0,5.6),(0,0,5.5)],[.34,.34,.34,.34,.36,.3],s,24); st=Stream(5.6,1.72); D=[(ob(ico(1,0,1,2),'#d3eef8',rough=.06,sss=.2,coat=1,trans=.2,var=.02),r.uniform(0,tau),r.random(),r.uniform(.45,.9),r.uniform(.035,.075)) for i in range(50)]
     def step(t):
-        for i,(o,p,f,e) in enumerate(L): w=math.sin(t*tau*3+f); o.location=p+Vector((.05*w,.04*w,.07*w)); o.rotation_euler=(e[0]+.14*w,e[1]+.12*math.cos(t*tau*3+f),e[2])
-        st.scale=(1+.08*math.sin(t*tau*5),1+.08*math.cos(t*tau*4),1); st.rotation_euler=(0,0,t*tau)
-        for o,a,p,v,s_ in D: u=(t*4+p)%1; o.location=(v*1.9*u*math.cos(a),v*1.9*u*math.sin(a),2.+3.0*v*u-5.2*u*u); o.scale=(s_*(1-.4*u),)*3
+        st(t); w(t,.7)
+        for i,(o,p,f,e) in enumerate(L): h=math.sin(t*tau*3+f); o.location=p+Vector((.02*h,.02*h,.04*h)); o.rotation_euler=(e[0]+.05*h,e[1]+.05*math.cos(t*tau*3+f),e[2])
+        for o,a,p,v,s_ in D: u=(t*4+p)%1; z=1.75+2.2*v*u-3.6*u*u; ok=z>WL; o.location=(v*2.*u*math.cos(a),v*2.*u*math.sin(a),z); o.scale=(s_*(1-.4*u)*ok,)*3
     return step
 @scene(64)
 def marinate():  # เทน้ำหมักลงเนื้อ เนื้อเปลี่ยนสี
@@ -68,7 +74,7 @@ def marinate():  # เทน้ำหมักลงเนื้อ เนื้
     return step
 @scene(72)
 def blanch():    # ผักลงน้ำเดือด แล้วย้ายลงน้ำแข็ง
-    table(); lights(0); view(0,44,22,(0,.1,1.1),25); a=empty(); a.location=(-2.75,0,0); pot(2.1,1.7,a); w=Liquid(2.0,1.25,'#cfe3dc',70,par=a); b=empty(); b.location=(2.75,0,0); bowl_('#dfe9ee',2.15,(0,0,0),b); w2=Liquid(1.95,1.0,'#bfe3f2',0,par=b); I=[(ob(bx(.62,.62,.62,.1),'#e9f8ff',par=b,rough=.08,sss=.2,coat=1,trans=.15,var=.05),p) for p in spread(11,1.6,3,1.0)]; S=Steam(1.4,1.6,12); V=[(broc(.62),p) for p in spread(8,1.35,4)]
+    table(); lights(0); view(0,44,25.5,(0,.1,1.),25); a=empty(); a.location=(-2.75,0,0); pot(2.1,1.7,a); w=Liquid(2.0,1.25,WATER,70,par=a); b=empty(); b.location=(2.75,0,0); bowl_('#dfe9ee',2.15,(0,0,0),b); w2=Liquid(1.95,1.0,'#b4e0f2',0,par=b); I=[(ob(bx(.62,.62,.62,.1),'#e9f8ff',par=b,rough=.08,sss=.2,coat=1,trans=.15,var=.05),p) for p in spread(11,1.6,3,1.0)]; S=Steam(1.4,1.6,12); V=[(broc(.62),p) for p in spread(8,1.35,4)]
     def step(t):
         w(t,1.); w2(t,.25); S(t,.8); [ (setattr(o,'location',p+Vector((0,0,.12*math.sin(t*tau*2+i)))),setattr(o,'rotation_euler',(.3*math.sin(t*tau+i),.3,i))) for i,(o,p) in enumerate(I)]
         for i,(o,p) in enumerate(V):
@@ -104,7 +110,7 @@ def deepfry():   # ทอดจมน้ำมัน ฟองรอบชิ้
 @scene(60)
 def heat3():     # ต้มเดือด / เคี่ยว / ลวกอ่อน สามหม้อ
     table(); lights(0); view(0,52,22,(0,.1,.7),24.5); st=[]; PX=((-2.05,1.55),(2.05,1.55),(0,-1.95))
-    for (x,y),v in zip(PX,(1.,.4,.05)): e=empty(); e.location=(x,y,0); pot(1.95,1.3,e,ears=False); st.append((Liquid(1.86,.95,'#cfe6ea',90,seed=int(x*3+20),bs=1.2,par=e),v))
+    for (x,y),v in zip(PX,(1.,.4,.05)): e=empty(); e.location=(x,y,0); pot(1.95,1.3,e,ears=False); st.append((Liquid(1.86,.95,WATER,90,seed=int(x*3+20),bs=1.2,par=e),v))
     S=[Steam(1.,1.2,9,3),Steam(.9,1.2,7,4)]; [None for s in S]; e=ob(ico(2,.12,1.4,5),'#fffaf0',(0,-1.95,.93),sc=(.92,.78,.24),rough=.2,sss=.4,coat=.6); y=ob(ico(1,.03,1,5),'#ffb020',(0,-1.95,1.08),sc=(.38,.38,.2),rough=.12,coat=1.)
     def step(t):
         for w,v in st: w(t,v,amp=.07)
