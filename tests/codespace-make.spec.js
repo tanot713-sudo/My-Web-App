@@ -1,4 +1,5 @@
 // codespace-make.spec.js — สร้างตัวนับวันสอบทีละขั้น: เฉลยผ่าน · จุดพลาดได้เหตุผลตรง · โค้ดผู้เรียนออกนอกกรอบไม่ได้ · ใช้งานจริงแล้วข้อมูลอยู่ครบ
+process.env.TZ = 'Asia/Bangkok'; // วันที่ในเทสต์ต้องเป็นวันเดียวกับเบราว์เซอร์ (playwright.config.js ตั้งโซนนี้) ไม่งั้นล้มช่วงเที่ยงคืนถึง 7 โมงเช้า
 const { test, expect } = require('@playwright/test');
 const M = require('../codespace-make-core.js');
 const { prepare } = require('./helpers');
@@ -102,4 +103,10 @@ test('อังกฤษครบ · ไม่ล้นจอที่ 360 แ�
   await open(page, '#examdays', work(3)); await page.evaluate(() => /** @type {any} */ (window).OME_LANG.set('en')); await expect(page.locator('#mk-say')).toContainText('milliseconds');
   expect(await page.locator('.mk-sheet').innerText()).not.toMatch(/[ก-๙]/);
   for (const [w, h] of [[360, 640], [844, 390], [1100, 800]]) { await page.setViewportSize({ width: w, height: h }); const b = await page.locator('#mk-go').boundingBox(); expect(b && b.y + b.height, w + '').toBeLessThanOrEqual(h); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); }
+});
+
+test('กดเพิ่มวิชาติดกันระหว่างที่โค้ดกำลังรันใหม่: ไม่มีวิชาไหนหาย', async ({ page }) => {
+  await open(page, '#examdays', work(N)); await expect(page.locator('#mk-add')).toBeVisible();
+  for (const [i, n] of ['ก', 'ข', 'ค'].entries()) { await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.click('#mk-add'); await page.fill('[name=subject]', n); await page.fill('[name=date]', day(i + 2)); await page.click('dialog [type=submit]'); }
+  await expect(page.locator('.mk-rows li')).toHaveCount(3); await expect(tool(page).locator('h1')).toHaveText('ก'); expect(JSON.parse((await saved(page))['examdays:data'].store.exams)).toHaveLength(4);
 });

@@ -588,10 +588,10 @@ test('ไม่แตะอะไร 1 นาที = งอน · แตะแ�
 test('หน้าแรก: ครบทุกแทร็กของบทเรียน จำนวนข้อตรงจริง · ลิงก์เปิดข้อที่ยังไม่ผ่าน · กลับฐานได้', async ({ page }) => {
   const { TRACKS } = require('../coding.js'), all = TRACKS.reduce((n, t) => n + t.exercises.length, 0);
   await page.addInitScript(() => { if (window.origin !== 'null') localStorage.setItem('tanot:coding:progress', JSON.stringify({ 'js-variables::1': { passed: true, at: 1 }, 'html-basics::1': { passed: true, at: 1 } })); });
-  const errors = await open(page); const n = page.locator('.cs-path a span, .cs-sub div span');
+  const errors = await open(page); const n = page.locator('.cs-path a span, .cs-more div span');
   const sums = [], hrefs = []; for (const [tab, k] of [['js', 8], ['web', 2], ['py', 1], ['rs', 1], ['java', 0], ['js', 8]]) { // แบบฝึกอยู่ในแท็บของภาษานั้น (โปรเจกต์อยู่ทั้ง JavaScript และ HTML + CSS)
     await page.evaluate((h) => { location.hash = h; }, tab); await expect(page.locator(`.cs-tabs [data-set="${tab}"]`)).toHaveAttribute('aria-pressed', 'true'); await expect(n).toHaveCount(k);
-    for (const x of await page.locator('.cs-path a, a.cs-sub').all()) { const h = await x.getAttribute('href'); if (!hrefs.includes(h)) { hrefs.push(h); sums.push((await x.locator('span').first().textContent()).split('/').map(Number)); } }
+    for (const x of await page.locator('.cs-path a, .cs-more a').all()) { const h = await x.getAttribute('href'); if (!hrefs.includes(h)) { hrefs.push(h); sums.push((await x.locator('span').first().textContent()).split('/').map(Number)); } }
   }
   expect(sums.reduce((a, x) => a + x[1], 0)).toBe(all); expect(sums.reduce((a, x) => a + x[0], 0)).toBe(2);
   const ids = TRACKS.map((t) => t.id); for (const h of hrefs) expect(ids).toContain(h.split('#')[1]);

@@ -40,7 +40,7 @@
   function drafts() { try { return JSON.parse(localStorage.getItem(DRAFTS)) || {}; } catch (e) { return {}; } }
   function draft(i, v) { var o = drafts(), d = o[M.ID] || (o[M.ID] = {}); if (v == null) delete d[i]; else d[i] = v; try { localStorage.setItem(DRAFTS, JSON.stringify(o)); } catch (e) { /* จำร่างไม่ได้ก็เขียนต่อได้ */ } }
 
-  var P = null, S = null, live = null, liveNo = 0, timer = 0, mine = 0; // S = null ตอนใช้งาน · {i, code, fails, hints, peek, msg, ok, busy, time}
+  var P = null, S = null, liveNo = 0, line = Promise.resolve(), timer = 0, mine = 0; // S = null ตอนใช้งาน · {i, code, fails, hints, peek, msg, ok, busy, time}
   function codes() { var c = P.code.slice(); if (S) c[S.i] = S.code; return c; }
   function level() { return S ? S.i + 1 : N; }
   function list() { return M.parts(codes(), level(), M.ctx(P)); }
@@ -49,8 +49,7 @@
   async function run() { // รันสด · ระหว่างพิมพ์โค้ดยังไม่ครบ = คงภาพล่าสุดไว้
     var no = ++liveNo, cfg = { store: P.store, now: null };
     if (S && S.time) { var e = await M.once(M.program(list()), cfg); if (no !== liveNo) return; if (e.error || !e.vars.exam) return; cfg.now = e.vars.exam + DAY * (S.time === 1 ? .4 : 1.4); }
-    var s = M.start(M.program(list()), cfg), r = await s.first; if (no !== liveNo) { s.stop(); return; }
-    if (live) live.stop(); live = s;
+    var r = await M.once(M.program(list()), cfg); if (no !== liveNo) return;
     if (r.error) {
       if (S && S.i && !page.querySelector('.mk-tool').firstChild) { // ช่องว่างของขั้นนี้ยังไม่ได้เติม = โชว์ของที่ทำได้ถึงขั้นก่อน
         var o = await M.once(M.program(M.parts(P.code, S.i, M.ctx(P))), cfg); if (no !== liveNo) return; draw(o.error ? null : o.state); return;
@@ -61,10 +60,12 @@
     draw(r.state);
   }
   function later() { clearTimeout(timer); timer = setTimeout(run, 350); }
-  async function act(ev) {
-    if (!live) return; var r = await live.send(ev); if (r.error) { run(); return; }
-    if (r.store && !store(r.store)) root.tanotToast(T('full'), 'err');
-    if (r.again) run(); else draw(r.state);
+  function act(ev) { // เรียงคิวทีละเหตุการณ์ และรันจากข้อมูลล่าสุดเสมอ — กดระหว่างที่โค้ดกำลังรันใหม่ก็ไม่หาย
+    line = line.then(async function () {
+      var me = S, r = await M.once(M.program(list()), { store: P.store }, ev), v = r.kept || r.store;
+      if (!r.error || r.kept) { if (!v || !store(v)) root.tanotToast(T('full'), 'err'); }
+      if (S !== me || r.error) { run(); return; } liveNo++; draw(r.state); // รันที่ค้างอยู่ใช้ข้อมูลก่อนเหตุการณ์นี้ จึงต้องทิ้ง
+    });
   }
   function store(v) { if (JSON.stringify(v) === JSON.stringify(P.store)) return true; var old = P.store; P.store = v; mine = Date.now(); if (M.keep(v)) return true; P.store = old; return false; }
   function draw(s) {
@@ -165,7 +166,7 @@
     S.ok = T(first ? 'd' + (i + 1) : 'saved'); [].forEach.call(page.querySelectorAll('.mk-seg i'), function (d, k) { if (k < P.step && k !== i) d.className = 'on'; }); paint(); run(); document.getElementById('mk-go').focus({ preventScroll: true });
   }
   function route() {
-    clearTimeout(timer); liveNo++; if (live) { live.stop(); live = null; } [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); });
+    clearTimeout(timer); liveNo++; [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); });
     P = M.load(); var m = /^#\w+\/(\d+)$/.exec(location.hash), i = m ? Number(m[1]) - 1 : P.step;
     if (i < 0 || i > P.step) i = P.step; if (P.step > 5 && i === 1 || P.step > 6 && (i === 0 || i === 5)) i = P.step; // ขั้นที่ถูกแทนไปแล้วไม่อยู่ในโปรแกรม
     if (i >= N) S = null; else { var d = (drafts()[M.ID] || {})[i]; S = { i: i, code: typeof d === 'string' ? d : P.code[i] && i < P.step ? P.code[i] : M.starter(i, M.ctx(P)), fails: 0, hints: 0, msg: null, ok: null, at: 0, time: 0 }; }
