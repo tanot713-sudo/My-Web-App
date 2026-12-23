@@ -185,7 +185,7 @@ MATS = {}
 class Part:
     """ชิ้นส่วนหนึ่งชิ้นของตัวละคร: ตาข่าย + วัสดุ + น้ำหนักกระดูก"""
 
-    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0):
+    def __init__(self, name, fn, lo, hi, vox, material, bones, mask=None, mirror=False, smooth=2, ratio=1.0, steps=40):
         v, f = polygonize(fn, lo, hi, vox)
         if not len(v):
             raise ValueError(f"{name}: ได้ตาข่ายว่าง")
@@ -210,7 +210,7 @@ class Part:
             else:
                 rb = [b.replace(".L", ".R") for b in bones]
             self.sides.append((name + ".R", v * (-1, 1, 1), f[:, ::-1], m, rb))
-        self.material, self.ratio = material, ratio
+        self.material, self.ratio, self.steps = material, ratio, steps
 
     def build(self, rig, bones, coll):
         for name, v, f, m, b in self.sides:
@@ -229,9 +229,9 @@ class Part:
                 if w is None:
                     g.add(range(len(v)), 1.0, "REPLACE")
                     continue
-                q = np.round(np.broadcast_to(w, len(v)) * 40).astype(int)  # น้ำหนักเป็นขั้น 1/40 เพื่อเพิ่มเป็นกลุ่ม
+                q = np.round(np.broadcast_to(w, len(v)) * self.steps).astype(int)  # น้ำหนักเป็นขั้น 1/steps เพื่อเพิ่มเป็นกลุ่ม
                 for lv in np.unique(q[q > 0]):
-                    g.add(np.nonzero(q == lv)[0].tolist(), lv / 40, "REPLACE")
+                    g.add(np.nonzero(q == lv)[0].tolist(), lv / self.steps, "REPLACE")
             if self.ratio < 1:
                 o.modifiers.new("decimate", "DECIMATE").ratio = self.ratio
             o.parent = rig
@@ -377,6 +377,7 @@ class Poser:
 
     def begin(self):
         self.G, self.offset = {}, Vector()
+        self.move, self.size = {}, {}  # กระดูกของประกอบเท่านั้น: ระยะเลื่อน (แกนตัวละคร) และขนาด
 
     def turn(self, name, x=0, y=0, z=0):
         """หมุนต่อจากแม่ (องศา): x ก้ม+/เงย- , y เอียง, z บิดซ้าย+"""
@@ -395,7 +396,11 @@ class Poser:
         p = self.bones[name][2]
         if not p:
             return Vector(self.bones[name][0]) + self.offset
-        return self.head(p) + self.G.get(p, self.parent(p)) @ (Vector(self.bones[name][0]) - Vector(self.bones[p][0]))
+        return self.at(p, self.bones[name][0]) + self.move.get(name, Vector())
+
+    def at(self, name, point):
+        """จุดที่ติดกับกระดูก (พิกัดท่าพัก) อยู่ที่ไหนในท่าปัจจุบัน"""
+        return self.head(name) + self.G.get(name, self.parent(name)) @ (Vector(point) - Vector(self.bones[name][0]))
 
     def key(self, frame):
         for n, (_, _, p) in self.bones.items():
@@ -405,3 +410,9 @@ class Poser:
             if not p:
                 pb.location = rest.transposed() @ self.offset
                 pb.keyframe_insert("location", frame=frame)
+            if n in self.move:
+                pb.location = rest.transposed() @ self.parent(n).transposed() @ self.move[n]
+                pb.keyframe_insert("location", frame=frame)
+            if n in self.size:
+                pb.scale = [self.size[n]] * 3
+                pb.keyframe_insert("scale", frame=frame)

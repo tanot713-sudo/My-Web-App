@@ -247,7 +247,8 @@ def stills(a, rig):
     """ภาพนิ่งใกล้สำหรับตรวจแบบ: เต็มตัว 4 มุม + ครึ่งตัว"""
     sc, cam = setup(a.engine, a.samples, (720, 960))
     studio()
-    set_pose(rig, "idle", 1)
+    pose = a.pose.split(":")
+    set_pose(rig, pose[0], int(pose[1]) if len(pose) > 1 else 1)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     cam.data.lens = 85
@@ -286,21 +287,29 @@ def main():
     ap.add_argument("--pack", default="trim", choices=("grid", "trim"))
     ap.add_argument("--cache", default="", help="โฟลเดอร์เก็บเฟรมที่เรนเดอร์แล้ว: เฟรมที่มีอยู่จะไม่เรนเดอร์ซ้ำ จึงแบ่ง --only-dirs ให้หลายโปรเซสแล้วรวมชีทตอนท้ายได้ (แก้โมเดลแล้วใช้โฟลเดอร์ใหม่)")
     ap.add_argument("--only-dirs", default="", help="เรนเดอร์บางทิศ เช่น 1,2 (ไว้ตรวจท่า)")
-    ap.add_argument("--anims", default="", help="เลือกบางท่า คั่นด้วยจุลภาค")
+    ap.add_argument("--anims", default="", help="เลือกบางท่า คั่นด้วยจุลภาค (ค่าเริ่มต้น = ทุกท่า + ท่าโจมตีของอาวุธที่ถือ: atk, atk_bow หรือ atk_staff)")
     ap.add_argument("--engine", default="CYCLES", choices=("CYCLES", "EEVEE"))
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--quality", type=int, default=88)
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust,face,face34")
+    ap.add_argument("--pose", default="idle", help="ท่าของภาพนิ่ง ท่า:เฟรม เช่น atk_bow:7 (เฟรม = 1 + ลำดับ × ก้าว)")
     a = ap.parse_args(argv)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
-    dress([x for x in a.wear.split(",") if x], [x for x in a.layer.split(",") if x])
+    wear = a.wear.split(",")
+    if any(x.startswith("helm_") for x in wear):  # สวมหมวก: เปลี่ยนเป็นผมใต้หมวก จุก/มวย/ผ้าคาดจึงไม่ทะลุ
+        wear = ["hair_under" if x == "hair" else x for x in wear]
+    dress([x for x in wear if x], [x for x in a.layer.split(",") if x])
     if a.stills:
         stills(a, rig)
         return
     anims = json.loads(rig["himavanta_anims"])
     if a.anims:
         anims = [x for x in anims if x[0] in a.anims.split(",")]
+    else:  # ท่าโจมตีท่าเดียวตามอาวุธที่ถือ จึงได้ 256 เฟรมเท่ากันทุกชีท
+        swap = json.loads(rig.get("himavanta_atk", "{}"))
+        use = next((swap[x] for x in (a.wear + "," + a.layer).split(",") if x in swap), "atk")
+        anims = [x for x in anims if x[0] == use or not x[0].startswith("atk")]
     sheet(a, rig, anims)
 
 

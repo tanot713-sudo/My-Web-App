@@ -1,4 +1,4 @@
-"""ตัวฐานชาย/หญิงของ Himavanta: กระดูก ตัวคน ใบหน้า ผม ผ้าพื้น น้ำหนักกระดูก และท่า idle / walk / atk / die / hit
+"""ตัวฐานชาย/หญิงของ Himavanta: กระดูก ตัวคน ใบหน้า ผม ผ้าพื้น น้ำหนักกระดูก และท่า idle / walk / atk / die / hit + atk_bow / atk_staff
 
 ทุกอาชีพใช้ร่วมกัน เกราะกับอาวุธอยู่ในไฟล์ของอาชีพ (vanguard.py) และปั้นเป็น "เปลือก" ของตัวฐาน จึงพอดีทั้งสองเพศ
 เรียก shape("m" | "f") ก่อนปั้น แล้วอ้างค่าเป็น body.ARM, body.SHOULDER … (ค่าเปลี่ยนตามเพศ อย่า import ชื่อตรงๆ)
@@ -21,6 +21,8 @@ SEX = "m"
 FWD, BACK = Vector((0, -1, 0)), Vector((0, 1, 0))
 GRIP = (-0.022, 0.0, WRIST_AT + 0.082)  # จุดกำในแกนแขน (u, v, w)
 HEAD = Vector((0, -0.012, 1.672))
+BOW_TURN = math.radians(22)  # ระนาบคันธนูบิดจากแนวแขน สายจึงไม่ผ่านท่อนแขน
+BRACE, NOTCH, ARROW_UP = -0.155, 0.69, 0.057  # สายอยู่หลังมือจับ, ปลายสายตามคัน, ลูกศรพาดเหนือกำปั้น
 SCALE = {"m": 1.0, "f": 0.95}  # ความสูงรวม
 
 
@@ -49,6 +51,10 @@ def shape(sex):
     THIGH, SHIN = Frame(HIP, KNEE - HIP, FWD), Frame(KNEE, ANKLE - KNEE, FWD)
     THIGH_LEN, SHIN_LEN = (KNEE - HIP).length, (ANKLE - KNEE).length
     elbow, wrist = ARM.world(0, 0, ELBOW_AT), ARM.world(0, 0, WRIST_AT)
+
+    def bow(v, f):
+        return ARM.world(GRIP[0] + f * math.sin(BOW_TURN), v, GRIP[2] + f * math.cos(BOW_TURN))
+
     BONES = side(
         {
             "hips": ((0, 0.01, 0.97), (0, 0.01, 1.08), None),
@@ -72,6 +78,13 @@ def shape(sex):
             "cape1": ((0, 0.125, 1.46), (0, 0.17, 1.12), "chest"),
             "cape2": ((0, 0.17, 1.12), (0, 0.2, 0.76), "cape1"),
             "cape3": ((0, 0.2, 0.76), (0, 0.215, 0.34), "cape2"),
+            "bow": (bow(0, 0), bow(0, 0.06), "hand.L"),
+            "bow_top": (bow(0.1, 0.01), bow(0.7, -0.15), "bow"),
+            "bow_low": (bow(-0.1, 0.01), bow(-0.7, -0.15), "bow"),
+            "tip_top": (bow(NOTCH, BRACE), bow(NOTCH, BRACE + 0.05), "bow"),
+            "tip_low": (bow(-NOTCH, BRACE), bow(-NOTCH, BRACE + 0.05), "bow"),
+            "nock": (bow(0, BRACE), bow(0, BRACE + 0.06), "bow"),
+            "arrow": (bow(ARROW_UP, BRACE), bow(ARROW_UP, BRACE + 0.7), "nock"),
         }
     )
 
@@ -391,8 +404,8 @@ HAIR_F = [([(s * 0.86, 0.056, -0.002), (s * 0.93, 0.03, 0.003), (s * 1.0, -0.01,
 HAIR_F += [([(s * 1.02, 0.06, -0.003), (s * 1.1, 0.03, -0.001), (s * 1.18, -0.004, 0.0)], 0.014, 0.004) for s in (1, -1)]
 
 
-def hair(P):
-    """ชาย: หวีเสยรวบจุก ปอยเล็กข้างหน้าผาก · หญิง: หวีเสยเกล้ามวยต่ำ เปียข้างแก้ม"""
+def hair(P, under=False):
+    """under = ผมที่เหลือใต้หมวก (ไม่มีจุก/มวย และไม่มีส่วนเหนือขอบหมวก) · ชาย: หวีเสยรวบจุก ปอยเล็กข้างหน้าผาก · หญิง: หวีเสยเกล้ามวยต่ำ เปียข้างแก้ม"""
     x, y, z = Q = head_local(P)[1]
     a = mf(np.arctan2(x, y - 0.05), np.arctan2(x, z + 0.03) * 1.4)  # แนวเส้น: ชายรวบขึ้นจุก หญิงหวีไปหามวย
     warp = 0.35 * np.sin(a * 7 + z * 30) + 0.2 * np.sin(a * 17 - y * 40)
@@ -404,6 +417,9 @@ def hair(P):
     d = smax(d, (line - z) * 0.7, 0.008)
     for pts, width, thick in mf(HAIR_M, HAIR_F):
         d = smin(d, lock(Q, pts, width, thick), 0.001)
+    if under:
+        d = smax(d, z - 0.05, 0.004)
+        return d if SEX == "m" else np.minimum(d, np.maximum(braid(P), z - 0.045))
     if SEX == "m":
         b = np.arctan2(x, y - 0.045)
         knot = ell(Q, (0, 0.045, 0.157), (0.033, 0.033, 0.027)) + 0.0022 * np.sin(b * 11 + z * 150 + np.sin(b * 3)) + 0.001 * np.sin(b * 29 - z * 260)
@@ -561,6 +577,8 @@ GUARD = {
     "hl": (0.27, -0.33, 1.13), "el": (0.7, 0.4, -0.5), "shield": (0.55, -0.83, 0.05),
     "fl": (0.15, -0.17, 0.095), "fr": (-0.19, 0.15, 0.095), "pl": (0, 0, 8), "pr": (0, 0, -34),
     "cape": (3, 3, 4), "front": (-3, 2), "plume": 0,
+    "aim": (0, -1, 0), "pull": -BRACE, "hold": 0, "draw": 0, "arrow": 0,  # ธนู: ทิศยิง ระยะสาย มือซ้ายจับคันตั้ง มือขวาอยู่ที่สาย มีลูกศร
+    "cant": (-8, 10, 0), "drop": 0,  # ธนูตอนไม่ได้ยิง: เอียงในมือให้พ้นหัวกับขา, หลุดมือไปวางข้างตัว
 }  # fmt: skip
 
 
@@ -572,6 +590,42 @@ def mix(a, b, k):
     return out
 
 
+def hold_bow(po, p):
+    """มือซ้ายหันคันธนูไปทางเป้า สายกับลูกศรตามมือขวา คันงอตามระยะน้าว"""
+    up, f = Vector((0, 0, 1)), Vector(p["aim"]).normalized()
+    left = up.cross(f)
+    if p["hold"]:
+        rest = po.parent("hand.L").to_quaternion()
+        po.aim("hand.L", f * math.cos(BOW_TURN) - left * math.sin(BOW_TURN), up, ARM_DIR, FWD)
+        po.G["hand.L"] = rest.slerp(po.G["hand.L"].to_quaternion(), p["hold"]).to_matrix()
+    grip = po.at("hand.L", ARM.world(*GRIP))
+    return grip - f * (p["pull"] + GRIP[2] - WRIST_AT) + left * GRIP[0]  # ข้อมือขวาที่กำสายพอดี
+
+
+DROP_AT, DROP_ALONG = Vector((0.8, -0.12, 0.035)), Vector((-0.12, 1, 0))
+
+
+def bend_bow(po, p):
+    side_axis = ARM.u * math.cos(BOW_TURN) - ARM.w * math.sin(BOW_TURN)
+    tilt = Matrix.Rotation(math.radians(p["cant"][1] * (1 - p["hold"])), 3, "Y") @ Matrix.Rotation(math.radians(p["cant"][0] * (1 - p["hold"])), 3, "X")
+    po.G["bow"] = tilt @ po.parent("bow")
+    po.move["bow"] = Vector()  # คีย์ทุกท่า ไม่งั้นค่าจากท่าอื่นค้าง
+    if p["drop"]:
+        flat = S.basis(DROP_ALONG, (0, 0, 1)) @ S.basis(FWD, side_axis).transposed()
+        po.G["bow"] = po.G["bow"].to_quaternion().slerp(flat.to_quaternion(), p["drop"]).to_matrix()
+        po.move["bow"] = (DROP_AT - po.head("bow")) * p["drop"]
+    r = Vector(ARM.world(*GRIP))
+    r.x = -r.x
+    rest = Vector(BONES["nock"][0])
+    po.move["nock"] = (po.at("hand.R", r) - po.at("bow", rest)) * p["draw"]
+    po.size["arrow"] = 1.0 if p["arrow"] > 0.5 else 0.001
+    flex = math.radians(14) * max(0, (p["pull"] + BRACE) / 0.45) * p["draw"]
+    for n, k in (("bow_top", 1), ("bow_low", -1)):
+        po.G[n] = po.parent(n) @ Matrix.Rotation(k * flex, 3, side_axis)
+        tip = BONES[n.replace("bow", "tip")][0]
+        po.move[n.replace("bow", "tip")] = po.at(n, tip) - po.at("bow", tip)
+
+
 def apply(po, p):
     po.begin()
     po.offset = Vector(p["off"])
@@ -580,14 +634,18 @@ def apply(po, p):
     a_l, a_r = ARM_DIR, Vector((-ARM_DIR.x, 0, ARM_DIR.z))
     fore = WRIST_AT - ELBOW_AT
     for s, a, wr, pole in ((".L", a_l, p["hl"], p["el"]), (".R", a_r, p["hr"], p["er"])):
+        if s == ".R" and p["draw"]:
+            wr = Vector(wr).lerp(hold_bow(po, p), p["draw"])
         up, lo = S.two_bone(po.head("upper_arm" + s), wr, ELBOW_AT, fore, pole)
         po.aim("upper_arm" + s, up, pole, a, BACK)
         if s == ".L":
             po.aim("forearm.L", lo, p["shield"], a, ARM.u)
+            hold_bow(po, p)
         else:
             blade_dir = Vector(p["blade"]).normalized()
             po.aim("forearm.R", lo, blade_dir, a, FWD)
             po.aim("hand.R", blade_dir, lo, FWD, a)
+            bend_bow(po, p)
         # เกราะไหล่ตามแขนครึ่งทาง ไม่ให้แทงคอ
         q = (po.parent("pauldron" + s).inverted() @ po.G["upper_arm" + s]).to_quaternion()
         swing = q @ Vector((0, 0, -1))
@@ -649,7 +707,7 @@ def pose_walk(t):
     p.update(
         off=(0.012 * s, 0, -0.05 - 0.028 * math.cos(2 * t * math.tau - 0.9)), hips=(11, 0, -9 * sw), spine=(4, 0, 6 * sw), chest=(4, 0, 11 * sw), neck=(-6, 0, -4 * sw), head=(-6, 0, -5 * sw),
         hr=(-0.44, -0.12 - 0.13 * sw, 1.03 + 0.03 * c2), blade=(-0.5, -0.25 - 0.14 * sw, 0.8 + 0.06 * c2),
-        hl=(0.33, -0.2 + 0.1 * sw, 1.13), shield=(0.8, -0.6, 0.05),
+        hl=(0.33, -0.2 + 0.1 * sw, 1.13), shield=(0.8, -0.6, 0.05), cant=(-12, 16, 0),
         fl=fl, fr=fr, pl=(al, 0, 4), pr=(ar, 0, -4),
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
@@ -666,8 +724,7 @@ STRIKE = dict(SWING, off=(0.03, -0.17, -0.14), hips=(12, 0, 18), spine=(9, 0, 14
 FOLLOW = dict(STRIKE, off=(0.04, -0.16, -0.15), hips=(12, 0, 28), spine=(8, 0, 18), chest=(8, 0, 20), hr=(0.2, -0.5, 0.92), blade=(0.86, -0.32, -0.4), cape=(0, 8, 20), front=(-12, 12), plume=8)
 
 
-def pose_atk(t):
-    keys = [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)]
+def keyed(t, keys):
     x = t * 8
     for (a, p), (b, q) in pairwise(keys):
         if x <= b:
@@ -676,10 +733,41 @@ def pose_atk(t):
     return GUARD
 
 
-FALL = dict(GUARD, off=(0, 0.02, -0.34), hips=(-14, 4, -10), spine=(16, 0, 0), chest=(16, 0, 0), neck=(16, 0, 6), head=(16, 0, 10), hr=(-0.46, -0.05, 0.62), blade=(-0.45, -0.8, -0.3), hl=(0.44, -0.1, 0.66), shield=(0.85, -0.3, 0.4),
+def pose_atk(t):
+    return keyed(t, [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)])
+
+
+# ยิงธนู: 1 = มือถึงสาย, 3–4 = น้าวสุด, 5 = ปล่อย
+NOCK = dict(GUARD, off=(0.02, 0, -0.05), hips=(1, 0, -32), spine=(0, 0, -10), chest=(0, 0, -14), neck=(2, 0, 20), head=(4, 0, 28), hl=(0.08, -0.58, 1.3), el=(0.8, 0.1, -0.5), shield=(1, 0, 0),
+            hr=(-0.2, -0.3, 1.28), er=(-0.9, 0.2, 0.1), blade=(0, 0, 1), fl=(0.13, -0.22, 0.095), fr=(-0.16, 0.2, 0.095), pl=(0, 0, 4), pr=(0, 0, -60), hold=1, draw=1, arrow=1, pull=0.17)  # fmt: skip
+DRAW = dict(
+    NOCK, off=(0.05, 0.01, -0.06), hips=(0, 0, -40), spine=(0, 0, -14), chest=(-3, 0, -18), neck=(2, 0, 26), head=(2, 0, 38), hl=(-0.03, -0.66, 1.47), er=(-0.6, 0.7, 0.15), pull=0.6, cape=(0, 4, 6)
+)
+HOLD = dict(DRAW, off=(0.05, 0.015, -0.065), pull=0.625)
+LOOSE = dict(DRAW, off=(0.05, 0.03, -0.055), chest=(-5, 0, -22), hr=(-0.36, 0.16, 1.5), blade=(-0.25, 0.1, 0.95), draw=0, arrow=0, pull=-BRACE, cape=(4, 8, 10), front=(-8, 6), plume=-10)
+LOWER = dict(LOOSE, off=(0.04, 0.02, -0.055), hl=(0.03, -0.62, 1.4), hr=(-0.4, 0.08, 1.36), blade=(-0.4, -0.1, 0.9), chest=(-2, 0, -16), cape=(3, 5, 12), front=(-4, 4), plume=4)
+# ร่ายคทา: 3 = ชูสุด, 5 = ยื่นหัวคทาออกไป มือซ้ายแผ่ตาม
+RAISE = dict(GUARD, off=(-0.01, 0.04, -0.045), hips=(-3, 0, -20), spine=(-4, 0, -8), chest=(-8, 0, -12), neck=(2, 0, 14), head=(0, 0, 18), hr=(-0.34, -0.1, 1.66), er=(-0.85, 0.45, -0.2), blade=(-0.08, 0.16, 0.98),
+             hl=(0.26, -0.4, 1.26), fl=(0.14, -0.18, 0.095), fr=(-0.18, 0.2, 0.095), cape=(0, 4, 8), front=(-2, 4), plume=6)  # fmt: skip
+SWEEP = dict(RAISE, off=(0.01, -0.05, -0.07), hips=(4, 0, -6), spine=(3, 0, 0), chest=(2, 0, -2), neck=(0, 0, 4), head=(0, 0, 4), hr=(-0.3, -0.42, 1.52), blade=(-0.06, -0.36, 0.93), hl=(0.32, -0.36, 1.26),
+             fl=(0.14, -0.34, 0.12), fr=(-0.18, 0.2, 0.105), pl=(-10, 0, 6), pr=(10, 0, -28), cape=(3, 9, 12), front=(-14, 4), plume=-12)  # fmt: skip
+CAST = dict(SWEEP, off=(0.02, -0.14, -0.11), hips=(9, 0, 10), spine=(6, 0, 8), chest=(6, 0, 10), neck=(-6, 0, -10), head=(-7, 0, -12), hr=(-0.14, -0.66, 1.36), er=(-0.85, 0.2, -0.45), blade=(0.03, -0.74, 0.67), hl=(0.4, -0.3, 1.34),
+            fl=(0.14, -0.4, 0.095), fr=(-0.18, 0.22, 0.125), pl=(0, 0, 6), pr=(22, 0, -24), cape=(4, 12, 14), front=(-20, 8), plume=-20)  # fmt: skip
+CALM = dict(CAST, off=(0.02, -0.12, -0.1), hr=(-0.18, -0.6, 1.3), blade=(0.0, -0.6, 0.78), cape=(0, 8, 18), front=(-12, 12), plume=6)
+
+
+def pose_atk_bow(t):
+    return keyed(t, [(0, GUARD), (1, NOCK), (3, DRAW), (4, HOLD), (5, LOOSE), (6, LOWER), (8, GUARD)])
+
+
+def pose_atk_staff(t):
+    return keyed(t, [(0, GUARD), (3, RAISE), (4, SWEEP), (5, CAST), (6, CALM), (8, GUARD)])
+
+
+FALL = dict(GUARD, cant=(-30, 0, 0), off=(0, 0.02, -0.34), hips=(-14, 4, -10), spine=(16, 0, 0), chest=(16, 0, 0), neck=(16, 0, 6), head=(16, 0, 10), hr=(-0.46, -0.05, 0.62), blade=(-0.45, -0.8, -0.3), hl=(0.44, -0.1, 0.66), shield=(0.85, -0.3, 0.4),
             fl=(0.15, -0.2, 0.095), fr=(-0.17, 0.22, 0.12), pr=(35, 0, -20), cape=(-4, 6, 24), front=(-10, 20), plume=16)  # fmt: skip
 DOWN = dict(GUARD, off=(0.0, -0.1, -0.8), hips=(-82, 0, -6), spine=(-2, 0, 0), chest=(0, 0, 4), neck=(4, 0, 10), head=(2, 0, 26), hr=(-0.62, 0.22, 0.13), er=(-0.8, -0.3, 0.2), blade=(-0.55, -0.82, -0.03), hl=(0.52, 0.12, 0.2), el=(0.7, 0, 0.6), shield=(0.25, -0.12, 0.96),
-            fl=(0.2, -0.86, 0.1), fr=(-0.2, -0.72, 0.1), pl=(-62, 0, 24), pr=(-50, 0, -30), knee=(0, -0.35, 1), cape=(0, 1, 1), front=(0, -4), plume=10)  # fmt: skip
+            fl=(0.2, -0.86, 0.1), fr=(-0.2, -0.72, 0.1), pl=(-62, 0, 24), pr=(-50, 0, -30), knee=(0, -0.35, 1), drop=1, cape=(0, 1, 1), front=(0, -4), plume=10)  # fmt: skip
 
 
 def pose_die(t):
@@ -709,6 +797,7 @@ def pose_hit(t):
         hr=(-0.05, 0.14, -0.1),
         hl=(-0.03, 0.1, 0.06),
         blade=(-0.2, 0.1, -0.35),
+        cant=(-16, 0, 0),
         cape=(12, 3, 6),
         front=(-10, 12),
         plume=-18,
@@ -717,13 +806,15 @@ def pose_hit(t):
 
 
 ANIMS = [("idle", 6, 5, pose_idle), ("walk", 8, 2, pose_walk), ("atk", 8, 2, pose_atk), ("die", 7, 3, pose_die), ("hit", 3, 2, pose_hit)]
+EXTRA = [("atk_bow", 8, 2, pose_atk_bow), ("atk_staff", 8, 2, pose_atk_staff)]  # ใช้แทน atk เมื่อถืออาวุธนั้น
+ATK_OF = {"bow": "atk_bow", "staff": "atk_staff"}
 
 
 def animate(rig):
     """อบท่าเป็นแอ็กชันแยกชื่อ เฟรมที่ render_sprites.py ใช้ = 1, 1+ก้าว, 1+2×ก้าว, …"""
     po = S.Poser(rig, BONES)
     rig.animation_data_create()
-    for name, n, step, fn in ANIMS:
+    for name, n, step, fn in ANIMS + EXTRA:
         act = bpy.data.actions.new(name)
         act.use_fake_user = True
         rig.animation_data.action = act
@@ -735,4 +826,5 @@ def animate(rig):
         act.frame_start, act.frame_end = 1, 1 + (n if loop else n - 1) * step
         act.use_cyclic = loop
     rig.animation_data.action = bpy.data.actions["idle"]
-    rig["himavanta_anims"] = json.dumps([[a, n, step] for a, n, step, _ in ANIMS])
+    rig["himavanta_anims"] = json.dumps([[a, n, step] for a, n, step, _ in ANIMS + EXTRA])
+    rig["himavanta_atk"] = json.dumps(ATK_OF)

@@ -21,6 +21,20 @@
       "request": "launch",
       "cwd": "${workspaceFolder}",
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind knight --wear '${input:wear}' --out '${input:sprites}'"
+    },
+    {
+      "name": "render_sprites.py (Blender) — อาวุธเป็นชั้นแยก",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind '${input:arm}' --wear '${input:body},${input:arm}' --layer '${input:arm}' --out '${input:sprites}'"
+    },
+    {
+      "name": "check_fit.py (Blender) — ตรวจของสวมทะลุ/จม",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/check_fit.py -- --wear '${input:wear}'"
     }
   ],
   "inputs": [
@@ -28,6 +42,8 @@
     { "id": "blend", "type": "promptString", "description": "ไฟล์ .blend", "default": "E:/rpg-build/models/vanguard_m.blend" },
     { "id": "sex", "type": "pickString", "description": "เพศของตัวฐาน", "options": ["m", "f"], "default": "m" },
     { "id": "wear", "type": "promptString", "description": "ชุดที่สวม", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev,sword" },
+    { "id": "body", "type": "promptString", "description": "ชุดที่สวม ไม่รวมอาวุธ", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev" },
+    { "id": "arm", "type": "pickString", "description": "อาวุธ", "options": ["sword", "axe", "staff", "bow", "dagger"], "default": "axe" },
     { "id": "sprites", "type": "promptString", "description": "โฟลเดอร์เก็บชีท", "default": "E:/rpg-build/out/knight" }
   ]
 }

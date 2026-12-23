@@ -5,6 +5,10 @@
 หนึ่งไฟล์ .blend ต่อเพศ ข้างในมีคอลเลกชันต่อชุด เลือกตอนเรนเดอร์ด้วย render_sprites.py --wear
   body, hair, cloth                ตัวฐาน (ตัวละครใหม่ที่ยังไม่มีของสวม)
   sword, body_ev, belt_leather, gloves_ev, boots_ev   ชุดเริ่มต้น ชื่อ = รหัสไอเทมใน rpg-core.js
+  axe, staff, bow, dagger          อาวุธอื่น ปั้นใน items.py (ถือทีละชิ้น)
+  helm_ar, body_ar, gloves_ar, boots_ar, belt_chain   ชุดเหล็ก (items.py)
+  helm_ev, helm_es, body_es        หมวกหนัง ผ้าโพกเวท ชุดคลุมเวท (items.py)
+  hair_under                       ผมใต้หมวก render_sprites.py สลับให้เองเมื่อมี helm_*
   royal, royal_arms                ชุดลงรักทองขั้นสูง + ดาบใหญ่และโล่ (ปั้นเฉพาะสัดส่วนชาย ใส่คู่กับ body)
 ออกแบบเอง ไม่อิงตัวละครของเกมอื่น
 """
@@ -20,7 +24,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import body as B
+import items
 import sculpt as S
+from items import cuff_base, glove_weights, hem_cones, hip_cone, scales, sword_local, tasset_weights, vest_base
 from sculpt import (
     Part,
     cap,
@@ -38,14 +44,6 @@ from sculpt import (
 
 
 # ---------- เกราะ ----------
-def scales(u, v, n, h):
-    """เกล็ดกลีบบัวซ้อนเหลื่อม: คืน (ระดับนูน 0..1, เส้นขอบ 0..1)"""
-    row = np.floor(v / h)
-    a, b = S.cell(u + (row % 2) * 0.5 / n, n), v / h - row
-    edge = np.abs(a) - 0.5 * np.sqrt(np.clip(b * 1.35, 0, 1))
-    return smoothstep(0.02, -0.16, edge) * (1 - 0.6 * b), smoothstep(0.06, 0.03, np.abs(edge + 0.05))
-
-
 def chest_region(P):
     ax = np.abs(P[0])
     arm_hole = 0.096 - np.sqrt((ax - 0.235) ** 2 + ((P[2] - 1.42) * 0.8) ** 2)
@@ -149,12 +147,6 @@ def belt(P):
 
 # แผ่นเกราะสะโพก: กลีบบัวสองชั้นรอบเอว (มุมกลาง, ครึ่งกว้าง, บน, ปลายล่าง, ระยะยก)
 TASSETS = [(0.98, 0.125, 1.0, 0.615, 0.0), (1.98, 0.13, 1.0, 0.63, 0.0), (0.98, 0.1, 1.0, 0.775, 0.017), (1.98, 0.105, 1.0, 0.785, 0.017)]
-
-
-def hip_cone(P, lift):
-    z = np.clip(1.0 - P[2], 0, 1)
-    rx, ry = 0.186 + 0.2 * z + lift, 0.142 + 0.2 * z + lift
-    return (np.sqrt((P[0] / rx) ** 2 + ((P[1] - 0.012) / ry) ** 2) - 1) * np.minimum(rx, ry) * 1.1
 
 
 def tasset(P, t, rim):
@@ -361,15 +353,6 @@ def cape(P):
     return np.maximum(d, np.maximum(np.abs(x) - w, np.maximum(-cape_hem(x, z), z - 1.487)) * 0.8)
 
 
-def hem_cones(u, v, n, h):
-    """กรวยเชิง: แถวกรวยแหลมบนชายผ้า (u ตามชาย, v สูงจากชาย)"""
-    c = S.cell(u, n) / n
-    big = ogive(c, v, 0.44 / n, h, 1.4)
-    small = ogive(c, v, 0.24 / n, h * 0.62, 1.4)
-    line = np.maximum(smoothstep(0.0042, 0.002, np.abs(big)), smoothstep(0.001, -0.001, small))
-    return line * (v > 0)
-
-
 def cape_mask(P):
     x, z = P[0], P[2]
     _, w, k = cape_shape(x, z)
@@ -465,11 +448,6 @@ def plume(P):
 
 
 # ---------- อาวุธ ----------
-def sword_local(P):
-    u, v, w = B.ARM.local((-P[0], P[1], P[2]))
-    return u - B.GRIP[0], v, w - B.GRIP[2]  # n = หนา, s = ตามใบ, e = ทางคม
-
-
 def blade_shape(s):
     k = np.clip((s - 0.09) / 0.8, 0, 1)
     return -0.085 * k**2.2, (0.027 + 0.012 * k) * np.sqrt(np.clip((1 - k) / 0.16, 0, 1)) + 0.0005
@@ -581,12 +559,6 @@ def short_grip(P):
 
 
 # ---------- ชุดหนังเริ่มต้น: body_ev เสื้อหนังเบา · belt_leather · gloves_ev · boots_ev ----------
-def vest_base(P):
-    """ผิวรองเสื้อหนัง: ตัว + ผ้าพื้น เกลี่ยเรียบ จึงพอดีทั้งชายและหญิง"""
-    d = smin(B.clothed(P), ell(P, (0, -0.045, 1.35), (B.mf(0.14, 0.118), 0.07, 0.075)), 0.06)
-    return smin(d, ell(P, (0, -0.0, 1.03), (B.mf(0.168, 0.158), 0.13, 0.06)), 0.05)
-
-
 def vest_region(P):
     """คอวีตื้น วงแขนกว้าง ชายเสื้อผ่าหน้า-ข้าง"""
     x, y, z = P
@@ -719,13 +691,6 @@ def buckle(P):
     return np.maximum(np.minimum(ring, bar), P[1])
 
 
-def cuff_base(P):
-    s = B.mf(1.0, 0.86)
-    L = B.ARM.local(P)
-    Q = (L[0] / s, L[1] / s, L[2])
-    return cap(Q, (0, 0, B.ELBOW_AT + 0.04), (0, 0, B.WRIST_AT + 0.02), 0.047, 0.032) * s, Q
-
-
 def glove(P):
     """ถุงมือหนังเปิดนิ้ว + ปลอกแขนหนังสอบ"""
     d, (u, v, w) = cuff_base(P)
@@ -770,11 +735,6 @@ def shoe_strap(P):
 
 
 # ---------- ประกอบ ----------
-def tasset_weights(P):
-    k = 0.92 * smoothstep(0.99, 0.86, P[2]) * smoothstep(2.6, 1.9, np.arctan2(np.abs(P[0]), -P[1]))
-    return {"hips": 1 - k, "tasset.L": k}
-
-
 def headband_weights(P):
     k = smoothstep(0.112, 0.15, P[1]) * smoothstep(1.71, 1.67, P[2])
     return {"head": 1 - k, "tail": k}
@@ -783,11 +743,6 @@ def headband_weights(P):
 def sash_weights(P):
     k = smoothstep(-0.135, -0.155, P[1]) * smoothstep(1.0, 0.94, P[2])
     return {"hips": 1 - k, "front1": k}
-
-
-def glove_weights(P):
-    k = smoothstep(B.WRIST_AT - 0.012, B.WRIST_AT + 0.012, B.ARM.local(P)[2])
-    return {"forearm.L": 1 - k, "hand.L": k}
 
 
 def plume_weights(P):
@@ -824,6 +779,7 @@ def materials():
     S.material("leather", ("#3a2014", 0.55, 0.0), grain=0.4, grain_scale=120, dirt=0.5)
     S.material("steel", ("#eef2f4", 0.42, 0.55), gold, grain=0.05, dirt=0.4)
     S.material("jade", ("#0d9468", 0.1, 0.0), coat=0.9, emit=0.12)
+    items.materials()
     S.material("plume", ("#8f0f16", 0.75, 0.0), sheen=0.1, grain=0.9, grain_scale=140, dirt=0.7)
 
 
@@ -897,6 +853,7 @@ def build(coarse, only):
     add("short_blade", short_blade, (sx[0], -0.7, c.z - 0.06), (sx[1], -0.07, c.z + 0.09), 0.0013 * f, "edge", "hand.R", mask=short_blade_mask, smooth=3, ratio=0.4)
     add("short_guard", short_guard, (sx[0], -0.11, c.z - 0.06), (sx[1], 0.14, c.z + 0.06), 0.0018 * f, "iron", "hand.R", smooth=1)
     add("short_grip", short_grip, (sx[0], -0.09, c.z - 0.05), (sx[1], 0.12, c.z + 0.05), 0.0014 * f, "cord", "hand.R", smooth=1)
+    items.build(wear, add, f)
     if B.SEX == "f":  # ชุดลงรักทองยังปั้นตามสัดส่วนชาย
         return run(jobs)
 
@@ -948,6 +905,9 @@ def build(coarse, only):
     return run(jobs)
 
 
+STARTER = ("body", "hair", "cloth", "body_ev", "belt_leather", "gloves_ev", "boots_ev", "sword")  # ชุดที่เปิดไว้ในไฟล์ .blend
+
+
 def run(jobs):
     with ThreadPoolExecutor(6) as pool:  # numpy ปล่อย GIL ระหว่างคำนวณ
         return list(pool.map(lambda j: (j[0], Part(j[1], *j[2], **j[3])), jobs))
@@ -973,7 +933,7 @@ def main():
         if not coll:
             coll = bpy.data.collections.new(group)
             root.children.link(coll)
-            coll.hide_viewport = coll.hide_render = group.startswith("royal")
+            coll.hide_viewport = coll.hide_render = group not in STARTER
         part.build(rig, B.BONES, coll)
     S.finish(rig)
     B.animate(rig)
