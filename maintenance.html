@@ -26,7 +26,7 @@
 <style>
 .mnt-page{max-width:none}
 .mnt-top{flex-shrink:0;padding:var(--ome-sp-4) 16px 0;background:var(--ome-surface-0)}
-.mnt-top .page-head{align-items:center;margin-bottom:var(--ome-sp-3)}
+.mnt-top .page-head{align-items:center;margin-bottom:0}
 .mnt-top .page-head h1{flex:1;margin:0}
 .mnt-main{flex:1;min-height:0;overflow:auto;padding:var(--ome-sp-4) 16px calc(var(--ome-sp-6) + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .mnt-wrap{max-width:1080px;margin:0 auto}
@@ -100,16 +100,58 @@
 .insp-draft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:var(--ome-radius-md);background:var(--ome-warn-soft);color:var(--ome-warn-ink);font-size:var(--ome-fs-sm)}
 .insp-draft[hidden]{display:none}
 .insp-draft .grow{flex:1}
-.mnt-steps{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
-.mnt-steps > *{flex:1 1 0}
-.mnt-steps > :first-child{flex-basis:100%}
-.mnt-steps[hidden],.mnt-state[hidden]{display:none}
+.mnt-top .page-head{gap:var(--ome-sp-2);min-height:44px}
+#navHome,#woSteps{display:contents}
+#navHome[hidden]{display:none}
+#navBack{margin-left:calc(-1 * var(--ome-sp-3))}
+.mnt-foot{flex:none;padding:var(--ome-sp-3) 16px calc(var(--ome-sp-4) + env(safe-area-inset-bottom,0px))}
+.mnt-foot[hidden]{display:none}
+.mnt-foot > *{display:flex;width:100%;max-width:720px;min-height:52px;margin:0 auto}
+#viewSections{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
+#dFilter:not([open]) ~ #aList .pick{display:none} /* ติ๊กเลือก = ใช้ตอนพิมพ์ป้าย ซึ่งอยู่ในตัวกรอง */
+#tab-wo .mnt-bar{flex-wrap:nowrap}
+#tab-wo .mnt-bar select{flex:1 1 0;min-width:0}
+#tab-today,#tab-io{max-width:720px;margin:0 auto}
+.mnt-now{display:flex;flex-direction:column;gap:var(--ome-sp-4);cursor:pointer}
+.mnt-now .t{font-size:var(--ome-fs-lg);font-weight:600;overflow-wrap:anywhere}
+.mnt-now > button{width:100%;min-height:52px}
+.mnt-page .m,.mnt-dialog .m{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.is-err{color:var(--ome-err-ink)}
+.is-warn{color:var(--ome-warn-ink)}
+.mnt-page .list-row[role=button]{cursor:pointer;min-height:60px;border:0}
+.mnt-page .list-row + .list-row[role=button]{box-shadow:inset 0 1px 0 var(--ome-border)} /* เส้นคั่นแถว ไม่ใช่ขอบปุ่ม */
+.mnt-page .list-row .end.tx{font-size:var(--ome-fs-sm);color:var(--ome-text-2);white-space:nowrap}
+.mnt-page .list-row .end.tx.is-err{color:var(--ome-err-ink)}
+.mnt-page .list-row .end.tx.is-warn{color:var(--ome-warn-ink)}
+.mnt-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mnt-links,.mnt-tools{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.mnt-links{justify-content:center}
+.mnt-in{display:flex;gap:var(--ome-sp-2)}
+.mnt-in input{flex:1;min-width:0}
+.mnt-in > button{flex:none}
+.mnt-more > summary{width:max-content;margin-left:calc(-1 * var(--ome-sp-4));list-style:none}
+.mnt-more > summary::-webkit-details-marker{display:none}
+.mnt-more > summary::after{content:'';width:6px;height:6px;margin-top:-3px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.mnt-more[open] > summary::after{transform:rotate(225deg);margin-top:3px}
+.mnt-more{margin-top:var(--ome-sp-2)}
+.mnt-more[open] > summary{margin-bottom:var(--ome-sp-2)}
+.mnt-more > .disclosure-body,.mnt-panel{display:flex;flex-direction:column;gap:var(--ome-sp-3)}
+.mnt-panel[hidden]{display:none}
+.mnt-sum .t{font-weight:600}
+.mnt-sum .t:empty{display:none}
+#dlgWo .dialog-body,#dlgWoNew .dialog-body{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
+#dlgWo .dialog-body > *,#dlgWoNew .dialog-body > *{margin-top:0;flex:none}
+#dlgWo .dialog-body > :is([hidden],:empty){display:none}
+#dlgWo .dialog-foot .btn,#dlgWoNew .dialog-foot .btn{flex:1 1 0;min-height:52px}
+#dlgWo .dialog-head .btn,#dlgWoNew .dialog-head .btn{margin-left:calc(-1 * var(--ome-sp-3))}
+@media (max-width:640px){ /* มือถือ: หนึ่งจอทำเรื่องเดียว — แจ้งซ่อม/ใบงานเต็มจอ */
+  #dlgWo[open],#dlgWoNew[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #dlgWo .dialog-head,#dlgWoNew .dialog-head{padding-top:calc(var(--ome-sp-3) + env(safe-area-inset-top,0px))}
+  #dlgWo .dialog-foot,#dlgWoNew .dialog-foot{border-top:0;padding-bottom:calc(var(--ome-sp-4) + env(safe-area-inset-bottom,0px))}
+}
 .mnt-sla{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--ome-sp-2) var(--ome-sp-3);align-items:center;font-size:var(--ome-fs-sm)}
 #wnPrio,#woFix{display:flex}
 #wnPrio > button,#woFix > button{flex:1 1 auto}
-#wnMore,#woResult,#woMore{flex:none}
-#woMore .disclosure-body,#woResult .disclosure-body,#wnMore .disclosure-body{display:flex;flex-direction:column;gap:var(--ome-sp-3)}
-.mnt-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #printArea{display:none}
 @media print{
   @page{size:A4;margin:8mm}
@@ -136,35 +178,32 @@
 <main class="page mnt-page">
   <div class="mnt-top">
     <div class="page-head">
-      <h1 data-i18n="mnt.title">บันทึกงานบำรุงรักษา</h1>
+      <button class="btn icon ghost" type="button" id="navBack" aria-label="กลับ" data-i18n-attr="aria-label:mnt.back" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+      <h1 id="pageTitle" data-i18n-skip>วันนี้</h1>
       <span class="badge info" id="pendBadge" hidden></span>
       <span class="badge warn" id="offBadge" hidden data-i18n="mnt.offline">ออฟไลน์</span>
+      <span id="navHome"><button class="btn icon ghost" type="button" data-tab="assets" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-box"/></svg></button><button class="btn icon ghost" type="button" data-tab="io" aria-label="ตั้งค่า" data-i18n-attr="aria-label:mnt.io"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button></span>
     </div>
-    <div class="tabs" id="tabs" role="tablist"></div>
   </div>
 
   <div class="mnt-main" id="main">
     <div class="mnt-wrap" id="listView">
       <section id="tab-today" role="tabpanel" aria-label="วันนี้" hidden data-i18n-attr="aria-label:mnt.today">
-        <div class="mnt-bar">
-          <button class="btn primary" type="button" id="tNew"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-wrench"/></svg><span data-i18n="mnt.reportFault">แจ้งซ่อม</span></button>
-          <button class="btn" type="button" id="tScan"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg><span data-i18n="mnt.scan">สแกน</span></button>
-        </div>
-        <div class="stack" id="tBody" style="margin-top:var(--ome-sp-3)"></div>
+        <div class="stack" id="tBody"></div>
       </section>
       <section id="tab-assets" hidden role="tabpanel" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets">
         <div class="mnt-bar">
           <input id="aSearch" class="input grow" type="search" placeholder="รหัส / ชื่อ / เลขเครื่อง" autocomplete="off" aria-label="ค้นหา" data-i18n-attr="placeholder:mnt.searchPh,aria-label:mnt.search">
-          <button class="btn primary" type="button" id="aAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.addAsset">เพิ่มอุปกรณ์</span></button>
-          <button class="btn" type="button" id="aScan"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg><span data-i18n="mnt.scan">สแกน</span></button>
-          <button class="btn" type="button" id="aPrint"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-qr-code"/></svg><span data-i18n="mnt.printQr">พิมพ์ป้าย QR</span></button>
+          <button class="btn icon" type="button" id="aScan" aria-label="สแกน" data-i18n-attr="aria-label:mnt.scan"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg></button>
+          <button class="btn icon primary" type="button" id="aAdd" aria-label="เพิ่มอุปกรณ์" data-i18n-attr="aria-label:mnt.addAsset"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button>
         </div>
-        <div class="mnt-filter" style="margin-top:var(--ome-sp-3)">
+        <details class="mnt-more" id="dFilter"><summary class="btn ghost" data-i18n="mnt.filter">ตัวกรอง</summary><div class="mnt-filter">
           <select id="fSite" class="select" aria-label="สถานที่" data-i18n-attr="aria-label:mnt.site"></select>
           <select id="fSystem" class="select" aria-label="ระบบ" data-i18n-attr="aria-label:mnt.system"></select>
           <select id="fType" class="select" aria-label="ประเภท" data-i18n-attr="aria-label:mnt.type"></select>
           <select id="fStatus" class="select" aria-label="สถานะ" data-i18n-attr="aria-label:mnt.status"></select>
-        </div>
+          <button class="btn" type="button" id="aPrint"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-qr-code"/></svg><span data-i18n="mnt.printQr">พิมพ์ป้าย QR</span></button>
+        </div></details>
         <div class="mnt-list" id="aList" style="margin-top:var(--ome-sp-3)"></div>
         <div class="mnt-sub" style="margin-top:var(--ome-sp-4)">
           <details class="disclosure" id="dSites">
@@ -200,33 +239,12 @@
           <select id="wfStatus" class="select" aria-label="สถานะ" data-i18n-attr="aria-label:mnt.status"></select>
           <select id="wfSite" class="select" aria-label="สถานที่" data-i18n-attr="aria-label:mnt.site"></select>
           <select id="wfPrio" class="select" aria-label="ความเร่งด่วน" data-i18n-attr="aria-label:mnt.priority"></select>
-          <span class="grow"></span>
-          <button class="btn primary" type="button" id="wNew"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-wrench"/></svg><span data-i18n="mnt.reportFault">แจ้งซ่อม</span></button>
         </div>
         <div id="wList" style="margin-top:var(--ome-sp-3)"></div>
       </section>
-      <section id="tab-io" role="tabpanel" aria-label="ข้อมูล/ตั้งค่า" hidden data-i18n-attr="aria-label:mnt.io">
+      <section id="tab-io" role="tabpanel" aria-label="ตั้งค่า" hidden data-i18n-attr="aria-label:mnt.io">
         <div class="stack">
-          <section class="card" id="ioImport">
-            <div class="card-head"><h2 data-i18n="mnt.importFrom">นำเข้าจาก est-cost</h2></div>
-            <div class="field"><label for="ioFile" data-i18n="mnt.inputFile">ไฟล์ input (.xlsx)</label><input id="ioFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
-            <p class="mnt-msg" id="ioMsg" role="alert"></p>
-            <div id="ioPreview"></div>
-            <div class="row" style="margin-top:var(--ome-sp-3)"><button class="btn primary" type="button" id="ioGo" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg><span data-i18n="mnt.import">นำเข้า</span></button></div>
-          </section>
-          <section class="card" id="ioExport">
-            <div class="card-head"><h2 data-i18n="mnt.exportXlsx">ส่งออก Excel</h2></div>
-            <div class="frow">
-              <div class="field"><label for="exFrom" data-i18n="mnt.from">ตั้งแต่</label><input id="exFrom" type="date"></div>
-              <div class="field"><label for="exTo" data-i18n="mnt.to">ถึง</label><input id="exTo" type="date"></div>
-            </div>
-            <div class="field" style="margin-top:var(--ome-sp-3)"><label data-i18n="mnt.freqsInPm">ความถี่ที่รวมในแถว PM</label><div class="segmented" id="exFreqs" role="group" aria-label="ความถี่" data-i18n-attr="aria-label:mnt.freq"></div></div>
-            <p class="mnt-msg" id="exMsg" role="alert"></p>
-            <div class="row" style="margin-top:var(--ome-sp-3)"><button class="btn primary" type="button" id="exGo"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="mnt.export">ส่งออก</span></button>
-              <button class="btn" type="button" id="exOpen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chart-column"/></svg><span data-i18n="mnt.openInReport">เปิดใน นำเสนอรายงาน</span></button></div>
-          </section>
-          <section class="card" id="ioSla">
-            <div class="card-head"><h2 data-i18n="mnt.slaTitle">SLA งานซ่อม (CM)</h2></div>
+          <details class="disclosure" id="ioSla"><summary data-i18n="mnt.slaTitle">SLA งานซ่อม (CM)</summary><div class="disclosure-body">
             <div class="mnt-sla">
               <span></span><span id="slaHR" class="muted" data-i18n="mnt.slaResp">เข้าถึง (ชม.)</span><span id="slaHF" class="muted" data-i18n="mnt.slaFix">ซ่อมเสร็จ (ชม.)</span>
               <span id="sla_l_high" data-i18n="mnt.prioHigh">สูง</span>
@@ -247,9 +265,8 @@
             </div>
             <label class="check" style="margin-top:var(--ome-sp-3)"><input type="checkbox" id="slaPause"> <span data-i18n="mnt.pauseParts">หยุดนับระหว่างรออะไหล่</span></label>
             <p class="mnt-msg" id="slaMsg" role="alert"></p>
-          </section>
-          <section class="card" id="ioSettings">
-            <div class="card-head"><h2 data-i18n="mnt.settings">ค่าตั้ง</h2></div>
+          </div></details>
+          <details class="disclosure" id="ioSettings"><summary data-i18n="mnt.settings">ค่าตั้ง</summary><div class="disclosure-body">
             <div class="frow">
               <div class="field"><label for="stStart" data-i18n="mnt.startMonth">เดือนเริ่มสัญญา</label><input id="stStart" type="month"></div>
               <div class="field"><label for="stInspector" data-i18n="mnt.defInspector">ผู้ตรวจเริ่มต้น</label><input id="stInspector" type="text" maxlength="80" autocomplete="off"></div>
@@ -259,13 +276,30 @@
               <div class="field"><label for="stLine" data-i18n="mnt.line">สาย (Line)</label><input id="stLine" type="text" maxlength="60" autocomplete="off"></div>
             </div>
             <div class="field" style="margin-top:var(--ome-sp-3)"><label data-i18n="mnt.labelSizeA4">ขนาดป้าย QR ต่อแผ่น A4</label><div class="segmented" id="stLabel" role="group" aria-label="ขนาดป้าย" data-i18n-attr="aria-label:mnt.labelSize"></div></div>
-          </section>
+          </div></details>
+          <details class="disclosure" id="ioImport"><summary data-i18n="mnt.importFrom">นำเข้าจาก est-cost</summary><div class="disclosure-body">
+            <div class="field"><label for="ioFile" data-i18n="mnt.inputFile">ไฟล์ input (.xlsx)</label><input id="ioFile" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>
+            <p class="mnt-msg" id="ioMsg" role="alert"></p>
+            <div id="ioPreview"></div>
+            <div class="row" style="margin-top:var(--ome-sp-3)"><button class="btn primary" type="button" id="ioGo" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg><span data-i18n="mnt.import">นำเข้า</span></button></div>
+          </div></details>
+          <details class="disclosure" id="ioExport"><summary data-i18n="mnt.exportXlsx">ส่งออก Excel</summary><div class="disclosure-body">
+            <div class="frow">
+              <div class="field"><label for="exFrom" data-i18n="mnt.from">ตั้งแต่</label><input id="exFrom" type="date"></div>
+              <div class="field"><label for="exTo" data-i18n="mnt.to">ถึง</label><input id="exTo" type="date"></div>
+            </div>
+            <div class="field" style="margin-top:var(--ome-sp-3)"><label data-i18n="mnt.freqsInPm">ความถี่ที่รวมในแถว PM</label><div class="segmented" id="exFreqs" role="group" aria-label="ความถี่" data-i18n-attr="aria-label:mnt.freq"></div></div>
+            <p class="mnt-msg" id="exMsg" role="alert"></p>
+            <div class="row" style="margin-top:var(--ome-sp-3)"><button class="btn primary" type="button" id="exGo"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="mnt.export">ส่งออก</span></button>
+              <button class="btn" type="button" id="exOpen"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chart-column"/></svg><span data-i18n="mnt.openInReport">เปิดใน นำเสนอรายงาน</span></button></div>
+          </div></details>
         </div>
       </section>
     </div>
 
     <div class="mnt-wrap mnt-view" id="assetView" hidden></div>
   </div>
+  <div class="mnt-foot" id="foot" hidden><button class="btn primary" type="button" id="tNew"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.reportFault">แจ้งซ่อม</span></button></div>
 </main>
 
 <dialog class="dialog mnt-dialog" id="dlgAsset" aria-labelledby="dlgAssetTitle">
@@ -403,12 +437,14 @@
 
 <dialog class="dialog mnt-dialog" id="dlgWoNew" aria-labelledby="woNewTitle">
   <form method="dialog" id="formWoNew" novalidate>
-    <div class="dialog-head"><h2 id="woNewTitle">แจ้งซ่อม</h2></div>
+    <div class="dialog-head"><button class="btn icon ghost" type="button" id="wnCancel" aria-label="ยกเลิก" data-i18n-attr="aria-label:mnt.cancel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><h2 id="woNewTitle">แจ้งซ่อม</h2></div>
     <div class="dialog-body">
-      <div class="field"><label for="wnAsset" data-i18n="mnt.assetCode">รหัสอุปกรณ์</label><input id="wnAsset" type="text" list="woAssetList" autocomplete="off"><datalist id="woAssetList"></datalist></div>
-      <div class="field"><label for="wnSymptom" data-i18n="mnt.symptom">อาการ</label><textarea id="wnSymptom" rows="2" maxlength="500"></textarea></div>
+      <div class="field"><label for="wnAsset" data-i18n="mnt.asset1">อุปกรณ์</label><div class="mnt-in"><input id="wnAsset" type="text" list="woAssetList" autocomplete="off"><button class="btn icon" type="button" id="wnScan" aria-label="สแกน" data-i18n-attr="aria-label:mnt.scan"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scan-line"/></svg></button></div><datalist id="woAssetList"></datalist></div>
+      <div class="field"><label for="wnSymptom" data-i18n="mnt.symptom">อาการ</label><div class="mnt-in"><input id="wnSymptom" type="text" maxlength="500" autocomplete="off"><button class="btn icon" type="button" id="wnCam" aria-label="ถ่ายรูป" data-i18n-attr="aria-label:mnt.takePhoto"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg></button></div></div>
+      <div class="insp-photos" id="wnPhotos"></div>
+      <input type="file" id="wnFile" accept="image/*" capture="environment" hidden>
       <div class="field"><label data-i18n="mnt.priority">ความเร่งด่วน</label><div class="segmented" id="wnPrio" role="group" aria-label="ความเร่งด่วน" data-i18n-attr="aria-label:mnt.priority"></div></div>
-      <details class="disclosure" id="wnMore"><summary data-i18n="mnt.more">เพิ่มเติม</summary><div class="disclosure-body">
+      <details class="mnt-more" id="wnMore"><summary class="btn ghost" data-i18n="mnt.more">เพิ่มเติม</summary><div class="disclosure-body">
         <div class="field"><label for="wnAt" data-i18n="mnt.reportedTime">เวลาที่แจ้ง</label><input id="wnAt" type="datetime-local"></div>
         <div class="field"><label for="wnBy" data-i18n="mnt.reporter">ผู้แจ้ง</label><input id="wnBy" type="text" maxlength="80" autocomplete="off"></div>
         <div class="field"><label for="wnKind" data-i18n="mnt.woKind">ชนิดงาน</label><select id="wnKind"><option value="cm" data-i18n="mnt.kindCm">ซ่อม (CM)</option><option value="pm">PM</option></select></div>
@@ -416,31 +452,35 @@
       <p class="mnt-msg" id="wnMsg" role="alert"></p>
     </div>
     <div class="dialog-foot">
-      <button class="btn ghost" type="button" id="wnSkip" style="margin-right:auto" hidden data-i18n="mnt.skip">ข้าม</button>
-      <button class="btn" type="button" id="wnCancel" data-i18n="mnt.cancel">ยกเลิก</button>
-      <button class="btn primary" type="submit" data-i18n="mnt.createWo">สร้างใบสั่งงาน</button>
+      <button class="btn ghost" type="button" id="wnSkip" hidden data-i18n="mnt.skip">ข้าม</button>
+      <button class="btn primary" type="submit" data-i18n="mnt.save">บันทึก</button>
     </div>
   </form>
 </dialog>
 
 <dialog class="dialog mnt-dialog insp-dlg" id="dlgWo" aria-labelledby="woTitle">
   <form method="dialog" id="formWo" novalidate>
-    <div class="dialog-head insp-head"><h2 id="woTitle" class="t">ใบสั่งงาน</h2></div>
+    <div class="dialog-head"><button class="btn icon ghost" type="button" id="woClose" aria-label="กลับ" data-i18n-attr="aria-label:mnt.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><h2 id="woTitle" data-i18n-skip></h2></div>
     <div class="dialog-body">
-      <div class="muted" id="woMeta"></div>
-      <div class="mnt-state" id="woSla" hidden></div>
-      <div class="mnt-steps" id="woSteps"></div>
+      <div class="mnt-sum"><div class="t" id="woSub" data-i18n-skip></div><div class="m" id="woMeta"></div></div>
+      <div class="segmented" id="woFix" role="group" aria-label="การซ่อม" data-i18n-attr="aria-label:mnt.fixType"></div>
+      <div class="field" id="woDone"><label for="woAction" data-i18n="mnt.whatDone">ทำอะไรไป</label><textarea id="woAction" rows="3" maxlength="500"></textarea></div>
       <div class="field" id="woLate" hidden><label for="woReason" data-i18n="mnt.slaReason">เหตุผลที่เกิน SLA</label><input id="woReason" type="text" list="woReasonList" maxlength="200" autocomplete="off"><datalist id="woReasonList"></datalist></div>
-      <details class="disclosure" id="woResult"><summary data-i18n="mnt.result">ผลการซ่อม</summary><div class="disclosure-body">
-      <div class="field"><label data-i18n="mnt.fixType">การซ่อม</label><div class="segmented" id="woFix" role="group" aria-label="การซ่อม" data-i18n-attr="aria-label:mnt.fixType"></div></div>
-      <div class="field"><label for="woCause" data-i18n="mnt.cause">สาเหตุ</label><textarea id="woCause" rows="2" maxlength="500"></textarea></div>
-      <div class="field"><label for="woAction" data-i18n="mnt.action">วิธีแก้</label><textarea id="woAction" rows="2" maxlength="500"></textarea></div>
-      <div class="field"><label data-i18n="mnt.partsUsed">อะไหล่ที่ใช้</label>
+      <div class="field" id="woNoteBox"><label for="woNote" data-i18n="mnt.note">บันทึก</label><textarea id="woNote" rows="2" maxlength="500"></textarea></div>
+      <div class="insp-photos" id="woPhotos"></div>
+      <input type="file" id="woFile" accept="image/*" capture="environment" hidden>
+      <div class="mnt-tools">
+        <button class="btn ghost" type="button" id="woCam"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-camera"/></svg><span data-i18n="mnt.photo1">รูป</span></button>
+        <button class="btn ghost" type="button" data-panel="woPartsBox" aria-expanded="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-package"/></svg><span data-i18n="mnt.parts1">อะไหล่</span></button>
+        <button class="btn ghost" type="button" data-panel="woMore" aria-expanded="false" data-i18n="mnt.more">เพิ่มเติม</button>
+      </div>
+      <div class="mnt-panel" id="woPartsBox" hidden>
         <div class="mnt-items" id="woParts"></div>
         <div class="row" style="justify-content:space-between"><button class="btn sm" type="button" id="woPartAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.addPart">เพิ่มอะไหล่</span></button><span class="muted" id="woMat"></span></div>
       </div>
-      </div></details>
-      <details class="disclosure" id="woMore"><summary data-i18n="mnt.details">รายละเอียด</summary><div class="disclosure-body">
+      <div class="mnt-panel" id="woMore" hidden>
+      <div class="m" id="woNo"></div>
+      <div class="field"><label for="woCause" data-i18n="mnt.cause">สาเหตุ</label><textarea id="woCause" rows="2" maxlength="500"></textarea></div>
       <div class="frow">
         <div class="field"><label for="woStatus" data-i18n="mnt.status">สถานะ</label><select id="woStatus"></select></div>
         <div class="field"><label for="woPrio" data-i18n="mnt.priority">ความเร่งด่วน</label><select id="woPrio"><option value="high" data-i18n="mnt.prioHigh">สูง</option><option value="normal" data-i18n="mnt.prioNormal">ปกติ</option><option value="low" data-i18n="mnt.prioLow">ต่ำ</option></select></div>
@@ -459,15 +499,12 @@
         <div class="field"><label for="woLabor" data-i18n="mnt.labor">ค่าแรง (บาท)</label><input id="woLabor" type="number" inputmode="decimal" min="0" step="any"></div>
         <div class="field"><label for="woOther" data-i18n="mnt.otherCost">ค่าใช้จ่ายอื่น (บาท)</label><input id="woOther" type="number" inputmode="decimal" min="0" step="any"></div>
       </div>
-      </div></details>
-      <div class="field"><label for="woNote" data-i18n="mnt.note">บันทึก</label><textarea id="woNote" rows="2" maxlength="500"></textarea></div>
-      <div class="insp-photos" id="woPhotos"></div>
-      <input type="file" id="woFile" accept="image/*" capture="environment" hidden>
+      </div>
       <div id="woTimeline"></div>
       <p class="mnt-msg" id="woMsg" role="alert"></p>
     </div>
     <div class="dialog-foot">
-      <button class="btn" type="button" id="woClose" data-i18n="mnt.close">ปิด</button>
+      <span id="woSteps"></span>
       <button class="btn primary" type="submit" id="woSave">บันทึก</button>
     </div>
   </form>
