@@ -449,8 +449,16 @@ export function create() {
     });
     base.wall.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.wall = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); carry(false);
+  function pods(n) { // ชุด Docker: แคปซูลด่านละหนึ่งลำ ยืนสองแถว
+    if (!base.pods) base.pods = Array.from({ length: 10 }, (_, i) => {
+      const q = new T.Group(), back = i > 4; q.position.set(.75 + (i % 5) * .82 + (back ? .4 : 0), 0, back ? 2.45 : 3.35); base.g.add(q);
+      mesh(q, new T.CapsuleGeometry(.29, .42, 10, 28), M.white, 0, .6, 0); mesh(q, new T.CylinderGeometry(.305, .305, .14, 32), [M.leaf, M.gold, M.orange][i % 3], 0, .42, 0); mesh(q, new T.CylinderGeometry(.2, .27, .14, 24), M.navy, 0, .07, 0);
+      mesh(q, new T.SphereGeometry(.15, 24, 16), M.visor, 0, .76, .19).scale.set(1, .85, .8); return q;
+    });
+    base.pods.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.pods = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
