@@ -7,12 +7,20 @@ PINCH=eval(re.search(r'^PINCH=(\[.*?\])',open(os.path.join(_d,'anim_knife.py')).
 RN=random.Random(7); U=lambda a,b:RN.uniform(a,b)
 def hx(c): return rgb(c)[:3] if isinstance(c,str) else c
 def mx(a,b,t): t=cl(t); return tuple(x+(y-x)*t for x,y in zip(hx(a),hx(b)))
+# อาหารผิวด้าน (เจ้าของสั่ง: เงาแล้วดูเป็นพลาสติก) · gl 0 = ด้าน, .5 = เปียก/ของเหลว, 1 = ตามค่าที่ส่งมา (เซรามิก) · โลหะ/ไม้ไม่แตะ
+def matte(rough,coat,gl=0.): return max(rough,.46*(1-gl)),min(coat,.08+.5*gl) if gl<1 else coat
+_mat=mat
+def mat(cols,rough=.35,sss=.0,coat=0.,scale=3.,metal=0.,trans=0.,bump=.0,sssc=None,radial=None,wood=False,spec=.5):
+    if not metal and not wood: rough,coat=matte(rough,coat,.5 if trans else 0); spec=min(spec,.5 if trans else .35)
+    return _mat(cols,rough,sss,coat,scale,metal,trans,bump,sssc,radial,wood,spec)
 def paint(o,c,a=1.): o.color=(*hx(c),a); return o
-def om(rough=.35,sss=.25,coat=.3,scale=3.,bump=0.,var=.2,trans=0.,metal=0.):
-    k=repr(('om',rough,sss,coat,scale,bump,var,trans,metal))
+def om(rough=.35,sss=.25,coat=.3,scale=3.,bump=0.,var=.2,trans=0.,metal=0.,gl=0.):
+    gl=max(gl,.5 if trans else 0)
+    if not metal: rough,coat=matte(rough,coat,gl)
+    k=repr(('om',rough,sss,coat,scale,bump,var,trans,metal,gl))
     if k in C: return C[k]
     m=bpy.data.materials.new('om'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; I=n['Principled BSDF'].inputs
-    I['Roughness'].default_value=rough; I['Coat Weight'].default_value=coat; I['Coat Roughness'].default_value=.1; I['Metallic'].default_value=metal
+    I['Roughness'].default_value=rough; I['Coat Weight'].default_value=coat; I['Coat Roughness'].default_value=.1; I['Metallic'].default_value=metal; I['Specular IOR Level'].default_value=.5 if metal or gl else .35
     if sss: I['Subsurface Weight'].default_value=sss; I['Subsurface Radius'].default_value=(.5,.25,.12); I['Subsurface Scale'].default_value=.12
     if trans: I['Transmission Weight'].default_value=trans; I['IOR'].default_value=1.2
     oi=n.new('ShaderNodeObjectInfo'); tc=n.new('ShaderNodeTexCoord'); ad=n.new('ShaderNodeVectorMath'); nz=n.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=scale; nz.inputs['Detail'].default_value=4; l.new(tc.outputs['Object'],ad.inputs[0]); l.new(oi.outputs['Random'],ad.inputs[1]); l.new(ad.outputs[0],nz.inputs['Vector'])
@@ -74,13 +82,13 @@ def pot(R=2.5,H=2.1,par=None,m=None,ears=True):
 def wok(s=1.12,par=None,az=-35,m=None):
     e=empty(par); o=add(lathe([(0,0),(1.5,.0),(2.1,.08),(2.45,.34),(2.75,.86),(2.84,.98),(2.9,.98),(2.9,.9),(2.6,.3),(2.25,-.04),(0,-.09)]),m or mat([(.3,'#202126'),(.7,'#383a42')],.32,0,.35,2,metal=.7,bump=.04)); o.parent=e; d=math.radians(az); c,q=math.cos(d),math.sin(d)
     o=tube([(c*r,q*r,z) for r,z in((2.75,.75),(3.05,.95),(3.4,1.06))],[.13,.12,.12],STEEL()); o.parent=e; o=tube([(c*r,q*r,z) for r,z in((3.35,1.04),(3.45,1.07),(4.,1.2),(4.8,1.32),(5.2,1.36),(5.28,1.36))],[.13,.18,.17,.2,.18,.08],mat([(.3,'#5a2d14'),(.7,'#a8622f')],.35,0,.5,3,wood=True)); o.parent=e; e.scale=(s,)*3; return e
-def bowl_(c='#f2ead9',s=1.,loc=(0,0,0),par=None,**k): return ob(lt('bowl',[(0,.05),(.5,.06),(.85,.3),(1.0,.62),(1.05,.65),(1.08,.62),(.92,.22),(.55,-.04),(0,-.04)]),c,loc,(0,0,0),(s,)*3,par,**{'rough':.18,'sss':0,'coat':.7,'var':.02,**k})
-def plate_(s=1.): e=empty(); o=add(lathe([(0,0),(1.75,0),(2.0,.07),(2.8,.3),(2.95,.36),(2.98,.31),(2.7,.14),(1.9,-.1),(0,-.1)]),mat([(.3,'#f4efe4'),(.7,'#fffaf0')],.18,.1,.8,3)); o.parent=e; o=add(lathe([(2.72,.292),(2.80,.322)]),mat([(.3,'#28567d'),(.7,'#28567d')],.2,0,.6)); o.parent=e; e.scale=(s,)*3; e.location=(0,0,.1*s); return e
+def bowl_(c='#f2ead9',s=1.,loc=(0,0,0),par=None,**k): return ob(lt('bowl',[(0,.05),(.5,.06),(.85,.3),(1.0,.62),(1.05,.65),(1.08,.62),(.92,.22),(.55,-.04),(0,-.04)]),c,loc,(0,0,0),(s,)*3,par,**{'rough':.18,'sss':0,'coat':.7,'var':.02,'gl':1,**k})
+def plate_(s=1.): e=empty(); o=add(lathe([(0,0),(1.75,0),(2.0,.07),(2.8,.3),(2.95,.36),(2.98,.31),(2.7,.14),(1.9,-.1),(0,-.1)]),_mat([(.3,'#f4efe4'),(.7,'#fffaf0')],.18,.1,.8,3)); o.parent=e; o=add(lathe([(2.72,.292),(2.80,.322)]),mat([(.3,'#28567d'),(.7,'#28567d')],.2,0,.6)); o.parent=e; e.scale=(s,)*3; e.location=(0,0,.1*s); return e
 class Liquid:
     """ผิวน้ำเป็นจาน กระเพื่อมด้วยคลื่น + ฟอง (vigor 0..1)"""
     def __init__(s,R,z,c,nb=60,seed=3,rough=.08,trans=0.,bs=1.,par=None):
         s.R=R; s.z=z; NR,NA=34,100; s.xy=np.array([(0,0)]+[(R*i/NR*math.cos(a/NA*tau),R*i/NR*math.sin(a/NA*tau)) for i in range(1,NR+1) for a in range(NA)]); f=[(0,1+a,1+(a+1)%NA) for a in range(NA)]+[(1+i*NA+a,1+(i+1)*NA+a,1+(i+1)*NA+(a+1)%NA,1+i*NA+(a+1)%NA) for i in range(NR-1) for a in range(NA)]
-        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans); r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs
+        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans,gl=.5); r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs
         for i in range(nb): q=math.sqrt(r.random())*.93*R; a=r.uniform(0,tau); s.b.append((ob(ico(1,0,1,3),c,par=par,rough=.05,sss=0,coat=1.,var=.02,trans=.12),q*math.cos(a),q*math.sin(a),r.random(),r.choice((2,3,3,4)),r.uniform(.07,.2)*bs,i/max(nb,1)))
     def __call__(s,t,vigor=1.,c=None,amp=.05,z=None,sw=0):
         s.c=c or s.c; paint(s.o,s.c); s.z=s.z if z is None else z; s.o.location.z=s.z; x,y=s.xy.T; h=amp*vigor*(np.sin(x*3.1+t*tau*3)*np.cos(y*2.7-t*tau*2)+.6*np.sin(x*5.3-y*4.1+t*tau*4))+.012*np.sin(np.hypot(x,y)*5-t*tau*2); bc=mx(s.c,'#ffffff',.3)
@@ -94,7 +102,7 @@ class Steam:
         for o,x,y,p,q in s.o: u=(t*2*1+p)%1; g=(.35+.95*u)*q; o.location=(x*s.R*(.6+.5*u)+.25*math.sin(u*5+p*9),y*s.R*.6,s.z+u*h); o.scale=(g,g,g*1.25) if k>.01 else (0,0,0); paint(o,s.c,k*math.sin(u*math.pi)**.8)
 class Pour:
     """ชามเล็ก/ช้อนเทของเหลวลงที่ to"""
-    def __init__(s,c,to=(0,0,1.),side=1,r=.09,bc='#f2ead9',s_=.75,h=2.5): s.to=Vector(to); s.d=side; s.h=h; s.k=s_; s.b=bowl_(bc,s_); s.l=ob(lt('disc',[(0,0),(1,0)]),c,(0,0,.45),(0,0,0),(.88,)*3,s.b,rough=.08,coat=.8,sss=.1,var=.04); s.s=tb([(0,0,0),(0,0,-.34),(0,0,-.67),(0,0,-1)],[r*1.5,r,r*.85,r*.9],c,rough=.06,coat=.8,sss=.1,var=.04)
+    def __init__(s,c,to=(0,0,1.),side=1,r=.09,bc='#f2ead9',s_=.75,h=2.5): s.to=Vector(to); s.d=side; s.h=h; s.k=s_; s.b=bowl_(bc,s_); s.l=ob(lt('disc',[(0,0),(1,0)]),c,(0,0,.45),(0,0,0),(.88,)*3,s.b,rough=.08,coat=.8,sss=.1,var=.04,gl=.5); s.s=tb([(0,0,0),(0,0,-.34),(0,0,-.67),(0,0,-1)],[r*1.5,r,r*.85,r*.9],c,rough=.06,coat=.8,sss=.1,var=.04,gl=.5)
     def __call__(s,t,a,b):
         i=seg(t,a,a+.09); o=seg(t,b,b+.09); lip=s.to+Vector((0,0,s.h)); w=seg(t,a+.07,a+.13)*(1-seg(t,b-.03,b+.03)); th=-s.d*(62*w+8*i); c=lip+Vector((s.d*(1.05*s.k*math.cos(math.radians(62*w))+7*(1-i)+7*o),0,.75*w+2.5*(1-i)+2*o)); s.b.location=c if 0<i and o<1 else AWAY; s.b.rotation_euler=(0,math.radians(th),0)
         g=cl((t-a-.10)/.04); e=cl((t-b)/.05); top=lip.z+.05-s.h*e; bot=lip.z-s.h*g; s.s.location=(s.to.x,s.to.y,top) if g>0 and e<1 else AWAY; s.s.scale=(1,1,max(.01,top-bot)); s.l.scale=(.88*(1-.55*seg(t,a+.1,b)),)*2+(1,); return seg(t,a+.13,b+.04)
