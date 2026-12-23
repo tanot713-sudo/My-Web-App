@@ -167,6 +167,7 @@ jobs:
             tests/test-results
           if-no-files-found: ignore
 
+  # visual + theme: PR ตรวจเฉพาะหน้าที่ไฟล์ในดิฟฟ์กระทบ (tests/affected-pages.js) · กลางคืน/สั่งเอง = ครบทุกหน้า
   visual:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
@@ -176,15 +177,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # affected-pages.js เทียบ merge commit ของ PR กับ main (HEAD^1)
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      - name: เลือกหน้าที่ PR กระทบ (ไม่แน่ใจ/ไม่ใช่ PR = ครบทุกหน้า)
+        id: pick
+        run: node affected-pages.js visual
       - run: npm ci
+        if: steps.pick.outputs.run != 'false'
       - run: npx playwright install --with-deps chromium
+        if: steps.pick.outputs.run != 'false'
       - name: visual (เทียบ baseline)
+        if: steps.pick.outputs.run != 'false'
+        env:
+          AFFECTED_PAGES: ${{ steps.pick.outputs.pages }}
         run: npx playwright test visual.spec.js
       - name: Upload Playwright report
         if: failure()
@@ -209,18 +220,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # affected-pages.js เทียบ merge commit ของ PR กับ main (HEAD^1)
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      - name: เลือกหน้าที่ PR กระทบ (ไม่แน่ใจ/ไม่ใช่ PR = ครบทุกหน้า)
+        id: pick
+        run: node affected-pages.js theme
       - run: npm ci
+        if: steps.pick.outputs.run != 'false'
       - run: npx playwright install --with-deps chromium
+        if: steps.pick.outputs.run != 'false'
       - name: theme-audit ${{ matrix.shard }}/2 (ratchet เทียบ theme-baseline.json)
+        if: steps.pick.outputs.run != 'false'
         run: npx playwright test --shard=${{ matrix.shard }}/2 theme-audit.spec.js
         env:
           THEME_AUDIT_WIDTHS: '412,430'
+          AFFECTED_PAGES: ${{ steps.pick.outputs.pages }}
       - name: Upload theme report
         if: always()
         uses: actions/upload-artifact@v4
