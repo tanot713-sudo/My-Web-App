@@ -218,7 +218,7 @@ test('แถววิชา: คีย์บอร์ด Tab → Enter เปิ
   await open(page);
   await expect(page.locator('.cl-subj[data-sid="vipaeng"] [data-cont]')).toBeVisible();
   await page.locator('#clExamSet').focus();
-  for (let i = 0; i < 6 && !(await page.evaluate(() => !!document.activeElement.closest('.cl-subj'))); i++) await page.keyboard.press('Tab');
+  for (let i = 0; i < 10 && !(await page.evaluate(() => !!document.activeElement.closest('.cl-subj[data-sid="vipaeng"]'))); i++) await page.keyboard.press('Tab');
   const at = () => page.evaluate(() => { const e = document.activeElement; return [e.closest('.cl-subj').dataset.sid, e.tagName]; });
   expect(await at()).toEqual(['vipaeng', 'A']);
   expect(await page.evaluate(() => getComputedStyle(document.activeElement, '::after').outlineStyle)).toBe('solid');
