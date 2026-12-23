@@ -30,7 +30,7 @@
     ['q9', ['doors', 'crew'], 'SELECT crew.name, doors.room\nFROM doors\nJOIN crew ON ', JOIN, ['crew.id ', '= ', 'doors.crew_id '], 'JOIN', 5],
     ['q10', ['doors', 'crew'], '', "SELECT crew.name\nFROM doors\nJOIN crew ON crew.id = doors.crew_id\nWHERE doors.room = 'power'\nORDER BY doors.hour DESC\nLIMIT 1",
       ['SELECT ', 'crew.name ', 'FROM ', 'doors ', 'JOIN ', 'crew ', 'ON ', 'crew.id ', '= ', 'doors.crew_id ', 'WHERE ', 'doors.room ', "'power' ", 'ORDER BY ', 'doors.hour ', 'DESC ', 'LIMIT ', '1'], 'Nibs?', 5, true]
-  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4], tag: r[5], planet: r[6], ordered: !!r[7], par: count(r[3]), boss: i === all.length - 1 }; });
+  ].map(function (r, i, all) { return { id: r[0], web: true, sql: true, kind: 'sql', tables: r[1], starter: r[2], solution: r[3], keys: r[4], tag: r[5], planet: r[6], ordered: !!r[7], caret: r[0] === 'q7' ? [7, 7] : null, par: count(r[3]), boss: i === all.length - 1 }; });
 
   function bare(s) { return String(s).replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'/g, function (x) { return x.replace(/[^\n]/g, ' '); }); } // ตัดคอมเมนต์กับข้อความในเครื่องหมายคำพูด เลขบรรทัดไม่เลื่อน
   function count(code) { return (bare(code).match(/\b(select|from|where|and|or|join|on|order\s+by|group\s+by|having|limit|union|with|distinct)\b/gi) || []).length; }
@@ -77,45 +77,20 @@
     });
   }
 
-  var CAT = '<svg class="sq-cat" viewBox="0 0 150 74" aria-hidden="true"><rect x="8" y="42" width="134" height="30" rx="8" class="f-gold-lo"/><rect x="8" y="42" width="134" height="22" rx="8" class="f-gold"/><rect x="140" y="50" width="8" height="12" rx="3" class="f-hull-lo"/><path d="M80 44l-9 12h8l-4 12 13-15h-8l5-9Z" class="f-dark"/>' +
+  var CAT = '<svg class="sq-gift sq-cat" viewBox="0 0 150 74" aria-hidden="true"><rect x="8" y="42" width="134" height="30" rx="8" class="f-gold-lo"/><rect x="8" y="42" width="134" height="22" rx="8" class="f-gold"/><rect x="140" y="50" width="8" height="12" rx="3" class="f-hull-lo"/><path d="M80 44l-9 12h8l-4 12 13-15h-8l5-9Z" class="f-dark"/>' +
     '<path d="M34 44Q30 12 72 12T122 44Z" class="f-hull"/><path d="M120 42Q138 40 130 24" fill="none" class="s-hull" stroke-width="8" stroke-linecap="round"/><path d="M70 13q6 8 0 16M88 14q6 8 1 16" fill="none" class="s-gold" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="30" r="17" class="f-hull"/><path d="M27 23l2-16 11 9ZM45 15l11-9 1 17Z" class="f-hull"/><path d="M31 31q4 4 8 0M46 31q4 4 8 0" fill="none" class="s-dark" stroke-width="2.4" stroke-linecap="round"/><circle cx="42.5" cy="36" r="2" class="f-err"/></svg>';
-  var ROOM = '<svg class="cw-sky" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H800V600H0Z" class="f-tile-lo"/><path d="M0 0H800V470H0Z" class="f-ground-lo"/><g class="f-ground"><path d="M0 0H86V470H0ZM714 0H800V470H714Z"/><path d="M0 442H800V470H0Z"/></g>' +
-    '<rect x="112" y="24" width="576" height="150" rx="75" class="f-hull-lo"/><rect x="124" y="36" width="552" height="126" rx="63" class="f-dark"/><g class="f-white tw">' + [[180, 80], [236, 128], [300, 60], [372, 110], [452, 66], [640, 90]].map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (1.6 + i % 3) + '"/>'; }).join('') + '</g><circle cx="556" cy="104" r="34" class="f-planet"/><path d="M556 70a34 34 0 0 1 0 68a48 48 0 0 0 0 -68Z" class="f-planet-lo"/>' +
-    '<g class="f-gold"><circle cx="42" cy="210" r="6"/><circle cx="42" cy="236" r="6"/></g><g class="f-jade"><circle cx="42" cy="262" r="6"/><circle cx="758" cy="210" r="6"/><circle cx="758" cy="236" r="6"/></g></svg>';
-
   function stage(host, lv) {
-    var doc = root.document, code = '', dead = false, api, now = lv.tables[0], res = null;
-    var T = function (k) { return TEXT[root.OME_LANG && root.OME_LANG.get() === 'en' ? 'en' : 'th'][k]; };
-    function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-    var sky = doc.createElement('template'), box = el('div', 'sq-box'), tabs = el('div', 'sq-tabs'), view = el('div', 'sq-view'), bolt = el('img');
-    sky.innerHTML = ROOM; box.setAttribute('data-i18n-skip', ''); tabs.setAttribute('role', 'group'); view.tabIndex = 0; view.setAttribute('role', 'region');
-    bolt.alt = ''; bolt.width = bolt.height = 88; bolt.draggable = false; bolt.addEventListener('click', function () { if (api.onTap) api.onTap(); });
-    function face(m) { bolt.src = 'assets/games/bolt-' + (m === 'sad' || m === 'angry' ? m : 'happy') + '.webp'; bolt.className = 'cw-bolt ' + m; }
-    function draw(fresh) { // แท็บ = หน้าสมุดแต่ละหน้า + ผลล่าสุด
-      var names = lv.tables.concat(res ? ['='] : []);
-      tabs.replaceChildren.apply(tabs, names.map(function (n) { var b = el('button', n === '=' ? 'out' : '', n === '=' ? T('qresult') : n); b.type = 'button'; b.setAttribute('aria-pressed', String(n === now)); b.addEventListener('click', function () { now = n; draw(); }); return b; }));
-      var d = now === '=' ? res : { cols: COLS[now], rows: BOOKS[0][now] }, t = el('table'), h = el('tr'), th = el('thead'), tb = el('tbody'); view.setAttribute('aria-label', now === '=' ? T('qresult') : now);
-      d.cols.forEach(function (c) { var x = el('th', null, c); x.scope = 'col'; h.append(x); }); th.append(h);
-      d.rows.forEach(function (r, i) { var tr = el('tr', fresh ? 'in' : ''); tr.style.setProperty('--i', Math.min(i, 12)); r.forEach(function (v) { tr.append(el('td', typeof v === 'number' ? 'n' : '', v == null ? 'NULL' : String(v))); }); tb.append(tr); });
-      t.append(th, tb); view.replaceChildren(t); if (!d.rows.length) view.append(el('p', null, T('qzero'))); view.scrollTop = 0;
-    }
-    face('calm'); draw(); box.append(tabs, view); host.replaceChildren(sky.content.firstChild, box, bolt);
-    api = {
-      onTap: null, ready: Promise.resolve(), mood: face,
-      show: function (text) { code = text; host.classList.remove('solved'); if (res) { res = null; if (now === '=') now = lv.tables[0]; draw(); } },
-      /* → {pass, stars: 1 ผลตรง / 2 ตรงกับสมุดเล่มอื่นด้วย / 4 ไม่เกิน par, commands, bad} */
-      check: async function () {
-        var text = code, n = count(text); if (!bare(text).trim()) return { pass: false, stars: 0, commands: 0, bad: { why: 'qempty' } };
-        var r = await ask(lv.id, text); if (dead) return null;
+    return root.CodeSpaceScreen(host, {
+      pages: lv.tables, page: function (n) { return { cols: COLS[n], rows: BOOKS[0][n] }; }, out: TEXT, outKey: 'qresult', noneKey: 'qzero', gift: lv.boss ? CAT : '',
+      /* → {pass, stars: 1 ผลตรง / 2 ตรงกับสมุดเล่มอื่นด้วย / 4 ไม่เกิน par, commands, bad, show: ตารางผล} */
+      check: async function (text) {
+        var n = count(text); if (!bare(text).trim()) return { pass: false, stars: 0, commands: 0, bad: { why: 'qempty' } };
+        var r = await ask(lv.id, text);
         if (r.error) return { pass: false, stars: 0, commands: n, bad: r.error === 'load' ? { why: 'qload' } : r.error === 'slow' ? { why: 'qslow' } : explain(r.error, text) };
         var bad = diff(r.want[0], r.main, lv.ordered), wide = !bad && !diff(r.want[1], r.alt, lv.ordered);
-        if (r.main && r.main.cols.length) { res = r.main; now = '='; draw(true); }
-        return { pass: !bad, commands: n, bad: bad, stars: bad ? 0 : 1 | (wide ? 2 : 0) | (n <= lv.par ? 4 : 0) };
-      },
-      win: function () { face('happy'); bolt.classList.add('hop'); host.classList.add('solved'); if (lv.boss && !box.querySelector('.sq-cat')) { var c = doc.createElement('template'); c.innerHTML = CAT; box.append(c.content.firstChild); } },
-      close: function () { dead = true; host.classList.remove('solved'); }
-    };
-    return api;
+        return { pass: !bad, commands: n, bad: bad, stars: bad ? 0 : 1 | (wide ? 2 : 0) | (n <= lv.par ? 4 : 0), show: r.main && r.main.cols.length ? r.main : null };
+      }
+    });
   }
 
   var TEXT = {
