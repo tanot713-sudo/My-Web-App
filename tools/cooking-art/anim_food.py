@@ -182,7 +182,8 @@ def strands(n,L,R,c,r=.045,seed=1,zmax=.5,wav=.35,**k):
     """กองเส้น (ก๋วยเตี๋ยว มะละกอ): คืนลิสต์ของเส้น"""
     q=random.Random(seed); a=[]
     for i in range(n):
-        d=q.uniform(0,tau); m=Vector((q.gauss(0,.42)*R,q.gauss(0,.42)*R,0)); h=zmax*max(.05,1-m.length/R)*q.random()+.06; kx=q.uniform(-1.6,1.6); P=[]
+        d=q.uniform(0,tau); m=Vector((q.gauss(0,.42)*R,q.gauss(0,.42)*R,0)); m*=min(1,.62*R/max(m.length,1e-6));   # เส้นหลุดออกนอกภาชนะไม่ได้
+        h=zmax*max(.05,1-m.length/R)*q.random()+.06; kx=q.uniform(-1.6,1.6); P=[]
         for j in range(12): u=j/11-.5; b=d+kx*u; P.append((math.cos(b)*L*u+wav*.3*math.sin(u*9+i),math.sin(b)*L*u+wav*.3*math.cos(u*8+i*2),.07*math.sin(u*7+i)))
         o=tb(P,[r*.7]+[r]*10+[r*.7],c,8,**{'rough':.25,'coat':.5,'sss':.3,**k}); o.location=m+Vector((0,0,h)); a.append(o)
     return a
