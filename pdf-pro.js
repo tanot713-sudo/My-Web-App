@@ -13,6 +13,7 @@
     prefix: 'pdfcraft',
     ext: '.pdf',
     mime: 'application/pdf',
-    liveLang: true
+    liveLang: true,
+    touch: true
   });
 })();

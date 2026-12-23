@@ -5,7 +5,7 @@ const { test, expect } = require('@playwright/test');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
-const { PDFDocument, PDFName, PDFDict, StandardFonts } = require('pdf-lib');
+const { PDFDocument, PDFName, PDFDict, StandardFonts, rgb } = require('pdf-lib');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAN = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor/craft/manifest.json'), 'utf8'));
@@ -203,13 +203,137 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     const { wasmHits } = await setup(context, page, { wasm: '404' });
     await page.goto('/pdf-pro.html');
     await expect(page.locator('#craGate')).toBeVisible();
-    const mb = ((LIB.files['pdfcraft_app.js'].bytes + LIB.wasm.bytes) / 1048576).toFixed(1);
-    await expect(page.locator('#craGateText')).toContainText(mb + ' MB');
+    const mb = (packed) => String(Math.ceil((packed ? LIB.files['pdfcraft_app.js'].brotli + LIB.wasm.brotli : LIB.files['pdfcraft_app.js'].bytes + LIB.wasm.bytes) / 1048576));
+    await expect(page.locator('#craGateText')).toHaveText(new RegExp('(^|\\D)(' + mb(true) + '|' + mb(false) + ') MB'));
     expect(wasmHits).toEqual([]);
     expect(await page.locator('#craFrame').getAttribute('src')).toBeNull(); // ยังไม่โหลดกรอบของแอปด้วย
     await page.locator('#craGo').click();
     await expect(page.locator('#craErr')).toBeVisible();
     expect(wasmHits.length).toBeGreaterThan(0);
+  });
+
+  /* ── จอสัมผัส (มือถือ/iPad) — แอปเป็น canvas จึงวัดจากภาพ: หน้า PDF ในเทสต์เป็นสีแดงล้วน ── */
+  async function redPdf() {
+    const doc = await PDFDocument.create();
+    const font = await doc.embedFont(StandardFonts.Helvetica);
+    for (let i = 0; i < 3; i++) {
+      const p = doc.addPage([595, 842]);
+      p.drawRectangle({ x: 0, y: 0, width: 595, height: 842, color: rgb(1, 0, 0) });
+      p.drawText('bottom line of page', { x: 60, y: 60, size: 20, font });
+    }
+    return Buffer.from(await doc.save());
+  }
+  // กรอบของสีแดงในจอ (พิกัด CSS) + จำนวนจุด — แผงที่เปิดทับทำให้สีมืดลงจึงไม่นับ
+  async function red(page) {
+    const png = (await page.screenshot()).toString('base64');
+    return page.evaluate(async (b64) => {
+      const im = new Image(); im.src = 'data:image/png;base64,' + b64; await im.decode();
+      const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, k = im.width / innerWidth;
+      let l = 1e9, r = -1, t = 1e9, b = -1, n = 0;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        const i = (y * c.width + x) * 4;
+        if (d[i] > 235 && d[i + 1] < 25 && d[i + 2] < 25) { n++; l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+      }
+      return { left: l / k, right: r / k, top: t / k, bottom: b / k, width: (r - l + 1) / k, n: n / k / k };
+    }, png);
+  }
+  async function touchApp(browser, { width, height, lang = 'th', theme = 'light' }) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true, acceptDownloads: true });
+    await context.addInitScript(([l, t]) => { localStorage.setItem('ome:lang', l); localStorage.setItem('ome:theme', t); }, [lang, theme]);
+    const page = await context.newPage();
+    const { errors } = await setup(context, page);
+    await page.goto('/pdf-pro.html');
+    await page.waitForFunction(() => window.__craftApp); // จอกว้างเริ่มเอง จอแคบมีปุ่ม
+    if (await page.locator('#craGate').isVisible()) await page.locator('#craGo').tap();
+    await page.waitForFunction(() => window.__craftApp.isReady(), null, { timeout: 150000 });
+    await page.locator('#craFile').setInputFiles({ name: 'red.pdf', mimeType: 'application/pdf', buffer: await redPdf() });
+    await expect.poll(async () => (await red(page)).n, { timeout: 30000 }).toBeGreaterThan(5000);
+    const cdp = await context.newCDPSession(page);
+    const send = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: touchPoints.map((p, i) => ({ ...p, id: i + 1 })) });
+    const frame = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    // ลากนิ้ว (นิ้วเดียวหรือหลายนิ้ว) จากจุดชุดแรกไปจุดชุดหลัง
+    const move = async (from, to) => {
+      await send('touchStart', from);
+      for (let i = 1; i <= 10; i++) {
+        await send('touchMove', from.map((p, k) => ({ x: p.x + (to[k].x - p.x) * i / 10, y: p.y + (to[k].y - p.y) * i / 10 })));
+        await frame();
+      }
+      await send('touchEnd', []);
+    };
+    const box = async () => /** @type {{x:number,y:number,width:number,height:number}} */ (await page.locator('#craFrame').boundingBox());
+    // ปุ่มในแอป: นับจากขอบขวา/ซ้ายและบน/ล่างของ iframe
+    const tap = async (x, y) => { const b = await box(); await page.touchscreen.tap(x < 0 ? b.x + b.width + x : b.x + x, y < 0 ? b.y + b.height + y : b.y + y); };
+    return { context, page, errors, move, tap, box };
+  }
+  const WRENCH = [-81, 62], DRAW = [166, -23], EDIT = [211, -23];
+
+  for (const v of [{ width: 390, height: 844 }, { width: 360, height: 740, lang: 'en', theme: 'dark' }]) {
+    test(`มือถือ ${v.width} (${v.lang || 'th'}): เอกสารเต็มความกว้าง · แผงปิดไว้ก่อน เปิด/ปิดได้ · เลื่อนนิ้วเดียว · ซูมสองนิ้ว`, async ({ browser }) => {
+      const { context, page, errors, move, tap } = await touchApp(browser, v);
+      const start = await red(page);
+      expect(start.width).toBeGreaterThan(v.width * 0.9);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(v.width);
+
+      // ทันทีหลังเปิดไฟล์ ยังไม่ได้แตะแอปเลย
+      await move([{ x: 180, y: 500 }], [{ x: 180, y: 300 }]);
+      await expect.poll(async () => (await red(page)).top).toBeLessThan(start.top - 10);
+      const mid = v.width / 2, pair = (d) => [{ x: mid - d, y: 400 }, { x: mid + d, y: 400 }];
+      await move(pair(120), pair(60)); // หุบ = เล็กลงครึ่งหนึ่ง แล้วถ่างกลับ
+      await expect.poll(async () => (await red(page)).width).toBeLessThan(start.width * 0.7);
+      const small = await red(page);
+      await move(pair(60), pair(100));
+      await expect.poll(async () => (await red(page)).width).toBeGreaterThan(small.width * 1.4);
+
+      const zoomed = await red(page);
+      await tap(...WRENCH);
+      await expect.poll(async () => (await red(page)).n).toBeLessThan(zoomed.n * 0.3);
+      await tap(-12, 300); // แตะเอกสารข้างแผง
+      await expect.poll(async () => Math.round((await red(page)).width)).toBe(Math.round(zoomed.width));
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
+
+  test('มือถือ 390: วาดด้วยนิ้วลงไฟล์ · แตะแก้ข้อความแล้วแป้นพิมพ์ขึ้น จุดพิมพ์ไม่ถูกบัง', async ({ browser }) => {
+    const { context, page, move, tap, errors } = await touchApp(browser, { width: 390, height: 844 });
+    const start = await red(page);
+    await tap(...DRAW);
+    await move([{ x: 100, y: 300 }], [{ x: 250, y: 420 }]);
+    await expect(page.locator('#craStatus')).toHaveText('ยังไม่บันทึก');
+    expect(Math.abs((await red(page)).top - start.top)).toBeLessThan(2); // วาด = หน้าไม่เลื่อน
+
+    // หน้า 1 จบเหนือแถบล่าง ข้อความบรรทัดล่างสุดของหน้าอยู่ ~60pt จากขอบล่าง
+    const k = start.width / 595;
+    await tap(...EDIT);
+    await page.touchscreen.tap(start.left + 100 * k, start.top + (842 - 66) * k);
+    await page.setViewportSize({ width: 390, height: 500 });
+    await expect.poll(async () => (await red(page)).top, { timeout: 10000 }).toBeLessThan(start.top - 10);
+    await page.keyboard.type('OK');
+
+    const dl = page.waitForEvent('download');
+    await tap(-33, 62);
+    const out = await PDFDocument.load(fs.readFileSync(await (await dl).path()));
+    const annots = out.getPage(0).node.Annots();
+    const kinds = annots ? annots.asArray().map((a) => String(out.context.lookup(a, PDFDict).get(PDFName.of('Subtype')))) : [];
+    expect(kinds).toContain('/Ink');
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('iPad แนวตั้ง 820: แผงปิดไว้ก่อน เอกสารกว้างกว่า 3/4 ของจอ · แนวนอน 1180 แผงยังอยู่ข้างเอกสาร', async ({ browser }) => {
+    const { context, page, tap, errors } = await touchApp(browser, { width: 820, height: 1180 });
+    const start = await red(page);
+    expect(start.width).toBeGreaterThan(820 * 0.75);
+    await tap(163, 62); // แท็บ "เครื่องมือทั้งหมด"
+    await expect.poll(async () => (await red(page)).n).toBeLessThan(start.n * 0.3);
+    await tap(500, 600);
+    await expect.poll(async () => Math.round((await red(page)).width)).toBe(Math.round(start.width));
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect.poll(async () => (await red(page)).left, { timeout: 10000 }).toBeGreaterThan(250);
+    expect(errors).toEqual([]);
+    await context.close();
   });
 
   test('wasm 404 = ข้อความ th/en + ปุ่มลองใหม่ + problem log (ชื่อไฟล์ของเราเท่านั้น)', async ({ context, page }) => {
