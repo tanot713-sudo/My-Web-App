@@ -35,7 +35,6 @@
   function bowl(c, inner) { return '<circle cx="100" cy="107" r="91" fill="' + INK + '" fill-opacity=".22"/><circle cx="100" cy="100" r="92" fill="#3a6fc4" stroke="' + INK + '" stroke-width="3"/><path d="M10.9 116A90.5 90.5 0 0 0 189.1 116 101 101 0 0 1 10.9 116Z" fill="#254a94"/><circle cx="100" cy="100" r="82" fill="#fffdf8" stroke="' + INK + '" stroke-width="2"/><circle cx="100" cy="100" r="75" fill="' + c + '" stroke="' + INK + '" stroke-width="1.6"/>' + inner + '<path d="M40 74A66 66 0 0 1 74 41M82 37h.1" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="5" stroke-linecap="round"/>'; }
   var P = ['#b0653a', '#c97f4c', '#944d2a'], G = ['#35a04a', '#4fbb55', '#278040'];
   var D = {
-    'seed-omelet': function () { return plate('<path d="M40 96C36 62 66 40 98 42 134 36 164 62 161 98 166 136 134 160 100 157 64 162 36 134 40 96Z" fill="#c97a17"/><path d="M46 96C44 66 70 48 98 49 130 44 156 68 153 98 157 130 130 152 100 149 68 153 44 130 46 96Z" fill="#f2b233"/>' + scatter([['bit', ['#d98a1f', '#fbd06a'], 34, 6], ['bit', P, 12, 4]], 48, 11, 100, 99)); },
     'seed-tomjued': function () { return bowl('#ecdcae', scatter([['leaf', ['#cfe0a0', '#e6edc4'], 9, 20], ['ring', '#f3cf62', 5, 15], ['ball', ['#b98a68', '#a87955'], 6, 12], ['bit', '#4c9a45', 16, 3]], 68, 5, 100, 100)); },
     'seed-morningglory': function () { return plate(scatter([['strand', ['#4f9a42', '#2f7a3a', '#74b45c'], 46, 26], ['leaf', G, 18, 15], ['bit', '#f1dfae', 9, 4], ['chili', '#d6322b', 7, 6]], 66, 9, 100, 100)); },
     'seed-friedrice': function () { return plate(scatter([['bit', ['#f0d9a0', '#e6c987', '#f7e7bd'], 230, 4], ['bit', ['#f4b52f', '#f7c957'], 20, 7], ['bit', '#3f9148', 22, 3]], 58, 21, 100, 100) + [0, 1, 2].map(function (i) { return '<circle cx="' + (150 + i * 5) + '" cy="' + (74 + i * 22) + '" r="15" fill="#5fa04e"/><circle cx="' + (150 + i * 5) + '" cy="' + (74 + i * 22) + '" r="12" fill="#dcedc0"/>'; }).join('')); },
@@ -52,12 +51,15 @@
   /* กระทะ + เปลวไฟรอบขอบตามระดับไฟ 0-3 */
 
   /* ── เชฟ: mood = smile | joy | shock | think | fire (ตัวละครของเว็บ ออกแบบเอง) ── */
+  var HERO = { 'seed-kaprao': 'hero', 'seed-omelet': 'hero-omelet' }, STEP = { 'seed-omelet': 'o' }; // ไม่ระบุ = กะเพรา (s)
+  function stepSrc(id, i, bad) { return 'assets/cooking/' + (STEP[id] || 's') + (i + 1) + (bad ? '-bad' : '-ok') + '.webp'; }
   function kitchen(id) {
-    if (id === 'seed-kaprao') return '<img src="assets/cooking/hero.webp" alt="">' + w.CkArt.chef('smile', 1);
+    if (HERO[id]) return '<img src="assets/cooking/' + HERO[id] + '.webp" alt="">' + w.CkArt.chef('smile', 1);
     return '<img class="hbg" src="assets/cooking/board.webp" alt=""><span class="hdish">' + w.CkArt.dish(id, '') + '</span>' + w.CkArt.chef('smile', 1);
   }
   function im(k, x, y, w, h) { return '<image href="assets/cooking/' + k + '.webp" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="none"/>'; }
   D['seed-kaprao'] = function () { return im('kaprao', 0, 11, 200, 178); };
+  D['seed-omelet'] = function () { return im('omelet', 0, 11, 200, 178); };
   w.CkArt = { chef: function (m, full) { return '<img class="chef" src="assets/cooking/chef-' + (full ? 'full-' : '') + m + '.webp" alt="" draggable="false">'; }, kitchen: kitchen, dish: function (id, label) { return D[id] ? svg(D[id](), '0 0 200 200', label) : ''; },
-    step: function (i, bad, label) { return '<img class="pic" src="assets/cooking/s' + (i + 1) + (bad ? '-bad' : '-ok') + '.webp" alt="' + (label || '') + '">'; } };
+    stepSrc: stepSrc, step: function (i, bad, label, id) { return '<img class="pic" src="' + stepSrc(id, i, bad) + '" alt="' + (label || '') + '">'; } };
 })(window);

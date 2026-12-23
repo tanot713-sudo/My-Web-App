@@ -278,6 +278,24 @@ test.describe('หน้า cooking.html', () => {
     expect(errors).toEqual([]);
   });
 
+  test('ไข่เจียว: สูตรตั้งต้นมีภาพและคำแนะนำครบ 5 ขั้น ทั้งได้ที่/พลาด · ไม่มีปุ่มเล่น', async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await expect(page.locator('.hero [data-play]')).toHaveCount(0);
+    await page.click('.hero [data-cook]');
+    await page.click('#cook [data-go="1"]');
+    for (let i = 1; i <= 5; i++) {
+      for (const bad of [0, 1]) {
+        await page.click(`#cook [data-bad="${bad}"]`);
+        const im = page.locator('#cook .scene img.pic');
+        await expect(im).toHaveAttribute('src', `assets/cooking/o${i}-${bad ? 'bad' : 'ok'}.webp`);
+        await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBe(800);
+      }
+      await page.click('#cook footer [data-go="1"]');
+    }
+    await expect(page.locator('#cook [data-save]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
   test('เรียนเครื่องครัว: ตอบผิดลองใหม่ได้ · จบแล้วจำไว้ · โหมดเล่นและเกมสั้นเปิดได้', async ({ page }) => {
     const { errors } = await openPage(page, '', { width: 390 });
     await page.click('[data-gear="mortar"]');

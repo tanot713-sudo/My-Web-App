@@ -20,7 +20,7 @@
 
   /* ── เนื้อหาที่สอน ── */
   /* t = เวลา (วินาที) · use = วัตถุดิบที่ใช้ในขั้นนี้ · ok/bad = ได้ที่แล้ว/ถ้าพลาด · ภาพ = assets/cooking/s<ขั้น>-ok|bad.webp
-     เนื้อหาบทเรียนเป็นไทยอย่างเดียว (data-i18n-skip) */
+     ภาพของแต่ละจาน = CkArt.stepSrc · โหมดเล่นมีเฉพาะ PLAY · เนื้อหาบทเรียนเป็นไทยอย่างเดียว (data-i18n-skip) */
   var GUIDE = {}; GUIDE[K('kaprao')] = [
     { title: 'โขลกพริกกับกระเทียม', heat: null, use: ['พริกขี้หนู', 'กระเทียม'], ok: 'แหลกหยาบ ยังเห็นเป็นชิ้น', bad: 'ละเอียดเป็นเนื้อครีม จะไหม้เร็ว ตอนผัดให้ลดเป็นไฟอ่อน' },
     { title: 'ทอดไข่ดาว', heat: 2, t: 120, use: ['ไข่ไก่', 'น้ำมันพืช'], ok: 'ขอบกรอบสีทอง ไข่ขาวสุกทั้งแผ่น ตักพักไว้', bad: 'ขอบไหม้แต่ไข่ขาวยังใส ให้ลดไฟ แล้วตักน้ำมันราดหน้าไข่' },
@@ -28,6 +28,13 @@
     { title: 'ใส่หมูสับ ผัดให้ร่วน', heat: 3, t: 180, use: ['หมูสับ'], ok: 'หมูร่วนเป็นเม็ด ไม่เหลือสีชมพู', bad: 'น้ำออกท่วม หมูซีด ให้เร่งไฟแล้วรอจนน้ำงวดก่อนปรุงรส' },
     { title: 'ปรุงรส', heat: 3, t: 60, use: ['น้ำปลา', 'ซีอิ๊วดำ', 'น้ำตาลทราย'], ok: 'ซอสเคลือบหมูเป็นเงา ก้นกระทะไม่มีน้ำ ชิมก่อนใส่ใบ', bad: 'เค็มไป เติมน้ำเปล่าทีละช้อนโต๊ะ แล้วผัดให้งวด' },
     { title: 'ปิดไฟ แล้วใส่ใบกะเพรา', heat: 0, t: 15, use: ['ใบกะเพรา'], ok: 'ใบเพิ่งสลด ยังเขียว ตักเสิร์ฟทันที', bad: 'ใบดำและเหี่ยว แปลว่าไฟยังแรง ยกกระทะออกจากเตาเลย' }];
+  GUIDE[K('omelet')] = [
+    { title: 'ตีไข่กับหมูสับ', heat: null, use: ['ไข่ไก่', 'หมูสับ', 'น้ำปลา'], ok: 'ขึ้นฟองทั่วหน้า หมูกระจาย ไม่จับเป็นก้อน', bad: 'ไข่ขาวยังเป็นลิ่ม หมูจับก้อน ยีหมูให้แตกแล้วตีต่อ' },
+    { title: 'ตั้งน้ำมันให้ร้อน', heat: 2, use: ['น้ำมันพืช'], ok: 'หยดไข่ลงไปแล้วฟูลอยขึ้นทันที เทไข่ได้เลย', bad: 'น้ำมันมีควัน แปลว่าร้อนเกินไป ปิดไฟ รอให้หายควันก่อน' },
+    { title: 'เทไข่ลงกระทะ', heat: 2, t: 90, use: [], ok: 'ขอบฟู มีฟองเดือดรอบแผ่น ปล่อยไว้ ไม่ต้องคน', bad: 'ไข่แบน ไม่มีฟอง แปลว่าน้ำมันยังไม่ร้อน ไข่จะอมน้ำมัน เร่งไฟขึ้น' },
+    { title: 'กลับด้าน ทอดให้เหลือง', heat: 2, t: 90, use: [], ok: 'เหลืองทองทั้งสองด้าน ขอบกรอบ', bad: 'ข้างนอกไหม้ แต่หมูข้างในอาจยังดิบ ครั้งหน้าลดไฟตั้งแต่ขอบเริ่มเหลือง' },
+    { title: 'ตักพัก แล้วผ่าดูข้างใน', heat: 0, use: [], ok: 'หมูไม่เหลือสีชมพู ไข่ไม่เยิ้ม ถ้ามีที่วัด ตรงกลางต้องถึง 71°C', bad: 'หมูยังชมพู ไข่ยังเยิ้ม เอากลับไปทอดไฟอ่อนจนสุก' }];
+  var PLAY = {}; PLAY[K('kaprao')] = 1;
   /* คำสอนละเอียดใช้เมื่อขั้นตอนของสูตรยังเป็นของตั้งต้น — แก้ขั้นตอนเองแล้ว = ใช้ของผู้ใช้ */
   function guideOf(r) { return GUIDE[r.id] && SEED[r.id] && JSON.stringify(r.steps) === JSON.stringify(SEED[r.id].steps) ? GUIDE[r.id] : null; }
   function stepsOf(r) { return guideOf(r) || r.steps.map(function (s) { return { title: s, use: [] }; }); }
@@ -43,7 +50,7 @@
     [['dish', 'recipe'], ['game', 'drill'], ['cook', 'cook'], ['play', 'play'], ['gear', 'gear'], ['clear', 'passed']].forEach(function (d) { $(d[0]).setAttribute('aria-label', T(d[1])); });
     var rows = log(), id = CP.nextDish(rows), r = recipe(id), S = CP.STAGES, done = S.filter(function (_, i) { return CP.stagePassed(rows, i); }).length, cur = CP.stageOf(id);
     $('kitchenView').innerHTML = '<section class="hero"><div class="hero-pic">' + CkArt.kitchen(id) + '</div><div class="hero-tx"><p class="muted">' + T(CP.goodCount(rows, id) ? 'next1' : 'next') + '</p><h2 data-i18n-skip>' + esc(r.name) + '</h2>' + noteOf(rows, id) +
-      '<div class="hero-act"><button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + T('cook') + '</button>' + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + T('play') + '</button>' : '') + '<button class="btn lg ghost" type="button" data-dish="' + id + '">' + T('recipe') + '</button></div></div></section>' +
+      '<div class="hero-act"><button class="btn primary lg" type="button" data-cook="' + id + '">' + ic('flame') + T('cook') + '</button>' + (PLAY[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + T('play') + '</button>' : '') + '<button class="btn lg ghost" type="button" data-dish="' + id + '">' + T('recipe') + '</button></div></div></section>' +
       '<div class="cols"><section class="group gear"><div class="gh"><h2>' + T('gear') + '</h2><span class="muted">' + T('gearN', { n: Object.keys(gearDone()).length, m: CkGear.total }) + '</span></div><div class="grs">' + CkGear.tiles() + '</div></section>' +
       '<section class="group"><div class="gh"><h2>' + T('drill') + '</h2></div><div class="games"><button class="card game" type="button" data-game="order"><span class="gp mt"></span><span class="gt"><b>' + T('order') + '</b><small data-i18n-skip>' + esc(SEED[K('kaprao')].name) + '</small></span></button>' +
       '<button class="card game" type="button" data-game="taste"><span class="gp w">' + CkArt.dish(K('yumwoonsen'), '') + '</span><span class="gt"><b>' + T('taste') + '</b><small>' + T('tasteSub') + '</small></span></button></div></section>' +
@@ -58,7 +65,7 @@
     $('dish').innerHTML = '<div class="dialog-head"><h2 data-i18n-skip>' + esc(r.name) + '</h2><button class="btn ghost icon" type="button" data-x aria-label="' + T('close') + '">' + ic('x') + '</button></div><div class="dialog-body dbody"><div class="dpic">' + pic(r, r.name) + '</div><div>' + noteOf(rows, id) +
       '<h3>' + T('ingFor', { n: r.servings }) + '</h3><ul class="ing" data-i18n-skip>' + r.ingredients.map(function (i) { return '<li><span>' + esc(i.name) + '</span><span>' + esc(qty(i, 1)) + '</span></li>'; }).join('') + '</ul><h3>' + T('steps') + '</h3><ol class="stp" data-i18n-skip>' + stepsOf(r).map(function (s) { return '<li>' + esc(s.title) + '</li>'; }).join('') + '</ol>' +
       (past.length ? '<h3>' + T('hist') + '</h3><ul class="hist">' + past.map(function (c) { return '<li>' + (c.photo ? photo(c.photo, T('photoAlt')) : '') + '<span><b>' + dateOf(c.at) + '</b><span data-i18n-skip>' + esc(c.note) + '</span></span><button class="btn ghost icon" type="button" data-dellog="' + esc(c.id) + '" aria-label="' + T('delCook') + '">' + ic('trash-2') + '</button></li>'; }).join('') + '</ul>' : '') +
-      '</div></div><div class="dialog-foot">' + (UI.recipeById(id) ? '<button class="btn ghost lg" type="button" data-editr="' + esc(id) + '">' + T('edit') + '</button>' : '') + (GUIDE[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + T('play') + '</button>' : '') + '<button class="btn primary lg" type="button" data-cook="' + esc(id) + '">' + ic('flame') + T('cook') + '</button></div>';
+      '</div></div><div class="dialog-foot">' + (UI.recipeById(id) ? '<button class="btn ghost lg" type="button" data-editr="' + esc(id) + '">' + T('edit') + '</button>' : '') + (PLAY[id] ? '<button class="btn lg" type="button" data-play="' + id + '">' + ic('gamepad-2') + T('play') + '</button>' : '') + '<button class="btn primary lg" type="button" data-cook="' + esc(id) + '">' + ic('flame') + T('cook') + '</button></div>';
     $('dish').setAttribute('data-id', id);
     if (!$('dish').open) $('dish').showModal();
   }
@@ -76,7 +83,7 @@
   function wake() { try { navigator.wakeLock.request('screen').then(function (l) { if (C) lock = l; else l.release(); }, function () {}); } catch (e) {} }
   function startCook(id) {
     var r = recipe(id); if (!r) return;
-    if (guideOf(r)) { ['chef-joy', 'chef-shock'].forEach(pre); guideOf(r).forEach(function (_, i) { pre('s' + (i + 1) + '-ok'); pre('s' + (i + 1) + '-bad'); }); }
+    if (guideOf(r)) { ['chef-joy', 'chef-shock'].forEach(pre); guideOf(r).forEach(function (_, i) { new Image().src = CkArt.stepSrc(id, i, false); new Image().src = CkArt.stepSrc(id, i, true); }); }
     if ($('dish').open) $('dish').close();
     C = { id: id, r: r, i: -1, serv: r.servings, got: {}, bad: false, rate: {}, photo: '', blob: null }; timers = [];
     $('cook').showModal(); drawCook();
@@ -99,7 +106,7 @@
       foot = '<button class="btn primary lg wide" type="button" data-save' + (Object.keys(C.rate).length < 3 ? ' disabled' : '') + '>' + T('save') + '</button>';
     } else {
       var s = S[C.i], side = C.bad ? s.bad : s.ok, use = s.use.map(function (nm) { return r.ingredients.filter(function (i) { return i.name === nm; })[0]; }).filter(Boolean), run = timers.some(function (t) { return t.i === C.i; });
-      var im = side ? CkArt.step(C.i, C.bad, side) : pic(r, r.name);
+      var im = side ? CkArt.step(C.i, C.bad, side, r.id) : pic(r, r.name);
       h = '<div class="ckstep"><div class="scene' + (side ? '' : ' plain') + '">' + im + (s.heat != null ? '<span class="heat h' + s.heat + '">' + (s.heat ? '<span class="fs">' + [1, 2, 3].map(function (n) { return ic('flame').replace('ome-icon', 'ome-icon' + (n <= s.heat ? ' on' : '')); }).join('') + '</span>' : '') + T('heat')[s.heat] + '</span>' : '') + '</div><div class="tx paper"><h2 tabindex="-1" data-i18n-skip' + (s.title.length > 40 ? ' class="long"' : '') + '>' + esc(s.title) + '</h2>' +
         (use.length ? '<ul class="use" data-i18n-skip>' + use.map(function (i) { return '<li>' + esc(i.name) + ' <b>' + esc(qty(i, k)) + '</b></li>'; }).join('') + '</ul>' : '') +
         (side ? '<div class="see"><div class="segmented" role="group" aria-label="' + T('cmp') + '"><button type="button" data-bad="0" aria-pressed="' + !C.bad + '">' + T('ready') + '</button><button type="button" data-bad="1" aria-pressed="' + C.bad + '">' + T('bad') + '</button></div><div class="say">' + CkArt.chef(C.bad ? 'shock' : 'joy') + '<p data-i18n-skip>' + side + '</p></div></div>' : '') + '</div></div>';
