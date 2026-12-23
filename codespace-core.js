@@ -232,14 +232,14 @@
   function passed(m, r) { return !r.end && !r.error && r.home && (!m.slot || r.sent) && (m.need === undefined || r.charged); }
 
   /* results = ผลของทุกแผนที่เรียงตาม maps(lv) · show = แผนที่ที่ควรเล่นให้ดู (แผนที่แรกที่ไม่ผ่าน) */
-  function judge(lv, code, results) {
+  function judge(lv, code, results, count) {
     var ms = maps(lv), bad = -1, ore = true;
     ms.forEach(function (m, i) {
       if (!results[i]) return; // หยุดรันหลังแผนที่แรกที่ไม่ผ่าน
       if (bad < 0 && !passed(m, results[i])) bad = i;
       if (results[i].ores < m.ore.length) ore = false;
     });
-    var n = countCommands(code);
+    var n = (count || countCommands)(code);
     return { pass: bad < 0, show: Math.max(bad, 0), commands: n, stars: bad >= 0 ? 0 : PASS | (ore ? ORE : 0) | (n <= lv.par ? SHORT : 0) };
   }
   function starCount(bits) { return (bits & 1) + (bits >> 1 & 1) + (bits >> 2 & 1); }

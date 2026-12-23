@@ -2,6 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const C = require('../codespace-core.js');
 const W = require('../codespace-web.js');
+const fs = require('fs'), path = require('path');
 const { prepare } = require('./helpers');
 
 const SAVE = 'tanot:codespace:save', DRAFTS = 'tanot:codespace:drafts';
@@ -152,6 +153,46 @@ test('ดาว 5 เล่นจริง: ป้ายแสดงรายก
   await expect(page.locator('.cs-win h2')).toHaveText('Bolt ได้กลับบ้านแล้ว', { timeout: 20000 }); await expect(page.locator('.cs-win .st.on')).toHaveCount(3); await page.click('#cs-next');
   await expect(page.locator('.cs-base .rk')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+/* ── ชุด Python: Pyodide จริงจาก npm (รุ่นเดียวกับ CDN ที่หน้าเว็บใช้) ── */
+const P = require('../codespace-py.js'), PYO = path.join(path.dirname(require.resolve('pyodide/package.json')));
+const pyodide = (page) => page.context().route('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/**', (r) => r.fulfill({ path: path.join(PYO, r.request().url().split('/').pop()), headers: { 'access-control-allow-origin': '*' } }));
+const pyDone = (n) => Object.fromEntries(P.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
+
+test('Python: รุ่น Pyodide ตรงกับหน้าเว็บ · นับคำสั่งแบบบรรทัด · จุดพลาดที่พบบ่อย', () => {
+  expect(require('pyodide/package.json').version).toBe(/v([\d.]+)\/full/.exec(fs.readFileSync(path.join(__dirname, '..', 'py-runner-worker.js'), 'utf8'))[1]);
+  for (const l of P.LEVELS) { expect(P.count(l.solution), l.id).toBe(l.par); expect(P.slip(l.solution), l.id).toBeNull(); for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(P.TEXT[g][l.id + k], g + l.id + k).toBeTruthy(); }
+  expect(P.count('# x\n\nif a:\n    b()\nelse:\n    c(1,\n      2); d()')).toBe(4); expect(P.count('  # ว่าง\n')).toBe(0);
+  expect(P.slip('def go():\n    robot.move(1)\n# go()')).toMatchObject({ why: 'pycall', v: 'go' }); expect(P.slip('if robot.scan() == "metor":')).toMatchObject({ why: 'word', v: 'metor' });
+});
+
+test('Python เล่นจริง: เฉลยทุกด่านได้ 3 ดาว · โค้ดตั้งต้นไม่ผ่าน · งูที่ฐานครบ 15 ข้อ', async ({ page }) => {
+  test.setTimeout(120000); await pyodide(page); const errors = await open(page, 'y1', pyDone(14)); const left = await page.evaluate(async ([starters]) => { // ตรวจโค้ดตั้งต้นใน worker ตัวจริงโดยไม่เล่นภาพ
+    const w = new Worker('codespace-py-worker.js'), wait = (t) => new Promise((ok) => w.addEventListener('message', function f(e) { if (e.data.type === t || (!t && e.data.result)) { w.removeEventListener('message', f); ok(e.data); } }));
+    const r = wait('ready'); w.postMessage({ type: 'init' }); await r; const out = {};
+    for (const l of window.CodeSpacePy.LEVELS) { const rs = []; for (let i = 0; i < window.CodeSpace.maps(l).length; i++) { const p = wait(); w.postMessage({ job: 1, level: l.id, map: i, code: starters[l.id] }); const d = await p; rs.push(d.error ? { ...d.result, error: d.error } : d.result); } out[l.id] = window.CodeSpace.judge(l, starters[l.id], rs, window.CodeSpacePy.count).pass; }
+    w.terminate(); return out;
+  }, [Object.fromEntries(P.LEVELS.map((l) => [l.id, l.starter]))]);
+  expect(Object.entries(left).filter((x) => x[1])).toEqual([]);
+  for (const l of P.LEVELS) { await page.evaluate((id) => { location.hash = id; }, l.id); await expect(page.locator('#cs-code')).toHaveValue(l.starter); await run(page, l.solution); await expect(page.locator('.cs-win .st.on'), l.id).toHaveCount(3, { timeout: 25000 }); }
+  await expect(page.locator('.cs-win h2')).toHaveText('Bolt พูด Python ได้แล้ว'); await page.click('#cs-next'); await expect(page.locator('.cs-base .sn')).toHaveCount(15); await expect(page.locator('.cs-tabs [aria-pressed="true"]')).toHaveText('Python');
+  expect(errors).toEqual([]);
+});
+
+test('Python: ปุ่มประกอบโค้ดกับย่อหน้าออก · Enter คงย่อหน้า · บอกจุดผิดเป็นบรรทัด · ลูปไม่จบแล้วรันใหม่ได้', async ({ page }) => {
+  test.setTimeout(90000); await pyodide(page); await open(page, 'y15', pyDone(14)); const code = page.locator('#cs-code'), key = (t) => page.locator('.cs-keys .chip').getByText(t, { exact: true });
+  for (const t of ['for', 'move(step)', 'f = read()', 'if', 'f > 5', 'fuel.append(f)']) await key(t).click(); await page.click('#cs-out'); await key('turn_right()').click(); await page.click('#cs-out'); await key('charge(fuel)').click();
+  await expect(code).toHaveValue(P.level('y15').solution);
+  await page.goto('/codespace.html#y1'); await expect(page.locator('h1')).toContainText('1.'); await code.fill(''); await page.keyboard.type('if True:\nrobot.move(1)\nrobot.move(3)'); await expect(code).toHaveValue('if True:\n    robot.move(1)\n    robot.move(3)');
+  await page.keyboard.press('Enter'); await page.keyboard.press('Backspace'); await expect(code).toHaveValue('if True:\n    robot.move(1)\n    robot.move(3)\n');
+  for (const [src, at, msg] of [['robot.turnRight()', 1, 'robot.turn_right()'], ['robot.move(1)\nif True\n    robot.move(1)', 2, ':'], ['if True:\nrobot.move(1)', 2, 'ย่อหน้า'], ['x = 1\nrobot.move(y)', 2, 'y']]) { await run(page, src); await expect(page.locator('#cs-msg')).toContainText('บรรทัด ' + at, { timeout: 20000 }); await expect(page.locator('#cs-msg')).toContainText(msg); }
+  await run(page, 'while True:\n    pass'); await expect(page.locator('#cs-msg')).toContainText('วนซ้ำไม่หยุด', { timeout: 20000 }); await run(page, 'robot.move(4)'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 25000 });
+});
+
+test('Python โหลดไม่ได้: บอกเหตุและลองใหม่ได้', async ({ page }) => {
+  await page.context().route('https://cdn.jsdelivr.net/**', (r) => r.abort()); await open(page, 'y1'); await run(page, 'robot.move(4)'); await expect(page.locator('#cs-msg')).toContainText('โหลด Python ไม่ได้', { timeout: 15000 });
+  await page.context().unroute('https://cdn.jsdelivr.net/**'); await pyodide(page); await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on')).toHaveCount(3, { timeout: 25000 });
 });
 
 test('ดาว 2–5 ฉาก 3D: มอง ยิง อุกกาบาตหาย · สีดาวเปลี่ยนแล้วกลับเมื่อออกไปฐาน · ดาวเทียมตามจำนวนด่าน', async ({ page }) => {

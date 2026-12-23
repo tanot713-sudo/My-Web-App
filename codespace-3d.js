@@ -65,7 +65,7 @@ export function create() {
     ground: mat(DAWN.ground, { roughness: .9 }), ground2: mat(DAWN.ground2, { roughness: .9, flatShading: true, side: T.DoubleSide }), cliff: mat(DAWN.cliff, { roughness: .9, flatShading: true, side: T.DoubleSide }),
     rock: mat(DAWN.rock, { flatShading: true }), rock2: mat(DAWN.rock2, { flatShading: true }), plant: mat(DAWN.plant, { emissive: DAWN.plant, emissiveIntensity: .3 }), cry: mat(DAWN.cry, { emissive: DAWN.cry, emissiveIntensity: .45, roughness: .2, flatShading: true }), planet: mat(DAWN.planet, { roughness: 1 }),
     tileA: mat('#ffe2ba', { roughness: .55 }), tileB: mat('#f7c48f', { roughness: .55 }), white: mat(WHITE, { roughness: .3 }), navy: mat(NAVY, { roughness: .45 }), orange: mat(ORANGE, { roughness: .4 }), visor: mat('#141833', { roughness: .08, metalness: .3 }),
-    met: mat('#4a3350', { roughness: .8, flatShading: true, emissive: '#ff5a2a', emissiveIntensity: .22 }), eye: flat('#7ff6ff'), red: flat(RED), gold: mat(GOLD, { emissive: '#ffae00', emissiveIntensity: .8 }), ring: flat(GOLD), panel: mat('#2466d6', { roughness: .15, metalness: .5, emissive: '#1b4fc0' }), stripe: flat('#c9d8ff'), sun: flat('#fff3cf', { toneMapped: false })
+    met: mat('#4a3350', { roughness: .8, flatShading: true, emissive: '#ff5a2a', emissiveIntensity: .22 }), eye: flat('#7ff6ff'), leaf: mat('#3fb56b', { roughness: .35 }), gold2: mat('#ffd257', { roughness: .4 }), red: flat(RED), gold: mat(GOLD, { emissive: '#ffae00', emissiveIntensity: .8 }), ring: flat(GOLD), panel: mat('#2466d6', { roughness: .15, metalness: .5, emissive: '#1b4fc0' }), stripe: flat('#c9d8ff'), sun: flat('#fff3cf', { toneMapped: false })
   };
   const mesh = (p, g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; p.add(o); return o; };
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
@@ -374,8 +374,16 @@ export function create() {
     const go = n === 7 && base.had !== undefined && base.had < 7; base.had = n; if (!go || still.matches) return; const e = epoch;
     setTimeout(() => { if (e !== epoch) return; base.fire.visible = true; tween(4200, (k, t) => { if (e !== epoch) return; base.fly.position.y = 7 * Math.sin(t * Math.PI) ** 2; base.fire.scale.y = 1 + .25 * Math.sin(t * 90); if (t === 1) { base.fire.visible = false; burst(base.g, 4.5, .3, 1.2, M.gold, 14); } }, EASE.line); }, 900);
   }
-  function drawBase(passed, up2, up3, up4, up5) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); carry(false);
+  function snake(n) { // ชุด Python: ผ่านด่านละหนึ่ง = งูหุ่นยนต์ยาวขึ้นหนึ่งข้อ
+    if (!base.snake) base.snake = Array.from({ length: 15 }, (_, i) => {
+      const q = new T.Group(), x = -2.3 + i * .36, s = i ? 1 - i * .035 : 1.25; q.position.set(x, .2 * s, 3.62 + .16 * Math.sin(i * 1.05)); q.scale.setScalar(s); base.g.add(q);
+      mesh(q, new T.SphereGeometry(.21, 24, 18), i % 2 ? M.gold2 : M.leaf); if (i) { mesh(q, new T.TorusGeometry(.2, .025, 8, 28), M.navy).rotation.y = HALF; return q; }
+      q.position.y = .42; mesh(q, new T.CylinderGeometry(.1, .15, .3, 18), M.leaf, .1, -.2, 0); const v = mesh(q, new T.SphereGeometry(.17, 20, 16), M.visor, -.06, .02, .04); v.scale.set(.95, .62, .95); for (const k of [-.02, .11]) mesh(q, new T.SphereGeometry(.03, 10, 8), M.eye, k - .16, .03, .19 - Math.abs(k) * .3); mesh(q, new T.BoxGeometry(.16, .015, .04), M.red, -.26, -.09, .06); return q;
+    });
+    base.snake.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.snake = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
