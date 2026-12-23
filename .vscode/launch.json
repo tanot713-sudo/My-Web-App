@@ -9,13 +9,6 @@
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b -P tools/rpg-models/render_covers.py -- --meshes '${input:meshes}' --out assets --draft"
     },
     {
-      "name": "face_tex.py — เตรียมภาพผิวหน้าจากภาพอ้างอิง",
-      "type": "node-terminal",
-      "request": "launch",
-      "cwd": "${workspaceFolder}",
-      "command": "python tools/rpg-models/face_tex.py --refs E:/rpg-build/refs"
-    },
-    {
       "name": "vanguard.py (Blender) — สร้างโมเดล",
       "type": "node-terminal",
       "request": "launch",

@@ -6,7 +6,7 @@
 import body as B
 import numpy as np
 
-RADIUS = 0.00042
+RADIUS = 0.00032
 BUN = (0, 0.134, -0.021)  # กลางมวยหญิง ใต้ปมผ้าคาด
 
 
@@ -35,7 +35,7 @@ def wave(rnd, n, m, amp, cycles=2.0):
     return amp * np.sin(t * cycles * 6.28 + ph) * np.sin(np.pi * t)
 
 
-def swept(rnd, n, goal, m=16):
+def swept(rnd, n, goal, m=26):
     """ผมหวีจากไรผมรอบหัวไปหา goal (จุดรวบ)"""
     phi = np.sort(rnd.uniform(-np.pi, np.pi, n))
     x, y, z = np.sin(phi) * 0.08, 0.021 - np.cos(phi) * 0.1, np.zeros(n)
@@ -52,7 +52,7 @@ def swept(rnd, n, goal, m=16):
     mid = 0.62 * a + 0.62 * b + np.array((0, -0.25, 1.5)) * front
     d = (1 - t) ** 2 * a[:, None] + 2 * t * (1 - t) * mid[:, None] + t**2 * b
     side = np.cross(a, b)
-    side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-6)
+    side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 0.35)  # ใกล้แนวกลางหัวไม่เบน จึงไม่เกิดแสก
     # ช่อผม: เส้นในช่อเดียวกันเบนเข้าหากลางช่อ
     lock = np.floor((phi + 0.12 * np.sin(phi * 9)) * 11)
     shift = np.array([rnd.uniform(-1, 1) for _ in range(200)])[(lock.astype(int) + 100) % 200]
@@ -60,7 +60,7 @@ def swept(rnd, n, goal, m=16):
     mid = (lock + 0.5) / 11 - phi
     u = np.linspace(0, 1, m)[None]
     d = d + side[:, None] * ((0.05 * shift[:, None] + 0.4 * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, 0.008))[..., None]
-    lift = 0.0004 + (0.0016 + 0.0075 * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
+    lift = 0.0004 + (0.0016 + B.mf(0.0075, 0.0045) * puff[:, None]) * np.sin(np.pi * u) ** 1.4 * rnd.uniform(0.25, 1, (n, 1))
     return on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))
 
 
@@ -153,22 +153,24 @@ def strands():
     rnd = np.random.default_rng(7)
     out = []
     if B.SEX == "m":
-        cap = swept(rnd, 5200, (0, 0.055, 0.137))
-        out += [(cap, RADIUS), (flyaway(rnd, cap, 0.035, 0.006), 0.00022)]
-        out.append((tuft(rnd, 1500, B.KNOT[0], B.KNOT[1]), RADIUS))
-        for s, wide, low, n in ((1, 0.9, 0.012, 44), (-1, 0.93, 0.002, 58), (1, 0.8, 0.03, 12), (-1, 0.74, 0.03, 10)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
-            pts = [B.on_head(s * a * wide, z, off) for a, z, off in ((0.22, 0.122, -0.006), (0.42, 0.103, 0.004), (0.66, 0.07, 0.0112), (0.86, 0.04, 0.0085), (0.97, low, 0.003))]
+        cap = swept(rnd, 9000, (0, 0.057, 0.142))
+        out += [(cap, RADIUS), (flyaway(rnd, cap, 0.02, 0.006), 0.0002)]
+        out.append((tuft(rnd, 2600, B.KNOT[0], B.KNOT[1]), RADIUS))
+        for s, wide, low, n in ((1, 0.92, 0.03, 60), (-1, 1.0, 0.014, 70), (1, 0.84, 0.046, 12), (-1, 0.9, 0.04, 12)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
+            pts = [
+                B.on_head(s * a * wide, z, off) for a, z, off in ((0.36, 0.096, -0.004), (0.5, 0.098, 0.005), (0.66, 0.086, 0.0115), (0.79, 0.062, 0.0135), (0.86, 0.036, 0.011), (0.88, low, 0.008))
+            ]
             out.append((bundle(rnd, pts, n, 0.0026 if n > 20 else 0.0014, m=22), 0.0003))
         for s in (1, -1):  # จอนและลูกผมขมับ
-            pts = [(s * 0.0775, -0.024, 0.036), (s * 0.0795, -0.014, 0.008), (s * 0.0785, -0.009, -0.03)]
-            out.append((bundle(rnd, pts, 90, 0.006, tip=0.45), 0.0003))
+            pts = [(s * 0.0775, -0.024, 0.036), (s * 0.0795, -0.012, 0.012), (s * 0.0785, -0.006, -0.018)]
+            out.append((bundle(rnd, pts, 110, 0.0052, tip=0.2), 0.0003))
         return out
-    cap = swept(rnd, 5200, (0, 0.125, 0.0))
-    out += [(cap, RADIUS), (flyaway(rnd, cap, 0.028, 0.0045), 0.00022)]
-    out.append((coil(rnd, 1500, BUN, (0.04, 0.03, 0.04), 1, 0.9), RADIUS))
+    cap = swept(rnd, 9000, (0, 0.125, 0.0))
+    out += [(cap, RADIUS), (flyaway(rnd, cap, 0.018, 0.0045), 0.0002)]
+    out.append((coil(rnd, 2600, BUN, (0.04, 0.03, 0.04), 1, 0.9), RADIUS))
     for s in (1, -1):
         out.append((resample(braid(rnd, 64, s), 50), 0.00036))
-        top = [B.on_head(s * a, z, off) for a, z, off in ((0.72, 0.07, -0.002), (0.9, 0.05, 0.001), (1.08, 0.032, 0.004))] + [(s * 0.0855, -0.0125, 0.004)]
+        top = [B.on_head(s * a, z, off) for a, z, off in ((0.74, 0.074, -0.012), (0.9, 0.052, 0.001), (1.08, 0.032, 0.004))] + [(s * 0.0855, -0.0125, 0.004)]
         out.append((bundle(rnd, top, 170, 0.0068, tip=0.62), 0.00036))
         out.append((bundle(rnd, [(s * 0.081, -0.012, -0.081), (s * 0.081, -0.0125, -0.098), (s * 0.08, -0.013, -0.122)], 110, 0.0052, tip=0.5), 0.00034))
     return out
@@ -186,36 +188,22 @@ def on_brow(x, z):
 
 
 def face_hair():
-    """ขนคิ้วและขนตาเป็นเส้น"""
+    """ขนตาเป็นเส้น (คิ้วเป็นรูปเรียบใน body.brows)"""
     rnd, out = np.random.default_rng(3), []
-    pts, rad = B.S.curve(*B.brow_line(), 10)
-    pts, rad = np.array(pts), np.array(rad)
-    n, m = B.mf(260, 200), 7
-    k = rnd.uniform(0, 0.97, n) * (len(pts) - 1)
-    at = lambda v, q: np.interp(q, np.arange(len(pts)), v)
-    v = rnd.uniform(-1, 1, n)
-    x0, z0, w = at(pts[:, 0], k), at(pts[:, 2], k), at(rad, k)
-    size = rnd.uniform(0.0055, 0.0085, n) * (0.55 + 0.45 * w / rad.max())
-    lean = 1.05 - 1.0 * k / len(pts) - 0.35 * v  # หัวคิ้วตั้งขึ้น หางคิ้วนอนออก
-    t = np.linspace(0, 1, m)[None]
-    ang = lean[:, None] * (1 - 0.55 * t)
-    q = on_brow((x0 - 0.0015)[:, None] + size[:, None] * np.cos(ang) * t, (z0 + v * w * 0.85)[:, None] + size[:, None] * np.sin(ang) * t * 0.6)
-    q[..., 1] -= 0.0007 + 0.0009 * np.sin(np.pi * t)
-    lash = lashes(rnd)
     for s in (1, -1):
-        out += [(e * np.array((s, 1, 1)), r) for e, r in ((q, 0.00026), *lash)]
+        out += [(e * np.array((s, 1, 1)), r) for e, r in lashes(rnd)]
     return out
 
 
 def lashes(rnd):
     n, m = B.mf(26, 40), 8
-    c, sn = B.mf((0.989, 0.148), (0.982, 0.19))
+    c, sn, wide, top, low, _ = B.lid()
     out = []
     for up, count, size in ((1, n, B.mf(0.0034, 0.0066)), (-1, n * 2 // 3, B.mf(0.0014, 0.0026))):
-        u = np.linspace(-0.75, 1.0, count) + rnd.normal(0, 0.015, count)
+        u = np.linspace(-0.75 if up > 0 else -0.5, 1.0 if up > 0 else 0.78, count) + rnd.normal(0, 0.015, count)
         k = np.clip(np.abs(u), 0, 1)
-        v = B.mf(0.0066, 0.0084) * (1 - k ** B.mf(2.4, 2.3)) * (1 + 0.1 * np.clip(-u, -1, 1)) if up > 0 else -B.mf(0.0058, 0.0078) * (1 - k**2)
-        a, w = u * B.mf(0.0148, 0.0168), B.eye_at()[0]
+        v = top * (1 - k**2.4) * (1 + 0.1 * np.clip(-u, -1, 1)) if up > 0 else -low * (1 - k**2)
+        a, w = u * wide, B.eye_at()[0]
         root = on_brow(w + a * c - v * sn, a * sn + v * c)
         t = np.linspace(0, 1, m)[None]
         long = (size * (0.6 + 0.4 * smooth(-0.6, 0.8, u)) * rnd.uniform(0.85, 1.1, count))[:, None]
