@@ -757,10 +757,10 @@ def under(P):
 
 def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
-    S.material("skin", ("#9a6446", 0.58, 0.0), ("#8f3f30", 0.45, 0.0), sss=0.1, grain=0.16, grain_scale=260, dirt=0.35)
+    S.material("skin", ("#a26744", 0.54, 0.0), ("#96432f", 0.42, 0.0), sss=0.16, grain=0.08, grain_scale=260, dirt=0.35)
     S.material("eye", ("#e6ddd2", 0.2, 0.0))
-    S.material("iris", ("#5a2c14", 0.12, 0.0), ("#0a0403", 0.1, 0.0))
-    S.material("hair", ("#0e0907", 0.5, 0.0), grain=0.12, grain_scale=300, dirt=0.15)
+    S.material("iris", ("#47220f", 0.12, 0.0), ("#0a0403", 0.1, 0.0))
+    S.material("hair", ("#0f0a08", 0.56, 0.0), grain=0.1, grain_scale=300, dirt=0.15)
     S.material("linen", ("#c4aa80", 0.88, 0.0), sheen=0.1, grain=0.35, grain_scale=220, dirt=0.6)
     S.material("check", ("#d8c39a", 0.85, 0.0), ("#8e2a22", 0.85, 0.0), sheen=0.1, grain=0.3, grain_scale=260, dirt=0.5)
     S.material("wrap", ("#9b4a30", 0.85, 0.0), sheen=0.12, grain=0.3, grain_scale=260, dirt=0.55)
