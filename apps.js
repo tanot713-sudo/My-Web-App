@@ -16,7 +16,7 @@
     wordcraft: ['word-pro.html', 'verbo', 'Verbo'],
     pdfcraft: ['pdf-pro.html', 'pagino', 'Pagino'],
     cadcraft: ['cad-pro.html', 'plano', 'Plano'],
-    gridcraft: ['excel-pro.html', 'excel', 'Excel']
+    gridcraft: ['excel-pro.html', 'excel', 'Table']
   };
   var rows = [];
 

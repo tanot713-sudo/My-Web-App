@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { prepare } = require('./helpers');
 
-const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html', Excel: 'excel-pro.html' };
+const APPS = { Verbo: 'word-pro.html', Pagino: 'pdf-pro.html', Plano: 'cad-pro.html', Table: 'excel-pro.html' };
 
 test('หน้าเลือกแอป: ครบทุกหน้าของหมวดงาน ไอคอนโหลดได้ ไม่โหลดตัวแอปก่อนกด', async ({ page }) => {
   const errors = await prepare(page);
@@ -78,7 +78,7 @@ test('ทำต่อ: รวมทุกแอป ใหม่สุดก่�
   await expect(rows).toHaveCount(4);
   expect(await rows.evaluateAll((e) => e.map((a) => [a.querySelector('.title').textContent, a.querySelector('img').alt, a.getAttribute('href')]))).toEqual([
     ['บ้าน.dxf', 'Plano', 'cad-pro.html#file='],
-    ['งบ 50% #2.xlsx', 'Excel', 'excel-pro.html#file=' + encodeURIComponent('งบ 50% #2.xlsx')],
+    ['งบ 50% #2.xlsx', 'Table', 'excel-pro.html#file=' + encodeURIComponent('งบ 50% #2.xlsx')],
     ['รั้ว.dxf', 'Plano', 'cad-pro.html#file=' + encodeURIComponent('รั้ว.dxf')],
     ['สัญญา <b>1</b>.docx', 'Verbo', 'word-pro.html#file=' + encodeURIComponent('สัญญา <b>1</b>.docx')],
   ]);
@@ -124,7 +124,7 @@ test('ทำต่อ → งานที่ยังไม่บันทึก
   await expect.poll(entities(page), { timeout: 30000 }).toBe(5);
 });
 
-test('ทำต่อ → Excel บนมือถือ: เปิดไฟล์ที่เลือก', async ({ page }) => {
+test('ทำต่อ → Table บนมือถือ: เปิดไฟล์ที่เลือก', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   await prepare(page);
