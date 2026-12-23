@@ -131,11 +131,15 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 @media (min-width:761px){.sq-view table{font-size:16px}}
 .sq-view th{position:sticky;top:-4px;padding:6px 10px;background:var(--sp-dark);color:var(--sp-screen-key);text-align:left;font-weight:600}
 .sq-view td{padding:5px 10px;border-top:1px solid var(--sp-screen-hi)}
+.sq-view pre{margin:8px 10px;font:500 15px/1.6 var(--ome-font-mono);white-space:pre-wrap;overflow-wrap:anywhere;color:inherit;background:none;border:0;padding:0}
+.sq-view td{overflow-wrap:anywhere;white-space:pre-line;vertical-align:top}
+.sq-view .good td:last-child{color:var(--sp-screen-key)}.sq-view .bad td:last-child{color:var(--sp-screen-bad)}
 .sq-view p{margin:12px 10px;font-size:var(--ome-fs-sm)}
 .solved .sq-view td{color:var(--sp-screen-key)}
 .solved .sq-box{border-color:var(--game-gold)}
 .cs-scene > .cw-bolt{z-index:1;right:18px;bottom:4px;filter:drop-shadow(0 4px 8px var(--sp-shadow))}
 .sq-cat{position:absolute;left:14px;bottom:-6px;width:min(190px,46%)}
+.sq-ships{position:absolute;right:20px;bottom:-20px;width:min(230px,52%)}
 .scan .sq-view{opacity:.35}
 
 /* ── ฉากแบบแปลนของด่าน HTML/CSS (codespace-web.js) ── */
@@ -218,7 +222,9 @@ body.cs-in :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 <script src="learn-core.js"></script>
 <script src="codespace-core.js"></script>
 <script src="codespace-art.js"></script>
+<script src="codespace-screen.js"></script>
 <script src="codespace-sql.js"></script>
+<script src="codespace-node.js"></script>
 <script src="codespace-py.js"></script>
 <script src="codespace-web.js"></script>
 <script src="codespace.js"></script>
