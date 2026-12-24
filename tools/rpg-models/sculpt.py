@@ -271,6 +271,9 @@ class Strands(Part):
             t /= np.maximum(np.linalg.norm(t, axis=-1, keepdims=True), 1e-9)
             u = np.cross(t, (0.31, 0.55, 0.77))
             u /= np.maximum(np.linalg.norm(u, axis=-1, keepdims=True), 1e-9)
+            if carry:  # หมุนหน้าตัดสุ่มทีละเส้น แสงจึงเกลี่ยเรียบ ไม่ขึ้นเป็นปื้นพร้อมกันทั้งแผง
+                a = np.random.default_rng(n).uniform(0, 2 * np.pi, (n, 1))
+                u[:, 0] = u[:, 0] * np.cos(a) + np.cross(t[:, 0], u[:, 0]) * np.sin(a)
             for i in range(1, m if carry else 0):  # หมุนกรอบตามเส้น ท่อจึงไม่บี้แบนตรงที่เส้นขนานกับแกนอ้างอิง
                 k = u[:, i - 1] - (u[:, i - 1] * t[:, i]).sum(-1, keepdims=True) * t[:, i]
                 u[:, i] = k / np.maximum(np.linalg.norm(k, axis=-1, keepdims=True), 1e-9)

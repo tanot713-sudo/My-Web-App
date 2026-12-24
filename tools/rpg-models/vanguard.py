@@ -766,7 +766,7 @@ def tint_strands(dark, light, brow, brow_light, brow_most):
             ramp.color_ramp.elements.new(0.88).color = S.rgb(brow_most)
         nt.links.new(geo.outputs["Random Per Island"], ramp.inputs[0])
         src = ramp.outputs[0]
-        if name == "strand":  # คูณความสว่างตามแนวเส้นจาก hair.strands
+        if name == "strand" or B.SEX == "f":  # คูณความสว่างตามแนวเส้นจาก hair.strands
             at, mul = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeVectorMath")
             at.attribute_name, mul.operation = "tint", "MULTIPLY"
             nt.links.new(src, mul.inputs[0])
@@ -787,7 +787,7 @@ def materials():
     S.material("brow_hair", ("#1b120d", 0.75, 0.0), gloss=0.08)
     if B.SEX == "f":
         S.material("lip", (tone, 0.5, 0.0), (tone, 0.42, 0.0), tint=True, sss=0.12, grain=0.05, grain_scale=1700, dirt=0.1, gloss=0.42)
-        tint_strands("#4c4a47", "#7c7a75", "#231c1a", "#665750", "#3b302b")
+        tint_strands("#4c4a47", "#7c7a75", "#2c2522", "#7a6b62", "#463a34")
     if B.SEX == "m":
         S.material("lip", (tone, 0.42, 0.0), (tone, 0.34, 0.0), tint=True, sss=0.09, grain=0.16, grain_scale=1700, dirt=0.12, gloss=0.42, crease=0.2)  # เงาเฉพาะเนื้อปาก (mask) ขอบแผ่นจึงกลืนกับหน้า
         S.material("torso_skin", (tone, 0.45, 0.0), tint=True, sss=0.07, grain=0.16, grain_scale=1400, dirt=0.08, gloss=0.46, crease=0.35)

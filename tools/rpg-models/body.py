@@ -182,7 +182,7 @@ def head_local(P):
 
 def skin_tone():
     """สีผิวพื้น (sRGB) ใช้ร่วมกับวัสดุ skin ของ vanguard.py"""
-    return mf((0.68, 0.45, 0.305), (0.72, 0.52, 0.391))
+    return mf((0.68, 0.45, 0.305), (0.72, 0.523, 0.405))
 
 
 def eye_at():
@@ -283,7 +283,7 @@ def eye_paint(P):
         nonlocal col
         col = col * (1 - np.clip(k, 0, 1)[..., None]) + np.array(c, np.float32) * np.clip(k, 0, 1)[..., None]
 
-    mix(mf((0.86, 0.62, 0.54), (0.6, 0.36, 0.29)), 0.75 * smoothstep(mf(-0.72, -0.8), -1.0, along))  # หัวตา
+    mix(mf((0.86, 0.62, 0.54), (0.42, 0.17, 0.12)), 0.75 * smoothstep(mf(-0.72, -0.8), -1.0, along))  # หัวตา
     if SEX == "f":
         mix((0.56, 0.47, 0.43), 0.55 * smoothstep(0.5, 1.0, np.abs(along)))  # ลูกตาโค้งเข้ามุมตาจึงมืดลง
     mix(mf((0.1, 0.042, 0.024), (0.2, 0.105, 0.06)), smoothstep(1.02, 0.96, r))
@@ -445,7 +445,8 @@ def body_paint(P):
     x, y, z = np.abs(P[0]), P[1], P[2]
     if SEX == "f":  # คอใต้คางเข้มอมแดง จางหายก่อนถึงบ่า
         k = smoothstep(1.525, 1.575, z) * smoothstep(0.05, 0.0, y)
-        return np.array(skin_tone(), np.float32) * (1 - k[..., None] * np.array((0.13, 0.25, 0.3), np.float32))
+        back = smoothstep(1.525, 1.575, z) * smoothstep(0.015, 0.05, y)  # คอด้านหลังรับแสงฟ้า จึงสว่างและชมพูกว่า
+        return np.array(skin_tone(), np.float32) * (1 - k[..., None] * np.array((0.16, 0.265, 0.3), np.float32) + back[..., None] * np.array((0.07, 0.13, 0.2), np.float32))
     k = smoothstep(1.6, 1.5, z) * smoothstep(0.07, 0.13, x) * smoothstep(1.2, 1.35, z)
     a, b, c = x * 210 + 2 * np.sin(z * 60), y * 190 + 2 * np.sin(x * 70), z * 200 + 2 * np.sin(y * 50)
     spots = (np.sin(a) * np.sin(b + 1) * np.sin(c + 2) + 0.6 * np.sin(1.9 * a + c) * np.sin(2.1 * c - b)) * smoothstep(1.05, 1.2, z) * smoothstep(0.3, 0.22, x)
@@ -530,7 +531,7 @@ def brow_line():
             [(0.0127, 0, 0.0144), (0.022, 0, 0.0174), (0.033, 0, 0.0204), (0.0435, 0, 0.0227), (0.0498, 0, 0.0227), (0.0563, 0, 0.0201), (0.0618, 0, 0.0162)],
             [0.0021, 0.0035, 0.0048, 0.0053, 0.005, 0.0035, 0.0009],
         ),
-        ([(0.0165, 0, 0.0292), (0.026, 0, 0.0302), (0.037, 0, 0.0314), (0.047, 0, 0.0303), (0.056, 0, 0.0265), (0.064, 0, 0.0205)], [0.0036, 0.0038, 0.0036, 0.003, 0.002, 0.0005]),
+        ([(0.018, 0, 0.0293), (0.026, 0, 0.0302), (0.037, 0, 0.0314), (0.047, 0, 0.0303), (0.056, 0, 0.0265), (0.064, 0, 0.0205)], [0.0029, 0.0035, 0.0034, 0.0028, 0.0018, 0.0005]),
     )
 
 
@@ -583,9 +584,10 @@ def face_paint(P):
     mix((0.45, 0.25, 0.165), near * mf(0.22, 0.14) * np.exp(-(((top - fold) / 0.0014) ** 2)))  # รอยชั้นตา
     mix(mf((0.42, 0.21, 0.155), (0.52, 0.27, 0.2)), near * 0.75 * smoothstep(0.0015, 0.0002, np.abs(edge)) * mf(0.35 + 0.65 * (top > -0.004), (top > -0.004) * smoothstep(-0.98, -0.75, u)))  # ขอบตา
     if SEX == "f":
-        mix((0.86, 0.58, 0.49), near * 0.8 * smoothstep(0.0016, 0.0004, np.abs(edge)) * np.maximum(top < -0.004, smoothstep(-0.8, -0.95, u)))  # ขอบตาล่างชมพูอ่อน
+        mix((0.86, 0.58, 0.49), near * 0.8 * smoothstep(0.0016, 0.0004, np.abs(edge)) * (top < -0.004) * smoothstep(-0.92, -0.75, u))  # ขอบตาล่างชมพูอ่อน
+        mix((0.42, 0.17, 0.12), 0.8 * (y < -0.03) * smoothstep(0.0007, -0.0002, edge) * smoothstep(-0.55, -0.8, u))  # ผนังหัวตาด้านในแดงเข้ม
     _, lip = lips(P)
-    mix(mf((0.69, 0.385, 0.315), (0.77, 0.455, 0.375)), lip * mf(0.85, 0.95) * smoothstep(mf(0.98, 1.05), mf(0.72, 0.8), x / mouth()[0]))
+    mix(mf((0.69, 0.385, 0.315), (0.73, 0.385, 0.33)), lip * mf(0.85, 0.95) * smoothstep(mf(0.98, 1.05), mf(0.72, 0.8), x / mouth()[0]))
     v, w = seam_at(x, z), mouth()[0]
     if SEX == "f":  # ปากล่างจางเข้าผิวก่อนถึงมุม
         mix((0.77, 0.54, 0.41), 0.75 * lip * (v < -0.0003) * smoothstep(0.66, 0.94, x / w))
@@ -634,7 +636,7 @@ def face_paint(P):
     mix((0.45, 0.2, 0.13), 0.3 * np.exp(-((rim / 0.0014) ** 2)) * smoothstep(0.45, 0.95, (x - 0.0117 - 0.4 * (z + 0.0408)) / 0.008) * smoothstep(-0.062, -0.072, y))  # ร่องปีกจมูก
     pts, radii = S.curve(*brow_line())
     under_brow = path((x, np.zeros_like(x), z), pts, radii)
-    mix((0.22, 0.165, 0.15), 0.72 * smoothstep(0.0002, -0.0022, under_brow) * smoothstep(0.0155, 0.019, x) * (y < -0.03))  # สีใต้ขนคิ้ว
+    mix((0.22, 0.165, 0.15), 0.5 * smoothstep(0.0002, -0.0022, under_brow) * smoothstep(0.0175, 0.026, x) * (y < -0.03))  # สีใต้ขนคิ้ว
     fwd = smoothstep(0.02, -0.03, y)
 
     def band(p, q, r):  # แถบนุ่มจากจุด p ถึง q (ข้าง, สูง) กว้าง r
@@ -661,16 +663,18 @@ def face_paint(P):
     )  # แก้มหลังและกรามหลังเข้มลง
     shade = shade - 0.14 * spot((0.0, -0.0525), 0.013, 0.0022) - 0.22 * spot((0.0325, -0.0612), 0.0028, 0.0026) + 0.12 * np.exp(-(((x - 0.071) / 0.006) ** 2) - ((z + 0.012) / 0.03) ** 2)
     mix((0.93, 0.74, 0.62), 0.3 * np.exp(-((x / 0.0055) ** 2) - ((z + 0.0365) / 0.0032) ** 2) * (y < -0.08))  # ประกายปลายจมูก
-    mix((0.88, 0.58, 0.5), 0.35 * lip * (v < 0) * spot((0.004, -0.0732), 0.013, 0.0024))  # แสงบนปากล่าง
-    mix((0.5, 0.235, 0.18), 0.1 * lip * (v < 0) * smoothstep(0.7, 1, np.sin(x * 3900 + 2.6 * np.sin(x * 1130 + 1) + 1.7 * np.sin(x * 410) + z * 160) * 0.5 + 0.5))  # ริ้วปากล่าง
+    mix((0.88, 0.58, 0.5), 0.3 * lip * (v < 0) * spot((-0.004, -0.0742), 0.011, 0.0028))  # แสงบนปากล่าง
+    mix((0.5, 0.235, 0.18), 0.035 * lip * (v < 0) * smoothstep(0.7, 1, np.sin(x * 3900 + 2.6 * np.sin(x * 1130 + 1) + 1.7 * np.sin(x * 410) + z * 160) * 0.5 + 0.5))  # ริ้วปากล่าง
+    for at, high, wide, tall, k in ((-0.032, -0.085, 0.022, 0.018, 0.09), (-0.042, 0.03, 0.017, 0.02, 0.07)):  # กรามและขมับด้านข้างเข้มลง
+        shade = shade - k * np.exp(-(((y - at) / wide) ** 2) - ((z - high) / tall) ** 2) * smoothstep(0.045, 0.062, x)
     shade = shade + 0.1 * np.exp(-(((y + 0.036) / 0.016) ** 2) - ((z + 0.055) / 0.018) ** 2)  # แก้มหน้าหูรับแสง
     under = smoothstep(-0.098, -0.11, z) * smoothstep(-0.088, -0.066, y)
-    under = np.maximum(under, 0.55 * smoothstep(-0.08, -0.115, z + 0.25 * (y + 0.04)) * smoothstep(-0.07, -0.05, y) * smoothstep(0.0, -0.02, y))  # ใต้กราม
+    under = np.maximum(under, 0.55 * smoothstep(-0.08, -0.115, z + 0.25 * (y + 0.04)) * smoothstep(-0.07, -0.05, y) * smoothstep(0.035, 0.01, y))  # ใต้กราม
     warm = smoothstep(-0.07, -0.1, z + 0.35 * (y + 0.04)) * smoothstep(-0.17, -0.135, z) * smoothstep(-0.072, -0.04, y)
     col = col * (1 - warm[..., None] * np.array((0.02, 0.1, 0.14), np.float32))  # กรามล่างและคออมแดง ไม่เหลือง
     col = col * (1 - under[..., None] * np.array((0.2, 0.25, 0.27), np.float32))
-    col = col * (1 + shade[..., None] * np.where(shade[..., None] < 0, np.array((0.7, 1.06, 1.12), np.float32), np.array((0.85, 1, 1.1), np.float32)))
-    return col * np.array((0.991, 1.02, 1.016), np.float32)  # ผสมสีที่โทน (0.725, 0.51, 0.385) แล้วปรับทั้งหน้าเป็น skin_tone
+    col = col * (1 + shade[..., None] * np.where(shade[..., None] < 0, np.array((0.7, 1.05, 1.13), np.float32), np.array((0.85, 1, 1.1), np.float32)))
+    return col * np.array((0.991, 1.03, 1.04), np.float32)  # ผสมสีที่โทน (0.725, 0.51, 0.385) แล้วปรับทั้งหน้าเป็น skin_tone
 
 
 def on_head(phi, z, off):
@@ -906,13 +910,15 @@ def knot_cord(P):
     """ที่รัดโคนจุก: ชายเชือกสองรอบ หญิงผ้าแดงพันแบน"""
     a, b, c = knot_local([p - k for p, k in zip(P, HEAD)])
     level, rho = knot()[3], S.length(a, b)
-    return np.minimum.reduce([S.torus(rho, c - level - k, r, mf(0.0042, 0.0034)) for k, r in mf(((-0.0032, 0.0328), (0.0032, 0.0314)), ((-0.0024, 0.0312), (0.0024, 0.031)))])
+    return np.minimum.reduce([S.torus(rho, c - level - k, r, mf(0.0042, 0.004)) for k, r in mf(((-0.0032, 0.0328), (0.0032, 0.0314)), ((-0.003, 0.0318), (0.003, 0.0316)))])
 
 
 def cord_paint(P):
     """ผ้าแดงรัดมวยหญิง ร่องระหว่างรอบพันเข้มกว่า"""
-    c = knot_local([p - k for p, k in zip(P, HEAD)])[2] - knot()[3]
-    return np.array((0.56, 0.23, 0.21), np.float32) * (0.65 + 0.35 * smoothstep(0.0, 0.0016, np.abs(c)))[..., None]
+    a, b, c = knot_local([p - k for p, k in zip(P, HEAD)])
+    c = c - knot()[3]
+    knit = np.cos(np.arctan2(b, a) * 130 + 2.6 * np.abs(np.sin(c * 1050)))  # ห่วงถักก้างปลาเล็กๆ
+    return np.array((0.57, 0.225, 0.205), np.float32) * ((0.6 + 0.4 * smoothstep(0.0, 0.002, np.abs(c))) * (0.93 + 0.11 * knit))[..., None]
 
 
 def headband_mask(P):
