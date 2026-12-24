@@ -1,67 +1,37 @@
 # Prompt รูปของหน้าเรียนภาษา (Gemini)
 
-## ภาพถ่าย TOEIC
+## TOEIC ที่เหลือ
 
 ### ชุด 1
 
-ไฟล์: `toeic/groceries`, `toeic/cafe`, `toeic/restaurant`, `toeic/wheelbarrow`, `toeic/presentation`
+ไฟล์: `toeic/library`, `toeic/bus`, `toeic/warehouse`, `toeic/kitchen`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
 
-Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
 
-1. A woman in her sixties picks up a tomato in the vegetable section of a grocery store. An empty shopping cart and a hanging scale are nearby, not being used.
-2. A young male barista hands a takeaway paper cup to a female customer across a cafe counter. A tray of pastries and a stack of empty cups sit on the counter.
-3. An empty restaurant dining room before opening. No people at all. Tables are set with folded napkins and glasses, chairs are pushed in, and a lamp hangs over each table.
-4. A man in his fifties pushes a wheelbarrow full of leaves along a garden path. A rake leans against a tree, and a hose is coiled on the grass.
-5. A woman stands and points at a large screen showing a plain bar chart without words or numbers, while three seated coworkers watch her. A water pitcher and a closed laptop are on the table.
+Photos in this exact order:
+Top left: A tall young man reaches for a book on a high shelf in a library. A step stool and a cart of books stand beside him, not being used. Book spines are blank.
+Top right: Five passengers stand in a line and board a city bus through its open front door. The first person has one foot on the step. An empty bus shelter is beside them. The bus sign is blank.
+Bottom left: A large warehouse aisle with boxes stacked on tall metal shelves on both sides. No people at all. A forklift is parked in the aisle. Boxes have no labels.
+Bottom right: A female chef in a white jacket stirs a large pot on a stove in a restaurant kitchen. Clean pans hang above her, and cut vegetables lie on a board nearby.
 ```
 
 ### ชุด 2
 
-ไฟล์: `toeic/platform`, `toeic/copier`, `toeic/harbor`, `toeic/laboratory`, `toeic/ladder`
+ไฟล์: `toeic/musicians`, `toeic/painting`, `toeic/waiting-room`, `toeic/footbridge`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
 
-Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
 
-1. Four people stand and wait on an outdoor train platform. No train is there. Two of them have suitcases on the ground beside them. A bench behind them is empty.
-2. A man in his thirties puts a stack of blank paper into the tray of an office photocopier. A water cooler and a shelf of folders are beside him.
-3. Several small fishing boats are tied to a wooden dock in a calm harbor. No people at all. Ropes and stacked crates are on the dock, hills in the background.
-4. A young woman in a white lab coat and safety glasses looks into a microscope at a lab bench. A rack of test tubes and an empty stool are nearby.
-5. Two construction workers in hard hats and safety vests carry one long ladder together across a building site. A pile of bricks and a parked cement mixer are nearby.
-```
-
-### ชุด 3
-
-ไฟล์: `toeic/library`, `toeic/bus`, `toeic/warehouse`, `toeic/kitchen`, `toeic/musicians`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
-
-1. A tall young man reaches for a book on a high shelf in a library. A step stool and a cart of books stand beside him, not being used. Book spines are blank.
-2. Five passengers stand in a line and board a city bus through its open front door. The first person has one foot on the step. An empty bus shelter is beside them. The bus sign is blank.
-3. A large warehouse aisle with boxes stacked on tall metal shelves on both sides. No people at all. A forklift is parked in the aisle. Boxes have no labels.
-4. A female chef in a white jacket stirs a large pot on a stove in a restaurant kitchen. Clean pans hang above her, and cut vegetables lie on a board nearby.
-5. Three street musicians play a guitar, a violin and a hand drum on a town square, seen from the front. Their open instrument cases are on the ground. A folding chair is empty.
-```
-
-### ชุด 4
-
-ไฟล์: `toeic/painting`, `toeic/waiting-room`, `toeic/footbridge`
-
-```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
-
-1. A woman in overalls paints an indoor wall light blue with a long paint roller. A stepladder, a paint bucket and a covered sofa are in the room.
-2. An empty waiting room. No people at all. A row of chairs faces a large window, framed landscape pictures hang on the wall, and magazines with blank covers are stacked on a low table.
-3. A wooden footbridge crosses a narrow stream in a park. No people at all. Lampposts line the path, and trees are reflected in the water.
+Photos in this exact order:
+Top left: Three street musicians play a guitar, a violin and a hand drum on a town square, seen from the front. Their open instrument cases are on the ground. A folding chair is empty.
+Top right: A woman in overalls paints an indoor wall light blue with a long paint roller. A stepladder, a paint bucket and a covered sofa are in the room.
+Bottom left: An empty waiting room. No people at all. A row of chairs faces a large window, framed landscape pictures hang on the wall, and magazines with blank covers are stacked on a low table.
+Bottom right: A wooden footbridge crosses a narrow stream in a park. No people at all. Lampposts line the path, and trees are reflected in the water.
 ```
 
 ## คำศัพท์ — ใช้ได้ครบ 3 ภาษา
@@ -810,4 +780,38 @@ Row 2:
 4. light bulb: one glowing light bulb
 5. trophy: one gold trophy cup with two handles
 6. tent: one orange camping tent
+```
+
+## TOEIC ที่ได้รูปแล้ว
+
+### ชุด 1
+
+ไฟล์: `toeic/groceries`, `toeic/cafe`, `toeic/restaurant`, `toeic/wheelbarrow`, `toeic/presentation`
+
+```text
+Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+
+Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+
+1. A woman in her sixties picks up a tomato in the vegetable section of a grocery store. An empty shopping cart and a hanging scale are nearby, not being used.
+2. A young male barista hands a takeaway paper cup to a female customer across a cafe counter. A tray of pastries and a stack of empty cups sit on the counter.
+3. An empty restaurant dining room before opening. No people at all. Tables are set with folded napkins and glasses, chairs are pushed in, and a lamp hangs over each table.
+4. A man in his fifties pushes a wheelbarrow full of leaves along a garden path. A rake leans against a tree, and a hose is coiled on the grass.
+5. A woman stands and points at a large screen showing a plain bar chart without words or numbers, while three seated coworkers watch her. A water pitcher and a closed laptop are on the table.
+```
+
+### ชุด 2
+
+ไฟล์: `toeic/platform`, `toeic/copier`, `toeic/harbor`, `toeic/laboratory`, `toeic/ladder`
+
+```text
+Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+
+Style for every image: realistic documentary-style photo, natural light, eye level, landscape 3:2, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every scene, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+
+1. Four people stand and wait on an outdoor train platform. No train is there. Two of them have suitcases on the ground beside them. A bench behind them is empty.
+2. A man in his thirties puts a stack of blank paper into the tray of an office photocopier. A water cooler and a shelf of folders are beside him.
+3. Several small fishing boats are tied to a wooden dock in a calm harbor. No people at all. Ropes and stacked crates are on the dock, hills in the background.
+4. A young woman in a white lab coat and safety glasses looks into a microscope at a lab bench. A rack of test tubes and an empty stool are nearby.
+5. Two construction workers in hard hats and safety vests carry one long ladder together across a building site. A pile of bricks and a parked cement mixer are nearby.
 ```

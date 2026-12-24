@@ -8,4 +8,10 @@
 { photo: "restaurant", scene: "ร้านอาหารที่ยังไม่มีลูกค้า", correct: "The tables have been set.", distractors: ["Diners are seated by the window.", "Plates are being cleared from a table.", "A server is carrying a tray."] },
 { photo: "wheelbarrow", scene: "ผู้ชายเข็นรถเข็นใบไม้ในสวน", correct: "He's pushing a wheelbarrow.", distractors: ["He's raking some leaves.", "He's watering the garden.", "He's climbing a tree."] },
 { photo: "presentation", scene: "ผู้หญิงนำเสนอกราฟในห้องประชุม", correct: "A woman is pointing at a screen.", distractors: ["A man is pouring some water.", "They're leaving the meeting room.", "One of the people is typing on a laptop."] },
+{ photo: "platform", scene: "ผู้โดยสารยืนรอบนชานชาลา", correct: "Some people are standing on a platform.", distractors: ["Some people are boarding a train.", "A man is reading a newspaper.", "A woman is opening an umbrella."] },
+{ photo: "copier", scene: "ผู้ชายใส่กระดาษในเครื่องถ่ายเอกสาร", correct: "He's loading paper into a machine.", distractors: ["He's pinning a notice to a board.", "He's filling a cup with water.", "He's putting a binder on a shelf."] },
+{ photo: "harbor", scene: "เรือผูกอยู่ข้างท่าเรือ", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
+{ photo: "laboratory", scene: "ผู้หญิงส่องกล้องจุลทรรศน์ในห้องแล็บ", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
+{ photo: "ladder", scene: "คนงานสองคนแบกบันได", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
+```
 ```
