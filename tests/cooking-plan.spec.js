@@ -296,6 +296,32 @@ test.describe('หน้า cooking.html', () => {
     expect(errors).toEqual([]);
   });
 
+  /* จานที่มีวิดีโอทีละขั้น: ทุกขั้นมีไฟล์จริง และวัตถุดิบทุกอย่างของสูตรถูกใช้ครบ (ชื่อไม่ตรง = หายจากจอเงียบๆ) */
+  for (const [id, clips] of [['tomjued', 5], ['tomyum', 5], ['greencurry', 5], ['padthai', 5]]) test(`ทำจริง ${id}: วิดีโอทีละขั้น วัตถุดิบครบ ไม่มีปุ่มเทียบ`, async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await page.click(`#kitchenView [data-dish="seed-${id}"]`);
+    await page.click('#dish [data-cook]');
+    const want = await page.locator('#cook .ticks label > span').allTextContents(), used = new Set(), seen = new Set();
+    await page.click('#cook [data-go="1"]');
+    for (let i = 0; i < 9 && !(await page.locator('#cook .fin').count()); i++) {
+      await expect(page.locator('#cook .say p')).not.toBeEmpty();
+      await expect(page.locator('#cook [data-bad]')).toHaveCount(0);
+      const v = page.locator('#cook .scene video');
+      if (await v.count()) {
+        await expect.poll(() => v.getAttribute('src')).toMatch(/^blob:/);
+        const poster = await v.getAttribute('poster');
+        expect(await page.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); return im.naturalWidth; }, poster)).toBeGreaterThanOrEqual(512);
+        seen.add(poster);
+      }
+      for (const li of await page.locator('#cook .use li').all()) used.add((await li.evaluate((e) => e.firstChild.textContent)).trim());
+      await page.click('#cook footer [data-go="1"]');
+    }
+    await expect(page.locator('#cook [data-save]')).toBeVisible();
+    expect(seen.size).toBe(clips);
+    expect([...used].sort()).toEqual([...want].sort());
+    expect(errors).toEqual([]);
+  });
+
   test('บทเรียนจับมีด: แอนิเมชัน 7 ฉาก คำบรรยายสั้น · เนื้อหาเต็มพับไว้', async ({ page }) => {
     const { errors } = await openPage(page, '#lessons', { width: 390 });
     const reel = page.locator('.reel');

@@ -244,4 +244,69 @@ def kp6():       # ไข่ดาวขอบกรอบ ตักน้ำม
         for o,q,p,s2 in B: u=(t*8+p)%1; o.location=(1.66*RR(q)*math.cos(q),1.66*RR(q)*math.sin(q),.34); o.scale=(s2*math.sin(u*math.pi)*(t>.11),)*3
         k=ease((t-.38)/.08)*(1-ease((t-.93)/.06)); c=((t-.44)*4)%1 if .44<t<.94 else 0; d=ease(cl((c-.25)/.25))*(1-ease(cl((c-.85)/.15))); sp.location=Vector((1.75,-.75,.42)).lerp(Vector((.75,-.05,1.9)),d)+Vector((2.5,-1,4))*(1-k) if k>0 else AWAY; sp.rotation_euler=(0,-.25-.75*ease(cl((c-.5)/.12))*d,-.35); f1=cl((c-.55)/.08); f2=cl((c-.82)/.06); st.location=(.2,.05,1.75-1.1*f2) if f1>0 and f2<1 and k>.9 else AWAY; st.scale=(1,1,max(.01,1.1*(f1-f2)))
     return step
+# ── ต้มจืดเต้าหู้หมูสับ ──
+BROTH='#efdfae'
+def soupset(nb,sc=None):
+    """น้ำซุปใส: เห็นของที่จมอยู่และก้นหม้อราง ๆ (ต่างจากแกงกะทิที่ทึบ)"""
+    F=stove(); lights(0); view(0,47,18.5,(0,.1,1.05),25.5); pot(2.5,1.75); w=Liquid(2.4,1.3,BROTH,nb,trans=.58,bs=.8); S=Steam(1.7,1.5,14); vessel([(0,2.42),(2,2.42)]); return F,w,S
+def napa(s=1.):
+    """ผักกาดขาวหั่นท่อน: ก้านขาวหนาเรียวเข้าใบ + ใบเขียวอ่อนหยัก (รากเป็น mesh เพื่อให้ contain() ดันได้)"""
+    n=16
+    def sheet(hw,dz,c,th,x0=-.55,L=1.15):
+        v=[]
+        for i in range(n+1):
+            for j in range(n+1): x=i/n; y=(j/n*2-1); w=hw(x); v.append((x0+x*L,y*w,.16*y*y*(w/.5)+.05*math.sin(x*6+1)+.07*x*x*math.sin(y*8+x*5)*(w>.3)+dz))
+        o=ob(mesh(v,[(i*(n+1)+j,(i+1)*(n+1)+j,(i+1)*(n+1)+j+1,i*(n+1)+j+1) for i in range(n) for j in range(n)]),c,sss=.4,rough=.5,var=.12); o.modifiers.new('t','SOLIDIFY').thickness=th; return o
+    o=sheet(lambda x:.30+.30*math.sin(min(1,x*1.15)*math.pi*.62)+.03*math.sin(x*23),0,'#b7cf7e',.03); q=sheet(lambda x:.36*(1-x)**.8+.03,.05,'#f4f3e0',.09); q.parent=o; o.scale=(s,s,s); return o
+def eggtofu(R=.43,h=.3): return ob(lt(('etf',R,h),[(0,h),(R-.05,h),(R,h-.05),(R,.05),(R-.05,0),(0,0)],48),'#f6e8bd',sss=.5,rough=.5,scale=6,var=.05)
+def porkball(i,s=.46): return ob(ico(i%8,.16,1.5,4,.14),'#f0968a',rot=(i,i*.7,i*1.3),sc=(s,s*.95,s*.88),bump=.45,sss=.35)
+def onionring(): return ob(lt('oring',[(.62,0),(1,0),(1,.9),(.62,.9),(.62,0)],24),RN.choice(('#4f9f35','#79bb4c','#3f8a2c')),rot=(U(-.5,.5),U(-.5,.5),U(0,6)),sc=.12)
+@scene(62)
+def tj1():       # โขลกกระเทียมกับพริกไทย
+    pe=morset(); A=[(garlic(.4),p) for p in spread(7,.8,4,.62)]+[(ob(ico(i%8,.12,2,2),('#4a3b30','#6b5644','#d9c9a6')[i%3],sc=.085),p) for i,p in enumerate(spread(46,1.05,7,.6))]; K=crumbs(150,('#fff3d6','#f3e6c0','#5a4738','#fff3d6','#cdbb95'))
+    def step(t):
+        u=pound(pe,t,.26,.94,7); g=cl((u-.7)/6) if t>.26 else 0; s_=thud(u) if t<.94 else 0
+        for i,(o,p) in enumerate(A): fall(o,t,.005+i*.003,p+Vector((0,0,s_*.8)),6,.08); k=1-ease((g*1.25-((i*.618)%1)*.85)/.15); q=(o.get('s0') or tuple(o.scale)); o['s0']=q; o.scale=[x*max(k,.001) for x in q]
+        crumbon(K,t,g,s_)
+    return step
+@scene(70)
+def tj2():       # คลุกกับหมูสับ แล้วปั้นเป็นก้อน
+    table(); board(12,10); lights(0); view(0,50,17.5,(0,.1,.9),24.5); bowl_('#f4efe4',2.55); vessel([(.32,1.3),(.5,1.9),(.77,2.17),(1.58,2.55)]); sp=spoon(3.6,1.3)
+    P=[(ob(ico(i%8,.3,1.25,3,.24),'#f0968a',rot=(i,i*.5,i*.7),bump=.4,sss=.35),p,U(.24,.34),i) for i,p in enumerate(spread(112,1.45,3,.6))]; K=[(ob(ico(i%8,.3,1.4,2),('#fff3d6','#5a4738','#f3e6c0')[i%3]),p,U(.05,.09)) for i,p in enumerate(spread(80,1.35,5,1.1))]
+    B=[(porkball(i,.56),p) for i,p in enumerate(spread(8,1.4,2,.86))]
+    def step(t):
+        g=seg(t,.24,.56); b=seg(t,.62,.84)
+        for o,p,s_,i in P:
+            h=.55*(1-(p.x**2+p.y**2)/2.4); q=mixer(p,i,t,.24,.6,1.1,.15)+Vector((0,0,h)); c=B[i%8][1]; o.location=q.lerp(c+(q-c)*.12,b); k=s_*(1-.9*seg(t,.74,.88)); o.scale=(k,k*.9,k*.8); paint(o,mx('#f0968a','#e79d8c',g))
+        for i,(o,p,s_) in enumerate(K): fall(o,t,.03+i*.0014,p+Vector((0,0,.12)),5,.09); k=s_*(1-seg(t,.4,.6)*.55)*(1-b); o.scale=(k+.0001,)*3; o.location=o.location if t<.24 else mixer(p,i,t,.24,.6,1.1,.15)+Vector((0,0,.12-.1*g))
+        for i,(o,p) in enumerate(B): k=.56*ease((t-.68)/.16); o.scale=(k+.0001,k*.95+.0001,k*.88+.0001); o.location=p; paint(o,'#e79d8c')
+        stirrer(sp,t,.22,.6,.9,2.,1.1)
+    return step
+@scene(68)
+def tj3():       # น้ำซุปเดือด ใส่หมูก้อน สุกแล้วลอย
+    F,w,S=soupset(80); A=[(porkball(i),p) for i,p in enumerate(spread(9,1.75,3,1.4))]
+    def step(t):
+        F(t); w(t,1.); S(t,.55)
+        for i,(o,p) in enumerate(A): g=seg(t,.3+i*.022,.62+i*.022); fall(o,t,.06+i*.028,turn(p,24*t)+Zb(t,i,.08)+Vector((0,0,-.22+.26*g)),6,.085,2,(i,i*.7+.3*math.sin(t*tau+i),i*1.3)); paint(o,mx('#f0968a','#c9ad92',g))
+    return step
+@scene(70)
+def tj4():       # ผักกาดขาว แล้วเต้าหู้ไข่
+    F,w,S=soupset(60); q=spread(27,1.9,3,1.4); A=[(porkball(i),q[(i*3)%27]) for i in range(9)]; [paint(o,'#c9ad92') for o,_ in A]; N=[(napa(.95),q[(i*3+1)%27],i) for i in range(9)]; Tf=[(eggtofu(),q[(i*3+2)%27]) for i in range(9)]
+    def step(t):
+        F(t); w(t,.7); S(t,.5)
+        for i,(o,p) in enumerate(A): o.location=turn(p,20*t)+Zb(t,i,.06)
+        for i,(o,p,_) in enumerate(N): fall(o,t,.05+i*.026,turn(p,20*t)+Zb(t,i+9,.06)+Vector((0,0,.1)),6,.09,2,(.15*math.sin(i*2),.15*math.cos(i*3),i*2.4)); 
+        for i,(o,p) in enumerate(Tf): fall(o,t,.42+i*.026,turn(p,20*t)+Zb(t,i+18,.05)+Vector((0,0,.12)),5,.1,1,(.16*math.sin(i*2.1),.16*math.cos(i*1.7),i))
+    return step
+@scene(66)
+def tj5():       # ซีอิ๊วขาว ปิดไฟ โรยต้นหอม
+    F,w,S=soupset(50); q=spread(27,1.9,3,1.4); A=[(porkball(i),q[(i*3)%27]) for i in range(9)]; [paint(o,'#c9ad92') for o,_ in A]
+    for i in range(9): o=napa(.95); o.rotation_euler=(.15*math.sin(i*2),.15*math.cos(i*3),i*2.4); A.append((o,q[(i*3+1)%27]+Vector((0,0,.1)))); o=eggtofu(); o.rotation_euler=(.16*math.sin(i*2.1),.16*math.cos(i*1.7),i); A.append((o,q[(i*3+2)%27]+Vector((0,0,.12))))
+    TF=[q[(i*3+2)%27] for i in range(9)]
+    po=Pour('#5a3214',(-.1,-.5,1.35),1,.06,s_=.5); G=[(onionring(),Vector((p.x,p.y,1.9 if any((p-T_).xy.length<.5 for T_ in TF) else 1.5))) for p in spread(60,1.8,9)]
+    def step(t):
+        k=po(t,.03,.27); f=1-seg(t,.4,.48); F(t,f); w(t,.1+.5*f,mx(BROTH,'#e2c07a',k)); S(t,.5)
+        for i,(o,p) in enumerate(A): o.location=turn(p,14*t)+Zb(t,i,.05*(.4+.6*f))
+        for i,(o,p) in enumerate(G): fall(o,t,.5+i*.0052,turn(p,14*t)+Zb(t,i,.03,1),6,.1,2)
+    return step
 go()

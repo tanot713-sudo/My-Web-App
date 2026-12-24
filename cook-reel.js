@@ -75,6 +75,8 @@
   var mem = {}, cur = null;
   /* ดึงเป็น blob ก่อนเล่น: Safari ขอวิดีโอทีละช่วง (Range) ซึ่ง service worker ตอบจากแคชไม่ได้ */
   function src(v) { return mem[v] || (mem[v] = fetch(D + v + '.mp4').then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { return URL.createObjectURL(new Blob([b], { type: 'video/mp4' })); }).catch(function (e) { delete mem[v]; throw e; })); }
+  /* วิดีโอฉากเดียววนไป (โหมดทำจริง) — โหลดไม่ได้/ลดการเคลื่อนไหว/ประหยัดแบต = ค้างภาพนิ่ง */
+  function loop(V, v) { V.muted = true; if (w.matchMedia('(prefers-reduced-motion:reduce)').matches) return; src(v).then(function (u) { if (!V.isConnected) return; V.src = u; var p = V.play(); if (p) p.catch(function () {}); }, function () {}); }
   function ic(n) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>'; }
   function stop() { if (cur) { clearInterval(cur.iv); cur = null; } }
   function mount(el, key, lang, t) {
@@ -105,5 +107,5 @@
     }, 100);
     show(0);
   }
-  w.CkReel = { has: function (k) { return !!REEL[k]; }, mount: mount, stop: stop, REEL: REEL };
+  w.CkReel = { has: function (k) { return !!REEL[k]; }, mount: mount, stop: stop, src: src, loop: loop, REEL: REEL };
 })(window);

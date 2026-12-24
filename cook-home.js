@@ -34,6 +34,32 @@
     { title: 'เทไข่ลงกระทะ', heat: 2, t: 90, use: [], ok: 'ขอบฟู มีฟองเดือดรอบแผ่น ปล่อยไว้ ไม่ต้องคน', bad: 'ไข่แบน ไม่มีฟอง แปลว่าน้ำมันยังไม่ร้อน ไข่จะอมน้ำมัน เร่งไฟขึ้น' },
     { title: 'กลับด้าน ทอดให้เหลือง', heat: 2, t: 90, use: [], ok: 'เหลืองทองทั้งสองด้าน ขอบกรอบ', bad: 'ข้างนอกไหม้ แต่หมูข้างในอาจยังดิบ ครั้งหน้าลดไฟตั้งแต่ขอบเริ่มเหลือง' },
     { title: 'ตักพัก แล้วผ่าดูข้างใน', heat: 0, use: [], ok: 'หมูไม่เหลือสีชมพู ไข่ไม่เยิ้ม ถ้ามีที่วัด ตรงกลางต้องถึง 71°C', bad: 'หมูยังชมพู ไข่ยังเยิ้ม เอากลับไปทอดไฟอ่อนจนสุก' }];
+  /* จานที่มีวิดีโอทีละขั้น: v = ฉากใน assets/cooking/v-<v>.mp4 (ชุดเดียวกับบทเรียน) · ไม่มี bad = ไม่มีปุ่มเทียบ · ตัวเลขมาจากบทเรียน/สูตรเดิมเท่านั้น */
+  GUIDE[K('tomjued')] = [
+    { v: 'tj1', title: 'โขลกกระเทียมกับพริกไทย', heat: null, use: ['กระเทียม', 'พริกไทย'], ok: 'แหลกเข้ากันดีแล้ว' },
+    { v: 'tj2', title: 'คลุกกับหมูสับ ปั้นเป็นก้อน', heat: null, use: ['หมูสับ'], ok: 'ปั้นขนาดเท่าๆ กัน จะได้สุกพร้อมกัน' },
+    { v: 'tj3', title: 'น้ำซุปเดือด ใส่หมูก้อน', heat: 2, use: ['น้ำซุป'], ok: 'ผ่าดูไม่เหลือสีชมพู ถ้ามีที่วัด ตรงกลางต้องถึง 71°C' },
+    { v: 'tj4', title: 'ใส่ผักกาดขาวกับเต้าหู้', heat: 2, use: ['ผักกาดขาว', 'เต้าหู้ไข่'], ok: 'ผักนิ่ม คนเบาๆ เต้าหู้จะไม่แตก' },
+    { v: 'tj5', title: 'ปรุงรส ปิดไฟ โรยต้นหอม', heat: 0, use: ['ซีอิ๊วขาว', 'ต้นหอม'], ok: 'ชิมก่อนปิดไฟ' }];
+  GUIDE[K('tomyum')] = [
+    { v: 'ty1', title: 'ต้มหัวกับเปลือกกุ้ง', heat: 3, use: ['น้ำซุป'], ok: 'น้ำเป็นสีส้ม แล้วช้อนเปลือกทิ้ง' },
+    { v: 'ty2', title: 'ใส่ข่า ตะไคร้ ใบมะกรูด พริก', heat: 2, use: ['ข่า', 'ตะไคร้', 'ใบมะกรูด', 'พริกขี้หนู'], ok: 'ทุบก่อนใส่ ต้มจนหอม' },
+    { v: 'ty3', title: 'ใส่น้ำพริกเผากับน้ำปลา', heat: 2, use: ['น้ำพริกเผา', 'น้ำปลา'], ok: 'คนให้ละลาย แล้วชิม' },
+    { v: 'ty4', title: 'ใส่เห็ดก่อน กุ้งทีหลัง', heat: 2, t: 60, use: ['เห็ดฟาง', 'กุ้งสด'], ok: 'เห็ดสุกแล้วค่อยใส่กุ้ง 30 วินาที–1 นาที นานไปจะเหนียว' },
+    { v: 'ty5', title: 'ปิดไฟ แล้วบีบมะนาว', heat: 0, use: ['มะนาว'], ok: 'บีบตอนยังเดือดจะขม และกลิ่นมะนาวหาย' }];
+  GUIDE[K('greencurry')] = [
+    { v: 'gc1', title: 'เคี่ยวกะทิส่วนหนึ่งให้แตกมัน', heat: 2, t: 180, use: ['กะทิ'], ok: 'คนเรื่อยๆ 3–5 นาที จนน้ำมันลอยขึ้นมา' },
+    { v: 'gc2', title: 'ผัดพริกแกง', heat: 2, t: 60, use: ['พริกแกงเขียวหวาน'], ok: 'ผัด 1–2 นาที จนหอม' },
+    { v: 'gc3', title: 'ใส่ไก่', heat: 2, use: ['อกไก่'], ok: 'ด้านนอกเปลี่ยนเป็นสีขาวรอบชิ้น' },
+    { v: 'gc4', title: 'เติมกะทิที่เหลือ ใส่มะเขือ', heat: 2, use: ['มะเขือเปราะ', 'พริกชี้ฟ้า', 'น้ำปลา', 'น้ำตาลปี๊บ'], ok: 'พอเดือดค่อยใส่มะเขือ ต้มจนไก่กับมะเขือสุก แล้วชิม' },
+    { v: 'gc5', title: 'ปิดไฟ ใส่ใบโหระพา', heat: 0, use: ['ใบโหระพา'], ok: 'คนให้ทั่ว ตักเสิร์ฟ' }];
+  GUIDE[K('padthai')] = [
+    { title: 'แช่เส้นจันท์ในน้ำ', heat: null, use: ['เส้นจันท์'], ok: 'เส้นนุ่มแล้ว พักให้สะเด็ดน้ำ' },
+    { v: 'pt1', title: 'เคี่ยวซอส', heat: 1, use: ['น้ำตาลปี๊บ', 'น้ำมะขามเปียก', 'น้ำปลา'], ok: 'คนเรื่อยๆ จนซอสข้นเข้ากัน' },
+    { v: 'pt2', title: 'ผัดกุ้งกับเต้าหู้ แล้วตอกไข่', heat: 3, use: ['น้ำมันพืช', 'กุ้งสด', 'เต้าหู้เหลือง', 'ไข่ไก่'], ok: 'กุ้งสุกแล้วดันไปข้างกระทะ ตอกไข่ คนให้กระจาย' },
+    { v: 'pt3', title: 'ใส่เส้น ราดซอส', heat: 3, use: [], ok: 'ผัดเร็วๆ ให้เส้นซึมซอส แต่ไม่แฉะ' },
+    { v: 'pt4', title: 'ใส่ถั่วงอกกับกุยช่าย', heat: 3, use: ['ถั่วงอก', 'กุยช่าย'], ok: 'ผัดเร็วๆ ผักยังกรอบ' },
+    { v: 'pt5', title: 'ปิดไฟ จัดจาน', heat: 0, use: ['ถั่วลิสงคั่ว'], ok: 'โรยถั่วลิสง เสิร์ฟกับมะนาวและถั่วงอกสด' }];
   var PLAY = {}; PLAY[K('kaprao')] = 1;
   /* คำสอนละเอียดใช้เมื่อขั้นตอนของสูตรยังเป็นของตั้งต้น — แก้ขั้นตอนเองแล้ว = ใช้ของผู้ใช้ */
   function guideOf(r) { return GUIDE[r.id] && SEED[r.id] && JSON.stringify(r.steps) === JSON.stringify(SEED[r.id].steps) ? GUIDE[r.id] : null; }
@@ -83,7 +109,7 @@
   function wake() { try { navigator.wakeLock.request('screen').then(function (l) { if (C) lock = l; else l.release(); }, function () {}); } catch (e) {} }
   function startCook(id) {
     var r = recipe(id); if (!r) return;
-    if (guideOf(r)) { ['chef-joy', 'chef-shock'].forEach(pre); guideOf(r).forEach(function (_, i) { new Image().src = CkArt.stepSrc(id, i, false); new Image().src = CkArt.stepSrc(id, i, true); }); }
+    if (guideOf(r)) { ['chef-joy', 'chef-shock'].forEach(pre); guideOf(r).forEach(function (s, i) { if (s.v) CkReel.src(s.v).catch(function () {}); if (!s.bad) return; new Image().src = CkArt.stepSrc(id, i, false); new Image().src = CkArt.stepSrc(id, i, true); }); }
     if ($('dish').open) $('dish').close();
     C = { id: id, r: r, i: -1, serv: r.servings, got: {}, bad: false, rate: {}, photo: '', blob: null }; timers = [];
     $('cook').showModal(); drawCook();
@@ -106,13 +132,15 @@
       foot = '<button class="btn primary lg wide" type="button" data-save' + (Object.keys(C.rate).length < 3 ? ' disabled' : '') + '>' + T('save') + '</button>';
     } else {
       var s = S[C.i], side = C.bad ? s.bad : s.ok, use = s.use.map(function (nm) { return r.ingredients.filter(function (i) { return i.name === nm; })[0]; }).filter(Boolean), run = timers.some(function (t) { return t.i === C.i; });
-      var im = side ? CkArt.step(C.i, C.bad, side, r.id) : pic(r, r.name);
-      h = '<div class="ckstep"><div class="scene' + (side ? '' : ' plain') + '">' + im + (s.heat != null ? '<span class="heat h' + s.heat + '">' + (s.heat ? '<span class="fs">' + [1, 2, 3].map(function (n) { return ic('flame').replace('ome-icon', 'ome-icon' + (n <= s.heat ? ' on' : '')); }).join('') + '</span>' : '') + T('heat')[s.heat] + '</span>' : '') + '</div><div class="tx paper"><h2 tabindex="-1" data-i18n-skip' + (s.title.length > 40 ? ' class="long"' : '') + '>' + esc(s.title) + '</h2>' +
+      var vid = s.v ? '<video class="pic" muted loop playsinline disablepictureinpicture tabindex="-1" poster="assets/cooking/v-' + s.v + '.webp" aria-label="' + esc(s.title) + '"></video>' : '';
+      var im = vid || (s.bad ? CkArt.step(C.i, C.bad, side, r.id) : pic(r, r.name));
+      h = '<div class="ckstep"><div class="scene' + (vid || s.bad ? '' : ' plain') + '">' + im + (s.heat != null ? '<span class="heat h' + s.heat + '">' + (s.heat ? '<span class="fs">' + [1, 2, 3].map(function (n) { return ic('flame').replace('ome-icon', 'ome-icon' + (n <= s.heat ? ' on' : '')); }).join('') + '</span>' : '') + T('heat')[s.heat] + '</span>' : '') + '</div><div class="tx paper"><h2 tabindex="-1" data-i18n-skip' + (s.title.length > 40 ? ' class="long"' : '') + '>' + esc(s.title) + '</h2>' +
         (use.length ? '<ul class="use" data-i18n-skip>' + use.map(function (i) { return '<li>' + esc(i.name) + ' <b>' + esc(qty(i, k)) + '</b></li>'; }).join('') + '</ul>' : '') +
-        (side ? '<div class="see"><div class="segmented" role="group" aria-label="' + T('cmp') + '"><button type="button" data-bad="0" aria-pressed="' + !C.bad + '">' + T('ready') + '</button><button type="button" data-bad="1" aria-pressed="' + C.bad + '">' + T('bad') + '</button></div><div class="say">' + CkArt.chef(C.bad ? 'shock' : 'joy') + '<p data-i18n-skip>' + side + '</p></div></div>' : '') + '</div></div>';
+        (side ? '<div class="see">' + (s.bad ? '<div class="segmented" role="group" aria-label="' + T('cmp') + '"><button type="button" data-bad="0" aria-pressed="' + !C.bad + '">' + T('ready') + '</button><button type="button" data-bad="1" aria-pressed="' + C.bad + '">' + T('bad') + '</button></div>' : '') + '<div class="say">' + CkArt.chef(C.bad ? 'shock' : 'joy') + '<p data-i18n-skip>' + side + '</p></div></div>' : '') + '</div></div>';
       foot = '<button class="btn lg icon" type="button" data-go="-1" aria-label="' + T('prev') + '">' + ic('chevron-left') + '</button>' + (s.t ? '<button class="btn lg" type="button" data-timer' + (run ? ' disabled' : '') + '>' + ic('clock') + T('timer', { t: mmss(s.t) }) + '</button>' : '') + '<button class="btn primary lg wide" type="button" data-go="1">' + (C.i === n - 1 ? T('plate') : T('nextStep')) + '</button>';
     }
     $('cook').innerHTML = '<header><button class="btn ghost icon" type="button" data-quit aria-label="' + T('quitCook') + '">' + ic('x') + '</button>' + prog + '<button class="btn ghost icon" type="button" data-say aria-label="' + T('say') + '">' + ic('volume-2') + '</button></header><div class="tms" id="tms" aria-live="polite"></div><div class="cbody">' + h + '</div><footer>' + foot + '</footer>';
+    var V = $('cook').querySelector('.scene video'); if (V) CkReel.loop(V, stepsOf(r)[C.i].v);
     drawTimers();
   }
   function drawTimers() {
