@@ -651,6 +651,16 @@
   });
   Object.assign(LP_EN, {
     "\u0E20\u0E32\u0E1E\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C": "Word pictures",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E23\u0E39\u0E1B\u0E08\u0E32\u0E01\u0E44\u0E1F\u0E25\u0E4C zip": "Import pictures from zip",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E23\u0E39\u0E1B": "Imported {i}/{n} pictures",
+    "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E04\u0E23\u0E1A {n} \u0E23\u0E39\u0E1B": "Imported all {n} pictures",
+    "\u0E2B\u0E22\u0E38\u0E14\u0E17\u0E35\u0E48 {n} \u0E08\u0E32\u0E01 {t} \u0E23\u0E39\u0E1B \u2014 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E17\u0E33\u0E15\u0E48\u0E2D": "Stopped at {n} of {t} pictures \u2014 choose the same file again to continue",
+    "\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 {n} \u0E23\u0E39\u0E1B": "{n} pictures already exist",
+    "\u0E40\u0E01\u0E47\u0E1A\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21": "Keep existing",
+    "\u0E41\u0E17\u0E19\u0E14\u0E49\u0E27\u0E22\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48": "Replace with new",
+    "\u0E44\u0E21\u0E48\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49": "No new pictures in this file",
+    "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E23\u0E39\u0E1B\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49": "No word pictures found in this file",
+    "\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C zip \u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49": "Could not open this zip file",
     "\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33": "Picture \u2192 word",
     "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E": "Match pictures",
     "\u0E14\u0E39\u0E04\u0E33": "Show word",
@@ -15102,6 +15112,7 @@
     useEffect(() => LP_PICS ? LP_PICS.on(() => setMap(LP_PICS.read())) : void 0, []);
     return map;
   }
+  const workName = (id) => (LangCalc.sceneOf(id) || {}).en || id;
   function PicsManager({ open, onClose }) {
     const pics = usePics();
     const dlgRef = useRef(null);
@@ -15112,6 +15123,8 @@
     const [note, setNote] = useState(null);
     const [quota, setQuota] = useState(null);
     const [acting, setActing] = useState({});
+    const [zip, setZip] = useState(null);
+    const fileRef = useRef(null);
     const PC = LangCalc.pics;
     const c = PC.counts(pics);
     const nn = Math.max(1, Math.min(PC.MAX_BATCH, Math.floor(Number(n)) || 1));
@@ -15162,6 +15175,35 @@
     const stop = () => {
       if (abortRef.current) abortRef.current.abort();
     };
+    const sendZip = (items2) => {
+      setZip(null);
+      if (!items2.length) {
+        setNote("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49");
+        return;
+      }
+      const ctl = new AbortController();
+      abortRef.current = ctl;
+      setRun({ i: 0, n: items2.length, zip: true });
+      LP_PICS.importPics(items2, { signal: ctl.signal, onProgress: (p) => setRun({ ...p, zip: true }) }).then((r) => {
+        abortRef.current = null;
+        setRun(null);
+        setView("ok");
+        setNote([r.reason === "done" ? "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E04\u0E23\u0E1A {n} \u0E23\u0E39\u0E1B" : "\u0E2B\u0E22\u0E38\u0E14\u0E17\u0E35\u0E48 {n} \u0E08\u0E32\u0E01 {t} \u0E23\u0E39\u0E1B \u2014 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E44\u0E1F\u0E25\u0E4C\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E17\u0E33\u0E15\u0E48\u0E2D", { n: r.made, t: r.planned }]);
+      });
+    };
+    const pickZip = (e) => {
+      const f = e.target.files[0];
+      e.target.value = "";
+      if (!f || run) return;
+      setNote(null);
+      setZip(null);
+      LP_PICS.openZip(f).then((all) => {
+        const now = LP_PICS.read(), fresh = all.filter((x) => !(now[x.id] && now[x.id].id));
+        if (!all.length) setNote("\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E23\u0E39\u0E1B\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49");
+        else if (fresh.length === all.length) sendZip(all);
+        else setZip({ all, fresh });
+      }).catch(() => setNote("\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C zip \u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"));
+    };
     const act = (concept, fn) => {
       setActing((a) => ({ ...a, [concept]: 1 }));
       setNote(null);
@@ -15199,7 +15241,7 @@
           onChange: (e) => setN(e.target.value),
           "aria-label": tx("\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E")
         }
-      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: start, disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14"))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), note && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
+      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: start, disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14")), /* @__PURE__ */ React.createElement("input", { ref: fileRef, type: "file", accept: ".zip,application/zip", hidden: true, "data-k": "pics-file", onChange: pickZip }), !run && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-import", className: "btn", onClick: () => fileRef.current.click() }, tx("\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E23\u0E39\u0E1B\u0E08\u0E32\u0E01\u0E44\u0E1F\u0E25\u0E4C zip"))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx(run.zip ? "\u0E19\u0E33\u0E40\u0E02\u0E49\u0E32\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E23\u0E39\u0E1B" : "\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), zip && /* @__PURE__ */ React.createElement("div", { className: "callout space-y-3", role: "alert", "data-k": "pics-conflict" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold" }, tx("\u0E21\u0E35\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E41\u0E25\u0E49\u0E27 {n} \u0E23\u0E39\u0E1B", { n: zip.all.length - zip.fresh.length })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-keep", className: "btn primary", onClick: () => sendZip(zip.fresh) }, tx("\u0E40\u0E01\u0E47\u0E1A\u0E23\u0E39\u0E1B\u0E40\u0E14\u0E34\u0E21")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-replace", className: "btn", onClick: () => sendZip(zip.all) }, tx("\u0E41\u0E17\u0E19\u0E14\u0E49\u0E27\u0E22\u0E23\u0E39\u0E1B\u0E43\u0E2B\u0E21\u0E48")))), note && /* @__PURE__ */ React.createElement("p", { className: Array.isArray(note) && /ครบ/.test(note[0]) ? "text-sm font-semibold" : "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
         const busy = !!acting[concept];
         return /* @__PURE__ */ React.createElement("li", { key: concept, className: "flex gap-3 items-start border border-gray-200 rounded-lg p-3", "data-k": "pic-row", "data-concept": concept }, /* @__PURE__ */ React.createElement(
           "img",
@@ -15212,7 +15254,7 @@
             className: "w-24 h-24 object-cover rounded-md bg-gray-100 shrink-0",
             "data-k": "pic-img"
           }
-        ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 grow space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-900 break-words", "data-i18n-skip": true }, PC.promptOf(concept)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, view === "pending" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-ok", className: "btn primary", disabled: busy, onClick: () => act(concept, () => LP_PICS.approve(concept, id)) }, tx("\u0E43\u0E0A\u0E49")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-redo", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.regenerate(concept, id)) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-no", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.reject(concept, id)) }, tx(view === "pending" ? "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49" : "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01")))));
+        ), /* @__PURE__ */ React.createElement("div", { className: "min-w-0 grow space-y-2" }, /* @__PURE__ */ React.createElement("p", { className: "font-semibold text-gray-900 break-words", "data-i18n-skip": true }, PC.promptOf(concept) || workName(concept)), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, view === "pending" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-ok", className: "btn primary", disabled: busy, onClick: () => act(concept, () => LP_PICS.approve(concept, id)) }, tx("\u0E43\u0E0A\u0E49")), PC.promptOf(concept) && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-redo", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.regenerate(concept, id)) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E43\u0E2B\u0E21\u0E48")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pic-no", className: "btn", disabled: busy, onClick: () => act(concept, () => LP_PICS.reject(concept, id)) }, tx(view === "pending" ? "\u0E44\u0E21\u0E48\u0E43\u0E0A\u0E49" : "\u0E40\u0E2D\u0E32\u0E2D\u0E2D\u0E01")))));
       }))), /* @__PURE__ */ React.createElement("div", { className: "dialog-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-close", className: "btn ghost", onClick: close }, tx("\u0E1B\u0E34\u0E14"))))
     );
   }

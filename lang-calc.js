@@ -1368,8 +1368,16 @@
     ];
     var PHOTO = {};
     PHOTOS.forEach(function (x) { PHOTO[x.id] = x; });
-    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id)); }
-    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : known(id) ? id.replace(/-/g, ' ') : ''; }
+    // ภาพหัวฉากงาน (id = id ฉากสวมบทบาท) — เข้ามาทางนำเข้า zip เท่านั้น ไม่มี prompt/ไม่อยู่ในคิวสร้าง
+    var WORK = ['workmeeting', 'workrepair', 'workhandover', 'workpermit', 'workreport', 'workquote', 'workcontract', 'workpresent', 'workpresales', 'workinterview'];
+    var WORKS = WORK.map(function (id) { return { id: id }; });
+    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id) || WORK.indexOf(id) >= 0); }
+    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : has(ORDER, id) ? id.replace(/-/g, ' ') : ''; }
+    // ชื่อไฟล์ใน zip → id ('' = ไม่รับ) · vocab/<concept>.webp, roleplay/<ฉากงาน>.webp
+    function zipId(name) {
+      var m = /(?:^|\/)(vocab|roleplay)\/([a-z][a-z0-9-]{1,39})\.webp$/.exec(String(name));
+      return m && (m[1] === 'vocab' ? has(ORDER, m[2]) : WORK.indexOf(m[2]) >= 0) ? m[2] : '';
+    }
     // preset ที่ใช้สร้างภาพของ id นี้ (ฝั่งเซิร์ฟเวอร์ตรวจ prompt ตาม preset เอง)
     function presetOf(id) { return has(PHOTO, id) ? 'scene' : 'vocab'; }
     function photoId(svg) { return typeof svg === 'string' && has(PHOTO, 's-' + svg) ? 's-' + svg : ''; }
@@ -1406,12 +1414,12 @@
     function urlOf(id) { return typeof id === 'string' && ID_RE.test(id) ? '/api/files?id=' + id + '&lp=1' : ''; }
     function okId(map, concept) { var e = map && has(map, concept) ? map[concept] : null; return e && e.status === 'ok' && e.id ? e.id : ''; }
 
-    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ไม่มีภาพ) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
+    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ใช้ id ของตัวเอง) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
     var SCENE_CONCEPT = {
       greet: 'name-tag', restaurant: 'restaurant', interview: 'briefcase', immigration: 'passport',
       housing: 'house', bank: 'bank', shopping: 'shop', hospital: 'hospital'
     };
-    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : ''; }
+    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : WORK.indexOf(sceneId) >= 0 ? sceneId : ''; }
     // URL ภาพหัวฉาก — เฉพาะที่ผ่านแล้ว ('' = ไม่แสดง)
     function scenePic(map, sceneId) { var c = sceneConcept(sceneId); return c ? urlOf(okId(map, c)) : ''; }
 
@@ -1426,12 +1434,12 @@
     function counts(map) {
       var c = { pending: 0, ok: 0, no: 0, todo: 0, total: CONCEPTS.length };
       CONCEPTS.forEach(function (x) { var e = map && has(map, x.id) ? map[x.id] : null; if (e) c[e.status]++; else c.todo++; });
-      PHOTOS.forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
+      PHOTOS.concat(WORKS).forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
       c.photosTodo = nextPhotos(map).length;
       return c;
     }
     function list(map, status) {
-      return PHOTOS.concat(CONCEPTS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
+      return PHOTOS.concat(CONCEPTS, WORKS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
         .map(function (x) { return { concept: x.id, id: map[x.id].id || '' }; });
     }
     // คำในชุดที่มีภาพที่ผ่านแล้ว · แต่ละ concept ใช้คำเดียว (คำอันดับดีสุดก่อน) → [{item, concept, id}]
@@ -1465,7 +1473,7 @@
 
     return {
       KEY: KEY, MAX_BATCH: MAX_BATCH, MIN_REMAINING: MIN_REMAINING, CONCEPTS: CONCEPTS.map(function (c) { return c.id; }),
-      known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
+      WORK: WORK, zipId: zipId, known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
       sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs
     };
   })();

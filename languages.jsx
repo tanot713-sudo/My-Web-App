@@ -760,6 +760,16 @@
         // ── L9 ภาพประกอบคำศัพท์ — แยกบล็อกกันชนกับงานอื่นที่แก้ LP_EN
         Object.assign(LP_EN, {
             'ภาพคำศัพท์': 'Word pictures',
+            'นำเข้ารูปจากไฟล์ zip': 'Import pictures from zip',
+            'นำเข้าแล้ว {i}/{n} รูป': 'Imported {i}/{n} pictures',
+            'นำเข้าครบ {n} รูป': 'Imported all {n} pictures',
+            'หยุดที่ {n} จาก {t} รูป — เลือกไฟล์เดิมอีกครั้งเพื่อทำต่อ': 'Stopped at {n} of {t} pictures — choose the same file again to continue',
+            'มีรูปเดิมอยู่แล้ว {n} รูป': '{n} pictures already exist',
+            'เก็บรูปเดิม': 'Keep existing',
+            'แทนด้วยรูปใหม่': 'Replace with new',
+            'ไม่มีรูปใหม่ในไฟล์นี้': 'No new pictures in this file',
+            'ไม่พบรูปคำศัพท์ในไฟล์นี้': 'No word pictures found in this file',
+            'เปิดไฟล์ zip นี้ไม่ได้': 'Could not open this zip file',
             'ภาพ → คำ': 'Picture → word',
             'จับคู่ภาพ': 'Match pictures',
             'ดูคำ': 'Show word',
@@ -18554,6 +18564,7 @@
             useEffect(() => (LP_PICS ? LP_PICS.on(() => setMap(LP_PICS.read())) : undefined), []);
             return map;
         }
+        const workName = (id) => (LangCalc.sceneOf(id) || {}).en || id;
         function PicsManager({ open, onClose }) {
             const pics = usePics();
             const dlgRef = useRef(null);
@@ -18564,6 +18575,8 @@
             const [note, setNote] = useState(null);
             const [quota, setQuota] = useState(null);
             const [acting, setActing] = useState({});
+            const [zip, setZip] = useState(null);        // null | { all, fresh } — มีรูปเดิมซ้ำ รอเลือกว่าจะแทนไหม
+            const fileRef = useRef(null);
             const PC = LangCalc.pics;
             const c = PC.counts(pics);
             const nn = Math.max(1, Math.min(PC.MAX_BATCH, Math.floor(Number(n)) || 1));
@@ -18602,6 +18615,31 @@
                 });
             };
             const stop = () => { if (abortRef.current) abortRef.current.abort(); };
+            const sendZip = (items) => {
+                setZip(null);
+                if (!items.length) { setNote('ไม่มีรูปใหม่ในไฟล์นี้'); return; }
+                const ctl = new AbortController();
+                abortRef.current = ctl;
+                setRun({ i: 0, n: items.length, zip: true });
+                LP_PICS.importPics(items, { signal: ctl.signal, onProgress: (p) => setRun({ ...p, zip: true }) }).then(r => {
+                    abortRef.current = null;
+                    setRun(null);
+                    setView('ok');
+                    setNote([r.reason === 'done' ? 'นำเข้าครบ {n} รูป' : 'หยุดที่ {n} จาก {t} รูป — เลือกไฟล์เดิมอีกครั้งเพื่อทำต่อ', { n: r.made, t: r.planned }]);
+                });
+            };
+            const pickZip = (e) => {
+                const f = e.target.files[0];
+                e.target.value = '';
+                if (!f || run) return;
+                setNote(null); setZip(null);
+                LP_PICS.openZip(f).then(all => {
+                    const now = LP_PICS.read(), fresh = all.filter(x => !(now[x.id] && now[x.id].id));
+                    if (!all.length) setNote('ไม่พบรูปคำศัพท์ในไฟล์นี้');
+                    else if (fresh.length === all.length) sendZip(all);
+                    else setZip({ all, fresh });
+                }).catch(() => setNote('เปิดไฟล์ zip นี้ไม่ได้'));
+            };
             const act = (concept, fn) => {
                 setActing(a => ({ ...a, [concept]: 1 }));
                 setNote(null);
@@ -18625,9 +18663,20 @@
                                 {!run
                                     ? <button type="button" data-k="pics-run" className="btn primary" onClick={start} disabled={!c.todo}>{tx('สร้างอีก {n} ภาพ', { n: nn })}</button>
                                     : <button type="button" data-k="pics-stop" className="btn" onClick={stop}>{tx('หยุด')}</button>}
+                                <input ref={fileRef} type="file" accept=".zip,application/zip" hidden data-k="pics-file" onChange={pickZip} />
+                                {!run && <button type="button" data-k="pics-import" className="btn" onClick={() => fileRef.current.click()}>{tx('นำเข้ารูปจากไฟล์ zip')}</button>}
                             </div>
-                            {run && <p className="text-sm font-semibold" role="status" data-k="pics-progress"><span className="spinner mr-2" aria-hidden="true"></span>{tx('สร้างแล้ว {i}/{n} ภาพ', run)}</p>}
-                            {note && <p className="form-msg" role="status" data-k="pics-note">{txs(note)}</p>}
+                            {run && <p className="text-sm font-semibold" role="status" data-k="pics-progress"><span className="spinner mr-2" aria-hidden="true"></span>{tx(run.zip ? 'นำเข้าแล้ว {i}/{n} รูป' : 'สร้างแล้ว {i}/{n} ภาพ', run)}</p>}
+                            {zip && (
+                                <div className="callout space-y-3" role="alert" data-k="pics-conflict">
+                                    <p className="font-semibold">{tx('มีรูปเดิมอยู่แล้ว {n} รูป', { n: zip.all.length - zip.fresh.length })}</p>
+                                    <div className="flex flex-wrap gap-2">
+                                        <button type="button" data-k="pics-keep" className="btn primary" onClick={() => sendZip(zip.fresh)}>{tx('เก็บรูปเดิม')}</button>
+                                        <button type="button" data-k="pics-replace" className="btn" onClick={() => sendZip(zip.all)}>{tx('แทนด้วยรูปใหม่')}</button>
+                                    </div>
+                                </div>
+                            )}
+                            {note && <p className={Array.isArray(note) && /ครบ/.test(note[0]) ? 'text-sm font-semibold' : 'form-msg'} role="status" data-k="pics-note">{txs(note)}</p>}
                             <div className="segmented" role="group" aria-label={tx('ภาพ')}>
                                 {tab('pending', 'รอตรวจ', c.pending)}
                                 {tab('ok', 'ผ่านแล้ว', c.ok)}
@@ -18641,10 +18690,10 @@
                                                 <img src={view === 'ok' ? LP_PICS.urlOf(id) : '/api/files?id=' + id} alt="" width="96" height="96" loading="lazy"
                                                     className="w-24 h-24 object-cover rounded-md bg-gray-100 shrink-0" data-k="pic-img" />
                                                 <div className="min-w-0 grow space-y-2">
-                                                    <p className="font-semibold text-gray-900 break-words" data-i18n-skip>{PC.promptOf(concept)}</p>
+                                                    <p className="font-semibold text-gray-900 break-words" data-i18n-skip>{PC.promptOf(concept) || workName(concept)}</p>
                                                     <div className="flex flex-wrap gap-2">
                                                         {view === 'pending' && <button type="button" data-k="pic-ok" className="btn primary" disabled={busy} onClick={() => act(concept, () => LP_PICS.approve(concept, id))}>{tx('ใช้')}</button>}
-                                                        <button type="button" data-k="pic-redo" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.regenerate(concept, id))}>{tx('สร้างใหม่')}</button>
+                                                        {PC.promptOf(concept) && <button type="button" data-k="pic-redo" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.regenerate(concept, id))}>{tx('สร้างใหม่')}</button>}
                                                         <button type="button" data-k="pic-no" className="btn" disabled={busy} onClick={() => act(concept, () => LP_PICS.reject(concept, id))}>{tx(view === 'pending' ? 'ไม่ใช้' : 'เอาออก')}</button>
                                                     </div>
                                                 </div>
