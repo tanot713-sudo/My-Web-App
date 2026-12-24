@@ -17,4 +17,8 @@
 { photo: "bus", scene: "ผู้โดยสารต่อแถวขึ้นรถเมล์", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
 { photo: "warehouse", scene: "กล่องวางซ้อนบนชั้นในโกดัง", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
 { photo: "kitchen", scene: "เชฟคนอาหารในหม้อ", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
+{ photo: "musicians", scene: "นักดนตรีเล่นดนตรีกลางลาน", correct: "Some musicians are performing outdoors.", distractors: ["They're packing up their instruments.", "One of the men is folding a chair.", "The woman is singing into a microphone."] },
+{ photo: "painting", scene: "ผู้หญิงทาสีผนัง", correct: "She's painting a wall.", distractors: ["She's climbing a ladder.", "She's moving a sofa.", "She's closing a window."] },
+{ photo: "waiting-room", scene: "ห้องรอที่ไม่มีคน", correct: "Some pictures are hanging on a wall.", distractors: ["Some people are sitting in a waiting area.", "Some chairs are stacked by the window.", "Magazines are scattered on the floor."] },
+{ photo: "footbridge", scene: "สะพานไม้ข้ามลำธาร", correct: "There's a bridge over the water.", distractors: ["A boat is passing under a bridge.", "Some people are strolling along a path.", "Some trees are being cut down."] },
 ```

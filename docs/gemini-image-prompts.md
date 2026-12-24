@@ -1,285 +1,5 @@
 # Prompt รูปของหน้าเรียนภาษา (Gemini)
 
-## TOEIC ที่เหลือ
-
-### ชุด 1
-
-ไฟล์: `toeic/library`, `toeic/bus`, `toeic/warehouse`, `toeic/kitchen`
-
-```text
-Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
-
-Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
-
-Photos in this exact order:
-Top left: A tall young man reaches for a book on a high shelf in a library. A step stool and a cart of books stand beside him, not being used. Book spines are blank.
-Top right: Five passengers stand in a line and board a city bus through its open front door. The first person has one foot on the step. An empty bus shelter is beside them. The bus sign is blank.
-Bottom left: A large warehouse aisle with boxes stacked on tall metal shelves on both sides. No people at all. A forklift is parked in the aisle. Boxes have no labels.
-Bottom right: A female chef in a white jacket stirs a large pot on a stove in a restaurant kitchen. Clean pans hang above her, and cut vegetables lie on a board nearby.
-```
-
-### ชุด 2
-
-ไฟล์: `toeic/musicians`, `toeic/painting`, `toeic/waiting-room`, `toeic/footbridge`
-
-```text
-Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
-
-Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
-
-Photos in this exact order:
-Top left: Three street musicians play a guitar, a violin and a hand drum on a town square, seen from the front. Their open instrument cases are on the ground. A folding chair is empty.
-Top right: A woman in overalls paints an indoor wall light blue with a long paint roller. A stepladder, a paint bucket and a covered sofa are in the room.
-Bottom left: An empty waiting room. No people at all. A row of chairs faces a large window, framed landscape pictures hang on the wall, and magazines with blank covers are stacked on a low table.
-Bottom right: A wooden footbridge crosses a narrow stream in a park. No people at all. Lampposts line the path, and trees are reflected in the water.
-```
-
-## คำศัพท์ — ใช้ได้ครบ 3 ภาษา
-
-### ชุด 1
-
-ไฟล์: `vocab/egg`, `vocab/cheese`, `vocab/cake`, `vocab/chocolate`, `vocab/candy`, `vocab/sugar`, `vocab/coffee`, `vocab/tea`, `vocab/water`, `vocab/beer`, `vocab/wine`, `vocab/honey`
-
-```text
-Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
-
-Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
-
-Draw them in this exact order, left to right, top row first:
-Row 1:
-1. egg: one whole egg next to one cracked egg showing the yolk
-2. cheese: one yellow wedge of cheese with holes
-3. cake: a round cake with one slice cut out
-4. chocolate: one chocolate bar, partly unwrapped, plain foil
-Row 2:
-5. candy: two wrapped candies with twisted ends
-6. sugar: a small bowl full of white sugar cubes
-7. coffee: a cup of black coffee with steam and three coffee beans beside it
-8. tea: a teapot next to a small cup of light brown tea with a tea bag string
-Row 3:
-9. water: a clear glass of water, light blue
-10. beer: a glass mug of golden beer with white foam
-11. wine: a stemmed wine glass of red wine
-12. honey: an open jar of honey with a wooden honey dipper
-```
-
-### ชุด 2
-
-ไฟล์: `vocab/dog`, `vocab/bear`, `vocab/monkey`, `vocab/wolf`, `vocab/eye`, `vocab/ear`, `vocab/nose`, `vocab/mouth`, `vocab/tooth`, `vocab/hand`, `vocab/arm`, `vocab/foot`
-
-```text
-Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
-
-Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
-
-Draw them in this exact order, left to right, top row first:
-Row 1:
-1. dog: one brown dog sitting
-2. bear: one brown bear standing on four legs
-3. monkey: one monkey sitting with a long tail
-4. wolf: one grey wolf standing, bushy tail, serious look
-Row 2:
-5. eye: one open human eye with eyebrow and lashes, close-up
-6. ear: one human ear, close-up
-7. nose: one human nose, close-up, side view
-8. mouth: one closed smiling human mouth with lips, close-up
-Row 3:
-9. tooth: one single white tooth with roots
-10. hand: one open human hand, palm forward, exactly five fingers
-11. arm: one bent human arm from shoulder to hand
-12. foot: one bare human foot, side view, five toes
-```
-
-### ชุด 3
-
-ไฟล์: `vocab/heart`, `vocab/hair`, `vocab/baby`, `vocab/boy`, `vocab/girl`, `vocab/house`, `vocab/window`, `vocab/table`, `vocab/bed`, `vocab/bottle`, `vocab/bag`, `vocab/pen`
-
-```text
-Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
-
-Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
-
-Draw them in this exact order, left to right, top row first:
-Row 1:
-1. heart: a simple red heart shape
-2. hair: the back of a head with long shiny brown hair, hair colored and the rest light grey
-3. baby: one happy baby in a diaper, sitting
-4. boy: one boy about eight years old, standing, t-shirt and shorts
-Row 2:
-5. girl: one girl about eight years old, standing, two braids and a dress
-6. house: one small house with a red roof, a door and two windows
-7. window: one window with a wooden frame, open curtains and blue sky outside
-8. table: one empty wooden table with four legs
-Row 3:
-9. bed: one bed with a pillow and a blanket
-10. bottle: one tall green glass bottle
-11. bag: one brown shoulder bag
-12. pen: one blue ink pen with a clip and a metal tip
-```
-
-### ชุด 4
-
-ไฟล์: `vocab/box`, `vocab/rope`, `vocab/hat`, `vocab/bus`, `vocab/sun`, `vocab/moon`, `vocab/star`, `vocab/rain`, `vocab/snow`, `vocab/mountain`, `vocab/river`, `vocab/sea`
-
-```text
-Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
-
-Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
-
-Draw them in this exact order, left to right, top row first:
-Row 1:
-1. box: one closed cardboard box
-2. rope: one coil of thick rope
-3. hat: one brimmed hat with a ribbon
-4. bus: one yellow city bus, side view, blank sign
-Row 2:
-5. sun: one bright yellow sun with rays
-6. moon: one yellow crescent moon on a dark blue circle
-7. star: one yellow five-pointed star
-8. rain: one grey cloud with rain drops falling
-Row 3:
-9. snow: one large blue snowflake with a small pile of white snow under it
-10. mountain: one tall mountain with a snowy top
-11. river: a blue river winding through green land toward the viewer
-12. sea: open sea with waves to the horizon, no land
-```
-
-### ชุด 5
-
-ไฟล์: `vocab/lake`, `vocab/flower`, `vocab/forest`, `vocab/fire`, `vocab/rock`, `vocab/desert`, `vocab/hotel`, `vocab/castle`, `vocab/tower`
-
-```text
-Create ONE single image, square 1:1: a sheet of 9 separate drawings in a grid of 3 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
-
-Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
-
-Draw them in this exact order, left to right, top row first:
-Row 1:
-1. lake: a calm round lake surrounded by trees, seen from above at an angle
-2. flower: one pink flower with a stem and two leaves
-3. forest: a dense group of many tall trees
-Row 2:
-4. fire: one orange campfire flame on logs
-5. rock: one large grey rock
-6. desert: sand dunes with one cactus and a hot sun
-Row 3:
-7. hotel: one tall hotel building with many windows, a revolving door and a luggage cart in front
-8. castle: one stone castle with towers and flags
-9. tower: one tall single stone tower
-```
-
-## ตัวละคร
-
-### ชุด 1
-
-ไฟล์: `comic/cast`
-
-```text
-Create ONE single image, landscape 16:9: a character sheet with six characters side by side in six equal columns. In each column: the full body from the front on top, and below it one larger front view of the same face. Wide empty white space between columns; nothing overlaps.
-
-Style: original cartoon characters in a clean black and white line drawing, bold even outlines, flat light grey shading only, no color, simple friendly faces, pure white background (#FFFFFF). Do not copy any existing character, artist or studio style. No text, no letters.
-
-Columns from left to right:
-1. THE STUDENT: a woman about 20, chin-length bob with straight bangs, round glasses, striped sweater, jeans, small backpack.
-2. THE OFFICE WORKER: a man about 30, short side-parted hair, no glasses, plain shirt with rolled-up sleeves, dark tie, lanyard with a blank card.
-3. THE GRANDMOTHER: a short woman about 70, hair in a round bun, small oval glasses, cardigan over a flower-pattern dress, apron with two pockets.
-4. THE CHEF: a sturdy man about 45, short curly hair, thick mustache, double-breasted white chef jacket, dark neckerchief, no hat.
-5. THE DOCTOR: a tall woman about 40, long hair in a low ponytail, open white coat over a dark top, stethoscope around the neck.
-6. THE CHILD: a boy about 7, spiky messy hair, one missing front tooth, hooded jacket with a big star on the front, shorts, sneakers.
-```
-
-## การ์ตูนบทสนทนา
-
-### ชุด 1 · โทรศัพท์ · แนบรูปตัวละคร
-
-ไฟล์: `comic/phone-1`, `comic/phone-2`, `comic/phone-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the office worker and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The office worker stands on a street and says hello into a mobile phone at his ear. A tree and a street lamp behind him.
-2. The student sits on a sofa at home and answers her mobile phone with a friendly smile. A cushion and a floor lamp beside her.
-3. The student, still on the phone on the sofa, points down at the floor with her free hand to show "I am here at home". A window with curtains behind her.
-```
-
-### ชุด 2 · ซื้อของ · แนบรูปตัวละคร
-
-ไฟล์: `comic/shop-1`, `comic/shop-2`, `comic/shop-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The chef holds up one apple at a fruit stall and asks a question. The grandmother stands behind the stall as the seller. Crates of apples, no price signs.
-2. The chef looks surprised and holds one open hand toward the grandmother, asking for a lower price. She listens with her hand on her chin, behind the stall.
-3. The grandmother smiles and hands a paper bag of apples to the happy chef across the stall.
-```
-
-### ชุด 3 · นัดเพื่อน · แนบรูปตัวละคร
-
-ไฟล์: `comic/plans-1`, `comic/plans-2`, `comic/plans-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the doctor exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The chef talks on a mobile phone in his restaurant kitchen, looking hopeful. Pans hang on the wall. A dark evening window behind him.
-2. The doctor talks on a mobile phone in her clinic room, happy and interested. An examination bed behind her.
-3. The chef and the doctor meet and wave to each other in front of a cinema entrance at night. The sign above the door is blank. A poster frame is empty.
-```
-
-### ชุด 4 · อากาศวันนี้ · แนบรูปตัวละคร
-
-ไฟล์: `comic/weather-1`, `comic/weather-2`, `comic/weather-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the child and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The child stands indoors by a door with a ball under one arm, looking up and asking the grandmother a question. She stands beside him.
-2. The grandmother hugs her own arms because it is cold, next to a window with heavy rain outside. The child looks at the rain, disappointed.
-3. The child and the grandmother sit close together on a sofa under one blanket, happily watching a television seen from the side.
-```
-
-### ชุด 5 · หางาน · แนบรูปตัวละคร
-
-ไฟล์: `comic/job-1`, `comic/job-2`, `comic/job-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the doctor and the office worker exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The doctor and the office worker sit at a small cafe table with two cups. The doctor asks a question with an open, friendly face.
-2. The office worker looks a little tired and holds a folder of papers to his chest as he explains. The doctor listens across the cafe table.
-3. The office worker smiles with hope and makes a small fist of encouragement. The doctor claps for him across the cafe table.
-```
-
-### ชุด 6 · แผนเที่ยว · แนบรูปตัวละคร
-
-ไฟล์: `comic/travel-1`, `comic/travel-2`, `comic/travel-3`
-
-```text
-Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
-
-Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the grandmother and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
-
-Panels from left to right:
-1. The grandmother and the student sit at a home table with an unfolded map without words. The grandmother asks a question.
-2. The student looks excited, holds a blank travel booklet and points at a framed picture of trees and hills on the wall. The grandmother looks at the picture.
-3. The student and a young man with short wavy hair sit side by side in a train and look out of the window at trees and hills, both smiling, faces visible from the side.
-```
-
 ## คำศัพท์ — ใช้ได้ 1–2 ภาษา
 
 ### ชุด 1
@@ -782,7 +502,287 @@ Row 2:
 6. tent: one orange camping tent
 ```
 
-## TOEIC ที่ได้รูปแล้ว
+## ได้แล้ว — คำศัพท์ 3 ภาษา
+
+### ชุด 1
+
+ไฟล์: `vocab/egg`, `vocab/cheese`, `vocab/cake`, `vocab/chocolate`, `vocab/candy`, `vocab/sugar`, `vocab/coffee`, `vocab/tea`, `vocab/water`, `vocab/beer`, `vocab/wine`, `vocab/honey`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. egg: one whole egg next to one cracked egg showing the yolk
+2. cheese: one yellow wedge of cheese with holes
+3. cake: a round cake with one slice cut out
+4. chocolate: one chocolate bar, partly unwrapped, plain foil
+Row 2:
+5. candy: two wrapped candies with twisted ends
+6. sugar: a small bowl full of white sugar cubes
+7. coffee: a cup of black coffee with steam and three coffee beans beside it
+8. tea: a teapot next to a small cup of light brown tea with a tea bag string
+Row 3:
+9. water: a clear glass of water, light blue
+10. beer: a glass mug of golden beer with white foam
+11. wine: a stemmed wine glass of red wine
+12. honey: an open jar of honey with a wooden honey dipper
+```
+
+### ชุด 2
+
+ไฟล์: `vocab/dog`, `vocab/bear`, `vocab/monkey`, `vocab/wolf`, `vocab/eye`, `vocab/ear`, `vocab/nose`, `vocab/mouth`, `vocab/tooth`, `vocab/hand`, `vocab/arm`, `vocab/foot`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. dog: one brown dog sitting
+2. bear: one brown bear standing on four legs
+3. monkey: one monkey sitting with a long tail
+4. wolf: one grey wolf standing, bushy tail, serious look
+Row 2:
+5. eye: one open human eye with eyebrow and lashes, close-up
+6. ear: one human ear, close-up
+7. nose: one human nose, close-up, side view
+8. mouth: one closed smiling human mouth with lips, close-up
+Row 3:
+9. tooth: one single white tooth with roots
+10. hand: one open human hand, palm forward, exactly five fingers
+11. arm: one bent human arm from shoulder to hand
+12. foot: one bare human foot, side view, five toes
+```
+
+### ชุด 3
+
+ไฟล์: `vocab/heart`, `vocab/hair`, `vocab/baby`, `vocab/boy`, `vocab/girl`, `vocab/house`, `vocab/window`, `vocab/table`, `vocab/bed`, `vocab/bottle`, `vocab/bag`, `vocab/pen`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. heart: a simple red heart shape
+2. hair: the back of a head with long shiny brown hair, hair colored and the rest light grey
+3. baby: one happy baby in a diaper, sitting
+4. boy: one boy about eight years old, standing, t-shirt and shorts
+Row 2:
+5. girl: one girl about eight years old, standing, two braids and a dress
+6. house: one small house with a red roof, a door and two windows
+7. window: one window with a wooden frame, open curtains and blue sky outside
+8. table: one empty wooden table with four legs
+Row 3:
+9. bed: one bed with a pillow and a blanket
+10. bottle: one tall green glass bottle
+11. bag: one brown shoulder bag
+12. pen: one blue ink pen with a clip and a metal tip
+```
+
+### ชุด 4
+
+ไฟล์: `vocab/box`, `vocab/rope`, `vocab/hat`, `vocab/bus`, `vocab/sun`, `vocab/moon`, `vocab/star`, `vocab/rain`, `vocab/snow`, `vocab/mountain`, `vocab/river`, `vocab/sea`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. box: one closed cardboard box
+2. rope: one coil of thick rope
+3. hat: one brimmed hat with a ribbon
+4. bus: one yellow city bus, side view, blank sign
+Row 2:
+5. sun: one bright yellow sun with rays
+6. moon: one yellow crescent moon on a dark blue circle
+7. star: one yellow five-pointed star
+8. rain: one grey cloud with rain drops falling
+Row 3:
+9. snow: one large blue snowflake with a small pile of white snow under it
+10. mountain: one tall mountain with a snowy top
+11. river: a blue river winding through green land toward the viewer
+12. sea: open sea with waves to the horizon, no land
+```
+
+### ชุด 5
+
+ไฟล์: `vocab/lake`, `vocab/flower`, `vocab/forest`, `vocab/fire`, `vocab/rock`, `vocab/desert`, `vocab/hotel`, `vocab/castle`, `vocab/tower`
+
+```text
+Create ONE single image, square 1:1: a sheet of 9 separate drawings in a grid of 3 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. lake: a calm round lake surrounded by trees, seen from above at an angle
+2. flower: one pink flower with a stem and two leaves
+3. forest: a dense group of many tall trees
+Row 2:
+4. fire: one orange campfire flame on logs
+5. rock: one large grey rock
+6. desert: sand dunes with one cactus and a hot sun
+Row 3:
+7. hotel: one tall hotel building with many windows, a revolving door and a luggage cart in front
+8. castle: one stone castle with towers and flags
+9. tower: one tall single stone tower
+```
+
+## ได้แล้ว — การ์ตูน
+
+### ชุด 1 · โทรศัพท์ · แนบรูปตัวละคร
+
+ไฟล์: `comic/phone-1`, `comic/phone-2`, `comic/phone-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the office worker and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The office worker stands on a street and says hello into a mobile phone at his ear. A tree and a street lamp behind him.
+2. The student sits on a sofa at home and answers her mobile phone with a friendly smile. A cushion and a floor lamp beside her.
+3. The student, still on the phone on the sofa, points down at the floor with her free hand to show "I am here at home". A window with curtains behind her.
+```
+
+### ชุด 2 · ซื้อของ · แนบรูปตัวละคร
+
+ไฟล์: `comic/shop-1`, `comic/shop-2`, `comic/shop-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The chef holds up one apple at a fruit stall and asks a question. The grandmother stands behind the stall as the seller. Crates of apples, no price signs.
+2. The chef looks surprised and holds one open hand toward the grandmother, asking for a lower price. She listens with her hand on her chin, behind the stall.
+3. The grandmother smiles and hands a paper bag of apples to the happy chef across the stall.
+```
+
+### ชุด 3 · นัดเพื่อน · แนบรูปตัวละคร
+
+ไฟล์: `comic/plans-1`, `comic/plans-2`, `comic/plans-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the doctor exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The chef talks on a mobile phone in his restaurant kitchen, looking hopeful. Pans hang on the wall. A dark evening window behind him.
+2. The doctor talks on a mobile phone in her clinic room, happy and interested. An examination bed behind her.
+3. The chef and the doctor meet and wave to each other in front of a cinema entrance at night. The sign above the door is blank. A poster frame is empty.
+```
+
+### ชุด 4 · อากาศวันนี้ · แนบรูปตัวละคร
+
+ไฟล์: `comic/weather-1`, `comic/weather-2`, `comic/weather-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the child and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The child stands indoors by a door with a ball under one arm, looking up and asking the grandmother a question. She stands beside him.
+2. The grandmother hugs her own arms because it is cold, next to a window with heavy rain outside. The child looks at the rain, disappointed.
+3. The child and the grandmother sit close together on a sofa under one blanket, happily watching a television seen from the side.
+```
+
+### ชุด 5 · หางาน · แนบรูปตัวละคร
+
+ไฟล์: `comic/job-1`, `comic/job-2`, `comic/job-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the doctor and the office worker exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The doctor and the office worker sit at a small cafe table with two cups. The doctor asks a question with an open, friendly face.
+2. The office worker looks a little tired and holds a folder of papers to his chest as he explains. The doctor listens across the cafe table.
+3. The office worker smiles with hope and makes a small fist of encouragement. The doctor claps for him across the cafe table.
+```
+
+### ชุด 6 · แผนเที่ยว · แนบรูปตัวละคร
+
+ไฟล์: `comic/travel-1`, `comic/travel-2`, `comic/travel-3`
+
+```text
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
+
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the grandmother and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+
+Panels from left to right:
+1. The grandmother and the student sit at a home table with an unfolded map without words. The grandmother asks a question.
+2. The student looks excited, holds a blank travel booklet and points at a framed picture of trees and hills on the wall. The grandmother looks at the picture.
+3. The student and a young man with short wavy hair sit side by side in a train and look out of the window at trees and hills, both smiling, faces visible from the side.
+```
+
+## ได้แล้ว — ตัวละคร
+
+### ชุด 1
+
+ไฟล์: `comic/cast`
+
+```text
+Create ONE single image, landscape 16:9: a character sheet with six characters side by side in six equal columns. In each column: the full body from the front on top, and below it one larger front view of the same face. Wide empty white space between columns; nothing overlaps.
+
+Style: original cartoon characters in a clean black and white line drawing, bold even outlines, flat light grey shading only, no color, simple friendly faces, pure white background (#FFFFFF). Do not copy any existing character, artist or studio style. No text, no letters.
+
+Columns from left to right:
+1. THE STUDENT: a woman about 20, chin-length bob with straight bangs, round glasses, striped sweater, jeans, small backpack.
+2. THE OFFICE WORKER: a man about 30, short side-parted hair, no glasses, plain shirt with rolled-up sleeves, dark tie, lanyard with a blank card.
+3. THE GRANDMOTHER: a short woman about 70, hair in a round bun, small oval glasses, cardigan over a flower-pattern dress, apron with two pockets.
+4. THE CHEF: a sturdy man about 45, short curly hair, thick mustache, double-breasted white chef jacket, dark neckerchief, no hat.
+5. THE DOCTOR: a tall woman about 40, long hair in a low ponytail, open white coat over a dark top, stethoscope around the neck.
+6. THE CHILD: a boy about 7, spiky messy hair, one missing front tooth, hooded jacket with a big star on the front, shorts, sneakers.
+```
+
+## ได้แล้ว — TOEIC แผ่นรวม
+
+### ชุด 1
+
+ไฟล์: `toeic/library`, `toeic/bus`, `toeic/warehouse`, `toeic/kitchen`
+
+```text
+Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
+
+Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+
+Photos in this exact order:
+Top left: A tall young man reaches for a book on a high shelf in a library. A step stool and a cart of books stand beside him, not being used. Book spines are blank.
+Top right: Five passengers stand in a line and board a city bus through its open front door. The first person has one foot on the step. An empty bus shelter is beside them. The bus sign is blank.
+Bottom left: A large warehouse aisle with boxes stacked on tall metal shelves on both sides. No people at all. A forklift is parked in the aisle. Boxes have no labels.
+Bottom right: A female chef in a white jacket stirs a large pot on a stove in a restaurant kitchen. Clean pans hang above her, and cut vegetables lie on a board nearby.
+```
+
+### ชุด 2
+
+ไฟล์: `toeic/musicians`, `toeic/painting`, `toeic/waiting-room`, `toeic/footbridge`
+
+```text
+Create ONE single image at the highest resolution you can, landscape 3:2: a sheet of 4 separate photos in a grid of 2 columns and 2 rows, all the same size, each photo landscape 3:2. Leave a plain white gap between the photos. Nothing crosses from one photo into another. No captions, no labels.
+
+Style for every photo: realistic documentary-style photo, natural light, eye level, soft slightly muted colors. Ordinary people, not celebrities. Use different people in every photo, with varied age and ethnicity. One clear action. Hands fully visible with five natural fingers. Include a few everyday objects nearby that nobody is using. No readable text, no logos, no brand names.
+
+Photos in this exact order:
+Top left: Three street musicians play a guitar, a violin and a hand drum on a town square, seen from the front. Their open instrument cases are on the ground. A folding chair is empty.
+Top right: A woman in overalls paints an indoor wall light blue with a long paint roller. A stepladder, a paint bucket and a covered sofa are in the room.
+Bottom left: An empty waiting room. No people at all. A row of chairs faces a large window, framed landscape pictures hang on the wall, and magazines with blank covers are stacked on a low table.
+Bottom right: A wooden footbridge crosses a narrow stream in a park. No people at all. Lampposts line the path, and trees are reflected in the water.
+```
+
+## ได้แล้ว — TOEIC แยกรูป
 
 ### ชุด 1
 
