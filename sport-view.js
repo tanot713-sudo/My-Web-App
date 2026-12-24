@@ -1,12 +1,11 @@
 /* sport-view.js — จอคลิป + จอเกมของหน้ากีฬา (ES module โหลดเมื่อเปิดกีฬาครั้งแรกโดย sports.js)
    ใช้ WebGL ตัวเดียว: canvas ย้ายไปมาระหว่างจอคลิปกับจอเกม · กฎ: docs/rules/sports.md */
-import { Stage, bodyReady } from './sport-3d.js';
+import { Stage, bodyReady, kitOf, setWho, whoOf } from './sport-3d.js';
 import { Clip } from './sport-clip.js';
 import * as ball from './sport-clips-ball.js';
 import * as fight from './sport-clips-fight.js';
 import { createGame } from './sport-play.js';
 
-await bodyReady(); // ลายผิว/ผ้าต้องมาก่อนวาดเฟรมแรก
 export const CLIPS = { football: ball.football, basketball: ball.basketball, volleyball: ball.volleyball, badminton: ball.badminton, tennis: ball.tennis, 'table-tennis': ball.tabletennis, 'muay-thai': fight.muaythai, taekwondo: fight.taekwondo, boxing: fight.boxing, judo: fight.judo, bjj: fight.bjj };
 
 /* ── เสียงสังเคราะห์ (ไม่มีไฟล์เสียง) ── [ชนิด, ความถี่เริ่ม, ความถี่จบ, วินาที, ความดัง] · n = เสียงซ่าผ่านตัวกรอง */
@@ -31,6 +30,8 @@ export class View {
     this.loop = (n) => { if (!this.on) return; const dt = Math.min(.05, (n - this.last) / 1000 || 0); this.last = n; this.tick(dt); requestAnimationFrame(this.loop); };
     window.addEventListener('resize', () => { if (!this.playing) this.dirty = true; });
   }
+  /** เลือกนักกีฬา ('m'/'f'/'' = ตามกีฬา) แล้วโหลดชุดของกีฬานี้ก่อนวาดเฟรมแรก → คืนเพศที่ใช้จริง */
+  async ready(sport, who) { setWho(who); await bodyReady([kitOf(sport, 'a').wear]); return whoOf(sport); }
   run() { if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.loop); } }
   stop() { this.on = false; this.playing = false; }
   load(sport, i, lang) {

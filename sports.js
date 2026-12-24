@@ -8,10 +8,10 @@ function pick(o) { return o ? (getUILang() === 'en' ? o.en : o.th) : ''; }
 var I18N = {
   th: { pageTitle: 'เรียนกีฬา', crumbResp: 'งานที่รับผิดชอบ', markReadBtn: 'เข้าใจแล้ว', playGame: 'เล่นเกม', restart: 'เริ่มใหม่', exit: 'ออกจากเกม', back: 'กลับไปรายการกีฬา',
     play: 'เล่น', pause: 'หยุด', seek: 'ตำแหน่งในคลิป', rate: 'ความเร็ว', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง', max: 'ขยายเต็มจอ', min: 'ย่อจอ', replay: 'ดูซ้ำ', next: 'ต่อไป: {x}', fullText: 'อ่านฉบับเต็ม', trackDone: 'ดูครบทุกบทของ{x}แล้ว', wins: 'ชนะ {n}',
-    lv: ['ง่าย', 'กลาง', 'ยาก'], level: 'ระดับ', start: 'เริ่ม', resume: 'เล่นต่อ', paused: 'หยุดพัก', won: 'ชนะ', lost: 'แพ้', draw: 'เสมอ', again: 'เล่นอีกครั้ง', clips: 'กลับไปดูคลิป', loading: 'กำลังโหลด', noGl: 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ อ่านฉบับเต็มได้ด้านล่าง' },
+    lv: ['ง่าย', 'กลาง', 'ยาก'], level: 'ระดับ', who: 'นักกีฬา', male: 'ชาย', female: 'หญิง', start: 'เริ่ม', resume: 'เล่นต่อ', paused: 'หยุดพัก', won: 'ชนะ', lost: 'แพ้', draw: 'เสมอ', again: 'เล่นอีกครั้ง', clips: 'กลับไปดูคลิป', loading: 'กำลังโหลด', noGl: 'เครื่องนี้เปิดภาพ 3 มิติไม่ได้ อ่านฉบับเต็มได้ด้านล่าง' },
   en: { pageTitle: 'Sports', crumbResp: 'Responsibilities', markReadBtn: 'Got it', playGame: 'Play the game', restart: 'Restart', exit: 'Leave game', back: 'Back to all sports',
     play: 'Play', pause: 'Pause', seek: 'Position in clip', rate: 'Speed', soundOn: 'Sound on', soundOff: 'Mute', max: 'Full screen', min: 'Exit full screen', replay: 'Watch again', next: 'Next: {x}', fullText: 'Read the full text', trackDone: 'All {x} lessons watched', wins: '{n} won',
-    lv: ['Easy', 'Medium', 'Hard'], level: 'Level', start: 'Start', resume: 'Resume', paused: 'Paused', won: 'You win', lost: 'You lose', draw: 'Draw', again: 'Play again', clips: 'Back to clips', loading: 'Loading', noGl: 'This device cannot show 3D. The full text is below' }
+    lv: ['Easy', 'Medium', 'Hard'], level: 'Level', who: 'Athlete', male: 'Men', female: 'Women', start: 'Start', resume: 'Resume', paused: 'Paused', won: 'You win', lost: 'You lose', draw: 'Draw', again: 'Play again', clips: 'Back to clips', loading: 'Loading', noGl: 'This device cannot show 3D. The full text is below' }
 };
 function t(k, v) { var s = I18N[getUILang()][k]; if (v) Object.keys(v).forEach(function (n) { s = s.replace('{' + n + '}', v[n]); }); return s; }
 
@@ -68,9 +68,10 @@ function passItem(track, i) {
   var progress = loadProgress(), key = progressKey(track.id, i); if (progress[key]) return false; progress[key] = true; saveProgress(progress);
   var done = trackCompleted(track, progress), xp = XP_PER_EXERCISE + (done ? XP_PER_TRACK_BONUS : 0); if (window.LearnCore) window.LearnCore.award('sports', xp); saveXp(loadXp() + xp); checkAwardBadges(progress, bumpStreak()); if (done) toast(t('trackDone', { x: pick(track.group) })); return true;
 }
-var BEST_KEY = 'tanot:sports:best', MUTE_KEY = 'tanot:sports:mute', XP_PER_GAME = 15;
+var BEST_KEY = 'tanot:sports:best', MUTE_KEY = 'tanot:sports:mute', WHO_KEY = 'tanot:sports:who', XP_PER_GAME = 15;
 function loadBest() { try { return JSON.parse(localStorage.getItem(BEST_KEY)) || {}; } catch (e) { return {}; } }
 function saveBest(b) { try { localStorage.setItem(BEST_KEY, JSON.stringify(b)); } catch (e) {} }
+function whoPick() { try { return localStorage.getItem(WHO_KEY) || ''; } catch (e) { return ''; } }
 function muted() { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; } }
 /** จบเกม: นับผล + XP วันละครั้งต่อกีฬา */
 function saveGame(id, r, lv) { var b = loadBest(), o = b[id] || { n: 0, w: 0 }; o.n++; if (r.win) { o.w++; o.line = r.line; } o.lv = lv; if (o.d !== todayStr()) { o.d = todayStr(); if (window.LearnCore) window.LearnCore.award('sports', XP_PER_GAME); } b[id] = o; saveBest(b); }
@@ -113,9 +114,10 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
       return view;
     }); return loading;
   }
-  function openClip(i, auto) {
+  function ready(v) { var tr = cur; return v.ready(sid(tr), whoPick()).then(function (g) { if (cur === tr) $('who').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.w === g)); }); return v; }); }
+  function openClip(i, auto, at) {
     idx = i; renderSteps(); renderText(); $('poster').src = 'assets/sports/' + sid(cur) + '.webp'; if (noGl) { mid('gl'); return; } if (!view) mid('load'); var my = ++seq;
-    getView().then(function (v) { if (my !== seq || !cur || inGame) return; len = v.load(sid(cur), idx, getUILang()); $('screen').classList.add('ready'); ctl(false); if (auto) v.play(true); else mid('play'); }).catch(function (e) { console.warn('sport-view', e && e.message); noGl = true; loading = null; $('ctl').hidden = true; $('playBtn').hidden = true; if (cur) { mid('gl'); $('fullText').open = true; renderText(); } });
+    getView().then(function (v) { return my === seq && cur ? ready(v) : v; }).then(function (v) { if (my !== seq || !cur || inGame) return; len = v.load(sid(cur), idx, getUILang()); if (at) v.seek(at); $('screen').classList.add('ready'); ctl(false); if (auto) v.play(true); else mid('play'); }).catch(function (e) { console.warn('sport-view', e && e.message); noGl = true; loading = null; $('ctl').hidden = true; $('who').hidden = true; $('playBtn').hidden = true; if (cur) { mid('gl'); $('fullText').open = true; renderText(); } });
   }
   function goto(i, auto) { history.replaceState(null, '', '#' + sid(cur) + '/' + (i + 1)); openClip(i, auto); }
 
@@ -131,7 +133,7 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
     getView().catch(function () { closeGame(); });
   }
   function startGame() {
-    var my = ++seq; $('gGo').disabled = true; getView().then(function (v) { if (window.__spUnlock) window.__spUnlock(); return v.start(sid(cur), level, getUILang(), function (r) { if (!inGame) return; saveGame(sid(cur), r, level); panel('end', r); }); }).then(function () { if (my !== seq || !inGame) return; panel(null); if (document.activeElement) document.activeElement.blur(); });
+    var my = ++seq; $('gGo').disabled = true; if (window.__spUnlock) window.__spUnlock(); getView().then(ready).then(function (v) { if (my !== seq || !inGame) return; return v.start(sid(cur), level, getUILang(), function (r) { if (!inGame) return; saveGame(sid(cur), r, level); panel('end', r); }); }).then(function () { if (my !== seq || !inGame) return; panel(null); if (document.activeElement) document.activeElement.blur(); });
   }
   function pause() { if (!inGame || !view || !view.game || !$('gPanel').hidden) return; view.pause(true); panel('pause'); }
   function closeGame() { inGame = false; seq++; if (view) view.quit(); $('game').hidden = true; document.documentElement.style.overflow = ''; $('sportsRoot').inert = false; if (opener && opener.focus) opener.focus({ preventScroll: true }); }
@@ -141,7 +143,7 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
   function route() {
     var h = location.hash.slice(1).split('/'), tr = trackOf(h[0]); if (inGame && !(tr === cur && h[1] === 'play')) closeGame(); setMax(false);
     if (!tr) { cur = null; seq++; if (view) view.stop(); $('sportView').hidden = true; $('hubView').hidden = false; document.title = t('pageTitle') + ' | Tanot'; renderHub(); return; }
-    var fresh = cur !== tr; cur = tr; $('hubView').hidden = true; $('sportView').hidden = false; $('sportName').textContent = pick(tr.group); $('backBtn').setAttribute('aria-label', t('back')); document.title = pick(tr.group) + ' | Tanot'; if (fresh) window.scrollTo(0, 0);
+    var fresh = cur !== tr; cur = tr; $('hubView').hidden = true; $('sportView').hidden = false; $('sportName').textContent = pick(tr.group); $('backBtn').setAttribute('aria-label', t('back')); $('who').setAttribute('aria-label', t('who')); document.title = pick(tr.group) + ' | Tanot'; if (fresh) window.scrollTo(0, 0);
     if (h[1] === 'play') { idx = nextIdx(tr); renderSteps(); renderText(); $('poster').src = 'assets/sports/' + h[0] + '.webp'; if (!noGl) openGame(); return; }
     var n = parseInt(h[1], 10); openClip(n >= 1 && n <= tr.items.length ? n - 1 : nextIdx(tr), false);
   }
@@ -149,6 +151,7 @@ function toast(msg) { var w = document.getElementById('toastWrap'), e = document
   function toggleMute() { try { localStorage.setItem(MUTE_KEY, muted() ? '0' : '1'); } catch (e) {} }
 
   $('steps').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b) { goto(+b.dataset.i, true); } });
+  $('who').addEventListener('click', function (e) { var b = e.target.closest('[data-w]'); if (!b || b.getAttribute('aria-pressed') === 'true') return; try { localStorage.setItem(WHO_KEY, b.dataset.w); } catch (x) {} var on = view && view.clip, p = on && view.playing; if (p) view.play(false); openClip(idx, p, on ? view.t : 0); });
   $('mid').addEventListener('click', function (e) { var b = e.target.closest('[data-do]'), k = b && b.dataset.do; if (!k) return; if (window.__spUnlock && !muted()) window.__spUnlock(); if (k === 'next') goto(idx + 1, true); else if (k === 'game') $('playBtn').click(); else view.play(true); });
   $('screen').addEventListener('click', function (e) { if (e.target.closest('button') || !view || !view.clip) return; if (view.playing) { view.play(false); } else if ($('mid').hidden || $('mid').querySelector('[data-do="play"]')) view.play(true); });
   $('cPlay').addEventListener('click', function () { if (view) view.play(!view.playing); });

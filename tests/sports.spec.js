@@ -66,6 +66,15 @@ test('รายการกีฬา → คลิปจบ = ผ่านบท
   await page.locator('#backBtn').click(); await expect(page.locator('#hub li').first().locator('.sp-card')).toHaveAttribute('data-sport', 'judo'); expect(errors).toEqual([]);
 });
 
+test('เลือกนักกีฬาชาย/หญิง: คลิปและเกมเปลี่ยนชุด จำค่าไว้ โหลดเฉพาะชุดที่ใช้', async ({ page }) => {
+  const errors = await prepare(page), got = new Set(); page.on('request', (r) => { const m = /wear-([\w-]+)\.webp/.exec(r.url()); if (m) got.add(m[1]); });
+  await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'true'); expect([...got]).toEqual(['football-m']);
+  await page.locator('#who [data-w="f"]').click(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.locator('#who [data-w="m"]')).toHaveAttribute('aria-pressed', 'false'); expect([...got].sort()).toEqual(['football', 'football-m']);
+  await page.goto('/sports.html#muay-thai'); await page.reload(); await expect(page.locator('.sp-big')).toBeVisible(); await expect(page.locator('#who [data-w="f"]')).toHaveAttribute('aria-pressed', 'true'); expect(got.has('muay-thai')).toBe(true); expect(got.has('muay-thai-m')).toBe(false);
+  await page.locator('#playBtn').click(); await page.locator('#gGo').click(); await expect(page.locator('#gPanel')).toBeHidden(); expect(await page.evaluate(async (ids) => { const M = await import('/sport-3d.js'), B = await import('/sport-body.js'), w = Object.keys(B.BODY.wear); return [M.kitOf('muay-thai', 'a').f, ids.flatMap((s) => ['m', 'f'].map((g) => { M.setWho(g); return M.kitOf(s, 'b').wear; })).filter((k) => !w.includes(k))]; }, IDS)).toEqual([1, []]);
+  expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();

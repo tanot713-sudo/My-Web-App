@@ -202,6 +202,7 @@
     // ── เกม Himavanta (rpg-save.js) — เซฟตัวละครซิงก์ทั้งก้อน · ค่าตั้งเครื่อง/สำเนาสำรองอยู่เฉพาะเครื่อง ──
     { key: 'tanot:sports:best', kind: 'sync', mode: 'map' },                   // '<กีฬา>' → { n, w, line, lv, d } ผลเกมกีฬา (sports.js)
     { key: 'tanot:sports:mute', kind: 'local' },
+    { key: 'tanot:sports:who', kind: 'local' },                                // 'm' | 'f' นักกีฬาในคลิป/เกม
     { key: 'tanot:rpg:save', kind: 'sync', mode: 'blob' },
     { key: 'tanot:rpg:settings', kind: 'local' },
     { key: 'tanot:rpg:backup', kind: 'local' },

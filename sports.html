@@ -75,6 +75,9 @@
 .sport .sp-list .sp-step[aria-current="true"]{background:var(--game-plate-2);font-weight:600}
 .sp-step:focus-visible{outline:3px solid var(--ome-accent);outline-offset:-3px}
 .sp-play{width:100%;margin-bottom:var(--ome-sp-3)}
+.sp-who{display:grid;grid-template-columns:1fr 1fr;margin-bottom:var(--ome-sp-3)}
+.sp-who[hidden]{display:none}
+.sp-who button{min-height:44px}
 .sp-text{margin-top:var(--ome-sp-4)}
 .sp-text .prose{max-width:68ch}
 @media (max-width:860px){.sp-view{grid-template-columns:minmax(0,1fr);gap:var(--ome-sp-4)}.sp-side{order:2}.sp-ctl .t{display:none}}
@@ -207,6 +210,7 @@
     </div>
     <div class="sp-side">
       <button class="btn primary lg sp-play" type="button" id="playBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-gamepad-2"/></svg><span data-i18n="playGame">เล่นเกม</span></button>
+      <div class="segmented sp-who" id="who" role="group"><button type="button" data-w="m" aria-pressed="false" data-i18n="male">ชาย</button><button type="button" data-w="f" aria-pressed="false" data-i18n="female">หญิง</button></div>
       <ol class="sp-list" id="steps"></ol>
     </div>
   </div>

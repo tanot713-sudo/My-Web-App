@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v831';
+const CACHE = 'ome-v832';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -252,6 +252,17 @@ const PRECACHE = [
   './assets/sports/wear-taekwondo.webp',
   './assets/sports/wear-judo.webp',
   './assets/sports/wear-bjj.webp',
+  './assets/sports/wear-muay-thai.webp',
+  './assets/sports/wear-boxing-m.webp',
+  './assets/sports/wear-muay-thai-m.webp',
+  './assets/sports/wear-football-m.webp',
+  './assets/sports/wear-basketball-m.webp',
+  './assets/sports/wear-badminton-m.webp',
+  './assets/sports/wear-table-tennis-m.webp',
+  './assets/sports/wear-tennis-m.webp',
+  './assets/sports/wear-taekwondo-m.webp',
+  './assets/sports/wear-judo-m.webp',
+  './assets/sports/wear-bjj-m.webp',
   './sport-clip.js',
   './sport-clips-ball.js',
   './sport-clips-fight.js',

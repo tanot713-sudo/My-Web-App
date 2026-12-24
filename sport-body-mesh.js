@@ -31,7 +31,8 @@ function tex(k) {
   o.t.colorSpace = T.SRGBColorSpace; o.t.flipY = false; o.t.anisotropy = 4; return o.t;
 }
 /** รอแผ่นลายก่อนวาดเฟรมแรก (โหลดไม่ได้ก็ไม่ค้าง) */
-export const bodyReady = () => { const L = ['body-m', 'body-f'].concat(WEAR.map((k) => 'wear-' + k)); L.forEach(tex); return Promise.all(L.map((k) => texes[k].p)); };
+/** L = ชื่อชุดที่ต้องใช้ (ไม่ส่ง = ทุกชุด) */
+export const bodyReady = (wear) => { const L = ['body-m', 'body-f'].concat((wear || WEAR).map((k) => 'wear-' + k)); L.forEach(tex); return Promise.all(L.map((k) => texes[k].p)); };
 
 /** ท่อ: rows (หน้าตัด), cell (ช่องลาย), ox/oy (ตำแหน่งข้อ), w(row) → [[กระดูก,น้ำหนัก],…], A/B สี, grow ขยาย, flip = กลับซ้ายขวา, v0/v1 ช่วงลายแนวตั้ง */
 function tube(rows, o) {

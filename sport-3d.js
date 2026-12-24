@@ -200,6 +200,7 @@ export class Athlete {
   /** o: { kit, shorts, skin, hair, f (หญิง), gi, belt, gloves, tool:'tennis|badminton|tt', helmet, vest, size, long, pants, bare, tank, sock, shoe }
       ผิว/ผ้าเป็นผืนเดียวหุ้มกระดูก (sport-body-mesh.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
   constructor(o) {
+    if (o.wear && o.long) o = Object.assign({}, o, { wear: 0 }); else if (o.wear && o.kit) o = Object.assign({}, o, { main: o.kit, base: o.shorts || o.trim || o.base }); // โนกีไม่มีรูปชุด · ผู้รักษาประตู/ลิเบอโร = ย้อมชุดเดิม
     o = Object.assign({ kit: '#e5383b', shorts: '#1d2333', skin: SKINS[0], hair: HAIRS[0], size: o.f ? .95 : 1 }, o);
     this.o = o; this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.root.scale.setScalar(o.size);
     const bones = [], B = (p, x, y, z, order) => { const g = new T.Group(); g.position.set(x, y, z); if (order) g.rotation.order = order; p.add(g); bones.push(g); return g; };
@@ -479,9 +480,13 @@ export class Stage {
 }
 
 /* เครื่องแต่งกายตามกีฬา: a = เรา/แดง, b = คู่แข่ง/น้ำเงิน */
+/** ชุดปกติของแต่ละกีฬา (ปกใช้ชุดเดียวกัน) · ผู้ใช้เลือก ชาย/หญิง ได้ด้วย setWho */
+export const WHO = { football: 'm', basketball: 'f', volleyball: 'f', badminton: 'm', tennis: 'f', 'table-tennis': 'm', 'muay-thai': 'm', taekwondo: 'f', boxing: 'm', judo: 'm', bjj: 'f' };
+let who = '';
+export const setWho = (g) => { who = g === 'm' || g === 'f' ? g : ''; }, whoOf = (sport) => who || WHO[sport];
 export function kitOf(sport, side, i) {
-  i = i || 0; const red = side === 'a', S = { skin: SKINS[(i * 2 + (red ? 0 : 1)) % 5], hair: HAIRS[(i + (red ? 0 : 2)) % 5] };
-  const R = '#d62f36', U = '#2563c9', W = '#f3f1ea', N = '#1f3f8f', w = (wear, main, base, x) => Object.assign({ f: 1, wear, main, base }, x); // ชุดหญิงจากรูปของเจ้าของ: main แทนสีแดงในรูป base แทนสีขาว
+  i = i || 0; const red = side === 'a', f = (who || WHO[sport]) === 'f', S = { skin: SKINS[(i * 2 + (red ? 0 : 1)) % 5], hair: HAIRS[(i + (red ? 0 : 2)) % 5] };
+  const R = '#d62f36', U = '#2563c9', W = '#f3f1ea', N = '#1f3f8f', w = (wear, main, base, x) => Object.assign({ f: f ? 1 : 0, wear: wear + (f ? '' : '-m'), main, base }, x); // ชุดจากรูปของเจ้าของ: main แทนสีแดงในรูป base แทนสีขาว
   const K = {
     football: w('football', red ? '#e5383b' : W, red ? W : N, { shoe: '#16181f' }),
     basketball: w('basketball', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: red ? '#e5383b' : W }),
@@ -489,7 +494,7 @@ export function kitOf(sport, side, i) {
     badminton: w('badminton', red ? '#e5383b' : U, W, { shoe: W, tool: 'badminton' }),
     tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: red ? '#e5383b' : '#ffffff' }),
     'table-tennis': w('table-tennis', red ? '#e5383b' : '#1f8a5c', red ? W : '#20262f', { shoe: W, tool: 'tt' }),
-    'muay-thai': { bare: 1, kit: '#fff', shorts: red ? R : U, gloves: red ? R : U, band: '#f2b705' },
+    'muay-thai': w('muay-thai', red ? R : U, W, { gloves: red ? R : U, band: '#f2b705' }),
     boxing: w('boxing', red ? R : U, W, { gloves: red ? R : U, shoe: '#16181f' }),
     taekwondo: w('taekwondo', red ? R : U, W, { helmet: red ? R : U }),
     judo: w('judo', R, red ? W : '#2a57b8', { gi: 1 }),
