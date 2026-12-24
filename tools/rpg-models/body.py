@@ -41,6 +41,19 @@ def side(bones):
     return out
 
 
+def soft_arm(elbow, wrist):
+    """กระดูกช่วยของผิวแขนหญิง: หัวไหล่และโคนแขนท่อนล่างตามทิศแขนแต่ไม่บิดตามศอก ผิวจึงไม่พับซ้อนตอนแกว่งแขน"""
+    arm, fore = (SHOULDER, SHOULDER.lerp(elbow, 0.5)), (elbow, elbow.lerp(wrist, 0.5))
+    return {
+        "arm_a.L": (*arm, "chest"),
+        "arm_b.L": (*arm, "chest"),
+        "arm_c.L": (*arm, "chest"),
+        "fore_a.L": (*fore, "upper_arm.L"),
+        "fore_b.L": (*fore, "upper_arm.L"),
+        "fore_c.L": (*fore, "upper_arm.L"),
+    }
+
+
 def shape(sex):
     """ตั้งโครงกระดูกตามเพศ: หญิงบ่าแคบกว่า เข่าชิดกว่า"""
     global SEX, HEAD, SHOULDER, HIP, KNEE, ANKLE, ARM, THIGH, SHIN, THIGH_LEN, SHIN_LEN, BONES
@@ -68,6 +81,7 @@ def shape(sex):
             "plume2": ((0, 0.16, 1.93), (0, 0.2, 1.76), "plume1"),
             "pauldron.L": (SHOULDER, SHOULDER + Vector((0.12, 0, 0.02)), "chest"),
             "upper_arm.L": (SHOULDER, elbow, "chest"),
+            **(soft_arm(elbow, wrist) if sex == "f" else {}),
             "forearm.L": (elbow, wrist, "upper_arm.L"),
             "hand.L": (wrist, ARM.world(0, 0, WRIST_AT + 0.13), "forearm.L"),
             "tasset.L": ((0.13, 0, 1.0), (0.2, 0, 0.72), "hips"),
@@ -156,7 +170,19 @@ def skin_open(P):
 
 def skin_weights(P):
     v = np.stack(P, axis=1)
-    k = smoothstep(-0.03, 0.03, torso(P) - arm((np.abs(P[0]), P[1], P[2])))
+    side_on = (np.abs(P[0]), P[1], P[2])
+    k = smoothstep(-0.03, 0.03, torso(P) - arm(side_on))
+    if SEX == "f":
+        w = ARM.local(side_on)[2]
+        k = smoothstep(-0.05, 0.035, torso(P) - arm(side_on)) * smoothstep(-0.075, 0.02, w)
+        out = {b: x * (1 - k) ** 2 for b, x in S.near_bones(v, ["chest", "spine", "hips", "neck"], BONES).items()}
+        t1, e, t2 = smoothstep(0.02, 0.24, w), smoothstep(ELBOW_AT - 0.05, ELBOW_AT + 0.05, w), smoothstep(ELBOW_AT + 0.03, WRIST_AT - 0.02, w)
+        up, joint, low = k * k * (1 - e) ** 2, k * k * 2 * e * (1 - e), k * k * e * e
+        parts = {"arm_a": 2 * k * (1 - k), "arm_b": up * (1 - t1) ** 2, "arm_c": up * 2 * t1 * (1 - t1), "upper_arm": up * t1**2, "fore_a": joint}
+        parts |= {"fore_b": low * (1 - t2) ** 2, "fore_c": low * 2 * t2 * (1 - t2), "forearm": low * t2**2}
+        for s, on in ((".L", P[0] > 0), (".R", P[0] <= 0)):
+            out.update({b + s: x * on for b, x in parts.items()})
+        return out
     out = {b: w * (1 - k) for b, w in S.near_bones(v, ["chest", "spine", "hips", "neck"], BONES).items()}
     for s, on in ((".L", P[0] > 0), (".R", P[0] <= 0)):
         out.update({b: w * k * on for b, w in S.near_bones(v, ["upper_arm" + s, "forearm" + s], BONES).items()})
@@ -1200,7 +1226,7 @@ def apply(po, p):
         if s == ".R" and p["draw"]:
             wr = Vector(wr).lerp(hold_bow(po, p), p["draw"])
         up, lo = S.two_bone(po.head("upper_arm" + s), wr, ELBOW_AT, fore, pole)
-        po.aim("upper_arm" + s, up, pole, a, BACK)
+        po.aim("upper_arm" + s, up, mf(Vector(pole), -lo), a, BACK)  # หญิง: หลังศอกอยู่ในระนาบที่แขนงอจริง
         if s == ".L":
             po.aim("forearm.L", lo, p["shield"], a, ARM.u)
             hold_bow(po, p)
@@ -1214,6 +1240,19 @@ def apply(po, p):
         swing = q @ Vector((0, 0, -1))
         tw = Vector((0, 0, -1)).rotation_difference(swing)
         po.G["pauldron" + s] = po.parent("pauldron" + s) @ Quaternion().slerp(tw, 0.42).to_matrix()
+        if SEX == "f":
+            chest, upper, fore_q = (po.G[n].to_quaternion() for n in ("chest", "upper_arm" + s, "forearm" + s))
+            ball = (chest @ a).rotation_difference(upper @ a) @ chest  # ไหล่ตามทิศแขน ไม่บิดรอบแขน
+            hinge = (upper @ a).rotation_difference(fore_q @ a) @ upper
+            for n, q in (
+                ("arm_a", chest.slerp(ball, 0.5)),
+                ("arm_b", ball),
+                ("arm_c", ball.slerp(upper, 0.5)),
+                ("fore_a", upper.slerp(hinge, 0.5)),
+                ("fore_b", hinge),
+                ("fore_c", hinge.slerp(fore_q, 0.5)),
+            ):
+                po.G[n + s] = q.to_matrix()
     for s, ank, rot, m in ((".L", p["fl"], p["pl"], 1), (".R", p["fr"], p["pr"], -1)):
         yaw = math.radians(rot[2])
         knee_pole = Vector((math.sin(yaw) + 0.12 * m, -math.cos(yaw), 0))
@@ -1275,6 +1314,8 @@ def pose_walk(t):
         fl=fl, fr=fr, pl=(al, 0, 4), pr=(ar, 0, -4),
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
+    if SEX == "f":  # แขนชิดตัว ศอกชี้หลัง แกว่งสลับขา
+        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3))
     return p
 
 

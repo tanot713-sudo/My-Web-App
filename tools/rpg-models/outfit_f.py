@@ -51,6 +51,14 @@ def collar(P):
     return smax(shell(d, -0.004, 0.0046 - seam), np.maximum(np.abs(h) * 0.96 - 0.0135, S.length(x, y - 0.012) - 0.0655), 0.0014)
 
 
+def halter_weights(P):
+    """ชายเสื้อใต้ขอบผ้านุ่งขยับตามสะโพกเหมือนผ้านุ่ง จึงไม่ทะลุตอนบิดเอว"""
+    k = smoothstep(1.17, 1.115, P[2])
+    out = {b: w * (1 - k) for b, w in S.near_bones(np.stack(P, axis=1), ["chest", "spine", "hips", "neck"], B.BONES).items()}
+    out["hips"] = out["hips"] + k
+    return out
+
+
 # ---------- ผ้านุ่ง ----------
 def skirt_base(P):
     """ทรงผ้านุ่งก่อนใส่รอยย่น (ระยะผิวนอก)"""
@@ -168,9 +176,10 @@ def trim_paint(P):
 
 def skirt_weights(P):
     """ชายผ้ากว้างเฉลี่ยสองขา ผ้าหน้าจึงตึงข้ามระหว่างเข่า ไม่แยกเป็นขากางเกง"""
-    k = smoothstep(-0.15, 0.15, P[0])
+    back = smoothstep(-0.02, 0.07, P[1])  # ผ้าหลังตามหน้าแข้งที่เตะขึ้น
+    k = smoothstep(-0.15, 0.15, P[0]) * (1 - back) + smoothstep(-0.09, 0.09, P[0]) * back
     hips = smoothstep(0.8, 1.02, P[2])
-    shin = 0.6 * smoothstep(0.6, 0.3, P[2])
+    shin = 0.6 * smoothstep(0.6, 0.3, P[2]) * (1 - back) + 0.97 * smoothstep(0.62, 0.42, P[2]) * back
     out = {"hips": hips}
     for s, w in ((".L", k), (".R", 1 - k)):
         out["thigh" + s], out["shin" + s] = (1 - hips) * w * (1 - shin), (1 - hips) * w * shin
@@ -276,10 +285,9 @@ def materials():
 
 def build(wear, add, f):
     """ชุด cloth = เสื้อ ผ้านุ่ง เข็มขัด · sandals แยกชุด เพราะถอดเมื่อสวมรองเท้าอื่น"""
-    upper = ["chest", "spine", "hips", "neck"]
     round_hips = ((-0.26, -0.19, 0.2), (0.26, 0.19, 1.13))
     wear("cloth")
-    add("breast_cloth", halter, (-0.2, -0.18, 1.05), (0.2, 0.16, 1.57), 0.0016 * f, "wrap", upper, ratio=0.5, smooth=1)
+    add("breast_cloth", halter, (-0.2, -0.18, 1.05), (0.2, 0.16, 1.57), 0.0016 * f, "wrap", halter_weights, ratio=0.5, smooth=1)
     add("collar", collar, (-0.1, -0.1, 1.48), (0.1, 0.11, 1.61), 0.0009 * f, "wrap", "neck", smooth=1, ratio=0.6)
     add("skirt", skirt, *round_hips, 0.0019 * f, "skirt", skirt_weights, smooth=3, ratio=0.5)
     add("skirt_trim", skirt_trim, *round_hips, 0.0009 * f, "trim", skirt_weights, paint=trim_paint, smooth=0)
