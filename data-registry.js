@@ -207,6 +207,8 @@
     { key: 'tanot:rpg:backup', kind: 'local' },
     { key: 'tanot:codespace:save', kind: 'sync', mode: 'map' }, // เกมเขียนโค้ด codespace.html: {ด่าน: {stars: บิต 1 ผ่าน/2 แร่ครบ/4 โค้ดสั้น, at}} ด่านละ doc
     { key: 'tanot:codespace:mute', kind: 'local' }, // ปิดเสียงเกม codespace.html (ต่อเครื่อง)
+    { key: 'tanot:codespace:works', kind: 'sync', mode: 'map' }, // ผลงานของฉัน codespace-make.html: {examdays: {step, code[], name, date, at}, 'examdays:data': {store, at}}
+    { key: 'tanot:codespace:workdrafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างในขั้นสร้างของใช้ {examdays: {<ขั้น>: โค้ด}} (ต่อเครื่อง)
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
