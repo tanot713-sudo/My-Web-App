@@ -110,7 +110,7 @@ function maintenance(h) {
   const { dom, settle, closeAll, val, sel } = h;
   let XLSX = null; try { XLSX = require('xlsx'); } catch (e) {}
   const T0 = new Date('2026-10-03T10:00:00+07:00').getTime();
-  const tab = (k) => async (p) => { await closeAll(p); await dom(p, `[data-tab="${k}"]`); await settle(p, 500); };
+  const tab = (k) => async (p) => { await closeAll(p); await p.evaluate((k) => { location.hash = k === 'today' ? '' : '#tab=' + k; }, k); await settle(p, 500); };
   return {
     page: 'maintenance.html',
     seed: MNT_SEED,
@@ -130,13 +130,15 @@ function maintenance(h) {
       await p.reload(); await p.waitForSelector('nav.ome-nav'); await settle(p, 700);
     },
     states: [
-      ['base', async (p) => { await settle(p, 500); }],
-      ['filter-empty', async (p) => { await p.fill('#aSearch', 'zzzz'); await settle(p, 300); }],
+      ['tab-today', async (p) => { await tab('today')(p); }],
+      ['dlg-today-new', async (p) => { await dom(p, '#tNew'); await p.evaluate(() => { document.getElementById('wnMore').open = true; }); await settle(p, 250); }],
+      ['base', async (p) => { await tab('assets')(p); }],
+      ['filter-empty', async (p) => { await p.evaluate(() => { document.getElementById('dFilter').open = true; }); await p.fill('#aSearch', 'zzzz'); await settle(p, 300); }],
       ['filter-reset', async (p) => { await p.fill('#aSearch', ''); await settle(p, 300); }],
       ['sites-plans-open', async (p) => { await p.evaluate(() => { document.getElementById('dSites').open = true; document.getElementById('dPlans').open = true; }); await settle(p, 300); }],
       ['dlg-asset-new', async (p) => { await dom(p, '#aAdd'); await settle(p, 250); }],
       ['dlg-asset-error', async (p) => { await dom(p, '#formAsset button[type=submit]'); await settle(p, 250); }],
-      ['dlg-asset-edit', async (p) => { await closeAll(p); await dom(p, '#aList [data-id="e1"] [data-act="edit"]'); await settle(p, 250); }],
+      ['dlg-asset-edit', async (p) => { await closeAll(p); await p.evaluate(() => { location.hash = '#asset=e1'; }); await p.waitForSelector('#aMore'); await dom(p, '#aMore [data-act="edit"]'); await settle(p, 250); }],
       ['dlg-asset-del-blocked', async (p) => { await p.evaluate(() => document.getElementById('eType').value = 'ESC'); await dom(p, '#eDel'); await settle(p, 400); }],
       ['dlg-site', async (p) => { await closeAll(p); await dom(p, '#sList [data-sid="s1"]'); await dom(p, '#sDel'); await settle(p, 300); }],
       ['dlg-site-new-error', async (p) => { await closeAll(p); await dom(p, '#sAdd'); await dom(p, '#formSite button[type=submit]'); await settle(p, 250); }],
@@ -150,10 +152,10 @@ function maintenance(h) {
       ['dlg-insp-ng', async (p) => { await val(p, '#inspBy', 'Somchai'); await dom(p, '[data-res="ng"][data-item="i1"]'); await val(p, '[data-num="i2"]', 40); await dom(p, '[data-res="ok"][data-item="i3"]'); await settle(p, 250); }],
       ['dlg-insp-save-wo', async (p) => { await dom(p, '#inspSave'); await settle(p, 800); }],
       ['dlg-wo-skip', async (p) => { await dom(p, '#wnSkip'); await settle(p, 500); }],
-      ['dlg-wo-new', async (p) => { await closeAll(p); await dom(p, '[data-act="wo-new"]'); await settle(p, 250); }],
+      ['dlg-wo-new', async (p) => { await closeAll(p); await dom(p, '#tNew'); await settle(p, 250); }],
       ['dlg-wo-new-error', async (p) => { await dom(p, '#formWoNew button[type=submit]'); await settle(p, 250); }],
       ['asset-missing', async (p) => { await closeAll(p); await p.evaluate(() => { location.hash = '#asset=zzz'; }); await settle(p, 400); }],
-      ['tab-calendar', async (p) => { await p.evaluate(() => { location.hash = ''; }); await tab('calendar')(p); }],
+      ['tab-calendar', async (p) => { await tab('calendar')(p); }],
       ['calendar-comp', async (p) => { await p.evaluate(() => { document.getElementById('cComp').open = true; }); await settle(p, 300); }],
       ['dlg-batch', async (p) => { await sel(p, '#cSite', 's1'); await sel(p, '#cFreq', 'M3'); await dom(p, '#cBatch'); await settle(p, 700); }],
       ['dlg-batch-next', async (p) => { await dom(p, '#inspNext'); await settle(p, 500); }],
@@ -161,9 +163,10 @@ function maintenance(h) {
       ['wo-filter-all', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); }],
       ['wo-filter-empty', async (p) => { await sel(p, '#wfStatus', 'cancel'); await settle(p, 300); }],
       ['dlg-wo', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); await dom(p, '#wList [data-wid="w1"]'); await settle(p, 600); }],
-      ['dlg-wo-edit', async (p) => { await dom(p, '#woPartAdd'); await sel(p, '#woStatus', 'done'); await val(p, '#woLabor', 300); await settle(p, 250); }],
+      ['dlg-wo-close', async (p) => { await dom(p, '[data-step="close"]'); await settle(p, 250); await dom(p, '#woClose'); await settle(p, 500); }],
+      ['dlg-wo-edit', async (p) => { await p.evaluate(() => { document.querySelector('[data-panel="woMore"]').click(); }); await dom(p, '#woPartAdd'); await val(p, '#woLabor', 300); await sel(p, '#woStatus', 'done'); await dom(p, '[data-panel="woMore"]'); await settle(p, 250); }],
       ['dlg-wo-nochange', async (p) => { await closeAll(p); await dom(p, '#wList [data-wid="w2"]'); await settle(p, 500); await dom(p, '#formWo button[type=submit]'); await settle(p, 250); }],
-      ['tab-io', async (p) => { await tab('io')(p); }],
+      ['tab-io', async (p) => { await tab('io')(p); await p.evaluate(() => { document.querySelectorAll('#tab-io details').forEach((d) => { d.open = true; }); }); await settle(p, 250); }],
       ['io-bad-file', async (p) => { await p.setInputFiles('#ioFile', { name: 'bad.xlsx', mimeType: 'application/octet-stream', buffer: estCostXlsx(XLSX, 'bad') }); await settle(p, 900); }],
       ['io-preview', async (p) => { await p.setInputFiles('#ioFile', { name: 'input.xlsx', mimeType: 'application/octet-stream', buffer: estCostXlsx(XLSX) }); await p.waitForSelector('[data-pv="counts"]', { timeout: 10000 }).catch(() => {}); await settle(p, 500); }],
       ['io-overwrite', async (p) => { await dom(p, '[data-ow]'); await settle(p, 300); }],
