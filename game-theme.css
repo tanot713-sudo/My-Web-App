@@ -123,6 +123,40 @@ html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:
 .game.space :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:16px}
 .game.space .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
 .game.space .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+/* ── หน้ากีฬา (sports.html): น้ำเงินสนามกลางคืน + เหลืองใบกรรมการ · --pl-* = ของที่ทับบนภาพสนาม มืดเสมอทั้งสองโหมด ── */
+html:has(> body.game.sport){background:#0b1424}
+body.game.sport{
+  --game-night:#0b1424; --game-plate:#14213b; --game-plate-2:#1f3054; --game-line:#30456f; --game-ctrl:#8499c4;
+  --game-ink:#f4f6fb; --game-dim:#b9c5dd; --game-faint:#8d9cbd;
+  --game-gold:#ffd21f; --game-gold-hi:#ffe275; --game-gold-lo:#ffd21f; --game-on-gold:#171300; --game-gold-top:#fff0b0;
+  --game-jade:#4be08d; --game-jade-soft:#143a2b; --game-shade:rgba(6,12,24,.74); --game-clear:rgba(11,20,36,0);
+  --pl-bg:#0b1424; --pl-ink:#ffffff; --pl-dim:#c9d3e8; --pl-shade:rgba(6,12,24,.76); --pl-btn:rgba(20,33,59,.88); --pl-line:rgba(255,255,255,.34); --pl-red:#d5202f; --pl-blue:#1c55c4; --pl-ok:#4be08d; --pl-ok-ink:#04240f; --pl-hot:#ffd21f; --pl-err:#ff5a5a;
+}
+html[data-theme="light"]:has(> body.game.sport){background:#eef2f8;color-scheme:light}
+[data-theme="light"] body.game.sport{
+  --game-night:#eef2f8; --game-plate:#ffffff; --game-plate-2:#dde5f2; --game-line:#c3cfe3; --game-ctrl:#6b7da2;
+  --game-ink:#0e1a30; --game-dim:#43516d; --game-faint:#5c6a86; --game-gold-lo:#7a5c00;
+  --game-jade:#0a7440; --game-jade-soft:#d6f2e2; --game-err:#b3261e; --game-warn:#855000;
+  --game-shade:rgba(238,242,248,.76); --game-clear:rgba(238,242,248,0);
+  --ome-accent:#17458f; --ome-accent-strong:#0f3372; --ome-on-accent:#ffffff; --ome-brand:#17458f; --ome-brand-dk:#0f3372;
+  --ome-scrim:rgba(14,26,48,.5); color-scheme:light;
+}
+.game.sport :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:8px}
+.game.sport .btn.primary{background:var(--game-gold);color:var(--game-on-gold)}
+.game.sport .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+.game.sport :is(.btn,.chip,.input):focus-visible{outline-offset:2px}
+
+/* ปุ่มบนจอคลิป/จอเกม (หน้าห้ามแตะ .btn เอง จึงอยู่ที่นี่) */
+.sport .sp-ctl .btn{min-width:44px}
+.sport .sp-game .btn:not(.primary),.sport .sp-mid .btn:not(.primary){background:var(--pl-btn);color:var(--pl-ink);border-color:var(--pl-line)}
+@media (hover:hover){.sport .sp-game .btn:not(.primary,[aria-pressed="true"]):hover,.sport .sp-mid .btn:not(.primary):hover{background:var(--pl-blue)}}
+.sport .sp-game .sp-lv .btn[aria-pressed="true"]{background:var(--pl-ink);color:var(--pl-bg)}
+.sport .sp-game .btn{justify-content:center}
+.sport .pl-btns .btn{direction:ltr;pointer-events:auto;min-width:76px;min-height:70px;padding:0 10px;font-size:17px;font-weight:700;touch-action:none}
+.sport .pl-btns:has(> :only-child) .btn{min-width:112px;min-height:92px;font-size:20px}
+@media (max-width:640px){.sport .pl-btns .btn{min-width:66px;min-height:62px;font-size:15px;padding:0 6px}}
+@media (max-height:480px){.sport .pl-btns .btn{min-height:54px}}
+
 /* พื้นดาวของหน้าบทเรียน (coding.html) */
 body.space.sky{background:
   radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 34% 62%,var(--sp-star) 98%,var(--game-clear)),

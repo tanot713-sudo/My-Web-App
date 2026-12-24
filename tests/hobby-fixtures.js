@@ -98,15 +98,19 @@ function sports(h) {
     { id: 'sports:w2', at: NOW - DAY, date: '2026-10-02', kind: 'Football', minutes: 60, kcal: 540, source: 'sports', ref: 'w2' },
     { id: 'sports:w3', at: NOW - 2 * DAY, date: '2026-10-01', kind: 'Pickleball', minutes: 45, source: 'sports', ref: 'w3' }
   ];
-  const states = lessonStates(h, [0, 1, 2, 4], () => [0, 1, 2, 3]);
+  const at = (hash, wait) => async (p) => { await p.evaluate((x) => { location.hash = x; }, hash); await p.waitForSelector(wait, { timeout: 30000 }); await h.settle(p, 400); };
+  const states = ['football', 'judo/4', 'tennis/2'].map((x) => [x, at(x, '#screen.ready')]);
+  states.push(['text', async (p) => { await p.evaluate(() => { document.getElementById('fullText').open = true; }); await h.settle(p, 200); }]);
+  states.push(['game', async (p) => { await h.dom(p, '#playBtn'); await h.settle(p, 300); await h.dom(p, '#gGo'); await p.waitForSelector('.pl-score', { timeout: 30000 }); await p.waitForFunction(() => document.getElementById('gPanel').hidden); await h.dom(p, '#gPause'); await h.settle(p, 200); }]);
+  states.push(['hub', at('', '#hub .sp-card')]);
   states.push(['log-edit', async (p) => { await p.evaluate(() => document.querySelector('#logList .list-row').click()); await h.settle(p, 300); }]);
   states.push(['log-error', async (p) => { await p.fill('#logMin', ''); await h.dom(p, '#logSave'); await h.settle(p, 250); }]);
   states.push(['log-other', async (p) => { await p.selectOption('#logKind', 'other').catch(() => {}); await h.settle(p, 250); }]);
   states.push(['log-cancel', async (p) => { await h.dom(p, '#logCancel'); await h.settle(p, 250); }]);
   return {
-    page: 'sports.html', overlay: '#trackMenuPanel.open',
+    page: 'sports.html', overlay: '#game:not([hidden])',
     seed: { 'tanot:health:workouts': log, 'tanot:health:vitals': [{ id: 'v1', at: NOW - DAY, date: '2026-10-02', kind: 'weight', value: 70 }] },
-    wait: lessonWait('sports'), states
+    wait: async (p) => { await p.waitForSelector('#hub .sp-card'); }, states
   };
 }
 

@@ -1,0 +1,21 @@
+// sport-bots.js — บอทเล่นเกมกีฬาแบบเร่งเวลาในเบราว์เซอร์ (ใช้โดย sports.spec.js) · เล่นผ่านเมธอดอินพุตเดียวกับที่ปุ่ม/การปัดเรียก
+module.exports = async function play([sport, level, limit]) {
+  const M = await import('/sport-3d.js'), K = await import('/sport-play.js'), log = [];
+  const stage = window.__st || (window.__st = new M.Stage(document.getElementById('c'))); let ended = null;
+  const G = await K.createGame(stage, document.getElementById('r'), sport, { lang: 'en', level, sound() {}, end(r) { ended = r; } }), R = Math.random, call = G.call.bind(G);
+  G.call = (th, en, k, d) => { log.push(en); call(th, en, k, d); };
+  const bots = {
+    football() { if (G.ph === 'aim' && G.pow == null) { G.aim = { x: (R() < .5 ? -1 : 1) * 2.6, y: 1 }; G.pow = 0; } else if (G.ph === 'aim' && G.val() > .6 && G.val() < .7) G.release(); if (!G.me && G.ph === 'fly' && !G.dive && G.t - G.fl.t0 > .28) G.jump(G.shot.x, G.shot.y); },
+    basketball() {
+      if (G.ph === 'live' && G.off === G.me) { const z = G.me.z; G.stick.x = Math.sin(G.t * 2.2) * .9; G.stick.y = z > -7 ? -.6 : .3; if (!G.sh && (G.gap() > 1.35 || G.clock < 8) && z < -6) G.press('shoot', true); else if (G.sh && G.t - G.sh.t0 > .6) G.press('shoot', false); } else if (G.ph === 'live') { const a = G.ai, c = (v) => Math.max(-1, Math.min(1, v * 2)); G.stick.x = c(a.x * .8 - G.me.x); G.stick.y = c(a.z - 1.1 - G.me.z); if (G.sh && G.t - G.sh.t0 > .5) G.press('block', true); }
+      else if (G.ph === 'loose') { G.stick.x = G.ball.position.x - G.me.x; G.stick.y = G.ball.position.z - G.me.z; } else if (G.ph === 'ft' && G.off === G.me) { if (G.fp == null) G.press('shoot', true); else if (G.t - G.fp > .6) G.press('shoot', false); }
+    },
+    volleyball() { if (G.ph === 'serve' && G.r.server === 0 && !G.sv.goal) { if (!G.tossT) G.tap(); else if (G.t - G.tossT > .7) { G.ts = G.t; G.swipe(R() * .4 - .2, -.3); } } const f = G.f; if (G.ph === 'play' && f && f.to === 0 && !f.sw && !f.used && f.cp && G.t > f.ct - .03 && !(f.out && G.n === 0)) { G.ts = G.t; G.swipe(R() * .5 - .25, -.32); } },
+    rally() { if (G.ph === 'serve' && G.srv === G.me && !G.me.goal) { if (sport === 'tennis') { if (!G.tossT) G.tap(); else if (G.t - G.tossT > .71) { G.ts = G.t; G.swipe(0, -.28); } } else { G.ts = G.t; G.swipe(0, -.33); } } const s = G.sh; if (G.ph === 'play' && s && s.by === G.ai && s.c && !s.sw && !s.out && G.t > s.c.t - .04) { G.ts = G.t; G.swipe((R() - .5) * .45, R() < .15 ? .3 : -.33); } },
+    strike() { if (G.ph === 'count' && G.cn === G.me && R() < .12) G.press('x', true); if (G.ph === 'fight') { G.press('guard', !!G.tl); G.press('fw', G.gap() > 1.05); if (!G.tl && R() < .03) G.press(G.mv[Math.floor(R() * G.mv.length)][0], true); } },
+    grapple() { const e = G.ev; if (e && G.t - e.t0 > e.win * (e.dir === 'tap' ? .78 : .4)) G.answer(R() < .9 ? e.dir : 'x'); if (sport === 'bjj' && G.pos === 'mount' && R() < .004) G.press('sub', true); }
+  };
+  const bot = bots[sport] || ({ boxing: 1, 'muay-thai': 1, taekwondo: 1 }[sport] ? bots.strike : { judo: 1, bjj: 1 }[sport] ? bots.grapple : bots.rally);
+  for (let i = 0; i < limit * 60 && !ended; i++) { G.frame(1 / 60); if (!G.done) bot(); if (![G.stage.pos.x, G.stage.pos.y, G.stage.pos.z].every(Number.isFinite) || G.men.some((m) => !Number.isFinite(m.x + m.z + m.yaw + m.air))) throw new Error('NaN at ' + G.t); }
+  stage.draw(); const out = { ended, t: Math.round(G.t), log, score: document.querySelector('.pl-score').innerText }; G.dispose(); return out;
+};

@@ -28,3 +28,5 @@ blender -b -P tools/rpg-models/render_covers.py -- --meshes heroes.json --out as
 ฉาก/วัตถุทุกชิ้นสร้างจากโค้ดในสคริปต์ ตัวละครเป็นโมเดลเดียวกับในเกม (`models3d.js`) — ห้ามใช้ภาพจากเกม/เว็บอื่น · โลโก้ `assets/rpg/title/logo.svg` เป็นเส้นล้วน ไม่ใช้ฟอนต์
 
 เทสต์: `tests/games.spec.js` + ส่วนหน้าเริ่มใน `tests/rpg.spec.js`
+
+`game-theme.css` ใช้กับ `sports.html` ด้วย (`body.game.sport`) — กฎของหน้านั้นอยู่ที่ `docs/rules/sports.md`
