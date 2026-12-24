@@ -72,6 +72,7 @@ skill ที่ทุก session ใช้เสมอ (ไม่เขียน
 | 49i | **ภาษา — แยกข้อสอบออกจากไฟล์หลัก** | ทำหลัง 49c | Sonnet 5.6 | high | `performance` | `docs/languages-plan-2.md` 49i · `docs/rules/react-pages.md` |
 | 49j | **ภาษา — ธีมหน้าเรียนภาษา** (ตัวอย่าง 5 แบบ: สมุดคัด, สายรถไฟ, ฉากภาพ, การ์ตูนช่อง, สมุดแสตมป์) | รอเจ้าของ: เลือกแบบครบแล้ว 2026-12-24 (สายรถไฟ รุ่นโฟกัส สีตามภาษา) — เริ่มหลัง 49a ผ่านการตรวจ | Opus 5.6 | high | `tanot-design` | `docs/languages-plan-2.md` ข้อ 8 · `docs/rules/shell-theme.md` |
 | 49k | **ภาษา — ช่องเขียนตัวอักษรไม่ติดเมื่อใช้นิ้ว/ปากกา iPad** 🔍 | เสร็จ 2026-12-24 (branch `claude/loving-euler-reyfnu`) รอตรวจ · รอเจ้าของลองบน iPad และมือถือจริง | Opus 5.6 | high | `systematic-debugging` | `docs/rules/languages.md` ช่องเขียน |
+| 49l | **ภาษา — รูปถ่ายจริงในข้อสอบ TOEIC Part 1** | รอเจ้าของเลือกแหล่งรูป · ต้องอ่านสัญญาอนุญาตตัวจริงก่อน | Sonnet 5.6 | high | `tanot-design` | `docs/languages-plan-2.md` §8 รูปถ่ายจริง |
 
 ## งานที่เสร็จแล้ว (merge เข้า main แล้วทุกแถว)
 | # | งาน | PR | เหลือ |
