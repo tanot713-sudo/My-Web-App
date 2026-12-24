@@ -3,6 +3,7 @@
      แตะ            = คลิก (ส่งต่อตอนยกนิ้ว ในตัวรับ touchend จริง — iOS เปิดแป้นพิมพ์ได้เฉพาะตอนนั้น)
      ปัดหนึ่งนิ้ว     = ล้อเมาส์ (มีแรงเฉื่อย) · ล็อกแนวตั้ง/แนวนอนตามทิศแรก
      ถ่าง/หุบสองนิ้ว = ซูม (ctrl + ล้อ) + เลื่อนตามจุดกึ่งกลาง
+     ลากหนึ่งนิ้วในจุดที่แอปบอกผ่าน window.craftFingerDrags = ลากเมาส์ (วาด เซ็น ย้ายของที่เลือก)
      กดค้าง        = เลือกคำใต้นิ้ว (ดับเบิลคลิก) · ลากต่อ = shift+ลาก ขยายการเลือก
    ปากกา (Apple Pencil) = ลากเมาส์ทันทีไม่ต้องกดค้าง · เมาส์จริงผ่านตรงเหมือนเดิม
    แอปฟังทั้ง touch และ pointer ของนิ้วเดียวกัน (ได้คลิกซ้อน → เมนูเปิดแล้วปิดเอง) จึงไม่ปล่อยของนิ้วจริงถึงแอปเลย ส่งแบบเมาส์ชุดเดียว */
@@ -109,6 +110,14 @@
       });
     }
 
+    /* แอปบอกจุดที่นิ้วต้อง "ลาก" ไม่ใช่เลื่อน (เครื่องมือวาด กล่องลายเซ็น ของที่เลือกไว้) — ตอนนี้มีแค่ Pagino ที่บอก แอปอื่นไม่มีฟังก์ชันนี้ */
+    function draws(p) {
+      var ask = window.craftFingerDrags, r;
+      if (typeof ask !== 'function') return false;
+      r = canvas.getBoundingClientRect();
+      return !!ask(p.x - r.left, p.y - r.top);
+    }
+
     function onStart(e) {
       var t = e.changedTouches[0];
       if (mode === 'drag' || mode === 'word') return;
@@ -158,6 +167,7 @@
         var dx = p.x - first.x, dy = p.y - first.y;
         if (Math.hypot(dx, dy) < SLOP) return;
         clearTimeout(timer);
+        if (draws(first)) { mode = 'drag'; press(first); last = p; hover(p); return; }
         mode = 'pan';
         axis = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : '';
         hover(first);
