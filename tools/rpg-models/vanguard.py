@@ -849,7 +849,7 @@ def build(coarse, only):
     wear("body")
     add("skin", B.skin_open, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), B.mf(0.0024, 0.0016) * f, B.mf("skin", "torso_skin"), ["shin.L", "foot.L"], mirror=True, ratio=0.4, paint=B.mf(None, B.leg_paint))
-    add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
+    add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", B.mf("hand.L", B.hand_weights), mirror=True, ratio=0.4)
     add("face", B.face, *high((-0.14, -0.16, B.mf(1.54, 1.53)), (0.14, 0.15, 1.83)), 0.0008 * f, "face", B.mf("head", B.face_weights), paint=B.face_paint, smooth=1, ratio=0.5, exact=B.face_skin)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
@@ -935,6 +935,8 @@ def build(coarse, only):
     add("short_grip", short_grip, (sx[0], -0.09, c.z - 0.05), (sx[1], 0.12, c.z + 0.05), 0.0014 * f, "cord", "hand.R", smooth=1)
     items.build(wear, add, f)
     if B.SEX == "f":  # ชุดลงรักทองยังปั้นตามสัดส่วนชาย
+        wear("hair_under")
+        strands("plaits", H.plaits)
         return run(jobs)
 
     wear("royal")
@@ -990,7 +992,7 @@ STARTER = ("body", "hair", "cloth", "body_ev", "belt_leather", "gloves_ev", "boo
 
 def run(jobs):
     with ThreadPoolExecutor(6) as pool:  # numpy ปล่อย GIL ระหว่างคำนวณ
-        return list(pool.map(lambda j: (j[0], (S.Strands if j[1] in ("strands", "face_hair") else Part)(j[1], *j[2], **j[3])), jobs))
+        return list(pool.map(lambda j: (j[0], (S.Strands if j[1] in ("strands", "face_hair", "plaits") else Part)(j[1], *j[2], **j[3])), jobs))
 
 
 def main():

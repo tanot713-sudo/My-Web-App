@@ -58,7 +58,7 @@ def shape(sex):
     """ตั้งโครงกระดูกตามเพศ: หญิงบ่าแคบกว่า เข่าชิดกว่า"""
     global SEX, HEAD, SHOULDER, HIP, KNEE, ANKLE, ARM, THIGH, SHIN, THIGH_LEN, SHIN_LEN, BONES
     SEX = sex
-    GUARD["hl"] = mf((0.27, -0.33, 1.13), (0.34, -0.14, 1.0))  # หญิงลดมือซ้ายลงข้างตัว คันธนูไม่บังหน้า
+    GUARD["hl"] = mf((0.27, -0.33, 1.13), (0.37, -0.14, 1.0))  # หญิงลดมือซ้ายลงข้างตัว คันธนูไม่บังหน้า
     HEAD = Vector((0, -0.012, mf(1.692, 1.686)))
     SHOULDER = Vector((mf(0.208, 0.144), 0.012, mf(1.444, 1.46)))
     HIP, KNEE, ANKLE = Vector((0.098, 0.005, 0.95)), Vector((mf(0.122, 0.112), -0.012, 0.515)), Vector((mf(0.132, 0.12), 0.022, 0.095))
@@ -1124,6 +1124,12 @@ def hand(P):
 
 
 # ---------- น้ำหนักกระดูก ----------
+def hand_weights(P):
+    """โคนมือหญิงงอตามแขนท่อนล่าง รอยต่อข้อมือจึงเรียบ"""
+    k = smoothstep(WRIST_AT - 0.022, WRIST_AT + 0.024, ARM.local(P)[2])
+    return {"forearm.L": 1 - k, "hand.L": k}
+
+
 def blend(top, bottom, z_top, z_bottom):
     """น้ำหนักไล่ตามความสูงระหว่างกระดูกสองชิ้น"""
 
@@ -1250,6 +1256,10 @@ def apply(po, p):
         po.aim("upper_arm" + s, up, mf(Vector(pole), -lo), a, BACK)  # หญิง: หลังศอกอยู่ในระนาบที่แขนงอจริง
         if s == ".L":
             po.aim("forearm.L", lo, p["shield"], a, ARM.u)
+            if carried(p):  # แขนท่อนล่างบิดตามมือที่กำคัน ข้อมือไม่มีรอยหัก
+                now = po.G["forearm.L"].to_quaternion()
+                po.aim("forearm.L", lo, p["carry"], a, FWD)
+                po.G["forearm.L"] = now.slerp(po.G["forearm.L"].to_quaternion(), carried(p)).to_matrix()
             hold_bow(po, p)
         else:
             blade_dir = Vector(p["blade"]).normalized()
@@ -1264,6 +1274,7 @@ def apply(po, p):
         if SEX == "f":
             chest, upper, fore_q = (po.G[n].to_quaternion() for n in ("chest", "upper_arm" + s, "forearm" + s))
             ball = (chest @ a).rotation_difference(upper @ a) @ chest  # ไหล่ตามทิศแขน ไม่บิดรอบแขน
+            po.G["pauldron" + s] = chest.slerp(ball, 0.62).to_matrix()  # แผ่นไหล่อยู่บนบ่าเสมอ ไม่พลิกไปข้างหลังตอนยกแขน
             hinge = (upper @ a).rotation_difference(fore_q @ a) @ upper
             for n, q in (
                 ("arm_a", chest.slerp(ball, 0.5)),
@@ -1336,7 +1347,7 @@ def pose_walk(t):
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
     if SEX == "f":  # แขนชิดตัว ศอกชี้หลัง แกว่งสลับขา
-        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.12, -0.86, 0.46))
+        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.36, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.12, -0.86, 0.46))
     return p
 
 
@@ -1360,7 +1371,11 @@ def keyed(t, keys):
 
 
 def pose_atk(t):
-    return keyed(t, [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)])
+    keys = [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)]
+    if SEX == "f":  # ชักมือกลับหน้าตัว ด้ามกริชไม่กวาดผ่านชายเสื้อคลุม
+        back = mix(FOLLOW, GUARD, 0.5)
+        keys.insert(5, (7, tweak(back, hr=(0, -0.09, 0.05))))
+    return keyed(t, keys)
 
 
 # ยิงธนู: 1 = มือถึงสาย, 3–4 = น้าวสุด, 5 = ปล่อย

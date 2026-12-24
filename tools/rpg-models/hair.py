@@ -313,6 +313,21 @@ def braid(rnd, per, side, m=16):
     return q
 
 
+def braid_tip(rnd, s):
+    """ปลายเปียใต้ที่รัด แตกเป็นเส้น"""
+    return [
+        (bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.0785, -0.017, -0.098), (s * 0.0772, -0.0175, -0.115)], 700, 0.0082, tip=0.2, belly=0.62), 0.0002),
+        (bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.079, -0.017, -0.1), (s * 0.0762, -0.018, -0.1175)], 24, 0.0078, tip=0.5, belly=0.45), 0.00014),
+    ]
+
+
+def plaits():
+    """เปียสองข้างที่โผล่ใต้หมวก"""
+    rnd = np.random.default_rng(7)
+    out = [g for s in (1, -1) for g in ((braid(rnd, 380, s), 0.00016), *braid_tip(rnd, s))]
+    return [(q, r, tone(q)) for q, r in out]
+
+
 def on_side(fn, y, z):
     """x ของผิว fn (แกนโลก) ที่ตำแหน่ง y, z มองจากด้านข้าง"""
     lo, hi, h = np.full_like(y, 0.03), np.full_like(y, 0.12), B.HEAD
@@ -473,8 +488,7 @@ def strands():
             p = np.array(nape_at(a, z, 0.002))
             curl = [tuple(p + np.array((0, 0, 0.012))), tuple(p), tuple(p + np.array((0, 0.62 * long, -0.3 * long))), tuple(p + np.array((0.004 * s, rnd.uniform(0.7, 1.05) * long, -1.05 * long)))]
             out.append((bundle(rnd, curl, 3, 0.0016, m=20, tip=0.8), 0.00013))
-        out.append((bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.0785, -0.017, -0.098), (s * 0.0772, -0.0175, -0.115)], 700, 0.0082, tip=0.2, belly=0.62), 0.0002))
-        out.append((bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.079, -0.017, -0.1), (s * 0.0762, -0.018, -0.1175)], 24, 0.0078, tip=0.5, belly=0.45), 0.00014))  # ปลายเปียแตกเป็นเส้น
+        out += braid_tip(rnd, s)
     dim = {id(q): 0.6 * tone(q) * one_by_one(own, len(q)) for q in sweep} | {id(q): 0.3 * tone(q) for q in edge}  # ไรผมท้ายทอยมืด ไม่รับแสงสะท้อนจากคอเป็นสีน้ำตาล
     return [(q, r, shine if q is cap else gloss if q is knot else dim.get(id(q), tone(q))) for q, r in out]
 

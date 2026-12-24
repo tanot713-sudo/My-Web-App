@@ -331,6 +331,11 @@ def quiver_arrows(parts):
 
 def quiver_strap(P):
     """สายสะพายพาดไหล่ขวาลงสะโพกซ้าย"""
+    if B.SEX == "f":  # เอวแคบกว่า: สายลาดน้อยลง อ้อมสีข้างไปหาก้นกระบอก และหนาขึ้นตรงบัวกลางอกให้พาดทับได้
+        low = 0.06 * smoothstep(-0.02, 0.1, P[1])
+        r = (-P[0] - 0.1) * 0.789 - (P[2] - 1.5 + low) * 0.615
+        lotus = 0.012 * smoothstep(0.075, 0.045, S.length(P[0], P[2] - 1.325)) * (P[1] < 0)
+        return smax(shell(vest_base(P), 0.0125, 0.0305 + lotus), np.maximum(np.abs(r) - 0.0145, np.maximum(1.148 - P[2], P[2] - 1.53)), 0.004)
     r = (-P[0] - 0.118) * 0.862 - (P[2] - 1.5) * 0.507
     return smax(shell(vest_base(P), 0.0125, 0.0275), np.maximum(np.abs(r) - 0.0145, np.maximum(1.085 - P[2], P[2] - 1.53)), 0.004)
 
@@ -478,7 +483,7 @@ def shoulder_mask(P):
 
 def padded_region(P):
     w = B.ARM.local((np.abs(P[0]), P[1], P[2]))[2]
-    neck = 0.062 - S.length(P[0], P[1] - 0.012, (P[2] - 1.56) * 0.9)
+    neck = 0.062 - S.length(P[0], P[1] - 0.012, (P[2] - B.mf(1.56, 1.582)) * 0.9)  # หญิงคอตั้งสูงกว่า แทนปกเสื้อที่ถูกซ่อน
     arm_on = smoothstep(B.SHOULDER.x - 0.03, B.SHOULDER.x + 0.03, np.abs(P[0]))
     return np.maximum(np.maximum(neck, 1.16 - P[2] - 0.6 * arm_on), (w - 0.215) * arm_on - 0.05 * (1 - arm_on))
 
@@ -872,6 +877,9 @@ def robe_mask(P):
     on = np.abs(P[0]) > B.SHOULDER.x + 0.05
     around = np.arctan2(v, u) * 0.075
     motif = np.where(np.abs(P[0]) > B.SHOULDER.x - 0.01, sprigs(around, w + 0.05, 12) * (k > 0.18), sprigs(P[0], P[2] + 0.02, 11))
+    if B.SEX == "f":  # ใต้วงแขนผ้ายืดตอนยกแขน ไม่มีดอก
+        ax = np.abs(P[0])
+        motif = motif * ~np.where(ax > B.SHOULDER.x - 0.01, (u < 0.01) & (w < 0.24), (ax > 0.088) & (P[2] > 1.2) & (P[2] < 1.44))
     cones = hem_cones(np.arctan2(v, u) / (2 * math.pi), (k - 0.034) * 3, 12, 0.13)
     return np.maximum(np.maximum(cones, smoothstep(0.003, 0.0018, np.abs(k - 0.03))) * on, motif)
 
@@ -965,11 +973,26 @@ def tail_weights(P):
 
 # ---------- ส่วนที่มองไม่เห็นใต้ของสวม ----------
 # ชุด → {ชิ้นใน: (ฟังก์ชันระยะ, ระยะเผื่อจากขอบชุด)} · จุดที่ลึกกว่าระยะเผื่อเข้ากลุ่ม "under:<ชุด>" แล้ว render_sprites.py ซ่อนเมื่อสวมชุดนั้น
+def all_f(P):
+    """ซ่อนทั้งชิ้นเฉพาะหญิง"""
+    return P[2] * 0 + B.mf(1, -1)
+
+
+def under_glove(P):
+    """มือใต้ถุงมือหนังเปิดนิ้ว (หญิง)"""
+    return B.ARM.local((np.abs(P[0]), P[1], P[2]))[2] - B.WRIST_AT - B.mf(-9, 0.094)
+
+
+BELT = {"plait_belt": (all_f, 0.0), "plait_buckle": (all_f, 0.0)}  # เข็มขัดถักของชุดผ้า ไม่ใส่ซ้อนใต้เกราะหรือเข็มขัดอื่น
 UNDER = {
     "cloth": {"skin": (lambda P: outfit_f.under_halter(P) if B.SEX == "f" else P[2] * 0 + 1, 0.0), "leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
-    "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0)},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
-    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006)},
-    "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0)},
+    "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0), "collar": (all_f, 0.0), **BELT},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
+    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006), **BELT},
+    "body_ev": BELT,
+    "belt_leather": BELT,
+    "belt_chain": BELT,
+    "gloves_ev": {"hand.L": (under_glove, 0.012), "hand.R": (under_glove, 0.012)},
+    "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0)},
 }
 
 
@@ -1080,7 +1103,8 @@ def build(wear, add, f):
     add("iron_sole", iron_sole, *foot_box, 0.0026 * f, "strap", "foot.L", mirror=True, ratio=0.4)
     add("iron_greave", iron_greave, *shin_box, 0.0021 * f, "plate", "shin.L", mask=iron_greave_mask, mirror=True, ratio=0.4)
     add("iron_greave_trim", iron_greave_trim, *shin_box, 0.0023 * f, "brass", "shin.L", mirror=True, ratio=0.4)
-    add("iron_knee", iron_knee, (0.02, -0.16, 0.42), (0.23, 0.05, 0.64), 0.0021 * f, "brass", "shin.L", mirror=True, ratio=0.4)
+    if B.SEX == "m":  # หญิงนุ่งผ้ายาวคลุมเข่า
+        add("iron_knee", iron_knee, (0.02, -0.16, 0.42), (0.23, 0.05, 0.64), 0.0021 * f, "brass", "shin.L", mirror=True, ratio=0.4)
 
     wear("belt_chain")
     add("chain_belt", chain_belt, (-0.3, -0.26, 0.92), (0.3, 0.26, 1.09), 0.0015 * f, "iron", "hips", smooth=1, ratio=0.4)
