@@ -36,7 +36,7 @@
   function homeOf(lv) { var k = kindOf(lv); return '#' + k; }
   var T = root.OME_I18N.scope('codespace', {
     th: Object.assign({}, W.TEXT.th, P.TEXT.th, D.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, V.TEXT.th, H.TEXT.th, K.TEXT.th, O.TEXT.th, A.TEXT.th, L.TEXT.th, I.TEXT.th, Z.TEXT.th, {
-      name: 'Homeward', close: 'ปิด', langs: 'เลือกภาษา', tracks: 'สายอาชีพ', trall: 'ทั้งหมด', trfront: 'หน้าบ้าน', trback: 'หลังบ้าน', trops: 'DevOps', trdata: 'ข้อมูล', trai: 'AI', trqa: 'QA', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
+      name: 'Homeward', close: 'ปิด', langs: 'เลือกภาษา', tracks: 'สายอาชีพ', trall: 'ทั้งหมด', trfront: 'หน้าบ้าน', trback: 'หลังบ้าน', trops: 'DevOps', trdata: 'ข้อมูล', trai: 'AI', trqa: 'QA', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', toset: 'ต่อไป: {n}', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
       gGoal: 'ถึงแท่นพลังงาน', gBoss: 'เครื่องปั่นไฟติด', gOre: 'เก็บแร่ครบ {n}', gShort: 'ไม่เกิน {n} คำสั่ง', gUsed: 'ใช้ {n} คำสั่ง (เป้า {par})', win: 'ผ่านด่าน', winBoss: 'ฐานมีไฟแล้ว', winBoss2: 'เรดาร์ทำงานแล้ว', gBoss2: 'เปิดเรดาร์', winBoss3: 'เหมืองเปิดแล้ว', gBoss3: 'เปิดเหมือง', winBoss5: 'Bolt ได้กลับบ้านแล้ว', gBoss5: 'ปล่อยจรวด', winBoss4: 'โรงงานเดินเครื่องแล้ว', gBoss4: 'เปิดโรงงาน', gBox: 'ส่งกล่องครบและถึงแท่น', mapN: 'แผนที่ {n} จาก {all}', soundOn: 'เปิดเสียง', soundOff: 'ปิดเสียง',
@@ -121,7 +121,7 @@
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
     en: Object.assign({}, W.TEXT.en, P.TEXT.en, D.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, V.TEXT.en, H.TEXT.en, K.TEXT.en, O.TEXT.en, A.TEXT.en, L.TEXT.en, I.TEXT.en, Z.TEXT.en, {
-      name: 'Homeward', close: 'Close', langs: 'Choose a language', tracks: 'Career track', trall: 'All', trfront: 'Frontend', trback: 'Backend', trops: 'DevOps', trdata: 'Data', trai: 'AI', trqa: 'QA', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
+      name: 'Homeward', close: 'Close', langs: 'Choose a language', tracks: 'Career track', trall: 'All', trfront: 'Frontend', trback: 'Backend', trops: 'DevOps', trdata: 'Data', trai: 'AI', trqa: 'QA', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', toset: 'Next: {n}', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
       gGoal: 'Reach the power pad', gBoss: 'Start the generator', gOre: 'Get every crystal ({n})', gShort: '{n} commands or fewer', gUsed: '{n} commands (target {par})', win: 'Level complete', winBoss: 'The base has power', winBoss2: 'The radar is online', gBoss2: 'Turn on the radar', winBoss3: 'The mine is open', gBoss3: 'Open the mine', winBoss5: 'Bolt is going home', gBoss5: 'Launch the rocket', winBoss4: 'The factory is running', gBoss4: 'Start the factory', gBox: 'Deliver every box and reach the pad', mapN: 'Map {n} of {all}', soundOn: 'Turn sound on', soundOff: 'Turn sound off',
@@ -320,6 +320,10 @@
       show(track()); d.append(h, bar, ul); d.addEventListener('close', function () { d.remove(); }); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); document.body.append(d); d.showModal(); (ul.querySelector('[aria-current]') || x).focus();
     }); return b;
   }
+  function after(save, tab) { // เล่นจบชุดแล้ว = ชุดถัดไปของสายที่เลือกไว้ที่ยังไม่จบ ('' = จบทั้งสาย)
+    var ks = TRACKS[track()] || Object.keys(SETS), at = ks.indexOf(tab) + 1;
+    return ks.slice(at).concat(ks.slice(0, at)).filter(function (k) { return SETS[k].some(function (lv) { return !(bits(save, lv.id) & C.PASS); }); })[0] || '';
+  }
   function home() {
     var save = load(SAVE), total = 0, next = -1, tab = SETS[location.hash.slice(1)] ? location.hash.slice(1) : recent(save), list = SETS[tab], lit = tab !== 'web', parts = tab === 'js' || list.some(function (l) { return l.part > 1; }); // แท็บหุ่น (JavaScript/Python) เห็นฐานเดียวกัน
     list.forEach(function (lv, i) { var b = bits(save, lv.id); total += C.starCount(b); if (next < 0 && !(b & C.PASS)) next = i; });
@@ -327,8 +331,9 @@
     if (next !== 0 && !parts) { // ชุดที่แบ่งตอนบอกดาวที่หัวแต่ละตอนแล้ว
       var sum = el('p', 'cs-sum'); sum.append(star(true), T('stars', { n: total, all: list.length * 3 }));
     }
-    if (next >= 0) {
-      var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + list[next].id; go.id = 'cs-go';
+    var nset = next < 0 ? after(save, tab) : '';
+    if (next >= 0 || nset) {
+      var go = el('a', 'btn primary lg', nset ? T('toset', { n: T('set' + nset) }) : T(next ? 'cont' : 'start')); go.href = '#' + (nset || list[next].id); go.id = 'cs-go';
     }
     panel.append(langs(save, tab));
     var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row, root.CodeSpaceMake.card(tab)); // การ์ด "สร้างของใช้จริง / ผลงานของฉัน"
