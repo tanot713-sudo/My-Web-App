@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v847';
+const CACHE = 'ome-v851';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -243,9 +243,10 @@ const PRECACHE = [
   './sports.js',
   './sports-log.js',
   './cooking.html',
-  './cooking.js',
+  './cooking.js', './cook-reel.js',
   './cooking-plan.js',
   './cooking-plan-calc.js',
+  './cook-theme.css', './cook-str.js', './cook-art.js', './cook-scene.js', './cook-play.js', './cook-gear.js', './cook-home.js', // ภาพ assets/cooking/ อยู่ RPG_CACHE
   './extract-text.html',
   './extract-text.js',
   './word.html',
@@ -561,7 +562,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1) {
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
     e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());

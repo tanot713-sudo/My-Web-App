@@ -196,14 +196,32 @@ const sync = (p) => p.evaluate(() => window.TanotData.syncNow().then((s) => s.st
 const PLAN3 = { 'tanot:cooking:plans': [{ id: 'week-' + WEEK, week: WEEK, slots: { '0:l': { recipeId: 'seed-kaprao', servings: 4 }, '1:d': { recipeId: 'seed-omelet', servings: 2 }, '2:d': { recipeId: 'seed-kaprao', servings: 2 } }, done: {}, awarded: {}, updatedAt: 1 }] };
 const AI_RECIPE = JSON.stringify({ name: 'ผัดผักรวม', servings: 2, ingredients: [{ name: 'กะหล่ำปลี', qty: 200, unit: 'กรัม', cat: 'veg' }, { name: 'น้ำมันหอย', qty: 1, unit: 'ช้อนโต๊ะ', cat: 'sauce' }], steps: ['1. ผัดกระเทียม', '2. ใส่ผัก'], tags: ['ผัก'] });
 
+test('บันทึกการทำจริง: ทำได้ดี 2 ครั้ง = ผ่านจาน · ครบทุกจาน = ผ่านด่าน · แถวเครื่องครัวไม่นับ', () => {
+  const r = { id: 'seed-omelet', name: 'ไข่เจียว', servings: 2 };
+  const a = C.logRow('a', r, { rate: { taste: 2, done: 1, look: 1 }, note: ' เค็มไป ' }, 100), b = C.logRow('b', r, { rate: { taste: 2, done: 0, look: 2 } }, 200), c = C.logRow('c', r, { rate: { taste: 1, done: 1, look: 1 }, serv: 4 }, 300);
+  expect(a).toEqual({ id: 'a', recipeId: 'seed-omelet', name: 'ไข่เจียว', at: 100, serv: 2, rate: { taste: 2, done: 1, look: 1 }, good: true, note: 'เค็มไป', photo: null });
+  expect([b.good, c.serv]).toEqual([false, 4]);
+  expect(C.goodCount([a, b, { id: 'gear-knife', kind: 'gear', at: 1 }], 'seed-omelet')).toBe(1);
+  expect(C.nextDish([a, b])).toBe('seed-omelet');
+  expect(C.stagePassed([a, b, c], 0)).toBe(true);
+  expect(C.nextDish([a, b, c])).toBe('seed-tomjued');
+  expect(C.cooksOf([a, b, c], 'seed-omelet').map((x) => x.id)).toEqual(['c', 'b', 'a']);
+  expect(C.stageOf('seed-friedrice')).toBe(2);
+  const ids = C.STAGES.flat(), seeds = C.seedRecipes(0).map((x) => x.id);
+  expect([...ids].sort()).toEqual([...seeds].sort());
+});
+
 test.describe('หน้า cooking.html', () => {
   test.use({ baseURL: SRV });
   test.beforeEach(async ({ request }) => { await request.get(SRV + '/__reset'); });
 
-  test('เปิดมาเป็นบทเรียนเหมือนเดิม · แท็บสูตร/แผน/ซื้อของ สลับได้ · สูตรตั้งต้น 12 เมนูพร้อมใช้ และยังไม่เขียนอะไรลงที่เก็บ', async ({ page }) => {
+  test('เปิดมาเป็นหน้าเข้าครัว · บทเรียนเดิมอยู่แท็บบทเรียน · แท็บสูตร/แผน/ซื้อของ สลับได้ · สูตรตั้งต้น 12 เมนูพร้อมใช้ และยังไม่เขียนอะไรลงที่เก็บ', async ({ page }) => {
     const { errors } = await openPage(page, '', { old: OLD_KEYS });
-    await expect(page.locator('#lessonsView')).toBeVisible();
+    await expect(page.locator('#kitchenView .hero')).toBeVisible();
+    await expect(page.locator('#lessonsView')).toBeHidden();
     await expect(page.locator('#planRoot')).toBeHidden();
+    await page.click('#planTabs [data-mode="lessons"]');
+    await expect(page.locator('#lessonsView')).toBeVisible();
     await page.click('#planTabs [data-mode="recipes"]');
     await expect(page.locator('#lessonsView')).toBeHidden();
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);
@@ -214,7 +232,173 @@ test.describe('หน้า cooking.html', () => {
     expect(await page.locator('#cpList .cp-recipe').count()).toBeGreaterThan(1);
     expect(await store(page, 'tanot:cooking:recipes')).toBeNull();
     await page.click('#planTabs [data-mode=""]');
-    await expect(page.locator('#lessonsView')).toBeVisible();
+    await expect(page.locator('#kitchenView')).toBeVisible();
+    expect(await store(page, 'tanot:cooking:log')).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  test('ทำจริง: สูตรที่แก้เองถูกใช้ · บันทึกผล + รูป R2 · XP วันละครั้งต่อจาน · ลบบันทึกลบรูป · คีย์เดิมไม่ถูกแตะ', async ({ page, request }) => {
+    const mine = Object.assign({}, C.seedRecipes(1).find((r) => r.id === 'seed-omelet'), { name: 'ไข่เจียวของฉัน', steps: ['ตีไข่', 'ทอด'] });
+    const { errors, log } = await openPage(page, '', { old: OLD_KEYS, rows: { 'tanot:cooking:recipes': [mine] } });
+    const xp = () => page.evaluate(() => (JSON.parse(localStorage.getItem('tanot:learn:xp') || '[]')).filter((r) => r.src === 'cooking' && r.d !== undefined).reduce((s, r) => s + r.xp, 0));
+    const cook = async (v, photo) => {
+      await page.click('.hero [data-cook]');
+      await expect(page.locator('#cook .ticks label')).toHaveCount(4);
+      await page.click('#cook [data-serv="1"]');
+      await expect(page.locator('#cook .ticks')).toContainText('4.5 ฟอง');
+      await page.click('#cook [data-go="1"]');
+      await expect(page.locator('#cook h2')).toHaveText('ตีไข่');
+      await page.click('#cook [data-go="1"]'); await page.click('#cook [data-go="1"]');
+      await expect(page.locator('#cook [data-save]')).toBeDisabled();
+      for (const k of ['taste', 'done', 'look']) await page.click(`#cook [data-rate="${k}"][data-v="${v}"]`);
+      await page.fill('#nt', 'เค็มไป');
+      if (photo) { await page.setInputFiles('#ph', { name: 'a.png', mimeType: 'image/png', buffer: PNG }); await expect(page.locator('#cook .photo img')).toBeVisible(); await expect(page.locator('#nt')).toHaveValue('เค็มไป'); }
+      await page.click('#cook [data-save]');
+      await expect(page.locator('#cook')).toBeHidden();
+    };
+    const x0 = await xp();
+    await cook(2, true);
+    await expect(page.locator('.hero .note')).toHaveText('เค็มไป');
+    await expect.poll(async () => ((await store(page, 'tanot:cooking:log'))[0].photo || {}).id).toBeTruthy();
+    expect(await xp() - x0).toBe(10);
+    await page.click('.hero [data-dish]');
+    await expect(page.locator('#dish .hist li')).toHaveCount(1);
+    page.once('dialog', (d) => d.accept());
+    await page.click('#dish [data-dellog]');
+    await expect(page.locator('#dish .hist li')).toHaveCount(0);
+    await expect.poll(async () => (await request.get(SRV + '/__files')).json()).toEqual([]);
+    await page.click('#dish [data-x]');
+    await cook(1); await cook(1);
+    await expect(page.locator('#clear')).toBeVisible();
+    await page.click('#clear [data-x]');
+    await expect(page.locator('.hero h2')).toHaveText('ต้มจืดเต้าหู้หมูสับ');
+    expect(await xp() - x0).toBeLessThanOrEqual(20);
+    expect(await page.evaluate((ks) => Object.fromEntries(ks.map((k) => [k, localStorage.getItem(k)])), Object.keys(OLD_KEYS))).toEqual(OLD_KEYS);
+    expect(log.ocr).toHaveLength(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('ไข่เจียว: สูตรตั้งต้นมีภาพและคำแนะนำครบ 5 ขั้น ทั้งได้ที่/พลาด · ไม่มีปุ่มเล่น', async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await expect(page.locator('.hero [data-play]')).toHaveCount(0);
+    await page.click('.hero [data-cook]');
+    await page.click('#cook [data-go="1"]');
+    for (let i = 1; i <= 5; i++) {
+      for (const bad of [0, 1]) {
+        await page.click(`#cook [data-bad="${bad}"]`);
+        const im = page.locator('#cook .scene img.pic');
+        await expect(im).toHaveAttribute('src', `assets/cooking/o${i}-${bad ? 'bad' : 'ok'}.webp`);
+        await expect.poll(() => im.evaluate((e) => e.naturalWidth)).toBe(800);
+      }
+      await page.click('#cook footer [data-go="1"]');
+    }
+    await expect(page.locator('#cook [data-save]')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  /* จานที่มีวิดีโอทีละขั้น: ทุกขั้นมีไฟล์จริง และวัตถุดิบทุกอย่างของสูตรถูกใช้ครบ (ชื่อไม่ตรง = หายจากจอเงียบๆ) */
+  for (const [id, clips] of [['tomjued', 5], ['tomyum', 5], ['greencurry', 5], ['padthai', 5],
+    ['morningglory', 4], ['friedrice', 4], ['garlicpork', 3], ['yumwoonsen', 3], ['palo', 4], ['namprik', 5]]) test(`ทำจริง ${id}: วิดีโอทีละขั้น วัตถุดิบครบ ไม่มีปุ่มเทียบ`, async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await page.click(`#kitchenView [data-dish="seed-${id}"]`);
+    await page.click('#dish [data-cook]');
+    const want = await page.locator('#cook .ticks label > span').allTextContents(), used = new Set(), seen = new Set();
+    await page.click('#cook [data-go="1"]');
+    for (let i = 0; i < 9 && !(await page.locator('#cook .fin').count()); i++) {
+      await expect(page.locator('#cook .say p')).not.toBeEmpty();
+      await expect(page.locator('#cook [data-bad]')).toHaveCount(0);
+      const v = page.locator('#cook .scene video');
+      if (await v.count()) {
+        await expect.poll(() => v.getAttribute('src')).toMatch(/^blob:/);
+        const poster = await v.getAttribute('poster');
+        expect(await page.evaluate(async (u) => { const im = new Image(); im.src = u; await im.decode(); return im.naturalWidth; }, poster)).toBeGreaterThanOrEqual(512);
+        seen.add(poster);
+      }
+      for (const li of await page.locator('#cook .use li').all()) used.add((await li.evaluate((e) => e.firstChild.textContent)).trim());
+      await page.click('#cook footer [data-go="1"]');
+    }
+    await expect(page.locator('#cook [data-save]')).toBeVisible();
+    expect(seen.size).toBe(clips);
+    expect([...used].sort()).toEqual([...want].sort());
+    expect(errors).toEqual([]);
+  });
+
+  test('บทเรียนจับมีด: แอนิเมชัน 7 ฉาก คำบรรยายสั้น · เนื้อหาเต็มพับไว้', async ({ page }) => {
+    const { errors } = await openPage(page, '#lessons', { width: 390 });
+    const reel = page.locator('.reel');
+    await expect(reel).toHaveCount(1);
+    await expect(page.locator('#instructionsBox svg[role="img"]')).toHaveCount(0);
+    await expect(page.locator('#instructionsBox details p').first()).toBeHidden();
+    await expect(page.locator('#stepModeBtn')).toBeHidden();
+    const seen = [];
+    for (let i = 0; i < 7; i++) {
+      await expect.poll(() => reel.locator('video').getAttribute('src')).toMatch(/^blob:/);
+      seen.push(await reel.locator('h3').textContent());
+      if (i < 6) await reel.locator('[data-r="1"]').click();
+    }
+    expect(new Set(seen).size).toBe(7);
+    await expect(reel.locator('[data-r="1"]')).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test('ทุกฉากใน REEL: คีย์ตรงกับบทจริง มีไฟล์ mp4 + ภาพนิ่งจัตุรัส คำบรรยาย/ป้ายครบ 2 ภาษา', async ({ page }) => {
+    await openPage(page, '#lessons', { width: 390 });
+    const bad = await page.evaluate(async () => {
+      const out = [], R = CkReel.REEL, two = (a) => Array.isArray(a) && a.length === 2 && a.every(Boolean);
+      for (const k of Object.keys(R)) {
+        const [tr, i] = k.split('::'), T = TRACKS.find((x) => x.id === tr);
+        if (!T || !T.items[+i]) out.push(k + ' ไม่มีบทนี้');
+        for (const s of R[k]) {
+          if (!two(s.th) || !two(s.en) || !(s.s > 4) || (s.tag || []).some((g) => !two(g[2]))) out.push(k + ' ' + s.v + ' ข้อความ');
+          const m = await fetch('assets/cooking/v-' + s.v + '.mp4'), b = new Uint8Array(await m.arrayBuffer()), im = new Image(); im.src = 'assets/cooking/v-' + s.v + '.webp';
+          await im.decode().catch(() => {});
+          if (!m.ok || String.fromCharCode(...b.slice(4, 8)) !== 'ftyp' || im.naturalWidth < 512 || im.naturalWidth !== im.naturalHeight) out.push(k + ' ' + s.v + ' ไฟล์');
+        }
+      }
+      return out;
+    });
+    expect(bad).toEqual([]);
+  });
+
+  test('ตำรับ: แตะสูตร = หน้าอ่าน · ฟอร์มแก้โชว์วัตถุดิบบรรทัดละอย่าง แตะแล้วค่อยเปิดช่อง แก้แล้วบันทึกครบ', async ({ page }) => {
+    const { errors } = await openPage(page, '#recipes', { width: 390 });
+    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดกะเพรา' }).click();
+    await expect(page.locator('#dish .ing li')).toHaveCount(9);
+    await page.click('#dish [data-editr]');
+    const rows = page.locator('#rIngs .cp-ing');
+    await expect(page.locator('#rIngs input:visible')).toHaveCount(0);
+    await expect(page.locator('#rPasteBox')).toBeHidden();
+    await rows.nth(0).locator('[data-open]').click();
+    await rows.nth(1).locator('[data-open]').click();
+    await expect(page.locator('#rIngs input:visible')).toHaveCount(3);
+    await rows.nth(1).locator('[data-f="qty"]').fill('2');
+    await expect(rows.nth(1).locator('[data-open]')).toContainText('2 กำ');
+    await page.click('#rSave');
+    const r = (await store(page, 'tanot:cooking:recipes'))[0];
+    expect(r.ingredients).toHaveLength(9);
+    expect(r.ingredients[1]).toMatchObject({ qty: 2, unit: 'กำ', cat: 'veg' });
+    expect(errors).toEqual([]);
+  });
+
+  test('เรียนเครื่องครัว: ตอบผิดลองใหม่ได้ · จบแล้วจำไว้ · โหมดเล่นและเกมสั้นเปิดได้', async ({ page }) => {
+    const { errors } = await openPage(page, '', { width: 390 });
+    await page.click('[data-gear="mortar"]');
+    await page.click('#gear [data-ga="1"]');
+    await expect(page.locator('#gear [data-gn]')).toHaveCount(0);
+    await page.click('#gear [data-ga="0"]'); await page.click('#gear [data-gn]');
+    await page.click('#gear [data-ga="0"]'); await page.click('#gear [data-gn]');
+    await page.click('#gear .paper [data-gx]');
+    await expect(page.locator('[data-gear="mortar"] .ck1')).toBeVisible();
+    expect(await store(page, 'tanot:cooking:log')).toMatchObject([{ id: 'gear-mortar', kind: 'gear' }]);
+    await page.click('[data-game="order"]');
+    for (const i of [0, 1, 2, 3, 4, 5]) await page.click(`#game [data-pick="${i}"]`);
+    await expect(page.locator('#game [data-cook]')).toBeVisible();
+    await page.click('#game [data-x]');
+    await page.click('[data-dish="seed-kaprao"]');
+    await page.click('#dish [data-play]');
+    await expect(page.locator('#play [data-stop]')).toBeVisible({ timeout: 15000 });
+    await page.click('#play [data-end]');
+    await expect(page.locator('#play')).toBeHidden();
     expect(errors).toEqual([]);
   });
 
@@ -233,6 +417,7 @@ test.describe('หน้า cooking.html', () => {
     expect(JSON.stringify(log.chat[0].messages)).toContain('กะหล่ำปลี 200 กรัม');
     expect(log.ocr).toHaveLength(0);
 
+    await page.click('#rMore summary');
     await page.setInputFiles('#rPhotoInput', { name: 'a.png', mimeType: 'image/png', buffer: PNG });
     await expect(page.locator('#rPhotoImg')).toBeVisible();
     await page.click('#rSave');
@@ -245,7 +430,7 @@ test.describe('หน้า cooking.html', () => {
     expect(await (await request.get(SRV + '/__files')).json()).toEqual(['recipes/' + rows[0].photo.id]);
 
     // ลบ → ลบไฟล์ใน R2 ด้วย
-    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดผักรวม' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ผัดผักรวม' }).click(); await page.click('#dish [data-editr]');
     page.once('dialog', (d) => d.accept());
     await page.click('#rDel');
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);
@@ -267,12 +452,12 @@ test.describe('หน้า cooking.html', () => {
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(13);
     expect(log.ocr).toHaveLength(0);
 
-    await page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวหมูสับ' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวหมูสับ' }).click(); await page.click('#dish [data-editr]');
     await page.fill('#rName', 'ไข่เจียวฟู');
     await page.click('#rSave');
     await expect(page.locator('#cpList .cp-recipe', { hasText: 'ไข่เจียวฟู' })).toHaveCount(1);
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(13);
-    await page.locator('#cpList .cp-recipe', { hasText: 'ต้มยำกุ้ง' }).click();
+    await page.locator('#cpList .cp-recipe', { hasText: 'ต้มยำกุ้ง' }).click(); await page.click('#dish [data-editr]');
     page.once('dialog', (d) => d.accept());
     await page.click('#rDel');
     await expect(page.locator('#cpList .cp-recipe')).toHaveCount(12);
