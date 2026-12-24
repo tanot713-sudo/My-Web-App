@@ -11,8 +11,8 @@
     ['project', ['project-landing-page', 'project-todo-list', 'project-contact-form', 'project-api-fetch'], 'js web'], ['py', ['py-basics', 'py-flow', 'py-data'], 'py'],
     ['rust', ['rust-variables', 'rust-conditionals', 'rust-loops', 'rust-functions', 'rust-ownership', 'rust-vectors', 'rust-structs'], 'rs'], ['career', ['career-path'], 'js']]; // ตัวท้าย = แท็บที่แสดง
   var SIZE = { 'rust-loops': 5, 'rust-structs': 3 };
-  var W = root.CodeSpaceWeb, P = root.CodeSpacePy, D = root.CodeSpacePyd, Q = root.CodeSpaceSql, N = root.CodeSpaceNode, G = root.CodeSpaceGit, X = root.CodeSpaceTs, R = root.CodeSpaceRust, V = root.CodeSpaceJava, H = root.CodeSpaceSh, K = root.CodeSpaceReact, O = root.CodeSpaceDocker, A = root.CodeSpaceAi, L = root.CodeSpaceXl, I = root.CodeSpacePlot, Z = root.CodeSpaceQa, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS.concat(D.LEVELS), sql: Q.LEVELS, node: N.LEVELS, git: G.LEVELS, ts: X.LEVELS, rs: R.LEVELS, java: V.LEVELS, sh: H.LEVELS, react: K.LEVELS, docker: O.LEVELS, ai: A.LEVELS, xl: L.LEVELS, plot: I.LEVELS, qa: Z.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
-  var TRACKS = { front: ['web', 'js', 'ts', 'react', 'git'], back: ['js', 'node', 'sql', 'py', 'java', 'git', 'sh', 'docker'], ops: ['sh', 'git', 'docker', 'py'], data: ['xl', 'sql', 'py', 'plot', 'sh', 'git'], ai: ['py', 'js', 'sql', 'ai', 'git'], qa: ['py', 'qa', 'web', 'node', 'sql', 'git'] }; // สายอาชีพ: ชุดที่มีแล้ว เรียงตามลำดับที่ควรเรียน (ชุดหนึ่งอยู่หลายสายได้)
+  var W = root.CodeSpaceWeb, P = root.CodeSpacePy, D = root.CodeSpacePyd, Q = root.CodeSpaceSql, N = root.CodeSpaceNode, G = root.CodeSpaceGit, X = root.CodeSpaceTs, R = root.CodeSpaceRust, V = root.CodeSpaceJava, H = root.CodeSpaceSh, K = root.CodeSpaceReact, O = root.CodeSpaceDocker, A = root.CodeSpaceAi, L = root.CodeSpaceXl, I = root.CodeSpacePlot, Z = root.CodeSpaceQa, Y = root.CodeSpaceGo, SETS = { js: C.LEVELS, web: W.LEVELS, py: P.LEVELS.concat(D.LEVELS), sql: Q.LEVELS, node: N.LEVELS, git: G.LEVELS, ts: X.LEVELS, rs: R.LEVELS, java: V.LEVELS, sh: H.LEVELS, react: K.LEVELS, docker: O.LEVELS, ai: A.LEVELS, xl: L.LEVELS, plot: I.LEVELS, qa: Z.LEVELS, go: Y.LEVELS }; // ภารกิจ: แท็บบนหน้าฐาน แต่ละชุดปลดล็อกแยกกัน
+  var TRACKS = { front: ['web', 'js', 'ts', 'react', 'git'], back: ['js', 'node', 'sql', 'py', 'java', 'go', 'git', 'sh', 'docker'], ops: ['sh', 'git', 'docker', 'py', 'go'], data: ['xl', 'sql', 'py', 'plot', 'sh', 'git'], ai: ['py', 'js', 'sql', 'ai', 'git'], qa: ['py', 'qa', 'web', 'node', 'sql', 'git'] }; // สายอาชีพ: ชุดที่มีแล้ว เรียงตามลำดับที่ควรเรียน (ชุดหนึ่งอยู่หลายสายได้)
   var DATA = { // ชุดที่ตอบบนจอ (codespace-screen.js): ข้อความดาว 1/2, ข้อความจบชุด, ชื่อบนปุ่มช่วยพิมพ์
     sql: { api: Q, goal: 'gAnswer', wide: 'gWide', win: 'winSql', chip: function (k) { return k.trim(); } },
     pyd: { api: D, goal: 'gPyd', wide: 'gOther', win: 'winPyd', chip: function (k) { return /^(with|for|except)\b/.test(k) ? /"w"/.test(k) ? 'with "w"' : /^\w+/.exec(k)[0] : k.replace(/\(\|\)\|?/, '()').replace(/\|$/, '').trim(); } },
@@ -27,15 +27,16 @@
     docker: { api: O, goal: 'gDock', wide: 'gOther', win: 'winDocker', chip: function (k) { return k.replace(/\|$/, '').trim(); } },
     react: { api: K, goal: 'gPanel', wide: 'gOther', win: 'winReact', chip: function (k) { return /map\(/.test(k) ? 'map()' : k.replace(/^const \[on, setOn\] = .*/, 'const [on, setOn]').replace(/;?\|;?/g, '').replace(/;$/, '').trim(); } },
     rs: { api: R, goal: 'gEngine', wide: 'gOther', win: 'winRs', chip: function (k) { return /^for /.test(k) ? 'for' : k.replace(/[;,]?\|$|\|/, '').trim(); } },
+    go: { api: Y, goal: 'gGo', wide: 'gOther', win: 'winGo', chip: function (k) { return /^go func/.test(k) ? 'go func()' : /^(for|if) /.test(k) ? k.split(' ')[0] : /^func/.test(k) ? 'Fly()' : k.replace(/\("too heavy"\)/, '(…)').replace('|', '').trim(); } },
     java: { api: V, goal: 'gRobots', wide: 'gOther', win: 'winJava', chip: function (k) { return /^(for|if|String job) ?\(|^String job/.test(k) ? /^String/.test(k) ? 'job()' : k.split(' ')[0] : k.replace(/;?\|;?$|\|/, '').trim(); } }
   };
   function data(lv) { return DATA[lv.qa ? 'qa' : lv.ai ? 'ai' : lv.plot ? 'plot' : lv.pyd ? 'pyd' : kindOf(lv)]; }
-  function kindOf(lv) { return lv.qa ? 'qa' : lv.ai ? 'ai' : lv.plot ? 'plot' : lv.xl ? 'xl' : lv.pyd ? 'py' : lv.react ? 'react' : lv.docker ? 'docker' : lv.sh ? 'sh' : lv.java ? 'java' : lv.rs ? 'rs' : lv.ts ? 'ts' : lv.git ? 'git' : lv.node ? 'node' : lv.sql ? 'sql' : lv.web ? 'web' : lv.py ? 'py' : 'js'; }
+  function kindOf(lv) { return lv.go ? 'go' : lv.qa ? 'qa' : lv.ai ? 'ai' : lv.plot ? 'plot' : lv.xl ? 'xl' : lv.pyd ? 'py' : lv.react ? 'react' : lv.docker ? 'docker' : lv.sh ? 'sh' : lv.java ? 'java' : lv.rs ? 'rs' : lv.ts ? 'ts' : lv.git ? 'git' : lv.node ? 'node' : lv.sql ? 'sql' : lv.web ? 'web' : lv.py ? 'py' : 'js'; }
   function setOf(lv) { return SETS[kindOf(lv)]; }
   function no(lv) { var i = setOf(lv).indexOf(lv); return lv.py || data(lv) ? i + 1 : i % 7 + 1; } // ดาวละ 7 ด่าน เลขเริ่มใหม่ทุกดาว
   function homeOf(lv) { var k = kindOf(lv); return '#' + k; }
   var T = root.OME_I18N.scope('codespace', {
-    th: Object.assign({}, W.TEXT.th, P.TEXT.th, D.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, V.TEXT.th, H.TEXT.th, K.TEXT.th, O.TEXT.th, A.TEXT.th, L.TEXT.th, I.TEXT.th, Z.TEXT.th, {
+    th: Object.assign({}, W.TEXT.th, P.TEXT.th, D.TEXT.th, Q.TEXT.th, N.TEXT.th, G.TEXT.th, X.TEXT.th, R.TEXT.th, V.TEXT.th, H.TEXT.th, K.TEXT.th, O.TEXT.th, A.TEXT.th, L.TEXT.th, I.TEXT.th, Z.TEXT.th, Y.TEXT.th, {
       name: 'Homeward', close: 'ปิด', langs: 'เลือกภาษา', tracks: 'สายอาชีพ', trall: 'ทั้งหมด', trfront: 'หน้าบ้าน', trback: 'หลังบ้าน', trops: 'DevOps', trdata: 'ข้อมูล', trai: 'AI', trqa: 'QA', base: 'ฐาน', path: 'JavaScript พื้นฐาน', more: 'เรียนเพิ่ม', drill: 'แบบฝึก', topic1: 'ตัวแปร', topic2: 'เงื่อนไข', topic3: 'ลูป', topic4: 'ฟังก์ชัน', topic5: 'อาร์เรย์และอ็อบเจกต์', html: 'HTML / CSS', js: 'JS ขั้นสูง', project: 'โปรเจกต์', py: 'Python', rust: 'Rust', career: 'สายอาชีพ', start: 'เริ่มภารกิจ', cont: 'เล่นต่อ', toset: 'ต่อไป: {n}', again: 'เล่นอีกครั้ง', next: 'ด่านต่อไป', stars: 'ดาว {n} จาก {all}',
       run: 'รัน', stop: 'หยุด', reset: 'เริ่มใหม่', hint: 'คำใบ้', reveal: 'ดูเฉลย', revealAsk: 'เปิดเฉลยแล้วรอบนี้จะได้ดาวเดียว กดเริ่มใหม่แล้วเขียนเองจะเก็บดาวที่เหลือได้', editor: 'โค้ด', keys: 'คำสั่ง', goals: 'ดาวของด่านนี้',
       planet1: 'ไฟฟ้า', planet2: 'เรดาร์', planet3: 'เหมืองแร่', planet4: 'โรงงานหุ่น', planet5: 'จรวดกลับบ้าน', soon: 'เร็วๆ นี้', lockedLv: 'ยังไม่ปลดล็อก',
@@ -120,7 +121,7 @@
       eName: 'ไม่รู้จักคำว่า {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eCommand: 'Bolt ไม่มีคำสั่ง {v} ลองดูตัวสะกดและตัวพิมพ์เล็กใหญ่', eConst: 'เปลี่ยนค่าไม่ได้ เพราะสร้างด้วย const', eSyntax: 'อ่านบรรทัดนี้ไม่ออก ลองดูวงเล็บ เครื่องหมาย หรือจุดที่เกินหรือขาด', eEmpty: 'ยังไม่มีคำสั่งให้ Bolt',
       eWorker: 'เปิดตัวรันโค้ดไม่ได้ ลองโหลดหน้าใหม่', line: 'บรรทัด {n}', other: 'แผนที่นี้ป้ายบอก {v} ไม่เหมือนรอบก่อน โค้ดต้องใช้ได้กับทุกเลข\n', other2: 'ทางในแผนที่นี้ไม่เหมือนแผนที่แรก โค้ดเดียวต้องผ่านทุกแผนที่\n'
     }),
-    en: Object.assign({}, W.TEXT.en, P.TEXT.en, D.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, V.TEXT.en, H.TEXT.en, K.TEXT.en, O.TEXT.en, A.TEXT.en, L.TEXT.en, I.TEXT.en, Z.TEXT.en, {
+    en: Object.assign({}, W.TEXT.en, P.TEXT.en, D.TEXT.en, Q.TEXT.en, N.TEXT.en, G.TEXT.en, X.TEXT.en, R.TEXT.en, V.TEXT.en, H.TEXT.en, K.TEXT.en, O.TEXT.en, A.TEXT.en, L.TEXT.en, I.TEXT.en, Z.TEXT.en, Y.TEXT.en, {
       name: 'Homeward', close: 'Close', langs: 'Choose a language', tracks: 'Career track', trall: 'All', trfront: 'Frontend', trback: 'Backend', trops: 'DevOps', trdata: 'Data', trai: 'AI', trqa: 'QA', base: 'Base', path: 'JavaScript basics', more: 'More to learn', drill: 'Exercises', topic1: 'Variables', topic2: 'Conditions', topic3: 'Loops', topic4: 'Functions', topic5: 'Arrays and objects', html: 'HTML / CSS', js: 'Advanced JS', project: 'Projects', py: 'Python', rust: 'Rust', career: 'Careers', start: 'Start mission', cont: 'Continue', toset: 'Next: {n}', again: 'Play again', next: 'Next level', stars: '{n} of {all} stars',
       run: 'Run', stop: 'Stop', reset: 'Start over', hint: 'Hint', reveal: 'Show solution', revealAsk: 'With the solution open, this attempt earns one star. Start over and write it yourself to earn the rest.', editor: 'Code', keys: 'Commands', goals: 'Stars in this level',
       planet1: 'Power', planet2: 'Radar', planet3: 'Mine', planet4: 'Robot factory', planet5: 'Rocket home', soon: 'Coming soon', lockedLv: 'Locked',
@@ -368,7 +369,7 @@
     screen(false); page.replaceChildren(box);
     mount(base, function () { // ฐานโชว์รางวัลของชุดที่เปิดอยู่เท่านั้น ไม่กองรวมทุกภาษา
       var ok = function (lv) { return !!(bits(save, lv.id) & C.PASS); }, js = function (n) { return tab === 'js' ? C.planet(n).filter(ok).length : 0; }, of = function (k) { return tab === k ? SETS[k].filter(ok).length : 0; };
-      stage.base((lit ? C.planet(1) : list).map(ok), js(2), js(3), js(4), js(5), of('py'), of('sql'), of('node'), of('git'), of('ts'), of('rs'), of('java'), of('sh'), of('react'), of('docker'), of('ai'), of('xl'), of('plot'), of('qa'));
+      stage.base((lit ? C.planet(1) : list).map(ok), js(2), js(3), js(4), js(5), of('py'), of('sql'), of('node'), of('git'), of('ts'), of('rs'), of('java'), of('sh'), of('react'), of('docker'), of('ai'), of('xl'), of('plot'), of('qa'), of('go'));
     });
     document.title = T('name') + ' | Tanot';
   }
@@ -488,7 +489,7 @@
     if (css && shut > 0 && head.split('{').length === head.split('}').length) a = v.lastIndexOf('\n', shut); // อยู่นอกปีกกา → ท้ายกฎสุดท้าย
     var at = v.lastIndexOf('\n', a - 1) + 1, end = v.indexOf('\n', a); if (end < 0) end = v.length;
     var nl = v.indexOf('\n', end + 1), under = v.slice(end + 1, nl < 0 ? v.length : nl); if (js && (S.lv.py ? /:\s*$/ : /\{\s*$/).test(v.slice(at, end)) && end < v.length && under && !under.trim()) { at = end + 1; end = at + under.length; } // หัวบล็อก + บรรทัดว่างรออยู่ = ใส่ในบล็อก
-    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (S.lv.py ? /:\s*$/.test(line) : /[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += S.lv.py || S.lv.rs ? '    ' : '  '; if (S.lv.py && /^(else|except)\b/.test(k) && line.trim()) pad = pad.slice(4); if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
+    var line = v.slice(at, end), pad = /^\s*/.exec(line)[0]; if (S.lv.py ? /:\s*$/.test(line) : /[{]\s*$|^\s*<ul>\s*$/.test(line)) pad += S.lv.py || S.lv.rs || S.lv.go ? '    ' : '  '; if (S.lv.py && /^(else|except)\b/.test(k) && line.trim()) pad = pad.slice(4); if (css && !pad) pad = '  '; pre = pre.replace(/\n/g, '\n' + pad); post = post.replace(/\n/g, '\n' + pad);
     if (line.trim()) { ta.setRangeText('\n' + pad + pre + post, end, end, 'end'); at = end + 1; } else ta.setRangeText(pad + pre + post, at, end, 'end');
     var to = at + pad.length + pre.length, one = js ? pre.indexOf('(1)') : -1; ta.focus();
     if (one >= 0) ta.setSelectionRange(at + pad.length + one + 1, at + pad.length + one + 2); else ta.setSelectionRange(to, to);
@@ -627,7 +628,7 @@
   /* ── เส้นทาง: #p1-3 = ด่าน, อื่นๆ = หน้าฐาน (ปุ่มย้อนกลับของเบราว์เซอร์ใช้ได้) ── */
   function route() {
     halt();
-    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id) || P.level(id) || D.level(id) || Q.level(id) || N.level(id) || G.level(id) || X.level(id) || R.level(id) || V.level(id) || H.level(id) || K.level(id) || O.level(id) || A.level(id) || L.level(id) || I.level(id) || Z.level(id);
+    shut(); var id = location.hash.slice(1), lv = C.level(id) || W.level(id) || P.level(id) || D.level(id) || Q.level(id) || N.level(id) || G.level(id) || X.level(id) || R.level(id) || V.level(id) || H.level(id) || K.level(id) || O.level(id) || A.level(id) || L.level(id) || I.level(id) || Z.level(id) || Y.level(id);
     if (lv && opened(load(SAVE), setOf(lv), setOf(lv).indexOf(lv))) open(lv); else { S = null; home(); }
   }
   root.addEventListener('hashchange', route);
