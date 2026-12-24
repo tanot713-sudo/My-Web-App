@@ -85,7 +85,7 @@ def frames(v, f):
     def seg(p, q, o, u, k, z=z): return p, o, (np.outer(u, u) * k + (np.eye(3) - np.outer(u, u)) * z) @ rot(q - p, u)
     for s, sg in (('L', 1), ('R', -1)):
         a, e, w, m = (j(k + '.' + s) for k in ('upperarm01', 'lowerarm01', 'wrist', 'finger3-1')); u = np.array([sg * np.sin(A36), -np.cos(A36), 0]); P = np.array([sg * sx, .475, 0])
-        M['a' + s] = seg(a, e, P, u, .28 / np.linalg.norm(e - a)); M['e' + s] = seg(e, w, P + u * .28, u, .27 / np.linalg.norm(w - e)); M['h' + s] = seg(w, m, P + u * .55, u, z)
+        M['a' + s] = seg(a, e, P, u, .28 / np.linalg.norm(e - a)); M['e' + s] = seg(e, w, P + u * .28, u, .27 / np.linalg.norm(w - e)); M['h' + s] = seg(w, m, P + u * .55, u, z * 1.1, z * 1.1)
         h, k, n = (j(q + '.' + s) for q in ('upperleg01', 'lowerleg01', 'foot')); u = np.array([0, -1., 0]); P = np.array([sg * hx, -.05, 0])
         M['t' + s] = seg(h, k, P, u, .42 / np.linalg.norm(k - h)); M['k' + s] = seg(k, n, P + u * .42, u, .41 / np.linalg.norm(n - k)); M['f' + s] = (n, P + u * .83, np.diag([z, .055 / (n[1] - v[:13380, 1].min()), z]))
     return M
@@ -152,7 +152,24 @@ def fillbg(a, m):
     for c, w in st[::-1]: up = np.repeat(np.repeat(d, 2, 0), 2, 1); up = np.pad(up, ((0, c.shape[0] - up.shape[0]), (0, c.shape[1] - up.shape[1]), (0, 0)), 'edge'); d = np.where(w[..., None] > 0, c / np.maximum(w, 1e-6)[..., None], up)
     return d
 cap_top = lambda yy: (yy > .77) & (yy < .80)   # แถวผมที่เห็นชัดในรูป ใช้คุมความสว่างกระหม่อม
-def head(o, n, g):
+def facefit(o, g):
+    """ดัดสัดส่วนหน้าให้ตา จมูก ปาก คาง ท้ายทอยอยู่ตรงตำแหน่งในรูป"""
+    P, Q = map(lambda a: np.array(a, float), FM[g]); c = 526 if g == 'm' else 505.5; P2 = np.r_[P, np.c_[800 - P[:, 0], P[:, 1]]]; Q2 = np.r_[Q, np.c_[2 * c - Q[:, 0], Q[:, 1]]]; A, B = map(lambda a: np.array(a, float), SM[g]); K = 2600
+    def back(p, P, Q): # จุดในรูป → หน่วยของโมเดล ด้วยสเกลเดียว
+        a, b = P.mean(0), Q.mean(0); k = ((P - a) * (Q - b)).sum() / ((Q - b) ** 2).sum(); return (tps(P, Q)(p) - b) * k + a - p
+    f = back(np.stack([400 + o[:, 0] * K, 400 - (o[:, 1] - .71) * K], 1), P2, Q2) / K; s = back(np.stack([400 + o[:, 2] * K, 400 - (o[:, 1] - .71) * K], 1), A, B) / K
+    w = np.clip(o[:, 2] / .06, 0, 1); d = np.stack([f[:, 0], -(f[:, 1] * w + s[:, 1] * (1 - w)), s[:, 0]], 1).clip(-.016, .016); k = np.clip((o[:, 1] - .545) / .05, 0, 1) * np.clip(PW[:, 0], 0, 1) * (1 - .7 * np.clip((np.abs(o[:, 0]) - .068) / .01, 0, 1)); print(g, 'หน้าเลื่อนเฉลี่ย มม.', (np.abs(d[k > .5]).mean(0) * 1000).round(1)); return o + d * k[:, None]
+def calm(o, f):
+    """อกโค้งเรียบไม่มีปลายแหลม: กระจายจุดที่ถี่รอบปลายอกให้ห่างเท่ากัน แล้วเกลี่ย z ตามระยะจริง"""
+    o = o.copy(); fr = (PW[:, 1] > .5) & (o[:, 1] > .05) & (o[:, 1] < .5) & (o[:, 2] > .02)
+    for sg in (1, -1):
+        c = o[fr & (o[:, 0] * sg > .035) & (o[:, 0] * sg < .115) & (o[:, 1] > .2) & (o[:, 1] < .42)]; n_ = (np.linalg.norm(c[:, None] - c[None], axis=2) < .012).sum(1); t = c[n_ >= n_.max() - 2].mean(0); # จุดแน่นสุด = ปลายอก
+        src = o[fr].copy(); r = np.hypot(o[:, 0] - t[0], o[:, 1] - t[1]); w = np.clip((.085 - r) / .035, 0, 1) * fr; print('ปลายอก', t.round(3), int((w > 0).sum()))
+        a = np.zeros(NV); np.add.at(a, TRI.ravel(), np.repeat(np.linalg.norm(np.cross(o[TRI[:, 1]] - o[TRI[:, 0]], o[TRI[:, 2]] - o[TRI[:, 0]]), axis=1), 3)); smooth(o, w, 120); k = np.where(w > 0)[0]
+        d = o[k, :2] - o[k][np.argsort(((o[k][:, None] - o[k][None]) ** 2).sum(2).__lt__(6.4e-5).sum(1))[-6:], :2].mean(0); l = np.hypot(d[:, 0], d[:, 1]); q = l < .05; e = np.argsort(np.argsort(l[q])); l2 = l.copy(); l2[q] = .05 * np.sqrt((e + .5) / q.sum()); o[k, :2] += d * (l2 / np.maximum(l, 1e-6) - 1)[:, None] # วงซ้อนที่ถี่ → รัศมีห่างเท่ากัน
+        g = np.exp(-((o[k, None, :2] - src[None, :, :2]) ** 2).sum(2) / (2 * .024 ** 2)) * a[fr]; o[k, 2] += ((g @ src[:, 2]) / g.sum(1) - o[k, 2]) * w[k]
+    return o
+def head(o, n, g, src):
     f = g == 'f'; im = np.asarray(Image.open(SRC + g + 'h.jpg').convert('RGB')).astype(float) / 255; q = im * 255; m = ((q.max(2) - q.min(2)) > 26) | (q.max(2) < 120); red = (im[..., 1] < im[..., 0] * .52) & (np.arange(len(im))[:, None] > 760)
     bg = Image.fromarray(((~m) * 255).astype('uint8')).copy() # พื้นหลัง = ส่วนที่ต่อกับขอบรูปเท่านั้น (ตาขาวไม่ใช่พื้นหลัง)
     for sx in range(3, im.shape[1], 30):
@@ -162,7 +179,7 @@ def head(o, n, g):
     m &= ~red; m = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.MinFilter(5))) > 0; im = fillbg(im, m); ms = np.repeat((m * 1.)[..., None], 3, 2)
     def at(p, im=im): x, y = np.clip(p[..., 0], 0, im.shape[1] - 2), np.clip(p[..., 1], 0, im.shape[0] - 2); i, j = x.astype(int), y.astype(int); a, b = (x - i)[..., None], (y - j)[..., None]; return (im[j, i] * (1 - a) + im[j, i + 1] * a) * (1 - b) + (im[j + 1, i] * (1 - a) + im[j + 1, i + 1] * a) * b
     P, Q = FM[g]; c = 526 if not f else 505.5; P = P + [(800 - x, y) for x, y in P if x != 400]; Q = Q + [(2 * c - x, y) for x, y in Q[:len(FM[g][0])] if abs(x - c) > 4]; fr, sd = tps(P, Q), tps(*SM[g])
-    t = TRI[(PW[TRI, 0].mean(1) > .3)]; u = (np.arctan2(o[:, 0], -o[:, 2]) / (2 * np.pi)) % 1; r = np.hypot(o[:, 0], o[:, 2]); X = np.stack([u * HW, (Y1 - o[:, 1]) / (Y1 - Y0_) * HH], 1); T2, E = [], [X]; ex = np.concatenate([o, n], 1)
+    t = TRI[(PW[TRI, 0].mean(1) > .3)]; u = (np.arctan2(o[:, 0], -o[:, 2]) / (2 * np.pi)) % 1; r = np.hypot(o[:, 0], o[:, 2]); X = np.stack([u * HW, (Y1 - o[:, 1]) / (Y1 - Y0_) * HH], 1); T2, E = [], [X]; ex = np.concatenate([src, n], 1)
     a = u[t]; wrap = a.max(1) - a.min(1) > .5; Xb = X.copy(); Xb[:, 0] = np.where(u < .5, X[:, 0] + HW, X[:, 0]); Xa = X.copy(); Xa[:, 0] = np.where(u > .5, X[:, 0] - HW, X[:, 0]); N = len(o)
     T2 = np.concatenate([t[~wrap], t[wrap] + N, t[wrap] + 2 * N]); buf, ok = raster(np.concatenate([X, Xb, Xa]), np.concatenate([r] * 3), T2, HW, HH, np.concatenate([ex] * 3))
     p, nn = buf[..., :3], buf[..., 3:]; nn /= np.linalg.norm(nn, axis=-1, keepdims=True) + 1e-9
@@ -174,10 +191,11 @@ def head(o, n, g):
     hair = c.max(2) < .33
     lab = Image.fromarray((np.asarray(Image.fromarray((hair * 255).astype('uint8')).filter(ImageFilter.MedianFilter(5))))).copy(); ImageDraw.floodfill(lab, (512, 25), 128); ImageDraw.floodfill(lab, (4, 40), 128); cap = (np.asarray(lab) == 128) | (yy > .80)[:, None] | ((yy > .75)[:, None] & (ang > .11)[None, :]) | ((yy > .66)[:, None] & (ang > .33)[None, :]) # เส้นผม = ก้อนเดียวกับกลางหัว (คิ้ว/ตาไม่นับ)
     z = np.asarray(Image.fromarray((cap * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.2))) / 255.; l = lin(c); sk = np.median(l[260:300, 440:480].reshape(-1, 3), 0); base = l / sk * .5; lum = l @ [.2126, .7152, .0722]; t_ = np.clip((yy - .80) / .02, 0, 1)[:, None]; lum = lum * (1 - t_) + np.minimum(lum, np.median(lum[cap_top(yy)])) * t_; base = base * .65 + (lum / (sk @ [.2126, .7152, .0722]) * .5)[..., None] * .35; hm = np.median(lum[cap]); hh = np.repeat((lum / hm * .02)[..., None], 3, 2) * 9
-    yy = Y1 - (np.arange(HH) + .5) / HH * (Y1 - Y0_); k = np.clip((yy - .535) / .05, 0, 1)[:, None, None]; base = base * k + .5 * (1 - k); print(g, 'hair', cap.mean().round(2), 'skin', sk.round(3), hm); return np.clip(np.where(z[..., None] > .5, hh, base), 0, 1), z, lum / hm
-def bake(g, o, n):
-    c, z, lum = head(o, n, g); H = np.dstack([c, 255 - 55 * z]); w = np.asarray(Image.open(OUT + 'wear-swim%s.webp' % ('' if g == 'f' else '-m')).convert('RGBA')).astype(float); s = w[..., 3] > 235; s = np.asarray(Image.fromarray((s * 255).astype('uint8')).filter(ImageFilter.MinFilter(9))) > 0
-    b = fillbg(lin(w[..., :3] / 255), s); k = np.asarray(Image.fromarray((s * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(6))) / 255.; b = b * k[..., None] + .5 * (1 - k[..., None]); v_ = np.linspace(0, 1, s.shape[0])[:, None]; k = np.repeat(np.clip(v_ / .12, 0, 1), s.shape[1], 1); k[:, 512:] = np.clip((v_ - .05) / .12, 0, 1) * np.clip((1 - v_) / .06, 0, 1); b = b * k[..., None] + .5 * (1 - k[..., None]); a = np.concatenate([H, np.dstack([b, np.full(s.shape, 255.)])], 0)
+    yy = Y1 - (np.arange(HH) + .5) / HH * (Y1 - Y0_); k = np.clip((yy - .535) / .05, 0, 1)[:, None, None]; base = base * k + .5 * (1 - k); e_ = np.clip(np.asarray(Image.fromarray((z * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5))) / 255. * 4, 0, 1)[..., None]; base = base * (1 - e_) + np.maximum(base @ np.array([.2126, .7152, .0722]), .3)[..., None] * e_; print(g, 'hair', cap.mean().round(2), 'skin', sk.round(3), hm); return np.clip(np.where(z[..., None] > .5, hh, base), 0, 1), z, lum / hm
+def bake(g, o, n, src):
+    c, z, lum = head(o, n, g, src); H = np.dstack([c, 255 - 55 * z]); w = np.asarray(Image.open(SRC + 'wear-swim%s.webp' % ('' if g == 'f' else '-m')).convert('RGBA')).astype(float); s = w[..., 3] > 235; s = np.asarray(Image.fromarray((s * 255).astype('uint8')).filter(ImageFilter.MinFilter(9))) > 0
+    b = fillbg(lin(w[..., :3] / 255), s); b[:, 512:] = np.stack([np.asarray((lambda m: m.resize((m.width // 16, m.height // 16), Image.BOX).resize(m.size, Image.BICUBIC))(Image.fromarray(b[:, 512:, i].astype('float32')))) for i in range(3)], 2) # แขนขา: เหลือเงากล้ามเนื้อ ไม่เอารอยเล็ก
+    k = np.asarray(Image.fromarray((s * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(6))) / 255.; b = b * k[..., None] + .5 * (1 - k[..., None]); v_ = np.linspace(0, 1, s.shape[0])[:, None]; k = np.repeat(np.clip(v_ / .12, 0, 1), s.shape[1], 1); k[:, 512:] = np.clip((v_ - .05) / .12, 0, 1) * np.clip((1 - v_) / .06, 0, 1); b = b * k[..., None] + .5 * (1 - k[..., None]); a = np.concatenate([H, np.dstack([b, np.full(s.shape, 255.)])], 0)
     im = np.dstack([np.clip(srgb(a[..., :3]), 0, 1) * 255, a[..., 3]]).round().astype('uint8'); Image.fromarray(im, 'RGBA').save(OUT + 'human-%s.webp' % g, quality=88, method=6, exact=True); print(g, os.path.getsize(OUT + 'human-%s.webp' % g)); return z, lum
 def hairlift(o, n, z, lum, f):
     """พองผมออกจากหนังศีรษะตามก้อนผมในรูป"""
@@ -185,11 +203,46 @@ def hairlift(o, n, z, lum, f):
     k = np.where((PW[:, 0] > .5) & (np.arange(NV) < 13380), np.clip(Z[j, i] * 1.6 - .5, 0, 1), 0); k = np.where(np.abs(o[:, 0]) > (.083 if not f else .08), k * .1, k); h = (o[:, 1] - .73) / .1
     d = (.013 + .012 * np.clip(h, 0, 1)) if f else (.011 + .02 * np.clip(h + .15, 0, 1)); return o + n * (k * d * (.75 + .3 * np.clip(Lb[j, i], 0, 2)))[:, None]
 
+# ── ดัดร่างให้เส้นรอบตัวตรงกับรูป (ชุดว่ายน้ำ หน้า + ข้าง) ──
+PX = .00138; JT = {'m': [(343.9, 363.6), (243, 548), (141.3, 729.9), (381, 744), (383, 1050), (368.4, 1330)], 'f': [(341.4, 363.6), (241, 535), (144.1, 699.7), (377, 700), (373.5, 1086.4), (370, 1344.6)]} # ข้อต่อฝั่งซ้ายของรูป (px): ไหล่ ศอก มือ สะโพก เข่า ข้อเท้า
+def pixels(P, g, W=None, J=None):
+    """ท่าพัก (เมตร) → จุดในรูปด้านหน้า (px) · สูตรเดียวกับ sport-human.js pix()"""
+    W = globals()['W'][:NV] if W is None else W; f = g == 'f'; J = np.array(J or JT[g], float); cx = 459.5 if f else 476.5; sx, hx = (.163, .083) if f else (.183, .09); x, y = P[:, 0], P[:, 1]
+    a = np.array([-sx, .475]); u = np.array([-np.sin(A36), -np.cos(A36)]); M = [(a, a + u * .28, J[0], J[1]), (a + u * .28, a + u * .55, J[1], J[2]), (np.array([-hx, -.05]), np.array([-hx, -.47]), J[3], J[4]), (np.array([-hx, -.47]), np.array([-hx, -.88]), J[4], J[5])]
+    out = W[:, :4].sum(1)[:, None] * np.stack([cx + x / PX, 744 - (y + .05) / PX], 1)
+    for sg, ids in ((1, ((7,), (8, 9), (13,), (14, 15))), (-1, ((4,), (5, 6), (10,), (11, 12)))):
+        q = np.stack([x * sg, y], 1)
+        for (a, b, p, r), k in zip(M, ids):
+            l = np.linalg.norm(b - a); d = (b - a) / l; e = r - p; t = (q - a) @ d / l; o = (q - a) @ np.array([-d[1], d[0]]) / PX; e1 = e / np.linalg.norm(e); z = p + np.outer(t, e) + np.outer(o, [e1[1], -e1[0]])
+            if sg < 0: z[:, 0] = 2 * cx - z[:, 0]
+            out += W[:, list(k)].sum(1)[:, None] * z
+    return out
+def edge(m):
+    """จุดขอบ + ทิศออก"""
+    b = np.asarray(Image.fromarray((m * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(5))).astype(float); gy, gx = np.gradient(b); e = m & ~(np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1)); y, x = np.where(e); n = -np.stack([gx[y, x], gy[y, x]], 1); return np.stack([x, y], 1).astype(float), n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-9)
+def pull(q, tris, m, ok, sig, cap=34):
+    """เลื่อนจุด 2 มิติให้เงาของตาข่ายทับเงาในรูป"""
+    B, BN = edge(m); k = ok(B); B, BN = B[k][::2], BN[k][::2]; tot = np.zeros_like(q)
+    for it in range(5):
+        im = Image.new('L', m.shape[::-1]); d = ImageDraw.Draw(im); z = q + tot
+        for t in tris: d.polygon([tuple(z[i]) for i in t], fill=255)
+        E, EN = edge(np.asarray(im) > 0); k = ok(E); E, EN = E[k][::3], EN[k][::3]; D = np.linalg.norm(E[:, None] - B[None], axis=2) + 60 * (1 - EN @ BN.T); j = D.argmin(1); v = B[j] - E; l = np.linalg.norm(v, axis=1, keepdims=True); k = (l[:, 0] < cap) & ((EN * BN[j]).sum(1) > .5); E, v = E[k], v[k]
+        print('   เงาห่างเฉลี่ย', round(float(l.mean()), 1), 'px')
+        for c in range(0, len(z), 2000): w = np.exp(-((z[c:c + 2000, None] - E[None]) ** 2).sum(2) / (2 * sig * sig)); tot[c:c + 2000] += .8 * (w @ v) / (w.sum(1, keepdims=True) + .4)
+    return tot
+def fitbody(o, g):
+    f = g == 'f'; m = np.asarray(Image.open(SRC + 'mask-swim%s.png' % ('' if f else '-m'))) > 128; T = TRI[(PW[TRI, 0].mean(1) < .5) & (TRI.max(1) < 13380)]; cx = 459.5 if f else 476.5; o = o.copy()
+    q = pixels(o, g); mf = m[:, :950]; ok = lambda p: (p[:, 1] > 318) & (p[:, 1] < 1300) & (f | (p[:, 1] < 655) | (p[:, 1] > 955) | (np.abs(p[:, 0] - cx) > 175)) & ((np.abs(p[:, 0] - cx) < 290) | (p[:, 1] < 690)); d = pull(q, T, mf, ok, 16)
+    d = (d + (d[MIR] * [-1, 1])) / 2; fade = np.clip((q[:, 1] - 296) / 30, 0, 1) * np.clip((1330 - q[:, 1]) / 40, 0, 1); o[:, :2] += d * fade[:, None] * [PX, -PX]
+    ms = m[:, 1000:1560]; zx = (1284 if f else 1277) - 1000; q = np.stack([zx + o[:, 2] / PX, 744 - (o[:, 1] + .05) / PX], 1); t = T[PW[T, 1].mean(1) + PW[T, 3].mean(1) > .6]; ok = lambda p: (p[:, 1] > 335) & (p[:, 1] < (790 if f else 650)); d = pull(q, t, ms, ok, 18, 60)
+    fade = np.clip((q[:, 1] - 325) / 30, 0, 1) * np.clip(((800 if f else 660) - q[:, 1]) / 50, 0, 1) * (1 - PW[:, 2] - PW[:, 4]).clip(0, 1); o[:, 2] += d[:, 0] * fade * PX; return o
+_k = {tuple(np.round(a * 200).astype(int)): i for i, a in enumerate(V0[:NV])}; MIR = np.array([_k.get((-a, b, c), i) for i, (a, b, c) in enumerate(np.round(V0[:NV] * 200).astype(int))])
+
 # ── มุมหน้าซ้ำที่รอยต่อส่วน/รอยตะเข็บ → จุดยอดสุดท้าย ──
 R, FD = {}, {}
 for g in 'mf':
-    f = g == 'f'; v = shape(f); M = frames(v, f); o = rest(v, M); n = normals(o); FD[f] = fields(o, f); R[g] = dict(o=o, n=n, P=param(o, f), v=v, M=M); z, lum = bake(g, o, n); R[g]['h'] = hairlift(o, n, z, lum, f)
-    for k, c in (('fist', [(18, 42, 50), (78, 88, 55)]), ('relax', [(4, 8, 14), (16, 24, 16)])): R[g][k] = rest(fist(v, c), M)
+    f = g == 'f'; v = shape(f); M = frames(v, f); o0 = rest(v, M); o1 = fitbody(o0, g); o = calm(facefit(o1, g), f); n = normals(o); FD[f] = fields(o, f); R[g] = dict(o=o, n=n, P=param(o, f), v=v, M=M); z, lum = bake(g, o, n, o1); R[g]['h'] = hairlift(o, n, z, lum, f)
+    for k, c in (('fist', [(18, 42, 50), (78, 88, 55)]), ('relax', [(4, 8, 14), (16, 24, 16)])): R[g][k] = rest(fist(v, c), M) + o - o0
 key = {}; VI, VP, VH, IDX = [], [], [], np.zeros(TRI.shape, int); um = R['m']['P'][1]; TF = FD[False][TRI]; TP = TF.mean(1).argmax(1); EX = [(t, p) for p in (1, 2, 3) for t in np.where((TF[:, :, p].max(1) > -.001) & (TP != p))[0]]; SH = np.concatenate([np.where((TP == 1) | (TP == 2) | (TP == 3))[0], np.arange(len(TRI), len(TRI) + len(EX))]); IDX = np.zeros((len(TRI) + len(EX), 3), int)
 for t, (tri, p) in enumerate(list(zip(TRI, TP)) + [(TRI[t], p) for t, p in EX]):
     a = um[p][tri]; 

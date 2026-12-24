@@ -67,7 +67,7 @@ test('คลิปครบทุกบท สร้างและเดิน�
 
 for (const id of IDS) test('เกม ' + id + ' เล่นจนจบและตัดสินผล', async ({ page }) => {
   const errors = await prepare(page); await lab(page); const r = await page.evaluate(play, [id, 1, 900]);
-  expect(r.ended, JSON.stringify(r).slice(0, 600)).not.toBeNull(); expect(r.ended.line).toBeTruthy(); expect(r.log.length).toBeGreaterThan(1); expect(r.log.join() + r.score + r.ended.line).not.toMatch(TH); expect(errors).toEqual([]);
+  expect(r.ended, JSON.stringify(r).slice(0, 600)).not.toBeNull(); expect(r.ended.line).toBeTruthy(); expect(r.log.length).toBeGreaterThan(id === 'cycling' || id === 'dance' ? 0 : 1); /* สองเกมนี้ตัดสินครั้งเดียวตอนจบ */ expect(r.log.join() + r.score + r.ended.line).not.toMatch(TH); expect(errors).toEqual([]);
 });
 
 test('รายการกีฬา → คลิปจบ = ผ่านบท (ครั้งเดียว) → บทถัดไป', async ({ page }) => {

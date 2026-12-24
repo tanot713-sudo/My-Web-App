@@ -1,5 +1,5 @@
 /* sport-human.js — ร่างกายนักกีฬา: ตาข่ายคนจริง (MakeHuman CC0) หุ้มกระดูก + ชุดจากรูปเป็นเปลือกอีกชั้น
-   ข้อมูล: assets/sports/human.bin (สร้างโดย tools/sports/human.py) · ลาย human-{m,f}.webp (ผิว/หน้า/ผม) + wear-*.webp (ชุด, tools/sports/body.py)
+   ข้อมูล: assets/sports/human.bin (สร้างโดย tools/sports/human.py) · ลาย human-{m,f}.webp (ผิว/หน้า/ผม) + wear-*.webp (ชุด: ซ้ายหน้า ขวาหลัง, tools/sports/body.py)
    ลายเก็บเป็นค่าเทียบสีเฉลี่ย: ผิว × cA · ผม × cB · ในชุด แดง = cC (สีทีม) เทาขาว = cB (สีพื้น) · docs/rules/sports.md */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -32,11 +32,13 @@ export function bodyMat(f) {
   const wear = typeof f === 'string', k = wear ? 'wear-' + f : f ? 'human-f' : 'human-m'; if (mats[k]) return mats[k];
   const m = mats[k] = new T.MeshStandardMaterial({ map: tex(k), roughness: wear ? .82 : .58, metalness: 0, side: wear ? T.DoubleSide : T.FrontSide });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cA;attribute vec3 cB;varying vec3 vCA;varying vec3 vCB;' + (wear ? 'attribute vec3 cC;varying vec3 vCC;' : '') + 'attribute float cut;varying float vCut;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCA=cA;vCB=cB;' + 'vCut=cut;' + (wear ? 'vCC=cC;' : '')); if (!wear) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.008,0.));gl_Position.z=q.z/q.w*gl_Position.w;}'); // ผิวถอยหลังผ้า 8 มม. เฉพาะความลึก กันทะลุเสื้อ
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cA;attribute vec3 cB;varying vec3 vCA;varying vec3 vCB;' + (wear ? 'attribute vec3 cC;varying vec3 vCC;' : '') + (wear ? 'varying float vNz;' : 'attribute float cut;varying float vCut;')).replace('#include <uv_vertex>', '#include <uv_vertex>\nvCA=cA;vCB=cB;' + (wear ? 'vCC=cC;vNz=normal.z;' : 'vCut=cut;')); if (!wear) s.vertexShader = s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n{vec4 q=projectionMatrix*(mvPosition-vec4(0.,0.,.008,0.));gl_Position.z=q.z/q.w*gl_Position.w;}'); // ผิวถอยหลังผ้า 8 มม. เฉพาะความลึก กันทะลุเสื้อ
    ;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCA;varying vec3 vCB;' + 'varying float vCut;' + (wear ? 'varying vec3 vCC;' : '')).replace('#include <map_fragment>', 'vec4 bt=texture2D(map,vMapUv);' + (wear
-      ? 'if(bt.a>.89||vCut<0.)discard;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb*=n*vCB+rd*vCC+(bt.rgb-vec3(n+rd,n,n));' // ผิวในรูปชุด = โปร่ง เห็นร่างข้างใน
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCA;varying vec3 vCB;' + (wear ? 'varying vec3 vCC;varying float vNz;' : 'varying float vCut;')).replace('#include <map_fragment>', (wear ? 'vec4 bt=mix(texture2D(map,vec2(1.-vMapUv.x*.5,vMapUv.y)),texture2D(map,vec2(vMapUv.x*.5,vMapUv.y)),smoothstep(-.22,.22,vNz));' : 'vec4 bt=texture2D(map,vMapUv);') + (wear
+      ? 'if(bt.a>.89)discard;float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));diffuseColor.rgb*=n*vCB+rd*vCC+(bt.rgb-vec3(n+rd,n,n));' // ผิวในรูปชุด = โปร่ง เห็นร่างข้างใน
       : 'float sk=smoothstep(.82,.96,bt.a);diffuseColor.rgb*=mix(bt.rgb*vCB,mix(vec3(.5),bt.rgb,smoothstep(2.,60.,vCut))*vCA,sk);'));
+    // แสงนุ่มแบบภาพสตูดิโอ: เอียงแนวรับแสงเข้าหากล้อง + สว่างในเงา
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(mix(normal,vec3(0.,.25,.97),.38));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.2;');
   };
   m.customProgramCacheKey = () => 'sport-human' + wear; return m;
 }
@@ -95,23 +97,40 @@ function ring(rows, y, u, n) {
 }
 let near = null; // เพื่อนบ้านของจุดยอดเดิม
 /** ปรับผิวให้เรียบแบบผ้าขึง: ไม่ลงต่ำกว่าร่าง + min */
-function relax(P, P0, N0, times, min) { // min = ตัวเลข หรือรายจุดยอดเดิม
+function relax(P, P0, N0, times, min, chest) { // min = ตัวเลข หรือรายจุดยอดเดิม
   const V = H.weld, I = H.idx, n = V.length; if (!near) { near = Array.from({ length: 15000 }, () => new Set()); for (let t = 0; t < I.length; t += 3) for (let k = 0; k < 3; k++) { const a = V[I[t + k]], b = V[I[t + (k + 1) % 3]]; near[a].add(b); near[b].add(a); } near = near.map((s) => [...s]); }
   let A = new Float32Array(45000), B0 = new Float32Array(45000), N = new Float32Array(45000), B = new Float32Array(45000); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) { A[V[i] * 3 + c] = P[i * 3 + c]; B0[V[i] * 3 + c] = P0[i * 3 + c]; N[V[i] * 3 + c] = N0[i * 3 + c]; }
-  for (let q = 0; q < times; q++) { for (let v = 0; v < 13380; v++) { const L = near[v], m = L.length; if (!m) continue; let x = 0, y = 0, z = 0; for (let k = 0; k < m; k++) { const j = L[k] * 3; x += A[j]; y += A[j + 1]; z += A[j + 2]; } const i = v * 3; x = A[i] * .3 + x / m * .7; y = A[i + 1] * .3 + y / m * .7; z = A[i + 2] * .3 + z / m * .7;
+  const K = new Float32Array(13380).fill(.7); if (chest) for (let v = 0; v < 13380; v++) { const i = v * 3; if (B0[i + 2] > .03 && Math.abs(B0[i]) < .15 && B0[i + 1] > .2 && B0[i + 1] < .45) K[v] = .7 * sm(Math.hypot(Math.abs(B0[i]) - chest, B0[i + 1] - .32) / .05 - 1); } // วงจุดซ้อนกลางอก: การเกลี่ยแบบเท่ากันทำให้แหลม ใช้ผิวร่างที่เรียบอยู่แล้ว
+  for (let q = 0; q < times; q++) { for (let v = 0; v < 13380; v++) { const L = near[v], m = L.length; if (!m) continue; let x = 0, y = 0, z = 0; for (let k = 0; k < m; k++) { const j = L[k] * 3; x += A[j]; y += A[j + 1]; z += A[j + 2]; } const i = v * 3; const h = K[v]; x = A[i] * (1 - h) + x / m * h; y = A[i + 1] * (1 - h) + y / m * h; z = A[i + 2] * (1 - h) + z / m * h;
     const d = (min.length ? min[v] : min) - (x - B0[i]) * N[i] - (y - B0[i + 1]) * N[i + 1] - (z - B0[i + 2]) * N[i + 2]; if (d > 0) { x += N[i] * d; y += N[i + 1] * d; z += N[i + 2] * d; } B[i] = x; B[i + 1] = y; B[i + 2] = z; } const t = A; A = B; B = t; }
+  // ร่องด้านหลังสะโพก: ตาข่ายที่ดันออกตามผิวอาจพับกลับด้าน → เกลี่ยเฉพาะสามเหลี่ยมที่พับจนหาย
+  const at = (v, c) => A[v * 3 + c], back = []; for (let t = 0; t < I.length; t += 3) { const v = V[I[t]], j = v * 3; if (v < 13380 && Math.abs(B0[j]) < .05 && B0[j + 1] > -.34 && B0[j + 1] < -.08 && B0[j + 2] < 0) back.push(t); }
+  for (let q = 0; q < 150; q++) { const bad = new Set(); for (const t of back) { const a = V[I[t]], b = V[I[t + 1]], c = V[I[t + 2]]; if ((at(b, 0) - at(a, 0)) * (at(c, 1) - at(a, 1)) - (at(b, 1) - at(a, 1)) * (at(c, 0) - at(a, 0)) > 0) bad.add(a).add(b).add(c); }
+    if (!bad.size) break; for (const v of bad) for (let c = 0; c < 3; c++) { let x = 0; for (const k of near[v]) x += at(k, c); A[v * 3 + c] = x / near[v].length; } }
   for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) P[i * 3 + c] = A[V[i] * 3 + c];
+}
+/* จุดบนรูปด้านหน้า (px) ของแต่ละจุดในท่าพัก: กระดูกท่อนละหนึ่งการแปลง ผสมตามน้ำหนักกระดูก — ต้องตรงกับ pixels() ใน tools/sports/human.py */
+const PX = .00138, CX = [476.5, 459.5], JT = [[[343.9, 363.6], [243, 548], [141.3, 729.9], [381, 744], [383, 1050], [368.4, 1330]], [[341.4, 363.6], [241, 535], [144.1, 699.7], [377, 700], [373.5, 1086.4], [370, 1344.6]]];
+const ARMS = { 'judo-m': [[343.9, 363.6], [276, 546], [211, 721]], 'bjj-m': [[343.9, 363.6], [282, 550], [222, 729]] }; // รูปที่แขนแนบตัวกว่ารูปอื่น
+/* กันจุดบนลำตัว/ขาอ่านสีเลยเงาตัวไปถึงมือ */
+const edge = (wear) => { const E = BODY.wear[wear].edge; return (dx, py) => { const k = Math.max(0, Math.min(E.length - 1.001, (py - BODY.box[1]) / 16)), i = k | 0, m = Math.min(E[i], E[i + 1]) - 4; return Math.max(-m, Math.min(m, dx)); }; };
+function pix(P, N, f, wear) {
+  const n = P.length / 3, U = new Float32Array(n * 2), J = (ARMS[wear] || []).concat(JT[f].slice((ARMS[wear] || []).length)), cx = CX[f], sx = SX[f], hx = HX[f], ux = -Math.sin(A36), uy = -Math.cos(A36), [X0, T0, B0] = BODY.box, lim = edge(wear);
+  const seg = (ax, ay, dx, dy, l, p, q) => { const ex = q[0] - p[0], ey = q[1] - p[1], m = Math.hypot(ex, ey); return (x, y) => { const t = ((x - ax) * dx + (y - ay) * dy) / l, o = (-(x - ax) * dy + (y - ay) * dx) / PX; return [p[0] + t * ex + o * ey / m, p[1] + t * ey - o * ex / m]; }; };
+  const up = seg(-sx, .475, ux, uy, .28, J[0], J[1]), lo = seg(-sx + ux * .28, .475 + uy * .28, ux, uy, .27, J[1], J[2]), th = seg(-hx, -.05, 0, -1, .42, J[3], J[4]), sh = seg(-hx, -.47, 0, -1, .41, J[4], J[5]), B = { 4: up, 5: lo, 6: lo, 7: up, 8: lo, 9: lo, 10: th, 11: sh, 12: sh, 13: th, 14: sh, 15: sh };
+  for (let i = 0; i < n; i++) {
+    const e_ = (1 - Math.abs(N[i * 3 + 2])) * PX * 7, x = P[i * 3] - N[i * 3] * e_, y = P[i * 3 + 1] - N[i * 3 + 1] * e_; let a = 0, b = 0, t = 0; // ขอบตัว: อ่านสีลึกเข้ามา 7 px
+    for (let k = 0; k < 4; k++) { const w = H.sw[i * 4 + k], e = H.si[i * 4 + k]; if (!w) continue; t += w; if (e < 4) { a += w * (cx + lim(x / PX, 744 - (y + .05) / PX)); b += w * (744 - (y + .05) / PX); } else { const l = e < 7 || (e > 9 && e < 13), q = B[e](l ? -x : x, y); const X = e > 9 ? cx + lim(q[0] - cx, q[1]) : q[0]; a += w * (l ? 2 * cx - X : X); b += w * q[1]; } }
+    U[i * 2] = (a / t - cx + X0) / (2 * X0); U[i * 2 + 1] = (b / t - T0) / (B0 - T0);
+  } return U;
 }
 const shells = {};
 const SKIRT = /^(tennis|golf|dance)$/;
 function shell(o) { // เปลือกชุด: ร่างเดิมพองออกตามขอบชุดในรูป
-  if (shells[o.wear]) return shells[o.wear]; const g = o.f ? 'f' : 'm', b = shape(g, '00'), W = BODY.wear[o.wear], R = { [TRUNK]: W.trunk, [ARM]: W.arm, [LEG]: W.leg }, C = BODY.wcell, N = { [TRUNK]: 'trunk', [ARM]: 'arm', [LEG]: 'leg' }, n = H.part.length, P = b.P.slice(), U = new Float32Array(n * 2), u = H['u' + g], s = H['s' + g], sx = SX[o.f ? 1 : 0], hx = HX[o.f ? 1 : 0], ca = Math.cos(A36), sa = Math.sin(A36), sk = SKIRT.test(o.wear), hem = W.trunk[W.trunk.length - 1][0] + .14;
+  if (shells[o.wear]) return shells[o.wear]; const g = o.f ? 'f' : 'm', b = shape(g, '00'), W = BODY.wear[o.wear], R = { [TRUNK]: W.trunk, [ARM]: W.arm, [LEG]: W.leg }, n = H.part.length, P = b.P.slice(), u = H['u' + g], s = H['s' + g], sx = SX[o.f ? 1 : 0], hx = HX[o.f ? 1 : 0], ca = Math.cos(A36), sa = Math.sin(A36), sk = SKIRT.test(o.wear);
   const D = new Float32Array(15000 * 3), K = new Uint8Array(15000);
   for (let i = 0; i < n; i++) {
-    let q = H.part[i] & 7; if (q === HAND) q = ARM; if (q === FOOT) q = LEG; if (q === HEAD) q = TRUNK; const left = H.part[i] >> 3, m = left ? -1 : 1, rows = R[q], y0 = H.part[i] & 7 === HEAD ? .5 : s[i] * Q, y = (H.part[i] & 7) === HEAD ? P[i * 3 + 1] - .09 : y0, c = C[N[q]], a = u[i] / 65535;
-    let v = Math.max(0, Math.min(1, (rows[0][0] - y) / (rows[0][0] - rows[rows.length - 1][0]))); if (sk && q === LEG && y < -.13) v = Math.max(v, .62);
-    if ((H.part[i] & 7) === HAND || (H.part[i] & 7) === FOOT) v = Math.min(v, 1);
-    U[i * 2] = c[0] + a * c[2]; U[i * 2 + 1] = c[1] + v * c[3];
+    let q = H.part[i] & 7; if (q === HAND) q = ARM; if (q === FOOT) q = LEG; if (q === HEAD) q = TRUNK; const left = H.part[i] >> 3, m = left ? -1 : 1, rows = R[q], y0 = H.part[i] & 7 === HEAD ? .5 : s[i] * Q, y = (H.part[i] & 7) === HEAD ? P[i * 3 + 1] - .09 : y0, a = u[i] / 65535;
     // ทิศออกจากแกนของส่วน
     let x = P[i * 3] * m, yy = P[i * 3 + 1], z = P[i * 3 + 2], lx, w; if (q === TRUNK) lx = x * m; else if (q === ARM) lx = (x + sx) * ca + (yy - .475) * -sa; else lx = x + hx;
     const t = ring(rows, y, a, q === TRUNK ? 2.35 : 2), dm = Math.hypot(lx - t[2], z) || 1e-4, dt = Math.hypot(t[0] - t[2], t[1]); let arm = 0, leg = 0; for (let k = 0; k < 4; k++) { const e = H.si[i * 4 + k], f = H.sw[i * 4 + k] / 255; if (e === 4 || e === 7) arm += f; if (e === 10 || e === 13) leg += f; }
@@ -121,25 +140,23 @@ function shell(o) { // เปลือกชุด: ร่างเดิมพ�
   }
   for (let i = 0; i < n; i++) { const k = H.weld[i]; for (let c = 0; c < 3; c++) P[i * 3 + c] += D[k * 3 + c] / K[k]; }
   const mn = new Float32Array(15000); for (let k = 0; k < 15000; k++) if (K[k]) mn[k] = Math.max(.004, Math.hypot(D[k * 3], D[k * 3 + 1], D[k * 3 + 2]) / K[k] * .7);
-  relax(P, b.P, b.N, o.f ? 26 : 10, mn);
-  for (let i = 0; i < n; i++) { // ลายตามตำแหน่งใหม่ (ไม่บิดตามผิวที่ถูกปรับ)
-    const q = H.part[i] & 7; if (!N[q]) continue; const m = H.part[i] >> 3 ? -1 : 1, rows = R[q], y = q === TRUNK ? P[i * 3 + 1] - .09 : q === ARM ? (P[i * 3] * m + sx) * sa + (P[i * 3 + 1] - .475) * ca : P[i * 3 + 1] + .05;
-    let v = Math.max(0, Math.min(1, (rows[0][0] - y) / (rows[0][0] - rows[rows.length - 1][0]))); if (sk && q === LEG && y < -.13) v = Math.max(v, .62); U[i * 2 + 1] = C[N[q]][1] + v * C[N[q]][3]; } const cut = b.cut;
-  return (shells[o.wear] = { P, U, N: normals(P), sk, cut });
+  relax(P, b.P, b.N, o.f ? 30 : 14, mn, .09);
+  const S = P.slice(); relax(S, b.P, b.N, 18, -1, .09); const N = normals(S); // เงาของผ้าใช้ผิวที่เรียบกว่าตัวจริง
+  return (shells[o.wear] = { P, U: pix(P, N, o.f ? 1 : 0, o.wear), N, sk });
 }
 /** ชุดกีฬาจากรูป: o.wear = ชื่อชุด, o.main = สีทีม (แทนแดง), o.base = สีพื้น (แทนขาว) */
 export function buildShell(o) {
-  const b = shell(o), col = { cA: [1, 1, 1], cB: lin(o.base || '#ffffff', 1.15), cC: lin(o.main || '#d62f36', 1.55) }, G = geom(b.P, b.N, b.U, pick('wear', '', () => true), col); G.setAttribute('cut', new T.BufferAttribute(b.cut, 1)); const r = { hi: G, lo: G };
+  const b = shell(o), col = { cA: [1, 1, 1], cB: lin(o.base || '#ffffff', 1.15), cC: lin(o.main || '#d62f36', 1.55) }, G = geom(b.P, b.N, b.U, pick('idx', 'wear', (p) => p !== HAND && p !== FOOT), col), r = { hi: G, lo: G };
   if (b.sk) r.skirt = skirt(o, col); return r;
 }
 /** กระโปรง: ท่อจากเอวลงชายตามขอบในรูป เนื้อผ้าตามต้นขา */
 function skirt(o, col) {
-  const all = BODY.wear[o.wear].trunk, L = all.length - 1, i0 = all.findIndex((r) => r[0] < -.02), nu = 48, P = [], U = [], I = [], X = [], W = [], c = BODY.wcell.trunk; let j = 0;
+  const all = BODY.wear[o.wear].trunk, L = all.length - 1, i0 = all.findIndex((r) => r[0] < -.02), nu = 48, P = [], U = [], I = [], X = [], W = [], cx = BODY.box, lim = edge(o.wear); let j = 0;
   for (let i = i0; i <= L; i++, j++) { const r = all[i], y = r[0]; for (let k = 0; k <= nu; k++) {
-    const u = k / nu, t = ring(all, y, u, 2.35), e = 1 + .06 * (j / (L - i0)), wv = o.wear === 'dance' ? 1 + .05 * Math.sin(u * Math.PI * 22) * (j / (L - i0)) : 1; P.push(t[0] * e * wv, y + .09, t[1] * e * wv); U.push(c[0] + u * c[2], c[1] + i / L * c[3]);
+    const u = k / nu, t = ring(all, y, u, 2.35), e = 1.025 + .05 * (j / (L - i0)), wv = o.wear === 'dance' ? 1 + .05 * Math.sin(u * Math.PI * 22) * (j / (L - i0)) : 1; P.push(t[0] * e * wv, y + .09, t[1] * e * wv); U.push(.5 + lim(t[0] / PX, 744 - (y + .14) / PX) / (2 * cx[0]), (744 - (y + .14) / PX - cx[1]) / (cx[2] - cx[1]));
     const q = .8 * sm((-y - .1) / .2), s = sm(t[0] / .12 + .5), h = .5; X.push(0, 10, 13, 0); W.push(1 - q, q * s, q * (1 - s), 0); if (i < L && k < nu) { const a = j * (nu + 1) + k, b = a + nu + 1; I.push(a, a + 1, b, b, a + 1, b + 1); } } }
   const g = new T.BufferGeometry(), n = P.length / 3; g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.setAttribute('skinIndex', new T.Uint8BufferAttribute(X, 4)); g.setAttribute('skinWeight', new T.Float32BufferAttribute(W, 4)); g.setIndex(I); g.computeVertexNormals();
-  Object.keys(col).forEach((k) => { const a = []; for (let i = 0; i < n; i++) a.push(...col[k]); g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); }); g.setAttribute('cut', new T.BufferAttribute(new Float32Array(n).fill(1), 1)); return g;
+  Object.keys(col).forEach((k) => { const a = []; for (let i = 0; i < n; i++) a.push(...col[k]); g.setAttribute(k, new T.Float32BufferAttribute(a, 3)); }); return g;
 }
 
 /* ───────── ของสวม (เกาะกระดูกเดียว พิกัดของกระดูกนั้น) ───────── */
@@ -153,7 +170,7 @@ export function glove(hand, s, color) {
   const g = new T.Group(); hand.add(g); const L = mat(color, .38);
   add(g, geo('glove', () => sculpt(new T.SphereGeometry(1, 26, 20), (x, y, z) => { const k = y < 0 ? 1.06 - .12 * y * y : 1 - .3 * y * y; return [x * .05 * k + (y < 0 ? .006 * (1 - z * z) : 0), y * .083, z * .064 * k + (y < -.2 ? .008 : 0)]; })), L, 0, -.075, .004);
   const t = add(g, geo('thumb', () => { const q = new T.CapsuleGeometry(.021, .05, 6, 12); return q; }), L, -s * .026, -.055, .05); t.rotation.set(-.28, 0, -s * .1);
-  add(g, geo('cuff', () => new T.CylinderGeometry(.04, .045, .085, 22, 1)), L, 0, .03, 0); add(g, geo('strap', () => new T.CylinderGeometry(.0445, .0465, .032, 22, 1, true)), mat('#f3f1ea', .7), 0, .036, 0);
+  add(g, geo('cuff', () => new T.CylinderGeometry(.04, .045, .085, 22, 1)), L, 0, .03, 0); add(g, geo('strap', () => new T.CylinderGeometry(.0445, .0465, .032, 22, 1, true)), mat(color, .6), 0, .036, 0);
 }
 /** รองเท้ากีฬา: ตัวรองเท้า + พื้น + ลิ้นและเชือก · จุดกำเนิด = ข้อเท้า พื้นที่ y -.055 */
 export function shoe(ft, s, color, o) {
@@ -169,26 +186,41 @@ export function shoe(ft, s, color, o) {
 const face = (x, y, z, w, h, c) => (z < -.01 ? 1 : (Math.hypot(x / w, (y - c) / h) - 1) * .06);
 const HATS = {
   cap: [.011, 14, 1, (x, y, z) => y - .022 - .2 * z], swim: [.005, 10, 1, (x, y, z) => y + .012 - .5 * Math.max(z, -.03)], bike: [.026, 24, 1, (x, y, z) => y - .034 - .1 * z],
-  guard: [.02, 16, 1, (x, y, z) => Math.min(face(x, y, z, .062, .074, -.022), y + .082 - .25 * Math.max(0, z))], mongkhon: [.013, 18, 0, (x, y, z) => .011 - Math.abs(y - .044 - .16 * z)], band: [.008, 18, 0, (x, y, z) => .016 - Math.abs(y - .044 - .16 * z)],
+  guard: [.02, 16, 1, (x, y, z) => Math.min(face(x, y, z, .062, .074, -.022), y + .082 - .25 * Math.max(0, z))], mongkhon: [.013, 18, 0, () => 1, .011], band: [.008, 18, 0, () => 1, .016],
   ears: [.02, 10, 1, (x, y, z) => .042 - Math.hypot(y + .012, z + .002)]
 };
 const hm = {};
 function hatMat(color, kind) {
-  const k = color + (kind === 'bike'); if (hm[k]) return hm[k]; const m = hm[k] = M(color, kind === 'bike' ? .35 : .6, { side: T.DoubleSide });
-  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float cut;varying float vCut;varying vec3 vP;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCut=cut;vP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCut;varying vec3 vP;').replace('#include <map_fragment>', 'if(vCut<0.)discard;' + (kind === 'bike' ? 'if(abs(fract(vP.x/.036)-.5)<.2&&vP.y>.075-.02*cos(vP.z*40.)&&abs(vP.x)<.07)diffuseColor.rgb=vec3(.02);' : '')); };
-  m.customProgramCacheKey = () => 'sport-hat' + (kind === 'bike'); return m;
+  const w = HATS[kind][4], k = color + (kind === 'bike') + (w || ''); if (hm[k]) return hm[k]; const m = hm[k] = M(color, kind === 'bike' ? .35 : .6, { side: T.DoubleSide });
+  m.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float cut;varying float vCut;varying vec3 vP;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCut=cut;vP=position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vCut;varying vec3 vP;').replace('#include <map_fragment>', 'if(vCut<0.)discard;' + (w ? 'if(abs(vP.y-.044-.16*vP.z)>' + w + ')discard;' : '') + (kind === 'bike' ? 'if(abs(fract(vP.x/.036)-.5)<.2&&vP.y>.075-.02*cos(vP.z*40.)&&abs(vP.x)<.07)diffuseColor.rgb=vec3(.02);' : '')); };
+  m.customProgramCacheKey = () => 'sport-hat' + (kind === 'bike') + (w || ''); return m;
 }
 /** kind: cap swim bike guard mongkhon band ears */
 export function hat(head, kind, color, f, trim) {
   const [off, it, flat, fn] = HATS[kind], G = geo('hat' + kind + (f ? 1 : 0), () => {
     const b = shape(f ? 'f' : 'm', '00', flat), P = b.P.slice(), n = P.length / 3; relax(P, b.P, b.N, it, off * .7); const N = normals(P), cut = new Float32Array(n), ok = new Uint8Array(n), S = tri.head || (tri.head = (() => { const L = []; for (let t = 0; t < H.idx.length; t += 3) if ((H.part[H.idx[t]] & 7) === HEAD && H.weld[H.idx[t]] < 13380) L.push(H.idx[t], H.idx[t + 1], H.idx[t + 2]); return L; })());
-    for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) P[i * 3 + c] += N[i * 3 + c] * off * .6; P[i * 3 + 1] -= .73; cut[i] = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); ok[i] = cut[i] > 0; }
+    for (let i = 0; i < n; i++) { for (let c = 0; c < 3; c++) P[i * 3 + c] += N[i * 3 + c] * off * .6; P[i * 3 + 1] -= .73; cut[i] = fn(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); ok[i] = cut[i] > -.02; }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('cut', new T.BufferAttribute(cut, 1)); const L = []; for (let t = 0; t < S.length; t += 3) if (ok[S[t]] || ok[S[t + 1]] || ok[S[t + 2]]) L.push(S[t], S[t + 1], S[t + 2]); g.setIndex(L); return g; });
   const m = add(head, G, hatMat(color, kind)); m.castShadow = false;
   if (kind === 'cap') { const b = add(head, geo('brim', () => sculpt(new T.CylinderGeometry(1, 1, .005, 30, 1, false, -Math.PI / 2, Math.PI), (x, y, z) => [x * .074, y - .016 * x * x, z * .078 - (1 - z) * .0])), mat(trim || color, .8), 0, .052, f ? .098 : .108); b.rotation.x = .2; add(head, geo('btn', () => new T.SphereGeometry(.008, 8, 6)), mat(trim || color, .8), 0, f ? .125 : .13, 0); }
 }
-/** หางม้า: หลายช่อโค้งลงหลัง */
-export function pony(head, color) {
-  const g = geo('pony', () => { const L = [], rnd = (i) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = .012 + .012 * rnd(i), x = Math.cos(a) * r, y = Math.sin(a) * r, l = .19 + .07 * rnd(i + 5), c = new T.CatmullRomCurve3([new T.Vector3(x * .3, .045 + y * .3, -.1), new T.Vector3(x, .062 + y, -.135), new T.Vector3(x * 1.5, .03 + y, -.168), new T.Vector3(x * 1.7, .03 - l * .5, -.16 + y), new T.Vector3(x * .8, .03 - l, -.128 + y * .6)]); const q = new T.TubeGeometry(c, 14, .0125, 6), p = q.attributes.position, C = c.getSpacedPoints(14); for (let k = 0; k < p.count; k++) { const j = Math.floor(k / 7), w = j < 2 ? .7 : j > 9 ? Math.max(.06, 1 - (j - 9) / 5.2) : 1; p.setXYZ(k, C[j].x + (p.getX(k) - C[j].x) * w, C[j].y + (p.getY(k) - C[j].y) * w, C[j].z + (p.getZ(k) - C[j].z) * w); } q.computeVertexNormals(); L.push(q); } return mergeGeometries(L); });
-  add(head, g, mat(color, .42)); add(head, geo('tie', () => new T.TorusGeometry(.017, .0075, 8, 16)), mat('#15181f', .7), 0, .05, -.108).rotation.x = .3;
+/** เส้นผมเป็นช่อ: ท่อเรียวตามเส้นโค้ง C รัศมี r แบนตามแนวรัศมีหัว */
+function lock(pts, r, seg, thin) {
+  const c = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), q = new T.TubeGeometry(c, seg, r, 5), p = q.attributes.position, C = c.getSpacedPoints(seg);
+  for (let k = 0; k < p.count; k++) { const j = Math.floor(k / 6), t = j / seg, w = t < .2 ? .45 + t * 2.75 : t > .55 ? Math.max(.03, 1 - Math.pow((t - .55) / .45, 1.5)) : 1, o = C[j], v = [p.getX(k) - o.x, p.getY(k) - o.y, p.getZ(k) - o.z]; let d = 0, l = 1; if (thin) { const n = [o.x, o.y - .02, o.z - .036]; l = Math.hypot(...n); n.forEach((x, i) => { d += x / l * v[i]; }); n.forEach((x, i) => { v[i] -= x / l * d * thin; }); } p.setXYZ(k, o.x + v[0] * w, o.y + v[1] * w, o.z + v[2] * w); }
+  q.computeVertexNormals(); return q;
+}
+const rnd = (i) => { const v = Math.sin(i * 91.7) * 43758.5; return v - Math.floor(v); }, none = new T.BufferGeometry();
+function hair(head, key, color, f) { const g = geo(key, () => mergeGeometries(f())), m = add(head, g, mat(color, .5)); m.userData.lod = { hi: g, lo: key === 'pony' ? g : none }; }
+/** หางม้ามัดสูง + ปอยผมข้างหน้า */
+export function pony(head, color, bare) {
+  hair(head, 'pony', color, () => Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2, r = .009 + .014 * rnd(i), x = Math.cos(a) * r, y = Math.sin(a) * r, l = .2 + .07 * rnd(i + 5); return lock([[x * .4, .072 + y * .4, -.022], [x, .09 + y, -.072], [x * 1.5, .06 + y, -.112], [x * 1.8, .06 - l * .5, -.122 + y], [x * .9, .06 - l, -.098 + y * .7]], .0125, 12); }));
+  if (bare) hair(head, 'wisp', color, () => [-1, 1].flatMap((s) => [0, 1, 2].map((i) => lock([[s * .045, .088 - i * .012, .118 - i * .02], [s * (.072 + i * .003), .04, .112 - i * .018], [s * (.083 + i * .002), -.02, .092 - i * .014], [s * (.078 + i * .005), -.085 - .02 * rnd(i), .08 - i * .012]], .0042, 10))));
+  add(head, geo('tie', () => new T.TorusGeometry(.0165, .0075, 8, 16)), mat('#15181f', .7), 0, .083, -.05).rotation.x = .45;
+}
+/** ผมสั้นเป็นช่อชี้ (ชาย): ช่อไล่จากขวัญลงรอบหัว · low = มีผ้าคาด ผมสั้นเหนือผ้า */
+export function crop(head, color, low) {
+  hair(head, 'crop' + (low ? 1 : 0), color, () => { const L = []; for (let j = 0; j < 4; j++) for (let i = 0, n = 9 + j * 4; i < n; i++) {
+    const e = rnd(i * 7 + j * 31), th = (i + e * .7) / n * Math.PI * 2, front = Math.max(0, Math.cos(th)), a0 = .08 + j * .27, a1 = Math.min(a0 + .62 + .2 * e, low ? .95 : 1.62 - .5 * front - .1 * e), sw = .35 * (rnd(i + j * 11) - .3), P = (a, k) => { const t = th + sw * k, s = Math.sin(a); return [.099 * Math.sin(t) * s * (1 + .055 * k * k), .022 + .119 * Math.cos(a) * (1 + .055 * k * k), .036 + .121 * Math.cos(t) * s * (1 + .055 * k * k)]; };
+    if (a1 - a0 > .25) L.push(lock([P(a0, 0), P(a0 + (a1 - a0) * .35, .35), P(a0 + (a1 - a0) * .7, .7), P(a1, 1)], .0165, 7, .62)); } return L; });
 }

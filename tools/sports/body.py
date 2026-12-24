@@ -3,7 +3,7 @@
 รูปต้นฉบับไม่อยู่ใน repo: โฟลเดอร์ที่มี mh fh ms fs + <ชุด>.jpg <ชุด>-m.jpg (2576×1449)
   python3 tools/sports/body.py <โฟลเดอร์รูป> [ชุด,ชุด,…]
 ทุกชิ้นเป็นท่อหน้าตัดรี: แต่ละแถว = [y, กลางx, กลางz, ขวา(+x), ซ้าย(-x), หน้า(+z), หลัง(-z), นูนกลางหน้า, กว้างของนูน] (เมตร พิกัดของข้อต่อ)
-ลายถูกฉายจากรูปลงท่อ แล้วหารด้วยสีเฉลี่ย จึงย้อมสีผิว/ชุดได้ · alpha 255 = ผิว, 200 = ผ้าหรือผม"""
+sheet() เก็บรูปหน้า|หลังทั้งตัวเป็น wear-*.webp ให้ sport-human.js ฉายลงร่าง (หารด้วยสีเฉลี่ย จึงย้อมสีผิว/ชุดได้) · put() ทำแผ่นช่องแบบท่อเฉพาะชุดว่ายน้ำ = ผิวตัวของ human.py · alpha 255 = ผิว, 200 = ผ้าหรือผม"""
 import sys, json, os
 import numpy as np
 from PIL import Image, ImageFilter
@@ -79,12 +79,64 @@ def tidy(z, small=.02):
     f = np.repeat(np.repeat(o != q, k, 0), k, 1); f = np.asarray(Image.fromarray(np.pad(f, ((0, z.shape[0] - f.shape[0]), (0, z.shape[1] - f.shape[1]))).astype('uint8') * 255).filter(ImageFilter.MaxFilter(21))) > 0
     t = np.repeat(np.repeat(o, k, 0), k, 1); t = np.pad(t, ((0, z.shape[0] - t.shape[0]), (0, z.shape[1] - t.shape[1])), 'edge'); return np.where(f, t, z).astype(float), f
 
+# ── แผ่นชุด: ครึ่งซ้าย = ภาพด้านหน้า ครึ่งขวา = ภาพด้านหลัง (ตัดกรอบเดียวกันทุกชุด) → ฉายลงตัว 3D ตรงๆ ลายจึงต่อกันทั้งตัว
+BOX = (384, 290, 1362); SW, SH = 640, 896 # ครึ่งกว้างรอบแกนตัว, บน, ล่าง (px ของรูป) → ขนาดต่อครึ่ง
+def blobs(z, small):
+    """พลิกเกาะที่เล็กกว่า small พิกเซล (หาเกาะบนภาพย่อ 4 เท่า)"""
+    k = 4; H, W = z.shape[0] // k, z.shape[1] // k; q = z.reshape(H, k, W, k).mean((1, 3)) > .5; lab = np.zeros(q.shape, bool); o = q.copy()
+    for y0, x0 in np.argwhere(q | ~q):
+        if lab[y0, x0]: continue
+        st = [(y0, x0)]; lab[y0, x0] = 1; pts = []; v = q[y0, x0]
+        while st:
+            y, x = st.pop(); pts.append((y, x))
+            for a, b in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= a < H and 0 <= b < W and not lab[a, b] and q[a, b] == v: lab[a, b] = 1; st.append((a, b))
+        if len(pts) * k * k < small: i = np.array(pts); o[i[:, 0], i[:, 1]] = not v
+    up = lambda m: np.repeat(np.repeat(m, k, 0), k, 1); f = np.asarray(Image.fromarray((up(o != q) * 255).astype('uint8')).filter(ImageFilter.MaxFilter(9))) > 0; return np.where(f, up(o), z)
+def near(v):
+    """ดัชนีของจุดใน v ที่ใกล้สุดของทุกพิกเซล (jump flooding)"""
+    H, W = v.shape; Y, X = np.mgrid[:H, :W]; J = np.where(v, Y, -9999), np.where(v, X, -9999); D = (J[0] - Y) ** 2. + (J[1] - X) ** 2; k = 512
+    while k:
+        for dy in (-k, 0, k):
+            for dx in (-k, 0, k):
+                if dy or dx: a, b = np.clip(Y + dy, 0, H - 1), np.clip(X + dx, 0, W - 1); j, i = J[0][a, b], J[1][a, b]; d = (j - Y) ** 2. + (i - X) ** 2; m = d < D; D = np.where(m, d, D); J = np.where(m, j, J[0]), np.where(m, i, J[1])
+        k //= 2
+    return J
+def sheet(id, t, keep, CX, BX, isskin, f, blue, plain):
+    X, T, B = BOX; ys = np.linspace(T, B - 1, SH); out = []; med = lambda z, k: np.asarray(Image.fromarray((z * 255).astype('uint8')).filter(ImageFilter.MedianFilter(k))) > 127
+    inn = np.asarray(Image.fromarray((t.m * 255).astype('uint8')).filter(ImageFilter.MinFilter(21))) > 0; keep = keep & (inn | (t.a.max(2) < .7) | (t.a.max(2) - t.a.min(2) > .07)) # ริมเงาที่เป็นสีพื้นหลัง
+    for cx in (CX, BX):
+        dx = np.linspace(-X, X, SW); P = np.repeat((cx + dx)[None], SH, 0), np.repeat(ys[:, None], SW, 1); v = (t.m & keep)[P[1].astype(int), P[0].astype(int)]; v = np.asarray(Image.fromarray((v * 255).astype('uint8')).filter(ImageFilter.MinFilter(9))) > 0
+        if cx == CX: # ขอบนอกของลำตัว/ขาแต่ละระดับ (ไม่รวมแขน) → จุดบนตัวจะไม่อ่านสีเลยไปถึงมือ
+            E = []
+            for yv in range(T, B, 16):
+                j = min(SH - 1, int((yv - T) / (B - 1 - T) * (SH - 1))); q = []
+                for sg in (-1, 1):
+                    x_ = 0 if yv < 800 else 62; last = x_
+                    while x_ < 230: x_ += 1; i = int(round((sg * x_ + X) / (2 * X) * (SW - 1))); last = x_ if v[j, i] else last; x_ = 999 if x_ - last > 7 and last > 40 else x_
+                    q.append(last)
+                E.append(float(min(q)) if yv > 470 and max(q) < 215 else 300.)
+        c0 = t.at(*P); z0 = (isskin(c0) < .5) & v
+        if id != 'dance': z0 = np.where((ys[:, None] > 400) & (np.abs(dx)[None] > 118), np.asarray(Image.fromarray((z0 * 255).astype('uint8')).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(13))) > 0, z0) # ขอบแขนในเงาที่ดูเหมือนผ้า
+        N_ = near(v); c = c0[N_]; y = ys[:, None]; ax = np.abs(dx)[None]
+        z = z0[N_]; hair = (y < 372) & (ax < 95) & (c.max(-1) < .3) & (id.split('-m')[0] not in ('taekwondo', 'dance', 'shooting', 'weightlifting', 'wrestling')) if f else y < 0
+        z = z & ~hair & ~((y < 303) & np.ones_like(z)); z = blobs(med(z, 7), 560); z[(ys < 303)] = False
+        if f: z &= ~((y < 330) & (ax < 40) & (cx == CX))
+        hi, lo = c.max(-1), c.min(-1)
+        if blue: q = z & (hi - lo > .3) & (c[..., 0] == hi); q2 = z & ~q & ((hi - lo > .035) & (c[..., 2] == hi) | (hi < .3) & (blue == 1)); c[q] = .93; c[q2] = np.stack([.42 + .58 * hi, lo * .4, lo * .4], -1)[q2]
+        if plain: hi, lo = c.max(-1), c.min(-1); q = z & (hi - lo > .1) & (y > 868) & (y < 1040); c[q] = hi[q][:, None] * .5 + .47
+        hi, lo = c.max(-1), c.min(-1); q = z & (hi - lo < .1); c[q] = c[q].mean(-1, keepdims=True); q = z & (hi - lo >= .1) & (c[..., 0] == hi) & (np.abs(c[..., 1] - c[..., 2]) < .35 * (hi - lo)); c[q, 1:] = lo[q][:, None]
+        w = z.astype(float); g = np.asarray(Image.fromarray((w * 255).astype('uint8')).filter(ImageFilter.GaussianBlur(1.6))) / 255. # ขอบผ้าเรียบ + สีผ้าไหลออกนอกขอบ (ไม่มีสีผิวติดชาย)
+        e = np.asarray(Image.fromarray((z * 255).astype('uint8')).filter(ImageFilter.MinFilter(5))) > 0; c = c[near(e)] if e.any() else c; out.append(np.dstack([np.clip(c, 0, 1) * 255, 255 - 55 * g]))
+    p = os.path.join(ROOT, 'assets/sports/wear-%s.webp' % id); Image.fromarray(np.concatenate(out, 1).round().astype('uint8'), 'RGBA').save(p, quality=82, method=6, exact=True); print(id, os.path.getsize(p)); return E
+
 def wear(id, hem=838, skirt=0, acap=43, gi=0, arm=None, blue=0, plain=0):
     f = not id.endswith('-m'); t = Im(id); CX, BX, Y0, ZX = (459.5, 2117, 744, 1284) if f else (476.5, 2100, 744, 1277); h = Im('fh' if f else 'mh'); skin = lin(np.median(h.a[560:620, 400:460].reshape(-1, 3), 0)); lum = lambda q: q @ np.array([.2126, .7152, .0722])
     from PIL import ImageDraw
-    for x0, y0, x1, y1 in LOGO.get(id, []): k = np.linspace(0, 1, x1 - x0)[None, :, None]; t.a[y0:y1, x0:x1] = t.a[y0:y1, x0 - 6:x0].mean(1, keepdims=True) * (1 - k) + t.a[y0:y1, x1:x1 + 6].mean(1, keepdims=True) * k
     yy, xx = np.mgrid[:t.m.shape[0], :t.m.shape[1]]; a = t.a; body = Im('fs' if f else 'ms').m; W = t.m.shape[1]
-    if id[:4] not in ('boxi', 'muay'): # ผ้าขาวใกล้สีพื้นหลัง: ท่วมพื้นหลังจากขอบรูป หดเข้า 4 พิกเซล แล้วรวมกับตัวเปล่า + ด้านกลับซ้ายขวา + หน้า/หลัง (รูปวางตรงกันทุกใบ)
+    mk = os.path.join(SRC, 'mask-' + id + '.png'); fast = os.environ.get('FAST') and os.path.exists(mk) # FAST=1 ใช้เงาที่หาไว้รอบก่อน
+    if fast: t.m = np.asarray(Image.open(mk)) > 127
+    elif id[:4] not in ('boxi', 'muay'): # ผ้าขาวใกล้สีพื้นหลัง: ท่วมพื้นหลังจากขอบรูป หดเข้า 4 พิกเซล แล้วรวมกับตัวเปล่า + ด้านกลับซ้ายขวา + หน้า/หลัง (รูปวางตรงกันทุกใบ)
         g = np.abs(np.diff(a.mean(2), axis=1, prepend=0)) + np.abs(np.diff(a.mean(2), axis=0, prepend=0))
         flat = Image.fromarray(((g < .012) & (a.max(2) > .7) & (a.max(2) - a.min(2) < .035)).astype('uint8') * 255).filter(ImageFilter.MinFilter(3))
         for sx in range(4, W, 40):
@@ -99,11 +151,12 @@ def wear(id, hem=838, skirt=0, acap=43, gi=0, arm=None, blue=0, plain=0):
         k = np.arange(-400, 401); fr, bk = c[:, (CX + k).astype(int)], c[:, BX - k]; u = fr | bk; u = u | u[:, ::-1]; c[:, (CX + k).astype(int)] |= u; c[:, BX - k] |= u
         if arm: body = body & (np.minimum(np.abs(xx - CX), np.abs(xx - BX)) < 115)
         t.m = t.m | body | c
-    Image.fromarray((t.m * 255).astype('uint8')).save(os.path.join(SRC, 'mask-' + id + '.png'))
-    pony = (np.abs(xx - BX) < 75) & (yy < 372) & ((a.max(2) < .36) if f and id != 'muay-thai' else (a[..., 1] > a[..., 2] * 1.75) | (a.max(2) < .36) & (yy < 300)); F_ = t.only(~pony)
+    if not fast: Image.fromarray((t.m * 255).astype('uint8')).save(mk)
+    pony = (np.abs(xx - BX) < 75) & (yy < 372) & ((a.max(2) < .36) if f and id != 'muay-thai' else (a[..., 1] > a[..., 2] * 1.75) | (a.max(2) < .36) & (yy < 300)); F_ = t.only(~pony) if id[:4] == 'swim' else t
     isskin = lambda c: ((c[..., 1] - c[..., 2] > .2 * (c[..., 0] - c[..., 2])) & (c[..., 0] - c[..., 2] > .13) & (c[..., 1] > c[..., 0] * .44) & (c[..., 0] > .2)).astype(float)
     atlas = np.zeros((512, 1024, 3)); alpha = np.full((512, 1024), 200.); out = {}
     def put(name, c, sleeve=None, X=None):
+        if id[:4] != 'swim': return
         z = np.asarray(Image.fromarray(((1 - isskin(c)) * 255).astype('uint8')).filter(ImageFilter.MedianFilter(15))) / 255.; z, fx = tidy(z); c = c.copy(); n_ = len(c)
         if name == 'arm': # มีแขนเสื้อ = เหนือชายแขนเป็นผ้าทั้งวง · ไม่มี = ผิวทั้งแขน (ช่องแขนอยู่ในลายลำตัว)
             fr_ = z.mean(1); sl = np.median(fr_[int(n_ * .16):int(n_ * .26)]) > .6; k_ = np.where(fr_[int(n_ * .2):] < .5)[0]; h_ = int(n_ * .2) + (k_[0] if len(k_) else n_); w_ = z.copy()
@@ -159,12 +212,21 @@ def wear(id, hem=838, skirt=0, acap=43, gi=0, arm=None, blue=0, plain=0):
             a_, nn = ax(-y[j, 0]); rr = np.interp(y[j, 0], R[::-1, 0], R[::-1, 3]); mm = np.interp(y[j, 0], R[::-1, 0], R[::-1, 1]); q = (mm + np.clip(x[j] - mm, -.82 * rr, .82 * rr)) / S; px, py = a_[0] + nn[0] * q, a_[1] + nn[1] * q; c[j] = F_.at(px, py) * w[j][:, None] + F_.at(BX + CX - px, py) * (1 - w[j][:, None])
         put(name, c)
     limb('arm', arm or ([(365, 395), (247, 551), (143, 706)] if f else [(372, 395), (252, 559), (146, 726)]), [.28, .27], -.03, .545, 36, lambda d: IP(d, [.04, .17, .55], [acap, acap - 1, 58 if gi else 40 if f else 46]))
-    put('trunk', ct[0], out.pop('sleeve'), ct[1])
+    put('trunk', ct[0], out.pop('sleeve', None), ct[1])
     zx = lambda y: IP(y, [744, 1050, 1352], [1294, 1272, 1252] if f else [1294, 1268, 1248])
     def dep(c, r): return min(t.reach((zx(c[1]), c[1]), (1, 0)), r * 1.3), min(t.reach((zx(c[1]), c[1]), (-1, 0)), r * 1.35)
     limb('leg', [(397, 744), (380, 1050), (366, 1352)] if f else [(405, 744), (383, 1050), (360, 1352)], [.42, .41], -.09, .79, 44, lambda d: IP(d, [0, .15, .42, .8], [74, 80, 66, 66] if gi else [74, 74, 52, 46]) if f or gi else IP(d, [0, .15, .29, .32, .45, .8], [80, 90, 94, 62, 56, 52]), dep, 1)
-    im = np.dstack([np.clip(srgb(np.clip(atlas, 0, 1)), 0, 1) * 255, alpha]).round().astype('uint8'); p = os.path.join(ROOT, 'assets/sports/wear-%s.webp' % id); Image.fromarray(im, 'RGBA').save(p, quality=84, method=6, exact=True); print(id, os.path.getsize(p))
-    return {k: [[round(float(q), 4) for q in r] for r in v] for k, v in out.items()}
+    im = np.dstack([np.clip(srgb(np.clip(atlas, 0, 1)), 0, 1) * 255, alpha]).round().astype('uint8')
+    if id[:4] == 'swim': Image.fromarray(im, 'RGBA').save(os.path.join(SRC, 'wear-%s.webp' % id), quality=92, exact=True)
+    for x0, y0, x1, y1 in LOGO.get(id, []): pony[y0:y1, x0:x1] = True # ตรา → เติมด้วยผ้าข้างเคียง
+    gap = np.zeros(pony.shape, bool) # พื้นหลังระหว่างขา: ไล่จากระดับเข่าขึ้นไปเฉพาะส่วนที่ต่อกัน ผ้าขาวจึงไม่โดน
+    for c_ in (CX, BX):
+        c_ = int(c_); lo, hi = c_ - 60, c_ + 60; y = 1120; m = np.abs(a[y, lo:hi] - np.median(a[y, c_ - 5:c_ + 6], 0)).max(1) < .045; m &= np.abs(np.arange(120) - 60) < 45
+        while y > 740 and m.any():
+            g = np.convolve(m, np.ones(7), 'same') > 0; gap[y, lo:hi] = g; ref = a[y, lo:hi][m].mean(0); y -= 1; m = g & (np.abs(a[y, lo:hi] - ref).max(1) < .045)
+    if os.environ.get('GAPDBG'): Image.fromarray((np.where(gap[..., None], [1, 0, 1], np.clip(a, 0, 1)) * 255).astype('uint8')[700:1130]).save(os.path.join(SRC, 'gap-%s.png' % id))
+    out['edge'] = sheet(id, t, ~pony & ~gap, CX, BX, isskin, f, blue, plain) # แผ่นช่องแบบเดิมของชุดว่ายน้ำ = ผิวตัวให้ human.py
+    return {k: v if k == 'edge' else [[round(float(q), 4) for q in r] for r in v] for k, v in out.items()}
 J = {'boxing': {}, 'football': {}, 'basketball': {}, 'badminton': {}, 'table-tennis': {}, 'tennis': dict(skirt=1, hem=866), 'taekwondo': dict(gi=1, hem=812, acap=54), 'judo': dict(gi=1, hem=812, acap=58), 'bjj': dict(gi=1, hem=812, acap=58), 'muay-thai': {}}
 ARM = [(372, 395), (281, 584), (248, 777)] # รูปชุดยูโด/บีเจเจชาย: แขนแนบตัวกว่ารูปอื่น
 J.update({'swim': {}, 'swim-m': dict(acap=50), 'boxing-m': dict(acap=50), 'muay-thai-m': dict(acap=50), 'football-m': dict(acap=52, plain=1), 'basketball-m': dict(acap=50), 'badminton-m': dict(acap=52, blue=1), 'table-tennis-m': dict(acap=52, blue=1), 'tennis-m': dict(acap=52, blue=1),
@@ -178,6 +240,6 @@ part = len(sys.argv) > 2
 with Pool(4) as pool: r = pool.map(job, list(J), 1)
 OLD = json.loads(open(os.path.join(ROOT, 'sport-body.js')).read().split('BODY = ', 1)[1].rstrip().rstrip(';')) if part else None
 rel = lambda C, w, h: {k: [(x + PAD) / w, (y + PAD) / h, (a - 2 * PAD) / w, (b - 2 * PAD) / h] for k, (x, y, a, b) in C.items()}
-D = {'wcell': rel(WC, 1024, 512), 'wear': dict(OLD['wear'] if part else {}, **dict(zip(J, r)))}
+D = {'wcell': rel(WC, 1024, 512), 'box': BOX, 'wear': dict(OLD['wear'] if part else {}, **dict(zip(J, r)))}
 s = '/* สร้างโดย tools/sports/body.py — ห้ามแก้มือ · หน้าตัดของร่างกายที่วัดจากรูปอ้างอิง (เมตร) */\nexport const BODY = ' + json.dumps(D, separators=(',', ':')) + ';\n'
 open(os.path.join(ROOT, 'sport-body.js'), 'w').write(s); print(len(s))
