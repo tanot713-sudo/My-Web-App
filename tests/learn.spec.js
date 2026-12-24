@@ -170,7 +170,7 @@ async function openWith(page, path, seed) {
   }, seed);
   await page.clock.setFixedTime(NOW);
   await page.goto(path, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav');
+  await page.waitForSelector('nav.ome-nav', { state: path === '/typing.html' ? 'attached' : 'visible' }); // หน้าเกมซ่อนแถบเว็บ
   return errors;
 }
 const summary = (p) => p.evaluate(() => window.LearnCore.summary());
@@ -214,7 +214,7 @@ test('ย้าย XP เดิมจากหลายหน้า: ยอด�
 
 test('หน้าเรียนให้ XP เข้าระบบกลางตอนผ่านแบบฝึก (โค้ดหน้าเดิมเรียก LearnCore.award ก่อนบันทึกคีย์ตัวเอง)', async ({ page }) => {
   const errors = await openWith(page, '/typing.html', { 'tanot:music:xp': '100' });
-  // หน้าพิมพ์ดีด: ไม่มี XP เดิม — จบรอบจับเวลา = 10
+  // หน้าสอนพิมพ์: ไม่มี XP เดิม — จบรอบจับเวลา = 10
   const before = await summary(page);
   expect(before.legacy).toBe(100);
   await page.evaluate(() => window.LearnCore.award('typing', 10));

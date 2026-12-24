@@ -10,190 +10,149 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="theme-boot.js"></script>
 <script src="data-registry.js"></script>
 <script src="tanot-data.js"></script>
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
 <script src="shell.js" defer></script>
 <style>
-/* เฉพาะหน้านี้ — ปุ่ม/การ์ด/crumb/สลับภาษา มาจาก theme.css (data-layout="reader") */
-.tt-page{max-width:1080px}
-.crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
-.crumb-row .crumb{margin-bottom:0}
-.tt-head-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:var(--ome-radius-lg);flex-shrink:0;
-  background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
-.tt-head-icon .ome-icon{width:24px;height:24px}
-.tt-page .page-head{margin-bottom:var(--ome-sp-4)}
+/* สีทั้งหมดมาจาก --game-* / --kt-* ใน game-theme.css (body.game.keytown) */
+:is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+.game .page{padding:0!important;overflow:hidden}
+.game [hidden]{display:none!important}
+.ty-view{position:relative;flex:1 1 0;min-height:170px;overflow:hidden}
+.ty-3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.ty-bar{position:absolute;z-index:3;inset:0 0 auto;display:flex;gap:8px;align-items:center;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px)}
+.ty-bar > *{pointer-events:auto;flex:none}
+.ty-bar .sp{flex:1 1 0;min-width:0}
+.ty-pill{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;padding:0 14px;border-radius:99px;background:var(--kt-pill);line-height:44px;font-size:var(--ome-fs-base);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ty-note{position:absolute;pointer-events:none;width:max-content;z-index:3;left:50%;bottom:12px;translate:-50% 0;max-width:calc(100% - 24px);margin:0;padding:8px 16px;border-radius:14px;background:var(--kt-tag);color:var(--kt-tag-ink);font-size:var(--ome-fs-base)}
+.ty-note:not([hidden]) + .ty-note{bottom:60px}
+/* ป้ายเหนือตัวละคร: ตำแหน่งมาจาก typing-3d.js · ไม่มีฉาก = เรียงกลางจอ */
+.ty-tags{position:absolute;inset:0;z-index:2;pointer-events:none}
+.ty-tag{pointer-events:none;border-radius:16px;padding:4px 14px;background:var(--kt-tag);color:var(--kt-tag-ink);font-size:var(--ome-fs-md);line-height:1.6;white-space:nowrap}
+#tags button.ty-tag{pointer-events:auto;min-height:44px;font-size:var(--ome-fs-md);background:var(--kt-tag);color:var(--kt-tag-ink)}
+@media (hover:hover) and (pointer:fine){#tags button.ty-tag:hover{background:var(--kt-key)}}
+.on .ty-tag{position:absolute;left:0;top:0;will-change:transform}
+.ty-view:not(.on) .ty-tags{display:flex;flex-wrap:wrap;gap:12px;align-content:start;justify-content:center;padding:clamp(66px,14vh,150px) 16px 16px}
+.ty-view:not(.on,.flat) .ty-tags{visibility:hidden}
 
-.tt-tabs{margin-bottom:0}
-.tt-track-desc{font-size:var(--ome-fs-sm);color:var(--ome-text-2);margin-top:10px;line-height:1.6}
-.tt-track-desc:empty{display:none}
+.ty-play{flex:none;padding:4px calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 8px) calc(env(safe-area-inset-left,0px) + 8px)}
+.ty-word{display:grid;align-content:center;min-height:76px;text-align:center;font-size:clamp(32px,5.2vh,48px);line-height:1.55;font-weight:600}
+.ty-word:not(.long){display:block}
+.ty-word.long{font-size:clamp(20px,3.4vh,30px);line-height:1.6;min-height:3.3em}
+.ty-word.long div{min-height:1.6em}
+.ty-word .d{color:var(--game-gold)}
+.ty-word .n{box-shadow:0 4px 0 var(--game-gold)}
+.ty-word .n.x{color:var(--game-err);box-shadow:0 4px 0 var(--game-err)}
+.ty-word .r{color:var(--game-dim)}
+.ty-res{display:grid;justify-items:center;gap:6px;padding:8px 0 10px;text-align:center}
+.ty-res h2{margin:0;font-size:var(--ome-fs-lg);line-height:1.4}
+.ty-res p{margin:0;font-size:var(--ome-fs-base)}
+.ty-nums{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;align-items:baseline;font-variant-numeric:tabular-nums}
+.ty-nums b{font-size:26px;line-height:1.3}
+.ty-nums span{white-space:nowrap}
+.ty-go{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-top:4px}
+.ty-foot{display:flex;gap:16px;align-items:center;justify-content:center;min-height:48px;padding-top:4px}
+#fingerHint{margin:0;color:var(--game-dim);font-size:var(--ome-fs-base)}
+#fingerHint:empty{display:none}
+#typingRoot > h1{width:auto;height:auto}
+#hiddenInput{position:absolute;font-size:16px;width:1px;height:1px;opacity:0;border:0;padding:0}
 
-.tt-track-progress{display:flex;align-items:center;gap:8px;margin-top:8px;max-width:320px}
-.tt-track-progress-bar{flex:1;height:6px;border-radius:var(--ome-radius-pill);background:var(--ome-surface-2);overflow:hidden}
-.tt-track-progress-fill{height:100%;border-radius:inherit;background:var(--ome-accent);transition:width var(--ome-dur-3) var(--ome-ease);width:0%}
-.tt-track-progress-label{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong);flex-shrink:0;padding:1px 8px;border-radius:var(--ome-radius-pill);background:color-mix(in srgb,var(--ome-surface-0) 90%,transparent)} /* พื้นรองโปร่ง: ตัวเลขอยู่บนภาพพื้นหลังโดยตรง */
+#combo{flex:none}
+/* แป้นบนจอ · ตอนสรุปผลหลบให้ฉากกว้างขึ้น */
+.ty-res:not([hidden]) ~ #virtualKeyboard{display:none!important}
+#virtualKeyboard{display:grid;gap:5px;max-width:780px;margin:4px auto 0;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tt-kbrow{display:flex;gap:clamp(3px,.6vw,6px);justify-content:center}
+.tt-key{--k:var(--kt-key);flex:0 1 52px;min-width:0;display:grid;place-items:center;height:clamp(38px,5vh,46px);margin-bottom:4px;border-radius:9px;background:var(--k);color:var(--kt-key-ink);box-shadow:0 4px 0 color-mix(in srgb,var(--k) 78%,var(--kt-key-ink));font-size:clamp(16px,2.4vw,20px);font-weight:600;cursor:pointer}
+.tt-key.home{text-decoration:underline;text-underline-offset:4px}
+.tt-shift{flex:1 1 52px;max-width:92px;cursor:default}
+.tt-space{flex:0 1 340px}
+#virtualKeyboard:not(.plain) .tt-key{--k:color-mix(in srgb,var(--z,var(--kt-key)) 22%,var(--kt-key))}
+.f-lp,.f-rp{--z:var(--kt-f1)}.f-lr,.f-rr{--z:var(--kt-f2)}.f-lm,.f-rm{--z:var(--kt-f3)}.f-li{--z:var(--kt-f4)}.f-ri{--z:var(--kt-f5)}
+#virtualKeyboard .tt-key.next{--k:var(--game-gold);color:var(--game-on-gold)}
+.tt-key.pressed{transform:translateY(4px);box-shadow:none}
+#virtualKeyboard .tt-key.bad{--k:var(--game-err-fill);color:var(--game-white)}
 
-.tt-thai-hint{display:none;align-items:center;gap:8px;background:var(--ome-warn-soft);color:var(--ome-warn-ink);border-radius:var(--ome-radius-md);
-  padding:9px 14px;margin-top:10px;font-size:var(--ome-fs-sm);font-weight:600}
+/* กล่อง */
+.ty-row{display:flex;align-items:center;gap:12px;min-height:56px;font-size:var(--ome-fs-md)}
+.ty-row .grow{flex:1;min-width:0}
+.ty-have{color:var(--game-dim)}
+.ty-line + .ty-line{margin-top:var(--ome-sp-4)}
+.ty-line h3{margin:0 0 6px;font-size:var(--ome-fs-md);line-height:1.4}
+.ty-stops{display:flex;flex-wrap:wrap;gap:8px}
+.game .ty-stop{width:44px;min-width:44px;padding:0;border-radius:99px;font-variant-numeric:tabular-nums}
+.game .ty-stop.on{background:var(--game-gold);color:var(--game-on-gold)}
+.game .ty-stop[aria-current]{outline:3px solid var(--game-ink);outline-offset:2px}
 
-.tt-layout{display:grid;grid-template-columns:220px 1fr;gap:18px;margin-top:16px;align-items:start}
-@media(max-width:760px){.tt-layout{grid-template-columns:1fr}}
-
-.tt-lesson-list{display:flex;flex-direction:column;gap:var(--ome-sp-2)}
-.tt-lesson{justify-content:space-between;gap:8px}
-.tt-lesson-title{display:inline-flex;align-items:center;gap:6px}
-.tt-lesson-title .ome-icon{color:var(--ome-text-2)}
-.tt-lesson-best{font-size:var(--ome-fs-xs);color:var(--ome-ok-ink);font-weight:700;flex-shrink:0}
-.tt-lock-msg{display:none;background:var(--ome-warn-soft);color:var(--ome-warn-ink);border-radius:var(--ome-radius-md);padding:8px 12px;
-  font-size:var(--ome-fs-xs);font-weight:600;margin-bottom:8px}
-
-.tt-main{position:relative;padding:24px;overflow:hidden}
-.tt-stats{display:flex;gap:26px;margin-bottom:18px;flex-wrap:wrap}
-.tt-stat{display:flex;flex-direction:column;gap:2px}
-.tt-stat b{font-size:22px;font-weight:700;color:var(--ome-accent-strong);font-variant-numeric:tabular-nums}
-.tt-stat span{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;letter-spacing:.03em}
-.tt-stats .tt-stat:first-child b{font-size:30px}
-
-.tt-progress-bar{height:5px;border-radius:var(--ome-radius-pill);background:var(--ome-surface-2);overflow:hidden;margin-bottom:16px}
-.tt-progress-fill{height:100%;border-radius:inherit;background:var(--ome-accent);width:0%;transition:width .2s ease-out}
-
-.tt-practice-area{position:relative;background:var(--ome-surface-2);border-radius:var(--ome-radius-lg);padding:22px;cursor:text;min-height:90px;
-  border:1px solid var(--ome-border);transition:border-color var(--ome-dur-2)}
-.tt-practice-area:focus-within{border-color:var(--ome-accent)}
-.tt-practice-text{font-family:var(--ome-font-mono);font-size:18px;line-height:1.9;letter-spacing:.2px;word-break:break-word}
-.tt-char{color:var(--ome-text-3);transition:color .1s}
-.tt-char.correct{color:var(--ome-text-1)}
-.tt-char.wrong{color:var(--ome-err-ink);background:var(--ome-err-soft);border-radius:3px}
-.tt-char.cursor{border-left:2px solid var(--ome-accent);animation:tt-blink 1s step-end infinite}
-@keyframes tt-blink{50%{border-color:transparent}}
-@media (prefers-reduced-motion: reduce){.tt-char.cursor{animation:none}}
-.tt-hidden-input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.tt-focus-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  background:color-mix(in srgb, var(--ome-surface-2) 85%, transparent);border-radius:var(--ome-radius-lg);font-size:var(--ome-fs-sm);font-weight:600;
-  color:var(--ome-text-2);pointer-events:none;backdrop-filter:blur(2px)}
-.tt-practice-area.done .tt-focus-hint{display:none}
-
-.tt-keyboard{margin-top:22px;display:flex;flex-direction:column;gap:6px;align-items:center;container-type:inline-size}
-/* คีย์บอร์ดเสมือน: แถวเต็มความกว้างกล่อง คีย์ยืด-หดเท่าๆ กัน (สูงสุด 34px) → ย่อทั้งชุดตามหน้าจอ ไม่ล้น ไม่ต้องเลื่อน */
-.tt-kbrow{display:flex;gap:5px;width:100%;justify-content:center}
-.tt-key{flex:1 1 0;min-width:0;max-width:34px;height:34px;border-radius:var(--ome-radius-md);background:var(--ome-surface-2);border:1px solid var(--ome-border);
-  display:flex;align-items:center;justify-content:center;font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2);overflow:hidden;
-  transition:transform .1s,background .12s,color .12s;box-shadow:0 2px 0 var(--ome-border)}
-.tt-key.home{border-bottom:3px solid var(--ome-border-strong)}
-.tt-key.pressed{transform:translateY(2px) scale(.94);box-shadow:none}
-/* โซนสีนิ้ว — ใช้ selector แบบ class เดี่ยว (ไม่ผูกกับ .tt-key) เพื่อให้ใช้ซ้ำกับชิปคำอธิบายสี (.tt-flegend-chip) ได้ด้วย
-   specificity (0,1,0) ต่ำกว่า .tt-key.next (0,2,0) เสมอ ปุ่ม "ถัดไป" จึงทับสีนิ้วด้วยสีเน้นได้ไม่ว่าอยู่โซนไหน
-   8 โซน = สีกราฟ 8 สี (CVD-validated) ผสมพื้นการ์ดเป็นพื้นอ่อน — เปลี่ยนตามโหมดสว่าง/มืดเอง */
-.f-lp{--z:var(--ome-chart-8)}
-.f-lr{--z:var(--ome-chart-2)}
-.f-lm{--z:var(--ome-chart-4)}
-.f-li{--z:var(--ome-chart-3)}
-.f-ri{--z:var(--ome-chart-1)}
-.f-rm{--z:var(--ome-chart-7)}
-.f-rr{--z:var(--ome-chart-5)}
-.f-rp{--z:var(--ome-text-2)}
-:is(.f-lp,.f-lr,.f-lm,.f-li,.f-ri,.f-rm,.f-rr,.f-rp){background:color-mix(in srgb, var(--z) 16%, var(--ome-surface-1));color:color-mix(in srgb, var(--z) 38%, var(--ome-text-1))}
-.tt-key.next{background:var(--ome-accent);color:var(--ome-on-accent);border-color:var(--ome-accent);transform:scale(1.08)}
-.tt-key.tt-space{flex:0 1 220px;max-width:220px}
-.tt-key.tt-shift{flex:2.2 1 0;max-width:56px;font-size:var(--ome-fs-xs)}
-.tt-keyboard.shifted .tt-key:not(.tt-shift):not(.next){font-weight:700}
-@media(max-width:600px){.tt-kbrow{gap:3px}.tt-keyboard{gap:4px}.tt-key{height:clamp(26px,8.2cqw,34px)}}
-
-.tt-finger-hint{text-align:center;font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-accent-strong);min-height:1.4em;margin-top:8px}
-.tt-flegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
-.tt-flegend-chip{font-size:var(--ome-fs-xs);font-weight:700;padding:3px 9px;border-radius:var(--ome-radius-pill)}
-
-.tt-toolbar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
-.tt-finger-toggle{display:flex;align-items:center;gap:6px;font-size:var(--ome-fs-xs);color:var(--ome-text-2);cursor:pointer;margin-left:auto}
-.tt-finger-toggle input{accent-color:var(--ome-accent)}
-
-.tt-result{display:none;position:absolute;inset:0;background:color-mix(in srgb, var(--ome-surface-1) 78%, transparent);backdrop-filter:blur(6px);
-  border-radius:var(--ome-card-r);flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
-  padding:20px;opacity:0;transform:scale(.94);transition:opacity .25s ease-out,transform .25s var(--ome-ease)}
-.tt-result.show{opacity:1;transform:scale(1)}
-.tt-result h2{font-size:var(--ome-fs-xl);color:var(--ome-accent-strong);margin:0}
-.tt-result-row{display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
-.tt-result-row .tt-stat b{font-size:30px}
-.tt-result-actions{display:flex;gap:10px;margin-top:6px}
-
-.tt-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:var(--ome-card-r)}
-.tt-confetti-piece{position:absolute;top:-10px;width:8px;height:8px;border-radius:2px;animation:tt-confetti-fall linear forwards}
-@keyframes tt-confetti-fall{to{transform:translateY(220px) rotate(360deg);opacity:0}}
-@media (prefers-reduced-motion: reduce){.tt-confetti{display:none}}
-@media(max-width:600px){.tt-main{padding:16px}}
+@media (max-width:640px){#fingerHint{display:none}.tt-key{height:46px}.tt-shift{flex-basis:40px}}
+@media (max-width:640px) and (max-height:700px){.tt-key{height:40px}.ty-word{min-height:60px}}
+@media (max-height:500px) and (orientation:landscape){ /* มือถือนอน: ฉากซ้าย แป้นขวา */
+  .game .page{flex-direction:row}.ty-view{flex:1 1 42%}.ty-play{flex:1 1 58%;min-width:0;overflow:auto;padding-top:calc(env(safe-area-inset-top,0px) + 4px)}
+  .ty-word{min-height:0;font-size:28px}.ty-word.long{font-size:18px}.tt-key{height:36px}#fingerHint{display:none}
+}
+/* คีย์บอร์ดของมือถือ/iPad เปิดอยู่: เหลือฉากกับคำที่พิมพ์ */
+.kb .ty-foot{display:none}
+.kb .ty-view{min-height:90px}
+.kb .ty-play{padding-bottom:10px}
+@media (prefers-reduced-motion:no-preference){.tt-key{transition:transform .06s}}
 </style>
 </head>
-<body data-layout="reader">
-<main class="page tt-page" id="typingRoot">
-<div class="crumb-row">
-  <nav class="crumb"><a href="area.html?a=work" data-i18n="crumbResp">งานที่รับผิดชอบ</a><span class="sep">/</span><span data-i18n="crumbTyping">สอนพิมพ์</span></nav>
-</div>
-
-<div class="page-head">
-  <span class="tt-head-icon"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-keyboard"/></svg></span>
-  <h1 data-i18n="pageTitle">สอนพิมพ์</h1>
-</div>
-
-<div class="tabs tt-tabs" id="trackTabs" role="tablist"></div>
-<div class="tt-track-desc" id="trackDesc"></div>
-<div class="tt-track-progress" id="trackProgress">
-  <div class="tt-track-progress-bar"><div class="tt-track-progress-fill" id="trackProgressFill"></div></div>
-  <span class="tt-track-progress-label" id="trackProgressLabel"></span>
-</div>
-<div class="tt-thai-hint" id="thaiKbWarn" role="status" data-i18n="thaiKbWarn">แป้นพิมพ์ยังไม่ใช่ภาษาไทย (เกษมณี)</div>
-
-<div class="tt-toolbar-row">
-  <button class="btn sm tt-sprint-btn" id="sprintEnBtn" type="button" data-i18n="sprintEn">ทดสอบจับเวลา 60 วิ (อังกฤษ)</button>
-  <button class="btn sm tt-sprint-btn" id="sprintThBtn" type="button" data-i18n="sprintTh">ทดสอบจับเวลา 60 วิ (ไทย)</button>
-  <label class="tt-finger-toggle"><input type="checkbox" id="fingerColorToggle"><span data-i18n="showFingerColors">แสดงสีโซนนิ้ว</span></label>
-</div>
-
-<div class="tt-layout">
-  <div>
-    <div class="tt-lock-msg" id="lockMsg"></div>
-    <div class="tt-lesson-list" id="lessonList"></div>
+<body class="game keytown town" data-layout="app" data-no-tabbar>
+<main class="page" id="typingRoot">
+  <h1 class="sr-only" data-i18n="typing.title">สอนพิมพ์</h1>
+  <div class="ty-view" id="view">
+    <div class="ty-bar">
+      <a class="btn icon" id="home" href="games.html" data-i18n-attr="aria-label:typing.games" aria-label="เกม"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></a>
+      <button type="button" class="btn icon" id="back" data-i18n-attr="aria-label:typing.back" aria-label="กลับเมือง" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
+      <span class="ty-pill" id="score"></span><span class="sp"></span><span class="ty-pill" id="combo" hidden></span>
+      <button type="button" class="btn icon" id="settings" data-i18n-attr="aria-label:typing.settings" aria-label="ตั้งค่า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button>
+    </div>
+    <div class="ty-tags" id="tags"></div>
+    <p class="ty-note" id="no3d" data-i18n="typing.no3d" hidden>เครื่องนี้เปิดภาพ 3D ไม่ได้</p>
+    <p class="ty-note" id="kbWarn" role="status" hidden></p>
   </div>
-
-  <div class="tt-main card">
-    <div class="tt-stats">
-      <div class="tt-stat"><b id="statWpm">0</b><span data-i18n="statsWpm">คำ/นาที</span></div>
-      <div class="tt-stat"><b id="statAcc">100%</b><span data-i18n="statsAcc">ความแม่นยำ</span></div>
-      <div class="tt-stat"><b id="statTime">0s</b><span id="statTimeLabel" data-i18n="statsTime">เวลา</span></div>
+  <div class="ty-play" id="play">
+    <div class="ty-word" id="practiceText" data-i18n-skip></div>
+    <div class="ty-res" id="resultPanel" role="status" hidden>
+      <h2 id="resultTitle"></h2>
+      <div class="ty-nums"><span><b id="resultWpm"></b> <span data-i18n="typing.speed">คำ/นาที</span></span><span><span data-i18n="typing.acc">แม่น</span> <b id="resultAcc"></b></span><span><span data-i18n="typing.best">ดีที่สุด</span> <b id="resultBest"></b></span></div>
+      <p id="resultDish" hidden><span data-i18n="typing.newDish">เมนูใหม่ในตลาด</span> <b id="dishName" data-i18n-skip></b></p>
+      <div class="ty-go"><button type="button" class="btn" id="retryBtn"></button><button type="button" class="btn primary" id="nextBtn"></button></div>
     </div>
-
-    <div class="tt-progress-bar"><div class="tt-progress-fill" id="progressFill"></div></div>
-
-    <div class="tt-practice-area" id="practiceArea">
-      <div class="tt-practice-text" id="practiceText" data-i18n-skip></div>
-      <input class="tt-hidden-input" id="hiddenInput" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <div class="tt-focus-hint" id="focusHint" data-i18n="clickToFocus">คลิกที่นี่เพื่อเริ่มพิมพ์</div>
-    </div>
-
-    <div class="tt-finger-hint" id="fingerHint"></div>
-    <div class="tt-keyboard" id="virtualKeyboard" data-i18n-skip></div>
-    <div class="tt-flegend" id="fingerLegend"></div>
-
-    <div class="tt-result" id="resultPanel">
-      <div class="tt-confetti" id="confettiLayer"></div>
-      <h2 id="resultTitleEl" data-i18n="resultTitle">จบบทเรียนแล้ว!</h2>
-      <div class="tt-result-row">
-        <div class="tt-stat"><b id="resultWpm">0</b><span data-i18n="resultWpm">ความเร็ว</span></div>
-        <div class="tt-stat"><b id="resultAcc">100%</b><span data-i18n="resultAcc">ความแม่นยำ</span></div>
-        <div class="tt-stat"><b id="resultBest">0</b><span id="resultBestLabel" data-i18n="resultBest">สถิติที่ดีที่สุด</span></div>
-      </div>
-      <div class="tt-result-actions">
-        <button class="btn" id="retryBtn" type="button" data-i18n="btnRetry">ฝึกซ้ำ</button>
-        <button class="btn primary" id="nextBtn" type="button" data-i18n="btnNext">บทถัดไป</button>
-      </div>
-    </div>
+    <input id="hiddenInput" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i18n-attr="aria-label:typing.title" aria-label="สอนพิมพ์">
+    <div id="virtualKeyboard" aria-hidden="true" data-i18n-skip></div>
+    <div class="ty-foot"><p id="fingerHint"></p><button type="button" class="btn primary" id="startBtn" data-i18n="typing.type" hidden>เริ่มพิมพ์</button><button type="button" class="btn" id="act"></button></div>
   </div>
-</div>
-
 </main>
+<dialog class="dialog" id="shopDlg" aria-labelledby="shopTitle">
+  <div class="dialog-head"><h2 id="shopTitle" data-i18n="typing.shop">แต่งเมือง</h2><span id="shopCoins"></span></div>
+  <div class="dialog-body" id="shopList"></div>
+  <div class="dialog-foot"><button type="button" class="btn" id="shopClose" data-close data-i18n="typing.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="mapDlg" aria-labelledby="mapTitle">
+  <div class="dialog-head"><h2 id="mapTitle" data-i18n="typing.stations">เลือกสถานี</h2></div>
+  <div class="dialog-body" id="mapList"></div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="typing.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="setDlg" aria-labelledby="setTitle">
+  <div class="dialog-head"><h2 id="setTitle" data-i18n="typing.settings">ตั้งค่า</h2></div>
+  <div class="dialog-body">
+    <div class="ty-row"><span class="grow" data-i18n="typing.practice">ภาษาที่ฝึก</span><div class="segmented" id="practice" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
+    <div class="ty-row"><span class="grow" data-i18n="typing.ui">ภาษาของเว็บ</span><div class="segmented" id="uiLang" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
+    <label class="check ty-row"><input type="checkbox" id="soundToggle"> <span data-i18n="typing.sound">เสียง</span></label>
+    <label class="check ty-row"><input type="checkbox" id="kbToggle"> <span data-i18n="typing.kb">แป้นบนจอ</span></label>
+    <label class="check ty-row" id="colorRow"><input type="checkbox" id="fingerColorToggle"> <span data-i18n="typing.colors">สีโซนนิ้ว</span></label>
+  </div>
+  <div class="dialog-foot"><button type="button" class="btn" id="castBtn" data-i18n="typing.cast">ตัวละคร</button><button type="button" class="btn" data-close data-i18n="typing.close">ปิด</button></div>
+</dialog>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 <script src="learn-core.js"></script>
 <script src="typing.js"></script>
+<script src="typing-town.js"></script>
+<script src="typing-game.js"></script>
 </body>
 </html>

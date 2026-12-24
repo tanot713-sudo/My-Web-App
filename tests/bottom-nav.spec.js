@@ -128,7 +128,7 @@ test.describe('แผ่นเมนู', () => {
   test('เปิดตรงหมวดของหน้านี้ · ไฮไลต์หน้านี้ · URL ไม่มี .html · สลับหมวดความสูงแผ่นไม่เปลี่ยน', async ({ browser }) => {
     const { ctx, page } = await touch(browser, PHONE);
     await page.route(/\/health$/, (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(ROOT, 'health.html'), 'utf8') }));
-    for (const [url, area, key] of [['/index.html', 'work', null], ['/health', 'life', 'health'], ['/invest-news.html', 'life', 'invest'], ['/classroom-law.html', 'edu', 'classroom-law'], ['/typing.html', 'hobby', 'typing'], ['/data.html', 'settings', 'data'], ['/area.html?a=edu', 'edu', 'edu']]) {
+    for (const [url, area, key] of [['/index.html', 'work', null], ['/health', 'life', 'health'], ['/invest-news.html', 'life', 'invest'], ['/classroom-law.html', 'edu', 'classroom-law'], ['/music.html', 'hobby', 'music'], ['/data.html', 'settings', 'data'], ['/area.html?a=edu', 'edu', 'edu']]) {
       await page.goto(url);
       await openIt(page);
       await expect(page.locator('.ome-sheet-areas [aria-pressed="true"]'), url).toHaveAttribute('data-area', area);
