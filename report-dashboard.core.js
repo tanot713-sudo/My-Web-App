@@ -35,7 +35,7 @@
       pageTitle: 'นำเสนอรายงาน',
       statTotalLbl: 'รายการทั้งหมด', statColsLbl: 'คอลัมน์', statShownLbl: 'กำลังแสดง', statSelectedLbl: 'เลือกไว้',
       unitRows: 'แถว', unitCols: 'คอลัมน์',
-      tabTable: 'ตาราง (แก้ไข)', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
+      tabTable: 'ข้อมูล', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
       addWidgetBtn: 'เพิ่มกล่อง',
       addWidgetPickTitle: 'เลือกชนิดกล่อง', wtKpi: 'ตัวเลข (KPI)', customTplMaintenance: 'แม่แบบ Maintenance', customTplExecutive: 'แม่แบบ Executive', wtChart: 'กราฟ', wtText: 'ข้อความ', wtTable: 'ตาราง',
       wtKpiLabel: 'กล่องตัวเลข', wtChartLabel: 'กล่องกราฟ', wtTextLabel: 'กล่องข้อความ', wtTableLabel: 'กล่องตาราง', wtSnapshotLabel: 'กล่องสแนปช็อต',
@@ -59,23 +59,25 @@
       loadTemplateNoneHint: 'ยังไม่มีการ์ดในแท็บ "แดชบอร์ด" ให้โหลด — อัปโหลดข้อมูลก่อน',
       loadTemplateSnapshotNote: '(สแนปช็อต ณ ตอนโหลด ไม่อัปเดตตามข้อมูลสด)',
       drillText: 'กำลังกรอง: {label} = {value}', drillClearBtn: 'ล้างตัวกรองนี้',
-      uploadTitle: 'อัปโหลดไฟล์', dropText: 'ลากไฟล์มาวางตรงนี้ หรือ', pickBtn: 'เลือกไฟล์',
+      dropText: 'ลากไฟล์มาวางตรงนี้ หรือ', pickBtn: 'เปิดไฟล์',
       statusReading: 'กำลังอ่านไฟล์…',
       statusLibFail: 'โหลดไลบรารีอ่านไฟล์ไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)',
       statusReadFail: 'อ่านไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง',
       statusOpenFail: 'ไฟล์นี้เปิดไม่ได้ — ตรวจว่าเป็น .xlsx/.xls/.csv ที่ไม่เสียหาย',
       statusSheetEmpty: 'ชีตนี้ไม่มีข้อมูล — ลองเลือกชีตอื่น',
-      resumeTitle: 'พบข้อมูลที่ทำค้างไว้', resumeBtn: 'ดำเนินการต่อ', discardBtn: 'เริ่มใหม่',
-      resumeInfo: '{name} · {n} แถว · บันทึกไว้เมื่อ {date}', resumeFallbackName: 'ไฟล์ที่แล้ว',
-      reportsTitle: 'รายงานของฉัน', reportsMeta: '{n} รายงาน',
-      reportRowMeta: '{n} แถว · บันทึกล่าสุด {time}', confirmTitle: 'ยืนยัน', openBtn: 'เปิด', renameBtn: 'เปลี่ยนชื่อ', deleteBtn: 'ลบ',
+      resumeInfo: 'ยังไม่ได้บันทึก · {time}', discardConfirm: 'ลบงานที่ยังไม่ได้บันทึก "{name}"?', resumeFallbackName: 'ไฟล์ที่แล้ว',
+      reportsTitle: 'รายงานของฉัน', exportMenuBtn: 'ส่งออก', toolsTitle: 'เครื่องมือ', fullscreenBtn: 'เต็มจอ',
+      toolPresent: 'นำเสนอ', toolShare: 'ลิงก์อ่านอย่างเดียว', toolSaveView: 'บันทึกมุมมอง', toolViews: 'มุมมองที่บันทึก',
+      toolRefresh: 'รีเฟรชอัตโนมัติ', toolVersions: 'ประวัติรุ่น', toolAudit: 'บันทึกการใช้งาน', toolStyle: 'รูปแบบ',
+      navOverview: 'ภาพรวม', navProjects: 'งาน', navAnalytics: 'วิเคราะห์', navDetails: 'รายละเอียด',
+      reportRowMeta: '{kind} · {time}', confirmTitle: 'ยืนยัน', renameBtn: 'เปลี่ยนชื่อ', deleteBtn: 'ลบ',
       deleteReportConfirm: 'ลบรายงาน "{name}" ถาวร (กู้คืนไม่ได้)?', renameReportPrompt: 'เปลี่ยนชื่อรายงาน:',
       saveAsReportPrompt: 'ตั้งชื่อรายงานนี้:', reportDefaultBase: 'รายงาน',
-      sheetTitle: 'เลือกชีต',
-      sheetModeCombine: 'รวมทุกชีตเป็นตารางเดียว', sheetModeSingle: 'เลือกชีตเดียว',
+      sheetTitle: 'ชีต',
+      sheetModeCombine: 'รวมทุกชีต', sheetModeSingle: 'ชีตเดียว',
       sourceSheetLabel: 'ชีตต้นทาง', combinedSheetsSuffix: 'รวม {n} ชีต',
-      headerTitle: 'เลือกแถวหัวตาราง',
-      confirmHeaderBtn: 'ใช้แถวนี้เป็นหัวตาราง',
+      headerTitle: 'แถวหัวตาราง',
+      confirmHeaderBtn: 'สร้างแดชบอร์ด',
       dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'เพิ่มแถว',
       addColBtn: 'เพิ่มคอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
       renameColPrompt: 'ตั้งชื่อคอลัมน์',
@@ -133,8 +135,8 @@
       fErrColNotFound: 'ไม่พบคอลัมน์ชื่อ "{label}"', fErrSelfRef: 'สูตรอ้างอิงคอลัมน์ตัวเองไม่ได้',
       fErrRefFormulaCol: 'สูตรอ้างอิงคอลัมน์สูตร "{label}" ไม่ได้ (อ้างอิงได้เฉพาะคอลัมน์ข้อมูลต้นฉบับ)',
       fErrDivZero: 'หารด้วยศูนย์', fErrArgCount: '{fn} ต้องมี {n} อาร์กิวเมนต์', fErrUnknownFn: 'ไม่รู้จักฟังก์ชัน "{fn}"',
-      saveReportBtn: 'บันทึกเป็นรายงาน', savedReportBtn: 'บันทึกแล้ว: {name}',
-      myReportsBtn: 'รายงานของฉัน', exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV', newFileBtn: 'ไฟล์ใหม่',
+      saveReportBtn: 'บันทึก',
+      exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'ไม่พบแถวที่ตรงกับตัวกรอง', colFallback: 'คอลัมน์ {n}',
       filterMin: 'ต่ำสุด', filterMax: 'สูงสุด', filterQ: 'กรอง…', delRowTitle: 'ลบแถวนี้',
       filterIconTitle: 'กรองคอลัมน์นี้', filterSearchPh: 'ค้นหาค่า…', filterSelectAllBtn: 'เลือกทั้งหมด',
@@ -150,14 +152,12 @@
       metaFilteredSuffix: '(กรองเหลือ {m})',
       saveStatusSaving: 'กำลังบันทึก…', saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
       saveStatusFail: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', saveStatusAuto: 'บันทึกอัตโนมัติแล้ว · {time}',
-      newFileConfirm: 'ยังไม่ได้บันทึกเป็นรายงาน — เริ่มไฟล์ใหม่จะแทนที่ข้อมูลนี้ ดำเนินการต่อไหม?',
-      myReportsConfirm: 'ยังไม่ได้บันทึกเป็นรายงาน — ออกไปดูรายการรายงานจะแทนที่ข้อมูลนี้ ดำเนินการต่อไหม?',
       exportImgBtn: 'บันทึกเป็นรูปภาพ', exportPdfBtn: 'บันทึกเป็น PDF',
       exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์',
       numStatTitle: 'สรุปตัวเลข', statTileSub: 'เฉลี่ย {avg} · ต่ำสุด {min} · สูงสุด {max}',
-      domainTemplateLbl: 'แม่แบบ', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป (ไม่ใช้แม่แบบ)',
+      domainTemplateLbl: 'แบบรายงาน', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป',
       domainMaintenanceOption: 'ซ่อมบำรุง', domainProjectOption: 'โครงการ', domainLegalOption: 'กฎหมาย',
-      domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
+      domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'ผังองค์กร',
       domainTitleMaintenance: 'แดชบอร์ดซ่อมบำรุง', domainTitleProject: 'แดชบอร์ดโครงการ', domainTitleLegal: 'แดชบอร์ดกฎหมาย',
       domainTitleRisk: 'แดชบอร์ดความเสี่ยง',
       domainDetectedHint: 'ตรวจพบว่าตารางนี้น่าจะเป็นตาราง{name} — เลือกแม่แบบอื่นได้จากด้านบนถ้าไม่ตรง',
@@ -224,7 +224,7 @@
       pageTitle: 'Report Dashboard',
       statTotalLbl: 'Total Rows', statColsLbl: 'Columns', statShownLbl: 'Showing', statSelectedLbl: 'Selected',
       unitRows: 'rows', unitCols: 'columns',
-      tabTable: 'Table (Edit)', tabDashboard: 'Dashboard', tabCustom: 'Custom',
+      tabTable: 'Data', tabDashboard: 'Dashboard', tabCustom: 'Custom',
       addWidgetBtn: 'Add Box',
       addWidgetPickTitle: 'Choose a box type', wtKpi: 'Number (KPI)', customTplMaintenance: 'Maintenance Template', customTplExecutive: 'Executive Template', wtChart: 'Chart', wtText: 'Text', wtTable: 'Table',
       wtKpiLabel: 'Number box', wtChartLabel: 'Chart box', wtTextLabel: 'Text box', wtTableLabel: 'Table box', wtSnapshotLabel: 'Snapshot box',
@@ -248,23 +248,25 @@
       loadTemplateNoneHint: 'No cards in the "Dashboard" tab to load yet — upload data first',
       loadTemplateSnapshotNote: '(snapshot at load time, not live-updating)',
       drillText: 'Filtering: {label} = {value}', drillClearBtn: 'Clear this filter',
-      uploadTitle: 'Upload File', dropText: 'Drag a file here, or', pickBtn: 'Choose File',
+      dropText: 'Drag a file here, or', pickBtn: 'Open file',
       statusReading: 'Reading file…',
       statusLibFail: "Couldn't load the file-reading library (go online and refresh)",
       statusReadFail: "Couldn't read the file — please try again",
       statusOpenFail: "Couldn't open this file — make sure it's a valid, uncorrupted .xlsx/.xls/.csv",
       statusSheetEmpty: 'This sheet has no data — try another sheet',
-      resumeTitle: 'Found Unsaved Work', resumeBtn: 'Continue', discardBtn: 'Start Over',
-      resumeInfo: '{name} · {n} rows · saved {date}', resumeFallbackName: 'Previous file',
-      reportsTitle: 'My Reports', reportsMeta: '{n} reports',
-      reportRowMeta: '{n} rows · last saved {time}', confirmTitle: 'Confirm', openBtn: 'Open', renameBtn: 'Rename', deleteBtn: 'Delete',
+      resumeInfo: 'Not saved · {time}', discardConfirm: 'Delete the unsaved work "{name}"?', resumeFallbackName: 'Previous file',
+      reportsTitle: 'My Reports', exportMenuBtn: 'Export', toolsTitle: 'Tools', fullscreenBtn: 'Fullscreen',
+      toolPresent: 'Present', toolShare: 'Read-only link', toolSaveView: 'Save view', toolViews: 'Saved views',
+      toolRefresh: 'Auto refresh', toolVersions: 'Versions', toolAudit: 'Audit log', toolStyle: 'Style',
+      navOverview: 'Overview', navProjects: 'Work', navAnalytics: 'Analytics', navDetails: 'Details',
+      reportRowMeta: '{kind} · {time}', confirmTitle: 'Confirm', renameBtn: 'Rename', deleteBtn: 'Delete',
       deleteReportConfirm: 'Permanently delete report "{name}"? This cannot be undone.', renameReportPrompt: 'Rename report:',
       saveAsReportPrompt: 'Name this report:', reportDefaultBase: 'Report',
-      sheetTitle: 'Choose Sheet',
-      sheetModeCombine: 'Combine all sheets into one table', sheetModeSingle: 'Choose one sheet',
+      sheetTitle: 'Sheet',
+      sheetModeCombine: 'All sheets', sheetModeSingle: 'One sheet',
       sourceSheetLabel: 'Source Sheet', combinedSheetsSuffix: 'combined {n} sheets',
-      headerTitle: 'Choose the Header Row',
-      confirmHeaderBtn: 'Use this row as the header',
+      headerTitle: 'Header row',
+      confirmHeaderBtn: 'Create dashboard',
       dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Add Row',
       addColBtn: 'Add Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
       renameColPrompt: 'Rename column',
@@ -322,8 +324,8 @@
       fErrColNotFound: 'Column "{label}" not found', fErrSelfRef: 'A formula cannot reference its own column',
       fErrRefFormulaCol: 'Cannot reference formula column "{label}" (only source data columns are allowed)',
       fErrDivZero: 'Division by zero', fErrArgCount: '{fn} requires {n} argument(s)', fErrUnknownFn: 'Unknown function "{fn}"',
-      saveReportBtn: 'Save as Report', savedReportBtn: 'Saved: {name}',
-      myReportsBtn: 'My Reports', exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV', newFileBtn: 'New File',
+      saveReportBtn: 'Save',
+      exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'No rows match the current filters', colFallback: 'Column {n}',
       filterMin: 'Min', filterMax: 'Max', filterQ: 'Filter…', delRowTitle: 'Delete this row',
       filterIconTitle: 'Filter this column', filterSearchPh: 'Search values…', filterSelectAllBtn: 'Select all',
@@ -339,12 +341,10 @@
       metaFilteredSuffix: '(filtered to {m})',
       saveStatusSaving: 'Saving…', saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
-      newFileConfirm: "This hasn't been saved as a report yet — starting a new file will replace this data. Continue?",
-      myReportsConfirm: "This hasn't been saved as a report yet — leaving to view your reports will replace this data. Continue?",
       exportImgBtn: 'Save as Image', exportPdfBtn: 'Save as PDF',
       exportHtmlBtn: 'Save as HTML', printBtn: 'Print',
       numStatTitle: 'Number Summary', statTileSub: 'avg {avg} · min {min} · max {max}',
-      domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'Generic (no template)',
+      domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'General',
       domainMaintenanceOption: 'Maintenance', domainProjectOption: 'Project', domainLegalOption: 'Legal',
       domainRiskOption: 'Risk', domainSafetyOption: 'Safety', domainHrOption: 'HR', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
       domainTitleMaintenance: 'Maintenance Dashboard', domainTitleProject: 'Project Dashboard', domainTitleLegal: 'Legal Dashboard',
@@ -572,35 +572,65 @@
     }); }).catch(function () {});
   }
 
+  /* ข้อมูลทั้งชุดของรายงานที่เปิดอยู่ — ใช้ทั้งงานค้าง ('current') และรายงานที่บันทึก ('reports')
+     เพิ่มฟิลด์ได้ แต่ห้ามเปลี่ยนชื่อ/ลบของเดิม เพราะรายงานเก่าต้องเปิดได้ */
+  var REPORT_FIELDS = ['fileName', 'combineMode', 'sheetNames', 'columns', 'rows', 'nextRowId', 'customWidgets', 'cardColors', 'customBg', 'dashboardBg',
+    'dashboardFilters', 'dashboardDateCol', 'dashboardDateFrom', 'dashboardDateTo', 'dashboardViewMode', 'chartRanking', 'savedLayouts',
+    'condFormat', 'freezeCols', 'groupBy', 'groupSubtotalCol', 'domainOverride'];
+  function reportData(extra) {
+    var o = { sheetName: state.activeSheet, savedAt: Date.now() };
+    REPORT_FIELDS.forEach(function (k) { o[k] = state[k]; });
+    return Object.assign(o, extra);
+  }
+  function setDomain(id) {
+    state.domainOverride = id || null;
+    $('dashboardTemplateSel').value = id || '';
+  }
+  function applyReportData(rec) {
+    state.workbook = null; state.rawAoA = null;
+    state.fileName = rec.fileName || null; state.activeSheet = rec.sheetName || null;
+    /* sheetNames เพิ่มมาทีหลัง (โหมดรวมชีต) — รายงานเก่าไม่มี ให้เป็นชีตเดียว */
+    state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
+    state.combineMode = !!rec.combineMode;
+    state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId || 1;
+    state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
+    state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
+    state.dashboardViewMode = rec.dashboardViewMode || 'executive'; state.chartRanking = rec.chartRanking || 'top10';
+    if (rec.savedLayouts) state.savedLayouts = rec.savedLayouts;
+    state.filters = {}; state.globalQuery = ''; $('globalSearch').value = ''; state.sortCol = null; state.sortDir = null;
+    state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
+    state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
+    state.chartType = { slot1: null, slot2: null, slot3: null };
+    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
+    setDomain(rec.domainOverride);
+    state.customWidgets = rec.customWidgets || [];
+    state.cardColors = rec.cardColors || {};
+    state.customBg = rec.customBg || null;
+    state.dashboardBg = rec.dashboardBg || null;
+    state.condFormat = rec.condFormat || {};
+    /* รายงานเก่าก่อนรองรับตรึงหลายคอลัมน์มีแค่ freezeFirstCol true/false */
+    state.freezeCols = rec.freezeCols != null ? (+rec.freezeCols || 0) : (rec.freezeFirstCol ? 1 : 0);
+    state.groupBy = rec.groupBy || null; state.groupSubtotalCol = rec.groupSubtotalCol || null; state.collapsedGroups = {};
+    state.cellSel = null;
+    $('undoBtn').disabled = true; $('redoBtn').disabled = true;
+    updateDrillBanner(); updateSaveUI();
+  }
+
   var persistTimer = null;
+  function persistNow() {
+    clearTimeout(persistTimer); persistTimer = null;
+    if (!state.rows.length && !state.columns.length) return Promise.resolve(); // กลับหน้ารวมแล้ว — ห้ามเขียนทับงานค้างด้วยค่าว่าง
+    var jobs = [dbSaveCurrent(reportData({ reportId: state.reportId, reportName: state.reportName }))];
+    /* ผูกกับรายงานที่บันทึกแล้ว → autosave เข้ารายงานนั้นด้วย */
+    if (state.reportId) {
+      jobs.push(dbPutReport(reportData({ id: state.reportId, name: state.reportName })));
+      setSaveStatus(t('saveStatusAuto', { time: new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) }), 'ok');
+    }
+    return Promise.all(jobs);
+  }
   function persistDebounced() {
-    if (persistTimer) clearTimeout(persistTimer);
-    persistTimer = setTimeout(function () {
-      var payload = {
-        fileName: state.fileName, sheetName: state.activeSheet,
-        combineMode: state.combineMode, sheetNames: state.sheetNames,
-        columns: state.columns, rows: state.rows, nextRowId: state.nextRowId,
-        reportId: state.reportId, reportName: state.reportName,
-        customWidgets: state.customWidgets, cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg,
-        dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode, chartRanking: state.chartRanking, savedLayouts: state.savedLayouts,
-        condFormat: state.condFormat, freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol,
-        savedAt: Date.now()
-      };
-      dbSaveCurrent(payload);
-      /* ถ้างานนี้ผูกกับรายงานที่ตั้งชื่อบันทึกไว้แล้ว (Stage 4) ให้ autosave เข้ารายงานนั้นตรงๆ ด้วย
-         ไม่ต้องกดบันทึกซ้ำทุกครั้งที่แก้ไข */
-      if (state.reportId) {
-        dbPutReport({
-          id: state.reportId, name: state.reportName, fileName: state.fileName, sheetName: state.activeSheet,
-          combineMode: state.combineMode, sheetNames: state.sheetNames,
-          columns: state.columns, rows: state.rows, nextRowId: state.nextRowId, customWidgets: state.customWidgets,
-          dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode,
-          cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg, condFormat: state.condFormat,
-          freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol, savedAt: Date.now()
-        });
-        setSaveStatus(t('saveStatusAuto', { time: new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) }), 'ok');
-      }
-    }, 400);
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(persistNow, 400);
   }
   function setSaveStatus(msg, cls) { var el = $('saveStatus'); if (!el) return; el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -669,7 +699,10 @@
   }
 
   /* ══════════════════ อัปโหลด/parse ══════════════════ */
-  function setUploadStatus(msg, cls) { var el = $('uploadStatus'); el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setUploadStatus(msg, cls) {
+    var el = $('uploadStatus'); el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : '');
+    $('importMsg').textContent = cls === 'err' ? msg : '';
+  }
 
   function handleFile(file) {
     if (!file) return;
@@ -731,6 +764,7 @@
     return best;
   }
   function onWorkbookParsed(wb, fileName) {
+    if (state.rows.length) goHome();
     state.workbook = wb; state.fileName = fileName; state.sheetNames = wb.SheetNames;
     setUploadStatus('', '');
     var best = findBestAutoImport(wb);
@@ -743,74 +777,62 @@
       if (aoa.length) {
         state.rawAoA = aoa;
         state.headerRowIdx = best.headerRow;
-        renderHeaderPreview();
-        setUploadStatus('ตรวจพบโครงสร้างข้อมูลอัตโนมัติ: '+best.sheet+' · แถวหัวตาราง '+(best.headerRow+1),'ok');
-        /* ประเมินผลต่อทันที — ผู้ใช้ยังสามารถกลับมาแก้ Header ภายหลังได้ */
         confirmHeader();
         return;
       }
     }
-    if (wb.SheetNames.length > 1) {
-      showSheetPicker();
-    } else {
-      state.combineMode = false;
-      selectSheet(wb.SheetNames[0]);
-    }
+    openImportDialog();
   }
 
-  /* หลายชีต: ให้เลือกว่าจะ "รวมทุกชีตเป็นตารางเดียว" (Append แบบ Power BI — จับคู่คอลัมน์ตามชื่อ ไม่ใช่ตำแหน่ง,
-     คอลัมน์ที่ไม่มีในบางชีตจะเป็นค่าว่าง, เพิ่มคอลัมน์ "ชีตต้นทาง" อัตโนมัติ) หรือ "เลือกชีตเดียว" แบบเดิม
-     ดีฟอลต์เป็นโหมดรวม เพราะผู้ใช้ทั่วไปที่มีหลายชีตโครงสร้างเดียวกัน (เช่น รายเดือน) มักอยากดูรวมกันมากกว่า */
-  function showSheetPicker() {
-    var html = '';
-    state.sheetNames.forEach(function (name) {
-      html += '<button type="button" class="chip" data-sheet="' + escapeAttr(name) + '">' + escapeHtml(name) + '</button>';
-    });
-    $('sheetChips').innerHTML = html;
-    $('sheetChips').style.display = 'none';
-    $('sheetModeCombine').classList.remove('on'); $('sheetModeSingle').classList.remove('on');
-    $('sheetCard').style.display = 'block';
-    [].forEach.call($('sheetChips').querySelectorAll('.chip'), function (btn) {
-      btn.addEventListener('click', function () {
-        [].forEach.call($('sheetChips').querySelectorAll('.chip'), function (b) { b.classList.remove('on'); });
-        btn.classList.add('on');
-        selectSheet(btn.getAttribute('data-sheet'));
-      });
-    });
-  }
-
-  function selectSheet(name) {
-    state.combineMode = false;
-    state.activeSheet = name;
-    var sheet = state.workbook.Sheets[name];
-    var aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+  /* ══════════════════ กล่องเปิดไฟล์: ชีต → แถวหัวตาราง → แบบรายงาน ══════════════════ */
+  function sheetAoA(name) {
+    var aoa = XLSX.utils.sheet_to_json(state.workbook.Sheets[name], { header: 1, raw: true, defval: null });
     /* ตัดแถวว่างล้วนท้ายไฟล์ทิ้ง (พบบ่อยจากไฟล์ Excel ที่มีช่วงเซลล์เผื่อไว้เกินข้อมูลจริง) */
     while (aoa.length && aoa[aoa.length - 1].every(function (c) { return c === null || c === ''; })) aoa.pop();
-    if (!aoa.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
-    state.rawAoA = aoa;
-    state.headerRowIdx = 0;
-    renderHeaderPreview();
-    $('headerCard').style.display = 'block';
-    $('headerCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return aoa;
   }
-
-  /* โหมดรวมทุกชีต: ใช้ตำแหน่งแถวหัวตารางของ "ชีตแรก" เป็นตัวแทนทุกชีต (สมมติว่าไฟล์จริงมีแถวหัวตำแหน่ง
-     เดียวกันทุกชีต ซึ่งเป็นกรณีทั่วไปที่สุด) — พรีวิวแถวหัวจากชีตแรกเท่านั้น ตอนกด "ใช้แถวนี้เป็นหัวตาราง"
-     ค่อยไปประมวลผลทุกชีตจริงใน buildColumnsAndRowsCombined() */
-  function selectCombinedSheets() {
-    state.combineMode = true;
-    $('sheetModeCombine').classList.add('on'); $('sheetModeSingle').classList.remove('on');
-    $('sheetChips').style.display = 'none';
-    state.activeSheet = state.sheetNames[0];
-    var sheet = state.workbook.Sheets[state.activeSheet];
-    var aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
-    while (aoa.length && aoa[aoa.length - 1].every(function (c) { return c === null || c === ''; })) aoa.pop();
-    if (!aoa.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
-    state.rawAoA = aoa;
-    state.headerRowIdx = 0;
+  /* เดาแถวหัวตาราง = แถวแรกที่มีข้อความมากช่องที่สุด (ข้ามแถวชื่อรายงานที่มีช่องเดียว) */
+  function guessHeaderRow(aoa) {
+    var best = 0, most = 0;
+    aoa.slice(0, HEADER_PREVIEW_ROWS).forEach(function (r, i) {
+      var n = r.filter(function (v) { return typeof v === 'string' && v.trim(); }).length;
+      if (n > most) { most = n; best = i; }
+    });
+    return best;
+  }
+  function openImportDialog() {
+    var names = state.sheetNames, many = names.length > 1;
+    $('importName').textContent = state.fileName;
+    $('importTplSel').innerHTML = $('dashboardTemplateSel').innerHTML;
+    $('importTplSel').removeAttribute('data-picked');
+    $('sheetCard').style.display = many ? '' : 'none';
+    $('sheetChips').innerHTML = many ? names.map(function (n) { return '<button type="button" class="chip" data-sheet="' + escapeAttr(n) + '">' + escapeHtml(n) + '</button>'; }).join('') : '';
+    [].forEach.call($('sheetChips').children, function (b) { b.addEventListener('click', function () { selectSheet(b.getAttribute('data-sheet')); }); });
+    if (!$('importDlg').open) $('importDlg').showModal();
+    /* ทุกชีตหัวตารางเหมือนกัน (เช่น แยกตามเดือน) = รวมให้เลย · ไม่เหมือน = ชีตที่ข้อมูลมากสุด */
+    var sheets = names.map(function (n) { var a = sheetAoA(n), h = guessHeaderRow(a); return { name: n, rows: a.length, head: h + '|' + (a[h] || []).join('|') }; });
+    if (many && sheets.every(function (x) { return x.rows && x.head === sheets[0].head; })) selectCombinedSheets();
+    else selectSheet(sheets.reduce(function (a, b) { return b.rows > a.rows ? b : a; }).name);
+  }
+  function showSheet(name, combine) {
+    state.combineMode = combine; state.activeSheet = name;
+    $('sheetModeCombine').classList.toggle('on', combine); $('sheetModeSingle').classList.toggle('on', !combine);
+    $('sheetChips').style.display = combine ? 'none' : '';
+    [].forEach.call($('sheetChips').children, function (b) { b.classList.toggle('on', b.getAttribute('data-sheet') === name); });
+    var aoa = sheetAoA(name);
+    state.rawAoA = aoa.length ? aoa : null;
+    $('headerCard').style.display = aoa.length ? '' : 'none';
+    $('confirmHeaderBtn').disabled = !aoa.length;
+    setUploadStatus(aoa.length ? '' : t('statusSheetEmpty'), 'err');
+    if (!aoa.length) return;
+    state.headerRowIdx = guessHeaderRow(aoa);
     renderHeaderPreview();
-    $('headerCard').style.display = 'block';
-    $('headerCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function selectSheet(name) { showSheet(name, false); }
+  /* รวมทุกชีต (Append แบบ Power BI — จับคู่คอลัมน์ตามชื่อ + เพิ่มคอลัมน์ "ชีตต้นทาง"): แถวหัวของชีตแรกเป็นตัวแทนทุกชีต */
+  function selectCombinedSheets() { showSheet(state.sheetNames[0], true); }
+  function closeImport() {
+    if ($('importDlg').open) $('importDlg').close();
   }
 
   function renderHeaderPreview() {
@@ -821,7 +843,7 @@
       html += '<tr class="hdr-pick' + (i === state.headerRowIdx ? ' on' : '') + '" data-row="' + i + '">';
       for (var c = 0; c < maxCols; c++) {
         var v = aoa[i][c];
-        html += '<td>' + escapeHtml(v == null ? '' : String(v)) + '</td>';
+        html += '<td>' + escapeHtml(v == null ? '' : v instanceof Date ? v.toLocaleDateString(locale()) : String(v)) + '</td>';
       }
       html += '</tr>';
     }
@@ -833,11 +855,13 @@
         renderHeaderPreview();
       });
     });
+    var tpl = $('importTplSel');
+    if (!tpl.hasAttribute('data-picked')) tpl.value = (detectDomain(buildColumnsAndRows(aoa, state.headerRowIdx).columns) || {}).id || '';
   }
 
 
   /* Final 26: Smart Setup — make the first useful dashboard automatically. */
-  function autoConfigureDashboard(showNotice){
+  function autoConfigureDashboard(){
     try{
       if(!state.rows || !state.rows.length) return;
       if(typeof ensureBIState==='function') ensureBIState();
@@ -847,25 +871,14 @@
       var scadaLike=!!(roles.actual&&roles.plan&&roles.start&&roles.end);
       var projectLike=!!detected&&detected.id==='project';
       if(scadaLike||projectLike){
-        state.domainOverride='project';
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value='project';
-      }else if(detected){
-        state.domainOverride=detected.id;
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value=detected.id;
-      }else{
-        state.domainOverride=null;
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value='';
-      }
+        setDomain('project');
+      }else setDomain(detected&&detected.id);
       if($('dashboardDensitySel'))$('dashboardDensitySel').value=state.dashboardDensity||'comfortable';
       if(roles.task&&$('barCatSel'))$('barCatSel').value=roles.task;
       if(roles.actual&&$('lineNumSel'))$('lineNumSel').value=roles.actual;
       if(roles.plan&&$('barNumSel'))$('barNumSel').value=roles.plan;
       if(roles.start&&$('lineDateSel'))$('lineDateSel').value=roles.start;
       state.dashboardViewMode='executive';
-      persistDebounced();
-      if(showNotice){
-        showUiNotice('Smart Setup: Dashboard configured automatically.','ok');
-      }
     }catch(e){console.warn('Smart Setup skipped',e);}
   }
 
@@ -913,42 +926,20 @@
   }
 
   function confirmHeader() {
+    /* มีงานค้างที่ยังไม่ได้บันทึก → เก็บเข้ารายการรายงานก่อน งานใหม่จึงไม่ทับของเดิม */
+    if (lastSavedResume) return fileDraft().then(confirmHeader);
     var built = state.combineMode
       ? buildColumnsAndRowsCombined(state.workbook, state.sheetNames, state.headerRowIdx)
       : buildColumnsAndRows(state.rawAoA, state.headerRowIdx);
-    state.columns = built.columns; state.rows = built.rows; state.nextRowId = built.nextRowId;
-    autoFitColumnsFromState(state.fileName, state.columns, state.rows);
-    state.filters = {}; state.globalQuery = ''; $('globalSearch').value = '';
-    state.sortCol = null; state.sortDir = null;
-    state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-    state.drill = null; state.dashboardFilters = {}; state.dashboardDateCol = null; state.dashboardDateFrom = ''; state.dashboardDateTo = ''; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = [];
-    state.cardColors = {};
-    state.customBg = null;
-    state.dashboardBg = null;
-    state.condFormat = {};
-    state.freezeCols = 0; state.groupBy = null; state.groupSubtotalCol = null; state.collapsedGroups = {};
-    state.cellSel = null;
+    if (!built.rows.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
+    var picked = $('importDlg').open && $('importTplSel').value;
+    autoFitColumnsFromState(state.fileName, built.columns, built.rows);
     state.reportId = null; state.reportName = null;
-    updateDrillBanner(); updateSaveUI();
-    $('undoBtn').disabled = true;
-    $('redoBtn').disabled = true;
-    $('sheetCard').style.display = 'none';
-    $('headerCard').style.display = 'none';
-    $('uploadCard').style.display = 'none';
-    // การ์ดดาวน์โหลดแม่แบบเปล่าอยู่คู่กับ uploadCard เสมอ (ผู้ใช้ขอให้โชว์เฉพาะหน้าอัปโหลด
-    // ไม่ใช่ในตาราง/แดชบอร์ด/กำหนดเอง) — ซ่อน/โชว์พร้อมกันทุกจุดที่ toggle uploadCard
-    $('templateDownloadCard').style.display = 'none';
-    $('resumeCard').style.display = 'none';
-    $('reportsCard').style.display = 'none';
-    $('dataMeta').textContent = (state.fileName || '') + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-    $('viewTabs').style.display = 'flex';
-    autoConfigureDashboard(true);
-    setView('dashboard');
-    persistDebounced();
+    applyReportData({ fileName: state.fileName, sheetName: state.activeSheet, sheetNames: state.sheetNames, combineMode: state.combineMode,
+      columns: built.columns, rows: built.rows, nextRowId: built.nextRowId });
+    autoConfigureDashboard();
+    if (picked) setDomain(picked);
+    showReport();
   }
 
   /* ต่อท้าย dataMeta บอกที่มาของชีต: โหมดรวม → "รวม N ชีต", โหมดชีตเดียวที่ไฟล์มีหลายชีต → ชื่อชีตที่เลือก,
@@ -3588,10 +3579,10 @@
     });
     return { roles: roles, score: score };
   }
-  function detectDomain() {
+  function detectDomain(cols) {
     var best = null;
     ['maintenance', 'project', 'legal', 'risk', 'finance', 'reading'].forEach(function (id) {
-      var m = matchDomainRoles(state.columns, DOMAIN_ROLES[id]);
+      var m = matchDomainRoles(cols || state.columns, DOMAIN_ROLES[id]);
       if (m.score >= DOMAIN_MIN_SCORE && (!best || m.score > best.score)) best = { id: id, roles: m.roles, score: m.score };
     });
     return best;
@@ -5338,38 +5329,23 @@
   /* ══════════════════ Stage 4: บันทึกหลายรายงาน ══════════════════
      'บันทึกเป็นรายงาน' ผูกงานปัจจุบันเข้ากับรายการถาวรใน store 'reports' — หลังจากนั้น persistDebounced()
      (ด้านบน) จะ autosave เข้ารายงานนี้ต่อทุกครั้งที่แก้ไข ไม่ต้องกดบันทึกซ้ำเอง */
+  function fileBase(name) { return (name || t('reportDefaultBase')).replace(/\.[^.]+$/, ''); }
   function updateSaveUI() {
-    if (state.reportId) {
-      $('saveReportBtn').querySelector('span').textContent = t('savedReportBtn', { name: state.reportName });
-    } else {
-      $('saveReportBtn').querySelector('span').textContent = t('saveReportBtn');
-      setSaveStatus('', '');
-    }
+    $('reportName').textContent = state.reportName || fileBase(state.fileName);
+    $('saveReportBtn').style.display = state.reportId ? 'none' : '';
+    setSaveStatus('', '');
   }
   function saveAsReport() {
-    if (state.reportId) {
-      // ผูกอยู่แล้ว — ปุ่มนี้ทำหน้าที่ "บันทึกตอนนี้เลย" เผื่อไม่อยากรอ autosave debounce
-      persistDebounced();
-      setSaveStatus(t('saveStatusSaving'), '');
-      return;
-    }
-    var initialName=(state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '');
-    whitePrompt(t('saveAsReportPrompt'), initialName, function(name){
-      var rec = { name: name, fileName: state.fileName, sheetName: state.activeSheet,
-      combineMode: state.combineMode, sheetNames: state.sheetNames,
-      columns: state.columns, rows: state.rows, nextRowId: state.nextRowId, customWidgets: state.customWidgets,
-      dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode,
-      cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg, condFormat: state.condFormat,
-      freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol, savedAt: Date.now() };
-    dbAddReport(rec).then(function (id) {
-      state.reportId = id; state.reportName = name;
-      updateSaveUI();
-      setSaveStatus(t('saveStatusSavedNamed', { name: name }), 'ok');
-      persistDebounced(); // อัปเดต draft ปัจจุบันให้มี reportId ผูกไว้ด้วย กัน resume แล้วหลุดการเชื่อมโยง
-    }, function () {
-      setSaveStatus(t('saveStatusFail'), 'err');
-    });
-    });
+    whitePrompt(t('saveAsReportPrompt'), fileBase(state.fileName), function(name){
+      dbAddReport(reportData({ name: name })).then(function (id) {
+        state.reportId = id; state.reportName = name;
+        updateSaveUI();
+        setSaveStatus(t('saveStatusSavedNamed', { name: name }), 'ok');
+        persistDebounced(); // อัปเดต draft ปัจจุบันให้มี reportId ผูกไว้ด้วย กัน resume แล้วหลุดการเชื่อมโยง
+      }, function () {
+        setSaveStatus(t('saveStatusFail'), 'err');
+      });
+    }, t('saveBtn'), t('cancelBtn'));
   }
   function relativeTime(ts) {
     var mins = Math.round((Date.now() - ts) / 60000);
@@ -5379,21 +5355,26 @@
     if (hrs < 24) return t('hrsAgo', { n: hrs });
     return new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  var KIND_ICON = { none: 'chart-column', maintenance: 'wrench', project: 'folder', legal: 'scale', risk: 'triangle-alert', finance: 'wallet', reading: 'book-open',
+    safety: 'shield', hr: 'users', itops: 'cpu', kpidashboard: 'chart-column', organizational: 'building-2' };
+  function kindName(id) { return t('domain' + id.charAt(0).toUpperCase() + id.slice(1) + 'Option'); }
   function renderReportsList() {
     dbListReports().then(function (reports) {
       reports.sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
-      if (!reports.length) { $('reportsCard').style.display = 'none'; $('reportsList').innerHTML = ''; return; }
-      $('reportsCard').style.display = 'block';
-      $('reportsMeta').textContent = t('reportsMeta', { n: reports.length.toLocaleString(locale()) });
+      if (state.rows.length) return; // เปิดรายงานไปแล้วระหว่างอ่านรายการ
+      renderResumeInfo();
+      $('reportsCard').style.display = reports.length || lastSavedResume ? 'block' : 'none';
       var html = '';
       reports.forEach(function (r) {
-        html += '<div class="list-row" data-id="' + r.id + '">' +
-          '<div class="grow"><div class="title">' + escapeHtml(r.name) + '</div>' +
-          '<div class="meta">' + t('reportRowMeta', { n: (r.rows ? r.rows.length.toLocaleString(locale()) : 0), time: relativeTime(r.savedAt) }) + '</div></div>' +
+        /* รายงานเก่าไม่มีฟิลด์แบบรายงาน → เดาจากหัวคอลัมน์ */
+        var kind = r.domainOverride || (detectDomain(r.columns || []) || {}).id || 'none', icon = KIND_ICON[kind] || KIND_ICON.none;
+        html += '<div class="rd-row" data-id="' + r.id + '">' +
+          '<button type="button" class="list-row open-report" data-id="' + r.id + '"><span class="lead"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + icon + '"/></svg></span>' +
+          '<span class="grow"><span class="title">' + escapeHtml(r.name) + '</span>' +
+          '<span class="meta">' + escapeHtml(t('reportRowMeta', { kind: kindName(kind), time: relativeTime(r.savedAt) })) + '</span></span></button>' +
           '<div class="ractions">' +
-          '<button type="button" class="btn sm open-report" data-id="' + r.id + '">' + escapeHtml(t('openBtn')) + '</button>' +
-          '<button type="button" class="btn sm icon rename-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('renameBtn') || 'Rename') + '"><svg class="ome-icon"><use href="icons.svg#i-pencil"/></svg></button>' +
-          '<button type="button" class="btn sm icon danger del-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('deleteBtn') || 'Delete') + '"><svg class="ome-icon"><use href="icons.svg#i-trash-2"/></svg></button>' +
+          '<button type="button" class="btn ghost icon rename-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('renameBtn')) + '" title="' + escapeAttr(t('renameBtn')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>' +
+          '<button type="button" class="btn ghost icon del-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('deleteBtn')) + '" title="' + escapeAttr(t('deleteBtn')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button>' +
           '</div></div>';
       });
       $('reportsList').innerHTML = html;
@@ -5409,36 +5390,14 @@
     });
   }
   function openReport(id) {
+    if (lastSavedResume) return fileDraft().then(function () { openReport(id); });
     dbGetReport(id).then(function (rec) {
       if (!rec) { renderReportsList(); return; }
-      state.fileName = rec.fileName; state.activeSheet = rec.sheetName;
-      /* rec.sheetNames เพิ่มมาทีหลัง (โหมดรวมชีต) — รายงานเก่าก่อนหน้านี้ไม่มีฟิลด์นี้ ให้ fallback เป็นชีตเดียว */
-      state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
-      state.combineMode = !!rec.combineMode;
-      state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId;
+      /* รายงานที่บันทึกก่อนมีฟิลด์นี้: เลย์เอาต์ที่ตั้งไว้อยู่ในงานล่าสุดเท่านั้น */
+      if (!rec.savedLayouts && lastCurrent && lastCurrent.reportId === id) { rec.savedLayouts = lastCurrent.savedLayouts; rec.chartRanking = lastCurrent.chartRanking; }
       state.reportId = rec.id; state.reportName = rec.name;
-      state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null; state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || ''; state.dashboardViewMode = rec.dashboardViewMode || 'executive';
-      state.filters = {}; state.globalQuery = ''; state.sortCol = null; state.sortDir = null;
-      state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-      state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = rec.customWidgets || [];
-    state.cardColors = rec.cardColors || {};
-    state.customBg = rec.customBg || null;
-    state.dashboardBg = rec.dashboardBg || null;
-    state.condFormat = rec.condFormat || {};
-    // เข้ากันได้กับรายงานเก่าที่บันทึกไว้ก่อนรองรับตรึงหลายคอลัมน์ (มีแค่ freezeFirstCol true/false)
-    state.freezeCols = rec.freezeCols != null ? (+rec.freezeCols || 0) : (rec.freezeFirstCol ? 1 : 0);
-    state.groupBy = rec.groupBy || null; state.groupSubtotalCol = rec.groupSubtotalCol || null; state.collapsedGroups = {};
-      updateDrillBanner(); updateSaveUI();
-      $('uploadCard').style.display = 'none'; $('templateDownloadCard').style.display = 'none';
-      $('reportsCard').style.display = 'none'; $('resumeCard').style.display = 'none';
-      $('dataMeta').textContent = (state.fileName || rec.name) + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-      $('viewTabs').style.display = 'flex';
-      setView('dashboard');
-      persistDebounced();
+      applyReportData(rec);
+      showReport();
     });
   }
   function renameReport(id) {
@@ -5450,21 +5409,13 @@
           if (state.reportId === id) { state.reportName = name; updateSaveUI(); }
           renderReportsList();
         });
-      });
+      }, t('saveBtn'), t('cancelBtn'));
     });
   }
   function deleteReport(id) {
     dbGetReport(id).then(function (rec) {
       if (!rec) return;
-      whiteConfirm('Delete report', t('deleteReportConfirm', { name: rec.name }), function(){ dbDeleteReport(id).then(function () {
-        if (state.reportId === id) { state.reportId = null; state.reportName = null; updateSaveUI(); persistDebounced(); }
-        renderReportsList();
-      }); }, 'Delete', 'Cancel');
-      return;
-      dbDeleteReport(id).then(function () {
-        if (state.reportId === id) { state.reportId = null; state.reportName = null; updateSaveUI(); persistDebounced(); }
-        renderReportsList();
-      });
+      whiteConfirm(t('confirmTitle'), t('deleteReportConfirm', { name: rec.name }), function(){ dbDeleteReport(id).then(renderReportsList); }, t('deleteBtn'), t('cancelBtn'));
     });
   }
 
@@ -5754,51 +5705,69 @@
     downloadBlob(blob, exportFileBase() + '.html');
   }
 
-  function resetToUpload() {
-    state.fileName = null; state.sheetNames = []; state.activeSheet = null; state.combineMode = false; state.workbook = null; state.rawAoA = null;
-    state.columns = []; state.rows = []; state.nextRowId = 1; state.filters = {}; state.globalQuery = '';
-    state.sortCol = null; state.sortDir = null; state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-    state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = [];
-    state.cardColors = {};
-    state.customBg = null;
-    state.dashboardBg = null;
-    state.condFormat = {};
-    state.freezeCols = 0; state.groupBy = null; state.groupSubtotalCol = null; state.collapsedGroups = {};
-    state.cellSel = null;
+  function toggleHome(home) {
+    ['homeHead', 'uploadCard', 'templateDownloadCard'].forEach(function (id) { $(id).style.display = home ? '' : 'none'; });
+    ['reportHead', 'viewTabs'].forEach(function (id) { $(id).style.display = home ? 'none' : ''; });
+    if (!home) { $('resumeCard').style.display = 'none'; $('reportsCard').style.display = 'none'; closeImport(); }
+    window.scrollTo(0, 0);
+  }
+  function showReport() {
+    $('dataMeta').textContent = (state.fileName || state.reportName || '') + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
+    toggleHome(false);
+    setView('dashboard');
+    persistDebounced();
+  }
+  /* กลับหน้ารวม: บันทึกก่อนเสมอ งานที่ยังไม่ได้ตั้งชื่อจะอยู่แถวแรกของรายการ (discard = ผู้ใช้ยืนยันแทนที่แล้ว) */
+  function goHome(discard) {
+    var draft = !discard && !state.reportId && state.rows.length ? reportData() : null;
+    var saved = discard && !state.reportId ? Promise.resolve() : persistNow();
+    clearTimeout(persistTimer);
+    lastSavedResume = draft;
     state.reportId = null; state.reportName = null;
-    updateDrillBanner(); updateSaveUI();
-    $('dataCard').style.display = 'none';
-    $('dashboardView').style.display = 'none';
-    $('customView').style.display = 'none';
-    $('dashExportToolbar').style.display = 'none';
-    $('dashBgToolbar').style.display = 'none';
-    $('viewTabs').style.display = 'none';
-    $('statRow').style.display = 'none';
-    $('sheetCard').style.display = 'none';
-    $('headerCard').style.display = 'none';
-    $('resumeCard').style.display = 'none';
-    $('uploadCard').style.display = 'block';
-    $('templateDownloadCard').style.display = 'block';
+    applyReportData({ columns: [], rows: [] });
+    ['dataCard', 'dashboardView', 'customView', 'dashExportToolbar', 'dashBgToolbar', 'statRow'].forEach(function (id) { $(id).style.display = 'none'; });
+    $('utilityMenuPanel').hidden = true;
+    if (closeActivePopover) closeActivePopover();
     $('fileInput').value = '';
     setUploadStatus('', '');
-    dbClearCurrent();
-    renderReportsList();
+    toggleHome(true);
+    saved.then(renderReportsList);
+  }
+  function openExportMenu() {
+    var ids = (currentView === 'table' ? [] : ['exportPdfBtn', 'exportImgBtn', 'exportHtmlBtn', 'printBtn']).concat(['exportXlsxBtn', 'exportCsvBtn']);
+    if (currentView === 'dashboard') ids.splice(1, 0, 'exportExecutivePdfBtn');
+    openPopover('<div class="rd-menu">' + ids.map(function (id) { return '<button type="button" class="btn ghost" data-export="' + id + '">' + $(id).innerHTML + '</button>'; }).join('') + '</div>', $('exportMenuBtn'), function (el, close) {
+      el.addEventListener('click', function go(e) {
+        var b = e.target.closest('[data-export]'); if (!b) return;
+        el.removeEventListener('click', go); close(); $(b.getAttribute('data-export')).click();
+      });
+    });
   }
 
-  /* ══════════════════ เริ่มต้น + resume ══════════════════ */
-  var lastSavedResume = null;
+  /* ══════════════════ เริ่มต้น + งานค้าง ══════════════════ */
+  var lastSavedResume = null; // งานที่ยังไม่ได้บันทึกเป็นรายงาน (store 'current')
+  var lastCurrent = null;     // ค่าล่าสุดใน 'current' ตอนเปิดหน้า
   function renderResumeInfo() {
+    $('resumeCard').style.display = lastSavedResume ? 'block' : 'none';
     if (!lastSavedResume) return;
-    var saved = lastSavedResume;
-    $('resumeInfo').textContent = t('resumeInfo', {
-      name: saved.reportName || saved.fileName || t('resumeFallbackName'),
-      n: saved.rows.length.toLocaleString(locale()),
-      date: new Date(saved.savedAt).toLocaleString(locale())
+    $('resumeName').textContent = lastSavedResume.reportName || fileBase(lastSavedResume.fileName);
+    $('resumeInfo').textContent = t('resumeInfo', { time: relativeTime(lastSavedResume.savedAt) });
+  }
+  /* งานค้าง → รายงานในรายการ ก่อนเปิดงานอื่นทับ (เก็บไม่สำเร็จ = ไม่ไปต่อ) */
+  function fileDraft() {
+    var d = Object.assign({}, lastSavedResume, { name: lastSavedResume.reportName || fileBase(lastSavedResume.fileName) });
+    delete d.id; delete d.reportId; delete d.reportName;
+    return dbAddReport(d).then(function () { lastSavedResume = null; }, function (e) {
+      notifyUser(t('saveStatusFail'), 'error'); setUploadStatus(t('saveStatusFail'), 'err');
+      return new Promise(function () {});
     });
+  }
+  function resumeDraft() {
+    var d = lastSavedResume; lastSavedResume = null;
+    state.reportId = null; state.reportName = null;
+    applyReportData(d);
+    if (d.domainOverride === undefined) autoConfigureDashboard(); // งานค้างจากรุ่นก่อน
+    showReport();
   }
   var __tanotInitialized = false;
   function init() {
@@ -5808,22 +5777,25 @@
     $('fileInput').addEventListener('change', function () { handleFile($('fileInput').files[0]); });
 
     var dz = $('dropZone');
-    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    /* วางไฟล์ตรงไหนของหน้ารวมก็ได้ */
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (state.rows.length || $('importDlg').open) return;
+        e.preventDefault(); dz.classList.toggle('over', ev === 'dragenter' || ev === 'dragover');
+        if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+    });
     dz.addEventListener('click', function (e) { if (!e.target.closest('label,input')) $('fileInput').click(); });
     dz.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === dz) { e.preventDefault(); $('fileInput').click(); } });
-    dz.addEventListener('drop', function (e) {
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f);
-    });
 
-    $('confirmHeaderBtn').addEventListener('click', confirmHeader);
+    $('confirmHeaderBtn').addEventListener('click', function () { confirmHeader(); });
     $('sheetModeCombine').addEventListener('click', selectCombinedSheets);
-    $('sheetModeSingle').addEventListener('click', function () {
-      state.combineMode = false;
-      $('sheetModeSingle').classList.add('on'); $('sheetModeCombine').classList.remove('on');
-      $('sheetChips').style.display = 'flex';
-    });
+    $('sheetModeSingle').addEventListener('click', function () { selectSheet(state.activeSheet); });
+    $('importTplSel').addEventListener('change', function () { this.setAttribute('data-picked', '1'); });
+    $('importX').addEventListener('click', closeImport);
+    $('importCancelBtn').addEventListener('click', closeImport);
+    $('importDlg').addEventListener('click', function (e) { if (e.target === this) closeImport(); });
+    $('importDlg').addEventListener('close', function () { $('fileInput').value = ''; if (!state.rows.length) { state.workbook = null; state.rawAoA = null; } });
     $('addRowBtn').addEventListener('click', addRow);
     $('addColBtn').addEventListener('click', addColumn);
     $('addFormulaColBtn').addEventListener('click', function () { openFormulaColumnPopover(null, $('addFormulaColBtn')); });
@@ -5864,16 +5836,14 @@
     $('pivotColSel').addEventListener('change', function () { state.dashTable.pivotCol = this.value; renderDashboardTable(lastDashRows); });
     $('pivotValSel').addEventListener('change', function () { state.dashTable.pivotVal = this.value; renderDashboardTable(lastDashRows); });
     $('pivotAggSel').addEventListener('change', function () { state.dashTable.pivotAgg = this.value; renderDashboardTable(lastDashRows); });
-    /* ปุ่ม "ไฟล์ใหม่" — ถามยืนยันเฉพาะตอนข้อมูลยังไม่ได้บันทึกเป็นรายงาน (reportId ว่าง) เพราะนั่นคือ
-       กรณีเดียวที่ข้อมูลจะหายจริง — ถ้าบันทึกเป็นรายงานแล้วสลับได้เลยโดยไม่ต้องถาม (autosave ไว้แล้ว) */
-    $('newFileBtn').addEventListener('click', function () {
-      if (!state.reportId && state.rows.length) { whiteConfirm(t('newFileConfirm'), t('newFileConfirm'), resetToUpload, t('confirmBtn')||'Continue', t('cancelBtn')||'Cancel'); return; }
-      resetToUpload();
-    });
-    $('myReportsBtn').addEventListener('click', function () {
-      var go=function(){ resetToUpload(); setTimeout(function () { var el=$('reportsCard'); if(el && el.style.display!=='none') el.scrollIntoView({behavior:'smooth',block:'start'}); },60); };
-      if(!state.reportId && state.rows.length){ whiteConfirm(t('myReportsConfirm'), t('myReportsConfirm'), go, t('confirmBtn')||'Continue', t('cancelBtn')||'Cancel'); return; }
-      go();
+    $('backHomeBtn').addEventListener('click', function () { goHome(); });
+    $('renameOpenBtn').addEventListener('click', function () { if (state.reportId) renameReport(state.reportId); else saveAsReport(); });
+    $('exportMenuBtn').addEventListener('click', openExportMenu);
+    $('resumeBtn').addEventListener('click', resumeDraft);
+    $('discardBtn').addEventListener('click', function () {
+      whiteConfirm(t('confirmTitle'), t('discardConfirm', { name: $('resumeName').textContent }), function () {
+        lastSavedResume = null; dbClearCurrent().then(renderReportsList);
+      }, t('deleteBtn'), t('cancelBtn'));
     });
     $('saveReportBtn').addEventListener('click', saveAsReport);
     $('exportXlsxBtn').addEventListener('click', exportXlsx);
@@ -5886,7 +5856,7 @@
     $('dashColsBtn').addEventListener('click', function () { openColumnVisibilityPopover($('dashColsBtn')); });
     $('dashboardViewModeSel').addEventListener('change', function () { state.dashboardViewMode = this.value; persistDebounced(); renderDashboard(); });
     $('domainOverrideSel').addEventListener('change', function () {
-      state.domainOverride = this.value || null;
+      setDomain(this.value); persistDebounced();
       renderDashboard();
     });
     $('addWidgetBtn').addEventListener('click', function () { openAddWidgetPicker($('addWidgetBtn')); });
@@ -5899,41 +5869,12 @@
     });
     initCustomToolsUi();
 
-    renderReportsList();
-    dbLoadCurrent().then(function (saved) {
-      if (saved && saved.rows && saved.rows.length) {
-        lastSavedResume = saved;
-        $('resumeCard').style.display = 'block';
-        renderResumeInfo();
-        $('resumeBtn').addEventListener('click', function () {
-          state.fileName = saved.fileName; state.activeSheet = saved.sheetName;
-          state.sheetNames = saved.sheetNames || (saved.sheetName ? [saved.sheetName] : []);
-          state.combineMode = !!saved.combineMode;
-          state.columns = saved.columns; state.rows = saved.rows; state.nextRowId = saved.nextRowId;
-          state.reportId = saved.reportId || null; state.reportName = saved.reportName || null;
-          state.dashboardFilters = saved.dashboardFilters || {}; state.dashboardDateCol = saved.dashboardDateCol || null; state.dashboardDateFrom = saved.dashboardDateFrom || ''; state.dashboardDateTo = saved.dashboardDateTo || ''; state.dashboardViewMode = saved.dashboardViewMode || 'executive'; state.chartRanking = saved.chartRanking || 'top10'; state.savedLayouts = saved.savedLayouts || [];
-          state.filters = {}; state.globalQuery = ''; state.sortCol = null; state.sortDir = null;
-          state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-          state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = saved.customWidgets || [];
-    state.cardColors = saved.cardColors || {};
-    state.customBg = saved.customBg || null;
-    state.dashboardBg = saved.dashboardBg || null;
-    state.condFormat = saved.condFormat || {};
-    state.freezeCols = saved.freezeCols != null ? (+saved.freezeCols || 0) : (saved.freezeFirstCol ? 1 : 0);
-    state.groupBy = saved.groupBy || null; state.groupSubtotalCol = saved.groupSubtotalCol || null; state.collapsedGroups = {};
-          updateDrillBanner(); updateSaveUI();
-          $('resumeCard').style.display = 'none'; $('uploadCard').style.display = 'none';
-          $('templateDownloadCard').style.display = 'none'; $('reportsCard').style.display = 'none';
-          $('viewTabs').style.display = 'flex';
-          autoConfigureDashboard(false);
-          setView('dashboard'); // เรียก renderTable() ให้เองในตัว
-        });
-        $('discardBtn').addEventListener('click', function () { $('resumeCard').style.display = 'none'; dbClearCurrent(); });
-      }
+    Promise.all([dbLoadCurrent(), dbListReports()]).then(function (res) {
+      lastCurrent = res[0];
+      /* งานล่าสุดที่บันทึกเป็นรายงานแล้วอยู่ในรายการอยู่แล้ว — แถว "ยังไม่ได้บันทึก" มีเฉพาะงานที่ไม่มีในรายการ */
+      if (!state.rows.length && lastCurrent && lastCurrent.rows && lastCurrent.rows.length &&
+        !res[1].some(function (r) { return r.id === lastCurrent.reportId; })) lastSavedResume = lastCurrent;
+      renderReportsList();
     });
   }
   /* Complete plan: templates, fullscreen, executive PDF, worker analytics */
@@ -6051,7 +5992,7 @@
     renderCellSelOverlay: renderCellSelOverlay,
     setDrill: setDrill,
     getCurrentView: function(){ return currentView; },
-    loadWorkbook: onWorkbookParsed // เส้นทางเดียวกับการอัปโหลดไฟล์ — ใช้โดย report-dashboard.mntsrc.js (เปิดข้อมูลบำรุงรักษาตรง)
+    loadWorkbook: function (wb, name) { if (state.rows.length) goHome(true); lastSavedResume = null; onWorkbookParsed(wb, name); } // เส้นทางเดียวกับการอัปโหลดไฟล์ — ใช้โดย report-dashboard.mntsrc.js (เปิดข้อมูลบำรุงรักษาตรง)
   };
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function(){ try { init(); } catch(e) { console.error(e); } }, {once:true}); } else { try { init(); } catch(e) { console.error(e); } }

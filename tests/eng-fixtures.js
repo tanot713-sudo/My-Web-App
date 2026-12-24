@@ -465,7 +465,7 @@ function reportDashboard(h) {
       states.push(['table-cond-format', async (p) => { await closeAll(p); await must(p, '#condFormatToolbarBtn'); await settle(p, 500); }]);
     }
   });
-  // ท้ายสุด (รีโหลดหน้า = ล้างสถานะในหน้า): บันทึกเป็นรายงาน → รีโหลดเห็นการ์ด "ทำค้างไว้"/"รายงานของฉัน" → ดำเนินการต่อ → ไฟล์หลายชีต (ตัวเลือกชีต/แถวหัวตาราง)
+  // ท้ายสุด (รีโหลดหน้า = ล้างสถานะในหน้า): บันทึกเป็นรายงาน → รีโหลดเห็นรายงานใน "รายงานของฉัน" → เปิด → ไฟล์หลายชีต (ตัวเลือกชีต/แถวหัวตาราง)
   const must2 = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
   states.push(['save-report', async (p) => {
     await closeAll(p); await must2(p, '#saveReportBtn'); await settle(p, 500);
@@ -474,10 +474,10 @@ function reportDashboard(h) {
   states.push(['resume-cards', async (p) => {
     await p.reload({ waitUntil: 'load' }); await p.waitForSelector('nav.ome-nav', { timeout: 30000 }); await settle(p, 1500);
     await p.addScriptTag({ path: require('path').join(__dirname, 'theme-audit-page.js') }); // รีโหลด = ตัวตรวจในหน้าหาย ใส่ใหม่
-    if (!(await p.evaluate(() => { const c = document.getElementById('resumeCard'); return !!(c && c.offsetParent); }))) throw new Error('ไม่เห็นการ์ดทำค้างไว้');
+    if (!(await p.evaluate(() => { const c = document.querySelector('#reportsList .open-report'); return !!(c && c.offsetParent); }))) throw new Error('ไม่เห็นรายงานที่บันทึกไว้');
   }]);
   const setTpl = async (p, v) => { await p.evaluate((k) => { const el = document.getElementById('domainOverrideSel'); if (el) { el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); } }, v); await settle(p, 900); };
-  states.push(['resume', async (p) => { await must2(p, '#resumeBtn'); await settle(p, 1500); await setTpl(p, 'organizational'); }]);
+  states.push(['resume', async (p) => { await must2(p, '#reportsList .open-report'); await settle(p, 1500); await setTpl(p, 'organizational'); }]);
   const multi = () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Qty'], ['A', 1], ['B', 2]]), 'Sheet A');

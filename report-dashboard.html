@@ -24,8 +24,6 @@
 /* ── กรอบหน้า (ธีมกลาง v2: data-layout=tool) — .btn/.card/.chip/.tabs/.dropzone/.lang-toggle มาจาก theme.css ── */
 .rd-page{max-width:1320px}
 .wrap{max-width:1320px;margin:0 auto}
-.crumb-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
-.crumb-row .crumb{margin-bottom:0}
 .rd-page .card{margin-top:var(--ome-card-gap)}
 .rd-page .page-head{margin-bottom:var(--ome-sp-3)}
 .rd-views{margin-top:var(--ome-card-gap)}
@@ -34,13 +32,26 @@
 .card-head .mini{margin-left:auto}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px}
 #sheetChips{margin-top:var(--ome-sp-3)}
-.dropzone > button{margin-top:var(--ome-sp-2)}
+#dropZone{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:var(--ome-sp-3);padding:var(--ome-sp-5) var(--ome-sp-4)}
+#dropZone .ome-icon{width:22px;height:22px;margin:0}
+@media(hover:none){#dropZone .dropzone-main{display:none}}
+.rd-page > details.disclosure{margin-top:var(--ome-card-gap)}
+.rd-report-head{gap:var(--ome-sp-2)}
+.rd-page .rd-report-head h1{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-report-actions{display:flex;align-items:center;gap:var(--ome-sp-2);margin-left:auto}
+.rd-row{display:flex;align-items:center;gap:var(--ome-sp-2);padding:var(--ome-sp-1) 0}
+.rd-row + .rd-row{border-top:1px solid var(--ome-border)}
+.rd-row > button.list-row{flex:1;min-width:0}
+.rd-row > button.list-row:hover{background:none;box-shadow:none;color:var(--ome-accent-strong)}
+.rd-row .grow > span{display:block}
+#resumeCard + .list:not(:empty){border-top:1px solid var(--ome-border)}
+#importName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#headerCard .tbl-wrap{max-height:min(38vh,320px);overflow:auto}
 .status{min-height:1.2em}
 .template-dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:var(--ome-sp-2)}
 .template-dl-grid > button{justify-content:flex-start}
-#resumeInfo{margin-bottom:var(--ome-sp-3)}
 .list-row .grow{min-width:0}
-.list-row .ractions{display:flex;gap:6px;flex-shrink:0}
+.rd-row .ractions{display:flex;gap:6px;flex-shrink:0}
 
 .toolbar-row .status{margin:0 0 0 auto}
 
@@ -54,17 +65,15 @@ html,body{overflow-x:clip;max-width:100%}
 #dashboardBgLayer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-position:center;transition:opacity var(--ome-dur-2)}
 .rd-inline-field{display:inline-flex;align-items:center;gap:6px;font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);white-space:nowrap}
 .rd-inline-field .select{width:auto;max-width:190px;height:30px;padding:0 10px;font-size:var(--ome-fs-xs);border-radius:var(--ome-radius-sm)}
-.rd-cmdbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-3);padding:10px 12px;margin-top:var(--ome-card-gap);
-  background:var(--ome-surface-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-shadow-1)}
-.dashboard-command-left{display:flex;align-items:center;gap:var(--ome-sp-2);flex:1 1 220px;min-width:0}
-.dashboard-report-meta{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
-.dashboard-report-meta .title{max-width:min(58vw,760px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ome-fs-md);font-weight:700;line-height:1.3}
-.dashboard-report-meta .meta{max-width:min(58vw,760px);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
+.rd-cmdbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-3);margin-top:var(--ome-sp-2)}
+.rd-cmdbar .tabs{border-bottom:0;margin:0}
+.rd-menu{display:grid}
+.rd-menu > button{justify-content:flex-start;width:100%}
+#uploadStatus:empty{display:none}
 .dashboard-command-right{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:var(--ome-sp-2);margin-left:auto}
 .dashboard-command-right > *{flex:0 0 auto}
 .segmented > button.active{background:var(--ome-surface-1);color:var(--ome-text-1);box-shadow:var(--ome-shadow-1)}
 .tab.active{color:var(--ome-text-1);border-bottom-color:var(--ome-accent)}
-#dashboardNav{margin-top:var(--ome-sp-2)}
 .dashboard-page-hidden{display:none!important}
 .dashboard-section-anchor{scroll-margin-top:110px}
 .dashboard-filter-card{position:sticky;top:calc(var(--ome-nav-h) + 8px);z-index:var(--ome-z-sticky);padding:var(--ome-sp-3) var(--ome-sp-4);margin-top:var(--ome-card-gap);box-shadow:var(--ome-shadow-2)}
@@ -175,9 +184,11 @@ body.pc55-presentation :is(#dashboardCommandBar,.dashboard-filter-card,#dashboar
 }
 @media(max-width:620px){
   .dashboard-command-right{width:100%;justify-content:flex-start}
-  .dashboard-mode-group{flex:1}
-  .dashboard-mode-group > button{flex:1}
-  .dashboard-report-meta .title,.dashboard-report-meta .meta{max-width:74vw}
+  .rd-report-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+  .rd-page .rd-report-head h1{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:var(--ome-fs-xl)}
+  .rd-report-actions{grid-column:1/-1;margin:0}
+  .rd-report-actions > button{flex:1}
+  .rd-report-actions .status{order:9}
   .utility-menu-panel{left:12px;right:12px;width:auto}
   .utility-menu-section{grid-template-columns:1fr}
   .dashboard-attention-grid{grid-template-columns:1fr}
@@ -427,7 +438,6 @@ body.pc55-presentation :is(#dashboardCommandBar,.dashboard-filter-card,#dashboar
 .sort-ic .ome-icon{width:13px;height:13px}
 th.sorted .sort-ic{color:var(--ome-accent)}
 .tbl-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);background:var(--ome-surface-1)}
-#headerCard .tbl-wrap{margin-bottom:var(--ome-sp-3)}
 tr.hdr-pick{cursor:pointer}
 tr.hdr-pick:hover td{background:var(--ome-accent-soft)}
 tr.hdr-pick.on td{background:var(--ome-accent-soft);font-weight:700}
@@ -632,7 +642,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 
 /* ── โหมดพิมพ์: โชว์เฉพาะเนื้อหาที่กำลังดู ซ่อนปุ่ม/แถบเมนู ── */
 @media print{
-  .chip-row, .toolbar-row, .pager, #uploadCard, #resumeCard, #reportsCard, #sheetCard, #headerCard, .rowchk, .hdrchk, .rowdel, #hdrChk, .filter-row, .chart-ctrl-row, .dash-active-filters, .th-filter, #filterPopover{display:none!important}
+  .chip-row, .toolbar-row, .pager, #uploadCard, #resumeCard, #reportsCard, #homeHead, #reportHead, #viewTabs, .rowchk, .hdrchk, .rowdel, #hdrChk, .filter-row, .chart-ctrl-row, .dash-active-filters, .th-filter, #filterPopover{display:none!important}
 
 }
 
@@ -684,7 +694,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
   .fp-list:has(> button){max-height:none;overflow:visible}
   .fp-actions{margin-top:8px}
   #projectControlLayout :is(.f61-zoom,.f61-gantt-controls,.f61-scale,.f61-filter-group){gap:8px}
-  .color-swatch-row,.bg-mode-tabs,.utility-menu-section,.toolbar-row,.fc-chips,.rd-quick,.chip-row,.list-row .ractions{gap:8px}
+  .color-swatch-row,.bg-mode-tabs,.utility-menu-section,.toolbar-row,.fc-chips,.rd-quick,.chip-row,.rd-row .ractions{gap:8px}
   .timeline-inner{min-width:760px}
   .timeline-head,.timeline-row{grid-template-columns:210px 1fr}
 }
@@ -968,7 +978,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 </style>
 <style id="final26-polish">
 
-  #dashboardReportTitle,#dashboardReportMeta{text-align:center!important}
+  #dashboardReportTitle{text-align:center!important}
   
 </style>
 
@@ -1045,13 +1055,27 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 <body data-layout="tool" data-doctitle-key="docTitle">
 <div class="page rd-page">
 
-  <div class="crumb-row">
+  <div id="homeHead">
     <nav class="crumb"><a href="index.html" data-i18n="crumbHome">หน้าหลัก</a><span class="sep">/</span><span data-i18n="crumbResp">งานที่รับผิดชอบ</span><span class="sep">/</span><span data-i18n="crumbPage">นำเสนอรายงาน</span></nav>
+    <header class="page-head"><h1 data-i18n="pageTitle">นำเสนอรายงาน</h1></header>
   </div>
 
-  <header class="page-head">
-    <h1 data-i18n="pageTitle">นำเสนอรายงาน</h1>
+  <header class="page-head rd-report-head" id="reportHead" style="display:none">
+    <button type="button" class="btn ghost icon" id="backHomeBtn" data-i18n-title="reportsTitle" aria-label="รายงานของฉัน" title="รายงานของฉัน"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
+    <h1 id="reportName"></h1>
+    <button type="button" class="btn ghost icon" id="renameOpenBtn" data-i18n-title="renameBtn" aria-label="เปลี่ยนชื่อ" title="เปลี่ยนชื่อ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>
+    <div class="rd-report-actions">
+      <span class="status" id="saveStatus" role="status"></span>
+      <button class="btn" id="exportMenuBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="exportMenuBtn">ส่งออก</span></button>
+      <button class="btn primary" id="saveReportBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-save"/></svg><span data-i18n="saveReportBtn">บันทึก</span></button>
+    </div>
   </header>
+
+  <nav class="tabs rd-views" id="viewTabs" role="tablist" style="display:none">
+    <button type="button" class="tab" role="tab" aria-selected="false" data-view="dashboard"><svg class="ome-icon"><use href="icons.svg#i-chart-column"/></svg><span data-i18n="tabDashboard">แดชบอร์ด</span></button>
+    <button type="button" class="tab" role="tab" aria-selected="false" data-view="custom"><svg class="ome-icon"><use href="icons.svg#i-layout-grid"/></svg><span data-i18n="tabCustom">กำหนดเอง</span></button>
+    <button type="button" class="tab on" role="tab" aria-selected="true" data-view="table"><svg class="ome-icon"><use href="icons.svg#i-table"/></svg><span data-i18n="tabTable">ตาราง (แก้ไข)</span></button>
+  </nav>
 
   <div class="stat-row" id="statRow" style="display:none">
     <div class="stat-tile"><div class="lbl" data-i18n="statTotalLbl">รายการทั้งหมด</div><div class="val" id="statTotal">0 <span class="unit" data-i18n="unitRows">แถว</span></div></div>
@@ -1060,61 +1084,61 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
     <div class="stat-tile"><div class="lbl" data-i18n="statSelectedLbl">เลือกไว้</div><div class="val" id="statSelected">0 <span class="unit" data-i18n="unitRows">แถว</span></div></div>
   </div>
 
-  <nav class="tabs rd-views" id="viewTabs" role="tablist" style="display:none">
-    <button type="button" class="tab on" role="tab" aria-selected="true" data-view="table"><svg class="ome-icon"><use href="icons.svg#i-table"/></svg><span data-i18n="tabTable">ตาราง (แก้ไข)</span></button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-view="dashboard"><svg class="ome-icon"><use href="icons.svg#i-chart-column"/></svg><span data-i18n="tabDashboard">แดชบอร์ด</span></button>
-    <button type="button" class="tab" role="tab" aria-selected="false" data-view="custom"><svg class="ome-icon"><use href="icons.svg#i-layout-grid"/></svg><span data-i18n="tabCustom">กำหนดเอง</span></button>
-  </nav>
-
   <div class="callout info rd-drill" id="drillBanner" style="display:none">
     <span id="drillText"></span>
     <button type="button" class="btn sm" id="drillClearBtn"><svg class="ome-icon"><use href="icons.svg#i-x"/></svg><span data-i18n="drillClearBtn">ล้างตัวกรองนี้</span></button>
   </div>
 
-  <div class="card" id="uploadCard">
-    <div class="card-head"><h2 data-i18n="uploadTitle">อัปโหลดไฟล์</h2></div>
+  <div id="uploadCard">
     <div class="dropzone" id="dropZone" role="button" tabindex="0">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
-      <svg class="ome-icon"><use href="icons.svg#i-upload"/></svg>
+      <svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg>
       <div class="dropzone-main" data-i18n="dropText">ลากไฟล์มาวางตรงนี้ หรือ</div>
-      <label class="btn primary" id="pickBtn" for="fileInput" data-i18n="pickBtn">เลือกไฟล์</label>
+      <label class="btn primary" id="pickBtn" for="fileInput" data-i18n="pickBtn">เปิดไฟล์</label>
     </div>
-    <div class="status" id="uploadStatus"></div>
+    <div class="status" id="uploadStatus" role="status"></div>
   </div>
 
-  <div class="card" id="templateDownloadCard">
-    <div class="card-head"><h2 id="templateDlTitle">ดาวน์โหลดแม่แบบไฟล์เปล่า</h2></div>
-    <div class="template-dl-grid" id="templateDlGrid"></div>
-  </div>
-
-  <div class="card" id="resumeCard" style="display:none">
-    <div class="card-head"><h2 data-i18n="resumeTitle">พบข้อมูลที่ทำค้างไว้</h2></div>
-    <p class="mini" id="resumeInfo"></p>
-    <div class="row">
-      <button class="btn primary sm" id="resumeBtn" type="button" data-i18n="resumeBtn">ดำเนินการต่อ</button>
-      <button class="btn sm" id="discardBtn" type="button" data-i18n="discardBtn">เริ่มใหม่</button>
+  <section class="card" id="reportsCard" style="display:none">
+    <div class="card-head"><h2 data-i18n="reportsTitle">รายงานของฉัน</h2></div>
+    <div id="resumeCard" style="display:none">
+      <div class="rd-row">
+        <button type="button" class="list-row" id="resumeBtn"><span class="lead"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-pen-line"/></svg></span><span class="grow"><span class="title" id="resumeName"></span><span class="meta" id="resumeInfo"></span></span></button>
+        <div class="ractions"><button class="btn ghost icon" id="discardBtn" type="button" data-i18n-title="deleteBtn" aria-label="ลบ" title="ลบ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div>
+      </div>
     </div>
-  </div>
-
-  <div class="card" id="reportsCard" style="display:none">
-    <div class="card-head"><h2 data-i18n="reportsTitle">รายงานของฉัน</h2><span class="badge" id="reportsMeta"></span></div>
     <div class="list" id="reportsList"></div>
-  </div>
+  </section>
 
-  <div class="card" id="sheetCard" style="display:none">
-    <div class="card-head"><h2 data-i18n="sheetTitle">เลือกชีต</h2></div>
-    <div class="chip-row">
-      <button type="button" class="chip" id="sheetModeCombine"><svg class="ome-icon"><use href="icons.svg#i-layers"/></svg><span data-i18n="sheetModeCombine">รวมทุกชีตเป็นตารางเดียว</span></button>
-      <button type="button" class="chip" id="sheetModeSingle"><svg class="ome-icon"><use href="icons.svg#i-file-spreadsheet"/></svg><span data-i18n="sheetModeSingle">เลือกชีตเดียว</span></button>
+  <details class="disclosure" id="templateDownloadCard">
+    <summary id="templateDlTitle">แม่แบบไฟล์เปล่า</summary>
+    <div class="disclosure-body"><div class="template-dl-grid" id="templateDlGrid"></div></div>
+  </details>
+
+  <!-- เปิดไฟล์ที่ระบบเดาโครงสร้างเองไม่ได้: ชีต → หัวตาราง → แบบรายงาน ในกล่องเดียว -->
+  <dialog class="dialog dialog-form" id="importDlg" aria-labelledby="importName">
+    <div class="dialog-head"><h2 id="importName"></h2><button type="button" class="btn ghost icon sm" id="importX" data-i18n-title="cancelBtn" aria-label="ยกเลิก" title="ยกเลิก"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></div>
+    <div class="dialog-body">
+      <div class="field" id="sheetCard" style="display:none">
+        <label data-i18n="sheetTitle">ชีต</label>
+        <div class="segmented">
+          <button type="button" id="sheetModeCombine" data-i18n="sheetModeCombine">รวมทุกชีต</button>
+          <button type="button" id="sheetModeSingle" data-i18n="sheetModeSingle">ชีตเดียว</button>
+        </div>
+        <div class="chip-row" id="sheetChips" style="display:none"></div>
+      </div>
+      <div class="field" id="headerCard" style="display:none">
+        <label data-i18n="headerTitle">แถวหัวตาราง</label>
+        <div class="tbl-wrap"><table id="headerPreviewTable"></table></div>
+      </div>
+      <div class="field"><label for="importTplSel" data-i18n="domainTemplateLbl">แบบรายงาน</label><select class="select" id="importTplSel"></select></div>
+      <p class="form-msg" id="importMsg" role="alert"></p>
     </div>
-    <div class="chip-row" id="sheetChips" style="display:none"></div>
-  </div>
-
-  <div class="card" id="headerCard" style="display:none">
-    <div class="card-head"><h2 data-i18n="headerTitle">เลือกแถวหัวตาราง</h2></div>
-    <div class="tbl-wrap"><table id="headerPreviewTable"></table></div>
-    <button class="btn primary sm" id="confirmHeaderBtn" type="button"><span data-i18n="confirmHeaderBtn">ใช้แถวนี้เป็นหัวตาราง</span><svg class="ome-icon"><use href="icons.svg#i-arrow-right"/></svg></button>
-  </div>
+    <div class="dialog-foot">
+      <button type="button" class="btn" id="importCancelBtn" data-i18n="cancelBtn">ยกเลิก</button>
+      <button type="button" class="btn primary" id="confirmHeaderBtn" autofocus data-i18n="confirmHeaderBtn">สร้างแดชบอร์ด</button>
+    </div>
+  </dialog>
 
   <div class="card" id="dataCard" style="display:none">
     <div class="card-head"><h2 data-i18n="dataTitle">ข้อมูล</h2><span class="mini" id="dataMeta"></span></div>
@@ -1130,14 +1154,6 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
       <button class="btn sm" id="dataHealthBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-heart-pulse"/></svg><span data-i18n="dataHealthBtn">ตรวจสุขภาพข้อมูล</span></button>
       <button class="btn sm" id="freezeColBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-pin"/></svg><span data-i18n="freezeColBtn">ตรึงคอลัมน์</span></button>
       <button class="btn sm" id="groupByBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-list-tree"/></svg><span data-i18n="groupByBtn">จัดกลุ่ม</span></button>
-    </div>
-    <div class="toolbar-row">
-      <button class="btn sm" id="saveReportBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-save"/></svg><span data-i18n="saveReportBtn">บันทึกเป็นรายงาน</span></button>
-      <button class="btn sm" id="myReportsBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="myReportsBtn">รายงานของฉัน</span></button>
-      <button class="btn sm" id="exportXlsxBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="exportXlsxBtn">Excel</span></button>
-      <button class="btn sm" id="exportCsvBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="exportCsvBtn">CSV</span></button>
-      <button class="btn sm" id="newFileBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-upload"/></svg><span data-i18n="newFileBtn">ไฟล์ใหม่</span></button>
-      <span class="status" id="saveStatus"></span>
     </div>
     <div class="toolbar-row" id="tableEditToolbar">
       <button class="btn sm" id="cellStyleBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-type"/></svg><span>Style</span></button>
@@ -1161,6 +1177,8 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
        ตามแท็บที่เปิดอยู่ (table = ซ่อน, dashboard/custom = โชว์), ฟังก์ชัน export จับภาพจาก view ที่ active
        อยู่จริง ไม่ hardcode #dashboardView แล้ว -->
   <div class="toolbar-row utility-legacy-row" id="dashExportToolbar" style="display:none">
+    <button class="btn sm" id="exportXlsxBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="exportXlsxBtn">Excel</span></button>
+    <button class="btn sm" id="exportCsvBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="exportCsvBtn">CSV</span></button>
     <button class="btn sm" id="exportImgBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-image"/></svg><span data-i18n="exportImgBtn">บันทึกเป็นรูปภาพ</span></button>
     <button class="btn sm" id="exportExecutivePdfBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-text"/></svg><span data-i18n="executivePdfBtn">Executive PDF</span></button>
     <button class="btn sm" id="exportPdfBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-down"/></svg><span data-i18n="exportPdfBtn">บันทึกเป็น PDF</span></button>
@@ -1182,75 +1200,65 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
   <div id="dashboardView" class="dashboard-shell" style="position:relative;display:none">
     <div id="dashboardBgLayer"></div>
     <div id="dashboardCommandBar" class="rd-cmdbar">
-      <button type="button" class="btn ghost icon utility-hamburger" id="utilityHamburgerBtn" aria-label="Open dashboard tools" aria-expanded="false"><svg class="ome-icon"><use href="icons.svg#i-menu"/></svg></button>
-      <div class="dashboard-command-left">
-        <div class="dashboard-report-meta">
-          <div class="title" id="dashboardReportTitle" data-i18n-title="dashboardRenameTitle" title="คลิกเพื่อเปลี่ยนชื่อ Dashboard">Dashboard</div>
-          <div class="meta" id="dashboardReportMeta">—</div>
-        </div>
-        <span id="dashboardDesignBadge" class="badge accent" style="display:none">Design Mode</span>
-      </div>
+      <nav class="tabs" id="dashboardNav">
+        <button type="button" class="tab dashboard-nav-btn active" data-section-page="overview" data-i18n="navOverview">ภาพรวม</button>
+        <button type="button" class="tab dashboard-nav-btn" data-section-page="projects" data-i18n="navProjects">งาน</button>
+        <button type="button" class="tab dashboard-nav-btn" data-section-page="analytics" data-i18n="navAnalytics">วิเคราะห์</button>
+        <button type="button" class="tab dashboard-nav-btn" data-section-page="details" data-i18n="navDetails">รายละเอียด</button>
+      </nav>
+      <div class="title" id="dashboardReportTitle" data-i18n-title="dashboardRenameTitle" title="คลิกเพื่อเปลี่ยนชื่อ Dashboard"></div>
       <div class="dashboard-command-right">
-        <button type="button" class="btn ghost icon sm" id="commandPaletteBtn" aria-label="Quick actions" title="Quick actions"><svg class="ome-icon"><use href="icons.svg#i-search"/></svg></button>
-        <div class="segmented dashboard-mode-group" id="dashboardQuickModes">
-          <button type="button" class="dashboard-mode-btn active" data-dbmode="executive">Executive</button>
-          <button type="button" class="dashboard-mode-btn" data-dbmode="analysis">Analysis</button>
-          <button type="button" class="dashboard-mode-btn" data-dbmode="table">Table</button>
-        </div>
-        <label class="rd-inline-field">Template
+        <label class="rd-inline-field"><span data-i18n="domainTemplateLbl">แบบรายงาน</span>
           <select class="select" id="dashboardTemplateSel">
-            <option value="">Auto</option>
-            <option value="none">Data Explorer</option>
-            <option value="project">Project Control</option>
-            <option value="maintenance">Maintenance</option>
-            <option value="risk">Risk</option>
-            <option value="finance">Finance</option>
-            <option value="legal">Legal</option>
-            <option value="reading">Reading</option>
-            <option value="safety">Safety</option>
-            <option value="hr">HR</option>
-            <option value="itops">IT Ops</option>
-            <option value="kpidashboard">KPI Dashboard</option>
-            <option value="organizational">Organizational Dashboard</option>
+          <option value="" data-i18n="domainAutoOption">อัตโนมัติ</option>
+          <option value="none" data-i18n="domainNoneOption">ทั่วไป</option>
+          <option value="maintenance" data-i18n="domainMaintenanceOption">ซ่อมบำรุง</option>
+          <option value="project" data-i18n="domainProjectOption">โครงการ</option>
+          <option value="legal" data-i18n="domainLegalOption">กฎหมาย</option>
+          <option value="risk" data-i18n="domainRiskOption">ความเสี่ยง</option>
+          <option value="finance" data-i18n="domainFinanceOption">รายรับ-รายจ่าย</option>
+          <option value="reading" data-i18n="domainReadingOption">การอ่านหนังสือ</option>
+          <option value="safety" data-i18n="domainSafetyOption">ความปลอดภัย</option>
+          <option value="hr" data-i18n="domainHrOption">บุคคล (HR)</option>
+          <option value="itops" data-i18n="domainItopsOption">IT / DevOps</option>
+          <option value="kpidashboard" data-i18n="domainKpidashboardOption">KPI Dashboard</option>
+          <option value="organizational" data-i18n="domainOrganizationalOption">Organizational Dashboard</option>
           </select>
         </label>
-        <label class="rd-inline-field">Density
-          <select class="select" id="dashboardDensitySel"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="dense">Dense</option></select>
-        </label>
-        <button class="btn sm" id="dashboardDesignBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span>Design</span></button>
-        <button class="btn sm" id="dashboardFullBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-maximize-2"/></svg><span>Fullscreen</span></button>
+        <button class="btn ghost icon" id="dashboardFullBtn" type="button" data-i18n-title="fullscreenBtn" aria-label="เต็มจอ" title="เต็มจอ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg></button>
+        <button type="button" class="btn ghost icon utility-hamburger" id="utilityHamburgerBtn" data-i18n-title="toolsTitle" aria-label="เครื่องมือ" title="เครื่องมือ" aria-expanded="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-ellipsis"/></svg></button>
+      </div>
+      <!-- ปุ่มเดิมที่เปิดจากเมนูเครื่องมือ/แผงตกแต่ง — โค้ดอื่นยังเรียกผ่าน id -->
+      <div class="utility-legacy-row">
+        <div class="segmented dashboard-mode-group" id="dashboardQuickModes">
+          <button type="button" class="dashboard-mode-btn active" data-dbmode="executive" data-i18n="dashboardViewExecutive">ภาพรวม</button>
+          <button type="button" class="dashboard-mode-btn" data-dbmode="analysis" data-i18n="dashboardViewAnalysis">วิเคราะห์</button>
+          <button type="button" class="dashboard-mode-btn" data-dbmode="table" data-i18n="dashboardViewTable">ตาราง</button>
+        </div>
+        <button type="button" class="btn" id="commandPaletteBtn" aria-label="Quick actions"></button>
+        <select class="select" id="dashboardDensitySel" aria-label="Density"><option value="comfortable">Comfortable</option><option value="compact">Compact</option><option value="dense">Dense</option></select>
+        <button class="btn" id="dashboardDesignBtn" type="button" aria-label="Design"></button>
       </div>
     </div>
     <div id="utilityMenuPanel" class="utility-menu-panel" hidden>
-      <div class="utility-menu-head"><strong>Dashboard Tools</strong><button type="button" class="btn ghost icon sm" id="utilityMenuClose" aria-label="Close"><svg class="ome-icon"><use href="icons.svg#i-x"/></svg></button></div>
+      <div class="utility-menu-head"><strong data-i18n="toolsTitle">เครื่องมือ</strong><button type="button" class="btn ghost icon sm" id="utilityMenuClose" aria-label="Close"><svg class="ome-icon"><use href="icons.svg#i-x"/></svg></button></div>
       <div class="utility-menu-section">
-        <button type="button" class="btn utility-menu-item" data-trigger="presentationBtn"><svg class="ome-icon"><use href="icons.svg#i-presentation"/></svg><span>Presentation</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="shareReadonlyBtn"><svg class="ome-icon"><use href="icons.svg#i-share-2"/></svg><span>Share Read-only</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="bookmarkBtn"><svg class="ome-icon"><use href="icons.svg#i-bookmark"/></svg><span>Save View</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="bookmarksBtn"><svg class="ome-icon"><use href="icons.svg#i-folder-open"/></svg><span>Saved Views</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="presentationBtn"><svg class="ome-icon"><use href="icons.svg#i-presentation"/></svg><span data-i18n="toolPresent">นำเสนอ</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="shareReadonlyBtn"><svg class="ome-icon"><use href="icons.svg#i-share-2"/></svg><span data-i18n="toolShare">ลิงก์อ่านอย่างเดียว</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="bookmarkBtn"><svg class="ome-icon"><use href="icons.svg#i-bookmark"/></svg><span data-i18n="toolSaveView">บันทึกมุมมอง</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="bookmarksBtn"><svg class="ome-icon"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="toolViews">มุมมองที่บันทึก</span></button>
       </div>
       <div class="utility-menu-section">
-        <button type="button" class="btn utility-menu-item" data-trigger="autoRefreshBtn"><svg class="ome-icon"><use href="icons.svg#i-refresh-cw"/></svg><span>Auto Refresh</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="versionBtn"><svg class="ome-icon"><use href="icons.svg#i-history"/></svg><span>Versions</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="auditBtn"><svg class="ome-icon"><use href="icons.svg#i-clipboard-list"/></svg><span>Audit Log</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="autoRefreshBtn"><svg class="ome-icon"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="toolRefresh">รีเฟรชอัตโนมัติ</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="versionBtn"><svg class="ome-icon"><use href="icons.svg#i-history"/></svg><span data-i18n="toolVersions">ประวัติรุ่น</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="auditBtn"><svg class="ome-icon"><use href="icons.svg#i-clipboard-list"/></svg><span data-i18n="toolAudit">บันทึกการใช้งาน</span></button>
       </div>
       <div class="utility-menu-section">
-        <button type="button" class="btn utility-menu-item" data-trigger="dashboardStyleBtn"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span>Dashboard Style</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="dashboardBgBtn"><svg class="ome-icon"><use href="icons.svg#i-image"/></svg><span>Dashboard Background</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="autoSummaryBtn"><svg class="ome-icon"><use href="icons.svg#i-sparkles"/></svg><span>Auto Summary</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="exportImgBtn"><svg class="ome-icon"><use href="icons.svg#i-image"/></svg><span>Save as Image</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="exportExecutivePdfBtn"><svg class="ome-icon"><use href="icons.svg#i-file-text"/></svg><span>Executive PDF</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="exportPdfBtn"><svg class="ome-icon"><use href="icons.svg#i-file-down"/></svg><span>Save as PDF</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="exportHtmlBtn"><svg class="ome-icon"><use href="icons.svg#i-code"/></svg><span>Save as HTML</span></button>
-        <button type="button" class="btn utility-menu-item" data-trigger="printBtn"><svg class="ome-icon"><use href="icons.svg#i-printer"/></svg><span>Print</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="dashboardStyleBtn"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span data-i18n="toolStyle">รูปแบบ</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="dashboardBgBtn"><svg class="ome-icon"><use href="icons.svg#i-image"/></svg><span data-i18n="dashboardBgBtn">พื้นหลังแดชบอร์ด</span></button>
+        <button type="button" class="btn utility-menu-item" data-trigger="autoSummaryBtn"><svg class="ome-icon"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="autoSummaryBtn">สรุปอัตโนมัติ</span></button>
       </div>
     </div>
-    <nav class="tabs" id="dashboardNav">
-      <button type="button" class="tab dashboard-nav-btn active" data-section-page="overview">Overview</button>
-      <button type="button" class="tab dashboard-nav-btn" data-section-page="projects">Projects</button>
-      <button type="button" class="tab dashboard-nav-btn" data-section-page="analytics">Analytics</button>
-      <button type="button" class="tab dashboard-nav-btn" data-section-page="details">Details</button>
-    </nav>
     <div class="card dashboard-filter-card" id="dashboardFilterCard">
       <div class="dashboard-filter-top">
         <div id="dashboardFilters"></div>
@@ -1271,7 +1279,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
       <div class="chart-ctrl-row">
         <label><span data-i18n="domainTemplateLbl">แม่แบบ</span> <select class="select" id="domainOverrideSel">
           <option value="" data-i18n="domainAutoOption">อัตโนมัติ</option>
-          <option value="none" data-i18n="domainNoneOption">ทั่วไป (ไม่ใช้แม่แบบ)</option>
+          <option value="none" data-i18n="domainNoneOption">ทั่วไป</option>
           <option value="maintenance" data-i18n="domainMaintenanceOption">ซ่อมบำรุง</option>
           <option value="project" data-i18n="domainProjectOption">โครงการ</option>
           <option value="legal" data-i18n="domainLegalOption">กฎหมาย</option>
@@ -1557,7 +1565,7 @@ function downloadTemplate(t){
 function isEn(){return !!(window.OME_LANG&&window.OME_LANG.get&&window.OME_LANG.get()==='en');}
 function build(){
   var grid=q('#templateDlGrid'); if(!grid)return;
-  var title=q('#templateDlTitle'); if(title)title.textContent=isEn()?'Download blank templates':'ดาวน์โหลดแม่แบบไฟล์เปล่า';
+  var title=q('#templateDlTitle'); if(title)title.textContent=isEn()?'Blank templates':'แม่แบบไฟล์เปล่า';
   grid.innerHTML=TEMPLATES.map(function(t,i){
     return '<button type="button" class="btn template-dl-btn" data-tpl-i="'+i+'">'+
       '<svg class="ome-icon"><use href="icons.svg#i-'+t.icon+'"/></svg><span>'+(isEn()?t.labelEn:t.label)+'</span></button>';
@@ -1761,7 +1769,7 @@ function initHeaderTitle(){
   title.setAttribute('data-f-titleinit','1');
   var TITLE_KEY='tanot:dashboardTitle';
   var saved=null;try{saved=localStorage.getItem(TITLE_KEY)}catch(e){}
-  title.textContent=saved||title.textContent||'Dashboard';
+  title.textContent=saved||'';if(!saved||saved==='Dashboard'){title.style.display='none';return}
   title.setAttribute('contenteditable','true');
   title.setAttribute('spellcheck','false');
   title.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();title.blur();}});
@@ -1971,10 +1979,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function rebuildNav(){
     var nav=q('#dashboardNav'); if(!nav)return;
-    nav.innerHTML='<button type="button" class="tab dashboard-nav-btn active" data-section-page="overview">Overview</button>'+
-      '<button type="button" class="tab dashboard-nav-btn" data-section-page="projects">Projects</button>'+
-      '<button type="button" class="tab dashboard-nav-btn" data-section-page="analytics">Analytics</button>'+
-      '<button type="button" class="tab dashboard-nav-btn" data-section-page="details">Details</button>';
+    nav.innerHTML=nav.innerHTML; // ปุ่มชุดเดิมจาก HTML โดยไม่มี listener เก่า
     nav.addEventListener('click',function(e){var b=e.target.closest('.dashboard-nav-btn');if(!b)return;setPage(b.getAttribute('data-section-page'));});
     var page='overview'; try{page=sessionStorage.getItem('tanot:dashboardPage')||page}catch(e){}
     setPage(page);
