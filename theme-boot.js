@@ -18,8 +18,8 @@
   };
   /* สีแถบเบราว์เซอร์ (theme-color) = สีพื้น nav (--ome-bg) ของแต่ละสีเน้น [สว่าง, มืด] */
   var BAR = {
-    teal: ['#F0F1F3', '#0C0F15'], blue: ['#E9EEF8', '#0D1320'], violet: ['#F0EFF8', '#100E1C'],
-    orange: ['#F4EEE4', '#15100A'], graphite: ['#EEEFF2', '#0C0C0E'], olive: ['#EEF0E8', '#0E100A'], plum: ['#F3EEF1', '#120C10']
+    teal: ['#F0F1F3', '#14171E'], blue: ['#E9EEF8', '#111724'], violet: ['#F0EFF8', '#171624'],
+    orange: ['#F4EEE4', '#1C1610'], graphite: ['#EEEFF2', '#161719'], olive: ['#EEF0E8', '#151811'], plum: ['#F3EEF1', '#1C1519']
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
   var SIZES = ['small', 'normal', 'large'];
