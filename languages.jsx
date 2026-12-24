@@ -18806,7 +18806,7 @@
                 setTest({ items: t.items, checks: t.checks, i: 0, ans: [], cans: [], phase: 'words', res: null });
             };
             const finish = (t, cans) => {
-                const res = LV.estimate(t.ans, cans.map(ok => ({ ok })));
+                const res = LV.estimate(t.ans, cans.map(ok => ({ ok })), prep.spans);
                 if (res && res.reliable) { writeLevel(langId, res); setLevels(readLevels()); onLevel(res.lv); }
                 setTest({ ...t, cans, phase: 'result', res });
             };
@@ -19061,6 +19061,8 @@
                                                         <div className="min-w-0">
                                                             <p className={`lp-word${flipped ? ' small' : ''}`} data-k="packWord" data-i18n-skip lang={lang.code}>{item.t}</p>
                                                             {item.ipa && <p className="lp-read" data-k="packIpa" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                                            {flipped && (item.of || item.forms) && <p className="lp-read" data-k="packForms" data-i18n-skip lang={lang.code}>{item.of || item.forms.slice(0, 4).join(' · ')}</p>}
+                                                            {!flipped && prep.spans && item.lv >= 3 && sents[0] && <p className="lp-ask sm mt-4" data-k="packHint" data-i18n-skip lang={lang.code}>{sents[0].t}</p>}
                                                         </div>
                                                         <button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
                                                     </div>
