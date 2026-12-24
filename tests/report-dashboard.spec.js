@@ -274,3 +274,13 @@ test('ขั้นตอนคดี: ขั้นที่อยู่ ฝ่�
   await page.locator('#rdView [data-c="todo"] [data-row]').first().click();
   await expect(page.locator('#rvSide .rv-stp [aria-current="step"]').first()).toBeVisible();
 });
+
+test('โหมดกลางคืนแบบนุ่มมีผลเฉพาะหน้านี้ ครบทุกสีเน้น', async ({ page }) => {
+  const read = (url, a) => page.goto(url).then(() => page.evaluate((a) => { window.OmeTheme.set('theme', 'dark'); window.OmeTheme.set('accent', a); const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--ome-bg').trim(), document.querySelector('meta[name="theme-color"]').content]; }, a));
+  for (const a of ['teal', 'blue', 'violet', 'orange', 'graphite', 'olive', 'plum']) {
+    const here = await read('/report-dashboard.html', a), other = await read('/credits.html', a);
+    expect(here[0], a).not.toBe(other[0]);
+    expect(here[1], a).toBe(here[0]); // แถบเบราว์เซอร์สีเดียวกับพื้น
+    expect(other[1], a).toBe(other[0]);
+  }
+});

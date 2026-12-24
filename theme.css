@@ -107,14 +107,11 @@
   --ome-fs-lg:20px; --ome-fs-xl:23.5px; --ome-fs-2xl:27px; --ome-fs-3xl:31px; --ome-fs-hero:45px}
 [data-size] [data-doc-area]{--ome-fz:1; --ome-fs-xs:12.5px; --ome-fs-sm:13.5px; --ome-fs-base:15px; --ome-fs-md:16px;
   --ome-fs-lg:18px; --ome-fs-xl:21px; --ome-fs-2xl:24px; --ome-fs-3xl:28px; --ome-fs-hero:40px} /* กระดาษ/กริด/สไลด์ = ขนาดของไฟล์ */
-/* โหมดมืด (ปรับ 2026-12-24 เจ้าของถามว่ามืดไปไหม · วัดเทียบ GitHub/Grafana/Jira): ทุกสีเน้นใช้ความสว่าง (CIE L*) เดียวกัน
-   พื้น 7.7 · การ์ด 13.2 · เส้น 23.5 · ตัวอักษรรอง 70 · ตัวอักษร 91.5 แล้วคงโทนของสีเน้นไว้ (การ์ดลดความสดเหลือ 62%)
-   คอนทราสต์ต่ำสุดของทั้ง 7 สี: muted 6.9 · on-accent 6.2 · brand-dk 6.4 · ctrl 3.5 · -ink บน -soft 5.6 · สีกราฟบนการ์ด 3.2 */
 [data-theme="dark"]{
   color-scheme:dark;
   --ome-seg-on:color-mix(in srgb, var(--ome-ink) 24%, var(--ome-card)); /* สว่างกว่าราง */
-  --ome-bg:#14171E; --ome-card:#1E222C; --ome-ink:#E3E7ED; --ome-muted:#A4ACBB;
-  --ome-line:#323846; --ome-brand:#2BC4B2; --ome-brand-dk:#5EDCCB; --ome-brand-sf:#173832;
+  --ome-bg:#0C0F15; --ome-card:#1F2536; --ome-ink:#E8ECF3; --ome-muted:#99A2B5;
+  --ome-line:#343C50; --ome-brand:#2BC4B2; --ome-brand-dk:#5EDCCB; --ome-brand-sf:#173832;
   --ome-ctrl:#707A91; --ome-faint:#747D92;
   --ome-err:#F0646A; --ome-err-fill:#C9353A;
   --ome-sh:0 1px 2px rgba(0,0,0,.3);
@@ -152,7 +149,7 @@
   --ome-ctrl:#6B7488; --ome-faint:#7C859A;
 }
 :root[data-theme="dark"][data-line]{--lp-bright:#5CC98A;
-  --ome-brand:var(--lp-bright); --ome-brand-dk:color-mix(in srgb, var(--lp-bright) 75%, #FFF); --ome-brand-sf:color-mix(in srgb, var(--lp-bright) 18%, #1E222C);
+  --ome-brand:var(--lp-bright); --ome-brand-dk:color-mix(in srgb, var(--lp-bright) 75%, #FFF); --ome-brand-sf:color-mix(in srgb, var(--lp-bright) 18%, #1F2536);
   --ome-on-accent:#0B1020;
 }
 :root[data-theme="dark"][data-line="sky"]{--lp-bright:#7FB2F5}
@@ -165,8 +162,8 @@
   --ome-ctrl:#7A869F; --ome-faint:#8691A8;
 }
 [data-accent="blue"][data-theme="dark"]{
-  --ome-bg:#111724; --ome-card:#1C222F; --ome-ink:#E1E7F3; --ome-muted:#A1ACC2;
-  --ome-line:#2F394B; --ome-brand:#5B94FF; --ome-brand-dk:#8FB4FF; --ome-brand-sf:#1E2F4D;
+  --ome-bg:#0D1320; --ome-card:#202A3E; --ome-ink:#E9EFFB; --ome-muted:#9CA9C5;
+  --ome-line:#364460; --ome-brand:#5B94FF; --ome-brand-dk:#8FB4FF; --ome-brand-sf:#1E2F4D;
   --ome-ctrl:#717E9C; --ome-faint:#76829F;
   --ome-on-accent:#0A1428;
 }
@@ -176,8 +173,8 @@
   --ome-ctrl:#88839F; --ome-faint:#8E89A6;
 }
 [data-accent="violet"][data-theme="dark"]{
-  --ome-bg:#171624; --ome-card:#222130; --ome-ink:#E8E5F2; --ome-muted:#ADA8C3;
-  --ome-line:#39354D; --ome-brand:#9689FF; --ome-brand-dk:#B6ACFF; --ome-brand-sf:#2A2450;
+  --ome-bg:#100E1C; --ome-card:#24203A; --ome-ink:#EDEAF8; --ome-muted:#A6A0C2;
+  --ome-line:#3B3557; --ome-brand:#9689FF; --ome-brand-dk:#B6ACFF; --ome-brand-sf:#2A2450;
   --ome-ctrl:#7C76A0; --ome-faint:#807AA0;
   --ome-on-accent:#15112E;
 }
@@ -187,8 +184,8 @@
   --ome-ctrl:#8C816F; --ome-faint:#958A79;
 }
 [data-accent="orange"][data-theme="dark"]{
-  --ome-bg:#1C1610; --ome-card:#27211B; --ome-ink:#EDE6DA; --ome-muted:#B4AA9A;
-  --ome-line:#3F372B; --ome-brand:#FF9257; --ome-brand-dk:#FFB584; --ome-brand-sf:#432714;
+  --ome-bg:#15100A; --ome-card:#2C2219; --ome-ink:#F4ECE0; --ome-muted:#B3A692;
+  --ome-line:#463928; --ome-brand:#FF9257; --ome-brand-dk:#FFB584; --ome-brand-sf:#432714;
   --ome-ctrl:#887B65; --ome-faint:#8B7E68;
   --ome-on-accent:#2A1406;
 }
@@ -198,17 +195,20 @@
   --ome-ctrl:#83838D; --ome-faint:#8A8A94;
 }
 [data-accent="graphite"][data-theme="dark"]{
-  --ome-bg:#161719; --ome-card:#222224; --ome-ink:#E7E7E8; --ome-muted:#AAABB2;
-  --ome-line:#37383C; --ome-brand:#A1A1AA; --ome-brand-dk:#E4E4E7; --ome-brand-sf:#2A2A2F;
+  --ome-bg:#0C0C0E; --ome-card:#212125; --ome-ink:#EDEDEF; --ome-muted:#A3A3AC;
+  --ome-line:#37373E; --ome-brand:#A1A1AA; --ome-brand-dk:#E4E4E7; --ome-brand-sf:#2A2A2F;
   --ome-ctrl:#77777F; --ome-faint:#7B7B84;
   --ome-on-accent:#111113;
 }
 /* olive (เขียวมะกอก) + plum (ม่วงมังคุด) — ตัวเลือกเสริม ไม่ใช่ค่าเริ่มต้น · สีจากของไทย: ใบมะกอก/ใบชา และเปลือกมังคุด
    (มังคุด hue ~329° อยู่นอกช่วงม่วง/คราม 244–295° ที่ taste-skill ห้าม · พื้นสว่างของทั้งคู่ไม่ใช่โทนครีม)
-   คอนทราสต์โหมดสว่าง (WCAG, คำนวณ color-mix แบบเดียวกับเบราว์เซอร์):
-     olive  muted บนการ์ด/พื้น/surface-2 6.53/5.68/5.96 · on-accent บน accent 6.13 · brand-dk บนการ์ด/พื้น/soft 8.31/7.23/7.27
-            ctrl 3.80/3.30/3.46 · ok/warn/err/info-ink บน -soft 4.83/4.80/6.03/5.11
-     plum   muted 6.55/5.72/6.00 · on-accent 7.86 · brand-dk 10.12/8.82/8.44 · ctrl 3.87/3.37/3.54 · -ink 5.00/4.86/6.00/5.22
+   คอนทราสต์ (WCAG, คำนวณ color-mix แบบเดียวกับเบราว์เซอร์) สว่าง / มืด:
+     olive  muted บนการ์ด/พื้น/surface-2 6.53/5.68/5.96 · 6.35/7.97/7.48 · on-accent บน accent 6.13 · 9.74
+            brand-dk บนการ์ด/พื้น/soft 8.31/7.23/7.27 · 10.50/13.18/8.86 · ctrl 3.80/3.30/3.46 · 3.80/4.77/4.47
+            ok/warn/err/info-ink บน -soft 4.83/4.80/6.03/5.11 · 5.60/5.56/5.56/5.70
+     plum   muted 6.55/5.72/6.00 · 6.65/8.10/7.64 · on-accent 7.86 · 7.92
+            brand-dk 10.12/8.82/8.44 · 9.35/11.39/8.16 · ctrl 3.87/3.37/3.54 · 3.95/4.81/4.54
+            ok/warn/err/info-ink บน -soft 5.00/4.86/6.00/5.22 · 5.82/5.71/5.70/5.91
    โหมดมืดทุกชุดสี (รวมค่าเริ่มต้น) ใช้เงาระดับ 1 ค่าเดียวกัน (rgba .3) — การ์ดแยกจากพื้นด้วยเส้นขอบเป็นหลัก ไม่อ่านเป็นกล่องลอย */
 [data-accent="olive"]{
   --ome-bg:#EEF0E8; --ome-card:#FFFFFF; --ome-ink:#1D2015; --ome-muted:#5A604E;
@@ -216,8 +216,8 @@
   --ome-ctrl:#7F866D; --ome-faint:#888E78;
 }
 [data-accent="olive"][data-theme="dark"]{
-  --ome-bg:#151811; --ome-card:#21231C; --ome-ink:#E6E8DE; --ome-muted:#A9AE9B;
-  --ome-line:#353A2A; --ome-brand:#B3CA52; --ome-brand-dk:#CDDF80; --ome-brand-sf:#2D3517;
+  --ome-bg:#0E100A; --ome-card:#23271B; --ome-ink:#EEF0E6; --ome-muted:#A4AA93;
+  --ome-line:#3A4029; --ome-brand:#B3CA52; --ome-brand-dk:#CDDF80; --ome-brand-sf:#2D3517;
   --ome-ctrl:#7B8268; --ome-faint:#80876D;
   --ome-on-accent:#141A03;
   --ome-shadow-1:0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.03);
@@ -228,12 +228,23 @@
   --ome-ctrl:#8B7E87; --ome-faint:#94878F;
 }
 [data-accent="plum"][data-theme="dark"]{
-  --ome-bg:#1C1519; --ome-card:#272025; --ome-ink:#EDE5EA; --ome-muted:#B5A8B0;
-  --ome-line:#40353C; --ome-brand:#F08CBE; --ome-brand-dk:#F7B3D5; --ome-brand-sf:#44222F;
+  --ome-bg:#120C10; --ome-card:#2A1F26; --ome-ink:#F3EAF0; --ome-muted:#B4A3AE;
+  --ome-line:#45343F; --ome-brand:#F08CBE; --ome-brand-dk:#F7B3D5; --ome-brand-sf:#44222F;
   --ome-ctrl:#8B7A85; --ome-faint:#8E7D88;
   --ome-on-accent:#2B0A1A;
   --ome-shadow-1:0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.03);
 }
+/* ── โหมดมืดแบบนุ่ม: เฉพาะหน้าที่ใส่ data-night ที่ <html> (ตอนนี้มี report-dashboard.html หน้าเดียว — เจ้าของสั่ง 2026-12-24
+   ให้ทำหน้านี้ก่อน หน้าอื่นรอพัฒนาครบแล้วค่อยใช้) · วัดเทียบ GitHub/Grafana/Jira: ทุกสีเน้นใช้ความสว่าง (CIE L*) เดียวกัน
+   พื้น 7.7 · การ์ด 13.2 · เส้น 23.5 · ตัวอักษรรอง 70 · ตัวอักษร 91.5 คงโทนของสีเน้นไว้
+   คอนทราสต์ต่ำสุดของทั้ง 7 สี: muted 6.9 · on-accent 6.2 · brand-dk 6.4 · ctrl 3.5 · -ink บน -soft 5.6 · สีกราฟบนการ์ด 3.2 ── */
+:root[data-night][data-theme="dark"]{--ome-bg:#14171E; --ome-card:#1E222C; --ome-ink:#E3E7ED; --ome-muted:#A4ACBB; --ome-line:#323846;}
+:root[data-night][data-accent="blue"][data-theme="dark"]{--ome-bg:#111724; --ome-card:#1C222F; --ome-ink:#E1E7F3; --ome-muted:#A1ACC2; --ome-line:#2F394B;}
+:root[data-night][data-accent="violet"][data-theme="dark"]{--ome-bg:#171624; --ome-card:#222130; --ome-ink:#E8E5F2; --ome-muted:#ADA8C3; --ome-line:#39354D;}
+:root[data-night][data-accent="orange"][data-theme="dark"]{--ome-bg:#1C1610; --ome-card:#27211B; --ome-ink:#EDE6DA; --ome-muted:#B4AA9A; --ome-line:#3F372B;}
+:root[data-night][data-accent="graphite"][data-theme="dark"]{--ome-bg:#161719; --ome-card:#222224; --ome-ink:#E7E7E8; --ome-muted:#AAABB2; --ome-line:#37383C;}
+:root[data-night][data-accent="olive"][data-theme="dark"]{--ome-bg:#151811; --ome-card:#21231C; --ome-ink:#E6E8DE; --ome-muted:#A9AE9B; --ome-line:#353A2A;}
+:root[data-night][data-accent="plum"][data-theme="dark"]{--ome-bg:#1C1519; --ome-card:#272025; --ome-ink:#EDE5EA; --ome-muted:#B5A8B0; --ome-line:#40353C;}
 }
 
 /* ══ base — เฉพาะหน้าที่มี data-layout ══════════════════════════════ */
