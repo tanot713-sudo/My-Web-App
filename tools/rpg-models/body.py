@@ -46,7 +46,7 @@ def shape(sex):
     global SEX, HEAD, SHOULDER, HIP, KNEE, ANKLE, ARM, THIGH, SHIN, THIGH_LEN, SHIN_LEN, BONES
     SEX = sex
     HEAD = Vector((0, -0.012, mf(1.692, 1.686)))
-    SHOULDER = Vector((mf(0.208, 0.174), 0.012, mf(1.444, 1.434)))
+    SHOULDER = Vector((mf(0.208, 0.144), 0.012, mf(1.444, 1.46)))
     HIP, KNEE, ANKLE = Vector((0.098, 0.005, 0.95)), Vector((mf(0.122, 0.112), -0.012, 0.515)), Vector((mf(0.132, 0.12), 0.022, 0.095))
     ARM = Frame(SHOULDER, ARM_DIR, FWD)
     THIGH, SHIN = Frame(HIP, KNEE - HIP, FWD), Frame(KNEE, ANKLE - KNEE, FWD)
@@ -101,12 +101,15 @@ def torso(P):
     if SEX == "f":
         d = union(
             0.075,
-            ell(P, (0, 0.016, 1.315), (0.134, 0.096, 0.18)),
-            ell(P, (0, 0.012, 1.13), (0.114, 0.084, 0.14)),
+            ell(P, (0, 0.016, 1.315), (0.138, 0.096, 0.18)),
+            ell(P, (0, 0.012, 1.13), (0.122, 0.086, 0.14)),
             ell(P, (0, 0.018, 0.975), (0.166, 0.118, 0.115)),
-            cap(ax, (0.03, 0.03, 1.485), (0.138, 0.018, 1.457), 0.04, 0.044),
+            cap(ax, (0.03, 0.03, 1.495), (0.118, 0.018, 1.474), 0.04, 0.042),
         )
-        d = smin(d, ell(ax, (0.062, -0.062, 1.35), (0.062, 0.05, 0.06)), 0.05)
+        d = smin(d, ell(ax, (0.06, -0.046, 1.352), (0.064, 0.05, 0.064)), 0.055)
+        d = smin(d, cap(ax, (0.022, -0.052, 1.49), (0.115, -0.018, 1.503), 0.004, 0.0025), 0.03)  # ไหปลาร้า
+        d = smin(d, ell(ax, (0.07, 0.075, 1.37), (0.04, 0.02, 0.065)), 0.035)  # สะบัก
+        d = d + 0.006 * np.exp(-((x / 0.016) ** 2)) * smoothstep(0.03, 0.07, y) * smoothstep(1.5, 1.42, z)  # ร่องสันหลัง
         return smin(d, union(0.05, cap(P, (0, 0.022, 1.47), (0, 0.011, 1.615), 0.044, 0.0415), cap(ax, (0.02, 0.032, 1.532), (0.125, 0.028, 1.472), 0.022, 0.024)), 0.05)
     d = union(
         0.07,
@@ -133,9 +136,9 @@ def torso(P):
 
 def arm(P):
     u, v, w = ARM.local(P)
-    r = mf(1.0, 0.77)
+    r = mf(1.0, 0.82)
     L = (u / r, v / r, w)
-    d = union(0.05, ell(L, (0.006, 0, 0.02), (0.062, 0.066, 0.085)), cap(L, (0, 0, 0.02), (0, 0, ELBOW_AT), 0.047, 0.036))
+    d = union(0.05, ell(L, (mf(0.006, -0.002), 0, 0.02), (mf(0.062, 0.056), mf(0.066, 0.06), 0.085)), cap(L, (0, 0, 0.02), (0, 0, ELBOW_AT), 0.047, 0.036))
     d = smin(d, ell(L, (-0.004, 0.02, 0.165), (0.037, 0.036, 0.085)), 0.03)
     d = smin(d, ell(L, (0.006, -0.018, 0.15), (0.034, 0.034, 0.1)), 0.03)
     return r * smin(d, union(0.04, ell(L, (0, 0, 0.36), (0.045, 0.043, 0.11)), cap(L, (0, 0, ELBOW_AT), (0, 0, WRIST_AT + 0.02), 0.036, 0.026)), 0.03)
@@ -169,12 +172,37 @@ def foot_shape(P):
     return s, smin(d, cap(s, (-0.02, -0.11, 0.02), (0.024, -0.095, 0.017), 0.021, 0.018), 0.03)
 
 
+TOES = ((-0.028, -0.163, 0.0138), (-0.0045, -0.166, 0.0094), (0.0135, -0.159, 0.0088), (0.0295, -0.148, 0.0082), (0.0405, -0.134, 0.0079))  # เท้าหญิง: x, y, รัศมี
+
+
+def nails(s):
+    """1 = เล็บเท้า"""
+    on = np.zeros(np.shape(s[0]), np.float32)
+    for x, y, t in TOES:
+        r = np.maximum(np.abs(s[0] - x) / (0.62 * t), np.abs(s[1] - y + 0.42 * t) / (0.5 * t))
+        on = np.maximum(on, smoothstep(1.08, 0.92, r) * (s[2] > t))
+    return on
+
+
+def leg_paint(P):
+    """ผิวขาหญิง: ปลายนิ้วและส้นอมแดง เล็บสีอ่อน"""
+    s, _ = foot_shape(P)
+    warm = np.maximum(smoothstep(-0.13, -0.165, s[1]), smoothstep(0.03, 0.06, s[1]) * smoothstep(0.05, 0.02, s[2]))[..., None]
+    col = np.array(skin_tone(), np.float32) * (1 - warm * np.array((0.0, 0.12, 0.12), np.float32))
+    k = nails(s)[..., None]
+    return col * (1 - k) + np.array((0.86, 0.62, 0.52), np.float32) * k
+
+
 def leg(P):
     N = SHIN.local(P)
     r = mf(1.0, 0.9)
     N = (N[0] / r, N[1] / r, N[2])
     d = r * smin(cap(N, (0, 0, 0), (0, 0, SHIN_LEN), 0.05, 0.034), ell(N, (0, -0.026, 0.12), (0.048, 0.046, 0.12)), 0.04)
     s, foot = foot_shape(P)
+    if SEX == "f":
+        for i, (x, y, t) in enumerate(TOES):  # โคนนิ้วแยกจากกัน ปลายนิ้วโค้งลง
+            foot = smin(foot, path(s, [(x * 0.85, y + 0.055, 0.027), (x, y + 0.02, t + 0.009), (x, y, t + 0.001)], [t * 0.95, t * 0.92, t], 0.006), 0.004 if i else 0.006)
+        return smax(smin(d, foot, 0.035) - 0.0008 * nails(s), 0.002 - P[2], 0.004)
     for i, (x, y, t) in enumerate(((-0.026, -0.162, 0.0128), (-0.007, -0.163, 0.0092), (0.009, -0.156, 0.0086), (0.023, -0.146, 0.008), (0.035, -0.133, 0.0075))):
         foot = smin(foot, cap(s, (x * 0.8, y + 0.05, 0.022), (x, y, 0.013), t * 1.15, t), 0.008 if i else 0.012)
     return smax(smin(d, foot, 0.035), 0.002 - P[2], 0.004)
@@ -1005,6 +1033,10 @@ def trousers(P):
 
 def clothed(P):
     """ผิวรวมช่วงเอวลงมา (ตัว + โจงกระเบน) สำหรับผ้าคาดและเกราะที่ต้องพาดทับ"""
+    if SEX == "f":
+        import outfit_f  # วงในสุดเพราะ outfit_f อ้างโครงจากไฟล์นี้
+
+        return smin(torso(P), outfit_f.skirt_shell(P), 0.02)
     return smin(torso(P), smax(trousers(P), P[2] - 1.07, 0.03), 0.045)
 
 
@@ -1054,7 +1086,7 @@ def hand(P):
     u, v, w = L = ARM.local(P)
     gu, _, gw = GRIP
     rho = S.length(u - gu, w - gw)
-    d = union(0.016, S.box(L, (0.008, 0, WRIST_AT + 0.055), (0.013, 0.038, 0.036), 0.012), cap(L, (0, 0, WRIST_AT - 0.02), (0.004, 0, WRIST_AT + 0.03), 0.028, 0.03))
+    d = union(0.016, S.box(L, (0.008, 0, WRIST_AT + 0.055), (0.013, 0.038, 0.036), 0.012), cap(L, (0, 0, WRIST_AT - mf(0.02, 0.035)), (0.004, 0, WRIST_AT + 0.03), mf(0.028, 0.0205), mf(0.03, 0.028)))
     for i in range(4):
         d = smin(d, torus(rho, v + 0.033 - i * 0.022, 0.0285 - 0.001 * abs(i - 1.5), 0.0112), 0.006)
     return smin(d, path(L, [(-0.004, 0.038, WRIST_AT + 0.03), (-0.036, 0.048, WRIST_AT + 0.055), (-0.056, 0.03, WRIST_AT + 0.08)], [0.014, 0.0125, 0.01], 0.01), 0.008)

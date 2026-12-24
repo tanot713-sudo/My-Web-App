@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import body as B
 import hair as H
 import items
+import outfit_f
 import sculpt as S
 from items import cuff_base, glove_weights, hem_cones, hip_cone, scales, sword_local, tasset_weights, vest_base
 from sculpt import (
@@ -814,6 +815,8 @@ def materials():
     S.material("steel", ("#eef2f4", 0.42, 0.55), gold, grain=0.05, dirt=0.4)
     S.material("jade", ("#0d9468", 0.1, 0.0), coat=0.9, emit=0.12)
     items.materials()
+    if B.SEX == "f":
+        outfit_f.materials()
     S.material("plume", ("#8f0f16", 0.75, 0.0), sheen=0.1, grain=0.9, grain_scale=140, dirt=0.7)
 
 
@@ -845,7 +848,7 @@ def build(coarse, only):
 
     wear("body")
     add("skin", B.skin_open, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
-    add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
+    add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), B.mf(0.0024, 0.0016) * f, B.mf("skin", "torso_skin"), ["shin.L", "foot.L"], mirror=True, ratio=0.4, paint=B.mf(None, B.leg_paint))
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
     add("face", B.face, *high((-0.14, -0.16, B.mf(1.54, 1.53)), (0.14, 0.15, 1.83)), 0.0008 * f, "face", B.mf("head", B.face_weights), paint=B.face_paint, smooth=1, ratio=0.5, exact=B.face_skin)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
@@ -891,11 +894,12 @@ def build(coarse, only):
     )
     add("knot_cord", B.knot_cord, *high((-0.045, 0.0, 1.75), (0.045, 0.11, 1.85)), 0.0008 * f, B.mf("twine", "band"), "head", smooth=1, paint=B.mf(None, B.cord_paint))
 
-    wear("cloth")
-    add("trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.09), 0.0036 * f, "linen", B.trouser_weights, ratio=0.3)
-    add("sash", B.sash, (-0.24, -0.27, 0.68), (0.24, 0.2, 1.1), 0.0022 * f, "check", sash_weights, mask=B.sash_mask, ratio=0.5)
     if B.SEX == "f":
-        add("breast_cloth", B.breast_cloth, (-0.2, -0.18, 1.0), (0.2, 0.16, 1.57), 0.0022 * f, "wrap", upper, ratio=0.4)
+        outfit_f.build(wear, add, f)
+    else:
+        wear("cloth")
+        add("trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.09), 0.0036 * f, "linen", B.trouser_weights, ratio=0.3)
+        add("sash", B.sash, (-0.24, -0.27, 0.68), (0.24, 0.2, 1.1), 0.0022 * f, "check", sash_weights, mask=B.sash_mask, ratio=0.5)
 
     # ---------- ของสวม: ชื่อชุด = รหัสไอเทมใน rpg-core.js ----------
     wear("body_ev")
