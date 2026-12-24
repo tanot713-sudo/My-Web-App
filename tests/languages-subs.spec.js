@@ -254,8 +254,8 @@ async function openSubs(page, { lang = 'th', cloud = false } = {}) {
   await page.addInitScript(FAKE_MEDIA);
   if (cloud) await page.addInitScript(() => { window.TANOT_AI = { enabled: true }; });
   await page.goto('/languages.html');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-subs"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-subs"]');
   return { errors, api };
 }
 const mediaFile = { name: 'clip.wav', mimeType: 'audio/wav', buffer: wavBuffer(12) };
@@ -414,8 +414,8 @@ test.describe('หน้า: ซับไตเติล', () => {
     expect(await page.evaluate(() => window.__asrJobs.length)).toBeGreaterThan(0);
     // เปลี่ยนไฟล์ซับด้วยตัวใหม่ (คลาวด์ปกติ) — เริ่มใหม่จากหน้าเปล่า
     await page.reload();
-    await page.click('[data-k="tab-listen"]');
-    await page.click('[data-k="lsub-subs"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-subs"]');
     mode = 'ok';
     await page.setInputFiles('[data-k="subs-media"]', mediaFile);
     await page.click('[data-k="subs-gen"]');
