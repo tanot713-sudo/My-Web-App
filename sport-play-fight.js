@@ -71,7 +71,7 @@ class Strike extends Game {
 
 /* ═════════ จับทุ่ม: อ่านแรงเขา แล้วปัดตามทิศที่เขาเสียหลัก ═════════ */
 const DIR = { r: 0, d: 90, l: 180, u: 270 };
-class Grapple extends Game {
+export class Grapple extends Game {
   constructor(...a) { super(...a); this.me = this.man('a', 0, -1.1, 0, 'ready'); this.ai = this.man('b', 0, 1.1, 180, 'ready'); this.ref = this.man(REF, -2.3, 0, 90, 'idle'); this.pr = [this.me, this.ai]; this.tw = []; this.evN = 0; this.ev = null; this.clock = this.sport === 'judo' ? 80 : 100; this.cz = [3.5, 1.5, .1, 0, .85, 0]; this.camTo = this.cz.slice(); this.begin(); }
   /** top ทำบทแรกของตาราง GRIPS, bot บทที่สอง */
   pose(top, bot, g, d) { [top, bot].forEach((m, i) => { const q = GRIPS[g][i]; let y = q[3]; while (y - m.yaw > 180) y -= 360; while (y - m.yaw < -180) y += 360; m.goal = null; m.vx = m.vz = 0; m.to(q[0], d); m.rest = q[0]; m.tw = { t0: this.t, d, a: [m.x, m.z, m.yaw, m.air], b: [q[1], q[2], y, q[4]] }; }); const low = /mount|side|hold|knee|back|armbar|guard|sweep|turtle/i.test(g); this.camTo = low ? [2.7, 1.55, -.5, 0, .45, .05] : [3.4, 1.5, .1, 0, .85, 0]; }

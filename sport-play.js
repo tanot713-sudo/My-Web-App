@@ -39,7 +39,7 @@ export class Game {
   /** วงบอกจังหวะที่จุดในสนาม · k 1→0 วงหดเข้าหาเป้า · dir = มุมลูกศร หรือ null */
   cue(v, k, dir, cls) { const c = this.$cue; if (!v) { c.hidden = true; return; } const s = v.isVector3 ? this.stage.screen(v) : v; c.hidden = false; c.className = 'pl-cue ' + (cls || '') + (dir == null ? '' : ' arrow'); c.style.transform = 'translate(' + clamp(s[0], 44, this.stage.w - 44) + 'px,' + clamp(s[1], 96, this.stage.h - 60) + 'px)'; c.style.setProperty('--k', clamp(k, 0, 1.6)); if (dir != null) c.style.setProperty('--dir', dir + 'deg'); }
   /** แท่งจังหวะ: v ตำแหน่งเข็ม 0-1 · a-b ช่วงเขียว */
-  meter(v, a, b) { const m = this.$meter; if (v == null) { m.hidden = true; return; } m.hidden = false; m.style.setProperty('--v', clamp(v, 0, 1)); m.style.setProperty('--a', clamp(a, 0, 1)); m.style.setProperty('--b', clamp(b, 0, 1)); }
+  meter(v, a, b) { const m = this.$meter; this.root.classList.toggle('met', v != null); if (v == null) { m.hidden = true; return; } m.hidden = false; m.style.setProperty('--v', clamp(v, 0, 1)); m.style.setProperty('--a', clamp(a, 0, 1)); m.style.setProperty('--b', clamp(b, 0, 1)); }
   /** ปุ่ม: [{ id, th, en, key, main, hold, icon }] */
   buttons(list) {
     const sig = list.map((b) => b.id).join(); if (sig === this._bt) return; this._bt = sig; this.$btns.innerHTML = '';
@@ -70,7 +70,7 @@ export class Game {
   axis() { const k = this.keys; return { x: clamp(this.stick.x + (k.r ? 1 : 0) - (k.l ? 1 : 0), -1, 1), y: clamp(this.stick.y + (k.d ? 1 : 0) - (k.u ? 1 : 0), -1, 1) }; }
   pop(v, s, kind) { const l = label3d(s, { size: .3, bg: kind === 'bad' ? '#ff4d4d' : kind === 'ok' ? '#35d07f' : '#ffd21f', color: kind === 'bad' ? '#ffffff' : '#101a2e' }); l.position.copy(v); this.w.add(l); const t0 = this.t, up = () => { const k = (this.t - t0) / 1.1; if (k >= 1 || this.over) { l.removeFromParent(); l.material.map.dispose(); l.material.dispose(); return; } l.position.y = v.y + k * .35; l.material.opacity = 1 - k * k; this.after(0, up); }; const y = v.y; v = { y }; up(); }
   finish(win, line) { if (this.over) return; this.after(1.7, () => { this.over = true; this.o.end({ win, line, last: this.last }); }); this.done = true; this.buttons([]); this.cue(null); this.meter(null); this.tip(null); }
-  dispose() { this.over = true; this.un.forEach((f) => f()); this.root.innerHTML = ''; this.stage.clear(); }
+  dispose() { this.over = true; this.root.classList.remove('met'); this.un.forEach((f) => f()); this.root.innerHTML = ''; this.stage.clear(); }
 }
 
 /* ═════════ ฟุตบอล: ดวลจุดโทษ ═════════ */
@@ -210,8 +210,8 @@ class Hoops extends Game {
   }
 }
 
-const KIND = { football: Penalty, basketball: Hoops };
+const KIND = { football: Penalty, basketball: Hoops }, MORE = 'swimming athletics cycling golf shooting weightlifting wrestling gymnastics dance baseball'.split(' ');
 export async function createGame(stage, root, sport, o) {
-  if (!KIND[sport]) { const m = COURTS[sport].ball ? await import('./sport-play-rally.js') : await import('./sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
+  if (!KIND[sport]) { const m = MORE.includes(sport) ? await import('./sport-play-more.js') : COURTS[sport].ball ? await import('./sport-play-rally.js') : await import('./sport-play-fight.js'); Object.assign(KIND, m.GAMES); }
   return new KIND[sport](stage, root, sport, o);
 }

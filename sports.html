@@ -121,6 +121,7 @@
 .pl-call.ok{background:var(--pl-ok);color:var(--pl-ok-ink)} .pl-call.bad{background:var(--pl-red);color:var(--pl-ink)}
 .pl-tip{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:8px 16px 10px;border-radius:6px;background:var(--pl-shade);font-size:17px;line-height:1.5;font-weight:600;text-align:center;text-wrap:balance;pointer-events:none}
 .sp-hud:has(.pl-btns:not(:empty)) .pl-tip{bottom:calc(186px + env(safe-area-inset-bottom))}
+.sp-hud.met:has(.pl-btns:not(:empty)) .pl-tip,.sp-hud.met .pl-tip{bottom:calc(224px + env(safe-area-inset-bottom))}
 .pl-cue{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;--c:var(--pl-ink)}
 .pl-cue i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--c)}
 .pl-cue b{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;border:4px solid var(--c);transform:scale(calc(1 + var(--k) * 1.5));opacity:.85}
@@ -142,7 +143,7 @@
   .pl-btns{gap:8px;grid-template-columns:repeat(3,auto)} .sport .pl-btns .left1,.sport .pl-btns .left2{min-width:58px} .sport .pl-btns .left2{left:calc(80px + env(safe-area-inset-left))}
 }
 @media (max-width:420px){.pl-score .n{display:none}.pl-score > b:first-of-type{background:var(--pl-red)}.pl-score > b:last-of-type{background:var(--pl-blue)}}
-@media (max-height:480px){.pl-tip{font-size:15px}.pl-meter{bottom:150px}}
+@media (max-height:480px){.pl-tip{font-size:15px}.pl-meter{bottom:150px}.sp-hud.met:has(.pl-btns:not(:empty)) .pl-tip{bottom:182px}}
 
 /* ── บันทึกออกกำลังกาย (sports-log.js) ── */
 .sp-log{margin-top:var(--ome-sp-4)}

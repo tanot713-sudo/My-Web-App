@@ -870,6 +870,636 @@ var TRACKS = [
           "BJJ played a foundational role in shaping modern MMA — several of the UFC's earliest champions, such as Royce Gracie, were BJJ specialists who beat much larger opponents using ground control, proving to the wider combat sports world how important ground fighting is."
         ] } }
     ]
+  },
+  {
+    id: "swimming-basics", label: { th: "ว่ายน้ำ: กติกาพื้นฐาน", en: "Swimming: Basic Rules" }, group: { th: "ว่ายน้ำ", en: "Swimming" },
+    items: [
+      { heading: { th: "รู้จักการแข่งว่ายน้ำ", en: "Meet competitive swimming" },
+        body: { th: [
+          "สระมาตรฐานโอลิมปิกยาว 50 เมตร แบ่งเป็นเลนกว้าง 2.5 เมตร สระสั้นยาว 25 เมตร สถิติแยกกันเพราะสระสั้นกลับตัวบ่อยกว่า",
+          "คนที่ทำเวลารอบคัดเลือกดีที่สุดได้เลน 4 รองลงมาได้เลน 5, 3, 6, 2, 7, 1, 8 ตามลำดับ เลนกลางเห็นคู่แข่งทั้งสองข้าง",
+          "ผู้ชนะคือคนที่แตะแผ่นจับเวลาที่ผนังก่อน เวลาละเอียดถึง 0.01 วินาที ถ้าเท่ากันถือว่าได้อันดับร่วม"
+        ], en: [
+          "An Olympic pool is 50 m long with lanes 2.5 m wide. A short-course pool is 25 m; its records are kept separately because extra turns make it faster.",
+          "The fastest qualifier gets lane 4, then lanes 5, 3, 6, 2, 7, 1 and 8. The middle lanes give a view of rivals on both sides.",
+          "The winner is the first to touch the timing pad on the wall. Times are read to 0.01 s, and equal times share the place."
+        ] } },
+      { heading: { th: "สี่ท่าว่าย", en: "The four strokes" },
+        body: { th: [
+          "ฟรีสไตล์: ว่ายท่าใดก็ได้ แต่ทุกคนเลือกครอว์ลเพราะเร็วที่สุด แขนสลับ เตะขาขึ้นลงถี่ หันหน้าออกข้างเพื่อหายใจ",
+          "กรรเชียง: นอนหงายตลอดระยะ ยกเว้นจังหวะกลับตัว แขนสลับ เตะขาแบบเดียวกับครอว์ล และต้องนอนหงายตอนแตะขอบ",
+          "กบ: แขนสองข้างและขาสองข้างทำพร้อมกัน ถีบเท้าออกด้านนอก หัวต้องพ้นน้ำทุกรอบแขน",
+          "ผีเสื้อ: ยกแขนสองข้างพ้นน้ำไปข้างหน้าพร้อมกัน เตะขาคู่แบบโลมาสองครั้งต่อหนึ่งรอบแขน"
+        ], en: [
+          "Freestyle: any stroke is allowed, but everyone picks front crawl because it is fastest. Arms alternate, legs flutter, and the head turns sideways to breathe.",
+          "Backstroke: on the back the whole way except during the turn. Arms alternate, legs flutter, and the finish touch is made on the back.",
+          "Breaststroke: both arms move together and both legs move together with the feet turned out. The head must break the surface every stroke cycle.",
+          "Butterfly: both arms recover over the water together, with dolphin kicks, usually two per arm cycle."
+        ] } },
+      { heading: { th: "ออกตัวและกลับตัว", en: "Starts and turns" },
+        body: { th: [
+          "เมื่อได้ยิน “เข้าที่” ให้วางเท้าอย่างน้อยหนึ่งข้างที่ขอบหน้าแท่นแล้วนิ่ง กรรมการจะให้สัญญาณเมื่อทุกคนนิ่งแล้ว",
+          "หลังออกตัวและหลังกลับตัว ฟรีสไตล์ กรรเชียง และผีเสื้อว่ายใต้น้ำได้ไม่เกิน 15 เมตร หัวต้องพ้นน้ำก่อนถึงเส้นนั้น",
+          "ฟรีสไตล์และกรรเชียงกลับตัวด้วยการม้วน เท้าแตะผนังก็พอ ส่วนกบและผีเสื้อต้องแตะด้วยสองมือก่อนจึงหมุนตัวได้",
+          "ลอยตัวเหยียดตรงแบบลูกธนูหลังถีบผนัง คือช่วงที่เร็วที่สุดของการว่าย อย่ารีบเริ่มแขน"
+        ], en: [
+          "On “take your marks” put at least one foot at the front of the block and stay still. The signal comes once everyone is still.",
+          "After the start and each turn, freestyle, backstroke and butterfly allow up to 15 m underwater. The head must surface by that mark.",
+          "Freestyle and backstroke use a flip turn where only the feet need to touch. Breaststroke and butterfly need a two-hand touch first.",
+          "The streamlined glide off the wall is the fastest part of the swim, so do not rush the first stroke."
+        ] } },
+      { heading: { th: "ทำอะไรแล้วถูกตัดสิทธิ์", en: "What gets you disqualified" },
+        body: { th: [
+          "ออกตัวก่อนสัญญาณ: ผิดครั้งเดียวก็ถูกตัดสิทธิ์ ไม่มีการเตือนให้เริ่มใหม่",
+          "แตะขอบผิดแบบ: กบและผีเสื้อต้องแตะสองมือพร้อมกันและแยกจากกัน ทั้งตอนกลับตัวและตอนเข้าเส้นชัย",
+          "ท่าผิดกติกา: เตะขากรรไกรในท่ากบ พลิกตัวคว่ำในท่ากรรเชียงนอกจังหวะกลับตัว หรือแขนผีเสื้อไม่พ้นน้ำ",
+          "ดึงลู่เชือก เดินที่ก้นสระ หรือข้ามไปขวางเลนคนอื่น"
+        ], en: [
+          "False start: one is enough. There is no warning and no second chance.",
+          "Wrong touch: breaststroke and butterfly need both hands at the same time and separated, at every turn and at the finish.",
+          "Wrong stroke: a scissor kick in breaststroke, rolling to the front in backstroke outside the turn, or butterfly arms that stay underwater.",
+          "Pulling on the lane rope, walking on the bottom, or swimming into another lane and getting in the way."
+        ] } },
+      { heading: { th: "เดี่ยวผสมและผลัด", en: "Medley and relays" },
+        body: { th: [
+          "เดี่ยวผสม คนเดียวว่ายสี่ท่าเรียง: ผีเสื้อ กรรเชียง กบ ฟรีสไตล์ ระยะเท่ากันทุกท่า",
+          "ผลัดผสม สี่คนคนละท่าเรียง: กรรเชียง กบ ผีเสื้อ ฟรีสไตล์ กรรเชียงมาก่อนเพราะออกตัวจากในน้ำ",
+          "คนถัดไปออกจากแท่นได้เมื่อเพื่อนแตะขอบแล้ว ออกก่อนทั้งทีมถูกตัดสิทธิ์",
+          "คนรับเหวี่ยงตัวเตรียมไว้ก่อนได้ แต่เท้าต้องยังแตะแท่นอยู่ตอนเพื่อนแตะขอบ"
+        ], en: [
+          "In the individual medley one swimmer does butterfly, backstroke, breaststroke, then freestyle, each for the same distance.",
+          "In the medley relay four swimmers do backstroke, breaststroke, butterfly, then freestyle. Backstroke goes first because it starts in the water.",
+          "The next swimmer may leave the block only once the team-mate has touched. Leaving early disqualifies the whole team.",
+          "The waiting swimmer may already be swinging forward, but the feet must still be on the block at the touch."
+        ] } }
+    ]
+  },
+  {
+    id: "athletics-basics", label: { th: "กรีฑา: กติกาพื้นฐาน", en: "Athletics: Basic Rules" }, group: { th: "กรีฑา", en: "Athletics" },
+    items: [
+      { heading: { th: "รู้จักกรีฑา", en: "Meet athletics" },
+        body: { th: [
+          "กรีฑามีสามกลุ่ม: วิ่ง (รวมวิ่งข้ามรั้วและผลัด) กระโดด (ไกล สูง ค้ำถ่อ เขย่งก้าวกระโดด) และขว้าง (ทุ่มน้ำหนัก ขว้างจักร พุ่งแหลน ขว้างค้อน)",
+          "ลู่มาตรฐานหนึ่งรอบยาว 400 เมตรวัดที่เลนใน แต่ละเลนกว้าง 1.22 เมตร ระยะไม่เกิน 400 เมตรวิ่งในเลนของตัวเองตลอด",
+          "รายการวิ่งใครเวลาน้อยสุดชนะ รายการกระโดดและขว้างใครระยะหรือความสูงมากสุดชนะ"
+        ], en: [
+          "There are three families: running (with hurdles and relays), jumping (long, high, pole vault, triple) and throwing (shot, discus, javelin, hammer).",
+          "One lap of a standard track is 400 m measured in the inside lane, and each lane is 1.22 m wide. Races up to 400 m stay in lanes throughout.",
+          "In running the lowest time wins. In jumping and throwing the longest or highest mark wins."
+        ] } },
+      { heading: { th: "ออกตัววิ่งระยะสั้น", en: "The sprint start" },
+        body: { th: [
+          "“เข้าที่”: วางมือหลังเส้น เท้าแตะแท่นยันทั้งสองข้าง เข่าหลังแตะพื้น",
+          "“ระวัง”: ยกสะโพกให้สูงกว่าไหล่เล็กน้อย น้ำหนักลงที่มือ แล้วนิ่ง",
+          "เสียงปืน: ถีบแท่นทั้งสองเท้า ลำตัวเอนไปข้างหน้า แล้วค่อยๆ ยืดขึ้นในช่วง 20–30 เมตรแรก",
+          "แท่นยันวัดเวลาตอบสนอง เร็วกว่า 0.1 วินาทีหลังเสียงปืนถือว่าออกตัวก่อน และถูกตัดสิทธิ์"
+        ], en: [
+          "“On your marks”: hands behind the line, both feet on the blocks, rear knee on the ground.",
+          "“Set”: raise the hips slightly above the shoulders, weight on the hands, and hold still.",
+          "At the gun push with both feet, lean forward, and rise gradually over the first 20–30 m.",
+          "The blocks measure reaction time. Reacting within 0.1 s of the gun counts as a false start and means disqualification."
+        ] } },
+      { heading: { th: "วิ่งผลัด", en: "Relays" },
+        body: { th: [
+          "ผลัดมีสี่คน คนละช่วง สิ่งที่ข้ามเส้นพร้อมทีมคือไม้ผลัด ทีมที่ไม้ถึงเส้นก่อนชนะ",
+          "ผลัด 4×100 เมตร ต้องส่งไม้ให้เสร็จในเขต 30 เมตร ดูที่ตำแหน่งของไม้ ไม่ใช่ตัวคน",
+          "คนรับออกวิ่งก่อนไม้มาถึง เพื่อให้ทั้งคู่เร็วเท่ากันตอนส่ง แล้วยื่นมือไปข้างหลังเมื่อได้ยินเสียงเรียก",
+          "ถ้าไม้หล่น คนที่ทำหล่นเป็นคนเก็บ และต้องไม่ขวางทีมอื่นหรือทำให้ระยะวิ่งสั้นลง"
+        ], en: [
+          "Four runners each take a leg, and the baton is what counts: the team whose baton reaches the line first wins.",
+          "In the 4×100 m the pass must be completed inside a 30 m zone. The position of the baton matters, not the runners.",
+          "The receiver starts before the baton arrives so both run at the same speed, then reaches back on the call.",
+          "A dropped baton is picked up by the runner who dropped it, without getting in another team’s way or shortening the distance."
+        ] } },
+      { heading: { th: "กระโดดไกล", en: "Long jump" },
+        body: { th: [
+          "วิ่งเร่งให้เร็วที่สุดที่คุมได้ แล้วเหยียบกระดานกว้าง 20 เซนติเมตรด้วยเท้าเดียว",
+          "เท้าเลยขอบกระดานด้านหลุมทรายถือว่าฟาวล์ ครั้งนั้นไม่มีระยะ",
+          "ระยะวัดจากขอบกระดานถึงรอยที่ใกล้กระดานที่สุดในทราย ถ้าเผลอเอามือยันข้างหลัง ระยะจะหายไป",
+          "รอบชิงโดยทั่วไปทุกคนได้ 3 ครั้ง แล้วแปดคนแรกได้เพิ่มอีก 3 ครั้ง"
+        ], en: [
+          "Run up as fast as you can control and take off from the 20 cm board with one foot.",
+          "A foot past the front edge of the board is a foul and that attempt has no distance.",
+          "Distance runs from the edge of the board to the nearest mark in the sand, so a hand put down behind you costs centimetres.",
+          "In a final everyone usually gets 3 attempts and the best eight get 3 more."
+        ] } },
+      { heading: { th: "เข้าเส้นชัย ลม และผลเสมอ", en: "Finish, wind and ties" },
+        body: { th: [
+          "อันดับดูที่ลำตัว (ช่วงคอถึงเอว) ถึงขอบเส้นชัย ไม่ใช่หัว แขน หรือเท้า จึงเห็นนักวิ่งโน้มอกเข้าเส้น",
+          "ลมส่งเกิน 2.0 เมตรต่อวินาทีในวิ่งไม่เกิน 200 เมตร กระโดดไกล และเขย่งก้าวกระโดด ผลแข่งใช้ได้ แต่ไม่นับเป็นสถิติ",
+          "กระโดดไกลหรือขว้างได้ระยะเท่ากัน ให้ดูครั้งที่ดีรองลงมาของแต่ละคน"
+        ], en: [
+          "Places are decided by the torso, neck to waist, reaching the line. Head, arms and feet do not count, which is why sprinters dip.",
+          "With a tailwind over 2.0 m/s in races up to 200 m, long jump and triple jump, the result stands but it cannot be a record.",
+          "If two athletes tie in the long jump or a throw, their second-best marks are compared."
+        ] } }
+    ]
+  },
+  {
+    id: "cycling-basics", label: { th: "จักรยาน: กติกาพื้นฐาน", en: "Cycling: Basic Rules" }, group: { th: "จักรยาน", en: "Cycling" },
+    items: [
+      { heading: { th: "รู้จักจักรยานถนน", en: "Meet road cycling" },
+        body: { th: [
+          "โรดเรซ: ออกพร้อมกันทั้งกลุ่ม ใครถึงเส้นก่อนชนะ แข่งเป็นทีมแต่ผู้ชนะมีคนเดียว",
+          "ไทม์ไทรอัล: ปล่อยตัวทีละคนหรือทีละทีม แข่งกับนาฬิกา ห้ามเกาะท้ายคนอื่น",
+          "สเตจเรซ: แข่งหลายวัน รวมเวลาทุกวัน เวลารวมน้อยสุดได้เสื้อผู้นำ เช่น เสื้อเหลืองของตูร์เดอฟรองซ์"
+        ], en: [
+          "Road race: everyone starts together and the first across the line wins. Teams work together but one rider wins.",
+          "Time trial: riders or teams start one at a time and race the clock. Following in another rider’s wake is not allowed.",
+          "Stage race: several days are added up, and the lowest total time wears the leader’s jersey, such as yellow in the Tour de France."
+        ] } },
+      { heading: { th: "เกาะท้ายและทำงานเป็นกลุ่ม", en: "Drafting and group riding" },
+        body: { th: [
+          "คนหน้าต้องแหวกอากาศ จึงออกแรงมากที่สุด คนที่เกาะท้ายใกล้ๆ ประหยัดแรงได้มาก ยิ่งเร็วยิ่งเห็นผล",
+          "เว้นระยะราวครึ่งเมตร มองผ่านไหล่คนหน้าไปไกลๆ อย่าจ้องล้อ และอย่าให้ล้อหน้าซ้อนกับล้อหลังของเขา",
+          "ผลัดกันนำ: คนหน้าเบี่ยงออก ลดแรง แล้วไหลไปต่อท้ายแถว คนถัดไปรักษาความเร็วเดิมไม่กระชาก",
+          "ส่งสัญญาณมือเมื่อเจอหลุมหรือจะเลี้ยว เพราะคนข้างหลังมองไม่เห็น"
+        ], en: [
+          "The front rider pushes the air aside and works hardest. Riding close behind saves a lot of energy, and more so at higher speed.",
+          "Leave about half a metre, look past the rider ahead rather than at the wheel, and never overlap your front wheel with their rear one.",
+          "Take turns: the leader swings off, eases, and drifts to the back while the next rider holds the same speed.",
+          "Point out holes and turns, because riders behind cannot see them."
+        ] } },
+      { heading: { th: "ท่านั่งและรอบขา", en: "Position and cadence" },
+        body: { th: [
+          "ความสูงเบาะ: ตอนบันไดอยู่ล่างสุดเข่าควรงอเล็กน้อย เหยียดตึงหรือสะโพกโยกแปลว่าเบาะสูงไป",
+          "หลังค่อนข้างตรง ศอกงอนิดหน่อยเพื่อรับแรงสั่น มือจับดรอปเมื่อต้องการความเร็วหรือลงเขา",
+          "รอบขาราว 80–100 รอบต่อนาทีเหมาะกับคนส่วนใหญ่ เปลี่ยนเกียร์ก่อนขึ้นเนินเพื่อรักษารอบ",
+          "ลุกยืนปั่นใช้ตอนเร่งหรือเนินชัน ได้แรงมากขึ้นแต่เหนื่อยเร็ว"
+        ], en: [
+          "Saddle height: the knee should stay slightly bent at the bottom of the stroke. A locked knee or rocking hips means it is too high.",
+          "Keep the back fairly flat and the elbows soft to absorb bumps. Use the drops for speed and descents.",
+          "About 80–100 rpm suits most riders. Shift before the hill so the cadence stays up.",
+          "Standing helps on attacks and steep ramps. It gives more power but tires you faster."
+        ] } },
+      { heading: { th: "สปรินต์เข้าเส้น", en: "The sprint finish" },
+        body: { th: [
+          "ลีดเอาต์: เพื่อนร่วมทีมนำด้วยความเร็วสูงในช่วงสุดท้าย ให้สปรินเตอร์เกาะท้ายเก็บแรงไว้",
+          "สปรินเตอร์มักออกจากท้ายล้อในช่วง 200 เมตรสุดท้าย ออกเร็วไปแรงหมด ออกช้าไปแซงไม่ทัน",
+          "ผู้ชนะคือคนที่ขอบหน้าของล้อหน้าแตะเส้นก่อน จึงมีการเหยียดแขนดันจักรยานไปข้างหน้าในจังหวะสุดท้าย",
+          "ห้ามเปลี่ยนไลน์ไปเบียดหรือขวางคนอื่น กรรมการลดอันดับหรือตัดออกได้"
+        ], en: [
+          "Lead-out: a team-mate rides flat out in the closing stretch while the sprinter saves energy behind.",
+          "Sprinters usually jump in the last 200 m. Too early and the legs die; too late and there is no time to pass.",
+          "The front edge of the front wheel decides it, so riders throw the bike forward at the line.",
+          "Leaving your line to block or squeeze someone can bring relegation or disqualification."
+        ] } },
+      { heading: { th: "เวลาของกลุ่ม", en: "Group times" },
+        body: { th: [
+          "คนที่เข้าเส้นเป็นกลุ่มเดียวกันได้เวลาเท่าคนแรกของกลุ่ม จึงไม่ต้องเสี่ยงแย่งกันทุกคน",
+          "เมื่อมีช่องว่างที่กติกากำหนดระหว่างคน ถือว่าขาดกลุ่มและเริ่มนับเวลาใหม่ สเตจที่คาดว่าจะสปรินต์อาจใช้เกณฑ์ 3 วินาที",
+          "กฎ 3 กิโลเมตร: ล้มหรือเครื่องเสียช่วง 3 กิโลเมตรสุดท้ายของสเตจราบ ได้เวลาเท่ากลุ่มที่อยู่ด้วยตอนนั้น ผู้จัดขยายได้ถึง 5 กิโลเมตร"
+        ], en: [
+          "Riders who finish in one group all get the time of its first rider, so not everybody has to fight for position.",
+          "A gap of the size set by the rules starts a new group with its own time. Stages expected to end in a sprint may use a 3-second gap.",
+          "The 3 km rule: a crash or mechanical in the last 3 km of a flat stage gives you the time of the group you were in. Organisers may extend it to 5 km."
+        ] } }
+    ]
+  },
+  {
+    id: "golf-basics", label: { th: "กอล์ฟ: กติกาพื้นฐาน", en: "Golf: Basic Rules" }, group: { th: "กอล์ฟ", en: "Golf" },
+    items: [
+      { heading: { th: "รู้จักกอล์ฟ", en: "Meet golf" },
+        body: { th: [
+          "เป้าหมายคือตีลูกจากแท่นทีให้ลงหลุมด้วยจำนวนครั้งน้อยที่สุด หนึ่งรอบมี 18 หลุม",
+          "พาร์คือจำนวนครั้งมาตรฐานของหลุม ปกติ 3, 4 หรือ 5 โดยรวมการพัตต์สองครั้งไว้แล้ว",
+          "แฟร์เวย์คือหญ้าตัดสั้นระหว่างทาง รัฟคือหญ้ายาวข้างทาง บังเกอร์คือหลุมทราย กรีนคือหญ้าสั้นมากรอบหลุม"
+        ], en: [
+          "The aim is to get the ball from the tee into the hole in as few strokes as possible. A round is 18 holes.",
+          "Par is the expected number of strokes for a hole, normally 3, 4 or 5, and it includes two putts.",
+          "The fairway is the short grass on the way, rough is the longer grass beside it, a bunker is a sand pit, and the green is the very short grass around the hole."
+        ] } },
+      { heading: { th: "ชื่อเรียกคะแนน", en: "Score names" },
+        body: { th: [
+          "พาร์ = เท่ามาตรฐาน เบอร์ดี้ = น้อยกว่า 1 อีเกิล = น้อยกว่า 2 โฮลอินวัน = ลงในครั้งเดียว",
+          "โบกี้ = มากกว่า 1 ดับเบิลโบกี้ = มากกว่า 2",
+          "สโตรกเพลย์: รวมจำนวนครั้งทุกหลุม น้อยสุดชนะ",
+          "แมตช์เพลย์: แข่งทีละหลุม ใครชนะหลุมมากกว่าชนะ"
+        ], en: [
+          "Par is the standard. Birdie is one under, eagle two under, and a hole-in-one goes in with the first stroke.",
+          "Bogey is one over, double bogey two over.",
+          "Stroke play adds up every hole and the lowest total wins.",
+          "Match play is decided hole by hole: win more holes than your opponent."
+        ] } },
+      { heading: { th: "วงสวิง", en: "The swing" },
+        body: { th: [
+          "ตั้งท่า: เท้ากว้างราวไหล่ ก้มจากสะโพก หลังตรง แขนปล่อยลงธรรมชาติ จับไม้แน่นแค่พอคุมได้",
+          "แบ็กสวิง: หมุนไหล่ราว 90 องศา น้ำหนักไปเท้าหลัง แขนหน้าค่อนข้างตรง",
+          "ดาวน์สวิงและอิมแพกต์: สะโพกหมุนนำ มือถึงก่อนหัวไม้ ตามองลูก",
+          "จบวง: อกหันหาเป้า น้ำหนักอยู่เท้าหน้า ยืนนิ่งได้ ถ้าเซแปลว่าเหวี่ยงแรงเกินคุม"
+        ], en: [
+          "Address: feet about shoulder-width, hinge at the hips, back straight, arms hanging, grip just firm enough for control.",
+          "Backswing: turn the shoulders about 90°, weight to the back foot, lead arm fairly straight.",
+          "Downswing and impact: hips lead, hands arrive before the club head, eyes on the ball.",
+          "Finish: chest to the target, weight on the front foot, balanced. If you stumble you swung harder than you can control."
+        ] } },
+      { heading: { th: "พัตต์", en: "Putting" },
+        body: { th: [
+          "ตาอยู่เหนือลูก แกว่งจากไหล่เหมือนลูกตุ้ม ข้อมือนิ่ง ช่วงขึ้นกับช่วงส่งยาวใกล้กัน",
+          "กรีนมักเอียง ลูกจะเลี้ยวลงทางต่ำ เล็งเผื่อด้านสูง ยิ่งช้ายิ่งเลี้ยวมาก",
+          "คุมระยะสำคัญกว่าทิศ ให้น้ำหนักพอเลยหลุมนิดเดียว ถ้าพลาดครั้งต่อไปจะสั้น",
+          "บนกรีนทำเครื่องหมายแล้วยกลูกขึ้นเช็ดได้ และอย่าเหยียบแนวพัตต์ของคนอื่น"
+        ], en: [
+          "Eyes over the ball, swing from the shoulders like a pendulum, wrists quiet, back and through about the same length.",
+          "Greens slope and the ball breaks downhill, so aim to the high side. Slower putts break more.",
+          "Distance control matters more than line. Aim to finish just past the hole so a miss leaves a short one.",
+          "On the green you may mark, lift and clean the ball. Do not step on anyone’s line."
+        ] } },
+      { heading: { th: "โทษและการดรอป", en: "Penalties and drops" },
+        body: { th: [
+          "เขตโทษ (เช่น น้ำ): เล่นลูกตรงนั้นได้ถ้าทำได้ หรือบวก 1 แล้วกลับไปตีจุดเดิม หรือดรอปหลังจุดที่ลูกข้ามเขต เขตแดงดรอปด้านข้างได้ด้วย",
+          "ดรอป: ปล่อยลูกตรงๆ จากระดับเข่า ลูกต้องตกและหยุดในเขตที่กำหนด",
+          "ออกนอกเขต (OB) หรือลูกหาย: บวก 1 แล้วกลับไปตีจากจุดเดิม หาลูกได้ไม่เกิน 3 นาที",
+          "พกไม้ได้ไม่เกิน 14 อัน และลูกที่เล่นไม่ได้ประกาศเองได้ บวก 1"
+        ], en: [
+          "Penalty area, such as water: play it as it lies if you can, or add one and replay from the last spot or drop behind where it crossed. Red areas also allow a drop to the side.",
+          "Drop: let the ball fall straight from knee height. It must land and stay in the relief area.",
+          "Out of bounds or lost: add one and replay from the previous spot. You have 3 minutes to search.",
+          "Carry at most 14 clubs. You may declare your own ball unplayable for one penalty stroke."
+        ] } }
+    ]
+  },
+  {
+    id: "shooting-basics", label: { th: "ยิงปืน: กติกาพื้นฐาน", en: "Shooting: Basic Rules" }, group: { th: "ยิงปืน", en: "Shooting" },
+    items: [
+      { heading: { th: "ประเภทและความปลอดภัย", en: "Events and safety" },
+        body: { th: [
+          "ยิงปืนโอลิมปิกมีปืนยาว ปืนสั้น และเป้าบิน บทนี้ใช้ปืนยาวอัดลม 10 เมตร ยืนยิง วงสิบกว้างแค่ 0.5 มิลลิเมตร",
+          "กฎที่หนึ่งของสนาม: ปากกระบอกชี้ไปทางเป้าเสมอ แม้ปืนไม่มีกระสุน",
+          "นิ้วอยู่นอกโกร่งไกจนกว่าจะเล็งเป้าแล้ว รังเพลิงเปิดและใส่ธงนิรภัยเมื่อไม่ได้ยิง",
+          "ได้ยินคำสั่งหยุดยิงให้หยุดทันที ฝึกในสนามที่มีเจ้าหน้าที่คุมเท่านั้น"
+        ], en: [
+          "Olympic shooting has rifle, pistol and shotgun. This lesson uses the 10 m air rifle, fired standing, where the ten is only 0.5 mm wide.",
+          "Range rule one: the muzzle always points towards the targets, even when the rifle is unloaded.",
+          "Keep the finger outside the trigger guard until you are aiming, and leave the action open with a safety flag when not shooting.",
+          "On the command to stop, stop at once. Train only on a supervised range."
+        ] } },
+      { heading: { th: "ท่ายืน", en: "The standing position" },
+        body: { th: [
+          "เท้ากว้างเท่าไหล่ ลำตัวหันข้างให้เป้า น้ำหนักลงสองเท้าเท่ากัน",
+          "คนถนัดขวาวางศอกซ้ายพักบนสะโพก ให้กระดูกรับน้ำหนักปืนแทนกล้ามเนื้อ",
+          "พานท้ายแนบไหล่ แก้มแตะพานเบาๆ ที่ตำแหน่งเดิมทุกนัด",
+          "แจ็กเกตและกางเกงแข็งช่วยให้ตัวนิ่ง ใช้ในประเภทปืนยาวเท่านั้น และมีการตรวจความแข็งก่อนแข่ง"
+        ], en: [
+          "Feet shoulder-width, body side-on to the target, weight even on both feet.",
+          "A right-hander rests the left elbow on the hip so bone, not muscle, carries the rifle.",
+          "Butt in the shoulder, cheek lightly on the stock in the same place every shot.",
+          "Stiff jackets and trousers steady the body. They are for rifle events only and their stiffness is checked."
+        ] } },
+      { heading: { th: "เป้าและคะแนน", en: "Target and scoring" },
+        body: { th: [
+          "วงในสุดได้ 10 วงนอกสุดได้ 1 ดูจากขอบรูกระสุนที่แตะวงสูงสุด",
+          "แบบทศนิยมแบ่งวงสิบเป็น 10.0–10.9 กลางเป๊ะได้ 10.9",
+          "รอบคัดเลือกปืนยาวอัดลมยิง 60 นัดใน 1 ชั่วโมง 15 นาที ก่อนหน้านั้นมีเวลาซ้อมเล็ง"
+        ], en: [
+          "The innermost ring scores 10 and the outermost 1. The edge of the pellet hole touching the higher ring counts.",
+          "Decimal scoring splits the ten into 10.0–10.9, and a perfect centre is 10.9.",
+          "Air rifle qualification is 60 shots in 1 hour 15 minutes, after a separate time for sighting shots."
+        ] } },
+      { heading: { th: "ขั้นตอนหนึ่งนัด", en: "One shot, step by step" },
+        body: { th: [
+          "ตั้งปืนให้ชี้เป้าเองตามธรรมชาติ หลับตาแล้วลืม ถ้าศูนย์เบี่ยงให้ขยับเท้า ไม่ใช่ฝืนแขน",
+          "หายใจออกครึ่งหนึ่งแล้วกลั้น ศูนย์จะค่อยๆ นิ่ง",
+          "เหนี่ยวไกช้าๆ ตรงๆ จนปืนลั่นเอง แล้วเล็งค้างต่ออีกครู่หนึ่ง",
+          "กลั้นเกินราว 6–8 วินาทีมือจะเริ่มสั่น ให้ลดปืน หายใจ แล้วเริ่มใหม่"
+        ], en: [
+          "Let the rifle point at the target naturally. Close your eyes, open them, and if the sights moved, shift your feet instead of forcing the arms.",
+          "Breathe out half-way and hold. The sights settle.",
+          "Squeeze the trigger slowly and straight until it breaks, then keep aiming a moment longer.",
+          "After about 6–8 seconds the hold gets shaky. Lower the rifle, breathe and start again."
+        ] } },
+      { heading: { th: "รอบชิงชนะเลิศ", en: "The final" },
+        body: { th: [
+          "แปดคนที่ดีที่สุดเข้ารอบชิง และเริ่มนับใหม่จากศูนย์",
+          "หลังช่วงแรก คนคะแนนรวมต่ำสุดออกทีละคน",
+          "ถ้าคะแนนต่ำสุดเท่ากัน ยิงตัดสินทีละนัดจนมีคนต่ำกว่า",
+          "สองคนสุดท้ายยิงชิงเหรียญทอง รวมทั้งรอบ 24 นัด"
+        ], en: [
+          "The best eight reach the final and start again from zero.",
+          "After the opening series, the lowest total goes out one at a time.",
+          "A tie for last place is broken by single-shot shoot-offs.",
+          "The last two shoot for gold. A full final is 24 shots."
+        ] } }
+    ]
+  },
+  {
+    id: "weightlifting-basics", label: { th: "ยกน้ำหนัก: กติกาพื้นฐาน", en: "Weightlifting: Basic Rules" }, group: { th: "ยกน้ำหนัก", en: "Weightlifting" },
+    items: [
+      { heading: { th: "รู้จักยกน้ำหนัก", en: "Meet weightlifting" },
+        body: { th: [
+          "มีสองท่า: สแนตช์ ยกจากพื้นขึ้นเหนือหัวรวดเดียว และคลีนแอนด์เจิร์ก ยกมาพักที่ไหล่ก่อนแล้วดันขึ้น",
+          "ได้ท่าละ 3 ครั้ง นับครั้งที่หนักที่สุดของแต่ละท่ามารวมกัน",
+          "แบ่งรุ่นตามน้ำหนักตัว บาร์ชายหนัก 20 กิโลกรัม บาร์หญิง 15 กิโลกรัม",
+          "สีแผ่น: แดง 25 น้ำเงิน 20 เหลือง 15 เขียว 10 กิโลกรัม"
+        ], en: [
+          "There are two lifts: the snatch goes from floor to overhead in one movement, and the clean & jerk stops at the shoulders first.",
+          "You get 3 attempts at each. The heaviest good lift of each is added for the total.",
+          "Athletes compete in bodyweight categories. The men’s bar weighs 20 kg and the women’s 15 kg.",
+          "Plate colours: red 25, blue 20, yellow 15 and green 10 kg."
+        ] } },
+      { heading: { th: "สแนตช์", en: "The snatch" },
+        body: { th: [
+          "ตั้งท่า: จับกว้าง หลังตรง ไหล่อยู่เหนือหรือเลยบาร์เล็กน้อย เท้ากว้างราวสะโพก",
+          "ดึง: ดันพื้นด้วยขา บาร์ชิดตัวตลอด เมื่อผ่านเข่าให้เร่ง แล้วเหยียดสะโพก เข่า ข้อเท้าสุด",
+          "รับ: มุดลงใต้บาร์เร็วๆ แขนตึง นั่งลึก",
+          "ลุกยืน เท้าขนานกัน นิ่ง แล้วรอสัญญาณให้วาง"
+        ], en: [
+          "Set up: wide grip, flat back, shoulders over or just past the bar, feet about hip-width.",
+          "Pull: push the floor with the legs, bar close to the body. Speed up past the knees and fully extend hips, knees and ankles.",
+          "Catch: drop under the bar fast with straight arms in a deep squat.",
+          "Stand up, feet in line, hold still and wait for the signal to lower."
+        ] } },
+      { heading: { th: "คลีนแอนด์เจิร์ก", en: "The clean & jerk" },
+        body: { th: [
+          "คลีน: จับกว้างราวไหล่ ดึงขึ้นมารับที่ไหล่ในท่านั่ง ศอกชี้ไปข้างหน้า แล้วลุกยืน",
+          "ตั้งตัวให้นิ่ง ย่อเข่าสั้นๆ โดยลำตัวตั้งตรง",
+          "เจิร์ก: ดีดขาขึ้น แล้วแยกขาหน้าหลังลงรับ แขนต้องตึงทันที",
+          "ดึงเท้าหน้ากลับก่อน แล้วเท้าหลัง ยืนนิ่งรอสัญญาณ"
+        ], en: [
+          "Clean: shoulder-width grip, pull and receive the bar on the shoulders in a squat with elbows forward, then stand.",
+          "Settle, then dip the knees briefly with the trunk upright.",
+          "Jerk: drive up with the legs and split the feet front and back, arms locking at once.",
+          "Bring the front foot back first, then the rear foot, and stand still for the signal."
+        ] } },
+      { heading: { th: "กรรมการและลูกที่ไม่ผ่าน", en: "Referees and no-lifts" },
+        body: { th: [
+          "กรรมการสามคน ไฟขาวตั้งแต่สองดวงขึ้นไป = ผ่าน",
+          "ศอกงอแล้วดันต่อ (เพรสเอาต์) = ไม่ผ่าน",
+          "วางบาร์ก่อนสัญญาณ หรือปล่อยบาร์จากเหนือไหล่ = ไม่ผ่าน",
+          "ส่วนอื่นนอกจากเท้าแตะพื้นแท่น เช่น เข่า ก้น หรือมือ = ไม่ผ่าน"
+        ], en: [
+          "Three referees decide. Two or more white lights is a good lift.",
+          "Bending and then pressing out the elbows is a no-lift.",
+          "Lowering the bar before the signal, or letting go of it above the shoulders, is a no-lift.",
+          "Touching the platform with anything but the feet, such as a knee, seat or hand, is a no-lift."
+        ] } },
+      { heading: { th: "เลือกน้ำหนักและแผนการแข่ง", en: "Attempts and strategy" },
+        body: { th: [
+          "ขอน้ำหนักเองได้ แต่บาร์บนแท่นมีแต่หนักขึ้น คนที่ขอเบากว่ายกก่อน",
+          "เมื่อถูกเรียกมีเวลาเริ่มยก 1 นาที ถ้ายกติดกันคนเดียวได้ 2 นาที",
+          "เสียครบ 3 ครั้งในท่าเดียว จะไม่มีผลรวม จึงมักเริ่มด้วยน้ำหนักที่มั่นใจ",
+          "ผลรวมเท่ากัน คนที่ทำผลรวมนั้นได้ก่อนอยู่อันดับดีกว่า"
+        ], en: [
+          "You choose your weights, but the bar only ever gets heavier. Lighter requests lift first.",
+          "Once called you have 1 minute to begin, or 2 minutes if you follow yourself.",
+          "Three misses in one lift leave you with no total, so most start with a weight they are sure of.",
+          "On equal totals the athlete who reached it first ranks higher."
+        ] } }
+    ]
+  },
+  {
+    id: "wrestling-basics", label: { th: "มวยปล้ำ: กติกาพื้นฐาน", en: "Wrestling: Basic Rules" }, group: { th: "มวยปล้ำ", en: "Wrestling" },
+    items: [
+      { heading: { th: "สองแบบของมวยปล้ำ", en: "The two styles" },
+        body: { th: [
+          "ฟรีสไตล์: จับและโจมตีได้ทั้งท่อนบนและขา โอลิมปิกมีทั้งชายและหญิง",
+          "เกรโก-โรมัน: ห้ามจับต่ำกว่าเอวและห้ามใช้ขาโจมตี จึงเห็นการทุ่มมาก",
+          "แข่ง 2 ยก ยกละ 3 นาที พัก 30 วินาที คะแนนนับต่อกัน",
+          "เบาะมีวงกลมแข่งขัน ขอบสีส้มคือเขตเตือน เท้าออกนอกเขตเสียแต้ม"
+        ], en: [
+          "Freestyle: you may attack the upper body and the legs. The Olympics has men’s and women’s events.",
+          "Greco-Roman: no holds below the waist and no attacking with the legs, which leads to big throws.",
+          "Two 3-minute periods with a 30-second break, and the score carries over.",
+          "You fight inside a circle. The orange band warns you that the edge is close; stepping out gives a point."
+        ] } },
+      { heading: { th: "แต้มมาจากไหน", en: "How points are scored" },
+        body: { th: [
+          "เทคดาวน์ พาลงพื้นแล้วคุมจากด้านหลัง 2 แต้ม",
+          "พาลงหลังทันที 4 แต้ม ทุ่มลอยตัวสูงลงหลัง 5 แต้ม",
+          "กลิ้งให้หลังหันเข้าหาเบาะ 2 แต้ม พลิกกลับขึ้นบน 1 แต้ม",
+          "ดันเท้าคู่แข่งออกนอกวง 1 แต้ม"
+        ], en: [
+          "Takedown, bringing them down and controlling from behind: 2 points.",
+          "Straight to the back: 4 points. A high-amplitude throw to the back: 5 points.",
+          "Turning their back towards the mat: 2 points. Reversing from the bottom: 1 point.",
+          "Forcing a foot out of the circle: 1 point."
+        ] } },
+      { heading: { th: "เทคดาวน์และการตั้งรับ", en: "Takedown and defence" },
+        body: { th: [
+          "ยืนย่อเข่า หลังตรง ศอกชิดตัว มือพร้อม ก้าวสั้นๆ ไม่ไขว้ขา",
+          "ล่อให้คู่แข่งยกตัวขึ้นหรือก้าวหนักก่อนเข้า ดึงแขนหรือดันหัวช่วยได้",
+          "เข้าสองขา: ก้าวลึก เข่าแตะพื้น กอดขาสองข้าง หัวชิดลำตัว แล้วดันต่อเนื่องอ้อมไปด้านหลัง",
+          "ตั้งรับด้วยสปรอว์ล: ถอยขาทั้งสอง ทิ้งสะโพกลงทับหลังเขา"
+        ], en: [
+          "Stand with bent knees, flat back, elbows in and hands ready. Take short steps and never cross your feet.",
+          "Make them rise or step heavily before you shoot. Pulling an arm or pushing the head helps.",
+          "Double leg: step deep, knee down, wrap both legs, head tight to the body, then keep driving and circle behind.",
+          "Defend with a sprawl: throw both legs back and drop the hips onto their back."
+        ] } },
+      { heading: { th: "เกมบนพื้น", en: "Par terre" },
+        body: { th: [
+          "คนล่างหมอบให้ท้องติดเบาะ กางแขนขาเพื่อไม่ให้ถูกพลิก",
+          "คนบนล็อกลำตัวแล้วกลิ้ง (กัตเรนช์) ได้ครั้งละ 2 แต้ม",
+          "คนล่างพลิกกลับขึ้นคุมได้ 1 แต้ม",
+          "ถ้าไม่มีความคืบหน้า กรรมการสั่งลุกยืนใหม่"
+        ], en: [
+          "The bottom wrestler stays flat with arms and legs spread to avoid being turned.",
+          "The top wrestler locks the body and rolls, the gut wrench, for 2 points each time.",
+          "If the bottom wrestler reverses to control on top, that is 1 point.",
+          "With no progress the referee stands both up."
+        ] } },
+      { heading: { th: "ชนะได้อย่างไร", en: "Ways to win" },
+        body: { th: [
+          "ฟอลล์: กดสะบักทั้งสองข้างแนบเบาะพร้อมกัน ชนะทันที",
+          "ชนะขาด: ห่าง 10 แต้มในฟรีสไตล์ 8 แต้มในเกรโก-โรมัน",
+          "ครบเวลา คนที่แต้มมากกว่าชนะ",
+          "แต้มเท่ากัน ดูแต้มก้อนใหญ่กว่า แล้วดูจำนวนการเตือน แล้วดูคนที่ทำแต้มสุดท้าย"
+        ], en: [
+          "Fall: hold both shoulder blades to the mat at once and it ends immediately.",
+          "Technical superiority: a 10-point lead in freestyle, 8 in Greco-Roman.",
+          "At full time the higher score wins.",
+          "If level, the bigger scoring moves decide, then fewer cautions, then whoever scored last."
+        ] } }
+    ]
+  },
+  {
+    id: "gymnastics-basics", label: { th: "ยิมนาสติก: กติกาพื้นฐาน", en: "Gymnastics: Basic Rules" }, group: { th: "ยิมนาสติก", en: "Gymnastics" },
+    items: [
+      { heading: { th: "อุปกรณ์", en: "The apparatus" },
+        body: { th: [
+          "ยิมนาสติกศิลป์หญิงมี 4 อุปกรณ์: โต๊ะกระโดด บาร์ต่างระดับ คาน และฟลอร์",
+          "ชายมี 6 อุปกรณ์: ฟลอร์ ม้าหู ห่วง โต๊ะกระโดด บาร์คู่ และบาร์เดี่ยว",
+          "ฟลอร์กว้าง 12×12 เมตร หญิงมีดนตรีประกอบ ก้าวออกนอกเส้นถูกหักคะแนน"
+        ], en: [
+          "Women’s artistic gymnastics has 4 events: vault, uneven bars, beam and floor.",
+          "Men have 6: floor, pommel horse, rings, vault, parallel bars and high bar.",
+          "The floor is 12×12 m. Women perform to music, and stepping out of the area costs points."
+        ] } },
+      { heading: { th: "คะแนน D และ E", en: "D and E scores" },
+        body: { th: [
+          "D คือความยาก รวมค่าของท่าและการต่อท่า ยิ่งยากยิ่งสูง ไม่มีเพดาน",
+          "E คือความสวยงาม เริ่มที่ 10 แล้วหักตามที่พลาด",
+          "หักเล็กน้อย 0.1 ปานกลาง 0.3 มาก 0.5 ล้ม 1.0",
+          "คะแนนรวม = D + E ลบโทษ เช่น ออกนอกเส้นหรือเกินเวลา"
+        ], en: [
+          "D is difficulty: the value of skills and connections. Harder routines score higher and there is no ceiling.",
+          "E is execution: it starts at 10 and loses points for faults.",
+          "Small faults cost 0.1, medium 0.3, large 0.5 and a fall 1.0.",
+          "Final score = D + E minus penalties, such as stepping out or going over time."
+        ] } },
+      { heading: { th: "โต๊ะกระโดด", en: "Vault" },
+        body: { th: [
+          "วิ่งเร่งไม่เกิน 25 เมตร แล้วกระโดดคู่ลงสปริงบอร์ด",
+          "มือแตะโต๊ะแล้วผลักทันที แขนตึง ไหล่ไม่ยุบ ยิ่งผลักเร็วยิ่งลอยสูง",
+          "ม้วนตัวแน่นหมุนเร็ว เหยียดตัวหมุนช้าแต่ค่าความยากสูงกว่า",
+          "ลงสองเท้าพร้อมกัน ย่อเข่ารับแรง แล้วหยุดนิ่ง"
+        ], en: [
+          "Run up to 25 m and jump onto the springboard with both feet.",
+          "Hands hit the table and push off at once with straight arms and strong shoulders. A quicker block gives more height.",
+          "A tight tuck spins fast. A stretched body spins slowly but is worth more.",
+          "Land on both feet, bend the knees to absorb it and freeze."
+        ] } },
+      { heading: { th: "คานทรงตัว", en: "Balance beam" },
+        body: { th: [
+          "คานกว้างแค่ 10 เซนติเมตร สูง 1.25 เมตร ยาว 5 เมตร",
+          "มองปลายคาน เกร็งลำตัว วางเท้าหมุนออกเล็กน้อย ท่าทรงตัวต้องค้างให้เห็นชัด",
+          "กระโดดแยกขาต้องกางได้ 180 องศาจึงได้ค่าเต็ม",
+          "ตกจากคานถูกหัก 1.0 และต้องขึ้นใหม่ภายใน 10 วินาที"
+        ], en: [
+          "The beam is just 10 cm wide, 1.25 m high and 5 m long.",
+          "Look at the end of the beam, brace the trunk and turn the feet out slightly. Holds must be clearly still.",
+          "A split leap needs 180° for full credit.",
+          "A fall costs 1.0 and you have 10 seconds to get back on."
+        ] } },
+      { heading: { th: "การลงและการหักคะแนน", en: "Landings and deductions" },
+        body: { th: [
+          "ลงนิ่งไม่ขยับเท้าเรียกว่าสติ๊ก ไม่ถูกหัก",
+          "ก้าวเล็กหัก 0.1 ก้าวใหญ่หัก 0.3",
+          "ออกนอกเส้นด้วยเท้าเดียวหัก 0.1 สองเท้าหัก 0.3",
+          "ต้องยกมือทำความเคารพกรรมการทั้งก่อนเริ่มและหลังจบ"
+        ], en: [
+          "Landing without moving the feet is a stick and costs nothing.",
+          "A small step costs 0.1, a large step 0.3.",
+          "One foot out of bounds costs 0.1, both feet 0.3.",
+          "Salute the judges before you start and after you finish."
+        ] } }
+    ]
+  },
+  {
+    id: "dance-basics", label: { th: "ลีลาศ: กติกาพื้นฐาน", en: "DanceSport: Basic Rules" }, group: { th: "ลีลาศ", en: "DanceSport" },
+    items: [
+      { heading: { th: "สแตนดาร์ดและลาติน", en: "Standard and Latin" },
+        body: { th: [
+          "สแตนดาร์ด 5 จังหวะ: วอลทซ์ แทงโก้ เวียนนีสวอลทซ์ ฟอกซ์ทรอต ควิกสเต็ป จับคู่ชิดและเคลื่อนรอบฟลอร์ทวนเข็มนาฬิกา",
+          "ลาติน 5 จังหวะ: แซมบ้า ชะชะช่า รุมบ้า ปาโซโดเบล ไจฟ์ แยกตัวได้และใช้สะโพกมาก",
+          "แข่งแยกประเภท หรือรวมครบ 10 จังหวะ"
+        ], en: [
+          "Standard has 5 dances: waltz, tango, Viennese waltz, foxtrot and quickstep, in close hold moving anticlockwise around the floor.",
+          "Latin has 5: samba, cha-cha, rumba, paso doble and jive, with open positions and lots of hip action.",
+          "Couples enter one section or all ten dances."
+        ] } },
+      { heading: { th: "การจับคู่", en: "The hold" },
+        body: { th: [
+          "มือซ้ายของผู้นำจับมือขวาของผู้ตาม สูงราวระดับสายตา",
+          "มือขวาของผู้นำวางใต้สะบักซ้ายของผู้ตาม ศอกยกเป็นกรอบเดียวกัน",
+          "ยืนเยื้องกันเล็กน้อย ตัวตรง ไหล่ผ่อน แต่ละคนรับน้ำหนักของตัวเอง",
+          "ผู้นำบอกทางด้วยลำตัวและการถ่ายน้ำหนัก ไม่ใช้มือดึง"
+        ], en: [
+          "The leader’s left hand holds the follower’s right at about eye level.",
+          "The leader’s right hand sits under the follower’s left shoulder blade, elbows up in one frame.",
+          "Stand slightly offset, tall, shoulders relaxed, each carrying their own weight.",
+          "Lead with the body and weight changes, not by pulling with the hands."
+        ] } },
+      { heading: { th: "จังหวะและความเร็วเพลง", en: "Rhythm and tempo" },
+        body: { th: [
+          "วอลทซ์: 3 จังหวะต่อห้อง นับ 1-2-3 ช้าและลอย ราว 28–30 ห้องต่อนาที",
+          "ชะชะช่า: 4 จังหวะต่อห้อง นับ 2-3-ชะ-ชะ-ช่า ราว 30–32 ห้องต่อนาที",
+          "รุมบ้า: 4 จังหวะเหมือนกันแต่ช้ากว่า เน้นสะโพกและความต่อเนื่อง",
+          "ฝึกโดยฟังหาจังหวะหนึ่งของห้องก่อน แล้วค่อยเริ่มก้าว"
+        ], en: [
+          "Waltz: 3 beats a bar, count 1-2-3, slow and floating, about 28–30 bars a minute.",
+          "Cha-cha: 4 beats a bar, count 2-3-cha-cha-cha, about 30–32 bars a minute.",
+          "Rumba also has 4 beats but is slower, with continuous hip action.",
+          "To practise, find beat one by ear before you take the first step."
+        ] } },
+      { heading: { th: "ชะชะช่าขั้นพื้นฐาน", en: "Basic cha-cha" },
+        body: { th: [
+          "จังหวะ 2: ก้าวไปข้างหน้า ถ่ายน้ำหนักลงเท้าหน้า",
+          "จังหวะ 3: ถ่ายน้ำหนักกลับเท้าหลัง สะโพกตาม",
+          "ชะ-ชะ-ช่า (4 และ 1): ก้าวข้างสามก้าวเร็ว ก้าวเล็กๆ",
+          "ผู้ตามทำกลับด้านเหมือนกระจก แล้วลองหมุนใต้แขน"
+        ], en: [
+          "Beat 2: step forward and transfer your weight to the front foot.",
+          "Beat 3: replace the weight onto the back foot and let the hips follow.",
+          "Cha-cha-cha (4 and 1): three quick small steps to the side.",
+          "The follower mirrors it. Then try an underarm turn."
+        ] } },
+      { heading: { th: "กรรมการดูอะไร", en: "What the judges look for" },
+        body: { th: [
+          "หลายคู่เต้นพร้อมกัน กรรมการยืนรอบฟลอร์",
+          "ระบบให้คะแนนดูสี่ด้าน: คุณภาพเทคนิค การเข้ากับดนตรี ทักษะการเข้าคู่ และการออกแบบกับการแสดงออก ด้านละ 1–10",
+          "รอบแรกๆ กรรมการเลือกคู่ที่ผ่าน รอบชิงให้คะแนนหรืออันดับตามระบบของรายการ",
+          "จังหวะผิดจากเพลงเสียหายที่สุด แม้ท่าจะสวย"
+        ], en: [
+          "Several couples dance at once and the judges stand around the floor.",
+          "Scoring looks at four things, each 1–10: technical quality, movement to music, partnering skill, and choreography and presentation.",
+          "In early rounds judges pick who goes on. In the final they give marks or places, depending on the event.",
+          "Dancing off the beat hurts most, however good the shapes look."
+        ] } }
+    ]
+  },
+  {
+    id: "baseball-basics", label: { th: "เบสบอล: กติกาพื้นฐาน", en: "Baseball: Basic Rules" }, group: { th: "เบสบอล", en: "Baseball" },
+    items: [
+      { heading: { th: "รู้จักเบสบอล", en: "Meet baseball" },
+        body: { th: [
+          "สองทีม ทีมละ 9 คน ผลัดกันตีและรับ ปกติแข่ง 9 อินนิง",
+          "วิ่งผ่านเบสหนึ่ง สอง สาม แล้วกลับถึงบ้านได้ 1 แต้ม",
+          "ทีมรับทำให้ออกครบ 3 คนจึงสลับฝั่ง",
+          "ทีมรับมีพิตเชอร์ (คนขว้าง) แคตเชอร์ (คนรับ) อินฟิลด์ 4 คน และเอาต์ฟิลด์ 3 คน"
+        ], en: [
+          "Two teams of 9 take turns batting and fielding, normally for 9 innings.",
+          "A runner who goes around first, second and third and back to home plate scores 1 run.",
+          "The sides change after the fielders get 3 outs.",
+          "The defence has a pitcher, a catcher, 4 infielders and 3 outfielders."
+        ] } },
+      { heading: { th: "สไตรก์และบอล", en: "Strikes and balls" },
+        body: { th: [
+          "สไตรก์โซนคือพื้นที่เหนือโฮมเพลต ตั้งแต่ใต้เข่าถึงราวกลางลำตัวของคนตี",
+          "นอกโซนและไม่เหวี่ยง = บอล · ในโซนไม่เหวี่ยง หรือเหวี่ยงไม่โดนไม่ว่าลูกอยู่ไหน = สไตรก์",
+          "สไตรก์ครบ 3 = เอาต์ · บอลครบ 4 = เดินไปเบสหนึ่งฟรี"
+        ], en: [
+          "The strike zone is the space over home plate from just below the knees to about the middle of the torso.",
+          "Outside the zone without a swing is a ball. In the zone without a swing, or any swing and miss, is a strike.",
+          "Three strikes is an out. Four balls is a free walk to first base."
+        ] } },
+      { heading: { th: "ตีและวิ่งเบส", en: "Hitting and running" },
+        body: { th: [
+          "ตีโดนลงในเขตแล้วทิ้งไม้ วิ่งไปเบสหนึ่งทันที",
+          "ลอยข้ามรั้วระหว่างเส้นฟาวล์ = โฮมรัน คนบนเบสทุกคนได้แต้ม",
+          "ลูกตกนอกเส้นฟาวล์ = ฟาวล์ นับเป็นสไตรก์ แต่ไม่นับเป็นสไตรก์ที่สาม ยกเว้นบันต์",
+          "เบสหนึ่งวิ่งเลยไปได้ เบสสองและสามต้องหยุดแตะเบสไว้ ไม่งั้นถูกแตะตัวเอาต์ได้"
+        ], en: [
+          "Hit it into fair ground, drop the bat and run to first.",
+          "Over the fence between the foul lines is a home run, and everyone on base scores.",
+          "A ball outside the foul lines is foul. It counts as a strike but not as the third, except on a bunt.",
+          "You may overrun first base. At second and third you must stay in contact or you can be tagged out."
+        ] } },
+      { heading: { th: "ทำเอาต์", en: "Getting outs" },
+        body: { th: [
+          "รับลูกลอยก่อนตกพื้น = คนตีเอาต์",
+          "ลูกถึงเบสหนึ่งก่อนคนตี (ฟอร์ซเอาต์) = เอาต์",
+          "แตะตัวคนวิ่งด้วยลูกขณะไม่อยู่บนเบส = เอาต์",
+          "เอาต์สองคนในจังหวะเดียวเรียกดับเบิลเพลย์"
+        ], en: [
+          "Catch a hit before it lands and the batter is out.",
+          "Get the ball to first before the batter, a force out.",
+          "Tag a runner with the ball while they are off the base.",
+          "Two outs on one play is a double play."
+        ] } },
+      { heading: { th: "ลูกขว้าง นาฬิกา และต่อเวลา", en: "Pitches, the clock and extra innings" },
+        body: { th: [
+          "ลูกตรงเร็วที่สุด ลูกโค้งหมุนแล้วหล่นและเบี่ยง ลูกช้าใช้ท่าเดียวกับลูกตรงแต่มาช้ากว่า",
+          "หลายรายการมีนาฬิกาขว้าง 15 วินาทีเมื่อไม่มีคนบนเบส และ 18 วินาทีเมื่อมี ตัวเลขต่างกันตามรายการ",
+          "เสมอหลังครบ 9 อินนิงต่อไปจนมีผู้ชนะ หลายรายการให้เริ่มโดยมีคนอยู่เบสสอง",
+          "บางรายการยุติเมื่อแต้มขาด เช่น ห่าง 10 แต้มหลังอินนิงที่ 7"
+        ], en: [
+          "A fastball is quickest, a curveball spins, drops and bends, and a changeup looks like a fastball but arrives slower.",
+          "Many competitions use a pitch clock: 15 seconds with the bases empty and 18 with runners. The numbers vary by event.",
+          "Level after 9 innings means playing on until someone wins. Many events start those innings with a runner on second.",
+          "Some events stop early when one side is far ahead, for example 10 runs after 7 innings."
+        ] } }
+    ]
   }
 ];
 if (typeof module !== 'undefined') module.exports = TRACKS;

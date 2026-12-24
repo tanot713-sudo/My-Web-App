@@ -1,11 +1,11 @@
-// sports.spec.js — หน้ากีฬา: กติกา (known-answer) · คลิปครบทุกบทสองภาษา · เกม 11 กีฬาเล่นจนจบ · อินพุตนิ้ว/เมาส์/คีย์บอร์ด · เส้นทาง · ไม่มี WebGL
+// sports.spec.js — หน้ากีฬา: กติกา (known-answer) · คลิปครบทุกบทสองภาษา · เกม 21 กีฬาเล่นจนจบ · อินพุตนิ้ว/เมาส์/คีย์บอร์ด · เส้นทาง · ไม่มี WebGL
 const { test, expect } = require('@playwright/test');
 const path = require('path');
 const { ROOT, prepare } = require('./helpers');
 const SR = require(path.join(ROOT, 'sport-rules.js'));
 const TRACKS = require(path.join(ROOT, 'sports-data.js'));
 const play = require('./sport-bots');
-const IDS = ['football', 'basketball', 'volleyball', 'badminton', 'tennis', 'table-tennis', 'muay-thai', 'taekwondo', 'boxing', 'judo', 'bjj'];
+const IDS = ['football', 'basketball', 'volleyball', 'badminton', 'tennis', 'table-tennis', 'muay-thai', 'taekwondo', 'boxing', 'judo', 'bjj', 'swimming', 'athletics', 'cycling', 'golf', 'shooting', 'weightlifting', 'wrestling', 'gymnastics', 'dance', 'baseball'];
 const TH = /[\u0E00-\u0E7F]/;
 const store = (page, k) => page.evaluate((x) => JSON.parse(localStorage.getItem(x) || 'null'), k);
 const lab = (page) => page.route('**/sport-lab.html', (r) => r.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/jsm/"}}</script><script src="/sport-rules.js"></script><body><canvas id="c" style="position:fixed;inset:0;width:640px;height:360px"></canvas><div id="r" style="position:fixed;inset:0"></div>' })).then(() => page.goto('/sport-lab.html'));
@@ -32,11 +32,26 @@ test.describe('กติกา', () => {
     const j = SR.judo(); expect(j.score(0, 'waza')).not.toBe('match'); expect(j.score(0, 'waza')).toBe('match'); expect(j.by).toBe('awasete'); expect([SR.holdScore(4), SR.holdScore(5), SR.holdScore(10), SR.holdScore(20)].map((x) => x || '')).toEqual(['', 'yuko', 'waza', 'ippon']);
     expect(SR.BJJ.back).toBe(4); const g = SR.bjj(); g.score(0, 'takedown'); g.score(0, 'pass'); expect(g.pts[0]).toBe(5);
   });
+  test('ว่ายน้ำ/กรีฑา/จักรยาน: ออกตัวก่อน ใต้น้ำ 15 ม. ฟาวล์กระโดดไกลและผลเสมอ เวลากลุ่ม', () => {
+    expect([SR.swimStart(-.01), SR.swimStart(.2), SR.swimUnder('free', 15), SR.swimUnder('fly', 15.1), SR.swimUnder('breast', 16)]).toEqual(['dsq', 'ok', 'ok', 'dsq', 'ok']); expect([SR.sprintStart(.099), SR.sprintStart(.1)]).toEqual(['dsq', 'ok']);
+    const l = SR.longJump(3); expect(l.jump(0, .01, 7)).toBeNull(); expect(l.jump(0, 0, 6.729)).toBe(6.72); l.jump(0, 0, 6.65); l.jump(1, 0, 6.72); l.jump(1, 0, 6.58); l.jump(1, 0, 6.1); expect(l.winner).toBe(0);
+    expect(SR.groupTimes([100, 100.6, 101.4, 104.5], 1)).toEqual([100, 100, 100, 104.5]); expect(SR.groupTimes([100, 102.9, 106], 3)).toEqual([100, 100, 106]);
+  });
+  test('กอล์ฟ/ยิงปืน/ยกน้ำหนัก: ชื่อคะแนน วงทศนิยม คัดออก และสามครั้งเสีย', () => {
+    expect([[1, 3], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4]].map((x) => SR.golfName(...x))).toEqual(['ace', 'eagle', 'birdie', 'par', 'bogey', 'double']); const g = SR.golf([3, 4]); g.stroke(); g.penalty(); g.stroke(); expect(g.holed(4)).toBe('next'); for (let i = 0; i < 4; i++) g.stroke(); expect(g.holed(4)).toBe('match'); expect([g.total(), g.toPar(0), g.winner]).toEqual([[7, 8], 0, 0]);
+    expect([SR.ringScore(0), SR.ringScore(2.49), SR.ringScore(2.5), SR.ringScore(60)]).toEqual([10.9, 10, 9.9, 0]); const f = SR.shootFinal(3, 1); expect(f.round([10, 9, 9]).tie).toEqual([1, 2]); expect(f.round([10, 9, 10]).drop).toBe(1); expect(f.round([9, 0, 10.5]).drop).toBe(0); expect([f.winner, f.place(0), f.place(1)]).toEqual([2, 2, 3]);
+    const w = SR.lifting(); w.attempt(100, true); expect(w.attempt(100, true)).toBe('low'); w.attempt(105, false); expect(w.min()).toBe(105); expect(w.attempt(105, true)).toBe('jerk'); expect(w.judge([1, 1, 0])).toBe(true); expect(w.judge([1, 0, 0])).toBe(false); w.attempt(130, true); w.attempt(135, false); expect(w.attempt(135, false)).toBe('match'); expect(w.total()).toBe(235); const z = SR.lifting(); z.attempt(90, false); z.attempt(90, false); expect(z.attempt(90, false)).toBe('bomb');
+  });
+  test('มวยปล้ำ/ยิมนาสติก/ลีลาศ/เบสบอล: ห่าง 10 · D+E · 4 ด้าน · ฟาวล์ไม่เป็นสไตรก์สาม', () => {
+    const w = SR.wrestling(); w.score(0, 'grand'); expect(w.score(0, 'danger')).toBe(4); expect(w.score(0, 'out')).toBe('match'); expect(w.by).toBe('sup'); const c = SR.wrestling(); c.score(0, 'takedown'); c.score(0, 'takedown'); c.score(1, 'danger'); c.time(); expect([c.winner, c.by]).toEqual([1, 'crit']);
+    expect(SR.gymScore(5.8, ['small', 'medium', 'fall'], .1)).toEqual({ d: 5.8, e: 8.6, total: 14.3 }); expect(SR.danceScore({ TQ: 9, MM: 11, PS: 0, CP: 8.5 })).toBe(28.5);
+    const b = SR.baseball(2); b.foul(); b.foul(); b.foul(); expect(b.k).toBe(2); expect(b.strike()).toBe('out'); for (let i = 0; i < 4; i++) b.ball(); b.hit(1); expect(b.on).toEqual([1, 1, 0]); b.hit(4); expect(b.runs).toEqual([3, 0]); b.out(); expect(b.out()).toBe('half'); b.hit(4); b.out(3); b.out(3); b.hit(4); b.hit(4); expect(b.hit(4)).toBe('match'); expect(b.winner).toBe(1);
+  });
 });
 
 test('คลิปครบทุกบท สร้างและเดินเวลาได้ทั้งไทยและอังกฤษ', async ({ page }) => {
   const errors = await prepare(page); await lab(page);
-  expect(TRACKS.map((t) => t.id)).toEqual(IDS.map((x) => x + '-basics')); expect(TRACKS.reduce((n, t) => n + t.items.length, 0)).toBe(75);
+  expect(TRACKS.map((t) => t.id)).toEqual(IDS.map((x) => x + '-basics')); expect(TRACKS.reduce((n, t) => n + t.items.length, 0)).toBe(125);
   const out = await page.evaluate(async () => {
     const V = await import('/sport-view.js'), { Clip } = await import('/sport-clip.js'), res = {}, st = { aim() {}, pos: { x: 0, y: 2, z: 8 }, cam: { aspect: 16 / 9 }, fov: 42, h: 506 };
     await (await import('/sport-3d.js')).bodyReady();
@@ -56,7 +71,7 @@ for (const id of IDS) test('เกม ' + id + ' เล่นจนจบแล�
 });
 
 test('รายการกีฬา → คลิปจบ = ผ่านบท (ครั้งเดียว) → บทถัดไป', async ({ page }) => {
-  const errors = await prepare(page); await page.goto('/sports.html'); await expect(page.locator('#hub .sp-card')).toHaveCount(11);
+  const errors = await prepare(page); await page.goto('/sports.html'); await expect(page.locator('#hub .sp-card')).toHaveCount(21);
   await page.locator('[data-sport="judo"]').click(); await expect(page).toHaveURL(/#judo$/); await expect(page.locator('#sportName')).toHaveText('ยูโด'); await expect(page.locator('#steps button')).toHaveCount(7);
   const finish = async () => { await page.locator('#cSeek').evaluate((e) => { e.value = 995; e.dispatchEvent(new Event('input')); }); if (await page.locator('#cPlay').getAttribute('aria-label') === 'เล่น') await page.locator('#cPlay').click(); await expect(page.locator('#mid [data-do="replay"]')).toBeVisible(); };
   await page.locator('.sp-big').click(); await expect(page.locator('#cap')).not.toBeEmpty(); await finish();

@@ -85,6 +85,8 @@ export class Clip {
   /** ของประกอบฉากที่เกาะคน: fn(t, ของ) เรียกหลังวางคนทุกเฟรม */
   prop(o, fn) { this.group.add(o); if (fn) this.upd.push((t) => fn(t, o)); return o; }
   cam(t, p, l, d) { this.cams.push({ t, p, l, d: d || 0 }); return this; }
+  /** กล้องเกาะคน (หรือ fn(t) → z) ตามแกน z: o = [x, y, z ห่างจากคน] · l = จุดมอง · lo/hi = ขอบเขต z ที่กล้องตามได้ */
+  track(t, act, o, l, lo, hi) { const z = (s) => clamp(act.a ? act.a.root.position.z : act(s), lo == null ? -1e9 : lo, hi == null ? 1e9 : hi); this.cams.push({ t, d: 0, z, p: o, l }); return this; }
   show(t0, t1, o) { this.group.add(o); this.fx.push({ t0, t1, o, s: o.scale.clone() }); return o; }
   text(t0, t1, p, s, o) { const l = label3d(this.tx(s), o); l.position.set(...p); return this.show(t0, t1, l); }
   /** ป้ายที่ลอยตามหัวตัวละคร */
@@ -95,12 +97,13 @@ export class Clip {
   whistle(t) { this.snd.push({ t, s: 'whistle' }); return this; }
   sound(t, s) { this.snd.push({ t, s }); return this; }
   at(t, stage) {
-    t = clamp(t, 0, this.len); this.balls.forEach((b) => b.at(t)); this.acts.forEach((a) => a.at(t)); this.upd.forEach((f) => f(t)); // ลูกก่อน: ลูกที่ลอยจากมือถามท่าของคนในเวลาก่อนหน้า
+    t = clamp(t, 0, this.len); this.balls.forEach((b) => b.at(t)); this.acts.forEach((a) => a.at(t)); this.tt = t; this.upd.forEach((f) => f(t)); // ลูกก่อน: ลูกที่ลอยจากมือถามท่าของคนในเวลาก่อนหน้า
     this.camera(t, stage); const px = 2 * Math.tan(stage.fov * Math.PI / 360) * Math.max(1, 1.5 / (stage.cam.aspect || 1.5)) / (stage.h || 360);
     this.fx.forEach((f) => { const on = t >= f.t0 && t < f.t1 && !(f.act && !f.act.a.root.visible); f.o.visible = on; if (!on) return; if (f.act) { f.act.a.headTop(f.o.position); f.o.position.y += f.dy; } const k = smooth((t - f.t0) / .22); if (f.o.isSprite) { const m = px * f.o.position.distanceTo(stage.pos); f.o.scale.copy(f.s).multiplyScalar((.6 + .4 * k) * clamp(f.s.y, 19 * m, Math.max(30, (stage.h || 360) * .16) * m) / f.s.y); } }); // ป้ายสูง 19px ขึ้นไปบนจอเสมอ
   }
   camera(t, stage) {
     const i = seg(this.cams, t), c = this.cams[i], b = this.cams[i - 1];
+    if (c.z) { const z = c.z(t); this.v1[0] = c.p[0]; this.v1[1] = c.p[1]; this.v1[2] = c.p[2] + z; this.v2[0] = c.l[0]; this.v2[1] = c.l[1]; this.v2[2] = c.l[2] + z; stage.aim(this.v1, this.v2); return; }
     if (c.d && b && t < c.t + c.d) { const k = smooth((t - c.t) / c.d); for (let j = 0; j < 3; j++) { this.v1[j] = lerp(b.p[j], c.p[j], k); this.v2[j] = lerp(b.l[j], c.l[j], k); } stage.aim(this.v1, this.v2); } else stage.aim(c.p, c.l);
   }
   cap(t) { const i = seg(this.caps, t); return this.caps[i] ? this.caps[i].text : ''; }

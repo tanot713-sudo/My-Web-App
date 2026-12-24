@@ -4,9 +4,10 @@ import { Stage, bodyReady, kitOf, setWho, whoOf } from './sport-3d.js';
 import { Clip } from './sport-clip.js';
 import * as ball from './sport-clips-ball.js';
 import * as fight from './sport-clips-fight.js';
+import { MORE } from './sport-clips-more.js';
 import { createGame } from './sport-play.js';
 
-export const CLIPS = { football: ball.football, basketball: ball.basketball, volleyball: ball.volleyball, badminton: ball.badminton, tennis: ball.tennis, 'table-tennis': ball.tabletennis, 'muay-thai': fight.muaythai, taekwondo: fight.taekwondo, boxing: fight.boxing, judo: fight.judo, bjj: fight.bjj };
+export const CLIPS = { football: ball.football, basketball: ball.basketball, volleyball: ball.volleyball, badminton: ball.badminton, tennis: ball.tennis, 'table-tennis': ball.tabletennis, 'muay-thai': fight.muaythai, taekwondo: fight.taekwondo, boxing: fight.boxing, judo: fight.judo, bjj: fight.bjj, ...MORE };
 
 /* ── เสียงสังเคราะห์ (ไม่มีไฟล์เสียง) ── [ชนิด, ความถี่เริ่ม, ความถี่จบ, วินาที, ความดัง] · n = เสียงซ่าผ่านตัวกรอง */
 const SFX = {
@@ -31,7 +32,7 @@ export class View {
     window.addEventListener('resize', () => { if (!this.playing) this.dirty = true; });
   }
   /** เลือกนักกีฬา ('m'/'f'/'' = ตามกีฬา) แล้วโหลดชุดของกีฬานี้ก่อนวาดเฟรมแรก → คืนเพศที่ใช้จริง */
-  async ready(sport, who) { setWho(who); await bodyReady([kitOf(sport, 'a').wear]); return whoOf(sport); }
+  async ready(sport, who) { setWho(who); await bodyReady(sport === 'dance' ? ['m', 'f'].map((g) => kitOf(sport, 'a', 0, g).wear) : [kitOf(sport, 'a').wear]); return whoOf(sport); }
   run() { if (!this.on) { this.on = true; this.last = performance.now(); requestAnimationFrame(this.loop); } }
   stop() { this.on = false; this.playing = false; }
   load(sport, i, lang) {

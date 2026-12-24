@@ -145,6 +145,11 @@ export const GRIPS = {
   back: [['backTop', 0, 0, 0, 0], ['backBot', 0, .3, 0, 0]],
   armbar: [['armbarTop', .5, .45, -90, 0], ['tapped', 0, 0, 180, 0]],
   sweep: [['mountTop', 0, -.05, 180, 0], ['lieFlat', 0, -.1, 0, 0]],
+  wrApart: [['wrStance', 0, -.85, 0, 0], ['wrStance', 0, .85, 180, 0]],
+  wrTie: [['wrStance', 0, -.5, 0, 0], ['wrStance', 0, .5, 180, 0]],
+  wrPar: [['parTop', .1, -.55, 0, 0], ['parT', 0, 0, 0, 0]],
+  wrGut: [['lieFlat', 0, 0, 180, 0], ['lieFlat', .05, .12, 180, .24]],
+  wrStep: [['wrStance', 0, 3.6, 0, 0], ['offBack', 0, 4.65, 180, 0]],
   turtle: [['grip', .5, -.1, -90, 0], ['turtle', 0, 0, 180, 0]]
 };
 /** จัดสองคนเข้าท่าคู่ g ที่เวลา t ใช้ d วินาที */
