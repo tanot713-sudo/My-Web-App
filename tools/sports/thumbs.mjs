@@ -21,7 +21,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROMIUM || undefi
 p.on('pageerror', (e) => console.log('ERR', e.message)); await p.route('**/thumb.html', (r) => r.fulfill({ contentType: 'text/html', body: '<script type="importmap">{"imports":{"three":"/vendor/three/three.module.min.js","three/addons/":"/vendor/three/jsm/"}}</script><canvas id="c" style="position:fixed;inset:0;width:960px;height:720px"></canvas>' })); await p.goto(base + '/thumb.html');
 for (const id of ids) {
   const u = await p.evaluate(async ([id, s]) => {
-    const M = await import('/sport-3d.js'), F = await import('/sport-clips-fight.js'), S = window.S || (window.S = new M.Stage(document.getElementById('c'))); S.court(id); S.clear();
+    const M = await import('/sport-3d.js'), F = await import('/sport-clips-fight.js'), S = window.S || (window.S = new M.Stage(document.getElementById('c'))); await M.bodyReady(); S.court(id); S.clear();
     if (s.g) F.GRIPS[s.g].forEach((q, i) => { const a = new M.Athlete(M.kitOf(id, i ? 'b' : 'a', i)); S.world.add(a.root); a.set(M.POSES[q[0]], q[1], q[2], q[3], q[4] || 0); });
     else s.m.forEach(([k, pose, x, z, yaw, air, i]) => { const v = M.MOVES[pose], P = v ? M.POSES[v.seq[v.hit][0]] : M.POSES[pose]; if (!P) throw Error(id + ' ' + pose); const kit = k === 'G' ? Object.assign(M.kitOf(id, 'b', i), { kit: '#f2b705', shorts: '#16181f', sock: '#f2b705' }) : M.kitOf(id, k, i), a = new M.Athlete(kit); S.world.add(a.root); a.set(P, x, z, yaw, air); });
     if (s.b) { const o = M.makeBall(s.b[0] === 'badminton' ? 'shuttle' : s.b[0]); o.position.set(s.b[1], s.b[2], s.b[3]); S.world.add(o); } S.fov = s.c[2]; S.aim(s.c[0], s.c[1]); S.draw(); S.draw(); return S.canvas.toDataURL('image/webp', .84);

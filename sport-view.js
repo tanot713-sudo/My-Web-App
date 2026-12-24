@@ -1,11 +1,12 @@
 /* sport-view.js — จอคลิป + จอเกมของหน้ากีฬา (ES module โหลดเมื่อเปิดกีฬาครั้งแรกโดย sports.js)
    ใช้ WebGL ตัวเดียว: canvas ย้ายไปมาระหว่างจอคลิปกับจอเกม · กฎ: docs/rules/sports.md */
-import { Stage } from './sport-3d.js';
+import { Stage, bodyReady } from './sport-3d.js';
 import { Clip } from './sport-clip.js';
 import * as ball from './sport-clips-ball.js';
 import * as fight from './sport-clips-fight.js';
 import { createGame } from './sport-play.js';
 
+await bodyReady(); // ลายผิว/ผ้าต้องมาก่อนวาดเฟรมแรก
 export const CLIPS = { football: ball.football, basketball: ball.basketball, volleyball: ball.volleyball, badminton: ball.badminton, tennis: ball.tennis, 'table-tennis': ball.tabletennis, 'muay-thai': fight.muaythai, taekwondo: fight.taekwondo, boxing: fight.boxing, judo: fight.judo, bjj: fight.bjj };
 
 /* ── เสียงสังเคราะห์ (ไม่มีไฟล์เสียง) ── [ชนิด, ความถี่เริ่ม, ความถี่จบ, วินาที, ความดัง] · n = เสียงซ่าผ่านตัวกรอง */

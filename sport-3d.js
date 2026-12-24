@@ -4,6 +4,8 @@
    กฎเต็ม: docs/rules/sports.md */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { buildBody, bodyMat, rowAt } from './sport-body-mesh.js';
+export { bodyReady } from './sport-body-mesh.js';
 
 const R = Math.PI / 180;
 export const lerp = (a, b, k) => a + (b - a) * k;
@@ -189,83 +191,39 @@ function limb(r0, r1, len, seg) {
 }
 const lathe = (pts, sx, sz) => { const g = new T.LatheGeometry(pts.map((p) => new T.Vector2(p[0], p[1])), 20); g.scale(sx || 1, 1, sz || 1); return g; };
 /* ลำตัวเปลือย: ปั้นอก หน้าท้อง และร่องหลังจากผิวเดียวกัน */
-function torsoGeo() {
-  const P = [[.0, -.03], [.128, -.02], [.128, .08], [.152, .22], [.172, .33], [.165, .4], [.12, .455], [.06, .49], [0, .5]].map((p) => new T.Vector2(p[0], p[1]));
-  const g = new T.LatheGeometry(new T.SplineCurve(P).getPoints(56), 72); g.scale(1.13, 1, .72); const q = g.attributes.position, B = (x, y, cx, cy, w, h) => Math.exp(-((x - cx) ** 2) / (w * w) - ((y - cy) ** 2) / (h * h));
-  for (let i = 0; i < q.count; i++) {
-    const x = Math.abs(q.getX(i)), y = q.getY(i), z = q.getZ(i); if (z > .02) {
-      const k = Math.min(1, (z - .02) / .05), pec = Math.min(1, Math.max(0, (y - .245) / .022)) * B(x, y, .078, .315, .07, .075) * .026, ab = [0, 1, 2].reduce((s, n) => s + B(x, y, .034, .205 - n * .058, .026, .024), 0) * .009, mid = -B(x, y, 0, .22, .009, .19) * .007;
-      q.setZ(i, z + k * (pec + ab + mid));
-    } else if (z < -.02) q.setZ(i, z + B(x, y, 0, .22, .016, .2) * .012 - B(x, y, .09, .33, .05, .08) * .012);
-  }
-  g.computeVertexNormals(); return g;
-}
 const GEO = {};
 const geo = (k, f) => GEO[k] || (GEO[k] = f());
-export const SKINS = ['#e8b48c', '#c98d62', '#f0c8a4', '#8d5a3b', '#b97a50'];
-export const HAIRS = ['#1b1512', '#3a2417', '#6b4423', '#111318', '#8a6a3a'];
+export const SKINS = ['#d8a07a', '#c08a63', '#e0ac88', '#8d5a3b', '#ad7550'];
+export const HAIRS = ['#1b1512', '#20170f', '#15110f', '#261a12', '#1b1512'];
 
 export class Athlete {
-  /** o: { kit, shorts, skin, hair, gi, belt, gloves, tool:'tennis|badminton|tt', helmet, vest, size, long } */
+  /** o: { kit, shorts, skin, hair, f (หญิง), gi, belt, gloves, tool:'tennis|badminton|tt', helmet, vest, size, long, pants, bare, tank, sock, shoe }
+      ผิว/ผ้าเป็นผืนเดียวหุ้มกระดูก (sport-body-mesh.js) · กลุ่มข้างล่างคือกระดูก · ของแข็ง (หมวก เข็มขัด ไม้) เกาะกระดูกตรงๆ */
   constructor(o) {
-    o = Object.assign({ kit: '#e5383b', shorts: '#1d2333', skin: SKINS[0], hair: HAIRS[0], size: 1 }, o);
-    this.o = o; this.root = new T.Group(); this.tilt = new T.Group(); this.pel = new T.Group();
-    this.root.add(this.tilt); this.tilt.add(this.pel); this.root.scale.setScalar(o.size);
-    const M = (g, m, p) => { const x = new T.Mesh(g, m); x.castShadow = true; x.receiveShadow = false; p.add(x); return x; };
-    const skin = mat(o.skin, { roughness: .62 }), kit = mat(o.kit), sh = mat(o.gi ? o.kit : o.shorts), sleeve = o.gi || o.long;
-    const bare = o.bare, torso = bare ? skin : kit;
-    M(geo('pel', () => lathe([[0, -.13], [.1, -.13], [.15, -.05], [.152, .05], [.135, .12], [0, .13]], 1.06, .82)), sh, this.pel);
-    this.spine = new T.Group(); this.spine.position.y = .09; this.pel.add(this.spine);
-    M(geo(bare ? 'torB' : o.gi ? 'torG' : 'tor', bare ? torsoGeo : () => { const k = o.gi ? 1.08 : 1; return lathe([[0, -.03], [.128 * k, -.02], [.128 * k, .08], [.152 * k, .22], [.172 * k, .33], [.165 * k, .4], [.12, .455], [.06, .49], [0, .5]], 1.13, .72); }), torso, this.spine);
-    if (!bare && !o.gi) M(geo('stripe', () => lathe([[.1735, .24], [.1765, .3], [.1735, .345]], 1.13, .73)), mat(o.trim || '#f6f4ee'), this.spine).castShadow = false;
-    if (o.gi) {
-      [1, -1].forEach((s) => { const l = M(geo('lapel', () => new T.BoxGeometry(.045, .44, .02)), mat(o.lapel || '#e9e6dc'), this.spine); l.position.set(s * .045, .24, .133); l.rotation.set(-.03, 0, s * .28); });
-      const b = M(geo('belt', () => { const g = new T.TorusGeometry(.142, .021, 8, 24); g.rotateX(Math.PI / 2); g.scale(1.08, 1.4, .8); return g; }), mat(o.belt || '#1b1b1f'), this.spine); b.position.y = .03;
-      [1, -1].forEach((s) => { const e = M(geo('beltEnd', () => new T.BoxGeometry(.034, .2, .014)), mat(o.belt || '#1b1b1f'), this.spine); e.position.set(s * .03, -.07, .135); e.rotation.z = s * .22; });
-    }
-    if (o.vest) M(geo('vest', () => lathe([[.15, -.02], [.158, .1], [.178, .24], [.192, .34], [.17, .4]], 1.12, .78)), mat(o.vest), this.spine);
-    this.neck = new T.Group(); this.neck.position.y = .47; this.spine.add(this.neck);
-    M(geo('neck', () => new T.CylinderGeometry(.05, .058, .12, 12)), skin, this.neck).position.y = .02;
-    this.head = new T.Group(); this.head.position.y = .17; this.neck.add(this.head);
-    M(geo('head', () => { const g = new T.SphereGeometry(.112, 22, 18); g.scale(.9, 1.14, .98); const q = g.attributes.position; for (let i = 0; i < q.count; i++) { const y = q.getY(i); if (y < 0) { q.setX(i, q.getX(i) * (1 + y * 1.9)); q.setZ(i, q.getZ(i) + -y * .1 * (q.getZ(i) > 0 ? 1 : 0)); } } g.computeVertexNormals(); return g; }), skin, this.head);
-    const eye = mat('#1a1a1f', { roughness: .3 }), wht = mat('#f7f5f0', { roughness: .35 }), brow = mat(o.hair, { roughness: .9 });
-    [1, -1].forEach((s) => {
-      M(geo('eyeW', () => { const g = new T.SphereGeometry(.019, 12, 10); g.scale(1.15, .72, .6); return g; }), wht, this.head).position.set(s * .037, .012, .0945);
-      M(geo('eye', () => new T.SphereGeometry(.0098, 10, 8)), eye, this.head).position.set(s * .036, .011, .1035);
-      const w = M(geo('brow', () => { const g = new T.CapsuleGeometry(.0048, .026, 3, 8); g.rotateZ(Math.PI / 2); return g; }), brow, this.head); w.position.set(s * .038, .037, .1); w.rotation.set(0, s * .38, s * .16);
-      M(geo('ear', () => { const g = new T.SphereGeometry(.023, 8, 8); g.scale(.5, 1.2, 1); return g; }), skin, this.head).position.set(s * .1, 0, 0);
-    });
-    const lip = M(geo('lip', () => { const g = new T.CapsuleGeometry(.0052, .026, 3, 8); g.rotateZ(Math.PI / 2); g.scale(1, 1, .7); return g; }), mat(new T.Color(o.skin).multiply(new T.Color('#c98a80')).getStyle()), this.head); lip.position.set(0, -.052, .1045); lip.castShadow = false;
-    M(geo('nose', () => { const g = new T.SphereGeometry(.0135, 10, 8); g.scale(.85, 1.5, .9); return g; }), skin, this.head).position.set(0, -.013, .11);
-    if (o.helmet) { M(geo('helm', () => { const g = new T.SphereGeometry(.132, 20, 14, 0, 6.3, 0, 1.75); g.scale(.95, 1.12, 1); g.rotateX(-.42); return g; }), mat(o.helmet), this.head).position.set(0, .012, -.012); } else if (!o.bald) {
-      M(geo('hair', () => { const g = new T.SphereGeometry(.12, 20, 12, 0, 6.3, 0, 1.5); g.scale(.93, 1.14, 1.02); g.rotateX(-.42); return g; }), mat(o.hair, { roughness: .9 }), this.head).position.set(0, .008, -.008);
-      if (o.pony) { const p = M(geo('pony', () => { const g = limb(.035, .012, .2, 10); return g; }), mat(o.hair, { roughness: .9 }), this.head); p.position.set(0, .05, -.115); p.rotation.x = .5; }
-    }
-    if (o.band) { const b = M(geo('band', () => { const g = new T.TorusGeometry(.107, .011, 6, 24); g.rotateX(Math.PI / 2 - .2); g.scale(.95, 1.5, 1.05); return g; }), mat(o.band), this.head); b.position.y = .05; if (o.band === '#f2b705') b.scale.setScalar(1.06); }
+    o = Object.assign({ kit: '#e5383b', shorts: '#1d2333', skin: SKINS[0], hair: HAIRS[0], size: o.f ? .95 : 1 }, o);
+    this.o = o; this.root = new T.Group(); this.tilt = new T.Group(); this.root.add(this.tilt); this.root.scale.setScalar(o.size);
+    const bones = [], B = (p, x, y, z, order) => { const g = new T.Group(); g.position.set(x, y, z); if (order) g.rotation.order = order; p.add(g); bones.push(g); return g; };
+    const M = (g, m, p) => { const x = new T.Mesh(g, m); x.castShadow = true; p.add(x); return x; };
+    const sx = o.f ? .163 : .183, hx = o.f ? .083 : .09;
+    this.pel = B(this.tilt, 0, 0, 0); this.spine = B(this.pel, 0, .09, 0); this.neck = B(this.spine, 0, .47, 0); this.head = B(this.neck, 0, .17, 0);
     this.arm = {}; this.leg = {};
-    [['L', 1], ['R', -1]].forEach(([k, s]) => {
-      const up = new T.Group(); up.position.set(s * .2, .385, 0); up.rotation.order = 'XZY'; this.spine.add(up);
-      M(geo('uarm', () => limb(.052, .042, .27)), sleeve ? kit : skin, up);
-      if (sleeve) M(geo('uslv', () => limb(.068, .062, .25)), kit, up); else if (!bare) M(geo('sslv', () => limb(.066, .06, .12)), kit, up);
-      M(geo('delt', () => new T.SphereGeometry(.059, 12, 10)), sleeve ? kit : bare ? skin : kit, up).position.y = -.012;
-      const el = new T.Group(); el.position.y = -.28; up.add(el);
-      M(geo('farm', () => limb(.043, .03, .24)), skin, el);
-      if (sleeve) M(geo('fslv', () => limb(.06, .058, .17)), kit, el);
-      const hand = new T.Group(); hand.position.y = -.27; el.add(hand);
-      if (o.gloves) M(geo('glove', () => { const g = new T.SphereGeometry(.076, 16, 12); g.scale(.92, 1.2, 1.05); return g; }), mat(o.gloves, { roughness: .35 }), hand).position.y = -.035;
-      else M(geo('hand', () => { const g = new T.SphereGeometry(.041, 12, 10); g.scale(.72, 1.35, 1); return g; }), skin, hand).position.y = -.03;
-      this.arm[k] = { up, el, hand };
-      const th = new T.Group(); th.position.set(s * .092, -.05, 0); th.rotation.order = 'XZY'; this.pel.add(th);
-      M(geo('thigh', () => limb(.082, .056, .4)), o.gi ? sh : skin, th);
-      if (o.gi || o.pants) M(geo('tpnt', () => limb(.096, .08, .4)), sh, th); else M(geo('tsht', () => limb(.1, .1, .19)), sh, th);
-      const kn = new T.Group(); kn.position.y = -.42; th.add(kn);
-      M(geo('shin', () => limb(.057, .036, .38)), o.shin ? mat(o.shin) : o.sock ? mat(o.sock) : skin, kn);
-      if (o.gi || o.pants) M(geo('spnt', () => limb(.079, .078, .3)), sh, kn);
-      if (!o.gi && !o.pants) M(geo('calf', () => { const g = new T.SphereGeometry(.052, 12, 10); g.scale(.92, 2, .95); return g; }), o.shin ? mat(o.shin) : o.sock ? mat(o.sock) : skin, kn).position.set(0, -.13, -.018);
-      const ft = new T.Group(); ft.position.y = -.41; kn.add(ft);
-      M(geo('foot', () => { const g = new T.SphereGeometry(.05, 14, 10); g.scale(.84, .72, 2.1); g.translate(0, -.02, .05); return g; }), o.shoe ? mat(o.shoe, { roughness: .45 }) : skin, ft);
-      this.leg[k === 'L' ? 'l' : 'r'] = { th, kn, ft };
-    });
+    [['L', 1], ['R', -1]].forEach(([k, s]) => { const up = B(this.spine, s * sx, .385, 0, 'XZY'), el = B(up, 0, -.28, 0), hand = B(el, 0, -.27, 0); this.arm[k] = { up, el, hand }; });
+    [['l', 1], ['r', -1]].forEach(([k, s]) => { const th = B(this.pel, s * hx, -.05, 0, 'XZY'), kn = B(th, 0, -.42, 0), ft = B(kn, 0, -.41, 0); this.leg[k] = { th, kn, ft }; });
+    const key = ['f', 'kit', 'shorts', 'skin', 'hair', 'gi', 'long', 'pants', 'bare', 'tank', 'sock', 'shoe', 'shin', 'trim', 'gloves', 'vest', 'helmet', 'tool'].map((q) => o[q] || '').join();
+    const mesh = this.mesh = new T.SkinnedMesh(geo('body' + key, () => buildBody(o, sx, hx)), bodyMat(o.f)); mesh.castShadow = true; mesh.frustumCulled = false; this.tilt.add(mesh);
+    const at = (g) => { const v = new T.Vector3(); for (let q = g; q !== this.tilt; q = q.parent) v.add(q.position); return new T.Matrix4().makeTranslation(-v.x, -v.y, -v.z); };
+    mesh.bind(new T.Skeleton(bones, bones.map(at)), new T.Matrix4());
+    if (o.gi) {
+      const w = rowAt(o.f, 'shirt', .03), rx = w[3] + .026, rz = (w[5] + w[6]) / 2 + .026, cz = (w[5] - w[6]) / 2;
+      const b = M(geo('belt' + (o.f || ''), () => { const g = new T.TorusGeometry(1, .02, 8, 36); g.rotateX(Math.PI / 2); g.scale(rx, 1, rz); return g; }), mat(o.belt || '#1b1b1f'), this.spine); b.scale.y = 1.25; b.position.set(0, .03, cz);
+      M(geo('knot', () => new T.SphereGeometry(.026, 10, 8)), b.material, this.spine).position.set(0, .03, cz + rz + .008);
+      [1, -1].forEach((s) => { const e = M(geo('beltEnd', () => new T.BoxGeometry(.034, .2, .012)), b.material, this.spine); e.position.set(s * .03, -.065, cz + rz + .012); e.rotation.z = s * .22; });
+    }
+    if (o.band) {
+      const thai = o.band === '#f2b705', w = rowAt(o.f, 'head', .052), b = new T.Group(), rz = (w[5] + w[6]) / 2 + .003; this.head.add(b); b.position.set(0, .05, (w[5] - w[6]) / 2); b.rotation.x = -.1;
+      M(geo('band' + thai + (o.f || ''), () => { const g = new T.TorusGeometry(1, thai ? .085 : .04, 8, 40); g.rotateX(Math.PI / 2); g.scale(w[3] + .003, thai ? .11 : .42, rz); return g; }), mat(o.band), b);
+      if (thai) { const t = M(geo('tail', () => { const g = limb(.011, .02, .13, 8); return g; }), mat(o.band), b); t.position.set(0, 0, -rz); t.rotation.x = .5; }
+    }
     if (o.tool) { const h = this.arm.R.hand; const t = racket(o.tool); h.add(t); this.tool = t; }
     this.cur = POSES.idle.slice(); this.q = []; this.x = 0; this.z = 0; this.yaw = 0; this.air = 0; this.cycle = 0; this.pose = 'idle';
     this._a = new Array(N); this._v = new T.Vector3();
@@ -522,10 +480,10 @@ export class Stage {
 
 /* เครื่องแต่งกายตามกีฬา: a = เรา/แดง, b = คู่แข่ง/น้ำเงิน */
 export function kitOf(sport, side, i) {
-  i = i || 0; const red = side === 'a', S = { skin: SKINS[(i * 2 + (red ? 0 : 1)) % 5], hair: HAIRS[(i + (red ? 0 : 2)) % 5], pony: (i + (red ? 0 : 1)) % 3 === 2 };
+  i = i || 0; const red = side === 'a', S = { skin: SKINS[(i * 2 + (red ? 0 : 1)) % 5], hair: HAIRS[(i + (red ? 0 : 2)) % 5] };
   const K = {
     football: { kit: red ? '#e5383b' : '#f3f1ea', shorts: red ? '#ffffff' : '#1f3f8f', sock: red ? '#e5383b' : '#f3f1ea', shoe: '#16181f', trim: red ? '#ffffff' : '#1f3f8f' },
-    basketball: { kit: red ? '#f3f1ea' : '#1f3f8f', shorts: red ? '#f3f1ea' : '#1f3f8f', shoe: red ? '#e5383b' : '#f3f1ea', trim: red ? '#e5383b' : '#ffd21f' },
+    basketball: { tank: 1, kit: red ? '#f3f1ea' : '#1f3f8f', shorts: red ? '#f3f1ea' : '#1f3f8f', shoe: red ? '#e5383b' : '#f3f1ea', trim: red ? '#e5383b' : '#ffd21f' },
     volleyball: { kit: red ? '#e5383b' : '#1f3f8f', shorts: '#171b28', shoe: '#f3f1ea', trim: red ? '#ffffff' : '#ffd21f' },
     badminton: { kit: red ? '#e5383b' : '#2a6fd6', shorts: '#171b28', shoe: '#f3f1ea', tool: 'badminton' },
     tennis: { kit: red ? '#f4f2ec' : '#f0562b', shorts: red ? '#1f3f8f' : '#171b28', shoe: '#f3f1ea', tool: 'tennis', band: red ? '#e5383b' : '#ffffff' },
@@ -536,6 +494,7 @@ export function kitOf(sport, side, i) {
     judo: { gi: 1, kit: red ? '#f4f3ee' : '#2a57b8', lapel: red ? '#dedbd0' : '#234a9d', belt: '#16181f' },
     bjj: { gi: 1, kit: red ? '#f4f3ee' : '#23262f', lapel: red ? '#dedbd0' : '#3b4050', belt: red ? '#2563c9' : '#7a3fb0' }
   }[sport];
+  if (/^(volleyball|badminton|tennis|taekwondo)$/.test(sport)) S.f = 1; // หญิง: โมเดลชุดที่สองของเจ้าของ
   return Object.assign(S, K);
 }
 export const REF = { kit: '#16181f', shorts: '#16181f', pants: 1, shoe: '#16181f', trim: '#ffd21f', skin: SKINS[1], hair: HAIRS[0] };
