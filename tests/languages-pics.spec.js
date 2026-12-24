@@ -715,10 +715,7 @@ test('ฉากสวมบทบาท EN: ภาพไม่มี alt ไท�
 /* ══════════ 7) L9b — ภาพข้อสอบ TOEIC Part 1 (preset scene) ══════════ */
 const PHOTO_SVGS = ['newspaper', 'meeting', 'businesswoman', 'delivery-truck', 'business-call', 'maintenance'];
 
-test('L9b scene ตรรกะล้วน: 6 ภาพตรงกับ svg ของ TOEIC_PHOTO_ITEMS · id แยกจาก concept คำศัพท์ (s-…) · prompt ผ่านตัวตรวจฝั่งเซิร์ฟเวอร์ · preset = scene', () => {
-  const jsx = read('languages.jsx');
-  const svgs = [...jsx.slice(jsx.indexOf('const TOEIC_PHOTO_ITEMS')).split('function genPhotoMc')[0].matchAll(/svg: "([a-z-]+)"/g)].map((m) => m[1]);
-  expect(svgs).toEqual(PHOTO_SVGS);
+test('L9b scene ตรรกะล้วน: รายการภาพ FLUX 6 ภาพคงเดิม (ข้อมูลเจ้าของ) · id แยกจาก concept คำศัพท์ (s-…) · prompt ผ่านตัวตรวจฝั่งเซิร์ฟเวอร์ · preset = scene', () => {
   expect(P.PHOTOS).toEqual(PHOTO_SVGS.map((s) => 's-' + s));
   P.PHOTOS.forEach((id) => {
     expect(P.CONCEPTS).not.toContain(id);
@@ -822,48 +819,24 @@ const openToeic = async (page) => {
 };
 const PHOTO_OK = Object.fromEntries(P.PHOTOS.map((id, i) => [id, { id: 'toeic-img-000' + i, status: 'ok' }]));
 
-test('TOEIC Part 1: ภาพ FLUX ที่ผ่านแล้วแทน unDraw (ทุกข้อ) · pending/no = unDraw เดิม · ไม่ขอภาพ pending · ไม่เรียก OCR · ไม่สร้างภาพเอง', async ({ page }) => {
-  const { errors, api } = await open(page, { map: { ...PHOTO_OK, 's-newspaper': { id: 'toeic-pend-001', status: 'pending' }, 's-meeting': { status: 'no' } } });
+test('TOEIC Part 1: 6 ข้อใช้ภาพใน images/toeic ครบไม่ซ้ำ โหลดได้จริง คำตอบถูกตรงภาพ · ภาพ FLUX เดิมไม่ถูกใช้และไม่หาย', async ({ page }) => {
+  const { errors, api } = await open(page, { map: PHOTO_OK });
   await openToeic(page);
-  const seen = new Set();
+  const RIGHT = { newspaper: "He's reading a newspaper.", hallway: "She's walking down a hallway.", boxes: 'The men are holding cardboard boxes.',
+    repair: "He's working on a machine.", bicycles: 'Some bicycles are parked in a row.', meeting: "They're looking at a document." };
+  const seen = [];
   for (let i = 0; i < 6; i++) {
-    await expect(page.locator('[data-k="toeic-pic"], [data-k="toeic-pic-fallback"]').first()).toBeVisible();
-    const gen = await page.locator('[data-k="toeic-pic"]').count();
-    const src = await (gen ? page.locator('[data-k="toeic-pic"]') : page.locator('[data-k="toeic-pic-fallback"]')).getAttribute('src');
-    if (gen) expect(src).toMatch(/^\/api\/files\?id=toeic-img-000\d&lp=1$/);
-    else expect(src).toMatch(/^\.\/images\/toeic\/(newspaper|meeting)\.svg$/);   // ข้อที่ภาพ pending/no
-    seen.add(gen ? 'gen' : 'svg');
-    await page.locator('[data-k="choice"]').first().click();
+    const img = page.locator('[data-k="toeic-pic"]');
+    await expect.poll(() => img.evaluate((x) => x.complete && x.naturalWidth)).toBe(1200);
+    const id = (await img.getAttribute('src')).match(/^\.\/images\/toeic\/(\w+)\.webp$/)[1];
+    seen.push(id);
+    await expect(page.locator('[data-k="choice"]')).toHaveCount(4);
+    await page.locator('[data-k="choice"]', { hasText: RIGHT[id] }).click();
     await page.click('[data-k="nextQ"]');
   }
-  expect([...seen].sort()).toEqual(['gen', 'svg']);      // newspaper (pending) + meeting (ไม่ใช้) ยังเป็น unDraw
-  expect(api.get.map((g) => g.id)).not.toContain('toeic-pend-001');
-  expect(api.ocr).toBe(0);
-  expect(api.image).toEqual([]);
-  expect(errors).toEqual([]);
-});
-
-test('TOEIC Part 1: ไม่ใช่ pages.dev (ไม่มี TANOT_FILES) = unDraw เดิมทุกข้อ ไม่ขอไฟล์', async ({ page }) => {
-  const { errors, api } = await open(page, { enabled: false, ai: false, map: PHOTO_OK });
-  await openToeic(page);
-  await expect(page.locator('[data-k="toeic-pic-fallback"]')).toBeVisible();
-  await expect(page.locator('[data-k="toeic-pic"]')).toHaveCount(0);
+  expect(seen.sort()).toEqual(Object.keys(RIGHT).sort());
   expect(api.get).toEqual([]);
-  expect(errors).toEqual([]);
-});
-
-test('จัดการภาพ: ปุ่มสร้างภาพข้อสอบ TOEIC → ส่ง preset scene + prompt ที่ตายตัว 6 ภาพ → pending (ตรวจ ✓ เดิม) · ซ่อนเมื่อสร้างครบ', async ({ page }) => {
-  const { errors, api } = await open(page, { usage: [9000] });
-  await openManager(page);
-  const btn = page.locator('[data-k="pics-run-photos"]');
-  await expect(btn).toContainText('6');
-  await btn.click();
-  await expect(page.locator('[data-k="pics-note"]')).toBeVisible();
-  expect(api.image.map((b) => [b.preset, b.prompt])).toEqual(P.PHOTOS.map((id) => ['scene', P.promptOf(id)]));
-  await expect(page.locator('[data-k="pics-run-photos"]')).toHaveCount(0);
-  await expect(page.locator('[data-k="pic-row"]')).toHaveCount(6);
-  expect((await store(page)).pics['s-newspaper'].status).toBe('pending');
+  expect(api.image).toEqual([]);
   expect(Object.keys((await store(page)).pics).sort()).toEqual([...P.PHOTOS].sort());
-  expect(api.ocr).toBe(0);
   expect(errors).toEqual([]);
 });

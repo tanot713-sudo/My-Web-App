@@ -650,7 +650,7 @@
     "\u0E14\u0E39\u0E04\u0E33": "Show word",
     "\u0E20\u0E32\u0E1E": "Pictures",
     "\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}": "Picture {n}",
-    "\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E20\u0E32\u0E1E\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOEIC {n} \u0E20\u0E32\u0E1E": "Make {n} TOEIC picture(s)",
+    "\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C": "Question photo",
     "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27 {ok} \xB7 \u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08 {p} \xB7 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E23\u0E49\u0E32\u0E07 {t}": "Approved {ok} \xB7 to review {p} \xB7 not made {t}",
     "\u0E42\u0E04\u0E27\u0E15\u0E32 AI \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2B\u0E25\u0E37\u0E2D {r}": "AI quota left today: {r}",
     "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E": "Number of pictures",
@@ -3659,16 +3659,16 @@
       );
     }));
   }
-  function ToeicPhotoIllustration({ id }) {
-    const picMap = usePics();
-    const gen = LP_PICS && LP_PICS.enabled() ? LangCalc.pics.photoPic(picMap, id) : "";
-    return gen ? /* @__PURE__ */ React.createElement("img", { "data-k": "toeic-pic", src: gen, alt: "", className: "w-full h-40 sm:h-52 object-contain", draggable: "false" }) : /* @__PURE__ */ React.createElement(
+  function ToeicPhoto({ id }) {
+    return /* @__PURE__ */ React.createElement(
       "img",
       {
-        "data-k": "toeic-pic-fallback",
-        src: `./images/toeic/${id}.svg`,
-        alt: "",
-        className: "w-full h-40 sm:h-52 object-contain",
+        "data-k": "toeic-pic",
+        src: `./images/toeic/${id}.webp`,
+        alt: tx("\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C"),
+        width: "1200",
+        height: "800",
+        className: "block w-full h-auto max-w-xl mx-auto rounded-lg",
         draggable: "false"
       }
     );
@@ -3991,16 +3991,16 @@
     return picked.map((item) => ({ type: "grammar-mc", sentence: item.sentence, choices: shuffleArr(item.choices), correct: item.correct }));
   }
   const TOEIC_PHOTO_ITEMS = [
-    { scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E19\u0E31\u0E48\u0E07\u0E2D\u0E48\u0E32\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E2D\u0E22\u0E39\u0E48\u0E17\u0E35\u0E48\u0E42\u0E15\u0E4A\u0E30\u0E17\u0E33\u0E07\u0E32\u0E19", svg: "newspaper", correct: "A man is reading a newspaper at his desk.", distractors: ["A man is writing a letter.", "A woman is reading a book.", "A man is talking on the phone."] },
-    { scene: "\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E17\u0E33\u0E07\u0E32\u0E19\u0E23\u0E48\u0E27\u0E21\u0E01\u0E31\u0E19\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21", svg: "meeting", correct: "Two colleagues are working together in a meeting.", distractors: ["A man is standing alone in an office.", "Two people are shaking hands outside.", "Workers are loading boxes onto a truck."] },
-    { scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E14\u0E34\u0E19\u0E1E\u0E23\u0E49\u0E2D\u0E21\u0E16\u0E37\u0E2D\u0E01\u0E23\u0E30\u0E40\u0E1B\u0E4B\u0E32\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", svg: "businesswoman", correct: "A woman is walking while carrying a briefcase.", distractors: ["A woman is sitting on a bench.", "A man is climbing a ladder.", "A woman is opening a door."] },
-    { scene: "\u0E04\u0E19\u0E07\u0E32\u0E19\u0E01\u0E33\u0E25\u0E31\u0E07\u0E22\u0E01\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16\u0E1A\u0E23\u0E23\u0E17\u0E38\u0E01", svg: "delivery-truck", correct: "Workers are loading boxes onto a truck.", distractors: ["A truck is parked in an empty lot.", "A man is unloading a car.", "Boxes are stacked in a warehouse."] },
-    { scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E01\u0E33\u0E25\u0E31\u0E07\u0E40\u0E14\u0E34\u0E19\u0E04\u0E38\u0E22\u0E42\u0E17\u0E23\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E2D\u0E22\u0E39\u0E48", svg: "business-call", correct: "A man is talking on the phone.", distractors: ["A customer is signing a document.", "A manager is giving a presentation.", "Two colleagues are having lunch."] },
-    { scene: "\u0E0A\u0E48\u0E32\u0E07\u0E40\u0E17\u0E04\u0E19\u0E34\u0E04\u0E01\u0E33\u0E25\u0E31\u0E07\u0E0B\u0E48\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E01\u0E23/\u0E2D\u0E38\u0E1B\u0E01\u0E23\u0E13\u0E4C", svg: "maintenance", correct: "A technician is repairing a machine.", distractors: ["An employee is cleaning the office.", "A man is installing new software alone at home.", "A woman is printing documents."] }
+    { photo: "newspaper", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2D\u0E48\u0E32\u0E19\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E1E\u0E34\u0E21\u0E1E\u0E4C", correct: "He's reading a newspaper.", distractors: ["He's typing on a keyboard.", "He's drinking from a mug.", "He's opening a filing cabinet."] },
+    { photo: "hallway", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E40\u0E14\u0E34\u0E19\u0E43\u0E19\u0E42\u0E16\u0E07\u0E17\u0E32\u0E07\u0E40\u0E14\u0E34\u0E19", correct: "She's walking down a hallway.", distractors: ["She's sitting on a chair.", "She's watering a plant.", "She's pinning a notice to a board."] },
+    { photo: "boxes", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E16\u0E37\u0E2D\u0E01\u0E25\u0E48\u0E2D\u0E07", correct: "The men are holding cardboard boxes.", distractors: ["The men are sweeping the ground.", "The men are stacking wooden pallets.", "One of the men is pushing a hand truck."] },
+    { photo: "repair", scene: "\u0E0A\u0E48\u0E32\u0E07\u0E0B\u0E48\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E01\u0E23", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
+    { photo: "bicycles", scene: "\u0E08\u0E31\u0E01\u0E23\u0E22\u0E32\u0E19\u0E08\u0E2D\u0E14\u0E40\u0E23\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
+    { photo: "meeting", scene: "\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E23\u0E48\u0E27\u0E21\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E14\u0E39\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] }
   ];
   function genPhotoMc(count) {
     const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
-    return picked.map((item, i) => ({ type: "photo-mc", scene: item.scene, svg: item.svg, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
+    return picked.map((item, i) => ({ type: "photo-mc", photo: item.photo, scene: item.scene, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
   }
   const TOEIC_QR_ITEMS = [
     { q: "Where is the nearest coffee shop?", correct: "It's just around the corner.", distractors: ["I'll have a coffee, please.", "She works in sales."] },
@@ -4613,7 +4613,7 @@
         className: `btn lg ${answered ? q.answer === false ? "bg-green-50 text-ok-ink" : userAnswer === false ? "bg-red-50 text-err-ink" : "text-gray-500" : ""}`
       },
       tx("\u274C \u0E1C\u0E34\u0E14")
-    ))), q.type === "listen-mc" && /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc }), q.type === "read-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "read-mc-reverse" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "photo-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center" }, "\u{1F4F7} Photo Description"), /* @__PURE__ */ React.createElement(ToeicPhotoIllustration, { id: q.svg })), /* @__PURE__ */ React.createElement(
+    ))), q.type === "listen-mc" && /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc }), q.type === "read-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-3xl font-bold text-gray-900 mb-2", "data-i18n-skip": true }, q.word), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(q.word, "en"), className: "btn ghost sm" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07"))), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "read-mc-reverse" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-2xl font-bold text-gray-900 mb-1", "data-i18n-skip": true }, q.thai)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E31\u0E07\u0E01\u0E24\u0E29\u0E17\u0E35\u0E48\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "grammar-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-6 text-center mb-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-semibold text-gray-900", "data-i18n-skip": true }, q.sentence)), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mb-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E15\u0E34\u0E21\u0E43\u0E19\u0E0A\u0E48\u0E2D\u0E07\u0E27\u0E48\u0E32\u0E07\u0E44\u0E14\u0E49\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07:")), /* @__PURE__ */ React.createElement(McChoices, { choices: q.choices, correct: q.correct, selected: userAnswer, onPick: pickMc })), q.type === "photo-mc" && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-xl border border-gray-200 p-4 mb-4" }, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center" }, "\u{1F4F7} Photo Description"), /* @__PURE__ */ React.createElement(ToeicPhoto, { id: q.photo })), /* @__PURE__ */ React.createElement(
       "button",
       {
         onClick: () => q.choices.forEach((c, i) => setTimeout(() => speakVoice(c, "en", q.voiceSlot), i * 2600)),
@@ -15171,15 +15171,14 @@
       if (abortRef.current) abortRef.current.abort();
       onClose();
     };
-    const start = (photos) => {
+    const start = () => {
       if (run) return;
       const ctl = new AbortController();
       abortRef.current = ctl;
       setNote(null);
-      setRun({ i: 0, n: photos ? PC.nextPhotos(pics).length : PC.nextBatch(pics, nn).length });
+      setRun({ i: 0, n: PC.nextBatch(pics, nn).length });
       LP_PICS.run({
         n: nn,
-        photos: !!photos,
         signal: ctl.signal,
         onProgress: (p) => {
           setRun({ i: p.i, n: p.n });
@@ -15233,7 +15232,7 @@
           onChange: (e) => setN(e.target.value),
           "aria-label": tx("\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E")
         }
-      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: () => start(false), disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14")), !run && c.photosTodo > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run-photos", className: "btn", onClick: () => start(true) }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E20\u0E32\u0E1E\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOEIC {n} \u0E20\u0E32\u0E1E", { n: c.photosTodo }))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), note && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
+      ), !run ? /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-run", className: "btn primary", onClick: start, disabled: !c.todo }, tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E2D\u0E35\u0E01 {n} \u0E20\u0E32\u0E1E", { n: nn })) : /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pics-stop", className: "btn", onClick: stop }, tx("\u0E2B\u0E22\u0E38\u0E14"))), run && /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold", role: "status", "data-k": "pics-progress" }, /* @__PURE__ */ React.createElement("span", { className: "spinner mr-2", "aria-hidden": "true" }), tx("\u0E2A\u0E23\u0E49\u0E32\u0E07\u0E41\u0E25\u0E49\u0E27 {i}/{n} \u0E20\u0E32\u0E1E", run)), note && /* @__PURE__ */ React.createElement("p", { className: "form-msg", role: "status", "data-k": "pics-note" }, txs(note)), /* @__PURE__ */ React.createElement("div", { className: "segmented", role: "group", "aria-label": tx("\u0E20\u0E32\u0E1E") }, tab("pending", "\u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08", c.pending), tab("ok", "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27", c.ok)), !items.length ? /* @__PURE__ */ React.createElement("div", { className: "empty", "data-k": "pics-empty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E20\u0E32\u0E1E\u0E43\u0E19\u0E01\u0E25\u0E38\u0E48\u0E21\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("ul", { className: "space-y-3", "data-k": "pics-list" }, items.map(({ concept, id }) => {
         const busy = !!acting[concept];
         return /* @__PURE__ */ React.createElement("li", { key: concept, className: "flex gap-3 items-start border border-gray-200 rounded-lg p-3", "data-k": "pic-row", "data-concept": concept }, /* @__PURE__ */ React.createElement(
           "img",

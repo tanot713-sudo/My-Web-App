@@ -764,7 +764,7 @@
             'ดูคำ': 'Show word',
             'ภาพ': 'Pictures',
             'ภาพที่ {n}': 'Picture {n}',
-            'สร้างภาพข้อสอบ TOEIC {n} ภาพ': 'Make {n} TOEIC picture(s)',
+            'ภาพโจทย์': 'Question photo',
             'ผ่านแล้ว {ok} · รอตรวจ {p} · ยังไม่สร้าง {t}': 'Approved {ok} · to review {p} · not made {t}',
             'โควตา AI วันนี้เหลือ {r}': 'AI quota left today: {r}',
             'จำนวนภาพ': 'Number of pictures',
@@ -3941,23 +3941,11 @@
             );
         }
 
-        // ── ภาพประกอบ TOEIC Part 1 (Photo Description) — ไม่มีคลังรูปถ่ายจริงให้ใช้ในสภาพแวดล้อมนี้
-        //    และดึงรูปจากอินเทอร์เน็ตทั่วไป (Pexels/Unsplash/Pixabay/Wikimedia ฯลฯ) ไม่ได้เลย เพราะ
-        //    เครือข่ายของสภาพแวดล้อมที่ใช้พัฒนาบล็อกโดเมนโฮสต์รูปภาพ/CDN ทั่วไปไว้ — ใช้ภาพประกอบจาก
-        //    unDraw (ใบอนุญาตให้ใช้งานได้อิสระ ไม่ต้องให้เครดิต) แทน ดึงมาผ่าน npm package "undraw-svg"
-        //    (โดเมน registry.npmjs.org ใช้งานได้ปกติ) เก็บไฟล์ไว้ในเครื่อง images/toeic/ ดูรายละเอียด
-        //    แหล่งที่มาที่ images/toeic/README.md — ผู้เรียนต้องตีความภาพเองเหมือนข้อสอบจริง ไม่มี
-        //    label ภาษาไทยบอกใบ้เนื้อหาบนภาพ
-        function ToeicPhotoIllustration({ id }) {
-            // L9b: ภาพที่เจ้าของตรวจผ่านแล้ว (FLUX, preset scene) แทน unDraw — ไม่มี/ไม่ใช่ pages.dev = unDraw เดิม
-            const picMap = usePics();
-            const gen = LP_PICS && LP_PICS.enabled() ? LangCalc.pics.photoPic(picMap, id) : '';
-            return gen ? (
-                <img data-k="toeic-pic" src={gen} alt="" className="w-full h-40 sm:h-52 object-contain" draggable="false" />
-            ) : (
-                <img data-k="toeic-pic-fallback" src={`./images/toeic/${id}.svg`} alt=""
-                    className="w-full h-40 sm:h-52 object-contain" draggable="false" />
-            );
+        // ── ภาพ TOEIC Part 1 (Photo Description) — images/toeic/<photo>.webp (ที่มาใน images/toeic/README.md)
+        //    ไม่มีคำบรรยายใบ้เนื้อหาบนภาพ เหมือนข้อสอบจริง
+        function ToeicPhoto({ id }) {
+            return <img data-k="toeic-pic" src={`./images/toeic/${id}.webp`} alt={tx('ภาพโจทย์')} width="1200" height="800"
+                className="block w-full h-auto max-w-xl mx-auto rounded-lg" draggable="false" />;
         }
 
         // ── ข้อสอบ HSK (จำลอง) — โครงสร้าง/จำนวนข้อยึดตามข้อสอบ HSK 2.0 ทางการ (ดูหมายเหตุที่
@@ -4417,17 +4405,18 @@
 
 // __EN_EXAM_FULL_CONTENT_V2__
 
+        // ตัวเลือกหลอกใช้ของที่เห็นอยู่ในภาพจริง แต่ไม่มีใครทำสิ่งนั้น — เพิ่มข้อ = เปิดภาพดูก่อนเขียน
         const TOEIC_PHOTO_ITEMS = [
-            { scene: "ผู้ชายกำลังนั่งอ่านหนังสือพิมพ์อยู่ที่โต๊ะทำงาน", svg: "newspaper", correct: "A man is reading a newspaper at his desk.", distractors: ["A man is writing a letter.", "A woman is reading a book.", "A man is talking on the phone."] },
-            { scene: "พนักงานสองคนกำลังทำงานร่วมกันในห้องประชุม", svg: "meeting", correct: "Two colleagues are working together in a meeting.", distractors: ["A man is standing alone in an office.", "Two people are shaking hands outside.", "Workers are loading boxes onto a truck."] },
-            { scene: "ผู้หญิงกำลังเดินพร้อมถือกระเป๋าเอกสาร", svg: "businesswoman", correct: "A woman is walking while carrying a briefcase.", distractors: ["A woman is sitting on a bench.", "A man is climbing a ladder.", "A woman is opening a door."] },
-            { scene: "คนงานกำลังยกกล่องขึ้นรถบรรทุก", svg: "delivery-truck", correct: "Workers are loading boxes onto a truck.", distractors: ["A truck is parked in an empty lot.", "A man is unloading a car.", "Boxes are stacked in a warehouse."] },
-            { scene: "ผู้ชายกำลังเดินคุยโทรศัพท์อยู่", svg: "business-call", correct: "A man is talking on the phone.", distractors: ["A customer is signing a document.", "A manager is giving a presentation.", "Two colleagues are having lunch."] },
-            { scene: "ช่างเทคนิคกำลังซ่อมเครื่องจักร/อุปกรณ์", svg: "maintenance", correct: "A technician is repairing a machine.", distractors: ["An employee is cleaning the office.", "A man is installing new software alone at home.", "A woman is printing documents."] },
+            { photo: "newspaper", scene: "ผู้ชายอ่านหนังสือพิมพ์", correct: "He's reading a newspaper.", distractors: ["He's typing on a keyboard.", "He's drinking from a mug.", "He's opening a filing cabinet."] },
+            { photo: "hallway", scene: "ผู้หญิงเดินในโถงทางเดิน", correct: "She's walking down a hallway.", distractors: ["She's sitting on a chair.", "She's watering a plant.", "She's pinning a notice to a board."] },
+            { photo: "boxes", scene: "ผู้ชายสองคนถือกล่อง", correct: "The men are holding cardboard boxes.", distractors: ["The men are sweeping the ground.", "The men are stacking wooden pallets.", "One of the men is pushing a hand truck."] },
+            { photo: "repair", scene: "ช่างซ่อมเครื่องจักร", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
+            { photo: "bicycles", scene: "จักรยานจอดเรียงกัน", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
+            { photo: "meeting", scene: "เพื่อนร่วมงานสองคนดูเอกสาร", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] },
         ];
         function genPhotoMc(count) {
             const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
-            return picked.map((item, i) => ({ type: 'photo-mc', scene: item.scene, svg: item.svg, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
+            return picked.map((item, i) => ({ type: 'photo-mc', photo: item.photo, scene: item.scene, choices: shuffleArr([item.correct, ...item.distractors]), correct: item.correct, voiceSlot: i }));
         }
 
         const TOEIC_QR_ITEMS = [
@@ -5146,15 +5135,13 @@
                             </>
                         )}
 
-                        {/* Part 1 — ไม่มีคลังรูปถ่ายจริงให้ใช้ในสภาพแวดล้อมนี้ (ดึงรูปจากอินเทอร์เน็ตไม่ได้)
-                            ใช้ภาพประกอบจาก unDraw แทนรูปถ่าย (ToeicPhotoIllustration) ให้ผู้เรียนตีความภาพเอง
-                            เหมือนโจทย์จริง — ไม่โชว์คำบรรยายไทยบอกใบ้ ข้อสอบจริง Part 1 เป็นแบบฟัง (narrator
-                            อ่านตัวเลือก A-D ให้ฟัง ไม่ได้อ่านเอง) จึงมีปุ่มให้ฟังตัวเลือกทั้งหมดตามลำดับด้วย */}
+                        {/* Part 1 — ข้อสอบจริงเป็นแบบฟัง (narrator อ่านตัวเลือก A-D) จึงมีปุ่มให้ฟังตัวเลือกตามลำดับ
+                            ไม่โชว์คำบรรยายไทยบอกใบ้ */}
                         {q.type === 'photo-mc' && (
                             <>
                                 <div className="bg-white rounded-xl border border-gray-200 p-4 mb-4">
                                     <p className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-2 text-center">📷 Photo Description</p>
-                                    <ToeicPhotoIllustration id={q.svg} />
+                                    <ToeicPhoto id={q.photo} />
                                 </div>
                                 <button onClick={() => q.choices.forEach((c, i) => setTimeout(() => speakVoice(c, 'en', q.voiceSlot), i * 2600))}
                                     className="btn sm mb-3">
@@ -18579,14 +18566,14 @@
             }, [open]);
             useEffect(() => () => { if (abortRef.current) abortRef.current.abort(); }, []);
             const close = () => { if (abortRef.current) abortRef.current.abort(); onClose(); };
-            const start = (photos) => {
+            const start = () => {
                 if (run) return;
                 const ctl = new AbortController();
                 abortRef.current = ctl;
                 setNote(null);
-                setRun({ i: 0, n: photos ? PC.nextPhotos(pics).length : PC.nextBatch(pics, nn).length });
+                setRun({ i: 0, n: PC.nextBatch(pics, nn).length });
                 LP_PICS.run({
-                    n: nn, photos: !!photos, signal: ctl.signal,
+                    n: nn, signal: ctl.signal,
                     onProgress: (p) => { setRun({ i: p.i, n: p.n }); if (typeof p.remaining === 'number') setQuota(Math.max(0, p.remaining)); },
                 }).then(r => {
                     abortRef.current = null;
@@ -18623,9 +18610,8 @@
                                 <input type="number" inputMode="numeric" min="1" max={PC.MAX_BATCH} value={n} data-k="pics-n" className="input w-24" disabled={!!run}
                                     onChange={e => setN(e.target.value)} aria-label={tx('จำนวนภาพ')} />
                                 {!run
-                                    ? <button type="button" data-k="pics-run" className="btn primary" onClick={() => start(false)} disabled={!c.todo}>{tx('สร้างอีก {n} ภาพ', { n: nn })}</button>
+                                    ? <button type="button" data-k="pics-run" className="btn primary" onClick={start} disabled={!c.todo}>{tx('สร้างอีก {n} ภาพ', { n: nn })}</button>
                                     : <button type="button" data-k="pics-stop" className="btn" onClick={stop}>{tx('หยุด')}</button>}
-                                {!run && c.photosTodo > 0 && <button type="button" data-k="pics-run-photos" className="btn" onClick={() => start(true)}>{tx('สร้างภาพข้อสอบ TOEIC {n} ภาพ', { n: c.photosTodo })}</button>}
                             </div>
                             {run && <p className="text-sm font-semibold" role="status" data-k="pics-progress"><span className="spinner mr-2" aria-hidden="true"></span>{tx('สร้างแล้ว {i}/{n} ภาพ', run)}</p>}
                             {note && <p className="form-msg" role="status" data-k="pics-note">{txs(note)}</p>}
