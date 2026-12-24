@@ -52,7 +52,6 @@ test('แถบข้าง: ชื่อโปรแกรมตรงกับ
   await expect(tg('ขยาย งาน').first()).toHaveAttribute('aria-expanded', 'false');
   await tg('ขยาย การลงทุน').click();
   await expect(tg('ขยาย ชีวิตประจำวัน')).toHaveAttribute('aria-expanded', 'true');
-  await page.waitForTimeout(300);
   await expect(m.getByRole('link', { name: 'พันธบัตรรัฐบาล' })).toBeInViewport();
   expect(errors).toEqual([]);
 });
