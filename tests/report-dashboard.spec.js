@@ -147,3 +147,83 @@ test('เมนูส่งออก: ดาวน์โหลด CSV จาก�
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportCsvBtn"]')]);
   expect(dl.suggestedFilename()).toMatch(/^one.*\.csv$/);
 });
+
+/* ───── แดชบอร์ด ───── */
+const M = require('../report-dashboard.model.js');
+const { rdSheet } = require('./eng-fixtures.js');
+const xl = (name, rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows, { cellDates: true }), 'S'); return { name, mimeType: 'application/octet-stream', buffer: Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx', cellDates: true })) }; };
+const openSheet = async (page, name, rows) => {
+  await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
+  await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length);
+  if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn');
+  await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible();
+};
+const at = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h || 9));
+const MNT = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'ประเภทอุปกรณ์', 'ความเร่งด่วน', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'Downtime', 'ค่าอะไหล่', 'สถานะ', 'ผู้รับผิดชอบ', 'จังหวัด', 'สถานที่', 'อาคาร', 'ชั้น', 'ห้อง'],
+  ['W1', 'PM', 'LIFT-01', 'ลิฟต์', 'ปกติ', at(9, 1), at(9, 5), at(9, 2, 8), at(9, 2, 10), 0, 100, 'เสร็จ', 'ช่าง ก', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '1', '101'],
+  ['W2', 'CM', 'PUMP-01', 'ปั๊มน้ำ', 'ด่วน', at(10, 1), at(10, 3), at(10, 1, 8), at(10, 1, 12), 6, 900, 'เสร็จ', 'ช่าง ข', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '2', '201'],
+  ['W3', 'CM', 'PUMP-01', 'ปั๊มน้ำ', 'ด่วน', at(10, 9), at(10, 11), at(10, 9), null, 3, 0, 'รออะไหล่', 'ช่าง ข', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '2', '201'],
+  ['W4', 'CM', 'AC-01', 'แอร์', 'ปกติ', at(11, 1), at(11, 3), at(11, 2), null, 0, 0, 'กำลังทำ', 'ช่าง ก', 'เชียงใหม่', 'ศูนย์ 2', 'อาคาร B', '1', '11']];
+
+test('โมเดล: เดาแบบรายงานจากหัวตาราง · สถานะเปิด/ปิด · SLA · ช่วงเดือน', () => {
+  const cols = (a) => a.map((l, i) => ({ key: 'c' + i, label: l }));
+  expect(M.detect(cols(MNT[0]))).toBe('maintenance');
+  for (const k of ['maintenance', 'risk', 'finance', 'safety', 'hr', 'itops', 'kpidashboard']) expect(M.detect(cols(rdSheet(k)[0])), k).toBe(k);
+  expect(M.detect(cols(['Name', 'Qty']))).toBeNull();
+  expect(['เปิด', 'ยังไม่เสร็จ', 'Open'].map((s) => M.openOf(s, null, false))).toEqual([true, true, true]);
+  expect(['ปิด', 'เสร็จ', 'Closed'].map((s) => M.openOf(s, null, false))).toEqual([false, false, false]);
+  expect(M.openOf('ยกเลิก', null, false)).toBe('x');
+  expect(M.openOf('', null, false)).toBeNull(); // ไฟล์ไม่บอก = ไม่รู้ ไม่เดา
+  expect(M.slaOf({ open: true, rep: new Date() }, {}, new Date())).toEqual([]); // ไม่ตั้งเกณฑ์ = ไม่มีผล
+  expect(M.range({ dated: true, first: new Date(2026, 0, 5), last: new Date(2026, 11, 9) }, 6, 0)[0]).toEqual(new Date(2026, 6, 1));
+});
+
+test('ซ่อมบำรุง: หมวดไม่เกิน 5 · ตัวเลขตรงแถว · แตะแถวเห็นรายละเอียด · เจาะพื้นที่ถึงห้อง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  const kpi = page.locator('#rdView .rv-kpi');
+  await expect(kpi.filter({ hasText: 'งานค้าง' })).toContainText('2');
+  await expect(kpi.filter({ hasText: 'เวลาเครื่องหยุด' })).toContainText('9');
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBeLessThanOrEqual(5);
+  await page.locator('#rdView [data-row]').first().click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#rdSecs [data-sec="pl"]');
+  // ระดับที่มีทางเดียวหน้าเว็บข้ามให้เอง (ภาค → จังหวัด → จุด → อาคาร) → กดแถวแรกจนเห็นรายชื่อชั้น
+  const li = (q) => page.locator('#rvPlace .rv-li' + q);
+  for (let i = 0; i < 4 && !(await li('[data-go="floor"]').count()); i++) await li('[data-go]').first().click();
+  await li('[data-go="floor"][data-val="2"]').click();
+  await expect(page.locator('#rvPlace .rv-is')).toBeVisible();
+  await expect(page.locator('#rvPlace .rv-li[data-u]')).toHaveCount(1);
+  await expect(page.locator('#rvPlace .rv-li[data-u]')).toContainText('PUMP-01');
+});
+
+test('ไม่มีข้อมูล = ไม่ขึ้นหมวด: ไฟล์ซ่อมที่ไม่มีพื้นที่/ผู้รับผิดชอบ/อะไหล่', async ({ page }) => {
+  await openSheet(page, 'สั้น', MNT.map((r) => r.slice(0, 9).concat(r[11])));
+  await expect(page.locator('#rdSecs [data-sec="ov"]')).toBeVisible();
+  await expect(page.locator('#rdSecs [data-sec="pl"]')).toHaveCount(0);
+  await expect(page.locator('#rdView')).not.toContainText('ค่าใช้จ่าย');
+});
+
+test('ทุกแบบรายงานเปิดได้ และไม่ล้นจอ 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
+    await openSheet(page, k, rdSheet(k));
+    await page.evaluate((v) => { const A = window.TanotDashboard; A.getState().domainOverride = v; A.renderDashboard(); }, k);
+    await expect(page.locator('#rdView .rv-kpi').first(), k).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
+    await page.click('#backHomeBtn');
+  }
+});
+
+test('ส่งออกหน้าเดียวจบ (HTML) ไม่มีปุ่มค้าง และนำเข้าแดชบอร์ดไปแท็บกำหนดเอง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#exportMenuBtn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportHtmlBtn"]')]);
+  const html = fs.readFileSync(await dl.path(), 'utf8');
+  expect(html).toContain('งานค้าง');
+  expect(html).not.toMatch(/<script/i);
+  await page.click('#viewTabs [data-view="custom"]');
+  await page.evaluate(() => document.getElementById('loadTemplateBtn').click());
+  await page.click('#biDoImport');
+  expect(await page.evaluate(() => window.TanotDashboard.getState().customWidgets.length)).toBeGreaterThan(4);
+});

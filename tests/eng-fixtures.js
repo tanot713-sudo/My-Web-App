@@ -359,7 +359,7 @@ function rdSheet(key) {
   const rows = [];
   const N = 14;
   const hdr = {
-    maintenance: ['Work Order', 'Equipment No', 'Equipment Type', 'Downtime', 'Plan Finish', 'Actual Start', 'Actual End', 'Material Cost', 'Labor Cost', 'Status', 'Failure Mode', 'Work Order Type', 'Line'],
+    maintenance: ['Work Order', 'Equipment No', 'Equipment Type', 'Downtime', 'Plan Finish', 'Actual Start', 'Actual End', 'Material Cost', 'Labor Cost', 'Status', 'Failure Mode', 'Work Order Type', 'Line', 'Reported Date', 'Priority', 'Assignee', 'Province', 'Location', 'Building', 'Floor', 'Room'],
     project: ['Project', 'Task', 'Customer', 'Owner', 'Start Date', 'End Date', 'Actual', 'Plan', 'SPI', 'Status', 'Cost', 'Duration'],
     legal: ['Matter ID', 'Client', 'Practice Area', 'Attorney', 'Billable Hours', 'Amount Billed', 'Amount Collected', 'Status', 'Open Date', 'Close Date', 'Court Date', 'Role'],
     risk: ['Risk Name', 'Risk Category', 'Severity', 'Likelihood', 'Risk Level', 'Mitigation', 'Residual', 'Reference', 'Status', 'Risk Owner', 'Identified Date', 'Closed Date'],
@@ -374,7 +374,8 @@ function rdSheet(key) {
   for (let i = 0; i < N; i++) {
     const st = pick(['Open', 'In Progress', 'Closed', 'Overdue'], i);
     const r = {
-      maintenance: () => ['WO-' + (100 + i), 'EQ-' + (i % 5), pick(['Escalator', 'Lift', 'PSD', 'Pump'], i), (i % 4) * 2.5, RD_D(30 - i), RD_D(32 - i), RD_D(31 - i), 1200 + i * 150, 800 + i * 90, pick(['Closed', 'Open', 'In Progress'], i), pick(['Wear', 'Electrical', 'Jam'], i), pick(['PM', 'CM'], i), pick(['Line A', 'Line B'], i)],
+      maintenance: () => ['WO-' + (100 + i), 'EQ-' + (i % 5), pick(['Escalator', 'Lift', 'PSD', 'Pump'], i), (i % 4) * 2.5, RD_D(30 - i), RD_D(32 - i), RD_D(31 - i), 1200 + i * 150, 800 + i * 90, pick(['Closed', 'Open', 'In Progress'], i), pick(['Wear', 'Electrical', 'Jam'], i), pick(['PM', 'CM'], i), pick(['Line A', 'Line B'], i),
+        RD_D(33 - i), pick(['High', 'Normal'], i), pick(['Somchai', 'Somsri'], i), ['Bangkok', 'Bangkok', 'Chiang Mai', 'Phuket', 'Bangkok'][i % 5], ['Center 1', 'Center 1', 'Center 2', 'Center 3', 'Center 1'][i % 5], pick(['Building A', 'Building A', 'Building B', 'Building C', 'Building A'], i % 5), String(i % 5 + 1), 'Room ' + (i % 5 + 1) + '01'],
       project: () => ['Project ' + (i % 3), 'Task ' + i, pick(['ACME', 'Globex'], i), pick(['Somchai', 'Somsri'], i), RD_D(60 - i * 2), RD_D(20 - i), 40 + i * 4, 50 + i * 3, 0.7 + (i % 5) * 0.12, pick(['On track', 'Delayed', 'Done'], i), 10000 + i * 900, 10 + i],
       legal: () => ['M-' + i, pick(['ACME', 'Globex', 'Initech'], i), pick(['Corporate', 'Litigation'], i), pick(['Anan', 'Boon'], i), 4 + i, 20000 + i * 1500, 15000 + i * 1000, pick(['Open', 'Closed', 'Pending'], i), RD_D(90 - i * 3), i % 3 ? null : RD_D(5), RD_D(-i), pick(['Lead', 'Associate'], i)],
       risk: () => ['Risk ' + i, pick(['Operational', 'Financial', 'Safety'], i), (i % 5) + 1, ((i * 2) % 5) + 1, ((i % 5) + 1) * (((i * 2) % 5) + 1), 'Mitigation ' + i, (i % 4) + 1, 'REF-' + i, pick(['Open', 'Mitigated', 'Closed'], i), pick(['Nok', 'Mali'], i), RD_D(80 - i * 3), i % 3 ? null : RD_D(4)],
@@ -411,6 +412,7 @@ function rdXlsx(XLSX, key) {
 function reportDashboard(h) {
   const { dom, settle, closeAll } = h;
   let XLSX = null; try { XLSX = require('xlsx'); } catch (e) {}
+  const setTpl = async (p, v) => { await p.evaluate((k) => { const A = window.TanotDashboard; A.getState().domainOverride = k; A.renderDashboard(); }, v); await settle(p, 700); };
   const upload = (key) => async (p) => {
     await closeAll(p);
     await p.setInputFiles('#fileInput', { name: key + '.xlsx', mimeType: 'application/octet-stream', buffer: rdXlsx(XLSX, key) });
@@ -419,33 +421,28 @@ function reportDashboard(h) {
     await p.waitForFunction(() => { const v = document.getElementById('dashboardView'); return v && v.offsetParent; }, null, { timeout: 12000 }).catch(() => {});
     await settle(p, 900);
     // ตรวจจับแม่แบบอัตโนมัติไม่เลือกโมดูลโดเมนให้ทุกชุดข้อมูล — ล็อกแม่แบบเป็นของโมดูลที่กำลังทดสอบ (ผู้ใช้ทำได้เองจากตัวเลือก "แม่แบบ")
-    await p.evaluate((k) => { const el = document.getElementById('domainOverrideSel'); if (el) { el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); } }, key === 'legal-lit' ? 'legal' : key);
-    await settle(p, 1000);
+    await setTpl(p, key === 'legal-lit' ? 'legal' : key);
   };
   const states = [];
-  const section = (n) => async (p) => { await dom(p, `[data-section-page="${n}"]`); await settle(p, 500); };
+  const must0 = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
   const view = (n) => async (p) => { await closeAll(p); await dom(p, `#viewTabs [data-view="${n}"]`); await settle(p, 700); };
   const menu = (trig) => async (p) => {
     await closeAll(p); await view('dashboard')(p);
     await dom(p, '#utilityHamburgerBtn'); await settle(p, 300);
-    await dom(p, `.utility-menu-item[data-trigger="${trig}"]`); await settle(p, 600);
+    await dom(p, `#utilityMenuPanel [data-trigger="${trig}"]`); await settle(p, 600);
   };
   ['maintenance', 'project', 'legal', 'legal-lit', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational'].forEach((k) => {
     states.push(['dash-' + k, upload(k)]);
-    ['projects', 'analytics', 'details'].forEach((n) => states.push(['dash-' + k + '-' + n, section(n)]));
-    if (k === 'legal-lit') {
-      states.push(['legal-lit-detail', async (p) => { await closeAll(p); await dom(p, '[data-section-page="projects"]'); await settle(p, 600); await dom(p, '.lg-detail-btn'); await settle(p, 700); }]);
-      states.push(['legal-lit-detail-close', async (p) => { await dom(p, '.lg-modal-close'); await settle(p, 400); }]);
+    states.push(['dash-' + k + '-row', async (p) => { const n = await p.evaluate(() => { const b = document.querySelector('#rdView [data-row]'); if (b) b.click(); return !!b; }); await settle(p, n ? 400 : 0); }]);
+    if (k === 'maintenance') {
+      ['pm', 'cm', 'sla', 'hr', 'pl'].forEach((n) => states.push(['mnt-' + n, async (p) => { await closeAll(p); await must0(p, `[data-sec="${n}"]`); await settle(p, n === 'pl' ? 900 : 400); }]));
+      ['1', '2', '3', '4', '5'].forEach((n) => states.push(['mnt-place-' + n, async (p) => { await dom(p, '#rvPlace .rv-li[data-go]'); await settle(p, 900); }]));
     }
     if (k === 'finance') {
-      states.push(['mode-analysis', async (p) => { await dom(p, '[data-dbmode="analysis"]'); await settle(p, 600); }]);
-      states.push(['mode-table', async (p) => { await dom(p, '[data-dbmode="table"]'); await settle(p, 600); }]);
-      states.push(['mode-exec', async (p) => { await dom(p, '[data-dbmode="executive"]'); await settle(p, 600); }]);
       states.push(['utility-menu', async (p) => { await dom(p, '#utilityHamburgerBtn'); await settle(p, 500); }]);
-      ['bookmarkBtn', 'bookmarksBtn', 'versionBtn', 'auditBtn', 'dashboardStyleBtn', 'dashboardBgBtn', 'autoSummaryBtn'].forEach((t) => states.push(['menu-' + t, menu(t)]));
-      states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#final25DbFilterBtn'); await settle(p, 500); }]);
-      states.push(['dlg-design', async (p) => { await closeAll(p); await dom(p, '#dashboardDesignBtn'); await settle(p, 500); }]);
-      states.push(['palette', async (p) => { await closeAll(p); await dom(p, '#commandPaletteBtn'); await settle(p, 500); }]);
+      ['bookmarkBtn', 'bookmarksBtn', 'dashboardBgBtn', 'autoSummaryBtn'].forEach((t) => states.push(['menu-' + t, menu(t)]));
+      states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#rdFilterBtn'); await settle(p, 500); }]);
+      states.push(['palette', async (p) => { await closeAll(p); await view('custom')(p); await dom(p, '#customCommandPaletteBtn'); await settle(p, 500); }]);
       states.push(['view-table', view('table')]);
       ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await dom(p, '#' + b); await settle(p, 600); }]));
       states.push(['view-custom', view('custom')]);
@@ -476,7 +473,6 @@ function reportDashboard(h) {
     await p.addScriptTag({ path: require('path').join(__dirname, 'theme-audit-page.js') }); // รีโหลด = ตัวตรวจในหน้าหาย ใส่ใหม่
     if (!(await p.evaluate(() => { const c = document.querySelector('#reportsList .open-report'); return !!(c && c.offsetParent); }))) throw new Error('ไม่เห็นรายงานที่บันทึกไว้');
   }]);
-  const setTpl = async (p, v) => { await p.evaluate((k) => { const el = document.getElementById('domainOverrideSel'); if (el) { el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); } }, v); await settle(p, 900); };
   states.push(['resume', async (p) => { await must2(p, '#reportsList .open-report'); await settle(p, 1500); await setTpl(p, 'organizational'); }]);
   const multi = () => {
     const wb = XLSX.utils.book_new();
@@ -490,7 +486,7 @@ function reportDashboard(h) {
   states.push(['sheet-single', async (p) => { await must2(p, '#sheetModeSingle'); await settle(p, 400); await must2(p, '#sheetChips .chip'); await settle(p, 900); await setTpl(p, 'none'); }]);
   return {
     page: 'report-dashboard.html',
-    overlay: '#filterPopover,#utilityMenuPanel,.lg-modal-ov',
+    overlay: '#filterPopover,#utilityMenuPanel',
     seed: {},
     init: 'window.TANOT_AI = { enabled: false };',
     user: null,
@@ -498,9 +494,12 @@ function reportDashboard(h) {
   };
 }
 
-const ALLOW = [];
+const ALLOW = [
+  { page: /report-dashboard/, metric: 'mobileCrowd', sel: /rv-kpi|thead > tr > th|rv-mx|rv-zp/, why: 'แถบตัวเลขเดียวแบ่งด้วยเส้น / หัวเดือนในปฏิทิน / ช่องของตารางความเสี่ยง / หมุดบนแผนที่ (มีรายการข้างๆ ให้กดแทน) ติดกันโดยออกแบบ' },
+  { page: /report-dashboard/, metric: 'mobileAlign', sel: /rv-zp/, why: 'หมุดวางตามพิกัดบนแผนที่' }
+];
 
 function targets(h) {
   return [tax(h), electrical(h), maintenance(h), runPage(h), cad(h), reportDashboard(h)];
 }
-module.exports = { targets, ALLOW, NOW };
+module.exports = { rdSheet, rdLitigation, targets, ALLOW, NOW };

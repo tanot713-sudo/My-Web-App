@@ -16,7 +16,6 @@
   var $ = function (id) { return document.getElementById(id); };
   function showUiNotice(message, type) { window.TanotReportUtils.toast(String(message || ''), type); }
 
-
   var PAGE_SIZE = 50;
   var HISTORY_MAX = 20;
   var HEADER_PREVIEW_ROWS = 8;
@@ -41,20 +40,19 @@
       wtKpiLabel: 'กล่องตัวเลข', wtChartLabel: 'กล่องกราฟ', wtTextLabel: 'กล่องข้อความ', wtTableLabel: 'กล่องตาราง', wtSnapshotLabel: 'กล่องสแนปช็อต',
       wtEditTitle: 'แก้ไขกล่องนี้', wtRemoveTitle: 'ลบกล่องนี้',
       cwColumnLbl: 'คอลัมน์', cwAggLbl: 'วิธีคำนวณ', cwLabelLbl: 'ป้ายชื่อ (ไม่บังคับ)',
-      cwAggSum: 'ผลรวม', cwAggAvg: 'ค่าเฉลี่ย', cwAggCount: 'จำนวนแถวทั้งหมด', cwAggMin: 'ค่าต่ำสุด', cwAggMax: 'ค่าสูงสุด',
       cwChartTypeLbl: 'ชนิดกราฟ', cwGroupByLbl: 'จัดกลุ่มตาม', cwValueLbl: 'ค่า',
       cwTextPh: 'พิมพ์ข้อความที่นี่…', totalRowsKpiLabel: 'จำนวนแถวทั้งหมด',
       cwTableModeLbl: 'รูปแบบตาราง', cwTableModePlain: 'ตารางข้อมูล', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'คอลัมน์ที่แสดง', cwTableSearchPh: 'ค้นหาในตาราง…', cwTableNoColsHint: 'เลือกอย่างน้อย 1 คอลัมน์',
       cwTableSortHint: 'คลิกหัวคอลัมน์เพื่อเรียงลำดับ',
-      cardColorBtnTitle: 'ปรับสีการ์ดนี้', chartColorBtnTitle: 'ปรับสีกราฟ', dashboardRenameTitle: 'คลิกเพื่อเปลี่ยนชื่อ Dashboard', cellColorLbl: 'สี', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
+      cellColorLbl: 'สี', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
       cardAccentColorLbl: 'สีหลัก (กราฟ/ตัวเลข)', cardGradientLbl: 'ไล่เฉดสี', cardColorResetBtn: 'ล้างสี',
       moreColorsLbl: 'สีอื่นๆ', autoFillOptionsHint: 'ตัวเลือกเติมอัตโนมัติ', autoFillOptionsTitle: 'เลือกรูปแบบการเติม',
       autoFillSeriesOpt: 'ไล่ต่อเป็นลำดับ', autoFillCopyOpt: 'ทำซ้ำค่าเดิม',
       customBgBtn: 'พื้นหลัง', dashboardBgBtn: 'พื้นหลังแดชบอร์ด', loadTemplateBtn: 'โหลดจากแดชบอร์ด',
       bgModeColor: 'สี', bgModePattern: 'ลวดลาย', bgModeImage: 'รูปภาพ',
       bgPatternLbl: 'เลือกลวดลาย', bgPatternColorLbl: 'สีลวดลาย', bgImageLbl: 'อัปโหลดรูปภาพ',
-      bgImageFitLbl: 'การแสดงผล', bgFit_cover: 'เต็มพื้นที่ (ครอบตัด)', bgFit_contain: 'พอดีรูป', bgFit_repeat: 'เรียงต่อกัน',
+      bgImageFitLbl: 'การแสดงผล', 
       bgOpacityLbl: 'ความชัด/โปร่งใส', bgImageReadFailHint: 'อ่านไฟล์รูปภาพไม่สำเร็จ ลองไฟล์อื่นดูครับ',
       loadTemplateNoneHint: 'ยังไม่มีการ์ดในแท็บ "แดชบอร์ด" ให้โหลด — อัปโหลดข้อมูลก่อน',
       loadTemplateSnapshotNote: '(สแนปช็อต ณ ตอนโหลด ไม่อัปเดตตามข้อมูลสด)',
@@ -65,11 +63,10 @@
       statusReadFail: 'อ่านไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง',
       statusOpenFail: 'ไฟล์นี้เปิดไม่ได้ — ตรวจว่าเป็น .xlsx/.xls/.csv ที่ไม่เสียหาย',
       statusSheetEmpty: 'ชีตนี้ไม่มีข้อมูล — ลองเลือกชีตอื่น',
-      resumeInfo: 'ยังไม่ได้บันทึก · {time}', discardConfirm: 'ลบงานที่ยังไม่ได้บันทึก "{name}"?', resumeFallbackName: 'ไฟล์ที่แล้ว',
-      reportsTitle: 'รายงานของฉัน', exportMenuBtn: 'ส่งออก', toolsTitle: 'เครื่องมือ', fullscreenBtn: 'เต็มจอ',
-      toolPresent: 'นำเสนอ', toolShare: 'ลิงก์อ่านอย่างเดียว', toolSaveView: 'บันทึกมุมมอง', toolViews: 'มุมมองที่บันทึก',
-      toolRefresh: 'รีเฟรชอัตโนมัติ', toolVersions: 'ประวัติรุ่น', toolAudit: 'บันทึกการใช้งาน', toolStyle: 'รูปแบบ',
-      navOverview: 'ภาพรวม', navProjects: 'งาน', navAnalytics: 'วิเคราะห์', navDetails: 'รายละเอียด',
+      resumeInfo: 'ยังไม่ได้บันทึก · {time}', discardConfirm: 'ลบงานที่ยังไม่ได้บันทึก "{name}"?', 
+      reportsTitle: 'รายงานของฉัน', exportMenuBtn: 'ส่งออก', toolsTitle: 'เครื่องมือ', 
+      toolPresent: 'นำเสนอ', toolFull: 'เต็มจอ',
+      cwAggLbl: 'วิธีคำนวณ', cwAggSum: 'ผลรวม', cwAggAvg: 'ค่าเฉลี่ย', cwAggCount: 'จำนวนแถวทั้งหมด', cwAggMin: 'ค่าต่ำสุด', cwAggMax: 'ค่าสูงสุด', bgFit_cover: 'เต็มพื้นที่ (ครอบตัด)', bgFit_contain: 'พอดีรูป', bgFit_repeat: 'เรียงต่อกัน', domainNameMaintenance: 'ซ่อมบำรุง', domainNameProject: 'โครงการ', domainNameLegal: 'กฎหมาย', domainNameRisk: 'ความเสี่ยง', domainNameFinance: 'รายรับ-รายจ่าย', domainNameReading: 'การอ่านหนังสือ', typeBar: 'แท่งแนวตั้ง', typeBarH: 'แท่งแนวนอน', typeLine: 'เส้น', typePie: 'วงกลม', typeDoughnut: 'โดนัท', toolSaveView: 'บันทึกมุมมอง', toolViews: 'มุมมองที่บันทึก',
       reportRowMeta: '{kind} · {time}', confirmTitle: 'ยืนยัน', renameBtn: 'เปลี่ยนชื่อ', deleteBtn: 'ลบ',
       deleteReportConfirm: 'ลบรายงาน "{name}" ถาวร (กู้คืนไม่ได้)?', renameReportPrompt: 'เปลี่ยนชื่อรายงาน:',
       saveAsReportPrompt: 'ตั้งชื่อรายงานนี้:', reportDefaultBase: 'รายงาน',
@@ -90,10 +87,10 @@
       fcErrDupeName: 'มีคอลัมน์ชื่อนี้อยู่แล้ว ตั้งชื่ออื่น', fcErrorTitlePrefix: 'สูตรผิดพลาด:',
       fcDeleteBtn: 'ลบคอลัมน์นี้', fcDeleteConfirm: 'ลบคอลัมน์สูตรนี้ใช่ไหม?',
       delColUsedInFormulaConfirm: 'คอลัมน์นี้ถูกใช้ในสูตรของคอลัมน์ "{cols}" — ถ้าลบ สูตรเหล่านั้นจะคำนวณไม่ได้อีกต่อไป ต้องการลบต่อหรือไม่?',
-      cancelBtn: 'ยกเลิก', saveBtn: 'บันทึก', confirmBtn: 'ดำเนินการต่อ',
+      cancelBtn: 'ยกเลิก', saveBtn: 'บันทึก', 
       selCountLbl: 'จำนวนเซลล์', selNonEmptyLbl: 'มีค่า', selSumLbl: 'ผลรวม', selAvgLbl: 'เฉลี่ย',
       selMinLbl: 'ต่ำสุด', selMaxLbl: 'สูงสุด',
-      cfBtnTitle: 'จัดรูปแบบตามเงื่อนไข', cfTitle: 'จัดรูปแบบตามเงื่อนไข — {col}',
+      cfTitle: 'จัดรูปแบบตามเงื่อนไข — {col}',
       cfModeNone: 'ไม่มี', cfModeScale: 'มาตราสี', cfModeBar: 'แถบข้อมูล', cfModeRules: 'ไฮไลต์ตามเงื่อนไข',
       cfScaleLow: 'ค่าน้อย', cfScaleHigh: 'ค่ามาก', cfBarColor: 'สีแถบ',
       cfAddRuleBtn: '+ เพิ่มเงื่อนไข', cfResetBtn: 'ล้างรูปแบบ', cfRuleDel: 'ลบเงื่อนไขนี้',
@@ -127,7 +124,6 @@
       summaryMomGrowth: 'เพิ่มขึ้น {pct}% จากเดือนก่อนหน้า ({prev})',
       summaryMomDecline: 'ลดลง {pct}% จากเดือนก่อนหน้า ({prev})',
       summaryTopCategory: '{col} ที่พบมากที่สุดคือ "{value}" ({count} รายการ คิดเป็น {pct}% ของทั้งหมด)',
-      trendlineLbl: 'แสดงเส้นแนวโน้ม + พยากรณ์', trendlineDatasetLabel: 'แนวโน้ม (พยากรณ์)',
       fErrUnclosedBracket: 'ไม่พบ ] ปิดชื่อคอลัมน์', fErrUnclosedString: 'ข้อความในเครื่องหมายคำพูดไม่ปิด',
       fErrUnknownChar: 'พบอักขระที่ไม่รู้จักในสูตร: "{c}"', fErrExpected: 'รูปแบบสูตรผิด (คาดว่าจะเจอ "{type}")',
       fErrUnknownWord: 'ไม่รู้จักคำว่า "{w}" (ลืมใส่ [ ] รอบชื่อคอลัมน์หรือเปล่า?)',
@@ -139,80 +135,33 @@
       exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'ไม่พบแถวที่ตรงกับตัวกรอง', colFallback: 'คอลัมน์ {n}',
       filterMin: 'ต่ำสุด', filterMax: 'สูงสุด', filterQ: 'กรอง…', delRowTitle: 'ลบแถวนี้',
-      filterIconTitle: 'กรองคอลัมน์นี้', filterSearchPh: 'ค้นหาค่า…', filterSelectAllBtn: 'เลือกทั้งหมด',
-      filterSelectNoneBtn: 'ไม่เลือกเลย', filterEmptyList: 'ไม่พบค่าที่ตรงกับคำค้นหา',
-      filterApplyBtn: 'ใช้ตัวกรอง', filterCancelBtn: 'ยกเลิก', filterClearThisBtn: 'ล้างตัวกรองนี้',
-      addFilterBtn: '+ ตัวกรอง', clearAllFiltersBtn: 'ล้างตัวกรองทั้งหมด',
-      filterChipValues: '{col}: {n} ค่า', filterChipValue1: '{col}: {v}',
-      filterChipMin: '{col}: ≥ {v}', filterChipMax: '{col}: ≤ {v}', filterChipRange: '{col}: {min}–{max}',
-      addFilterPickTitle: 'เลือกคอลัมน์ที่จะกรอง',
-      columnsBtn: 'คอลัมน์', columnsPopoverTitle: 'เลือกคอลัมน์ที่จะแสดง', columnsSearchPh: 'ค้นหาคอลัมน์…',
-      columnsCloseBtn: 'ปิด', columnsHiddenNote: 'ซ่อนอยู่ {n} คอลัมน์',
+      filterSelectAllBtn: 'เลือกทั้งหมด',
+      filterSelectNoneBtn: 'ไม่เลือกเลย', 
+      filterApplyBtn: 'ใช้ตัวกรอง', 
       pagerPrev: '← ก่อนหน้า', pagerNext: 'ถัดไป →', pagerInfo: 'หน้า {page} / {total} ({n} แถว)',
       metaFilteredSuffix: '(กรองเหลือ {m})',
-      saveStatusSaving: 'กำลังบันทึก…', saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
+      saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
       saveStatusFail: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', saveStatusAuto: 'บันทึกอัตโนมัติแล้ว · {time}',
       exportImgBtn: 'บันทึกเป็นรูปภาพ', exportPdfBtn: 'บันทึกเป็น PDF',
       exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์',
-      numStatTitle: 'สรุปตัวเลข', statTileSub: 'เฉลี่ย {avg} · ต่ำสุด {min} · สูงสุด {max}',
       domainTemplateLbl: 'แบบรายงาน', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป',
       domainMaintenanceOption: 'ซ่อมบำรุง', domainProjectOption: 'โครงการ', domainLegalOption: 'กฎหมาย',
       domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'ผังองค์กร',
-      domainTitleMaintenance: 'แดชบอร์ดซ่อมบำรุง', domainTitleProject: 'แดชบอร์ดโครงการ', domainTitleLegal: 'แดชบอร์ดกฎหมาย',
-      domainTitleRisk: 'แดชบอร์ดความเสี่ยง',
       domainDetectedHint: 'ตรวจพบว่าตารางนี้น่าจะเป็นตาราง{name} — เลือกแม่แบบอื่นได้จากด้านบนถ้าไม่ตรง',
-      domainTitleNone: 'แดชบอร์ดเฉพาะทาง',
-      domainNoMatchHint: 'ยังไม่พบรูปแบบตารางที่ตรงกับแม่แบบใดในตอนนี้ — เลือกแม่แบบเองได้จากด้านบนถ้าต้องการ',
-      domainNameMaintenance: 'ซ่อมบำรุง', domainNameProject: 'โครงการ', domainNameLegal: 'กฎหมาย', domainNameRisk: 'ความเสี่ยง',
-      rKpiTotal: 'ความเสี่ยงทั้งหมด', rKpiCategories: 'จำนวนหมวดหมู่', rKpiAvgScore: 'คะแนนความเสี่ยงเฉลี่ย',
-      rKpiHighCount: 'ความเสี่ยงระดับสูง',
-      rChartByCategory: 'จำนวนความเสี่ยงต่อประเภท', rChartByStatus: 'จำนวนความเสี่ยงต่อสถานะ',
-      rChartByOwner: 'จำนวนความเสี่ยงต่อผู้รับผิดชอบ',
-      rMatrixTitle: 'ตารางความเสี่ยง (โอกาสเกิด × ผลกระทบ)',
       domainFinanceOption: 'รายรับ-รายจ่าย', domainReadingOption: 'การอ่านหนังสือ',
-      domainTitleFinance: 'แดชบอร์ดรายรับ-รายจ่าย', domainTitleReading: 'แดชบอร์ดการอ่านหนังสือ',
-      domainNameFinance: 'รายรับ-รายจ่าย', domainNameReading: 'การอ่านหนังสือ',
-      fKpiIncome: 'รายรับรวม', fKpiExpense: 'รายจ่ายรวม', fKpiNet: 'คงเหลือสุทธิ', fKpiTxnCount: 'จำนวนรายการ',
-      fChartExpenseByCategory: 'รายจ่ายตามหมวดหมู่', fChartNetByMonth: 'คงเหลือสุทธิรายเดือน',
-      rdKpiTotalBooks: 'จำนวนหนังสือทั้งหมด', rdKpiTotalPages: 'จำนวนหน้ารวม',
-      rdKpiAvgRating: 'คะแนนเฉลี่ย', rdKpiGenres: 'จำนวนแนว',
-      rdChartByGenre: 'จำนวนเล่มต่อแนว', rdChartByMonth: 'จำนวนเล่มที่อ่านจบต่อเดือน',
       mKpiTotalWO: 'Work Order ทั้งหมด', mKpiDowntime: 'Downtime รวม (ชม.)', mKpiCost: 'ต้นทุนซ่อมรวม',
-      mKpiMttr: 'เวลาซ่อมเฉลี่ย (ชม.)', mKpiOnTimePct: '% เสร็จตรงแผน', mKpiMtbf: 'MTBF โดยประมาณ (วัน)', mKpiLate: 'งานเกินกำหนด', mKpiEq: 'จำนวนเครื่องจักร/อุปกรณ์', mTopFailure: 'Top 10 Failure Mode', mTopEquipment: 'Top 10 Equipment', dashboardRankingLbl: 'อันดับ', rankingTop10: 'Top 10', rankingBottom10: 'Bottom 10', rankingAll: 'ทั้งหมด', customSaveLayout: 'บันทึก Layout', customDuplicate: '⧉ ทำสำเนา', customTemplates: 'Template ของฉัน', customClear: 'ล้าง Layout', fullscreenBtn: 'เต็มจอ', executivePdfBtn: 'Executive PDF', templateSaved: 'บันทึก Template แล้ว', templateLoaded: 'โหลด Template แล้ว', mtbfEstimateNote: 'คำนวณจากช่วงเวลาระหว่างเหตุขัดข้องของแต่ละอุปกรณ์',
-      mChartStatus: 'จำนวนงานต่อสถานะ', mChartCostByType: 'ต้นทุนซ่อมต่อประเภทเครื่องจักร',
-      mChartCountByPriority: 'จำนวนงานต่อระดับความสำคัญ', mChartFailureMode: 'จำนวนงานตามอาการเสีย',
-      pKpiBudget: 'งบประมาณรวม', pKpiActual: 'ใช้จริงรวม', pKpiRemaining: 'งบคงเหลือ',
-      pKpiAvgProgress: 'ความคืบหน้าเฉลี่ย', pKpiOverdue: 'โครงการล่าช้า',
-      pChartProgress: 'ความคืบหน้า (%) ต่อโครงการ', pChartActualCost: 'ใช้จริงต่อโครงการ',
-      lKpiSections: 'จำนวนมาตรา', lKpiCategories: 'จำนวนหมวดหมู่',
-      lChartByCategory: 'จำนวนมาตราต่อหมวดหมู่', lChartByReadStatus: 'จำนวนมาตราต่อสถานะการอ่าน',
-      lChartByLawName: 'จำนวนมาตราต่อกฎหมาย',
-      chartTypeLbl: 'ชนิดกราฟ', groupByLbl: 'จัดกลุ่มตาม', sumValueLbl: 'รวมค่า',
-      timeAxisLbl: 'แกนเวลา', showByLbl: 'แสดงสัดส่วนตาม', countOption: 'จำนวนรายการ (นับ)',
-      typeBar: 'แท่งแนวตั้ง', typeBarH: 'แท่งแนวนอน', typeLine: 'เส้น', typePie: 'วงกลม', typeDoughnut: 'โดนัท',
-      barChartTitleDefault: 'กราฟแท่ง', lineChartTitleDefault: 'แนวโน้มตามเวลา', pieChartTitleDefault: 'สัดส่วน',
-      barChartTitleWithNum: '{cat} ตามผลรวม {num}', barChartTitleCount: 'จำนวนรายการตาม {cat}',
-      lineChartTitleWithNum: 'แนวโน้ม {num} ตามเวลา ({date})', lineChartTitleCount: 'จำนวนรายการตามเวลา ({date})',
-      pieChartTitleTpl: 'สัดส่วนจำนวนรายการตาม {cat}',
-      dashTableTitle: 'ตารางข้อมูล',
+      customTemplates: 'Template ของฉัน', templateSaved: 'บันทึก Template แล้ว', templateLoaded: 'โหลด Template แล้ว', 
+      countOption: 'จำนวนรายการ (นับ)',
       /* Stage 6 (ตามที่ผู้ใช้ขอ): ตัดข้อความ "· แก้ไขข้อมูลได้ที่แท็บ..." ท้ายบรรทัดออก เหลือแค่จำนวนแถว */
-      dashTableMetaFull: '{n} แถว',
-      dashTableMetaCapped: 'แสดง {shown} จาก {total} แถว',
       /* Stage 6: ปุ่ม Excel/CSV/คอลัมน์ ของ "ตารางข้อมูล" ในแท็บ Details ตัดไอคอนออก — ใช้คีย์แยกจาก
          exportXlsxBtn/exportCsvBtn/columnsBtn เดิม เพราะคีย์นั้นใช้ร่วมกับปุ่มในแท็บ "ตาราง (แก้ไข)" ด้วย
          ไม่อยากให้กระทบปุ่มที่นั่น */
-      dashExportXlsxBtn: 'Excel', dashExportCsvBtn: 'CSV', dashColsBtn: 'คอลัมน์',
-      dashModeLbl: 'มุมมองตาราง', dashModeFlat: 'รายการ', dashModePivot: 'Pivot',
       pivotRowsLbl: 'แถว', pivotColsLbl: 'คอลัมน์', pivotValueLbl: 'ค่า', pivotAggLbl: 'รวมด้วย',
       pivotNoneOption: '(ไม่มี)', aggSum: 'ผลรวม', aggAvg: 'ค่าเฉลี่ย',
       pivotTotalLbl: 'รวม', pivotGrandTotalLbl: 'รวมทั้งหมด',
       pivotEmptyHint: 'เลือกคอลัมน์ที่จะใช้เป็น "แถว" ของ Pivot ก่อน',
-      pivotCapNote: '(แสดง {n} จาก {total} รายการแรก)',
-      dashboardEmptyTitle: 'แดชบอร์ด',
-      dashboardInsightsTitle: 'สรุปสำคัญ', dashboardViewLbl: 'มุมมอง', dashboardViewExecutive: 'ภาพรวม', dashboardViewAnalysis: 'วิเคราะห์', dashboardViewTable: 'ตาราง', dashboardFilterTitle: 'ตัวกรอง Dashboard', dashboardDateColLbl: 'วันที่', dashboardFromLbl: 'ตั้งแต่', dashboardToLbl: 'ถึง', dashboardThisMonth: 'เดือนนี้', dashboardLastMonth: 'เดือนก่อน', dashboardAllTime: 'ทั้งหมด', dashboardAllValues: 'ทั้งหมด', dashboardResetFilters: 'รีเซ็ตตัวกรอง', dashboardVsPrevious: 'เทียบช่วงก่อน', dashboardInsightFiltered: 'กำลังแสดง {n} รายการ ({pct}% ของข้อมูลทั้งหมด)', dashboardInsightTotal: '{col}: รวม {val}', dashboardInsightTop: '{col} ที่พบมากที่สุด: {val} ({n} รายการ)', dashboardInsightOverdue: 'พบงานค้าง/เกินกำหนด {n} รายการ', dashboardDataQuality: 'คุณภาพข้อมูล {pct}%', dashboardMaintenanceEquipment: 'เครื่องจักร / อุปกรณ์',
+      dashboardDataQuality: 'คุณภาพข้อมูล {pct}%', 
       chartLibFail: 'โหลดไลบรารีทำกราฟไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)',
-      noChartPossible: 'ยังสรุปเป็นกราฟไม่ได้ — ต้องมีอย่างน้อย 1 คอลัมน์ตัวเลข หรือ 1 คอลัมน์หมวดหมู่ที่ไม่ใช่ข้อความอิสระเกินไป',
-      noRowsMatch: 'ไม่มีแถวข้อมูลที่ตรงกับตัวกรองที่ตั้งไว้ตอนนี้',
       otherBucket: 'อื่นๆ', emptyValueLabel: '(ว่าง)', emptyCellDash: '—',
       exportLibFail: 'โหลดไลบรารีส่งออกไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)', exportNoData: 'ยังไม่มีข้อมูลให้ส่งออก',
       exportedAt: 'ออกรายงานเมื่อ {date} · {n} แถว', exportedFooter: 'สร้างจาก "นำเสนอรายงาน" — Tanot',
@@ -230,20 +179,19 @@
       wtKpiLabel: 'Number box', wtChartLabel: 'Chart box', wtTextLabel: 'Text box', wtTableLabel: 'Table box', wtSnapshotLabel: 'Snapshot box',
       wtEditTitle: 'Edit this box', wtRemoveTitle: 'Remove this box',
       cwColumnLbl: 'Column', cwAggLbl: 'Aggregation', cwLabelLbl: 'Label (optional)',
-      cwAggSum: 'Sum', cwAggAvg: 'Average', cwAggCount: 'Total row count', cwAggMin: 'Minimum', cwAggMax: 'Maximum',
       cwChartTypeLbl: 'Chart type', cwGroupByLbl: 'Group by', cwValueLbl: 'Value',
       cwTextPh: 'Type your text here…', totalRowsKpiLabel: 'Total Rows',
       cwTableModeLbl: 'Table mode', cwTableModePlain: 'Data table', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'Columns to show', cwTableSearchPh: 'Search table…', cwTableNoColsHint: 'Select at least 1 column',
       cwTableSortHint: 'Click a column header to sort',
-      cardColorBtnTitle: 'Customize this card\'s color', chartColorBtnTitle: 'Customize chart colors', dashboardRenameTitle: 'Click to rename the dashboard', dashboardRankingLbl: 'Ranking', cellColorLbl: 'Color', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
+      cellColorLbl: 'Color', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
       cardAccentColorLbl: 'Accent color (chart/number)', cardGradientLbl: 'Gradient', cardColorResetBtn: 'Reset',
       moreColorsLbl: 'More colors', autoFillOptionsHint: 'Auto Fill Options', autoFillOptionsTitle: 'Choose fill type',
       autoFillSeriesOpt: 'Continue series', autoFillCopyOpt: 'Repeat value',
       customBgBtn: 'Background', dashboardBgBtn: 'Dashboard Background', loadTemplateBtn: 'Load from Dashboard',
       bgModeColor: 'Color', bgModePattern: 'Pattern', bgModeImage: 'Image',
       bgPatternLbl: 'Choose a pattern', bgPatternColorLbl: 'Pattern color', bgImageLbl: 'Upload image',
-      bgImageFitLbl: 'Display', bgFit_cover: 'Fill (crop)', bgFit_contain: 'Fit', bgFit_repeat: 'Tile',
+      bgImageFitLbl: 'Display', 
       bgOpacityLbl: 'Opacity', bgImageReadFailHint: 'Could not read that image file — try another one.',
       loadTemplateNoneHint: 'No cards in the "Dashboard" tab to load yet — upload data first',
       loadTemplateSnapshotNote: '(snapshot at load time, not live-updating)',
@@ -254,11 +202,10 @@
       statusReadFail: "Couldn't read the file — please try again",
       statusOpenFail: "Couldn't open this file — make sure it's a valid, uncorrupted .xlsx/.xls/.csv",
       statusSheetEmpty: 'This sheet has no data — try another sheet',
-      resumeInfo: 'Not saved · {time}', discardConfirm: 'Delete the unsaved work "{name}"?', resumeFallbackName: 'Previous file',
-      reportsTitle: 'My Reports', exportMenuBtn: 'Export', toolsTitle: 'Tools', fullscreenBtn: 'Fullscreen',
-      toolPresent: 'Present', toolShare: 'Read-only link', toolSaveView: 'Save view', toolViews: 'Saved views',
-      toolRefresh: 'Auto refresh', toolVersions: 'Versions', toolAudit: 'Audit log', toolStyle: 'Style',
-      navOverview: 'Overview', navProjects: 'Work', navAnalytics: 'Analytics', navDetails: 'Details',
+      resumeInfo: 'Not saved · {time}', discardConfirm: 'Delete the unsaved work "{name}"?', 
+      reportsTitle: 'My Reports', exportMenuBtn: 'Export', toolsTitle: 'Tools', 
+      toolPresent: 'Present', toolFull: 'Full screen',
+      cwAggLbl: 'Aggregation', cwAggSum: 'Sum', cwAggAvg: 'Average', cwAggCount: 'Total row count', cwAggMin: 'Minimum', cwAggMax: 'Maximum', bgFit_cover: 'Fill (crop)', bgFit_contain: 'Fit', bgFit_repeat: 'Tile', domainNameMaintenance: 'Maintenance', domainNameProject: 'Project', domainNameLegal: 'Legal', domainNameRisk: 'Risk', domainNameFinance: 'Income/Expense', domainNameReading: 'Reading', typeBar: 'Column', typeBarH: 'Bar', typeLine: 'Line', typePie: 'Pie', typeDoughnut: 'Doughnut', toolSaveView: 'Save view', toolViews: 'Saved views',
       reportRowMeta: '{kind} · {time}', confirmTitle: 'Confirm', renameBtn: 'Rename', deleteBtn: 'Delete',
       deleteReportConfirm: 'Permanently delete report "{name}"? This cannot be undone.', renameReportPrompt: 'Rename report:',
       saveAsReportPrompt: 'Name this report:', reportDefaultBase: 'Report',
@@ -279,10 +226,10 @@
       fcErrDupeName: 'A column with this name already exists', fcErrorTitlePrefix: 'Formula error:',
       fcDeleteBtn: 'Delete this column', fcDeleteConfirm: 'Delete this formula column?',
       delColUsedInFormulaConfirm: 'This column is used in the formula of column "{cols}" — deleting it will break those formulas. Delete anyway?',
-      cancelBtn: 'Cancel', saveBtn: 'Save', confirmBtn: 'Continue',
+      cancelBtn: 'Cancel', saveBtn: 'Save', 
       selCountLbl: 'Cells', selNonEmptyLbl: 'Non-empty', selSumLbl: 'Sum', selAvgLbl: 'Average',
       selMinLbl: 'Min', selMaxLbl: 'Max',
-      cfBtnTitle: 'Conditional formatting', cfTitle: 'Conditional Formatting — {col}',
+      cfTitle: 'Conditional Formatting — {col}',
       cfModeNone: 'None', cfModeScale: 'Color scale', cfModeBar: 'Data bar', cfModeRules: 'Highlight rules',
       cfScaleLow: 'Low value', cfScaleHigh: 'High value', cfBarColor: 'Bar color',
       cfAddRuleBtn: '+ Add rule', cfResetBtn: 'Clear formatting', cfRuleDel: 'Delete this rule',
@@ -316,7 +263,6 @@
       summaryMomGrowth: 'Up {pct}% from the previous month ({prev}).',
       summaryMomDecline: 'Down {pct}% from the previous month ({prev}).',
       summaryTopCategory: 'The most common {col} is "{value}" ({count} records, {pct}% of the total).',
-      trendlineLbl: 'Show trendline + forecast', trendlineDatasetLabel: 'Trend (forecast)',
       fErrUnclosedBracket: 'Missing ] to close column name', fErrUnclosedString: 'Unclosed quoted text',
       fErrUnknownChar: 'Unknown character in formula: "{c}"', fErrExpected: 'Malformed formula (expected "{type}")',
       fErrUnknownWord: 'Unknown word "{w}" (did you forget [ ] around a column name?)',
@@ -328,76 +274,28 @@
       exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'No rows match the current filters', colFallback: 'Column {n}',
       filterMin: 'Min', filterMax: 'Max', filterQ: 'Filter…', delRowTitle: 'Delete this row',
-      filterIconTitle: 'Filter this column', filterSearchPh: 'Search values…', filterSelectAllBtn: 'Select all',
-      filterSelectNoneBtn: 'Select none', filterEmptyList: 'No values match your search',
-      filterApplyBtn: 'Apply filter', filterCancelBtn: 'Cancel', filterClearThisBtn: 'Clear this filter',
-      addFilterBtn: '+ Filter', clearAllFiltersBtn: 'Clear all filters',
-      filterChipValues: '{col}: {n} values', filterChipValue1: '{col}: {v}',
-      filterChipMin: '{col}: ≥ {v}', filterChipMax: '{col}: ≤ {v}', filterChipRange: '{col}: {min}–{max}',
-      addFilterPickTitle: 'Choose a column to filter',
-      columnsBtn: 'Columns', columnsPopoverTitle: 'Choose columns to show', columnsSearchPh: 'Search columns…',
-      columnsCloseBtn: 'Close', columnsHiddenNote: '{n} columns hidden',
+      filterSelectAllBtn: 'Select all',
+      filterSelectNoneBtn: 'Select none', 
+      filterApplyBtn: 'Apply filter', 
       pagerPrev: '← Prev', pagerNext: 'Next →', pagerInfo: 'Page {page} / {total} ({n} rows)',
       metaFilteredSuffix: '(filtered to {m})',
-      saveStatusSaving: 'Saving…', saveStatusSavedNamed: 'Saved as report "{name}"',
+      saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
       exportImgBtn: 'Save as Image', exportPdfBtn: 'Save as PDF',
       exportHtmlBtn: 'Save as HTML', printBtn: 'Print',
-      numStatTitle: 'Number Summary', statTileSub: 'avg {avg} · min {min} · max {max}',
       domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'General',
       domainMaintenanceOption: 'Maintenance', domainProjectOption: 'Project', domainLegalOption: 'Legal',
       domainRiskOption: 'Risk', domainSafetyOption: 'Safety', domainHrOption: 'HR', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
-      domainTitleMaintenance: 'Maintenance Dashboard', domainTitleProject: 'Project Dashboard', domainTitleLegal: 'Legal Dashboard',
-      domainTitleRisk: 'Risk Dashboard',
       domainDetectedHint: 'Detected this as a {name} table — pick a different template above if it’s wrong',
-      domainTitleNone: 'Specialized Dashboard',
-      domainNoMatchHint: 'No template matched this table automatically — pick one above if you’d like.',
-      domainNameMaintenance: 'Maintenance', domainNameProject: 'Project', domainNameLegal: 'Legal', domainNameRisk: 'Risk',
-      rKpiTotal: 'Total Risks', rKpiCategories: 'Total Categories', rKpiAvgScore: 'Avg Risk Score',
-      rKpiHighCount: 'High Risks',
-      rChartByCategory: 'Risks by Category', rChartByStatus: 'Risks by Status',
-      rChartByOwner: 'Risks by Owner',
-      rMatrixTitle: 'Risk Matrix (Likelihood × Impact)',
       domainFinanceOption: 'Income/Expense', domainReadingOption: 'Reading Tracker',
-      domainTitleFinance: 'Income/Expense Dashboard', domainTitleReading: 'Reading Dashboard',
-      domainNameFinance: 'Income/Expense', domainNameReading: 'Reading',
-      fKpiIncome: 'Total Income', fKpiExpense: 'Total Expense', fKpiNet: 'Net Balance', fKpiTxnCount: 'Transactions',
-      fChartExpenseByCategory: 'Expense by Category', fChartNetByMonth: 'Net Balance by Month',
-      rdKpiTotalBooks: 'Total Books', rdKpiTotalPages: 'Total Pages',
-      rdKpiAvgRating: 'Avg Rating', rdKpiGenres: 'Total Genres',
-      rdChartByGenre: 'Books by Genre', rdChartByMonth: 'Books Finished by Month',
       mKpiTotalWO: 'Total Work Orders', mKpiDowntime: 'Total Downtime (hrs)', mKpiCost: 'Total Repair Cost',
-      mKpiMttr: 'Avg Repair Time (hrs)', mKpiOnTimePct: '% Completed On Plan',
-      mChartStatus: 'Work Orders by Status', mChartCostByType: 'Repair Cost by Equipment Type',
-      mChartCountByPriority: 'Work Orders by Priority', mChartFailureMode: 'Work Orders by Failure Mode',
-      pKpiBudget: 'Total Budget', pKpiActual: 'Total Actual Cost', pKpiRemaining: 'Budget Remaining',
-      pKpiAvgProgress: 'Avg Progress', pKpiOverdue: 'Overdue Projects',
-      pChartProgress: 'Progress (%) by Project', pChartActualCost: 'Actual Cost by Project',
-      lKpiSections: 'Total Sections', lKpiCategories: 'Total Categories',
-      lChartByCategory: 'Sections by Category', lChartByReadStatus: 'Sections by Read Status',
-      lChartByLawName: 'Sections by Law',
-      chartTypeLbl: 'Chart type', groupByLbl: 'Group by', sumValueLbl: 'Value',
-      timeAxisLbl: 'Time axis', showByLbl: 'Break down by', countOption: 'Row count',
-      typeBar: 'Column', typeBarH: 'Bar', typeLine: 'Line', typePie: 'Pie', typeDoughnut: 'Doughnut',
-      barChartTitleDefault: 'Bar Chart', lineChartTitleDefault: 'Trend Over Time', pieChartTitleDefault: 'Breakdown',
-      barChartTitleWithNum: '{cat} by total {num}', barChartTitleCount: 'Row count by {cat}',
-      lineChartTitleWithNum: '{num} trend over time ({date})', lineChartTitleCount: 'Row count over time ({date})',
-      pieChartTitleTpl: 'Row count breakdown by {cat}',
-      dashTableTitle: 'Data Table',
-      dashTableMetaFull: '{n} rows',
-      dashTableMetaCapped: 'Showing {shown} of {total} rows',
-      dashExportXlsxBtn: 'Excel', dashExportCsvBtn: 'CSV', dashColsBtn: 'Columns',
-      dashModeLbl: 'Table view', dashModeFlat: 'List', dashModePivot: 'Pivot',
+      countOption: 'Row count',
       pivotRowsLbl: 'Rows', pivotColsLbl: 'Columns', pivotValueLbl: 'Value', pivotAggLbl: 'Summarize by',
       pivotNoneOption: '(None)', aggSum: 'Sum', aggAvg: 'Average',
       pivotTotalLbl: 'Total', pivotGrandTotalLbl: 'Grand Total',
       pivotEmptyHint: 'Choose a column to use as the Pivot "Rows" first',
-      pivotCapNote: '(showing the first {n} of {total})',
-      dashboardEmptyTitle: 'Dashboard',
-      dashboardInsightsTitle: 'Key Insights', dashboardViewLbl: 'View', dashboardViewExecutive: 'Executive', dashboardViewAnalysis: 'Analysis', dashboardViewTable: 'Table', dashboardFilterTitle: 'Dashboard Filters', dashboardDateColLbl: 'Date', dashboardFromLbl: 'From', dashboardToLbl: 'To', dashboardThisMonth: 'This Month', dashboardLastMonth: 'Last Month', dashboardAllTime: 'All Time', dashboardAllValues: 'All', dashboardResetFilters: 'Reset Filters', dashboardVsPrevious: 'vs previous period', dashboardInsightFiltered: 'Showing {n} rows ({pct}% of all data)', dashboardInsightTotal: '{col}: total {val}', dashboardInsightTop: 'Top {col}: {val} ({n} rows)', dashboardInsightOverdue: '{n} overdue/late items found', dashboardDataQuality: 'Data quality: {pct}%', dashboardMaintenanceEquipment: 'Equipment / Assets',
+      dashboardDataQuality: 'Data quality: {pct}%', 
       chartLibFail: "Couldn't load the charting library (go online and refresh)",
-      noChartPossible: 'Not enough structure to chart yet — you need at least 1 numeric column or 1 category-like column',
-      noRowsMatch: 'No rows match the current filter',
       otherBucket: 'Other', emptyValueLabel: '(empty)', emptyCellDash: '—',
       exportLibFail: "Couldn't load the export library (go online and refresh)", exportNoData: 'No data to export yet',
       exportedAt: 'Generated {date} · {n} rows', exportedFooter: 'Generated from "Report Dashboard" — Tanot',
@@ -576,7 +474,7 @@
      เพิ่มฟิลด์ได้ แต่ห้ามเปลี่ยนชื่อ/ลบของเดิม เพราะรายงานเก่าต้องเปิดได้ */
   var REPORT_FIELDS = ['fileName', 'combineMode', 'sheetNames', 'columns', 'rows', 'nextRowId', 'customWidgets', 'cardColors', 'customBg', 'dashboardBg',
     'dashboardFilters', 'dashboardDateCol', 'dashboardDateFrom', 'dashboardDateTo', 'dashboardViewMode', 'chartRanking', 'savedLayouts',
-    'condFormat', 'freezeCols', 'groupBy', 'groupSubtotalCol', 'domainOverride'];
+    'condFormat', 'freezeCols', 'groupBy', 'groupSubtotalCol', 'domainOverride', 'rv'];
   function reportData(extra) {
     var o = { sheetName: state.activeSheet, savedAt: Date.now() };
     REPORT_FIELDS.forEach(function (k) { o[k] = state[k]; });
@@ -596,6 +494,7 @@
     state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
     state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
     state.dashboardViewMode = rec.dashboardViewMode || 'executive'; state.chartRanking = rec.chartRanking || 'top10';
+    state.rv = rec.rv || {}; // มุมมองของแดชบอร์ด (report-dashboard.view.js)
     if (rec.savedLayouts) state.savedLayouts = rec.savedLayouts;
     state.filters = {}; state.globalQuery = ''; $('globalSearch').value = ''; state.sortCol = null; state.sortDir = null;
     state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
@@ -856,31 +755,11 @@
       });
     });
     var tpl = $('importTplSel');
-    if (!tpl.hasAttribute('data-picked')) tpl.value = (detectDomain(buildColumnsAndRows(aoa, state.headerRowIdx).columns) || {}).id || '';
+    if (!tpl.hasAttribute('data-picked')) tpl.value = window.ReportModel.detect(buildColumnsAndRows(aoa, state.headerRowIdx).columns) || '';
   }
-
 
   /* Final 26: Smart Setup — make the first useful dashboard automatically. */
-  function autoConfigureDashboard(){
-    try{
-      if(!state.rows || !state.rows.length) return;
-      if(typeof ensureBIState==='function') ensureBIState();
-      if(typeof inferBIModel==='function') inferBIModel();
-      var detected=(typeof detectDomain==='function')?detectDomain():null;
-      var roles=(state.bi&&state.bi.model&&state.bi.model.roles)||{};
-      var scadaLike=!!(roles.actual&&roles.plan&&roles.start&&roles.end);
-      var projectLike=!!detected&&detected.id==='project';
-      if(scadaLike||projectLike){
-        setDomain('project');
-      }else setDomain(detected&&detected.id);
-      if($('dashboardDensitySel'))$('dashboardDensitySel').value=state.dashboardDensity||'comfortable';
-      if(roles.task&&$('barCatSel'))$('barCatSel').value=roles.task;
-      if(roles.actual&&$('lineNumSel'))$('lineNumSel').value=roles.actual;
-      if(roles.plan&&$('barNumSel'))$('barNumSel').value=roles.plan;
-      if(roles.start&&$('lineDateSel'))$('lineDateSel').value=roles.start;
-      state.dashboardViewMode='executive';
-    }catch(e){console.warn('Smart Setup skipped',e);}
-  }
+  function autoConfigureDashboard() { if (state.rows.length) setDomain(window.ReportModel.detect(state.columns)); }
 
   // Shared UI hooks for optional BI layer. Keep these globals stable so the secondary BI script
   // never depends on a private closure variable that may not exist in its scope.
@@ -958,7 +837,7 @@
     $('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
     $('customView').style.display = view === 'custom' ? 'block' : 'none';
     $('dashExportToolbar').style.display = (view === 'dashboard' || view === 'custom') ? 'flex' : 'none';
-    $('dashBgToolbar').style.display = view === 'dashboard' ? 'flex' : 'none';
+    $('dashBgToolbar').style.display = $('rdBar').style.display = view === 'dashboard' ? 'flex' : 'none';
     /* render ใหม่ทุกครั้งที่สลับเข้ามุมมองนั้น (ไม่ใช่แค่ตอน confirmHeader()/resume ครั้งแรก) — กันเห็น
        ข้อมูลเก่าค้าง เช่น กด drill-down จากแดชบอร์ดแล้วสลับมาตาราง ต้องเห็นตารางกรองตามด้วย
        recomputeFormulas() ก่อนเสมอ — เผื่อสลับตรงไปแดชบอร์ด/กำหนดเองโดยยังไม่เคยเปิดแท็บตารางเลยในรอบนี้
@@ -1771,31 +1650,8 @@
      รองรับ 2 โหมด: รายการ (flat, เดิม) และ Pivot (จัดกลุ่มแถว×คอลัมน์×รวมค่า) + มีแถวกรองต่อคอลัมน์ของตัวเอง
      (state.dashTable.filters — แยกจาก state.filters ของแท็บแก้ไข ไม่กระทบกราฟด้านบนซึ่งยังคงสรุปจากข้อมูล
      ที่ผ่าน drill เท่านั้น) คืนค่า true/false ว่าแสดงการ์ดหรือไม่ (ให้ renderDashboard() รวมกับ anyRendered) */
-  var DASH_TABLE_CAP = 300, PIVOT_ROW_CAP = 60, PIVOT_COL_CAP = 20;
-  var lastDashRows = [];
+  var PIVOT_ROW_CAP = 60, PIVOT_COL_CAP = 20;
 
-  function matchesDashFilters(row) {
-    for (var i = 0; i < state.columns.length; i++) {
-      var col = state.columns[i], f = state.dashTable.filters[col.key];
-      if (!f) continue;
-      var v = row[col.key];
-      if (col.type === 'number' || col.type === 'date') {
-        if (f.min !== undefined && f.min !== '' && f.min !== null) {
-          var minV = col.type === 'date' ? new Date(f.min) : num(f.min);
-          if (v == null || (col.type === 'date' ? (v < minV) : (num(v) < minV))) return false;
-        }
-        if (f.max !== undefined && f.max !== '' && f.max !== null) {
-          var maxV = col.type === 'date' ? new Date(f.max) : num(f.max);
-          if (v == null || (col.type === 'date' ? (v > maxV) : (num(v) > maxV))) return false;
-        }
-      } else if (f.values) {
-        /* กรองแบบ Excel: values = รายการค่าที่ "อนุญาตให้แสดง" (มาจาก popup checkbox) ไม่ใช่ substring search
-           แบบเดิม — แถวว่างเทียบกับ emptyValueLabel เดียวกับที่ใช้ตอนสร้างรายการ checkbox ใน popup */
-        if (f.values.indexOf(dashValueKey(v)) === -1) return false;
-      }
-    }
-    return true;
-  }
   function dashValueKey(v) { return (v === null || v === undefined || v === '') ? t('emptyValueLabel') : String(v); }
 
   /* จัดกลุ่มแถว×คอลัมน์×รวมค่า แบบ Excel PivotTable ง่ายๆ — ไม่มี colCol = รวมเป็นคอลัมน์ค่าเดียว,
@@ -1874,121 +1730,6 @@
     return thead + '<tbody>' + bodyRows + totalsRow + '</tbody>';
   }
 
-  /* วาดเฉพาะเนื้อ <table> + meta — แยกจากการวาดแถบควบคุม/แถวกรอง กันช่องกรองเสียโฟกัสตอนพิมพ์
-     (ต่างจาก renderTable() หลักที่ต้อง refocus เอง เพราะที่นี่ input ตัวเดิมไม่ถูกลบทิ้งเลย) */
-  function renderDashTableBody() {
-    var rows = lastDashRows.filter(matchesDashFilters);
-    var dt = state.dashTable;
-    if (dt.mode === 'pivot') {
-      var piv = dt.pivotRow ? buildPivot(rows) : null;
-      if (!piv) { $('dashTable').innerHTML = ''; $('dashTableMeta').textContent = t('pivotEmptyHint'); return; }
-      $('dashTable').innerHTML = pivotTableHtml(piv);
-      var meta = rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-      if (piv.rowTruncated) meta += t('pivotCapNote', { n: piv.rowKeys.length, total: piv.rowTotalCount });
-      $('dashTableMeta').textContent = meta;
-    } else {
-      var shown = rows.slice(0, DASH_TABLE_CAP);
-      var visCols = state.columns.filter(function (c) { return !dt.hiddenCols[c.key]; });
-      var thead2 = '<thead><tr>' + visCols.map(function (col) {
-        var active = !!dt.filters[col.key];
-        return '<th class="' + (col.type === 'number' ? 'num' : '') + '">' + escapeHtml(col.label) +
-          '<button type="button" class="btn sm ghost icon th-filter' + (active ? ' active' : '') + '" data-col="' + col.key + '" title="' + escapeAttr(t('filterIconTitle')) + '">' + uiIcon('list-filter') + '</button></th>';
-      }).join('') + '</tr></thead>';
-      var tbody2 = '<tbody>' + shown.map(function (row) {
-        return '<tr>' + visCols.map(function (col) {
-          var v = row[col.key];
-          var txt = (col.type === 'number' && typeof v === 'number')
-            ? v.toLocaleString(locale(), { maximumFractionDigits: 2 })
-            : (cellEditValue(v, col.type) || t('emptyCellDash'));
-          return '<td class="' + (col.type === 'number' ? 'num' : '') + '">' + escapeHtml(txt) + '</td>';
-        }).join('') + '</tr>';
-      }).join('') + '</tbody>';
-      $('dashTable').innerHTML = thead2 + tbody2;
-      [].forEach.call($('dashTable').querySelectorAll('.th-filter'), function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var col = state.columns.filter(function (c) { return c.key === btn.getAttribute('data-col'); })[0];
-          openColumnFilterPopover(col, btn);
-        });
-      });
-      $('dashTableMeta').textContent = rows.length > DASH_TABLE_CAP
-        ? t('dashTableMetaCapped', { shown: DASH_TABLE_CAP.toLocaleString(locale()), total: rows.length.toLocaleString(locale()), tab: t('tabTable') })
-        : t('dashTableMetaFull', { n: rows.length.toLocaleString(locale()), tab: t('tabTable') });
-    }
-  }
-
-  /* วาดแถบโหมด/ตัวเลือก Pivot + แถวกรองต่อคอลัมน์ (เรียกเมื่อชุดข้อมูล/คอลัมน์อาจเปลี่ยน ไม่ใช่ทุกคีย์
-     ที่พิมพ์ในช่องกรอง — อินพุตกรองเรียก renderDashTableBody() ตรงๆ แทน กันเสียโฟกัส) */
-  function renderDashTableControls() {
-    var dt = state.dashTable;
-    $('dashModeSel').value = dt.mode;
-    var isPivot = dt.mode === 'pivot';
-    $('pivotRowWrap').style.display = isPivot ? '' : 'none';
-    $('pivotColWrap').style.display = isPivot ? '' : 'none';
-    $('pivotValWrap').style.display = isPivot ? '' : 'none';
-    $('pivotAggWrap').style.display = (isPivot && dt.pivotVal) ? '' : 'none';
-    if (isPivot) {
-      /* เรียงคอลัมน์หมวดหมู่จากค่าไม่ซ้ำน้อยไปมากก่อน (เหมือนที่กราฟใช้) แล้วค่อยต่อท้ายด้วยคอลัมน์วันที่ —
-         กันค่าเริ่มต้นของ "แถว" ดันไปเจอคอลัมน์ที่ไม่ซ้ำเกือบทุกแถว (เช่น ชื่อสินค้า) ซึ่งไม่มีประโยชน์ในการทำ pivot */
-      var catCols0 = sortByUniqCountAsc(state.columns.filter(function (c) { return c.type === 'category'; }), lastDashRows);
-      var dateCols0 = state.columns.filter(function (c) { return c.type === 'date'; });
-      var catDateCols = catCols0.concat(dateCols0);
-      var numCols = state.columns.filter(function (c) { return c.type === 'number'; });
-      if (!dt.pivotRow && catDateCols.length) dt.pivotRow = catDateCols[0].key;
-      fillSelect($('pivotRowSel'), catDateCols, dt.pivotRow);
-      fillSelect($('pivotColSel'), catCols0, dt.pivotCol, t('pivotNoneOption'));
-      fillSelect($('pivotValSel'), numCols, dt.pivotVal, t('countOption'));
-      $('pivotAggSel').value = dt.pivotAgg;
-    }
-    renderDashActiveFilters();
-  }
-
-  /* ══════════════════ ตัวกรองต่อคอลัมน์ของตารางในแดชบอร์ด — แบบ popup (Excel-style) ══════════════════
-     เดิมเคยเป็นแถวกรองตรึงอยู่ตลอดทีละคอลัมน์ ซึ่งรกมากเมื่อคอลัมน์เยอะ (ผู้ใช้รายงาน) — เปลี่ยนมาเป็น:
-     ไอคอน 🔽 ที่หัวคอลัมน์ (เฉพาะโหมดรายการ, วาดใน renderDashTableBody) + แถบ chip ตัวกรองที่ active
-     อยู่เหนือตาราง (แสดงได้ทั้ง 2 โหมด เพราะตัวกรองมีผลก่อน pivot เสมอ) กด "+ ตัวกรอง" เพื่อเลือกคอลัมน์ที่
-     ยังไม่ได้กรองแล้วเปิด popup แบบเดียวกับกดไอคอนที่หัวคอลัมน์ */
-  function filterChipLabel(col, f) {
-    if (f.values) return f.values.length === 1 ? t('filterChipValue1', { col: col.label, v: f.values[0] }) : t('filterChipValues', { col: col.label, n: f.values.length });
-    var hasMin = f.min !== undefined && f.min !== '' && f.min !== null;
-    var hasMax = f.max !== undefined && f.max !== '' && f.max !== null;
-    if (hasMin && hasMax) return t('filterChipRange', { col: col.label, min: f.min, max: f.max });
-    if (hasMin) return t('filterChipMin', { col: col.label, v: f.min });
-    if (hasMax) return t('filterChipMax', { col: col.label, v: f.max });
-    return col.label;
-  }
-  function renderDashActiveFilters() {
-    var dt = state.dashTable;
-    var activeCols = state.columns.filter(function (c) { return !!dt.filters[c.key]; });
-    var html = activeCols.map(function (col) {
-      return '<span class="filter-chip" data-col="' + col.key + '"><span>' + escapeHtml(filterChipLabel(col, dt.filters[col.key])) + '</span>' +
-        '<button type="button" class="chip-edit" data-col="' + col.key + '" title="' + escapeAttr(t('filterIconTitle')) + '">' + uiIcon('pencil') + '</button>' +
-        '<button type="button" class="chip-x" data-col="' + col.key + '" aria-label="Remove filter">' + uiIcon('x') + '</button></span>';
-    }).join('');
-    html += '<button type="button" class="btn sm add-filter" id="addFilterBtn">' + escapeHtml(t('addFilterBtn')) + '</button>';
-    if (activeCols.length) html += '<button type="button" class="btn sm danger clear-filters" id="clearAllFiltersBtn">' + escapeHtml(t('clearAllFiltersBtn')) + '</button>';
-    $('dashActiveFilters').innerHTML = html;
-    [].forEach.call($('dashActiveFilters').querySelectorAll('.chip-x'), function (btn) {
-      btn.addEventListener('click', function () {
-        delete dt.filters[btn.getAttribute('data-col')];
-        renderDashActiveFilters(); renderDashTableBody();
-      });
-    });
-    [].forEach.call($('dashActiveFilters').querySelectorAll('.chip-edit'), function (btn) {
-      btn.addEventListener('click', function () {
-        var col = state.columns.filter(function (c) { return c.key === btn.getAttribute('data-col'); })[0];
-        openColumnFilterPopover(col, btn);
-      });
-    });
-    $('addFilterBtn').addEventListener('click', function () { openAddFilterPicker($('addFilterBtn')); });
-    if ($('clearAllFiltersBtn')) {
-      $('clearAllFiltersBtn').addEventListener('click', function () {
-        dt.filters = {};
-        renderDashActiveFilters(); renderDashTableBody();
-      });
-    }
-  }
-
   /* ── กลไก popup กลาง ใช้ #filterPopover จุดเดียวสร้างเนื้อหาใหม่ทุกครั้งที่เปิด (ใช้ทั้งตัวกรองคอลัมน์
      และเลือกคอลัมน์ที่จะแสดง) ปิดเองเมื่อคลิกข้างนอก/กด Esc ── */
   var closeActivePopover = null;
@@ -2028,155 +1769,6 @@
   /* รายการค่าไม่ซ้ำของคอลัมน์หนึ่ง คำนวณจากแถวที่ผ่านตัวกรอง "คอลัมน์อื่นๆ" แล้ว (ไม่รวมตัวกรองของคอลัมน์
      นี้เอง) — แบบเดียวกับ Excel AutoFilter ที่รายการ checkbox แคบลงตามตัวกรองที่ตั้งไว้แล้วในคอลัมน์อื่น */
   var COL_VALUE_LIST_CAP = 500;
-  function distinctValuesExcluding(colKey) {
-    var savedFilter = state.dashTable.filters[colKey];
-    delete state.dashTable.filters[colKey];
-    var seen = {}, out = [];
-    lastDashRows.forEach(function (row) {
-      if (!matchesDashFilters(row)) return;
-      var k = dashValueKey(row[colKey]);
-      if (!seen[k]) { seen[k] = true; out.push(k); }
-    });
-    if (savedFilter) state.dashTable.filters[colKey] = savedFilter;
-    out.sort(function (a, b) { return a.localeCompare(b, locale()); });
-    return out;
-  }
-
-  function openColumnFilterPopover(col, anchorEl) {
-    var dt = state.dashTable;
-    var f = dt.filters[col.key];
-    if (col.type === 'number' || col.type === 'date') {
-      var minV = f && f.min != null ? f.min : '', maxV = f && f.max != null ? f.max : ''; if (col.type === 'date') { minV = isValidDateInputValue(minV) ? minV : ''; maxV = isValidDateInputValue(maxV) ? maxV : ''; }
-      var inType = col.type === 'date' ? 'date' : 'number';
-      var html = '<div class="fp-title">' + escapeHtml(col.label) + '</div>' +
-        '<div class="fp-range">' +
-        '<label>' + escapeHtml(t('filterMin')) + '<input type="' + inType + '" class="fp-min" value="' + escapeAttr(minV) + '"></label>' +
-        '<label>' + escapeHtml(t('filterMax')) + '<input type="' + inType + '" class="fp-max" value="' + escapeAttr(maxV) + '"></label>' +
-        '</div>' +
-        '<div class="fp-actions"><button type="button" class="fp-link fp-clear">' + escapeHtml(t('filterClearThisBtn')) + '</button>' +
-        '<div class="fp-btns"><button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-      openPopover(html, anchorEl, function (el, close) {
-        var applyRange = function () {
-          var minEl = el.querySelector('.fp-min'), maxEl = el.querySelector('.fp-max');
-          var nf = {};
-          if (minEl.value !== '') nf.min = minEl.value;
-          if (maxEl.value !== '') nf.max = maxEl.value;
-          if (nf.min !== undefined || nf.max !== undefined) dt.filters[col.key] = nf; else delete dt.filters[col.key];
-          renderDashActiveFilters(); renderDashTableBody();
-        };
-        el.querySelector('.fp-apply').addEventListener('click', function () { applyRange(); close(); });
-        el.querySelector('.fp-clear').addEventListener('click', function () { delete dt.filters[col.key]; renderDashActiveFilters(); renderDashTableBody(); close(); });
-      });
-      return;
-    }
-    /* category/text: รายการ checkbox แบบ Excel + ช่องค้นหาแคบรายการ (คอลัมน์ข้อความอิสระอาจมีค่าไม่ซ้ำเยอะ) */
-    var allValues = distinctValuesExcluding(col.key);
-    var selected = f && f.values ? f.values : null; // null = ยังไม่กรอง (ถือว่าติ๊กครบทุกค่า)
-    var pending = {}; allValues.forEach(function (v) { pending[v] = !selected || selected.indexOf(v) !== -1; });
-    var htmlCat = '<div class="fp-title">' + escapeHtml(col.label) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('filterSearchPh')) + '">' +
-      '<div class="fp-quick"><button type="button" class="fp-all">' + escapeHtml(t('filterSelectAllBtn')) + '</button>' +
-      '<button type="button" class="fp-none">' + escapeHtml(t('filterSelectNoneBtn')) + '</button></div>' +
-      '<div class="fp-list"></div>' +
-      '<div class="fp-actions"><button type="button" class="fp-link fp-clear">' + escapeHtml(t('filterClearThisBtn')) + '</button>' +
-      '<div class="fp-btns"><button type="button" class="btn sm secondary fp-cancel">' + escapeHtml(t('filterCancelBtn')) + '</button>' +
-      '<button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-    openPopover(htmlCat, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderList(query) {
-        var q = (query || '').toLowerCase();
-        var vals = q ? allValues.filter(function (v) { return v.toLowerCase().indexOf(q) !== -1; }) : allValues;
-        if (!vals.length) { listEl.innerHTML = '<div class="fp-empty">' + escapeHtml(t('filterEmptyList')) + '</div>'; return; }
-        listEl.innerHTML = vals.slice(0, COL_VALUE_LIST_CAP).map(function (v) {
-          return '<label class="fp-item"><input type="checkbox" class="fp-chk" data-v="' + escapeAttr(v) + '"' + (pending[v] ? ' checked' : '') + '><span>' + escapeHtml(v) + '</span></label>';
-        }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-chk'), function (chk) {
-          chk.addEventListener('change', function () { pending[chk.getAttribute('data-v')] = chk.checked; });
-        });
-      }
-      renderList('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderList(e.target.value); });
-      el.querySelector('.fp-all').addEventListener('click', function () { allValues.forEach(function (v) { pending[v] = true; }); renderList(el.querySelector('.fp-search').value); });
-      el.querySelector('.fp-none').addEventListener('click', function () { allValues.forEach(function (v) { pending[v] = false; }); renderList(el.querySelector('.fp-search').value); });
-      el.querySelector('.fp-cancel').addEventListener('click', close);
-      el.querySelector('.fp-clear').addEventListener('click', function () { delete dt.filters[col.key]; renderDashActiveFilters(); renderDashTableBody(); close(); });
-      el.querySelector('.fp-apply').addEventListener('click', function () {
-        var chosen = allValues.filter(function (v) { return pending[v]; });
-        if (chosen.length === allValues.length) delete dt.filters[col.key]; // เลือกครบทุกค่า = ไม่ต้องกรอง
-        else dt.filters[col.key] = { values: chosen };
-        renderDashActiveFilters(); renderDashTableBody();
-        close();
-      });
-    });
-  }
-
-  function openAddFilterPicker(anchorEl) {
-    var unfiltered = state.columns.filter(function (c) { return !state.dashTable.filters[c.key]; });
-    var html = '<div class="fp-title">' + escapeHtml(t('addFilterPickTitle')) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('filterSearchPh')) + '">' +
-      '<div class="fp-list"></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderPick(query) {
-        var q = (query || '').toLowerCase();
-        var cols = q ? unfiltered.filter(function (c) { return c.label.toLowerCase().indexOf(q) !== -1; }) : unfiltered;
-        if (!cols.length) { listEl.innerHTML = '<div class="fp-empty">' + escapeHtml(t('filterEmptyList')) + '</div>'; return; }
-        listEl.innerHTML = cols.map(function (c) { return '<div class="fp-item" data-col="' + c.key + '"><span>' + escapeHtml(c.label) + '</span></div>'; }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-item'), function (item) {
-          item.addEventListener('click', function () {
-            var col = state.columns.filter(function (c) { return c.key === item.getAttribute('data-col'); })[0];
-            close();
-            openColumnFilterPopover(col, anchorEl);
-          });
-        });
-      }
-      renderPick('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderPick(e.target.value); });
-    });
-  }
-
-  /* ══════════════════ เลือกคอลัมน์ที่จะแสดงในตารางของแดชบอร์ด (ซ่อน/แสดง) ══════════════════
-     ใช้เมื่อไฟล์มีคอลัมน์เยอะมาก (เช่นออกจากระบบ CMMS/work order) — ใช้ popup เดียวกัน สลับทันทีไม่ต้องกด
-     Apply (แค่ซ่อน/แสดงคอลัมน์ ไม่กระทบข้อมูล ทำ/undo ได้ง่ายกว่าตัวกรอง) ไม่กระทบตัวเลือกคอลัมน์ของ Pivot */
-  function openColumnVisibilityPopover(anchorEl) {
-    var dt = state.dashTable;
-    var html = '<div class="fp-title">' + escapeHtml(t('columnsPopoverTitle')) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('columnsSearchPh')) + '">' +
-      '<div class="fp-quick"><button type="button" class="fp-all">' + escapeHtml(t('filterSelectAllBtn')) + '</button>' +
-      '<button type="button" class="fp-none">' + escapeHtml(t('filterSelectNoneBtn')) + '</button></div>' +
-      '<div class="fp-list"></div>' +
-      '<div class="fp-actions"><span></span><div class="fp-btns"><button type="button" class="btn sm fp-close">' + escapeHtml(t('columnsCloseBtn')) + '</button></div></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderCols(query) {
-        var q = (query || '').toLowerCase();
-        var cols = q ? state.columns.filter(function (c) { return c.label.toLowerCase().indexOf(q) !== -1; }) : state.columns;
-        listEl.innerHTML = cols.map(function (c) {
-          return '<label class="fp-item"><input type="checkbox" class="fp-chk" data-col="' + c.key + '"' + (dt.hiddenCols[c.key] ? '' : ' checked') + '><span>' + escapeHtml(c.label) + '</span></label>';
-        }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-chk'), function (chk) {
-          chk.addEventListener('change', function () {
-            if (chk.checked) delete dt.hiddenCols[chk.getAttribute('data-col')]; else dt.hiddenCols[chk.getAttribute('data-col')] = true;
-            renderDashTableBody();
-          });
-        });
-      }
-      renderCols('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderCols(e.target.value); });
-      el.querySelector('.fp-all').addEventListener('click', function () { state.columns.forEach(function (c) { delete dt.hiddenCols[c.key]; }); renderCols(el.querySelector('.fp-search').value); renderDashTableBody(); });
-      el.querySelector('.fp-none').addEventListener('click', function () { state.columns.forEach(function (c) { dt.hiddenCols[c.key] = true; }); renderCols(el.querySelector('.fp-search').value); renderDashTableBody(); });
-      el.querySelector('.fp-close').addEventListener('click', close);
-    });
-  }
-
-  function renderDashboardTable(rows) {
-    if (!rows.length || !state.columns.length) { $('dashTableCard').style.display = 'none'; return false; }
-    lastDashRows = rows;
-    renderDashTableControls();
-    renderDashTableBody();
-    $('dashTableCard').style.display = 'block';
-    return true;
-  }
 
   /* อัปเดตปุ่มลบที่เลือก + การ์ดสถิติ "เลือกไว้" จาก state.selected ตรงๆ — เรียกทั้งจาก renderTable()
      (หลัง render ใหม่ทั้งตาราง) และจาก event ของ checkbox เดี่ยวๆ (ไม่ต้อง render ใหม่ทั้งตาราง) */
@@ -2710,7 +2302,6 @@
      รองรับการเลือกหลายเซลล์ด้วย Shift+คลิก เท่านั้น (ไม่รองรับลากเมาส์เลือกตรงๆ เพราะจะชนกับการลากเลือก
      ข้อความในช่อง input ของแต่ละเซลล์) ส่วนการลาก "fill handle" ใช้จุดเล็กๆ ที่มุมขวาล่างของกรอบที่เลือกแทน */
   var fillDrag = null; // ตัวแปรชั่วคราวระหว่างลาก ไม่ต้อง persist
-  function clearCellSel() { state.cellSel = null; renderCellSelOverlay(); }
   function cellTd(id, colKey) { return $('dataTable').querySelector('td[data-id="' + id + '"][data-col="' + colKey + '"]'); }
   /* แปลง state.cellSel (id/key) เป็นตำแหน่งแถว/คอลัมน์ที่แสดงผลอยู่ตอนนี้ (index ใน pageRows ปัจจุบัน + ลำดับ
      คอลัมน์ใน state.columns) คืน null ถ้าเซลล์ปลายด้านใดด้านหนึ่งไม่ได้อยู่ในหน้าที่แสดงอยู่ตอนนี้ */
@@ -3295,12 +2886,6 @@
   var charts = { bar: null, line: null, pie: null, domain1: null, domain2: null };
   var MAX_CHART_CATS = 8;
 
-  function statOf(rows, key) {
-    var vals = rows.map(function (r) { return r[key]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); });
-    if (!vals.length) return null;
-    var sum = vals.reduce(function (a, b) { return a + b; }, 0);
-    return { sum: sum, avg: sum / vals.length, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals), count: vals.length };
-  }
   /* รวมยอด (หรือถ้าไม่มีคอลัมน์ตัวเลข — นับจำนวนแถว) แยกตามค่าของคอลัมน์หมวดหมู่ — เอาเฉพาะ top N
      ค่าที่มากที่สุด รวมที่เหลือเป็น "อื่นๆ" กันกราฟรกเกินอ่านได้ถ้ามีหลายสิบหมวดหมู่ */
   function aggregateByCategory(rows, catKey, numKey) {
@@ -3334,35 +2919,6 @@
       map[k] = (map[k] || 0) + (numKey ? (typeof r[numKey] === 'number' ? r[numKey] : 0) : 1);
     });
     return Object.keys(map).sort().map(function (k) { return [k, map[k]]; });
-  }
-  function destroyChart(key) { if (charts[key]) { try { charts[key].destroy(); } catch (e) {} charts[key] = null; } }
-  /* Stage 8 (ตามที่ผู้ใช้ขอ — บั๊กที่ยืนยันแล้ว): เดิมพอกดดริลดาวน์ (คลิกกราฟวงกลม/แท่ง) จนเหลือ 1 แถว
-     กราฟเส้น/แนวโน้มจะมีจุดข้อมูลไม่พอ (lineEntries.length<2) แล้วโดนสั่ง display:none ทั้งการ์ดไปเลย —
-     ตอนนี้การ์ดคู่กันอยู่ใน Project Control แล้ว พอฝั่งหนึ่งหายไปเฉยๆ กริด 2 คอลัมน์เลยดูเหมือนพังครึ่งนึง
-     เปลี่ยนเป็นซ่อนแค่ canvas แล้วโชว์ข้อความอธิบายแทน การ์ดยังคงอยู่ที่เดิม ไม่ทำให้ผังเพี้ยน */
-  function setChartEmptyNote(cardId, show, msg) {
-    var card = $(cardId); if (!card) return;
-    var wrap = card.querySelector('.chart-wrap'); if (!wrap) return;
-    var cv = wrap.querySelector('canvas');
-    var note = wrap.querySelector('.f61-chart-empty-note');
-    if (show) {
-      if (cv) cv.style.visibility = 'hidden';
-      if (!note) { note = document.createElement('div'); note.className = 'f61-chart-empty-note mini'; wrap.appendChild(note); }
-      note.textContent = msg; note.style.display = '';
-    } else {
-      if (cv) cv.style.visibility = '';
-      if (note) note.style.display = 'none';
-    }
-  }
-
-  /* เรียงคอลัมน์จากค่าไม่ซ้ำน้อยไปมาก — คอลัมน์ที่ค่าซ้ำกันบ่อย (เช่น "หมวดหมู่") เหมาะเป็นค่าเริ่มต้นของ
-     แกนกราฟ/แถว pivot มากกว่าคอลัมน์ที่ค่าไม่ซ้ำเกือบทุกแถว (เช่น "ชื่อสินค้า" ที่บังเอิญถูกเดาเป็น category
-     เพราะมีข้อมูลน้อยแถว) — ใช้ร่วมกันทั้งกราฟและตัวเลือก "แถว" ของ Pivot */
-  function sortByUniqCountAsc(cols, rows) {
-    return cols.map(function (c) {
-      var uniq = {}; rows.forEach(function (r) { var v = r[c.key]; if (v !== null && v !== undefined && v !== '') uniq[String(v)] = true; });
-      return { col: c, uniqCount: Object.keys(uniq).length };
-    }).sort(function (a, b) { return a.uniqCount - b.uniqCount; }).map(function (e) { return e.col; });
   }
 
   /* ── เลือกชนิดกราฟเองได้ต่อการ์ด (แท่งแนวตั้ง/แนวนอน/เส้น/วงกลม/โดนัท) — ข้อมูลชุดเดียวกัน (labels+data)
@@ -3404,58 +2960,10 @@
     };
   }
 
-  /* ── เส้นแนวโน้ม + พยากรณ์ (Trendline/Forecast) สำหรับกราฟเส้นตามเวลา ── หาสมการเส้นตรงแบบ least-squares
-     ธรรมดา (x = ลำดับจุดข้อมูล 0..n-1, y = ค่าจริง) แล้วต่อเส้นออกไปอีก 3 จุดข้างหน้า — เจตนาให้เรียบง่าย
-     พอเห็นทิศทาง ไม่ใช่โมเดลพยากรณ์ทางสถิติซับซ้อน (ไม่รองรับฤดูกาล/ความผันผวนที่ซับซ้อนกว่าเส้นตรง) */
-  function linearRegression(data) {
-    var n = data.length, sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-    for (var i = 0; i < n; i++) { sumX += i; sumY += data[i]; sumXY += i * data[i]; sumXX += i * i; }
-    var denom = n * sumXX - sumX * sumX;
-    var slope = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
-    return { slope: slope, intercept: (sumY - slope * sumX) / n };
-  }
-  /* ต่อป้ายวันที่ไปข้างหน้าอีก count จุด โดยใช้ช่วงห่างเดียวกับ 2 จุดสุดท้ายของข้อมูลจริง (เผื่อข้อมูลไม่ได้
-     เรียงรายวันเป๊ะ เช่น รวมยอดรายสัปดาห์/รายเดือนที่บังเอิญมาจาก aggregateByDate ทีละวันแต่ห่างกันสม่ำเสมอ) */
-  function nextDateLabels(labels, count) {
-    var n = labels.length;
-    var lastDate = new Date(labels[n - 1] + 'T00:00:00Z'), prevDate = new Date(labels[n - 2] + 'T00:00:00Z');
-    var stepMs = lastDate.getTime() - prevDate.getTime();
-    if (!isFinite(stepMs) || stepMs <= 0) stepMs = 86400000; // เผื่อกรณีผิดปกติ — ถอยไปทีละ 1 วันเป็นค่าเริ่มต้น
-    var out = [];
-    for (var i = 1; i <= count; i++) out.push(new Date(lastDate.getTime() + stepMs * i).toISOString().slice(0, 10));
-    return out;
-  }
-  /* แก้ไข cfg (ผลจาก buildChartConfig('line', ...)) ให้มีเส้นแนวโน้มเพิ่มมาอีกเส้น — ยืดแกน labels ออกไป
-     3 จุดข้างหน้า, เติม null ในชุดข้อมูลจริงช่วงพยากรณ์ (Chart.js เว้นช่วงเส้นให้เองเมื่อเจอ null ไม่ลากเส้น
-     มั่วช่วงที่ไม่มีข้อมูลจริง), โชว์ legend เพื่อแยกเส้นจริง/เส้นแนวโน้มออกจากกันให้ชัด */
-  function addTrendlineToLineConfig(cfg, labels, data, seriesLabel) {
-    var FORECAST_N = 3;
-    var reg = linearRegression(data);
-    var forecastLabels = nextDateLabels(labels, FORECAST_N);
-    var allLabels = labels.concat(forecastLabels);
-    cfg.data.labels = allLabels;
-    cfg.data.datasets[0].label = seriesLabel;
-    cfg.data.datasets[0].data = data.concat(forecastLabels.map(function () { return null; }));
-    cfg.data.datasets.push({
-      label: t('trendlineDatasetLabel'),
-      data: allLabels.map(function (_, i) { return reg.slope * i + reg.intercept; }),
-      borderColor: chartTheme().axis, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, tension: 0
-    });
-    cfg.options.plugins.legend.display = true;
-    return cfg;
-  }
-
   /* ── Stage 3: กรองจากการคลิกกราฟ (drill-down) — ใช้ร่วมกันทั้งมุมมองตาราง (matchesFilters ด้านบน)
      และแดชบอร์ด (renderDashboard คำนวณจาก state.rows ที่ผ่าน drill แล้วเสมอ) ── */
   function setDrill(key, colLabel, value) {
     state.drill = { key: key, label: colLabel, value: value };
-    updateDrillBanner();
-    renderDashboard();
-    if (currentView === 'table') renderTable();
-  }
-  /* Stage 9: กรองด้วยเงื่อนไข (predicate) แทนค่าตายตัว — ใช้กับการ์ด Attention Center */
-  function setDrillPredicate(colLabel, valueLabel, predicateFn) {
-    state.drill = { key: null, label: colLabel, value: valueLabel, predicate: predicateFn };
     updateDrillBanner();
     renderDashboard();
     if (currentView === 'table') renderTable();
@@ -3475,122 +2983,7 @@
     } else { banner.style.display = 'none'; }
   }
 
-  /* ── Stage 3: เลือกคอลัมน์ที่ใช้ทำกราฟเอง (dropdown ต่อการ์ด) — null/ไม่เคยแตะ = ให้ระบบเดาที่ดีที่สุด
-     ให้เองทุกครั้งที่ข้อมูลเปลี่ยน, พอผู้ใช้เลือกเองครั้งหนึ่งแล้วจะ "ติด" ค่านั้นไว้จนกว่าจะเปลี่ยนอีก ── */
-  function resolveColChoice(chosenKey, cols, fallback) {
-    if (chosenKey) { var found = cols.filter(function (c) { return c.key === chosenKey; })[0]; if (found) return found; }
-    return fallback || null;
-  }
-  function fillSelect(el, items, currentKey, extraOption) {
-    var html = '';
-    if (extraOption) html += '<option value="">' + escapeHtml(extraOption) + '</option>';
-    items.forEach(function (c) { html += '<option value="' + c.key + '"' + (c.key === currentKey ? ' selected' : '') + '>' + escapeHtml(c.label) + '</option>'; });
-    el.innerHTML = html;
-    el.disabled = !items.length;
-  }
-
-  /* ══════════════════ แดชบอร์ดเฉพาะทาง (ซ่อมบำรุง/โครงการ/กฎหมาย) ══════════════════
-     เดาประเภทตารางจาก "ชื่อคอลัมน์" (ไทย+อังกฤษ) แล้วแนะนำ KPI/กราฟที่ตรงกับงานจริงแทนการเดาทั่วไป —
-     อ้างอิงจากงานวิจัยจริงตอนออกแบบ (Maintenance KPI: IBM/Upkeep, Project KPI: ClearPoint) ไม่ใช่เดาส่งๆ
-     หลักการจับคู่: ให้แต่ละ "บทบาท" (role) มีคำค้นหลายคำ (ไทย/อังกฤษ) ค้นหาแบบ substring กับชื่อคอลัมน์ที่
-     ตัดช่องว่าง/underscore ออกแล้ว (กัน "Plan Start" vs "PlanStart" ไม่ตรงกัน) แต่ละ role มี "น้ำหนัก" —
-     role ที่เป็นเอกลักษณ์ของโดเมนนั้นจริงๆ (เช่น "workorder" ของซ่อมบำรุง, "มาตรา" ของกฎหมาย) ได้น้ำหนักสูง
-     กว่า role ทั่วไปที่หลายโดเมนมีร่วมกัน (เช่น "status") กันตารางอื่นถูกเดาผิดโดเมน — โดเมนที่คะแนนรวมสูง
-     สุดและถึงเกณฑ์ขั้นต่ำ (5) ถึงจะถือว่า "ตรวจพบ" ผู้ใช้เลือกแม่แบบเองทับได้เสมอผ่าน dropdown */
-  var DOMAIN_MIN_SCORE = 5;
-  var DOMAIN_ROLES = {
-    maintenance: {
-      workorder: { w: 3, kw: ['workorder', 'ใบสั่งงาน', 'เลขที่งาน'] },
-      equipmentno: { w: 2, kw: ['equipmentno', 'รหัสเครื่องจักร', 'รหัสอุปกรณ์'] },
-      equipmenttype: { w: 2, kw: ['equipmenttype', 'ประเภทเครื่องจักร', 'ประเภทอุปกรณ์'] },
-      downtime: { w: 3, kw: ['downtime', 'เวลาหยุด', 'หยุดทำงาน'] },
-      planstart: { w: 1, kw: ['planstart', 'planworkstart', 'กำหนดเริ่ม'] },
-      planfinish: { w: 1, kw: ['planfinish', 'planworkfinish', 'กำหนดเสร็จ'] },
-      actstart: { w: 1, kw: ['actworkstart', 'actualstart', 'เริ่มปฏิบัติงาน', 'เริ่มจริง'] },
-      actend: { w: 1, kw: ['actworkend', 'actualend', 'เสร็จปฏิบัติงาน', 'เสร็จจริง'] },
-      matcost: { w: 1, kw: ['matcost', 'materialcost', 'ค่าวัสดุ', 'ค่าอะไหล่'] },
-      laborcost: { w: 1, kw: ['laborcost', 'labourcost', 'ค่าแรง'] },
-      othercost: { w: 1, kw: ['othercost', 'ค่าใช้จ่ายอื่น'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      priority: { w: 1, kw: ['priority', 'ความสำคัญ', 'ลำดับความสำคัญ'] },
-      failuremode: { w: 2, kw: ['failuremode', 'failure mode', 'อาการเสีย', 'สาเหตุเสีย', 'รูปแบบการเสีย'] },
-      subsystem: { w: 2, kw: ['subsystem', 'ระบบย่อย', 'ระบบที่ขัดข้อง'] }
-    },
-    project: {
-      projectname: { w: 2, kw: ['projectname', 'ชื่อโครงการ', 'โครงการ'] },
-      budget: { w: 3, kw: ['budget', 'งบประมาณ', 'plannedcost', 'planbudget'] },
-      actualcost: { w: 2, kw: ['actualcost', 'ใช้จริง', 'ค่าใช้จ่ายจริง'] },
-      percentcomplete: { w: 3, kw: ['percentcomplete', 'percentcompleted', 'ความคืบหน้า', 'เปอร์เซ็นต์ความคืบหน้า'] },
-      startdate: { w: 1, kw: ['startdate', 'วันที่เริ่ม'] },
-      enddate: { w: 1, kw: ['enddate', 'วันที่สิ้นสุด', 'กำหนดเสร็จ'] },
-      milestone: { w: 1, kw: ['milestone', 'เป้าหมาย'] },
-      phase: { w: 1, kw: ['phase', 'เฟส'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      owner: { w: 1, kw: ['owner', 'ผู้รับผิดชอบ', 'ผู้จัดการโครงการ'] }
-    },
-    legal: {
-      section: { w: 3, kw: ['มาตรา', 'section', 'article'] },
-      lawcategory: { w: 2, kw: ['หมวด', 'ลักษณะ', 'category'] },
-      lawname: { w: 2, kw: ['พระราชบัญญัติ', 'ประมวลกฎหมาย', 'พรบ', 'กฎหมาย', 'act', 'statute'] },
-      readstatus: { w: 1, kw: ['อ่านแล้ว', 'สถานะการอ่าน', 'status'] },
-      penalty: { w: 1, kw: ['โทษ', 'บทลงโทษ', 'penalty'] }
-    },
-    risk: {
-      likelihood: { w: 3, kw: ['likelihood', 'probability', 'โอกาสเกิด', 'ความน่าจะเป็น', 'โอกาส'] },
-      impact: { w: 3, kw: ['impact', 'severity', 'ผลกระทบ', 'ความรุนแรง'] },
-      risklevel: { w: 2, kw: ['risklevel', 'riskscore', 'riskrating', 'ระดับความเสี่ยง', 'คะแนนความเสี่ยง'] },
-      riskcategory: { w: 2, kw: ['riskcategory', 'ประเภทความเสี่ยง', 'หมวดความเสี่ยง', 'ลักษณะความเสี่ยง'] },
-      riskname: { w: 1, kw: ['ความเสี่ยง', 'risk'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      owner: { w: 1, kw: ['riskowner', 'ผู้รับผิดชอบ', 'owner'] },
-      mitigation: { w: 1, kw: ['mitigation', 'มาตรการ', 'แผนจัดการ', 'แผนรองรับ', 'แผนลดความเสี่ยง'] }
-    },
-    finance: {
-      income: { w: 3, kw: ['รายรับ', 'รายได้', 'income', 'revenue'] },
-      expense: { w: 3, kw: ['รายจ่าย', 'ค่าใช้จ่าย', 'expense', 'cost', 'spending'] },
-      amount: { w: 2, kw: ['จำนวนเงิน', 'ยอดเงิน', 'มูลค่า', 'amount'] },
-      txntype: { w: 2, kw: ['ประเภทรายการ', 'ประเภทธุรกรรม', 'transactiontype'] },
-      category: { w: 2, kw: ['หมวดหมู่', 'category'] },
-      date: { w: 1, kw: ['date', 'วันที่'] },
-      account: { w: 1, kw: ['บัญชี', 'ช่องทาง', 'account', 'วิธีชำระ', 'paymentmethod'] },
-      description: { w: 1, kw: ['รายละเอียด', 'คำอธิบาย', 'description', 'note'] }
-    },
-    reading: {
-      pages: { w: 3, kw: ['จำนวนหน้า', 'pages', 'pagecount'] },
-      finishdate: { w: 3, kw: ['วันที่อ่านจบ', 'อ่านจบ', 'finishdate', 'datefinished', 'completeddate'] },
-      booktitle: { w: 2, kw: ['ชื่อหนังสือ', 'ชื่อเรื่อง', 'booktitle', 'title'] },
-      genre: { w: 2, kw: ['แนวหนังสือ', 'ประเภทหนังสือ', 'หมวดหมู่', 'genre'] },
-      rating: { w: 2, kw: ['คะแนน', 'ให้ดาว', 'rating'] },
-      author: { w: 1, kw: ['ผู้แต่ง', 'นักเขียน', 'author'] },
-      startdate: { w: 1, kw: ['วันที่เริ่มอ่าน', 'เริ่มอ่าน', 'startdate', 'datestarted'] },
-      status: { w: 1, kw: ['สถานะ', 'status'] }
-    }
-  };
   function normLabel(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s_\-]+/g, ''); }
-  function matchDomainRoles(columns, roleDefs) {
-    var used = {}, roles = {}, score = 0;
-    Object.keys(roleDefs).forEach(function (roleKey) {
-      var def = roleDefs[roleKey];
-      var found = columns.filter(function (c) { return !used[c.key]; }).filter(function (c) {
-        var nl = normLabel(c.label);
-        return def.kw.some(function (kw) { return nl.indexOf(normLabel(kw)) !== -1; });
-      })[0];
-      if (found) { roles[roleKey] = found; used[found.key] = true; score += def.w; }
-    });
-    return { roles: roles, score: score };
-  }
-  function detectDomain(cols) {
-    var best = null;
-    ['maintenance', 'project', 'legal', 'risk', 'finance', 'reading'].forEach(function (id) {
-      var m = matchDomainRoles(cols || state.columns, DOMAIN_ROLES[id]);
-      if (m.score >= DOMAIN_MIN_SCORE && (!best || m.score > best.score)) best = { id: id, roles: m.roles, score: m.score };
-    });
-    return best;
-  }
-  /* ══════════════════ ปรับสีการ์ด/กล่อง (แท็บ "แดชบอร์ด" + "กำหนดเอง") ══════════════════
-     state.cardColors[role] = {bg, accent, gradient} — role คือชื่อบทบาทการ์ด ไม่ผูกกับแม่แบบที่กำลังเปิดอยู่
-     (เช่น role "domainChart1" ใช้สีเดียวกันไม่ว่าจะสลับไปแม่แบบซ่อมบำรุง/โครงการ/อื่นๆ) เพื่อไม่ต้องเก็บสี
-     แยกทีละแม่แบบ — ผู้ใช้ตั้งสีการ์ด "กราฟที่ 1" ไว้ครั้งเดียว ใช้ได้กับทุกแม่แบบที่มีกราฟที่ 1 */
   function shadeColor(hex, percent) {
     /* ผสมสีเข้าหาขาว (percent บวก = สว่างขึ้น) ใช้คำนวณสีคู่ไล่เฉด (gradient) จากสีเดียวที่ผู้ใช้เลือก */
     var m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -3621,478 +3014,6 @@
         if (onPick) onPick(hex);
       });
     });
-  }
-  function cardColorAccent(role) { return (state.cardColors[role] && state.cardColors[role].accent) || chartTheme().series[0]; }
-  function applyCardColor(elId, role) {
-    var el = $(elId);
-    if (!el) return;
-    var cfg = state.cardColors[role];
-    if (!cfg || !cfg.bg) { el.style.background = ''; return; }
-    el.style.background = cfg.gradient ? ('linear-gradient(135deg,' + cfg.bg + ',' + shadeColor(cfg.bg, 0.4) + ')') : cfg.bg;
-  }
-  function openCardColorPopover(role, anchorEl, onApply) {
-    var cur = state.cardColors[role] || {};
-    var html = '<div class="fp-title">' + escapeHtml(t('cardColorTitle')) + '</div>' +
-      '<div class="fp-range">' +
-      '<label>' + escapeHtml(t('cardBgColorLbl')) + '</label>' + colorSwatchRowHtml('cc-bg-row') +
-      '<label><input type="color" class="cc-bg" value="' + (cur.bg || '#ffffff') + '"> ' + escapeHtml(t('moreColorsLbl')) + '</label>' +
-      '<label class="cc-checkrow"><input type="checkbox" class="cc-grad"' + (cur.gradient ? ' checked' : '') + '> ' + escapeHtml(t('cardGradientLbl')) + '</label>' +
-      '<label>' + escapeHtml(t('cardAccentColorLbl')) + '</label>' + colorSwatchRowHtml('cc-accent-row') +
-      '<label><input type="color" class="cc-accent" value="' + (cur.accent || '#1E9E5A') + '"> ' + escapeHtml(t('moreColorsLbl')) + '</label>' +
-      '</div>' +
-      '<div class="fp-actions"><button type="button" class="btn sm ghost cc-reset">' + escapeHtml(t('cardColorResetBtn')) + '</button>' +
-      '<div class="fp-btns"><button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      function doApply() {
-        state.cardColors[role] = { bg: el.querySelector('.cc-bg').value, gradient: el.querySelector('.cc-grad').checked, accent: el.querySelector('.cc-accent').value };
-        onApply();
-        persistDebounced();
-      }
-      el.querySelector('.cc-reset').addEventListener('click', function () { delete state.cardColors[role]; onApply(); persistDebounced(); close(); });
-      el.querySelector('.fp-apply').addEventListener('click', function () { doApply(); close(); });
-      /* แตะสวอตช์ = ใช้สีทันทีแล้วปิด popover เลย (เหมือนกดปุ่มสีเติมใน Excel) ไม่ต้องกด "ใช้สีนี้" ซ้ำอีก */
-      wireColorSwatchRow(el, '.cc-bg-row', '.cc-bg', function () { doApply(); close(); });
-      wireColorSwatchRow(el, '.cc-accent-row', '.cc-accent', function () { doApply(); close(); });
-      /* ติ๊ก/ถอดไล่เฉด เห็นผลทันทีเช่นกัน ไม่ต้องกด "ใช้สีนี้" แยก — กันเคสติ๊กแล้วไม่กดอะไรต่อ ดูเหมือน
-         "ไล่สีไม่ได้" ทั้งที่จริงๆ แค่ยังไม่เคย apply เลย (popover ยังเปิดอยู่ให้ลองสีอื่นต่อได้) */
-      el.querySelector('.cc-grad').addEventListener('change', doApply);
-    }, true);
-  }
-  function renderStatTiles(containerId, tiles, role) {
-    var cfg = role ? state.cardColors[role] : null;
-    var accent = cfg && cfg.accent;
-    var tileBg = cfg && cfg.bg ? (cfg.gradient ? 'background:linear-gradient(135deg,' + cfg.bg + ',' + shadeColor(cfg.bg, 0.4) + ');' : 'background:' + cfg.bg + ';') : '';
-    var html = tiles.map(function (t) {
-      return '<div class="stat-tile"' + (tileBg ? ' style="' + tileBg + '"' : '') + '><div class="lbl">' + escapeHtml(t.label) + '</div><div class="val"' + (accent ? ' style="color:' + accent + '"' : '') + '>' + t.value +
-        (t.unit ? ' <span class="unit">' + escapeHtml(t.unit) + '</span>' : '') + '</div>' +
-        (t.sub ? '<div class="sub">' + escapeHtml(t.sub) + '</div>' : '') + '</div>';
-    }).join('');
-    $(containerId).innerHTML = html;
-  }
-  function hoursBetween(a, b) { return (b.getTime() - a.getTime()) / 3600000; }
-
-  function buildMaintenanceDomain(rows, roles) {
-    var tiles = [];
-    tiles.push({ label: t('mKpiTotalWO'), value: rows.length.toLocaleString(locale()) });
-    if (roles.downtime) {
-      var dtSum = rows.reduce(function (s, r) { var v = r[roles.downtime.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('mKpiDowntime'), value: dtSum.toLocaleString(locale(), { maximumFractionDigits: 1 }) });
-    }
-    var costCols = [roles.matcost, roles.laborcost, roles.othercost].filter(Boolean);
-    if (costCols.length) {
-      var costSum = rows.reduce(function (s, r) { return s + costCols.reduce(function (s2, c) { var v = r[c.key]; return s2 + (typeof v === 'number' ? v : 0); }, 0); }, 0);
-      tiles.push({ label: t('mKpiCost'), value: costSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.actstart && roles.actend) {
-      var durs = rows.map(function (r) {
-        var a = r[roles.actstart.key], b = r[roles.actend.key];
-        return (a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b) && b >= a) ? hoursBetween(a, b) : null;
-      }).filter(function (v) { return v !== null; });
-      if (durs.length) tiles.push({ label: t('mKpiMttr'), value: (durs.reduce(function (s, v) { return s + v; }, 0) / durs.length).toLocaleString(locale(), { maximumFractionDigits: 1 }) });
-    }
-    if (roles.actend && roles.planfinish) {
-      var both = rows.filter(function (r) { var a = r[roles.actend.key], b = r[roles.planfinish.key]; return a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b); });
-      if (both.length) {
-        var onTime = both.filter(function (r) { return r[roles.actend.key] <= r[roles.planfinish.key]; }).length;
-        tiles.push({ label: t('mKpiOnTimePct'), value: (onTime / both.length * 100).toLocaleString(locale(), { maximumFractionDigits: 0 }), unit: '%' });
-      }
-    }
-    if (roles.equipmentno) {
-      var eq = {}; rows.forEach(function (r) { var v = r[roles.equipmentno.key]; if (v !== null && v !== undefined && v !== '') eq[String(v)] = true; });
-      tiles.push({ label: t('dashboardMaintenanceEquipment'), value: Object.keys(eq).length.toLocaleString(locale()) });
-    }
-    if (roles.actend && roles.planfinish) {
-      var late = rows.filter(function(r){ var a=r[roles.actend.key], b=r[roles.planfinish.key]; return a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b) && a > b; }).length;
-      tiles.push({ label: t('mKpiLate'), value: late.toLocaleString(locale()) });
-    }
-    if (roles.equipmentno && roles.failuremode && (roles.actstart || roles.actend)) {
-      var dk = roles.actstart || roles.actend, groups = {}, intervals = [];
-      rows.forEach(function(r){ var d=r[dk.key]; if(!(d instanceof Date) || isNaN(d)) return; var eq=String(r[roles.equipmentno.key]||''); var fm=String(r[roles.failuremode.key]||''); if(!eq || !fm) return; (groups[eq]||(groups[eq]=[])).push(d.getTime()); });
-      Object.keys(groups).forEach(function(k){ var a=groups[k].sort(function(x,y){return x-y;}); for(var i=1;i<a.length;i++) intervals.push((a[i]-a[i-1])/86400000); });
-      if(intervals.length){ var mtbf=intervals.reduce(function(s,v){return s+v;},0)/intervals.length; tiles.push({ label:t('mKpiMtbf'), value:mtbf.toLocaleString(locale(),{maximumFractionDigits:1}), unit:'days' }); }
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.status) {
-      var e1 = aggregateByCategory(rows, roles.status.key, null);
-      chart1 = { title: t('mChartStatus'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.failuremode) {
-      var ef = aggregateByCategory(rows, roles.failuremode.key, null);
-      chart2 = { title: t('mChartFailureMode'), labels: ef.map(function (e) { return e[0]; }), data: ef.map(function (e) { return e[1]; }) };
-    } else if (roles.equipmenttype && costCols.length) {
-      var e2 = aggregateByCategory(rows, roles.equipmenttype.key, costCols[0].key);
-      chart2 = { title: t('mChartCostByType'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.priority) {
-      var e2b = aggregateByCategory(rows, roles.priority.key, null);
-      chart2 = { title: t('mChartCountByPriority'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleMaintenance'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  function avgByCategory(rows, catKey, numKey) {
-    var sums = {}, counts = {}, order = [];
-    rows.forEach(function (r) {
-      var k = r[catKey]; k = (k === null || k === undefined || k === '') ? t('emptyValueLabel') : String(k);
-      var v = r[numKey];
-      if (typeof v !== 'number') return;
-      if (!(k in sums)) { sums[k] = 0; counts[k] = 0; order.push(k); }
-      sums[k] += v; counts[k] += 1;
-    });
-    var entries = order.map(function (k) { return [k, sums[k] / counts[k]]; });
-    if (entries.length > MAX_CHART_CATS) entries = entries.slice(0, MAX_CHART_CATS);
-    return entries;
-  }
-
-  function buildProjectDomain(rows, roles) {
-    var tiles = [];
-    if (roles.budget) {
-      var budgetSum = rows.reduce(function (s, r) { var v = r[roles.budget.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiBudget'), value: budgetSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    var actualSum = null;
-    if (roles.actualcost) {
-      actualSum = rows.reduce(function (s, r) { var v = r[roles.actualcost.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiActual'), value: actualSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.budget && roles.actualcost) {
-      var budgetSum2 = rows.reduce(function (s, r) { var v = r[roles.budget.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiRemaining'), value: (budgetSum2 - actualSum).toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.percentcomplete) {
-      var vals = rows.map(function (r) { return r[roles.percentcomplete.key]; }).filter(function (v) { return typeof v === 'number'; });
-      if (vals.length) tiles.push({ label: t('pKpiAvgProgress'), value: (vals.reduce(function (s, v) { return s + v; }, 0) / vals.length).toLocaleString(locale(), { maximumFractionDigits: 1 }), unit: '%' });
-    }
-    if (roles.enddate && roles.percentcomplete) {
-      var now = new Date();
-      var overdue = rows.filter(function (r) {
-        var d = r[roles.enddate.key], p = r[roles.percentcomplete.key];
-        return d instanceof Date && !isNaN(d) && d < now && typeof p === 'number' && p < 100;
-      }).length;
-      tiles.push({ label: t('pKpiOverdue'), value: overdue.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.projectname && roles.percentcomplete) {
-      var e1 = avgByCategory(rows, roles.projectname.key, roles.percentcomplete.key);
-      chart1 = { title: t('pChartProgress'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return Math.round(e[1] * 10) / 10; }) };
-    }
-    if (roles.projectname && roles.actualcost) {
-      var e2 = aggregateByCategory(rows, roles.projectname.key, roles.actualcost.key);
-      chart2 = { title: t('pChartActualCost'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleProject'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  function buildLegalDomain(rows, roles) {
-    var tiles = [];
-    var sectionCol = roles.section;
-    if (sectionCol) {
-      var uniq = {}; rows.forEach(function (r) { var v = r[sectionCol.key]; if (v !== null && v !== undefined && v !== '') uniq[String(v)] = true; });
-      tiles.push({ label: t('lKpiSections'), value: Object.keys(uniq).length.toLocaleString(locale()) });
-    } else {
-      tiles.push({ label: t('lKpiSections'), value: rows.length.toLocaleString(locale()) });
-    }
-    if (roles.lawcategory) {
-      var uniqCat = {}; rows.forEach(function (r) { var v = r[roles.lawcategory.key]; if (v !== null && v !== undefined && v !== '') uniqCat[String(v)] = true; });
-      tiles.push({ label: t('lKpiCategories'), value: Object.keys(uniqCat).length.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.lawcategory) {
-      var e1 = aggregateByCategory(rows, roles.lawcategory.key, null);
-      chart1 = { title: t('lChartByCategory'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.readstatus) {
-      var e2 = aggregateByCategory(rows, roles.readstatus.key, null);
-      chart2 = { title: t('lChartByReadStatus'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.lawname) {
-      var e2b = aggregateByCategory(rows, roles.lawname.key, null);
-      chart2 = { title: t('lChartByLawName'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleLegal'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  /* ── ความเสี่ยง: มาตรฐาน risk register ทั่วไป (อ้างอิงจาก Smartsheet/RiskPublishing ตอนออกแบบ) —
-     Likelihood × Impact heat map เป็นภาพหลักที่คนวงการนี้คุ้นเคยที่สุด นอกเหนือจาก KPI/กราฟทั่วไป
-     ค่าคอลัมน์ likelihood/impact รับได้ทั้งตัวเลข (1-5 เป็นต้น) และข้อความระดับ (ต่ำ/กลาง/สูง, Low/Medium/
-     High) ผ่านตารางเทียบค่ามาตรฐาน — ต่างจากคอลัมน์ "สถานะ" ทั่วไปที่หลากหลายเกินจะเดา เพราะคำศัพท์
-     ระดับความเสี่ยงเป็นมาตรฐานสากล (ISO 31000) ที่ใช้คำซ้ำกันในแทบทุกองค์กรจริงๆ */
-  var RISK_LEVEL_RANK = {
-    verylow: 1, rare: 1, unlikely: 1, insignificant: 1, minor: 1, low: 1,
-    'ต่ำมาก': 1, 'น้อยมาก': 1, 'ต่ำ': 1, 'น้อย': 1,
-    possible: 2, moderate: 2, medium: 2,
-    'ปานกลาง': 2, 'กลาง': 2, 'ค่อนข้างต่ำ': 2,
-    likely: 3, high: 3, major: 3,
-    'สูง': 3, 'มาก': 3, 'ค่อนข้างสูง': 3,
-    almostcertain: 4, veryhigh: 4, critical: 4, severe: 4,
-    'สูงมาก': 4, 'วิกฤต': 4, 'รุนแรงมาก': 4
-  };
-  function riskRankOf(v) {
-    if (typeof v === 'number' && isFinite(v)) return v;
-    var n = normLabel(v);
-    return RISK_LEVEL_RANK[n] !== undefined ? RISK_LEVEL_RANK[n] : null;
-  }
-  function riskScoreOf(row, likCol, impCol) {
-    var lr = likCol.type === 'number' ? (typeof row[likCol.key] === 'number' ? row[likCol.key] : null) : riskRankOf(row[likCol.key]);
-    var ir = impCol.type === 'number' ? (typeof row[impCol.key] === 'number' ? row[impCol.key] : null) : riskRankOf(row[impCol.key]);
-    return (lr == null || ir == null) ? null : lr * ir;
-  }
-  /* ลำดับค่าบนแกน: เรียงตามระดับที่รู้จัก (RISK_LEVEL_RANK) ก่อน ค่าที่เดาระดับไม่ได้ต่อท้ายตามลำดับที่เจอ */
-  function riskAxisLevels(rows, col) {
-    var seen = {}, order = [];
-    rows.forEach(function (r) {
-      var raw = r[col.key];
-      if (raw === null || raw === undefined || raw === '') return;
-      var key = String(raw);
-      if (!(key in seen)) { seen[key] = { raw: raw, rank: riskRankOf(raw) }; order.push(key); }
-    });
-    order.sort(function (a, b) {
-      var ra = seen[a].rank, rb = seen[b].rank;
-      if (ra != null && rb != null) return ra - rb;
-      if (ra != null) return -1;
-      if (rb != null) return 1;
-      return 0;
-    });
-    return order.map(function (k) { return seen[k].raw; });
-  }
-  var RISK_MATRIX_MAX_LEVELS = 6; // เกินนี้ไม่ใช่มาตราส่วนแบบ risk matrix จริงแล้ว (คงเป็นค่าตัวเลขอิสระ) ข้ามการวาดตาราง
-  function buildRiskMatrixHtml(rows, likCol, impCol) {
-    var likLevels = riskAxisLevels(rows, likCol);
-    var impLevels = riskAxisLevels(rows, impCol);
-    if (!likLevels.length || !impLevels.length || likLevels.length > RISK_MATRIX_MAX_LEVELS || impLevels.length > RISK_MATRIX_MAX_LEVELS) return null;
-    var nLik = likLevels.length, nImp = impLevels.length;
-    var counts = {};
-    rows.forEach(function (r) {
-      var lv = r[likCol.key], iv = r[impCol.key];
-      if (lv === null || lv === undefined || lv === '' || iv === null || iv === undefined || iv === '') return;
-      var k = String(lv) + '|' + String(iv);
-      counts[k] = (counts[k] || 0) + 1;
-    });
-    var impDesc = impLevels.slice().reverse(); // แสดงผลกระทบสูงสุดไว้บนสุด (ตามธรรมเนียม risk matrix)
-    var html = '<table class="risk-matrix"><thead><tr><th></th>' +
-      likLevels.map(function (l) { return '<th>' + escapeHtml(String(l)) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    impDesc.forEach(function (impVal, impDescIdx) {
-      var impRankIdx = nImp - 1 - impDescIdx; // ตำแหน่งจริงใน impLevels (0=ต่ำสุด)
-      html += '<tr><th>' + escapeHtml(String(impVal)) + '</th>';
-      likLevels.forEach(function (likVal, likIdx) {
-        var cnt = counts[String(likVal) + '|' + String(impVal)] || 0;
-        var frac = ((likIdx + 1) * (impRankIdx + 1)) / (nLik * nImp);
-        var bg = frac >= 0.66 ? 'color-mix(in srgb,var(--ome-err) 45%,transparent)' : frac >= 0.33 ? 'color-mix(in srgb,var(--ome-warn) 45%,transparent)' : 'color-mix(in srgb,var(--ome-ok) 30%,transparent)';
-        html += '<td style="background:' + bg + '">' + (cnt || '') + '</td>';
-      });
-      html += '</tr>';
-    });
-    html += '</tbody></table>';
-    return html;
-  }
-
-  function buildRiskDomain(rows, roles) {
-    var tiles = [];
-    tiles.push({ label: t('rKpiTotal'), value: rows.length.toLocaleString(locale()) });
-    if (roles.riskcategory) {
-      var uniqCat = {}; rows.forEach(function (r) { var v = r[roles.riskcategory.key]; if (v !== null && v !== undefined && v !== '') uniqCat[String(v)] = true; });
-      tiles.push({ label: t('rKpiCategories'), value: Object.keys(uniqCat).length.toLocaleString(locale()) });
-    }
-    var matrixHtml = null;
-    if (roles.likelihood && roles.impact) {
-      var scores = rows.map(function (r) { return riskScoreOf(r, roles.likelihood, roles.impact); }).filter(function (v) { return v !== null; });
-      if (scores.length) {
-        var avgScore = scores.reduce(function (s, v) { return s + v; }, 0) / scores.length;
-        tiles.push({ label: t('rKpiAvgScore'), value: avgScore.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-        var maxScore = Math.max.apply(null, scores);
-        var highCount = scores.filter(function (v) { return v >= maxScore * 0.66; }).length;
-        tiles.push({ label: t('rKpiHighCount'), value: highCount.toLocaleString(locale()) });
-      }
-      matrixHtml = buildRiskMatrixHtml(rows, roles.likelihood, roles.impact);
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.riskcategory) {
-      var e1 = aggregateByCategory(rows, roles.riskcategory.key, null);
-      chart1 = { title: t('rChartByCategory'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.status) {
-      var e2 = aggregateByCategory(rows, roles.status.key, null);
-      chart2 = { title: t('rChartByStatus'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.owner) {
-      var e2b = aggregateByCategory(rows, roles.owner.key, null);
-      chart2 = { title: t('rChartByOwner'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleRisk'), tiles: tiles, chart1: chart1, chart2: chart2, matrix: matrixHtml ? { title: t('rMatrixTitle'), html: matrixHtml } : null };
-  }
-
-  /* จัดกลุ่ม (หรือถ้าไม่มีคอลัมน์ตัวเลข — นับจำนวนแถว) แยกตามเดือน (yyyy-mm) เรียงตามเวลา — ใช้ร่วมกันกับ
-     แดชบอร์ดรายรับ-รายจ่าย/การอ่านหนังสือ ที่ต้องดูแนวโน้มระดับเดือน (ต่างจาก aggregateByDate ที่ตัดถึง
-     ระดับวัน ซึ่งถี่เกินไปสำหรับข้อมูลที่มักกินเวลาหลายเดือน-หลายปี) */
-  function aggregateByMonth(rows, dateKey, numKey) {
-    var map = {};
-    rows.forEach(function (r) {
-      var d = r[dateKey];
-      if (!(d instanceof Date) || isNaN(d)) return;
-      var k = d.toISOString().slice(0, 7);
-      map[k] = (map[k] || 0) + (numKey ? (typeof r[numKey] === 'number' ? r[numKey] : 0) : 1);
-    });
-    return Object.keys(map).sort().map(function (k) { return [k, map[k]]; });
-  }
-
-  /* ── รายรับ-รายจ่าย: รองรับ 2 รูปแบบตารางที่พบจริง — (ก) มีคอลัมน์ "รายรับ"/"รายจ่าย" แยกกันเป็นตัวเลข
-     2 คอลัมน์ (พบบ่อยในเทมเพลตบัญชีของไทย) หรือ (ข) มีคอลัมน์ "จำนวนเงิน" + "ประเภทรายการ" ตัวเดียว ต้อง
-     เดาว่าค่าไหนคือรายรับ/รายจ่ายจากคำมาตรฐาน (รายรับ/รายได้/income vs รายจ่าย/ค่าใช้จ่าย/expense) —
-     ต่างจากคอลัมน์ "สถานะ" ทั่วไปตรงที่คำเหล่านี้เป็นศัพท์บัญชีมาตรฐานที่ใช้ซ้ำกันจริง ไม่ใช่ค่าที่แต่ละ
-     องค์กรตั้งเองตามใจชอบ */
-  var FINANCE_INCOME_KW = ['รายรับ', 'รายได้', 'income', 'revenue', 'เงินเข้า', 'ฝาก', 'deposit'];
-  var FINANCE_EXPENSE_KW = ['รายจ่าย', 'ค่าใช้จ่าย', 'expense', 'cost', 'เงินออก', 'ถอน', 'withdraw', 'ซื้อ'];
-  function classifyTxnType(v) {
-    var n = normLabel(v);
-    if (FINANCE_INCOME_KW.some(function (k) { return n.indexOf(normLabel(k)) !== -1; })) return 'income';
-    if (FINANCE_EXPENSE_KW.some(function (k) { return n.indexOf(normLabel(k)) !== -1; })) return 'expense';
-    return null;
-  }
-  function financeRowFlow(row, roles) {
-    if (roles.income && roles.expense) {
-      var inc = typeof row[roles.income.key] === 'number' ? row[roles.income.key] : 0;
-      var exp = typeof row[roles.expense.key] === 'number' ? row[roles.expense.key] : 0;
-      return { inc: inc, exp: exp };
-    }
-    if (roles.amount && roles.txntype) {
-      var cls = classifyTxnType(row[roles.txntype.key]);
-      var amt = typeof row[roles.amount.key] === 'number' ? Math.abs(row[roles.amount.key]) : 0;
-      if (cls === 'income') return { inc: amt, exp: 0 };
-      if (cls === 'expense') return { inc: 0, exp: amt };
-      return null;
-    }
-    return null;
-  }
-  function buildFinanceDomain(rows, roles) {
-    var tiles = [];
-    var flows = rows.map(function (r) { return financeRowFlow(r, roles); });
-    var totalIncome = 0, totalExpense = 0, resolvedCount = 0;
-    flows.forEach(function (f) { if (f) { totalIncome += f.inc; totalExpense += f.exp; resolvedCount++; } });
-    if (resolvedCount) {
-      tiles.push({ label: t('fKpiIncome'), value: totalIncome.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-      tiles.push({ label: t('fKpiExpense'), value: totalExpense.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-      tiles.push({ label: t('fKpiNet'), value: (totalIncome - totalExpense).toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-    }
-    tiles.push({ label: t('fKpiTxnCount'), value: rows.length.toLocaleString(locale()) });
-    var chart1 = null, chart2 = null;
-    if (roles.category && resolvedCount) {
-      var map = {}, order = [];
-      rows.forEach(function (r, i) {
-        var f = flows[i]; if (!f || !f.exp) return;
-        var k = r[roles.category.key]; k = (k === null || k === undefined || k === '') ? t('emptyValueLabel') : String(k);
-        if (!(k in map)) { map[k] = 0; order.push(k); }
-        map[k] += f.exp;
-      });
-      var entries = order.map(function (k) { return [k, map[k]]; });
-      entries.sort(function (a, b) { return b[1] - a[1]; });
-      if (entries.length > MAX_CHART_CATS) {
-        var top = entries.slice(0, MAX_CHART_CATS);
-        var rest = entries.slice(MAX_CHART_CATS).reduce(function (s, e) { return s + e[1]; }, 0);
-        top.push([t('otherBucket'), rest]);
-        entries = top;
-      }
-      if (entries.length) chart1 = { title: t('fChartExpenseByCategory'), labels: entries.map(function (e) { return e[0]; }), data: entries.map(function (e) { return e[1]; }) };
-    }
-    if (roles.date && resolvedCount) {
-      var monthMap = {};
-      rows.forEach(function (r, i) {
-        var f = flows[i]; if (!f) return;
-        var d = r[roles.date.key]; if (!(d instanceof Date) || isNaN(d)) return;
-        var mk = d.toISOString().slice(0, 7);
-        monthMap[mk] = (monthMap[mk] || 0) + (f.inc - f.exp);
-      });
-      var monthKeys = Object.keys(monthMap).sort();
-      if (monthKeys.length >= 2) chart2 = { title: t('fChartNetByMonth'), labels: monthKeys, data: monthKeys.map(function (k) { return Math.round(monthMap[k] * 100) / 100; }) };
-    }
-    return { title: t('domainTitleFinance'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  /* ── การอ่านหนังสือ: อ้างอิงจาก Bookwise/StoryGraph/Bookly ตอนออกแบบ — เล่ม/เดือน, สัดส่วนแนวหนังสือ,
-     คะแนนเฉลี่ย, จำนวนหน้ารวม เป็นชุด KPI/กราฟที่แอปติดตามการอ่านยอดนิยมใช้ตรงกันเกือบทั้งหมด */
-  function buildReadingDomain(rows, roles) {
-    var tiles = [];
-    if (roles.booktitle) {
-      var uniqBooks = {}; rows.forEach(function (r) { var v = r[roles.booktitle.key]; if (v !== null && v !== undefined && v !== '') uniqBooks[String(v)] = true; });
-      tiles.push({ label: t('rdKpiTotalBooks'), value: Object.keys(uniqBooks).length.toLocaleString(locale()) });
-    } else {
-      tiles.push({ label: t('rdKpiTotalBooks'), value: rows.length.toLocaleString(locale()) });
-    }
-    if (roles.pages) {
-      var pageSum = rows.reduce(function (s, r) { var v = r[roles.pages.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('rdKpiTotalPages'), value: pageSum.toLocaleString(locale()) });
-    }
-    if (roles.rating) {
-      var ratings = rows.map(function (r) { return r[roles.rating.key]; }).filter(function (v) { return typeof v === 'number'; });
-      if (ratings.length) tiles.push({ label: t('rdKpiAvgRating'), value: (ratings.reduce(function (s, v) { return s + v; }, 0) / ratings.length).toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-    }
-    if (roles.genre) {
-      var uniqGenre = {}; rows.forEach(function (r) { var v = r[roles.genre.key]; if (v !== null && v !== undefined && v !== '') uniqGenre[String(v)] = true; });
-      tiles.push({ label: t('rdKpiGenres'), value: Object.keys(uniqGenre).length.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.genre) {
-      var e1 = aggregateByCategory(rows, roles.genre.key, null);
-      chart1 = { title: t('rdChartByGenre'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.finishdate) {
-      var e2 = aggregateByMonth(rows, roles.finishdate.key, null);
-      if (e2.length >= 2) chart2 = { title: t('rdChartByMonth'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleReading'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  var DOMAIN_BUILDERS = { maintenance: buildMaintenanceDomain, project: buildProjectDomain, legal: buildLegalDomain, risk: buildRiskDomain, finance: buildFinanceDomain, reading: buildReadingDomain };
-  function renderDomainDashboard(rows) {
-    var override = state.domainOverride;
-    /* บั๊กที่เจอ (ระหว่างต่อ Organizational Dashboard): แม่แบบที่เป็น "โมดูลเต็ม" แยกไฟล์ของตัวเอง
-       (safety/hr/itops/kpidashboard/organizational — มี layout/render() เป็นของตัวเอง ไม่ผ่านระบบ
-       DOMAIN_BUILDERS การ์ดเล็กนี้เลย) ไม่มี key อยู่ใน DOMAIN_ROLES/DOMAIN_BUILDERS ข้างล่าง พอผู้ใช้เลือก
-       จากดรอปดาวน์ "Template" ตรงๆ (ไม่ใช่ auto-detect) โค้ดเดิมเรียก matchDomainRoles(cols, undefined)
-       แล้ว Object.keys(undefined) throw TypeError ทันที ตัดตอน renderDashboard() ทั้งฟังก์ชันไปเลย — เกิดกับ
-       ทุกแม่แบบกลุ่มนี้อยู่ก่อนแล้ว (ยืนยันด้วยการทดสอบเลือก "hr" เฉยๆ ก็พังเหมือนกัน) ไม่ใช่บั๊กใหม่จาก
-       organizational คนเดียว แก้ให้ override ที่ไม่มีอยู่ใน DOMAIN_BUILDERS ตกไปใช้เส้นทางเดียวกับ 'none'
-       (การ์ดนี้ถูกโมดูลเต็มซ่อนทับด้วย .xxx-hidden-source ของตัวเองอยู่แล้วไม่ว่าจะเซ็ตข้อความอะไรไว้ก่อน) */
-    var picked = override ? (override === 'none' || !DOMAIN_BUILDERS[override] ? null : { id: override, roles: matchDomainRoles(state.columns, DOMAIN_ROLES[override]).roles }) : detectDomain();
-    destroyChart('domain1'); destroyChart('domain2');
-    if (!rows.length) { $('domainDashboardCard').style.display = 'none'; return false; }
-    /* การ์ดนี้เปิดค้างไว้เสมอเมื่อมีข้อมูล (ไม่ซ่อนทั้งการ์ดตอนไม่พบแม่แบบ/ผู้ใช้ปิดไว้) เพราะตัวเลือก
-       "แม่แบบ" อยู่ในการ์ดนี้เอง — ถ้าซ่อนทั้งการ์ดผู้ใช้จะไม่มีทางกดเปิดกลับมาได้อีก */
-    $('domainDashboardCard').style.display = 'block';
-    $('domainOverrideSel').value = override || '';
-    if (!picked) {
-      $('domainDashboardTitle').textContent = t('domainTitleNone');
-      $('domainDetectedHint').style.display = 'block';
-      $('domainDetectedHint').textContent = t('domainNoMatchHint');
-      $('domainKpiRow').innerHTML = '';
-      $('domainChart1Card').style.display = 'none';
-      $('domainChart2Card').style.display = 'none';
-      $('domainMatrixCard').style.display = 'none';
-      return false;
-    }
-    var built = DOMAIN_BUILDERS[picked.id](rows, picked.roles);
-    $('domainDashboardTitle').textContent = built.title;
-    $('domainDetectedHint').style.display = override ? 'none' : 'block';
-    if (!override) $('domainDetectedHint').textContent = t('domainDetectedHint', { name: t('domainName' + picked.id.charAt(0).toUpperCase() + picked.id.slice(1)) });
-    renderStatTiles('domainKpiRow', built.tiles, 'domainKpi');
-    [['domainChart1', built.chart1], ['domainChart2', built.chart2]].forEach(function (pair) {
-      var canvasId = pair[0], chart = pair[1];
-      var cardId = canvasId + 'Card', titleId = canvasId + 'Title';
-      if (chart && typeof Chart !== 'undefined' && chart.labels.length) {
-        $(cardId).style.display = 'block';
-        $(titleId).textContent = chart.title;
-        applyCardColor(cardId, canvasId);
-        var cfg = buildChartConfig('bar', chart.labels, chart.data, cardColorAccent(canvasId));
-        charts[canvasId === 'domainChart1' ? 'domain1' : 'domain2'] = new Chart($(canvasId).getContext('2d'), cfg);
-      } else {
-        $(cardId).style.display = 'none';
-      }
-    });
-    if (built.matrix) {
-      $('domainMatrixCard').style.display = 'block';
-      applyCardColor('domainMatrixCard', 'domainMatrix');
-      $('domainMatrixTitle').textContent = built.matrix.title;
-      $('domainMatrixWrap').innerHTML = built.matrix.html;
-    } else {
-      $('domainMatrixCard').style.display = 'none';
-    }
-    return true;
   }
 
   /* ══════════════════ มุมมอง "กำหนดเอง" — ลากวางกล่อง KPI/กราฟ/ข้อความเอง (Gridstack.js, MIT) ══════════════════
@@ -4651,14 +3572,14 @@
     var added = [];
     function push(type, x, y, w, h, config){ var widget={id:genWidgetId(), type:type, x:x, y:y, w:w, h:h, config:config}; state.customWidgets.push(widget); added.push(widget); }
     if(template==='project') {
-      var d=matchDomainRoles(state.columns, DOMAIN_ROLES.project).roles;
+      var d=window.ReportModel.matchRoles(state.columns, window.ReportModel.SPEC.project.roles);
       var dateProject=(d.start||d.contractStart||dateCols[0]); var endProject=(d.end||d.contractEnd||dateCols[1]||dateCols[0]);
       if(numCols.length) numCols.slice(0,3).forEach(function(c,i){push('kpi',i*3,0,3,2,{colKey:c.key,agg:'sum',label:c.label});});
       if(dateProject) push('chart',0,2,8,5,{chartType:'line',catColKey:dateProject.key,numColKey:numCols[0]?numCols[0].key:'',label:'Project Trend'});
       if(dateProject&&endProject) push('table',8,2,4,5,{mode:'plain',cols:state.columns.slice(0,6).map(function(c){return c.key;}),q:'',sortCol:null,sortDir:'asc',pivotRow:'',pivotCol:'',pivotVal:'',pivotAgg:'sum'});
       if(dateProject&&endProject) push('chart',0,7,12,5,{chartType:'barH',catColKey:dateProject.key,numColKey:numCols[0]?numCols[0].key:'',label:'Project Control'});
     } else if(template==='maintenance') {
-      var m=matchDomainRoles(state.columns, DOMAIN_ROLES.maintenance).roles;
+      var m=window.ReportModel.matchRoles(state.columns, window.ReportModel.SPEC.maintenance.roles);
       if(m.downtime) push('kpi',0,0,3,2,{colKey:m.downtime.key,agg:'sum',label:t('mKpiDowntime')});
       if(m.workorder) push('kpi',3,0,3,2,{colKey:m.workorder.key,agg:'count',label:t('mKpiTotalWO')});
       if(m.matcost) push('kpi',6,0,3,2,{colKey:m.matcost.key,agg:'sum',label:t('mKpiCost')});
@@ -4705,63 +3626,15 @@
        เฉพาะของแต่ละแม่แบบ ไม่มีคอลัมน์+วิธีคำนวณทั่วไปให้แปลงกลับเป็นกล่องสดได้ตรงๆ จึงคัดลอกเป็น
        "สแนปช็อต" ค่า ณ ตอนโหลดแทน (แจ้งผู้ใช้ชัดเจนว่าไม่อัปเดตตามข้อมูลสด — แก้ไขผ่าน ⚙️ เพื่อเปลี่ยน
        เป็นกล่องสดตามคอลัมน์ที่เลือกเองได้ภายหลัง) */
-  /* ตามที่ผู้ใช้ขอ: เพิ่มการตรวจจับแม่แบบเฉพาะทางที่กำลังแสดงอยู่จริง (จาก [id$="ControlLayout"] ที่
-     data-built='1' และไม่ถูกซ่อน) แล้วเสนอ 2 อย่างเข้า loadCustomFromDashboard() ด้านล่าง:
-     1) กล่องตัวเลข KPI แยกทีละตัว จากแถว KPI บนสุดของแม่แบบนั้น — ใช้กลไก cfg.snapshot={value,label} ที่มี
-        อยู่แล้วในกล่อง KPI ปกติ (ดู computeKpiWidgetValue ด้านบน) ทำให้ได้กล่องตัวเลขสวยงามเหมือนกล่อง KPI
-        ทั่วไปทุกประการ
-     2) กล่องสแนปช็อตรวมทั้งแผง (ตาราง JSA, Risk Matrix, gauge scorecard, กราฟ SVG เฉพาะทาง ฯลฯ ที่ไม่มี
-        คอลัมน์+วิธีคำนวณทั่วไปให้แปลงเป็นกล่องสดได้) — คัดลอก HTML ทั้งก้อนมาแสดงแบบอ่านอย่างเดียว (widget
-        type ใหม่ 'snapshot' ดู renderSnapshotWidget ด้านบน) พร้อมโคลน CSS ของแม่แบบนั้นมาผูกกับ class
-        scope ใหม่แทนการใช้ id เดิมซ้ำ — กัน document.getElementById('...ControlLayout') ของแม่แบบจริงบน
-        แท็บแดชบอร์ดไปเจอตัวสแนปช็อตในแท็บกำหนดเองแทนโดยไม่ตั้งใจ ถ้าใช้ id ซ้ำกัน */
-  function ensureSnapshotCss(layoutId, wrapClass) {
-    var cssId = 'td-snap-css-' + wrapClass;
-    if (document.getElementById(cssId)) return;
-    var styles = document.querySelectorAll('style');
-    var re = new RegExp('#' + layoutId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-    var css = '';
-    for (var i = 0; i < styles.length; i++) { if (styles[i].textContent.indexOf('#' + layoutId) >= 0) css += styles[i].textContent.replace(re, '.' + wrapClass); }
-    if (!css) return;
-    var el = document.createElement('style'); el.id = cssId; el.textContent = css;
-    document.head.appendChild(el);
-  }
   function loadCustomFromDashboard(anchorEl) {
     anchorEl = anchorEl && anchorEl.offsetParent ? anchorEl : ($('customToolsBtn') || $('viewTabs'));
-    if (state.rows.length && !lastDashRows.length) renderDashboard();
-    var items=[];
-    function add(id,type,title,config,w,h){ var el=$(id); if(!el||el.style.display==='none') return; items.push({id:id,type:type,title:title,config:config||{},w:w||4,h:h||4}); }
-    var ncols=state.columns.filter(function(c){return c.type==='number';});
-    if($('numStatCard')&&$('numStatCard').style.display!=='none') ncols.slice(0,4).forEach(function(c,i){items.push({id:'num_'+c.key,type:'kpi',title:c.label,config:{colKey:c.key,agg:'sum',label:c.label},w:3,h:2});});
-    add('barChartCard','chart',$('barChartTitle')?$('barChartTitle').textContent:'Bar Chart',{chartType:$('barTypeSel')?$('barTypeSel').value:'bar',catColKey:$('barCatSel')?$('barCatSel').value:'',numColKey:$('barNumSel')?$('barNumSel').value:''},6,4);
-    add('lineChartCard','chart',$('lineChartTitle')?$('lineChartTitle').textContent:'Trend Chart',{chartType:$('lineTypeSel')?$('lineTypeSel').value:'line',catColKey:$('lineDateSel')?$('lineDateSel').value:'',numColKey:$('lineNumSel')?$('lineNumSel').value:''},6,4);
-    add('pieChartCard','chart',$('pieChartTitle')?$('pieChartTitle').textContent:'Distribution',{chartType:$('pieTypeSel')?$('pieTypeSel').value:'doughnut',catColKey:$('pieCatSel')?$('pieCatSel').value:'',numColKey:''},6,4);
-    add('scadaProgressCard','scadaProgress',$('scadaProgressTitle')?$('scadaProgressTitle').textContent:'SCADA Work Progress',{},12,6);
-    add('scadaTimelineCard','timeline',$('scadaTimelineTitle')?$('scadaTimelineTitle').textContent:'SCADA Project Timeline',{},12,6);
-    add('projectTimelineCard','timeline',$('projectTimelineTitle')?$('projectTimelineTitle').textContent:'Project Timeline',{},12,6);
-    add('projectProgressCard','timeline',$('projectProgressTitle')?$('projectProgressTitle').textContent:'Project Progress',{},12,6);
-    add('dashTableCard','table','Data Table',{mode:'plain',cols:state.columns.slice(0,8).map(function(c){return c.key;}),q:'',sortCol:null,sortDir:'asc',pivotRow:'',pivotCol:'',pivotVal:'',pivotAgg:'sum'},12,5);
-    var specialtyLayout=[].filter.call(document.querySelectorAll('[id$="ControlLayout"]'),function(e){
-      return e.getAttribute('data-built')==='1' && e.className.indexOf('override-hidden')===-1 && e.offsetParent!==null;
-    })[0];
-    if(specialtyLayout){
-      var domainKey=specialtyLayout.id.replace(/ControlLayout$/,'');
-      var wrapClass='td-snap-'+domainKey;
-      ensureSnapshotCss(specialtyLayout.id,wrapClass);
-      var heroH2=specialtyLayout.querySelector('h2');
-      var panelTitle=heroH2?heroH2.textContent.trim():widgetTypeLabel('snapshot');
-      items.push({id:'__snap_full_'+domainKey,type:'snapshot',title:panelTitle,config:{html:'<div class="'+wrapClass+'">'+specialtyLayout.innerHTML+'</div>'},w:12,h:20});
-      var kpiTiles=[].filter.call(specialtyLayout.querySelectorAll('[class]'),function(e){
-        return /(^|\s)[a-z]+-kpi(\s|$)/.test(e.className) && !/(^|\s)[a-z]+-kpis(\s|$)/.test(e.className);
-      });
-      kpiTiles.forEach(function(tile,i){
-        var labelEl=tile.querySelector('.l')||tile.querySelector('.pk-label');
-        var valueEl=tile.querySelector('.v')||tile.querySelector('.pk-value');
-        if(!labelEl||!valueEl)return;
-        var lbl=labelEl.textContent.trim(),val=valueEl.textContent.trim();
-        items.push({id:'__snap_kpi_'+domainKey+'_'+i,type:'kpi',title:lbl,config:{snapshot:{value:val,label:lbl}},w:3,h:2});
-      });
-    }
+    renderDashboard();
+    var items = [], ncols = state.columns.filter(function (c) { return c.type === 'number'; }), dcol = state.columns.filter(function (c) { return c.type === 'date'; })[0], m = window.ReportView.model();
+    window.ReportView.summary().forEach(function (k) { if (k.value !== '–') items.push({ id: 'k_' + k.id, type: 'kpi', title: k.label, config: { snapshot: { value: k.value + ' ' + k.unit, label: k.label } }, w: 3, h: 2 }); });
+    ncols.slice(0, 4).forEach(function (c) { items.push({ id: 'num_' + c.key, type: 'kpi', title: c.label, config: { colKey: c.key, agg: 'sum', label: c.label }, w: 3, h: 2 }); });
+    if (m) m.dims.forEach(function (d) { var c = m.roles[d[0]]; if (c) items.push({ id: 'dim_' + c.key, type: 'chart', title: c.label, config: { title: c.label, chartType: 'bar', catColKey: c.key, numColKey: '' }, w: 6, h: 4 }); });
+    if (dcol) items.push({ id: 'line', type: 'chart', title: dcol.label, config: { title: dcol.label, chartType: 'line', catColKey: dcol.key, numColKey: ncols[0] ? ncols[0].key : '' }, w: 6, h: 4 });
+    items.push({ id: 'table', type: 'table', title: t('wtTable'), config: { mode: 'plain', cols: state.columns.slice(0, 8).map(function (c) { return c.key; }), q: '', sortCol: null, sortDir: 'asc', pivotRow: '', pivotCol: '', pivotVal: '', pivotAgg: 'sum' }, w: 12, h: 5 });
     if(!items.length){showBIToast('No dashboard blocks are currently visible. Choose a Dashboard template first.');return;}
     var host=$('dashboardMappingModal');showModalHost(host,'dialog rd-studio');
     host.innerHTML='<div class="dialog-head"><h2>Import from Dashboard</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><div class="dialog-body"><div class="row bi-toolbar"><button class="btn sm" id="biImportAll" type="button">Select all</button><button class="btn sm" id="biImportNone" type="button">Clear</button></div><div class="bi-import-grid">'+items.map(function(x,i){return '<label class="bi-import-item"><input type="checkbox" data-import="'+i+'" checked><span><b>'+escapeHtml(x.title.replace(/\s+/g,' ').trim())+'</b><small>'+escapeHtml(x.type)+'</small></span></label>';}).join('')+'</div></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary" id="biDoImport" type="button">Import selected</button></div>';
@@ -4939,110 +3812,6 @@
     }, true);
   }
 
-  function dashboardBaseRows() {
-    var rows = state.rows.slice();
-    var filters = state.dashboardFilters || {};
-    Object.keys(filters).forEach(function (key) {
-      var vals = filters[key];
-      if (!Array.isArray(vals) || !vals.length) return;
-      rows = rows.filter(function (r) {
-        return vals.indexOf(dashValueKey(r[key])) !== -1;
-      });
-    });
-    var dateKey = state.dashboardDateCol;
-    if (dateKey) {
-      var from = state.dashboardDateFrom ? new Date(state.dashboardDateFrom + 'T00:00:00') : null;
-      var to = state.dashboardDateTo ? new Date(state.dashboardDateTo + 'T23:59:59.999') : null;
-      rows = rows.filter(function (r) {
-        var v = r[dateKey];
-        if (!(v instanceof Date) || isNaN(v)) return false;
-        if (from && v < from) return false;
-        if (to && v > to) return false;
-        return true;
-      });
-    }
-    return rows;
-  }
-
-  function dashboardFilterColumns() {
-    return sortByUniqCountAsc(state.columns.filter(function (c) {
-      return (c.type === 'category' || c.type === 'text') && uniqueValuesForFilter(c, state.rows).length <= 80;
-    }), state.rows).slice(0, 4);
-  }
-
-  function uniqueValuesForFilter(col, rows) {
-    var seen = {}, out = [];
-    (rows || state.rows).forEach(function (r) {
-      var k = dashValueKey(r[col.key]);
-      if (seen[k]) return;
-      seen[k] = true;
-      out.push(k);
-    });
-    return out.sort(function (a, b) { return String(a).localeCompare(String(b), locale()); });
-  }
-
-  function dashboardLocalDateString(d) { var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
-
-  function dashboardQuickRange(kind, dateKey) {
-    if (!dateKey) return;
-    var dates = state.rows.map(function (r) { return r[dateKey]; }).filter(function (d) { return d instanceof Date && !isNaN(d); });
-    if (!dates.length) return;
-    var max = new Date(Math.max.apply(null, dates));
-    var start = new Date(max), end = new Date(max);
-    if (kind === 'today') { start.setHours(0,0,0,0); end.setHours(23,59,59,999); }
-    else if (kind === 'week') { var day = start.getDay() || 7; start.setDate(start.getDate() - day + 1); start.setHours(0,0,0,0); end.setHours(23,59,59,999); }
-    else if (kind === 'month') { start = new Date(max.getFullYear(), max.getMonth(), 1); end = new Date(max.getFullYear(), max.getMonth()+1, 0,23,59,59,999); }
-    else if (kind === 'lastMonth') { start = new Date(max.getFullYear(), max.getMonth()-1, 1); end = new Date(max.getFullYear(), max.getMonth(), 0,23,59,59,999); }
-    else if (kind === 'ytd') { start = new Date(max.getFullYear(),0,1); end = max; }
-    else { state.dashboardDateFrom=''; state.dashboardDateTo=''; renderDashboard(); return; }
-    state.dashboardDateFrom = dashboardLocalDateString(start);
-    state.dashboardDateTo = dashboardLocalDateString(end);
-    persistDebounced();
-    renderDashboard();
-  }
-
-  function renderDashboardFilters() {
-    var host = $('dashboardFilters');
-    if (!host) return;
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    if (!state.dashboardDateCol && dateCols.length) state.dashboardDateCol = dateCols[0].key;
-    var cats = dashboardFilterColumns();
-    var html = '<div class="db-filter-title">' + escapeHtml(t('dashboardFilterTitle')) + '</div>';
-    html += '<div class="db-filter-controls">';
-    if (dateCols.length) {
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardDateColLbl')) + '</span><select id="dashboardDateCol">' +
-        dateCols.map(function(c){ return '<option value="'+c.key+'"'+(state.dashboardDateCol===c.key?' selected':'')+'>'+escapeHtml(c.label)+'</option>'; }).join('') + '</select></label>';
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardFromLbl')) + '</span><input id="dashboardDateFrom" type="date" value="'+escapeAttr(state.dashboardDateFrom||'')+'"></label>';
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardToLbl')) + '</span><input id="dashboardDateTo" type="date" value="'+escapeAttr(state.dashboardDateTo||'')+'"></label>';
-      html += '<div class="db-quick"><button class="db-quick-btn" data-q="month" type="button">' + escapeHtml(t('dashboardThisMonth')) + '</button><button class="db-quick-btn" data-q="lastMonth" type="button">' + escapeHtml(t('dashboardLastMonth')) + '</button><button class="db-quick-btn" data-q="ytd" type="button">YTD</button><button class="db-quick-btn" data-q="all" type="button">' + escapeHtml(t('dashboardAllTime')) + '</button></div>';
-    }
-    cats.forEach(function(c, idx){
-      var selected = state.dashboardFilters[c.key] || [];
-      var vals = uniqueValuesForFilter(c, state.rows);
-      html += '<label class="db-filter-field"><span>'+escapeHtml(c.label)+'</span><select class="db-cat-filter" data-col="'+c.key+'">' +
-        '<option value="__all__"'+(selected.length===0?' selected':'')+'>'+escapeHtml(t('dashboardAllValues'))+'</option>' +
-        vals.map(function(v){ return '<option value="'+escapeAttr(v)+'"'+(selected.indexOf(v)!==-1?' selected':'')+'>'+escapeHtml(v)+'</option>'; }).join('') + '</select></label>';
-    });
-    html += '<button class="btn sm db-reset" id="dashboardFilterReset" type="button">' + escapeHtml(t('dashboardResetFilters')) + '</button></div>';
-    host.innerHTML = html;
-    var dateSel = $('dashboardDateCol'); if (dateSel) dateSel.addEventListener('change', function(){ state.dashboardDateCol=this.value||null; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    var from = $('dashboardDateFrom'); if (from) from.addEventListener('change', function(){ state.dashboardDateFrom=this.value||''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    var to = $('dashboardDateTo'); if (to) to.addEventListener('change', function(){ state.dashboardDateTo=this.value||''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    [].forEach.call(host.querySelectorAll('.db-quick-btn'), function(btn){ btn.addEventListener('click', function(){ dashboardQuickRange(btn.getAttribute('data-q'), state.dashboardDateCol); }); });
-    [].forEach.call(host.querySelectorAll('.db-cat-filter'), function(sel){
-      sel.addEventListener('change', function(){
-        var col=sel.getAttribute('data-col');
-        var value = sel.value;
-        state.dashboardFilters[col] = value === '__all__' ? [] : [value];
-        state.drill = null; updateDrillBanner();
-        persistDebounced();
-        renderDashboard();
-      });
-    });
-    $('dashboardFilterReset').addEventListener('click', function(){ state.dashboardFilters={}; state.dashboardDateFrom=''; state.dashboardDateTo=''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    if(window.TanotDashboardHooks && typeof window.TanotDashboardHooks.afterDashboardFiltersRender === 'function'){ try{window.TanotDashboardHooks.afterDashboardFiltersRender();}catch(hookErr2){console.error(hookErr2);} }
-  }
-
   function dashboardDataQuality(rows) {
     if (!state.columns.length || !state.rows.length) return 100;
     /* ไฟล์ใหญ่: คะแนนเป็นตัวชี้วัดเพื่อ Dashboard ไม่จำเป็นต้องสแกนทุก cell ทุกครั้งที่ filter เปลี่ยน
@@ -5061,269 +3830,12 @@
     return Math.max(0, Math.min(100, (completeness * 0.65 + validity * 0.35) * 100));
   }
 
-  function renderDashboardInsights(rows, fullRows) {
-    var card = $('dashboardInsightsCard'), body = $('dashboardInsights');
-    if (!card || !body) return;
-    if (!rows.length) { card.style.display='none'; return; }
-    var insights=[];
-    var pct = fullRows.length ? (rows.length/fullRows.length*100) : 100;
-    insights.push(t('dashboardDataQuality', {pct: dashboardDataQuality(rows).toLocaleString(locale(), {maximumFractionDigits:0})}));
-    if (rows.length !== fullRows.length) insights.push(t('dashboardInsightFiltered', {n: rows.length.toLocaleString(locale()), pct: pct.toLocaleString(locale(), {maximumFractionDigits:1})}));
-    var numCols = state.columns.filter(function(c){return c.type==='number';});
-    numCols.filter(function(c){ return !/^Column\s*\d+$/i.test(String(c.label||'').trim()); }).slice(0,2).forEach(function(c){ var s=statOf(rows,c.key); if(s) insights.push(t('dashboardInsightTotal',{col:c.label,val:s.sum.toLocaleString(locale(),{maximumFractionDigits:2})})); });
-    /* Stage 9 (บั๊กเดียวกันกับที่เจอใน Attention Center): เช็คแค่ "Column N" ภาษาอังกฤษ ไม่ครอบคลุม
-       "คอลัมน์ N" ภาษาไทย (ดู colFallback ในดิกชันนารี) แก้ให้ครอบคลุมทั้งสองภาษา */
-    var cat = dashboardFilterColumns().filter(function(c){ return !/^(Column|คอลัมน์)\s*\d+$/i.test(String(c.label||'').trim()); })[0];
-    if(cat){ var freq={}; rows.forEach(function(r){var k=dashValueKey(r[cat.key]); freq[k]=(freq[k]||0)+1;}); var ks=Object.keys(freq); if(ks.length){ var top=ks.reduce(function(a,b){return freq[b]>freq[a]?b:a;}); insights.push(t('dashboardInsightTop',{col:cat.label,val:top,n:freq[top].toLocaleString(locale())})); } }
-    var domain=detectDomain();
-    if(domain && domain.id==='maintenance'){
-      var roleMap=matchDomainRoles(state.columns, DOMAIN_ROLES.maintenance).roles;
-      if(roleMap.overdue){ var n=rows.filter(function(r){var v=String(r[roleMap.overdue.key]||'').toLowerCase(); return /overdue|เกิน|ล่าช้า|late/.test(v);}).length; if(n) insights.push(t('dashboardInsightOverdue',{n:n.toLocaleString(locale())})); }
-    }
-    body.innerHTML = insights.slice(0,4).map(function(x){return '<div class="insight-item"><span class="insight-dot">•</span><span>'+escapeHtml(x)+'</span></div>';}).join('');
-    card.style.display='block';
-  }
-
-  /* Stage 9 (ตามที่ผู้ใช้ขอ): "Attention Center" ของแท็บ Analytics — เดิมมีแค่โครง HTML/CSS รอไว้
-     (#dashboardAttentionCard/#dashboardAttentionBody) ไม่เคยมี JS เติมเนื้อหาเลย ทำงานกับข้อมูลทั้งหมด
-     แบบทั่วไป (ไม่ผูกกับ template ใดๆ ต่างจาก Project Control) ตรวจจับคอลัมน์เองอัตโนมัติเหมือนกล่อง
-     Key Insights ที่มีอยู่แล้ว แต่ละกล่องคลิกแล้วกรองตารางได้ทันที (ใช้ setDrill/setDrillPredicate) */
-  function detectAttentionDateCol() {
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    if (!dateCols.length) return null;
-    var pref = dateCols.filter(function (c) { return /due|deadline|finish|end|กำหนด|สิ้นสุด|เสร็จ/i.test(c.label || ''); })[0];
-    return pref || dateCols[0];
-  }
-  function renderAttentionCenter(rows) {
-    var card = $('dashboardAttentionCard'), body = $('dashboardAttentionBody');
-    if (!card || !body) return;
-    if (!rows.length) { card.style.display = 'none'; return; }
-    var tiles = [];
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-
-    var dueCol = detectAttentionDateCol();
-    if (dueCol) {
-      var overdueRows = rows.filter(function (r) { var v = r[dueCol.key]; return v instanceof Date && !isNaN(v) && v < today; });
-      if (overdueRows.length) tiles.push({
-        l: 'Overdue', v: overdueRows.length, s: dueCol.label, c: 'bad',
-        drill: function () { setDrillPredicate('Attention', 'Overdue', function (r) { var v = r[dueCol.key]; return v instanceof Date && !isNaN(v) && v < today; }); }
-      });
-    }
-
-    var checkCols = state.columns.slice(0, 20);
-    var missingRows = rows.filter(function (r) { return checkCols.some(function (c) { var v = r[c.key]; return v === null || v === undefined || v === ''; }); });
-    if (missingRows.length) tiles.push({
-      l: 'Missing Data', v: missingRows.length, s: 'rows with blank fields', c: 'warn',
-      drill: function () { setDrillPredicate('Attention', 'Missing data', function (r) { return checkCols.some(function (c) { var v = r[c.key]; return v === null || v === undefined || v === ''; }); }); }
-    });
-
-    /* Stage 9 (บั๊กที่เจอระหว่างทดสอบ): ตัวกรอง "ชื่อคอลัมน์ทั่วไปอัตโนมัติ" เดิมเช็คแค่ /^Column\s*\d+$/i
-       (อังกฤษเท่านั้น) แต่ label จริงที่ผู้ใช้เห็นเป็นภาษาไทยคือ "คอลัมน์ {n}" (ดู colFallback ในดิกชันนารี)
-       เลยหลุดผ่านไปได้ ทำให้เจอ "Top: คอลัมน์ 9 = (ว่าง)" ซึ่งไม่มีประโยชน์อะไร (คอลัมน์นี้ว่างเกือบหมด)
-       แก้ 2 ชั้น: (1) เช็คทั้งสองภาษา (2) ไล่ลองคอลัมน์ถัดไปถ้าค่าที่พบมากที่สุดในคอลัมน์นั้นคือค่าว่างเปล่า
-       แทนที่จะยอมรับคอลัมน์แรกที่เจอเสมอ */
-    var catCandidates = dashboardFilterColumns().filter(function (c) { return !/^(Column|คอลัมน์)\s*\d+$/i.test(String(c.label || '').trim()); });
-    var cat = null, top = null, topFreq = 0;
-    for (var ci = 0; ci < catCandidates.length; ci++) {
-      var freq = {}; rows.forEach(function (r) { var k = dashValueKey(r[catCandidates[ci].key]); freq[k] = (freq[k] || 0) + 1; });
-      var ks = Object.keys(freq).filter(function (k) { return k !== t('emptyValueLabel'); });
-      if (!ks.length) continue;
-      var candTop = ks.reduce(function (a, b) { return freq[b] > freq[a] ? b : a; });
-      cat = catCandidates[ci]; top = candTop; topFreq = freq[candTop]; break;
-    }
-    if (cat) {
-      tiles.push({ l: 'Top: ' + cat.label, v: top, s: topFreq.toLocaleString(locale()) + ' rows', c: 'info', drill: function () { setDrill(cat.key, cat.label, top); } });
-    }
-
-    var numCol = state.columns.filter(function (c) { return c.type === 'number'; })[0];
-    if (numCol) {
-      var vals = rows.map(function (r) { return Number(r[numCol.key]); }).filter(function (n) { return isFinite(n); });
-      if (vals.length >= 4) {
-        var mean = vals.reduce(function (s, n) { return s + n; }, 0) / vals.length;
-        var sd = Math.sqrt(vals.reduce(function (s, n) { return s + (n - mean) * (n - mean); }, 0) / vals.length);
-        if (sd > 0) {
-          var outlierRows = rows.filter(function (r) { var v = Number(r[numCol.key]); return isFinite(v) && Math.abs((v - mean) / sd) > 2; });
-          if (outlierRows.length) tiles.push({
-            l: 'Unusual: ' + numCol.label, v: outlierRows.length, s: '> 2σ from average', c: 'info',
-            drill: function () { setDrillPredicate('Attention', 'Unusual ' + numCol.label, function (r) { var v = Number(r[numCol.key]); return isFinite(v) && Math.abs((v - mean) / sd) > 2; }); }
-          });
-        }
-      }
-    }
-
-    if (!tiles.length) { card.style.display = 'none'; return; }
-    body.innerHTML = tiles.map(function (x, i) {
-      return '<div class="stat-card project-attention-card ' + x.c + '" data-attn-i="' + i + '" role="button" tabindex="0"><div class="pa-label">' + escapeHtml(x.l) + '</div><div class="pa-value">' + escapeHtml(String(x.v)) + '</div><div class="pa-sub">' + escapeHtml(x.s) + '</div></div>';
-    }).join('');
-    [].forEach.call(body.querySelectorAll('[data-attn-i]'), function (el) {
-      var x = tiles[+el.getAttribute('data-attn-i')];
-      el.addEventListener('click', x.drill);
-    });
-    card.style.display = 'block';
-  }
-
-  function applyDashboardViewMode() {
-    var mode = state.dashboardViewMode || 'executive';
-    var nodes = {
-      insights: $('dashboardInsightsCard'), domain: $('domainDashboardCard'), num: $('numStatCard'),
-      bar: $('barChartCard'), line: $('lineChartCard'), pie: $('pieChartCard'), table: $('dashTableCard'), empty: $('dashboardEmptyCard')
-    };
-    Object.keys(nodes).forEach(function(k){ if(nodes[k]) nodes[k].style.display = nodes[k].style.display; });
-    if(mode === 'analysis') {
-      if(nodes.table) nodes.table.style.display = 'none';
-    } else if(mode === 'table') {
-      ['insights','domain','num','bar','line','pie','empty'].forEach(function(k){ if(nodes[k]) nodes[k].style.display='none'; });
-    }
-    var sel = $('dashboardViewModeSel'); if(sel) sel.value = mode;
-  }
-
   function renderDashboard() {
-    if (state.rows && state.rows.length) document.dispatchEvent(new CustomEvent('tanot:rd-data')); // report-dashboard.modules.js โหลดโมดูลแม่แบบตามต้องการ
     applyDashboardBg();
-    renderDashboardFilters();
-    var preDrillRows = dashboardBaseRows();
-    var rows = state.drill ? preDrillRows.filter(matchesDrill) : preDrillRows;
-    renderDomainDashboard(rows);
-    renderDashboardInsights(rows, state.rows);
-    renderAttentionCenter(rows);
-    var numCols = state.columns.filter(function (c) { return c.type === 'number'; });
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    /* เรียงคอลัมน์หมวดหมู่จากค่าไม่ซ้ำน้อยไปมาก — คอลัมน์ที่ค่าซ้ำกันบ่อย (เช่น "ประเภท") เหมาะเป็นแกน
-       กราฟแท่ง/วงกลมมากกว่าคอลัมน์ที่ค่าไม่ซ้ำเกือบทุกแถว (เช่น "ชื่อสินค้า" ที่บังเอิญถูกเดาเป็น category
-       เพราะมีข้อมูลน้อยแถว) กันกราฟแท่งมี 1 แท่งต่อ 1 แถวซึ่งไม่มีประโยชน์อะไร — เป็นแค่ค่าเริ่มต้นแนะนำ
-       ผู้ใช้เปลี่ยนได้เองเสมอผ่าน dropdown ของแต่ละการ์ด */
-    var catCols = sortByUniqCountAsc(state.columns.filter(function (c) { return c.type === 'category'; }), rows);
-    var anyRendered = false;
-
-    /* ── สรุปตัวเลข (การ์ดสถิติ sum/avg/min/max ต่อคอลัมน์ตัวเลข สูงสุด 4 คอลัมน์) ── */
-    if (numCols.length && rows.length) {
-      var html = '';
-      var numStatAccent = state.cardColors.numStat && state.cardColors.numStat.accent;
-      numCols.slice(0, 4).forEach(function (col) {
-        var s = statOf(rows, col.key);
-        if (!s) return;
-        var trendHtml = '';
-        var dateForTrend = state.dashboardDateCol || (state.columns.filter(function(c){return c.type==='date';})[0] || {}).key;
-        if (dateForTrend) {
-          var validDates = rows.map(function(r){return r[dateForTrend];}).filter(function(d){return d instanceof Date && !isNaN(d);});
-          if(validDates.length){
-            var maxD = new Date(Math.max.apply(null,validDates));
-            var curB = periodBoundsFromMaxDate(maxD,0), prevB = periodBoundsFromMaxDate(maxD,1);
-            var curV = aggValuesInRange(rows,dateForTrend,col.key,'sum',curB.start,curB.end), prevV = aggValuesInRange(rows,dateForTrend,col.key,'sum',prevB.start,prevB.end);
-            if(curV !== null && prevV !== null && prevV !== 0){ var delta=((curV-prevV)/Math.abs(prevV))*100; trendHtml='<div class="stat-trend '+(delta>=0?'up':'down')+'">'+(delta>=0?'↑':'↓')+' '+Math.abs(delta).toLocaleString(locale(),{maximumFractionDigits:1})+'% · '+escapeHtml(t('dashboardVsPrevious'))+'</div>'; }
-          }
-        }
-        html += '<div class="stat-tile"><div class="lbl">' + escapeHtml(col.label) + '</div>' +
-          '<div class="val"' + (numStatAccent ? ' style="color:' + numStatAccent + '"' : '') + '>' + s.sum.toLocaleString(locale(), { maximumFractionDigits: 2 }) + '</div>' + trendHtml +
-          '<div class="sub">' + t('statTileSub', {
-            avg: s.avg.toLocaleString(locale(), { maximumFractionDigits: 2 }),
-            min: s.min.toLocaleString(locale(), { maximumFractionDigits: 2 }),
-            max: s.max.toLocaleString(locale(), { maximumFractionDigits: 2 })
-          }) + '</div></div>';
-      });
-      if (html) { $('numStatRow').innerHTML = html; $('numStatCard').style.display = 'block'; applyCardColor('numStatCard', 'numStat'); anyRendered = true; }
-      else $('numStatCard').style.display = 'none';
-    } else $('numStatCard').style.display = 'none';
-
-    var hasChartJs = typeof Chart !== 'undefined';
-
-    /* ── การ์ด 1: คอลัมน์หมวดหมู่ × คอลัมน์ตัวเลข (เลือกคอลัมน์+ชนิดกราฟเองได้ทั้งหมด ค่าเริ่มต้นให้ระบบเดา) ── */
-    destroyChart('bar');
-    if (hasChartJs && catCols.length && rows.length) {
-      var barCat = resolveColChoice(state.chartChoice.barCat, catCols, catCols[0]);
-      var barNum = state.chartChoice.barNum === '' ? null : resolveColChoice(state.chartChoice.barNum, numCols, numCols[0]);
-      var barType = state.chartType.slot1 || 'bar';
-      fillSelect($('barCatSel'), catCols, barCat.key);
-      fillSelect($('barNumSel'), numCols, barNum ? barNum.key : '', t('countOption'));
-      $('barTypeSel').value = barType;
-      var barEntries = aggregateByCategory(rows, barCat.key, barNum ? barNum.key : null);
-      /* Stage 7 (ตามที่ผู้ใช้ขอ): ตัดไอคอน CHART_TYPE_ICON ออกจากหัวข้อกราฟนี้ (กราฟที่ย้ายไป Project
-         Control) เหลือแค่ข้อความล้วน */
-      $('barChartTitle').textContent = (barNum ? t('barChartTitleWithNum', { cat: barCat.label, num: barNum.label }) : t('barChartTitleCount', { cat: barCat.label }));
-      var barCfg = buildChartConfig(barType, barEntries.map(function (e) { return e[0]; }), barEntries.map(function (e) { return e[1]; }), cardColorAccent('bar'));
-      barCfg.options.onClick = function (evt, els) {
-        if (!els || !els.length) return;
-        var label = barEntries[els[0].index][0];
-        if (label === t('otherBucket')) return; // รวมหลายค่า กรองเป็นค่าเดียวไม่ได้จริง
-        setDrill(barCat.key, barCat.label, label);
-      };
-      charts.bar = new Chart($('barChart').getContext('2d'), barCfg);
-      $('barChartCard').style.display = 'block'; applyCardColor('barChartCard', 'bar'); anyRendered = true;
-    } else $('barChartCard').style.display = 'none';
-
-    /* ── การ์ด 2: คอลัมน์วันที่ × คอลัมน์ตัวเลข (เลือกคอลัมน์+ชนิดกราฟเองได้ทั้งหมด) ── */
-    destroyChart('line');
-    if (hasChartJs && dateCols.length && rows.length) {
-      var lineDate = resolveColChoice(state.chartChoice.lineDate, dateCols, dateCols[0]);
-      var lineNum = state.chartChoice.lineNum === '' ? null : resolveColChoice(state.chartChoice.lineNum, numCols, numCols[0]);
-      var lineType = state.chartType.slot2 || 'line';
-      fillSelect($('lineDateSel'), dateCols, lineDate.key);
-      fillSelect($('lineNumSel'), numCols, lineNum ? lineNum.key : '', t('countOption'));
-      $('lineTypeSel').value = lineType;
-      var lineEntries = aggregateByDate(rows, lineDate.key, lineNum ? lineNum.key : null);
-      /* เส้นแนวโน้ม/พยากรณ์มีความหมายเฉพาะตอนเป็นกราฟเส้นจริงๆ (ลากเส้นตรงต่อยอดได้) — ชนิดอื่น (แท่ง/วงกลม)
-         ปิดช่องกาไว้ก่อนกันสับสน แต่ยังจำค่าที่เคยติ๊กไว้ใน state ต่อเผื่อสลับกลับมาเป็นเส้นอีกครั้ง */
-      var lineNumLabel = lineNum ? lineNum.label + ' · ' + t('cwAggSum') : t('unitRows');
-      $('trendlineChk').disabled = lineType !== 'line';
-      $('trendlineChk').checked = !!state.chartChoice.lineTrend;
-      if (lineEntries.length >= 2) {
-        $('lineChartTitle').textContent = (lineNum ? t('lineChartTitleWithNum', { num: lineNum.label, date: lineDate.label }) : t('lineChartTitleCount', { date: lineDate.label }));
-        var lineCfg = buildChartConfig(lineType, lineEntries.map(function (e) { return e[0]; }), lineEntries.map(function (e) { return e[1]; }), cardColorAccent('line'));
-        if (lineType === 'line' && state.chartChoice.lineTrend) {
-          addTrendlineToLineConfig(lineCfg, lineEntries.map(function (e) { return e[0]; }), lineEntries.map(function (e) { return e[1]; }), lineNumLabel);
-        }
-        lineCfg.options.onClick = function (evt, els) {
-          if (!els || !els.length || els[0].index >= lineEntries.length) return; // จุดพยากรณ์ที่ต่อเพิ่มไม่มีแถวข้อมูลจริงให้กรอง
-          var label = lineEntries[els[0].index][0];
-          setDrill(lineDate.key, lineDate.label, label);
-        };
-        charts.line = new Chart($('lineChart').getContext('2d'), lineCfg);
-        $('lineChartCard').style.display = 'block'; applyCardColor('lineChartCard', 'line'); anyRendered = true;
-        setChartEmptyNote('lineChartCard', false);
-      } else {
-        $('lineChartCard').style.display = 'block';
-        setChartEmptyNote('lineChartCard', true, 'Not enough time points to show a trend with the current filter.');
-      }
-    } else $('lineChartCard').style.display = 'none';
-
-    /* ── การ์ด 3: สัดส่วนจำนวนแถวตามคอลัมน์หมวดหมู่ (เลือกคอลัมน์+ชนิดกราฟเองได้ ดีฟอลต์คอลัมน์ที่ 2
-       ถ้ามี กันซ้ำมุมมองกับการ์ด 1) ── */
-    destroyChart('pie');
-    if (hasChartJs && catCols.length && rows.length) {
-      var pieDefault = catCols.length > 1 ? catCols[1] : catCols[0];
-      var pieCat = resolveColChoice(state.chartChoice.pieCat, catCols, pieDefault);
-      var pieType = state.chartType.slot3 || 'doughnut';
-      fillSelect($('pieCatSel'), catCols, pieCat.key);
-      $('pieTypeSel').value = pieType;
-      var pieEntries = aggregateByCategory(rows, pieCat.key, null);
-      $('pieChartTitle').textContent = t('pieChartTitleTpl', { cat: pieCat.label });
-      var pieCfg = buildChartConfig(pieType, pieEntries.map(function (e) { return e[0]; }), pieEntries.map(function (e) { return e[1]; }), cardColorAccent('pie'));
-      pieCfg.options.onClick = function (evt, els) {
-        if (!els || !els.length) return;
-        var label = pieEntries[els[0].index][0];
-        if (label === t('otherBucket')) return;
-        setDrill(pieCat.key, pieCat.label, label);
-      };
-      charts.pie = new Chart($('pieChart').getContext('2d'), pieCfg);
-      $('pieChartCard').style.display = 'block'; applyCardColor('pieChartCard', 'pie'); anyRendered = true;
-    } else $('pieChartCard').style.display = 'none';
-
-    /* ── ตารางข้อมูล (อ่านอย่างเดียว) แสดงในแดชบอร์ดเลย ไม่ต้องสลับแท็บไปมา — ใช้ rows ชุดเดียวกับกราฟ
-       (ผ่าน drill แล้ว) ส่วนตารางแก้ไขได้เต็มรูปแบบยังอยู่ที่แท็บ "ตาราง (แก้ไข)" เหมือนเดิม ── */
-    if (renderDashboardTable(rows)) anyRendered = true;
-
-    if (!hasChartJs) {
-      $('dashboardEmptyCard').style.display = 'block';
-      $('dashboardEmptyCard').querySelector('.mini').textContent = t('chartLibFail');
-    } else if (!anyRendered) {
-      $('dashboardEmptyCard').style.display = 'block';
-      $('dashboardEmptyCard').querySelector('.mini').textContent = rows.length
-        ? t('noChartPossible')
-        : t('noRowsMatch');
-    } else {
-      $('dashboardEmptyCard').style.display = 'none';
-    }
-    applyDashboardViewMode();
+    if (!state.rows.length) return;
+    window.ReportView.render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
+      setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
+      showRow: function (row, title) { state.filters = {}; state.globalQuery = title; $('globalSearch').value = title; state.page = 1; setView('table'); } });
   }
 
   /* ══════════════════ Stage 4: บันทึกหลายรายงาน ══════════════════
@@ -5367,7 +3879,7 @@
       var html = '';
       reports.forEach(function (r) {
         /* รายงานเก่าไม่มีฟิลด์แบบรายงาน → เดาจากหัวคอลัมน์ */
-        var kind = r.domainOverride || (detectDomain(r.columns || []) || {}).id || 'none', icon = KIND_ICON[kind] || KIND_ICON.none;
+        var kind = r.domainOverride || window.ReportModel.detect(r.columns || []) || 'none', icon = KIND_ICON[kind] || KIND_ICON.none;
         html += '<div class="rd-row" data-id="' + r.id + '">' +
           '<button type="button" class="list-row open-report" data-id="' + r.id + '"><span class="lead"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + icon + '"/></svg></span>' +
           '<span class="grow"><span class="title">' + escapeHtml(r.name) + '</span>' +
@@ -5458,71 +3970,6 @@
     var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }); // BOM กัน Excel เปิดภาษาไทยเพี้ยน
     downloadBlob(blob, exportFileBase() + '.csv');
   }
-  /* ── ส่งออกตารางในแดชบอร์ด (ตามที่กำลังเห็นจริง — ผ่านตัวกรองของตารางนี้แล้ว และถ้าอยู่โหมด Pivot
-     ก็ส่งออกเป็นตารางไขว้ที่คำนวณแล้ว ไม่ใช่ข้อมูลดิบ) — ต่างจากปุ่ม Excel/CSV ที่แท็บ "ตาราง (แก้ไข)"
-     ซึ่งส่งออกข้อมูลดิบทั้งหมดเสมอ ไม่คำนึงถึงตัวกรอง/Pivot ที่ตั้งไว้ในแดชบอร์ด ไม่จำกัดจำนวนแถว/คอลัมน์
-     ไม่ซ้ำกันแบบที่ตารางบนจอจำกัดไว้ (จำกัดไว้กันตารางแสดงผลอืด ไม่ใช่ข้อจำกัดของไฟล์ที่ส่งออกได้) */
-  function buildDashTableExportRows() {
-    var rows = lastDashRows.filter(matchesDashFilters);
-    var dt = state.dashTable;
-    if (dt.mode === 'pivot' && dt.pivotRow) {
-      var piv = buildPivot(rows, true);
-      if (!piv) return [];
-      var out = [];
-      piv.rowKeys.forEach(function (rk) {
-        var o = {}; o[piv.rowLabel] = rk;
-        var rowTotal = 0, anyVal = false;
-        piv.colKeys.forEach(function (ck) {
-          var v = piv.cellVal(rk, ck);
-          var colHeader = ck === '__single__' ? piv.valLabel : ck;
-          o[colHeader] = v == null ? '' : v;
-          if (v != null) { rowTotal += v; anyVal = true; }
-        });
-        if (piv.colLabel) o[t('pivotTotalLbl')] = anyVal ? rowTotal : '';
-        out.push(o);
-      });
-      if (piv.colLabel) {
-        var totalRow = {}; totalRow[piv.rowLabel] = t('pivotGrandTotalLbl');
-        var grand = 0;
-        piv.colKeys.forEach(function (ck) {
-          var sum = 0;
-          piv.rowKeys.forEach(function (rk) { var v = piv.cellVal(rk, ck); if (v != null) sum += v; });
-          totalRow[ck] = sum; grand += sum;
-        });
-        totalRow[t('pivotTotalLbl')] = grand;
-        out.push(totalRow);
-      }
-      return out;
-    }
-    return rows.map(function (r) {
-      var o = {};
-      state.columns.forEach(function (col) {
-        var v = r[col.key];
-        if (v instanceof Date && !isNaN(v)) o[col.label] = v.toISOString().slice(0, 10);
-        else o[col.label] = (v === null || v === undefined) ? '' : v;
-      });
-      return o;
-    });
-  }
-  function dashTableExportSuffix() { return state.dashTable.mode === 'pivot' ? '-pivot' : '-table'; }
-  function exportDashTableXlsx() {
-    if (typeof XLSX === 'undefined') { notifyUser(t('exportLibFail'),'error'); return; }
-    var rows = buildDashTableExportRows();
-    if (!rows.length) { notifyUser(t('exportNoData'),'error'); return; }
-    var ws = XLSX.utils.json_to_sheet(rows);
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, (state.dashTable.mode === 'pivot' ? 'Pivot' : 'Sheet1'));
-    XLSX.writeFile(wb, exportFileBase() + dashTableExportSuffix() + '.xlsx');
-  }
-  function exportDashTableCsv() {
-    if (typeof XLSX === 'undefined') { notifyUser(t('exportLibFail'),'error'); return; }
-    var rows = buildDashTableExportRows();
-    if (!rows.length) { notifyUser(t('exportNoData'),'error'); return; }
-    var ws = XLSX.utils.json_to_sheet(rows);
-    var csv = XLSX.utils.sheet_to_csv(ws);
-    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, exportFileBase() + dashTableExportSuffix() + '.csv');
-  }
   /* หา element ของ view ที่กำลังเปิดอยู่จริงตอนนี้ (แดชบอร์ดอัตโนมัติ หรือ กำหนดเอง) ให้ปุ่ม export/พิมพ์
      ที่ย้ายมาอยู่นอก 2 แท็บนี้แล้วใช้จับภาพจากอันที่ถูกต้องเสมอ — ก่อนหน้านี้ hardcode #dashboardView
      ตัวเดียว กดจากแท็บ "กำหนดเอง" แล้วได้ภาพว่างเปล่า (หรือกดไม่ได้เลยเพราะปุ่มซ่อนไปกับแท็บ) */
@@ -5532,7 +3979,8 @@
   function withControlsHidden(fn) {
     var el = activeExportViewEl();
     el.classList.add('hide-controls');
-    var restore = function () { el.classList.remove('hide-controls'); };
+    if (currentView === 'dashboard') window.ReportView.bake(el);
+    var restore = function () { el.classList.remove('hide-controls'); if (currentView === 'dashboard') renderDashboard(); };
     return fn().then(function (v) { restore(); return v; }, function (e) { restore(); throw e; });
   }
   function exportDashboardImage() {
@@ -5587,49 +4035,16 @@
     if (out.type === 'pie' || out.type === 'doughnut') out.data.datasets.forEach(function (d) { d.borderColor = '#FFFFFF'; });
     return out;
   }
+  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้) */
   function buildDashboardHtmlDoc() {
-    var title = escapeHtml(exportFileBase());
-    var showNum = $('numStatCard').style.display !== 'none';
-    var showBar = $('barChartCard').style.display !== 'none';
-    var showLine = $('lineChartCard').style.display !== 'none';
-    var showPie = $('pieChartCard').style.display !== 'none';
-    var barCfg = cleanChartConfigForExport(charts.bar), lineCfg = cleanChartConfigForExport(charts.line), pieCfg = cleanChartConfigForExport(charts.pie);
-
-    var html = '<!DOCTYPE html><html lang="' + getUILang() + '"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">' +
-      '<style>:root{--bg:#F3F5F8;--card:#fff;--ink:#151A23;--muted:#6B7280;--brand:#1E9E5A;' +
-      '--sh:0 1px 2px rgba(16,24,40,.04),0 10px 26px rgba(16,24,40,.07)}' +
-      '*{box-sizing:border-box;margin:0;padding:0}' +
-      'body{font-family:Prompt,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:22px 16px 60px;-webkit-font-smoothing:antialiased}' +
-      '.wrap{max-width:820px;margin:0 auto}' +
-      'h1{font-size:20px;font-weight:800}.sub{font-size:12.5px;color:var(--muted);margin-top:4px;margin-bottom:4px}' +
-      '.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;margin-top:14px}' +
-      '.card h2{font-size:14px;font-weight:700;margin-bottom:12px}' +
-      '.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
-      '.stat-tile{background:var(--bg);border-radius:12px;padding:14px 15px}' +
-      '.stat-tile .lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.02em}' +
-      '.stat-tile .val{font-size:21px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}' +
-      '.stat-tile .val .unit{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}' +
-      '.stat-tile .sub{font-size:11px;color:var(--muted);margin-top:4px}' +
-      '.chart-wrap{position:relative;height:280px;margin-top:4px}' +
-      '.foot{font-size:11.5px;color:var(--muted);text-align:center;margin-top:22px}' +
-      '</style></head><body><div class="wrap">' +
-      '<h1>' + title + '</h1>' +
-      '<div class="sub">' + escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</div>';
-
-    if (showNum) html += '<div class="card"><h2>' + escapeHtml(t('numStatTitle')) + '</h2><div class="stat-row">' + $('numStatRow').innerHTML + '</div></div>';
-    if (showBar) html += '<div class="card"><h2>' + escapeHtml($('barChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc1"></canvas></div></div>';
-    if (showLine) html += '<div class="card"><h2>' + escapeHtml($('lineChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc2"></canvas></div></div>';
-    if (showPie) html += '<div class="card"><h2>' + escapeHtml($('pieChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc3"></canvas></div></div>';
-
-    html += '<div class="foot">' + escapeHtml(t('exportedFooter')) + '</div></div>' +
-      '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script><script>';
-    if (showBar) html += 'new Chart(document.getElementById("rdc1").getContext("2d"),' + JSON.stringify(barCfg) + ');';
-    if (showLine) html += 'new Chart(document.getElementById("rdc2").getContext("2d"),' + JSON.stringify(lineCfg) + ');';
-    if (showPie) html += 'new Chart(document.getElementById("rdc3").getContext("2d"),' + JSON.stringify(pieCfg) + ');';
-    html += '<\/script></body></html>';
-    return html;
+    var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, body = $('rdView').cloneNode(true), css = '';
+    [].forEach.call(body.querySelectorAll('.rv-secs,.rv-chips,.rv-bc,.rv-tip,.rv-pmh .btn,.rv-pmh .segmented,.rv-hd button'), function (e) { e.remove(); });
+    [].forEach.call(body.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
+    [].forEach.call(document.styleSheets, function (s) { if (!s.href || !/\/(theme|report-dashboard\.view)\.css/.test(s.href)) return; [].forEach.call(s.cssRules, function (r) { css += r.cssText + '\n'; }); });
+    var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(a.value) + '"'; }).join(' ');
+    return '<!DOCTYPE html><html ' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
+      '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main><h1>' + title + '</h1><p>' +
+      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>' + body.outerHTML + '</main></body></html>';
   }
   /* ตารางของกล่อง "ตาราง" ในแท็บกำหนดเอง แบบ HTML ดิบ (ไม่ผูก event) สำหรับฝังในไฟล์ export แบบสแตนด์อโลน
      ใช้ตรรกะเดียวกับ renderTableWidgetTable() ทุกประการ (โหมดข้อมูล/pivot) แค่ไม่ต้อง wire ตัวกรอง/เรียง */
@@ -5707,7 +4122,7 @@
 
   function toggleHome(home) {
     ['homeHead', 'uploadCard', 'templateDownloadCard'].forEach(function (id) { $(id).style.display = home ? '' : 'none'; });
-    ['reportHead', 'viewTabs'].forEach(function (id) { $(id).style.display = home ? 'none' : ''; });
+    ['reportHead'].forEach(function (id) { $(id).style.display = home ? 'none' : ''; });
     if (!home) { $('resumeCard').style.display = 'none'; $('reportsCard').style.display = 'none'; closeImport(); }
     window.scrollTo(0, 0);
   }
@@ -5735,7 +4150,6 @@
   }
   function openExportMenu() {
     var ids = (currentView === 'table' ? [] : ['exportPdfBtn', 'exportImgBtn', 'exportHtmlBtn', 'printBtn']).concat(['exportXlsxBtn', 'exportCsvBtn']);
-    if (currentView === 'dashboard') ids.splice(1, 0, 'exportExecutivePdfBtn');
     openPopover('<div class="rd-menu">' + ids.map(function (id) { return '<button type="button" class="btn ghost" data-export="' + id + '">' + $(id).innerHTML + '</button>'; }).join('') + '</div>', $('exportMenuBtn'), function (el, close) {
       el.addEventListener('click', function go(e) {
         var b = e.target.closest('[data-export]'); if (!b) return;
@@ -5800,9 +4214,6 @@
     $('addColBtn').addEventListener('click', addColumn);
     $('addFormulaColBtn').addEventListener('click', function () { openFormulaColumnPopover(null, $('addFormulaColBtn')); });
     wireTableCopyPaste();
-    [].forEach.call(document.querySelectorAll('.card-color'), function (btn) {
-      btn.addEventListener('click', function () { openCardColorPopover(btn.getAttribute('data-role'), btn, renderDashboard); });
-    });
     $('delSelBtn').addEventListener('click', deleteSelected);
     $('undoBtn').addEventListener('click', undo);
     $('redoBtn').addEventListener('click', redo);
@@ -5820,22 +4231,6 @@
       if (!state.rows.length) return;
       if (currentView === 'dashboard') renderDashboard(); else if (currentView === 'custom') renderCustomView();
     });
-    $('barTypeSel').addEventListener('change', function () { state.chartType.slot1 = this.value; renderDashboard(); });
-    $('barCatSel').addEventListener('change', function () { state.chartChoice.barCat = this.value; renderDashboard(); });
-    $('barNumSel').addEventListener('change', function () { state.chartChoice.barNum = this.value; renderDashboard(); });
-    $('lineTypeSel').addEventListener('change', function () { state.chartType.slot2 = this.value; renderDashboard(); });
-    $('trendlineChk').addEventListener('change', function () { state.chartChoice.lineTrend = this.checked; renderDashboard(); });
-    $('lineDateSel').addEventListener('change', function () { state.chartChoice.lineDate = this.value; renderDashboard(); });
-    $('lineNumSel').addEventListener('change', function () { state.chartChoice.lineNum = this.value; renderDashboard(); });
-    $('pieTypeSel').addEventListener('change', function () { state.chartType.slot3 = this.value; renderDashboard(); });
-    $('pieCatSel').addEventListener('change', function () { state.chartChoice.pieCat = this.value; renderDashboard(); });
-    /* ตัวเลือกโหมด/Pivot ของตารางในแดชบอร์ด — สลับแล้ววาดใหม่แค่ตัวตาราง (renderDashboardTable) ไม่ต้อง
-       สร้างกราฟใหม่ทั้งหมด ใช้ lastDashRows ที่เก็บไว้จากรอบ renderDashboard() ล่าสุด */
-    $('dashModeSel').addEventListener('change', function () { state.dashTable.mode = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotRowSel').addEventListener('change', function () { state.dashTable.pivotRow = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotColSel').addEventListener('change', function () { state.dashTable.pivotCol = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotValSel').addEventListener('change', function () { state.dashTable.pivotVal = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotAggSel').addEventListener('change', function () { state.dashTable.pivotAgg = this.value; renderDashboardTable(lastDashRows); });
     $('backHomeBtn').addEventListener('click', function () { goHome(); });
     $('renameOpenBtn').addEventListener('click', function () { if (state.reportId) renameReport(state.reportId); else saveAsReport(); });
     $('exportMenuBtn').addEventListener('click', openExportMenu);
@@ -5851,14 +4246,6 @@
     $('exportImgBtn').addEventListener('click', exportDashboardImage);
     $('exportPdfBtn').addEventListener('click', exportDashboardPdf);
     $('exportHtmlBtn').addEventListener('click', exportDashboardHtml);
-    $('dashExportXlsxBtn').addEventListener('click', exportDashTableXlsx);
-    $('dashExportCsvBtn').addEventListener('click', exportDashTableCsv);
-    $('dashColsBtn').addEventListener('click', function () { openColumnVisibilityPopover($('dashColsBtn')); });
-    $('dashboardViewModeSel').addEventListener('change', function () { state.dashboardViewMode = this.value; persistDebounced(); renderDashboard(); });
-    $('domainOverrideSel').addEventListener('change', function () {
-      setDomain(this.value); persistDebounced();
-      renderDashboard();
-    });
     $('addWidgetBtn').addEventListener('click', function () { openAddWidgetPicker($('addWidgetBtn')); });
     $('loadTemplateBtn').addEventListener('click', loadCustomFromDashboard);
     $('customBgBtn').addEventListener('click', function () { openBgPopover('custom', $('customBgBtn')); });
@@ -5877,11 +4264,6 @@
       renderReportsList();
     });
   }
-  /* Complete plan: templates, fullscreen, executive PDF, worker analytics */
-  var analyticsWorker = null, analyticsReqId = 0, analyticsCache = null;
-  function startAnalyticsWorker(){try{if(typeof Worker==='undefined')return;analyticsWorker=new Worker('report-dashboard.worker.final43.js');analyticsWorker.onmessage=function(ev){if(ev.data)analyticsCache=ev.data.result;};}catch(e){analyticsWorker=null;}}
-  function requestAnalyticsWorker(rows){if(!analyticsWorker||!rows||rows.length<1000)return;var nums=state.columns.filter(function(c){return c.type==='number';}).slice(0,12).map(function(c){return c.key;});var m=matchDomainRoles(state.columns,DOMAIN_ROLES.maintenance).roles;try{analyticsWorker.postMessage({id:++analyticsReqId,type:'analyze',rows:rows,numericCols:nums,maintenance:{workorder:m.workorder&&m.workorder.key,equipmentno:m.equipmentno&&m.equipmentno.key,downtime:m.downtime&&m.downtime.key,matcost:m.matcost&&m.matcost.key,laborcost:m.laborcost&&m.laborcost.key,othercost:m.othercost&&m.othercost.key,actstart:m.actstart&&m.actstart.key,actend:m.actend&&m.actend.key,planfinish:m.planfinish&&m.planfinish.key,failuremode:m.failuremode&&m.failuremode.key}});}catch(e){}}
-  function openFullscreenElement(el){if(!el)return;if(document.fullscreenElement){try{document.exitFullscreen();}catch(e){}return;}try{if(el.requestFullscreen)el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}catch(e){}}
   function cloneWidgets(ws){return (ws||[]).map(function(w){var n=JSON.parse(JSON.stringify(w));n.id=genWidgetId();return n;});}
   function snapshotCustomLayout(){return cloneWidgets(state.customWidgets||[]);}
   function restoreCustomLayout(layout){state.customWidgets=cloneWidgets(layout);persistDebounced();renderCustomView();}
@@ -5896,7 +4278,6 @@
   function renderCustomTemplateList(){var layouts=state.savedLayouts||[],html='<div class="fp-title">'+escapeHtml(t('customTemplates'))+'</div><div class="fp-list">';if(!layouts.length)html+='<div class="fp-empty">ยังไม่มี Template / No saved templates</div>';layouts.forEach(function(l,i){html+='<div class="fp-item"><button type="button" class="template-load" data-layout-index="'+i+'">'+escapeHtml(l.name)+'</button><button type="button" class="template-del btn ghost icon sm" data-layout-index="'+i+'" title="Delete" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';});html+='</div>';openPopover(html,$('customToolsBtn')||$('viewTabs'),function(el,close){[].forEach.call(el.querySelectorAll('.template-load'),function(item){item.addEventListener('click',function(){var l=state.savedLayouts[+item.getAttribute('data-layout-index')];if(l){restoreCustomLayout(l.widgets);if(window.showBIToast)showBIToast(t('templateLoaded'));}close();});});[].forEach.call(el.querySelectorAll('.template-del'),function(item){item.addEventListener('click',function(e){e.stopPropagation();var i=+item.getAttribute('data-layout-index');whiteConfirm('Delete template', 'ลบ Template นี้ใช่หรือไม่?', function(){state.savedLayouts.splice(i,1);persistDebounced();renderCustomTemplateList();}, 'Delete', 'Cancel');});});});}
   function duplicateCustomLayout(){if(!(state.customWidgets||[]).length){addCustomTemplate('executive');return;}var copy=cloneWidgets(state.customWidgets);state.customWidgets=(state.customWidgets||[]).concat(copy);persistDebounced();renderCustomView();}
   function clearCustomLayout(){if(!state.customWidgets.length)return;whiteConfirm('Clear custom layout','ล้าง Layout กำหนดเองทั้งหมดใช่หรือไม่?',function(){state.customWidgets=[];persistDebounced();renderCustomView();},'Clear','Cancel');}
-  function exportExecutivePdf(){var C=window.jspdf&&window.jspdf.jsPDF;if(!C||!window.html2canvas){window.print();return;}var view=$('dashboardView');if(!view||view.style.display==='none'){notifyUser(t('exportNoData'),'error');return;}var old=state.dashboardViewMode;state.dashboardViewMode='executive';renderDashboard();withControlsHidden(function(){return window.html2canvas(view,{backgroundColor:'#F3F5F8',scale:2,useCORS:true});}).then(function(canvas){var pdf=new C({orientation:'portrait',unit:'mm',format:'a4'}),margin=12,pw=210,ph=297,contentW=pw-margin*2,contentH=ph-margin*2-12,scale=canvas.width/contentW,maxH=Math.floor(contentH*scale),sy=0,first=true;while(sy<canvas.height){var sh=Math.min(maxH,canvas.height-sy),c=document.createElement('canvas');c.width=canvas.width;c.height=sh;var ctx=c.getContext('2d');ctx.fillStyle='#F3F5F8';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,sy,canvas.width,sh,0,0,c.width,sh);if(!first)pdf.addPage();pdf.setFontSize(9);pdf.text(state.reportName||state.fileName||t('reportDefaultBase'),margin,8);pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',margin,margin,contentW,sh/scale);sy+=sh;first=false;}pdf.save(exportFileBase()+'-Executive.pdf');}).finally(function(){state.dashboardViewMode=old;renderDashboard();});}
   function initCustomToolsUi(){
     var trigger=$('customToolsBtn'), panel=$('customToolsPanel'), closeBtn=$('customToolsClose');
     if(!trigger||!panel) return;
@@ -5945,20 +4326,12 @@
     b.model.roles=Object.assign(roles,b.model.roles||{});
     return b.model.roles;
   }
-  function formatMeasureValue(v,fmt){if(typeof v!=='number'||!isFinite(v))return '—';if(fmt==='percent')return ((Math.abs(v)<=1?v*100:v)).toLocaleString(locale(),{maximumFractionDigits:1})+'%';if(fmt==='currency')return v.toLocaleString(locale(),{style:'currency',currency:'THB',maximumFractionDigits:0});if(fmt==='hours')return v.toLocaleString(locale(),{maximumFractionDigits:1})+' h';if(fmt==='days')return v.toLocaleString(locale(),{maximumFractionDigits:1})+' d';return v.toLocaleString(locale(),{maximumFractionDigits:2});}
-  function evaluateMeasure(m,rows){
-    rows=rows||state.rows||[]; var e=String(m.expression||'').trim(), fnm=e.match(/^(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\s*\(\s*\[([^\]]+)\]\s*\)$/i); if(/^COUNTROWS\s*\(\s*\)$/i.test(e))return {value:rows.length};
-    if(fnm){var c=(state.columns||[]).filter(function(x){return x.label===fnm[2]||x.key===fnm[2];})[0];if(!c)return{value:null};var vals=rows.map(function(r){return Number(r[c.key]);}).filter(function(v){return isFinite(v);}),f=fnm[1].toUpperCase();if(f==='COUNT')return{value:vals.length};if(!vals.length)return{value:null};if(f==='SUM')return{value:vals.reduce(function(a,b){return a+b;},0)};if(f==='AVERAGE'||f==='AVG')return{value:vals.reduce(function(a,b){return a+b;},0)/vals.length};if(f==='MIN')return{value:Math.min.apply(null,vals)};return{value:Math.max.apply(null,vals)};}
-    var dm=e.match(/^DIVIDE\((.*),(.*)\)$/i);if(dm){var a=evaluateMeasure({expression:dm[1].trim()},rows).value,b=evaluateMeasure({expression:dm[2].trim()},rows).value;return{value:(b===0||b==null)?null:a/b};}
-    return {value:null};
-  }
   function makeDefaultMeasures(){var b=ensureBIState(),r=inferBIModel();function add(n,e,f){if(!b.measures.some(function(x){return x.name===n;}))b.measures.push({id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:n,expression:e,format:f});}add('Total Rows','COUNTROWS()','number');if(r.actual){var c=colByBI(r.actual);add('Actual Progress','AVERAGE(['+c.label+'])','percent');}if(r.plan){var c2=colByBI(r.plan);add('Plan Progress','AVERAGE(['+c2.label+'])','percent');}if(r.spi){var c3=colByBI(r.spi);add('SPI','AVERAGE(['+c3.label+'])','number');}}
   function colByBI(k){return (state.columns||[]).filter(function(c){return c.key===k;})[0]||null;}
   function openBIModal(tab){ensureBIState();inferBIModel();makeDefaultMeasures();var host=$('dashboardMappingModal');if(!host)return;showModalHost(host,'dialog rd-studio');var b=state.bi,r=b.model.roles||{},fields=[['project','Project'],['task','Task'],['customer','Customer'],['owner','Owner'],['start','Start Date'],['end','End Date'],['actual','Actual'],['plan','Plan'],['spi','SPI'],['status','Status'],['cost','Cost'],['duration','Duration']];function opts(v){return '<option value="">— Not mapped —</option>'+state.columns.map(function(c){return '<option value="'+escapeAttr(c.key)+'"'+(v===c.key?' selected':'')+'>'+escapeHtml(c.label)+' · '+c.type+'</option>';}).join('');}
-    host.innerHTML='<div class="dialog-head"><h2>BI Studio</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><nav class="tabs bi-studio-tabs"><button type="button" class="tab" data-bit="model">Model</button><button type="button" class="tab" data-bit="measures">Measures</button><button type="button" class="tab" data-bit="interactions">Interactions</button><button type="button" class="tab" data-bit="pages">Pages</button><button type="button" class="tab" data-bit="parameters">Parameters</button><button type="button" class="tab" data-bit="quality">Quality</button></nav><div class="dialog-body" id="biStudioBody"></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary bi-save" type="button">Save</button></div>';
-    function render(t0){var body=$('biStudioBody');if(t0==='model'){body.innerHTML='<div class="bi-role-grid">'+fields.map(function(f){return '<label><span>'+f[1]+'</span><select data-birole="'+f[0]+'">'+opts(r[f[0]])+'</select></label>';}).join('')+'</div><div class="bi-note">'+state.rows.length.toLocaleString(locale())+' rows · '+state.columns.length+' fields</div>';}else if(t0==='measures'){body.innerHTML='<div class="bi-toolbar"><strong>Measures</strong><button type="button" class="btn sm" id="biAddM">'+uiIcon('plus')+'<span>Add Measure</span></button><button type="button" class="btn sm" id="biAddMKpi">'+uiIcon('zap')+'<span>Add KPI to Custom</span></button></div><div class="bi-measures">'+b.measures.map(function(m,i){return '<div class="bi-measure-row" data-mi="'+i+'"><input class="bm-name" value="'+escapeAttr(m.name)+'"><input class="bm-expr" value="'+escapeAttr(m.expression)+'"><select class="bm-format"><option value="number"'+(m.format==='number'?' selected':'')+'>Number</option><option value="percent"'+(m.format==='percent'?' selected':'')+'>Percent</option><option value="currency"'+(m.format==='currency'?' selected':'')+'>Currency</option><option value="hours"'+(m.format==='hours'?' selected':'')+'>Hours</option><option value="days"'+(m.format==='days'?' selected':'')+'>Days</option></select><button class="bi-del-m btn ghost icon sm" type="button" data-mi="'+i+'" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';}).join('')+'</div>';if($('biAddM'))$('biAddM').onclick=function(){b.measures.push({id:'m_'+Date.now(),name:'New Measure',expression:'COUNTROWS()',format:'number'});render('measures');};if($('biAddMKpi'))$('biAddMKpi').onclick=function(){addMeasureKPIWidget();};[].forEach.call(body.querySelectorAll('.bi-del-m'),function(x){x.onclick=function(){b.measures.splice(+x.dataset.mi,1);render('measures');};});}else if(t0==='interactions'){body.innerHTML='<label class="bi-check"><input id="biClickFilter" type="checkbox" '+(b.interactions.clickFilter!==false?'checked':'')+'> Click a visual to filter the report</label><label class="bi-check"><input id="biHighlight" type="checkbox" '+(b.interactions.highlight!==false?'checked':'')+'> Keep visual context/highlight where possible</label>';}else if(t0==='pages'){var ns=[].slice.call(document.querySelectorAll('.dashboard-nav-btn'));body.innerHTML=ns.map(function(x){var k=x.dataset.section,c=b.pages[k]||{};return '<div class="bi-page-row"><input class="bp-name" data-page="'+escapeAttr(k)+'" value="'+escapeAttr(c.label||x.textContent.trim())+'"><label><input type="checkbox" class="bp-hide" data-page="'+escapeAttr(k)+'" '+(c.hidden?'checked':'')+'> Hide</label></div>';}).join('')||'<div class="bi-note">No report pages available.</div>';}else if(t0==='parameters'){body.innerHTML='<div class="bi-role-grid"><label><span>Top N</span><input id="biTopN" type="number" min="1" max="100" value="'+escapeAttr(b.parameters.topN||10)+'"></label><label><span>Default Ranking</span><select id="biRank"><option value="top10"'+((state.chartRanking||'top10')==='top10'?' selected':'')+'>Top N</option><option value="bottom10"'+(state.chartRanking==='bottom10'?' selected':'')+'>Bottom N</option><option value="all"'+(state.chartRanking==='all'?' selected':'')+'>All</option></select></label></div>';}else{var warn=[];if(!state.rows.length)warn.push('No rows');if(Object.keys(r).length<4)warn.push('Less than 4 semantic roles mapped');var pctBad=(state.columns||[]).filter(function(c){return /%|percent|progress|complete|spi/i.test(c.label)&&c.type==='number';}).some(function(c){return state.rows.some(function(x){var v=Number(x[c.key]);return isFinite(v)&&v>100;});});if(pctBad)warn.push('Percent-like values > 100 found; verify 0–1 vs 0–100.');body.innerHTML='<div class="callout '+(!warn.length?'ok':'warn')+'">'+(!warn.length?'Data model checks look healthy.':warn.map(function(x){return escapeHtml(x);}).join('<br>'))+'</div>';}}
-    [].forEach.call(host.querySelectorAll('[data-bit]'),function(x){x.onclick=function(){host.querySelectorAll('[data-bit]').forEach(function(y){y.classList.remove('on');});x.classList.add('on');render(x.dataset.bit);};});host.querySelector('.bi-close').onclick=host.querySelector('.bi-cancel').onclick=function(){hideModalHost(host);};host.querySelector('.bi-save').onclick=function(){host.querySelectorAll('[data-birole]').forEach(function(x){b.model.roles[x.dataset.birole]=x.value||null;});host.querySelectorAll('.bi-measure-row').forEach(function(x){var m=b.measures[+x.dataset.mi];if(m){m.name=x.querySelector('.bm-name').value.trim()||m.name;m.expression=x.querySelector('.bm-expr').value.trim();m.format=x.querySelector('.bm-format').value;}});if($('biClickFilter'))b.interactions.clickFilter=$('biClickFilter').checked;if($('biHighlight'))b.interactions.highlight=$('biHighlight').checked;if($('biTopN'))b.parameters.topN=Math.max(1,Math.min(100,+$('biTopN').value||10));if($('biRank'))state.chartRanking=$('biRank').value;host.querySelectorAll('.bp-name').forEach(function(x){var k=x.dataset.page;b.pages[k]=b.pages[k]||{};b.pages[k].label=x.value.trim()||k;});host.querySelectorAll('.bp-hide').forEach(function(x){var k=x.dataset.page;b.pages[k]=b.pages[k]||{};b.pages[k].hidden=x.checked;});applyBIPages();persistDebounced();hideModalHost(host);renderDashboard();};host.querySelector('[data-bit="'+(tab||'model')+'"]')?.classList.add('on');render(tab||'model');}
-  function applyBIPages(){ensureBIState();document.querySelectorAll('.dashboard-nav-btn').forEach(function(x){var c=state.bi.pages[x.dataset.section];if(c){if(c.label)x.textContent=c.label;x.style.display=c.hidden?'none':'';}});}
+    host.innerHTML='<div class="dialog-head"><h2>BI Studio</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><nav class="tabs bi-studio-tabs"><button type="button" class="tab" data-bit="model">Model</button><button type="button" class="tab" data-bit="measures">Measures</button><button type="button" class="tab" data-bit="interactions">Interactions</button><button type="button" class="tab" data-bit="parameters">Parameters</button><button type="button" class="tab" data-bit="quality">Quality</button></nav><div class="dialog-body" id="biStudioBody"></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary bi-save" type="button">Save</button></div>';
+    function render(t0){var body=$('biStudioBody');if(t0==='model'){body.innerHTML='<div class="bi-role-grid">'+fields.map(function(f){return '<label><span>'+f[1]+'</span><select data-birole="'+f[0]+'">'+opts(r[f[0]])+'</select></label>';}).join('')+'</div><div class="bi-note">'+state.rows.length.toLocaleString(locale())+' rows · '+state.columns.length+' fields</div>';}else if(t0==='measures'){body.innerHTML='<div class="bi-toolbar"><strong>Measures</strong><button type="button" class="btn sm" id="biAddM">'+uiIcon('plus')+'<span>Add Measure</span></button><button type="button" class="btn sm" id="biAddMKpi">'+uiIcon('zap')+'<span>Add KPI to Custom</span></button></div><div class="bi-measures">'+b.measures.map(function(m,i){return '<div class="bi-measure-row" data-mi="'+i+'"><input class="bm-name" value="'+escapeAttr(m.name)+'"><input class="bm-expr" value="'+escapeAttr(m.expression)+'"><select class="bm-format"><option value="number"'+(m.format==='number'?' selected':'')+'>Number</option><option value="percent"'+(m.format==='percent'?' selected':'')+'>Percent</option><option value="currency"'+(m.format==='currency'?' selected':'')+'>Currency</option><option value="hours"'+(m.format==='hours'?' selected':'')+'>Hours</option><option value="days"'+(m.format==='days'?' selected':'')+'>Days</option></select><button class="bi-del-m btn ghost icon sm" type="button" data-mi="'+i+'" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';}).join('')+'</div>';if($('biAddM'))$('biAddM').onclick=function(){b.measures.push({id:'m_'+Date.now(),name:'New Measure',expression:'COUNTROWS()',format:'number'});render('measures');};if($('biAddMKpi'))$('biAddMKpi').onclick=function(){addMeasureKPIWidget();};[].forEach.call(body.querySelectorAll('.bi-del-m'),function(x){x.onclick=function(){b.measures.splice(+x.dataset.mi,1);render('measures');};});}else if(t0==='interactions'){body.innerHTML='<label class="bi-check"><input id="biClickFilter" type="checkbox" '+(b.interactions.clickFilter!==false?'checked':'')+'> Click a visual to filter the report</label><label class="bi-check"><input id="biHighlight" type="checkbox" '+(b.interactions.highlight!==false?'checked':'')+'> Keep visual context/highlight where possible</label>';}else if(t0==='parameters'){body.innerHTML='<div class="bi-role-grid"><label><span>Top N</span><input id="biTopN" type="number" min="1" max="100" value="'+escapeAttr(b.parameters.topN||10)+'"></label><label><span>Default Ranking</span><select id="biRank"><option value="top10"'+((state.chartRanking||'top10')==='top10'?' selected':'')+'>Top N</option><option value="bottom10"'+(state.chartRanking==='bottom10'?' selected':'')+'>Bottom N</option><option value="all"'+(state.chartRanking==='all'?' selected':'')+'>All</option></select></label></div>';}else{var warn=[];if(!state.rows.length)warn.push('No rows');if(Object.keys(r).length<4)warn.push('Less than 4 semantic roles mapped');var pctBad=(state.columns||[]).filter(function(c){return /%|percent|progress|complete|spi/i.test(c.label)&&c.type==='number';}).some(function(c){return state.rows.some(function(x){var v=Number(x[c.key]);return isFinite(v)&&v>100;});});if(pctBad)warn.push('Percent-like values > 100 found; verify 0–1 vs 0–100.');body.innerHTML='<div class="callout '+(!warn.length?'ok':'warn')+'">'+(!warn.length?'Data model checks look healthy.':warn.map(function(x){return escapeHtml(x);}).join('<br>'))+'</div>';}}
+    [].forEach.call(host.querySelectorAll('[data-bit]'),function(x){x.onclick=function(){host.querySelectorAll('[data-bit]').forEach(function(y){y.classList.remove('on');});x.classList.add('on');render(x.dataset.bit);};});host.querySelector('.bi-close').onclick=host.querySelector('.bi-cancel').onclick=function(){hideModalHost(host);};host.querySelector('.bi-save').onclick=function(){host.querySelectorAll('[data-birole]').forEach(function(x){b.model.roles[x.dataset.birole]=x.value||null;});host.querySelectorAll('.bi-measure-row').forEach(function(x){var m=b.measures[+x.dataset.mi];if(m){m.name=x.querySelector('.bm-name').value.trim()||m.name;m.expression=x.querySelector('.bm-expr').value.trim();m.format=x.querySelector('.bm-format').value;}});if($('biClickFilter'))b.interactions.clickFilter=$('biClickFilter').checked;if($('biHighlight'))b.interactions.highlight=$('biHighlight').checked;if($('biTopN'))b.parameters.topN=Math.max(1,Math.min(100,+$('biTopN').value||10));if($('biRank'))state.chartRanking=$('biRank').value;persistDebounced();hideModalHost(host);renderDashboard();};host.querySelector('[data-bit="'+(tab||'model')+'"]')?.classList.add('on');render(tab||'model');}
   function openMeasureChooser(names,onChoose){
     var opts=names.map(function(n,i){return '<label class="rd-check-row"><input type="radio" name="measure-choice" value="'+escapeAttr(n)+'" '+(i===0?'checked':'')+'><span>'+escapeHtml(n)+'</span></label>';}).join('');
     var ui=window.__tanotModal('Choose Measure','<div class="rd-check-list">'+opts+'</div>','<button type="button" class="btn" data-no>Cancel</button><button type="button" class="btn primary" data-yes>Use Measure</button>');
