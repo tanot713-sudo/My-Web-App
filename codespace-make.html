@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ตัวนับวันสอบ | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="game-theme.css">
+<script src="shell.js" defer></script>
+<style>
+/* สีทั้งหมดมาจาก --game-* / --sp-* ใน game-theme.css */
+:is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+.game .page{padding:0!important;overflow:hidden}
+.game [hidden]{display:none!important}
+.mk{position:relative;flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);background:var(--sp-sky)}
+.mk-top{position:absolute;inset:0 0 auto;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 16px) 0 calc(env(safe-area-inset-left,0px) + 16px)}
+.game .mk-top :is(a,button){width:44px;height:44px;padding:0}
+
+/* ── ของที่สร้าง ── */
+.mk-stage{min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;align-items:center;text-align:center;container-type:size;
+  padding:calc(env(safe-area-inset-top,0px) + 58px) 16px 14px;
+  background:radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,transparent),radial-gradient(1px 1px at 34% 82%,var(--sp-star) 98%,transparent),radial-gradient(1.5px 1.5px at 67% 9%,var(--sp-star) 98%,transparent),radial-gradient(2px 2px at 92% 60%,var(--sp-star) 98%,transparent),radial-gradient(1px 1px at 8% 76%,var(--sp-star) 98%,transparent)}
+.mk-tool{margin:auto 0;width:min(520px,100%);display:grid;justify-items:center}
+.mk-tool h1{margin:0;font-size:var(--ome-fs-xl);line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.mk-tool .n{font-size:min(132px,44cqh,34cqw);line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mk-tool .n.mid{font-size:min(72px,30cqh,17cqw);line-height:1.35}
+.mk-tool .n.long{font-size:min(44px,20cqh,9.4cqw);line-height:1.5}
+.mk-tool p{margin:0;font-size:var(--ome-fs-lg);line-height:1.5}
+.mk-tool .d{color:var(--game-dim);font-size:var(--ome-fs-md)}
+.mk-tool .slot{width:150px;height:min(110px,44cqh);border:3px dashed var(--game-ctrl);border-radius:26px;margin:8px 0}
+.mk-pick{margin-top:12px}.game .mk-pick .input{min-height:44px;background:var(--sp-bub);box-shadow:var(--sp-float);border-color:transparent}
+.mk-act{display:flex;gap:8px;margin-top:14px}
+.mk-rows{list-style:none;width:100%;margin:18px 0 0;padding:2px 6px 2px 18px;border-radius:22px;background:var(--sp-bub);box-shadow:var(--sp-float);text-align:left}
+.mk-rows li{display:flex;align-items:center;gap:8px;min-height:52px}
+.mk-rows li + li{border-top:1px solid var(--game-line)}
+.mk-rows span{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
+.mk-rows b{font-size:var(--ome-fs-lg);font-variant-numeric:tabular-nums;white-space:nowrap}.mk-rows b small{margin-left:4px;color:var(--game-dim);font-size:var(--ome-fs-sm);font-weight:400}
+.game .mk-tool .gone{width:44px;height:44px;padding:0;background:none;color:var(--game-dim)}
+.mk-name{position:relative;max-width:100%;padding:0 46px}.game .mk-name .gone{position:absolute;right:0;top:50%;margin-top:-22px}
+.game .mk-times{margin-top:14px}.game .mk-times button{min-height:44px;padding:0 14px}.game .mk-times [aria-pressed="true"]{background:var(--ome-accent);color:var(--ome-on-accent)}
+
+/* ── แผ่นเขียนโค้ด ── */
+.mk-sheet{position:relative;min-height:0;max-height:76svh;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:12px;border-radius:28px 28px 0 0;background:var(--game-plate);box-shadow:var(--sp-float);
+  padding:14px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 16px)}
+.mk-seg{flex:none;display:flex;gap:4px}
+.mk-seg i{flex:1;height:5px;border-radius:9px;background:var(--game-line)}.mk-seg .on{background:var(--game-jade)}.mk-seg .now{background:var(--game-ink)}
+.mk-say{margin:0}.g-bub .mk-say code{font-family:var(--ome-font-mono);font-size:.95em;overflow-wrap:anywhere}
+.mk-sheet > *{flex:none}
+.game .mk-ed{width:100%;min-height:0;margin:0;padding:9px 13px;border:1px solid var(--ome-border-strong);border-radius:20px;resize:none;background:var(--game-night);color:var(--game-ink);font:16px/26px var(--ome-font-mono);white-space:pre-wrap;overflow:auto;max-height:264px;tab-size:2}
+.game .mk-ed:is(:focus,:focus-visible){outline:0;box-shadow:0 0 0 2px var(--game-jade)}
+.game .idle .mk-ed{box-shadow:0 0 0 3px var(--game-gold)}
+.game .idle .mk-bar .primary{background:var(--game-plate-2);color:var(--game-ink);box-shadow:none}
+.mk-keys{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -16px;padding:0 16px}.mk-keys:empty{display:none}
+.game .mk-keys .chip{flex:none;min-width:44px;justify-content:center;padding:0 12px;font-family:var(--ome-font-mono);font-size:14px}
+.mk-hints{list-style:none;margin:0;padding:0;display:grid;gap:4px}.mk-hints code{font-family:var(--ome-font-mono);overflow-wrap:anywhere;background:none;padding:0;color:inherit;border:0}
+.mk-bar{display:flex;gap:8px}.game .mk-bar > *{height:48px}.mk-bar .primary{flex:1}
+/* แป้นพิมพ์เปิดอยู่: เหลือของที่สร้าง โจทย์ โค้ด ปุ่ม */
+.kb .mk{grid-template-rows:minmax(84px,1fr) fit-content(82%)}.kb .mk-sheet{padding-bottom:10px;gap:8px;max-height:none}.kb .mk-top{display:none}.game.kb .mk-ed{max-height:150px}.kb :is(.mk-seg,.g-talk > img,.mk-times,.mk-act,.mk-pick){display:none}.kb .g-bub{padding:8px 14px;line-height:1.5}
+.kb .mk-stage{padding-top:10px;padding-bottom:6px}.kb .mk-tool .d{display:none}
+
+/* ── กล่องโค้ดทั้งหมด / เพิ่มวันสอบ ── */
+.mk-code ol{list-style:none;margin:0;padding:0 16px 20px;display:grid;gap:14px}
+.mk-code .h{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.mk-code h3{margin:0;font-size:var(--ome-fs-md);font-weight:600}
+.mk-code pre{margin:0;padding:10px 14px;border:0;border-radius:16px;background:var(--game-night);color:var(--game-ink);font:14px/1.65 var(--ome-font-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.mk-code pre span{color:var(--game-faint)}
+
+@media (min-width:900px){
+  .mk:has(.mk-sheet){grid-template:minmax(0,1fr)/minmax(0,1.15fr) minmax(380px,1fr)}
+  .mk-sheet{max-height:none;border-radius:0;padding-top:24px}.mk-top.two{right:46.5%}
+}
+@media (max-height:500px) and (max-width:899px){.mk:has(.mk-sheet){grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.4fr)}.mk-sheet{max-height:none;border-radius:0}.mk-top.two{right:58.4%}.mk-sheet .g-talk > img{display:none}}
+@media (prefers-reduced-motion:no-preference){.mk-tool.pop .n{animation:mk-pop .4s var(--game-ease)}}
+@keyframes mk-pop{50%{transform:scale(1.12)}}
+</style>
+</head>
+<body class="game space" data-layout="app" data-no-tabbar>
+<main class="page" id="mk"></main>
+<script src="learn-core.js"></script>
+<script src="codespace-make-core.js"></script>
+<script src="codespace-make.js"></script>
+</body>
+</html>

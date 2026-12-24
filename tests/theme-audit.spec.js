@@ -343,9 +343,10 @@ for (const p of PAGES) {
     await page.waitForLoadState('networkidle').catch(() => {});
     const before = await page.evaluate(() => { window.__noReload = 1; return window.__tanotAudit.thaiInEn({ excludeShell: true }).length; });
     if (NO_NAV[p]) { // ไม่มีแผงตั้งค่า — ใช้ปุ่มสลับภาษาของหน้าเอง
-      await page.click(NO_NAV[p].lang);
+      const flip = (l) => (NO_NAV[p].lang ? page.click(NO_NAV[p].lang) : page.evaluate((x) => window.OME_LANG.set(x), l));
+      await flip('en');
       await expect.poll(() => page.evaluate(() => [document.documentElement.lang, window.__noReload, window.__tanotAudit.thaiInEn({ excludeShell: true }).length])).toEqual(['en', 1, 0]);
-      await page.click(NO_NAV[p].lang);
+      await flip('th');
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('th');
       return;
     }
