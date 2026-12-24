@@ -284,9 +284,20 @@
       (e.photos || []).forEach(function (p) { out.photos.push(p); });
       out.updatedAt = e.at;
     });
-    out.matCost = (out.parts || []).reduce(function (a, p) { return a + (+p.qty || 0) * (+p.unitCost || 0); }, 0);
+    out.matCost = partsCost(out.parts, false); out.repairCost = partsCost(out.parts, true);
     out.cancelled = out.status === 'cancel';
     return out;
+  }
+  /* ── ของในใบงาน (ช่อง parts) ──
+     { name, qty, unitCost, id?, kind?: 'buy'|'repair' (ไม่มี = เบิกใช้ รวมข้อมูลเก่า), at?, due?, gotAt? (YYYY-MM-DD), vendor? } · สั่งซื้อ/ส่งซ่อมที่ยังไม่มี gotAt = ยังรออยู่ */
+  function partsCost(parts, repair) {
+    return (parts || []).reduce(function (a, p) { return (p.kind === 'repair') === repair ? a + (+p.qty || 0) * (+p.unitCost || 0) : a; }, 0);
+  }
+  function partWaiting(p) { return (p.kind === 'buy' || p.kind === 'repair') && !p.gotAt; }
+  function waitList(folded) { // ของที่ยังรอจากทุกใบ (ใบที่ปิดแล้วก็นับ ของยังไม่มา · ยกเลิกไม่นับ) → [{ f, p, i }] นัดใกล้สุดก่อน ไม่มีนัดอยู่ท้าย
+    var out = [];
+    folded.forEach(function (f) { if (!f.cancelled) (f.parts || []).forEach(function (p, i) { if (partWaiting(p)) out.push({ f: f, p: p, i: i }); }); });
+    return out.sort(function (a, b) { var x = a.p.due || '9999', y = b.p.due || '9999'; return x < y ? -1 : x > y ? 1 : a.f.reportedAt - b.f.reportedAt; });
   }
   function needsWork(f) { return f.status === 'open' || f.status === 'progress' || f.status === 'parts' || (f.status === 'done' && f.fixType === 'temp'); }
 
@@ -552,7 +563,7 @@
       var late = f.status !== 'done' && f.planFinish && f.planFinish < today;
       var st = late ? 'ล่าช้า' : WO_STATUS_LABEL[f.status] || 'เปิด';
       row(f.no, String(f.kind || 'cm').toUpperCase(), a, st, PRIORITY_LABEL[f.priority] || 'ปกติ', f.failureMode,
-        wo.reportedAt, f.planFinish, f.startAt, f.endAt, f.downtimeH, f.matCost, f.laborCost, f.otherCost, f.assignee, f.cause, f.action);
+        wo.reportedAt, f.planFinish, f.startAt, f.endAt, f.downtimeH, f.matCost, f.laborCost, (+f.otherCost || 0) + f.repairCost, f.assignee, f.cause, f.action);
     });
     /* PM: อุปกรณ์ × ความถี่ × รอบ ที่ครบกำหนดในช่วง */
     var byType = plansByType(plans);
@@ -635,6 +646,6 @@
     ymd: ymd, parseYmd: parseYmd, addMonths: addMonths, addDays: addDays, daysBetween: daysBetween,
     periodOf: periodOf, window: window_, periodYear: periodYear, dueMonths: dueMonths, periods: periods,
     assignPhases: assignPhases, doneIndex: doneIndex, status: status, dueList: dueList, compliance: compliance,
-    foldWo: foldWo, needsWork: needsWork, slaState: slaState, sortWo: sortWo, splitChecklist: splitChecklist, fromEstCost: fromEstCost, reportRows: reportRows
+    foldWo: foldWo, needsWork: needsWork, partsCost: partsCost, partWaiting: partWaiting, waitList: waitList, slaState: slaState, sortWo: sortWo, splitChecklist: splitChecklist, fromEstCost: fromEstCost, reportRows: reportRows
   };
 });

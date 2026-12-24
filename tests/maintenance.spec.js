@@ -137,6 +137,19 @@ test.describe('mnt-calc.js (known-answer)', () => {
     expect(C.foldWo(wo, [])).toMatchObject({ status: 'open', matCost: 0 });
   });
 
+  test('ของในใบงาน: ค่าอะไหล่แยกจากค่าส่งซ่อม · waitList เรียงตามวันนัด ข้ามใบยกเลิก · รายงานรวมค่าส่งซ่อมในค่าใช้จ่ายอื่น', () => {
+    const wo = (id) => ({ id, no: id, kind: 'cm', asset: 'a1', site: 's1', reportedAt: new Date('2026-11-05T09:00:00').getTime(), symptom: 'x', priority: 'normal' });
+    const ev = (w, set) => ({ id: w + '|1|A', wo: w, at: wo(w).reportedAt + 1, dev: 'A', set, note: '', photos: [] });
+    const parts = [{ name: 'น็อต', qty: 2, unitCost: 5 }, { id: 'p', kind: 'buy', name: 'ซีล', qty: 1, unitCost: 100, due: '2026-11-20' }, { id: 'q', kind: 'repair', name: 'มอเตอร์', qty: 1, unitCost: 900, due: '2026-11-10' }, { id: 'r', kind: 'buy', name: 'ได้แล้ว', qty: 1, unitCost: 0, gotAt: '2026-11-06' }];
+    const evs = [ev('w1', { parts, otherCost: 50, status: 'parts' }), ev('w2', { status: 'cancel', parts })];
+    const f = ['w1', 'w2'].map((w) => C.foldWo(wo(w), evs));
+    expect([f[0].matCost, f[0].repairCost]).toEqual([110, 900]);
+    expect(C.waitList(f).map((x) => [x.f.id, x.p.name, x.i])).toEqual([['w1', 'มอเตอร์', 2], ['w1', 'ซีล', 1]]);
+    const r = C.reportRows({ assets: [{ id: 'a1', code: 'A1', name: 'n', site: 's1', type: 'T', status: 'active' }], sites: [{ id: 's1', name: 'S' }], plans: [], settings: {}, inspDocs: [], wos: [wo('w1')], woEvents: evs, from: '2026-11-01', to: '2026-11-30', pmFreqs: [], today: '2026-11-30' });
+    const flat = JSON.stringify(r);
+    expect(flat).toContain('110,0,950');
+  });
+
   test('slaState: 24 ชม. / เวลาทำงานข้ามวันหยุด / หยุดนับตอนรออะไหล่ / เข้าถึง+ซ่อมเสร็จ / ไม่มี SLA', () => {
     const T = (s) => new Date(s).getTime(), H = 3600000; // เวลาเครื่อง — ใช้ผลต่างในวันเดียวกัน/ข้ามวัน ไม่ขึ้นกับโซน
     const wo = { id: 'w', no: 'x', kind: 'cm', asset: 'e', site: 's', reportedAt: T('2026-11-13T16:00:00'), priority: 'high', createdAt: 0 }; // ศุกร์
@@ -953,6 +966,84 @@ test.describe('แท็บวันนี้ + ขั้นตอนใบง�
     await page.keyboard.press('Enter'); // แถวใช้คีย์บอร์ดได้
     await expect(page.locator('#dlgInsp')).toHaveAttribute('open', '');
     await expect(page.locator('#inspNext')).toBeVisible();
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
+
+  test('ของในใบงาน: สั่งซื้อ → รออะไหล่ · ถึงวันนัดขึ้นหน้าวันนี้ · ได้ของแล้ว → ทำต่อ · เบิก/ส่งซ่อม/ลบ · ช่องที่พิมพ์ค้างไม่หาย · อะไหล่เก่ายังแก้ได้', async ({ browser }) => {
+    const { ctx, page, errors } = await newDevice(browser);
+    let t = NOW.getTime();
+    const tick = () => page.clock.setFixedTime(new Date(t += 60000)); // id ของ event มาจากเวลา
+    await page.evaluate(async (at) => {
+      await window.__mnt.idbPut('tanot-mnt', 'wo', { id: 'w1', no: 'CM-1', kind: 'cm', asset: 'e1', site: 's1', reportedAt: at, reportedBy: '', symptom: 'ปั๊มรั่ว', priority: 'normal', fromInsp: null, dev: 'dx', createdAt: at });
+      await window.__mnt.idbPut('tanot-mnt', 'woev', { id: 'w1|a|dx', wo: 'w1', at: at + 1, dev: 'dx', set: { status: 'progress', startAt: at, parts: [{ name: 'น็อต', qty: 4, unitCost: 5 }] }, note: '', photos: [] });
+    }, t - 3600000);
+    const fold = () => page.evaluate(async () => { const f = window.MntCalc.foldWo((await window.__mnt.idbAll('tanot-mnt', 'wo'))[0], await window.__mnt.idbAll('tanot-mnt', 'woev')); return { status: f.status, parts: f.parts, mat: f.matCost, rep: f.repairCost }; });
+    const day = (n) => page.evaluate((n) => window.MntCalc.addDays(window.MntCalc.ymd(new Date()), n), n);
+    const closed = () => expect(page.locator('#dlgPart')).not.toHaveAttribute('open', '');
+    await goTab(page, 'today');
+    await page.locator('.mnt-now .t').click();
+    await page.fill('#woNote', 'พิมพ์ค้าง');
+    // สั่งซื้อ: ไม่มีชื่อ = ไม่บันทึก
+    await page.click('[data-kind="buy"]');
+    await page.click('#ptSave');
+    await expect(page.locator('#ptMsg')).not.toBeEmpty();
+    await page.fill('#ptName', 'ซีลปั๊ม'); await page.fill('#ptQty', '2'); await page.fill('#ptCost', '350'); await page.fill('#ptVendor', 'ร้านตัวอย่าง');
+    await page.fill('#ptDue', await day(-3)); await page.click('#ptSave');
+    await expect(page.locator('#ptMsg')).not.toBeEmpty(); // นัดก่อนวันที่สั่ง
+    await page.fill('#ptDue', await day(2));
+    await tick(); await page.click('#ptSave'); await closed();
+    await expect(page.locator('#woParts .list-row')).toHaveCount(2);
+    await expect(page.locator('#woNote')).toHaveValue('พิมพ์ค้าง');
+    expect(await fold()).toMatchObject({ status: 'parts', mat: 720, rep: 0 });
+    // ส่งซ่อม: ค่าแยกจากค่าอะไหล่
+    await page.click('[data-kind="repair"]');
+    await page.fill('#ptName', 'มอเตอร์'); await page.fill('#ptCost', '1500');
+    await tick(); await page.click('#ptSave'); await closed();
+    expect(await fold()).toMatchObject({ status: 'parts', mat: 720, rep: 1500 });
+    // เบิก: ชื่อที่เคยใช้เติมราคาล่าสุดให้
+    await page.click('[data-kind="use"]');
+    await expect(page.locator('#ptVendor')).toBeHidden();
+    await expect(page.locator('#ptNames option')).toHaveCount(3);
+    await page.fill('#ptName', 'น็อต'); await page.locator('#ptName').blur();
+    await expect(page.locator('#ptCost')).toHaveValue('5');
+    await tick(); await page.click('#ptSave'); await closed();
+    // อะไหล่เก่าที่ไม่มี id แก้ได้ ไม่ปนกับตัวชื่อเดียวกัน
+    await page.locator('#woParts [data-i="0"]').click();
+    await page.fill('#ptQty', '6');
+    await tick(); await page.click('#ptSave'); await closed();
+    expect((await fold()).parts.map((p) => [p.name, p.qty])).toEqual([['น็อต', 6], ['ซีลปั๊ม', 2], ['มอเตอร์', 1], ['น็อต', 1]]);
+    await tick(); await page.click('#woSave'); // โน้ตที่พิมพ์ค้างบันทึกโดยไม่ทับของ
+    await expect(page.locator('#dlgWo')).not.toHaveAttribute('open', '');
+    expect((await fold()).parts).toHaveLength(4);
+    // ยังไม่ถึงนัด = อยู่ในจอของที่รอเท่านั้น
+    await expect(page.locator('[data-today="wait"]')).toHaveCount(0);
+    await page.click('[data-tab="wait"]');
+    await expect(page.locator('#qBody .list-row')).toHaveCount(2);
+    await expect(page.locator('#qBody .list-row').first()).toContainText('ซีลปั๊ม'); // มีนัดมาก่อนไม่มีนัด
+    // เลยนัด → ขึ้นหน้าวันนี้ → ได้ของแล้วจากกล่อง
+    t += 3 * 86400000; await tick();
+    await goTab(page, 'today');
+    const late = page.locator('[data-today="wait"]');
+    await expect(late).toContainText('เลย 1 วัน');
+    await late.click();
+    await tick(); await page.click('#ptGot'); await closed();
+    expect((await fold()).status).toBe('parts'); // มอเตอร์ยังไม่กลับ
+    await goTab(page, 'wait');
+    await expect(page.locator('#qBody .list-row')).toHaveCount(1);
+    await page.locator('#qBody .list-row').click();
+    await tick(); await page.click('#ptGot'); await closed();
+    await expect(page.locator('#qBody .empty')).toBeVisible();
+    const done = await fold();
+    expect(done.status).toBe('progress');
+    expect(done.parts.filter((p) => p.gotAt)).toHaveLength(2);
+    // ลบ
+    await goTab(page, 'today');
+    await page.locator('.mnt-now .t').click();
+    await page.locator('#woParts [data-i="3"]').click();
+    await page.click('#ptDel');
+    await tick(); await page.locator('dialog[open] .btn.danger').click(); await closed();
+    expect((await fold()).parts).toHaveLength(3);
     expect(errors).toEqual([]);
     await ctx.close();
   });

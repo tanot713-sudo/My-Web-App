@@ -37,15 +37,15 @@
 .mnt-filter{display:flex;flex-wrap:wrap;gap:8px}
 .mnt-filter select{flex:1 1 120px;min-width:0}
 .mnt-list .list-row{cursor:pointer}
-.mnt-page .list-row .end{display:flex;align-items:center;gap:var(--ome-sp-2);flex-shrink:0;flex-wrap:nowrap;justify-content:flex-end}
+:is(.mnt-page,#woParts) .list-row .end{display:flex;align-items:center;gap:var(--ome-sp-2);flex-shrink:0;flex-wrap:nowrap;justify-content:flex-end}
 .mnt-list .list-row .pick{width:20px;height:20px;flex-shrink:0;cursor:pointer}
-.mnt-page .list-row .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mnt-page .list-row .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.mnt-page .list-row .badges:not(:has(.badge:not(:empty))){display:none}
+:is(.mnt-page,#woParts) .list-row .meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(.mnt-page,#woParts) .list-row .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+:is(.mnt-page,#woParts) .list-row .badges:not(:has(.badge:not(:empty))){display:none}
 .mnt-page .badge:empty{display:none}
 @media (max-width:640px){ /* ปุ่มท้ายแถวอยู่บรรทัดเดียวกับเนื้อหาเสมอ (ป้ายสถานะอยู่ใต้ข้อความใน .badges) */
-  .mnt-page .list-row:has(> .end){flex-wrap:nowrap;gap:var(--ome-sp-2)}
-  .mnt-page .list-row:has(> .end) > .end{width:auto;padding-left:0;flex-wrap:nowrap;justify-content:flex-end}
+  :is(.mnt-page,#woParts) .list-row:has(> .end){flex-wrap:nowrap;gap:var(--ome-sp-2)}
+  :is(.mnt-page,#woParts) .list-row:has(> .end) > .end{width:auto;padding-left:0;flex-wrap:nowrap;justify-content:flex-end}
 }
 .mnt-sub{display:flex;flex-direction:column;gap:var(--ome-sp-3)}
 .mnt-sub .list-row{cursor:pointer}
@@ -103,7 +103,7 @@
 .mnt-top .page-head{gap:var(--ome-sp-2);min-height:44px}
 #navHome,#woSteps{display:contents}
 #navHome[hidden]{display:none}
-.mnt-top .ome-icon,#dlgWo .dialog-head .ome-icon,#dlgWoNew .dialog-head .ome-icon{width:22px;height:22px;stroke-width:1.75;color:var(--ome-accent-strong)}
+.mnt-top .ome-icon,#dlgWo .dialog-head .ome-icon,#dlgWoNew .dialog-head .ome-icon,#dlgPart .dialog-head .ome-icon{width:22px;height:22px;stroke-width:1.75;color:var(--ome-accent-strong)}
 .mnt-in > button .ome-icon,.mnt-tools .ome-icon,.mnt-links .ome-icon{width:20px;height:20px;stroke-width:1.75;color:var(--ome-accent-strong)}
 #navHome > :last-child{margin-right:calc(-1 * var(--ome-sp-2))} /* ไอคอนตรงแนวขอบการ์ด */
 #navBack{margin-left:calc(-1 * var(--ome-sp-3))}
@@ -114,21 +114,26 @@
 #dFilter:not([open]) ~ #aList .pick{display:none} /* ติ๊กเลือก = ใช้ตอนพิมพ์ป้าย ซึ่งอยู่ในตัวกรอง */
 #tab-wo .mnt-bar{flex-wrap:nowrap}
 #tab-wo .mnt-bar select{flex:1 1 0;min-width:0}
-#tab-today,#tab-io{max-width:720px;margin:0 auto}
+#tab-today,#tab-wait,#tab-io{max-width:720px;margin:0 auto}
 .mnt-now{display:flex;flex-direction:column;gap:var(--ome-sp-4);cursor:pointer}
 .mnt-now .t{font-size:var(--ome-fs-lg);font-weight:600;overflow-wrap:anywhere}
 .mnt-now > button{width:100%;min-height:52px}
 .mnt-page .m,.mnt-dialog .m{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .is-err{color:var(--ome-err-ink)}
 .is-warn{color:var(--ome-warn-ink)}
-.mnt-page .list-row[role=button]{cursor:pointer;min-height:60px;border:0}
-.mnt-page .list-row + .list-row[role=button]{box-shadow:inset 0 1px 0 var(--ome-border)} /* เส้นคั่นแถว ไม่ใช่ขอบปุ่ม */
-.mnt-page .list-row .end.tx{font-size:var(--ome-fs-sm);color:var(--ome-text-2);white-space:nowrap}
-.mnt-page .list-row .end.tx.is-err{color:var(--ome-err-ink)}
-.mnt-page .list-row .end.tx.is-warn{color:var(--ome-warn-ink)}
+:is(.mnt-page,#woParts) .list-row[role=button]{cursor:pointer;min-height:60px;border:0}
+:is(.mnt-page,#woParts) .list-row + .list-row[role=button]{box-shadow:inset 0 1px 0 var(--ome-border)} /* เส้นคั่นแถว ไม่ใช่ขอบปุ่ม */
+:is(.mnt-page,#woParts) .list-row .end.tx{font-size:var(--ome-fs-sm);color:var(--ome-text-2);white-space:nowrap}
+:is(.mnt-page,#woParts) .list-row .end.tx.is-err{color:var(--ome-err-ink)}
+:is(.mnt-page,#woParts) .list-row .end.tx.is-warn{color:var(--ome-warn-ink)}
 .mnt-state{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .mnt-links,.mnt-tools{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 .mnt-links{justify-content:center}
+.mnt-kinds{display:flex;gap:var(--ome-sp-2)}
+.mnt-kinds > button{flex:1 1 0}
+#woMat{text-align:right}
+#woMat:empty,#woParts:empty{display:none}
+#ptDel{align-self:flex-start;color:var(--ome-err-ink);margin-left:calc(-1 * var(--ome-sp-4))}
 .mnt-in{display:flex;gap:var(--ome-sp-2)}
 .mnt-in input{flex:1;min-width:0}
 .mnt-in > button{flex:none}
@@ -142,15 +147,15 @@
 .mnt-panel[hidden]{display:none}
 .mnt-sum .t{font-weight:600}
 .mnt-sum .t:empty{display:none}
-#dlgWo .dialog-body,#dlgWoNew .dialog-body{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
-#dlgWo .dialog-body > *,#dlgWoNew .dialog-body > *{margin-top:0;flex:none}
+#dlgWo .dialog-body,#dlgWoNew .dialog-body,#dlgPart .dialog-body{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
+#dlgWo .dialog-body > *,#dlgWoNew .dialog-body > *,#dlgPart .dialog-body > *{margin-top:0;flex:none}
 #dlgWo .dialog-body > :is([hidden],:empty){display:none}
-#dlgWo .dialog-foot button,#dlgWoNew .dialog-foot button{flex:1 1 0;min-height:52px}
-#dlgWo .dialog-head button,#dlgWoNew .dialog-head button{margin-left:calc(-1 * var(--ome-sp-3))}
+#dlgWo .dialog-foot button,#dlgWoNew .dialog-foot button,#dlgPart .dialog-foot button{flex:1 1 0;min-height:52px}
+#dlgWo .dialog-head button,#dlgWoNew .dialog-head button,#dlgPart .dialog-head button{margin-left:calc(-1 * var(--ome-sp-3))}
 @media (max-width:640px){ /* มือถือ: หนึ่งจอทำเรื่องเดียว — แจ้งซ่อม/ใบงานเต็มจอ */
-  #dlgWo[open],#dlgWoNew[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
-  #dlgWo .dialog-head,#dlgWoNew .dialog-head{padding-top:calc(var(--ome-sp-3) + env(safe-area-inset-top,0px))}
-  #dlgWo .dialog-foot,#dlgWoNew .dialog-foot{border-top:0;padding-bottom:calc(var(--ome-sp-4) + env(safe-area-inset-bottom,0px))}
+  #dlgWo[open],#dlgWoNew[open],#dlgPart[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #dlgWo .dialog-head,#dlgWoNew .dialog-head,#dlgPart .dialog-head{padding-top:calc(var(--ome-sp-3) + env(safe-area-inset-top,0px))}
+  #dlgWo .dialog-foot,#dlgWoNew .dialog-foot,#dlgPart .dialog-foot{border-top:0;padding-bottom:calc(var(--ome-sp-4) + env(safe-area-inset-bottom,0px))}
 }
 .mnt-sla{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:var(--ome-sp-2) var(--ome-sp-3);align-items:center;font-size:var(--ome-fs-sm)}
 #wnPrio,#woFix{display:flex}
@@ -245,6 +250,8 @@
         </div>
         <div id="wList" style="margin-top:var(--ome-sp-3)"></div>
       </section>
+      <section id="tab-wait" role="tabpanel" aria-label="ของที่รอ" hidden data-i18n-attr="aria-label:mnt.waits"><div id="qBody"></div></section>
+
       <section id="tab-io" role="tabpanel" aria-label="ตั้งค่า" hidden data-i18n-attr="aria-label:mnt.io">
         <div class="stack">
           <details class="disclosure" id="ioSla"><summary data-i18n="mnt.slaTitle">SLA งานซ่อม (CM)</summary><div class="disclosure-body">
@@ -478,8 +485,9 @@
         <button class="btn ghost" type="button" data-panel="woMore" aria-expanded="false" data-i18n="mnt.more">เพิ่มเติม</button>
       </div>
       <div class="mnt-panel" id="woPartsBox" hidden>
-        <div class="mnt-items" id="woParts"></div>
-        <div class="row" style="justify-content:space-between"><button class="btn sm" type="button" id="woPartAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="mnt.addPart">เพิ่มอะไหล่</span></button><span class="muted" id="woMat"></span></div>
+        <div class="mnt-parts" id="woParts"></div>
+        <div class="mnt-kinds" id="woPartAdd"><button class="btn" type="button" data-kind="use" data-i18n="mnt.kUse">เบิก</button><button class="btn" type="button" data-kind="buy" data-i18n="mnt.kBuy">สั่งซื้อ</button><button class="btn" type="button" data-kind="repair" data-i18n="mnt.kRepair">ส่งซ่อม</button></div>
+        <div class="m" id="woMat"></div>
       </div>
       <div class="mnt-panel" id="woMore" hidden>
       <div class="m" id="woNo"></div>
@@ -509,6 +517,34 @@
     <div class="dialog-foot">
       <span id="woSteps"></span>
       <button class="btn primary" type="submit" id="woSave">บันทึก</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="dialog mnt-dialog" id="dlgPart" aria-labelledby="ptTitle">
+  <form method="dialog" id="formPart" novalidate>
+    <div class="dialog-head"><button class="btn icon ghost" type="button" id="ptCancel" aria-label="กลับ" data-i18n-attr="aria-label:mnt.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><h2 id="ptTitle"></h2></div>
+    <div class="dialog-body">
+      <div class="m" id="ptMeta"></div>
+      <div class="field" id="ptNameBox"><label for="ptName" data-i18n="mnt.itemName">ชื่อของ</label><input id="ptName" type="text" maxlength="120" autocomplete="off" list="ptNames"></div>
+      <datalist id="ptNames"></datalist>
+      <div class="frow">
+        <div class="field" id="ptQtyBox"><label for="ptQty" data-i18n="mnt.qty">จำนวน</label><input id="ptQty" type="number" inputmode="decimal" step="any" min="0"></div>
+        <div class="field" id="ptCostBox"><label for="ptCost" data-i18n="mnt.unitPrice">ราคา/หน่วย</label><input id="ptCost" type="number" inputmode="decimal" step="any" min="0"></div>
+      </div>
+      <div class="field" id="ptVendorBox"><label for="ptVendor" data-i18n="mnt.vendor">ร้าน</label><input id="ptVendor" type="text" maxlength="120" autocomplete="off" list="ptVendors"></div>
+      <datalist id="ptVendors"></datalist>
+      <div class="frow">
+        <div class="field"><label for="ptAt" id="ptAtLabel"></label><input id="ptAt" type="date"></div>
+        <div class="field" id="ptDueBox"><label for="ptDue" data-i18n="mnt.dueOn">วันนัดรับ</label><input id="ptDue" type="date"></div>
+        <div class="field" id="ptGotAtBox"><label for="ptGotAt" data-i18n="mnt.gotOn">วันที่ได้ของ</label><input id="ptGotAt" type="date"></div>
+      </div>
+      <button class="btn ghost" type="button" id="ptDel" data-i18n="mnt.del">ลบ</button>
+      <p class="mnt-msg" id="ptMsg" role="alert"></p>
+    </div>
+    <div class="dialog-foot">
+      <button class="btn" type="submit" id="ptSave" data-i18n="mnt.save">บันทึก</button>
+      <button class="btn primary" type="button" id="ptGot" data-i18n="mnt.got">ได้ของแล้ว</button>
     </div>
   </form>
 </dialog>
