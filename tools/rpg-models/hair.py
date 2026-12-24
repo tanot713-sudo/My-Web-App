@@ -556,7 +556,7 @@ def lashes(rnd):
     n, m = B.mf(120, 460), 8
     c, sn, wide, *_, dx, dz = B.lid()
     out = []
-    for up, count, size in B.mf(((1, n, 0.0012),), ((1, 460, 0.0019), (1, 190, 0.0046), (-1, 50, 0.0017))):  # หญิงแนวโคนสั้นแน่น แซมเส้นยาวงอน
+    for up, count, size in B.mf(((1, n, 0.0012),), ((1, 460, 0.0019), (1, 190, 0.0046), (-1, 85, 0.0021))):  # หญิงแนวโคนสั้นแน่น แซมเส้นยาวงอน
         u = np.linspace(B.mf(-0.6, -0.86) if up > 0 else B.mf(-0.2, -0.05), B.mf(0.86, 1.1) if up > 0 else 0.9, count) + rnd.normal(0, B.mf(0.015, 0.015 if up > 0 else 0.03), count)
         top, low = B.lid_edge(u, np.clip(np.abs(u), 0, 1))
         v = top if up > 0 else -low - B.mf(0, 0.0003)
@@ -585,5 +585,5 @@ def lashes(rnd):
                 -1,
             )
         )
-        out.append((q, B.mf(0.00011, 0.00013 if up > 0 else 0.00007)))
+        out.append((q, B.mf(0.00011, 0.00013 if up > 0 else 0.00011)))
     return out
