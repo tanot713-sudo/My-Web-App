@@ -780,7 +780,7 @@ def materials():
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
     S.material("skin", (tone, B.mf(0.46, 0.5), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
     if B.SEX == "f":
-        S.material("torso_skin", (tone, 0.5, 0.0), tint=True, sss=0.18, grain=0.04, grain_scale=260, dirt=0.25, gloss=0.4)
+        S.material("torso_skin", (tone, 0.4, 0.0), tint=True, sss=0.18, grain=0.095, grain_scale=1500, dirt=0.12, gloss=0.5)  # ค่าเดียวกับ face คอจึงไม่มีรอยต่อ
     S.material("face", (tone, B.mf(0.42, 0.4), 0.0), tint=True, sss=B.mf(0.07, 0.18), grain=B.mf(0.15, 0.095), grain_scale=1500, dirt=0.12, gloss=B.mf(0.42, 0.5), crease=B.mf(0.3, 0))
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.02))
     S.material("strand", ("#15120f", B.mf(0.38, 0.3), 0.0), gloss=B.mf(0.3, 0.45))
@@ -844,10 +844,10 @@ def build(coarse, only):
     sx = (-c.x - 0.07, -c.x + 0.07)
 
     wear("body")
-    add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
+    add("skin", B.skin_open, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
-    add("face", B.face, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5, exact=B.head)
+    add("face", B.face, *high((-0.14, -0.16, B.mf(1.54, 1.53)), (0.14, 0.15, 1.83)), 0.0008 * f, "face", B.mf("head", B.face_weights), paint=B.face_paint, smooth=1, ratio=0.5, exact=B.face_skin)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
     add(

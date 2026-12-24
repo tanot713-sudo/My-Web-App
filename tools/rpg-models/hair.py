@@ -80,19 +80,29 @@ def swept(rnd, n, goal, m=26):
     under = rnd.random(n) < 0.5  # ครึ่งหนึ่งเป็นผมชั้นล่างเรียบแนบ ปิดช่องระหว่างช่อ
     mid, mid_lock = np.where(under, 0, mid), np.where(under, 1, mid_lock)
     u = np.linspace(0, 1, m)[None]
-    d = d + side[:, None] * ((B.mf(0.055, 0.035) * shift[:, None] + B.mf(0.26, 0.12) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.005, 0.008)))[..., None]
+    d = d + side[:, None] * ((B.mf(0.055, 0.035) * shift[:, None] + B.mf(0.26, 0.12) * mid[:, None]) * np.sin(np.pi * u) + wave(rnd, n, m, B.mf(0.005, 0.004)))[..., None]
     curl = np.random.default_rng(12).normal(0, B.mf(0.036, 0.055), 200)[(lock.astype(int) + 100) % 200]  # แต่ละช่อโค้งเป็นตัว S ไม่เท่ากัน
     if B.SEX == "f":  # ผมหน้าสองข้างเสยออกก่อนแล้วโค้งกลับเข้าหามวย
         curl = np.interp(phi, knots, np.random.default_rng(33).normal(0, 0.03, 28)) * smooth(0.05, 0.3, np.abs(phi))
         out = np.sign(phi) * np.clip(np.abs(phi) / 0.8, 0, 1) * smooth(2.0, 1.2, np.abs(phi))
-        d = d - side[:, None] * (out[:, None] * (0.32 * np.sin(np.pi * u**0.7) - 0.1 * np.exp(-(((u - 0.82) / 0.1) ** 2)) * smooth(0.9, 0.5, np.abs(phi))[:, None]))[..., None]
+        d = (
+            d
+            - side[:, None]
+            * (out[:, None] * ((0.12 + 0.2 * smooth(0.4, 0.9, np.abs(phi)))[:, None] * np.sin(np.pi * u**0.7) - 0.1 * np.exp(-(((u - 0.82) / 0.1) ** 2)) * smooth(0.9, 0.5, np.abs(phi))[:, None]))[
+                ..., None
+            ]
+        )
     d = d + side[:, None] * (curl[:, None] * np.sin(2 * np.pi * u) * B.mf(1, smooth(1.0, 0.7, u)))[..., None]
-    lift = 0.0004 + (0.0016 + B.mf(0.0045, 0.0045) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.0) * rnd.uniform(B.mf(0.82, 0.8), 1, (n, 1))
+    lift = 0.0004 + (0.0016 + B.mf(0.0045, 0.0045) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.0) * rnd.uniform(B.mf(0.82, 0.92), 1, (n, 1))
     lift = lift + B.mf(0.0024, 0.0034) * np.clip(1 - (2 * many * mid_lock[:, None]) ** 2, 0, 1) * np.clip(u * 6, 0, 1) * np.sqrt(1 - u) * (0.4 + 0.6 * puff[:, None])
     lift = lift * np.where(under, 0.45, 1)[:, None]
     if B.SEX == "f":  # ก่อนถึงที่รัดผมแนบลงใต้ผ้า ด้านหน้าสองข้างฟูบังที่รัดไว้
         lobes = np.abs(np.sin(np.pi * (5 * u + 0.35 * np.sin(5 * phi)[:, None]))) * np.sin(np.pi * u) * (smooth(0.25, 0.6, np.abs(phi)) * smooth(1.9, 1.4, np.abs(phi)))[:, None]
-        lift = lift * smooth(1.0, 0.72, u) + 0.0034 * lobes + 0.0098 * np.exp(-(((u - 0.67) / 0.13) ** 2)) * np.exp(-(((np.abs(phi) - 0.29) / 0.21) ** 2))[:, None]
+        lift = (
+            lift * smooth(1.0, 0.86 - 0.14 * smooth(0.9, 0.5, np.abs(phi))[:, None], u)
+            + 0.0018 * lobes
+            + 0.0086 * np.exp(-(((u - 0.67) / 0.13) ** 2)) * np.exp(-(((np.abs(phi) - 0.29) / 0.21) ** 2))[:, None]
+        )
     own = np.random.default_rng(11)  # ตัวสุ่มแยก ลำดับสุ่มของทรงผมส่วนอื่นจึงไม่ขยับ
     glow = own.uniform(0, 1, 200)[(lock.astype(int) + 100) % 200][:, None]  # แต่ละช่อรับแสงไม่เท่ากัน
     at = u - B.mf(0.13, 0.05) * shift[:, None] - B.mf(0.075, 0.02) * np.where(lock % 2, 1, -1)[:, None] + own.normal(0, B.mf(0.022, 0.028), (n, 1))  # ขอบแสงเป็นเส้นไม่เท่ากัน
@@ -110,7 +120,7 @@ def swept(rnd, n, goal, m=26):
             0.24
             + 0.42 * (0.3 + 0.7 * soft) * np.exp(-(((at - 0.22) / 0.12) ** 2))
             + (0.4 + 1.6 * glow) * soft * np.exp(-(((at - 0.44) / 0.12) ** 2))
-            + (0.25 + 0.9 * glow * smooth(0.6, 1.2, np.abs(phi))[:, None]) * np.exp(-(((at - 0.8) / 0.1) ** 2))
+            + (0.25 + 0.5 * glow * smooth(0.6, 1.2, np.abs(phi))[:, None]) * np.exp(-(((at - 0.8) / 0.1) ** 2))
         )
         shine = shine + 0.15 * smooth(1.0, 1.7, np.abs(phi))[:, None] * soft * np.exp(-(((at - 0.25) / 0.2) ** 2))
         shine = 0.68 * shine * one_by_one(own, n) * (1 - 0.12 * np.exp(-((phi / 0.16) ** 2)))[:, None]  # กลางหัวมืดกว่า ไม่เป็นแถบแสก
@@ -194,7 +204,10 @@ def bun_f(rnd, n, m=30):
     under = rnd.random((n, 1, 1)) < 0.5
     dome = np.where(under, 0, np.sqrt(np.clip(1 - inlock**2, 0, 1)))
     swirl = np.interp(a0, (edge[1:] + edge[:-1]) / 2, rnd.uniform(0.35, 0.6, 11), period=1)  # ม้วนไม่เท่ากันแต่ต่อเนื่องข้ามช่อ ไม่แยกเป็นร่องดำ
-    a = 2 * np.pi * a0 + swirl * t + rnd.normal(0, 0.04, (n, 1, 1)) + 0.1 * np.sin(2 * np.pi * t) * dome
+    half = np.pi * (edge[lock + 1] - edge[lock])
+    lean = rnd.uniform(-0.16, 0.16, 11)[lock]  # แต่ละช่อเอนไม่เท่ากันจึงซ้อนกัน เส้นในช่อรวบเข้ากลางช่อ เห็นร่องมืดระหว่างช่อ
+    gather = np.where(under, 0, lean * t - 0.26 * half * inlock * np.sin(np.pi * t))
+    a = 2 * np.pi * a0 + swirl * t + gather + rnd.normal(0, 0.04, (n, 1, 1)) + 0.1 * np.sin(2 * np.pi * t) * dome
 
     def vec(x, y, z):
         return np.stack(np.broadcast_arrays(x, y, z), -1)[:, :, 0]
@@ -215,7 +228,7 @@ def bun_f(rnd, n, m=30):
     k = k * (1 - 0.2 * np.exp(-((near / 0.15) ** 2)) - 0.24 * np.exp(-((fold / 0.19) ** 2))) * (1 + 0.045 * np.exp(-(((fold - 0.6) / 0.26) ** 2)))
     k = k + (rnd.random((n, 1, 1)) < 0.008) * rnd.uniform(0.02, 0.08, (n, 1, 1)) * np.sin(np.pi * t)  # ลูกผม
     glow, at = rnd.uniform(0.3, 1, 11)[lock], t + rnd.normal(0, 0.03, (n, 1, 1)) + 0.05 * inlock
-    deep = np.where(under, 0.45, 0.25 + 0.75 * dome)  # ร่องระหว่างช่อมืด
+    deep = np.where(under, 0.3, 0.25 + 0.75 * dome)  # ร่องระหว่างช่อมืด
     shine = deep * (0.36 + 1.6 * glow**1.5 * np.exp(-(((at - 0.33) / 0.13) ** 2)) + (0.5 + 1.9 * glow) * np.exp(-(((near - 0.5) / 0.17) ** 2)))  # แสงกระจุกก่อนถึงจุดม้วน กลางช่อมืด
     shine = shine * one_by_one(rnd, n)[..., None]
     return B.knot_world(d * np.array(B.knot()[1]) * k), shine[..., 0]
@@ -448,7 +461,7 @@ def brow_hair(rnd):
     q = on_brow(x[:, None] + long * np.cos(turn)[:, None], z[:, None] + long * np.sin(turn)[:, None])
     q[..., 1] -= B.mf(0.0003, 0.0004) + B.mf(0.0008, 0.0007) * np.sin(np.pi * t)
     if B.SEX == "f":  # หัวคิ้วขนบาง เห็นผิวระหว่างเส้น
-        q = q[np.random.default_rng(5).random(n) < 0.35 + 0.65 * smooth(0.02, 0.2, s)]
+        q = q[np.random.default_rng(5).random(n) < 0.2 + 0.55 * smooth(0.02, 0.25, s)]
     return q, B.mf(0.00015, 0.00008)
 
 
