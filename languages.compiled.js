@@ -667,6 +667,10 @@
     "\u0E20\u0E32\u0E1E": "Pictures",
     "\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}": "Picture {n}",
     "\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C": "Question photo",
+    "\u0E15\u0E48\u0E2D\u0E44\u0E1B": "Next",
+    "\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32": "Back",
+    "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19": "Choose another story",
+    "\u0E14\u0E39\u0E01\u0E32\u0E23\u0E4C\u0E15\u0E39\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07": "Watch the comic again",
     "\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07": "Route",
     "\u0E2A\u0E16\u0E32\u0E19\u0E35 {i}/{n}": "Station {i}/{n}",
     "\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}": "Review {d} \xB7 New {n}",
@@ -4028,7 +4032,25 @@
     { photo: "boxes", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E16\u0E37\u0E2D\u0E01\u0E25\u0E48\u0E2D\u0E07", correct: "The men are holding cardboard boxes.", distractors: ["The men are sweeping the ground.", "The men are stacking wooden pallets.", "One of the men is pushing a hand truck."] },
     { photo: "repair", scene: "\u0E0A\u0E48\u0E32\u0E07\u0E0B\u0E48\u0E2D\u0E21\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E08\u0E31\u0E01\u0E23", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
     { photo: "bicycles", scene: "\u0E08\u0E31\u0E01\u0E23\u0E22\u0E32\u0E19\u0E08\u0E2D\u0E14\u0E40\u0E23\u0E35\u0E22\u0E07\u0E01\u0E31\u0E19", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
-    { photo: "meeting", scene: "\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E23\u0E48\u0E27\u0E21\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E14\u0E39\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] }
+    { photo: "meeting", scene: "\u0E40\u0E1E\u0E37\u0E48\u0E2D\u0E19\u0E23\u0E48\u0E27\u0E21\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E14\u0E39\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] },
+    { photo: "groceries", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E16\u0E37\u0E2D\u0E21\u0E30\u0E40\u0E02\u0E37\u0E2D\u0E40\u0E17\u0E28\u0E43\u0E19\u0E23\u0E49\u0E32\u0E19\u0E02\u0E32\u0E22\u0E02\u0E2D\u0E07\u0E0A\u0E33", correct: "She's holding a tomato.", distractors: ["She's pushing a shopping cart.", "She's weighing some vegetables.", "She's tearing off a plastic bag."] },
+    { photo: "cafe", scene: "\u0E1E\u0E19\u0E31\u0E01\u0E07\u0E32\u0E19\u0E23\u0E49\u0E32\u0E19\u0E01\u0E32\u0E41\u0E1F\u0E22\u0E37\u0E48\u0E19\u0E41\u0E01\u0E49\u0E27\u0E43\u0E2B\u0E49\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32", correct: "He's handing a cup to a customer.", distractors: ["He's stacking some paper cups.", "The woman is eating a muffin.", "The woman is taking off her jacket."] },
+    { photo: "restaurant", scene: "\u0E23\u0E49\u0E32\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E25\u0E39\u0E01\u0E04\u0E49\u0E32", correct: "The tables have been set.", distractors: ["Diners are seated by the window.", "Plates are being cleared from a table.", "A server is carrying a tray."] },
+    { photo: "wheelbarrow", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E40\u0E02\u0E47\u0E19\u0E23\u0E16\u0E40\u0E02\u0E47\u0E19\u0E43\u0E1A\u0E44\u0E21\u0E49\u0E43\u0E19\u0E2A\u0E27\u0E19", correct: "He's pushing a wheelbarrow.", distractors: ["He's raking some leaves.", "He's watering the garden.", "He's climbing a tree."] },
+    { photo: "presentation", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E19\u0E33\u0E40\u0E2A\u0E19\u0E2D\u0E01\u0E23\u0E32\u0E1F\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E1B\u0E23\u0E30\u0E0A\u0E38\u0E21", correct: "A woman is pointing at a screen.", distractors: ["A man is pouring some water.", "They're leaving the meeting room.", "One of the people is typing on a laptop."] },
+    { photo: "platform", scene: "\u0E1C\u0E39\u0E49\u0E42\u0E14\u0E22\u0E2A\u0E32\u0E23\u0E22\u0E37\u0E19\u0E23\u0E2D\u0E1A\u0E19\u0E0A\u0E32\u0E19\u0E0A\u0E32\u0E25\u0E32", correct: "Some people are standing on a platform.", distractors: ["Some people are boarding a train.", "A man is reading a newspaper.", "A woman is opening an umbrella."] },
+    { photo: "copier", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E43\u0E2A\u0E48\u0E01\u0E23\u0E30\u0E14\u0E32\u0E29\u0E43\u0E19\u0E40\u0E04\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E16\u0E48\u0E32\u0E22\u0E40\u0E2D\u0E01\u0E2A\u0E32\u0E23", correct: "He's loading paper into a machine.", distractors: ["He's pinning a notice to a board.", "He's filling a cup with water.", "He's putting a binder on a shelf."] },
+    { photo: "harbor", scene: "\u0E40\u0E23\u0E37\u0E2D\u0E1C\u0E39\u0E01\u0E2D\u0E22\u0E39\u0E48\u0E02\u0E49\u0E32\u0E07\u0E17\u0E48\u0E32\u0E40\u0E23\u0E37\u0E2D", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
+    { photo: "laboratory", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E2A\u0E48\u0E2D\u0E07\u0E01\u0E25\u0E49\u0E2D\u0E07\u0E08\u0E38\u0E25\u0E17\u0E23\u0E23\u0E28\u0E19\u0E4C\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E41\u0E25\u0E47\u0E1A", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
+    { photo: "ladder", scene: "\u0E04\u0E19\u0E07\u0E32\u0E19\u0E2A\u0E2D\u0E07\u0E04\u0E19\u0E41\u0E1A\u0E01\u0E1A\u0E31\u0E19\u0E44\u0E14", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
+    { photo: "library", scene: "\u0E1C\u0E39\u0E49\u0E0A\u0E32\u0E22\u0E2B\u0E22\u0E34\u0E1A\u0E2B\u0E19\u0E31\u0E07\u0E2A\u0E37\u0E2D\u0E43\u0E19\u0E2B\u0E49\u0E2D\u0E07\u0E2A\u0E21\u0E38\u0E14", correct: "He's reaching for a book.", distractors: ["He's standing on a step stool.", "He's pushing a cart.", "He's opening a window."] },
+    { photo: "bus", scene: "\u0E1C\u0E39\u0E49\u0E42\u0E14\u0E22\u0E2A\u0E32\u0E23\u0E15\u0E48\u0E2D\u0E41\u0E16\u0E27\u0E02\u0E36\u0E49\u0E19\u0E23\u0E16\u0E40\u0E21\u0E25\u0E4C", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
+    { photo: "warehouse", scene: "\u0E01\u0E25\u0E48\u0E2D\u0E07\u0E27\u0E32\u0E07\u0E0B\u0E49\u0E2D\u0E19\u0E1A\u0E19\u0E0A\u0E31\u0E49\u0E19\u0E43\u0E19\u0E42\u0E01\u0E14\u0E31\u0E07", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
+    { photo: "kitchen", scene: "\u0E40\u0E0A\u0E1F\u0E04\u0E19\u0E2D\u0E32\u0E2B\u0E32\u0E23\u0E43\u0E19\u0E2B\u0E21\u0E49\u0E2D", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
+    { photo: "musicians", scene: "\u0E19\u0E31\u0E01\u0E14\u0E19\u0E15\u0E23\u0E35\u0E40\u0E25\u0E48\u0E19\u0E14\u0E19\u0E15\u0E23\u0E35\u0E01\u0E25\u0E32\u0E07\u0E25\u0E32\u0E19", correct: "Some musicians are performing outdoors.", distractors: ["They're packing up their instruments.", "One of the men is folding a chair.", "The woman is singing into a microphone."] },
+    { photo: "painting", scene: "\u0E1C\u0E39\u0E49\u0E2B\u0E0D\u0E34\u0E07\u0E17\u0E32\u0E2A\u0E35\u0E1C\u0E19\u0E31\u0E07", correct: "She's painting a wall.", distractors: ["She's climbing a ladder.", "She's moving a sofa.", "She's closing a window."] },
+    { photo: "waiting-room", scene: "\u0E2B\u0E49\u0E2D\u0E07\u0E23\u0E2D\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E19", correct: "Some pictures are hanging on a wall.", distractors: ["Some people are sitting in a waiting area.", "Some chairs are stacked by the window.", "Magazines are scattered on the floor."] },
+    { photo: "footbridge", scene: "\u0E2A\u0E30\u0E1E\u0E32\u0E19\u0E44\u0E21\u0E49\u0E02\u0E49\u0E32\u0E21\u0E25\u0E33\u0E18\u0E32\u0E23", correct: "There's a bridge over the water.", distractors: ["A boat is passing under a bridge.", "Some people are strolling along a path.", "Some trees are being cut down."] }
   ];
   function genPhotoMc(count) {
     const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
@@ -9855,30 +9877,56 @@
       ]
     }
   ];
+  const COMICS = [
+    { id: "phone", at: [[1, 48], [2, 38], [1, 48], [3, 62]] },
+    { id: "shop", at: [[1, 25], [1, 77], [2, 25], [3, 77]] },
+    { id: "plans", at: [[1, 47], [2, 60], [1, 47], [2, 60], [3, 27]] },
+    { id: "weather", at: [[1, 36], [2, 32], [2, 62], [3, 34]] },
+    { id: "job", at: [[1, 28], [2, 72], [2, 28], [3, 72]] },
+    { id: "travel", at: [[1, 32], [2, 26], [2, 76], [3, 26]] }
+  ];
+  const comicSrc = (id, panel) => `./images/comic/${id}-${panel}.webp`;
   function ListeningPanel({ awardXp, langId }) {
     const passages = langId === "lang-jp" ? LISTENING_PASSAGES_JP : langId === "lang-kr" ? LISTENING_PASSAGES_KR : langId === "lang-yue" ? LISTENING_PASSAGES_YUE : langId === "lang-en" ? LISTENING_PASSAGES_EN : langId === "lang-de" ? LISTENING_PASSAGES_DE : langId === "lang-fr" ? LISTENING_PASSAGES_FR : langId === "lang-it" ? LISTENING_PASSAGES_IT : langId === "lang-es" ? LISTENING_PASSAGES_ES : langId === "lang-pt" ? LISTENING_PASSAGES_PT : langId === "lang-ru" ? LISTENING_PASSAGES_RU : langId === "lang-in" ? LISTENING_PASSAGES_HI : langId === "lang-ar" ? LISTENING_PASSAGES_AR : langId === "lang-vn" ? LISTENING_PASSAGES_VN : langId === "lang-my" ? LISTENING_PASSAGES_MY : langId === "lang-mm" ? LISTENING_PASSAGES_MM : langId === "lang-kh" ? LISTENING_PASSAGES_KH : langId === "lang-la" ? LISTENING_PASSAGES_LA : LISTENING_PASSAGES;
     const langCode = LANGS[langId].code;
     const levelBadge = langId === "lang-en" || langId === "lang-jp" || langId === "lang-kr" || langId === "lang-yue" || langId === "lang-de" || langId === "lang-fr" || langId === "lang-it" || langId === "lang-es" || langId === "lang-pt" || langId === "lang-ru" || langId === "lang-in" || langId === "lang-ar" || langId === "lang-vn" ? "Level " : "HSK";
     const [passageIdx, setPassageIdx] = useState(null);
-    const [revealedLines, setRevealedLines] = useState([]);
-    const [showQuiz, setShowQuiz] = useState(false);
+    const [line, setLine] = useState(0);
+    const [showThai, setShowThai] = useState(false);
+    const timers = useRef([]);
+    const stopAll = () => {
+      timers.current.forEach(clearTimeout);
+      timers.current = [];
+    };
+    useEffect(() => stopAll, []);
     const [answers, setAnswers] = useState({});
     const [checked, setChecked] = useState(false);
     useEffect(() => {
+      stopAll();
       setPassageIdx(null);
     }, [langId]);
+    const go = (p, n) => {
+      stopAll();
+      setLine(n);
+      setShowThai(false);
+      if (p.lines[n]) speak(p.lines[n].target, langCode);
+    };
+    const open = (i) => {
+      setPassageIdx(i);
+      setAnswers({});
+      setChecked(false);
+      go(passages[i], 0);
+      [1, 2, 3].forEach((n) => {
+        new Image().src = comicSrc(COMICS[i].id, n);
+      });
+    };
     if (passageIdx === null) {
       return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "sr-only" }, tx("\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 sm:grid-cols-2 gap-3" }, passages.map((p, i) => /* @__PURE__ */ React.createElement(
         "button",
         {
           key: i,
-          onClick: () => {
-            setPassageIdx(i);
-            setRevealedLines([]);
-            setShowQuiz(false);
-            setAnswers({});
-            setChecked(false);
-          },
+          "data-k": "story",
+          onClick: () => open(i),
           className: "stat-card"
         },
         /* @__PURE__ */ React.createElement("span", { className: "badge accent self-start", "data-i18n-skip": true }, levelBadge, p.level),
@@ -9888,15 +9936,25 @@
     }
     const passage = passages[passageIdx];
     const playAll = () => {
-      passage.lines.forEach((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200));
+      stopAll();
+      timers.current = passage.lines.map((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200));
     };
-    const toggleReveal = (i) => setRevealedLines((r) => r.includes(i) ? r.filter((x) => x !== i) : [...r, i]);
     const checkQuiz = () => {
       setChecked(true);
       const correctCount = passage.questions.filter((q, i) => answers[i] === q.correct).length;
       if (correctCount > 0) awardXp(correctCount * 5);
     };
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("button", { onClick: () => setPassageIdx(null), className: "btn ghost sm mb-3" }, tx("\u2190 \u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-between mb-1" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("span", { className: "badge accent", "data-i18n-skip": true }, levelBadge, passage.level)), /* @__PURE__ */ React.createElement("button", { onClick: playAll, className: "btn mb-4" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 mb-5" }, passage.lines.map((l, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100" }, /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm font-bold text-gray-400 shrink-0 mt-0.5" }, l.speaker), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "font-medium text-gray-800", "data-i18n-skip": true }, l.target), revealedLines.includes(i) && /* @__PURE__ */ React.createElement("div", { className: "text-sm text-gray-500 mt-0.5", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("button", { onClick: () => speak(l.target, langCode), className: "btn ghost icon sm shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement("button", { onClick: () => toggleReveal(i), className: "btn ghost sm shrink-0" }, revealedLines.includes(i) ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25"))))), !showQuiz ? /* @__PURE__ */ React.createElement("button", { onClick: () => setShowQuiz(true), className: "btn primary lg w-full" }, tx("\u0E17\u0E33\u0E04\u0E33\u0E16\u0E32\u0E21\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
+    const toList = () => {
+      stopAll();
+      setPassageIdx(null);
+    };
+    if (line < passage.lines.length) {
+      const l = passage.lines[line];
+      const comic = COMICS[passageIdx];
+      const [panel, x] = comic.at[line];
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "comic" }, /* @__PURE__ */ React.createElement(HeadProgress, { i: line + 1, n: passage.lines.length }), /* @__PURE__ */ React.createElement("h3", { className: "sr-only", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("div", { className: "lp-mid lp-comic-mid" }, /* @__PURE__ */ React.createElement("figure", { className: "lp-comic" }, /* @__PURE__ */ React.createElement("figcaption", { style: { "--x": `${x}%` } }, /* @__PURE__ */ React.createElement("span", { className: "lp-word", "data-k": "comicText", lang: langCode, dir: "auto", "data-i18n-skip": true }, l.target), showThai && /* @__PURE__ */ React.createElement("span", { className: "block", "data-k": "comicThai", "data-i18n-skip": true }, l.thai)), /* @__PURE__ */ React.createElement("img", { "data-k": "comicPic", src: comicSrc(comic.id, panel), alt: "", width: "793", height: "1000", draggable: "false" })), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("button", { "data-k": "comicSay", onClick: () => speak(l.target, langCode), className: "btn lp-say icon", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null)), /* @__PURE__ */ React.createElement("button", { "data-k": "comicThaiBtn", onClick: () => setShowThai((v) => !v), className: "btn ghost" }, showThai ? tx("\u0E0B\u0E48\u0E2D\u0E19") : tx("\u0E41\u0E1B\u0E25")))), /* @__PURE__ */ React.createElement("div", { className: "lp-comic-nav" }, /* @__PURE__ */ React.createElement("button", { "data-k": "comicPrev", onClick: () => line ? go(passage, line - 1) : toList(), className: "btn ghost lg" }, line ? tx("\u0E01\u0E48\u0E2D\u0E19\u0E2B\u0E19\u0E49\u0E32") : tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")), /* @__PURE__ */ React.createElement("button", { "data-k": "comicNext", onClick: () => go(passage, line + 1), className: "btn primary lg" }, tx("\u0E15\u0E48\u0E2D\u0E44\u0E1B"))));
+    }
+    return /* @__PURE__ */ React.createElement("div", { "data-k": "storyQuiz" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-semibold text-gray-800", "data-i18n-skip": true }, passage.title), /* @__PURE__ */ React.createElement("div", { className: "lp-links" }, /* @__PURE__ */ React.createElement("button", { "data-k": "playAll", onClick: playAll, className: "btn ghost" }, /* @__PURE__ */ React.createElement(Volume2, null), " ", tx("\u0E1F\u0E31\u0E07\u0E17\u0E31\u0E49\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07")), /* @__PURE__ */ React.createElement("button", { "data-k": "comicAgain", onClick: () => go(passage, 0), className: "btn ghost" }, tx("\u0E14\u0E39\u0E01\u0E32\u0E23\u0E4C\u0E15\u0E39\u0E19\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"))), /* @__PURE__ */ React.createElement("div", { className: "space-y-4" }, passage.questions.map((q, i) => /* @__PURE__ */ React.createElement("div", { key: i }, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-gray-700 mb-2", "data-i18n-skip": true }, q.q), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 gap-2", "data-i18n-skip": true }, q.choices.map((c, ci) => {
       const picked = answers[i] === c;
       let cls = "";
       if (checked) {
@@ -9924,7 +9982,7 @@
         className: "btn primary lg w-full"
       },
       tx("\u0E15\u0E23\u0E27\u0E08\u0E04\u0E33\u0E15\u0E2D\u0E1A")
-    ) : /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-center text-gray-700" }, tx("\u0E16\u0E39\u0E01 {a}/{b} \u0E02\u0E49\u0E2D", { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length }))));
+    ) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("p", { className: "text-sm font-semibold text-center text-gray-700" }, tx("\u0E16\u0E39\u0E01 {a}/{b} \u0E02\u0E49\u0E2D", { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length })), /* @__PURE__ */ React.createElement("button", { "data-k": "storyDone", onClick: toList, className: "btn primary lg w-full" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2D\u0E37\u0E48\u0E19")))));
   }
   let asrWorker = null;
   function getAsrWorker() {

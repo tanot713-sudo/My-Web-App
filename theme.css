@@ -133,13 +133,13 @@
    คุมเฉพาะพื้นผิว/ตัวอักษร/แบรนด์ ไม่แตะสีความหมาย (ok/warn/err) เพื่อไม่ให้เขียว=ผ่าน แดง=ผิด เพี้ยน
    theme-boot.js แปลงค่าเดิม 9 สีมาเป็นชุดนี้อัตโนมัติ ── */
 /* สายรถไฟของหน้าภาษา (languages.html): สีต่อภาษา — ค่าอยู่ที่นี่ที่เดียว หน้าใช้ผ่าน --lp-* */
-[data-line]{--lp-bg:#FBF3DF; --lp-wash:#FCF7EA; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF; --lp-paper:#FFFFFF; --lp-btn:#14181F; --lp-btn-ink:#FFFFFF;
+[data-line]{--lp-bg:#FBF3DF; --lp-wash:#FCF7EA; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF; --lp-paper:#FFFFFF; --lp-panel:#FFFFFF; --lp-panel-ink:#14181F; --lp-btn:#14181F; --lp-btn-ink:#FFFFFF;
   --lp-f:'Overpass','Zen Maru Gothic',var(--ome-f)}
 [data-line="sky"]{--lp-bg:#DCECFB; --lp-wash:#E8F3FC; --lp-accent:#1F5FBF; --lp-line:#B7D2EC; --lp-soft:#C6DEF5}
 [data-line="peach"]{--lp-bg:#FFE6D9; --lp-wash:#FFEFE6; --lp-accent:#B5402A; --lp-line:#EFC7B3; --lp-soft:#FBD5C3; --lp-f:'Overpass','LXGW WenKai TC',var(--ome-f)}
 [data-line="mint"]{--lp-bg:#DFF3EA; --lp-wash:#EAF7F1; --lp-accent:#0F6E66; --lp-line:#B9DDCD; --lp-soft:#C9E8DA}
 [data-line="lilac"]{--lp-bg:#EBE4F8; --lp-wash:#F2EDFA; --lp-accent:#6442AD; --lp-line:#CFC2EA; --lp-soft:#DCD1F2}
-[data-theme="dark"][data-line], [data-theme="dark"] [data-line]{--lp-bg:var(--ome-bg); --lp-paper:var(--ome-card); --lp-btn:var(--lp-bright); --lp-btn-ink:var(--ome-bg); --lp-line:var(--ome-line); --lp-soft:var(--ome-card); --lp-ink:var(--ome-ink); --lp-ink-2:var(--ome-muted)}
+[data-theme="dark"][data-line], [data-theme="dark"] [data-line]{--lp-bg:var(--ome-bg); --lp-paper:var(--ome-card); --lp-panel:#D3D8DF; --lp-btn:var(--lp-bright); --lp-btn-ink:var(--ome-bg); --lp-line:var(--ome-line); --lp-soft:var(--ome-card); --lp-ink:var(--ome-ink); --lp-ink-2:var(--ome-muted)}
 /* ตอนเรียน (ฝึก/เขียน/ข้อสอบ/ฟัง-พูด/การ์ดคำ) พื้นจางกว่าหน้าเส้นทาง — เจ้าของเลือก */
 :root[data-theme="light"][data-lp="in"], :root[data-theme="light"] .lp-study[data-line]{--lp-bg:var(--lp-wash)}
 /* <html data-line> = ทั้งหน้าใช้สีของภาษา (แทนสีเน้นที่ผู้ใช้ตั้ง) · specificity ต้องชนะ [data-accent][data-theme] */
@@ -1417,6 +1417,17 @@ html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
 .lp-stage[data-k="gameCard"] > .lp-ask { flex: 1 0 auto; display: grid; place-content: center; text-align: center; }
 .lp-ask.sm { font-size: 22px; }
 .lp-stage[data-k="packCard"] .list-row { padding-inline: 0; }
+/* การ์ตูนบทฟัง: ช่องเดียวต่อจอ ลูกโป่งอยู่บนที่ว่างด้านบนของภาพ (ภาพขาวดำ จึง multiply ลงบนพื้นช่องได้ทั้งสองธีม) */
+.lp-app .lp-comic { width: min(100%, 440px, 43dvh); margin: 0; padding: 12px 12px 0; box-sizing: border-box; border-radius: 10px; overflow: hidden; background: var(--lp-panel); color: var(--lp-panel-ink); }
+.lp-comic figcaption { position: relative; z-index: 1; display: grid; gap: 4px; align-content: center; min-height: 84px; padding: 10px 14px; border: 2px solid currentColor; border-radius: 18px; background: var(--lp-panel); font-size: var(--ome-fs-base); }
+.lp-comic figcaption::after { content: ""; position: absolute; left: calc(var(--x) - 9px); bottom: -10px; width: 16px; height: 16px; border: solid currentColor; border-width: 0 2px 2px 0; background: inherit; transform: rotate(45deg); }
+.lp-comic .lp-word { font-size: clamp(20px, 5.6vw, 26px); line-height: 1.45; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.lp-comic img { display: block; width: calc(100% + 36px); max-width: none; height: auto; margin: 4px -18px 0; aspect-ratio: 793 / 730; object-fit: cover; object-position: bottom; mix-blend-mode: multiply; }
+@media (max-height: 700px) { .lp-comic .lp-word { font-size: 19px; } .lp-comic figcaption { min-height: 68px; padding-block: 6px; } }
+.lp-app .lp-comic-mid { gap: 12px; padding: 0; }
+.lp-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 12px; }
+.lp-app .lp-links .btn { padding-inline: 0; }
+.lp-comic-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .lp-app .btn.item { justify-content: center; min-height: 64px; padding: 8px 16px; border: 2px solid transparent; border-radius: 10px; background: var(--lp-paper); color: var(--lp-ink); font-size: 20px; font-weight: 700; text-align: center; }
 .lp-app .btn.danger { border: 0; background: none; color: var(--ome-err-ink); }
 .lp-app .btn.bg-green-50 { border-color: var(--ome-ok-ink); background: var(--ome-ok-soft); }
