@@ -19748,6 +19748,7 @@
             const modeMenu = useRef(null);
             React.useLayoutEffect(() => { // กำลังเรียน = ซ่อนแถบบน/ล่างของเว็บ (theme.css :root[data-lp])
                 document.documentElement.setAttribute('data-lp', view === 'stream' ? 'home' : 'in');
+                barColor();
                 const close = (e) => {
                     const m = modeMenu.current;
                     if (m && m.open && (e.type === 'keydown' ? e.key === 'Escape' : !m.contains(e.target) || e.type === 'click' && e.target.closest('button'))) m.open = false;

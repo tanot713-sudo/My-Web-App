@@ -142,3 +142,18 @@ test('หน้าเรียน: เต็มจอไม่มีแถบเ
   await expect(page.locator('.ome-nav')).toBeVisible();
   await expect(page.locator('[data-k="tab-writing"]')).toBeVisible();
 });
+
+test('พื้นหลังตอนเรียนจางกว่าหน้าเส้นทาง ทั้งหน้าฝึกและการ์ดคำ', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('ome:theme', 'light'));
+  await page.goto('/languages.html');
+  const bg = (q) => page.evaluate((x) => getComputedStyle(document.querySelector(x)).backgroundColor, q);
+  await page.locator('[data-k="railLang"][data-lang="lang-jp"]').click();
+  expect(await bg('.lp-app')).toBe('rgb(223, 243, 234)');
+  await expect(page.locator('[data-k="railGo"]')).toHaveCSS('color', 'rgb(15, 110, 102)');
+  await page.locator('[data-k="railGo"]').click();
+  expect(await bg('[data-k="railStudy"]')).toBe('rgb(234, 247, 241)');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-k="tab-practice"]').click();
+  expect(await bg('.lp-app')).toBe('rgb(234, 247, 241)');
+  await expect(page.locator('meta[name="theme-color"]').first()).toHaveAttribute('content', /EAF7F1/i);
+});

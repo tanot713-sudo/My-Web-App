@@ -133,13 +133,15 @@
    คุมเฉพาะพื้นผิว/ตัวอักษร/แบรนด์ ไม่แตะสีความหมาย (ok/warn/err) เพื่อไม่ให้เขียว=ผ่าน แดง=ผิด เพี้ยน
    theme-boot.js แปลงค่าเดิม 9 สีมาเป็นชุดนี้อัตโนมัติ ── */
 /* สายรถไฟของหน้าภาษา (languages.html): สีต่อภาษา — ค่าอยู่ที่นี่ที่เดียว หน้าใช้ผ่าน --lp-* */
-[data-line]{--lp-bg:#FBF3DF; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF; --lp-paper:#FFFFFF; --lp-btn:#14181F; --lp-btn-ink:#FFFFFF;
+[data-line]{--lp-bg:#FBF3DF; --lp-wash:#FCF7EA; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF; --lp-paper:#FFFFFF; --lp-btn:#14181F; --lp-btn-ink:#FFFFFF;
   --lp-f:'Overpass','Zen Maru Gothic',var(--ome-f)}
-[data-line="sky"]{--lp-bg:#DCECFB; --lp-accent:#1F5FBF; --lp-line:#B7D2EC; --lp-soft:#C6DEF5}
-[data-line="peach"]{--lp-bg:#FFE6D9; --lp-accent:#B5402A; --lp-line:#EFC7B3; --lp-soft:#FBD5C3; --lp-f:'Overpass','LXGW WenKai TC',var(--ome-f)}
-[data-line="mint"]{--lp-bg:#DFF3EA; --lp-accent:#0F6E66; --lp-line:#B9DDCD; --lp-soft:#C9E8DA}
-[data-line="lilac"]{--lp-bg:#EBE4F8; --lp-accent:#6442AD; --lp-line:#CFC2EA; --lp-soft:#DCD1F2}
+[data-line="sky"]{--lp-bg:#DCECFB; --lp-wash:#E8F3FC; --lp-accent:#1F5FBF; --lp-line:#B7D2EC; --lp-soft:#C6DEF5}
+[data-line="peach"]{--lp-bg:#FFE6D9; --lp-wash:#FFEFE6; --lp-accent:#B5402A; --lp-line:#EFC7B3; --lp-soft:#FBD5C3; --lp-f:'Overpass','LXGW WenKai TC',var(--ome-f)}
+[data-line="mint"]{--lp-bg:#DFF3EA; --lp-wash:#EAF7F1; --lp-accent:#0F6E66; --lp-line:#B9DDCD; --lp-soft:#C9E8DA}
+[data-line="lilac"]{--lp-bg:#EBE4F8; --lp-wash:#F2EDFA; --lp-accent:#6442AD; --lp-line:#CFC2EA; --lp-soft:#DCD1F2}
 [data-theme="dark"][data-line], [data-theme="dark"] [data-line]{--lp-bg:var(--ome-bg); --lp-paper:var(--ome-card); --lp-btn:var(--lp-bright); --lp-btn-ink:var(--ome-bg); --lp-line:var(--ome-line); --lp-soft:var(--ome-card); --lp-ink:var(--ome-ink); --lp-ink-2:var(--ome-muted)}
+/* ตอนเรียน (ฝึก/เขียน/ข้อสอบ/ฟัง-พูด/การ์ดคำ) พื้นจางกว่าหน้าเส้นทาง — เจ้าของเลือก */
+:root[data-theme="light"][data-lp="in"], :root[data-theme="light"] .lp-study[data-line]{--lp-bg:var(--lp-wash)}
 /* <html data-line> = ทั้งหน้าใช้สีของภาษา (แทนสีเน้นที่ผู้ใช้ตั้ง) · specificity ต้องชนะ [data-accent][data-theme] */
 :root[data-theme="light"][data-line]{
   --ome-bg:var(--lp-bg); --ome-ink:var(--lp-ink); --ome-muted:var(--lp-ink-2); --ome-line:var(--lp-line);
