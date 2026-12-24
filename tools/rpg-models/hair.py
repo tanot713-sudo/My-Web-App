@@ -36,6 +36,32 @@ def wave(rnd, n, m, amp, cycles=2.0):
     return amp * np.sin(t * cycles * 6.28 + ph) * np.sin(np.pi * t)
 
 
+def tie(phi):
+    """จุดใต้ขอบที่รัดมวยหญิงในทิศ phi"""
+    return B.knot_world(np.stack((0.026 * np.sin(phi), -0.026 * np.cos(phi), np.full_like(phi, B.knot()[3] - 0.005)), -1))
+
+
+def fan(root, phi, m):
+    """แนวเส้นผมหญิง: เห็นบานเป็นพัดออกจากที่รัดมวย โก่งออกเล็กน้อย → (จุดบนก้อนผม (n, m, 3), ระยะที่ปลายต้องลอยขึ้นไปหาที่รัด (n,))"""
+    far, goal = np.abs(phi), tie(phi)
+    chord = goal - root
+    line = chord / np.linalg.norm(chord, axis=1, keepdims=True)
+    turn = 0.5 * np.pi * (smooth(0.75, 1.5, far) + smooth(1.9, 2.8, far)) * np.sign(phi)  # มองจากหน้า ข้าง หลัง เห็นเป็นพัดเหมือนกัน
+    out = np.stack((np.sin(turn), -np.cos(turn), 0.12 * smooth(0.8, 1.5, far) - 0.05), -1)
+    out -= (out * line).sum(-1, keepdims=True) * line
+    out /= np.linalg.norm(out, axis=1, keepdims=True)
+    p = root[:, None] + np.linspace(0, 1, m)[None, :, None] * chord[:, None]
+    lo, hi = np.full(p.shape[:2], -0.03), np.full(p.shape[:2], 0.12)
+    for _ in range(18):
+        h = (lo + hi) / 2
+        q = p + h[..., None] * out[:, None]
+        far = B.hair_cap((q[..., 0], q[..., 1], q[..., 2])) > 0
+        lo, hi = np.where(far, lo, h), np.where(far, h, hi)
+    q = p + hi[..., None] * out[:, None]
+    c = np.array((0, 0.02, 0.04))
+    return q, np.linalg.norm(goal - c, axis=1) - np.linalg.norm(on_cap(goal - c, 0) - c, axis=1)
+
+
 def swept(rnd, n, goal, m=26):
     """ผมหวีจากไรผมรอบหัวไปหา goal (จุดรวบ)"""
     k = n // 6  # ส่วนหนึ่งไว้หลังหู ที่ไรผมชันจนเส้นห่าง
@@ -58,10 +84,13 @@ def swept(rnd, n, goal, m=26):
     c = np.array((0, 0.02, 0.04))
     a, b = np.stack((x, y, z), -1) - c, np.array(goal) - c
     a, b = a / np.linalg.norm(a, axis=1, keepdims=True), b / np.linalg.norm(b)
+    if B.SEX == "f":  # แต่ละเส้นไปหาขอบที่รัดฝั่งของตัวเอง
+        b = tie(phi) - c
+        b = (b / np.linalg.norm(b, axis=1, keepdims=True))[:, None]
     t = np.linspace(0, 1, m)[None, :, None]
-    mid = 0.62 * a + 0.62 * b + np.array((0, 0.42, 0.04)) * (np.sin(phi) ** 2)[:, None]  # ผมข้างเสยไปข้างหลังเหนือหูก่อนขึ้นจุก
+    mid = 0.62 * a + 0.62 * B.mf(b, b.reshape(-1, 3)) + np.array((0, 0.42, 0.04)) * (np.sin(phi) ** 2)[:, None]  # ผมข้างเสยไปข้างหลังเหนือหูก่อนขึ้นจุก
     d = (1 - t) ** 2 * a[:, None] + 2 * t * (1 - t) * mid[:, None] + t**2 * b
-    side = np.cross(a, b)
+    side = np.cross(a, B.mf(b, b.reshape(-1, 3)))
     side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 0.35)  # ใกล้แนวกลางหัวไม่เบน จึงไม่เกิดแสก
     # ช่อผม: เส้นในช่อเดียวกันเบนเข้าหากลางช่อ
     many = B.mf(17, 15)
@@ -84,13 +113,13 @@ def swept(rnd, n, goal, m=26):
     curl = np.random.default_rng(12).normal(0, B.mf(0.036, 0.055), 200)[(lock.astype(int) + 100) % 200]  # แต่ละช่อโค้งเป็นตัว S ไม่เท่ากัน
     if B.SEX == "f":  # ผมหน้าสองข้างเสยออกก่อนแล้วโค้งกลับเข้าหามวย
         curl = np.interp(phi, knots, np.random.default_rng(33).normal(0, 0.03, 28)) * smooth(0.05, 0.3, np.abs(phi))
-        out = np.sign(phi) * np.clip(np.abs(phi) / 0.8, 0, 1) * smooth(2.0, 1.2, np.abs(phi))
+        far = np.abs(phi)
+        front, rise = fan(np.stack((x, y, z), -1), phi, m)
+        front, near = front - c, (smooth(1.8, 1.3, far) * np.where(under & (far > 0.95), 0, 1))[:, None, None]  # หลังหูใช้แนวเดิม ผมคลุมท้ายทอยแน่น
         d = (
-            d
-            - side[:, None]
-            * (out[:, None] * ((0.12 + 0.2 * smooth(0.4, 0.9, np.abs(phi)))[:, None] * np.sin(np.pi * u**0.7) - 0.1 * np.exp(-(((u - 0.82) / 0.1) ** 2)) * smooth(0.9, 0.5, np.abs(phi))[:, None]))[
-                ..., None
-            ]
+            near * front / np.linalg.norm(front, axis=-1, keepdims=True)
+            + (1 - near) * d / np.linalg.norm(d, axis=-1, keepdims=True)
+            + side[:, None] * (0.12 * mid[:, None] * np.sin(np.pi * u))[..., None]
         )
     d = d + side[:, None] * (curl[:, None] * np.sin(2 * np.pi * u) * B.mf(1, smooth(1.0, 0.7, u)))[..., None]
     lift = 0.0004 + (0.0016 + B.mf(0.0045, 0.0045) * puff[:, None]) * np.sin(np.pi * u) ** B.mf(0.8, 1.0) * rnd.uniform(B.mf(0.82, 0.92), 1, (n, 1))
@@ -99,9 +128,11 @@ def swept(rnd, n, goal, m=26):
     if B.SEX == "f":  # ก่อนถึงที่รัดผมแนบลงใต้ผ้า ด้านหน้าสองข้างฟูบังที่รัดไว้
         lobes = np.abs(np.sin(np.pi * (5 * u + 0.35 * np.sin(5 * phi)[:, None]))) * np.sin(np.pi * u) * (smooth(0.25, 0.6, np.abs(phi)) * smooth(1.9, 1.4, np.abs(phi)))[:, None]
         lift = (
-            lift * smooth(1.0, 0.86 - 0.14 * smooth(0.9, 0.5, np.abs(phi))[:, None], u)
-            + 0.0018 * lobes
-            + 0.0086 * np.exp(-(((u - 0.67) / 0.13) ** 2)) * np.exp(-(((np.abs(phi) - 0.29) / 0.21) ** 2))[:, None]
+            lift * smooth(1.0, 0.86 - 0.14 * smooth(0.9, 0.5, far)[:, None], u)
+            + 0.0026 * np.exp(-(((u - 0.9) / 0.1) ** 2)) * smooth(0.8, 1.4, far)[:, None]
+            + 0.0002 * lobes
+            + rise[:, None] * smooth(0.45, 1.0, u)
+            + 0.0078 * np.exp(-(((u - 0.83) / 0.13) ** 2)) * np.exp(-(((far - 0.6) / 0.33) ** 2))[:, None]
         )
     own = np.random.default_rng(11)  # ตัวสุ่มแยก ลำดับสุ่มของทรงผมส่วนอื่นจึงไม่ขยับ
     glow = own.uniform(0, 1, 200)[(lock.astype(int) + 100) % 200][:, None]  # แต่ละช่อรับแสงไม่เท่ากัน
@@ -113,18 +144,25 @@ def swept(rnd, n, goal, m=26):
         + 0.9 * glow * np.exp(-(((at - 0.78) / 0.08) ** 2))
     )
     if B.SEX == "f":  # ประกายกว้างต่อเนื่องข้ามช่อ เหนือผ้าคาดและกลางโดม
-        at = u + (0.03 * np.sin(3 * phi + 0.6) + 0.045 * shift)[:, None] + own.normal(0, 0.02, (n, 1))
+        at = u + (0.05 * np.sin(3 * phi + 0.6) + 0.07 * shift)[:, None] + own.normal(0, 0.05, (n, 1))
         soft = 0.35 + 0.65 * np.clip(1 - (2 * many * (middle - phi)) ** 2, 0, 1)[:, None]  # กลางช่อสว่าง ขอบช่อมืด
+        soft = soft + (0.8 - soft) * 0.6 * smooth(1.0, 0.5, far)[:, None]
         glow = np.interp(phi, knots, own.uniform(0, 1, 28))[:, None]
         shine = (
             0.24
-            + 0.42 * (0.3 + 0.7 * soft) * np.exp(-(((at - 0.22) / 0.12) ** 2))
-            + (0.4 + 1.6 * glow) * soft * np.exp(-(((at - 0.44) / 0.12) ** 2))
-            + (0.25 + 0.5 * glow * smooth(0.6, 1.2, np.abs(phi))[:, None]) * np.exp(-(((at - 0.8) / 0.1) ** 2))
+            + 0.55 * (0.3 + 0.7 * soft) * np.exp(-(((at - 0.22) / 0.12) ** 2))
+            + (0.6 + 1.6 * glow) * soft * np.exp(-(((at - 0.44) / 0.12) ** 2))
+            + (0.12 + 0.3 * glow * smooth(0.6, 1.2, np.abs(phi))[:, None]) * np.exp(-(((at - 0.8) / 0.1) ** 2))
         )
+        rear = smooth(0.8, 1.4, far)[:, None]  # ด้านข้าง: ริ้วสว่างบานออกจากที่รัดมวย กลางโดมมืด
+        shine = shine * (1 - 0.35 * rear * np.exp(-(((u - 0.5) / 0.2) ** 2))) + rear * (0.2 + 0.7 * glow) * (0.4 + 0.6 * soft) * np.exp(-(((at - 0.84) / 0.075) ** 2))
         shine = shine + 0.15 * smooth(1.0, 1.7, np.abs(phi))[:, None] * soft * np.exp(-(((at - 0.25) / 0.2) ** 2))
         shine = 0.68 * shine * one_by_one(own, n) * (1 - 0.12 * np.exp(-((phi / 0.16) ** 2)))[:, None]  # กลางหัวมืดกว่า ไม่เป็นแถบแสก
-    return over_ear(on_cap(d, lift * clear_band(on_cap(d, 0 * lift)))), shine
+    q = over_ear(on_cap(d, lift * clear_band(on_cap(d, 0 * lift))))
+    if B.SEX == "f":  # ผมที่แนบติดขอบบนผ้าคาดไม่ขึ้นเป็นแถบเทา
+        h = q[..., 2] - B.band_mid(q[..., 1])
+        shine = shine * np.where(h > 0, 0.65 + 0.35 * smooth(0.014, 0.034, h), 0.2 + 0.8 * smooth(0.016, 0.045, -h))
+    return q, shine
 
 
 def one_by_one(rnd, n):
@@ -146,7 +184,9 @@ def clear_band(q, low=0.35):
     h = np.abs(q[..., 2] - B.band_mid(q[..., 1]))
     if B.SEX == "m":  # เหนือผ้าผมพองขึ้นทันที ใต้ผ้าแนบกว่า
         return np.where(q[..., 2] > B.band_mid(q[..., 1]), 0.05 + 0.95 * smooth(0.0105, 0.019, h), 0.05 + low * smooth(0.0135, 0.035, h))
-    return 0.05 + 0.95 * smooth(0.015, 0.032, h)
+    return 0.05 + 0.95 * np.where(
+        q[..., 2] > B.band_mid(q[..., 1]), smooth(0.0125, 0.036 - 0.016 * smooth(0.045, 0.075, np.abs(q[..., 0])), h), smooth(0.013, 0.032 + 0.034 * smooth(0.03, 0.06, q[..., 1]), h)
+    )
 
 
 def flyaway(rnd, paths, share, lift):
@@ -205,15 +245,20 @@ def bun_f(rnd, n, m=30):
     dome = np.where(under, 0, np.sqrt(np.clip(1 - inlock**2, 0, 1)))
     swirl = np.interp(a0, (edge[1:] + edge[:-1]) / 2, rnd.uniform(0.35, 0.6, 11), period=1)  # ม้วนไม่เท่ากันแต่ต่อเนื่องข้ามช่อ ไม่แยกเป็นร่องดำ
     half = np.pi * (edge[lock + 1] - edge[lock])
+    ahead = smooth(-0.3, 0.6, -np.sin(2 * np.pi * a0 + 0.25))  # ด้านหน้าเป็นพัดเดียวต่อเนื่อง ไม่มีร่องกลาง
+    calm = smooth(0.0, 0.8, -np.sin(2 * np.pi * a0 + 0.25))
+    dome = dome * (1 - 0.6 * calm) + 0.6 * calm * ~under
     lean = rnd.uniform(-0.16, 0.16, 11)[lock]  # แต่ละช่อเอนไม่เท่ากันจึงซ้อนกัน เส้นในช่อรวบเข้ากลางช่อ เห็นร่องมืดระหว่างช่อ
-    gather = np.where(under, 0, lean * t - 0.26 * half * inlock * np.sin(np.pi * t))
-    a = 2 * np.pi * a0 + swirl * t + gather + rnd.normal(0, 0.04, (n, 1, 1)) + 0.1 * np.sin(2 * np.pi * t) * dome
+    gather = np.where(under, 0, (1.4 * lean * t - 0.34 * half * inlock * np.sin(np.pi * t)) * (1 - 0.8 * calm))
+    a = 2 * np.pi * a0 + swirl * t + gather + rnd.normal(0, 0.04, (n, 1, 1)) + (0.1 + 0.22 * (1 - ahead)) * np.sin(2 * np.pi * t) * np.where(under, 0.6, 1)
+    turn = (a + np.pi / 2 + np.pi) % (2 * np.pi) - np.pi
+    a = a - turn * 0.78 * ahead * (1 - t) ** 1.4  # โคนช่อหน้าเบียดกันที่ที่รัด แล้วบานออกเป็นพัด
 
     def vec(x, y, z):
         return np.stack(np.broadcast_arrays(x, y, z), -1)[:, :, 0]
 
     root, side = vec(0.41 * np.cos(a), 0.41 * np.sin(a), -0.91), vec(np.cos(a), np.sin(a), 0.3)
-    pit = np.array((0.22, 0.42, 0.85))
+    pit = np.array((0.12, 0.56, 0.78))
     over = 0.5 - 0.5 * np.sin(a)  # ช่อหน้าต้องข้ามยอดมวยไปหาจุดม้วน
     d = (1 - t) * root + t * (pit + rnd.normal(0, 0.05, (n, 1, 3))) + np.sin(np.pi * t) * (1.1 * side + 0.4 * over * t * np.array((0, -0.2, 1)))
     b = 2.6 * t - 1.15  # ชั้นล่างพุ่งตรงขึ้นยอด ปิดช่องที่ช่อบนแยกจากกัน
@@ -227,9 +272,11 @@ def bun_f(rnd, n, m=30):
     k = 0.92 + 0.22 * dome * np.sin(np.pi * np.clip(0.95 * t, 0, 1)) ** 0.9 - rnd.uniform(0, 0.03, (n, 1, 1))
     k = k * (1 - 0.2 * np.exp(-((near / 0.15) ** 2)) - 0.24 * np.exp(-((fold / 0.19) ** 2))) * (1 + 0.045 * np.exp(-(((fold - 0.6) / 0.26) ** 2)))
     k = k + (rnd.random((n, 1, 1)) < 0.008) * rnd.uniform(0.02, 0.08, (n, 1, 1)) * np.sin(np.pi * t)  # ลูกผม
-    glow, at = rnd.uniform(0.3, 1, 11)[lock], t + rnd.normal(0, 0.03, (n, 1, 1)) + 0.05 * inlock
-    deep = np.where(under, 0.3, 0.25 + 0.75 * dome)  # ร่องระหว่างช่อมืด
-    shine = deep * (0.36 + 1.6 * glow**1.5 * np.exp(-(((at - 0.33) / 0.13) ** 2)) + (0.5 + 1.9 * glow) * np.exp(-(((near - 0.5) / 0.17) ** 2)))  # แสงกระจุกก่อนถึงจุดม้วน กลางช่อมืด
+    glow = rnd.uniform(0.3, 1, 11)[lock]
+    glow = glow + (0.62 - glow) * 0.75 * calm
+    at = t + rnd.normal(0, 0.05, (n, 1, 1)) + 0.05 * inlock
+    deep = np.where(under, 0.22 + 0.45 * calm, 0.2 + 0.8 * dome)  # ร่องระหว่างช่อมืด
+    shine = deep * (0.36 + 1.6 * glow**1.5 * np.exp(-(((at - 0.33) / 0.13) ** 2)) + (0.8 + 2.4 * glow) * np.exp(-(((near - 0.44) / 0.17) ** 2)))  # แสงกระจุกก่อนถึงจุดม้วน กลางช่อมืด
     shine = shine * one_by_one(rnd, n)[..., None]
     return B.knot_world(d * np.array(B.knot()[1]) * k), shine[..., 0]
 
@@ -359,7 +406,7 @@ def strands():
     else:
         knot, gloss = bun_f(rnd, 11500)
         out.append((knot, 0.00017))
-        out.append((curls(rnd, knot, B.knot()[0], 1500, 0.0068), 0.0001))
+        out.append((curls(rnd, knot, B.knot()[0], 950, 0.0068), 0.0001))
         out.append((curls(rnd, cap[:, 4:20], (0, 0.02, 0.04), 420, 0.0068), 0.0001))
     if B.SEX == "m":
         for s, wide, low, n in ((1, 0.86, 0.034, 420), (-1, 0.96, 0.024, 440), (1, 0.8, 0.046, 12), (-1, 0.88, 0.04, 12)):  # ปอยข้างหน้าผาก พาดทับผ้าคาด
@@ -380,12 +427,30 @@ def strands():
             out.append((bundle(rnd, [nape_at(a, z + 0.018, 0.0008), nape_at(a, z + 0.004, 0.0028), tuple(tip)], 36, 0.0032, m=10, tip=0.05), 0.0002))
 
         return [(q, r, shine if q is cap else tone(q)) for q, r in out]
+    sweep, edge, own = [], [], np.random.default_rng(22)
     for s in (1, -1):
         out.append((braid(rnd, 380, s), 0.00016))
-        back = [(s * 0.087, 0.03, 0.045), (s * 0.0895, 0.012, 0.038), (s * 0.089, -0.003, 0.03), (s * 0.088, -0.0105, 0.016)]  # ผมเหนือหูรวบมาเป็นปอยหลัง
-        out.append((bundle(rnd, back, 700, 0.0068, tip=0.75), 0.00018))
+        r, t = np.random.default_rng(21).uniform(0, 1, (2, 2600, 1)), np.linspace(0, 1, 16)[None]  # ผมหวีเสยเหนือใบหูไปข้างหลัง ปิดหนังศีรษะ
+        y, z = -0.022 + 0.012 * r[1] + (0.075 + 0.02 * r[1]) * t, 0.018 + 0.017 * r[0]
+        z = z + (B.band_mid(y) - 0.011 - z) * (0.25 * t + 0.75 * t**2.2)  # ปลายลอดขึ้นใต้ผ้าคาด
+        z = over_ear(np.stack((np.full_like(z, 0.08), y, z), -1))[..., 2] + 0.0008 * r[0]
+        skin = on_side(B.skull, y, z)
+        x = skin + np.maximum(on_side(cap_at, y, z) - skin, 0) + 0.0006 + (0.0022 + 0.0016 * r[1]) * np.sin(np.pi * t) ** 0.6
+        sweep.append(np.stack((s * x, y, z), -1))
+        out.append((sweep[-1], 0.00018))
+        z0, y1, r = np.random.default_rng(23).uniform(0, 1, (3, 4200, 1))  # ผมหลังใบหูหวีจากไรผมขึ้นไปใต้ผ้าคาด ปิดหนังศีรษะ
+        z0 = -0.064 + 0.08 * z0
+        y0 = np.interp(-z0, (-0.018, 0.036, 0.068), (0.029, 0.0505, 0.062)) + 0.0008 + 0.006 * r**2
+        y = y0 + (0.066 + 0.026 * y1 - y0) * t**0.8
+        z = z0 + (B.band_mid(y) - 0.012 - z0) * t**1.25
+        skin = on_side(lambda P: np.minimum(B.skull(P), B.torso(P)), y, z)
+        x = skin + np.maximum(on_side(cap_at, y, z) - skin, 0) + 0.0004 + (0.0014 + 0.0012 * r) * np.sin(np.pi * t) ** 0.7
+        sweep.append(np.stack((s * x, y, z), -1))
+        out.append((sweep[-1], 0.00018))
+        back = [(s * 0.085, 0.03, 0.0375), (s * 0.089, 0.012, 0.0345), (s * 0.089, -0.003, 0.03), (s * 0.088, -0.0105, 0.016)]  # ผมเหนือหูรวบมาเป็นปอยหลัง
+        out.append((bundle(rnd, back, 1200, 0.0086, tip=0.78), 0.00018))
         top = [(s * 0.06, -0.044, 0.058), (s * 0.075, -0.038, 0.041), (s * 0.083, -0.025, 0.024), (s * 0.0862, -0.0205, 0.004)]
-        out.append((bundle(rnd, top, 1000, 0.0088, tip=0.72), 0.00018))
+        out.append((bundle(rnd, top, 1200, 0.0098, tip=0.74), 0.00018))
         for z in np.linspace(-0.074, -0.012, 95):  # ตีนผมท้ายทอย: ปลายสั้นแหลมเรียงตามไรผมจากปลายล่างขึ้นหลังหู
             near, far = 0.0, 1.9
             for _ in range(18):
@@ -401,7 +466,8 @@ def strands():
             for k in (0.35, 1.0):
                 end = root + k * (tip - root)
                 q = bundle(rnd, [tuple(up), tuple(mid), tuple(0.5 * (root + end) + np.array((0.0006, 0, 0))), tuple(end)], 30, 0.0022, m=10, tip=0.08)
-                out.append((q * np.array((s, 1, 1)), 0.00013))
+                edge.append(q * np.array((s, 1, 1)))
+                out.append((edge[-1], 0.00013))
         for _ in range(4):  # ลูกผมหลุดโค้งงอน
             a, long, z = s * rnd.uniform(0.05, 0.7), rnd.uniform(0.01, 0.019), -0.068
             p = np.array(nape_at(a, z, 0.002))
@@ -409,7 +475,8 @@ def strands():
             out.append((bundle(rnd, curl, 3, 0.0016, m=20, tip=0.8), 0.00013))
         out.append((bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.0785, -0.017, -0.098), (s * 0.0772, -0.0175, -0.115)], 700, 0.0082, tip=0.2, belly=0.62), 0.0002))
         out.append((bundle(rnd, [(s * 0.079, -0.017, -0.085), (s * 0.079, -0.017, -0.1), (s * 0.0762, -0.018, -0.1175)], 24, 0.0078, tip=0.5, belly=0.45), 0.00014))  # ปลายเปียแตกเป็นเส้น
-    return [(q, r, shine if q is cap else gloss if q is knot else tone(q)) for q, r in out]
+    dim = {id(q): 0.6 * tone(q) * one_by_one(own, len(q)) for q in sweep} | {id(q): 0.3 * tone(q) for q in edge}  # ไรผมท้ายทอยมืด ไม่รับแสงสะท้อนจากคอเป็นสีน้ำตาล
+    return [(q, r, shine if q is cap else gloss if q is knot else dim.get(id(q), tone(q))) for q, r in out]
 
 
 def on_brow(x, z):
@@ -427,8 +494,8 @@ def face_hair():
     """คิ้วและขนตาเป็นเส้น (body.brows เป็นฐานสีใต้ขนคิ้ว)"""
     rnd, out = np.random.default_rng(3), []
     for s in (1, -1):
-        hairs = [(*k, 0.3) for k in lashes(rnd)] + [(*brow_hair(rnd), 1.0)]  # ขนตาดำกว่าขนคิ้ว (ความสว่างใช้เฉพาะหญิง)
-        out += [(e * np.array((s, 1, 1)), r) + B.mf((), (np.full(e.shape[:2], glow),)) for e, r, glow in hairs]
+        hairs = [(*k, 0.42) for k in lashes(rnd)] + [B.mf(lambda: (*brow_hair(rnd), 1.0), lambda: brow_f(rnd))()]  # ขนตาดำกว่าขนคิ้ว (ความสว่างใช้เฉพาะหญิง)
+        out += [(e * np.array((s, 1, 1)), r) + B.mf((), (np.broadcast_to(glow, e.shape[:2]),)) for e, r, glow in hairs]
     return out
 
 
@@ -465,14 +532,34 @@ def brow_hair(rnd):
     return q, B.mf(0.00015, 0.00008)
 
 
+def brow_f(rnd, n=460, m=14):
+    """ขนคิ้วหญิง: เส้นเรียวโค้งแยกกัน หัวคิ้วตั้งขึ้นแล้วลู่ไปหางคิ้ว เห็นผิวระหว่างเส้นที่หัวคิ้ว → (แนวเส้น, รัศมี, ความสว่าง)"""
+    pts, rad = B.S.curve(*B.brow_line())
+    pts, k = np.array(pts), np.linspace(0, 1, len(pts))
+    s = (0.93 * np.linspace(0, 1, n) ** 0.95 + rnd.normal(0, 0.003, n)).clip(0, 1)
+    v = (1.7 * (np.arange(n) * 0.618034 % 1) - 1.3) * smooth(-0.1, 0.15, s) - 0.95 * smooth(0.15, 0, s)  # โคนขน: หัวคิ้วขึ้นจากขอบล่าง ที่อื่นกระจายทั่ว
+    t = np.linspace(0, 1, m)[None]
+    go = 0.0105 * (1 - 0.35 * s) * rnd.uniform(0.75, 1.1, n)  # ความยาวตามแนวคิ้ว
+    span = np.linalg.norm(np.diff(pts, axis=0), axis=1).sum()
+    at = s[:, None] + (go * (0.45 + 0.55 * smooth(0, 0.25, s)) / span)[:, None] * t ** (1 + 0.9 * smooth(0.3, 0, s))[:, None]
+    top = (1.15 - 0.25 * rnd.random(n))[:, None]
+    up = v[:, None] + (top - v[:, None]) * (1 - (1 - t) ** 1.5) * (0.35 + 0.65 * smooth(0.45, 0.0, s) + 0.12 * rnd.normal(0, 1, n))[:, None].clip(0.1, 1)
+    x, z, r = (np.interp(at, k, c) for c in (pts[:, 0], pts[:, 2], rad))
+    dx, dz = (np.interp(at, k, np.gradient(c)) for c in (pts[:, 0], pts[:, 2]))
+    size = np.hypot(dx, dz)
+    q = on_brow(x - up * r * dz / size, z + up * r * dx / size)
+    q[..., 1] -= 0.0003 + 0.0006 * np.sin(np.pi * t)
+    return q, 0.00011, np.broadcast_to(rnd.uniform(0.8, 2.3, (n, 1)), (n, m))
+
+
 def lashes(rnd):
     n, m = B.mf(120, 460), 8
     c, sn, wide, *_, dx, dz = B.lid()
     out = []
-    for up, count, size in B.mf(((1, n, 0.0012),), ((1, 460, 0.0021), (1, 230, 0.0056), (-1, 44, 0.0026))):  # หญิงแนวโคนสั้นแน่น แซมเส้นยาวงอน
+    for up, count, size in B.mf(((1, n, 0.0012),), ((1, 460, 0.0019), (1, 190, 0.0046), (-1, 50, 0.0017))):  # หญิงแนวโคนสั้นแน่น แซมเส้นยาวงอน
         u = np.linspace(B.mf(-0.6, -0.86) if up > 0 else B.mf(-0.2, -0.05), B.mf(0.86, 1.1) if up > 0 else 0.9, count) + rnd.normal(0, B.mf(0.015, 0.015 if up > 0 else 0.03), count)
         top, low = B.lid_edge(u, np.clip(np.abs(u), 0, 1))
-        v = top if up > 0 else -low - B.mf(0, 0.0007)
+        v = top if up > 0 else -low - B.mf(0, 0.0003)
         a, w = u * wide, B.eye_at()[0]
         root = on_brow(w + dx + a * c - v * sn, dz + a * sn + v * c)
         t, lean = np.linspace(0, 1, m)[None], np.random.default_rng(count).normal(0, 0.13, count)
@@ -480,17 +567,23 @@ def lashes(rnd):
             size
             * B.mf(
                 0.6 + 0.4 * smooth(-0.6, 0.8, u),
-                smooth(-1.6, 0.1, u) * (1 - 0.25 * smooth(0.35, 0.9, u)) * (1 if size < 0.004 else smooth(-0.95, -0.5, u)) if up > 0 else 0.25 + 0.75 * smooth(-0.62, 0.8, u),
+                B.mf(1, smooth(-1.6, 0.1, u) ** (1 if size < 0.004 else 0.5)) * (1 - 0.25 * smooth(0.35, 0.9, u)) * (1 if size < 0.004 else 0.35 + 0.65 * smooth(-0.95, -0.5, u))
+                if up > 0
+                else 0.25 + 0.75 * smooth(-0.62, 0.8, u),
             )
-            * rnd.uniform(B.mf(0.85, 0.85 if up > 0 else 0.45), 1.1, count)
+            * rnd.uniform(B.mf(0.85, 0.6 if up > 0 else 0.45), 1.1, count)
         )[:, None]
-        q = root[:, None] + np.stack(
-            (
-                long * t * (0.1 + B.mf(0.75, 1.05) * np.clip(u, -0.4, 1) + B.mf(0, 1) * lean)[:, None],
-                -long * (t - 0.25 * t**2) * (0.85 if size < 0.004 else 1.55),
-                up * long * (0.05 * t + B.mf(0.4, 0.55) * t**2),
-            ),
-            -1,
+        q = (
+            root[:, None]
+            - np.array((0, 0 if up > 0 else B.mf(0, 0.0005), 0))
+            + np.stack(
+                (
+                    long * t * (0.1 + B.mf(0.75, 1.25) * np.clip(u, B.mf(-0.4, -0.3), 1) + B.mf(0, 1) * lean + B.mf(0, 0.25 if up > 0 else 0.5))[:, None],
+                    -long * (t - 0.25 * t**2) * (0.85 if size < 0.004 else 1.55),
+                    up * long * (0.05 * t + B.mf(0.4, 0.75 if 0.003 < size else 0.55) * t**2),
+                ),
+                -1,
+            )
         )
-        out.append((q, B.mf(0.00011, 0.00011 if up > 0 else 0.00007)))
+        out.append((q, B.mf(0.00011, 0.00013 if up > 0 else 0.00007)))
     return out
