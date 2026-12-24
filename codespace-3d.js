@@ -469,8 +469,34 @@ export function create() {
     }
     base.mind.forEach((g, i) => { g.visible = i < n; }); canvas.dataset.mind = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); carry(false);
+  function bars(n) { // ชุด Excel: กราฟแท่ง ด่านละหนึ่งแท่ง ครบ 12 = เส้นแนวโน้มติด
+    const H = [.5, .8, .65, 1.05, .9, 1.3, 1.05, 1.5, 1.25, 1.75, 1.55, 2.05];
+    if (!base.bars) {
+      const q = new T.Group(); q.position.set(.75, 0, 3.1); q.rotation.y = -.08; base.g.add(q); mesh(q, slab(4.05, .12, .7, .1, .03), M.navy, 1.8, 0, 0);
+      base.bars = H.map((h, i) => { const g = new T.Group(); q.add(g); mesh(g, slab(.24, h, .3, .06, .03), [mat(CYAN, { emissive: CYAN, emissiveIntensity: .35, roughness: .35 }), M.gold, M.white][i % 3], i * .327, .12, 0); return g; });
+      const l = base.trend = new T.Group(); q.add(l); H.forEach((h, i) => { const p = new T.Vector3(i * .327, .36 + h, 0); mesh(l, new T.SphereGeometry(.06, 16, 12), M.orange, p.x, p.y, 0); if (!i) return; const o = new T.Vector3((i - 1) * .327, .36 + H[i - 1], 0), d = p.clone().sub(o), m = mesh(l, new T.CylinderGeometry(.022, .022, d.length(), 8), M.orange, (p.x + o.x) / 2, (p.y + o.y) / 2, 0); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize()); });
+    }
+    base.bars.forEach((g, i) => { g.visible = i < n; }); base.bars[0].parent.visible = n > 0; base.trend.visible = n >= 12; canvas.dataset.bars = n;
+  }
+  function orbits(n) { // ชุดกราฟ: ดาวจำลองบนแท่น ด่านละหนึ่งดวง
+    const R = [.62, 1.08, 1.54];
+    if (!base.orbs) {
+      const q = new T.Group(), g = new T.Group(); q.position.set(2.5, 0, 2.7); base.g.add(q); mesh(q, new T.CylinderGeometry(.5, .62, .16, 32), M.navy, 0, .08, 0); mesh(q, new T.CylinderGeometry(.05, .05, 1, 12), M.navy, 0, .6, 0); g.position.y = 1.25; g.rotation.set(.32, 0, -.12); q.add(g);
+      mesh(g, new T.SphereGeometry(.3, 32, 24), M.gold); for (const r of R) mesh(g, new T.TorusGeometry(r, .014, 8, 72), M.white).rotation.x = HALF;
+      const C = [mat(CYAN, { emissive: CYAN, emissiveIntensity: .5, roughness: .35 }), M.orange, M.white]; base.orbs = Array.from({ length: 10 }, (_, i) => mesh(g, new T.SphereGeometry(.1 + (i % 4) * .025, 24, 18), C[(i + (i / 3 | 0)) % 3], R[i % 3] * Math.cos(i * 2.2), 0, R[i % 3] * Math.sin(i * 2.2))); base.orrery = q;
+    }
+    base.orbs.forEach((o, i) => { o.visible = i < n; }); base.orrery.visible = n > 0; canvas.dataset.orbits = n;
+  }
+  function jars(n) { // ชุดเทสต์: บั๊กในโหล ด่านละหนึ่งโหล
+    if (!base.jars) {
+      const q = base.shelf = new T.Group(), glass = flat(CYAN, { transparent: true, opacity: .22, depthWrite: false }), C = [mat(CYAN, { roughness: .35 }), M.orange, M.gold]; q.position.set(.8, 0, 2.95); q.rotation.y = -.08; base.g.add(q);
+      mesh(q, slab(4.2, .12, .62, .1, .03), M.navy, 1.8, 0, .3); mesh(q, slab(4.2, .62, .5, .1, .03), M.navy, 1.8, 0, -.3);
+      base.jars = Array.from({ length: 14 }, (_, i) => { const g = new T.Group(), up = i > 6; g.position.set((i % 7) * .6, up ? .62 : .12, up ? -.3 : .32); q.add(g); mesh(g, new T.SphereGeometry(.13, 20, 16), C[i % 3], 0, .15, 0).scale.set(1, .8, 1.1); mesh(g, new T.SphereGeometry(.075, 16, 12), M.navy, 0, .2, .13); mesh(g, new T.CylinderGeometry(.22, .22, .44, 24), glass, 0, .24, 0); mesh(g, new T.CylinderGeometry(.19, .19, .08, 24), M.white, 0, .5, 0); return g; });
+    }
+    base.jars.forEach((g, i) => { g.visible = i < n; }); base.shelf.visible = n > 0; canvas.dataset.jars = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16, up17, up18, up19) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); bars(up17 || 0); orbits(up18 || 0); jars(up19 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
