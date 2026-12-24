@@ -13,5 +13,8 @@
 { photo: "harbor", scene: "เรือผูกอยู่ข้างท่าเรือ", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
 { photo: "laboratory", scene: "ผู้หญิงส่องกล้องจุลทรรศน์ในห้องแล็บ", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
 { photo: "ladder", scene: "คนงานสองคนแบกบันได", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
-```
+{ photo: "library", scene: "ผู้ชายหยิบหนังสือในห้องสมุด", correct: "He's reaching for a book.", distractors: ["He's standing on a step stool.", "He's pushing a cart.", "He's opening a window."] },
+{ photo: "bus", scene: "ผู้โดยสารต่อแถวขึ้นรถเมล์", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
+{ photo: "warehouse", scene: "กล่องวางซ้อนบนชั้นในโกดัง", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
+{ photo: "kitchen", scene: "เชฟคนอาหารในหม้อ", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
 ```
