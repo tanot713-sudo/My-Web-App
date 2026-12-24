@@ -280,6 +280,13 @@ def stills(a, rig):
         bpy.ops.render.render(write_still=True)
 
 
+def with_quiver(names, wear):
+    """หญิง: กระบอกลูกธนูเป็นชุดแยก เลือกแบบแนบเสื้อหรือแบบทับเกราะตามชุดที่สวม"""
+    if "bow" not in names or "quiver_light" not in bpy.data.collections:
+        return names
+    return [*names, "quiver_over" if any(x.startswith(("body_", "royal")) for x in wear) else "quiver_light"]
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -306,7 +313,8 @@ def main():
     wear = a.wear.split(",")
     if any(x.startswith("helm_") for x in wear):  # สวมหมวก: เปลี่ยนเป็นผมใต้หมวก จุก/มวย/ผ้าคาดจึงไม่ทะลุ
         wear = ["hair_under" if x == "hair" else x for x in wear]
-    dress([x for x in wear if x], [x for x in a.layer.split(",") if x])
+    wear = [x for x in wear if x]
+    dress(with_quiver(wear, wear), with_quiver([x for x in a.layer.split(",") if x], wear))
     if a.stills:
         stills(a, rig)
         return

@@ -25,11 +25,31 @@ def bodice(P):
     return smin(B.torso(P), ell(P, (0, -0.036, 1.345), (0.114, 0.056, 0.075)), 0.055)
 
 
+def halter_top(P):
+    """ความสูงขอบบนของเสื้อ และช่องหยดน้ำใต้ปก"""
+    x, y, z = P
+    ax = np.abs(x)
+    top = np.interp(ax, (0.0, 0.047, 0.075, 0.105, 0.14, 0.2), (1.535, 1.527, 1.474, 1.43, 1.385, 1.35))
+    top = top + (1.295 - top) * smoothstep(-0.03, 0.045, y)  # หลังเปิดถึงใต้สะบัก
+    return top, np.maximum((ax - 0.0185 * np.clip((1.504 - z) / 0.05, 0, 2)) * 0.93, np.maximum(1.45 - z, y))
+
+
+def halter_hold(P):
+    """1 = ใต้เสื้อและริมเสื้อ ขยับตามลำตัว ไม่ตามแขน → 0 เมื่อพ้นขอบเสื้อ ผิวกับเสื้อจึงไม่แยกกันตอนยกแขน"""
+    top, _ = halter_top(P)
+    return smoothstep(0.038, 0.004, (P[2] - top) * 0.72) * smoothstep(0.03, 0.014, bodice(P))
+
+
+def under_halter(P):
+    """< 0 = ผิวตัวที่เสื้อคลุมมิด ซ่อนได้"""
+    top, slit = halter_top(P)
+    return np.maximum(np.maximum((P[2] - top) * 0.72, -slit) + 0.012, np.maximum(bodice(P) - 0.004, 1.0 - P[2]))
+
+
 def halter(P):
     x, y, z = P
     ax, th = np.abs(x), np.arctan2(x, -y)
-    top = np.interp(ax, (0.0, 0.047, 0.075, 0.105, 0.14, 0.2), (1.535, 1.527, 1.474, 1.43, 1.385, 1.35))
-    top = top + (1.295 - top) * smoothstep(-0.03, 0.045, y)  # หลังเปิดถึงใต้สะบัก
+    top, slit = halter_top(P)
     pleat = 0.0013 * np.sin(ax * 330 + 1.4 * np.sin(ax * 90 + 9 * z) + 0.6) * smoothstep(1.43, 1.51, z) * smoothstep(0.012, 0.022, ax) * (y < 0)  # จีบรูดใต้ปก
     crumple = 0.0042 * np.sin((z + 0.018 * np.sin(2 * th + 0.7) + 0.01 * np.sin(5 * th)) * 135) * smoothstep(1.25, 1.14, z)  # ผ้าย่นเหนือเอว
     hem = 0.0012 * smoothstep(0.0075, 0.0055, top - z)  # ขอบพับเย็บ
@@ -37,7 +57,6 @@ def halter(P):
         a, b = x * sx - x0, z - z0
         crumple = crumple + 0.0032 * np.exp(-(((b - tilt * a) / 0.008) ** 2) - ((a + 0.02) / 0.035) ** 2) * (y < 0.03)
     d = smax(shell(bodice(P), 0.0005, 0.0068 + pleat + crumple + hem), np.maximum((z - top) * 0.72, 1.07 - z), 0.0018)
-    slit = np.maximum((ax - 0.0185 * np.clip((1.504 - z) / 0.05, 0, 2)) * 0.93, np.maximum(1.45 - z, y))  # ช่องหยดน้ำใต้ปก
     return smax(d, -slit, 0.0016)
 
 
@@ -52,9 +71,9 @@ def collar(P):
 
 
 def halter_weights(P):
-    """ชายเสื้อใต้ขอบผ้านุ่งขยับตามสะโพกเหมือนผ้านุ่ง จึงไม่ทะลุตอนบิดเอว"""
+    """น้ำหนักเดียวกับผิวใต้เสื้อ · ชายเสื้อใต้ขอบผ้านุ่งขยับตามสะโพกเหมือนผ้านุ่ง"""
     k = smoothstep(1.17, 1.115, P[2])
-    out = {b: w * (1 - k) for b, w in S.near_bones(np.stack(P, axis=1), ["chest", "spine", "hips", "neck"], B.BONES).items()}
+    out = {b: w * (1 - k) for b, w in B.skin_weights(P).items()}
     out["hips"] = out["hips"] + k
     return out
 

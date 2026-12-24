@@ -10,6 +10,7 @@ import math
 
 import body as B
 import numpy as np
+import outfit_f
 import sculpt as S
 from sculpt import cap, ell, lathe, ogive, path, shell, smax, smin, smoothstep, torus, union
 
@@ -332,6 +333,19 @@ def quiver_strap(P):
     """สายสะพายพาดไหล่ขวาลงสะโพกซ้าย"""
     r = (-P[0] - 0.118) * 0.862 - (P[2] - 1.5) * 0.507
     return smax(shell(vest_base(P), 0.0125, 0.0275), np.maximum(np.abs(r) - 0.0145, np.maximum(1.085 - P[2], P[2] - 1.53)), 0.004)
+
+
+def light(f):
+    """กระบอกลูกธนูหญิงตอนไม่สวมเกราะ: เลื่อนเข้าแนบหลังและตามสายที่แนบเสื้อ"""
+    return lambda P: f((P[0] - 0.028, P[1] + 0.051, P[2]))
+
+
+def light_strap(P):
+    """สายสะพายแนบเสื้อและผิวไหล่ (หญิงไม่สวมเกราะ) ลงเหนือขอบผ้านุ่ง มีเส้นเย็บริมสาย"""
+    r = np.abs((-P[0] - 0.09) * 0.862 - (P[2] - 1.5) * 0.507)
+    d = smin(B.torso(P), smin(outfit_f.halter(P), outfit_f.bodice(P) - 0.004 * (P[2] < 1.3), 0.004), 0.008)
+    stitch = 0.0008 * smoothstep(0.0012, 0.0005, np.abs(r - 0.0112))
+    return smax(shell(d, 0.0002, 0.0066 - stitch), np.maximum(r - 0.0145, 1.116 - P[2]), 0.0025)
 
 
 # ---------- body_ar: เกราะแผ่นเหล็ก ----------
@@ -952,7 +966,7 @@ def tail_weights(P):
 # ---------- ส่วนที่มองไม่เห็นใต้ของสวม ----------
 # ชุด → {ชิ้นใน: (ฟังก์ชันระยะ, ระยะเผื่อจากขอบชุด)} · จุดที่ลึกกว่าระยะเผื่อเข้ากลุ่ม "under:<ชุด>" แล้ว render_sprites.py ซ่อนเมื่อสวมชุดนั้น
 UNDER = {
-    "cloth": {"leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
+    "cloth": {"skin": (lambda P: outfit_f.under_halter(P) if B.SEX == "f" else P[2] * 0 + 1, 0.0), "leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
     "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0)},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
     "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006)},
     "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0)},
@@ -1019,7 +1033,17 @@ def build(wear, add, f):
     fly = ((c.x - 0.2, c.y - 0.09, c.z - 0.46), (c.x + 0.57, c.y - 0.02, c.z + 0.2))
     for part, mat, vox in (("wood", "cord", 0.0016), ("head", "iron", 0.0012), ("vane", "fletch", 0.0011)):
         add("arrow_" + part, arrow(part), *fly, vox * f, mat, "arrow", smooth=1, ratio=0.6)
-        add("quiver_" + part, quiver_arrows(part), (-0.24, 0.14, 1.36), (0.0, 0.27, 1.65), vox * f, mat, "chest", smooth=1, ratio=0.6) if part != "head" else None
+    if B.SEX == "f":  # หญิง: ไม่สวมเกราะ = แนบเสื้อ · สวมเกราะ = ทับเกราะ render_sprites.py เลือกให้เอง
+        wear("quiver_light")
+        for part, mat, vox in (("wood", "cord", 0.0016), ("vane", "fletch", 0.0011)):
+            add("lquiver_" + part, light(quiver_arrows(part)), (-0.22, 0.08, 1.36), (0.04, 0.23, 1.65), vox * f, mat, "chest", smooth=1, ratio=0.6)
+        near = ((-0.17, 0.06, 1.06), (0.23, 0.23, 1.55))
+        add("lquiver", light(quiver), *near, 0.002 * f, "hide", chest[:1], mask=light(quiver_mask), ratio=0.5)
+        add("lquiver_brass", light(quiver_brass), *near, 0.0018 * f, "brass", chest[:1], ratio=0.5)
+        add("lquiver_strap", light_strap, (-0.2, -0.17, 1.1), (0.2, 0.17, 1.6), 0.0014 * f, "strap", outfit_f.halter_weights, smooth=1, ratio=0.6)
+        wear("quiver_over")
+    for part, mat, vox in (("wood", "cord", 0.0016), ("vane", "fletch", 0.0011)):
+        add("quiver_" + part, quiver_arrows(part), (-0.24, 0.14, 1.36), (0.0, 0.27, 1.65), vox * f, mat, "chest", smooth=1, ratio=0.6)
     back = ((-0.2, 0.12, 1.06), (0.2, 0.28, 1.55))
     add("quiver", quiver, *back, 0.002 * f, "hide", chest[:1], mask=quiver_mask, ratio=0.5)
     add("quiver_brass", quiver_brass, *back, 0.0018 * f, "brass", chest[:1], ratio=0.5)

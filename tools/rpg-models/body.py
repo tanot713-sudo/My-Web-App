@@ -175,6 +175,9 @@ def skin_weights(P):
     if SEX == "f":
         w = ARM.local(side_on)[2]
         k = smoothstep(-0.05, 0.035, torso(P) - arm(side_on)) * smoothstep(-0.075, 0.02, w)
+        import outfit_f  # วงในสุดเพราะ outfit_f อ้างโครงจากไฟล์นี้
+
+        k = k * (1 - outfit_f.halter_hold(P))
         out = {b: x * (1 - k) ** 2 for b, x in S.near_bones(v, ["chest", "spine", "hips", "neck"], BONES).items()}
         t1, e, t2 = smoothstep(0.02, 0.24, w), smoothstep(ELBOW_AT - 0.05, ELBOW_AT + 0.05, w), smoothstep(ELBOW_AT + 0.03, WRIST_AT - 0.02, w)
         up, joint, low = k * k * (1 - e) ** 2, k * k * 2 * e * (1 - e), k * k * e * e
@@ -428,7 +431,8 @@ def face(P):
 
 def face_weights(P):
     """คอส่วนล่างหมุนตามกระดูกคอ ไม่ใช่หัว ผิวจึงไม่เลื่อนผ่านปกเสื้อ"""
-    k = smoothstep(-0.13, -0.09, P[2] - HEAD.z)
+    chin = 0.9 * np.maximum(HEAD.y - 0.03 - P[1], 0)  # คางและใต้คางเป็นของหัวทั้งหมด ไม่ยุบตอนหันหน้า
+    k = smoothstep(-0.13, -0.09, P[2] - HEAD.z + chin)
     return {"head": k, "neck": 1 - k}
 
 
@@ -1198,6 +1202,8 @@ def bend_bow(po, p):
         @ Matrix.Rotation(math.radians(p["cant"][2] * (1 - p["hold"])), 3, "Z")
     )
     po.G["bow"] = tilt @ po.parent("bow")
+    if p.get("carry"):  # สายหันออกนอกตัว
+        po.G["bow"] = S.basis(p["carry"], (1, 0, 0)) @ S.basis(FWD, -ARM.w * math.cos(BOW_TURN) - ARM.u * math.sin(BOW_TURN)).transposed()
     po.move["bow"] = Vector()  # คีย์ทุกท่า ไม่งั้นค่าจากท่าอื่นค้าง
     if p["drop"]:
         flat = S.basis(DROP_ALONG, (0, 0, 1)) @ S.basis(FWD, side_axis).transposed()
@@ -1230,6 +1236,8 @@ def apply(po, p):
         if s == ".L":
             po.aim("forearm.L", lo, p["shield"], a, ARM.u)
             hold_bow(po, p)
+            if p.get("carry"):  # กำคันธนูเฉียงขึ้นหน้าข้างตัว
+                po.aim("hand.L", p["carry"], lo, FWD, a)
         else:
             blade_dir = Vector(p["blade"]).normalized()
             po.aim("forearm.R", lo, blade_dir, a, FWD)
@@ -1315,7 +1323,7 @@ def pose_walk(t):
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
     if SEX == "f":  # แขนชิดตัว ศอกชี้หลัง แกว่งสลับขา
-        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3))
+        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.1, -0.6, 0.78))
     return p
 
 
@@ -1362,7 +1370,7 @@ CALM = dict(CAST, off=(0.02, -0.12, -0.1), hr=(-0.18, -0.6, 1.3), blade=(0.0, -0
 
 
 def pose_atk_bow(t):
-    return keyed(t, [(0, GUARD), (1, NOCK), (3, DRAW), (4, HOLD), (5, LOOSE), (6, LOWER), (8, GUARD)])
+    return keyed(t, [(0, GUARD), (1, NOCK), (3, DRAW), (4, dict(HOLD, pull=0.598) if SEX == "f" else HOLD), (5, LOOSE), (6, LOWER), (8, GUARD)])
 
 
 def pose_atk_staff(t):
@@ -1376,9 +1384,10 @@ DOWN = dict(GUARD, off=(0.0, -0.1, -0.8), hips=(-82, 0, -6), spine=(-2, 0, 0), c
 
 
 def pose_die(t):
+    fall = dict(FALL, cant=(30, 60, 0), hl=(0.56, -0.1, 0.7)) if SEX == "f" else FALL  # หญิง: ธนูพ้นสะโพกตอนทรุด
     x = t * 7 / 6  # เฟรมสุดท้ายนอนนิ่งพอดี
     hurt = tweak(GUARD, chest=(-10, 0, -10), head=(-14, 0, 8), off=(0, 0.05, -0.03), hl=(0.08, 0.04, -0.05), hr=(-0.04, 0.05, -0.05))
-    for a, b, p, q in ((0, 0.17, GUARD, hurt), (0.17, 0.5, hurt, FALL), (0.5, 0.84, FALL, DOWN)):
+    for a, b, p, q in ((0, 0.17, GUARD, hurt), (0.17, 0.5, hurt, fall), (0.5, 0.84, fall, DOWN)):
         if x <= b:
             k = (x - a) / (b - a)
             k = k**1.35 if q is DOWN else k * k * (3 - 2 * k)
