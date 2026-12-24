@@ -329,11 +329,22 @@ def quiver_arrows(parts):
     return fn
 
 
+def strap_lane(P):
+    """ระยะจากแนวกลางสายกระบอกแบบหญิง: เอวแคบกว่า สายลาดน้อยลง อ้อมสีข้างไปหาก้นกระบอก บนบ่าเบี่ยงเข้าหาคอ พ้นแผ่นไหล่"""
+    low = 0.06 * smoothstep(-0.02, 0.1, P[1])
+    neck = 0.034 * smoothstep(1.41, 1.54, P[2]) + 0.05 * smoothstep(-0.02, 0.06, P[1]) * smoothstep(1.4, 1.47, P[2])
+    return (-P[0] - 0.1 + neck) * 0.789 - (P[2] - 1.5 + low) * 0.615
+
+
+def under_strap(P):
+    """เสื้อคลุมใต้สายกระบอก (หญิง)"""
+    return np.maximum(np.abs(strap_lane(P)) - B.mf(-9, 0.0125), np.maximum(1.16 - P[2], P[2] - 1.525))
+
+
 def quiver_strap(P):
     """สายสะพายพาดไหล่ขวาลงสะโพกซ้าย"""
-    if B.SEX == "f":  # เอวแคบกว่า: สายลาดน้อยลง อ้อมสีข้างไปหาก้นกระบอก และหนาขึ้นตรงบัวกลางอกให้พาดทับได้
-        low = 0.06 * smoothstep(-0.02, 0.1, P[1])
-        r = (-P[0] - 0.1) * 0.789 - (P[2] - 1.5 + low) * 0.615
+    if B.SEX == "f":  # หนาขึ้นตรงบัวกลางอกให้พาดทับได้
+        r = strap_lane(P)
         lotus = 0.012 * smoothstep(0.075, 0.045, S.length(P[0], P[2] - 1.325)) * (P[1] < 0)
         return smax(shell(vest_base(P), 0.0125, 0.0305 + lotus), np.maximum(np.abs(r) - 0.0145, np.maximum(1.148 - P[2], P[2] - 1.53)), 0.004)
     r = (-P[0] - 0.118) * 0.862 - (P[2] - 1.5) * 0.507
@@ -472,6 +483,13 @@ def shoulder_weights(P):
     """ขอบบนอยู่กับบ่า ที่เหลือไปกับต้นแขน แขนเสื้อจึงไม่กลืนแผ่นเหล็กตอนยกแขน"""
     k = smoothstep(-0.05, 0.05, B.ARM.local(P)[2])
     return {"pauldron.L": 1 - k, "upper_arm.L": k}
+
+
+def guard_weights(P):
+    """แผ่นหนังปิดบ่าหญิง: ขอบบนอยู่กับบ่า ที่เหลือใช้กระดูกเดียวกับผิวต้นแขน ผิวจึงไม่แทงแผ่น"""
+    w = B.ARM.local(P)[2]
+    k, t = smoothstep(-0.05, 0.05, w), smoothstep(0.02, 0.24, w)
+    return {"pauldron.L": 1 - k, "arm_b.L": k * (1 - t) ** 2, "arm_c.L": k * 2 * t * (1 - t), "upper_arm.L": k * t**2}
 
 
 def shoulder_mask(P):
@@ -990,16 +1008,45 @@ def under_royal(P):
     return np.minimum(padded_region(P) + 0.03, B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2])
 
 
+def under_panel(P):
+    """ผ้านุ่งใต้ผ้าหน้าของชุดทอง (หญิง)"""
+    x = np.abs(P[0])
+    t = np.clip((0.99 - P[2]) / 0.56, 0, 1)
+    return np.maximum(np.maximum(x - B.mf(-9, 0.05) - 0.04 * t, P[1]), np.maximum(0.456 + 0.6 * x - P[2], P[2] - 1.02))
+
+
+def under_cuff(P):
+    """ท่อนแขนใต้ปลอกแขนหนัง (หญิง)"""
+    return B.ELBOW_AT + B.mf(9, 0.13) - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2]
+
+
+def under_quiver(P):
+    """ผ้าคลุมใต้กระบอกลูกธนู"""
+    x, _, w = quiver_local(P)
+    return np.maximum(np.abs(x) - B.mf(-9, 0.042), np.maximum(-w, w - 0.4))
+
+
 BELT = {"plait_belt": (all_f, 0.0), "plait_buckle": (all_f, 0.0)}  # เข็มขัดถักของชุดผ้า ไม่ใส่ซ้อนใต้เกราะหรือเข็มขัดอื่น
 UNDER = {
     "cloth": {"skin": (lambda P: outfit_f.under_halter(P) if B.SEX == "f" else P[2] * 0 + 1, 0.0), "leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
     "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0), "collar": (all_f, 0.0), **BELT},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
-    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006), **BELT},
-    "body_ev": BELT,
+    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006), "skirt": (lambda P: B.mf(9, 1.035) - P[2], 0.0), **BELT},
+    "body_ev": BELT,  # หญิงเติมใน vanguard.build
     "belt_leather": BELT,
     "belt_chain": BELT,
-    "royal": {"skin": (under_royal, 0.0), "breast_cloth": (all_f, 0.0), "collar": (all_f, 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0), **BELT},
-    "gloves_ev": {"hand.L": (under_glove, 0.012), "hand.R": (under_glove, 0.012)},
+    "royal": {
+        "skirt": (under_panel, 0.0),
+        "skirt_trim": (under_panel, 0.0),
+        "skin": (under_royal, 0.0),
+        "breast_cloth": (all_f, 0.0),
+        "collar": (all_f, 0.0),
+        "hand.L": (all_f, 0.0),
+        "hand.R": (all_f, 0.0),
+        **BELT,
+    },
+    "boots_ev": {"leg.L": (all_f, 0.0), "leg.R": (all_f, 0.0)},
+    "quiver_over": {"cape": (under_quiver, 0.0), "robe_trim": (under_strap, 0.0), "robe_top": (under_strap, 0.0)},
+    "gloves_ev": {"skin": (under_cuff, 0.0), "hand.L": (under_glove, 0.012), "hand.R": (under_glove, 0.012)},
     "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0)},
 }
 

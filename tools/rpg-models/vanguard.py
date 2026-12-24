@@ -139,7 +139,7 @@ def gem_spots():
     """จุดกลางของฐานพลอยที่อกกับหัวเข็มขัด (หญิงวัดจากผิวเกราะ)"""
     if B.SEX == "m":
         return (0, -0.152, 1.418), (0, -0.15, 1.0)
-    return (0, front_at(lambda P: np.minimum(collar(P), breast(P)), 1.418) - 0.001, 1.418), (0, front_at(belt, 1.012) - 0.001, 1.012)
+    return (0, front_at(lambda P: np.minimum(collar(P), breast(P)), 1.452) - 0.001, 1.452), (0, front_at(belt, 1.012) - 0.001, 1.012)
 
 
 def gems(P):
@@ -351,7 +351,7 @@ def front_panel(P):
     t = np.clip((0.99 - z) / 0.56, 0, 1)
     if B.SEX == "f":  # ผ้าหน้าแนบผ้านุ่ง ขยับด้วยกัน
         d = smin(outfit_f.skirt_face(P), outfit_f.skirt_base(P) - 0.007, 0.006) - 0.002 * np.sin(x * 62 + 2 * t) * t
-        return smax(shell(d, 0.0025, 0.009), np.maximum(np.maximum(np.abs(x) - 0.062 - 0.04 * t, y), np.maximum(0.44 + 0.6 * np.abs(x) - z, z - 1.03)), 0.002)
+        return smax(shell(d, 0.004, 0.0125), np.maximum(np.maximum(np.abs(x) - 0.062 - 0.04 * t, y), np.maximum(0.44 + 0.6 * np.abs(x) - z, z - 1.03)), 0.002)
     y0 = -0.152 - 0.075 * np.sqrt(t) - 0.02 * t + 0.35 * x * x + 0.007 * np.sin(x * 62 + 2 * t) * (0.25 + t)
     w = 0.062 + 0.04 * t
     tip = 0.44 + 0.6 * np.abs(x)
@@ -529,7 +529,7 @@ SHIELD_C = (0.082, 0.0, B.ELBOW_AT + 0.15)
 
 def shield_at():
     """กลางโล่ในแกนแขน: หญิงเลื่อนไปทางข้อมือ ขอบบนไม่ชนต้นแขน"""
-    return B.mf(SHIELD_C, (0.09, 0.0, B.ELBOW_AT + 0.195))
+    return B.mf(SHIELD_C, (0.09, 0.0, B.ELBOW_AT + 0.21))
 
 
 def shield_polar(P):
@@ -702,6 +702,19 @@ def shoulder_guard(P, rim=False):
     return out
 
 
+def under_vest(P):
+    """ผิวและเสื้อผ้าใต้เสื้อหนังหญิง เว้นช่องร้อยเชือกกลางอก ไม่รวมแขน"""
+    return np.maximum(np.maximum(vest_region(P) + 0.026, np.abs(P[0]) - 0.145), np.where(P[1] < 0, 0.03 - np.abs(P[0]), -1.0))
+
+
+def trunk_weights(P):
+    """เสื้อหนังหญิง: ชายเสื้อขยับตามสะโพกเหมือนเข็มขัดและผ้านุ่ง"""
+    k = smoothstep(1.17, 1.09, P[2])
+    out = {b: w * (1 - k) for b, w in S.near_bones(np.stack(P, axis=1), ["chest", "spine", "hips"], B.BONES).items()}
+    out["hips"] = out["hips"] + k
+    return out
+
+
 def baldric(P):
     """สายหนังพาดเฉียงยึดแผ่นบ่า"""
     x, _, z = P
@@ -717,6 +730,16 @@ def studs(P):
     return np.maximum(S.length(r, t, vest_base(P) - 0.0205) - 0.0068, np.maximum(1.09 - z, z - 1.5))
 
 
+def tongue_lane(P):
+    """ปลายสายเข็มขัดหญิง: ระยะจากแนวกลางสาย"""
+    return np.abs(P[0] - np.interp(P[2], (0.9, 0.975, 1.01), (-0.068, -0.062, -0.03)))
+
+
+def under_tongue(P):
+    """กลีบหนังใต้เข็มขัดและปลายสาย (หญิง)"""
+    return np.minimum(np.maximum(np.maximum(tongue_lane(P) - 0.0145, P[1]), 0.9 - P[2]), 1.01 - P[2])
+
+
 def leather_belt(P):
     x, y, z = P
     th = np.arctan2(x, -y)
@@ -724,6 +747,11 @@ def leather_belt(P):
     d = vest_base(P)
     band = smax(shell(d, 0.014, 0.0235), np.abs(h) - 0.0205, 0.004)
     tongue = path(P, [(-0.03, -0.168, 1.01), (-0.062, -0.166, 0.975), (-0.068, -0.168, 0.9)], [0.0165, 0.0165, 0.014])
+    if B.SEX == "f":  # ปลายสายแนบกลีบหนัง ไม่จมตอนยกขา
+        k = smoothstep(0.985, 1.015, z)
+        base = (smin(hip_cone(P, -0.004), B.clothed(P), 0.03) - 0.0225) * (1 - k) + (d - 0.0145) * k
+        lane = tongue_lane(P)
+        return np.minimum(band, smax(shell(base, 0.0, 0.0068), np.maximum(np.maximum(lane * 0.85 - 0.0155, y), np.maximum(z - 1.02, 0.888 + 12 * lane**2 - z)), 0.003))
     return np.minimum(band, smax(tongue, np.abs(y + 0.168 - 0.12 * np.abs(x + 0.03)) - 0.0035, 0.003))
 
 
@@ -763,7 +791,7 @@ def shoe(P):
     """รองเท้าหนังหุ้มข้อ พื้นหนา"""
     s, foot = B.foot_shape(P)
     foot = smin(foot, cap(s, (-0.018, -0.142, 0.022), (0.022, -0.125, 0.02), 0.03, 0.025), 0.03)  # หัวรองเท้าคลุมนิ้วเท้า
-    up = smax(foot - 0.0075, np.maximum(s[2] - 0.15 - 0.12 * s[1], 0.006 - s[2]), 0.006)
+    up = smax(foot - 0.0075, np.maximum(s[2] - B.mf(0.15, 0.14) - 0.12 * s[1], 0.006 - s[2]), 0.006)
     up = up - 0.002 * np.sin(s[2] * 170 + s[1] * 40) * smoothstep(0.07, 0.1, s[2])
     sole = smax(union(0.05, cap(s, (0, 0.036, 0.02), (0, -0.04, 0.02), 0.043, 0.048), cap(s, (0, -0.04, 0.02), (0.002, -0.145, 0.02), 0.048, 0.042)), np.abs(P[2] - 0.0085) - 0.0085, 0.004)
     return np.minimum(up, sole)
@@ -777,13 +805,13 @@ def shin_wrap(P):
     d = smin(cap((u, v, w), (0, 0, 0), (0, 0, B.SHIN_LEN), 0.052, 0.037), ell((u, v, w), (0, -0.026, 0.12), (0.05, 0.048, 0.12)), 0.04) * s
     t = w * 21 + 0.5 * np.arctan2(v, u) / math.pi + 0.3 * np.sin(np.arctan2(v, u) * 2)
     lap = 0.0065 * (t - np.floor(t))
-    return smax(shell(d, 0.0, 0.004 + lap), np.maximum(0.045 - w, w - B.SHIN_LEN + 0.04), 0.004)
+    return smax(shell(d, 0.0, 0.004 + lap), np.maximum(0.045 - w, w - B.SHIN_LEN + B.mf(0.04, 0.02)), 0.004)
 
 
 def shoe_strap(P):
     s, foot = B.foot_shape(P)
     bands = np.minimum(np.abs(s[2] - 0.108 - 0.12 * s[1]), np.abs(s[1] + 0.052 - 0.35 * (s[2] - 0.05)) + 0.05 * (s[2] < 0.03))
-    return smax(shell(foot, 0.005, 0.0135), np.maximum(bands - 0.0085, 0.02 - s[2]), 0.004)
+    return smax(shell(foot, 0.005, 0.0135), np.maximum(np.maximum(bands - 0.0085, s[2] - B.mf(9, 0.122) - 0.12 * s[1]), 0.02 - s[2]), 0.004)
 
 
 # ---------- ประกอบ ----------
@@ -953,21 +981,36 @@ def build(coarse, only):
 
     # ---------- ของสวม: ชื่อชุด = รหัสไอเทมใน rpg-core.js ----------
     wear("body_ev")
+    trunk, hip_w, shoulder_w = ["chest", "spine", "hips"], tasset_weights, "pauldron.L"
+    if B.SEX == "f":
+        trunk, hip_w, shoulder_w = trunk_weights, items.hip_weights, items.guard_weights
+        items.UNDER["belt_leather"] = {**items.BELT, "flaps.R": (under_tongue, 0.0), "flaps_trim.R": (under_tongue, 0.0)}
+        items.UNDER["body_ev"] = {**items.BELT, "breast_cloth": (under_vest, 0.0), "skin": (under_vest, 0.0)}
     vest_box = ((-0.26, -0.2, 1.02), (0.26, 0.2, 1.56))
-    add("vest", vest, *vest_box, 0.0021 * f, "hide", ["chest", "spine", "hips"], mask=vest_mask, ratio=0.5)
-    add("vest_trim", vest_trim, *vest_box, 0.0024 * f, "indigo", ["chest", "spine", "hips"], ratio=0.4)
-    add("vest_lace", vest_lace, (-0.04, -0.2, 1.05), (0.04, -0.06, 1.44), 0.0014 * f, "cord", ["chest", "spine", "hips"], smooth=1, ratio=0.5)
-    add("baldric", baldric, *vest_box, 0.0024 * f, "strap", ["chest", "spine", "hips"], ratio=0.4)
-    add("studs", studs, *vest_box, 0.0018 * f, "iron", ["chest", "spine", "hips"], smooth=1)
+    add("vest", vest, *vest_box, 0.0021 * f, "hide", trunk, mask=vest_mask, ratio=0.5)
+    add("vest_trim", vest_trim, *vest_box, 0.0024 * f, "indigo", trunk, ratio=0.4)
+    add("vest_lace", vest_lace, (-0.04, -0.2, 1.05), (0.04, -0.06, 1.44), 0.0014 * f, "cord", trunk, smooth=1, ratio=0.5)
+    add("baldric", baldric, *vest_box, 0.0024 * f, "strap", trunk, ratio=0.4)
+    add("studs", studs, *vest_box, 0.0018 * f, "iron", trunk, smooth=1)
     flap_box = ((0.0, -0.26, 0.76), (0.3, 0.27, 1.07))
-    add("flaps", flaps, *flap_box, 0.0024 * f, "hide", tasset_weights, mask=flaps_mask, mirror=True, ratio=0.5)
-    add("flaps_trim", lambda P: flaps(P, True), *flap_box, 0.0026 * f, "strap", tasset_weights, mirror=True, ratio=0.4)
+    add("flaps", flaps, *flap_box, 0.0024 * f, "hide", hip_w, mask=flaps_mask, mirror=True, ratio=0.5)
+    add("flaps_trim", lambda P: flaps(P, True), *flap_box, 0.0026 * f, "strap", hip_w, mirror=True, ratio=0.4)
     guard_box = ((0.08, -0.13, 1.27), (0.38, 0.15, 1.6))
-    add("shoulder_guard", shoulder_guard, *guard_box, 0.0022 * f, "hide", "pauldron.L", mirror=True, ratio=0.45)
-    add("shoulder_guard_trim", lambda P: shoulder_guard(P, True), *guard_box, 0.0024 * f, "strap", "pauldron.L", mirror=True, ratio=0.4)
+    add("shoulder_guard", shoulder_guard, *guard_box, 0.0022 * f, "hide", shoulder_w, mirror=True, ratio=0.45)
+    add("shoulder_guard_trim", lambda P: shoulder_guard(P, True), *guard_box, 0.0024 * f, "strap", shoulder_w, mirror=True, ratio=0.4)
 
     wear("belt_leather")
-    add("leather_belt", leather_belt, (-0.24, -0.2, 0.88), (0.24, 0.2, 1.09), 0.0021 * f, "strap", "hips", mask=belt_mask, ratio=0.5)
+    add(
+        "leather_belt",
+        leather_belt,
+        (-0.24, -0.2, 0.88),
+        (0.24, 0.2, 1.09),
+        0.0021 * f,
+        "strap",
+        B.mf("hips", lambda P: {b.replace(".L", ".R"): w for b, w in items.hip_weights(P).items()}),
+        mask=belt_mask,
+        ratio=0.5,
+    )
     add("buckle", buckle, (-0.05, -0.2, 0.96), (0.05, -0.1, 1.07), 0.0015 * f, "iron", "hips", smooth=1)
 
     wear("gloves_ev")
@@ -990,7 +1033,6 @@ def build(coarse, only):
 
     wear("royal")
     man = B.SEX == "m"  # หญิงสวมทับผ้านุ่ง: ไม่มีกางเกงและสนับเข่า แผ่นสะโพกกับผ้าหน้าขยับตามผ้านุ่ง
-    hip_w, shoulder_w = B.mf(tasset_weights, items.hip_weights), B.mf("pauldron.L", items.shoulder_weights)
     if man:
         add("under", under, (-0.27, -0.17, 0.86), (0.27, 0.18, 1.62), 0.005 * f, "under", upper, ratio=0.28)
     else:

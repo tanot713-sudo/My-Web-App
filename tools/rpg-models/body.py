@@ -1350,7 +1350,14 @@ def pose_walk(t):
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
     if SEX == "f":  # แขนชิดตัว ศอกชี้หลัง แกว่งสลับขา
-        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.36, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.12, -0.86, 0.46))
+        p.update(
+            hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2),
+            er=(-0.4, 0.9, -0.3),
+            hl=(0.36, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2),
+            el=(0.4, 0.9, -0.3),
+            carry=(0.12, -0.86, 0.46),
+            shield=(0.95, -0.35, 0.05),
+        )
     return p
 
 
@@ -1377,6 +1384,7 @@ def pose_atk(t):
     keys = [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)]
     if SEX == "f":  # ชักมือกลับหน้าตัว ด้ามกริชไม่กวาดผ่านชายเสื้อคลุม
         keys[4] = (6, tweak(FOLLOW, hr=(0, -0.02, 0), blade=(0, 0.24, 0)))  # ปลายด้ามดาบใหญ่พ้นเกราะอก
+        keys[3] = (5, tweak(STRIKE, blade=(0, 0, 0.03)))  # ปลายด้ามพ้นแผ่นไหล่
         back = mix(FOLLOW, GUARD, 0.5)
         keys.insert(5, (7, tweak(back, hr=(0, -0.09, 0.05))))
     return keyed(t, keys)
