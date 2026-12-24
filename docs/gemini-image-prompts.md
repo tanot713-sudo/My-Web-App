@@ -64,17 +64,152 @@ Style for every image: realistic documentary-style photo, natural light, eye lev
 3. A wooden footbridge crosses a narrow stream in a park. No people at all. Lampposts line the path, and trees are reflected in the water.
 ```
 
-## ภาพอ้างอิงตัวละคร
+## คำศัพท์ — ใช้ได้ครบ 3 ภาษา
 
 ### ชุด 1
 
-ไฟล์: `comic/ref-student`, `comic/ref-office-worker`, `comic/ref-grandma`, `comic/ref-chef`, `comic/ref-doctor`, `comic/ref-child`
+ไฟล์: `vocab/egg`, `vocab/cheese`, `vocab/cake`, `vocab/chocolate`, `vocab/candy`, `vocab/sugar`, `vocab/coffee`, `vocab/tea`, `vocab/water`, `vocab/beer`, `vocab/wine`, `vocab/honey`
 
 ```text
-Create 6 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: original cartoon characters in a clean black and white line drawing, bold even outlines, flat light grey shading only, no color, simple friendly faces, pure white background (#FFFFFF). Do not copy any existing character, artist or studio style. No text, no letters. Every image is a character reference sheet for ONE character, landscape 3:2: on the left the full body from the front, on the right four heads of the same character in a 2 by 2 layout showing neutral, happy, surprised and worried. Same height scale and same line style in all sheets.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. egg: one whole egg next to one cracked egg showing the yolk
+2. cheese: one yellow wedge of cheese with holes
+3. cake: a round cake with one slice cut out
+4. chocolate: one chocolate bar, partly unwrapped, plain foil
+Row 2:
+5. candy: two wrapped candies with twisted ends
+6. sugar: a small bowl full of white sugar cubes
+7. coffee: a cup of black coffee with steam and three coffee beans beside it
+8. tea: a teapot next to a small cup of light brown tea with a tea bag string
+Row 3:
+9. water: a clear glass of water, light blue
+10. beer: a glass mug of golden beer with white foam
+11. wine: a stemmed wine glass of red wine
+12. honey: an open jar of honey with a wooden honey dipper
+```
+
+### ชุด 2
+
+ไฟล์: `vocab/dog`, `vocab/bear`, `vocab/monkey`, `vocab/wolf`, `vocab/eye`, `vocab/ear`, `vocab/nose`, `vocab/mouth`, `vocab/tooth`, `vocab/hand`, `vocab/arm`, `vocab/foot`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. dog: one brown dog sitting
+2. bear: one brown bear standing on four legs
+3. monkey: one monkey sitting with a long tail
+4. wolf: one grey wolf standing, bushy tail, serious look
+Row 2:
+5. eye: one open human eye with eyebrow and lashes, close-up
+6. ear: one human ear, close-up
+7. nose: one human nose, close-up, side view
+8. mouth: one closed smiling human mouth with lips, close-up
+Row 3:
+9. tooth: one single white tooth with roots
+10. hand: one open human hand, palm forward, exactly five fingers
+11. arm: one bent human arm from shoulder to hand
+12. foot: one bare human foot, side view, five toes
+```
+
+### ชุด 3
+
+ไฟล์: `vocab/heart`, `vocab/hair`, `vocab/baby`, `vocab/boy`, `vocab/girl`, `vocab/house`, `vocab/window`, `vocab/table`, `vocab/bed`, `vocab/bottle`, `vocab/bag`, `vocab/pen`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. heart: a simple red heart shape
+2. hair: the back of a head with long shiny brown hair, hair colored and the rest light grey
+3. baby: one happy baby in a diaper, sitting
+4. boy: one boy about eight years old, standing, t-shirt and shorts
+Row 2:
+5. girl: one girl about eight years old, standing, two braids and a dress
+6. house: one small house with a red roof, a door and two windows
+7. window: one window with a wooden frame, open curtains and blue sky outside
+8. table: one empty wooden table with four legs
+Row 3:
+9. bed: one bed with a pillow and a blanket
+10. bottle: one tall green glass bottle
+11. bag: one brown shoulder bag
+12. pen: one blue ink pen with a clip and a metal tip
+```
+
+### ชุด 4
+
+ไฟล์: `vocab/box`, `vocab/rope`, `vocab/hat`, `vocab/bus`, `vocab/sun`, `vocab/moon`, `vocab/star`, `vocab/rain`, `vocab/snow`, `vocab/mountain`, `vocab/river`, `vocab/sea`
+
+```text
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. box: one closed cardboard box
+2. rope: one coil of thick rope
+3. hat: one brimmed hat with a ribbon
+4. bus: one yellow city bus, side view, blank sign
+Row 2:
+5. sun: one bright yellow sun with rays
+6. moon: one yellow crescent moon on a dark blue circle
+7. star: one yellow five-pointed star
+8. rain: one grey cloud with rain drops falling
+Row 3:
+9. snow: one large blue snowflake with a small pile of white snow under it
+10. mountain: one tall mountain with a snowy top
+11. river: a blue river winding through green land toward the viewer
+12. sea: open sea with waves to the horizon, no land
+```
+
+### ชุด 5
+
+ไฟล์: `vocab/lake`, `vocab/flower`, `vocab/forest`, `vocab/fire`, `vocab/rock`, `vocab/desert`, `vocab/hotel`, `vocab/castle`, `vocab/tower`
+
+```text
+Create ONE single image, square 1:1: a sheet of 9 separate drawings in a grid of 3 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. lake: a calm round lake surrounded by trees, seen from above at an angle
+2. flower: one pink flower with a stem and two leaves
+3. forest: a dense group of many tall trees
+Row 2:
+4. fire: one orange campfire flame on logs
+5. rock: one large grey rock
+6. desert: sand dunes with one cactus and a hot sun
+Row 3:
+7. hotel: one tall hotel building with many windows, a revolving door and a luggage cart in front
+8. castle: one stone castle with towers and flags
+9. tower: one tall single stone tower
+```
+
+## ตัวละคร
+
+### ชุด 1
+
+ไฟล์: `comic/cast`
+
+```text
+Create ONE single image, landscape 16:9: a character sheet with six characters side by side in six equal columns. In each column: the full body from the front on top, and below it one larger front view of the same face. Wide empty white space between columns; nothing overlaps.
+
+Style: original cartoon characters in a clean black and white line drawing, bold even outlines, flat light grey shading only, no color, simple friendly faces, pure white background (#FFFFFF). Do not copy any existing character, artist or studio style. No text, no letters.
+
+Columns from left to right:
 1. THE STUDENT: a woman about 20, chin-length bob with straight bangs, round glasses, striped sweater, jeans, small backpack.
 2. THE OFFICE WORKER: a man about 30, short side-parted hair, no glasses, plain shirt with rolled-up sleeves, dark tie, lanyard with a blank card.
 3. THE GRANDMOTHER: a short woman about 70, hair in a round bun, small oval glasses, cardigan over a flower-pattern dress, apron with two pockets.
@@ -83,972 +218,596 @@ Style for every image: original cartoon characters in a clean black and white li
 6. THE CHILD: a boy about 7, spiky messy hair, one missing front tooth, hooded jacket with a big star on the front, shorts, sneakers.
 ```
 
-## ช่องการ์ตูนบทสนทนา
+## การ์ตูนบทสนทนา
 
-### ชุด 1 · โทรศัพท์ · แนบ ref-office-worker + ref-student
+### ชุด 1 · โทรศัพท์ · แนบรูปตัวละคร
 
 ไฟล์: `comic/phone-1`, `comic/phone-2`, `comic/phone-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the office worker and the student exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the office worker and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The office worker stands on a street and says hello into a mobile phone at his ear. A tree and a street lamp behind him.
 2. The student sits on a sofa at home and answers her mobile phone with a friendly smile. A cushion and a floor lamp beside her.
 3. The student, still on the phone on the sofa, points down at the floor with her free hand to show "I am here at home". A window with curtains behind her.
 ```
 
-### ชุด 2 · ซื้อของ · แนบ ref-chef + ref-grandma
+### ชุด 2 · ซื้อของ · แนบรูปตัวละคร
 
 ไฟล์: `comic/shop-1`, `comic/shop-2`, `comic/shop-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the grandmother exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The chef holds up one apple at a fruit stall and asks a question. The grandmother stands behind the stall as the seller. Crates of apples, no price signs.
 2. The chef looks surprised and holds one open hand toward the grandmother, asking for a lower price. She listens with her hand on her chin, behind the stall.
 3. The grandmother smiles and hands a paper bag of apples to the happy chef across the stall.
 ```
 
-### ชุด 3 · นัดเพื่อน · แนบ ref-chef + ref-doctor
+### ชุด 3 · นัดเพื่อน · แนบรูปตัวละคร
 
 ไฟล์: `comic/plans-1`, `comic/plans-2`, `comic/plans-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the doctor exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the chef and the doctor exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The chef talks on a mobile phone in his restaurant kitchen, looking hopeful. Pans hang on the wall. A dark evening window behind him.
 2. The doctor talks on a mobile phone in her clinic room, happy and interested. An examination bed behind her.
 3. The chef and the doctor meet and wave to each other in front of a cinema entrance at night. The sign above the door is blank. A poster frame is empty.
 ```
 
-### ชุด 4 · อากาศวันนี้ · แนบ ref-child + ref-grandma
+### ชุด 4 · อากาศวันนี้ · แนบรูปตัวละคร
 
 ไฟล์: `comic/weather-1`, `comic/weather-2`, `comic/weather-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the child and the grandmother exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the child and the grandmother exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The child stands indoors by a door with a ball under one arm, looking up and asking the grandmother a question. She stands beside him.
 2. The grandmother hugs her own arms because it is cold, next to a window with heavy rain outside. The child looks at the rain, disappointed.
 3. The child and the grandmother sit close together on a sofa under one blanket, happily watching a television seen from the side.
 ```
 
-### ชุด 5 · หางาน · แนบ ref-doctor + ref-office-worker
+### ชุด 5 · หางาน · แนบรูปตัวละคร
 
 ไฟล์: `comic/job-1`, `comic/job-2`, `comic/job-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the doctor and the office worker exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the doctor and the office worker exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The doctor and the office worker sit at a small cafe table with two cups. The doctor asks a question with an open, friendly face.
 2. The office worker looks a little tired and holds a folder of papers to his chest as he explains. The doctor listens across the cafe table.
 3. The office worker smiles with hope and makes a small fist of encouragement. The doctor claps for him across the cafe table.
 ```
 
-### ชุด 6 · แผนเที่ยว · แนบ ref-grandma + ref-student
+### ชุด 6 · แผนเที่ยว · แนบรูปตัวละคร
 
 ไฟล์: `comic/travel-1`, `comic/travel-2`, `comic/travel-3`
 
 ```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, very wide 21:9, with three equal comic panels side by side in one row. Leave a wide plain white gap between panels, no border lines. Nothing crosses from one panel into another.
 
-Style for every image: black and white line drawing, bold even outlines, flat light grey shading only, no color, square 1:1, pure white background (#FFFFFF) with only a few simple background objects. Keep the grandmother and the student exactly the same as in the attached reference pictures: same hair, clothes and proportions. Keep the top third of every image completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
+Style: black and white line drawing, bold even outlines, flat light grey shading only, no color, pure white background (#FFFFFF) with only a few simple background objects. Keep the grandmother and the student exactly the same as in the attached character sheet: same hair, clothes and proportions. Keep the top third of every panel completely empty and white, for speech bubbles that I will add later. Do not draw speech bubbles. Mouths and hands must be clear, five fingers on each hand. No text, no letters, no numbers, no clocks.
 
+Panels from left to right:
 1. The grandmother and the student sit at a home table with an unfolded map without words. The grandmother asks a question.
 2. The student looks excited, holds a blank travel booklet and points at a framed picture of trees and hills on the wall. The grandmother looks at the picture.
 3. The student and a young man with short wavy hair sit side by side in a train and look out of the window at trees and hills, both smiling, faces visible from the side.
-```
-
-## คำศัพท์ — ใช้ได้ครบ 3 ภาษา
-
-### ชุด 1
-
-ไฟล์: `vocab/egg`, `vocab/cheese`, `vocab/cake`, `vocab/chocolate`, `vocab/candy`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. EGG: one whole egg next to one cracked egg showing the yolk.
-2. CHEESE: one yellow wedge of cheese with holes.
-3. CAKE: a round cake with one slice cut out.
-4. CHOCOLATE: one chocolate bar, partly unwrapped, plain foil.
-5. CANDY: two wrapped candies with twisted ends.
-```
-
-### ชุด 2
-
-ไฟล์: `vocab/sugar`, `vocab/coffee`, `vocab/tea`, `vocab/water`, `vocab/beer`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SUGAR: a small bowl full of white sugar cubes.
-2. COFFEE: a cup of black coffee with steam and three coffee beans beside it.
-3. TEA: a teapot next to a small cup of light brown tea with a tea bag string.
-4. WATER: a clear glass of water, light blue.
-5. BEER: a glass mug of golden beer with white foam.
-```
-
-### ชุด 3
-
-ไฟล์: `vocab/wine`, `vocab/honey`, `vocab/dog`, `vocab/bear`, `vocab/monkey`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. WINE: a stemmed wine glass of red wine.
-2. HONEY: an open jar of honey with a wooden honey dipper.
-3. DOG: one brown dog sitting.
-4. BEAR: one brown bear standing on four legs.
-5. MONKEY: one monkey sitting with a long tail.
-```
-
-### ชุด 4
-
-ไฟล์: `vocab/wolf`, `vocab/eye`, `vocab/ear`, `vocab/nose`, `vocab/mouth`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. WOLF: one grey wolf standing, bushy tail, serious look.
-2. EYE: one open human eye with eyebrow and lashes, close-up.
-3. EAR: one human ear, close-up.
-4. NOSE: one human nose, close-up, side view.
-5. MOUTH: one closed smiling human mouth with lips, close-up.
-```
-
-### ชุด 5
-
-ไฟล์: `vocab/tooth`, `vocab/hand`, `vocab/arm`, `vocab/foot`, `vocab/heart`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. TOOTH: one single white tooth with roots.
-2. HAND: one open human hand, palm forward, exactly five fingers.
-3. ARM: one bent human arm from shoulder to hand.
-4. FOOT: one bare human foot, side view, five toes.
-5. HEART: a simple red heart shape.
-```
-
-### ชุด 6
-
-ไฟล์: `vocab/hair`, `vocab/baby`, `vocab/boy`, `vocab/girl`, `vocab/house`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. HAIR: the back of a head with long shiny brown hair, hair colored and the rest light grey.
-2. BABY: one happy baby in a diaper, sitting.
-3. BOY: one boy about eight years old, standing, t-shirt and shorts.
-4. GIRL: one girl about eight years old, standing, two braids and a dress.
-5. HOUSE: one small house with a red roof, a door and two windows.
-```
-
-### ชุด 7
-
-ไฟล์: `vocab/window`, `vocab/table`, `vocab/bed`, `vocab/bottle`, `vocab/bag`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. WINDOW: one window with a wooden frame, open curtains and blue sky outside.
-2. TABLE: one empty wooden table with four legs.
-3. BED: one bed with a pillow and a blanket.
-4. BOTTLE: one tall green glass bottle.
-5. BAG: one brown shoulder bag.
-```
-
-### ชุด 8
-
-ไฟล์: `vocab/pen`, `vocab/box`, `vocab/rope`, `vocab/hat`, `vocab/bus`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. PEN: one blue ink pen with a clip and a metal tip.
-2. BOX: one closed cardboard box.
-3. ROPE: one coil of thick rope.
-4. HAT: one brimmed hat with a ribbon.
-5. BUS: one yellow city bus, side view, blank sign.
-```
-
-### ชุด 9
-
-ไฟล์: `vocab/sun`, `vocab/moon`, `vocab/star`, `vocab/rain`, `vocab/snow`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SUN: one bright yellow sun with rays.
-2. MOON: one yellow crescent moon on a dark blue circle.
-3. STAR: one yellow five-pointed star.
-4. RAIN: one grey cloud with rain drops falling.
-5. SNOW: one large blue snowflake with a small pile of white snow under it.
-```
-
-### ชุด 10
-
-ไฟล์: `vocab/mountain`, `vocab/river`, `vocab/sea`, `vocab/lake`, `vocab/flower`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. MOUNTAIN: one tall mountain with a snowy top.
-2. RIVER: a blue river winding through green land toward the viewer.
-3. SEA: open sea with waves to the horizon, no land.
-4. LAKE: a calm round lake surrounded by trees, seen from above at an angle.
-5. FLOWER: one pink flower with a stem and two leaves.
-```
-
-### ชุด 11
-
-ไฟล์: `vocab/forest`, `vocab/fire`, `vocab/rock`, `vocab/desert`, `vocab/hotel`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. FOREST: a dense group of many tall trees.
-2. FIRE: one orange campfire flame on logs.
-3. ROCK: one large grey rock.
-4. DESERT: sand dunes with one cactus and a hot sun.
-5. HOTEL: one tall hotel building with many windows, a revolving door and a luggage cart in front.
-```
-
-### ชุด 12
-
-ไฟล์: `vocab/castle`, `vocab/tower`
-
-```text
-Create 2 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. CASTLE: one stone castle with towers and flags.
-2. TOWER: one tall single stone tower.
 ```
 
 ## คำศัพท์ — ใช้ได้ 1–2 ภาษา
 
 ### ชุด 1
 
-ไฟล์: `vocab/apple`, `vocab/banana`, `vocab/orange`, `vocab/grape`, `vocab/strawberry`
+ไฟล์: `vocab/apple`, `vocab/banana`, `vocab/orange`, `vocab/grape`, `vocab/strawberry`, `vocab/potato`, `vocab/corn`, `vocab/mushroom`, `vocab/rice`, `vocab/bread`, `vocab/milk`, `vocab/butter`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. APPLE: one red apple with a small leaf.
-2. BANANA: a small bunch of three yellow bananas.
-3. ORANGE: the fruit, one whole orange next to one cut half.
-4. GRAPE: a bunch of purple grapes.
-5. STRAWBERRY: one red strawberry with green leaves on top.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. apple: one red apple with a small leaf
+2. banana: a small bunch of three yellow bananas
+3. orange: the fruit, one whole orange next to one cut half
+4. grape: a bunch of purple grapes
+Row 2:
+5. strawberry: one red strawberry with green leaves on top
+6. potato: two brown potatoes
+7. corn: one yellow corn cob with green husk peeled back
+8. mushroom: one brown mushroom with a thick stem
+Row 3:
+9. rice: a bowl of cooked white rice, dark blue bowl
+10. bread: one loaf of bread with one slice cut off
+11. milk: a clear glass of white milk
+12. butter: a rectangular stick of butter on a small dish with one piece sliced off
 ```
 
 ### ชุด 2
 
-ไฟล์: `vocab/potato`, `vocab/corn`, `vocab/mushroom`, `vocab/rice`, `vocab/bread`
+ไฟล์: `vocab/fish`, `vocab/chicken`, `vocab/beef`, `vocab/soup`, `vocab/salad`, `vocab/cookie`, `vocab/ice-cream`, `vocab/salt`, `vocab/juice`, `vocab/pizza`, `vocab/sandwich`, `vocab/cat`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. POTATO: two brown potatoes.
-2. CORN: one yellow corn cob with green husk peeled back.
-3. MUSHROOM: one brown mushroom with a thick stem.
-4. RICE: a bowl of cooked white rice, dark blue bowl.
-5. BREAD: one loaf of bread with one slice cut off.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. fish: one whole live fish, side view
+2. chicken: one live hen, side view
+3. beef: one thick raw red beef steak with white marbling
+4. soup: a bowl of hot vegetable soup with steam
+Row 2:
+5. salad: a bowl of green salad with tomato and cucumber
+6. cookie: one round chocolate chip cookie
+7. ice cream: one ice cream cone with a pink scoop
+8. salt: a glass salt shaker with a few white grains spilled beside it
+Row 3:
+9. juice: a glass of orange juice with a straw and an orange slice on the rim
+10. pizza: a round pizza with one slice pulled out
+11. sandwich: one triangle-cut sandwich with visible filling
+12. cat: one grey striped cat sitting
 ```
 
 ### ชุด 3
 
-ไฟล์: `vocab/milk`, `vocab/butter`, `vocab/fish`, `vocab/chicken`, `vocab/beef`
+ไฟล์: `vocab/bird`, `vocab/horse`, `vocab/cow`, `vocab/pig`, `vocab/sheep`, `vocab/duck`, `vocab/rabbit`, `vocab/mouse`, `vocab/elephant`, `vocab/tiger`, `vocab/lion`, `vocab/snake`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. MILK: a clear glass of white milk.
-2. BUTTER: a rectangular stick of butter on a small dish with one piece sliced off.
-3. FISH: one whole live fish, side view.
-4. CHICKEN: one live hen, side view.
-5. BEEF: one thick raw red beef steak with white marbling.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. bird: one small blue bird standing
+2. horse: one brown horse standing, side view
+3. cow: one black and white cow standing, side view
+4. pig: one pink pig standing, side view
+Row 2:
+5. sheep: one woolly white sheep standing, side view
+6. duck: one white duck with an orange beak
+7. rabbit: one rabbit with long ears
+8. mouse: the animal, one small grey mouse with a long tail
+Row 3:
+9. elephant: one elephant, side view
+10. tiger: one tiger standing, stripes clear
+11. lion: one male lion with a full mane
+12. snake: one green snake, coiled
 ```
 
 ### ชุด 4
 
-ไฟล์: `vocab/soup`, `vocab/salad`, `vocab/cookie`, `vocab/ice-cream`, `vocab/salt`
+ไฟล์: `vocab/frog`, `vocab/butterfly`, `vocab/bee`, `vocab/spider`, `vocab/dolphin`, `vocab/fox`, `vocab/head`, `vocab/finger`, `vocab/leg`, `vocab/tongue`, `vocab/brain`, `vocab/knee`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. SOUP: a bowl of hot vegetable soup with steam.
-2. SALAD: a bowl of green salad with tomato and cucumber.
-3. COOKIE: one round chocolate chip cookie.
-4. ICE CREAM: one ice cream cone with a pink scoop.
-5. SALT: a glass salt shaker with a few white grains spilled beside it.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. frog: one green frog sitting
+2. butterfly: one butterfly with open orange wings
+3. bee: one bee with yellow and black stripes
+4. spider: one spider with eight legs, seen from above
+Row 2:
+5. dolphin: one grey dolphin jumping
+6. fox: one orange fox with a white-tipped tail
+7. head: a person's outline from the shoulders up in light grey, with only the head filled in color
+8. finger: one hand with only the index finger pointing up, the index finger colored and the rest of the hand light grey
+Row 3:
+9. leg: one human leg from hip to foot, side view
+10. tongue: an open mouth with the tongue sticking out, tongue bright pink
+11. brain: one pink human brain, side view
+12. knee: one bent human leg, the knee colored red and the rest light grey
 ```
 
 ### ชุด 5
 
-ไฟล์: `vocab/juice`, `vocab/pizza`, `vocab/sandwich`, `vocab/cat`, `vocab/bird`
+ไฟล์: `vocab/doctor`, `vocab/teacher`, `vocab/nurse`, `vocab/chef`, `vocab/police-officer`, `vocab/door`, `vocab/chair`, `vocab/sofa`, `vocab/key`, `vocab/clock`, `vocab/mirror`, `vocab/television`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. JUICE: a glass of orange juice with a straw and an orange slice on the rim.
-2. PIZZA: a round pizza with one slice pulled out.
-3. SANDWICH: one triangle-cut sandwich with visible filling.
-4. CAT: one grey striped cat sitting.
-5. BIRD: one small blue bird standing.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. doctor: one doctor in a white coat with a stethoscope, standing
+2. teacher: one teacher holding a book, pointing at an empty green chalkboard
+3. nurse: one nurse in light blue scrubs holding a clipboard with blank paper
+4. chef: one chef in a tall white hat holding a frying pan
+Row 2:
+5. police officer: one police officer in a plain dark blue uniform and cap, standing, plain badge without words
+6. door: one closed wooden door in its frame
+7. chair: one wooden chair
+8. sofa: one three-seat sofa
+Row 3:
+9. key: one metal door key
+10. clock: one round wall clock with hands and tick marks only, no numbers
+11. mirror: one standing oval mirror in a wooden frame with a light shine across the glass
+12. television: one flat television on a low stand, blank dark screen
 ```
 
 ### ชุด 6
 
-ไฟล์: `vocab/horse`, `vocab/cow`, `vocab/pig`, `vocab/sheep`, `vocab/duck`
+ไฟล์: `vocab/telephone`, `vocab/refrigerator`, `vocab/toilet`, `vocab/kitchen`, `vocab/roof`, `vocab/stairs`, `vocab/cup`, `vocab/plate`, `vocab/bowl`, `vocab/knife`, `vocab/book`, `vocab/paper`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. HORSE: one brown horse standing, side view.
-2. COW: one black and white cow standing, side view.
-3. PIG: one pink pig standing, side view.
-4. SHEEP: one woolly white sheep standing, side view.
-5. DUCK: one white duck with an orange beak.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. telephone: one classic desk telephone with a handset and cord, buttons without numbers
+2. refrigerator: one tall two-door refrigerator with one door open showing food
+3. toilet: one white toilet with the lid up
+4. kitchen: one small kitchen: stove, sink and cupboards in one row
+Row 2:
+5. roof: one house where the red roof is in color and the rest is light grey
+6. stairs: a short flight of wooden stairs, side view
+7. cup: one plain teacup with a handle, empty
+8. plate: one empty round plate seen from slightly above
+Row 3:
+9. bowl: one empty deep round bowl
+10. knife: one kitchen knife
+11. book: one closed thick book with a blank blue cover
+12. paper: a few blank white sheets of paper, slightly fanned
 ```
 
 ### ชุด 7
 
-ไฟล์: `vocab/rabbit`, `vocab/mouse`, `vocab/elephant`, `vocab/tiger`, `vocab/lion`
+ไฟล์: `vocab/scissors`, `vocab/towel`, `vocab/computer`, `vocab/camera`, `vocab/wallet`, `vocab/ring`, `vocab/newspaper`, `vocab/envelope`, `vocab/shirt`, `vocab/pants`, `vocab/dress`, `vocab/skirt`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. RABBIT: one rabbit with long ears.
-2. MOUSE: the animal, one small grey mouse with a long tail.
-3. ELEPHANT: one elephant, side view.
-4. TIGER: one tiger standing, stripes clear.
-5. LION: one male lion with a full mane.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. scissors: one pair of open scissors with red handles
+2. towel: one folded blue towel
+3. computer: one desktop computer: monitor with a blank screen, tower and keyboard with blank keys
+4. camera: one photo camera with a round lens, no brand
+Row 2:
+5. wallet: one brown leather wallet with the edge of a plain banknote showing
+6. ring: jewelry, one gold ring with a diamond
+7. newspaper: one folded newspaper, text shown only as grey lines
+8. envelope: one closed white envelope with a blank red stamp
+Row 3:
+9. shirt: one button-up shirt laid flat
+10. pants: one pair of blue pants laid flat
+11. dress: one yellow dress laid flat
+12. skirt: one pleated skirt laid flat
 ```
 
 ### ชุด 8
 
-ไฟล์: `vocab/snake`, `vocab/frog`, `vocab/butterfly`, `vocab/bee`, `vocab/spider`
+ไฟล์: `vocab/shoe`, `vocab/coat`, `vocab/glasses`, `vocab/glove`, `vocab/belt`, `vocab/watch`, `vocab/car`, `vocab/train`, `vocab/bicycle`, `vocab/motorcycle`, `vocab/airplane`, `vocab/ship`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. SNAKE: one green snake, coiled.
-2. FROG: one green frog sitting.
-3. BUTTERFLY: one butterfly with open orange wings.
-4. BEE: one bee with yellow and black stripes.
-5. SPIDER: one spider with eight legs, seen from above.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. shoe: one brown lace-up shoe, side view
+2. coat: one long winter coat with buttons
+3. glasses: one pair of eyeglasses
+4. glove: one pair of knitted gloves, five fingers each
+Row 2:
+5. belt: one brown leather belt with a metal buckle, rolled
+6. watch: one wristwatch with a strap, tick marks only, no numbers
+7. car: one red car, side view, blank license plate
+8. train: one passenger train engine with one carriage, three-quarter view
+Row 3:
+9. bicycle: one bicycle, side view
+10. motorcycle: one motorcycle, side view
+11. airplane: one passenger airplane flying, side view, no markings
+12. ship: one large ocean ship with funnels, side view
 ```
 
 ### ชุด 9
 
-ไฟล์: `vocab/dolphin`, `vocab/fox`, `vocab/head`, `vocab/finger`, `vocab/leg`
+ไฟล์: `vocab/boat`, `vocab/truck`, `vocab/taxi`, `vocab/bridge`, `vocab/airport`, `vocab/beach`, `vocab/tree`, `vocab/grass`, `vocab/rainbow`, `vocab/island`, `vocab/waterfall`, `vocab/sand`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. DOLPHIN: one grey dolphin jumping.
-2. FOX: one orange fox with a white-tipped tail.
-3. HEAD: a person's outline from the shoulders up in light grey, with only the head filled in color.
-4. FINGER: one hand with only the index finger pointing up, the index finger colored and the rest of the hand light grey.
-5. LEG: one human leg from hip to foot, side view.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. boat: one small wooden rowing boat with two oars
+2. truck: one cargo truck, side view, blank sides
+3. taxi: one yellow taxi car with a checkered stripe and a blank roof light
+4. bridge: one stone arch bridge over water
+Row 2:
+5. airport: an airport control tower and terminal with one airplane parked in front
+6. beach: a sandy beach with a palm tree and a small strip of sea
+7. tree: one large green tree
+8. grass: a clump of green grass
+Row 3:
+9. rainbow: one rainbow arc with a small cloud at each end
+10. island: one tiny island with two palm trees, water all around
+11. waterfall: one waterfall falling from a cliff into a pool
+12. sand: a pile of yellow sand with a small toy shovel stuck in it
 ```
 
 ### ชุด 10
 
-ไฟล์: `vocab/tongue`, `vocab/brain`, `vocab/knee`, `vocab/doctor`, `vocab/teacher`
+ไฟล์: `vocab/volcano`, `vocab/school`, `vocab/hospital`, `vocab/church`, `vocab/temple`, `vocab/shop`, `vocab/market`, `vocab/restaurant`, `vocab/bank`, `vocab/farm`, `vocab/park`, `vocab/library`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. TONGUE: an open mouth with the tongue sticking out, tongue bright pink.
-2. BRAIN: one pink human brain, side view.
-3. KNEE: one bent human leg, the knee colored red and the rest light grey.
-4. DOCTOR: one doctor in a white coat with a stethoscope, standing.
-5. TEACHER: one teacher holding a book, pointing at an empty green chalkboard.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. volcano: one volcano erupting with red lava
+2. school: one school building with a flagpole with a plain flag, and a clock without numbers
+3. hospital: one white hospital building with a plain green cross, and an ambulance in front
+4. church: one church with a pointed steeple and a cross
+Row 2:
+5. temple: one East Asian style temple with a curved roof and red pillars
+6. shop: one small shop front with a striped awning, a display window and a blank sign
+7. market: an outdoor market: two stalls side by side with fruit and vegetables under cloth roofs
+8. restaurant: a restaurant table for two with a white tablecloth, plates, wine glasses and a menu with a blank cover
+Row 3:
+9. bank: one classic bank building with columns, and a large plain gold coin above the door
+10. farm: a red barn with a fence, a field and a tractor
+11. park: a city park with a bench, a path, trees and a small fountain
+12. library: tall bookshelves full of books with a reading table and a lamp in front
 ```
 
 ### ชุด 11
 
-ไฟล์: `vocab/nurse`, `vocab/chef`, `vocab/police-officer`, `vocab/door`, `vocab/chair`
+ไฟล์: `vocab/museum`, `vocab/factory`, `vocab/money`, `vocab/ball`, `vocab/gift`, `vocab/guitar`, `vocab/piano`, `vocab/medicine`, `vocab/toy`, `vocab/doll`, `vocab/map`, `vocab/bell`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. NURSE: one nurse in light blue scrubs holding a clipboard with blank paper.
-2. CHEF: one chef in a tall white hat holding a frying pan.
-3. POLICE OFFICER: one police officer in a plain dark blue uniform and cap, standing, plain badge without words.
-4. DOOR: one closed wooden door in its frame.
-5. CHAIR: one wooden chair.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. museum: inside a museum: a dinosaur skeleton on a stand and a framed painting on the wall
+2. factory: one factory building with two chimneys and smoke
+3. money: a stack of plain gold coins and a few green banknotes without numbers
+4. ball: one red and white rubber ball
+Row 2:
+5. gift: one wrapped gift box with a ribbon bow
+6. guitar: one acoustic guitar
+7. piano: one black grand piano with its lid open
+8. medicine: a medicine bottle with a blank label and a few pills and capsules
+Row 3:
+9. toy: a small group of toys: a wooden train, building blocks without letters and a spinning top
+10. doll: one cloth girl doll with yarn hair and button eyes
+11. map: one unfolded paper map with roads, a river and a red pin, no words
+12. bell: one golden bell
 ```
 
 ### ชุด 12
 
-ไฟล์: `vocab/sofa`, `vocab/key`, `vocab/clock`, `vocab/mirror`, `vocab/television`
+ไฟล์: `vocab/lock`, `vocab/crown`, `vocab/sword`, `vocab/name-tag`, `vocab/briefcase`, `vocab/passport`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SOFA: one three-seat sofa.
-2. KEY: one metal door key.
-3. CLOCK: one round wall clock with hands and tick marks only, no numbers.
-4. MIRROR: one standing oval mirror in a wooden frame with a light shine across the glass.
-5. TELEVISION: one flat television on a low stand, blank dark screen.
-```
-
-### ชุด 13
-
-ไฟล์: `vocab/telephone`, `vocab/refrigerator`, `vocab/toilet`, `vocab/kitchen`, `vocab/roof`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. TELEPHONE: one classic desk telephone with a handset and cord, buttons without numbers.
-2. REFRIGERATOR: one tall two-door refrigerator with one door open showing food.
-3. TOILET: one white toilet with the lid up.
-4. KITCHEN: one small kitchen: stove, sink and cupboards in one row.
-5. ROOF: one house where the red roof is in color and the rest is light grey.
-```
-
-### ชุด 14
-
-ไฟล์: `vocab/stairs`, `vocab/cup`, `vocab/plate`, `vocab/bowl`, `vocab/knife`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. STAIRS: a short flight of wooden stairs, side view.
-2. CUP: one plain teacup with a handle, empty.
-3. PLATE: one empty round plate seen from slightly above.
-4. BOWL: one empty deep round bowl.
-5. KNIFE: one kitchen knife.
-```
-
-### ชุด 15
-
-ไฟล์: `vocab/book`, `vocab/paper`, `vocab/scissors`, `vocab/towel`, `vocab/computer`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. BOOK: one closed thick book with a blank blue cover.
-2. PAPER: a few blank white sheets of paper, slightly fanned.
-3. SCISSORS: one pair of open scissors with red handles.
-4. TOWEL: one folded blue towel.
-5. COMPUTER: one desktop computer: monitor with a blank screen, tower and keyboard with blank keys.
-```
-
-### ชุด 16
-
-ไฟล์: `vocab/camera`, `vocab/wallet`, `vocab/ring`, `vocab/newspaper`, `vocab/envelope`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. CAMERA: one photo camera with a round lens, no brand.
-2. WALLET: one brown leather wallet with the edge of a plain banknote showing.
-3. RING: jewelry, one gold ring with a diamond.
-4. NEWSPAPER: one folded newspaper, text shown only as grey lines.
-5. ENVELOPE: one closed white envelope with a blank red stamp.
-```
-
-### ชุด 17
-
-ไฟล์: `vocab/shirt`, `vocab/pants`, `vocab/dress`, `vocab/skirt`, `vocab/shoe`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SHIRT: one button-up shirt laid flat.
-2. PANTS: one pair of blue pants laid flat.
-3. DRESS: one yellow dress laid flat.
-4. SKIRT: one pleated skirt laid flat.
-5. SHOE: one brown lace-up shoe, side view.
-```
-
-### ชุด 18
-
-ไฟล์: `vocab/coat`, `vocab/glasses`, `vocab/glove`, `vocab/belt`, `vocab/watch`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. COAT: one long winter coat with buttons.
-2. GLASSES: one pair of eyeglasses.
-3. GLOVE: one pair of knitted gloves, five fingers each.
-4. BELT: one brown leather belt with a metal buckle, rolled.
-5. WATCH: one wristwatch with a strap, tick marks only, no numbers.
-```
-
-### ชุด 19
-
-ไฟล์: `vocab/car`, `vocab/train`, `vocab/bicycle`, `vocab/motorcycle`, `vocab/airplane`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. CAR: one red car, side view, blank license plate.
-2. TRAIN: one passenger train engine with one carriage, three-quarter view.
-3. BICYCLE: one bicycle, side view.
-4. MOTORCYCLE: one motorcycle, side view.
-5. AIRPLANE: one passenger airplane flying, side view, no markings.
-```
-
-### ชุด 20
-
-ไฟล์: `vocab/ship`, `vocab/boat`, `vocab/truck`, `vocab/taxi`, `vocab/bridge`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SHIP: one large ocean ship with funnels, side view.
-2. BOAT: one small wooden rowing boat with two oars.
-3. TRUCK: one cargo truck, side view, blank sides.
-4. TAXI: one yellow taxi car with a checkered stripe and a blank roof light.
-5. BRIDGE: one stone arch bridge over water.
-```
-
-### ชุด 21
-
-ไฟล์: `vocab/airport`, `vocab/beach`, `vocab/tree`, `vocab/grass`, `vocab/rainbow`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. AIRPORT: an airport control tower and terminal with one airplane parked in front.
-2. BEACH: a sandy beach with a palm tree and a small strip of sea.
-3. TREE: one large green tree.
-4. GRASS: a clump of green grass.
-5. RAINBOW: one rainbow arc with a small cloud at each end.
-```
-
-### ชุด 22
-
-ไฟล์: `vocab/island`, `vocab/waterfall`, `vocab/sand`, `vocab/volcano`, `vocab/school`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. ISLAND: one tiny island with two palm trees, water all around.
-2. WATERFALL: one waterfall falling from a cliff into a pool.
-3. SAND: a pile of yellow sand with a small toy shovel stuck in it.
-4. VOLCANO: one volcano erupting with red lava.
-5. SCHOOL: one school building with a flagpole with a plain flag, and a clock without numbers.
-```
-
-### ชุด 23
-
-ไฟล์: `vocab/hospital`, `vocab/church`, `vocab/temple`, `vocab/shop`, `vocab/market`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. HOSPITAL: one white hospital building with a plain green cross, and an ambulance in front.
-2. CHURCH: one church with a pointed steeple and a cross.
-3. TEMPLE: one East Asian style temple with a curved roof and red pillars.
-4. SHOP: one small shop front with a striped awning, a display window and a blank sign.
-5. MARKET: an outdoor market: two stalls side by side with fruit and vegetables under cloth roofs.
-```
-
-### ชุด 24
-
-ไฟล์: `vocab/restaurant`, `vocab/bank`, `vocab/farm`, `vocab/park`, `vocab/library`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. RESTAURANT: a restaurant table for two with a white tablecloth, plates, wine glasses and a menu with a blank cover.
-2. BANK: one classic bank building with columns, and a large plain gold coin above the door.
-3. FARM: a red barn with a fence, a field and a tractor.
-4. PARK: a city park with a bench, a path, trees and a small fountain.
-5. LIBRARY: tall bookshelves full of books with a reading table and a lamp in front.
-```
-
-### ชุด 25
-
-ไฟล์: `vocab/museum`, `vocab/factory`, `vocab/money`, `vocab/ball`, `vocab/gift`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. MUSEUM: inside a museum: a dinosaur skeleton on a stand and a framed painting on the wall.
-2. FACTORY: one factory building with two chimneys and smoke.
-3. MONEY: a stack of plain gold coins and a few green banknotes without numbers.
-4. BALL: one red and white rubber ball.
-5. GIFT: one wrapped gift box with a ribbon bow.
-```
-
-### ชุด 26
-
-ไฟล์: `vocab/guitar`, `vocab/piano`, `vocab/medicine`, `vocab/toy`, `vocab/doll`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. GUITAR: one acoustic guitar.
-2. PIANO: one black grand piano with its lid open.
-3. MEDICINE: a medicine bottle with a blank label and a few pills and capsules.
-4. TOY: a small group of toys: a wooden train, building blocks without letters and a spinning top.
-5. DOLL: one cloth girl doll with yarn hair and button eyes.
-```
-
-### ชุด 27
-
-ไฟล์: `vocab/map`, `vocab/bell`, `vocab/lock`, `vocab/crown`, `vocab/sword`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. MAP: one unfolded paper map with roads, a river and a red pin, no words.
-2. BELL: one golden bell.
-3. LOCK: one closed metal padlock.
-4. CROWN: one gold crown with red jewels.
-5. SWORD: one straight sword with a plain handle.
-```
-
-### ชุด 28
-
-ไฟล์: `vocab/name-tag`, `vocab/briefcase`, `vocab/passport`
-
-```text
-Create 3 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. NAME TAG: one blank name badge on a neck strap, with only a simple person icon on it.
-2. BRIEFCASE: one brown leather briefcase.
-3. PASSPORT: one dark blue passport with only a plain gold globe on the cover, no words.
+Create ONE single image, landscape 3:2: a sheet of 6 separate drawings in a grid of 3 columns and 2 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
+
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
+
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. lock: one closed metal padlock
+2. crown: one gold crown with red jewels
+3. sword: one straight sword with a plain handle
+Row 2:
+4. name tag: one blank name badge on a neck strap, with only a simple person icon on it
+5. briefcase: one brown leather briefcase
+6. passport: one dark blue passport with only a plain gold globe on the cover, no words
 ```
 
 ## ฉากสวมบทบาทงาน
 
 ### ชุด 1
 
-ไฟล์: `roleplay/workmeeting`, `roleplay/workrepair`, `roleplay/workhandover`, `roleplay/workpermit`, `roleplay/workreport`
+ไฟล์: `roleplay/workmeeting`, `roleplay/workrepair`, `roleplay/workhandover`, `roleplay/workpermit`, `roleplay/workreport`, `roleplay/workquote`, `roleplay/workcontract`, `roleplay/workpresent`, `roleplay/workpresales`, `roleplay/workinterview`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 16:9: a sheet of 10 separate drawings in a grid of 5 columns and 2 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a small icon, readable at a tiny size, clean bold dark outlines, flat colors, one group centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. A round meeting table with four empty chairs and a yellow hard hat on the table.
-2. A large grey air-conditioning machine with a puff of smoke, and a wrench leaning on it.
-3. A clipboard with three plain green check marks and blank lines, next to a yellow hard hat.
-4. A red padlock with a blank red tag hanging on the handle of an electrical switch box.
-5. A stack of report pages, the top page showing a simple colored bar chart and grey lines, with a magnifying glass.
-```
-
-### ชุด 2
-
-ไฟล์: `roleplay/workquote`, `roleplay/workcontract`, `roleplay/workpresent`, `roleplay/workpresales`, `roleplay/workinterview`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a small icon, readable at a tiny size, clean bold dark outlines, flat colors, one group centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. A calculator with blank keys and a blank screen on top of a paper form with grey lines, next to a few plain coins.
-2. A paper contract with grey lines and a red wax seal, a fountain pen on it and an hourglass beside it.
-3. A presentation screen on a stand showing one rising line without words, with a microphone in front.
-4. Two blank speech bubbles, one blue and one orange, above two coffee cups on a small table.
-5. Two chairs facing each other across a small desk, with a yellow hard hat and a closed folder on the desk.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. a round meeting table with four empty chairs and a yellow hard hat on the table
+2. a large grey air-conditioning machine with a puff of smoke, and a wrench leaning on it
+3. a clipboard with three plain green check marks and blank lines, next to a yellow hard hat
+4. a red padlock with a blank red tag hanging on the handle of an electrical switch box
+5. a stack of report pages, the top page showing a simple colored bar chart and grey lines, with a magnifying glass
+Row 2:
+6. a calculator with blank keys and a blank screen on top of a paper form with grey lines, next to a few plain coins
+7. a paper contract with grey lines and a red wax seal, a fountain pen on it and an hourglass beside it
+8. a presentation screen on a stand showing one rising line without words, with a microphone in front
+9. two blank speech bubbles, one blue and one orange, above two coffee cups on a small table
+10. two chairs facing each other across a small desk, with a yellow hard hat and a closed folder on the desk
 ```
 
 ## คำศัพท์ — ยังไม่มีในชุดคำ 3 ภาษา
 
 ### ชุด 1
 
-ไฟล์: `vocab/watermelon`, `vocab/mango`, `vocab/lemon`, `vocab/pineapple`, `vocab/pear`
+ไฟล์: `vocab/watermelon`, `vocab/mango`, `vocab/lemon`, `vocab/pineapple`, `vocab/pear`, `vocab/peach`, `vocab/coconut`, `vocab/tomato`, `vocab/carrot`, `vocab/onion`, `vocab/garlic`, `vocab/cucumber`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. WATERMELON: one round watermelon with a red slice in front of it.
-2. MANGO: one ripe yellow mango with a leaf.
-3. LEMON: one yellow lemon next to a cut half.
-4. PINEAPPLE: one whole pineapple.
-5. PEAR: one green pear.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. watermelon: one round watermelon with a red slice in front of it
+2. mango: one ripe yellow mango with a leaf
+3. lemon: one yellow lemon next to a cut half
+4. pineapple: one whole pineapple
+Row 2:
+5. pear: one green pear
+6. peach: one pink peach with a leaf
+7. coconut: one brown coconut next to an open half showing white flesh
+8. tomato: one red tomato with a green stem
+Row 3:
+9. carrot: one orange carrot with green leaves
+10. onion: one brown onion with dry papery skin
+11. garlic: one white garlic bulb with two loose cloves
+12. cucumber: one long green cucumber with two cut slices
 ```
 
 ### ชุด 2
 
-ไฟล์: `vocab/peach`, `vocab/coconut`, `vocab/tomato`, `vocab/carrot`, `vocab/onion`
+ไฟล์: `vocab/cabbage`, `vocab/pumpkin`, `vocab/noodles`, `vocab/pork`, `vocab/shrimp`, `vocab/hamburger`, `vocab/sausage`, `vocab/goat`, `vocab/turtle`, `vocab/ant`, `vocab/crab`, `vocab/whale`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. PEACH: one pink peach with a leaf.
-2. COCONUT: one brown coconut next to an open half showing white flesh.
-3. TOMATO: one red tomato with a green stem.
-4. CARROT: one orange carrot with green leaves.
-5. ONION: one brown onion with dry papery skin.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. cabbage: one round green cabbage
+2. pumpkin: one orange pumpkin
+3. noodles: a bowl of noodles with chopsticks lifting some noodles, no hand
+4. pork: one raw pork chop with a white fat edge and bone
+Row 2:
+5. shrimp: one pink shrimp, side view
+6. hamburger: one hamburger with lettuce, cheese and meat
+7. sausage: two grilled sausages
+8. goat: one goat with horns and a beard, side view
+Row 3:
+9. turtle: one turtle with a clear shell, side view
+10. ant: one black ant, very large in the frame, side view
+11. crab: one red crab with two claws
+12. whale: one blue whale, side view
 ```
 
 ### ชุด 3
 
-ไฟล์: `vocab/garlic`, `vocab/cucumber`, `vocab/cabbage`, `vocab/pumpkin`, `vocab/noodles`
+ไฟล์: `vocab/shark`, `vocab/deer`, `vocab/giraffe`, `vocab/penguin`, `vocab/owl`, `vocab/eagle`, `vocab/camel`, `vocab/crocodile`, `vocab/farmer`, `vocab/lamp`, `vocab/spoon`, `vocab/fork`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. GARLIC: one white garlic bulb with two loose cloves.
-2. CUCUMBER: one long green cucumber with two cut slices.
-3. CABBAGE: one round green cabbage.
-4. PUMPKIN: one orange pumpkin.
-5. NOODLES: a bowl of noodles with chopsticks lifting some noodles, no hand.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. shark: one grey shark, side view, fin clear
+2. deer: one deer with antlers
+3. giraffe: one giraffe, whole body with long neck
+4. penguin: one black and white penguin
+Row 2:
+5. owl: one brown owl with big round eyes
+6. eagle: one eagle with wings spread and a hooked beak
+7. camel: one camel with two humps, side view
+8. crocodile: one green crocodile, side view, teeth visible
+Row 3:
+9. farmer: one farmer in a straw hat holding a basket of vegetables
+10. lamp: one table lamp with a shade, switched on
+11. spoon: one metal spoon
+12. fork: one metal fork with four tines
 ```
 
 ### ชุด 4
 
-ไฟล์: `vocab/pork`, `vocab/shrimp`, `vocab/hamburger`, `vocab/sausage`, `vocab/goat`
+ไฟล์: `vocab/umbrella`, `vocab/suitcase`, `vocab/pencil`, `vocab/soap`, `vocab/toothbrush`, `vocab/candle`, `vocab/broom`, `vocab/ladder`, `vocab/hammer`, `vocab/laptop`, `vocab/necklace`, `vocab/basket`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. PORK: one raw pork chop with a white fat edge and bone.
-2. SHRIMP: one pink shrimp, side view.
-3. HAMBURGER: one hamburger with lettuce, cheese and meat.
-4. SAUSAGE: two grilled sausages.
-5. GOAT: one goat with horns and a beard, side view.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. umbrella: one open red umbrella
+2. suitcase: one travel suitcase with wheels and a handle
+3. pencil: one yellow wooden pencil with a sharp tip and an eraser
+4. soap: one bar of soap with bubbles
+Row 2:
+5. toothbrush: one toothbrush with a line of toothpaste
+6. candle: one lit candle
+7. broom: one broom with a long wooden handle
+8. ladder: one wooden step ladder
+Row 3:
+9. hammer: one hammer with a wooden handle
+10. laptop: one open laptop with a blank screen and blank keys
+11. necklace: one pearl necklace laid in a loop
+12. basket: one empty woven basket with a handle
 ```
 
 ### ชุด 5
 
-ไฟล์: `vocab/turtle`, `vocab/ant`, `vocab/crab`, `vocab/whale`, `vocab/shark`
+ไฟล์: `vocab/bucket`, `vocab/sock`, `vocab/scarf`, `vocab/helicopter`, `vocab/traffic-light`, `vocab/cloud`, `vocab/leaf`, `vocab/lightning`, `vocab/zoo`, `vocab/stadium`, `vocab/balloon`, `vocab/drum`
 
 ```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 4:3: a sheet of 12 separate drawings in a grid of 4 columns and 3 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. TURTLE: one turtle with a clear shell, side view.
-2. ANT: one black ant, very large in the frame, side view.
-3. CRAB: one red crab with two claws.
-4. WHALE: one blue whale, side view.
-5. SHARK: one grey shark, side view, fin clear.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. bucket: one metal bucket with a handle
+2. sock: one pair of striped socks
+3. scarf: one knitted scarf, looped
+4. helicopter: one helicopter flying, side view
+Row 2:
+5. traffic light: one traffic light with red, yellow and green lamps
+6. cloud: one white fluffy cloud with a blue-grey outline
+7. leaf: one green leaf with veins
+8. lightning: one yellow lightning bolt coming from a dark cloud
+Row 3:
+9. zoo: a zoo gate with a giraffe and an elephant behind a fence, blank sign
+10. stadium: one large open sports stadium seen from above at an angle, green field inside
+11. balloon: one red balloon with a string
+12. drum: one drum with two drumsticks
 ```
 
 ### ชุด 6
 
-ไฟล์: `vocab/deer`, `vocab/giraffe`, `vocab/penguin`, `vocab/owl`, `vocab/eagle`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. DEER: one deer with antlers.
-2. GIRAFFE: one giraffe, whole body with long neck.
-3. PENGUIN: one black and white penguin.
-4. OWL: one brown owl with big round eyes.
-5. EAGLE: one eagle with wings spread and a hooked beak.
-```
-
-### ชุด 7
-
-ไฟล์: `vocab/camel`, `vocab/crocodile`, `vocab/farmer`, `vocab/lamp`, `vocab/spoon`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. CAMEL: one camel with two humps, side view.
-2. CROCODILE: one green crocodile, side view, teeth visible.
-3. FARMER: one farmer in a straw hat holding a basket of vegetables.
-4. LAMP: one table lamp with a shade, switched on.
-5. SPOON: one metal spoon.
-```
-
-### ชุด 8
-
-ไฟล์: `vocab/fork`, `vocab/umbrella`, `vocab/suitcase`, `vocab/pencil`, `vocab/soap`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. FORK: one metal fork with four tines.
-2. UMBRELLA: one open red umbrella.
-3. SUITCASE: one travel suitcase with wheels and a handle.
-4. PENCIL: one yellow wooden pencil with a sharp tip and an eraser.
-5. SOAP: one bar of soap with bubbles.
-```
-
-### ชุด 9
-
-ไฟล์: `vocab/toothbrush`, `vocab/candle`, `vocab/broom`, `vocab/ladder`, `vocab/hammer`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. TOOTHBRUSH: one toothbrush with a line of toothpaste.
-2. CANDLE: one lit candle.
-3. BROOM: one broom with a long wooden handle.
-4. LADDER: one wooden step ladder.
-5. HAMMER: one hammer with a wooden handle.
-```
-
-### ชุด 10
-
-ไฟล์: `vocab/laptop`, `vocab/necklace`, `vocab/basket`, `vocab/bucket`, `vocab/sock`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. LAPTOP: one open laptop with a blank screen and blank keys.
-2. NECKLACE: one pearl necklace laid in a loop.
-3. BASKET: one empty woven basket with a handle.
-4. BUCKET: one metal bucket with a handle.
-5. SOCK: one pair of striped socks.
-```
-
-### ชุด 11
-
-ไฟล์: `vocab/scarf`, `vocab/helicopter`, `vocab/traffic-light`, `vocab/cloud`, `vocab/leaf`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. SCARF: one knitted scarf, looped.
-2. HELICOPTER: one helicopter flying, side view.
-3. TRAFFIC LIGHT: one traffic light with red, yellow and green lamps.
-4. CLOUD: one white fluffy cloud with a blue-grey outline.
-5. LEAF: one green leaf with veins.
-```
-
-### ชุด 12
-
-ไฟล์: `vocab/lightning`, `vocab/zoo`, `vocab/stadium`, `vocab/balloon`, `vocab/drum`
-
-```text
-Create 5 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
-
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
-
-1. LIGHTNING: one yellow lightning bolt coming from a dark cloud.
-2. ZOO: a zoo gate with a giraffe and an elephant behind a fence, blank sign.
-3. STADIUM: one large open sports stadium seen from above at an angle, green field inside.
-4. BALLOON: one red balloon with a string.
-5. DRUM: one drum with two drumsticks.
-```
-
-### ชุด 13
-
 ไฟล์: `vocab/violin`, `vocab/kite`, `vocab/battery`, `vocab/light-bulb`, `vocab/trophy`, `vocab/tent`
 
 ```text
-Create 6 separate images, one per scene below. Do not combine them into a collage or grid. If you can only make one image per reply, make scene 1 now, and make the next scene each time I say "next".
+Create ONE single image, landscape 3:2: a sheet of 6 separate drawings in a grid of 3 columns and 2 rows, all cells the same size. One drawing in the center of each cell, filling about 70% of it, with wide empty white space around it. Nothing touches or crosses into another cell. No grid lines, no frames, no captions, no labels.
 
-Style for every image: simple flat illustration for a vocabulary card, clean bold dark outlines, flat colors, one subject centered and large, square 1:1, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every image. Nothing else in the picture except what is described. Original design. No text, no letters, no numbers, no logos.
+Style: simple flat illustration, clean bold dark outlines, flat colors, pure white background (#FFFFFF), no shadow, no frame. Same line thickness in every drawing. Draw only what is described. Original design. No text, no letters, no numbers, no logos.
 
-1. VIOLIN: one violin with its bow.
-2. KITE: one diamond-shaped kite with a tail.
-3. BATTERY: one cylinder battery with a plain copper top, standing.
-4. LIGHT BULB: one glowing light bulb.
-5. TROPHY: one gold trophy cup with two handles.
-6. TENT: one orange camping tent.
+Draw them in this exact order, left to right, top row first:
+Row 1:
+1. violin: one violin with its bow
+2. kite: one diamond-shaped kite with a tail
+3. battery: one cylinder battery with a plain copper top, standing
+Row 2:
+4. light bulb: one glowing light bulb
+5. trophy: one gold trophy cup with two handles
+6. tent: one orange camping tent
 ```
