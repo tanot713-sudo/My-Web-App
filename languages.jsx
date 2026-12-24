@@ -776,6 +776,10 @@
             'ภาพ': 'Pictures',
             'ภาพที่ {n}': 'Picture {n}',
             'ภาพโจทย์': 'Question photo',
+            'ต่อไป': 'Next',
+            'ก่อนหน้า': 'Back',
+            'เลือกเรื่องอื่น': 'Choose another story',
+            'ดูการ์ตูนอีกครั้ง': 'Watch the comic again',
             'เส้นทาง': 'Route',
             'สถานี {i}/{n}': 'Station {i}/{n}',
             'ทวน {d} · ใหม่ {n}': 'Review {d} · New {n}',
@@ -4446,6 +4450,24 @@
             { photo: "repair", scene: "ช่างซ่อมเครื่องจักร", correct: "He's working on a machine.", distractors: ["He's putting on a hard hat.", "He's closing a toolbox.", "He's writing on a clipboard."] },
             { photo: "bicycles", scene: "จักรยานจอดเรียงกัน", correct: "Some bicycles are parked in a row.", distractors: ["Some people are riding bicycles.", "A man is sitting on a bench.", "Some bicycles are being loaded onto a truck."] },
             { photo: "meeting", scene: "เพื่อนร่วมงานสองคนดูเอกสาร", correct: "They're looking at a document.", distractors: ["They're writing on a whiteboard.", "The man is pouring water into a glass.", "The woman is typing on a laptop."] },
+            { photo: "groceries", scene: "ผู้หญิงถือมะเขือเทศในร้านขายของชำ", correct: "She's holding a tomato.", distractors: ["She's pushing a shopping cart.", "She's weighing some vegetables.", "She's tearing off a plastic bag."] },
+            { photo: "cafe", scene: "พนักงานร้านกาแฟยื่นแก้วให้ลูกค้า", correct: "He's handing a cup to a customer.", distractors: ["He's stacking some paper cups.", "The woman is eating a muffin.", "The woman is taking off her jacket."] },
+            { photo: "restaurant", scene: "ร้านอาหารที่ยังไม่มีลูกค้า", correct: "The tables have been set.", distractors: ["Diners are seated by the window.", "Plates are being cleared from a table.", "A server is carrying a tray."] },
+            { photo: "wheelbarrow", scene: "ผู้ชายเข็นรถเข็นใบไม้ในสวน", correct: "He's pushing a wheelbarrow.", distractors: ["He's raking some leaves.", "He's watering the garden.", "He's climbing a tree."] },
+            { photo: "presentation", scene: "ผู้หญิงนำเสนอกราฟในห้องประชุม", correct: "A woman is pointing at a screen.", distractors: ["A man is pouring some water.", "They're leaving the meeting room.", "One of the people is typing on a laptop."] },
+            { photo: "platform", scene: "ผู้โดยสารยืนรอบนชานชาลา", correct: "Some people are standing on a platform.", distractors: ["Some people are boarding a train.", "A man is reading a newspaper.", "A woman is opening an umbrella."] },
+            { photo: "copier", scene: "ผู้ชายใส่กระดาษในเครื่องถ่ายเอกสาร", correct: "He's loading paper into a machine.", distractors: ["He's pinning a notice to a board.", "He's filling a cup with water.", "He's putting a binder on a shelf."] },
+            { photo: "harbor", scene: "เรือผูกอยู่ข้างท่าเรือ", correct: "Some boats are tied to a dock.", distractors: ["Some people are fishing from a pier.", "Crates are being loaded onto a boat.", "A boat is sailing under a bridge."] },
+            { photo: "laboratory", scene: "ผู้หญิงส่องกล้องจุลทรรศน์ในห้องแล็บ", correct: "She's looking into a microscope.", distractors: ["She's writing in a notebook.", "She's putting on some gloves.", "She's pouring liquid into a beaker."] },
+            { photo: "ladder", scene: "คนงานสองคนแบกบันได", correct: "The men are carrying a ladder.", distractors: ["The men are climbing a ladder.", "One of the men is pushing a wheelbarrow.", "The men are laying some bricks."] },
+            { photo: "library", scene: "ผู้ชายหยิบหนังสือในห้องสมุด", correct: "He's reaching for a book.", distractors: ["He's standing on a step stool.", "He's pushing a cart.", "He's opening a window."] },
+            { photo: "bus", scene: "ผู้โดยสารต่อแถวขึ้นรถเมล์", correct: "Some people are boarding a bus.", distractors: ["Some people are sitting in a bus shelter.", "A driver is loading some luggage.", "Some people are crossing the street."] },
+            { photo: "warehouse", scene: "กล่องวางซ้อนบนชั้นในโกดัง", correct: "Boxes have been stacked on shelves.", distractors: ["A worker is driving a forklift.", "Some boxes are being loaded onto a truck.", "Some shelves are being assembled."] },
+            { photo: "kitchen", scene: "เชฟคนอาหารในหม้อ", correct: "She's stirring something in a pot.", distractors: ["She's chopping some vegetables.", "She's hanging up a pan.", "She's stacking some plates."] },
+            { photo: "musicians", scene: "นักดนตรีเล่นดนตรีกลางลาน", correct: "Some musicians are performing outdoors.", distractors: ["They're packing up their instruments.", "One of the men is folding a chair.", "The woman is singing into a microphone."] },
+            { photo: "painting", scene: "ผู้หญิงทาสีผนัง", correct: "She's painting a wall.", distractors: ["She's climbing a ladder.", "She's moving a sofa.", "She's closing a window."] },
+            { photo: "waiting-room", scene: "ห้องรอที่ไม่มีคน", correct: "Some pictures are hanging on a wall.", distractors: ["Some people are sitting in a waiting area.", "Some chairs are stacked by the window.", "Magazines are scattered on the floor."] },
+            { photo: "footbridge", scene: "สะพานไม้ข้ามลำธาร", correct: "There's a bridge over the water.", distractors: ["A boat is passing under a bridge.", "Some people are strolling along a path.", "Some trees are being cut down."] },
         ];
         function genPhotoMc(count) {
             const picked = shuffleArr(TOEIC_PHOTO_ITEMS).slice(0, Math.min(count, TOEIC_PHOTO_ITEMS.length));
@@ -13186,19 +13208,42 @@
             },
         ];
 
+        // การ์ตูนบทฟัง (images/comic/<เรื่อง>-<ช่อง>.webp): เรื่องที่ i ของทุกภาษาเป็นบทเดียวกัน จึงใช้ชุดเดียวกัน
+        // at[บรรทัด] = [ช่อง, ตำแหน่งปากคนพูดเป็น % จากซ้าย] — เปลี่ยนบท/จำนวนบรรทัดต้องแก้ที่นี่ด้วย
+        const COMICS = [
+            { id: 'phone', at: [[1, 48], [2, 38], [1, 48], [3, 62]] },
+            { id: 'shop', at: [[1, 25], [1, 77], [2, 25], [3, 77]] },
+            { id: 'plans', at: [[1, 47], [2, 60], [1, 47], [2, 60], [3, 27]] },
+            { id: 'weather', at: [[1, 36], [2, 32], [2, 62], [3, 34]] },
+            { id: 'job', at: [[1, 28], [2, 72], [2, 28], [3, 72]] },
+            { id: 'travel', at: [[1, 32], [2, 26], [2, 76], [3, 26]] },
+        ];
+        const comicSrc = (id, panel) => `./images/comic/${id}-${panel}.webp`;
+
         function ListeningPanel({ awardXp, langId }) {
             const passages = langId === 'lang-jp' ? LISTENING_PASSAGES_JP : langId === 'lang-kr' ? LISTENING_PASSAGES_KR : langId === 'lang-yue' ? LISTENING_PASSAGES_YUE : langId === 'lang-en' ? LISTENING_PASSAGES_EN : langId === 'lang-de' ? LISTENING_PASSAGES_DE : langId === 'lang-fr' ? LISTENING_PASSAGES_FR : langId === 'lang-it' ? LISTENING_PASSAGES_IT : langId === 'lang-es' ? LISTENING_PASSAGES_ES : langId === 'lang-pt' ? LISTENING_PASSAGES_PT : langId === 'lang-ru' ? LISTENING_PASSAGES_RU : langId === 'lang-in' ? LISTENING_PASSAGES_HI : langId === 'lang-ar' ? LISTENING_PASSAGES_AR : langId === 'lang-vn' ? LISTENING_PASSAGES_VN : langId === 'lang-my' ? LISTENING_PASSAGES_MY : langId === 'lang-mm' ? LISTENING_PASSAGES_MM : langId === 'lang-kh' ? LISTENING_PASSAGES_KH : langId === 'lang-la' ? LISTENING_PASSAGES_LA : LISTENING_PASSAGES;
             const langCode = LANGS[langId].code;
             const levelBadge = langId === 'lang-en' || langId === 'lang-jp' || langId === 'lang-kr' || langId === 'lang-yue' || langId === 'lang-de' || langId === 'lang-fr' || langId === 'lang-it' || langId === 'lang-es' || langId === 'lang-pt' || langId === 'lang-ru' || langId === 'lang-in' || langId === 'lang-ar' || langId === 'lang-vn' ? 'Level ' : 'HSK';
             const [passageIdx, setPassageIdx] = useState(null);
-            const [revealedLines, setRevealedLines] = useState([]);
-            const [showQuiz, setShowQuiz] = useState(false);
+            const [line, setLine] = useState(0); // ถึงจำนวนประโยค = จบเรื่องแล้ว ทำคำถาม
+            const [showThai, setShowThai] = useState(false);
+            const timers = useRef([]);
+            const stopAll = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+            useEffect(() => stopAll, []);
             const [answers, setAnswers] = useState({});
             const [checked, setChecked] = useState(false);
 
             // สลับภาษาระหว่างเปิดเรื่องอยู่ — กลับไปหน้าเลือกเรื่องของภาษาใหม่แทนที่จะค้าง index เรื่อง
             // เก่าซึ่งอาจเกินขอบเขต array ของอีกภาษา (จำนวนเรื่องไม่เท่ากัน)
-            useEffect(() => { setPassageIdx(null); }, [langId]);
+            useEffect(() => { stopAll(); setPassageIdx(null); }, [langId]);
+            const go = (p, n) => {
+                stopAll(); setLine(n); setShowThai(false);
+                if (p.lines[n]) speak(p.lines[n].target, langCode);
+            };
+            const open = (i) => {
+                setPassageIdx(i); setAnswers({}); setChecked(false); go(passages[i], 0);
+                [1, 2, 3].forEach(n => { new Image().src = comicSrc(COMICS[i].id, n); });
+            };
 
             if (passageIdx === null) {
                 return (
@@ -13206,7 +13251,7 @@
                         <h3 className="sr-only">{tx('ฟังเรื่องสั้น')}</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {passages.map((p, i) => (
-                                <button key={i} onClick={() => { setPassageIdx(i); setRevealedLines([]); setShowQuiz(false); setAnswers({}); setChecked(false); }}
+                                <button key={i} data-k="story" onClick={() => open(i)}
                                     className="stat-card">
                                     <span className="badge accent self-start" data-i18n-skip>{levelBadge}{p.level}</span>
                                     <div className="font-semibold text-gray-800" data-i18n-skip>{p.title}</div>
@@ -13219,41 +13264,51 @@
             }
 
             const passage = passages[passageIdx];
-            const playAll = () => { passage.lines.forEach((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200)); };
-            const toggleReveal = (i) => setRevealedLines(r => r.includes(i) ? r.filter(x => x !== i) : [...r, i]);
+            const playAll = () => { stopAll(); timers.current = passage.lines.map((l, i) => setTimeout(() => speak(l.target, langCode), i * 2200)); };
             const checkQuiz = () => {
                 setChecked(true);
                 const correctCount = passage.questions.filter((q, i) => answers[i] === q.correct).length;
                 if (correctCount > 0) awardXp(correctCount * 5);
             };
 
-            return (
-                <div>
-                    <button onClick={() => setPassageIdx(null)} className="btn ghost sm mb-3">{tx('← เลือกเรื่องอื่น')}</button>
-                    <div className="flex items-center justify-between mb-1">
-                        <h3 className="text-lg font-semibold text-gray-800" data-i18n-skip>{passage.title}</h3>
-                        <span className="badge accent" data-i18n-skip>{levelBadge}{passage.level}</span>
-                    </div>
-                    <button onClick={playAll} className="btn mb-4">
-                        <Volume2 /> {tx('ฟังทั้งเรื่อง')}
-                    </button>
-                    <div className="space-y-2 mb-5">
-                        {passage.lines.map((l, i) => (
-                            <div key={i} className="flex items-start gap-2 p-3 rounded-xl bg-gray-50 border border-gray-100">
-                                <span className="text-xs max-sm:text-sm font-bold text-gray-400 shrink-0 mt-0.5">{l.speaker}</span>
-                                <div className="flex-1">
-                                    <div className="font-medium text-gray-800" data-i18n-skip>{l.target}</div>
-                                    {revealedLines.includes(i) && <div className="text-sm text-gray-500 mt-0.5" data-i18n-skip>{l.thai}</div>}
-                                </div>
-                                <button onClick={() => speak(l.target, langCode)} className="btn ghost icon sm shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
-                                <button onClick={() => toggleReveal(i)} className="btn ghost sm shrink-0">{revealedLines.includes(i) ? tx('ซ่อน') : tx('แปล')}</button>
-                            </div>
-                        ))}
-                    </div>
+            const toList = () => { stopAll(); setPassageIdx(null); };
 
-                    {!showQuiz ? (
-                        <button onClick={() => setShowQuiz(true)} className="btn primary lg w-full">{tx('ทำคำถามความเข้าใจ')}</button>
-                    ) : (
+            if (line < passage.lines.length) {
+                const l = passage.lines[line];
+                const comic = COMICS[passageIdx];
+                const [panel, x] = comic.at[line];
+                return (
+                    <div className="lp-stage" data-k="comic">
+                        <HeadProgress i={line + 1} n={passage.lines.length} />
+                        <h3 className="sr-only" data-i18n-skip>{passage.title}</h3>
+                        <div className="lp-mid lp-comic-mid">
+                            <figure className="lp-comic">
+                                <figcaption style={{ '--x': `${x}%` }}>
+                                    <span className="lp-word" data-k="comicText" lang={langCode} dir="auto" data-i18n-skip>{l.target}</span>
+                                    {showThai && <span className="block" data-k="comicThai" data-i18n-skip>{l.thai}</span>}
+                                </figcaption>
+                                <img data-k="comicPic" src={comicSrc(comic.id, panel)} alt="" width="793" height="1000" draggable="false" />
+                            </figure>
+                            <div className="flex items-center gap-3">
+                                <button data-k="comicSay" onClick={() => speak(l.target, langCode)} className="btn lp-say icon" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                <button data-k="comicThaiBtn" onClick={() => setShowThai(v => !v)} className="btn ghost">{showThai ? tx('ซ่อน') : tx('แปล')}</button>
+                            </div>
+                        </div>
+                        <div className="lp-comic-nav">
+                            <button data-k="comicPrev" onClick={() => (line ? go(passage, line - 1) : toList())} className="btn ghost lg">{line ? tx('ก่อนหน้า') : tx('เลือกเรื่องอื่น')}</button>
+                            <button data-k="comicNext" onClick={() => go(passage, line + 1)} className="btn primary lg">{tx('ต่อไป')}</button>
+                        </div>
+                    </div>
+                );
+            }
+
+            return (
+                <div data-k="storyQuiz">
+                    <h3 className="text-lg font-semibold text-gray-800" data-i18n-skip>{passage.title}</h3>
+                    <div className="lp-links">
+                        <button data-k="playAll" onClick={playAll} className="btn ghost"><Volume2 /> {tx('ฟังทั้งเรื่อง')}</button>
+                        <button data-k="comicAgain" onClick={() => go(passage, 0)} className="btn ghost">{tx('ดูการ์ตูนอีกครั้ง')}</button>
+                    </div>
                         <div className="space-y-4">
                             {passage.questions.map((q, i) => (
                                 <div key={i}>
@@ -13278,12 +13333,14 @@
                                 <button onClick={checkQuiz} disabled={Object.keys(answers).length < passage.questions.length}
                                     className="btn primary lg w-full">{tx('ตรวจคำตอบ')}</button>
                             ) : (
+                                <>
                                 <p className="text-sm font-semibold text-center text-gray-700">
                                     {tx('ถูก {a}/{b} ข้อ', { a: passage.questions.filter((q, i) => answers[i] === q.correct).length, b: passage.questions.length })}
                                 </p>
+                                <button data-k="storyDone" onClick={toList} className="btn primary lg w-full">{tx('เลือกเรื่องอื่น')}</button>
+                                </>
                             )}
                         </div>
-                    )}
                 </div>
             );
         }

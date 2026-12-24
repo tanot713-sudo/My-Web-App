@@ -822,22 +822,26 @@ const openToeic = async (page) => {
 };
 const PHOTO_OK = Object.fromEntries(P.PHOTOS.map((id, i) => [id, { id: 'toeic-img-000' + i, status: 'ok' }]));
 
-test('TOEIC Part 1: 6 ข้อใช้ภาพใน images/toeic ครบไม่ซ้ำ โหลดได้จริง คำตอบถูกตรงภาพ · ภาพ FLUX เดิมไม่ถูกใช้และไม่หาย', async ({ page }) => {
+test('TOEIC Part 1: สุ่ม 6 จาก 24 ภาพใน images/toeic ไม่ซ้ำ โหลดได้จริง คำตอบถูกตรงภาพ · ภาพ FLUX เดิมไม่ถูกใช้และไม่หาย', async ({ page }) => {
   const { errors, api } = await open(page, { map: PHOTO_OK });
   await openToeic(page);
-  const RIGHT = { newspaper: "He's reading a newspaper.", hallway: "She's walking down a hallway.", boxes: 'The men are holding cardboard boxes.',
-    repair: "He's working on a machine.", bicycles: 'Some bicycles are parked in a row.', meeting: "They're looking at a document." };
+  const src = fs.readFileSync(path.join(__dirname, '..', 'languages.jsx'), 'utf8');
+  const items = new Function('return ' + src.match(/const TOEIC_PHOTO_ITEMS = (\[[\s\S]*?\n {8}\]);/)[1])();
+  const RIGHT = Object.fromEntries(items.map((x) => [x.photo, x.correct]));
+  expect(items.length).toBe(24);
+  items.forEach((x) => expect(new Set([x.correct, ...x.distractors]).size, x.photo).toBe(4));
+  expect(Object.keys(RIGHT).sort()).toEqual(fs.readdirSync(path.join(__dirname, '..', 'images', 'toeic')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort());
   const seen = [];
   for (let i = 0; i < 6; i++) {
     const img = page.locator('[data-k="toeic-pic"]');
     await expect.poll(() => img.evaluate((x) => x.complete && x.naturalWidth)).toBe(1200);
-    const id = (await img.getAttribute('src')).match(/^\.\/images\/toeic\/(\w+)\.webp$/)[1];
+    const id = (await img.getAttribute('src')).match(/^\.\/images\/toeic\/([\w-]+)\.webp$/)[1];
     seen.push(id);
     await expect(page.locator('[data-k="choice"]')).toHaveCount(4);
     await page.locator('[data-k="choice"]', { hasText: RIGHT[id] }).click();
     await page.click('[data-k="nextQ"]');
   }
-  expect(seen.sort()).toEqual(Object.keys(RIGHT).sort());
+  expect(new Set(seen).size).toBe(6);
   expect(api.get).toEqual([]);
   expect(api.image).toEqual([]);
   expect(Object.keys((await store(page)).pics).sort()).toEqual([...P.PHOTOS].sort());
