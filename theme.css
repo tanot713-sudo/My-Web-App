@@ -952,13 +952,14 @@ body{padding-bottom:0!important}
   border-radius:10px;color:var(--ome-ink);text-decoration:none;font-size:max(12px,calc(14px*var(--ome-fz)));font-weight:500}
 .ome-menu-row a.ome-menu-link:hover{background:var(--ome-bg)}
 .ome-menu-row a.ome-menu-link.active{background:var(--ome-brand-sf);color:var(--ome-brand-dk);font-weight:700}
-.ome-menu-row .ome-menu-cat{flex:1;display:flex;align-items:center;gap:9px;padding:10px 10px;
-  border-radius:10px;font-size:max(12px,calc(14px*var(--ome-fz)));font-weight:500;color:var(--ome-ink)}
+.ome-menu-cat{padding:var(--ome-sp-3) 10px var(--ome-sp-1);font-size:max(12px,calc(12.5px*var(--ome-fz)));font-weight:500;color:var(--ome-text-2)}
+.ome-menu-latest{padding-bottom:var(--ome-sp-3);margin-bottom:var(--ome-sp-2);border-bottom:1px solid var(--ome-line)}
+.ome-menu-group a.ome-menu-link,.ome-menu-children a.ome-menu-link{padding-block:7px}
 .ome-menu-toggle{width:34px;flex-shrink:0;border:none;background:transparent;color:var(--ome-muted);
   cursor:pointer;font-size:12px;display:grid;place-items:center;transition:transform .15s}
 .ome-menu-toggle.open{transform:rotate(90deg)}
 .ome-menu-children{overflow:hidden;max-height:0;transition:max-height .2s ease;padding-left:14px}
-.ome-menu-children.open{max-height:900px}
+.ome-menu-children.open{max-height:1400px}
 .ome-menu-ic{width:18px;text-align:center;flex-shrink:0;font-size:14px}
 @media(max-width:640px){
   .ome-nav-logo span.txt{display:none}
@@ -967,7 +968,7 @@ body{padding-bottom:0!important}
 @media(max-width:700px){
   .ome-theme-btn,.ome-drawer-close{width:40px;height:40px}
   .ome-menu-toggle{width:40px}
-  .ome-menu-row a.ome-menu-link,.ome-menu-row .ome-menu-cat,.ome-settings-row,.ome-theme-swatch{min-height:40px}
+  .ome-menu-row a.ome-menu-link,.ome-settings-row,.ome-theme-swatch{min-height:40px}
 }
 
 /* ── ฟุตเตอร์กลางล่างสุด (ฉีดโดย shell.js ทุกหน้า) ─────────────────── */

@@ -516,7 +516,7 @@
   /* ── ไม่อยู่บนหน้าแรก + จัดหน้าแรก ── */
   var BOX_EL = { todo: 'boxTodo', money: 'boxMoney', invest: 'boxInvest', learn: 'boxLearn', health: 'boxHealth', meals: 'boxMeals' };
   var BOX_HREF = { money: 'budget.html', invest: 'invest.html', learn: 'area.html?a=edu', health: 'health.html', meals: 'cooking.html' };
-  var MORE = [['ins', 'insurance.html'], ['car', 'car.html'], ['war', 'receipts.html'], ['mnt', 'maintenance.html'], ['files', 'area.html?a=work']];
+  var MORE = [['ins', 'insurance.html'], ['car', 'car.html'], ['war', 'receipts.html'], ['mnt', 'maintenance.html'], ['files', 'apps.html']];
   function layout() { return HM.cleanLayout(lsGet(LAYOUT_KEY)); }
   function saveLayout(l) { try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(l)); } catch (e) {} applyLayout(); renderMore(); }
   function applyLayout() {
