@@ -165,7 +165,7 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     const { wasmHits } = await setup(context, page, { wasm: '404' });
     await page.goto('/cad-pro.html');
     await expect(page.locator('#craGate')).toBeVisible();
-    const mb = ((LIB.files['cadcraft_app.js'].bytes + WASM_BYTES) / 1048576).toFixed(1);
+    const mb = ((LIB.files['cadcraft_app.js'].brotli + LIB.wasm.brotli) / 1048576).toFixed(1); // ขนาดที่ดาวน์โหลดจริง (บีบอัด)
     await expect(page.locator('#craSimple')).toBeVisible();
     await expect(page.locator('#craSimple')).toHaveAttribute('href', 'cad.html');
     await expect(page.locator('#craGo')).toContainText(mb + ' MB');
@@ -175,12 +175,13 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     await expect(page.locator('#craErr')).toBeVisible();
   });
 
-  test('แท็บเล็ต 820 แนวตั้ง: บอก MB + แนะนำหมุนจอ + ปุ่มเปิดต่อ · ไม่มีลิงก์หน้าแบบง่าย', async ({ context, page }) => {
+  test('แท็บเล็ต 820 แนวตั้ง: บอก MB + ปุ่มเปิดต่อ (ใช้แนวตั้งได้ ไม่แนะนำหมุนจอ) · ไม่มีลิงก์หน้าแบบง่าย', async ({ context, page }) => {
     await page.setViewportSize({ width: 820, height: 1180 });
     const { wasmHits } = await setup(context, page, { wasm: '404' });
     await page.goto('/cad-pro.html');
     await expect(page.locator('#craGate')).toBeVisible();
-    await expect(page.locator('#craGateHint')).toBeVisible();
+    await expect(page.locator('#craGateText')).toContainText('MB');
+    await expect(page.locator('#craGateHint')).toBeHidden();
     await expect(page.locator('#craSimple')).toBeHidden();
     await expect(page.locator('#craGo')).toHaveClass(/primary/);
     expect(wasmHits).toEqual([]);
@@ -675,5 +676,119 @@ test.describe('Plano: แม่แบบและบล็อกไทย', () =
     await page.locator('[data-tpl="a3-landscape"]').click();
     await expect(page.locator('.toast').filter({ hasText: "Couldn't load the template" })).toBeVisible();
     expect(await doc(app)).toBeNull();
+  });
+});
+
+test.describe('Plano บนจอสัมผัส', () => {
+  test.setTimeout(120000);
+  const doc = (app) => app.evaluate(() => window.cadcraft.docInspect().catch(() => null));
+  const run = (app, cmd, args) => app.evaluate(([c, a]) => window.cadcraft.execute(c, a), [cmd, args]);
+
+  async function touchCad(browser, width, height) {
+    const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    const { errors } = await setup(context, page);
+    await page.goto('/cad-pro.html');
+    await expect(page.locator('#craGate')).toBeVisible();
+    await page.locator('#craGo').tap();
+    const app = await ready(page);
+    await page.locator('#craFile').setInputFiles({ name: 'plan.dxf', mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
+    await expect.poll(async () => (await doc(app))?.entityCount, { timeout: 30000 }).toBe(5);
+    const ui = () => app.evaluate(() => window.cadcraft.uiInspect());
+    await expect.poll(async () => (await ui()).ui.showPalettes).toBe(false);
+    await run(app, 'view.set', { center: [50, 40], height: 200 });
+    const view = () => run(app, 'view.get', {});
+    const f = /** @type {{x:number,y:number}} */ (await page.locator('#craFrame').boundingBox());
+    const cdp = await context.newCDPSession(page);
+    const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0] + f.x, y: p[1] + f.y, id: i + 1 })) });
+    const frame = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    const drag = async (from, to, { hold = false } = {}) => {
+      await send('touchStart', from);
+      if (hold) await page.waitForTimeout(450); // กดค้าง = ท่าที่นับด้วยเวลา (HOLD_MS 380)
+      for (let i = 1; i <= 10; i++) { await send('touchMove', from.map((p, k) => [p[0] + (to[k][0] - p[0]) * i / 10, p[1] + (to[k][1] - p[1]) * i / 10])); await frame(); }
+      await send('touchEnd', []);
+    };
+    const hold = async (p) => { await send('touchStart', [p]); await page.waitForTimeout(450); await send('touchEnd', []); };
+    const tap = (p) => page.touchscreen.tap(p[0] + f.x, p[1] + f.y);
+    // พิกเซลใน iframe ของจุดในแบบ
+    const at = async (x, y) => {
+      const v = await view(), r = (await ui()).canvasRect, k = v.viewportPx[1] / v.height;
+      return [r[0] + r[2] / 2 + (x - v.center[0]) * k, r[1] + r[3] / 2 - (y - v.center[1]) * k];
+    };
+    return { context, page, app, errors, ui, view, drag, hold, tap, at };
+  }
+
+  for (const [w, h] of [[390, 844], [820, 1180]]) {
+    test(`${w}: ปัดนิ้วเดียว = เลื่อนแบบตามนิ้ว · ถ่างสองนิ้ว = ซูม · ปัดบนเมนูแบบไม่ขยับ`, async ({ browser }) => {
+      const { context, page, errors, view, drag, tap } = await touchCad(browser, w, h);
+      const v0 = await view(), k = v0.height / v0.viewportPx[1], X = w > 700 ? 300 : 0; // จอกว้างกว่า 700 มีแผงเครื่องมือด้านซ้าย
+      await drag([[150 + X, 350]], [[230 + X, 450]]);
+      await expect.poll(async () => (await view()).center[0]).toBeCloseTo(50 - 80 * k, 1);
+      expect((await view()).center[1]).toBeCloseTo(40 + 100 * k, 1);
+      expect((await view()).height).toBeCloseTo(200, 3);
+      const mid = await view();
+      await drag([[140 + X, 400], [240 + X, 400]], [[90 + X, 400], [290 + X, 400]]);
+      await expect.poll(async () => (await view()).height).toBeCloseTo(100, 0);
+      await drag([[90 + X, 400], [290 + X, 400]], [[140 + X, 400], [240 + X, 400]]);
+      await expect.poll(async () => (await view()).height).toBeCloseTo(200, 0);
+      expect(Math.abs((await view()).center[0] - mid.center[0])).toBeLessThan(2);
+
+      const still = await view();
+      await tap([268, 45]); // เมนู "วาด"
+      await page.waitForTimeout(400); // เมนูวาดบน canvas ไม่มีสถานะให้รอ
+      await drag([[w > 700 ? 340 : 200, 400]], [[w > 700 ? 340 : 200, 250]]);
+      await page.waitForTimeout(300);
+      expect(await view()).toEqual(still);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
+
+  test('390: เขียนเส้นด้วยการแตะ · เลื่อนระหว่างเขียนได้ · กดค้าง = จบคำสั่ง · กดค้างแล้วลาก = กรอบเลือก · แตะใกล้เส้น = เลือก', async ({ browser }) => {
+    const { context, page, app, errors, ui, drag, hold, tap, at } = await touchCad(browser, 390, 844);
+    await page.locator('#cpTools').tap();
+    await expect.poll(async () => (await ui()).ui.showToolsets).toBe(true);
+    await tap([28, 204]); // เครื่องมือเส้นตรง
+    await expect.poll(async () => (await ui()).session.running).toBe('line');
+    await expect.poll(async () => (await ui()).ui.showToolsets).toBe(false); // แผงหลบให้เห็นแบบ
+    await tap([100, 450]);
+    await expect.poll(async () => (await ui()).session.prompt).toContain('Undo');
+    await drag([[200, 300]], [[200, 340]]);
+    expect((await ui()).session.running).toBe('line');
+    await tap([250, 520]);
+    await expect.poll(async () => (await doc(app)).entityCount).toBe(6);
+    await hold([300, 600]);
+    await expect.poll(async () => (await ui()).session.running).toBe(null);
+    expect((await doc(app)).entityCount).toBe(6);
+
+    await run(app, 'view.set', { center: [50, 40], height: 200 });
+    const c = await at(100, 30); // เส้นตั้ง x=100
+    await tap([c[0] + 7, c[1]]); // คลาดไป 7 พิกเซล
+    await expect.poll(async () => (await ui()).session.selection.length).toBe(1);
+    await app.evaluate(() => window.cadcraft.request('ui.key', { key: 'Escape' }));
+    await expect.poll(async () => (await ui()).session.selection.length).toBe(0);
+    await drag([await at(30, 50)], [await at(70, 10)], { hold: true }); // ครอบวงกลม
+    await expect.poll(async () => (await ui()).session.selection.length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('แถบหัวมือถือแถวเดียวไม่ล้น · หมุน/ขยายจอแล้วแผงกลับมา · ค่าแผงที่บันทึกไว้ไม่ถูกจอแคบเปลี่ยน', async ({ browser }) => {
+    const { context, page, app, errors, ui } = await touchCad(browser, 360, 740);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+    expect((await page.locator('.cra-bar').boundingBox())?.height).toBeLessThan(56);
+    expect((await ui()).ui.showToolsets).toBe(false);
+    await expect(page.locator('#craStatus')).toHaveText('พร้อมใช้');
+    const saved = await app.evaluate(() => {
+      localStorage.setItem('cadcraft.test', '{"showPalettes":false,"showToolsets":false,"x":1}');
+      const v = JSON.parse(localStorage.getItem('cadcraft.test') || '{}');
+      localStorage.removeItem('cadcraft.test');
+      return v;
+    });
+    expect(saved).toEqual({ showPalettes: true, showToolsets: true, x: 1 });
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await expect.poll(async () => { const u = (await ui()).ui; return [u.showPalettes, u.showToolsets, u.showViewcube]; }).toEqual([true, true, true]);
+    expect(errors).toEqual([]);
+    await context.close();
   });
 });

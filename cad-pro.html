@@ -47,13 +47,28 @@ html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-
 .cra-rec-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cra-rec-meta{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .cp-tpl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-2)}
-/* จอแคบ: ปุ่มบนแถบอยู่ใน 2 แถว (โทรศัพท์) / 1 แถว (แท็บเล็ต) — ปุ่มล่าสุด/เต็มจอเหลือไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
+#cpTools{display:none}
+/* จอแคบ: ปุ่มล่าสุด/เต็มจอเหลือไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
 @media (max-width:900px){
   .cra-bar{gap:var(--ome-sp-2)}
   .cra-side{flex:1 1 72px;justify-content:flex-end}
   #craFull,#craRecentBtn{gap:0;padding-inline:0;width:40px}
   #craFull span,#craRecentBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* มือถือ: แถบหัวแถวเดียว ทุกปุ่มเหลือไอคอน แอปได้ความสูงที่เหลือ */
+@media (max-width:700px),(max-width:960px) and (max-height:500px){
+  .cra-bar{flex-wrap:nowrap;gap:var(--ome-sp-2);padding:var(--ome-sp-1) var(--ome-sp-2)}
+  .cra-bar .crumb{display:none}
+  .cra-bar h1{position:absolute;clip-path:inset(50%);white-space:nowrap}
+  .cra-bar > button{flex:none;width:40px;padding:0;gap:0;justify-content:center}
+  .cra-bar > button > span{position:absolute;clip-path:inset(50%);white-space:nowrap}
+}
+@media (max-width:700px){#cpTools:not(:disabled){display:inline-flex}}
+/* เต็มจอบน iPhone: ซ่อนแถบเมนูของเว็บ เหลือแถบหัวของหน้านี้ไว้กดออก */
+html.cra-max .ome-nav{display:none}
+html.cra-max .page{padding-top:env(safe-area-inset-top)}
+/* แป้นพิมพ์ขึ้น: แอปได้ทั้งจอที่เหลือ */
+html.cra-kb .ome-nav,html.cra-kb .cra-bar{display:none}
 </style>
 </head>
 <body data-layout="app">
@@ -64,6 +79,7 @@ html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-
   <nav class="crumb"><a href="apps.html" data-i18n="cp.crumb">งาน</a></nav>
   <h1 data-i18n="cp.h1">Plano</h1>
   <button class="btn" id="craOpen" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="cp.open">เปิดไฟล์</span></button>
+  <button class="btn" id="cpTools" type="button" disabled data-cra-ready><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil-ruler"/></svg><span data-i18n="cp.tools">เครื่องมือ</span></button>
   <button class="btn" id="craRecentBtn" type="button" disabled hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-history"/></svg><span data-ome-t="craftapp.recent">ล่าสุด</span></button>
   <button class="btn" id="cpTpl" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-plus"/></svg><span data-i18n="cp.tpl">แม่แบบ</span></button>
   <button class="btn" id="cpLegacy" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-pen-line"/></svg><span data-i18n="cp.legacy">เปิดงานเดิม</span></button>
