@@ -47,6 +47,18 @@
 .mk-rows span{flex:1;min-width:0;line-height:1.45;overflow-wrap:anywhere}
 .mk-rows b{font-size:var(--ome-fs-lg);font-variant-numeric:tabular-nums;white-space:nowrap}.mk-rows b small{margin-left:4px;color:var(--game-dim);font-size:var(--ome-fs-sm);font-weight:400}
 .game .mk-tool .gone{width:44px;height:44px;padding:0;background:none;color:var(--game-dim)}
+.deck{height:min(100cqh,560px);width:min(560px,100%);grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);justify-items:stretch;gap:12px}
+.mk-tool.deck .left{min-height:1.5em;font-size:var(--ome-fs-md);color:var(--game-dim);font-variant-numeric:tabular-nums}
+.mk-card{grid-row:2;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:18px 20px;border-radius:26px;background:var(--sp-bub);box-shadow:var(--sp-float)}
+.mk-card.tap{cursor:pointer}.mk-card p{overflow-wrap:anywhere}
+.mk-tool .mk-card .q{margin:auto;font-size:var(--ome-fs-2xl);font-weight:600;line-height:1.4}
+.mk-tool .mk-card.open .q{margin:0;font-size:var(--ome-fs-md);color:var(--game-dim)}
+.mk-tool .mk-card .a{text-align:left;white-space:pre-line;line-height:1.75}
+.deck .mk-card .slot{margin:auto;height:min(80px,30cqh)}
+.deck .mk-act{grid-row:3;margin:0}.game .deck .mk-act > *{flex:1;min-height:48px}
+.mk-more{grid-row:4;display:flex;justify-content:center;gap:8px}.game .mk-more > *{min-height:44px}
+.mk-added{margin:0;color:var(--game-dim)}.mk-added:empty{display:none}
+.mk-cards .mk-rows{margin:0;padding:0 8px 16px 18px;background:none;box-shadow:none}.mk-rows .ome-icon{flex:none;color:var(--game-jade)}
 .mk-name{position:relative;max-width:100%;padding:0 46px}.game .mk-name .gone{position:absolute;right:0;top:50%;margin-top:-22px}
 .game .mk-times{margin-top:14px}.game .mk-times button{min-height:44px;padding:0 14px}.game .mk-times [aria-pressed="true"]{background:var(--ome-accent);color:var(--ome-on-accent)}
 
@@ -67,7 +79,7 @@
 .mk-bar{display:flex;gap:8px}.game .mk-bar > *{height:48px}.mk-bar .primary{flex:1}
 /* แป้นพิมพ์เปิดอยู่: เหลือของที่สร้าง โจทย์ โค้ด ปุ่ม */
 .kb .mk{grid-template-rows:minmax(84px,1fr) fit-content(82%)}.kb .mk-sheet{padding-bottom:10px;gap:8px;max-height:none}.kb .mk-top{display:none}.game.kb .mk-ed{max-height:150px}.kb :is(.mk-seg,.g-talk > img,.mk-times,.mk-act,.mk-pick){display:none}.kb .g-bub{padding:8px 14px;line-height:1.5}
-.kb .mk-stage{padding-top:10px;padding-bottom:6px}.kb .mk-tool .d{display:none}
+.kb .mk-stage{padding-top:10px;padding-bottom:6px}.kb :is(.mk-tool .d,.mk-more){display:none}
 
 /* ── กล่องโค้ดทั้งหมด / เพิ่มวันสอบ ── */
 .mk-code ol{list-style:none;margin:0;padding:0 16px 20px;display:grid;gap:14px}
@@ -88,6 +100,7 @@
 <main class="page" id="mk"></main>
 <script src="learn-core.js"></script>
 <script src="codespace-make-core.js"></script>
+<script src="codespace-make-cards.js"></script>
 <script src="codespace-make.js"></script>
 </body>
 </html>

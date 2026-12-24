@@ -151,7 +151,7 @@ test('ดาว 5 เล่นจริง: ป้ายแสดงรายก
   await page.keyboard.press('ArrowDown'); await key('turnRight()').click(); await page.keyboard.press('ArrowDown'); await key('charge(fuel)').click();
   await expect(code).toHaveValue(C.level('p5-7').solution); await page.click('#cs-run');
   await expect(page.locator('.cs-win h2')).toHaveText('Bolt ได้กลับบ้านแล้ว', { timeout: 20000 }); await expect(page.locator('.cs-win .st.on')).toHaveCount(3); await page.click('#cs-next');
-  await expect(page.locator('.cs-base .rk')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveCount(0);
+  await expect(page.locator('.cs-base .rk')).toHaveCount(7); await expect(page.locator('#cs-go')).toHaveAttribute('href', '#web'); // จบชุด = ปุ่มพาไปชุดถัดไป
   expect(errors).toEqual([]);
 });
 
@@ -682,6 +682,16 @@ test('เลือกภาษาบนจอแคบ: ปุ่มเดีย
   await chip('data').click(); expect(await sets()).toEqual(['xl', 'sql', 'py', 'plot', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#xl$/);
   await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(6); await chip('all').click(); await expect(rows).toHaveCount(16); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
+});
+
+test('เล่นจบชุด: ปุ่มหลักพาไปชุดถัดไปของสายที่ยังไม่จบ · วนกลับชุดต้นสาย · จบครบทั้งสายไม่มีปุ่ม', async ({ page }) => {
+  const data = { ...sqlDone(99), ...plotDone(99), ...shDone(99), ...pyDone(99), ...pydDone(99) }, go = page.locator('#cs-go');
+  await page.addInitScript(() => localStorage.setItem('tanot:codespace:track', 'data'));
+  const errors = await open(page, 'xl', { ...xlDone(99), ...sqlDone(99) }); await expect(go).toHaveText('ต่อไป: Python'); // ข้าม SQL ที่จบแล้ว
+  await go.click(); await expect(page).toHaveURL(/#py$/); await expect(page.locator('#cs-pick')).toContainText('Python'); await expect(go).toHaveText('เริ่มภารกิจ');
+  const see = async (save) => { await page.evaluate((s) => { localStorage.setItem('tanot:codespace:save', JSON.stringify(s)); location.hash = 'js'; }, save); await expect(page.locator('#cs-pick')).toContainText('JavaScript'); await page.evaluate(() => { location.hash = 'git'; }); await expect(page.locator('#cs-pick')).toContainText('Git'); };
+  await see({ ...data, ...gitDone(99) }); await expect(go).toHaveAttribute('href', '#xl');
+  await see({ ...data, ...gitDone(99), ...xlDone(99) }); await expect(go).toHaveCount(0); expect(errors).toEqual([]);
 });
 
 /* AI จำลอง: จำคำขอไว้ใน asks แล้วตอบตาม reply (null = โควตาหมด) */
