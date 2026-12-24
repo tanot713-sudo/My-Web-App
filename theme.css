@@ -1417,6 +1417,18 @@ html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
 .lp-stage[data-k="gameCard"] > .lp-ask { flex: 1 0 auto; display: grid; place-content: center; text-align: center; }
 .lp-ask.sm { font-size: 22px; }
 .lp-stage[data-k="packCard"] .list-row { padding-inline: 0; }
+/* ภาพคำศัพท์ (ภาพ → คำ / คำ → ภาพ): ภาพพื้นขาว วางบนช่อง --lp-panel */
+.lp-app .lp-pic { display: grid; place-items: center; width: min(100%, 300px, 36dvh); aspect-ratio: 1; box-sizing: border-box; padding: 8px; border-radius: 12px; overflow: hidden; background: var(--lp-panel); }
+.lp-app .lp-pic.small { width: min(60%, 200px, 24dvh); }
+.lp-pic img { display: block; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.lp-four { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lp-app .lp-four .btn.item { flex-direction: column; gap: 2px; min-height: 76px; height: auto; white-space: normal; overflow-wrap: anywhere; }
+.lp-four .btn.item small { font-family: var(--ome-f); font-size: var(--ome-fs-sm); font-weight: 500; }
+.lp-four.one { grid-template-columns: minmax(0, 1fr); }
+.lp-four:has(> .pic) { width: min(100%, 52dvh, 490px); align-self: center; }
+.lp-app .lp-four .btn.item.pic { padding: 0 0 4px; }
+.lp-app .lp-four .btn.item.pic:not(:has(small)) { padding: 0; }
+.lp-app .lp-four .lp-pic { width: 100%; border-radius: 8px; }
 /* การ์ตูนบทฟัง: ช่องเดียวต่อจอ ลูกโป่งอยู่บนที่ว่างด้านบนของภาพ (ภาพขาวดำ จึง multiply ลงบนพื้นช่องได้ทั้งสองธีม) */
 .lp-app .lp-comic { width: min(100%, 440px, 43dvh); margin: 0; padding: 12px 12px 0; box-sizing: border-box; border-radius: 10px; overflow: hidden; background: var(--lp-panel); color: var(--lp-panel-ink); }
 .lp-comic figcaption { position: relative; z-index: 1; display: grid; gap: 4px; align-content: center; min-height: 84px; padding: 10px 14px; border: 2px solid currentColor; border-radius: 18px; background: var(--lp-panel); font-size: var(--ome-fs-base); }
