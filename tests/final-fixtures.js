@@ -118,6 +118,7 @@ function languages(h) {
     ['wrong-open', async (p) => { await dom(p, '[data-k=wrongList] > summary'); }],
     // ฝึกฝน
     ['practice', async (p) => { await lang(p, 'lang-en'); await k(p, 'tab-practice'); }],
+    ['practice-folds', async (p) => { await p.locator('.lp-fold').evaluateAll((d) => d.forEach((x) => { x.open = true; })); }],
     ['practice-speak', async (p) => { await dom(p, '.btn.ghost.icon.sm[aria-label]'); await settle(p, 500); }],
     ['practice-category', async (p) => { await k(p, 'category', ':nth-child(2)'); }],
     ['practice-wrong', async (p) => { await val(p, '[data-k=answer]', 'zzz'); await k(p, 'check'); }],
@@ -135,9 +136,9 @@ function languages(h) {
     ['flashcard-remembered', async (p) => { await k(p, 'remembered'); }],
     ['mode-translate', async (p) => { await k(p, 'mode-translate'); }],
     ['note-type', async (p) => { await val(p, '[data-k=note]', 'Note written by the learner'); await settle(p, 200); }],
-    ['note-write', async (p) => { await dom(p, '.segmented.shrink-0 button:nth-child(2)'); await settle(p, 300); }],
+    ['note-write', async (p) => { await dom(p, '[data-k=noteFold] .segmented button:nth-child(2)'); await settle(p, 300); }],
     ['note-ocr', async (p) => { await k(p, 'noteOcr'); await settle(p, 700); }],
-    ['note-type-back', async (p) => { await dom(p, '.segmented.shrink-0 button:nth-child(1)'); await settle(p, 300); }],
+    ['note-type-back', async (p) => { await dom(p, '[data-k=noteFold] .segmented button:nth-child(1)'); await settle(p, 300); }],
     ['sync', async (p) => { await k(p, 'sync'); await settle(p, 600); }]
   );
   // ฝึกเขียน
@@ -156,11 +157,9 @@ function languages(h) {
   states.push(['writing-en-dictation-check', async (p) => { await val(p, '[data-k=dictInput]', 'zzz'); await k(p, 'dictCheck'); await settle(p, 300); }]);
   states.push(['writing-en-translate', async (p) => { await k(p, 'sub-translate'); await settle(p, 300); }]);
   states.push(['writing-en-translate-quick', async (p) => { await val(p, 'textarea', 'zzz'); await k(p, 'quick'); await settle(p, 300); await k(p, 'aiCheck'); await settle(p, 300); }]);
-  states.push(['writing-picker', async (p) => { await k(p, 'pickLang'); await settle(p, 300); }]);
-  states.push(['writing-picker-close', async (p) => { await k(p, 'pickLang'); }]);
-  LANG_IDS.forEach((id) => states.push([`writing-${id}`, async (p) => { await k(p, 'pickLang'); await k(p, 'pickLangItem', `[data-lang="${id}"]`); await settle(p, 350); }]));
+  LANG_IDS.forEach((id) => states.push([`writing-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-writing'); await settle(p, 350); }]));
   ['lang-cn', 'lang-jp', 'lang-kr', 'lang-ru', 'lang-vn', 'lang-in', 'lang-ar', 'lang-de', 'lang-mm'].forEach((id) => {
-    states.push([`script-${id}`, async (p) => { await k(p, 'pickLang'); await k(p, 'pickLangItem', `[data-lang="${id}"]`); await settle(p, 300); await k(p, 'reveal'); await settle(p, 350); }]);
+    states.push([`script-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-writing'); await settle(p, 300); await k(p, 'reveal'); await settle(p, 350); }]);
     states.push([`script-${id}-rate`, async (p) => { await dom(p, '[data-k=rate2]'); await settle(p, 250); }]);
   });
   // ข้อสอบ

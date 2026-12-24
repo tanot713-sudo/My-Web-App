@@ -172,7 +172,7 @@ async function open(page, o = {}) {
   }, { seed: o.seed, lang: o.lang, sync: o.sync });
   await page.goto('/languages.html#lang-en');
   await page.waitForSelector('nav.ome-nav');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="planCard"]')).toBeVisible();
   return { errors, hits };
 }
@@ -211,7 +211,7 @@ test('หน้า: เปลี่ยนคำใหม่ต่อวัน �
   await expect(page.locator('[data-k="planToday"]')).toHaveText('วันนี้: ใหม่ 0/20 · ทวน 0');
   expect(await lsGet(page, 'lang-practice:plan')).toEqual({ 'lang-en': { n: 20 } });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="planN"]')).toHaveValue('20');
   expect(errors).toEqual([]);
 });

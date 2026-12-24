@@ -81,6 +81,7 @@ test.describe('lang-data (ข้อมูล)', () => {
 async function openPractice(page) {
   await page.goto('/languages.html#lang-en');
   await expect(page.locator('[data-k="workCategory"]')).toHaveCount(10);
+  await page.locator('.lp-fold').evaluateAll((d) => d.forEach((x) => { x.open = true; }));
 }
 
 test('หน้า: กลุ่ม "งาน" แยกจากหมวดเดิม → ฟังแล้วพิมพ์ในหมวดงาน → บันทึก progress ด้วยคีย์หมวดงาน', async ({ page }) => {

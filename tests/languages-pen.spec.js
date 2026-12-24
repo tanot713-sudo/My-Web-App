@@ -121,6 +121,7 @@ test('จีน: ฝ่ามือยกขึ้นกลางเส้น �
 test('โน้ตลายมือ: เขียนแล้วออกทันที ลายมือยังอยู่', async ({ page }) => {
   await open(page, 'อังกฤษ');
   await page.locator('[data-k="tab-practice"], [data-k="tab-phrases"]').first().click();
+  await page.locator('[data-k="noteFold"] > summary').click();
   await page.getByRole('button', { name: 'เขียนด้วยมือ' }).click();
   const pad = page.locator('canvas').first();
   await pad.scrollIntoViewIfNeeded();

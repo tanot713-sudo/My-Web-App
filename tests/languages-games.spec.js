@@ -148,7 +148,7 @@ async function openGames(page, mode) {
   await page.route('**/lang-packs/lang-*', (r) => r.fulfill({ status: 200, contentType: 'application/gzip', body: GZ }));
   await page.route('**/api/ocr**', (r) => { hits.ocr++; return r.fulfill({ status: 500, body: '{}' }); });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   await page.click('[data-k="pmode-' + mode + '"]');
   await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
@@ -276,7 +276,7 @@ test('หน้า: มือถือ 390px — ปุ่มเกมแตะ 
   await page.route('**/lang-packs/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(INDEX) }));
   await page.route('**/lang-packs/lang-*', (r) => r.fulfill({ status: 200, contentType: 'application/gzip', body: gz }));
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   for (const mode of ['cloze', 'scramble', 'pairs']) {
     await page.click('[data-k="pmode-' + mode + '"]');
     await expect(page.locator('[data-k="gameCard"]')).toBeVisible();

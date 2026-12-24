@@ -1356,3 +1356,37 @@ html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
   @view-transition{navigation:auto}
   ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 }
+
+/* ทุกโหมด (ฝึกฝน/เขียน/ข้อสอบ/ฟัง-พูด) หน้าตาเดียวกับเส้นทาง: เนื้อหาวางบนพื้นสีของภาษา ไม่มีกล่องขาว */
+.lp-app { --ome-fill: var(--lp-soft); --ome-fill-hover: var(--lp-line); background: var(--lp-bg); color: var(--lp-ink); }
+.lp-app main > .overflow-y-auto > div { box-sizing: border-box; max-width: 640px; margin-inline: auto; padding: 20px 20px 48px; }
+.lp-app .bg-gray-50, .lp-app .bg-gray-100, .lp-app .bg-white { background: var(--lp-bg); }
+.lp-app .card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lp-app .card .card, .lp-app .card + .card { padding-top: 20px; border-top: 1px solid var(--lp-line); }
+.lp-app .rounded-xl.border { border-color: var(--lp-line); border-width: 1px 0 0; border-radius: 0; padding-inline: 0; }
+.lp-app .rounded-xl.border:is(.bg-green-50, .bg-amber-50, .bg-red-50) { border-width: 0; border-radius: var(--ome-radius-lg); padding-inline: 16px; }
+.lp-app .rounded-xl.bg-brandLight { border-radius: var(--ome-radius-md); background: var(--lp-soft); padding-inline: 12px; }
+.lp-app .segmented { display: flex; flex-wrap: nowrap; gap: 0 var(--ome-sp-5); max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+@media (min-width: 700px) { .lp-app .segmented { flex-wrap: wrap; } }
+.lp-app .segmented > button { flex: none; min-width: 0; height: auto; min-height: 44px; padding: 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--lp-ink-2); font-size: var(--ome-fs-base); font-weight: 400; }
+.lp-app .segmented > button[aria-pressed="true"] { border-color: var(--ome-accent); color: var(--lp-ink); font-weight: 700; }
+.lp-app .segmented > button:not([aria-label]) svg { display: none; }
+.lp-app .segmented > button[aria-label] { min-width: 44px; justify-content: center; }
+.lp-app .chip { height: auto; min-height: 40px; border: 1px solid var(--ome-ctrl); background: none; color: var(--lp-ink); }
+.lp-app .chip:is([aria-pressed="true"], .on) { border-color: var(--lp-accent); background: var(--lp-accent); color: var(--lp-on); }
+.lp-app .stat-card { min-height: 64px; padding: 12px 0; border: 0; border-top: 1px solid var(--lp-line); border-radius: 0; background: none; }
+.lp-app .stat-card[data-k="flashcard"] { padding: 32px 0; }
+.lp-app .btn.item { min-height: 56px; padding: 8px 16px; border: 1px solid var(--ome-ctrl); background: none; font-size: var(--ome-fs-lg); }
+.lp-app .btn.primary.lg:not(.lp-go) { min-height: 56px; font-size: var(--ome-fs-lg); }
+.lp-app .btn.danger { border: 1px solid var(--ome-err-ink); background: none; color: var(--ome-err-ink); }
+.lp-app .btn.bg-green-50 { border-color: var(--ome-ok-ink); background: var(--ome-ok-soft); }
+.lp-app .btn.bg-red-50 { border-color: var(--ome-err-ink); background: var(--ome-err-soft); }
+.lp-app .callout { background: var(--lp-soft); color: var(--lp-ink); }
+.lp-app .badge.accent { padding: 0; background: none; }
+.lp-app :is(.input, .textarea, .select):not(.lp-langs *) { border-color: var(--ome-ctrl); background-color: transparent; }
+.lp-app .input { min-height: 56px; font-size: var(--ome-fs-lg); }
+.lp-fold { border-top: 1px solid var(--lp-line); }
+.lp-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--ome-sp-3); min-height: 52px; cursor: pointer; list-style: none; }
+.lp-fold > summary::-webkit-details-marker { display: none; }
+.lp-fold > summary small { min-width: 0; color: var(--lp-ink-2); font-size: var(--ome-fs-sm); text-align: right; }
+.lp-fold[open] { padding-bottom: 20px; }

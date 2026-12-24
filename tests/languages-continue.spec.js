@@ -104,7 +104,7 @@ test('หลายภาษา: เปิดมาที่ภาษาล่า
   await expect(k(page, 'continueReview')).toContainText('2');
   await expect(k(page, 'continueReview')).toHaveAttribute('href', 'review.html#lang');
   await k(page, 'continue').click();
-  await expect(page.getByText((await phrase(page, 'lang-jp', A, 2)).thai, { exact: true }).last()).toBeVisible();
+  await expect(page.getByText((await phrase(page, 'lang-jp', A, 2)).thai, { exact: true }).filter({ visible: true }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +114,7 @@ test('คำที่เคยตอบผิด: เฉพาะภาษาท
   await k(page, 'wrongList').locator('summary').click();
   await expect(k(page, 'wrongRow')).toHaveCount(1);
   await k(page, 'wrongRow').click();
-  await expect(page.getByText((await phrase(page, 'lang-en', A, 1)).thai, { exact: true }).last()).toBeVisible();
+  await expect(page.getByText((await phrase(page, 'lang-en', A, 1)).thai, { exact: true }).filter({ visible: true }).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -122,7 +122,9 @@ test('ภาษาเดียว: ตอบ → ข้อต่อไป → �
   const errors = await open(page);
   await pick(page, 'lang-en');
   await k(page, 'tab-practice').click();
+  await k(page, 'catFold').locator('summary').click();
   await k(page, 'category').filter({ hasText: B }).click();
+  await expect(k(page, 'catFold')).not.toHaveAttribute('open'); // เลือกแล้วพับ เห็นโจทย์ทันที
   await k(page, 'mode-dictation').click();
   await k(page, 'answer').fill((await phrase(page, 'lang-en', B, 0)).target);
   await k(page, 'check').click();
@@ -146,7 +148,7 @@ test('ข้อมูลเก่าที่ไม่มีเวลา: กล
   await expect(k(page, 'rail')).toHaveAttribute('data-lang', 'lang-kr');
   await expect(k(page, 'continueAt')).toContainText('ข้อ 3/');
   await k(page, 'continue').click();
-  await expect(page.getByText((await phrase(page, 'lang-kr', A, 2)).thai, { exact: true }).last()).toBeVisible();
+  await expect(page.getByText((await phrase(page, 'lang-kr', A, 2)).thai, { exact: true }).filter({ visible: true }).first()).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:progress') || 'null'))).toEqual(old);
   expect(errors).toEqual([]);
 });

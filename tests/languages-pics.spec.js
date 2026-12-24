@@ -267,7 +267,7 @@ async function open(page, o = {}) {
     return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id, name: u.searchParams.get('name'), size: 10, mime: req.headers()['content-type'] }) });
   });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"], [data-k="packDone"]').first()).toBeVisible();
   return { errors, api };
 }
@@ -591,7 +591,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8150)', 
       await page.route('**/api/files**', (r) => r.fulfill({ status: 200, contentType: 'image/png', body: PNG }));
       await page.route('**/api/ai/usage', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"remaining":9000}' }));
       await page.goto('/languages.html#lang-en');
-      await page.click('[data-k="src-pack"]');
+      await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
       await expect(page.locator('[data-k="packCard"], [data-k="packDone"]').first()).toBeVisible();
       return { ctx, page, errors };
     };
