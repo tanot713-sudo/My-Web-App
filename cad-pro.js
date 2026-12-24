@@ -9,8 +9,8 @@
 (function () {
   'use strict';
   window.OME_I18N.add('cp', {
-    th: { title: 'Plano | Tanot', crumb: 'งาน', h1: 'Plano', open: 'เปิดไฟล์', simple: 'ดู/แก้แบบง่ายในหน้า CAD', send: 'ส่งไปแก้ในหน้า CAD', legacy: 'เปิดงานเดิม', legacyName: 'งานเดิม', legacyFail: 'เปิดงานเดิมไม่ได้ — ข้อมูลเดิมยังอยู่ครบ', legacySkip: 'มี {n} ชิ้นที่แปลงไม่ได้ — ยังอยู่ในหน้า CAD', restoreTitle: 'พบงานที่ยังไม่ได้บันทึก', restoreYes: 'กู้คืน', restoreNo: 'ทิ้ง', tpl: 'แม่แบบ', tplTitle: 'เริ่มแบบใหม่จากแม่แบบ', a4l: 'A4 แนวนอน', a4p: 'A4 แนวตั้ง', a3l: 'A3 แนวนอน', a1l: 'A1 แนวนอน', newName: 'แบบใหม่', tplFail: 'โหลดแม่แบบไม่ได้ — ลองใหม่อีกครั้ง', blocks: 'เพิ่มบล็อกไทยในแบบที่เปิดอยู่', blocksOk: 'เพิ่มบล็อกไทยแล้ว', blocksUnit: 'เพิ่มบล็อกไทยแล้ว — บล็อกเป็นมิลลิเมตร แต่แบบนี้ตั้งหน่วยอื่นไว้', blocksNone: 'ยังไม่มีแบบที่เปิดอยู่', blocksFail: 'เพิ่มบล็อกไม่ได้ — ลองใหม่อีกครั้ง', close: 'ปิด' },
-    en: { title: 'Plano | Tanot', crumb: 'Work', h1: 'Plano', open: 'Open file', simple: 'View/edit simply on the CAD page', send: 'Send to the CAD page', legacy: 'Open earlier work', legacyName: 'Earlier work', legacyFail: "Couldn't open the earlier work. It is still intact", legacySkip: "{n} objects couldn't be converted. They are still on the CAD page", restoreTitle: 'Unsaved work found', restoreYes: 'Restore', restoreNo: 'Discard', tpl: 'Templates', tplTitle: 'New drawing from a template', a4l: 'A4 landscape', a4p: 'A4 portrait', a3l: 'A3 landscape', a1l: 'A1 landscape', newName: 'New drawing', tplFail: "Couldn't load the template. Try again", blocks: 'Add Thai blocks to the open drawing', blocksOk: 'Thai blocks added', blocksUnit: 'Thai blocks added. They are in millimetres, but this drawing uses another unit', blocksNone: 'No drawing is open', blocksFail: "Couldn't add the blocks. Try again", close: 'Close' }
+    th: { title: 'Plano | Tanot', tools: 'เครื่องมือ', crumb: 'งาน', h1: 'Plano', open: 'เปิดไฟล์', simple: 'ดู/แก้แบบง่ายในหน้า CAD', send: 'ส่งไปแก้ในหน้า CAD', legacy: 'เปิดงานเดิม', legacyName: 'งานเดิม', legacyFail: 'เปิดงานเดิมไม่ได้ — ข้อมูลเดิมยังอยู่ครบ', legacySkip: 'มี {n} ชิ้นที่แปลงไม่ได้ — ยังอยู่ในหน้า CAD', restoreTitle: 'พบงานที่ยังไม่ได้บันทึก', restoreYes: 'กู้คืน', restoreNo: 'ทิ้ง', tpl: 'แม่แบบ', tplTitle: 'เริ่มแบบใหม่จากแม่แบบ', a4l: 'A4 แนวนอน', a4p: 'A4 แนวตั้ง', a3l: 'A3 แนวนอน', a1l: 'A1 แนวนอน', newName: 'แบบใหม่', tplFail: 'โหลดแม่แบบไม่ได้ — ลองใหม่อีกครั้ง', blocks: 'เพิ่มบล็อกไทยในแบบที่เปิดอยู่', blocksOk: 'เพิ่มบล็อกไทยแล้ว', blocksUnit: 'เพิ่มบล็อกไทยแล้ว — บล็อกเป็นมิลลิเมตร แต่แบบนี้ตั้งหน่วยอื่นไว้', blocksNone: 'ยังไม่มีแบบที่เปิดอยู่', blocksFail: 'เพิ่มบล็อกไม่ได้ — ลองใหม่อีกครั้ง', close: 'ปิด' },
+    en: { title: 'Plano | Tanot', tools: 'Tools', crumb: 'Work', h1: 'Plano', open: 'Open file', simple: 'View/edit simply on the CAD page', send: 'Send to the CAD page', legacy: 'Open earlier work', legacyName: 'Earlier work', legacyFail: "Couldn't open the earlier work. It is still intact", legacySkip: "{n} objects couldn't be converted. They are still on the CAD page", restoreTitle: 'Unsaved work found', restoreYes: 'Restore', restoreNo: 'Discard', tpl: 'Templates', tplTitle: 'New drawing from a template', a4l: 'A4 landscape', a4p: 'A4 portrait', a3l: 'A3 landscape', a1l: 'A1 landscape', newName: 'New drawing', tplFail: "Couldn't load the template. Try again", blocks: 'Add Thai blocks to the open drawing', blocksOk: 'Thai blocks added', blocksUnit: 'Thai blocks added. They are in millimetres, but this drawing uses another unit', blocksNone: 'No drawing is open', blocksFail: "Couldn't add the blocks. Try again", close: 'Close' }
   });
   var LEGACY_KEY = 'tanot:cad:autosave';
   var T = function (k, v) { return window.OME_I18N.t('cp.' + k, v); };
@@ -30,6 +30,9 @@
     ext: '.dxf',
     mime: 'image/vnd.dxf',
     mimes: { '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png' },
+    touch: 'cad',
+    // แผงเลเยอร์/คุณสมบัติกว้าง 300 แผงเครื่องมือ 220 — จอแคบซ่อนไว้ก่อน เปิดได้จากปุ่มเครื่องมือและเมนูของแอป
+    narrowUi: [{ max: 900, set: { showPalettes: false } }, { max: 700, set: { showToolsets: false, showViewcube: false } }],
     phoneMax: 700,
     tabletMax: 900
   });
@@ -43,6 +46,8 @@
     var d = new Date(lastAt), z = function (n) { return ('0' + n).slice(-2); };
     return T(key) + ' ' + d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + ' ' + [d.getHours(), d.getMinutes(), d.getSeconds()].map(z).join('.') + '.dxf';
   }
+
+  $('cpTools').addEventListener('click', function () { app.command('ui.toggle.toolsets').catch(function () {}); });
 
   /* แม่แบบ + บล็อกไทย */
   var dlg = $('cpTemplates'), blocksBtn = $('cpBlocks');

@@ -27,6 +27,8 @@
    - multiDoc:true = แอปเปิดหลายเอกสารพร้อมกัน (CADCraft): สำเนากู้งานแยกแถวต่อเอกสาร เปิดไฟล์อื่นไม่ลบสำเนาเดิม · ลบเมื่อไม่มีเอกสารค้างบันทึกแล้ว
    - touch:true = แอปใช้บนจอสัมผัสได้: ปัด/ถ่างนิ้วผ่าน craft-touch.js · ปุ่มเต็มจอบน iPhone (ไม่มี Fullscreen API) = ซ่อนแถบเมนูเว็บ ·
      แป้นพิมพ์ขึ้น = ย่อหน้าตามพื้นที่ที่เหลือ · โหลดแอปไว้ในเครื่องแล้ว = เปิดเลยไม่ถามขนาดซ้ำ
+     'cad' = เพิ่มท่านิ้วบนแบบ (craft-touch-cad.js)
+   - narrowUi: [{max: <px>, set: {…}}] = ค่า ui.set ของแอปเมื่อจอกว้างไม่เกิน max (Plano: ซ่อนแผง) · กลับมากว้าง = คืนค่าเดิม
    - narrowRibbon: <px> = จอกว้าง ≤ ค่านี้ หุบริบบอนของแอปเหลือแถบแท็บ (Table: ui.set {ribbonCollapsed} ของช่องควบคุม)
    - phoneMax (700) / tabletMax (ไม่ใส่ = ไม่มีช่วงแท็บเล็ต) / simple: {href} = ปุ่มไปหน้าแบบง่ายบนมือถือ */
 (function (root, factory) {
@@ -250,6 +252,34 @@
       try { Promise.resolve(a.request('ui.set', { ribbonCollapsed: narrow })).catch(function () {}); } catch (e) {}
     }
     if (o.narrowRibbon) G.addEventListener('resize', fitRibbon);
+    /* จอแคบ: ตั้งค่าหน้าจอของแอปตาม narrowUi · ค่าที่ผู้ใช้ตั้งไว้ (was) คืนเมื่อจอกว้าง และแอปบันทึกลงเครื่องเป็นค่าเดิมเสมอ
+       ไม่งั้นเปิดครั้งหน้าบนจอกว้างแผงจะหายไป */
+    var was = {}, fitting = null;
+    function keepSaved() {
+      var P = frame.contentWindow.Storage.prototype, set = P.setItem;
+      P.setItem = function (k, v) {
+        if (k.indexOf(prefix + '.') === 0 && Object.keys(was).length) {
+          try {
+            var d = JSON.parse(v), hit = false;
+            Object.keys(was).forEach(function (f) { if (f in d) { d[f] = was[f]; hit = true; } });
+            if (hit) v = JSON.stringify(d);
+          } catch (e) {}
+        }
+        return set.call(this, k, v);
+      };
+    }
+    function fitUi() {
+      var a = o.narrowUi && ready && appApi();
+      if (!a || typeof a.request !== 'function' || fitting) return;
+      var w = G.innerWidth || 0, want = {}, next = {};
+      o.narrowUi.forEach(function (r) { if (w <= r.max) Object.keys(r.set).forEach(function (f) { want[f] = r.set[f]; }); });
+      fitting = Promise.resolve(a.uiInspect()).then(function (u) {
+        Object.keys(want).forEach(function (f) { if (!(f in was)) { was[f] = u.ui[f]; next[f] = want[f]; } });
+        Object.keys(was).forEach(function (f) { if (!(f in want)) { next[f] = was[f]; delete was[f]; } });
+        return Object.keys(next).length ? a.request('ui.set', next) : null;
+      }).catch(function () {}).then(function () { fitting = null; if ((G.innerWidth || 0) !== w) fitUi(); });
+    }
+    if (o.narrowUi) G.addEventListener('resize', fitUi);
     /* ภาพย่อของไฟล์ล่าสุด: ขอภาพจอจากแอป (ไม่มี screenshot() = ไม่มีภาพย่อ) */
     function snapThumb(name, delay) {
       if (!o.recent) return;
@@ -297,6 +327,7 @@
         pushTheme();
         pushLang();
         fitRibbon();
+        if (o.narrowUi) { try { keepSaved(); } catch (e) {} fitUi(); }
         var q = queue; queue = [];
         q.forEach(send);
       } else if (d.type === prefix + ':save') {
@@ -456,7 +487,7 @@
         started = true;
         set('starting');
         var lang = webLang();
-        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false, touch: !!o.touch }, [r[0], r[1]]);
+        post({ type: 'craft:boot', glue: r[0], wasm: r[1], theme: isDark() ? 'Dark' : 'Light', lang: lang, prefs: o.prefs !== false, touch: o.touch || false }, [r[0], r[1]]);
       }).catch(function (err) { fail(err, 'load'); });
     }
 
@@ -568,7 +599,7 @@
     var recentDlg = $('craRecent'), recentBtn = $('craRecentBtn'), recentShown = false, opened = false;
     var app = create({
       lib: cfg.lib, glue: cfg.glue, wasm: cfg.wasm, prefix: cfg.prefix, ext: cfg.ext, mime: cfg.mime,
-      canvas: cfg.canvas, fonts: cfg.fonts, exportCmd: cfg.exportCmd, pdfCmd: cfg.pdfCmd, autosave: !!(cfg.autosave && $('craRestore')), multiDoc: cfg.multiDoc, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, themeCmd: cfg.themeCmd, langCmd: cfg.langCmd, narrowRibbon: cfg.narrowRibbon, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
+      canvas: cfg.canvas, fonts: cfg.fonts, exportCmd: cfg.exportCmd, pdfCmd: cfg.pdfCmd, autosave: !!(cfg.autosave && $('craRestore')), multiDoc: cfg.multiDoc, prefs: cfg.prefs, touch: cfg.touch, liveTheme: cfg.liveTheme, liveLang: cfg.liveLang, themeCmd: cfg.themeCmd, langCmd: cfg.langCmd, narrowRibbon: cfg.narrowRibbon, narrowUi: cfg.narrowUi, mimes: cfg.mimes, recent: !!(cfg.recent && recentDlg),
       frame: $('craFrame'),
       onState: function (s, info) {
         if (s === 'recent') { if (recentDlg && recentDlg.open) drawRecent(); return; }
@@ -587,6 +618,7 @@
         } else if (s === 'ready') {
           show('none');
           openBtn.disabled = false;
+          document.querySelectorAll('[data-cra-ready]').forEach(function (b) { b.disabled = false; }); // ปุ่มเฉพาะหน้าที่ใช้ได้เมื่อแอปพร้อม
           if (recentBtn && recentDlg) { recentBtn.hidden = false; recentBtn.disabled = false; }
           if (sendBtn) sendBtn.hidden = false;
           if (pdfBtn) { pdfBtn.hidden = false; pdfBtn.disabled = false; }
@@ -776,7 +808,7 @@
     function mq(q) { try { return G.matchMedia(q).matches; } catch (e) { return false; } }
     var simple = $('craSimple'), hint = $('craGateHint');
     function gateText() {
-      live($('craGateText'), function () { return cfg.touch ? (total ? T('gateTouch', { mb: Math.ceil(total / 1048576) }) : '') : total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
+      live($('craGateText'), function () { return cfg.touch ? (simple && phone ? '' : total ? T('gateTouch', { mb: Math.ceil(total / 1048576) }) : '') : total ? T('gate', { mb: mb(total) }) : T('gateNoSize'); });
       // มีลิงก์หน้าแบบง่าย = ปุ่มเปิดต่อบอกขนาดในตัว
       if (simple) live($('craGo'), function () { return phone && total ? T('goFull', { mb: mb(total) }) : T('go'); });
     }
