@@ -70,9 +70,12 @@
     e.out = tell; return e;
   }
   var NAMES = 'title,count,unit,day,picker,form,list,localStorage,location,Date';
-  function source(code, cfg) {
-    return 'const __E=(' + boot.toString().replace(/\s*\n\s*/g, ' ') + ')(' + JSON.stringify(cfg).replace(/\u2028|\u2029/g, ' ') + ');(function(' + NAMES + ',__out){{\n' + code +
-      '\n;__out({exam:typeof exam==="undefined"?null:+exam,gap:typeof gap==="undefined"?null:+gap,days:typeof days==="undefined"?null:+days});}})(' + NAMES.split(',').concat('out').map(function (n) { return '__E.' + n; }).join(',') + ');';
+  // kit = ของบนจอของงานแต่ละชิ้น {boot, names, vars, clean, max} · ไม่ใส่ = ตัวนับวันสอบ (ชิ้นอื่น: codespace-make-cards.js) · ในตัว boot ห้ามมีคอมเมนต์ // (ถูกรวมเป็นบรรทัดเดียว)
+  var EXAM = { boot: boot, names: NAMES, vars: 'exam:typeof exam==="undefined"?null:+exam,gap:typeof gap==="undefined"?null:+gap,days:typeof days==="undefined"?null:+days', clean: clean };
+  function source(code, cfg, kit) {
+    kit = kit || EXAM; var NAMES = kit.names;
+    return 'const __E=(' + kit.boot.toString().replace(/\s*\n\s*/g, ' ') + ')(' + JSON.stringify(cfg).replace(/\u2028|\u2029/g, ' ') + ');(function(' + NAMES + ',__out){{\n' + code +
+      '\n;__out({' + kit.vars + '});}})(' + NAMES.split(',').concat('out').map(function (n) { return '__E.' + n; }).join(',') + ');';
   }
   var GUARD = "default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:";
   var HOST = 'var W={};onmessage=function(e){if(e.source!==parent)return;var d=e.data,w=W[d.id];if(d.stop){if(w)w.terminate();delete W[d.id];return}if(d.code==null){if(w)w.postMessage(d.event);return}' +
@@ -95,20 +98,20 @@
       store: size <= MAX_STORE ? st : null, again: !!m.again, vars: { exam: num(v.exam), gap: num(v.gap), days: num(v.days) } };
   }
   /* start(โค้ด, {now, store}) → {first: ผลแรก, send(event): ผลหลังเหตุการณ์, stop()} · ผล = clean() หรือ {error: {msg, line}} (msg 'loop' / 'worker') */
-  function start(code, cfg) {
-    var id = ++seq, dead = false, win = null;
+  function start(code, cfg, kit) {
+    kit = kit || EXAM; var id = ++seq, dead = false, win = null;
     function ask(m) {
       return open().then(function (f) {
         win = f; if (dead) return { error: { msg: 'worker', line: 0 } };
         return new Promise(function (ok) {
           var t = setTimeout(function () { stop(); ok({ error: { msg: 'loop', line: 0 } }); }, RUN_MS);
-          waits[id] = function (d) { clearTimeout(t); delete waits[id]; if (d.ok) ok(clean(d.ok)); else { stop(); ok({ error: d.dead ? { msg: 'worker', line: 0 } : { msg: text(d.error && d.error.msg), line: Math.max(0, (d.error && d.error.line | 0) - 1) } }); } };
+          waits[id] = function (d) { clearTimeout(t); delete waits[id]; if (d.ok) ok(kit.clean(d.ok)); else { stop(); ok({ error: d.dead ? { msg: 'worker', line: 0 } : { msg: text(d.error && d.error.msg), line: Math.max(0, (d.error && d.error.line | 0) - 1) } }); } };
           m.id = id; f.postMessage(m, '*');
         });
       });
     }
     function stop() { dead = true; delete waits[id]; if (win) win.postMessage({ id: id, stop: 1 }, '*'); }
-    return { first: ask({ code: source(code, { now: cfg.now == null ? null : cfg.now, store: cfg.store || {} }) }), send: function (ev) { return ask({ event: ev }); }, stop: stop };
+    return { first: ask({ code: source(code, { now: cfg.now == null ? null : cfg.now, store: cfg.store || {}, seed: cfg.seed }, kit) }), send: function (ev) { return ask({ event: ev }); }, stop: stop };
   }
   async function once(code, cfg, ev) { // รันจบในครั้งเดียว · มีเหตุการณ์แล้วสั่ง reload = รันใหม่ด้วยข้อมูลที่เก็บไว้
     var s = start(code, cfg), r = await s.first; if (r.error || !ev) { s.stop(); return r; }
@@ -171,16 +174,23 @@
   function save(p) { return put(ID, { step: p.step, code: p.code, name: p.name, date: p.date }); }
   function keep(store) { return !store || put(DATA, { store: store }); }
 
-  var T = root && root.OME_I18N ? root.OME_I18N.scope('csmakecard', { th: { build: 'สร้างของใช้จริง', works: 'ผลงานของฉัน', examdays: 'ตัวนับวันสอบ' }, en: { build: 'Build something real', works: 'My creations', examdays: 'Exam countdown' } }) : null;
+  var T = root && root.OME_I18N ? root.OME_I18N.scope('csmakecard', { th: { build: 'สร้างของใช้จริง', works: 'ผลงานของฉัน', examdays: 'ตัวนับวันสอบ', flashcards: 'แฟลชการ์ดโค้ด' }, en: { build: 'Build something real', works: 'My creations', examdays: 'Exam countdown', flashcards: 'Flashcards' } }) : null;
+  // ค่าที่โชว์บนการ์ดผลงาน [เลขใหญ่, บรรทัดรอง]
+  function brief(p) { return once(program(parts(p.code, STEPS.length, ctx(p))), { store: p.store }).then(function (o) { return o.error ? null : [o.state.count, o.state.title]; }); }
   function card(tab) { // หน้าฐาน: ยังไม่จบ = ขั้นที่ถึง (เฉพาะแท็บ JavaScript จนกว่าจะเริ่ม) · จบแล้ว = ค่าจริงจากโค้ดของผู้เรียน
-    var p = load(), done = p.step === STEPS.length, doc = root.document, box = doc.createDocumentFragment(); if (!p.step && tab !== 'js') return box;
+    var doc = root.document, box = doc.createDocumentFragment(), made = [], todo = [];
     var el = function (t, c, x) { var n = doc.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
-    var a = el('a', 'cs-sub' + (done ? ' cs-mine' : '')), r = el('div'); a.href = 'codespace-make.html#' + ID; a.id = 'cs-make'; a.append(r);
-    if (done) {
-      var n = el('strong'), s = el('small'), nm = el('b', null, T('examdays')); n.setAttribute('data-i18n-skip', ''); s.setAttribute('data-i18n-skip', ''); nm.append(s); r.append(n, nm);
-      once(program(parts(p.code, STEPS.length, ctx(p))), { store: p.store }).then(function (o) { if (o.error) return; n.textContent = o.state.count; s.textContent = o.state.title; });
-    } else { r.append(el('b', null, T('examdays')), el('span', null, p.step + '/' + STEPS.length)); var t = el('span', 'tr'), f = el('i'); f.style.width = p.step / STEPS.length * 100 + '%'; t.append(f); a.append(t); }
-    box.append(el('h2', null, T(done ? 'works' : 'build')), a); return box;
+    [root.CodeSpaceMake, root.CodeSpaceCards].forEach(function (M) {
+      if (!M) return; var p = M.load(), all = M.STEPS.length, done = p.step === all; if (!p.step && tab !== 'js') return;
+      var a = el('a', 'cs-sub' + (done ? ' cs-mine' : '')), r = el('div'); a.href = 'codespace-make.html#' + M.ID; a.id = 'cs-make' + (M.ID === ID ? '' : '-' + M.ID); a.append(r);
+      if (done) {
+        var n = el('strong'), s = el('small'), nm = el('b', null, T(M.ID)); n.setAttribute('data-i18n-skip', ''); s.setAttribute('data-i18n-skip', ''); nm.append(s); r.append(n, nm);
+        M.brief(p).then(function (v) { if (v) { n.textContent = v[0]; s.textContent = v[1]; } });
+      } else { r.append(el('b', null, T(M.ID)), el('span', null, p.step + '/' + all)); var t = el('span', 'tr'), f = el('i'); f.style.width = p.step / all * 100 + '%'; t.append(f); a.append(t); }
+      (done ? made : todo).push(a);
+    });
+    [['works', made], ['build', todo]].forEach(function (g) { if (g[1].length) { box.append(el('h2', null, T(g[0]))); box.append.apply(box, g[1]); } }); return box;
   }
-  return { WORKS: WORKS, ID: ID, STEPS: STEPS, starter: starter, solution: solution, parts: parts, program: program, source: source, start: start, once: once, check: check, load: load, save: save, keep: keep, ctx: ctx, iso: iso, card: card };
+  return { WORKS: WORKS, ID: ID, STEPS: STEPS, starter: starter, solution: solution, parts: parts, program: program, source: source, start: start, once: once, check: check, load: load, save: save, keep: keep, ctx: ctx, iso: iso, card: card, brief: brief, all: all, put: put, place: place, lang: lang,
+    gone: function (i, step) { return step > 5 && i === 1 || step > 6 && (i === 0 || i === 5); } }; // ขั้นที่ถูกแทนไปแล้วไม่อยู่ในโปรแกรม
 });
