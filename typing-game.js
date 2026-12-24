@@ -75,10 +75,11 @@
     var out = [kb.querySelector('[data-r="' + p.r + '"][data-c="' + p.c + '"]')]; if (p.shift) out.push(kb.querySelector('[data-shift="' + C.shiftSideFor(p.r, p.c) + '"]')); return out;
   }
   function flash(list, cls, ms) { list.forEach(function (b) { b.classList.add(cls); setTimeout(function () { b.classList.remove(cls); }, ms); }); }
-  function aim() { // ชี้ปุ่มถัดไป ทั้งแป้นบนจอและแปลงในเมือง
+  function aim() { // ชี้ปุ่มถัดไป ทั้งแป้นบนจอและแปลงในเมือง · ตัวที่แม่นแล้วไม่ชี้จนกว่าจะพิมพ์พลาด
     var ch = run && !run.done ? run.text[run.pos] : null, p = ch && charMap()[ch];
     kb.querySelectorAll('.next').forEach(function (b) { b.classList.remove('next'); });
     if (kb.classList.contains('shifted') !== !!(p && p.shift)) layer(!!(p && p.shift));
+    if (p && !run.missed && W.known(keys, ch)) p = null;
     if (p) keysFor(ch).forEach(function (b) { b.classList.add('next'); });
     var hint = ''; if (p) { var N = C.FINGER_NAMES; hint = p.space ? N.thumb[ui()] : N[C.fingerFor(p.r, p.c)][ui()] + (p.shift ? ' + Shift ' + N[C.shiftSideFor(p.r, p.c) === 'l' ? 'lp' : 'rp'][ui()] : ''); }
     $('fingerHint').textContent = hint && kbOn() ? T('finger', { f: hint }) : '';

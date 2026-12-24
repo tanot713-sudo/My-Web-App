@@ -62,15 +62,22 @@
     var seen = {}; tracks.forEach(function (t) { t.lessons.forEach(function (l) { l.text.split(/\s+/).forEach(function (w) { if (w) seen[w] = 1; }); }); });
     return Object.keys(seen);
   }
-  /* เมือง: เล็งแป้นที่ระดับต่ำสุดก่อน (แถวกลาง → บน → ล่าง → ตัวเลข) แล้วหาคำสั้นที่มีแป้นนั้น · ไม่มีคำ = พิมพ์ตัวนั้นซ้ำ */
+  /* ลำดับที่เมืองสอน: แถวกลาง → ตัวที่ใช้บ่อย → ตัวที่ใช้น้อย · RARE = เครื่องหมาย/ตัวเลข/ตัวที่แทบไม่ใช้ มาหลังตัวอื่นขึ้นเป็นตึกแถวครบแล้ว (ครบทุกปุ่ม — เทสต์ตรวจ) */
+  var TEACH = { th: 'ฟหกด่าสวเ้งนรอยมทัีิะบลปคพจตขแไุำชืใถผภึฝ', en: 'asdfjklghetionrumcpbwyvxzq' };
+  var RARE = { th: 'ๆ-/ๅฃ_', en: ';,.\'-/1234567890=[]\\`' };
+  /* เมือง: เปิดทีละ 6 ตัวตามลำดับสอน ตัวไหนถึงระดับ 2 แล้วตัวถัดไปเข้ามาแทน แล้วหาคำสั้นที่มีตัวนั้นและมีตัวที่ยังไม่ถึงคิวน้อยที่สุด · ไม่มีคำ = พิมพ์ตัวนั้นซ้ำ */
   function townWord(keys, lang, prev, rnd) {
-    var i = lang === 'th' ? 1 : 0, order = [2, 1, 3, 0], all = [];
-    order.forEach(function (r, rank) { C.KB_ROWS[r].forEach(function (k) { all.push({ ch: k[i], n: charLevel(keys, k[i]) * 10 + rank }); }); });
-    all.sort(function (a, b) { return a.n - b.n; });
-    var low = Math.floor(all[0].n / 10), pick = all.filter(function (x) { return Math.floor(x.n / 10) === low; }).slice(0, 6), target = pick[Math.floor(rnd() * pick.length)].ch;
-    var list = townWords(lang).filter(function (w) { return w.indexOf(target) >= 0 && w.length <= 9 && w !== prev; });
-    return list.length ? weighted(list, function (w) { return 1 / w.length; }, rnd) : target + target + target;
+    var all = (TEACH[lang] + RARE[lang]).split('').map(function (ch, at) { return { ch: ch, at: at, n: charLevel(keys, ch), rare: at >= TEACH[lang].length }; });
+    var below = function (rare, n) { var a = all.filter(function (x) { return x.rare === rare && x.n < n; }).slice(0, 6); return a.length && a; };
+    var pick = below(false, 2) || below(true, 1) || below(false, 3) || below(true, 3) || all, last = pick[pick.length - 1].at, target = pick[Math.floor(rnd() * pick.length)].ch;
+    var ready = all.filter(function (x) { return x.at <= last || x.n; }).map(function (x) { return x.ch; });
+    var fresh = function (w) { return uniq(w).filter(function (c) { return ready.indexOf(c) < 0; }).length; };
+    var list = townWords(lang).filter(function (w) { return w.indexOf(target) >= 0 && w.length <= 9 && w !== prev; }), least = Math.min.apply(null, list.map(fresh));
+    list = list.filter(function (w) { return fresh(w) === least; });
+    return list.length ? weighted(list, function (w) { return 1 / w.length; }, rnd) : /[ัิ-ฺ็-๎]/.test(target) ? 'ก' + target + 'ก' + target : target + target + target; // สระ/วรรณยุกต์ต้องมีตัวให้เกาะ
   }
+  /* แป้นที่เป็นตึกสูงแล้วไม่ต้องชี้ให้ดู */
+  function known(keys, ch) { return charLevel(keys, ch) === 3; }
   function dishes(progress, lang) {
     var n = START_DISHES;
     C.TRACKS.forEach(function (t) { if (t.lang === lang) t.lessons.forEach(function (_, i) { if (passed(progress, t.id, i)) n++; }); });
@@ -99,6 +106,6 @@
     var o = Object.assign({}, town); o['own:' + id] = { price: d.price, at: now }; return o;
   }
 
-  return { DISHES: DISHES, DECOR: DECOR, START_DISHES: START_DISHES, level: level, passed: passed, seed: seed, record: record, plotLevel: plotLevel, lit: lit, townWord: townWord, dishes: dishes, order: order,
+  return { DISHES: DISHES, DECOR: DECOR, START_DISHES: START_DISHES, level: level, passed: passed, seed: seed, record: record, plotLevel: plotLevel, lit: lit, TEACH: TEACH, RARE: RARE, townWord: townWord, known: known, dishes: dishes, order: order,
     nextStation: nextStation, tip: tip, earn: earn, balance: balance, owned: owned, buy: buy };
 });

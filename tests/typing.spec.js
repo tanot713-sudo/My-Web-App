@@ -149,13 +149,16 @@ test('ความคืบหน้าเดิม: ตัวอักษรใ
   expect(W.lit(s, 'en')).toBe(5); expect(W.seed({})).toEqual({});
 });
 
-test('คำของเมือง: มีแป้นที่ยังไม่แม่นเสมอ พิมพ์ได้ทุกตัว และทำให้ไฟติดครบ 47 แปลงได้จริงทั้งสองภาษา', () => {
-  for (const [lang, map] of [['th', T.TH_CHAR_MAP], ['en', T.EN_CHAR_MAP]]) {
+test('คำของเมือง: เริ่มแถวกลาง ใช้แต่ตัวที่ถึงคิว · เครื่องหมายมาหลังตัวอักษรขึ้นตึกแถวครบ · พิมพ์ถูกไปเรื่อยๆ ไฟติดครบทุกแป้น (ไทย/อังกฤษ)', () => {
+  for (const [lang, map, home] of [['th', T.TH_CHAR_MAP, 'ฟหกด่าสวเ้ง'], ['en', T.EN_CHAR_MAP, 'asdfjklghe']]) {
+    const base = T.KB_ROWS.flat().map((k) => k[lang === 'th' ? 1 : 0]);
+    expect([...W.TEACH[lang] + W.RARE[lang]].sort()).toEqual([...base].sort()); // ทุกปุ่มอยู่ในลำดับสอนครั้งเดียว
+    for (const a of rnds) for (const b of rnds) { let n = 0; const w = W.townWord({}, lang, '', () => (n++ ? b : a)); expect([...w].every((c) => home.includes(c)), w).toBe(true); }
     let keys = {}, prev = '', n = 0;
-    while (W.lit(keys, lang) < 47 && n < 400) {
+    while (W.lit(keys, lang) < 47 && n < 3000) {
       const w = W.townWord(keys, lang, prev, () => rnds[n % 6]); prev = w; n++;
       expect([...w].every((c) => map[c] && !map[c].space), w).toBe(true);
-      expect([...w].some((c) => W.level(keys[c]) === 0), w).toBe(true);
+      if ([...w].some((c) => W.RARE[lang].includes(c))) expect([...W.TEACH[lang]].filter((c) => W.level(keys[c]) < 2), w).toEqual([]);
       for (const c of w) keys = { ...keys, [c]: W.record(keys[c], true, n) };
     }
     expect(W.lit(keys, lang)).toBe(47);
@@ -337,6 +340,16 @@ test('ตั้งค่า: สีนิ้ว/แป้นบนจอ/เส�
   await page.reload(); await expect(page.locator('#virtualKeyboard')).toBeHidden();
   expect(await read(page, VIEW)).toMatchObject({ lang: 'th', mute: true, kb: false });
   expect(errors).toEqual([]);
+});
+
+for (const [lang, id] of [['th', 'th-home'], ['en', 'en-home']]) test(`แป้นที่แม่นแล้วไม่ชี้ พิมพ์พลาดแล้วชี้ใหม่ ถูกแล้วไปตัวถัดไป (${lang})`, async ({ page }) => {
+  const [a, b] = text(id, 0), hint = page.locator('#fingerHint');
+  await openTyping(page, { [VIEW]: { lang }, [KEYS]: { [a]: { hit: 25, miss: 0, at: 1 } } }, '#train');
+  await expect(next(page)).toHaveCount(0); await expect(hint).toBeEmpty();
+  await typeAll(page, '~');
+  await expect(next(page)).toHaveAttribute('data-ch', a); await expect(hint).not.toBeEmpty();
+  await typeAll(page, a);
+  await expect(next(page)).toHaveAttribute('data-ch', b);
 });
 
 test.describe('มือถือ/iPad', () => {
