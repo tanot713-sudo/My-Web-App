@@ -331,7 +331,7 @@
       var go = el('a', 'btn primary lg', T(next ? 'cont' : 'start')); go.href = '#' + list[next].id; go.id = 'cs-go';
     }
     panel.append(langs(save, tab));
-    var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row);
+    var row = el('div', 'cs-go'); if (go) row.append(go); if (sum) row.append(sum); panel.append(row, root.CodeSpaceMake.card(tab)); // การ์ด "สร้างของใช้จริง / ผลงานของฉัน"
     var ul, now = 0;
     list.forEach(function (lv, i) {
       var pn = partOf(lv); if (now !== pn) { now = pn; ul = el('ul', 'cs-levels' + (tab === 'py' || DATA[tab] ? ' five' : '')); if (!parts) panel.append(ul); else { // กางเฉพาะตอนที่กำลังเล่น
@@ -627,7 +627,7 @@
   }
   root.addEventListener('hashchange', route);
   root.OME_LANG.onChange(function () { halt(); if (S) { S.msg = null; play(); } else home(); });
-  root.TanotData.onChange(function (keys) { if (keys.indexOf(SAVE) >= 0 || keys.indexOf('tanot:coding:progress') >= 0) { if (S) refresh(); else home(); } });
+  root.TanotData.onChange(function (keys) { if (keys.indexOf(SAVE) >= 0 || keys.indexOf(root.CodeSpaceMake.WORKS) >= 0 || keys.indexOf('tanot:coding:progress') >= 0) { if (S) refresh(); else home(); } });
   var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = getComputedStyle(document.body).getPropertyValue('--game-night').trim();
   route(); awake();
 })(window);
