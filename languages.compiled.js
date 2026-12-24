@@ -662,6 +662,9 @@
     "\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E23\u0E39\u0E1B\u0E04\u0E33\u0E28\u0E31\u0E1E\u0E17\u0E4C\u0E43\u0E19\u0E44\u0E1F\u0E25\u0E4C\u0E19\u0E35\u0E49": "No word pictures found in this file",
     "\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C zip \u0E19\u0E35\u0E49\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49": "Could not open this zip file",
     "\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33": "Picture \u2192 word",
+    "\u0E04\u0E33 \u2192 \u0E20\u0E32\u0E1E": "Word \u2192 picture",
+    "\u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23": "What is this?",
+    "\u0E42\u0E2B\u0E25\u0E14\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49": "Could not load the picture",
     "\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E": "Match pictures",
     "\u0E14\u0E39\u0E04\u0E33": "Show word",
     "\u0E20\u0E32\u0E1E": "Pictures",
@@ -1037,7 +1040,7 @@
   const writeLast = (langId, pos) => writeMapKey(LAST_KEY, LangCalc.resume.clean, (m) => LangCalc.resume.put(m, langId, pos, Date.now()));
   const RESUME_SUBS = {
     practice: { translate: 1, dictation: 1, flashcard: 1 },
-    pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
+    pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
     writing: { script: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", srsCompose: "\u0E41\u0E15\u0E48\u0E07\u0E08\u0E32\u0E01\u0E04\u0E33\u0E17\u0E35\u0E48\u0E17\u0E27\u0E19", dictation: "\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E40\u0E02\u0E35\u0E22\u0E19", translate: "\u0E41\u0E1B\u0E25\u0E44\u0E17\u0E22\u2192\u0E20\u0E32\u0E29\u0E32", spell: "\u0E04\u0E33\u0E17\u0E35\u0E48\u0E2A\u0E30\u0E01\u0E14\u0E1C\u0E34\u0E14" },
     listen: { listening: "\u0E1F\u0E31\u0E07\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E2A\u0E31\u0E49\u0E19", shadowing: "\u0E1E\u0E39\u0E14\u0E15\u0E32\u0E21", subs: "\u0E0B\u0E31\u0E1A\u0E44\u0E15\u0E40\u0E15\u0E34\u0E25", roleplay: "\u0E2A\u0E19\u0E17\u0E19\u0E32\u0E2A\u0E27\u0E21\u0E1A\u0E17\u0E1A\u0E32\u0E17", reader: "\u0E2D\u0E48\u0E32\u0E19\u0E08\u0E32\u0E01\u0E02\u0E49\u0E2D\u0E04\u0E27\u0E32\u0E21", daily: "\u0E2A\u0E23\u0E38\u0E1B\u0E07\u0E32\u0E19\u0E27\u0E31\u0E19\u0E19\u0E35\u0E49", reading: "\u0E2D\u0E48\u0E32\u0E19\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E22\u0E32\u0E27", numbers: "\u0E15\u0E31\u0E27\u0E40\u0E25\u0E02-\u0E27\u0E31\u0E19\u0E17\u0E35\u0E48" }
   };
@@ -15442,7 +15445,7 @@
     }, [picItems]);
     const candidates = useMemo(() => {
       if (!prep) return [];
-      const q = LangCalc.queue(prep, srs, { kind: pmode === "picword" ? "w" : kind, level, n: pmode === "picword" ? 400 : 40 });
+      const q = LangCalc.queue(prep, srs, { kind: pmode === "picword" ? "w" : kind, level, n: pmode === "picword" ? prep.words.length : 40 });
       return pmode === "translate" ? q.filter((it) => promptOf(it)) : pmode === "picword" ? q.filter((it) => picByKey[it.key]).slice(0, 40) : q;
     }, [prep, srs, kind, level, pmode, thCache, picByKey]);
     const counts = useMemo(() => prep ? {
@@ -15450,12 +15453,12 @@
       fresh: LangCalc.pickNew(prep, srs, { kind, level, n: Infinity }).length
     } : { due: 0, fresh: 0 }, [prep, srs, kind, level]);
     useEffect(() => {
-      if (prep && (pmode === "picword" && !picItems.length || pmode === "picpairs" && picItems.length < 2)) setPmode("flashcard");
+      if (prep && (pmode === "picword" && !picItems.length || pmode === "picpairs" && picItems.length < 2 || pmode === "picpick" && picItems.length < 4)) setPmode("flashcard");
     }, [prep, pmode, picItems.length]);
     const item = cur || candidates[0] || null;
     const sents = useMemo(() => item && item.kind === "w" && prep ? LangCalc.sentencesFor(prep, item.id, 3) : [], [item, prep]);
     const th = item ? LangCalc.thaiOf(item, thCache) : null;
-    const isGame = pmode === "cloze" || pmode === "scramble" || pmode === "pairs" || pmode === "picpairs";
+    const isGame = pmode === "cloze" || pmode === "scramble" || pmode === "pairs" || pmode === "picpairs" || pmode === "picpick" || pmode === "picword" && picItems.length >= 4;
     const aiOn = !!(window.AiClient && AiClient.available());
     const missing = item ? LangCalc.missingThai([item].concat(sents), thCache) : [];
     const rate = (rating) => {
@@ -15516,7 +15519,7 @@
       return /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500", "data-k": k }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true }, t.text), t.src === "ai" && /* @__PURE__ */ React.createElement("span", { className: "badge ml-2", "data-k": "aiBadge" }, tx("\u0E41\u0E1B\u0E25\u0E42\u0E14\u0E22 AI")));
     };
     const LEVELS = [0, 1, 2, 3, 4, 5, 6];
-    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement(PicsManager, { open: picsOpen, onClose: () => setPicsOpen(false) }), state.status === "loading" && /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u2026")), state.status === "none" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packEmpty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), state.status === "error" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packError", role: "alert" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3" }, state.code === "unsupported" ? tx("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E23\u0E38\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48") : tx("\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48")), state.code !== "unsupported" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packRetry", className: "btn", onClick: () => setRetry((r) => r + 1) }, tx("\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48"))), prep && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(HeadModes, null, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-flashcard", onClick: () => setPmode("flashcard"), "aria-pressed": pmode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-translate", onClick: () => setPmode("translate"), "aria-pressed": pmode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-dictation", onClick: () => setPmode("dictation"), "aria-pressed": pmode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-cloze", onClick: () => setPmode("cloze"), "aria-pressed": pmode === "cloze" }, tx("\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-scramble", onClick: () => setPmode("scramble"), "aria-pressed": pmode === "scramble" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-pairs", onClick: () => setPmode("pairs"), "aria-pressed": pmode === "pairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48")), picItems.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picword", onClick: () => setPmode("picword"), "aria-pressed": pmode === "picword" }, tx("\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33")), picItems.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpairs", onClick: () => setPmode("picpairs"), "aria-pressed": pmode === "picpairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E"))), isGame ? /* @__PURE__ */ React.createElement(PackGame, { game: pmode, prep, srs, setSrs, setXp, level, thCache, langId, lang, pics }) : !item ? /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packDone" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E43\u0E2B\u0E21\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "packCard" }, pmode === "flashcard" || pmode === "picword" ? /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "picword" && picByKey[item.key] && /* @__PURE__ */ React.createElement("img", { "data-k": "packPic", src: LP_PICS.urlOf(picByKey[item.key]), alt: "", width: "160", height: "160", className: "mx-auto h-40 w-40 object-contain rounded-lg" }), (pmode === "flashcard" || flipped) && /* @__PURE__ */ React.createElement("div", { className: flipped ? "lp-top" : "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${flipped ? " small" : ""}`, "data-k": "packWord", "data-i18n-skip": true, lang: lang.code }, item.t), item.ipa && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-k": "packIpa", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(item.t, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), !flipped && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packFlip", onClick: flip, className: "btn primary lg w-full" }, tx(pmode === "picword" ? "\u0E14\u0E39\u0E04\u0E33" : "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "translate" ? /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "packPrompt", "data-i18n-skip": true }, promptOf(item))) : /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packListen", onClick: () => speak(item.t, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-3xl mx-auto p-4 sm:p-6 space-y-5" }, LP_PICS && LP_PICS.admin() && /* @__PURE__ */ React.createElement(PicsManager, { open: picsOpen, onClose: () => setPicsOpen(false) }), state.status === "loading" && /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }), tx("\u0E01\u0E33\u0E25\u0E31\u0E07\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u2026")), state.status === "none" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packEmpty" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E35\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22\u0E02\u0E2D\u0E07\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), state.status === "error" && /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packError", role: "alert" }, /* @__PURE__ */ React.createElement("p", { className: "mb-3" }, state.code === "unsupported" ? tx("\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E19\u0E35\u0E49\u0E40\u0E1B\u0E34\u0E14\u0E44\u0E1F\u0E25\u0E4C\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E40\u0E1A\u0E23\u0E32\u0E27\u0E4C\u0E40\u0E0B\u0E2D\u0E23\u0E4C\u0E23\u0E38\u0E48\u0E19\u0E43\u0E2B\u0E21\u0E48") : tx("\u0E42\u0E2B\u0E25\u0E14\u0E0A\u0E38\u0E14\u0E04\u0E33\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49 \u2014 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48")), state.code !== "unsupported" && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packRetry", className: "btn", onClick: () => setRetry((r) => r + 1) }, tx("\u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48"))), prep && /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(HeadModes, null, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-flashcard", onClick: () => setPmode("flashcard"), "aria-pressed": pmode === "flashcard" }, tx("\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-translate", onClick: () => setPmode("translate"), "aria-pressed": pmode === "translate" }, tx("\u0E1E\u0E34\u0E21\u0E1E\u0E4C\u0E04\u0E33\u0E41\u0E1B\u0E25")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-dictation", onClick: () => setPmode("dictation"), "aria-pressed": pmode === "dictation" }, tx("\u0E1F\u0E31\u0E07\u0E41\u0E25\u0E49\u0E27\u0E1E\u0E34\u0E21\u0E1E\u0E4C")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-cloze", onClick: () => setPmode("cloze"), "aria-pressed": pmode === "cloze" }, tx("\u0E40\u0E15\u0E34\u0E21\u0E04\u0E33")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-scramble", onClick: () => setPmode("scramble"), "aria-pressed": pmode === "scramble" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-pairs", onClick: () => setPmode("pairs"), "aria-pressed": pmode === "pairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48")), picItems.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picword", onClick: () => setPmode("picword"), "aria-pressed": pmode === "picword" }, tx("\u0E20\u0E32\u0E1E \u2192 \u0E04\u0E33")), picItems.length > 3 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpick", onClick: () => setPmode("picpick"), "aria-pressed": pmode === "picpick" }, tx("\u0E04\u0E33 \u2192 \u0E20\u0E32\u0E1E")), picItems.length > 1 && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "pmode-picpairs", onClick: () => setPmode("picpairs"), "aria-pressed": pmode === "picpairs" }, tx("\u0E08\u0E31\u0E1A\u0E04\u0E39\u0E48\u0E20\u0E32\u0E1E"))), isGame ? /* @__PURE__ */ React.createElement(PackGame, { game: pmode, prep, srs, setSrs, setXp, level, thCache, langId, lang, pics }) : !item ? /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "packDone" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E43\u0E2B\u0E21\u0E48\u0E2B\u0E23\u0E37\u0E2D\u0E01\u0E32\u0E23\u0E4C\u0E14\u0E17\u0E35\u0E48\u0E16\u0E36\u0E07\u0E01\u0E33\u0E2B\u0E19\u0E14\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49")) : /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "packCard" }, pmode === "flashcard" || pmode === "picword" ? /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "picword" && picByKey[item.key] && /* @__PURE__ */ React.createElement("img", { "data-k": "packPic", src: LP_PICS.urlOf(picByKey[item.key]), alt: "", width: "160", height: "160", className: "mx-auto h-40 w-40 object-contain rounded-lg" }), (pmode === "flashcard" || flipped) && /* @__PURE__ */ React.createElement("div", { className: flipped ? "lp-top" : "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${flipped ? " small" : ""}`, "data-k": "packWord", "data-i18n-skip": true, lang: lang.code }, item.t), item.ipa && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-k": "packIpa", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa))), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => speak(item.t, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null))), !flipped && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packFlip", onClick: flip, className: "btn primary lg w-full" }, tx(pmode === "picword" ? "\u0E14\u0E39\u0E04\u0E33" : "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25"))) : /* @__PURE__ */ React.createElement(React.Fragment, null, pmode === "translate" ? /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: "lp-ask", "data-k": "packPrompt", "data-i18n-skip": true }, promptOf(item))) : /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "packListen", onClick: () => speak(item.t, lang.code), className: "btn icon lp-hear", "aria-label": tx("\u0E01\u0E14\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07 (\u0E1F\u0E31\u0E07\u0E0B\u0E49\u0E33\u0E44\u0E14\u0E49)") }, /* @__PURE__ */ React.createElement(Volume2, null))), /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-k": "packAnswer",
@@ -15551,10 +15554,12 @@
     const [sel, setSel] = useState(null);
     const [done, setDone] = useState({});
     const [bad, setBad] = useState(false);
+    const [broken, setBroken] = useState(false);
     const srsRef = useRef(srs);
     srsRef.current = srs;
     const picsRef = useRef(pics);
     picsRef.current = pics;
+    const isPicQuiz = game === "picword" || game === "picpick";
     const rated = useRef({});
     const nextRef = useRef(null);
     useEffect(() => {
@@ -15575,10 +15580,17 @@
       setSel(null);
       setDone({});
       setBad(false);
+      setBroken(false);
       const base = { mode: game, level, thCache };
       if (game === "picpairs") {
         const p2 = LangCalc.pics.picPairs(prep, srsRef.current, picsRef.current, { level, seed, n: 5 });
         setQ(p2 ? { game, p: p2, items: p2.items } : { game, empty: true });
+        return;
+      }
+      if (isPicQuiz) {
+        const g2 = LangCalc.pics.picQuiz(prep, srsRef.current, picsRef.current, { level, seed });
+        setQ(g2 ? { game, item: g2.item, g: g2 } : { game, empty: true });
+        if (g2 && game === "picpick") speak(g2.item.t, lang.code);
         return;
       }
       if (game === "pairs") {
@@ -15601,9 +15613,9 @@
         const el = document.activeElement;
         if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
         if (!q || q.empty || q.game !== game) return;
-        if (game === "cloze" && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) {
+        if ((game === "cloze" || isPicQuiz && !broken) && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) {
           e.preventDefault();
-          chooseCloze(+e.key - 1);
+          choose(+e.key - 1);
         } else if (game === "scramble" && !res && e.key === "Backspace" && ans.length) {
           e.preventDefault();
           setAns((a) => a.slice(0, -1));
@@ -15612,12 +15624,13 @@
       window.addEventListener("keydown", onKey);
       return () => window.removeEventListener("keydown", onKey);
     });
-    const chooseCloze = (i) => {
+    const choose = (i) => {
       if (picked !== null || !q) return;
       const ok = i === q.g.correct;
       setPicked(i);
       rate(q.item, ok ? 3 : 1);
       if (ok) setXp((x) => x + 2);
+      if (isPicQuiz) speak(q.item.t, lang.code);
     };
     const checkScramble = () => {
       const r = LangCalc.checkOrder(q.g, ans);
@@ -15651,6 +15664,31 @@
     if (!q || q.game !== game) return /* @__PURE__ */ React.createElement("div", { className: "card p-5 flex items-center gap-3", role: "status" }, /* @__PURE__ */ React.createElement("span", { className: "spinner", "aria-hidden": "true" }));
     if (q.empty) return /* @__PURE__ */ React.createElement("div", { className: "card empty", "data-k": "gameEmpty" }, tx("\u0E44\u0E21\u0E48\u0E21\u0E35\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E25\u0E48\u0E19\u0E40\u0E01\u0E21\u0E19\u0E35\u0E49\u0E44\u0E14\u0E49\u0E43\u0E19\u0E23\u0E30\u0E14\u0E31\u0E1A\u0E19\u0E35\u0E49"));
     const btn = "btn lg !h-auto !min-h-11 whitespace-normal break-words";
+    if (isPicQuiz) {
+      const { g, item } = q;
+      const answered = picked !== null, ok = picked === g.correct;
+      const img = (src, size) => /* @__PURE__ */ React.createElement("img", { src, alt: "", width: size, height: size, draggable: "false", onError: () => setBroken(true) });
+      const say = /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "quizSay", onClick: () => speak(item.t, lang.code), className: "btn icon lp-say shrink-0", "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Volume2, null));
+      const shown = g.options.map((o, i) => i).filter((i) => !answered || i === picked || i === g.correct);
+      return /* @__PURE__ */ React.createElement("div", { className: "lp-stage", "data-k": "gameCard" }, broken && !answered ? /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: "callout", role: "alert", "data-k": "quizBroken" }, tx("\u0E42\u0E2B\u0E25\u0E14\u0E20\u0E32\u0E1E\u0E44\u0E21\u0E48\u0E44\u0E14\u0E49"))) : /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, game === "picword" && !answered && /* @__PURE__ */ React.createElement("h3", { className: "lp-ask sm" }, tx("\u0E19\u0E35\u0E48\u0E04\u0E37\u0E2D\u0E2D\u0E30\u0E44\u0E23")), game === "picword" && /* @__PURE__ */ React.createElement("div", { className: `lp-pic${answered ? " small" : ""}`, "data-k": "quizPic" }, img(g.options[g.correct].pic, 512)), (game === "picpick" || answered) && /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${answered || item.t.length > 6 ? " small" : ""}`, "data-k": "quizWord", "data-i18n-skip": true, lang: lang.code }, item.t), say), (game === "picpick" || answered) && item.ipa && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true }, LangCalc.ipaText(item.ipa)), answered && /* @__PURE__ */ React.createElement("p", { className: "lp-ask sm", "data-k": "quizThai", "data-i18n-skip": true }, g.options[g.correct].th), answered && /* @__PURE__ */ React.createElement("p", { className: "sr-only", role: "status", "data-k": "gameResult", "data-r": ok ? "correct" : "wrong" }, ok ? tx("\u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07") : tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E16\u0E39\u0E01"))), !(broken && !answered) && /* @__PURE__ */ React.createElement("div", { className: `lp-four${shown.length === 1 ? " one" : ""}`, role: "group", "aria-label": tx("\u0E15\u0E31\u0E27\u0E40\u0E25\u0E37\u0E2D\u0E01") }, shown.map((i) => {
+        const o = g.options[i], cls = !answered ? "" : i === g.correct ? "bg-green-50 text-ok-ink" : "bg-red-50 text-err-ink";
+        return /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            key: i,
+            type: "button",
+            "data-k": "quizOpt",
+            "data-i": i,
+            "aria-disabled": answered,
+            onClick: () => choose(i),
+            "aria-label": game === "picpick" && !answered ? tx("\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}", { n: i + 1 }) : void 0,
+            className: `btn item ${game === "picpick" ? "pic " : ""}${cls}`
+          },
+          game === "picpick" ? /* @__PURE__ */ React.createElement("span", { className: "lp-pic" }, img(o.pic, 256)) : /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, o.item.t),
+          answered && !ok && /* @__PURE__ */ React.createElement("small", { "data-i18n-skip": true }, o.th)
+        );
+      })), (answered || broken) && /* @__PURE__ */ React.createElement("button", { type: "button", ref: nextRef, "data-k": "gameNext", onClick: next, className: "btn primary lg w-full" }, tx("\u0E02\u0E49\u0E2D\u0E15\u0E48\u0E2D\u0E44\u0E1B")));
+    }
     if (game === "cloze") {
       const { g, item } = q;
       const answered = picked !== null, ok = answered && picked === g.correct;
@@ -15662,7 +15700,7 @@
           "data-k": "clozeOpt",
           "data-i": i,
           disabled: answered && i !== picked && i !== g.correct,
-          onClick: () => chooseCloze(i),
+          onClick: () => choose(i),
           className: `${btn} justify-start ${answered && i === g.correct ? "primary" : answered && i === picked ? "danger" : ""}`
         },
         /* @__PURE__ */ React.createElement("span", { className: "opacity-60 mr-2" }, i + 1),
