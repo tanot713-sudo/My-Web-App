@@ -2,7 +2,7 @@
 // ภาพ baseline 390/1100px × สว่าง/มืด ไว้เทียบตอนย้ายธีม (Phase 0c)
 // อัปเดต baseline ตั้งใจ: npm run test:update (ใน tests/) แล้ว commit ภาพใน __screenshots__/
 const { test, expect } = require('@playwright/test');
-const { prepare, selectPages, VISUAL_PAGES } = require('./helpers');
+const { prepare, selectPages, NO_NAV, VISUAL_PAGES } = require('./helpers');
 
 const PAGES = selectPages(VISUAL_PAGES); // PR = เฉพาะหน้าที่กระทบ (affected-pages.js)
 const WIDTHS = [390, 1100];
@@ -18,8 +18,9 @@ for (const p of PAGES) {
         // หน้าแรกแสดงวันที่/นาฬิกา — ตรึงเวลาไว้ ไม่งั้น baseline เปลี่ยนทุกวัน
         await page.clock.setFixedTime(new Date('2026-09-30T10:30:00+07:00'));
         await page.setViewportSize({ width: w, height: 800 });
+        if (p === 'typing.html') await page.addInitScript(() => { Math.random = () => 0.5; }); // คำแรกของเมืองสุ่มทุกครั้งที่เปิด
         await page.goto('/' + p, { waitUntil: 'load' });
-        await page.waitForSelector('nav.ome-nav');
+        await page.waitForSelector('nav.ome-nav', { state: NO_NAV[p] ? 'attached' : 'visible' });
         await page.evaluate(() => document.fonts && document.fonts.ready);
         await page.waitForTimeout(800);
         await expect(page).toHaveScreenshot(name, {
