@@ -106,13 +106,17 @@ test.describe('แผ่นเมนู', () => {
     const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
     await page.goto('/invest.html');
     sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
+    await page.goto('/apps.html'); // "งาน" ในแผ่นพาไปหน้านี้
+    sub.push('apps.html', ...await page.locator('#appGrid a').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace('#open', ''))));
+    await page.goto('/invest.html');
     await openIt(page);
     const r = await page.evaluate((viaInvest) => {
       const w = /** @type {any} */ (window), want = [], got = new Set(viaInvest), cut = [];
       (function walk(a) { a.forEach((n) => { if (n.href && n.status !== 'soon') want.push(n.href); if (n.children) walk(n.children); }); })(w.OME_MENU);
       for (const l of ['en', 'th']) {
         w.OME_LANG.set(l);
-        document.querySelectorAll('.ome-sheet-areas button').forEach((_, i) => {
+        document.querySelectorAll('.ome-sheet-areas button').forEach((b, i) => {
+          if (b.getAttribute('data-area') === 'work') return;
           /** @type {HTMLElement} */ (document.querySelectorAll('.ome-sheet-areas button')[i]).click();
           document.querySelectorAll('.ome-sheet-grid a').forEach((a) => got.add(a.getAttribute('href').replace(/^.*\//, '')));
           document.querySelectorAll('.ome-sheet .tx,.ome-sheet-areas button').forEach((e) => { if (e.scrollWidth > e.clientWidth) cut.push(l + ' ' + e.textContent); });
@@ -137,10 +141,25 @@ test.describe('แผ่นเมนู', () => {
       if (key) await expect(cur, url).toHaveAttribute('data-key', key);
     }
     const h = (await sheet(page).boundingBox()).height;
-    await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+    await page.locator('.ome-sheet-areas [data-area="life"]').tap();
     expect((await sheet(page).boundingBox()).height).toBe(h);
-    await page.locator('.ome-sheet-grid [data-key="maintenance"]').tap();
-    await expect(page).toHaveURL(/maintenance\.html$/);
+    await page.locator('.ome-sheet-grid [data-key="health"]').tap();
+    await expect(page).toHaveURL(/health\.html$/);
+    await ctx.close();
+  });
+  test('แตะ "งาน" ในแผ่น = ไปหน้าเลือกแอป (จากหมวดอื่นและจากหน้างานเอง) · อยู่หน้าเลือกแอปแล้ว = ปิดแผ่น · ปุ่ม "เลือกแอป" ที่เคยตั้งไว้ในแถบล่างยังใช้ได้', async ({ browser }) => {
+    const { ctx, page } = await touch(browser, PHONE, { init: ([k, v]) => localStorage.setItem(k, v), arg: [KEY, '["home","apps"]'] });
+    for (const url of ['/budget.html', '/compare.html']) {
+      await page.goto(url);
+      await openIt(page);
+      await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+      await expect(page, url).toHaveURL(/apps\.html$/);
+    }
+    await expect(page.locator('.ome-tabbar [aria-current="page"]')).toHaveAttribute('data-tab', 'work');
+    await openIt(page);
+    await page.locator('.ome-sheet-areas [data-area="work"]').tap();
+    await shut(page);
+    await expect(page).toHaveURL(/apps\.html$/);
     await ctx.close();
   });
   for (const [name, vp] of Object.entries({ 'iPhone ตั้ง': PHONE, 'iPhone นอน': PHONE_L, 'iPad ตั้ง': PAD, 'iPad นอน': PAD_L })) {

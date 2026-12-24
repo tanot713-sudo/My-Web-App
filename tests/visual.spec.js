@@ -11,7 +11,7 @@ const THEMES = ['light', 'dark'];
 for (const p of PAGES) {
   for (const w of WIDTHS) {
     for (const theme of THEMES) {
-      const area = /^area\.html\?a=(?!work$)(\w+)/.exec(p); // area.html?a=work ใช้ชื่อเดิม (baseline เดิม) — หมวดอื่นต่อท้ายชื่อหมวด
+      const area = /^area\.html\?a=(\w+)/.exec(p);
       const name = `${p.split('?')[0].replace('.html', '')}${area ? '-' + area[1] : ''}-${w}-${theme}.png`;
       test(`visual: ${name}`, async ({ page }) => {
         await prepare(page, { theme });
@@ -61,16 +61,16 @@ for (const w of [...WIDTHS, 360]) {
       await page.waitForTimeout(800);
       await expect(page).toHaveScreenshot(`index-data-${w}-${theme}.png`, { fullPage: true, caret: 'hide' });
     });
-    if (PAGES.includes('area.html?a=work')) test(`visual: area-work-latest-${w}-${theme}.png`, async ({ page }) => {
+    if (PAGES.includes('area.html?a=edu')) test(`visual: area-life-latest-${w}-${theme}.png`, async ({ page }) => {
       await prepare(page, { theme });
-      await page.addInitScript((n) => localStorage.setItem('tanot:nav:last', JSON.stringify(n)), { 'word-pro.html': NOW_MS - 3600e3, 'electrical.html': NOW_MS - 7200e3, 'text-to-speech.html': NOW_MS - 60e3, 'cad.html': NOW_MS - 86400e3 });
+      await page.addInitScript((n) => localStorage.setItem('tanot:nav:last', JSON.stringify(n)), { 'budget.html': NOW_MS - 3600e3, 'health.html': NOW_MS - 7200e3, 'car.html': NOW_MS - 60e3, 'tax.html': NOW_MS - 86400e3 });
       await page.clock.setFixedTime(NOW);
       await page.setViewportSize({ width: w, height: 800 });
-      await page.goto('/area.html?a=work', { waitUntil: 'load' });
+      await page.goto('/area.html?a=life', { waitUntil: 'load' });
       await page.waitForSelector('#latestRow .tile');
       await page.evaluate(() => document.fonts && document.fonts.ready);
       await page.waitForTimeout(500);
-      await expect(page).toHaveScreenshot(`area-work-latest-${w}-${theme}.png`, { fullPage: true, caret: 'hide' });
+      await expect(page).toHaveScreenshot(`area-life-latest-${w}-${theme}.png`, { fullPage: true, caret: 'hide' });
     });
   }
 }
