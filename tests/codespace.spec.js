@@ -545,6 +545,37 @@ test('Excel: บอกจุดผิดเป็นภาษาคน · ลื
   await go('e2', '=50'); await expect(win).toHaveCount(2); await go('e4', '=IF(B2<10,“buy”,“ok”)'); await expect(win).toHaveCount(3);
 });
 
+/* ── ชุดกราฟ (codespace-plot.js): matplotlib จำลอง ── */
+const I = require('../codespace-plot.js'), plotDone = (n) => Object.fromEntries(I.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 3 }]));
+
+test('กราฟ: ข้อความครบสองภาษา · เฉลยได้กราฟถูกทั้งสองชุดใน Python จริง · โค้ดตั้งต้นไม่ผ่าน', ({}, info) => {
+  const { spawnSync } = require('child_process'); let n = 0; expect(Object.keys(I.TEXT.en)).toEqual(Object.keys(I.TEXT.th));
+  for (const l of I.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2'].concat(l.blind ? 'q' : [])) for (const g of ['th', 'en']) expect(I.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    for (const [i, j] of [...D.jobs(l, l.solution).entries(), [2, D.jobs(l, l.starter)[0]]]) { const cwd = info.outputPath('pl' + n++); fs.mkdirSync(cwd, { recursive: true }); for (const f in j.files) fs.writeFileSync(path.join(cwd, f), j.files[f]); const r = spawnSync('python3', ['-c', j.code], { cwd, encoding: 'utf8' }), at = path.join(cwd, 'chart.json'), saved = fs.existsSync(at) ? { 'chart.json': fs.readFileSync(at, 'utf8') } : {}, bad = r.status ? r.stderr : I.compare(l.want[i % 2], { saved }); if (i < 2) expect(bad, l.id + i).toBeNull(); else expect(bad, l.id).toBeTruthy(); }
+  }
+});
+
+test('กราฟเล่นจริง: ปุ่มช่วยพิมพ์พอทุกด่าน ได้ 3 ดาว · ด่านเลือกกราฟไม่เฉลยบนจอ · ดาวจำลองที่ฐาน', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, 'v1', plotDone(9), true), win = page.locator('.cs-win .st.on'), code = page.locator('#cs-code');
+  for (const l of I.LEVELS) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter); await expect(page.locator('.sq-tabs')).not.toContainText('matplotlib'); await expect(page.locator('svg.pl')).toHaveCount(l.blind ? 0 : 1); await expect(page.locator('.pl-ask')).toHaveCount(l.blind ? 1 : 0);
+    const chips = await page.locator('.cs-keys .chip:not(#cs-out)').all(), press = async (at, keys) => { await code.evaluate((t, n) => t.setSelectionRange(n, n), at); for (const k of keys) await chips[l.keys.indexOf(k)].click(); };
+    if (l.id === 'v8') await chips[0].click(); // 90 ถูกเลือกไว้แล้ว
+    else if (l.id === 'v9') { await press(l.starter.indexOf('crates)\nplt.show') + 6, l.keys.slice(4)); await press(l.starter.indexOf('"gray"'), l.keys.slice(0, 4)); }
+    else if (l.blind) await press(l.caret[0], l.keys.slice(1)); else if (l.id === 'v10') { await press(l.caret[0], l.keys.slice(0, 3)); await page.keyboard.press('Enter'); await page.click('#cs-out'); await page.click('#cs-out'); for (const c of chips.slice(3)) await c.click(); }
+    else await press(l.caret[0], l.keys);
+    await page.click('#cs-run'); await expect(win, l.id + ' ' + await code.inputValue()).toHaveCount(3, { timeout: 25000 }); await expect(page.locator('svg.pl')).toHaveCount(1);
+  }
+  await expect(page.locator('#cs-won')).toHaveText('กราฟนี้กัปตันดูแวบเดียวก็เข้าใจ'); await page.click('#cs-next'); await expect(page.locator('.cs-base .og')).toHaveCount(10); await expect(page.locator('#cs-pick b')).toHaveText('กราฟ'); expect(errors).toEqual([]);
+});
+
+test('กราฟ: บอกจุดผิดเป็นภาษาคน · ชื่อกราฟที่มีแท็กเป็นแค่ข้อความ', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'v1', plotDone(10), true); const s = (id) => I.level(id).solution;
+  for (const [id, src, has] of [['v1', s('v1').replace('\nplt.show()', ''), 'plt.show()'], ['v1', s('v1').replace('10]', '10, 5]'), 'ยาวไม่เท่ากัน'], ['v1', s('v1').replace('plt.bar', 'plt.pie'), 'ไม่มีคำสั่ง plt.pie'], ['v3', s('v3').replace('plt.plot', 'plt.bar'), 'bar ยังไม่ตอบ'], ['v4', s('v4').replace('plt.legend()\n', ''), 'ป้ายบอกเส้น'], ['v5', s('v5').replace(', reverse=True', ''), 'ลำดับ'], ['v7', s('v7').replace('=5)', '=3)'), 'จำนวนช่วง'], ['v8', s('v8').replace('(0,', '(50,'), 'เริ่มจาก 0'], ['v9', s('v9').replace('max', 'min'), 'gold']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(page.locator('#cs-msg'), src).toContainText(has, { timeout: 25000 }); }
+  await page.evaluate(() => { location.hash = 'v2'; }); await run(page, s('v2').replace('Crates per planet', '<img src=x>')); await expect(page.locator('svg.pl .ti')).toHaveText('<img src=x>', { timeout: 25000 }); await expect(page.locator('.sq-view img')).toHaveCount(0);
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
@@ -613,12 +644,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(14); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(15); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
-  await chip('data').click(); expect(await sets()).toEqual(['xl', 'sql', 'py', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#xl$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(5); await chip('all').click(); await expect(rows).toHaveCount(14); await page.locator('.cs-sets [data-set="js"]').click();
+  await chip('data').click(); expect(await sets()).toEqual(['xl', 'sql', 'py', 'plot', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#xl$/);
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(6); await chip('all').click(); await expect(rows).toHaveCount(15); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 
