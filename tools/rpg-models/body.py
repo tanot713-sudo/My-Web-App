@@ -283,7 +283,7 @@ def eye_paint(P):
         nonlocal col
         col = col * (1 - np.clip(k, 0, 1)[..., None]) + np.array(c, np.float32) * np.clip(k, 0, 1)[..., None]
 
-    mix((0.86, 0.62, 0.54), 0.75 * smoothstep(-0.72, -1.0, along))  # หัวตา
+    mix(mf((0.86, 0.62, 0.54), (0.6, 0.36, 0.29)), 0.75 * smoothstep(mf(-0.72, -0.8), -1.0, along))  # หัวตา
     if SEX == "f":
         mix((0.56, 0.47, 0.43), 0.55 * smoothstep(0.5, 1.0, np.abs(along)))  # ลูกตาโค้งเข้ามุมตาจึงมืดลง
     mix(mf((0.1, 0.042, 0.024), (0.2, 0.105, 0.06)), smoothstep(1.02, 0.96, r))
@@ -443,6 +443,9 @@ def ear_m(E):
 def body_paint(P):
     """สีผิวตัวชาย: คอเข้มอุ่น บ่าเหลืองอ่อนกว่า มีปื้นจางๆ (ที่ข้อมือและเอวกลับเป็นสีพื้น)"""
     x, y, z = np.abs(P[0]), P[1], P[2]
+    if SEX == "f":  # คอใต้คางเข้มอมแดง จางหายก่อนถึงบ่า
+        k = smoothstep(1.525, 1.575, z) * smoothstep(0.05, 0.0, y)
+        return np.array(skin_tone(), np.float32) * (1 - k[..., None] * np.array((0.13, 0.25, 0.3), np.float32))
     k = smoothstep(1.6, 1.5, z) * smoothstep(0.07, 0.13, x) * smoothstep(1.2, 1.35, z)
     a, b, c = x * 210 + 2 * np.sin(z * 60), y * 190 + 2 * np.sin(x * 70), z * 200 + 2 * np.sin(y * 50)
     spots = (np.sin(a) * np.sin(b + 1) * np.sin(c + 2) + 0.6 * np.sin(1.9 * a + c) * np.sin(2.1 * c - b)) * smoothstep(1.05, 1.2, z) * smoothstep(0.3, 0.22, x)
@@ -452,7 +455,8 @@ def body_paint(P):
     return col * (1 + k[..., None] * np.array((0.0, 0.075, 0.12), np.float32) + spots[..., None] * np.array((0.01, 0.017, 0.02), np.float32))
 
 
-def head(P):
+def nose_base(P):
+    """หัว + ก้อนจมูก ก่อนเจาะรูจมูกและใส่ปาก → (ระยะ, จุดกลางปีกจมูก)"""
     A, Q = head_local(P)
     ax, y, z = A
     d = brow_base(P)
@@ -462,9 +466,30 @@ def head(P):
         d = smin(d, nose_wedge(np.sqrt(ax**2 + 0.0035**2) - 0.0012, y, z), 0.005)  # ax มนที่กึ่งกลาง สันจึงไม่เป็นรอยคม
     else:
         d = smin(d, path(Q, *S.curve(bridge, [0.0055, 0.0064, 0.0082], 4)), 0.0185)
-    d = smin(d, ell(Q, mf((0, -0.0934, -0.043), (0, -0.0933, -0.0402)), mf((0.0112, 0.0108, 0.01), (0.0114, 0.0114, 0.0095))), mf(0.005, 0.008))
-    wing, hole = mf((0.0138, -0.0845, -0.0405), (0.0117, -0.085, -0.0413)), mf((0.0108, -0.0905, -0.0512), (0.0099, -0.0895, -0.0487))
-    d = smin(d, ell(A, wing, mf((0.0082, 0.0128, 0.0082), (0.0061, 0.0098, 0.0068))), mf(0.0062, 0.0088))
+    tip = ell(Q, mf((0, -0.0934, -0.043), (0, -0.0933, -0.0402)), mf((0.0112, 0.0108, 0.01), (0.0113, 0.0114, 0.0094)))
+    wing = mf((0.0138, -0.0845, -0.0405), (0.0112, -0.0868, -0.0407))
+    if SEX == "m":
+        d = smin(smin(d, tip, 0.005), ell(A, wing, (0.0082, 0.0128, 0.0082)), 0.0062)
+    else:  # ปีกกลมเชื่อมปลายจมูกก่อน แล้วติดแก้มแบบขอบคม ด้านบนลาดเข้าสัน
+        side = smoothstep(0.009, 0.0155, ax) * smoothstep(-0.0285, -0.037, z)
+        d = smin(d, smin(tip, ell(A, wing, (0.0074, 0.0108, 0.0081)), 0.0055), 0.0095 - 0.0068 * side)
+    return d, wing
+
+
+def head(P):
+    A, Q = head_local(P)
+    ax, y, z = A
+    d, wing = nose_base(P)
+    hole = mf((0.0108, -0.0905, -0.0512), (0.0099, -0.0895, -0.0487))
+    if SEX == "f":  # เกลี่ยรอยพับเหนือปีกจมูก: เฉลี่ยผิวกับจุดรอบๆ เฉพาะบริเวณนั้น
+        near = np.broadcast_to(np.exp(-(((ax - 0.0155) / 0.0085) ** 4) - ((z + 0.0255) / 0.0085) ** 4) * smoothstep(-0.05, -0.062, y), np.shape(d))
+        pick = near > 0.01
+        if pick.any():
+            p = [np.broadcast_to(v, np.shape(d))[pick] for v in P]
+            ring = [(r * np.cos(a), r * np.sin(a)) for r in (0.0028, 0.0055) for a in np.arange(8) * np.pi / 4]
+            soft = sum(nose_base((p[0] + np.float32(u), p[1], p[2] + np.float32(v)))[0] for u, v in ring) / len(ring)
+            d = np.array(d)
+            d[pick] += near[pick] * (soft - d[pick])
     if SEX == "f":  # ใต้ปลายจมูกย้อยต่ำกว่าปีกนิดหนึ่ง
         d = smin(d, ell(Q, (0, -0.091, -0.0482), (0.0058, 0.0066, 0.0042)), 0.0045)
     groove = S.length((ax - wing[0]) / mf(1.0, 0.94), (z - wing[2]) / 0.95) - mf(0.0091, 0.0084)
@@ -602,6 +627,7 @@ def face_paint(P):
         return col * (1 + np.array((0.012, 0.019, 0.023), np.float32) * spots[..., None])
     mix((0.6, 0.275, 0.2), 0.55 * np.exp(-((x / 0.017) ** 4) - ((z + 0.0495) / 0.0062) ** 2) * smoothstep(-0.066, -0.078, y))  # ใต้จมูกแดงเข้ม
     mix((0.86, 0.65, 0.47), 0.36 * spot((0.026, -0.046), 0.011, 0.012) + 0.3 * spot((0.009, -0.0575), 0.006, 0.0045))  # ข้างปากและเหนือปากผิวเหลืองสว่าง
+    mix((0.7, 0.37, 0.27), 0.24 * (1 - smoothstep(0.7, 1.35, S.length(x / 0.0195, (z + 0.0395) / 0.0115))) * smoothstep(-0.066, -0.078, y))  # ปลายและปีกจมูกอมแดง
     hole = ell((x, y, z - 0.28 * (x - 0.0099)), (0.0099, -0.088, -0.048), (0.0039, 0.0063, 0.0016))
     mix((0.35, 0.15, 0.1), 0.7 * smoothstep(0.0006, -0.0004, hole))  # รูจมูก
     rim = S.length(x - 0.0117, (z + 0.0408) / 0.98) - 0.0078
@@ -880,7 +906,7 @@ def knot_cord(P):
     """ที่รัดโคนจุก: ชายเชือกสองรอบ หญิงผ้าแดงพันแบน"""
     a, b, c = knot_local([p - k for p, k in zip(P, HEAD)])
     level, rho = knot()[3], S.length(a, b)
-    return np.minimum.reduce([S.torus(rho, c - level - k, r, mf(0.0042, 0.0032)) for k, r in mf(((-0.0032, 0.0328), (0.0032, 0.0314)), ((-0.0022, 0.0303), (0.0022, 0.0301)))])
+    return np.minimum.reduce([S.torus(rho, c - level - k, r, mf(0.0042, 0.0034)) for k, r in mf(((-0.0032, 0.0328), (0.0032, 0.0314)), ((-0.0024, 0.0312), (0.0024, 0.031)))])
 
 
 def cord_paint(P):

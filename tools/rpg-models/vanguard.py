@@ -779,13 +779,15 @@ def materials():
     navy, gold, red = ("#13435e", 0.36, 0.3), ("#d99b3e", 0.36, 1.0), ("#8f121a", 0.72, 0.0)
     tone = "#" + "".join(f"{round(c * 255):02x}" for c in B.skin_tone())
     S.material("skin", (tone, B.mf(0.46, 0.5), 0.0), sss=B.mf(0.09, 0.18), grain=B.mf(0.16, 0.04), grain_scale=B.mf(1700, 260), dirt=B.mf(0.08, 0.25), gloss=B.mf(0.44, 0.4), crease=B.mf(0.2, 0))
+    if B.SEX == "f":
+        S.material("torso_skin", (tone, 0.5, 0.0), tint=True, sss=0.18, grain=0.04, grain_scale=260, dirt=0.25, gloss=0.4)
     S.material("face", (tone, B.mf(0.42, 0.4), 0.0), tint=True, sss=B.mf(0.07, 0.18), grain=B.mf(0.15, 0.095), grain_scale=1500, dirt=0.12, gloss=B.mf(0.42, 0.5), crease=B.mf(0.3, 0))
     S.material("eye", ("#f0ebe4", 0.1, 0.0), tint=True, gloss=B.mf(0.0, 0.02))
     S.material("strand", ("#15120f", B.mf(0.38, 0.3), 0.0), gloss=B.mf(0.3, 0.45))
     S.material("brow_hair", ("#1b120d", 0.75, 0.0), gloss=0.08)
     if B.SEX == "f":
         S.material("lip", (tone, 0.5, 0.0), (tone, 0.42, 0.0), tint=True, sss=0.12, grain=0.05, grain_scale=1700, dirt=0.1, gloss=0.42)
-        tint_strands("#4c4a47", "#7c7a75", "#342a28", "#8a7a74", "#53463f")
+        tint_strands("#4c4a47", "#7c7a75", "#231c1a", "#665750", "#3b302b")
     if B.SEX == "m":
         S.material("lip", (tone, 0.42, 0.0), (tone, 0.34, 0.0), tint=True, sss=0.09, grain=0.16, grain_scale=1700, dirt=0.12, gloss=0.42, crease=0.2)  # เงาเฉพาะเนื้อปาก (mask) ขอบแผ่นจึงกลืนกับหน้า
         S.material("torso_skin", (tone, 0.45, 0.0), tint=True, sss=0.07, grain=0.16, grain_scale=1400, dirt=0.08, gloss=0.46, crease=0.35)
@@ -842,7 +844,7 @@ def build(coarse, only):
     sx = (-c.x - 0.07, -c.x + 0.07)
 
     wear("body")
-    add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, B.mf("torso_skin", "skin"), B.skin_weights, ratio=0.4, paint=B.mf(B.body_paint, None))
+    add("skin", B.skin, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), 0.0024 * f, "skin", ["shin.L", "foot.L"], mirror=True, ratio=0.4)
     add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", "hand.L", mirror=True, ratio=0.4)
     add("face", B.face, *high((-0.14, -0.16, 1.54), (0.14, 0.15, 1.83)), 0.0008 * f, "face", "head", paint=B.face_paint, smooth=1, ratio=0.5, exact=B.head)
