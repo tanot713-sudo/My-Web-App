@@ -58,6 +58,7 @@ def shape(sex):
     """ตั้งโครงกระดูกตามเพศ: หญิงบ่าแคบกว่า เข่าชิดกว่า"""
     global SEX, HEAD, SHOULDER, HIP, KNEE, ANKLE, ARM, THIGH, SHIN, THIGH_LEN, SHIN_LEN, BONES
     SEX = sex
+    GUARD["hl"] = mf((0.27, -0.33, 1.13), (0.34, -0.14, 1.0))  # หญิงลดมือซ้ายลงข้างตัว คันธนูไม่บังหน้า
     HEAD = Vector((0, -0.012, mf(1.692, 1.686)))
     SHOULDER = Vector((mf(0.208, 0.144), 0.012, mf(1.444, 1.46)))
     HIP, KNEE, ANKLE = Vector((0.098, 0.005, 0.95)), Vector((mf(0.122, 0.112), -0.012, 0.515)), Vector((mf(0.132, 0.12), 0.022, 0.095))
@@ -1168,6 +1169,7 @@ GUARD = {
     "cape": (3, 3, 4), "front": (-3, 2), "plume": 0,
     "aim": (0, -1, 0), "pull": -BRACE, "hold": 0, "draw": 0, "arrow": 0,  # ธนู: ทิศยิง ระยะสาย มือซ้ายจับคันตั้ง มือขวาอยู่ที่สาย มีลูกศร
     "cant": (-8, 10, 0), "drop": 0,  # ธนูตอนไม่ได้ยิง: เอียงในมือให้พ้นหัวกับขา (แกนสุดท้าย = หมุนรอบคัน), หลุดมือไปวางข้างตัว
+    "carry": (0.12, -0.85, 0.5), "held": 1,  # หญิง: ทิศปลายบนของคันที่ถือพักข้างตัว (แทน cant), 0 = ใช้ cant
 }  # fmt: skip
 
 
@@ -1179,6 +1181,11 @@ def mix(a, b, k):
     return out
 
 
+def carried(p):
+    """หญิงถือคันธนูพักข้างตัวแค่ไหน (0–1) จางลงเมื่อยกขึ้นเล็ง"""
+    return p["held"] * (1 - p["hold"]) if SEX == "f" else 0
+
+
 def hold_bow(po, p):
     """มือซ้ายหันคันธนูไปทางเป้า สายกับลูกศรตามมือขวา คันงอตามระยะน้าว"""
     up, f = Vector((0, 0, 1)), Vector(p["aim"]).normalized()
@@ -1187,6 +1194,12 @@ def hold_bow(po, p):
         rest = po.parent("hand.L").to_quaternion()
         po.aim("hand.L", f * math.cos(BOW_TURN) - left * math.sin(BOW_TURN), up, ARM_DIR, FWD)
         po.G["hand.L"] = rest.slerp(po.G["hand.L"].to_quaternion(), p["hold"]).to_matrix()
+    k = carried(p)
+    if k:
+        now = po.G["hand.L"] if p["hold"] else po.parent("hand.L")
+        now = now.to_quaternion()
+        po.aim("hand.L", p["carry"], po.parent("hand.L") @ ARM_DIR, FWD, ARM_DIR)
+        po.G["hand.L"] = now.slerp(po.G["hand.L"].to_quaternion(), k).to_matrix()
     grip = po.at("hand.L", ARM.world(*GRIP))
     return grip - f * (p["pull"] + GRIP[2] - WRIST_AT) + left * GRIP[0]  # ข้อมือขวาที่กำสายพอดี
 
@@ -1202,8 +1215,10 @@ def bend_bow(po, p):
         @ Matrix.Rotation(math.radians(p["cant"][2] * (1 - p["hold"])), 3, "Z")
     )
     po.G["bow"] = tilt @ po.parent("bow")
-    if p.get("carry"):  # สายหันออกนอกตัว
-        po.G["bow"] = S.basis(p["carry"], (1, 0, 0)) @ S.basis(FWD, -ARM.w * math.cos(BOW_TURN) - ARM.u * math.sin(BOW_TURN)).transposed()
+    k = carried(p)
+    if k:  # สายหันออกนอกตัว
+        rest = S.basis(p["carry"], (1, 0, 0)) @ S.basis(FWD, -ARM.w * math.cos(BOW_TURN) - ARM.u * math.sin(BOW_TURN)).transposed()
+        po.G["bow"] = po.G["bow"].to_quaternion().slerp(rest.to_quaternion(), k).to_matrix()
     po.move["bow"] = Vector()  # คีย์ทุกท่า ไม่งั้นค่าจากท่าอื่นค้าง
     if p["drop"]:
         flat = S.basis(DROP_ALONG, (0, 0, 1)) @ S.basis(FWD, side_axis).transposed()
@@ -1236,8 +1251,6 @@ def apply(po, p):
         if s == ".L":
             po.aim("forearm.L", lo, p["shield"], a, ARM.u)
             hold_bow(po, p)
-            if p.get("carry"):  # กำคันธนูเฉียงขึ้นหน้าข้างตัว
-                po.aim("hand.L", p["carry"], lo, FWD, a)
         else:
             blade_dir = Vector(p["blade"]).normalized()
             po.aim("forearm.R", lo, blade_dir, a, FWD)
@@ -1323,12 +1336,12 @@ def pose_walk(t):
         cape=(3 + 3 * c2, 7 + 5 * math.cos(2 * t * math.tau - 1.2), 5 + 9 * math.cos(2 * t * math.tau - 2.3)), front=(-24 + 7 * c2, 16 + 9 * math.sin(2 * t * math.tau)), plume=-16 + 7 * math.cos(2 * t * math.tau - 1),
     )  # fmt: skip
     if SEX == "f":  # แขนชิดตัว ศอกชี้หลัง แกว่งสลับขา
-        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.1, -0.6, 0.78))
+        p.update(hr=(-0.33, -0.12 - 0.17 * sw, 1.04 + 0.03 * c2), er=(-0.4, 0.9, -0.3), hl=(0.335, -0.14 + 0.16 * sw, 1.1 + 0.02 * c2), el=(0.4, 0.9, -0.3), carry=(0.12, -0.86, 0.46))
     return p
 
 
 # โจมตี 8 เฟรมตามจังหวะของเกม (FEEL.ANIM ใน rpg-core.js): 3 = ง้างสุด, 5 = ปะทะ, 6–7 = ท่าเก็บที่ตัดได้
-WIND = dict(GUARD, off=(-0.03, 0.05, -0.06), hips=(-3, 0, -30), spine=(-4, 0, -14), chest=(-6, 0, -18), neck=(2, 0, 18), head=(3, 0, 20), hr=(-0.4, 0.13, 1.72), er=(-0.8, 0.5, -0.1), blade=(0.05, 0.86, 0.5),
+WIND = dict(GUARD, held=0, off=(-0.03, 0.05, -0.06), hips=(-3, 0, -30), spine=(-4, 0, -14), chest=(-6, 0, -18), neck=(2, 0, 18), head=(3, 0, 20), hr=(-0.4, 0.13, 1.72), er=(-0.8, 0.5, -0.1), blade=(0.05, 0.86, 0.5),
             hl=(0.24, -0.36, 1.24), shield=(0.35, -0.93, 0.05), fl=(0.14, -0.2, 0.095), fr=(-0.18, 0.2, 0.095), cape=(-2, 2, 6), front=(-2, 2), plume=6)  # fmt: skip
 SWING = dict(WIND, off=(0, -0.08, -0.08), hips=(6, 0, -4), spine=(6, 0, 4), chest=(6, 0, 4), neck=(-2, 0, 0), head=(-2, 0, 0), hr=(-0.4, -0.38, 1.5), er=(-0.8, 0.3, -0.3), blade=(-0.72, -0.35, 0.6),
              hl=(0.36, -0.22, 1.18), shield=(0.75, -0.6, 0.1), fl=(0.14, -0.36, 0.12), fr=(-0.18, 0.2, 0.11), pl=(-10, 0, 6), pr=(12, 0, -28), cape=(3, 9, 12), front=(-14, 4), plume=-14)  # fmt: skip
@@ -1360,7 +1373,7 @@ HOLD = dict(DRAW, off=(0.05, 0.015, -0.065), pull=0.625)
 LOOSE = dict(DRAW, off=(0.05, 0.03, -0.055), chest=(-5, 0, -22), hr=(-0.36, 0.16, 1.5), blade=(-0.25, 0.1, 0.95), draw=0, arrow=0, pull=-BRACE, cape=(4, 8, 10), front=(-8, 6), plume=-10)
 LOWER = dict(LOOSE, off=(0.04, 0.02, -0.055), hl=(0.03, -0.62, 1.4), hr=(-0.4, 0.08, 1.36), blade=(-0.4, -0.1, 0.9), chest=(-2, 0, -16), cape=(3, 5, 12), front=(-4, 4), plume=4)
 # ร่ายคทา: 3 = ชูสุด, 5 = ยื่นหัวคทาออกไป มือซ้ายแผ่ตาม
-RAISE = dict(GUARD, off=(-0.01, 0.04, -0.045), hips=(-3, 0, -20), spine=(-4, 0, -8), chest=(-8, 0, -12), neck=(2, 0, 14), head=(0, 0, 18), hr=(-0.34, -0.1, 1.66), er=(-0.85, 0.45, -0.2), blade=(-0.08, 0.16, 0.98),
+RAISE = dict(GUARD, held=0, off=(-0.01, 0.04, -0.045), hips=(-3, 0, -20), spine=(-4, 0, -8), chest=(-8, 0, -12), neck=(2, 0, 14), head=(0, 0, 18), hr=(-0.34, -0.1, 1.66), er=(-0.85, 0.45, -0.2), blade=(-0.08, 0.16, 0.98),
              hl=(0.26, -0.4, 1.26), fl=(0.14, -0.18, 0.095), fr=(-0.18, 0.2, 0.095), cape=(0, 4, 8), front=(-2, 4), plume=6)  # fmt: skip
 SWEEP = dict(RAISE, off=(0.01, -0.05, -0.07), hips=(4, 0, -6), spine=(3, 0, 0), chest=(2, 0, -2), neck=(0, 0, 4), head=(0, 0, 4), hr=(-0.3, -0.42, 1.52), blade=(-0.06, -0.36, 0.93), hl=(0.32, -0.36, 1.26),
              fl=(0.14, -0.34, 0.12), fr=(-0.18, 0.2, 0.105), pl=(-10, 0, 6), pr=(10, 0, -28), cape=(3, 9, 12), front=(-14, 4), plume=-12)  # fmt: skip
@@ -1370,21 +1383,25 @@ CALM = dict(CAST, off=(0.02, -0.12, -0.1), hr=(-0.18, -0.6, 1.3), blade=(0.0, -0
 
 
 def pose_atk_bow(t):
-    return keyed(t, [(0, GUARD), (1, NOCK), (3, DRAW), (4, dict(HOLD, pull=0.598) if SEX == "f" else HOLD), (5, LOOSE), (6, LOWER), (8, GUARD)])
+    keys = [(0, GUARD), (1, NOCK), (3, DRAW), (4, HOLD), (5, LOOSE), (6, LOWER), (8, GUARD)]
+    if SEX == "f":  # สายไม่จมแก้มตอนน้าวสุด และลดคันลงข้างตัวก่อนหันกลับ ไม่กวาดผ่านผ้านุ่ง
+        keys[3] = (4, dict(HOLD, pull=0.598))
+        keys.insert(6, (7, dict(mix(LOWER, GUARD, 0.8), hl=(0.36, -0.36, 1.12))))
+    return keyed(t, keys)
 
 
 def pose_atk_staff(t):
     return keyed(t, [(0, GUARD), (3, RAISE), (4, SWEEP), (5, CAST), (6, CALM), (8, GUARD)])
 
 
-FALL = dict(GUARD, cant=(-30, 0, 0), off=(0, 0.02, -0.34), hips=(-14, 4, -10), spine=(16, 0, 0), chest=(16, 0, 0), neck=(16, 0, 6), head=(16, 0, 10), hr=(-0.46, -0.05, 0.62), blade=(-0.45, -0.8, -0.3), hl=(0.44, -0.1, 0.66), shield=(0.85, -0.3, 0.4),
+FALL = dict(GUARD, held=0, cant=(-30, 0, 0), off=(0, 0.02, -0.34), hips=(-14, 4, -10), spine=(16, 0, 0), chest=(16, 0, 0), neck=(16, 0, 6), head=(16, 0, 10), hr=(-0.46, -0.05, 0.62), blade=(-0.45, -0.8, -0.3), hl=(0.44, -0.1, 0.66), shield=(0.85, -0.3, 0.4),
             fl=(0.15, -0.2, 0.095), fr=(-0.17, 0.22, 0.12), pr=(35, 0, -20), cape=(-4, 6, 24), front=(-10, 20), plume=16)  # fmt: skip
-DOWN = dict(GUARD, off=(0.0, -0.1, -0.8), hips=(-82, 0, -6), spine=(-2, 0, 0), chest=(0, 0, 4), neck=(4, 0, 10), head=(2, 0, 26), hr=(-0.62, 0.22, 0.13), er=(-0.8, -0.3, 0.2), blade=(-0.55, -0.82, -0.03), hl=(0.52, 0.12, 0.2), el=(0.7, 0, 0.6), shield=(0.25, -0.12, 0.96),
+DOWN = dict(GUARD, held=0, off=(0.0, -0.1, -0.8), hips=(-82, 0, -6), spine=(-2, 0, 0), chest=(0, 0, 4), neck=(4, 0, 10), head=(2, 0, 26), hr=(-0.62, 0.22, 0.13), er=(-0.8, -0.3, 0.2), blade=(-0.55, -0.82, -0.03), hl=(0.52, 0.12, 0.2), el=(0.7, 0, 0.6), shield=(0.25, -0.12, 0.96),
             fl=(0.2, -0.86, 0.1), fr=(-0.2, -0.72, 0.1), pl=(-62, 0, 24), pr=(-50, 0, -30), knee=(0, -0.35, 1), drop=1, cape=(0, 1, 1), front=(0, -4), plume=10)  # fmt: skip
 
 
 def pose_die(t):
-    fall = dict(FALL, cant=(30, 60, 0), hl=(0.56, -0.1, 0.7)) if SEX == "f" else FALL  # หญิง: ธนูพ้นสะโพกตอนทรุด
+    fall = dict(FALL, held=1, hl=(0.56, -0.1, 0.7)) if SEX == "f" else FALL  # หญิง: ธนูพ้นสะโพกตอนทรุด
     x = t * 7 / 6  # เฟรมสุดท้ายนอนนิ่งพอดี
     hurt = tweak(GUARD, chest=(-10, 0, -10), head=(-14, 0, 8), off=(0, 0.05, -0.03), hl=(0.08, 0.04, -0.05), hr=(-0.04, 0.05, -0.05))
     for a, b, p, q in ((0, 0.17, GUARD, hurt), (0.17, 0.5, hurt, fall), (0.5, 0.84, fall, DOWN)):
