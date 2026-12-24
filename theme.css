@@ -1050,8 +1050,8 @@ html.ome-tb:is(.ome-kb,.cra-kb,.lr-on,.cra-max):has(> body[data-layout="app"]){-
 html.ome-tb body[data-layout="app"]{height:calc(100dvh - var(--ome-tb-space))}
 html.ome-tb body[data-layout="app"] .ome-nav{display:none}
 html.ome-tb body[data-layout="app"] .page{padding-top:env(safe-area-inset-top,0px)}
-/* word-pro/excel-pro เว้น safe-area ท้ายหน้าเอง — แถบล่างเว้นให้แล้ว */
-html.ome-tb.ome-has-fab:not(.ome-kb,.cra-kb,.cra-max) body[data-layout="app"] main.page:has(> .cra-stage):not(:has(> .cra-foot)){padding-bottom:0}
+/* หน้า *-pro เว้น safe-area ท้ายหน้าเอง — แถบล่างเว้นให้แล้ว */
+html.ome-tb.ome-has-fab:not(.ome-kb,.cra-kb,.cra-max) body[data-layout="app"] main.page:has(> .cra-stage){padding-bottom:0}
 /* หน้า React (ความสูงฝังใน class ของ Tailwind) + ลิ้นชักของหน้าเหล่านั้น */
 html.ome-tb [class~="h-[calc(100vh-48px)]"]{height:calc(100dvh - var(--ome-nav-h) - var(--ome-tb-pad))}
 html.ome-tb aside.fixed.bottom-0{bottom:var(--ome-tb-space)}
