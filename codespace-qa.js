@@ -217,7 +217,7 @@
     },
     en: {
       setqa: 'Testing', qapart1: 'Catch the bugs', qapart2: 'Test the whole ship', gQa: 'Catch every bug', gHid: 'Catch the hidden bug too', winQa: 'You can catch bugs', winQa2: 'This ship is well guarded', qares: 'Test results', qaout: 'Got away', qahid: 'The hidden bug got away',
-      z1: 'The first test', z2: 'The tank is full', z3: 'Right at the edge', z4: 'One from each group', z5: 'It must fail', z6: 'A table of tests', z7: 'Docking', z8: 'Set up once', z9: 'Tests that collide', z10: 'A fake radio', z11: 'Test an API', z12: 'Click like a person', z13: 'Wait for it', z14: 'From a bug report',
+      z1: 'The first test', z2: 'The tank is full', z3: 'Right at the edge', z4: 'One of each', z5: 'It must fail', z6: 'A table of tests', z7: 'Docking', z8: 'Set up once', z9: 'Tests that collide', z10: 'A fake radio', z11: 'Test an API', z12: 'Click for me', z13: 'Wait for it', z14: 'The bug report',
       z1b: 'A test is code that checks other code. `assert` means this must be true, and if it is not, the test fails. Check that a tank with 20 plus 10 gives 30. The game will also try your test on programs with bugs.',
       z2b: 'The tank holds only 100, but no test checks that. Write a new test called `test_full`: put 10 more into a tank with 95 and expect 100.',
       z3b: 'The door opens when the pressure is 50 or more. Bugs like the edges of a rule. Check the number right at the edge, and the one just before it.',
