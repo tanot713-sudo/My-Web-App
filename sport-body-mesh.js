@@ -12,35 +12,38 @@ export function rowAt(f, part, y) {
   const R = G(f)[part]; let i = 0; while (i < R.length - 2 && R[i + 1][0] > y) i++;
   const k = Math.max(0, Math.min(1, (R[i][0] - y) / (R[i][0] - R[i + 1][0]))); return R[i].map((v, n) => v + (R[i + 1][n] - v) * k);
 }
-const texes = {}, mats = {};
+const texes = {}, mats = {}, WEAR = Object.keys(BODY.wear);
 /** วัสดุร่างกายใช้ร่วมกันทุกคนของเพศเดียวกัน */
 export function bodyMat(f) {
-  const k = f ? 'f' : 'm'; if (mats[k]) return mats[k];
+  const wear = typeof f === 'string', k = wear ? 'wear-' + f : f ? 'body-f' : 'body-m'; if (mats[k]) return mats[k];
   const t = tex(k), m = mats[k] = new T.MeshStandardMaterial({ map: t, roughness: .74, metalness: 0, side: T.DoubleSide });
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cA;attribute vec3 cB;varying vec3 vCA;varying vec3 vCB;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvCA=cA;vCB=cB;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCA;varying vec3 vCB;').replace('#include <map_fragment>', 'vec4 bt=texture2D(map,vMapUv);diffuseColor.rgb*=bt.rgb*mix(vCB,vCA,smoothstep(.82,.96,bt.a));');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 cA;attribute vec3 cB;varying vec3 vCA;varying vec3 vCB;' + (wear ? 'attribute vec3 cC;varying vec3 vCC;' : '')).replace('#include <uv_vertex>', '#include <uv_vertex>\nvCA=cA;vCB=cB;' + (wear ? 'vCC=cC;' : ''));
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCA;varying vec3 vCB;' + (wear ? 'varying vec3 vCC;' : '')).replace('#include <map_fragment>', 'vec4 bt=texture2D(map,vMapUv);' + (wear
+      ? 'float n=min(bt.r,min(bt.g,bt.b)),rd=max(0.,bt.r-max(bt.g,bt.b));vec3 cl=n*vCB+rd*vCC+(bt.rgb-vec3(n+rd,n,n));diffuseColor.rgb*=mix(cl,bt.rgb*vCA,smoothstep(.82,.96,bt.a));' // แดง → สีทีม, เทาขาว → สีพื้น, สีอื่นคงเดิม
+      : 'diffuseColor.rgb*=bt.rgb*mix(vCB,vCA,smoothstep(.82,.96,bt.a));'));
   };
-  m.customProgramCacheKey = () => 'sport-body'; return m;
+  m.customProgramCacheKey = () => 'sport-body' + wear; return m;
 }
 function tex(k) {
   if (texes[k]) return texes[k].t; const o = texes[k] = {};
-  o.p = new Promise((ok) => { o.t = new T.TextureLoader().load('assets/sports/body-' + k + '.webp', ok, undefined, ok); });
+  o.p = new Promise((ok) => { o.t = new T.TextureLoader().load('assets/sports/' + k + '.webp', ok, undefined, ok); });
   o.t.colorSpace = T.SRGBColorSpace; o.t.flipY = false; o.t.anisotropy = 4; return o.t;
 }
 /** รอแผ่นลายก่อนวาดเฟรมแรก (โหลดไม่ได้ก็ไม่ค้าง) */
-export const bodyReady = () => { tex('m'); tex('f'); return Promise.all([texes.m.p, texes.f.p]); };
+export const bodyReady = () => { const L = ['body-m', 'body-f'].concat(WEAR.map((k) => 'wear-' + k)); L.forEach(tex); return Promise.all(L.map((k) => texes[k].p)); };
 
 /** ท่อ: rows (หน้าตัด), cell (ช่องลาย), ox/oy (ตำแหน่งข้อ), w(row) → [[กระดูก,น้ำหนัก],…], A/B สี, grow ขยาย, flip = กลับซ้ายขวา, v0/v1 ช่วงลายแนวตั้ง */
 function tube(rows, o) {
-  const nu = o.nu || 24, nv = rows.length, n = o.n || 2, P = [], U = [], I = [], W = [], X = [], c = BODY.cell[o.cell || 'plain'], pl = !o.cell, g = o.grow || 0, v0 = o.v0 || 0, v1 = o.v1 == null ? 1 : o.v1;
+  const nu = o.nu || 24, nv = rows.length, n = o.n || 2, P = [], U = [], I = [], W = [], X = [], c = o.wear ? BODY.wcell[o.wear] : BODY.cell[o.cell || 'plain'], pl = !o.cell && !o.wear, g = o.grow || 0, v0 = o.v0 || 0, v1 = o.v1 == null ? 1 : o.v1;
   rows.forEach((r, j) => {
-    const w = o.w(r, j).filter((q) => q[1] > .001).slice(0, 4), e = r[3] < .008 ? 0 : typeof g === 'function' ? g(r, j / (nv - 1)) : g;
+    let w = o.w(r, j).filter((q) => q[1] > .001).slice(0, 4); const e = r[3] < .008 ? 0 : typeof g === 'function' ? g(r, j / (nv - 1)) : g;
     for (let i = 0; i <= nu; i++) {
       const t = i / nu * Math.PI * 2, cs = Math.sin(t), sn = -Math.cos(t), q = (v) => Math.sign(v) * Math.pow(Math.abs(v), 2 / n), x = q(cs) * ((cs > 0 ? r[3] : r[4]) + e); let z = q(sn) * ((sn > 0 ? r[5] : r[6]) + e); const skip = o.skip && o.skip(r[0], Math.cos((i + .5) / nu * Math.PI * 2) * -1);
       if (sn > 0 && r[7]) z += r[7] * Math.exp(-((x / Math.max(r[8], 1e-4)) ** 2));
       P.push((o.flip ? -1 : 1) * (x + r[1]) + o.ox, r[0] + o.oy, z + r[2]);
       U.push(c[0] + (pl ? .5 : i / nu) * c[2], c[1] + (pl ? .5 : v0 + (v1 - v0) * j / (nv - 1)) * c[3]);
+      if (o.wx) w = o.wx(r, x);
       for (let k = 0; k < 4; k++) { X.push(w[k] ? w[k][0] : 0); W.push(w[k] ? w[k][1] : 0); }
       if (j < nv - 1 && i < nu && !skip) { const a = j * (nu + 1) + i, b = a + nu + 1; if (!o.flip) I.push(a, a + 1, b, b, a + 1, b + 1); else I.push(a, b, a + 1, b, b + 1, a + 1); }
     }
@@ -54,7 +57,7 @@ function pack(P, U, I, X, W, o, nu, nv) {
   set('position', P, 3); set('uv', U, 2); g.setIndex(I); set('skinIndex', X, 4, Uint16Array); set('skinWeight', W, 4);
   g.computeVertexNormals(); const m = g.attributes.normal;
   if (nu) for (let j = 0; j < nv; j++) { const a = j * (nu + 1), b = a + nu, v = new T.Vector3().fromBufferAttribute(m, a).add(new T.Vector3().fromBufferAttribute(m, b)).normalize(); m.setXYZ(a, v.x, v.y, v.z); m.setXYZ(b, v.x, v.y, v.z); }
-  const cA = [], cB = []; for (let i = 0; i < N; i++) { cA.push(...o.A); cB.push(...(o.B || o.A)); } set('cA', cA, 3); set('cB', cB, 3); return g;
+  const cA = [], cB = []; for (let i = 0; i < N; i++) { cA.push(...o.A); cB.push(...(o.B || o.A)); } set('cA', cA, 3); set('cB', cB, 3); if (o.C) { const cC = []; for (let i = 0; i < N; i++) cC.push(...o.C); set('cC', cC, 3); } return g;
 }
 /** รูปทรงสำเร็จ (ทรงกลม/แท่ง) เกาะกระดูกเดียว สีเรียบ */
 function solid(g, bone, ox, oy, oz, A) {
@@ -88,12 +91,24 @@ function foot(s, bone, ox, oy, A, shoe, sole) {
   return out;
 }
 
+/** ชุดกีฬาจากรูป (หญิง): ลำตัว+แขน+ขาเป็นผืนเดียว · o.wear = ชื่อชุด, o.main = สีทีม (แทนแดง), o.base = สีพื้น (แทนขาว) */
+export function buildWear(o, sx, hx) {
+  const b = BODY.wear[o.wear], up = .09, A = lin(o.skin, 2), B = lin(o.base || '#ffffff', 1.15), C = lin(o.main || '#d62f36', 1.55), c = { A, B, C }, out = [];
+  out.push(tube(b.trunk, Object.assign({ wear: 'trunk', nu: 40, n: 2.35, ox: 0, oy: up, w: () => [], wx: (r, x) => { // ชายเสื้อ/กระโปรงตามต้นขา
+    const k = sm((r[0] + .07) / .14), t = .75 * sm((-r[0] - .15) / .14), s = sm(x / .1 + .5); return [[SP, k], [PEL, (1 - k) * (1 - t)], [LEG[1], (1 - k) * t * s], [LEG[-1], (1 - k) * t * (1 - s)]]; } }, c)));
+  [1, -1].forEach((s) => { const flip = s > 0; out.push(tube(b.arm, Object.assign({ wear: 'arm', ox: s * sx, oy: up + .385, w: wArm(ARM[s]), flip }, c)), tube(b.leg, Object.assign({ wear: 'leg', ox: s * hx, oy: -.05, w: wLeg(LEG[s]), flip }, c))); });
+  return mergeGeometries(out);
+}
+const wArm = (a) => (r) => { const k = sm((-r[0] - .23) / .1), t = .55 * sm((r[0] + .01) / .07); return [[a, (1 - k) * (1 - t)], [a + 1, k], [SP, t]]; };
+const wLeg = (l) => (r) => { const k = sm((-r[0] - .35) / .14), t = sm((-r[0] + .07) / .12); return [[l, (1 - k) * t], [l + 1, k], [PEL, (1 - k) * (1 - t)]]; };
+
 export function buildBody(o, sx, hx) {
   const b = G(o.f), out = [], skin = lin(o.skin, 2), kit = lin(o.kit, 2), sh = lin(o.gi ? o.kit : o.shorts, 2), h0 = new T.Color('#1b1512'), h1 = new T.Color(o.hair), hair = ['r', 'g', 'b'].map((k) => Math.min(1.8, h1[k] / h0[k]));
   const shoe = o.shoe && lin(o.shoe, 2), sock = o.sock && lin(o.sock, 2), long = o.gi || o.long, pants = o.gi || o.pants, up = .09;
   const wT = (r) => { const k = sm((r[0] + .07) / .14); return [[SP, k], [PEL, 1 - k]]; };
   const trunk = (rows, q) => out.push(tube(rows, Object.assign({ nu: 36, n: 2.35, ox: 0, oy: up, w: wT }, q)));
-  // ลำตัว
+  // ลำตัว (มีชุดจากรูป = buildWear วาดแทน)
+  if (!o.wear) {
   trunk(b.hip, { cell: o.bare ? 'hip' : null, A: sh, B: sh, grow: o.bare ? .003 : (r, k) => -.012 * sm(k * 2) });
   if (o.bare) trunk(b.bare, { cell: 'bare', A: skin, B: sh });
   else {
@@ -104,7 +119,8 @@ export function buildBody(o, sx, hx) {
     } else if (o.trim) { const R = []; for (let i = 0; i <= 6; i++) R.push(rowAt(o.f, 'shirt', .3 - i * .012)); trunk(R, { A: lin(o.trim, 2), grow: .0062 }); }
     if (o.vest) { const R = []; for (let i = 0; i <= 14; i++) R.push(rowAt(o.f, 'shirt', .39 - i * .0285)); trunk(R, { A: lin(o.vest, 2), grow: (r, k) => .03 - .012 * Math.pow(Math.abs(k * 2 - 1), 6) }); }
   }
-  { const q = rowAt(o.f, o.bare ? 'bare' : 'shirt', 9), a = q.slice(), c = q.slice(); a[0] += .012; for (let k = 3; k < 7; k++) { a[k] *= .8; c[k] += .001; } trunk([a, c], { A: skin }); }
+  }
+  if (!o.wear) { const q = rowAt(o.f, o.bare ? 'bare' : 'shirt', 9), a = q.slice(), c = q.slice(); a[0] += .012; for (let k = 3; k < 7; k++) { a[k] *= .8; c[k] += .001; } trunk([a, c], { A: skin }); }
   // หัว + คอ
   const wH = (r) => { const k = sm((r[0] + .15) / .07), n = sm((r[0] + .185) / .03); return [[HD, k], [NK, (1 - k) * n], [SP, (1 - k) * (1 - n)]]; }, hy = up + .47 + .17;
   out.push(tube(b.head, { cell: 'head', nu: 48, n: 2.15, ox: 0, oy: hy, w: wH, A: skin, B: hair, soft: .5, grow: o.helmet ? (r) => (r[0] > .03 ? -.012 * sm((r[0] - .03) / .03) : 0) : 0 }));
@@ -117,14 +133,16 @@ export function buildBody(o, sx, hx) {
   if (o.f) { const R = []; for (let i = 0; i <= 14; i++) { const k = i / 14, w = .008 + .03 * Math.sin(Math.PI * Math.pow(k, .6)) * (1 - k * .35); R.push([.075 - k * .27, 0, -.095 - .06 * Math.sin(Math.min(1, k * 2.2) * Math.PI / 2) + k * .02, w, w, w * .8, w * .8, 0, .1]); } const c = new T.Color('#1b1512'); out.push(tube(R, { ox: 0, oy: hy, w: () => [[HD, 1]], nu: 14, A: [c.r * 2 * hair[0], c.g * 2 * hair[1], c.b * 2 * hair[2]] })); }
   [1, -1].forEach((s) => {
     const flip = s > 0, a = ARM[s], l = LEG[s], ay = up + .385, ax = s * sx, ly = -.05, lx = s * hx, D = b.arm, Q = b.leg; // แถวที่วัดเป็นข้างขวาของตัวละคร ข้างซ้ายกลับด้าน
-    const wA = (r) => { const k = sm((-r[0] - .23) / .1), t = .55 * sm((r[0] + .01) / .07); return [[a, (1 - k) * (1 - t)], [a + 1, k], [SP, t]]; }, wL = (r) => { const k = sm((-r[0] - .35) / .14), t = sm((-r[0] + .07) / .12); return [[l, (1 - k) * t], [l + 1, k], [PEL, (1 - k) * (1 - t)]]; };
+    const wA = wArm(a), wL = wLeg(l);
     const arm = (R, q) => out.push(tube(R, Object.assign({ ox: ax, oy: ay, w: wA, flip }, q))), leg = (R, q) => out.push(tube(R, Object.assign({ ox: lx, oy: ly, w: wL, flip }, q)));
+    if (!o.wear) {
     arm(D, { cell: 'arm', A: skin });
     if (long) arm(cut(D, 1, o.gi ? -.47 : -.53), { cell: 'sleeve', A: kit, grow: o.gi ? (r, k) => .009 + .015 * k : .008 }); else if (!o.bare && !o.tank) arm(b.sleeve, { cell: 'sleeve', A: kit, grow: .002 });
     leg(Q, { cell: 'leg', A: skin });
     leg(b.short, { cell: 'short', A: sh, grow: o.gi ? .012 : .002 });
     if (pants) leg(cut(Q, 1, o.gi ? -.72 : -.79), { cell: 'short', A: sh, v0: .5, grow: o.gi ? (r, k) => .018 + .014 * k : (r, k) => .01 + .008 * k });
     const cov = o.shin || o.sock; if (cov && !pants) leg(cut(Q, o.shin ? -.48 : -.5, -.82), { A: o.shin ? lin(o.shin, 2) : sock, grow: .005 }); else if (shoe && !pants) leg(cut(Q, -.7, -.82), { A: lin('#f3f1ea', 2), grow: .004 });
+    }
     out.push(...(o.gloves ? glove(s, a + 2, ax, ay - .55, lin(o.gloves, 2)) : hand(s, a + 2, ax, ay - .55, skin, o.gi || (o.tool && s < 0))));
     out.push(...foot(s, l + 2, lx, ly - .83, shoe || skin, !!shoe, lin(o.shoe === '#f3f1ea' ? '#c9ccd4' : '#e9e9ec', 2)));
   });

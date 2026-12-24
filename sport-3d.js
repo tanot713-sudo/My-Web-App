@@ -4,7 +4,7 @@
    กฎเต็ม: docs/rules/sports.md */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { buildBody, bodyMat, rowAt } from './sport-body-mesh.js';
+import { buildBody, buildWear, bodyMat, rowAt } from './sport-body-mesh.js';
 export { bodyReady } from './sport-body-mesh.js';
 
 const R = Math.PI / 180;
@@ -209,11 +209,11 @@ export class Athlete {
     this.arm = {}; this.leg = {};
     [['L', 1], ['R', -1]].forEach(([k, s]) => { const up = B(this.spine, s * sx, .385, 0, 'XZY'), el = B(up, 0, -.28, 0), hand = B(el, 0, -.27, 0); this.arm[k] = { up, el, hand }; });
     [['l', 1], ['r', -1]].forEach(([k, s]) => { const th = B(this.pel, s * hx, -.05, 0, 'XZY'), kn = B(th, 0, -.42, 0), ft = B(kn, 0, -.41, 0); this.leg[k] = { th, kn, ft }; });
-    const key = ['f', 'kit', 'shorts', 'skin', 'hair', 'gi', 'long', 'pants', 'bare', 'tank', 'sock', 'shoe', 'shin', 'trim', 'gloves', 'vest', 'helmet', 'tool'].map((q) => o[q] || '').join();
-    const mesh = this.mesh = new T.SkinnedMesh(geo('body' + key, () => buildBody(o, sx, hx)), bodyMat(o.f)); mesh.castShadow = true; mesh.frustumCulled = false; this.tilt.add(mesh);
+    const key = ['f', 'kit', 'shorts', 'skin', 'hair', 'gi', 'long', 'pants', 'bare', 'tank', 'sock', 'shoe', 'shin', 'trim', 'gloves', 'vest', 'helmet', 'tool', 'wear', 'main', 'base'].map((q) => o[q] || '').join();
     const at = (g) => { const v = new T.Vector3(); for (let q = g; q !== this.tilt; q = q.parent) v.add(q.position); return new T.Matrix4().makeTranslation(-v.x, -v.y, -v.z); };
-    mesh.bind(new T.Skeleton(bones, bones.map(at)), new T.Matrix4());
-    if (o.gi) {
+    const sk = new T.Skeleton(bones, bones.map(at)), skinned = (g, m) => { const x = new T.SkinnedMesh(g, m); x.castShadow = true; x.frustumCulled = false; this.tilt.add(x); x.bind(sk, new T.Matrix4()); };
+    skinned(geo('body' + key, () => buildBody(o, sx, hx)), bodyMat(o.f)); if (o.wear) skinned(geo('wear' + key, () => buildWear(o, sx, hx)), bodyMat(o.wear));
+    if (o.gi && !o.wear) {
       const w = rowAt(o.f, 'shirt', .03), rx = w[3] + .026, rz = (w[5] + w[6]) / 2 + .026, cz = (w[5] - w[6]) / 2;
       const b = M(geo('belt' + (o.f || ''), () => { const g = new T.TorusGeometry(1, .02, 8, 36); g.rotateX(Math.PI / 2); g.scale(rx, 1, rz); return g; }), mat(o.belt || '#1b1b1f'), this.spine); b.scale.y = 1.25; b.position.set(0, .03, cz);
       M(geo('knot', () => new T.SphereGeometry(.026, 10, 8)), b.material, this.spine).position.set(0, .03, cz + rz + .008);
@@ -481,20 +481,20 @@ export class Stage {
 /* เครื่องแต่งกายตามกีฬา: a = เรา/แดง, b = คู่แข่ง/น้ำเงิน */
 export function kitOf(sport, side, i) {
   i = i || 0; const red = side === 'a', S = { skin: SKINS[(i * 2 + (red ? 0 : 1)) % 5], hair: HAIRS[(i + (red ? 0 : 2)) % 5] };
+  const R = '#d62f36', U = '#2563c9', W = '#f3f1ea', N = '#1f3f8f', w = (wear, main, base, x) => Object.assign({ f: 1, wear, main, base }, x); // ชุดหญิงจากรูปของเจ้าของ: main แทนสีแดงในรูป base แทนสีขาว
   const K = {
-    football: { kit: red ? '#e5383b' : '#f3f1ea', shorts: red ? '#ffffff' : '#1f3f8f', sock: red ? '#e5383b' : '#f3f1ea', shoe: '#16181f', trim: red ? '#ffffff' : '#1f3f8f' },
-    basketball: { tank: 1, kit: red ? '#f3f1ea' : '#1f3f8f', shorts: red ? '#f3f1ea' : '#1f3f8f', shoe: red ? '#e5383b' : '#f3f1ea', trim: red ? '#e5383b' : '#ffd21f' },
-    volleyball: { kit: red ? '#e5383b' : '#1f3f8f', shorts: '#171b28', shoe: '#f3f1ea', trim: red ? '#ffffff' : '#ffd21f' },
-    badminton: { kit: red ? '#e5383b' : '#2a6fd6', shorts: '#171b28', shoe: '#f3f1ea', tool: 'badminton' },
-    tennis: { kit: red ? '#f4f2ec' : '#f0562b', shorts: red ? '#1f3f8f' : '#171b28', shoe: '#f3f1ea', tool: 'tennis', band: red ? '#e5383b' : '#ffffff' },
-    'table-tennis': { kit: red ? '#e5383b' : '#1f7a55', shorts: '#171b28', shoe: '#f3f1ea', tool: 'tt' },
-    'muay-thai': { bare: 1, kit: '#fff', shorts: red ? '#d62f36' : '#2563c9', gloves: red ? '#d62f36' : '#2563c9', band: '#f2b705' },
-    boxing: { bare: 1, kit: '#fff', shorts: red ? '#d62f36' : '#2563c9', gloves: red ? '#d62f36' : '#2563c9', shoe: '#16181f' },
-    taekwondo: { gi: 1, kit: '#f4f3ee', lapel: '#16181f', belt: '#16181f', vest: red ? '#d62f36' : '#2563c9', helmet: red ? '#d62f36' : '#2563c9' },
-    judo: { gi: 1, kit: red ? '#f4f3ee' : '#2a57b8', lapel: red ? '#dedbd0' : '#234a9d', belt: '#16181f' },
-    bjj: { gi: 1, kit: red ? '#f4f3ee' : '#23262f', lapel: red ? '#dedbd0' : '#3b4050', belt: red ? '#2563c9' : '#7a3fb0' }
+    football: w('football', red ? '#e5383b' : W, red ? W : N, { shoe: '#16181f' }),
+    basketball: w('basketball', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: red ? '#e5383b' : W }),
+    volleyball: w('table-tennis', red ? '#e5383b' : '#ffd21f', red ? W : N, { shoe: W }),
+    badminton: w('badminton', red ? '#e5383b' : U, W, { shoe: W, tool: 'badminton' }),
+    tennis: w('tennis', red ? '#e5383b' : W, red ? W : '#f0562b', { shoe: W, tool: 'tennis', band: red ? '#e5383b' : '#ffffff' }),
+    'table-tennis': w('table-tennis', red ? '#e5383b' : '#1f8a5c', red ? W : '#20262f', { shoe: W, tool: 'tt' }),
+    'muay-thai': { bare: 1, kit: '#fff', shorts: red ? R : U, gloves: red ? R : U, band: '#f2b705' },
+    boxing: w('boxing', red ? R : U, W, { gloves: red ? R : U, shoe: '#16181f' }),
+    taekwondo: w('taekwondo', red ? R : U, W, { helmet: red ? R : U }),
+    judo: w('judo', R, red ? W : '#2a57b8', { gi: 1 }),
+    bjj: w('bjj', R, red ? W : '#2b2f3a', { gi: 1 })
   }[sport];
-  if (/^(volleyball|badminton|tennis|taekwondo)$/.test(sport)) S.f = 1; // หญิง: โมเดลชุดที่สองของเจ้าของ
   return Object.assign(S, K);
 }
 export const REF = { kit: '#16181f', shorts: '#16181f', pants: 1, shoe: '#16181f', trim: '#ffd21f', skin: SKINS[1], hair: HAIRS[0] };
