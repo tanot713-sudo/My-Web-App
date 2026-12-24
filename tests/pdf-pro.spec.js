@@ -69,6 +69,10 @@ test.describe('โปรแกรมแก้ไข PDF (PdfCraft ตัวจ�
     await page.goto('/pdf-pro.html');
     await page.waitForFunction(() => window.__craftApp && window.__craftApp.isReady(), null, { timeout: 150000 });
     expect(wasmHits.length).toBe(LIB.wasm.parts.length);
+    // ไม่มีแถบท้ายจอ: แอปลงไปถึงขอบล่างของหน้าต่าง สถานะอยู่บนแถบหัว
+    const frame = await page.locator('#craFrame').boundingBox();
+    expect(frame && frame.y + frame.height).toBeCloseTo(800, 0);
+    await expect(page.locator('.cra-bar #craStatus')).toBeVisible();
     await expect(page.locator('#craOver')).toBeHidden();
     await expect(page.locator('#craOpen')).toBeEnabled();
     const box = await page.frameLocator('#craFrame').locator('canvas#pdfcraft').boundingBox();
