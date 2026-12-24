@@ -15,6 +15,14 @@ const PACK = { v: 2, lang: 'lang-en', w: WORDS, s: [] };
 const prep = LC.prepare(PACK, 'lang-en');
 
 test.describe('LangCalc.level — ข้อสอบ + ประมาณระดับ (ตรรกะล้วน)', () => {
+  test('estimate: ชุดรุ่น 3 ใช้จำนวนคำจริงของแต่ละระดับ', () => {
+    const ans = [];
+    for (let k = 0; k < 8; k++) ans.push({ lv: 1, know: true }, { lv: 2, know: true });
+    const checks = [1, 1, 1, 1].map(() => ({ ok: true }));
+    expect(L.estimate(ans, checks).words).toBe(1200);
+    expect(L.estimate(ans, checks, [0, 1000, 1300, 2000, 2000, 900, 800]).words).toBe(2300);
+  });
+
   test('buildTest: แถบละ 8 คำ (ระดับ 1–4 ในชุด 3,000 คำ) + ข้อตรวจ 4 ข้อ ตัวเลือกไม่ซ้ำและมีคำตอบ', () => {
     const t = L.buildTest(prep, null, 7);
     expect(t.items).toHaveLength(32);
