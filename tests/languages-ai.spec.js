@@ -38,9 +38,9 @@ async function setup(page, mode) {
 
 async function submitCompose(page) {
   await page.goto('/languages.html');
-  await page.click('[data-k="tab-writing"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-writing"]');
   const sub = page.locator('[data-k="sub-compose"]');
-  if (await sub.count()) await sub.click();
+  if (await sub.count()) { await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await sub.click(); }
   await page.locator('textarea').first().fill('hello world');
   await page.click('[data-k="aiSubmit"]');
 }

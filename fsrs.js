@@ -7,6 +7,9 @@
    สูตรอัปเดต stability/difficulty เป็นแบบย่อ ไม่ใช่พารามิเตอร์ที่ทีม FSRS optimize จากข้อมูล Anki
    ฟิลด์การ์ดที่ใช้/คืน: stability, difficulty, reps, lapses, lastReview, dueAt (ms), srsIdx
 
+   schedule6/preview6 = FSRS-6 จริง (น้ำหนักเริ่มต้นของ open-spaced-repetition) — ใช้กับการ์ดภาษาเท่านั้น
+   (languages.jsx + review.js src 'lang') เจ้าของสั่ง 2026-12-24: แหล่งอื่นคงใช้ schedule เดิม
+
    UMD: window.TanotFSRS ในหน้าเว็บ, require() ใน Node (tests)
    ══════════════════════════════════════════════════════════════════ */
 (function (root, factory) {
@@ -66,6 +69,58 @@
     return schedule(n, rating, now).dueAt - now;
   }
 
-  return { DAY_MS: DAY_MS, RETENTION: RETENTION, RATING_LABEL: RATING_LABEL,
+  /* ── FSRS-6 ──
+     สมการ: github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm#fsrs-6 (เทสต์เทียบกับ ts-fsrs)
+     stability นิยามเดียวกับสูตรเดิม (วันที่ R เหลือ 90%) การ์ดเดิมจึงคำนวณต่อได้เลย ฟิลด์ชุดเดียวกัน */
+  var W6 = [0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629,
+    1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542];
+  var FACTOR6 = Math.pow(0.9, -1 / W6[20]) - 1;
+  var S_MIN = 0.001, S_MAX = 36500, MAX_DAYS = 365, RELEARN_MS = 10 * 60000;
+
+  function clamp(x, lo, hi) { return Math.min(Math.max(x, lo), hi); }
+  function num(x) { return typeof x === 'number' && isFinite(x) ? x : null; }
+  function initDifficulty6(rating) { return W6[4] - Math.exp((rating - 1) * W6[5]) + 1; }
+
+  function schedule6(n, rating, now) {
+    if (now == null) now = Date.now();
+    n = n || {};
+    var s = num(n.stability), d = num(n.difficulty), last = num(n.lastReview);
+    if (s == null || s <= 0) {
+      s = W6[rating - 1];
+      d = clamp(initDifficulty6(rating), 1, 10);
+    } else {
+      s = clamp(s, S_MIN, S_MAX);
+      d = d == null ? 5 : clamp(d, 1, 10);
+      var days = last == null ? 0 : (now - last) / DAY_MS;
+      if (days < 1) {
+        // ทวนซ้ำภายในวันเดียวกัน — ตอบถูกซ้ำๆ ไม่ดันช่วงห่างให้ยาวเอง
+        var inc = Math.pow(s, -W6[19]) * Math.exp(W6[17] * (rating - 3 + W6[18]));
+        s = s * (rating > 1 ? Math.max(inc, 1) : inc);
+      } else {
+        var r = Math.pow(1 + FACTOR6 * days / s, -W6[20]);
+        if (rating === 1) {
+          s = Math.min(s / Math.exp(W6[17] * W6[18]),
+            W6[11] * Math.pow(d, -W6[12]) * (Math.pow(s + 1, W6[13]) - 1) * Math.exp((1 - r) * W6[14]));
+        } else {
+          s = s * (1 + Math.exp(W6[8]) * (11 - d) * Math.pow(s, -W6[9]) * (Math.exp((1 - r) * W6[10]) - 1) *
+            (rating === 2 ? W6[15] : rating === 4 ? W6[16] : 1));
+        }
+      }
+      s = clamp(s, S_MIN, S_MAX);
+      d = clamp(W6[7] * initDifficulty6(4) + (1 - W6[7]) * (d - W6[6] * (rating - 3) * (10 - d) / 9), 1, 10);
+    }
+    var gap = rating === 1 ? RELEARN_MS : clamp(Math.round(s), 1, MAX_DAYS) * DAY_MS; // ลืม = เจออีกครั้งในวันนี้
+    return {
+      stability: s, difficulty: d,
+      reps: (num(n.reps) || 0) + (rating > 1 ? 1 : 0), lapses: (num(n.lapses) || 0) + (rating === 1 ? 1 : 0),
+      lastReview: now, dueAt: now + gap, srsIdx: rating === 1 ? -1 : (num(n.srsIdx) || 0) + 1
+    };
+  }
+  function preview6(n, rating, now) {
+    if (now == null) now = Date.now();
+    return schedule6(n, rating, now).dueAt - now;
+  }
+
+  return { schedule6: schedule6, preview6: preview6, DAY_MS: DAY_MS, RETENTION: RETENTION, RATING_LABEL: RATING_LABEL,
     retrievability: retrievability, schedule: schedule, preview: preview };
 });

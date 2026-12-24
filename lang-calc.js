@@ -1368,8 +1368,16 @@
     ];
     var PHOTO = {};
     PHOTOS.forEach(function (x) { PHOTO[x.id] = x; });
-    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id)); }
-    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : known(id) ? id.replace(/-/g, ' ') : ''; }
+    // ภาพหัวฉากงาน (id = id ฉากสวมบทบาท) — เข้ามาทางนำเข้า zip เท่านั้น ไม่มี prompt/ไม่อยู่ในคิวสร้าง
+    var WORK = ['workmeeting', 'workrepair', 'workhandover', 'workpermit', 'workreport', 'workquote', 'workcontract', 'workpresent', 'workpresales', 'workinterview'];
+    var WORKS = WORK.map(function (id) { return { id: id }; });
+    function known(id) { return typeof id === 'string' && (has(ORDER, id) || has(PHOTO, id) || WORK.indexOf(id) >= 0); }
+    function promptOf(id) { return has(PHOTO, id) ? PHOTO[id].prompt : has(ORDER, id) ? id.replace(/-/g, ' ') : ''; }
+    // ชื่อไฟล์ใน zip → id ('' = ไม่รับ) · vocab/<concept>.webp, roleplay/<ฉากงาน>.webp
+    function zipId(name) {
+      var m = /(?:^|\/)(vocab|roleplay)\/([a-z][a-z0-9-]{1,39})\.webp$/.exec(String(name));
+      return m && (m[1] === 'vocab' ? has(ORDER, m[2]) : WORK.indexOf(m[2]) >= 0) ? m[2] : '';
+    }
     // preset ที่ใช้สร้างภาพของ id นี้ (ฝั่งเซิร์ฟเวอร์ตรวจ prompt ตาม preset เอง)
     function presetOf(id) { return has(PHOTO, id) ? 'scene' : 'vocab'; }
     function photoId(svg) { return typeof svg === 'string' && has(PHOTO, 's-' + svg) ? 's-' + svg : ''; }
@@ -1406,12 +1414,12 @@
     function urlOf(id) { return typeof id === 'string' && ID_RE.test(id) ? '/api/files?id=' + id + '&lp=1' : ''; }
     function okId(map, concept) { var e = map && has(map, concept) ? map[concept] : null; return e && e.status === 'ok' && e.id ? e.id : ''; }
 
-    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ไม่มีภาพ) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
+    // L9b ฉากสวมบทบาท 8 ฉากเดิม → concept (ฉากงาน work* ใช้ id ของตัวเอง) · preset vocab = วัตถุเดียว ไม่มีคน จึงใช้ของ/สถานที่แทนฉาก
     var SCENE_CONCEPT = {
       greet: 'name-tag', restaurant: 'restaurant', interview: 'briefcase', immigration: 'passport',
       housing: 'house', bank: 'bank', shopping: 'shop', hospital: 'hospital'
     };
-    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : ''; }
+    function sceneConcept(sceneId) { return typeof sceneId === 'string' && has(SCENE_CONCEPT, sceneId) ? SCENE_CONCEPT[sceneId] : WORK.indexOf(sceneId) >= 0 ? sceneId : ''; }
     // URL ภาพหัวฉาก — เฉพาะที่ผ่านแล้ว ('' = ไม่แสดง)
     function scenePic(map, sceneId) { var c = sceneConcept(sceneId); return c ? urlOf(okId(map, c)) : ''; }
 
@@ -1426,12 +1434,12 @@
     function counts(map) {
       var c = { pending: 0, ok: 0, no: 0, todo: 0, total: CONCEPTS.length };
       CONCEPTS.forEach(function (x) { var e = map && has(map, x.id) ? map[x.id] : null; if (e) c[e.status]++; else c.todo++; });
-      PHOTOS.forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
+      PHOTOS.concat(WORKS).forEach(function (x) { if (map && has(map, x.id)) c[map[x.id].status]++; });   // ภาพข้อสอบที่มีรายการแล้วนับตามสถานะ (total/todo = คำศัพท์เท่านั้น)
       c.photosTodo = nextPhotos(map).length;
       return c;
     }
     function list(map, status) {
-      return PHOTOS.concat(CONCEPTS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
+      return PHOTOS.concat(CONCEPTS, WORKS).filter(function (x) { return map && has(map, x.id) && map[x.id].status === status; })
         .map(function (x) { return { concept: x.id, id: map[x.id].id || '' }; });
     }
     // คำในชุดที่มีภาพที่ผ่านแล้ว · แต่ละ concept ใช้คำเดียว (คำอันดับดีสุดก่อน) → [{item, concept, id}]
@@ -1465,9 +1473,62 @@
 
     return {
       KEY: KEY, MAX_BATCH: MAX_BATCH, MIN_REMAINING: MIN_REMAINING, CONCEPTS: CONCEPTS.map(function (c) { return c.id; }),
-      known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
+      WORK: WORK, zipId: zipId, known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
       sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs
     };
+  })();
+
+  // ── สายรถไฟ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
+  // หนึ่งสถานี = คำ ≤ 12 คำจากหมวดเดียวกัน · ไม่มีคีย์เก็บของตัวเอง: "ผ่านแล้ว" = ทุกคำในสถานีมีการ์ดใน lang-practice:srs
+  var rail = (function () {
+    var SIZE = 12, DUE_MAX = 20;
+    function name(key) {
+      var g = String(key).split('::')[1] || '', h = /^hsk(\d)$/.exec(g);
+      return h ? 'HSK ' + h[1] : g.replace(/^vocab-/, '');
+    }
+    function stations(items) {
+      var by = {}, order = [], out = [];
+      (items || []).forEach(function (it) {
+        var g = 'g:' + name(it.key);
+        if (!by[g]) { by[g] = []; order.push(g); }
+        by[g].push(it);
+      });
+      order.forEach(function (g) {
+        var a = by[g], parts = Math.ceil(a.length / SIZE);
+        for (var p = 0; p < parts; p++) {
+          out.push({ id: g.slice(2) + '#' + (p + 1), name: g.slice(2), part: p + 1, parts: parts,
+            items: a.slice(Math.round(p * a.length / parts), Math.round((p + 1) * a.length / parts)) });
+        }
+      });
+      return out;
+    }
+    function card(srs, it) { var r = srs && srs[it.key]; return r && (r.lastReview || r.dueAt) ? r : null; }
+    // → { cur: ลำดับสถานีแรกที่ยังไม่ผ่าน (-1 = ผ่านหมด), done: [bool], due: [คำที่ถึงกำหนด เก่าสุดก่อน ≤ 20], fresh: [คำใหม่ของสถานี cur] }
+    function status(list, srs, now) {
+      var due = [], cur = -1;
+      var done = list.map(function (st, i) {
+        var left = 0;
+        st.items.forEach(function (it) { var r = card(srs, it); if (!r) left++; else if ((r.dueAt || 0) <= now) due.push(it); });
+        if (left && cur < 0) cur = i;
+        return !left;
+      });
+      due.sort(function (a, b) { return (srs[a.key].dueAt || 0) - (srs[b.key].dueAt || 0); });
+      return { cur: cur, done: done, due: due.slice(0, DUE_MAX), fresh: cur < 0 ? [] : list[cur].items.filter(function (it) { return !card(srs, it); }) };
+    }
+    // คำที่จะเรียนเมื่อแตะสถานี: คำใหม่ + ที่ถึงกำหนดของสถานีนั้น · ไม่มีเลย = ทวนทั้งสถานี
+    function pick(st, srs, now) {
+      var a = st.items.filter(function (it) { var r = card(srs, it); return !r || (r.dueAt || 0) <= now; });
+      return a.length ? a : st.items.slice();
+    }
+    // ช่วงห่างถึงครั้งหน้า → [ข้อความ tx, {n}]
+    function gap(ms) {
+      var m = Math.round(ms / 6e4), d = Math.round(ms / 864e5);
+      return m < 60 ? ['{n} นาที', { n: Math.max(1, m) }] : d < 1 ? ['{n} ชม.', { n: Math.round(m / 60) }] : d < 60 ? ['{n} วัน', { n: d }] : ['{n} เดือน', { n: Math.round(d / 30) }];
+    }
+    var LINE = { 'lang-en': 'sky', 'lang-cn': 'peach', 'lang-yue': 'peach', 'lang-jp': 'mint',
+      'lang-de': 'lilac', 'lang-fr': 'lilac', 'lang-it': 'lilac', 'lang-es': 'lilac', 'lang-pt': 'lilac', 'lang-ru': 'lilac' };
+    function line(langId) { return Object.prototype.hasOwnProperty.call(LINE, langId) ? LINE[langId] : 'cream'; }
+    return { SIZE: SIZE, DUE_MAX: DUE_MAX, stations: stations, status: status, pick: pick, gap: gap, line: line };
   })();
 
   // ── เรียนต่อ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
@@ -1557,7 +1618,7 @@
   })();
 
   return {
-    cueCard: cueCard, pics: pics, resume: resume,
+    cueCard: cueCard, pics: pics, rail: rail, resume: resume,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
     levelOf: levelOf, tokenize: tokenize, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
