@@ -311,7 +311,7 @@ def main():
     a = ap.parse_args(argv)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
     wear = a.wear.split(",")
-    if any(x.startswith("helm_") for x in wear):  # สวมหมวก: เปลี่ยนเป็นผมใต้หมวก จุก/มวย/ผ้าคาดจึงไม่ทะลุ
+    if any(x.startswith("helm_") or x == "royal" for x in wear):  # สวมหมวก: เปลี่ยนเป็นผมใต้หมวก จุก/มวย/ผ้าคาดจึงไม่ทะลุ
         wear = ["hair_under" if x == "hair" else x for x in wear]
     wear = [x for x in wear if x]
     dress(with_quiver(wear, wear), with_quiver([x for x in a.layer.split(",") if x], wear))

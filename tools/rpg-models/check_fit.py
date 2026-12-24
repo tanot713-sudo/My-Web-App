@@ -68,7 +68,7 @@ def main():
     ap.add_argument("--min", type=int, default=3, help="จุดขั้นต่ำต่อเฟรมจึงรายงาน")
     a = ap.parse_args(argv)
     wear = a.wear.split(",")
-    if any(x.startswith("helm_") for x in wear):  # เหมือน render_sprites.py
+    if any(x.startswith("helm_") or x == "royal" for x in wear):  # เหมือน render_sprites.py
         wear = ["hair_under" if x == "hair" else x for x in wear]
     wear = with_quiver(wear, wear)
     rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)

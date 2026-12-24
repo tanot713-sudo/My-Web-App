@@ -85,6 +85,7 @@ def shape(sex):
             **(soft_arm(elbow, wrist) if sex == "f" else {}),
             "forearm.L": (elbow, wrist, "upper_arm.L"),
             "hand.L": (wrist, ARM.world(0, 0, WRIST_AT + 0.13), "forearm.L"),
+            **({"shield.L": (elbow, elbow.lerp(wrist, 0.5), "forearm.L")} if sex == "f" else {}),  # โล่หันหน้าได้เองรอบท่อนแขน
             "tasset.L": ((0.13, 0, 1.0), (0.2, 0, 0.72), "hips"),
             "thigh.L": (HIP, KNEE, "hips"),
             "shin.L": (KNEE, ANKLE, "thigh.L"),
@@ -1260,6 +1261,8 @@ def apply(po, p):
                 now = po.G["forearm.L"].to_quaternion()
                 po.aim("forearm.L", lo, p["carry"], a, FWD)
                 po.G["forearm.L"] = now.slerp(po.G["forearm.L"].to_quaternion(), carried(p)).to_matrix()
+            if SEX == "f":
+                po.aim("shield.L", lo, p["shield"], a, ARM.u)
             hold_bow(po, p)
         else:
             blade_dir = Vector(p["blade"]).normalized()
@@ -1373,6 +1376,7 @@ def keyed(t, keys):
 def pose_atk(t):
     keys = [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)]
     if SEX == "f":  # ชักมือกลับหน้าตัว ด้ามกริชไม่กวาดผ่านชายเสื้อคลุม
+        keys[4] = (6, tweak(FOLLOW, hr=(0, -0.02, 0), blade=(0, 0.24, 0)))  # ปลายด้ามดาบใหญ่พ้นเกราะอก
         back = mix(FOLLOW, GUARD, 0.5)
         keys.insert(5, (7, tweak(back, hr=(0, -0.09, 0.05))))
     return keyed(t, keys)

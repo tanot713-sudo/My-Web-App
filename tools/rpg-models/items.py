@@ -983,6 +983,13 @@ def under_glove(P):
     return B.ARM.local((np.abs(P[0]), P[1], P[2]))[2] - B.WRIST_AT - B.mf(-9, 0.094)
 
 
+def under_royal(P):
+    """ผิวใต้เสื้อในกับปลอกแขนของชุดทอง (หญิง)"""
+    if B.SEX == "m":
+        return P[2] * 0 + 1
+    return np.minimum(padded_region(P) + 0.03, B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2])
+
+
 BELT = {"plait_belt": (all_f, 0.0), "plait_buckle": (all_f, 0.0)}  # เข็มขัดถักของชุดผ้า ไม่ใส่ซ้อนใต้เกราะหรือเข็มขัดอื่น
 UNDER = {
     "cloth": {"skin": (lambda P: outfit_f.under_halter(P) if B.SEX == "f" else P[2] * 0 + 1, 0.0), "leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
@@ -991,6 +998,7 @@ UNDER = {
     "body_ev": BELT,
     "belt_leather": BELT,
     "belt_chain": BELT,
+    "royal": {"skin": (under_royal, 0.0), "breast_cloth": (all_f, 0.0), "collar": (all_f, 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0), **BELT},
     "gloves_ev": {"hand.L": (under_glove, 0.012), "hand.R": (under_glove, 0.012)},
     "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0)},
 }

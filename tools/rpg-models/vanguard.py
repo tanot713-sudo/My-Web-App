@@ -9,7 +9,7 @@
   helm_ar, body_ar, gloves_ar, boots_ar, belt_chain   ชุดเหล็ก (items.py)
   helm_ev, helm_es, body_es        หมวกหนัง ผ้าโพกเวท ชุดคลุมเวท (items.py)
   hair_under                       ผมใต้หมวก render_sprites.py สลับให้เองเมื่อมี helm_*
-  royal, royal_arms                ชุดลงรักทองขั้นสูง + ดาบใหญ่และโล่ (ปั้นเฉพาะสัดส่วนชาย ใส่คู่กับ body)
+  royal, royal_arms                ชุดลงรักทองขั้นสูง + ดาบใหญ่และโล่ (ชายใส่คู่กับ body · หญิงใส่ทับ body,hair,cloth)
 ออกแบบเอง ไม่อิงตัวละครของเกมอื่น
 """
 
@@ -46,7 +46,15 @@ from sculpt import (
 
 
 # ---------- เกราะ ----------
+def front_at(fn, z):
+    """ตำแหน่ง y ของผิวด้านหน้าตรงกลางตัวที่ความสูง z"""
+    y = np.linspace(-0.3, 0, 601, dtype=np.float32)
+    return float(y[np.argmax(fn((y * 0, y, y * 0 + z)) < 0)])
+
+
 def chest_region(P):
+    if B.SEX == "f":
+        return items.cuirass_region(P)
     ax = np.abs(P[0])
     arm_hole = 0.096 - np.sqrt((ax - 0.235) ** 2 + ((P[2] - 1.42) * 0.8) ** 2)
     neck_hole = 0.102 - S.length(P[0], P[1] - 0.01, (P[2] - 1.54) * 1.05)
@@ -56,6 +64,8 @@ def chest_region(P):
 
 def chest_base(P):
     """อกเกราะ: อกคนที่เรียบลง + สันกลาง"""
+    if B.SEX == "f":
+        return items.cuirass_base(P) - 0.0035
     ax = (np.abs(P[0]), P[1], P[2])
     d = union(0.09, ell(P, (0, 0.012, 1.34), (0.17, 0.122, 0.2)), cap(ax, (0.03, 0.03, 1.5), (0.16, 0.018, 1.462), 0.05, 0.05))
     d = smin(d, ell(ax, (0.07, -0.07, 1.375), (0.092, 0.056, 0.082)), 0.05)
@@ -92,6 +102,8 @@ def lame_z(P):
 
 
 def waist_base(P):
+    if B.SEX == "f":
+        return vest_base(P) - 0.002
     return union(0.08, ell(P, (0, 0.005, 1.12), (0.147, 0.106, 0.17)), ell(P, (0, 0.012, 0.99), (0.172, 0.126, 0.12)), ell(P, (0, 0.012, 1.33), (0.165, 0.12, 0.2)))
 
 
@@ -108,29 +120,38 @@ def lames(P, rim=False):
 
 def collar(P):
     """กรองศอ: แผงคอทองขอบกลีบ"""
-    x, y = P[0], P[1] - 0.012
+    s = B.mf(1.0, 0.84)
+    x, y = P[0] / s, (P[1] - 0.012) / s
     rho, th = np.sqrt(x * x + (y * 1.12) ** 2), np.arctan2(x, -y)
     edge = 0.142 + 0.012 * np.abs(np.cos(th * 9)) + 0.022 * np.clip(np.cos(th), 0, 1) ** 6
-    d = smin(chest_base(P), cap(P, (0, 0.024, 1.47), (0, 0.006, 1.6), 0.062, 0.06), 0.06)
+    d = smin(chest_base(P), cap(P, (0, 0.024, 1.47), (0, 0.006, 1.6), B.mf(0.062, 0.047), B.mf(0.06, 0.045)), B.mf(0.06, 0.04))
     step = 0.005 * smoothstep(0.116, 0.112, rho) + 0.005 * smoothstep(0.09, 0.086, rho)  # สามชั้นซ้อนเข้าหาคอ
     petals = 0.0035 * np.abs(np.cos(th * 9)) * smoothstep(0.112, 0.122, rho)
-    return smax(shell(d, 0.012, 0.024 + step + petals), np.maximum(rho - edge, 1.38 - P[2]), 0.006)
+    return smax(shell(d, 0.012, B.mf(0.024, 0.033) + step + petals), np.maximum(rho - edge, np.maximum(1.38 - P[2], P[2] - B.mf(9, 1.532))), 0.006)
 
 
 def collar_mask(P):
     """แถบลงยาแดงคั่นชั้นของกรองศอ"""
-    return smoothstep(0.0095, 0.007, np.abs(np.sqrt(P[0] ** 2 + ((P[1] - 0.012) * 1.12) ** 2) - 0.1015))
+    return smoothstep(0.0095, 0.007, np.abs(1 / B.mf(1.0, 0.84) * np.sqrt(P[0] ** 2 + ((P[1] - 0.012) * 1.12) ** 2) - 0.1015))
+
+
+def gem_spots():
+    """จุดกลางของฐานพลอยที่อกกับหัวเข็มขัด (หญิงวัดจากผิวเกราะ)"""
+    if B.SEX == "m":
+        return (0, -0.152, 1.418), (0, -0.15, 1.0)
+    return (0, front_at(lambda P: np.minimum(collar(P), breast(P)), 1.418) - 0.001, 1.418), (0, front_at(belt, 1.012) - 0.001, 1.012)
 
 
 def gems(P):
-    d = ell(P, (0, -0.158, 1.418), (0.017, 0.011, 0.021))
-    d = np.minimum(d, ell(P, (0, -0.163, 1.0), (0.021, 0.016, 0.021)))
+    (_, y0, z0), (_, y1, z1) = gem_spots()
+    d = ell(P, (0, y0 - 0.006, z0), (0.017, 0.011, 0.021))
+    d = np.minimum(d, ell(P, (0, y1 - 0.013, z1), (0.021, 0.016, 0.021)))
     return np.minimum(d, ell(P, (0, B.HEAD.y - 0.103, B.HEAD.z + 0.098), (0.011, 0.009, 0.016)))
 
 
 def gem_seats(P):
     out = None
-    for c, r, n in (((0, -0.152, 1.418), 0.027, 8), ((0, -0.15, 1.0), 0.046, 10)):
+    for c, r, n in zip(gem_spots(), (0.027, B.mf(0.046, 0.038)), (8, 10)):
         x, z = P[0], P[2] - c[2]
         th = np.arctan2(x, z)
         rr = r * (1 + 0.16 * np.abs(np.cos(th * n / 2)))
@@ -155,7 +176,7 @@ def tasset(P, t, rim):
     th0, w, top, tip, lift = t
     arc = (np.arctan2(P[0], -(P[1] - 0.012)) - th0) * (0.165 + 0.19 * np.clip(1 - P[2], 0, 1))
     region = ogive(arc, top - P[2], w, top - tip, 2.6)
-    d = hip_cone(P, lift) - 0.012 * smoothstep(0.35, 0, np.abs(arc) / w)
+    d = B.mf(hip_cone(P, lift), items.hip_fit(P) - lift * smoothstep(1.03, 0.97, P[2])) - B.mf(0.012, 0.006) * smoothstep(0.35, 0, np.abs(arc) / w)
     if rim:
         return smax(shell(d, -0.003, 0.0125), np.maximum(region - 0.001, -(region + 0.0115)), 0.005)
     return smax(shell(d, 0, 0.008), region, 0.004)
@@ -167,8 +188,9 @@ def tasset_mask(P):
 
 
 def pauldron_base(P, grow=0.0):
-    L = B.ARM.local(P)
-    return ell(L, (0.012, 0, 0.025), (0.082 + grow, 0.088 + grow, 0.115 + grow)), L
+    s, L = B.mf(1.0, 0.88), B.ARM.local(P)
+    L = (L[0] / s, L[1] / s, L[2])
+    return ell(L, (0.012, 0, 0.025), (0.082 + grow, 0.088 + grow, 0.115 + grow)) * s, L
 
 
 def pauldron(P, rim=False):
@@ -201,6 +223,12 @@ def flame(P, pts, radii, flat=0.45, n=None):
 def epaulette(P):
     """อินทรธนู: กลีบทองกว้างแนบบ่า ปลายงอนขึ้น (แบนตามแนวหน้า-หลัง มองจากหน้าเห็นเป็นเส้นโค้งบาง)"""
     s = B.SHOULDER
+    if B.SEX == "f":  # ย่อรอบหัวไหล่
+        return epaulette_at([(p - q) / 0.86 + q for p, q in zip(P, s)], s) * 0.86
+    return epaulette_at(P, s)
+
+
+def epaulette_at(P, s):
     c = s.y + 0.004
     Q = (P[0], (P[1] - c) / 2.7 + c, P[2])
     d = path(
@@ -216,6 +244,7 @@ def epaulette(P):
 
 def armlet(P):
     u, v, w = B.ARM.local(P)
+    u, v = u / B.mf(1.0, 0.92), v / B.mf(1.0, 0.92)
     a = np.arctan2(v, u - 0.002)
     rho = S.length(u, v)
     petal = 0.012 * np.abs(np.cos(a * 4))
@@ -224,8 +253,9 @@ def armlet(P):
 
 
 def bracer_base(P):
-    L = B.ARM.local(P)
-    return cap(L, (0, 0, B.ELBOW_AT + 0.02), (0, 0, B.WRIST_AT), 0.054, 0.035) - 0.004 * smoothstep(0.02, 0, np.abs(L[1])), L
+    s, L = B.mf(1.0, 0.87), B.ARM.local(P)
+    L = (L[0] / s, L[1] / s, L[2])
+    return s * cap(L, (0, 0, B.ELBOW_AT + 0.02), (0, 0, B.WRIST_AT), 0.054, 0.035) - 0.004 * smoothstep(0.02, 0, np.abs(L[1])), L
 
 
 def bracer_region(L):
@@ -255,12 +285,13 @@ def hand_plate(P):
 
 
 def greave_base(P):
-    u, v, _ = N = B.SHIN.local(P)
-    return union(0.04, cap(N, (0, 0, 0.0), (0, 0, B.SHIN_LEN), 0.063, 0.044), ell(N, (0, -0.02, 0.14), (0.058, 0.058, 0.13))) - 0.007 * smoothstep(0.03, 0, np.abs(u)) * (v > 0), N
+    s, N = B.mf(1.0, 0.92), B.SHIN.local(P)
+    u, v, _ = N = (N[0] / s, N[1] / s, N[2])
+    return s * union(0.04, cap(N, (0, 0, 0.0), (0, 0, B.SHIN_LEN), 0.063, 0.044), ell(N, (0, -0.02, 0.14), (0.058, 0.058, 0.13))) - 0.007 * smoothstep(0.03, 0, np.abs(u)) * (v > 0), N
 
 
 def greave_region(N):
-    return np.maximum(0.062 - 0.055 * np.clip(np.cos(np.arctan2(N[0], N[1])), 0, 1) ** 3 - N[2], N[2] - B.SHIN_LEN + 0.035)
+    return np.maximum(0.062 - B.mf(0.055, 0.02) * np.clip(np.cos(np.arctan2(N[0], N[1])), 0, 1) ** 3 - N[2], N[2] - B.SHIN_LEN + B.mf(0.035, 0.024))
 
 
 def greave(P):
@@ -295,6 +326,10 @@ def boot(P):
     s = (q[0] - 0.02 * toe, q[1], q[2])
     d = union(0.045, cap(s, (0, 0.002, 0.12), (0, 0.004, 0.07), 0.04, 0.044), cap(s, (0, 0.035, 0.045), (0, -0.05, 0.05), 0.042, 0.047), cap(s, (0, -0.05, 0.045), (0, -0.15, 0.034), 0.046, 0.034))
     d = smin(d, path(s, [(0, -0.15, 0.034), (0, -0.19, 0.045), (0, -0.205, 0.07)], [0.028, 0.014, 0.004], 0.01), 0.02)
+    if B.SEX == "f":  # หุ้มนิ้วเท้าและข้อเท้าของตัวฐานมิด
+        foot = smin(B.foot_shape(P)[1], cap(s, (-0.018, -0.142, 0.021), (0.032, -0.128, 0.018), 0.03, 0.026), 0.03) - 0.009
+        d = smin(d, smax(foot, P[2] - 0.145, 0.006), 0.012)
+        return np.minimum(smax(d, 0.004 - q[2], 0.006), items.iron_sole(P))
     sole = smax(union(0.05, cap(s, (0, 0.03, 0.02), (0, -0.05, 0.02), 0.047, 0.052), cap(s, (0, -0.05, 0.02), (0, -0.155, 0.02), 0.052, 0.037)), np.abs(q[2] - 0.009) - 0.009, 0.004)
     return np.minimum(smax(d, 0.004 - q[2], 0.006), sole)
 
@@ -303,7 +338,7 @@ def boot_trim(P):
     a = B.ANKLE
     q = (P[0] - a.x, P[1] - a.y, P[2])
     rho = S.length(q[0], q[1] - 0.002)
-    d = torus(rho, q[2] - 0.112 - 0.1 * q[1], 0.05, 0.008)
+    d = torus(rho, q[2] - B.mf(0.112, 0.128) - 0.1 * q[1], 0.05, 0.008)
     s = (q[0] - 0.013, q[1], q[2])
     top = cap(s, (0, -0.05, 0.045), (0, -0.15, 0.034), 0.046, 0.034)
     plate = smax(shell(top, 0.002, 0.009), np.maximum(np.maximum(0.035 - s[2], s[1] + 0.055 + 0.3 * np.abs(s[0])), -s[1] - 0.15), 0.004)
@@ -314,6 +349,9 @@ def boot_trim(P):
 def front_panel(P):
     x, y, z = P
     t = np.clip((0.99 - z) / 0.56, 0, 1)
+    if B.SEX == "f":  # ผ้าหน้าแนบผ้านุ่ง ขยับด้วยกัน
+        d = smin(outfit_f.skirt_face(P), outfit_f.skirt_base(P) - 0.007, 0.006) - 0.002 * np.sin(x * 62 + 2 * t) * t
+        return smax(shell(d, 0.0025, 0.009), np.maximum(np.maximum(np.abs(x) - 0.062 - 0.04 * t, y), np.maximum(0.44 + 0.6 * np.abs(x) - z, z - 1.03)), 0.002)
     y0 = -0.152 - 0.075 * np.sqrt(t) - 0.02 * t + 0.35 * x * x + 0.007 * np.sin(x * 62 + 2 * t) * (0.25 + t)
     w = 0.062 + 0.04 * t
     tip = 0.44 + 0.6 * np.abs(x)
@@ -335,9 +373,11 @@ def front_mask(P):
 def cape_shape(x, z):
     """ผ้าคลุม: จีบบานจากบ่าลงชาย ขอบโอบมาข้างหน้า → (ระยะ y ของผิว, ครึ่งกว้าง, ความสูง 0..1 จากบนลงล่าง)"""
     t = np.clip((1.49 - z) / 1.14, 0, 1)
-    w = 0.165 + 0.2 * t**0.8
+    w = B.mf(0.165, 0.128) + B.mf(0.2, 0.19) * t**0.8
     k = np.clip(x / w, -1.15, 1.15)
     y0 = 0.128 + 0.1 * np.sqrt(t) - (0.055 + 0.075 * t) * np.abs(k) ** 2.6
+    if B.SEX == "f":  # พ้นกลีบเกราะสะโพกด้านหลังตอนบิดเอว
+        y0 = y0 + 0.05 * smoothstep(1.2, 0.95, z)
     amp = 0.007 + 0.036 * smoothstep(0.02, 0.9, t)
     y0 = y0 + amp * (0.8 + 0.4 * np.sin(k * 3 + 1.7)) * (np.abs(np.sin(k * 6.4 + 0.9 * np.sin(z * 3.5 + 1) + 0.7 * k * k)) ** 0.8 * 1.6 - 0.75) + 0.007 * t * np.sin(k * 19 + z * 7)
     return y0, w, k
@@ -369,7 +409,7 @@ def cape_mask(P):
 
 def brooch(P):
     """เข็มกลัดบัวยึดผ้าคลุมกับบ่า"""
-    x, y, z = np.abs(P[0]) - 0.15, P[1] - 0.112, P[2] - 1.468
+    x, y, z = np.abs(P[0]) - B.mf(0.15, 0.108), P[1] - B.mf(0.112, 0.118), P[2] - 1.468
     rho = S.length(x, z)
     rr = 0.03 * (1 + 0.15 * np.abs(np.cos(np.arctan2(x, z) * 4)))
     return smin(smax(rho - rr, np.abs(y) - 0.014 + 0.15 * rho, 0.008), ell((x, y, z), (0, 0.014, 0), (0.013, 0.01, 0.013)), 0.004)
@@ -385,7 +425,7 @@ def helm_base(P):
 def helm_region(Q):
     x, y, z = Q
     ax = np.abs(x)
-    face = np.maximum(ax - 0.05 - 0.25 * np.clip(-z - 0.02, 0, 1), np.maximum(z - 0.036, y + 0.02))  # ช่องหน้า
+    face = np.maximum(ax - B.mf(0.05, 0.069) - B.mf(0.25, 0.05) * np.clip(-z - 0.02, 0, 1), np.maximum(z - 0.036, y + 0.02))  # ช่องหน้า
     low = -0.085 + 0.5 * np.clip(-y - 0.02, 0, 0.06) - z
     return smax(-face, low, 0.012)
 
@@ -487,9 +527,19 @@ def handle(P):
 SHIELD_C = (0.082, 0.0, B.ELBOW_AT + 0.15)
 
 
+def shield_at():
+    """กลางโล่ในแกนแขน: หญิงเลื่อนไปทางข้อมือ ขอบบนไม่ชนต้นแขน"""
+    return B.mf(SHIELD_C, (0.09, 0.0, B.ELBOW_AT + 0.195))
+
+
 def shield_polar(P):
-    u, v, w = B.ARM.local(P)
-    return u - SHIELD_C[0], S.length(v, w - SHIELD_C[2]), np.arctan2(v, w - SHIELD_C[2])
+    u, v, w = [(q - c) / shield_size() for q, c in zip(B.ARM.local(P), shield_at())]
+    return u, S.length(v, w), np.arctan2(v, w)
+
+
+def shield_size():
+    """โล่หญิงย่อตามตัว"""
+    return B.mf(1.0, 0.86)
 
 
 def shield_mask(P):
@@ -507,7 +557,7 @@ def shield_mask(P):
 def shield(P):
     h, rho, _ = shield_polar(P)
     top = 0.05 * np.sqrt(np.clip(1 - (rho / 0.31) ** 2, 0, 1))
-    return smax((np.abs(h - top) - 0.006 - 0.003 * shield_mask(P)) * 0.85, rho - 0.292, 0.004)
+    return smax((np.abs(h - top) - 0.006 - 0.003 * shield_mask(P)) * 0.85, rho - 0.292, 0.004) * shield_size()
 
 
 def shield_trim(P):
@@ -515,12 +565,12 @@ def shield_trim(P):
     rim = torus(rho, h - 0.014, 0.292, 0.0135 + 0.003 * np.abs(np.cos(a * 16)))
     boss = lathe(rho, h, [(0.045, 0.072), (0.058, 0.07), (0.064, 0.056), (0.078, 0.05), (0.092, 0.036), (0.1, 0.03)])
     grip = smax(np.abs(h + 0.028) - 0.004, np.maximum(rho - 0.09, np.abs(rho * np.sin(a)) - 0.02), 0.004)
-    return np.minimum(np.minimum(rim, boss), grip)
+    return np.minimum(np.minimum(rim, boss), grip) * shield_size()
 
 
 def shield_gem(P):
-    u, v, w = B.ARM.local(P)
-    return ell((u, v, w), (SHIELD_C[0] + 0.1, 0, SHIELD_C[2]), (0.02, 0.029, 0.029))
+    k, at = shield_size(), shield_at()
+    return ell(B.ARM.local(P), (at[0] + 0.1 * k, 0, at[2]), (0.02 * k, 0.029 * k, 0.029 * k))
 
 
 # ---------- sword: ดาบสั้น ----------
@@ -934,42 +984,59 @@ def build(coarse, only):
     add("short_guard", short_guard, (sx[0], -0.11, c.z - 0.06), (sx[1], 0.14, c.z + 0.06), 0.0018 * f, "iron", "hand.R", smooth=1)
     add("short_grip", short_grip, (sx[0], -0.09, c.z - 0.05), (sx[1], 0.12, c.z + 0.05), 0.0014 * f, "cord", "hand.R", smooth=1)
     items.build(wear, add, f)
-    if B.SEX == "f":  # ชุดลงรักทองยังปั้นตามสัดส่วนชาย
+    if B.SEX == "f":
         wear("hair_under")
         strands("plaits", H.plaits)
-        return run(jobs)
 
     wear("royal")
-    add("under", under, (-0.27, -0.17, 0.86), (0.27, 0.18, 1.62), 0.005 * f, "under", upper, ratio=0.28)
+    man = B.SEX == "m"  # หญิงสวมทับผ้านุ่ง: ไม่มีกางเกงและสนับเข่า แผ่นสะโพกกับผ้าหน้าขยับตามผ้านุ่ง
+    hip_w, shoulder_w = B.mf(tasset_weights, items.hip_weights), B.mf("pauldron.L", items.shoulder_weights)
+    if man:
+        add("under", under, (-0.27, -0.17, 0.86), (0.27, 0.18, 1.62), 0.005 * f, "under", upper, ratio=0.28)
+    else:
+        add("under", items.padded, (-0.42, -0.17, 1.05), (0.42, 0.18, 1.6), 0.0021 * f, "under", items.fitted_weights, ratio=0.4)
     add("breastplate", breast, (-0.24, -0.19, 1.16), (0.24, 0.2, 1.56), 0.0022 * f, "lacquer", ["chest", "spine"], mask=chest_mask, ratio=0.4)
     add("breastplate_trim", breast_trim, (-0.24, -0.2, 1.16), (0.24, 0.2, 1.56), 0.003 * f, "gold", ["chest", "spine"], ratio=0.3)
     add("lames", lames, (-0.24, -0.2, 0.99), (0.24, 0.2, 1.33), 0.0024 * f, "lacquer", ["chest", "spine", "hips"], ratio=0.3)
     add("lames_trim", lambda P: lames(P, True), (-0.24, -0.2, 0.99), (0.24, 0.2, 1.33), 0.0026 * f, "gold", ["chest", "spine", "hips"], ratio=0.5)
-    add("collar", collar, (-0.2, -0.22, 1.36), (0.2, 0.2, 1.6), 0.0028 * f, "gold", "chest", mask=collar_mask, ratio=0.33)
+    add(B.mf("collar", "royal_collar"), collar, (-0.2, -0.22, 1.36), (0.2, 0.2, 1.6), 0.0028 * f, "gold", "chest", mask=collar_mask, ratio=0.33)
     add("gem_seats", gem_seats, (-0.07, -0.2, 0.93), (0.07, -0.11, 1.47), 0.0022 * f, "gold", B.blend("chest", "hips", 1.3, 1.1))
     add("gems", gems, (-0.04, -0.2, 0.96), (0.04, -0.1, 1.81), 0.002 * f, "jade", lambda P: {"head": 1.0 * (P[2] > 1.6), "chest": 1.0 * ((P[2] > 1.2) & (P[2] <= 1.6)), "hips": 1.0 * (P[2] <= 1.2)})
     add("belt", belt, (-0.24, -0.2, 0.95), (0.24, 0.2, 1.07), 0.0026 * f, "gold", "hips", ratio=0.33)
     for i, t in enumerate(TASSETS):
         box = ((-0.02, -0.33, 0.58), (0.36, 0.33, 1.02))
-        add(f"tasset{i}", lambda P, t=t: tasset(P, t, False), *box, 0.0028 * f, "lacquer", tasset_weights, mask=tasset_mask, mirror=True, ratio=0.45)
-        add(f"tasset{i}_trim", lambda P, t=t: tasset(P, t, True), *box, 0.0032 * f, "gold", tasset_weights, mirror=True, ratio=0.28)
-    add("pauldron", pauldron, (0.12, -0.15, 1.2), (0.42, 0.17, 1.62), 0.0022 * f, "lacquer", "pauldron.L", mask=pauldron_mask, mirror=True, ratio=0.4)
-    add("pauldron_trim", lambda P: pauldron(P, True), (0.12, -0.15, 1.2), (0.42, 0.17, 1.62), 0.0028 * f, "gold", "pauldron.L", mirror=True, ratio=0.3)
-    add("epaulette", epaulette, (0.12, -0.06, 1.5), (0.42, 0.08, 1.75), 0.0026 * f, "gold", "pauldron.L", mirror=True)
-    add("armlet", armlet, (0.2, -0.09, 1.2), (0.42, 0.11, 1.36), 0.0024 * f, "gold", "upper_arm.L", mirror=True)
-    add("bracer", bracer, (0.27, -0.09, 0.96), (0.56, 0.11, 1.27), 0.0026 * f, "lacquer", "forearm.L", mirror=True, ratio=0.33)
-    add("bracer_trim", bracer_trim, (0.27, -0.09, 0.96), (0.56, 0.11, 1.27), 0.0026 * f, "gold", "forearm.L", mirror=True, ratio=0.33)
-    add("gauntlet", lambda P: B.hand(P) - 0.0015, (0.36, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "leather", "hand.L", mirror=True, ratio=0.33)
-    add("hand_plate", hand_plate, (0.36, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "gold", "hand.L", mirror=True)
-    add("royal_trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.07), 0.004 * f, "linen", B.trouser_weights, ratio=0.28)
+        add(f"tasset{i}", lambda P, t=t: tasset(P, t, False), *box, 0.0028 * f, "lacquer", hip_w, mask=tasset_mask, mirror=True, ratio=0.45)
+        add(f"tasset{i}_trim", lambda P, t=t: tasset(P, t, True), *box, 0.0032 * f, "gold", hip_w, mirror=True, ratio=0.28)
+    shoulder_box = ((B.mf(0.12, 0.04), -0.15, 1.2), (0.42, 0.17, 1.62))
+    add("pauldron", pauldron, *shoulder_box, 0.0022 * f, "lacquer", shoulder_w, mask=pauldron_mask, mirror=True, ratio=0.4)
+    add("pauldron_trim", lambda P: pauldron(P, True), *shoulder_box, 0.0028 * f, "gold", shoulder_w, mirror=True, ratio=0.3)
+    add("epaulette", epaulette, (B.mf(0.12, 0.06), -0.06, 1.5), (0.42, 0.08, 1.75), 0.0026 * f, "gold", "pauldron.L", mirror=True)
+    add("armlet", armlet, (B.mf(0.2, 0.14), -0.09, 1.2), (0.42, 0.11, 1.36), 0.0024 * f, "gold", "upper_arm.L", mirror=True)
+    add("bracer", bracer, (B.mf(0.27, 0.2), -0.09, B.mf(0.96, 0.93)), (0.56, 0.11, B.mf(1.27, 1.3)), 0.0026 * f, "lacquer", "forearm.L", mirror=True, ratio=0.33)
+    add("bracer_trim", bracer_trim, (B.mf(0.27, 0.2), -0.09, B.mf(0.96, 0.93)), (0.56, 0.11, B.mf(1.27, 1.3)), 0.0026 * f, "gold", "forearm.L", mirror=True, ratio=0.33)
+    add("gauntlet", lambda P: B.hand(P) - 0.0015, (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "leather", "hand.L", mirror=True, ratio=0.33)
+    add("hand_plate", hand_plate, (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "gold", "hand.L", mirror=True)
+    if man:
+        add("royal_trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.07), 0.004 * f, "linen", B.trouser_weights, ratio=0.28)
     add("greave", greave, *shin_box, 0.0024 * f, "lacquer", "shin.L", mask=greave_mask, mirror=True, ratio=0.5)
     add("greave_trim", greave_trim, *shin_box, 0.0028 * f, "gold", "shin.L", mirror=True, ratio=0.3)
-    add("kneecop", kneecop, (0.03, -0.14, 0.42), (0.22, 0.05, 0.62), 0.0024 * f, "gold", "shin.L", mirror=True, ratio=0.33)
+    if man:
+        add("kneecop", kneecop, (0.03, -0.14, 0.42), (0.22, 0.05, 0.62), 0.0024 * f, "gold", "shin.L", mirror=True, ratio=0.33)
     add("boot", boot, (0.05, -0.22, -0.01), (0.24, 0.12, 0.23), 0.003 * f, "leather", ["foot.L", "shin.L"], mirror=True, ratio=0.33)
-    add("boot_trim", boot_trim, (0.05, -0.22, 0.01), (0.24, 0.12, 0.16), 0.0024 * f, "gold", "foot.L", mirror=True, ratio=0.39)
-    add("front_panel", front_panel, (-0.12, -0.3, 0.42), (0.12, -0.12, 1.01), 0.0028 * f, "cloth", B.chain(["front1", "front2"], [0.72]), mask=front_mask, smooth=3)
+    add("boot_trim", boot_trim, (0.05, -0.22, 0.01), (0.24, 0.12, 0.16), 0.0024 * f, "gold", B.mf("foot.L", ["foot.L", "shin.L"]), mirror=True, ratio=0.39)
+    add(
+        "front_panel",
+        front_panel,
+        (-0.12, -0.3, 0.42),
+        (0.12, B.mf(-0.12, -0.05), B.mf(1.01, 1.04)),
+        B.mf(0.0028, 0.0018) * f,
+        "cloth",
+        B.mf(B.chain(["front1", "front2"], [0.72]), outfit_f.skirt_weights),
+        mask=front_mask,
+        smooth=3,
+    )
     add("brooch", brooch, (-0.2, 0.08, 1.42), (0.2, 0.15, 1.51), 0.0024 * f, "gold", "chest")
-    add("cape", cape, (-0.4, 0.0, 0.31), (0.4, 0.31, 1.5), 0.0036 * f, "cloth", B.chain(["cape1", "cape2", "cape3"], [1.12, 0.76]), mask=cape_mask, smooth=4, ratio=0.5)
+    add("cape", cape, (-0.4, 0.0, 0.31), (0.4, B.mf(0.31, 0.36), 1.5), 0.0036 * f, "cloth", B.chain(["cape1", "cape2", "cape3"], [1.12, 0.76]), mask=cape_mask, smooth=4, ratio=0.5)
     helm_box = ((-0.16, -0.17, 1.55), (0.16, 0.17, 1.84))
     add("helm", helm, *helm_box, 0.002 * f, "lacquer", "head", mask=helm_mask, ratio=0.4)
     add("helm_trim", helm_trim, (-0.16, -0.17, 1.55), (0.16, 0.17, 2.04), 0.0022 * f, "gold", "head", ratio=0.33)
@@ -979,11 +1046,11 @@ def build(coarse, only):
     add("sword_blade", blade, (sx[0], -0.93, c.z - 0.08), (sx[1], -0.07, c.z + 0.14), 0.0015 * f, "steel", "hand.R", mask=blade_mask, smooth=4, ratio=0.4)
     add("sword_hilt", hilt, (sx[0], -0.12, c.z - 0.07), (sx[1], 0.19, c.z + 0.07), 0.002 * f, "gold", "hand.R", smooth=1)
     add("sword_handle", handle, (sx[0], -0.09, c.z - 0.05), (sx[1], 0.12, c.z + 0.05), 0.002 * f, "cloth", "hand.R", smooth=1)
-    sh = B.ARM.world(*SHIELD_C)
+    sh, strapped = B.ARM.world(*shield_at()), B.mf("forearm.L", "shield.L")
     sbox = ((sh.x - 0.2, -0.33, sh.z - 0.32), (sh.x + 0.28, 0.35, sh.z + 0.32))
-    add("shield", shield, *sbox, 0.0028 * f, "lacquer", "forearm.L", mask=shield_mask, ratio=0.4)
-    add("shield_trim", shield_trim, *sbox, 0.0034 * f, "gold", "forearm.L", ratio=0.33)
-    add("shield_gem", shield_gem, (sh.x, -0.05, sh.z - 0.05), (sh.x + 0.15, 0.07, sh.z + 0.12), 0.0024 * f, "jade", "forearm.L")
+    add("shield", shield, *sbox, 0.0028 * f, "lacquer", strapped, mask=shield_mask, ratio=0.4)
+    add("shield_trim", shield_trim, *sbox, 0.0034 * f, "gold", strapped, ratio=0.33)
+    add("shield_gem", shield_gem, (sh.x, -0.05, sh.z - 0.05), (sh.x + 0.15, 0.07, sh.z + 0.12), 0.0024 * f, "jade", strapped)
     return run(jobs)
 
 
