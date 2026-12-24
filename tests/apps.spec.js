@@ -35,6 +35,44 @@ test('กด "งาน" ในเมนูข้าง (คอม) = มาห�
   await expect(page).toHaveURL(/apps\.html$/);
 });
 
+test('แถบข้าง: ชื่อโปรแกรมตรงกับหน้าเลือกแอปทั้งไทย/อังกฤษ · กาง "งาน" ครั้งเดียวเห็นครบ · กางทีละหมวด · การลงทุนยังกางได้', async ({ page }) => {
+  const errors = await prepare(page);
+  await page.goto('/apps.html');
+  await page.locator('.ome-hamburger').click();
+  const m = page.locator('.ome-menu'), tg = (n) => m.getByRole('button', { name: n });
+  await tg('ขยาย งาน').first().click();
+  for (const l of ['en', 'th']) {
+    await page.evaluate((x) => window.OME_LANG.set(x), l);
+    const [side, tiles] = await page.evaluate(() => [
+      [...document.querySelectorAll('.ome-menu > .ome-menu-children.open a')].map((a) => a.textContent),
+      [...document.querySelectorAll('#appGrid .tile-title')].map((a) => a.textContent)]);
+    expect(side.sort(), l).toEqual(tiles.sort());
+  }
+  await tg('ขยาย ชีวิตประจำวัน').click();
+  await expect(tg('ขยาย งาน').first()).toHaveAttribute('aria-expanded', 'false');
+  await tg('ขยาย การลงทุน').click();
+  await expect(tg('ขยาย ชีวิตประจำวัน')).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(300);
+  await expect(m.getByRole('link', { name: 'พันธบัตรรัฐบาล' })).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('แถบข้าง: ใช้ล่าสุด 4 หน้า ใหม่สุดก่อน ไม่นับหน้านี้/หน้าหมวด · ไม่มีข้อมูล = ไม่แสดง · ข้อมูลเสียไม่พัง', async ({ page }) => {
+  const errors = await prepare(page);
+  await page.goto('/credits.html');
+  const open = async (v) => { await page.evaluate((x) => localStorage.setItem('tanot:nav:last', x), v); await page.keyboard.press('Escape'); await page.locator('.ome-hamburger').click(); };
+  const got = () => page.locator('.ome-menu-latest a').allTextContents();
+  await open('{}'); expect(await got()).toEqual([]);
+  await open('[bad'); expect(await got()).toEqual([]);
+  await open(JSON.stringify({ 'credits.html': 99, 'apps.html': 98, 'word-pro.html': 5, 'invest-stock.html': 9, 'health.html': 7, 'cad.html': 6, 'car.html': 1 }));
+  expect(await got()).toEqual(['หุ้น', 'สุขภาพ', 'CAD', 'Verbo']);
+  await page.evaluate(() => window.OME_LANG.set('en'));
+  await expect(page.locator('.ome-menu-latest .ome-menu-cat')).toHaveText('Recently used');
+  await page.locator('.ome-menu-latest a').last().click();
+  await expect(page).toHaveURL(/word-pro\.html/);
+  expect(errors).toEqual([]);
+});
+
 test('หน้าเลือกแอป: มือถือแถวละ 4 · มือถือนอน 7 · iPad ตั้ง 4 · iPad นอน/คอม 5 และกล่องเต็มความสูงจอ · ชื่อไม่ถูกตัด ไม่ล้นจอ (ไทย/อังกฤษ)', async ({ page }) => {
   await prepare(page);
   await page.goto('/apps.html');
