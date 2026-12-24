@@ -576,6 +576,37 @@ test('กราฟ: บอกจุดผิดเป็นภาษาคน ·
   await page.evaluate(() => { location.hash = 'v2'; }); await run(page, s('v2').replace('Crates per planet', '<img src=x>')); await expect(page.locator('svg.pl .ti')).toHaveText('<img src=x>', { timeout: 25000 }); await expect(page.locator('.sq-view img')).toHaveCount(0);
 });
 
+/* ── ชุดเทสต์ (codespace-qa.js): ผู้เล่นเขียนเทสต์ เกมปล่อยบั๊ก ── */
+const Z = require('../codespace-qa.js'), qaDone = (n) => Object.fromEntries(Z.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 3 }]));
+const QA_TAPS = { z1: [0, 1, 2], z2: [0, 1, 2, 3], z3: [0, 2, 1, 3], z4: [0, 1, 4, 0, 2, 5, 0, 3, 6], z5: [0, 1, 2], z6: [0, 1, 2], z7: [0, 1, 2, 6, 1, 3, 7, 1, 4, 8, 1, 5, 8], z8: [0, 1, 2, 3], z9: [0], z10: [0, 1, 2, 3], z11: [0, 1, 4, 0, 2, 6, 3, 0, 1, 5], z12: [0, 1, 2, 3], z13: [0, 1], z14: [0, 1, 2, 5, 1, 3, 7, 1, 4, 8] };
+
+test('เทสต์: ข้อความครบสองภาษา · เฉลยจับบั๊กได้ครบรวมตัวที่ซ่อนใน Python จริง · โค้ดตั้งต้นไม่ผ่าน', ({}, info) => {
+  const { spawnSync } = require('child_process'); let n = 0; expect(Object.keys(Z.TEXT.en)).toEqual(Object.keys(Z.TEXT.th));
+  const go = (l, code) => Z.judge(l, Z.jobs(l, code).map((j) => { const cwd = info.outputPath('qa' + n++); fs.mkdirSync(cwd, { recursive: true }); for (const f in j.files) fs.writeFileSync(path.join(cwd, f), j.files[f]); const r = spawnSync('python3', ['-c', j.code], { cwd, encoding: 'utf8' }), at = path.join(cwd, 'pytest.json'); return { saved: fs.existsSync(at) ? { 'pytest.json': fs.readFileSync(at, 'utf8') } : {}, error: r.status ? { kind: 'Error', msg: r.stderr, line: 0 } : null }; }), code);
+  for (const l of Z.LEVELS) {
+    for (const k of ['', 'b', 'h1', 'h2'].concat(l.builds.slice(1).map((b, i) => 'm' + (i + 1)))) for (const g of ['th', 'en']) expect(Z.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();
+    const srcs = l.builds.map((b) => JSON.stringify(b)); expect(new Set(srcs).size, l.id + ': บั๊กทุกตัวต้องต่างจากรุ่นที่ถูก').toBe(srcs.length);
+    const r = go(l, l.solution); expect(r.bad, l.id).toBeNull(); expect(r.wide, l.id).toBe(true); expect(go(l, l.starter).bad, l.id).toBeTruthy();
+  }
+});
+
+for (const [from, to, won] of [[0, 7, 'จับบั๊กเป็นแล้ว'], [7, 14, 'ยานลำนี้มีคนเฝ้าให้แล้ว']]) test('เทสต์เล่นจริงด่าน ' + (from + 1) + '–' + to + ': ปุ่มช่วยพิมพ์พอ ได้ 3 ดาว · บั๊กเข้าโหลครบ', async ({ page }) => {
+  test.setTimeout(150000); const errors = await open(page, Z.LEVELS[from].id, qaDone(to - 1), true), code = page.locator('#cs-code');
+  for (const l of Z.LEVELS.slice(from, to)) {
+    await page.evaluate((id) => { location.hash = id; }, l.id); await expect(code).toHaveValue(l.starter); await expect(page.locator('.cs-scene')).not.toContainText('pytest.py');
+    const chips = await page.locator('.cs-keys .chip:not(#cs-out)').all(); for (const i of QA_TAPS[l.id]) await chips[i].click();
+    await page.click('#cs-run'); await expect(page.locator('.cs-win .st.on'), l.id + ' ' + await code.inputValue()).toHaveCount(3, { timeout: 25000 }); await expect(page.locator('.bz .ok')).toHaveCount(l.builds.length - 1);
+  }
+  await expect(page.locator('#cs-won')).toHaveText(won); await page.click('#cs-next'); await expect(page.locator('.cs-base .jr')).toHaveCount(to); await expect(page.locator('#cs-pick b')).toHaveText('เทสต์'); expect(errors).toEqual([]);
+});
+
+test('เทสต์: บอกจุดผิดเป็นภาษาคน · บั๊กที่หลุดยังไม่เฉลย · บั๊กซ่อนหลุดได้สองดาว', async ({ page }) => {
+  test.setTimeout(120000); await open(page, 'z1', qaDone(14), true); const s = (id) => Z.level(id).solution;
+  for (const [id, src, has] of [['z1', s('z1').replace('test_add', 'check_add'), 'test_'], ['z1', s('z1').replace('== 30', '== 20'), '30 != 20'], ['z1', s('z1').replace('ship import add_fuel', 'ship import fuel'), 'ไม่มี fuel'], ['z5', s('z5').replace('(-5)', '(5)'), 'ไม่ได้เกิด ValueError'], ['z8', Z.level('z8').starter, 'fixture ชื่อ cargo'], ['z12', s('z12').replace('"Name"', '"Email"'), 'หา Email'], ['z12', s('z12').replace('"Hello, Mia"', '"Bye"'), 'ไม่เห็น Bye'], ['z3', s('z3').replace('\n    assert not can_open(49)', ''), 'บั๊ก 1 ตัว']]) { await page.evaluate((h) => { location.hash = h; }, id); await run(page, src); await expect(page.locator('#cs-msg'), src).toContainText(has, { timeout: 25000 }); }
+  await expect(page.locator('.bz .out')).toHaveText(['หลุดไปได้']); await expect(page.locator('.bz li')).toHaveCount(2);
+  await page.evaluate(() => { location.hash = 'z4'; }); await run(page, s('z4').replace('\n    assert fare(12) == 10', '')); await expect(page.locator('.cs-win .st.on')).toHaveCount(2, { timeout: 25000 }); await expect(page.locator('.bz .out')).toHaveText(['บั๊กซ่อนหลุด']);
+});
+
 /* ── ชุด Rust (codespace-rust.js): Rust Playground จำลองด้วยผลจาก rustc จริง (codespace-rust-runs.json) ── */
 const R = require('../codespace-rust.js'), RUNS = require('./codespace-rust-runs.json'), rsDone = (n) => Object.fromEntries(R.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 const rsWrong = (id, n = 0) => RUNS.filter((r) => r.id === id && ![R.level(id).solution, R.level(id).starter].includes(r.code))[n].code;
@@ -644,12 +675,12 @@ test('Java: บอกจุดผิดพร้อมบรรทัด · ว�
 test('เลือกภาษาบนจอแคบ: ปุ่มเดียวเปิดครบทุกภาษาพร้อมดาว · เปิดหน้าใหม่ได้ภาษาที่เล่นล่าสุด · กลับไป JavaScript ได้', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 }); const errors = await open(page, '', { 'p1-1': { stars: 7, at: 5 }, j1: { stars: 3, at: 9 } }), pick = page.locator('#cs-pick'), rows = page.locator('.cs-sets li button');
   await expect(pick).toContainText('Java2/30'); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'j2');
-  await pick.click(); await expect(rows).toHaveCount(15); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
+  await pick.click(); await expect(rows).toHaveCount(16); await expect(page.locator('.cs-sets [aria-current]')).toBeFocused(); await expect(rows.first()).toContainText('3/105');
   await page.keyboard.press('Escape'); await expect(page.locator('.cs-sets')).toHaveCount(0); await pick.click(); await rows.first().click();
   await expect(page).toHaveURL(/#js$/); await expect(pick).toContainText('JavaScript3/105'); await expect(page.locator('.cs-sets')).toHaveCount(0); await expect(page.locator('.cs-lv.next')).toHaveAttribute('data-id', 'p1-2');
   await pick.click(); const chip = (t) => page.locator(`.cs-tracks [data-track="${t}"]`), sets = () => rows.evaluateAll((a) => a.map((x) => x.dataset.set)); await expect(chip('all')).toHaveAttribute('aria-pressed', 'true');
   await chip('data').click(); expect(await sets()).toEqual(['xl', 'sql', 'py', 'plot', 'sh', 'git']); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await rows.first().click(); await expect(page).toHaveURL(/#xl$/);
-  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(6); await chip('all').click(); await expect(rows).toHaveCount(15); await page.locator('.cs-sets [data-set="js"]').click();
+  await page.reload(); await pick.click(); await expect(chip('data')).toHaveAttribute('aria-pressed', 'true'); await expect(rows).toHaveCount(6); await chip('all').click(); await expect(rows).toHaveCount(16); await page.locator('.cs-sets [data-set="js"]').click();
   await page.locator('.cs-lv.next').click(); await page.click('#cs-back'); await expect(pick).toContainText('JavaScript'); expect(errors).toEqual([]);
 });
 

@@ -41,7 +41,7 @@ var RUN = [
   '    os.chdir("/"); shutil.rmtree("/tmp/bolt", ignore_errors=True); os.makedirs("/tmp/bolt"); os.chdir("/tmp/bolt")',
   '    for k, v in files.items():',
   '        with open(k, "w") as f: f.write(v)',
-  '    [sys.modules.pop(m, None) for m in ("brain", "matplotlib", "matplotlib.pyplot")]; importlib.invalidate_caches()',
+  '    [sys.modules.pop(m) for m, v in list(sys.modules.items()) if str(getattr(v, "__file__", "") or "").startswith("/tmp/bolt")]; importlib.invalidate_caches()',
   '    keep, sys.stdout = sys.stdout, io.StringIO()',
   '    try: err = _go(code, {})',
   '    finally: out, sys.stdout = sys.stdout.getvalue(), keep',

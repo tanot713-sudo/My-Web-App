@@ -487,8 +487,16 @@ export function create() {
     }
     base.orbs.forEach((o, i) => { o.visible = i < n; }); base.orrery.visible = n > 0; canvas.dataset.orbits = n;
   }
-  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16, up17, up18) {
-    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); bars(up17 || 0); orbits(up18 || 0); carry(false);
+  function jars(n) { // ชุดเทสต์: บั๊กในโหล ด่านละหนึ่งโหล
+    if (!base.jars) {
+      const q = base.shelf = new T.Group(), glass = flat(CYAN, { transparent: true, opacity: .22, depthWrite: false }), C = [mat(CYAN, { roughness: .35 }), M.orange, M.gold]; q.position.set(.8, 0, 2.95); q.rotation.y = -.08; base.g.add(q);
+      mesh(q, slab(4.2, .12, .62, .1, .03), M.navy, 1.8, 0, .3); mesh(q, slab(4.2, .62, .5, .1, .03), M.navy, 1.8, 0, -.3);
+      base.jars = Array.from({ length: 14 }, (_, i) => { const g = new T.Group(), up = i > 6; g.position.set((i % 7) * .6, up ? .62 : .12, up ? -.3 : .32); q.add(g); mesh(g, new T.SphereGeometry(.13, 20, 16), C[i % 3], 0, .15, 0).scale.set(1, .8, 1.1); mesh(g, new T.SphereGeometry(.075, 16, 12), M.navy, 0, .2, .13); mesh(g, new T.CylinderGeometry(.22, .22, .44, 24), glass, 0, .24, 0); mesh(g, new T.CylinderGeometry(.19, .19, .08, 24), M.white, 0, .5, 0); return g; });
+    }
+    base.jars.forEach((g, i) => { g.visible = i < n; }); base.shelf.visible = n > 0; canvas.dataset.jars = n;
+  }
+  function drawBase(passed, up2, up3, up4, up5, up6, up7, up8, up9, up10, up11, up12, up13, up14, up15, up16, up17, up18, up19) {
+    epoch++; hue = 1; [lo, hi] = tone(); tweens = []; if (level) level.g.visible = false; if (!base) base = buildBase(); base.g.visible = true; sats(up2 || 0); heap(up3 || 0); crew(up4 || 0); rocket(up5 || 0); snake(up6 || 0); paws(up7 || 0); fleet(up8 || 0); gate(up9 || 0); pile(up10 || 0); furnace(up11 || 0); robots(up12 || 0); birds(up13 || 0); wall(up14 || 0); pods(up15 || 0); mind(up16 || 0); bars(up17 || 0); orbits(up18 || 0); jars(up19 || 0); carry(false);
     const from = shown && shown.every((v, i) => !v || passed[i]) ? shown : passed, n = (a) => a.filter(Boolean).length / a.length, fresh = passed.map((v, i) => v && !from[i]);
     shown = passed.slice(); pose(); bolt.g.position.set(-1.1, 0, 2); bolt.g.rotation.set(0, -1.15, 0); bolt.g.scale.setScalar(1.75); view = canvas.dataset.view = 'base'; canvas.dataset.lit = passed.filter(Boolean).length; base.day = n(passed) === 1 ? 1 : 0;
     from.forEach((v, i) => light(i, v ? 1 : 0)); paint(n(from)); fit(); kick(); idle();
