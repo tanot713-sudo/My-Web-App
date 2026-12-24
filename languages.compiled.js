@@ -40,15 +40,9 @@
   const Volume2 = icon("volume-2", "w-4 h-4");
   const CheckCircle = icon("check-circle-2", "w-5 h-5 text-ok-ink");
   const XCircle = icon("x-circle", "w-5 h-5 text-err-ink");
-  const Languages = icon("languages", "w-4 h-4");
-  const Menu = icon("menu", "w-5 h-5");
-  const CloseIcon = icon("x", "w-5 h-5");
   const NotebookIcon = icon("notebook-pen", "w-4 h-4");
-  const PencilIcon = icon("pencil", "w-4 h-4");
-  const SearchIcon = icon("search", "w-4 h-4");
   const KeyboardIcon = icon("keyboard", "w-3.5 h-3.5");
   const PencilSmallIcon = icon("pencil", "w-3.5 h-3.5");
-  const HskIcon = icon("graduation-cap", "w-4 h-4");
   const ListenIcon = icon("headphones", "w-4 h-4");
   const MicIcon = icon("mic", "w-5 h-5");
   const CaptionsIcon = icon("captions", "w-4 h-4");
@@ -651,6 +645,30 @@
     "\u0E20\u0E32\u0E1E": "Pictures",
     "\u0E20\u0E32\u0E1E\u0E17\u0E35\u0E48 {n}": "Picture {n}",
     "\u0E20\u0E32\u0E1E\u0E42\u0E08\u0E17\u0E22\u0E4C": "Question photo",
+    "\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07": "Route",
+    "\u0E2A\u0E16\u0E32\u0E19\u0E35 {i}/{n}": "Station {i}/{n}",
+    "\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}": "Review {d} \xB7 New {n}",
+    "\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27": "Station done",
+    "\u0E1C\u0E48\u0E32\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27": "All stations done",
+    "\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35 ({n})": "All stations ({n})",
+    "\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49": "Unfinished",
+    "\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32": "Language practice",
+    "\u0E1B\u0E34\u0E14": "Close",
+    "\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25": "Show meaning",
+    "{i} \u0E08\u0E32\u0E01 {n} \u0E04\u0E33": "{i} of {n} words",
+    "\u0E25\u0E37\u0E21": "Forgot",
+    "\u0E22\u0E32\u0E01": "Hard",
+    "\u0E08\u0E33\u0E44\u0E14\u0E49": "Good",
+    "\u0E07\u0E48\u0E32\u0E22": "Easy",
+    "{n} \u0E19\u0E32\u0E17\u0E35": "{n} min",
+    "{n} \u0E0A\u0E21.": "{n} hr",
+    "{n} \u0E27\u0E31\u0E19": "{n} d",
+    "{n} \u0E40\u0E14\u0E37\u0E2D\u0E19": "{n} mo",
+    "\u0E16\u0E36\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27": "Station reached",
+    "\u0E08\u0E1A\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27": "Round finished",
+    "{n} \u0E04\u0E33": "{n} words",
+    "\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E16\u0E31\u0E14\u0E44\u0E1B": "Next station",
+    "\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07": "Back to route",
     "\u0E1C\u0E48\u0E32\u0E19\u0E41\u0E25\u0E49\u0E27 {ok} \xB7 \u0E23\u0E2D\u0E15\u0E23\u0E27\u0E08 {p} \xB7 \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E2A\u0E23\u0E49\u0E32\u0E07 {t}": "Approved {ok} \xB7 to review {p} \xB7 not made {t}",
     "\u0E42\u0E04\u0E27\u0E15\u0E32 AI \u0E27\u0E31\u0E19\u0E19\u0E35\u0E49\u0E40\u0E2B\u0E25\u0E37\u0E2D {r}": "AI quota left today: {r}",
     "\u0E08\u0E33\u0E19\u0E27\u0E19\u0E20\u0E32\u0E1E": "Number of pictures",
@@ -15694,6 +15712,80 @@
     if (!msg) return null;
     return /* @__PURE__ */ React.createElement("div", { className: "toast-region", role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("div", { className: "toast", "data-k": "ttsToast" }, txs(msg)));
   }
+  const Spr = ({ i }) => /* @__PURE__ */ React.createElement("svg", { className: "ome-icon", "aria-hidden": "true" }, /* @__PURE__ */ React.createElement("use", { href: `icons.svg#i-${i}` }));
+  const stationTitle = (st) => st.parts > 1 ? `${st.name}${/\d$/.test(st.name) ? " \xB7 " : " "}${st.part}` : st.name;
+  function RailStudy({ langId, station, items, srs, setSrs, setXp, onNext, onClose }) {
+    const code = LANGS[langId].code;
+    const dlg = useRef(null);
+    const [queue, setQueue] = useState(items);
+    const [i, setI] = useState(0);
+    const [open, setOpen] = useState(false);
+    const picMap = usePics();
+    const item = queue[i];
+    useEffect(() => {
+      if (!dlg.current.open) dlg.current.showModal();
+    }, []);
+    useEffect(() => {
+      if (item) speak(item.word, code);
+    }, [i]);
+    useEffect(() => {
+      if (item) dlg.current.focus();
+    }, [i, open]);
+    const rate = (rating) => {
+      setSrs((s) => ({ ...s, [item.key]: fsrsSchedule(s[item.key] || {}, rating) }));
+      if (rating >= 3) setXp((x2) => x2 + 10);
+      if (rating === 1) setQueue((q) => q.concat(item));
+      setOpen(false);
+      setI((n) => n + 1);
+    };
+    const onKey = (e) => {
+      if (!item || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      if (!open && e.key === " " && e.target === dlg.current) {
+        e.preventDefault();
+        setOpen(true);
+      } else if (open && /^[1-4]$/.test(e.key)) {
+        e.preventDefault();
+        rate(+e.key);
+      }
+    };
+    const x = item && item.extra || {};
+    const reading = x.pinyin || x.reading;
+    const pic = item && LP_PICS && LP_PICS.enabled() && langId === "lang-en" ? LangCalc.pics.withPics([{ kind: "w", t: item.word }], picMap, langId)[0] : null;
+    const passed = station && station.items.every((it) => srs[it.key]);
+    const now = Date.now();
+    return /* @__PURE__ */ React.createElement("dialog", { ref: dlg, tabIndex: -1, className: "lp-study", "data-line": LangCalc.rail.line(langId), "data-k": "railStudy", "aria-label": tx("\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07"), onKeyDown: onKey, onClose }, /* @__PURE__ */ React.createElement("div", { className: "lp-bar" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost icon", "data-k": "railClose", onClick: () => dlg.current.close(), "aria-label": tx("\u0E1B\u0E34\u0E14") }, /* @__PURE__ */ React.createElement(Spr, { i: "x" })), /* @__PURE__ */ React.createElement("div", { className: "lp-track", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": queue.length, "aria-valuenow": i, "aria-label": tx("{i} \u0E08\u0E32\u0E01 {n} \u0E04\u0E33", { i, n: queue.length }) }, /* @__PURE__ */ React.createElement("i", { style: { width: `${i / queue.length * 100}%` } })), /* @__PURE__ */ React.createElement("span", { className: "lp-count" }, Math.min(i + 1, queue.length), "/", queue.length)), !item ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("div", { className: "lp-stamp", "data-k": "railDone" }, /* @__PURE__ */ React.createElement(Spr, { i: "check" }), /* @__PURE__ */ React.createElement("b", { "data-i18n-skip": passed ? true : void 0 }, passed ? stationTitle(station) : tx("\u0E08\u0E1A\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27")), /* @__PURE__ */ React.createElement("span", null, tx("{n} \u0E04\u0E33", { n: items.length }))), passed && /* @__PURE__ */ React.createElement("h2", null, tx("\u0E16\u0E36\u0E07\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27"))), /* @__PURE__ */ React.createElement("div", { className: "lp-foot" }, onNext ? /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn lg lp-main", "data-k": "railNext", onClick: onNext, autoFocus: true }, tx("\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E16\u0E31\u0E14\u0E44\u0E1B")) : null, /* @__PURE__ */ React.createElement("button", { type: "button", className: onNext ? "btn ghost lg" : "btn lg lp-main", "data-k": "railBack", onClick: () => dlg.current.close() }, tx("\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07")))) : !open ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, /* @__PURE__ */ React.createElement("p", { className: `lp-word${item.word.length > 14 ? " long" : ""}`, "data-k": "railWord", "data-i18n-skip": true, lang: code }, item.word), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn icon lp-say", onClick: () => speak(item.word, code), "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "volume-2" }))), /* @__PURE__ */ React.createElement("div", { className: "lp-foot" }, /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn lg lp-main", "data-k": "railShow", onClick: () => setOpen(true) }, tx("\u0E14\u0E39\u0E04\u0E33\u0E41\u0E1B\u0E25")))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "lp-top" }, /* @__PURE__ */ React.createElement("p", { className: "lp-word small", "data-i18n-skip": true, lang: code }, item.word), /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn icon lp-say", onClick: () => speak(item.word, code), "aria-label": tx("\u0E1F\u0E31\u0E07\u0E40\u0E2A\u0E35\u0E22\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "volume-2" }))), /* @__PURE__ */ React.createElement("div", { className: "lp-mid" }, pic && /* @__PURE__ */ React.createElement("img", { src: LP_PICS.urlOf(pic.id), alt: "", width: "180", height: "180" }), /* @__PURE__ */ React.createElement("h2", { className: "lp-thai", "data-k": "railThai", "data-i18n-skip": true }, item.thai), reading && /* @__PURE__ */ React.createElement("p", { className: "lp-read", "data-i18n-skip": true, lang: code }, reading)), /* @__PURE__ */ React.createElement("div", { className: "lp-foot lp-rate" }, ["\u0E25\u0E37\u0E21", "\u0E22\u0E32\u0E01", "\u0E08\u0E33\u0E44\u0E14\u0E49", "\u0E07\u0E48\u0E32\u0E22"].map((t, n) => /* @__PURE__ */ React.createElement("button", { key: t, type: "button", className: "btn lp-grade", "data-k": "railRate" + (n + 1), onClick: () => rate(n + 1) }, /* @__PURE__ */ React.createElement("span", null, tx(t)), /* @__PURE__ */ React.createElement("small", null, tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, now)))))))));
+  }
+  function RailHome({ langId, tabs, onLang, srs, setSrs, setXp }) {
+    const R = LangCalc.rail;
+    const list = useMemo(() => R.stations(wordPool(langId)), [langId]);
+    const st = R.status(list, srs, Date.now());
+    const [all, setAll] = useState(false);
+    const [run, setRun] = useState(null);
+    useEffect(() => {
+      setAll(false);
+    }, [langId]);
+    const start = (station, items) => setRun((r) => ({ station, items, n: (r ? r.n : 0) + 1 }));
+    const cur = st.cur < 0 ? null : list[st.cur];
+    const today = st.due.concat(st.fresh);
+    const go = () => start(cur, today);
+    const at = st.cur < 0 ? list.length : st.cur;
+    const from = all ? 0 : Math.max(0, at - 2), to = all ? list.length : at + 4;
+    const row = (s, k) => /* @__PURE__ */ React.createElement("li", { key: s.id }, /* @__PURE__ */ React.createElement("button", { type: "button", className: `lp-stop${st.done[k] ? " done" : ""}`, "data-k": "railStop", onClick: () => start(s, R.pick(s, srs, Date.now())) }, /* @__PURE__ */ React.createElement("span", { className: "dot", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("span", { className: "nm", "data-i18n-skip": true }, stationTitle(s)), /* @__PURE__ */ React.createElement("span", { className: "wd", "data-i18n-skip": true, lang: LANGS[langId].code }, s.items.slice(0, 3).map((it) => it.word).join(" \xB7 ")), st.done[k] && /* @__PURE__ */ React.createElement("span", { className: "sr-only" }, tx("\u0E1C\u0E48\u0E32\u0E19\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E19\u0E35\u0E49\u0E41\u0E25\u0E49\u0E27"))));
+    const rows = (a, b) => list.slice(a, b).map((s, k) => row(s, a + k));
+    return /* @__PURE__ */ React.createElement("section", { className: "lp-rail", "data-k": "rail", "data-lang": langId, "data-line": R.line(langId) }, /* @__PURE__ */ React.createElement("div", { className: "lp-langs" }, tabs.map((id) => /* @__PURE__ */ React.createElement("button", { key: id, type: "button", "data-k": "railLang", "data-lang": id, "aria-pressed": id === langId, onClick: () => onLang(id) }, langTitle(id))), /* @__PURE__ */ React.createElement("select", { className: "select", "data-k": "railMore", "aria-label": tx("\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19"), value: "", onChange: (e) => onLang(e.target.value) }, /* @__PURE__ */ React.createElement("option", { value: "", disabled: true }, tx("\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19")), LANG_IDS.filter((id) => tabs.indexOf(id) < 0).map((id) => /* @__PURE__ */ React.createElement("option", { key: id, value: id }, langTitle(id))))), /* @__PURE__ */ React.createElement("ol", null, rows(from, Math.min(at, to))), /* @__PURE__ */ React.createElement("div", { className: "lp-now", "data-k": "railNow" }, /* @__PURE__ */ React.createElement("p", null, cur ? tx("\u0E2A\u0E16\u0E32\u0E19\u0E35 {i}/{n}", { i: st.cur + 1, n: list.length }) : tx("\u0E1C\u0E48\u0E32\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35\u0E41\u0E25\u0E49\u0E27")), cur && /* @__PURE__ */ React.createElement("h2", { "data-i18n-skip": true }, stationTitle(cur)), /* @__PURE__ */ React.createElement("p", { "data-k": "railCount" }, tx("\u0E17\u0E27\u0E19 {d} \xB7 \u0E43\u0E2B\u0E21\u0E48 {n}", { d: st.due.length, n: st.fresh.length })), today.length > 0 && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn primary lg lp-go", "data-k": "railGo", onClick: go }, tx("\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D"))), /* @__PURE__ */ React.createElement("ol", null, rows(at + 1, to)), !all && (from > 0 || to < list.length) && /* @__PURE__ */ React.createElement("button", { type: "button", className: "btn ghost lp-all", "data-k": "railAll", onClick: () => setAll(true) }, tx("\u0E17\u0E38\u0E01\u0E2A\u0E16\u0E32\u0E19\u0E35 ({n})", { n: list.length })), run && /* @__PURE__ */ React.createElement(
+      RailStudy,
+      {
+        key: run.n,
+        langId,
+        ...run,
+        srs,
+        setSrs,
+        setXp,
+        onNext: cur && cur !== run.station ? go : null,
+        onClose: () => setRun(null)
+      }
+    ));
+  }
   function App() {
     const hashLang = LANGS[location.hash.slice(1)] ? location.hash.slice(1) : null;
     const [initialLang] = useState(() => hashLang || LangCalc.resume.overview(LANGS, {
@@ -15728,16 +15820,8 @@
       });
       return m;
     }, [srs]);
-    const totalDue = useMemo(() => Object.values(dueCounts).reduce((a, b) => a + b, 0), [dueCounts]);
     const [uiLang, setUiLang] = useState(OME_I18N.lang());
     useEffect(() => OME_LANG.onChange((l) => setUiLang(l)), []);
-    const [mobileNavOpen, setMobileNavOpen] = useState(false);
-    const [langFilter, setLangFilter] = useState("");
-    const filteredLangIds = useMemo(() => {
-      const q = langFilter.trim().toLowerCase();
-      if (!q) return LANG_IDS;
-      return LANG_IDS.filter((id) => LANGS[id].title.toLowerCase().includes(q));
-    }, [langFilter]);
     const [noteMode, setNoteMode] = useState("type");
     const [noteOcrStatus, setNoteOcrStatus] = useState("");
     const [noteCanvasEl, setNoteCanvasEl] = useState(null);
@@ -15811,10 +15895,6 @@
       const arr = progress[`${id}:${cat}`] || [];
       return l.length > 0 && l.every((_, i) => arr[i]);
     };
-    const allCategoryKeys = useMemo(() => LANG_IDS.flatMap((id) => Object.keys(LANGS[id].phrases).map((cat) => ({ id, cat, title: LANGS[id].title }))), []);
-    const totalCategories = allCategoryKeys.length;
-    const doneCategories = allCategoryKeys.filter((c) => isCategoryDone(c.id, c.cat)).length;
-    const todoCategories = allCategoryKeys.filter((c) => !isCategoryDone(c.id, c.cat));
     const [lastTick, setLastTick] = useState(0);
     useEffect(() => window.TanotData && TanotData.onChange ? TanotData.onChange((keys) => {
       if (!keys.length || keys.includes(LAST_KEY)) setLastTick((n) => n + 1);
@@ -15823,8 +15903,19 @@
       if (view !== "stream") return null;
       const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
       const started = rows.filter((o) => o.started);
-      return { cont: started[0], started: started.slice(1), rest: rows.filter((o) => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+      return { cont: started[0], started: started.slice(1), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
     }, [view, lastTick, progress, srs, wrong, notes, writing]);
+    const [railTabs, setRailTabs] = useState(() => {
+      const known = home ? [home.cont].concat(home.started).filter(Boolean).map((o) => o.id) : [];
+      return [.../* @__PURE__ */ new Set([langId, ...known, "lang-en", "lang-cn", "lang-jp"])].slice(0, 3);
+    });
+    const railLang = (id) => {
+      setLangId(id);
+      setCategory(Object.keys(LANGS[id].phrases)[0]);
+      setIndex(0);
+      resetQuestion();
+      setRailTabs((t) => t.includes(id) ? t : [t[0], t[1], id]);
+    };
     const resetQuestion = () => {
       setTyped("");
       setResult(null);
@@ -15836,7 +15927,6 @@
       setIndex(idx || 0);
       resetQuestion();
       setView("practice");
-      setMobileNavOpen(false);
     };
     const selectLang = (id) => {
       setLangId(id);
@@ -15844,12 +15934,10 @@
       setIndex(0);
       resetQuestion();
       setView("practice");
-      setMobileNavOpen(false);
     };
     const goWriting = (id) => {
       setLangId(id);
       setView("writing");
-      setMobileNavOpen(false);
     };
     const goExam = () => openExam(langId);
     const openExam = (langId2) => {
@@ -15892,12 +15980,10 @@
         setLangId("lang-cn");
         setView("hsk");
       }
-      setMobileNavOpen(false);
     };
     const goListen = () => {
       if (langId !== "lang-en" && langId !== "lang-jp" && langId !== "lang-kr" && langId !== "lang-yue" && langId !== "lang-de" && langId !== "lang-fr" && langId !== "lang-it" && langId !== "lang-es" && langId !== "lang-pt" && langId !== "lang-ru" && langId !== "lang-in" && langId !== "lang-ar" && langId !== "lang-vn" && langId !== "lang-my" && langId !== "lang-mm" && langId !== "lang-kh" && langId !== "lang-la") setLangId("lang-cn");
       setView("listen");
-      setMobileNavOpen(false);
     };
     const selectCategory = (c) => {
       setCategory(c);
@@ -15957,7 +16043,6 @@
     };
     const EXAM_VIEWS = ["hsk", "enexam", "jpexam", "krexam", "yueexam", "deexam", "frexam", "itexam", "esexam", "ptexam", "ruexam", "hiexam", "arexam", "vnexam", "myexam", "mmexam", "khexam", "laexam"];
     const isExamView = EXAM_VIEWS.includes(view);
-    const inLangView = view === "practice" || view === "listen" || isExamView;
     const [touch, setTouch] = useState(0);
     const subRef = useRef("");
     const startRef = useRef(null);
@@ -16002,103 +16087,47 @@
       startRef.current = { view: pos.view, sub };
       setLangId(id);
       setView(pos.view);
-      setMobileNavOpen(false);
     };
     const resumeLabel = ({ id, pos }) => pos.view === "practice" ? /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": isWorkCat(pos.cat) ? void 0 : true }, catLabel(pos.cat)), " \xB7 ", tx("\u0E02\u0E49\u0E2D {i}/{n}", { i: pos.idx + 1, n: LANGS[id].phrases[pos.cat].length })) : pos.view === "pack" ? tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E43\u0E0A\u0E49\u0E1A\u0E48\u0E2D\u0E22") : pos.view === "exam" ? tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A") : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === "writing" ? "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19" : "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14");
-    const LIST_FEATURE = { icon: ListenIcon, label: "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14-\u0E2D\u0E48\u0E32\u0E19", act: "listen" };
-    const EXAM_FEATURES = {
-      "lang-cn": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT" },
-      "lang-en": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", compose: "\u0E41\u0E15\u0E48\u0E07\u0E1B\u0E23\u0E30\u0E42\u0E22\u0E04\u0E2D\u0E34\u0E2A\u0E23\u0E30", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A IELTS/TOEIC" },
-      "lang-jp": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A JLPT N5" },
-      "lang-kr": { write: "\u0E1D\u0E36\u0E01\u0E2E\u0E31\u0E19\u0E01\u0E36\u0E25", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOPIK I" },
-      "lang-yue": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08" },
-      "lang-de": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A Goethe A1" },
-      "lang-fr": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELF A1" },
-      "lang-it": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A PLIDA A1" },
-      "lang-es": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELE A1" },
-      "lang-pt": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A CELPE-Bras" },
-      "lang-ru": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A \u0422\u0420\u041A\u0418-1 / TORFL A1" },
-      "lang-in": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35" },
-      "lang-ar": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ALPT" },
-      "lang-vn": { write: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E15\u0E31\u0E27\u0E2D\u0E31\u0E01\u0E29\u0E23", exam: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A VLPT" }
+    const EXAM_NAMES = {
+      "lang-cn": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A HSK/BCT",
+      "lang-en": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A IELTS/TOEIC",
+      "lang-jp": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A JLPT N5",
+      "lang-kr": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A TOPIK I",
+      "lang-yue": "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08",
+      "lang-de": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A Goethe A1",
+      "lang-fr": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELF A1",
+      "lang-it": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A PLIDA A1",
+      "lang-es": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A DELE A1",
+      "lang-pt": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A CELPE-Bras",
+      "lang-ru": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A \u0422\u0420\u041A\u0418-1 / TORFL A1",
+      "lang-in": "\u0E41\u0E1A\u0E1A\u0E17\u0E14\u0E2A\u0E2D\u0E1A\u0E04\u0E27\u0E32\u0E21\u0E40\u0E02\u0E49\u0E32\u0E43\u0E08\u0E20\u0E32\u0E29\u0E32\u0E2E\u0E34\u0E19\u0E14\u0E35",
+      "lang-ar": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A ALPT",
+      "lang-vn": "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A VLPT"
     };
-    const featureTiles = EXAM_FEATURES[langId] ? [
-      EXAM_FEATURES[langId].write && { key: "write", Icon: BrushIcon, label: EXAM_FEATURES[langId].write, act: () => goWriting(langId) },
-      EXAM_FEATURES[langId].compose && { key: "compose", Icon: PenToolIcon, label: EXAM_FEATURES[langId].compose, act: () => goWriting(langId) },
-      { key: "exam", Icon: HskIcon, label: EXAM_FEATURES[langId].exam, act: goExam },
-      { key: "listen", Icon: LIST_FEATURE.icon, label: LIST_FEATURE.label, act: goListen }
-    ].filter(Boolean) : [];
-    const renderLangRow = (id) => {
-      const allDone = Object.keys(LANGS[id].phrases).every((c) => isCategoryDone(id, c));
-      const active = langId === id && inLangView;
-      return /* @__PURE__ */ React.createElement("div", { key: id, className: "flex items-center gap-2" }, /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          "data-k": "lang",
-          "data-lang": id,
-          onClick: () => selectLang(id),
-          "aria-current": active ? "true" : void 0,
-          className: `list-row !border-0 flex-1 min-w-0 rounded-lg ${active ? "bg-[var(--ome-accent-soft)] text-[color:var(--ome-accent-strong)] font-semibold" : ""}`
-        },
-        /* @__PURE__ */ React.createElement(Languages, null),
-        " ",
-        /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-left truncate" }, langTitle(id)),
-        allDone && /* @__PURE__ */ React.createElement(CheckCircle, null)
-      ), /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          "data-k": "writeLang",
-          "data-lang": id,
-          onClick: () => goWriting(id),
-          title: dueCounts[id] ? tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l} ({n} \u0E23\u0E32\u0E22\u0E01\u0E32\u0E23\u0E16\u0E36\u0E07\u0E40\u0E27\u0E25\u0E32\u0E17\u0E27\u0E19)", { l: langTitle(id), n: dueCounts[id] }) : tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(id) }),
-          "aria-label": tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(id) }),
-          "aria-pressed": langId === id && view === "writing",
-          className: "btn ghost sm shrink-0"
-        },
-        /* @__PURE__ */ React.createElement(PencilIcon, null),
-        dueCounts[id] > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, dueCounts[id] > 9 ? "9+" : dueCounts[id])
-      ));
+    const MODES = [
+      { k: "practice", t: "\u0E1D\u0E36\u0E01\u0E1D\u0E19", go: () => setView("practice"), on: view === "practice" },
+      { k: "writing", t: "\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19", go: () => setView("writing"), on: view === "writing" },
+      { k: "exam", t: "\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A", go: goExam, on: isExamView },
+      { k: "listen", t: "\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14", go: goListen, on: view === "listen" }
+    ];
+    const resumeRow = home && [home.cont].concat(home.started).find((o) => o && o.id === langId);
+    const catsDone = categories.filter((c) => isCategoryDone(langId, c)).length;
+    const wrongRows = Object.values(wrong).filter((w) => w.langId === langId).map((w) => ({ w, phrase: (lang.phrases[w.cat] || [])[w.idx] })).filter((x) => x.phrase).sort((a, b) => (b.w.count || 0) - (a.w.count || 0));
+    const barColor = () => {
+      const bg = getComputedStyle(document.documentElement).getPropertyValue("--ome-bg").trim();
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        m.content = bg;
+      });
     };
-    return /* @__PURE__ */ React.createElement("div", { className: "h-[calc(100vh-48px)] w-full flex bg-gray-50 font-sans text-gray-800 relative" }, /* @__PURE__ */ React.createElement(TtsFallbackToast, null), mobileNavOpen && /* @__PURE__ */ React.createElement("div", { className: "fixed inset-x-0 bottom-0 top-12 bg-black/30 z-30 md:hidden", onClick: () => setMobileNavOpen(false) }), /* @__PURE__ */ React.createElement("aside", { className: `fixed md:static top-12 bottom-0 left-0 z-40 w-72 max-w-[88vw] bg-white border-r border-gray-200 flex flex-col overflow-y-auto transform transition-transform duration-200 md:translate-x-0 ${mobileNavOpen ? "translate-x-0" : "-translate-x-full"}` }, /* @__PURE__ */ React.createElement("div", { className: "p-4 border-b border-gray-200 flex items-center gap-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-brand text-white p-2 rounded-lg" }, /* @__PURE__ */ React.createElement(BookOpen, null)), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, /* @__PURE__ */ React.createElement("h1", { className: "font-bold text-lg tracking-tight", "data-i18n-skip": true }, "Language Practice")), /* @__PURE__ */ React.createElement("button", { "data-k": "closeNav", onClick: () => setMobileNavOpen(false), className: "btn ghost icon md:hidden", "aria-label": tx("\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39") }, /* @__PURE__ */ React.createElement(CloseIcon, null))), /* @__PURE__ */ React.createElement("div", { className: "p-4 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "text-sm font-bold text-gray-500 mb-3 px-2" }, tx("\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32 {c}", { c: langFilter.trim() ? `(${filteredLangIds.length}/${LANG_IDS.length})` : `(${LANG_IDS.length})` })), /* @__PURE__ */ React.createElement("div", { className: "relative mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" }, /* @__PURE__ */ React.createElement(SearchIcon, null)), /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        "data-k": "langFilter",
-        type: "text",
-        value: langFilter,
-        onChange: (e) => setLangFilter(e.target.value),
-        placeholder: tx("\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E20\u0E32\u0E29\u0E32..."),
-        "aria-label": tx("\u0E04\u0E49\u0E19\u0E2B\u0E32\u0E20\u0E32\u0E29\u0E32..."),
-        className: "input w-full pl-9"
-      }
-    )), /* @__PURE__ */ React.createElement("nav", { className: "space-y-2 mb-6" }, filteredLangIds.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500 px-3 py-2" }, tx("\u0E44\u0E21\u0E48\u0E1E\u0E1A\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E15\u0E23\u0E07\u0E01\u0E31\u0E1A\u0E04\u0E33\u0E04\u0E49\u0E19\u0E2B\u0E32")), filteredLangIds.map((id) => {
-      if (id === "lang-yue" && filteredLangIds.includes("lang-cn")) return null;
-      const isZhGroup = id === "lang-cn";
-      return /* @__PURE__ */ React.createElement("div", { key: id, className: "space-y-2" }, isZhGroup && /* @__PURE__ */ React.createElement("div", { className: "px-3 pt-1 pb-0.5 text-sm font-bold text-gray-500 uppercase tracking-wider" }, tx("\u0E08\u0E35\u0E19")), renderLangRow(id), isZhGroup && filteredLangIds.includes("lang-yue") && renderLangRow("lang-yue"));
-    })))), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("header", { className: "bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-2 min-w-0" }, /* @__PURE__ */ React.createElement("button", { "data-k": "menu", onClick: () => setMobileNavOpen(true), className: "btn ghost icon md:hidden shrink-0", "aria-label": tx("\u0E40\u0E1B\u0E34\u0E14\u0E40\u0E21\u0E19\u0E39\u0E20\u0E32\u0E29\u0E32") }, /* @__PURE__ */ React.createElement(Menu, null)), /* @__PURE__ */ React.createElement("div", { className: "tabs !border-b-0 min-w-0", role: "tablist" }, /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-stream", onClick: () => setView("stream"), "aria-selected": view === "stream", className: `tab${view === "stream" ? " on" : ""}` }, tx("\u0E2A\u0E15\u0E23\u0E35\u0E21")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-practice", onClick: () => setView("practice"), "aria-selected": view === "practice", className: `tab${view === "practice" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E1D\u0E19")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-writing", onClick: () => setView("writing"), "aria-selected": view === "writing", className: `tab inline-flex items-center gap-1.5${view === "writing" ? " on" : ""}` }, tx("\u0E1D\u0E36\u0E01\u0E40\u0E02\u0E35\u0E22\u0E19"), totalDue > 0 && /* @__PURE__ */ React.createElement("span", { className: "badge err" }, totalDue > 99 ? "99+" : totalDue)), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-exam", onClick: goExam, "aria-selected": isExamView, className: `tab inline-flex items-center gap-1.5${isExamView ? " on" : ""}` }, /* @__PURE__ */ React.createElement(HskIcon, null), " ", tx("\u0E02\u0E49\u0E2D\u0E2A\u0E2D\u0E1A")), /* @__PURE__ */ React.createElement("button", { role: "tab", "data-k": "tab-listen", onClick: goListen, "aria-selected": view === "listen", className: `tab inline-flex items-center gap-1.5${view === "listen" ? " on" : ""}` }, /* @__PURE__ */ React.createElement(ListenIcon, null), " ", tx("\u0E1F\u0E31\u0E07-\u0E1E\u0E39\u0E14")))), /* @__PURE__ */ React.createElement("div", { className: "lp-home flex items-center gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement("a", { href: "./index.html", className: "btn ghost sm" }, tx("\u2190 \u0E01\u0E25\u0E31\u0E1A Tanot")))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 overflow-y-auto bg-gray-50" }, /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto p-4 sm:p-6 space-y-5" }, home.cont && /* @__PURE__ */ React.createElement("section", { className: "card p-5", "data-k": "continueCard", "data-lang": home.cont.id }, /* @__PURE__ */ React.createElement("h2", { className: "text-xl font-bold mb-1" }, langTitle(home.cont.id)), /* @__PURE__ */ React.createElement("p", { className: "mb-4", "data-k": "continueAt" }, resumeLabel(home.cont)), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-3 mb-5" }, /* @__PURE__ */ React.createElement("div", { className: "meter flex-1" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${home.cont.done / home.cont.total * 100}%` } })), /* @__PURE__ */ React.createElement("span", { className: "text-sm text-gray-500 shrink-0" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: home.cont.done, b: home.cont.total }))), /* @__PURE__ */ React.createElement("div", { className: "flex gap-3" }, /* @__PURE__ */ React.createElement("button", { "data-k": "continue", onClick: () => goResume(home.cont), className: "btn primary lg flex-1 sm:flex-none" }, tx("\u0E40\u0E23\u0E35\u0E22\u0E19\u0E15\u0E48\u0E2D")), home.due > 0 && /* @__PURE__ */ React.createElement("a", { "data-k": "continueReview", href: "review.html#lang", className: "btn lg shrink-0" }, tx("\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A", { n: home.due })))), home.started.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-1" }, tx("\u0E20\u0E32\u0E29\u0E32\u0E17\u0E35\u0E48\u0E40\u0E23\u0E35\u0E22\u0E19\u0E2D\u0E22\u0E39\u0E48")), /* @__PURE__ */ React.createElement("div", { className: "list plain" }, home.started.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => goResume(o), className: "list-row w-full text-left" }, /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0" }, /* @__PURE__ */ React.createElement("span", { className: "title block" }, langTitle(o.id)), /* @__PURE__ */ React.createElement("span", { className: "meta one block" }, resumeLabel(o))), /* @__PURE__ */ React.createElement("span", { className: "end amt" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: o.done, b: o.total })))))), home.rest.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3" }, tx(home.cont ? "\u0E20\u0E32\u0E29\u0E32\u0E2D\u0E37\u0E48\u0E19" : "\u0E40\u0E25\u0E37\u0E2D\u0E01\u0E20\u0E32\u0E29\u0E32")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, home.rest.map((o) => /* @__PURE__ */ React.createElement("button", { key: o.id, "data-k": "langStat", "data-lang": o.id, onClick: () => selectLang(o.id), className: "btn font-normal" }, langTitle(o.id))))), featureTiles.length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-4 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(LanguagesSmallIcon, null), " ", tx("\u0E1F\u0E35\u0E40\u0E08\u0E2D\u0E23\u0E4C\u0E40\u0E2A\u0E23\u0E34\u0E21\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E20\u0E32\u0E29\u0E32{l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: `grid ${featureTiles.length === 4 ? "grid-cols-2 lg:grid-cols-4" : "grid-cols-1 sm:grid-cols-3"} gap-3` }, featureTiles.map((f) => /* @__PURE__ */ React.createElement("button", { key: f.key, "data-k": "feature-" + f.key, onClick: f.act, className: "stat-card" }, /* @__PURE__ */ React.createElement("span", { className: "text-brandStrong" }, /* @__PURE__ */ React.createElement(f.Icon, null)), /* @__PURE__ */ React.createElement("span", { className: "pr" }, tx(f.label)))))), Object.keys(wrong).length > 0 && /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(XCircle, null), " ", tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: Object.keys(wrong).length })), /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, Object.values(wrong).sort((a, b) => (b.count || 0) - (a.count || 0)).slice(0, 6).map((w) => {
-      const phrase = (LANGS[w.langId] && LANGS[w.langId].phrases[w.cat] || [])[w.idx];
-      if (!phrase) return null;
-      return /* @__PURE__ */ React.createElement(
-        "button",
-        {
-          key: `${w.langId}::${w.cat}::${w.idx}`,
-          "data-k": "wrongRow",
-          onClick: () => goPractice(w.langId, w.cat, w.idx),
-          className: "list-row !border-0 w-full text-left rounded-lg"
-        },
-        /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700 truncate", "data-i18n-skip": true }, phrase.target, " ", /* @__PURE__ */ React.createElement("span", { className: "text-gray-500" }, "\u2014 ", phrase.thai)),
-        /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge err" }, tx("\u0E1C\u0E34\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { n: w.count })), /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(w.langId)))
-      );
-    }))), /* @__PURE__ */ React.createElement("section", { className: "card p-5" }, /* @__PURE__ */ React.createElement("h3", { className: "font-bold mb-3 flex items-center gap-2" }, /* @__PURE__ */ React.createElement(BookOpen, null), " ", tx("\u0E2B\u0E21\u0E27\u0E14\u0E17\u0E35\u0E48\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E40\u0E2A\u0E23\u0E47\u0E08")), /* @__PURE__ */ React.createElement("div", { className: "meter-row mb-3" }, /* @__PURE__ */ React.createElement("span", { className: "name" }, tx("\u0E04\u0E27\u0E32\u0E21\u0E04\u0E37\u0E1A\u0E2B\u0E19\u0E49\u0E32\u0E23\u0E27\u0E21")), /* @__PURE__ */ React.createElement("span", { className: "val" }, doneCategories, "/", totalCategories), /* @__PURE__ */ React.createElement("div", { className: "meter" }, /* @__PURE__ */ React.createElement("i", { style: { width: `${totalCategories ? doneCategories / totalCategories * 100 : 0}%` } }))), todoCategories.length === 0 ? /* @__PURE__ */ React.createElement("p", { className: "text-sm text-gray-500" }, tx("\u0E1D\u0E36\u0E01\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E2B\u0E21\u0E27\u0E14\u0E41\u0E25\u0E49\u0E27 \u0E40\u0E22\u0E35\u0E48\u0E22\u0E21\u0E21\u0E32\u0E01!")) : /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, todoCategories.slice(0, 6).map((c) => /* @__PURE__ */ React.createElement(
-      "button",
-      {
-        key: `${c.id}:${c.cat}`,
-        "data-k": "todoRow",
-        onClick: () => goPractice(c.id, c.cat),
-        className: "list-row !border-0 w-full text-left rounded-lg"
-      },
-      /* @__PURE__ */ React.createElement("span", { className: "grow min-w-0 text-sm text-gray-700", "data-i18n-skip": isWorkCat(c.cat) ? void 0 : true }, catLabel(c.cat)),
-      /* @__PURE__ */ React.createElement("span", { className: "flex items-center gap-2 shrink-0" }, /* @__PURE__ */ React.createElement("span", { className: "badge" }, langTitle(c.id)))
-    )))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource, ...subProps("pack") }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-8 min-h-full" }, /* @__PURE__ */ React.createElement("div", { className: "border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E27\u0E25\u0E35\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E1D\u0E36\u0E01 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
+    React.useLayoutEffect(() => {
+      document.documentElement.setAttribute("data-line", LangCalc.rail.line(langId));
+      barColor();
+    }, [langId]);
+    useEffect(() => {
+      if (window.OmeTheme) OmeTheme.onChange(barColor);
+    }, []);
+    return /* @__PURE__ */ React.createElement("div", { className: "h-[calc(100vh-48px)] w-full flex bg-gray-50 font-sans text-gray-800 relative" }, /* @__PURE__ */ React.createElement(TtsFallbackToast, null), /* @__PURE__ */ React.createElement("main", { className: "flex-1 flex flex-col h-full overflow-hidden relative" }, /* @__PURE__ */ React.createElement("h1", { className: "sr-only" }, tx("\u0E1D\u0E36\u0E01\u0E20\u0E32\u0E29\u0E32")), view !== "stream" && /* @__PURE__ */ React.createElement("header", { className: "lp-head" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "tab-stream", onClick: () => setView("stream"), className: "btn ghost icon", "aria-label": tx("\u0E01\u0E25\u0E31\u0E1A\u0E40\u0E2A\u0E49\u0E19\u0E17\u0E32\u0E07") }, /* @__PURE__ */ React.createElement(Spr, { i: "chevron-left" })), /* @__PURE__ */ React.createElement("div", { role: "tablist" }, MODES.map((m) => /* @__PURE__ */ React.createElement("button", { key: m.k, type: "button", role: "tab", "data-k": "tab-" + m.k, onClick: m.go, "aria-selected": m.on }, tx(m.t))))), view === "stream" ? /* @__PURE__ */ React.createElement("div", { className: "lp-page flex-1 overflow-y-auto" }, /* @__PURE__ */ React.createElement(RailHome, { langId, tabs: railTabs, onLang: railLang, srs, setSrs, setXp }), /* @__PURE__ */ React.createElement("div", { className: "lp-more" }, resumeRow && /* @__PURE__ */ React.createElement("button", { type: "button", "data-k": "continue", onClick: () => goResume(resumeRow) }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E17\u0E33\u0E04\u0E49\u0E32\u0E07\u0E44\u0E27\u0E49")), /* @__PURE__ */ React.createElement("small", { "data-k": "continueAt" }, resumeLabel(resumeRow))), MODES.map((m) => /* @__PURE__ */ React.createElement("button", { key: m.k, type: "button", "data-k": "tab-" + m.k, onClick: m.go }, /* @__PURE__ */ React.createElement("span", null, tx(m.k === "exam" ? EXAM_NAMES[langId] || m.t : m.t)), m.k === "practice" && /* @__PURE__ */ React.createElement("small", { "data-k": "catsDone" }, tx("{a}/{b} \u0E2B\u0E21\u0E27\u0E14", { a: catsDone, b: categories.length })))), home.due > 0 && /* @__PURE__ */ React.createElement("a", { "data-k": "continueReview", href: "review.html#lang" }, /* @__PURE__ */ React.createElement("span", null, tx("\u0E17\u0E1A\u0E17\u0E27\u0E19 {n} \u0E43\u0E1A", { n: home.due }))), wrongRows.length > 0 && /* @__PURE__ */ React.createElement("details", { "data-k": "wrongList" }, /* @__PURE__ */ React.createElement("summary", null, tx("\u0E04\u0E33\u0E17\u0E35\u0E48\u0E40\u0E04\u0E22\u0E15\u0E2D\u0E1A\u0E1C\u0E34\u0E14 ({n})", { n: wrongRows.length })), wrongRows.slice(0, 6).map(({ w, phrase }) => /* @__PURE__ */ React.createElement("button", { key: `${w.cat}::${w.idx}`, type: "button", "data-k": "wrongRow", onClick: () => goPractice(w.langId, w.cat, w.idx) }, /* @__PURE__ */ React.createElement("span", { "data-i18n-skip": true, lang: lang.code }, phrase.target), /* @__PURE__ */ React.createElement("small", null, tx("\u0E1C\u0E34\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07", { n: w.count }))))))) : view === "practice" && vsource === "pack" ? /* @__PURE__ */ React.createElement(PackView, { langId, srs, setSrs, setXp, source: vsource, setSource: setVsource, ...subProps("pack") }) : view === "practice" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden" }, /* @__PURE__ */ React.createElement("div", { className: "w-full md:w-1/2 md:h-full border-b md:border-b-0 md:border-r border-gray-200 bg-gray-100 p-4 sm:p-6 md:overflow-y-auto" }, /* @__PURE__ */ React.createElement("div", { className: "card p-5 sm:p-8 min-h-full" }, /* @__PURE__ */ React.createElement("div", { className: "border-b border-gray-200 pb-4 mb-4 flex flex-wrap items-center justify-between gap-3" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xl font-bold text-gray-900 mb-0" }, tx("\u0E27\u0E25\u0E35\u0E2A\u0E33\u0E2B\u0E23\u0E31\u0E1A\u0E1D\u0E36\u0E01 \u2014 {l}", { l: langTitle(langId) })), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2" }, /* @__PURE__ */ React.createElement(SourceSwitch, { source: vsource, setSource: setVsource }), /* @__PURE__ */ React.createElement(LangVoicePicker, { code: LANGS[langId].code }))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2 mb-6" }, categories.filter((c) => !isWorkCat(c)).map((c) => /* @__PURE__ */ React.createElement(
       "button",
       {
         key: c,

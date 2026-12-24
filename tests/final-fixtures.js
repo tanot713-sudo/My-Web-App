@@ -68,7 +68,12 @@ const FEATURE_LANGS = ['lang-cn', 'lang-en', 'lang-jp', 'lang-kr', 'lang-yue', '
 function languages(h) {
   const { dom, settle, closeAll, val } = h;
   const k = async (p, key, extra) => { await dom(p, `[data-k="${key}"]${extra || ''}`); await settle(p, 200); };
-  const lang = async (p, id) => { await dom(p, `[data-k="lang"][data-lang="${id}"]`); await settle(p, 250); };
+  const lang = async (p, id) => { // เลือกภาษาบนเส้นทาง
+    if (await p.locator('.lp-head').count()) await k(p, 'tab-stream');
+    if (await p.locator(`[data-k="railLang"][data-lang="${id}"]`).count()) await dom(p, `[data-k="railLang"][data-lang="${id}"]`);
+    else await p.locator('[data-k="railMore"]').selectOption(id);
+    await settle(p, 250);
+  };
   const fsrs = (due) => ({ stability: 3, difficulty: 5, reps: 2, lapses: 0, lastReview: NOW - 2 * DAY, dueAt: NOW + due, srsIdx: 1 });
   const cats = { 'lang-en': ['ทักทายและแนะนำตัว', 'การเดินทางและร้านอาหาร', 'การทำงานและสัมภาษณ์งาน'] };
   const seed = {
@@ -104,14 +109,13 @@ function languages(h) {
     await settle(p, 400);
   };
   const states = [['stream', async () => {}]];
-  FEATURE_LANGS.forEach((id) => states.push([`feature-${id}`, async (p) => { await lang(p, id); await k(p, 'tab-stream'); await settle(p, 250); }]));
+  FEATURE_LANGS.forEach((id) => states.push([`feature-${id}`, async (p) => { await lang(p, id); }]));
   states.push(
-    ['stream-en', async (p) => { await lang(p, 'lang-en'); await k(p, 'tab-stream'); }],
-    ['filter-hit', async (p) => { await val(p, '[data-k=langFilter]', 'จีน'); await settle(p, 300); }],
-    ['filter-none', async (p) => { await val(p, '[data-k=langFilter]', 'zzzqqq'); await settle(p, 300); }],
-    ['filter-clear', async (p) => { await val(p, '[data-k=langFilter]', ''); await settle(p, 300); }],
-    ['drawer-open', async (p) => { await k(p, 'menu'); await settle(p, 400); }],
-    ['drawer-close', async (p) => { await k(p, 'closeNav'); await settle(p, 400); }],
+    ['stream-en', async (p) => { await lang(p, 'lang-en'); }],
+    ['rail-word', async (p) => { await k(p, 'railGo'); }],
+    ['rail-answer', async (p) => { await k(p, 'railShow'); }],
+    ['rail-close', async (p) => { await k(p, 'railClose'); }],
+    ['wrong-open', async (p) => { await dom(p, '[data-k=wrongList] > summary'); }],
     // ฝึกฝน
     ['practice', async (p) => { await lang(p, 'lang-en'); await k(p, 'tab-practice'); }],
     ['practice-speak', async (p) => { await dom(p, '.btn.ghost.icon.sm[aria-label]'); await settle(p, 500); }],
@@ -137,7 +141,7 @@ function languages(h) {
     ['sync', async (p) => { await k(p, 'sync'); await settle(p, 600); }]
   );
   // ฝึกเขียน
-  states.push(['writing-en', async (p) => { await k(p, 'writeLang', '[data-lang="lang-en"]'); await settle(p, 400); }]);
+  states.push(['writing-en', async (p) => { await k(p, 'tab-writing'); await settle(p, 400); }]);
   states.push(['writing-en-reveal', async (p) => { await k(p, 'reveal'); }]);
   states.push(['writing-en-reading', async (p) => { await val(p, '[data-k=reading]', 'ei'); await k(p, 'checkReading'); }]);
   states.push(['writing-en-rate', async (p) => { await k(p, 'rate3'); }]);
@@ -160,7 +164,7 @@ function languages(h) {
     states.push([`script-${id}-rate`, async (p) => { await dom(p, '[data-k=rate2]'); await settle(p, 250); }]);
   });
   // ข้อสอบ
-  const examGoto = async (p, id) => { await dom(p, `[data-k="lang"][data-lang="${id}"]`); await settle(p, 200); await k(p, 'tab-exam'); await settle(p, 300); };
+  const examGoto = async (p, id) => { await lang(p, id); await k(p, 'tab-exam'); await settle(p, 300); };
   states.push(['exam-cn-type', async (p) => { await examGoto(p, 'lang-cn'); }]);
   states.push(['exam-cn-levels', async (p) => { await k(p, 'examType', ':nth-child(1)'); }]);
   states.push(['exam-cn-intro', async (p) => { await k(p, 'examLevel', ':nth-child(1)'); }]);
@@ -200,7 +204,7 @@ function languages(h) {
     page: 'languages.html',
     seed,
     user: /^\s*$/,
-    overlay: 'aside.translate-x-0',
+    overlay: '.lp-study[open]',
     init: 'window.google = undefined; window.Tesseract = {}; window.HanziWriter = { create: function () { return { animateCharacter: function () {}, quiz: function (o) { window.__hwQuiz = o; } }; } }; window.TanotFileReader = Object.assign(window.TanotFileReader || {}, { recognizeText: function () { return Promise.resolve("handwritten text"); }, preprocessForOcr: function (c) { return c; }, PSM_SINGLE_LINE: 7 });',
     ignoreErrors: /accounts\.google\.com|gsi\/client|ERR_INTERNET_DISCONNECTED|Failed to load resource|cdn\.jsdelivr\.net|tesseract|hanzi/i,
     states

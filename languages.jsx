@@ -136,15 +136,9 @@
         const Volume2 = icon('volume-2', 'w-4 h-4');
         const CheckCircle = icon('check-circle-2', 'w-5 h-5 text-ok-ink');
         const XCircle = icon('x-circle', 'w-5 h-5 text-err-ink');
-        const Languages = icon('languages', 'w-4 h-4');
-        const Menu = icon('menu', 'w-5 h-5');
-        const CloseIcon = icon('x', 'w-5 h-5');
         const NotebookIcon = icon('notebook-pen', 'w-4 h-4');
-        const PencilIcon = icon('pencil', 'w-4 h-4');
-        const SearchIcon = icon('search', 'w-4 h-4');
         const KeyboardIcon = icon('keyboard', 'w-3.5 h-3.5');
         const PencilSmallIcon = icon('pencil', 'w-3.5 h-3.5');
-        const HskIcon = icon('graduation-cap', 'w-4 h-4');
         const ListenIcon = icon('headphones', 'w-4 h-4');
         const MicIcon = icon('mic', 'w-5 h-5');
         const CaptionsIcon = icon('captions', 'w-4 h-4');
@@ -765,6 +759,30 @@
             'ภาพ': 'Pictures',
             'ภาพที่ {n}': 'Picture {n}',
             'ภาพโจทย์': 'Question photo',
+            'เส้นทาง': 'Route',
+            'สถานี {i}/{n}': 'Station {i}/{n}',
+            'ทวน {d} · ใหม่ {n}': 'Review {d} · New {n}',
+            'ผ่านสถานีนี้แล้ว': 'Station done',
+            'ผ่านครบทุกสถานีแล้ว': 'All stations done',
+            'ทุกสถานี ({n})': 'All stations ({n})',
+            'ทำค้างไว้': 'Unfinished',
+            'ฝึกภาษา': 'Language practice',
+            'ปิด': 'Close',
+            'ดูคำแปล': 'Show meaning',
+            '{i} จาก {n} คำ': '{i} of {n} words',
+            'ลืม': 'Forgot',
+            'ยาก': 'Hard',
+            'จำได้': 'Good',
+            'ง่าย': 'Easy',
+            '{n} นาที': '{n} min',
+            '{n} ชม.': '{n} hr',
+            '{n} วัน': '{n} d',
+            '{n} เดือน': '{n} mo',
+            'ถึงสถานีแล้ว': 'Station reached',
+            'จบรอบนี้แล้ว': 'Round finished',
+            '{n} คำ': '{n} words',
+            'สถานีถัดไป': 'Next station',
+            'กลับเส้นทาง': 'Back to route',
             'ผ่านแล้ว {ok} · รอตรวจ {p} · ยังไม่สร้าง {t}': 'Approved {ok} · to review {p} · not made {t}',
             'โควตา AI วันนี้เหลือ {r}': 'AI quota left today: {r}',
             'จำนวนภาพ': 'Number of pictures',
@@ -19275,6 +19293,138 @@
             );
         }
 
+        // ── สายรถไฟ + การ์ดคำเต็มจอ (ROADMAP 49j) — ตรรกะใน LangCalc.rail · สีต่อภาษา = data-line → --lp-* ใน theme.css
+        const Spr = ({ i }) => <svg className="ome-icon" aria-hidden="true"><use href={`icons.svg#i-${i}`} /></svg>;
+        // ห้ามใส่ ! ติดหน้าตัวแปรชื่อ tabs/card/btn: Tailwind อ่านเป็นคลาส !important แล้วสร้างกฎที่ลบสไตล์ปุ่มทั้งหน้า
+        const stationTitle = (st) => st.parts > 1 ? `${st.name}${/\d$/.test(st.name) ? ' · ' : ' '}${st.part}` : st.name;
+
+        function RailStudy({ langId, station, items, srs, setSrs, setXp, onNext, onClose }) {
+            const code = LANGS[langId].code;
+            const dlg = useRef(null);
+            const [queue, setQueue] = useState(items);
+            const [i, setI] = useState(0);
+            const [open, setOpen] = useState(false);
+            const picMap = usePics();
+            const item = queue[i];
+            useEffect(() => { if (!dlg.current.open) dlg.current.showModal(); }, []);
+            useEffect(() => { if (item) speak(item.word, code); }, [i]);
+            useEffect(() => { if (item) dlg.current.focus(); }, [i, open]); // ปุ่มเดิมถูกถอดออก โฟกัสหลุดจากกล่อง คีย์ลัดจะไม่ทำงาน
+            const rate = (rating) => {
+                setSrs(s => ({ ...s, [item.key]: fsrsSchedule(s[item.key] || {}, rating) }));
+                if (rating >= 3) setXp(x => x + 10);
+                if (rating === 1) setQueue(q => q.concat(item)); // ลืม = เจออีกครั้งท้ายรอบ
+                setOpen(false);
+                setI(n => n + 1);
+            };
+            const onKey = (e) => {
+                if (!item || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                if (!open && e.key === ' ' && e.target === dlg.current) { e.preventDefault(); setOpen(true); }
+                else if (open && /^[1-4]$/.test(e.key)) { e.preventDefault(); rate(+e.key); }
+            };
+            const x = (item && item.extra) || {};
+            const reading = x.pinyin || x.reading;
+            const pic = item && LP_PICS && LP_PICS.enabled() && langId === 'lang-en'
+                ? LangCalc.pics.withPics([{ kind: 'w', t: item.word }], picMap, langId)[0] : null;
+            const passed = station && station.items.every(it => srs[it.key]);
+            const now = Date.now();
+            return (
+                <dialog ref={dlg} tabIndex={-1} className="lp-study" data-line={LangCalc.rail.line(langId)} data-k="railStudy" aria-label={tx('เส้นทาง')} onKeyDown={onKey} onClose={onClose}>
+                    <div className="lp-bar">
+                        <button type="button" className="btn ghost icon" data-k="railClose" onClick={() => dlg.current.close()} aria-label={tx('ปิด')}><Spr i="x" /></button>
+                        <div className="lp-track" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={i} aria-label={tx('{i} จาก {n} คำ', { i, n: queue.length })}><i style={{ width: `${i / queue.length * 100}%` }}></i></div>
+                        <span className="lp-count">{Math.min(i + 1, queue.length)}/{queue.length}</span>
+                    </div>
+                    {!item ? (
+                        <>
+                            <div className="lp-mid">
+                                <div className="lp-stamp" data-k="railDone"><Spr i="check" /><b data-i18n-skip={passed ? true : undefined}>{passed ? stationTitle(station) : tx('จบรอบนี้แล้ว')}</b><span>{tx('{n} คำ', { n: items.length })}</span></div>
+                                {passed && <h2>{tx('ถึงสถานีแล้ว')}</h2>}
+                            </div>
+                            <div className="lp-foot">
+                                {onNext ? <button type="button" className="btn lg lp-main" data-k="railNext" onClick={onNext} autoFocus>{tx('สถานีถัดไป')}</button> : null}
+                                <button type="button" className={onNext ? 'btn ghost lg' : 'btn lg lp-main'} data-k="railBack" onClick={() => dlg.current.close()}>{tx('กลับเส้นทาง')}</button>
+                            </div>
+                        </>
+                    ) : !open ? (
+                        <>
+                            <div className="lp-mid">
+                                <p className={`lp-word${item.word.length > 14 ? ' long' : ''}`} data-k="railWord" data-i18n-skip lang={code}>{item.word}</p>
+                                <button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button>
+                            </div>
+                            <div className="lp-foot"><button type="button" className="btn lg lp-main" data-k="railShow" onClick={() => setOpen(true)}>{tx('ดูคำแปล')}</button></div>
+                        </>
+                    ) : (
+                        <>
+                            <div className="lp-top">
+                                <p className="lp-word small" data-i18n-skip lang={code}>{item.word}</p>
+                                <button type="button" className="btn icon lp-say" onClick={() => speak(item.word, code)} aria-label={tx('ฟังเสียง')}><Spr i="volume-2" /></button>
+                            </div>
+                            <div className="lp-mid">
+                                {pic && <img src={LP_PICS.urlOf(pic.id)} alt="" width="180" height="180" />}
+                                <h2 className="lp-thai" data-k="railThai" data-i18n-skip>{item.thai}</h2>
+                                {reading && <p className="lp-read" data-i18n-skip lang={code}>{reading}</p>}
+                            </div>
+                            <div className="lp-foot lp-rate">
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" className="btn lp-grade" data-k={'railRate' + (n + 1)} onClick={() => rate(n + 1)}>
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, now)))}</small>
+                                    </button>
+                                ))}
+                            </div>
+                        </>
+                    )}
+                </dialog>
+            );
+        }
+
+        function RailHome({ langId, tabs, onLang, srs, setSrs, setXp }) {
+            const R = LangCalc.rail;
+            const list = useMemo(() => R.stations(wordPool(langId)), [langId]);
+            const st = R.status(list, srs, Date.now());
+            const [all, setAll] = useState(false);
+            const [run, setRun] = useState(null); // { station, items, n }
+            useEffect(() => { setAll(false); }, [langId]);
+            const start = (station, items) => setRun(r => ({ station, items, n: (r ? r.n : 0) + 1 }));
+            const cur = st.cur < 0 ? null : list[st.cur];
+            const today = st.due.concat(st.fresh);
+            const go = () => start(cur, today);
+            const at = st.cur < 0 ? list.length : st.cur;
+            const from = all ? 0 : Math.max(0, at - 2), to = all ? list.length : at + 4;
+            const row = (s, k) => (
+                <li key={s.id}>
+                    <button type="button" className={`lp-stop${st.done[k] ? ' done' : ''}`} data-k="railStop" onClick={() => start(s, R.pick(s, srs, Date.now()))}>
+                        <span className="dot" aria-hidden="true"></span>
+                        <span className="nm" data-i18n-skip>{stationTitle(s)}</span>
+                        <span className="wd" data-i18n-skip lang={LANGS[langId].code}>{s.items.slice(0, 3).map(it => it.word).join(' · ')}</span>
+                        {st.done[k] && <span className="sr-only">{tx('ผ่านสถานีนี้แล้ว')}</span>}
+                    </button>
+                </li>
+            );
+            const rows = (a, b) => list.slice(a, b).map((s, k) => row(s, a + k));
+            return (
+                <section className="lp-rail" data-k="rail" data-lang={langId} data-line={R.line(langId)}>
+                    <div className="lp-langs">
+                        {tabs.map(id => <button key={id} type="button" data-k="railLang" data-lang={id} aria-pressed={id === langId} onClick={() => onLang(id)}>{langTitle(id)}</button>)}
+                        <select className="select" data-k="railMore" aria-label={tx('ภาษาอื่น')} value="" onChange={e => onLang(e.target.value)}>
+                            <option value="" disabled>{tx('ภาษาอื่น')}</option>
+                            {LANG_IDS.filter(id => tabs.indexOf(id) < 0).map(id => <option key={id} value={id}>{langTitle(id)}</option>)}
+                        </select>
+                    </div>
+                    <ol>{rows(from, Math.min(at, to))}</ol>
+                    <div className="lp-now" data-k="railNow">
+                        <p>{cur ? tx('สถานี {i}/{n}', { i: st.cur + 1, n: list.length }) : tx('ผ่านครบทุกสถานีแล้ว')}</p>
+                        {cur && <h2 data-i18n-skip>{stationTitle(cur)}</h2>}
+                        <p data-k="railCount">{tx('ทวน {d} · ใหม่ {n}', { d: st.due.length, n: st.fresh.length })}</p>
+                        {today.length > 0 && <button type="button" className="btn primary lg lp-go" data-k="railGo" onClick={go}>{tx('เรียนต่อ')}</button>}
+                    </div>
+                    <ol>{rows(at + 1, to)}</ol>
+                    {!all && (from > 0 || to < list.length) && <button type="button" className="btn ghost lp-all" data-k="railAll" onClick={() => setAll(true)}>{tx('ทุกสถานี ({n})', { n: list.length })}</button>}
+                    {run && <RailStudy key={run.n} langId={langId} {...run} srs={srs} setSrs={setSrs} setXp={setXp}
+                        onNext={cur && cur !== run.station ? go : null} onClose={() => setRun(null)} />}
+                </section>
+            );
+        }
+
         function App() {
             // เปิดภาษาตรงจาก URL hash ได้ เช่น #lang-jp (ลิงก์มาจากเมนูแอปหลัก)
             const hashLang = LANGS[location.hash.slice(1)] ? location.hash.slice(1) : null;
@@ -19306,16 +19456,8 @@
                 LANG_IDS.forEach(id => { m[id] = dueVocab(id, srs).length; });
                 return m;
             }, [srs]);
-            const totalDue = useMemo(() => Object.values(dueCounts).reduce((a, b) => a + b, 0), [dueCounts]);
             const [uiLang, setUiLang] = useState(OME_I18N.lang());
             useEffect(() => OME_LANG.onChange(l => setUiLang(l)), []);
-            const [mobileNavOpen, setMobileNavOpen] = useState(false);
-            const [langFilter, setLangFilter] = useState(''); // ช่องค้นหาภาษาที่แถบข้าง (14 ภาษาเริ่มยาว)
-            const filteredLangIds = useMemo(() => {
-                const q = langFilter.trim().toLowerCase();
-                if (!q) return LANG_IDS;
-                return LANG_IDS.filter(id => LANGS[id].title.toLowerCase().includes(q));
-            }, [langFilter]);
             const [noteMode, setNoteMode] = useState('type'); // 'type' | 'write' — โน้ตของฉัน: พิมพ์/เขียนด้วยมือ
             const [noteOcrStatus, setNoteOcrStatus] = useState('');
             const [noteCanvasEl, setNoteCanvasEl] = useState(null);
@@ -19381,11 +19523,6 @@
                 return l.length > 0 && l.every((_, i) => arr[i]);
             };
 
-            const allCategoryKeys = useMemo(() => LANG_IDS.flatMap(id =>
-                Object.keys(LANGS[id].phrases).map(cat => ({ id, cat, title: LANGS[id].title }))), []);
-            const totalCategories = allCategoryKeys.length;
-            const doneCategories = allCategoryKeys.filter(c => isCategoryDone(c.id, c.cat)).length;
-            const todoCategories = allCategoryKeys.filter(c => !isCategoryDone(c.id, c.cat));
             const [lastTick, setLastTick] = useState(0);
             useEffect(() => (window.TanotData && TanotData.onChange
                 ? TanotData.onChange(keys => { if (!keys.length || keys.includes(LAST_KEY)) setLastTick(n => n + 1); }) : undefined), []);
@@ -19393,8 +19530,21 @@
                 if (view !== 'stream') return null;
                 const rows = LangCalc.resume.overview(LANGS, { last: readLast(), progress, srs, wrong, notes, writing });
                 const started = rows.filter(o => o.started);
-                return { cont: started[0], started: started.slice(1), rest: rows.filter(o => !o.started), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
+                return { cont: started[0], started: started.slice(1), due: window.LearnCore ? LearnCore.dueCounts([]).lang : 0 };
             }, [view, lastTick, progress, srs, wrong, notes, writing]);
+
+            // แท็บภาษาบนเส้นทาง: ที่เรียนล่าสุดก่อน เติมด้วย อังกฤษ/จีน/ญี่ปุ่น ให้ครบ 3 · ลำดับคงที่ตลอดที่เปิดหน้า
+            const [railTabs, setRailTabs] = useState(() => {
+                const known = home ? [home.cont].concat(home.started).filter(Boolean).map(o => o.id) : [];
+                return [...new Set([langId, ...known, 'lang-en', 'lang-cn', 'lang-jp'])].slice(0, 3);
+            });
+            const railLang = (id) => {
+                setLangId(id);
+                setCategory(Object.keys(LANGS[id].phrases)[0]);
+                setIndex(0);
+                resetQuestion();
+                setRailTabs(t => t.includes(id) ? t : [t[0], t[1], id]);
+            };
 
             const resetQuestion = () => { setTyped(''); setResult(null); setFlashFlipped(false); };
 
@@ -19404,7 +19554,6 @@
                 setIndex(idx || 0);
                 resetQuestion();
                 setView('practice');
-                setMobileNavOpen(false);
             };
 
             const selectLang = (id) => {
@@ -19413,13 +19562,11 @@
                 setIndex(0);
                 resetQuestion();
                 setView('practice');
-                setMobileNavOpen(false);
             };
 
             const goWriting = (id) => {
                 setLangId(id);
                 setView('writing');
-                setMobileNavOpen(false);
             };
 
             // ปุ่ม "ข้อสอบ" รองรับ 14 ภาษาแล้ว (จีนกลาง→HSK/BCT, อังกฤษ→IELTS/TOEIC, ญี่ปุ่น→JLPT,
@@ -19468,7 +19615,6 @@
                     setLangId('lang-cn');
                     setView('hsk');
                 }
-                setMobileNavOpen(false);
             };
 
             // โหมดฟัง-พูด รองรับจีนกลาง+อังกฤษ+ญี่ปุ่น+เกาหลี+จีนกวางตุ้งแล้ว — ถ้าอยู่ภาษาอื่นอยู่
@@ -19476,7 +19622,6 @@
             const goListen = () => {
                 if (langId !== 'lang-en' && langId !== 'lang-jp' && langId !== 'lang-kr' && langId !== 'lang-yue' && langId !== 'lang-de' && langId !== 'lang-fr' && langId !== 'lang-it' && langId !== 'lang-es' && langId !== 'lang-pt' && langId !== 'lang-ru' && langId !== 'lang-in' && langId !== 'lang-ar' && langId !== 'lang-vn' && langId !== 'lang-my' && langId !== 'lang-mm' && langId !== 'lang-kh' && langId !== 'lang-la') setLangId('lang-cn');
                 setView('listen');
-                setMobileNavOpen(false);
             };
 
             const selectCategory = (c) => {
@@ -19535,7 +19680,6 @@
 
             const EXAM_VIEWS = ['hsk', 'enexam', 'jpexam', 'krexam', 'yueexam', 'deexam', 'frexam', 'itexam', 'esexam', 'ptexam', 'ruexam', 'hiexam', 'arexam', 'vnexam', 'myexam', 'mmexam', 'khexam', 'laexam'];
             const isExamView = EXAM_VIEWS.includes(view);
-            const inLangView = view === 'practice' || view === 'listen' || isExamView;
 
             // ── เรียนต่อ: จดจุดที่อยู่เมื่อมีการฝึกจริง (ได้ XP/ให้คะแนนการ์ด/ข้อต่อไป/เลือกหมวดหรือโหมด) — แค่เปิดภาษาดูไม่นับ
             const [touch, setTouch] = useState(0);
@@ -19566,7 +19710,6 @@
                 startRef.current = { view: pos.view, sub };
                 setLangId(id);
                 setView(pos.view);
-                setMobileNavOpen(false);
             };
             // ชื่อจุดที่ค้าง: หมวด · ข้อ หรือชื่อโหมด
             const resumeLabel = ({ id, pos }) => pos.view === 'practice'
@@ -19574,250 +19717,88 @@
                 : pos.view === 'pack' ? tx('คำที่ใช้บ่อย')
                 : pos.view === 'exam' ? tx('ข้อสอบ')
                 : tx(resumeSub(pos.view, pos.sub) ? RESUME_SUBS[pos.view][pos.sub] : pos.view === 'writing' ? 'ฝึกเขียน' : 'ฟัง-พูด');
-            // ฟีเจอร์เสริมของแต่ละภาษา (ปุ่มลัดไปหน้าฝึกเขียน/ข้อสอบ/ฟัง-พูด) — ข้อความเป็นคีย์ tx
-            const LIST_FEATURE = { icon: ListenIcon, label: 'ฟัง-พูด-อ่าน', act: 'listen' };
-            const EXAM_FEATURES = {
-                'lang-cn': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ HSK/BCT' },
-                'lang-en': { write: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', exam: 'ข้อสอบ IELTS/TOEIC' },
-                'lang-jp': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ JLPT N5' },
-                'lang-kr': { write: 'ฝึกฮันกึล', exam: 'ข้อสอบ TOPIK I' },
-                'lang-yue': { write: 'ฝึกเขียนตัวอักษร', exam: 'แบบทดสอบความเข้าใจ' },
-                'lang-de': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ Goethe A1' },
-                'lang-fr': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ DELF A1' },
-                'lang-it': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ PLIDA A1' },
-                'lang-es': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ DELE A1' },
-                'lang-pt': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ CELPE-Bras' },
-                'lang-ru': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ ТРКИ-1 / TORFL A1' },
-                'lang-in': { write: 'ฝึกเขียนตัวอักษร', exam: 'แบบทดสอบความเข้าใจภาษาฮินดี' },
-                'lang-ar': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ ALPT' },
-                'lang-vn': { write: 'ฝึกเขียนตัวอักษร', exam: 'ข้อสอบ VLPT' },
+            const EXAM_NAMES = {
+                'lang-cn': 'ข้อสอบ HSK/BCT',
+                'lang-en': 'ข้อสอบ IELTS/TOEIC',
+                'lang-jp': 'ข้อสอบ JLPT N5',
+                'lang-kr': 'ข้อสอบ TOPIK I',
+                'lang-yue': 'แบบทดสอบความเข้าใจ',
+                'lang-de': 'ข้อสอบ Goethe A1',
+                'lang-fr': 'ข้อสอบ DELF A1',
+                'lang-it': 'ข้อสอบ PLIDA A1',
+                'lang-es': 'ข้อสอบ DELE A1',
+                'lang-pt': 'ข้อสอบ CELPE-Bras',
+                'lang-ru': 'ข้อสอบ ТРКИ-1 / TORFL A1',
+                'lang-in': 'แบบทดสอบความเข้าใจภาษาฮินดี',
+                'lang-ar': 'ข้อสอบ ALPT',
+                'lang-vn': 'ข้อสอบ VLPT',
             };
-            const featureTiles = EXAM_FEATURES[langId] ? [
-                EXAM_FEATURES[langId].write && { key: 'write', Icon: BrushIcon, label: EXAM_FEATURES[langId].write, act: () => goWriting(langId) },
-                EXAM_FEATURES[langId].compose && { key: 'compose', Icon: PenToolIcon, label: EXAM_FEATURES[langId].compose, act: () => goWriting(langId) },
-                { key: 'exam', Icon: HskIcon, label: EXAM_FEATURES[langId].exam, act: goExam },
-                { key: 'listen', Icon: LIST_FEATURE.icon, label: LIST_FEATURE.label, act: goListen },
-            ].filter(Boolean) : [];
+            const MODES = [
+                { k: 'practice', t: 'ฝึกฝน', go: () => setView('practice'), on: view === 'practice' },
+                { k: 'writing', t: 'ฝึกเขียน', go: () => setView('writing'), on: view === 'writing' },
+                { k: 'exam', t: 'ข้อสอบ', go: goExam, on: isExamView },
+                { k: 'listen', t: 'ฟัง-พูด', go: goListen, on: view === 'listen' },
+            ];
+            const resumeRow = home && [home.cont].concat(home.started).find(o => o && o.id === langId);
+            const catsDone = categories.filter(c => isCategoryDone(langId, c)).length;
+            const wrongRows = Object.values(wrong).filter(w => w.langId === langId)
+                .map(w => ({ w, phrase: (lang.phrases[w.cat] || [])[w.idx] })).filter(x => x.phrase)
+                .sort((a, b) => (b.w.count || 0) - (a.w.count || 0));
 
-            const renderLangRow = (id) => {
-                const allDone = Object.keys(LANGS[id].phrases).every(c => isCategoryDone(id, c));
-                const active = langId === id && inLangView;
-                return (
-                    <div key={id} className="flex items-center gap-2">
-                        <button
-                            data-k="lang" data-lang={id}
-                            onClick={() => selectLang(id)}
-                            aria-current={active ? 'true' : undefined}
-                            className={`list-row !border-0 flex-1 min-w-0 rounded-lg ${active ? 'bg-[var(--ome-accent-soft)] text-[color:var(--ome-accent-strong)] font-semibold' : ''}`}
-                        >
-                            <Languages /> <span className="grow min-w-0 text-left truncate">{langTitle(id)}</span>
-                            {allDone && <CheckCircle />}
-                        </button>
-                        <button
-                            data-k="writeLang" data-lang={id}
-                            onClick={() => goWriting(id)}
-                            title={dueCounts[id] ? tx('ฝึกเขียนภาษา{l} ({n} รายการถึงเวลาทวน)', { l: langTitle(id), n: dueCounts[id] }) : tx('ฝึกเขียนภาษา{l}', { l: langTitle(id) })}
-                            aria-label={tx('ฝึกเขียนภาษา{l}', { l: langTitle(id) })}
-                            aria-pressed={langId === id && view === 'writing'}
-                            className="btn ghost sm shrink-0"
-                        >
-                            <PencilIcon />
-                            {dueCounts[id] > 0 && <span className="badge err">{dueCounts[id] > 9 ? '9+' : dueCounts[id]}</span>}
-                        </button>
-                    </div>
-                );
+            // สีของทั้งหน้า (แถบบน กล่อง ปุ่ม) ตามภาษา — theme.css :root[data-line]
+            const barColor = () => { // แถบเบราว์เซอร์ = สีพื้นหน้า (theme-boot ใส่สีตามสีเน้นให้ก่อน)
+                const bg = getComputedStyle(document.documentElement).getPropertyValue('--ome-bg').trim();
+                document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.content = bg; });
             };
+            React.useLayoutEffect(() => {
+                document.documentElement.setAttribute('data-line', LangCalc.rail.line(langId));
+                barColor();
+            }, [langId]);
+            useEffect(() => { if (window.OmeTheme) OmeTheme.onChange(barColor); }, []);
 
             return (
                 <div className="h-[calc(100vh-48px)] w-full flex bg-gray-50 font-sans text-gray-800 relative">
 
                     <TtsFallbackToast />
 
-                    {mobileNavOpen && (
-                        <div className="fixed inset-x-0 bottom-0 top-12 bg-black/30 z-30 md:hidden" onClick={() => setMobileNavOpen(false)}></div>
-                    )}
-
-                    <aside className={`fixed md:static top-12 bottom-0 left-0 z-40 w-72 max-w-[88vw] bg-white border-r border-gray-200 flex flex-col overflow-y-auto transform transition-transform duration-200 md:translate-x-0 ${mobileNavOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                        <div className="p-4 border-b border-gray-200 flex items-center gap-3">
-                            <div className="bg-brand text-white p-2 rounded-lg"><BookOpen /></div>
-                            <div className="flex-1">
-                                <h1 className="font-bold text-lg tracking-tight" data-i18n-skip>Language Practice</h1>
-                            </div>
-                            <button data-k="closeNav" onClick={() => setMobileNavOpen(false)} className="btn ghost icon md:hidden" aria-label={tx('ปิดเมนู')}><CloseIcon /></button>
-                        </div>
-
-                        <div className="p-4 flex-1">
-                            <div className="text-sm font-bold text-gray-500 mb-3 px-2">
-                                {tx('เลือกภาษา {c}', { c: langFilter.trim() ? `(${filteredLangIds.length}/${LANG_IDS.length})` : `(${LANG_IDS.length})` })}
-                            </div>
-                            <div className="relative mb-3">
-                                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"><SearchIcon /></span>
-                                <input
-                                    data-k="langFilter"
-                                    type="text"
-                                    value={langFilter}
-                                    onChange={e => setLangFilter(e.target.value)}
-                                    placeholder={tx('ค้นหาภาษา...')}
-                                    aria-label={tx('ค้นหาภาษา...')}
-                                    className="input w-full pl-9"
-                                />
-                            </div>
-                            <nav className="space-y-2 mb-6">
-                                {filteredLangIds.length === 0 && (
-                                    <p className="text-sm text-gray-500 px-3 py-2">{tx('ไม่พบภาษาที่ตรงกับคำค้นหา')}</p>
-                                )}
-                                {filteredLangIds.map(id => {
-                                    // lang-yue แสดงรวมในกลุ่ม "จีน" ใต้ lang-cn แล้ว — ข้ามไม่ให้ขึ้นซ้ำที่นี่
-                                    // (ยกเว้นตอนค้นหาแล้วเจอแค่ lang-yue แต่ไม่เจอ lang-cn ให้โชว์เดี่ยวๆ ตามปกติ)
-                                    if (id === 'lang-yue' && filteredLangIds.includes('lang-cn')) return null;
-                                    const isZhGroup = id === 'lang-cn';
-                                    return (
-                                        <div key={id} className="space-y-2">
-                                            {isZhGroup && (
-                                                <div className="px-3 pt-1 pb-0.5 text-sm font-bold text-gray-500 uppercase tracking-wider">{tx('จีน')}</div>
-                                            )}
-                                            {renderLangRow(id)}
-                                            {isZhGroup && filteredLangIds.includes('lang-yue') && renderLangRow('lang-yue')}
-                                        </div>
-                                    );
-                                })}
-                            </nav>
-                        </div>
-                    </aside>
-
                     <main className="flex-1 flex flex-col h-full overflow-hidden relative">
 
-                        <header className="bg-white border-b border-gray-200 flex items-center flex-wrap gap-x-3 gap-y-2 justify-between px-2 sm:px-4 py-2 shrink-0">
-                            <div className="flex items-center gap-2 min-w-0">
-                                <button data-k="menu" onClick={() => setMobileNavOpen(true)} className="btn ghost icon md:hidden shrink-0" aria-label={tx('เปิดเมนูภาษา')}>
-                                    <Menu />
-                                </button>
-                                <div className="tabs !border-b-0 min-w-0" role="tablist">
-                                    <button role="tab" data-k="tab-stream" onClick={() => setView('stream')} aria-selected={view === 'stream'} className={`tab${view === 'stream' ? ' on' : ''}`}>{tx('สตรีม')}</button>
-                                    <button role="tab" data-k="tab-practice" onClick={() => setView('practice')} aria-selected={view === 'practice'} className={`tab${view === 'practice' ? ' on' : ''}`}>{tx('ฝึกฝน')}</button>
-                                    <button role="tab" data-k="tab-writing" onClick={() => setView('writing')} aria-selected={view === 'writing'} className={`tab inline-flex items-center gap-1.5${view === 'writing' ? ' on' : ''}`}>
-                                        {tx('ฝึกเขียน')}
-                                        {totalDue > 0 && <span className="badge err">{totalDue > 99 ? '99+' : totalDue}</span>}
-                                    </button>
-                                    <button role="tab" data-k="tab-exam" onClick={goExam} aria-selected={isExamView} className={`tab inline-flex items-center gap-1.5${isExamView ? ' on' : ''}`}>
-                                        <HskIcon /> {tx('ข้อสอบ')}
-                                    </button>
-                                    <button role="tab" data-k="tab-listen" onClick={goListen} aria-selected={view === 'listen'} className={`tab inline-flex items-center gap-1.5${view === 'listen' ? ' on' : ''}`}>
-                                        <ListenIcon /> {tx('ฟัง-พูด')}
-                                    </button>
+                        <h1 className="sr-only">{tx('ฝึกภาษา')}</h1>
+                        {view !== 'stream' && (
+                            <header className="lp-head">
+                                <button type="button" data-k="tab-stream" onClick={() => setView('stream')} className="btn ghost icon" aria-label={tx('กลับเส้นทาง')}><Spr i="chevron-left" /></button>
+                                <div role="tablist">
+                                    {MODES.map(m => <button key={m.k} type="button" role="tab" data-k={'tab-' + m.k} onClick={m.go} aria-selected={m.on}>{tx(m.t)}</button>)}
                                 </div>
-                            </div>
-                            <div className="lp-home flex items-center gap-2 flex-wrap">
-                                <a href="./index.html" className="btn ghost sm">{tx('← กลับ Tanot')}</a>
-                            </div>
-                        </header>
+                            </header>
+                        )}
 
                         {view === 'stream' ? (
-                        <div className="flex-1 overflow-y-auto bg-gray-50">
-                            <div className="max-w-4xl mx-auto p-4 sm:p-6 space-y-5">
-                                {home.cont && (
-                                    <section className="card p-5" data-k="continueCard" data-lang={home.cont.id}>
-                                        <h2 className="text-xl font-bold mb-1">{langTitle(home.cont.id)}</h2>
-                                        <p className="mb-4" data-k="continueAt">{resumeLabel(home.cont)}</p>
-                                        <div className="flex items-center gap-3 mb-5">
-                                            <div className="meter flex-1"><i style={{ width: `${home.cont.done / home.cont.total * 100}%` }}></i></div>
-                                            <span className="text-sm text-gray-500 shrink-0">{tx('{a}/{b} หมวด', { a: home.cont.done, b: home.cont.total })}</span>
-                                        </div>
-                                        <div className="flex gap-3">
-                                            <button data-k="continue" onClick={() => goResume(home.cont)} className="btn primary lg flex-1 sm:flex-none">{tx('เรียนต่อ')}</button>
-                                            {home.due > 0 && <a data-k="continueReview" href="review.html#lang" className="btn lg shrink-0">{tx('ทบทวน {n} ใบ', { n: home.due })}</a>}
-                                        </div>
-                                    </section>
+                        <div className="lp-page flex-1 overflow-y-auto">
+                            <RailHome langId={langId} tabs={railTabs} onLang={railLang} srs={srs} setSrs={setSrs} setXp={setXp} />
+                            <div className="lp-more">
+                                {resumeRow && (
+                                    <button type="button" data-k="continue" onClick={() => goResume(resumeRow)}>
+                                        <span>{tx('ทำค้างไว้')}</span><small data-k="continueAt">{resumeLabel(resumeRow)}</small>
+                                    </button>
                                 )}
-
-                                {home.started.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-1">{tx('ภาษาที่เรียนอยู่')}</h3>
-                                        <div className="list plain">
-                                            {home.started.map(o => (
-                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => goResume(o)} className="list-row w-full text-left">
-                                                    <span className="grow min-w-0">
-                                                        <span className="title block">{langTitle(o.id)}</span>
-                                                        <span className="meta one block">{resumeLabel(o)}</span>
-                                                    </span>
-                                                    <span className="end amt">{tx('{a}/{b} หมวด', { a: o.done, b: o.total })}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </section>
+                                {MODES.map(m => (
+                                    <button key={m.k} type="button" data-k={'tab-' + m.k} onClick={m.go}>
+                                        <span>{tx(m.k === 'exam' ? (EXAM_NAMES[langId] || m.t) : m.t)}</span>
+                                        {m.k === 'practice' && <small data-k="catsDone">{tx('{a}/{b} หมวด', { a: catsDone, b: categories.length })}</small>}
+                                    </button>
+                                ))}
+                                {home.due > 0 && <a data-k="continueReview" href="review.html#lang"><span>{tx('ทบทวน {n} ใบ', { n: home.due })}</span></a>}
+                                {wrongRows.length > 0 && (
+                                    <details data-k="wrongList">
+                                        <summary>{tx('คำที่เคยตอบผิด ({n})', { n: wrongRows.length })}</summary>
+                                        {wrongRows.slice(0, 6).map(({ w, phrase }) => (
+                                            <button key={`${w.cat}::${w.idx}`} type="button" data-k="wrongRow" onClick={() => goPractice(w.langId, w.cat, w.idx)}>
+                                                <span data-i18n-skip lang={lang.code}>{phrase.target}</span><small>{tx('ผิด {n} ครั้ง', { n: w.count })}</small>
+                                            </button>
+                                        ))}
+                                    </details>
                                 )}
-
-                                {home.rest.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-3">{tx(home.cont ? 'ภาษาอื่น' : 'เลือกภาษา')}</h3>
-                                        <div className="flex flex-wrap gap-2">
-                                            {home.rest.map(o => (
-                                                <button key={o.id} data-k="langStat" data-lang={o.id} onClick={() => selectLang(o.id)} className="btn font-normal">{langTitle(o.id)}</button>
-                                            ))}
-                                        </div>
-                                    </section>
-                                )}
-
-                                {featureTiles.length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-4 flex items-center gap-2"><LanguagesSmallIcon /> {tx('ฟีเจอร์เสริมสำหรับภาษา{l}', { l: langTitle(langId) })}</h3>
-                                        <div className={`grid ${featureTiles.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'} gap-3`}>
-                                            {featureTiles.map(f => (
-                                                <button key={f.key} data-k={'feature-' + f.key} onClick={f.act} className="stat-card">
-                                                    <span className="text-brandStrong"><f.Icon /></span>
-                                                    <span className="pr">{tx(f.label)}</span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </section>
-                                )}
-
-                                {Object.keys(wrong).length > 0 && (
-                                    <section className="card p-5">
-                                        <h3 className="font-bold mb-3 flex items-center gap-2"><XCircle /> {tx('คำที่เคยตอบผิด ({n})', { n: Object.keys(wrong).length })}</h3>
-                                        <div className="space-y-2">
-                                            {Object.values(wrong)
-                                                .sort((a, b) => (b.count || 0) - (a.count || 0))
-                                                .slice(0, 6)
-                                                .map(w => {
-                                                    const phrase = (LANGS[w.langId] && LANGS[w.langId].phrases[w.cat] || [])[w.idx];
-                                                    if (!phrase) return null;
-                                                    return (
-                                                        <button key={`${w.langId}::${w.cat}::${w.idx}`} data-k="wrongRow"
-                                                            onClick={() => goPractice(w.langId, w.cat, w.idx)}
-                                                            className="list-row !border-0 w-full text-left rounded-lg">
-                                                            <span className="grow min-w-0 text-sm text-gray-700 truncate" data-i18n-skip>{phrase.target} <span className="text-gray-500">— {phrase.thai}</span></span>
-                                                            <span className="flex items-center gap-2 shrink-0">
-                                                                <span className="badge err">{tx('ผิด {n} ครั้ง', { n: w.count })}</span>
-                                                                <span className="badge">{langTitle(w.langId)}</span>
-                                                            </span>
-                                                        </button>
-                                                    );
-                                                })}
-                                        </div>
-                                    </section>
-                                )}
-
-                                <section className="card p-5">
-                                    <h3 className="font-bold mb-3 flex items-center gap-2"><BookOpen /> {tx('หมวดที่ยังไม่เสร็จ')}</h3>
-                                    <div className="meter-row mb-3">
-                                        <span className="name">{tx('ความคืบหน้ารวม')}</span><span className="val">{doneCategories}/{totalCategories}</span>
-                                        <div className="meter"><i style={{ width: `${totalCategories ? (doneCategories / totalCategories * 100) : 0}%` }}></i></div>
-                                    </div>
-                                    {todoCategories.length === 0 ? (
-                                        <p className="text-sm text-gray-500">{tx('ฝึกครบทุกหมวดแล้ว เยี่ยมมาก!')}</p>
-                                    ) : (
-                                        <div className="space-y-2">
-                                            {todoCategories.slice(0, 6).map(c => (
-                                                <button key={`${c.id}:${c.cat}`} data-k="todoRow" onClick={() => goPractice(c.id, c.cat)}
-                                                    className="list-row !border-0 w-full text-left rounded-lg">
-                                                    <span className="grow min-w-0 text-sm text-gray-700" data-i18n-skip={isWorkCat(c.cat) ? undefined : true}>{catLabel(c.cat)}</span>
-                                                    <span className="flex items-center gap-2 shrink-0"><span className="badge">{langTitle(c.id)}</span></span>
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </section>
                             </div>
                         </div>
                         ) : view === 'practice' && vsource === 'pack' ? (

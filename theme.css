@@ -132,6 +132,27 @@
 /* ── สีเน้น 7 แบบ (ชุดคัดสรร) — teal คือ :root/[data-theme=dark] ด้านบน ไม่ต้องมีบล็อกของตัวเอง
    คุมเฉพาะพื้นผิว/ตัวอักษร/แบรนด์ ไม่แตะสีความหมาย (ok/warn/err) เพื่อไม่ให้เขียว=ผ่าน แดง=ผิด เพี้ยน
    theme-boot.js แปลงค่าเดิม 9 สีมาเป็นชุดนี้อัตโนมัติ ── */
+/* สายรถไฟของหน้าภาษา (languages.html): สีต่อภาษา — ค่าอยู่ที่นี่ที่เดียว หน้าใช้ผ่าน --lp-* */
+[data-line]{--lp-bg:#FBF3DF; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF}
+[data-line="sky"]{--lp-bg:#DCECFB; --lp-accent:#1F5FBF; --lp-line:#B7D2EC; --lp-soft:#C6DEF5}
+[data-line="peach"]{--lp-bg:#FFE6D9; --lp-accent:#B5402A; --lp-line:#EFC7B3; --lp-soft:#FBD5C3}
+[data-line="mint"]{--lp-bg:#DFF3EA; --lp-accent:#0F6E66; --lp-line:#B9DDCD; --lp-soft:#C9E8DA}
+[data-line="lilac"]{--lp-bg:#EBE4F8; --lp-accent:#6442AD; --lp-line:#CFC2EA; --lp-soft:#DCD1F2}
+[data-theme="dark"][data-line], [data-theme="dark"] [data-line]{--lp-bg:var(--ome-bg); --lp-line:var(--ome-line); --lp-soft:var(--ome-card); --lp-ink:var(--ome-ink); --lp-ink-2:var(--ome-muted)}
+/* <html data-line> = ทั้งหน้าใช้สีของภาษา (แทนสีเน้นที่ผู้ใช้ตั้ง) · specificity ต้องชนะ [data-accent][data-theme] */
+:root[data-theme="light"][data-line]{
+  --ome-bg:var(--lp-bg); --ome-ink:var(--lp-ink); --ome-muted:var(--lp-ink-2); --ome-line:var(--lp-line);
+  --ome-brand:var(--lp-accent); --ome-brand-dk:color-mix(in srgb, var(--lp-accent) 82%, #000); --ome-brand-sf:color-mix(in srgb, var(--lp-bg) 80%, var(--ome-card));
+  --ome-ctrl:#6B7488; --ome-faint:#7C859A;
+}
+:root[data-theme="dark"][data-line]{--lp-bright:#5CC98A;
+  --ome-brand:var(--lp-bright); --ome-brand-dk:color-mix(in srgb, var(--lp-bright) 75%, #FFF); --ome-brand-sf:color-mix(in srgb, var(--lp-bright) 18%, #1F2536);
+  --ome-on-accent:#0B1020;
+}
+:root[data-theme="dark"][data-line="sky"]{--lp-bright:#7FB2F5}
+:root[data-theme="dark"][data-line="peach"]{--lp-bright:#F2957E}
+:root[data-theme="dark"][data-line="mint"]{--lp-bright:#4FCBBB}
+:root[data-theme="dark"][data-line="lilac"]{--lp-bright:#B7A2F2}
 [data-accent="blue"]{
   --ome-bg:#E9EEF8; --ome-card:#FFFFFF; --ome-ink:#1B2130; --ome-muted:#5A6680;
   --ome-line:#D3DCEE; --ome-brand:#2D6EE6; --ome-brand-dk:#2456BB; --ome-brand-sf:#E5EDFD;

@@ -1470,6 +1470,59 @@
     };
   })();
 
+  // ── สายรถไฟ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
+  // หนึ่งสถานี = คำ ≤ 12 คำจากหมวดเดียวกัน · ไม่มีคีย์เก็บของตัวเอง: "ผ่านแล้ว" = ทุกคำในสถานีมีการ์ดใน lang-practice:srs
+  var rail = (function () {
+    var SIZE = 12, DUE_MAX = 20;
+    function name(key) {
+      var g = String(key).split('::')[1] || '', h = /^hsk(\d)$/.exec(g);
+      return h ? 'HSK ' + h[1] : g.replace(/^vocab-/, '');
+    }
+    function stations(items) {
+      var by = {}, order = [], out = [];
+      (items || []).forEach(function (it) {
+        var g = 'g:' + name(it.key);
+        if (!by[g]) { by[g] = []; order.push(g); }
+        by[g].push(it);
+      });
+      order.forEach(function (g) {
+        var a = by[g], parts = Math.ceil(a.length / SIZE);
+        for (var p = 0; p < parts; p++) {
+          out.push({ id: g.slice(2) + '#' + (p + 1), name: g.slice(2), part: p + 1, parts: parts,
+            items: a.slice(Math.round(p * a.length / parts), Math.round((p + 1) * a.length / parts)) });
+        }
+      });
+      return out;
+    }
+    function card(srs, it) { var r = srs && srs[it.key]; return r && (r.lastReview || r.dueAt) ? r : null; }
+    // → { cur: ลำดับสถานีแรกที่ยังไม่ผ่าน (-1 = ผ่านหมด), done: [bool], due: [คำที่ถึงกำหนด เก่าสุดก่อน ≤ 20], fresh: [คำใหม่ของสถานี cur] }
+    function status(list, srs, now) {
+      var due = [], cur = -1;
+      var done = list.map(function (st, i) {
+        var left = 0;
+        st.items.forEach(function (it) { var r = card(srs, it); if (!r) left++; else if ((r.dueAt || 0) <= now) due.push(it); });
+        if (left && cur < 0) cur = i;
+        return !left;
+      });
+      due.sort(function (a, b) { return (srs[a.key].dueAt || 0) - (srs[b.key].dueAt || 0); });
+      return { cur: cur, done: done, due: due.slice(0, DUE_MAX), fresh: cur < 0 ? [] : list[cur].items.filter(function (it) { return !card(srs, it); }) };
+    }
+    // คำที่จะเรียนเมื่อแตะสถานี: คำใหม่ + ที่ถึงกำหนดของสถานีนั้น · ไม่มีเลย = ทวนทั้งสถานี
+    function pick(st, srs, now) {
+      var a = st.items.filter(function (it) { var r = card(srs, it); return !r || (r.dueAt || 0) <= now; });
+      return a.length ? a : st.items.slice();
+    }
+    // ช่วงห่างถึงครั้งหน้า → [ข้อความ tx, {n}]
+    function gap(ms) {
+      var m = Math.round(ms / 6e4), d = Math.round(ms / 864e5);
+      return m < 60 ? ['{n} นาที', { n: Math.max(1, m) }] : d < 1 ? ['{n} ชม.', { n: Math.round(m / 60) }] : d < 60 ? ['{n} วัน', { n: d }] : ['{n} เดือน', { n: Math.round(d / 30) }];
+    }
+    var LINE = { 'lang-en': 'sky', 'lang-cn': 'peach', 'lang-yue': 'peach', 'lang-jp': 'mint',
+      'lang-de': 'lilac', 'lang-fr': 'lilac', 'lang-it': 'lilac', 'lang-es': 'lilac', 'lang-pt': 'lilac', 'lang-ru': 'lilac' };
+    function line(langId) { return Object.prototype.hasOwnProperty.call(LINE, langId) ? LINE[langId] : 'cream'; }
+    return { SIZE: SIZE, DUE_MAX: DUE_MAX, stations: stations, status: status, pick: pick, gap: gap, line: line };
+  })();
+
   // ── เรียนต่อ (หน้าแรกของหน้าภาษา) ─────────────────────────────────────────
   // lang-practice:last = {langId: {view, sub?, cat?, idx?, at}} จุดที่ฝึกล่าสุดของแต่ละภาษา · ข้อมูลเก่าที่ไม่มีคีย์นี้ เดาจากความคืบหน้าเดิม
   var resume = (function () {
@@ -1557,7 +1610,7 @@
   })();
 
   return {
-    cueCard: cueCard, pics: pics, resume: resume,
+    cueCard: cueCard, pics: pics, rail: rail, resume: resume,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
     levelOf: levelOf, tokenize: tokenize, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,

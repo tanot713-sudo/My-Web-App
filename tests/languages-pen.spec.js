@@ -34,7 +34,9 @@ async function open(page, lang) {
     };
   });
   await page.goto('/languages.html');
-  await page.locator('[data-k="langStat"]').filter({ hasText: lang }).first().click();
+  const tab = page.locator('[data-k="railLang"]').filter({ hasText: lang });
+  await expect(page.locator('[data-k="rail"]')).toBeVisible();
+  if (await tab.count()) await tab.click(); else await page.locator('[data-k="railMore"]').selectOption({ label: lang });
   await page.locator('[data-k="tab-writing"]').click();
   return errs;
 }
