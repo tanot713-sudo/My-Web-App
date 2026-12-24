@@ -12,6 +12,8 @@
     wasm: 'pdfcraft_app_bg.wasm',
     prefix: 'pdfcraft',
     ext: '.pdf',
-    mime: 'application/pdf'
+    mime: 'application/pdf',
+    liveLang: true,
+    touch: true
   });
 })();

@@ -1,0 +1,130 @@
+diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
+index ffa5a06..904937f 100644
+--- a/apps/pdfcraft-web/src/main.rs
++++ b/apps/pdfcraft-web/src/main.rs
+@@ -62,6 +62,8 @@ fn main() {
+                         bridge.listen(app.startup_inbox.clone(), cc.egui_ctx.clone());
+                         app.host_save = Some(bridge.save_fn());
+                         app.host_dirty = Some(bridge.dirty_fn());
++                        // Before `ready`, so a host can set the language as soon as it hears it.
++                        host::expose_execute(app.language_inbox.clone(), cc.egui_ctx.clone());
+                         bridge.post_ready();
+                     } else if query_param("host").as_deref() == Some("parent") {
+                         eframe::web_sys::console::warn_1(
+@@ -154,6 +156,39 @@ mod host {
+     /// The largest file the host may hand over to open, checked before it is copied (the app's own readers have their own limits).
+     const MAX_OPEN_BYTES: u64 = 512 << 20;
+ 
++    /// `window.pdfcraft.execute("ui.language", { value: "th" })` for the embedding page, as in the
++    /// other Craft apps: switches the interface language of the running app. Returns a promise
++    /// for `{ language }`; it rejects for another command or an unknown language.
++    pub fn expose_execute(inbox: std::sync::Arc<std::sync::Mutex<Option<&'static str>>>, ctx: egui::Context) {
++        use eframe::wasm_bindgen::{JsCast, JsValue, closure::Closure};
++        let execute = Closure::<dyn FnMut(JsValue, JsValue) -> js_sys::Promise>::new(move |command: JsValue, args: JsValue| {
++            let refuse = |why: &str| js_sys::Promise::reject(&js_sys::Error::new(why).into());
++            if command.as_string().as_deref() != Some("ui.language") {
++                return refuse("unknown command");
++            }
++            let value = js_sys::Reflect::get(&args, &"value".into()).ok().and_then(|v| v.as_string());
++            let Some(language) = value.as_deref().and_then(pdfcraft_ui_egui::i18n::normalize_pref) else {
++                return refuse("unknown language");
++            };
++            let Ok(mut wanted) = inbox.lock() else { return refuse("busy") };
++            *wanted = Some(language);
++            drop(wanted);
++            // Draw now, without waiting for the pointer to move.
++            ctx.request_repaint();
++            let reply = js_sys::Object::new();
++            let _ = js_sys::Reflect::set(&reply, &"language".into(), &language.into());
++            js_sys::Promise::resolve(&JsValue::from(reply))
++        });
++        let Some(window) = web_sys::window() else { return };
++        // `window.pdfcraft` is otherwise the canvas (named access by its id); an own property wins.
++        let api = js_sys::Object::new();
++        if js_sys::Reflect::set(&api, &"execute".into(), execute.as_ref().unchecked_ref()).is_ok()
++            && js_sys::Reflect::set(&window, &APP.into(), &api).is_ok()
++        {
++            execute.forget();
++        }
++    }
++
+     #[derive(Clone)]
+     pub struct Bridge {
+         host: Rc<Host>,
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 04dbd19..0ae87d8 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -171,6 +171,7 @@ impl PdfCraftApp {
+             startup_inbox: Default::default(),
+             startup_superseded: false,
+             failed_inbox: Default::default(),
++            language_inbox: Default::default(),
+             unsaved_flag: Default::default(),
+             os_events: None,
+             host_save: None,
+@@ -456,6 +457,7 @@ impl eframe::App for PdfCraftApp {
+         #[cfg(not(target_arch = "wasm32"))]
+         self.window_state.repair(ctx);
+         self.dialog_epoch();
++        self.take_language_request();
+         // Notices raised outside `ui` (opened files, OS events, the control channel) translate too.
+         let lang = i18n::Lang::from_pref(&self.language);
+         i18n::set_current(lang);
+diff --git a/crates/ui-egui/src/app/control.rs b/crates/ui-egui/src/app/control.rs
+index 35a214d..61d47d9 100644
+--- a/crates/ui-egui/src/app/control.rs
++++ b/crates/ui-egui/src/app/control.rs
+@@ -10,6 +10,14 @@ impl PdfCraftApp {
+         client
+     }
+ 
++    /// Switch to the language the embedding page asked for, if any. Only the preference changes:
++    /// open documents, unsaved edits and undo history stay as they are.
++    pub(crate) fn take_language_request(&mut self) {
++        if let Some(language) = self.language_inbox.lock().ok().and_then(|mut q| q.take()) {
++            self.language = language.to_string();
++        }
++    }
++
+     /// Apply a named view option (`--page 3`, `--panel bookmarks`, `--theme dark`, …).
+     ///
+     /// This is the seed of the UI control channel (M3.9): the same verbs become `ui.set` calls.
+diff --git a/crates/ui-egui/src/editing.rs b/crates/ui-egui/src/editing.rs
+index 4439dfe..6095520 100644
+--- a/crates/ui-egui/src/editing.rs
++++ b/crates/ui-egui/src/editing.rs
+@@ -1210,6 +1210,20 @@ mod revert_draft_tests {
+         assert!(app.unsaved_flag.load(Ordering::Relaxed));
+     }
+ 
++    #[test]
++    fn a_language_request_keeps_unsaved_work() {
++        let mut app = app();
++        assert!(app.apply_edit(Edit::SetFieldValue { name: "name".into(), value: FieldValue::Text("Changed".into()) }));
++        for want in ["en", "th", "en"] {
++            *app.language_inbox.lock().unwrap() = Some(want);
++            app.take_language_request();
++            assert_eq!(app.language, want);
++            assert!(app.language_inbox.lock().unwrap().is_none());
++            assert_eq!(app.views.len(), 1);
++            assert!(app.first_dirty().is_some());
++        }
++    }
++
+     /// Text typed into a new text box is lost on close unless the save prompt appears; an empty
+     /// box has nothing to lose.
+     #[test]
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index 380f84a..f1a0a3a 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -455,6 +455,8 @@ pub struct PdfCraftApp {
+     startup_superseded: bool,
+     /// Asynchronous opens that failed (web `?file=` fetches), shown as a notice.
+     pub failed_inbox: FailedInbox,
++    /// An interface language asked for by the embedding page (web), taken at the start of the next frame.
++    pub language_inbox: std::sync::Arc<std::sync::Mutex<Option<&'static str>>>,
+     /// Mirrors "some document has unsaved work" each frame, so the web page's `beforeunload` handler can read it (#812).
+     pub unsaved_flag: std::sync::Arc<std::sync::atomic::AtomicBool>,
+     /// Requests from the operating system, polled every frame (macOS Apple events).

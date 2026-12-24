@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-i18n="apps.title">เลือกแอป | Tanot</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="manifest" href="manifest.json" crossorigin="use-credentials">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="theme-boot.js"></script>
+<script src="data-registry.js"></script>
+<script src="tanot-data.js"></script>
+<script src="i18n.js"></script>
+<link rel="stylesheet" href="theme.css">
+<script src="shell.js" defer></script>
+<script src="apps.js" defer></script>
+<style>
+/* ไอคอนเรียบในกล่องโค้งใบเดียว (แนวตัวเปิดแอปของ Google) — ห้ามใส่ขอบนูน แสงวาว หรือเงาสีที่ไอคอน (เจ้าของ: ดูเหมือน Windows Vista)
+   14 ช่อง: จอแคบแถวละ 4 · จอกว้างแถวละ 7 เต็ม 2 แถวพอดี */
+.app-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ome-sp-2);padding:var(--ome-sp-3) var(--ome-sp-2);background:var(--ome-surface-1);border-radius:28px}
+[data-layout="hub"] .app-tiles .tile{align-items:center;text-align:center;gap:var(--ome-sp-2);padding:var(--ome-sp-3) 0;background:transparent;border-color:transparent;box-shadow:none;border-radius:20px;-webkit-tap-highlight-color:transparent;transition:background-color var(--ome-dur-1) var(--ome-ease)}
+.app-tiles .tile-title{font-weight:400;font-size:var(--ome-fs-sm)}
+.app-tiles img{width:56px;height:56px;transition:transform var(--ome-dur-2) var(--ome-ease)}
+@media (hover:hover){[data-layout="hub"] .app-tiles .tile:hover{background:var(--ome-surface-2)}}
+[data-layout="hub"] .app-tiles .tile:active{background:var(--ome-surface-2)}
+.app-tiles .tile:active img{transform:scale(.92)}
+@media (min-width:701px){.app-tiles{grid-template-columns:repeat(7,minmax(0,1fr));padding:var(--ome-sp-4)}}
+@media (prefers-reduced-motion:reduce){.app-tiles .tile,.app-tiles img{transition:none}.app-tiles .tile:active img{transform:none}}
+.app-cont{margin-top:var(--ome-group-gap)}
+.app-cont[hidden]{display:none}
+.app-cont .list-row img{flex:none;width:36px;height:36px}
+.app-cont .unsaved{color:var(--ome-warn-ink)}
+</style>
+</head>
+<body data-layout="hub">
+<main class="page">
+  <h1 class="sr-only" data-i18n="apps.h1" data-i18n-attr="aria-label:apps.h1" aria-label="เลือกแอป">เลือกแอป</h1>
+  <div class="app-tiles" id="appGrid">
+    <a class="tile" href="word-pro.html#open"><img src="docs/app-icons/verbo.svg" width="56" height="56" alt=""><span class="tile-title">Verbo</span></a>
+    <a class="tile" href="pdf-pro.html#open"><img src="docs/app-icons/pagino.svg" width="56" height="56" alt=""><span class="tile-title">Pagino</span></a>
+    <a class="tile" href="cad-pro.html#open"><img src="docs/app-icons/plano.svg" width="56" height="56" alt=""><span class="tile-title">Plano</span></a>
+    <a class="tile" href="excel-pro.html#open"><img src="docs/app-icons/excel.svg" width="56" height="56" alt=""><span class="tile-title">Table</span></a>
+    <a class="tile" href="slides.html"><img src="docs/app-icons/slides.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.slides">สไลด์</span></a>
+    <a class="tile" href="extract-text.html"><img src="docs/app-icons/extract-text.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.extract">ดึงข้อความ</span></a>
+    <a class="tile" href="doc-check.html"><img src="docs/app-icons/doc-check.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.check">ตรวจคำ</span></a>
+    <a class="tile" href="compare.html"><img src="docs/app-icons/compare.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.compare">เทียบข้อมูล</span></a>
+    <a class="tile" href="text-to-speech.html"><img src="docs/app-icons/speech.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.speech">แปลงเสียง</span></a>
+    <a class="tile" href="cad.html"><img src="docs/app-icons/cad.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.cad3">CAD</span></a>
+    <a class="tile" href="run.html?tool=est-cost"><img src="docs/app-icons/estimate.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.estimate">คิดราคา</span></a>
+    <a class="tile" href="maintenance.html"><img src="docs/app-icons/repairs.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.repairs">งานซ่อม</span></a>
+    <a class="tile" href="electrical.html"><img src="docs/app-icons/electrical.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.electrical">ไฟฟ้า</span></a>
+    <a class="tile" href="report-dashboard.html"><img src="docs/app-icons/reports.svg" width="56" height="56" alt=""><span class="tile-title" data-i18n="apps.reports">รายงาน</span></a>
+  </div>
+  <section class="group app-cont" id="cont" aria-labelledby="contH" hidden>
+    <div class="group-head"><h2 id="contH" data-i18n="apps.cont">ทำต่อ</h2></div>
+    <div class="list" id="contList"></div>
+  </section>
+</main>
+</body>
+</html>
