@@ -314,3 +314,100 @@ test.describe('build.mjs (CLI) บนไฟล์ดิบจำลอง', () =
     expect(msg).toMatch(/lang-yue/);
   });
 });
+
+// ── ชุดรุ่น 3 (แถว 49b): คำหลัก CEFR + คำแปลไทย + รูปผันรวมที่คำหลัก + ประโยคครอบคลุมคำ ──
+test.describe('ชุดรุ่น 3 (อังกฤษ)', () => {
+  const kk = (rows) => { const m = new Map(); rows.forEach((o) => { const e = L.parseKaikkiFull(JSON.stringify(o)); if (e) L.mergeKaikkiFull(m, e); }); return m; };
+  const KK = [
+    { word: 'go', pos: 'verb', sounds: [{ ipa: '/ɡəʊ/', tags: ['Received-Pronunciation'] }, { ipa: '/ɡoʊ/', tags: ['General-American'] }], translations: [{ code: 'th', word: 'ไป' }], senses: [{ glosses: ['To move.'] }] },
+    { word: 'went', pos: 'verb', senses: [{ glosses: ['past of go'], form_of: [{ word: 'go' }] }] },
+    { word: 'June', pos: 'name', sounds: [{ ipa: '/dʒun/' }], senses: [{ glosses: ['The month.'] }] },
+    { word: 'june', pos: 'noun', senses: [{ glosses: ['alt form'] }] },
+    { word: 'cats', pos: 'noun', senses: [{ glosses: ['plural'], form_of: [{ word: 'cat' }] }] },
+    { word: 'cat', pos: 'noun', senses: [{ glosses: ['A feline.'] }] },
+    { word: 'goest', pos: 'verb', senses: [{ glosses: ['archaic'], tags: ['archaic'], form_of: [{ word: 'go' }] }] },
+  ];
+  const CEFR = 'headword,pos,CEFR,x\ngo,verb,A1,\ngo,noun,B2,\ncat,noun,A1,\ncolour/color,noun,A1,\njune,noun,A2,\ndamn,verb,B1,\nabate,verb,C2,\n';
+  const TH = '# หมายเหตุ\ngo=ไป\ncat=แมว\ncolour=สี\njune=มิถุนายน\nabate=บรรเทา\ngonna=กำลังจะ\ni=ฉัน\nred=แดง\nlike=ชอบ\n';
+  const base = (over = {}) => ({
+    lang: 'lang-en', code: 'en', src: {}, stop: new Set(['damn', 'tom']), kaikki: kk(KK), cefr: L.parseCefr([CEFR]), th: L.parseMap(TH), of: L.parseMap('goes=go\n'),
+    freq: L.parseFreq(['i 99', 'go 98', 'like 97', 'went 96', 'cat 95', 'cats 94', 'don 93', 'gonna 92', 'color 91', 'red 90', 'goest 89', 'tom 88', 'goes 87']),
+    prev: { v: 2, w: [{ id: 'don', r: 7, g: 'a professor' }, { id: 'went', r: 4 }, { id: 'tom', r: 12, g: 'name' }], s: [{ id: 900, t: 'Tom went.', en: 'Tom went.' }] },
+    candidates: [{ id: 1, text: "I don't like cats.", th: '', au: false }, { id: 2, text: 'I like red cats.', th: 'ฉันชอบแมวสีแดง', au: false }, { id: 3, text: 'Unknownword cat.', th: 'x', au: false }],
+    ...over,
+  });
+  test('parseCefr: หลายชนิดคำ = ระดับต่ำสุด · colour/color = คำเดียวกัน', () => {
+    const c = L.parseCefr([CEFR]);
+    expect(c.lv.get('go')).toBe(1);
+    expect(c.lv.has('color')).toBe(false);
+    expect(c.of.get('color')).toBe('colour');
+  });
+  test('parseMap: คำซ้ำหรือบรรทัดผิดรูป = error', () => {
+    expect(() => L.parseMap('a=1\na=2')).toThrow(/คำซ้ำ/);
+    expect(() => L.parseMap('ไม่มีเครื่องหมาย')).toThrow();
+  });
+  test('ตารางคำ: ระดับ CEFR, คำแปล + แหล่งที่มา, เสียงอเมริกันก่อน, รูปผันอยู่กับคำหลัก, stop ไม่เป็นคำหลัก', () => {
+    const p = L.buildPackV3(base());
+    const w = Object.fromEntries(p.w.map((x) => [x.id, x]));
+    expect(p.v).toBe(3);
+    expect(w.go).toMatchObject({ lv: 1, th: 'ไป', ts: 'w', ipa: '/ɡoʊ/' });
+    expect(w.cat).toMatchObject({ lv: 1, th: 'แมว' });
+    expect(w.cat.ts).toBeUndefined();
+    expect(w.june.ipa).toBe('/dʒun/');
+    expect(w.gonna.lv).toBe(1);        // นอก CEFR = ระดับจากอันดับ
+    expect(w.abate).toMatchObject({ lv: 6 });
+    expect(w.damn).toBeUndefined();
+    expect(p.f).toContain('go went goes');
+    expect(p.f).toContain('cat cats');
+    expect(p.f).toContain('colour color');
+    expect(p.f.join(' ')).not.toContain('goest');
+    // haven't ถูกตัดเป็น haven ในไฟล์ความถี่ = อันดับหลอก
+    const q = L.buildPackV3(base({ cefr: L.parseCefr([CEFR + 'haven,noun,B1,\n']), freq: L.parseFreq(['haven 99', 'go 98']) }));
+    expect(q.w.filter((x) => !x.h).slice(0, 1).map((x) => x.id)).toEqual(['go']);
+  });
+  test('เสียงอ่าน: รูปเต็มก่อนรูปลดเสียง/สำเนียงถิ่น · ipa/en.txt ทับได้', () => {
+    const one = (sounds, ipa) => L.buildPackV3(base({ kaikki: kk([{ word: 'go', sounds, senses: [{ glosses: ['x'] }] }]), ipa: L.parseMap(ipa || '') })).w.find((x) => x.id === 'go').ipa;
+    expect(one([{ ipa: '/ɡə/' }, { ipa: '/ɡoʊ/' }])).toBe('/ɡoʊ/');
+    expect(one([{ ipa: '/ɡaː/', tags: ['Southern-US'] }, { ipa: '/ɡoʊ/', tags: ['stressed'] }])).toBe('/ɡoʊ/');
+    expect(one([{ ipa: '/ɡoʊ/' }], 'go=/ทับ/')).toBe('/ทับ/');
+  });
+  test('ไม่มีการ์ดเก่าหาย: ทุกคำและทุกประโยคของชุดเดิมยังอยู่ (คำที่ไม่สอนแล้ว = h)', () => {
+    const p = L.buildPackV3(base());
+    const w = Object.fromEntries(p.w.map((x) => [x.id, x]));
+    expect(w.don).toEqual({ id: 'don', r: 7, h: 1, g: 'a professor' });
+    expect(w.tom).toMatchObject({ h: 1 });
+    expect(p.f.some((l) => l.split(' ').slice(1).includes('went'))).toBe(true);
+    expect(p.s.find((x) => x.id === 900).t).toBe('Tom went.');
+    // ประโยคไม่เหมาะ: ของเก่าซ่อน (ยังเปิดการ์ดได้) ของใหม่ไม่เข้าชุด
+    const v = L.buildPackV3(base({ th: L.parseMap(TH + 'rape=ข่มขืน\n'), prev: { v: 2, w: [], s: [{ id: 901, t: 'Rape cat.' }] }, candidates: [{ id: 5, text: 'I rape.', th: 'x', au: false }] }));
+    expect(v.s).toEqual([{ id: 901, t: 'Rape cat.', h: 1 }]);
+    // สร้างซ้ำจากชุดรุ่น 3 เอง: รูปผันและคำซ่อนยังครบ
+    const q = L.buildPackV3(base({ prev: p, kaikki: kk(KK.slice(0, 1)) }));
+    const ids = new Set(q.w.map((x) => x.id).concat(...q.f.map((l) => l.split(' '))));
+    p.w.map((x) => x.id).concat(...p.f.map((l) => l.split(' '))).forEach((id) => expect(ids.has(id), id).toBe(true));
+  });
+  test("ประโยค: don't นับว่ารู้ได้จาก do · คำนอกชุดตัดทิ้ง · ไม่มีช่อง lv", () => {
+    const p = L.buildPackV3(base({ th: L.parseMap(TH + 'do=ทำ\n') }));
+    expect(p.s.map((x) => x.id)).toEqual([1, 2, 900]);
+    expect(p.s[1]).toEqual({ id: 2, t: 'I like red cats.', th: 'ฉันชอบแมวสีแดง' });
+    const q = L.buildPackV3(base());   // ไม่มี do ในชุด → ประโยค don't ใช้ไม่ได้
+    expect(q.s.map((x) => x.id)).toEqual([2, 900]);
+  });
+  test('ชุดอังกฤษที่ขึ้นเว็บ: เกณฑ์ของแถว 49b', () => {
+    const dir = path.join(ROOT, 'lang-packs'), m = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')).packs['lang-en'];
+    const buf = fs.readFileSync(path.join(dir, m.file)), p = JSON.parse(require('zlib').gunzipSync(buf).toString('utf8'));
+    expect(p.v).toBe(3);
+    expect(buf.length).toBeLessThanOrEqual(500 * 1024);
+    const heads = p.w.filter((x) => !x.h), lemma = new Map();
+    p.f.forEach((l) => { const a = l.split(' '); a.slice(1).forEach((x) => lemma.set(x, a[0])); });
+    expect(heads.length).toBe(m.words);
+    expect(heads.filter((x) => x.th).length / heads.length).toBeGreaterThanOrEqual(0.98);
+    const used = new Set();
+    p.s.forEach((s) => L.tokenize(s.t, 'en').forEach((t) => { [t, L.contractionBase(t)].forEach((x) => used.add(lemma.get(x) || x)); }));
+    const easy = heads.filter((x) => x.lv <= 3);
+    expect(easy.filter((x) => used.has(x.id)).length / easy.length).toBeGreaterThanOrEqual(0.8);
+    const all = new Set(p.w.map((x) => x.id).concat([...lemma.keys()]));
+    ['went', 'don', 'cats', 'children', 'jesus', 'uh', 'york', 'better', 'color'].forEach((id) => expect(all.has(id), id).toBe(true));
+    expect(all.size).toBe(p.w.length + lemma.size); // ไม่มีคำเดียวอยู่สองที่
+  });
+});

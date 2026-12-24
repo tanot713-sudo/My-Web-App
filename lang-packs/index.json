@@ -38,15 +38,16 @@
    ]
   },
   "lang-en": {
-   "file": "lang-en-89b2cb74.json.gz",
-   "words": 3000,
-   "sentences": 3000,
-   "bytes": 138003,
-   "raw": 442896,
+   "file": "lang-en-c625207a.json.gz",
+   "words": 8539,
+   "sentences": 11000,
+   "bytes": 504499,
+   "raw": 1662728,
    "sources": [
     "FrequencyWords@525f9b5",
-    "Tatoeba 2026-11-26",
-    "kaikki 2026-10-01"
+    "Tatoeba 2026-12-19",
+    "kaikki 2026-10-30",
+    "CEFR-J 1.5 + Octanove C1/C2 1.0"
    ]
   },
   "lang-es": {

@@ -28,7 +28,7 @@
     'lang-ar': 'ar', 'lang-es': 'es', 'lang-pt': 'pt', 'lang-ru': 'ru'
   };
   var SEGMENTED = { ja: 1, zh: 1, yue: 1, km: 1, lo: 1, my: 1 };
-  var MAX_ROWS = 5000;        // เพดานแถวต่อชนิดที่ยอมรับจากไฟล์ (ตัวสร้างทำ ≤ 3,000)
+  var MAX_ROWS = 20000;       // เพดานแถวต่อชนิดที่ยอมรับจากไฟล์ (ตัวสร้างทำ ≤ 3,000 · อังกฤษรุ่น 3 ≤ ~11,000)
   var AI_BATCH = 20;          // ส่งแปลไทยทีละไม่เกิน 20 รายการ
   var TH_CACHE_MAX = 6000;    // tanot:lang:th เก็บได้ไม่เกินเท่านี้ (เกิน = ตัดรายการเก่าสุด)
 
@@ -65,6 +65,16 @@
     return out;
   }
 
+  // คำย่อ → คำที่ยึด (don't → do) · ต้องตรงกับ contractionBase ใน tools/lang-data/lib.js
+  var CONTRACTIONS = { "can't": 'can', "won't": 'will', "shan't": 'shall', "let's": 'let' };
+  function contractionBase(tok) {
+    if (Object.prototype.hasOwnProperty.call(CONTRACTIONS, tok)) return CONTRACTIONS[tok];
+    var m = /^(.+)n't$/.exec(tok) || /^(.+)'(?:s|re|ve|ll|d|m)$/.exec(tok);
+    return m ? m[1] : '';
+  }
+  // รูปผันในชุดรุ่น 3 → คำหลัก (went → go) · ไม่ใช่รูปผัน = คำเดิม
+  function lemmaOf(prep, tok) { return (prep && prep.lemma && prep.lemma[tok]) || tok; }
+
   // ชื่อไฟล์จาก index.json ใช้ได้เฉพาะรูป <lang>-<hash>.json(.gz) (กันข้อมูลชี้ไปที่อื่น)
   function packFile(index, langId) {
     var p = index && index.packs && Object.prototype.hasOwnProperty.call(index.packs, langId) ? index.packs[langId] : null;
@@ -83,11 +93,13 @@
   function str(v, max) { return typeof v === 'string' ? v.trim().slice(0, max) : ''; }
 
   /* ไฟล์ดิบ → ชุดที่ตรวจแล้ว: words/sents เรียงตายตัว (คำตามอันดับ, ประโยคตาม id) ไม่ขึ้นกับลำดับในไฟล์
+     รุ่น 3: คำมี lv ของตัวเอง · ts 'w' = คำแปลจาก Wiktionary (ไม่มี = AI แปลตอนสร้างชุด) · h = คำเก่าที่ไม่สอนแล้ว ·
+     f = ["go went gone going"] คำหลัก + รูปผัน → prep.hidden (ไม่ถูกเลือกเป็นคำใหม่ แต่การ์ดเก่ายังเปิดและทวนได้) + prep.lemma
      คืน null เมื่อไฟล์ไม่ใช่ชุดของภาษานี้ */
   function prepare(pack, langId) {
-    if (!pack || typeof pack !== 'object' || (pack.v !== 1 && pack.v !== 2) || pack.lang !== langId) return null;
+    if (!pack || typeof pack !== 'object' || (pack.v !== 1 && pack.v !== 2 && pack.v !== 3) || pack.lang !== langId) return null;
     var code = LANG_CODE[langId] || '';
-    var words = [], rank = {}, seen = {}, i;
+    var v3 = pack.v === 3, words = [], hidden = [], lemma = Object.create(null), rank = {}, seen = {}, i;
     var w = Array.isArray(pack.w) ? pack.w.slice(0, MAX_ROWS) : [];
     for (i = 0; i < w.length; i++) {
       var x = w[i];
@@ -95,11 +107,32 @@
       var id = norm(x.id);
       if (!id || id.length > 64 || !ID_RE.test(id) || Object.prototype.hasOwnProperty.call(seen, id)) continue;
       seen[id] = 1;
-      words.push({ kind: 'w', id: id, key: cardKey(langId, 'w', id), r: x.r, lv: levelOf(x.r), t: id, th: str(x.th, 200), ipa: str(x.ipa, 80), en: str(x.g, 200) });
+      var it = { kind: 'w', id: id, key: cardKey(langId, 'w', id), r: x.r, lv: levelOf(x.r), t: id, th: str(x.th, 200), ipa: str(x.ipa, 80), en: str(x.g, 200) };
+      if (v3 && x.lv >= 1 && x.lv <= 6 && Math.floor(x.lv) === x.lv) it.lv = x.lv;
+      if (v3 && it.th && !x.h && x.ts !== 'w') it.ts = 'ai';
+      (v3 && x.h ? hidden : words).push(it);
+    }
+    if (v3) {
+      var head = {};
+      words.forEach(function (x) { head[x.id] = x; });
+      (Array.isArray(pack.f) ? pack.f.slice(0, MAX_ROWS) : []).forEach(function (line) {
+        var fs = str(line, 2000).split(' '), h = Object.prototype.hasOwnProperty.call(head, fs[0]) ? head[fs[0]] : null;
+        if (!h) return;
+        fs.slice(1).forEach(function (f) {
+          if (f.length > 64 || !ID_RE.test(f) || Object.prototype.hasOwnProperty.call(seen, f)) return;
+          seen[f] = 1;
+          lemma[f] = h.id;
+          (h.forms = h.forms || []).push(f);
+          var y = { kind: 'w', id: f, key: cardKey(langId, 'w', f), r: h.r, lv: h.lv, t: f, th: h.th, ipa: '', en: h.en, of: h.id };
+          if (h.ts) y.ts = h.ts;
+          hidden.push(y);
+        });
+      });
     }
     words.sort(function (a, b) { return a.r - b.r || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
-    for (i = 0; i < words.length; i++) if (!Object.prototype.hasOwnProperty.call(rank, words[i].id)) rank[words[i].id] = words[i].r;
-    var sents = [], sseen = {}, byWord = {};
+    for (i = 0; i < words.length; i++) if (!Object.prototype.hasOwnProperty.call(rank, words[i].id)) rank[words[i].id] = words[i].lv;
+    hidden.forEach(function (x) { if (!Object.prototype.hasOwnProperty.call(rank, x.id)) rank[x.id] = x.lv; });
+    var sents = [], hiddenSents = [], sseen = {}, byWord = {};
     var s = Array.isArray(pack.s) ? pack.s.slice(0, MAX_ROWS) : [];
     for (i = 0; i < s.length; i++) {
       var y = s[i];
@@ -107,9 +140,12 @@
       var t = str(y.t, 300);
       if (!t) continue;
       var toks = tokenize(t, code), lv = 0;
-      for (var j = 0; j < toks.length; j++) if (Object.prototype.hasOwnProperty.call(rank, toks[j])) lv = Math.max(lv, levelOf(rank[toks[j]]));
+      for (var j = 0; j < toks.length; j++) {
+        var known = Object.prototype.hasOwnProperty.call(rank, toks[j]) ? toks[j] : v3 ? contractionBase(toks[j]) : '';
+        if (known && Object.prototype.hasOwnProperty.call(rank, known)) lv = Math.max(lv, rank[known]);
+      }
       sseen[y.id] = 1;
-      sents.push({ kind: 's', id: String(y.id), key: cardKey(langId, 's', y.id), n: y.id, lv: lv || 6, t: t, th: str(y.th, 300), en: str(y.en, 300), au: y.au ? 1 : 0, toks: toks });
+      (v3 && y.h ? hiddenSents : sents).push({ kind: 's', id: String(y.id), key: cardKey(langId, 's', y.id), n: y.id, lv: lv || 6, t: t, th: str(y.th, 300), en: str(y.en, 300), au: y.au ? 1 : 0, toks: toks });
     }
     sents.sort(function (a, b) { return a.n - b.n; });
     sents.forEach(function (x, k) {
@@ -118,11 +154,13 @@
         if (u[tk]) return;
         u[tk] = 1;
         (byWord[tk] = byWord[tk] || []).push(k);
+        var h = lemma[tk];
+        if (h && !u[h] && x.toks.indexOf(h) < 0) { u[h] = 1; (byWord[h] = byWord[h] || []).push(k); }
       });
     });
     var levels = [0, 0, 0, 0, 0, 0, 0];
     words.forEach(function (x) { levels[x.lv]++; });
-    return { langId: langId, code: code, words: words, sents: sents, byWord: byWord, levels: levels };
+    return { langId: langId, code: code, words: words, hidden: hidden, lemma: lemma, spans: v3 ? levels.slice() : null, sents: sents, hiddenSents: hiddenSents, byWord: byWord, levels: levels };
   }
 
   function listOf(prep, kind) { return !prep ? [] : kind === 's' ? prep.sents : prep.words; }
@@ -144,6 +182,8 @@
   function dueItems(prep, srs, opts) {
     opts = opts || {};
     var now = opts.now == null ? Date.now() : opts.now, out = [], list = listOf(prep, opts.kind || 'w');
+    var old = prep && (opts.kind === 's' ? prep.hiddenSents : prep.hidden);
+    if (old) list = list.concat(old);
     for (var i = 0; i < list.length; i++) {
       var r = srs && srs[list[i].key];
       if (r && typeof r === 'object' && Number(r.dueAt) <= now) out.push([Number(r.dueAt), list[i]]);
@@ -160,11 +200,12 @@
     return due.concat(pickNew(prep, srs, { kind: opts.kind, level: opts.level, n: n - due.length }));
   }
 
-  // ประโยคที่มีคำนี้ (สั้นก่อน แล้วตาม id)
+  // ประโยคที่มีคำนี้: ชุดรุ่น 3 = มีคำแปลไทยก่อน แล้วรูปที่ตรงคำก่อนรูปผัน · จากนั้นสั้นก่อน แล้วตาม id
   function sentencesFor(prep, wordId, n) {
-    var idx = (prep && prep.byWord[norm(wordId)]) || [];
+    var id = norm(wordId), idx = (prep && prep.byWord[id]) || [], v3 = !!(prep && prep.spans);
+    var cost = function (x) { return v3 ? (x.th ? 0 : 2) + (x.toks.indexOf(id) >= 0 ? 0 : 1) : 0; };
     var list = idx.map(function (k) { return prep.sents[k]; });
-    list.sort(function (a, b) { return a.toks.length - b.toks.length || a.n - b.n; });
+    list.sort(function (a, b) { return cost(a) - cost(b) || a.toks.length - b.toks.length || a.n - b.n; });
     return list.slice(0, n == null ? 3 : n);
   }
 
@@ -176,9 +217,9 @@
   }
 
   function thMap(thCache) { return thCache && thCache.m && typeof thCache.m === 'object' ? thCache.m : {}; }
-  // คำแปลที่จะแสดง: ไทยในไฟล์ → ไทยจาก AI (src 'ai') → อังกฤษ (src 'en') → ว่าง
+  // คำแปลที่จะแสดง: ไทยในไฟล์ (src 'pack' · AI แปลตอนสร้างชุด = 'ai') → ไทยจาก AI (src 'ai') → อังกฤษ (src 'en') → ว่าง
   function thaiOf(it, thCache) {
-    if (it.th) return { text: it.th, src: 'pack' };
+    if (it.th) return { text: it.th, src: it.ts === 'ai' ? 'ai' : 'pack' };
     var m = thMap(thCache);
     if (typeof m[it.key] === 'string' && m[it.key]) return { text: m[it.key], src: 'ai' };
     if (it.en) return { text: it.en, src: 'en' };
@@ -827,30 +868,32 @@
   }
 
   function wordById(prep, id) {
-    var ws = prep.words;
+    var ws = prep.words.concat(prep.hidden || []);
     for (var i = 0; i < ws.length; i++) if (ws[i].id === id) return ws[i];
     return null;
   }
 
-  // เติมคำ: ซ่อนคำ wordId ในประโยค + ตัวเลือก (คำจริง + ตัวหลอกระดับใกล้ ≤ 3) — null เมื่อคำไม่อยู่ในประโยคหรือไม่มีตัวหลอกเลย
+  // เติมคำ: ซ่อนคำ wordId (หรือรูปผันของคำนั้นที่อยู่ในประโยค) ในประโยค + ตัวเลือก (คำจริง + ตัวหลอกระดับใกล้ ≤ 3) — null เมื่อคำไม่อยู่ในประโยคหรือไม่มีตัวหลอกเลย
   function cloze(prep, sent, wordId, seed) {
     if (!prep || !sent) return null;
     var id = norm(wordId), text = String(sent.t).normalize('NFC');
     var sp = spans(text, prep.code), hit = null, i;
     for (i = 0; i < sp.length; i++) if (sp[i].tok === id) { hit = sp[i]; break; }
+    for (i = 0; !hit && i < sp.length; i++) if (lemmaOf(prep, sp[i].tok) === id) hit = sp[i];
     if (!hit) return null;
+    var shown = hit.tok;
     var target = wordById(prep, id), lv = target ? target.lv : 3;
     var inSent = {};
-    sp.forEach(function (x) { inSent[x.tok] = 1; });
+    sp.forEach(function (x) { inSent[x.tok] = 1; inSent[lemmaOf(prep, x.tok)] = 1; });
     var cands = prep.words.filter(function (w) { return !inSent[w.id] && w.id !== id; });
     var tier = function (w) { var d = Math.abs(w.lv - lv); return d <= 1 ? 0 : d; };
     var pick = shuffle(cands, seed).map(function (w, k) { return [tier(w), k, w]; })
       .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).slice(0, GAME_DISTRACTORS).map(function (e) { return e[2].t; });
     if (!pick.length) return null;
-    var options = shuffle([id].concat(pick), Number(seed) + 1);
+    var options = shuffle([shown].concat(pick), Number(seed) + 1);
     return {
       sent: sent, before: text.slice(0, hit.start), answer: text.slice(hit.start, hit.end), after: text.slice(hit.end),
-      options: options, correct: options.indexOf(id), id: id
+      options: options, correct: options.indexOf(shown), id: id
     };
   }
 
@@ -1002,14 +1045,16 @@
       var idx = WORD_INDEX && WORD_INDEX.get(prep);
       if (idx) return idx;
       idx = {};
+      (prep.hidden || []).forEach(function (w) { if (!w.of) idx[w.id] = w; });
       prep.words.forEach(function (w) { idx[w.id] = w; });
       if (WORD_INDEX) WORD_INDEX.set(prep, idx);
       return idx;
     }
     function find(prep, tok) {
       if (!prep || !prep.words) return null;
-      var w = wordIndex(prep)[tok];
-      return w && Object.prototype.hasOwnProperty.call(wordIndex(prep), tok) ? w : null;
+      var idx = wordIndex(prep), has = Object.prototype.hasOwnProperty, id = lemmaOf(prep, tok);
+      if (!has.call(idx, id) && prep.spans) id = lemmaOf(prep, contractionBase(tok));
+      return has.call(idx, id) ? idx[id] : null;
     }
 
     // สถานะของคำ: 'card' มีการ์ดแล้ว (::u:: หรือ ::w::) · 'hard' ใน pack แต่ระดับสูงกว่าที่ผู้ใช้เลือก · 'unknown' ไม่อยู่ใน pack
@@ -1023,6 +1068,7 @@
       if (!ctx.prep) return '';
       var w = find(ctx.prep, tok);
       if (!w) return 'unknown';
+      if (srs && typeof srs === 'object' && Object.prototype.hasOwnProperty.call(srs, w.key)) return 'card';
       return ctx.level && w.lv > ctx.level ? 'hard' : '';
     }
 
@@ -1095,7 +1141,9 @@
     var RP_LEVELS = ['A1', 'A2', 'B1', 'B2'];   // ระดับของฉากสวมบทบาท (L5) มี 4 ขั้น
 
     function isLang(id) { return typeof id === 'string' && Object.prototype.hasOwnProperty.call(LANG_CODE, id); }
-    function bandSpan(lv) {                      // จำนวนอันดับคำของแถบ (ตาม LEVEL_BANDS) — แถบ 6 ไม่มีขอบบน = ไม่ประมาณ
+    // จำนวนคำของแถบ: ชุดรุ่น 3 = จำนวนคำจริงของระดับ (spans) · อื่นๆ ตาม LEVEL_BANDS — แถบ 6 ไม่มีขอบบน = ไม่ประมาณ
+    function bandSpan(lv, spans) {
+      if (spans) return spans[lv] || 0;
       var i = lv - 1;
       if (i < 0 || i >= LEVEL_BANDS.length) return 0;
       return LEVEL_BANDS[i][0] - (i ? LEVEL_BANDS[i - 1][0] : 0);
@@ -1129,7 +1177,7 @@
     }
 
     // answers [{lv, know}] · checks [{ok}] → {lv, name, words, ratios, capped, reliable} หรือ null (ไม่มีคำตอบที่ใช้ได้)
-    function estimate(answers, checks) {
+    function estimate(answers, checks, spans) {
       var tot = {}, yes = {}, any = false;
       (Array.isArray(answers) ? answers : []).forEach(function (a) {
         if (!a || typeof a.know !== 'boolean' || !(a.lv >= 1 && a.lv <= 6) || Math.floor(a.lv) !== a.lv) return;
@@ -1140,7 +1188,7 @@
       for (lvl = 1; lvl <= 6; lvl++) {
         if (!tot[lvl]) continue;
         ratios[lvl] = yes[lvl] / tot[lvl]; top = lvl;
-        words += ratios[lvl] * bandSpan(lvl);
+        words += ratios[lvl] * bandSpan(lvl, spans);
         if (!lv && ratios[lvl] < KNOW_AT) lv = lvl;
       }
       var capped = !lv;
@@ -1667,7 +1715,7 @@
   return {
     cueCard: cueCard, pics: pics, rail: rail, resume: resume,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
-    levelOf: levelOf, tokenize: tokenize, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
+    levelOf: levelOf, tokenize: tokenize, contractionBase: contractionBase, lemmaOf: lemmaOf, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
     thaiOf: thaiOf, ipaText: ipaText, face: face, missingThai: missingThai, thMessages: thMessages, parseTh: parseTh, mergeTh: mergeTh, chunk: chunk,
     subs: subs, spell: spell, reader: reader,
