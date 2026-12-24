@@ -121,3 +121,24 @@ for (const w of [390, 768, 1100]) for (const theme of ['light', 'dark']) test(`�
   await expect(k(page, 'railRate4')).toBeInViewport({ ratio: 1 });
   expect(await fits()).toEqual([true, true, 0]);
 });
+
+test('หน้าเรียน: เต็มจอไม่มีแถบเว็บ เมนูโหมดเปิด-เลือก-ปิดเอง ปิดกลับหน้าเส้นทาง', async ({ page }) => {
+  await page.goto('/languages.html#lang-en');
+  await page.locator('[data-k="answer"]').waitFor();
+  await expect(page.locator('.ome-nav')).toBeHidden();
+  const menu = page.locator('[data-k="modeMenu"]');
+  await menu.locator('summary').click();
+  await page.locator('[data-k="mode-flashcard"]').click();
+  await expect(page.locator('[data-k="flashcard"]')).toBeVisible();
+  await expect(menu).not.toHaveAttribute('open');
+  await menu.locator('summary').click();
+  await page.keyboard.press('Escape');
+  await expect(menu).not.toHaveAttribute('open');
+  await menu.locator('summary').click();
+  await page.locator('[data-k="modeMenu"] [data-k="tab-listen"]').click();
+  await menu.locator('summary').click();
+  await expect(page.locator('#lpModes [data-k="lsub-listening"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-k="tab-stream"]').click();
+  await expect(page.locator('.ome-nav')).toBeVisible();
+  await expect(page.locator('[data-k="tab-writing"]')).toBeVisible();
+});

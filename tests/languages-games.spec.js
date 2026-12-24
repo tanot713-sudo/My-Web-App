@@ -150,7 +150,7 @@ async function openGames(page, mode) {
   await page.goto('/languages.html#lang-en');
   await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
-  await page.click('[data-k="pmode-' + mode + '"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-' + mode + '"]');
   await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
   return hits;
 }
@@ -278,7 +278,7 @@ test('หน้า: มือถือ 390px — ปุ่มเกมแตะ 
   await page.goto('/languages.html#lang-en');
   await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   for (const mode of ['cloze', 'scramble', 'pairs']) {
-    await page.click('[data-k="pmode-' + mode + '"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-' + mode + '"]');
     await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
     const small = await page.locator('[data-k="gameCard"] button:visible').evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height < 39.5).map((e) => e.textContent));
     expect(small, mode).toEqual([]);
@@ -297,7 +297,7 @@ test('หน้า: ภาษาอังกฤษไม่มีไทยหล
     .map((e) => (e.getAttribute('aria-label') || '') + ' ' + Array.from(e.childNodes).filter((n) => n.nodeType === 3).map((n) => n.textContent).join('')).filter((t) => /[฀-๿]/.test(t)), sel);
   await page.locator('[data-k="clozeOpt"]').first().click();
   for (const mode of ['cloze', 'scramble', 'pairs']) {
-    await page.click('[data-k="pmode-' + mode + '"]');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-' + mode + '"]');
     await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
     expect(await thai('[data-k="gameCard"], [data-k="gameCard"] *'), mode).toEqual([]);
   }

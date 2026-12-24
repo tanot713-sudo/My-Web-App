@@ -171,7 +171,7 @@ async function open(page, o = {}) {
     if (sync) window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 };
   }, { seed: o.seed, lang: o.lang, sync: o.sync });
   await page.goto('/languages.html#lang-en');
-  await page.waitForSelector('nav.ome-nav');
+  await page.waitForSelector('nav.ome-nav', { state: 'attached' });
   await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="planCard"]')).toBeVisible();
   return { errors, hits };
@@ -268,8 +268,8 @@ test('หน้า: ระดับที่วัดไว้เป็นค่
   await page.evaluate(() => window.TanotData.update('lang-practice:level', (m) => ({ ...(m || {}), 'lang-en': { lv: 4, words: 2500, at: 1790000001000 } })));
   await page.waitForTimeout(200);
   await expect(page.locator('[data-k="packLevel"]')).toHaveValue('1');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-roleplay"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]');
   await expect(page.locator('[data-k="rp-level-B2"]')).toHaveAttribute('aria-pressed', 'true');
   await page.click('[data-k="rp-level-A2"]');
   await expect(page.locator('[data-k="rp-level-A2"]')).toHaveAttribute('aria-pressed', 'true');

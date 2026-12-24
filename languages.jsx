@@ -221,8 +221,8 @@
             "กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...": "Transcribing (the first time may be slow while the model loads)...",
             "กำลังโหลดโมเดล (ครั้งแรกเท่านั้น) {f} {p}": "Loading the model (first time only) {f} {p}",
             "กำลังอ่านลายมือ...": "Reading the handwriting...",
-            "⏹ หยุดอัด": "⏹ Stop recording",
-            "▶ ดู": "▶ Watch",
+            "หยุดอัด": "Stop recording",
+            "ดู": "Watch",
             "อ่านลายมือไม่ออก ลองเขียนให้ชัดขึ้นแล้วลองใหม่": "Could not read the handwriting — write more clearly and try again",
             "ใกล้เคียงต้นฉบับมาก": "Very close to the original",
             "ตรงตัวอย่างอ้างอิง (+10 XP)": "Matches the reference (+10 XP)",
@@ -233,7 +233,7 @@
             "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจ": "Converted to text — check it before pressing Check",
             "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนกดตรวจคำตอบ": "Converted to text — check it before pressing Check answer",
             "แปลงเป็นข้อความแล้ว — ตรวจทานความถูกต้องก่อนส่งตรวจ": "Converted to text — check it before submitting",
-            "✏️ ลองเขียน": "✏️ Try writing",
+            "ลองเขียน": "Try writing",
             "แปลงเป็นข้อความ": "Convert to text",
             "แปลงเป็นข้อความ เพิ่มต่อท้ายโน้ต": "Convert to text and append to the note",
             "ที่ถูกคือ {a}": "The correct one is {a}",
@@ -251,11 +251,11 @@
             "บทสนทนา (สลับผู้พูด 2 คน)": "Conversation (two speakers)",
             "ฟังคำถามแล้วเลือกคำตอบที่เหมาะสม": "Listen to the question, then choose the best answer",
             "ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด": "Listen to the sentence, then choose the most suitable reply",
-            "📐 กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)": "📐 Placement rules for the 6 tones (thanh điệu)",
+            "กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)": "Placement rules for the 6 tones (thanh điệu)",
             "🔥 วันนี้ยังไม่ได้ฝึกเลย ฝึกอีกนิดเพื่อรักษาสถิติไว้!": "🔥 You haven't practised today — a little more keeps your streak going!",
-            "🟡 เกือบถูก": "🟡 Almost",
-            "🟡 ใกล้เคียง": "🟡 Close",
-            "🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด": "🟡 Close, but not an exact match",
+            "เกือบถูก": "Almost",
+            "ใกล้เคียง": "Close",
+            "ใกล้เคียง แต่ยังไม่ตรงทั้งหมด": "Close, but not an exact match",
             "กดฟังเสียง (ฟังซ้ำได้)": "Play the audio (replay any time)",
             "กลับหน้าเริ่มต้น": "Back to start",
             "กลับหน้าเลือกสอบ": "Back to exam selection",
@@ -776,6 +776,8 @@
             'วลีในหมวดนี้': 'Phrases in this category',
             'โน้ตของฉัน': 'My notes',
             'แผนและระดับ': 'Plan and level',
+            'พิมพ์คำอ่าน': 'Type the reading',
+            'เปลี่ยนโหมด': 'Change mode',
             'ฝึกภาษา': 'Language practice',
             'ปิด': 'Close',
             'ดูคำแปล': 'Show meaning',
@@ -1125,12 +1127,25 @@
             listen: { listening: 'ฟังเรื่องสั้น', shadowing: 'พูดตาม', subs: 'ซับไตเติล', roleplay: 'สนทนาสวมบทบาท', reader: 'อ่านจากข้อความ', daily: 'สรุปงานวันนี้', reading: 'อ่านเรื่องยาว', numbers: 'ตัวเลข-วันที่' },
         };
         // หน้าลูกแจ้งโหมดย่อยให้ App จดจุดล่าสุด (picked = ผู้ใช้เปลี่ยนโหมด ไม่ใช่ค่าตอนเปิดหน้า)
+        // แถบบนของหน้าเรียน (ปิด · ความคืบหน้า · โหมด) อยู่ใน App — แต่ละมุมมองส่งโหมดกับข้อที่เท่าไรขึ้นไปผ่าน portal
+        function useSlot(id) {
+            const [el, setEl] = useState(null);
+            React.useLayoutEffect(() => { setEl(document.getElementById(id)); }, [id]);
+            return el;
+        }
+        function HeadModes({ children }) { const el = useSlot('lpModes'); return el ? ReactDOM.createPortal(children, el) : null; }
+        function HeadProgress({ i, n }) {
+            const el = useSlot('lpProgress');
+            return el && n > 0 ? ReactDOM.createPortal(
+                <>
+                    <div className="lp-track" role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={i} aria-label={tx('ข้อ {i} จาก {n}', { i, n })}><i style={{ width: `${Math.min(100, i / n * 100)}%` }}></i></div>
+                    <span className="lp-count">{i}/{n}</span>
+                </>, el) : null;
+        }
         function useSubReport(onSub, sub) {
             const mounted = useRef(false);
             useEffect(() => {
                 onSub(sub, mounted.current); mounted.current = true;
-                const on = document.querySelector('.lp-app .segmented > [aria-pressed="true"]'); // แถวโหมดเลื่อนข้างบนจอแคบ
-                if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
             }, [sub]);
         }
         const resumeSub = (view, sub) => (RESUME_SUBS[view] && Object.prototype.hasOwnProperty.call(RESUME_SUBS[view], sub) ? sub : null);
@@ -2854,9 +2869,9 @@
                     <div ref={containerRef} data-k="hanzi-pad" className="mx-auto rounded-xl border-2 border-gray-100 bg-white" style={{ width: dim, height: dim, ...(quizOn ? PEN_BOX : {}) }}></div>
                     <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
                         <button type="button" onClick={playAnimation}
-                            className="chip" aria-pressed={mode === 'view'}>{tx('▶ ดู')}</button>
+                            className="chip" aria-pressed={mode === 'view'}>{tx('ดู')}</button>
                         <button type="button" onClick={startQuiz}
-                            className="chip" aria-pressed={mode === 'quiz'}>{tx('✏️ ลองเขียน')}</button>
+                            className="chip" aria-pressed={mode === 'quiz'}>{tx('ลองเขียน')}</button>
                     </div>
                     {quizMsg && <p className="text-xs max-sm:text-sm text-center text-gray-500 mt-1 max-w-[140px]">{txs(quizMsg)}</p>}
                 </div>
@@ -2932,26 +2947,26 @@
 
             return (
                 <div>
-                    <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
-                    <div className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3">
-                        <span data-i18n-skip>{c.set}</span> · {poolMode === 'script' ? tx('ทั้งหมด') : tx('ค้างทวน')} {tx('{n} ตัว', { n: queue.length })}
-                    </div>
-                    <div className="text-center py-6">
-                        <div className="text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]">{c.char}</div>
+                    <HeadProgress i={qIdx % queue.length + 1} n={queue.length} />
+                    <div className="lp-stage">
                         {!revealed ? (
+                            <>
+                            <div className="lp-mid"><p className={`lp-word${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p></div>
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
-                                className="btn">
+                                className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูคำอ่าน/ความหมาย')}
                             </button>
+                            </>
                         ) : (
-                            <div className="space-y-1">
-                                <p className="text-xl font-bold text-gray-800" data-i18n-skip>{reading}</p>
-                                {c.meaningTh && <p className="text-gray-500">{c.meaningTh}</p>}
+                            <div>
+                                <div className="lp-top">
+                                    <p className="lp-word small">{c.char}</p>
+                                    <p className="lp-read" data-i18n-skip>{reading}</p>
+                                    <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>
+                                </div>
+                                {c.meaningTh && <p data-i18n-skip className="text-gray-500">{c.meaningTh}</p>}
                                 {c.radical && <p className="text-sm text-gray-400 mt-2"><span data-i18n-skip>{tx('ราก: {r} ({m}) · {n} ขีด', { r: c.radical, m: c.radicalMeaningTh, n: c.strokeCount })}</span></p>}
                                 {!c.radical && c.strokeCount && <p className="text-sm text-gray-400 mt-2">{tx('{n} ขีด', { n: c.strokeCount })}</p>}
-                                <button onClick={() => speak(c.char, langCode)} className="btn ghost sm mt-2">
-                                    <Volume2 /> {tx('ฟังอีกครั้ง')}
-                                </button>
                                 <StrokeOrderDiagram char={c.char} langId={langId} />
                             </div>
                         )}
@@ -2959,7 +2974,15 @@
 
                     {revealed && (
                         <>
-                            <div className="border-t border-gray-100 pt-4 mt-2">
+                            <div className="lp-foot lp-rate" role="group" aria-label={tx('จำตัวนี้ได้แค่ไหน?')}>
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" data-k={'rate' + (n + 1)} onClick={() => rate(n + 1)} className="btn lp-grade">
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now())))}</small>
+                                    </button>
+                                ))}
+                            </div>
+                            <details className="lp-fold" data-k="readFold"><summary><span>{tx('พิมพ์คำอ่าน')}</span></summary>
+                            <div>
                                 <p className="text-sm font-semibold text-gray-700 mb-2">{tx('พิมพ์คำอ่าน ({label}) ของตัวนี้:', { label: readingLabel })}</p>
                                 <div className="flex gap-2">
                                     <input data-k="reading" aria-label={tx('พิมพ์คำอ่านของตัวนี้:')} value={readingTyped} onChange={e => setReadingTyped(e.target.value)}
@@ -2973,22 +2996,18 @@
                                 </div>
                                 {readingResult && (
                                     <p className={`text-sm mt-2 font-semibold ${readingResult === 'correct' ? 'text-ok-ink' : readingResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                                        {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('🟡 เกือบถูก') : tx('ที่ถูกคือ {a}', { a: reading })}
+                                        {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('เกือบถูก') : tx('ที่ถูกคือ {a}', { a: reading })}
                                     </p>
                                 )}
                             </div>
+                            </details>
 
-                            <div className="mt-6">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-2">{tx('จำตัวนี้ได้แค่ไหน?')}</p>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button data-k="rate1" onClick={() => rate(1)} className="btn danger w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ลืมแล้ว')}</button>
-                                    <button data-k="rate2" onClick={() => rate(2)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ยาก')}</button>
-                                    <button data-k="rate3" onClick={() => rate(3)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('จำได้ (+10)')}</button>
-                                    <button data-k="rate4" onClick={() => rate(4)} className="btn primary w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ง่ายมาก (+10)')}</button>
-                                </div>
-                            </div>
                         </>
                     )}
+                    <div className="lp-end">
+                        <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
+                        <small data-i18n-skip>{c.set}</small>
+                    </div>
                 </div>
             );
         }
@@ -3015,7 +3034,7 @@
                 <div className="mb-4 rounded-xl border border-gray-200 overflow-hidden">
                     <button type="button" onClick={() => setOpen(o => !o)}
                         className="btn ghost w-full justify-between">
-                        <span className="text-sm font-bold text-gray-700">{tx('📐 กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)')}</span>
+                        <span className="text-sm font-bold text-gray-700">{tx('กฎการวางวรรณยุกต์ 6 เสียง (thanh điệu)')}</span>
                         <span className="text-gray-500 text-xs max-sm:text-sm">{open ? tx('ซ่อน ▲') : tx('ดู ▼')}</span>
                     </button>
                     {open && (
@@ -3100,28 +3119,27 @@
             const isScriptItem = item.key.includes('::script::');
             return (
                 <div>
-                    <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
-                    {langId === 'lang-vn' && <VnToneGuide />}
-                    <div className="text-xs max-sm:text-sm font-bold text-gray-400 uppercase mb-3">
-                        <span data-i18n-skip>{c.set}</span> · {poolMode === 'script' ? tx('ทั้งหมด') : tx('ค้างทวน')} {tx('{n} ตัว', { n: queue.length })}
-                    </div>
-                    <div className="text-center py-6">
-                        <div className="text-7xl font-bold text-gray-900 mb-4 pt-3 leading-[1.3]">{c.char}</div>
+                    <HeadProgress i={qIdx % queue.length + 1} n={queue.length} />
+                    <div className="lp-stage">
                         {!revealed ? (
+                            <>
+                            <div className="lp-mid"><p className={`lp-word${c.char.length > 14 ? ' long' : ''}`}>{c.char}</p></div>
                             <button data-k="reveal" onClick={() => { setRevealed(true); speak(c.char, langCode); }}
-                                className="btn">
+                                className="btn primary lg w-full">
                                 {tx('แตะเพื่อดูชื่อ/คำอ่าน')}
                             </button>
+                            </>
                         ) : (
-                            <div className="space-y-1">
-                                <p className="text-xl font-bold text-gray-800" data-i18n-skip>{c.name}</p>
+                            <div>
+                                <div className="lp-top">
+                                    <p className="lp-word small">{c.char}</p>
+                                    <p className="lp-read" data-i18n-skip>{c.name}</p>
+                                    <button onClick={() => speak(c.char, langCode)} className="btn icon lp-say" aria-label={tx('ฟังอีกครั้ง')}><Volume2 /></button>
+                                </div>
                                 {c.reading && <p className="text-gray-500 text-sm">{tx('เสียง:')} <span data-i18n-skip>{c.reading}</span></p>}
-                                {c.note && <p className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
+                                {c.note && <p data-i18n-skip className="text-xs max-sm:text-sm text-gray-400 mt-1">{c.note}</p>}
                                 {c.formedFrom && <p className="text-sm text-gray-400 mt-2">{tx('ประกอบจาก:')} <span data-i18n-skip>{c.formedFrom}</span></p>}
-                                <button onClick={() => speak(c.char, langCode)} className="btn ghost sm mt-2">
-                                    <Volume2 /> {tx('ฟังอีกครั้ง')}
-                                </button>
-                                <div className="mt-4 max-w-xs mx-auto">
+                                <div className="lp-pad">
                                     {langId === 'lang-kr' && KR_STROKE_PATHS[c.char] ? (
                                         <HangulStrokeQuiz char={c.char} />
                                     ) : isScriptItem && langId === 'lang-ru' && RU_STROKE_PATHS[c.char[0]] ? (
@@ -3140,7 +3158,7 @@
                                             {langId === 'lang-mm' && MM_STROKE_PATHS[c.char] && <MmStrokeDiagram char={c.char} />}
                                             {langId === 'lang-kh' && KH_STROKE_PATHS[c.char] && <KhStrokeDiagram char={c.char} />}
                                             {langId === 'lang-la' && LA_STROKE_PATHS[c.char] && <LaStrokeDiagram char={c.char} />}
-                                            <HandwritingCanvas height={140} />
+                                            <HandwritingCanvas height={280} />
                                         </>
                                     )}
                                 </div>
@@ -3150,8 +3168,16 @@
 
                     {revealed && (
                         <>
+                            <div className="lp-foot lp-rate" role="group" aria-label={tx('จำตัวนี้ได้แค่ไหน?')}>
+                                {['ลืม', 'ยาก', 'จำได้', 'ง่าย'].map((t, n) => (
+                                    <button key={t} type="button" data-k={'rate' + (n + 1)} onClick={() => rate(n + 1)} className="btn lp-grade">
+                                        <span>{tx(t)}</span><small>{tx(...LangCalc.rail.gap(window.TanotFSRS.preview6(srs[item.key] || {}, n + 1, Date.now())))}</small>
+                                    </button>
+                                ))}
+                            </div>
                             {c.reading && (
-                                <div className="border-t border-gray-100 pt-4 mt-2">
+                                <details className="lp-fold" data-k="readFold"><summary><span>{tx('พิมพ์คำอ่าน')}</span></summary>
+                                <div>
                                     <p className="text-sm font-semibold text-gray-700 mb-2">{tx('พิมพ์คำอ่านของตัวนี้:')}{readingLabelSuffix}</p>
                                     <div className="flex gap-2">
                                         <input data-k="reading" aria-label={tx('พิมพ์คำอ่านของตัวนี้:')} value={readingTyped} onChange={e => setReadingTyped(e.target.value)}
@@ -3165,23 +3191,20 @@
                                     </div>
                                     {readingResult && (
                                         <p className={`text-sm mt-2 font-semibold ${readingResult === 'correct' ? 'text-ok-ink' : readingResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                                            {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('🟡 เกือบถูก') : tx('ที่ถูกคือ {a}', { a: c.reading })}
+                                            {readingResult === 'correct' ? tx('ถูกต้อง') : readingResult === 'almost' ? tx('เกือบถูก') : tx('ที่ถูกคือ {a}', { a: c.reading })}
                                         </p>
                                     )}
                                 </div>
+                                </details>
                             )}
 
-                            <div className="mt-6">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-2">{tx('จำตัวนี้ได้แค่ไหน?')}</p>
-                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                    <button data-k="rate1" onClick={() => rate(1)} className="btn danger w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ลืมแล้ว')}</button>
-                                    <button data-k="rate2" onClick={() => rate(2)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ยาก')}</button>
-                                    <button data-k="rate3" onClick={() => rate(3)} className="btn w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('จำได้ (+10)')}</button>
-                                    <button data-k="rate4" onClick={() => rate(4)} className="btn primary w-full h-auto min-h-[40px] whitespace-normal py-2">{tx('ง่ายมาก (+10)')}</button>
-                                </div>
-                            </div>
                         </>
                     )}
+                    <div className="lp-end">
+                        <PoolModeToggle mode={poolMode} setMode={setPoolMode} />
+                        <small data-i18n-skip>{c.set}</small>
+                    </div>
+                    {langId === 'lang-vn' && <VnToneGuide />}
                 </div>
             );
         }
@@ -3251,9 +3274,10 @@
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-1">{tx('แต่งประโยคภาษา{l}อะไรก็ได้ แล้วให้ AI ช่วยตรวจ', { l: langTitle(langId) })}</h3>
-
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-ask sm">{tx('แต่งประโยคภาษา{l}อะไรก็ได้ แล้วให้ AI ช่วยตรวจ', { l: langTitle(langId) })}</h3>
+                    </div>
                     <div className="segmented mb-2">
                         <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
                             aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
@@ -3363,9 +3387,10 @@
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-1">{tx('แต่งประโยคภาษา{l} โดยใช้คำเหล่านี้ให้ได้มากที่สุด', { l: langTitle(langId) })}</h3>
-                    <div className="flex flex-wrap gap-2 my-3">
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-ask sm">{tx('แต่งประโยคภาษา{l} โดยใช้คำเหล่านี้ให้ได้มากที่สุด', { l: langTitle(langId) })}</h3>
+                    <div className="flex flex-wrap justify-center gap-2">
                         {words.map(w => {
                             const used = checked && checked.find(c => c.key === w.key);
                             return (
@@ -3374,6 +3399,7 @@
                                 </span>
                             );
                         })}
+                    </div>
                     </div>
                     <div className="segmented mb-2">
                         <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
@@ -3458,15 +3484,11 @@
             const next = () => { setQIdx(i => i + 1); setTyped(''); setResult(null); setInputMode('type'); setOcrStatus(''); };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
-                    <div className="mb-4">
-                        <button onClick={() => speak(item.word, lang.code)}
-                            className="btn">
-                            <Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}
-                        </button>
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
+                    <button onClick={() => speak(item.word, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                     </div>
-
                     <div className="segmented mb-2">
                         <button type="button" onClick={() => setInputMode('type')} disabled={!!result} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
                             aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
@@ -3588,10 +3610,11 @@
             };
 
             return (
-                <div>
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
-                    <p className="text-xl font-bold text-gray-900 mb-4" data-i18n-skip>{item.thai}</p>
-
+                <div className="lp-stage">
+                    <div className="lp-mid">
+                    <h3 className="lp-read">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
+                    <p className="lp-ask" data-i18n-skip>{item.thai}</p>
+                    </div>
                     <div className="segmented mb-2">
                         <button type="button" onClick={() => setInputMode('type')} title={tx('พิมพ์')} aria-label={tx('พิมพ์')}
                             aria-pressed={inputMode === 'type'}><KeyboardIcon /></button>
@@ -3624,7 +3647,7 @@
                     </div>
                     {heuristicResult && (
                         <p className={`text-sm mt-3 font-semibold ${heuristicResult === 'correct' ? 'text-ok-ink' : heuristicResult === 'almost' ? 'text-warn-ink' : 'text-err-ink'}`}>
-                            {heuristicResult === 'correct' ? tx('ตรงตัวอย่างอ้างอิง (+10 XP)') : heuristicResult === 'almost' ? tx('🟡 ใกล้เคียง') : tx('ไม่ตรงตัวอย่างอ้างอิง')}
+                            {heuristicResult === 'correct' ? tx('ตรงตัวอย่างอ้างอิง (+10 XP)') : heuristicResult === 'almost' ? tx('ใกล้เคียง') : tx('ไม่ตรงตัวอย่างอ้างอิง')}
                             <span className="block text-gray-500 font-normal mt-1">
                                 {tx('ตัวอย่างคำแปล:')} <span data-i18n-skip>{item.target}</span>
                             </span>
@@ -3782,14 +3805,14 @@
                             </div>
                         )}
 
-                        <div className="segmented flex-wrap">
+                        <HeadModes>
                             {SUB_MODES.map(m => (
                                 <button key={m.key} data-k={'sub-' + m.key} onClick={() => setSubMode(m.key)}
                                     aria-pressed={subMode === m.key}>
-                                    <m.Icon /> {tx(m.label)}
+                                    {tx(m.label)}
                                 </button>
                             ))}
-                        </div>
+                        </HeadModes>
 
                         <div className="card p-5 sm:p-6">
                             {subMode === 'script' && hasScript && (
@@ -4115,7 +4138,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{examLabel} · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -4218,8 +4241,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{examLabel} · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -4227,10 +4251,7 @@
                         {/* ── listen-tf / listen-mc: มีปุ่มฟังเสียงแทนการโชว์ตัวอักษรจีนตรงๆ (จำลองส่วนฟัง) ── */}
                         {(q.type === 'listen-tf' || q.type === 'listen-mc') && (
                             <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('กดฟังแล้วตอบ')}</p>
-                                <button onClick={() => speak(q.word, 'zh')} className="btn">
-                                    <Volume2 /> {tx('ฟังเสียง (ฟังซ้ำได้)')}
-                                </button>
+                                <button onClick={() => speak(q.word, 'zh')} className="btn icon lp-hear" aria-label={tx('ฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                             </div>
                         )}
 
@@ -4981,7 +5002,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{examLabel} · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -5074,18 +5095,16 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{examLabel} · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
 
                         {(q.type === 'listen-tf' || q.type === 'listen-mc') && (
                             <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                                <p className="text-xs max-sm:text-sm text-gray-400 mb-3">{tx('กดฟังแล้วตอบ')}</p>
-                                <button onClick={() => speak(q.word, 'en')} className="btn">
-                                    <Volume2 /> {tx('ฟังเสียง (ฟังซ้ำได้)')}
-                                </button>
+                                <button onClick={() => speak(q.word, 'en')} className="btn icon lp-hear" aria-label={tx('ฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
                             </div>
                         )}
 
@@ -5276,7 +5295,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -5614,7 +5633,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">JLPT N5 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -5661,8 +5680,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">JLPT N5 · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -6069,7 +6089,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">TOPIK I · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -6115,8 +6135,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">TOPIK I · {progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -6522,7 +6543,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">Goethe A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -6600,8 +6621,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">Goethe A1 · {progressLabel}</span>
                             {(section.key === 'hoeren' || section.key === 'lesen') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -6730,7 +6752,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -7072,7 +7094,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">DELF A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -7150,8 +7172,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">DELF A1 · {progressLabel}</span>
                             {(section.key === 'oral-comp' || section.key === 'ecrite-comp') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -7280,7 +7303,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -7615,7 +7638,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">PLIDA A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -7693,8 +7716,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">PLIDA A1 · {progressLabel}</span>
                             {(section.key === 'ascolto' || section.key === 'lettura') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -7823,7 +7847,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -8165,7 +8189,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">DELE A1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -8243,8 +8267,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">DELE A1 · {progressLabel}</span>
                             {(section.key === 'auditiva' || section.key === 'lectura') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -8373,7 +8398,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -8718,7 +8743,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">CELPE-Bras · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -8796,8 +8821,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">CELPE-Bras · {progressLabel}</span>
                             {section.key === 'compreensao' && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -8926,7 +8952,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -9286,7 +9312,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">ТРКИ-1 · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -9364,8 +9390,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">ТРКИ-1 · {progressLabel}</span>
                             {(section.key === 'leksika-grammatika' || section.key === 'chtenie' || section.key === 'audirovanie') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -9494,7 +9521,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -9845,7 +9872,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">ALPT · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -9923,8 +9950,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">ALPT · {progressLabel}</span>
                             {(section.key === 'structure' || section.key === 'reading' || section.key === 'listening') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -10053,7 +10081,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -10401,7 +10429,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">VLPT · {tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -10479,8 +10507,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">VLPT · {progressLabel}</span>
                             {(section.key === 'nghe' || section.key === 'doc') && (
                                 <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
@@ -10609,7 +10638,7 @@
                                         </button>
                                     ) : (
                                         <button onClick={spStopRecording} className="btn primary lg">
-                                            {tx('⏹ หยุดอัด')}
+                                            {tx('หยุดอัด')}
                                         </button>
                                     )}
                                 </div>
@@ -10874,7 +10903,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -10920,8 +10949,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11218,7 +11248,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -11264,8 +11294,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11560,7 +11591,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -11606,8 +11637,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -11901,7 +11933,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -11947,8 +11979,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -12243,7 +12276,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -12289,8 +12322,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -12597,7 +12631,7 @@
             if (showIntro) {
                 return (
                     <div className="flex-1 overflow-y-auto bg-gray-50">
-                        <div className="max-w-xl mx-auto p-4 sm:p-6 text-center">
+                        <div className="max-w-xl mx-auto lp-intro">
                             <p className="text-sm font-bold text-gray-500 uppercase mb-2">{tx('ส่วนที่ {i}/{n}', { i: sectionIdx + 1, n: exam.sections.length })}</p>
                             <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">{secTitle(section.title)}</h2>
                             <p className="text-gray-500 mb-6">{tx('{n} ข้อ', { n: section.questions.length })}</p>
@@ -12643,8 +12677,9 @@
 
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
-                    <div className="max-w-xl mx-auto p-4 sm:p-6">
-                        <div className="flex items-center justify-between mb-4">
+                    <div className="max-w-xl mx-auto lp-exam">
+                        <HeadProgress i={qIdx + 1} n={section.questions.length} />
+                        <div className="sr-only">
                             <span className="text-sm font-bold text-gray-500 uppercase">{progressLabel}</span>
                             <span className="text-sm font-bold text-brandStrong">{tx('ถูก {n} ข้อ', { n: correctInSection })}</span>
                         </div>
@@ -13367,8 +13402,8 @@
             };
 
             return (
-                <div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div className="lp-stage">
+                    <div>
                         <h3 className="sr-only">{tx('พูดตาม (Shadowing)')}</h3>
                         <select data-k="shCat" value={cat} onChange={e => { setCat(e.target.value); setIdx(0); reset(); }} aria-label={tx('หมวด')} className="select w-auto max-w-full">
                             <option value="">{tx('ทุกหมวด')}</option>
@@ -13376,20 +13411,20 @@
                         </select>
                     </div>
 
-                    <div className="bg-white rounded-xl border border-gray-200 p-6 text-center mb-4">
-                        <div className="text-2xl font-bold text-gray-900 mb-1" data-i18n-skip>{current.target}</div>
-                        <div className="text-sm text-gray-400 mb-3" data-i18n-skip>{current.thai}</div>
-                        <button onClick={() => speak(current.target, langCode)} className="btn ghost sm"><Volume2 /> {tx('ฟังต้นฉบับ')}</button>
+                    <div className="lp-mid">
+                        <div className="lp-ask" data-i18n-skip>{current.target}</div>
+                        <div className="lp-read" data-i18n-skip>{current.thai}</div>
+                        <button onClick={() => speak(current.target, langCode)} className="btn icon lp-say" aria-label={tx('ฟังต้นฉบับ')}><Volume2 /></button>
                     </div>
 
                     <div className="flex flex-col items-center gap-3 mb-4">
                         {!isRecording ? (
-                            <button onClick={startRecording} className="btn danger lg">
+                            <button onClick={startRecording} className="btn lg w-full">
                                 <MicIcon /> {tx('เริ่มอัดเสียง')}
                             </button>
                         ) : (
                             <button onClick={stopRecording} className="btn primary lg">
-                                {tx('⏹ หยุดอัด')}
+                                {tx('หยุดอัด')}
                             </button>
                         )}
                         {status === 'transcribing' && <p className="text-xs max-sm:text-sm text-gray-400">{tx('กำลังถอดเสียง (ครั้งแรกอาจช้า เพราะกำลังโหลดโมเดล)...')}</p>}
@@ -13406,7 +13441,7 @@
                             <p className="text-xs max-sm:text-sm text-gray-400 mb-1">{tx('ระบบได้ยินว่า:')}</p>
                             <p className="font-semibold text-gray-800 mb-2">{transcript || tx('(ไม่ได้ยินเสียงพูด)')}</p>
                             <p className="text-sm font-semibold">
-                                {grade === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : grade === 'almost' ? tx('🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
+                                {grade === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : grade === 'almost' ? tx('ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
                             </p>
                         </div>
                     )}
@@ -13718,7 +13753,7 @@
                             <div className="flex flex-wrap items-center gap-3">
                                 {rec.status !== 'recording'
                                     ? <button className="btn danger" data-k="subs-rec" disabled={rec.status === 'transcribing'} onClick={startRec}><MicIcon /> {tx('พูดตามประโยคนี้')}</button>
-                                    : <button className="btn primary" data-k="subs-rec-stop" onClick={stopRec}>{tx('⏹ หยุดอัด')}</button>}
+                                    : <button className="btn primary" data-k="subs-rec-stop" onClick={stopRec}>{tx('หยุดอัด')}</button>}
                                 {rec.status === 'transcribing' && <span className="text-sm text-gray-500" role="status">{tx('กำลังถอดเสียง...')}</span>}
                                 {curCard && <button className="btn" data-k="subs-card" aria-pressed={curSaved} disabled={curSaved} onClick={saveCue}>{curSaved ? tx('เก็บแล้ว') : tx('เพิ่มเป็นการ์ด')}</button>}
                             </div>
@@ -13727,7 +13762,7 @@
                                     <p className="text-xs max-sm:text-sm text-gray-400 mb-1">{tx('ระบบได้ยินว่า:')}</p>
                                     <p className="font-semibold text-gray-800 mb-2" data-i18n-skip>{rec.heard || tx('(ไม่ได้ยินเสียงพูด)')}</p>
                                     <p className="text-sm font-semibold" data-k="subs-score">
-                                        {tx('ความใกล้เคียง {n}%', { n: Math.round(rec.score * 100) })} · {b === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : b === 'almost' ? tx('🟡 ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
+                                        {tx('ความใกล้เคียง {n}%', { n: Math.round(rec.score * 100) })} · {b === 'correct' ? tx('ใกล้เคียงต้นฉบับมาก') : b === 'almost' ? tx('ใกล้เคียง แต่ยังไม่ตรงทั้งหมด') : tx('ยังต่างจากต้นฉบับพอสมควร')}
                                     </p>
                                     {rec.heard && <SpellDiff typed={L.normalize(rec.heard)} correct={L.normalize(merged[cur].text)} typedLabel={tx('ที่ได้ยิน:')} />}
                                 </div>
@@ -18394,36 +18429,34 @@
             return (
                 <div className="flex-1 overflow-y-auto bg-gray-50">
                     <div className="max-w-3xl mx-auto p-4 sm:p-6 space-y-5">
-                        <div className="flex items-center gap-3 flex-wrap">
-                            <div className="segmented flex-wrap">
+                        <HeadModes>
                                 <button data-k="lsub-listening" onClick={() => setSubMode('listening')} aria-pressed={subMode === 'listening'}>
-                                    <Volume2 /> {tx('ฟังเรื่องสั้น')}
+                                    {tx('ฟังเรื่องสั้น')}
                                 </button>
                                 <button data-k="lsub-shadowing" onClick={() => setSubMode('shadowing')} aria-pressed={subMode === 'shadowing'}>
-                                    <MicIcon /> {tx('พูดตาม')}
+                                    {tx('พูดตาม')}
                                 </button>
                                 <button data-k="lsub-subs" onClick={() => setSubMode('subs')} aria-pressed={subMode === 'subs'}>
-                                    <CaptionsIcon /> {tx('ซับไตเติล')}
+                                    {tx('ซับไตเติล')}
                                 </button>
                                 <button data-k="lsub-roleplay" onClick={() => setSubMode('roleplay')} aria-pressed={subMode === 'roleplay'}>
-                                    <MessageIcon /> {tx('สนทนาสวมบทบาท')}
+                                    {tx('สนทนาสวมบทบาท')}
                                 </button>
                                 <button data-k="lsub-reader" onClick={() => setSubMode('reader')} aria-pressed={subMode === 'reader'}>
-                                    <FileTextIcon /> {tx('อ่านจากข้อความ')}
+                                    {tx('อ่านจากข้อความ')}
                                 </button>
                                 {dailyMicOk() && (
                                     <button data-k="lsub-daily" onClick={() => setSubMode('daily')} aria-pressed={subMode === 'daily'}>
-                                        <ClipboardIcon /> {tx('สรุปงานวันนี้')}
+                                        {tx('สรุปงานวันนี้')}
                                     </button>
                                 )}
                                 <button data-k="lsub-reading" onClick={() => setSubMode('reading')} aria-pressed={subMode === 'reading'}>
-                                    <BookOpen /> {tx('อ่านเรื่องยาว')}
+                                    {tx('อ่านเรื่องยาว')}
                                 </button>
                                 <button data-k="lsub-numbers" onClick={() => setSubMode('numbers')} aria-pressed={subMode === 'numbers'}>
-                                    <HashIcon /> {tx('ตัวเลข-วันที่')}
+                                    {tx('ตัวเลข-วันที่')}
                                 </button>
-                            </div>
-                        </div>
+                        </HeadModes>
                         <div>
                             {subMode === 'listening' && <ListeningPanel awardXp={awardXp} langId={langId} />}
                             {subMode === 'shadowing' && <ShadowingPanel awardXp={awardXp} langId={langId} />}
@@ -18893,8 +18926,7 @@
 
                         {prep && (
                             <>
-                                <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <div className="segmented flex-wrap" role="group" aria-label={tx('โหมด')}>
+                                <HeadModes>
                                         <button type="button" data-k="pmode-flashcard" onClick={() => setPmode('flashcard')} aria-pressed={pmode === 'flashcard'}>{tx('การ์ดคำ')}</button>
                                         <button type="button" data-k="pmode-translate" onClick={() => setPmode('translate')} aria-pressed={pmode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
                                         <button type="button" data-k="pmode-dictation" onClick={() => setPmode('dictation')} aria-pressed={pmode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
@@ -18903,25 +18935,24 @@
                                         <button type="button" data-k="pmode-pairs" onClick={() => setPmode('pairs')} aria-pressed={pmode === 'pairs'}>{tx('จับคู่')}</button>
                                         {picItems.length > 0 && <button type="button" data-k="pmode-picword" onClick={() => setPmode('picword')} aria-pressed={pmode === 'picword'}>{tx('ภาพ → คำ')}</button>}
                                         {picItems.length > 1 && <button type="button" data-k="pmode-picpairs" onClick={() => setPmode('picpairs')} aria-pressed={pmode === 'picpairs'}>{tx('จับคู่ภาพ')}</button>}
-                                    </div>
-                                </div>
+                                </HeadModes>
 
                                 {isGame ? (
                                     <PackGame game={pmode} prep={prep} srs={srs} setSrs={setSrs} setXp={setXp} level={level} thCache={thCache} langId={langId} lang={lang} pics={pics} />
                                 ) : !item ? (
                                     <div className="card empty" data-k="packDone">{tx('ไม่มีการ์ดใหม่หรือการ์ดที่ถึงกำหนดในระดับนี้')}</div>
                                 ) : (
-                                    <div className="card p-5 sm:p-6 space-y-4" data-k="packCard">
+                                    <div className="lp-stage" data-k="packCard">
                                         {(pmode === 'flashcard' || pmode === 'picword') ? (
                                             <>
                                                 {pmode === 'picword' && picByKey[item.key] && <img data-k="packPic" src={LP_PICS.urlOf(picByKey[item.key])} alt="" width="160" height="160" className="mx-auto h-40 w-40 object-contain rounded-lg" />}
                                                 {(pmode === 'flashcard' || flipped) && (
-                                                    <div className="flex items-start justify-between gap-3">
+                                                    <div className={flipped ? 'lp-top' : 'lp-mid'}>
                                                         <div className="min-w-0">
-                                                            <p className="text-2xl font-bold text-gray-900 break-words" data-k="packWord" data-i18n-skip lang={lang.code}>{item.t}</p>
-                                                            {item.ipa && <p className="text-sm text-gray-500" data-k="packIpa" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                                            <p className={`lp-word${flipped ? ' small' : ''}`} data-k="packWord" data-i18n-skip lang={lang.code}>{item.t}</p>
+                                                            {item.ipa && <p className="lp-read" data-k="packIpa" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
                                                         </div>
-                                                        <button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                        <button type="button" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
                                                     </div>
                                                 )}
                                                 {!flipped && <button type="button" data-k="packFlip" onClick={flip} className="btn primary lg w-full">{tx(pmode === 'picword' ? 'ดูคำ' : 'ดูคำแปล')}</button>}
@@ -18929,9 +18960,9 @@
                                         ) : (
                                             <>
                                                 {pmode === 'translate' ? (
-                                                    <p className="text-2xl font-bold text-gray-900" data-k="packPrompt" data-i18n-skip>{promptOf(item)}</p>
+                                                    <div className="lp-mid"><p className="lp-ask" data-k="packPrompt" data-i18n-skip>{promptOf(item)}</p></div>
                                                 ) : (
-                                                    <button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn"><Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}</button>
+                                                    <div className="lp-mid"><button type="button" data-k="packListen" onClick={() => speak(item.t, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button></div>
                                                 )}
                                                 <input data-k="packAnswer" ref={inputRef} type="text" value={typed} onChange={e => setTyped(e.target.value)}
                                                     onKeyDown={e => e.key === 'Enter' && !result && check()} disabled={result !== null}
@@ -18952,8 +18983,8 @@
                                         )}
 
                                         {(flipped || result) && (
-                                            <div className="space-y-3 border-t border-gray-200 pt-4">
-                                                {pmode !== 'translate' && <p className="text-lg font-semibold text-gray-800" data-k="packThai">
+                                            <div className="space-y-3">
+                                                {pmode !== 'translate' && <p className="lp-ask" data-k="packThai">
                                                     {th.text ? <span data-i18n-skip>{th.text}</span> : <span className="text-gray-500">—</span>}
                                                     {th.src === 'ai' && <span className="badge ml-2" data-k="aiBadge">{tx('แปลโดย AI')}</span>}
                                                 </p>}
@@ -19114,8 +19145,8 @@
                 const { g, item } = q;
                 const answered = picked !== null, ok = answered && picked === g.correct;
                 return (
-                    <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
-                        <p className="text-xl font-semibold text-gray-900 break-words" data-k="clozeSentence" data-i18n-skip lang={lang.code}>
+                    <div className="lp-stage" data-k="gameCard">
+                        <p className="lp-ask" data-k="clozeSentence" data-i18n-skip lang={lang.code}>
                             {g.before}<span data-k="clozeBlank" className={answered ? (ok ? 'text-emerald-600' : 'text-red-600') : 'px-2 border-b-2 border-gray-400'} aria-label={tx('คำที่หายไป')}>{answered ? g.answer : '＿＿＿'}</span>{g.after}
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label={tx('ตัวเลือก')}>
@@ -19151,8 +19182,8 @@
                         className="btn lg !h-auto !min-h-11 whitespace-normal break-words" data-i18n-skip lang={lang.code}>{texts[id]}</button>
                 );
                 return (
-                    <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
-                        {LangCalc.thaiOf(g.sent, thCache).text && <p className="text-lg font-semibold text-gray-800" data-k="scrMeaning" data-i18n-skip>{LangCalc.thaiOf(g.sent, thCache).text}</p>}
+                    <div className="lp-stage" data-k="gameCard">
+                        {LangCalc.thaiOf(g.sent, thCache).text && <p className="lp-ask" data-k="scrMeaning" data-i18n-skip>{LangCalc.thaiOf(g.sent, thCache).text}</p>}
                         <div className="flex flex-wrap gap-2 min-h-12 p-2 rounded-lg border border-dashed border-gray-300" data-k="scrAns" role="group" aria-label={tx('คำตอบของคุณ')}>
                             {ans.map(id => piece(id, 'a'))}
                         </div>
@@ -19180,7 +19211,7 @@
             const { p } = q;
             const all = p.left.every(l => done[l.id]);
             return (
-                <div className="card p-5 sm:p-6 space-y-4" data-k="gameCard">
+                <div className="lp-stage" data-k="gameCard">
                     <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-3" role="group" aria-label={tx('คำ')}>
                             {p.left.map(l => (
@@ -19714,10 +19745,20 @@
                 document.documentElement.setAttribute('data-line', LangCalc.rail.line(langId));
                 barColor();
             }, [langId]);
+            const modeMenu = useRef(null);
+            React.useLayoutEffect(() => { // กำลังเรียน = ซ่อนแถบบน/ล่างของเว็บ (theme.css :root[data-lp])
+                document.documentElement.setAttribute('data-lp', view === 'stream' ? 'home' : 'in');
+                const close = (e) => {
+                    const m = modeMenu.current;
+                    if (m && m.open && (e.type === 'keydown' ? e.key === 'Escape' : !m.contains(e.target) || e.type === 'click' && e.target.closest('button'))) m.open = false;
+                };
+                ['click', 'pointerdown', 'keydown'].forEach(t => document.addEventListener(t, close));
+                return () => ['click', 'pointerdown', 'keydown'].forEach(t => document.removeEventListener(t, close));
+            }, [view]);
             useEffect(() => { if (window.OmeTheme) OmeTheme.onChange(barColor); }, []);
 
             return (
-                <div className="lp-app h-[calc(100vh-48px)] w-full flex font-sans text-gray-800 relative">
+                <div className="lp-app w-full flex relative">
 
                     <TtsFallbackToast />
 
@@ -19725,11 +19766,20 @@
 
                         <h1 className="sr-only">{tx('ฝึกภาษา')}</h1>
                         {view !== 'stream' && (
-                            <header className="lp-head">
-                                <button type="button" data-k="tab-stream" onClick={() => setView('stream')} className="btn ghost icon" aria-label={tx('กลับเส้นทาง')}><Spr i="chevron-left" /></button>
-                                <div role="tablist">
-                                    {MODES.map(m => <button key={m.k} type="button" role="tab" data-k={'tab-' + m.k} onClick={m.go} aria-selected={m.on}>{tx(m.t)}</button>)}
-                                </div>
+                            <header className="lp-head lp-bar">
+                                <button type="button" data-k="tab-stream" onClick={() => setView('stream')} className="btn ghost icon" aria-label={tx('กลับเส้นทาง')}><Spr i="x" /></button>
+                                <div id="lpProgress"></div>
+                                <details ref={modeMenu} className="lp-menu" data-k="modeMenu">
+                                    <summary aria-label={tx('เปลี่ยนโหมด')}><span>{tx(MODES.find(m => m.on).t)}</span><Spr i="chevron-down" /></summary>
+                                    <div>
+                                        {MODES.map(m => (
+                                            <React.Fragment key={m.k}>
+                                                <button type="button" className="lp-view" data-k={'tab-' + m.k} onClick={m.go} aria-current={m.on ? 'true' : undefined}>{tx(m.t)}</button>
+                                                {m.on && <div id="lpModes" role="group" aria-label={tx('โหมด')}></div>}
+                                            </React.Fragment>
+                                        ))}
+                                    </div>
+                                </details>
                             </header>
                         )}
 
@@ -19766,38 +19816,36 @@
                         ) : view === 'practice' ? (
                         <div className="flex-1 overflow-y-auto"><div className="lp-col">
                             <div>
-                                <div>
-                                    <div className="flex items-center justify-between gap-2 flex-wrap mb-6">
-                                        <div className="segmented">
-                                            <button data-k="mode-translate" onClick={() => selectMode('translate')} aria-pressed={mode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
-                                            <button data-k="mode-dictation" onClick={() => selectMode('dictation')} aria-pressed={mode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
-                                            <button data-k="mode-flashcard" onClick={() => selectMode('flashcard')} aria-pressed={mode === 'flashcard'}>{tx('การ์ดคำ')}</button>
-                                        </div>
-                                        <span className="text-sm font-semibold text-gray-500">{tx('ข้อ {i} จาก {n}', { i: index + 1, n: list.length })}</span>
-                                    </div>
+                                <div className="lp-stage">
+                                    <HeadModes>
+                                        <button data-k="mode-translate" onClick={() => selectMode('translate')} aria-pressed={mode === 'translate'}>{tx('พิมพ์คำแปล')}</button>
+                                        <button data-k="mode-dictation" onClick={() => selectMode('dictation')} aria-pressed={mode === 'dictation'}>{tx('ฟังแล้วพิมพ์')}</button>
+                                        <button data-k="mode-flashcard" onClick={() => selectMode('flashcard')} aria-pressed={mode === 'flashcard'}>{tx('การ์ดคำ')}</button>
+                                    </HeadModes>
+                                    <HeadProgress i={index + 1} n={list.length} />
 
                                     {mode === 'flashcard' ? (
                                         <>
                                             <button
                                                 data-k="flashcard"
                                                 onClick={() => { if (!flashFlipped) { setFlashFlipped(true); speak(current.target, lang.code); } }}
-                                                className={`stat-card w-full min-h-[180px] items-center justify-center text-center ${flashFlipped ? 'on' : ''}`}
+                                                className="lp-mid lp-flip"
                                             >
                                                 {!flashFlipped ? (
                                                     <>
-                                                        <p className="text-sm font-bold text-gray-500 uppercase tracking-wide mb-3">{tx('แตะการ์ดเพื่อดูคำตอบ')}</p>
-                                                        <p className="text-2xl font-bold text-gray-900" data-i18n-skip>{current.thai}</p>
+                                                        <span className="lp-ask" data-i18n-skip>{current.thai}</span>
+                                                        <span className="lp-read">{tx('แตะการ์ดเพื่อดูคำตอบ')}</span>
                                                     </>
                                                 ) : (
-                                                    <span data-i18n-skip>
-                                                        <p className="text-2xl font-bold text-gray-900 mb-2" data-i18n-skip>{current.target}</p>
-                                                        <p className="text-sm text-gray-500" data-i18n-skip>{current.thai}</p>
-                                                    </span>
+                                                    <>
+                                                        <span className="lp-ask" data-i18n-skip lang={lang.code}>{current.target}</span>
+                                                        <span className="lp-read" data-i18n-skip>{current.thai}</span>
+                                                    </>
                                                 )}
                                             </button>
                                             {flashFlipped && (
-                                                <div className="flex items-center gap-3 mt-6">
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lg shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
+                                                <div className="flex items-center gap-3">
+                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>
                                                     <button data-k="remembered" onClick={() => markFlashcard(true)} className="btn primary lg flex-1">{tx('จำได้ (+10 XP)')}</button>
                                                     <button data-k="notyet" onClick={() => markFlashcard(false)} className="btn lg flex-1">{tx('ยังไม่ได้')}</button>
                                                 </div>
@@ -19805,23 +19853,19 @@
                                         </>
                                     ) : (
                                         <>
-                                            {mode === 'translate' ? (
-                                                <>
-                                                    <h3 className="text-lg font-semibold text-gray-800 mb-2 leading-snug">
-                                                        {tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}
-                                                    </h3>
-                                                    <p className="text-2xl font-bold text-gray-900 mb-6" data-i18n-skip>{current.thai}</p>
-                                                </>
-                                            ) : (
-                                                <>
-                                                    <h3 className="text-lg font-semibold text-gray-800 mb-2 leading-snug">
-                                                        {tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}
-                                                    </h3>
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn mb-6">
-                                                        <Volume2 /> {tx('กดฟังเสียง (ฟังซ้ำได้)')}
-                                                    </button>
-                                                </>
-                                            )}
+                                            <div className="lp-mid">
+                                                {mode === 'translate' ? (
+                                                    <>
+                                                        <h3 className="lp-read">{tx('แปลประโยคนี้เป็นภาษา{l}:', { l: langTitle(langId) })}</h3>
+                                                        <p className="lp-ask" data-i18n-skip>{current.thai}</p>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <h3 className="sr-only">{tx('ฟังเสียงแล้วพิมพ์เป็นภาษา{l} ตามที่ได้ยิน:', { l: langTitle(langId) })}</h3>
+                                                        <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-hear" aria-label={tx('กดฟังเสียง (ฟังซ้ำได้)')}><Volume2 /></button>
+                                                    </>
+                                                )}
+                                            </div>
 
                                             <div className="flex items-center gap-3 mb-2">
                                                 <input
@@ -19837,7 +19881,7 @@
                                                     className="input flex-1"
                                                 />
                                                 {mode === 'translate' && (
-                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon shrink-0" aria-label={tx('ฟังเสียง')}>
+                                                    <button onClick={() => speak(current.target, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}>
                                                         <Volume2 />
                                                     </button>
                                                 )}
@@ -19858,7 +19902,7 @@
                                             )}
 
                                             {!result ? (
-                                                <button data-k="check" onClick={checkAnswer} disabled={!typed.trim()} className="btn primary lg w-full mt-8">
+                                                <button data-k="check" onClick={checkAnswer} disabled={!typed.trim()} className="btn primary lg w-full">
                                                     {tx('ตรวจคำตอบ')}
                                                 </button>
                                             ) : (

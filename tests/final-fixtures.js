@@ -144,7 +144,7 @@ function languages(h) {
   // ฝึกเขียน
   states.push(['writing-en', async (p) => { await k(p, 'tab-writing'); await settle(p, 400); }]);
   states.push(['writing-en-reveal', async (p) => { await k(p, 'reveal'); }]);
-  states.push(['writing-en-reading', async (p) => { await val(p, '[data-k=reading]', 'ei'); await k(p, 'checkReading'); }]);
+  states.push(['writing-en-reading', async (p) => { await p.locator('[data-k=readFold]').evaluateAll((d) => d.forEach((x) => { x.open = true; })); await val(p, '[data-k=reading]', 'ei'); await k(p, 'checkReading'); }]);
   states.push(['writing-en-rate', async (p) => { await k(p, 'rate3'); }]);
   states.push(['writing-en-pool-word', async (p) => { await k(p, 'pool-word'); await k(p, 'reveal'); await k(p, 'rate1'); }]);
   states.push(['writing-en-compose', async (p) => { await k(p, 'sub-compose'); await val(p, 'textarea', 'I goed to school yesterday.'); }]);
@@ -210,7 +210,13 @@ function languages(h) {
   };
 }
 
-const ALLOW = [];
+// languages = ธีมสายรถไฟที่เจ้าของอนุมัติ (docs/rules/languages.md "เส้นทาง"): ยกเว้นเฉพาะรูปแบบด้านล่าง สี/ขนาดอื่นต้องเป็น 0
+const ALLOW = [
+  { page: /languages/, metric: 'controlBorder', sel: /segmented|lp-langs|lp-more/, why: 'ตัวสลับและแถวเมนูเป็นข้อความล้วน ไม่มีกล่องโดยออกแบบ' },
+  { page: /languages/, metric: 'nonCentral', sel: /lp-(menu|fold|langs|stop|flip|more)/, why: 'สถานีบนเส้น/เมนูโหมด/แถวพับ มีเฉพาะหน้านี้' },
+  { page: /languages/, metric: 'mobileClip', sel: /sr-only/, why: 'ข้อความสำหรับโปรแกรมอ่านจอ' },
+  { page: /languages/, metric: 'mobileFont', sel: /lp-now|lp-thai/, why: 'คำที่เป็นจุดเด่นเดียวของจอ' },
+];
 
 function targets(h) {
   return [sim(h), languages(h)];

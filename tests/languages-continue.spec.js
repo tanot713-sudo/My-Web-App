@@ -79,7 +79,7 @@ test('ไม่เคยเรียน: เลือกได้ครบ 18 �
   expect(await langs(page)).toEqual(['lang-en', 'lang-cn', 'lang-jp']);
   await expect(k(page, 'railMore').locator('option:not([disabled])')).toHaveCount(15);
   await pick(page, 'lang-fr');
-  await k(page, 'tab-practice').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'tab-practice').click();
   await expect(k(page, 'answer')).toBeVisible();
   await k(page, 'tab-stream').click();
   await expect(k(page, 'rail')).toHaveAttribute('data-lang', 'lang-fr');
@@ -121,11 +121,11 @@ test('คำที่เคยตอบผิด: เฉพาะภาษาท
 test('ภาษาเดียว: ตอบ → ข้อต่อไป → เปิดหน้าใหม่ กดเรียนต่อ กลับไปหมวด/ข้อ/โหมดเดิม', async ({ page }) => {
   const errors = await open(page);
   await pick(page, 'lang-en');
-  await k(page, 'tab-practice').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'tab-practice').click();
   await k(page, 'catFold').locator('summary').click();
   await k(page, 'category').filter({ hasText: B }).click();
   await expect(k(page, 'catFold')).not.toHaveAttribute('open'); // เลือกแล้วพับ เห็นโจทย์ทันที
-  await k(page, 'mode-dictation').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'mode-dictation').click();
   await k(page, 'answer').fill((await phrase(page, 'lang-en', B, 0)).target);
   await k(page, 'check').click();
   await k(page, 'next').click();
@@ -135,7 +135,7 @@ test('ภาษาเดียว: ตอบ → ข้อต่อไป → �
   await k(page, 'continue').click();
   await expect(k(page, 'category', '[aria-pressed="true"]')).toContainText(B);
   await expect(k(page, 'mode-dictation')).toHaveAttribute('aria-pressed', 'true');
-  await k(page, 'mode-translate').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'mode-translate').click();
   await k(page, 'answer').fill((await phrase(page, 'lang-en', B, 1)).target);
   await k(page, 'check').click();
   await expect(page.locator('.text-ok-ink').first()).toBeVisible(); // คำตอบของข้อที่ 2 ถูก = อยู่ข้อที่ 2 จริง
@@ -158,7 +158,7 @@ for (const [name, pos, check] of /** @type {any[]} */ ([
   ['ตัวเลข-วันที่', { view: 'listen', sub: 'numbers' }, (p) => expect(k(p, 'lsub-numbers')).toHaveAttribute('aria-pressed', 'true')],
   ['โหมดย่อยที่ไม่รู้จัก', { view: 'listen', sub: 'toString' }, (p) => expect(k(p, 'lsub-listening')).toHaveAttribute('aria-pressed', 'true')],
   ['คำที่ใช้บ่อย', { view: 'pack', sub: 'translate' }, (p) => expect(k(p, 'src-pack')).toHaveAttribute('aria-pressed', 'true')],
-  ['ข้อสอบ', { view: 'exam' }, (p) => expect(k(p, 'tab-exam')).toHaveAttribute('aria-selected', 'true')],
+  ['ข้อสอบ', { view: 'exam' }, (p) => expect(k(p, 'tab-exam')).toHaveAttribute('aria-current', 'true')],
 ])) test('กลับไปโหมดเดิม: ' + name, async ({ page }) => {
   const errors = await open(page, seedLast({ 'lang-de': { ...pos, at: NOW } }));
   await k(page, 'continue').click();
@@ -168,11 +168,11 @@ for (const [name, pos, check] of /** @type {any[]} */ ([
 
 test('ฝึกในโหมดฟัง-พูดแล้วกลับหน้าแรก: จำโหมดย่อยที่เลือก · แค่เปิดแท็บไม่ทับจุดเดิม', async ({ page }) => {
   const errors = await open(page, seedLast({ 'lang-de': { view: 'writing', sub: 'compose', at: NOW - DAY } }));
-  await k(page, 'tab-listen').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'tab-listen').click();
   await k(page, 'tab-stream').click();
   await expect(k(page, 'continueAt')).toHaveText('แต่งประโยคอิสระ');
-  await k(page, 'tab-listen').click();
-  await k(page, 'lsub-reading').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'tab-listen').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'lsub-reading').click();
   await k(page, 'tab-stream').click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:last') || '{}')['lang-de'])).toMatchObject({ view: 'listen', sub: 'reading' });
   await expect(k(page, 'continueAt')).toHaveText('อ่านเรื่องยาว');
@@ -202,14 +202,14 @@ test.describe('จอสัมผัส 390', () => {
 test('ไม่มีแถบภาษาซ้ายและแถบเมนูเดิม · สีทั้งหน้าตามภาษา ทุกโหมด', async ({ page }) => {
   const errors = await open(page);
   await expect(page.locator('aside, [data-k="menu"]')).toHaveCount(0);
-  const bar = () => page.evaluate(() => [getComputedStyle(document.querySelector('.ome-nav')).backgroundColor, getComputedStyle(document.querySelector('.lp-page') || document.querySelector('.lp-head')).backgroundColor]);
+  const bar = () => page.evaluate(() => ['.ome-nav', '.lp-app'].map((q) => getComputedStyle(document.querySelector(q)).backgroundColor));
   const en = await bar();
   expect(en[0]).toBe(en[1]);
   await pick(page, 'lang-jp');
   expect((await bar())[0]).not.toBe(en[0]);
   for (const m of ['practice', 'writing', 'exam', 'listen']) {
-    await k(page, 'tab-' + m).click();
-    await expect(k(page, 'tab-' + m)).toHaveAttribute('aria-selected', 'true');
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await k(page, 'tab-' + m).click();
+    await expect(k(page, 'tab-' + m)).toHaveAttribute('aria-current', 'true');
     const c = await bar();
     expect(c[0]).toBe(c[1]);
   }

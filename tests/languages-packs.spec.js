@@ -223,7 +223,7 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   const errors = await prepare(page);
   await routePacks(page);
   await openPacks(page);
-  await page.click('[data-k="pmode-translate"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-translate"]');
   await expect(page.locator('[data-k="packPrompt"]')).toContainText('คำนำหน้านาม');
   await page.fill('[data-k="packAnswer"]', 'the');
   await page.click('[data-k="packCheck"]');
@@ -234,10 +234,10 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   await page.click('[data-k="packCheck"]');
   await expect(page.locator('[data-k="packResult"]')).toHaveAttribute('data-r', 'wrong');
   await page.click('[data-k="packNext"]'); // ให้คะแนนตอนกด "ข้อต่อไป" (ตอบผิด = Again)
-  await page.click('[data-k="pmode-dictation"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-dictation"]');
   await expect(page.locator('[data-k="packListen"]')).toBeVisible();
   await page.click('[data-k="kind-s"]');
-  await page.click('[data-k="pmode-flashcard"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-flashcard"]');
   await expect(page.locator('[data-k="packWord"]')).toHaveText("Let's go.");
   await page.click('[data-k="packFlip"]');
   await page.click('[data-k="packGood"]');

@@ -37,7 +37,7 @@ async function open(page, lang) {
   const tab = page.locator('[data-k="railLang"]').filter({ hasText: lang });
   await expect(page.locator('[data-k="rail"]')).toBeVisible();
   if (await tab.count()) await tab.click(); else await page.locator('[data-k="railMore"]').selectOption({ label: lang });
-  await page.locator('[data-k="tab-writing"]').click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.locator('[data-k="tab-writing"]').click();
   return errs;
 }
 const line = (type, id, pts, palm) => {
@@ -88,7 +88,7 @@ test('เยอรมัน: จุดของ Ä แตะครั้งเ�
   for (let i = 0; i < 40; i++) {
     await page.locator('[data-k="reveal"]').click();
     if (await page.locator('[data-i18n-skip]', { hasText: /^Ä\s*ä?$/ }).count() || await page.getByText(/^Ä\s*ä?$/).count()) break;
-    await page.getByRole('button', { name: /^ง่ายมาก/ }).first().click();
+    await page.getByRole('button', { name: /^ง่าย/ }).first().click();
   }
   const ss = await strokesOf(page, 'Ä');
   for (let i = 0; i < ss.length; i++) {
@@ -120,13 +120,13 @@ test('จีน: ฝ่ามือยกขึ้นกลางเส้น �
 
 test('โน้ตลายมือ: เขียนแล้วออกทันที ลายมือยังอยู่', async ({ page }) => {
   await open(page, 'อังกฤษ');
-  await page.locator('[data-k="tab-practice"], [data-k="tab-phrases"]').first().click();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.locator('[data-k="tab-practice"], [data-k="tab-phrases"]').first().click();
   await page.locator('[data-k="noteFold"] > summary').click();
   await page.getByRole('button', { name: 'เขียนด้วยมือ' }).click();
   const pad = page.locator('canvas').first();
   await pad.scrollIntoViewIfNeeded();
   await page.evaluate(([s]) => window.playPen('canvas', s), [line('pen', 5, [[0.2, 0.2], [0.8, 0.8]])]);
   const saved = () => page.evaluate(() => Object.keys(localStorage).some((k) => /"drawing":"data:image\/png/.test(localStorage.getItem(k) || '')));
-  await page.locator('[data-k="tab-writing"]').click(); // ก่อนครบเวลาบันทึก
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.locator('[data-k="tab-writing"]').click(); // ก่อนครบเวลาบันทึก
   await expect.poll(saved).toBe(true);
 });

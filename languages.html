@@ -13,6 +13,7 @@
     <link rel="manifest" href="manifest.json" crossorigin="use-credentials">
 
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700&family=Zen+Maru+Gothic:wght@500;700&family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
     <script src="theme-boot.js"></script>
 <script src="data-registry.js"></script>
 <script src="tanot-data.js"></script>
@@ -44,11 +45,18 @@
             .rd-sheet { width: 100%; max-width: 100%; margin: auto 0 0; max-height: 82dvh; border-radius: var(--ome-radius-lg) var(--ome-radius-lg) 0 0; overflow: auto; }
         }
         /* สายรถไฟ + การ์ดคำเต็มจอ (สีจาก [data-line] ใน theme.css) */
-        .lp-page, .lp-study { background: var(--lp-bg); color: var(--lp-ink); }
-        .lp-head { flex: none; display: flex; align-items: center; gap: var(--ome-sp-1); padding: 0 10px; background: var(--ome-bg); }
-        .lp-head > div { display: flex; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-        .lp-head [role="tab"] { flex: none; min-height: 48px; padding: 0 12px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ome-muted); font: inherit; white-space: nowrap; cursor: pointer; }
-        .lp-head [role="tab"][aria-selected="true"] { border-color: var(--ome-accent); color: var(--ome-ink); font-weight: 700; }
+        .lp-page, .lp-study { background: var(--lp-bg); color: var(--lp-ink);}
+        .lp-head { flex: none; box-sizing: border-box; width: 100%; max-width: 680px; margin-inline: auto; }
+        #lpProgress { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--ome-sp-3); }
+        .lp-menu { flex: none; position: relative; }
+        .lp-menu > summary { display: flex; align-items: center; gap: 2px; min-height: 44px; color: var(--lp-ink); font-weight: 700; cursor: pointer; list-style: none; }
+        .lp-menu > summary::-webkit-details-marker { display: none; }
+        .lp-menu > div { position: absolute; z-index: 20; top: 100%; right: 0; box-sizing: border-box; width: min(280px, calc(100vw - 40px)); max-height: calc(100dvh - 90px); overflow: auto; padding: 8px; border-radius: 10px; background: var(--ome-card); box-shadow: var(--ome-shadow-3); }
+        .lp-menu > div button { box-sizing: border-box; display: block; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; color: var(--lp-ink-2); font: inherit; text-align: left; cursor: pointer; }
+        .lp-menu > div button:hover { background: var(--lp-soft); }
+        .lp-menu > div .lp-view { color: var(--lp-ink); font-weight: 700; }
+        #lpModes button { padding-left: 28px; }
+        #lpModes button[aria-pressed="true"] { background: var(--lp-soft); color: var(--lp-ink); font-weight: 700; }
         .lp-more { box-sizing: border-box; max-width: 640px; margin-inline: auto; padding: var(--ome-sp-4) 20px var(--ome-sp-6); }
         .lp-more :is(button, a, summary) { box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--ome-sp-3); width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-top: 1px solid var(--lp-line); background: none; color: var(--lp-ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
         .lp-more span { min-width: 0; overflow-wrap: anywhere; }
@@ -59,7 +67,7 @@
         .lp-rail ol { list-style: none; margin-block: 0; padding: 0 20px; }
         .lp-rail > .lp-all { display: block; color: var(--lp-ink-2); }
         .lp-langs { display: flex; align-items: center; gap: var(--ome-sp-5); padding: var(--ome-sp-2) 20px; }
-        .lp-langs button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--lp-ink-2); font: inherit; white-space: nowrap; cursor: pointer; }
+        .lp-langs button { min-width: 44px; min-height: 44px; padding: 0; text-align: left; border: 0; background: none; color: var(--lp-ink-2); font: inherit; white-space: nowrap; cursor: pointer; }
         .lp-langs button[aria-pressed="true"] { color: var(--lp-ink); font-weight: 700; }
         .lp-langs .select { width: auto; min-width: 0; margin-left: auto; border-color: transparent; background-color: transparent; color: var(--lp-ink-2); }
         .lp-stop { display: grid; grid-template-columns: 24px auto minmax(0, 1fr); gap: var(--ome-sp-3); align-items: center; width: 100%; min-height: 60px; padding: 0; border: 0; color: var(--lp-ink-2); font: inherit; text-align: left; cursor: pointer;
@@ -93,8 +101,8 @@
         .lp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--ome-sp-3); padding: 10px 20px; }
         .lp-say { flex: none; width: 52px; height: 52px; border-color: transparent; border-radius: 50%; background: var(--lp-soft); color: var(--lp-ink); }
         .lp-foot { display: grid; gap: var(--ome-sp-2); padding: 12px 20px 24px; }
-        .lp-main { min-height: 56px; border-color: transparent; background: var(--lp-accent); color: var(--lp-on); font-size: var(--ome-fs-lg); }
-        .lp-main:hover { background: var(--lp-accent); color: var(--lp-on); }
+        .lp-main { min-height: 56px; border-color: transparent; border-radius: 8px; background: var(--lp-btn); color: var(--lp-btn-ink); font-size: var(--ome-fs-lg); }
+        .lp-main:hover { background: var(--lp-btn); color: var(--lp-btn-ink); }
         .lp-rate { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .lp-rate .lp-grade { flex-direction: column; gap: 2px; line-height: 1.4; min-height: 62px; padding: 4px; border-color: var(--lp-ink-2); background: transparent; color: var(--lp-ink); }
         .lp-rate small { color: var(--lp-ink-2); font-size: var(--ome-fs-xs); font-weight: 400; }

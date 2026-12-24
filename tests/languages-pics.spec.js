@@ -414,15 +414,15 @@ test('ข้อมูลซิงก์ที่ผิดรูป (__proto__, i
   const { errors } = await open(page, { map: null });
   await expect(page.locator('[data-k="pmode-picword"]')).toHaveCount(1);
   await expect(page.locator('[data-k="pmode-picpairs"]')).toHaveCount(0);
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   await expect(page.locator('[data-k="packPic"]')).toHaveAttribute('src', '/api/files?id=dog-img-0001&lp=1');
   expect(errors).toEqual([]);
 });
 
 test('การ์ด ภาพ → คำ: เห็นภาพก่อน (ยังไม่เห็นคำ) · ดูคำ → คำ+คำแปล · ให้คะแนนลงการ์ด ::w:: เดิม · เฉพาะภาพที่ผ่านแล้ว (pending/ไม่ใช้ไม่ขึ้น)', async ({ page }) => {
   const { errors, api } = await open(page, { map: OK });
-  await expect(page.locator('[data-k="pmode-picword"]')).toBeVisible();
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await expect(page.locator('[data-k="pmode-picword"]')).toBeVisible();
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   const seen = new Set();
   for (let round = 0; round < 3; round++) {
     await expect(page.locator('[data-k="packPic"]')).toBeVisible();
@@ -451,7 +451,7 @@ test('การ์ด ภาพ → คำ: เห็นภาพก่อน (�
 
 test('จับคู่ภาพ: คำซ้าย ภาพขวา · จับถูกครบ = การ์ด ::w:: + XP 2 ต่อคู่ · จับผิด = คะแนน 1 ไม่ได้ XP', async ({ page }) => {
   const { errors } = await open(page, { map: OK });
-  await page.click('[data-k="pmode-picpairs"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picpairs"]');
   await expect(page.locator('[data-k="gameCard"]')).toBeVisible();
   const left = page.locator('[data-k="pairL"]');
   await expect(left).toHaveCount(3);
@@ -477,7 +477,7 @@ test('จับคู่ภาพ: คำซ้าย ภาพขวา · จ�
 
 test('ภาพหายไประหว่างอยู่โหมดภาพ (เอาออกจากเครื่องอื่น) = กลับโหมดการ์ดคำ ไม่ติดโหมดที่ไม่มีทางออก', async ({ page }) => {
   const { errors } = await open(page, { map: OK });
-  await page.click('[data-k="pmode-picword"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-picword"]');
   await expect(page.locator('[data-k="packPic"]')).toBeVisible();
   await page.evaluate(() => { ['cat', 'dog', 'apple'].forEach((c) => window.TanotLangPics.put(c, { status: 'no' })); });
   await expect(page.locator('[data-k="pmode-picword"]')).toHaveCount(0);
@@ -604,7 +604,7 @@ test.describe('ซิงก์ 2 เครื่อง (พอร์ต 8150)', 
     await B.page.evaluate(() => window.TanotLangPics.put('apple', { id: 'apple-img-01', status: 'ok' }));
     await both();
     for (const d of [A, B]) expect(Object.keys(await read2(d.page)).sort()).toEqual(['apple', 'cat', 'dog']);
-    await expect(B.page.locator('[data-k="pmode-picword"]')).toBeVisible();      // วาดใหม่เอง
+    await B.page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await expect(B.page.locator('[data-k="pmode-picword"]')).toBeVisible();      // วาดใหม่เอง
     await expect(B.page.locator('[data-k="pmode-picpairs"]')).toBeVisible();
     await expect(B.page.locator('.ome-reload-bar, [data-reload-bar]')).toHaveCount(0);
 
@@ -656,7 +656,7 @@ test('L9b คิวสร้าง: concept ใหม่ถูกนับใน
 const scenesMock = async (page) => {
   await page.route('**/api/ai/chat', (r) => r.fulfill({ status: 200, contentType: 'text/event-stream', body: 'data: ' + JSON.stringify({ t: 'Hello.\n{"fix": "", "fixTh": "", "th": "สวัสดี"}' }) + '\n\ndata: {"done":true}\n\n' }));
 };
-const openScenes = async (page) => { await page.click('[data-k="tab-listen"]'); await page.click('[data-k="lsub-roleplay"]'); await expect(page.locator('[data-k="rp-scene-restaurant"]')).toBeVisible(); };
+const openScenes = async (page) => { await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]'); await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]'); await expect(page.locator('[data-k="rp-scene-restaurant"]')).toBeVisible(); };
 const SCENE_MAP = { restaurant: { id: 'rest-img-0001', status: 'ok' }, hospital: { id: 'hosp-img-0001', status: 'ok' }, bank: { id: 'bank-img-0001', status: 'pending' }, shop: { status: 'no' } };
 
 test('ฉากสวมบทบาท: ภาพที่ผ่านแล้วขึ้นที่หัวฉาก (ปุ่มเลือกฉาก + หัวตอนสนทนา) · pending/ไม่ใช้/ไม่มีรายการ/ฉากงาน = ไม่มีภาพ · ไม่เรียก OCR', async ({ page }) => {
@@ -813,7 +813,7 @@ test.describe('เซิร์ฟเวอร์ /api/ai/image — preset scene'
 });
 
 const openToeic = async (page) => {
-  await page.click('[data-k="tab-exam"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-exam"]');
   await page.locator('[data-k="examType"]').nth(1).click();
   await page.click('[data-k="sectionStart"]');
 };

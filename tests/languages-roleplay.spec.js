@@ -87,8 +87,8 @@ async function setup(page, mode) {
 }
 async function openRoleplay(page) {
   await page.goto('/languages.html');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-roleplay"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]');
 }
 
 test('หน้า: เลือกฉาก → AI เปิดฉาก → พิมพ์ตอบ → คำแก้/คำแปล → จบฉาก → เพิ่มเป็นการ์ด', async ({ page }) => {
