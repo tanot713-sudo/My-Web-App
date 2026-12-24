@@ -69,7 +69,7 @@ const VISUAL_PAGES = [
   'soon.html?label=demo',
   'credits.html',
   'notifications.html',
-  'area.html?a=work',
+  'apps.html',
   'area.html?a=edu',
 ];
 

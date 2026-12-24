@@ -1,4 +1,4 @@
-/* หน้า area.html?a=<area> — ไทล์ของแต่ละด้าน อ่านจาก window.OME_MENU (shell.js) ที่เดียว
+/* หน้า area.html?a=<area> — ไทล์ของแต่ละด้าน (หมวดงาน = apps.html, area.html ส่งต่อให้) อ่านจาก window.OME_MENU (shell.js) ที่เดียว
    ป้ายตามภาษา (label/labelEn ผ่าน OME_I18N.label) — สลับภาษาแล้ววาดใหม่ทันที
    โครง (รอบ 3): แถว "ใช้ล่าสุด" 4 ไทล์ (จาก tanot:nav:last ที่ shell.js เขียน กรองเฉพาะหน้าที่อยู่ในหมวดนี้ · ไม่มีข้อมูล = ไม่แสดงแถว)
    แล้วกลุ่มเป็นกล่องวางเป็นคอลัมน์ (CSS columns) · ไทล์แบบแถว ลำดับในกลุ่มคงที่ตาม MENU (ไม่สลับตามการใช้งาน) · รายการ status 'soon' จางไว้ท้ายกลุ่ม
@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var BASE = location.pathname.replace(/[^/]*$/, '');
-  var a = new URLSearchParams(location.search).get('a') || 'work';
+  var a = new URLSearchParams(location.search).get('a');
   var I18N = window.OME_I18N || null;
   var TH = { notFound: 'ไม่พบหมวดนี้', home: 'กลับหน้าแรก', soon: 'เร็วๆ นี้', latest: 'ใช้ล่าสุด', openedAt: 'เปิดล่าสุด {when}' };
   if (I18N) I18N.add('area', { th: TH, en: { notFound: 'Area not found', home: 'Back to home', soon: 'Coming soon', latest: 'Recently used', openedAt: 'Opened {when}' } });
