@@ -135,6 +135,7 @@ async function prepare(page, { theme = 'light' } = {}) {
 /** หน้าที่ซ่อนแถบเว็บโดยตั้งใจ (ไตเติลเกมเต็มจอ — docs/rules/games.md): แถบยังถูกสร้างแต่มองไม่เห็น หน้ามีปุ่มกลับ/สลับภาษาของตัวเอง
  *  { page: { back: selector ของทางออก, lang: selector ของปุ่มสลับภาษา } } */
 const NO_NAV = { 'rpg.html': { back: '#rpg-start a[href="games.html"]', lang: '#rpg-lang' },
+  'typing.html': { back: '#home' }, // ภาษาอยู่ในกล่องตั้งค่าของหน้า (#uiLang)
   'codespace-make.html': { back: '#mk-back' } }; // ในด่านเหมือน codespace.html — ภาษา/ธีมเลือกจากหน้าฐาน (ไม่มีปุ่มภาษา เทสต์สลับผ่าน OME_LANG)
 
 module.exports = { ROOT, NO_NAV, VISUAL_PAGES, menuPages, prepare, selectPages, themePages };

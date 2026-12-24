@@ -132,6 +132,30 @@
 /* ── สีเน้น 7 แบบ (ชุดคัดสรร) — teal คือ :root/[data-theme=dark] ด้านบน ไม่ต้องมีบล็อกของตัวเอง
    คุมเฉพาะพื้นผิว/ตัวอักษร/แบรนด์ ไม่แตะสีความหมาย (ok/warn/err) เพื่อไม่ให้เขียว=ผ่าน แดง=ผิด เพี้ยน
    theme-boot.js แปลงค่าเดิม 9 สีมาเป็นชุดนี้อัตโนมัติ ── */
+/* สายรถไฟของหน้าภาษา (languages.html): สีต่อภาษา — ค่าอยู่ที่นี่ที่เดียว หน้าใช้ผ่าน --lp-* */
+[data-line]{--lp-bg:#FBF3DF; --lp-wash:#FCF7EA; --lp-accent:#1B7A43; --lp-line:#E6D9B8; --lp-soft:#F0E4C4; --lp-ink:#14181F; --lp-ink-2:#505B6B; --lp-on:#FFFFFF; --lp-paper:#FFFFFF; --lp-panel:#FFFFFF; --lp-panel-ink:#14181F; --lp-btn:#14181F; --lp-btn-ink:#FFFFFF;
+  --lp-f:'Overpass','Zen Maru Gothic',var(--ome-f)}
+[data-line="sky"]{--lp-bg:#DCECFB; --lp-wash:#E8F3FC; --lp-accent:#1F5FBF; --lp-line:#B7D2EC; --lp-soft:#C6DEF5}
+[data-line="peach"]{--lp-bg:#FFE6D9; --lp-wash:#FFEFE6; --lp-accent:#B5402A; --lp-line:#EFC7B3; --lp-soft:#FBD5C3; --lp-f:'Overpass','LXGW WenKai TC',var(--ome-f)}
+[data-line="mint"]{--lp-bg:#DFF3EA; --lp-wash:#EAF7F1; --lp-accent:#0F6E66; --lp-line:#B9DDCD; --lp-soft:#C9E8DA}
+[data-line="lilac"]{--lp-bg:#EBE4F8; --lp-wash:#F2EDFA; --lp-accent:#6442AD; --lp-line:#CFC2EA; --lp-soft:#DCD1F2}
+[data-theme="dark"][data-line], [data-theme="dark"] [data-line]{--lp-bg:var(--ome-bg); --lp-paper:var(--ome-card); --lp-panel:#D3D8DF; --lp-btn:var(--lp-bright); --lp-btn-ink:var(--ome-bg); --lp-line:var(--ome-line); --lp-soft:var(--ome-card); --lp-ink:var(--ome-ink); --lp-ink-2:var(--ome-muted)}
+/* ตอนเรียน (ฝึก/เขียน/ข้อสอบ/ฟัง-พูด/การ์ดคำ) พื้นจางกว่าหน้าเส้นทาง — เจ้าของเลือก */
+:root[data-theme="light"][data-lp="in"], :root[data-theme="light"] .lp-study[data-line]{--lp-bg:var(--lp-wash)}
+/* <html data-line> = ทั้งหน้าใช้สีของภาษา (แทนสีเน้นที่ผู้ใช้ตั้ง) · specificity ต้องชนะ [data-accent][data-theme] */
+:root[data-theme="light"][data-line]{
+  --ome-bg:var(--lp-bg); --ome-ink:var(--lp-ink); --ome-muted:var(--lp-ink-2); --ome-line:var(--lp-line);
+  --ome-brand:var(--lp-accent); --ome-brand-dk:color-mix(in srgb, var(--lp-accent) 82%, #000); --ome-brand-sf:color-mix(in srgb, var(--lp-bg) 80%, var(--ome-card));
+  --ome-ctrl:#6B7488; --ome-faint:#7C859A;
+}
+:root[data-theme="dark"][data-line]{--lp-bright:#5CC98A;
+  --ome-brand:var(--lp-bright); --ome-brand-dk:color-mix(in srgb, var(--lp-bright) 75%, #FFF); --ome-brand-sf:color-mix(in srgb, var(--lp-bright) 18%, #1F2536);
+  --ome-on-accent:#0B1020;
+}
+:root[data-theme="dark"][data-line="sky"]{--lp-bright:#7FB2F5}
+:root[data-theme="dark"][data-line="peach"]{--lp-bright:#F2957E}
+:root[data-theme="dark"][data-line="mint"]{--lp-bright:#4FCBBB}
+:root[data-theme="dark"][data-line="lilac"]{--lp-bright:#B7A2F2}
 [data-accent="blue"]{
   --ome-bg:#E9EEF8; --ome-card:#FFFFFF; --ome-ink:#1B2130; --ome-muted:#5A6680;
   --ome-line:#D3DCEE; --ome-brand:#2D6EE6; --ome-brand-dk:#2456BB; --ome-brand-sf:#E5EDFD;
@@ -1335,3 +1359,97 @@ html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
   @view-transition{navigation:auto}
   ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 }
+
+/* ทุกโหมด (ฝึกฝน/เขียน/ข้อสอบ/ฟัง-พูด) หน้าตาเดียวกับเส้นทาง: เนื้อหาวางบนพื้นสีของภาษา ไม่มีกล่องขาว */
+/* หน้าเรียนภาษา: กำลังเรียน (data-lp=in) = เต็มจอ ไม่มีแถบบน/ล่างของเว็บ · หน้าเส้นทางบนจอสัมผัสใช้แถบล่างอย่างเดียว */
+:root[data-lp="in"] :is(.ome-nav, .ome-tabbar), .ome-tb[data-lp] .ome-nav { display: none; }
+:root[data-lp="in"], .ome-tb[data-lp] { --ome-nav-h: env(safe-area-inset-top, 0px); }
+:root[data-lp="in"] { --ome-tb-h: 0px; --ome-tb-space: 0px; --ome-tb-pad: 0px; }
+.lp-app { --ome-fill: var(--lp-soft); --ome-fill-hover: var(--lp-line);
+  box-sizing: border-box; font-family: var(--ome-f); height: calc(100dvh - var(--ome-nav-h) - var(--ome-tb-space, 0px)); background: var(--lp-bg); color: var(--lp-ink); }
+/* ฟอนต์ภาษาที่เรียน (Overpass/Zen Maru/WenKai) ใช้กับคำและโจทย์ ข้อความ UI = ฟอนต์ของเว็บ */
+:is(.lp-app, .lp-study) :is([data-i18n-skip], .lp-word, .lp-ask, .input, .textarea, .btn.item):not(.wd, small) { font-family: var(--lp-f); }
+:root[data-lp="in"] .lp-app, .ome-tb[data-lp] .lp-app { height: calc(100dvh - var(--ome-tb-space, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+.lp-app main > .overflow-y-auto > div { box-sizing: border-box; display: flow-root; width: 100%; max-width: 640px; min-height: 100%; margin-inline: auto; padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px)); }
+.lp-app .bg-gray-50, .lp-app .bg-gray-100, .lp-app .bg-white { background: transparent; }
+.lp-app .card { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.lp-app .card .card, .lp-app .card + .card { padding-top: 20px; border-top: 1px solid var(--lp-line); }
+.lp-app .rounded-xl.border { border-color: var(--lp-line); border-width: 1px 0 0; border-radius: 0; padding-inline: 0; }
+.lp-app .rounded-xl.border.text-center { border: 0; }
+.lp-app .rounded-xl.border:is(.bg-green-50, .bg-amber-50, .bg-red-50) { border-width: 0; border-radius: 10px; padding-inline: 16px; background: var(--lp-paper); }
+.lp-app .rounded-xl.bg-brandLight { border-radius: 10px; background: var(--lp-soft); padding-inline: 12px; }
+/* โจทย์กลางจอ คำตอบกับปุ่มอยู่ล่าง */
+.lp-stage, .lp-app main .lp-exam.lp-exam { display: flex; flex-direction: column; gap: 12px; }
+.lp-stage, .lp-app main .lp-exam.lp-exam { min-height: calc(100dvh - 150px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+.lp-exam > .rounded-xl.text-center { flex: 1 0 auto; display: grid; place-content: center; justify-items: center; gap: 12px; margin: 0; }
+.lp-exam > .rounded-xl.text-center > div:first-child { font-size: clamp(28px, 8vw, 44px); line-height: 1.5; font-weight: 700; }
+.lp-app .lp-mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 16px 0; text-align: center; }
+.lp-app .lp-foot { padding: 0; }
+.lp-app .lp-top { justify-content: flex-start; padding: 0 0 12px; }
+.lp-app .lp-top .lp-say { margin-left: auto; }
+.lp-ask { margin: 0; font-size: clamp(28px, 8.5vw, 44px); line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.lp-flip { width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.lp-end { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; }
+.lp-end .segmented { margin: 0; }
+.lp-end small { color: var(--lp-ink-2); }
+/* ตัวสลับย่อยในหน้า = ข้อความ ตัวที่เลือกเข้มกว่า */
+.lp-app .segmented { display: flex; flex-wrap: nowrap; gap: 0 var(--ome-sp-5); max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; overflow-x: auto; scrollbar-width: none; }
+.lp-app .segmented > button { flex: none; min-width: 0; height: auto; min-height: 44px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--lp-ink-2); font-weight: 400; }
+.lp-app .segmented > button[aria-pressed="true"] { color: var(--lp-ink); font-weight: 700; }
+.lp-app .segmented > button:not([aria-label]) svg { display: none; }
+.lp-app .segmented > button[aria-label] { min-width: 44px; justify-content: center; border-radius: 50%; }
+.lp-app .segmented > button[aria-label][aria-pressed="true"] { background: var(--lp-soft); }
+.lp-app .chip { height: auto; min-height: 44px; border: 0; border-radius: 10px; background: var(--lp-paper); color: var(--lp-ink); }
+.lp-app .chip:is([aria-pressed="true"], .on) { background: var(--lp-btn); color: var(--lp-btn-ink); }
+/* รายการเรื่อง/ฉาก = สถานีบนเส้น */
+.lp-app .grid:has(> .stat-card) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.lp-app .stat-card { min-height: 72px; padding: 12px 0 12px 40px; border: 0; border-radius: 0; box-shadow: none;
+  background: radial-gradient(circle at 12px 50%, var(--lp-bg) 5px, var(--lp-ink-2) 5.5px 8px, transparent 8.5px), linear-gradient(var(--lp-line), var(--lp-line)) 10px 0 / 4px 100% no-repeat; }
+.lp-app .stat-card:hover { transform: none; box-shadow: none; }
+.lp-app .btn { border-radius: 8px; }
+.lp-app .btn.ghost { background: none; }
+.lp-app .btn.lp-hear { width: 132px; height: 132px; border: 0; border-radius: 50%; background: var(--lp-accent); color: var(--lp-on); }
+.lp-app .btn.lp-hear svg { width: 56px; height: 56px; }
+.lp-app .btn.lp-say { width: 52px; height: 52px; border: 0; border-radius: 50%; background: var(--lp-soft); color: var(--lp-ink); }
+.lp-app .btn.primary:not(.lp-go) { border-color: transparent; background: var(--lp-btn); color: var(--lp-btn-ink); }
+.lp-app .btn.lg { min-height: 58px; font-size: var(--ome-fs-lg); }
+.lp-exam .grid > .btn.lg, .lp-stage[data-k="gameCard"] .btn.lg:not(.primary) { background: var(--lp-paper); }
+.lp-stage[data-k="gameCard"] > .lp-ask { flex: 1 0 auto; display: grid; place-content: center; text-align: center; }
+.lp-ask.sm { font-size: 22px; }
+.lp-stage[data-k="packCard"] .list-row { padding-inline: 0; }
+/* การ์ตูนบทฟัง: ช่องเดียวต่อจอ ลูกโป่งอยู่บนที่ว่างด้านบนของภาพ (ภาพขาวดำ จึง multiply ลงบนพื้นช่องได้ทั้งสองธีม) */
+.lp-app .lp-comic { width: min(100%, 440px, 43dvh); margin: 0; padding: 12px 12px 0; box-sizing: border-box; border-radius: 10px; overflow: hidden; background: var(--lp-panel); color: var(--lp-panel-ink); }
+.lp-comic figcaption { position: relative; z-index: 1; display: grid; gap: 4px; align-content: center; min-height: 84px; padding: 10px 14px; border: 2px solid currentColor; border-radius: 18px; background: var(--lp-panel); font-size: var(--ome-fs-base); }
+.lp-comic figcaption::after { content: ""; position: absolute; left: calc(var(--x) - 9px); bottom: -10px; width: 16px; height: 16px; border: solid currentColor; border-width: 0 2px 2px 0; background: inherit; transform: rotate(45deg); }
+.lp-comic .lp-word { font-size: clamp(20px, 5.6vw, 26px); line-height: 1.45; font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.lp-comic img { display: block; width: calc(100% + 36px); max-width: none; height: auto; margin: 4px -18px 0; aspect-ratio: 793 / 730; object-fit: cover; object-position: bottom; mix-blend-mode: multiply; }
+@media (max-height: 700px) { .lp-comic .lp-word { font-size: 19px; } .lp-comic figcaption { min-height: 68px; padding-block: 6px; } }
+.lp-app .lp-comic-mid { gap: 12px; padding: 0; }
+.lp-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin-bottom: 12px; }
+.lp-app .lp-links .btn { padding-inline: 0; }
+.lp-comic-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+.lp-app .btn.item { justify-content: center; min-height: 64px; padding: 8px 16px; border: 2px solid transparent; border-radius: 10px; background: var(--lp-paper); color: var(--lp-ink); font-size: 20px; font-weight: 700; text-align: center; }
+.lp-app .btn.danger { border: 0; background: none; color: var(--ome-err-ink); }
+.lp-app .btn.bg-green-50 { border-color: var(--ome-ok-ink); background: var(--ome-ok-soft); }
+.lp-app .btn.bg-red-50 { border-color: var(--ome-err-ink); background: var(--ome-err-soft); }
+.lp-app .callout { border-radius: 10px; background: var(--lp-paper); color: var(--lp-ink); }
+.lp-app .badge.accent { padding: 0; background: none; }
+.lp-app :is(.input, .textarea, .select):not(.lp-langs *) { border: 2px solid var(--ome-ctrl); border-radius: 10px; background-color: var(--lp-paper); color: var(--lp-ink); }
+.lp-app :is(.input, .textarea):not(.lp-langs *):focus { border-color: var(--lp-accent); }
+.lp-app .input { min-height: 58px; font-size: 20px; font-weight: 700; }
+.lp-app .textarea { min-height: 128px; padding: 14px 16px; font-size: 20px; font-weight: 700; }
+.lp-app :is(.input, .textarea)::placeholder { font-weight: 400; font-size: 16px; }
+.lp-pad canvas, .lp-pad svg[data-k] { border-color: transparent; }
+.lp-fold { margin-top: 8px; border-top: 1px solid var(--lp-line); }
+.lp-fold > summary + * { margin-top: 8px; }
+.lp-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--ome-sp-3); min-height: 52px; cursor: pointer; list-style: none; }
+.lp-fold > summary::-webkit-details-marker { display: none; }
+.lp-fold > summary small { min-width: 0; color: var(--lp-ink-2); font-size: var(--ome-fs-sm); text-align: right; }
+.lp-fold[open] { padding-bottom: 20px; }
+.lp-app main .lp-intro.lp-intro { display: grid; place-content: center; justify-items: center; min-height: calc(100dvh - 150px); text-align: center; }
+.lp-stage[data-k="packCard"]:has([data-k="packThai"]) { min-height: 0; }
+.lp-rate + .lp-fold { margin-top: 16px; }
+.lp-app .lp-end + * { margin-top: 8px; }
+.lp-rail > .lp-all { margin-top: 8px; }
+.lp-app .lp-rate { margin-top: 8px; }
+@media (max-width: 380px) { .lp-app .input { padding-inline: 8px; } }

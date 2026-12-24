@@ -177,7 +177,7 @@ async function routePacks(page, opts = {}) {
 
 async function openPacks(page) {
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
 }
 
@@ -186,7 +186,7 @@ test('หน้า: เลือก "คำที่ใช้บ่อย" → �
   const hits = await routePacks(page);
   await page.goto('/languages.html#lang-en');
   expect(hits.index + hits.pack).toBe(0); // ไม่โหลดจนกว่าจะเลือก
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   expect(hits.index).toBe(1);
   expect(hits.pack).toBe(1);
@@ -208,7 +208,7 @@ test('หน้า: เลือก "คำที่ใช้บ่อย" → �
   await page.selectOption('[data-k="packLevel"]', '2');
   await expect(page.locator('[data-k="packWord"]')).toHaveText('something');
   await page.click('[data-k="src-basic"]');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   expect(hits.pack).toBe(1);
   // การ์ดที่ให้คะแนนแล้ว: srs คีย์ ::w:: + หน้าการ์ดใน lang-practice:faces
   const st = await page.evaluate(() => ({ srs: JSON.parse(localStorage.getItem('lang-practice:srs') || '{}'), faces: JSON.parse(localStorage.getItem('lang-practice:faces') || '{}') }));
@@ -223,7 +223,7 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   const errors = await prepare(page);
   await routePacks(page);
   await openPacks(page);
-  await page.click('[data-k="pmode-translate"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-translate"]');
   await expect(page.locator('[data-k="packPrompt"]')).toContainText('คำนำหน้านาม');
   await page.fill('[data-k="packAnswer"]', 'the');
   await page.click('[data-k="packCheck"]');
@@ -234,10 +234,10 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   await page.click('[data-k="packCheck"]');
   await expect(page.locator('[data-k="packResult"]')).toHaveAttribute('data-r', 'wrong');
   await page.click('[data-k="packNext"]'); // ให้คะแนนตอนกด "ข้อต่อไป" (ตอบผิด = Again)
-  await page.click('[data-k="pmode-dictation"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-dictation"]');
   await expect(page.locator('[data-k="packListen"]')).toBeVisible();
   await page.click('[data-k="kind-s"]');
-  await page.click('[data-k="pmode-flashcard"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-flashcard"]');
   await expect(page.locator('[data-k="packWord"]')).toHaveText("Let's go.");
   await page.click('[data-k="packFlip"]');
   await page.click('[data-k="packGood"]');
@@ -315,13 +315,13 @@ test('หน้า: index 404 = ยังไม่มีชุดของภา
   const errors = await prepare(page);
   await routePacks(page, { noIndex: true });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packEmpty"]')).toBeVisible();
   await page.unroute('**/lang-packs/index.json');
   await page.unroute('**/lang-packs/lang-*');
   const hits = await routePacks(page, { packFail: true });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packError"]')).toBeVisible();
   await page.unroute('**/lang-packs/lang-*');
   await page.route('**/lang-packs/lang-*', (route) => route.fulfill({ status: 200, contentType: 'application/gzip', body: GZ }));
@@ -330,7 +330,7 @@ test('หน้า: index 404 = ยังไม่มีชุดของภา
   expect(hits.index).toBeGreaterThan(0);
   await page.addInitScript(() => { delete window.DecompressionStream; });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packError"]')).toBeVisible();
   // เบราว์เซอร์ log "Failed to load resource" เองเมื่อ fetch ได้ 404/500 — ไม่ใช่ error ของโค้ด
   expect(errors.filter((e) => !/Failed to load resource: the server responded with a status of (404|500)/.test(e))).toEqual([]);
@@ -350,7 +350,7 @@ test('เปิดชุดซ้ำได้หลังใช้ครั้�
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   await page.waitForFunction(async () => {
     const keys = await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)));
@@ -361,7 +361,7 @@ test('เปิดชุดซ้ำได้หลังใช้ครั้�
   await context.unroute('**/lang-packs/lang-*');
   await context.setOffline(true);
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   await context.setOffline(false);
 });
