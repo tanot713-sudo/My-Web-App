@@ -75,6 +75,8 @@
       sourceSheetLabel: 'ชีตต้นทาง', combinedSheetsSuffix: 'รวม {n} ชีต',
       headerTitle: 'แถวหัวตาราง',
       confirmHeaderBtn: 'สร้างแดชบอร์ด',
+      updateDataBtn: 'อัปเดตด้วยไฟล์ใหม่', updateConfirm: '{file}\n{n} แถว แทนของเดิม {old} แถว\nฉบับเดิมเก็บไว้ในรายงานของฉัน', updateMissing: 'ไฟล์ใหม่ไม่มีคอลัมน์ {cols}', updateNoMatch: 'หัวตารางของไฟล์นี้ไม่ตรงกับรายงาน ข้อมูลเดิมยังอยู่ครบ',
+      updateYes: 'อัปเดต', updateDone: 'อัปเดตแล้ว {n} แถว', updateBackupName: '{name} (ก่อนอัปเดต {date})',
       dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'เพิ่มแถว',
       addColBtn: 'เพิ่มคอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
       renameColPrompt: 'ตั้งชื่อคอลัมน์',
@@ -214,6 +216,8 @@
       sourceSheetLabel: 'Source Sheet', combinedSheetsSuffix: 'combined {n} sheets',
       headerTitle: 'Header row',
       confirmHeaderBtn: 'Create dashboard',
+      updateDataBtn: 'Update with a new file', updateConfirm: '{file}\n{n} rows replace the current {old}\nThe current version stays in My reports', updateMissing: 'Not in the new file: {cols}', updateNoMatch: 'The headers in this file do not match the report. Your data is unchanged.',
+      updateYes: 'Update', updateDone: 'Updated, {n} rows', updateBackupName: '{name} (before update {date})',
       dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Add Row',
       addColBtn: 'Add Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
       renameColPrompt: 'Rename column',
@@ -491,6 +495,7 @@
     state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
     state.combineMode = !!rec.combineMode;
     state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId || 1;
+    state.savedViews = null; // อ่านใหม่ตามชื่อไฟล์ ไม่ให้มุมมองของรายงานก่อนหน้าติดมา
     state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
     state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
     state.dashboardViewMode = rec.dashboardViewMode || 'executive'; state.chartRanking = rec.chartRanking || 'top10';
@@ -603,19 +608,20 @@
     $('importMsg').textContent = cls === 'err' ? msg : '';
   }
 
-  function handleFile(file) {
+  function handleFile(file, update) {
     if (!file) return;
-    setUploadStatus(t('statusReading'), '');
-    if (typeof XLSX === 'undefined') { setUploadStatus(t('statusLibFail'), 'err'); return; }
+    if (update) notifyUser(t('statusReading')); var fail = function (m) { if (update) notifyUser(m, 'error'); else setUploadStatus(m, 'err'); };
+    if (!update) setUploadStatus(t('statusReading'), '');
+    if (typeof XLSX === 'undefined') { fail(t('statusLibFail')); return; }
     var reader = new FileReader();
-    reader.onerror = function () { setUploadStatus(t('statusReadFail'), 'err'); };
+    reader.onerror = function () { fail(t('statusReadFail')); };
     reader.onload = function (e) {
       try {
         var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
         if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('empty workbook');
-        onWorkbookParsed(wb, file.name);
+        (update ? confirmUpdate : onWorkbookParsed)(wb, file.name);
       } catch (err) {
-        setUploadStatus(t('statusOpenFail'), 'err');
+        fail(t('statusOpenFail'));
       }
     };
     reader.readAsArrayBuffer(file);
@@ -681,6 +687,66 @@
       }
     }
     openImportDialog();
+  }
+
+  /* ══════════════════ อัปเดตรายงานที่เปิดอยู่ด้วยไฟล์ใหม่ (เช่น ไฟล์ของเดือนถัดไป) ══════════════════
+     จับคู่คอลัมน์ด้วยชื่อแล้วคง key เดิม → ตัวกรอง/วิดเจ็ต/สีตามเงื่อนไขที่ผูกกับ key ใช้ต่อได้ */
+  function normLabel(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function matchUpdate(wb) {
+    var want = {}, total = 0, best = null, hits = {};
+    state.columns.forEach(function (c) { if (c.formula || c.key === 'col_source_sheet') return; var k = normLabel(c.label); if (!want[k]) { want[k] = 1; total++; } });
+    wb.SheetNames.forEach(function (name) {
+      var aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null });
+      aoa.slice(0, HEADER_PREVIEW_ROWS).forEach(function (r, i) {
+        var seen = {}, n = 0; r.forEach(function (v) { var k = normLabel(v); if (want[k] && !seen[k]) { seen[k] = 1; n++; } });
+        if (!n || n < total / 2) return;
+        (hits[i] = hits[i] || []).push(name);
+        var q = { sheet: name, row: i, n: n, same: name === state.activeSheet ? 1 : 0, size: aoa.length };
+        if (!best || (q.n - best.n || q.same - best.same || q.size - best.size) > 0) best = q;
+      });
+    });
+    if (!best) return null;
+    var built = state.combineMode ? buildColumnsAndRowsCombined(wb, hits[best.row], best.row)
+      : buildColumnsAndRows(XLSX.utils.sheet_to_json(wb.Sheets[best.sheet], { header: 1, raw: true, defval: null }), best.row);
+    var left = state.columns.filter(function (c) { return !c.formula; }), map = {}, used = {}, next = 0;
+    state.columns.forEach(function (c) { used[c.key] = 1; });
+    var cols = built.columns.map(function (c) {
+      var i = left.findIndex(function (o) { return o.key === 'col_source_sheet' ? c.key === o.key : c.key !== 'col_source_sheet' && normLabel(o.label) === normLabel(c.label); }), o = i < 0 ? null : left.splice(i, 1)[0], key = o ? o.key : c.key;
+      if (!o) while (used[key]) key = 'col_u' + next++;
+      used[key] = 1; map[c.key] = key;
+      return Object.assign({}, o, { key: key, label: o ? o.label : c.label, type: c.type });
+    });
+    return { sheet: best.sheet, sheets: state.combineMode ? hits[best.row] : wb.SheetNames, nextRowId: built.nextRowId, missing: left.map(function (c) { return c.label; }),
+      columns: cols.concat(state.columns.filter(function (c) { return c.formula; })),
+      rows: built.rows.map(function (r) { var o = { __id: r.__id }; built.columns.forEach(function (c) { o[map[c.key]] = r[c.key]; }); return o; }) };
+  }
+  function confirmUpdate(wb, fileName) {
+    var u = matchUpdate(wb);
+    if (!u || !u.rows.length) { notifyUser(t('updateNoMatch'), 'error'); return; }
+    var n = u.rows.length.toLocaleString(locale()), name = state.reportName || fileBase(state.fileName);
+    whiteConfirm(t('updateDataBtn'), t('updateConfirm', { file: fileName + (wb.SheetNames.length > 1 && !state.combineMode ? ' · ' + u.sheet : ''), n: n, old: state.rows.length.toLocaleString(locale()) }) + (u.missing.length ? '\n' + t('updateMissing', { cols: u.missing.join(', ') }) : ''), function () {
+      /* เก็บฉบับเดิมให้ได้ก่อน ไม่งั้นไม่ทับ */
+      dbAddReport(deepClone(reportData({ name: t('updateBackupName', { name: name, date: new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) }) }))).then(function () { applyUpdate(u, fileName); notifyUser(t('updateDone', { n: n }), 'ok'); },
+        function () { notifyUser(t('saveStatusFail'), 'error'); });
+    }, t('updateYes'), t('cancelBtn'));
+  }
+  function applyUpdate(u, fileName) {
+    var has = {}, f = {}, view = currentView, old = state.fileName, rec;
+    u.columns.forEach(function (c) { has[c.key] = 1; });
+    /* ตัวกรองที่ค่าไม่มีในไฟล์ใหม่จะทำให้หน้าว่าง → เอาออก */
+    Object.keys(state.dashboardFilters).forEach(function (k) { var v = state.dashboardFilters[k]; if (has[k] && v && u.rows.some(function (r) { return v.indexOf(dashValueKey(r[k])) >= 0; })) f[k] = v; });
+    /* ของที่จำไว้ตามชื่อไฟล์ (ความกว้างคอลัมน์ มุมมองที่บันทึก) ย้ายตามไปด้วย */
+    try {
+      var sizes = JSON.parse(localStorage.getItem('tanot:tableSizes:v2') || '{}'), vk = 'tanot:dashboardViews:';
+      if (sizes[old] && !sizes[fileName]) { sizes[fileName] = { cols: sizes[old].cols, rows: {} }; localStorage.setItem('tanot:tableSizes:v2', JSON.stringify(sizes)); }
+      if (localStorage.getItem(vk + old) && !localStorage.getItem(vk + fileName)) localStorage.setItem(vk + fileName, localStorage.getItem(vk + old));
+    } catch (e) {}
+    rec = reportData({ columns: u.columns, rows: u.rows, nextRowId: u.nextRowId, fileName: fileName, sheetName: u.sheet, sheetNames: u.sheets, dashboardFilters: f, dashboardDateFrom: '', dashboardDateTo: '' });
+    if (!has[rec.dashboardDateCol]) rec.dashboardDateCol = null;
+    if (!has[rec.groupBy]) rec.groupBy = null; if (!has[rec.groupSubtotalCol]) rec.groupSubtotalCol = null;
+    rec.rv = Object.assign({}, rec.rv, { mon: null, cell: null, stage: null, org: null, pm: null });
+    applyReportData(rec);
+    showReport(); if (view !== 'dashboard') setView(view);
   }
 
   /* ══════════════════ กล่องเปิดไฟล์: ชีต → แถวหัวตาราง → แบบรายงาน ══════════════════ */
@@ -4189,6 +4255,9 @@
     __tanotInitialized = true;
     applyStaticI18n();
     $('fileInput').addEventListener('change', function () { handleFile($('fileInput').files[0]); });
+
+    $('updateDataBtn').addEventListener('click', function () { $('updateInput').value = ''; $('updateInput').click(); });
+    $('updateInput').addEventListener('change', function () { handleFile($('updateInput').files[0], true); });
 
     var dz = $('dropZone');
     /* วางไฟล์ตรงไหนของหน้ารวมก็ได้ */

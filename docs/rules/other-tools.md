@@ -18,3 +18,7 @@ Files, in load order (defer): `chart-theme.js` → `report-dashboard.utils.js` �
 
 ### 3D tooling (`sim-objects.js`)
 Self-hosted Three.js (`vendor/three/`, including a `jsm/` mirror of the addons ESM modules) + GSAP + `three-mesh-bvh`/`three-bvh-csg` (vendored UMD builds) for boolean mesh operations. Personal model library persists to IndexedDB, not localStorage (binary model data).
+
+### นำเสนอรายงาน: อัปเดตด้วยไฟล์ใหม่ และขั้นตอนคดี
+- **อัปเดตด้วยไฟล์ใหม่** (เมนู ⋯, `matchUpdate`/`confirmUpdate`/`applyUpdate` ใน `report-dashboard.core.js`): จับคู่คอลัมน์ด้วยชื่อแล้ว**คง `key` เดิม** เพราะตัวกรอง วิดเจ็ต และสีตามเงื่อนไขผูกกับ key · หัวตรงไม่ถึงครึ่ง = ไม่ทับ · เก็บฉบับเดิมเป็นรายงานแยกให้สำเร็จก่อนจึงทับ · ตัวกรองที่ค่าไม่มีในไฟล์ใหม่ ช่วงวันที่ และเดือนที่เลือกถูกล้าง
+- **ขั้นตอนคดี** (`caseSteps` ใน `report-dashboard.model.js`): หัวคอลัมน์ `N. ชื่อ` = วันที่ทำเสร็จ, `แผน N`/`Plan N` = จำนวนวัน · ขั้นที่อยู่ = ถัดจากขั้นล่าสุดที่มีวันที่ (ขั้นที่ข้ามไม่ถือว่าค้าง) · ขั้น 3,4 ของโจทก์ และ 5,6,9 ของจำเลย ซ่อนจากอีกฝ่ายเฉพาะเมื่อชื่อขั้นตรงด้วย · ช้ากว่าแผน = วันที่เปิดคดี + แผนสะสม (เจ้าของยืนยัน 7 ก.ย. 2569) ถ้าแผนไม่ครบไม่ประเมิน

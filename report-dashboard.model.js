@@ -347,6 +347,20 @@
     return spec;
   }
 
+  /* ── ขั้นตอนคดี ── เจ้าของยืนยัน 7 ก.ย. 2569: ในลิสต์ 37 ขั้นของคดีแพ่ง มี 5 ข้อที่เป็นของฝ่ายเดียว */
+  var SIDE = { 3: ['p', /บอกกล่าว|ทวงถาม|notice/i], 4: ['p', /คำฟ้อง|plaint/i], 5: ['d', /คำให้การ|answer/i], 6: ['d', /ฟ้องแย้ง|counter/i], 9: ['d', /ขาดนัด|default/i] };
+  /* ขั้นที่อยู่ = ขั้นถัดจากขั้นล่าสุดที่มีวันที่แล้ว (ขั้นที่ข้ามไปไม่นับว่าค้าง) · ช้ากว่าแผน = วันที่เปิดคดี + วันตามแผนสะสมถึงขั้นนี้ */
+  function caseSteps(m, x, raw, g) {
+    var r = g.s('role'), side = /defendant|จำเลย/i.test(r) ? 'd' : /plaintiff|โจทก์/i.test(r) ? 'p' : '', last = -1, sum = 0;
+    x.steps = m.stages.filter(function (s) { return !side || !s.side || s.side === side; }).map(function (s) { var d = date(raw[s.key]); return { s: s, d: d, done: !!d && d <= m.now, plan: s.plan ? num(raw[s.plan]) : null }; });
+    x.steps.forEach(function (q, i) { if (q.done) last = i; });
+    x.at = x.open === false || last === x.steps.length - 1 ? null : last + 1;
+    if (last >= 0) x.since = x.steps[last].d;
+    if (x.at == null || !x.start) return;
+    for (var i = 0; i <= x.at; i++) { if (x.steps[i].plan == null) return; sum += x.steps[i].plan; }
+    x.late = Math.floor((m.now - x.start) / DAY) - sum;
+  }
+
   /* ── สร้างโมเดลของรายงาน ── */
   function build(columns, rows, tpl, now) {
     now = now || new Date();
@@ -360,6 +374,7 @@
     var stages = [];
     if (id === 'legal') columns.forEach(function (c) { var q = /^\s*(\d{1,2})[.)]\s*(.+)/.exec(c.label); if (q) stages.push({ n: +q[1], l: q[2].trim(), key: c.key, plan: (columns.filter(function (p) { return new RegExp('^\\s*(plan|แผน)\\s*' + q[1] + '\\s*$', 'i').test(p.label); })[0] || {}).key }); });
     m.stages = stages.sort(function (a, b) { return a.n - b.n; });
+    m.stages.forEach(function (s) { var q = SIDE[s.n]; if (q && q[1].test(s.l)) s.side = q[0]; });
     m.rows = [];
     rows.forEach(function (raw, i) {
       if (columns.every(function (c) { return raw[c.key] == null || raw[c.key] === ''; })) return; // แถวว่างท้ายไฟล์
@@ -372,7 +387,7 @@
       if (x.open === 'x') return; // ยกเลิกแล้วไม่นับ
       spec.build(x, g);
       spec.dims.forEach(function (d) { x.dim[d[0]] = d[0] === 'st' ? x.st : id ? g.s(d[0]) : str(raw[d[0]]); });
-      if (m.stages.length) x.step = m.stages.map(function (s) { return date(raw[s.key]); });
+      if (m.stages.length) caseSteps(m, x, raw, g);
       m.rows.push(x);
     });
     m.ctx = { now: now, kids: {} };

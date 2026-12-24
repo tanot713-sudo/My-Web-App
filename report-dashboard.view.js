@@ -50,12 +50,15 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') unhint(); });
 
   /* ── ตัวกรอง ── */
+  function stageOf(x) { return x.at == null ? 'end' : String(x.steps[x.at].s.n); }
+  function stageName(n) { var s = m.stages.filter(function (q) { return String(q.n) === n; })[0]; return s ? s.n + '. ' + s.l : L('จบแล้ว', 'Finished'); }
   function colOf(dim) { return dim === 'st' ? m.roles.status && m.roles.status.key : m.roles[dim] ? m.roles[dim].key : dim; }
   function curFilter(dim) { var f = st.dashboardFilters[colOf(dim)]; return f && f.length ? f : null; }
   function dimOn(x, dim) { var f = curFilter(dim); return !f || f.indexOf(app.valueKey(x.raw[colOf(dim)])) >= 0; }
   function pass(x, skip) {
     var f = st.dashboardFilters, sk = skip && colOf(skip);
     for (var k in f) if (k !== sk && f[k] && f[k].length && f[k].indexOf(app.valueKey(x.raw[k])) < 0) return false;
+    if (rv.stage && skip !== 'stage' && m.stages.length && stageOf(x) !== rv.stage) return false;
     if (rv.cell && skip !== 'cell' && x.sev + '-' + x.like !== rv.cell) return false;
     if (st.dashboardDateCol && (st.dashboardDateFrom || st.dashboardDateTo)) {
       var d = x.raw[st.dashboardDateCol]; if (!(d instanceof Date)) return false;
@@ -165,7 +168,7 @@
       if (!memo.hasOpen) return null;
       r = memo.all.filter(function (x) { return x.open === true; }).sort(function (a, b) { return (a.due || Infinity) - (b.due || Infinity) || (a.d || 0) - (b.d || 0); });
       t = T || (m.rows.some(function (x) { return x.due; }) ? [L('ต้องทำก่อน'), 'Do first'] : ['ยังไม่เสร็จ', 'Not finished']);
-      return [8, L(t) + tag(r.length), scr(r.map(function (x) { return li(x, pillDue(x), sub2(x)); })) || none(L('ไม่มีงานค้าง', 'Nothing open'))];
+      return [8, L(t) + tag(r.length), scr(r.map(function (x) { return li(x, pillDue(x), x.at != null ? esc(stageName(stageOf(x))) : sub2(x)); })) || none(L('ไม่มีงานค้าง', 'Nothing open'))];
     },
     cost: function () {
       if (!m.rows.some(function (x) { return x.cost; })) return null;
@@ -190,10 +193,10 @@
       return [4, L('ทำได้จริงเทียบแผน', 'Actual against plan'), key([['sq c1', L('ทำได้จริง', 'Actual')], ['mk', L('แผน', 'Plan')]]) + '<div class="rv-bars">' + scr(r.map(function (x) { return row(x.t, num(x.act) + '%', x.act, { attr: ' data-row="' + x.i + '"', mark: x.plan, cls: x.gap < -.5 ? 'bad' : '' }); }), 6) + '</div>'];
     },
     stages: function () {
-      if (!m.stages.length) return null;
-      var c = m.stages.map(function () { return 0; }), done = 0, tot = 0; memo.all.forEach(function (x) { if (!x.step) return; tot++; var i = x.step.findIndex(function (d) { return !d; }); if (i < 0) done++; else c[i]++; });
-      if (!tot) return null; var mx = Math.max.apply(null, c.concat(done, 1));
-      return [8, L('คดีอยู่ขั้นไหน', 'Current step of each matter'), '<div class="rv-bars">' + scr(m.stages.map(function (s, i) { return [s.n + '. ' + s.l, c[i]]; }).concat([[L('ครบทุกขั้น', 'All steps done'), done]]).filter(function (q) { return q[1]; }).map(function (q) { return row(q[0], num(q[1]) + L(' คดี', ''), 100 * q[1] / mx); }), 7) + '</div>'];
+      if (!m.stages.length) return null; var c = {}, r = rowsAll('stage'), k = m.stages.map(function (q) { return String(q.n); }).concat('end');
+      r.forEach(function (x) { c[stageOf(x)] = (c[stageOf(x)] || 0) + 1; }); k = k.filter(function (n) { return c[n]; }); if (!k.length) return null;
+      var mx = Math.max.apply(null, k.map(function (n) { return c[n]; }));
+      return [8, L('คดีอยู่ขั้นไหน', 'Current step of each matter'), '<div class="rv-bars">' + scr(k.map(function (n) { var on = rv.stage === n; return row(stageName(n), num(c[n]) + L(' คดี', ''), 100 * c[n] / mx, { off: rv.stage && !on, attr: ' data-stage="' + n + '" aria-pressed="' + on + '"' }); }), 7) + '</div>'];
     },
     matrix: function () {
       if (!m.rows.some(function (x) { return x.sev && x.like; })) return null; var r = rowsAll('cell').filter(function (x) { return x.open !== false; }), n5 = [1, 2, 3, 4, 5];
@@ -408,6 +411,7 @@
   function chips() {
     var a = [], f = st.dashboardFilters, b = monB();
     Object.keys(f).forEach(function (k) { if (!f[k] || !f[k].length) return; var c = m.columns.filter(function (q) { return q.key === k; })[0]; if (c) a.push([' data-unf="' + esc(k) + '"', f[k].length > 2 ? c.label + ' (' + f[k].length + ')' : f[k].join(', ')]); });
+    if (rv.stage && m.stages.length) a.push([' data-unf="@stage"', stageName(rv.stage)]);
     if (rv.cell) a.push([' data-unf="@cell"', L('รุนแรง ' + rv.cell[0] + ' โอกาส ' + rv.cell[2], 'Severity ' + rv.cell[0] + ', likelihood ' + rv.cell[2])]);
     if (b) a.push([' data-unf="@mon"', bLabel(b, 1)]);
     if (st.dashboardDateCol && (st.dashboardDateFrom || st.dashboardDateTo)) a.push([' data-unf="@date"', (st.dashboardDateFrom ? day(new Date(st.dashboardDateFrom + 'T00:00')) : '…') + ' – ' + (st.dashboardDateTo ? day(new Date(st.dashboardDateTo + 'T00:00')) : '…')]);
@@ -423,7 +427,7 @@
       dims.map(function (d) { var f = curFilter(d[0]), g = M.group(m.rows, d[0], function () { return 0; }).map(function (q) { return q.k; }).sort(function (a, b) { return a.localeCompare(b, 'th', { numeric: true }); }); return '<label class="field"><span>' + esc(L(d[1])) + '</span><select data-fd="' + esc(d[0]) + '"><option value="">' + L('ทั้งหมด', 'All') + '</option>' + g.map(function (v) { return '<option' + (f && f.length === 1 && f[0] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></label>'; }).join('') +
       '<label class="field"><span>' + L('แบบรายงาน', 'Report type') + '</span><select data-tpl>' + tpl.innerHTML + '</select></label></div>', btn, function (el, close) {
       el.querySelector('[data-tpl]').value = tpl.value;
-      el.onchange = function (e) { var d = e.target.getAttribute('data-fd'); if (d) { setDim(d, e.target.value); changed(); } else if (e.target.hasAttribute('data-tpl')) { rv.kpi = rv.cell = rv.mon = rv.per = null; rv.sec = 'ov'; app.setTemplate(e.target.value); close(); } };
+      el.onchange = function (e) { var d = e.target.getAttribute('data-fd'); if (d) { setDim(d, e.target.value); changed(); } else if (e.target.hasAttribute('data-tpl')) { rv.kpi = rv.stage = rv.cell = rv.mon = rv.per = null; rv.sec = 'ov'; app.setTemplate(e.target.value); close(); } };
       el.onclick = function (e) { var b = e.target.closest('[data-per]'); if (!b) return; var v = b.getAttribute('data-per'); rv.per = v === 'all' ? v : +v; rv.mon = null; changed(); close(); };
     });
   }
@@ -431,27 +435,41 @@
     var c = colOf(d), o = {}; if (!c) return; if (!v) { delete st.dashboardFilters[c]; return; }
     m.rows.forEach(function (x) { if (x.dim[d] === v || d === 'eqno' && x.eqno === v) o[app.valueKey(x.raw[c])] = 1; }); st.dashboardFilters[c] = Object.keys(o);
   }
+  /* เส้นขั้นตอนของคดี: ขั้นที่เพิ่งเสร็จ → ขั้นที่อยู่ → ขั้นถัดไป · ทุกขั้นอยู่ในกล่องพับ */
+  function steps(x) {
+    var S = x.steps || [], n = S.filter(function (q) { return q.done; }).length; if (!S.length || !n && x.open === false) return '';
+    var at = x.at == null ? S.length : x.at, last = -1, wait = x.since ? Math.floor((m.now - x.since) / M.DAY) : null; S.forEach(function (q, i) { if (q.done) last = i; });
+    function one(i) {
+      var q = S[i], c = q.done ? 'ok' : i === at ? 'on' : i < last ? 'sk' : '', t = q.d ? (q.done ? '' : L('นัด ', 'Set for ')) + day(q.d) : i === at ? (wait != null ? L('อยู่ขั้นนี้ ' + num(wait) + ' วัน', num(wait) + ' days at this step') : '') : c === 'sk' ? L('ไม่มีวันที่', 'No date') : q.plan ? L('แผน ' + num(q.plan) + ' วัน', num(q.plan) + ' days planned') : '';
+      return '<li class="' + c + '"' + (i === at ? ' aria-current="step"' : '') + '><span>' + esc(q.s.n + '. ' + q.s.l) + (i === at && x.late > 0 ? ' <span class="pill err">' + L('ช้ากว่าแผน ' + num(x.late) + ' วัน', num(x.late) + ' days behind plan') + '</span>' : '') + '</span><small>' + t + '</small></li>';
+    }
+    var near = [last, at, at + 1].filter(function (i, k, a) { return i >= 0 && i < S.length && a.indexOf(i) === k; });
+    if (x.at == null) near = last >= 0 ? [last] : [];
+    return '<section class="rv-stp"><h3 class="sub-head">' + L('ขั้นตอนคดี', 'Case steps') + '</h3><ol>' + near.map(one).join('') + '</ol><details class="disclosure"><summary>' + L('ทุกขั้น เสร็จ ' + n + ' จาก ' + S.length, 'All steps, ' + n + ' of ' + S.length + ' done') + '</summary><ol>' + S.map(function (q, i) { return one(i); }).join('') + '</ol></details></section>';
+  }
   function detail(x) {
     var p = x.open == null ? null : pillDue(x), d = $('rvSide'), seen = {};
+    if (x.steps) m.stages.forEach(function (q) { seen[q.key] = 1; if (q.plan) seen[q.plan] = 1; });
     if (!d) { d = document.createElement('dialog'); d.id = 'rvSide'; d.className = 'dialog rv-side'; d.setAttribute('aria-labelledby', 'rvSideT'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.close(); }); }
     var F = m.columns.filter(function (c) { return x.raw[c.key] != null && x.raw[c.key] !== '' && !seen[c.key]; }).map(function (c) { var v = x.raw[c.key], t = v instanceof Date ? v.getHours() || v.getMinutes() : 0; return [esc(c.label), v instanceof Date ? day(v) + (t ? ' ' + v.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : '') : typeof v === 'number' ? num(v, 2) : esc(v)]; });
-    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + kvl(F) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
+    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + kvl(F) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
     d.querySelector('[data-tb]').onclick = function () { d.close(); app.showRow(x.raw, x.t); };
     d.showModal();
   }
   function onClick(e) {
     if (e.pointerType === 'touch') { var g = e.target; if (g.closest('[data-tip]') && !g.closest('.rv-secs')) setTimeout(function () { var k = g.closest('[data-k]'); showHint(k ? document.querySelector('#rdView [data-k="' + k.getAttribute('data-k') + '"]') : g); ht = setTimeout(unhint, 4000); }, 60); }
-    var b = e.target.closest('[data-k],[data-dim],[data-row],[data-sec],[data-cell],[data-unf],[data-pm],[data-org],[data-a]'); if (!b || b.disabled) return;
+    var b = e.target.closest('[data-k],[data-dim],[data-row],[data-sec],[data-cell],[data-stage],[data-unf],[data-pm],[data-org],[data-a]'); if (!b || b.disabled) return;
     var a = function (n) { return b.getAttribute('data-' + n); }, v;
     if (a('row') != null) { v = m.rows.filter(function (x) { return x.i === +a('row'); })[0]; if (v) detail(v); return; }
     if (a('k')) rv.kpi = a('k');
     else if (a('dim')) { v = curFilter(a('dim')); setDim(a('dim'), v && b.getAttribute('aria-pressed') === 'true' ? '' : a('val')); if (a('dim') === 'eqno') rv.sec = 'cm'; }
     else if (a('sec')) rv.sec = a('sec');
+    else if (a('stage')) rv.stage = rv.stage === a('stage') ? null : a('stage');
     else if (a('cell')) rv.cell = rv.cell === a('cell') ? null : a('cell');
     else if (a('pm') != null) rv.pm = a('pm');
     else if (a('org') != null) rv.org = a('org') === '' ? null : +a('org');
-    else if (a('unf')) { v = a('unf'); if (v === '@cell') rv.cell = null; else if (v === '@mon') rv.mon = null; else if (v === '@date') st.dashboardDateFrom = st.dashboardDateTo = ''; else delete st.dashboardFilters[v]; }
-    else if (a('a') === 'clear') { st.dashboardFilters = {}; st.dashboardDateFrom = st.dashboardDateTo = ''; rv.cell = rv.mon = null; }
+    else if (a('unf')) { v = a('unf'); if (v === '@cell') rv.cell = null; else if (v === '@stage') rv.stage = null; else if (v === '@mon') rv.mon = null; else if (v === '@date') st.dashboardDateFrom = st.dashboardDateTo = ''; else delete st.dashboardFilters[v]; }
+    else if (a('a') === 'clear') { st.dashboardFilters = {}; st.dashboardDateFrom = st.dashboardDateTo = ''; rv.cell = rv.mon = rv.stage = null; }
     else if (a('a') === 'slaedit') rv.slaEdit = !rv.slaEdit;
     changed();
   }

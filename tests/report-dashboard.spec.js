@@ -150,7 +150,7 @@ test('เมนูส่งออก: ดาวน์โหลด CSV จาก�
 
 /* ───── แดชบอร์ด ───── */
 const M = require('../report-dashboard.model.js');
-const { rdSheet } = require('./eng-fixtures.js');
+const { rdSheet, rdLitigation } = require('./eng-fixtures.js');
 const xl = (name, rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows, { cellDates: true }), 'S'); return { name, mimeType: 'application/octet-stream', buffer: Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx', cellDates: true })) }; };
 const openSheet = async (page, name, rows) => {
   await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
@@ -226,4 +226,51 @@ test('ส่งออกหน้าเดียวจบ (HTML) ไม่มี
   await page.evaluate(() => document.getElementById('loadTemplateBtn').click());
   await page.click('#biDoImport');
   expect(await page.evaluate(() => window.TanotDashboard.getState().customWidgets.length)).toBeGreaterThan(4);
+});
+
+test('อัปเดตด้วยไฟล์ใหม่: ตัวกรอง/สูตร/แบบรายงานอยู่ต่อ ฉบับเดิมไม่หาย ไฟล์ที่หัวไม่ตรงไม่ทับ', async ({ page }) => {
+  const head = ['Name', 'Team', 'Qty', 'Old'], up = (name, rows) => page.setInputFiles('#updateInput', { name, mimeType: 'application/octet-stream', buffer: book({ S: rows }) });
+  await openSheet(page, 'ม.ค.', [head, ['A', 'X', 1, 'o'], ['B', 'Y', 2, 'o'], ['C', 'X', 3, 'o']]);
+  await page.evaluate(() => { const s = window.TanotDashboard.getState(); s.columns.push({ key: 'f1', label: 'Double', type: 'number', formula: '[Qty]*2' }); s.dashboardFilters = { col_1: ['X'], col_0: ['A'] }; });
+  // หัวไม่ตรง = ไม่แตะข้อมูล
+  await up('อื่น.xlsx', [['foo', 'bar'], [1, 2]]);
+  await expect(page.locator('#ome-toast, .ome-toast, [class*="toast"]').first()).toContainText('ไม่ตรงกับรายงาน');
+  expect((await state(page)).rows).toBe(3);
+  // คอลัมน์สลับที่ + มีแถวชื่อรายงานนำ + คอลัมน์ใหม่ + ขาดคอลัมน์ Old
+  await up('ก.พ..xlsx', [['รายงานเดือน ก.พ.'], ['New', 'Qty', 'team ', 'Name'], ['n', 5, 'X', 'D'], ['n', 6, 'Y', 'E']]);
+  const dlg = page.locator('dialog[open]');
+  await expect(dlg).toContainText('Old');
+  await dlg.locator('[data-yes]').click();
+  await expect.poll(async () => (await state(page)).rows).toBe(2);
+  const s = await page.evaluate(() => { const q = window.TanotDashboard.getState(); return { file: q.fileName, f: q.dashboardFilters, col: q.columns.map((c) => c.label), r: q.rows[0], n: q.columns.find((c) => c.label === 'New').key }; });
+  expect(s.file).toBe('ก.พ..xlsx');
+  expect(s.f).toEqual({ col_1: ['X'] }); // 'A' ไม่มีในไฟล์ใหม่ = เอาออก
+  expect(s.r).toMatchObject({ col_0: 'D', col_1: 'X', col_2: 5, f1: 10, [s.n]: 'n' });
+  expect(new Set(s.col).size).toBe(5);
+  const kept = await db(page, 'reports');
+  expect(kept).toHaveLength(1);
+  expect(kept[0].rows).toHaveLength(3);
+  expect(kept[0].name).toContain('ม.ค.');
+});
+
+test('ขั้นตอนคดี: ขั้นที่อยู่ ฝ่าย ช้ากว่าแผน และกดกรองจากกราฟ', async ({ page }) => {
+  const names = ['สอบข้อเท็จจริง', 'ปรับข้อกฎหมาย', 'ออกหนังสือทวงถาม', 'เขียนคำฟ้อง', 'เขียนคำให้การ', 'ฟ้องแย้ง', 'ยื่นคำฟ้อง'];
+  const cols = ['เลขคดี', 'ฝ่าย', 'สถานะ', 'วันที่เปิดคดี'].concat(names.map((x, i) => (i + 1) + '. ' + x), names.map((x, i) => 'แผน ' + (i + 1))).map((l, i) => ({ key: 'c' + i, label: l, type: 'text' }));
+  const D = (d) => new Date(2026, 0, d), now = new Date(2026, 1, 10), R = (a) => Object.fromEntries(a.map((v, i) => ['c' + i, v]));
+  const plan = names.map(() => 5);
+  const m = M.build(cols, [
+    R(['1', 'โจทก์', 'เปิด', D(1), D(2), D(5), D(8), D(12), null, null, null].concat(plan)),
+    R(['2', 'จำเลย', 'เปิด', D(1), D(2), null, null, null, D(20), null, null].concat(plan)),
+    R(['3', 'โจทก์', 'ปิด', D(1), D(2), null, null, null, null, null, null].concat(plan))
+  ], 'legal', now);
+  const cur = (x) => (x.at == null ? null : x.steps[x.at].s.n);
+  expect(m.rows.map(cur)).toEqual([7, 6, null]); // โจทก์ข้ามขั้น 5–6 ของจำเลย · จำเลยไม่มีขั้น 3–4
+  expect(m.rows[0].late).toBe(40 - 25); // เปิดคดี 1 ม.ค. + 5 ขั้น × 5 วัน
+  await openSheet(page, 'คดี', rdLitigation());
+  const bar = page.locator('#rdView [data-stage]').first();
+  await bar.click();
+  await expect(page.locator('#rdView .rv-chips')).toBeVisible();
+  await expect(page.locator('#rdView [data-stage][aria-pressed="true"]')).toHaveCount(1);
+  await page.locator('#rdView [data-c="todo"] [data-row]').first().click();
+  await expect(page.locator('#rvSide .rv-stp [aria-current="step"]').first()).toBeVisible();
 });

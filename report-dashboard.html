@@ -500,6 +500,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
           <option value="organizational" data-i18n="domainOrganizationalOption">Organizational Dashboard</option>
           </select>
     <div id="utilityMenuPanel" class="rd-menu-pop" hidden>
+      <button type="button" class="btn ghost" data-trigger="updateDataBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="updateDataBtn">อัปเดตด้วยไฟล์ใหม่</span></button>
       <button type="button" class="btn ghost" data-trigger="presentationBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-presentation"/></svg><span data-i18n="toolPresent">นำเสนอ</span></button>
       <button type="button" class="btn ghost" data-trigger="dashboardFullBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span data-i18n="toolFull">เต็มจอ</span></button>
       <button type="button" class="btn ghost" data-trigger="bookmarkBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-bookmark"/></svg><span data-i18n="toolSaveView">บันทึกมุมมอง</span></button>
@@ -531,6 +532,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
   <div id="uploadCard">
     <div class="dropzone" id="dropZone" role="button" tabindex="0">
       <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" hidden>
+      <input type="file" id="updateInput" accept=".xlsx,.xls,.csv" hidden><button type="button" id="updateDataBtn" hidden></button>
       <svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg>
       <div class="dropzone-main" data-i18n="dropText">ลากไฟล์มาวางตรงนี้ หรือ</div>
       <label class="btn primary" id="pickBtn" for="fileInput" data-i18n="pickBtn">เปิดไฟล์</label>
