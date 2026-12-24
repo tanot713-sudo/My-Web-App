@@ -771,6 +771,9 @@
             'ไม่พบรูปคำศัพท์ในไฟล์นี้': 'No word pictures found in this file',
             'เปิดไฟล์ zip นี้ไม่ได้': 'Could not open this zip file',
             'ภาพ → คำ': 'Picture → word',
+            'คำ → ภาพ': 'Word → picture',
+            'นี่คืออะไร': 'What is this?',
+            'โหลดภาพไม่ได้': 'Could not load the picture',
             'จับคู่ภาพ': 'Match pictures',
             'ดูคำ': 'Show word',
             'ภาพ': 'Pictures',
@@ -1136,7 +1139,7 @@
         // โหมดย่อยที่กลับไปได้ → ชื่อที่แสดงในกล่องเรียนต่อ
         const RESUME_SUBS = {
             practice: { translate: 1, dictation: 1, flashcard: 1 },
-            pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpairs: 1 },
+            pack: { flashcard: 1, translate: 1, dictation: 1, cloze: 1, scramble: 1, pairs: 1, picword: 1, picpick: 1, picpairs: 1 },
             writing: { script: 'ฝึกเขียนตัวอักษร', compose: 'แต่งประโยคอิสระ', srsCompose: 'แต่งจากคำที่ทวน', dictation: 'ฟังแล้วเขียน', translate: 'แปลไทย→ภาษา', spell: 'คำที่สะกดผิด' },
             listen: { listening: 'ฟังเรื่องสั้น', shadowing: 'พูดตาม', subs: 'ซับไตเติล', roleplay: 'สนทนาสวมบทบาท', reader: 'อ่านจากข้อความ', daily: 'สรุปงานวันนี้', reading: 'อ่านเรื่องยาว', numbers: 'ตัวเลข-วันที่' },
         };
@@ -18942,7 +18945,7 @@
             const picByKey = useMemo(() => { const m = {}; picItems.forEach(h => { m[h.item.key] = h.id; }); return m; }, [picItems]);
             const candidates = useMemo(() => {
                 if (!prep) return [];
-                const q = LangCalc.queue(prep, srs, { kind: pmode === 'picword' ? 'w' : kind, level, n: pmode === 'picword' ? 400 : 40 });
+                const q = LangCalc.queue(prep, srs, { kind: pmode === 'picword' ? 'w' : kind, level, n: pmode === 'picword' ? prep.words.length : 40 });
                 return pmode === 'translate' ? q.filter(it => promptOf(it)) : pmode === 'picword' ? q.filter(it => picByKey[it.key]).slice(0, 40) : q;
             }, [prep, srs, kind, level, pmode, thCache, picByKey]);
             const counts = useMemo(() => prep ? {
@@ -18951,12 +18954,12 @@
             } : { due: 0, fresh: 0 }, [prep, srs, kind, level]);
             // ภาพหายไป (เอาออก/สลับภาษา) ขณะอยู่โหมดภาพ = กลับโหมดการ์ดคำ — ปุ่มโหมดภาพซ่อนอยู่ ไม่งั้นติดอยู่โหมดที่ไม่มีทางออก
             useEffect(() => {
-                if (prep && ((pmode === 'picword' && !picItems.length) || (pmode === 'picpairs' && picItems.length < 2))) setPmode('flashcard');
+                if (prep && ((pmode === 'picword' && !picItems.length) || (pmode === 'picpairs' && picItems.length < 2) || (pmode === 'picpick' && picItems.length < 4))) setPmode('flashcard');
             }, [prep, pmode, picItems.length]);
             const item = cur || candidates[0] || null;
             const sents = useMemo(() => (item && item.kind === 'w' && prep) ? LangCalc.sentencesFor(prep, item.id, 3) : [], [item, prep]);
             const th = item ? LangCalc.thaiOf(item, thCache) : null;
-            const isGame = pmode === 'cloze' || pmode === 'scramble' || pmode === 'pairs' || pmode === 'picpairs';
+            const isGame = pmode === 'cloze' || pmode === 'scramble' || pmode === 'pairs' || pmode === 'picpairs' || pmode === 'picpick' || (pmode === 'picword' && picItems.length >= 4); // ภาพไม่ถึง 4 = การ์ดเปิดดูแบบเดิม
             const aiOn = !!(window.AiClient && AiClient.available());
             const missing = item ? LangCalc.missingThai([item].concat(sents), thCache) : [];
 
@@ -19040,6 +19043,7 @@
                                         <button type="button" data-k="pmode-scramble" onClick={() => setPmode('scramble')} aria-pressed={pmode === 'scramble'}>{tx('เรียงประโยค')}</button>
                                         <button type="button" data-k="pmode-pairs" onClick={() => setPmode('pairs')} aria-pressed={pmode === 'pairs'}>{tx('จับคู่')}</button>
                                         {picItems.length > 0 && <button type="button" data-k="pmode-picword" onClick={() => setPmode('picword')} aria-pressed={pmode === 'picword'}>{tx('ภาพ → คำ')}</button>}
+                                        {picItems.length > 3 && <button type="button" data-k="pmode-picpick" onClick={() => setPmode('picpick')} aria-pressed={pmode === 'picpick'}>{tx('คำ → ภาพ')}</button>}
                                         {picItems.length > 1 && <button type="button" data-k="pmode-picpairs" onClick={() => setPmode('picpairs')} aria-pressed={pmode === 'picpairs'}>{tx('จับคู่ภาพ')}</button>}
                                 </HeadModes>
 
@@ -19163,8 +19167,10 @@
             const [sel, setSel] = useState(null);       // จับคู่: { side, id }
             const [done, setDone] = useState({});       // จับคู่: id ที่จับถูกแล้ว
             const [bad, setBad] = useState(false);
+            const [broken, setBroken] = useState(false); // เลือก 1 ใน 4: ภาพโหลดไม่ได้ = ข้ามข้อ ไม่ให้คะแนน
             const srsRef = useRef(srs); srsRef.current = srs;
             const picsRef = useRef(pics); picsRef.current = pics;
+            const isPicQuiz = game === 'picword' || game === 'picpick';
             const rated = useRef({});
             const nextRef = useRef(null);
             useEffect(() => { lucide.createIcons(); });
@@ -19178,11 +19184,17 @@
             useEffect(() => {
                 const seed = Math.floor(Math.random() * 1e9);
                 rated.current = {};
-                setPicked(null); setAns([]); setRes(null); setSel(null); setDone({}); setBad(false);
+                setPicked(null); setAns([]); setRes(null); setSel(null); setDone({}); setBad(false); setBroken(false);
                 const base = { mode: game, level, thCache };
                 if (game === 'picpairs') {   // L9: จับคู่คำ ↔ ภาพ (เฉพาะคำที่มีภาพที่ผ่านแล้ว) — ผลเขียนลงการ์ด ::w:: เดิมแบบเดียวกับจับคู่
                     const p = LangCalc.pics.picPairs(prep, srsRef.current, picsRef.current, { level, seed, n: 5 });
                     setQ(p ? { game, p, items: p.items } : { game, empty: true });
+                    return;
+                }
+                if (isPicQuiz) {
+                    const g = LangCalc.pics.picQuiz(prep, srsRef.current, picsRef.current, { level, seed });
+                    setQ(g ? { game, item: g.item, g } : { game, empty: true });
+                    if (g && game === 'picpick') speak(g.item.t, lang.code);
                     return;
                 }
                 if (game === 'pairs') {
@@ -19206,19 +19218,20 @@
                     const el = document.activeElement;
                     if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
                     if (!q || q.empty || q.game !== game) return;
-                    if (game === 'cloze' && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) { e.preventDefault(); chooseCloze(+e.key - 1); }
+                    if ((game === 'cloze' || (isPicQuiz && !broken)) && picked === null && /^[1-9]$/.test(e.key) && +e.key <= q.g.options.length) { e.preventDefault(); choose(+e.key - 1); }
                     else if (game === 'scramble' && !res && e.key === 'Backspace' && ans.length) { e.preventDefault(); setAns(a => a.slice(0, -1)); }
                 };
                 window.addEventListener('keydown', onKey);
                 return () => window.removeEventListener('keydown', onKey);
             });
 
-            const chooseCloze = (i) => {
+            const choose = (i) => {
                 if (picked !== null || !q) return;
                 const ok = i === q.g.correct;
                 setPicked(i);
                 rate(q.item, ok ? 3 : 1);
                 if (ok) setXp(x => x + 2);
+                if (isPicQuiz) speak(q.item.t, lang.code);
             };
             const checkScramble = () => {
                 const r = LangCalc.checkOrder(q.g, ans);
@@ -19247,6 +19260,50 @@
             if (q.empty) return <div className="card empty" data-k="gameEmpty">{tx('ไม่มีคำที่เล่นเกมนี้ได้ในระดับนี้')}</div>;
             const btn = 'btn lg !h-auto !min-h-11 whitespace-normal break-words';
 
+            // ภาพ → คำ / คำ → ภาพ: ตอบแล้วเหลือแค่ตัวที่เลือกกับตัวที่ถูก (มีคำแปล) ปุ่มเดียวคือข้อต่อไป
+            if (isPicQuiz) {
+                const { g, item } = q;
+                const answered = picked !== null, ok = picked === g.correct;
+                const img = (src, size) => <img src={src} alt="" width={size} height={size} draggable="false" onError={() => setBroken(true)} />;
+                const say = <button type="button" data-k="quizSay" onClick={() => speak(item.t, lang.code)} className="btn icon lp-say shrink-0" aria-label={tx('ฟังเสียง')}><Volume2 /></button>;
+                const shown = g.options.map((o, i) => i).filter(i => !answered || i === picked || i === g.correct);
+                return (
+                    <div className="lp-stage" data-k="gameCard">
+                        {broken && !answered ? <div className="lp-mid"><p className="callout" role="alert" data-k="quizBroken">{tx('โหลดภาพไม่ได้')}</p></div> : (
+                            <div className="lp-mid">
+                                {game === 'picword' && !answered && <h3 className="lp-ask sm">{tx('นี่คืออะไร')}</h3>}
+                                {game === 'picword' && <div className={`lp-pic${answered ? ' small' : ''}`} data-k="quizPic">{img(g.options[g.correct].pic, 512)}</div>}
+                                {(game === 'picpick' || answered) && (
+                                    <div className="flex items-center gap-3">
+                                        <p className={`lp-word${answered || item.t.length > 6 ? ' small' : ''}`} data-k="quizWord" data-i18n-skip lang={lang.code}>{item.t}</p>
+                                        {say}
+                                    </div>
+                                )}
+                                {(game === 'picpick' || answered) && item.ipa && <p className="lp-read" data-i18n-skip>{LangCalc.ipaText(item.ipa)}</p>}
+                                {answered && <p className="lp-ask sm" data-k="quizThai" data-i18n-skip>{g.options[g.correct].th}</p>}
+                                {answered && <p className="sr-only" role="status" data-k="gameResult" data-r={ok ? 'correct' : 'wrong'}>{ok ? tx('ถูกต้อง') : tx('ยังไม่ถูก')}</p>}
+                            </div>
+                        )}
+                        {!(broken && !answered) && (
+                            <div className={`lp-four${shown.length === 1 ? ' one' : ''}`} role="group" aria-label={tx('ตัวเลือก')}>
+                                {shown.map(i => {
+                                    const o = g.options[i], cls = !answered ? '' : i === g.correct ? 'bg-green-50 text-ok-ink' : 'bg-red-50 text-err-ink';
+                                    return (
+                                        <button key={i} type="button" data-k="quizOpt" data-i={i} aria-disabled={answered} onClick={() => choose(i)}
+                                            aria-label={game === 'picpick' && !answered ? tx('ภาพที่ {n}', { n: i + 1 }) : undefined}
+                                            className={`btn item ${game === 'picpick' ? 'pic ' : ''}${cls}`}>
+                                            {game === 'picpick' ? <span className="lp-pic">{img(o.pic, 256)}</span> : <span data-i18n-skip lang={lang.code}>{o.item.t}</span>}
+                                            {answered && !ok && <small data-i18n-skip>{o.th}</small>}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        )}
+                        {(answered || broken) && <button type="button" ref={nextRef} data-k="gameNext" onClick={next} className="btn primary lg w-full">{tx('ข้อต่อไป')}</button>}
+                    </div>
+                );
+            }
+
             if (game === 'cloze') {
                 const { g, item } = q;
                 const answered = picked !== null, ok = answered && picked === g.correct;
@@ -19258,7 +19315,7 @@
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-label={tx('ตัวเลือก')}>
                             {g.options.map((o, i) => (
                                 <button key={i} type="button" data-k="clozeOpt" data-i={i} disabled={answered && i !== picked && i !== g.correct}
-                                    onClick={() => chooseCloze(i)}
+                                    onClick={() => choose(i)}
                                     className={`${btn} justify-start ${answered && i === g.correct ? 'primary' : answered && i === picked ? 'danger' : ''}`}>
                                     <span className="opacity-60 mr-2">{i + 1}</span><span data-i18n-skip lang={lang.code}>{o}</span>
                                 </button>

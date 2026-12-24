@@ -1471,10 +1471,57 @@
       return { left: left, right: right, items: hit.map(function (h) { return h.item; }) };
     }
 
+    // ชื่อไทยของภาพ เรียงตรงกับ CONCEPTS — ชุดคำหลายภาษามีแต่คำแปลอังกฤษหรือนิยามยาว เกมภาพจึงใช้ชื่อของภาพ
+    var THAI = [
+      'แอปเปิล กล้วย ส้ม องุ่น สตรอว์เบอร์รี แตงโม มะม่วง มะนาวเหลือง สับปะรด ลูกแพร์ ลูกพีช มะพร้าว',
+      'มะเขือเทศ มันฝรั่ง แครอท หัวหอม กระเทียม ข้าวโพด แตงกวา เห็ด กะหล่ำปลี ฟักทอง',
+      'ข้าว ขนมปัง เส้นก๋วยเตี๋ยว ไข่ นม ชีส เนย ปลา ไก่ เนื้อหมู เนื้อวัว กุ้ง ซุป สลัด เค้ก คุกกี้ ไอศกรีม ช็อกโกแลต ลูกอม น้ำตาล เกลือ กาแฟ ชา น้ำ น้ำผลไม้ เบียร์ ไวน์ พิซซ่า แฮมเบอร์เกอร์ แซนด์วิช ไส้กรอก น้ำผึ้ง',
+      'หมา แมว นก ม้า วัว หมู แกะ แพะ เป็ด กระต่าย หนู ช้าง เสือ สิงโต หมี ลิง งู เต่า กบ ผีเสื้อ ผึ้ง มด แมงมุม ปู วาฬ โลมา ฉลาม หมาป่า จิ้งจอก กวาง ยีราฟ เพนกวิน นกฮูก นกอินทรี อูฐ จระเข้',
+      'หัว ตา หู จมูก ปาก ฟัน มือ นิ้ว แขน ขา เท้า หัวใจ ผม ลิ้น สมอง เข่า',
+      'ทารก เด็กผู้ชาย เด็กผู้หญิง หมอ ครู พยาบาล ชาวนา เชฟ ตำรวจ',
+      'บ้าน ประตู หน้าต่าง โต๊ะ เก้าอี้ เตียง โซฟา โคมไฟ กุญแจ นาฬิกา กระจก โทรทัศน์ โทรศัพท์ ตู้เย็น ชักโครก ห้องครัว หลังคา บันได ขวด ถ้วย จาน ชาม ช้อน ส้อม มีด ร่ม',
+      'กระเป๋า กระเป๋าเดินทาง หนังสือ ปากกา ดินสอ กระดาษ กรรไกร ผ้าเช็ดตัว สบู่ แปรงสีฟัน เทียน ไม้กวาด บันไดพาด ค้อน คอมพิวเตอร์ แล็ปท็อป กล้อง กระเป๋าสตางค์ แหวน สร้อยคอ กล่อง ตะกร้า ถัง เชือก หนังสือพิมพ์ ซองจดหมาย',
+      'เสื้อเชิ้ต กางเกง ชุดเดรส กระโปรง รองเท้า ถุงเท้า หมวก เสื้อโค้ต แว่นตา ผ้าพันคอ ถุงมือ เข็มขัด นาฬิกาข้อมือ',
+      'รถยนต์ รถเมล์ รถไฟ จักรยาน มอเตอร์ไซค์ เครื่องบิน เรือใหญ่ เรือ รถบรรทุก แท็กซี่ เฮลิคอปเตอร์ สะพาน สนามบิน ไฟจราจร',
+      'ดวงอาทิตย์ ดวงจันทร์ ดาว เมฆ ฝน หิมะ ภูเขา แม่น้ำ ทะเล ชายหาด ทะเลสาบ ต้นไม้ ดอกไม้ ใบไม้ หญ้า ป่า ไฟ รุ้ง เกาะ น้ำตก หิน ทราย ภูเขาไฟ ทะเลทราย ฟ้าผ่า',
+      'โรงเรียน โรงพยาบาล โบสถ์ วัด ร้านค้า ตลาด ร้านอาหาร โรงแรม ธนาคาร ปราสาท หอคอย ฟาร์ม สวนสาธารณะ สวนสัตว์ ห้องสมุด พิพิธภัณฑ์ โรงงาน สนามกีฬา',
+      'เงิน ลูกบอล ของขวัญ ลูกโป่ง กลอง กีตาร์ เปียโน ไวโอลิน ยา ของเล่น ตุ๊กตา ว่าว แผนที่ กระดิ่ง แม่กุญแจ แบตเตอรี่ หลอดไฟ ถ้วยรางวัล มงกุฎ ดาบ เต็นท์ ป้ายชื่อ กระเป๋าเอกสาร หนังสือเดินทาง'
+    ].join(' ').split(' ');
+    function thai(id) { return has(ORDER, id) ? THAI[ORDER[id]] || '' : ''; }
+    // ภาพที่หน้าตาใกล้กันหรือซ้อนกัน (เห็นภาพหนึ่งแล้วตอบอีกคำก็ไม่ผิดชัด) — ห้ามอยู่ข้อเดียวกันในเกมเลือก 1 ใน 4
+    var ALIKE = [
+      'sea lake river beach island waterfall', 'ship boat', 'beef pork', 'orange peach', 'orange lemon', 'grape strawberry', 'rice soup bowl noodles salad',
+      'coffee tea cup', 'water juice milk beer wine bottle', 'cookie bread cake chocolate', 'candy chocolate', 'sugar salt', 'butter cheese', 'hamburger sandwich', 'plate bowl', 'spoon fork',
+      'whale dolphin shark fish', 'eagle owl bird duck chicken', 'wolf fox dog', 'sheep goat', 'cow horse deer', 'tiger lion cat', 'bee ant spider butterfly',
+      'head hair boy girl', 'nose mouth tongue tooth', 'hand finger arm glove', 'leg foot knee', 'boy girl baby', 'doctor nurse hospital medicine', 'teacher school library book',
+      'chef kitchen restaurant', 'house farm door roof window', 'house hotel school hospital bank museum factory', 'church temple castle tower', 'shop market restaurant', 'stadium zoo park',
+      'television computer laptop', 'chair sofa', 'pen pencil', 'paper envelope newspaper map book', 'bag suitcase briefcase basket', 'bag wallet', 'box gift', 'money bank wallet', 'clock watch', 'lamp light-bulb candle fire',
+      'refrigerator kitchen', 'shirt coat dress skirt', 'shoe sock', 'scarf towel', 'car taxi', 'bus truck train', 'bicycle motorcycle', 'airplane airport helicopter', 'key lock',
+      'moon star sun', 'cloud rain snow lightning rainbow', 'umbrella rain', 'mountain volcano', 'tree forest leaf', 'grass park farm', 'flower leaf', 'rock sand desert', 'beach sand sun', 'guitar violin', 'ball balloon', 'toy doll', 'name-tag passport'
+    ].map(function (x) { return x.split(' '); });
+    function alike(a, b) { return a === b || ALIKE.some(function (g) { return g.indexOf(a) >= 0 && g.indexOf(b) >= 0; }); }
+    // เกมเลือก 1 ใน 4 (ภาพ → คำ และ คำ → ภาพ): คำถาม = คำแรกในคิวของระดับที่มีภาพ · ตัวหลอก = คำที่มีภาพในชุดเดียวกัน
+    // เลี่ยงภาพคล้ายกัน (ภาพมีน้อยจนไม่พอ = ยอมใช้) · คำเขียนเหมือนกันไม่อยู่ข้อเดียวกันเสมอ → {options:[{item,pic,th}], correct} | null
+    function picQuiz(prep, srs, map, opts) {
+      opts = opts || {};
+      var words = (prep && prep.words) || [], lang = prep && prep.langId;
+      var hit = withPics(queue(prep, srs, { kind: 'w', level: opts.level, n: words.length, now: opts.now }), map, lang)[0];
+      if (!hit) return null;
+      var got = [hit], pool = shuffle(withPics(words, map, lang), Number(opts.seed) || 0);
+      [true, false].forEach(function (strict) {
+        pool.forEach(function (h) {
+          if (got.length < 4 && !got.some(function (g) { return g.concept === h.concept || g.item.t === h.item.t || (strict && alike(g.concept, h.concept)); })) got.push(h);
+        });
+      });
+      if (got.length < 4) return null;
+      var options = shuffle(got, (Number(opts.seed) || 0) + 1);
+      return { item: hit.item, options: options.map(function (h) { return { item: h.item, pic: urlOf(h.id), th: thai(h.concept) }; }), correct: options.indexOf(hit) };
+    }
+
     return {
       KEY: KEY, MAX_BATCH: MAX_BATCH, MIN_REMAINING: MIN_REMAINING, CONCEPTS: CONCEPTS.map(function (c) { return c.id; }),
       WORK: WORK, zipId: zipId, known: known, promptOf: promptOf, presetOf: presetOf, PHOTOS: PHOTOS.map(function (x) { return x.id; }), photoId: photoId, photoPic: photoPic, nextPhotos: nextPhotos, lookup: lookup, conceptOf: conceptOf, clean: clean, urlOf: urlOf, okId: okId,
-      sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs
+      sceneConcept: sceneConcept, scenePic: scenePic, nextBatch: nextBatch, shouldStop: shouldStop, counts: counts, list: list, withPics: withPics, picPairs: picPairs, ALIKE: ALIKE, thai: thai, picQuiz: picQuiz
     };
   })();
 

@@ -15,7 +15,7 @@ test('หน้าเลือกแอป: ครบทุกหน้าขอ
   expect(got.every((t) => t[2])).toBe(true);
   // ครบทุกหน้าของหมวดงานในเมนู (เพิ่มหน้าใน MENU แล้วลืมไอคอน = ล้มตรงนี้)
   const menu = await page.evaluate(() => { const out = []; const walk = (n) => (n.children || []).forEach((c) => { if (c.href) out.push(c.href); else walk(c); }); walk(window.OME_MENU.find((n) => n.key === 'work')); return out; });
-  expect([...got.map((t) => t[1].replace('#open', '')), 'apps.html'].sort()).toEqual(menu.sort());
+  expect(got.map((t) => t[1].replace('#open', '')).sort()).toEqual(menu.sort());
   expect(craft).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -25,6 +25,76 @@ test('หน้าเลือกแอป: กดแล้วเข้าหน
   await page.goto('/apps.html');
   await page.locator('#appGrid').getByRole('link', { name: /Plano/ }).click();
   await expect(page).toHaveURL(/cad-pro\.html/);
+});
+
+test('กด "งาน" ในเมนูข้าง (คอม) = มาหน้าเลือกแอป', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/index.html');
+  await page.locator('.ome-hamburger').click();
+  await page.locator('.ome-drawer a.ome-menu-link', { hasText: /^\s*งาน\s*$/ }).click();
+  await expect(page).toHaveURL(/apps\.html$/);
+});
+
+test('แถบข้าง: ชื่อโปรแกรมตรงกับหน้าเลือกแอปทั้งไทย/อังกฤษ · กาง "งาน" ครั้งเดียวเห็นครบ · กางทีละหมวด · การลงทุนยังกางได้', async ({ page }) => {
+  const errors = await prepare(page);
+  await page.goto('/apps.html');
+  await page.locator('.ome-hamburger').click();
+  const m = page.locator('.ome-menu'), tg = (n) => m.getByRole('button', { name: n });
+  await tg('ขยาย งาน').first().click();
+  for (const l of ['en', 'th']) {
+    await page.evaluate((x) => window.OME_LANG.set(x), l);
+    const [side, tiles] = await page.evaluate(() => [
+      [...document.querySelectorAll('.ome-menu > .ome-menu-children.open a')].map((a) => a.textContent),
+      [...document.querySelectorAll('#appGrid .tile-title')].map((a) => a.textContent)]);
+    expect(side.sort(), l).toEqual(tiles.sort());
+  }
+  await tg('ขยาย ชีวิตประจำวัน').click();
+  await expect(tg('ขยาย งาน').first()).toHaveAttribute('aria-expanded', 'false');
+  await tg('ขยาย การลงทุน').click();
+  await expect(tg('ขยาย ชีวิตประจำวัน')).toHaveAttribute('aria-expanded', 'true');
+  await expect(m.getByRole('link', { name: 'พันธบัตรรัฐบาล' })).toBeInViewport();
+  expect(errors).toEqual([]);
+});
+
+test('แถบข้าง: ใช้ล่าสุด 4 หน้า ใหม่สุดก่อน ไม่นับหน้านี้/หน้าหมวด · ไม่มีข้อมูล = ไม่แสดง · ข้อมูลเสียไม่พัง', async ({ page }) => {
+  const errors = await prepare(page);
+  await page.goto('/credits.html');
+  const open = async (v) => { await page.evaluate((x) => localStorage.setItem('tanot:nav:last', x), v); await page.keyboard.press('Escape'); await page.locator('.ome-hamburger').click(); };
+  const got = () => page.locator('.ome-menu-latest a').allTextContents();
+  await open('{}'); expect(await got()).toEqual([]);
+  await open('[bad'); expect(await got()).toEqual([]);
+  await open(JSON.stringify({ 'credits.html': 99, 'apps.html': 98, 'word-pro.html': 5, 'invest-stock.html': 9, 'health.html': 7, 'cad.html': 6, 'car.html': 1 }));
+  expect(await got()).toEqual(['หุ้น', 'สุขภาพ', 'CAD', 'Verbo']);
+  await page.evaluate(() => window.OME_LANG.set('en'));
+  await expect(page.locator('.ome-menu-latest .ome-menu-cat')).toHaveText('Recently used');
+  await page.locator('.ome-menu-latest a').last().click();
+  await expect(page).toHaveURL(/word-pro\.html/);
+  expect(errors).toEqual([]);
+});
+
+test('หน้าเลือกแอป: มือถือแถวละ 4 · มือถือนอน 7 · iPad ตั้ง 4 · iPad นอน/คอม 5 และกล่องเต็มความสูงจอ · ชื่อไม่ถูกตัด ไม่ล้นจอ (ไทย/อังกฤษ)', async ({ page }) => {
+  await prepare(page);
+  await page.goto('/apps.html');
+  for (const [w, h, per] of [[360, 740, 4], [390, 844, 4], [844, 390, 7], [768, 1024, 4], [820, 1180, 4], [1180, 820, 5], [1366, 650, 7], [1366, 680, 5], [1440, 900, 5], [1920, 1080, 5]]) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const l of ['en', 'th']) {
+      const r = await page.evaluate((lang) => {
+        window.OME_LANG.set(lang);
+        const as = [...document.querySelectorAll('#appGrid a')], top = as[0].getBoundingClientRect().top;
+        return {
+          per: as.filter((a) => a.getBoundingClientRect().top === top).length,
+          wide: document.documentElement.scrollWidth > innerWidth,
+          bad: as.filter((a) => { const t = a.querySelector('.tile-title').getBoundingClientRect(), b = a.getBoundingClientRect(), i = a.querySelector('img').getBoundingClientRect(); return t.width > b.width || t.height > 30 || i.width > b.width || Math.abs(i.width - i.height) > 0.5; }).map((a) => a.textContent),
+        };
+      }, l);
+      expect(r, `${w} ${l}`).toEqual({ per, wide: false, bad: [] });
+      if (w > 701 && h >= 670) { // ไม่โล่งด้านล่าง และทั้งหน้าพอดีจอ
+        const box = await page.locator('#appGrid').boundingBox();
+        expect(h - box.y - box.height, `${w} ที่ว่างใต้กล่อง`).toBeLessThan(110);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight - innerHeight), { message: `${w} เลื่อน` }).toBeLessThanOrEqual(2); // ฟุตเตอร์จัดตำแหน่งใหม่หลัง resize 150ms
+      }
+    }
+  }
 });
 
 test('หน้าเลือกแอป: ภาษาอังกฤษ', async ({ page }) => {

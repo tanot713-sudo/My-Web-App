@@ -91,9 +91,9 @@ test.describe('ค้นหาด่วน (palette)', () => {
     await expect(page.locator('.ome-pal-label', { hasText: 'เพิ่มรายจ่าย' })).toBeVisible();
 
     await page.keyboard.type('ตรวจเอกสาร');
-    await expect(page.locator('.ome-pal-row').first()).toContainText('ตรวจสอบเอกสาร'); // มาจาก keywords
+    await expect(page.locator('.ome-pal-row').first()).toContainText('ตรวจคำ'); // มาจาก keywords
     await page.fill('.ome-pal-input', 'excel');
-    await expect(page.locator('.ome-pal-row').first()).toContainText('งาน Excel');
+    await expect(page.locator('.ome-pal-row').first()).toContainText('Table');
     await page.fill('.ome-pal-input', 'จำลองคน');
     await expect(page.locator('.ome-pal-row').first()).toContainText('เร็วๆ นี้'); // หน้าที่ยังไม่ทำแสดงป้ายกำกับ
     await page.fill('.ome-pal-input', 'ไม่มีอะไรตรงกับคำนี้แน่นอน');
