@@ -1,9 +1,11 @@
 /* codespace-make.js — หน้าสร้างของใช้จริงทีละขั้น (codespace-make.html): ของที่สร้างอยู่เต็มจอ แผ่นโค้ดอยู่ล่าง · จบแล้วเปิดใช้จากหน้าเดียวกัน
-   #examdays = ใช้งาน (หรือขั้นที่ค้าง) · #examdays/3 = แก้ขั้น 3 · ขั้น/ตัวรัน/ตัวตรวจ: codespace-make-core.js · กฎ: docs/rules/codespace.md */
+   #examdays = ใช้งาน (หรือขั้นที่ค้าง) · #examdays/3 = แก้ขั้น 3 · #flashcards = แฟลชการ์ดคำสั่งโค้ด (codespace-make-cards.js)
+   ขั้น/ตัวรัน/ตัวตรวจ: codespace-make-core.js · กฎ: docs/rules/codespace.md */
 (function (root) {
   'use strict';
-  var M = root.CodeSpaceMake, N = M.STEPS.length, DRAFTS = 'tanot:codespace:workdrafts', DAY = 864e5, page = document.getElementById('mk');
-  var T = root.OME_I18N.scope('csmake', {
+  var WORK = { examdays: root.CodeSpaceMake, flashcards: root.CodeSpaceCards }, M = WORK.examdays, N = M.STEPS.length, DRAFTS = 'tanot:codespace:workdrafts', DAY = 864e5, page = document.getElementById('mk');
+  function T(k, v) { return M.text && k in M.text ? M.T(k, v) : G(k, v); } // ข้อความของชิ้นงานมาก่อนข้อความกลาง
+  var G = root.OME_I18N.scope('csmake', {
     th: {
       name: 'ตัวนับวันสอบ', base: 'ฐาน', all: 'โค้ดทั้งหมด', close: 'ปิด', check: 'ตรวจ', checking: 'กำลังตรวจ', next: 'ขั้นต่อไป', use: 'เปิดใช้', hint: 'คำใบ้', reveal: 'ดูเฉลย', reset: 'เริ่มขั้นนี้ใหม่', editor: 'โค้ดของขั้นนี้', keys: 'คำสั่ง', edit: 'แก้', line: 'บรรทัด {n}', of: 'ขั้น {n} จาก {all}', bolt: 'Bolt ต่อให้',
       add: 'เพิ่มวันสอบ', subject: 'วิชา', date: 'วันสอบ', save: 'บันทึก', cancel: 'ยกเลิก', del: 'ลบ {v}', need: 'ใส่ชื่อวิชาและวันสอบ', full: 'พื้นที่เก็บเต็ม บันทึกไม่ได้', broken: 'โค้ดนี้ยังทำงานไม่ได้', times: 'ดูเมื่อถึงวัน', t0: 'ตอนนี้', t1: 'วันสอบ', t2: 'หลังสอบ', today: 'วันนี้',
@@ -46,7 +48,8 @@
   function list() { return M.parts(codes(), level(), M.ctx(P)); }
 
   /* ── ของที่สร้าง: รันโค้ดแล้ววาดจากข้อความที่ได้ ── */
-  async function run() { // รันสด · ระหว่างพิมพ์โค้ดยังไม่ครบ = คงภาพล่าสุดไว้
+  function run() { return M.view ? M.view.run(ui) : days(); }
+  async function days() { // รันสด · ระหว่างพิมพ์โค้ดยังไม่ครบ = คงภาพล่าสุดไว้
     var no = ++liveNo, cfg = { store: P.store, now: null };
     if (S && S.time) { var e = await M.once(M.program(list()), cfg); if (no !== liveNo) return; if (e.error || !e.vars.exam) return; cfg.now = e.vars.exam + DAY * (S.time === 1 ? .4 : 1.4); }
     var r = await M.once(M.program(list()), cfg); if (no !== liveNo) return;
@@ -67,6 +70,7 @@
       if (S !== me || r.error) { run(); return; } liveNo++; draw(r.state); // รันที่ค้างอยู่ใช้ข้อมูลก่อนเหตุการณ์นี้ จึงต้องทิ้ง
     });
   }
+  var ui = { T: T, el: el, btn: btn, ibtn: ibtn, icon: icon, dialog: dialog, store: store, list: list, state: function () { return S; }, work: function () { return P; }, box: function () { return page.querySelector('.mk-tool'); } };
   function store(v) { if (JSON.stringify(v) === JSON.stringify(P.store)) return true; var old = P.store; P.store = v; mine = Date.now(); if (M.keep(v)) return true; P.store = old; return false; }
   function draw(s) {
     var box = page.querySelector('.mk-tool'), kids = [], prev = box.dataset.n || ''; if (!s) s = { title: '', count: '', unit: '', day: '', rows: [] };
@@ -159,16 +163,16 @@
     if (!bad && !first && P.step > i + 1) { bad = await M.check(codes(), P.step - 1, c, Date.now()); if (S !== me) return; if (bad) { n = P.step; bad = { why: 'later', line: 0 }; } }
     S.busy = false;
     if (bad) { S.fails++; S.at = bad.line; S.msg = n ? T('elater', { n: n }) : reason(bad); paint(); run(); return; }
-    var r = await M.once(M.program(list()), { store: {} }); if (S !== me) return;
-    if (i === 0 && !r.error) P.name = r.state.title.trim(); if (i === 1 && !r.error && r.vars.exam) P.date = M.iso(r.vars.exam);
+    var r = M.view ? null : await M.once(M.program(list()), { store: {} }); if (S !== me) return;
+    if (r && i === 0 && !r.error) P.name = r.state.title.trim(); if (r && i === 1 && !r.error && r.vars.exam) P.date = M.iso(r.vars.exam);
     P.code[i] = S.code; P.step = Math.max(P.step, i + 1); draft(i, null); mine = Date.now(); if (!M.save(P)) { S.msg = T('full'); S.at = 0; paint(); return; }
     if (first && !S.peek && root.LearnCore) root.LearnCore.award('coding', i === N - 1 ? 30 : 10);
     S.ok = T(first ? 'd' + (i + 1) : 'saved'); [].forEach.call(page.querySelectorAll('.mk-seg i'), function (d, k) { if (k < P.step && k !== i) d.className = 'on'; }); paint(); run(); document.getElementById('mk-go').focus({ preventScroll: true });
   }
   function route() {
     clearTimeout(timer); liveNo++; [].forEach.call(document.querySelectorAll('dialog[open]'), function (d) { d.close(); });
-    P = M.load(); var m = /^#\w+\/(\d+)$/.exec(location.hash), i = m ? Number(m[1]) - 1 : P.step;
-    if (i < 0 || i > P.step) i = P.step; if (P.step > 5 && i === 1 || P.step > 6 && (i === 0 || i === 5)) i = P.step; // ขั้นที่ถูกแทนไปแล้วไม่อยู่ในโปรแกรม
+    M = WORK[(/^#(\w+)/.exec(location.hash) || [])[1]] || WORK.examdays; N = M.STEPS.length; P = M.load(); var m = /^#\w+\/(\d+)$/.exec(location.hash), i = m ? Number(m[1]) - 1 : P.step;
+    if (i < 0 || i > P.step) i = P.step; if (M.gone && M.gone(i, P.step)) i = P.step;
     if (i >= N) S = null; else { var d = (drafts()[M.ID] || {})[i]; S = { i: i, code: typeof d === 'string' ? d : P.code[i] && i < P.step ? P.code[i] : M.starter(i, M.ctx(P)), fails: 0, hints: 0, msg: null, ok: null, at: 0, time: 0 }; }
     layout();
   }
@@ -179,7 +183,7 @@
   if (vv) { vv.addEventListener('resize', view); document.addEventListener('focusout', function () { setTimeout(view, 50); }); }
 
   root.addEventListener('hashchange', route);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && P) run(); }); // ข้ามวันแล้วเปิดกลับมา = นับใหม่
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && P && !M.view) run(); }); // ข้ามวันแล้วเปิดกลับมา = นับใหม่
   root.OME_LANG.onChange(function () { if (S) S.msg = S.ok = null; layout(); });
   root.TanotData.onChange(function (keys) { if (keys.indexOf(M.WORKS) < 0 || Date.now() - mine < 1500) return; var n = M.load(); if (S && (n.step === P.step || S.busy)) { P.store = n.store; run(); return; } route(); });
   root.OME_PAGE_LIVE_LANG = true; route();

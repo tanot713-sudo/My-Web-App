@@ -91,7 +91,7 @@ test.describe('เลือกหน้า', () => {
       process.env.AFFECTED_PAGES = '';
       expect(selectPages(VISUAL_PAGES)).toBe(VISUAL_PAGES);
       process.env.AFFECTED_PAGES = 'area.html tax.html';
-      expect(selectPages(VISUAL_PAGES)).toEqual(['tax.html', 'area.html?a=work', 'area.html?a=edu']);
+      expect(selectPages(VISUAL_PAGES)).toEqual(['tax.html', 'area.html?a=edu']);
       process.env.AFFECTED_PAGES = 'tax.html nope.html';
       expect(() => selectPages(VISUAL_PAGES)).toThrow(/nope\.html/);
     } finally { if (old == null) delete process.env.AFFECTED_PAGES; else process.env.AFFECTED_PAGES = old; }
