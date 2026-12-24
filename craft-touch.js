@@ -166,6 +166,8 @@
         finally { requestAnimationFrame(function () { requestAnimationFrame(thaw); }); }
       }, 40);
     }
+    /* เฟรมวาดช้า (แบบใหญ่/เครื่องช้า): ตัวจับเวลากดค้างครบก่อนหรือหลังการขยับ/ยกนิ้วที่เกิดไปแล้ว → ตัดสินจากเวลาของนิ้วจริง */
+    function judge(e) { if (view && (mode === 'wait' || mode === 'held')) mode = e.timeStamp - at < HOLD_MS ? 'wait' : 'held'; }
     function onMove(e) {
       if (mode === 'drag') { last = pt(e.changedTouches[0]); hover(last); return; }
       if (mode === 'word') {
@@ -184,6 +186,7 @@
         return;
       }
       var p = pt(e.changedTouches[0]);
+      if (first && Math.hypot(p.x - first.x, p.y - first.y) >= SLOP) judge(e);
       if (mode === 'held') {
         if (Math.hypot(p.x - first.x, p.y - first.y) >= SLOP) { mode = 'drag'; press(first); last = p; hover(p); }
         return;
@@ -207,6 +210,7 @@
     }
     function onEnd(e) {
       clearTimeout(timer);
+      judge(e);
       if (mode === 'drag') { if (!e.touches.length) { mode = 'idle'; release(last); } return; }
       if (mode === 'word') { if (!e.touches.length) { mode = 'idle'; release(last, ext); } return; }
       if (mode === 'wait' && e.type === 'touchend') { mode = 'idle'; press(first); release(first); if (view) view.tapped(); }

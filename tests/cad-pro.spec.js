@@ -700,16 +700,18 @@ test.describe('Plano บนจอสัมผัส', () => {
     const view = () => run(app, 'view.get', {});
     const f = /** @type {{x:number,y:number}} */ (await page.locator('#craFrame').boundingBox());
     const cdp = await context.newCDPSession(page);
-    const send = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p[0] + f.x, y: p[1] + f.y, id: i + 1 })) });
+    // ใส่เวลาของนิ้วเอง (วินาที) เหมือนจอจริง — CDP รอหน้าตอบก่อนส่งตัวถัดไป เครื่องช้าจึงได้เวลาเพี้ยนเป็นกดค้าง
+    const send = (type, pts, at) => cdp.send('Input.dispatchTouchEvent', { type, timestamp: at, touchPoints: pts.map((p, i) => ({ x: p[0] + f.x, y: p[1] + f.y, id: i + 1 })) });
     const frame = () => page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     const drag = async (from, to, { hold = false } = {}) => {
-      await send('touchStart', from);
+      const t = Date.now() / 1000 + (hold ? 0.45 : 0);
+      await send('touchStart', from, Date.now() / 1000);
       if (hold) await page.waitForTimeout(450); // กดค้าง = ท่าที่นับด้วยเวลา (HOLD_MS 380)
-      for (let i = 1; i <= 10; i++) { await send('touchMove', from.map((p, k) => [p[0] + (to[k][0] - p[0]) * i / 10, p[1] + (to[k][1] - p[1]) * i / 10])); await frame(); }
-      await send('touchEnd', []);
+      for (let i = 1; i <= 10; i++) { await send('touchMove', from.map((p, k) => [p[0] + (to[k][0] - p[0]) * i / 10, p[1] + (to[k][1] - p[1]) * i / 10]), t + i * 0.016); await frame(); }
+      await send('touchEnd', [], t + 0.18);
     };
-    const hold = async (p) => { await send('touchStart', [p]); await page.waitForTimeout(450); await send('touchEnd', []); };
-    const tap = (p) => page.touchscreen.tap(p[0] + f.x, p[1] + f.y);
+    const hold = async (p) => { const t = Date.now() / 1000; await send('touchStart', [p], t); await page.waitForTimeout(450); await send('touchEnd', [], t + 0.45); };
+    const tap = async (p) => { const t = Date.now() / 1000; await send('touchStart', [p], t); await send('touchEnd', [], t + 0.06); };
     // พิกเซลใน iframe ของจุดในแบบ
     const at = async (x, y) => {
       const v = await view(), r = (await ui()).canvasRect, k = v.viewportPx[1] / v.height;
@@ -769,6 +771,28 @@ test.describe('Plano บนจอสัมผัส', () => {
     await expect.poll(async () => (await ui()).session.selection.length).toBe(0);
     await drag([await at(30, 50)], [await at(70, 10)], { hold: true }); // ครอบวงกลม
     await expect.poll(async () => (await ui()).session.selection.length).toBeGreaterThan(0);
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+  test('390: เครื่องวาดช้า (เฟรมนานกว่าเวลากดค้าง): ปัดเร็วยังเป็นการเลื่อน แตะยังเป็นการแตะ ไม่กลายเป็นกดค้าง', async ({ browser }) => {
+    const { context, app, errors, ui, view, drag, tap } = await touchCad(browser, 390, 844);
+    await run(app, 'ui.toggle.toolsets', {});
+    await expect.poll(async () => (await ui()).ui.showToolsets).toBe(true);
+    await tap([28, 204]);
+    await expect.poll(async () => (await ui()).session.running).toBe('line');
+    await expect.poll(async () => (await ui()).ui.showToolsets).toBe(false);
+    await tap([100, 450]);
+    await expect.poll(async () => (await ui()).session.prompt).toContain('Undo');
+    // ทุกเฟรมวาดนาน 450 ms: เบราว์เซอร์ส่งการขยับนิ้วพร้อมเฟรม ตัวจับเวลากดค้าง (380) จึงครบก่อนได้อ่าน
+    await app.evaluate(() => { (function slow() { const t = performance.now(); while (performance.now() - t < 450); requestAnimationFrame(slow); })(); });
+    const v0 = await view();
+    await drag([[200, 300]], [[200, 400]]);
+    await expect.poll(async () => (await view()).center[1], { timeout: 15000 }).toBeCloseTo(v0.center[1] + 100 * v0.height / v0.viewportPx[1], 1);
+    expect((await doc(app)).entityCount).toBe(5);
+    await tap([250, 520]);
+    await expect.poll(async () => (await doc(app)).entityCount, { timeout: 15000 }).toBe(6);
+    expect((await ui()).session.running).toBe('line');
     expect(errors).toEqual([]);
     await context.close();
   });
