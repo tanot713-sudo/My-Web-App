@@ -161,8 +161,8 @@ async function setup(page, { cloud = true, reply, lang, maxSec } = {}) {
 }
 async function openDaily(page) {
   await page.goto('/languages.html');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-daily"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-daily"]');
 }
 async function recordOnce(page) {
   await page.click('[data-k="ds-rec"]');
@@ -326,7 +326,7 @@ test.describe('หน้า: พูดสรุปงานวันนี้', 
     await expect(page.locator('[data-k="ds-rec"]')).toBeEnabled();
     await page.click('[data-k="ds-rec"]');
     await expect(page.locator('[data-k="ds-stop"]')).toBeVisible();
-    await page.click('[data-k="lsub-listening"]'); // ออกจากแผงขณะอัด = ทิ้งเสียง ไม่ถอดไม่ส่ง
+    await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-listening"]'); // ออกจากแผงขณะอัด = ทิ้งเสียง ไม่ถอดไม่ส่ง
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => window.__asrJobs.length)).toBe(0);
   });
@@ -353,8 +353,8 @@ test.describe('หน้า: พูดสรุปงานวันนี้', 
     const p1 = await c1.newPage();
     await setup(p1, { cloud: false });
     await p1.goto('/languages.html');
-    await p1.click('[data-k="tab-listen"]');
-    await expect(p1.locator('[data-k="lsub-listening"]')).toBeVisible();
+    await p1.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await p1.click('[data-k="tab-listen"]');
+    await p1.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await expect(p1.locator('[data-k="lsub-listening"]')).toBeVisible();
     await expect(p1.locator('[data-k="lsub-daily"]')).toHaveCount(0);
     await c1.close();
     const c2 = await browser.newContext({ userAgent: ua });
