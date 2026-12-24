@@ -314,7 +314,7 @@ test('ทบทวนวันนี้: ไม่มีข้อมูล → e
   await page.keyboard.press('1');
   await expect(page.locator('#rvArea .empty')).toContainText('ทบทวนครบแล้ว 1 ใบ');
   const k = await page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:srs')).k);
-  expect(k).toMatchObject({ stability: 0.5, difficulty: 7, lapses: 1, srsIdx: -1 }); // การ์ดใหม่ตอบ Again: 5 − (1 − 3)
+  expect(k).toMatchObject({ stability: 0.212, difficulty: 6.4133, lapses: 1, srsIdx: -1 }); // FSRS-6 การ์ดใหม่ตอบ Again: S0 = w0, D0 = w4
   expect(errors).toEqual([]);
 });
 

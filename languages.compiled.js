@@ -1631,10 +1631,80 @@
   function AiFeedbackErrorNote({ children }) {
     return /* @__PURE__ */ React.createElement("p", { className: "text-sm text-err-ink mt-3" }, "\u274C ", children);
   }
+  const PALM_MS = 3e3;
+  const PEN_BOX = { touchAction: "none", userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" };
+  function attachPen(el, h) {
+    let act = null, penAt = -Infinity;
+    const pos = (e) => {
+      const r = el.getBoundingClientRect();
+      return { x: (e.clientX - r.left - el.clientLeft) / (el.clientWidth || r.width), y: (e.clientY - r.top - el.clientTop) / (el.clientHeight || r.height), clientX: e.clientX, clientY: e.clientY };
+    };
+    const finish = (drop) => {
+      if (!act) return;
+      if (act.type === "pen") penAt = Date.now();
+      act = null;
+      if (drop) h.cancel();
+      else h.end();
+    };
+    const down = (e) => {
+      if (e.button > 0) return;
+      const type = e.pointerType;
+      if (type === "touch" && (act ? act.type === "pen" : Date.now() - penAt < PALM_MS)) return;
+      if (act) {
+        if (type === "pen" && act.type === "touch") finish(true);
+        else if (e.isPrimary && type === act.type) finish(false);
+        else return;
+      }
+      e.preventDefault();
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch (x) {
+      }
+      act = { id: e.pointerId, type };
+      h.start(pos(e), type);
+    };
+    const move = (e) => {
+      if (!act || e.pointerId !== act.id) return;
+      e.preventDefault();
+      const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      h.move((all.length ? all : [e]).map(pos));
+    };
+    const up = (e) => {
+      if (act && e.pointerId === act.id) finish(e.type === "pointercancel" && act.type === "touch");
+    };
+    const hold = (e) => {
+      if (e.cancelable) e.preventDefault();
+    };
+    const ev = [
+      ["pointerdown", down],
+      ["pointermove", move],
+      ["pointerup", up],
+      ["pointercancel", up],
+      ["lostpointercapture", up],
+      ["touchstart", hold, { passive: false }],
+      ["touchmove", hold, { passive: false }]
+    ];
+    ev.forEach(([t, f, o]) => el.addEventListener(t, f, o));
+    return () => {
+      finish(true);
+      ev.forEach(([t, f, o]) => el.removeEventListener(t, f, o));
+    };
+  }
+  function usePen(elRef, h, on) {
+    const cur = useRef(h);
+    cur.current = h;
+    useEffect(() => {
+      if (!on || !elRef.current) return;
+      return attachPen(elRef.current, { start: (p, t) => cur.current.start(p, t), move: (ps) => cur.current.move(ps), end: () => cur.current.end(), cancel: () => cur.current.cancel() });
+    }, [on]);
+  }
   function HandwritingCanvas({ value, onChange, onReady, height }) {
     const canvasRef = useRef(null);
-    const drawingRef = useRef(false);
-    const lastPointRef = useRef(null);
+    const lastRef = useRef(null);
+    const undoRef = useRef(null);
+    const saveRef = useRef(null);
+    const onChangeRef = useRef(onChange);
+    onChangeRef.current = onChange;
     useEffect(() => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -1656,50 +1726,79 @@
         img.src = value;
       }
       if (onReady) onReady(canvas);
+      const flush = () => {
+        if (!saveRef.current) return;
+        clearTimeout(saveRef.current);
+        saveRef.current = null;
+        if (onChangeRef.current) onChangeRef.current(canvas.toDataURL("image/png"));
+      };
+      canvas._flush = flush;
+      const hide = () => {
+        if (document.visibilityState === "hidden") flush();
+      };
+      window.addEventListener("pagehide", flush);
+      document.addEventListener("visibilitychange", hide);
+      return () => {
+        flush();
+        window.removeEventListener("pagehide", flush);
+        document.removeEventListener("visibilitychange", hide);
+      };
     }, []);
-    const getPos = (e) => {
-      const rect = canvasRef.current.getBoundingClientRect();
-      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    };
-    const start = (e) => {
-      e.preventDefault();
-      canvasRef.current.setPointerCapture(e.pointerId);
-      drawingRef.current = true;
-      lastPointRef.current = getPos(e);
-    };
-    const move = (e) => {
-      if (!drawingRef.current) return;
-      e.preventDefault();
-      const ctx = canvasRef.current.getContext("2d");
-      const p = getPos(e);
+    const line = (ps) => {
+      const canvas = canvasRef.current, ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
       ctx.beginPath();
-      ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
-      ctx.lineTo(p.x, p.y);
+      ctx.moveTo(lastRef.current.x, lastRef.current.y);
+      ps.forEach((p) => {
+        lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+        ctx.lineTo(lastRef.current.x, lastRef.current.y);
+      });
       ctx.stroke();
-      lastPointRef.current = p;
     };
-    const finish = () => {
-      if (!drawingRef.current) return;
-      drawingRef.current = false;
-      if (onChange) onChange(canvasRef.current.toDataURL("image/png"));
-    };
+    usePen(canvasRef, {
+      start: (p, type) => {
+        const canvas = canvasRef.current, k = canvas.getContext("2d").getTransform().a || 1;
+        clearTimeout(saveRef.current);
+        if (saveRef.current) saveRef.current = -1;
+        undoRef.current = null;
+        if (type === "touch") {
+          const u = document.createElement("canvas");
+          u.width = canvas.width;
+          u.height = canvas.height;
+          u.getContext("2d").drawImage(canvas, 0, 0);
+          undoRef.current = u;
+        }
+        lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+        line([p]);
+      },
+      move: line,
+      end: () => {
+        clearTimeout(saveRef.current);
+        saveRef.current = setTimeout(canvasRef.current._flush, 600);
+      },
+      cancel: () => {
+        const canvas = canvasRef.current;
+        if (canvas && undoRef.current) {
+          const ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
+          ctx.drawImage(undoRef.current, 0, 0, canvas.width / k, canvas.height / k);
+        }
+        if (canvas && saveRef.current) saveRef.current = setTimeout(canvas._flush, 600);
+      }
+    }, true);
     const clear = () => {
       const canvas = canvasRef.current;
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d"), k = ctx.getTransform().a || 1;
+      clearTimeout(saveRef.current);
+      saveRef.current = null;
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+      ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
       if (onChange) onChange("");
     };
     return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement(
       "canvas",
       {
         ref: canvasRef,
-        style: { width: "100%", height: (height || 220) + "px", touchAction: "none", background: "#fff", borderRadius: "12px", border: "2px solid #e5e7eb", display: "block" },
-        onPointerDown: start,
-        onPointerMove: move,
-        onPointerUp: finish,
-        onPointerLeave: finish,
-        onPointerCancel: finish
+        "data-k": "pad",
+        style: { width: "100%", height: (height || 220) + "px", ...PEN_BOX, background: "#fff", borderRadius: "12px", border: "2px solid #e5e7eb", display: "block" }
       }
     ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: clear, className: "btn ghost sm mt-1.5" }, tx("\u0E25\u0E49\u0E32\u0E07\u0E01\u0E23\u0E30\u0E14\u0E32\u0E19")));
   }
@@ -1751,6 +1850,10 @@
   function scoreStrokeMatch(drawnRaw, refPoints) {
     const drawnLen = polylineLength(drawnRaw);
     const refLen = polylineLength(refPoints) || 1;
+    if (refLen < 8) {
+      const avgDist2 = Math.hypot(drawnRaw[0][0] - refPoints[0][0], drawnRaw[0][1] - refPoints[0][1]);
+      return { ok: drawnLen < 20 && avgDist2 <= STROKE_MATCH_TOLERANCE, avgDist: avgDist2 };
+    }
     if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
       return { ok: false, avgDist: null, reason: "\u0E2A\u0E31\u0E49\u0E19\u0E44\u0E1B" };
     }
@@ -1765,95 +1868,66 @@
     const avgDist = sum / N;
     return { ok: avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
   }
-  function HangulStrokeQuiz({ char, onAllDone }) {
-    const strokes = KR_STROKE_PATHS[char];
+  function StrokeQuizPad({ strokes, children }) {
     const svgRef = useRef(null);
+    const liveRef = useRef(null);
+    const ptsRef = useRef([]);
     const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
     const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
-    useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [char]);
-    if (!strokes || !strokes.length) return null;
+    const [wrong, setWrong] = useState(false);
     const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
-    };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
-    };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
-          }
-        }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
+    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+    const live = (pts) => {
+      ptsRef.current = pts;
+      if (liveRef.current) liveRef.current.setAttribute("d", toPath(pts));
     };
     const restart = () => {
       setStrokeIdx(0);
-      setCurPoints([]);
       setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
+      setWrong(false);
+      live([]);
     };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
+    useEffect(restart, [strokes]);
+    usePen(svgRef, {
+      start: (p) => {
+        setWrong(false);
+        live([[p.x * 100, p.y * 100]]);
+      },
+      move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
+      cancel: () => live([]),
+      end: () => {
+        const pts = ptsRef.current, ref = strokes[strokeIdx].points;
+        if (scoreStrokeMatch(pts, ref).ok) {
+          setDoneStrokes((d) => [...d, pts.length > 1 ? pts : [pts[0], pts[0]]]);
+          setStrokeIdx((i) => i + 1);
+          live([]);
+        } else if (polylineLength(pts) < 3) live([]);
+        else setWrong(true);
+      }
+    }, !finished);
+    const skipStroke = () => {
+      setStrokeIdx((i) => i + 1);
+      setWrong(false);
+      live([]);
+    };
+    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, children, /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
       "svg",
       {
         ref: svgRef,
         viewBox: "0 0 100 100",
+        "data-k": "stroke-pad",
+        "data-stroke": strokeIdx,
         className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
+        style: { width: "100%", maxWidth: 280, aspectRatio: "1 / 1", background: "#fff", borderColor: wrong ? "#fca5a5" : "#e5e7eb", ...PEN_BOX }
       },
       doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+      /* @__PURE__ */ React.createElement("path", { ref: liveRef, fill: "none", stroke: wrong ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
+    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, wrong && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+  }
+  function HangulStrokeQuiz({ char }) {
+    const strokes = KR_STROKE_PATHS[char];
+    if (!strokes || !strokes.length) return null;
+    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(HangulStrokeDiagram, { char }));
   }
   function smoothPathD(pts) {
     if (pts.length < 2) return "";
@@ -1954,95 +2028,10 @@
       }
     )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
   }
-  function RuStrokeQuiz({ upperChar, onAllDone }) {
+  function RuStrokeQuiz({ upperChar }) {
     const strokes = RU_STROKE_PATHS[upperChar];
-    const svgRef = useRef(null);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
-    const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
-    useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [upperChar]);
     if (!strokes || !strokes.length) return null;
-    const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
-    };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
-    };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
-          }
-        }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
-    };
-    const restart = () => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(RuStrokeDiagram, { upperChar }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        ref: svgRef,
-        viewBox: "0 0 100 100",
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
-      },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(RuStrokeDiagram, { upperChar }));
   }
   function HiStrokeDiagram({ char }) {
     const strokes = HI_STROKE_PATHS[char];
@@ -2536,95 +2525,10 @@
       }
     )), /* @__PURE__ */ React.createElement("circle", { ref: penRef, r: "2.5", fill: "#a97a34", style: { opacity: 0 } })));
   }
-  function LatinStrokeQuiz({ upperChar, onAllDone, pathsData }) {
+  function LatinStrokeQuiz({ upperChar, pathsData }) {
     const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-    const svgRef = useRef(null);
-    const [strokeIdx, setStrokeIdx] = useState(0);
-    const [drawing, setDrawing] = useState(false);
-    const [curPoints, setCurPoints] = useState([]);
-    const [doneStrokes, setDoneStrokes] = useState([]);
-    const [feedback, setFeedback] = useState("");
-    const doneRef = useRef(false);
-    useEffect(() => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    }, [upperChar]);
     if (!strokes || !strokes.length) return null;
-    const finished = strokeIdx >= strokes.length;
-    if (finished && !doneRef.current) {
-      doneRef.current = true;
-      if (onAllDone) onAllDone();
-    }
-    const toLocal = (e) => {
-      const rect = svgRef.current.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width * 100;
-      const y = (e.clientY - rect.top) / rect.height * 100;
-      return [x, y];
-    };
-    const onDown = (e) => {
-      if (finished) return;
-      e.preventDefault();
-      svgRef.current.setPointerCapture(e.pointerId);
-      setDrawing(true);
-      setFeedback("");
-      setCurPoints([toLocal(e)]);
-    };
-    const onMove = (e) => {
-      if (!drawing) return;
-      e.preventDefault();
-      setCurPoints((prev) => [...prev, toLocal(e)]);
-    };
-    const onUp = () => {
-      if (!drawing) return;
-      setDrawing(false);
-      setCurPoints((prev) => {
-        if (prev.length >= 2) {
-          const ref = strokes[strokeIdx].points;
-          const result = scoreStrokeMatch(prev, ref);
-          if (result.ok) {
-            setDoneStrokes((d) => [...d, prev]);
-            setStrokeIdx((i) => i + 1);
-            setFeedback("");
-            return [];
-          } else {
-            setFeedback("wrong");
-          }
-        }
-        return prev;
-      });
-    };
-    const skipStroke = () => {
-      setStrokeIdx((i) => i + 1);
-      setCurPoints([]);
-      setFeedback("");
-    };
-    const restart = () => {
-      setStrokeIdx(0);
-      setCurPoints([]);
-      setDoneStrokes([]);
-      setFeedback("");
-      doneRef.current = false;
-    };
-    const toPath = (pts) => pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
-    return /* @__PURE__ */ React.createElement("div", { className: "mb-3" }, /* @__PURE__ */ React.createElement(LatinStrokeDiagram, { upperChar, pathsData }), /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2" }, finished ? tx("\u0E40\u0E02\u0E35\u0E22\u0E19\u0E04\u0E23\u0E1A\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E41\u0E25\u0E49\u0E27 \u{1F389}") : tx("\u0E14\u0E39\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E14\u0E49\u0E32\u0E19\u0E1A\u0E19\u0E40\u0E1B\u0E47\u0E19\u0E15\u0E31\u0E27\u0E0A\u0E48\u0E27\u0E22 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {i}/{n} \u0E43\u0E19\u0E01\u0E23\u0E2D\u0E1A\u0E19\u0E35\u0E49", { i: strokeIdx + 1, n: strokes.length })), /* @__PURE__ */ React.createElement(
-      "svg",
-      {
-        ref: svgRef,
-        viewBox: "0 0 100 100",
-        className: "mx-auto block rounded-xl border-2 touch-none",
-        style: { width: 200, height: 200, background: "#fff", borderColor: feedback === "wrong" ? "#fca5a5" : "#e5e7eb", touchAction: "none" },
-        onPointerDown: onDown,
-        onPointerMove: onMove,
-        onPointerUp: onUp,
-        onPointerLeave: onUp,
-        onPointerCancel: onUp
-      },
-      doneStrokes.map((pts, i) => /* @__PURE__ */ React.createElement("path", { key: i, d: toPath(pts), fill: "none", stroke: "#111827", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })),
-      !finished && curPoints.length > 1 && /* @__PURE__ */ React.createElement("path", { d: toPath(curPoints), fill: "none", stroke: feedback === "wrong" ? "#ef4444" : "#0f766e", strokeWidth: "3.2", strokeLinecap: "round", strokeLinejoin: "round" })
-    ), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-3 mt-1.5" }, feedback === "wrong" && /* @__PURE__ */ React.createElement("span", { className: "text-xs max-sm:text-sm text-err-ink font-semibold" }, tx("\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07")), !finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: skipStroke, className: "btn ghost sm" }, tx("\u0E02\u0E49\u0E32\u0E21\u0E02\u0E35\u0E14\u0E19\u0E35\u0E49")), finished && /* @__PURE__ */ React.createElement("button", { type: "button", onClick: restart, className: "btn ghost sm" }, tx("\u0E25\u0E32\u0E01\u0E43\u0E2B\u0E21\u0E48\u0E2D\u0E35\u0E01\u0E23\u0E2D\u0E1A"))));
+    return /* @__PURE__ */ React.createElement(StrokeQuizPad, { strokes }, /* @__PURE__ */ React.createElement(LatinStrokeDiagram, { upperChar, pathsData }));
   }
   const JP_HANZI_WRITER_DATA_VERSION = "0.8.0";
   function jpCharDataLoader(char, onLoad, onError) {
@@ -2639,7 +2543,53 @@
     const [mode, setMode] = useState("view");
     const [quizMsg, setQuizMsg] = useState("");
     const [libErr, setLibErr] = useState(false);
-    const dim = size || 220;
+    const [quizOn, setQuizOn] = useState(false);
+    const dim = size || 280;
+    const strokeOn = useRef(false);
+    const send = (type, p) => {
+      const svg = containerRef.current && containerRef.current.querySelector("svg");
+      const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: p ? p.clientX : 0, clientY: p ? p.clientY : 0 });
+      e.tanotPen = true;
+      const to = type === "mouseup" ? document : svg;
+      if (to) to.dispatchEvent(e);
+    };
+    usePen(containerRef, {
+      start: (p) => {
+        strokeOn.current = true;
+        send("mousedown", p);
+      },
+      move: (ps) => ps.forEach((p) => send("mousemove", p)),
+      end: () => {
+        strokeOn.current = false;
+        send("mouseup");
+      },
+      cancel: () => {
+        strokeOn.current = false;
+        const q = writerRef.current && writerRef.current._quiz;
+        if (q && q._userStroke) q._userStroke.points.length = 1;
+        send("mouseup");
+      }
+    }, quizOn);
+    useEffect(() => {
+      if (!quizOn) return;
+      const el = containerRef.current;
+      const block = (e) => {
+        if (!e.tanotPen) {
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+        }
+      };
+      const inBox = ["mousedown", "mousemove", "touchstart", "touchmove"], onDoc = ["mouseup", "touchend"];
+      inBox.forEach((t) => el.addEventListener(t, block, true));
+      const blockDoc = (e) => {
+        if (!e.tanotPen && (strokeOn.current || el.contains(e.target))) e.stopPropagation();
+      };
+      onDoc.forEach((t) => window.addEventListener(t, blockDoc, true));
+      return () => {
+        inBox.forEach((t) => el.removeEventListener(t, block, true));
+        onDoc.forEach((t) => window.removeEventListener(t, blockDoc, true));
+      };
+    }, [quizOn]);
     useEffect(() => {
       if (!containerRef.current) return;
       if (!window.HanziWriter) {
@@ -2650,6 +2600,7 @@
       containerRef.current.innerHTML = "";
       setQuizMsg("");
       setMode("view");
+      setQuizOn(false);
       writerRef.current = window.HanziWriter.create(containerRef.current, char, {
         width: dim,
         height: dim,
@@ -2663,20 +2614,25 @@
     }, [char, langId]);
     const playAnimation = () => {
       setMode("view");
+      setQuizOn(false);
       setQuizMsg("");
       writerRef.current && writerRef.current.animateCharacter();
     };
     const startQuiz = () => {
       setMode("quiz");
+      setQuizOn(true);
       setQuizMsg(["\u0E25\u0E2D\u0E07\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21 {c} \u0E14\u0E39\u0E2A\u0E34", { c: char }]);
       writerRef.current && writerRef.current.quiz({
         onCorrectStroke: (info) => setQuizMsg(["\u2705 \u0E16\u0E39\u0E01\u0E15\u0E49\u0E2D\u0E07 (\u0E02\u0E35\u0E14\u0E17\u0E35\u0E48 {n})", { n: info.strokeNum + 1 }]),
         onMistake: () => setQuizMsg("\u274C \u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E15\u0E23\u0E07 \u0E25\u0E2D\u0E07\u0E14\u0E39\u0E40\u0E2A\u0E49\u0E19\u0E08\u0E32\u0E07\u0E46 \u0E41\u0E25\u0E49\u0E27\u0E25\u0E32\u0E01\u0E15\u0E32\u0E21\u0E2D\u0E35\u0E01\u0E04\u0E23\u0E31\u0E49\u0E07"),
-        onComplete: (summary) => setQuizMsg(summary.totalMistakes === 0 ? "\u{1F389} \u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!" : ["\u{1F389} \u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: summary.totalMistakes }])
+        onComplete: (summary) => {
+          setQuizOn(false);
+          setQuizMsg(summary.totalMistakes === 0 ? "\u{1F389} \u0E16\u0E39\u0E01\u0E17\u0E38\u0E01\u0E02\u0E35\u0E14\u0E40\u0E25\u0E22!" : ["\u{1F389} \u0E1E\u0E25\u0E32\u0E14 {n} \u0E04\u0E23\u0E31\u0E49\u0E07\u0E23\u0E30\u0E2B\u0E27\u0E48\u0E32\u0E07\u0E17\u0E32\u0E07", { n: summary.totalMistakes }]);
+        }
       });
     };
     if (libErr) return /* @__PURE__ */ React.createElement("p", { className: "text-xs max-sm:text-sm text-gray-400 mt-2" }, tx("\u0E42\u0E2B\u0E25\u0E14\u0E41\u0E1C\u0E19\u0E20\u0E32\u0E1E\u0E25\u0E33\u0E14\u0E31\u0E1A\u0E02\u0E35\u0E14\u0E44\u0E21\u0E48\u0E2A\u0E33\u0E40\u0E23\u0E47\u0E08 \u0E25\u0E2D\u0E07\u0E23\u0E35\u0E40\u0E1F\u0E23\u0E0A\u0E2B\u0E19\u0E49\u0E32\u0E43\u0E2B\u0E21\u0E48"));
-    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { ref: containerRef, className: "mx-auto rounded-xl border-2 border-gray-100 bg-white", style: { width: dim, height: dim } }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement(
+    return /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("div", { ref: containerRef, "data-k": "hanzi-pad", className: "mx-auto rounded-xl border-2 border-gray-100 bg-white", style: { width: dim, height: dim, ...quizOn ? PEN_BOX : {} } }), /* @__PURE__ */ React.createElement("div", { className: "flex items-center justify-center gap-1.5 mt-1.5 flex-wrap" }, /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -2699,7 +2655,7 @@
   function StrokeOrderDiagram({ char, langId }) {
     const chars = useMemo(() => Array.from(char || ""), [char]);
     if (!chars.length) return null;
-    const size = chars.length > 1 ? 150 : 220;
+    const size = chars.length > 1 ? 150 : 280;
     return /* @__PURE__ */ React.createElement("div", { className: "mt-3 flex items-start justify-center gap-2 flex-wrap" }, chars.map((ch, i) => /* @__PURE__ */ React.createElement(SingleCharStrokeDiagram, { key: `${char}-${i}`, char: ch, size, langId })));
   }
   function PoolModeToggle({ mode, setMode }) {

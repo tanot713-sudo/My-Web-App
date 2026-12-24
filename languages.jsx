@@ -1816,10 +1816,69 @@
         //    ใช้ร่วมกันทั้งโน้ตของฉันและโหมด "แต่งประโยคอิสระ" ในฝึกเขียน — พื้นฐานคือ canvas ธรรมดา
         //    บันทึกภาพเป็น PNG data URL ผ่าน onChange ทุกครั้งที่ยกปากกา ไม่ได้แปลงเป็นข้อความในตัวเอง
         //    (ปุ่ม "แปลงเป็นข้อความ" อยู่ที่ผู้เรียกใช้แต่ละจุดแทน เพราะแต่ละจุดจัดการผลลัพธ์ต่างกัน) ──
+        // ── รับเส้นจากนิ้ว/ปากกา ใช้ร่วมกันทุกช่องเขียนของหน้านี้ ──
+        //    • หนึ่งเส้น = หนึ่ง pointerId · ปากกามาก่อนเสมอ: ฝ่ามือที่แตะระหว่างหรือหลังใช้ปากกา 3 วิ ไม่นับ
+        //    • ฝ่ามือลงก่อนปากกา = ทิ้งเส้นของฝ่ามือ · pointerup ที่หายไป (iOS) ไม่ทำให้ช่องค้าง
+        //    • touchstart/touchmove แบบ non-passive กัน Scribble ของ iPadOS, แว่นขยาย, การเลือกข้อความ และจอเลื่อน
+        //    จุดที่ส่งให้ h = {x, y} สัดส่วน 0–1 ของช่อง + clientX/clientY
+        const PALM_MS = 3000;
+        const PEN_BOX = { touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none' };
+        function attachPen(el, h) {
+            let act = null, penAt = -Infinity;
+            const pos = (e) => {
+                const r = el.getBoundingClientRect();
+                return { x: (e.clientX - r.left - el.clientLeft) / (el.clientWidth || r.width), y: (e.clientY - r.top - el.clientTop) / (el.clientHeight || r.height), clientX: e.clientX, clientY: e.clientY };
+            };
+            const finish = (drop) => {
+                if (!act) return;
+                if (act.type === 'pen') penAt = Date.now();
+                act = null;
+                if (drop) h.cancel(); else h.end();
+            };
+            const down = (e) => {
+                if (e.button > 0) return;
+                const type = e.pointerType;
+                if (type === 'touch' && (act ? act.type === 'pen' : Date.now() - penAt < PALM_MS)) return;
+                if (act) {
+                    if (type === 'pen' && act.type === 'touch') finish(true);
+                    else if (e.isPrimary && type === act.type) finish(false);
+                    else return;
+                }
+                e.preventDefault();
+                try { el.setPointerCapture(e.pointerId); } catch (x) { /* ปล่อยไปแล้ว */ }
+                act = { id: e.pointerId, type };
+                h.start(pos(e), type);
+            };
+            const move = (e) => {
+                if (!act || e.pointerId !== act.id) return;
+                e.preventDefault();
+                const all = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+                h.move((all.length ? all : [e]).map(pos));
+            };
+            const up = (e) => { if (act && e.pointerId === act.id) finish(e.type === 'pointercancel' && act.type === 'touch'); };
+            const hold = (e) => { if (e.cancelable) e.preventDefault(); };
+            const ev = [['pointerdown', down], ['pointermove', move], ['pointerup', up], ['pointercancel', up], ['lostpointercapture', up],
+                ['touchstart', hold, { passive: false }], ['touchmove', hold, { passive: false }]];
+            ev.forEach(([t, f, o]) => el.addEventListener(t, f, o));
+            return () => { finish(true); ev.forEach(([t, f, o]) => el.removeEventListener(t, f, o)); };
+        }
+        // h ใหม่ทุก render แต่ผูก listener ครั้งเดียวต่อ on
+        function usePen(elRef, h, on) {
+            const cur = useRef(h);
+            cur.current = h;
+            useEffect(() => {
+                if (!on || !elRef.current) return;
+                return attachPen(elRef.current, { start: (p, t) => cur.current.start(p, t), move: (ps) => cur.current.move(ps), end: () => cur.current.end(), cancel: () => cur.current.cancel() });
+            }, [on]);
+        }
+
         function HandwritingCanvas({ value, onChange, onReady, height }) {
             const canvasRef = useRef(null);
-            const drawingRef = useRef(false);
-            const lastPointRef = useRef(null);
+            const lastRef = useRef(null);
+            const undoRef = useRef(null); // ภาพก่อนเส้นของนิ้ว ไว้คืนเมื่อเส้นนั้นเป็นฝ่ามือ
+            const saveRef = useRef(null);
+            const onChangeRef = useRef(onChange);
+            onChangeRef.current = onChange;
 
             useEffect(() => {
                 const canvas = canvasRef.current;
@@ -1838,47 +1897,66 @@
                     img.src = value;
                 }
                 if (onReady) onReady(canvas);
+                // toDataURL ทั้งกระดานช้า: บันทึกหลังหยุดเขียน ไม่ใช่ทุกเส้น (ออกจากหน้า/ช่องนี้ = บันทึกทันที)
+                const flush = () => {
+                    if (!saveRef.current) return;
+                    clearTimeout(saveRef.current); saveRef.current = null;
+                    if (onChangeRef.current) onChangeRef.current(canvas.toDataURL('image/png'));
+                };
+                canvas._flush = flush;
+                const hide = () => { if (document.visibilityState === 'hidden') flush(); };
+                window.addEventListener('pagehide', flush);
+                document.addEventListener('visibilitychange', hide);
+                return () => { flush(); window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', hide); };
             }, []);
 
-            const getPos = (e) => {
-                const rect = canvasRef.current.getBoundingClientRect();
-                return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-            };
-            const start = (e) => {
-                e.preventDefault();
-                canvasRef.current.setPointerCapture(e.pointerId);
-                drawingRef.current = true;
-                lastPointRef.current = getPos(e);
-            };
-            const move = (e) => {
-                if (!drawingRef.current) return;
-                e.preventDefault();
-                const ctx = canvasRef.current.getContext('2d');
-                const p = getPos(e);
+            // พิกัดคิดจากขนาดตอนสร้าง หมุนจอแล้วเส้นยังตรงปลายปากกา
+            const line = (ps) => {
+                const canvas = canvasRef.current, ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
                 ctx.beginPath();
-                ctx.moveTo(lastPointRef.current.x, lastPointRef.current.y);
-                ctx.lineTo(p.x, p.y);
+                ctx.moveTo(lastRef.current.x, lastRef.current.y);
+                ps.forEach((p) => { lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k }; ctx.lineTo(lastRef.current.x, lastRef.current.y); });
                 ctx.stroke();
-                lastPointRef.current = p;
             };
-            const finish = () => {
-                if (!drawingRef.current) return;
-                drawingRef.current = false;
-                if (onChange) onChange(canvasRef.current.toDataURL('image/png'));
-            };
+            usePen(canvasRef, {
+                start: (p, type) => {
+                    const canvas = canvasRef.current, k = canvas.getContext('2d').getTransform().a || 1;
+                    clearTimeout(saveRef.current);
+                    if (saveRef.current) saveRef.current = -1;
+                    undoRef.current = null;
+                    if (type === 'touch') {
+                        const u = document.createElement('canvas');
+                        u.width = canvas.width; u.height = canvas.height;
+                        u.getContext('2d').drawImage(canvas, 0, 0);
+                        undoRef.current = u;
+                    }
+                    lastRef.current = { x: p.x * canvas.width / k, y: p.y * canvas.height / k };
+                    line([p]);
+                },
+                move: line,
+                end: () => { clearTimeout(saveRef.current); saveRef.current = setTimeout(canvasRef.current._flush, 600); },
+                cancel: () => {
+                    const canvas = canvasRef.current;
+                    if (canvas && undoRef.current) {
+                        const ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
+                        ctx.drawImage(undoRef.current, 0, 0, canvas.width / k, canvas.height / k);
+                    }
+                    if (canvas && saveRef.current) saveRef.current = setTimeout(canvas._flush, 600);
+                }
+            }, true);
             const clear = () => {
                 const canvas = canvasRef.current;
-                const ctx = canvas.getContext('2d');
+                const ctx = canvas.getContext('2d'), k = ctx.getTransform().a || 1;
+                clearTimeout(saveRef.current); saveRef.current = null;
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, canvas.clientWidth, canvas.clientHeight);
+                ctx.fillRect(0, 0, canvas.width / k, canvas.height / k);
                 if (onChange) onChange('');
             };
 
             return (
                 <div>
-                    <canvas ref={canvasRef}
-                        style={{ width: '100%', height: (height || 220) + 'px', touchAction: 'none', background: '#fff', borderRadius: '12px', border: '2px solid #e5e7eb', display: 'block' }}
-                        onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerLeave={finish} onPointerCancel={finish}
+                    <canvas ref={canvasRef} data-k="pad"
+                        style={{ width: '100%', height: (height || 220) + 'px', ...PEN_BOX, background: '#fff', borderRadius: '12px', border: '2px solid #e5e7eb', display: 'block' }}
                     />
                     <button type="button" onClick={clear} className="btn ghost sm mt-1.5">{tx('ล้างกระดาน')}</button>
                 </div>
@@ -1950,6 +2028,10 @@
         function scoreStrokeMatch(drawnRaw, refPoints) {
             const drawnLen = polylineLength(drawnRaw);
             const refLen = polylineLength(refPoints) || 1;
+            if (refLen < 8) { // จุด (Ä Ö Ü i Ё): แตะตรงตำแหน่งก็ถือว่าผ่าน
+                const avgDist = Math.hypot(drawnRaw[0][0] - refPoints[0][0], drawnRaw[0][1] - refPoints[0][1]);
+                return { ok: drawnLen < 20 && avgDist <= STROKE_MATCH_TOLERANCE, avgDist };
+            }
             if (drawnRaw.length < 2 || drawnLen < refLen * 0.35) {
                 return { ok: false, avgDist: null, reason: 'สั้นไป' };
             }
@@ -1981,88 +2063,62 @@
         // ขีดที่ผ่านแล้วจะโชว์เป็น "ลายเส้นที่ผู้ใช้ลากเอง" (เก็บจาก curPoints ตรงๆ) ไม่ใช่เส้น
         // สังเคราะห์จาก reference อีกต่อไป — จึงไม่มีทางบิดเบี้ยวผิดรูปได้เลยไม่ว่า reference จะ
         // แม่นแค่ไหน
-        function HangulStrokeQuiz({ char, onAllDone }) {
-            const strokes = KR_STROKE_PATHS[char];
+        function StrokeQuizPad({ strokes, children }) {
             const svgRef = useRef(null);
+            const liveRef = useRef(null);
+            const ptsRef = useRef([]);
             const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
             const [doneStrokes, setDoneStrokes] = useState([]); // ลายเส้นจริงที่ผู้ใช้ลากผ่านแล้ว ทีละขีด
-            const [feedback, setFeedback] = useState(''); // '' | 'wrong'
-            const doneRef = useRef(false);
-
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [char]);
-
-            if (!strokes || !strokes.length) return null;
+            const [wrong, setWrong] = useState(false);
             const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
-            };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
-            };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
-                    }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
 
             const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+            // เส้นที่กำลังลากวาดลง DOM ตรงๆ ไม่ผ่าน state (ปากกา iPad ส่งจุดถี่กว่าที่ React วาดทัน)
+            const live = (pts) => { ptsRef.current = pts; if (liveRef.current) liveRef.current.setAttribute('d', toPath(pts)); };
+            const restart = () => { setStrokeIdx(0); setDoneStrokes([]); setWrong(false); live([]); };
+            useEffect(restart, [strokes]);
+            usePen(svgRef, {
+                start: (p) => { setWrong(false); live([[p.x * 100, p.y * 100]]); },
+                move: (ps) => live(ptsRef.current.concat(ps.map((p) => [p.x * 100, p.y * 100]))),
+                cancel: () => live([]),
+                end: () => {
+                    const pts = ptsRef.current, ref = strokes[strokeIdx].points;
+                    if (scoreStrokeMatch(pts, ref).ok) {
+                        setDoneStrokes((d) => [...d, pts.length > 1 ? pts : [pts[0], pts[0]]]);
+                        setStrokeIdx((i) => i + 1);
+                        live([]);
+                    } else if (polylineLength(pts) < 3) live([]); // แตะโดนเฉยๆ
+                    else setWrong(true);
+                }
+            }, !finished);
+            const skipStroke = () => { setStrokeIdx(i => i + 1); setWrong(false); live([]); };
 
             return (
                 <div className="mb-3">
-                    <HangulStrokeDiagram char={char} />
+                    {children}
                     <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
                         {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
                     </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
+                    <svg ref={svgRef} viewBox="0 0 100 100" data-k="stroke-pad" data-stroke={strokeIdx}
                         className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
+                        style={{ width: '100%', maxWidth: 280, aspectRatio: '1 / 1', background: '#fff', borderColor: wrong ? '#fca5a5' : '#e5e7eb', ...PEN_BOX }}>
                         {doneStrokes.map((pts, i) => (
                             <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
                         ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
+                        <path ref={liveRef} fill="none" stroke={wrong ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
+                        {wrong && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
                         {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
                         {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
                     </div>
                 </div>
             );
+        }
+        function HangulStrokeQuiz({ char }) {
+            const strokes = KR_STROKE_PATHS[char];
+            if (!strokes || !strokes.length) return null;
+            return <StrokeQuizPad strokes={strokes}><HangulStrokeDiagram char={char} /></StrokeQuizPad>;
         }
 
         // ── แปลง point array (จุดต่อจุดธรรมดา) เป็นเส้นโค้งเรียบด้วย Catmull-Rom -> cubic Bezier
@@ -2170,88 +2226,10 @@
         // ── โหมด "ฝึกลากขีดตัวพิมพ์ใหญ่ซีริลลิกแบบมีระบบตรวจ" — โครงสร้างเดียวกับ HangulStrokeQuiz
         //    (ก็อปปี้-ปรับ ตามธรรมเนียมโปรเจกต์) ต่างกันแค่ใช้ RuStrokeDiagram (generate เอง) แทน
         //    HangulStrokeDiagram (ไฟล์ภายนอก) เป็นภาพอ้างอิงด้านบน — ใช้ scoreStrokeMatch ตัวเดียวกัน
-        function RuStrokeQuiz({ upperChar, onAllDone }) {
+        function RuStrokeQuiz({ upperChar }) {
             const strokes = RU_STROKE_PATHS[upperChar];
-            const svgRef = useRef(null);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
-            const [doneStrokes, setDoneStrokes] = useState([]);
-            const [feedback, setFeedback] = useState('');
-            const doneRef = useRef(false);
-
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [upperChar]);
-
             if (!strokes || !strokes.length) return null;
-            const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
-            };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
-            };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
-                    }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
-            return (
-                <div className="mb-3">
-                    <RuStrokeDiagram upperChar={upperChar} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
-                    </div>
-                </div>
-            );
+            return <StrokeQuizPad strokes={strokes}><RuStrokeDiagram upperChar={upperChar} /></StrokeQuizPad>;
         }
 
         // ── แผนภาพลำดับขีดเทวนาครี (ฮินดี) — เดิมเป็นภาพนิ่งลูกศร+วงกลมเลขกำกับสี 6 สี ผู้ใช้ทดสอบแล้วบอกว่า
@@ -2731,88 +2709,10 @@
             );
         }
 
-        function LatinStrokeQuiz({ upperChar, onAllDone, pathsData }) {
+        function LatinStrokeQuiz({ upperChar, pathsData }) {
             const strokes = (pathsData || LATIN_STROKE_PATHS)[upperChar];
-            const svgRef = useRef(null);
-            const [strokeIdx, setStrokeIdx] = useState(0);
-            const [drawing, setDrawing] = useState(false);
-            const [curPoints, setCurPoints] = useState([]);
-            const [doneStrokes, setDoneStrokes] = useState([]);
-            const [feedback, setFeedback] = useState('');
-            const doneRef = useRef(false);
-
-            useEffect(() => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; }, [upperChar]);
-
             if (!strokes || !strokes.length) return null;
-            const finished = strokeIdx >= strokes.length;
-            if (finished && !doneRef.current) { doneRef.current = true; if (onAllDone) onAllDone(); }
-
-            const toLocal = (e) => {
-                const rect = svgRef.current.getBoundingClientRect();
-                const x = ((e.clientX - rect.left) / rect.width) * 100;
-                const y = ((e.clientY - rect.top) / rect.height) * 100;
-                return [x, y];
-            };
-            const onDown = (e) => {
-                if (finished) return;
-                e.preventDefault();
-                svgRef.current.setPointerCapture(e.pointerId);
-                setDrawing(true); setFeedback('');
-                setCurPoints([toLocal(e)]);
-            };
-            const onMove = (e) => {
-                if (!drawing) return;
-                e.preventDefault();
-                setCurPoints(prev => [...prev, toLocal(e)]);
-            };
-            const onUp = () => {
-                if (!drawing) return;
-                setDrawing(false);
-                setCurPoints(prev => {
-                    if (prev.length >= 2) {
-                        const ref = strokes[strokeIdx].points;
-                        const result = scoreStrokeMatch(prev, ref);
-                        if (result.ok) {
-                            setDoneStrokes(d => [...d, prev]);
-                            setStrokeIdx(i => i + 1);
-                            setFeedback('');
-                            return [];
-                        } else {
-                            setFeedback('wrong');
-                        }
-                    }
-                    return prev;
-                });
-            };
-            const skipStroke = () => { setStrokeIdx(i => i + 1); setCurPoints([]); setFeedback(''); };
-            const restart = () => { setStrokeIdx(0); setCurPoints([]); setDoneStrokes([]); setFeedback(''); doneRef.current = false; };
-
-            const toPath = (pts) => pts.map((p, i) => (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-
-            return (
-                <div className="mb-3">
-                    <LatinStrokeDiagram upperChar={upperChar} pathsData={pathsData} />
-                    <p className="text-xs max-sm:text-sm text-gray-400 text-center mb-1.5 min-h-[3.2em] flex items-center justify-center px-2">
-                        {finished ? tx('เขียนครบทุกขีดแล้ว 🎉') : tx('ดูภาพลำดับขีดด้านบนเป็นตัวช่วย แล้วลองลากขีดที่ {i}/{n} ในกรอบนี้', { i: strokeIdx + 1, n: strokes.length })}
-                    </p>
-                    <svg ref={svgRef} viewBox="0 0 100 100"
-                        className="mx-auto block rounded-xl border-2 touch-none"
-                        style={{ width: 200, height: 200, background: '#fff', borderColor: feedback === 'wrong' ? '#fca5a5' : '#e5e7eb', touchAction: 'none' }}
-                        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerLeave={onUp} onPointerCancel={onUp}>
-                        {doneStrokes.map((pts, i) => (
-                            <path key={i} d={toPath(pts)} fill="none" stroke="#111827" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        ))}
-                        {!finished && curPoints.length > 1 && (
-                            <path d={toPath(curPoints)} fill="none" stroke={feedback === 'wrong' ? '#ef4444' : '#0f766e'} strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <div className="flex items-center justify-center gap-3 mt-1.5">
-                        {feedback === 'wrong' && <span className="text-xs max-sm:text-sm text-err-ink font-semibold">{tx('ยังไม่ตรง ลองใหม่อีกครั้ง')}</span>}
-                        {!finished && <button type="button" onClick={skipStroke} className="btn ghost sm">{tx('ข้ามขีดนี้')}</button>}
-                        {finished && <button type="button" onClick={restart} className="btn ghost sm">{tx('ลากใหม่อีกรอบ')}</button>}
-                    </div>
-                </div>
-            );
+            return <StrokeQuizPad strokes={strokes}><LatinStrokeDiagram upperChar={upperChar} pathsData={pathsData} /></StrokeQuizPad>;
         }
 
         // ── แผนภาพ/แบบฝึกลำดับขีดตัวอักษร ใช้ไลบรารี hanzi-writer (ข้อมูลลำดับขีดจริงจากโปรเจกต์
@@ -2843,7 +2743,43 @@
             const [mode, setMode] = useState('view'); // 'view' | 'quiz'
             const [quizMsg, setQuizMsg] = useState('');
             const [libErr, setLibErr] = useState(false);
-            const dim = size || 220;
+            const [quizOn, setQuizOn] = useState(false);
+            const dim = size || 280;
+
+            const strokeOn = useRef(false);
+            // hanzi-writer ฟัง mouse/touch เอง: ยกนิ้วใดก็ได้บนจอ (รวมฝ่ามือ) = จบเส้น และไม่รู้จัก touchcancel
+            // ทำให้เส้นถัดไปหาย จึงกันอีเวนต์จริงไว้แล้วส่งเส้นจาก attachPen เข้าไปเป็น mouse event แทน
+            const send = (type, p) => {
+                const svg = containerRef.current && containerRef.current.querySelector('svg');
+                const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: p ? p.clientX : 0, clientY: p ? p.clientY : 0 });
+                e.tanotPen = true;
+                const to = type === 'mouseup' ? document : svg;
+                if (to) to.dispatchEvent(e);
+            };
+            usePen(containerRef, {
+                start: (p) => { strokeOn.current = true; send('mousedown', p); },
+                move: (ps) => ps.forEach((p) => send('mousemove', p)),
+                end: () => { strokeOn.current = false; send('mouseup'); },
+                cancel: () => { // เส้นฝ่ามือ: เหลือจุดเดียว ไลบรารีจะทิ้งโดยไม่นับว่าผิด
+                    strokeOn.current = false;
+                    const q = writerRef.current && writerRef.current._quiz;
+                    if (q && q._userStroke) q._userStroke.points.length = 1;
+                    send('mouseup');
+                }
+            }, quizOn);
+            useEffect(() => {
+                if (!quizOn) return;
+                const el = containerRef.current;
+                const block = (e) => { if (!e.tanotPen) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); } };
+                const inBox = ['mousedown', 'mousemove', 'touchstart', 'touchmove'], onDoc = ['mouseup', 'touchend'];
+                inBox.forEach((t) => el.addEventListener(t, block, true));
+                const blockDoc = (e) => { if (!e.tanotPen && (strokeOn.current || el.contains(e.target))) e.stopPropagation(); };
+                onDoc.forEach((t) => window.addEventListener(t, blockDoc, true));
+                return () => {
+                    inBox.forEach((t) => el.removeEventListener(t, block, true));
+                    onDoc.forEach((t) => window.removeEventListener(t, blockDoc, true));
+                };
+            }, [quizOn]);
 
             useEffect(() => {
                 if (!containerRef.current) return;
@@ -2851,7 +2787,7 @@
                 setLibErr(false);
                 containerRef.current.innerHTML = '';
                 setQuizMsg('');
-                setMode('view');
+                setMode('view'); setQuizOn(false);
                 writerRef.current = window.HanziWriter.create(containerRef.current, char, {
                     width: dim, height: dim, padding: Math.round(dim * 0.06),
                     showOutline: true,
@@ -2863,16 +2799,16 @@
             }, [char, langId]);
 
             const playAnimation = () => {
-                setMode('view'); setQuizMsg('');
+                setMode('view'); setQuizOn(false); setQuizMsg('');
                 writerRef.current && writerRef.current.animateCharacter();
             };
             const startQuiz = () => {
-                setMode('quiz');
+                setMode('quiz'); setQuizOn(true);
                 setQuizMsg(['ลองลากตาม {c} ดูสิ', { c: char }]);
                 writerRef.current && writerRef.current.quiz({
                     onCorrectStroke: (info) => setQuizMsg(['✅ ถูกต้อง (ขีดที่ {n})', { n: info.strokeNum + 1 }]),
                     onMistake: () => setQuizMsg('❌ ยังไม่ตรง ลองดูเส้นจางๆ แล้วลากตามอีกครั้ง'),
-                    onComplete: (summary) => setQuizMsg(summary.totalMistakes === 0 ? '🎉 ถูกทุกขีดเลย!' : ['🎉 พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]),
+                    onComplete: (summary) => { setQuizOn(false); setQuizMsg(summary.totalMistakes === 0 ? '🎉 ถูกทุกขีดเลย!' : ['🎉 พลาด {n} ครั้งระหว่างทาง', { n: summary.totalMistakes }]); },
                 });
             };
 
@@ -2880,7 +2816,7 @@
 
             return (
                 <div>
-                    <div ref={containerRef} className="mx-auto rounded-xl border-2 border-gray-100 bg-white" style={{ width: dim, height: dim }}></div>
+                    <div ref={containerRef} data-k="hanzi-pad" className="mx-auto rounded-xl border-2 border-gray-100 bg-white" style={{ width: dim, height: dim, ...(quizOn ? PEN_BOX : {}) }}></div>
                     <div className="flex items-center justify-center gap-1.5 mt-1.5 flex-wrap">
                         <button type="button" onClick={playAnimation}
                             className="chip" aria-pressed={mode === 'view'}>{tx('▶ ดู')}</button>
@@ -2893,11 +2829,11 @@
         }
 
         // ตัวห่อระดับ "คำ" — แยกเป็นตัวอักษรเดี่ยวๆ (รองรับ surrogate pair ผ่าน Array.from) แล้ววาง
-        // การ์ดลำดับขีดของแต่ละตัวเรียงกัน ตัวเดียวก็ใช้ได้ปกติ (ไซซ์เต็ม 220px) หลายตัวจะย่อขนาดลง
+        // การ์ดลำดับขีดของแต่ละตัวเรียงกัน ตัวเดียวก็ใช้ได้ปกติ (ไซซ์เต็ม 280px) หลายตัวจะย่อขนาดลง
         function StrokeOrderDiagram({ char, langId }) {
             const chars = useMemo(() => Array.from(char || ''), [char]);
             if (!chars.length) return null;
-            const size = chars.length > 1 ? 150 : 220;
+            const size = chars.length > 1 ? 150 : 280;
             return (
                 <div className="mt-3 flex items-start justify-center gap-2 flex-wrap">
                     {chars.map((ch, i) => <SingleCharStrokeDiagram key={`${char}-${i}`} char={ch} size={size} langId={langId} />)}

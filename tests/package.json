@@ -16,6 +16,7 @@
     "esbuild": "0.28.2",
     "frappe-gantt": "1.2.2",
     "gridstack": "12.6.0",
+    "hanzi-writer": "3.5.0",
     "html2canvas": "1.4.1",
     "jspdf": "2.5.2",
     "jszip": "3.10.1",
