@@ -1114,7 +1114,7 @@
 
         // ── ระบบทวนคำศัพท์แบบเว้นช่วงเวลา (FSRS) — ตัวคำนวณอยู่ใน fsrs.js (ไฟล์กลาง ใช้ร่วมกับห้องเรียนกฎหมาย
         // และหน้าทบทวนวันนี้) languages.html โหลด fsrs.js ก่อนไฟล์นี้ ─────────────────────────────────
-        function fsrsSchedule(n, rating) { return window.TanotFSRS.schedule(n, rating); } // rating: 1=Again 2=Hard 3=Good 4=Easy
+        function fsrsSchedule(n, rating) { return window.TanotFSRS.schedule6(n, rating); } // rating: 1=Again 2=Hard 3=Good 4=Easy
 
         // ── สโตร์การ์ดทวนคำศัพท์ (คีย์รูปแบบเดียวกับ wrongKey: `${langId}::${cat}::${idx}` — ภาษาจีน
         // ใช้ `lang-cn::script::${i}` ผูกกับ ZH_SCRIPT.characters[i] แทน) ─────────────────────

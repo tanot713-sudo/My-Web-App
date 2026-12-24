@@ -1011,7 +1011,7 @@
     return LangCalc.level.levelFor(levels, langId);
   }
   function fsrsSchedule(n, rating) {
-    return window.TanotFSRS.schedule(n, rating);
+    return window.TanotFSRS.schedule6(n, rating);
   }
   function loadSrs() {
     try {
