@@ -202,37 +202,24 @@ function typing(h) {
   const T = require('../typing.js');
   const prog = {};
   T.TRACKS.forEach((tr, ti) => tr.lessons.forEach((l, i) => { if (i < tr.lessons.length - 1 && ti % 3 !== 2) prog[tr.id + '::' + i] = { wpm: 28 + ti * 3 + i, acc: 92 - i, at: NOW - i * DAY }; }));
-  const tab = (i) => async (p) => { await p.evaluate((k) => document.querySelectorAll('#trackTabs button')[k].click(), i); await h.settle(p, 300); };
-  const lesson = (i) => async (p) => { await p.evaluate((k) => { const b = document.querySelectorAll('#lessonList button')[k]; if (b) b.click(); }, i); await h.settle(p, 300); };
-  const typeText = (frac, wrong) => async (p) => {
-    const txt = await p.evaluate(() => [...document.querySelectorAll('#practiceText .tt-char')].map((e) => e.textContent).join(''));
-    await p.click('#practiceArea'); await h.settle(p, 100);
-    const n = frac >= 1 ? txt.length : Math.max(1, Math.floor(txt.length * frac));
-    if (wrong) await p.keyboard.type('~', { delay: 0 });
-    await p.keyboard.type(txt.slice(0, n), { delay: 0 });
-    await h.settle(p, 300);
-  };
-  const states = [['base', async () => {}]];
-  [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].forEach((i) => {
-    states.push([`tab-${i}`, tab(i)]);
-    states.push([`tab-${i}-lesson-1`, lesson(1)]);
-  });
-  states.push(['locked-lesson', async (p) => { await tab(0)(p); await p.evaluate(() => { const b = [...document.querySelectorAll('#lessonList button')].find((x) => x.classList.contains('locked')); if (b) b.click(); }); await h.settle(p, 300); }]);
-  states.push(['fingers-off', async (p) => { await p.evaluate(() => document.getElementById('fingerColorToggle').click()); await h.settle(p, 250); }]);
-  states.push(['fingers-on', async (p) => { await p.evaluate(() => document.getElementById('fingerColorToggle').click()); await h.settle(p, 250); }]);
-  states.push(['typing-partial', async (p) => { await tab(0)(p); await lesson(0)(p); await typeText(0.4, true)(p); }]);
-  states.push(['typing-shift', async (p) => { await tab(8)(p); await lesson(0)(p); await typeText(0.3, false)(p); }]);
-  states.push(['typing-thai', async (p) => { await tab(4)(p); await lesson(0)(p); await typeText(0.4, false)(p); }]);
-  states.push(['finish', async (p) => { await tab(0)(p); await lesson(0)(p); await typeText(1, false)(p); await h.settle(p, 500); }]);
-  states.push(['finish-retry', async (p) => { await h.dom(p, '#retryBtn'); await h.settle(p, 300); }]);
-  states.push(['finish-again', async (p) => { await typeText(1, true)(p); await h.settle(p, 500); }]);
-  states.push(['finish-next', async (p) => { await h.dom(p, '#nextBtn'); await h.settle(p, 300); }]);
-  states.push(['sprint-en', async (p) => { await h.dom(p, '#sprintEnBtn'); await h.settle(p, 300); await p.click('#practiceArea'); await p.keyboard.type('the of and', { delay: 0 }); await h.settle(p, 300); }]);
-  states.push(['sprint-th', async (p) => { await h.dom(p, '#sprintThBtn'); await h.settle(p, 300); }]);
-  states.push(['back-to-lesson', async (p) => { await tab(0)(p); await lesson(0)(p); }]);
+  const go = (k) => async (p) => { await p.evaluate((x) => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); location.hash = x; }, k); await h.settle(p, 250); };
+  const lang = (l) => async (p) => { await p.evaluate((x) => /** @type {any} */ (document.querySelector(`#practice [data-v="${x}"]`)).click(), l); await h.settle(p, 250); };
+  const station = (id, i) => async (p) => { await go('train')(p); await lang(T.trackById(id).lang)(p); await h.dom(p, '#act'); await p.evaluate(([t, k]) => /** @type {any} */ (document.querySelectorAll(`[data-track="${t}"] .ty-stop`)[k]).click(), [id, i]); await h.settle(p, 250); };
+  const type = (s) => (p) => p.evaluate((t) => { for (const key of t) document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true })); }, s);
+  const text = (id, i) => T.trackById(id).lessons[i].text;
+  const states = [['town', async () => {}], ['town-typo', type('~')], ['shop', async (p) => { await h.dom(p, '#act'); await h.settle(p, 250); }], ['settings', async (p) => { await go('town')(p); await h.dom(p, '#settings'); await h.settle(p, 250); }],
+    ['fingers-off', async (p) => { await h.dom(p, '#fingerColorToggle'); await h.dom(p, '#setDlg [data-close]'); await h.settle(p, 250); }], ['fingers-on', async (p) => { await h.dom(p, '#fingerColorToggle'); await h.settle(p, 250); }],
+    ['map-th', async (p) => { await go('train')(p); await lang('th')(p); await h.dom(p, '#act'); await h.settle(p, 250); }]];
+  T.TRACKS.forEach((t) => states.push([`ride-${t.id}`, async (p) => { await station(t.id, 0)(p); await type(text(t.id, 0).slice(0, 12))(p); await h.settle(p, 200); }]));
+  states.push(['thai-warning', async (p) => { await station('th-home', 0)(p); await type('a')(p); await h.settle(p, 200); }]);
+  states.push(['arrived', async (p) => { await station('en-home', 0)(p); await type(text('en-home', 0))(p); await h.settle(p, 300); }]);
+  states.push(['not-passed', async (p) => { await station('en-full', 0)(p); await type([...text('en-full', 0)].map((c) => '~' + c).join(''))(p); await h.settle(p, 300); }]);
+  states.push(['market', async (p) => { await go('market')(p); await h.settle(p, 250); }]);
+  states.push(['sprint', async (p) => { await h.dom(p, '#act'); await type('th')(p); await h.settle(p, 250); }]);
+  states.push(['cast', go('cast')]);
   return {
     page: 'typing.html', states,
-    seed: { 'tanot:typing:progress': prog, 'tanot:typing:sprint': { en: { wpm: 44, acc: 95, at: NOW - DAY }, th: { wpm: 31, acc: 90, at: NOW - 2 * DAY } } }
+    seed: { 'tanot:typing:progress': prog, 'tanot:typing:town': { 'earn:x': 500, 'own:trees': { price: 60, at: NOW } }, 'tanot:typing:sprint': { en: { wpm: 44, acc: 95, at: NOW - DAY }, th: { wpm: 31, acc: 90, at: NOW - 2 * DAY } } }
   };
 }
 
