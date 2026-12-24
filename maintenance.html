@@ -103,6 +103,9 @@
 .mnt-top .page-head{gap:var(--ome-sp-2);min-height:44px}
 #navHome,#woSteps{display:contents}
 #navHome[hidden]{display:none}
+.mnt-top .ome-icon,#dlgWo .dialog-head .ome-icon,#dlgWoNew .dialog-head .ome-icon{width:22px;height:22px;stroke-width:1.75;color:var(--ome-accent-strong)}
+.mnt-in > button .ome-icon,.mnt-tools .ome-icon,.mnt-links .ome-icon{width:20px;height:20px;stroke-width:1.75;color:var(--ome-accent-strong)}
+#navHome > :last-child{margin-right:calc(-1 * var(--ome-sp-2))} /* ไอคอนตรงแนวขอบการ์ด */
 #navBack{margin-left:calc(-1 * var(--ome-sp-3))}
 .mnt-foot{flex:none;padding:var(--ome-sp-3) 16px calc(var(--ome-sp-4) + env(safe-area-inset-bottom,0px))}
 .mnt-foot[hidden]{display:none}
@@ -182,7 +185,7 @@
       <h1 id="pageTitle" data-i18n-skip>วันนี้</h1>
       <span class="badge info" id="pendBadge" hidden></span>
       <span class="badge warn" id="offBadge" hidden data-i18n="mnt.offline">ออฟไลน์</span>
-      <span id="navHome"><button class="btn icon ghost" type="button" data-tab="assets" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-box"/></svg></button><button class="btn icon ghost" type="button" data-tab="io" aria-label="ตั้งค่า" data-i18n-attr="aria-label:mnt.io"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button></span>
+      <span id="navHome"><button class="btn icon ghost" type="button" data-tab="assets" aria-label="อุปกรณ์" data-i18n-attr="aria-label:mnt.assets"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-box"/></svg></button><button class="btn icon ghost" type="button" data-tab="io" aria-label="ตั้งค่า" data-i18n-attr="aria-label:mnt.io"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sliders-horizontal"/></svg></button></span>
     </div>
   </div>
 
