@@ -170,6 +170,7 @@
     { key: 'home', area: 'today', label: 'วันนี้', labelEn: 'Today', icon: 'house', href: 'index.html', keywords: 'หน้าแรก home today วันนี้' },
     { key: 'work', area: 'work', label: 'งาน', labelEn: 'Work', icon: 'briefcase', href: 'area.html?a=work', keywords: 'งาน work ทำงาน', children: [
         { key: 'documents', label: 'เอกสาร', labelEn: 'Documents', icon: 'folder', children: [
+            { key: 'apps',         label: 'เลือกแอป', labelEn: 'Apps', icon: 'layout-grid', href: 'apps.html', keywords: 'แอป apps launcher' },
             { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word-pro.html', keywords: 'word เอกสาร docx แม่แบบกฎหมาย คำฟ้อง คำให้การ คำขอ คำแถลง ฟ้องแย้ง คำขอท้ายฟ้อง แจ้งความ พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
             { key: 'excel',        label: 'งาน Excel', labelEn: 'Excel', icon: 'file-spreadsheet', href: 'excel-pro.html', keywords: 'excel ตาราง xlsx' },
             { key: 'powerpoint',   label: 'งาน PowerPoint', labelEn: 'PowerPoint', icon: 'presentation', href: 'slides.html', keywords: 'powerpoint สไลด์ นำเสนอ pptx' },
@@ -736,7 +737,7 @@
   var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
   /* ป้ายคำเดียวบรรทัดเดียว ต้องพอดีปุ่มกว้าง 72px (จอ 360) แม้ตัวอักษรใหญ่ขึ้น 20% — เทสต์วัดทุกรายการ · ไม่มีในนี้ = ป้ายของ MENU สั้นพออยู่แล้ว */
   var TAB_SHORT = {
-    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['Plano', 'Plano'],
+    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], apps: ['แอป', 'Apps'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['Plano', 'Plano'],
     'extract-text': ['OCR', 'OCR'], 'doc-check': ['ตรวจคำ', 'Check'], 'data-compare': ['เทียบ', 'Compare'], tts: ['เสียง', 'Speech'],
     cad: ['CAD', 'CAD'], 'est-cost': ['ราคา', 'Estimate'], maintenance: ['งานซ่อม', 'Repairs'], electrical: ['ไฟฟ้า', 'Electric'],
     'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['การเงิน', 'Budget'], insurance: ['ประกัน', 'Policies'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],
