@@ -50,7 +50,7 @@ def mise():      # ถ้วยเล็กเรียง ของร่วง
     return step
 @scene(60)
 def wash():      # น้ำไหลผ่านใบผักในชาม ใบอยู่ในชามครบ (ตรวจทุกจุดของใบกับผนังชามก่อนเรนเดอร์)
-    table(); lights(0); view(12,42,17,(0,0,1.25),26); s=STEEL(); add(lathe([(0,.0),(1.6,.06),(2.5,.7),(2.95,1.6),(3.1,1.68),(3.05,1.75),(2.85,1.62),(2.4,.78),(1.5,.16),(0,.1)]),s); r=random.Random(4); L=[]; WL=.86; w=Liquid(2.42,WL,WATER,16,bs=.7); inn=lambda z:np.interp(z,[.1,.16,.78,1.62,1.75],[0,1.5,2.4,2.85,3.05])
+    table(); lights(0); view(12,42,17,(0,0,1.25),26); s=STEEL(); add(lathe([(0,.0),(1.6,.06),(2.5,.7),(2.95,1.6),(3.1,1.68),(3.05,1.75),(2.85,1.62),(2.4,.78),(1.5,.16),(0,.1)]),s); r=random.Random(4); L=[]; WL=.86; w=Liquid(2.42,WL,WATER,16,bs=.7,floor=0); inn=lambda z:np.interp(z,[.1,.16,.78,1.62,1.75],[0,1.5,2.4,2.85,3.05])
     for i in range(26):
         a=i*2.39996; q=1.62*math.sqrt((i+.5)/26); o=lf(1.45,0,i%8); e=(r.uniform(-.2,.2),r.uniform(-.2,.2),r.uniform(0,6)); V=np.array([v.co for v in o.data.vertices])*1.45; z=WL+.05+.62*(1-(q/1.7)**2)+r.uniform(0,.12); p=Vector((q*math.cos(a),q*math.sin(a),z))
         for _ in range(60):   # ดันเข้าหากลาง/ขึ้น จนทุกจุดของใบอยู่ในชาม
@@ -74,7 +74,7 @@ def marinate():  # เทน้ำหมักลงเนื้อ เนื้
     return step
 @scene(72)
 def blanch():    # ผักลงน้ำเดือด แล้วย้ายลงน้ำแข็ง
-    table(); lights(0); view(0,44,25.5,(0,.1,1.),25); a=empty(); a.location=(-2.75,0,0); pot(2.1,1.7,a); w=Liquid(2.0,1.25,WATER,70,par=a); b=empty(); b.location=(2.75,0,0); bowl_('#dfe9ee',2.15,(0,0,0),b); w2=Liquid(1.95,1.0,'#b4e0f2',0,par=b); I=[(ob(bx(.62,.62,.62,.1),'#e9f8ff',par=b,rough=.08,sss=.2,coat=1,trans=.15,var=.05),p) for p in spread(11,1.6,3,1.0)]; S=Steam(1.4,1.6,12); V=[(broc(.62),p) for p in spread(8,1.35,4)]
+    table(); lights(0); view(0,44,25.5,(0,.1,1.),25); a=empty(); a.location=(-2.75,0,0); pot(2.1,1.7,a); w=Liquid(2.0,1.25,WATER,70,par=a); b=empty(); b.location=(2.75,0,0); bowl_('#dfe9ee',2.15,(0,0,0),b); w2=Liquid(1.95,1.0,WATER,0,par=b,floor=0); I=[(ob(bx(.62,.62,.62,.1),'#e9f8ff',par=b,rough=.08,sss=.2,coat=1,trans=.15,var=.05),p) for p in spread(11,1.6,3,1.0)]; S=Steam(1.4,1.6,12); V=[(broc(.62),p) for p in spread(8,1.35,4)]
     def step(t):
         w(t,1.); w2(t,.25); S(t,.8); [ (setattr(o,'location',p+Vector((0,0,.12*math.sin(t*tau*2+i)))),setattr(o,'rotation_euler',(.3*math.sin(t*tau+i),.3,i))) for i,(o,p) in enumerate(I)]
         for i,(o,p) in enumerate(V):
@@ -241,7 +241,7 @@ def spoons3():   # 3 ช้อนชา = 1 ช้อนโต๊ะ
 @scene(64)
 def cup240():    # ถ้วยแก้วมีขีด น้ำขึ้นถึง 240
     table(); board(13,10); lights(0); view(0,7,18,(0,0,2.3),25); g=glass(); R=1.75; add(lathe([(0,.0),(R,.0),(R+.05,.1),(R+.12,4.1),(R+.02,4.12),(R-.05,.2),(0,.16)]),g); o=tube([(R,0,3.4),(R+.9,0,3.3),(R+1.15,0,2.4),(R+.9,0,1.3),(R,0,1.1)],[.15,.17,.17,.17,.15],g)
-    w=ob(lt('col',[(0,0),(R-.08,0),(R-.06,.02),(R-.03,1),(0,1)]),WATER,(0,0,.18),rough=.05,sss=.3,coat=.6,var=.04); red='#d5261b'; [ob(bx(.9 if i%2 else .55,.03,.07,.01),red,(-.55+(.17 if i%2 else 0),-math.sqrt((R+.1)**2-.3)-.01,.2+i*.8),rough=.4,sss=0) for i in range(1,5)]; po=Pour(WATER,(-.2,0,.2),-1,.15,h=5.4,s_=.95)
+    w=ob(lt('col',[(0,0),(R-.08,0),(R-.06,.02),(R-.03,1),(0,1)]),WATER,(0,0,.18),rough=.05,sss=.3,coat=.6,var=.04); w.material_slots[0].material=aqua(); w.visible_shadow=False; paint(w,'#cfeaf3',.2); red='#d5261b'; [ob(bx(.9 if i%2 else .55,.03,.07,.01),red,(-.55+(.17 if i%2 else 0),-math.sqrt((R+.1)**2-.3)-.01,.2+i*.8),rough=.4,sss=0) for i in range(1,5)]; po=Pour('#dceff6',(-.2,0,.2),-1,.15,h=5.4,s_=.95)
     def step(t): k=po(t,.06,.66); w.location=(0,0,.18) if k>.002 else AWAY; w.scale=(1,1,.02+3.2*k+.01*math.sin(t*tau*9)*(0<k<1)); po.s.scale=(1,1,max(.01,min(po.s.scale[2],po.s.location.z-(.2+3.2*k)))) if po.s.location.z<50 else (1,1,.01)
     return step
 @scene(64)

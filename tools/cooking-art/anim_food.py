@@ -85,14 +85,28 @@ def wok(s=1.12,par=None,az=-35,m=None):
     o=tube([(c*r,q*r,z) for r,z in((2.75,.75),(3.05,.95),(3.4,1.06))],[.13,.12,.12],STEEL()); o.parent=e; o=tube([(c*r,q*r,z) for r,z in((3.35,1.04),(3.45,1.07),(4.,1.2),(4.8,1.32),(5.2,1.36),(5.28,1.36))],[.13,.18,.17,.2,.18,.08],mat([(.3,'#5a2d14'),(.7,'#a8622f')],.35,0,.5,3,wood=True)); o.parent=e; e.scale=(s,)*3; return e
 def bowl_(c='#f2ead9',s=1.,loc=(0,0,0),par=None,**k): return ob(lt('bowl',[(0,.05),(.5,.06),(.85,.3),(1.0,.62),(1.05,.65),(1.08,.62),(.92,.22),(.55,-.04),(0,-.04)]),c,loc,(0,0,0),(s,)*3,par,**{'rough':.18,'sss':0,'coat':.7,'var':.02,'gl':1,**k})
 def plate_(s=1.): e=empty(); o=add(lathe([(0,0),(1.75,0),(2.0,.07),(2.8,.3),(2.95,.36),(2.98,.31),(2.7,.14),(1.9,-.1),(0,-.1)]),_mat([(.3,'#f4efe4'),(.7,'#fffaf0')],.18,.1,.8,3)); o.parent=e; o=add(lathe([(2.72,.292),(2.80,.322)]),mat([(.3,'#28567d'),(.7,'#28567d')],.2,0,.6)); o.parent=e; e.scale=(s,)*3; e.location=(0,0,.1*s); return e
+def aqua():
+    """น้ำเปล่า: ใสเห็นก้นภาชนะ ดูเป็นน้ำจากระลอก แสงสะท้อน ลายแสงใต้น้ำ และขอบผิวน้ำ (ไม่ใช่จากสี) · alpha ของสีวัตถุ = ความขุ่น"""
+    if 'aqua' in C: return C['aqua']
+    m=bpy.data.materials.new('aqua'); m.use_nodes=True; n=m.node_tree.nodes; l=m.node_tree.links; P=n['Principled BSDF']; O=n['Material Output']; oi=n.new('ShaderNodeObjectInfo'); P.inputs['Roughness'].default_value=.25; l.new(oi.outputs['Color'],P.inputs['Base Color'])
+    tc=n.new('ShaderNodeTexCoord'); W=n.new('ShaderNodeValue'); W.name='W'
+    nz=n.new('ShaderNodeTexNoise'); nz.noise_dimensions='4D'; nz.inputs['Scale'].default_value=1.5; nz.inputs['Detail'].default_value=1.5; l.new(tc.outputs['Object'],nz.inputs['Vector']); l.new(W.outputs[0],nz.inputs['W']); bp=n.new('ShaderNodeBump'); bp.name='B'; bp.inputs['Strength'].default_value=.5; bp.inputs['Distance'].default_value=.3; l.new(nz.outputs[0],bp.inputs['Height'])
+    vo=n.new('ShaderNodeTexVoronoi'); vo.voronoi_dimensions='4D'; vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=1.25; l.new(W.outputs[0],vo.inputs['W']); va=n.new('ShaderNodeVectorMath'); va.operation='MULTIPLY_ADD'; va.inputs[1].default_value=(.5,.5,.5); l.new(nz.outputs['Color'],va.inputs[0]); l.new(tc.outputs['Object'],va.inputs[2]); l.new(va.outputs[0],vo.inputs['Vector'])
+    mr=n.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHSTEP'; mr.inputs[1].default_value=0; mr.inputs[2].default_value=.2; mr.inputs[3].default_value=.3; mr.inputs[4].default_value=.05; l.new(vo.outputs['Distance'],mr.inputs[0])
+    tr=n.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(.86,.96,.99,1); em=n.new('ShaderNodeEmission'); em.inputs[0].default_value=(.93,.99,1,1); a=n.new('ShaderNodeMixShader'); l.new(mr.outputs[0],a.inputs[0]); l.new(tr.outputs[0],a.inputs[1]); l.new(em.outputs[0],a.inputs[2])
+    g=n.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.07; l.new(bp.outputs[0],g.inputs['Normal']); fr=n.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value=1.45; l.new(bp.outputs[0],fr.inputs['Normal']); f2=n.new('ShaderNodeMath'); f2.operation='MULTIPLY_ADD'; f2.inputs[1].default_value=1.6; f2.inputs[2].default_value=.03; l.new(fr.outputs[0],f2.inputs[0]); b=n.new('ShaderNodeMixShader'); l.new(f2.outputs[0],b.inputs[0]); l.new(a.outputs[0],b.inputs[1]); l.new(g.outputs[0],b.inputs[2])
+    x=n.new('ShaderNodeMixShader'); l.new(oi.outputs['Alpha'],x.inputs[0]); l.new(b.outputs[0],x.inputs[1]); l.new(P.outputs[0],x.inputs[2]); l.new(x.outputs[0],O.inputs[0]); C['aqua']=m; return m
 class Liquid:
     """ผิวน้ำเป็นจาน กระเพื่อมด้วยคลื่น + ฟอง (vigor 0..1)"""
-    def __init__(s,R,z,c,nb=60,seed=3,rough=.08,trans=0.,bs=1.,par=None):
+    def __init__(s,R,z,c,nb=60,seed=3,rough=.08,trans=0.,bs=1.,par=None,floor=.13):
         s.R=R; s.z=z; NR,NA=34,100; s.xy=np.array([(0,0)]+[(R*i/NR*math.cos(a/NA*tau),R*i/NR*math.sin(a/NA*tau)) for i in range(1,NR+1) for a in range(NA)]); f=[(0,1+a,1+(a+1)%NA) for a in range(NA)]+[(1+i*NA+a,1+(i+1)*NA+a,1+(i+1)*NA+(a+1)%NA,1+i*NA+(a+1)%NA) for i in range(NR-1) for a in range(NA)]
-        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans,gl=.5); s.o['tool']=1; r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs
+        s.o=ob(mesh([(x,y,0) for x,y in s.xy],f),c,(0,0,z),par=par,rough=rough,sss=.1,coat=.8,var=.06,trans=trans,gl=.5); s.o['tool']=1; r=random.Random(seed); s.b=[]; s.c=c; s.bs=bs; s.w=c==WATER; s.k=0.   # น้ำเปล่า: s.k = ความขุ่น 0..1
+        if s.w: s.o.material_slots[0].material=aqua(); s.o.visible_shadow=False; s.rim=ob(lathe([(R-.05,0),(R-.02,.028),(R+.015,.05),(R+.015,.0)],96),'#eefaff',(0,0,z),par=par,rough=.2,sss=0,var=0,trans=.35); s.rim['tool']=1; floor and ob(lathe([(0,floor),(R*.93,floor),(R+.01,floor+.12),(R+.01,1.6)],96),'#bfcacf',par=par,rough=.35,sss=0,var=.05,scale=1.2)
         for i in range(nb): q=math.sqrt(r.random())*.93*R; a=r.uniform(0,tau); s.b.append((ob(ico(1,0,1,3),c,par=par,rough=.05,sss=0,coat=1.,var=.02,trans=.12),q*math.cos(a),q*math.sin(a),r.random(),r.choice((2,3,3,4)),r.uniform(.07,.2)*bs,i/max(nb,1)))
     def __call__(s,t,vigor=1.,c=None,amp=.05,z=None,sw=0):
-        s.c=c or s.c; paint(s.o,s.c); s.z=s.z if z is None else z; s.o.location.z=s.z; x,y=s.xy.T; h=amp*vigor*(np.sin(x*3.1+t*tau*3)*np.cos(y*2.7-t*tau*2)+.6*np.sin(x*5.3-y*4.1+t*tau*4))+.012*np.sin(np.hypot(x,y)*5-t*tau*2); bc=mx(s.c,'#ffffff',.3)
+        s.c=c or s.c; paint(s.o,s.c,s.k if s.w else 1.)
+        if s.w: aqua().node_tree.nodes['W'].outputs[0].default_value=t*2.6; aqua().node_tree.nodes['B'].inputs['Strength'].default_value=.35+.35*vigor
+        s.z=s.z if z is None else z; s.o.location.z=s.z; s.w and setattr(s.rim.location,'z',s.z); x,y=s.xy.T; h=amp*vigor*(np.sin(x*3.1+t*tau*3)*np.cos(y*2.7-t*tau*2)+.6*np.sin(x*5.3-y*4.1+t*tau*4))+.012*np.sin(np.hypot(x,y)*5-t*tau*2); bc=mx('#f3fafc',s.c,s.k*.6) if s.w else mx(s.c,'#ffffff',.3)
         for o,bx_,by_,p,k,sz,th in s.b:
             u=(t*k+p)%1; q=sz*(min(1,u*1.6)) if th<vigor and u<.86 else 0; o.scale=(q,q,q*.75); o.location=(bx_,by_,s.z+q*.1); paint(o,bc)
             if q: h+=.6*q*np.exp(-((x-bx_)**2+(y-by_)**2)/(q*q*3+.01))*vigor
@@ -206,11 +220,11 @@ BR={}
 def probe(L=2.4):
     """เทอร์โมมิเตอร์ปลายแหลม ปลายอยู่ที่ (0,0,0) ชี้ลง"""
     e=empty(); o=tube([(0,0,0),(0,0,.12),(0,0,L)],[.02,.055,.055],STEEL()); o.parent=e; o=add(lathe([(0,L+.0),(.35,L),(.5,L+.08),(.5,L+.28),(.42,L+.34),(0,L+.34)]),mat([(.3,'#e23b2e'),(.7,'#f1564a')],.3,0,.6)); o.parent=e; o=add(lathe([(0,L+.35),(.36,L+.35)]),mat([(.3,'#eaf6ee'),(.7,'#f8fffa')],.2,0,.6)); o.parent=e; return e
-WATER='#a4d6e8'   # น้ำเปล่า: ฟ้าอ่อนเห็นชัดว่าเป็นน้ำ (เจ้าของสั่ง: ใสมากแล้วดูไม่เหมือนน้ำ)
+WATER='#a4d6e8'   # น้ำเปล่า: Liquid สีนี้ = วัสดุ aqua() ใสไม่มีสี ดูเป็นน้ำจากระลอก/แสง (เจ้าของสั่ง 2026-12-24)
 class Stream:
     """สายน้ำจากก๊อก z0 → z1: ผิวเป็นริ้วไหลลง + วงฟองขาวตรงที่ตกกระทบ"""
     def __init__(s,z0,z1,r=.2,n=44,S=24):
-        s.z0,s.z1,s.n,s.S,s.r=z0,z1,n,S,r; s.o=ob(mesh([(0,0,0)]*(n*S),[(i*S+j,i*S+(j+1)%S,(i+1)*S+(j+1)%S,(i+1)*S+j) for i in range(n-1) for j in range(S)]),'#c2e6f3',rough=.1,sss=.3,coat=.8,trans=.28,var=.14,scale=4)
+        s.z0,s.z1,s.n,s.S,s.r=z0,z1,n,S,r; s.o=ob(mesh([(0,0,0)]*(n*S),[(i*S+j,i*S+(j+1)%S,(i+1)*S+(j+1)%S,(i+1)*S+j) for i in range(n-1) for j in range(S)]),'#dceff6',rough=.1,sss=.3,coat=.8,trans=.28,var=.14,scale=4)
         q=random.Random(8); s.f=[(ob(ico(i%5,.12,1.5,3),'#f3fbfe',rough=.3,sss=.4,coat=.4,var=.03,gl=.5),q.uniform(0,tau),q.random(),q.uniform(.09,.17)) for i in range(30)]
     def __call__(s,t):
         u,a=np.meshgrid(np.linspace(0,1,s.n),np.arange(s.S)/s.S*tau,indexing='ij'); r=s.r*(1-.22*np.sqrt(u)+.35*np.clip(u-.9,0,1)*10*.5)*(1+.10*np.sin(3*a+u*7+t*tau*2)*u+.09*np.sin(u*26-t*tau*9+np.sin(a)*1.2)*(.3+u)+.05*np.sin(5*a-u*11-t*tau*4))

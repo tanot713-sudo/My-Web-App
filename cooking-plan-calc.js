@@ -364,7 +364,7 @@
      เรียนเครื่องครัวจบ 1 ชิ้น = 1 แถว { id:'gear-<ชิ้น>', kind:'gear', at }
      ด่านผ่านเมื่อทุกจานในด่านทำได้ดีครบ PASS ครั้ง */
   var PASS = 2;
-  var STAGES = [['omelet'], ['tomjued'], ['morningglory', 'friedrice'], ['kaprao'], ['garlicpork'], ['yumwoonsen'], ['palo', 'greencurry'], ['tomyum', 'padthai']]
+  var STAGES = [['omelet'], ['tomjued'], ['morningglory', 'friedrice'], ['kaprao'], ['garlicpork'], ['yumwoonsen', 'namprik'], ['palo', 'greencurry'], ['tomyum', 'padthai']]
     .map(function (s) { return s.map(function (d) { return 'seed-' + d; }); });
   function logRow(id, recipe, o, now) {
     var r = {}, good = true;

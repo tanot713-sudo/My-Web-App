@@ -208,7 +208,7 @@ test('บันทึกการทำจริง: ทำได้ดี 2 ค
   expect(C.cooksOf([a, b, c], 'seed-omelet').map((x) => x.id)).toEqual(['c', 'b', 'a']);
   expect(C.stageOf('seed-friedrice')).toBe(2);
   const ids = C.STAGES.flat(), seeds = C.seedRecipes(0).map((x) => x.id);
-  expect(ids.filter((x) => !seeds.includes(x))).toEqual([]);
+  expect([...ids].sort()).toEqual([...seeds].sort());
 });
 
 test.describe('หน้า cooking.html', () => {
@@ -297,7 +297,8 @@ test.describe('หน้า cooking.html', () => {
   });
 
   /* จานที่มีวิดีโอทีละขั้น: ทุกขั้นมีไฟล์จริง และวัตถุดิบทุกอย่างของสูตรถูกใช้ครบ (ชื่อไม่ตรง = หายจากจอเงียบๆ) */
-  for (const [id, clips] of [['tomjued', 5], ['tomyum', 5], ['greencurry', 5], ['padthai', 5]]) test(`ทำจริง ${id}: วิดีโอทีละขั้น วัตถุดิบครบ ไม่มีปุ่มเทียบ`, async ({ page }) => {
+  for (const [id, clips] of [['tomjued', 5], ['tomyum', 5], ['greencurry', 5], ['padthai', 5],
+    ['morningglory', 4], ['friedrice', 4], ['garlicpork', 3], ['yumwoonsen', 3], ['palo', 4], ['namprik', 5]]) test(`ทำจริง ${id}: วิดีโอทีละขั้น วัตถุดิบครบ ไม่มีปุ่มเทียบ`, async ({ page }) => {
     const { errors } = await openPage(page, '', { width: 390 });
     await page.click(`#kitchenView [data-dish="seed-${id}"]`);
     await page.click('#dish [data-cook]');
