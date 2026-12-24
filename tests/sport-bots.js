@@ -1,6 +1,6 @@
 // sport-bots.js — บอทเล่นเกมกีฬาแบบเร่งเวลาในเบราว์เซอร์ (ใช้โดย sports.spec.js) · เล่นผ่านเมธอดอินพุตเดียวกับที่ปุ่ม/การปัดเรียก
 module.exports = async function play([sport, level, limit]) {
-  const M = await import('/sport-3d.js'), K = await import('/sport-play.js'), log = [];
+  const M = await import('/sport-3d.js'), K = await import('/sport-play.js'), log = []; await M.bodyReady([M.kitOf(sport, 'a').wear]);
   const stage = window.__st || (window.__st = new M.Stage(document.getElementById('c'))); let ended = null;
   const G = await K.createGame(stage, document.getElementById('r'), sport, { lang: 'en', level, sound() {}, end(r) { ended = r; } }), R = Math.random, call = G.call.bind(G);
   G.call = (th, en, k, d) => { log.push(en); call(th, en, k, d); };

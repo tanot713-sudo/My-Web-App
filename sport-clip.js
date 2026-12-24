@@ -24,8 +24,11 @@ class Act {
   }
   jump(t, h, d) { this.jp.push([t, h, d || .7]); return this; }
   vis(a, b) { this.show = [a, b]; return this; }
+  /** ท่าคำนวณสด t0–t1: fn(วินาทีที่ผ่านไป, สัดส่วน 0-1) → { p: ท่า, x, z, yaw, air หรือ hip } */
+  live(t0, t1, fn) { (this.lv = this.lv || []).push([t0, t1, fn]); return this; }
   at(t) {
-    this.a.root.visible = t >= this.show[0] && t < this.show[1];
+    this.a.root.visible = t >= this.show[0] && t < this.show[1]; this.a.hip = null;
+    const L = this.lv && this.lv.find((q) => t >= q[0] && t < q[1]); if (L) { const o = L[2](t - L[0], (t - L[0]) / (L[1] - L[0])); this.a.hip = o.hip == null ? null : o.hip; this.a.set(o.p, o.x == null ? this.x : o.x, o.z == null ? this.z : o.z, o.yaw == null ? this.yaw : o.yaw, o.air || 0); return; }
     let i = seg(this.mv, t), A = this.mv[i], B = this.mv[i + 1], x = A.x, z = A.z, sp = 0, k;
     if (B && B.t > A.t && t < B.t) { k = (t - A.t) / (B.t - A.t); const D = Math.hypot(B.x - A.x, B.z - A.z), e = smooth(k); x = lerp(A.x, B.x, e); z = lerp(A.z, B.z, e); sp = D / (B.t - A.t) * 6 * k * (1 - k) * .9; }
     let yaw = val(this.yw, t); const dirx = B ? B.x - A.x : 0, dirz = B ? B.z - A.z : 0;
@@ -69,7 +72,7 @@ class Ball {
 
 export class Clip {
   constructor(sport, fn, lang) {
-    this.sport = sport; this.lang = lang || 'th'; this.group = new T.Group(); this.acts = []; this.balls = []; this.caps = []; this.cams = []; this.fx = []; this.len = 0; this.snd = [];
+    this.sport = sport; this.lang = lang || 'th'; this.group = new T.Group(); this.acts = []; this.balls = []; this.caps = []; this.cams = []; this.fx = []; this.upd = []; this.len = 0; this.snd = [];
     fn(this); if (!this.cams.length) this.cams.push({ t: 0, p: COURTS[sport].cam[0], l: COURTS[sport].cam[1], d: 0 }); this.cams.sort((a, b) => a.t - b.t);
     this.v1 = [0, 0, 0]; this.v2 = [0, 0, 0];
   }
@@ -79,6 +82,8 @@ export class Clip {
   man(side, x, z, yaw, pose, o) { const a = new Act(this, typeof side === 'string' ? Object.assign(kitOf(this.sport, side, this.acts.length), o) : Object.assign({}, side, o), x, z, yaw, pose); this.acts.push(a); return a; }
   ref(x, z, yaw, pose) { return this.man(REF, x, z, yaw, pose); }
   ball(x, y, z, kind) { const b = new Ball(this, kind || COURTS[this.sport].ball, x, y, z); this.balls.push(b); return b; }
+  /** ของประกอบฉากที่เกาะคน: fn(t, ของ) เรียกหลังวางคนทุกเฟรม */
+  prop(o, fn) { this.group.add(o); if (fn) this.upd.push((t) => fn(t, o)); return o; }
   cam(t, p, l, d) { this.cams.push({ t, p, l, d: d || 0 }); return this; }
   show(t0, t1, o) { this.group.add(o); this.fx.push({ t0, t1, o, s: o.scale.clone() }); return o; }
   text(t0, t1, p, s, o) { const l = label3d(this.tx(s), o); l.position.set(...p); return this.show(t0, t1, l); }
@@ -90,7 +95,7 @@ export class Clip {
   whistle(t) { this.snd.push({ t, s: 'whistle' }); return this; }
   sound(t, s) { this.snd.push({ t, s }); return this; }
   at(t, stage) {
-    t = clamp(t, 0, this.len); this.balls.forEach((b) => b.at(t)); this.acts.forEach((a) => a.at(t)); // ลูกก่อน: ลูกที่ลอยจากมือถามท่าของคนในเวลาก่อนหน้า
+    t = clamp(t, 0, this.len); this.balls.forEach((b) => b.at(t)); this.acts.forEach((a) => a.at(t)); this.upd.forEach((f) => f(t)); // ลูกก่อน: ลูกที่ลอยจากมือถามท่าของคนในเวลาก่อนหน้า
     this.camera(t, stage); const px = 2 * Math.tan(stage.fov * Math.PI / 360) * Math.max(1, 1.5 / (stage.cam.aspect || 1.5)) / (stage.h || 360);
     this.fx.forEach((f) => { const on = t >= f.t0 && t < f.t1 && !(f.act && !f.act.a.root.visible); f.o.visible = on; if (!on) return; if (f.act) { f.act.a.headTop(f.o.position); f.o.position.y += f.dy; } const k = smooth((t - f.t0) / .22); if (f.o.isSprite) { const m = px * f.o.position.distanceTo(stage.pos); f.o.scale.copy(f.s).multiplyScalar((.6 + .4 * k) * clamp(f.s.y, 19 * m, Math.max(30, (stage.h || 360) * .16) * m) / f.s.y); } }); // ป้ายสูง 19px ขึ้นไปบนจอเสมอ
   }

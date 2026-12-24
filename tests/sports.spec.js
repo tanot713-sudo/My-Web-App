@@ -39,6 +39,7 @@ test('คลิปครบทุกบท สร้างและเดิน�
   expect(TRACKS.map((t) => t.id)).toEqual(IDS.map((x) => x + '-basics')); expect(TRACKS.reduce((n, t) => n + t.items.length, 0)).toBe(75);
   const out = await page.evaluate(async () => {
     const V = await import('/sport-view.js'), { Clip } = await import('/sport-clip.js'), res = {}, st = { aim() {}, pos: { x: 0, y: 2, z: 8 }, cam: { aspect: 16 / 9 }, fov: 42, h: 506 };
+    await (await import('/sport-3d.js')).bodyReady();
     const orig = CanvasRenderingContext2D.prototype.fillText; let texts = []; CanvasRenderingContext2D.prototype.fillText = function (t) { texts.push(t); return orig.apply(this, arguments); };
     for (const id of Object.keys(V.CLIPS)) res[id] = V.CLIPS[id].map((f) => ['th', 'en'].map((l) => { texts = []; const c = new Clip(id, f, l); for (let t = 0; t <= c.len; t += .5) c.at(t, st); const o = { len: c.len, caps: c.caps.map((x) => x.text), texts }; c.dispose(); return o; })); return res;
   });

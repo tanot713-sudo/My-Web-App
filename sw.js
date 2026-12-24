@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v832';
+const CACHE = 'ome-v833';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -240,9 +240,10 @@ const PRECACHE = [
   './sport-rules.js',
   './sport-3d.js',
   './sport-body.js',
-  './sport-body-mesh.js',
-  './assets/sports/body-m.webp',
-  './assets/sports/body-f.webp',
+  './sport-human.js',
+  './assets/sports/human.bin',
+  './assets/sports/human-m.webp',
+  './assets/sports/human-f.webp',
   './assets/sports/wear-boxing.webp',
   './assets/sports/wear-football.webp',
   './assets/sports/wear-basketball.webp',
@@ -255,7 +256,7 @@ const PRECACHE = [
   './assets/sports/wear-muay-thai.webp',
   './assets/sports/wear-boxing-m.webp',
   './assets/sports/wear-muay-thai-m.webp',
-  './assets/sports/wear-football-m.webp',
+  './assets/sports/wear-football-m.webp', './assets/sports/wear-golf-m.webp',
   './assets/sports/wear-basketball-m.webp',
   './assets/sports/wear-badminton-m.webp',
   './assets/sports/wear-table-tennis-m.webp',

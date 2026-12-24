@@ -133,5 +133,96 @@
     return s;
   }
 
-  return { tennis: tennis, rally: rally, RALLY: RALLY, COURT: COURT, inCourt: inCourt, serveIn: serveIn, shootout: shootout, HOOP: HOOP, shotValue: shotValue, basketball: basketball, boxing: boxing, THAI: THAI, TKD: TKD, taekwondo: taekwondo, holdScore: holdScore, judo: judo, BJJ: BJJ, bjj: bjj };
+  /* ── ว่ายน้ำ: ออกตัวก่อนสัญญาณ = ออกจากการแข่ง · ใต้น้ำได้ 15 ม. (ยกเว้นกบ) ── */
+  var UNDER = 15;
+  function swimStart(react) { return react < 0 ? 'dsq' : 'ok'; }
+  function swimUnder(style, m) { return style !== 'breast' && m > UNDER ? 'dsq' : 'ok'; }
+  /* ── กรีฑา: ปฏิกิริยาเร็วกว่า 0.100 วิ = ฟาวล์สตาร์ต ── */
+  var REACT = .1;
+  function sprintStart(react) { return react < REACT ? 'dsq' : 'ok'; }
+  /** กระโดดไกล: over = เท้าเลยขอบกระดานกี่เมตร (บวก = ฟาวล์) · ระยะวัดจากขอบกระดาน ปัดลงเป็นเซนติเมตร · เสมอดูครั้งที่ดีรองลงมา */
+  function longJump(tries) {
+    var s = { sport: 'athletics', marks: [[], []], winner: null, n: tries || 3 }, sorted = function (i) { return s.marks[i].filter(function (x) { return x != null; }).sort(function (a, b) { return b - a; }); };
+    s.jump = function (i, over, dist) { var m = over > 0 ? null : Math.floor((dist + 1e-9) * 100) / 100; s.marks[i].push(m); if (s.marks[0].length >= s.n && s.marks[1].length >= s.n) s.winner = s.rank(); return m; };
+    s.best = function (i) { return sorted(i)[0] || 0; };
+    s.rank = function () { var a = sorted(0), b = sorted(1); for (var k = 0; k < s.n; k++) { var x = a[k] || 0, y = b[k] || 0; if (x !== y) return x > y ? 0 : 1; } return -1; };
+    return s;
+  }
+
+  /* ── จักรยานถนน: เวลาของกลุ่มเดียวกัน = เวลาคนแรกของกลุ่ม · ห่างกันเกิน gap วินาที = คนละกลุ่ม ── */
+  function groupTimes(times, gap) { var t = times.slice().sort(function (a, b) { return a - b; }), out = {}, head = t[0]; t.forEach(function (x, i) { if (i && x - t[i - 1] >= gap) head = x; out[x] = head; }); return times.map(function (x) { return out[x]; }); }
+
+  /* ── กอล์ฟ: นับทุกครั้งที่ตี + โทษ ── */
+  function golf(pars) {
+    var s = { sport: 'golf', pars: pars, card: [[], []], hole: 0, strokes: 0, winner: null };
+    s.stroke = function () { return ++s.strokes; };
+    s.penalty = function (n) { s.strokes += n == null ? 1 : n; return s.strokes; };
+    s.holed = function (rival) { s.card[0].push(s.strokes); s.card[1].push(rival); s.strokes = 0; s.hole++; if (s.hole >= pars.length) { var t = s.total(); s.winner = t[0] === t[1] ? -1 : t[0] < t[1] ? 0 : 1; return 'match'; } return 'next'; };
+    s.total = function () { return s.card.map(function (c) { return c.reduce(function (a, b) { return a + b; }, 0); }); };
+    s.toPar = function (i) { return s.card[i].reduce(function (a, b, k) { return a + b - pars[k]; }, 0); };
+    return s;
+  }
+  function golfName(strokes, par) { return strokes === 1 ? 'ace' : { '-3': 'albatross', '-2': 'eagle', '-1': 'birdie', 0: 'par', 1: 'bogey', 2: 'double' }[strokes - par] || 'over'; }
+
+  /* ── ยิงปืนยาวอัดลม 10 ม.: วง 10 กว้าง 0.5 มม. วงถัดไปห่างวงละ 2.5 มม. กระสุน 4.5 มม. · ทศนิยมสูงสุด 10.9 ── */
+  function ringScore(mm) { var v = 10.9 - Math.floor(Math.max(0, mm) / .25 + 1e-9) * .1; return v < 1 ? 0 : Math.round(v * 10) / 10; } // mm = ระยะศูนย์กระสุนถึงศูนย์เป้า
+  /** รอบชิง 8 คน: ยิงครบช่วงแรกแล้วคัดคนคะแนนรวมต่ำสุดออกทีละคน เสมอที่ท้าย = ยิงตัดสิน */
+  function shootFinal(n, first) {
+    var s = { sport: 'shooting', tot: [], out: [], shots: 0, first: first, winner: null }; for (var i = 0; i < n; i++) s.tot.push(0);
+    s.alive = function () { return s.tot.map(function (x, i) { return i; }).filter(function (i) { return s.out.indexOf(i) < 0; }); };
+    s.round = function (v) { s.shots++; s.alive().forEach(function (i) { s.tot[i] = Math.round((s.tot[i] + v[i]) * 10) / 10; }); if (s.shots < s.first) return { drop: -1, tie: [] }; var a = s.alive(), lo = Math.min.apply(null, a.map(function (i) { return s.tot[i]; })), t = a.filter(function (i) { return s.tot[i] === lo; }); if (t.length > 1) return { drop: -1, tie: t }; return { drop: s.drop(t[0]), tie: [] }; };
+    s.drop = function (i) { s.out.push(i); var a = s.alive(); if (a.length === 1) s.winner = a[0]; return i; };
+    s.place = function (i) { var k = s.out.indexOf(i); return k < 0 ? 1 : s.tot.length - k; };
+    return s;
+  }
+
+  /* ── ยกน้ำหนัก: 3 ครั้งต่อท่า ลดน้ำหนักที่ขอไม่ได้ กรรมการ 2 ใน 3 · เสียครบ 3 ครั้ง = ไม่มีผลรวม ── */
+  function lifting() {
+    var s = { sport: 'weightlifting', lift: 0, tries: [[], []], last: 0 };
+    s.min = function () { var t = s.tries[s.lift], q = t[t.length - 1]; return q ? q.kg + (q.ok ? 1 : 0) : 1; };
+    s.judge = function (lights) { return lights.filter(Boolean).length >= 2; };
+    s.attempt = function (kg, ok) { if (kg < s.min()) return 'low'; var t = s.tries[s.lift]; t.push({ kg: kg, ok: !!ok }); if (t.length < 3) return 'next'; if (!s.best(s.lift)) return 'bomb'; if (s.lift === 0) { s.lift = 1; return 'jerk'; } return 'match'; };
+    s.best = function (l) { return s.tries[l].reduce(function (m, x) { return x.ok ? Math.max(m, x.kg) : m; }, 0); };
+    s.total = function () { return s.best(0) && s.best(1) ? s.best(0) + s.best(1) : 0; };
+    return s;
+  }
+
+  /* ── มวยปล้ำฟรีสไตล์: ห่าง 10 = ชนะขาด · เสมอดูแต้มใหญ่กว่า แล้วดูแต้มสุดท้าย ── */
+  var WRES = { out: 1, takedown: 2, reversal: 1, expose: 2, danger: 4, grand: 5 };
+  function wrestling(gap) {
+    var s = { sport: 'wrestling', pts: [0, 0], log: [[], []], last: -1, winner: null, by: '', gap: gap || 10 };
+    s.score = function (i, k) { var v = WRES[k]; s.pts[i] += v; s.log[i].push(v); s.last = i; if (s.pts[i] - s.pts[other(i)] >= s.gap) { s.winner = i; s.by = 'sup'; return 'match'; } return v; };
+    s.fall = function (i) { s.winner = i; s.by = 'fall'; return 'match'; };
+    s.time = function () {
+      s.by = 'pts'; if (s.pts[0] !== s.pts[1]) { s.winner = s.pts[0] > s.pts[1] ? 0 : 1; return 'match'; } s.by = 'crit';
+      for (var v = 5; v > 0; v--) { var a = s.log[0].filter(function (x) { return x === v; }).length, b = s.log[1].filter(function (x) { return x === v; }).length; if (a !== b) { s.winner = a > b ? 0 : 1; return 'match'; } }
+      s.winner = s.last; return 'match';
+    };
+    return s;
+  }
+
+  /* ── ยิมนาสติก: คะแนน = D + E(เริ่ม 10) − โทษ ── */
+  var GYM = { small: .1, medium: .3, large: .5, fall: 1, line: .1 };
+  function gymScore(d, faults, pen) { var e = Math.max(0, 10 - faults.reduce(function (a, k) { return a + GYM[k]; }, 0)); return { d: d, e: Math.round(e * 1000) / 1000, total: Math.round((d + e - (pen || 0)) * 1000) / 1000 }; }
+
+  /* ── ลีลาศ: 4 ด้าน ด้านละ 1–10 รวมเต็ม 40 ── */
+  var DANCE = ['TQ', 'MM', 'PS', 'CP'];
+  function danceScore(c) { return Math.round(DANCE.reduce(function (a, k) { return a + Math.max(1, Math.min(10, c[k])); }, 0) * 100) / 100; }
+
+  /* ── เบสบอล: 3 สไตรก์ 4 บอล 3 เอาต์ · เบส [1,2,3] ── */
+  function baseball(innings) {
+    var s = { sport: 'baseball', runs: [0, 0], inning: 1, half: 0, b: 0, k: 0, outs: 0, on: [0, 0, 0], winner: null, n: innings || 9 };
+    var clear = function () { s.b = s.k = 0; }, end = function () { s.outs = 0; s.on = [0, 0, 0]; clear(); if (s.half === 0) { s.half = 1; if (s.inning >= s.n && s.runs[1] > s.runs[0]) { s.winner = 1; return 'match'; } return 'half'; } if (s.inning >= s.n && s.runs[0] !== s.runs[1]) { s.winner = s.runs[0] > s.runs[1] ? 0 : 1; return 'match'; } s.half = 0; s.inning++; if (s.inning > s.n) s.on = [0, 1, 0]; return 'half'; };
+    var run = function (n) { s.runs[s.half] += n; return s.half === 1 && s.inning >= s.n && s.runs[1] > s.runs[0]; };
+    s.out = function (n) { clear(); s.outs += n || 1; return s.outs >= 3 ? end() : 'out'; };
+    s.strike = function () { s.k++; return s.k >= 3 ? s.out() : 'strike'; };
+    s.foul = function () { if (s.k < 2) s.k++; return 'foul'; }; // ฟาวล์นับเป็นสไตรก์ได้ถึงสไตรก์ที่สอง
+    s.ball = function () { s.b++; return s.b >= 4 ? s.walk() : 'ball'; };
+    s.walk = function () { clear(); var r = 0; if (s.on[0]) { if (s.on[1]) { if (s.on[2]) r = 1; s.on[2] = 1; } s.on[1] = 1; } s.on[0] = 1; if (run(r)) { s.winner = 1; return 'match'; } return 'walk'; };
+    s.hit = function (n) { clear(); var r = 0, on = [0, 0, 0]; for (var i = 2; i >= 0; i--) if (s.on[i]) { if (i + n >= 3) r++; else on[i + n] = 1; } if (n >= 4) r++; else on[n - 1] = 1; s.on = on; s.rbi = r; if (run(r)) { s.winner = 1; return 'match'; } return 'hit'; };
+    return s;
+  }
+
+  return { tennis: tennis, rally: rally, RALLY: RALLY, COURT: COURT, inCourt: inCourt, serveIn: serveIn, shootout: shootout, HOOP: HOOP, shotValue: shotValue, basketball: basketball, boxing: boxing, THAI: THAI, TKD: TKD, taekwondo: taekwondo, holdScore: holdScore, judo: judo, BJJ: BJJ, bjj: bjj,
+    UNDER: UNDER, swimStart: swimStart, swimUnder: swimUnder, sprintStart: sprintStart, longJump: longJump, groupTimes: groupTimes, golf: golf, golfName: golfName, ringScore: ringScore, shootFinal: shootFinal, lifting: lifting, WRES: WRES, wrestling: wrestling, GYM: GYM, gymScore: gymScore, DANCE: DANCE, danceScore: danceScore, baseball: baseball };
 });
