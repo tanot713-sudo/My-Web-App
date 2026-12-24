@@ -642,12 +642,17 @@ test('Rust: แปล error พร้อมบรรทัด · โค้ดเ
 /* ── ชุด Go (codespace-go.js, vendor/gorun) เทียบกับ go จริง (codespace-go-runs.json) ── */
 const Y = require('../codespace-go.js'), GRUNS = require('./codespace-go-runs.json'), goDone = (n) => Object.fromEntries(Y.LEVELS.slice(0, n).map((l) => [l.id, { stars: 7, at: 1 }]));
 
+test('ข้อความของแต่ละชุดไม่ใช้ชื่อซ้ำกัน (รวมเป็นก้อนเดียวใน codespace.js ตัวหลังทับตัวก่อน)', () => {
+  const own = {}, dup = []; for (const f of fs.readdirSync(path.join(__dirname, '..')).filter((x) => /^codespace-(?!core|make|worker|screen|art|3d)[a-z]+\.js$/.test(x))) for (const k in require('../' + f).TEXT.th) { if (own[k]) dup.push(k + ': ' + own[k] + ', ' + f); own[k] = f; }
+  expect(Object.keys(own).length).toBeGreaterThan(900); expect(dup).toEqual([]);
+});
+
 test('Go: ตัวรันให้ผลตรงกับ Go จริงทุกโปรแกรม ทั้งค่าที่พิมพ์และบรรทัดที่ผิด · ข้อความครบสองภาษา', async () => {
   const exec = require('./codespace-go-node.js')(); expect(GRUNS.length).toBeGreaterThan(110); expect(Object.keys(Y.TEXT.en)).toEqual(Object.keys(Y.TEXT.th));
   for (const r of GRUNS) {
     const m = await exec(r.code), at = r.code + '\n' + (r.says || ''); expect({ ok: !m.kind, out: m.out }, at).toEqual({ ok: r.ok, out: r.out }); if (r.ok) continue;
-    const e = Y.read({ id: '' }, r.code, m).error; expect(Y.TEXT.th['w' + e.why] && Y.TEXT.en['w' + e.why], e.why).toBeTruthy(); expect(['dlater', 'dother'], at).not.toContain(e.why); expect(/dead|panic/.test(m.kind), at).toBe(!!r.ran);
-    if (!r.ran && e.why !== 'dgocall') expect(m.line, at).toBe(r.line); // go ที่ลืมวงเล็บ: Go จริงชี้บรรทัดอื่นก่อน
+    const e = Y.read({ id: '' }, r.code, m).error; expect(Y.TEXT.th['w' + e.why] && Y.TEXT.en['w' + e.why], e.why).toBeTruthy(); expect(['golater', 'goother'], at).not.toContain(e.why); expect(/dead|panic/.test(m.kind), at).toBe(!!r.ran);
+    if (!r.ran && e.why !== 'gogocall') expect(m.line, at).toBe(r.line); // go ที่ลืมวงเล็บ: Go จริงชี้บรรทัดอื่นก่อน
   }
   for (const l of Y.LEVELS) {
     for (const k of ['', 'b', 'h1', 'h2']) for (const g of ['th', 'en']) expect(Y.TEXT[g][l.id + k], g + l.id + k).toBeTruthy();

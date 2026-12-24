@@ -46,35 +46,35 @@
   function short(t) { return String(t).replace(/^untyped (\w+)( constant.*)?$/, '$1').replace(/^(?:constant|variable|value) .*?of (?:\w+ )?type /, '').replace(/^(?:struct|interface|int|map|slice) type /, '').replace(/\bmain\./g, ''); }
   function explain(kind, msg, code) {
     var m; function is(re) { return (m = re.exec(msg)); }
-    if (kind === 'load' || kind === 'slow' || kind === 'dead' || kind === 'later') return { why: 'd' + kind };
-    if (kind === 'panic') return /divide by zero/.test(msg) ? { why: 'dzero' } : /out of (range|bounds)/.test(msg) ? { why: 'drange' } : /nil map/.test(msg) ? { why: 'dnilmap' } : /nil pointer|zero Value/.test(msg) ? { why: 'dnil' } : /closed channel/.test(msg) ? { why: 'dclosed' } : { why: 'dpanic', v: msg.replace(/ \[recovered.*/, '') };
-    if (kind === 'syntax') return /string literal not terminated|newline in string/.test(msg) ? { why: 'dstring' } : /rune literal/.test(msg) ? { why: 'dquote' } : /found 'EOF'|unexpected EOF/.test(msg) ? { why: 'dbrace' } : /imports must appear/.test(msg) ? { why: 'dimported' } : /missing condition/.test(msg) ? { why: 'dcond' } : /expected 'package'/.test(msg) ? { why: 'dpackage' } : /must be function call/.test(msg) ? { why: 'dgocall' } : /\bwhile\b/.test(code) ? { why: 'dwhile' } : /(?:if|for|func|else)\b[^\n{]*\n\s*\{/.test(code) ? { why: 'dopen' } : { why: 'dsyntax' };
-    if (is(/^declared and not used: (.+)/)) return { why: 'dunused', v: m[1] };
-    if (is(/^"(.+?)" imported and not used/)) return { why: 'dunimport', v: m[1] };
-    if (is(/could not import (\S+)/)) return { why: 'dnopkg', v: m[1] };
-    if (is(/^undefined: (\w+)\.(\w+)/)) return { why: 'dnofunc', v: m[1] + '.' + m[2] };
-    if (is(/^undefined: (.+)/)) return /^(fmt|errors|strings|strconv|sort|sync|time)$/.test(m[1]) ? { why: 'dneedimport', v: m[1] } : { why: 'dname', v: m[1] };
-    if (is(/^missing return/)) return { why: 'dreturn' };
-    if (is(/wrong type for method \w+\)\s+have (.+?)\s+want (.+)/)) return { why: 'dshape', n: m[2], got: m[1] };
-    if (is(/method (\w+) has pointer receiver/)) return { why: 'dptr', v: m[1] };
-    if (is(/value of (?:\w+ )?type (\S+)\) as (\S+) value .*missing method (\w+)/)) return { why: 'dimpl', v: short(m[1]), n: short(m[2]), got: m[3] };
-    if (is(/^cannot use .* \((.+?)\) as (.+?) value in/)) return { why: 'dtype', n: short(m[2]), got: short(m[1]) };
-    if (is(/^cannot convert .* \((.+?)\) to type (.+)/)) return { why: 'dtype', n: short(m[2]), got: short(m[1]) };
-    if (is(/mismatched types (.+?) and (.+?)\)/)) return { why: 'dmix', n: short(m[1]), got: short(m[2]) };
-    if (is(/^(?:not enough|too many) return values/)) return /^too/.test(msg) ? { why: 'dtoomany' } : { why: 'dreturn' };
-    if (is(/assignment mismatch: (\d+) variables? but .*?(?:returns )?(\d+) values?/)) return { why: 'dcount', n: m[1], got: m[2] };
-    if (is(/(?:not enough|too many) arguments in (?:call|conversion) to (\S+)/)) return { why: 'dargs', v: m[1] };
-    if (is(/^no new variables/)) return { why: 'dagain' };
-    if (/^(errors|fmt|sort|strconv|strings|sync|time) redeclared/.test(msg)) return { why: 'dimported' };
-    if (is(/^(\S+) redeclared/) || is(/^method (\S+) already declared/)) return { why: 'dtwice', v: m[1] };
-    if (is(/^non-boolean condition/)) return { why: 'dbool' };
-    if (is(/^(\S+) undefined \(type (\S+) has no field or method (\w+)/)) return { why: 'dfield', v: m[3], got: short(m[2]) };
-    if (/^append\(.*is not used/.test(msg)) return { why: 'dappend' };
-    if (/is not used/.test(msg)) return { why: 'didle' };
-    if (is(/^cannot use (.+?) as value/) || is(/^(\S+) \(no value\) used as value/)) return { why: 'dvoid', v: m[1] };
-    return { why: 'dother', v: msg };
+    if (kind === 'load' || kind === 'slow' || kind === 'dead' || kind === 'later') return { why: 'go' + kind };
+    if (kind === 'panic') return /divide by zero/.test(msg) ? { why: 'gozero' } : /out of (range|bounds)/.test(msg) ? { why: 'gorange' } : /nil map/.test(msg) ? { why: 'gonilmap' } : /nil pointer|zero Value/.test(msg) ? { why: 'gonil' } : /closed channel/.test(msg) ? { why: 'goclosed' } : { why: 'gopanic', v: msg.replace(/ \[recovered.*/, '') };
+    if (kind === 'syntax') return /string literal not terminated|newline in string/.test(msg) ? { why: 'gostring' } : /rune literal/.test(msg) ? { why: 'goquote' } : /found 'EOF'|unexpected EOF/.test(msg) ? { why: 'gobrace' } : /imports must appear/.test(msg) ? { why: 'goimported' } : /missing condition/.test(msg) ? { why: 'gocond' } : /expected 'package'/.test(msg) ? { why: 'gopackage' } : /must be function call/.test(msg) ? { why: 'gogocall' } : /\bwhile\b/.test(code) ? { why: 'gowhile' } : /(?:if|for|func|else)\b[^\n{]*\n\s*\{/.test(code) ? { why: 'goopen' } : { why: 'gosyntax' };
+    if (is(/^declared and not used: (.+)/)) return { why: 'gounused', v: m[1] };
+    if (is(/^"(.+?)" imported and not used/)) return { why: 'gounimport', v: m[1] };
+    if (is(/could not import (\S+)/)) return { why: 'gonopkg', v: m[1] };
+    if (is(/^undefined: (\w+)\.(\w+)/)) return { why: 'gonofunc', v: m[1] + '.' + m[2] };
+    if (is(/^undefined: (.+)/)) return /^(fmt|errors|strings|strconv|sort|sync|time)$/.test(m[1]) ? { why: 'goneedimport', v: m[1] } : { why: 'goname', v: m[1] };
+    if (is(/^missing return/)) return { why: 'goreturn' };
+    if (is(/wrong type for method \w+\)\s+have (.+?)\s+want (.+)/)) return { why: 'goshape', n: m[2], got: m[1] };
+    if (is(/method (\w+) has pointer receiver/)) return { why: 'goptr', v: m[1] };
+    if (is(/value of (?:\w+ )?type (\S+)\) as (\S+) value .*missing method (\w+)/)) return { why: 'goimpl', v: short(m[1]), n: short(m[2]), got: m[3] };
+    if (is(/^cannot use .* \((.+?)\) as (.+?) value in/)) return { why: 'gotype', n: short(m[2]), got: short(m[1]) };
+    if (is(/^cannot convert .* \((.+?)\) to type (.+)/)) return { why: 'gotype', n: short(m[2]), got: short(m[1]) };
+    if (is(/mismatched types (.+?) and (.+?)\)/)) return { why: 'gomix', n: short(m[1]), got: short(m[2]) };
+    if (is(/^(?:not enough|too many) return values/)) return /^too/.test(msg) ? { why: 'gotoomany' } : { why: 'goreturn' };
+    if (is(/assignment mismatch: (\d+) variables? but .*?(?:returns )?(\d+) values?/)) return { why: 'gocount', n: m[1], got: m[2] };
+    if (is(/(?:not enough|too many) arguments in (?:call|conversion) to (\S+)/)) return { why: 'goargs', v: m[1] };
+    if (is(/^no new variables/)) return { why: 'goagain' };
+    if (/^(errors|fmt|sort|strconv|strings|sync|time) redeclared/.test(msg)) return { why: 'goimported' };
+    if (is(/^(\S+) redeclared/) || is(/^method (\S+) already declared/)) return { why: 'gotwice', v: m[1] };
+    if (is(/^non-boolean condition/)) return { why: 'gobool' };
+    if (is(/^(\S+) undefined \(type (\S+) has no field or method (\w+)/)) return { why: 'gofield', v: m[3], got: short(m[2]) };
+    if (/^append\(.*is not used/.test(msg)) return { why: 'goappend' };
+    if (/is not used/.test(msg)) return { why: 'goidle' };
+    if (is(/^cannot use (.+?) as value/) || is(/^(\S+) \(no value\) used as value/)) return { why: 'govoid', v: m[1] };
+    return { why: 'goother', v: msg };
   }
-  function compare(calls, got) { for (var i = 0; i < calls.length; i++) if (got[i] !== calls[i][1]) return got[i] == null || got[i] === '' ? { why: 'dquiet' } : { why: 'dwrong', v: calls[i][0] || calls[i][2], n: calls[i][1], got: got[i] }; return null; }
+  function compare(calls, got) { for (var i = 0; i < calls.length; i++) if (got[i] !== calls[i][1]) return got[i] == null || got[i] === '' ? { why: 'goquiet' } : { why: 'gowrong', v: calls[i][0] || calls[i][2], n: calls[i][1], got: got[i] }; return null; }
 
   /* Worker ตัวเดียวใช้ซ้ำ (โหลดตัวรัน ~3.5 MB ครั้งเดียว) · โค้ดวนไม่หยุด = ปิดแล้วเปิดใหม่ */
   var w = null, seq = 0, jobs = {}, MS = 6000, LOAD = 60000;
@@ -95,13 +95,13 @@
   var DRONE = '<svg class="sq-gift ts-stamp" viewBox="0 0 120 120" aria-hidden="true"><path d="M22 38L98 38" class="s-ring" stroke-width="6"/><rect x="8" y="28" width="34" height="7" rx="3.5" class="f-jade"/><rect x="78" y="28" width="34" height="7" rx="3.5" class="f-jade"/><rect x="30" y="38" width="60" height="42" rx="20" class="f-gold"/><rect x="40" y="48" width="40" height="22" rx="11" class="f-dark"/><circle cx="52" cy="59" r="5" class="f-jade"/><circle cx="68" cy="59" r="5" class="f-jade"/><rect x="42" y="86" width="36" height="24" rx="6" class="f-hull"/></svg>';
   function stage(host, lv) {
     function lang() { return TEXT[root.OME_LANG && root.OME_LANG.get() === 'en' ? 'en' : 'th']; }
-    function sheet(got) { var t = lang(); return { cols: [t.dcallh, t.dneed].concat(got ? [t.dgot] : []), rows: lv.calls.map(function (c, i) { return c.slice(0, 2).concat(got ? [got[i] || '—'] : []); }), marks: got && lv.calls.map(function (c, i) { return got[i] === c[1] ? 'good' : 'bad'; }) }; }
+    function sheet(got) { var t = lang(); return { cols: [t.gocallh, t.goneed].concat(got ? [t.gogot] : []), rows: lv.calls.map(function (c, i) { return c.slice(0, 2).concat(got ? [got[i] || '—'] : []); }), marks: got && lv.calls.map(function (c, i) { return got[i] === c[1] ? 'good' : 'bad'; }) }; }
     ask(null); // อุ่นเครื่อง
     return root.CodeSpaceScreen(host, {
-      pages: ['drones'], label: function () { return lang().dcallh; }, page: function () { return sheet(); }, out: TEXT, outKey: 'dresult', gift: lv.boss ? DRONE : '',
+      pages: ['drones'], label: function () { return lang().gocallh; }, page: function () { return sheet(); }, out: TEXT, outKey: 'goresult', gift: lv.boss ? DRONE : '',
       /* ดาว: 1 ได้ค่าถูกทุกแถว · 2 ถูกกับค่าอีกชุด (ด่านที่ไม่มีอีกชุดได้พร้อมดาวแรก) · 4 ไม่เกิน par */
       check: async function (code) {
-        var n = count(code); if (!n) return { pass: false, stars: 0, commands: 0, bad: { why: 'dempty' } };
+        var n = count(code); if (!n) return { pass: false, stars: 0, commands: 0, bad: { why: 'goempty' } };
         var r = read(lv, code, await ask(build(lv, code))), k = lv.calls.length, bad = compare(lv.calls, r.got); if (r.error && (bad || r.got.length < k)) bad = r.error; // พังเฉพาะค่าชุดที่สอง = ผ่านแต่ไม่ได้ดาวที่ 2
         return { pass: !bad, commands: n, bad: bad, stars: bad ? 0 : 1 | (r.error || compare(lv.more, r.got.slice(k)) ? 0 : 2) | (n <= lv.par ? 4 : 0), show: r.got.length ? sheet(r.got) : null };
       }
@@ -110,7 +110,7 @@
 
   var TEXT = {
     th: {
-      setgo: 'Go', dresult: 'ผลลัพธ์', dcallh: 'เรียก', dneed: 'ต้องได้', dgot: 'ได้', gGo: 'ค่าถูกทุกแถว', winGo: 'ฝูงโดรนขึ้นบินแล้ว',
+      setgo: 'Go', goresult: 'ผลลัพธ์', gocallh: 'เรียก', goneed: 'ต้องได้', gogot: 'ได้', gGo: 'ค่าถูกทุกแถว', winGo: 'ฝูงโดรนขึ้นบินแล้ว',
       d1: 'โดรนพร้อม', d2: 'แบตเต็ม', d3: 'ยกสองกล่อง', d4: 'ลมแรงไหม', d5: 'รวมกล่อง', d6: 'รับเข้าทีม', d7: 'จอดช่องไหน', d8: 'หนักเกินไป', d9: 'ชาร์จตัวจริง', d10: 'บินเป็นก็พอ', d11: 'ส่งพร้อมกัน', d12: 'ปล่อยทั้งฝูง',
       d1b: 'โปรแกรม Go เริ่มที่ `main` ในแพ็กเกจ `main` ให้พิมพ์ `Drones ready` ด้วย `fmt.Println`',
       d2b: '`:=` สร้างตัวแปรใหม่ แล้ว Go ดูชนิดให้เองจากค่า สร้าง `power` ให้เป็น 100',
@@ -127,15 +127,15 @@
       d1h1: 'ข้อความอยู่ในเครื่องหมายคำพูดคู่', d1h2: 'fmt.Println("Drones ready")', d2h1: 'ชื่อ แล้ว := แล้วค่า', d2h2: 'power := 100', d3h1: 'return แล้วตามด้วยผลบวก', d3h2: 'return a + b', d4h1: 'มากกว่าใช้ >', d4h2: 'if wind > 40 {',
       d5h1: 'สองชื่อก่อน := คือลำดับกับค่า', d5h2: 'for _, b := range boxes { แล้ว sum += b', d6h1: 'team มีอยู่แล้ว จึงใช้ = ไม่ใช่ :=', d6h2: 'team = append(team, name)', d7h1: 'สองชื่อคั่นด้วย ,', d7h2: 'bay, ok := bays[name]', d8h1: 'สร้าง error ด้วย errors.New', d8h2: 'return errors.New("too heavy")',
       d9h1: 'แก้แค่บรรทัด func', d9h2: 'func (d *Drone) Charge() {', d10h1: 'เขียนแบบเดียวกับของ Bird', d10h2: 'func (d Drone) Fly() string { แล้ว return "buzz"', d11h1: 'เพิ่มคำเดียวในวงแรก', d11h2: 'go carry(n, done)', d12h1: 'ส่งเข้าใช้ done <- ค่า รับออกใช้ <-done', d12h2: 'go func() { done <- d.Check() }() แล้ว if <-done { ready++ }',
-      wdempty: 'ยังไม่มีโค้ด', wdload: 'โหลดตัวรัน Go ไม่ได้ เช็กเน็ตแล้วลองใหม่', wdslow: 'โค้ดวนไม่หยุด', wddead: 'ทุกตัวยืนรอกันหมด ไม่มีใครส่งหรือรับของใน channel', wdlater: 'เกมนี้ยังรันโค้ดแบบนี้ไม่ได้ ลองเขียนแบบอื่น',
-      wdsyntax: 'เขียนไม่ครบ ลองดูวงเล็บและปีกกา', wdstring: 'ข้อความยังไม่มีเครื่องหมาย " ปิดท้าย', wdquote: 'ข้อความต้องใช้เครื่องหมาย " ไม่ใช่ \'', wdbrace: 'ปีกกาปิดไม่ครบ', wdimported: 'ด่านนี้ import ให้แล้ว เอาบรรทัด import ออกได้เลย', wdcond: 'หลัง if ยังไม่มีเงื่อนไข', wdpackage: 'บรรทัดแรกต้องเป็น package main', wdgocall: 'หลัง go ต้องเป็นการเรียกฟังก์ชัน ลงท้ายด้วย ()',
-      wdunused: 'สร้าง {v} แล้วไม่ได้ใช้ Go ไม่ยอมให้มีของเหลือ', wdunimport: 'import {v} แล้วไม่ได้ใช้', wdnopkg: 'เกมนี้ยังไม่มีแพ็กเกจ {v}', wdnofunc: 'เกมนี้ไม่มี {v} ลองดูตัวสะกดและตัวพิมพ์ใหญ่เล็ก', wdneedimport: 'ต้อง import "{v}" ก่อน', wdname: 'ไม่รู้จัก {v} ลองดูตัวสะกด หรือถ้าเป็นตัวแปรใหม่ให้ใช้ :=',
-      wdreturn: 'ยังส่งค่ากลับไม่ครบ', wdtoomany: 'ส่งค่ากลับเกินที่บอกไว้', wdwhile: 'Go ไม่มี while ใช้ for แทน', wdopen: 'ปีกกาเปิดต้องอยู่บรรทัดเดียวกับคำสั่ง', wdshape: 'ต้องเป็น {n} ตอนนี้เป็น {got}', wdptr: '{v} เขียนไว้ให้ตัวจริง (*) เอา * ออก หรือส่งตัวจริงด้วย &', wdimpl: '{v} ยังเป็น {n} ไม่ได้ เพราะไม่มี {got}', wdtype: 'ต้องเป็น {n} แต่ได้ {got}', wdmix: 'เอา {n} กับ {got} มาใช้ด้วยกันไม่ได้', wdcount: 'มีชื่อรับ {n} ชื่อ แต่ได้ {got} ค่า', wdargs: 'ส่งค่าให้ {v} ไม่ครบหรือเกิน',
-      wdagain: 'ตัวแปรนี้มีแล้ว ใช้ = แทน :=', wdtwice: 'มี {v} ซ้ำสองอัน', wdbool: 'หลัง if ต้องเป็นจริงหรือเท็จ', wdfield: '{got} ไม่มี {v}', wdappend: 'ได้รายชื่อใหม่มาแล้วแต่ไม่ได้เก็บไว้', wdidle: 'บรรทัดนี้คิดค่าแล้วไม่ได้เอาไปใช้', wdvoid: '{v} ไม่ส่งค่ากลับ เอาไปใช้ต่อไม่ได้', wdother: 'Go แจ้งว่า {v}',
-      wdzero: 'หารด้วย 0 ไม่ได้', wdrange: 'ขอช่องที่ไม่มี ช่องแรกคือ 0', wdnilmap: 'map นี้ยังไม่ได้สร้าง ใช้ make ก่อน', wdnil: 'ตรงนี้ยังเป็น nil ไม่มีของให้ใช้', wdclosed: 'channel นี้ปิดไปแล้ว', wdpanic: 'โปรแกรมหยุดกลางทาง {v}', wdquiet: 'ยังไม่มีอะไรออกมา', wdwrong: '{v} ต้องได้ {n} ตอนนี้ได้ {got}'
+      wgoempty: 'ยังไม่มีโค้ด', wgoload: 'โหลดตัวรัน Go ไม่ได้ เช็กเน็ตแล้วลองใหม่', wgoslow: 'โค้ดวนไม่หยุด', wgodead: 'ทุกตัวยืนรอกันหมด ไม่มีใครส่งหรือรับของใน channel', wgolater: 'เกมนี้ยังรันโค้ดแบบนี้ไม่ได้ ลองเขียนแบบอื่น',
+      wgosyntax: 'เขียนไม่ครบ ลองดูวงเล็บและปีกกา', wgostring: 'ข้อความยังไม่มีเครื่องหมาย " ปิดท้าย', wgoquote: 'ข้อความต้องใช้เครื่องหมาย " ไม่ใช่ \'', wgobrace: 'ปีกกาปิดไม่ครบ', wgoimported: 'ด่านนี้ import ให้แล้ว เอาบรรทัด import ออกได้เลย', wgocond: 'หลัง if ยังไม่มีเงื่อนไข', wgopackage: 'บรรทัดแรกต้องเป็น package main', wgogocall: 'หลัง go ต้องเป็นการเรียกฟังก์ชัน ลงท้ายด้วย ()',
+      wgounused: 'สร้าง {v} แล้วไม่ได้ใช้ Go ไม่ยอมให้มีของเหลือ', wgounimport: 'import {v} แล้วไม่ได้ใช้', wgonopkg: 'เกมนี้ยังไม่มีแพ็กเกจ {v}', wgonofunc: 'เกมนี้ไม่มี {v} ลองดูตัวสะกดและตัวพิมพ์ใหญ่เล็ก', wgoneedimport: 'ต้อง import "{v}" ก่อน', wgoname: 'ไม่รู้จัก {v} ลองดูตัวสะกด หรือถ้าเป็นตัวแปรใหม่ให้ใช้ :=',
+      wgoreturn: 'ยังส่งค่ากลับไม่ครบ', wgotoomany: 'ส่งค่ากลับเกินที่บอกไว้', wgowhile: 'Go ไม่มี while ใช้ for แทน', wgoopen: 'ปีกกาเปิดต้องอยู่บรรทัดเดียวกับคำสั่ง', wgoshape: 'ต้องเป็น {n} ตอนนี้เป็น {got}', wgoptr: '{v} เขียนไว้ให้ตัวจริง (*) เอา * ออก หรือส่งตัวจริงด้วย &', wgoimpl: '{v} ยังเป็น {n} ไม่ได้ เพราะไม่มี {got}', wgotype: 'ต้องเป็น {n} แต่ได้ {got}', wgomix: 'เอา {n} กับ {got} มาใช้ด้วยกันไม่ได้', wgocount: 'มีชื่อรับ {n} ชื่อ แต่ได้ {got} ค่า', wgoargs: 'ส่งค่าให้ {v} ไม่ครบหรือเกิน',
+      wgoagain: 'ตัวแปรนี้มีแล้ว ใช้ = แทน :=', wgotwice: 'มี {v} ซ้ำสองอัน', wgobool: 'หลัง if ต้องเป็นจริงหรือเท็จ', wgofield: '{got} ไม่มี {v}', wgoappend: 'ได้รายชื่อใหม่มาแล้วแต่ไม่ได้เก็บไว้', wgoidle: 'บรรทัดนี้คิดค่าแล้วไม่ได้เอาไปใช้', wgovoid: '{v} ไม่ส่งค่ากลับ เอาไปใช้ต่อไม่ได้', wgoother: 'Go แจ้งว่า {v}',
+      wgozero: 'หารด้วย 0 ไม่ได้', wgorange: 'ขอช่องที่ไม่มี ช่องแรกคือ 0', wgonilmap: 'map นี้ยังไม่ได้สร้าง ใช้ make ก่อน', wgonil: 'ตรงนี้ยังเป็น nil ไม่มีของให้ใช้', wgoclosed: 'channel นี้ปิดไปแล้ว', wgopanic: 'โปรแกรมหยุดกลางทาง {v}', wgoquiet: 'ยังไม่มีอะไรออกมา', wgowrong: '{v} ต้องได้ {n} ตอนนี้ได้ {got}'
     },
     en: {
-      setgo: 'Go', dresult: 'Result', dcallh: 'Call', dneed: 'Should be', dgot: 'You got', gGo: 'Every row is right', winGo: 'The drone fleet is flying',
+      setgo: 'Go', goresult: 'Result', gocallh: 'Call', goneed: 'Should be', gogot: 'You got', gGo: 'Every row is right', winGo: 'The drone fleet is flying',
       d1: 'Drones ready', d2: 'Full battery', d3: 'Lift two boxes', d4: 'Is it windy?', d5: 'Add up the boxes', d6: 'Join the team', d7: 'Which bay?', d8: 'Too heavy', d9: 'Charge the real one', d10: 'If it can fly', d11: 'All at once', d12: 'Launch the fleet',
       d1b: 'A Go program starts at `main` in the package `main`. Print `Drones ready` with `fmt.Println`.',
       d2b: '`:=` makes a new variable, and Go works out the type from the value. Make `power` and set it to 100.',
@@ -152,12 +152,12 @@
       d1h1: 'The text goes inside double quotes.', d1h2: 'fmt.Println("Drones ready")', d2h1: 'The name, then :=, then the value.', d2h2: 'power := 100', d3h1: 'Write return and then the sum.', d3h2: 'return a + b', d4h1: 'More than is >.', d4h2: 'if wind > 40 {',
       d5h1: 'The two names before := are the position and the value.', d5h2: 'for _, b := range boxes { and then sum += b', d6h1: 'team already exists, so use = and not :=.', d6h2: 'team = append(team, name)', d7h1: 'Put a comma between the two names.', d7h2: 'bay, ok := bays[name]', d8h1: 'Make an error with errors.New.', d8h2: 'return errors.New("too heavy")',
       d9h1: 'Change only the func line.', d9h2: 'func (d *Drone) Charge() {', d10h1: 'Write it the same way as the one for Bird.', d10h2: 'func (d Drone) Fly() string { and then return "buzz"', d11h1: 'Add one word in the first loop.', d11h2: 'go carry(n, done)', d12h1: 'done <- value sends in, and <-done takes out.', d12h2: 'go func() { done <- d.Check() }() and then if <-done { ready++ }',
-      wdempty: 'There is no code yet', wdload: 'The Go runner did not load. Check your connection and try again', wdslow: 'The code never stops', wddead: 'Everyone is waiting. Nobody sends to or takes from the channel', wdlater: 'This game cannot run code like this yet. Try another way',
-      wdsyntax: 'Something is missing. Check the parentheses and braces', wdstring: 'The text has no closing "', wdquote: 'Text needs " and not \'', wdbrace: 'A closing brace is missing', wdimported: 'This level already imports what you need. Remove the import line', wdcond: 'There is no condition after if', wdpackage: 'The first line must be package main', wdgocall: 'After go, call a function. End it with ()',
-      wdunused: 'You made {v} but never used it. Go does not allow leftovers', wdunimport: 'You imported {v} but never used it', wdnopkg: 'This game does not have the package {v} yet', wdnofunc: 'This game has no {v}. Check the spelling and capital letters', wdneedimport: 'Import "{v}" first', wdname: 'Go does not know {v}. Check the spelling, or use := for a new variable',
-      wdreturn: 'A value to return is missing', wdtoomany: 'You return more than you promised', wdwhile: 'Go has no while. Use for', wdopen: 'The opening brace must be on the same line as the statement', wdshape: 'It must be {n}, but it is {got}', wdptr: '{v} is only for the real one (*). Remove the *, or pass the real one with &', wdimpl: '{v} is not a {n} yet, because it has no {got}', wdtype: 'It must be {n}, but you gave {got}', wdmix: 'You cannot use {n} and {got} together', wdcount: 'There are {n} names but {got} values', wdargs: 'You gave {v} too few or too many values',
-      wdagain: 'This variable already exists. Use = and not :=', wdtwice: 'There are two of {v}', wdbool: 'After if, you need true or false', wdfield: '{got} has no {v}', wdappend: 'You got a new list but did not keep it', wdidle: 'This line works out a value but never uses it', wdvoid: '{v} gives nothing back, so you cannot use it as a value', wdother: 'Go says {v}',
-      wdzero: 'You cannot divide by 0', wdrange: 'That position does not exist. The first one is 0', wdnilmap: 'This map is not made yet. Use make first', wdnil: 'This is still nil, so there is nothing to use', wdclosed: 'This channel is already closed', wdpanic: 'The program stopped: {v}', wdquiet: 'Nothing has come out yet', wdwrong: '{v} should be {n}, but you got {got}'
+      wgoempty: 'There is no code yet', wgoload: 'The Go runner did not load. Check your connection and try again', wgoslow: 'The code never stops', wgodead: 'Everyone is waiting. Nobody sends to or takes from the channel', wgolater: 'This game cannot run code like this yet. Try another way',
+      wgosyntax: 'Something is missing. Check the parentheses and braces', wgostring: 'The text has no closing "', wgoquote: 'Text needs " and not \'', wgobrace: 'A closing brace is missing', wgoimported: 'This level already imports what you need. Remove the import line', wgocond: 'There is no condition after if', wgopackage: 'The first line must be package main', wgogocall: 'After go, call a function. End it with ()',
+      wgounused: 'You made {v} but never used it. Go does not allow leftovers', wgounimport: 'You imported {v} but never used it', wgonopkg: 'This game does not have the package {v} yet', wgonofunc: 'This game has no {v}. Check the spelling and capital letters', wgoneedimport: 'Import "{v}" first', wgoname: 'Go does not know {v}. Check the spelling, or use := for a new variable',
+      wgoreturn: 'A value to return is missing', wgotoomany: 'You return more than you promised', wgowhile: 'Go has no while. Use for', wgoopen: 'The opening brace must be on the same line as the statement', wgoshape: 'It must be {n}, but it is {got}', wgoptr: '{v} is only for the real one (*). Remove the *, or pass the real one with &', wgoimpl: '{v} is not a {n} yet, because it has no {got}', wgotype: 'It must be {n}, but you gave {got}', wgomix: 'You cannot use {n} and {got} together', wgocount: 'There are {n} names but {got} values', wgoargs: 'You gave {v} too few or too many values',
+      wgoagain: 'This variable already exists. Use = and not :=', wgotwice: 'There are two of {v}', wgobool: 'After if, you need true or false', wgofield: '{got} has no {v}', wgoappend: 'You got a new list but did not keep it', wgoidle: 'This line works out a value but never uses it', wgovoid: '{v} gives nothing back, so you cannot use it as a value', wgoother: 'Go says {v}',
+      wgozero: 'You cannot divide by 0', wgorange: 'That position does not exist. The first one is 0', wgonilmap: 'This map is not made yet. Use make first', wgonil: 'This is still nil, so there is nothing to use', wgoclosed: 'This channel is already closed', wgopanic: 'The program stopped: {v}', wgoquiet: 'Nothing has come out yet', wgowrong: '{v} should be {n}, but you got {got}'
     }
   };
   return { LEVELS: LEVELS, TEXT: TEXT, build: build, read: read, compare: compare, count: count, stage: stage, level: function (id) { return LEVELS.filter(function (l) { return l.id === id; })[0]; } };
