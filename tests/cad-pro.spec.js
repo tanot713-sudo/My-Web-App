@@ -82,6 +82,10 @@ test.describe('โปรแกรมเขียนแบบ 2 มิติ (CAD
     await page.goto('/cad-pro.html');
     const app = await ready(page);
     expect(wasmHits.length).toBe(PARTS.length);
+    // ไม่มีแถบท้ายจอ: แอปลงไปถึงขอบล่างของหน้าต่าง สถานะอยู่บนแถบหัว
+    const frame = await page.locator('#craFrame').boundingBox();
+    expect(frame && frame.y + frame.height).toBeCloseTo(800, 0);
+    await expect(page.locator('.cra-bar #craStatus')).toBeVisible();
     await expect(page.locator('#craOver')).toBeHidden();
     await expect(page.locator('#craOpen')).toBeEnabled();
     await expect(page.locator('#craRecent')).not.toHaveAttribute('open', ''); // ยังไม่มีไฟล์ล่าสุด = ไม่เปิดเอง
