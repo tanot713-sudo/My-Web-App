@@ -1,10 +1,9 @@
 // codespace-make.spec.js — สร้างตัวนับวันสอบทีละขั้น: เฉลยผ่าน · จุดพลาดได้เหตุผลตรง · โค้ดผู้เรียนออกนอกกรอบไม่ได้ · ใช้งานจริงแล้วข้อมูลอยู่ครบ
-process.env.TZ = 'Asia/Bangkok'; // วันที่ในเทสต์ต้องเป็นวันเดียวกับเบราว์เซอร์ (playwright.config.js ตั้งโซนนี้) ไม่งั้นล้มช่วงเที่ยงคืนถึง 7 โมงเช้า
 const { test, expect } = require('@playwright/test');
 const M = require('../codespace-make-core.js');
 const { prepare } = require('./helpers');
 const WORKS = 'tanot:codespace:works', N = M.STEPS.length, DAY = 864e5;
-const day = (n) => { const d = new Date(); d.setHours(12); d.setDate(d.getDate() + n); return M.iso(+d); };
+const day = (n) => new Date(Date.now() + 7 * 36e5 + n * DAY).toISOString().slice(0, 10); // วันของกรุงเทพฯ เหมือนเบราว์เซอร์ (timezoneId) · ห้ามตั้ง process.env.TZ: รั่วไปทุก spec
 const ctx = (lang = 'th') => ({ name: 'สอบปลายภาค', date: day(60), lang });
 const answers = (n, c = ctx()) => Array.from({ length: n }, (_, i) => M.solution(i, c));
 const work = (n, store) => ({ examdays: { step: n, code: answers(n), name: 'สอบปลายภาค', date: day(60), at: 1 }, ...(store ? { 'examdays:data': { store, at: 1 } } : {}) });
@@ -102,11 +101,19 @@ test('อังกฤษครบ · ไม่ล้นจอที่ 360 แ�
   await page.addInitScript(() => { try { localStorage.setItem('ome:lang', 'en'); } catch (e) { /* กรอบ sandbox */ } });
   await open(page, '#examdays', work(3)); await page.evaluate(() => /** @type {any} */ (window).OME_LANG.set('en')); await expect(page.locator('#mk-say')).toContainText('milliseconds');
   expect(await page.locator('.mk-sheet').innerText()).not.toMatch(/[ก-๙]/);
-  for (const [w, h] of [[360, 640], [844, 390], [1100, 800]]) { await page.setViewportSize({ width: w, height: h }); const b = await page.locator('#mk-go').boundingBox(); expect(b && b.y + b.height, w + '').toBeLessThanOrEqual(h); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); }
+  for (const [w, h] of [[360, 640], [844, 390], [1100, 800]]) { await page.setViewportSize({ width: w, height: h }); await expect.poll(async () => { const b = await page.locator('#mk-go').boundingBox(); return b ? b.y + b.height : 1e9; }, { message: w + '' }).toBeLessThanOrEqual(h); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); }
 });
 
 test('กดเพิ่มวิชาติดกันระหว่างที่โค้ดกำลังรันใหม่: ไม่มีวิชาไหนหาย', async ({ page }) => {
   await open(page, '#examdays', work(N)); await expect(page.locator('#mk-add')).toBeVisible();
   for (const [i, n] of ['ก', 'ข', 'ค'].entries()) { await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.click('#mk-add'); await page.fill('[name=subject]', n); await page.fill('[name=date]', day(i + 2)); await page.click('dialog [type=submit]'); }
   await expect(page.locator('.mk-rows li')).toHaveCount(3); await expect(tool(page).locator('h1')).toHaveText('ก'); expect(JSON.parse((await saved(page))['examdays:data'].store.exams)).toHaveLength(4);
+});
+
+test('จบขั้นสุดท้ายจากหน้าที่เปิดด้วยลิงก์ของหน้าฐาน: กดเปิดใช้แล้วเข้าหน้าใช้งาน · ปุ่มขั้นต่อไปเปลี่ยนขั้นทันที', async ({ page }) => {
+  await open(page, '#examdays', work(N - 2)); const go = page.locator('#mk-go'), code = page.locator('#mk-code');
+  await code.fill(M.solution(N - 2, ctx())); await go.click(); await expect(go).toHaveText('ขั้นต่อไป');
+  expect(await page.evaluate(() => { document.getElementById('mk-go').click(); return /** @type {any} */ (document.getElementById('mk-code')).value; })).toBe(M.starter(N - 1, ctx()));
+  await page.goto('about:blank'); await page.goto('/codespace-make.html#examdays'); await code.fill(M.solution(N - 1, ctx())); await go.click(); await expect(go).toHaveText('เปิดใช้'); await go.click();
+  await expect(page.locator('#mk-add')).toBeVisible(); await page.goBack(); await expect(page.locator('#mk-add')).toBeVisible();
 });

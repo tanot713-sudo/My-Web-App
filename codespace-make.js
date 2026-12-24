@@ -153,7 +153,7 @@
     if ((k = /(\S+) is not a function/.exec(m))) return T('efn', { v: k[1] }); if (/constant|read.?only/i.test(m)) return T('econst'); return /SyntaxError|Unexpected|token/i.test(m) ? T('esyntax') : m;
   }
   async function go() {
-    if (!S || S.busy) return; if (S.ok) { location.hash = M.ID + (P.step >= N ? '' : '/' + (P.step + 1)); return; }
+    if (!S || S.busy) return; if (S.ok) { history.pushState(null, '', '#' + M.ID + (P.step >= N ? '' : '/' + (P.step + 1))); route(); return; } // ไม่รอ hashchange: เปลี่ยนขั้นทันที และไปต่อได้แม้ที่อยู่ซ้ำเดิม
     var me = S, i = S.i, first = P.step === i, c = M.ctx(P); S.busy = true; S.msg = null; S.time = 0; paint(); if (root.matchMedia('(pointer: coarse)').matches) ta().blur();
     var bad = await M.check(codes(), i, c, Date.now()), n = 0; if (S !== me) return;
     if (!bad && !first && P.step > i + 1) { bad = await M.check(codes(), P.step - 1, c, Date.now()); if (S !== me) return; if (bad) { n = P.step; bad = { why: 'later', line: 0 }; } }
