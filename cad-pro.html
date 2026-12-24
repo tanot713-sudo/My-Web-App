@@ -23,8 +23,12 @@
 .cra-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ome-sp-2) var(--ome-sp-3);padding:var(--ome-sp-2) var(--ome-sp-4)}
 .cra-bar .crumb{margin:0}
 .cra-bar h1{margin:0;font-size:var(--ome-fs-lg);line-height:1.3}
-.cra-foot{display:flex;align-items:center;min-height:40px;padding:var(--ome-sp-2) var(--ome-sp-4);border-top:1px solid var(--ome-border);background:var(--ome-surface-0)}
-.cra-foot .status{margin:0;min-width:0}
+/* สถานะอยู่ท้ายแถบหัว — ไม่มีแถบท้ายจอ แอปใช้พื้นที่ถึงขอบล่าง */
+.cra-side{margin-left:auto;display:flex;align-items:center;min-width:0}
+.cra-side .status{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ปุ่มแชท AI ลอยจะทับแถบเครื่องมือของแอปที่ขอบล่าง — หน้านี้ไม่มีปุ่มนั้นและไม่ต้องเว้นที่ให้ */
+html .ome-ai-fab{display:none}
+html.ome-has-fab body[data-layout="app"] main.page{padding-bottom:env(safe-area-inset-bottom)}
 .cra-stage{position:relative;flex:1;min-height:0;border-top:1px solid var(--ome-border);background:var(--ome-surface-1)}
 .cra-stage:fullscreen{border-top:0}
 .cra-stage:-webkit-full-screen{border-top:0}
@@ -46,6 +50,7 @@
 /* จอแคบ: ปุ่มบนแถบอยู่ใน 2 แถว (โทรศัพท์) / 1 แถว (แท็บเล็ต) — ปุ่มล่าสุด/เต็มจอเหลือไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
 @media (max-width:900px){
   .cra-bar{gap:var(--ome-sp-2)}
+  .cra-side{flex:1 1 72px;justify-content:flex-end}
   #craFull,#craRecentBtn{gap:0;padding-inline:0;width:40px}
   #craFull span,#craRecentBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
@@ -64,6 +69,7 @@
   <button class="btn" id="cpLegacy" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-pen-line"/></svg><span data-i18n="cp.legacy">เปิดงานเดิม</span></button>
   <button class="btn" id="craSend" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-send"/></svg><span data-i18n="cp.send">ส่งไปแก้ในหน้า CAD</span></button>
   <button class="btn" id="craFull" type="button" aria-pressed="false" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span>เต็มจอ</span></button>
+  <div class="cra-side"><span class="status" id="craStatus" aria-live="polite"></span></div>
   <input type="file" id="craFile" accept=".dxf,.pdf,.shx" hidden>
 </div>
 <div class="cra-stage">
@@ -119,7 +125,6 @@
     <button class="btn primary" id="craRestoreYes" type="button" data-i18n="cp.restoreYes">กู้คืน</button>
   </div>
 </dialog>
-<div class="cra-foot"><span class="status" id="craStatus" aria-live="polite"></span></div>
 </main>
 
 <script src="craft-loader.js"></script>

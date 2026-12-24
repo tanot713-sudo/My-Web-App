@@ -15,8 +15,12 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BASELINE_FILE = path.join(ROOT, 'tests', 'theme-baseline.json');
 /* game-theme.css = ที่เก็บสีของหน้าเกม (--game-*) แบบเดียวกับที่ theme.css เป็นของทั้งเว็บ จึงไม่นับ
    ยกเว้นให้เฉพาะหน้าใน GAME_PAGES (เจ้าของสั่ง 2026-12-22) — หน้าอื่นลิงก์ไฟล์นี้ = repo-guards ล้ม */
-const SKIP_CSS = new Set(['theme.css', 'react-pages.css', 'game-theme.css']);
+const SKIP_CSS = new Set(['theme.css', 'react-pages.css', 'game-theme.css', 'cook-theme.css']);
 export const GAME_PAGES = ['games.html', 'rpg.html', 'codespace.html', 'codespace-make.html', 'coding.html', 'typing.html'];
+/* cook-theme.css = ธีมโต๊ะครัวของหน้าทำอาหารหน้าเดียว (เจ้าของสั่ง 2026-12-23) */
+export function strayCookTheme() {
+  return fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && f !== 'cooking.html' && read(f).includes('cook-theme.css'));
+}
 export function strayGameTheme() {
   return fs.readdirSync(ROOT).filter((f) => f.endsWith('.html') && !GAME_PAGES.includes(f) && read(f).includes('game-theme.css'));
 }
