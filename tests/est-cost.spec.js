@@ -370,6 +370,17 @@ test.describe('หน้าเว็บ', () => {
     expect(await jobs(page)).toHaveLength(1);
   });
 
+  test('กดกลับ/เปิดงาน: หน้าเปลี่ยนทันที ไม่ค้างงานเดิมระหว่างรอ hashchange', async ({ page }) => {
+    await openEst(page, 'base');
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('#dash')).toBeVisible();
+    const now = (sel) => page.evaluate((q) => { document.querySelector(q).click(); return [document.getElementById('dash').hidden, !!EstView.current()]; }, sel);
+    expect(await now('#estBack')).toEqual([true, false]);
+    expect(await now('[data-open]')).toEqual([false, true]);
+    await page.goBack(); // ปุ่มย้อนกลับของเบราว์เซอร์ยังทำงาน
+    await expect(page.locator('#dash')).toBeHidden();
+  });
+
   test('สถานะงาน: ตั้งในงาน → ป้ายในรายการ + อัตราได้งานคิดเฉพาะงานที่รู้ผล · รีเฟรช/เลือกไฟล์เดิมซ้ำแล้วไม่หาย', async ({ page }) => {
     await openEst(page, 'base');
     const add = async (n, st) => { await pick(page, n + '.xlsx', n); await expect(page.locator('#dash')).toBeVisible(); await expect(page.locator('#estStatusSel')).toHaveValue('draft'); if (st) { await page.selectOption('#estStatusSel', st); await expect.poll(async () => (await jobs(page)).some((j) => j.fileName === n + '.xlsx' && j.status === st)).toBe(true); } await page.click('#estBack'); };

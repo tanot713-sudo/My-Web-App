@@ -338,7 +338,8 @@
     draw(); window.scrollTo(0, 0);
     if (cb.onOpen) cb.onOpen(j);
   }
-  function open(j) { errs = null; if (location.hash === '#job=' + j.id) route(); else location.hash = 'job=' + j.id; }
+  function open(j) { errs = null; go('job=' + j.id); }
+  function go(h) { location.hash = h; route(); } // วาดทันที ไม่รอ hashchange (มาทีหลัง) ไม่งั้นงานเดิมค้างให้กดผิดงาน
   function refresh() { // ข้อมูลจากเครื่องอื่น: วาดรายการใหม่ · งานที่เปิดอยู่ไม่ถูกปิดใต้มือ
     var id = cur && cur.id;
     return load().then(function () { if (id) cur = list.filter(function (x) { return x.id === id; })[0] || cur; draw(); });
@@ -351,7 +352,7 @@
       var a = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
       if (a) open(list[+a.dataset.open]); else if (d) remove(list[+d.dataset.del]);
     });
-    $('estBack').addEventListener('click', function () { location.hash = ''; });
+    $('estBack').addEventListener('click', function () { go(''); });
     $('estStatusSel').addEventListener('change', function (e) { setStatus(cur, e.target.value); });
     $('estMin').addEventListener('change', function (e) {
       var v = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
