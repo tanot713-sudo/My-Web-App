@@ -209,13 +209,17 @@ def sheet(a, rig, anims):
     dirs = [int(x) for x in a.only_dirs.split(",")] if a.only_dirs else list(range(0, 8, 8 // a.dirs))
     with tempfile.TemporaryDirectory() as tmp:
         cache = Path(a.cache or tmp)
-        for d in dirs:
-            for anim, n, step in anims:
-                for i in range(n):
+        now = None
+        for anim, n, step in anims:  # หมุนครบทุกทิศก่อนเปลี่ยนท่า: คำนวณผิวตามกระดูกครั้งเดียวต่อท่า
+            for i in range(n):
+                for d in dirs:
 
                     def pose(d=d, anim=anim, at=1 + i * step):
+                        nonlocal now
+                        if now != (anim, at):
+                            set_pose(rig, anim, at)
+                            now = (anim, at)
                         face(rig, d)
-                        set_pose(rig, anim, at)
 
                     names.append((anim, d, i))
                     shots.append(shot(sc, cache / f"{a.kind}_{anim}_{d}_{i}_{a.frame}.png", pose))
