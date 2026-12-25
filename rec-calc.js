@@ -72,11 +72,6 @@
     }
     return out;
   }
-  function peaksOfParts(parts, n) {
-    var list = [];
-    (parts || []).forEach(function (p) { if (p && p.length) list = list.concat(peaksOf({ length: p.length, segment: function (a, b) { return p.subarray(a, b); } }, Math.max(1, Math.round(p.length / 1600)))); });
-    return reducePeaks(list, n);
-  }
 
   /* แท่งคลื่นเสียง → path ของ SVG (viewBox กว้าง = จำนวนแท่ง, สูง 100) เฉพาะแท่ง [from, to) · ขยายให้แท่งดังสุดเต็มความสูง */
   function wavePath(peaks, from, to) {
@@ -89,16 +84,74 @@
     return d;
   }
 
-  /* ช่วงคำพูดของการถอดเสียง → บรรทัดที่กดเล่นได้ [{start, end, text}] */
-  function lines(segs) {
+  /* ช่วงคำพูดของการถอดเสียง → กลุ่มละบรรทัด · segs = ช่วงเดิมที่อยู่ในบรรทัดนั้น */
+  function group(segs) {
     var out = [], cur = null;
     (segs || []).forEach(function (s) {
       var t = String(s.text || '').trim();
       if (!t) return;
-      if (!cur || s.start - cur.end >= LINE_GAP || cur.end - cur.start >= LINE_SEC) { cur = { start: +s.start || 0, end: +s.end || 0, text: t }; out.push(cur); }
-      else { cur.text += ' ' + t; cur.end = Math.max(cur.end, +s.end || 0); }
+      if (!cur || s.start - cur.end >= LINE_GAP || cur.end - cur.start >= LINE_SEC) { cur = { start: +s.start || 0, end: +s.end || 0, text: t, segs: [s] }; out.push(cur); }
+      else { cur.text += ' ' + t; cur.end = Math.max(cur.end, +s.end || 0); cur.segs.push(s); }
     });
     return out;
+  }
+  /* บรรทัดที่กดเล่นได้ [{start, end, text}] */
+  function lines(segs) { return group(segs).map(function (g) { return { start: g.start, end: g.end, text: g.text }; }); }
+  /* ข้อความที่แก้รายบรรทัด (texts เรียงตาม lines(segs)) → ช่วงคำพูดชุดใหม่ · บรรทัดที่ไม่ได้แก้คงช่วงเดิม (เวลาละเอียดเดิม) · บรรทัดว่าง = เอาออก */
+  function applyEdits(segs, texts) {
+    var out = [];
+    group(segs).forEach(function (g, i) {
+      var t = String(texts[i] == null ? g.text : texts[i]).replace(/\s+/g, ' ').trim();
+      if (t === g.text.replace(/\s+/g, ' ')) out = out.concat(g.segs);
+      else if (t) out.push(Object.assign({}, g.segs[0], { start: g.start, end: g.end, text: t }));
+    });
+    return out;
+  }
+  /* ค้นในบรรทัด ไม่สนตัวพิมพ์เล็กใหญ่ → [{line, a, b}] */
+  function find(list, q) {
+    var out = [];
+    q = String(q || '').trim();
+    if (!q) return out;
+    var re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    list.forEach(function (l, i) { var m; re.lastIndex = 0; while ((m = re.exec(l.text))) out.push({ line: i, a: m.index, b: m.index + m[0].length }); });
+    return out;
+  }
+
+  /* ── ซับไตเติล (.srt) ── */
+  var CUE_CHARS = 80, ROW_CHARS = 42, CUE_MIN = 0.5;
+  function words(t) {
+    if (typeof Intl !== 'undefined' && Intl.Segmenter) return Array.from(new Intl.Segmenter('th', { granularity: 'word' }).segment(t), function (x) { return x.segment; });
+    return t.match(/\S+\s*/g) || [];
+  }
+  /* แบ่งข้อความเป็นชิ้นไม่เกิน max ตัวอักษร ตัดที่ขอบคำ (คำเดียวยาวเกิน = ตัดกลางคำ) */
+  function wrap(t, max) {
+    var out = [], cur = '';
+    words(t).forEach(function (w) {
+      if (cur && (cur + w).trimEnd().length > max) { out.push(cur.trim()); cur = ''; }
+      cur += w;
+      while (cur.trimEnd().length > max) { out.push(cur.slice(0, max)); cur = cur.slice(max); }
+    });
+    if (cur.trim()) out.push(cur.trim());
+    return out.filter(Boolean);
+  }
+  function srtTime(sec) {
+    var ms = Math.max(0, Math.round(sec * 1000));
+    function p(n, w) { return String(n).padStart(w, '0'); }
+    return p(Math.floor(ms / 3600000), 2) + ':' + p(Math.floor(ms / 60000) % 60, 2) + ':' + p(Math.floor(ms / 1000) % 60, 2) + ',' + p(ms % 1000, 3);
+  }
+  /* ช่วงคำพูด → .srt · ช่วงยาวแบ่งเป็นหลายจอโดยเฉลี่ยเวลาตามจำนวนตัวอักษร · ไม่ซ้อนเวลากับช่วงถัดไป */
+  function srt(segs) {
+    var list = (segs || []).filter(function (s) { return String(s.text || '').trim(); }), out = [];
+    list.forEach(function (s, i) {
+      var a = +s.start || 0, b = Math.max(+s.end || 0, a + CUE_MIN), nx = list[i + 1];
+      if (nx && nx.start > a) b = Math.min(b, nx.start);
+      var cues = wrap(String(s.text).replace(/\s+/g, ' ').trim(), CUE_CHARS), total = cues.reduce(function (n, c) { return n + c.length; }, 0), at = 0;
+      cues.forEach(function (c) {
+        var t0 = a + (b - a) * at / total; at += c.length;
+        out.push((out.length + 1) + '\r\n' + srtTime(t0) + ' --> ' + srtTime(a + (b - a) * at / total) + '\r\n' + wrap(c, ROW_CHARS).join('\r\n') + '\r\n');
+      });
+    });
+    return out.join('\r\n');
   }
   /* บรรทัดที่กำลังพูดอยู่ ณ เวลา pos (−1 = ยังไม่ถึงบรรทัดแรก) */
   function activeLine(list, pos) {
@@ -120,5 +173,5 @@
   }
 
   return { PEAKS: PEAKS, fmt: fmt, pickMime: pickMime, extOf: extOf, safeName: safeName, createClock: createClock, reducePeaks: reducePeaks,
-    peaksOf: peaksOf, peaksOfParts: peaksOfParts, wavePath: wavePath, lines: lines, activeLine: activeLine, markNear: markNear, toggleMark: toggleMark };
+    peaksOf: peaksOf, wavePath: wavePath, lines: lines, applyEdits: applyEdits, find: find, srt: srt, activeLine: activeLine, markNear: markNear, toggleMark: toggleMark };
 });

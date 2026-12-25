@@ -4,7 +4,7 @@
 
    ที่เก็บ: IndexedDB 'tanot-audio' ของเครื่องนี้เท่านั้น — ไม่ซิงก์ ไม่อยู่ในไฟล์สำรอง (ไฟล์ใหญ่ + อาจมีเสียงคนอื่น)
    จึงตั้งใจไม่ลงใน IDB ของ data-registry.js
-     recs   {id, name, at, dur, type, ext, size, marks[], peaks[], segs[]|null, text, summary, state:'rec'|'done'}
+     recs   {id, name, at, dur, type, ext, size, marks[], peaks[], segs[]|null, text, summary, edited (ผู้ใช้แก้ข้อความแล้ว), state:'rec'|'done'}
      blobs  {id, blob}
      parts  {id:'<rid>|00001', blob}  ท่อนละ ~5 วิ เขียนระหว่างอัด → แท็บปิด/แครชกลางทางกู้คืนได้ตอนเปิดหน้าครั้งถัดไป
    กำลังอัดอยู่ในแท็บอื่นหรือไม่ ดูจาก navigator.locks ('tanot-rec:<id>') — ไม่กู้ไฟล์ที่อีกแท็บกำลังเขียน
@@ -29,7 +29,10 @@
       noMic: 'เบราว์เซอร์นี้อัดเสียงไม่ได้', denied: 'ยังไม่ได้อนุญาตให้ใช้ไมค์ — เปิดสิทธิ์ไมค์ของเว็บนี้ในการตั้งค่าเบราว์เซอร์แล้วกดอัดอีกครั้ง', noDevice: 'ไม่พบไมค์', micFail: 'เปิดไมค์ไม่สำเร็จ: {msg}',
       micLost: 'ไมค์หยุดทำงาน — บันทึกส่วนที่อัดไว้แล้ว', nothing: 'ไม่มีเสียงที่อัดไว้', saved: 'บันทึกแล้ว', recovered: 'กู้ไฟล์ที่อัดค้างไว้ {n} ไฟล์',
       diskFull: 'บันทึกลงเครื่องไม่ได้ (พื้นที่อาจเต็ม) — ดาวน์โหลดไฟล์นี้ไว้ก่อนปิดหน้า', diskRec: 'บันทึกลงเครื่องไม่ได้ (พื้นที่อาจเต็ม) — อัดต่อได้ แต่อย่าปิดหน้านี้ก่อนกดหยุด',
-      noStore: 'เบราว์เซอร์นี้เก็บไฟล์ไม่ได้ — ไฟล์จะหายเมื่อปิดหน้า', missing: 'ไม่พบไฟล์เสียงในเครื่องนี้', cantPlay: 'เบราว์เซอร์นี้เล่นไฟล์ชนิดนี้ไม่ได้', delFail: 'ลบไม่สำเร็จ'
+      noStore: 'เบราว์เซอร์นี้เก็บไฟล์ไม่ได้ — ไฟล์จะหายเมื่อปิดหน้า', edit: 'แต่งเสียง', edFrom: 'เริ่มตรงนี้', edTo: 'จบตรงนี้', edSilence: 'ตัดช่วงเงียบ', edNoise: 'ลดเสียงรบกวน', edSave: 'บันทึกเป็นไฟล์ใหม่', edCancel: 'ยกเลิก', edName: '{n} (แต่งแล้ว)', edOpen: 'กำลังเปิดไฟล์…', edRun: 'กำลังแต่งเสียง {p}%',
+      edDone: 'ได้ไฟล์ใหม่ ยาว {t}', edNoNoise: 'แยกเสียงรบกวนออกจากเสียงพูดในไฟล์นี้ไม่ได้ — ส่วนนี้คงเสียงเดิม', edSame: 'ไม่พบช่วงเงียบหรือเสียงรบกวนที่ตัดได้ — ไม่ได้สร้างไฟล์ใหม่', edFail: 'แต่งเสียงไม่สำเร็จ: {msg}', edLong: 'ไฟล์ยาวเกินกว่าที่เครื่องนี้แต่งได้ (ไม่เกิน {t})',
+      find: 'ค้นในข้อความ', prev: 'ก่อนหน้า', next: 'ถัดไป', none: 'ไม่พบ', editText: 'แก้ข้อความ', editDone: 'เสร็จ', editLine: 'ข้อความที่ {t}', playAt: 'เล่นจาก {t}', srt: 'ซับไตเติล SRT', reAsr: 'ถอดเสียงใหม่จะแทนที่ข้อความที่แก้ไว้', noDocx: 'โหลดตัวสร้างไฟล์ Word ไม่ได้ — ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่',
+      missing: 'ไม่พบไฟล์เสียงในเครื่องนี้', cantPlay: 'เบราว์เซอร์นี้เล่นไฟล์ชนิดนี้ไม่ได้', delFail: 'ลบไม่สำเร็จ'
     },
     en: {
       tabRec: 'Record & transcribe', tabRead: 'Read text aloud', tabs: 'Task', import: 'Import file', record: 'Record', files: 'Recordings', empty: 'No recordings yet',
@@ -39,7 +42,10 @@
       noMic: 'This browser cannot record audio', denied: 'Microphone access is blocked — allow it for this site in your browser settings, then press Record again', noDevice: 'No microphone found', micFail: 'Could not open the microphone: {msg}',
       micLost: 'The microphone stopped — saved what was recorded', nothing: 'Nothing was recorded', saved: 'Saved', recovered: 'Recovered {n} unfinished recording(s)',
       diskFull: 'Could not save to this device (storage may be full) — download this file before closing the page', diskRec: 'Could not save to this device (storage may be full) — you can keep recording, but do not close this page before pressing stop',
-      noStore: 'This browser cannot store files — they are lost when the page closes', missing: 'The audio file is not on this device', cantPlay: 'This browser cannot play this file type', delFail: 'Could not delete'
+      noStore: 'This browser cannot store files — they are lost when the page closes', edit: 'Edit audio', edFrom: 'Start here', edTo: 'End here', edSilence: 'Cut silences', edNoise: 'Reduce noise', edSave: 'Save as new file', edCancel: 'Cancel', edName: '{n} (edited)', edOpen: 'Opening file…', edRun: 'Editing audio {p}%',
+      edDone: 'New file saved, {t} long', edNoNoise: 'Could not tell noise from speech in this file — that part keeps the original sound', edSame: 'No silence or noise to remove — no new file was made', edFail: 'Could not edit the audio: {msg}', edLong: 'This file is too long to edit on this device (up to {t})',
+      find: 'Search the text', prev: 'Previous', next: 'Next', none: 'No match', editText: 'Edit text', editDone: 'Done', editLine: 'Text at {t}', playAt: 'Play from {t}', srt: 'SRT subtitles', reAsr: 'Transcribing again replaces the text you edited', noDocx: 'Could not load the Word file builder — check your connection and reopen this page',
+      missing: 'The audio file is not on this device', cantPlay: 'This browser cannot play this file type', delFail: 'Could not delete'
     }
   });
 
@@ -176,7 +182,7 @@
       var rows = $('asrLines').children;
       if (rows[lineOn]) rows[lineOn].removeAttribute('aria-current');
       lineOn = a;
-      if (rows[a]) { rows[a].setAttribute('aria-current', 'true'); follow(rows[a]); }
+      if (rows[a]) { rows[a].setAttribute('aria-current', 'true'); if (!editing && !hits.length) follow(rows[a]); }
     }
   }
   /* เลื่อนเฉพาะในกล่องข้อความ (ไม่เลื่อนทั้งหน้า) และหยุดตามเมื่อผู้ใช้กำลังเลื่อนอ่านเอง */
@@ -209,7 +215,7 @@
       var i = document.createElement('i'); i.style.left = (dur() ? Math.min(100, m / dur() * 100) : 0) + '%'; flags.appendChild(i);
     });
     box.hidden = !box.children.length;
-    $('recPin').removeAttribute('data-near'); drawn = -1;
+    $('recPin').removeAttribute('data-near'); drawn = -1; renderEdit();
     renderPlayBtn(); drawPos();
   }
   function renderList() {
@@ -225,14 +231,18 @@
     });
   }
   function select(id) {
-    endRename(false);
+    endRename(false); endEdit(); closeFind(); if (id !== curId) resetEdit();
     curId = id;
     var it = cur();
     renderList(); load(it); renderPlayer(); showText();
   }
+  function segsOf(it) { return it.segs && it.segs.length ? it.segs : (it.text ? [{ start: 0, end: 0, text: it.text }] : []); }
+  function tell() { var it = cur(); if (hooks.show) hooks.show(it ? { id: it.id, segs: it.segs || null, text: it.text || '', summary: it.summary || '' } : null); }
   function showText() {
     var it = cur();
-    lineList = it ? C.lines(it.segs && it.segs.length ? it.segs : (it.text ? [{ start: 0, end: 0, text: it.text }] : [])) : [];
+    editing = null; $('txtFindBtn').hidden = false; renderEditBtn();
+    lineList = it ? C.lines(segsOf(it)) : [];
+    $('txtSrt').hidden = !(it && it.segs && it.segs.length);
     lineOn = -1;
     var box = $('asrLines'); box.textContent = ''; box.scrollTop = 0; box.hidden = !lineList.length;
     lineList.forEach(function (l) {
@@ -242,9 +252,188 @@
       b.addEventListener('click', function () { seek(l.start); });
       box.appendChild(b);
     });
-    if (hooks.show) hooks.show(it ? { id: it.id, segs: it.segs || null, text: it.text || '', summary: it.summary || '' } : null);
-    drawPos();
+    search(false);
+    tell(); drawPos();
   }
+
+  /* ══════════ ค้นในข้อความ ══════════ */
+  var hits = [], hitOn = -1, hitRows = [];
+  function paint(i, row) {
+    var s = row.lastChild, t = lineList[i].text, at = 0;
+    s.textContent = '';
+    hits.forEach(function (h, n) {
+      if (h.line !== i) return;
+      s.appendChild(document.createTextNode(t.slice(at, h.a)));
+      var m = document.createElement('mark'); m.textContent = t.slice(h.a, h.b); if (n === hitOn) m.className = 'on'; s.appendChild(m);
+      at = h.b;
+    });
+    s.appendChild(document.createTextNode(t.slice(at)));
+  }
+  function search(jump) {
+    var rows = $('asrLines').children, q = $('txtFind').hidden ? '' : $('txtQ').value;
+    hits = C.find(lineList, q); hitOn = hits.length ? 0 : -1;
+    hitRows.forEach(function (i) { if (rows[i] && lineList[i]) paint(i, rows[i]); });
+    hitRows = []; hits.forEach(function (h) { if (hitRows[hitRows.length - 1] !== h.line) hitRows.push(h.line); });
+    hitRows.forEach(function (i) { paint(i, rows[i]); });
+    showHit(jump);
+  }
+  function showHit(jump) {
+    var q = $('txtQ').value.trim();
+    OME_I18N.live($('txtN'), q ? function () { return hits.length ? (hitOn + 1) + '/' + hits.length : T('none'); } : null);
+    if (!q) $('txtN').textContent = '';
+    $('txtPrev').disabled = $('txtNext').disabled = hits.length < 2;
+    if (!jump || hitOn < 0) return;
+    var box = $('asrLines'), row = box.children[hits[hitOn].line], top = row.offsetTop - box.offsetTop;
+    if (top < box.scrollTop || top + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = Math.max(0, top - box.clientHeight / 3);
+  }
+  function step(d) {
+    if (!hits.length) return;
+    var old = hits[hitOn].line; hitOn = (hitOn + d + hits.length) % hits.length;
+    paint(old, $('asrLines').children[old]); paint(hits[hitOn].line, $('asrLines').children[hits[hitOn].line]); showHit(true);
+  }
+  function openFind() { $('txtFind').hidden = false; $('txtFindBtn').setAttribute('aria-expanded', 'true'); $('txtQ').focus(); $('txtQ').select(); search(true); }
+  function closeFind() { if ($('txtFind').hidden) return; $('txtFind').hidden = true; $('txtQ').value = ''; $('txtFindBtn').setAttribute('aria-expanded', 'false'); search(false); }
+
+  /* ══════════ แก้ข้อความ ══════════
+     editing = {id, segs (ชุดก่อนแก้), plain, texts[]} — คำนวณจากชุดก่อนแก้ทุกครั้ง เลขบรรทัดจึงไม่เลื่อนเมื่อลบทั้งบรรทัด · บันทึกเองระหว่างพิมพ์ */
+  var editing = null, saveT = 0, locked = false;
+  function renderEditBtn() {
+    var b = $('txtEditBtn'), on = !!editing;
+    b.disabled = locked; b.setAttribute('aria-pressed', String(on));
+    b.querySelector('use').setAttribute('href', 'icons.svg#i-' + (on ? 'check' : 'pencil')); b.querySelector('span').textContent = T(on ? 'editDone' : 'editText');
+  }
+  function fit(list) {
+    list.forEach(function (t) { t.style.height = 'auto'; });
+    list.map(function (t) { return t.scrollHeight + t.offsetHeight - t.clientHeight; }).forEach(function (h, i) { list[i].style.height = h + 'px'; });
+  }
+  function startEdit() {
+    var it = cur(), box = $('asrLines'), hit = hits[hitOn] || null, top = box.scrollTop;
+    if (!it || !lineList.length || locked) return;
+    closeFind();
+    editing = { id: it.id, segs: segsOf(it), plain: !(it.segs && it.segs.length), texts: lineList.map(function (l) { return l.text; }) };
+    $('txtFindBtn').hidden = true; renderEditBtn();
+    box.textContent = '';
+    var list = lineList.map(function (l, i) {
+      var r = document.createElement('div'), b = document.createElement('button'), t = document.createElement('textarea');
+      r.className = 'rec-line edit'; b.type = 'button'; b.className = 'tm'; b.textContent = C.fmt(l.start); b.setAttribute('aria-label', T('playAt', { t: C.fmt(l.start) }));
+      b.addEventListener('click', function () { seek(l.start, true); });
+      t.className = 'textarea'; t.rows = 1; t.value = l.text; t.setAttribute('aria-label', T('editLine', { t: C.fmt(l.start) }));
+      t.addEventListener('input', function () { editing.texts[i] = t.value; fit([t]); clearTimeout(saveT); saveT = setTimeout(commit, 600); });
+      t.addEventListener('change', commit);
+      r.appendChild(b); r.appendChild(t); box.appendChild(r);
+      return t;
+    });
+    fit(list); lineOn = -1; box.scrollTop = top; drawPos();
+    if (hit) { list[hit.line].focus(); list[hit.line].setSelectionRange(hit.a, hit.b); }
+  }
+  function commit() {
+    clearTimeout(saveT);
+    var e = editing, it = e && find(e.id);
+    if (!it) return;
+    var segs = C.applyEdits(e.segs, e.texts), text = segs.map(function (s) { return String(s.text).trim(); }).join(' ');
+    if (!segs.length || text === segsOf(it).map(function (s) { return String(s.text).trim(); }).join(' ')) return; // ลบหมดทุกบรรทัด = คงชุดล่าสุดไว้
+    patch(it.id, { segs: e.plain ? null : segs, text: text, edited: true });
+    tell();
+  }
+  function endEdit() { if (!editing) return; commit(); var top = $('asrLines').scrollTop; showText(); $('asrLines').scrollTop = top; }
+
+  /* ══════════ ส่งออก ══════════ */
+  function saveAs(blob, ext) {
+    var it = cur(), a = document.createElement('a'), u = URL.createObjectURL(blob);
+    a.href = u; a.download = C.safeName(it.name) + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+  }
+  function exportSrt() { commit(); var it = cur(); if (it && it.segs) saveAs(new Blob([C.srt(it.segs)], { type: 'application/x-subrip' }), 'srt'); }
+  function exportWord() {
+    commit();
+    var it = cur();
+    if (!it) return;
+    if (typeof window.docx === 'undefined' || !hooks.word) { tanotAlert(T('noDocx')); return; }
+    hooks.word({ name: it.name, at: it.at, dur: it.dur }).then(function (b) { if (cur() === it) saveAs(b, 'docx'); }, function (e) { tanotAlert(String(e && e.message || e)); });
+  }
+
+  /* ══════════ แต่งเสียง ══════════
+     ได้ไฟล์ใหม่ในคลังเสมอ ไฟล์เดิมไม่ถูกแก้ · คำนวณใน audio-edit-worker.js */
+  var ed = { from: 0, to: 0 }, job = null;
+  var HI_RATE = 32000, LO_RATE = 16000;
+  function mobile() { return !!(window.TanotMedia && TanotMedia.isMobile()); }
+  function edMax() { return mobile() ? 5400 : 14400; }
+  function resetEdit() { ed = { from: 0, to: 0 }; $('recEdit').hidden = true; $('edSilence').checked = $('edNoise').checked = false; if (!job) edMsg(null); }
+  function edMsg(fn, cls) { var el = $('edStatus'); OME_I18N.live(el, fn || null); if (!fn) el.textContent = ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function edEnd() { return ed.to || dur(); }
+  function renderEdit() {
+    var open = !$('recEdit').hidden, d = dur(), a = ed.from, b = edEnd();
+    $('recEditBtn').setAttribute('aria-expanded', String(open));
+    $('cutA').hidden = !(open && a > 0); $('cutB').hidden = !(open && b < d);
+    if (!open) return;
+    $('cutA').style.width = (d ? a / d * 100 : 0) + '%'; $('cutB').style.width = (d ? (1 - b / d) * 100 : 0) + '%';
+    $('edRange').textContent = C.fmt(a) + '–' + C.fmt(b);
+    $('edSave').disabled = !!job || !d || !(a > 0 || b < d || $('edSilence').checked || $('edNoise').checked);
+    ['edFrom', 'edTo', 'edSilence', 'edNoise'].forEach(function (i) { $(i).disabled = !!job; });
+    $('edCancel').hidden = !job;
+  }
+  function setTrim(k) {
+    var p = pos(), d = dur();
+    if (k === 'from') { ed.from = p < 0.3 ? 0 : p; if (ed.to && ed.to <= ed.from + 0.5) ed.to = 0; if (d - ed.from < 0.5) ed.from = 0; }
+    else { ed.to = p > d - 0.3 || p < 0.5 ? 0 : p; if (ed.to && ed.from >= ed.to - 0.5) ed.from = 0; }
+    renderEdit();
+  }
+  /* → {samples: Float32Array โมโน, rate} · ไฟล์สั้นใช้ 32 kHz (เสียงพูดครบย่าน) ไฟล์ยาวใช้ 16 kHz ประหยัดหน่วยความจำ */
+  function decode(buf, sec) {
+    var Off = window.OfflineAudioContext || window.webkitOfflineAudioContext, rate = sec <= (mobile() ? 480 : 1800) ? HI_RATE : LO_RATE, ctx;
+    try { ctx = new Off(1, 1, rate); } catch (e) { ctx = null; }
+    if (!ctx) return TanotMedia.decode16k(buf).then(function (d) { return { samples: Float32Array.from(d.segment(0, d.length)), rate: LO_RATE }; });
+    return new Promise(function (res, rej) { var p = ctx.decodeAudioData(buf, res, rej); if (p && p.catch) p.catch(rej); }).then(function (ab) {
+      var x = new Float32Array(ab.length), n = ab.numberOfChannels;
+      for (var c = 0; c < n; c++) { var ch = ab.getChannelData(c); for (var i = 0; i < x.length; i++) x[i] += ch[i] / n; }
+      return { samples: x, rate: ab.sampleRate };
+    }, function (e) { throw TanotMedia.error('decode', null, e); });
+  }
+  function runEdit() {
+    var src = cur();
+    if (!src || job) return;
+    if (dur() > edMax()) { edMsg(function () { return T('edLong', { t: C.fmt(edMax()) }); }, 'err'); return; }
+    commit();
+    var trimmed = ed.from > 0 || edEnd() < dur(), opts = { from: ed.from, to: edEnd() < dur() ? edEnd() : null, silence: $('edSilence').checked, noise: $('edNoise').checked };
+    var j = job = { w: null, off: false };
+    edMsg(function () { return T('edOpen'); }); renderEdit();
+    function alive() { return job === j; }
+    getBlob(src.id).then(function (b) { if (!b) throw new Error(T('missing')); return b.arrayBuffer(); }).then(function (buf) { return alive() ? decode(buf, src.dur) : null; }).then(function (d) {
+      if (!alive()) return null;
+      return new Promise(function (res, rej) {
+        var w = j.w = new Worker('./audio-edit-worker.js');
+        w.onmessage = function (e) {
+          var m = e.data;
+          if (m.type === 'progress') { if (alive()) edMsg(function () { return T('edRun', { p: Math.round(m.p * 100) }); }); return; }
+          w.terminate(); if (m.type === 'done') res(m); else rej(new Error(m.message));
+        };
+        w.onerror = function (e) { e.preventDefault(); w.terminate(); rej(new Error(e.message || 'worker')); };
+        w.postMessage({ samples: d.samples, rate: d.rate, opts: opts, kbps: d.rate > 24000 ? 96 : 64 }, [d.samples.buffer]);
+      });
+    }).then(function (m) {
+      if (!alive() || !m) return;
+      job = null;
+      var silenceCut = m.keep.length > 1 || m.keep[0][0] > opts.from + 0.01 || m.keep[0][1] < (opts.to || dur()) - 0.5;
+      if (!trimmed && !m.denoised && !silenceCut) { edMsg(function () { return T('edSame'); }); renderEdit(); return; }
+      var map = TanotAudioEdit.remap(m.keep, src.segs, src.marks), segs = map.segs.length ? map.segs : null;
+      var it = { id: newId(), name: T('edName', { n: src.name }), at: Date.now(), dur: m.dur, type: 'audio/mpeg', ext: 'mp3', size: m.mp3.size, marks: map.marks, peaks: m.peaks, segs: segs,
+        text: segs ? segs.map(function (s) { return String(s.text).trim(); }).join(' ') : !trimmed && !src.segs ? src.text : '', summary: trimmed ? '' : src.summary, edited: !!src.edited, state: 'done' };
+      var saving = store(it, m.mp3), here = curId === src.id && !rec;
+      items.unshift(it);
+      if (here) select(it.id); else { edMsg(null); renderList(); renderPlayer(); }
+      saving.then(function (ok) {
+        if (!ok) { it.unsaved = true; if (curId === it.id) msg(function () { return T('diskFull'); }, 'err'); else tanotToast(T('diskFull'), 'err'); return; }
+        tanotToast(T('edDone', { t: C.fmt(it.dur) }), 'ok');
+        if (opts.noise && !m.denoised && curId === it.id) msg(function () { return T('edNoNoise'); });
+      });
+    }).catch(function (e) {
+      if (!alive()) return;
+      job = null; if (j.w) j.w.terminate();
+      if (window.TanotMedia && TanotMedia.logError) TanotMedia.logError('edit', e, { stage: j.w ? 'edit' : 'decode' });
+      edMsg(function () { return T('edFail', { msg: e && e.message || String(e) }); }, 'err'); renderEdit();
+    });
+  }
+  function cancelEdit() { if (!job) return; if (job.w) job.w.terminate(); job = null; edMsg(null); renderEdit(); }
 
   /* ══════════ นำเข้า ══════════ */
   function importFile(file) {
@@ -455,6 +644,17 @@
   $('recSeek').addEventListener('input', function () { seek(+this.value); });
   $('recSpeed').addEventListener('click', function () { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; au.defaultPlaybackRate = au.playbackRate = speed; $('recSpeed').textContent = speed + '×'; $('recSpeed').setAttribute('aria-label', T('speed', { x: speed })); });
   $('recPin').addEventListener('click', function () { var it = cur(); if (it) { patch(it.id, { marks: C.toggleMark(it.marks, pos()) }); renderPlayer(); } });
+  $('recEditBtn').addEventListener('click', function () { $('recEdit').hidden = !$('recEdit').hidden; renderEdit(); });
+  $('edFrom').addEventListener('click', function () { setTrim('from'); }); $('edTo').addEventListener('click', function () { setTrim('to'); });
+  $('edSilence').addEventListener('change', renderEdit); $('edNoise').addEventListener('change', renderEdit);
+  $('edSave').addEventListener('click', runEdit); $('edCancel').addEventListener('click', cancelEdit);
+  $('txtFindBtn').addEventListener('click', function () { if ($('txtFind').hidden) openFind(); else closeFind(); });
+  $('txtQ').addEventListener('input', function () { search(true); });
+  $('txtQ').addEventListener('keydown', function (e) { if (e.isComposing) return; if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1); } else if (e.key === 'Escape') { closeFind(); $('txtFindBtn').focus(); } });
+  $('txtPrev').addEventListener('click', function () { step(-1); }); $('txtNext').addEventListener('click', function () { step(1); });
+  $('txtEditBtn').addEventListener('click', function () { if (editing) endEdit(); else startEdit(); });
+  $('txtWord').addEventListener('click', exportWord); $('txtSrt').addEventListener('click', exportSrt);
+  window.addEventListener('pagehide', commit);
   $('recRename').addEventListener('click', startRename); $('recDel').addEventListener('click', remove);
   $('recNameIn').addEventListener('keydown', function (e) { if (e.isComposing) return; if (e.key === 'Enter') endRename(true); else if (e.key === 'Escape') endRename(false); });
   $('recNameIn').addEventListener('blur', function () { endRename(true); });
@@ -464,7 +664,7 @@
     if (document.hidden) { if (rec.mr.state !== 'inactive') { try { rec.mr.requestData(); } catch (e) {} } } // เขียนท่อนล่าสุดก่อน iOS พักหน้า
     else { wakeOn(); if (rec.ac && rec.ac.state !== 'running') rec.ac.resume(); }
   });
-  OME_LANG.onChange(function () { renderList(); renderPlayer(); renderRec(); });
+  OME_LANG.onChange(function () { renderList(); renderPlayer(); renderRec(); renderEditBtn(); });
 
   window.TanotRec = {
     bind: function (h) { hooks = h; showText(); },
@@ -475,7 +675,12 @@
       return it ? getBlob(it.id).then(function (b) { return b ? { id: it.id, file: b } : null; }) : Promise.resolve(null);
     },
     decoded: decoded,
-    saveText: function (id, segs, text) { patch(id, { segs: segs || null, text: text || '', summary: '' }); if (id === curId) showText(); return id === curId; },
+    saveText: function (id, segs, text) { patch(id, { segs: segs || null, text: text || '', summary: '', edited: false }); if (id === curId) showText(); return id === curId; },
+    /* กำลังถอดเสียง: ห้ามแก้ข้อความ (ผลใหม่จะทับ) */
+    lock: function (on) { if (on) endEdit(); locked = on; renderEditBtn(); },
+    leaveText: function () { endEdit(); closeFind(); },
+    /* ถามก่อนเมื่อข้อความที่ผู้ใช้แก้ไว้จะถูกแทนที่ → Promise<boolean> */
+    mayReplace: function () { var it = cur(); commit(); return it && it.edited ? tanotConfirm(T('reAsr')) : Promise.resolve(true); },
     saveSummary: function (id, text) { patch(id, { summary: text }); },
     name: function (id) { var it = find(id); return it ? it.name : ''; }
   };
