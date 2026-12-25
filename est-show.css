@@ -14,7 +14,7 @@ body:has(.es-show[open]){overflow:hidden}
 .es-show .good{color:var(--ome-ok-ink)} .es-show .bad{color:var(--ome-err-ink)}
 .es-stage .nums{display:grid;gap:calc(var(--u)*2.2)} .es-stage .nums b{display:block;font-size:calc(var(--u)*4.6);line-height:1.25;font-variant-numeric:tabular-nums}
 .es-show .n{white-space:nowrap;color:inherit} .es-stage .es-wf{gap:calc(var(--u)*1.2)} .es-stage .es-wf .tx{margin-bottom:calc(var(--u)*.3)} .es-stage .es-wf u{height:calc(var(--u)*2)} .es-stage .es-wf button{pointer-events:none}
-.es-stage .es-heat{padding-top:4px} .es-stage .es-heat table{min-width:0;font-size:max(13px,var(--u)*1.35)} .es-stage .es-heat tbody td{height:calc(var(--u)*3.9)} .es-stage .es-heat :is(th,td):first-child{max-width:calc(var(--u)*20)}
+.es-stage .es-heat{padding-top:4px} .es-stage .es-heat table{min-width:0;font-size:max(14px,var(--u)*1.35)} .es-stage .es-heat tbody td{height:calc(var(--u)*3.9)} .es-stage .es-heat :is(th,td):first-child{max-width:calc(var(--u)*20)}
 .es-stage .es-tb :is(th,td){padding:calc(var(--u)*1.1) 0}
 .es-stage.cover{flex-direction:row;padding:0;background:var(--ome-accent);color:var(--ome-on-accent)}
 .cover>div:first-child{flex:1 1 46%;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*5)} .cover p{margin:0}
@@ -29,18 +29,18 @@ body:has(.es-show[open]){overflow:hidden}
 .es-show .es-ride .now b{font-weight:700;white-space:normal} .es-show .es-ride .now i{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ome-text-1)}
 @media(prefers-reduced-motion:reduce){.es-map .car{transition:none}}
 
-.es-show .ctl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:4px;border-radius:var(--ome-radius-pill);background:var(--card);box-shadow:var(--ome-shadow-2)}
+.es-show .ctl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:var(--ome-sp-2);padding:4px;border-radius:var(--ome-radius-pill);background:var(--card);box-shadow:var(--ome-shadow-2)}
 .es-show .ctl button{min-width:44px;min-height:44px} #estPos{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
 .es-show .pick{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:74px;display:grid;padding:var(--ome-sp-2) var(--ome-sp-4);border-radius:var(--ome-radius-md);background:var(--card);box-shadow:var(--ome-shadow-3)} .es-show .pick label{min-height:44px;margin:0}
 
 @media(orientation:portrait) and (max-width:900px){
   .es-show{--u:min(2.1vw,12px)} #estSlide{width:100%;height:100%} .es-stage{padding:max(28px,env(safe-area-inset-top)) 22px 84px;overflow:auto}
-  .es-stage h2{font-size:26px} .es-stage .mega,.es-stage .nums b{font-size:34px} .es-stage .nums{grid-template-columns:repeat(3,auto);gap:12px} .es-stage .nums b{font-size:26px}
+  .es-stage h2{font-size:22px} .es-stage .mega,.es-stage .nums b{font-size:34px} .es-stage .nums{grid-template-columns:repeat(3,auto);gap:12px} .es-stage .nums b{font-size:26px}
   .es-stage:is(.two,.map,.walk) .f{grid-template-columns:minmax(0,1fr);grid-template-rows:none;align-content:start;gap:24px} .es-stage .es-map{height:min(80vw,42vh)}
   .es-stage .es-wf{gap:14px} .es-stage .es-wf u{height:18px} .es-stage .es-heat table{width:max-content} .es-stage .es-heat tbody td{height:40px} .es-stage .es-heat :is(th,td):first-child{max-width:112px} .es-stage .es-tb :is(th,td){padding:10px 0}
   .es-stage:not(.map,.two,.cover) .f{align-content:start}
   .es-stage.walk{overflow:hidden} .es-stage.walk .f{grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:16px} .walk .es-loop{justify-content:flex-start} .walk .es-map{height:34vh}
-  .es-stage.cover{flex-direction:column-reverse;padding:0} .cover>div:first-child{flex:0 0 44%;padding:28px 24px 90px} .cover h2{font-size:30px} .cover .es-map{flex:1;height:auto}
+  .es-stage.cover{flex-direction:column-reverse;padding:0} .cover>div:first-child{flex:0 0 44%;padding:28px 24px 90px} .cover h2{font-size:22px} .cover .es-map{flex:1;height:auto}
 }
 @media(max-height:500px) and (orientation:landscape){
   .es-show .ctl{flex-direction:column;bottom:auto;top:50%;transform:translateY(-50%);right:max(4px,env(safe-area-inset-right))} .es-show .pick{right:72px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}
