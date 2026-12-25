@@ -1,6 +1,6 @@
 /* report-dashboard.risk.js — แบบรายงานความเสี่ยงใน "นำเสนอรายงาน" (window.ReportRisk): ภาพรวม · แผนรับมือ · ก่อนและหลัง · ติดตาม (สัญญาณเตือน/เหตุที่เกิด/ทบทวน)
    ตัวเลขมาจาก report-dashboard.model.js (riskLink) · ไฟล์เดียวมีได้หลายชนิดแถว ดูจากคอลัมน์ "ประเภทรายการ" (ไม่มีคอลัมน์ = ทุกแถวเป็นความเสี่ยง)
-   สถานะหน้าจอใน state.rv: rk = { hi, md } เกณฑ์ระดับสูง/ปานกลาง, mx = 'after' ตารางหลังมีมาตรการ, cell = ช่องที่เลือก, push = เตือนเข้าเครื่อง */
+   สถานะหน้าจอใน state.rv: rk = { hi, md } เกณฑ์ระดับสูง/ปานกลาง, rr = การทบทวนที่จด (รูปแบบอยู่ที่ riskReviews ใน model), mx = 'after' ตารางหลังมีมาตรการ, cell = ช่องที่เลือก, push = เตือนเข้าเครื่อง */
 (function (w) {
   'use strict';
   var K = w.ReportView.kit, M = w.ReportModel, X = w.ReportMnt, W = w.ReportLaw, L = K.L, esc = K.esc, num = K.num, big = K.big, day = K.day, tag = K.tag, scr = K.scr, pill = X.pill, B = X.B, item = W.item, sub = W.sub;
@@ -24,7 +24,7 @@
     if (m.rows.some(function (x) { return x.rs != null && x.score; })) S.push(['rs', L('ก่อนและหลัง', 'Before and after')]);
     if (M.riskKris(m.xt).length) S.push(['kr', L('สัญญาณเตือน', 'Warning signs'), 'track']);
     if (k('ev')) S.push(['ev', L('เหตุที่เกิด', 'Events'), 'track']);
-    if (m.rows.some(function (x) { return x.review; })) S.push(['rw', L('ทบทวน', 'Reviews'), 'track']);
+    if (m.rows.some(function (x) { return x.review || x.hist.length; })) S.push(['rw', L('ทบทวน', 'Reviews'), 'track']);
     return S.length > 1 ? S : [];
   }
 
@@ -45,7 +45,7 @@
   }
   K.CARD.matrix = function () { var h = matrix(1); return h && [5, L('โอกาสเกิดและความรุนแรง', 'Likelihood and severity') + '<button type="button" class="btn ghost sm" data-a="rk">' + L('ตั้งเกณฑ์', 'Set levels') + '</button>', h]; };
   function why(r) {
-    return { kri: L('สัญญาณเตือนเกินที่รับได้', 'Warning sign over its limit'), late: L('มาตรการเลยกำหนด ' + num(r[2]) + ' วัน', 'Action ' + num(r[2]) + ' days late'), bare: L('ยังไม่มีมาตรการ', 'No mitigation'), rev: L('เลยวันทบทวน ' + num(r[2]) + ' วัน', 'Review ' + num(r[2]) + ' days late'), still: L('หลังมีมาตรการยังสูง', 'Still high after measures'), warn: L('สัญญาณเตือนใกล้เกิน', 'Warning sign close to its limit') }[r[0]];
+    return { kri: L('สัญญาณเตือนเกินที่รับได้', 'Warning sign over its limit'), late: L('มาตรการเลยกำหนด ' + num(r[2]) + ' วัน', 'Action ' + num(r[2]) + ' days late'), bare: L('ยังไม่มีมาตรการ', 'No mitigation'), up: L('คะแนนเพิ่มขึ้น ' + num(r[2]) + ' จากครั้งก่อน', 'Up ' + num(r[2]) + ' since last review'), rev: L('เลยวันทบทวน ' + num(r[2]) + ' วัน', 'Review ' + num(r[2]) + ' days late'), still: L('หลังมีมาตรการยังสูง', 'Still high after measures'), warn: L('สัญญาณเตือนใกล้เกิน', 'Warning sign close to its limit') }[r[0]];
   }
   var todo0 = K.CARD.todo;
   K.CARD.todo = function () {
@@ -92,17 +92,39 @@
   };
   function reviews() { return all().filter(function (x) { return open(x) && x.review; }).sort(by(function (x) { return x.review; })); }
   K.SEC.rw = function () {
-    var a = reviews(), g = function (x) { return M.gapDays(x.review, now()); }, l = a.filter(function (x) { return g(x) < 0; }).length, no = all().filter(function (x) { return open(x) && !x.review; });
-    return K.strip([[L('เลยวันทบทวน', 'Overdue'), num(l), L('เรื่อง', 'risks'), '', l ? 'bad' : ''], [L('ใน 30 วัน', 'Within 30 days'), num(a.filter(function (x) { return g(x) >= 0 && g(x) <= 30; }).length), L('เรื่อง', 'risks')], [L('ยังไม่มีวันทบทวน', 'No review date'), num(no.length), L('เรื่อง', 'risks')]]) +
-      K.grid([[no.length ? 7 : 12, L('ต้องทบทวน', 'To review') + tag(a.length) + X.bell(), scr(a.map(function (x) { return item(x, esc(x.t), sub([day(x.review), esc(x.who)]), W.left({ d: x.review })); }), 7) || K.none(L('ไม่มีเรื่องที่ต้องทบทวน', 'Nothing to review'))],
-        no.length && [5, L('ยังไม่มีวันทบทวน', 'No review date') + tag(no.length), scr(no.map(function (x) { return item(x, esc(x.t), K.sub2(x), x.score ? pts(x.score) : ''); }), 7)]]);
+    var a = reviews(), g = function (x) { return M.gapDays(x.review, now()); }, l = a.filter(function (x) { return g(x) < 0; }).length, no = all().filter(function (x) { return open(x) && !x.review; }), ch = all().filter(function (x) { return x.dz != null; }).sort(function (p, q) { return q.dz - p.dz; }), up = ch.filter(function (x) { return x.dz > 0; }).length;
+    return K.strip([[L('เลยวันทบทวน', 'Overdue'), num(l), L('เรื่อง', 'risks'), '', l ? 'bad' : ''], [L('ใน 30 วัน', 'Within 30 days'), num(a.filter(function (x) { return g(x) >= 0 && g(x) <= 30; }).length), L('เรื่อง', 'risks')], ch.length && [L('คะแนนเพิ่มขึ้น', 'Score went up'), num(up), L('เรื่อง', 'risks'), '', up ? 'bad' : ''], [L('ยังไม่มีวันทบทวน', 'No review date'), num(no.length), L('เรื่อง', 'risks')]]) +
+      K.grid([[no.length || ch.length ? 7 : 12, L('ต้องทบทวน', 'To review') + tag(a.length) + X.bell(), scr(a.map(function (x) { return item(x, esc(x.t), sub([day(x.review), esc(x.who)]), W.left({ d: x.review })); }), 7) || K.none(L('ไม่มีเรื่องที่ต้องทบทวน', 'Nothing to review'))],
+        ch.length && [5, L('เปลี่ยนจากครั้งก่อน', 'Change since last review') + tag(ch.length), scr(ch.map(function (x) { return item(x, esc(x.t), step(x), move(x.dz)); }), 7)],
+        no.length && [ch.length ? 12 : 5, L('ยังไม่มีวันทบทวน', 'No review date') + tag(no.length), scr(no.map(function (x) { return item(x, esc(x.t), K.sub2(x), x.score ? pts(x.score) : ''); }), 7), '', '', ch.length ? 1 : 0]]);
   };
+
+  function step(x) { var a = x.pts.slice(-2); return num(a[0].z) + ' → ' + num(a[1].z); }
+  function move(z) { return z > 0 ? pill('err', L('เพิ่ม ', 'Up ') + num(z)) : z < 0 ? pill('ok', L('ลด ', 'Down ') + num(-z)) : pill('', L('เท่าเดิม', 'No change')); }
+  /* ให้คะแนนใหม่ที่ช่อง "หลังมีมาตรการ" ถ้าเรื่องนั้นมี ไม่งั้นที่คะแนนหลัก · จดวันเดิมซ้ำ = แก้ของวันนั้น */
+  function reviewDlg(x, then) {
+    var F = X.fld, a = x.rs != null, R = rv().rr = rv().rr || {}, key = M.riskKey(x), H = R[key] || [], last = H[H.length - 1], t = K.iso(now()), e = last && last.d === t ? last : null, s = a ? x.rsev : x.sev, l = a ? x.rlike : x.like;
+    var pick = function (id, lb, v) { return '<div class="field"><label for="rm-' + id + '">' + lb + '</label><select class="select" id="rm-' + id + '"><option value="">–</option>' + [1, 2, 3, 4, 5].map(function (n2) { return '<option' + (n2 === v ? ' selected' : '') + '>' + n2 + '</option>'; }).join('') + '</select></div>'; };
+    var d0 = X.dlg(L('ทบทวนความเสี่ยง', 'Risk review'), '<p class="rl-w">' + esc(x.t) + '</p>' + (a ? '<h3 class="sub-head">' + L('คะแนนหลังมีมาตรการ', 'Score after measures') + '</h3>' : '') + '<div class="frow">' + pick('s', L('ความรุนแรง', 'Severity'), s) + pick('l', L('โอกาสเกิด', 'Likelihood'), l) + '</div>' + F('n', L('เหตุผล', 'Reason'), e && e.n || '', 'area') +
+      '<div class="frow">' + F('d', L('วันที่ทบทวน', 'Reviewed on'), t, 'date', 'max="' + t + '"') + F('nx', L('ทบทวนครั้งหน้า', 'Next review'), e && e.nx || '', 'date') + '</div>', function (d) {
+      var g = function (k) { return X.val(d, k); }, s1 = +g('s'), l1 = +g('l'), dd = g('d'), o;
+      if (!s1 !== !l1) return L('เลือกความรุนแรงและโอกาสเกิดให้ครบ', 'Choose both severity and likelihood'); if (!dd || dd > t) return L('วันที่ทบทวนต้องไม่เกินวันนี้', 'The review date cannot be in the future'); if (last && dd < last.d) return L('ต้องไม่ก่อนการทบทวนครั้งล่าสุด (' + day(M.date(last.d)) + ')', 'Must not be before the last review (' + day(M.date(last.d)) + ')'); if (g('nx') && g('nx') <= dd) return L('ทบทวนครั้งหน้าต้องอยู่หลังวันที่ทบทวน', 'The next review must be after this one');
+      o = { d: dd, a: a ? 1 : 0, p: last && last.d === dd ? last.p : M.riskNow(x) || null, f: x.fk, fr: x.fr }; if (s1) { o.s = s1; o.l = l1; o.z = s1 * l1; } if (g('n')) o.n = g('n'); if (g('nx')) o.nx = g('nx');
+      R[key] = (last && last.d === dd ? H.slice(0, -1) : H).concat([o]); if (then) setTimeout(then, 0);
+    }, (last ? '<button type="button" class="btn ghost danger" data-rmr>' + L('ลบครั้งล่าสุด', 'Delete last') + '</button>' : '') + '<button type="button" class="btn" data-x>' + L('ยกเลิก', 'Cancel') + '</button>');
+    if (last) d0.querySelector('[data-rmr]').onclick = function () { w.tanotConfirmDelete(L('การทบทวนวันที่ ' + day(M.date(last.d)), 'the review of ' + day(M.date(last.d)))).then(function (y) { if (!y) return; R[key] = H.slice(0, -1); if (!R[key].length) delete R[key]; d0.close(); K.changed(); if (then) then(); }); };
+  }
+  function foot(d, x, show) {
+    if (x.kd !== 'risk' || x.open === false) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'btn primary'; b.innerHTML = K.ic('check') + L('ทบทวนแล้ว', 'Reviewed');
+    b.onclick = function () { d.close(); reviewDlg(x, function () { var y = K.m().rows.filter(function (q) { return q.i === x.i; })[0]; if (y) show(y); }); }; d.querySelector('.dialog-foot').appendChild(b);
+  }
+  function hist(x) { return x.hist.slice().reverse().map(function (e) { return '<div class="rl-r"><div><b>' + (e.z == null ? L('คะแนนเท่าเดิม', 'Score unchanged') : (e.p != null && e.p !== e.z ? num(e.p) + ' → ' : '') + num(e.z) + L(' คะแนน', ' pts')) + '</b><small>' + day(M.date(e.d)) + '</small></div>' + (e.n ? '<p>' + esc(e.n) + '</p>' : '') + '</div>'; }).join(''); }
 
   /* ── รายละเอียด ── */
   function extra(x) {
     if (x.kd !== 'risk') return x.of ? W.sec(L('ความเสี่ยง', 'Risk'), item(x.of, esc(x.of.t), K.sub2(x.of), x.of.score ? pts(x.of.score) : '')) : '';
-    var kv = [x.score && [L('คะแนน', 'Score'), dot(x.score)], x.rs != null && [L('หลังมีมาตรการ', 'After measures'), dot(x.rs)]].filter(Boolean);
-    return (kv.length ? K.kvl(kv) : '') + W.sec(L('มาตรการ', 'Actions'), x.acts.slice().sort(by(function (a) { return a.open === false ? Infinity : a.due; })).map(function (a) { return item(a, esc(a.t), sub([esc(a.who), a.prog != null ? num(a.prog) + '%' : '']), a.open === false ? pill('ok', L('เสร็จแล้ว', 'Done')) : due(a)); }).join('')) +
+    var kv = [x.score && [L('คะแนน', 'Score'), dot(x.score)], x.rs != null && [L('หลังมีมาตรการ', 'After measures'), dot(x.rs)], x.review && [L('ทบทวนครั้งหน้า', 'Next review'), day(x.review)]].filter(Boolean);
+    return (kv.length ? K.kvl(kv) : '') + W.sec(L('ประวัติการทบทวน', 'Review history'), hist(x)) + W.sec(L('มาตรการ', 'Actions'), x.acts.slice().sort(by(function (a) { return a.open === false ? Infinity : a.due; })).map(function (a) { return item(a, esc(a.t), sub([esc(a.who), a.prog != null ? num(a.prog) + '%' : '']), a.open === false ? pill('ok', L('เสร็จแล้ว', 'Done')) : due(a)); }).join('')) +
       W.sec(L('สัญญาณเตือน', 'Warning signs'), M.riskKris(x.kris).map(kli).join('')) + W.sec(L('เหตุที่เกิดจริง', 'What happened'), x.evs.map(function (e) { return eli(e, 1); }).join(''));
   }
 
@@ -132,5 +154,5 @@
     else return false;
     K.changed(); return true;
   }
-  w.ReportRisk = { secs: secs, act: act, sync: sync, extra: extra, matrix: matrix, dot: dot, acts: acts, ksub: ksub, kst: kst, evs: evs };
+  w.ReportRisk = { foot: foot, secs: secs, act: act, sync: sync, extra: extra, matrix: matrix, dot: dot, acts: acts, ksub: ksub, kst: kst, evs: evs };
 })(window);

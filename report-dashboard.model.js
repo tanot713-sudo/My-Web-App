@@ -608,6 +608,19 @@
   }
   /* เกณฑ์ระดับ (rv.rk): hi = เริ่มสูง, md = เริ่มปานกลาง */
   function riskLevels(m, k) { m.hi = m.ctx.hi = k && k.hi || 15; m.md = k && k.md || 6; }
+  /* การทบทวนที่ผู้ใช้จด (rv.rr): { รหัสหรือชื่อความเสี่ยง: [{ d วันที่, a 1 = ให้คะแนนหลังมีมาตรการ, s รุนแรง, l โอกาส, z คะแนนใหม่ (ว่าง = เท่าเดิม), p คะแนนก่อนทบทวน, n เหตุผล, nx ทบทวนครั้งหน้า, f คะแนนในไฟล์ตอนนั้น, fr วันทบทวนในไฟล์ตอนนั้น }] } เรียงเก่า→ใหม่
+     ไฟล์ยังเหมือนตอนที่จด = ใช้ค่าที่จด · ไฟล์เปลี่ยนแล้ว = ใช้ค่าไฟล์ ประวัติยังอยู่ · x.pts = คะแนนทุกครั้ง, x.dz = เปลี่ยนจากครั้งก่อนเท่าไร (null = ยังไม่มีให้เทียบ) */
+  function riskKey(x) { return x.nid ? x.t : x.id; }
+  function riskNow(x) { return x.rs != null ? x.rs : x.score; }
+  function riskReviews(m, H) {
+    H = H || {}; var R = m.roles, key = function (a) { return a.map(function (k) { return R[k] && R[k].key; }).filter(Boolean); };
+    m.rows.forEach(function (x) {
+      if (x.kd !== 'risk') return; x.fk = [x.sev, x.like, x.rsev, x.rlike, x.score, x.rs].map(function (v) { return v || ''; }).join('-'); x.fr = x.review ? isoDay(x.review) : ''; x.hist = H[riskKey(x)] || []; x.pts = null; x.dz = null; x.ov = []; var z = x.hist.filter(function (e) { return e.z != null; }), last = x.hist[x.hist.length - 1];
+      z.forEach(function (e) { if (e.f !== x.fk) return; if (e.a) { x.rsev = e.s; x.rlike = e.l; x.rs = e.z; } else { x.sev = e.s; x.like = e.l; x.score = e.z; } x.ov = x.ov.concat(key(e.a ? ['rsev', 'rlike', 'resid'] : ['sev', 'like', 'level'])); });
+      if (last && last.fr === x.fr) { x.review = date(last.nx); x.ov = x.ov.concat(key(['review'])); }
+      if (!z.length) return; x.pts = (z[0].p != null ? [{ z: z[0].p }] : []).concat(z.map(function (e) { return { d: e.d, z: e.z }; })); var c = riskNow(x), n = x.pts.length; if (c && c !== x.pts[n - 1].z) { x.pts.push({ z: c }); n++; } if (n > 1) x.dz = x.pts[n - 1].z - x.pts[n - 2].z;
+    });
+  }
   /* งานที่ต้องทำ: แถวมาตรการ + ความเสี่ยงที่ไม่มีแถวมาตรการแต่บอกวันครบกำหนดหรือความคืบหน้า */
   function riskActs(rows, xt) { return xt.filter(function (x) { return x.kd === 'act'; }).concat(rows.filter(function (x) { return x.kd === 'risk' && !x.acts.length && (x.due || x.prog != null); })); }
   /* สัญญาณเตือนตัวเดียวกันหลายวัน: ใช้ค่าล่าสุด p = ค่าก่อนหน้า · s 2 เกินที่รับได้, 1 เฝ้าระวัง, 0 ปกติ, null ไม่มีเกณฑ์ · ค่าที่รับได้ต่ำกว่าค่าเฝ้าระวัง = ยิ่งต่ำยิ่งแย่ */
@@ -623,6 +636,7 @@
     var o = [], now = m.now, k = riskKris(x.kris), late = riskActs([x], x.acts).filter(function (a) { return a.open !== false && a.due && dayEnd(a.due) < now; }).map(function (a) { return gapDays(now, a.due); }), n = function (s) { return k.filter(function (q) { return q.s === s; }).length; };
     if (x.open === false) return o;
     if (n(2)) o.push(['kri', 2, n(2)]); if (late.length) o.push(['late', 2, Math.max.apply(null, late)]); if (x.bare) o.push(['bare', x.score >= m.hi ? 2 : 1, 0]);
+    if (x.dz > 0) o.push(['up', riskNow(x) >= m.hi ? 2 : 1, x.dz]);
     if (x.review && x.review < dayStart(now)) o.push(['rev', 1, gapDays(now, x.review)]); if (x.rs >= m.hi) o.push(['still', 1, x.rs]); if (n(1)) o.push(['warn', 1, n(1)]);
     return o.sort(function (a, b) { return b[1] - a[1]; });
   }
@@ -723,5 +737,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

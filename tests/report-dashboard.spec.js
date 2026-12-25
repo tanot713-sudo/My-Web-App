@@ -638,6 +638,29 @@ test('ความเสี่ยง: แถวย่อย คะแนนก�
   expect(T([['a', 5, 4, 3], ['b', 4, 4, 2]])).toEqual([null, null]); expect(T([['a', 5, 4, 12], ['b', 4, 4, 2]])).toEqual([12, 2]);
 });
 
+test('ทบทวนความเสี่ยง: ใช้คะแนนที่จดจนกว่าไฟล์จะเปลี่ยน และเทียบกับครั้งก่อน', () => {
+  const now = at(10, 10), run = (T, H) => { const m = tbl(T, null, now); M.riskReviews(m, H); return m; }, one = (m, id) => m.rows.find((x) => x.id === id), b = run(RK);
+  const e = (id, o) => Object.assign({ f: one(b, id).fk, fr: one(b, id).fr }, o);
+  const H = { R1: [e('R1', { d: '2026-09-01', a: 1, s: 4, l: 3, z: 12, p: 15 }), e('R1', { d: '2026-10-09', a: 1, s: 5, l: 4, z: 20, p: 12, nx: '2026-12-01' })], R3: [e('R3', { d: '2026-10-09', a: 0, s: 4, l: 2, z: 8, p: 16 })], R2: [e('R2', { d: '2026-10-09', a: 1, p: 4 })] };
+  const m = run(RK, H), r = one(m, 'R1'); expect([r.score, r.rs, r.dz, r.pts.map((q) => q.z)]).toEqual([20, 20, 8, [15, 12, 20]]); expect(r.review.getMonth()).toBe(11); expect(M.riskWatch(m, r).map((q) => q[0])).toEqual(['kri', 'late', 'up', 'still']);
+  expect([one(m, 'R3').score, one(m, 'R3').rs, one(m, 'R3').dz]).toEqual([8, null, -8]); expect([one(m, 'R2').rs, one(m, 'R2').dz, one(m, 'R2').review]).toEqual([4, null, null]); // ทบทวนแล้วคะแนนเท่าเดิม ไม่ตั้งวันหน้า
+  const T2 = RK.map((q) => (q[1] === 'R1' && !q[0] ? q.map((v, i) => (i === 8 ? 1 : v)) : q)), z = one(run(T2, H), 'R1'); expect([z.rs, z.dz, z.pts.length]).toEqual([5, -15, 4]); // ไฟล์ใหม่มีคะแนนใหม่ = ใช้ไฟล์
+});
+
+test('ปุ่มทบทวนแล้ว: บันทึก ตรวจวันที่ ประวัติ แก้ และลบ', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความเสี่ยง', RK);
+  const V = page.locator('#rdView'), D = page.locator('dialog.dialog-form[open]'), S = page.locator('#rvSide'), ok = () => D.locator('[data-ok]').click(), btn = () => S.getByRole('button', { name: 'ทบทวนแล้ว' }).click();
+  await page.click('[data-sec="kr"]'); await page.click('[data-sec="rw"]'); await V.locator('[data-row]').filter({ hasText: 'ของส่งช้า' }).first().click(); await btn();
+  await expect(D.locator('#rm-s')).toHaveValue('5'); await D.locator('#rm-l').selectOption(''); await ok(); await expect(D.locator('.form-msg')).toContainText('ให้ครบ'); await D.locator('#rm-l').selectOption('4');
+  await D.locator('#rm-nx').fill('2026-10-01'); await ok(); await expect(D.locator('.form-msg')).toContainText('ครั้งหน้า'); await D.locator('#rm-nx').fill('2027-01-10'); await D.locator('#rm-n').fill('ผู้ขาย <b>ปิด</b>'); await ok();
+  await expect(S).toContainText('15 → 20'); await expect(S).toContainText('ผู้ขาย <b>ปิด</b>'); await expect(S).toContainText('10 ม.ค. 70'); await page.keyboard.press('Escape');
+  await expect(V).toContainText('เพิ่ม 5'); await expect(V.locator('.rv-kpi').filter({ hasText: 'เลยวันทบทวน' })).toContainText('0');
+  /* จดวันเดิมซ้ำ = แก้ ไม่เพิ่มแถว และยังเทียบกับคะแนนก่อนทบทวน */
+  await V.locator('[data-row]').filter({ hasText: 'ของส่งช้า' }).first().click(); await btn(); await expect(D.locator('#rm-n')).toHaveValue('ผู้ขาย <b>ปิด</b>'); await D.locator('#rm-l').selectOption('2'); await ok(); await expect(S.locator('.rl-r')).toHaveCount(1); await expect(S).toContainText('15 → 10');
+  await btn(); await D.locator('[data-rmr]').click(); await page.locator('dialog[open]').last().getByRole('button', { name: 'ลบ', exact: true }).click(); await expect(S.locator('.rl-r')).toHaveCount(0); await expect(S.locator('.pill').nth(1)).toHaveText('15');
+  expect(await page.evaluate(() => Object.keys(window.TanotDashboard.getState().rv.rr))).toEqual([]);
+});
+
 test('แดชบอร์ดความเสี่ยง: หมวด ตาราง เกณฑ์ และฉบับลูกค้า', async ({ page }) => {
   await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความเสี่ยง', RK);
   const V = page.locator('#rdView'), cell = (t) => V.locator('.rv-kpi').filter({ hasText: t }), D = page.locator('dialog.dialog-form[open]'), S = page.locator('#rvSide'), go = (s) => page.click(`[data-sec="${s}"]`);
