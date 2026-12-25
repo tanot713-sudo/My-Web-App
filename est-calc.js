@@ -65,5 +65,45 @@
 
   function months(d) { return d.hours.day.map(function (v, i) { return v + d.hours.night[i]; }); }
 
-  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months };
+  /* ── แผนที่และการเดินทาง ── */
+  /* พิกัด → จุดบนภาพของ thai-provinces.js (สูตรเดียวกับที่ใช้สร้างเส้นขอบ) */
+  function xy(lat, lng) { return [(lng - 97.2) * 97.4, (20.6 - lat) * 100]; }
+  /* สถานีของวงตามลำดับที่วิ่งจริง (legs เรียงแล้ว ช่วงสุดท้าย = กลับสำนักงาน) */
+  function stops(d, c) {
+    return c.legs.slice(0, -1).map(function (l) { return d.places.filter(function (p) { return p.name === l.to; })[0]; });
+  }
+  /* ย่อ/ขยายให้ทุกจุดอยู่ในกรอบ W×H เว้นขอบ pad · จุดเดียวหรือจุดชิดกันมาก = ขยายไม่เกิน MAXK */
+  var MAXK = 24;
+  function fit(pts, W, H, pad) {
+    var X = pts.map(function (p) { return p[0]; }), Y = pts.map(function (p) { return p[1]; });
+    var x0 = Math.min.apply(null, X), x1 = Math.max.apply(null, X), y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y);
+    var k = Math.min(MAXK, (W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0)), x = W / 2 - k * (x0 + x1) / 2, y = H / 2 - k * (y0 + y1) / 2;
+    return { k: k, x: x, y: y, at: function (p) { return [x + k * p[0], y + k * p[1]]; } };
+  }
+  /* ขยับจุดที่ทับกันให้ห่างอย่างน้อย min พิกเซล (จุดแรก = สำนักงาน อยู่กับที่) · ไม่ออกนอกกรอบ */
+  function spread(pts, min, W, H, pad) {
+    var P = pts.map(function (p) { return p.slice(); });
+    for (var n = 0, hit = true, push; hit && n < 200; n++) {
+      hit = false;
+      for (var i = 0; i < P.length; i++) for (var j = i + 1; j < P.length; j++) {
+        var dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1], r = Math.sqrt(dx * dx + dy * dy);
+        if (r >= min - 0.01) continue;
+        hit = true;
+        if (r < 0.01) { dx = Math.cos(j * 2.4); dy = Math.sin(j * 2.4); r = 1; push = min; } else push = min - r;
+        var a = i ? push / 2 : 0, b = push - a;
+        P[i][0] -= dx / r * a; P[i][1] -= dy / r * a; P[j][0] += dx / r * b; P[j][1] += dy / r * b;
+      }
+      for (i = 1; i < P.length; i++) { P[i][0] = Math.min(W - pad, Math.max(pad, P[i][0])); P[i][1] = Math.min(H - pad, Math.max(pad, P[i][1])); }
+    }
+    return P;
+  }
+  /* ยอดเดินทางทั้งปี · budget = ยอดที่กรอกในไฟล์ตลอดสัญญา ไม่ได้คิดจากกิโลเมตร */
+  function travel(d) {
+    var t = { rounds: 0, km: 0, hours: 0, budget: 0 };
+    d.circuits.forEach(function (c) { t.rounds += sum(c.rounds); t.km += c.roundKm; t.hours += c.travelH; });
+    each(d, function (l) { if (l.key === 'travel') t.budget = l.amount; });
+    return t;
+  }
+
+  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, xy: xy, stops: stops, fit: fit, spread: spread, travel: travel };
 });

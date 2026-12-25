@@ -178,6 +178,29 @@ const ready = (page) => expect(page.locator('body')).toHaveAttribute('data-ready
 const pick = (page, name, text) => page.setInputFiles('#file', input(name, text));
 const jobs = (page) => page.evaluate(() => TanotData.readIdb('tanot-est', 'jobs').then((a) => a || []));
 
+test('แผนที่: ลำดับสถานีตาม legs · ทุกจุดอยู่ในกรอบ · หมุดชิดกันถูกแยก สำนักงานไม่ขยับ · ยอดเดินทาง', () => {
+  const d = py('base').dash, n = d.circuits.find((c) => c.id === 'N');
+  expect(C.stops(d, n).map((p) => p.name)).toEqual(['A1', 'A2']);
+  const pts = [[13.8, 100.55], [18.79, 98.98], [7.0, 100.47]].map((p) => C.xy(...p)), f = C.fit(pts, 390, 420, 40);
+  for (const [x, y] of pts.map(f.at)) { expect(x).toBeGreaterThanOrEqual(39.9); expect(x).toBeLessThanOrEqual(350.1); expect(y).toBeGreaterThanOrEqual(39.9); expect(y).toBeLessThanOrEqual(380.1); }
+  const one = C.fit([pts[0], pts[0]], 390, 420, 40); // จุดเดียวกันทั้งหมด = ไม่หารศูนย์
+  expect(one.at(pts[0]).map(Math.round)).toEqual([195, 210]);
+  const same = Array.from({ length: 12 }, () => [380, 200]), out = C.spread(same, 29, 390, 420, 19);
+  expect(out[0]).toEqual([380, 200]);
+  out.slice(1).forEach(([x, y]) => { expect(x).toBeLessThanOrEqual(371); expect(y).toBeGreaterThanOrEqual(19); });
+  for (let i = 0; i < out.length; i++) for (let j = i + 1; j < out.length; j++) expect(Math.hypot(out[i][0] - out[j][0], out[i][1] - out[j][1])).toBeGreaterThan(27);
+  const t = C.travel(d);
+  expect(t.rounds).toBe(sum(d.circuits.flatMap((c) => c.rounds)));
+  expect(t.km).toBeCloseTo(sum(d.circuits.map((c) => c.roundKm)), 1);
+  expect(t.budget).toBe(300000);
+  expect(C.travel(py('months24').dash).budget).toBe(600000);
+});
+
+test('วงที่ไกลจนเดินทางเต็มกะ = คำเตือน · วงปกติไม่เตือน', () => {
+  expect(py('far').dash.warnings.find((w) => w.kind === 'farCircuit')).toEqual({ kind: 'farCircuit', n: 1, items: ['X'] });
+  expect(py('base').dash.warnings.some((w) => w.kind === 'farCircuit')).toBe(false);
+});
+
 test('EstCalc.low / wins / range', () => {
   expect(C.low(0.1496, 0.15)).toBe(false); // จอแสดง 15.0% จึงไม่เตือน
   expect(C.low(0.149, 0.15)).toBe(true);
@@ -374,6 +397,60 @@ test.describe('หน้าเว็บ', () => {
     expect(await page.evaluate(() => localStorage.getItem('tanot:est:min'))).toBeNull();
   });
 
+  test('พื้นที่: แผนที่ เลือกวง กดหมุด/แถว → รายละเอียดสถานี · การเดินทางตรงกับข้อมูล · ไม่ขอข้อมูลจากนอกเว็บ', async ({ page }) => {
+    const errors = await openEst(page, 'base'), d = py('base').dash, out = [];
+    await pick(page, 'a.xlsx');
+    page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) out.push(r.url()); });
+    await expect(page.locator('#estMap .pt')).toHaveCount(4);
+    await expect(page.locator('#estMap .pv')).toHaveCount(77);
+    await page.click('[data-sec="area"]');
+    await expect(page.locator('#estMap .pt')).toHaveCount(4);
+    await expect(page.locator('.es-sites [data-place]')).toHaveCount(5); // รวมที่ไม่อยู่ในเส้นทาง
+    await page.locator('[data-loop]').nth(1).click(); // N
+    await expect(page.locator('[data-loop]').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('[data-loop]').nth(1)).toBeFocused();
+    await expect(page.locator('#estMap .pt')).toHaveCount(2);
+    await expect(page.locator('.es-sites [data-place] b')).toHaveText(['A1', 'A2']);
+    await page.locator('.es-sites [data-place]').first().focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#estDlg h2')).toHaveText('A1');
+    await page.locator('#estDlg [data-close]').click();
+    await page.locator('#estMap .pt').nth(1).click();
+    const dlg = page.locator('#estDlg'), a2 = d.places.find((p) => p.name === 'A2');
+    await expect(dlg.locator('h2')).toHaveText('A2');
+    await expect(dlg.locator('dd')).toHaveText(['N · จุดที่ 2 จาก 2', '15 กม.', Math.round(a2.day + a2.night).toLocaleString('en-US') + ' ชม./ปี']);
+    await expect(dlg.locator('.rv-row')).toHaveCount(4);
+    await dlg.locator('[data-close]').click();
+    await expect(dlg).toBeHidden();
+    await page.locator('[data-loop]').nth(1).click(); // กดซ้ำ = ทุกวง
+    await page.locator('.es-sites [data-place]').last().click();
+    await expect(dlg.locator('h2')).toHaveText('Wayside X');
+    await expect(dlg.locator('dd')).toHaveCount(1);
+    await dlg.locator('[data-close]').click();
+    await page.click('[data-sub="go"]');
+    const t = C.travel(d), n = (v) => Math.round(v).toLocaleString('en-US');
+    for (const [k, v] of [['out', t.rounds], ['dist', t.km], ['road', t.hours], ['budget', 300000]]) await expect(page.locator(`[data-kpi="${k}"] b`)).toContainText(n(v));
+    await expect(page.locator('.es-ride')).toHaveCount(2);
+    await expect(page.locator('.es-ride').first().locator('li small')).toHaveText(['16 กม.', '30 กม.', '46 กม.']);
+    await expect(page.locator('.es-heat tbody tr').last().locator('td').last()).toHaveText(n(t.rounds));
+    expect(out).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('ไม่มีเส้นทางใน ROUTE = ไม่มีหมวดพื้นที่และแผนที่ · โหลดเส้นขอบไม่ได้ = หมุดยังอยู่', async ({ page }) => {
+    await openEst(page, 'noroute');
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('[data-sec="over"]')).toBeVisible();
+    await expect(page.locator('[data-sec="area"]')).toHaveCount(0);
+    await expect(page.locator('#estMap')).toHaveCount(0);
+    await page.route('**/thai-provinces.js', (r) => r.abort());
+    await page.click('#estBack');
+    await page.evaluate((j) => { window.__dash = j; }, JSON.stringify(py('base').dash));
+    await pick(page, 'b.xlsx', 'b');
+    await expect(page.locator('#estMap .pt')).toHaveCount(4);
+    await expect(page.locator('#estMap .pv')).toHaveCount(0);
+  });
+
   test('ลบงาน: ต้องยืนยัน แล้วหายทั้งผลสรุปและไฟล์', async ({ page }) => {
     await openEst(page, 'base');
     await pick(page, 'a.xlsx');
@@ -393,7 +470,7 @@ test.describe('หน้าเว็บ', () => {
     await pick(page, 'a.xlsx');
     await page.click('#estTry');
     const thai = () => page.evaluate(() => { const out = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (/[\u0E00-\u0E7F]/.test(w.currentNode.data) && !e.closest('[data-i18n-skip]') && e.getClientRects().length) out.push(w.currentNode.data.trim()); } return out; });
-    for (const s of ['over', 'cost', 'pm', 'team']) { await page.click(`[data-sec="${s}"]`); expect(await thai()).toEqual([]); }
+    for (const s of ['over', 'cost', 'pm', 'area', 'team']) { await page.click(`[data-sec="${s}"]`); expect(await thai()).toEqual([]); }
     await page.evaluate(() => OME_LANG.set('th'));
     await expect(page.locator('[data-sec="team"]')).toHaveText('ทีมงาน');
     await page.evaluate(() => OME_LANG.set('en'));
