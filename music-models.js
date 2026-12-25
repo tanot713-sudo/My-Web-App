@@ -1,4 +1,4 @@
-/* โมเดลเครื่องดนตรีจากโค้ดล้วน · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
+/* music-models.js — โมเดลเครื่องดนตรีของ music.html จากโค้ดล้วน · กฎ: docs/rules/music.md · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), P = (x, y) => new T.Vector2(x, y);
@@ -24,7 +24,7 @@ const label = (txt, color, size = 74) => tex(128, 128, (g) => { g.font = `600 ${
 const wood = (base, line, n, a) => tex(512, 512, (g) => { g.fillStyle = base; g.fillRect(0, 0, 512, 512); g.strokeStyle = line; for (let i = 0; i < n; i++) { const x = (i + Math.random() * .7) * 512 / n; g.globalAlpha = a * (.35 + Math.random()); g.lineWidth = .6 + Math.random() * 1.6; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + Math.random() * 6 - 3, 170, x + Math.random() * 6 - 3, 340, x, 512); g.stroke(); } }, [.25, .25]);
 
 /* ═════════ แกรนด์เปียโน ═════════ */
-const DO = ['โด', 'เร', 'มี', 'ฟา', 'ซอล', 'ลา', 'ที'], CD = 'CDEFGAB', PC = [0, 2, 4, 5, 7, 9, 11];
+const DO = ['โด', 'เร', 'มี', 'ฟา', 'ซอล', 'ลา', 'ที'], RO = ['Do', 'Re', 'Mi', 'Fa', 'Sol', 'La', 'Ti'], CD = 'CDEFGAB', PC = [0, 2, 4, 5, 7, 9, 11];
 export function piano() {
   const g = new T.Group(), black = lacquer('#08090b'), gold = std('#c99a45', .34, .9), felt = std('#8e1f2b', 1);
   const outline = (d0) => { const s = new T.Shape(); s.moveTo(-7.5, d0); s.lineTo(-7.5, 14.6); s.bezierCurveTo(-7.5, 17.4, -6.2, 18.4, -4.2, 18.3); s.bezierCurveTo(-1.6, 18.2, -.9, 16, 0, 12.9); s.bezierCurveTo(1, 9.6, 2.8, 8.9, 5, 7.9); s.bezierCurveTo(6.8, 7, 7.5, 5.9, 7.5, 4.3); s.lineTo(7.5, d0); return dedupe(s.getPoints(22)); };
@@ -83,8 +83,8 @@ export function piano() {
   }
   const bs = new T.Shape(); bs.moveTo(0, -.12); bs.lineTo(.02, .02); bs.quadraticCurveTo(.06, .115, .16, .12); bs.lineTo(.94, .12); bs.lineTo(.94, -.12); bs.closePath();
   const bg = slab(bs, B, .018).rotateY(PI / 2).translate(-B / 2, 0, 0);
-  const texs = { th: DO.map((s) => label(s, '#23404a', 62)), en: [...CD].map((s) => label(s, '#23404a')) }, lg2 = new T.PlaneGeometry(.19, .19).rotateX(-PI / 2);
-  const lab = { th: texs.th.map((t) => new T.MeshBasicMaterial({ map: t, transparent: true })), en: texs.en.map((t) => new T.MeshBasicMaterial({ map: t, transparent: true })) };
+  const texs = { th: DO.map((s) => label(s, '#23404a', 62)), en: [...CD].map((s) => label(s, '#23404a')), do: RO.map((s) => label(s, '#23404a', 62)) }, lg2 = new T.PlaneGeometry(.19, .19).rotateX(-PI / 2);
+  const lab = { th: texs.th.map((t) => new T.MeshBasicMaterial({ map: t, transparent: true })), en: texs.en.map((t) => new T.MeshBasicMaterial({ map: t, transparent: true })), do: texs.do.map((t) => new T.MeshBasicMaterial({ map: t, transparent: true })) };
   let w = 0; const x0 = -W * 51 / 2;
   for (let m = 21; m <= 108; m++) {
     const pc = m % 12, wi = PC.indexOf(pc), piv = new T.Group(); let me;

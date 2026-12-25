@@ -56,6 +56,7 @@ const VISUAL_PAGES = [
   'languages.html',
   'review.html',
   'music.html',
+  'music-theory.html',
   'sports.html',
   'cooking.html',
   'coding.html',
@@ -75,7 +76,7 @@ const VISUAL_PAGES = [
 
 /** ชุดของ theme-audit.spec.js: ทุกหน้าในเมนู + หน้าลูกของ doc-check + ตัวนับวันสอบของ Homeward + งาน Excel (ถ้าไม่อยู่ในเมนู) */
 function themePages() {
-  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html', 'codespace-make.html'])];
+  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html', 'codespace-make.html', 'music-theory.html'])];
 }
 
 /** กรองชุดหน้าตาม AFFECTED_PAGES (ชื่อไฟล์คั่นด้วยเว้นวรรค จาก affected-pages.js) — ไม่ตั้ง/ว่าง = ครบทุกหน้า · ชื่อที่ไม่มีในชุด = error ไม่ตรวจน้อยลงเงียบๆ */
@@ -135,6 +136,7 @@ async function prepare(page, { theme = 'light' } = {}) {
 /** หน้าที่ซ่อนแถบเว็บโดยตั้งใจ (ไตเติลเกมเต็มจอ — docs/rules/games.md): แถบยังถูกสร้างแต่มองไม่เห็น หน้ามีปุ่มกลับ/สลับภาษาของตัวเอง
  *  { page: { back: selector ของทางออก, lang: selector ของปุ่มสลับภาษา } } */
 const NO_NAV = { 'rpg.html': { back: '#rpg-start a[href="games.html"]', lang: '#rpg-lang' },
+  'music.html': { back: '#home' }, // ภาษาอยู่ในกล่องตั้งค่า (#uiLang)
   'typing.html': { back: '#home' }, // ภาษาอยู่ในกล่องตั้งค่าของหน้า (#uiLang)
   'codespace-make.html': { back: '#mk-back' } }; // ในด่านเหมือน codespace.html — ภาษา/ธีมเลือกจากหน้าฐาน (ไม่มีปุ่มภาษา เทสต์สลับผ่าน OME_LANG)
 

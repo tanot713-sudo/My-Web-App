@@ -17,9 +17,8 @@ function pick(obj) { return obj ? (getUILang() === 'en' ? obj.en : obj.th) : '';
 
 var I18N = {
   th: {
-    pageTitle: 'เรียนดนตรี', crumbResp: 'งานที่รับผิดชอบ', crumbMusic: 'เรียนดนตรี',
+    pageTitle: 'ทฤษฎีดนตรี', crumbMusic: 'เรียนดนตรี',
     markReadBtn: 'เข้าใจแล้ว ไปต่อ',
-    lockedMsg: 'บทเรียนนี้ยังล็อกอยู่ — ทำข้อก่อนหน้าให้ผ่านก่อน',
     quizPromptTreble: 'โน้ตตัวนี้บนกุญแจซอลคือตัวอะไร?',
     quizPromptBass: 'โน้ตตัวนี้บนกุญแจฟาคือตัวอะไร?',
     quizPromptValue: 'โน้ตตัวนี้คือโน้ตอะไร (มีกี่จังหวะ ในจังหวะ 4/4)?',
@@ -44,16 +43,15 @@ var I18N = {
     listenBeatBtn: 'ฟังจังหวะร็อกพื้นฐาน',
     quizPromptDrumEar: 'เสียงที่ได้ยินคือชิ้นกลองไหน?',
     quizPromptViolinString: 'เสียงที่ได้ยินคือสายเปล่าเส้นไหน?',
-    correctMsg: 'ถูกต้อง! ปลดล็อกข้อถัดไปแล้ว',
+    correctMsg: 'ถูกต้อง',
     trackDoneMsg: 'จบบทเรียนนี้แล้ว! เลือกบทเรียนถัดไปจากเมนู ด้านบนได้เลย',
     toastTrackDone: 'จบบทเรียน "{track}" แล้ว!',
     toastBadge: 'ได้รับเหรียญตรา: "{badge}"!',
     toastLevelUp: 'เลเวลอัป! เลเวล {level} — {title}'
   },
   en: {
-    pageTitle: 'Learn Music', crumbResp: 'Responsibilities', crumbMusic: 'Learn Music',
+    pageTitle: 'Music theory', crumbMusic: 'Music',
     markReadBtn: 'Got it, continue',
-    lockedMsg: 'This lesson is locked — pass the previous one first.',
     quizPromptTreble: 'Which note is this, on the treble clef?',
     quizPromptBass: 'Which note is this, on the bass clef?',
     quizPromptValue: 'Which note value is this (how many beats, in 4/4 time)?',
@@ -78,7 +76,7 @@ var I18N = {
     listenBeatBtn: 'Listen to the Basic Rock Beat',
     quizPromptDrumEar: 'Which drum piece is this sound?',
     quizPromptViolinString: 'Which open string is this sound?',
-    correctMsg: 'Correct! Next one unlocked.',
+    correctMsg: 'Correct',
     trackDoneMsg: 'Lesson complete! Pick the next lesson from the menu above.',
     toastTrackDone: 'Lesson "{track}" complete!',
     toastBadge: 'Badge earned: "{badge}"!',
@@ -800,7 +798,7 @@ var TRACKS = [
         ],
         [
           "Recap: the treble clef's 5 lines are E-G-B-D-F (bottom to top), and its 4 spaces are F-A-C-E (bottom to top).",
-          "From here, a note will appear on the staff one at a time. Click the letter button (A-G) that matches its name. Get it right to unlock the next one instantly — get it wrong and just try again.",
+          "From here, a note will appear on the staff one at a time. Click the letter button (A-G) that matches its name. Get it wrong and just try again.",
           'Tip: count up or down from a position you already know (like the middle line B4, or FACE) to reach the note being asked — faster than memorizing every position separately.'
         ]),
       quizNoteItem(0),  /* E4 — เส้นล่างสุด */
@@ -1447,11 +1445,6 @@ function trackCompleted(track, progress) {
   return track.items.every(function (it, i) { return !!progress[progressKey(track.id, i)]; });
 }
 function allTracksCompleted(progress) { return TRACKS.every(function (tr) { return trackCompleted(tr, progress); }); }
-function isUnlocked(trackIdx, itemIdx, progress) {
-  if (trackIdx === 0 && itemIdx === 0) return true;
-  if (itemIdx > 0) return !!progress[progressKey(TRACKS[trackIdx].id, itemIdx - 1)];
-  return trackCompleted(TRACKS[trackIdx - 1], progress);
-}
 
 /* ══════════════════════════════════════════════════════════════════
    Gamification — เลเวล/XP/สตรีค/เหรียญตรา (ก็อปจาก coding.js ให้ประสบการณ์เหมือนกันทั้งเว็บ)
@@ -1534,7 +1527,7 @@ function checkAwardBadges(progress, streak) {
 if (typeof document !== 'undefined' && document.getElementById('musicRoot')) {
   var $ = function (id) { return document.getElementById(id); };
   var trackMenuBtn = $('trackMenuBtn'), trackMenuPanel = $('trackMenuPanel'), currentTrackLabel = $('currentTrackLabel'),
-      itemList = $('itemList'), lockMsg = $('lockMsg'), instructionsBox = $('instructionsBox'),
+      itemList = $('itemList'), instructionsBox = $('instructionsBox'),
       itemHeading = $('itemHeading'),
       staffWrap = $('staffWrap'), quizPromptEl = $('quizPrompt'), staffSvgHolder = $('staffSvgHolder'),
       answerRow = $('answerRow'), markReadBtn = $('markReadBtn'), resultBanner = $('resultBanner'),
@@ -1705,28 +1698,16 @@ if (typeof document !== 'undefined' && document.getElementById('musicRoot')) {
     var progress = loadProgress();
     itemList.innerHTML = '';
     track.items.forEach(function (item, i) {
-      var unlocked = isUnlocked(trackIdx, i, progress);
       var passed = !!progress[progressKey(track.id, i)];
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'btn item mx-item' + (i === state.itemIndex ? ' active' : '') + (unlocked ? '' : ' locked');
-      if (!unlocked) btn.setAttribute('aria-disabled', 'true');
+      btn.className = 'btn item mx-item' + (i === state.itemIndex ? ' active' : '');
       btn.innerHTML = '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' +
-        (passed ? 'circle-check' : unlocked ? (item.kind === 'reading' ? 'book-open' : 'music') : 'lock') + '"/></svg>';
+        (passed ? 'circle-check' : item.kind === 'reading' ? 'book-open' : 'music') + '"/></svg>';
       btn.appendChild(document.createTextNode(itemLabel(track, item, i)));
-      btn.addEventListener('click', function () {
-        if (unlocked) selectItem(i);
-        else showLockMsg();
-      });
+      btn.addEventListener('click', function () { selectItem(i); });
       itemList.appendChild(btn);
     });
-  }
-
-  function showLockMsg() {
-    lockMsg.textContent = t('lockedMsg');
-    lockMsg.style.display = 'block';
-    clearTimeout(lockMsg._hideTimer);
-    lockMsg._hideTimer = setTimeout(function () { lockMsg.style.display = 'none'; }, 2600);
   }
 
   function selectTrack(trackId) {
