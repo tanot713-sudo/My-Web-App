@@ -19,7 +19,7 @@
       lang: 'ภาษา', langTh: 'ไทย', langEn: 'อังกฤษ', make: 'สร้างเสียง', dlWav: 'ดาวน์โหลด .wav', dlMp3: 'ดาวน์โหลด .mp3',
       asrFile: 'ไฟล์เสียง/วิดีโอ', asrAuto: 'ตรวจจับอัตโนมัติ', modelSize: 'ขนาดโมเดล',
       mTiny: 'เล็ก (เร็ว, ~75MB)', mBase: 'กลาง (แม่นขึ้น, ~145MB)', mSmall: 'ใหญ่ (แม่นขึ้นมาก, ~250MB, โหลด/รันช้ากว่า)', mMedium: 'ใหญ่มาก (แม่นสุด, ~750MB-1GB, โหลด/รันช้ามาก อาจหนักเกินไปสำหรับมือถือ/เครื่องสเปกต่ำ)',
-      engineLabel: 'ถอดเสียงด้วย', engineLocal: 'ในเบราว์เซอร์ (ฟรี)', engineCloud: 'คลาวด์ (แม่นกว่า)', asrGo: 'ถอดเสียงเป็นข้อความ', copy: 'คัดลอกข้อความ', sumMeeting: 'สรุปประชุมด้วย AI', dlDocx: 'ดาวน์โหลดเป็น Word (.docx)',
+      engineLabel: 'ถอดเสียงด้วย', engineLocal: 'ในเบราว์เซอร์ (ฟรี)', engineCloud: 'คลาวด์ (แม่นกว่า)', asrGo: 'ถอดเสียงเป็นข้อความ', copy: 'คัดลอก', sumMeeting: 'สรุปประชุมด้วย AI', dlDocx: 'ดาวน์โหลดเป็น Word (.docx)',
       chars: '{n} ตัวอักษร', reading: 'กำลังอ่านไฟล์…', readingOcr: 'กำลังอ่านด้วย OCR หน้า/รูป {page}/{total} (อาจใช้เวลาสักครู่ต่อหน้า)…', readingPdf: 'กำลังอ่าน PDF หน้า {page}/{total}…',
       noReader: 'โหลดตัวอ่านไฟล์ไม่สำเร็จ (อาจเป็นเพราะเน็ตช้า/ถูกบล็อก) ลองรีเฟรชหน้าใหม่', readingFile: 'กำลังอ่านไฟล์ {name}…', noText: 'ไม่พบข้อความในไฟล์นี้',
       imported: 'นำเข้าข้อความจาก {name} แล้ว ({n} ตัวอักษร) — ตรวจทานก่อนกด "สร้างไฟล์เสียง" ได้', readFail: 'อ่านไฟล์ไม่สำเร็จ: {msg}',
@@ -38,7 +38,7 @@
       mcTiny: 'เล็ก · รุ่นใหม่ (รองรับ WebGPU)', mcBase: 'กลาง · รุ่นใหม่ (รองรับ WebGPU)', mcSmall: 'ใหญ่ · รุ่นใหม่ (รองรับ WebGPU, แม่นขึ้นมาก)', mcLarge: 'ใหญ่มาก · large-v3-turbo (เฉพาะ WebGPU, ดาวน์โหลดใหญ่)',
       mtThSmall: 'ไทยแม่นยำ (Thonburian) small', mtThMedium: 'ไทยแม่นยำ (Thonburian) medium', thaiModelNote: 'รุ่น Thonburian ฝึกมาสำหรับภาษาไทยเป็นหลัก — ถ้าเสียงเป็นภาษาอังกฤษ ควรเลือกรุ่นอื่น',
       domainLabel: 'ประเภทเนื้อหา (คำศัพท์เฉพาะ)', domGeneral: 'ทั่วไป', domLaw: 'กฎหมาย', domEng: 'ไฟฟ้า / วิศวกรรม', domInvest: 'การลงทุน',
-      showTime: 'คัดลอกพร้อมเวลา', gpuFallback: 'WebGPU ใช้ไม่ได้ ใช้ WASM แทน', modelFallback: 'โหลดโมเดลรุ่นใหม่ไม่ได้ ใช้รุ่นเดิมแทน',
+      showTime: 'ใส่เวลา', gpuFallback: 'WebGPU ใช้ไม่ได้ ใช้ WASM แทน', modelFallback: 'โหลดโมเดลรุ่นใหม่ไม่ได้ ใช้รุ่นเดิมแทน',
       cancelledQuota: 'ยกเลิกแล้ว (เกินโควตาฟรีวันนี้)', cloudChunk: 'กำลังถอดเสียงผ่านคลาวด์… ท่อน {i}/{n}', pickAudio: 'เลือกไฟล์เสียง/วิดีโอก่อน',
       longConfirm: 'ไฟล์นี้ยาว ~{min} นาที การถอดเสียงไฟล์ยาวขนาดนี้บนมือถืออาจทำให้เบราว์เซอร์ค้างหรือแครชกลางทาง (หน่วยความจำจำกัดกว่าคอม) แนะนำให้ใช้คอมพิวเตอร์แทน หรือตัดไฟล์ให้สั้นลงก่อน — กดตกลงถ้าต้องการลองต่อบนมือถือนี้เลย',
       cancelled: 'ยกเลิกแล้ว', decoding: 'กำลังถอดรหัสไฟล์เสียง…', doneCloud: 'ถอดเสียงเสร็จแล้ว (คลาวด์)', doneEmpty: 'ถอดเสียงเสร็จแต่ไม่พบคำพูดในไฟล์นี้', asrFail: 'ถอดเสียงไม่สำเร็จ: {msg}',
@@ -77,7 +77,7 @@
       lang: 'Language', langTh: 'Thai', langEn: 'English', make: 'Create audio', dlWav: 'Download .wav', dlMp3: 'Download .mp3',
       asrFile: 'Audio/video file', asrAuto: 'Auto-detect', modelSize: 'Model size',
       mTiny: 'Small (fast, ~75MB)', mBase: 'Medium (more accurate, ~145MB)', mSmall: 'Large (much more accurate, ~250MB, slower to load/run)', mMedium: 'Extra large (most accurate, ~750MB-1GB, very slow to load/run — may be too heavy for phones/low-end devices)',
-      engineLabel: 'Transcribe with', engineLocal: 'In browser (free)', engineCloud: 'Cloud (more accurate)', asrGo: 'Transcribe to text', copy: 'Copy text', sumMeeting: 'Summarize meeting with AI', dlDocx: 'Download as Word (.docx)',
+      engineLabel: 'Transcribe with', engineLocal: 'In browser (free)', engineCloud: 'Cloud (more accurate)', asrGo: 'Transcribe to text', copy: 'Copy', sumMeeting: 'Summarize meeting with AI', dlDocx: 'Download as Word (.docx)',
       chars: '{n} characters', reading: 'Reading file…', readingOcr: 'Reading with OCR, page/image {page}/{total} (may take a moment per page)…', readingPdf: 'Reading PDF page {page}/{total}…',
       noReader: 'Could not load the file reader (slow or blocked network?). Try reloading the page', readingFile: 'Reading {name}…', noText: 'No text found in this file',
       imported: 'Imported text from {name} ({n} characters) — review it before pressing "Create audio file"', readFail: 'Could not read the file: {msg}',
@@ -96,7 +96,7 @@
       mcTiny: 'Small · newer build (WebGPU-ready)', mcBase: 'Medium · newer build (WebGPU-ready)', mcSmall: 'Large · newer build (WebGPU-ready, much more accurate)', mcLarge: 'Extra large · large-v3-turbo (WebGPU only, big download)',
       mtThSmall: 'Thai-tuned (Thonburian) small', mtThMedium: 'Thai-tuned (Thonburian) medium', thaiModelNote: 'Thonburian models are trained mainly for Thai — for English audio, pick another model',
       domainLabel: 'Content type (domain terms)', domGeneral: 'General', domLaw: 'Law', domEng: 'Electrical / engineering', domInvest: 'Investing',
-      showTime: 'Copy with timestamps', gpuFallback: 'WebGPU unavailable, using WASM', modelFallback: 'Could not load the newer model, using the previous one',
+      showTime: 'Include times', gpuFallback: 'WebGPU unavailable, using WASM', modelFallback: 'Could not load the newer model, using the previous one',
       cancelledQuota: 'Cancelled (over today\'s free quota)', cloudChunk: 'Transcribing in the cloud… segment {i}/{n}', pickAudio: 'Choose an audio/video file first',
       longConfirm: 'This file is ~{min} min long. Transcribing something this long on a phone may freeze or crash the browser (less memory than a computer). We recommend a computer, or trimming the file first — press OK to try anyway on this phone',
       cancelled: 'Cancelled', decoding: 'Decoding the audio file…', doneCloud: 'Transcription finished (cloud)', doneEmpty: 'Transcription finished but no speech was found in this file', asrFail: 'Transcription failed: {msg}',
@@ -1258,7 +1258,7 @@
   }
   var asrAbort = null;
   function asrRunning(on) {
-    asrBusy = on;
+    asrBusy = on; TanotRec.lock(on);
     $('asrGoBtn').disabled = on;
     $('asrCancelBtn').hidden = !on;
     if (on) $('asrUseCloudBtn').hidden = true;
@@ -1301,7 +1301,7 @@
     $('asrResultWrap').style.display = has ? '' : 'none';
     $('asrGoBtn').classList.toggle('primary', !has);
     OME_I18N.live($('asrGoBtn').querySelector('span'), function () { return T(has ? 'asrAgain' : 'asrGo'); });
-    if (!changed) return;
+    if (!changed) { if (!meetingSumBusy) showSummary(d && d.summary); return; } // ข้อความถูกแก้/ถอดใหม่ → ภาคผนวกในไฟล์ Word ของสรุปต้องตรงกัน
     showTxtTab('text');
     if (!asrBusy) { $('asrStatus').className = 'status'; st('asrStatus', ''); }
     if (!meetingSumBusy) setMeetingSumStatus('', '');
@@ -1328,11 +1328,15 @@
   }
   function showTxtTab(k) {
     [].forEach.call($('txtTabs').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === k)); });
-    $('txtPane').hidden = k !== 'text'; $('sumPane').hidden = k !== 'sum';
+    if (k !== 'text') TanotRec.leaveText();
+    $('txtPane').hidden = $('txtTools').hidden = k !== 'text'; $('sumPane').hidden = k !== 'sum';
   }
 
   function runAsr() {
     if (asrBusy) return;
+    TanotRec.mayReplace().then(function (ok) { if (ok && !asrBusy) beginAsr(); });
+  }
+  function beginAsr() {
     asrRunning(true);
     $('asrStatus').className = 'status'; st('asrStatus', function () { return T('decoding'); });
     TanotRec.file().then(function (r) {
@@ -1616,9 +1620,9 @@
   /* แปลงสรุป (ข้อความมีโครงหัวข้อ "...:" / บูลเล็ต "- ") + บทถอดเสียงเต็ม (เก็บเป็นภาคผนวก) เป็นไฟล์ .docx
      จริง ใช้ไลบรารี docx.js ตัวเดียวกับหน้า "พิมพ์และแก้ไขเอกสาร" (word.js) แต่สร้างแบบง่ายตรงๆ ไม่ผ่าน
      กลไกแปลง HTML เต็มรูปแบบของหน้านั้น เพราะที่นี่มีแค่ข้อความล้วนที่มีโครงสร้างชัดเจนอยู่แล้ว */
+  var FONT = 'TH Sarabun New', SIZE = 32; // 16pt — ขนาดมาตรฐานเอกสารไทย เดียวกับ word.js
   function buildMeetingDocxBlob(summaryText, transcriptText) {
     var docx = window.docx;
-    var FONT = 'TH Sarabun New', SIZE = 32; // 16pt — ขนาดมาตรฐานเอกสารไทย เดียวกับ word.js
     function titleP(text) { return new docx.Paragraph({ children: [new docx.TextRun({ text: text, bold: true, font: FONT, size: 48 })], spacing: { after: 60 } }); }
     function metaP(text) { return new docx.Paragraph({ children: [new docx.TextRun({ text: text, italics: true, font: FONT, size: 24, color: '727C93' })], spacing: { after: 200 } }); }
     function headingP(text) { return new docx.Paragraph({ children: [new docx.TextRun({ text: text, bold: true, font: FONT, size: 36 })], spacing: { before: 200, after: 100 } }); }
@@ -1647,6 +1651,17 @@
       styles: { default: { document: { run: { font: FONT, size: SIZE } } } }
     });
     return docx.Packer.toBlob(doc);
+  }
+
+  /* บทถอดเสียงของไฟล์ที่เลือกเป็น .docx (ย่อหน้าเดียวกับที่คัดลอกได้ · สวิตช์ "ใส่เวลา" มีผลด้วย) */
+  function buildTranscriptDocx(r) {
+    var docx = window.docx, ts = getTimeSwitch();
+    function p(runs, after) { return new docx.Paragraph({ children: runs, spacing: { after: after } }); }
+    function run(text, o) { return new docx.TextRun(Object.assign({ text: text, font: FONT, size: SIZE }, o)); }
+    var meta = OME_I18N.date(new Date(r.at), { day: 'numeric', month: 'long', year: 'numeric' }) + (r.dur ? ' · ' + RecCalc.fmt(r.dur) : '');
+    var kids = [p([run(r.name, { bold: true, size: 40 })], 60), p([run(meta, { size: 28 })], 200)];
+    (asrParas || []).forEach(function (x) { kids.push(p((ts ? [run(RecCalc.fmt(x.start) + '  ', { bold: true })] : []).concat(run(x.text)), 120)); });
+    return docx.Packer.toBlob(new docx.Document({ sections: [{ children: kids }], styles: { default: { document: { run: { font: FONT, size: SIZE } } } } }));
   }
 
   /* ══════════════════ ดูข้อความที่จะอ่านจริง (ช่วยตรวจการอ่าน) ══════════════════
@@ -1777,7 +1792,7 @@
     }
     $('meetingSumBtn').addEventListener('click', doMeetingSummary);
     $('txtTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) showTxtTab(b.getAttribute('data-tab')); });
-    TanotRec.bind({ show: showRecText, busy: function () { return asrBusy; } });
+    TanotRec.bind({ show: showRecText, busy: function () { return asrBusy; }, word: buildTranscriptDocx });
 
     /* ══ เลือกโหมดถอดเสียง (ในเบราว์เซอร์ฟรี / คลาวด์แม่นกว่า) ══ */
     var asrEngineToggle = $('asrEngineToggle'), asrEngineNote = $('asrEngineNote'),

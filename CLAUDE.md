@@ -46,7 +46,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `cooking*.js/html`, `cook-*.js`, `cook-theme.css`, `assets/cooking/`, `tools/cooking-art/` | `docs/rules/cooking.md` |
 | `books.*`, `lecture*.js/html` | `docs/rules/books-lecture.md` |
 | `car.*`, `appointments.*`, `appt-calc.js`, `ics-calc.js` | `docs/rules/car-appointments.md` |
-| `text-to-speech.*`, `rec-*.js`, `tts-*.js`, `asr-*.js`, `media-*.js`, `audio-*.js`, `functions/api/hf/`, `functions/_lib/hf.js` | `docs/rules/tts-asr.md` |
+| `text-to-speech.*`, `rec-*.js`, `tts-*.js`, `asr-*.js`, `media-*.js`, `audio-*.js` (รวม `audio-edit*.js` แต่งเสียง), `functions/api/hf/`, `functions/_lib/hf.js` | `docs/rules/tts-asr.md` |
 | `ocr-*.js`, `file-reader.js`, `functions/api/ocr.js`, `doc-check*.js`, PaddleOCR | `docs/rules/ocr.md` |
 | `rpg.html`, `rpg-*.js`, `vendor/phaser/`, `assets/rpg/`, `tools/rpg-models/` | `docs/rules/rpg.md` |
 | `codespace*.html/js`, `tools/codespace/` (เกมเขียนโค้ด) | `docs/rules/codespace.md` |

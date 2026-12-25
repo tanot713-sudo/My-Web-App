@@ -104,6 +104,8 @@ const PRECACHE = [
   './asr-calc.js',
   './rec-calc.js',
   './rec-page.js',
+  './audio-edit.js',
+  './audio-edit-worker.js',
   './tts-normalize.js',
   './audio-gain.js',
   './tts-long.js',

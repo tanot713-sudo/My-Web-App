@@ -504,7 +504,7 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
     expect(st.calls.length).toBe(4);
   });
 
-  test('ย่อหน้าตามช่วงเงียบ + สวิตช์ "คัดลอกพร้อมเวลา" (จำค่า, วาดใหม่ทันทีไม่เรียกคลาวด์ซ้ำ) · ข้อความสรุปประชุมไม่มีเวลา', async ({ context, page }) => {
+  test('ย่อหน้าตามช่วงเงียบ + สวิตช์ "ใส่เวลา" (จำค่า, วาดใหม่ทันทีไม่เรียกคลาวด์ซ้ำ) · ข้อความสรุปประชุมไม่มีเวลา', async ({ context, page }) => {
     const st = await cloudSetup(context, page, () => ({
       json: { text: 'x', segments: [{ start: 0, end: 5, text: 'เปิดประชุมและแนะนำวาระแรกของวันนี้' }, { start: 5.5, end: 9, text: 'ต่อเนื่องไม่มีช่วงเงียบ' }, { start: 83, end: 90, text: 'ย่อหน้าหลังเงียบนาน' }] },
     }));
@@ -531,7 +531,7 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
     expect(await page.evaluate(() => localStorage.getItem('tanot:asr:timestamps'))).toBe('0');
   });
 
-  test('English: ป้ายใหม่ (ประเภทเนื้อหา/คัดลอกพร้อมเวลา) ไม่มีภาษาไทยหลุด · สลับภาษาสดโดยไม่โหลดหน้าใหม่', async ({ context, page }) => {
+  test('English: ป้ายใหม่ (ประเภทเนื้อหา/ใส่เวลา) ไม่มีภาษาไทยหลุด · สลับภาษาสดโดยไม่โหลดหน้าใหม่', async ({ context, page }) => {
     await cloudSetup(context, page, () => ({ json: { text: '', segments: [] } }));
     await page.addInitScript(() => { try { localStorage.setItem('ome:lang', 'en'); } catch (e) {} });
     await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
@@ -541,9 +541,9 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
       expect(await page.locator(sel).first().innerText(), sel).not.toMatch(thai);
     }
     expect(await page.locator('#asrDomain option').allInnerTexts()).toEqual(['General', 'Law', 'Electrical / engineering', 'Investing']);
-    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('Copy with timestamps');
+    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('Include times');
     await page.evaluate(() => OME_LANG.set('th'));
-    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('คัดลอกพร้อมเวลา');
+    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('ใส่เวลา');
     await expect(page.locator('#asrDomain option').nth(1)).toHaveText('กฎหมาย');
   });
 });
