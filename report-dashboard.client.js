@@ -60,6 +60,8 @@
   }
   function pill(c, t) { return '<span class="pill ' + c + '">' + t + '</span>'; }
   function line(b, s, end) { return '<div class="rv-li st"><span class="grow"><b>' + b + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + (end || '') + '</div>'; }
+  /* บนจอเลื่อนในกล่อง · พิมพ์/ส่งไฟล์กางครบ (.rc-paper) */
+  function box(h, l) { return h && '<div class="rc-scr" tabindex="0" role="region" aria-label="' + l + '">' + h + '</div>'; }
   function edit(a, t) { return '<button type="button" class="btn ghost sm rc-ed" data-a="' + a + '">' + (t || L('แก้', 'Edit')) + '</button>'; }
 
   /* ── สรุป 4 เรื่องที่ไม่ซ้ำกัน: ผ่านเกณฑ์กี่ข้อ · ตัวเลขหลัก · จุดที่มากสุด · งานค้าง ── */
@@ -85,11 +87,11 @@
     })), R.some(function (r) { return r.good; }) ? edit('tg', L('ตั้งเกณฑ์', 'Set targets')) : '');
     if (m.tpl === 'maintenance' && w.ReportMnt) {
       var ct = w.ReportMnt.terms(0), lw = M.inspections(memo.all).slice(0, 15); add('terms', lw.length ? 5 : 12, L('ขอบเขตสัญญา', 'Contract scope'), ct.length && '<dl class="rv-kv">' + ct.map(function (q) { return '<dt>' + q[0] + '</dt><dd>' + q[1] + '</dd>'; }).join('') + '</dl>');
-      add('law', ct.length ? 7 : 12, L('ตรวจตามกฎหมายและสอบเทียบ', 'Required checks and calibration'), lw.map(function (q) { var n = Math.round((M.dayStart(q.d) - M.dayStart(m.now)) / M.DAY); return line(esc(w.ReportMnt.lawName(q.x)), esc(q.x.eqno || q.x.t), pill(n < 0 ? 'err' : n <= 30 ? 'warn' : '', (n < 0 ? L('เลยกำหนด ', 'Overdue since ') : L('ครบ ', 'Due ')) + day(q.d))); }).join(''));
+      add('law', ct.length ? 7 : 12, L('ตรวจตามกฎหมายและสอบเทียบ', 'Required checks and calibration'), box(lw.map(function (q) { var n = Math.round((M.dayStart(q.d) - M.dayStart(m.now)) / M.DAY); return line(esc(w.ReportMnt.lawName(q.x)), esc(q.x.eqno || q.x.t), pill(n < 0 ? 'err' : n <= 30 ? 'warn' : '', (n < 0 ? L('เลยกำหนด ', 'Overdue since ') : L('ครบ ', 'Due ')) + day(q.d))); }).join(''), L('ตรวจตามกฎหมายและสอบเทียบ', 'Required checks and calibration')));
     }
     if (memo.pm && memo.cm) add('work', 12, L('งานตามแผนและงานซ่อม', 'Planned work and repairs'), table('rc-sm', [[L('งาน', 'Work')], [L('ทั้งหมด', 'All'), 'num'], [L('เสร็จ', 'Done'), 'num'], [L('ค้าง', 'Open'), 'num']], [[true, L('ตรวจตามแผน (PM)', 'Planned (PM)')], [false, L('ซ่อม (CM)', 'Repairs (CM)')]].map(function (q) { var r = memo.now.filter(function (x) { return x.pm === q[0]; }), c = function (v) { return num(r.filter(function (x) { return x.open === v; }).length); }; return [q[1], num(r.length), c(false), c(true)]; })));
     var o = memo.all.filter(function (x) { return x.open === true; }).sort(function (a, b) { return (a.due || Infinity) - (b.due || Infinity); });
-    if (o.length) add('open', 12, L('งานที่ยังไม่เสร็จ', 'Not finished yet') + ' <small class="rv-n">' + num(o.length) + '</small>', o.slice(0, 15).map(function (x) { var p = K.pillDue(x); return line(esc(x.t), [where(x), esc(x.st)].filter(Boolean).join(' · '), pill(p[0], esc(p[1]))); }).join('') + (o.length > 15 ? '<p class="rc-more">' + L('และอีก ' + num(o.length - 15) + ' งาน', 'and ' + num(o.length - 15) + ' more') + '</p>' : ''));
+    if (o.length) add('open', 12, L('งานที่ยังไม่เสร็จ', 'Not finished yet') + ' <small class="rv-n">' + num(o.length) + '</small>', box(o.slice(0, 15).map(function (x) { var p = K.pillDue(x); return line(esc(x.t), [where(x), esc(x.st)].filter(Boolean).join(' · '), pill(p[0], esc(p[1]))); }).join(''), L('งานที่ยังไม่เสร็จ', 'Not finished yet')) + (o.length > 15 ? '<p class="rc-more">' + L('และอีก ' + num(o.length - 15) + ' งาน', 'and ' + num(o.length - 15) + ' more') + '</p>' : ''));
     var T = K.rv().sla || {}, ks = Object.keys(SLK).filter(function (s) { return hits(s, memo.now); });
     if (ks.length) { var pr = K.uniq(m.rows.map(function (x) { return x.pri; })).slice(0, 8); if (!pr.length) pr = [undefined]; add('sla', 12, L('เวลาตาม SLA', 'Response times (SLA)'), table('', [[pr[0] ? L('ความสำคัญ', 'Priority') : '']].concat(ks.map(function (s) { return [slaNm(s)]; })), pr.map(function (p) { return [p ? esc(p) : L('ทุกงาน', 'All jobs')].concat(ks.map(function (s) { var t = M.slaTarget(T, p, s), h = hits(s, memo.now.filter(function (x) { return !p || x.pri === p; })); return t && h ? L('ใน ' + num(t, 1) + ' ชม. ทัน ' + num(h[0]) + ' จาก ' + num(h[1]) + ' งาน', num(h[0]) + ' of ' + num(h[1]) + ' within ' + num(t, 1) + ' h') : ''; })); }))); }
     var k = mainKpi(), B = k && m.dated ? K.perList() : [], ds = k ? dims(k) : [];
@@ -125,7 +127,7 @@
   }
   /* ลายเซ็นท้ายเอกสารผูกกับข้อมูลที่เซ็น: ข้อมูล/ข้อความ/เกณฑ์เปลี่ยน = ลายเซ็นไม่ขึ้นจนกว่าจะเซ็นใหม่ */
   function print() {
-    var s = JSON.stringify([K.memo().now.map(function (x) { return [x.t, x.st, x.end ? +x.end : 0, x.cost, x.down, x.act]; }), P.sum, P.ask, items('plan'), P.prom, P.bill, C.tg, C.no, C.cu, K.rv().sla, K.rv().ct]), h = 5381;
+    var s = JSON.stringify([K.memo().now.map(function (x) { return [x.t, x.st, x.end ? +x.end : 0, x.cost, x.down, x.act]; }), P.sum, P.ask, items('plan'), P.prom, P.bill, C.tg, C.no, C.cu, K.rv().sla, K.rv().ct, K.rv().pj]), h = 5381;
     for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h;
   }
 

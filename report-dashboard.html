@@ -104,7 +104,7 @@ body.presentation-mode > *:not(#presentationOverlay){display:none!important}
 @media(max-width:620px){
   .rd-page .rd-report-head h1{font-size:var(--ome-fs-lg)}
   .rd-bar .rd-views{flex:1}
-  .rd-bar .rd-views > button{flex:1;padding:0;justify-content:center}
+  .rd-bar .rd-views > button{flex:1 1 auto;min-width:0;padding:0;justify-content:center}
   .rd-report-actions .status{display:none}
   #saveReportBtn{width:44px;padding:0;justify-content:center}
   #saveReportBtn span,#rdFilterBtn span:not(.n){display:none}
@@ -704,6 +704,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 <script src="report-dashboard.model.js" defer></script>
 <script src="report-dashboard.view.js" defer></script>
 <script src="report-dashboard.mnt.js" defer></script>
+<script src="report-dashboard.prj.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -718,8 +719,8 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 'use strict';
 function q(s,r){return (r||document).querySelector(s)}
 var TEMPLATES=[
-  {key:'maintenance',icon:'wrench',labelEn:'Maintenance',label:'ซ่อมบำรุง',cols:['Work Order','Equipment No','Equipment Type','Downtime','Plan Finish','Actual Start','Actual End','Material Cost','Labor Cost','Status','Failure Mode','Work Order Type','Line','Reported Date','Priority','Assignee','Site','Part Name','Travel Cost','Distance','Coverage','Install Date','Useful Life','Asset Value','Warranty End','Prevention','Inspection Type','Next Inspection','Hazard','Work Permit','Permit Expiry']},
-  {key:'project',icon:'folder',labelEn:'Projects',label:'โครงการ',cols:['Project','Task','Customer','Owner','Start Date','End Date','Actual','Plan','SPI','Status','Cost','Duration']},
+  {key:'maintenance',icon:'wrench',labelEn:'Maintenance',label:'ซ่อมบำรุง',cols:['Work Order','Equipment No','Equipment Type','Downtime','Plan Finish','Actual Start','Actual End','Material Cost','Labor Cost','Status','Failure Mode','Work Order Type','Line','Reported Date','Priority','Assignee','Site','Part Name','Travel Cost','Distance','Coverage','Install Date','Useful Life','Asset Value','Warranty End','Prevention','Inspection Type','Next Inspection','Hazard','Work Permit','Permit Expiry','Accommodation','Allowance','Stock On Hand','Minimum Stock','Technician Certificate','Cert Expiry']},
+  {key:'project',icon:'folder',labelEn:'Projects',label:'โครงการ',cols:['Project','Task','Customer','Owner','Start Date','End Date','Actual','Plan','SPI','Status','Cost','Duration','Row Type','WBS','Predecessor','Phase','Contract Value','Contract Finish','Blocked By','Arrival Date','Days Added','Province','Site','Building','Floor','Travel Cost','Accommodation','Allowance','Distance']},
   {key:'legal',icon:'scale',labelEn:'Legal',label:'กฎหมาย',cols:['Matter ID','Client','Practice Area','Attorney','Billable Hours','Amount Billed','Amount Collected','Status','Open Date','Close Date','Court Date','Role']},
   {key:'risk',icon:'triangle-alert',labelEn:'Risk',label:'ความเสี่ยง',cols:['Risk Name','Risk Category','Severity','Likelihood','Risk Level','Mitigation','Residual','Reference','Status','Risk Owner','Identified Date','Closed Date']},
   {key:'finance',icon:'wallet',labelEn:'Income & expenses',label:'รายรับ-รายจ่าย',cols:['Date','Income','Expense','Amount','Transaction Type','Category','Account','Description','Budget']},
@@ -885,11 +886,11 @@ function openSavedViews(){
 function fullscreen(){var el=q('#dashboardView');if(document.fullscreenElement){document.exitFullscreen();return}var f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else openPresentation()}
 function wireUtilityMenu(){
   var trigger=q('#utilityHamburgerBtn'),panel=q('#utilityMenuPanel');if(!trigger||trigger.__wired)return;trigger.__wired=true;
-  function show(on){panel.hidden=!on;var m=window.ReportView&&window.ReportView.model();q('#contractItem').hidden=!(m&&m.tpl==='maintenance');trigger.setAttribute('aria-expanded',String(on))}
+  function show(on){panel.hidden=!on;var m=window.ReportView&&window.ReportView.model();q('#contractItem').hidden=!(m&&(m.tpl==='maintenance'||m.tpl==='project'));trigger.setAttribute('aria-expanded',String(on))}
   trigger.addEventListener('click',function(e){e.stopPropagation();show(panel.hidden)});
   document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target))show(false)});
   document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!panel.hidden){show(false);trigger.focus()}closePresentation()});
-  var map={presentationBtn:openPresentation,dashboardFullBtn:fullscreen,bookmarkBtn:saveDashboardView,bookmarksBtn:openSavedViews,contractBtn:function(){window.ReportMnt.act('ct')}};
+  var map={presentationBtn:openPresentation,dashboardFullBtn:fullscreen,bookmarkBtn:saveDashboardView,bookmarksBtn:openSavedViews,contractBtn:function(){(window.ReportView.model().tpl==='project'?window.ReportPrj:window.ReportMnt).act('ct')}};
   panel.addEventListener('click',function(e){var b=e.target.closest('[data-trigger]');if(!b)return;var id=b.getAttribute('data-trigger');show(false);if(map[id])map[id]();else q('#'+id).click()});
   q('#exitPresentationBtn').addEventListener('click',closePresentation);
 }

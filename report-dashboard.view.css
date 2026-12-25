@@ -190,6 +190,20 @@
 .rv-is [data-u]{cursor:pointer} .rv-is .dim{opacity:.3!important}
 .rv-is text{fill:var(--ome-text-1);font-size:15px;font-weight:600} .rv-is .rn{fill:var(--ome-text-2);font-size:13px;font-weight:500;pointer-events:none}
 .rv-is .tg text{font-size:14px} .rv-is .tg rect{fill:var(--card);stroke:var(--ome-border-strong)} .rv-is .tg line{stroke:var(--ome-border-strong);stroke-width:1.5} .rv-is .tg.err rect{fill:var(--ome-err-fill);stroke:none} .rv-is .tg.err text{fill:var(--ome-on-err)} .rv-is .tg.err line{stroke:var(--ome-err)} .rv-is .tg.warn rect{fill:var(--ome-warn-soft);stroke:var(--ome-warn)} .rv-is .tg:not([data-u]){pointer-events:none}
+#rdView .rv-more>summary{gap:12px;min-height:48px;color:var(--ome-text-2);font-weight:400} #rdView .rv-more>summary b{flex:none;color:var(--ome-text-1);font-weight:600}
+#rdView .rv-more[open]{overflow:visible;border-color:transparent;background:none} #rdView .rv-more[open]>summary{margin-bottom:8px} #rdView .rv-more[open]>summary>span{visibility:hidden}
+#rdView .rv-key .dt{width:10px;height:10px;border-radius:50%;background:var(--c1)} .rv-plot.rv-sc{cursor:default} .rv-sc .gp{stroke-width:2.5} .rv-sc .gp.er{stroke:var(--ome-err)} .rv-sc .gp.ok{stroke:var(--ome-ok)} .rv-plot.rv-sc .tn{fill:var(--ome-text-1);font-weight:600}
+.rv-pj .pill{flex:none;min-width:0;white-space:nowrap} .rv-pj .rv-tr{margin-top:8px}
+.rv-key .ok2{background:var(--ome-ok)} .rv-key .er2{background:var(--ome-err)} .rv-key .fc2{border:1.5px dashed var(--ome-err)} .rv-key .ms2{background:var(--ome-amber);transform:rotate(45deg) scale(.8)}
+.rv-g2{display:grid;grid-template-columns:230px minmax(0,1fr);border-top:1px solid var(--ome-border)}
+.rv-gn>*{display:flex;flex-direction:column;justify-content:center;width:100%;height:44px;min-height:44px;margin:0;padding:0 10px 0 12px;border:0;border-bottom:1px solid var(--ome-border);border-radius:0;background:none;color:inherit;font-size:var(--ome-fs-sm);line-height:1.35;text-align:start} .rv-gn>button{cursor:pointer} .rv-gn>button:hover{background:var(--ome-surface-2)} .rv-gn>.pj{position:relative;padding-inline-start:0} .rv-gn>button.pj{padding-inline-start:20px} .rv-gn>.pj .ome-icon{position:absolute;left:0;top:14px;width:16px;height:16px;color:var(--ome-text-2)} .rv-gn>.pj[aria-expanded="false"] .ome-icon{transform:rotate(-90deg)}
+.rv-gn :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .rv-gn b{font-weight:500} .rv-gn .pj b{font-weight:600} .rv-gn small{color:var(--ome-text-2)}
+.rv-gx svg{display:block;max-width:none!important} .rv-gx text{fill:var(--ome-text-2);font-size:13px} .rv-gx .ln{stroke:var(--ome-border)} .rv-gx .we{fill:var(--ome-surface-2)} .rv-gx [data-row]{cursor:pointer}
+.rv-gx .bg{fill:color-mix(in srgb,var(--c1) 28%,var(--card))} .rv-gx .fg{fill:var(--c1)} .rv-gx .er .bg{fill:color-mix(in srgb,var(--ome-err) 28%,var(--card))} .rv-gx .er .fg{fill:var(--ome-err)} .rv-gx .dn .fg{fill:var(--ome-ok)} .rv-gx .fc{fill:none;stroke:var(--ome-err);stroke-width:1.5;stroke-dasharray:4 3}
+.rv-gx .dp{fill:none;stroke:var(--ome-border-strong);stroke-width:1.3} .rv-gx .dp.er{stroke:var(--ome-err);stroke-width:1.8} .rv-gx .td{stroke:var(--ome-accent);stroke-width:1.5} .rv-gx .tt{fill:var(--ome-accent-strong);font-weight:600} .rv-gx .sm{fill:var(--ome-text-3)} .rv-gx .ms{fill:var(--ome-amber);stroke:var(--card);stroke-width:1.5}
+.rv-ht{width:100%;min-width:320px;border-collapse:separate;border-spacing:4px;table-layout:fixed} .rv-ht :is(th,td){padding:0;border:0;background:none;color:var(--ome-text-2);font-size:13px;font-weight:400;text-align:center} .rv-ht :is(th:first-child){width:96px;color:var(--ome-text-1);font-size:var(--ome-fs-sm);text-align:start} .rv-ht th>span{display:block}
+.rv-ht td span{display:grid;place-items:center;height:38px;border-radius:6px;background:color-mix(in srgb,var(--c1) calc(var(--n)*12%),var(--ome-surface-2));color:var(--ome-text-1);font-weight:600} .rv-ht .ov{background:var(--ome-err-soft);color:var(--ome-err-ink)}
+
 @media (prefers-reduced-motion:no-preference){.rv-is .err .ring{animation:rvpulse 1.4s ease-in-out infinite}.rv-kpi,.rv-row,.rv-li{transition:background-color var(--ome-dur-1)}}
 @keyframes rvpulse{50%{opacity:.25}}
 
@@ -202,6 +216,7 @@
   .rd-tools{gap:var(--ome-sp-2)} .rv-cal th button{min-width:40px;min-height:40px}
   .rv-plot{height:230px} .rv-secs{gap:16px} .rv-pair{flex-basis:200px}
   .rv-gl{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0} .rv-gl .tr{grid-column:1/-1;grid-row:2;height:8px} .rv-gt{padding-top:0} .rv-gt .now{display:none}
+  .rv-g2{grid-template-columns:124px minmax(0,1fr)} .rv-gn>:not(button.pj){padding-inline:0 6px} .rv-ht :is(th:first-child){width:72px}
   .rv-org .tm{justify-content:flex-start;gap:8px;width:max-content;min-width:100%} .rv-cal th:first-child{width:96px}
 }
 

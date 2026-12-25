@@ -126,7 +126,13 @@
     return '<div class="card rv-kpis" style="--k:' + a.length + '">' + a.map(function (q) { return '<div class="rv-kpi st"' + (q[5] || '') + '><span>' + q[0] + '</span><b class="' + (q[4] || '') + '">' + q[1] + '<small>' + (q[2] || '') + '</small></b><span>' + (q[3] || '&nbsp;') + '</span></div>'; }).join('') + '</div>';
   }
   /* จัดกล่องให้เต็มแถวเสมอเมื่อบางกล่องไม่มีข้อมูล: กล่องเท่ากันแบ่งเท่ากัน ไม่งั้นกล่องใหญ่ยืด */
-  function grid(a) {
+  /* คำตอบหลักของหน้าขึ้นก่อน กล่องที่เหลือ (ลำดับเกิน keep หรือ q[5]) อยู่ใน "ดูเพิ่ม" — เจ้าของสั่ง 2026-12-25 ไม่ให้ดูเยอะ */
+  function grid(a, keep) {
+    a = a.filter(function (x) { return x && x[2] != null; }); var hd = a.filter(function (x, i) { return x[5] || keep && i >= keep && x[5] !== false; });
+    if (hd.length && hd.length < a.length) return grid1(a.filter(function (x) { return hd.indexOf(x) < 0; })) + '<details class="disclosure rv-more"' + ((rv.more || {})[rv.sec || 'ov'] ? ' open' : '') + '><summary><b>' + L('ดูเพิ่ม', 'More') + '</b><span class="rv-cut">' + hd.map(function (x) { return x[1].replace(/<[^>]*>[^<]*<\/[^>]*>/g, '').replace(/<[^>]+>/g, '').replace(/\s*\(.*\)\s*$/, '').trim(); }).join(' · ') + '</span></summary>' + grid1(hd) + '</details>';
+    return grid1(a);
+  }
+  function grid1(a) {
     var out = [], r = [], sum = 0;
     function end() { if (r.length && sum < 12) { var same = r.every(function (x) { return x.w === r[0].w; }); if (same) r.forEach(function (x) { x.w = 12 / r.length; }); else r.reduce(function (p, x) { return x.w > p.w ? x : p; }).w += 12 - sum; } r = []; sum = 0; }
     a.filter(function (x) { return x && x[2] != null; }).forEach(function (q) { var x = { w: q[0], h: q[1], b: q[2], t: q[3] || '', c: q[4] || '' }; if (sum + x.w > 12) end(); r.push(x); sum += x.w; out.push(x); });
@@ -173,7 +179,7 @@
     },
     cost: function () {
       if (!m.rows.some(function (x) { return x.cost; })) return null;
-      var r = memo.now, a = [[L('ค่าแรง', 'Labour'), 'cl'], [L('อะไหล่และวัสดุ', 'Parts'), 'cp'], [L('จ้างซ่อมนอก', 'Outside repair'), 'co'], [L('ค่าเดินทาง', 'Travel'), 'ct']].map(function (q) { return [q[0], M.sum(r, function (x) { return x[q[1]]; })]; }).filter(function (q) { return q[1]; });
+      var r = memo.now, a = [[L('ค่าแรง', 'Labour'), 'cl'], [L('อะไหล่และวัสดุ', 'Parts'), 'cp'], [L('จ้างซ่อมนอก', 'Outside repair'), 'co'], [L('ค่าเดินทาง', 'Travel'), 'ct'], [L('ที่พักและเบี้ยเลี้ยง', 'Lodging and allowance'), 'cs']].map(function (q) { return [q[0], M.sum(r, function (x) { return x[q[1]]; })]; }).filter(function (q) { return q[1]; });
       var mx = Math.max.apply(null, a.map(function (q) { return q[1]; }).concat(1)), c = function (f) { return M.sum(r.filter(f), function (x) { return x.cost; }); }, hasPm = memo.pm && memo.cm;
       return [4, L('ค่าใช้จ่าย (บาท)', 'Cost (THB)'), a.length ? '<div class="rv-bars">' + a.map(function (q) { return row(q[0], big(q[1]), 100 * q[1] / mx); }).join('') + '</div>' + kvl((hasPm ? [['PM', big(c(function (x) { return x.pm === true; }))], ['CM', big(c(function (x) { return x.pm === false; }))]] : []).concat([[L('รวม', 'Total'), big(M.sum(a, function (q) { return q[1]; }))]])) : none(L('ไม่มีข้อมูลในช่วงนี้', 'No data in this period'))];
     },
@@ -250,6 +256,7 @@
 
   /* ── หมวดของงานซ่อมบำรุง (มีข้อมูลหมวดไหน ขึ้นหมวดนั้น) ── */
   function secs() {
+    if (m.tpl === 'project' && w.ReportPrj) return w.ReportPrj.secs();
     if (m.tpl !== 'maintenance') return [];
     var a = m.rows, has = function (f) { return a.some(f); }, S = [['ov', L('ภาพรวม', 'Overview')]];
     var X = w.ReportMnt; if (memo.pm) S.push(['pm', 'PM', 'plan']); if (X && has(function (x) { return x.law || x.next; })) S.push(['law', L('ตรวจตามกฎหมาย', 'Required checks'), 'plan']);
@@ -258,16 +265,16 @@
     if (has(function (x) { return x.out; })) S.push(['out', L('ส่งซ่อม', 'Sent out'), 'fix']);
     if (X && X.hasUnits(m)) S.push(['eq', L('เครื่อง', 'Machines'), 'fix']);
     if (has(function (x) { return x.who; })) S.push(['hr', L('กำลังคน', 'Team'), 'res']);
-    if (has(function (x) { return x.part || x.wait; })) S.push(['pt', L('อะไหล่', 'Parts'), 'res']);
+    if (has(function (x) { return x.part || x.wait || x.stock != null; })) S.push(['pt', L('อะไหล่', 'Parts'), 'res']);
     if (X && has(function (x) { return x.permit || x.haz || x.pexp; })) S.push(['pt2', L('ใบอนุญาต', 'Permits'), 'res']);
     if (has(function (x) { return x.province || x.region || x.site || x.building || x.floor || x.lat != null; })) S.push(['pl', L('พื้นที่', 'Places'), 'place']);
-    if (X && has(function (x) { return x.ct || x.km; })) S.push(['tr', L('การเดินทาง', 'Travel'), 'place']);
+    if (X && has(function (x) { return x.tv || x.km; })) S.push(['tr', L('การเดินทาง', 'Travel'), 'place']);
     return S.length > 1 ? S : [];
   }
   /* แถบบนมีไม่เกิน 5 หมวด (เจ้าของสั่งลดความเยอะ 2026-12): หมวดในกลุ่มเดียวกันสลับกันในหน้า ไม่มีจุดเตือนบนแถบ — เรื่องด่วนอยู่ในภาพรวม */
   function secBtn(id, l, on, k) { return '<button type="button" class="tab" data-sec="' + id + '" aria-pressed="' + on + '"' + tip(k) + '>' + l + '</button>'; }
   function secNav(S, cur) {
-    var G = { plan: L('แผนตรวจ', 'Plans'), place: L('พื้นที่', 'Places'), fix: L('งานซ่อม', 'Repairs'), res: L('ทีมและอะไหล่', 'Team and parts') }, done = {};
+    var G = { plan: L('แผนตรวจ', 'Plans'), place: L('พื้นที่', 'Places'), fix: L('งานซ่อม', 'Repairs'), res: m.tpl === 'project' ? L('ทีมและของ', 'Team') : L('ทีมและอะไหล่', 'Team'), money: L('เงิน', 'Money') }, done = {};
     return '<nav class="rv-secs" aria-label="' + L('หมวดงานซ่อมบำรุง', 'Maintenance sections') + '">' + S.map(function (q) {
       if (!q[2]) return secBtn(q[0], q[1], q === cur, q[0]); if (done[q[2]]) return ''; done[q[2]] = 1;
       return secBtn(q[0], S.filter(function (p) { return p[2] === q[2]; }).length > 1 ? G[q[2]] : q[1], cur[2] === q[2], '');
@@ -284,16 +291,16 @@
     pm: function () {
       var all = memo.all.filter(function (x) { return x.pm === true; }), r = memo.now.filter(function (x) { return x.pm === true; }), ok = M.pmOnTime(r, m.now), dn = r.filter(function (x) { return x.open === false; }), lt = all.filter(LATE), op = all.filter(OPEN).sort(dueSort);
       var hz = op.filter(function (x) { return x.due && x.due >= M.dayStart(m.now) && offDay(x.due); });
-      return strip([ok != null && [L('ตรวจตรงเวลา', 'On time'), num(ok, 1), '%', ok >= 95 ? L('ถึงเป้า 95%', 'Meets 95%') : L('ยังไม่ถึงเป้า 95%', 'Below 95%'), ok >= 95 ? 'good' : 'bad', tip('pmok')], [L('ตรวจแล้ว', 'Done'), num(dn.length), L('จาก ', 'of ') + num(r.length)], memo.hasOpen && [L('เลยกำหนด', 'Overdue'), num(lt.length), L('งาน', 'jobs'), '', lt.length ? 'bad' : ''], M.sum(r, function (x) { return x.ct; }) > 0 && [L('ค่าเดินทาง PM', 'PM travel'), big(M.sum(r, function (x) { return x.ct; })), L('บาท', 'THB'), num(M.trips(r)) + L(' เที่ยว', ' trips')]]) +
-        grid([[12, L('แผน PM', 'PM plan'), pmCal(all), '', 'cal'], [hz.length ? 7 : 12, L('PM ที่ยังไม่ได้ทำ', 'PM not done yet') + tag(op.length), memo.hasOpen ? scr(op.map(function (x) { return li(x, pillDue(x), sub2(x)); })) || none(L('ทำครบแล้ว', 'All done')) : null],
-          hz.length && [5, L('แผนที่ตรงวันหยุด', 'Planned on days off') + tag(hz.length), scr(hz.map(function (x) { var o = offDay(x.due); return li(x, ['warn', day(x.due, false)], o === 1 ? L('เสาร์-อาทิตย์', 'Weekend') : esc(L(o))); }))]]);
+      return strip([ok != null && [L('ตรวจตรงเวลา', 'On time'), num(ok, 1), '%', ok >= 95 ? L('ถึงเป้า 95%', 'Meets 95%') : L('ยังไม่ถึงเป้า 95%', 'Below 95%'), ok >= 95 ? 'good' : 'bad', tip('pmok')], [L('ตรวจแล้ว', 'Done'), num(dn.length), L('จาก ', 'of ') + num(r.length)], memo.hasOpen && [L('เลยกำหนด', 'Overdue'), num(lt.length), L('งาน', 'jobs'), '', lt.length ? 'bad' : ''], M.sum(r, function (x) { return x.tv; }) > 0 && [L('ค่าเดินทาง PM', 'PM travel'), big(M.sum(r, function (x) { return x.tv; })), L('บาท', 'THB'), num(M.trips(r)) + L(' เที่ยว', ' trips')]]) +
+        grid([[12, L('แผน PM', 'PM plan'), pmCal(all), '', 'cal'], [12, L('PM ที่ยังไม่ได้ทำ', 'PM not done yet') + tag(op.length), memo.hasOpen ? scr(op.map(function (x) { return li(x, pillDue(x), sub2(x)); })) || none(L('ทำครบแล้ว', 'All done')) : null],
+          hz.length && [5, L('แผนที่ตรงวันหยุด', 'Planned on days off') + tag(hz.length), scr(hz.map(function (x) { var o = offDay(x.due); return li(x, ['warn', day(x.due, false)], o === 1 ? L('เสาร์-อาทิตย์', 'Weekend') : esc(L(o))); })), '', '', 1]]);
     },
     cm: function () {
       var all = memo.all.filter(function (x) { return x.pm === false; }), r = memo.now.filter(function (x) { return x.pm === false; }), op = all.filter(OPEN).sort(dueSort), late = op.filter(LATE).length, h = M.avg(r, function (x) { return x.h; });
       var rep = per1(r, function (x) { return x.eqno; }).filter(function (q) { return q.r.length > 1; }), cs = per1(r, function (x) { return x.dim.fail; }), a = countB(all, 'd'), b = countB(all, 'end');
       return strip([[L('แจ้งซ่อม', 'Reported'), num(r.length), L('งาน', 'jobs')], memo.hasOpen && [L('ยังไม่เสร็จ', 'Open'), num(op.length), L('งาน', 'jobs'), late ? L('เลยกำหนด ' + num(late), num(late) + ' overdue') : ''], h != null && [L('เวลาซ่อมเฉลี่ย', 'Average repair'), num(h, 1), L('ชม.', 'h'), '', '', tip('fix')], m.roles.eqno && [L('เครื่องที่เสียซ้ำ', 'Repeat failures'), num(rep.length), L('เครื่อง', 'units'), '', rep.length ? 'bad' : '']]) +
         grid([perList().length > 1 && m.roles.end && [8, L('แจ้งซ่อมและซ่อมเสร็จ', 'Reported and repaired'), pairs(perList().map(function (q, i) { return [bLabel(q), a[i], b[i]]; }), L('แจ้งซ่อม', 'Reported'), L('ซ่อมเสร็จ', 'Repaired'))],
-          cs.length && [4, L('สาเหตุ', 'Cause'), plain(cs.map(function (q) { return { k: q.k, v: q.r.length }; }))],
+          cs.length && [4, L('สาเหตุ', 'Cause'), plain(cs.map(function (q) { return { k: q.k, v: q.r.length }; })), '', '', perList().length > 1 && m.roles.end && memo.hasOpen],
           memo.hasOpen && [8, L('งานซ่อมที่ยังไม่เสร็จ', 'Open repairs') + tag(op.length), scr(op.map(function (x) { return li(x, pillDue(x), sub2(x)); })) || none(L('ไม่มีงานค้าง', 'Nothing open'))]]);
     },
     sla: function () {
@@ -310,7 +317,7 @@
       }).join('') + '</tbody></table></div>';
       var live = memo.all.filter(OPEN).map(function (x) { return [x, M.slaOf(x, S, m.now).filter(function (q) { return !q.done; }).sort(function (a, b) { return a.left - b.left; })[0]]; }).filter(function (q) { return q[1]; }).sort(function (a, b) { return a[1].left - b[1].left; });
       var miss = ev.map(function (e) { return [e[0], e[1].filter(function (q) { return q.done && !q.ok; }).pop()]; }).filter(function (q) { return q[1]; }).sort(function (a, b) { return (b[0].d || 0) - (a[0].d || 0); }), nmK = function (k) { return K.filter(function (q) { return q[0] === k; })[0][1]; };
-      return strip(K.map(function (q, i) { var h = hit(q[0]), pc = h && 100 * h[0] / h[1]; return pc != null ? [q[1] + L('ทัน', ' on time'), num(pc, 1), '%', h[1] - h[0] ? L('เกิน ' + num(h[1] - h[0]) + ' จาก ' + num(h[1]) + ' งาน', num(h[1] - h[0]) + ' of ' + num(h[1]) + ' late') : L('ทันทุกงาน', 'All on time'), pc >= 95 ? 'good' : pc < 85 ? 'bad' : '', tip(q[0])] : avgs[i] != null && [q[1] + L('เฉลี่ย', ' (average)'), lh(avgs[i]).replace(/ .*/, ''), lh(avgs[i]).replace(/^\S+ /, ''), '', '', tip(q[0])]; })) +
+      return strip(K.map(function (q, i) { var h = hit(q[0]), pc = h && 100 * h[0] / h[1]; return pc != null ? [q[1] + L('ทัน', ' on time'), num(pc, 1), '%', h[1] - h[0] ? L('เกิน ' + num(h[1] - h[0]) + ' จาก ' + num(h[1]) + ' งาน', num(h[1] - h[0]) + ' of ' + num(h[1]) + ' late') : L('ทันทุกงาน', 'All on time'), pc >= 95 ? 'good' : pc < 85 ? 'bad' : '', tip(q[0])] : avgs[i] != null && [q[1] + L('เฉลี่ย', ' (average)'), lh(avgs[i]).replace(/ .*/, ''), lh(avgs[i]).replace(/^\S+ /, ''), '', '', tip(q[0])]; }).concat([w.ReportMnt && (function (v) { return v[0] ? [L('ค่าปรับ', 'Penalties'), big(v[0]), L('บาท', 'THB'), num(v[1]) + L(' งาน', ' jobs'), 'bad'] : null; })(w.ReportMnt.fines(memo.now))])) +
         grid([[any && live.length + miss.length ? 7 : 12, L('เกณฑ์ตามสัญญา', 'Contract targets') + (w.ReportMnt ? '<button type="button" class="btn ghost sm" data-a="ct">' + L('สัญญา', 'Contract') + '</button>' : '') + '<button type="button" class="btn ghost sm" data-a="slaedit">' + (rv.slaEdit ? L('เสร็จ', 'Done') : L('ตั้งเกณฑ์', 'Set targets')) + '</button>', table, tip('sla')],
           any && memo.hasOpen && [5, L('งานที่ยังนับเวลาอยู่', 'Clock still running') + tag(live.length) + (w.ReportMnt ? w.ReportMnt.bell() : ''), scr(live.map(function (q) { var l = q[1].left; return li(q[0], [l < 0 ? 'err' : l < q[1].target * .25 ? 'warn' : '', l < 0 ? L('เกิน ', '') + lh(-l) + L('', ' over') : L('เหลือ ', '') + lh(l) + L('', ' left')], nmK(q[1].kind) + (q[0].pri ? ' · ' + esc(q[0].pri) : '')); })) || none(L('ไม่มีงานค้าง', 'Nothing open'))],
           any && [12, L('งานที่เกิน SLA', 'Missed SLA') + tag(miss.length), scr(miss.map(function (q) { return li(q[0], ['err', L('ช้า ', '') + lh(q[1].used - q[1].target) + L('', ' late')], nmK(q[1].kind) + ' · ' + day(q[0].d)); })) || none(L('ไม่มีงานที่เกิน SLA', 'No missed SLA'))]]);
@@ -325,13 +332,16 @@
     pt: function () {
       var wt = memo.all.filter(function (x) { return x.wait; }).sort(dueSort), u = memo.now.filter(function (x) { return x.part; }), g = per1(u, function (x) { return x.part; }), q = m.roles.qty && u.some(function (x) { return x.qty; }), cp = M.sum(memo.now, function (x) { return x.cp; });
       var use = g.map(function (p) { return { k: p.k, v: q ? M.sum(p.r, function (x) { return x.qty; }) : p.r.length, c: M.sum(p.r, function (x) { return x.cp; }) }; }).sort(function (a, b) { return b.v - a.v; });
-      return strip([memo.hasOpen && [L('งานที่รออะไหล่', 'Jobs waiting'), num(wt.length), L('งาน', 'jobs')], g.length && [L('อะไหล่ที่ใช้', 'Parts used'), num(q ? M.sum(use, function (p) { return p.v; }) : g.length), q ? L('ชิ้น', 'pcs') : L('รายการ', 'items')], cp > 0 && [L('ค่าอะไหล่', 'Parts cost'), big(cp), L('บาท', 'THB')]]) +
-        grid([g.length && [memo.hasOpen ? 7 : 12, L('อะไหล่ที่ใช้มากที่สุด', 'Most used parts'), plain(use.map(function (p) { return { k: p.k, v: p.v, sub: p.c ? big(p.c) + L(' บาท', ' THB') : '' }; }))], memo.hasOpen && [5, L('งานที่รออะไหล่', 'Jobs waiting for parts') + tag(wt.length), scr(wt.map(function (x) { return li(x, pillDue(x), x.part ? esc(x.part) : sub2(x)); })) || none(L('ไม่มีงานที่รออะไหล่', 'No jobs waiting'))]]);
+      var sk = M.stockOf(m.rows), lw = sk.filter(function (p) { return p.low; }).length;
+      return strip([sk.length && [L('ต้องสั่งเพิ่ม', 'To reorder'), num(lw), L('รายการ', 'items'), '', lw ? 'bad' : ''], memo.hasOpen && [L('งานที่รออะไหล่', 'Jobs waiting'), num(wt.length), L('งาน', 'jobs')], g.length && [L('อะไหล่ที่ใช้', 'Parts used'), num(q ? M.sum(use, function (p) { return p.v; }) : g.length), q ? L('ชิ้น', 'pcs') : L('รายการ', 'items')], cp > 0 && [L('ค่าอะไหล่', 'Parts cost'), big(cp), L('บาท', 'THB')]]) +
+        grid([sk.length && [7, L('อะไหล่ในคลัง', 'Parts in stock') + tag(sk.length), scr(sk.map(function (p) { return still(esc(p.k), p.min == null ? '' : L('สั่งเมื่อเหลือ ', 'Reorder at ') + num(p.min), '<span class="pill ' + (p.low ? 'err' : '') + '">' + (p.n > 0 ? L('เหลือ ' + num(p.n), num(p.n) + ' left') : L('หมด', 'None left')) + '</span>'); }))], g.length && [memo.hasOpen ? 7 : 12, L('อะไหล่ที่ใช้มากที่สุด', 'Most used parts'), plain(use.map(function (p) { return { k: p.k, v: p.v, sub: p.c ? big(p.c) + L(' บาท', ' THB') : '' }; })), '', '', sk.length && memo.hasOpen], memo.hasOpen && [5, L('งานที่รออะไหล่', 'Jobs waiting for parts') + tag(wt.length), scr(wt.map(function (x) { return li(x, pillDue(x), x.part ? esc(x.part) : sub2(x)); })) || none(L('ไม่มีงานที่รออะไหล่', 'No jobs waiting'))]]);
     },
     hr: function () {
+      var ce = M.certs(m.rows), bad = ce.filter(function (q) { return M.gapDays(q.d, m.now) <= 60; }).length;
       var g = per1(memo.now.filter(function (x) { return x.who; }), function (x) { return x.who; }), o = memo.all.filter(OPEN), nw = o.filter(function (x) { return !x.who; }).sort(dueSort), og = per1(o.filter(function (x) { return x.who; }), function (x) { return x.who; }), hrs = M.sum(memo.now, function (x) { return x.h; });
       return strip([[L('ช่างที่มีงาน', 'Technicians with work'), num(uniq(memo.now.map(function (x) { return x.who; })).length), L('คน', 'people')], g.length && [L('งานต่อคน', 'Jobs per person'), num(M.avg(g, function (q) { return q.r.length; }), 1), L('งาน', 'jobs')], hrs > 0 && [L('ชั่วโมงซ่อมรวม', 'Repair hours'), num(hrs), L('ชม.', 'h')], memo.hasOpen && [L('รอมอบหมาย', 'Not assigned'), num(nw.length), L('งาน', 'jobs'), '', nw.length ? 'bad' : '']]) +
         grid([[6, L('งานในช่วงนี้', 'Jobs in this period'), plain(g.map(function (q) { var h = M.sum(q.r, function (x) { return x.h; }); return { k: q.k, v: q.r.length, sub: h ? num(h, 1) + L(' ชม.', ' h') : '' }; }))], memo.hasOpen && [6, L('งานค้างในมือ', 'Open jobs each'), plain(og.map(function (q) { var l = q.r.filter(LATE).length; return { k: q.k, v: q.r.length, sub: l ? '<span class="bad">' + L('เลยกำหนด ' + num(l), num(l) + ' overdue') + '</span>' : '' }; }))],
+          ce.length && [12, L('ใบรับรองช่าง', 'Technician certificates') + tag(ce.length), scr(ce.map(function (q) { var n = M.gapDays(q.d, m.now); return still(esc(q.who), esc(q.c), '<span class="pill ' + (n < 0 ? 'err' : n <= 60 ? 'warn' : '') + '">' + (n < 0 ? L('หมดอายุแล้ว', 'Expired') : n ? L('เหลือ ' + num(n) + ' วัน', num(n) + ' days left') : L('หมดวันนี้', 'Ends today')) + '</span>'); })), '', '', !bad],
           nw.length && [12, L('งานรอมอบหมาย', 'Waiting to be assigned') + tag(nw.length), scr(nw.map(function (x) { return li(x, pillDue(x), sub2(x)); }))]]);
     },
     pl: function () { return '<div class="rv-place" id="rvPlace"></div>'; }
@@ -373,7 +383,7 @@
 
   /* ── กราฟหลัก (SVG) ── */
   function draw() {
-    var el = document.querySelector('#rdView .rv-plot'); if (!el) return;
+    var el = document.querySelector('#rdView .rv-plot:not(.rv-sc)'); if (!el) return;
     var k = kpi(), W = el.clientWidth, H = el.clientHeight, B = perList(), n = B.length; if (!W) return;
     var rows = memo.all, val = function (b) { if (!b) return null; if (!k.snap) return kv(k, rows, [b.from, b.to]); return k.c(rows.filter(function (x) { return x.d && x.d >= b.from && x.d <= b.to; }), m.ctx); };
     var cur = B.map(val), pr = !k.snap && per() !== 'all' ? M.range(m, per(), 1) : null, prev = pr ? B.map(function (b) { var f = new Date(b.from.getFullYear(), b.from.getMonth() - per(), 1); return val({ from: f, to: new Date(f.getFullYear(), f.getMonth() + 1, 0, 23, 59, 59, 999) }); }) : [];
@@ -461,9 +471,9 @@
   }
   function onClick(e) {
     if (e.pointerType === 'touch') { var g = e.target; if (g.closest('[data-tip]') && !g.closest('.rv-secs')) setTimeout(function () { var k = g.closest('[data-k]'); showHint(k ? document.querySelector('#rdView [data-k="' + k.getAttribute('data-k') + '"]') : g); ht = setTimeout(unhint, 4000); }, 60); }
-    var b = e.target.closest('[data-k],[data-dim],[data-row],[data-sec],[data-cell],[data-stage],[data-unf],[data-pm],[data-org],[data-a]'); if (!b || b.disabled) return;
+    var b = e.target.closest('[data-k],[data-dim],[data-row],[data-sec],[data-cell],[data-stage],[data-unf],[data-pm],[data-org],[data-a]'); if (!b || b.disabled || b.id === 'rdView') return;
     var a = function (n) { return b.getAttribute('data-' + n); }, v;
-    if (a('row') != null) { v = m.rows.filter(function (x) { return x.i === +a('row'); })[0]; if (v) detail(v); return; }
+    if (a('row') != null) { v = m.rows.concat(m.xt).filter(function (x) { return x.i === +a('row'); })[0]; if (v) detail(v); return; }
     if (a('k')) rv.kpi = a('k');
     else if (a('dim')) { v = curFilter(a('dim')); setDim(a('dim'), v && b.getAttribute('aria-pressed') === 'true' ? '' : a('val')); if (a('dim') === 'eqno') rv.sec = 'cm'; }
     else if (a('sec')) rv.sec = a('sec');
@@ -474,6 +484,7 @@
     else if (a('unf')) { v = a('unf'); if (v === '@cell') rv.cell = null; else if (v === '@stage') rv.stage = null; else if (v === '@mon') rv.mon = null; else if (v === '@date') st.dashboardDateFrom = st.dashboardDateTo = ''; else delete st.dashboardFilters[v]; }
     else if (a('a') === 'clear') { st.dashboardFilters = {}; st.dashboardDateFrom = st.dashboardDateTo = ''; rv.cell = rv.mon = rv.stage = null; }
     else if (a('a') === 'slaedit') rv.slaEdit = !rv.slaEdit;
+    else if (w.ReportPrj && m.tpl === 'project' && w.ReportPrj.act(a('a'), a('val'))) return;
     else if (w.ReportMnt && w.ReportMnt.act(a('a'), a('val'))) return;
     changed();
   }
@@ -493,22 +504,22 @@
   function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
     m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false;
-    memo = { all: null, now: null, cal: m.tpl === 'maintenance' && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) M.clock(m.rows, memo.cal, m.now); memo.all = rowsAll(); memo.now = rowsIn();
+    memo = { all: null, now: null, cal: m.tpl === 'maintenance' && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) M.clock(m.rows, memo.cal, m.now); memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x); });
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
     return true;
   }
   function render(a) {
     var host = $('rdView'); unhint();
-    if (!host.__wired) { host.__wired = 1; host.addEventListener('click', onClick); $('rdSecs').addEventListener('click', onClick); host.addEventListener('change', onChange); if (w.ResizeObserver) { ro = new ResizeObserver(function () { var x = host.clientWidth; if (x && x !== W0) { W0 = x; draw(); if (w.ReportMap) w.ReportMap.redraw(); } }); ro.observe(host); } }
+    if (!host.__wired) { host.__wired = 1; host.addEventListener('click', onClick); $('rdSecs').addEventListener('click', onClick); host.addEventListener('change', onChange); host.addEventListener('toggle', function (e) { if (!e.target.classList.contains('rv-more')) return; rv.more = rv.more || {}; var k = rv.sec || 'ov'; if (!!rv.more[k] === e.target.open) return; rv.more[k] = e.target.open; app.persist(); }, true); if (w.ResizeObserver) { ro = new ResizeObserver(function () { var x = host.clientWidth; if (x && x !== W0) { W0 = x; draw(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(true); if (w.ReportMap) w.ReportMap.redraw(); } }); ro.observe(host); } }
     if (!prep(a)) { host.innerHTML = '<div class="card">' + none(L('ไฟล์นี้ยังไม่มีข้อมูล', 'This file has no data yet')) + '</div>'; syncBar(); return; }
-    var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'a', 'org'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
+    var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'org', 'a'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
     host.setAttribute('data-sec', sec); var nx = nav.firstChild ? nav.firstChild.scrollLeft : 0; nav.innerHTML = S.length ? secNav(S, cs) : '';
     host.innerHTML = subNav(S, cs) +
-      chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; })));
+      chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
     if (same) [].forEach.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q, i) { if (keep[i] && keep[i][0] === q.className) { q.scrollLeft = keep[i][1]; q.scrollTop = keep[i][2]; } });
     var on = nav.querySelector('[aria-pressed="true"]'); if (on) on.parentNode.scrollLeft = same ? nx : on.offsetLeft - on.parentNode.offsetLeft - 40;
     if (sel) [].some.call(document.querySelectorAll('#rdSecs [data-' + sel + '],#rdView [data-' + sel + ']'), function (q) { if (q.getAttribute('data-' + sel) === sv && q.getAttribute('data-val') === dv) { q.focus({ preventScroll: true }); return true; } });
-    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync();
+    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
   }
   function syncBar() {
     var b = $('rdFilterBtn'); if (!b) return; var n = filterCount(), t = m.spec.still || !m.dated ? L('ตัวกรอง', 'Filter') : per() === 'all' ? L('ทั้งหมด', 'All dates') : L(per() + ' เดือน', per() + ' months');
@@ -517,6 +528,7 @@
 
   /* ก่อนแคปภาพ: html2canvas อ่าน var()/color-mix() ใน SVG และค่าสีแบบ color() ไม่ได้ → เขียนค่าที่คำนวณแล้วเป็น rgb ลงไปตรงๆ (render ใหม่หลังแคปเสร็จ) */
   function bake(root) {
+    [].forEach.call(root.querySelectorAll('.rv-more'), function (d) { d.open = true; }); // ไฟล์ส่งออกต้องครบทุกกล่อง
     var cv = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), fix = function (c) { cv.clearRect(0, 0, 1, 1); cv.fillStyle = c; cv.fillRect(0, 0, 1, 1); var d = cv.getImageData(0, 0, 1, 1).data; return 'rgba(' + d[0] + ',' + d[1] + ',' + d[2] + ',' + (d[3] / 255).toFixed(3) + ')'; };
     [].forEach.call(root.querySelectorAll('*'), function (el) {
       var c = getComputedStyle(el), svg = el.namespaceURI === 'http://www.w3.org/2000/svg';

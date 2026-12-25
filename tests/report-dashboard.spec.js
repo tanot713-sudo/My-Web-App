@@ -411,3 +411,67 @@ test('เตือนก่อนเกิน SLA: ส่งเฉพาะเ�
   await page.click('[data-a="bell"]');
   expect(await page.evaluate(() => window.__p[window.__p.length - 1])).toEqual(['report-sla', []]);
 });
+
+/* ───── ข้อมูลเพิ่มของซ่อมบำรุง + แดชบอร์ดโครงการ ───── */
+const tbl = (T, tpl, now) => M.build(T[0].map((l, i) => ({ key: 'c' + i, label: l })), T.slice(1).map((r) => Object.fromEntries(r.map((v, i) => ['c' + i, v]))), tpl, now);
+test('โมเดลซ่อมบำรุง: ค่าปรับ SLA · จุดสั่งอะไหล่ · ใบรับรองช่าง · ที่พักและเบี้ยเลี้ยง', () => {
+  const T = [['เลขที่ใบงาน', 'ประเภทงาน', 'วันที่แจ้ง', 'สถานะ', 'ผู้รับผิดชอบ', 'ชื่ออะไหล่', 'ค่าเดินทาง', 'ค่าที่พัก', 'เบี้ยเลี้ยง', 'คงเหลือ', 'จุดสั่งซื้อ', 'ใบรับรองช่าง', 'ใบรับรองช่างหมดอายุ'],
+    ['A', 'CM', at(9, 1), 'เสร็จ', 'ช่าง ก', 'ลูกปืน', 500, 1000, 300, 9, 4, 'ไฟฟ้า', at(6, 1)],
+    ['B', 'CM', at(9, 9), 'เสร็จ', 'ช่าง ก', 'ลูกปืน', 0, 0, 0, 4, null, 'ไฟฟ้า', at(11, 1)],
+    ['C', 'CM', at(9, 3), 'เสร็จ', 'ช่าง ข', 'สายพาน', null, null, null, 8, 2, '', null]];
+  const m = tbl(T, 'maintenance'); expect(Object.keys(m.roles).length).toBe(T[0].length);
+  expect(m.rows[0].tv).toBe(1800); expect(m.rows[0].cost).toBe(1800); expect(m.rows[2].cost).toBeNull();
+  expect(M.stockOf(m.rows).map((p) => [p.k, p.n, p.min, p.low])).toEqual([['ลูกปืน', 4, 4, true], ['สายพาน', 8, 2, false]]); // ค่าล่าสุด, จุดสั่งใช้ของแถวก่อนถ้าแถวใหม่ว่าง
+  expect(M.certs(m.rows).map((q) => [q.who, +q.d])).toEqual([['ช่าง ก', +at(11, 1)]]); // ต่ออายุแล้ว = นับใบล่าสุด
+  const j = { open: false, rep: at(9, 1), pri: '', arr: null, back2: null, fix: 30 }, sla = { '': { fix: 4 } };
+  expect([M.fine(j, sla, at(9, 9), 500, 'job'), M.fine(j, sla, at(9, 9), 500, 'hour'), M.fine(j, sla, at(9, 9), 500, 'day'), M.fine(j, sla, at(9, 9), 500, 'day', 9)]).toEqual([500, 13000, 1000, 1500]);
+  expect(M.fine({ ...j, fix: 3 }, sla, at(9, 9), 500, 'job')).toBe(0);
+});
+
+const PJ = [['ประเภทรายการ', 'โครงการ', 'กิจกรรม', 'wbs', 'วันที่เริ่ม', 'กำหนดเสร็จ', 'ความคืบหน้า', 'สถานะ', 'ผู้รับผิดชอบ', 'มูลค่างาน', 'ใช้จริง', 'งานก่อนหน้า', 'ติดอยู่ที่', 'วันส่งมอบตามสัญญา', 'วันของถึง', 'จังหวัด', 'ค่าเดินทาง', 'ค่าที่พัก'],
+  ['งาน', 'โครงการ ก', 'เดินท่อ', 'A1', at(9, 1), at(9, 20), 100, 'เสร็จ', 'สมชาย', 100000, 90000, '', '', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ก', 'ติดตั้งตู้', 'A2', at(9, 21), at(9, 30), 50, 'กำลังทำ', 'สมชาย', 100000, 80000, 'A1', 'รอของ', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ก', 'ทดสอบ', 'A3', at(10, 11), at(10, 30), 0, 'ยังไม่เริ่ม', 'วิภา', 100000, 0, 'A2', '', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ข', 'สำรวจ', 'B1', at(10, 1), at(10, 20), 60, 'กำลังทำ', 'วิภา', 50000, 20000, '', '', at(12, 1), null, 'ขอนแก่น', null, null],
+  ['งวดเงิน', 'โครงการ ก', 'งวด 1', 'M1', null, at(9, 25), null, '', '', 60000, null, 'A1', '', null, null, '', null, null],
+  ['งวดเงิน', 'โครงการ ก', 'งวด 2', 'M2', null, at(11, 1), null, '', '', 240000, null, 'A3', '', null, null, '', null, null],
+  ['จัดซื้อ', 'โครงการ ก', 'ตู้ควบคุม', 'B9', null, at(10, 12), null, '', '', null, null, 'A2', '', null, at(10, 15), '', null, null],
+  ['เอกสาร', 'โครงการ ข', 'ใบอนุญาตเข้าพื้นที่', 'D1', null, at(10, 1), null, '', '', null, null, '', '', null, null, '', null, null],
+  ['งานแก้', 'โครงการ ก', 'รอยต่อท่อ', 'F1', null, at(10, 12), null, 'เปิด', '', null, null, '', '', null, null, 'เชียงใหม่', null, null],
+  ['เดินทาง', 'โครงการ ก', 'เข้าไซต์', 'T1', at(9, 5), null, null, '', 'สมชาย', null, null, '', '', null, null, 'เชียงใหม่', 5000, 2000]];
+test('โมเดลโครงการ: คาดวันเสร็จจากงานที่ต้องรอ · งวดเงิน · แถวชนิดอื่นไม่ปนตัวเลขงาน', () => {
+  const now = at(10, 10), m = tbl(PJ, null, now); expect(m.tpl).toBe('project'); expect(Object.keys(m.roles).length).toBe(PJ[0].length);
+  expect([m.rows.length, m.xt.length]).toEqual([4, 6]);
+  const by = (n) => m.rows.find((x) => x.t === n), d = (x) => [x.getMonth() + 1, x.getDate()];
+  expect(d(by('ติดตั้งตู้').fe)).toEqual([10, 14]); // เหลือครึ่งของ 10 วัน นับจากวันนี้
+  expect(d(by('ทดสอบ').fe)).toEqual([11, 3]); // 20 วัน เริ่ม 15 ต.ค.
+  expect(by('เดินท่อ').nx).toBe(2);
+  const p = M.projects(m.rows); expect(p.map((q) => [q.n, q.slip, Math.round(q.act)])).toEqual([['โครงการ ก', 4, 50], ['โครงการ ข', -42, 60]]);
+  expect(m.xt.filter((x) => x.kd === 'bill').map(M.billOf)).toEqual(['can', 'wait']);
+  const loop = tbl([PJ[0], ['งาน', 'x', 'a', '1', at(9, 1), at(9, 5), 0, '', '', 1, 0, '2'], ['งาน', 'x', 'b', '2', at(9, 1), at(9, 5), 0, '', '', 1, 0, '1']], null, now); // รอกันเป็นวง ต้องไม่ค้าง
+  expect(loop.rows.every((x) => x.fe >= now || +M.dayStart(x.fe) >= +M.dayStart(now))).toBe(true);
+});
+
+test('แดชบอร์ดโครงการ: หมวดขึ้นตามข้อมูล · สัญญาคำนวณถูกและอยู่ต่อ · ดูเพิ่มกางค้าง · แผนงานพับได้', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'งานสร้าง', PJ);
+  const V = page.locator('#rdView'), cell = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBe(5);
+  await expect(cell('คาดส่งช้า')).toContainText('4'); await expect(V.locator('.rv-sc svg')).toBeVisible();
+  await expect(V.locator('[data-c="stuck"]')).toBeHidden(); await V.locator('.rv-more > summary').click(); await expect(V.locator('[data-c="stuck"]')).toContainText('รอของ');
+  await page.click('[data-sec="gt"]'); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(3);
+  await V.locator('.rv-gn .pj').nth(1).click(); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(4);
+  await V.locator('.rv-gn button[data-row]').first().click(); await expect(page.locator('dialog[open]')).toContainText('เดินท่อ'); await page.keyboard.press('Escape');
+  await page.click('#utilityHamburgerBtn'); await page.click('[data-trigger="contractBtn"]');
+  await page.fill('#rm-ret', '150'); await page.click('dialog[open] [data-ok]'); await expect(page.locator('dialog[open] .form-msg')).not.toBeEmpty();
+  await page.fill('#rm-ret', '5'); await page.fill('#rm-war', '12'); await page.fill('#rm-pen', '1000'); await page.click('dialog[open] [data-ok]');
+  await page.click('[data-sec="mo"]'); await expect(cell('วางบิลได้')).toContainText('60,000');
+  await expect(V).toContainText('15,000 บาท (5%)'); await expect(V).toContainText('4,000 บาท'); await expect(V).toContainText('3 พ.ย. 70');
+  await page.click('#rdSecs [data-sec="ppl"]'); await page.click('[data-sec="buy"]'); await expect(V).toContainText('ช้า 3 วัน');
+  await page.click('[data-sec="doc"]'); await expect(V).toContainText('เลย 9 วัน');
+  await page.click('#rdSecs [data-sec="pl"]'); await page.click('[data-sec="df"]'); await expect(V).toContainText('รอยต่อท่อ');
+  await page.click('[data-sec="tr"]'); await expect(cell('ค่าเดินทาง')).toContainText('7,000');
+  await page.click('#backHomeBtn'); await page.reload(); await page.click('#resumeBtn'); await page.click('#rdSecs [data-sec="ov"]');
+  await expect(V.locator('[data-c="stuck"]')).toBeVisible();
+  await page.click('[data-sec="mo"]'); await expect(V).toContainText('15,000 บาท (5%)');
+});

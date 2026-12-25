@@ -286,7 +286,7 @@
       saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
       exportImgBtn: 'Save as Image', exportPdfBtn: 'Save as PDF',
-      exportHtmlBtn: 'Save as HTML', printBtn: 'Print', clientFile: 'Client', tabClient: 'Client copy',
+      exportHtmlBtn: 'Save as HTML', printBtn: 'Print', clientFile: 'Client', tabClient: 'Client',
       domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'General',
       domainMaintenanceOption: 'Maintenance', domainProjectOption: 'Project', domainLegalOption: 'Legal',
       domainRiskOption: 'Risk', domainSafetyOption: 'Safety', domainHrOption: 'HR', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
