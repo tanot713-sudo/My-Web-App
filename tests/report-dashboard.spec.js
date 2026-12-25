@@ -517,6 +517,14 @@ test('แดชบอร์ดโครงการ: หมวดขึ้นต
   await expect(V.locator('[data-c="stuck"]')).toBeHidden(); await V.locator('.rv-more > summary').click(); await expect(V.locator('[data-c="stuck"]')).toContainText('รอของ');
   await page.click('[data-sec="gt"]'); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(3);
   await V.locator('.rv-gn .pj').nth(1).click(); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(4);
+  // ชื่อเดือนไม่โดนตัดที่ขอบและไม่ทับ "วันนี้" ไม่ว่าเลื่อนไปตรงไหน
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const z of ['m', 'd']) {
+    await page.click(`[data-a="gz"][data-val="${z}"]`);
+    const bad = await V.locator('.rv-gx').evaluate(async (gx) => { const out = []; let seen = 0; for (let s = 0; s <= gx.scrollWidth - gx.clientWidth; s += 9) { gx.scrollLeft = s; gx.dispatchEvent(new Event('scroll')); const b = gx.getBoundingClientRect(), t = gx.querySelector('.tt').getBoundingClientRect(); const v = [...gx.querySelectorAll('.mo')].filter((m) => m.style.visibility !== 'hidden').map((m) => m.getBoundingClientRect()).filter((r) => r.right > b.left && r.left < b.right); seen += v.length; if (v.some((r) => r.left < b.left || r.right > b.right + 1 || (r.left < t.right && r.right > t.left && r.top < t.bottom - 4 && r.bottom > t.top + 4))) out.push(s); } return seen ? out : 'ไม่มีชื่อเดือน'; });
+    expect(bad).toEqual([]);
+  }
+  await page.click('[data-a="gz"][data-val="m"]'); await page.setViewportSize({ width: 1280, height: 720 });
   await V.locator('.rv-gn button[data-row]').first().click(); await expect(page.locator('dialog[open]')).toContainText('เดินท่อ'); await page.keyboard.press('Escape');
   await page.click('#utilityHamburgerBtn'); await page.click('[data-trigger="contractBtn"]');
   await page.fill('#rm-ret', '150'); await page.click('dialog[open] [data-ok]'); await expect(page.locator('dialog[open] .form-msg')).not.toBeEmpty();

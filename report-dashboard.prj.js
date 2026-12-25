@@ -62,7 +62,7 @@
     ps.forEach(function (p) { var k = p.r.filter(function (x) { return R.indexOf(x) >= 0; }).sort(function (a, b) { return a.start - b.start || a.due - b.due; }); if (!k.length) return; if (p.n) rows.push({ p: p }); if (!p.n || open(p.n)) k.forEach(function (x) { rows.push({ x: x }); }); });
     var cut = rows.length - max; rows = rows.slice(0, max); rows.forEach(function (r, i) { if (r.x) y[r.x.i] = H * (i + 1); });
     var wd = Math.max(X0(Z), 300), hh = H * (rows.length + 1), en = K.app().lang() === 'en', TH = function (d, f) { return f ? d.toLocaleDateString(K.loc(), { month: 'short', year: '2-digit' }) : d.toLocaleDateString(K.loc(), { month: 'short' }); };
-    for (d = new Date(A); d < Z; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) g += '<line class="ln" x1="' + X0(d) + '" x2="' + X0(d) + '" y1="0" y2="' + hh + '"/><text x="' + (X0(d) + 6) + '" y="18">' + TH(d, +d === +A || !d.getMonth()) + '</text>';
+    for (d = new Date(A); d < Z; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) g += '<line class="ln" x1="' + X0(d) + '" x2="' + X0(d) + '" y1="0" y2="' + hh + '"/><text class="mo" data-x="' + X0(d) + '" x="' + (X0(d) + 6) + '" y="18">' + TH(d, +d === +A || !d.getMonth()) + '</text>';
     if (W > 10) for (d = new Date(A); d < Z; d = M.plus(d, 1)) { if (K.offDay(d)) we += '<rect class="we" x="' + X0(d) + '" y="' + H + '" width="' + W + '" height="' + (hh - H) + '"/>'; if (d.getDay() === 1) g += '<text x="' + (X0(d) + 2) + '" y="37">' + d.getDate() + '</text>'; }
     rows.forEach(function (r, i) { g += '<line class="ln" x1="0" x2="' + wd + '" y1="' + (H * (i + 1) - .5) + '" y2="' + (H * (i + 1) - .5) + '"/>'; });
     rows.forEach(function (r) { if (r.x) r.x.pre.forEach(function (f) { if (y[f.i] == null || !f.due) return; var x1 = X0(M.plus(f.due, 1)), x2 = X0(r.x.start), y1 = y[f.i] + 22, y2 = y[r.x.i] + 22, c = f.open !== false && f.fe > f.due ? ' er' : '', back = x2 < x1 + 12; g += '<path class="dp' + c + '" d="M' + x1 + ' ' + y1 + 'h5V' + (back ? (y2 > y1 ? y2 - 14 : y2 + 14) : y2) + (back ? 'H' + (x2 - 7) + 'V' + y2 : '') + 'H' + (x2 - 1) + 'm-4 -3.5l4 3.5l-4 3.5"/>'; }); });
@@ -124,9 +124,19 @@
       K.grid([[12, h + tag(o.length), scr(o.map(function (x) { return '<button type="button" class="rv-li list-row" data-row="' + x.i + '"><span class="grow"><b>' + esc(x.t) + '</b><small>' + sub([esc(x.project), x.floor ? L('ชั้น ', 'Floor ') + esc(x.floor) : x.due ? day(x.due) : '']) + '</small></span>' + (x.due ? dueLeft(x.due, warn) : '') + '</button>'; }), 8) || K.none(L('ไม่มีรายการค้าง', 'Nothing open'))]]);
   }
 
+  /* ชื่อเดือนเกาะขอบซ้ายตอนเลื่อน และไม่ขึ้นแบบโดนตัด (ที่เหลือของเดือนแคบกว่าชื่อ = ซ่อน) */
+  function months(gx) {
+    var a = [].slice.call(gx.querySelectorAll('.mo')), l = gx.scrollLeft, r = l + gx.clientWidth, t = gx.querySelector('.tt'), tb = t && t.getAttribute('y') === '18' ? t.getBBox() : null;
+    a.forEach(function (m, i) {
+      var x0 = +m.getAttribute('data-x'), end = a[i + 1] ? +a[i + 1].getAttribute('data-x') : +gx.firstChild.getAttribute('width'), w = m.getComputedTextLength(), x = Math.max(x0, l) + 6;
+      if (tb && x < tb.x + tb.width + 8 && x + w > tb.x - 8) x = tb.x + tb.width + 8; // มุมมองวัน: "วันนี้" อยู่แถวเดียวกัน
+      m.setAttribute('x', x); m.style.visibility = x + w > Math.min(end, r) ? 'hidden' : '';
+    });
+  }
   /* วาดหลังวางหน้า: เส้นแผนสะสม + จุดที่ทำได้จริงวันนี้ (ไฟล์มีแค่ค่าปัจจุบัน จึงไม่วาดเส้นย้อนหลัง) */
   function draw(same) {
     var gx = document.querySelector('#rdView .rv-gx'); if (gx && !same) gx.scrollLeft = +gx.getAttribute('data-now') - gx.clientWidth * .4;
+    if (gx) { months(gx); gx.addEventListener('scroll', function () { months(gx); }); }
     var el = document.querySelector('#rdView .rv-sc'); if (!el || !el.clientWidth) return;
     var r = K.memo().all.filter(function (x) { return x.start && x.due && x.act != null && wt(x); }), T = M.sum(r, wt), a = Math.min.apply(null, r.map(function (x) { return +x.start; })), z = Math.max.apply(null, r.map(function (x) { return +x.due; })), W = el.clientWidth, HH = el.clientHeight, X1 = function (d) { return 42 + (W - 56) * (d - a) / Math.max(1, z - a); }, Y = function (v) { return 10 + (HH - 40) * (1 - v / 100); };
     var pl = function (d) { return M.sum(r, function (x) { return wt(x) * Math.max(0, Math.min(1, (M.gapDays(d, x.start) + 1) / (M.gapDays(x.due, x.start) + 1))); }) / T * 100; }, g = [0, 50, 100].map(function (v) { return '<line class="gr" x1="42" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '"/><text x="34" y="' + (Y(v) + 4) + '" text-anchor="end">' + v + '%</text>'; }).join('');
