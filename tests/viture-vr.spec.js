@@ -247,9 +247,9 @@ test.describe('ในเบราว์เซอร์', () => {
     await head(0, 0, 40);
     await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: 0, fov: 41 });
     await head(-3, -20, 25); // หันขวา 15°, เงย 20°, เอียงซ้าย 3°
-    await expect.poll(view).toEqual({ yaw: 345, pitch: 20, roll: -3, fov: 41 });
+    await expect.poll(view).toEqual({ yaw: 345, pitch: 20, roll: 3, fov: 41 });
     await sw.evaluate(() => chrome.commands.onCommand.dispatch('recenter'));
-    await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: -3, fov: 41 });
+    await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: 3, fov: 41 });
     await page.evaluate(() => document.exitFullscreen());
     await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: 0, fov: 100 });
     await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(false);
@@ -260,5 +260,38 @@ test.describe('ในเบราว์เซอร์', () => {
     await page.evaluate(() => document.exitFullscreen());
     await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(false);
     expect(await view()).toEqual({});
+  });
+
+  test('YouTube: เปิดปุ่ม Enter VR ของตัวเล่น และกดจากในเต็มจอได้ภาพสองตาไม่ถูกบัง', async () => {
+    // หน้าปลอมตั้งค่าแบบเดียวกับ YouTube: ytcfg.set(...) แล้วตัวเล่นอ่านค่าแรกของแต่ละเลข
+    await ctx.route('https://www.youtube.com/**', (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><script>
+      var ytcfg = { data: {}, get(k) { return ytcfg.data[k]; }, set(...a) { a.length > 1 ? ytcfg.data[a[0]] = a[1] : Object.assign(ytcfg.data, a[0]); } };
+      ytcfg.set({ WEB_PLAYER_CONTEXT_CONFIGS: { WATCH: { serializedClientExperimentFlags: '45827813=false&1=2' } } }); ytcfg.set('OTHER', 1);
+      </script><div id="movie_player" style="width:640px;height:360px"><button id="full">f</button><button id="vr">VR</button></div><script>
+      const p = document.getElementById('movie_player'); window.view = { yaw: 0, pitch: 0, roll: 0, fov: 100 };
+      p.getSphericalProperties = () => ({ ...window.view }); p.setSphericalProperties = (v) => Object.assign(window.view, v);
+      document.getElementById('full').onclick = () => p.requestFullscreen();
+      document.getElementById('vr').onclick = async () => { window.S = await navigator.xr.requestSession('immersive-vr'); };</script>` }));
+    await enable();
+    await popup.close();
+    await page.bringToFront();
+    await page.goto('https://www.youtube.com/watch?v=x');
+    const flags = new URLSearchParams(await page.evaluate(() => window.ytcfg.get('WEB_PLAYER_CONTEXT_CONFIGS').WATCH.serializedClientExperimentFlags));
+    expect([flags.get('45827813'), flags.get('45877455'), flags.get('45877456'), flags.get('1')]).toEqual(['true', 'true', 'true', '2']);
+    const yaw = () => page.evaluate(() => Math.round(window.view.yaw));
+    await page.click('#full');
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(true);
+    await head(0, 0, 0);
+    await head(0, 0, 10);
+    await expect.poll(yaw).toBe(10);
+    await page.click('#vr');
+    await expect.poll(() => page.evaluate(() => !!window.S)).toBe(true);
+    expect(await page.evaluate(() => [document.fullscreenElement.tagName, document.querySelector('#movie_player').matches(':fullscreen')])).toEqual(['HTML', false]);
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(true);
+    await head(0, 0, 30);
+    expect(await yaw()).toBe(0); // เข้า VR แล้วเลิกหมุนมุมมองของตัวเล่น
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBe(null);
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(false);
   });
 });

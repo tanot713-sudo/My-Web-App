@@ -169,44 +169,69 @@
     if (document.fullscreenElement) document.exitFullscreen();
   }
 
-  /* ── YouTube: วิดีโอ 360 บนคอมไม่มีปุ่ม VR แต่ตัวเล่นมีคำสั่งหมุนมุมมอง → เต็มจอแล้วหันตามหัว ── */
+  /* ── YouTube: ปุ่ม Enter VR = ภาพแยกซ้าย-ขวา · เต็มจอ (f) = ภาพเดียวหันตามหัว ── */
   const FOVX = 2 * Math.atan(Math.tan(FOVY / 2) * 16 / 9) * 180 / Math.PI; // YouTube วัด fov ตามด้านยาวของภาพ
   let before = null;
   let drawing = 0;
+  let entering = false; // กำลังเข้า VR ซึ่งเปิดเต็มจอเหมือนกัน
   function turnVideo() {
     drawing = drawing || requestAnimationFrame(() => {
       drawing = 0;
       if (!youtube || !front) return;
-      // วิดีโอธรรมดา: ตัวเล่นไม่ทำอะไรกับคำสั่งนี้ · yaw บวก = ซ้าย, pitch บวก = เงย, roll บวก = เอียงขวา
+      // วิดีโอธรรมดา: ตัวเล่นไม่ทำอะไรกับคำสั่งนี้ · yaw บวก = ซ้าย, pitch บวก = เงย, roll บวก = เอียงซ้าย
       youtube.setSphericalProperties({
         yaw: (angles[0] - front[0] + 720) % 360,
         pitch: Math.max(-90, Math.min(90, angles[1] - front[1])),
-        roll: -angles[2],
+        roll: angles[2],
         fov: FOVX,
       });
     });
   }
-  if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) document.addEventListener('fullscreenchange', () => {
-    const player = document.getElementById('movie_player');
-    const full = !session && player?.setSphericalProperties && document.fullscreenElement?.contains(player);
-    if (full && !youtube) {
+  function followVideo(player) { // null = เลิก
+    if (youtube && !player) {
+      relay?.postMessage('end');
+      if (tracking && before.fov) youtube.setSphericalProperties({ ...before, roll: 0 });
+    } else if (player && !youtube) {
       before = player.getSphericalProperties();
-      youtube = player;
       tracking = false;
       front = null;
       relay?.postMessage('start');
-    } else if (!full && youtube) {
-      relay?.postMessage('end');
-      if (tracking && before.fov) youtube.setSphericalProperties({ ...before, roll: 0 });
-      youtube = null;
     }
-  });
+    youtube = player;
+  }
+  if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) {
+    document.addEventListener('fullscreenchange', () => {
+      const player = document.getElementById('movie_player');
+      followVideo(!entering && !session && player?.setSphericalProperties && document.fullscreenElement?.contains(player) ? player : null);
+    });
+    // ตัวเล่นมีปุ่ม Enter VR ที่วาดภาพแยกซ้าย-ขวาอยู่แล้ว แต่ YouTube ทยอยเปิดทีละบัญชี → เปิดให้: 360 ธรรมดา, 3D, ถ่ายทอดสด
+    const VR_BUTTON = '45827813=true&45877455=true&45877456=true';
+    let ytcfg;
+    Object.defineProperty(window, 'ytcfg', {
+      configurable: true,
+      get: () => ytcfg,
+      set(value) {
+        ytcfg = value;
+        const set = value?.set;
+        if (set) value.set = function () {
+          set.apply(this, arguments);
+          for (const config of Object.values(value.get?.('WEB_PLAYER_CONTEXT_CONFIGS') || {})) {
+            const flags = config.serializedClientExperimentFlags || '';
+            if (!flags.startsWith(VR_BUTTON)) config.serializedClientExperimentFlags = VR_BUTTON + '&' + flags; // ค่าแรกชนะเมื่อซ้ำ
+          }
+        };
+      },
+    });
+  }
 
   const xr = navigator.xr;
   const requestSession = xr.requestSession.bind(xr);
   xr.offerSession = undefined; // เว็บจะใช้ปุ่มเข้า VR ของตัวเอง
   xr.requestSession = async (mode, options) => {
     if (mode !== 'immersive-vr') return requestSession(mode, options);
+    entering = true;
+    followVideo(null);
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {}); // ตัวเล่นที่เต็มจออยู่จะบังภาพสองตา
     // เต็มจอก่อน เพราะเว็บจดขนาดภาพตอนเริ่ม · iframe ที่ห้ามเต็มจอยังเล่นในกรอบได้
     await document.documentElement.requestFullscreen().catch(() => {});
     try {
@@ -216,6 +241,6 @@
     } catch (error) {
       if (document.fullscreenElement) document.exitFullscreen();
       throw error;
-    }
+    } finally { entering = false; }
   };
 })();
