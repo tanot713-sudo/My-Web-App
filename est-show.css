@@ -30,7 +30,7 @@ body:has(.es-show[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){.es-map .car{transition:none}}
 
 .es-show .ctl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:4px;padding:4px;border-radius:var(--ome-radius-pill);background:var(--card);box-shadow:var(--ome-shadow-2)}
-.es-show .ctl .btn{min-width:44px;min-height:44px} #estPos{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.es-show .ctl button{min-width:44px;min-height:44px} #estPos{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
 .es-show .pick{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:74px;display:grid;padding:var(--ome-sp-2) var(--ome-sp-4);border-radius:var(--ome-radius-md);background:var(--card);box-shadow:var(--ome-shadow-3)} .es-show .pick label{min-height:44px;margin:0}
 
 @media(orientation:portrait) and (max-width:900px){
