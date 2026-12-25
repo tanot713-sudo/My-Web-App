@@ -444,7 +444,7 @@ function reportDashboard(h) {
       states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#rdFilterBtn'); await settle(p, 500); }]);
       states.push(['palette', async (p) => { await closeAll(p); await view('custom')(p); await dom(p, '#customCommandPaletteBtn'); await settle(p, 500); }]);
       states.push(['view-table', view('table')]);
-      ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await dom(p, '#' + b); await settle(p, 600); }]));
+      ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await p.evaluate((x) => { const q = document.getElementById(x).closest('[data-pane]'); if (q) document.querySelector(`#shTabs [data-tab="${q.dataset.pane}"]`).click(); }, b); await dom(p, '#' + b); await settle(p, 600); }]));
       states.push(['view-custom', view('custom')]);
       // กล่องแบบกำหนดเอง: ป๊อปโอเวอร์เพิ่มกล่อง → เพิ่มทุกชนิด (กล่อง KPI/กราฟ/ตาราง/ข้อความ + แม่แบบ) แล้วเปิดตั้งค่ากล่อง
       const must = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
@@ -456,8 +456,9 @@ function reportDashboard(h) {
       states.push(['custom-add-template', async (p) => { await must(p, '#addWidgetBtn'); await settle(p, 300); await must(p, '.add-widget-pick [data-template="maintenance"]'); await settle(p, 1800); }]);
       states.push(['custom-widget-config', async (p) => { await closeAll(p); await must(p, '#customView .grid-stack-item [data-act="edit"], #customView .cw-edit, #customView .grid-stack-item button'); await settle(p, 600); }]);
       // ตาราง: เมนูตัวกรองของหัวคอลัมน์ + สี/จัดรูปแบบเซลล์
-      states.push(['table-col-filter', async (p) => { await closeAll(p); await view('table')(p); await must(p, '#dataTable .th-fbtn'); await settle(p, 500); }]);
-      states.push(['table-cell-color', async (p) => { await closeAll(p); await p.evaluate(() => { const c = document.querySelector('#dataTable td[data-col]'); if (c) c.click(); }); await must(p, '#cellColorBtn'); await settle(p, 500); }]);
+      states.push(['table-col-filter', async (p) => { await closeAll(p); await view('table')(p); await must(p, '#dataTable .th-menu'); await settle(p, 500); }]);
+      states.push(['table-col-filter-dlg', async (p) => { await must(p, '#filterPopover [data-m="filter"]'); await settle(p, 500); }]);
+      states.push(['table-cell-color', async (p) => { await closeAll(p); await p.evaluate(() => { const c = document.querySelector('#dataTable td[data-col]'); if (c) c.click(); }); await must(p, '#shTabs [data-tab="home"]'); await must(p, '#cellColorBtn'); await settle(p, 500); }]);
       states.push(['table-cell-style', async (p) => { await closeAll(p); await must(p, '#cellStyleBtn'); await settle(p, 500); }]);
       states.push(['table-cond-format', async (p) => { await closeAll(p); await must(p, '#condFormatToolbarBtn'); await settle(p, 500); }]);
     }
@@ -495,7 +496,8 @@ function reportDashboard(h) {
 }
 
 const ALLOW = [
-  { page: /report-dashboard/, metric: 'mobileCrowd', sel: /rv-kpi|thead > tr > th|rv-mx|rv-zp/, why: 'แถบตัวเลขเดียวแบ่งด้วยเส้น / หัวเดือนในปฏิทิน / ช่องของตารางความเสี่ยง / หมุดบนแผนที่ (มีรายการข้างๆ ให้กดแทน) ติดกันโดยออกแบบ' },
+  { page: /report-dashboard/, metric: 'controlBorder', sel: /cell-in/, why: 'ช่องในตารางแบบโปรแกรมตาราง ขอบคือเส้นตาราง' },
+  { page: /report-dashboard/, metric: 'mobileCrowd', sel: /cell-in|rv-kpi|thead > tr > th|rv-mx|rv-zp/, why: 'แถบตัวเลขเดียวแบ่งด้วยเส้น / หัวเดือนในปฏิทิน / ช่องของตารางความเสี่ยง / หมุดบนแผนที่ (มีรายการข้างๆ ให้กดแทน) ติดกันโดยออกแบบ' },
   { page: /report-dashboard/, metric: 'mobileAlign', sel: /rv-zp/, why: 'หมุดวางตามพิกัดบนแผนที่' }
 ];
 

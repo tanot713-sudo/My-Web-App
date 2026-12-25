@@ -243,9 +243,7 @@ body.presentation-mode > *:not(#presentationOverlay){display:none!important}
 .fp-actions{display:flex;gap:7px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .fp-btns{display:flex;gap:6px;flex-wrap:wrap}
 /* สีของตาราง / จัดรูปแบบตามเงื่อนไข / คอลัมน์สูตร */
-.table-color-popover .scope-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:var(--ome-sp-2) 0 var(--ome-sp-3)}
-.table-color-popover .scope-opt{height:30px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-sm);background:var(--ome-surface-1);color:var(--ome-text-1);font:inherit;font-size:var(--ome-fs-xs);font-weight:600;cursor:pointer}
-.table-color-popover .scope-opt.on{border-color:var(--ome-accent);background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+.table-color-popover .scope-row{display:flex;margin:var(--ome-sp-2) 0 var(--ome-sp-3)} .table-color-popover .scope-row>*{flex:1 1 auto;padding:0}
 .table-color-popover .color-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--ome-sp-2)}
 .table-color-popover .color-field{display:flex;align-items:center;gap:7px;font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
 .color-swatch-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 var(--ome-sp-2)}
@@ -323,7 +321,6 @@ tr.hdr-pick{cursor:pointer}
 tr.hdr-pick:hover td{background:var(--ome-accent-soft)}
 tr.hdr-pick.on td{background:var(--ome-accent-soft);font-weight:700}
 .tbl-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:16px 4px;text-align:center}
-.rowchk,.hdrchk{cursor:pointer;width:15px;height:15px;accent-color:var(--ome-accent)}
 .pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:var(--ome-sp-3);flex-wrap:wrap}
 .pager span{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 /* แถบเครื่องมือเหนือตาราง */
@@ -337,54 +334,67 @@ tr.hdr-pick.on td{background:var(--ome-accent-soft);font-weight:700}
   .toolbar-row .search-wrap{flex-basis:100%}
   .toolbar-row .status{flex-basis:100%;margin-left:0;text-align:center}
 }
-/* ตารางข้อมูล #dataTable — หัวคอลัมน์มี 3 ช่องเครื่องมือชิดขวา: ตัวกรอง / ลำดับ / ลบ */
-#dataTableWrap{position:relative}
-#dataTable{table-layout:fixed;min-width:max-content;font-size:var(--ome-fs-sm)}
-#dataTable :is(th,td){position:relative;border:1px solid var(--ome-border);background-clip:padding-box}
-#dataTable td{height:var(--tbl-row-height,auto);background:var(--ome-surface-1)}
-#dataTable tbody tr:hover td{background:color-mix(in srgb,var(--ome-surface-2) 70%,var(--ome-surface-1))}
-#dataTable th[data-col]{min-width:96px;padding:0 100px 0 10px;height:40px;overflow:visible;background:var(--ome-surface-2)}
-#dataTable th[data-col] .th-label{display:inline-block;max-width:calc(100% - 4px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;cursor:text}
-#dataTable td[data-col]{min-width:96px}
-#dataTable thead tr.filter-row{display:none}
-#dataTable th[data-col] .th-tools{position:absolute;right:66px;top:50%;transform:translateY(-50%);display:inline-flex;z-index:22}
-#dataTable th[data-col] .sort-ic{position:absolute;right:38px;top:50%;transform:translateY(-50%);width:20px;height:20px;margin:0;justify-content:center;align-items:center;pointer-events:none}
-#dataTable th[data-col] .col-del{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:30}
-#dataTable th[data-col]::after{content:"";position:absolute;right:96px;top:9px;bottom:9px;width:1px;background:var(--ome-border);pointer-events:none}
-.th-fbtn, .col-del, .rowdel button, .group-toggle{width:28px;min-width:28px;height:28px;padding:0}
-.th-fbtn.active{color:var(--ome-accent-strong);background:var(--ome-accent-soft)}
-.col-del:hover, .rowdel button:hover{color:var(--ome-err-ink);background:var(--ome-err-soft)}
+/* แท็บข้อมูล = ตารางแบบโปรแกรมตาราง: หัวตาราง/เลขแถวค้างอยู่กับที่ เลื่อนในกล่อง (border แยก เพราะ sticky ทำเส้นหายเมื่อ collapse) */
+.rd-page .card.sh{padding:0;overflow:hidden}
+.sh-top,.sh-tools,.sh-bar,.sh-foot{display:flex;align-items:center;gap:var(--ome-sp-1);padding:0 var(--ome-sp-3)}
+.sh-top .tabs{flex:none;margin-left:var(--ome-sp-2);border:0}
+.sh-top .search-wrap{flex:0 1 260px;min-width:0;margin-left:auto}
+.sh-tools{display:none;padding-block:var(--ome-sp-1);border-block:1px solid var(--ome-border);background:var(--ome-surface-2);overflow-x:auto;scrollbar-width:none}
+.sh-tools>*{flex:none}
+#dataCard[data-tab="home"]>[data-pane="home"],#dataCard[data-tab="insert"]>[data-pane="insert"],#dataCard[data-tab="data"]>[data-pane="data"],#dataCard[data-tab="view"]>[data-pane="view"]{display:flex}
+.sh-bar{padding-block:var(--ome-sp-1)}
+.sh-bar output{flex:none;min-width:44px;color:var(--ome-text-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
+.sh-bar .input{flex:1;min-width:0;height:32px;min-height:32px;font-size:var(--ome-fs-sm)}
+.sh-foot{flex-wrap:wrap;gap:0 var(--ome-sp-4);min-height:40px;border-top:1px solid var(--ome-border);color:var(--ome-text-2);font-size:var(--ome-fs-xs);font-variant-numeric:tabular-nums}
+.sh-foot .pager{margin:0} .sh-foot #delSelBtn{color:var(--ome-err-ink)}
+#dataTableWrap{position:relative;height:max(300px,calc(100dvh - 330px));overflow:auto;border-top:1px solid var(--ome-border);background:var(--ome-surface-1)}
+#dataTable{table-layout:fixed;width:0;border-collapse:separate;border-spacing:0;font-size:var(--ome-fs-sm)}
+#dataTable :is(th,td){position:relative;padding:0;border:0 solid var(--ome-border);border-width:0 1px 1px 0;background:var(--ome-surface-1);text-align:start}
+#dataTable :is(thead th,.rn){background:var(--ome-surface-2);color:var(--ome-text-2)}
+#dataTable thead th{position:sticky;top:0;z-index:4;width:130px;font-weight:500}
+#dataTable .rn{position:sticky;left:0;z-index:3;width:44px;text-align:center;font-size:var(--ome-fs-xs);font-variant-numeric:tabular-nums}
+#dataTable thead .rn{z-index:6}
+.rn>input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.rn:has(input:focus-visible){outline:2px solid var(--ome-accent);outline-offset:-2px}
+#dataTable tr.sel>td,#dataTable .rn:hover{background:var(--ome-accent-soft)}
+#dataTable tr.sel>.rn{color:var(--ome-accent-strong);font-weight:600}
+#dataTable .cl{display:block;border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-xs);line-height:20px;text-align:center}
+#dataTable .hd{display:flex;align-items:center;min-height:32px;padding-left:var(--ome-sp-2)}
+#dataTable .th-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ome-text-1);font-weight:600}
+.th-menu.active{color:var(--ome-accent-strong)}
+.sh-menu{display:grid} .sh-menu>*{justify-content:flex-start;gap:var(--ome-sp-2)}
+.th-menu,.group-toggle{width:28px;min-width:28px;height:28px;padding:0}
 th .col-fx{font-style:italic;margin-right:5px;vertical-align:middle}
 th .col-fx.err{color:var(--ome-err-ink);background:var(--ome-err-soft)}
 #dataTable .col-grip{position:absolute;right:-2px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:8}
 #dataTable .col-grip:hover{background:color-mix(in srgb,var(--ome-accent) 25%,transparent)}
 #dataTable .row-grip{position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:9}
-td.rowdel{text-align:center;width:44px;padding:0}
-td.num .cell-in{text-align:right;font-variant-numeric:tabular-nums}
-td .cell-in{width:100%;min-width:70px;height:30px;min-height:30px;padding:3px 6px;font-size:inherit;border-radius:var(--ome-radius-sm);box-sizing:border-box}
-td textarea.cell-in{display:block;height:28px;line-height:1.4;resize:none;overflow:hidden}
+#dataTable td.num{text-align:right;font-variant-numeric:tabular-nums}
+#dataTable .cell-in:not(:focus)::-webkit-calendar-picker-indicator{display:none}
+#dataTable .cell-in{display:block;width:100%;height:28px;min-height:28px;padding:0 var(--ome-sp-2);border:0;border-radius:0;outline:0;box-shadow:none;background:none;font-size:inherit;text-align:inherit;text-overflow:ellipsis}
 td.formula-cell{background:var(--ome-surface-2)}
 td.formula-cell .cell-in{cursor:default;color:var(--ome-text-2)}
 /* โหมดเส้นตาราง (ปุ่ม Gridlines) */
-#dataTable.grid-none :is(th,td){border-color:transparent}
-#dataTable.grid-horizontal :is(th,td){border-left-color:transparent;border-right-color:transparent}
-#dataTable.grid-vertical :is(th,td){border-top-color:transparent;border-bottom-color:transparent}
+#dataTable.grid-none td{border-color:transparent}
+#dataTable.grid-horizontal td{border-right-color:transparent}
+#dataTable.grid-vertical td{border-bottom-color:transparent}
 /* เลือกเซลล์ + เติมอัตโนมัติ */
 .cellsel-box{position:absolute;border:2px solid var(--ome-accent);pointer-events:none;box-sizing:border-box;z-index:2}
 .cellsel-fillpreview{position:absolute;border:1.5px dashed var(--ome-accent-strong);pointer-events:none;box-sizing:border-box;z-index:2}
-.cellsel-handle{position:absolute;width:8px;height:8px;background:var(--ome-accent);border:1.5px solid var(--ome-surface-1);border-radius:var(--ome-radius-sm);cursor:crosshair;z-index:3;transform:translate(-50%,-50%);
+.cellsel-handle{position:absolute;width:8px;height:8px;background:var(--ome-accent);border-radius:var(--ome-radius-sm);cursor:crosshair;z-index:3;transform:translate(-50%,-50%);
   padding:11px;background-clip:content-box;touch-action:none;user-select:none}
-td.cellsel-in{background:var(--ome-accent-soft)}
+#dataTable td.cellsel-in{background:var(--ome-accent-soft)}
 body.cellsel-dragging{user-select:none}
 .cellsel-autofill{position:absolute;display:grid;place-items:center;width:22px;height:22px;padding:0;border-radius:50%;background:var(--ome-surface-1);border:1.5px solid var(--ome-accent);color:var(--ome-accent-strong);cursor:pointer;z-index:4;box-shadow:var(--ome-shadow-2)}
 .cellsel-autofill:hover{background:var(--ome-accent-soft)}
 .cellsel-autofill .ome-icon{width:12px;height:12px}
-.cellsel-summary{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:var(--ome-sp-2);padding:8px 14px;background:var(--ome-surface-2);border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
+.cellsel-summary{display:flex;flex-wrap:wrap;gap:0 var(--ome-sp-4)}
 .cellsel-summary[hidden]{display:none}
 .cellsel-summary b{color:var(--ome-text-1);margin-left:5px;font-variant-numeric:tabular-nums}
 /* ตรึงคอลัมน์ / จัดกลุ่ม */
-.freeze-sticky{position:sticky;z-index:3;background:var(--ome-surface-1)}
-thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
+#dataTable td.freeze-sticky{position:sticky;z-index:3}
+#dataTable thead .freeze-sticky{z-index:5}
+#dataTable td.freeze-sticky.cellsel-in{box-shadow:inset 0 0 0 2px var(--ome-accent)}
 .freeze-sticky.freeze-sticky-last{box-shadow:2px 0 5px color-mix(in srgb,var(--ome-text-1) 12%,transparent)}
 .group-row td{background:var(--ome-accent-soft);font-weight:600;padding:8px 10px;white-space:nowrap}
 .group-toggle{margin-right:6px}
@@ -397,7 +407,6 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
    ข้อความ (ช่องต่ำสุด-สูงสุด 2 ช่อง เทียบกับช่องกรองช่องเดียว) ถ้าป้ายชื่อคอลัมน์ชิดซ้ายเหมือนเดิมจะดูเอียง
    ไปทางซ้ายของคอลัมน์กว้างๆ ให้ความรู้สึกจัดวางไม่สมมาตร กึ่งกลางทำให้แต่ละหัวคอลัมน์สมดุลอยู่กลางคอลัมน์
    ของตัวเองเสมอไม่ว่าคอลัมน์จะกว้างแค่ไหน */
-.hdrchk{cursor:pointer;width:15px;height:15px;accent-color:var(--ome-accent)}
 /* ── ตรึงคอลัมน์ (Freeze pane) — ตรึงได้ตั้งแต่ 1 ถึง N คอลัมน์ข้อมูลจริงจากซ้าย (ไม่รวมคอลัมน์ checkbox
    ที่มาก่อนหน้าเสมอ ปล่อยให้เลื่อนลับซ้ายจอไปตามปกติ พอเลื่อนพ้นแล้วคอลัมน์ที่ตรึงไว้ชุดแรกก็จะโผล่มาชิดขอบ
    ซ้ายพอดี) ต่างจากตรึงคอลัมน์เดียวเดิมตรงที่ความกว้างแต่ละคอลัมน์ไม่เท่ากัน จึงคำนวณ offset สะสมด้วย JS
@@ -419,7 +428,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 }
 /* ── โหมดพิมพ์: โชว์เฉพาะเนื้อหาที่กำลังดู ซ่อนปุ่ม/แถบเมนู ── */
 @media print{
-  .chip-row, .toolbar-row, .pager, #uploadCard, #resumeCard, #reportsCard, #homeHead, #reportHead, #viewTabs, .rowchk, .hdrchk, .rowdel, #hdrChk, .filter-row, #filterPopover{display:none!important}
+  .chip-row, .toolbar-row, .pager, #uploadCard, #resumeCard, #reportsCard, #homeHead, #reportHead, #viewTabs, .sh-top, .sh-tools, .sh-bar, .sh-foot, #filterPopover{display:none!important}
 }
 /* Complete plan enhancement layer */
 @media print{#dashExportToolbar,#dashBgToolbar,.widget-fullscreen{display:none!important}}
@@ -429,13 +438,15 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
   .rd-page textarea.textarea{height:auto}
   .filter-popover :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]),select){height:40px}
   .utility-menu-item{height:40px}
-  .th-fbtn,.col-del,.rowdel button,.group-toggle,.color-swatch{width:40px;min-width:40px;height:40px}
-  #dataTable th[data-col]{height:52px;padding-right:112px}
-  #dataTable th[data-col] .col-del{right:2px}
-  #dataTable th[data-col] .sort-ic{right:44px;width:16px}
-  #dataTable th[data-col] .th-tools{right:62px}
-  #dataTable th[data-col]::after{right:106px}
-  td .cell-in{height:40px;min-height:40px}
+  .th-menu,.group-toggle,.color-swatch{width:40px;min-width:40px;height:40px}
+  #dataTable .cell-in{height:40px;min-height:40px}
+  #dataTableWrap{height:max(300px,calc(100dvh - 450px))}
+  .sh-top,.sh-tools,.sh-bar,.sh-foot{gap:var(--ome-sp-2);padding-inline:var(--ome-sp-2)}
+  .sh-tools{padding-block:var(--ome-sp-2)} .sh-tools>*{padding-inline:var(--ome-sp-2)} .sh-menu,.fp-btns{gap:var(--ome-sp-2)}
+  .sh-top{padding-block:var(--ome-sp-1)}
+  .sh-top{flex-wrap:wrap} .sh-top .tabs{flex:1;margin:0;min-width:0} .sh-top .tab{flex:1 1 auto;padding:0;white-space:nowrap}
+  .sh-top .search-wrap{display:none;flex-basis:100%;margin-block:0 var(--ome-sp-2)}
+  #dataCard:is([data-tab="data"],.q) .search-wrap{display:block}
   .widget-head{gap:8px}
   .fp-list{display:flex;flex-direction:column;gap:8px;padding:8px}
   .fp-list > button{width:100%;justify-content:flex-start;height:40px;min-height:40px}
@@ -519,13 +530,6 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
     </div>
   </header>
 
-  <div class="stat-row" id="statRow" style="display:none">
-    <div class="stat-tile"><div class="lbl" data-i18n="statTotalLbl">รายการทั้งหมด</div><div class="val" id="statTotal">0 <span class="unit" data-i18n="unitRows">แถว</span></div></div>
-    <div class="stat-tile"><div class="lbl" data-i18n="statColsLbl">คอลัมน์</div><div class="val" id="statCols">0 <span class="unit" data-i18n="unitCols">คอลัมน์</span></div></div>
-    <div class="stat-tile"><div class="lbl" data-i18n="statShownLbl">กำลังแสดง</div><div class="val" id="statShown">0 <span class="unit" data-i18n="unitRows">แถว</span></div></div>
-    <div class="stat-tile"><div class="lbl" data-i18n="statSelectedLbl">เลือกไว้</div><div class="val" id="statSelected">0 <span class="unit" data-i18n="unitRows">แถว</span></div></div>
-  </div>
-
   <div class="callout info rd-drill" id="drillBanner" style="display:none">
     <span id="drillText"></span>
     <button type="button" class="btn sm" id="drillClearBtn"><svg class="ome-icon"><use href="icons.svg#i-x"/></svg><span data-i18n="drillClearBtn">ล้างตัวกรองนี้</span></button>
@@ -583,36 +587,28 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
     </div>
   </dialog>
 
-  <div class="card" id="dataCard" style="display:none">
-    <div class="card-head"><h2 data-i18n="dataTitle">ข้อมูล</h2><span class="mini" id="dataMeta"></span></div>
-    <div class="toolbar-row">
-      <div class="search-wrap"><svg class="ome-icon"><use href="icons.svg#i-search"/></svg><input type="text" class="input" id="globalSearch" data-i18n-placeholder="searchPh" placeholder="ค้นหาทุกคอลัมน์…"></div>
-      <button class="btn sm" id="addRowBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-plus"/></svg><span data-i18n="addRowBtn">เพิ่มแถว</span></button>
-      <button class="btn sm" id="addColBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-plus"/></svg><span data-i18n="addColBtn">เพิ่มคอลัมน์</span></button>
-      <button class="btn sm" id="addFormulaColBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-sigma"/></svg><span data-i18n="addFormulaColBtn">คอลัมน์สูตร</span></button>
-      <button class="btn sm" id="delSelBtn" type="button" disabled><svg class="ome-icon"><use href="icons.svg#i-trash-2"/></svg><span data-i18n="delSelBtn">ลบที่เลือก</span></button>
-      <button class="btn sm" id="undoBtn" type="button" disabled><svg class="ome-icon"><use href="icons.svg#i-undo-2"/></svg><span data-i18n="undoBtn">เลิกทำ</span></button>
-      <button class="btn sm" id="redoBtn" type="button" disabled><svg class="ome-icon"><use href="icons.svg#i-redo-2"/></svg><span data-i18n="redoBtn">ทำซ้ำ</span></button>
-      <button class="btn sm" id="clearFilterBtn" type="button" data-i18n="clearFilterBtn">ล้างตัวกรอง</button>
-      <button class="btn sm" id="dataHealthBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-heart-pulse"/></svg><span data-i18n="dataHealthBtn">ตรวจสุขภาพข้อมูล</span></button>
-      <button class="btn sm" id="freezeColBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-pin"/></svg><span data-i18n="freezeColBtn">ตรึงคอลัมน์</span></button>
-      <button class="btn sm" id="groupByBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-list-tree"/></svg><span data-i18n="groupByBtn">จัดกลุ่ม</span></button>
+  <!-- แท็บข้อมูล: แบบเดียวกับโปรแกรมตาราง — แท็บเครื่องมือ · ช่องสูตร · ตาราง · แถบสถานะ -->
+  <div class="card sh" id="dataCard" data-tab="home" style="display:none">
+    <div class="sh-top">
+      <button class="btn ghost icon sm" id="undoBtn" type="button" disabled data-i18n-title="undoBtn" title="เลิกทำ" aria-label="เลิกทำ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-undo-2"/></svg></button><button class="btn ghost icon sm" id="redoBtn" type="button" disabled data-i18n-title="redoBtn" title="ทำซ้ำ" aria-label="ทำซ้ำ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-redo-2"/></svg></button>
+      <div class="tabs" id="shTabs" role="tablist">
+        <button type="button" class="tab on" role="tab" aria-selected="true" data-tab="home" data-i18n="shHome">หน้าแรก</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="insert" data-i18n="shInsert">แทรก</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="data" data-i18n="shData">ข้อมูล</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-tab="view" data-i18n="shView">มุมมอง</button>
+      </div>
+      <div class="search-wrap"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg><input type="text" class="input" id="globalSearch" data-i18n-placeholder="searchPh" placeholder="ค้นหาทุกคอลัมน์…"></div>
     </div>
-    <div class="toolbar-row" id="tableEditToolbar">
-      <button class="btn sm" id="cellStyleBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-type"/></svg><span>Style</span></button>
-      <button class="btn sm" id="cellColorBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span data-i18n="cellColorLbl">สี</span></button>
-      <button class="btn sm" id="condFormatToolbarBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-sliders-horizontal"/></svg><span>Conditional</span></button>
-      <button class="btn sm" id="wrapSelectionBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-wrap-text"/></svg><span>Wrap Text</span></button>
-      <button class="btn sm" id="nowrapSelectionBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-arrow-right"/></svg><span>No Wrap</span></button>
-      <button class="btn sm" id="boldSelectionBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-bold"/></svg><span>Bold</span></button>
-      <button class="btn sm" id="autoFitColumnBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-arrow-left-right"/></svg><span>Auto Fit Column</span></button>
-      <button class="btn sm" id="autoFitRowBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-move-vertical"/></svg><span>Auto Fit Row</span></button>
-      <button class="btn sm active" id="gridLinesBtn" type="button" aria-pressed="true"><svg class="ome-icon"><use href="icons.svg#i-grid-3x3"/></svg><span>Gridlines: All</span></button>
-    </div>
-<div class="tbl-wrap" id="dataTableWrap"><table id="dataTable"></table></div>
-    <div id="dataEmpty" class="tbl-empty" style="display:none" data-i18n="dataEmptyTxt">ไม่พบแถวที่ตรงกับตัวกรอง</div>
-    <div class="cellsel-summary" id="cellSelSummary" hidden></div>
-    <div class="pager" id="pager"></div>
+    <div class="sh-tools" data-pane="home"><button class="btn ghost sm" id="boldSelectionBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-bold"/></svg><span data-i18n="shBold">ตัวหนา</span></button><button class="btn ghost sm" id="cellColorBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-palette"/></svg><span data-i18n="cellColorLbl">สี</span></button><button class="btn ghost sm" id="cellStyleBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-type"/></svg><span data-i18n="shStyle">รูปแบบ</span></button><button class="btn ghost sm" id="condFormatToolbarBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sliders-horizontal"/></svg><span data-i18n="shCond">ตามเงื่อนไข</span></button></div>
+    <div class="sh-tools" data-pane="insert"><button class="btn ghost sm" id="addRowBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addRowBtn">แถว</span></button><button class="btn ghost sm" id="addColBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addColBtn">คอลัมน์</span></button><button class="btn ghost sm" id="addFormulaColBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sigma"/></svg><span data-i18n="addFormulaColBtn">คอลัมน์สูตร</span></button></div>
+    <div class="sh-tools" data-pane="data"><button class="btn ghost sm" id="groupByBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-list-tree"/></svg><span data-i18n="groupByBtn">จัดกลุ่ม</span></button><button class="btn ghost sm" id="dataHealthBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-heart-pulse"/></svg><span data-i18n="dataHealthBtn">ตรวจสุขภาพข้อมูล</span></button></div>
+    <div class="sh-tools" data-pane="view"><button class="btn ghost sm" id="freezeColBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pin"/></svg><span data-i18n="freezeColBtn">ตรึงคอลัมน์</span></button><button class="btn ghost sm" id="autoFitColumnBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left-right"/></svg><span data-i18n="shFit">พอดีข้อความ</span></button><button class="btn ghost sm" id="gridLinesBtn" type="button" aria-pressed="true"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-grid-3x3"/></svg><span data-i18n="shGrid">เส้นตาราง</span></button></div>
+    <div class="sh-bar"><output id="cellRef"></output><button class="btn ghost icon sm" id="cellFx" type="button" data-i18n-title="addFormulaColBtn" title="คอลัมน์สูตร" aria-label="คอลัมน์สูตร"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sigma"/></svg></button><input type="text" class="input" id="cellBar" autocomplete="off" data-i18n-title="shBar" title="ค่าในช่อง" aria-label="ค่าในช่อง"></div>
+    <div id="dataTableWrap"><table id="dataTable"></table><div id="dataEmpty" class="tbl-empty" style="display:none" data-i18n="dataEmptyTxt">ไม่พบแถวที่ตรงกับตัวกรอง</div></div>
+    <div class="sh-foot"><span id="dataMeta"></span>
+      <button class="btn ghost sm" id="clearFilterBtn" type="button" data-i18n="clearFilterBtn" hidden>ล้างตัวกรอง</button>
+      <button class="btn ghost sm" id="delSelBtn" type="button" data-i18n="delSelBtn" hidden>ลบที่เลือก</button>
+      <div class="cellsel-summary" id="cellSelSummary" hidden></div><div class="pager" id="pager"></div></div>
   </div>
 
   <!-- แถบ export/พิมพ์ ใช้ร่วมกันทั้งแท็บ "แดชบอร์ด" และ "กำหนดเอง" (ย้ายออกมานอก #dashboardView เดิม
@@ -652,7 +648,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
           <button type="button" class="btn utility-menu-item" data-custom-trigger="customClearBtn"><svg class="ome-icon"><use href="icons.svg#i-trash-2"/></svg><span>Clear Layout</span></button>
           <button type="button" class="btn utility-menu-item" data-custom-trigger="addWidgetBtn"><svg class="ome-icon"><use href="icons.svg#i-plus"/></svg><span>Add Box</span></button>
           <button type="button" class="btn utility-menu-item" data-custom-trigger="loadTemplateBtn"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span>From Dashboard</span></button>
-          <button type="button" class="btn utility-menu-item" data-custom-trigger="customBgBtn"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span>Background</span></button>
+          <button type="button" class="btn utility-menu-item" data-custom-trigger="customBgBtn"><svg class="ome-icon"><use href="icons.svg#i-palette"/></svg><span>'+T('พื้น','Background')+'</span></button>
         </div>
       </div>
     </div>
@@ -797,15 +793,15 @@ function mainTableFilter(key,anchor){
   var f=st.filters[key]||{}; var isRange=col.type==='number'||col.type==='date';
   var vals=uniqueVals(key).slice(0,500);
   var selectedSet=new Set(Array.isArray(f)?f:(f&&f.values?f.values:[]));
-  var body='<div class="field"><label>Search</label><input class="input f24-filter-search" type="search" placeholder="Search values..." autocomplete="off"></div>';
+  var body='<div class="field"><label>'+T('ค้นหา','Search')+'</label><input class="input f24-filter-search" type="search" autocomplete="off"></div>';
   if(isRange){
     var minVal = f && typeof f === 'object' ? String(f.min||'') : '';
     var maxVal = f && typeof f === 'object' ? String(f.max||'') : '';
-    body+='<div class="rd-grid2"><div class="field"><label>Minimum</label><input class="input f24-filter-min" type="'+(col.type==='date'?'date':'number')+'" value="'+esc(col.type==='date'?validHtmlDate(minVal):minVal)+'"></div><div class="field"><label>Maximum</label><input class="input f24-filter-max" type="'+(col.type==='date'?'date':'number')+'" value="'+esc(col.type==='date'?validHtmlDate(maxVal):maxVal)+'"></div></div>';
+    body+='<div class="rd-grid2"><div class="field"><label>'+T('ตั้งแต่','From')+'</label><input class="input f24-filter-min" type="'+(col.type==='date'?'date':'number')+'" value="'+esc(col.type==='date'?validHtmlDate(minVal):minVal)+'"></div><div class="field"><label>'+T('ถึง','To')+'</label><input class="input f24-filter-max" type="'+(col.type==='date'?'date':'number')+'" value="'+esc(col.type==='date'?validHtmlDate(maxVal):maxVal)+'"></div></div>';
   }
-  body+='<div class="rd-quick"><button type="button" class="btn sm" data-select="all">Select all</button><button type="button" class="btn sm" data-select="none">Clear</button><button type="button" class="btn sm" data-select="nonblank">Non-blank</button></div>'+
-    '<div class="rd-check-list f24-value-list">'+vals.map(function(v){var sv=v==null?'':String(v);return '<label class="rd-check-row"><input type="checkbox" value="'+esc(sv)+'"'+(selectedSet.has(sv)?' checked':'')+'><span>'+esc(sv||'(blank)')+'</span></label>'}).join('')+'</div>';
-  var ui=modal('Filter · '+col.label,body,'<button type="button" class="btn" data-clear>Clear filter</button><button type="button" class="btn" data-cancel>Cancel</button><button type="button" class="btn primary" data-apply>Apply</button>');
+  body+='<div class="rd-quick"><button type="button" class="btn sm" data-select="all">'+T('เลือกทั้งหมด','Select all')+'</button><button type="button" class="btn sm" data-select="none">'+T('ไม่เลือก','None')+'</button><button type="button" class="btn sm" data-select="nonblank">'+T('ที่มีค่า','Non-blank')+'</button></div>'+
+    '<div class="rd-check-list f24-value-list">'+vals.map(function(v){var sv=v==null?'':String(v);return '<label class="rd-check-row"><input type="checkbox" value="'+esc(sv)+'"'+(selectedSet.has(sv)?' checked':'')+'><span>'+esc(sv||T('(ว่าง)','(blank)'))+'</span></label>'}).join('')+'</div>';
+  var ui=modal(T('กรอง · ','Filter · ')+col.label,body,'<button type="button" class="btn" data-clear>'+T('ล้าง','Clear')+'</button><button type="button" class="btn" data-cancel>'+T('ยกเลิก','Cancel')+'</button><button type="button" class="btn primary" data-apply>'+T('ใช้','Apply')+'</button>');
   if(!ui||!ui.body){return;}
   var inp=ui.body.querySelector('.f24-filter-search');
   if(inp)inp.addEventListener('input',function(){var needle=String(inp.value||'').toLowerCase();qa('.rd-check-row',ui.body).forEach(function(r){r.style.display=(r.textContent||'').toLowerCase().indexOf(needle)>=0?'flex':'none'})});
@@ -823,20 +819,6 @@ function mainTableFilter(key,anchor){
   });
 }
 
-/* ---------- table header enhancements ---------- */
-function upgradeTable(){
-  var table=q('#dataTable');if(!table)return;
-  qa('thead tr:first-child th[data-col]',table).forEach(function(th){
-    if(th.getAttribute('data-f24-ready')==='1')return;
-    var key=th.getAttribute('data-col');th.classList.add('th-filterable');
-    var actions=document.createElement('span');actions.className='th-tools';
-    var fb=document.createElement('button');fb.type='button';fb.className='btn sm ghost icon th-fbtn';fb.title='Filter';fb.innerHTML='<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-filter"/></svg>';
-    var st=S();if(st&&st.filters&&st.filters[key])fb.classList.add('active');
-    fb.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();mainTableFilter(key,fb)});
-    actions.appendChild(fb);
-    th.appendChild(actions); th.setAttribute('data-f24-ready','1');
-  });
-}
 function upgradeSizing(){
   var table=q('#dataTable'),st=S();if(!table)return;
   var saved={};try{saved=JSON.parse(localStorage.getItem('tanot:tableSizes:v2')||'{}')[(st&&st.fileName)||'__unsaved__']||{cols:{},rows:{}}}catch(e){saved={cols:{},rows:{}}}
@@ -856,7 +838,7 @@ function upgradeSizing(){
     if(tr.querySelector('.row-grip'))return;
     var g=document.createElement('span');g.className='row-grip';g.style.cssText='position:absolute;left:0;right:0;bottom:-4px;height:8px;cursor:row-resize;z-index:9';
     var savedH=saved.rows&&saved.rows[tr.getAttribute('data-id')];if(savedH)tr.style.height=savedH+'px';
-    tr.style.position='relative';g.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();var sy=e.clientY,sh=tr.getBoundingClientRect().height;function mv(ev){tr.style.height=Math.max(28,sh+(ev.clientY-sy))+'px'}function up(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);try{var all=JSON.parse(localStorage.getItem('tanot:tableSizes:v2')||'{}');var st=S();var bucket=all[(st&&st.fileName)||'__unsaved__']||{cols:{},rows:{}};bucket.rows[tr.getAttribute('data-id')]=Math.round(tr.getBoundingClientRect().height);all[(st&&st.fileName)||'__unsaved__']=bucket;localStorage.setItem('tanot:tableSizes:v2',JSON.stringify(all))}catch(err){}persist()}document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});g.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();var h=28;Array.from(tr.children).forEach(function(td){h=Math.max(h,Math.min(180,(String(td.textContent||td.querySelector('input')?.value||'').length/35+1)*18))});tr.style.height=h+'px';persist()});tr.appendChild(g);
+    g.addEventListener('mousedown',function(e){e.preventDefault();e.stopPropagation();var sy=e.clientY,sh=tr.getBoundingClientRect().height;function mv(ev){tr.style.height=Math.max(28,sh+(ev.clientY-sy))+'px'}function up(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);try{var all=JSON.parse(localStorage.getItem('tanot:tableSizes:v2')||'{}');var st=S();var bucket=all[(st&&st.fileName)||'__unsaved__']||{cols:{},rows:{}};bucket.rows[tr.getAttribute('data-id')]=Math.round(tr.getBoundingClientRect().height);all[(st&&st.fileName)||'__unsaved__']=bucket;localStorage.setItem('tanot:tableSizes:v2',JSON.stringify(all))}catch(err){}persist()}document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up)});g.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();var h=28;Array.from(tr.children).forEach(function(td){h=Math.max(h,Math.min(180,(String(td.textContent||td.querySelector('input')?.value||'').length/35+1)*18))});tr.style.height=h+'px';persist()});tr.cells[0].appendChild(g);
   });
 }
 
@@ -922,7 +904,7 @@ function applyCellPrefs(){
   applyTableRowColColors();
 }
 function styleSelection(opts){
-  var st=S(),cells=getVisibleSelection();if(!st||!cells.length){toast('Select cells first');return}
+  var st=S(),cells=getVisibleSelection();if(!st||!cells.length){toast(T('เลือกช่องก่อน','Select cells first'));return}
   var p=getCellPrefs();
   cells.forEach(function(td){
     var id=td.getAttribute('data-id'),col=td.getAttribute('data-col'),k=cellPrefKey(st,id,col),cur=p[k]||{};
@@ -932,7 +914,7 @@ function styleSelection(opts){
     if(opts.fontSize){td.style.fontSize=opts.fontSize+'px';var i2=td.querySelector('input');if(i2)i2.style.fontSize=opts.fontSize+'px'}
     if(opts.fontWeight){td.style.fontWeight=opts.fontWeight;var i3=td.querySelector('input');if(i3)i3.style.fontWeight=opts.fontWeight}
     if(opts.textAlign)td.style.textAlign=opts.textAlign;if(opts.whiteSpace)td.style.whiteSpace=opts.whiteSpace;
-  });saveCellPrefs(p);toast('Applied to selected cells')
+  });saveCellPrefs(p)
 }
 function getRowColorPrefs(){try{return JSON.parse(localStorage.getItem('tanot:rowColorPrefs:v1')||'{}')}catch(e){return {}}}
 function saveRowColorPrefs(p){try{localStorage.setItem('tanot:rowColorPrefs:v1',JSON.stringify(p))}catch(e){}}
@@ -942,59 +924,46 @@ function colorRowKey(st,id){return (st.fileName||'__unsaved__')+'|'+id}
 function colorColKey(st,col){return (st.fileName||'__unsaved__')+'|'+col}
 function selectedBounds(){var st=S(),sel=st&&st.cellSel,table=q('#dataTable');if(!st||!sel||!table)return null;var rows=qa('tbody tr[data-id]',table),ids=rows.map(function(r){return +r.getAttribute('data-id')});var a=ids.indexOf(+sel.id0),b=ids.indexOf(+sel.id1);if(a<0||b<0)return null;var keys=st.columns.map(function(c){return c.key}),c0=keys.indexOf(sel.col0),c1=keys.indexOf(sel.col1);if(c0<0||c1<0)return null;return{rMin:Math.min(a,b),rMax:Math.max(a,b),cMin:Math.min(c0,c1),cMax:Math.max(c0,c1),rowIds:ids,colKeys:keys}}
 function applyTableRowColColors(){var st=S();if(!st)return;var table=q('#dataTable');if(!table)return;var rp=getRowColorPrefs(),cp=getColColorPrefs(),p=getCellPrefs();qa('tbody tr[data-id]',table).forEach(function(tr){var id=tr.getAttribute('data-id'),rs=rp[colorRowKey(st,id)]||{};qa('td[data-col]',tr).forEach(function(td){var col=td.getAttribute('data-col'),cs=cp[colorColKey(st,col)]||{},cell=p[cellPrefKey(st,id,col)]||{};var bg=cell.background||rs.background||cs.background,fg=cell.color||rs.color||cs.color;if(bg)td.style.backgroundColor=bg;else td.style.removeProperty('background-color');if(fg)td.style.color=fg;else td.style.removeProperty('color');var inp=td.querySelector('input.cell-in');if(inp){if(fg)inp.style.color=fg;else inp.style.removeProperty('color')}})})}
-function applyScopedTableColors(scope,bg,fg){var st=S(),b=selectedBounds();if(!st||!b){toast('Select a cell, row, or column first');return false}var rp=getRowColorPrefs(),cp=getColColorPrefs(),p=getCellPrefs(),cells=getVisibleSelection();if(scope==='cell'){cells.forEach(function(td){var k=cellPrefKey(st,td.getAttribute('data-id'),td.getAttribute('data-col')),cur=p[k]||{};if(bg)cur.background=bg;if(fg)cur.color=fg;p[k]=cur});saveCellPrefs(p)}else if(scope==='row'){for(var r=b.rMin;r<=b.rMax;r++){var rk=colorRowKey(st,b.rowIds[r]),rc=rp[rk]||{};if(bg)rc.background=bg;if(fg)rc.color=fg;rp[rk]=rc}saveRowColorPrefs(rp)}else{for(var c=b.cMin;c<=b.cMax;c++){var ck=colorColKey(st,b.colKeys[c]),cc=cp[ck]||{};if(bg)cc.background=bg;if(fg)cc.color=fg;cp[ck]=cc}saveColColorPrefs(cp)}applyTableRowColColors();renderCellSelOverlay();persist();toast('Color applied');return true}
-function openTableColorPopover(anchorEl){var b=selectedBounds();if(!b){toast('Select a cell, row, or column first');return}var html='<div class="table-color-popover"><div class="fp-title">Cell / Row / Column Color</div><div class="scope-row"><button type="button" class="scope-opt on" data-scope="cell">Cell</button><button type="button" class="scope-opt" data-scope="row">Row</button><button type="button" class="scope-opt" data-scope="col">Column</button></div><div class="color-row"><label class="color-field"><span>Background</span><input type="color" class="tbl-bg" value="#FFFFFF"></label><label class="color-field"><span>Text</span><input type="color" class="tbl-fg" value="#111827"></label></div><div class="fp-actions"><button type="button" class="btn sm ghost tbl-reset">Reset</button><div class="fp-btns"><button type="button" class="btn sm ghost tbl-cancel">Cancel</button><button type="button" class="btn sm tbl-apply">Apply</button></div></div></div>';openPopover(html,anchorEl,function(el,close){[].forEach.call(el.querySelectorAll('.scope-opt'),function(btn){btn.addEventListener('click',function(){[].forEach.call(el.querySelectorAll('.scope-opt'),function(x){x.classList.remove('on')});btn.classList.add('on')})});el.querySelector('.tbl-apply').addEventListener('click',function(){applyScopedTableColors(el.querySelector('.scope-opt.on').getAttribute('data-scope'),el.querySelector('.tbl-bg').value,el.querySelector('.tbl-fg').value);close()});el.querySelector('.tbl-cancel').addEventListener('click',close);el.querySelector('.tbl-reset').addEventListener('click',function(){var sc=el.querySelector('.scope-opt.on').getAttribute('data-scope'),st=S(),bb=selectedBounds(),rp=getRowColorPrefs(),cp=getColColorPrefs(),p=getCellPrefs();if(!st||!bb)return;if(sc==='cell'){getVisibleSelection().forEach(function(td){delete p[cellPrefKey(st,td.getAttribute('data-id'),td.getAttribute('data-col'))]});saveCellPrefs(p)}else if(sc==='row'){for(var r=bb.rMin;r<=bb.rMax;r++)delete rp[colorRowKey(st,bb.rowIds[r])];saveRowColorPrefs(rp)}else{for(var c=bb.cMin;c<=bb.cMax;c++)delete cp[colorColKey(st,bb.colKeys[c])];saveColColorPrefs(cp)}applyTableRowColColors();renderCellSelOverlay();toast('Color reset');close()})})}
-function openCondFormatColumnPicker(anchorEl){var st=S();if(!st||!st.columns.length)return;var html='<div class="fp-title">Conditional formatting — choose column</div><div class="fp-list">'+st.columns.map(function(c){return '<button type="button" class="btn sm ghost fp-item" data-col="'+escapeAttr(c.key)+'"><span>'+escapeHtml(c.label)+'</span></button>'}).join('')+'</div><div class="fp-actions"><span></span><div class="fp-btns"><button type="button" class="btn sm ghost" data-close>Cancel</button></div></div>';openPopover(html,anchorEl,function(el,close){[].forEach.call(el.querySelectorAll('[data-col]'),function(btn){btn.addEventListener('click',function(){var c=st.columns.filter(function(x){return x.key===btn.getAttribute('data-col')})[0];if(c){close();setTimeout(function(){openCondFormatPopover(c,anchorEl)},0)}})});el.querySelector('[data-close]').addEventListener('click',close)})}
+function applyScopedTableColors(scope,bg,fg){var st=S(),b=selectedBounds();if(!st||!b){toast(T('เลือกช่องก่อน','Select cells first'));return false}var rp=getRowColorPrefs(),cp=getColColorPrefs(),p=getCellPrefs(),cells=getVisibleSelection();if(scope==='cell'){cells.forEach(function(td){var k=cellPrefKey(st,td.getAttribute('data-id'),td.getAttribute('data-col')),cur=p[k]||{};if(bg)cur.background=bg;if(fg)cur.color=fg;p[k]=cur});saveCellPrefs(p)}else if(scope==='row'){for(var r=b.rMin;r<=b.rMax;r++){var rk=colorRowKey(st,b.rowIds[r]),rc=rp[rk]||{};if(bg)rc.background=bg;if(fg)rc.color=fg;rp[rk]=rc}saveRowColorPrefs(rp)}else{for(var c=b.cMin;c<=b.cMax;c++){var ck=colorColKey(st,b.colKeys[c]),cc=cp[ck]||{};if(bg)cc.background=bg;if(fg)cc.color=fg;cp[ck]=cc}saveColColorPrefs(cp)}applyTableRowColColors();renderCellSelOverlay();persist();return true}
+function openTableColorPopover(anchorEl){var b=selectedBounds();if(!b){toast(T('เลือกช่องก่อน','Select cells first'));return}var html='<div class="table-color-popover"><div class="fp-title">'+T('สี','Color')+'</div><div class="segmented scope-row"><button type="button" class="scope-opt on" data-scope="cell">'+T('ช่อง','Cell')+'</button><button type="button" class="scope-opt" data-scope="row">'+T('แถว','Row')+'</button><button type="button" class="scope-opt" data-scope="col">'+T('คอลัมน์','Column')+'</button></div><div class="color-row"><label class="color-field"><span>'+T('พื้น','Background')+'</span><input type="color" class="tbl-bg" value="#FFFFFF"></label><label class="color-field"><span>'+T('ตัวอักษร','Text')+'</span><input type="color" class="tbl-fg" value="#111827"></label></div><div class="fp-actions"><button type="button" class="btn sm ghost tbl-reset">'+T('ล้างสี','Reset')+'</button><div class="fp-btns"><button type="button" class="btn sm ghost tbl-cancel">'+T('ยกเลิก','Cancel')+'</button><button type="button" class="btn sm tbl-apply">'+T('ใช้','Apply')+'</button></div></div></div>';openPopover(html,anchorEl,function(el,close){[].forEach.call(el.querySelectorAll('.scope-opt'),function(btn){btn.addEventListener('click',function(){[].forEach.call(el.querySelectorAll('.scope-opt'),function(x){x.classList.remove('on')});btn.classList.add('on')})});el.querySelector('.tbl-apply').addEventListener('click',function(){applyScopedTableColors(el.querySelector('.scope-opt.on').getAttribute('data-scope'),el.querySelector('.tbl-bg').value,el.querySelector('.tbl-fg').value);close()});el.querySelector('.tbl-cancel').addEventListener('click',close);el.querySelector('.tbl-reset').addEventListener('click',function(){var sc=el.querySelector('.scope-opt.on').getAttribute('data-scope'),st=S(),bb=selectedBounds(),rp=getRowColorPrefs(),cp=getColColorPrefs(),p=getCellPrefs();if(!st||!bb)return;if(sc==='cell'){getVisibleSelection().forEach(function(td){delete p[cellPrefKey(st,td.getAttribute('data-id'),td.getAttribute('data-col'))]});saveCellPrefs(p)}else if(sc==='row'){for(var r=bb.rMin;r<=bb.rMax;r++)delete rp[colorRowKey(st,bb.rowIds[r])];saveRowColorPrefs(rp)}else{for(var c=bb.cMin;c<=bb.cMax;c++)delete cp[colorColKey(st,bb.colKeys[c])];saveColColorPrefs(cp)}applyTableRowColColors();renderCellSelOverlay();close()})})}
+function openCondFormatColumnPicker(anchorEl){var st=S();if(!st||!st.columns.length)return;var html='<div class="fp-title">'+T('จัดรูปแบบตามเงื่อนไข','Conditional formatting')+'</div><div class="fp-list">'+st.columns.map(function(c){return '<button type="button" class="btn sm ghost fp-item" data-col="'+escapeAttr(c.key)+'"><span>'+escapeHtml(c.label)+'</span></button>'}).join('')+'</div><div class="fp-actions"><span></span><div class="fp-btns"><button type="button" class="btn sm ghost" data-close>'+T('ยกเลิก','Cancel')+'</button></div></div>';openPopover(html,anchorEl,function(el,close){[].forEach.call(el.querySelectorAll('[data-col]'),function(btn){btn.addEventListener('click',function(){var c=st.columns.filter(function(x){return x.key===btn.getAttribute('data-col')})[0];if(c){close();setTimeout(function(){openCondFormatPopover(c,anchorEl)},0)}})});el.querySelector('[data-close]').addEventListener('click',close)})}
 function openStyleModal(){
   var body='<div class="rd-grid2">'+
-    '<div class="field"><label>Font</label><select id="f24font" class="select"><option>Arial</option><option>Calibri</option><option>Calibri Light</option><option>Tahoma</option><option>Times New Roman</option><option>TH Sarabun New</option><option>Angsana New</option><option>Cordia New</option></select></div>'+
-    '<div class="field"><label>Font size</label><input id="f24fs" class="input" type="number" min="8" max="48" value="13"></div>'+
+    '<div class="field"><label for="f24font">'+T('แบบอักษร','Font')+'</label><select id="f24font" class="select"><option>Arial</option><option>Calibri</option><option>Calibri Light</option><option>Tahoma</option><option>Times New Roman</option><option>TH Sarabun New</option><option>Angsana New</option><option>Cordia New</option></select></div>'+
+    '<div class="field"><label for="f24fs">'+T('ขนาด','Size')+'</label><input id="f24fs" class="input" type="number" min="8" max="48" value="13"></div>'+
     '</div>'+
-    '<div class="rd-grid2"><div class="field"><label>Text color</label><input id="f24fc" class="input" type="color" value="#111827"></div><div class="field"><label>Background</label><input id="f24bgc" class="input" type="color" value="#ffffff"></div></div>'+
-    '<div class="field"><label>Alignment</label><select id="f24align" class="select"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option><option value="justify">Justify</option></select></div>';
-  var ui=modal('Cell / Selection Style',body,'<button type="button" class="btn" data-cancel>Cancel</button><button type="button" class="btn primary" data-apply>Apply</button>');
+    '<div class="rd-grid2"><div class="field"><label for="f24fc">'+T('สีตัวอักษร','Text color')+'</label><input id="f24fc" class="input" type="color" value="#111827"></div><div class="field"><label for="f24bgc">'+T('สีพื้น','Background')+'</label><input id="f24bgc" class="input" type="color" value="#ffffff"></div></div>'+
+    '<div class="field"><label for="f24align">'+T('จัดแนว','Align')+'</label><select id="f24align" class="select"><option value="left">'+T('ซ้าย','Left')+'</option><option value="center">'+T('กลาง','Center')+'</option><option value="right">'+T('ขวา','Right')+'</option></select></div>';
+  var ui=modal(T('รูปแบบ','Style'),body,'<button type="button" class="btn" data-cancel>'+T('ยกเลิก','Cancel')+'</button><button type="button" class="btn primary" data-apply>'+T('ใช้','Apply')+'</button>');
   q('[data-apply]',ui.body).addEventListener('click',function(){styleSelection({fontFamily:q('#f24font',ui.body).value,fontSize:+q('#f24fs',ui.body).value,color:q('#f24fc',ui.body).value,background:q('#f24bgc',ui.body).value,textAlign:q('#f24align',ui.body).value});ui.close()});
 }
 function autoFitColumns(){
   var table=q('#dataTable'),st=S();if(!table||!st)return;
-  /* BUGFIX: หัวตาราง #dataTable จองที่ว่างทางขวาไว้คงที่ 92px เสมอ (padding-left:10px +
-     padding-right:82px ตาม CSS "FINAL40 — clearly separated header actions") สำหรับปุ่ม
-     filter/ไอคอนเรียงลำดับ/ปุ่มลบคอลัมน์ — สูตรเดิมคำนวณความกว้างจากความยาวป้ายชื่อ/ข้อมูลอย่าง
-     เดียว ไม่เผื่อส่วนนี้ คอลัมน์ป้ายสั้น (เช่น DURATION/START/FINISH) เลยได้ความกว้างแคบกว่า
-     พื้นที่ที่ไอคอนกินไปเอง (ยืนยันด้วย DevTools แล้วว่า width ที่คำนวณออกมาถูกต้องตามสูตรเป๊ะ แต่
-     ไม่พอหักลบกับ padding ที่จองไว้) เพิ่ม +92 ท้ายสุดให้ตรงกับ autoFitColumnsFromState() ที่แก้
-     พร้อมกันในไฟล์ .js */
   var head=table.tHead&&table.tHead.rows[0];if(!head)return;var rows=qa('tbody tr[data-id]',table).slice(0,200),prefs=JSON.parse(localStorage.getItem('tanot:tableSizes:v2')||'{}');prefs[st.fileName||'__unsaved__']=prefs[st.fileName||'__unsaved__']||{cols:{},rows:{}};
   qa('th[data-col]',head).forEach(function(th){
     var key=th.getAttribute('data-col'),idx=Array.from(head.children).indexOf(th),max=Math.max(86,(String(th.querySelector('.th-label')?.textContent||th.textContent||'').trim().length*7+44));
-    rows.forEach(function(r){var el=r.children[idx];if(el){var v=el.querySelector('input')?.value||el.textContent||'';max=Math.max(max,String(v).length*7+36)}});max=Math.min(520,Math.max(86,max)+92);prefs[st.fileName||'__unsaved__'].cols[key]=max;
+    rows.forEach(function(r){var el=r.children[idx];if(el){var v=el.querySelector('input')?.value||el.textContent||'';max=Math.max(max,String(v).length*7+28)}});max=Math.min(320,Math.max(86,max));prefs[st.fileName||'__unsaved__'].cols[key]=max;
   });
-  localStorage.setItem('tanot:tableSizes:v2',JSON.stringify(prefs));upgradeSizing();toast('Columns auto-fitted')
-}
-function autoFitRows(){
-  var table=q('#dataTable'),st=S();if(!table||!st)return;var rows=qa('tbody tr[data-id]',table),prefs=JSON.parse(localStorage.getItem('tanot:tableSizes:v2')||'{}');prefs[st.fileName||'__unsaved__']=prefs[st.fileName||'__unsaved__']||{cols:{},rows:{}};
-  rows.forEach(function(tr){var h=28;qa('td',tr).forEach(function(td){h=Math.max(h,Math.min(160,(String(td.textContent||td.querySelector('input')?.value||'').length/40+1)*19))});prefs[st.fileName||'__unsaved__'].rows[tr.getAttribute('data-id')]=h;tr.style.height=h+'px'});localStorage.setItem('tanot:tableSizes:v2',JSON.stringify(prefs));toast('Rows auto-fitted')
+  localStorage.setItem('tanot:tableSizes:v2',JSON.stringify(prefs));upgradeSizing();
 }
 function applyGridMode(mode){
   var table=q('#dataTable'),st=S();if(!table)return;mode=mode||'all';table.classList.remove('grid-none','grid-horizontal','grid-vertical','grid-all');table.classList.add('grid-'+mode);
-  var label=q('#gridLinesBtn span');if(label){label.textContent='Gridlines: '+({none:'None',horizontal:'Horizontal',vertical:'Vertical',all:'All'}[mode]||'All')}
+  q('#gridLinesBtn').setAttribute('aria-pressed',String(mode!=='none'));
   try{localStorage.setItem('tanot:gridlines:'+((st&&st.fileName)||'__global__'),mode)}catch(e){}
 }
 function initTableToolbar(){
   var wrap=q('#dataTableWrap'); if(!wrap)return;
   function bind(id,fn){var el=q('#'+id);if(el&&el.getAttribute('data-f24')!=='1'){el.setAttribute('data-f24','1');el.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();fn(e)})}}
-  bind('cellStyleBtn',openStyleModal);bind('cellColorBtn',function(){openTableColorPopover($('cellColorBtn'))});bind('condFormatToolbarBtn',function(){openCondFormatColumnPicker($('condFormatToolbarBtn'))});bind('wrapSelectionBtn',function(){styleSelection({whiteSpace:'normal'})});bind('nowrapSelectionBtn',function(){styleSelection({whiteSpace:'nowrap'})});bind('boldSelectionBtn',function(){styleSelection({fontWeight:'800'})});bind('autoFitColumnBtn',autoFitColumns);bind('autoFitRowBtn',autoFitRows);
+  bind('cellStyleBtn',openStyleModal);bind('cellColorBtn',function(){openTableColorPopover($('cellColorBtn'))});bind('condFormatToolbarBtn',function(){openCondFormatColumnPicker($('condFormatToolbarBtn'))});bind('boldSelectionBtn',function(){var td=getVisibleSelection()[0];styleSelection({fontWeight:td&&+td.style.fontWeight>=600?'400':'700'})});bind('autoFitColumnBtn',autoFitColumns);
   var gl=q('#gridLinesBtn');if(gl&&gl.getAttribute('data-f24')!=='1'){gl.setAttribute('data-f24','1');gl.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();var st=S(),key='tanot:gridlines:'+((st&&st.fileName)||'__global__'),cur=localStorage.getItem(key)||'all',seq=['all','horizontal','vertical','none'];applyGridMode(seq[(seq.indexOf(cur)+1)%seq.length])});}
   applyCellPrefs();var st=S();if(st){var gm=localStorage.getItem('tanot:gridlines:'+st.fileName)||'all';applyGridMode(gm)}
 }
 function init(){
-  document.addEventListener('click',function(e){
-    var t=e.target.closest('#final25OpenMainFilter');if(t){mainTableFilter(t.getAttribute('data-col'),t)}
-  },true);
   
   initTableToolbar();applyCellPrefs();wireUtilityMenu();
   window.TanotDashboardHooks=window.TanotDashboardHooks||{};
-  window.TanotDashboardHooks.afterTableRender=function(){upgradeTable();upgradeSizing();initTableToolbar();applyCellPrefs();};
+  window.TanotDashboardHooks.filter=mainTableFilter;
+  window.TanotDashboardHooks.afterTableRender=function(){upgradeSizing();initTableToolbar();applyCellPrefs();};
   // Custom tab must re-render after display is visible.
   var vt=q('#viewTabs');if(vt)vt.addEventListener('click',function(e){var b=e.target.closest('[data-view="custom"]');if(b){setTimeout(function(){rerender('custom')},0);setTimeout(function(){rerender('custom')},120)}});
 }

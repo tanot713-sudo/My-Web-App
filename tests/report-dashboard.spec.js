@@ -135,6 +135,50 @@ test('รายงานที่บันทึกจากรุ่นก่�
   expect((await db(page, 'reports'))[0].rows).toHaveLength(2);
 });
 
+test('แท็บข้อมูลแบบโปรแกรมตาราง: กรอกต่อเนื่องด้วย Tab · ช่องสูตร · เมนูคอลัมน์ · ลบแถวที่เลือก · ตรึงคอลัมน์ค้างจริง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="table"]');
+  const n = MNT.length - 1, rows = page.locator('#dataTable tbody tr[data-id]'), cell = (r, c) => rows.nth(r).locator('.cell-in').nth(c);
+  await expect(rows).toHaveCount(n);
+  await expect(page.locator('#cellRef')).toHaveText('A1');
+  // พิมพ์ → Tab → พิมพ์ต่อได้เลย (เดิมโฟกัสหลุดหลังวาดตารางใหม่)
+  await cell(0, 0).click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type('X1'); await page.keyboard.press('Tab');
+  await expect(page.locator('#cellRef')).toHaveText('B1'); await expect(cell(0, 1)).toBeFocused();
+  await expect(cell(0, 0)).toHaveValue('X1');
+  await cell(1, 0).click(); await expect(page.locator('#cellRef')).toHaveText('A2');
+  await page.fill('#cellBar', 'X2'); await page.locator('#cellBar').press('Enter');
+  await expect(cell(1, 0)).toHaveValue('X2');
+  await page.click('#undoBtn'); await expect(cell(1, 0)).not.toHaveValue('X2');
+  // เมนูคอลัมน์: เรียง แล้วเลขแถวยังเป็นเลขของแถวเดิม
+  const menu = async (m) => { await page.locator('.th-menu').first().click(); await page.click(`#filterPopover [data-m="${m}"]`); };
+  await menu('desc'); await expect(cell(0, 0)).toHaveValue('X1'); await menu('asc'); await expect(cell(n - 1, 0)).toHaveValue('X1');
+  await expect(rows.last().locator('.rn')).toHaveText('1');
+  await menu('freeze');
+  await page.evaluate(() => { document.querySelector('#dataTableWrap').scrollLeft = 300; });
+  const x = await page.evaluate(() => { const l = (q) => document.querySelector(q).getBoundingClientRect(); return [l('#dataTable tbody .rn').right, l('#dataTable tbody .freeze-sticky').left]; });
+  expect(Math.abs(x[0] - x[1])).toBeLessThan(2);
+  await expect(page.locator('#delSelBtn')).toBeHidden();
+  await rows.last().locator('.rowchk').check(); await page.click('#delSelBtn');
+  await expect(rows).toHaveCount(n - 1);
+  await page.fill('#globalSearch', 'ไม่มีคำนี้แน่'); await expect(rows).toHaveCount(0);
+  await page.click('#clearFilterBtn'); await expect(rows).toHaveCount(n - 1); await expect(page.locator('#clearFilterBtn')).toBeHidden();
+});
+
+test('เซ็นรับงานจากรายละเอียดของงานที่เสร็จ แล้วขึ้นในฉบับลูกค้า · งานที่ยังไม่เสร็จไม่มีปุ่มเซ็น', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  const open = (done) => page.evaluate((v) => { const x = window.ReportView.model().rows.find((r) => r.open === !v && (!v || r.id === 'W2')), b = document.createElement('button'); b.setAttribute('data-row', x.i); document.querySelector('#rdView').appendChild(b); b.click(); }, done);
+  const go = page.locator('#rvSide .dialog-foot .btn.primary');
+  await open(false); await expect(page.locator('#rvSide')).toBeVisible(); await expect(go).toHaveCount(0); await page.click('#rvSide [data-x]');
+  await open(true); await go.click();
+  await page.fill('#rc-w', 'ผู้ดูแลอาคาร');
+  const s = page.locator('dialog[open] .rc-pad svg'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
+  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up();
+  await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('#rvSide .rc-ink')).toBeVisible(); // กลับมาที่รายละเอียดพร้อมลายเซ็น
+  await page.click('#rvSide [data-x]'); await page.click('#viewTabs [data-view="client"]');
+  await expect(page.locator('#rcView .rc-job .rc-ink')).toHaveCount(1);
+});
+
 test('เมนูส่งออก: ดาวน์โหลด CSV จากแท็บข้อมูลได้', async ({ page }) => {
   await upload(page, 'one.xlsx', { S: simple(1) });
   await page.click('#confirmHeaderBtn');

@@ -32,7 +32,6 @@
       docTitle: 'นำเสนอรายงาน — อัปโหลด Excel เป็นแดชบอร์ด | Tanot',
       crumbHome: 'หน้าหลัก', crumbResp: 'งานที่รับผิดชอบ', crumbPage: 'นำเสนอรายงาน',
       pageTitle: 'นำเสนอรายงาน',
-      statTotalLbl: 'รายการทั้งหมด', statColsLbl: 'คอลัมน์', statShownLbl: 'กำลังแสดง', statSelectedLbl: 'เลือกไว้',
       unitRows: 'แถว', unitCols: 'คอลัมน์',
       tabTable: 'ข้อมูล', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
       addWidgetBtn: 'เพิ่มกล่อง',
@@ -77,9 +76,11 @@
       confirmHeaderBtn: 'สร้างแดชบอร์ด',
       updateDataBtn: 'อัปเดตด้วยไฟล์ใหม่', updateConfirm: '{file}\n{n} แถว แทนของเดิม {old} แถว\nฉบับเดิมเก็บไว้ในรายงานของฉัน', updateMissing: 'ไฟล์ใหม่ไม่มีคอลัมน์ {cols}', updateNoMatch: 'หัวตารางของไฟล์นี้ไม่ตรงกับรายงาน ข้อมูลเดิมยังอยู่ครบ',
       updateYes: 'อัปเดต', updateDone: 'อัปเดตแล้ว {n} แถว', updateBackupName: '{name} (ก่อนอัปเดต {date})',
-      dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'เพิ่มแถว',
-      addColBtn: 'เพิ่มคอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
+      dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'แถว',
+      addColBtn: 'คอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
       renameColPrompt: 'ตั้งชื่อคอลัมน์',
+      shHome: 'หน้าแรก', shInsert: 'แทรก', shData: 'ข้อมูล', shView: 'มุมมอง', shBold: 'ตัวหนา', shStyle: 'รูปแบบ', shCond: 'ตามเงื่อนไข', shFit: 'พอดีข้อความ', shGrid: 'เส้นตาราง', shBar: 'ค่าในช่อง', shSelRows: ' · เลือก {n} แถว',
+      mSortAsc: 'เรียงน้อยไปมาก', mSortDesc: 'เรียงมากไปน้อย', mFilter: 'กรอง', mFreeze: 'ตรึงถึงคอลัมน์นี้', mUnfreeze: 'เลิกตรึง', mFormula: 'แก้สูตร', mRename: 'เปลี่ยนชื่อ', mMenu: 'เมนูของคอลัมน์',
       delSelBtn: 'ลบที่เลือก', undoBtn: 'เลิกทำ', redoBtn: 'ทำซ้ำ', clearFilterBtn: 'ล้างตัวกรอง',
       addFormulaColBtn: 'คอลัมน์สูตร',
       fcAddTitle: 'ƒx เพิ่มคอลัมน์สูตร', fcEditTitle: 'ƒx แก้ไขคอลัมน์สูตร',
@@ -136,11 +137,11 @@
       saveReportBtn: 'บันทึก',
       exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'ไม่พบแถวที่ตรงกับตัวกรอง', colFallback: 'คอลัมน์ {n}',
-      filterMin: 'ต่ำสุด', filterMax: 'สูงสุด', filterQ: 'กรอง…', delRowTitle: 'ลบแถวนี้',
+      selAllRows: 'เลือกทุกแถว',
       filterSelectAllBtn: 'เลือกทั้งหมด',
       filterSelectNoneBtn: 'ไม่เลือกเลย', 
       filterApplyBtn: 'ใช้ตัวกรอง', 
-      pagerPrev: '← ก่อนหน้า', pagerNext: 'ถัดไป →', pagerInfo: 'หน้า {page} / {total} ({n} แถว)',
+      pagerPrev: '← ก่อนหน้า', pagerNext: 'ถัดไป →', pagerInfo: 'หน้า {page} / {total}',
       metaFilteredSuffix: '(กรองเหลือ {m})',
       saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
       saveStatusFail: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', saveStatusAuto: 'บันทึกอัตโนมัติแล้ว · {time}',
@@ -173,7 +174,6 @@
       docTitle: 'Report Dashboard — Upload Excel as a Dashboard | Tanot',
       crumbHome: 'Home', crumbResp: 'Responsibilities', crumbPage: 'Report Dashboard',
       pageTitle: 'Report Dashboard',
-      statTotalLbl: 'Total Rows', statColsLbl: 'Columns', statShownLbl: 'Showing', statSelectedLbl: 'Selected',
       unitRows: 'rows', unitCols: 'columns',
       tabTable: 'Data', tabDashboard: 'Dashboard', tabCustom: 'Custom',
       addWidgetBtn: 'Add Box',
@@ -218,9 +218,11 @@
       confirmHeaderBtn: 'Create dashboard',
       updateDataBtn: 'Update with a new file', updateConfirm: '{file}\n{n} rows replace the current {old}\nThe current version stays in My reports', updateMissing: 'Not in the new file: {cols}', updateNoMatch: 'The headers in this file do not match the report. Your data is unchanged.',
       updateYes: 'Update', updateDone: 'Updated, {n} rows', updateBackupName: '{name} (before update {date})',
-      dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Add Row',
-      addColBtn: 'Add Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
+      dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Row',
+      addColBtn: 'Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
       renameColPrompt: 'Rename column',
+      shHome: 'Home', shInsert: 'Insert', shData: 'Data', shView: 'View', shBold: 'Bold', shStyle: 'Style', shCond: 'Conditional', shFit: 'Fit to text', shGrid: 'Gridlines', shBar: 'Cell value', shSelRows: ' · {n} selected',
+      mSortAsc: 'Sort ascending', mSortDesc: 'Sort descending', mFilter: 'Filter', mFreeze: 'Freeze up to here', mUnfreeze: 'Unfreeze', mFormula: 'Edit formula', mRename: 'Rename', mMenu: 'Column menu',
       delSelBtn: 'Delete Selected', undoBtn: 'Undo', redoBtn: 'Redo', clearFilterBtn: 'Clear Filters',
       addFormulaColBtn: 'Formula Column',
       fcAddTitle: 'ƒx Add Formula Column', fcEditTitle: 'ƒx Edit Formula Column',
@@ -277,11 +279,11 @@
       saveReportBtn: 'Save',
       exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'No rows match the current filters', colFallback: 'Column {n}',
-      filterMin: 'Min', filterMax: 'Max', filterQ: 'Filter…', delRowTitle: 'Delete this row',
+      selAllRows: 'Select all rows',
       filterSelectAllBtn: 'Select all',
       filterSelectNoneBtn: 'Select none', 
       filterApplyBtn: 'Apply filter', 
-      pagerPrev: '← Prev', pagerNext: 'Next →', pagerInfo: 'Page {page} / {total} ({n} rows)',
+      pagerPrev: '← Prev', pagerNext: 'Next →', pagerInfo: 'Page {page} / {total}',
       metaFilteredSuffix: '(filtered to {m})',
       saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
@@ -329,7 +331,6 @@
     renderResumeInfo();
     renderReportsList();
     if (state.rows.length) {
-      updateStatRow();
       updateSelectionUI();
       if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else renderTable();
     }
@@ -855,15 +856,9 @@
              กับ Date object ตรงๆ จะได้สตริงยาวเวอร์แบบ "Fri Dec 27 2024 00:00:00 GMT+0700 (...)"
              ทำให้คอลัมน์วันที่กว้างเกินจริงไปมาก ไม่ตรงกับความยาวข้อความที่ผู้ใช้เห็นจริงในตาราง */
           var v = cellEditValue(r[col.key], col.type);
-          if (v) max = Math.max(max, v.length * 7 + 36);
+          if (v) max = Math.max(max, String(v).length * 7 + 28);
         });
-        /* หัวตาราง #dataTable จองที่ว่างทางขวาไว้คงที่ 92px เสมอ (padding-left:10px +
-           padding-right:82px ตาม CSS "FINAL40 — clearly separated header actions") สำหรับปุ่ม
-           filter/ไอคอนเรียงลำดับ/ปุ่มลบคอลัมน์ — ถ้าคำนวณความกว้างจากความยาวป้ายชื่ออย่างเดียว
-           โดยไม่บวกเผื่อส่วนนี้ คอลัมน์ป้ายสั้น (เช่น DURATION/START/FINISH) จะได้ความกว้างที่แคบกว่า
-           พื้นที่ที่ไอคอนกินไปเอง ทำให้ตัวหนังสือแทบไม่เหลือที่แสดงเลย (ยืนยันแล้วจาก DevTools ว่า
-           width ที่คำนวณออกมาถูกต้องตามสูตรเป๊ะ แต่ไม่พอหักลบกับ padding ที่จองไว้) */
-        cols[col.key] = Math.min(520, max + 92);
+        cols[col.key] = Math.min(320, max);
       });
       prefs[key] = { cols: cols, rows: (prefs[key] && prefs[key].rows) || {} };
       localStorage.setItem('tanot:tableSizes:v2', JSON.stringify(prefs));
@@ -1427,7 +1422,7 @@
     if (n <= 0) return;
     var headRow = table.querySelector('thead tr:first-child');
     if (!headRow) return;
-    var offset = 0;
+    var offset = headRow.children[0].offsetWidth;
     for (var i = 0; i < n; i++) {
       var nthChild = i + 2; // +2 เพราะ nth-child เริ่มที่ 1 และตัวที่ 1 คือคอลัมน์ checkbox ที่ไม่ตรึง
       var th = headRow.children[nthChild - 1];
@@ -1586,38 +1581,20 @@
     var start = (state.page - 1) * PAGE_SIZE;
     var pageRows = all.slice(start, start + PAGE_SIZE);
 
+    /* ช่องที่เลือกไม่อยู่ในหน้านี้แล้ว (เปิดครั้งแรก/ลบแถว/เปลี่ยนหน้า) = เริ่มที่ช่องแรกแบบ Excel */
+    var onPage = function (id) { return (state.groupBy ? all : pageRows).some(function (r) { return r.__id === id; }); };
+    if (pageRows.length && state.columns.length && !(state.cellSel && onPage(state.cellSel.id0) && onPage(state.cellSel.id1))) state.cellSel = { id0: pageRows[0].__id, col0: state.columns[0].key, id1: pageRows[0].__id, col1: state.columns[0].key };
+    var rowNo = {}; state.rows.forEach(function (r, i) { rowNo[r.__id] = i + 1; });
     var thead = '<thead><tr>' +
-      '<th style="width:30px"><input type="checkbox" class="hdrchk" id="hdrChk"></th>' +
-      state.columns.map(function (col) {
-        var sorted = state.sortCol === col.key;
-        var ic = uiIcon(sorted ? (state.sortDir === 'asc' ? 'chevron-up' : 'chevron-down') : 'arrow-up-down');
+      '<th class="rn"><input type="checkbox" class="hdrchk" id="hdrChk" aria-label="' + escapeAttr(t('selAllRows')) + '"></th>' +
+      state.columns.map(function (col, i) {
+        var sorted = state.sortCol === col.key, on = sorted || !!state.filters[col.key];
         var fxBtn = col.formula ? '<button type="button" class="btn sm ghost col-fx' + (col.formulaError ? ' err' : '') + '" data-col="' + col.key +
           '" title="' + escapeAttr(col.formulaError ? (t('fcErrorTitlePrefix') + col.formulaError) : t('fcEditTitle')) + '">ƒx</button>' : '';
-        return '<th class="' + (col.type === 'number' ? 'num' : '') + (sorted ? ' sorted' : '') + '" data-col="' + col.key + '">' +
-          fxBtn +
-          '<span class="th-label" data-col="' + col.key + '">' + escapeHtml(col.label) + '</span>' +
-          '<span class="sort-ic">' + ic + '</span>' +
-          '<button type="button" class="btn sm ghost icon col-del" data-col="' + col.key + '" title="' + escapeAttr(t('delColTitle')) + '" aria-label="' + escapeAttr(t('delColTitle')) + '">' + uiIcon('x') + '</button></th>';
-      }).join('') +
-      '<th style="width:34px"></th>' +
-      '</tr><tr class="filter-row">' +
-      '<td></td>' +
-      state.columns.map(function (col) {
-        var f = state.filters[col.key];
-        var cfOn = state.condFormat[col.key] && state.condFormat[col.key].mode && state.condFormat[col.key].mode !== 'none';
-        var cfBtn = '';
-        if (col.type === 'number' || col.type === 'date') {
-          var minV = f && f.min != null ? f.min : '', maxV = f && f.max != null ? f.max : ''; if (col.type === 'date') { minV = isValidDateInputValue(minV) ? minV : ''; maxV = isValidDateInputValue(maxV) ? maxV : ''; }
-          var inType = col.type === 'date' ? 'date' : 'number';
-          return '<td><div class="filter-cell"><div class="filter-range">' +
-            '<input class="filter-in" type="' + inType + '" data-col="' + col.key + '" data-k="min" value="' + escapeAttr(minV) + '" placeholder="' + escapeAttr(t('filterMin')) + '">' +
-            '<input class="filter-in" type="' + inType + '" data-col="' + col.key + '" data-k="max" value="' + escapeAttr(maxV) + '" placeholder="' + escapeAttr(t('filterMax')) + '">' +
-            '</div>' + cfBtn + '</div></td>';
-        }
-        var q = f && f.q ? f.q : '';
-        return '<td><div class="filter-cell"><input class="filter-in" type="text" data-col="' + col.key + '" data-k="q" value="' + escapeAttr(q) + '" placeholder="' + escapeAttr(t('filterQ')) + '">' + cfBtn + '</div></td>';
-      }).join('') +
-      '<td></td></tr></thead>';
+        return '<th class="' + (sorted ? 'sorted' : '') + '" data-col="' + col.key + '"><span class="cl" aria-hidden="true">' + colLetter(i) + '</span><span class="hd">' + fxBtn +
+          '<span class="th-label" data-col="' + col.key + '" title="' + escapeAttr(col.label) + '">' + escapeHtml(col.label) + '</span>' +
+          '<button type="button" class="btn sm ghost icon th-menu' + (on ? ' active' : '') + '" data-col="' + col.key + '" aria-label="' + escapeAttr(t('mMenu') + ' ' + col.label) + '">' + uiIcon(state.filters[col.key] ? 'filter' : sorted ? (state.sortDir === 'asc' ? 'arrow-up' : 'arrow-down') : 'chevron-down') + '</button></span></th>';
+      }).join('') + '</tr></thead>';
 
     /* คำนวณช่วง min/max ของแต่ละคอลัมน์ที่ตั้งจัดรูปแบบแบบ "มาตราสี"/"แถบข้อมูล" ไว้ล่วงหน้าครั้งเดียว
        (ไม่ใช่คำนวณซ้ำทุกเซลล์ — ข้อมูลอาจมีหลายพันแถว) */
@@ -1628,7 +1605,7 @@
     });
     function renderDataRow(row) {
       return '<tr data-id="' + row.__id + '">' +
-        '<td><input type="checkbox" class="rowchk" data-id="' + row.__id + '"' + (state.selected[row.__id] ? ' checked' : '') + '></td>' +
+        '<td class="rn"><input type="checkbox" class="rowchk" data-id="' + row.__id + '" aria-label="' + escapeAttr(t('unitRows') + ' ' + rowNo[row.__id]) + '"' + (state.selected[row.__id] ? ' checked' : '') + '><span>' + rowNo[row.__id] + '</span></td>' +
         state.columns.map(function (col) {
           var v = cellEditValue(row[col.key], col.type);
           var inputType = inputTypeForCell(v, col.type);
@@ -1637,7 +1614,6 @@
           return '<td class="' + (col.type === 'number' ? 'num' : '') + (col.formula ? ' formula-cell' : '') + '" data-id="' + row.__id + '" data-col="' + col.key + '"' + cellCfStyle(col, row, cfRanges) + '><input class="input cell-in" type="' + inputType +
             '" data-id="' + row.__id + '" data-col="' + col.key + '" value="' + escapeAttr(v) + '"' + (col.type === 'number' ? ' step="any"' : '') + (col.formula ? ' readonly tabindex="-1"' : '') + '></td>';
         }).join('') +
-        '<td class="rowdel"><button type="button" class="btn sm ghost icon del1" data-id="' + row.__id + '" title="' + escapeAttr(t('delRowTitle')) + '" aria-label="' + escapeAttr(t('delRowTitle')) + '">' + uiIcon('x') + '</button></td>' +
         '</tr>';
     }
     /* จัดกลุ่ม (Group by + Subtotal) — เมื่อเปิดใช้งาน แสดงข้อมูลที่ผ่านตัวกรอง/เรียงแล้ว "ทั้งหมด" โดยไม่
@@ -1672,7 +1648,7 @@
           var nums = g.rows.map(function (r) { return r[subCol.key]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); });
           if (nums.length) subVal = nums.reduce(function (a, b) { return a + b; }, 0);
         }
-        tbody += '<tr class="group-row"><td colspan="' + (state.columns.length + 2) + '">' +
+        tbody += '<tr class="group-row"><td colspan="' + (state.columns.length + 1) + '">' +
           '<button type="button" class="btn sm ghost icon group-toggle" data-gkey="' + escapeAttr(g.key) + '">' + uiIcon(collapsed ? 'chevron-right' : 'chevron-down') + '</button>' +
           '<b class="group-name">' + escapeHtml(g.key) + '</b>' +
           '<span class="group-count">' + g.rows.length.toLocaleString(locale()) + ' ' + escapeHtml(t('unitRows')) + '</span>' +
@@ -1687,7 +1663,6 @@
     tbody += '</tbody>';
     dataTableEl.innerHTML = thead + tbody;
     var dataEmptyEl=$('dataEmpty'); if(dataEmptyEl){dataEmptyEl.textContent=t('dataEmptyTxt');dataEmptyEl.style.display=all.length?'none':'block';}
-    applyFreezeOffsets();
     var gbBtn=$('groupByBtn'); if(gbBtn) gbBtn.classList.toggle('active', !!state.groupBy);
 
     /* ปิด pager เวลาจัดกลุ่มอยู่ (แสดงทุกแถวรวดเดียว ไม่แบ่งหน้า) — โชว์ข้อความอธิบายแทน */
@@ -1696,23 +1671,18 @@
     wireTableEvents();
     wireCellSelection();
     wireCellKeyboardNav();
-    renderCellSelOverlay();
     if(window.TanotDashboardHooks && typeof window.TanotDashboardHooks.afterTableRender === 'function'){ try{window.TanotDashboardHooks.afterTableRender();}catch(hookErr){console.error(hookErr);} }
-    $('dataMeta').textContent = (state.fileName || '') + dataMetaSheetSuffix() +
-      ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows') +
-      (all.length !== state.rows.length ? t('metaFilteredSuffix', { m: all.length.toLocaleString(locale()) }) : '');
-    updateStatRow(all.length);
+    applyFreezeOffsets(); renderCellSelOverlay(); // หลัง hook เพราะ hook เป็นตัวใส่ความกว้างคอลัมน์ที่บันทึกไว้
     updateSelectionUI();
   }
-
-  /* แถบสถิติด่วนบนสุด (รายการทั้งหมด/คอลัมน์/กำลังแสดง) — แยกออกมาจาก renderTable() เพราะต้องอัปเดตด้วยตอน
-     สลับภาษา แม้กำลังอยู่ในมุมมองแดชบอร์ด (ซึ่งไม่เรียก renderTable()) ไม่งั้นแถบนี้ค้างเป็นภาษาเดิม */
-  function updateStatRow(shownCount) {
-    if (shownCount === undefined) shownCount = getFilteredSorted().length;
-    $('statRow').style.display = 'grid';
-    $('statTotal').innerHTML = state.rows.length.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
-    $('statCols').innerHTML = state.columns.length.toLocaleString(locale()) + ' <span class="unit">' + t('unitCols') + '</span>';
-    $('statShown').innerHTML = shownCount.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
+  function colLetter(i) { var s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; }
+  /* แถบสถานะใต้ตาราง: จำนวนแถว/คอลัมน์ + ปุ่มที่ใช้ได้เฉพาะตอนมีตัวกรองหรือเลือกแถวไว้ */
+  function updateSheetFoot(sel) {
+    var n = getFilteredSorted().length, fil = n !== state.rows.length || !!state.globalQuery || Object.keys(state.filters).length > 0;
+    $('dataMeta').textContent = (state.combineMode || state.sheetNames.length > 1 ? dataMetaSheetSuffix().slice(3) + ' · ' : '') + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows') +
+      (n !== state.rows.length ? t('metaFilteredSuffix', { m: n.toLocaleString(locale()) }) : '') + ' · ' + state.columns.length.toLocaleString(locale()) + ' ' + t('unitCols') + (sel ? t('shSelRows', { n: sel.toLocaleString(locale()) }) : '');
+    $('clearFilterBtn').hidden = !fil; $('delSelBtn').hidden = !sel;
+    $('dataCard').classList.toggle('q', !!state.globalQuery);
   }
 
   /* ── ตารางข้อมูลอ่านอย่างเดียวในมุมมองแดชบอร์ด — ไม่มีช่องแก้ไข/checkbox/ลบแถว ต่างจาก renderTable()
@@ -1844,8 +1814,8 @@
      (หลัง render ใหม่ทั้งตาราง) และจาก event ของ checkbox เดี่ยวๆ (ไม่ต้อง render ใหม่ทั้งตาราง) */
   function updateSelectionUI() {
     var selCount = Object.keys(state.selected).filter(function (k) { return state.selected[k]; }).length;
-    $('delSelBtn').disabled = selCount === 0;
-    $('statSelected').innerHTML = selCount.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
+    updateSheetFoot(selCount);
+    [].forEach.call($('dataTable').querySelectorAll('tbody tr[data-id]'), function (tr) { tr.classList.toggle('sel', !!state.selected[tr.getAttribute('data-id')]); });
   }
 
   function renderPager(total, totalPages) {
@@ -1860,11 +1830,8 @@
   }
 
   function wireTableEvents() {
-    /* ลบคอลัมน์ (ปุ่ม ✕ ในหัวตาราง) — stopPropagation กันไม่ให้ไปโดน listener เรียงคอลัมน์ของ th ด้วย */
-    [].forEach.call($('dataTable').querySelectorAll('.col-del'), function (btn) {
-      btn.addEventListener('click', function (e) { e.stopPropagation(); deleteColumn(btn.getAttribute('data-col')); });
-    });
     /* แก้ไขสูตร (ปุ่ม ƒx ในหัวคอลัมน์สูตร) */
+    [].forEach.call($('dataTable').querySelectorAll('.th-menu'), function (btn) { btn.addEventListener('click', function (e) { e.stopPropagation(); openColumnMenu(btn.getAttribute('data-col'), btn); }); });
     [].forEach.call($('dataTable').querySelectorAll('.col-fx'), function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -1872,50 +1839,25 @@
         if (col) openFormulaColumnPopover(col, btn);
       });
     });
-    /* เปลี่ยนชื่อคอลัมน์ (ดับเบิลคลิกที่ชื่อ) — หน่วง single-click เพื่อไม่ให้ sort/renderTable()
-       แทนที่ span ก่อน event dblclick จะเกิด ทำให้ชื่อคอลัมน์แก้ไม่ได้ */
-    [].forEach.call($('dataTable').querySelectorAll('.th-label'), function (span) {
-      span.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); renameColumn(span.getAttribute('data-col')); });
-    });
-    /* เรียงคอลัมน์ — single click ถูกหน่วงเล็กน้อยเพื่อเปิดทางให้ double-click ใช้ rename ได้ */
-    [].forEach.call($('dataTable').querySelectorAll('thead tr:first-child th[data-col]'), function (th) {
-      var sortTimer = null;
+    /* หัวคอลัมน์: คลิก = เลือกทั้งคอลัมน์ · ดับเบิลคลิก = เปลี่ยนชื่อ */
+    [].forEach.call($('dataTable').querySelectorAll('thead th[data-col]'), function (th) {
+      var key = th.getAttribute('data-col');
       th.addEventListener('click', function (e) {
-        if (e.target.closest('.th-label,.col-del,.col-fx,.th-fbtn,.th-tools,.col-grip')) return;
-        if (sortTimer) clearTimeout(sortTimer);
-        sortTimer = setTimeout(function () {
-          var key = th.getAttribute('data-col');
-          if (state.sortCol !== key) { state.sortCol = key; state.sortDir = 'asc'; }
-          else if (state.sortDir === 'asc') { state.sortDir = 'desc'; }
-          else { state.sortCol = null; state.sortDir = null; }
-          state.page = 1;
-          renderTable();
-          sortTimer = null;
-        }, 220);
+        var trs = $('dataTable').querySelectorAll('tbody tr[data-id]'); if (!trs.length || e.target.closest('button,.col-grip')) return;
+        state.cellSel = { id0: +trs[0].getAttribute('data-id'), col0: key, id1: +trs[trs.length - 1].getAttribute('data-id'), col1: key };
+        renderCellSelOverlay();
       });
-      th.addEventListener('dblclick', function (e) {
-        if (sortTimer) { clearTimeout(sortTimer); sortTimer = null; }
-        var label=e.target.closest('.th-label');
-        if(label){ e.preventDefault(); e.stopPropagation(); renameColumn(th.getAttribute('data-col')); }
-      });
-    });
-    /* กรองต่อคอลัมน์ */
-    [].forEach.call($('dataTable').querySelectorAll('.filter-in'), function (inp) {
-      inp.addEventListener('input', function () {
-        var col = inp.getAttribute('data-col'), k = inp.getAttribute('data-k');
-        if (!state.filters[col]) state.filters[col] = {};
-        state.filters[col][k] = inp.value;
-        state.page = 1;
-        renderTable();
-        /* คืนโฟกัสให้ input เดิมหลัง re-render (render ทั้งตารางใหม่ทุกครั้ง) */
-        var again = $('dataTable').querySelector('.filter-in[data-col="' + col + '"][data-k="' + k + '"]');
-        if (again) { again.focus(); var val = again.value; again.value = ''; again.value = val; }
-      });
+      th.addEventListener('dblclick', function (e) { if (!e.target.closest('button,.col-grip')) { e.preventDefault(); renameColumn(key); } });
     });
     /* แก้ไขเซลล์ */
     [].forEach.call($('dataTable').querySelectorAll('td .cell-in'), function (inp) {
       var origVal = inp.value;
-      inp.addEventListener('focus', function () { origVal = inp.value; });
+      inp.addEventListener('focus', function () {
+        origVal = inp.value;
+        var id = +inp.getAttribute('data-id'), col = inp.getAttribute('data-col'), c = state.cellSel;
+        if (!c || c.id1 !== id || c.col1 !== col) { state.cellSel = { id0: id, col0: col, id1: id, col1: col }; renderCellSelOverlay(); }
+      });
+      inp.addEventListener('input', function () { $('cellBar').value = inp.value; });
       inp.addEventListener('change', function () {
         if (inp.value === origVal) return;
         pushHistory();
@@ -1940,13 +1882,6 @@
         if (hdrChk.checked) state.selected[id] = true; else delete state.selected[id];
       });
       updateSelectionUI();
-    });
-    /* ลบทีละแถว */
-    [].forEach.call($('dataTable').querySelectorAll('.del1'), function (btn) {
-      btn.addEventListener('click', function () {
-        pushHistory();
-        deleteRows([+btn.getAttribute('data-id')]);
-      });
     });
     /* ยุบ/ขยายกลุ่ม (ปุ่ม ▼/▶ ในแถวหัวกลุ่ม ตอนจัดกลุ่มอยู่) — ไม่ต้อง pushHistory() เพราะไม่ใช่การแก้ข้อมูล
        แค่สลับการแสดงผล ไม่กระทบ undo/redo */
@@ -1975,8 +1910,30 @@
     /* ค่าที่เพิ่งพิมพ์อาจทำให้ชนิดข้อมูลของคอลัมน์นี้เปลี่ยนไปจากเดิม (เช่น พิมพ์ตัวอักษรลงคอลัมน์ตัวเลข) —
        คำนวณชนิดใหม่จากข้อมูลทั้งคอลัมน์เสมอหลังแก้ไข กันตารางแสดงผลผิดเพี้ยน */
     if (col) col.type = inferColumnType(state.rows.map(function (r) { return r[col.key]; }));
-    renderTable();
     persistDebounced();
+    /* วาดหลังย้ายโฟกัสเสร็จ แล้วคืนโฟกัสให้ช่องเดิม — ไม่งั้นกรอกต่อเนื่องด้วย Tab/Enter/คลิกช่องถัดไปไม่ได้ */
+    setTimeout(function () {
+      var a = document.activeElement, on = a && a.classList.contains('cell-in') && [a.getAttribute('data-id'), a.getAttribute('data-col')];
+      renderTable();
+      var td = on && cellTd(on[0], on[1]); if (td) { td.firstChild.focus({ preventScroll: true }); try { td.firstChild.select(); } catch (e) {} }
+    }, 0);
+  }
+  function openColumnMenu(key, anchor) {
+    var i = state.columns.map(function (c) { return c.key; }).indexOf(key), col = state.columns[i]; if (!col) return;
+    var M = [['asc', 'arrow-up', 'mSortAsc'], ['desc', 'arrow-down', 'mSortDesc'], ['filter', 'filter', 'mFilter'], ['freeze', 'pin', state.freezeCols === i + 1 ? 'mUnfreeze' : 'mFreeze'], ['cond', 'sliders-horizontal', 'shCond'], col.formula && ['fx', 'sigma', 'mFormula'], ['name', 'pencil', 'mRename'], ['del', 'trash-2', 'delColTitle']].filter(Boolean);
+    openPopover('<div class="sh-menu">' + M.map(function (m) { return '<button type="button" class="btn ghost" data-m="' + m[0] + '">' + uiIcon(m[1]) + escapeHtml(t(m[2])) + '</button>'; }).join('') + '</div>', anchor, function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-m]'), m = b && b.getAttribute('data-m'); if (!m) return;
+        close(); anchor = $('dataTable').querySelector('.th-menu[data-col="' + key + '"]');
+        if (m === 'asc' || m === 'desc') { var same = state.sortCol === key && state.sortDir === m; state.sortCol = same ? null : key; state.sortDir = same ? null : m; state.page = 1; renderTable(); }
+        else if (m === 'filter') window.TanotDashboardHooks.filter(key, anchor);
+        else if (m === 'freeze') { state.freezeCols = state.freezeCols === i + 1 ? 0 : i + 1; renderTable(); persistDebounced(); }
+        else if (m === 'cond') openCondFormatPopover(col, anchor);
+        else if (m === 'fx') openFormulaColumnPopover(col, anchor);
+        else if (m === 'name') renameColumn(key);
+        else deleteColumn(key);
+      });
+    });
   }
 
   function addRow() {
@@ -2415,7 +2372,15 @@
     el.hidden = false;
     el.innerHTML = parts.map(function (p) { return '<span>' + escapeHtml(p[0]) + '<b>' + escapeHtml(p[1]) + '</b></span>'; }).join('');
   }
+  function updateCellBar() {
+    var c = state.cellSel, i = c ? state.columns.map(function (q) { return q.key; }).indexOf(c.col0) : -1, r = c && state.rows.map(function (q) { return q.__id; }).indexOf(c.id0), bar = $('cellBar'), col = state.columns[i], ok = !!col && r >= 0;
+    $('cellRef').textContent = ok ? colLetter(i) + (r + 1) : '';
+    bar.disabled = !ok; bar.readOnly = ok && !!col.formula;
+    bar.inputMode = ok && col.type === 'number' ? 'decimal' : 'text';
+    bar.value = !ok ? '' : col.formula ? '=' + col.formula : cellEditValue(state.rows[r][col.key], col.type);
+  }
   function renderCellSelOverlay(previewIdx) {
+    updateCellBar();
     var wrap = $('dataTableWrap');
     [].forEach.call(wrap.querySelectorAll('.cellsel-box,.cellsel-handle,.cellsel-fillpreview,.cellsel-autofill'), function (el) { el.remove(); });
     [].forEach.call(wrap.querySelectorAll('td.cellsel-in'), function (td) { td.classList.remove('cellsel-in'); });
@@ -4215,7 +4180,6 @@
     window.scrollTo(0, 0);
   }
   function showReport() {
-    $('dataMeta').textContent = (state.fileName || state.reportName || '') + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
     toggleHome(false);
     setView('dashboard');
     persistDebounced();
@@ -4228,7 +4192,7 @@
     lastSavedResume = draft;
     state.reportId = null; state.reportName = null;
     applyReportData({ columns: [], rows: [] });
-    ['dataCard', 'dashboardView', 'clientView', 'customView', 'dashExportToolbar', 'dashBgToolbar', 'statRow'].forEach(function (id) { $(id).style.display = 'none'; });
+    ['dataCard', 'dashboardView', 'clientView', 'customView', 'dashExportToolbar', 'dashBgToolbar'].forEach(function (id) { $(id).style.display = 'none'; });
     $('utilityMenuPanel').hidden = true;
     if (closeActivePopover) closeActivePopover();
     $('fileInput').value = '';
@@ -4309,6 +4273,10 @@
     $('undoBtn').addEventListener('click', undo);
     $('redoBtn').addEventListener('click', redo);
     $('clearFilterBtn').addEventListener('click', clearAllFilters);
+    $('cellBar').addEventListener('change', function () { var c = state.cellSel; if (!c || this.readOnly) return; pushHistory(); commitCellEdit(c.id0, c.col0, this.value); });
+    $('cellBar').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); else if (e.key === 'Escape') { updateCellBar(); this.blur(); } });
+    $('cellFx').addEventListener('click', function () { var c = state.cellSel, col = c && state.columns.filter(function (q) { return q.key === c.col0 && q.formula; })[0]; openFormulaColumnPopover(col || null, $('cellFx')); });
+    $('shTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; $('dataCard').setAttribute('data-tab', b.getAttribute('data-tab')); [].forEach.call(this.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }); });
     $('dataHealthBtn').addEventListener('click', function () { openDataHealthPopover($('dataHealthBtn')); });
     $('freezeColBtn').addEventListener('click', function () { openFreezeColPopover($('freezeColBtn')); });
     $('groupByBtn').addEventListener('click', function () { openGroupByPopover($('groupByBtn')); });

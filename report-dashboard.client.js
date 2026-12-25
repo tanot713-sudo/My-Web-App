@@ -113,6 +113,7 @@
     evidence(add); // ท้ายสุดเป็นเอกสารแนบ: ยาวตามจำนวนงาน ไม่ดันหน้าลงนามออกไป
     return O;
   }
+  function proof(x) { var e = ev(x); return '<div class="rc-ph">' + [['b', L('ก่อน', 'Before')], ['a', L('หลัง', 'After')]].map(function (q) { return e[q[0]] ? '<figure><img src="' + esc(e[q[0]]) + '" alt="' + esc(q[1] + ' ' + x.t) + '"><figcaption>' + q[1] + '</figcaption></figure>' : ''; }).join('') + (e.s ? '<figure class="sg">' + ink(e.s) + '<figcaption>' + esc(e.w || L('ผู้รับงาน', 'Accepted by')) + ' · ' + dt(e.d) + '</figcaption></figure>' : '') + '</div>'; }
   function evidence(add) {
     var J = doneJobs(); jobs = {}; if (!J.length) return; J.forEach(function (x) { jobs[ek(x)] = x; });
     var has = function (f) { return J.some(function (x) { return f(x); }); }, res = function (x) { return ev(x).r || x.res || ''; }, rc = function (x) { return ev(x).w || x.recv || ''; };
@@ -122,7 +123,7 @@
     add('ev', 12, L('งานที่ส่งมอบ', 'Delivered work') + ' <small class="rv-n">' + num(J.length) + '</small>',
       '<div class="rc-scr">' + table('', H, J.slice(0, 200).map(function (x) { return H.map(function (h, i) { return i ? h[2](x) : '<b>' + esc(x.t) + '</b><small>' + [K.m().roles.id && x.id !== x.t ? esc(x.id) : '', where(x)].filter(Boolean).join(' · ') + '</small>'; }); })) + '</div>' + (J.length > 200 ? '<p class="rc-more">' + L('และอีก ' + num(J.length - 200) + ' งาน', 'and ' + num(J.length - 200) + ' more') + '</p>' : '') +
       (full.length ? '<div class="rc-jobs">' + full.map(function (x) {
-        var e = ev(x); return '<div class="rc-job"><div class="rc-jh"><b>' + esc(x.t) + '</b><button type="button" class="btn ghost sm rc-ed" data-job="' + esc(ek(x)) + '">' + L('แก้', 'Edit') + '</button></div><div class="rc-ph">' + [['b', L('ก่อน', 'Before')], ['a', L('หลัง', 'After')]].map(function (q) { return e[q[0]] ? '<figure><img src="' + esc(e[q[0]]) + '" alt="' + esc(q[1] + ' ' + x.t) + '"><figcaption>' + q[1] + '</figcaption></figure>' : ''; }).join('') + (e.s ? '<figure class="sg">' + ink(e.s) + '<figcaption>' + esc(e.w || L('ผู้รับงาน', 'Accepted by')) + ' · ' + dt(e.d) + '</figcaption></figure>' : '') + '</div></div>';
+        return '<div class="rc-job"><div class="rc-jh"><b>' + esc(x.t) + '</b><button type="button" class="btn ghost sm rc-ed" data-job="' + esc(ek(x)) + '">' + L('แก้', 'Edit') + '</button></div>' + proof(x) + '</div>';
       }).join('') + '</div>' : ''), edit('ev', L('แนบหลักฐาน', 'Add evidence')));
   }
   /* ลายเซ็นท้ายเอกสารผูกกับข้อมูลที่เซ็น: ข้อมูล/ข้อความ/เกณฑ์เปลี่ยน = ลายเซ็นไม่ขึ้นจนกว่าจะเซ็นใหม่ */
@@ -132,11 +133,12 @@
   }
 
   function title() { var m = K.m(); return C.ti || (m.tpl && m.spec.l && M.SPEC[m.tpl] ? L('รายงาน' + L(m.spec.l), L(m.spec.l) + ' report') : app.state.reportName || L('รายงาน', 'Report')); }
+  function load(a) { app = a; C = a.state.rv.client || {}; ['hide', 'tg', 'ev', 'p'].forEach(function (k) { C[k] = C[k] || {}; }); P = C.p[pkey()] || {}; }
   function render(a) {
     app = a; host = document.getElementById('rcView');
     if (!host.__wired) { host.__wired = 1; host.addEventListener('click', onClick); }
     if (!K.prep(a)) { host.innerHTML = '<div class="card">' + K.none(L('ไฟล์นี้ยังไม่มีข้อมูล', 'This file has no data yet')) + '</div>'; return; }
-    C = a.state.rv.client || {}; ['hide', 'tg', 'ev', 'p'].forEach(function (k) { C[k] = C[k] || {}; }); P = C.p[pkey()] || {};
+    load(a);
     var R = results(), O = sections(R), r = K.rng(), m = K.m(), j = R.filter(function (q) { return q.ok != null; }), ok = j.filter(function (q) { return q.ok; }).length, D = lists();
     avail = O.map(function (q) { return [q[0], q[2].replace(/ <small.*/, '')]; });
     var span = r || (m.dated ? [m.first, m.last] : null), kv = [[L('งวด', 'Period'), span ? day(span[0]) + ' – ' + day(span[1]) : day(m.now)], C.no && [L('สัญญา', 'Contract'), esc(C.no)], C.by && [L('ผู้จัดทำ', 'Prepared by'), esc(C.by)]].filter(Boolean);
@@ -148,7 +150,7 @@
       (miss.length ? '<div class="rc-add rc-ed">' + miss.map(function (k) { return '<button type="button" class="btn ghost" data-a="l:' + k + '">' + ic('plus') + D[k].t + '</button>'; }).join('') + '</div>' : '');
     K.syncBar();
   }
-  function save() { C.p[pkey()] = P; app.state.rv.client = C; app.persist(); render(app); }
+  function save() { C.p[pkey()] = P; app.state.rv.client = C; app.persist(); app.rerender(); }
 
   /* ── กล่องแก้ไข ── */
   function dlg(t, body, ok, wire) {
@@ -210,12 +212,19 @@
   function pickJob() {
     dlg(L('แนบหลักฐาน', 'Add evidence'), '<div class="rc-pickl">' + Object.keys(jobs).slice(0, 200).map(function (k) { var x = jobs[k], e = ev(x), n = [e.b && L('รูปก่อน', 'Before'), e.a && L('รูปหลัง', 'After'), e.s && L('ลายเซ็น', 'Signature')].filter(Boolean); return '<button type="button" class="rv-li list-row" data-job="' + esc(k) + '"><span class="grow"><b>' + esc(x.t) + '</b><small>' + [where(x), day(x.end || x.d)].filter(Boolean).join(' · ') + '</small></span>' + (n.length ? pill(n.length === 3 ? 'ok' : '', n.length === 3 ? L('ครบ', 'Complete') : n.join(' · ')) : '') + '</button>'; }).join('') + '</div>', null, function (d) { d.addEventListener('click', function (e) { var b = e.target.closest('[data-job]'); if (b) { d.close(); editJob(b.getAttribute('data-job')); } }); });
   }
-  function editJob(k) {
+  function editJob(k, then) {
     var x = jobs[k]; if (!x) return; var o = Object.assign({}, ev(x)), s0 = o.s;
     dlg(esc(x.t), photo('b', L('รูปก่อน', 'Before photo'), o.b) + photo('a', L('รูปหลัง', 'After photo'), o.a) + fld('r', L('ผลงาน', 'Result'), o.r || x.res, 'area') + fld('w', L('ผู้รับงาน', 'Accepted by'), o.w || x.recv) + pad(o.s), function (d) {
       o.r = val(d, 'r'); o.w = val(d, 'w'); if (o.r === (x.res || '')) delete o.r; if (o.w === (x.recv || '')) delete o.w; if (o.s !== s0) o.d = K.iso(new Date()); if (!o.s) { delete o.s; delete o.d; }
-      if (Object.keys(o).some(function (q) { return o[q]; })) C.ev[k] = o; else delete C.ev[k];
+      if (Object.keys(o).some(function (q) { return o[q]; })) C.ev[k] = o; else delete C.ev[k]; if (then) setTimeout(then, 0);
     }, function (d) { wirePhotos(d, o, 1280, 'image/jpeg'); wirePad(d, o); });
+  }
+  /* รายละเอียดของงานที่เสร็จแล้ว (เปิดจากแดชบอร์ด): รูปก่อน/หลัง + เซ็นรับงานหน้างาน · เก็บที่เดียวกับหลักฐานในฉบับลูกค้า */
+  function job(d, x, a, again) {
+    if (!EVT[K.m().tpl] || x.open !== false) return; load(a); var k = ek(x), e = ev(x), b = document.createElement('button'); jobs[k] = x;
+    if (e.b || e.a || e.s) d.querySelector('.rv-kv').insertAdjacentHTML('beforebegin', proof(x));
+    b.type = 'button'; b.className = 'btn primary'; b.innerHTML = ic('pen-tool') + (e.s ? L('แก้การรับงาน', 'Edit sign-off') : L('แนบรูปและเซ็นรับงาน', 'Add photos and sign'));
+    b.onclick = function () { d.close(); editJob(k, again); }; d.querySelector('.dialog-foot').appendChild(b);
   }
   function signDoc(k) {
     var o = {}; dlg(k === 'sa' ? L('ผู้จัดทำ', 'Prepared by') : L('ผู้ตรวจรับ', 'Accepted by'), fld('n', L('ชื่อ', 'Name'), P[k] && P[k].n || (k === 'sa' ? C.by : '')) + pad(''), function (d) { if (o.s) P[k] = { s: o.s, n: val(d, 'n'), d: K.iso(new Date()), f: print() }; else delete P[k]; }, function (d) { wirePad(d, o); });
@@ -234,5 +243,5 @@
     if (on) { if (was == null) was = r.getAttribute('data-theme') || ''; r.setAttribute('data-theme', 'light'); } else if (was != null) { r.setAttribute('data-theme', was); was = null; }
     el.classList.toggle('rc-paper', !!on); el.classList.toggle('rc-fixed', !!(on && fixed));
   }
-  w.ReportClient = { render: render, paper: paper, title: function () { return title(); } };
+  w.ReportClient = { render: render, job: job, paper: paper, title: function () { return title(); } };
 })(window);
