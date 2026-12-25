@@ -105,7 +105,7 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 </section>
 
 <section class="card stack" id="estErrs" role="alert" hidden></section>
-<section class="card" id="jobCard" hidden><div class="card-head"><h2 data-i18n="est.jobs">งานประเมินของฉัน</h2><small class="es-col" data-i18n="est.profitS">กำไร</small></div><div id="jobList"></div></section>
+<section class="card" id="jobCard" hidden><div class="card-head"><h2 data-i18n="est.jobs">งานประเมินของฉัน</h2><small class="es-col" data-i18n="est.profitS">กำไร</small></div><p class="es-wins" id="jobWins" hidden></p><div id="jobList"></div><label class="es-min"><span data-i18n="est.min">กำไรขั้นต่ำ</span><input class="input" id="estMin" type="number" inputmode="decimal" min="0" max="50" step="0.5"><span>%</span></label></section>
 
 <section class="card stack" id="histCard" hidden>
   <div class="card-head"><h2 data-i18n="run.cardHist">ประวัติใน Google Drive</h2></div>
@@ -122,6 +122,7 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
   <div class="es-bar">
     <button class="btn ghost icon" id="estBack" aria-label="กลับไปงานประเมินของฉัน" data-i18n-attr="aria-label:est.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
     <h1 id="estName" data-i18n-skip></h1>
+    <select class="select" id="estStatusSel" aria-label="สถานะงาน" data-i18n-attr="aria-label:est.status"><option value="draft" data-i18n="est.s_draft">ร่าง</option><option value="sent" data-i18n="est.s_sent">ยื่นแล้ว</option><option value="won" data-i18n="est.s_won">ได้งาน</option><option value="lost" data-i18n="est.s_lost">ไม่ได้งาน</option></select>
     <button class="btn" id="estTry" aria-expanded="false" aria-controls="tryBox"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sliders-horizontal"/></svg><span data-i18n="est.tryIt">ลองปรับราคา</span></button>
     <button class="btn primary" id="estExcel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="est.excel">สร้าง Excel</span></button>
   </div>

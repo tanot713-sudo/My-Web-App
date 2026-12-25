@@ -235,7 +235,8 @@ function runPage(h) {
       ['pm-compare', async (p) => { await dom(p, '[data-sec="pm"]'); await dom(p, '#cmpBtn'); await settle(p, 1200); }],
       ['excel-fill-warn', async (p) => { await p.evaluate(() => { window.__pyBadXlsx = true; }); await dom(p, '#estExcel'); await p.waitForSelector('#files .callout.warn', { timeout: 8000 }).catch(() => {}); await settle(p, 600); }],
       ['excel-fail', async (p) => { await p.evaluate(() => { window.__pyFail = true; }); await dom(p, '#estExcel'); await settle(p, 900); }],
-      ['jobs', async (p) => { await dom(p, '#estBack'); await settle(p, 400); }],
+      ['status-low', async (p) => { await p.selectOption('#estStatusSel', 'lost'); await p.evaluate(() => { localStorage.setItem('tanot:est:min', '40'); }); await dom(p, '#estTry'); await dom(p, '[data-m="0.2"]'); await dom(p, '[data-sec="over"]'); await settle(p, 300); }],
+      ['jobs', async (p) => { await dom(p, '#estBack'); await p.evaluate(() => { const i = document.getElementById('estMin'); i.value = '40'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(p, 400); }],
       ['history', async (p) => { await dom(p, '#histBtn'); await settle(p, 900); }],
       ['history-use', async (p) => { await dom(p, '[data-act="use"]'); await settle(p, 900); }]
     ]
