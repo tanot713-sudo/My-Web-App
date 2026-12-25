@@ -1,6 +1,7 @@
 /* Tanot — แผนที่วงเดินทางของหน้าประเมินราคา (window.EstMap) · SVG จาก thai-provinces.js ไม่โหลดแผนที่ออนไลน์ ไม่ส่งพิกัดออกนอกเครื่อง
-   EstMap.mount(el, data, pick, at) วาดและวาดใหม่เมื่อกล่องเปลี่ยนขนาด · pick = เลขวงที่เลือก, null = จุดอย่างเดียวไม่มีเส้น · at = สถานที่ที่เลือก (เลขใน places)
+   EstMap.mount(el, data, pick, at, o) วาดและวาดใหม่เมื่อกล่องเปลี่ยนขนาด · pick = เลขวงที่เลือก, null = จุดอย่างเดียวไม่มีเส้น · at = สถานที่ที่เลือก (เลขใน places)
    จุดใหญ่ตามชั่วโมงงาน PM · เลือกวงแล้ว = เส้นทางกับเลขลำดับของวงนั้น จุดอื่นจาง ตำแหน่งไม่ขยับ
+   o.car = จุดที่รถอยู่ (0 = สำนักงาน, n = จุดที่ n, ตัวสุดท้าย = กลับถึง) · o.zoom = ขยายตัวอักษรกับหมุดตามขนาดจอนำเสนอ · EstMap.drive(el, k) = รถวิ่งไปจุด k
    ตำแหน่ง/ลำดับ/การหลบกันของหมุดคิดใน est-calc.js · จังหวัดเป็นพื้นหลัง ห้ามใช้บอกว่าสถานีอยู่จังหวัดไหน (เส้นขอบเป็นแบบย่อ) */
 (function () {
   'use strict';
@@ -25,8 +26,8 @@
     });
   }
 
-  function draw(el, d, pick, at) {
-    var W = el.clientWidth, H = el.clientHeight;
+  function draw(el, d, pick, at, o) {
+    var z = o.zoom ? o.zoom(el) : 1, W = el.clientWidth / z, H = el.clientHeight / z, car = '';
     if (!W || !H) return;
     var loops = d.circuits.map(function (c, i) { return { i: i, st: C.stops(d, c) }; });
     var free = d.places.filter(function (p) { return !p.circuit && p.lat != null && p.lng != null; });
@@ -60,18 +61,27 @@
     var line = '', pins = free.map(function (p, n) { return pin(p, P[f0 + n], 0, pick != null); }).join('');
     loops.sort(function (a, b) { return (a.i === pick) - (b.i === pick); }).forEach(function (l) { // วงที่เลือกอยู่บนสุด
       var on = l.i === pick, q = [hq].concat(P.slice(l.at, l.at + l.st.length), [hq]), path = 'M' + q.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L');
-      if (on) line = '<g class="es-k" style="' + hue(l.i) + '"><path class="rt0" d="' + path + '"/><path class="rt" d="' + path + '"/></g>';
+      if (on) line = '<g class="es-k" style="' + hue(l.i) + '"><path class="rt0" d="' + path + '"/><path class="rt' + (o.car == null ? '' : ' ahead') + '" d="' + path + '"/>' + (o.car == null ? '' : '<path class="rt gone"/>') + '</g>';
+      if (on && o.car != null) { el.__q = q; car = '<g class="car es-k" style="' + hue(l.i) + '"><g transform="translate(0 -27)"><circle r="13"/>' + ic('car', 0, 0, 17) + '</g></g>'; }
       pins += '<g class="es-k" style="' + hue(l.i) + '">' + l.st.map(function (p, n) { return pin(p, P[l.at + n], on ? n + 1 : 0, pick != null && !on); }).join('') + '</g>';
     });
     el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(T('map')) + '" data-i18n-skip><g transform="translate(' + f.x + ' ' + f.y + ') scale(' + f.k + ')">' + land.map(function (p) { return '<path class="pv" d="' + p[6] + '"/>'; }).join('') + '</g>' + names + line + hits + pins +
-      '<g class="hq"><rect x="' + (hq[0] - 15) + '" y="' + (hq[1] - 15) + '" width="30" height="30" rx="9"/>' + ic('building-2', hq[0], hq[1], 18) + (hqY == null ? '' : '<text x="' + hq[0] + '" y="' + hqY + '">' + esc(d.hq.name) + '</text>') + '</g></svg>';
+      '<g class="hq"><rect x="' + (hq[0] - 15) + '" y="' + (hq[1] - 15) + '" width="30" height="30" rx="9"/>' + ic('building-2', hq[0], hq[1], 18) + (hqY == null ? '' : '<text x="' + hq[0] + '" y="' + hqY + '">' + esc(d.hq.name) + '</text>') + '</g>' + car + '</svg>';
+    if (car) place(el, o.car);
+  }
+  function place(el, k) {
+    var q = el.__q, c = el.querySelector('.car');
+    c.style.transform = 'translate(' + q[k][0].toFixed(1) + 'px,' + q[k][1].toFixed(1) + 'px)';
+    el.querySelector('.gone').setAttribute('d', 'M' + q.slice(0, k + 1).map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'));
   }
 
-  var ro = new ResizeObserver(function (es) { es.forEach(function (e) { if (e.target.__map) e.target.__map(); }); });
-  function mount(el, d, pick, at) {
-    el.__map = function () { draw(el, d, pick, at); };
-    ro.disconnect(); ro.observe(el); // หนึ่งแผนที่ต่อหน้า
+  var ro = new ResizeObserver(function (es) { es.forEach(function (e) { if (e.target.isConnected) e.target.__map(); else ro.unobserve(e.target); }); });
+  function mount(el, d, pick, at, o) {
+    el.__o = o = o || {};
+    el.__map = function () { draw(el, d, pick, at, o); };
+    ro.observe(el);
     provinces().then(function () { if (el.isConnected) el.__map(); });
   }
-  window.EstMap = { mount: mount, hue: hue };
+  function drive(el, k) { el.__o.car = k; if (el.querySelector('.car')) place(el, k); }
+  window.EstMap = { mount: mount, hue: hue, drive: drive };
 })();

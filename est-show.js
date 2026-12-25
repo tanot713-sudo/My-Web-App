@@ -1,0 +1,169 @@
+/* Tanot — นำเสนองานประเมินราคาเต็มจอ (window.EstShow) · EstShow.open(job, ชิ้นส่วนจาก est-view.js) / close()
+   ตัวเลขทุกตัวมาจาก est-calc.js เหมือนแดชบอร์ด หัวสไลด์เขียนจากตัวเลข · หน้าที่ไม่มีข้อมูลไม่ถูกสร้าง (ไม่มีราคา ไม่มีวง ไม่มีชั่วโมง)
+   หน้าการเดินทาง: "ถัดไป" = รถวิ่งทีละสถานี ครบวงแล้วจึงเปลี่ยนหน้า · เต็มจอใช้กล่องใน dialog (dialog เองขอเต็มจอไม่ได้) เครื่องที่ไม่มีเต็มจอ = คลุมหน้าเว็บ */
+(function () {
+  'use strict';
+  var C = window.EstCalc, CUTS = [0, 0.05, 0.1, 0.15], ROWS = 7;
+  var T = OME_I18N.scope('estshow', {
+    th: {
+      show: 'นำเสนอ', prev: 'ก่อนหน้า', next: 'ถัดไป', pages: 'เลือกหน้าที่จะแสดง', exit: 'ปิดการนำเสนอ', at: 'หน้า {a} จาก {b}',
+      cover: 'ปก', sites: 'ที่ตั้งงาน', price: 'ราคาและกำไร', plan: 'แผน PM', walk: 'การเดินทาง', sum: 'สรุป', by: 'ประเมินราคา {d}',
+      hSites: 'ดูแล {n} แห่ง', hLoops: 'ดูแล {n} แห่ง ใน {m} วงเดินทาง', equip: 'อุปกรณ์', hours: 'ชั่วโมง PM ต่อปี', team: 'คนในทีม',
+      hProfit: 'ราคาก่อน VAT {v} เหลือกำไร {p}', hLoss: 'ราคาก่อน VAT {v} ขาดทุน {p}', profit: 'กำไรขั้นต้น', loss: 'ขาดทุน',
+      hFlat: 'งาน PM เดือนละ {v} ชั่วโมง ใกล้กันทุกเดือน', hPeak: 'งาน PM มากสุดเดือน{m} {v} ชั่วโมง', others: 'อีก {n} ระบบ', heat: 'ชั่วโมงแต่ละระบบรายเดือน เลื่อนได้',
+      hWalk: 'ออกพื้นที่ปีละ {n} รอบ รวม {k} กม.', loops: 'วงเดินทาง', line: 'ลำดับสถานีและเวลาขับรถสะสม', leave: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน',
+      hSum: 'เสนอราคา {v} รวม VAT', even: 'เท่าทุนที่ {v} ก่อน VAT', ifP: 'ถ้าราคา', full: 'ตามที่เสนอ', cut: 'ลด {p}'
+    },
+    en: {
+      show: 'Presentation', prev: 'Previous', next: 'Next', pages: 'Choose slides', exit: 'Close presentation', at: 'Slide {a} of {b}',
+      cover: 'Cover', sites: 'Work sites', price: 'Price and profit', plan: 'PM plan', walk: 'Travel', sum: 'Summary', by: 'Estimate, {d}',
+      hSites: '{n} sites covered', hLoops: '{n} sites covered in {m} travel loops', equip: 'equipment items', hours: 'PM hours a year', team: 'people on the team',
+      hProfit: '{v} before VAT leaves {p} profit', hLoss: '{v} before VAT loses {p}', profit: 'Gross profit', loss: 'Loss',
+      hFlat: 'PM takes about {v} hours every month', hPeak: 'PM peaks in {m} at {v} hours', others: '{n} more systems', heat: 'Hours by system and month, scrollable',
+      hWalk: '{n} site trips a year, {k} km in total', loops: 'Travel loops', line: 'Stops and driving time so far', leave: 'Leave', mins: '{v} min', home: 'Back at the office',
+      hSum: 'Our price is {v} with VAT', even: 'Break even at {v} before VAT', ifP: 'If the price is', full: 'As proposed', cut: '{p} lower'
+    }
+  });
+  var job = null, d, U, P, pages = [], off = {}, at = 0, loop = 0, step = 0, box = null, touch = null;
+  function $(i) { return document.getElementById(i); }
+  function cash(v) { return '<span class="n">' + U.money(v).join(' ') + '</span>'; }
+  function flat() { return pages.filter(function (k) { return !off[k]; }); }
+  function here() { return flat()[at]; }
+  function stage(cls, h, b) { return '<div class="es-stage ' + cls + '"><h2>' + h + '</h2><div class="f">' + b + '</div></div>'; }
+  function profit(sub) {
+    var bad = P.profit < 0;
+    return '<div class="big"><span>' + T(bad ? 'loss' : 'profit') + '</span><b class="mega ' + (bad ? 'bad' : 'good') + '">' + cash(Math.abs(P.profit)) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>';
+  }
+  function systems() { // แถวที่เกินจอรวมเป็นแถวเดียว ยอดรวมจึงยังครบ
+    var a = d.hours.systems.slice().sort(function (x, y) { return C.sum(y.months) - C.sum(x.months); });
+    if (a.length <= ROWS + 1) return a;
+    var rest = a.slice(ROWS);
+    return a.slice(0, ROWS).concat({ name: T('others', { n: rest.length }), months: rest[0].months.map(function (_, m) { return C.sum(rest.map(function (s) { return s.months[m]; })); }) });
+  }
+  function stops() {
+    var c = d.circuits[loop], t = C.trip(d, c, 'day'), n = c.legs.length;
+    function li(k, mark, name, own, m) { return '<li><button type="button" class="list-row" data-step="' + k + '">' + mark + '<b' + (own ? ' data-i18n-skip' : '') + '>' + U.esc(name) + '</b><small>' + m + '</small></button></li>'; }
+    var hq = '<i class="h">' + U.ic('building-2') + '</i>';
+    return li(0, hq, d.hq.name, 1, T('leave')) + c.legs.map(function (l, i) {
+      var m = T('mins', { v: U.num(t.at[i]) });
+      return i === n - 1 ? li(n, hq, T('home'), 0, m) : li(i + 1, '<i aria-hidden="true">' + (i + 1) + '</i>', l.to, 1, m);
+    }).join('');
+  }
+  var MAP = '<div class="es-map"></div>', S = {
+    cover: function () {
+      return '<div class="es-stage cover"><div><h2 data-i18n-skip>' + U.esc(d.job.name) + '</h2><p>' + T('by', { d: U.esc(OME_I18N.date(new Date(job.at), { day: 'numeric', month: 'long', year: 'numeric' })) }) + '</p></div>' + (d.circuits.length ? MAP : '') + '</div>';
+    },
+    sites: function () {
+      var out = d.places.some(function (p) { return !p.circuit; });
+      return stage('map', T(out ? 'hSites' : 'hLoops', { n: U.num(d.places.length), m: d.circuits.length }), MAP + '<div class="nums">' + [
+        ['equip', C.sum(d.hours.systems.map(function (s) { return s.qty; }))], ['hours', C.sum(C.months(d))], ['team', U.heads(d)]].map(function (q) { return '<div><b>' + U.num(q[1]) + '</b><span>' + T(q[0]) + '</span></div>'; }).join('') + '</div>');
+    },
+    price: function () { return stage('two', T(P.profit < 0 ? 'hLoss' : 'hProfit', { v: cash(P.exVat), p: U.pct(Math.abs(P.margin)) }), profit() + U.waterfall(P)); },
+    plan: function () {
+      var k = C.peak(d);
+      return stage('', k.flat ? T('hFlat', { v: U.num(k.avg) }) : T('hPeak', { m: OME_I18N.months('long')[k.at], v: U.num(k.max) }), U.heat(systems(), C.months(d), T('heat')));
+    },
+    walk: function () {
+      var t = C.travel(d);
+      return stage('map walk', T('hWalk', { n: U.num(t.rounds), k: U.num(t.km) }), MAP + '<div class="es-loop es-k" style="' + EstMap.hue(loop) + '">' + (d.circuits.length > 1 ? '<div class="es-loops" role="group" aria-label="' + U.esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
+        return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-walk="' + i + '" aria-pressed="' + (i === loop) + '"><i></i><span data-i18n-skip>' + U.esc(c.id) + '</span></button>';
+      }).join('') + '</div>' : '') + '<ol class="es-ride" aria-label="' + U.esc(T('line')) + '">' + stops() + '</ol></div>');
+    },
+    sum: function () {
+      return stage('two', T('hSum', { v: cash(P.vat) }), profit(T('even', { v: cash(C.priceFor(d, 0)) })) + '<table class="es-tb"><thead><tr><th scope="col">' + T('ifP') + '</th><th scope="col">' + T('profit') + '</th><th scope="col">%</th></tr></thead><tbody>' + CUTS.map(function (c) {
+        var x = C.price(d, P.exVat * (1 - c));
+        return '<tr><th scope="row">' + (c ? T('cut', { p: OME_I18N.number(c * 100) + '%' }) : T('full')) + '</th><td class="' + (x.profit < 0 ? 'bad' : '') + '">' + (x.profit < 0 ? '−' : '') + cash(Math.abs(x.profit)) + '</td><td>' + (x.margin < 0 ? '−' : '') + U.pct(Math.abs(x.margin)) + '</td></tr>';
+      }).join('') + '</tbody></table>');
+    }
+  };
+
+  function zoom() { return Math.max(1, $('estSlide').clientWidth / 1100); }
+  function draw() {
+    var v = flat(); at = Math.max(0, Math.min(at, v.length - 1));
+    var k = here(); $('estSlide').innerHTML = S[k]();
+    var m = $('estSlide').querySelector('.es-map');
+    if (m) EstMap.mount(m, d, k === 'walk' ? loop : null, null, { zoom: zoom, car: k === 'walk' ? step : null });
+    mark();
+  }
+  /* สถานะของปุ่มกับเส้นเวลา — ไม่วาดหน้าใหม่ รถจึงวิ่งต่อจากจุดเดิม */
+  function mark() {
+    var v = flat(), last = at === v.length - 1, w = here() === 'walk';
+    $('estPos').textContent = (at + 1) + '/' + v.length;
+    $('estPos').setAttribute('aria-label', T('at', { a: at + 1, b: v.length }));
+    $('estPrev').disabled = !at && !(w && step); $('estNext').disabled = last && !(w && step < ends());
+    if (!w) return;
+    [].forEach.call($('estSlide').querySelectorAll('[data-step]'), function (b) {
+      var n = +b.dataset.step;
+      b.parentNode.className = n < step ? 'gone' : n === step ? 'now' : '';
+      if (n === step) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    var l = $('estSlide').querySelector('.now'), o = l.parentNode;
+    o.scrollTop = l.offsetTop - o.offsetTop - (o.clientHeight - l.offsetHeight) / 2;
+  }
+  function ends() { return d.circuits[loop].legs.length; }
+  function drive(n) { step = n; EstMap.drive($('estSlide').querySelector('.es-map'), n); mark(); }
+  function go(by) {
+    if (here() === 'walk' && step + by >= 0 && step + by <= ends()) return drive(step + by);
+    if (at + by < 0 || at + by >= flat().length) return;
+    at += by;
+    if (by > 0 && here() === 'walk') step = 0; // เข้าหน้าเดินทางจากข้างหน้า = เริ่มที่สำนักงาน · ย้อนกลับมา = ค้างที่เดิม
+    draw();
+  }
+  function picker() {
+    var v = flat();
+    $('estPick').innerHTML = pages.map(function (k) { return '<label class="check"><input type="checkbox" data-page="' + k + '"' + (off[k] ? '' : ' checked') + (v.length === 1 && v[0] === k ? ' disabled' : '') + '>' + T(k) + '</label>'; }).join('');
+  }
+  function togglePick(on) { $('estPick').hidden = !on; $('estPages').setAttribute('aria-expanded', String(on)); if (on) picker(); }
+
+  function btn(id, icon, key) { return '<button type="button" class="btn ghost icon" id="' + id + '" aria-label="' + U.esc(T(key)) + '"' + (id === 'estPages' ? ' aria-expanded="false" aria-controls="estPick"' : '') + '>' + U.ic(icon) + '</button>'; }
+  function build() {
+    box = document.createElement('dialog'); box.id = 'estShow'; box.className = 'es-show';
+    document.body.appendChild(box);
+    box.addEventListener('close', function () {
+      var f = document.fullscreenElement || document.webkitFullscreenElement;
+      if (f) { var r = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (r && r.catch) r.catch(function () {}); }
+      box.innerHTML = '';
+      $('estPresent').focus();
+    });
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      if (b.id === 'estPrev') go(-1); else if (b.id === 'estNext') go(1); else if (b.id === 'estExit') close(); else if (b.id === 'estPages') togglePick($('estPick').hidden);
+      else if (b.dataset.step) drive(+b.dataset.step);
+      else if (b.dataset.walk) { loop = +b.dataset.walk; step = 0; draw(); box.querySelector('[data-walk="' + loop + '"]').focus(); }
+    });
+    box.addEventListener('change', function (e) {
+      var k = e.target.dataset.page, was = here(); if (!k) return;
+      off[k] = !e.target.checked; at = flat().indexOf(was); if (at < 0) at = 0;
+      draw(); picker(); $('estPick').querySelector('[data-page="' + k + '"]').focus();
+    });
+    box.addEventListener('keydown', function (e) {
+      var n = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+      if (n) { e.preventDefault(); go(n); }
+    });
+    box.addEventListener('touchstart', function (e) { var s = e.target.closest('.es-heat'); touch = e.touches.length > 1 || s && s.scrollWidth > s.clientWidth ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (!touch) return;
+      var x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null;
+      if (Math.abs(x) > 50 && Math.abs(x) > 2 * Math.abs(y)) go(x < 0 ? 1 : -1);
+    });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { // Esc ตอนเต็มจอ เบราว์เซอร์ออกจากเต็มจออย่างเดียว
+      document.addEventListener(n, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement)) close(); });
+    });
+  }
+  function open(j, parts) {
+    U = parts; if (!box) build();
+    if (!job || job.id !== j.id) { off = {}; loop = 0; }
+    job = j; d = j.data; P = C.price(d); at = step = 0;
+    var way = d.circuits.length > 0, paid = P.exVat > 0;
+    if (loop >= d.circuits.length) loop = 0;
+    pages = ['cover'].concat(way ? 'sites' : [], paid ? 'price' : [], C.peak(d).max > 0 ? 'plan' : [], way ? 'walk' : [], paid ? 'sum' : []);
+    if (!flat().length) off = {};
+    box.setAttribute('aria-label', T('show'));
+    box.innerHTML = '<div class="full"><div id="estSlide"></div><div class="pick" id="estPick" hidden></div><div class="ctl">' + btn('estPrev', 'chevron-left', 'prev') + '<span id="estPos" role="status"></span>' + btn('estNext', 'chevron-right', 'next') + btn('estPages', 'list-checks', 'pages') + btn('estExit', 'x', 'exit') + '</div></div>';
+    box.showModal(); draw(); $('estNext').focus();
+    var f = box.firstChild, rq = f.requestFullscreen || f.webkitRequestFullscreen;
+    if (rq) try { var r = rq.call(f); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+  }
+  function close() { if (box && box.open) box.close(); }
+  window.EstShow = { open: open, close: close };
+})();

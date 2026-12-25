@@ -215,6 +215,13 @@ test('วงที่ไกลจนเดินทางเต็มกะ = �
   expect(py('base').dash.warnings.some((w) => w.kind === 'farCircuit')).toBe(false);
 });
 
+test('EstCalc.peak: เดือนต่างกันไม่เกิน 10% ของค่าเฉลี่ย = ใกล้กันทุกเดือน', () => {
+  const d = (a) => ({ hours: { day: a, night: a.map(() => 0) } });
+  expect(C.peak(d([100, 110, 105]))).toEqual({ avg: 105, max: 110, at: 1, flat: true });
+  expect(C.peak(d([100, 120, 100])).flat).toBe(false);
+  expect(C.peak(d([0, 0])).flat).toBe(true);
+});
+
 test('EstCalc.low / wins / range', () => {
   expect(C.low(0.1496, 0.15)).toBe(false); // จอแสดง 15.0% จึงไม่เตือน
   expect(C.low(0.149, 0.15)).toBe(true);
@@ -368,6 +375,83 @@ test.describe('หน้าเว็บ', () => {
     const [dl] = await Promise.all([page.waitForEvent('download'), pick(page, 'copy.xlsx', 'one')]);
     expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
     expect(await jobs(page)).toHaveLength(1);
+  });
+
+  const title = (page) => page.locator('#estShow h2');
+  const pos = (page) => page.locator('#estPos');
+  test('นำเสนอ: 6 หน้า หัวเรื่องมาจากตัวเลข · ตัวเลขตรงกับแดชบอร์ด · Esc ปิดแล้วโฟกัสกลับปุ่ม', async ({ page }) => {
+    const errors = await openEst(page, 'base'), d = py('base').dash, p = C.price(d), t = C.travel(d);
+    await pick(page, 'a.xlsx');
+    await page.click('#estPresent');
+    await expect(title(page)).toHaveText('งานตัวอย่าง <A&B>');
+    await expect(pos(page)).toHaveText('1/6');
+    await expect(page.locator('#estPrev')).toBeDisabled();
+    await page.keyboard.press('ArrowRight'); // ที่ตั้งงาน: มีสถานที่นอกเส้นทาง จึงไม่บอกว่าทุกแห่งอยู่ในวง
+    await expect(title(page)).toHaveText('ดูแล 5 แห่ง');
+    await page.keyboard.press('ArrowRight');
+    await expect(title(page)).toContainText('เหลือกำไร ' + (p.margin * 100).toFixed(1) + '%');
+    await expect(page.locator('#estShow .mega')).toHaveText((p.profit / 1e6).toFixed(2) + ' ล้านบาท');
+    await page.keyboard.press('PageDown');
+    await expect(page.locator('#estShow .es-heat tbody tr')).toHaveCount(d.hours.systems.length + 1);
+    await page.keyboard.press('ArrowRight');
+    await expect(title(page)).toContainText(Math.round(t.rounds).toLocaleString('en-US') + ' รอบ');
+    await page.keyboard.press('ArrowLeft'); await expect(pos(page)).toHaveText('4/6');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#estShow')).toBeHidden();
+    await expect(page.locator('#estPresent')).toBeFocused();
+    expect(benign(errors)).toEqual([]);
+  });
+
+  test('นำเสนอ การเดินทาง: กดถัดไป = รถวิ่งทีละสถานี ครบวงแล้วจึงไปหน้าสรุป · เลือกวง/สถานีได้ · ย้อนกลับได้', async ({ page }) => {
+    await openEst(page, 'base'); const d = py('base').dash;
+    await pick(page, 'a.xlsx'); await page.click('#estPresent');
+    for (let i = 0; i < 4; i++) await page.click('#estNext');
+    await expect(pos(page)).toHaveText('5/6');
+    const now = page.locator('#estShow [aria-current="step"]'), car = page.locator('#estShow .car');
+    const n = d.circuits[0].legs.length, seen = new Set();
+    await expect(now).toContainText('HQ');
+    for (let k = 1; k <= n; k++) {
+      seen.add(await car.getAttribute('style'));
+      await page.click('#estNext');
+      await expect(now).toContainText(k < n ? d.circuits[0].legs[k - 1].to : 'กลับสำนักงาน');
+      await expect(pos(page)).toHaveText('5/6');
+    }
+    expect(seen.size).toBe(n);
+    await page.click('#estPrev'); await expect(now).toContainText(d.circuits[0].legs[n - 2].to);
+    await page.click('#estShow [data-walk="1"]'); // วงที่สอง เริ่มจากสำนักงานใหม่
+    await expect(now).toContainText('HQ'); await expect(page.locator('#estShow [data-walk="1"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('#estShow [data-step="2"]'); await expect(now).toContainText(d.circuits[1].legs[1].to);
+    await page.click('#estNext'); await page.click('#estNext');
+    await expect(pos(page)).toHaveText('6/6'); await expect(page.locator('#estNext')).toBeDisabled();
+    const rows = page.locator('#estShow .es-tb tbody tr'); await expect(rows).toHaveCount(4);
+    const x = C.price(d, C.price(d).exVat * 0.9);
+    await expect(rows.nth(2)).toContainText((x.margin * 100).toFixed(1) + '%');
+    await page.click('#estPrev'); await expect(now).toContainText('กลับสำนักงาน'); // กลับมาที่ค้างไว้
+  });
+
+  test('นำเสนอ: ปิดบางหน้าได้ เหลืออย่างน้อย 1 · งานอื่นเริ่มครบใหม่ · ข้อมูลจากเครื่องอื่นมาไม่ทำให้แผนที่ค้าง · ย้อนกลับ = ปิด', async ({ page }) => {
+    await openEst(page, 'base'); await pick(page, 'a.xlsx'); await page.click('#estPresent');
+    await page.click('#estPages');
+    const box = page.locator('#estPick input'); await expect(box).toHaveCount(6);
+    await box.nth(0).uncheck(); await expect(pos(page)).toHaveText('1/5'); await expect(title(page)).toHaveText('ดูแล 5 แห่ง');
+    for (let i = 1; i < 5; i++) await box.nth(i).uncheck();
+    await expect(pos(page)).toHaveText('1/1'); await expect(box.nth(5)).toBeDisabled();
+    await box.nth(1).check(); await expect(pos(page)).toHaveText('2/2');
+    await page.click('#estPrev'); await page.click('#estPages'); await expect(page.locator('#estPick')).toBeHidden();
+    await page.evaluate(() => TanotData.readIdb('tanot-est', 'jobs').then(() => OME_LANG.set(OME_LANG.get()))); // วาดแดชบอร์ดข้างหลังใหม่
+    await page.setViewportSize({ width: 900, height: 600 });
+    await expect.poll(() => page.evaluate(() => { const e = document.querySelector('#estShow .es-map'), s = e.querySelector('svg'), b = s.viewBox.baseVal; return Math.abs(b.width / b.height - e.clientWidth / e.clientHeight) < 0.01; })).toBe(true);
+    await page.goBack(); await expect(page.locator('#estShow')).toBeHidden(); await expect(page.locator('#home')).toBeVisible();
+    await pick(page, 'b.xlsx', 'two'); await page.click('#estPresent'); await expect(pos(page)).toHaveText('1/6');
+  });
+
+  test('นำเสนอ: ไม่มีเส้นทาง / ไม่มีราคา = ไม่มีหน้านั้น · อังกฤษไม่มีข้อความไทย', async ({ page }) => {
+    await openEst(page, 'base', { lang: 'en' });
+    const go = async (f) => { await page.evaluate((q) => { const d = JSON.parse(window.__base = window.__base || window.__dash); if (q === 'route') { d.circuits = []; } if (q === 'price') d.job.valueVat = 0; d.job.name = 'Job'; d.places.forEach((p, i) => { p.name = 'P' + i; }); window.__dash = JSON.stringify(d); }, f); await pick(page, f + '.xlsx', f); await page.click('#estPresent'); };
+    await go('route'); await expect(pos(page)).toHaveText('1/4'); await expect(page.locator('#estShow .es-map')).toHaveCount(0);
+    await page.keyboard.press('Escape'); await page.click('#estBack');
+    await go('price'); await expect(pos(page)).toHaveText('1/4');
+    for (let i = 0; i < 3; i++) { await page.click('#estNext'); expect(await page.locator('#estShow').innerText()).not.toMatch(/[\u0e00-\u0e7f]/); }
   });
 
   test('กดกลับ/เปิดงาน: หน้าเปลี่ยนทันที ไม่ค้างงานเดิมระหว่างรอ hashchange', async ({ page }) => {

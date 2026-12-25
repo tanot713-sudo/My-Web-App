@@ -240,7 +240,9 @@ function runPage(h) {
       ['place', async (p) => { await dom(p, '.es-ride button[data-place]'); await settle(p, 300); }],
       ['off-route', async (p) => { await dom(p, '[data-loop="0"]'); await dom(p, '.es-off button'); await settle(p, 300); }],
       ['travel', async (p) => { await dom(p, '[data-sub="go"]'); await settle(p, 300); }],
-      ['jobs', async (p) => { await dom(p, '#estBack'); await p.evaluate(() => { const i = document.getElementById('estMin'); i.value = '40'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(p, 400); }],
+      ...['cover', 'sites', 'price', 'plan', 'walk', 'sum'].map((k, i) => ['show-' + k, async (p) => { await dom(p, i ? '#estNext' : '#estPresent'); if (k === 'walk') await dom(p, '#estShow [data-step="1"]'); if (k === 'sum') await dom(p, '#estShow [data-step="3"]').then(() => dom(p, '#estNext')); await settle(p, 400); }]),
+      ['show-pages', async (p) => { await dom(p, '#estPages'); await settle(p, 300); }],
+      ['jobs', async (p) => { await dom(p, '#estExit'); await dom(p, '#estBack'); await p.evaluate(() => { const i = document.getElementById('estMin'); i.value = '40'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(p, 400); }],
       ['history', async (p) => { await dom(p, '#histBtn'); await settle(p, 900); }],
       ['history-use', async (p) => { await dom(p, '[data-act="use"]'); await settle(p, 900); }]
     ]

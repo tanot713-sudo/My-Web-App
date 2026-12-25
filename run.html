@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="report-dashboard.view.css">
 <link rel="stylesheet" href="est-view.css">
+<link rel="stylesheet" href="est-show.css">
 <script src="shell.js" defer></script>
 <style>
 code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-radius-sm)}
@@ -124,7 +125,8 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
     <h1 id="estName" data-i18n-skip></h1>
     <select class="select" id="estStatusSel" aria-label="สถานะงาน" data-i18n-attr="aria-label:est.status"><option value="draft" data-i18n="est.s_draft">ร่าง</option><option value="sent" data-i18n="est.s_sent">ยื่นแล้ว</option><option value="won" data-i18n="est.s_won">ได้งาน</option><option value="lost" data-i18n="est.s_lost">ไม่ได้งาน</option></select>
     <button class="btn" id="estTry" aria-expanded="false" aria-controls="tryBox"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sliders-horizontal"/></svg><span data-i18n="est.tryIt">ลองปรับราคา</span></button>
-    <button class="btn primary" id="estExcel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="est.excel">สร้าง Excel</span></button>
+    <button class="btn" id="estExcel"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="est.excel">สร้าง Excel</span></button>
+    <button class="btn primary" id="estPresent"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-presentation"/></svg><span data-i18n="est.present">นำเสนอ</span></button>
   </div>
   <p class="status" id="estStatus" role="status" aria-live="polite"></p>
   <section class="card es-try" id="tryBox" hidden></section>
@@ -161,6 +163,7 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 <script src="https://accounts.google.com/gsi/client" async defer onload="initDrive()"></script>
 <script src="est-calc.js"></script>
 <script src="est-map.js"></script>
+<script src="est-show.js"></script>
 <script src="est-view.js"></script>
 <script>
 // ฐาน path — ทำงานได้ทั้ง /My-Web-App/ และ root
