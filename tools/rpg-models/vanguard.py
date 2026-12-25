@@ -778,7 +778,7 @@ def glove(P):
     d, (u, v, w) = cuff_base(P)
     a = np.arctan2(v, u)
     cuff = smax(shell(d, -0.002, 0.0062 + 0.0022 * smoothstep(0.35, 0.0, np.abs(S.cell(w, 24)))), np.maximum(B.ELBOW_AT + 0.09 - 0.03 * np.cos(a) - w, w - B.WRIST_AT - 0.01), 0.004)
-    palm = smax(B.hand(P) - 0.004, np.maximum(w - B.WRIST_AT - 0.094, B.WRIST_AT - 0.02 - w), 0.003)
+    palm = smax(B.hand(P) - 0.004, np.maximum(hands.glove_edge(P) if B.SEX == "f" else w - B.WRIST_AT - 0.094, B.WRIST_AT - 0.02 - w), 0.003)
     return np.minimum(cuff, palm)
 
 

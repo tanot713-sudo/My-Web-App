@@ -270,6 +270,14 @@ def hand(P):
     return np.maximum(out - 0.0004 * nails(L), -0.022 - L[2])
 
 
+def glove_edge(P):
+    """ขอบถุงมือเปิดนิ้ว (ลบ = ใต้ถุงมือ): สี่นิ้วตัดที่โคนนิ้ว นิ้วโป้งตัดตั้งฉากเหนือข้อปลาย"""
+    L = local(P)
+    a, b = THUMB[2], THUMB[3]
+    along = sum((x - p) * d for x, p, d in zip(L, a, (Vector(b) - Vector(a)).normalized()))
+    return np.maximum(L[2] - 0.094, along - 0.003 - 8 * np.maximum(0, digits(L)[0] - 0.007))
+
+
 def paint(P):
     """ปลายนิ้วและข้อนิ้วอมชมพู เล็บสีอ่อน"""
     L = local((np.abs(P[0]), P[1], P[2]))

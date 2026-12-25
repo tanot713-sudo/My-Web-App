@@ -1019,7 +1019,9 @@ def all_f(P):
 
 def under_glove(P):
     """มือใต้ถุงมือหนังเปิดนิ้ว (หญิง)"""
-    return B.ARM.local((np.abs(P[0]), P[1], P[2]))[2] - B.WRIST_AT - B.mf(-9, 0.094)
+    if B.SEX == "f":
+        return hands.glove_edge((np.abs(P[0]), P[1], P[2]))
+    return B.ARM.local((np.abs(P[0]), P[1], P[2]))[2] - B.WRIST_AT + 9
 
 
 def under_royal(P):
