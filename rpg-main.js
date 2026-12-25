@@ -1262,7 +1262,6 @@
   // <<END GROUND>>
   function preload() {
     // เท้าของสไปรต์ที่เรนเดอร์จากโมเดลอยู่ที่ 85% ของเฟรม (ค่านี้ใช้กับชีทของ tools/rpg-models ทุกตัว)
-    Object.assign(MONSTER_TYPES.pret, { origin: 0.85, scale: 0.37, barY: 40 });
     Object.assign(MONSTER_TYPES.kochasi, { origin: 0.85, scale: 0.44, barY: 54 });
     Object.assign(MONSTER_TYPES.hera, { origin: 0.85, scale: 0.33, barY: 22 });
     Object.entries(RpgSprites.MON).forEach(([k, { origin, scale, barY, shadow }]) => Object.assign(MONSTER_TYPES[k], { origin, scale, barY, shadow }));
@@ -1584,7 +1583,7 @@
   const HERA_TEX = ["mon_hera0", "mon_hera1", "mon_hera2"];
   // ชีทมอนสเตอร์ 8 ทิศ: cols = จำนวนคอลัมน์ในชีท, na = เฟรมท่าโจมตี, nd = เฟรมท่าตาย
   const MON_SHEETS = {
-    pret: { cols: 28, na: 10, nd: 6 }, kochasi: { cols: 24, na: 7, nd: 5 },
+    kochasi: { cols: 24, na: 7, nd: 5 },
     hera0: { cols: 24, na: 5, nd: 7 }, hera1: { cols: 24, na: 5, nd: 7 }, hera2: { cols: 24, na: 5, nd: 7 },
   };
   function monAnimKey(m, state) { return `m_${m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind}_${state}_${m.dir == null ? 2 : m.dir}`; }

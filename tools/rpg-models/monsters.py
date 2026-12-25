@@ -1067,7 +1067,491 @@ def n_hit(i):
 
 Naga.ANIMS = [("idle", 6, 5, n_idle), ("walk", 8, 2, n_walk), ("atk", 10, 2, n_atk), ("die", 7, 3, n_die), ("hit", 3, 2, n_hit)]
 
-KINDS = {"kumbhan": Kumbhan, "naga": Naga}
+
+# ---------- เปรต: สูงโย่ง ผอมซี่โครงบาน พุงป่อง มือเท่าใบลาน ปากเท่ารูเข็ม ----------
+class Pret:
+    SHOULDER, ELBOW, WRIST = Vector((0.2, 0.03, 1.62)), Vector((0.3, 0.06, 1.2)), Vector((0.345, -0.03, 0.79))
+    HIP, KNEE, ANKLE = Vector((0.1, 0.03, 1.04)), Vector((0.13, -0.02, 0.57)), Vector((0.135, 0.03, 0.1))
+    PALM = Vector((0.355, -0.04, 0.59))
+    NECK, BIG = (0, -0.01, 1.93), 1.36  # หัวปั้นขนาดจริงแล้วขยายรอบจุดนี้
+    EYE = (0.047, -0.168, 2.075)
+    BONES: ClassVar = {
+        "hips": ((0, 0.03, 1.06), (0, 0.04, 1.25), None),
+        "chest": ((0, 0.05, 1.3), (0, 0.04, 1.62), "hips"),
+        "neck": ((0, 0.04, 1.66), (0, -0.01, 1.92), "chest"),
+        "head": ((0, -0.01, 1.94), (0, -0.05, 2.32), "neck"),
+        "hair": ((0, 0.1, 2.12), (0, 0.16, 1.7), "head"),
+        "bowl": ((0.2, -0.1, 1.08), (0.24, -0.12, 0.88), "hips"),
+    }
+    for _s, _f in ((".L", Vector((1, 1, 1))), (".R", Vector((-1, 1, 1)))):
+        BONES |= {
+            "upper_arm" + _s: (tuple(SHOULDER * _f), tuple(ELBOW * _f), "chest"),
+            "forearm" + _s: (tuple(ELBOW * _f), tuple(WRIST * _f), "upper_arm" + _s),
+            "hand" + _s: (tuple(WRIST * _f), tuple(PALM * _f), "forearm" + _s),
+            "fingers" + _s: (tuple(PALM * _f), tuple(Vector((0.355, -0.04, 0.33)) * _f), "hand" + _s),
+            "thigh" + _s: (tuple(HIP * _f), tuple(KNEE * _f), "hips"),
+            "shin" + _s: (tuple(KNEE * _f), tuple(ANKLE * _f), "thigh" + _s),
+            "foot" + _s: (tuple(ANKLE * _f), tuple(Vector((0.15, -0.2, 0.03)) * _f), "shin" + _s),
+        }
+
+    # --- ลำตัวและแขนขา ---
+    @staticmethod
+    def hips(P):
+        return smin(ell(P, (0, 0.035, 1.07), (0.14, 0.1, 0.11)), ell(P, (0, -0.055, 1.19), (0.165, 0.175, 0.14)), 0.05)  # พุงป่อง
+
+    @staticmethod
+    def chest(P):
+        x, y, z = P
+        X = (np.abs(x), y, z)
+        d = smin(ell(P, (0, 0.04, 1.5), (0.18, 0.13, 0.2)), cap(P, (0, 0.06, 1.24), (0, 0.06, 1.4), 0.085, 0.1), 0.04)
+        rib = np.sin((z + 0.32 * X[0] + 0.12 * (y + 0.1)) * math.tau / 0.056)
+        zone = smoothstep(1.3, 1.36, z) * smoothstep(1.6, 1.55, z) * smoothstep(0.012, 0.045, X[0])
+        d = d - 0.0085 * rib * zone
+        d = smin(d, cap(X, (0.03, 0.05, 1.63), (0.2, 0.035, 1.625), 0.055, 0.056), 0.045)
+        d = smin(d, path(X, [(0.018, -0.07, 1.6), (0.09, -0.075, 1.635), (0.185, -0.02, 1.665)], [0.015, 0.014, 0.016]), 0.016)  # ไหปลาร้า
+        return d - 0.013 * np.exp(-((x / 0.017) ** 2)) * np.abs(np.cos(z * math.pi / 0.062)) * smoothstep(0.06, 0.1, y)  # ข้อกระดูกสันหลัง
+
+    @staticmethod
+    def neck(P):
+        d = cap(P, (0, 0.045, 1.62), (0, -0.01, 1.98), 0.058, 0.05)
+        X = (np.abs(P[0]), P[1], P[2])
+        d = smin(d, cap(X, (0.02, -0.06, 1.61), (0.045, -0.02, 1.95), 0.012, 0.014), 0.014)  # เอ็นคอ
+        return smin(d, ell(P, (0, -0.062, 1.79), (0.018, 0.02, 0.026)), 0.014)
+
+    @classmethod
+    def upper_arm(cls, P):
+        return smin(cap(P, cls.SHOULDER, cls.ELBOW, 0.052, 0.036), ell(P, tuple(cls.ELBOW), (0.046, 0.048, 0.05)), 0.02)
+
+    @classmethod
+    def forearm(cls, P):
+        return smin(cap(P, cls.ELBOW, cls.WRIST, 0.038, 0.032), ell(P, (0.318, 0.035, 1.07), (0.044, 0.046, 0.1)), 0.025)
+
+    @classmethod
+    def thigh(cls, P):
+        return smin(cap(P, cls.HIP, cls.KNEE, 0.074, 0.046), ell(P, (cls.KNEE.x, cls.KNEE.y - 0.008, cls.KNEE.z), (0.056, 0.06, 0.06)), 0.02)
+
+    @classmethod
+    def shin(cls, P):
+        return smin(cap(P, cls.KNEE, cls.ANKLE, 0.044, 0.036), ell(P, (0.133, 0.035, 0.42), (0.047, 0.05, 0.12)), 0.025)
+
+    TOES = ((0.098, -0.225, 0.024), (0.134, -0.24, 0.021), (0.166, -0.23, 0.02), (0.195, -0.205, 0.018), (0.22, -0.172, 0.016))
+
+    @classmethod
+    def foot(cls, P):
+        d = smin(ell(P, (0.137, 0.045, 0.045), (0.05, 0.068, 0.05)), ell(P, (0.15, -0.085, 0.04), (0.07, 0.13, 0.04)), 0.04)
+        for x, y, r in cls.TOES:
+            d = smin(d, cap(P, (0.15 + (x - 0.15) * 0.7, -0.12, 0.035), (x, y, r), r * 0.85, r), 0.012)
+        return smax(d, 0.004 - P[2], 0.008)
+
+    @classmethod
+    def toe_nails(cls, P):
+        d = None
+        for x, y, r in cls.TOES:
+            e = path(P, [(x, y - r * 0.4, r * 1.25), (x, y - r * 1.5, r * 1.1), (x, y - r * 2.4, r * 0.4)], [r * 0.7, r * 0.55, 0.002])
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    # นิ้วเรียงตามแกน Y ฝ่ามือหันเข้าหาตัว
+    FINGERS = (((0.36, -0.115, 0.6), (0.378, -0.15, 0.47), (0.362, -0.168, 0.35)), ((0.36, -0.065, 0.585), (0.382, -0.078, 0.435), (0.364, -0.086, 0.3)),
+               ((0.36, -0.015, 0.585), (0.382, -0.006, 0.44), (0.364, -0.002, 0.31)), ((0.358, 0.03, 0.6), (0.376, 0.06, 0.48), (0.36, 0.076, 0.37)))  # fmt: skip
+    THUMB = ((0.35, -0.1, 0.71), (0.335, -0.175, 0.62), (0.32, -0.2, 0.52))
+
+    @classmethod
+    def palm(cls, P):
+        d = smin(ell(P, (0.355, -0.04, 0.66), (0.034, 0.098, 0.105)), cap(P, cls.WRIST, (0.352, -0.035, 0.7), 0.033, 0.042), 0.035)
+        return smin(d, path(P, cls.THUMB, [0.028, 0.024, 0.017]), 0.018)
+
+    @classmethod
+    def fingers(cls, P):
+        d = None
+        for a, b, c in cls.FINGERS:
+            e = smin(path(P, [a, b, c], [0.024, 0.02, 0.0155]), length(*[p - q for p, q in zip(P, b)]) - 0.0245, 0.012)
+            d = e if d is None else smin(d, e, 0.006)
+        return d
+
+    @classmethod
+    def hand(cls, P):
+        return smin(cls.palm(P), cls.fingers(P), 0.016)
+
+    @classmethod
+    def nails(cls, P):
+        d = None
+        for _, b, c in (*cls.FINGERS, cls.THUMB):
+            b, c = Vector(b), Vector(c)
+            u = (c - b).normalized()
+            e = path(P, [tuple(c - u * 0.006), tuple(c + u * 0.035 + Vector((-0.004, 0, 0))), tuple(c + u * 0.07 + Vector((-0.016, 0, 0)))], [0.0145, 0.0105, 0.002])
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    @classmethod
+    def skin(cls, P):
+        X = (np.abs(P[0]), P[1], P[2])
+        d = smin(cls.hips(P), cls.chest(P), 0.045)
+        d = smin(d, cls.neck(P), 0.04)
+        d = smin(d, smin(cls.upper_arm(X), cls.forearm(X), 0.014), 0.03)
+        d = smin(d, smin(smin(cls.thigh(X), cls.shin(X), 0.014), cls.foot(X), 0.025), 0.035)
+        return d + 0.012 * np.exp(-((P[0] / 0.013) ** 2) - ((P[2] - 1.185) / 0.018) ** 2) * (P[1] < 0)  # สะดือ
+
+    @classmethod
+    def skin_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#93899c")
+        b = blotch(P, 11, 2)
+        p.mix("#665b79", 0.6 * smoothstep(0.1, 0.8, b)).mix("#b3a7ac", 0.45 * smoothstep(0, 0.8, -b))
+        p.mix("#5f5672", 0.7 * smoothstep(0.02, 0.15, y) * smoothstep(1.0, 1.25, z) * (X < 0.24))
+        p.mix("#c2ae9f", 0.75 * smoothstep(-0.08, -0.19, y) * smoothstep(1.02, 1.1, z) * smoothstep(1.36, 1.26, z))
+        rib = np.sin((z + 0.32 * X + 0.12 * (y + 0.1)) * math.tau / 0.056)
+        p.mix("#5a4f6b", 0.7 * smoothstep(0.1, -0.8, rib) * smoothstep(1.3, 1.36, z) * smoothstep(1.6, 1.55, z) * smoothstep(0.012, 0.045, X) * (X < 0.19))
+        for c, r in ((cls.ELBOW, 0.06), (cls.KNEE + Vector((0, -0.05, 0)), 0.07), (cls.SHOULDER + Vector((0.03, 0, 0.03)), 0.06)):
+            p.mix("#8f5f6c", 0.55 * spot(P, c, r))
+        dark = np.maximum(smoothstep(0.42, 0.06, z), smoothstep(1.0, 0.62, z) * smoothstep(0.25, 0.29, X))
+        p.mix("#4b425f", 0.85 * dark)
+        return p.mix("#8a7f9c", 0.5 * dark * smoothstep(0.2, 0.9, -b)).c
+
+    # --- หัว ---
+    @classmethod
+    def big(cls, fn):
+        """ปั้นหัวในพิกัดขนาดจริง แล้วขยายรอบโคนคอ"""
+        return lambda P: fn(tuple((p - c) / cls.BIG + c for p, c in zip(P, cls.NECK)))
+
+    @classmethod
+    def grow(cls, fn):
+        g = cls.big(fn)
+        return lambda P: g(P) * cls.BIG
+
+    @classmethod
+    def at(cls, p):
+        return tuple((a - c) * cls.BIG + c for a, c in zip(p, cls.NECK))
+
+    @classmethod
+    def head(cls, P):
+        X = (np.abs(P[0]), P[1], P[2])
+        d = ell(P, (0, -0.045, 2.115), (0.112, 0.138, 0.118))
+        d = smin(d, ell(P, (0, -0.105, 2.01), (0.074, 0.08, 0.09)), 0.04)
+        d = smin(d, ell(P, (0, -0.14, 1.94), (0.036, 0.036, 0.032)), 0.03)  # คางแหลม
+        d = smin(d, cap(P, (0, -0.01, 1.93), (0, -0.03, 2.03), 0.036, 0.06), 0.04)
+        d = smin(d, ell(X, (0.066, -0.118, 2.03), (0.028, 0.045, 0.02)), 0.028)  # โหนกแก้ม
+        d = smax(d, -ell(X, (0.09, -0.135, 1.98), (0.03, 0.05, 0.034)), 0.02)  # แก้มตอบ
+        d = smin(d, path(X, [(0.012, -0.188, 2.128), (0.05, -0.182, 2.118), (0.088, -0.135, 2.092)], [0.013, 0.015, 0.01]), 0.018)  # คิ้วตกแบบเศร้า
+        d = smax(d, -ell(X, (cls.EYE[0], cls.EYE[1] - 0.012, cls.EYE[2]), (0.038, 0.034, 0.034)), 0.012)
+        d = smin(d, path(P, [(0, -0.183, 2.09), (0, -0.2, 2.045), (0, -0.206, 2.022)], [0.01, 0.013, 0.016]), 0.012)
+        d = smax(d, -ell(X, (0.008, -0.215, 2.012), (0.005, 0.012, 0.007)), 0.004)
+        r = length(P[0], P[2] - 1.968)
+        lip = length(r - 0.0125, P[1] + 0.172) - 0.0065
+        d = smin(d, lip - 0.0022 * np.cos(np.arctan2(P[0], P[2] - 1.968) * 9), 0.014)  # ปากจู๋เท่ารูเข็ม
+        return smax(d, -np.maximum(r - 0.007, P[1] + 0.13), 0.004)
+
+    @classmethod
+    def head_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#a097a4")
+        b = blotch(P, 19, 5)
+        p.mix("#6d6180", 0.6 * smoothstep(0.1, 0.8, b)).mix("#bdb0b0", 0.45 * smoothstep(0, 0.8, -b))
+        p.mix("#5f5672", 0.65 * smoothstep(-0.06, 0.03, y))
+        p.mix("#33283f", 0.95 * smoothstep(0.05, 0.034, length(X - cls.EYE[0], y - cls.EYE[1], z - cls.EYE[2])))
+        p.mix("#6a5876", 0.7 * spot(P, (0.082, -0.13, 1.985), 0.032))
+        r = length(x, z - 1.968)
+        p.mix("#5a4560", 0.75 * smoothstep(0.034, 0.014, r) * (y < -0.12)).mix("#180a12", smoothstep(0.0095, 0.007, r) * (y < -0.1))
+        return p.mix("#2a1d2e", smoothstep(0.009, 0.006, length(X - 0.008, z - 2.012)) * (y < -0.18)).c
+
+    @staticmethod
+    def ear(P):
+        d = path(P, *curve([(0.1, -0.03, 2.05), (0.128, -0.005, 2.09), (0.165, 0.03, 2.15)], [0.02, 0.023, 0.003]))
+        d = smin(d, path(P, [(0.106, -0.03, 2.05), (0.116, -0.022, 1.975)], [0.016, 0.011]), 0.014)
+        return smax(d, -path(P, *curve([(0.112, -0.05, 2.06), (0.134, -0.03, 2.09), (0.156, 0.01, 2.13)], [0.012, 0.013, 0.002])), 0.005)
+
+    @classmethod
+    def eyes(cls, P):
+        return length(np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2]) - 0.03
+
+    @classmethod
+    def eye_paint(cls, P):
+        u, v = np.abs(P[0]) - cls.EYE[0] + 0.002, P[2] - cls.EYE[2] + 0.003
+        r = length(u, v)
+        front = P[1] < cls.EYE[1]
+        p = Paint(P, "#ffeaa6").mix("#f07a24", 0.9 * smoothstep(0.012, 0.025, r))
+        return p.mix("#2a0604", smoothstep(0.0095, 0.0075, r) * front).mix("#ffffff", smoothstep(0.0055, 0.0035, length(u + 0.008, v - 0.01)) * front).c
+
+    @classmethod
+    def lids(cls, P):
+        """เปลือกตาบนตกไปทางหางตา"""
+        q = (np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2])
+        return smax(np.abs(length(*q) - 0.0315) - 0.0035, -(q[2] - 0.013 + 0.38 * q[0] + 0.1 * q[1]), 0.003)
+
+    @classmethod
+    def scalp(cls, P):
+        d = ell(P, (0, -0.04, 2.118), (0.115, 0.14, 0.119))
+        return smax(d, -(P[1] + 0.158 + 0.6 * (2.19 - P[2]) - 0.5 * np.maximum(0, 0.03 - np.abs(P[0]))) * 0.8, 0.012)
+
+    @classmethod
+    def locks(cls):
+        """ผมยาวรุ่ยร่ายแสกกลาง ทิ้งตัวตามน้ำหนัก ไม่ทะลุกะโหลก คอ และบ่า"""
+        g = np.random.default_rng(11)
+        c0, rad = np.array(cls.at((0, -0.045, 2.115))), np.array([0.112, 0.138, 0.118]) * cls.BIG
+        groups = []
+        for _ in range(230):
+            a, h = g.uniform(-2.75, 2.75), g.uniform(0.0, 1.0)
+            k = math.sqrt(1 - h * h)
+            d = np.array([math.sin(a) * k, math.cos(a) * k, h])
+            root = c0 + d * rad
+            if root[1] < -0.222 - 0.02 * h or (root[1] < -0.12 and h < 0.36) or (root[1] < -0.17 and h < 0.6):
+                continue
+            n, m = 16, 15
+            size = g.uniform(0.34, 0.74) * (0.62 if root[1] < -0.02 else 1)
+            v = d * 0.12 + np.array([np.sign(root[0]) * 0.75, 0.35, 0.0])
+            v = v / np.linalg.norm(v) + g.normal(size=(n, 3)) * 0.08
+            p = root + g.normal(size=(n, 3)) * 0.013
+            clump = g.normal(size=3) * np.array([0.5, 0.5, 0])
+            pts = [p]
+            for i in range(m - 1):
+                v = v * 0.62 + np.array([0, 0.02, -0.62]) + clump * 0.1 * math.sin(i * 0.9 + a * 3)
+                p = p + v / np.linalg.norm(v, axis=1, keepdims=True) * size / m * g.uniform(0.9, 1.08, (n, 1))
+                q = (p - c0) / (rad * 1.05)
+                r = np.linalg.norm(q, axis=1, keepdims=True)
+                p = np.where(r < 1, c0 + q / np.maximum(r, 1e-6) * rad * 1.05, p)
+                for (x, y), w, z0 in (((0, 0.03), 0.075, 1.66), ((0, 0.045), 0.0, 0)):
+                    o = p[:, :2] - np.array([x, y])
+                    r = np.linalg.norm(o, axis=1, keepdims=True)
+                    p[:, :2] = np.where((r < w) & (p[:, 2:] > z0), np.array([x, y]) + o / np.maximum(r, 1e-6) * w, p[:, :2])
+                low = p[:, 2] < 1.7
+                p[:, 1] = np.where(low & (np.abs(p[:, 0]) < 0.23) & (p[:, 1] > 0), np.maximum(p[:, 1], 0.17), p[:, 1])
+                p[:, 1] = np.where(low & (np.abs(p[:, 0]) < 0.23) & (p[:, 1] <= 0), np.minimum(p[:, 1], -0.13), p[:, 1])
+                pts.append(p)
+            q = np.stack(pts, 1)
+            q[:, 1:-1] = (q[:, :-2] + 2 * q[:, 1:-1] + q[:, 2:]) / 4
+            s = np.linspace(0, 1, m)[None]
+            groups.append((q, 0.0052, np.clip(0.6 + 0.8 * s + g.normal(size=(n, 1)) * 0.15, 0.3, 1.7) * np.ones((n, m))))
+        return groups
+
+    # --- ผ้าขาดและของติดตัว ---
+    @staticmethod
+    def skirt_at(P):
+        """ผิวผ้านุ่ง (ระยะ) และมุมรอบเอว"""
+        x, y, z = P
+        k = np.clip(1.12 - z, 0, 0.6)
+        a = np.arctan2(x, -(y - 0.02))
+        fold = 0.012 * np.sin(a * 11 + 3 * np.sin(z * 7)) * smoothstep(0.02, 0.25, k)
+        rx, ry = 0.158 + 0.17 * k, 0.128 + 0.13 * k
+        return (length(x / rx, (y - 0.025) / ry) - 1) * np.minimum(rx, ry) - fold, a
+
+    @classmethod
+    def hem(cls, a):
+        return 0.67 + 0.05 * np.sin(a * 3 + 1) + 0.045 * np.abs(np.sin(a * 6.5 + 0.6)) + 0.025 * np.sin(a * 17)
+
+    @classmethod
+    def skirt(cls, P):
+        d, a = cls.skirt_at(P)
+        z = P[2]
+        d = smax(np.abs(d) - 0.0075, np.maximum(z - 1.1, (cls.hem(a) - z) * 0.6), 0.005)
+        for t, top, w in ((0.75, 0.86, 0.11), (-0.5, 0.8, 0.09), (2.5, 0.88, 0.1), (-2.2, 0.82, 0.12)):  # รอยขาดจากชายผ้า
+            d = smax(d, -((np.abs(a - t) - w * np.clip((top - z) / 0.2, 0, 1)) * 0.17), 0.004)
+        for t, z0, r in ((0.2, 0.9, 0.022), (-1.3, 0.95, 0.026), (1.6, 0.84, 0.02), (3.0, 0.97, 0.024)):
+            d = smax(d, r - length((a - t) * 0.19, (z - z0) * 0.7), 0.004)
+        return d
+
+    @classmethod
+    def skirt_mask(cls, P):
+        _, a = cls.skirt_at(P)
+        h = P[2] - cls.hem(a)
+        return np.maximum(smoothstep(0.012, 0.006, np.abs(h - 0.07)), smoothstep(0.01, 0.005, np.abs(h - 0.1))) * 0.9
+
+    @staticmethod
+    def skirt_bones(P):
+        k = 0.88 * smoothstep(1.06, 0.72, P[2])
+        side = smoothstep(-0.11, 0.11, P[0])
+        return {"hips": 1 - k, "thigh.L": k * side, "thigh.R": k * (1 - side)}
+
+    @classmethod
+    def rope(cls, P):
+        """เชือกฟั่นสองเกลียวรัดเอว + ปมและปลายเชือก"""
+        d, a = cls.skirt_at((P[0], P[1], np.minimum(P[2], 1.12)))
+        h = P[2] - 1.075
+        out = None
+        for ph in (0, math.pi):
+            t = a * 14 + ph
+            e = length(d - 0.018 - 0.0095 * np.cos(t), h - 0.0095 * np.sin(t)) - 0.0125
+            out = e if out is None else np.minimum(out, e)
+        y = -0.125
+        out = np.minimum(out, ell(P, (-0.05, y - 0.02, 1.07), (0.03, 0.024, 0.026)))
+        for x, z in ((-0.075, 0.87), (-0.035, 0.91)):
+            out = np.minimum(out, path(P, *curve([(-0.05, y - 0.03, 1.06), (x, y - 0.045, 0.98), (x - 0.006, y - 0.05, z)], [0.0105, 0.01, 0.015])))
+        return out
+
+    BOWL = (0.235, -0.125, 0.9)
+
+    @classmethod
+    def bowl(cls, P):
+        """กะลาขอส่วนบุญ ห้อยเชือกข้างเอว"""
+        q = [p - c for p, c in zip(P, cls.BOWL)]
+        d = smax(np.abs(ell(q, (0, 0, 0), (0.075, 0.075, 0.07))) - 0.006, q[2] - 0.018 - 0.004 * np.sin(np.arctan2(q[0], q[1]) * 5), 0.004)
+        return d
+
+    @classmethod
+    def cord(cls, P):
+        x, y, z = cls.BOWL
+        d = None
+        for a in (0.3, 2.4, 4.5):
+            e = path(P, [(x + 0.074 * math.cos(a), y + 0.074 * math.sin(a), z + 0.005), (x - 0.01, y + 0.01, 1.03), (0.17, -0.09, 1.075)], [0.0055, 0.0055, 0.0065])
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    @classmethod
+    def beads(cls, P):
+        """ประคำกระดูกคล้องคอ"""
+        if "BEADS" not in cls.__dict__:
+            cls.BEADS = []
+            for i in range(-6, 7):
+                x = i * 0.021
+                z = 1.475 + 0.17 * (abs(i) / 6) ** 1.7
+                cls.BEADS.append((x, skin_y(lambda q: smin(cls.chest(q), cls.neck(q), 0.04), x, z) - 0.01, z, 0.0165 if i else 0.026))
+        d = None
+        for x, y, z, r in cls.BEADS:
+            e = length(P[0] - x, P[1] - y, P[2] - z) - r
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    @staticmethod
+    def materials():
+        S.material("skin", ("#aca4b0", 0.6, 0.0), tint=True, sss=0.08, grain=0.35, grain_scale=95, dirt=0.65, gloss=0.35)
+        S.material("eye", ("#ffc25a", 0.2, 0.0), tint=True, emit=0.12, coat=0.4)
+        S.material("nail", ("#2b2233", 0.4, 0.0), dirt=0.4)
+        S.material("scalp", ("#2a2430", 0.85, 0.0), gloss=0.1)
+        S.material("strand", ("#5a5060", 0.55, 0.0), gloss=0.3)
+        nt = S.MATS["strand"].node_tree  # สีผม × ความสว่างตามเส้น
+        at, mul = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMix")
+        at.attribute_name = "tint"
+        mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+        mul.inputs[0].default_value, mul.inputs[6].default_value = 1, S.rgb("#4c4254")
+        nt.links.new(at.outputs["Color"], mul.inputs[7])
+        nt.links.new(mul.outputs[2], nt.nodes["Principled BSDF"].inputs["Base Color"])
+        S.material("cloth", ("#6e2a3a", 0.88, 0.0), ("#c09a5a", 0.7, 0.1), sheen=0.12, grain=0.45, grain_scale=200, dirt=0.65)
+        S.material("rope", ("#b39464", 0.8, 0.0), grain=0.4, grain_scale=160, dirt=0.6)
+        S.material("shell", ("#5d3b22", 0.5, 0.0), grain=0.4, grain_scale=90, dirt=0.6, coat=0.1)
+        S.material("bone", ("#e6dabb", 0.45, 0.0), grain=0.15, dirt=0.5)
+
+    @classmethod
+    def parts(cls, f):
+        body = {"hips": cls.hips, "chest": cls.chest, "neck": cls.neck, "upper_arm.L": cls.upper_arm, "forearm.L": cls.forearm, "thigh.L": cls.thigh, "shin.L": cls.shin, "foot.L": cls.foot}
+        m = {"mirror": True}
+
+        def grip(P):
+            k = smoothstep(0.62, 0.56, P[2]) * smoothstep(0.06, 0.03, np.minimum(cls.fingers(P), 0.1))
+            return {"hand.L": 1 - k, "fingers.L": k}
+
+        def tips(P):
+            k = 1.0 * (P[2] < 0.47)
+            return {"hand.L": 1 - k, "fingers.L": k}
+
+        return [
+            ("skin", cls.skin, (-0.42, -0.31, -0.01), (0.42, 0.24, 2.03), 0.0045 * f, "skin", soft(body, 0.02), {"paint": cls.skin_paint}),
+            ("hand", cls.hand, (0.28, -0.25, 0.27), (0.42, 0.12, 0.83), 0.003 * f, "skin", grip, m | {"paint": cls.skin_paint}),
+            ("nails", cls.nails, (0.27, -0.27, 0.2), (0.42, 0.13, 0.55), 0.002 * f, "nail", tips, m),
+            ("toe_nails", cls.toe_nails, (0.06, -0.32, 0.0), (0.26, -0.14, 0.06), 0.002 * f, "nail", "foot.L", m),
+            ("head", cls.grow(cls.head), (-0.18, -0.32, 1.85), (0.18, 0.15, 2.36), 0.003 * f, "skin", "head", {"paint": cls.big(cls.head_paint)}),
+            ("ear", cls.grow(cls.ear), (0.1, -0.11, 1.95), (0.25, 0.08, 2.26), 0.0025 * f, "skin", "head", m | {"paint": cls.big(cls.head_paint)}),
+            ("eyes", cls.grow(cls.eyes), (-0.12, -0.29, 2.06), (0.12, -0.17, 2.19), 0.0016 * f, "eye", "head", {"paint": cls.big(cls.eye_paint)}),
+            ("lids", cls.grow(cls.lids), (-0.13, -0.3, 2.05), (0.13, -0.16, 2.2), 0.0018 * f, "skin", "head", {"paint": lambda P: Paint(P, "#6b5f7a").c}),
+            ("scalp", cls.grow(cls.scalp), (-0.18, -0.26, 1.98), (0.18, 0.15, 2.36), 0.004 * f, "scalp", "head", {}),
+            ("skirt", cls.skirt, (-0.3, -0.26, 0.56), (0.3, 0.29, 1.13), 0.0035 * f, "cloth", cls.skirt_bones, {"mask": cls.skirt_mask}),
+            ("rope", cls.rope, (-0.24, -0.22, 0.83), (0.24, 0.21, 1.12), 0.0028 * f, "rope", "hips", {}),
+            ("bowl", cls.bowl, (0.14, -0.22, 0.81), (0.33, -0.03, 0.94), 0.0025 * f, "shell", "bowl", {}),
+            ("cord", cls.cord, (0.13, -0.22, 0.88), (0.33, -0.03, 1.09), 0.002 * f, "rope", "bowl", {}),
+            ("beads", cls.beads, (-0.17, -0.2, 1.42), (0.17, 0.05, 1.7), 0.0025 * f, "bone", "chest", {}),
+        ]  # fmt: skip
+
+    @classmethod
+    def strands(cls):
+        def bones(P):
+            k = smoothstep(2.05, 1.85, P[2])
+            return {"hair": k, "head": 1 - k}
+
+        return [("locks", cls.locks(), "strand", bones)]
+
+    # --- ท่า ---
+    @classmethod
+    def apply(cls, po, p):
+        po.begin()
+        po.offset = Vector(p["off"])
+        for b in ("hips", "chest", "neck", "head", "hair", "bowl"):
+            po.turn(b, *p[b])
+        for s, m in ((".L", 1), (".R", -1)):
+            k = s[1].lower()
+            f = Vector((m, 1, 1))
+            pole = Vector(p["e" + k])
+            up, lo = S.two_bone(po.head("upper_arm" + s), p["h" + k], (cls.ELBOW - cls.SHOULDER).length, (cls.WRIST - cls.ELBOW).length, pole)
+            po.aim("upper_arm" + s, up, pole, (cls.ELBOW - cls.SHOULDER) * f, BACK)
+            po.aim("forearm" + s, lo, pole, (cls.WRIST - cls.ELBOW) * f, BACK)
+            po.aim("hand" + s, p["d" + k], p["n" + k], (cls.PALM - cls.WRIST) * f, Vector((-m, 0, 0)))
+            po.turn("fingers" + s, 0, p["c" + k] * m, 0)
+            ank, rot = p["f" + k], p["p" + k]
+            yaw = math.radians(rot[1])
+            knee = Vector((math.sin(yaw) + 0.15 * m, -math.cos(yaw), -1.5 * p["lie"]))
+            up, lo = S.two_bone(po.head("thigh" + s), ank, (cls.KNEE - cls.HIP).length, (cls.ANKLE - cls.KNEE).length, knee)
+            po.aim("thigh" + s, up, knee, (cls.KNEE - cls.HIP) * f, FWD)
+            po.aim("shin" + s, lo, knee, (cls.ANKLE - cls.KNEE) * f, FWD)
+            po.G["foot" + s] = Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(math.radians(rot[0]), 3, "X")
+
+
+# ท่าตั้งหลัก: หลังงุ้ม คอยื่น มือใหญ่ห้อยข้างหน้า
+P_GUARD = {
+    "off": (0, 0.06, -0.06), "hips": (8, 0, -5), "chest": (24, 0, -4), "neck": (20, 0, 4), "head": (-46, 0, 8), "hair": (8, 0, 0), "bowl": (-6, 0, 0), "lie": 0.0,
+    "hl": (0.36, -0.4, 0.98), "el": (0.7, 0.7, -0.2), "dl": (0.05, -0.35, -1), "nl": (-0.5, 1, -0.3), "cl": 24.0,
+    "hr": (-0.36, -0.3, 0.92), "er": (-0.7, 0.7, -0.2), "dr": (-0.05, -0.25, -1), "nr": (0.6, 1, -0.2), "cr": 18.0,
+    "fl": (0.15, -0.1, 0.1), "fr": (-0.15, 0.16, 0.1), "pl": (0, 8), "pr": (0, -16),
+}  # fmt: skip
+P_WIND = dict(P_GUARD, off=(0, 0.14, -0.03), hips=(-8, 0, 0), chest=(-10, 0, 0), neck=(-4, 0, 0), head=(4, 0, 0), hair=(-14, 0, 0), bowl=(8, 0, 0),
+              hl=(0.36, 0.02, 2.2), el=(1, 0.2, 0), dl=(0.1, 0.25, 1), nl=(0, -1, 0.3), cl=18.0, hr=(-0.36, 0.02, 2.2), er=(-1, 0.2, 0), dr=(-0.1, 0.25, 1), nr=(0, -1, 0.3), cr=18.0,
+              fl=(0.16, -0.2, 0.12), pl=(-10, 6))  # fmt: skip
+P_HIT = dict(P_GUARD, off=(0, -0.14, -0.2), hips=(30, 0, 0), chest=(36, 0, 0), neck=(4, 0, 0), head=(-62, 0, 0), hair=(26, 0, 0), bowl=(-30, 0, 0),
+             hl=(0.2, -1.12, 0.62), el=(1, 0, 0.5), dl=(-0.05, -0.75, -0.66), nl=(0, 0.66, -0.75), cl=34.0, hr=(-0.2, -1.12, 0.62), er=(-1, 0, 0.5), dr=(0.05, -0.75, -0.66), nr=(0, 0.66, -0.75), cr=34.0,
+             fl=(0.17, -0.38, 0.1), fr=(-0.16, 0.24, 0.13), pr=(24, -14))  # fmt: skip
+P_REST = dict(P_HIT, off=(0, -0.1, -0.16), hips=(24, 0, 0), chest=(32, 0, 0), head=(-46, 0, 0), hair=(4, 0, 0), bowl=(-12, 0, 0), hl=(0.22, -0.98, 0.52), hr=(-0.22, -0.98, 0.52), cl=48.0, cr=48.0)
+P_HURT = dict(P_GUARD, off=(0.02, 0.17, -0.06), hips=(-8, 0, -10), chest=(-6, 0, -14), neck=(-8, 0, -6), head=(-14, 8, 16), hair=(20, 0, 0), bowl=(-18, 0, 0),
+              hl=(0.5, -0.36, 1.36), dl=(0.3, -0.5, 0.8), nl=(-0.2, -1, -0.3), cl=8.0, hr=(-0.52, -0.1, 1.12), dr=(-0.7, -0.5, -0.4), nr=(0.4, 0.6, -1), cr=6.0,
+              fl=(0.16, -0.16, 0.12), pl=(-14, 10))  # fmt: skip
+P_KNEEL = dict(P_GUARD, off=(0, 0.16, -0.5), hips=(14, 0, 0), chest=(26, 0, -6), neck=(24, 0, 0), head=(-14, 0, 10), hair=(-10, 0, 0),
+               hl=(0.38, -0.3, 0.5), cl=30.0, hr=(-0.38, -0.2, 0.46), cr=30.0, fl=(0.16, 0.6, 0.1), fr=(-0.17, 0.62, 0.1), pl=(105, 4), pr=(105, -6), lie=0.3)  # fmt: skip
+P_DOWN = dict(P_GUARD, off=(0, 0.36, -0.88), hips=(84, 0, 0), chest=(4, 0, 0), neck=(-6, 0, 10), head=(-8, 0, 46), hair=(-4, 0, 0), bowl=(-60, 0, 0),
+              hl=(0.46, -0.72, 0.09), el=(1, 0.3, 0.4), dl=(0.1, -1, -0.04), nl=(0, 0, -1), cl=6.0, hr=(-0.52, 0.1, 0.09), er=(-1, -0.4, 0.3), dr=(-0.35, 1, -0.04), nr=(0, 0, -1), cr=10.0,
+              fl=(0.2, 1.26, 0.09), fr=(-0.24, 1.16, 0.09), pl=(150, 6), pr=(150, -14), lie=1.0)  # fmt: skip
+
+
+def p_idle(i):
+    """โงนเงนช้าๆ มือแกว่งตาม"""
+    s, c = math.sin(i / 6 * math.tau), math.cos(i / 6 * math.tau)
+    return dict(P_GUARD, off=(0.02 * s, 0.06, -0.06 + 0.006 * c), chest=(24 - 2 * c, 2 * s, -4), neck=(20 + 1.5 * c, 0, 4), head=(-46 + 1.5 * c, 4 * s, 8), hair=(8 + 3 * c, 2 * s, 0), bowl=(-6 + 3 * c, 0, 0),
+                hl=(0.36 + 0.02 * s, -0.4 + 0.02 * c, 0.98 + 0.012 * c), hr=(-0.36 + 0.02 * s, -0.3 - 0.02 * c, 0.92 + 0.012 * c), cl=24 + 7 * s, cr=18 - 7 * s)  # fmt: skip
+
+
+def p_walk(i):
+    """ก้าวยาวเนิบ ตัวโยน มือลากแกว่ง"""
+    t = i / 8
+    s, c, c2 = math.sin(t * math.tau), math.cos(t * math.tau), math.cos(2 * t * math.tau)
+    fl, al = step(t, 0.13, 0.27, 0.13, 0.1)
+    fr, ar = step(t + 0.5, -0.13, 0.27, 0.13, 0.1)
+    lag = math.cos(t * math.tau - 0.7)
+    return dict(P_GUARD, off=(0.03 * s, 0.02, -0.08 - 0.022 * c2), hips=(10, 4 * s, -9 * c), chest=(24, -5 * s, 13 * c), neck=(20, 0, -3 * c), head=(-48 + 2 * c2, 3 * s, -2 * c), hair=(10 + 5 * c2, 0, 0), bowl=(-8 - 14 * lag, 0, 0),
+                hl=(0.35, -0.38 + 0.2 * c, 0.86 - 0.08 * c), hr=(-0.35, -0.38 - 0.2 * c, 0.86 + 0.08 * c), dl=(0.05, -0.3 + 0.4 * lag, -1), dr=(-0.05, -0.3 - 0.4 * lag, -1),
+                fl=fl, fr=fr, pl=(al, 5), pr=(ar, -5))  # fmt: skip
+
+
+def p_atk(i):  # จังหวะเดียวกับตัวอื่น: 3 = ชูมือสุด, 4 = ฟาดถึงตัวพร้อมดาเมจ (260 ms)
+    return keyed(i, [(0, P_GUARD), (2.4, P_WIND), (4, P_HIT, 2.0), (6, P_REST), (10, P_GUARD)])
+
+
+def p_die(i):
+    return keyed(i, [(0, P_HURT), (2, P_KNEEL), (5, P_DOWN, 1.3), (7, P_DOWN)])
+
+
+def p_hit(i):
+    return mix(P_GUARD, P_HURT, (0.8, 1.0, 0.4)[i])
+
+
+Pret.ANIMS = [("idle", 6, 5, p_idle), ("walk", 8, 2, p_walk), ("atk", 10, 2, p_atk), ("die", 7, 3, p_die), ("hit", 3, 2, p_hit)]
+
+KINDS = {"kumbhan": Kumbhan, "naga": Naga, "pret": Pret}
 
 
 def animate(rig, K):
