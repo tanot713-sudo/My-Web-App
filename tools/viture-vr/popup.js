@@ -7,8 +7,13 @@ for (const el of document.querySelectorAll('[data-msg]')) el.textContent = text(
 
 /* ── แว่น ── */
 let angles = false;
-const head = chrome.runtime.connect({ name: 'head' });
-head.onMessage.addListener((message) => {
+let head;
+(function connect() {
+  head = chrome.runtime.connect({ name: 'head' });
+  head.onMessage.addListener(show);
+  head.onDisconnect.addListener(connect); // Chrome พัก service worker หลัง 30 วินาทีเมื่อไม่มีแว่น
+})();
+function show(message) {
   if (Array.isArray(message)) {
     angles = true;
     $('raw').hidden = true;
@@ -21,7 +26,7 @@ head.onMessage.addListener((message) => {
     $('status').textContent = text(message.glasses ? 'waiting' : 'none');
     $('connect').hidden = message.glasses;
   }
-});
+}
 $('connect').onclick = async () => {
   await navigator.hid.requestDevice({ filters: [{ vendorId: VENDOR_ID }] });
   head.postMessage('granted');

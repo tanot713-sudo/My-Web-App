@@ -107,6 +107,23 @@ test.describe('ในเบราว์เซอร์', () => {
     await expect(popup.locator('#connect')).toBeVisible();
   });
 
+  test('popup: เลือกแว่นแล้วเชื่อมต่อทันที · เปิดค้างจน Chrome พัก service worker ก็ยังเลือกแว่นได้', async () => {
+    popup.on('pageerror', (e) => errors.push(e.message));
+    await popup.bringToFront();
+    await popup.evaluate(() => { window.asked = 0; navigator.hid.requestDevice = async () => { window.asked++; return []; }; });
+    await sw.evaluate(() => { self.plugged = false; navigator.hid.dispatchEvent(new Event('disconnect')); });
+    await expect(popup.locator('#status')).toHaveText('ยังไม่ได้เชื่อมต่อแว่น');
+    await sw.evaluate(() => { self.plugged = true; });
+    await popup.click('#connect');
+    await expect(popup.locator('#status')).toHaveText('เชื่อมต่อแล้ว รอค่าการหันหัว');
+    const cdp = await ctx.newCDPSession(popup);
+    await cdp.send('ServiceWorker.enable');
+    await cdp.send('ServiceWorker.stopAllWorkers');
+    await expect(popup.locator('#status')).toHaveText('ยังไม่ได้เชื่อมต่อแว่น'); // มาจาก worker ตัวใหม่ ซึ่งไม่มีแว่นปลอม
+    await popup.click('#connect');
+    await expect.poll(() => popup.evaluate(() => window.asked)).toBe(2);
+  });
+
   test('เข้า VR: แยกภาพสองตา หันหัวแล้วภาพขยับเท่าที่หันจริง ตั้งด้านหน้าใหม่ได้หลายครั้ง', async () => {
     await enable();
     await popup.close();
