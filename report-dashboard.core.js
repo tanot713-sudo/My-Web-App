@@ -35,7 +35,8 @@
       unitRows: 'แถว', unitCols: 'คอลัมน์',
       tabTable: 'ข้อมูล', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
       addWidgetBtn: 'เพิ่มกล่อง',
-      addWidgetPickTitle: 'เลือกชนิดกล่อง', wtKpi: 'ตัวเลข (KPI)', customTplMaintenance: 'แม่แบบ Maintenance', customTplExecutive: 'แม่แบบ Executive', wtChart: 'กราฟ', wtText: 'ข้อความ', wtTable: 'ตาราง',
+      cuAdd: 'เพิ่มกล่อง', cuFrom: 'จากแดชบอร์ด', cuBg: 'พื้นหลัง', cuMore: 'เพิ่มเติม', cuEmpty: 'ยังไม่มีกล่อง', cuSave: 'บันทึกแบบนี้', cuSaved: 'แบบที่บันทึกไว้', cuCopy: 'ทำซ้ำทุกกล่อง', cuClear: 'ล้างทุกกล่อง', cuClearQ: 'ล้างกล่องทั้งหมดในแท็บนี้?', cuDelQ: 'ลบแบบที่บันทึกไว้นี้?', cuSwapQ: 'ใช้แบบนี้แทนกล่องที่วางอยู่ตอนนี้?', cuUse: 'ใช้แบบนี้', cuNoSaved: 'ยังไม่มีแบบที่บันทึกไว้', cuName: 'ชื่อ', cuLayout: 'แบบที่', cuMeasure: 'ตัวเลขจากสูตร', cuTpl: 'แม่แบบ', cuPick: 'เลือกการ์ดจากแดชบอร์ด', cuAll: 'เลือกทั้งหมด', cuNone: 'ไม่เลือก', cuDone: 'เพิ่มแล้ว {n} กล่อง', cuPickOne: 'เลือกอย่างน้อย 1 การ์ด',
+      addWidgetPickTitle: 'เลือกชนิดกล่อง', wtKpi: 'ตัวเลข (KPI)', customTplMaintenance: 'ซ่อมบำรุง', customTplExecutive: 'ภาพรวม', customTplProject: 'โครงการ', wtChart: 'กราฟ', wtText: 'ข้อความ', wtTable: 'ตาราง',
       wtKpiLabel: 'กล่องตัวเลข', wtChartLabel: 'กล่องกราฟ', wtTextLabel: 'กล่องข้อความ', wtTableLabel: 'กล่องตาราง', wtSnapshotLabel: 'กล่องสแนปช็อต',
       wtEditTitle: 'แก้ไขกล่องนี้', wtRemoveTitle: 'ลบกล่องนี้',
       cwColumnLbl: 'คอลัมน์', cwAggLbl: 'วิธีคำนวณ', cwLabelLbl: 'ป้ายชื่อ (ไม่บังคับ)',
@@ -54,7 +55,7 @@
       bgImageFitLbl: 'การแสดงผล', 
       bgOpacityLbl: 'ความชัด/โปร่งใส', bgImageReadFailHint: 'อ่านไฟล์รูปภาพไม่สำเร็จ ลองไฟล์อื่นดูครับ',
       loadTemplateNoneHint: 'ยังไม่มีการ์ดในแท็บ "แดชบอร์ด" ให้โหลด — อัปโหลดข้อมูลก่อน',
-      loadTemplateSnapshotNote: '(สแนปช็อต ณ ตอนโหลด ไม่อัปเดตตามข้อมูลสด)',
+      loadTemplateSnapshotNote: 'ค่าตอนที่เพิ่มกล่อง',
       drillText: 'กำลังกรอง: {label} = {value}', drillClearBtn: 'ล้างตัวกรองนี้',
       dropText: 'ลากไฟล์มาวางตรงนี้ หรือ', pickBtn: 'เปิดไฟล์',
       statusReading: 'กำลังอ่านไฟล์…',
@@ -153,7 +154,7 @@
       domainDetectedHint: 'ตรวจพบว่าตารางนี้น่าจะเป็นตาราง{name} — เลือกแม่แบบอื่นได้จากด้านบนถ้าไม่ตรง',
       domainFinanceOption: 'รายรับ-รายจ่าย', domainReadingOption: 'การอ่านหนังสือ',
       mKpiTotalWO: 'Work Order ทั้งหมด', mKpiDowntime: 'Downtime รวม (ชม.)', mKpiCost: 'ต้นทุนซ่อมรวม',
-      customTemplates: 'Template ของฉัน', templateSaved: 'บันทึก Template แล้ว', templateLoaded: 'โหลด Template แล้ว', 
+      templateSaved: 'บันทึกแบบแล้ว', templateLoaded: 'ใช้แบบที่บันทึกไว้แล้ว', 
       countOption: 'จำนวนรายการ (นับ)',
       /* Stage 6 (ตามที่ผู้ใช้ขอ): ตัดข้อความ "· แก้ไขข้อมูลได้ที่แท็บ..." ท้ายบรรทัดออก เหลือแค่จำนวนแถว */
       /* Stage 6: ปุ่ม Excel/CSV/คอลัมน์ ของ "ตารางข้อมูล" ในแท็บ Details ตัดไอคอนออก — ใช้คีย์แยกจาก
@@ -177,7 +178,8 @@
       unitRows: 'rows', unitCols: 'columns',
       tabTable: 'Data', tabDashboard: 'Dashboard', tabCustom: 'Custom',
       addWidgetBtn: 'Add Box',
-      addWidgetPickTitle: 'Choose a box type', wtKpi: 'Number (KPI)', customTplMaintenance: 'Maintenance Template', customTplExecutive: 'Executive Template', wtChart: 'Chart', wtText: 'Text', wtTable: 'Table',
+      cuAdd: 'Add box', cuFrom: 'From dashboard', cuBg: 'Background', cuMore: 'More', cuEmpty: 'No boxes yet', cuSave: 'Save this layout', cuSaved: 'Saved layouts', cuCopy: 'Duplicate all boxes', cuClear: 'Clear all boxes', cuClearQ: 'Clear every box in this tab?', cuDelQ: 'Delete this saved layout?', cuSwapQ: 'Replace the boxes here with this layout?', cuUse: 'Use layout', cuNoSaved: 'No saved layouts', cuName: 'Name', cuLayout: 'Layout', cuMeasure: 'Number from a formula', cuTpl: 'Templates', cuPick: 'Pick cards from the dashboard', cuAll: 'Select all', cuNone: 'Select none', cuDone: '{n} boxes added', cuPickOne: 'Pick at least 1 card',
+      addWidgetPickTitle: 'Choose a box type', wtKpi: 'Number (KPI)', customTplMaintenance: 'Maintenance', customTplExecutive: 'Overview', customTplProject: 'Project', wtChart: 'Chart', wtText: 'Text', wtTable: 'Table',
       wtKpiLabel: 'Number box', wtChartLabel: 'Chart box', wtTextLabel: 'Text box', wtTableLabel: 'Table box', wtSnapshotLabel: 'Snapshot box',
       wtEditTitle: 'Edit this box', wtRemoveTitle: 'Remove this box',
       cwColumnLbl: 'Column', cwAggLbl: 'Aggregation', cwLabelLbl: 'Label (optional)',
@@ -196,7 +198,7 @@
       bgImageFitLbl: 'Display', 
       bgOpacityLbl: 'Opacity', bgImageReadFailHint: 'Could not read that image file — try another one.',
       loadTemplateNoneHint: 'No cards in the "Dashboard" tab to load yet — upload data first',
-      loadTemplateSnapshotNote: '(snapshot at load time, not live-updating)',
+      loadTemplateSnapshotNote: 'Value when added',
       drillText: 'Filtering: {label} = {value}', drillClearBtn: 'Clear this filter',
       dropText: 'Drag a file here, or', pickBtn: 'Open file',
       statusReading: 'Reading file…',
@@ -332,7 +334,7 @@
     renderReportsList();
     if (state.rows.length) {
       updateSelectionUI();
-      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else renderTable();
+      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else if (currentView === 'custom') renderCustomView(); else renderTable();
     }
   }
   /* ภาษากลาง (i18n.js): สลับจากแผงตั้งค่าแล้วเรียกฟังก์ชันนี้ผ่าน OME_LANG.onChange — วาดใหม่สดไม่โหลดหน้า */
@@ -2208,7 +2210,7 @@
 
   function openWhiteTextPrompt(title, initialValue, confirmLabel, cancelLabel, onApply){
     if(typeof window.__tanotModal!=='function'){ notifyUser('Dialog component is unavailable. Please reload the page.','error'); return; }
-    var ui=window.__tanotModal(title,'<div class="field"><label>Text</label><input id="whiteTextPromptInput" class="input" type="text" value="'+escapeAttr(initialValue||'')+'"></div>',
+    var ui=window.__tanotModal(title,'<div class="field"><label for="whiteTextPromptInput">'+escapeHtml(t('cuName'))+'</label><input id="whiteTextPromptInput" class="input" type="text" value="'+escapeAttr(initialValue||'')+'"></div>',
       '<button type="button" class="btn" data-wcancel>'+escapeHtml(cancelLabel||'Cancel')+'</button><button type="button" class="btn primary" data-wapply>'+escapeHtml(confirmLabel||'Apply')+'</button>');
     var input=ui.body.querySelector('#whiteTextPromptInput');
     var apply=ui.body.querySelector('[data-wapply]'), cancel=ui.body.querySelector('[data-wcancel]');
@@ -3131,9 +3133,11 @@
     var r = computeKpiWidgetValue(cfg);
     var accent = widgetAccent(cfg);
     var dir = cfg.betterDirection || 'up';
-    var html = '<div class="wt-sub">' + escapeHtml(r.label) +
-      (cfg.snapshot ? '<span class="wt-snapshot-note">' + escapeHtml(t('loadTemplateSnapshotNote')) + '</span>' : '') + '</div>' +
-      '<div class="wt-val" style="color:' + accent + '">' + r.value + '</div>';
+    var head = bodyEl.parentNode.querySelector('.wt-label'), sub = cfg.title && cfg.title !== r.label ? r.label : '';
+    if (head) head.textContent = cfg.title || r.label;
+    var html = !sub && !cfg.snapshot ? '' : '<div class="wt-sub">' + escapeHtml(sub) +
+      (cfg.snapshot ? '<span class="wt-snapshot-note">' + escapeHtml(t('loadTemplateSnapshotNote')) + '</span>' : '') + '</div>';
+    html += '<div class="wt-val" style="color:' + accent + '">' + r.value + '</div>';
     if (cfg.target != null && r.rawNum != null) {
       var pct = cfg.target !== 0 ? (r.rawNum / cfg.target * 100) : 0;
       var met = dir === 'up' ? r.rawNum >= cfg.target : r.rawNum <= cfg.target;
@@ -3311,12 +3315,13 @@
   function wireWidgetControls(widget, itemEl) {
     var editBtn = itemEl.querySelector('.w-edit');
     if (editBtn) editBtn.addEventListener('click', function () { openWidgetEditPopover(widget, itemEl, editBtn); });
-    var titleEl=itemEl.querySelector('[data-widget-title]'); if(titleEl) titleEl.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();whitePrompt('Widget title / ชื่อกล่อง',widget.config.title||widgetTypeLabel(widget.type),function(n){widget.config.title=n;titleEl.textContent=widget.config.title;persistDebounced();});});
+    var titleEl=itemEl.querySelector('[data-widget-title]'); if(titleEl) titleEl.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();whitePrompt(t('cwLabelLbl'),titleEl.textContent,function(n){widget.config.title=n;titleEl.textContent=widget.config.title;persistDebounced();});});
     itemEl.querySelector('.w-del').addEventListener('click', function () {
       if (customCharts[widget.id]) { try { customCharts[widget.id].destroy(); } catch (e) {} delete customCharts[widget.id]; }
       try { customGridInst.removeWidget(itemEl); } catch (e) { itemEl.remove(); }
       state.customWidgets = state.customWidgets.filter(function (w) { return w.id !== widget.id; });
       persistDebounced();
+      if (!state.customWidgets.length) renderCustomView();
     });
   }
 
@@ -3508,13 +3513,14 @@
   function showModalHost(host, cls){ if(!host)return; host.hidden=false; if(cls)host.className=cls; if(host.showModal && !host.open) host.showModal(); }
   function renderCustomEmptyState(){
     var g=$('customGrid'); if(!g)return;
-    g.innerHTML='<div class="custom-empty-state"><div class="ce-icon">'+uiIcon('layout-grid')+'</div><strong>Custom Dashboard</strong><div class="ce-actions"><button type="button" class="btn primary ce-add">'+uiIcon('plus')+'<span>Add Widget</span></button><button type="button" class="btn ce-load">'+uiIcon('download')+'<span>From Dashboard</span></button></div></div>';
-    var trigger=$('customToolsBtn')||$('viewTabs');
-    var a=g.querySelector('.ce-add'), l=g.querySelector('.ce-load');
-    if(a)a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openAddWidgetPicker(trigger);});
-    if(l)l.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();loadCustomFromDashboard(trigger);});
+    function b(id,cls,ic,k){return '<button type="button" class="btn '+cls+'" data-ce="'+id+'">'+uiIcon(ic)+'<span>'+escapeHtml(t(k))+'</span></button>';}
+    g.innerHTML='<div class="custom-empty-state"><strong>'+escapeHtml(t('cuEmpty'))+'</strong><div class="ce-actions">'+b('add','primary','plus','cuAdd')+b('load','','download','cuFrom')+((state.savedLayouts||[]).length?b('saved','ghost','folder-open','cuSaved'):'')+'</div></div>';
+    var fn={add:openAddWidgetPicker,load:loadCustomFromDashboard,saved:renderCustomTemplateList};
+    [].forEach.call(g.querySelectorAll('[data-ce]'),function(x){x.addEventListener('click',function(){fn[x.getAttribute('data-ce')](x);});});
   }
 
+  var narrowMq = window.matchMedia('(max-width:700px)');
+  narrowMq.addEventListener('change', function () { if (currentView === 'custom') renderCustomView(); });
   function renderCustomView() {
     var customRoot=$('customView'), customGridEl=$('customGrid');
     if(!customRoot || !customGridEl) return false;
@@ -3523,8 +3529,9 @@
     if (currentView !== 'custom' && getComputedStyle(customRoot).display === 'none') return false;
     applyCustomBg();
     normalizeCustomWidgetPositions();
+    $('cuBar').hidden = !(state.customWidgets || []).length;
     if (!(state.customWidgets || []).length) {
-      if (customGridInst) { try { customGridInst.destroy(true); } catch(e){} customGridInst=null; }
+      if (customGridInst) { try { customGridInst.destroy(false); } catch(e){} customGridInst=null; }
       Object.keys(customCharts).forEach(function(id){try{customCharts[id].destroy();}catch(e){}});
       customCharts={};
       renderCustomEmptyState();
@@ -3533,7 +3540,6 @@
     function renderCustomFallback(){
       customGridEl.innerHTML = state.customWidgets.length ? state.customWidgets.map(function(w){ return '<div class="custom-fallback-widget" data-widget-id="'+escapeAttr(w.id)+'"><div class="widget-head"><span class="wt-label">'+escapeHtml(widgetTypeLabel(w.type))+'</span></div><div class="widget-body"></div></div>'; }).join('') : '<div class="mini" style="padding:18px">'+escapeHtml(t('addWidgetPickTitle'))+'</div>';
       [].forEach.call(state.customWidgets,function(widget){ var item=customGridEl.querySelector('[data-widget-id="'+CSS.escape(widget.id)+'"]'); if(item) renderWidgetBody(widget,item); });
-      var ceh=$('customEmptyHint'); if(ceh) ceh.style.display = 'none';
     }
     if (typeof GridStack === 'undefined') {
       renderCustomFallback();
@@ -3541,31 +3547,32 @@
     }
     Object.keys(customCharts).forEach(function (id) { try { customCharts[id].destroy(); } catch (e) {} });
     customCharts = {};
-    if (customGridInst) { try { customGridInst.destroy(true); } catch (e) {} customGridInst = null; }
+    if (customGridInst) { try { customGridInst.destroy(false); } catch (e) {} customGridInst = null; }
     customGridEl.innerHTML = '';
     // Gridstack v10+ เปลี่ยน default ของฟิลด์ content ให้ใส่เป็น textContent (กัน XSS จาก user data)
     // แทนที่จะเป็น innerHTML เหมือนเวอร์ชันก่อนหน้า — เนื้อหา content ที่เราส่งเป็น markup ที่เราสร้างเอง
     // (ไม่ใช่ข้อความจากผู้ใช้ดิบๆ) จึงต้อง override ให้ใส่เป็น innerHTML ตรงๆ ไม่งั้นกล่องจะโชว์โค้ด HTML เป็นตัวหนังสือ
     GridStack.renderCB = function (el, w) { el.innerHTML = w.content || ''; };
-    customGridInst = GridStack.init({ column: 12, columnOpts: { breakpoints: [{ w: 700, c: 1 }] }, cellHeight: 88, margin: 8, float: false, animate: false, handle: '.widget-head' }, customGridEl);
+    /* จอแคบ = คอลัมน์เดียวเรียงตามที่วางบนจอใหญ่ และไม่เขียนตำแหน่งทับของจอใหญ่ */
+    var narrow = narrowMq.matches;
+    customGridInst = GridStack.init({ column: narrow ? 1 : 12, disableDrag: narrow, cellHeight: 88, margin: 8, float: false, animate: false, handle: '.widget-head' }, customGridEl);
     if (!customGridInst) {
       console.warn('Custom Dashboard: GridStack could not initialize; using fallback renderer.');
       renderCustomFallback();
       return false;
     }
-    state.customWidgets.forEach(function (widget) {
-      var el = customGridInst.addWidget({ x: widget.x, y: widget.y, w: widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
+    state.customWidgets.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; }).forEach(function (widget) {
+      var el = customGridInst.addWidget({ x: narrow ? undefined : widget.x, y: narrow ? undefined : widget.y, w: narrow ? 1 : widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
       renderWidgetBody(widget, el);
       wireWidgetControls(widget, el);
     });
     customGridInst.on('change', function (ev, items) {
       (items || []).forEach(function (it) {
         var widget = state.customWidgets.filter(function (w) { return w.id === it.id; })[0];
-        if (widget) { widget.x = it.x; widget.y = it.y; widget.w = it.w; widget.h = it.h; }
+        if (widget) { widget.h = it.h; if (!narrow) { widget.x = it.x; widget.y = it.y; widget.w = it.w; } }
       });
       persistDebounced();
     });
-    var ceh2=$('customEmptyHint'); if(ceh2) ceh2.style.display = state.customWidgets.length ? 'none' : 'inline';
   }
 
   function addCustomWidget(type) {
@@ -3589,14 +3596,13 @@
     state.customWidgets.push(widget);
     if (customGridInst) {
       var el = customGridInst.addWidget({ w: widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
-      if (el.gridstackNode) { widget.x = el.gridstackNode.x; widget.y = el.gridstackNode.y; }
+      if (el.gridstackNode && !narrowMq.matches) { widget.x = el.gridstackNode.x; widget.y = el.gridstackNode.y; }
       renderWidgetBody(widget, el);
       wireWidgetControls(widget, el);
       if (type === 'text') { var bodyEl = el.querySelector('.widget-body'); if (bodyEl) bodyEl.focus(); }
       normalizeCustomWidgetPositions();
       if (customGridInst && customGridInst.compact) customGridInst.compact();
-    }
-    var ceh=$('customEmptyHint'); if(ceh) ceh.style.display = 'none';
+    } else renderCustomView();
     persistDebounced();
   }
 
@@ -3632,23 +3638,24 @@
     persistDebounced(); renderCustomView();
   }
 
+  function menuBtn(attr, icon, label) { return '<button type="button" class="btn ghost" ' + attr + '>' + uiIcon(icon) + escapeHtml(label) + '</button>'; }
   function openAddWidgetPicker(anchorEl) {
-    if (!anchorEl || !anchorEl.offsetParent) anchorEl = $('customToolsBtn') || $('viewTabs');
-    var html = '<div class="fp-title">' + escapeHtml(t('addWidgetPickTitle')) + '</div>' +
-      '<div class="fp-list add-widget-pick">' +
-      '<div class="fp-item" data-type="kpi"><span>' + escapeHtml(t('wtKpi')) + '</span></div>' +
-      '<div class="fp-item" data-type="chart"><span>' + escapeHtml(t('wtChart')) + '</span></div>' +
-      '<div class="fp-item" data-type="table"><span>' + escapeHtml(t('wtTable')) + '</span></div>' +
-      '<div class="fp-item" data-type="text"><span>' + escapeHtml(t('wtText')) + '</span></div>' +
-      '<div class="fp-item" data-special="measure"><span>Measure KPI</span></div>' +
-      '<div class="fp-item" data-template="maintenance"><span>' + escapeHtml(t('customTplMaintenance')) + '</span></div>' +
-      '<div class="fp-item" data-template="executive"><span>' + escapeHtml(t('customTplExecutive')) + '</span></div>' +
-      '<div class="fp-item" data-template="project"><span>Project Control</span></div>' +
-      '</div>';
-    openPopover(html, anchorEl, function (el, close) {
-      [].forEach.call(el.querySelectorAll('.fp-item'), function (item) {
-        item.addEventListener('click', function () { var tpl=item.getAttribute('data-template'); var special=item.getAttribute('data-special'); if(special==='measure'){addMeasureKPIWidget(); close(); return;} if(tpl) addCustomTemplate(tpl); else addCustomWidget(item.getAttribute('data-type')); close(); });
+    openPopover('<div class="sh-menu add-widget-pick">' +
+      menuBtn('data-type="kpi"', 'hash', t('wtKpi')) + menuBtn('data-type="chart"', 'chart-column', t('wtChart')) + menuBtn('data-type="table"', 'table', t('wtTable')) + menuBtn('data-type="text"', 'type', t('wtText')) + menuBtn('data-special="measure"', 'sigma', t('cuMeasure')) +
+      '<div class="fp-title">' + escapeHtml(t('cuTpl')) + '</div>' +
+      menuBtn('data-template="executive"', 'layout-grid', t('customTplExecutive')) + menuBtn('data-template="maintenance"', 'wrench', t('customTplMaintenance')) + menuBtn('data-template="project"', 'briefcase', t('customTplProject')) +
+      '</div>', anchorEl, function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        close();
+        if (b.dataset.special) addMeasureKPIWidget(); else if (b.dataset.template) addCustomTemplate(b.dataset.template); else addCustomWidget(b.dataset.type);
       });
+    });
+  }
+  function openCustomMoreMenu() {
+    var act = { save: saveCurrentLayout, saved: function () { renderCustomTemplateList($('customMoreBtn')); }, copy: duplicateCustomLayout, bi: function () { openBIModal('model'); }, clear: clearCustomLayout };
+    openPopover('<div class="sh-menu">' + menuBtn('data-m="save"', 'save', t('cuSave')) + menuBtn('data-m="saved"', 'folder-open', t('cuSaved')) + menuBtn('data-m="copy"', 'copy', t('cuCopy')) + menuBtn('data-m="bi"', 'brain', 'BI Studio') + menuBtn('data-m="clear"', 'trash-2', t('cuClear')) + '</div>', $('customMoreBtn'), function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; close(); act[b.dataset.m](); });
     });
   }
 
@@ -3661,8 +3668,7 @@
        เฉพาะของแต่ละแม่แบบ ไม่มีคอลัมน์+วิธีคำนวณทั่วไปให้แปลงกลับเป็นกล่องสดได้ตรงๆ จึงคัดลอกเป็น
        "สแนปช็อต" ค่า ณ ตอนโหลดแทน (แจ้งผู้ใช้ชัดเจนว่าไม่อัปเดตตามข้อมูลสด — แก้ไขผ่าน ⚙️ เพื่อเปลี่ยน
        เป็นกล่องสดตามคอลัมน์ที่เลือกเองได้ภายหลัง) */
-  function loadCustomFromDashboard(anchorEl) {
-    anchorEl = anchorEl && anchorEl.offsetParent ? anchorEl : ($('customToolsBtn') || $('viewTabs'));
+  function loadCustomFromDashboard() {
     renderDashboard();
     var items = [], ncols = state.columns.filter(function (c) { return c.type === 'number'; }), dcol = state.columns.filter(function (c) { return c.type === 'date'; })[0], m = window.ReportView.model();
     window.ReportView.summary().forEach(function (k) { if (k.value !== '–') items.push({ id: 'k_' + k.id, type: 'kpi', title: k.label, config: { snapshot: { value: k.value + ' ' + k.unit, label: k.label } }, w: 3, h: 2 }); });
@@ -3670,13 +3676,12 @@
     if (m) m.dims.forEach(function (d) { var c = m.roles[d[0]]; if (c) items.push({ id: 'dim_' + c.key, type: 'chart', title: c.label, config: { title: c.label, chartType: 'bar', catColKey: c.key, numColKey: '' }, w: 6, h: 4 }); });
     if (dcol) items.push({ id: 'line', type: 'chart', title: dcol.label, config: { title: dcol.label, chartType: 'line', catColKey: dcol.key, numColKey: ncols[0] ? ncols[0].key : '' }, w: 6, h: 4 });
     items.push({ id: 'table', type: 'table', title: t('wtTable'), config: { mode: 'plain', cols: state.columns.slice(0, 8).map(function (c) { return c.key; }), q: '', sortCol: null, sortDir: 'asc', pivotRow: '', pivotCol: '', pivotVal: '', pivotAgg: 'sum' }, w: 12, h: 5 });
-    if(!items.length){showBIToast('No dashboard blocks are currently visible. Choose a Dashboard template first.');return;}
     var host=$('dashboardMappingModal');showModalHost(host,'dialog rd-studio');
-    host.innerHTML='<div class="dialog-head"><h2>Import from Dashboard</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><div class="dialog-body"><div class="row bi-toolbar"><button class="btn sm" id="biImportAll" type="button">Select all</button><button class="btn sm" id="biImportNone" type="button">Clear</button></div><div class="bi-import-grid">'+items.map(function(x,i){return '<label class="bi-import-item"><input type="checkbox" data-import="'+i+'" checked><span><b>'+escapeHtml(x.title.replace(/\s+/g,' ').trim())+'</b><small>'+escapeHtml(x.type)+'</small></span></label>';}).join('')+'</div></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary" id="biDoImport" type="button">Import selected</button></div>';
+    host.innerHTML='<div class="dialog-head"><h2>'+escapeHtml(t('cuPick'))+'</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><div class="dialog-body"><div class="row bi-toolbar"><button class="btn sm" id="biImportAll" type="button">'+escapeHtml(t('cuAll'))+'</button><button class="btn sm" id="biImportNone" type="button">'+escapeHtml(t('cuNone'))+'</button></div><div class="bi-import-grid">'+items.map(function(x,i){return '<label class="bi-import-item"><input type="checkbox" data-import="'+i+'" checked><span><b>'+escapeHtml(x.title.replace(/\s+/g,' ').trim())+'</b><small>'+escapeHtml(t({kpi:'wtKpi',chart:'wtChart',table:'wtTable'}[x.type]))+'</small></span></label>';}).join('')+'</div></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">'+escapeHtml(t('cancelBtn'))+'</button><button class="btn primary" id="biDoImport" type="button">'+escapeHtml(t('cuAdd'))+'</button></div>';
     host.querySelector('.bi-close').onclick=host.querySelector('.bi-cancel').onclick=function(){hideModalHost(host);};
     host.onclick=function(e){if(e.target===host)hideModalHost(host);};
     $('biImportAll').onclick=function(){host.querySelectorAll('[data-import]').forEach(function(x){x.checked=true;});}; $('biImportNone').onclick=function(){host.querySelectorAll('[data-import]').forEach(function(x){x.checked=false;});};
-    $('biDoImport').onclick=function(){var selected=[].slice.call(host.querySelectorAll('[data-import]:checked')).map(function(x){return items[+x.dataset.import];});var y=0;selected.forEach(function(x){var w={id:genWidgetId(),type:x.type==='timeline'?'chart':(x.type==='scadaProgress'?'text':x.type),x:null,y:null,w:x.w,h:x.h,config:Object.assign({},x.config)};if(x.type==='timeline'){w.type='chart';var dateCols=state.columns.filter(function(c){return c.type==='date';}),numCols=state.columns.filter(function(c){return c.type==='number';});w.config={chartType:'line',catColKey:dateCols[0]?dateCols[0].key:null,numColKey:numCols[0]?numCols[0].key:'',title:x.title};}if(x.type==='scadaProgress'){w.type='chart';var r=ensureBIState().model.roles||{};w.config={chartType:'barH',catColKey:r.task||r.project||null,numColKey:r.actual||'' ,title:x.title};}state.customWidgets.push(w);y++;});persistDebounced();hideModalHost(host);renderCustomView();showBIToast(y+' dashboard blocks imported');};
+    $('biDoImport').onclick=function(){var selected=[].slice.call(host.querySelectorAll('[data-import]:checked')).map(function(x){return items[+x.dataset.import];});if(!selected.length){showBIToast(t('cuPickOne'));return;}var y=0;selected.forEach(function(x){var w={id:genWidgetId(),type:x.type==='timeline'?'chart':(x.type==='scadaProgress'?'text':x.type),x:null,y:null,w:x.w,h:x.h,config:Object.assign({},x.config)};if(x.type==='timeline'){w.type='chart';var dateCols=state.columns.filter(function(c){return c.type==='date';}),numCols=state.columns.filter(function(c){return c.type==='number';});w.config={chartType:'line',catColKey:dateCols[0]?dateCols[0].key:null,numColKey:numCols[0]?numCols[0].key:'',title:x.title};}if(x.type==='scadaProgress'){w.type='chart';var r=ensureBIState().model.roles||{};w.config={chartType:'barH',catColKey:r.task||r.project||null,numColKey:r.actual||'' ,title:x.title};}state.customWidgets.push(w);y++;});persistDebounced();hideModalHost(host);renderCustomView();showBIToast(t('cuDone').replace('{n}',y));};
   }
 
   /* ส่วนปรับสี (พื้นหลัง+ไล่เฉด+สีหลัก) ใช้ร่วมกันทุกชนิดกล่อง — table ไม่มีสีหลักเพราะไม่มีจุดที่ใช้สีเดี่ยว
@@ -4309,13 +4314,13 @@
     window.addEventListener('afterprint', function () { if (currentView === 'client') window.ReportClient.paper(false); });
     $('addWidgetBtn').addEventListener('click', function () { openAddWidgetPicker($('addWidgetBtn')); });
     $('loadTemplateBtn').addEventListener('click', loadCustomFromDashboard);
+    $('customMoreBtn').addEventListener('click', openCustomMoreMenu);
     $('customBgBtn').addEventListener('click', function () { openBgPopover('custom', $('customBgBtn')); });
     $('dashboardBgBtn').addEventListener('click', function () { openBgPopover('dashboard', $('dashboardBgBtn')); });
     $('printBtn').addEventListener('click', function () { window.print(); });
     $('globalSearch').addEventListener('input', function () {
       state.globalQuery = $('globalSearch').value; state.page = 1; renderTable();
     });
-    initCustomToolsUi();
 
     Promise.all([dbLoadCurrent(), dbListReports()]).then(function (res) {
       lastCurrent = res[0];
@@ -4329,45 +4334,25 @@
   function snapshotCustomLayout(){return cloneWidgets(state.customWidgets||[]);}
   function restoreCustomLayout(layout){state.customWidgets=cloneWidgets(layout);persistDebounced();renderCustomView();}
   function saveCurrentLayout(){
-    openWhiteTextPrompt('Save Layout / ตั้งชื่อ Layout','Layout '+((state.savedLayouts||[]).length+1),'Save','Cancel',function(name){
+    openWhiteTextPrompt(t('cuSave'),t('cuLayout')+' '+((state.savedLayouts||[]).length+1),t('saveBtn'),t('cancelBtn'),function(name){
       state.savedLayouts=state.savedLayouts||[];
       state.savedLayouts.push({name:name,createdAt:new Date().toISOString(),widgets:snapshotCustomLayout()});
       persistDebounced();
       if(window.showBIToast)window.showBIToast(t('templateSaved'));
     });
   }
-  function renderCustomTemplateList(){var layouts=state.savedLayouts||[],html='<div class="fp-title">'+escapeHtml(t('customTemplates'))+'</div><div class="fp-list">';if(!layouts.length)html+='<div class="fp-empty">ยังไม่มี Template / No saved templates</div>';layouts.forEach(function(l,i){html+='<div class="fp-item"><button type="button" class="template-load" data-layout-index="'+i+'">'+escapeHtml(l.name)+'</button><button type="button" class="template-del btn ghost icon sm" data-layout-index="'+i+'" title="Delete" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';});html+='</div>';openPopover(html,$('customToolsBtn')||$('viewTabs'),function(el,close){[].forEach.call(el.querySelectorAll('.template-load'),function(item){item.addEventListener('click',function(){var l=state.savedLayouts[+item.getAttribute('data-layout-index')];if(l){restoreCustomLayout(l.widgets);if(window.showBIToast)showBIToast(t('templateLoaded'));}close();});});[].forEach.call(el.querySelectorAll('.template-del'),function(item){item.addEventListener('click',function(e){e.stopPropagation();var i=+item.getAttribute('data-layout-index');whiteConfirm('Delete template', 'ลบ Template นี้ใช่หรือไม่?', function(){state.savedLayouts.splice(i,1);persistDebounced();renderCustomTemplateList();}, 'Delete', 'Cancel');});});});}
-  function duplicateCustomLayout(){if(!(state.customWidgets||[]).length){addCustomTemplate('executive');return;}var copy=cloneWidgets(state.customWidgets);state.customWidgets=(state.customWidgets||[]).concat(copy);persistDebounced();renderCustomView();}
-  function clearCustomLayout(){if(!state.customWidgets.length)return;whiteConfirm('Clear custom layout','ล้าง Layout กำหนดเองทั้งหมดใช่หรือไม่?',function(){state.customWidgets=[];persistDebounced();renderCustomView();},'Clear','Cancel');}
-  function initCustomToolsUi(){
-    var trigger=$('customToolsBtn'), panel=$('customToolsPanel'), closeBtn=$('customToolsClose');
-    if(!trigger||!panel) return;
-    function closePanel(){ panel.hidden=true; trigger.setAttribute('aria-expanded','false'); }
-    if(trigger.__customToggleWired && panel.__customToolsWired) return;
-    if(!trigger.__customToggleWired){
-      trigger.__customToggleWired=true;
-      trigger.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)closePanel();});
-    }
-    if(closeBtn && !closeBtn.__customCloseWired){ closeBtn.__customCloseWired=true; closeBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closePanel();}); }
-    if(panel.__customToolsWired) return;
-    panel.__customToolsWired = true;
-    [].forEach.call(panel.querySelectorAll('[data-custom-trigger]'),function(btn){
-      btn.addEventListener('click',function(e){
-        e.preventDefault(); e.stopPropagation();
-        var id=btn.getAttribute('data-custom-trigger');
-        try {
-          if(id==='addWidgetBtn'){ closePanel(); setTimeout(function(){openAddWidgetPicker(trigger);},0); return; }
-          if(id==='loadTemplateBtn'){ closePanel(); setTimeout(function(){loadCustomFromDashboard(trigger);},0); return; }
-          if(id==='customBgBtn'){ closePanel(); openBgPopover('custom', trigger); return; }
-          var apiFn={customSaveLayoutBtn:saveCurrentLayout,customTemplatesBtn:renderCustomTemplateList,customDuplicateBtn:duplicateCustomLayout,customClearBtn:clearCustomLayout}[id];
-          if(apiFn){ closePanel(); setTimeout(function(){apiFn();},0); return; }
-        } catch(err){ console.error(err); if(window.showBIToast) showBIToast('Unable to open this tool.'); }
-      });
+  function renderCustomTemplateList(anchor){
+    var layouts=state.savedLayouts||[];
+    openPopover('<div class="cu-saved"><div class="fp-title">'+escapeHtml(t('cuSaved'))+'</div>'+(layouts.length?layouts.map(function(l,i){return '<div class="row"><button type="button" class="btn ghost" data-load="'+i+'"><span>'+escapeHtml(l.name)+'</span></button><button type="button" class="btn ghost icon" data-del="'+i+'" title="'+escapeAttr(t('deleteBtn'))+'" aria-label="'+escapeAttr(t('deleteBtn')+' '+l.name)+'">'+uiIcon('trash-2')+'</button></div>';}).join(''):'<div class="fp-empty">'+escapeHtml(t('cuNoSaved'))+'</div>')+'</div>',anchor,function(el,close){
+      el.querySelector('.cu-saved').onclick=function(e){
+        var b=e.target.closest('[data-load],[data-del]'); if(!b)return; close();
+        if(b.dataset.load){ var l=layouts[+b.dataset.load], go=function(){restoreCustomLayout(l.widgets);showBIToast(t('templateLoaded'));}; if(state.customWidgets.length)whiteConfirm(l.name,t('cuSwapQ'),go,t('cuUse'),t('cancelBtn')); else go(); }
+        else whiteConfirm(t('cuSaved'),t('cuDelQ'),function(){layouts.splice(+b.dataset.del,1);persistDebounced();if(!state.customWidgets.length)renderCustomView();},t('deleteBtn'),t('cancelBtn'));
+      };
     });
-    document.addEventListener('mousedown',function(e){ if(!panel.hidden && !panel.contains(e.target) && e.target!==trigger && !trigger.contains(e.target)) closePanel(); });
   }
-
+  function duplicateCustomLayout(){var copy=cloneWidgets(state.customWidgets);state.customWidgets=(state.customWidgets||[]).concat(copy);persistDebounced();renderCustomView();}
+  function clearCustomLayout(){if(!state.customWidgets.length)return;whiteConfirm(t('cuClear'),t('cuClearQ'),function(){state.customWidgets=[];persistDebounced();renderCustomView();},t('cuClear'),t('cancelBtn'));}
   /* ═══════════════════════════════════════════════════════════════════════
      BI Completion Layer — semantic model, measures, cross-filter, drillthrough,
      pages, parameters and quality tooling.
@@ -4405,7 +4390,7 @@
   window.showBIToast = showBIToast;
 
   window.TanotDashboard = {
-    __diagnostics: function(){ return {view:currentView,customWidgets:(state.customWidgets||[]).length,customPanelOpen:!!($('customToolsPanel')&&!$('customToolsPanel').hidden),modalVisible:!!($('dashboardMappingModal')&&!$('dashboardMappingModal').hidden)}; },
+    __diagnostics: function(){ return {view:currentView,customWidgets:(state.customWidgets||[]).length,modalVisible:!!($('dashboardMappingModal')&&!$('dashboardMappingModal').hidden)}; },
     getState: function(){ return state; },
     setView: setView,
     renderDashboard: renderDashboard,

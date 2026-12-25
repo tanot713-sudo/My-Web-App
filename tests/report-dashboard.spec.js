@@ -515,7 +515,44 @@ test('แดชบอร์ดโครงการ: หมวดขึ้นต
   await page.click('[data-sec="doc"]'); await expect(V).toContainText('เลย 9 วัน');
   await page.click('#rdSecs [data-sec="pl"]'); await page.click('[data-sec="df"]'); await expect(V).toContainText('รอยต่อท่อ');
   await page.click('[data-sec="tr"]'); await expect(cell('ค่าเดินทาง')).toContainText('7,000');
-  await page.click('#backHomeBtn'); await page.reload(); await page.click('#resumeBtn'); await page.click('#rdSecs [data-sec="ov"]');
+  await page.click('#backHomeBtn'); await expect(page.locator('#resumeName')).toBeVisible(); await page.reload(); await page.click('#resumeBtn'); await page.click('#rdSecs [data-sec="ov"]');
   await expect(V.locator('[data-c="stuck"]')).toBeVisible();
   await page.click('[data-sec="mo"]'); await expect(V).toContainText('15,000 บาท (5%)');
+});
+
+test('แท็บกำหนดเอง: กล่องแรกขึ้นทันที · ทำซ้ำครั้งเดียว · สลับแท็บแล้วกล่องอยู่ · บันทึกแบบและเรียกกลับ', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="custom"]');
+  const n = () => page.evaluate(() => [window.TanotDashboard.getState().customWidgets.length, document.querySelectorAll('#customGrid .grid-stack-item').length]);
+  await expect(page.locator('#cuBar')).toBeHidden();
+  await page.click('[data-ce="add"]');
+  await page.click('.add-widget-pick [data-type="kpi"]');
+  await expect(page.locator('#customGrid .grid-stack-item')).toHaveCount(1);
+  await expect(page.locator('#cuBar')).toBeVisible();
+  await page.click('#customMoreBtn');
+  await page.click('.sh-menu [data-m="copy"]');
+  await expect.poll(n).toEqual([2, 2]);
+  await page.click('#viewTabs [data-view="table"]');
+  await page.click('#viewTabs [data-view="custom"]');
+  await expect.poll(n).toEqual([2, 2]);
+  await page.click('#customMoreBtn');
+  await page.click('.sh-menu [data-m="save"]');
+  await page.fill('#whiteTextPromptInput', 'A');
+  await page.click('[data-wapply]');
+  await page.click('#customGrid .grid-stack-item >> nth=0 >> .w-del');
+  await page.click('#customGrid .grid-stack-item >> nth=0 >> .w-del');
+  await expect(page.locator('#cuBar')).toBeHidden();
+  await page.click('[data-ce="saved"]');
+  await page.click('.cu-saved [data-load="0"]');
+  await expect.poll(n).toEqual([2, 2]);
+  // จอแคบเรียงตามลำดับของจอใหญ่ และหมุนจอไปกลับแล้วตำแหน่งเดิมไม่เปลี่ยน
+  const pos = () => page.evaluate(() => JSON.stringify(window.TanotDashboard.getState().customWidgets.map((w) => [w.x, w.y, w.w, w.h])));
+  const before = await pos();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect.poll(() => page.evaluate(() => { const g = document.querySelector('#customGrid'), W = window.TanotDashboard.getState().customWidgets.slice().sort((a, b) => a.y - b.y || a.x - b.x).map((w) => w.id);
+    return [...g.querySelectorAll('.grid-stack-item')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => e.getAttribute('gs-id')).join() === W.join() && new Set([...g.querySelectorAll('.grid-stack-item')].map((e) => e.getBoundingClientRect().left)).size === 1; })).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.setViewportSize({ width: 1100, height: 780 });
+  await expect.poll(n).toEqual([2, 2]);
+  expect(await pos()).toBe(before);
 });

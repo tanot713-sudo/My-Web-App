@@ -442,7 +442,6 @@ function reportDashboard(h) {
       states.push(['utility-menu', async (p) => { await dom(p, '#utilityHamburgerBtn'); await settle(p, 500); }]);
       ['bookmarkBtn', 'bookmarksBtn', 'dashboardBgBtn', 'autoSummaryBtn'].forEach((t) => states.push(['menu-' + t, menu(t)]));
       states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#rdFilterBtn'); await settle(p, 500); }]);
-      states.push(['palette', async (p) => { await closeAll(p); await view('custom')(p); await dom(p, '#customCommandPaletteBtn'); await settle(p, 500); }]);
       states.push(['view-table', view('table')]);
       ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await p.evaluate((x) => { const q = document.getElementById(x).closest('[data-pane]'); if (q) document.querySelector(`#shTabs [data-tab="${q.dataset.pane}"]`).click(); }, b); await dom(p, '#' + b); await settle(p, 600); }]));
       states.push(['view-custom', view('custom')]);
@@ -454,6 +453,8 @@ function reportDashboard(h) {
         await settle(p, 300); await must(p, `.add-widget-pick [data-type="${k}"]`); await settle(p, 700);
       }]));
       states.push(['custom-add-template', async (p) => { await must(p, '#addWidgetBtn'); await settle(p, 300); await must(p, '.add-widget-pick [data-template="maintenance"]'); await settle(p, 1800); }]);
+      states.push(['custom-more', async (p) => { await closeAll(p); await must(p, '#customMoreBtn'); await settle(p, 400); }]);
+      states.push(['custom-import', async (p) => { await closeAll(p); await must(p, '#loadTemplateBtn'); await settle(p, 500); }]);
       states.push(['custom-widget-config', async (p) => { await closeAll(p); await must(p, '#customView .grid-stack-item [data-act="edit"], #customView .cw-edit, #customView .grid-stack-item button'); await settle(p, 600); }]);
       // ตาราง: เมนูตัวกรองของหัวคอลัมน์ + สี/จัดรูปแบบเซลล์
       states.push(['table-col-filter', async (p) => { await closeAll(p); await view('table')(p); await must(p, '#dataTable .th-menu'); await settle(p, 500); }]);

@@ -16,7 +16,6 @@
     function C(i){return theme().series[i%8];}
     function einit(el){return echarts.init(el,window.OmeChartTheme&&window.OmeChartTheme.echarts?window.OmeChartTheme.echarts():null);}
 
-    function esc(s){var d=document.createElement('div');d.textContent=String(s==null?'':s);return d.innerHTML;}
     function norm(s){return String(s==null?'':s).toLowerCase().replace(/\s+/g,' ').trim();}
     function colByKey(k){return (state.columns||[]).find(function(c){return c.key===k;})||null;}
     function colsByLabel(keys){
@@ -52,71 +51,12 @@
       });
     }
 
-    function addProVisualToCustom(kind){
-      var s=A.getState(); var widget={id:'w_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:'chart',x:null,y:null,w:6,h:4,config:{engine:'echarts',chartType:kind==='line'?'line':'bar',catColKey:(firstRole('project',['project'])||firstRole('task',['task','task name'])||s.columns[0]||{}).key||null,numColKey:(firstRole('actual',['actual','progress'])||firstRole('cost',['cost','value'])||s.columns.filter(function(c){return c.type==='number'})[0]||{}).key||'' ,title:'ECharts '+kind.toUpperCase()}};
-      s.customWidgets.push(widget);A.persist();A.renderCustomView();
-    }
-
-    // Public, idempotent hooks used by the shell/hamburger/command palette.
-    window.__tanotAddProVisualToCustom=function(kind){
-      try {
-        var s=A.getState();
-        if(!s||!s.rows||!s.rows.length){ if(window.showBIToast) window.showBIToast('Upload a file first','error'); return false; }
-        A.setView('custom');
-        setTimeout(function(){ try{ addProVisualToCustom(kind||'bar'); }catch(err){ console.error('[BI] add visual failed',err); if(window.showBIToast) window.showBIToast('Unable to add this visual.','error'); } },120);
-        return true;
-      } catch(err){ console.error('[BI] add visual hook failed',err); return false; }
-    };
-
-    /* พาเลตต์คำสั่งของแดชบอร์ด (ปุ่มค้นหาบนแถบคำสั่ง) — กล่องโต้ตอบกลาง <dialog class="dialog"> */
-    function installCommandPalette(){
-      if(document.getElementById('biCommandPalette'))return;
-      var U=window.TanotReportUtils;
-      var dlg=document.createElement('dialog');dlg.id='biCommandPalette';dlg.className='dialog rd-dialog rd-palette';dlg.setAttribute('aria-label','Command Palette');
-      dlg.innerHTML='<div class="dialog-body"><input id="biCommandInput" class="input" type="search" placeholder="Search commands…" autocomplete="off"><div id="biCommandList" class="list rd-palette-list"></div></div>';
-      document.body.appendChild(dlg);
-      function needData(){var s=A.getState();if(!s||!s.rows||!s.rows.length){if(window.showBIToast)window.showBIToast('Upload a file first','error');close();return true;}return false;}
-      function addVisual(kind){return function(){if(needData())return;if(window.__tanotAddProVisualToCustom)window.__tanotAddProVisualToCustom(kind);else{A.setView('custom');setTimeout(function(){addProVisualToCustom(kind);},120);}close();};}
-      var actions=[
-        ['chart-column','Open Dashboard',function(){A.setView('dashboard');close();}],
-        ['layout-grid','Open Custom',function(){A.setView('custom');close();}],
-        ['plus','Add ECharts Bar',addVisual('bar')],
-        ['chart-line','Add ECharts Line',addVisual('line')],
-        ['brain','BI Studio',function(){A.openBIModal('model');close();}]
-      ];
-      function renderList(q){
-        var list=document.getElementById('biCommandList');var z=norm(q||'');
-        var shown=actions.filter(function(a){return !z||norm(a[1]).indexOf(z)>=0;});
-        list.innerHTML=shown.map(function(a,i){return '<button type="button" class="list-row" data-i="'+i+'"><span class="lead">'+U.icon(a[0])+'</span><span class="grow"><span class="title">'+esc(a[1])+'</span></span></button>';}).join('')||'<div class="empty">—</div>';
-        [].forEach.call(list.querySelectorAll('[data-i]'),function(x){x.onclick=function(){var a=shown[+x.dataset.i];if(a)a[2]();};});
-      }
-      function open(){var inp=document.getElementById('biCommandInput');if(!dlg.open)dlg.showModal();if(inp){inp.value='';renderList('');inp.focus();}}
-      function close(){if(dlg.open)dlg.close();}
-      document.getElementById('biCommandInput').addEventListener('input',function(){renderList(this.value);});
-      dlg.addEventListener('click',function(e){if(e.target===dlg)close();});
-      window.__tanotCommandPalette={open:open,close:close};
-    }
-
-    function addToolsToCustomMenu(){
-      var panel=document.getElementById('customToolsPanel'); if(!panel||panel.querySelector('[data-custom-pro]'))return;
-      var sec=panel.querySelector('.utility-menu-section'); if(!sec)return;
-      var b=document.createElement('button');b.type='button';b.className='btn utility-menu-item';b.dataset.customPro='1';b.innerHTML=window.TanotReportUtils.icon('zap')+'<span>BI Visuals</span>';b.onclick=function(){openProVisualPicker();};sec.appendChild(b);
-    }
-    function openProVisualPicker(){
-      var U=window.TanotReportUtils;
-      var items=[['bar','chart-column','ECharts Bar / Stacked'],['line','chart-line','ECharts Line / Area']];
-      var ui=U.modal('BI Visual Library','<div class="list">'+items.map(function(x){return '<button type="button" class="list-row" data-v="'+x[0]+'"><span class="lead">'+U.icon(x[1])+'</span><span class="grow"><span class="title">'+esc(x[2])+'</span></span></button>';}).join('')+'</div>','');
-      [].forEach.call(ui.body.querySelectorAll('[data-v]'),function(x){x.onclick=function(){var k=x.dataset.v;if(window.__tanotAddProVisualToCustom)window.__tanotAddProVisualToCustom(k);else{A.setView('custom');setTimeout(function(){addProVisualToCustom(k);},120);}ui.close();};});
-    }
-
     function toggleFullscreenEl(target){
       if(!target)return;
       if(document.fullscreenElement){try{document.exitFullscreen();}catch(e){}return;}
       try{if(target.requestFullscreen)target.requestFullscreen();else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();}catch(e){}
     }
-    function bindCommandButtons(){
-      var ids=['customCommandPaletteBtn'];
-      ids.forEach(function(id){var btn=document.getElementById(id);if(btn&&!btn.__commandWired){btn.__commandWired=true;btn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(window.__tanotCommandPalette)window.__tanotCommandPalette.open();});}});
+    function bindFullscreen(){
       /* Stage 7 (บั๊กเดียวกัน): ปุ่ม "⛶" มุมขวาบนของการ์ดกราฟแต่ละใบ (.widget-fullscreen, มี
          data-target ชี้การ์ดตัวเอง) ก็ไม่เคยมี event listener ผูกเช่นกัน — ผูกแบบ delegated ครั้งเดียว
          พอ เพราะการ์ดใหม่ๆ ที่สร้างทีหลัง (เช่น Custom View) ก็มีปุ่มนี้ซ้ำได้อีก */
@@ -131,7 +71,7 @@
     }
 
     function boot(){
-      patchRender();installCommandPalette();bindCommandButtons();addToolsToCustomMenu();
+      patchRender();bindFullscreen();
       window.addEventListener('resize',function(){Object.keys(eCharts).forEach(function(k){try{eCharts[k].resize();}catch(_){}});});
       /* สีกราฟเปลี่ยนตามสว่าง/มืด/สีเน้น — ECharts ต้อง dispose แล้ว init ใหม่ด้วยธีมใหม่ (ตัวรอบแกนกลางวาด Chart.js ใหม่เองอยู่แล้ว) */
       if(window.OmeChartTheme)window.OmeChartTheme.onChange(function(){
