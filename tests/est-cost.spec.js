@@ -417,6 +417,13 @@ test.describe('หน้าเว็บ', () => {
     await page.click('#estNext'); await expect(li).toHaveCount(4); await expect(li.first().locator('b')).toContainText('−');
   });
 
+  test('นำเสนอ iPad แนวนอน (4:3): สไลด์เต็มความสูงจอ ไม่มีแถบว่างบนล่าง', async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await openEst(page, 'base'); await pick(page, 'a.xlsx'); await page.click('#estPresent');
+    const r = await page.locator('#estShow .es-stage').boundingBox();
+    expect([Math.round(r.y), Math.round(r.height), Math.round(r.width)]).toEqual([0, 820, 1180]);
+  });
+
   test('นำเสนอ ลูกเล่น: ตัวเลขนับขึ้นแล้วจบที่ค่าจริง · เครื่องที่ตั้งลดการเคลื่อนไหว = ไม่ขยับ ตัวเลขถูกทันที', async ({ page }) => {
     await openEst(page, 'base'); const d = py('base').dash, hours = Math.round(C.sum(C.months(d))).toLocaleString('en-US');
     await pick(page, 'a.xlsx'); await page.click('#estPresent'); await page.click('#estNext');
