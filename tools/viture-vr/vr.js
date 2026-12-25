@@ -18,6 +18,7 @@
 
   let relay = null;
   let session = null;
+  let youtube = null;      // ตัวเล่น YouTube ที่กำลังเต็มจอ
   let angles = [0, 0, 0];  // จากแว่น [หันซ้าย, เงย, เอียงซ้าย] องศา
   let front = null;        // ทิศที่นับเป็นด้านหน้า [หัน, เงย] · null = ใช้ค่าถัดไปที่แว่นส่งมา
   let tracking = false;
@@ -45,23 +46,24 @@
       quaternion.copy(device.quaternion).multiply(aim);
     }
   }
-  function recenter() { front = tracking ? angles : null; mouse = [0, 0]; pose(); }
+  const show = () => (youtube ? turnVideo() : pose());
+  function recenter() { front = tracking ? angles : null; mouse = [0, 0]; show(); }
 
   window.addEventListener('message', function handshake(event) {
     if (event.source !== window || event.data !== 'tanot-vr' || !event.ports[0]) return;
     window.removeEventListener('message', handshake);
     event.stopImmediatePropagation();
     relay = event.ports[0];
-    if (session) relay.postMessage('start');
+    if (session || youtube) relay.postMessage('start');
     relay.onmessage = ({ data }) => {
-      if (!session) return;
+      if (!session && !youtube) return;
       if (data === 'recenter') recenter();
       else if (Array.isArray(data)) {
         if (!tracking) mouse = [0, 0];
         tracking = true;
         angles = data;
         front = front || data;
-        pose();
+        show();
       }
     };
   });
@@ -166,6 +168,39 @@
     if (document.pointerLockElement) document.exitPointerLock();
     if (document.fullscreenElement) document.exitFullscreen();
   }
+
+  /* ── YouTube: วิดีโอ 360 บนคอมไม่มีปุ่ม VR แต่ตัวเล่นมีคำสั่งหมุนมุมมอง → เต็มจอแล้วหันตามหัว ── */
+  const FOVX = 2 * Math.atan(Math.tan(FOVY / 2) * 16 / 9) * 180 / Math.PI; // YouTube วัด fov ตามด้านยาวของภาพ
+  let before = null;
+  let drawing = 0;
+  function turnVideo() {
+    drawing = drawing || requestAnimationFrame(() => {
+      drawing = 0;
+      if (!youtube || !front) return;
+      // วิดีโอธรรมดา: ตัวเล่นไม่ทำอะไรกับคำสั่งนี้ · yaw บวก = ซ้าย, pitch บวก = เงย, roll บวก = เอียงขวา
+      youtube.setSphericalProperties({
+        yaw: (angles[0] - front[0] + 720) % 360,
+        pitch: Math.max(-90, Math.min(90, angles[1] - front[1])),
+        roll: -angles[2],
+        fov: FOVX,
+      });
+    });
+  }
+  if (/(^|\.)youtube(-nocookie)?\.com$/.test(location.hostname)) document.addEventListener('fullscreenchange', () => {
+    const player = document.getElementById('movie_player');
+    const full = !session && player?.setSphericalProperties && document.fullscreenElement?.contains(player);
+    if (full && !youtube) {
+      before = player.getSphericalProperties();
+      youtube = player;
+      tracking = false;
+      front = null;
+      relay?.postMessage('start');
+    } else if (!full && youtube) {
+      relay?.postMessage('end');
+      if (tracking && before.fov) youtube.setSphericalProperties({ ...before, roll: 0 });
+      youtube = null;
+    }
+  });
 
   const xr = navigator.xr;
   const requestSession = xr.requestSession.bind(xr);

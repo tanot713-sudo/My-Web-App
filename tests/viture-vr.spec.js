@@ -229,4 +229,36 @@ test.describe('ในเบราว์เซอร์', () => {
     await page.mouse.move(400, 100); // 100 px = 10° ไปทางขวา
     await expect.poll(async () => (await look()).green[0]?.[0]).toBeCloseTo(0.5, 2);
   });
+
+  test('YouTube: วิดีโอ 360 เต็มจอหันตามหัว ออกจากเต็มจอแล้วกลับเหมือนเดิม', async () => {
+    // ตัวเล่นปลอมตามเอกสาร IFrame API: ไม่ใช่วิดีโอ 360 = คืน {} และไม่รับค่า
+    await ctx.route('https://www.youtube.com/**', (route) => route.fulfill({ contentType: 'text/html', body: `<!doctype html><div id="movie_player" style="width:640px;height:360px">x</div><script>
+      const p = document.getElementById('movie_player'); window.view = { yaw: 0, pitch: 0, roll: 0, fov: 100 };
+      p.getSphericalProperties = () => ({ ...window.view }); p.setSphericalProperties = (v) => { if (window.view.fov) Object.assign(window.view, v); };
+      p.onclick = () => p.requestFullscreen();</script>` }));
+    await enable();
+    await popup.close();
+    await page.bringToFront();
+    await page.goto('https://www.youtube.com/watch?v=x');
+    const view = () => page.evaluate(() => Object.fromEntries(Object.entries(window.view).map(([k, v]) => [k, Math.round(v) + 0])));
+    expect(await sw.evaluate(() => self.glasses[1].opened)).toBe(false); // ยังไม่เต็มจอ = ไม่แตะแว่น
+    await page.click('#movie_player');
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(true);
+    await head(0, 0, 40);
+    await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: 0, fov: 41 });
+    await head(-3, -20, 25); // หันขวา 15°, เงย 20°, เอียงซ้าย 3°
+    await expect.poll(view).toEqual({ yaw: 345, pitch: 20, roll: -3, fov: 41 });
+    await sw.evaluate(() => chrome.commands.onCommand.dispatch('recenter'));
+    await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: -3, fov: 41 });
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(view).toEqual({ yaw: 0, pitch: 0, roll: 0, fov: 100 });
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(false);
+    await page.evaluate(() => { window.view = {}; }); // วิดีโอธรรมดา
+    await page.click('#movie_player');
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(true);
+    await head(0, 0, 10);
+    await page.evaluate(() => document.exitFullscreen());
+    await expect.poll(() => sw.evaluate(() => self.glasses[1].opened)).toBe(false);
+    expect(await view()).toEqual({});
+  });
 });
