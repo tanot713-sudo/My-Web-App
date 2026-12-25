@@ -672,6 +672,7 @@ body.cellsel-dragging{user-select:none}
 <script src="report-dashboard.risk.js" defer></script>
 <script src="report-dashboard.fin.js" defer></script>
 <script src="report-dashboard.safe.js" defer></script>
+<script src="report-dashboard.hr.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -693,7 +694,7 @@ var TEMPLATES=[
   {key:'finance',icon:'wallet',labelEn:'Income & expenses',label:'รายรับ-รายจ่าย',cols:['Date','Income','Expense','Amount','Transaction Type','Category','Account','Description','Budget','Due Date','Paid Date','Payment Status','Payee','Balance','VAT','Withholding Tax','Receipt No']},
   {key:'reading',icon:'book-open',labelEn:'Reading',label:'การอ่านหนังสือ',cols:['Book Title','Author','Start Date','Finish Date','Pages','Genre','Rating','Status']},
   {key:'safety',icon:'shield',labelEn:'Safety',label:'ความปลอดภัย',cols:['Incident Date','Incident Type','Severity','Department','Status','Due Date','Project','Finding','Row Type','Incident No','Item','Closed Date','Root Cause','Location','Body Part','Injured Person','Lost Days','Corrective Action','Responsible','Inspection Result','Expiry Date','Working Hours']},
-  {key:'hr',icon:'users',labelEn:'People (HR)',label:'บุคคล (HR)',cols:['Employee ID','Employee Name','Department','Position','Join Date','Exit Date','Employment Status','Employment Type','Training Status']},
+  {key:'hr',icon:'users',labelEn:'People (HR)',label:'บุคคล (HR)',cols:['Employee ID','Employee Name','Department','Position','Join Date','Exit Date','Employment Status','Employment Type','Training Status','Row Type','Course','Expiry Date','Probation End','Contract End','Exit Reason','Leave Type','Leave Start','Leave End','Leave Days','Leave Balance','Approved Headcount','Date Opened','Needed By','Candidates']},
   {key:'itops',icon:'cpu',labelEn:'IT / DevOps',label:'IT / DevOps',cols:['Ticket ID','System','Priority','Status','Opened Date','Closed Date','Assignee','Subject']},
   {key:'kpidashboard',icon:'chart-column',labelEn:'KPI Dashboard',label:'KPI Dashboard',cols:['KPI Name','Weight','Target','Actual','Min','Max','Frequency','Direction']},
   {key:'organizational',icon:'building-2',labelEn:'Org chart',label:'ผังองค์กร',cols:['Employee ID','Full Name','Nickname','Position','Job Level','Team','System','Work Site','Start Date','Manager ID','Manager Name','Date of Birth','Email','Phone','Gender']}
