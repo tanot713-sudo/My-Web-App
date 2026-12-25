@@ -417,6 +417,16 @@ test.describe('หน้าเว็บ', () => {
     await page.click('#estNext'); await expect(li).toHaveCount(4); await expect(li.first().locator('b')).toContainText('−');
   });
 
+  test('นำเสนอ ลูกเล่น: ตัวเลขนับขึ้นแล้วจบที่ค่าจริง · เครื่องที่ตั้งลดการเคลื่อนไหว = ไม่ขยับ ตัวเลขถูกทันที', async ({ page }) => {
+    await openEst(page, 'base'); const d = py('base').dash, hours = Math.round(C.sum(C.months(d))).toLocaleString('en-US');
+    await pick(page, 'a.xlsx'); await page.click('#estPresent'); await page.click('#estNext');
+    const st = page.locator('#estShow .es-stage'), n = page.locator('#estShow .nums b').nth(1);
+    await expect(st).toHaveClass(/ in/); await expect(n).toHaveText(hours);
+    await page.keyboard.press('Escape'); await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('#estPresent'); await page.click('#estNext');
+    expect(await n.textContent()).toBe(hours); await expect(st).not.toHaveClass(/ in/);
+  });
+
   test('นำเสนอ การเดินทาง: กดถัดไป = รถวิ่งทีละสถานี ครบวงแล้วจึงไปหน้าสรุป · เลือกวง/สถานีได้ · ย้อนกลับได้', async ({ page }) => {
     await openEst(page, 'base'); const d = py('base').dash;
     await pick(page, 'a.xlsx'); await page.click('#estPresent');

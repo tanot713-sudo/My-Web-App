@@ -40,7 +40,7 @@
   function columns(a) { // แท่งต่อเดือน แบ่งสีตามระบบ สูงเทียบเดือนที่มากสุด
     var tot = C.months(d), hi = C.peak(d).max;
     return '<div class="pane es-cols' + (hi >= 999.5 ? ' wide' : '') + '">' + tot.map(function (v, m) {
-      return '<div><small class="v">' + U.num(v) + '</small><span><u style="height:' + v / hi * 100 + '%">' + a.map(function (x, i) { return '<i style="' + hue(i) + ';flex-grow:' + x.months[m] + '"></i>'; }).join('') + '</u></span><small>' + OME_I18N.months('short')[m] + '</small></div>';
+      return '<div style="--i:' + m + '"><small class="v">' + U.num(v) + '</small><span><u style="height:' + v / hi * 100 + '%">' + a.map(function (x, i) { return '<i style="' + hue(i) + ';flex-grow:' + x.months[m] + '"></i>'; }).join('') + '</u></span><small>' + OME_I18N.months('short')[m] + '</small></div>';
     }).join('') + '</div>';
   }
   function shares(a) {
@@ -95,12 +95,30 @@
   };
 
   function zoom() { var e = $('estSlide'); return Math.max(1, e.clientWidth / (e.clientHeight > e.clientWidth ? 620 : 1100)); }
-  function draw() {
+  /* ลูกเล่นตอนเข้าหน้า (เจ้าของสั่ง 2026-12-25): CSS ขยับแท่ง/หมุดเมื่อมี .in · ตัวเลขเด่นนับขึ้นแล้วคืนข้อความเดิมทุกตัวอักษร */
+  function count(e) {
+    var t = e.firstChild, full = t.nodeValue, n = parseFloat(full.replace(/,/g, '')), dp = (full.trim().split('.')[1] || '').length, t0 = 0;
+    if (!(n > 0)) return;
+    function f(now) {
+      if (!e.isConnected) return;
+      t0 = t0 || now; var k = Math.min(1, (now - t0) / 700);
+      t.nodeValue = k === 1 ? full : OME_I18N.number(n * (1 - Math.pow(1 - k, 3)), { minimumFractionDigits: dp, maximumFractionDigits: dp }) + (/ $/.test(full) ? ' ' : '');
+      if (k < 1) requestAnimationFrame(f);
+    }
+    requestAnimationFrame(f);
+  }
+  function enter(dir) {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    var s = $('estSlide').firstChild; s.style.setProperty('--dir', dir); s.classList.add('in');
+    [].forEach.call(s.querySelectorAll('.mega,.nums b'), count);
+  }
+  function draw(dir) {
     var v = flat(); at = Math.max(0, Math.min(at, v.length - 1));
     var k = here(); $('estSlide').innerHTML = S[k]();
     var m = $('estSlide').querySelector('.es-map');
     if (m) EstMap.mount(m, d, k === 'walk' ? loop : null, null, { zoom: zoom, car: k === 'walk' ? step : null });
     mark();
+    if (dir) enter(dir);
   }
   /* สถานะของปุ่มกับเส้นเวลา — ไม่วาดหน้าใหม่ รถจึงวิ่งต่อจากจุดเดิม */
   function mark() {
@@ -124,7 +142,7 @@
     if (at + by < 0 || at + by >= flat().length) return;
     at += by;
     if (by > 0 && here() === 'walk') step = 0; // เข้าหน้าเดินทางจากข้างหน้า = เริ่มที่สำนักงาน · ย้อนกลับมา = ค้างที่เดิม
-    draw();
+    draw(by);
   }
   function picker() {
     var v = flat();
@@ -177,7 +195,7 @@
     if (!flat().length) off = {};
     box.setAttribute('aria-label', T('show'));
     box.innerHTML = '<div class="full"><div id="estSlide"></div><div class="pick" id="estPick" hidden></div><div class="ctl">' + btn('estPrev', 'chevron-left', 'prev') + '<span id="estPos" role="status"></span>' + btn('estNext', 'chevron-right', 'next') + btn('estPages', 'list-checks', 'pages') + btn('estExit', 'x', 'exit') + '</div></div>';
-    box.showModal(); draw(); $('estNext').focus();
+    box.showModal(); draw(1); $('estNext').focus();
     var f = box.firstChild, rq = f.requestFullscreen || f.webkitRequestFullscreen;
     if (rq) try { var r = rq.call(f); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
