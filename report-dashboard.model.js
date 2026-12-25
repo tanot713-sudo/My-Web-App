@@ -176,7 +176,7 @@
     },
     legal: {
       icon: 'scale', l: ['กฎหมาย', 'Legal'],
-      roles: { kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], id: ['matter id', 'case no', 'case number', 'เลขคดี', 'หมายเลขคดี', 'เลขที่คดี'], opp: ['opposing party', 'opponent', 'คู่ความอีกฝ่าย', 'คู่กรณี'], client: ['client', 'ลูกความ', 'ลูกค้า'], area: ['practice area', 'case type', 'ประเภทคดี', 'ประเภทงาน'], who: ['attorney', 'lawyer', 'ทนายความ', 'ทนาย', 'ผู้รับผิดชอบ'],
+      roles: { kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], room: ['courtroom', 'room', 'ห้องพิจารณา', 'บัลลังก์'], bring: ['documents to bring', 'bring', 'สิ่งที่ต้องเตรียม', 'เอกสารที่ต้องเตรียม'], tel: ['client phone', 'phone', 'เบอร์ลูกความ', 'เบอร์โทร', 'โทรศัพท์'], out: ['hearing result', 'court order', 'ผลของนัด', 'ผลนัด', 'คำสั่งศาล'], id: ['matter id', 'case no', 'case number', 'เลขคดี', 'หมายเลขคดี', 'เลขที่คดี'], opp: ['opposing party', 'opponent', 'คู่ความอีกฝ่าย', 'คู่กรณี'], client: ['client', 'ลูกความ', 'ลูกค้า'], area: ['practice area', 'case type', 'ประเภทคดี', 'ประเภทงาน'], who: ['attorney', 'lawyer', 'ทนายความ', 'ทนาย', 'ผู้รับผิดชอบ'],
         hours: ['billable hours', 'ชั่วโมงเรียกเก็บ', 'ชั่วโมงทำงาน', 'ชั่วโมง'], wip: ['unbilled amount', 'unbilled', 'work in progress', 'wip', 'ยอดที่ยังไม่วางบิล', 'ยังไม่วางบิล', 'ยังไม่เรียกเก็บ'], billed: ['amount billed', 'billed amount', 'billed', 'ยอดเรียกเก็บ', 'เรียกเก็บ'], got: ['amount collected', 'collected amount', 'collected', 'ยอดจัดเก็บ', 'จัดเก็บ', 'เก็บเงินได้'],
         budget: ['legal budget', 'budget', 'งบคดี', 'งบประมาณ'], exp: ['disbursements', 'expenses', 'court fee', 'ค่าใช้จ่ายคดี', 'ค่าธรรมเนียมศาล', 'ค่าฤชาธรรมเนียม'], trust: ['trust balance', 'retainer balance', 'เงินทดรองคงเหลือ', 'เงินลูกความคงเหลือ', 'เงินทดรอง'], val: ['claim amount', 'amount in dispute', 'ทุนทรัพย์'],
         status: P.status, start: ['open date', 'วันที่เปิดคดี', 'วันที่รับคดี'], end: ['close date', 'วันที่ปิดคดี'], lim: ['limitation date', 'statute of limitations', 'วันครบอายุความ', 'อายุความ'], filed: ['filing date', 'วันที่ยื่นฟ้อง', 'วันยื่นฟ้อง', 'วันที่ฟ้อง'], due: ['court date', 'hearing date', 'due date', 'deadline', 'นัดศาล', 'กำหนดนัด', 'นัดความ', 'วันนัด', 'วันครบกำหนด'],
@@ -185,7 +185,7 @@
       dims: [['area', ['ประเภทคดี', 'practice area']], ['who', ['ทนายความ', 'attorney']], ['client', ['ลูกความ', 'client']], ['role', ['ฝ่าย', 'role']]],
       build: function (x, g) {
         x.kd = lawKind(g.s('kind')); x.nid = !g.s('id'); x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.client = g.s('client'); x.t = g.s('title') || (x.kd === 'case' ? [x.id, x.client].filter(Boolean).join(' · ') : '');
-        ['hours', 'billed', 'got', 'wip', 'budget', 'exp', 'trust', 'val'].forEach(function (k) { x[k] = g.n(k); }); x.lim = g.d('lim'); x.filed = g.d('filed'); x.opp = has(g.s('opp')); x.site = x.court = g.s('court'); x.hold = /^(-+|no|none|n\/a|ไม่มี)$/i.test(g.s('hold')) ? '' : g.s('hold'); away(x, g);
+        ['hours', 'billed', 'got', 'wip', 'budget', 'exp', 'trust', 'val'].forEach(function (k) { x[k] = g.n(k); }); x.lim = g.d('lim'); x.filed = g.d('filed'); x.opp = has(g.s('opp')); x.site = x.court = g.s('court'); ['room', 'bring', 'tel', 'out'].forEach(function (k) { x[k] = has(g.s(k)); }); x.hold = /^(-+|no|none|n\/a|ไม่มี)$/i.test(g.s('hold')) ? '' : g.s('hold'); away(x, g);
         var s = x.st, not = /ยังไม่|\bnot\b|\bun|ค้าง|รอ|บางส่วน|partial/i.test(s), dn = !not && (x.open === false || !!x.end || /แล้ว|\bdone\b|filed|submitted|เลื่อน|postponed|adjourned/i.test(s));
         if (x.kd === 'case') { if (/ถึงที่สุด|ถอนฟ้อง|ยอมความ|จำหน่ายคดี(?!ชั่วคราว)|dismissed/i.test(s) && !not) x.open = false; else if (x.open === null && /ดำเนิน|พิจารณา|สืบพยาน|อุทธรณ์|ฎีกา|ไกล่เกลี่ย|บังคับคดี|appeal|litigation/i.test(s)) x.open = true; return; }
         x.due = x.due || x.start; x.d = x.start || x.due;
@@ -612,8 +612,37 @@
       /* ฟ้องแล้วหรือเป็นฝ่ายจำเลย อายุความไม่ใช่กำหนดที่ต้องระวังอีก */
       var sued = c.filed && c.filed <= now || /defendant|จำเลย/i.test(c.dim.role || '') || (c.steps || []).some(function (q) { return q.done && /ยื่น(คำ)?ฟ้อง|^filing\b|file (the )?(complaint|plaint|claim)/i.test(q.s.l); });
       if (live && c.lim && !sued) D.push({ k: 'lim', d: c.lim, x: c, done: false });
-      D.forEach(function (q) { q.c = c; q.next = !q.done && q.d >= dayStart(now); q.late = !q.done && !q.next; }); D.sort(function (a, b) { return a.d - b.d; });
-      var o = D.filter(function (q) { return !q.done; })[0]; c.due = o ? o.d : null;
+      lawSettle(c, now);
+    });
+    m.lawDated = m.rows.some(function (c) { return c.dates.length; });
+  }
+  function lawSettle(c, now) {
+    c.dates.forEach(function (q) { q.c = c; q.next = !q.done && q.d >= dayStart(now); q.late = !q.done && !q.next; }); c.dates.sort(function (a, b) { return a.d - b.d; });
+    var o = c.dates.filter(function (q) { return !q.done; })[0]; c.due = o ? o.d : null;
+  }
+  /* สิ่งที่จดไว้ของแต่ละนัด (rv.hr): { คีย์: { c เลขคดี, k, t ชื่อนัด, d วันที่, rm ห้อง, it[] ของที่ต้องเตรียม, ok{} ที่พร้อมแล้ว,
+       r ผล ok|post|deal, o ศาลสั่งว่า, n ต้องทำต่อ, nd ภายใน, dn ทำแล้ว, nx วันเวลานัดถัดไป, nt นัดเพื่อ, show ออกฉบับลูกค้า } }
+     คีย์ผูกกับเลขคดี+วันที่+ชื่อนัด ไม่ใช่เลขแถว อัปเดตไฟล์ใหม่แล้วยังอยู่ · งาน/นัดที่จดเพิ่มเป็นแถว x.nt (i ติดลบ) · ไฟล์มีนัดวันเดียวกันแล้ว = ใช้ของไฟล์ ไม่ซ้ำ */
+  function lawId(c) { return c.nid ? c.t : c.id; }
+  function isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function lawNotes(m, H) {
+    var by = {}, now = m.now, n = 0; H = H || {}; m.rows.forEach(function (c) { by[lawId(c)] = by[lawId(c)] || c; c.notes = []; });
+    m.rows.forEach(function (c) { c.dates.forEach(function (q) { q.nk = [lawId(c), q.k, isoDay(q.d), q.x === c ? '' : q.x.t].join('|'); }); });
+    Object.keys(H).forEach(function (k) {
+      var e = H[k], c = by[e.c]; if (!c) return; c.notes.push([k, e]);
+      /* ไฟล์เลื่อนวันนัดก่อนถึงวัน: ของที่เตรียมไว้ตามไปวันใหม่ */
+      if (e.r || k.slice(-3) === '|>n' || !e.d || date(e.d) < dayStart(now) || c.dates.some(function (q) { return q.nk === k; })) return;
+      var to = c.dates.filter(function (q) { return q.k === e.k && !q.done && (q.x === c ? '' : q.x.t) === e.t && !H[q.nk]; }); if (to.length === 1) to[0].nk = k;
+    });
+    m.rows.forEach(function (c) {
+      if (c.open !== false) c.notes.forEach(function (p) {
+        var e = p[1], add = function (k, t, d, nk, done) { var x = { i: -(++n), key: nk, raw: {}, nt: p[0], kd: k, id: c.id, t: t, st: '', open: !done, due: d, d: d, of: c, who: c.who, client: c.client, dim: c.dim, court: c.court, site: c.court, room: '', priv: !e.show }; m.xt.push(x); c.kids.push(x); c.dates.push({ k: k, d: d, x: x, done: !!done, nk: nk }); };
+        var nd = date(e.nd), nx = date(e.nx), same = nx && c.dates.filter(function (q) { return q.k === 'hear' && +dayStart(q.d) === +dayStart(nx); })[0];
+        if (e.n && nd && !c.dates.some(function (q) { return q.x.t === e.n && +dayStart(q.d) === +dayStart(nd); })) add('task', e.n, nd, p[0] + '|>t', e.dn);
+        if (same) { if (H[p[0] + '|>n'] && !H[same.nk]) same.nk = p[0] + '|>n'; } else if (nx) add('hear', e.nt || '', nx, p[0] + '|>n', nx < dayStart(now));
+      });
+      c.dates.forEach(function (q) { q.e = H[q.nk] || {}; if (q.k === 'hear' && q.e.r) { q.done = true; if (q.x !== c) q.x.open = false; } }); lawSettle(c, now);
+      c.notes.sort(function (a, b) { return a[1].d < b[1].d ? 1 : -1; });
     });
     m.lawDated = m.rows.some(function (c) { return c.dates.length; });
   }
@@ -653,5 +682,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

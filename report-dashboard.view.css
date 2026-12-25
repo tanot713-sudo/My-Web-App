@@ -226,6 +226,22 @@
   .rv-org .tm{justify-content:flex-start;gap:8px;width:max-content;min-width:100%} .rv-cal th:first-child{width:96px}
 }
 
+/* ══ กฎหมาย: วันไปศาล · ผลของนัด · หัวกระดาษ (report-dashboard.law.js, .client.js) ══ */
+.rl-sg{align-self:flex-start}
+.rl-dy{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)} .rl-dy>div{text-align:center} .rl-dy b{display:block;font-size:var(--ome-fs-lg);line-height:1.4} .rl-dy small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.rl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--ome-sp-4)}
+.card.rl-ct{display:flex;flex-direction:column;align-items:stretch;margin:0} .rl-tm{display:flex;align-items:baseline;justify-content:space-between;gap:12px} .rl-tm b{font-size:28px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rl-ct h3{margin:4px 0 0;font-size:var(--ome-fs-lg);line-height:1.4} #rdView .rl-case{align-self:flex-start;margin-inline-start:-10px;color:var(--ome-text-2);font-weight:400;white-space:normal;text-align:start}
+.rl-kv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0} .rl-kv dt{color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .rl-kv dd{margin:0;font-weight:500;overflow-wrap:anywhere} .rl-ct .rl-kv{margin:12px 0 16px;padding:12px 0;border-block:1px solid var(--ome-border)}
+.rl-sh{display:flex;justify-content:space-between;gap:12px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .rl-o{margin:4px 0 0;line-height:1.6;white-space:pre-line}
+.rl-ct .rl-kv:has(+.rl-ac){margin-bottom:0;padding-bottom:0;border-bottom:0} .rl-ct .check{min-height:44px} .rl-ct .check input{width:20px;height:20px;accent-color:var(--ome-accent)} .rl-ct .check.on{color:var(--ome-text-2)} .rl-ac{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:auto;padding-top:var(--ome-sp-3)} .rl-ac>*{flex:1 1 130px}
+.rl-w{margin:0;color:var(--ome-text-2)}
+.rl-r{padding:12px 0;border-top:1px solid var(--ome-border)} .rl-r>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px} .rl-r b{font-weight:600} .rl-r small{flex:none} .rl-r :is(small,p span:not(.pill)){color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .rl-r p{margin:4px 0 0;line-height:1.6;white-space:pre-line}
+.rl-cv{--nv:color-mix(in srgb,var(--ome-chart-1) 40%,var(--ome-text-1))} #rcView .card.rl-cv{padding:var(--ome-sp-5)}
+.rl-hd{display:flex;align-items:center;gap:var(--ome-sp-4);padding-bottom:var(--ome-sp-4);border-bottom:2px solid var(--nv)} .rl-hd img{max-width:120px;max-height:56px;object-fit:contain} .rl-hd b{display:block;color:var(--nv);font-size:var(--ome-fs-lg);line-height:1.4} .rl-hd small{display:block;color:var(--ome-text-2);font-size:var(--ome-fs-sm);line-height:1.5}
+.rl-hd+.rl-ti{padding-top:var(--ome-sp-4)} .rl-ti{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding-bottom:var(--ome-sp-4)} .rl-ti h2{margin:0;color:var(--nv);font-size:var(--ome-fs-2xl);line-height:1.35;overflow-wrap:anywhere} .rl-ti span{color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.rl-cv .rl-kv{gap:12px 24px} @container rc (min-width:640px){.rl-cv .rl-kv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 /* ══ ฉบับลูกค้า (report-dashboard.client.js) — ขนาดตามความกว้างของเอกสาร ไม่ใช่ของจอ: PDF จากมือถือจึงหน้าตาเท่ากับจากคอม ══ */
 #rcView{container:rc/inline-size;max-width:1040px;margin-inline:auto}
 #rcView .card{margin:0}

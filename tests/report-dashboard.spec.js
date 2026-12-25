@@ -569,6 +569,48 @@ test('โมเดลกฎหมาย: ผูกแถวย่อยกับ
   expect(M.stepTimes(m, m.rows).map((q) => [q.s.n, q.n, Math.round(q.avg)])).toEqual([[1, 3, 1], [2, 2, 22]]);
 });
 
+test('ผลของนัด: งานและนัดที่จดขึ้นในคดี · ไฟล์ใหม่มีนัดเดียวกันไม่ซ้ำ · ของที่เตรียมตามไปเมื่อเลื่อนวัน', () => {
+  const now = at(10, 10), by = (m, id) => m.rows.find((x) => x.id === id), run = (T, H) => { const m = tbl(T, null, now); M.lawNotes(m, H); return m; };
+  const K1 = 'ก1|hear|2026-09-05|นัดพร้อม', H = { [K1]: { c: 'ก1', k: 'hear', t: 'นัดพร้อม', d: '2026-09-05', r: 'ok', o: 'ให้ยื่นพยาน', n: 'ส่งสำเนา', nd: '2026-10-20', nx: '2026-11-15T13:30', nt: 'สืบจำเลย' },
+    'ก1|hear|2026-10-12|สืบพยาน': { c: 'ก1', k: 'hear', t: 'สืบพยาน', d: '2026-10-12', it: ['สัญญา'], ok: { สัญญา: 1 } } };
+  let a = by(run(LW, H), 'ก1'); expect(a.dates.filter((q) => q.x.nt).map((q) => [q.k, q.x.t, q.next, q.x.priv])).toEqual([['task', 'ส่งสำเนา', true, true], ['hear', 'สืบจำเลย', true, true]]);
+  expect(a.dates.find((q) => q.x.t === 'สืบพยาน').e.it).toEqual(['สัญญา']); expect([a.billed, a.owe]).toEqual([90000, 40000]);
+  const T2 = LW.map((r) => (r[2] === 'สืบพยาน' ? r.map((v, i) => (i === 10 ? at(10, 28) : v)) : r)).concat([['นัดศาล', 'ก1', 'สืบพยานจำเลย', '', '', '', '', '', '', null, at(11, 15)]]);
+  a = by(run(T2, H), 'ก1'); expect(a.dates.filter((q) => q.k === 'hear' && !q.done).map((q) => q.x.t)).toEqual(['สืบพยาน', 'สืบพยานจำเลย']); // นัดวันเดียวกันใช้ของไฟล์
+  expect(a.dates.find((q) => q.x.t === 'สืบพยาน').e.ok).toEqual({ สัญญา: 1 }); // เลื่อนจาก 12 เป็น 28 ต.ค.
+  H[K1].dn = 1; expect(by(run(LW, H), 'ก1').dates.find((q) => q.k === 'task').done).toBe(true);
+  H['ก3|hear|2026-02-01|'] = { c: 'ก3', k: 'hear', t: '', d: '2026-02-01', r: 'deal', nx: '2026-12-01T09:00' }; expect(by(run(LW, H), 'ก3').dates).toHaveLength(0); // คดีจบแล้วไม่มีนัดเพิ่ม
+});
+
+test('วันไปศาล บันทึกผลของนัด และหัวกระดาษฉบับลูกค้า', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  const add = { สืบพยาน: ['ห้อง 304', 'สัญญาตัวจริง, ใบแต่งทนาย', null], คดีรถ: [null, null, '02-000-0000'] };
+  await openSheet(page, 'คดี', LW.map((r, i) => r.concat(Array(LW[0].length - r.length).fill(null), i ? add[r[2]] || [null, null, null] : ['ห้องพิจารณา', 'สิ่งที่ต้องเตรียม', 'เบอร์ลูกความ'])));
+  const V = page.locator('#rdView'), D = page.locator('dialog.dialog-form[open]'), S = page.locator('#rvSide'); await page.click('#rdSecs [data-sec="dt"]');
+  await expect(V.locator('.rl-dy')).toContainText('อีก 2 วัน'); await expect(V.locator('.rl-ct')).toHaveCount(1); await expect(V.locator('.rl-ct')).toContainText('ห้อง 304');
+  await expect(V.locator('a[href^="tel:"]')).toHaveAttribute('href', 'tel:020000000'); await expect(V.locator('a[href*="maps/dir"]')).toHaveAttribute('href', new RegExp(encodeURIComponent('ศาลแพ่ง')));
+  await V.getByLabel('ใบแต่งทนาย').check(); await expect(V).toContainText('พร้อม 1 จาก 2');
+  await page.click('[data-a="prep"]'); await D.locator('#rm-it').fill('สัญญาตัวจริง\nใบแต่งทนาย\nพยานเอกสาร'); await D.locator('#rm-rm').fill('ห้อง 9'); await D.locator('[data-ok]').click();
+  await expect(V).toContainText('พร้อม 1 จาก 3'); await expect(V.locator('.rl-ct')).toContainText('ห้อง 9');
+  await V.locator('[data-a="cd"]').first().click(); await expect(V.locator('.rl-ct')).toContainText('นัดพร้อม'); await V.locator('[data-a="res"]').click();
+  await D.locator('#rm-o').fill('ให้ยื่นพยาน <b>เพิ่ม</b>'); await D.locator('#rm-n').fill('ส่งสำเนา'); await D.locator('#rm-nd').fill('2026-10-20'); await D.locator('#rm-nx').fill('2026-09-01T09:00'); await D.locator('[data-ok]').click();
+  await expect(D.locator('.form-msg')).toContainText('หลังนัดนี้'); await D.locator('#rm-nx').fill('2026-11-15T13:30'); await D.locator('#rm-nt').fill('สืบจำเลย'); await D.locator('[data-ok]').click();
+  await expect(V.locator('.rl-ct')).toContainText('<b>เพิ่ม</b>'); await V.locator('.rl-case').click(); await expect(S).toContainText('ผลของนัดที่ผ่านมา');
+  await S.locator('[data-row]').filter({ hasText: 'ส่งสำเนา' }).click(); await S.getByRole('button', { name: 'ทำแล้ว' }).click(); await expect(S.locator('h2')).toHaveText('คดีรถ'); await expect(S.locator('.rl-r')).toContainText('ทำแล้ว'); await page.keyboard.press('Escape');
+  /* มุมมองที่บันทึกไว้ก่อนหน้าต้องไม่ลบสิ่งที่จดทีหลัง */
+  await page.evaluate(() => { const st = window.TanotDashboard.getState(); st.savedViews = [{ name: 'เก่า', filters: {}, rv: { sec: 'ov' } }]; });
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await C.locator('[data-one]').selectOption('ลูกความ เอ');
+  await expect(C).toContainText('ให้ยื่นพยาน'); await C.locator('[data-a="set"]').click(); await D.locator('#rc-nm').fill('สำนักงานตัวอย่าง'); await D.locator('#rc-ad').fill('ถนนตัวอย่าง'); await D.locator('#rc-rn').fill('รง. 1'); await D.locator('[data-ok]').click();
+  for (const t of ['สำนักงานตัวอย่าง', 'รายงานความคืบหน้าคดี', 'ลูกความ เอ', 'รง. 1']) await expect(C.locator('.rc-cover')).toContainText(t);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:report:firm')).nm)).toBe('สำนักงานตัวอย่าง');
+  /* เอาติ๊กออก = ผลของนัดและงานที่จดไม่ออกฉบับลูกค้า */
+  await page.evaluate(() => { const st = window.TanotDashboard.getState(); Object.keys(st.rv.hr).forEach((k) => { st.rv.hr[k].show = false; st.rv.hr[k].dn = 0; }); });
+  await page.click('#viewTabs [data-view="dashboard"]'); await page.click('#viewTabs [data-view="client"]'); await expect(C.locator('.rc-cover')).toBeVisible(); await expect(C).not.toContainText('ให้ยื่นพยาน'); await expect(C).not.toContainText('ส่งสำเนา');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.click('#viewTabs [data-view="dashboard"]'); await page.evaluate(() => document.querySelector('[data-trigger="bookmarksBtn"]').click()); await page.click('[data-load-view="0"]');
+  expect(await page.evaluate(() => { const r = window.TanotDashboard.getState().rv; return [Object.keys(r.hr).length > 1, !!r.client]; })).toEqual([true, true]);
+});
+
 test('แดชบอร์ดกฎหมาย: หมวด ปฏิทิน เงิน รายละเอียดคดี เตือน และฉบับลูกค้าที่ไม่ปนลูกความ', async ({ page }) => {
   await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
   await openSheet(page, 'คดี', LW);
@@ -580,7 +622,7 @@ test('แดชบอร์ดกฎหมาย: หมวด ปฏิทิ�
   const D = page.locator('#rvSide'); await expect(D).toContainText('INV-1'); await D.locator('[data-row]').filter({ hasText: 'สืบพยาน' }).click(); // ไปที่นัด แล้วกลับมาที่คดี
   await expect(D.locator('h2')).toHaveText('สืบพยาน'); await D.locator('[data-row]').click(); await expect(D.locator('h2')).toHaveText('คดีรถ'); await page.keyboard.press('Escape');
   await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (s, i) => { window.__p.push([s, i]); return Promise.resolve(); } }; });
-  await page.click('#rdSecs [data-sec="dt"]'); await expect(cell('เลยกำหนด')).toContainText('1');
+  await page.click('#rdSecs [data-sec="dt"]'); await page.click('[data-a="dv"][data-val="cal"]'); await expect(cell('เลยกำหนด')).toContainText('1');
   await page.click('[data-a="ld"][data-val="2026-10-12"]'); await expect(V.locator('.rv-li').filter({ hasText: 'สืบพยาน' })).toBeVisible(); await expect(V.locator('.rv-li').filter({ hasText: 'ยื่นบัญชีพยาน' })).toHaveCount(0);
   await page.click('[data-a="lm"] >> nth=0'); await expect(V.locator('[data-a="ld"][data-val="2026-09-05"]')).toBeVisible();
   expect(await page.evaluate(() => window.__p.length)).toBe(0);

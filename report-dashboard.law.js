@@ -1,6 +1,7 @@
 /* report-dashboard.law.js — แบบรายงานกฎหมายใน "นำเสนอรายงาน" (window.ReportLaw): ภาพรวม · ขั้นตอนคดี · นัดและกำหนด · เงิน · ทีม (+ การเดินทาง)
    ตัวเลขมาจาก report-dashboard.model.js (lawLink ผูกแถวย่อยเข้ากับคดีด้วยเลขคดี) · ไฟล์เดียวมีได้หลายชนิดแถว ดูจากคอลัมน์ "ประเภทรายการ" (ไม่มีคอลัมน์ = ทุกแถวเป็นคดี)
-   กำหนดยื่นและอายุความใช้วันที่จากไฟล์เท่านั้น ห้ามคำนวณเอง · สถานะหน้าจอใน state.rv: lm = เดือนในปฏิทิน 'ปปปป-ดด', ld = วันที่เลือก, push = เตือนเข้าเครื่อง */
+   กำหนดยื่นและอายุความใช้วันที่จากไฟล์เท่านั้น ห้ามคำนวณเอง · สถานะหน้าจอใน state.rv: lm = เดือนในปฏิทิน 'ปปปป-ดด', ld = วันที่เลือก, push = เตือนเข้าเครื่อง, dv = court|cal, cd = วันไปศาลที่ดูอยู่
+   ข้อมูลที่ผู้ใช้จด: rv.hr = ห้อง/ของที่ต้องเตรียม/ผลของนัด (รูปแบบอยู่ที่ lawNotes ใน model), rv.tel = { ลูกความ: เบอร์ } */
 (function (w) {
   'use strict';
   var K = w.ReportView.kit, M = w.ReportModel, X = w.ReportMnt, L = K.L, esc = K.esc, ic = K.ic, num = K.num, big = K.big, day = K.day, tag = K.tag, scr = K.scr, pill = X.pill, B = X.B;
@@ -76,7 +77,73 @@
     var nv = function (n, i, l) { return '<button type="button" class="btn ghost icon sm" data-a="lm" data-val="' + ym(n) + '" aria-label="' + l + '">' + ic(i) + '</button>'; };
     return '<div class="rv-pmn rv-mon">' + nv(-1, 'chevron-left', L('เดือนก่อน', 'Previous month')) + '<b>' + f.toLocaleDateString(K.loc(), { month: 'long', year: 'numeric' }) + '</b>' + nv(1, 'chevron-right', L('เดือนถัดไป', 'Next month')) + '</div><div class="rv-mg">' + wd + h + '</div>' + key([['dt c1', L('นัดศาล', 'Hearing')], ['dt c2', L('กำหนดและงาน', 'Deadline, to do')], ['dt er', L('เลยกำหนด', 'Overdue')], ['sq hol', L('วันหยุด', 'Holiday')]]);
   }
+  /* ── วันไปศาล: หนึ่งวันต่อหน้า เวลา ศาล ห้อง ของที่ต้องเตรียม ── */
+  var RES = { ok: ['เสร็จตามนัด', 'Done as set'], post: ['เลื่อน', 'Postponed'], deal: ['ตกลงกันได้', 'Settled'] };
+  function hears() { return M.lawDates(all()).filter(function (q) { return q.k === 'hear'; }); }
+  function byKey(k) { return M.lawDates(K.m().rows).filter(function (q) { return q.nk === k; })[0]; }
+  function hname(q) { return q.x !== q.c && q.x.t || kind(q.k); }
+  function gear(q) { return q.e.it || String(q.x.bring || '').split(/[\n;,•]+/).map(function (s) { return s.trim(); }).filter(Boolean); }
+  function tel(q) { return (rv().tel || {})[q.c.client] || q.x.tel || q.c.tel || ''; }
+  function isPast(q) { return M.gapDays(q.d, now()) <= 0; }
+  function note(q) { var H = rv().hr = rv().hr || {}, e = H[q.nk] = H[q.nk] || {}; e.c = M.lawId(q.c); e.k = q.k; e.t = q.x === q.c ? '' : q.x.t; e.d = K.iso(q.d); return e; }
+  function court(q) {
+    var e = q.e, it = gear(q), ok = e.ok || {}, n = it.filter(function (s) { return ok[s]; }).length, rm = e.rm || q.x.room, ct = q.x.court || q.c.court, no = q.c.nid ? '' : q.c.id, ph = tel(q), t = hm(q.d).trim(), k = esc(q.nk);
+    var kv = [ct && [L('ศาล', 'Court'), ct], rm && [L('ห้องพิจารณา', 'Courtroom'), rm], no && [L('เลขคดี', 'Case no.'), no], q.c.client && [L('ลูกความ', 'Client'), q.c.client]].filter(Boolean);
+    return '<section class="card rl-ct"><div class="rl-tm"><b>' + (t || esc(hname(q))) + '</b>' + (e.r ? '' : '<button type="button" class="btn ghost sm" data-a="prep" data-val="' + k + '">' + L('แก้', 'Edit') + '</button>') + '</div>' + (t ? '<h3>' + esc(hname(q)) + '</h3>' : '') + '<button type="button" class="btn ghost sm rl-case" data-row="' + q.c.i + '">' + esc(q.c.t) + ic('chevron-right') + '</button>' +
+      (kv.length ? '<dl class="rl-kv">' + kv.map(function (p) { return '<div><dt>' + p[0] + '</dt><dd>' + esc(p[1]) + '</dd></div>'; }).join('') + '</dl>' : '') +
+      (e.r ? '<div class="rl-sh"><span>' + L('ผลของนัด', 'Result') + '</span><span>' + L(RES[e.r]) + '</span></div>' + (e.o ? '<p class="rl-o">' + esc(e.o) + '</p>' : '')
+        : it.length ? '<div class="rl-sh"><span>' + L('สิ่งที่ต้องเตรียม', 'To bring') + '</span><span>' + (n === it.length ? L('พร้อมครบ', 'All ready') : L('พร้อม ' + num(n) + ' จาก ' + num(it.length), num(n) + ' of ' + num(it.length) + ' ready')) + '</span></div>' + it.map(function (s) { return '<label class="check' + (ok[s] ? ' on' : '') + '"><input type="checkbox" data-a="ck" data-val="' + k + '::' + esc(s) + '"' + (ok[s] ? ' checked' : '') + '> ' + esc(s) + '</label>'; }).join('') : '') +
+      '<div class="rl-ac">' + (isPast(q) ? '<button type="button" class="btn' + (e.r ? '' : ' primary') + '" data-a="res" data-val="' + k + '">' + ic('notebook-pen') + (e.r ? L('แก้ผลของนัด', 'Edit result') : L('บันทึกผล', 'Record result')) + '</button>' : !it.length ? '<button type="button" class="btn" data-a="prep" data-val="' + k + '">' + ic('list-checks') + L('เตรียมตัว', 'Prepare') + '</button>' : '') +
+      (ct && !q.done ? '<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(ct) + '">' + ic('map-pin') + L('นำทาง', 'Directions') + '</a>' : '') + (ph ? '<a class="btn" href="tel:' + esc(ph.replace(/[^\d+]/g, '')) + '">' + ic('phone') + L('โทรหาลูกความ', 'Call client') + '</a>' : '') + '</div></section>';
+  }
+  function dayView(H) {
+    var D = K.uniq(H.map(function (q) { return K.iso(q.d); })), t = K.iso(now()), up = D.filter(function (d) { return d >= t; })[0], cur = D.indexOf(rv().cd) >= 0 ? rv().cd : up || D[D.length - 1], i = D.indexOf(cur), z = H.filter(function (q) { return K.iso(q.d) === cur; }), d = M.date(cur), n = M.gapDays(d, now()), o = K.offDay(d);
+    var nv = function (v, c, l) { return '<button type="button" class="btn ghost icon" data-a="cd" data-val="' + (v || '') + '"' + (v ? '' : ' disabled') + ' aria-label="' + l + '">' + ic(c) + '</button>'; };
+    return '<div class="rl-dy">' + nv(D[i - 1], 'chevron-left', L('วันไปศาลก่อนหน้า', 'Previous court day')) + '<div><b>' + d.toLocaleDateString(K.loc(), { weekday: 'long' }) + ' ' + day(d) + '</b><small>' + sub([n === 0 ? L('วันนี้', 'Today') : n === 1 ? L('พรุ่งนี้', 'Tomorrow') : n > 0 ? L('อีก ' + num(n) + ' วัน', 'In ' + num(n) + ' days') : L(num(-n) + ' วันก่อน', num(-n) + ' days ago'), o && o !== 1 ? L(o) : z.length > 1 ? L('ไปศาล ' + num(z.length) + ' นัด', num(z.length) + ' hearings') : '']) + '</small></div>' + nv(D[i + 1], 'chevron-right', L('วันไปศาลถัดไป', 'Next court day')) + '</div><div class="rl-g">' + z.map(court).join('') + '</div>';
+  }
+  function ckb(id, l, on) { return '<label class="check"><input type="checkbox" id="rm-' + id + '"' + (on ? ' checked' : '') + '> ' + l + '</label>'; }
+  function prepDlg(q) {
+    var F = X.fld, it = gear(q);
+    X.dlg(esc(hname(q)), F('rm', L('ห้องพิจารณา', 'Courtroom'), q.e.rm || q.x.room || '') + F('it', L('สิ่งที่ต้องเตรียม (บรรทัดละอย่าง)', 'To bring (one per line)'), it.join('\n'), 'area') + (q.c.client ? F('tel', L('เบอร์โทรลูกความ', 'Client phone'), tel(q), 'tel', 'autocomplete="off"') : ''), function (d) {
+      var e = note(q), a = K.uniq(X.val(d, 'it').split('\n').map(function (s) { return s.trim(); }).filter(Boolean)), rm = X.val(d, 'rm'), ph;
+      if (a.join('\n') !== it.join('\n')) e.it = a; if (rm !== (q.e.rm || q.x.room || '')) e.rm = rm;
+      if (q.c.client) { ph = X.val(d, 'tel'); if (ph !== tel(q)) { rv().tel = rv().tel || {}; rv().tel[q.c.client] = ph; } }
+    });
+  }
+  function resDlg(q, then) {
+    var F = X.fld, e = q.e;
+    var d0 = X.dlg(L('ผลของนัด', 'Result'), '<p class="rl-w">' + sub([esc(hname(q)), day(q.d) + hm(q.d), esc(q.c.t)]) + '</p><div class="field"><label for="rm-r">' + L('ผลของนัด', 'Result') + '</label><select class="select" id="rm-r">' + Object.keys(RES).map(function (k) { return '<option value="' + k + '"' + (e.r === k ? ' selected' : '') + '>' + L(RES[k]) + '</option>'; }).join('') + '</select></div>' + F('o', L('ศาลสั่งว่า', 'Court order'), e.o || q.x.out || '', 'area') +
+      '<div class="frow">' + F('n', L('ต้องทำต่อ', 'To do next'), e.n || '') + F('nd', L('ภายในวันที่', 'By'), e.nd || '', 'date') + '</div><div class="frow">' + F('nx', L('นัดถัดไป', 'Next hearing'), e.nx || '', 'datetime-local') + F('nt', L('นัดเพื่อ', 'Purpose'), e.nt || '') + '</div>' + ckb('show', L('แสดงในฉบับลูกค้า', 'Show in the client copy'), e.r ? e.show : true), function (d) {
+      var g = function (k) { return X.val(d, k); }, nx = M.date(g('nx'));
+      if (nx && nx <= q.d) return L('นัดถัดไปต้องอยู่หลังนัดนี้', 'The next hearing must be after this one'); if (g('nd') && !g('n')) return L('ใส่เรื่องที่ต้องทำต่อ', 'Enter what to do next');
+      var o = note(q); if (g('n') !== (o.n || '')) delete o.dn; ['r', 'o', 'n', 'nd', 'nx', 'nt'].forEach(function (k) { if (g(k)) o[k] = g(k); else delete o[k]; }); o.show = d.querySelector('#rm-show').checked; if (then) setTimeout(then, 0);
+    }, (e.r ? '<button type="button" class="btn ghost danger" data-rmr>' + L('ลบผล', 'Delete result') + '</button>' : '') + '<button type="button" class="btn" data-x>' + L('ยกเลิก', 'Cancel') + '</button>');
+    if (e.r) d0.querySelector('[data-rmr]').onclick = function () { w.tanotConfirmDelete(L('ผลของนัดนี้', 'this result')).then(function (y) { if (!y) return; ['r', 'o', 'n', 'nd', 'nx', 'nt', 'dn', 'show'].forEach(function (k) { delete e[k]; }); d0.close(); K.changed(); }); };
+  }
+  /* ผลของนัดที่ผ่านมาของคดี: จดในหน้านี้ + คอลัมน์ผลของนัดในไฟล์ (นัดเดียวกันใช้ที่จด) */
+  function past(c) {
+    var a = (c.notes || []).filter(function (p) { return p[1].r; }).map(function (p) { return { d: M.date(p[1].d), t: p[1].t, e: p[1] }; });
+    c.dates.forEach(function (q) { if (q.k === 'hear' && q.x.out && !(q.e && q.e.r)) a.push({ d: q.d, t: q.x === c ? '' : q.x.t, e: { o: q.x.out } }); });
+    return a.sort(function (x, y) { return y.d - x.d; });
+  }
+  function pastH(c) {
+    return past(c).map(function (h) { var e = h.e, nd = M.date(e.nd); return '<div class="rl-r"><div><b>' + esc(h.t || kind('hear')) + '</b><small>' + day(h.d) + '</small></div>' + (e.o || e.r && e.r !== 'ok' ? '<p>' + sub([e.r && e.r !== 'ok' ? L(RES[e.r]) : '', esc(e.o || '')]) + '</p>' : '') + (e.n ? '<p><span>' + L('ทำต่อ', 'Next') + '</span> ' + esc(e.n) + ' ' + (e.dn ? pill('ok', L('ทำแล้ว', 'Done')) : nd ? left({ d: nd }) : '') + '</p>' : '') + '</div>'; }).join('');
+  }
+  /* ปุ่มท้ายกล่องรายละเอียด: นัดที่ถึงวันแล้ว = บันทึกผล · งานที่จดจากผลของนัด = ทำแล้ว */
+  function foot(d, x, show) {
+    var D = (x.kd === 'case' ? x : x.of || { dates: [] }).dates, q = x.kd === 'case' ? D.filter(function (p) { return p.k === 'hear' && isPast(p) && !p.e.r; }).pop() : D.filter(function (p) { return p.x === x; })[0], b = document.createElement('button'), again = function (y) { var v = K.m().rows.filter(function (c) { return c.i === y; })[0]; if (v) show(v); };
+    if (!q) return; b.type = 'button'; b.className = 'btn primary';
+    if (q.k === 'hear' && isPast(q)) { b.innerHTML = ic('notebook-pen') + (q.e.r ? L('แก้ผลของนัด', 'Edit result') : L('บันทึกผลของนัด', 'Record result')); b.onclick = function () { d.close(); resDlg(q, function () { again(q.c.i); }); }; }
+    else if (x.nt && q.k === 'task') { b.innerHTML = ic(x.open ? 'check' : 'undo-2') + (x.open ? L('ทำแล้ว', 'Mark done') : L('ยังไม่ได้ทำ', 'Not done')); b.onclick = function () { rv().hr[x.nt].dn = x.open ? 1 : 0; d.close(); K.changed(); again(q.c.i); }; }
+    else return;
+    d.querySelector('.dialog-foot').appendChild(b);
+  }
+
   K.SEC.dt = function () {
+    var H = hears(), v = rv().dv || (H.some(function (q) { return !q.done; }) ? 'court' : 'cal'); if (!H.length) v = 'cal';
+    return (H.length ? '<div class="segmented rl-sg" role="group" aria-label="' + L('มุมมอง', 'View') + '">' + [['court', L('วันไปศาล', 'Court days')], ['cal', L('ปฏิทิน', 'Calendar')]].map(function (p) { return '<button type="button" data-a="dv" data-val="' + p[0] + '" aria-pressed="' + (v === p[0]) + '">' + p[1] + '</button>'; }).join('') + '</div>' : '') + (v === 'court' ? dayView(H) : calView());
+  };
+  function calView() {
     var D = M.lawDates(all()), a = D.filter(function (q) { return !q.done; }), lt = a.filter(function (q) { return q.late; }).length, wk = a.filter(function (q) { return q.next && M.gapDays(q.d, now()) <= 7; }).length, qt = all().filter(function (c) { return c.open === true && !c.due; }), pick = rv().ld && D.filter(function (q) { return K.iso(q.d) === rv().ld; });
     var hol = a.filter(function (q) { return q.next && q.k !== 'hear' && K.offDay(q.d); });
     if (!pick || !pick.length) pick = null;
@@ -84,7 +151,7 @@
       K.grid([[5, L('ปฏิทิน', 'Calendar') + X.bell(), cal(D)], [7, pick ? day(M.date(rv().ld)) + '<button type="button" class="btn ghost sm" data-a="ld" data-val="">' + L('ดูทั้งหมด', 'Show all') + '</button>' : L('ที่ต้องทำต่อไป', 'Coming up') + tag(a.length), scr((pick || a).map(function (q) { return dli(q); }), 7) || K.none(L('ไม่มีนัดหรือกำหนดที่รออยู่', 'No upcoming dates'))],
         qt.length && [hol.length ? 6 : 12, L('คดีที่ยังไม่มีนัดถัดไป', 'Matters with no next date') + tag(qt.length), scr(qt.map(function (x) { return K.li(x, null, x.at != null ? esc(x.steps[x.at].s.n + '. ' + x.steps[x.at].s.l) : K.sub2(x)); })), '', '', 1],
         hol.length && [6, L('กำหนดที่ตรงวันหยุด', 'Deadlines on days off') + tag(hol.length), scr(hol.map(function (q) { return dli(q); })), '', '', 1]]);
-  };
+  }
 
   /* ── เงิน ── */
   K.SEC.lmo = function () {
@@ -118,7 +185,7 @@
     if (x.kd !== 'case') return x.of ? sec(L('คดี', 'Matter'), item(x.of, esc(x.of.t), K.sub2(x.of), '')) : '';
     var D = x.dates.slice().sort(function (a, b) { return a.done - b.done || (a.done ? b.d - a.d : a.d - b.d); }), bl = x.bills.slice().sort(function (a, b) { return b.left - a.left; });
     var kv = [x.owe != null && [L('ค้างรับ', 'Outstanding'), B(x.owe)], x.over != null && [L('ใช้ไปเทียบงบ', 'Used against budget'), '<span class="' + (x.over > 100 ? 'bad' : '') + '">' + num(x.over) + '%</span>']].filter(Boolean);
-    return sec(L('นัดและกำหนด', 'Dates'), D.map(function (q) { return dli(q, 1); }).join('')) + sec(L('เงิน', 'Money'), (kv.length ? K.kvl(kv) : '') + bl.map(function (b) { return item(b, esc(b.t || L('บิล', 'Bill')), B(b.billed || 0), b.left > 0 ? b.due ? left({ d: b.due }) : pill('', L('ยังไม่รับเงิน', 'Unpaid')) : pill('ok', L('รับเงินแล้ว', 'Paid'))); }).join(''));
+    return sec(L('ผลของนัดที่ผ่านมา', 'Past hearings'), pastH(x)) + sec(L('นัดและกำหนด', 'Dates'), D.filter(function (q) { return !q.e.r; }).map(function (q) { return dli(q, 1); }).join('')) + sec(L('เงิน', 'Money'), (kv.length ? K.kvl(kv) : '') + bl.map(function (b) { return item(b, esc(b.t || L('บิล', 'Bill')), B(b.billed || 0), b.left > 0 ? b.due ? left({ d: b.due }) : pill('', L('ยังไม่รับเงิน', 'Unpaid')) : pill('ok', L('รับเงินแล้ว', 'Paid'))); }).join(''));
   }
 
   /* ── เตือน ── กำหนดยื่น/อายุความ/งาน: 7 วันและ 1 วันก่อน · นัด: 1 วันก่อน เวลา 9:00
@@ -136,10 +203,12 @@
     if (w.TanotPush.enabled()) w.TanotPush.setReminders('report-law', alerts());
   }
   function act(a, v) {
-    if (a === 'lm') { rv().lm = v; rv().ld = null; } else if (a === 'ld') rv().ld = v && rv().ld !== v ? v : null;
+    if (a === 'lm') { rv().lm = v; rv().ld = null; } else if (a === 'ld') rv().ld = v && rv().ld !== v ? v : null; else if (a === 'dv') rv().dv = v; else if (a === 'cd') rv().cd = v;
+    else if (a === 'prep' || a === 'res') { var q = byKey(v); if (q) (a === 'prep' ? prepDlg : resDlg)(q); return true; }
+    else if (a === 'ck') { var i = v.lastIndexOf('::'), p = byKey(v.slice(0, i)), s = v.slice(i + 2), e; if (!p) return true; e = note(p); e.ok = e.ok || {}; if (e.ok[s]) delete e.ok[s]; else e.ok[s] = 1; }
     else if (a === 'bell') { rv().push = !rv().push; if (!rv().push) w.TanotPush.setReminders('report-law', []); else { var n = alerts().length; w.tanotToast(n ? L('ตั้งเตือนแล้ว ' + num(n) + ' ครั้ง', num(n) + ' alerts set') : L('ยังไม่มีนัดที่ต้องเตือน', 'No upcoming date to alert'), 'ok'); } }
     else return false;
     K.changed(); return true;
   }
-  w.ReportLaw = { secs: secs, act: act, sync: sync, extra: extra, kind: kind, todo: todo, left: left };
+  w.ReportLaw = { secs: secs, act: act, sync: sync, extra: extra, kind: kind, todo: todo, left: left, foot: foot, past: past, hname: hname, RES: RES };
 })(window);

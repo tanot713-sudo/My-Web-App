@@ -215,6 +215,8 @@
     { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
     { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)
 
+    { key: 'tanot:report:firm', kind: 'sync' }, // หัวกระดาษฉบับลูกค้าของรายงานกฎหมาย {nm ชื่อสำนักงาน, ad ที่อยู่และเบอร์, logo data:image} (report-dashboard.client.js) — ใช้ร่วมทุกรายงาน
+
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
     { prefix: 'tanot:', kind: 'sync' },
     { prefix: 'tanot.', kind: 'sync' },
