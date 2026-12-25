@@ -3998,7 +3998,7 @@
   }
 
   /* ══════════════════ Stage 5: ส่งออก ══════════════════ */
-  function exportFileBase() { return (currentView === 'client' ? t('clientFile') + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
+  function exportFileBase() { return (currentView === 'client' ? (window.ReportClient && ReportView.hasData() ? ReportClient.name() : t('clientFile')) + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
   function buildExportRows() {
     /* จัดรูปแบบวันที่เป็นสตริง yyyy-mm-dd เองตรงๆ แทนที่จะส่ง Date object ดิบเข้า SheetJS —
        กันพฤติกรรมแปลง Date เป็นเลขลำดับวันของ Excel/รูปแบบอื่นที่ควบคุมไม่ได้ ให้ไฟล์ที่ส่งออกอ่านง่าย
