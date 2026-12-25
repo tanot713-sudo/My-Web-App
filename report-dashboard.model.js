@@ -229,14 +229,21 @@
     },
     finance: {
       icon: 'wallet', l: ['รายรับ-รายจ่าย', 'Income & expenses'],
-      roles: { d: ['date', 'วันที่'], inc: ['income', 'revenue', 'รายรับ', 'รายได้'], exp: ['expense', 'spending', 'cost', 'รายจ่าย', 'ค่าใช้จ่าย'], amt: ['amount', 'จำนวนเงิน', 'ยอดเงิน', 'มูลค่า'], ty: ['transaction type', 'type', 'ประเภทรายการ', 'ประเภทธุรกรรม'], cat: ['category', 'หมวดหมู่', 'หมวด'], acc: ['account', 'payment method', 'บัญชี', 'ช่องทาง', 'วิธีชำระ'], t: ['description', 'note', 'item', 'รายละเอียด', 'คำอธิบาย', 'รายการ'], budget: ['budget', 'budgeted', 'งบประมาณ', 'งบ'] },
+      roles: { d: ['date', 'วันที่'], inc: ['income', 'revenue', 'รายรับ', 'รายได้'], exp: ['expense', 'spending', 'cost', 'รายจ่าย', 'ค่าใช้จ่าย'], amt: ['amount', 'จำนวนเงิน', 'ยอดเงิน', 'มูลค่า'], ty: ['transaction type', 'type', 'ประเภทรายการ', 'ประเภทธุรกรรม'],
+        due: ['due date', 'กำหนดชำระ', 'วันครบกำหนด', 'วันที่ครบกำหนด', 'ครบกำหนด'], end: ['paid date', 'payment date', 'วันที่ชำระ', 'วันที่จ่าย'], status: ['payment status', 'status', 'สถานะการชำระ', 'สถานะ'], who: ['payee', 'vendor', 'customer', 'supplier', 'คู่ค้า', 'ผู้ขาย', 'ลูกค้า', 'ร้านค้า', 'ผู้รับเงิน'], bal: ['balance', 'ยอดคงเหลือ', 'คงเหลือ'],
+        vat: ['vat', 'vat amount', 'ภาษีมูลค่าเพิ่ม'], wht: ['withholding tax', 'wht', 'ภาษีหัก ณ ที่จ่าย', 'หัก ณ ที่จ่าย'], doc: ['receipt no', 'invoice no', 'document no', 'เลขที่ใบเสร็จ', 'เลขที่ใบกำกับ', 'เลขที่เอกสาร'], cat: ['category', 'หมวดหมู่', 'หมวด'], acc: ['account', 'payment method', 'บัญชี', 'ช่องทาง', 'วิธีชำระ'], t: ['description', 'note', 'item', 'รายละเอียด', 'คำอธิบาย', 'รายการ'], budget: ['budget', 'budgeted', 'งบประมาณ', 'งบ'] },
       sig: ['inc', 'exp', 'amt', 'ty', 'acc'], min: 2, must: ['inc|exp|ty'],
-      dims: [['cat', ['หมวด', 'category']], ['acc', ['บัญชี', 'account']]],
+      dims: [['cat', ['หมวด', 'category']], ['acc', ['บัญชี', 'account']], ['who', ['คู่ค้า', 'payee']]],
       build: function (x, g) {
         x.d = g.d('d'); x.inc = g.n('inc'); x.exp = g.n('exp'); var a = g.n('amt'), ty = g.s('ty');
         /* มีช่องรายรับ/รายจ่ายแยก = ใช้ช่องนั้น ช่องจำนวนเงินใช้เมื่อสองช่องแรกว่าง (กันนับซ้ำ) */
         if (!x.inc && !x.exp && a != null) { if (/income|revenue|รับ|รายได้|credit/i.test(ty) || (!ty && a > 0)) x.inc = Math.abs(a); else if (/expen|spend|จ่าย|debit|cost/i.test(ty) || a < 0) x.exp = Math.abs(a); }
-        x.exp = x.exp ? Math.abs(x.exp) : x.exp; x.budget = g.n('budget'); x.t = g.s('t') || g.s('cat') || x.id; x.open = null;
+        x.exp = x.exp ? Math.abs(x.exp) : x.exp; x.budget = g.n('budget'); x.t = g.s('t') || g.s('cat') || g.s('who') || x.id; x.open = null; x.due = g.d('due'); x.end = g.d('end'); x.bal = g.n('bal'); x.vat = g.n('vat'); x.wht = g.n('wht'); x.doc = has(g.s('doc'));
+        /* โอนเงินระหว่างบัญชีตัวเอง ไม่ใช่รายรับหรือรายจ่าย */
+        if (MOVE.test(ty) || MOVE.test(g.s('cat'))) { x.mv = x.inc || x.exp || Math.abs(a || 0); x.inc = x.exp = null; return; }
+        x.side = x.inc ? 'in' : x.exp ? 'out' : ''; if (!x.side || !unpaid(x, g)) return;
+        /* ยังไม่ได้รับ/จ่ายจริง: ไม่อยู่ในรายรับรายจ่าย ไปอยู่ที่ "รอรับและรอจ่าย" · shortcut: จ่ายบางส่วนนับเต็มยอด จนกว่าไฟล์จะมีคอลัมน์ยอดที่จ่ายแล้ว */
+        x.wait = x.inc || x.exp; x.inc = x.exp = null; x.open = true;
       },
       kpis: [
         { id: 'net', l: ['คงเหลือ', 'Net'], u: ['บาท', 'THB'], add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }) && some(r, function (x) { return x.exp; }); }, c: function (r) { return sum(r, function (x) { return (x.inc || 0) - (x.exp || 0); }); } },
@@ -245,7 +252,7 @@
         { id: 'save', l: ['ออมได้', 'Saved'], u: ['% ของรายรับ', '% of income'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }) && some(r, function (x) { return x.exp; }); }, c: function (r) { var i = sum(r, function (x) { return x.inc; }); return i ? 100 * (i - sum(r, function (x) { return x.exp; })) / i : null; } },
         { id: 'jobs', l: ['รายการ', 'Entries'], u: ['รายการ', 'entries'], add: 1, c: count }
       ],
-      cards: ['main', 'dim0', 'inout', 'top', 'budget', 'dim1'], barKpi: 'exp', top: ['รายจ่ายก้อนใหญ่', 'Largest expenses', 'exp']
+      keep: 4, cards: ['main', 'dim0', 'fdue', 'budget', 'inout', 'top', 'dim1', 'dim2'], barKpi: 'exp', top: ['รายจ่ายก้อนใหญ่', 'Largest expenses', 'exp']
     },
     reading: {
       icon: 'book-open', l: ['การอ่านหนังสือ', 'Reading'],
@@ -423,7 +430,7 @@
       if (columns.every(function (c) { return raw[c.key] == null || raw[c.key] === ''; })) return; // แถวว่างท้ายไฟล์
       var g = { now: now,
         v: function (r) { return roles[r] ? raw[roles[r].key] : null; }, s: function (r) { return str(g.v(r)); }, n: function (r) { return num(g.v(r)); }, d: function (r) { return date(g.v(r)); },
-        p: function (r) { var v = g.n(r); return v == null ? null : v * (scale[r] || 1); }
+        has: function (r) { return roles[r]; }, p: function (r) { var v = g.n(r); return v == null ? null : v * (scale[r] || 1); }
       };
       var x = { i: i, key: raw.__id != null ? raw.__id : i, raw: raw, id: g.s('id') || '#' + (i + 1), st: g.s('status'), who: g.s('who'), dim: {}, due: null, end: null };
       x.open = openOf(x.st, g.d('end'), !!roles.end);
@@ -621,6 +628,48 @@
       if (!z.length) return; x.pts = (z[0].p != null ? [{ z: z[0].p }] : []).concat(z.map(function (e) { return { d: e.d, z: e.z }; })); var c = riskNow(x), n = x.pts.length; if (c && c !== x.pts[n - 1].z) { x.pts.push({ z: c }); n++; } if (n > 1) x.dz = x.pts[n - 1].z - x.pts[n - 2].z;
     });
   }
+  /* ── รายรับ-รายจ่าย ── */
+  var MOVE = /^(โอน|โอนเงิน|transfer)$|ระหว่างบัญชี|โอนย้าย|between accounts|internal transfer/i,
+    RX_UNPAID = /ยังไม่|ค้าง|รอ|บางส่วน|เกินกำหนด|เลยกำหนด|unpaid|pending|overdue|outstanding|partial|not |\bopen\b|\bdue\b/i, RX_PAID = /paid|received|settled|clear|complet|done|จ่ายแล้ว|ชำระแล้ว|รับแล้ว|โอนแล้ว|เรียบร้อย|เสร็จ|ครบ/i;
+  /* จ่ายหรือยัง: ดูสถานะก่อน แล้ววันที่ชำระ แล้ววันครบกำหนดที่ยังมาไม่ถึง · ไม่มีข้อมูลเลย = จ่ายแล้ว */
+  function unpaid(x, g) {
+    if (RX_UNPAID.test(x.st)) return true; if (RX_PAID.test(x.st) || x.end) return false;
+    return !!x.due && (!!g.has('end') || dayEnd(x.due) > g.now);
+  }
+  function inMonth(r, d) { var k = mi(d); return r.filter(function (x) { return x.d && mi(x.d) === k; }); }
+  /* งบต่อหมวด: own = { หมวด: บาทต่อเดือน } ที่ผู้ใช้ตั้ง ชนะค่าในไฟล์ · whole = งบในไฟล์เป็นงบของทั้งช่วง ไม่ใช่ต่อเดือน
+     งบในไฟล์ใช้ค่าของเดือนนั้น ไม่มีใช้เดือนล่าสุดก่อนหน้า ไม่มีอีกใช้เดือนแรกที่มี */
+  function finBudget(rows, d, own, whole) {
+    own = own || {}; var o = {}, end = d && new Date(d.getFullYear(), d.getMonth() + 1, 1); rows.forEach(function (x) { var c = x.dim.cat; if (c) (o[c] = o[c] || []).push(x); }); Object.keys(own).forEach(function (c) { if (!o[c]) o[c] = []; });
+    return Object.keys(o).map(function (c) {
+      var r = o[c], b = r.filter(function (x) { return x.budget > 0; }), use = whole || !d ? r : inMonth(r, d), lim = null, w = !!whole && !own[c];
+      if (own[c] > 0) { lim = own[c]; use = d ? inMonth(r, d) : r; } else if (b.length) {
+        if (!whole && d) { var t = b.filter(function (x) { return x.d; }).sort(function (p, q) { return p.d - q.d; }), p = t.filter(function (x) { return x.d < end; }), k = p.length ? p[p.length - 1] : t[0]; if (k) b = inMonth(b, k.d); }
+        lim = Math.max.apply(null, b.map(function (x) { return x.budget; }));
+      } else if (whole) use = d ? inMonth(r, d) : r;
+      return { k: c, r: use, v: sum(use, function (x) { return x.exp; }), lim: lim, whole: w && lim != null };
+    }).filter(function (q) { return q.lim != null || q.v; }).sort(function (p, q) { return (q.lim ? q.v / q.lim : -1) - (p.lim ? p.v / p.lim : -1) || q.v - p.v; });
+  }
+  /* เดือนนี้เทียบค่าเฉลี่ยของเดือนก่อนหน้า (ไม่เกิน 6 เดือน) ต่อหมวด · n = จำนวนเดือนที่เอามาเฉลี่ย */
+  function finChange(m, rows, d) {
+    var e = mi(d), n = Math.min(6, e - mi(m.first)); if (n < 1) return { n: 0, a: [] };
+    return { n: n, a: group(rows, 'cat', function (r) { return [sum(r.filter(function (x) { return x.d && mi(x.d) === e; }), function (x) { return x.exp; }), sum(r.filter(function (x) { return x.d && mi(x.d) < e && mi(x.d) >= e - n; }), function (x) { return x.exp; }) / n]; }).map(function (q) { return { k: q.k, v: q.v[0], p: q.v[1], z: q.v[0] - q.v[1] }; }).filter(function (q) { return q.v || q.p; }).sort(function (a, b) { return b.z - a.z; }) };
+  }
+  /* จ่ายประจำ: ชื่อเดียวกัน เดือนละครั้ง ติดกันอย่างน้อย 3 เดือน ยอดไม่ต่างจากค่ากลางเกิน 20% และครั้งล่าสุดไม่เก่ากว่าเดือนก่อน · ups = ครั้งล่าสุดต่างจากครั้งก่อน */
+  function finRegular(m, rows) {
+    var o = {}; rows.forEach(function (x) { if (x.exp && x.d && x.t !== x.id) { var k = x.t.toLowerCase(); (o[k] = o[k] || []).push(x); } });
+    return Object.keys(o).map(function (k) {
+      var r = o[k].sort(function (a, b) { return a.d - b.d; }), t = r.slice(-3), v = r.map(function (x) { return x.exp; }).sort(function (a, b) { return a - b; }), md = v[v.length >> 1], l = r[r.length - 1];
+      if (r.length < 3 || r.some(function (x, i) { return i && mi(x.d) === mi(r[i - 1].d); }) || mi(t[2].d) - mi(t[0].d) !== 2 || mi(m.last) - mi(l.d) > 1 || v[v.length - 1] - md > .2 * md || md - v[0] > .2 * md) return null;
+      return { k: l.t, x: l, v: l.exp, n: r.length, ups: l.exp - r[r.length - 2].exp };
+    }).filter(Boolean).sort(function (a, b) { return b.v - a.v; });
+  }
+  /* เงินในบัญชี: ยอดคงเหลือของแถวล่าสุดของแต่ละบัญชี (วันเดียวกันใช้แถวล่างกว่า) ณ วันที่ at */
+  function finAccounts(rows, at) {
+    var o = {}; rows.forEach(function (x) { if (x.bal == null || x.open === true || !x.d || at && x.d > at) return; var k = x.dim.acc || '', p = o[k]; if (!p || x.d >= p.x.d) o[k] = { k: k, v: x.bal, x: x }; });
+    return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return b.v - a.v; });
+  }
+
   /* งานที่ต้องทำ: แถวมาตรการ + ความเสี่ยงที่ไม่มีแถวมาตรการแต่บอกวันครบกำหนดหรือความคืบหน้า */
   function riskActs(rows, xt) { return xt.filter(function (x) { return x.kd === 'act'; }).concat(rows.filter(function (x) { return x.kd === 'risk' && !x.acts.length && (x.due || x.prog != null); })); }
   /* สัญญาณเตือนตัวเดียวกันหลายวัน: ใช้ค่าล่าสุด p = ค่าก่อนหน้า · s 2 เกินที่รับได้, 1 เฝ้าระวัง, 0 ปกติ, null ไม่มีเกณฑ์ · ค่าที่รับได้ต่ำกว่าค่าเฝ้าระวัง = ยิ่งต่ำยิ่งแย่ */
@@ -737,5 +786,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

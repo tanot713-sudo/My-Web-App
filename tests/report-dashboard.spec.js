@@ -611,6 +611,43 @@ test('วันไปศาล บันทึกผลของนัด แล
   expect(await page.evaluate(() => { const r = window.TanotDashboard.getState().rv; return [Object.keys(r.hr).length > 1, !!r.client]; })).toEqual([true, true]);
 });
 
+const FNH = ['วันที่', 'รายรับ', 'รายจ่าย', 'หมวด', 'บัญชี', 'รายละเอียด', 'งบ', 'กำหนดชำระ', 'สถานะการชำระ', 'คู่ค้า', 'ยอดคงเหลือ', 'ภาษีมูลค่าเพิ่ม', 'เลขที่เอกสาร'];
+const fn = (d, i, e, c, a, t, o) => [d, i, e, c, a, t].concat(Object.assign(Array(7).fill(null), o));
+const FN = [FNH,
+  ...[7, 8, 9, 10].flatMap((mo, k) => [fn(at(mo, 1), 50000, null, 'ขายของ', 'กสิกร', 'ยอดขายหน้าร้าน', { 4: 60000 + k * 1000, 5: 3500 }), fn(at(mo, 2), null, k === 3 ? 12600 : 12000, 'ค่าเช่า', 'กสิกร', 'ค่าเช่าร้าน', { 0: 12000, 6: 'A' + k })]),
+  fn(at(9, 5), null, 3000, 'ของเข้าร้าน', 'เงินสด', 'ซื้อของ', { 0: 5000, 4: 900 }), fn(at(10, 5), null, 7000, 'ของเข้าร้าน', 'เงินสด', 'ซื้อของล็อตใหญ่', { 0: 5000, 4: -100, 5: 490 }),
+  fn(at(10, 6), null, 5000, 'โอนระหว่างบัญชี', 'กสิกร', 'ย้ายเงิน'),
+  fn(at(10, 1), 20000, null, 'ขายของ', 'กสิกร', 'งานติดตั้ง', { 1: at(10, 5), 2: 'ยังไม่ชำระ', 3: 'ร้านเอ' }), fn(at(10, 3), null, 90000, 'ของเข้าร้าน', 'กสิกร', 'บิลสินค้า', { 1: at(10, 20), 2: 'รอจ่าย', 3: 'โรงงานบี' })];
+
+test('รายรับรายจ่าย: รายการที่ยังไม่จ่ายและการโอนไม่ปนยอด งบต่อเดือน จ่ายประจำ และยอดบัญชี', () => {
+  const now = at(10, 10), m = tbl(FN, null, now), S = (f) => M.sum(m.rows, f); expect(m.tpl).toBe('finance');
+  expect([S((x) => x.inc), S((x) => x.exp), S((x) => x.wait), m.rows.filter((x) => x.mv).length]).toEqual([200000, 58600, 110000, 1]);
+  expect(m.rows.filter((x) => x.wait).map((x) => [x.side, M.overdue(x, now)])).toEqual([['in', true], ['out', false]]);
+  const bg = (d, own, all) => M.finBudget(m.rows, d, own, all).filter((q) => q.lim != null).map((q) => [q.k, q.v, q.lim]);
+  expect(bg(at(10, 1))).toEqual([['ของเข้าร้าน', 7000, 5000], ['ค่าเช่า', 12600, 12000]]); expect(bg(at(8, 1))).toEqual([['ค่าเช่า', 12000, 12000], ['ของเข้าร้าน', 0, 5000]]);
+  expect(bg(at(10, 1), { ค่าเช่า: 13000 })[1]).toEqual(['ค่าเช่า', 12600, 13000]); expect(bg(at(10, 1), null, true)).toEqual([['ค่าเช่า', 48600, 12000], ['ของเข้าร้าน', 10000, 5000]]);
+  expect(M.finRegular(m, m.rows).map((q) => [q.k, q.v, q.n, q.ups])).toEqual([['ค่าเช่าร้าน', 12600, 4, 600]]);
+  expect(M.finChange(m, m.rows, at(10, 1)).a.map((q) => [q.k, q.v, q.p])).toEqual([['ของเข้าร้าน', 7000, 1000], ['ค่าเช่า', 12600, 12000]]);
+  expect(M.finAccounts(m.rows).map((q) => [q.k, q.v])).toEqual([['กสิกร', 63000], ['เงินสด', -100]]); expect(M.finAccounts(m.rows, at(9, 30)).map((q) => q.v)).toEqual([62000, 900]);
+  /* ไม่มีสถานะ: ครบกำหนดในอนาคต = ยังไม่จ่าย ผ่านไปแล้ว = จ่ายแล้ว · มีคอลัมน์วันที่ชำระแต่ว่าง = ยังไม่จ่าย */
+  const w = (h, r) => tbl([['วันที่', 'รายจ่าย', 'หมวด', 'กำหนดชำระ'].concat(h)].concat(r), 'finance', now).rows.map((x) => !!x.wait);
+  expect(w([], [[at(9, 1), 5, 'ก', at(11, 1)], [at(9, 1), 5, 'ก', at(9, 9)], [at(9, 1), 5, 'ก', null]])).toEqual([true, false, false]); expect(w(['วันที่ชำระ'], [[at(9, 1), 5, 'ก', at(9, 9), null], [at(9, 1), 5, 'ก', at(9, 9), at(9, 8)]])).toEqual([true, false]);
+});
+
+test('แดชบอร์ดรายรับรายจ่าย: หมวด ตั้งงบ เลือกเดือน และฉบับลูกค้า', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'บัญชีร้าน', FN);
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  await expect(T.locator('.tab')).toHaveText(['ภาพรวม', 'รายจ่าย', 'งบ', 'เงินสด', 'ภาษีและเอกสาร']); await expect(kpi('รายรับ').first()).toContainText('200,000');
+  await T.locator('[data-sec="ex"]').click(); await expect(kpi('จ่ายประจำต่อเดือน')).toContainText('12,600'); await expect(V).toContainText('1,000 → 7,000');
+  await T.locator('[data-sec="bg"]').click(); await expect(kpi('หมวดที่เกินงบ')).toContainText('2'); await expect(V).toContainText('เกิน 2,000 จากงบ 5,000');
+  await V.locator('[data-a="fm"]').filter({ hasText: 'ก.ย.' }).click(); await expect(kpi('หมวดที่เกินงบ')).toContainText('0'); await V.locator('[data-unf="@mon"]').click();
+  const D = page.locator('dialog.dialog-form[open]'); await V.locator('[data-a="bg"]').click(); await D.getByLabel('ของเข้าร้าน').fill('-5'); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).toContainText('มากกว่า 0');
+  await D.getByLabel('ของเข้าร้าน').fill('8000'); await D.locator('[data-ok]').click(); await expect(kpi('หมวดที่เกินงบ')).toContainText('1'); await expect(V).toContainText('เหลือ 1,000');
+  await T.locator('[data-sec="du"]').click(); await expect(kpi('เลยกำหนด')).toContainText('1'); await expect(kpi('เหลือหลังจ่ายบิล')).toContainText('-27,100'); await V.locator('[data-sec="ca"]').click(); await expect(kpi('บัญชีที่ติดลบ')).toContainText('1');
+  await T.locator('[data-sec="tx"]').click(); await expect(kpi('ภาษีขาย')).toContainText('14,000'); await expect(kpi('ไม่มีเลขเอกสาร')).toContainText('2');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('รอจ่าย 90,000 บาท'); await expect(C).toContainText('บิลสินค้า'); await expect(C).not.toContainText('62,900'); await expect(C.getByRole('heading', { name: 'เงินในบัญชี' })).toHaveCount(0);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,
