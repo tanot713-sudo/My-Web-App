@@ -59,7 +59,7 @@
     var f = st.dashboardFilters, sk = skip && colOf(skip);
     for (var k in f) if (k !== sk && f[k] && f[k].length && f[k].indexOf(app.valueKey(x.raw[k])) < 0) return false;
     if (rv.stage && skip !== 'stage' && m.stages.length && stageOf(x) !== rv.stage) return false;
-    if (rv.cell && skip !== 'cell' && x.sev + '-' + x.like !== rv.cell) return false;
+    if (rv.cell && skip !== 'cell' && (rv.mx === 'after' ? x.rsev + '-' + x.rlike : x.sev + '-' + x.like) !== rv.cell) return false;
     if (st.dashboardDateCol && (st.dashboardDateFrom || st.dashboardDateTo)) {
       var d = x.raw[st.dashboardDateCol]; if (!(d instanceof Date)) return false;
       if (st.dashboardDateFrom && d < new Date(st.dashboardDateFrom + 'T00:00:00') || st.dashboardDateTo && d > new Date(st.dashboardDateTo + 'T23:59:59.999')) return false;
@@ -171,7 +171,6 @@
     },
     todo: function () {
       var T = m.spec.todo, r, t;
-      if (m.tpl === 'risk') { r = memo.all.filter(function (x) { return x.open !== false && x.score; }).sort(function (a, b) { return b.score - a.score; }); if (!r.length && !m.rows.some(function (x) { return x.score; })) return null; return [8, L(T) + tag(r.length), scr(r.map(function (x) { return li(x, [x.score >= 15 ? 'err' : x.score >= 6 ? 'warn' : 'ok', num(x.score) + L(' คะแนน', ' pts')], sub2(x)); })) || none(L('ปิดครบแล้ว', 'All closed'))]; }
       if (!memo.hasOpen) return null;
       r = memo.all.filter(function (x) { return x.open === true; }).sort(function (a, b) { return (a.due || Infinity) - (b.due || Infinity) || (a.d || 0) - (b.d || 0); });
       t = T || (m.rows.some(function (x) { return x.due; }) ? [L('ต้องทำก่อน'), 'Do first'] : ['ยังไม่เสร็จ', 'Not finished']);
@@ -204,12 +203,6 @@
       r.forEach(function (x) { c[stageOf(x)] = (c[stageOf(x)] || 0) + 1; }); k = k.filter(function (n) { return c[n]; }); if (!k.length) return null;
       var mx = M.sum(k, function (n) { return c[n]; });
       return [8, L('คดีอยู่ขั้นไหน', 'Current step of each matter'), '<div class="rv-bars">' + scr(k.map(function (n) { var on = rv.stage === n; return row(stageName(n), num(c[n]) + L(' คดี', ''), 100 * c[n] / mx, { off: rv.stage && !on, attr: ' data-stage="' + n + '" aria-pressed="' + on + '"' }); }), 7) + '</div>'];
-    },
-    matrix: function () {
-      if (!m.rows.some(function (x) { return x.sev && x.like; })) return null; var r = rowsAll('cell').filter(function (x) { return x.open !== false; }), n5 = [1, 2, 3, 4, 5];
-      return [4, L('โอกาสเกิดและความรุนแรง', 'Likelihood and severity'), '<div class="rv-mx"><span class="ax">' + L('โอกาสเกิด', 'Likelihood') + '</span>' + n5.slice().reverse().map(function (l) {
-        return '<b>' + l + '</b>' + n5.map(function (s) { var n = r.filter(function (x) { return x.sev === s && x.like === l; }).length, z = s * l, c = s + '-' + l; return '<button type="button" data-cell="' + c + '" class="tile ' + (z >= 15 ? 'e' : z >= 6 ? 'w' : 'g') + (rv.cell && rv.cell !== c ? ' off' : '') + '" aria-pressed="' + (rv.cell === c) + '" aria-label="' + L('ความรุนแรง ' + s + ' โอกาส ' + l + ' มี ' + n + ' เรื่อง', 'Severity ' + s + ', likelihood ' + l + ': ' + n) + '">' + (n || '') + '</button>'; }).join('');
-      }).join('') + '<b></b>' + n5.map(function (s) { return '<b>' + s + '</b>'; }).join('') + '</div><p class="rv-ax">' + L('ความรุนแรง', 'Severity') + '</p>'];
     },
     pair: function () {
       var P = m.spec.pair; if (!P || perList().length < 2 || !m.rows.some(function (x) { return x.end; })) return null;
@@ -258,6 +251,7 @@
   function secs() {
     if (m.tpl === 'project' && w.ReportPrj) return w.ReportPrj.secs();
     if (m.tpl === 'legal' && w.ReportLaw) return w.ReportLaw.secs();
+    if (m.tpl === 'risk' && w.ReportRisk) return w.ReportRisk.secs();
     if (m.tpl !== 'maintenance') return [];
     var a = m.rows, has = function (f) { return a.some(f); }, S = [['ov', L('ภาพรวม', 'Overview')]];
     var X = w.ReportMnt; if (memo.pm) S.push(['pm', 'PM', 'plan']); if (X && has(function (x) { return x.law || x.next; })) S.push(['law', L('ตรวจตามกฎหมาย', 'Required checks'), 'plan']);
@@ -275,7 +269,7 @@
   /* แถบบนมีไม่เกิน 5 หมวด (เจ้าของสั่งลดความเยอะ 2026-12): หมวดในกลุ่มเดียวกันสลับกันในหน้า ไม่มีจุดเตือนบนแถบ — เรื่องด่วนอยู่ในภาพรวม */
   function secBtn(id, l, on, k) { return '<button type="button" class="tab" data-sec="' + id + '" aria-pressed="' + on + '"' + tip(k) + '>' + l + '</button>'; }
   function secNav(S, cur) {
-    var G = { plan: L('แผนตรวจ', 'Plans'), place: L('พื้นที่', 'Places'), fix: L('งานซ่อม', 'Repairs'), res: m.tpl === 'legal' ? L('ทีม', 'Team') : m.tpl === 'project' ? L('ทีมและของ', 'Team') : L('ทีมและอะไหล่', 'Team'), money: L('เงิน', 'Money') }, done = {};
+    var G = { plan: L('แผนตรวจ', 'Plans'), place: L('พื้นที่', 'Places'), fix: L('งานซ่อม', 'Repairs'), res: m.tpl === 'legal' ? L('ทีม', 'Team') : m.tpl === 'project' ? L('ทีมและของ', 'Team') : L('ทีมและอะไหล่', 'Team'), money: L('เงิน', 'Money'), track: L('ติดตาม', 'Monitor') }, done = {};
     return '<nav class="rv-secs" aria-label="' + L('หมวดของรายงาน', 'Report sections') + '">' + S.map(function (q) {
       if (!q[2]) return secBtn(q[0], q[1], q === cur, q[0]); if (done[q[2]]) return ''; done[q[2]] = 1;
       return secBtn(q[0], S.filter(function (p) { return p[2] === q[2]; }).length > 1 ? G[q[2]] : q[1], cur[2] === q[2], '');
@@ -462,11 +456,11 @@
     return '<section class="rv-stp"><h3 class="sub-head">' + L('ขั้นตอนคดี', 'Case steps') + '</h3><ol>' + near.map(one).join('') + '</ol><details class="disclosure"><summary>' + L('ทุกขั้น เสร็จ ' + n + ' จาก ' + S.length, 'All steps, ' + n + ' of ' + S.length + ' done') + '</summary><ol>' + S.map(function (q, i) { return one(i); }).join('') + '</ol></details></section>';
   }
   function detail(x) {
-    var p = x.open == null ? null : pillDue(x), d = $('rvSide'), seen = {};
+    var p = x.open == null || m.tpl === 'risk' && x.open && !x.due ? null : pillDue(x), d = $('rvSide'), seen = {};
     if (m.stages.length) m.stages.forEach(function (q) { seen[q.key] = 1; if (q.plan) seen[q.plan] = 1; });
     if (!d) { d = document.createElement('dialog'); d.id = 'rvSide'; d.className = 'dialog rv-side'; d.setAttribute('aria-labelledby', 'rvSideT'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.close(); }); }
     var F = m.columns.filter(function (c) { return x.raw[c.key] != null && x.raw[c.key] !== '' && !seen[c.key]; }).map(function (c) { var v = x.raw[c.key], t = v instanceof Date ? v.getHours() || v.getMinutes() : 0; return [esc(c.label), v instanceof Date ? day(v) + (t ? ' ' + v.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : '') : typeof v === 'number' ? num(v, 2) : esc(v)]; });
-    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + kvl(F) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
+    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + (m.tpl === 'risk' && w.ReportRisk ? w.ReportRisk.extra(x) : '') + kvl(F) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
     if (w.ReportMnt) w.ReportMnt.share(d, x); if (w.ReportClient) w.ReportClient.job(d, x, app, function () { detail(x); }); if (m.tpl === 'legal' && w.ReportLaw) w.ReportLaw.foot(d, x, detail); d.onclick = function (e) { var b = e.target.closest('[data-row]'), v = b && m.rows.concat(m.xt).filter(function (q) { return q.i === +b.getAttribute('data-row'); }); if (v && v.length) detail(b.hasAttribute('data-xt') ? v[v.length - 1] : v[0]); }; d.querySelector('[data-tb]').onclick = function () { d.close(); var y = x.nt ? x.of : x; app.showRow(y.raw, y.t); };
     if (!d.open) d.showModal(); d.querySelector('.dialog-body').scrollTop = 0;
   }
@@ -487,6 +481,7 @@
     else if (a('a') === 'slaedit') rv.slaEdit = !rv.slaEdit;
     else if (w.ReportPrj && m.tpl === 'project' && w.ReportPrj.act(a('a'), a('val'))) return;
     else if (w.ReportLaw && m.tpl === 'legal' && w.ReportLaw.act(a('a'), a('val'))) return;
+    else if (w.ReportRisk && m.tpl === 'risk' && w.ReportRisk.act(a('a'), a('val'))) return;
     else if (w.ReportMnt && w.ReportMnt.act(a('a'), a('val'))) return;
     changed();
   }
@@ -505,7 +500,7 @@
   /* เตรียมโมเดล + แถวตามตัวกรอง (ใช้ร่วมกับ report-dashboard.client.js) · คืน false = ไม่มีข้อมูล */
   function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
-    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr);
+    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') M.riskLevels(m, rv.rk);
     memo = { all: null, now: null, cal: m.tpl === 'maintenance' && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) M.clock(m.rows, memo.cal, m.now); memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); });
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
     return true;
@@ -521,7 +516,7 @@
     if (same) [].forEach.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q, i) { if (keep[i] && keep[i][0] === q.className) { q.scrollLeft = keep[i][1]; q.scrollTop = keep[i][2]; } });
     var on = nav.querySelector('[aria-pressed="true"]'); if (on) on.parentNode.scrollLeft = same ? nx : on.offsetLeft - on.parentNode.offsetLeft - 40;
     if (sel) [].some.call(document.querySelectorAll('#rdSecs [data-' + sel + '],#rdView [data-' + sel + ']'), function (q) { if (q.getAttribute('data-' + sel) === sv && q.getAttribute('data-val') === dv) { q.focus({ preventScroll: true }); return true; } });
-    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
+    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
   }
   function syncBar() {
     var b = $('rdFilterBtn'); if (!b) return; var n = filterCount(), t = m.spec.still || !m.dated ? L('ตัวกรอง', 'Filter') : per() === 'all' ? L('ทั้งหมด', 'All dates') : L(per() + ' เดือน', per() + ' months');

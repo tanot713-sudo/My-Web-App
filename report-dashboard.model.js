@@ -204,23 +204,28 @@
     },
     risk: {
       icon: 'triangle-alert', l: ['ความเสี่ยง', 'Risk'], still: 1,
-      roles: { t: ['risk name', 'risk', 'ความเสี่ยง', 'อันตราย'], cat: ['risk category', 'ประเภทความเสี่ยง', 'หมวดความเสี่ยง'], sev: ['severity', 'impact', 'ความรุนแรง', 'ผลกระทบ'], like: ['likelihood', 'probability', 'โอกาสเกิด', 'ความน่าจะเป็น', 'โอกาส'], level: ['risk level', 'risk score', 'risk rating', 'ระดับความเสี่ยง', 'คะแนนความเสี่ยง'],
+      roles: { kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], item: ['item', 'action name', 'indicator name', 'รายการ', 'ชื่อรายการ'], rsev: ['residual severity', 'residual impact', 'ความรุนแรงหลังมีมาตรการ', 'ผลกระทบหลังมีมาตรการ'], rlike: ['residual likelihood', 'residual probability', 'โอกาสหลังมีมาตรการ', 'โอกาสเกิดหลังมีมาตรการ'],
+        review: ['next review', 'review date', 'วันที่ทบทวน', 'วันทบทวน', 'ทบทวนครั้งถัดไป'], prog: ['progress', 'ความคืบหน้า'], cost: ['mitigation cost', 'action cost', 'cost', 'งบมาตรการ', 'ค่าใช้จ่าย'], loss: ['loss amount', 'actual loss', 'มูลค่าความเสียหาย', 'ความเสียหาย'], cur: ['current value', 'ค่าปัจจุบัน', 'ค่าล่าสุด'], warn: ['warning level', 'ระดับเฝ้าระวัง', 'ค่าเฝ้าระวัง'], lim: ['limit value', 'limit', 'ค่าที่รับได้', 'ระดับที่รับได้'], unit: ['unit', 'หน่วย'],
+        resp: ['risk response', 'risk treatment', 'response', 'treatment', 'วิธีจัดการ'], site: ['site', 'department', 'หน่วยงาน', 'แผนก', 'พื้นที่'],
+        t: ['risk name', 'risk', 'ความเสี่ยง', 'อันตราย'], cat: ['risk category', 'ประเภทความเสี่ยง', 'หมวดความเสี่ยง'], sev: ['severity', 'impact', 'ความรุนแรง', 'ผลกระทบ'], like: ['likelihood', 'probability', 'โอกาสเกิด', 'ความน่าจะเป็น', 'โอกาส'], level: ['risk level', 'risk score', 'risk rating', 'ระดับความเสี่ยง', 'คะแนนความเสี่ยง'],
         mit: ['mitigation', 'มาตรการ', 'แผนจัดการ', 'แผนรองรับ', 'แผนลดความเสี่ยง'], resid: ['residual', 'ระดับที่เหลือ', 'ความเสี่ยงคงเหลือ'], ref: ['reference', 'อ้างอิง'], status: P.status, who: ['risk owner', 'owner', 'ผู้รับผิดชอบ'], start: ['identified date', 'date', 'วันที่ระบุ', 'วันที่พบ', 'วันที่บันทึก'], end: ['closed date', 'mitigated date', 'วันที่ปิด'], due: ['due date', 'กำหนดเสร็จ', 'กำหนดแก้ไข'], id: ['risk id', 'รหัสความเสี่ยง'] },
       sig: ['t', 'cat', 'like', 'level', 'mit', 'resid'], min: 2, must: ['like|level|cat'],
-      dims: [['cat', ['ประเภท', 'category']], ['who', ['ผู้รับผิดชอบ', 'owner']], ['st', ['สถานะ', 'status']]],
+      pctCols: ['prog'], dims: [['cat', ['ประเภท', 'category']], ['who', ['ผู้รับผิดชอบ', 'owner']], ['st', ['สถานะ', 'status']], ['site', ['หน่วยงาน', 'department']], ['resp', ['วิธีจัดการ', 'treatment']]],
       build: function (x, g) {
-        x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.sev = level5(g.v('sev')); x.like = level5(g.v('like')); x.mit = g.s('mit');
+        x.kd = riskKind(g.s('kind')); x.nid = !g.s('id'); x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.mit = /ยังไม่มี|no plan/i.test(g.s('mit')) ? '' : has(g.s('mit')); x.prog = g.p('prog'); ['cost', 'loss', 'warn', 'lim'].forEach(function (k) { x[k] = g.n(k); }); x.v = g.n('cur'); x.unitT = g.s('unit');
+        if (x.kd !== 'risk') { x.rn = g.s('t'); x.t = g.s('item') || (x.kd === 'act' ? x.mit : '') || x.rn || x.id; if (x.kd === 'act') x.open = !(x.open === false || x.end || x.prog >= 100); else { x.d = x.start || x.due; x.open = null; } return; }
+        x.sev = level5(g.v('sev')); x.like = level5(g.v('like')); x.review = g.d('review'); x.rsev = level5(g.v('rsev')); x.rlike = level5(g.v('rlike')); x.rraw = g.v('resid');
         var l = num(g.v('level')); x.score = x.sev && x.like ? x.sev * x.like : l != null ? l : (level5(g.v('level')) || 0) * 5 || null;
         x.t = g.s('t') || x.id;
       },
       kpis: [
         { id: 'open', l: ['ความเสี่ยงที่เปิดอยู่', 'Open risks'], u: ['เรื่อง', 'risks'], add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
-        { id: 'high', l: ['ระดับสูง', 'High'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.score; }); }, c: function (r) { return r.filter(function (x) { return x.open !== false && x.score >= 15; }).length; } },
-        { id: 'noplan', l: ['ยังไม่มีมาตรการ', 'No mitigation'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, has: 'mit', c: function (r) { return r.filter(function (x) { return x.open !== false && (!x.mit || /ยังไม่มี|no plan|^-+$/i.test(x.mit)); }).length; } },
+        { id: 'high', l: ['ระดับสูง', 'High'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.score; }); }, c: function (r, ctx) { var hi = ctx && ctx.hi || 15; return r.filter(function (x) { return x.open !== false && x.score >= hi; }).length; } },
+        { id: 'noplan', l: ['ยังไม่มีมาตรการ', 'No mitigation'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.bare != null || null; }); }, c: function (r) { return r.filter(function (x) { return x.open !== false && x.bare; }).length; } },
         { id: 'score', l: ['คะแนนเฉลี่ย', 'Average score'], u: ['จาก 25', 'of 25'], dg: 1, on: function (r) { return some(r, function (x) { return x.sev && x.like; }); }, c: function (r) { return avg(r.filter(function (x) { return x.open !== false; }), function (x) { return x.score; }); } },
         { id: 'jobs', l: ['ทั้งหมด', 'All risks'], u: ['เรื่อง', 'risks'], add: 1, c: count }
       ],
-      cards: ['matrix', 'todo', 'dim0', 'dim1', 'pair', 'dim2'], pair: [['พบใหม่', 'Identified'], ['ปิดแล้ว', 'Closed']], todo: ['คะแนนสูงสุดที่ยังไม่ปิด', 'Highest open risks']
+      keep: 2, cards: ['matrix', 'todo', 'dim0', 'dim1', 'pair', 'dim3', 'dim4', 'dim2'], pair: [['พบใหม่', 'Identified'], ['ปิดแล้ว', 'Closed']], todo: ['คะแนนสูงสุดที่ยังไม่ปิด', 'Highest open risks']
     },
     finance: {
       icon: 'wallet', l: ['รายรับ-รายจ่าย', 'Income & expenses'],
@@ -430,9 +435,9 @@
     });
     /* โครงการ: แถวงวดเงิน/ของที่สั่ง/เอกสาร/งานเพิ่มลด/งานแก้/การเดินทาง แยกออกจากงาน ไม่ให้ปนตัวเลขคืบหน้า */
     m.xt = []; if (id === 'project' && roles.kind && m.rows.some(function (x) { return x.kd === 'task'; })) { m.xt = m.rows.filter(function (x) { return x.kd !== 'task'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'task'; }); }
-    if (id === 'legal') lawLink(m);
+    if (id === 'legal') lawLink(m); if (id === 'risk') riskLink(m);
     if (id === 'project') schedule(m.rows, m.xt, now);
-    m.ctx = { now: now, kids: {} };
+    m.ctx = { now: now, kids: {} }; if (id === 'risk') riskLevels(m);
     if (id === 'organizational') { var ids = {}; m.rows.forEach(function (x) { ids[x.id] = 1; }); m.rows.forEach(function (x) { if (x.mid && ids[x.mid]) m.ctx.kids[x.mid] = 1; else if (x.mname) m.ctx.kids['n:' + x.mname] = 1; }); }
     m.kpis = spec.kpis.filter(function (k) { return (!k.has || roles[k.has]) && (!k.on || k.on(m.rows)); }).slice(0, 4);
     m.dims = spec.dims.filter(function (d) { var s = {}; m.rows.forEach(function (x) { if (x.dim[d[0]]) s[x.dim[d[0]]] = 1; }); return Object.keys(s).length > 1; });
@@ -586,6 +591,42 @@
   function billOf(x) { var s = x.st; if (!/ยังไม่|\bnot\b|unpaid/i.test(s)) { if (/จ่าย|รับเงิน|\bpaid\b|received/i.test(s)) return 'paid'; if (/วางบิล|billed|invoiced/i.test(s)) return 'billed'; } return x.pre.length && x.pre.every(function (q) { return q.open === false; }) ? 'can' : 'wait'; }
 
   /* ── กฎหมาย ── ชนิดแถวจากคอลัมน์ "ประเภทรายการ": case คดี · hear นัด · dl กำหนดยื่น · task งานที่ต้องทำ · bill บิล · exp ค่าใช้จ่าย · time ชั่วโมง · trip เดินทาง */
+  /* ── ความเสี่ยง ── แถวย่อยผูกกับความเสี่ยงด้วยรหัส ไม่มีรหัสใช้ชื่อความเสี่ยง
+     x.score = ก่อนมีมาตรการ, x.rs = หลังมีมาตรการ (null = ไฟล์ไม่บอก), x.acts/kris/evs = แถวย่อย, x.bare = ยังไม่มีมาตรการ (null = ไฟล์ไม่มีข้อมูลเรื่องนี้) */
+  function riskKind(s) { return /มาตรการ|แผน|งาน|action|task|treatment/i.test(s) ? 'act' : /สัญญาณ|ตัวชี้|เตือน|\bkri\b|indicator/i.test(s) ? 'kri' : /เหตุ|event|incident|loss/i.test(s) ? 'ev' : 'risk'; }
+  function riskLink(m) {
+    var by = {}, nm = {}, low = function (s) { return String(s).toLowerCase(); }, top = 0;
+    m.xt = m.rows.filter(function (x) { return x.kd !== 'risk'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'risk'; }); if (!m.rows.length) { m.rows = m.xt; m.xt = []; }
+    m.rows.forEach(function (x) { x.acts = []; x.kris = []; x.evs = []; if (!x.nid && !by[low(x.id)]) by[low(x.id)] = x; if (!nm[low(x.t)]) nm[low(x.t)] = x; top = Math.max(top, num(x.rraw) || 0); });
+    m.xt.forEach(function (x) { var r = x.nid ? nm[low(x.rn)] : by[low(x.id)]; if (!r) return; x.of = r; x.who = x.who || r.who; r[{ act: 'acts', kri: 'kris', ev: 'evs' }[x.kd]].push(x); });
+    var plan = !!m.roles.mit || m.xt.some(function (x) { return x.kd === 'act'; });
+    m.rows.forEach(function (x) {
+      x.bare = plan ? !x.mit && !x.acts.length : null; var n = num(x.rraw);
+      /* ช่อง "คงเหลือ" ที่ทั้งคอลัมน์ไม่เกิน 5 บอกไม่ได้ว่าเป็นคะแนนหรือระดับ จึงไม่เอามาเทียบ */
+      x.rs = x.rsev && x.rlike ? x.rsev * x.rlike : n != null ? top > 5 ? n : null : level5(x.rraw) ? level5(x.rraw) * 5 : null;
+    });
+  }
+  /* เกณฑ์ระดับ (rv.rk): hi = เริ่มสูง, md = เริ่มปานกลาง */
+  function riskLevels(m, k) { m.hi = m.ctx.hi = k && k.hi || 15; m.md = k && k.md || 6; }
+  /* งานที่ต้องทำ: แถวมาตรการ + ความเสี่ยงที่ไม่มีแถวมาตรการแต่บอกวันครบกำหนดหรือความคืบหน้า */
+  function riskActs(rows, xt) { return xt.filter(function (x) { return x.kd === 'act'; }).concat(rows.filter(function (x) { return x.kd === 'risk' && !x.acts.length && (x.due || x.prog != null); })); }
+  /* สัญญาณเตือนตัวเดียวกันหลายวัน: ใช้ค่าล่าสุด p = ค่าก่อนหน้า · s 2 เกินที่รับได้, 1 เฝ้าระวัง, 0 ปกติ, null ไม่มีเกณฑ์ · ค่าที่รับได้ต่ำกว่าค่าเฝ้าระวัง = ยิ่งต่ำยิ่งแย่ */
+  function riskKris(xt) {
+    var g = {}, o = []; xt.forEach(function (x) { if (x.kd !== 'kri' || x.v == null) return; var k = (x.of ? x.of.i : '') + '|' + x.t; if (!g[k]) o.push(g[k] = []); g[k].push(x); });
+    return o.map(function (a) {
+      a.sort(function (p, q) { return (p.d || 0) - (q.d || 0); }); var x = a[a.length - 1], dn = x.lim != null && x.warn != null && x.lim < x.warn, over = function (v, t) { return t != null && (dn ? v < t : v > t); };
+      return { x: x, p: a.length > 1 ? a[a.length - 2].v : null, dn: dn, s: x.lim == null && x.warn == null ? null : over(x.v, x.lim) ? 2 : x.warn != null && (dn ? x.v <= x.warn : x.v >= x.warn) ? 1 : 0 };
+    }).sort(function (a, b) { return (b.s == null ? -1 : b.s) - (a.s == null ? -1 : a.s); });
+  }
+  /* เหตุผลที่ต้องดู [รหัส, 2 ด่วน | 1 ควรดู, จำนวน] */
+  function riskWatch(m, x) {
+    var o = [], now = m.now, k = riskKris(x.kris), late = riskActs([x], x.acts).filter(function (a) { return a.open !== false && a.due && dayEnd(a.due) < now; }).map(function (a) { return gapDays(now, a.due); }), n = function (s) { return k.filter(function (q) { return q.s === s; }).length; };
+    if (x.open === false) return o;
+    if (n(2)) o.push(['kri', 2, n(2)]); if (late.length) o.push(['late', 2, Math.max.apply(null, late)]); if (x.bare) o.push(['bare', x.score >= m.hi ? 2 : 1, 0]);
+    if (x.review && x.review < dayStart(now)) o.push(['rev', 1, gapDays(now, x.review)]); if (x.rs >= m.hi) o.push(['still', 1, x.rs]); if (n(1)) o.push(['warn', 1, n(1)]);
+    return o.sort(function (a, b) { return b[1] - a[1]; });
+  }
+
   function lawKind(s) {
     return !s ? 'case' : /เดินทาง|trip|travel/i.test(s) ? 'trip' : /ค่า|expense|disburse|\bfees?\b|\bcosts?\b/i.test(s) ? 'exp' : /บิล|แจ้งหนี้|เก็บเงิน|invoice|\bbill/i.test(s) ? 'bill' : /ชั่วโมง|เวลา|\btime\b|\bhours?\b/i.test(s) ? 'time' :
       /ยื่น|อายุความ|deadline|filing|limitation/i.test(s) ? 'dl' : /นัด|ศาล|hearing|court|trial/i.test(s) ? 'hear' : /กำหนด|\bdue\b/i.test(s) ? 'dl' : /คดี|\bcase\b|matter/i.test(s) ? 'case' : 'task';
@@ -682,5 +723,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

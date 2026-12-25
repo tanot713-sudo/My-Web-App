@@ -611,6 +611,48 @@ test('วันไปศาล บันทึกผลของนัด แล
   expect(await page.evaluate(() => { const r = window.TanotDashboard.getState().rv; return [Object.keys(r.hr).length > 1, !!r.client]; })).toEqual([true, true]);
 });
 
+const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
+const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
+const RK = [RKH,
+  rkRow({ รหัสความเสี่ยง: 'R1', ความเสี่ยง: 'ของส่งช้า', ประเภทความเสี่ยง: 'จัดซื้อ', ความรุนแรง: 5, โอกาสเกิด: 4, ความรุนแรงหลังมีมาตรการ: 5, โอกาสหลังมีมาตรการ: 3, มาตรการ: 'หาผู้ขายสำรอง', ผู้รับผิดชอบ: 'เอ', สถานะ: 'เปิด', วันที่พบ: at(6, 1), วันทบทวน: at(10, 1) }),
+  rkRow({ รหัสความเสี่ยง: 'R2', ความเสี่ยง: 'ระบบล่ม', ประเภทความเสี่ยง: 'ไอที', ความรุนแรง: 4, โอกาสเกิด: 3, ความรุนแรงหลังมีมาตรการ: 4, โอกาสหลังมีมาตรการ: 1, มาตรการ: 'สำรองข้อมูล', ผู้รับผิดชอบ: 'บี', สถานะ: 'เปิด', วันที่พบ: at(7, 1), วันทบทวน: at(10, 25) }),
+  rkRow({ รหัสความเสี่ยง: 'R3', ความเสี่ยง: 'คนลาออก', ประเภทความเสี่ยง: 'บุคคล', ความรุนแรง: 4, โอกาสเกิด: 4, มาตรการ: 'ยังไม่มี', สถานะ: 'เปิด', วันที่พบ: at(8, 1) }),
+  rkRow({ รหัสความเสี่ยง: 'R4', ความเสี่ยง: 'เรื่องที่ปิดแล้ว', ประเภทความเสี่ยง: 'บุคคล', ความรุนแรง: 5, โอกาสเกิด: 5, มาตรการ: 'ทำแล้ว', สถานะ: 'ปิดแล้ว', วันที่พบ: at(5, 1) }),
+  rkRow({ ประเภทรายการ: 'มาตรการ', รหัสความเสี่ยง: 'R1', รายการ: 'เซ็นสัญญาสำรอง', กำหนดเสร็จ: at(10, 5), ความคืบหน้า: 60, งบมาตรการ: 40000 }),
+  rkRow({ ประเภทรายการ: 'มาตรการ', รหัสความเสี่ยง: 'R2', รายการ: 'ทดสอบกู้ข้อมูล', กำหนดเสร็จ: at(9, 1), ความคืบหน้า: 100, งบมาตรการ: 10000 }),
+  rkRow({ ประเภทรายการ: 'สัญญาณเตือน', รหัสความเสี่ยง: 'R1', รายการ: 'ส่งช้า', วันที่พบ: at(10, 2), ค่าปัจจุบัน: 14, ค่าเฝ้าระวัง: 5, ค่าที่รับได้: 10 }),
+  rkRow({ ประเภทรายการ: 'สัญญาณเตือน', รหัสความเสี่ยง: 'R1', รายการ: 'ส่งช้า', วันที่พบ: at(9, 2), ค่าปัจจุบัน: 8, ค่าเฝ้าระวัง: 5, ค่าที่รับได้: 10 }),
+  rkRow({ ประเภทรายการ: 'สัญญาณเตือน', รหัสความเสี่ยง: 'R2', รายการ: 'สำรองสำเร็จ', วันที่พบ: at(10, 2), ค่าปัจจุบัน: 96, ค่าเฝ้าระวัง: 97, ค่าที่รับได้: 95 }),
+  rkRow({ ประเภทรายการ: 'เหตุที่เกิด', ความเสี่ยง: 'ของส่งช้า', รายการ: 'ของขาด', วันที่พบ: at(8, 20), มูลค่าความเสียหาย: 180000 })];
+
+test('ความเสี่ยง: แถวย่อย คะแนนก่อนหลัง สัญญาณเตือน และเหตุผลที่ต้องดู', () => {
+  const now = at(10, 10), m = tbl(RK, null, now), by = (id) => m.rows.find((x) => x.id === id);
+  expect(m.tpl).toBe('risk'); expect([m.rows.length, m.xt.length]).toEqual([4, 6]); expect(by('R1').evs).toHaveLength(1); // เหตุไม่มีรหัส ผูกด้วยชื่อ
+  expect(m.kpis.map((k) => [k.id, M.value(m, k, m.rows, null)])).toEqual([['open', 3], ['high', 2], ['noplan', 1], ['score', 16]]);
+  expect(m.rows.map((x) => [x.score, x.rs, x.bare])).toEqual([[20, 15, false], [12, 4, false], [16, null, true], [25, null, false]]);
+  expect(M.riskKris(m.xt).map((q) => [q.x.t, q.x.v, q.p, q.dn, q.s])).toEqual([['ส่งช้า', 14, 8, false, 2], ['สำรองสำเร็จ', 96, null, true, 1]]);
+  expect(M.riskWatch(m, by('R1')).map((q) => q[0])).toEqual(['kri', 'late', 'rev', 'still']); expect(M.riskWatch(m, by('R3'))).toEqual([['bare', 2, 0]]); expect(M.riskWatch(m, by('R4'))).toEqual([]);
+  M.riskLevels(m, { hi: 20, md: 10 }); expect(M.value(m, m.kpis[1], m.rows, null)).toBe(1);
+  /* ช่องคงเหลือที่ไม่เกิน 5 ทั้งคอลัมน์ แปลความไม่ได้ ห้ามเทียบ */
+  const T = (a) => tbl([['ความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'Residual']].concat(a), 'risk', now).rows.map((x) => x.rs);
+  expect(T([['a', 5, 4, 3], ['b', 4, 4, 2]])).toEqual([null, null]); expect(T([['a', 5, 4, 12], ['b', 4, 4, 2]])).toEqual([12, 2]);
+});
+
+test('แดชบอร์ดความเสี่ยง: หมวด ตาราง เกณฑ์ และฉบับลูกค้า', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความเสี่ยง', RK);
+  const V = page.locator('#rdView'), cell = (t) => V.locator('.rv-kpi').filter({ hasText: t }), D = page.locator('dialog.dialog-form[open]'), S = page.locator('#rvSide'), go = (s) => page.click(`[data-sec="${s}"]`);
+  await expect(page.locator('#rdSecs [data-sec]')).toHaveCount(4); await expect(V).toContainText('สัญญาณเตือนเกินที่รับได้');
+  await page.click('[data-cell="5-4"]'); await expect(cell('ความเสี่ยงที่เปิดอยู่')).toContainText('1'); await page.click('[data-a="mx"][data-val="after"]'); await expect(cell('ความเสี่ยงที่เปิดอยู่')).toContainText('3');
+  await page.click('[data-cell="4-1"]'); await expect(cell('ความเสี่ยงที่เปิดอยู่')).toContainText('1'); await page.click('[data-cell="4-1"]');
+  await page.click('[data-a="rk"]'); await D.locator('#rm-hi').fill('5'); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).not.toBeEmpty(); await D.locator('#rm-hi').fill('20'); await D.locator('[data-ok]').click(); await expect(cell('ระดับสูง')).toContainText('1');
+  await go('ac'); await expect(cell('เลยกำหนด')).toContainText('1'); await expect(cell('ทำเสร็จแล้ว')).toContainText('จาก 2'); await expect(cell('งบมาตรการ')).toContainText('50,000');
+  await V.locator('[data-row]').filter({ hasText: 'เซ็นสัญญาสำรอง' }).click(); await S.locator('[data-row]').filter({ hasText: 'ของส่งช้า' }).click(); await expect(S.locator('h2')).toHaveText('ของส่งช้า'); await expect(S).toContainText('ของขาด'); await page.keyboard.press('Escape');
+  await go('rs'); await expect(V).toContainText('20 → 15'); await go('kr'); await expect(cell('เกินที่รับได้')).toContainText('1'); await go('ev'); await expect(cell('ความเสียหายรวม')).toContainText('180,000'); await go('rw'); await expect(cell('เลยวันทบทวน')).toContainText('1');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); for (const t of ['รายงานความเสี่ยง', 'ข้อมูล ณ วันที่', 'หาผู้ขายสำรอง', 'ของขาด']) await expect(C).toContainText(t); await expect(C).not.toContainText('180,000'); await expect(C).not.toContainText('เรื่องที่ปิดแล้ว');
+  await C.locator('[data-a="set"]').click(); await D.locator('[data-c="money"]').check(); await D.locator('[data-ok]').click(); await expect(C).toContainText('180,000');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 test('แดชบอร์ดกฎหมาย: หมวด ปฏิทิน เงิน รายละเอียดคดี เตือน และฉบับลูกค้าที่ไม่ปนลูกความ', async ({ page }) => {
   await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
   await openSheet(page, 'คดี', LW);
