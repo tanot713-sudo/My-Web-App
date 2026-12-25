@@ -42,6 +42,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `receipts.*` | `docs/rules/receipts.md` |
 | `compare.*`, `xlsx-recalc*` | `docs/rules/compare-xlsx.md` |
 | `vendor/craft/`, `craft-*.js`, `pdf-pro.*`, `cad-pro.*`, `word-pro.*`, `excel-pro.*`, `tools/wasm/` | `docs/rules/craft.md` |
+| `run.html`, `est-calc.js`, `est-view.*`, `tool/est-cost/*`, `tool/tools.json` (ประเมินราคา) | `docs/rules/estimate.md` |
 | `slides.*` | `docs/rules/slides.md` |
 | `cooking*.js/html`, `cook-*.js`, `cook-theme.css`, `assets/cooking/`, `tools/cooking-art/` | `docs/rules/cooking.md` |
 | `books.*`, `lecture*.js/html` | `docs/rules/books-lecture.md` |

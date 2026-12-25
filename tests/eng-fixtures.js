@@ -180,13 +180,14 @@ function maintenance(h) {
 // Pyodide / Google Identity / Drive API ปลอมทั้งหมด — ไม่โหลด Python จริง ไม่ออกเน็ต (อ่านไฟล์ tool/est-cost จากเซิร์ฟเวอร์ในเครื่อง)
 const RUN_INIT = `
 window.__pyOut = null; window.__pyFail = false;
+window.__estDash = ${JSON.stringify(require('./est-cost-dash.json'))};
 window.loadPyodide = async () => ({
   setStdout(o) { window.__pyOut = o.batched; }, setStderr() {},
   loadPackage: async () => {}, pyimport: () => ({ install: async () => {} }),
   // .xlsx = ไฟล์จริงที่ไม่มีสูตรค้าง (ไม่เรียก wasm) · __pyBadXlsx = ไฟล์เสีย → เติมค่าสูตรล้ม → ข้อความเตือน + ไฟล์เดิม
   FS: { writeFile() {}, readFile: (p) => (/\.xlsx$/.test(p) && window.__pyXlsx && !window.__pyBadXlsx ? window.__pyXlsx : new Uint8Array(2048)) },
   runPythonAsync: async (code) => {
-    if (code.indexOf('tool_run.check(') >= 0) { ['⚠️ row 12: hours missing', '❌ code ZZZ unknown', 'checked'].forEach((l) => window.__pyOut && window.__pyOut(l)); return; }
+    if (code.indexOf('tool_run.dashboard(') >= 0) return JSON.stringify(window.__estDash);
     if (code.indexOf('tool_run.run(') >= 0) {
       if (window.__pyFail) throw new Error('Traceback: boom');
       ['reading input', '✅ estimate written', '⚠️ 2 assets skipped'].forEach((l) => window.__pyOut && window.__pyOut(l));
@@ -200,7 +201,7 @@ window.loadPyodide = async () => ({
 window.google = { accounts: { oauth2: { initTokenClient: (cfg) => ({ requestAccessToken: () => setTimeout(() => cfg.callback({ access_token: 'tok' }), 10) }) } } };
 `;
 function runPage(h) {
-  const { dom, settle, closeAll } = h;
+  const { dom, settle } = h;
   const XLSX = (() => { try { return require('xlsx'); } catch (e) { return null; } })();
   const xl = () => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['a', 'b'], [1, 2]]), 'EQUIPMENT'); return Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' })); };
   return {
@@ -219,20 +220,24 @@ function runPage(h) {
           { id: 'h4', name: 'misc.bin', modifiedTime: '2026-08-20T03:10:00Z', properties: {} }] }) });
       });
     },
-    wait: async (p) => { await p.waitForFunction(() => /Ready|พร้อมใช้งาน/.test(document.getElementById('status').textContent), null, { timeout: 15000 }).catch(() => {}); await settle(p, 400); },
+    wait: async (p) => { await p.waitForFunction(() => document.body.dataset.ready === '1', null, { timeout: 15000 }).catch(() => {}); await settle(p, 400); },
     states: [
       ['base', async () => {}],
       ['wrong-ext', async (p) => { await p.setInputFiles('#file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await settle(p, 300); }],
-      ['file-chosen', async (p) => { await p.setInputFiles('#file', { name: 'input_est_cost_2026.xlsx', mimeType: 'application/octet-stream', buffer: xl() }); await settle(p, 400); }],
-      ['check', async (p) => { await dom(p, '#check'); await settle(p, 500); }],
-      ['run-done', async (p) => { await dom(p, '#run'); await p.waitForSelector('#result.show .list-row', { timeout: 8000 }).catch(() => {}); await settle(p, 800); }],
+      ['data-errors', async (p) => { await p.evaluate(() => { window.__good = window.__estDash; window.__estDash = { v: 1, errors: [{ kind: 'missing', items: ['travel_cost', 'hq_lat'] }, { kind: 'noPlan', items: Array.from({ length: 12 }, (_, i) => 'EQ-' + i) }] }; }); await p.setInputFiles('#file', { name: 'bad.xlsx', mimeType: 'application/octet-stream', buffer: xl() }); await p.waitForSelector('#estErrs:not([hidden])', { timeout: 8000 }).catch(() => {}); await settle(p, 300); }],
+      ['overview', async (p) => { await p.evaluate(() => { window.__estDash = window.__good; }); await p.setInputFiles('#file', { name: 'input_est_cost_2026.xlsx', mimeType: 'application/octet-stream', buffer: xl() }); await p.waitForSelector('#dash:not([hidden])', { timeout: 8000 }).catch(() => {}); await settle(p, 500); }],
+      ['cost', async (p) => { await dom(p, '[data-sec="cost"]'); await settle(p, 300); }],
+      ['team', async (p) => { await dom(p, '[data-sec="team"]'); await settle(p, 300); }],
+      ['try-loss', async (p) => { await dom(p, '#estTry'); await p.evaluate(() => { const r = document.getElementById('tryRange'); r.value = r.min; r.dispatchEvent(new Event('input', { bubbles: true })); }); await settle(p, 300); }],
+      ['excel-diff', async (p) => { await dom(p, '#estTry'); await dom(p, '#estExcel'); await p.waitForSelector('#result.show .list-row', { timeout: 8000 }).catch(() => {}); await settle(p, 800); }],
       ['drive-ready', async (p) => { await p.evaluate(() => window.initDrive && window.initDrive()); await settle(p, 300); }],
       ['drive-upload', async (p) => { await dom(p, '#driveBtn'); await settle(p, 900); }],
-      ['compare', async (p) => { await dom(p, '#cmpBtn'); await settle(p, 1200); }],
+      ['pm-compare', async (p) => { await dom(p, '[data-sec="pm"]'); await dom(p, '#cmpBtn'); await settle(p, 1200); }],
+      ['excel-fill-warn', async (p) => { await p.evaluate(() => { window.__pyBadXlsx = true; }); await dom(p, '#estExcel'); await p.waitForSelector('#files .callout.warn', { timeout: 8000 }).catch(() => {}); await settle(p, 600); }],
+      ['excel-fail', async (p) => { await p.evaluate(() => { window.__pyFail = true; }); await dom(p, '#estExcel'); await settle(p, 900); }],
+      ['jobs', async (p) => { await dom(p, '#estBack'); await settle(p, 400); }],
       ['history', async (p) => { await dom(p, '#histBtn'); await settle(p, 900); }],
-      ['history-use', async (p) => { await dom(p, '[data-act="use"]'); await settle(p, 700); }],
-      ['run-fill-warn', async (p) => { await p.evaluate(() => { window.__pyBadXlsx = true; }); await dom(p, '#run'); await p.waitForSelector('#files .callout.warn', { timeout: 8000 }).catch(() => {}); await settle(p, 600); }],
-      ['run-fail', async (p) => { await p.evaluate(() => { window.__pyFail = true; }); await dom(p, '#run'); await settle(p, 900); }]
+      ['history-use', async (p) => { await dom(p, '[data-act="use"]'); await settle(p, 900); }]
     ]
   };
 }

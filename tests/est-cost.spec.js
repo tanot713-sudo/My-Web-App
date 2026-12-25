@@ -1,0 +1,377 @@
+// หน้าประเมินราคา (run.html?tool=est-cost) — แดชบอร์ด: ตัวเลขตรงกับ Excel, est-calc.js, หน้าเว็บ, ซิงก์ (docs/rules/estimate.md)
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const vm = require('vm');
+const { execFileSync } = require('child_process');
+const JSZip = require('jszip');
+const { prepare } = require('./helpers');
+
+const ROOT = path.resolve(__dirname, '..');
+const R = require('../xlsx-recalc.js');
+const C = require('../est-calc.js');
+const SRV = 'http://localhost:8171';
+
+/* ───────── Python จริง (openpyxl) ───────── */
+const cache = {};
+function py(kase, excel) {
+  const k = kase + (excel ? '+' : '');
+  if (!cache[k]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'est-'));
+    cache[k] = JSON.parse(execFileSync('python3', ['-X', 'utf8', path.join(__dirname, 'est-cost-input.py'), kase, dir].concat(excel ? ['excel'] : []), { encoding: 'utf8' }));
+  }
+  return cache[k];
+}
+/* คำนวณสูตรของไฟล์ที่เครื่องมือเขียนด้วย GridCraft (ตัวเดียวกับที่หน้าเว็บใช้) → ค่าของเซลล์ใน Summary Cost */
+async function excelCells(file, refs) {
+  const GC = path.join(ROOT, 'vendor', 'craft', fs.readdirSync(path.join(ROOT, 'vendor', 'craft')).filter((d) => /^gridcraft-/.test(d)).sort().pop());
+  const ctx = { self: {}, console, TextDecoder, TextEncoder, WebAssembly };
+  ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(GC, 'gridcraft_recalc.js'), 'utf8') + ';globalThis.gc = wasm_bindgen;', ctx);
+  ctx.bytes = new Uint8Array(fs.readFileSync(path.join(GC, 'gridcraft_recalc_bg.wasm')));
+  vm.runInContext('gc.initSync({ module: bytes })', ctx);
+  const flat = [];
+  refs.forEach((r) => flat.push(0, +r.slice(1) - 1, r.charCodeAt(0) - 65));
+  const out = JSON.parse(ctx.gc.recalc(new Uint8Array(fs.readFileSync(file)), ['Summary Cost'], new Uint32Array(flat)));
+  return Object.fromEntries(out.map((q) => [String.fromCharCode(65 + q.c) + (q.r + 1), q.v]));
+}
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+
+test.describe('ตัวเลขของแดชบอร์ด = Excel', () => {
+  for (const [kase, cost] of [['base', 6971800], ['headcount', 6981400], ['months24', 7420600]]) {
+    test(`${kase}: ราคา ต้นทุน กำไร ตรงกับ C5/C6/C7`, async () => {
+      const r = py(kase, true), p = C.price(r.dash), x = await excelCells(r.excel, ['C5', 'C6', 'C7', 'I10', 'I15', 'I20', 'I31']);
+      expect(p.cost).toBeCloseTo(cost, 0);
+      expect(p.exVat).toBeCloseTo(x.C5, 1);
+      expect(p.cost).toBeCloseTo(x.C6, 1);
+      expect(p.profit).toBeCloseTo(x.C7, 1);
+      const g = Object.fromEntries(p.groups.map((q) => [q.key, q.amount]));
+      expect(g.materials).toBeCloseTo(x.I10, 1);
+      expect(g.outsource).toBeCloseTo(x.I15, 1);
+      expect(g.running).toBeCloseTo(x.I20, 1);
+      expect(g.labor).toBeCloseTo(x.I31, 1);
+    });
+  }
+
+  test('ชั่วโมง: กลางวัน + กลางคืน = รวมทุกระบบ = รวมทุกสถานที่ = ชั่วโมงทั้งปีของเครื่องมือเดิม', () => {
+    const r = py('base', true), h = r.dash.hours;
+    const total = sum(h.day) + sum(h.night);
+    expect(h.day).toHaveLength(12);
+    expect(Math.abs(total - r.annual)).toBeLessThan(1);
+    expect(Math.abs(h.year - r.annual)).toBeLessThan(1);
+    expect(Math.abs(sum(h.systems.map((s) => sum(s.months))) - total)).toBeLessThan(1);
+    expect(Math.abs(sum(r.dash.places.map((p) => p.day + p.night)) - total)).toBeLessThan(1);
+    expect(h.systems.map((s) => s.name)).toEqual(['SYS0', 'SYS1', 'SYS2', 'SYS3']);
+    expect(sum(h.systems.map((s) => s.qty))).toBe(5 * 45);
+    expect(r.dash.circuits.map((c) => [c.id, c.legs.length, c.rounds.length])).toEqual([['E', 3, 12], ['N', 3, 12]]);
+    expect(r.dash.places.filter((p) => !p.circuit).map((p) => p.name)).toEqual(['Wayside X']);
+  });
+
+  test('คำเตือน: ครบเท่า validate() เดิม · ฝ่ายบริหาร/หัวหน้าเกิน 1 คน = เพิ่มคำเตือน', () => {
+    const a = py('base', true), b = py('headcount', true);
+    expect(a.dash.warnings).toHaveLength(a.warnCount);
+    expect(a.dash.warnings[0]).toMatchObject({ kind: 'noActivity', n: 11 });
+    expect(b.dash.warnings).toHaveLength(b.warnCount + 1);
+    expect(b.dash.warnings[0]).toMatchObject({ kind: 'headcount', items: ['management_group', 'project_leader'] });
+  });
+
+  test('ไม่มีวงเดินทาง → ไม่มีวง แต่ต้นทุนและชั่วโมงครบ', () => {
+    const d = py('noroute').dash;
+    expect(d.errors).toEqual([]);
+    expect(d.circuits).toEqual([]);
+    expect(d.places).toHaveLength(5);
+    expect(C.price(d).cost).toBeCloseTo(6971800, 0);
+  });
+
+  test('ข้อมูลผิด → บอกสิ่งที่ต้องแก้ ไม่มี traceback', () => {
+    expect(py('missing').dash).toMatchObject({ errors: [{ kind: 'missing', items: ['travel_cost'] }] });
+    expect(py('nocoord').dash).toMatchObject({ errors: [{ kind: 'coords', items: ['A1'] }] });
+    expect(py('nosheet').dash).toMatchObject({ errors: [{ kind: 'sheet', items: ['PM_PLAN'] }] });
+    expect(py('missing').dash.cost).toBeUndefined();
+  });
+
+  test('ราคา 0 → ยังมีต้นทุน + คำเตือน ไม่มี NaN', () => {
+    const d = py('zeroprice').dash, p = C.price(d);
+    expect(d.warnings.map((w) => w.kind)).toContain('noPrice');
+    expect(p.cost).toBeCloseTo(6671800, 0);
+    expect(p.margin).toBeNull();
+    expect(p.groups.every((g) => g.share === null)).toBe(true);
+  });
+});
+
+test.describe('est-calc.js', () => {
+  const D = { job: { valueVat: 1070000 }, cost: { groups: [
+    { key: 'labor', lines: [{ key: 'technician', amount: 500000 }] },
+    { key: 'outsource', lines: [{ name: 'x', amount: 100000 }, { key: 'reserveOutsource', reserve: 0.01 }] }] } };
+  test('price: เงินสำรองคิดจากราคา · ราคาใหม่ไม่แก้ข้อมูลเดิม', () => {
+    const before = JSON.stringify(D), p = C.price(D);
+    expect(p).toMatchObject({ exVat: 1000000, vat: 1070000, fixed: 600000, cost: 610000, profit: 390000, margin: 0.39 });
+    expect(p.groups.map((g) => [g.key, g.amount])).toEqual([['labor', 500000], ['outsource', 110000]]);
+    expect(C.price(D, 600000)).toMatchObject({ cost: 606000, profit: -6000 });
+    expect(JSON.stringify(D)).toBe(before);
+  });
+  test('priceFor: ได้กำไรอย่างน้อยเท่าเป้า และเท่าทุน = กำไรไม่ติดลบ', () => {
+    for (const m of [0, 0.15, 0.2]) {
+      const x = C.priceFor(D, m), p = C.price(D, x);
+      expect(p.margin).toBeGreaterThanOrEqual(m);
+      expect(p.margin).toBeLessThan(m + 0.01);
+    }
+  });
+  test('range: แถบเลื่อนครอบเท่าทุนและกำไร 20% เสมอ', () => {
+    const low = { job: { valueVat: 107000 }, cost: D.cost }, r = C.range(low);
+    expect(r.min).toBeLessThanOrEqual(100000);
+    expect(r.max).toBeGreaterThanOrEqual(C.priceFor(low, 0.2));
+    expect(C.range({ job: { valueVat: 0 }, cost: D.cost }).max).toBeGreaterThan(0);
+  });
+  test('cellValue / mismatch: อ่านค่าจาก XML ของชีต · ต่างเกิน 1 บาทเท่านั้นที่ถือว่าไม่ตรง', () => {
+    const xml = '<c r="C5" s="1"><f>x</f><v>1000000</v></c><c r="C6"><f>y</f><v>610000.4</v></c><c r="C7"><f>z</f></c>';
+    expect([C.cellValue(xml, 'C5'), C.cellValue(xml, 'C6'), C.cellValue(xml, 'C7'), C.cellValue(xml, 'C8')]).toEqual([1000000, 610000.4, null, null]);
+    expect(C.mismatch(D, { C5: 1000000, C6: 610000.4, C7: 389999.6 })).toEqual([]);
+    expect(C.mismatch(D, { C5: 1000000, C6: 620000, C7: 380000 })).toEqual(['C6', 'C7']);
+    expect(C.mismatch(D, { C5: null, C6: null, C7: null })).toBeNull(); // เติมค่าสูตรไม่สำเร็จ = เทียบไม่ได้
+  });
+});
+
+/* ───────── หน้าเว็บ (Pyodide ปลอม · JSON จาก Python จริง) ───────── */
+// Excel ปลอมที่มีค่าครบ (ไม่เรียก wasm): ชีต Summary Cost ช่อง C5/C6/C7
+async function book(cells) {
+  const z = new JSZip(), T = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  z.file('_rels/.rels', `<Relationships><Relationship Id="r1" Type="${T}/officeDocument" Target="xl/workbook.xml"/></Relationships>`);
+  z.file('xl/workbook.xml', '<workbook><sheets><sheet name="Summary Cost" sheetId="1" r:id="r1"/></sheets></workbook>');
+  z.file('xl/_rels/workbook.xml.rels', `<Relationships><Relationship Id="r1" Type="${T}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`);
+  z.file('xl/worksheets/sheet1.xml', '<worksheet><sheetData>' + Object.entries(cells).map(([k, v]) => `<row r="${k.slice(1)}"><c r="${k}"><f>1</f><v>${v}</v></c></row>`).join('') + '</sheetData></worksheet>');
+  return z.generateAsync({ type: 'nodebuffer' });
+}
+const input = (name, text) => ({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(text || name) });
+const benign = (errors) => errors.filter((e) => !/404|Failed to load resource|ERR_|pyodide|gsi/i.test(e));
+/* kase = ชื่อกรณีของ est-cost-input.py · opt.hold = Pyodide ยังไม่พร้อมจนกว่าจะเรียก window.__go() */
+async function openEst(page, kase, opt = {}) {
+  const errors = await prepare(page, { theme: opt.theme || 'light' });
+  const dash = py(kase).dash, p = dash.cost ? C.price(dash) : null;
+  const xl = await book(opt.cells || (p ? { C5: p.exVat, C6: p.cost, C7: p.profit } : {}));
+  await page.addInitScript(({ json, b64, hold, sync, lang }) => {
+    if (lang) localStorage.setItem('ome:lang', lang);
+    if (sync) window.TANOT_SYNC = { enabled: true, initialDelay: 60000, interval: 1e9 };
+    window.__runs = [];
+    window.__dash = json;
+    const gate = hold ? new Promise((r) => { window.__go = r; }) : Promise.resolve();
+    const xl = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    window.loadPyodide = async () => { await gate; return {
+      setStdout() {}, setStderr() {}, loadPackage: async () => {}, pyimport: () => ({ install: async () => {} }),
+      FS: { writeFile() {}, readFile: (f) => (/\.xlsx$/.test(f) ? xl.slice() : new Uint8Array(16)) },
+      runPythonAsync: async (code) => {
+        const m = /tool_run\.(dashboard|run|check|compare)\(/.exec(code); if (!m) return undefined;
+        window.__runs.push(m[1]);
+        if (m[1] === 'dashboard') return window.__dash;
+        if (m[1] === 'run') return { toJs: () => ['/home/pyodide/out/Est_Cost_MA_sample.xlsx', '/home/pyodide/out/route_N.svg'], destroy() {} };
+        return undefined;
+      } }; };
+  }, { json: JSON.stringify(dash), b64: xl.toString('base64'), hold: !!opt.hold, sync: !!opt.sync, lang: opt.lang });
+  await page.route('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js', (r) => r.fulfill({ path: path.join(__dirname, 'node_modules', 'jszip', 'dist', 'jszip.min.js'), contentType: 'application/javascript' }));
+  await page.goto((opt.base || '') + '/run.html?tool=est-cost', { waitUntil: 'load' });
+  await page.waitForSelector('nav.ome-nav');
+  if (!opt.hold) await ready(page);
+  return errors;
+}
+const ready = (page) => expect(page.locator('body')).toHaveAttribute('data-ready', '1', { timeout: 15000 });
+const pick = (page, name, text) => page.setInputFiles('#file', input(name, text));
+const jobs = (page) => page.evaluate(() => TanotData.readIdb('tanot-est', 'jobs').then((a) => a || []));
+
+test('est-cost-dash.json (ข้อมูลที่ compare.spec / eng-audit ใช้) ตรงกับผลของ Python', () => {
+  expect(require('./est-cost-dash.json')).toEqual(py('headcount').dash);
+});
+
+test.describe('หน้าเว็บ', () => {
+  test('เลือกไฟล์ → แดชบอร์ดทันที ไม่ดาวน์โหลด Excel · ชื่อโครงการเป็นข้อความ · รีเฟรชแล้วยังอยู่', async ({ page }) => {
+    const errors = await openEst(page, 'base');
+    let downloads = 0; page.on('download', () => downloads++);
+    await pick(page, 'in.xlsx');
+    await expect(page.locator('#estName')).toHaveText('งานตัวอย่าง <A&B>');
+    await expect(page.locator('#home')).toBeHidden();
+    await expect(page.locator('[data-kpi="profit"] b')).toContainText('3.03');
+    await expect(page.locator('[data-kpi="cost"] b')).toContainText('6.97');
+    await expect(page.locator('[data-kpi="places"] b')).toContainText('5');
+    expect(await jobs(page)).toHaveLength(1);
+    expect(downloads).toBe(0);
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#estName')).toHaveText('งานตัวอย่าง <A&B>');
+    await page.click('#estBack');
+    await expect(page.locator('#jobList .es-job')).toHaveCount(1);
+    await expect(page.locator('#dash')).toBeHidden();
+    await page.goBack();
+    await expect(page.locator('#dash')).toBeVisible();
+    expect(benign(errors)).toEqual([]);
+  });
+
+  test('ไฟล์เดิม = เปิดงานเดิม ไม่คำนวณซ้ำ · ไฟล์ใหม่ = งานใหม่', async ({ page }) => {
+    await openEst(page, 'base');
+    await pick(page, 'a.xlsx', 'one');
+    await expect(page.locator('#dash')).toBeVisible();
+    await page.click('#estBack');
+    await pick(page, 'renamed.xlsx', 'one');
+    await expect(page.locator('#dash')).toBeVisible();
+    expect(await jobs(page)).toHaveLength(1);
+    expect(await page.evaluate(() => window.__runs)).toEqual(['dashboard']);
+    await page.click('#estBack');
+    await pick(page, 'b.xlsx', 'two');
+    await expect(page.locator('#dash')).toBeVisible();
+    expect(await jobs(page)).toHaveLength(2);
+  });
+
+  test('เลือกไฟล์ก่อนระบบพร้อม → คำนวณเองเมื่อพร้อม', async ({ page }) => {
+    await openEst(page, 'base', { hold: true });
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('#dropMain')).toContainText('a.xlsx');
+    await expect(page.locator('#dash')).toBeHidden();
+    await page.evaluate(() => window.__go());
+    await expect(page.locator('#dash')).toBeVisible();
+  });
+
+  test('ข้อมูลไม่ผ่าน → รายการที่ต้องแก้ ไม่เปิดแดชบอร์ด ไม่บันทึก · เลือกไฟล์ใหม่ที่ถูกแล้วรายการหาย', async ({ page }) => {
+    await openEst(page, 'missing');
+    await pick(page, 'bad.xlsx');
+    await expect(page.locator('#estErrs')).toContainText('travel_cost');
+    await expect(page.locator('#dash')).toBeHidden();
+    expect(await jobs(page)).toEqual([]);
+    await page.evaluate((j) => { window.__dash = j; }, JSON.stringify(py('base').dash));
+    await pick(page, 'good.xlsx');
+    await expect(page.locator('#dash')).toBeVisible();
+    await page.click('#estBack');
+    await expect(page.locator('#estErrs')).toBeHidden();
+  });
+
+  test('หมวดต่างๆ: กดค่าแรงในภาพรวม → รายการต้นทุนกางหมวดนั้น · แผน PM มีครบระบบ · ทีมงานรวมคน', async ({ page }) => {
+    await openEst(page, 'headcount');
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('[data-warn="headcount"]')).toBeVisible();
+    await page.click('[data-cost="labor"]');
+    await expect(page.locator('details[data-group="labor"]')).toHaveAttribute('open', '');
+    await expect(page.locator('details[data-group="outsource"]')).not.toHaveAttribute('open', '');
+    await expect(page.locator('details[data-group="labor"] li')).toHaveCount(6);
+    await page.click('[data-sec="pm"]');
+    await expect(page.locator('.es-heat tbody tr')).toHaveCount(5);
+    await page.click('[data-sec="team"]');
+    await expect(page.locator('#rdView h2').first()).toContainText('25');
+  });
+
+  test('ลองปรับราคา: ตัวเลขใหม่คิดจากสูตรเดียวกัน · ไม่แตะงานที่บันทึก · ปิดแล้วกลับค่าเดิม', async ({ page }) => {
+    await openEst(page, 'base');
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('#dash')).toBeVisible();
+    const before = JSON.stringify(await jobs(page));
+    await page.click('#estTry');
+    await page.click('[data-m="0.2"]');
+    const want = C.price(py('base').dash, C.priceFor(py('base').dash, 0.2));
+    await expect(page.locator('#tryPrice')).toHaveText(Math.round(want.exVat).toLocaleString('en-US'));
+    await expect(page.locator('[data-try="profit"] td').last()).toHaveText(Math.round(want.profit).toLocaleString('en-US'));
+    await page.fill('#tryRange', String(C.range(py('base').dash).min));
+    await expect(page.locator('[data-try="profit"] td').last()).toHaveClass(/bad/);
+    await page.click('#estTry');
+    await expect(page.locator('#tryBox')).toBeHidden();
+    await page.click('#estTry');
+    await expect(page.locator('#tryPrice')).toHaveText('10,000,000');
+    expect(JSON.stringify(await jobs(page))).toBe(before);
+  });
+
+  test('ขาดทุน: แท่งแต่ละหมวดยาวตามเงินจริง ไม่ถูกตัดที่ศูนย์', async ({ page }) => {
+    await openEst(page, 'base');
+    const d = py('base').dash, low = { ...d, job: { ...d.job, valueVat: 6420000 } }, p = C.price(low);
+    await page.evaluate((j) => { window.__dash = j; }, JSON.stringify(low));
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('[data-kpi="profit"] b')).toHaveClass('bad');
+    const w = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('.es-wf [data-cost] i')].map((i) => [i.closest('[data-cost]').dataset.cost, [parseFloat(i.style.left), parseFloat(i.style.width)]])));
+    const span = p.exVat - p.profit;
+    p.groups.forEach((g) => { expect(w[g.key][1]).toBeCloseTo(g.amount / span * 100, 2); expect(w[g.key][0]).toBeGreaterThanOrEqual(-0.01); });
+  });
+
+  test('สร้าง Excel: ตัวเลขตรงจอ → ดาวน์โหลด · ไฟล์ SVG อยู่ในรายการ', async ({ page }) => {
+    const errors = await openEst(page, 'base');
+    await pick(page, 'a.xlsx');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estExcel')]);
+    expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
+    await expect(page.locator('#files .list-row')).toHaveCount(2);
+    await expect(page.locator('#files .callout')).toHaveCount(0);
+    await page.click('#estBack');
+    await expect(page.locator('#result')).toBeHidden(); // ไฟล์เป็นของงานนั้น ไม่ค้างหน้ารวม
+    expect(benign(errors)).toEqual([]);
+  });
+
+  test('สร้าง Excel: ต่างจากจอเกิน 1 บาท → เตือน และไม่ดาวน์โหลดเอง (ยังกดเองได้)', async ({ page }) => {
+    await openEst(page, 'base', { cells: { C5: 10000000, C6: 7000000, C7: 3000000 } });
+    let downloads = 0; page.on('download', () => downloads++);
+    await pick(page, 'a.xlsx');
+    await page.click('#estExcel');
+    await expect(page.locator('#files .callout.err')).toContainText('C6');
+    await expect(page.locator('#files .list-row')).toHaveCount(2);
+    expect(downloads).toBe(0);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#files .list-row').first().click()]);
+    expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
+  });
+
+  test('เปิดงานที่ไม่มีไฟล์ต้นฉบับในเครื่อง → กดสร้าง Excel แล้วให้เลือกไฟล์เดิม → สร้างต่อเอง', async ({ page }) => {
+    await openEst(page, 'base');
+    await pick(page, 'a.xlsx', 'one');
+    await expect(page.locator('#dash')).toBeVisible();
+    await page.evaluate(() => new Promise((res, rej) => { const q = indexedDB.open('tanot-est'); q.onsuccess = () => { const t = q.result.transaction('files', 'readwrite'); t.objectStore('files').clear(); t.oncomplete = () => { q.result.close(); res(); }; t.onerror = rej; }; }));
+    await page.reload({ waitUntil: 'load' });
+    await ready(page);
+    await page.click('#estExcel');
+    await expect(page.locator('#files .callout')).toContainText('a.xlsx');
+    const [dl] = await Promise.all([page.waitForEvent('download'), pick(page, 'copy.xlsx', 'one')]);
+    expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
+    expect(await jobs(page)).toHaveLength(1);
+  });
+
+  test('ลบงาน: ต้องยืนยัน แล้วหายทั้งผลสรุปและไฟล์', async ({ page }) => {
+    await openEst(page, 'base');
+    await pick(page, 'a.xlsx');
+    await page.click('#estBack');
+    await page.click('#jobList [data-del]');
+    await page.locator('dialog.dialog .btn:not(.danger)').click();
+    await expect(page.locator('#jobList .es-job')).toHaveCount(1);
+    await page.click('#jobList [data-del]');
+    await page.locator('dialog.dialog .btn.danger').click();
+    await expect(page.locator('#jobCard')).toBeHidden();
+    expect(await jobs(page)).toEqual([]);
+    expect(await page.evaluate(() => TanotData.readIdb('tanot-est', 'files').then((a) => (a || []).length))).toBe(0);
+  });
+
+  test('อังกฤษ: ไม่มีข้อความไทยนอกข้อมูลผู้ใช้ · สลับภาษาแล้วเปลี่ยนทันที', async ({ page }) => {
+    await openEst(page, 'headcount', { lang: 'en' });
+    await pick(page, 'a.xlsx');
+    await page.click('#estTry');
+    const thai = () => page.evaluate(() => { const out = [], w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const e = w.currentNode.parentElement; if (/[\u0E00-\u0E7F]/.test(w.currentNode.data) && !e.closest('[data-i18n-skip]') && e.getClientRects().length) out.push(w.currentNode.data.trim()); } return out; });
+    for (const s of ['over', 'cost', 'pm', 'team']) { await page.click(`[data-sec="${s}"]`); expect(await thai()).toEqual([]); }
+    await page.evaluate(() => OME_LANG.set('th'));
+    await expect(page.locator('[data-sec="team"]')).toHaveText('ทีมงาน');
+    await page.evaluate(() => OME_LANG.set('en'));
+    await page.click('#estBack');
+    expect(await thai()).toEqual([]);
+  });
+});
+
+test.describe('ซิงก์ 2 เครื่อง', () => {
+  test('งานประเมินมาถึงเครื่องอื่น ไฟล์ต้นฉบับไม่ถูกส่ง · ลบแล้วหายทั้งสองเครื่อง', async ({ browser, request }) => {
+    await request.get(SRV + '/__reset');
+    const sync = (p) => p.evaluate(() => TanotData.syncNow().then((s) => s.state));
+    const A = await (await browser.newContext()).newPage(), B = await (await browser.newContext()).newPage();
+    await openEst(A, 'base', { base: SRV, sync: true });
+    await pick(A, 'secret-name.xlsx', 'raw-bytes-of-file');
+    await expect(A.locator('#dash')).toBeVisible();
+    await sync(A);
+    await openEst(B, 'base', { base: SRV, sync: true });
+    await sync(B);
+    await expect(B.locator('#jobList .es-job')).toHaveCount(1); // วาดเองเมื่อข้อมูลมาถึง
+    expect(await B.evaluate(() => TanotData.readIdb('tanot-est', 'files').then((a) => (a || []).length))).toBe(0);
+    await B.click('#jobList .es-job [data-open]');
+    await expect(B.locator('[data-kpi="profit"] b')).toContainText('3.03');
+    await A.click('#estBack');
+    await A.click('#jobList [data-del]');
+    await A.locator('dialog.dialog .btn.danger').click();
+    await expect(A.locator('#jobCard')).toBeHidden();
+    await sync(A); await B.click('#estBack'); await sync(B);
+    await expect(B.locator('#jobCard')).toBeHidden();
+    await A.context().close(); await B.context().close();
+  });
+});

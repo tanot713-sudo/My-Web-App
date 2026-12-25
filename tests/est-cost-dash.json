@@ -1,0 +1,417 @@
+{
+ "v": 1,
+ "errors": [],
+ "warnings": [
+  {
+   "kind": "headcount",
+   "n": 2,
+   "items": [
+    "management_group",
+    "project_leader"
+   ]
+  },
+  {
+   "kind": "noActivity",
+   "n": 11,
+   "items": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08"
+   ]
+  }
+ ],
+ "job": {
+  "name": "งานตัวอย่าง <A&B>",
+  "tender": "S-1",
+  "months": 12,
+  "valueVat": 10700000.0
+ },
+ "cost": {
+  "groups": [
+   {
+    "key": "labor",
+    "lines": [
+     {
+      "key": "management_group",
+      "count": 3,
+      "rate": 15000.0,
+      "months": 12,
+      "amount": 180000.0
+     },
+     {
+      "key": "project_leader",
+      "count": 2,
+      "rate": 45000.0,
+      "months": 12,
+      "amount": 540000.0
+     },
+     {
+      "key": "supervisor",
+      "count": 1,
+      "rate": 32000.0,
+      "months": 12,
+      "amount": 384000.0
+     },
+     {
+      "key": "engineer",
+      "count": 2,
+      "rate": 28000.0,
+      "months": 12,
+      "amount": 672000.0
+     },
+     {
+      "key": "technician",
+      "count": 16,
+      "rate": 18500.0,
+      "months": 12,
+      "amount": 3552000.0
+     },
+     {
+      "key": "admin",
+      "count": 1,
+      "rate": 18000.0,
+      "months": 12,
+      "amount": 216000.0
+     }
+    ]
+   },
+   {
+    "key": "outsource",
+    "lines": [
+     {
+      "name": "งานช่วง",
+      "amount": 650000.0
+     },
+     {
+      "key": "reserveOutsource",
+      "reserve": 0.01
+     },
+     {
+      "key": "reserveRepair",
+      "reserve": 0.01
+     }
+    ]
+   },
+   {
+    "key": "materials",
+    "lines": [
+     {
+      "key": "tools",
+      "count": 2,
+      "amount": 17000.0
+     },
+     {
+      "key": "spares",
+      "count": 1,
+      "amount": 12000.0
+     },
+     {
+      "key": "reserveSpare",
+      "reserve": 0.01
+     }
+    ]
+   },
+   {
+    "key": "running",
+    "lines": [
+     {
+      "key": "telephone",
+      "rate": 8200.0,
+      "months": 12,
+      "amount": 98400.0
+     },
+     {
+      "key": "report",
+      "rate": 3000.0,
+      "months": 12,
+      "amount": 36000.0
+     },
+     {
+      "key": "travel",
+      "rate": 25000.0,
+      "months": 12,
+      "amount": 300000.0
+     },
+     {
+      "key": "meeting",
+      "rate": 2000.0,
+      "months": 12,
+      "amount": 24000.0
+     }
+    ]
+   }
+  ]
+ },
+ "hours": {
+  "year": 4626.0,
+  "day": [
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4,
+   129.4
+  ],
+  "night": [
+   256.1,
+   257.1,
+   257.1,
+   258.1,
+   255.1,
+   255.1,
+   256.1,
+   257.1,
+   257.1,
+   254.1,
+   255.1,
+   255.1
+  ],
+  "systems": [
+   {
+    "name": "SYS0",
+    "qty": 65,
+    "months": [
+     135.5,
+     110.5,
+     90.5,
+     107.5,
+     96.5,
+     98.5,
+     111.5,
+     82.5,
+     98.5,
+     107.5,
+     96.5,
+     106.5
+    ]
+   },
+   {
+    "name": "SYS1",
+    "qty": 55,
+    "months": [
+     75.5,
+     103.5,
+     106.5,
+     107.5,
+     101.5,
+     106.5,
+     103.5,
+     115.5,
+     98.5,
+     107.5,
+     101.5,
+     78.5
+    ]
+   },
+   {
+    "name": "SYS2",
+    "qty": 45,
+    "months": [
+     64.5,
+     77.5,
+     91.5,
+     68.5,
+     83.5,
+     79.5,
+     72.5,
+     81.5,
+     75.5,
+     68.5,
+     67.5,
+     87.5
+    ]
+   },
+   {
+    "name": "SYS3",
+    "qty": 60,
+    "months": [
+     110.0,
+     95.0,
+     98.0,
+     104.0,
+     103.0,
+     100.0,
+     98.0,
+     107.0,
+     114.0,
+     100.0,
+     119.0,
+     112.0
+    ]
+   }
+  ]
+ },
+ "places": [
+  {
+   "name": "A1",
+   "lat": 13.865,
+   "lng": 100.49,
+   "circuit": "N",
+   "order": 1,
+   "day": 385.2,
+   "night": 540.0,
+   "systems": {
+    "SYS0": 248.4,
+    "SYS1": 241.2,
+    "SYS2": 183.6,
+    "SYS3": 252.0
+   }
+  },
+  {
+   "name": "A2",
+   "lat": 13.94,
+   "lng": 100.42,
+   "circuit": "N",
+   "order": 2,
+   "day": 385.2,
+   "night": 540.0,
+   "systems": {
+    "SYS0": 248.4,
+    "SYS1": 241.2,
+    "SYS2": 183.6,
+    "SYS3": 252.0
+   }
+  },
+  {
+   "name": "B1",
+   "lat": 13.77,
+   "lng": 100.655,
+   "circuit": "E",
+   "order": 1,
+   "day": 385.2,
+   "night": 540.0,
+   "systems": {
+    "SYS0": 248.4,
+    "SYS1": 241.2,
+    "SYS2": 183.6,
+    "SYS3": 252.0
+   }
+  },
+  {
+   "name": "B2",
+   "lat": 13.71,
+   "lng": 100.85,
+   "circuit": "E",
+   "order": 2,
+   "day": 385.2,
+   "night": 540.0,
+   "systems": {
+    "SYS0": 248.4,
+    "SYS1": 241.2,
+    "SYS2": 183.6,
+    "SYS3": 252.0
+   }
+  },
+  {
+   "name": "Wayside X",
+   "lat": null,
+   "lng": null,
+   "circuit": null,
+   "order": null,
+   "day": 12.0,
+   "night": 913.2,
+   "systems": {
+    "SYS0": 248.4,
+    "SYS1": 241.2,
+    "SYS2": 183.6,
+    "SYS3": 252.0
+   }
+  }
+ ],
+ "circuits": [
+  {
+   "id": "E",
+   "km": 91.6,
+   "minDay": 196.2,
+   "minNight": 122.1,
+   "legs": [
+    {
+     "from": "HQ",
+     "to": "B1",
+     "km": 16.0
+    },
+    {
+     "from": "B1",
+     "to": "B2",
+     "km": 29.8
+    },
+    {
+     "from": "B2",
+     "to": "HQ",
+     "km": 45.8
+    }
+   ],
+   "rounds": [
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60,
+    60
+   ],
+   "roundKm": 65926.5,
+   "travelH": 1672.8
+  },
+  {
+   "id": "N",
+   "km": 56.6,
+   "minDay": 121.3,
+   "minNight": 75.5,
+   "legs": [
+    {
+     "from": "HQ",
+     "to": "A1",
+     "km": 13.1
+    },
+    {
+     "from": "A1",
+     "to": "A2",
+     "km": 15.2
+    },
+    {
+     "from": "A2",
+     "to": "HQ",
+     "km": 28.3
+    }
+   ],
+   "rounds": [
+    44,
+    44,
+    45,
+    44,
+    45,
+    44,
+    44,
+    44,
+    45,
+    44,
+    45,
+    44
+   ],
+   "roundKm": 30105.9,
+   "travelH": 769.6
+  }
+ ],
+ "hq": {
+  "name": "HQ",
+  "lat": 13.8,
+  "lng": 100.55
+ }
+}
