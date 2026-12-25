@@ -10,7 +10,7 @@
       cover: 'ปก', sites: 'ที่ตั้งงาน', price: 'ราคาและกำไร', plan: 'แผน PM', walk: 'การเดินทาง', sum: 'สรุป', by: 'ประเมินราคา {d}',
       hSites: 'ดูแล {n} แห่ง', hLoops: 'ดูแล {n} แห่ง ใน {m} วงเดินทาง', equip: 'อุปกรณ์', hours: 'ชั่วโมง PM ต่อปี', team: 'คนในทีม',
       hProfit: 'ราคาก่อน VAT {v} <span class="n">เหลือกำไร {p}</span>', hLoss: 'ราคาก่อน VAT {v} <span class="n">ขาดทุน {p}</span>', profit: 'กำไรขั้นต้น', loss: 'ขาดทุน',
-      hFlat: 'งาน PM <span class="n">เดือนละ {v} ชั่วโมง</span> ใกล้กันทุกเดือน', hPeak: 'งาน PM มากสุดเดือน{m} <span class="n">{v} ชั่วโมง</span>', others: 'อีก {n} ระบบ',
+      hFlat: 'งาน PM <span class="n">เดือนละ {v} ชั่วโมง</span> <span class="n">ใกล้กันทุกเดือน</span>', hPeak: 'งาน PM มากสุดเดือน{m} <span class="n">{v} ชั่วโมง</span>', others: 'อีก {n} ระบบ',
       hWalk: 'ออกพื้นที่<span class="n">ปีละ {n} รอบ</span> <span class="n">รวม {k} กม.</span>', loops: 'วงเดินทาง', line: 'ลำดับสถานีและเวลาขับรถสะสม', leave: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน',
       hSum: 'เสนอราคา {v} <span class="n">รวม VAT</span>', even: 'เท่าทุนที่ {v} ก่อน VAT', ifP: 'กำไรถ้าลดราคา', full: 'ตามที่เสนอ', cut: 'ลด {p}'
     },
