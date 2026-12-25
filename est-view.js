@@ -8,9 +8,10 @@
 
   var T = OME_I18N.scope('est', {
     th: {
+      status: 'สถานะงาน', s_draft: 'ร่าง', s_sent: 'ยื่นแล้ว', s_won: 'ได้งาน', s_lost: 'ไม่ได้งาน', wins: 'ได้งาน {p} จาก {n} งานที่รู้ผล', min: 'กำไรขั้นต่ำ', low: 'ต่ำกว่าขั้นต่ำ {p}',
       jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', excel: 'สร้าง Excel', del: 'ลบ {n}',
       secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', team: 'ทีมงาน',
-      rowPrice: 'ราคา {v}', profit: 'กำไรขั้นต้น', loss: 'ขาดทุน', profitS: 'กำไร', ofPrice: '{p} ของราคา', noPct: 'ไม่มีราคาในไฟล์',
+      profit: 'กำไรขั้นต้น', loss: 'ขาดทุน', profitS: 'กำไร', ofPrice: '{p} ของราคา', noPct: 'ไม่มีราคาในไฟล์',
       costN: 'ต้นทุน {n} เดือน', mil: 'ล้านบาท', baht: 'บาท', milS: '{v} ล้าน', bahtS: '{v} บาท',
       hours: 'งาน PM', hoursU: 'ชม./ปี', places: 'ที่ตั้งงาน', placesU: 'แห่ง', offRoute: '{n} แห่งไม่อยู่ในเส้นทาง', 
       trips: 'เดินทาง', tripsU: 'รอบ/ปี', km: '{v} กม.',
@@ -31,9 +32,10 @@
       saveFail: 'บันทึกงานไม่ได้ เครื่องนี้ไม่มีที่ว่างหรือปิดการเก็บข้อมูล', noFile: 'เครื่องนี้ไม่มีไฟล์ {f} เลือกไฟล์นี้อีกครั้งเพื่อสร้าง Excel', pickFile: 'เลือกไฟล์'
     },
     en: {
+      status: 'Status', s_draft: 'Draft', s_sent: 'Submitted', s_won: 'Won', s_lost: 'Lost', wins: 'Won {p} of {n} decided', min: 'Minimum profit', low: 'Below the {p} minimum',
       jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', excel: 'Create Excel', del: 'Delete {n}',
       secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', team: 'Team',
-      rowPrice: 'Price {v}', profit: 'Gross profit', loss: 'Loss', profitS: 'Profit', ofPrice: '{p} of price', noPct: 'No price in the file',
+      profit: 'Gross profit', loss: 'Loss', profitS: 'Profit', ofPrice: '{p} of price', noPct: 'No price in the file',
       costN: 'Cost, {n} months', mil: 'M THB', baht: 'THB', milS: '{v}M', bahtS: '{v} THB',
       hours: 'PM work', hoursU: 'h/year', places: 'Work sites', placesU: 'sites', offRoute: '{n} not on a route', 
       trips: 'Travel', tripsU: 'trips/year', km: '{v} km',
@@ -54,7 +56,7 @@
       saveFail: 'Could not save this estimate. This device is out of space or storage is off', noFile: 'This device does not have {f}. Choose it again to create the Excel file', pickFile: 'Choose file'
     }
   });
-  var C = window.EstCalc, SPEC = TanotRegistry.idbSpec('tanot-est'), SECS = ['over', 'cost', 'pm', 'team'], SHOW = 8;
+  var C = window.EstCalc, SPEC = TanotRegistry.idbSpec('tanot-est'), SECS = ['over', 'cost', 'pm', 'team'], SHOW = 8, MIN = 'tanot:est:min', PILL = { sent: 'info', won: 'ok', lost: 'off' };
   var list = [], cur = null, sec = 'over', openGroup = null, tryAt = null, errs = null, cb = {};
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -93,10 +95,21 @@
   function putFile(id, name, bytes) { return tx('files', 'readwrite', function (s) { return s.put({ id: id, name: name, bytes: bytes }); }).catch(function () {}); }
   function add(o) { // {name, hash, bytes, data} → งานที่บันทึก · บันทึกไม่ได้ = ยังเปิดดูได้จนปิดหน้า
     var now = Date.now(), old = byHash(o.hash);
-    var j = { id: old ? old.id : crypto.randomUUID(), at: old ? old.at : now, updatedAt: now, fileName: o.name, hash: o.hash, data: o.data };
+    var j = Object.assign({ id: crypto.randomUUID(), at: now }, old, { updatedAt: now, fileName: o.name, hash: o.hash, data: o.data });
     list = [j].concat(list.filter(function (x) { return x.id !== j.id; })).sort(function (x, y) { return y.at - x.at; });
     return tx('jobs', 'readwrite', function (s) { return s.put(j); }).then(function () { return putFile(j.id, o.name, o.bytes); }, function () { tanotToast(T('saveFail'), 'err'); }).then(function () { return j; });
   }
+  /* สถานะ: draft (ไม่มีช่องนี้ = ร่าง) / sent / won / lost · อ่านสดแล้วแก้ช่องเดียวใน transaction เดียว ไม่ทับข้อมูลที่เพิ่งซิงก์มา */
+  function statusOf(j) { return PILL[j.status] ? j.status : 'draft'; }
+  function setStatus(j, v) {
+    return tx('jobs', 'readwrite', function (s) {
+      var q = s.get(j.id);
+      q.onsuccess = function () { if (q.result) s.put(Object.assign(q.result, { status: v, updatedAt: Date.now() })); };
+    }).then(function () { j.status = v; }, function () { tanotToast(T('saveFail'), 'err'); }).then(draw);
+  }
+  /* กำไรขั้นต่ำ เก็บเป็น % · คืนสัดส่วน (15 → 0.15) · ไม่ได้ตั้ง = 0 */
+  function minM() { var v = parseFloat(localStorage.getItem(MIN)); return v > 0 && v <= 50 ? v / 100 : 0; }
+  function minPct() { return OME_I18N.number(minM() * 100, { maximumFractionDigits: 1 }) + '%'; }
   function byHash(h) { return list.filter(function (j) { return j.hash === h; })[0] || null; }
   function remove(j) {
     return tanotConfirmDelete(j.data.job.name).then(function (yes) {
@@ -109,10 +122,14 @@
   /* ── หน้ารวม ── */
   function drawList() {
     $('jobCard').hidden = !list.length;
+    var w = C.wins(list), min = minM();
+    $('jobWins').hidden = !w;
+    $('jobWins').textContent = w ? T('wins', { p: Math.round(w.rate * 100) + '%', n: num(w.known) }) : '';
+    if (document.activeElement !== $('estMin')) $('estMin').value = min ? min * 100 : '';
     $('jobList').innerHTML = list.map(function (j, i) {
-      var p = C.price(j.data), c = p.cost / Math.max(p.cost, p.exVat, 1) * 100;
-      return '<div class="es-job"><button type="button" class="list-row" data-open="' + i + '"><span class="es-t"><b data-i18n-skip>' + esc(j.data.job.name) + '</b><small>' + esc(OME_I18N.date(new Date(j.at), { day: 'numeric', month: 'short', year: 'numeric' })) + ' · ' + T('rowPrice', { v: short(p.exVat) }) + '</small></span>' +
-        '<u aria-hidden="true"><i style="width:' + c + '%"></i>' + (p.profit > 0 ? '<i class="pf"></i>' : '') + '</u><span class="r"><b class="' + (p.profit < 0 ? 'bad' : '') + '">' + pct(p.margin) + '</b></span></button>' +
+      var s = statusOf(j), p = C.price(j.data), lo = p.profit >= 0 && C.low(p.margin, min), c = p.cost / Math.max(p.cost, p.exVat, 1) * 100;
+      return '<div class="es-job"><button type="button" class="list-row" data-open="' + i + '"><span class="es-t"><b data-i18n-skip>' + esc(j.data.job.name) + '</b><small>' + esc(OME_I18N.date(new Date(j.at), { day: 'numeric', month: 'short', year: 'numeric' })) + ' · <span class="n">' + short(p.exVat) + '</span></small></span>' +
+        '<u aria-hidden="true"><i style="width:' + c + '%"></i>' + (p.profit > 0 ? '<i class="pf"></i>' : '') + '</u><span class="r"><b class="' + (p.profit < 0 ? 'bad' : lo ? 'low' : '') + '"' + (lo ? ' title="' + esc(T('low', { p: minPct() })) + '"' : '') + '>' + (lo ? ic('circle-alert') : '') + pct(p.margin) + '</b>' + (s === 'draft' ? '' : '<span class="pill ' + PILL[s] + '">' + T('s_' + s) + '</span>') + '</span></button>' +
         '<button type="button" class="btn ghost icon" data-i18n-skip data-del="' + i + '" aria-label="' + esc(T('del', { n: j.data.job.name })) + '">' + ic('trash-2') + '</button></div>';
     }).join('');
   }
@@ -195,7 +212,7 @@
     over: function (d, p) {
       var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, rounds = C.sum(d.circuits.map(function (x) { return C.sum(x.rounds); })), H = C.sum(C.months(d));
       var k = [
-        { k: 'profit', t: T(p.profit < 0 ? 'loss' : 'profit'), v: m[0], u: m[1], s: p.margin == null ? T('noPct') : T('ofPrice', { p: pct(Math.abs(p.margin)) }), c: p.profit < 0 ? 'bad' : 'good' },
+        { k: 'profit', t: T(p.profit < 0 ? 'loss' : 'profit'), v: m[0], u: m[1], s: p.margin == null ? T('noPct') : T('ofPrice', { p: pct(Math.abs(p.margin)) }) + (p.profit >= 0 && C.low(p.margin, minM()) ? '<br><span class="low">' + T('low', { p: minPct() }) + '</span>' : ''), c: p.profit < 0 ? 'bad' : 'good' },
         { k: 'cost', t: d.job.months === 12 ? T('cost') : T('costN', { n: d.job.months }), v: c[0], u: c[1] },
         { k: 'hours', t: T('hours'), v: num(H), u: T('hoursU') },
         { k: 'places', t: T('places'), v: num(d.places.length), u: T('placesU'), s: off ? T('offRoute', { n: num(off) }) : '' }];
@@ -212,18 +229,18 @@
     $('tryBox').hidden = tryAt == null;
     $('estTry').setAttribute('aria-expanded', String(tryAt != null));
     if (tryAt == null) { $('tryBox').innerHTML = ''; return; }
-    var r = C.range(cur.data);
+    var min = minM(), r = C.range(cur.data, min), goals = min && min !== 0.15 ? (min === 0.2 ? [0.2] : [min, 0.2]) : [0.15, 0.2];
     $('tryBox').innerHTML = '<div><label for="tryRange">' + T('exVat') + '</label><div class="now"><span id="tryPrice"></span> <small>' + T('baht') + '</small></div><input type="range" id="tryRange" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '">' +
-      '<div class="row">' + [0.15, 0.2].map(function (m) { return '<button type="button" class="btn sm" data-m="' + m + '">' + T('target', { p: m * 100 + '%' }) + '</button>'; }).join('') + '<button type="button" class="btn sm" data-m="0">' + T('even') + '</button><button type="button" class="btn sm ghost" data-m="same">' + T('same') + '</button></div></div><div id="tryOut"></div>';
+      '<div class="row">' + goals.map(function (m) { return '<button type="button" class="btn sm" data-m="' + m + '">' + T('target', { p: OME_I18N.number(m * 100, { maximumFractionDigits: 1 }) + '%' }) + '</button>'; }).join('') + '<button type="button" class="btn sm" data-m="0">' + T('even') + '</button><button type="button" class="btn sm ghost" data-m="same">' + T('same') + '</button></div></div><div id="tryOut"></div>';
     $('tryRange').value = tryAt;
     tryOut();
   }
   function tryOut() {
-    var a = C.price(cur.data), b = C.price(cur.data, tryAt), bad = b.profit < 0 ? 'bad' : 'good';
+    var a = C.price(cur.data), b = C.price(cur.data, tryAt), lo = b.profit >= 0 && C.low(b.margin, minM()), bad = b.profit < 0 ? 'bad' : lo ? 'low' : 'good';
     $('tryPrice').textContent = num(tryAt);
     $('tryOut').innerHTML = '<table class="es-tb"><thead><tr><td></td><th scope="col">' + T('now') + '</th><th scope="col">' + T('next') + '</th></tr></thead><tbody>' + [['vat', 'withVat', num(a.vat), num(b.vat), ''], ['profit', 'profit', num(a.profit), num(b.profit), bad], ['margin', 'margin', pct(a.margin), pct(b.margin), bad]].map(function (q) {
       return '<tr data-try="' + q[0] + '"><th scope="row">' + T(q[1]) + '</th><td>' + q[2] + '</td><td class="' + q[4] + '">' + q[3] + '</td></tr>';
-    }).join('') + '</tbody></table>';
+    }).join('') + '</tbody></table>' + (lo && tryAt !== a.exVat ? '<p class="low">' + T('low', { p: minPct() }) + '</p>' : '');
   }
 
   function drawSec() {
@@ -235,6 +252,7 @@
     drawList(); drawErrs();
     if (!cur) return;
     $('estName').textContent = cur.data.job.name;
+    $('estStatusSel').value = statusOf(cur);
     $('rdSecs').innerHTML = '<nav class="rv-secs" aria-label="' + esc(T('secs')) + '">' + SECS.map(function (k) { return '<button type="button" class="tab" data-sec="' + k + '">' + T(k) + '</button>'; }).join('') + '</nav>';
     drawSec(); drawTry();
   }
@@ -262,6 +280,12 @@
       if (a) open(list[+a.dataset.open]); else if (d) remove(list[+d.dataset.del]);
     });
     $('estBack').addEventListener('click', function () { location.hash = ''; });
+    $('estStatusSel').addEventListener('change', function (e) { setStatus(cur, e.target.value); });
+    $('estMin').addEventListener('change', function (e) {
+      var v = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
+      if (v) localStorage.setItem(MIN, String(v)); else localStorage.removeItem(MIN);
+      e.target.value = v || ''; drawList();
+    });
     $('estExcel').addEventListener('click', function () { if (cb.onExcel) cb.onExcel(cur); });
     $('estTry').addEventListener('click', function () { tryAt = tryAt == null ? C.price(cur.data).exVat : null; drawTry(); });
     $('tryBox').addEventListener('input', function (e) { if (e.target.id === 'tryRange') { tryAt = +e.target.value; tryOut(); } });
@@ -278,7 +302,7 @@
     });
     window.addEventListener('hashchange', route);
     OME_LANG.onChange(draw);
-    TanotData.onChange(function (keys) { if (keys.indexOf('idb:tanot-est/jobs') !== -1) refresh(); });
+    TanotData.onChange(function (keys) { if (keys.indexOf('idb:tanot-est/jobs') !== -1 || keys.indexOf(MIN) !== -1) refresh(); });
     return load().then(function () { draw(); route(); });
   }
 

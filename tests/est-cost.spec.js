@@ -178,6 +178,16 @@ const ready = (page) => expect(page.locator('body')).toHaveAttribute('data-ready
 const pick = (page, name, text) => page.setInputFiles('#file', input(name, text));
 const jobs = (page) => page.evaluate(() => TanotData.readIdb('tanot-est', 'jobs').then((a) => a || []));
 
+test('EstCalc.low / wins / range', () => {
+  expect(C.low(0.1496, 0.15)).toBe(false); // จอแสดง 15.0% จึงไม่เตือน
+  expect(C.low(0.149, 0.15)).toBe(true);
+  expect(C.low(null, 0.15)).toBe(false); expect(C.low(0.1, 0)).toBe(false);
+  expect(C.wins([{}, { status: 'sent' }])).toBeNull();
+  expect(C.wins([{ status: 'won' }, { status: 'lost' }, { status: 'won' }, {}, { status: 'sent' }])).toEqual({ won: 2, known: 3, rate: 2 / 3 });
+  const d = py('base').dash;
+  expect(C.range(d, 0.5).max).toBeGreaterThanOrEqual(C.priceFor(d, 0.5));
+});
+
 test('est-cost-dash.json (ข้อมูลที่ compare.spec / eng-audit ใช้) ตรงกับผลของ Python', () => {
   expect(require('./est-cost-dash.json')).toEqual(py('headcount').dash);
 });
@@ -323,6 +333,47 @@ test.describe('หน้าเว็บ', () => {
     expect(await jobs(page)).toHaveLength(1);
   });
 
+  test('สถานะงาน: ตั้งในงาน → ป้ายในรายการ + อัตราได้งานคิดเฉพาะงานที่รู้ผล · รีเฟรช/เลือกไฟล์เดิมซ้ำแล้วไม่หาย', async ({ page }) => {
+    await openEst(page, 'base');
+    const add = async (n, st) => { await pick(page, n + '.xlsx', n); await expect(page.locator('#dash')).toBeVisible(); await expect(page.locator('#estStatusSel')).toHaveValue('draft'); if (st) { await page.selectOption('#estStatusSel', st); await expect.poll(async () => (await jobs(page)).some((j) => j.fileName === n + '.xlsx' && j.status === st)).toBe(true); } await page.click('#estBack'); };
+    await add('a'); await add('b', 'sent');
+    await expect(page.locator('#jobList .pill')).toHaveCount(1); // ร่างไม่มีป้าย
+    await expect(page.locator('#jobWins')).toBeHidden();
+    await add('c', 'won'); await add('d', 'lost'); await add('e', 'lost');
+    await expect(page.locator('#jobWins')).toHaveText('ได้งาน 33% จาก 3 งานที่รู้ผล');
+    await page.reload({ waitUntil: 'load' }); await ready(page);
+    await expect(page.locator('#jobList .pill.ok')).toHaveText('ได้งาน');
+    await pick(page, 'again.xlsx', 'c');
+    await expect(page.locator('#estStatusSel')).toHaveValue('won');
+    expect(await jobs(page)).toHaveLength(5);
+  });
+
+  test('กำไรขั้นต่ำ: ต่ำกว่าเกณฑ์เตือนในรายการ ภาพรวม และตอนลองราคา · ไม่บล็อก Excel · ล้างค่าแล้วหาย', async ({ page }) => {
+    await openEst(page, 'base'); // กำไร 30.3%
+    await pick(page, 'a.xlsx');
+    await expect(page.locator('#rdView .low')).toHaveCount(0);
+    await page.click('#estBack');
+    const set = async (v) => { await page.fill('#estMin', v); await page.locator('#estMin').blur(); };
+    await set('35');
+    await expect(page.locator('#jobList b.low')).toContainText('30.3%');
+    await page.click('#jobList [data-open]');
+    await expect(page.locator('[data-kpi="profit"] .low')).toHaveText('ต่ำกว่าขั้นต่ำ 35%');
+    await page.click('#estTry');
+    await expect(page.locator('#tryOut p.low')).toHaveCount(0); // ราคาเดิม = ภาพรวมเตือนอยู่แล้ว ไม่พูดซ้ำ
+    await page.click('[data-m="0.2"]');
+    await expect(page.locator('#tryOut p.low')).toHaveText('ต่ำกว่าขั้นต่ำ 35%');
+    await page.click('[data-m="0.35"]'); // ปุ่มเป้าหมายใช้เกณฑ์ที่ตั้ง และแถบเลื่อนไปถึง
+    await expect(page.locator('#tryOut .low')).toHaveCount(0);
+    const want = C.priceFor(py('base').dash, 0.35);
+    await expect(page.locator('#tryPrice')).toHaveText(want.toLocaleString('en-US'));
+    expect(+(await page.inputValue('#tryRange'))).toBe(want);
+    await Promise.all([page.waitForEvent('download'), page.click('#estExcel')]);
+    await page.click('#estBack');
+    await set('');
+    await expect(page.locator('#jobList .low')).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem('tanot:est:min'))).toBeNull();
+  });
+
   test('ลบงาน: ต้องยืนยัน แล้วหายทั้งผลสรุปและไฟล์', async ({ page }) => {
     await openEst(page, 'base');
     await pick(page, 'a.xlsx');
@@ -359,10 +410,16 @@ test.describe('ซิงก์ 2 เครื่อง', () => {
     await openEst(A, 'base', { base: SRV, sync: true });
     await pick(A, 'secret-name.xlsx', 'raw-bytes-of-file');
     await expect(A.locator('#dash')).toBeVisible();
+    await A.selectOption('#estStatusSel', 'sent');
+    await expect.poll(async () => (await jobs(A))[0].status).toBe('sent');
+    await A.evaluate(() => localStorage.setItem('tanot:est:min', '40'));
     await sync(A);
     await openEst(B, 'base', { base: SRV, sync: true });
     await sync(B);
     await expect(B.locator('#jobList .es-job')).toHaveCount(1); // วาดเองเมื่อข้อมูลมาถึง
+    await expect(B.locator('#jobList .pill')).toHaveText('ยื่นแล้ว');
+    await expect(B.locator('#estMin')).toHaveValue('40');
+    await expect(B.locator('#jobList b.low')).toHaveCount(1);
     expect(await B.evaluate(() => TanotData.readIdb('tanot-est', 'files').then((a) => (a || []).length))).toBe(0);
     await B.click('#jobList .es-job [data-open]');
     await expect(B.locator('[data-kpi="profit"] b')).toContainText('3.03');
