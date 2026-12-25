@@ -25,6 +25,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import body as B
 import hair as H
+import hands
 import items
 import outfit_f
 import sculpt as S
@@ -928,7 +929,18 @@ def build(coarse, only):
     wear("body")
     add("skin", B.skin_open, (-0.58, -0.17, 0.86), (0.58, 0.18, B.mf(1.7, 1.64)), 0.003 * f, "torso_skin", B.skin_weights, ratio=0.4, paint=B.body_paint)
     add("leg", B.leg, (0.03, -0.18, -0.01), (0.23, 0.14, 0.56), B.mf(0.0024, 0.0016) * f, B.mf("skin", "torso_skin"), ["shin.L", "foot.L"], mirror=True, ratio=0.4, paint=B.mf(None, B.leg_paint))
-    add("hand", B.hand, (0.32, -0.08, 0.8), (0.62, 0.1, 1.04), 0.0022 * f, "skin", B.mf("hand.L", B.hand_weights), mirror=True, ratio=0.4)
+    add(
+        "hand",
+        B.hand,
+        (0.32, -0.08, 0.8),
+        (0.62, 0.1, 1.04),
+        B.mf(0.0022, 0.0011) * f,
+        B.mf("skin", "torso_skin"),
+        B.mf("hand.L", hands.weights),
+        mirror=True,
+        ratio=0.4,
+        paint=B.mf(None, hands.paint),
+    )
     add("face", B.face, *high((-0.14, -0.16, B.mf(1.54, 1.53)), (0.14, 0.15, 1.83)), 0.0008 * f, "face", B.mf("head", B.face_weights), paint=B.face_paint, smooth=1, ratio=0.5, exact=B.face_skin)
     add("eyes", B.eyes, *high((-0.068, -0.1, 1.64), (0.068, -0.02, 1.705)), 0.0004 * f, "eye", "head", paint=B.eye_paint, smooth=1)
     add("brows", B.brows, *high((-0.075, -0.12, 1.65), (0.075, -0.03, 1.715)), 0.0006 * f, "brow", "head", smooth=1)
@@ -1057,8 +1069,8 @@ def build(coarse, only):
     add("armlet", armlet, (B.mf(0.2, 0.14), -0.09, 1.2), (0.42, 0.11, 1.36), 0.0024 * f, "gold", "upper_arm.L", mirror=True)
     add("bracer", bracer, (B.mf(0.27, 0.2), -0.09, B.mf(0.96, 0.93)), (0.56, 0.11, B.mf(1.27, 1.3)), 0.0026 * f, "lacquer", "forearm.L", mirror=True, ratio=0.33)
     add("bracer_trim", bracer_trim, (B.mf(0.27, 0.2), -0.09, B.mf(0.96, 0.93)), (0.56, 0.11, B.mf(1.27, 1.3)), 0.0026 * f, "gold", "forearm.L", mirror=True, ratio=0.33)
-    add("gauntlet", lambda P: B.hand(P) - 0.0015, (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "leather", "hand.L", mirror=True, ratio=0.33)
-    add("hand_plate", hand_plate, (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), 0.0024 * f, "gold", "hand.L", mirror=True)
+    add("gauntlet", lambda P: B.hand(P) - 0.0015, (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), B.mf(0.0024, 0.0013) * f, "leather", B.mf("hand.L", hands.weights), mirror=True, ratio=0.33)
+    add("hand_plate", B.mf(hand_plate, hands.plate), (B.mf(0.36, 0.3), -0.08, 0.8), (0.62, 0.1, 1.04), B.mf(0.0024, 0.0014) * f, "gold", "hand.L", mirror=True)
     if man:
         add("royal_trousers", B.trousers, (-0.28, -0.18, 0.43), (0.28, 0.2, 1.07), 0.004 * f, "linen", B.trouser_weights, ratio=0.28)
     add("greave", greave, *shin_box, 0.0024 * f, "lacquer", "shin.L", mask=greave_mask, mirror=True, ratio=0.5)

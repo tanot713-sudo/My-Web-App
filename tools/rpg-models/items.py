@@ -9,6 +9,7 @@
 import math
 
 import body as B
+import hands
 import numpy as np
 import outfit_f
 import sculpt as S
@@ -63,6 +64,8 @@ def tasset_weights(P):
 
 
 def glove_weights(P):
+    if B.SEX == "f":
+        return hands.weights(P)
     k = smoothstep(B.WRIST_AT - 0.012, B.WRIST_AT + 0.012, B.ARM.local(P)[2])
     return {"forearm.L": 1 - k, "hand.L": k}
 
@@ -553,7 +556,7 @@ def iron_cuff_trim(P):
 
 
 def iron_glove(P):
-    return smax(B.hand(P) - 0.0028, B.WRIST_AT - 0.02 - B.ARM.local(P)[2], 0.003)
+    return smax(B.hand(P) - B.mf(0.0028, 0.0016), B.WRIST_AT - 0.02 - B.ARM.local(P)[2], 0.003)
 
 
 def iron_hand(P):
@@ -1072,7 +1075,7 @@ UNDER = {
     },
     "boots_ev": {"leg.L": (all_f, 0.0), "leg.R": (all_f, 0.0)},
     "quiver_over": {"cape": (under_quiver, 0.0), "robe_trim": (under_strap, 0.0), "robe_top": (under_strap, 0.0)},
-    "gloves_ev": {"skin": (under_cuff, 0.0), "hand.L": (under_glove, 0.012), "hand.R": (under_glove, 0.012)},
+    "gloves_ev": {"skin": (under_cuff, 0.0), "hand.L": (under_glove, 0.005), "hand.R": (under_glove, 0.005)},
     "gloves_ar": {"skin": (lambda P: B.ELBOW_AT + 0.13 - B.ARM.local((np.abs(P[0]), P[1], P[2]))[2], 0.0), "hand.L": (all_f, 0.0), "hand.R": (all_f, 0.0)},
 }
 
@@ -1174,8 +1177,8 @@ def build(wear, add, f):
     add("iron_shoulder_trim", lambda P: iron_shoulder(P, True), *shoulder, 0.0023 * f, "brass", shoulder_weights, mirror=True, ratio=0.4)
 
     wear("gloves_ar")
-    add("iron_glove", iron_glove, *arm_box, 0.0022 * f, "strap", "hand.L", mirror=True, ratio=0.4)
-    add("iron_hand", iron_hand, *arm_box, 0.0018 * f, "plate", "hand.L", mirror=True, ratio=0.5)
+    add("iron_glove", iron_glove, *arm_box, B.mf(0.0022, 0.0013) * f, "strap", B.mf("hand.L", hands.weights), mirror=True, ratio=0.4)
+    add("iron_hand", iron_hand, *arm_box, B.mf(0.0018, 0.0013) * f, "plate", B.mf("hand.L", hands.weights), mirror=True, ratio=0.5)
     add("iron_cuff", iron_cuff, *arm_box, 0.002 * f, "plate", "forearm.L", mask=iron_cuff_mask, mirror=True, ratio=0.4)
     add("iron_cuff_trim", iron_cuff_trim, *arm_box, 0.0021 * f, "brass", "forearm.L", mirror=True, ratio=0.4)
 

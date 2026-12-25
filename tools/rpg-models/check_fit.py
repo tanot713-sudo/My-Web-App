@@ -8,10 +8,14 @@
 import argparse
 import json
 import sys
+from pathlib import Path
 
 import bpy
 import numpy as np
 from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hands
 
 ARMS = ("sword", "axe", "staff", "bow", "dagger", "royal_arms")
 HANDS = ("hand", "glove", "gauntlet", "iron_glove", "iron_hand")  # ชิ้นที่กำอาวุธอยู่ ไม่นับว่าจม
@@ -104,6 +108,8 @@ def main():
         rig.animation_data.action = bpy.data.actions[anim]
         for i in range(count):
             bpy.context.scene.frame_set(1 + i * step)
+            hands.pose(rig, wear, anim, i)
+            bpy.context.view_layer.update()
             dg = bpy.context.evaluated_depsgraph_get()
             ev = {o.name: o.evaluated_get(dg) for _, o in parts}
             pts = {k: points(o, a.points, way[k]) for k, o in ev.items()}

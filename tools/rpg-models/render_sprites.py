@@ -22,6 +22,10 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hands
+
+WORN = []  # ชุดที่ dress() สวมล่าสุด ใช้เลือกรูปมือ
 ROWS = [4, 3, 2, 1, 0, 7, 6, 5]  # แถวของชีทต่อทิศของเกม (0=ขวา 1=ขวาล่าง 2=ลง 3=ซ้ายล่าง 4=ซ้าย 5=ซ้ายบน 6=ขึ้น 7=ขวาบน)
 MAX_SIDE = 4096  # เพดานเทกซ์เจอร์ที่ iPhone ทุกรุ่นรับได้
 TILT = math.radians(30)
@@ -112,6 +116,7 @@ def dress(wear, layer):
     missing = [n for n in wear + layer if n not in groups]
     if missing:
         raise SystemExit(f"ไม่มีชุด {', '.join(missing)} ในไฟล์นี้ (มี: {', '.join(groups)})")
+    WORN[:] = wear
     for n, c in groups.items():
         on = n in wear if wear else not c.collection.hide_render
         c.collection.hide_render, c.collection.hide_viewport = not on, not on
@@ -127,6 +132,9 @@ def dress(wear, layer):
 def set_pose(rig, action, frame):
     rig.animation_data.action = bpy.data.actions[action]
     bpy.context.scene.frame_set(frame)
+    step = next((s for name, _, s in json.loads(rig["himavanta_anims"]) + json.loads(rig.get("himavanta_more", "[]")) if name == action), 1)
+    hands.pose(rig, WORN, action, (frame - 1) / step)
+    bpy.context.view_layer.update()
 
 
 def face(rig, direction):

@@ -104,6 +104,10 @@ def shape(sex):
             "arrow": (bow(ARROW_UP, BRACE), bow(ARROW_UP, BRACE + 0.7), "nock"),
         }
     )
+    if sex == "f":
+        import hands  # วงในสุดเพราะ hands อ้างโครงจากไฟล์นี้
+
+        BONES.update(side(hands.bones()))
 
 
 # ---------- ตัวคน ----------
@@ -167,7 +171,10 @@ def skin(P):
 
 def skin_open(P):
     """ผิวตัวที่ใช้ปั้น: หญิงเปิดคอใต้ปกเสื้อ เพราะผิวหน้าคลุมคอแทน (ผิวซ้อนกันบางๆ ทำแสงใต้ผิวเพี้ยนเป็นวง)"""
-    return skin(P) if SEX == "m" else np.maximum(skin(P), P[2] - 1.553)
+    if SEX == "m":
+        return skin(P)
+    cut = ARM.local((np.abs(P[0]), P[1], P[2]))[2] - WRIST_AT - 0.002  # แขนจบในข้อมือ ปลายไม่โผล่กลางฝ่ามือ
+    return np.maximum(np.maximum(skin(P), P[2] - 1.553), cut)
 
 
 def skin_weights(P):
@@ -1114,7 +1121,11 @@ def breast_cloth(P):
 
 
 def hand(P):
-    """กำปั้น (ชาย/หญิงใช้รูปเดียว ย่อด้วยรัศมี)"""
+    """กำปั้นชาย · หญิงมีนิ้วแยกใน hands.py"""
+    if SEX == "f":
+        import hands  # วงในสุดเพราะ hands อ้างโครงจากไฟล์นี้
+
+        return hands.hand(P)
     u, v, w = L = ARM.local(P)
     gu, _, gw = GRIP
     rho = S.length(u - gu, w - gw)
@@ -1468,9 +1479,28 @@ EXTRA = [("atk_bow", 8, 2, pose_atk_bow), ("atk_staff", 8, 2, pose_atk_staff)]  
 ATK_OF = {"bow": "atk_bow", "staff": "atk_staff"}
 
 
+PICK = ("pick", 8, 2)
+
+
+def pose_pick(i):
+    """หญิง: ยื่นมือขวาไปหยิบของระดับเอว (เฟรม 4) แล้วยกขึ้นดูหน้าอก"""
+    calm = dict(GUARD, off=(0, 0, -0.03), hips=(1, 0, -6), spine=(1, 0, 2), chest=(1, 0, 2), neck=(0, 0, 2), head=(2, 0, 2), hr=(-0.3, -0.06, 0.97), er=(-0.4, 0.9, -0.3), blade=(0.1, -1, 0.1))
+    reach = dict(
+        calm, off=(0, -0.05, -0.06), hips=(9, 0, 4), spine=(8, 0, 4), chest=(6, 0, 6), neck=(6, 0, 0), head=(14, 0, -4), hr=(-0.13, -0.42, 1.12), er=(-0.7, 0.6, -0.4), blade=(0.85, -0.4, 0.2)
+    )
+    lift = dict(calm, chest=(1, 0, 4), neck=(4, 0, -2), head=(10, 0, -6), hr=(-0.12, -0.4, 1.2), er=(-0.7, 0.3, -0.7), blade=(0.6, -0.35, 0.7))
+    for (a, p), (b, q) in pairwise([(0, calm), (3, reach), (4, reach), (6, lift), (8, lift)]):
+        if i <= b:
+            k = (i - a) / (b - a)
+            return mix(p, q, k * k * (3 - 2 * k))
+    return lift
+
+
 def animate(rig):
     """อบท่าเป็นแอ็กชันแยกชื่อ เฟรมที่ render_sprites.py ใช้ = 1, 1+ก้าว, 1+2×ก้าว, …"""
-    po = S.Poser(rig, BONES)
+    import hands  # นิ้วไม่อยู่ในแอ็กชัน ตั้งตามของที่ถือด้วย hands.pose
+
+    po = S.Poser(rig, {n: b for n, b in BONES.items() if not hands.is_finger(n)})
     rig.animation_data_create()
     for name, n, step, fn in ANIMS + EXTRA:
         act = bpy.data.actions.new(name)
@@ -1483,6 +1513,14 @@ def animate(rig):
         act.use_frame_range = True
         act.frame_start, act.frame_end = 1, 1 + (n if loop else n - 1) * step
         act.use_cyclic = loop
+    if SEX == "f":  # ท่าหยิบของ ยังไม่อยู่ในชีทเกม
+        act = bpy.data.actions.new("pick")
+        act.use_fake_user = True
+        rig.animation_data.action = act
+        for i in range(PICK[1]):
+            apply(po, pose_pick(i))
+            po.key(1 + i * PICK[2])
+        rig["himavanta_more"] = json.dumps([PICK])
     rig.animation_data.action = bpy.data.actions["idle"]
     rig["himavanta_anims"] = json.dumps([[a, n, step] for a, n, step, _ in ANIMS + EXTRA])
     rig["himavanta_atk"] = json.dumps(ATK_OF)
