@@ -51,6 +51,7 @@ test.describe('ในเบราว์เซอร์', () => {
   test.beforeEach(async ({ launchOptions }) => {
     ctx = await chromium.launchPersistentContext('', { ...launchOptions, channel: 'chromium', viewport: { width: W, height: H }, env: { ...process.env, LANGUAGE: 'th' }, args: ['--lang=th', `--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--enable-unsafe-swiftshader'] });
     sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker');
+    await expect.poll(() => sw.evaluate(() => typeof chrome)).toBe('object'); // Playwright เห็น worker ก่อน Chrome เตรียม API เสร็จ
     // แว่นปลอม 2 ช่อง: ช่องแรกไม่รับคำสั่ง (เหมือนช่องเซนเซอร์จริง) ช่องที่สองรับ
     await sw.evaluate(() => {
       const make = (accepts) => ({ vendorId: 0x35ca, productName: 'VITURE', opened: false, sent: [], async open() { this.opened = true; }, async close() { this.opened = false; }, async sendReport(id, data) { if (!accepts) throw new Error('no output report'); this.sent.push(Array.from(data)); } });
