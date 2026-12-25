@@ -696,7 +696,8 @@ def shoulder_guard(P, rim=False):
         d = ell((u, v, w), (0.008, 0, 0.03), (0.072 + g, 0.077 + g, 0.115 + g)) * s
         a = np.arctan2(v, u)
         edge = w - low - 0.02 * np.cos(a)
-        region = smax(np.maximum(edge, top - w), -u - 0.028 + 0.2 * np.clip(-w, 0, 1), 0.01)
+        front = B.mf(0, 0.05) * smoothstep(0.0, 0.03, v) * smoothstep(0.06, 0.0, w)  # หญิงเล็มชายหน้า ผิวรักแร้ไม่กลืนแผ่นตอนง้างแขน
+        region = smax(np.maximum(edge, top - w), -u - 0.028 + front + 0.2 * np.clip(-w, 0, 1), 0.01)
         e = smax(shell(d, -0.002, 0.0105), np.maximum(region - 0.001, -(region + 0.008)), 0.004) if rim else smax(shell(d, 0, 0.0072), region, 0.004)
         out = e if out is None else np.minimum(out, e)
     return out
@@ -985,7 +986,7 @@ def build(coarse, only):
     if B.SEX == "f":
         trunk, hip_w, shoulder_w = trunk_weights, items.hip_weights, items.guard_weights
         items.UNDER["belt_leather"] = {**items.BELT, "flaps.R": (under_tongue, 0.0), "flaps_trim.R": (under_tongue, 0.0)}
-        items.UNDER["body_ev"] = {**items.BELT, "breast_cloth": (under_vest, 0.0), "skin": (under_vest, 0.0)}
+        items.UNDER["body_ev"] = {**items.BELT, "breast_cloth": (under_vest, 0.0), "skin": (lambda P: np.minimum(under_vest(P), items.under_guard(P)), 0.0)}
     vest_box = ((-0.26, -0.2, 1.02), (0.26, 0.2, 1.56))
     add("vest", vest, *vest_box, 0.0021 * f, "hide", trunk, mask=vest_mask, ratio=0.5)
     add("vest_trim", vest_trim, *vest_box, 0.0024 * f, "indigo", trunk, ratio=0.4)

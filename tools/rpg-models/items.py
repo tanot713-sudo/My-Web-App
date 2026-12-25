@@ -332,7 +332,7 @@ def quiver_arrows(parts):
 def strap_lane(P):
     """ระยะจากแนวกลางสายกระบอกแบบหญิง: เอวแคบกว่า สายลาดน้อยลง อ้อมสีข้างไปหาก้นกระบอก บนบ่าเบี่ยงเข้าหาคอ พ้นแผ่นไหล่"""
     low = 0.06 * smoothstep(-0.02, 0.1, P[1])
-    neck = 0.034 * smoothstep(1.41, 1.54, P[2]) + 0.05 * smoothstep(-0.02, 0.06, P[1]) * smoothstep(1.4, 1.47, P[2])
+    neck = 0.036 * smoothstep(1.415, 1.53, P[2]) + 0.05 * smoothstep(-0.02, 0.06, P[1]) * smoothstep(1.4, 1.47, P[2])
     return (-P[0] - 0.1 + neck) * 0.789 - (P[2] - 1.5 + low) * 0.615
 
 
@@ -483,6 +483,13 @@ def shoulder_weights(P):
     """ขอบบนอยู่กับบ่า ที่เหลือไปกับต้นแขน แขนเสื้อจึงไม่กลืนแผ่นเหล็กตอนยกแขน"""
     k = smoothstep(-0.05, 0.05, B.ARM.local(P)[2])
     return {"pauldron.L": 1 - k, "upper_arm.L": k}
+
+
+def under_guard(P):
+    """ผิวแถบบนของหัวไหล่ที่แผ่นหนังคลุมอยู่ตลอด (หญิง) แคบกว่าแผ่นทุกด้าน จึงไม่เห็นรู"""
+    u, v, w = B.ARM.local((np.abs(P[0]), P[1], P[2]))
+    a = np.arctan2(v, u)
+    return np.maximum(np.maximum(-0.055 - w, w - 0.045), 0.055 * (np.abs(a - 0.4) - 0.65))
 
 
 def guard_weights(P):
@@ -868,7 +875,7 @@ def robe_neck(P):
 def robe_region(P):
     ax = np.abs(P[0])
     _, w = robe_base(P)
-    far = smoothstep(B.SHOULDER.x - 0.01, B.SHOULDER.x + 0.05, ax)
+    far = smoothstep(B.SHOULDER.x + B.mf(-0.01, 0.045), B.SHOULDER.x + B.mf(0.05, 0.1), ax)  # หญิงเริ่มพ้นสะโพก ชายเสื้อไม่ย้อยใต้กระโปรง
     return smax(robe_neck(P), np.maximum(1.04 - P[2] - 0.6 * far, np.where(far > 0, w - SLEEVE_END, -1.0)), 0.004)
 
 
@@ -926,6 +933,17 @@ def obi(P):
     return smax(shell(vest_base(P), 0.011, 0.0215 + fold), np.maximum(1.058 - z, z - 1.15), 0.005)
 
 
+def under_robe(P):
+    """ผิวใต้เสื้อคลุม: หญิงซ่อนลึกเข้าไปในแขนเสื้อ มองเข้าปากแขนไม่เห็นรอยตัด"""
+    return np.maximum(robe_region(P), robe_base(P)[1] - SLEEVE_END + B.mf(0, 0.17))
+
+
+def under_obi(P):
+    """เสื้อคลุมใต้ผ้ารัดเอว (หญิง) กันโผล่ตอนงอตัว ไม่รวมแขนเสื้อที่สูงเท่ากัน"""
+    z = P[2] + 0.01 * np.cos(np.arctan2(P[0], -P[1]))
+    return np.maximum(np.maximum(B.mf(9, 1.063) - z, z - 1.143), S.length(P[0], P[1]) - 0.2)
+
+
 HEM = 0.505
 
 
@@ -975,7 +993,7 @@ def fitted_weights(P):
 
 def skirt_weights(P):
     """ตามต้นขาแต่ละข้าง ตะเข็บหลังแบ่งครึ่ง"""
-    k = smoothstep(0.985, 0.86, P[2])
+    k = smoothstep(B.mf(0.985, 1.02), B.mf(0.86, 0.74), P[2])  # หญิงไล่ยาวกว่า ชายผ่าหน้าไม่หักเป็นขั้น
     left = smoothstep(-0.07, 0.07, P[0])
     calf = 0.3 * smoothstep(0.62, 0.5, P[2]) * smoothstep(-0.02, 0.07, P[1])  # ชายหลังถูกน่องดันตอนพับเข่า
     out = {"hips": 1 - k}
@@ -1030,7 +1048,15 @@ BELT = {"plait_belt": (all_f, 0.0), "plait_buckle": (all_f, 0.0)}  # เข็�
 UNDER = {
     "cloth": {"skin": (lambda P: outfit_f.under_halter(P) if B.SEX == "f" else P[2] * 0 + 1, 0.0), "leg.L": (lambda P: 0.5 - P[2], 0.0), "leg.R": (lambda P: 0.5 - P[2], 0.0)},
     "body_ar": {"skin": (padded_region, 0.03), "breast_cloth": (lambda P: P[2] * 0 - 1, 0.0), "collar": (all_f, 0.0), **BELT},  # เสื้อบุนวมคอตั้งแทนผ้าแถบทั้งผืน
-    "body_es": {"skin": (robe_region, 0.03), "breast_cloth": (robe_region, 0.03), "sash": (robe_region, 0.006), "skirt": (lambda P: B.mf(9, 1.035) - P[2], 0.0), **BELT},
+    "body_es": {
+        "skin": (under_robe, 0.03),
+        "breast_cloth": (robe_region, 0.03),
+        "sash": (robe_region, 0.006),
+        "robe_top": (under_obi, 0.0),
+        "robe_trim": (under_obi, 0.0),
+        "skirt": (lambda P: B.mf(9, 1.052) - P[2], 0.0),
+        **BELT,
+    },
     "body_ev": BELT,  # หญิงเติมใน vanguard.build
     "belt_leather": BELT,
     "belt_chain": BELT,

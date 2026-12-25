@@ -1384,7 +1384,7 @@ def pose_atk(t):
     keys = [(0, GUARD), (3, WIND), (4, SWING), (5, STRIKE), (6, FOLLOW), (8, GUARD)]
     if SEX == "f":  # ชักมือกลับหน้าตัว ด้ามกริชไม่กวาดผ่านชายเสื้อคลุม
         keys[4] = (6, tweak(FOLLOW, hr=(0, -0.02, 0), blade=(0, 0.24, 0)))  # ปลายด้ามดาบใหญ่พ้นเกราะอก
-        keys[3] = (5, tweak(STRIKE, blade=(0, 0, 0.03)))  # ปลายด้ามพ้นแผ่นไหล่
+        keys[3] = (5, tweak(STRIKE, hr=(0, -0.035, 0), blade=(0, 0, 0.03)))  # ปลายด้ามพ้นแผ่นไหล่
         back = mix(FOLLOW, GUARD, 0.5)
         keys.insert(5, (7, tweak(back, hr=(0, -0.09, 0.05))))
     return keyed(t, keys)
