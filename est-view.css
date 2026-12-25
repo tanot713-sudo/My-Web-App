@@ -69,32 +69,37 @@
 .es-loops i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--k)}
 .es-loops .chip{max-width:100%} .es-loops span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .es-map{position:relative;flex:1 0 420px;min-height:420px;border-radius:var(--ome-radius-md);overflow:hidden;background:color-mix(in srgb,var(--ome-info) 18%,var(--ome-surface-2))}
-.w8>.es-map{flex-basis:540px}
+.w12>.es-map{flex:none;height:420px;min-height:0}
 .es-map svg{position:absolute;inset:0;width:100%;height:100%}
 .es-map .pv{fill:var(--ome-surface-2);stroke:var(--ome-border-strong);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
 .es-map text{font-family:var(--ome-f);text-anchor:middle;paint-order:stroke;stroke:var(--ome-surface-2);stroke-width:4;stroke-linejoin:round;pointer-events:none}
-.es-map .pn{fill:var(--ome-text-2);font-size:13px} .es-map .km,.es-map .hq text{fill:var(--ome-text-1);font-size:13px;font-weight:600}
+.es-map .pn{fill:var(--ome-text-2);font-size:13px} .es-map .hq text{fill:var(--ome-text-1);font-size:13px;font-weight:600}
 .es-map .rt,.es-map .rt0{fill:none;stroke:var(--k);stroke-width:4;stroke-linejoin:round;stroke-linecap:round} .es-map .rt0{stroke:var(--card);stroke-width:8}
 .es-map :is(.pt,.hit){cursor:pointer} .es-map .hit{fill:transparent} .es-map .pt circle{fill:var(--k,var(--ome-text-2));stroke:var(--card);stroke-width:2.5}
 .es-map .pt text{fill:var(--card);stroke:none;font-size:13px;font-weight:700}
 .es-map .pt:hover circle{stroke:var(--ome-text-1)}
 .es-map .hq rect{fill:var(--ome-text-1);stroke:var(--card);stroke-width:2.5} .es-map use{fill:none;stroke:currentColor;stroke-width:2} .es-map .hq use{color:var(--card)}
-.es-map .car{pointer-events:none;color:var(--k)} .es-map .car circle{fill:var(--card);stroke:var(--k);stroke-width:2.5}
+.es-map .dim{opacity:.35} .es-map .on circle{stroke:var(--ome-text-1);stroke-width:4}
 .es-sub{align-self:flex-start}
-.es-no,.es-ride li>i{display:grid;place-items:center;flex:none;min-width:28px;height:28px;border-radius:14px;background:var(--k);color:var(--card);font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.es-sites{max-height:590px} .es-sites .sub-head{margin:var(--ome-sp-4) 0 0}
-#estDlg{--c1:var(--ome-chart-1);--card:var(--ome-surface-1)} #estDlg .rv-kv{margin:0 0 var(--ome-sp-4)} #estDlg .rv-kv>:nth-child(-n+2){border-top:0} #estDlg h2{overflow-wrap:anywhere}
+.w12>.sub-head{margin:var(--ome-sp-4) 0 var(--ome-sp-2)} .w12>.sub-head+.es-loops{margin:0}
 
-/* ลำดับสถานี: ความยาวช่วง = ระยะทาง · มือถือเป็นแนวตั้ง */
-.es-ride+.es-ride{margin-top:var(--ome-sp-5)}
-.es-ride .hd{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px var(--ome-sp-4);margin-bottom:var(--ome-sp-3)} .es-ride .hd span{color:var(--ome-text-2)}
-.es-ride .hd b{display:flex;align-items:center;gap:var(--ome-sp-2);font-weight:600} .es-ride .hd i{width:12px;height:12px;border-radius:50%;background:var(--k)}
-.es-ride .ln{overflow-x:auto} .es-ride ol{display:flex;margin:0;padding:0;list-style:none}
-.es-ride li{position:relative;flex:var(--f) 1 0;min-width:92px;padding-top:34px;text-align:end} .es-ride li:first-child{flex:0 0 92px;text-align:start}
+/* เส้นเวลาของวงที่เลือก: ความยาวช่วง = ระยะทาง · มือถือเป็นแนวตั้ง */
+.es-ride{margin-top:var(--ome-sp-4)}
+.es-ride .hd,.es-place .hd,.es-shift>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px var(--ome-sp-4)} .es-ride .hd>span,.es-place .hd>span,.es-shift span{color:var(--ome-text-2)}
+.es-shift{margin:var(--ome-sp-3) 0 var(--ome-sp-5)} .es-shift b{font-weight:600} .es-shift>div{margin-bottom:6px;font-variant-numeric:tabular-nums}
+.es-shift u{display:block;height:14px;border-radius:7px;overflow:hidden;background:color-mix(in srgb,var(--k) 22%,var(--card));text-decoration:none} .es-shift u i{display:block;height:100%;background:var(--k)}
+.es-ride .hd+.ln{margin-top:var(--ome-sp-4)}
+.es-ride .ln{overflow-x:auto;padding:6px;margin-inline:-6px} .es-ride ol{display:flex;margin:0;padding:0;list-style:none}
+.es-ride li{position:relative;flex:var(--f) 1 0;min-width:104px} .es-ride li:first-child{flex:0 1 auto;max-width:200px}
 .es-ride li::before{content:"";position:absolute;inset:12px 0 auto;height:4px;background:var(--k)}
-.es-ride li>i{position:absolute;top:0;inset-inline-end:0;box-shadow:0 0 0 3px var(--card)} .es-ride li:first-child>i{inset-inline:0 auto}
-.es-ride li>i.h{border-radius:9px;background:var(--ome-text-1)} .es-ride .ome-icon{width:17px;height:17px}
-.es-ride li>:is(b,small){display:block;padding-inline-start:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .es-ride li>b{font-weight:500} .es-ride li:first-child>b{padding:0} .es-ride small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important}
+.es-ride li>*{position:relative;display:block;width:100%;min-height:0;padding:34px 0 0;border:0;border-radius:0;box-shadow:none;background:none;color:inherit;font:inherit;text-align:end} .es-ride li:first-child>*{padding-inline-end:var(--ome-sp-4);text-align:start}
+.es-ride button{cursor:pointer} .es-ride button.list-row:hover{background:none;box-shadow:none} @media(hover:hover){.es-ride button:hover b{text-decoration:underline}}
+.es-ride li i{display:grid;place-items:center;position:absolute;top:0;inset-inline-end:0;min-width:28px;height:28px;border-radius:14px;background:var(--k);color:var(--card);box-shadow:0 0 0 3px var(--card);font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums} .es-ride li:first-child i{inset-inline:0 auto}
+.es-ride [aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ome-text-1)}
+.es-ride li i.h{border-radius:9px;background:var(--ome-text-1)} .es-ride .ome-icon{width:17px;height:17px}
+.es-ride li :is(b,small){display:block;padding-inline-start:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .es-ride li b{font-weight:500} .es-ride li:first-child :is(b,small){padding:0} .es-ride small{color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important;font-variant-numeric:tabular-nums}
+.es-place{margin-top:var(--ome-sp-4);padding:var(--ome-sp-4);border-radius:var(--ome-radius-md);background:var(--ome-surface-2)} .es-place .hd b{overflow-wrap:anywhere}
+.es-place .sy{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:var(--ome-sp-2) var(--ome-sp-5);margin-top:var(--ome-sp-3)} .es-place .rv-tr{background:var(--card)}
 
 /* รายการต้นทุน */
 .es-cost{border-top:1px solid var(--ome-border)} .rv-hd+.es-cost{border-top:0}
@@ -126,12 +131,12 @@
   .est #rdView .rv-kpi:last-child:nth-child(even):not(.lead){grid-column:1/-1}
   .es-job>[data-open]{grid-template-columns:minmax(0,1fr) auto}  .es-job u{grid-column:1/-1;order:3}
 }
-@media(max-width:900px){.es-sites{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}}
 @media(max-width:640px){
-  .es-map,.w8>.es-map{flex-basis:360px;min-height:360px}
-  .es-ride .ln{overflow:visible} .es-ride ol{display:block} .es-ride li,.es-ride li:first-child{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:44px;padding:0;text-align:start}
+  .es-map{flex-basis:340px;min-height:340px} .w12>.es-map{height:340px}
+  .es-ride .ln{overflow:visible;padding:0;margin-inline:0} .es-ride ol{display:block} .es-ride li:first-child{max-width:none}
+  .es-ride li>*,.es-ride li:first-child>*{display:flex;align-items:center;gap:var(--ome-sp-3);min-height:44px;padding:0;text-align:start}
   .es-ride li::before{inset:-50% auto 50% 12px;width:4px;height:100%} .es-ride li:first-child::before{display:none}
-  .es-ride li>i{position:relative;z-index:1} .es-ride li>b{flex:1;padding:0} .es-ride li>small{margin-inline-start:auto;padding:0}
+  .es-ride li i{position:relative;z-index:1;flex:none} .es-ride li b{flex:1;min-width:0;padding:0} .es-ride li small{flex:none;margin-inline-start:auto;padding:0}
   .es-mo>div{white-space:nowrap} .es-mo>:nth-child(even)>small:last-child{visibility:hidden}
   .es-cost summary{grid-template-columns:20px minmax(0,1fr) 52px 84px;gap:var(--ome-sp-2)} .es-cost u{display:none}
   .es-cost ul{padding-inline-start:28px} .es-cost li{grid-template-columns:minmax(0,1fr) 84px} .es-cost li small{grid-column:1/-1;order:3} .es-cost li small:empty{display:none}

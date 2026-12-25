@@ -97,6 +97,14 @@
     }
     return P;
   }
+  /* รัศมีจุดบนแผนที่: พื้นที่จุดตามชั่วโมงงาน PM ใหญ่สุด 14 เล็กสุด 6 */
+  function dot(h, mx) { return Math.max(6, 14 * Math.sqrt(mx > 0 ? h / mx : 0)); }
+  /* วิ่งหนึ่งรอบ s = 'day' | 'night' · at = นาทีขับสะสมเมื่อถึงแต่ละจุด (ความเร็วเดียวทั้งรอบตาม routing.py จึงแบ่งตามกิโลเมตรได้ ตัวสุดท้าย = กลับถึงสำนักงาน)
+     shift/drive/work = ชั่วโมงของกะ ปัดทศนิยม 1 ให้บวกกันพอดี · งานที่ประเมินก่อนมีช่อง shift = null · full = เกณฑ์เดียวกับ plan_year() */
+  function trip(d, c, s) {
+    var m = s === 'night' ? c.minNight : c.minDay, tot = sum(c.legs.map(function (l) { return l.km; })), a = 0, S = d.shift ? d.shift[s] : null, r = Math.round(m / 6) / 10;
+    return { at: c.legs.map(function (l) { a += l.km; return tot ? a / tot * m : 0; }), shift: S, drive: r, work: S == null ? null : Math.max(0, Math.round((S - r) * 10) / 10), full: S != null && S - m / 60 <= 0.25 };
+  }
   /* ยอดเดินทางทั้งปี · budget = ยอดที่กรอกในไฟล์ตลอดสัญญา ไม่ได้คิดจากกิโลเมตร */
   function travel(d) {
     var t = { rounds: 0, km: 0, hours: 0, budget: 0 };
@@ -105,5 +113,5 @@
     return t;
   }
 
-  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, xy: xy, stops: stops, fit: fit, spread: spread, travel: travel };
+  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, xy: xy, stops: stops, fit: fit, spread: spread, dot: dot, trip: trip, travel: travel };
 });

@@ -196,6 +196,20 @@ test('แผนที่: ลำดับสถานีตาม legs · ทุ
   expect(C.travel(py('months24').dash).budget).toBe(600000);
 });
 
+test('หนึ่งรอบ: นาทีสะสมจบที่เวลาทั้งวง · ขับ + ทำงาน = หนึ่งกะ · เต็มกะ = เหลือ 0 · ขนาดจุดตามชั่วโมง', () => {
+  const d = py('base').dash, c = d.circuits[0], a = C.trip(d, c, 'day'), b = C.trip(d, c, 'night');
+  expect(d.shift.day).toBe(8);
+  expect(a.at).toHaveLength(c.legs.length);
+  expect(a.at[a.at.length - 1]).toBeCloseTo(c.minDay, 6); expect(b.at[b.at.length - 1]).toBeCloseTo(c.minNight, 6);
+  expect(a.at[0]).toBeCloseTo(c.minDay * c.legs[0].km / sum(c.legs.map((l) => l.km)), 6);
+  for (const t of [a, b]) { expect(t.drive + t.work).toBeCloseTo(t.shift, 6); expect(t.full).toBe(false); }
+  const f = py('far').dash, x = C.trip(f, f.circuits.find((q) => q.id === 'X'), 'day');
+  expect(x.full).toBe(true); expect(x.work).toBeLessThanOrEqual(0.3);
+  expect(C.trip({ shift: null }, c, 'day').work).toBeNull();
+  expect(C.trip(d, { ...c, legs: c.legs.map((l) => ({ ...l, km: 0 })) }, 'day').at).toEqual([0, 0, 0]);
+  expect([C.dot(100, 100), C.dot(50, 100) ** 2 * 2, C.dot(0, 100), C.dot(0, 0)].map(Math.round)).toEqual([14, 196, 6, 6]);
+});
+
 test('วงที่ไกลจนเดินทางเต็มกะ = คำเตือน · วงปกติไม่เตือน', () => {
   expect(py('far').dash.warnings.find((w) => w.kind === 'farCircuit')).toEqual({ kind: 'farCircuit', n: 1, items: ['X'] });
   expect(py('base').dash.warnings.some((w) => w.kind === 'farCircuit')).toBe(false);
@@ -397,43 +411,76 @@ test.describe('หน้าเว็บ', () => {
     expect(await page.evaluate(() => localStorage.getItem('tanot:est:min'))).toBeNull();
   });
 
-  test('พื้นที่: แผนที่ เลือกวง กดหมุด/แถว → รายละเอียดสถานี · การเดินทางตรงกับข้อมูล · ไม่ขอข้อมูลจากนอกเว็บ', async ({ page }) => {
+  test('พื้นที่: จุดอย่างเดียว → เลือกวงมีเส้นเวลา · กดสถานีบนเส้นเวลา/แผนที่ได้ผลเดียวกัน · กลางวัน/กลางคืน · ไม่ขอข้อมูลจากนอกเว็บ', async ({ page }) => {
     const errors = await openEst(page, 'base'), d = py('base').dash, out = [];
     await pick(page, 'a.xlsx');
     page.on('request', (r) => { if (!/^(http:\/\/localhost|data:|blob:)/.test(r.url())) out.push(r.url()); });
-    await expect(page.locator('#estMap .pt')).toHaveCount(4);
-    await expect(page.locator('#estMap .pv')).toHaveCount(77);
+    const map = page.locator('#estMap'), loop = page.locator('[data-loop]'), stop = page.locator('.es-ride button[data-place]'), box = page.locator('#estPlace');
+    await expect(map.locator('.pt')).toHaveCount(4);
+    await expect(map.locator('.pv')).toHaveCount(77);
+    await expect(map.locator('.rt, .pt text')).toHaveCount(0);
     await page.click('[data-sec="area"]');
-    await expect(page.locator('#estMap .pt')).toHaveCount(4);
-    await expect(page.locator('.es-sites [data-place]')).toHaveCount(5); // รวมที่ไม่อยู่ในเส้นทาง
-    await page.locator('[data-loop]').nth(1).click(); // N
-    await expect(page.locator('[data-loop]').nth(1)).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-loop]').nth(1)).toBeFocused();
-    await expect(page.locator('#estMap .pt')).toHaveCount(2);
-    await expect(page.locator('.es-sites [data-place] b')).toHaveText(['A1', 'A2']);
-    await page.locator('.es-sites [data-place]').first().focus();
+    await expect(map.locator('.pt')).toHaveCount(4);
+    await expect(map.locator('.rt, .pt text')).toHaveCount(0);
+    await expect(page.locator('.es-ride, #estPlace')).toHaveCount(0);
+
+    const n = d.circuits[1]; // N
+    await loop.nth(1).click();
+    await expect(loop.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(loop.nth(1)).toBeFocused();
+    await expect(map.locator('.rt')).toHaveCount(1);
+    await expect(map.locator('.pt text')).toHaveText(['1', '2']);
+    await expect(map.locator('.pt.dim')).toHaveCount(2);
+    await expect(stop.locator('b')).toHaveText(['A1', 'A2']);
+    const mins = (s) => ['ออก', ...C.trip(d, n, s).at.map((v, i, a) => (i === a.length - 1 ? 'กลับถึง ' : '') + Math.round(v) + ' นาที')];
+    await expect(page.locator('.es-ride li small')).toHaveText(mins('day'));
+    const work = async (s) => { const t = C.trip(d, n, s); await expect(page.locator('.es-shift')).toContainText(`ขับรถ ${t.drive} ชม.`); await expect(page.locator('.es-shift b')).toHaveText(`เหลือทำงาน ${t.work} จาก ${t.shift} ชม.`); };
+    await work('day');
+    await page.click('[data-shift="night"]');
+    await expect(page.locator('[data-shift="night"]')).toBeFocused();
+    await expect(page.locator('.es-ride li small')).toHaveText(mins('night'));
+    await work('night');
+
+    await stop.first().focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#estDlg h2')).toHaveText('A1');
-    await page.locator('#estDlg [data-close]').click();
-    await page.locator('#estMap .pt').nth(1).click();
-    const dlg = page.locator('#estDlg'), a2 = d.places.find((p) => p.name === 'A2');
-    await expect(dlg.locator('h2')).toHaveText('A2');
-    await expect(dlg.locator('dd')).toHaveText(['N · จุดที่ 2 จาก 2', '15 กม.', Math.round(a2.day + a2.night).toLocaleString('en-US') + ' ชม./ปี']);
-    await expect(dlg.locator('.rv-row')).toHaveCount(4);
-    await dlg.locator('[data-close]').click();
-    await expect(dlg).toBeHidden();
-    await page.locator('[data-loop]').nth(1).click(); // กดซ้ำ = ทุกวง
-    await page.locator('.es-sites [data-place]').last().click();
-    await expect(dlg.locator('h2')).toHaveText('Wayside X');
-    await expect(dlg.locator('dd')).toHaveCount(1);
-    await dlg.locator('[data-close]').click();
+    await expect(box.locator('.hd b')).toHaveText('A1');
+    await expect(stop.first()).toBeFocused();
+    await map.locator('.pt text').nth(1).locator('..').click({ force: true });
+    const a2 = d.places.find((q) => q.name === 'A2');
+    await expect(box.locator('.hd')).toHaveText(`A2${Math.round(a2.day + a2.night).toLocaleString('en-US')} ชม./ปี · 15 กม. จากจุดก่อนหน้า`);
+    await expect(box.locator('.rv-row')).toHaveCount(4);
+    await expect(stop.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(map.locator('.pt.on text')).toHaveText('2');
+    await stop.nth(1).click(); // กดซ้ำ = เอาออก
+    await expect(box).toHaveCount(0);
+    await map.locator('.pt.dim').first().click({ force: true }); // จุดของวงอื่น = สลับไปวงนั้น
+    await expect(loop.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(box).toHaveCount(1);
+    await loop.nth(0).click(); // กดซ้ำ = เหลือแต่จุด
+    await expect(page.locator('.es-ride, #estPlace')).toHaveCount(0);
+    await page.locator('.chip[data-place]').click();
+    await expect(box.locator('.hd b')).toHaveText('Wayside X');
+    await expect(box.locator('.hd span')).not.toContainText('กม.');
+
     await page.click('[data-sub="go"]');
-    const t = C.travel(d), n = (v) => Math.round(v).toLocaleString('en-US');
-    for (const [k, v] of [['out', t.rounds], ['dist', t.km], ['road', t.hours], ['budget', 300000]]) await expect(page.locator(`[data-kpi="${k}"] b`)).toContainText(n(v));
-    await expect(page.locator('.es-ride')).toHaveCount(2);
-    await expect(page.locator('.es-ride').first().locator('li small')).toHaveText(['16 กม.', '30 กม.', '46 กม.']);
-    await expect(page.locator('.es-heat tbody tr').last().locator('td').last()).toHaveText(n(t.rounds));
+    const t = C.travel(d), f = (v) => Math.round(v).toLocaleString('en-US');
+    for (const [k, v] of [['out', t.rounds], ['dist', t.km], ['road', t.hours], ['budget', 300000]]) await expect(page.locator(`[data-kpi="${k}"] b`)).toContainText(f(v));
+    await expect(page.locator('.es-heat tbody tr').last().locator('td').last()).toHaveText(f(t.rounds));
+    await page.click('[data-sec="over"]'); // จากภาพรวม กดวงหรือจุด = ไปหมวดพื้นที่พร้อมเลือกให้
+    await loop.nth(1).click();
+    await expect(page.locator('[data-sec="area"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(stop).toHaveCount(2);
     expect(out).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+
+  test('งานที่ประเมินก่อนมีความยาวกะ: มีเส้นเวลา ไม่มีแถบหนึ่งกะ', async ({ page }) => {
+    const errors = await openEst(page, 'base');
+    await page.evaluate(() => { const o = JSON.parse(window.__dash); delete o.shift; window.__dash = JSON.stringify(o); });
+    await pick(page, 'a.xlsx');
+    await page.locator('[data-loop]').first().click();
+    await expect(page.locator('.es-ride li')).toHaveCount(4);
+    await expect(page.locator('.es-shift')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

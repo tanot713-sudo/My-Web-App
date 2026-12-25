@@ -175,6 +175,7 @@ def build(cfg, template):
                   "systems": [{**s, "months": r2(s["months"])} for s in systems.values()]},
         "places": list(places.values()), "circuits": circuits,
         "hq": {"name": hq["name"], "lat": hq["lat"], "lng": hq["lng"]} if circuits else None,
+        "shift": {"day": cfg["param"]["day_shift_hours"], "night": cfg["param"]["night_shift_hours"]} if circuits else None,
     }
 
 
