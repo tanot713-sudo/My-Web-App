@@ -20,7 +20,7 @@
   function key(a) { return '<div class="rv-key">' + a.map(function (q) { return '<span><i class="' + q[0] + '"></i>' + q[1] + '</span>'; }).join('') + '</div>'; }
   function kind(k) { return L({ hear: ['นัดศาล', 'Hearing'], dl: ['กำหนดยื่น', 'Filing deadline'], lim: ['ครบอายุความ', 'Limitation date'], task: ['งานที่ต้องทำ', 'To do'] }[k]); }
   function left(q) { var n = M.gapDays(q.d, now()); return q.done ? pill('', L('ผ่านแล้ว', 'Past')) : n < 0 ? pill('err', L('เลย ' + num(-n) + ' วัน', num(-n) + ' days late')) : pill(n <= 7 ? 'warn' : '', n ? L('อีก ' + num(n) + ' วัน', 'In ' + num(n) + ' days') : L('วันนี้', 'Today')); }
-  function item(x, b, s, end) { return '<button type="button" class="rv-li list-row" data-row="' + x.i + '"' + (x.kd === 'case' ? '' : ' data-xt') + '><span class="grow"><b>' + b + '</b><small>' + s + '</small></span>' + end + '</button>'; }
+  function item(x, b, s, end) { return '<button type="button" class="rv-li list-row" data-row="' + x.i + '"' + (x.kd === 'case' || x.kd === 'risk' ? '' : ' data-xt') + '><span class="grow"><b>' + b + '</b><small>' + s + '</small></span>' + end + '</button>'; }
   function hm(d) { return d.getHours() || d.getMinutes() ? ' ' + d.toLocaleTimeString(K.loc(), { hour: '2-digit', minute: '2-digit' }) : ''; }
   /* แถวของวันนัด: แถวย่อยใช้ชื่อเรื่องนำ · วันที่จากแถวคดีใช้ชื่อคดีนำ */
   function dli(q, inCase) { var kid = q.x !== q.c, nm = kid ? q.x.t || kind(q.k) : inCase ? kind(q.k) : q.c.t; return item(q.x, esc(nm), sub([inCase ? '' : kid ? esc(q.c.t) : kind(q.k), day(q.d, q.d.getFullYear() !== now().getFullYear() ? undefined : false) + hm(q.d)]), left(q)); }
@@ -210,5 +210,5 @@
     else return false;
     K.changed(); return true;
   }
-  w.ReportLaw = { secs: secs, act: act, sync: sync, extra: extra, kind: kind, todo: todo, left: left, foot: foot, past: past, hname: hname, RES: RES };
+  w.ReportLaw = { secs: secs, act: act, sync: sync, extra: extra, kind: kind, todo: todo, left: left, foot: foot, past: past, hname: hname, RES: RES, item: item, key: key, sec: sec, sub: sub };
 })(window);
