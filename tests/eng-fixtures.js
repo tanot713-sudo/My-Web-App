@@ -110,7 +110,7 @@ function maintenance(h) {
   const { dom, settle, closeAll, val, sel } = h;
   let XLSX = null; try { XLSX = require('xlsx'); } catch (e) {}
   const T0 = new Date('2026-10-03T10:00:00+07:00').getTime();
-  const tab = (k) => async (p) => { await closeAll(p); await dom(p, `[data-tab="${k}"]`); await settle(p, 500); };
+  const tab = (k) => async (p) => { await closeAll(p); await p.evaluate((k) => { location.hash = k === 'today' ? '' : '#tab=' + k; }, k); await settle(p, 500); };
   return {
     page: 'maintenance.html',
     seed: MNT_SEED,
@@ -130,13 +130,15 @@ function maintenance(h) {
       await p.reload(); await p.waitForSelector('nav.ome-nav'); await settle(p, 700);
     },
     states: [
-      ['base', async (p) => { await settle(p, 500); }],
-      ['filter-empty', async (p) => { await p.fill('#aSearch', 'zzzz'); await settle(p, 300); }],
+      ['tab-today', async (p) => { await tab('today')(p); }],
+      ['dlg-today-new', async (p) => { await dom(p, '#tNew'); await p.evaluate(() => { document.getElementById('wnMore').open = true; }); await settle(p, 250); }],
+      ['base', async (p) => { await tab('assets')(p); }],
+      ['filter-empty', async (p) => { await p.evaluate(() => { document.getElementById('dFilter').open = true; }); await p.fill('#aSearch', 'zzzz'); await settle(p, 300); }],
       ['filter-reset', async (p) => { await p.fill('#aSearch', ''); await settle(p, 300); }],
       ['sites-plans-open', async (p) => { await p.evaluate(() => { document.getElementById('dSites').open = true; document.getElementById('dPlans').open = true; }); await settle(p, 300); }],
       ['dlg-asset-new', async (p) => { await dom(p, '#aAdd'); await settle(p, 250); }],
       ['dlg-asset-error', async (p) => { await dom(p, '#formAsset button[type=submit]'); await settle(p, 250); }],
-      ['dlg-asset-edit', async (p) => { await closeAll(p); await dom(p, '#aList [data-id="e1"] [data-act="edit"]'); await settle(p, 250); }],
+      ['dlg-asset-edit', async (p) => { await closeAll(p); await p.evaluate(() => { location.hash = '#asset=e1'; }); await p.waitForSelector('#aMore'); await dom(p, '#aMore [data-act="edit"]'); await settle(p, 250); }],
       ['dlg-asset-del-blocked', async (p) => { await p.evaluate(() => document.getElementById('eType').value = 'ESC'); await dom(p, '#eDel'); await settle(p, 400); }],
       ['dlg-site', async (p) => { await closeAll(p); await dom(p, '#sList [data-sid="s1"]'); await dom(p, '#sDel'); await settle(p, 300); }],
       ['dlg-site-new-error', async (p) => { await closeAll(p); await dom(p, '#sAdd'); await dom(p, '#formSite button[type=submit]'); await settle(p, 250); }],
@@ -150,10 +152,10 @@ function maintenance(h) {
       ['dlg-insp-ng', async (p) => { await val(p, '#inspBy', 'Somchai'); await dom(p, '[data-res="ng"][data-item="i1"]'); await val(p, '[data-num="i2"]', 40); await dom(p, '[data-res="ok"][data-item="i3"]'); await settle(p, 250); }],
       ['dlg-insp-save-wo', async (p) => { await dom(p, '#inspSave'); await settle(p, 800); }],
       ['dlg-wo-skip', async (p) => { await dom(p, '#wnSkip'); await settle(p, 500); }],
-      ['dlg-wo-new', async (p) => { await closeAll(p); await dom(p, '[data-act="wo-new"]'); await settle(p, 250); }],
+      ['dlg-wo-new', async (p) => { await closeAll(p); await dom(p, '#tNew'); await settle(p, 250); }],
       ['dlg-wo-new-error', async (p) => { await dom(p, '#formWoNew button[type=submit]'); await settle(p, 250); }],
       ['asset-missing', async (p) => { await closeAll(p); await p.evaluate(() => { location.hash = '#asset=zzz'; }); await settle(p, 400); }],
-      ['tab-calendar', async (p) => { await p.evaluate(() => { location.hash = ''; }); await tab('calendar')(p); }],
+      ['tab-calendar', async (p) => { await tab('calendar')(p); }],
       ['calendar-comp', async (p) => { await p.evaluate(() => { document.getElementById('cComp').open = true; }); await settle(p, 300); }],
       ['dlg-batch', async (p) => { await sel(p, '#cSite', 's1'); await sel(p, '#cFreq', 'M3'); await dom(p, '#cBatch'); await settle(p, 700); }],
       ['dlg-batch-next', async (p) => { await dom(p, '#inspNext'); await settle(p, 500); }],
@@ -161,9 +163,10 @@ function maintenance(h) {
       ['wo-filter-all', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); }],
       ['wo-filter-empty', async (p) => { await sel(p, '#wfStatus', 'cancel'); await settle(p, 300); }],
       ['dlg-wo', async (p) => { await sel(p, '#wfStatus', ''); await settle(p, 300); await dom(p, '#wList [data-wid="w1"]'); await settle(p, 600); }],
-      ['dlg-wo-edit', async (p) => { await dom(p, '#woPartAdd'); await sel(p, '#woStatus', 'done'); await val(p, '#woLabor', 300); await settle(p, 250); }],
+      ['dlg-wo-close', async (p) => { await dom(p, '[data-step="close"]'); await settle(p, 250); await dom(p, '#woClose'); await settle(p, 500); }],
+      ['dlg-wo-edit', async (p) => { await p.evaluate(() => { document.querySelector('[data-panel="woMore"]').click(); }); await dom(p, '#woPartAdd'); await val(p, '#woLabor', 300); await sel(p, '#woStatus', 'done'); await dom(p, '[data-panel="woMore"]'); await settle(p, 250); }],
       ['dlg-wo-nochange', async (p) => { await closeAll(p); await dom(p, '#wList [data-wid="w2"]'); await settle(p, 500); await dom(p, '#formWo button[type=submit]'); await settle(p, 250); }],
-      ['tab-io', async (p) => { await tab('io')(p); }],
+      ['tab-io', async (p) => { await tab('io')(p); await p.evaluate(() => { document.querySelectorAll('#tab-io details').forEach((d) => { d.open = true; }); }); await settle(p, 250); }],
       ['io-bad-file', async (p) => { await p.setInputFiles('#ioFile', { name: 'bad.xlsx', mimeType: 'application/octet-stream', buffer: estCostXlsx(XLSX, 'bad') }); await settle(p, 900); }],
       ['io-preview', async (p) => { await p.setInputFiles('#ioFile', { name: 'input.xlsx', mimeType: 'application/octet-stream', buffer: estCostXlsx(XLSX) }); await p.waitForSelector('[data-pv="counts"]', { timeout: 10000 }).catch(() => {}); await settle(p, 500); }],
       ['io-overwrite', async (p) => { await dom(p, '[data-ow]'); await settle(p, 300); }],
@@ -356,7 +359,7 @@ function rdSheet(key) {
   const rows = [];
   const N = 14;
   const hdr = {
-    maintenance: ['Work Order', 'Equipment No', 'Equipment Type', 'Downtime', 'Plan Finish', 'Actual Start', 'Actual End', 'Material Cost', 'Labor Cost', 'Status', 'Failure Mode', 'Work Order Type', 'Line'],
+    maintenance: ['Work Order', 'Equipment No', 'Equipment Type', 'Downtime', 'Plan Finish', 'Actual Start', 'Actual End', 'Material Cost', 'Labor Cost', 'Status', 'Failure Mode', 'Work Order Type', 'Line', 'Reported Date', 'Priority', 'Assignee', 'Province', 'Location', 'Building', 'Floor', 'Room'],
     project: ['Project', 'Task', 'Customer', 'Owner', 'Start Date', 'End Date', 'Actual', 'Plan', 'SPI', 'Status', 'Cost', 'Duration'],
     legal: ['Matter ID', 'Client', 'Practice Area', 'Attorney', 'Billable Hours', 'Amount Billed', 'Amount Collected', 'Status', 'Open Date', 'Close Date', 'Court Date', 'Role'],
     risk: ['Risk Name', 'Risk Category', 'Severity', 'Likelihood', 'Risk Level', 'Mitigation', 'Residual', 'Reference', 'Status', 'Risk Owner', 'Identified Date', 'Closed Date'],
@@ -371,7 +374,8 @@ function rdSheet(key) {
   for (let i = 0; i < N; i++) {
     const st = pick(['Open', 'In Progress', 'Closed', 'Overdue'], i);
     const r = {
-      maintenance: () => ['WO-' + (100 + i), 'EQ-' + (i % 5), pick(['Escalator', 'Lift', 'PSD', 'Pump'], i), (i % 4) * 2.5, RD_D(30 - i), RD_D(32 - i), RD_D(31 - i), 1200 + i * 150, 800 + i * 90, pick(['Closed', 'Open', 'In Progress'], i), pick(['Wear', 'Electrical', 'Jam'], i), pick(['PM', 'CM'], i), pick(['Line A', 'Line B'], i)],
+      maintenance: () => ['WO-' + (100 + i), 'EQ-' + (i % 5), pick(['Escalator', 'Lift', 'PSD', 'Pump'], i), (i % 4) * 2.5, RD_D(30 - i), RD_D(32 - i), RD_D(31 - i), 1200 + i * 150, 800 + i * 90, pick(['Closed', 'Open', 'In Progress'], i), pick(['Wear', 'Electrical', 'Jam'], i), pick(['PM', 'CM'], i), pick(['Line A', 'Line B'], i),
+        RD_D(33 - i), pick(['High', 'Normal'], i), pick(['Somchai', 'Somsri'], i), ['Bangkok', 'Bangkok', 'Chiang Mai', 'Phuket', 'Bangkok'][i % 5], ['Center 1', 'Center 1', 'Center 2', 'Center 3', 'Center 1'][i % 5], pick(['Building A', 'Building A', 'Building B', 'Building C', 'Building A'], i % 5), String(i % 5 + 1), 'Room ' + (i % 5 + 1) + '01'],
       project: () => ['Project ' + (i % 3), 'Task ' + i, pick(['ACME', 'Globex'], i), pick(['Somchai', 'Somsri'], i), RD_D(60 - i * 2), RD_D(20 - i), 40 + i * 4, 50 + i * 3, 0.7 + (i % 5) * 0.12, pick(['On track', 'Delayed', 'Done'], i), 10000 + i * 900, 10 + i],
       legal: () => ['M-' + i, pick(['ACME', 'Globex', 'Initech'], i), pick(['Corporate', 'Litigation'], i), pick(['Anan', 'Boon'], i), 4 + i, 20000 + i * 1500, 15000 + i * 1000, pick(['Open', 'Closed', 'Pending'], i), RD_D(90 - i * 3), i % 3 ? null : RD_D(5), RD_D(-i), pick(['Lead', 'Associate'], i)],
       risk: () => ['Risk ' + i, pick(['Operational', 'Financial', 'Safety'], i), (i % 5) + 1, ((i * 2) % 5) + 1, ((i % 5) + 1) * (((i * 2) % 5) + 1), 'Mitigation ' + i, (i % 4) + 1, 'REF-' + i, pick(['Open', 'Mitigated', 'Closed'], i), pick(['Nok', 'Mali'], i), RD_D(80 - i * 3), i % 3 ? null : RD_D(4)],
@@ -408,6 +412,7 @@ function rdXlsx(XLSX, key) {
 function reportDashboard(h) {
   const { dom, settle, closeAll } = h;
   let XLSX = null; try { XLSX = require('xlsx'); } catch (e) {}
+  const setTpl = async (p, v) => { await p.evaluate((k) => { const A = window.TanotDashboard; A.getState().domainOverride = k; A.renderDashboard(); }, v); await settle(p, 700); };
   const upload = (key) => async (p) => {
     await closeAll(p);
     await p.setInputFiles('#fileInput', { name: key + '.xlsx', mimeType: 'application/octet-stream', buffer: rdXlsx(XLSX, key) });
@@ -416,35 +421,29 @@ function reportDashboard(h) {
     await p.waitForFunction(() => { const v = document.getElementById('dashboardView'); return v && v.offsetParent; }, null, { timeout: 12000 }).catch(() => {});
     await settle(p, 900);
     // ตรวจจับแม่แบบอัตโนมัติไม่เลือกโมดูลโดเมนให้ทุกชุดข้อมูล — ล็อกแม่แบบเป็นของโมดูลที่กำลังทดสอบ (ผู้ใช้ทำได้เองจากตัวเลือก "แม่แบบ")
-    await p.evaluate((k) => { const el = document.getElementById('domainOverrideSel'); if (el) { el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); } }, key === 'legal-lit' ? 'legal' : key);
-    await settle(p, 1000);
+    await setTpl(p, key === 'legal-lit' ? 'legal' : key);
   };
   const states = [];
-  const section = (n) => async (p) => { await dom(p, `[data-section-page="${n}"]`); await settle(p, 500); };
+  const must0 = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
   const view = (n) => async (p) => { await closeAll(p); await dom(p, `#viewTabs [data-view="${n}"]`); await settle(p, 700); };
   const menu = (trig) => async (p) => {
     await closeAll(p); await view('dashboard')(p);
     await dom(p, '#utilityHamburgerBtn'); await settle(p, 300);
-    await dom(p, `.utility-menu-item[data-trigger="${trig}"]`); await settle(p, 600);
+    await dom(p, `#utilityMenuPanel [data-trigger="${trig}"]`); await settle(p, 600);
   };
   ['maintenance', 'project', 'legal', 'legal-lit', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational'].forEach((k) => {
     states.push(['dash-' + k, upload(k)]);
-    ['projects', 'analytics', 'details'].forEach((n) => states.push(['dash-' + k + '-' + n, section(n)]));
-    if (k === 'legal-lit') {
-      states.push(['legal-lit-detail', async (p) => { await closeAll(p); await dom(p, '[data-section-page="projects"]'); await settle(p, 600); await dom(p, '.lg-detail-btn'); await settle(p, 700); }]);
-      states.push(['legal-lit-detail-close', async (p) => { await dom(p, '.lg-modal-close'); await settle(p, 400); }]);
+    states.push(['dash-' + k + '-row', async (p) => { const n = await p.evaluate(() => { const b = document.querySelector('#rdView [data-row]'); if (b) b.click(); return !!b; }); await settle(p, n ? 400 : 0); }]);
+    if (k === 'maintenance') {
+      ['pm', 'cm', 'sla', 'hr', 'pl'].forEach((n) => states.push(['mnt-' + n, async (p) => { await closeAll(p); await must0(p, `[data-sec="${n}"]`); await settle(p, n === 'pl' ? 900 : 400); }]));
+      ['1', '2', '3', '4', '5'].forEach((n) => states.push(['mnt-place-' + n, async (p) => { await dom(p, '#rvPlace .rv-li[data-go]'); await settle(p, 900); }]));
     }
     if (k === 'finance') {
-      states.push(['mode-analysis', async (p) => { await dom(p, '[data-dbmode="analysis"]'); await settle(p, 600); }]);
-      states.push(['mode-table', async (p) => { await dom(p, '[data-dbmode="table"]'); await settle(p, 600); }]);
-      states.push(['mode-exec', async (p) => { await dom(p, '[data-dbmode="executive"]'); await settle(p, 600); }]);
       states.push(['utility-menu', async (p) => { await dom(p, '#utilityHamburgerBtn'); await settle(p, 500); }]);
-      ['bookmarkBtn', 'bookmarksBtn', 'versionBtn', 'auditBtn', 'dashboardStyleBtn', 'dashboardBgBtn', 'autoSummaryBtn'].forEach((t) => states.push(['menu-' + t, menu(t)]));
-      states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#final25DbFilterBtn'); await settle(p, 500); }]);
-      states.push(['dlg-design', async (p) => { await closeAll(p); await dom(p, '#dashboardDesignBtn'); await settle(p, 500); }]);
-      states.push(['palette', async (p) => { await closeAll(p); await dom(p, '#commandPaletteBtn'); await settle(p, 500); }]);
+      ['bookmarkBtn', 'bookmarksBtn', 'dashboardBgBtn', 'autoSummaryBtn'].forEach((t) => states.push(['menu-' + t, menu(t)]));
+      states.push(['dlg-filters', async (p) => { await closeAll(p); await dom(p, '#rdFilterBtn'); await settle(p, 500); }]);
       states.push(['view-table', view('table')]);
-      ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await dom(p, '#' + b); await settle(p, 600); }]));
+      ['addRowBtn', 'addColBtn', 'addFormulaColBtn', 'dataHealthBtn', 'freezeColBtn', 'groupByBtn', 'saveReportBtn'].forEach((b) => states.push(['table-' + b, async (p) => { await closeAll(p); await p.evaluate((x) => { const q = document.getElementById(x).closest('[data-pane]'); if (q) document.querySelector(`#shTabs [data-tab="${q.dataset.pane}"]`).click(); }, b); await dom(p, '#' + b); await settle(p, 600); }]));
       states.push(['view-custom', view('custom')]);
       // กล่องแบบกำหนดเอง: ป๊อปโอเวอร์เพิ่มกล่อง → เพิ่มทุกชนิด (กล่อง KPI/กราฟ/ตาราง/ข้อความ + แม่แบบ) แล้วเปิดตั้งค่ากล่อง
       const must = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
@@ -454,15 +453,21 @@ function reportDashboard(h) {
         await settle(p, 300); await must(p, `.add-widget-pick [data-type="${k}"]`); await settle(p, 700);
       }]));
       states.push(['custom-add-template', async (p) => { await must(p, '#addWidgetBtn'); await settle(p, 300); await must(p, '.add-widget-pick [data-template="maintenance"]'); await settle(p, 1800); }]);
+      states.push(['custom-more', async (p) => { await closeAll(p); await must(p, '#customMoreBtn'); await settle(p, 400); }]);
+      states.push(['custom-import', async (p) => { await closeAll(p); await must(p, '#loadTemplateBtn'); await settle(p, 500); }]);
+      ['model', 'measures', 'parameters', 'quality'].forEach((k) => states.push(['bi-' + k, async (p) => { await closeAll(p); await p.evaluate((x) => window.TanotDashboard.openBIModal(x), k); await settle(p, 400); }]));
+      states.push(['bi-pick', async (p) => { await dom(p, '.bi-cancel'); await must(p, '#addWidgetBtn'); await must(p, '.add-widget-pick [data-special="measure"]'); await settle(p, 400); }]);
+      states.push(['bi-pick-close', async (p) => { await dom(p, 'dialog[open] [data-no]'); await settle(p, 300); }]);
       states.push(['custom-widget-config', async (p) => { await closeAll(p); await must(p, '#customView .grid-stack-item [data-act="edit"], #customView .cw-edit, #customView .grid-stack-item button'); await settle(p, 600); }]);
       // ตาราง: เมนูตัวกรองของหัวคอลัมน์ + สี/จัดรูปแบบเซลล์
-      states.push(['table-col-filter', async (p) => { await closeAll(p); await view('table')(p); await must(p, '#dataTable .th-fbtn'); await settle(p, 500); }]);
-      states.push(['table-cell-color', async (p) => { await closeAll(p); await p.evaluate(() => { const c = document.querySelector('#dataTable td[data-col]'); if (c) c.click(); }); await must(p, '#cellColorBtn'); await settle(p, 500); }]);
+      states.push(['table-col-filter', async (p) => { await closeAll(p); await view('table')(p); await must(p, '#dataTable .th-menu'); await settle(p, 500); }]);
+      states.push(['table-col-filter-dlg', async (p) => { await must(p, '#filterPopover [data-m="filter"]'); await settle(p, 500); }]);
+      states.push(['table-cell-color', async (p) => { await closeAll(p); await p.evaluate(() => { const c = document.querySelector('#dataTable td[data-col]'); if (c) c.click(); }); await must(p, '#shTabs [data-tab="home"]'); await must(p, '#cellColorBtn'); await settle(p, 500); }]);
       states.push(['table-cell-style', async (p) => { await closeAll(p); await must(p, '#cellStyleBtn'); await settle(p, 500); }]);
       states.push(['table-cond-format', async (p) => { await closeAll(p); await must(p, '#condFormatToolbarBtn'); await settle(p, 500); }]);
     }
   });
-  // ท้ายสุด (รีโหลดหน้า = ล้างสถานะในหน้า): บันทึกเป็นรายงาน → รีโหลดเห็นการ์ด "ทำค้างไว้"/"รายงานของฉัน" → ดำเนินการต่อ → ไฟล์หลายชีต (ตัวเลือกชีต/แถวหัวตาราง)
+  // ท้ายสุด (รีโหลดหน้า = ล้างสถานะในหน้า): บันทึกเป็นรายงาน → รีโหลดเห็นรายงานใน "รายงานของฉัน" → เปิด → ไฟล์หลายชีต (ตัวเลือกชีต/แถวหัวตาราง)
   const must2 = async (p, sel) => { if (!(await dom(p, sel))) throw new Error('ไม่พบ ' + sel); };
   states.push(['save-report', async (p) => {
     await closeAll(p); await must2(p, '#saveReportBtn'); await settle(p, 500);
@@ -471,10 +476,9 @@ function reportDashboard(h) {
   states.push(['resume-cards', async (p) => {
     await p.reload({ waitUntil: 'load' }); await p.waitForSelector('nav.ome-nav', { timeout: 30000 }); await settle(p, 1500);
     await p.addScriptTag({ path: require('path').join(__dirname, 'theme-audit-page.js') }); // รีโหลด = ตัวตรวจในหน้าหาย ใส่ใหม่
-    if (!(await p.evaluate(() => { const c = document.getElementById('resumeCard'); return !!(c && c.offsetParent); }))) throw new Error('ไม่เห็นการ์ดทำค้างไว้');
+    if (!(await p.evaluate(() => { const c = document.querySelector('#reportsList .open-report'); return !!(c && c.offsetParent); }))) throw new Error('ไม่เห็นรายงานที่บันทึกไว้');
   }]);
-  const setTpl = async (p, v) => { await p.evaluate((k) => { const el = document.getElementById('domainOverrideSel'); if (el) { el.value = k; el.dispatchEvent(new Event('change', { bubbles: true })); } }, v); await settle(p, 900); };
-  states.push(['resume', async (p) => { await must2(p, '#resumeBtn'); await settle(p, 1500); await setTpl(p, 'organizational'); }]);
+  states.push(['resume', async (p) => { await must2(p, '#reportsList .open-report'); await settle(p, 1500); await setTpl(p, 'organizational'); }]);
   const multi = () => {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Name', 'Qty'], ['A', 1], ['B', 2]]), 'Sheet A');
@@ -487,7 +491,7 @@ function reportDashboard(h) {
   states.push(['sheet-single', async (p) => { await must2(p, '#sheetModeSingle'); await settle(p, 400); await must2(p, '#sheetChips .chip'); await settle(p, 900); await setTpl(p, 'none'); }]);
   return {
     page: 'report-dashboard.html',
-    overlay: '#filterPopover,#utilityMenuPanel,.lg-modal-ov',
+    overlay: '#filterPopover,#utilityMenuPanel',
     seed: {},
     init: 'window.TANOT_AI = { enabled: false };',
     user: null,
@@ -495,9 +499,13 @@ function reportDashboard(h) {
   };
 }
 
-const ALLOW = [];
+const ALLOW = [
+  { page: /report-dashboard/, metric: 'controlBorder', sel: /cell-in/, why: 'ช่องในตารางแบบโปรแกรมตาราง ขอบคือเส้นตาราง' },
+  { page: /report-dashboard/, metric: 'mobileCrowd', sel: /cell-in|rv-kpi|thead > tr > th|rv-mx|rv-zp/, why: 'แถบตัวเลขเดียวแบ่งด้วยเส้น / หัวเดือนในปฏิทิน / ช่องของตารางความเสี่ยง / หมุดบนแผนที่ (มีรายการข้างๆ ให้กดแทน) ติดกันโดยออกแบบ' },
+  { page: /report-dashboard/, metric: 'mobileAlign', sel: /rv-zp/, why: 'หมุดวางตามพิกัดบนแผนที่' }
+];
 
 function targets(h) {
   return [tax(h), electrical(h), maintenance(h), runPage(h), cad(h), reportDashboard(h)];
 }
-module.exports = { targets, ALLOW, NOW };
+module.exports = { rdSheet, rdLitigation, targets, ALLOW, NOW };

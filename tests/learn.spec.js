@@ -53,6 +53,51 @@ test('fsrs.js ให้ผลตรงกับตัวจัดตาราง
   expect(checked).toBe(400 * 18);
 });
 
+/* ── FSRS-6 (การ์ดภาษา): สถานะความจำตรงกับ ts-fsrs ── */
+test('schedule6: stability/difficulty ตรงกับ FSRS-6 ของ ts-fsrs ทุกลำดับคะแนน + การ์ดเดิม', async () => {
+  const { FSRS6Model, FSRS6_DEFAULT_WEIGHTS } = require('ts-fsrs/models/fsrs-6');
+  const model = FSRS6Model.create({ config: { weights: [...FSRS6_DEFAULT_WEIGHTS], enableShortTerm: true, numRelearningSteps: 0 } });
+  const rand = rng(20261224);
+  const bad = [];
+  for (let c = 0; c < 300; c++) {
+    let t = NOW.getTime();
+    // การ์ดใหม่ / การ์ดที่สูตรเดิมเขียนไว้ (คำนวณต่อจาก stability เดิม)
+    let card = c % 2 ? FS.schedule({}, 1 + (c % 4), t) : {};
+    let ref = c % 2 ? { stability: card.stability, difficulty: card.difficulty } : null;
+    for (let i = 0; i < 15; i++) {
+      const last = card.lastReview || t;
+      const r = rand();
+      t = r < 0.15 ? t : r < 0.3 ? t + 3600e3 : r < 0.7 ? Math.max(t, card.dueAt || t) : t + Math.floor(rand() * 90 * DAY);
+      const days = (t - last) / DAY;
+      const rating = 1 + Math.floor(rand() * 4);
+      ref = model.step({ memoryState: ref, rating, elapsedDays: days < 1 ? 0 : days });
+      const n = FS.schedule6(card, rating, t);
+      const near = (a, b) => Math.abs(a - b) <= 1e-5 * Math.max(1, Math.abs(b));
+      const want = rating === 1 ? 10 * 60e3 : Math.min(365, model.nextInterval(ref, 0.9)) * DAY;
+      if (!near(n.stability, ref.stability) || !near(n.difficulty, ref.difficulty) || n.dueAt - t !== want || FS.preview6(card, rating, t) !== want) bad.push({ c, i, rating, days, n, ref, want });
+      card = { ...card, ...n };
+    }
+  }
+  expect(bad.slice(0, 2)).toEqual([]);
+});
+
+test('schedule6: ช่วงห่างยาวขึ้นจริง, ค่าเสียไม่ทำให้พัง, ฟิลด์ชุดเดียวกับสูตรเดิม', () => {
+  let t = NOW.getTime(), card = {};
+  const gaps = [];
+  for (let i = 0; i < 6; i++) { card = FS.schedule6(card, 3, t); gaps.push((card.dueAt - t) / DAY); t = card.dueAt; }
+  expect(gaps).toEqual([2, 11, 46, 163, 365, 365]);
+  const T0 = NOW.getTime();
+  expect(Object.keys(FS.schedule6({}, 3, T0)).sort()).toEqual(Object.keys(FS.schedule({}, 3, T0)).sort());
+  const junk = [null, undefined, { dueAt: 1 }, { stability: 0 }, { stability: 'x', difficulty: 'y' }, { stability: NaN, difficulty: 99, lastReview: 5 },
+    { stability: 5 }, { stability: 5, difficulty: 0, lastReview: T0 + 9 * DAY }, { stability: 1e9, difficulty: 5, lastReview: T0 - DAY }, { stability: 5, difficulty: 5, lastReview: 'zz' }];
+  for (const j of junk) for (const r of [1, 2, 3, 4]) {
+    const n = FS.schedule6(j, r, T0);
+    for (const k of Object.keys(n)) expect(Number.isFinite(n[k]), JSON.stringify(j) + ' ' + r + ' ' + k).toBe(true);
+    expect(n.dueAt).toBeGreaterThan(T0);
+    expect(n.dueAt - T0).toBeLessThanOrEqual(365 * DAY);
+  }
+});
+
 /* ── วันติดต่อกันแบบมีวันพัก ── */
 function days(list) { const o = {}; list.forEach((d) => { o[d] = true; }); return o; }
 
@@ -125,7 +170,7 @@ async function openWith(page, path, seed) {
   }, seed);
   await page.clock.setFixedTime(NOW);
   await page.goto(path, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav');
+  await page.waitForSelector('nav.ome-nav', { state: path === '/typing.html' ? 'attached' : 'visible' }); // หน้าเกมซ่อนแถบเว็บ
   return errors;
 }
 const summary = (p) => p.evaluate(() => window.LearnCore.summary());
@@ -169,7 +214,7 @@ test('ย้าย XP เดิมจากหลายหน้า: ยอด�
 
 test('หน้าเรียนให้ XP เข้าระบบกลางตอนผ่านแบบฝึก (โค้ดหน้าเดิมเรียก LearnCore.award ก่อนบันทึกคีย์ตัวเอง)', async ({ page }) => {
   const errors = await openWith(page, '/typing.html', { 'tanot:music:xp': '100' });
-  // หน้าพิมพ์ดีด: ไม่มี XP เดิม — จบรอบจับเวลา = 10
+  // หน้าสอนพิมพ์: ไม่มี XP เดิม — จบรอบจับเวลา = 10
   const before = await summary(page);
   expect(before.legacy).toBe(100);
   await page.evaluate(() => window.LearnCore.award('typing', 10));
@@ -203,7 +248,7 @@ function readLawIdb() {
   });
 }
 
-test('ทบทวนวันนี้: การ์ดกฎหมาย/ภาษา/ธุรกิจรวมกอง ให้คะแนนแล้วบันทึกกลับที่เดิมด้วยสูตรเดิม + ได้ XP', async ({ page }) => {
+test('ทบทวนวันนี้: การ์ดกฎหมาย/ภาษา/ธุรกิจรวมกอง ให้คะแนนแล้วบันทึกกลับที่เดิมด้วยสูตรของแหล่งนั้น + ได้ XP', async ({ page }) => {
   const t0 = NOW.getTime();
   const lawCard = { id: 'n1', subj: 'แพ่ง', q: 'มาตรา 149', a: 'นิติกรรม', createdAt: t0 - 10 * DAY, srsIdx: 1, dueAt: t0 - DAY, stability: 3, difficulty: 5, lastReview: t0 - 4 * DAY, reps: 1, lapses: 0 };
   const errors = await openWith(page, '/credits.html', {
@@ -238,9 +283,9 @@ test('ทบทวนวันนี้: การ์ดกฎหมาย/ภ�
   expect(law).toEqual({ ...lawCard, ...expLaw });
   const act = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:barprep:activity')));
   expect(act).toEqual([{ t: 'review', ts: t0 }]);
-  // ภาษา: ทั้ง record แทนด้วยผล FSRS (เหมือน recordSrs ในหน้าภาษา) ใบอื่นไม่ถูกแตะ
+  // ภาษา: ทั้ง record แทนด้วยผล FSRS-6 (เหมือน recordSrs ในหน้าภาษา) ใบอื่นไม่ถูกแตะ
   const srs = await page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:srs')));
-  expect(srs['lang-en::vocab-basic::0']).toEqual(withNow(t0, () => ORIG.langCopy({ stability: 1, difficulty: 6, lastReview: t0 - 2 * DAY, dueAt: t0 - 1000, reps: 1, lapses: 1, srsIdx: 0 }, 3)));
+  expect(srs['lang-en::vocab-basic::0']).toEqual(FS.schedule6({ stability: 1, difficulty: 6, lastReview: t0 - 2 * DAY, dueAt: t0 - 1000, reps: 1, lapses: 1, srsIdx: 0 }, 3, t0));
   expect(srs['lang-en::vocab-basic::9']).toEqual({ dueAt: t0 + 9 * DAY });
   // ธุรกิจ: ขั้นบันได 3 → 7 วัน
   const biz = await page.evaluate(() => JSON.parse(localStorage.getItem('lbe:business:srs')));
@@ -269,7 +314,7 @@ test('ทบทวนวันนี้: ไม่มีข้อมูล → e
   await page.keyboard.press('1');
   await expect(page.locator('#rvArea .empty')).toContainText('ทบทวนครบแล้ว 1 ใบ');
   const k = await page.evaluate(() => JSON.parse(localStorage.getItem('lang-practice:srs')).k);
-  expect(k).toMatchObject({ stability: 0.5, difficulty: 7, lapses: 1, srsIdx: -1 }); // การ์ดใหม่ตอบ Again: 5 − (1 − 3)
+  expect(k).toMatchObject({ stability: 0.212, difficulty: 6.4133, lapses: 1, srsIdx: -1 }); // FSRS-6 การ์ดใหม่ตอบ Again: S0 = w0, D0 = w4
   expect(errors).toEqual([]);
 });
 

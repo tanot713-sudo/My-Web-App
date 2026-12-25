@@ -1,12 +1,13 @@
 /* game-theme.css — ธีมของหน้าเกม (games.html + หน้าเริ่มของ rpg.html) · โหลดหลัง theme.css · <body class="game">
    ข้อยกเว้นที่เจ้าของสั่ง 2026-12-22 "ธีมเกมไม่ใช่เว็บ": สีและฟอนต์ของสองหน้านี้อยู่ที่ไฟล์นี้ไฟล์เดียว (ตัวแปร --game-*)
    แล้วโยงกลับเข้า --ome-* บน body เพื่อให้ปุ่ม/กล่อง/แถบเมนูของกลางเป็นหน้าตาเกมเอง มืดเสมอทุกธีม/สีเน้น
+   (ยกเว้น body.space = codespace.html + coding.html ที่มีชุดสว่างตามปุ่มโหมดของเว็บ เจ้าของสั่ง 2026-12-23)
    หน้าอื่นห้ามลิงก์ไฟล์นี้ (theme-guards.mjs ตรวจ) · กฎเต็ม: docs/rules/games.md */
 body.game{
   --ome-fill:color-mix(in srgb, var(--ome-text-1) 8%, transparent); --ome-fill-hover:color-mix(in srgb, var(--ome-text-1) 14%, transparent); --ome-seg-on:color-mix(in srgb, var(--ome-text-1) 24%, var(--ome-surface-1)); /* คิดใหม่จากสีข้อความของธีมเกม — ค่าที่ :root ผูกกับสีของธีมเว็บ */
   --game-night:#06130f; --game-plate:#0f241d; --game-plate-2:#17342a; --game-line:#2c4d40; --game-ctrl:#74998a;
   --game-ink:#f6eeda; --game-dim:#b3c6ba; --game-faint:#7f9a8c;
-  --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600;
+  --game-gold:#f4bf57; --game-gold-hi:#ffdf94; --game-gold-lo:#c98a2b; --game-on-gold:#241600; --game-gold-top:#ffffff;
   --game-jade:#43e2b1; --game-jade-soft:#123c30; --game-firefly:#ffe9a8;
   --game-err:#ff8d7c; --game-err-fill:#b9322b; --game-warn:#ffc46b; --game-white:#ffffff;
   --game-shade:rgba(3,12,9,.72); --game-clear:rgba(6,19,15,0);
@@ -41,7 +42,7 @@ html:has(> body.game){background:#06130f;color-scheme:dark}
 .game .btn:not(.primary,.danger,.ghost){background:var(--game-plate-2);border-color:transparent}
 .game .btn:not(.primary,.danger,.ghost):hover{background:var(--game-line)}
 .game .btn.primary{background:linear-gradient(180deg,var(--game-gold-hi) 0 50%,var(--game-gold) 50% 100%);border-color:transparent;color:var(--game-on-gold);font-weight:700}
-.game .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--game-white) 0 50%,var(--game-gold-hi) 50% 100%)}
+.game .btn.primary:hover:not(:disabled){background:linear-gradient(180deg,var(--game-gold-top) 0 50%,var(--game-gold-hi) 50% 100%)}
 .game .btn.lg{min-height:54px;padding:0 30px;font-size:var(--ome-fs-lg)}
 .game .btn.ghost{color:var(--game-ink)}
 /* clip-path ตัดเส้นโฟกัสด้านนอก — วงโฟกัสจึงอยู่ด้านใน */
@@ -86,3 +87,78 @@ html:has(> body.game){background:#06130f;color-scheme:dark}
 .g-racing{--g:#ff4d5e;--g-lo:#4a1229;--g-hi:#ffc9b8}
 .g-words{--g:#4fd0f0;--g-lo:#0a4468;--g-hi:#c4effb}
 .g-law{--g:#f0b45e;--g-lo:#5a1526;--g-hi:#ffd9c2}
+.g-codespace{--g:#8b7bff;--g-lo:#2a1d63;--g-hi:#d6ceff}
+
+/* ── เกมเขียนโค้ดกู้ยาน (codespace.html): โครงเดียวกัน เปลี่ยนเป็นสีอวกาศ ── */
+html:has(> body.game.space){background:#0a0a1f}
+body.game.space{
+  --game-night:#0a0a1f; --game-plate:#17163a; --game-plate-2:#252353; --game-line:#3b3878; --game-ctrl:#8a86c9;
+  --game-ink:#f3f1ff; --game-dim:#bdb9e6; --game-faint:#918dc4;
+  --game-gold:#ffc75a; --game-gold-hi:#ffe3a1; --game-gold-lo:#c98a2b; --game-on-gold:#241600;
+  --game-jade:#5fe6ff; --game-jade-soft:#123a55;
+  --game-shade:rgba(8,8,28,.72); --game-clear:rgba(10,10,31,0);
+  --sp-sky:#1b1648; --sp-ground:#5b3a6e; --sp-ground-lo:#452a59; --sp-ground-hi:#74508a;
+  --sp-tile:#a98bc4; --sp-tile-hi:#c4aada; --sp-tile-lo:#6d4c86;
+  --sp-rock:#83609a; --sp-rock-hi:#a27fb8; --sp-rock-lo:#38214a;
+  --sp-hull:#eef0ff; --sp-hull-lo:#aab0dc; --sp-dark:#1d1b40; --sp-off:#34315f; --sp-planet:#e2795f; --sp-planet-lo:#a8475a; --sp-ring:#f3c9a0;
+  --sp-dawn:#f47c7c; --sp-star:#8f8ad0; --ome-info-ink:#8fd0ff; --sp-p1:#f0824f; --sp-p2:#7fd4f5; --sp-p3:#c58af0; --sp-p4:#5fcf9f; --sp-p5:#f5cf6b;
+  --sp-shadow:rgba(8,8,28,.72); --sp-edge:rgba(10,10,31,0); --sp-bad:#4a2444; --sp-bub:#2b2860; --sp-screen:#e9e7ff; --sp-screen-hi:#34316e; --sp-screen-key:#7ff0e4; --sp-screen-bad:#ffb3a6; --game-gold-lip:#e09a32; --sp-float:0 6px 20px rgba(4,4,20,.4); --sp-tip:#3a3038; --sp-tip-ink:#ffc75a;
+}
+/* โหมดสว่างของหน้าอวกาศ: ตามปุ่มสว่าง/มืดของเว็บ (theme-boot.js) — เปลี่ยนเฉพาะค่าสี ห้ามมีกฎหน้าตาแยกโหมด
+   ทองใช้เป็นพื้นปุ่ม/ดาวเท่านั้น ตัวหนังสือเน้นและเส้นใช้ม่วงเข้มเพราะทองบนพื้นขาวอ่านไม่ออก */
+html[data-theme="light"]:has(> body.game.space){background:#f0eeff;color-scheme:light}
+[data-theme="light"] body.game.space{
+  --game-night:#f0eeff; --game-plate:#ffffff; --game-plate-2:#dcd6f8; --game-line:#c8c0ee; --game-ctrl:#7a73b5;
+  --game-ink:#1c1842; --game-dim:#524c84; --game-faint:#67618f;
+  --game-gold:#ffc247; --game-gold-hi:#ffd985; --game-gold-lo:#96600c; --game-gold-top:#ffe9b8;
+  --game-jade:#006e8a; --game-jade-soft:#d5f1f7; --game-err:#b52a24; --game-warn:#855000;
+  --game-shade:rgba(240,238,255,.72); --game-clear:rgba(240,238,255,0);
+  --sp-sky:#eae6ff; --sp-ground:#c9b3e0; --sp-ground-lo:#a98fc6; --sp-ground-hi:#dccbee;
+  --sp-dawn:#cfe6ff; --sp-star:#ffffff; --sp-shadow:rgba(28,24,66,.2); --sp-edge:#96600c; --sp-bad:#ffe6e4; --sp-bub:#ffffff; --sp-screen:#e9e7ff; --sp-screen-hi:#34316e; --sp-screen-key:#7ff0e4; --sp-screen-bad:#ffb3a6; --game-gold-lip:#eba21c; --sp-float:0 1px 0 #d9d2f5,0 8px 24px rgba(70,50,150,.16); --sp-tip:#fff1cf; --sp-tip-ink:#96600c;
+  --ome-accent:#5636c9; --ome-accent-strong:#43279f; --ome-on-accent:#ffffff; --ome-brand:#5636c9; --ome-brand-dk:#43279f; --ome-info-ink:#1f5fa8;
+  --ome-scrim:rgba(28,24,66,.45);
+  color-scheme:light;
+}
+/* หน้าอวกาศใช้มุมมนนุ่มแทนมุมตัดของเกมอื่น (เจ้าของเลือก 2026-12-23) ให้เข้ากับหุ่นและฉาก 3D */
+.game.space :is(.btn,.chip,.card,.input,.callout,.g-frame){clip-path:none;border-radius:16px}
+.game.space .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
+.game.space .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+/* ── เมืองแป้นพิมพ์ (typing.html): สีเปลี่ยนตามฉาก เมืองเย็น / รถไฟกลางวัน / ตลาดกลางคืน / แถวตัวละคร ── */
+html:has(> body.game.keytown){background:#571a20}
+body.game.keytown{
+  --game-night:#571a20; --game-plate:#6b252b; --game-plate-2:#7f3339; --game-line:#9c4d50; --game-ctrl:#d79a90;
+  --game-ink:#fff3e4; --game-dim:#efc9b8; --game-faint:#dba99b; --game-gold:#ffcb45; --game-gold-hi:#ffe08a; --game-gold-lo:#d08f16; --game-gold-lip:#d08f16; --game-on-gold:#472400;
+  --game-jade:#ffe9a8; --game-jade-soft:#7f3339; --game-err:#ffb3a0; --game-err-fill:#cf2f28; --game-shade:rgba(40,8,12,.72); --game-clear:rgba(87,26,32,0);
+  --kt-pill:#571a20; --kt-key:#fbe6cf; --kt-key-ink:#5a2420; --kt-tag:#ffffff; --kt-tag-ink:#33211c;
+  --kt-f1:#c98bff; --kt-f2:#5fb4ff; --kt-f3:#58cf8a; --kt-f4:#ff9d6b; --kt-f5:#ff86b0;
+}
+body.game.keytown.train{--game-night:#0a4352; --game-plate:#12566a; --game-plate-2:#1c687d; --game-line:#3b8799; --game-ctrl:#8fc7d2; --game-ink:#f4fdff; --game-dim:#b9dfe6; --game-faint:#97c9d3; --game-jade-soft:#1c687d; --game-shade:rgba(4,32,40,.72); --kt-pill:#0a4352; --kt-key:#fffdf2; --kt-key-ink:#13414b}
+body.game.keytown.market{--game-night:#28204f; --game-plate:#352c66; --game-plate-2:#443a7d; --game-line:#6a5fa8; --game-ctrl:#aca2e0; --game-ink:#fff3e4; --game-dim:#cfc6ee; --game-faint:#b0a6da; --game-gold:#ff9166; --game-gold-hi:#ffb596; --game-gold-lip:#c9532b; --game-on-gold:#2c0800; --game-jade-soft:#443a7d; --game-shade:rgba(16,10,44,.72); --kt-pill:#100b2a; --kt-key:#fff1d0; --kt-key-ink:#33285e}
+body.game.keytown.cast{--game-night:#1f5a56; --game-plate:#286b66; --game-plate-2:#337d77; --game-line:#55a099; --kt-pill:#1f5a56}
+.game.keytown :is(.btn,.chip,.card,.input,.callout){clip-path:none;border-radius:16px}
+.game.keytown .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
+.game.keytown .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+/* พื้นดาวของหน้าบทเรียน (coding.html) */
+body.space.sky{background:
+  radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 34% 62%,var(--sp-star) 98%,var(--game-clear)),
+  radial-gradient(1.5px 1.5px at 57% 9%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 71% 44%,var(--sp-star) 98%,var(--game-clear)),
+  radial-gradient(2px 2px at 88% 73%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 6% 86%,var(--sp-star) 98%,var(--game-clear)) 0 0/420px 420px,
+  linear-gradient(var(--game-night),var(--sp-sky)) fixed var(--game-night)}
+
+/* ── กล่องข้อความของ Bolt (codespace.html + coding.html) ──
+   .g-talk = หน้า Bolt + กล่องพูดมีหาง · .bad ไม่ผ่าน · .good ผ่าน · .g-tip = คำใบ้ (ไม่มีหน้า จึงไม่แย่งความเด่น)
+   ตัวหนังสือในกล่องเป็นสีหลักเสมอ สีบอกสถานะอยู่ที่พื้น ขอบ และป้าย .g-line */
+.g-talk{--b:var(--sp-bub);display:flex;align-items:center;gap:10px}
+.g-talk.bad{--b:var(--sp-bad)}
+.g-talk.good{--b:var(--game-jade-soft)}
+.g-talk > img{flex:none;width:72px;height:72px;object-fit:contain;scale:1.2}
+.g-bub,.g-tip{border-radius:26px;box-shadow:var(--sp-float);color:var(--game-ink);font-size:var(--ome-fs-base);line-height:1.65}
+.g-bub{flex:1 1 0;min-width:0;padding:14px 18px;border-bottom-left-radius:6px;background:var(--b);overflow-wrap:anywhere}
+.g-bub code{padding:1px 6px;border-radius:7px;background:var(--game-plate-2)}
+.g-line{display:inline-block;margin-right:8px;padding:0 10px;border-radius:99px;background:var(--game-err);color:var(--game-night);font-size:var(--ome-fs-sm);font-weight:700;line-height:1.7}
+.g-tip{display:flex;gap:10px;padding:12px 18px;background:var(--sp-tip)}
+.g-tip > .ome-icon{flex:none;width:20px;height:20px;margin-top:3px;color:var(--sp-tip-ink)}
+.g-why{margin-top:8px}.g-why p{margin:0;max-height:30svh;overflow:auto;padding-top:8px;border-top:1px solid var(--game-line)}.g-why [hidden]{display:none}
+.g-why[hidden],.g-talk[hidden],.g-tip[hidden]{display:none}
+@media (max-width:760px){.g-talk > img{width:60px;height:60px}.g-bub,.g-tip{padding:12px 16px;border-radius:22px}.g-bub{border-bottom-left-radius:6px}}
+@media (max-height:500px){.g-talk > img{display:none}}

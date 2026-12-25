@@ -18,78 +18,312 @@
 <link rel="stylesheet" href="theme.css">
 <script src="shell.js" defer></script>
 <style>
-/* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/badge/สถานะ/toggle มาจาก theme.css (data-layout="tool") */
-.tts-page{max-width:780px}
-.tts-page .card > * + *{margin-top:var(--ome-sp-3)}
-.tts-page .card > h2{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--ome-fs-md)}
-.tts-page .card > .frow + .frow{margin-top:var(--ome-sp-3)}
-.tts-page .frow.center{align-items:center}
-.tts-page .status{margin-top:var(--ome-sp-2)}
-.tts-page #importStatus:empty,.tts-page #dlStatus:empty{display:none}
-.tts-page .field input:focus-visible{outline-offset:2px}
+/* เฉพาะหน้านี้ — ปุ่ม/การ์ด/ช่องกรอก/แถบสลับ/badge/สถานะ มาจาก theme.css (data-layout="tool") · ตรรกะอัด/คลัง/เครื่องเล่น = rec-page.js */
+.tts-page{max-width:1080px}
+.tts-page .status:empty{display:none}
 .tts-page .check{display:flex;align-items:center;gap:6px;cursor:pointer}
 .tts-page .check input{width:auto;flex:none;accent-color:var(--ome-accent)}
-.tts-page #dlVoiceNote{margin-top:4px}
-.tts-page .char-count{font-size:var(--ome-fs-xs);color:var(--ome-text-2);text-align:right;margin-top:4px}
-.tts-page .textarea[readonly]{background:var(--ome-surface-2)}
 .tts-page .form-msg{white-space:pre-line}
-.tts-page #dlParts{margin-top:var(--ome-sp-3)}
 .tts-page details.disclosure > .disclosure-body{padding-top:var(--ome-sp-3)}
+.tts-page .textarea[readonly]{background:var(--ome-surface-2)}
+.tts-page .asr-neuron-status{font-weight:600}
+.tts-page .asr-engine-note{display:none}
+.tts-page .page-acts{display:flex;gap:8px}
+.tts-page .rec-note{margin-bottom:var(--ome-card-gap)}
 
-.tts-player{display:none;padding:14px;background:var(--ome-surface-2);border-radius:var(--ome-radius-lg)}
-.tts-player audio{width:100%;margin-bottom:10px}
-.tts-player .dl-row{display:flex;gap:8px;flex-wrap:wrap}
+/* คลัง + เครื่องเล่น */
+#tabRec.is-rec::before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:var(--ome-err)}
+.rec-body{display:grid;grid-template-columns:280px minmax(0,1fr);gap:var(--ome-card-gap);align-items:start}
+.rec-body.solo{grid-template-columns:minmax(0,1fr)}
+.rec-lib .rec-list{display:flex;flex-direction:column;gap:2px;margin:0 -8px -8px;max-height:60vh;overflow-y:auto}
+.rec-row{display:flex;flex-direction:column;gap:2px;width:100%;min-height:52px;padding:8px;border:0;border-radius:var(--ome-radius-md);background:transparent;color:var(--ome-text-1);font:inherit;text-align:left;cursor:pointer}
+.rec-row:hover{background:var(--ome-fill)}
+.rec-row[aria-pressed="true"]{background:var(--ome-accent-soft)}
+.rec-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-row .mt{font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+.rec-title{display:flex;align-items:center;gap:4px;margin-right:-10px}
+.rec-title h2{margin:0;flex:1;min-width:0;font-size:var(--ome-fs-lg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rec-title .input{flex:1;min-width:0;font-size:16px}
+.rec-clock{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums;color:var(--ome-text-2)}
+.rec-clock b{font-size:var(--ome-fs-hero);font-weight:600;line-height:1.2;color:var(--ome-text-1)}
+.rec-wave{position:relative;height:96px;margin:var(--ome-sp-3) 0}
+.rec-wave svg{display:block;width:100%;height:100%}
+.rec-wave .done{fill:var(--ome-accent)}
+.rec-wave .rest{fill:var(--ome-border-strong)}
+.rec-wave .head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ome-text-1);pointer-events:none}
+.rec-wave .flags i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ome-warn);pointer-events:none}
+.rec-wave input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.rec-wave:focus-within{outline:2px solid var(--ome-accent);outline-offset:4px;border-radius:var(--ome-radius-sm)}
+.rec-ctl{display:flex;align-items:center;justify-content:center;gap:var(--ome-sp-3);flex-wrap:wrap}
+.rec-ctl .rec-jump,.rec-ctl .rec-speed{min-width:56px;padding:0 8px;font-variant-numeric:tabular-nums}
+.tts-page :is(.rec-play,.rec-side){width:56px;height:56px;padding:0;border-radius:50%}
+.rec-play .ome-icon,.rec-live .ome-icon{width:24px;height:24px}
+.rec-chips{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:var(--ome-sp-4)}
+.rec-chips.in{margin:0}
+.rec-chips .chip{min-height:40px;font-variant-numeric:tabular-nums}
 
-/* ── โหมดถอดเสียง (เบราว์เซอร์/คลาวด์) — ตัวสลับใช้ .lang-toggle กลาง ── */
-.asr-engine-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.asr-engine-label{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600}
-.asr-engine-note{display:none;max-width:60ch}
-.asr-neuron-status{font-weight:700}
+/* ข้อความที่ถอดได้ */
+.txt-card{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
+.txt-card .segmented{align-self:flex-start}
+.rec-lines{max-height:50vh;overflow-y:auto;margin:0 -8px;overscroll-behavior:contain}
+.rec-line{display:flex;gap:12px;width:100%;min-height:40px;padding:8px;border:0;border-radius:var(--ome-radius-md);background:transparent;color:var(--ome-text-1);font:inherit;line-height:1.7;text-align:left;cursor:pointer;user-select:text}
+.rec-line:hover{background:var(--ome-fill)}
+.rec-line[aria-current]{background:var(--ome-accent-soft)}
+.rec-line .tm{flex:none;min-width:44px;font-size:var(--ome-fs-sm);line-height:inherit;color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+
+/* กำลังอัด */
+.rec-stage{display:flex;flex-direction:column;align-items:center;gap:var(--ome-sp-4);text-align:center}
+.rec-state{display:flex;align-items:center;gap:8px;color:var(--ome-err-ink);font-weight:600}
+.rec-state::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--ome-err)}
+.paused .rec-state{color:var(--ome-text-2)}
+.paused .rec-state::before{background:var(--ome-text-3)}
+.rec-time{font-size:calc(var(--ome-fs-hero) * 1.4);font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.rec-stage .rec-wave{width:100%;margin:0}
+.rec-stage path{fill:var(--ome-err)}
+.paused path{fill:var(--ome-border-strong)}
+.rec-level{display:flex;align-items:center;gap:12px;width:100%;max-width:360px;font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+.rec-level .bar{flex:1;height:6px;border-radius:3px;background:var(--ome-surface-2);overflow:hidden}
+.rec-level .bar i{display:block;height:100%;background:var(--ome-ok);transform:scaleX(0);transform-origin:left}
+.rec-level .db{min-width:56px;text-align:right;font-variant-numeric:tabular-nums}
+.rec-live{display:flex;align-items:center;gap:var(--ome-sp-5)}
+.tts-page .rec-stop{width:80px;height:80px;padding:0;border-radius:50%}
+.rec-stage .rec-chips{justify-content:center;margin:0}
+
+/* อ่านข้อความ */
+.read-panel{max-width:780px;margin-inline:auto}
+.composer{display:flex;flex-direction:column;border-color:var(--ome-border-strong);transition:border-color var(--ome-dur-1),box-shadow var(--ome-dur-1)}
+.composer:has(textarea:focus){border-color:var(--ome-accent);box-shadow:0 0 0 3px color-mix(in srgb, var(--ome-accent) 22%, transparent)}
+.composer .textarea{display:block;width:100%;min-height:240px;max-height:60vh;padding:0;border:0;outline:0;background:transparent;color:var(--ome-text-1);font:inherit;font-size:max(16px,var(--ome-fs-md));line-height:1.8;resize:none;field-sizing:content}
+.composer .textarea:focus,.composer .textarea:focus-visible{outline:none!important;box-shadow:none} /* วงโฟกัสอยู่ที่การ์ด */
+.composer .textarea::placeholder{color:var(--ome-text-2)}
+.composer .meta-row{display:flex;align-items:center;gap:8px;min-height:40px;margin-top:8px;margin-right:-10px}
+.composer .char-count{margin-right:auto;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+.composer .bar-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:var(--ome-sp-2);padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+.composer .bar-row .go{margin-left:auto}
+.composer .mini{margin-top:var(--ome-sp-2)}
+.composer .status,.composer .callout{margin-top:var(--ome-sp-3)}
+.tts-player{display:none}
+.tts-player audio{display:block;width:100%;margin-bottom:var(--ome-sp-3)}
+
+@media (max-width:760px){
+  .rec-body{grid-template-columns:minmax(0,1fr)}
+  .rec-lib{order:2}
+  .rec-lib .rec-list{max-height:none}
+  .tts-page .page-head > .segmented,.tts-page .page-acts{width:100%}
+  .tts-page .page-head > .segmented > button,.tts-page .page-acts > *{flex:1}
+  .rec-ctl{gap:8px}
+  .composer .voice-seg{flex:1}
+  .composer .voice-seg > button{flex:1;padding:0 4px;white-space:nowrap}
+  .composer .bar-row .go{flex:1 1 100%;margin-left:0}
+  .composer .bar-row .go > *{flex:1}
+}
+.tts-page .go{display:flex;gap:8px;flex-wrap:wrap}
+.tts-page [hidden],.tts-page .frow:not(:has(> :not([hidden]))){display:none}
 </style>
 </head>
 <body data-layout="tool">
 
 <main class="page tts-page">
-<nav class="crumb"><a href="index.html" data-i18n="tts.crumbHome">หน้าหลัก</a><span class="sep">/</span><span data-i18n="tts.crumb">แปลงข้อความเป็นเสียง</span></nav>
-<div class="page-head"><h1 data-i18n="tts.h1">แปลงเสียง ↔ ข้อความ</h1></div>
+<nav class="crumb"><a href="index.html" data-i18n="tts.crumbHome">หน้าหลัก</a><span class="sep">/</span><span data-i18n="tts.h1">เสียง</span></nav>
+<div class="page-head"><h1 data-i18n="tts.h1">เสียง</h1>
+  <div class="segmented" role="group" data-i18n-attr="aria-label:rec.tabs" aria-label="งาน">
+    <button type="button" id="tabRec" aria-pressed="true" data-i18n="rec.tabRec">อัดและถอดเสียง</button>
+    <button type="button" id="tabRead" aria-pressed="false" data-i18n="rec.tabRead">อ่านข้อความ</button>
+  </div>
+  <div class="page-acts" id="recActs">
+    <button class="btn" id="recImport" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-upload"/></svg><span data-i18n="rec.import">นำเข้าไฟล์</span></button>
+    <button class="btn danger" id="recStart" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-mic"/></svg><span data-i18n="rec.record">อัดเสียง</span></button>
+  </div>
+</div>
+<input type="file" id="asrFile" accept="audio/*,video/*" hidden data-i18n-attr="aria-label:tts.asrFile" aria-label="ไฟล์เสียง/วิดีโอ">
 
-<div class="stack">
-<div class="card" id="ttsCard">
-  <h2><svg class="ome-icon"><use href="icons.svg#i-headphones"/></svg><span data-i18n="tts.cardMake">ข้อความ → เสียง</span><span class="badge" data-i18n="tts.badgeAi">เสียง AI (MMS-TTS)</span></h2>
-  <div class="frow center">
-    <button class="btn sm" id="importFileBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-upload"/></svg><span data-i18n="tts.attach">แนบไฟล์</span></button>
-    <input type="file" id="importFileInput" accept=".txt,.docx,.xlsx,.xls,.csv,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.bmp" style="display:none">
-    <label class="mini check">
-      <input type="checkbox" id="importOcrChk" checked>
-      <span data-i18n="tts.useOcr">ใช้ OCR อ่านหน้า/รูปที่เป็นภาพสแกน (ช้ากว่าปกติ)</span>
-    </label>
+<section id="recPanel">
+  <div class="callout err rec-note" id="recNote" role="alert" hidden></div>
+
+  <div class="card rec-stage" id="recStage" hidden>
+    <div class="rec-state" id="recState" role="status"></div>
+    <div class="rec-time" id="recTime">0:00</div>
+    <div class="rec-wave"><svg viewBox="0 0 120 100" preserveAspectRatio="none" role="img" data-i18n-attr="aria-label:rec.liveWave" aria-label="คลื่นเสียงจากไมค์"><path id="recLive"/></svg></div>
+    <div class="rec-level"><span data-i18n="rec.level">ระดับเสียง</span><span class="bar"><i id="recLevel"></i></span><span class="db" id="recDb"></span></div>
+    <div class="rec-live">
+      <button class="btn rec-side" id="recMark" type="button" data-i18n-attr="aria-label:rec.mark" aria-label="ปักจุดสำคัญ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg></button>
+      <button class="btn danger rec-stop" id="recStop" type="button" data-i18n-attr="aria-label:rec.stop" aria-label="หยุดและบันทึก"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg></button>
+      <button class="btn rec-side" id="recPause" type="button" aria-label="พัก"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pause"/></svg></button>
+    </div>
+    <div class="rec-chips" id="recLiveMarks"></div>
+    <div class="callout warn" id="recWarn" role="alert" hidden></div>
   </div>
-  <div class="status" id="importStatus"></div>
-  <textarea class="textarea" id="ttsText" rows="6" data-i18n-attr="placeholder:tts.textPh,aria-label:tts.textLabel" aria-label="ข้อความ" placeholder="พิมพ์หรือวางข้อความที่นี่ (ไทยหรืออังกฤษก็ได้) หรือกด แนบไฟล์ด้านบน"></textarea>
-  <div class="char-count" id="ttsCharCount"></div>
-  <div class="field"><label for="dlVoice" data-i18n="tts.voice">เสียง</label>
-    <select id="dlVoice"></select>
-    <div class="mini" id="dlVoiceNote" data-i18n="tts.enAuto">ข้อความภาษาอังกฤษล้วนจะใช้เสียงอังกฤษให้อัตโนมัติ</div>
-  </div>
+
+  <div class="rec-body solo" id="recBody">
+    <div class="card rec-lib" id="recLib" hidden>
+      <div class="card-head"><h2 data-i18n="rec.files">ไฟล์เสียง</h2></div>
+      <div class="rec-list" id="recList"></div>
+    </div>
+    <div class="stack">
+      <div class="card" id="recEmpty"><div class="empty"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-mic"/></svg><div data-i18n="rec.empty">ยังไม่มีไฟล์เสียง</div></div></div>
+      <div class="stack" id="recPlayer" hidden>
+        <div class="card">
+          <div class="rec-title">
+            <h2 id="recName" data-i18n-skip></h2>
+            <input class="input" id="recNameIn" maxlength="120" autocomplete="off" data-i18n-attr="aria-label:rec.name" aria-label="ชื่อไฟล์" hidden>
+            <button class="btn ghost icon" id="recRename" type="button" data-i18n-attr="aria-label:rec.rename" aria-label="เปลี่ยนชื่อ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>
+            <button class="btn ghost icon" id="recDel" type="button" data-i18n-attr="aria-label:rec.del" aria-label="ลบ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button>
+          </div>
+          <div class="rec-clock"><b id="recPos">0:00</b><span>/ <span id="recDur">0:00</span></span></div>
+          <div class="rec-wave">
+            <svg id="recWave" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path class="done" id="recDone"/><path class="rest" id="recRest"/></svg>
+            <div class="flags" id="recFlags"></div><div class="head" id="recHead"></div>
+            <input type="range" id="recSeek" min="0" max="1" step="1" value="0" data-i18n-attr="aria-label:rec.seek" aria-label="ตำแหน่งในไฟล์">
+          </div>
+          <div class="rec-ctl">
+            <button class="btn ghost rec-speed" id="recSpeed" type="button">1×</button>
+            <button class="btn ghost rec-jump" id="recBack" type="button" data-i18n-attr="aria-label:rec.back" aria-label="ถอย 15 วินาที">−15</button>
+            <button class="btn rec-play" id="recPlay" type="button" aria-label="เล่น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-play"/></svg></button>
+            <button class="btn ghost rec-jump" id="recFwd" type="button" data-i18n-attr="aria-label:rec.fwd" aria-label="ไป 15 วินาที">+15</button>
+            <a class="btn ghost icon rec-speed" id="recDl" hidden data-i18n-attr="aria-label:rec.download" aria-label="ดาวน์โหลดเสียง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg></a>
+          </div>
+          <div class="rec-chips"><button class="btn" id="recPin" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg><span data-i18n="rec.pin">ปักจุด</span></button><div class="rec-chips in" id="recMarks" hidden></div></div>
+          <div class="status" id="recMsg"></div>
+          <audio id="recAudio" preload="metadata" hidden></audio>
+        </div>
+
+        <div class="card txt-card">
+          <div id="asrResultWrap" class="stack" style="display:none">
+            <div class="segmented" role="group" data-i18n-attr="aria-label:tts.resultTabs" aria-label="ผลลัพธ์" id="txtTabs">
+              <button type="button" data-tab="text" aria-pressed="true" data-i18n="tts.tabText">ข้อความ</button>
+              <button type="button" data-tab="sum" aria-pressed="false" data-i18n="tts.tabSum">สรุป</button>
+            </div>
+            <div class="stack" id="txtPane">
+              <div class="rec-lines" id="asrLines" data-i18n-skip></div>
+              <textarea id="asrResult" readonly hidden></textarea>
+              <div class="row">
+                <button class="btn" id="asrCopyBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg><span data-i18n="tts.copy">คัดลอกข้อความ</span></button>
+                <label class="check"><input type="checkbox" id="asrTimeChk"><span data-i18n="tts.showTime">คัดลอกพร้อมเวลา</span></label>
+              </div>
+      <div class="frow">
+        <div class="field" id="lecSubjField" hidden><label for="lecSubject" data-i18n="lec.subject">วิชา</label><input class="input" id="lecSubject" maxlength="40" autocomplete="off"></div>
+        <button class="btn sm" id="lecBtn" type="button" hidden><svg class="ome-icon"><use href="icons.svg#i-notebook-pen"/></svg><span data-i18n="lec.make">ทำเป็นโน้ตเรียน</span></button>
+      </div>
+      <div class="status" id="lecStatus"></div>
+      <div id="lecWrap" hidden>
+        <div class="stack">
+          <div class="field"><label for="lecTitle" data-i18n="lec.title">ชื่อบทเรียน</label><input class="input" id="lecTitle" maxlength="120" autocomplete="off"></div>
+          <div class="field"><label for="lecSummary" data-i18n="lec.summary">สรุป</label><textarea class="textarea" id="lecSummary" rows="5"></textarea></div>
+          <div class="field"><label for="lecPoints" data-i18n="lec.points">ประเด็นสำคัญ (บรรทัดละข้อ)</label><textarea class="textarea" id="lecPoints" rows="5"></textarea></div>
+          <div class="sub-head" data-i18n="lec.cards">การ์ดทบทวน</div>
+          <div class="list plain" id="lecCards"></div>
+          <div class="frow">
+            <button class="btn primary sm" id="lecSave" type="button"><svg class="ome-icon"><use href="icons.svg#i-check"/></svg><span data-i18n="lec.save">บันทึกโน้ต</span></button>
+            <a class="btn sm" id="lecOpen" href="lecture.html" hidden data-i18n="lec.open">เปิดโน้ต</a>
+          </div>
+        </div>
+      </div>
+            </div>
+            <div class="stack" id="sumPane" hidden>
+              <div id="meetingSumWrap" style="display:none">
+                <div class="stack">
+                  <textarea class="textarea" id="meetingSumResult" rows="10" readonly data-i18n-attr="aria-label:tts.tabSum" aria-label="สรุป"></textarea>
+                  <div class="row"><a class="btn" id="meetingDocxLink" download="สรุปประชุม.docx"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlDocx">ดาวน์โหลดเป็น Word (.docx)</span></a></div>
+                </div>
+              </div>
+              <div class="row"><button class="btn primary" id="meetingSumBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="tts.sumMeeting">สรุปประชุมด้วย AI</span></button></div>
+              <div class="status" id="meetingSumStatus"></div>
+            </div>
+          </div>
+          <div class="go" id="asrGoRow">
+            <button class="btn primary" id="asrGoBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-text"/></svg><span data-i18n="tts.asrGo">ถอดเสียงเป็นข้อความ</span></button>
+            <button class="btn" id="asrCancelBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="tts.asrCancel">ยกเลิก</span></button>
+            <button class="btn" id="asrUseCloudBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-cloud"/></svg><span data-i18n="tts.useCloud">ใช้โหมดคลาวด์แทน</span></button>
+          </div>
+          <div class="status" id="asrStatus" role="status"></div>
+        </div>
+      </div>
+
+      <details class="disclosure" id="asrSetBox">
+        <summary data-i18n="tts.asrSettings">ตั้งค่าการถอดเสียง</summary>
+        <div class="disclosure-body stack">
   <div class="frow">
-    <button class="btn primary sm" id="dlGenerateBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="tts.make">สร้างไฟล์เสียง</span></button>
-    <button class="btn sm" id="dlCancelBtn" type="button" hidden><svg class="ome-icon"><use href="icons.svg#i-square"/></svg><span data-i18n="tts.asrCancel">ยกเลิก</span></button>
-    <button class="btn sm" id="mrReportBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-flag"/></svg><span data-i18n="tts.mrReport">แจ้งคำอ่านผิด</span></button>
+    <div class="field"><label for="asrLang" data-i18n="tts.lang">ภาษา</label>
+      <select id="asrLang">
+        <option value="thai" data-i18n="tts.langTh" selected>ไทย</option>
+        <option value="english" data-i18n="tts.langEn">อังกฤษ</option>
+        <option value="auto" data-i18n="tts.asrAuto">ตรวจจับอัตโนมัติ</option>
+      </select>
+    </div>
+    <div class="field" id="asrModelField"><label for="asrModel" data-i18n="tts.modelSize">ขนาดโมเดล</label>
+      <select id="asrModel">
+        <option value="Xenova/whisper-tiny" data-i18n="tts.mTiny">เล็ก (เร็ว, ~75MB)</option>
+        <option value="Xenova/whisper-base" data-i18n="tts.mBase">กลาง (แม่นขึ้น, ~145MB)</option>
+        <option value="Xenova/whisper-small" data-i18n="tts.mSmall">ใหญ่ (แม่นขึ้นมาก, ~250MB, โหลด/รันช้ากว่า)</option>
+        <option value="Xenova/whisper-medium" data-i18n="tts.mMedium">ใหญ่มาก (แม่นสุด, ~750MB-1GB, โหลด/รันช้ามาก อาจหนักเกินไปสำหรับมือถือ/เครื่องสเปกต่ำ)</option>
+      </select>
+    </div>
+    <div class="field" id="asrDomainField" style="display:none"><label for="asrDomain" data-i18n="tts.domainLabel">ประเภทเนื้อหา (คำศัพท์เฉพาะ)</label>
+      <select id="asrDomain">
+        <option value="general" data-i18n="tts.domGeneral">ทั่วไป</option>
+        <option value="law" data-i18n="tts.domLaw">กฎหมาย</option>
+        <option value="engineering" data-i18n="tts.domEng">ไฟฟ้า / วิศวกรรม</option>
+        <option value="invest" data-i18n="tts.domInvest">การลงทุน</option>
+      </select>
+    </div>
   </div>
-  <div class="callout warn" id="dlKeepNote" hidden role="status"><span id="dlKeepText"></span></div>
-  <div class="status" id="dlStatus"></div>
-  <div class="list plain" id="dlParts" hidden></div>
-  <div class="tts-player" id="dlPlayerWrap">
+  <div class="row">
+    <span class="mini" data-i18n="tts.engineLabel">ถอดเสียงด้วย</span>
+    <div class="lang-toggle" id="asrEngineToggle">
+      <span data-ae="local" class="active" data-i18n="tts.engineLocal">ในเบราว์เซอร์ (ฟรี)</span>
+      <span data-ae="cloud" data-i18n="tts.engineCloud">คลาวด์ (แม่นกว่า)</span>
+    </div>
+  </div>
+  <div class="mini asr-engine-note" id="asrEngineNote">
+    <div class="asr-neuron-status" id="asrNeuronStatus"></div>
+  </div>
+  <div class="callout info" id="asrMobileNote" hidden><span data-i18n="tts.mobileNote">บนมือถือใช้ได้เฉพาะโมเดลเล็ก/กลาง — โหมดคลาวด์แม่นกว่าและไม่ใช้หน่วยความจำของเครื่อง</span></div>
+  <div class="callout info" id="asrThaiNote" hidden><span data-i18n="tts.thaiModelNote">รุ่น Thonburian ฝึกมาสำหรับภาษาไทยเป็นหลัก — ถ้าเสียงเป็นภาษาอังกฤษ ควรเลือกรุ่นอื่น</span></div>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="stack read-panel" id="readPanel" hidden>
+  <div class="card composer" id="ttsCard">
+    <textarea class="textarea" id="ttsText" data-i18n-attr="placeholder:tts.textPh,aria-label:tts.textLabel" aria-label="ข้อความ" placeholder="พิมพ์หรือวางข้อความ"></textarea>
+    <div class="meta-row">
+      <span class="char-count" id="ttsCharCount"></span>
+      <button class="btn ghost sm" id="mrReportBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg><span data-i18n="tts.mrReport">แจ้งคำอ่านผิด</span></button>
+      <button class="btn ghost sm" id="ttsClear" type="button" hidden data-i18n="tts.clear">ล้าง</button>
+    </div>
+    <div class="bar-row">
+      <div class="segmented voice-seg" id="voiceSeg" role="group" data-i18n-attr="aria-label:tts.voice" aria-label="เสียง"></div>
+      <select class="sr-only" id="dlVoice" tabindex="-1" aria-hidden="true"></select>
+      <button class="btn icon" id="importFileBtn" type="button" data-i18n-attr="aria-label:tts.attach" aria-label="แนบไฟล์"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-paperclip"/></svg></button>
+      <input type="file" id="importFileInput" accept=".txt,.docx,.xlsx,.xls,.csv,.pptx,.pdf,.png,.jpg,.jpeg,.webp,.bmp" hidden>
+      <div class="go">
+        <button class="btn" id="dlCancelBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="tts.asrCancel">ยกเลิก</span></button>
+        <button class="btn primary" id="dlGenerateBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="tts.make">สร้างเสียง</span></button>
+      </div>
+    </div>
+    <div class="mini" id="dlVoiceNote" data-i18n="tts.enAuto" hidden>ข้อความภาษาอังกฤษล้วนจะใช้เสียงอังกฤษให้อัตโนมัติ</div>
+    <div class="status" id="importStatus"></div>
+    <div class="callout warn" id="dlKeepNote" hidden role="status"><span id="dlKeepText"></span></div>
+    <div class="status" id="dlStatus"></div>
+  </div>
+  <div class="card list plain" id="dlParts" hidden></div>
+  <div class="card tts-player" id="dlPlayerWrap">
     <audio id="dlAudio" controls></audio>
-    <div class="dl-row">
-      <a class="btn sm" id="dlWavLink" download="tts-output.wav"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlWav">ดาวน์โหลด .wav</span></a>
-      <a class="btn sm" id="dlMp3Link" download="tts-output.mp3"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlMp3">ดาวน์โหลด .mp3</span></a>
+    <div class="row">
+      <a class="btn" id="dlMp3Link" download="tts-output.mp3"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlMp3">ดาวน์โหลด .mp3</span></a>
+      <a class="btn" id="dlWavLink" download="tts-output.wav"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlWav">ดาวน์โหลด .wav</span></a>
     </div>
   </div>
   <details class="disclosure" id="moreBox">
     <summary data-i18n="tts.more">ตัวเลือกเพิ่มเติม</summary>
     <div class="disclosure-body stack">
       <div class="frow">
+        <label class="check">
+          <input type="checkbox" id="importOcrChk" checked>
+          <span data-i18n="tts.useOcr">ใช้ OCR อ่านหน้า/รูปที่เป็นภาพสแกน (ช้ากว่าปกติ)</span>
+        </label>
         <label class="check"><input type="checkbox" id="optParen" checked><span data-i18n="tts.optParen">ข้ามอังกฤษในวงเล็บหลังคำไทย</span></label>
         <label class="check"><input type="checkbox" id="optSplit"><span data-i18n="tts.optSplit">แบ่งไฟล์ตามตอน</span></label>
         <label class="check" id="optLowpassWrap"><input type="checkbox" id="optLowpass"><span data-i18n="tts.optLowpass">ลดเสียงแหลม</span></label>
@@ -127,95 +361,7 @@
       </details>
     </div>
   </details>
-</div>
-
-<div class="card">
-  <h2><svg class="ome-icon"><use href="icons.svg#i-mic"/></svg><span data-i18n="tts.cardAsr">เสียง/วิดีโอ → ข้อความ</span></h2>
-  <div class="frow">
-    <div class="field"><label for="asrFile" data-i18n="tts.asrFile">ไฟล์เสียง/วิดีโอ</label>
-      <input type="file" id="asrFile" accept="audio/*,video/*">
-    </div>
-    <div class="field"><label for="asrLang" data-i18n="tts.lang">ภาษา</label>
-      <select id="asrLang">
-        <option value="thai" data-i18n="tts.langTh" selected>ไทย</option>
-        <option value="english" data-i18n="tts.langEn">อังกฤษ</option>
-        <option value="auto" data-i18n="tts.asrAuto">ตรวจจับอัตโนมัติ</option>
-      </select>
-    </div>
-    <div class="field" id="asrModelField"><label for="asrModel" data-i18n="tts.modelSize">ขนาดโมเดล</label>
-      <select id="asrModel">
-        <option value="Xenova/whisper-tiny" data-i18n="tts.mTiny">เล็ก (เร็ว, ~75MB)</option>
-        <option value="Xenova/whisper-base" data-i18n="tts.mBase">กลาง (แม่นขึ้น, ~145MB)</option>
-        <option value="Xenova/whisper-small" data-i18n="tts.mSmall">ใหญ่ (แม่นขึ้นมาก, ~250MB, โหลด/รันช้ากว่า)</option>
-        <option value="Xenova/whisper-medium" data-i18n="tts.mMedium">ใหญ่มาก (แม่นสุด, ~750MB-1GB, โหลด/รันช้ามาก อาจหนักเกินไปสำหรับมือถือ/เครื่องสเปกต่ำ)</option>
-      </select>
-    </div>
-    <div class="field" id="asrDomainField" style="display:none"><label for="asrDomain" data-i18n="tts.domainLabel">ประเภทเนื้อหา (คำศัพท์เฉพาะ)</label>
-      <select id="asrDomain">
-        <option value="general" data-i18n="tts.domGeneral">ทั่วไป</option>
-        <option value="law" data-i18n="tts.domLaw">กฎหมาย</option>
-        <option value="engineering" data-i18n="tts.domEng">ไฟฟ้า / วิศวกรรม</option>
-        <option value="invest" data-i18n="tts.domInvest">การลงทุน</option>
-      </select>
-    </div>
-  </div>
-  <div class="asr-engine-row">
-    <span class="asr-engine-label" data-i18n="tts.engineLabel">ถอดเสียงด้วย</span>
-    <div class="lang-toggle" id="asrEngineToggle">
-      <span data-ae="local" class="active" data-i18n="tts.engineLocal">ในเบราว์เซอร์ (ฟรี)</span>
-      <span data-ae="cloud" data-i18n="tts.engineCloud">คลาวด์ (แม่นกว่า)</span>
-    </div>
-  </div>
-  <div class="mini asr-engine-note" id="asrEngineNote">
-    <div class="asr-neuron-status" id="asrNeuronStatus"></div>
-  </div>
-  <div class="callout info" id="asrMobileNote" hidden><span data-i18n="tts.mobileNote">บนมือถือใช้ได้เฉพาะโมเดลเล็ก/กลาง — โหมดคลาวด์แม่นกว่าและไม่ใช้หน่วยความจำของเครื่อง</span></div>
-  <div class="callout info" id="asrThaiNote" hidden><span data-i18n="tts.thaiModelNote">รุ่น Thonburian ฝึกมาสำหรับภาษาไทยเป็นหลัก — ถ้าเสียงเป็นภาษาอังกฤษ ควรเลือกรุ่นอื่น</span></div>
-  <div class="frow">
-    <button class="btn primary sm" id="asrGoBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-mic"/></svg><span data-i18n="tts.asrGo">ถอดเสียงเป็นข้อความ</span></button>
-    <button class="btn sm" id="asrCancelBtn" type="button" hidden><svg class="ome-icon"><use href="icons.svg#i-square"/></svg><span data-i18n="tts.asrCancel">ยกเลิก</span></button>
-    <button class="btn sm" id="asrUseCloudBtn" type="button" hidden><svg class="ome-icon"><use href="icons.svg#i-cloud"/></svg><span data-i18n="tts.useCloud">ใช้โหมดคลาวด์แทน</span></button>
-  </div>
-  <div class="status" id="asrStatus"></div>
-  <div id="asrResultWrap" style="display:none">
-    <div class="stack">
-      <textarea class="textarea" id="asrResult" rows="6" readonly></textarea>
-      <div class="frow">
-        <label class="check"><input type="checkbox" id="asrTimeChk"><span data-i18n="tts.showTime">แสดงเวลา [hh:mm:ss]</span></label>
-        <button class="btn sm" id="asrCopyBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-copy"/></svg><span data-i18n="tts.copy">คัดลอกข้อความ</span></button>
-        <button class="btn primary sm" id="meetingSumBtn" type="button"><svg class="ome-icon"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="tts.sumMeeting">สรุปประชุมด้วย AI</span></button>
-      </div>
-      <div class="frow">
-        <div class="field" id="lecSubjField" hidden><label for="lecSubject" data-i18n="lec.subject">วิชา</label><input class="input" id="lecSubject" maxlength="40" autocomplete="off"></div>
-        <button class="btn sm" id="lecBtn" type="button" hidden><svg class="ome-icon"><use href="icons.svg#i-notebook-pen"/></svg><span data-i18n="lec.make">ทำเป็นโน้ตเรียน</span></button>
-      </div>
-      <div class="status" id="lecStatus"></div>
-      <div id="lecWrap" hidden>
-        <div class="stack">
-          <div class="field"><label for="lecTitle" data-i18n="lec.title">ชื่อบทเรียน</label><input class="input" id="lecTitle" maxlength="120" autocomplete="off"></div>
-          <div class="field"><label for="lecSummary" data-i18n="lec.summary">สรุป</label><textarea class="textarea" id="lecSummary" rows="5"></textarea></div>
-          <div class="field"><label for="lecPoints" data-i18n="lec.points">ประเด็นสำคัญ (บรรทัดละข้อ)</label><textarea class="textarea" id="lecPoints" rows="5"></textarea></div>
-          <div class="sub-head" data-i18n="lec.cards">การ์ดทบทวน</div>
-          <div class="list plain" id="lecCards"></div>
-          <div class="frow">
-            <button class="btn primary sm" id="lecSave" type="button"><svg class="ome-icon"><use href="icons.svg#i-check"/></svg><span data-i18n="lec.save">บันทึกโน้ต</span></button>
-            <a class="btn sm" id="lecOpen" href="lecture.html" hidden data-i18n="lec.open">เปิดโน้ต</a>
-          </div>
-        </div>
-      </div>
-      <div class="status" id="meetingSumStatus"></div>
-      <div id="meetingSumWrap" style="display:none">
-        <div class="stack">
-          <textarea class="textarea" id="meetingSumResult" rows="10" readonly></textarea>
-          <div class="frow">
-            <a class="btn primary sm" id="meetingDocxLink" download="สรุปประชุม.docx"><svg class="ome-icon"><use href="icons.svg#i-download"/></svg><span data-i18n="tts.dlDocx">ดาวน์โหลดเป็น Word (.docx)</span></a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-</div>
+</section>
 
 </main>
 
@@ -255,6 +401,8 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="tts-misread.js"></script>
 <script src="lecture-calc.js"></script>
 <script src="lecture-gen.js"></script>
+<script src="rec-calc.js"></script>
+<script src="rec-page.js" defer></script>
 <script src="text-to-speech.js" defer></script>
 <dialog class="dialog dialog-form" id="mrDialog" aria-labelledby="mrDlgTitle">
   <form method="dialog" id="mrForm" novalidate>

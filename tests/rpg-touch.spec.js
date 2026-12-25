@@ -190,6 +190,8 @@ test('เริ่มเกมตอนถือแนวตั้ง แล้�
 
 test('ของนอกจอถูกถอดจาก display list แล้วกลับมาครบเมื่อเดินกลับ', async ({ page }) => {
   const errors = await play(page);
+  // ไม่มีมอนสเตอร์: เครื่องช้าอยู่จุดไกลนานจนโดนตีตาย แล้วเกิดใหม่ในเมืองคนละที่กับจุดที่เทียบ
+  await page.evaluate(() => { for (const m of /** @type {any} */ (window).__rpgDebug.monsters()) { m.alive = false; m.respawnAt = 1e15; if (m.gfx) m.gfx.setVisible(false); } });
   // ของในโลกที่อยู่บนจอตอนนี้ (ภาพนิ่ง) + จำนวนของที่ถูกถอด/หลงเหลือ
   const look = () => page.evaluate(() => {
     const d = /** @type {any} */ (window).__rpgDebug, s = d.scene(), v = s.cameras.main.worldView;
@@ -197,7 +199,8 @@ test('ของนอกจอถูกถอดจาก display list แล้
     const l = s.children.list;
     return {
       images: l.filter((o) => o.type === 'Image' && inView(o)).map((o) => `${o.texture.key}@${Math.round(o.x)},${Math.round(o.y)}`),
-      lost: d.parked().filter((o) => o.scene && inView(o)).length,
+      // ไม่นับละออง/เงา: โหมดเครื่องช้า (lowFx) ตั้งใจซ่อนไว้แม้อยู่บนจอ
+      lost: d.parked().filter((o) => o.scene && inView(o) && !(o.__fx || (o.type === 'Ellipse' && o.fillColor === 0))).length,
       parked: d.parked().length,
       unsorted: l.filter((o, i) => i && l[i - 1].depth > o.depth).length,
     };

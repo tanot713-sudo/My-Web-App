@@ -33,11 +33,9 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
-const { NO_NAV, menuPages, prepare } = require('./helpers');
+const { NO_NAV, prepare, selectPages, themePages } = require('./helpers');
 
-const PAGES = menuPages();
-if (!PAGES.includes('doc-check-file.html')) PAGES.push('doc-check-file.html'); // หน้าลูกของ doc-check (ไม่อยู่ในเมนู) — รอบ 5
-if (!PAGES.includes('excel-pro.html')) PAGES.push('excel-pro.html'); // งาน Excel (Table) ยังไม่อยู่ในเมนูจนกว่าด่าน W6 สลับเมนู
+const PAGES = selectPages(themePages()); // PR = เฉพาะหน้าที่กระทบ (affected-pages.js)
 // ความกว้างมือถือที่ตรวจทุกหน้า: 360 (Android เล็ก) · 390 (iPhone) — รอบ 9 ทุกหน้าตรวจครบทั้งสองขนาด (เดิมเลือกเฉพาะหน้าที่แก้ในรอบนั้น)
 // เพิ่ม 412 (Android ทั่วไป) / 430 (iPhone Pro Max): THEME_AUDIT_WIDTHS=412,430 npx playwright test theme-audit.spec.js
 // (ผลลงรายงาน/baseline ด้วยคีย์ <หน้า>|<ความกว้าง>|<ธีม> เหมือนกัน — ค่า baseline ของความกว้างใหม่ = 0)
@@ -345,9 +343,10 @@ for (const p of PAGES) {
     await page.waitForLoadState('networkidle').catch(() => {});
     const before = await page.evaluate(() => { window.__noReload = 1; return window.__tanotAudit.thaiInEn({ excludeShell: true }).length; });
     if (NO_NAV[p]) { // ไม่มีแผงตั้งค่า — ใช้ปุ่มสลับภาษาของหน้าเอง
-      await page.click(NO_NAV[p].lang);
+      const flip = (l) => (NO_NAV[p].lang ? page.click(NO_NAV[p].lang) : page.evaluate((x) => window.OME_LANG.set(x), l));
+      await flip('en');
       await expect.poll(() => page.evaluate(() => [document.documentElement.lang, window.__noReload, window.__tanotAudit.thaiInEn({ excludeShell: true }).length])).toEqual(['en', 1, 0]);
-      await page.click(NO_NAV[p].lang);
+      await flip('th');
       await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe('th');
       return;
     }

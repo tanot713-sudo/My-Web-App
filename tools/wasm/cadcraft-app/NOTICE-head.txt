@@ -1,0 +1,4 @@
+Plano is a modified build of CADCraft v0.22.1. It is not an official release and is not a product of ArtCraft.
+Changes: own name and app icon, Thai interface, ArtCraft links removed, no online update check, no .dwg entries in the browser build.
+Original source: https://github.com/storytold/cadcraft
+

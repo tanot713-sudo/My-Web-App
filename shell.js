@@ -80,7 +80,7 @@
       accent: 'เลือกธีมเว็บ', style: 'ประเภทธีม', lang: 'ภาษา', font: 'ตัวอักษร', bg: 'ความเข้มภาพพื้นหลัง', bgimg: 'ภาพพื้นหลังหน้านี้…',
       'bg.off': 'ปิด (ปกติ)', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง', 'bg.strong': 'ชัด',
       tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
-      find: 'ค้นหา', areas: 'หมวด', overview: 'ภาพรวม', chat: 'ผู้ช่วย AI',
+      find: 'ค้นหา', latest: 'ใช้ล่าสุด', areas: 'หมวด', overview: 'ภาพรวม', chat: 'ผู้ช่วย AI',
       clearData: 'ล้างข้อมูล', help: 'Help', credits: 'เครดิต & ลิขสิทธิ์',
       'accent.teal': 'เขียวน้ำทะเล (ปกติ)', 'accent.blue': 'น้ำเงิน', 'accent.violet': 'ม่วง', 'accent.orange': 'ส้ม', 'accent.graphite': 'เทาเข้ม', 'accent.olive': 'เขียวมะกอก', 'accent.plum': 'ม่วงมังคุด',
       'style.flat': 'เรียบ (ปกติ)', 'style.soft': 'นุ่ม', 'style.outline': 'เส้นขอบ',
@@ -93,7 +93,7 @@
       accent: 'Accent colour', style: 'Surface style', lang: 'Language', font: 'Font', bg: 'Background image intensity', bgimg: 'This page background image…',
       'bg.off': 'Off (default)', 'bg.soft': 'Light', 'bg.mid': 'Medium', 'bg.strong': 'Vivid',
       tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
-      find: 'Search', areas: 'Sections', overview: 'Overview', chat: 'AI assistant',
+      find: 'Search', latest: 'Recently used', areas: 'Sections', overview: 'Overview', chat: 'AI assistant',
       clearData: 'Clear data', help: 'Help', credits: 'Credits & licenses',
       'accent.teal': 'Teal (default)', 'accent.blue': 'Blue', 'accent.violet': 'Violet', 'accent.orange': 'Orange', 'accent.graphite': 'Graphite', 'accent.olive': 'Olive', 'accent.plum': 'Mangosteen',
       'style.flat': 'Flat (default)', 'style.soft': 'Soft', 'style.outline': 'Outline',
@@ -161,35 +161,36 @@
   if (!window.OME_LANG) window.OME_LANG = { get: getUILangGlobal, set: setUILangGlobal, onChange: function () { return function () {}; } };
 
   /* ── โครงสร้างเมนูทั้งเว็บ — จัดตาม 4 ด้านของชีวิต (ROADMAP 0d) ────────────
-     ชั้นบนสุด = ด้าน (area: today/work/life/edu/hobby/settings) แต่ละด้านมี href ไปหน้า area.html?a=<area>
+     ชั้นบนสุด = ด้าน (area: today/work/life/edu/hobby/settings) แต่ละด้านมี href ไปหน้า area.html?a=<area> (งาน = หน้าเลือกแอป apps.html)
      key ไม่ซ้ำกัน, href = ลิงก์ไปหน้านั้น (ไม่ใส่ = เป็นแค่หมวดหมู่ให้กดขยาย), children = รายการย่อย
      label = ป้ายไทย, labelEn = ป้ายอังกฤษ (ทุกรายการต้องมี — OME_I18N.label() เลือกตามภาษา, palette ค้นได้ทั้งคู่)
      icon = ชื่อไอคอนใน icons.svg (ไม่ใส่ตัว "i-"), keywords = คำค้นไทย/อังกฤษ (ไว้ใช้กับ palette.js Phase 3),
      status = 'soon' สำหรับหน้าที่ยังไม่ทำ (ไม่ใส่ = พร้อมใช้) — อ่านโดย area.html และ tests/helpers.js */
   var MENU = [
     { key: 'home', area: 'today', label: 'วันนี้', labelEn: 'Today', icon: 'house', href: 'index.html', keywords: 'หน้าแรก home today วันนี้' },
-    { key: 'work', area: 'work', label: 'งาน', labelEn: 'Work', icon: 'briefcase', href: 'area.html?a=work', keywords: 'งาน work ทำงาน', children: [
+    /* ชื่อในหมวดงาน = ชื่อบนหน้าเลือกแอป (apps.js/apps.html) เสมอ — ชื่อเดิม/คำอธิบายอยู่ใน keywords ให้ค้นเจอ */
+    { key: 'work', area: 'work', label: 'งาน', labelEn: 'Work', icon: 'briefcase', href: 'apps.html', keywords: 'งาน work ทำงาน เลือกแอป แอป apps launcher', children: [
         { key: 'documents', label: 'เอกสาร', labelEn: 'Documents', icon: 'folder', children: [
-            { key: 'word',         label: 'งาน Word', labelEn: 'Word', icon: 'file-text', href: 'word-pro.html', keywords: 'word เอกสาร docx แม่แบบกฎหมาย คำฟ้อง คำให้การ คำขอ คำแถลง ฟ้องแย้ง คำขอท้ายฟ้อง แจ้งความ พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
-            { key: 'excel',        label: 'งาน Excel', labelEn: 'Excel', icon: 'file-spreadsheet', href: 'excel-pro.html', keywords: 'excel ตาราง xlsx' },
-            { key: 'powerpoint',   label: 'งาน PowerPoint', labelEn: 'PowerPoint', icon: 'presentation', href: 'slides.html', keywords: 'powerpoint สไลด์ นำเสนอ pptx' },
-            { key: 'pdf-pro',      label: 'โปรแกรมแก้ไข PDF', labelEn: 'PDF editor', icon: 'file-text', href: 'pdf-pro.html', keywords: 'pdf แก้ไข pdf editor ใส่ความเห็น annotate ฟอร์ม จัดหน้า' },
-            { key: 'cad-pro',      label: 'โปรแกรมเขียนแบบ 2 มิติ', labelEn: '2D drafting', icon: 'pencil-ruler', href: 'cad-pro.html', keywords: 'cad dxf เขียนแบบ แบบ 2d drafting drawing autocad ร่างแบบ' },
-            { key: 'extract-text', label: 'ดึงข้อความออกจากเอกสาร', labelEn: 'Extract text from documents', icon: 'copy', href: 'extract-text.html', keywords: 'ocr ดึงข้อความ pdf' },
-            { key: 'doc-check',    label: 'ตรวจสอบเอกสาร', labelEn: 'Document check', icon: 'circle-check', href: 'doc-check.html', keywords: 'ตรวจเอกสาร สะกด ไวยากรณ์ proofread' },
-            { key: 'data-compare', label: 'เปรียบเทียบข้อมูล', labelEn: 'Compare data', icon: 'arrow-up-down', href: 'compare.html', keywords: 'เปรียบเทียบ diff compare เทียบ ใบเสนอราคา ให้คะแนน จัดซื้อ' },
-            { key: 'tts', label: 'แปลงเสียง ↔ ข้อความ', labelEn: 'Speech ↔ text', icon: 'mic', href: 'text-to-speech.html', keywords: 'เสียง ข้อความ tts asr whisper ถอดเสียง อ่านออกเสียง' }
+            { key: 'word', label: 'Verbo', labelEn: 'Verbo', icon: 'file-text', href: 'word-pro.html', keywords: 'งาน Word Word word เอกสาร docx แม่แบบกฎหมาย คำฟ้อง คำให้การ คำขอ คำแถลง ฟ้องแย้ง คำขอท้ายฟ้อง แจ้งความ พิมพ์ จดหมาย หนังสือราชการ ตรายาง ลายน้ำ เลขไทย ชั้นความลับ word processor' },
+            { key: 'excel', label: 'Table', labelEn: 'Table', icon: 'file-spreadsheet', href: 'excel-pro.html', keywords: 'งาน Excel Excel excel ตาราง xlsx' },
+            { key: 'powerpoint', label: 'สไลด์', labelEn: 'Slides', icon: 'presentation', href: 'slides.html', keywords: 'งาน PowerPoint PowerPoint powerpoint สไลด์ นำเสนอ pptx' },
+            { key: 'pdf-pro', label: 'Pagino', labelEn: 'Pagino', icon: 'file-text', href: 'pdf-pro.html', keywords: 'โปรแกรมแก้ไข PDF PDF editor pdf แก้ไข pdf editor ใส่ความเห็น annotate ฟอร์ม จัดหน้า' },
+            { key: 'cad-pro', label: 'Plano', labelEn: 'Plano', icon: 'pencil-ruler', href: 'cad-pro.html', keywords: 'Plano เขียนแบบ 2 มิติ Plano 2D drafting plano cad dxf เขียนแบบ แบบ 2d drafting drawing autocad ร่างแบบ' },
+            { key: 'extract-text', label: 'ดึงข้อความ', labelEn: 'OCR', icon: 'copy', href: 'extract-text.html', keywords: 'ดึงข้อความออกจากเอกสาร Extract text from documents ocr ดึงข้อความ pdf' },
+            { key: 'doc-check', label: 'ตรวจคำ', labelEn: 'Check', icon: 'circle-check', href: 'doc-check.html', keywords: 'ตรวจสอบเอกสาร Document check ตรวจเอกสาร สะกด ไวยากรณ์ proofread' },
+            { key: 'data-compare', label: 'เทียบข้อมูล', labelEn: 'Compare', icon: 'arrow-up-down', href: 'compare.html', keywords: 'เปรียบเทียบข้อมูล Compare data เปรียบเทียบ diff compare เทียบ ใบเสนอราคา ให้คะแนน จัดซื้อ' },
+            { key: 'tts', label: 'แปลงเสียง', labelEn: 'Speech', icon: 'mic', href: 'text-to-speech.html', keywords: 'แปลงเสียง ↔ ข้อความ Speech ↔ text เสียง ข้อความ tts asr whisper ถอดเสียง อ่านออกเสียง' }
           ]
         },
         { key: 'engineering', label: 'วิศวกรรม', labelEn: 'Engineering', icon: 'wrench', children: [
-            { key: 'cad',         label: 'งานเขียนแบบ CAD (2D/3D)', labelEn: 'CAD drawing (2D/3D)', icon: 'box', href: 'cad.html', keywords: 'cad เขียนแบบ แบบ drawing' },
-            { key: 'est-cost',    label: 'ประเมินราคา PM/CM', labelEn: 'PM/CM cost estimate', icon: 'calculator', href: 'run.html?tool=est-cost', keywords: 'ประเมินราคา ประมาณราคา pm cm boq' },
-            { key: 'maintenance', label: 'บันทึกงานบำรุงรักษา', labelEn: 'Maintenance log', icon: 'clipboard-list', href: 'maintenance.html', keywords: 'บำรุงรักษา maintenance pm cm ใบสั่งงาน แจ้งซ่อม ตรวจเช็ก qr อุปกรณ์' },
-            { key: 'electrical',  label: 'เครื่องคำนวณไฟฟ้า', labelEn: 'Electrical calculator', icon: 'zap', href: 'electrical.html', keywords: 'ไฟฟ้า คำนวณ electrical แรงดันตก voltage drop ขนาดสาย ลัดวงจร short circuit คาปาซิเตอร์ pf ฉนวน pi dar กราวด์ หลักดิน ground กับดักฟ้าผ่า arrester bil' }
+            { key: 'cad', label: 'CAD', labelEn: 'CAD', icon: 'box', href: 'cad.html', keywords: 'งานเขียนแบบ CAD (2D/3D) CAD drawing (2D/3D) cad เขียนแบบ แบบ drawing' },
+            { key: 'est-cost', label: 'คิดราคา', labelEn: 'Estimate', icon: 'calculator', href: 'run.html?tool=est-cost', keywords: 'ประเมินราคา PM/CM PM/CM cost estimate ประเมินราคา ประมาณราคา pm cm boq' },
+            { key: 'maintenance', label: 'งานซ่อม', labelEn: 'Repairs', icon: 'clipboard-list', href: 'maintenance.html', keywords: 'บันทึกงานบำรุงรักษา Maintenance log บำรุงรักษา maintenance pm cm ใบสั่งงาน แจ้งซ่อม ตรวจเช็ก qr อุปกรณ์' },
+            { key: 'electrical', label: 'ไฟฟ้า', labelEn: 'Electrical', icon: 'zap', href: 'electrical.html', keywords: 'เครื่องคำนวณไฟฟ้า Electrical calculator ไฟฟ้า คำนวณ electrical แรงดันตก voltage drop ขนาดสาย ลัดวงจร short circuit คาปาซิเตอร์ pf ฉนวน pi dar กราวด์ หลักดิน ground กับดักฟ้าผ่า arrester bil' }
           ]
         },
         { key: 'reports', label: 'ข้อมูล/รายงาน', labelEn: 'Data & reports', icon: 'chart-column', children: [
-            { key: 'report-dashboard', label: 'นำเสนอรายงาน', labelEn: 'Report dashboard', icon: 'chart-pie', href: 'report-dashboard.html', keywords: 'รายงาน report dashboard' }
+            { key: 'report-dashboard', label: 'รายงาน', labelEn: 'Reports', icon: 'chart-pie', href: 'report-dashboard.html', keywords: 'นำเสนอรายงาน Report dashboard รายงาน report dashboard' }
           ]
         }
       ]
@@ -247,7 +248,8 @@
         { key: 'music',  label: 'เรียนดนตรี', labelEn: 'Music', icon: 'music', href: 'music.html', keywords: 'ดนตรี music' },
         { key: 'sports', label: 'เรียนกีฬา', labelEn: 'Sports', icon: 'dumbbell', href: 'sports.html', keywords: 'กีฬา sports' },
         { key: 'cooking', label: 'เรียนทำอาหาร', labelEn: 'Cooking', icon: 'chef-hat', href: 'cooking.html', keywords: 'ทำอาหาร cooking' },
-        { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'coding.html', keywords: 'โค้ด code programming' },
+        { key: 'coding', label: 'การเขียนโค้ด', labelEn: 'Coding', icon: 'code', href: 'codespace.html', keywords: 'โค้ด code programming เกม อวกาศ หุ่นยนต์ homeward bolt' },
+        { key: 'coding-lessons', label: 'บทเรียนโค้ด', labelEn: 'Coding lessons', icon: 'book-open', href: 'coding.html', keywords: 'บทเรียน แบบฝึก โค้ด javascript html css python rust' },
         { key: 'image-gen', label: 'สร้างภาพ', labelEn: 'Image generator', icon: 'image', href: 'image-gen.html', keywords: 'ภาพ รูป ai image generate พื้นหลัง ไอคอน' },
         { key: 'typing', label: 'สอนพิมพ์', labelEn: 'Typing', icon: 'keyboard', href: 'typing.html', keywords: 'พิมพ์ดีด typing' },
         { key: 'games',  label: 'เกมที่เล่น', labelEn: 'Games', icon: 'gamepad-2', href: 'games.html', keywords: 'เกม game rpg himavanta', children: [
@@ -299,63 +301,89 @@
   var activePath = [];
   findActivePath(MENU, activePath); // เรียงจากลึกสุด -> บนสุด
 
-  function renderMenuNodes(nodes, container, depth) {
-    nodes.forEach(function (n) {
+  function menuLink(n, ic, isActive) {
+    var a = document.createElement('a');
+    a.className = 'ome-menu-link' + (isActive ? ' active' : '');
+    if (isActive) a.setAttribute('aria-current', 'page');
+    a.href = BASE + n.href;
+    a.innerHTML = (ic ? '<svg class="ome-icon ome-menu-ic" aria-hidden="true"><use href="' + BASE + 'icons.svg#i-' + ic + '"/></svg>' : '') + '<span></span>';
+    a.lastChild.textContent = L(n);
+    return a;
+  }
+  function menuGroup(label) {
+    var g = document.createElement('div'), h = document.createElement('div');
+    g.className = 'ome-menu-group';
+    g.setAttribute('role', 'group');
+    g.setAttribute('aria-label', label);
+    h.className = 'ome-menu-cat';
+    h.textContent = label;
+    g.appendChild(h);
+    return g;
+  }
+  function setMenuOpen(toggle, open) {
+    toggle.classList.toggle('open', open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.parentNode.nextElementSibling.classList.toggle('open', open);
+  }
+  /* หมวดที่มีหน้าของตัวเอง = ลิงก์ + ลูกศรกาง (กางทีละหมวดในระดับเดียวกัน) · กลุ่มที่ไม่มีหน้า (เอกสาร การเงิน ห้องเรียน) = หัวข้อเล็ก รายการข้างใต้เห็นเลย
+     ในแต่ละหมวด: รายการเดี่ยวก่อน แล้วตามด้วยกลุ่ม (ลำดับเดียวกับหน้าหมวด area.js) ไม่งั้นรายการเดี่ยวที่ตามหลังจะดูเป็นของกลุ่มนั้น */
+  function renderMenuNodes(nodes, container) {
+    nodes.filter(function (n) { return n.href; }).concat(nodes.filter(function (n) { return !n.href; })).forEach(function (n) {
+      if (!n.href) {
+        var g = menuGroup(L(n));
+        renderMenuNodes(n.children, g);
+        container.appendChild(g);
+        return;
+      }
       var isActive = nodeMatches(n);
-      var isAncestorOfActive = activePath.indexOf(n) !== -1 && !isActive;
       var row = document.createElement('div');
       row.className = 'ome-menu-row';
-
-      if (n.href) {
-        var a = document.createElement('a');
-        a.className = 'ome-menu-link' + (isActive ? ' active' : '');
-        a.href = BASE + n.href;
-        a.innerHTML = (n.icon ? '<svg class="ome-icon ome-menu-ic" aria-hidden="true"><use href="' + BASE + 'icons.svg#i-' + n.icon + '"/></svg>' : '') + '<span></span>';
-        a.lastChild.textContent = L(n);
-        row.appendChild(a);
-      } else {
-        var cat = document.createElement('div');
-        cat.className = 'ome-menu-cat';
-        cat.textContent = L(n);
-        row.appendChild(cat);
-      }
-
-      var childrenWrap = null;
-      if (n.children && n.children.length) {
-        var toggle = document.createElement('button');
-        toggle.type = 'button';
-        toggle.className = 'ome-menu-toggle';
-        toggle.setAttribute('aria-label', t('expand', { label: L(n) }));
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.innerHTML = icon('chevron-right', 14);
-        row.appendChild(toggle);
-
-        childrenWrap = document.createElement('div');
-        childrenWrap.className = 'ome-menu-children';
-        renderMenuNodes(n.children, childrenWrap, depth + 1);
-
-        var startOpen = isAncestorOfActive;
-        if (startOpen) { toggle.classList.add('open'); childrenWrap.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); }
-
-        toggle.addEventListener('click', function () {
-          var open = childrenWrap.classList.toggle('open');
-          toggle.classList.toggle('open', open);
-          toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-
-        /* กดชื่อหมวดที่ไม่มีลิงก์ (เช่น "ชีวิตประจำวัน"/"ห้องเรียน") ก็ขยาย/ยุบได้เหมือนกดลูกศร */
-        if (!n.href) {
-          row.style.cursor = 'pointer';
-          row.addEventListener('click', function (e) {
-            if (e.target === toggle) return;
-            toggle.click();
-          });
-        }
-      }
-
+      row.appendChild(menuLink(n, n.icon, isActive));
       container.appendChild(row);
-      if (childrenWrap) container.appendChild(childrenWrap);
+      if (!n.children || !n.children.length) return;
+
+      var toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'ome-menu-toggle';
+      toggle.setAttribute('aria-label', t('expand', { label: L(n) }));
+      toggle.innerHTML = icon('chevron-right', 14);
+      row.appendChild(toggle);
+      var childrenWrap = document.createElement('div');
+      childrenWrap.className = 'ome-menu-children';
+      renderMenuNodes(n.children, childrenWrap);
+      container.appendChild(childrenWrap);
+      setMenuOpen(toggle, activePath.indexOf(n) !== -1 && !isActive);
+      toggle.addEventListener('click', function () {
+        var open = !toggle.classList.contains('open');
+        if (open) [].forEach.call(container.children, function (c) {
+          var o = c.classList.contains('ome-menu-row') && c.querySelector('.ome-menu-toggle.open');
+          if (o) setMenuOpen(o, false);
+        });
+        setMenuOpen(toggle, open);
+      });
     });
+  }
+  /* "ใช้ล่าสุด" 4 หน้า ใต้ "วันนี้" ของแถบข้าง — จาก tanot:nav:last (recordOpen) ไม่นับหน้านี้และหน้าหมวด · ยังไม่เคยเปิดหน้าไหน = ไม่แสดง */
+  function drawMenuLatest(menu) {
+    var old = menu.querySelector('.ome-menu-latest'), nav = {}, seen = {}, list = [];
+    if (old) old.remove();
+    try { nav = JSON.parse(localStorage.getItem('tanot:nav:last') || 'null') || {}; } catch (e) {}
+    Object.keys(TAB_NODES).forEach(function (k) {
+      var e = TAB_NODES[k], page = e.node.href.split('#')[0].split('?')[0], ts = Number(nav[page]);
+      if (e.node === e.area || page === HERE || seen[page] || !(ts > 0)) return;
+      seen[page] = 1;
+      list.push({ node: e.node, icon: e.icon, ts: ts });
+    });
+    if (!list.length) return;
+    var g = menuGroup(t('latest'));
+    g.classList.add('ome-menu-latest');
+    list.sort(function (a, b) { return b.ts - a.ts; }).slice(0, 4).forEach(function (x) {
+      var row = document.createElement('div');
+      row.className = 'ome-menu-row';
+      row.appendChild(menuLink(x.node, x.icon, false));
+      g.appendChild(row);
+    });
+    menu.insertBefore(g, menu.children[1]);
   }
 
   function buildNav() {
@@ -689,28 +717,30 @@
 
     var menu = document.createElement('div');
     menu.className = 'ome-menu';
-    renderMenuNodes(MENU, menu, 0);
+    renderMenuNodes(MENU, menu);
     drawer.appendChild(menu);
     /* สลับภาษา: ข้อความที่มี data-ome-t/data-i18n-attr แปลเองผ่าน OME_I18N.apply — เมนูวาดใหม่ทั้งชุด (คงกลุ่มที่กางไว้) */
     if (window.OME_LANG && window.OME_LANG.onChange) window.OME_LANG.onChange(function () {
       var open = [];
       menu.querySelectorAll('.ome-menu-children').forEach(function (c, i) { if (c.classList.contains('open')) open.push(i); });
       menu.innerHTML = '';
-      renderMenuNodes(MENU, menu, 0);
+      renderMenuNodes(MENU, menu);
       var kids = menu.querySelectorAll('.ome-menu-children');
-      open.forEach(function (i) {
-        if (!kids[i]) return;
-        kids[i].classList.add('open');
-        var tg = kids[i].previousElementSibling && kids[i].previousElementSibling.querySelector('.ome-menu-toggle');
-        if (tg) { tg.classList.add('open'); tg.setAttribute('aria-expanded', 'true'); }
-      });
+      kids.forEach(function (k, i) { setMenuOpen(k.previousElementSibling.querySelector('.ome-menu-toggle'), open.indexOf(i) !== -1); });
+      drawMenuLatest(menu);
       markSelectedLang();
     });
 
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
-    function openDrawer() { backdrop.classList.add('open'); drawer.classList.add('open'); }
+    function openDrawer() {
+      drawMenuLatest(menu);
+      var on = menu.querySelector('.ome-menu-link.active');
+      menu.scrollTop = 0;
+      if (on && on.getBoundingClientRect().bottom > menu.getBoundingClientRect().bottom) on.scrollIntoView({ block: 'center' });
+      backdrop.classList.add('open'); drawer.classList.add('open');
+    }
     function closeDrawer() { backdrop.classList.remove('open'); drawer.classList.remove('open'); }
 
     hamburger.addEventListener('click', openDrawer);
@@ -735,7 +765,7 @@
   var TAB_DEFAULT = ['home', 'classroom-law', 'language', 'stock'];
   /* ป้ายคำเดียวบรรทัดเดียว ต้องพอดีปุ่มกว้าง 72px (จอ 360) แม้ตัวอักษรใหญ่ขึ้น 20% — เทสต์วัดทุกรายการ · ไม่มีในนี้ = ป้ายของ MENU สั้นพออยู่แล้ว */
   var TAB_SHORT = {
-    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], word: ['Word', 'Word'], excel: ['Excel', 'Excel'], powerpoint: ['สไลด์', 'Slides'], 'pdf-pro': ['PDF', 'PDF'], 'cad-pro': ['เขียนแบบ', 'Drafting'],
+    'classroom-law': ['กฎหมาย', 'Law'], language: ['ภาษา', 'Language'], powerpoint: ['สไลด์', 'Slides'],
     'extract-text': ['OCR', 'OCR'], 'doc-check': ['ตรวจคำ', 'Check'], 'data-compare': ['เทียบ', 'Compare'], tts: ['เสียง', 'Speech'],
     cad: ['CAD', 'CAD'], 'est-cost': ['ราคา', 'Estimate'], maintenance: ['งานซ่อม', 'Repairs'], electrical: ['ไฟฟ้า', 'Electric'],
     'report-dashboard': ['รายงาน', 'Reports'], life: ['ชีวิต', 'Life'], finance: ['การเงิน', 'Budget'], insurance: ['ประกัน', 'Policies'], tax: ['ภาษี', 'Tax'], gold: ['ทอง', 'Gold'],
@@ -743,7 +773,7 @@
     business: ['ทำธุรกิจ', 'Startup'], car: ['รถ', 'Car'], appointments: ['นัดหมาย', 'Calendar'], edu: ['การศึกษา', 'Study'],
     'classroom-engineering': ['วิศวกรรม', 'Engineer'], music: ['ดนตรี', 'Music'], sports: ['กีฬา', 'Sports'], receipts: ['ใบเสร็จ', 'Receipts'], review: ['ทบทวน', 'Review'], lecture: ['โน้ตเสียง', 'Notes'], hobby: ['งานอดิเรก', 'Hobbies'],
     cooking: ['ทำอาหาร', 'Cooking'], coding: ['โค้ด', 'Coding'], 'image-gen': ['สร้างภาพ', 'Images'], '3d-objects': ['3D', '3D'],
-    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'],
+    games: ['เกม', 'Games'], 'games-himavanta': ['RPG', 'RPG'], 'coding-lessons': ['บทเรียน', 'Lessons'],
     settings: ['ตั้งค่า', 'Settings'], data: ['ซิงก์', 'Sync'], notifications: ['แจ้งเตือน', 'Alerts'], migrate: ['ย้ายข้อมูล', 'Move'], credits: ['เครดิต', 'Credits']
   };
   var TAB_NODES = {}; // key → {node, icon (ของตัวเองหรือของหมวดแม่), area}
@@ -759,6 +789,7 @@
     var v = null;
     try { v = window.TanotData ? window.TanotData.read(TAB_KEY, null) : JSON.parse(localStorage.getItem(TAB_KEY) || 'null'); } catch (e) {}
     if (!Array.isArray(v)) v = [];
+    v = v.map(function (k) { return k === 'apps' ? 'work' : k; }); // "เลือกแอป" รวมเข้ากับ "งาน" แล้ว — ปุ่มที่เคยเลือกไว้ยังไปหน้าเดิม
     var out = TAB_DEFAULT.map(function (d, i) {
       return typeof v[i] === 'string' && Object.prototype.hasOwnProperty.call(TAB_NODES, v[i]) && v.indexOf(v[i]) === i ? v[i] : null;
     });
@@ -831,6 +862,7 @@
         b.setAttribute('aria-pressed', n === cur ? 'true' : 'false');
         b.textContent = areaLabel(n);
         b.addEventListener('click', function () {
+          if (n.key === 'work') { close(); if (!nodeMatches(n)) location.href = BASE + n.href; return; } // งาน = ไปหน้าเลือกแอปเลย (เจ้าของสั่ง)
           cur = n; redraw();
           grid.scrollTop = 0;
           segs.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });

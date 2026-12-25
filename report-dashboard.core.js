@@ -16,7 +16,6 @@
   var $ = function (id) { return document.getElementById(id); };
   function showUiNotice(message, type) { window.TanotReportUtils.toast(String(message || ''), type); }
 
-
   var PAGE_SIZE = 50;
   var HISTORY_MAX = 20;
   var HEADER_PREVIEW_ROWS = 8;
@@ -33,52 +32,56 @@
       docTitle: 'นำเสนอรายงาน — อัปโหลด Excel เป็นแดชบอร์ด | Tanot',
       crumbHome: 'หน้าหลัก', crumbResp: 'งานที่รับผิดชอบ', crumbPage: 'นำเสนอรายงาน',
       pageTitle: 'นำเสนอรายงาน',
-      statTotalLbl: 'รายการทั้งหมด', statColsLbl: 'คอลัมน์', statShownLbl: 'กำลังแสดง', statSelectedLbl: 'เลือกไว้',
       unitRows: 'แถว', unitCols: 'คอลัมน์',
-      tabTable: 'ตาราง (แก้ไข)', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
+      tabTable: 'ข้อมูล', tabDashboard: 'แดชบอร์ด', tabCustom: 'กำหนดเอง',
       addWidgetBtn: 'เพิ่มกล่อง',
-      addWidgetPickTitle: 'เลือกชนิดกล่อง', wtKpi: 'ตัวเลข (KPI)', customTplMaintenance: 'แม่แบบ Maintenance', customTplExecutive: 'แม่แบบ Executive', wtChart: 'กราฟ', wtText: 'ข้อความ', wtTable: 'ตาราง',
+      cuAdd: 'เพิ่มกล่อง', cuFrom: 'จากแดชบอร์ด', cuBg: 'พื้นหลัง', cuMore: 'เพิ่มเติม', cuEmpty: 'ยังไม่มีกล่อง', cuSave: 'บันทึกแบบนี้', cuSaved: 'แบบที่บันทึกไว้', cuCopy: 'ทำซ้ำทุกกล่อง', cuClear: 'ล้างทุกกล่อง', cuClearQ: 'ล้างกล่องทั้งหมดในแท็บนี้?', cuDelQ: 'ลบแบบที่บันทึกไว้นี้?', cuSwapQ: 'ใช้แบบนี้แทนกล่องที่วางอยู่ตอนนี้?', cuUse: 'ใช้แบบนี้', cuNoSaved: 'ยังไม่มีแบบที่บันทึกไว้', cuName: 'ชื่อ', cuLayout: 'แบบที่', cuMeasure: 'ตัวเลขจากสูตร', cuBi: 'ตั้งค่าข้อมูลและสูตร', cuTpl: 'แม่แบบ', cuPick: 'เลือกการ์ดจากแดชบอร์ด', cuAll: 'เลือกทั้งหมด', cuNone: 'ไม่เลือก', cuDone: 'เพิ่มแล้ว {n} กล่อง', cuPickOne: 'เลือกอย่างน้อย 1 การ์ด',
+      addWidgetPickTitle: 'เลือกชนิดกล่อง', wtKpi: 'ตัวเลข (KPI)', customTplMaintenance: 'ซ่อมบำรุง', customTplExecutive: 'ภาพรวม', customTplProject: 'โครงการ', wtChart: 'กราฟ', wtText: 'ข้อความ', wtTable: 'ตาราง',
       wtKpiLabel: 'กล่องตัวเลข', wtChartLabel: 'กล่องกราฟ', wtTextLabel: 'กล่องข้อความ', wtTableLabel: 'กล่องตาราง', wtSnapshotLabel: 'กล่องสแนปช็อต',
       wtEditTitle: 'แก้ไขกล่องนี้', wtRemoveTitle: 'ลบกล่องนี้',
       cwColumnLbl: 'คอลัมน์', cwAggLbl: 'วิธีคำนวณ', cwLabelLbl: 'ป้ายชื่อ (ไม่บังคับ)',
-      cwAggSum: 'ผลรวม', cwAggAvg: 'ค่าเฉลี่ย', cwAggCount: 'จำนวนแถวทั้งหมด', cwAggMin: 'ค่าต่ำสุด', cwAggMax: 'ค่าสูงสุด',
       cwChartTypeLbl: 'ชนิดกราฟ', cwGroupByLbl: 'จัดกลุ่มตาม', cwValueLbl: 'ค่า',
       cwTextPh: 'พิมพ์ข้อความที่นี่…', totalRowsKpiLabel: 'จำนวนแถวทั้งหมด',
       cwTableModeLbl: 'รูปแบบตาราง', cwTableModePlain: 'ตารางข้อมูล', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'คอลัมน์ที่แสดง', cwTableSearchPh: 'ค้นหาในตาราง…', cwTableNoColsHint: 'เลือกอย่างน้อย 1 คอลัมน์',
       cwTableSortHint: 'คลิกหัวคอลัมน์เพื่อเรียงลำดับ',
-      cardColorBtnTitle: 'ปรับสีการ์ดนี้', chartColorBtnTitle: 'ปรับสีกราฟ', dashboardRenameTitle: 'คลิกเพื่อเปลี่ยนชื่อ Dashboard', cellColorLbl: 'สี', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
+      cellColorLbl: 'สี', cardColorTitle: 'ปรับสีการ์ด', cardBgColorLbl: 'สีพื้นหลัง',
       cardAccentColorLbl: 'สีหลัก (กราฟ/ตัวเลข)', cardGradientLbl: 'ไล่เฉดสี', cardColorResetBtn: 'ล้างสี',
       moreColorsLbl: 'สีอื่นๆ', autoFillOptionsHint: 'ตัวเลือกเติมอัตโนมัติ', autoFillOptionsTitle: 'เลือกรูปแบบการเติม',
       autoFillSeriesOpt: 'ไล่ต่อเป็นลำดับ', autoFillCopyOpt: 'ทำซ้ำค่าเดิม',
       customBgBtn: 'พื้นหลัง', dashboardBgBtn: 'พื้นหลังแดชบอร์ด', loadTemplateBtn: 'โหลดจากแดชบอร์ด',
       bgModeColor: 'สี', bgModePattern: 'ลวดลาย', bgModeImage: 'รูปภาพ',
       bgPatternLbl: 'เลือกลวดลาย', bgPatternColorLbl: 'สีลวดลาย', bgImageLbl: 'อัปโหลดรูปภาพ',
-      bgImageFitLbl: 'การแสดงผล', bgFit_cover: 'เต็มพื้นที่ (ครอบตัด)', bgFit_contain: 'พอดีรูป', bgFit_repeat: 'เรียงต่อกัน',
+      bgImageFitLbl: 'การแสดงผล', 
       bgOpacityLbl: 'ความชัด/โปร่งใส', bgImageReadFailHint: 'อ่านไฟล์รูปภาพไม่สำเร็จ ลองไฟล์อื่นดูครับ',
       loadTemplateNoneHint: 'ยังไม่มีการ์ดในแท็บ "แดชบอร์ด" ให้โหลด — อัปโหลดข้อมูลก่อน',
-      loadTemplateSnapshotNote: '(สแนปช็อต ณ ตอนโหลด ไม่อัปเดตตามข้อมูลสด)',
+      loadTemplateSnapshotNote: 'ค่าตอนที่เพิ่มกล่อง',
       drillText: 'กำลังกรอง: {label} = {value}', drillClearBtn: 'ล้างตัวกรองนี้',
-      uploadTitle: 'อัปโหลดไฟล์', dropText: 'ลากไฟล์มาวางตรงนี้ หรือ', pickBtn: 'เลือกไฟล์',
+      dropText: 'ลากไฟล์มาวางตรงนี้ หรือ', pickBtn: 'เปิดไฟล์',
       statusReading: 'กำลังอ่านไฟล์…',
       statusLibFail: 'โหลดไลบรารีอ่านไฟล์ไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)',
       statusReadFail: 'อ่านไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง',
       statusOpenFail: 'ไฟล์นี้เปิดไม่ได้ — ตรวจว่าเป็น .xlsx/.xls/.csv ที่ไม่เสียหาย',
       statusSheetEmpty: 'ชีตนี้ไม่มีข้อมูล — ลองเลือกชีตอื่น',
-      resumeTitle: 'พบข้อมูลที่ทำค้างไว้', resumeBtn: 'ดำเนินการต่อ', discardBtn: 'เริ่มใหม่',
-      resumeInfo: '{name} · {n} แถว · บันทึกไว้เมื่อ {date}', resumeFallbackName: 'ไฟล์ที่แล้ว',
-      reportsTitle: 'รายงานของฉัน', reportsMeta: '{n} รายงาน',
-      reportRowMeta: '{n} แถว · บันทึกล่าสุด {time}', confirmTitle: 'ยืนยัน', openBtn: 'เปิด', renameBtn: 'เปลี่ยนชื่อ', deleteBtn: 'ลบ',
+      resumeInfo: 'ยังไม่ได้บันทึก · {time}', discardConfirm: 'ลบงานที่ยังไม่ได้บันทึก "{name}"?', 
+      reportsTitle: 'รายงานของฉัน', exportMenuBtn: 'ส่งออก', toolsTitle: 'เครื่องมือ', 
+      toolPresent: 'นำเสนอ', toolFull: 'เต็มจอ',
+      cwAggLbl: 'วิธีคำนวณ', cwAggSum: 'ผลรวม', cwAggAvg: 'ค่าเฉลี่ย', cwAggCount: 'จำนวนแถวทั้งหมด', cwAggMin: 'ค่าต่ำสุด', cwAggMax: 'ค่าสูงสุด', bgFit_cover: 'เต็มพื้นที่ (ครอบตัด)', bgFit_contain: 'พอดีรูป', bgFit_repeat: 'เรียงต่อกัน', domainNameMaintenance: 'ซ่อมบำรุง', domainNameProject: 'โครงการ', domainNameLegal: 'กฎหมาย', domainNameRisk: 'ความเสี่ยง', domainNameFinance: 'รายรับ-รายจ่าย', domainNameReading: 'การอ่านหนังสือ', typeBar: 'แท่งแนวตั้ง', typeBarH: 'แท่งแนวนอน', typeLine: 'เส้น', typePie: 'วงกลม', typeDoughnut: 'โดนัท', toolSaveView: 'บันทึกมุมมอง', toolViews: 'มุมมองที่บันทึก', toolContract: 'สัญญา',
+      reportRowMeta: '{kind} · {time}', confirmTitle: 'ยืนยัน', renameBtn: 'เปลี่ยนชื่อ', deleteBtn: 'ลบ',
       deleteReportConfirm: 'ลบรายงาน "{name}" ถาวร (กู้คืนไม่ได้)?', renameReportPrompt: 'เปลี่ยนชื่อรายงาน:',
       saveAsReportPrompt: 'ตั้งชื่อรายงานนี้:', reportDefaultBase: 'รายงาน',
-      sheetTitle: 'เลือกชีต',
-      sheetModeCombine: 'รวมทุกชีตเป็นตารางเดียว', sheetModeSingle: 'เลือกชีตเดียว',
+      sheetTitle: 'ชีต',
+      sheetModeCombine: 'รวมทุกชีต', sheetModeSingle: 'ชีตเดียว',
       sourceSheetLabel: 'ชีตต้นทาง', combinedSheetsSuffix: 'รวม {n} ชีต',
-      headerTitle: 'เลือกแถวหัวตาราง',
-      confirmHeaderBtn: 'ใช้แถวนี้เป็นหัวตาราง',
-      dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'เพิ่มแถว',
-      addColBtn: 'เพิ่มคอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
+      headerTitle: 'แถวหัวตาราง',
+      confirmHeaderBtn: 'สร้างแดชบอร์ด',
+      updateDataBtn: 'อัปเดตด้วยไฟล์ใหม่', updateConfirm: '{file}\n{n} แถว แทนของเดิม {old} แถว\nฉบับเดิมเก็บไว้ในรายงานของฉัน', updateMissing: 'ไฟล์ใหม่ไม่มีคอลัมน์ {cols}', updateNoMatch: 'หัวตารางของไฟล์นี้ไม่ตรงกับรายงาน ข้อมูลเดิมยังอยู่ครบ',
+      updateYes: 'อัปเดต', updateDone: 'อัปเดตแล้ว {n} แถว', updateBackupName: '{name} (ก่อนอัปเดต {date})',
+      dataTitle: 'ข้อมูล', searchPh: 'ค้นหาทุกคอลัมน์…', addRowBtn: 'แถว',
+      addColBtn: 'คอลัมน์', delColTitle: 'ลบคอลัมน์นี้', newColumnDefaultLabel: 'คอลัมน์ใหม่',
       renameColPrompt: 'ตั้งชื่อคอลัมน์',
+      shHome: 'หน้าแรก', shInsert: 'แทรก', shData: 'ข้อมูล', shView: 'มุมมอง', shBold: 'ตัวหนา', shStyle: 'รูปแบบ', shCond: 'ตามเงื่อนไข', shFit: 'พอดีข้อความ', shGrid: 'เส้นตาราง', shBar: 'ค่าในช่อง', shSelRows: ' · เลือก {n} แถว',
+      mSortAsc: 'เรียงน้อยไปมาก', mSortDesc: 'เรียงมากไปน้อย', mFilter: 'กรอง', mFreeze: 'ตรึงถึงคอลัมน์นี้', mUnfreeze: 'เลิกตรึง', mFormula: 'แก้สูตร', mRename: 'เปลี่ยนชื่อ', mMenu: 'เมนูของคอลัมน์',
       delSelBtn: 'ลบที่เลือก', undoBtn: 'เลิกทำ', redoBtn: 'ทำซ้ำ', clearFilterBtn: 'ล้างตัวกรอง',
       addFormulaColBtn: 'คอลัมน์สูตร',
       fcAddTitle: 'ƒx เพิ่มคอลัมน์สูตร', fcEditTitle: 'ƒx แก้ไขคอลัมน์สูตร',
@@ -88,10 +91,10 @@
       fcErrDupeName: 'มีคอลัมน์ชื่อนี้อยู่แล้ว ตั้งชื่ออื่น', fcErrorTitlePrefix: 'สูตรผิดพลาด:',
       fcDeleteBtn: 'ลบคอลัมน์นี้', fcDeleteConfirm: 'ลบคอลัมน์สูตรนี้ใช่ไหม?',
       delColUsedInFormulaConfirm: 'คอลัมน์นี้ถูกใช้ในสูตรของคอลัมน์ "{cols}" — ถ้าลบ สูตรเหล่านั้นจะคำนวณไม่ได้อีกต่อไป ต้องการลบต่อหรือไม่?',
-      cancelBtn: 'ยกเลิก', saveBtn: 'บันทึก', confirmBtn: 'ดำเนินการต่อ',
+      cancelBtn: 'ยกเลิก', saveBtn: 'บันทึก', 
       selCountLbl: 'จำนวนเซลล์', selNonEmptyLbl: 'มีค่า', selSumLbl: 'ผลรวม', selAvgLbl: 'เฉลี่ย',
       selMinLbl: 'ต่ำสุด', selMaxLbl: 'สูงสุด',
-      cfBtnTitle: 'จัดรูปแบบตามเงื่อนไข', cfTitle: 'จัดรูปแบบตามเงื่อนไข — {col}',
+      cfTitle: 'จัดรูปแบบตามเงื่อนไข — {col}',
       cfModeNone: 'ไม่มี', cfModeScale: 'มาตราสี', cfModeBar: 'แถบข้อมูล', cfModeRules: 'ไฮไลต์ตามเงื่อนไข',
       cfScaleLow: 'ค่าน้อย', cfScaleHigh: 'ค่ามาก', cfBarColor: 'สีแถบ',
       cfAddRuleBtn: '+ เพิ่มเงื่อนไข', cfResetBtn: 'ล้างรูปแบบ', cfRuleDel: 'ลบเงื่อนไขนี้',
@@ -125,7 +128,6 @@
       summaryMomGrowth: 'เพิ่มขึ้น {pct}% จากเดือนก่อนหน้า ({prev})',
       summaryMomDecline: 'ลดลง {pct}% จากเดือนก่อนหน้า ({prev})',
       summaryTopCategory: '{col} ที่พบมากที่สุดคือ "{value}" ({count} รายการ คิดเป็น {pct}% ของทั้งหมด)',
-      trendlineLbl: 'แสดงเส้นแนวโน้ม + พยากรณ์', trendlineDatasetLabel: 'แนวโน้ม (พยากรณ์)',
       fErrUnclosedBracket: 'ไม่พบ ] ปิดชื่อคอลัมน์', fErrUnclosedString: 'ข้อความในเครื่องหมายคำพูดไม่ปิด',
       fErrUnknownChar: 'พบอักขระที่ไม่รู้จักในสูตร: "{c}"', fErrExpected: 'รูปแบบสูตรผิด (คาดว่าจะเจอ "{type}")',
       fErrUnknownWord: 'ไม่รู้จักคำว่า "{w}" (ลืมใส่ [ ] รอบชื่อคอลัมน์หรือเปล่า?)',
@@ -133,86 +135,37 @@
       fErrColNotFound: 'ไม่พบคอลัมน์ชื่อ "{label}"', fErrSelfRef: 'สูตรอ้างอิงคอลัมน์ตัวเองไม่ได้',
       fErrRefFormulaCol: 'สูตรอ้างอิงคอลัมน์สูตร "{label}" ไม่ได้ (อ้างอิงได้เฉพาะคอลัมน์ข้อมูลต้นฉบับ)',
       fErrDivZero: 'หารด้วยศูนย์', fErrArgCount: '{fn} ต้องมี {n} อาร์กิวเมนต์', fErrUnknownFn: 'ไม่รู้จักฟังก์ชัน "{fn}"',
-      saveReportBtn: 'บันทึกเป็นรายงาน', savedReportBtn: 'บันทึกแล้ว: {name}',
-      myReportsBtn: 'รายงานของฉัน', exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV', newFileBtn: 'ไฟล์ใหม่',
+      saveReportBtn: 'บันทึก',
+      exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'ไม่พบแถวที่ตรงกับตัวกรอง', colFallback: 'คอลัมน์ {n}',
-      filterMin: 'ต่ำสุด', filterMax: 'สูงสุด', filterQ: 'กรอง…', delRowTitle: 'ลบแถวนี้',
-      filterIconTitle: 'กรองคอลัมน์นี้', filterSearchPh: 'ค้นหาค่า…', filterSelectAllBtn: 'เลือกทั้งหมด',
-      filterSelectNoneBtn: 'ไม่เลือกเลย', filterEmptyList: 'ไม่พบค่าที่ตรงกับคำค้นหา',
-      filterApplyBtn: 'ใช้ตัวกรอง', filterCancelBtn: 'ยกเลิก', filterClearThisBtn: 'ล้างตัวกรองนี้',
-      addFilterBtn: '+ ตัวกรอง', clearAllFiltersBtn: 'ล้างตัวกรองทั้งหมด',
-      filterChipValues: '{col}: {n} ค่า', filterChipValue1: '{col}: {v}',
-      filterChipMin: '{col}: ≥ {v}', filterChipMax: '{col}: ≤ {v}', filterChipRange: '{col}: {min}–{max}',
-      addFilterPickTitle: 'เลือกคอลัมน์ที่จะกรอง',
-      columnsBtn: 'คอลัมน์', columnsPopoverTitle: 'เลือกคอลัมน์ที่จะแสดง', columnsSearchPh: 'ค้นหาคอลัมน์…',
-      columnsCloseBtn: 'ปิด', columnsHiddenNote: 'ซ่อนอยู่ {n} คอลัมน์',
-      pagerPrev: '← ก่อนหน้า', pagerNext: 'ถัดไป →', pagerInfo: 'หน้า {page} / {total} ({n} แถว)',
+      selAllRows: 'เลือกทุกแถว',
+      filterSelectAllBtn: 'เลือกทั้งหมด',
+      filterSelectNoneBtn: 'ไม่เลือกเลย', 
+      filterApplyBtn: 'ใช้ตัวกรอง', 
+      pagerPrev: '← ก่อนหน้า', pagerNext: 'ถัดไป →', pagerInfo: 'หน้า {page} / {total}',
       metaFilteredSuffix: '(กรองเหลือ {m})',
-      saveStatusSaving: 'กำลังบันทึก…', saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
+      saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
       saveStatusFail: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', saveStatusAuto: 'บันทึกอัตโนมัติแล้ว · {time}',
-      newFileConfirm: 'ยังไม่ได้บันทึกเป็นรายงาน — เริ่มไฟล์ใหม่จะแทนที่ข้อมูลนี้ ดำเนินการต่อไหม?',
-      myReportsConfirm: 'ยังไม่ได้บันทึกเป็นรายงาน — ออกไปดูรายการรายงานจะแทนที่ข้อมูลนี้ ดำเนินการต่อไหม?',
       exportImgBtn: 'บันทึกเป็นรูปภาพ', exportPdfBtn: 'บันทึกเป็น PDF',
-      exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์',
-      numStatTitle: 'สรุปตัวเลข', statTileSub: 'เฉลี่ย {avg} · ต่ำสุด {min} · สูงสุด {max}',
-      domainTemplateLbl: 'แม่แบบ', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป (ไม่ใช้แม่แบบ)',
+      exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์', clientFile: 'ฉบับลูกค้า', tabClient: 'ฉบับลูกค้า',
+      domainTemplateLbl: 'แบบรายงาน', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป',
       domainMaintenanceOption: 'ซ่อมบำรุง', domainProjectOption: 'โครงการ', domainLegalOption: 'กฎหมาย',
-      domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
-      domainTitleMaintenance: 'แดชบอร์ดซ่อมบำรุง', domainTitleProject: 'แดชบอร์ดโครงการ', domainTitleLegal: 'แดชบอร์ดกฎหมาย',
-      domainTitleRisk: 'แดชบอร์ดความเสี่ยง',
+      domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'ผังองค์กร',
       domainDetectedHint: 'ตรวจพบว่าตารางนี้น่าจะเป็นตาราง{name} — เลือกแม่แบบอื่นได้จากด้านบนถ้าไม่ตรง',
-      domainTitleNone: 'แดชบอร์ดเฉพาะทาง',
-      domainNoMatchHint: 'ยังไม่พบรูปแบบตารางที่ตรงกับแม่แบบใดในตอนนี้ — เลือกแม่แบบเองได้จากด้านบนถ้าต้องการ',
-      domainNameMaintenance: 'ซ่อมบำรุง', domainNameProject: 'โครงการ', domainNameLegal: 'กฎหมาย', domainNameRisk: 'ความเสี่ยง',
-      rKpiTotal: 'ความเสี่ยงทั้งหมด', rKpiCategories: 'จำนวนหมวดหมู่', rKpiAvgScore: 'คะแนนความเสี่ยงเฉลี่ย',
-      rKpiHighCount: 'ความเสี่ยงระดับสูง',
-      rChartByCategory: 'จำนวนความเสี่ยงต่อประเภท', rChartByStatus: 'จำนวนความเสี่ยงต่อสถานะ',
-      rChartByOwner: 'จำนวนความเสี่ยงต่อผู้รับผิดชอบ',
-      rMatrixTitle: 'ตารางความเสี่ยง (โอกาสเกิด × ผลกระทบ)',
       domainFinanceOption: 'รายรับ-รายจ่าย', domainReadingOption: 'การอ่านหนังสือ',
-      domainTitleFinance: 'แดชบอร์ดรายรับ-รายจ่าย', domainTitleReading: 'แดชบอร์ดการอ่านหนังสือ',
-      domainNameFinance: 'รายรับ-รายจ่าย', domainNameReading: 'การอ่านหนังสือ',
-      fKpiIncome: 'รายรับรวม', fKpiExpense: 'รายจ่ายรวม', fKpiNet: 'คงเหลือสุทธิ', fKpiTxnCount: 'จำนวนรายการ',
-      fChartExpenseByCategory: 'รายจ่ายตามหมวดหมู่', fChartNetByMonth: 'คงเหลือสุทธิรายเดือน',
-      rdKpiTotalBooks: 'จำนวนหนังสือทั้งหมด', rdKpiTotalPages: 'จำนวนหน้ารวม',
-      rdKpiAvgRating: 'คะแนนเฉลี่ย', rdKpiGenres: 'จำนวนแนว',
-      rdChartByGenre: 'จำนวนเล่มต่อแนว', rdChartByMonth: 'จำนวนเล่มที่อ่านจบต่อเดือน',
       mKpiTotalWO: 'Work Order ทั้งหมด', mKpiDowntime: 'Downtime รวม (ชม.)', mKpiCost: 'ต้นทุนซ่อมรวม',
-      mKpiMttr: 'เวลาซ่อมเฉลี่ย (ชม.)', mKpiOnTimePct: '% เสร็จตรงแผน', mKpiMtbf: 'MTBF โดยประมาณ (วัน)', mKpiLate: 'งานเกินกำหนด', mKpiEq: 'จำนวนเครื่องจักร/อุปกรณ์', mTopFailure: 'Top 10 Failure Mode', mTopEquipment: 'Top 10 Equipment', dashboardRankingLbl: 'อันดับ', rankingTop10: 'Top 10', rankingBottom10: 'Bottom 10', rankingAll: 'ทั้งหมด', customSaveLayout: 'บันทึก Layout', customDuplicate: '⧉ ทำสำเนา', customTemplates: 'Template ของฉัน', customClear: 'ล้าง Layout', fullscreenBtn: 'เต็มจอ', executivePdfBtn: 'Executive PDF', templateSaved: 'บันทึก Template แล้ว', templateLoaded: 'โหลด Template แล้ว', mtbfEstimateNote: 'คำนวณจากช่วงเวลาระหว่างเหตุขัดข้องของแต่ละอุปกรณ์',
-      mChartStatus: 'จำนวนงานต่อสถานะ', mChartCostByType: 'ต้นทุนซ่อมต่อประเภทเครื่องจักร',
-      mChartCountByPriority: 'จำนวนงานต่อระดับความสำคัญ', mChartFailureMode: 'จำนวนงานตามอาการเสีย',
-      pKpiBudget: 'งบประมาณรวม', pKpiActual: 'ใช้จริงรวม', pKpiRemaining: 'งบคงเหลือ',
-      pKpiAvgProgress: 'ความคืบหน้าเฉลี่ย', pKpiOverdue: 'โครงการล่าช้า',
-      pChartProgress: 'ความคืบหน้า (%) ต่อโครงการ', pChartActualCost: 'ใช้จริงต่อโครงการ',
-      lKpiSections: 'จำนวนมาตรา', lKpiCategories: 'จำนวนหมวดหมู่',
-      lChartByCategory: 'จำนวนมาตราต่อหมวดหมู่', lChartByReadStatus: 'จำนวนมาตราต่อสถานะการอ่าน',
-      lChartByLawName: 'จำนวนมาตราต่อกฎหมาย',
-      chartTypeLbl: 'ชนิดกราฟ', groupByLbl: 'จัดกลุ่มตาม', sumValueLbl: 'รวมค่า',
-      timeAxisLbl: 'แกนเวลา', showByLbl: 'แสดงสัดส่วนตาม', countOption: 'จำนวนรายการ (นับ)',
-      typeBar: 'แท่งแนวตั้ง', typeBarH: 'แท่งแนวนอน', typeLine: 'เส้น', typePie: 'วงกลม', typeDoughnut: 'โดนัท',
-      barChartTitleDefault: 'กราฟแท่ง', lineChartTitleDefault: 'แนวโน้มตามเวลา', pieChartTitleDefault: 'สัดส่วน',
-      barChartTitleWithNum: '{cat} ตามผลรวม {num}', barChartTitleCount: 'จำนวนรายการตาม {cat}',
-      lineChartTitleWithNum: 'แนวโน้ม {num} ตามเวลา ({date})', lineChartTitleCount: 'จำนวนรายการตามเวลา ({date})',
-      pieChartTitleTpl: 'สัดส่วนจำนวนรายการตาม {cat}',
-      dashTableTitle: 'ตารางข้อมูล',
+      templateSaved: 'บันทึกแบบแล้ว', templateLoaded: 'ใช้แบบที่บันทึกไว้แล้ว', 
+      countOption: 'จำนวนรายการ (นับ)',
       /* Stage 6 (ตามที่ผู้ใช้ขอ): ตัดข้อความ "· แก้ไขข้อมูลได้ที่แท็บ..." ท้ายบรรทัดออก เหลือแค่จำนวนแถว */
-      dashTableMetaFull: '{n} แถว',
-      dashTableMetaCapped: 'แสดง {shown} จาก {total} แถว',
       /* Stage 6: ปุ่ม Excel/CSV/คอลัมน์ ของ "ตารางข้อมูล" ในแท็บ Details ตัดไอคอนออก — ใช้คีย์แยกจาก
          exportXlsxBtn/exportCsvBtn/columnsBtn เดิม เพราะคีย์นั้นใช้ร่วมกับปุ่มในแท็บ "ตาราง (แก้ไข)" ด้วย
          ไม่อยากให้กระทบปุ่มที่นั่น */
-      dashExportXlsxBtn: 'Excel', dashExportCsvBtn: 'CSV', dashColsBtn: 'คอลัมน์',
-      dashModeLbl: 'มุมมองตาราง', dashModeFlat: 'รายการ', dashModePivot: 'Pivot',
       pivotRowsLbl: 'แถว', pivotColsLbl: 'คอลัมน์', pivotValueLbl: 'ค่า', pivotAggLbl: 'รวมด้วย',
       pivotNoneOption: '(ไม่มี)', aggSum: 'ผลรวม', aggAvg: 'ค่าเฉลี่ย',
       pivotTotalLbl: 'รวม', pivotGrandTotalLbl: 'รวมทั้งหมด',
       pivotEmptyHint: 'เลือกคอลัมน์ที่จะใช้เป็น "แถว" ของ Pivot ก่อน',
-      pivotCapNote: '(แสดง {n} จาก {total} รายการแรก)',
-      dashboardEmptyTitle: 'แดชบอร์ด',
-      dashboardInsightsTitle: 'สรุปสำคัญ', dashboardViewLbl: 'มุมมอง', dashboardViewExecutive: 'ภาพรวม', dashboardViewAnalysis: 'วิเคราะห์', dashboardViewTable: 'ตาราง', dashboardFilterTitle: 'ตัวกรอง Dashboard', dashboardDateColLbl: 'วันที่', dashboardFromLbl: 'ตั้งแต่', dashboardToLbl: 'ถึง', dashboardThisMonth: 'เดือนนี้', dashboardLastMonth: 'เดือนก่อน', dashboardAllTime: 'ทั้งหมด', dashboardAllValues: 'ทั้งหมด', dashboardResetFilters: 'รีเซ็ตตัวกรอง', dashboardVsPrevious: 'เทียบช่วงก่อน', dashboardInsightFiltered: 'กำลังแสดง {n} รายการ ({pct}% ของข้อมูลทั้งหมด)', dashboardInsightTotal: '{col}: รวม {val}', dashboardInsightTop: '{col} ที่พบมากที่สุด: {val} ({n} รายการ)', dashboardInsightOverdue: 'พบงานค้าง/เกินกำหนด {n} รายการ', dashboardDataQuality: 'คุณภาพข้อมูล {pct}%', dashboardMaintenanceEquipment: 'เครื่องจักร / อุปกรณ์',
+      dashboardDataQuality: 'คุณภาพข้อมูล {pct}%', 
       chartLibFail: 'โหลดไลบรารีทำกราฟไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)',
-      noChartPossible: 'ยังสรุปเป็นกราฟไม่ได้ — ต้องมีอย่างน้อย 1 คอลัมน์ตัวเลข หรือ 1 คอลัมน์หมวดหมู่ที่ไม่ใช่ข้อความอิสระเกินไป',
-      noRowsMatch: 'ไม่มีแถวข้อมูลที่ตรงกับตัวกรองที่ตั้งไว้ตอนนี้',
       otherBucket: 'อื่นๆ', emptyValueLabel: '(ว่าง)', emptyCellDash: '—',
       exportLibFail: 'โหลดไลบรารีส่งออกไม่สำเร็จ (ลองออนไลน์แล้วรีเฟรช)', exportNoData: 'ยังไม่มีข้อมูลให้ส่งออก',
       exportedAt: 'ออกรายงานเมื่อ {date} · {n} แถว', exportedFooter: 'สร้างจาก "นำเสนอรายงาน" — Tanot',
@@ -222,52 +175,56 @@
       docTitle: 'Report Dashboard — Upload Excel as a Dashboard | Tanot',
       crumbHome: 'Home', crumbResp: 'Responsibilities', crumbPage: 'Report Dashboard',
       pageTitle: 'Report Dashboard',
-      statTotalLbl: 'Total Rows', statColsLbl: 'Columns', statShownLbl: 'Showing', statSelectedLbl: 'Selected',
       unitRows: 'rows', unitCols: 'columns',
-      tabTable: 'Table (Edit)', tabDashboard: 'Dashboard', tabCustom: 'Custom',
+      tabTable: 'Data', tabDashboard: 'Dashboard', tabCustom: 'Custom',
       addWidgetBtn: 'Add Box',
-      addWidgetPickTitle: 'Choose a box type', wtKpi: 'Number (KPI)', customTplMaintenance: 'Maintenance Template', customTplExecutive: 'Executive Template', wtChart: 'Chart', wtText: 'Text', wtTable: 'Table',
+      cuAdd: 'Add box', cuFrom: 'From dashboard', cuBg: 'Background', cuMore: 'More', cuEmpty: 'No boxes yet', cuSave: 'Save this layout', cuSaved: 'Saved layouts', cuCopy: 'Duplicate all boxes', cuClear: 'Clear all boxes', cuClearQ: 'Clear every box in this tab?', cuDelQ: 'Delete this saved layout?', cuSwapQ: 'Replace the boxes here with this layout?', cuUse: 'Use layout', cuNoSaved: 'No saved layouts', cuName: 'Name', cuLayout: 'Layout', cuMeasure: 'Number from a formula', cuBi: 'Data and formulas', cuTpl: 'Templates', cuPick: 'Pick cards from the dashboard', cuAll: 'Select all', cuNone: 'Select none', cuDone: '{n} boxes added', cuPickOne: 'Pick at least 1 card',
+      addWidgetPickTitle: 'Choose a box type', wtKpi: 'Number (KPI)', customTplMaintenance: 'Maintenance', customTplExecutive: 'Overview', customTplProject: 'Project', wtChart: 'Chart', wtText: 'Text', wtTable: 'Table',
       wtKpiLabel: 'Number box', wtChartLabel: 'Chart box', wtTextLabel: 'Text box', wtTableLabel: 'Table box', wtSnapshotLabel: 'Snapshot box',
       wtEditTitle: 'Edit this box', wtRemoveTitle: 'Remove this box',
       cwColumnLbl: 'Column', cwAggLbl: 'Aggregation', cwLabelLbl: 'Label (optional)',
-      cwAggSum: 'Sum', cwAggAvg: 'Average', cwAggCount: 'Total row count', cwAggMin: 'Minimum', cwAggMax: 'Maximum',
       cwChartTypeLbl: 'Chart type', cwGroupByLbl: 'Group by', cwValueLbl: 'Value',
       cwTextPh: 'Type your text here…', totalRowsKpiLabel: 'Total Rows',
       cwTableModeLbl: 'Table mode', cwTableModePlain: 'Data table', cwTableModePivot: 'Pivot Table',
       cwTableColsLbl: 'Columns to show', cwTableSearchPh: 'Search table…', cwTableNoColsHint: 'Select at least 1 column',
       cwTableSortHint: 'Click a column header to sort',
-      cardColorBtnTitle: 'Customize this card\'s color', chartColorBtnTitle: 'Customize chart colors', dashboardRenameTitle: 'Click to rename the dashboard', dashboardRankingLbl: 'Ranking', cellColorLbl: 'Color', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
+      cellColorLbl: 'Color', cardColorTitle: 'Customize card color', cardBgColorLbl: 'Background color',
       cardAccentColorLbl: 'Accent color (chart/number)', cardGradientLbl: 'Gradient', cardColorResetBtn: 'Reset',
       moreColorsLbl: 'More colors', autoFillOptionsHint: 'Auto Fill Options', autoFillOptionsTitle: 'Choose fill type',
       autoFillSeriesOpt: 'Continue series', autoFillCopyOpt: 'Repeat value',
       customBgBtn: 'Background', dashboardBgBtn: 'Dashboard Background', loadTemplateBtn: 'Load from Dashboard',
       bgModeColor: 'Color', bgModePattern: 'Pattern', bgModeImage: 'Image',
       bgPatternLbl: 'Choose a pattern', bgPatternColorLbl: 'Pattern color', bgImageLbl: 'Upload image',
-      bgImageFitLbl: 'Display', bgFit_cover: 'Fill (crop)', bgFit_contain: 'Fit', bgFit_repeat: 'Tile',
+      bgImageFitLbl: 'Display', 
       bgOpacityLbl: 'Opacity', bgImageReadFailHint: 'Could not read that image file — try another one.',
       loadTemplateNoneHint: 'No cards in the "Dashboard" tab to load yet — upload data first',
-      loadTemplateSnapshotNote: '(snapshot at load time, not live-updating)',
+      loadTemplateSnapshotNote: 'Value when added',
       drillText: 'Filtering: {label} = {value}', drillClearBtn: 'Clear this filter',
-      uploadTitle: 'Upload File', dropText: 'Drag a file here, or', pickBtn: 'Choose File',
+      dropText: 'Drag a file here, or', pickBtn: 'Open file',
       statusReading: 'Reading file…',
       statusLibFail: "Couldn't load the file-reading library (go online and refresh)",
       statusReadFail: "Couldn't read the file — please try again",
       statusOpenFail: "Couldn't open this file — make sure it's a valid, uncorrupted .xlsx/.xls/.csv",
       statusSheetEmpty: 'This sheet has no data — try another sheet',
-      resumeTitle: 'Found Unsaved Work', resumeBtn: 'Continue', discardBtn: 'Start Over',
-      resumeInfo: '{name} · {n} rows · saved {date}', resumeFallbackName: 'Previous file',
-      reportsTitle: 'My Reports', reportsMeta: '{n} reports',
-      reportRowMeta: '{n} rows · last saved {time}', confirmTitle: 'Confirm', openBtn: 'Open', renameBtn: 'Rename', deleteBtn: 'Delete',
+      resumeInfo: 'Not saved · {time}', discardConfirm: 'Delete the unsaved work "{name}"?', 
+      reportsTitle: 'My Reports', exportMenuBtn: 'Export', toolsTitle: 'Tools', 
+      toolPresent: 'Present', toolFull: 'Full screen',
+      cwAggLbl: 'Aggregation', cwAggSum: 'Sum', cwAggAvg: 'Average', cwAggCount: 'Total row count', cwAggMin: 'Minimum', cwAggMax: 'Maximum', bgFit_cover: 'Fill (crop)', bgFit_contain: 'Fit', bgFit_repeat: 'Tile', domainNameMaintenance: 'Maintenance', domainNameProject: 'Project', domainNameLegal: 'Legal', domainNameRisk: 'Risk', domainNameFinance: 'Income/Expense', domainNameReading: 'Reading', typeBar: 'Column', typeBarH: 'Bar', typeLine: 'Line', typePie: 'Pie', typeDoughnut: 'Doughnut', toolSaveView: 'Save view', toolViews: 'Saved views', toolContract: 'Contract',
+      reportRowMeta: '{kind} · {time}', confirmTitle: 'Confirm', renameBtn: 'Rename', deleteBtn: 'Delete',
       deleteReportConfirm: 'Permanently delete report "{name}"? This cannot be undone.', renameReportPrompt: 'Rename report:',
       saveAsReportPrompt: 'Name this report:', reportDefaultBase: 'Report',
-      sheetTitle: 'Choose Sheet',
-      sheetModeCombine: 'Combine all sheets into one table', sheetModeSingle: 'Choose one sheet',
+      sheetTitle: 'Sheet',
+      sheetModeCombine: 'All sheets', sheetModeSingle: 'One sheet',
       sourceSheetLabel: 'Source Sheet', combinedSheetsSuffix: 'combined {n} sheets',
-      headerTitle: 'Choose the Header Row',
-      confirmHeaderBtn: 'Use this row as the header',
-      dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Add Row',
-      addColBtn: 'Add Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
+      headerTitle: 'Header row',
+      confirmHeaderBtn: 'Create dashboard',
+      updateDataBtn: 'Update with a new file', updateConfirm: '{file}\n{n} rows replace the current {old}\nThe current version stays in My reports', updateMissing: 'Not in the new file: {cols}', updateNoMatch: 'The headers in this file do not match the report. Your data is unchanged.',
+      updateYes: 'Update', updateDone: 'Updated, {n} rows', updateBackupName: '{name} (before update {date})',
+      dataTitle: 'Data', searchPh: 'Search all columns…', addRowBtn: 'Row',
+      addColBtn: 'Column', delColTitle: 'Delete this column', newColumnDefaultLabel: 'New column',
       renameColPrompt: 'Rename column',
+      shHome: 'Home', shInsert: 'Insert', shData: 'Data', shView: 'View', shBold: 'Bold', shStyle: 'Style', shCond: 'Conditional', shFit: 'Fit to text', shGrid: 'Gridlines', shBar: 'Cell value', shSelRows: ' · {n} selected',
+      mSortAsc: 'Sort ascending', mSortDesc: 'Sort descending', mFilter: 'Filter', mFreeze: 'Freeze up to here', mUnfreeze: 'Unfreeze', mFormula: 'Edit formula', mRename: 'Rename', mMenu: 'Column menu',
       delSelBtn: 'Delete Selected', undoBtn: 'Undo', redoBtn: 'Redo', clearFilterBtn: 'Clear Filters',
       addFormulaColBtn: 'Formula Column',
       fcAddTitle: 'ƒx Add Formula Column', fcEditTitle: 'ƒx Edit Formula Column',
@@ -277,10 +234,10 @@
       fcErrDupeName: 'A column with this name already exists', fcErrorTitlePrefix: 'Formula error:',
       fcDeleteBtn: 'Delete this column', fcDeleteConfirm: 'Delete this formula column?',
       delColUsedInFormulaConfirm: 'This column is used in the formula of column "{cols}" — deleting it will break those formulas. Delete anyway?',
-      cancelBtn: 'Cancel', saveBtn: 'Save', confirmBtn: 'Continue',
+      cancelBtn: 'Cancel', saveBtn: 'Save', 
       selCountLbl: 'Cells', selNonEmptyLbl: 'Non-empty', selSumLbl: 'Sum', selAvgLbl: 'Average',
       selMinLbl: 'Min', selMaxLbl: 'Max',
-      cfBtnTitle: 'Conditional formatting', cfTitle: 'Conditional Formatting — {col}',
+      cfTitle: 'Conditional Formatting — {col}',
       cfModeNone: 'None', cfModeScale: 'Color scale', cfModeBar: 'Data bar', cfModeRules: 'Highlight rules',
       cfScaleLow: 'Low value', cfScaleHigh: 'High value', cfBarColor: 'Bar color',
       cfAddRuleBtn: '+ Add rule', cfResetBtn: 'Clear formatting', cfRuleDel: 'Delete this rule',
@@ -314,7 +271,6 @@
       summaryMomGrowth: 'Up {pct}% from the previous month ({prev}).',
       summaryMomDecline: 'Down {pct}% from the previous month ({prev}).',
       summaryTopCategory: 'The most common {col} is "{value}" ({count} records, {pct}% of the total).',
-      trendlineLbl: 'Show trendline + forecast', trendlineDatasetLabel: 'Trend (forecast)',
       fErrUnclosedBracket: 'Missing ] to close column name', fErrUnclosedString: 'Unclosed quoted text',
       fErrUnknownChar: 'Unknown character in formula: "{c}"', fErrExpected: 'Malformed formula (expected "{type}")',
       fErrUnknownWord: 'Unknown word "{w}" (did you forget [ ] around a column name?)',
@@ -322,82 +278,32 @@
       fErrColNotFound: 'Column "{label}" not found', fErrSelfRef: 'A formula cannot reference its own column',
       fErrRefFormulaCol: 'Cannot reference formula column "{label}" (only source data columns are allowed)',
       fErrDivZero: 'Division by zero', fErrArgCount: '{fn} requires {n} argument(s)', fErrUnknownFn: 'Unknown function "{fn}"',
-      saveReportBtn: 'Save as Report', savedReportBtn: 'Saved: {name}',
-      myReportsBtn: 'My Reports', exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV', newFileBtn: 'New File',
+      saveReportBtn: 'Save',
+      exportXlsxBtn: 'Excel', exportCsvBtn: 'CSV',
       dataEmptyTxt: 'No rows match the current filters', colFallback: 'Column {n}',
-      filterMin: 'Min', filterMax: 'Max', filterQ: 'Filter…', delRowTitle: 'Delete this row',
-      filterIconTitle: 'Filter this column', filterSearchPh: 'Search values…', filterSelectAllBtn: 'Select all',
-      filterSelectNoneBtn: 'Select none', filterEmptyList: 'No values match your search',
-      filterApplyBtn: 'Apply filter', filterCancelBtn: 'Cancel', filterClearThisBtn: 'Clear this filter',
-      addFilterBtn: '+ Filter', clearAllFiltersBtn: 'Clear all filters',
-      filterChipValues: '{col}: {n} values', filterChipValue1: '{col}: {v}',
-      filterChipMin: '{col}: ≥ {v}', filterChipMax: '{col}: ≤ {v}', filterChipRange: '{col}: {min}–{max}',
-      addFilterPickTitle: 'Choose a column to filter',
-      columnsBtn: 'Columns', columnsPopoverTitle: 'Choose columns to show', columnsSearchPh: 'Search columns…',
-      columnsCloseBtn: 'Close', columnsHiddenNote: '{n} columns hidden',
-      pagerPrev: '← Prev', pagerNext: 'Next →', pagerInfo: 'Page {page} / {total} ({n} rows)',
+      selAllRows: 'Select all rows',
+      filterSelectAllBtn: 'Select all',
+      filterSelectNoneBtn: 'Select none', 
+      filterApplyBtn: 'Apply filter', 
+      pagerPrev: '← Prev', pagerNext: 'Next →', pagerInfo: 'Page {page} / {total}',
       metaFilteredSuffix: '(filtered to {m})',
-      saveStatusSaving: 'Saving…', saveStatusSavedNamed: 'Saved as report "{name}"',
+      saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
-      newFileConfirm: "This hasn't been saved as a report yet — starting a new file will replace this data. Continue?",
-      myReportsConfirm: "This hasn't been saved as a report yet — leaving to view your reports will replace this data. Continue?",
       exportImgBtn: 'Save as Image', exportPdfBtn: 'Save as PDF',
-      exportHtmlBtn: 'Save as HTML', printBtn: 'Print',
-      numStatTitle: 'Number Summary', statTileSub: 'avg {avg} · min {min} · max {max}',
-      domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'Generic (no template)',
+      exportHtmlBtn: 'Save as HTML', printBtn: 'Print', clientFile: 'Client', tabClient: 'Client',
+      domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'General',
       domainMaintenanceOption: 'Maintenance', domainProjectOption: 'Project', domainLegalOption: 'Legal',
       domainRiskOption: 'Risk', domainSafetyOption: 'Safety', domainHrOption: 'HR', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
-      domainTitleMaintenance: 'Maintenance Dashboard', domainTitleProject: 'Project Dashboard', domainTitleLegal: 'Legal Dashboard',
-      domainTitleRisk: 'Risk Dashboard',
       domainDetectedHint: 'Detected this as a {name} table — pick a different template above if it’s wrong',
-      domainTitleNone: 'Specialized Dashboard',
-      domainNoMatchHint: 'No template matched this table automatically — pick one above if you’d like.',
-      domainNameMaintenance: 'Maintenance', domainNameProject: 'Project', domainNameLegal: 'Legal', domainNameRisk: 'Risk',
-      rKpiTotal: 'Total Risks', rKpiCategories: 'Total Categories', rKpiAvgScore: 'Avg Risk Score',
-      rKpiHighCount: 'High Risks',
-      rChartByCategory: 'Risks by Category', rChartByStatus: 'Risks by Status',
-      rChartByOwner: 'Risks by Owner',
-      rMatrixTitle: 'Risk Matrix (Likelihood × Impact)',
       domainFinanceOption: 'Income/Expense', domainReadingOption: 'Reading Tracker',
-      domainTitleFinance: 'Income/Expense Dashboard', domainTitleReading: 'Reading Dashboard',
-      domainNameFinance: 'Income/Expense', domainNameReading: 'Reading',
-      fKpiIncome: 'Total Income', fKpiExpense: 'Total Expense', fKpiNet: 'Net Balance', fKpiTxnCount: 'Transactions',
-      fChartExpenseByCategory: 'Expense by Category', fChartNetByMonth: 'Net Balance by Month',
-      rdKpiTotalBooks: 'Total Books', rdKpiTotalPages: 'Total Pages',
-      rdKpiAvgRating: 'Avg Rating', rdKpiGenres: 'Total Genres',
-      rdChartByGenre: 'Books by Genre', rdChartByMonth: 'Books Finished by Month',
       mKpiTotalWO: 'Total Work Orders', mKpiDowntime: 'Total Downtime (hrs)', mKpiCost: 'Total Repair Cost',
-      mKpiMttr: 'Avg Repair Time (hrs)', mKpiOnTimePct: '% Completed On Plan',
-      mChartStatus: 'Work Orders by Status', mChartCostByType: 'Repair Cost by Equipment Type',
-      mChartCountByPriority: 'Work Orders by Priority', mChartFailureMode: 'Work Orders by Failure Mode',
-      pKpiBudget: 'Total Budget', pKpiActual: 'Total Actual Cost', pKpiRemaining: 'Budget Remaining',
-      pKpiAvgProgress: 'Avg Progress', pKpiOverdue: 'Overdue Projects',
-      pChartProgress: 'Progress (%) by Project', pChartActualCost: 'Actual Cost by Project',
-      lKpiSections: 'Total Sections', lKpiCategories: 'Total Categories',
-      lChartByCategory: 'Sections by Category', lChartByReadStatus: 'Sections by Read Status',
-      lChartByLawName: 'Sections by Law',
-      chartTypeLbl: 'Chart type', groupByLbl: 'Group by', sumValueLbl: 'Value',
-      timeAxisLbl: 'Time axis', showByLbl: 'Break down by', countOption: 'Row count',
-      typeBar: 'Column', typeBarH: 'Bar', typeLine: 'Line', typePie: 'Pie', typeDoughnut: 'Doughnut',
-      barChartTitleDefault: 'Bar Chart', lineChartTitleDefault: 'Trend Over Time', pieChartTitleDefault: 'Breakdown',
-      barChartTitleWithNum: '{cat} by total {num}', barChartTitleCount: 'Row count by {cat}',
-      lineChartTitleWithNum: '{num} trend over time ({date})', lineChartTitleCount: 'Row count over time ({date})',
-      pieChartTitleTpl: 'Row count breakdown by {cat}',
-      dashTableTitle: 'Data Table',
-      dashTableMetaFull: '{n} rows',
-      dashTableMetaCapped: 'Showing {shown} of {total} rows',
-      dashExportXlsxBtn: 'Excel', dashExportCsvBtn: 'CSV', dashColsBtn: 'Columns',
-      dashModeLbl: 'Table view', dashModeFlat: 'List', dashModePivot: 'Pivot',
+      countOption: 'Row count',
       pivotRowsLbl: 'Rows', pivotColsLbl: 'Columns', pivotValueLbl: 'Value', pivotAggLbl: 'Summarize by',
       pivotNoneOption: '(None)', aggSum: 'Sum', aggAvg: 'Average',
       pivotTotalLbl: 'Total', pivotGrandTotalLbl: 'Grand Total',
       pivotEmptyHint: 'Choose a column to use as the Pivot "Rows" first',
-      pivotCapNote: '(showing the first {n} of {total})',
-      dashboardEmptyTitle: 'Dashboard',
-      dashboardInsightsTitle: 'Key Insights', dashboardViewLbl: 'View', dashboardViewExecutive: 'Executive', dashboardViewAnalysis: 'Analysis', dashboardViewTable: 'Table', dashboardFilterTitle: 'Dashboard Filters', dashboardDateColLbl: 'Date', dashboardFromLbl: 'From', dashboardToLbl: 'To', dashboardThisMonth: 'This Month', dashboardLastMonth: 'Last Month', dashboardAllTime: 'All Time', dashboardAllValues: 'All', dashboardResetFilters: 'Reset Filters', dashboardVsPrevious: 'vs previous period', dashboardInsightFiltered: 'Showing {n} rows ({pct}% of all data)', dashboardInsightTotal: '{col}: total {val}', dashboardInsightTop: 'Top {col}: {val} ({n} rows)', dashboardInsightOverdue: '{n} overdue/late items found', dashboardDataQuality: 'Data quality: {pct}%', dashboardMaintenanceEquipment: 'Equipment / Assets',
+      dashboardDataQuality: 'Data quality: {pct}%', 
       chartLibFail: "Couldn't load the charting library (go online and refresh)",
-      noChartPossible: 'Not enough structure to chart yet — you need at least 1 numeric column or 1 category-like column',
-      noRowsMatch: 'No rows match the current filter',
       otherBucket: 'Other', emptyValueLabel: '(empty)', emptyCellDash: '—',
       exportLibFail: "Couldn't load the export library (go online and refresh)", exportNoData: 'No data to export yet',
       exportedAt: 'Generated {date} · {n} rows', exportedFooter: 'Generated from "Report Dashboard" — Tanot',
@@ -427,9 +333,8 @@
     renderResumeInfo();
     renderReportsList();
     if (state.rows.length) {
-      updateStatRow();
       updateSelectionUI();
-      if (currentView === 'dashboard') renderDashboard(); else renderTable();
+      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else if (currentView === 'custom') renderCustomView(); else renderTable();
     }
   }
   /* ภาษากลาง (i18n.js): สลับจากแผงตั้งค่าแล้วเรียกฟังก์ชันนี้ผ่าน OME_LANG.onChange — วาดใหม่สดไม่โหลดหน้า */
@@ -572,35 +477,67 @@
     }); }).catch(function () {});
   }
 
+  /* ข้อมูลทั้งชุดของรายงานที่เปิดอยู่ — ใช้ทั้งงานค้าง ('current') และรายงานที่บันทึก ('reports')
+     เพิ่มฟิลด์ได้ แต่ห้ามเปลี่ยนชื่อ/ลบของเดิม เพราะรายงานเก่าต้องเปิดได้ */
+  var REPORT_FIELDS = ['fileName', 'combineMode', 'sheetNames', 'columns', 'rows', 'nextRowId', 'customWidgets', 'cardColors', 'customBg', 'dashboardBg',
+    'dashboardFilters', 'dashboardDateCol', 'dashboardDateFrom', 'dashboardDateTo', 'dashboardViewMode', 'chartRanking', 'savedLayouts',
+    'condFormat', 'freezeCols', 'groupBy', 'groupSubtotalCol', 'domainOverride', 'rv'];
+  function reportData(extra) {
+    var o = { sheetName: state.activeSheet, savedAt: Date.now() };
+    REPORT_FIELDS.forEach(function (k) { o[k] = state[k]; });
+    return Object.assign(o, extra);
+  }
+  function setDomain(id) {
+    state.domainOverride = id || null;
+    $('dashboardTemplateSel').value = id || '';
+  }
+  function applyReportData(rec) {
+    state.workbook = null; state.rawAoA = null;
+    state.fileName = rec.fileName || null; state.activeSheet = rec.sheetName || null;
+    /* sheetNames เพิ่มมาทีหลัง (โหมดรวมชีต) — รายงานเก่าไม่มี ให้เป็นชีตเดียว */
+    state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
+    state.combineMode = !!rec.combineMode;
+    state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId || 1;
+    state.savedViews = null; // อ่านใหม่ตามชื่อไฟล์ ไม่ให้มุมมองของรายงานก่อนหน้าติดมา
+    state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
+    state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
+    state.dashboardViewMode = rec.dashboardViewMode || 'executive'; state.chartRanking = rec.chartRanking || 'top10';
+    state.rv = rec.rv || {}; // มุมมองของแดชบอร์ด (report-dashboard.view.js)
+    if (rec.savedLayouts) state.savedLayouts = rec.savedLayouts;
+    state.filters = {}; state.globalQuery = ''; $('globalSearch').value = ''; state.sortCol = null; state.sortDir = null;
+    state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
+    state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
+    state.chartType = { slot1: null, slot2: null, slot3: null };
+    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
+    setDomain(rec.domainOverride);
+    state.customWidgets = rec.customWidgets || [];
+    state.cardColors = rec.cardColors || {};
+    state.customBg = rec.customBg || null;
+    state.dashboardBg = rec.dashboardBg || null;
+    state.condFormat = rec.condFormat || {};
+    /* รายงานเก่าก่อนรองรับตรึงหลายคอลัมน์มีแค่ freezeFirstCol true/false */
+    state.freezeCols = rec.freezeCols != null ? (+rec.freezeCols || 0) : (rec.freezeFirstCol ? 1 : 0);
+    state.groupBy = rec.groupBy || null; state.groupSubtotalCol = rec.groupSubtotalCol || null; state.collapsedGroups = {};
+    state.cellSel = null;
+    $('undoBtn').disabled = true; $('redoBtn').disabled = true;
+    updateDrillBanner(); updateSaveUI();
+  }
+
   var persistTimer = null;
+  function persistNow() {
+    clearTimeout(persistTimer); persistTimer = null;
+    if (!state.rows.length && !state.columns.length) return Promise.resolve(); // กลับหน้ารวมแล้ว — ห้ามเขียนทับงานค้างด้วยค่าว่าง
+    var jobs = [dbSaveCurrent(reportData({ reportId: state.reportId, reportName: state.reportName }))];
+    /* ผูกกับรายงานที่บันทึกแล้ว → autosave เข้ารายงานนั้นด้วย */
+    if (state.reportId) {
+      jobs.push(dbPutReport(reportData({ id: state.reportId, name: state.reportName })));
+      setSaveStatus(t('saveStatusAuto', { time: new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) }), 'ok');
+    }
+    return Promise.all(jobs);
+  }
   function persistDebounced() {
-    if (persistTimer) clearTimeout(persistTimer);
-    persistTimer = setTimeout(function () {
-      var payload = {
-        fileName: state.fileName, sheetName: state.activeSheet,
-        combineMode: state.combineMode, sheetNames: state.sheetNames,
-        columns: state.columns, rows: state.rows, nextRowId: state.nextRowId,
-        reportId: state.reportId, reportName: state.reportName,
-        customWidgets: state.customWidgets, cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg,
-        dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode, chartRanking: state.chartRanking, savedLayouts: state.savedLayouts,
-        condFormat: state.condFormat, freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol,
-        savedAt: Date.now()
-      };
-      dbSaveCurrent(payload);
-      /* ถ้างานนี้ผูกกับรายงานที่ตั้งชื่อบันทึกไว้แล้ว (Stage 4) ให้ autosave เข้ารายงานนั้นตรงๆ ด้วย
-         ไม่ต้องกดบันทึกซ้ำทุกครั้งที่แก้ไข */
-      if (state.reportId) {
-        dbPutReport({
-          id: state.reportId, name: state.reportName, fileName: state.fileName, sheetName: state.activeSheet,
-          combineMode: state.combineMode, sheetNames: state.sheetNames,
-          columns: state.columns, rows: state.rows, nextRowId: state.nextRowId, customWidgets: state.customWidgets,
-          dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode,
-          cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg, condFormat: state.condFormat,
-          freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol, savedAt: Date.now()
-        });
-        setSaveStatus(t('saveStatusAuto', { time: new Date().toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) }), 'ok');
-      }
-    }, 400);
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(persistNow, 400);
   }
   function setSaveStatus(msg, cls) { var el = $('saveStatus'); if (!el) return; el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -669,21 +606,25 @@
   }
 
   /* ══════════════════ อัปโหลด/parse ══════════════════ */
-  function setUploadStatus(msg, cls) { var el = $('uploadStatus'); el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setUploadStatus(msg, cls) {
+    var el = $('uploadStatus'); el.textContent = msg || ''; el.className = 'status' + (cls ? ' ' + cls : '');
+    $('importMsg').textContent = cls === 'err' ? msg : '';
+  }
 
-  function handleFile(file) {
+  function handleFile(file, update) {
     if (!file) return;
-    setUploadStatus(t('statusReading'), '');
-    if (typeof XLSX === 'undefined') { setUploadStatus(t('statusLibFail'), 'err'); return; }
+    if (update) notifyUser(t('statusReading')); var fail = function (m) { if (update) notifyUser(m, 'error'); else setUploadStatus(m, 'err'); };
+    if (!update) setUploadStatus(t('statusReading'), '');
+    if (typeof XLSX === 'undefined') { fail(t('statusLibFail')); return; }
     var reader = new FileReader();
-    reader.onerror = function () { setUploadStatus(t('statusReadFail'), 'err'); };
+    reader.onerror = function () { fail(t('statusReadFail')); };
     reader.onload = function (e) {
       try {
         var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
         if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('empty workbook');
-        onWorkbookParsed(wb, file.name);
+        (update ? confirmUpdate : onWorkbookParsed)(wb, file.name);
       } catch (err) {
-        setUploadStatus(t('statusOpenFail'), 'err');
+        fail(t('statusOpenFail'));
       }
     };
     reader.readAsArrayBuffer(file);
@@ -731,6 +672,7 @@
     return best;
   }
   function onWorkbookParsed(wb, fileName) {
+    if (state.rows.length) goHome();
     state.workbook = wb; state.fileName = fileName; state.sheetNames = wb.SheetNames;
     setUploadStatus('', '');
     var best = findBestAutoImport(wb);
@@ -743,74 +685,122 @@
       if (aoa.length) {
         state.rawAoA = aoa;
         state.headerRowIdx = best.headerRow;
-        renderHeaderPreview();
-        setUploadStatus('ตรวจพบโครงสร้างข้อมูลอัตโนมัติ: '+best.sheet+' · แถวหัวตาราง '+(best.headerRow+1),'ok');
-        /* ประเมินผลต่อทันที — ผู้ใช้ยังสามารถกลับมาแก้ Header ภายหลังได้ */
         confirmHeader();
         return;
       }
     }
-    if (wb.SheetNames.length > 1) {
-      showSheetPicker();
-    } else {
-      state.combineMode = false;
-      selectSheet(wb.SheetNames[0]);
-    }
+    openImportDialog();
   }
 
-  /* หลายชีต: ให้เลือกว่าจะ "รวมทุกชีตเป็นตารางเดียว" (Append แบบ Power BI — จับคู่คอลัมน์ตามชื่อ ไม่ใช่ตำแหน่ง,
-     คอลัมน์ที่ไม่มีในบางชีตจะเป็นค่าว่าง, เพิ่มคอลัมน์ "ชีตต้นทาง" อัตโนมัติ) หรือ "เลือกชีตเดียว" แบบเดิม
-     ดีฟอลต์เป็นโหมดรวม เพราะผู้ใช้ทั่วไปที่มีหลายชีตโครงสร้างเดียวกัน (เช่น รายเดือน) มักอยากดูรวมกันมากกว่า */
-  function showSheetPicker() {
-    var html = '';
-    state.sheetNames.forEach(function (name) {
-      html += '<button type="button" class="chip" data-sheet="' + escapeAttr(name) + '">' + escapeHtml(name) + '</button>';
-    });
-    $('sheetChips').innerHTML = html;
-    $('sheetChips').style.display = 'none';
-    $('sheetModeCombine').classList.remove('on'); $('sheetModeSingle').classList.remove('on');
-    $('sheetCard').style.display = 'block';
-    [].forEach.call($('sheetChips').querySelectorAll('.chip'), function (btn) {
-      btn.addEventListener('click', function () {
-        [].forEach.call($('sheetChips').querySelectorAll('.chip'), function (b) { b.classList.remove('on'); });
-        btn.classList.add('on');
-        selectSheet(btn.getAttribute('data-sheet'));
+  /* ══════════════════ อัปเดตรายงานที่เปิดอยู่ด้วยไฟล์ใหม่ (เช่น ไฟล์ของเดือนถัดไป) ══════════════════
+     จับคู่คอลัมน์ด้วยชื่อแล้วคง key เดิม → ตัวกรอง/วิดเจ็ต/สีตามเงื่อนไขที่ผูกกับ key ใช้ต่อได้ */
+  function normLabel(v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').toLowerCase(); }
+  function matchUpdate(wb) {
+    var want = {}, total = 0, best = null, hits = {};
+    state.columns.forEach(function (c) { if (c.formula || c.key === 'col_source_sheet') return; var k = normLabel(c.label); if (!want[k]) { want[k] = 1; total++; } });
+    wb.SheetNames.forEach(function (name) {
+      var aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: null });
+      aoa.slice(0, HEADER_PREVIEW_ROWS).forEach(function (r, i) {
+        var seen = {}, n = 0; r.forEach(function (v) { var k = normLabel(v); if (want[k] && !seen[k]) { seen[k] = 1; n++; } });
+        if (!n || n < total / 2) return;
+        (hits[i] = hits[i] || []).push(name);
+        var q = { sheet: name, row: i, n: n, same: name === state.activeSheet ? 1 : 0, size: aoa.length };
+        if (!best || (q.n - best.n || q.same - best.same || q.size - best.size) > 0) best = q;
       });
     });
+    if (!best) return null;
+    var built = state.combineMode ? buildColumnsAndRowsCombined(wb, hits[best.row], best.row)
+      : buildColumnsAndRows(XLSX.utils.sheet_to_json(wb.Sheets[best.sheet], { header: 1, raw: true, defval: null }), best.row);
+    var left = state.columns.filter(function (c) { return !c.formula; }), map = {}, used = {}, next = 0;
+    state.columns.forEach(function (c) { used[c.key] = 1; });
+    var cols = built.columns.map(function (c) {
+      var i = left.findIndex(function (o) { return o.key === 'col_source_sheet' ? c.key === o.key : c.key !== 'col_source_sheet' && normLabel(o.label) === normLabel(c.label); }), o = i < 0 ? null : left.splice(i, 1)[0], key = o ? o.key : c.key;
+      if (!o) while (used[key]) key = 'col_u' + next++;
+      used[key] = 1; map[c.key] = key;
+      return Object.assign({}, o, { key: key, label: o ? o.label : c.label, type: c.type });
+    });
+    return { sheet: best.sheet, sheets: state.combineMode ? hits[best.row] : wb.SheetNames, nextRowId: built.nextRowId, missing: left.map(function (c) { return c.label; }),
+      columns: cols.concat(state.columns.filter(function (c) { return c.formula; })),
+      rows: built.rows.map(function (r) { var o = { __id: r.__id }; built.columns.forEach(function (c) { o[map[c.key]] = r[c.key]; }); return o; }) };
+  }
+  function confirmUpdate(wb, fileName) {
+    var u = matchUpdate(wb);
+    if (!u || !u.rows.length) { notifyUser(t('updateNoMatch'), 'error'); return; }
+    var n = u.rows.length.toLocaleString(locale()), name = state.reportName || fileBase(state.fileName);
+    whiteConfirm(t('updateDataBtn'), t('updateConfirm', { file: fileName + (wb.SheetNames.length > 1 && !state.combineMode ? ' · ' + u.sheet : ''), n: n, old: state.rows.length.toLocaleString(locale()) }) + (u.missing.length ? '\n' + t('updateMissing', { cols: u.missing.join(', ') }) : ''), function () {
+      /* เก็บฉบับเดิมให้ได้ก่อน ไม่งั้นไม่ทับ */
+      dbAddReport(deepClone(reportData({ name: t('updateBackupName', { name: name, date: new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) }) }))).then(function () { applyUpdate(u, fileName); notifyUser(t('updateDone', { n: n }), 'ok'); },
+        function () { notifyUser(t('saveStatusFail'), 'error'); });
+    }, t('updateYes'), t('cancelBtn'));
+  }
+  function applyUpdate(u, fileName) {
+    var has = {}, f = {}, view = currentView, old = state.fileName, rec;
+    u.columns.forEach(function (c) { has[c.key] = 1; });
+    /* ตัวกรองที่ค่าไม่มีในไฟล์ใหม่จะทำให้หน้าว่าง → เอาออก */
+    Object.keys(state.dashboardFilters).forEach(function (k) { var v = state.dashboardFilters[k]; if (has[k] && v && u.rows.some(function (r) { return v.indexOf(dashValueKey(r[k])) >= 0; })) f[k] = v; });
+    /* ของที่จำไว้ตามชื่อไฟล์ (ความกว้างคอลัมน์ มุมมองที่บันทึก) ย้ายตามไปด้วย */
+    try {
+      var sizes = JSON.parse(localStorage.getItem('tanot:tableSizes:v2') || '{}'), vk = 'tanot:dashboardViews:';
+      if (sizes[old] && !sizes[fileName]) { sizes[fileName] = { cols: sizes[old].cols, rows: {} }; localStorage.setItem('tanot:tableSizes:v2', JSON.stringify(sizes)); }
+      if (localStorage.getItem(vk + old) && !localStorage.getItem(vk + fileName)) localStorage.setItem(vk + fileName, localStorage.getItem(vk + old));
+    } catch (e) {}
+    rec = reportData({ columns: u.columns, rows: u.rows, nextRowId: u.nextRowId, fileName: fileName, sheetName: u.sheet, sheetNames: u.sheets, dashboardFilters: f, dashboardDateFrom: '', dashboardDateTo: '' });
+    if (!has[rec.dashboardDateCol]) rec.dashboardDateCol = null;
+    if (!has[rec.groupBy]) rec.groupBy = null; if (!has[rec.groupSubtotalCol]) rec.groupSubtotalCol = null;
+    rec.rv = Object.assign({}, rec.rv, { mon: null, cell: null, stage: null, org: null, pm: null });
+    applyReportData(rec);
+    showReport(); if (view !== 'dashboard') setView(view);
   }
 
-  function selectSheet(name) {
-    state.combineMode = false;
-    state.activeSheet = name;
-    var sheet = state.workbook.Sheets[name];
-    var aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
+  /* ══════════════════ กล่องเปิดไฟล์: ชีต → แถวหัวตาราง → แบบรายงาน ══════════════════ */
+  function sheetAoA(name) {
+    var aoa = XLSX.utils.sheet_to_json(state.workbook.Sheets[name], { header: 1, raw: true, defval: null });
     /* ตัดแถวว่างล้วนท้ายไฟล์ทิ้ง (พบบ่อยจากไฟล์ Excel ที่มีช่วงเซลล์เผื่อไว้เกินข้อมูลจริง) */
     while (aoa.length && aoa[aoa.length - 1].every(function (c) { return c === null || c === ''; })) aoa.pop();
-    if (!aoa.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
-    state.rawAoA = aoa;
-    state.headerRowIdx = 0;
-    renderHeaderPreview();
-    $('headerCard').style.display = 'block';
-    $('headerCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    return aoa;
   }
-
-  /* โหมดรวมทุกชีต: ใช้ตำแหน่งแถวหัวตารางของ "ชีตแรก" เป็นตัวแทนทุกชีต (สมมติว่าไฟล์จริงมีแถวหัวตำแหน่ง
-     เดียวกันทุกชีต ซึ่งเป็นกรณีทั่วไปที่สุด) — พรีวิวแถวหัวจากชีตแรกเท่านั้น ตอนกด "ใช้แถวนี้เป็นหัวตาราง"
-     ค่อยไปประมวลผลทุกชีตจริงใน buildColumnsAndRowsCombined() */
-  function selectCombinedSheets() {
-    state.combineMode = true;
-    $('sheetModeCombine').classList.add('on'); $('sheetModeSingle').classList.remove('on');
-    $('sheetChips').style.display = 'none';
-    state.activeSheet = state.sheetNames[0];
-    var sheet = state.workbook.Sheets[state.activeSheet];
-    var aoa = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: true, defval: null });
-    while (aoa.length && aoa[aoa.length - 1].every(function (c) { return c === null || c === ''; })) aoa.pop();
-    if (!aoa.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
-    state.rawAoA = aoa;
-    state.headerRowIdx = 0;
+  /* เดาแถวหัวตาราง = แถวแรกที่มีข้อความมากช่องที่สุด (ข้ามแถวชื่อรายงานที่มีช่องเดียว) */
+  function guessHeaderRow(aoa) {
+    var best = 0, most = 0;
+    aoa.slice(0, HEADER_PREVIEW_ROWS).forEach(function (r, i) {
+      var n = r.filter(function (v) { return typeof v === 'string' && v.trim(); }).length;
+      if (n > most) { most = n; best = i; }
+    });
+    return best;
+  }
+  function openImportDialog() {
+    var names = state.sheetNames, many = names.length > 1;
+    $('importName').textContent = state.fileName;
+    $('importTplSel').innerHTML = $('dashboardTemplateSel').innerHTML;
+    $('importTplSel').removeAttribute('data-picked');
+    $('sheetCard').style.display = many ? '' : 'none';
+    $('sheetChips').innerHTML = many ? names.map(function (n) { return '<button type="button" class="chip" data-sheet="' + escapeAttr(n) + '">' + escapeHtml(n) + '</button>'; }).join('') : '';
+    [].forEach.call($('sheetChips').children, function (b) { b.addEventListener('click', function () { selectSheet(b.getAttribute('data-sheet')); }); });
+    if (!$('importDlg').open) $('importDlg').showModal();
+    /* ทุกชีตหัวตารางเหมือนกัน (เช่น แยกตามเดือน) = รวมให้เลย · ไม่เหมือน = ชีตที่ข้อมูลมากสุด */
+    var sheets = names.map(function (n) { var a = sheetAoA(n), h = guessHeaderRow(a); return { name: n, rows: a.length, head: h + '|' + (a[h] || []).join('|') }; });
+    if (many && sheets.every(function (x) { return x.rows && x.head === sheets[0].head; })) selectCombinedSheets();
+    else selectSheet(sheets.reduce(function (a, b) { return b.rows > a.rows ? b : a; }).name);
+  }
+  function showSheet(name, combine) {
+    state.combineMode = combine; state.activeSheet = name;
+    $('sheetModeCombine').classList.toggle('on', combine); $('sheetModeSingle').classList.toggle('on', !combine);
+    $('sheetChips').style.display = combine ? 'none' : '';
+    [].forEach.call($('sheetChips').children, function (b) { b.classList.toggle('on', b.getAttribute('data-sheet') === name); });
+    var aoa = sheetAoA(name);
+    state.rawAoA = aoa.length ? aoa : null;
+    $('headerCard').style.display = aoa.length ? '' : 'none';
+    $('confirmHeaderBtn').disabled = !aoa.length;
+    setUploadStatus(aoa.length ? '' : t('statusSheetEmpty'), 'err');
+    if (!aoa.length) return;
+    state.headerRowIdx = guessHeaderRow(aoa);
     renderHeaderPreview();
-    $('headerCard').style.display = 'block';
-    $('headerCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function selectSheet(name) { showSheet(name, false); }
+  /* รวมทุกชีต (Append แบบ Power BI — จับคู่คอลัมน์ตามชื่อ + เพิ่มคอลัมน์ "ชีตต้นทาง"): แถวหัวของชีตแรกเป็นตัวแทนทุกชีต */
+  function selectCombinedSheets() { showSheet(state.sheetNames[0], true); }
+  function closeImport() {
+    if ($('importDlg').open) $('importDlg').close();
   }
 
   function renderHeaderPreview() {
@@ -821,7 +811,7 @@
       html += '<tr class="hdr-pick' + (i === state.headerRowIdx ? ' on' : '') + '" data-row="' + i + '">';
       for (var c = 0; c < maxCols; c++) {
         var v = aoa[i][c];
-        html += '<td>' + escapeHtml(v == null ? '' : String(v)) + '</td>';
+        html += '<td>' + escapeHtml(v == null ? '' : v instanceof Date ? v.toLocaleDateString(locale()) : String(v)) + '</td>';
       }
       html += '</tr>';
     }
@@ -833,41 +823,12 @@
         renderHeaderPreview();
       });
     });
+    var tpl = $('importTplSel');
+    if (!tpl.hasAttribute('data-picked')) tpl.value = window.ReportModel.detect(buildColumnsAndRows(aoa, state.headerRowIdx).columns) || '';
   }
-
 
   /* Final 26: Smart Setup — make the first useful dashboard automatically. */
-  function autoConfigureDashboard(showNotice){
-    try{
-      if(!state.rows || !state.rows.length) return;
-      if(typeof ensureBIState==='function') ensureBIState();
-      if(typeof inferBIModel==='function') inferBIModel();
-      var detected=(typeof detectDomain==='function')?detectDomain():null;
-      var roles=(state.bi&&state.bi.model&&state.bi.model.roles)||{};
-      var scadaLike=!!(roles.actual&&roles.plan&&roles.start&&roles.end);
-      var projectLike=!!detected&&detected.id==='project';
-      if(scadaLike||projectLike){
-        state.domainOverride='project';
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value='project';
-      }else if(detected){
-        state.domainOverride=detected.id;
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value=detected.id;
-      }else{
-        state.domainOverride=null;
-        if($('dashboardTemplateSel'))$('dashboardTemplateSel').value='';
-      }
-      if($('dashboardDensitySel'))$('dashboardDensitySel').value=state.dashboardDensity||'comfortable';
-      if(roles.task&&$('barCatSel'))$('barCatSel').value=roles.task;
-      if(roles.actual&&$('lineNumSel'))$('lineNumSel').value=roles.actual;
-      if(roles.plan&&$('barNumSel'))$('barNumSel').value=roles.plan;
-      if(roles.start&&$('lineDateSel'))$('lineDateSel').value=roles.start;
-      state.dashboardViewMode='executive';
-      persistDebounced();
-      if(showNotice){
-        showUiNotice('Smart Setup: Dashboard configured automatically.','ok');
-      }
-    }catch(e){console.warn('Smart Setup skipped',e);}
-  }
+  function autoConfigureDashboard() { if (state.rows.length) setDomain(window.ReportModel.detect(state.columns)); }
 
   // Shared UI hooks for optional BI layer. Keep these globals stable so the secondary BI script
   // never depends on a private closure variable that may not exist in its scope.
@@ -897,15 +858,9 @@
              กับ Date object ตรงๆ จะได้สตริงยาวเวอร์แบบ "Fri Dec 27 2024 00:00:00 GMT+0700 (...)"
              ทำให้คอลัมน์วันที่กว้างเกินจริงไปมาก ไม่ตรงกับความยาวข้อความที่ผู้ใช้เห็นจริงในตาราง */
           var v = cellEditValue(r[col.key], col.type);
-          if (v) max = Math.max(max, v.length * 7 + 36);
+          if (v) max = Math.max(max, String(v).length * 7 + 28);
         });
-        /* หัวตาราง #dataTable จองที่ว่างทางขวาไว้คงที่ 92px เสมอ (padding-left:10px +
-           padding-right:82px ตาม CSS "FINAL40 — clearly separated header actions") สำหรับปุ่ม
-           filter/ไอคอนเรียงลำดับ/ปุ่มลบคอลัมน์ — ถ้าคำนวณความกว้างจากความยาวป้ายชื่ออย่างเดียว
-           โดยไม่บวกเผื่อส่วนนี้ คอลัมน์ป้ายสั้น (เช่น DURATION/START/FINISH) จะได้ความกว้างที่แคบกว่า
-           พื้นที่ที่ไอคอนกินไปเอง ทำให้ตัวหนังสือแทบไม่เหลือที่แสดงเลย (ยืนยันแล้วจาก DevTools ว่า
-           width ที่คำนวณออกมาถูกต้องตามสูตรเป๊ะ แต่ไม่พอหักลบกับ padding ที่จองไว้) */
-        cols[col.key] = Math.min(520, max + 92);
+        cols[col.key] = Math.min(320, max);
       });
       prefs[key] = { cols: cols, rows: (prefs[key] && prefs[key].rows) || {} };
       localStorage.setItem('tanot:tableSizes:v2', JSON.stringify(prefs));
@@ -913,42 +868,20 @@
   }
 
   function confirmHeader() {
+    /* มีงานค้างที่ยังไม่ได้บันทึก → เก็บเข้ารายการรายงานก่อน งานใหม่จึงไม่ทับของเดิม */
+    if (lastSavedResume) return fileDraft().then(confirmHeader);
     var built = state.combineMode
       ? buildColumnsAndRowsCombined(state.workbook, state.sheetNames, state.headerRowIdx)
       : buildColumnsAndRows(state.rawAoA, state.headerRowIdx);
-    state.columns = built.columns; state.rows = built.rows; state.nextRowId = built.nextRowId;
-    autoFitColumnsFromState(state.fileName, state.columns, state.rows);
-    state.filters = {}; state.globalQuery = ''; $('globalSearch').value = '';
-    state.sortCol = null; state.sortDir = null;
-    state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-    state.drill = null; state.dashboardFilters = {}; state.dashboardDateCol = null; state.dashboardDateFrom = ''; state.dashboardDateTo = ''; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = [];
-    state.cardColors = {};
-    state.customBg = null;
-    state.dashboardBg = null;
-    state.condFormat = {};
-    state.freezeCols = 0; state.groupBy = null; state.groupSubtotalCol = null; state.collapsedGroups = {};
-    state.cellSel = null;
+    if (!built.rows.length) { setUploadStatus(t('statusSheetEmpty'), 'err'); return; }
+    var picked = $('importDlg').open && $('importTplSel').value;
+    autoFitColumnsFromState(state.fileName, built.columns, built.rows);
     state.reportId = null; state.reportName = null;
-    updateDrillBanner(); updateSaveUI();
-    $('undoBtn').disabled = true;
-    $('redoBtn').disabled = true;
-    $('sheetCard').style.display = 'none';
-    $('headerCard').style.display = 'none';
-    $('uploadCard').style.display = 'none';
-    // การ์ดดาวน์โหลดแม่แบบเปล่าอยู่คู่กับ uploadCard เสมอ (ผู้ใช้ขอให้โชว์เฉพาะหน้าอัปโหลด
-    // ไม่ใช่ในตาราง/แดชบอร์ด/กำหนดเอง) — ซ่อน/โชว์พร้อมกันทุกจุดที่ toggle uploadCard
-    $('templateDownloadCard').style.display = 'none';
-    $('resumeCard').style.display = 'none';
-    $('reportsCard').style.display = 'none';
-    $('dataMeta').textContent = (state.fileName || '') + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-    $('viewTabs').style.display = 'flex';
-    autoConfigureDashboard(true);
-    setView('dashboard');
-    persistDebounced();
+    applyReportData({ fileName: state.fileName, sheetName: state.activeSheet, sheetNames: state.sheetNames, combineMode: state.combineMode,
+      columns: built.columns, rows: built.rows, nextRowId: built.nextRowId });
+    autoConfigureDashboard();
+    if (picked) setDomain(picked);
+    showReport();
   }
 
   /* ต่อท้าย dataMeta บอกที่มาของชีต: โหมดรวม → "รวม N ชีต", โหมดชีตเดียวที่ไฟล์มีหลายชีต → ชื่อชีตที่เลือก,
@@ -965,15 +898,19 @@
     [].forEach.call($('viewTabs').querySelectorAll('.tab'), function (b) { var on = b.getAttribute('data-view') === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     $('dataCard').style.display = view === 'table' ? 'block' : 'none';
     $('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+    $('clientView').style.display = view === 'client' ? 'block' : 'none';
     $('customView').style.display = view === 'custom' ? 'block' : 'none';
-    $('dashExportToolbar').style.display = (view === 'dashboard' || view === 'custom') ? 'flex' : 'none';
+    $('dashExportToolbar').style.display = view !== 'table' ? 'flex' : 'none';
     $('dashBgToolbar').style.display = view === 'dashboard' ? 'flex' : 'none';
+    $('rdBar').style.display = view === 'dashboard' || view === 'client' ? 'flex' : 'none';
+    $('utilityHamburgerBtn').style.display = view === 'client' ? 'none' : '';
+    $('utilityMenuPanel').hidden = true;
     /* render ใหม่ทุกครั้งที่สลับเข้ามุมมองนั้น (ไม่ใช่แค่ตอน confirmHeader()/resume ครั้งแรก) — กันเห็น
        ข้อมูลเก่าค้าง เช่น กด drill-down จากแดชบอร์ดแล้วสลับมาตาราง ต้องเห็นตารางกรองตามด้วย
        recomputeFormulas() ก่อนเสมอ — เผื่อสลับตรงไปแดชบอร์ด/กำหนดเองโดยยังไม่เคยเปิดแท็บตารางเลยในรอบนี้
        (renderTable() ก็เรียกซ้ำอีกชั้นเองอยู่แล้วตอนสลับไปตาราง ไม่เป็นไร เรียกซ้ำได้ ไม่มีผลข้างเคียง) */
     recomputeFormulas();
-    if (view === 'dashboard') renderDashboard();
+    if (view === 'dashboard' || view === 'client') renderDashboard();
     else if (view === 'custom') {
       requestAnimationFrame(function(){ if(currentView==='custom') renderCustomView(); });
     } else renderTable();
@@ -1055,7 +992,7 @@
   function escapeAttr(s) { return escapeHtml(s); }
   /* ไอคอน Lucide จาก icons.svg — ใช้ใน HTML ที่ JS สร้างเอง (ปุ่ม/หัวตาราง) แทน emoji */
   /* พื้นหลังของภาพ/PDF ที่ส่งออก = พื้นหลังหน้าตามธีมที่กำลังใช้ */
-  function exportBackground() { try { return getComputedStyle(document.body).backgroundColor || '#FFFFFF'; } catch (e) { return '#FFFFFF'; } }
+  function exportBackground() { if (currentView === 'client') return '#fff'; try { return getComputedStyle(document.body).backgroundColor || '#FFFFFF'; } catch (e) { return '#FFFFFF'; } }
   function uiIcon(name) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + name + '"/></svg>'; }
   function cellEditValue(v, type) {
     if (v === null || v === undefined) return '';
@@ -1487,7 +1424,7 @@
     if (n <= 0) return;
     var headRow = table.querySelector('thead tr:first-child');
     if (!headRow) return;
-    var offset = 0;
+    var offset = headRow.children[0].offsetWidth;
     for (var i = 0; i < n; i++) {
       var nthChild = i + 2; // +2 เพราะ nth-child เริ่มที่ 1 และตัวที่ 1 คือคอลัมน์ checkbox ที่ไม่ตรึง
       var th = headRow.children[nthChild - 1];
@@ -1646,38 +1583,20 @@
     var start = (state.page - 1) * PAGE_SIZE;
     var pageRows = all.slice(start, start + PAGE_SIZE);
 
+    /* ช่องที่เลือกไม่อยู่ในหน้านี้แล้ว (เปิดครั้งแรก/ลบแถว/เปลี่ยนหน้า) = เริ่มที่ช่องแรกแบบ Excel */
+    var onPage = function (id) { return (state.groupBy ? all : pageRows).some(function (r) { return r.__id === id; }); };
+    if (pageRows.length && state.columns.length && !(state.cellSel && onPage(state.cellSel.id0) && onPage(state.cellSel.id1))) state.cellSel = { id0: pageRows[0].__id, col0: state.columns[0].key, id1: pageRows[0].__id, col1: state.columns[0].key };
+    var rowNo = {}; state.rows.forEach(function (r, i) { rowNo[r.__id] = i + 1; });
     var thead = '<thead><tr>' +
-      '<th style="width:30px"><input type="checkbox" class="hdrchk" id="hdrChk"></th>' +
-      state.columns.map(function (col) {
-        var sorted = state.sortCol === col.key;
-        var ic = uiIcon(sorted ? (state.sortDir === 'asc' ? 'chevron-up' : 'chevron-down') : 'arrow-up-down');
+      '<th class="rn"><input type="checkbox" class="hdrchk" id="hdrChk" aria-label="' + escapeAttr(t('selAllRows')) + '"></th>' +
+      state.columns.map(function (col, i) {
+        var sorted = state.sortCol === col.key, on = sorted || !!state.filters[col.key];
         var fxBtn = col.formula ? '<button type="button" class="btn sm ghost col-fx' + (col.formulaError ? ' err' : '') + '" data-col="' + col.key +
           '" title="' + escapeAttr(col.formulaError ? (t('fcErrorTitlePrefix') + col.formulaError) : t('fcEditTitle')) + '">ƒx</button>' : '';
-        return '<th class="' + (col.type === 'number' ? 'num' : '') + (sorted ? ' sorted' : '') + '" data-col="' + col.key + '">' +
-          fxBtn +
-          '<span class="th-label" data-col="' + col.key + '">' + escapeHtml(col.label) + '</span>' +
-          '<span class="sort-ic">' + ic + '</span>' +
-          '<button type="button" class="btn sm ghost icon col-del" data-col="' + col.key + '" title="' + escapeAttr(t('delColTitle')) + '" aria-label="' + escapeAttr(t('delColTitle')) + '">' + uiIcon('x') + '</button></th>';
-      }).join('') +
-      '<th style="width:34px"></th>' +
-      '</tr><tr class="filter-row">' +
-      '<td></td>' +
-      state.columns.map(function (col) {
-        var f = state.filters[col.key];
-        var cfOn = state.condFormat[col.key] && state.condFormat[col.key].mode && state.condFormat[col.key].mode !== 'none';
-        var cfBtn = '';
-        if (col.type === 'number' || col.type === 'date') {
-          var minV = f && f.min != null ? f.min : '', maxV = f && f.max != null ? f.max : ''; if (col.type === 'date') { minV = isValidDateInputValue(minV) ? minV : ''; maxV = isValidDateInputValue(maxV) ? maxV : ''; }
-          var inType = col.type === 'date' ? 'date' : 'number';
-          return '<td><div class="filter-cell"><div class="filter-range">' +
-            '<input class="filter-in" type="' + inType + '" data-col="' + col.key + '" data-k="min" value="' + escapeAttr(minV) + '" placeholder="' + escapeAttr(t('filterMin')) + '">' +
-            '<input class="filter-in" type="' + inType + '" data-col="' + col.key + '" data-k="max" value="' + escapeAttr(maxV) + '" placeholder="' + escapeAttr(t('filterMax')) + '">' +
-            '</div>' + cfBtn + '</div></td>';
-        }
-        var q = f && f.q ? f.q : '';
-        return '<td><div class="filter-cell"><input class="filter-in" type="text" data-col="' + col.key + '" data-k="q" value="' + escapeAttr(q) + '" placeholder="' + escapeAttr(t('filterQ')) + '">' + cfBtn + '</div></td>';
-      }).join('') +
-      '<td></td></tr></thead>';
+        return '<th class="' + (sorted ? 'sorted' : '') + '" data-col="' + col.key + '"><span class="cl" aria-hidden="true">' + colLetter(i) + '</span><span class="hd">' + fxBtn +
+          '<span class="th-label" data-col="' + col.key + '" title="' + escapeAttr(col.label) + '">' + escapeHtml(col.label) + '</span>' +
+          '<button type="button" class="btn sm ghost icon th-menu' + (on ? ' active' : '') + '" data-col="' + col.key + '" aria-label="' + escapeAttr(t('mMenu') + ' ' + col.label) + '">' + uiIcon(state.filters[col.key] ? 'filter' : sorted ? (state.sortDir === 'asc' ? 'arrow-up' : 'arrow-down') : 'chevron-down') + '</button></span></th>';
+      }).join('') + '</tr></thead>';
 
     /* คำนวณช่วง min/max ของแต่ละคอลัมน์ที่ตั้งจัดรูปแบบแบบ "มาตราสี"/"แถบข้อมูล" ไว้ล่วงหน้าครั้งเดียว
        (ไม่ใช่คำนวณซ้ำทุกเซลล์ — ข้อมูลอาจมีหลายพันแถว) */
@@ -1688,7 +1607,7 @@
     });
     function renderDataRow(row) {
       return '<tr data-id="' + row.__id + '">' +
-        '<td><input type="checkbox" class="rowchk" data-id="' + row.__id + '"' + (state.selected[row.__id] ? ' checked' : '') + '></td>' +
+        '<td class="rn"><input type="checkbox" class="rowchk" data-id="' + row.__id + '" aria-label="' + escapeAttr(t('unitRows') + ' ' + rowNo[row.__id]) + '"' + (state.selected[row.__id] ? ' checked' : '') + '><span>' + rowNo[row.__id] + '</span></td>' +
         state.columns.map(function (col) {
           var v = cellEditValue(row[col.key], col.type);
           var inputType = inputTypeForCell(v, col.type);
@@ -1697,7 +1616,6 @@
           return '<td class="' + (col.type === 'number' ? 'num' : '') + (col.formula ? ' formula-cell' : '') + '" data-id="' + row.__id + '" data-col="' + col.key + '"' + cellCfStyle(col, row, cfRanges) + '><input class="input cell-in" type="' + inputType +
             '" data-id="' + row.__id + '" data-col="' + col.key + '" value="' + escapeAttr(v) + '"' + (col.type === 'number' ? ' step="any"' : '') + (col.formula ? ' readonly tabindex="-1"' : '') + '></td>';
         }).join('') +
-        '<td class="rowdel"><button type="button" class="btn sm ghost icon del1" data-id="' + row.__id + '" title="' + escapeAttr(t('delRowTitle')) + '" aria-label="' + escapeAttr(t('delRowTitle')) + '">' + uiIcon('x') + '</button></td>' +
         '</tr>';
     }
     /* จัดกลุ่ม (Group by + Subtotal) — เมื่อเปิดใช้งาน แสดงข้อมูลที่ผ่านตัวกรอง/เรียงแล้ว "ทั้งหมด" โดยไม่
@@ -1732,7 +1650,7 @@
           var nums = g.rows.map(function (r) { return r[subCol.key]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); });
           if (nums.length) subVal = nums.reduce(function (a, b) { return a + b; }, 0);
         }
-        tbody += '<tr class="group-row"><td colspan="' + (state.columns.length + 2) + '">' +
+        tbody += '<tr class="group-row"><td colspan="' + (state.columns.length + 1) + '">' +
           '<button type="button" class="btn sm ghost icon group-toggle" data-gkey="' + escapeAttr(g.key) + '">' + uiIcon(collapsed ? 'chevron-right' : 'chevron-down') + '</button>' +
           '<b class="group-name">' + escapeHtml(g.key) + '</b>' +
           '<span class="group-count">' + g.rows.length.toLocaleString(locale()) + ' ' + escapeHtml(t('unitRows')) + '</span>' +
@@ -1747,7 +1665,6 @@
     tbody += '</tbody>';
     dataTableEl.innerHTML = thead + tbody;
     var dataEmptyEl=$('dataEmpty'); if(dataEmptyEl){dataEmptyEl.textContent=t('dataEmptyTxt');dataEmptyEl.style.display=all.length?'none':'block';}
-    applyFreezeOffsets();
     var gbBtn=$('groupByBtn'); if(gbBtn) gbBtn.classList.toggle('active', !!state.groupBy);
 
     /* ปิด pager เวลาจัดกลุ่มอยู่ (แสดงทุกแถวรวดเดียว ไม่แบ่งหน้า) — โชว์ข้อความอธิบายแทน */
@@ -1756,23 +1673,18 @@
     wireTableEvents();
     wireCellSelection();
     wireCellKeyboardNav();
-    renderCellSelOverlay();
     if(window.TanotDashboardHooks && typeof window.TanotDashboardHooks.afterTableRender === 'function'){ try{window.TanotDashboardHooks.afterTableRender();}catch(hookErr){console.error(hookErr);} }
-    $('dataMeta').textContent = (state.fileName || '') + dataMetaSheetSuffix() +
-      ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows') +
-      (all.length !== state.rows.length ? t('metaFilteredSuffix', { m: all.length.toLocaleString(locale()) }) : '');
-    updateStatRow(all.length);
+    applyFreezeOffsets(); renderCellSelOverlay(); // หลัง hook เพราะ hook เป็นตัวใส่ความกว้างคอลัมน์ที่บันทึกไว้
     updateSelectionUI();
   }
-
-  /* แถบสถิติด่วนบนสุด (รายการทั้งหมด/คอลัมน์/กำลังแสดง) — แยกออกมาจาก renderTable() เพราะต้องอัปเดตด้วยตอน
-     สลับภาษา แม้กำลังอยู่ในมุมมองแดชบอร์ด (ซึ่งไม่เรียก renderTable()) ไม่งั้นแถบนี้ค้างเป็นภาษาเดิม */
-  function updateStatRow(shownCount) {
-    if (shownCount === undefined) shownCount = getFilteredSorted().length;
-    $('statRow').style.display = 'grid';
-    $('statTotal').innerHTML = state.rows.length.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
-    $('statCols').innerHTML = state.columns.length.toLocaleString(locale()) + ' <span class="unit">' + t('unitCols') + '</span>';
-    $('statShown').innerHTML = shownCount.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
+  function colLetter(i) { var s = ''; for (i++; i; i = Math.floor((i - 1) / 26)) s = String.fromCharCode(65 + (i - 1) % 26) + s; return s; }
+  /* แถบสถานะใต้ตาราง: จำนวนแถว/คอลัมน์ + ปุ่มที่ใช้ได้เฉพาะตอนมีตัวกรองหรือเลือกแถวไว้ */
+  function updateSheetFoot(sel) {
+    var n = getFilteredSorted().length, fil = n !== state.rows.length || !!state.globalQuery || Object.keys(state.filters).length > 0;
+    $('dataMeta').textContent = (state.combineMode || state.sheetNames.length > 1 ? dataMetaSheetSuffix().slice(3) + ' · ' : '') + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows') +
+      (n !== state.rows.length ? t('metaFilteredSuffix', { m: n.toLocaleString(locale()) }) : '') + ' · ' + state.columns.length.toLocaleString(locale()) + ' ' + t('unitCols') + (sel ? t('shSelRows', { n: sel.toLocaleString(locale()) }) : '');
+    $('clearFilterBtn').hidden = !fil; $('delSelBtn').hidden = !sel;
+    $('dataCard').classList.toggle('q', !!state.globalQuery);
   }
 
   /* ── ตารางข้อมูลอ่านอย่างเดียวในมุมมองแดชบอร์ด — ไม่มีช่องแก้ไข/checkbox/ลบแถว ต่างจาก renderTable()
@@ -1780,31 +1692,8 @@
      รองรับ 2 โหมด: รายการ (flat, เดิม) และ Pivot (จัดกลุ่มแถว×คอลัมน์×รวมค่า) + มีแถวกรองต่อคอลัมน์ของตัวเอง
      (state.dashTable.filters — แยกจาก state.filters ของแท็บแก้ไข ไม่กระทบกราฟด้านบนซึ่งยังคงสรุปจากข้อมูล
      ที่ผ่าน drill เท่านั้น) คืนค่า true/false ว่าแสดงการ์ดหรือไม่ (ให้ renderDashboard() รวมกับ anyRendered) */
-  var DASH_TABLE_CAP = 300, PIVOT_ROW_CAP = 60, PIVOT_COL_CAP = 20;
-  var lastDashRows = [];
+  var PIVOT_ROW_CAP = 60, PIVOT_COL_CAP = 20;
 
-  function matchesDashFilters(row) {
-    for (var i = 0; i < state.columns.length; i++) {
-      var col = state.columns[i], f = state.dashTable.filters[col.key];
-      if (!f) continue;
-      var v = row[col.key];
-      if (col.type === 'number' || col.type === 'date') {
-        if (f.min !== undefined && f.min !== '' && f.min !== null) {
-          var minV = col.type === 'date' ? new Date(f.min) : num(f.min);
-          if (v == null || (col.type === 'date' ? (v < minV) : (num(v) < minV))) return false;
-        }
-        if (f.max !== undefined && f.max !== '' && f.max !== null) {
-          var maxV = col.type === 'date' ? new Date(f.max) : num(f.max);
-          if (v == null || (col.type === 'date' ? (v > maxV) : (num(v) > maxV))) return false;
-        }
-      } else if (f.values) {
-        /* กรองแบบ Excel: values = รายการค่าที่ "อนุญาตให้แสดง" (มาจาก popup checkbox) ไม่ใช่ substring search
-           แบบเดิม — แถวว่างเทียบกับ emptyValueLabel เดียวกับที่ใช้ตอนสร้างรายการ checkbox ใน popup */
-        if (f.values.indexOf(dashValueKey(v)) === -1) return false;
-      }
-    }
-    return true;
-  }
   function dashValueKey(v) { return (v === null || v === undefined || v === '') ? t('emptyValueLabel') : String(v); }
 
   /* จัดกลุ่มแถว×คอลัมน์×รวมค่า แบบ Excel PivotTable ง่ายๆ — ไม่มี colCol = รวมเป็นคอลัมน์ค่าเดียว,
@@ -1883,121 +1772,6 @@
     return thead + '<tbody>' + bodyRows + totalsRow + '</tbody>';
   }
 
-  /* วาดเฉพาะเนื้อ <table> + meta — แยกจากการวาดแถบควบคุม/แถวกรอง กันช่องกรองเสียโฟกัสตอนพิมพ์
-     (ต่างจาก renderTable() หลักที่ต้อง refocus เอง เพราะที่นี่ input ตัวเดิมไม่ถูกลบทิ้งเลย) */
-  function renderDashTableBody() {
-    var rows = lastDashRows.filter(matchesDashFilters);
-    var dt = state.dashTable;
-    if (dt.mode === 'pivot') {
-      var piv = dt.pivotRow ? buildPivot(rows) : null;
-      if (!piv) { $('dashTable').innerHTML = ''; $('dashTableMeta').textContent = t('pivotEmptyHint'); return; }
-      $('dashTable').innerHTML = pivotTableHtml(piv);
-      var meta = rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-      if (piv.rowTruncated) meta += t('pivotCapNote', { n: piv.rowKeys.length, total: piv.rowTotalCount });
-      $('dashTableMeta').textContent = meta;
-    } else {
-      var shown = rows.slice(0, DASH_TABLE_CAP);
-      var visCols = state.columns.filter(function (c) { return !dt.hiddenCols[c.key]; });
-      var thead2 = '<thead><tr>' + visCols.map(function (col) {
-        var active = !!dt.filters[col.key];
-        return '<th class="' + (col.type === 'number' ? 'num' : '') + '">' + escapeHtml(col.label) +
-          '<button type="button" class="btn sm ghost icon th-filter' + (active ? ' active' : '') + '" data-col="' + col.key + '" title="' + escapeAttr(t('filterIconTitle')) + '">' + uiIcon('list-filter') + '</button></th>';
-      }).join('') + '</tr></thead>';
-      var tbody2 = '<tbody>' + shown.map(function (row) {
-        return '<tr>' + visCols.map(function (col) {
-          var v = row[col.key];
-          var txt = (col.type === 'number' && typeof v === 'number')
-            ? v.toLocaleString(locale(), { maximumFractionDigits: 2 })
-            : (cellEditValue(v, col.type) || t('emptyCellDash'));
-          return '<td class="' + (col.type === 'number' ? 'num' : '') + '">' + escapeHtml(txt) + '</td>';
-        }).join('') + '</tr>';
-      }).join('') + '</tbody>';
-      $('dashTable').innerHTML = thead2 + tbody2;
-      [].forEach.call($('dashTable').querySelectorAll('.th-filter'), function (btn) {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          var col = state.columns.filter(function (c) { return c.key === btn.getAttribute('data-col'); })[0];
-          openColumnFilterPopover(col, btn);
-        });
-      });
-      $('dashTableMeta').textContent = rows.length > DASH_TABLE_CAP
-        ? t('dashTableMetaCapped', { shown: DASH_TABLE_CAP.toLocaleString(locale()), total: rows.length.toLocaleString(locale()), tab: t('tabTable') })
-        : t('dashTableMetaFull', { n: rows.length.toLocaleString(locale()), tab: t('tabTable') });
-    }
-  }
-
-  /* วาดแถบโหมด/ตัวเลือก Pivot + แถวกรองต่อคอลัมน์ (เรียกเมื่อชุดข้อมูล/คอลัมน์อาจเปลี่ยน ไม่ใช่ทุกคีย์
-     ที่พิมพ์ในช่องกรอง — อินพุตกรองเรียก renderDashTableBody() ตรงๆ แทน กันเสียโฟกัส) */
-  function renderDashTableControls() {
-    var dt = state.dashTable;
-    $('dashModeSel').value = dt.mode;
-    var isPivot = dt.mode === 'pivot';
-    $('pivotRowWrap').style.display = isPivot ? '' : 'none';
-    $('pivotColWrap').style.display = isPivot ? '' : 'none';
-    $('pivotValWrap').style.display = isPivot ? '' : 'none';
-    $('pivotAggWrap').style.display = (isPivot && dt.pivotVal) ? '' : 'none';
-    if (isPivot) {
-      /* เรียงคอลัมน์หมวดหมู่จากค่าไม่ซ้ำน้อยไปมากก่อน (เหมือนที่กราฟใช้) แล้วค่อยต่อท้ายด้วยคอลัมน์วันที่ —
-         กันค่าเริ่มต้นของ "แถว" ดันไปเจอคอลัมน์ที่ไม่ซ้ำเกือบทุกแถว (เช่น ชื่อสินค้า) ซึ่งไม่มีประโยชน์ในการทำ pivot */
-      var catCols0 = sortByUniqCountAsc(state.columns.filter(function (c) { return c.type === 'category'; }), lastDashRows);
-      var dateCols0 = state.columns.filter(function (c) { return c.type === 'date'; });
-      var catDateCols = catCols0.concat(dateCols0);
-      var numCols = state.columns.filter(function (c) { return c.type === 'number'; });
-      if (!dt.pivotRow && catDateCols.length) dt.pivotRow = catDateCols[0].key;
-      fillSelect($('pivotRowSel'), catDateCols, dt.pivotRow);
-      fillSelect($('pivotColSel'), catCols0, dt.pivotCol, t('pivotNoneOption'));
-      fillSelect($('pivotValSel'), numCols, dt.pivotVal, t('countOption'));
-      $('pivotAggSel').value = dt.pivotAgg;
-    }
-    renderDashActiveFilters();
-  }
-
-  /* ══════════════════ ตัวกรองต่อคอลัมน์ของตารางในแดชบอร์ด — แบบ popup (Excel-style) ══════════════════
-     เดิมเคยเป็นแถวกรองตรึงอยู่ตลอดทีละคอลัมน์ ซึ่งรกมากเมื่อคอลัมน์เยอะ (ผู้ใช้รายงาน) — เปลี่ยนมาเป็น:
-     ไอคอน 🔽 ที่หัวคอลัมน์ (เฉพาะโหมดรายการ, วาดใน renderDashTableBody) + แถบ chip ตัวกรองที่ active
-     อยู่เหนือตาราง (แสดงได้ทั้ง 2 โหมด เพราะตัวกรองมีผลก่อน pivot เสมอ) กด "+ ตัวกรอง" เพื่อเลือกคอลัมน์ที่
-     ยังไม่ได้กรองแล้วเปิด popup แบบเดียวกับกดไอคอนที่หัวคอลัมน์ */
-  function filterChipLabel(col, f) {
-    if (f.values) return f.values.length === 1 ? t('filterChipValue1', { col: col.label, v: f.values[0] }) : t('filterChipValues', { col: col.label, n: f.values.length });
-    var hasMin = f.min !== undefined && f.min !== '' && f.min !== null;
-    var hasMax = f.max !== undefined && f.max !== '' && f.max !== null;
-    if (hasMin && hasMax) return t('filterChipRange', { col: col.label, min: f.min, max: f.max });
-    if (hasMin) return t('filterChipMin', { col: col.label, v: f.min });
-    if (hasMax) return t('filterChipMax', { col: col.label, v: f.max });
-    return col.label;
-  }
-  function renderDashActiveFilters() {
-    var dt = state.dashTable;
-    var activeCols = state.columns.filter(function (c) { return !!dt.filters[c.key]; });
-    var html = activeCols.map(function (col) {
-      return '<span class="filter-chip" data-col="' + col.key + '"><span>' + escapeHtml(filterChipLabel(col, dt.filters[col.key])) + '</span>' +
-        '<button type="button" class="chip-edit" data-col="' + col.key + '" title="' + escapeAttr(t('filterIconTitle')) + '">' + uiIcon('pencil') + '</button>' +
-        '<button type="button" class="chip-x" data-col="' + col.key + '" aria-label="Remove filter">' + uiIcon('x') + '</button></span>';
-    }).join('');
-    html += '<button type="button" class="btn sm add-filter" id="addFilterBtn">' + escapeHtml(t('addFilterBtn')) + '</button>';
-    if (activeCols.length) html += '<button type="button" class="btn sm danger clear-filters" id="clearAllFiltersBtn">' + escapeHtml(t('clearAllFiltersBtn')) + '</button>';
-    $('dashActiveFilters').innerHTML = html;
-    [].forEach.call($('dashActiveFilters').querySelectorAll('.chip-x'), function (btn) {
-      btn.addEventListener('click', function () {
-        delete dt.filters[btn.getAttribute('data-col')];
-        renderDashActiveFilters(); renderDashTableBody();
-      });
-    });
-    [].forEach.call($('dashActiveFilters').querySelectorAll('.chip-edit'), function (btn) {
-      btn.addEventListener('click', function () {
-        var col = state.columns.filter(function (c) { return c.key === btn.getAttribute('data-col'); })[0];
-        openColumnFilterPopover(col, btn);
-      });
-    });
-    $('addFilterBtn').addEventListener('click', function () { openAddFilterPicker($('addFilterBtn')); });
-    if ($('clearAllFiltersBtn')) {
-      $('clearAllFiltersBtn').addEventListener('click', function () {
-        dt.filters = {};
-        renderDashActiveFilters(); renderDashTableBody();
-      });
-    }
-  }
-
   /* ── กลไก popup กลาง ใช้ #filterPopover จุดเดียวสร้างเนื้อหาใหม่ทุกครั้งที่เปิด (ใช้ทั้งตัวกรองคอลัมน์
      และเลือกคอลัมน์ที่จะแสดง) ปิดเองเมื่อคลิกข้างนอก/กด Esc ── */
   var closeActivePopover = null;
@@ -2037,162 +1811,13 @@
   /* รายการค่าไม่ซ้ำของคอลัมน์หนึ่ง คำนวณจากแถวที่ผ่านตัวกรอง "คอลัมน์อื่นๆ" แล้ว (ไม่รวมตัวกรองของคอลัมน์
      นี้เอง) — แบบเดียวกับ Excel AutoFilter ที่รายการ checkbox แคบลงตามตัวกรองที่ตั้งไว้แล้วในคอลัมน์อื่น */
   var COL_VALUE_LIST_CAP = 500;
-  function distinctValuesExcluding(colKey) {
-    var savedFilter = state.dashTable.filters[colKey];
-    delete state.dashTable.filters[colKey];
-    var seen = {}, out = [];
-    lastDashRows.forEach(function (row) {
-      if (!matchesDashFilters(row)) return;
-      var k = dashValueKey(row[colKey]);
-      if (!seen[k]) { seen[k] = true; out.push(k); }
-    });
-    if (savedFilter) state.dashTable.filters[colKey] = savedFilter;
-    out.sort(function (a, b) { return a.localeCompare(b, locale()); });
-    return out;
-  }
-
-  function openColumnFilterPopover(col, anchorEl) {
-    var dt = state.dashTable;
-    var f = dt.filters[col.key];
-    if (col.type === 'number' || col.type === 'date') {
-      var minV = f && f.min != null ? f.min : '', maxV = f && f.max != null ? f.max : ''; if (col.type === 'date') { minV = isValidDateInputValue(minV) ? minV : ''; maxV = isValidDateInputValue(maxV) ? maxV : ''; }
-      var inType = col.type === 'date' ? 'date' : 'number';
-      var html = '<div class="fp-title">' + escapeHtml(col.label) + '</div>' +
-        '<div class="fp-range">' +
-        '<label>' + escapeHtml(t('filterMin')) + '<input type="' + inType + '" class="fp-min" value="' + escapeAttr(minV) + '"></label>' +
-        '<label>' + escapeHtml(t('filterMax')) + '<input type="' + inType + '" class="fp-max" value="' + escapeAttr(maxV) + '"></label>' +
-        '</div>' +
-        '<div class="fp-actions"><button type="button" class="fp-link fp-clear">' + escapeHtml(t('filterClearThisBtn')) + '</button>' +
-        '<div class="fp-btns"><button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-      openPopover(html, anchorEl, function (el, close) {
-        var applyRange = function () {
-          var minEl = el.querySelector('.fp-min'), maxEl = el.querySelector('.fp-max');
-          var nf = {};
-          if (minEl.value !== '') nf.min = minEl.value;
-          if (maxEl.value !== '') nf.max = maxEl.value;
-          if (nf.min !== undefined || nf.max !== undefined) dt.filters[col.key] = nf; else delete dt.filters[col.key];
-          renderDashActiveFilters(); renderDashTableBody();
-        };
-        el.querySelector('.fp-apply').addEventListener('click', function () { applyRange(); close(); });
-        el.querySelector('.fp-clear').addEventListener('click', function () { delete dt.filters[col.key]; renderDashActiveFilters(); renderDashTableBody(); close(); });
-      });
-      return;
-    }
-    /* category/text: รายการ checkbox แบบ Excel + ช่องค้นหาแคบรายการ (คอลัมน์ข้อความอิสระอาจมีค่าไม่ซ้ำเยอะ) */
-    var allValues = distinctValuesExcluding(col.key);
-    var selected = f && f.values ? f.values : null; // null = ยังไม่กรอง (ถือว่าติ๊กครบทุกค่า)
-    var pending = {}; allValues.forEach(function (v) { pending[v] = !selected || selected.indexOf(v) !== -1; });
-    var htmlCat = '<div class="fp-title">' + escapeHtml(col.label) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('filterSearchPh')) + '">' +
-      '<div class="fp-quick"><button type="button" class="fp-all">' + escapeHtml(t('filterSelectAllBtn')) + '</button>' +
-      '<button type="button" class="fp-none">' + escapeHtml(t('filterSelectNoneBtn')) + '</button></div>' +
-      '<div class="fp-list"></div>' +
-      '<div class="fp-actions"><button type="button" class="fp-link fp-clear">' + escapeHtml(t('filterClearThisBtn')) + '</button>' +
-      '<div class="fp-btns"><button type="button" class="btn sm secondary fp-cancel">' + escapeHtml(t('filterCancelBtn')) + '</button>' +
-      '<button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-    openPopover(htmlCat, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderList(query) {
-        var q = (query || '').toLowerCase();
-        var vals = q ? allValues.filter(function (v) { return v.toLowerCase().indexOf(q) !== -1; }) : allValues;
-        if (!vals.length) { listEl.innerHTML = '<div class="fp-empty">' + escapeHtml(t('filterEmptyList')) + '</div>'; return; }
-        listEl.innerHTML = vals.slice(0, COL_VALUE_LIST_CAP).map(function (v) {
-          return '<label class="fp-item"><input type="checkbox" class="fp-chk" data-v="' + escapeAttr(v) + '"' + (pending[v] ? ' checked' : '') + '><span>' + escapeHtml(v) + '</span></label>';
-        }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-chk'), function (chk) {
-          chk.addEventListener('change', function () { pending[chk.getAttribute('data-v')] = chk.checked; });
-        });
-      }
-      renderList('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderList(e.target.value); });
-      el.querySelector('.fp-all').addEventListener('click', function () { allValues.forEach(function (v) { pending[v] = true; }); renderList(el.querySelector('.fp-search').value); });
-      el.querySelector('.fp-none').addEventListener('click', function () { allValues.forEach(function (v) { pending[v] = false; }); renderList(el.querySelector('.fp-search').value); });
-      el.querySelector('.fp-cancel').addEventListener('click', close);
-      el.querySelector('.fp-clear').addEventListener('click', function () { delete dt.filters[col.key]; renderDashActiveFilters(); renderDashTableBody(); close(); });
-      el.querySelector('.fp-apply').addEventListener('click', function () {
-        var chosen = allValues.filter(function (v) { return pending[v]; });
-        if (chosen.length === allValues.length) delete dt.filters[col.key]; // เลือกครบทุกค่า = ไม่ต้องกรอง
-        else dt.filters[col.key] = { values: chosen };
-        renderDashActiveFilters(); renderDashTableBody();
-        close();
-      });
-    });
-  }
-
-  function openAddFilterPicker(anchorEl) {
-    var unfiltered = state.columns.filter(function (c) { return !state.dashTable.filters[c.key]; });
-    var html = '<div class="fp-title">' + escapeHtml(t('addFilterPickTitle')) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('filterSearchPh')) + '">' +
-      '<div class="fp-list"></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderPick(query) {
-        var q = (query || '').toLowerCase();
-        var cols = q ? unfiltered.filter(function (c) { return c.label.toLowerCase().indexOf(q) !== -1; }) : unfiltered;
-        if (!cols.length) { listEl.innerHTML = '<div class="fp-empty">' + escapeHtml(t('filterEmptyList')) + '</div>'; return; }
-        listEl.innerHTML = cols.map(function (c) { return '<div class="fp-item" data-col="' + c.key + '"><span>' + escapeHtml(c.label) + '</span></div>'; }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-item'), function (item) {
-          item.addEventListener('click', function () {
-            var col = state.columns.filter(function (c) { return c.key === item.getAttribute('data-col'); })[0];
-            close();
-            openColumnFilterPopover(col, anchorEl);
-          });
-        });
-      }
-      renderPick('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderPick(e.target.value); });
-    });
-  }
-
-  /* ══════════════════ เลือกคอลัมน์ที่จะแสดงในตารางของแดชบอร์ด (ซ่อน/แสดง) ══════════════════
-     ใช้เมื่อไฟล์มีคอลัมน์เยอะมาก (เช่นออกจากระบบ CMMS/work order) — ใช้ popup เดียวกัน สลับทันทีไม่ต้องกด
-     Apply (แค่ซ่อน/แสดงคอลัมน์ ไม่กระทบข้อมูล ทำ/undo ได้ง่ายกว่าตัวกรอง) ไม่กระทบตัวเลือกคอลัมน์ของ Pivot */
-  function openColumnVisibilityPopover(anchorEl) {
-    var dt = state.dashTable;
-    var html = '<div class="fp-title">' + escapeHtml(t('columnsPopoverTitle')) + '</div>' +
-      '<input type="text" class="fp-search" placeholder="' + escapeAttr(t('columnsSearchPh')) + '">' +
-      '<div class="fp-quick"><button type="button" class="fp-all">' + escapeHtml(t('filterSelectAllBtn')) + '</button>' +
-      '<button type="button" class="fp-none">' + escapeHtml(t('filterSelectNoneBtn')) + '</button></div>' +
-      '<div class="fp-list"></div>' +
-      '<div class="fp-actions"><span></span><div class="fp-btns"><button type="button" class="btn sm fp-close">' + escapeHtml(t('columnsCloseBtn')) + '</button></div></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      var listEl = el.querySelector('.fp-list');
-      function renderCols(query) {
-        var q = (query || '').toLowerCase();
-        var cols = q ? state.columns.filter(function (c) { return c.label.toLowerCase().indexOf(q) !== -1; }) : state.columns;
-        listEl.innerHTML = cols.map(function (c) {
-          return '<label class="fp-item"><input type="checkbox" class="fp-chk" data-col="' + c.key + '"' + (dt.hiddenCols[c.key] ? '' : ' checked') + '><span>' + escapeHtml(c.label) + '</span></label>';
-        }).join('');
-        [].forEach.call(listEl.querySelectorAll('.fp-chk'), function (chk) {
-          chk.addEventListener('change', function () {
-            if (chk.checked) delete dt.hiddenCols[chk.getAttribute('data-col')]; else dt.hiddenCols[chk.getAttribute('data-col')] = true;
-            renderDashTableBody();
-          });
-        });
-      }
-      renderCols('');
-      el.querySelector('.fp-search').addEventListener('input', function (e) { renderCols(e.target.value); });
-      el.querySelector('.fp-all').addEventListener('click', function () { state.columns.forEach(function (c) { delete dt.hiddenCols[c.key]; }); renderCols(el.querySelector('.fp-search').value); renderDashTableBody(); });
-      el.querySelector('.fp-none').addEventListener('click', function () { state.columns.forEach(function (c) { dt.hiddenCols[c.key] = true; }); renderCols(el.querySelector('.fp-search').value); renderDashTableBody(); });
-      el.querySelector('.fp-close').addEventListener('click', close);
-    });
-  }
-
-  function renderDashboardTable(rows) {
-    if (!rows.length || !state.columns.length) { $('dashTableCard').style.display = 'none'; return false; }
-    lastDashRows = rows;
-    renderDashTableControls();
-    renderDashTableBody();
-    $('dashTableCard').style.display = 'block';
-    return true;
-  }
 
   /* อัปเดตปุ่มลบที่เลือก + การ์ดสถิติ "เลือกไว้" จาก state.selected ตรงๆ — เรียกทั้งจาก renderTable()
      (หลัง render ใหม่ทั้งตาราง) และจาก event ของ checkbox เดี่ยวๆ (ไม่ต้อง render ใหม่ทั้งตาราง) */
   function updateSelectionUI() {
     var selCount = Object.keys(state.selected).filter(function (k) { return state.selected[k]; }).length;
-    $('delSelBtn').disabled = selCount === 0;
-    $('statSelected').innerHTML = selCount.toLocaleString(locale()) + ' <span class="unit">' + t('unitRows') + '</span>';
+    updateSheetFoot(selCount);
+    [].forEach.call($('dataTable').querySelectorAll('tbody tr[data-id]'), function (tr) { tr.classList.toggle('sel', !!state.selected[tr.getAttribute('data-id')]); });
   }
 
   function renderPager(total, totalPages) {
@@ -2207,11 +1832,8 @@
   }
 
   function wireTableEvents() {
-    /* ลบคอลัมน์ (ปุ่ม ✕ ในหัวตาราง) — stopPropagation กันไม่ให้ไปโดน listener เรียงคอลัมน์ของ th ด้วย */
-    [].forEach.call($('dataTable').querySelectorAll('.col-del'), function (btn) {
-      btn.addEventListener('click', function (e) { e.stopPropagation(); deleteColumn(btn.getAttribute('data-col')); });
-    });
     /* แก้ไขสูตร (ปุ่ม ƒx ในหัวคอลัมน์สูตร) */
+    [].forEach.call($('dataTable').querySelectorAll('.th-menu'), function (btn) { btn.addEventListener('click', function (e) { e.stopPropagation(); openColumnMenu(btn.getAttribute('data-col'), btn); }); });
     [].forEach.call($('dataTable').querySelectorAll('.col-fx'), function (btn) {
       btn.addEventListener('click', function (e) {
         e.stopPropagation();
@@ -2219,50 +1841,25 @@
         if (col) openFormulaColumnPopover(col, btn);
       });
     });
-    /* เปลี่ยนชื่อคอลัมน์ (ดับเบิลคลิกที่ชื่อ) — หน่วง single-click เพื่อไม่ให้ sort/renderTable()
-       แทนที่ span ก่อน event dblclick จะเกิด ทำให้ชื่อคอลัมน์แก้ไม่ได้ */
-    [].forEach.call($('dataTable').querySelectorAll('.th-label'), function (span) {
-      span.addEventListener('dblclick', function (e) { e.preventDefault(); e.stopPropagation(); renameColumn(span.getAttribute('data-col')); });
-    });
-    /* เรียงคอลัมน์ — single click ถูกหน่วงเล็กน้อยเพื่อเปิดทางให้ double-click ใช้ rename ได้ */
-    [].forEach.call($('dataTable').querySelectorAll('thead tr:first-child th[data-col]'), function (th) {
-      var sortTimer = null;
+    /* หัวคอลัมน์: คลิก = เลือกทั้งคอลัมน์ · ดับเบิลคลิก = เปลี่ยนชื่อ */
+    [].forEach.call($('dataTable').querySelectorAll('thead th[data-col]'), function (th) {
+      var key = th.getAttribute('data-col');
       th.addEventListener('click', function (e) {
-        if (e.target.closest('.th-label,.col-del,.col-fx,.th-fbtn,.th-tools,.col-grip')) return;
-        if (sortTimer) clearTimeout(sortTimer);
-        sortTimer = setTimeout(function () {
-          var key = th.getAttribute('data-col');
-          if (state.sortCol !== key) { state.sortCol = key; state.sortDir = 'asc'; }
-          else if (state.sortDir === 'asc') { state.sortDir = 'desc'; }
-          else { state.sortCol = null; state.sortDir = null; }
-          state.page = 1;
-          renderTable();
-          sortTimer = null;
-        }, 220);
+        var trs = $('dataTable').querySelectorAll('tbody tr[data-id]'); if (!trs.length || e.target.closest('button,.col-grip')) return;
+        state.cellSel = { id0: +trs[0].getAttribute('data-id'), col0: key, id1: +trs[trs.length - 1].getAttribute('data-id'), col1: key };
+        renderCellSelOverlay();
       });
-      th.addEventListener('dblclick', function (e) {
-        if (sortTimer) { clearTimeout(sortTimer); sortTimer = null; }
-        var label=e.target.closest('.th-label');
-        if(label){ e.preventDefault(); e.stopPropagation(); renameColumn(th.getAttribute('data-col')); }
-      });
-    });
-    /* กรองต่อคอลัมน์ */
-    [].forEach.call($('dataTable').querySelectorAll('.filter-in'), function (inp) {
-      inp.addEventListener('input', function () {
-        var col = inp.getAttribute('data-col'), k = inp.getAttribute('data-k');
-        if (!state.filters[col]) state.filters[col] = {};
-        state.filters[col][k] = inp.value;
-        state.page = 1;
-        renderTable();
-        /* คืนโฟกัสให้ input เดิมหลัง re-render (render ทั้งตารางใหม่ทุกครั้ง) */
-        var again = $('dataTable').querySelector('.filter-in[data-col="' + col + '"][data-k="' + k + '"]');
-        if (again) { again.focus(); var val = again.value; again.value = ''; again.value = val; }
-      });
+      th.addEventListener('dblclick', function (e) { if (!e.target.closest('button,.col-grip')) { e.preventDefault(); renameColumn(key); } });
     });
     /* แก้ไขเซลล์ */
     [].forEach.call($('dataTable').querySelectorAll('td .cell-in'), function (inp) {
       var origVal = inp.value;
-      inp.addEventListener('focus', function () { origVal = inp.value; });
+      inp.addEventListener('focus', function () {
+        origVal = inp.value;
+        var id = +inp.getAttribute('data-id'), col = inp.getAttribute('data-col'), c = state.cellSel;
+        if (!c || c.id1 !== id || c.col1 !== col) { state.cellSel = { id0: id, col0: col, id1: id, col1: col }; renderCellSelOverlay(); }
+      });
+      inp.addEventListener('input', function () { $('cellBar').value = inp.value; });
       inp.addEventListener('change', function () {
         if (inp.value === origVal) return;
         pushHistory();
@@ -2287,13 +1884,6 @@
         if (hdrChk.checked) state.selected[id] = true; else delete state.selected[id];
       });
       updateSelectionUI();
-    });
-    /* ลบทีละแถว */
-    [].forEach.call($('dataTable').querySelectorAll('.del1'), function (btn) {
-      btn.addEventListener('click', function () {
-        pushHistory();
-        deleteRows([+btn.getAttribute('data-id')]);
-      });
     });
     /* ยุบ/ขยายกลุ่ม (ปุ่ม ▼/▶ ในแถวหัวกลุ่ม ตอนจัดกลุ่มอยู่) — ไม่ต้อง pushHistory() เพราะไม่ใช่การแก้ข้อมูล
        แค่สลับการแสดงผล ไม่กระทบ undo/redo */
@@ -2322,8 +1912,30 @@
     /* ค่าที่เพิ่งพิมพ์อาจทำให้ชนิดข้อมูลของคอลัมน์นี้เปลี่ยนไปจากเดิม (เช่น พิมพ์ตัวอักษรลงคอลัมน์ตัวเลข) —
        คำนวณชนิดใหม่จากข้อมูลทั้งคอลัมน์เสมอหลังแก้ไข กันตารางแสดงผลผิดเพี้ยน */
     if (col) col.type = inferColumnType(state.rows.map(function (r) { return r[col.key]; }));
-    renderTable();
     persistDebounced();
+    /* วาดหลังย้ายโฟกัสเสร็จ แล้วคืนโฟกัสให้ช่องเดิม — ไม่งั้นกรอกต่อเนื่องด้วย Tab/Enter/คลิกช่องถัดไปไม่ได้ */
+    setTimeout(function () {
+      var a = document.activeElement, on = a && a.classList.contains('cell-in') && [a.getAttribute('data-id'), a.getAttribute('data-col')];
+      renderTable();
+      var td = on && cellTd(on[0], on[1]); if (td) { td.firstChild.focus({ preventScroll: true }); try { td.firstChild.select(); } catch (e) {} }
+    }, 0);
+  }
+  function openColumnMenu(key, anchor) {
+    var i = state.columns.map(function (c) { return c.key; }).indexOf(key), col = state.columns[i]; if (!col) return;
+    var M = [['asc', 'arrow-up', 'mSortAsc'], ['desc', 'arrow-down', 'mSortDesc'], ['filter', 'filter', 'mFilter'], ['freeze', 'pin', state.freezeCols === i + 1 ? 'mUnfreeze' : 'mFreeze'], ['cond', 'sliders-horizontal', 'shCond'], col.formula && ['fx', 'sigma', 'mFormula'], ['name', 'pencil', 'mRename'], ['del', 'trash-2', 'delColTitle']].filter(Boolean);
+    openPopover('<div class="sh-menu">' + M.map(function (m) { return '<button type="button" class="btn ghost" data-m="' + m[0] + '">' + uiIcon(m[1]) + escapeHtml(t(m[2])) + '</button>'; }).join('') + '</div>', anchor, function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) {
+        var b = e.target.closest('[data-m]'), m = b && b.getAttribute('data-m'); if (!m) return;
+        close(); anchor = $('dataTable').querySelector('.th-menu[data-col="' + key + '"]');
+        if (m === 'asc' || m === 'desc') { var same = state.sortCol === key && state.sortDir === m; state.sortCol = same ? null : key; state.sortDir = same ? null : m; state.page = 1; renderTable(); }
+        else if (m === 'filter') window.TanotDashboardHooks.filter(key, anchor);
+        else if (m === 'freeze') { state.freezeCols = state.freezeCols === i + 1 ? 0 : i + 1; renderTable(); persistDebounced(); }
+        else if (m === 'cond') openCondFormatPopover(col, anchor);
+        else if (m === 'fx') openFormulaColumnPopover(col, anchor);
+        else if (m === 'name') renameColumn(key);
+        else deleteColumn(key);
+      });
+    });
   }
 
   function addRow() {
@@ -2567,6 +2179,7 @@
     if (oldLabel === newLabel) return;
     var pattern = new RegExp('\\[' + oldLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]', 'g');
     state.columns.forEach(function (c) { if (c.formula && pattern.test(c.formula)) c.formula = c.formula.replace(pattern, '[' + newLabel + ']'); });
+    (state.bi && state.bi.measures || []).forEach(function (m) { m.expression = m.expression.replace(pattern, function () { return '[' + newLabel + ']'; }); });
   }
   function formulaDependentsOf(label) {
     var pattern = new RegExp('\\[' + label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]');
@@ -2598,7 +2211,7 @@
 
   function openWhiteTextPrompt(title, initialValue, confirmLabel, cancelLabel, onApply){
     if(typeof window.__tanotModal!=='function'){ notifyUser('Dialog component is unavailable. Please reload the page.','error'); return; }
-    var ui=window.__tanotModal(title,'<div class="field"><label>Text</label><input id="whiteTextPromptInput" class="input" type="text" value="'+escapeAttr(initialValue||'')+'"></div>',
+    var ui=window.__tanotModal(title,'<div class="field"><label for="whiteTextPromptInput">'+escapeHtml(t('cuName'))+'</label><input id="whiteTextPromptInput" class="input" type="text" value="'+escapeAttr(initialValue||'')+'"></div>',
       '<button type="button" class="btn" data-wcancel>'+escapeHtml(cancelLabel||'Cancel')+'</button><button type="button" class="btn primary" data-wapply>'+escapeHtml(confirmLabel||'Apply')+'</button>');
     var input=ui.body.querySelector('#whiteTextPromptInput');
     var apply=ui.body.querySelector('[data-wapply]'), cancel=ui.body.querySelector('[data-wcancel]');
@@ -2719,7 +2332,6 @@
      รองรับการเลือกหลายเซลล์ด้วย Shift+คลิก เท่านั้น (ไม่รองรับลากเมาส์เลือกตรงๆ เพราะจะชนกับการลากเลือก
      ข้อความในช่อง input ของแต่ละเซลล์) ส่วนการลาก "fill handle" ใช้จุดเล็กๆ ที่มุมขวาล่างของกรอบที่เลือกแทน */
   var fillDrag = null; // ตัวแปรชั่วคราวระหว่างลาก ไม่ต้อง persist
-  function clearCellSel() { state.cellSel = null; renderCellSelOverlay(); }
   function cellTd(id, colKey) { return $('dataTable').querySelector('td[data-id="' + id + '"][data-col="' + colKey + '"]'); }
   /* แปลง state.cellSel (id/key) เป็นตำแหน่งแถว/คอลัมน์ที่แสดงผลอยู่ตอนนี้ (index ใน pageRows ปัจจุบัน + ลำดับ
      คอลัมน์ใน state.columns) คืน null ถ้าเซลล์ปลายด้านใดด้านหนึ่งไม่ได้อยู่ในหน้าที่แสดงอยู่ตอนนี้ */
@@ -2763,7 +2375,15 @@
     el.hidden = false;
     el.innerHTML = parts.map(function (p) { return '<span>' + escapeHtml(p[0]) + '<b>' + escapeHtml(p[1]) + '</b></span>'; }).join('');
   }
+  function updateCellBar() {
+    var c = state.cellSel, i = c ? state.columns.map(function (q) { return q.key; }).indexOf(c.col0) : -1, r = c && state.rows.map(function (q) { return q.__id; }).indexOf(c.id0), bar = $('cellBar'), col = state.columns[i], ok = !!col && r >= 0;
+    $('cellRef').textContent = ok ? colLetter(i) + (r + 1) : '';
+    bar.disabled = !ok; bar.readOnly = ok && !!col.formula;
+    bar.inputMode = ok && col.type === 'number' ? 'decimal' : 'text';
+    bar.value = !ok ? '' : col.formula ? '=' + col.formula : cellEditValue(state.rows[r][col.key], col.type);
+  }
   function renderCellSelOverlay(previewIdx) {
+    updateCellBar();
     var wrap = $('dataTableWrap');
     [].forEach.call(wrap.querySelectorAll('.cellsel-box,.cellsel-handle,.cellsel-fillpreview,.cellsel-autofill'), function (el) { el.remove(); });
     [].forEach.call(wrap.querySelectorAll('td.cellsel-in'), function (td) { td.classList.remove('cellsel-in'); });
@@ -3304,12 +2924,6 @@
   var charts = { bar: null, line: null, pie: null, domain1: null, domain2: null };
   var MAX_CHART_CATS = 8;
 
-  function statOf(rows, key) {
-    var vals = rows.map(function (r) { return r[key]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); });
-    if (!vals.length) return null;
-    var sum = vals.reduce(function (a, b) { return a + b; }, 0);
-    return { sum: sum, avg: sum / vals.length, min: Math.min.apply(null, vals), max: Math.max.apply(null, vals), count: vals.length };
-  }
   /* รวมยอด (หรือถ้าไม่มีคอลัมน์ตัวเลข — นับจำนวนแถว) แยกตามค่าของคอลัมน์หมวดหมู่ — เอาเฉพาะ top N
      ค่าที่มากที่สุด รวมที่เหลือเป็น "อื่นๆ" กันกราฟรกเกินอ่านได้ถ้ามีหลายสิบหมวดหมู่ */
   function aggregateByCategory(rows, catKey, numKey) {
@@ -3343,35 +2957,6 @@
       map[k] = (map[k] || 0) + (numKey ? (typeof r[numKey] === 'number' ? r[numKey] : 0) : 1);
     });
     return Object.keys(map).sort().map(function (k) { return [k, map[k]]; });
-  }
-  function destroyChart(key) { if (charts[key]) { try { charts[key].destroy(); } catch (e) {} charts[key] = null; } }
-  /* Stage 8 (ตามที่ผู้ใช้ขอ — บั๊กที่ยืนยันแล้ว): เดิมพอกดดริลดาวน์ (คลิกกราฟวงกลม/แท่ง) จนเหลือ 1 แถว
-     กราฟเส้น/แนวโน้มจะมีจุดข้อมูลไม่พอ (lineEntries.length<2) แล้วโดนสั่ง display:none ทั้งการ์ดไปเลย —
-     ตอนนี้การ์ดคู่กันอยู่ใน Project Control แล้ว พอฝั่งหนึ่งหายไปเฉยๆ กริด 2 คอลัมน์เลยดูเหมือนพังครึ่งนึง
-     เปลี่ยนเป็นซ่อนแค่ canvas แล้วโชว์ข้อความอธิบายแทน การ์ดยังคงอยู่ที่เดิม ไม่ทำให้ผังเพี้ยน */
-  function setChartEmptyNote(cardId, show, msg) {
-    var card = $(cardId); if (!card) return;
-    var wrap = card.querySelector('.chart-wrap'); if (!wrap) return;
-    var cv = wrap.querySelector('canvas');
-    var note = wrap.querySelector('.f61-chart-empty-note');
-    if (show) {
-      if (cv) cv.style.visibility = 'hidden';
-      if (!note) { note = document.createElement('div'); note.className = 'f61-chart-empty-note mini'; wrap.appendChild(note); }
-      note.textContent = msg; note.style.display = '';
-    } else {
-      if (cv) cv.style.visibility = '';
-      if (note) note.style.display = 'none';
-    }
-  }
-
-  /* เรียงคอลัมน์จากค่าไม่ซ้ำน้อยไปมาก — คอลัมน์ที่ค่าซ้ำกันบ่อย (เช่น "หมวดหมู่") เหมาะเป็นค่าเริ่มต้นของ
-     แกนกราฟ/แถว pivot มากกว่าคอลัมน์ที่ค่าไม่ซ้ำเกือบทุกแถว (เช่น "ชื่อสินค้า" ที่บังเอิญถูกเดาเป็น category
-     เพราะมีข้อมูลน้อยแถว) — ใช้ร่วมกันทั้งกราฟและตัวเลือก "แถว" ของ Pivot */
-  function sortByUniqCountAsc(cols, rows) {
-    return cols.map(function (c) {
-      var uniq = {}; rows.forEach(function (r) { var v = r[c.key]; if (v !== null && v !== undefined && v !== '') uniq[String(v)] = true; });
-      return { col: c, uniqCount: Object.keys(uniq).length };
-    }).sort(function (a, b) { return a.uniqCount - b.uniqCount; }).map(function (e) { return e.col; });
   }
 
   /* ── เลือกชนิดกราฟเองได้ต่อการ์ด (แท่งแนวตั้ง/แนวนอน/เส้น/วงกลม/โดนัท) — ข้อมูลชุดเดียวกัน (labels+data)
@@ -3413,58 +2998,10 @@
     };
   }
 
-  /* ── เส้นแนวโน้ม + พยากรณ์ (Trendline/Forecast) สำหรับกราฟเส้นตามเวลา ── หาสมการเส้นตรงแบบ least-squares
-     ธรรมดา (x = ลำดับจุดข้อมูล 0..n-1, y = ค่าจริง) แล้วต่อเส้นออกไปอีก 3 จุดข้างหน้า — เจตนาให้เรียบง่าย
-     พอเห็นทิศทาง ไม่ใช่โมเดลพยากรณ์ทางสถิติซับซ้อน (ไม่รองรับฤดูกาล/ความผันผวนที่ซับซ้อนกว่าเส้นตรง) */
-  function linearRegression(data) {
-    var n = data.length, sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
-    for (var i = 0; i < n; i++) { sumX += i; sumY += data[i]; sumXY += i * data[i]; sumXX += i * i; }
-    var denom = n * sumXX - sumX * sumX;
-    var slope = denom !== 0 ? (n * sumXY - sumX * sumY) / denom : 0;
-    return { slope: slope, intercept: (sumY - slope * sumX) / n };
-  }
-  /* ต่อป้ายวันที่ไปข้างหน้าอีก count จุด โดยใช้ช่วงห่างเดียวกับ 2 จุดสุดท้ายของข้อมูลจริง (เผื่อข้อมูลไม่ได้
-     เรียงรายวันเป๊ะ เช่น รวมยอดรายสัปดาห์/รายเดือนที่บังเอิญมาจาก aggregateByDate ทีละวันแต่ห่างกันสม่ำเสมอ) */
-  function nextDateLabels(labels, count) {
-    var n = labels.length;
-    var lastDate = new Date(labels[n - 1] + 'T00:00:00Z'), prevDate = new Date(labels[n - 2] + 'T00:00:00Z');
-    var stepMs = lastDate.getTime() - prevDate.getTime();
-    if (!isFinite(stepMs) || stepMs <= 0) stepMs = 86400000; // เผื่อกรณีผิดปกติ — ถอยไปทีละ 1 วันเป็นค่าเริ่มต้น
-    var out = [];
-    for (var i = 1; i <= count; i++) out.push(new Date(lastDate.getTime() + stepMs * i).toISOString().slice(0, 10));
-    return out;
-  }
-  /* แก้ไข cfg (ผลจาก buildChartConfig('line', ...)) ให้มีเส้นแนวโน้มเพิ่มมาอีกเส้น — ยืดแกน labels ออกไป
-     3 จุดข้างหน้า, เติม null ในชุดข้อมูลจริงช่วงพยากรณ์ (Chart.js เว้นช่วงเส้นให้เองเมื่อเจอ null ไม่ลากเส้น
-     มั่วช่วงที่ไม่มีข้อมูลจริง), โชว์ legend เพื่อแยกเส้นจริง/เส้นแนวโน้มออกจากกันให้ชัด */
-  function addTrendlineToLineConfig(cfg, labels, data, seriesLabel) {
-    var FORECAST_N = 3;
-    var reg = linearRegression(data);
-    var forecastLabels = nextDateLabels(labels, FORECAST_N);
-    var allLabels = labels.concat(forecastLabels);
-    cfg.data.labels = allLabels;
-    cfg.data.datasets[0].label = seriesLabel;
-    cfg.data.datasets[0].data = data.concat(forecastLabels.map(function () { return null; }));
-    cfg.data.datasets.push({
-      label: t('trendlineDatasetLabel'),
-      data: allLabels.map(function (_, i) { return reg.slope * i + reg.intercept; }),
-      borderColor: chartTheme().axis, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, tension: 0
-    });
-    cfg.options.plugins.legend.display = true;
-    return cfg;
-  }
-
   /* ── Stage 3: กรองจากการคลิกกราฟ (drill-down) — ใช้ร่วมกันทั้งมุมมองตาราง (matchesFilters ด้านบน)
      และแดชบอร์ด (renderDashboard คำนวณจาก state.rows ที่ผ่าน drill แล้วเสมอ) ── */
   function setDrill(key, colLabel, value) {
     state.drill = { key: key, label: colLabel, value: value };
-    updateDrillBanner();
-    renderDashboard();
-    if (currentView === 'table') renderTable();
-  }
-  /* Stage 9: กรองด้วยเงื่อนไข (predicate) แทนค่าตายตัว — ใช้กับการ์ด Attention Center */
-  function setDrillPredicate(colLabel, valueLabel, predicateFn) {
-    state.drill = { key: null, label: colLabel, value: valueLabel, predicate: predicateFn };
     updateDrillBanner();
     renderDashboard();
     if (currentView === 'table') renderTable();
@@ -3484,122 +3021,7 @@
     } else { banner.style.display = 'none'; }
   }
 
-  /* ── Stage 3: เลือกคอลัมน์ที่ใช้ทำกราฟเอง (dropdown ต่อการ์ด) — null/ไม่เคยแตะ = ให้ระบบเดาที่ดีที่สุด
-     ให้เองทุกครั้งที่ข้อมูลเปลี่ยน, พอผู้ใช้เลือกเองครั้งหนึ่งแล้วจะ "ติด" ค่านั้นไว้จนกว่าจะเปลี่ยนอีก ── */
-  function resolveColChoice(chosenKey, cols, fallback) {
-    if (chosenKey) { var found = cols.filter(function (c) { return c.key === chosenKey; })[0]; if (found) return found; }
-    return fallback || null;
-  }
-  function fillSelect(el, items, currentKey, extraOption) {
-    var html = '';
-    if (extraOption) html += '<option value="">' + escapeHtml(extraOption) + '</option>';
-    items.forEach(function (c) { html += '<option value="' + c.key + '"' + (c.key === currentKey ? ' selected' : '') + '>' + escapeHtml(c.label) + '</option>'; });
-    el.innerHTML = html;
-    el.disabled = !items.length;
-  }
-
-  /* ══════════════════ แดชบอร์ดเฉพาะทาง (ซ่อมบำรุง/โครงการ/กฎหมาย) ══════════════════
-     เดาประเภทตารางจาก "ชื่อคอลัมน์" (ไทย+อังกฤษ) แล้วแนะนำ KPI/กราฟที่ตรงกับงานจริงแทนการเดาทั่วไป —
-     อ้างอิงจากงานวิจัยจริงตอนออกแบบ (Maintenance KPI: IBM/Upkeep, Project KPI: ClearPoint) ไม่ใช่เดาส่งๆ
-     หลักการจับคู่: ให้แต่ละ "บทบาท" (role) มีคำค้นหลายคำ (ไทย/อังกฤษ) ค้นหาแบบ substring กับชื่อคอลัมน์ที่
-     ตัดช่องว่าง/underscore ออกแล้ว (กัน "Plan Start" vs "PlanStart" ไม่ตรงกัน) แต่ละ role มี "น้ำหนัก" —
-     role ที่เป็นเอกลักษณ์ของโดเมนนั้นจริงๆ (เช่น "workorder" ของซ่อมบำรุง, "มาตรา" ของกฎหมาย) ได้น้ำหนักสูง
-     กว่า role ทั่วไปที่หลายโดเมนมีร่วมกัน (เช่น "status") กันตารางอื่นถูกเดาผิดโดเมน — โดเมนที่คะแนนรวมสูง
-     สุดและถึงเกณฑ์ขั้นต่ำ (5) ถึงจะถือว่า "ตรวจพบ" ผู้ใช้เลือกแม่แบบเองทับได้เสมอผ่าน dropdown */
-  var DOMAIN_MIN_SCORE = 5;
-  var DOMAIN_ROLES = {
-    maintenance: {
-      workorder: { w: 3, kw: ['workorder', 'ใบสั่งงาน', 'เลขที่งาน'] },
-      equipmentno: { w: 2, kw: ['equipmentno', 'รหัสเครื่องจักร', 'รหัสอุปกรณ์'] },
-      equipmenttype: { w: 2, kw: ['equipmenttype', 'ประเภทเครื่องจักร', 'ประเภทอุปกรณ์'] },
-      downtime: { w: 3, kw: ['downtime', 'เวลาหยุด', 'หยุดทำงาน'] },
-      planstart: { w: 1, kw: ['planstart', 'planworkstart', 'กำหนดเริ่ม'] },
-      planfinish: { w: 1, kw: ['planfinish', 'planworkfinish', 'กำหนดเสร็จ'] },
-      actstart: { w: 1, kw: ['actworkstart', 'actualstart', 'เริ่มปฏิบัติงาน', 'เริ่มจริง'] },
-      actend: { w: 1, kw: ['actworkend', 'actualend', 'เสร็จปฏิบัติงาน', 'เสร็จจริง'] },
-      matcost: { w: 1, kw: ['matcost', 'materialcost', 'ค่าวัสดุ', 'ค่าอะไหล่'] },
-      laborcost: { w: 1, kw: ['laborcost', 'labourcost', 'ค่าแรง'] },
-      othercost: { w: 1, kw: ['othercost', 'ค่าใช้จ่ายอื่น'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      priority: { w: 1, kw: ['priority', 'ความสำคัญ', 'ลำดับความสำคัญ'] },
-      failuremode: { w: 2, kw: ['failuremode', 'failure mode', 'อาการเสีย', 'สาเหตุเสีย', 'รูปแบบการเสีย'] },
-      subsystem: { w: 2, kw: ['subsystem', 'ระบบย่อย', 'ระบบที่ขัดข้อง'] }
-    },
-    project: {
-      projectname: { w: 2, kw: ['projectname', 'ชื่อโครงการ', 'โครงการ'] },
-      budget: { w: 3, kw: ['budget', 'งบประมาณ', 'plannedcost', 'planbudget'] },
-      actualcost: { w: 2, kw: ['actualcost', 'ใช้จริง', 'ค่าใช้จ่ายจริง'] },
-      percentcomplete: { w: 3, kw: ['percentcomplete', 'percentcompleted', 'ความคืบหน้า', 'เปอร์เซ็นต์ความคืบหน้า'] },
-      startdate: { w: 1, kw: ['startdate', 'วันที่เริ่ม'] },
-      enddate: { w: 1, kw: ['enddate', 'วันที่สิ้นสุด', 'กำหนดเสร็จ'] },
-      milestone: { w: 1, kw: ['milestone', 'เป้าหมาย'] },
-      phase: { w: 1, kw: ['phase', 'เฟส'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      owner: { w: 1, kw: ['owner', 'ผู้รับผิดชอบ', 'ผู้จัดการโครงการ'] }
-    },
-    legal: {
-      section: { w: 3, kw: ['มาตรา', 'section', 'article'] },
-      lawcategory: { w: 2, kw: ['หมวด', 'ลักษณะ', 'category'] },
-      lawname: { w: 2, kw: ['พระราชบัญญัติ', 'ประมวลกฎหมาย', 'พรบ', 'กฎหมาย', 'act', 'statute'] },
-      readstatus: { w: 1, kw: ['อ่านแล้ว', 'สถานะการอ่าน', 'status'] },
-      penalty: { w: 1, kw: ['โทษ', 'บทลงโทษ', 'penalty'] }
-    },
-    risk: {
-      likelihood: { w: 3, kw: ['likelihood', 'probability', 'โอกาสเกิด', 'ความน่าจะเป็น', 'โอกาส'] },
-      impact: { w: 3, kw: ['impact', 'severity', 'ผลกระทบ', 'ความรุนแรง'] },
-      risklevel: { w: 2, kw: ['risklevel', 'riskscore', 'riskrating', 'ระดับความเสี่ยง', 'คะแนนความเสี่ยง'] },
-      riskcategory: { w: 2, kw: ['riskcategory', 'ประเภทความเสี่ยง', 'หมวดความเสี่ยง', 'ลักษณะความเสี่ยง'] },
-      riskname: { w: 1, kw: ['ความเสี่ยง', 'risk'] },
-      status: { w: 1, kw: ['status', 'สถานะ'] },
-      owner: { w: 1, kw: ['riskowner', 'ผู้รับผิดชอบ', 'owner'] },
-      mitigation: { w: 1, kw: ['mitigation', 'มาตรการ', 'แผนจัดการ', 'แผนรองรับ', 'แผนลดความเสี่ยง'] }
-    },
-    finance: {
-      income: { w: 3, kw: ['รายรับ', 'รายได้', 'income', 'revenue'] },
-      expense: { w: 3, kw: ['รายจ่าย', 'ค่าใช้จ่าย', 'expense', 'cost', 'spending'] },
-      amount: { w: 2, kw: ['จำนวนเงิน', 'ยอดเงิน', 'มูลค่า', 'amount'] },
-      txntype: { w: 2, kw: ['ประเภทรายการ', 'ประเภทธุรกรรม', 'transactiontype'] },
-      category: { w: 2, kw: ['หมวดหมู่', 'category'] },
-      date: { w: 1, kw: ['date', 'วันที่'] },
-      account: { w: 1, kw: ['บัญชี', 'ช่องทาง', 'account', 'วิธีชำระ', 'paymentmethod'] },
-      description: { w: 1, kw: ['รายละเอียด', 'คำอธิบาย', 'description', 'note'] }
-    },
-    reading: {
-      pages: { w: 3, kw: ['จำนวนหน้า', 'pages', 'pagecount'] },
-      finishdate: { w: 3, kw: ['วันที่อ่านจบ', 'อ่านจบ', 'finishdate', 'datefinished', 'completeddate'] },
-      booktitle: { w: 2, kw: ['ชื่อหนังสือ', 'ชื่อเรื่อง', 'booktitle', 'title'] },
-      genre: { w: 2, kw: ['แนวหนังสือ', 'ประเภทหนังสือ', 'หมวดหมู่', 'genre'] },
-      rating: { w: 2, kw: ['คะแนน', 'ให้ดาว', 'rating'] },
-      author: { w: 1, kw: ['ผู้แต่ง', 'นักเขียน', 'author'] },
-      startdate: { w: 1, kw: ['วันที่เริ่มอ่าน', 'เริ่มอ่าน', 'startdate', 'datestarted'] },
-      status: { w: 1, kw: ['สถานะ', 'status'] }
-    }
-  };
   function normLabel(s) { return String(s == null ? '' : s).toLowerCase().replace(/[\s_\-]+/g, ''); }
-  function matchDomainRoles(columns, roleDefs) {
-    var used = {}, roles = {}, score = 0;
-    Object.keys(roleDefs).forEach(function (roleKey) {
-      var def = roleDefs[roleKey];
-      var found = columns.filter(function (c) { return !used[c.key]; }).filter(function (c) {
-        var nl = normLabel(c.label);
-        return def.kw.some(function (kw) { return nl.indexOf(normLabel(kw)) !== -1; });
-      })[0];
-      if (found) { roles[roleKey] = found; used[found.key] = true; score += def.w; }
-    });
-    return { roles: roles, score: score };
-  }
-  function detectDomain() {
-    var best = null;
-    ['maintenance', 'project', 'legal', 'risk', 'finance', 'reading'].forEach(function (id) {
-      var m = matchDomainRoles(state.columns, DOMAIN_ROLES[id]);
-      if (m.score >= DOMAIN_MIN_SCORE && (!best || m.score > best.score)) best = { id: id, roles: m.roles, score: m.score };
-    });
-    return best;
-  }
-  /* ══════════════════ ปรับสีการ์ด/กล่อง (แท็บ "แดชบอร์ด" + "กำหนดเอง") ══════════════════
-     state.cardColors[role] = {bg, accent, gradient} — role คือชื่อบทบาทการ์ด ไม่ผูกกับแม่แบบที่กำลังเปิดอยู่
-     (เช่น role "domainChart1" ใช้สีเดียวกันไม่ว่าจะสลับไปแม่แบบซ่อมบำรุง/โครงการ/อื่นๆ) เพื่อไม่ต้องเก็บสี
-     แยกทีละแม่แบบ — ผู้ใช้ตั้งสีการ์ด "กราฟที่ 1" ไว้ครั้งเดียว ใช้ได้กับทุกแม่แบบที่มีกราฟที่ 1 */
   function shadeColor(hex, percent) {
     /* ผสมสีเข้าหาขาว (percent บวก = สว่างขึ้น) ใช้คำนวณสีคู่ไล่เฉด (gradient) จากสีเดียวที่ผู้ใช้เลือก */
     var m = /^#?([0-9a-f]{6})$/i.exec(hex || '');
@@ -3630,478 +3052,6 @@
         if (onPick) onPick(hex);
       });
     });
-  }
-  function cardColorAccent(role) { return (state.cardColors[role] && state.cardColors[role].accent) || chartTheme().series[0]; }
-  function applyCardColor(elId, role) {
-    var el = $(elId);
-    if (!el) return;
-    var cfg = state.cardColors[role];
-    if (!cfg || !cfg.bg) { el.style.background = ''; return; }
-    el.style.background = cfg.gradient ? ('linear-gradient(135deg,' + cfg.bg + ',' + shadeColor(cfg.bg, 0.4) + ')') : cfg.bg;
-  }
-  function openCardColorPopover(role, anchorEl, onApply) {
-    var cur = state.cardColors[role] || {};
-    var html = '<div class="fp-title">' + escapeHtml(t('cardColorTitle')) + '</div>' +
-      '<div class="fp-range">' +
-      '<label>' + escapeHtml(t('cardBgColorLbl')) + '</label>' + colorSwatchRowHtml('cc-bg-row') +
-      '<label><input type="color" class="cc-bg" value="' + (cur.bg || '#ffffff') + '"> ' + escapeHtml(t('moreColorsLbl')) + '</label>' +
-      '<label class="cc-checkrow"><input type="checkbox" class="cc-grad"' + (cur.gradient ? ' checked' : '') + '> ' + escapeHtml(t('cardGradientLbl')) + '</label>' +
-      '<label>' + escapeHtml(t('cardAccentColorLbl')) + '</label>' + colorSwatchRowHtml('cc-accent-row') +
-      '<label><input type="color" class="cc-accent" value="' + (cur.accent || '#1E9E5A') + '"> ' + escapeHtml(t('moreColorsLbl')) + '</label>' +
-      '</div>' +
-      '<div class="fp-actions"><button type="button" class="btn sm ghost cc-reset">' + escapeHtml(t('cardColorResetBtn')) + '</button>' +
-      '<div class="fp-btns"><button type="button" class="btn sm fp-apply">' + escapeHtml(t('filterApplyBtn')) + '</button></div></div>';
-    openPopover(html, anchorEl, function (el, close) {
-      function doApply() {
-        state.cardColors[role] = { bg: el.querySelector('.cc-bg').value, gradient: el.querySelector('.cc-grad').checked, accent: el.querySelector('.cc-accent').value };
-        onApply();
-        persistDebounced();
-      }
-      el.querySelector('.cc-reset').addEventListener('click', function () { delete state.cardColors[role]; onApply(); persistDebounced(); close(); });
-      el.querySelector('.fp-apply').addEventListener('click', function () { doApply(); close(); });
-      /* แตะสวอตช์ = ใช้สีทันทีแล้วปิด popover เลย (เหมือนกดปุ่มสีเติมใน Excel) ไม่ต้องกด "ใช้สีนี้" ซ้ำอีก */
-      wireColorSwatchRow(el, '.cc-bg-row', '.cc-bg', function () { doApply(); close(); });
-      wireColorSwatchRow(el, '.cc-accent-row', '.cc-accent', function () { doApply(); close(); });
-      /* ติ๊ก/ถอดไล่เฉด เห็นผลทันทีเช่นกัน ไม่ต้องกด "ใช้สีนี้" แยก — กันเคสติ๊กแล้วไม่กดอะไรต่อ ดูเหมือน
-         "ไล่สีไม่ได้" ทั้งที่จริงๆ แค่ยังไม่เคย apply เลย (popover ยังเปิดอยู่ให้ลองสีอื่นต่อได้) */
-      el.querySelector('.cc-grad').addEventListener('change', doApply);
-    }, true);
-  }
-  function renderStatTiles(containerId, tiles, role) {
-    var cfg = role ? state.cardColors[role] : null;
-    var accent = cfg && cfg.accent;
-    var tileBg = cfg && cfg.bg ? (cfg.gradient ? 'background:linear-gradient(135deg,' + cfg.bg + ',' + shadeColor(cfg.bg, 0.4) + ');' : 'background:' + cfg.bg + ';') : '';
-    var html = tiles.map(function (t) {
-      return '<div class="stat-tile"' + (tileBg ? ' style="' + tileBg + '"' : '') + '><div class="lbl">' + escapeHtml(t.label) + '</div><div class="val"' + (accent ? ' style="color:' + accent + '"' : '') + '>' + t.value +
-        (t.unit ? ' <span class="unit">' + escapeHtml(t.unit) + '</span>' : '') + '</div>' +
-        (t.sub ? '<div class="sub">' + escapeHtml(t.sub) + '</div>' : '') + '</div>';
-    }).join('');
-    $(containerId).innerHTML = html;
-  }
-  function hoursBetween(a, b) { return (b.getTime() - a.getTime()) / 3600000; }
-
-  function buildMaintenanceDomain(rows, roles) {
-    var tiles = [];
-    tiles.push({ label: t('mKpiTotalWO'), value: rows.length.toLocaleString(locale()) });
-    if (roles.downtime) {
-      var dtSum = rows.reduce(function (s, r) { var v = r[roles.downtime.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('mKpiDowntime'), value: dtSum.toLocaleString(locale(), { maximumFractionDigits: 1 }) });
-    }
-    var costCols = [roles.matcost, roles.laborcost, roles.othercost].filter(Boolean);
-    if (costCols.length) {
-      var costSum = rows.reduce(function (s, r) { return s + costCols.reduce(function (s2, c) { var v = r[c.key]; return s2 + (typeof v === 'number' ? v : 0); }, 0); }, 0);
-      tiles.push({ label: t('mKpiCost'), value: costSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.actstart && roles.actend) {
-      var durs = rows.map(function (r) {
-        var a = r[roles.actstart.key], b = r[roles.actend.key];
-        return (a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b) && b >= a) ? hoursBetween(a, b) : null;
-      }).filter(function (v) { return v !== null; });
-      if (durs.length) tiles.push({ label: t('mKpiMttr'), value: (durs.reduce(function (s, v) { return s + v; }, 0) / durs.length).toLocaleString(locale(), { maximumFractionDigits: 1 }) });
-    }
-    if (roles.actend && roles.planfinish) {
-      var both = rows.filter(function (r) { var a = r[roles.actend.key], b = r[roles.planfinish.key]; return a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b); });
-      if (both.length) {
-        var onTime = both.filter(function (r) { return r[roles.actend.key] <= r[roles.planfinish.key]; }).length;
-        tiles.push({ label: t('mKpiOnTimePct'), value: (onTime / both.length * 100).toLocaleString(locale(), { maximumFractionDigits: 0 }), unit: '%' });
-      }
-    }
-    if (roles.equipmentno) {
-      var eq = {}; rows.forEach(function (r) { var v = r[roles.equipmentno.key]; if (v !== null && v !== undefined && v !== '') eq[String(v)] = true; });
-      tiles.push({ label: t('dashboardMaintenanceEquipment'), value: Object.keys(eq).length.toLocaleString(locale()) });
-    }
-    if (roles.actend && roles.planfinish) {
-      var late = rows.filter(function(r){ var a=r[roles.actend.key], b=r[roles.planfinish.key]; return a instanceof Date && !isNaN(a) && b instanceof Date && !isNaN(b) && a > b; }).length;
-      tiles.push({ label: t('mKpiLate'), value: late.toLocaleString(locale()) });
-    }
-    if (roles.equipmentno && roles.failuremode && (roles.actstart || roles.actend)) {
-      var dk = roles.actstart || roles.actend, groups = {}, intervals = [];
-      rows.forEach(function(r){ var d=r[dk.key]; if(!(d instanceof Date) || isNaN(d)) return; var eq=String(r[roles.equipmentno.key]||''); var fm=String(r[roles.failuremode.key]||''); if(!eq || !fm) return; (groups[eq]||(groups[eq]=[])).push(d.getTime()); });
-      Object.keys(groups).forEach(function(k){ var a=groups[k].sort(function(x,y){return x-y;}); for(var i=1;i<a.length;i++) intervals.push((a[i]-a[i-1])/86400000); });
-      if(intervals.length){ var mtbf=intervals.reduce(function(s,v){return s+v;},0)/intervals.length; tiles.push({ label:t('mKpiMtbf'), value:mtbf.toLocaleString(locale(),{maximumFractionDigits:1}), unit:'days' }); }
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.status) {
-      var e1 = aggregateByCategory(rows, roles.status.key, null);
-      chart1 = { title: t('mChartStatus'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.failuremode) {
-      var ef = aggregateByCategory(rows, roles.failuremode.key, null);
-      chart2 = { title: t('mChartFailureMode'), labels: ef.map(function (e) { return e[0]; }), data: ef.map(function (e) { return e[1]; }) };
-    } else if (roles.equipmenttype && costCols.length) {
-      var e2 = aggregateByCategory(rows, roles.equipmenttype.key, costCols[0].key);
-      chart2 = { title: t('mChartCostByType'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.priority) {
-      var e2b = aggregateByCategory(rows, roles.priority.key, null);
-      chart2 = { title: t('mChartCountByPriority'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleMaintenance'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  function avgByCategory(rows, catKey, numKey) {
-    var sums = {}, counts = {}, order = [];
-    rows.forEach(function (r) {
-      var k = r[catKey]; k = (k === null || k === undefined || k === '') ? t('emptyValueLabel') : String(k);
-      var v = r[numKey];
-      if (typeof v !== 'number') return;
-      if (!(k in sums)) { sums[k] = 0; counts[k] = 0; order.push(k); }
-      sums[k] += v; counts[k] += 1;
-    });
-    var entries = order.map(function (k) { return [k, sums[k] / counts[k]]; });
-    if (entries.length > MAX_CHART_CATS) entries = entries.slice(0, MAX_CHART_CATS);
-    return entries;
-  }
-
-  function buildProjectDomain(rows, roles) {
-    var tiles = [];
-    if (roles.budget) {
-      var budgetSum = rows.reduce(function (s, r) { var v = r[roles.budget.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiBudget'), value: budgetSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    var actualSum = null;
-    if (roles.actualcost) {
-      actualSum = rows.reduce(function (s, r) { var v = r[roles.actualcost.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiActual'), value: actualSum.toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.budget && roles.actualcost) {
-      var budgetSum2 = rows.reduce(function (s, r) { var v = r[roles.budget.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('pKpiRemaining'), value: (budgetSum2 - actualSum).toLocaleString(locale(), { maximumFractionDigits: 0 }) });
-    }
-    if (roles.percentcomplete) {
-      var vals = rows.map(function (r) { return r[roles.percentcomplete.key]; }).filter(function (v) { return typeof v === 'number'; });
-      if (vals.length) tiles.push({ label: t('pKpiAvgProgress'), value: (vals.reduce(function (s, v) { return s + v; }, 0) / vals.length).toLocaleString(locale(), { maximumFractionDigits: 1 }), unit: '%' });
-    }
-    if (roles.enddate && roles.percentcomplete) {
-      var now = new Date();
-      var overdue = rows.filter(function (r) {
-        var d = r[roles.enddate.key], p = r[roles.percentcomplete.key];
-        return d instanceof Date && !isNaN(d) && d < now && typeof p === 'number' && p < 100;
-      }).length;
-      tiles.push({ label: t('pKpiOverdue'), value: overdue.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.projectname && roles.percentcomplete) {
-      var e1 = avgByCategory(rows, roles.projectname.key, roles.percentcomplete.key);
-      chart1 = { title: t('pChartProgress'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return Math.round(e[1] * 10) / 10; }) };
-    }
-    if (roles.projectname && roles.actualcost) {
-      var e2 = aggregateByCategory(rows, roles.projectname.key, roles.actualcost.key);
-      chart2 = { title: t('pChartActualCost'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleProject'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  function buildLegalDomain(rows, roles) {
-    var tiles = [];
-    var sectionCol = roles.section;
-    if (sectionCol) {
-      var uniq = {}; rows.forEach(function (r) { var v = r[sectionCol.key]; if (v !== null && v !== undefined && v !== '') uniq[String(v)] = true; });
-      tiles.push({ label: t('lKpiSections'), value: Object.keys(uniq).length.toLocaleString(locale()) });
-    } else {
-      tiles.push({ label: t('lKpiSections'), value: rows.length.toLocaleString(locale()) });
-    }
-    if (roles.lawcategory) {
-      var uniqCat = {}; rows.forEach(function (r) { var v = r[roles.lawcategory.key]; if (v !== null && v !== undefined && v !== '') uniqCat[String(v)] = true; });
-      tiles.push({ label: t('lKpiCategories'), value: Object.keys(uniqCat).length.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.lawcategory) {
-      var e1 = aggregateByCategory(rows, roles.lawcategory.key, null);
-      chart1 = { title: t('lChartByCategory'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.readstatus) {
-      var e2 = aggregateByCategory(rows, roles.readstatus.key, null);
-      chart2 = { title: t('lChartByReadStatus'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.lawname) {
-      var e2b = aggregateByCategory(rows, roles.lawname.key, null);
-      chart2 = { title: t('lChartByLawName'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleLegal'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  /* ── ความเสี่ยง: มาตรฐาน risk register ทั่วไป (อ้างอิงจาก Smartsheet/RiskPublishing ตอนออกแบบ) —
-     Likelihood × Impact heat map เป็นภาพหลักที่คนวงการนี้คุ้นเคยที่สุด นอกเหนือจาก KPI/กราฟทั่วไป
-     ค่าคอลัมน์ likelihood/impact รับได้ทั้งตัวเลข (1-5 เป็นต้น) และข้อความระดับ (ต่ำ/กลาง/สูง, Low/Medium/
-     High) ผ่านตารางเทียบค่ามาตรฐาน — ต่างจากคอลัมน์ "สถานะ" ทั่วไปที่หลากหลายเกินจะเดา เพราะคำศัพท์
-     ระดับความเสี่ยงเป็นมาตรฐานสากล (ISO 31000) ที่ใช้คำซ้ำกันในแทบทุกองค์กรจริงๆ */
-  var RISK_LEVEL_RANK = {
-    verylow: 1, rare: 1, unlikely: 1, insignificant: 1, minor: 1, low: 1,
-    'ต่ำมาก': 1, 'น้อยมาก': 1, 'ต่ำ': 1, 'น้อย': 1,
-    possible: 2, moderate: 2, medium: 2,
-    'ปานกลาง': 2, 'กลาง': 2, 'ค่อนข้างต่ำ': 2,
-    likely: 3, high: 3, major: 3,
-    'สูง': 3, 'มาก': 3, 'ค่อนข้างสูง': 3,
-    almostcertain: 4, veryhigh: 4, critical: 4, severe: 4,
-    'สูงมาก': 4, 'วิกฤต': 4, 'รุนแรงมาก': 4
-  };
-  function riskRankOf(v) {
-    if (typeof v === 'number' && isFinite(v)) return v;
-    var n = normLabel(v);
-    return RISK_LEVEL_RANK[n] !== undefined ? RISK_LEVEL_RANK[n] : null;
-  }
-  function riskScoreOf(row, likCol, impCol) {
-    var lr = likCol.type === 'number' ? (typeof row[likCol.key] === 'number' ? row[likCol.key] : null) : riskRankOf(row[likCol.key]);
-    var ir = impCol.type === 'number' ? (typeof row[impCol.key] === 'number' ? row[impCol.key] : null) : riskRankOf(row[impCol.key]);
-    return (lr == null || ir == null) ? null : lr * ir;
-  }
-  /* ลำดับค่าบนแกน: เรียงตามระดับที่รู้จัก (RISK_LEVEL_RANK) ก่อน ค่าที่เดาระดับไม่ได้ต่อท้ายตามลำดับที่เจอ */
-  function riskAxisLevels(rows, col) {
-    var seen = {}, order = [];
-    rows.forEach(function (r) {
-      var raw = r[col.key];
-      if (raw === null || raw === undefined || raw === '') return;
-      var key = String(raw);
-      if (!(key in seen)) { seen[key] = { raw: raw, rank: riskRankOf(raw) }; order.push(key); }
-    });
-    order.sort(function (a, b) {
-      var ra = seen[a].rank, rb = seen[b].rank;
-      if (ra != null && rb != null) return ra - rb;
-      if (ra != null) return -1;
-      if (rb != null) return 1;
-      return 0;
-    });
-    return order.map(function (k) { return seen[k].raw; });
-  }
-  var RISK_MATRIX_MAX_LEVELS = 6; // เกินนี้ไม่ใช่มาตราส่วนแบบ risk matrix จริงแล้ว (คงเป็นค่าตัวเลขอิสระ) ข้ามการวาดตาราง
-  function buildRiskMatrixHtml(rows, likCol, impCol) {
-    var likLevels = riskAxisLevels(rows, likCol);
-    var impLevels = riskAxisLevels(rows, impCol);
-    if (!likLevels.length || !impLevels.length || likLevels.length > RISK_MATRIX_MAX_LEVELS || impLevels.length > RISK_MATRIX_MAX_LEVELS) return null;
-    var nLik = likLevels.length, nImp = impLevels.length;
-    var counts = {};
-    rows.forEach(function (r) {
-      var lv = r[likCol.key], iv = r[impCol.key];
-      if (lv === null || lv === undefined || lv === '' || iv === null || iv === undefined || iv === '') return;
-      var k = String(lv) + '|' + String(iv);
-      counts[k] = (counts[k] || 0) + 1;
-    });
-    var impDesc = impLevels.slice().reverse(); // แสดงผลกระทบสูงสุดไว้บนสุด (ตามธรรมเนียม risk matrix)
-    var html = '<table class="risk-matrix"><thead><tr><th></th>' +
-      likLevels.map(function (l) { return '<th>' + escapeHtml(String(l)) + '</th>'; }).join('') + '</tr></thead><tbody>';
-    impDesc.forEach(function (impVal, impDescIdx) {
-      var impRankIdx = nImp - 1 - impDescIdx; // ตำแหน่งจริงใน impLevels (0=ต่ำสุด)
-      html += '<tr><th>' + escapeHtml(String(impVal)) + '</th>';
-      likLevels.forEach(function (likVal, likIdx) {
-        var cnt = counts[String(likVal) + '|' + String(impVal)] || 0;
-        var frac = ((likIdx + 1) * (impRankIdx + 1)) / (nLik * nImp);
-        var bg = frac >= 0.66 ? 'color-mix(in srgb,var(--ome-err) 45%,transparent)' : frac >= 0.33 ? 'color-mix(in srgb,var(--ome-warn) 45%,transparent)' : 'color-mix(in srgb,var(--ome-ok) 30%,transparent)';
-        html += '<td style="background:' + bg + '">' + (cnt || '') + '</td>';
-      });
-      html += '</tr>';
-    });
-    html += '</tbody></table>';
-    return html;
-  }
-
-  function buildRiskDomain(rows, roles) {
-    var tiles = [];
-    tiles.push({ label: t('rKpiTotal'), value: rows.length.toLocaleString(locale()) });
-    if (roles.riskcategory) {
-      var uniqCat = {}; rows.forEach(function (r) { var v = r[roles.riskcategory.key]; if (v !== null && v !== undefined && v !== '') uniqCat[String(v)] = true; });
-      tiles.push({ label: t('rKpiCategories'), value: Object.keys(uniqCat).length.toLocaleString(locale()) });
-    }
-    var matrixHtml = null;
-    if (roles.likelihood && roles.impact) {
-      var scores = rows.map(function (r) { return riskScoreOf(r, roles.likelihood, roles.impact); }).filter(function (v) { return v !== null; });
-      if (scores.length) {
-        var avgScore = scores.reduce(function (s, v) { return s + v; }, 0) / scores.length;
-        tiles.push({ label: t('rKpiAvgScore'), value: avgScore.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-        var maxScore = Math.max.apply(null, scores);
-        var highCount = scores.filter(function (v) { return v >= maxScore * 0.66; }).length;
-        tiles.push({ label: t('rKpiHighCount'), value: highCount.toLocaleString(locale()) });
-      }
-      matrixHtml = buildRiskMatrixHtml(rows, roles.likelihood, roles.impact);
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.riskcategory) {
-      var e1 = aggregateByCategory(rows, roles.riskcategory.key, null);
-      chart1 = { title: t('rChartByCategory'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.status) {
-      var e2 = aggregateByCategory(rows, roles.status.key, null);
-      chart2 = { title: t('rChartByStatus'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    } else if (roles.owner) {
-      var e2b = aggregateByCategory(rows, roles.owner.key, null);
-      chart2 = { title: t('rChartByOwner'), labels: e2b.map(function (e) { return e[0]; }), data: e2b.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleRisk'), tiles: tiles, chart1: chart1, chart2: chart2, matrix: matrixHtml ? { title: t('rMatrixTitle'), html: matrixHtml } : null };
-  }
-
-  /* จัดกลุ่ม (หรือถ้าไม่มีคอลัมน์ตัวเลข — นับจำนวนแถว) แยกตามเดือน (yyyy-mm) เรียงตามเวลา — ใช้ร่วมกันกับ
-     แดชบอร์ดรายรับ-รายจ่าย/การอ่านหนังสือ ที่ต้องดูแนวโน้มระดับเดือน (ต่างจาก aggregateByDate ที่ตัดถึง
-     ระดับวัน ซึ่งถี่เกินไปสำหรับข้อมูลที่มักกินเวลาหลายเดือน-หลายปี) */
-  function aggregateByMonth(rows, dateKey, numKey) {
-    var map = {};
-    rows.forEach(function (r) {
-      var d = r[dateKey];
-      if (!(d instanceof Date) || isNaN(d)) return;
-      var k = d.toISOString().slice(0, 7);
-      map[k] = (map[k] || 0) + (numKey ? (typeof r[numKey] === 'number' ? r[numKey] : 0) : 1);
-    });
-    return Object.keys(map).sort().map(function (k) { return [k, map[k]]; });
-  }
-
-  /* ── รายรับ-รายจ่าย: รองรับ 2 รูปแบบตารางที่พบจริง — (ก) มีคอลัมน์ "รายรับ"/"รายจ่าย" แยกกันเป็นตัวเลข
-     2 คอลัมน์ (พบบ่อยในเทมเพลตบัญชีของไทย) หรือ (ข) มีคอลัมน์ "จำนวนเงิน" + "ประเภทรายการ" ตัวเดียว ต้อง
-     เดาว่าค่าไหนคือรายรับ/รายจ่ายจากคำมาตรฐาน (รายรับ/รายได้/income vs รายจ่าย/ค่าใช้จ่าย/expense) —
-     ต่างจากคอลัมน์ "สถานะ" ทั่วไปตรงที่คำเหล่านี้เป็นศัพท์บัญชีมาตรฐานที่ใช้ซ้ำกันจริง ไม่ใช่ค่าที่แต่ละ
-     องค์กรตั้งเองตามใจชอบ */
-  var FINANCE_INCOME_KW = ['รายรับ', 'รายได้', 'income', 'revenue', 'เงินเข้า', 'ฝาก', 'deposit'];
-  var FINANCE_EXPENSE_KW = ['รายจ่าย', 'ค่าใช้จ่าย', 'expense', 'cost', 'เงินออก', 'ถอน', 'withdraw', 'ซื้อ'];
-  function classifyTxnType(v) {
-    var n = normLabel(v);
-    if (FINANCE_INCOME_KW.some(function (k) { return n.indexOf(normLabel(k)) !== -1; })) return 'income';
-    if (FINANCE_EXPENSE_KW.some(function (k) { return n.indexOf(normLabel(k)) !== -1; })) return 'expense';
-    return null;
-  }
-  function financeRowFlow(row, roles) {
-    if (roles.income && roles.expense) {
-      var inc = typeof row[roles.income.key] === 'number' ? row[roles.income.key] : 0;
-      var exp = typeof row[roles.expense.key] === 'number' ? row[roles.expense.key] : 0;
-      return { inc: inc, exp: exp };
-    }
-    if (roles.amount && roles.txntype) {
-      var cls = classifyTxnType(row[roles.txntype.key]);
-      var amt = typeof row[roles.amount.key] === 'number' ? Math.abs(row[roles.amount.key]) : 0;
-      if (cls === 'income') return { inc: amt, exp: 0 };
-      if (cls === 'expense') return { inc: 0, exp: amt };
-      return null;
-    }
-    return null;
-  }
-  function buildFinanceDomain(rows, roles) {
-    var tiles = [];
-    var flows = rows.map(function (r) { return financeRowFlow(r, roles); });
-    var totalIncome = 0, totalExpense = 0, resolvedCount = 0;
-    flows.forEach(function (f) { if (f) { totalIncome += f.inc; totalExpense += f.exp; resolvedCount++; } });
-    if (resolvedCount) {
-      tiles.push({ label: t('fKpiIncome'), value: totalIncome.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-      tiles.push({ label: t('fKpiExpense'), value: totalExpense.toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-      tiles.push({ label: t('fKpiNet'), value: (totalIncome - totalExpense).toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-    }
-    tiles.push({ label: t('fKpiTxnCount'), value: rows.length.toLocaleString(locale()) });
-    var chart1 = null, chart2 = null;
-    if (roles.category && resolvedCount) {
-      var map = {}, order = [];
-      rows.forEach(function (r, i) {
-        var f = flows[i]; if (!f || !f.exp) return;
-        var k = r[roles.category.key]; k = (k === null || k === undefined || k === '') ? t('emptyValueLabel') : String(k);
-        if (!(k in map)) { map[k] = 0; order.push(k); }
-        map[k] += f.exp;
-      });
-      var entries = order.map(function (k) { return [k, map[k]]; });
-      entries.sort(function (a, b) { return b[1] - a[1]; });
-      if (entries.length > MAX_CHART_CATS) {
-        var top = entries.slice(0, MAX_CHART_CATS);
-        var rest = entries.slice(MAX_CHART_CATS).reduce(function (s, e) { return s + e[1]; }, 0);
-        top.push([t('otherBucket'), rest]);
-        entries = top;
-      }
-      if (entries.length) chart1 = { title: t('fChartExpenseByCategory'), labels: entries.map(function (e) { return e[0]; }), data: entries.map(function (e) { return e[1]; }) };
-    }
-    if (roles.date && resolvedCount) {
-      var monthMap = {};
-      rows.forEach(function (r, i) {
-        var f = flows[i]; if (!f) return;
-        var d = r[roles.date.key]; if (!(d instanceof Date) || isNaN(d)) return;
-        var mk = d.toISOString().slice(0, 7);
-        monthMap[mk] = (monthMap[mk] || 0) + (f.inc - f.exp);
-      });
-      var monthKeys = Object.keys(monthMap).sort();
-      if (monthKeys.length >= 2) chart2 = { title: t('fChartNetByMonth'), labels: monthKeys, data: monthKeys.map(function (k) { return Math.round(monthMap[k] * 100) / 100; }) };
-    }
-    return { title: t('domainTitleFinance'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  /* ── การอ่านหนังสือ: อ้างอิงจาก Bookwise/StoryGraph/Bookly ตอนออกแบบ — เล่ม/เดือน, สัดส่วนแนวหนังสือ,
-     คะแนนเฉลี่ย, จำนวนหน้ารวม เป็นชุด KPI/กราฟที่แอปติดตามการอ่านยอดนิยมใช้ตรงกันเกือบทั้งหมด */
-  function buildReadingDomain(rows, roles) {
-    var tiles = [];
-    if (roles.booktitle) {
-      var uniqBooks = {}; rows.forEach(function (r) { var v = r[roles.booktitle.key]; if (v !== null && v !== undefined && v !== '') uniqBooks[String(v)] = true; });
-      tiles.push({ label: t('rdKpiTotalBooks'), value: Object.keys(uniqBooks).length.toLocaleString(locale()) });
-    } else {
-      tiles.push({ label: t('rdKpiTotalBooks'), value: rows.length.toLocaleString(locale()) });
-    }
-    if (roles.pages) {
-      var pageSum = rows.reduce(function (s, r) { var v = r[roles.pages.key]; return s + (typeof v === 'number' ? v : 0); }, 0);
-      tiles.push({ label: t('rdKpiTotalPages'), value: pageSum.toLocaleString(locale()) });
-    }
-    if (roles.rating) {
-      var ratings = rows.map(function (r) { return r[roles.rating.key]; }).filter(function (v) { return typeof v === 'number'; });
-      if (ratings.length) tiles.push({ label: t('rdKpiAvgRating'), value: (ratings.reduce(function (s, v) { return s + v; }, 0) / ratings.length).toLocaleString(locale(), { maximumFractionDigits: 2 }) });
-    }
-    if (roles.genre) {
-      var uniqGenre = {}; rows.forEach(function (r) { var v = r[roles.genre.key]; if (v !== null && v !== undefined && v !== '') uniqGenre[String(v)] = true; });
-      tiles.push({ label: t('rdKpiGenres'), value: Object.keys(uniqGenre).length.toLocaleString(locale()) });
-    }
-    var chart1 = null, chart2 = null;
-    if (roles.genre) {
-      var e1 = aggregateByCategory(rows, roles.genre.key, null);
-      chart1 = { title: t('rdChartByGenre'), labels: e1.map(function (e) { return e[0]; }), data: e1.map(function (e) { return e[1]; }) };
-    }
-    if (roles.finishdate) {
-      var e2 = aggregateByMonth(rows, roles.finishdate.key, null);
-      if (e2.length >= 2) chart2 = { title: t('rdChartByMonth'), labels: e2.map(function (e) { return e[0]; }), data: e2.map(function (e) { return e[1]; }) };
-    }
-    return { title: t('domainTitleReading'), tiles: tiles, chart1: chart1, chart2: chart2 };
-  }
-
-  var DOMAIN_BUILDERS = { maintenance: buildMaintenanceDomain, project: buildProjectDomain, legal: buildLegalDomain, risk: buildRiskDomain, finance: buildFinanceDomain, reading: buildReadingDomain };
-  function renderDomainDashboard(rows) {
-    var override = state.domainOverride;
-    /* บั๊กที่เจอ (ระหว่างต่อ Organizational Dashboard): แม่แบบที่เป็น "โมดูลเต็ม" แยกไฟล์ของตัวเอง
-       (safety/hr/itops/kpidashboard/organizational — มี layout/render() เป็นของตัวเอง ไม่ผ่านระบบ
-       DOMAIN_BUILDERS การ์ดเล็กนี้เลย) ไม่มี key อยู่ใน DOMAIN_ROLES/DOMAIN_BUILDERS ข้างล่าง พอผู้ใช้เลือก
-       จากดรอปดาวน์ "Template" ตรงๆ (ไม่ใช่ auto-detect) โค้ดเดิมเรียก matchDomainRoles(cols, undefined)
-       แล้ว Object.keys(undefined) throw TypeError ทันที ตัดตอน renderDashboard() ทั้งฟังก์ชันไปเลย — เกิดกับ
-       ทุกแม่แบบกลุ่มนี้อยู่ก่อนแล้ว (ยืนยันด้วยการทดสอบเลือก "hr" เฉยๆ ก็พังเหมือนกัน) ไม่ใช่บั๊กใหม่จาก
-       organizational คนเดียว แก้ให้ override ที่ไม่มีอยู่ใน DOMAIN_BUILDERS ตกไปใช้เส้นทางเดียวกับ 'none'
-       (การ์ดนี้ถูกโมดูลเต็มซ่อนทับด้วย .xxx-hidden-source ของตัวเองอยู่แล้วไม่ว่าจะเซ็ตข้อความอะไรไว้ก่อน) */
-    var picked = override ? (override === 'none' || !DOMAIN_BUILDERS[override] ? null : { id: override, roles: matchDomainRoles(state.columns, DOMAIN_ROLES[override]).roles }) : detectDomain();
-    destroyChart('domain1'); destroyChart('domain2');
-    if (!rows.length) { $('domainDashboardCard').style.display = 'none'; return false; }
-    /* การ์ดนี้เปิดค้างไว้เสมอเมื่อมีข้อมูล (ไม่ซ่อนทั้งการ์ดตอนไม่พบแม่แบบ/ผู้ใช้ปิดไว้) เพราะตัวเลือก
-       "แม่แบบ" อยู่ในการ์ดนี้เอง — ถ้าซ่อนทั้งการ์ดผู้ใช้จะไม่มีทางกดเปิดกลับมาได้อีก */
-    $('domainDashboardCard').style.display = 'block';
-    $('domainOverrideSel').value = override || '';
-    if (!picked) {
-      $('domainDashboardTitle').textContent = t('domainTitleNone');
-      $('domainDetectedHint').style.display = 'block';
-      $('domainDetectedHint').textContent = t('domainNoMatchHint');
-      $('domainKpiRow').innerHTML = '';
-      $('domainChart1Card').style.display = 'none';
-      $('domainChart2Card').style.display = 'none';
-      $('domainMatrixCard').style.display = 'none';
-      return false;
-    }
-    var built = DOMAIN_BUILDERS[picked.id](rows, picked.roles);
-    $('domainDashboardTitle').textContent = built.title;
-    $('domainDetectedHint').style.display = override ? 'none' : 'block';
-    if (!override) $('domainDetectedHint').textContent = t('domainDetectedHint', { name: t('domainName' + picked.id.charAt(0).toUpperCase() + picked.id.slice(1)) });
-    renderStatTiles('domainKpiRow', built.tiles, 'domainKpi');
-    [['domainChart1', built.chart1], ['domainChart2', built.chart2]].forEach(function (pair) {
-      var canvasId = pair[0], chart = pair[1];
-      var cardId = canvasId + 'Card', titleId = canvasId + 'Title';
-      if (chart && typeof Chart !== 'undefined' && chart.labels.length) {
-        $(cardId).style.display = 'block';
-        $(titleId).textContent = chart.title;
-        applyCardColor(cardId, canvasId);
-        var cfg = buildChartConfig('bar', chart.labels, chart.data, cardColorAccent(canvasId));
-        charts[canvasId === 'domainChart1' ? 'domain1' : 'domain2'] = new Chart($(canvasId).getContext('2d'), cfg);
-      } else {
-        $(cardId).style.display = 'none';
-      }
-    });
-    if (built.matrix) {
-      $('domainMatrixCard').style.display = 'block';
-      applyCardColor('domainMatrixCard', 'domainMatrix');
-      $('domainMatrixTitle').textContent = built.matrix.title;
-      $('domainMatrixWrap').innerHTML = built.matrix.html;
-    } else {
-      $('domainMatrixCard').style.display = 'none';
-    }
-    return true;
   }
 
   /* ══════════════════ มุมมอง "กำหนดเอง" — ลากวางกล่อง KPI/กราฟ/ข้อความเอง (Gridstack.js, MIT) ══════════════════
@@ -4139,8 +3089,13 @@
        ผ่าน popup ⚙️ ในภายหลัง กลายเป็นกล่องสดตามปกติ) เป้าหมาย/เทียบช่วงเวลาใช้กับกล่องสแนปช็อตไม่ได้
        เพราะไม่มี colKey+agg ให้คำนวณย้อนหลังตามช่วงวันที่ */
     if (cfg.snapshot) return { value: cfg.snapshot.value, label: cfg.label || cfg.snapshot.label, rawNum: null, compare: null };
-    var rawNum = null, out;
-    if (cfg.agg === 'count' || !cfg.colKey) {
+    var rawNum = null, out, ms = null;
+    if (cfg.measureName) {
+      ms = (state.bi && state.bi.measures || []).filter(function (x) { return x.name === cfg.measureName; })[0];
+      var lb = !cfg.label || cfg.label === cfg.measureName ? measureLabel(cfg.measureName) : cfg.label;
+      try { rawNum = measureCalc(ms, state.rows); out = { value: measureText(ms, rawNum), label: lb }; }
+      catch (e) { return { value: '—', label: lb, rawNum: null, compare: null }; } // สูตรถูกลบหรือคิดไม่ได้ ห้ามแสดงเลขอื่นแทน
+    } else if (cfg.agg === 'count' || !cfg.colKey) {
       rawNum = state.rows.length;
       out = { value: rawNum.toLocaleString(locale()), label: cfg.label || t('totalRowsKpiLabel') };
     } else {
@@ -4166,7 +3121,8 @@
           var maxDate = new Date(Math.max.apply(null, dates.map(function (d) { return d.getTime(); })));
           var curP = periodBoundsFromMaxDate(maxDate, 0), prevP = periodBoundsFromMaxDate(maxDate, 1);
           var numKeyForAgg = (cfg.agg === 'count' || !cfg.colKey) ? null : cfg.colKey;
-          out.compare = {
+          var inP = function (p) { try { return measureCalc(ms, state.rows.filter(function (r) { var d = r[dateCol.key]; return d instanceof Date && d >= p.start && d < p.end; })); } catch (e) { return null; } };
+          out.compare = ms ? { curVal: inP(curP), prevVal: inP(prevP), prevLabel: prevP.label } : {
             curVal: aggValuesInRange(state.rows, dateCol.key, numKeyForAgg, cfg.agg, curP.start, curP.end),
             prevVal: aggValuesInRange(state.rows, dateCol.key, numKeyForAgg, cfg.agg, prevP.start, prevP.end),
             prevLabel: prevP.label
@@ -4184,9 +3140,11 @@
     var r = computeKpiWidgetValue(cfg);
     var accent = widgetAccent(cfg);
     var dir = cfg.betterDirection || 'up';
-    var html = '<div class="wt-sub">' + escapeHtml(r.label) +
-      (cfg.snapshot ? '<span class="wt-snapshot-note">' + escapeHtml(t('loadTemplateSnapshotNote')) + '</span>' : '') + '</div>' +
-      '<div class="wt-val" style="color:' + accent + '">' + r.value + '</div>';
+    var head = bodyEl.parentNode.querySelector('.wt-label'), sub = cfg.title && cfg.title !== r.label ? r.label : '';
+    if (head) head.textContent = cfg.title || r.label;
+    var html = !sub && !cfg.snapshot ? '' : '<div class="wt-sub">' + escapeHtml(sub) +
+      (cfg.snapshot ? '<span class="wt-snapshot-note">' + escapeHtml(t('loadTemplateSnapshotNote')) + '</span>' : '') + '</div>';
+    html += '<div class="wt-val" style="color:' + accent + '">' + r.value + '</div>';
     if (cfg.target != null && r.rawNum != null) {
       var pct = cfg.target !== 0 ? (r.rawNum / cfg.target * 100) : 0;
       var met = dir === 'up' ? r.rawNum >= cfg.target : r.rawNum <= cfg.target;
@@ -4364,12 +3322,13 @@
   function wireWidgetControls(widget, itemEl) {
     var editBtn = itemEl.querySelector('.w-edit');
     if (editBtn) editBtn.addEventListener('click', function () { openWidgetEditPopover(widget, itemEl, editBtn); });
-    var titleEl=itemEl.querySelector('[data-widget-title]'); if(titleEl) titleEl.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();whitePrompt('Widget title / ชื่อกล่อง',widget.config.title||widgetTypeLabel(widget.type),function(n){widget.config.title=n;titleEl.textContent=widget.config.title;persistDebounced();});});
+    var titleEl=itemEl.querySelector('[data-widget-title]'); if(titleEl) titleEl.addEventListener('dblclick',function(e){e.preventDefault();e.stopPropagation();whitePrompt(t('cwLabelLbl'),titleEl.textContent,function(n){widget.config.title=n;titleEl.textContent=widget.config.title;persistDebounced();});});
     itemEl.querySelector('.w-del').addEventListener('click', function () {
       if (customCharts[widget.id]) { try { customCharts[widget.id].destroy(); } catch (e) {} delete customCharts[widget.id]; }
       try { customGridInst.removeWidget(itemEl); } catch (e) { itemEl.remove(); }
       state.customWidgets = state.customWidgets.filter(function (w) { return w.id !== widget.id; });
       persistDebounced();
+      if (!state.customWidgets.length) renderCustomView();
     });
   }
 
@@ -4561,13 +3520,14 @@
   function showModalHost(host, cls){ if(!host)return; host.hidden=false; if(cls)host.className=cls; if(host.showModal && !host.open) host.showModal(); }
   function renderCustomEmptyState(){
     var g=$('customGrid'); if(!g)return;
-    g.innerHTML='<div class="custom-empty-state"><div class="ce-icon">'+uiIcon('layout-grid')+'</div><strong>Custom Dashboard</strong><div class="ce-actions"><button type="button" class="btn primary ce-add">'+uiIcon('plus')+'<span>Add Widget</span></button><button type="button" class="btn ce-load">'+uiIcon('download')+'<span>From Dashboard</span></button></div></div>';
-    var trigger=$('customToolsBtn')||$('viewTabs');
-    var a=g.querySelector('.ce-add'), l=g.querySelector('.ce-load');
-    if(a)a.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openAddWidgetPicker(trigger);});
-    if(l)l.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();loadCustomFromDashboard(trigger);});
+    function b(id,cls,ic,k){return '<button type="button" class="btn '+cls+'" data-ce="'+id+'">'+uiIcon(ic)+'<span>'+escapeHtml(t(k))+'</span></button>';}
+    g.innerHTML='<div class="custom-empty-state"><strong>'+escapeHtml(t('cuEmpty'))+'</strong><div class="ce-actions">'+b('add','primary','plus','cuAdd')+b('load','','download','cuFrom')+((state.savedLayouts||[]).length?b('saved','ghost','folder-open','cuSaved'):'')+'</div></div>';
+    var fn={add:openAddWidgetPicker,load:loadCustomFromDashboard,saved:renderCustomTemplateList};
+    [].forEach.call(g.querySelectorAll('[data-ce]'),function(x){x.addEventListener('click',function(){fn[x.getAttribute('data-ce')](x);});});
   }
 
+  var narrowMq = window.matchMedia('(max-width:700px)');
+  narrowMq.addEventListener('change', function () { if (currentView === 'custom') renderCustomView(); });
   function renderCustomView() {
     var customRoot=$('customView'), customGridEl=$('customGrid');
     if(!customRoot || !customGridEl) return false;
@@ -4576,8 +3536,9 @@
     if (currentView !== 'custom' && getComputedStyle(customRoot).display === 'none') return false;
     applyCustomBg();
     normalizeCustomWidgetPositions();
+    $('cuBar').hidden = !(state.customWidgets || []).length;
     if (!(state.customWidgets || []).length) {
-      if (customGridInst) { try { customGridInst.destroy(true); } catch(e){} customGridInst=null; }
+      if (customGridInst) { try { customGridInst.destroy(false); } catch(e){} customGridInst=null; }
       Object.keys(customCharts).forEach(function(id){try{customCharts[id].destroy();}catch(e){}});
       customCharts={};
       renderCustomEmptyState();
@@ -4586,7 +3547,6 @@
     function renderCustomFallback(){
       customGridEl.innerHTML = state.customWidgets.length ? state.customWidgets.map(function(w){ return '<div class="custom-fallback-widget" data-widget-id="'+escapeAttr(w.id)+'"><div class="widget-head"><span class="wt-label">'+escapeHtml(widgetTypeLabel(w.type))+'</span></div><div class="widget-body"></div></div>'; }).join('') : '<div class="mini" style="padding:18px">'+escapeHtml(t('addWidgetPickTitle'))+'</div>';
       [].forEach.call(state.customWidgets,function(widget){ var item=customGridEl.querySelector('[data-widget-id="'+CSS.escape(widget.id)+'"]'); if(item) renderWidgetBody(widget,item); });
-      var ceh=$('customEmptyHint'); if(ceh) ceh.style.display = 'none';
     }
     if (typeof GridStack === 'undefined') {
       renderCustomFallback();
@@ -4594,31 +3554,32 @@
     }
     Object.keys(customCharts).forEach(function (id) { try { customCharts[id].destroy(); } catch (e) {} });
     customCharts = {};
-    if (customGridInst) { try { customGridInst.destroy(true); } catch (e) {} customGridInst = null; }
+    if (customGridInst) { try { customGridInst.destroy(false); } catch (e) {} customGridInst = null; }
     customGridEl.innerHTML = '';
     // Gridstack v10+ เปลี่ยน default ของฟิลด์ content ให้ใส่เป็น textContent (กัน XSS จาก user data)
     // แทนที่จะเป็น innerHTML เหมือนเวอร์ชันก่อนหน้า — เนื้อหา content ที่เราส่งเป็น markup ที่เราสร้างเอง
     // (ไม่ใช่ข้อความจากผู้ใช้ดิบๆ) จึงต้อง override ให้ใส่เป็น innerHTML ตรงๆ ไม่งั้นกล่องจะโชว์โค้ด HTML เป็นตัวหนังสือ
     GridStack.renderCB = function (el, w) { el.innerHTML = w.content || ''; };
-    customGridInst = GridStack.init({ column: 12, columnOpts: { breakpoints: [{ w: 700, c: 1 }] }, cellHeight: 88, margin: 8, float: false, animate: false, handle: '.widget-head' }, customGridEl);
+    /* จอแคบ = คอลัมน์เดียวเรียงตามที่วางบนจอใหญ่ และไม่เขียนตำแหน่งทับของจอใหญ่ */
+    var narrow = narrowMq.matches;
+    customGridInst = GridStack.init({ column: narrow ? 1 : 12, disableDrag: narrow, cellHeight: 88, margin: 8, float: false, animate: false, handle: '.widget-head' }, customGridEl);
     if (!customGridInst) {
       console.warn('Custom Dashboard: GridStack could not initialize; using fallback renderer.');
       renderCustomFallback();
       return false;
     }
-    state.customWidgets.forEach(function (widget) {
-      var el = customGridInst.addWidget({ x: widget.x, y: widget.y, w: widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
+    state.customWidgets.slice().sort(function (a, b) { return a.y - b.y || a.x - b.x; }).forEach(function (widget) {
+      var el = customGridInst.addWidget({ x: narrow ? undefined : widget.x, y: narrow ? undefined : widget.y, w: narrow ? 1 : widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
       renderWidgetBody(widget, el);
       wireWidgetControls(widget, el);
     });
     customGridInst.on('change', function (ev, items) {
       (items || []).forEach(function (it) {
         var widget = state.customWidgets.filter(function (w) { return w.id === it.id; })[0];
-        if (widget) { widget.x = it.x; widget.y = it.y; widget.w = it.w; widget.h = it.h; }
+        if (widget) { widget.h = it.h; if (!narrow) { widget.x = it.x; widget.y = it.y; widget.w = it.w; } }
       });
       persistDebounced();
     });
-    var ceh2=$('customEmptyHint'); if(ceh2) ceh2.style.display = state.customWidgets.length ? 'none' : 'inline';
   }
 
   function addCustomWidget(type) {
@@ -4642,14 +3603,13 @@
     state.customWidgets.push(widget);
     if (customGridInst) {
       var el = customGridInst.addWidget({ w: widget.w, h: widget.h, id: widget.id, content: widgetHtml(widget) });
-      if (el.gridstackNode) { widget.x = el.gridstackNode.x; widget.y = el.gridstackNode.y; }
+      if (el.gridstackNode && !narrowMq.matches) { widget.x = el.gridstackNode.x; widget.y = el.gridstackNode.y; }
       renderWidgetBody(widget, el);
       wireWidgetControls(widget, el);
       if (type === 'text') { var bodyEl = el.querySelector('.widget-body'); if (bodyEl) bodyEl.focus(); }
       normalizeCustomWidgetPositions();
       if (customGridInst && customGridInst.compact) customGridInst.compact();
-    }
-    var ceh=$('customEmptyHint'); if(ceh) ceh.style.display = 'none';
+    } else renderCustomView();
     persistDebounced();
   }
 
@@ -4660,14 +3620,14 @@
     var added = [];
     function push(type, x, y, w, h, config){ var widget={id:genWidgetId(), type:type, x:x, y:y, w:w, h:h, config:config}; state.customWidgets.push(widget); added.push(widget); }
     if(template==='project') {
-      var d=matchDomainRoles(state.columns, DOMAIN_ROLES.project).roles;
+      var d=window.ReportModel.matchRoles(state.columns, window.ReportModel.SPEC.project.roles);
       var dateProject=(d.start||d.contractStart||dateCols[0]); var endProject=(d.end||d.contractEnd||dateCols[1]||dateCols[0]);
       if(numCols.length) numCols.slice(0,3).forEach(function(c,i){push('kpi',i*3,0,3,2,{colKey:c.key,agg:'sum',label:c.label});});
       if(dateProject) push('chart',0,2,8,5,{chartType:'line',catColKey:dateProject.key,numColKey:numCols[0]?numCols[0].key:'',label:'Project Trend'});
       if(dateProject&&endProject) push('table',8,2,4,5,{mode:'plain',cols:state.columns.slice(0,6).map(function(c){return c.key;}),q:'',sortCol:null,sortDir:'asc',pivotRow:'',pivotCol:'',pivotVal:'',pivotAgg:'sum'});
       if(dateProject&&endProject) push('chart',0,7,12,5,{chartType:'barH',catColKey:dateProject.key,numColKey:numCols[0]?numCols[0].key:'',label:'Project Control'});
     } else if(template==='maintenance') {
-      var m=matchDomainRoles(state.columns, DOMAIN_ROLES.maintenance).roles;
+      var m=window.ReportModel.matchRoles(state.columns, window.ReportModel.SPEC.maintenance.roles);
       if(m.downtime) push('kpi',0,0,3,2,{colKey:m.downtime.key,agg:'sum',label:t('mKpiDowntime')});
       if(m.workorder) push('kpi',3,0,3,2,{colKey:m.workorder.key,agg:'count',label:t('mKpiTotalWO')});
       if(m.matcost) push('kpi',6,0,3,2,{colKey:m.matcost.key,agg:'sum',label:t('mKpiCost')});
@@ -4685,23 +3645,24 @@
     persistDebounced(); renderCustomView();
   }
 
+  function menuBtn(attr, icon, label) { return '<button type="button" class="btn ghost" ' + attr + '>' + uiIcon(icon) + escapeHtml(label) + '</button>'; }
   function openAddWidgetPicker(anchorEl) {
-    if (!anchorEl || !anchorEl.offsetParent) anchorEl = $('customToolsBtn') || $('viewTabs');
-    var html = '<div class="fp-title">' + escapeHtml(t('addWidgetPickTitle')) + '</div>' +
-      '<div class="fp-list add-widget-pick">' +
-      '<div class="fp-item" data-type="kpi"><span>' + escapeHtml(t('wtKpi')) + '</span></div>' +
-      '<div class="fp-item" data-type="chart"><span>' + escapeHtml(t('wtChart')) + '</span></div>' +
-      '<div class="fp-item" data-type="table"><span>' + escapeHtml(t('wtTable')) + '</span></div>' +
-      '<div class="fp-item" data-type="text"><span>' + escapeHtml(t('wtText')) + '</span></div>' +
-      '<div class="fp-item" data-special="measure"><span>Measure KPI</span></div>' +
-      '<div class="fp-item" data-template="maintenance"><span>' + escapeHtml(t('customTplMaintenance')) + '</span></div>' +
-      '<div class="fp-item" data-template="executive"><span>' + escapeHtml(t('customTplExecutive')) + '</span></div>' +
-      '<div class="fp-item" data-template="project"><span>Project Control</span></div>' +
-      '</div>';
-    openPopover(html, anchorEl, function (el, close) {
-      [].forEach.call(el.querySelectorAll('.fp-item'), function (item) {
-        item.addEventListener('click', function () { var tpl=item.getAttribute('data-template'); var special=item.getAttribute('data-special'); if(special==='measure'){addMeasureKPIWidget(); close(); return;} if(tpl) addCustomTemplate(tpl); else addCustomWidget(item.getAttribute('data-type')); close(); });
+    openPopover('<div class="sh-menu add-widget-pick">' +
+      menuBtn('data-type="kpi"', 'hash', t('wtKpi')) + menuBtn('data-type="chart"', 'chart-column', t('wtChart')) + menuBtn('data-type="table"', 'table', t('wtTable')) + menuBtn('data-type="text"', 'type', t('wtText')) + menuBtn('data-special="measure"', 'sigma', t('cuMeasure')) +
+      '<div class="fp-title">' + escapeHtml(t('cuTpl')) + '</div>' +
+      menuBtn('data-template="executive"', 'layout-grid', t('customTplExecutive')) + menuBtn('data-template="maintenance"', 'wrench', t('customTplMaintenance')) + menuBtn('data-template="project"', 'briefcase', t('customTplProject')) +
+      '</div>', anchorEl, function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        close();
+        if (b.dataset.special) addMeasureKPIWidget(); else if (b.dataset.template) addCustomTemplate(b.dataset.template); else addCustomWidget(b.dataset.type);
       });
+    });
+  }
+  function openCustomMoreMenu() {
+    var act = { save: saveCurrentLayout, saved: function () { renderCustomTemplateList($('customMoreBtn')); }, copy: duplicateCustomLayout, bi: function () { openBIModal('model'); }, clear: clearCustomLayout };
+    openPopover('<div class="sh-menu">' + menuBtn('data-m="save"', 'save', t('cuSave')) + menuBtn('data-m="saved"', 'folder-open', t('cuSaved')) + menuBtn('data-m="copy"', 'copy', t('cuCopy')) + menuBtn('data-m="bi"', 'sliders-horizontal', t('cuBi')) + menuBtn('data-m="clear"', 'trash-2', t('cuClear')) + '</div>', $('customMoreBtn'), function (el, close) {
+      el.querySelector('.sh-menu').addEventListener('click', function (e) { var b = e.target.closest('[data-m]'); if (!b) return; close(); act[b.dataset.m](); });
     });
   }
 
@@ -4714,70 +3675,20 @@
        เฉพาะของแต่ละแม่แบบ ไม่มีคอลัมน์+วิธีคำนวณทั่วไปให้แปลงกลับเป็นกล่องสดได้ตรงๆ จึงคัดลอกเป็น
        "สแนปช็อต" ค่า ณ ตอนโหลดแทน (แจ้งผู้ใช้ชัดเจนว่าไม่อัปเดตตามข้อมูลสด — แก้ไขผ่าน ⚙️ เพื่อเปลี่ยน
        เป็นกล่องสดตามคอลัมน์ที่เลือกเองได้ภายหลัง) */
-  /* ตามที่ผู้ใช้ขอ: เพิ่มการตรวจจับแม่แบบเฉพาะทางที่กำลังแสดงอยู่จริง (จาก [id$="ControlLayout"] ที่
-     data-built='1' และไม่ถูกซ่อน) แล้วเสนอ 2 อย่างเข้า loadCustomFromDashboard() ด้านล่าง:
-     1) กล่องตัวเลข KPI แยกทีละตัว จากแถว KPI บนสุดของแม่แบบนั้น — ใช้กลไก cfg.snapshot={value,label} ที่มี
-        อยู่แล้วในกล่อง KPI ปกติ (ดู computeKpiWidgetValue ด้านบน) ทำให้ได้กล่องตัวเลขสวยงามเหมือนกล่อง KPI
-        ทั่วไปทุกประการ
-     2) กล่องสแนปช็อตรวมทั้งแผง (ตาราง JSA, Risk Matrix, gauge scorecard, กราฟ SVG เฉพาะทาง ฯลฯ ที่ไม่มี
-        คอลัมน์+วิธีคำนวณทั่วไปให้แปลงเป็นกล่องสดได้) — คัดลอก HTML ทั้งก้อนมาแสดงแบบอ่านอย่างเดียว (widget
-        type ใหม่ 'snapshot' ดู renderSnapshotWidget ด้านบน) พร้อมโคลน CSS ของแม่แบบนั้นมาผูกกับ class
-        scope ใหม่แทนการใช้ id เดิมซ้ำ — กัน document.getElementById('...ControlLayout') ของแม่แบบจริงบน
-        แท็บแดชบอร์ดไปเจอตัวสแนปช็อตในแท็บกำหนดเองแทนโดยไม่ตั้งใจ ถ้าใช้ id ซ้ำกัน */
-  function ensureSnapshotCss(layoutId, wrapClass) {
-    var cssId = 'td-snap-css-' + wrapClass;
-    if (document.getElementById(cssId)) return;
-    var styles = document.querySelectorAll('style');
-    var re = new RegExp('#' + layoutId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g');
-    var css = '';
-    for (var i = 0; i < styles.length; i++) { if (styles[i].textContent.indexOf('#' + layoutId) >= 0) css += styles[i].textContent.replace(re, '.' + wrapClass); }
-    if (!css) return;
-    var el = document.createElement('style'); el.id = cssId; el.textContent = css;
-    document.head.appendChild(el);
-  }
-  function loadCustomFromDashboard(anchorEl) {
-    anchorEl = anchorEl && anchorEl.offsetParent ? anchorEl : ($('customToolsBtn') || $('viewTabs'));
-    if (state.rows.length && !lastDashRows.length) renderDashboard();
-    var items=[];
-    function add(id,type,title,config,w,h){ var el=$(id); if(!el||el.style.display==='none') return; items.push({id:id,type:type,title:title,config:config||{},w:w||4,h:h||4}); }
-    var ncols=state.columns.filter(function(c){return c.type==='number';});
-    if($('numStatCard')&&$('numStatCard').style.display!=='none') ncols.slice(0,4).forEach(function(c,i){items.push({id:'num_'+c.key,type:'kpi',title:c.label,config:{colKey:c.key,agg:'sum',label:c.label},w:3,h:2});});
-    add('barChartCard','chart',$('barChartTitle')?$('barChartTitle').textContent:'Bar Chart',{chartType:$('barTypeSel')?$('barTypeSel').value:'bar',catColKey:$('barCatSel')?$('barCatSel').value:'',numColKey:$('barNumSel')?$('barNumSel').value:''},6,4);
-    add('lineChartCard','chart',$('lineChartTitle')?$('lineChartTitle').textContent:'Trend Chart',{chartType:$('lineTypeSel')?$('lineTypeSel').value:'line',catColKey:$('lineDateSel')?$('lineDateSel').value:'',numColKey:$('lineNumSel')?$('lineNumSel').value:''},6,4);
-    add('pieChartCard','chart',$('pieChartTitle')?$('pieChartTitle').textContent:'Distribution',{chartType:$('pieTypeSel')?$('pieTypeSel').value:'doughnut',catColKey:$('pieCatSel')?$('pieCatSel').value:'',numColKey:''},6,4);
-    add('scadaProgressCard','scadaProgress',$('scadaProgressTitle')?$('scadaProgressTitle').textContent:'SCADA Work Progress',{},12,6);
-    add('scadaTimelineCard','timeline',$('scadaTimelineTitle')?$('scadaTimelineTitle').textContent:'SCADA Project Timeline',{},12,6);
-    add('projectTimelineCard','timeline',$('projectTimelineTitle')?$('projectTimelineTitle').textContent:'Project Timeline',{},12,6);
-    add('projectProgressCard','timeline',$('projectProgressTitle')?$('projectProgressTitle').textContent:'Project Progress',{},12,6);
-    add('dashTableCard','table','Data Table',{mode:'plain',cols:state.columns.slice(0,8).map(function(c){return c.key;}),q:'',sortCol:null,sortDir:'asc',pivotRow:'',pivotCol:'',pivotVal:'',pivotAgg:'sum'},12,5);
-    var specialtyLayout=[].filter.call(document.querySelectorAll('[id$="ControlLayout"]'),function(e){
-      return e.getAttribute('data-built')==='1' && e.className.indexOf('override-hidden')===-1 && e.offsetParent!==null;
-    })[0];
-    if(specialtyLayout){
-      var domainKey=specialtyLayout.id.replace(/ControlLayout$/,'');
-      var wrapClass='td-snap-'+domainKey;
-      ensureSnapshotCss(specialtyLayout.id,wrapClass);
-      var heroH2=specialtyLayout.querySelector('h2');
-      var panelTitle=heroH2?heroH2.textContent.trim():widgetTypeLabel('snapshot');
-      items.push({id:'__snap_full_'+domainKey,type:'snapshot',title:panelTitle,config:{html:'<div class="'+wrapClass+'">'+specialtyLayout.innerHTML+'</div>'},w:12,h:20});
-      var kpiTiles=[].filter.call(specialtyLayout.querySelectorAll('[class]'),function(e){
-        return /(^|\s)[a-z]+-kpi(\s|$)/.test(e.className) && !/(^|\s)[a-z]+-kpis(\s|$)/.test(e.className);
-      });
-      kpiTiles.forEach(function(tile,i){
-        var labelEl=tile.querySelector('.l')||tile.querySelector('.pk-label');
-        var valueEl=tile.querySelector('.v')||tile.querySelector('.pk-value');
-        if(!labelEl||!valueEl)return;
-        var lbl=labelEl.textContent.trim(),val=valueEl.textContent.trim();
-        items.push({id:'__snap_kpi_'+domainKey+'_'+i,type:'kpi',title:lbl,config:{snapshot:{value:val,label:lbl}},w:3,h:2});
-      });
-    }
-    if(!items.length){showBIToast('No dashboard blocks are currently visible. Choose a Dashboard template first.');return;}
+  function loadCustomFromDashboard() {
+    renderDashboard();
+    var items = [], ncols = state.columns.filter(function (c) { return c.type === 'number'; }), dcol = state.columns.filter(function (c) { return c.type === 'date'; })[0], m = window.ReportView.model();
+    window.ReportView.summary().forEach(function (k) { if (k.value !== '–') items.push({ id: 'k_' + k.id, type: 'kpi', title: k.label, config: { snapshot: { value: k.value + ' ' + k.unit, label: k.label } }, w: 3, h: 2 }); });
+    ncols.slice(0, 4).forEach(function (c) { items.push({ id: 'num_' + c.key, type: 'kpi', title: c.label, config: { colKey: c.key, agg: 'sum', label: c.label }, w: 3, h: 2 }); });
+    if (m) m.dims.forEach(function (d) { var c = m.roles[d[0]]; if (c) items.push({ id: 'dim_' + c.key, type: 'chart', title: c.label, config: { title: c.label, chartType: 'bar', catColKey: c.key, numColKey: '' }, w: 6, h: 4 }); });
+    if (dcol) items.push({ id: 'line', type: 'chart', title: dcol.label, config: { title: dcol.label, chartType: 'line', catColKey: dcol.key, numColKey: ncols[0] ? ncols[0].key : '' }, w: 6, h: 4 });
+    items.push({ id: 'table', type: 'table', title: t('wtTable'), config: { mode: 'plain', cols: state.columns.slice(0, 8).map(function (c) { return c.key; }), q: '', sortCol: null, sortDir: 'asc', pivotRow: '', pivotCol: '', pivotVal: '', pivotAgg: 'sum' }, w: 12, h: 5 });
     var host=$('dashboardMappingModal');showModalHost(host,'dialog rd-studio');
-    host.innerHTML='<div class="dialog-head"><h2>Import from Dashboard</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><div class="dialog-body"><div class="row bi-toolbar"><button class="btn sm" id="biImportAll" type="button">Select all</button><button class="btn sm" id="biImportNone" type="button">Clear</button></div><div class="bi-import-grid">'+items.map(function(x,i){return '<label class="bi-import-item"><input type="checkbox" data-import="'+i+'" checked><span><b>'+escapeHtml(x.title.replace(/\s+/g,' ').trim())+'</b><small>'+escapeHtml(x.type)+'</small></span></label>';}).join('')+'</div></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary" id="biDoImport" type="button">Import selected</button></div>';
+    host.innerHTML='<div class="dialog-head"><h2>'+escapeHtml(t('cuPick'))+'</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><div class="dialog-body"><div class="row bi-toolbar"><button class="btn sm" id="biImportAll" type="button">'+escapeHtml(t('cuAll'))+'</button><button class="btn sm" id="biImportNone" type="button">'+escapeHtml(t('cuNone'))+'</button></div><div class="bi-import-grid">'+items.map(function(x,i){return '<label class="bi-import-item"><input type="checkbox" data-import="'+i+'" checked><span><b>'+escapeHtml(x.title.replace(/\s+/g,' ').trim())+'</b><small>'+escapeHtml(t({kpi:'wtKpi',chart:'wtChart',table:'wtTable'}[x.type]))+'</small></span></label>';}).join('')+'</div></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">'+escapeHtml(t('cancelBtn'))+'</button><button class="btn primary" id="biDoImport" type="button">'+escapeHtml(t('cuAdd'))+'</button></div>';
     host.querySelector('.bi-close').onclick=host.querySelector('.bi-cancel').onclick=function(){hideModalHost(host);};
     host.onclick=function(e){if(e.target===host)hideModalHost(host);};
     $('biImportAll').onclick=function(){host.querySelectorAll('[data-import]').forEach(function(x){x.checked=true;});}; $('biImportNone').onclick=function(){host.querySelectorAll('[data-import]').forEach(function(x){x.checked=false;});};
-    $('biDoImport').onclick=function(){var selected=[].slice.call(host.querySelectorAll('[data-import]:checked')).map(function(x){return items[+x.dataset.import];});var y=0;selected.forEach(function(x){var w={id:genWidgetId(),type:x.type==='timeline'?'chart':(x.type==='scadaProgress'?'text':x.type),x:null,y:null,w:x.w,h:x.h,config:Object.assign({},x.config)};if(x.type==='timeline'){w.type='chart';var dateCols=state.columns.filter(function(c){return c.type==='date';}),numCols=state.columns.filter(function(c){return c.type==='number';});w.config={chartType:'line',catColKey:dateCols[0]?dateCols[0].key:null,numColKey:numCols[0]?numCols[0].key:'',title:x.title};}if(x.type==='scadaProgress'){w.type='chart';var r=ensureBIState().model.roles||{};w.config={chartType:'barH',catColKey:r.task||r.project||null,numColKey:r.actual||'' ,title:x.title};}state.customWidgets.push(w);y++;});persistDebounced();hideModalHost(host);renderCustomView();showBIToast(y+' dashboard blocks imported');};
+    $('biDoImport').onclick=function(){var selected=[].slice.call(host.querySelectorAll('[data-import]:checked')).map(function(x){return items[+x.dataset.import];});if(!selected.length){showBIToast(t('cuPickOne'));return;}var y=0;selected.forEach(function(x){var w={id:genWidgetId(),type:x.type==='timeline'?'chart':(x.type==='scadaProgress'?'text':x.type),x:null,y:null,w:x.w,h:x.h,config:Object.assign({},x.config)};if(x.type==='timeline'){w.type='chart';var dateCols=state.columns.filter(function(c){return c.type==='date';}),numCols=state.columns.filter(function(c){return c.type==='number';});w.config={chartType:'line',catColKey:dateCols[0]?dateCols[0].key:null,numColKey:numCols[0]?numCols[0].key:'',title:x.title};}if(x.type==='scadaProgress'){w.type='chart';var r=ensureBIState().model.roles||{};w.config={chartType:'barH',catColKey:r.task||r.project||null,numColKey:r.actual||'' ,title:x.title};}state.customWidgets.push(w);y++;});persistDebounced();hideModalHost(host);renderCustomView();showBIToast(t('cuDone').replace('{n}',y));};
   }
 
   /* ส่วนปรับสี (พื้นหลัง+ไล่เฉด+สีหลัก) ใช้ร่วมกันทุกชนิดกล่อง — table ไม่มีสีหลักเพราะไม่มีจุดที่ใช้สีเดี่ยว
@@ -4816,13 +3727,13 @@
       var numCols = state.columns.filter(function (c) { return c.type === 'number'; });
       html = '<div class="fp-title">' + escapeHtml(t('wtEditTitle')) + '</div>' +
         '<div class="fp-range">' +
-        '<label>' + escapeHtml(t('cwAggLbl')) + '<select class="ew-agg">' +
-        ['sum', 'avg', 'count', 'min', 'max'].map(function (a) { return '<option value="' + a + '"' + (widget.config.agg === a ? ' selected' : '') + '>' + escapeHtml(t('cwAgg' + a.charAt(0).toUpperCase() + a.slice(1))) + '</option>'; }).join('') +
+        '<label>' + escapeHtml(t('cwAggLbl')) + '<select class="ew-agg">' + (widget.config.measureName ? '<option value="formula" selected>' + escapeHtml(t('cuMeasure')) + '</option>' : '') +
+        ['sum', 'avg', 'count', 'min', 'max'].map(function (a) { return '<option value="' + a + '"' + (!widget.config.measureName && widget.config.agg === a ? ' selected' : '') + '>' + escapeHtml(t('cwAgg' + a.charAt(0).toUpperCase() + a.slice(1))) + '</option>'; }).join('') +
         '</select></label>' +
         '<label class="ew-colwrap"' + (widget.config.agg === 'count' ? ' style="display:none"' : '') + '>' + escapeHtml(t('cwColumnLbl')) + '<select class="ew-col">' +
         numCols.map(function (c) { return '<option value="' + c.key + '"' + (widget.config.colKey === c.key ? ' selected' : '') + '>' + escapeHtml(c.label) + '</option>'; }).join('') +
         '</select></label>' +
-        '<label>' + escapeHtml(t('cwLabelLbl')) + '<input type="text" class="ew-label" value="' + escapeAttr(widget.config.label || '') + '"></label>' +
+        '<label>' + escapeHtml(t('cwLabelLbl')) + '<input type="text" class="ew-label" value="' + escapeAttr(widget.config.measureName && widget.config.label === widget.config.measureName ? measureLabel(widget.config.label) : widget.config.label || '') + '"></label>' +
         '</div>' +
         '<div class="fp-title" style="margin-top:10px">' + escapeHtml(t('kpiTargetSectionTitle')) + '</div>' +
         '<div class="fp-range">' +
@@ -4904,7 +3815,7 @@
       wireWidgetStyleSection(el, widget, itemEl, close);
       if (widget.type === 'kpi') {
         var aggSel = el.querySelector('.ew-agg'), colWrap = el.querySelector('.ew-colwrap');
-        aggSel.addEventListener('change', function () { colWrap.style.display = aggSel.value === 'count' ? 'none' : ''; });
+        aggSel.addEventListener('change', function () { colWrap.style.display = aggSel.value === 'count' || aggSel.value === 'formula' ? 'none' : ''; });
       } else if (widget.type === 'table') {
         var modeSel = el.querySelector('.ew-mode'), plainWrap = el.querySelector('.ew-plain-wrap'), pivotWrap = el.querySelector('.ew-pivot-wrap');
         modeSel.addEventListener('change', function () {
@@ -4919,10 +3830,11 @@
         applyWidgetStyleSection(el, widget);
         if (widget.type === 'kpi') {
           var agg = el.querySelector('.ew-agg').value;
-          widget.config.measureName = el.querySelector('.ew-measure') ? (el.querySelector('.ew-measure').value || null) : null;
+          var was = widget.config.measureName, lab = el.querySelector('.ew-label').value.trim();
+          if (agg === 'formula') agg = 'count'; else widget.config.measureName = null;
           widget.config.agg = agg;
           widget.config.colKey = agg === 'count' ? null : el.querySelector('.ew-col').value;
-          widget.config.label = el.querySelector('.ew-label').value.trim() || null;
+          widget.config.label = was && lab === measureLabel(was) ? widget.config.measureName : lab || null;
           var targetRaw = el.querySelector('.ew-target').value.trim();
           widget.config.target = targetRaw === '' ? null : parseFloat(targetRaw);
           widget.config.betterDirection = el.querySelector('.ew-target-dir').value;
@@ -4948,110 +3860,6 @@
     }, true);
   }
 
-  function dashboardBaseRows() {
-    var rows = state.rows.slice();
-    var filters = state.dashboardFilters || {};
-    Object.keys(filters).forEach(function (key) {
-      var vals = filters[key];
-      if (!Array.isArray(vals) || !vals.length) return;
-      rows = rows.filter(function (r) {
-        return vals.indexOf(dashValueKey(r[key])) !== -1;
-      });
-    });
-    var dateKey = state.dashboardDateCol;
-    if (dateKey) {
-      var from = state.dashboardDateFrom ? new Date(state.dashboardDateFrom + 'T00:00:00') : null;
-      var to = state.dashboardDateTo ? new Date(state.dashboardDateTo + 'T23:59:59.999') : null;
-      rows = rows.filter(function (r) {
-        var v = r[dateKey];
-        if (!(v instanceof Date) || isNaN(v)) return false;
-        if (from && v < from) return false;
-        if (to && v > to) return false;
-        return true;
-      });
-    }
-    return rows;
-  }
-
-  function dashboardFilterColumns() {
-    return sortByUniqCountAsc(state.columns.filter(function (c) {
-      return (c.type === 'category' || c.type === 'text') && uniqueValuesForFilter(c, state.rows).length <= 80;
-    }), state.rows).slice(0, 4);
-  }
-
-  function uniqueValuesForFilter(col, rows) {
-    var seen = {}, out = [];
-    (rows || state.rows).forEach(function (r) {
-      var k = dashValueKey(r[col.key]);
-      if (seen[k]) return;
-      seen[k] = true;
-      out.push(k);
-    });
-    return out.sort(function (a, b) { return String(a).localeCompare(String(b), locale()); });
-  }
-
-  function dashboardLocalDateString(d) { var y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,'0'), day=String(d.getDate()).padStart(2,'0'); return y+'-'+m+'-'+day; }
-
-  function dashboardQuickRange(kind, dateKey) {
-    if (!dateKey) return;
-    var dates = state.rows.map(function (r) { return r[dateKey]; }).filter(function (d) { return d instanceof Date && !isNaN(d); });
-    if (!dates.length) return;
-    var max = new Date(Math.max.apply(null, dates));
-    var start = new Date(max), end = new Date(max);
-    if (kind === 'today') { start.setHours(0,0,0,0); end.setHours(23,59,59,999); }
-    else if (kind === 'week') { var day = start.getDay() || 7; start.setDate(start.getDate() - day + 1); start.setHours(0,0,0,0); end.setHours(23,59,59,999); }
-    else if (kind === 'month') { start = new Date(max.getFullYear(), max.getMonth(), 1); end = new Date(max.getFullYear(), max.getMonth()+1, 0,23,59,59,999); }
-    else if (kind === 'lastMonth') { start = new Date(max.getFullYear(), max.getMonth()-1, 1); end = new Date(max.getFullYear(), max.getMonth(), 0,23,59,59,999); }
-    else if (kind === 'ytd') { start = new Date(max.getFullYear(),0,1); end = max; }
-    else { state.dashboardDateFrom=''; state.dashboardDateTo=''; renderDashboard(); return; }
-    state.dashboardDateFrom = dashboardLocalDateString(start);
-    state.dashboardDateTo = dashboardLocalDateString(end);
-    persistDebounced();
-    renderDashboard();
-  }
-
-  function renderDashboardFilters() {
-    var host = $('dashboardFilters');
-    if (!host) return;
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    if (!state.dashboardDateCol && dateCols.length) state.dashboardDateCol = dateCols[0].key;
-    var cats = dashboardFilterColumns();
-    var html = '<div class="db-filter-title">' + escapeHtml(t('dashboardFilterTitle')) + '</div>';
-    html += '<div class="db-filter-controls">';
-    if (dateCols.length) {
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardDateColLbl')) + '</span><select id="dashboardDateCol">' +
-        dateCols.map(function(c){ return '<option value="'+c.key+'"'+(state.dashboardDateCol===c.key?' selected':'')+'>'+escapeHtml(c.label)+'</option>'; }).join('') + '</select></label>';
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardFromLbl')) + '</span><input id="dashboardDateFrom" type="date" value="'+escapeAttr(state.dashboardDateFrom||'')+'"></label>';
-      html += '<label class="db-filter-field"><span>' + escapeHtml(t('dashboardToLbl')) + '</span><input id="dashboardDateTo" type="date" value="'+escapeAttr(state.dashboardDateTo||'')+'"></label>';
-      html += '<div class="db-quick"><button class="db-quick-btn" data-q="month" type="button">' + escapeHtml(t('dashboardThisMonth')) + '</button><button class="db-quick-btn" data-q="lastMonth" type="button">' + escapeHtml(t('dashboardLastMonth')) + '</button><button class="db-quick-btn" data-q="ytd" type="button">YTD</button><button class="db-quick-btn" data-q="all" type="button">' + escapeHtml(t('dashboardAllTime')) + '</button></div>';
-    }
-    cats.forEach(function(c, idx){
-      var selected = state.dashboardFilters[c.key] || [];
-      var vals = uniqueValuesForFilter(c, state.rows);
-      html += '<label class="db-filter-field"><span>'+escapeHtml(c.label)+'</span><select class="db-cat-filter" data-col="'+c.key+'">' +
-        '<option value="__all__"'+(selected.length===0?' selected':'')+'>'+escapeHtml(t('dashboardAllValues'))+'</option>' +
-        vals.map(function(v){ return '<option value="'+escapeAttr(v)+'"'+(selected.indexOf(v)!==-1?' selected':'')+'>'+escapeHtml(v)+'</option>'; }).join('') + '</select></label>';
-    });
-    html += '<button class="btn sm db-reset" id="dashboardFilterReset" type="button">' + escapeHtml(t('dashboardResetFilters')) + '</button></div>';
-    host.innerHTML = html;
-    var dateSel = $('dashboardDateCol'); if (dateSel) dateSel.addEventListener('change', function(){ state.dashboardDateCol=this.value||null; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    var from = $('dashboardDateFrom'); if (from) from.addEventListener('change', function(){ state.dashboardDateFrom=this.value||''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    var to = $('dashboardDateTo'); if (to) to.addEventListener('change', function(){ state.dashboardDateTo=this.value||''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    [].forEach.call(host.querySelectorAll('.db-quick-btn'), function(btn){ btn.addEventListener('click', function(){ dashboardQuickRange(btn.getAttribute('data-q'), state.dashboardDateCol); }); });
-    [].forEach.call(host.querySelectorAll('.db-cat-filter'), function(sel){
-      sel.addEventListener('change', function(){
-        var col=sel.getAttribute('data-col');
-        var value = sel.value;
-        state.dashboardFilters[col] = value === '__all__' ? [] : [value];
-        state.drill = null; updateDrillBanner();
-        persistDebounced();
-        renderDashboard();
-      });
-    });
-    $('dashboardFilterReset').addEventListener('click', function(){ state.dashboardFilters={}; state.dashboardDateFrom=''; state.dashboardDateTo=''; state.drill=null; updateDrillBanner(); persistDebounced(); renderDashboard(); });
-    if(window.TanotDashboardHooks && typeof window.TanotDashboardHooks.afterDashboardFiltersRender === 'function'){ try{window.TanotDashboardHooks.afterDashboardFiltersRender();}catch(hookErr2){console.error(hookErr2);} }
-  }
-
   function dashboardDataQuality(rows) {
     if (!state.columns.length || !state.rows.length) return 100;
     /* ไฟล์ใหญ่: คะแนนเป็นตัวชี้วัดเพื่อ Dashboard ไม่จำเป็นต้องสแกนทุก cell ทุกครั้งที่ filter เปลี่ยน
@@ -5070,306 +3878,34 @@
     return Math.max(0, Math.min(100, (completeness * 0.65 + validity * 0.35) * 100));
   }
 
-  function renderDashboardInsights(rows, fullRows) {
-    var card = $('dashboardInsightsCard'), body = $('dashboardInsights');
-    if (!card || !body) return;
-    if (!rows.length) { card.style.display='none'; return; }
-    var insights=[];
-    var pct = fullRows.length ? (rows.length/fullRows.length*100) : 100;
-    insights.push(t('dashboardDataQuality', {pct: dashboardDataQuality(rows).toLocaleString(locale(), {maximumFractionDigits:0})}));
-    if (rows.length !== fullRows.length) insights.push(t('dashboardInsightFiltered', {n: rows.length.toLocaleString(locale()), pct: pct.toLocaleString(locale(), {maximumFractionDigits:1})}));
-    var numCols = state.columns.filter(function(c){return c.type==='number';});
-    numCols.filter(function(c){ return !/^Column\s*\d+$/i.test(String(c.label||'').trim()); }).slice(0,2).forEach(function(c){ var s=statOf(rows,c.key); if(s) insights.push(t('dashboardInsightTotal',{col:c.label,val:s.sum.toLocaleString(locale(),{maximumFractionDigits:2})})); });
-    /* Stage 9 (บั๊กเดียวกันกับที่เจอใน Attention Center): เช็คแค่ "Column N" ภาษาอังกฤษ ไม่ครอบคลุม
-       "คอลัมน์ N" ภาษาไทย (ดู colFallback ในดิกชันนารี) แก้ให้ครอบคลุมทั้งสองภาษา */
-    var cat = dashboardFilterColumns().filter(function(c){ return !/^(Column|คอลัมน์)\s*\d+$/i.test(String(c.label||'').trim()); })[0];
-    if(cat){ var freq={}; rows.forEach(function(r){var k=dashValueKey(r[cat.key]); freq[k]=(freq[k]||0)+1;}); var ks=Object.keys(freq); if(ks.length){ var top=ks.reduce(function(a,b){return freq[b]>freq[a]?b:a;}); insights.push(t('dashboardInsightTop',{col:cat.label,val:top,n:freq[top].toLocaleString(locale())})); } }
-    var domain=detectDomain();
-    if(domain && domain.id==='maintenance'){
-      var roleMap=matchDomainRoles(state.columns, DOMAIN_ROLES.maintenance).roles;
-      if(roleMap.overdue){ var n=rows.filter(function(r){var v=String(r[roleMap.overdue.key]||'').toLowerCase(); return /overdue|เกิน|ล่าช้า|late/.test(v);}).length; if(n) insights.push(t('dashboardInsightOverdue',{n:n.toLocaleString(locale())})); }
-    }
-    body.innerHTML = insights.slice(0,4).map(function(x){return '<div class="insight-item"><span class="insight-dot">•</span><span>'+escapeHtml(x)+'</span></div>';}).join('');
-    card.style.display='block';
-  }
-
-  /* Stage 9 (ตามที่ผู้ใช้ขอ): "Attention Center" ของแท็บ Analytics — เดิมมีแค่โครง HTML/CSS รอไว้
-     (#dashboardAttentionCard/#dashboardAttentionBody) ไม่เคยมี JS เติมเนื้อหาเลย ทำงานกับข้อมูลทั้งหมด
-     แบบทั่วไป (ไม่ผูกกับ template ใดๆ ต่างจาก Project Control) ตรวจจับคอลัมน์เองอัตโนมัติเหมือนกล่อง
-     Key Insights ที่มีอยู่แล้ว แต่ละกล่องคลิกแล้วกรองตารางได้ทันที (ใช้ setDrill/setDrillPredicate) */
-  function detectAttentionDateCol() {
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    if (!dateCols.length) return null;
-    var pref = dateCols.filter(function (c) { return /due|deadline|finish|end|กำหนด|สิ้นสุด|เสร็จ/i.test(c.label || ''); })[0];
-    return pref || dateCols[0];
-  }
-  function renderAttentionCenter(rows) {
-    var card = $('dashboardAttentionCard'), body = $('dashboardAttentionBody');
-    if (!card || !body) return;
-    if (!rows.length) { card.style.display = 'none'; return; }
-    var tiles = [];
-    var today = new Date(); today.setHours(0, 0, 0, 0);
-
-    var dueCol = detectAttentionDateCol();
-    if (dueCol) {
-      var overdueRows = rows.filter(function (r) { var v = r[dueCol.key]; return v instanceof Date && !isNaN(v) && v < today; });
-      if (overdueRows.length) tiles.push({
-        l: 'Overdue', v: overdueRows.length, s: dueCol.label, c: 'bad',
-        drill: function () { setDrillPredicate('Attention', 'Overdue', function (r) { var v = r[dueCol.key]; return v instanceof Date && !isNaN(v) && v < today; }); }
-      });
-    }
-
-    var checkCols = state.columns.slice(0, 20);
-    var missingRows = rows.filter(function (r) { return checkCols.some(function (c) { var v = r[c.key]; return v === null || v === undefined || v === ''; }); });
-    if (missingRows.length) tiles.push({
-      l: 'Missing Data', v: missingRows.length, s: 'rows with blank fields', c: 'warn',
-      drill: function () { setDrillPredicate('Attention', 'Missing data', function (r) { return checkCols.some(function (c) { var v = r[c.key]; return v === null || v === undefined || v === ''; }); }); }
-    });
-
-    /* Stage 9 (บั๊กที่เจอระหว่างทดสอบ): ตัวกรอง "ชื่อคอลัมน์ทั่วไปอัตโนมัติ" เดิมเช็คแค่ /^Column\s*\d+$/i
-       (อังกฤษเท่านั้น) แต่ label จริงที่ผู้ใช้เห็นเป็นภาษาไทยคือ "คอลัมน์ {n}" (ดู colFallback ในดิกชันนารี)
-       เลยหลุดผ่านไปได้ ทำให้เจอ "Top: คอลัมน์ 9 = (ว่าง)" ซึ่งไม่มีประโยชน์อะไร (คอลัมน์นี้ว่างเกือบหมด)
-       แก้ 2 ชั้น: (1) เช็คทั้งสองภาษา (2) ไล่ลองคอลัมน์ถัดไปถ้าค่าที่พบมากที่สุดในคอลัมน์นั้นคือค่าว่างเปล่า
-       แทนที่จะยอมรับคอลัมน์แรกที่เจอเสมอ */
-    var catCandidates = dashboardFilterColumns().filter(function (c) { return !/^(Column|คอลัมน์)\s*\d+$/i.test(String(c.label || '').trim()); });
-    var cat = null, top = null, topFreq = 0;
-    for (var ci = 0; ci < catCandidates.length; ci++) {
-      var freq = {}; rows.forEach(function (r) { var k = dashValueKey(r[catCandidates[ci].key]); freq[k] = (freq[k] || 0) + 1; });
-      var ks = Object.keys(freq).filter(function (k) { return k !== t('emptyValueLabel'); });
-      if (!ks.length) continue;
-      var candTop = ks.reduce(function (a, b) { return freq[b] > freq[a] ? b : a; });
-      cat = catCandidates[ci]; top = candTop; topFreq = freq[candTop]; break;
-    }
-    if (cat) {
-      tiles.push({ l: 'Top: ' + cat.label, v: top, s: topFreq.toLocaleString(locale()) + ' rows', c: 'info', drill: function () { setDrill(cat.key, cat.label, top); } });
-    }
-
-    var numCol = state.columns.filter(function (c) { return c.type === 'number'; })[0];
-    if (numCol) {
-      var vals = rows.map(function (r) { return Number(r[numCol.key]); }).filter(function (n) { return isFinite(n); });
-      if (vals.length >= 4) {
-        var mean = vals.reduce(function (s, n) { return s + n; }, 0) / vals.length;
-        var sd = Math.sqrt(vals.reduce(function (s, n) { return s + (n - mean) * (n - mean); }, 0) / vals.length);
-        if (sd > 0) {
-          var outlierRows = rows.filter(function (r) { var v = Number(r[numCol.key]); return isFinite(v) && Math.abs((v - mean) / sd) > 2; });
-          if (outlierRows.length) tiles.push({
-            l: 'Unusual: ' + numCol.label, v: outlierRows.length, s: '> 2σ from average', c: 'info',
-            drill: function () { setDrillPredicate('Attention', 'Unusual ' + numCol.label, function (r) { var v = Number(r[numCol.key]); return isFinite(v) && Math.abs((v - mean) / sd) > 2; }); }
-          });
-        }
-      }
-    }
-
-    if (!tiles.length) { card.style.display = 'none'; return; }
-    body.innerHTML = tiles.map(function (x, i) {
-      return '<div class="stat-card project-attention-card ' + x.c + '" data-attn-i="' + i + '" role="button" tabindex="0"><div class="pa-label">' + escapeHtml(x.l) + '</div><div class="pa-value">' + escapeHtml(String(x.v)) + '</div><div class="pa-sub">' + escapeHtml(x.s) + '</div></div>';
-    }).join('');
-    [].forEach.call(body.querySelectorAll('[data-attn-i]'), function (el) {
-      var x = tiles[+el.getAttribute('data-attn-i')];
-      el.addEventListener('click', x.drill);
-    });
-    card.style.display = 'block';
-  }
-
-  function applyDashboardViewMode() {
-    var mode = state.dashboardViewMode || 'executive';
-    var nodes = {
-      insights: $('dashboardInsightsCard'), domain: $('domainDashboardCard'), num: $('numStatCard'),
-      bar: $('barChartCard'), line: $('lineChartCard'), pie: $('pieChartCard'), table: $('dashTableCard'), empty: $('dashboardEmptyCard')
-    };
-    Object.keys(nodes).forEach(function(k){ if(nodes[k]) nodes[k].style.display = nodes[k].style.display; });
-    if(mode === 'analysis') {
-      if(nodes.table) nodes.table.style.display = 'none';
-    } else if(mode === 'table') {
-      ['insights','domain','num','bar','line','pie','empty'].forEach(function(k){ if(nodes[k]) nodes[k].style.display='none'; });
-    }
-    var sel = $('dashboardViewModeSel'); if(sel) sel.value = mode;
-  }
-
   function renderDashboard() {
-    if (state.rows && state.rows.length) document.dispatchEvent(new CustomEvent('tanot:rd-data')); // report-dashboard.modules.js โหลดโมดูลแม่แบบตามต้องการ
     applyDashboardBg();
-    renderDashboardFilters();
-    var preDrillRows = dashboardBaseRows();
-    var rows = state.drill ? preDrillRows.filter(matchesDrill) : preDrillRows;
-    renderDomainDashboard(rows);
-    renderDashboardInsights(rows, state.rows);
-    renderAttentionCenter(rows);
-    var numCols = state.columns.filter(function (c) { return c.type === 'number'; });
-    var dateCols = state.columns.filter(function (c) { return c.type === 'date'; });
-    /* เรียงคอลัมน์หมวดหมู่จากค่าไม่ซ้ำน้อยไปมาก — คอลัมน์ที่ค่าซ้ำกันบ่อย (เช่น "ประเภท") เหมาะเป็นแกน
-       กราฟแท่ง/วงกลมมากกว่าคอลัมน์ที่ค่าไม่ซ้ำเกือบทุกแถว (เช่น "ชื่อสินค้า" ที่บังเอิญถูกเดาเป็น category
-       เพราะมีข้อมูลน้อยแถว) กันกราฟแท่งมี 1 แท่งต่อ 1 แถวซึ่งไม่มีประโยชน์อะไร — เป็นแค่ค่าเริ่มต้นแนะนำ
-       ผู้ใช้เปลี่ยนได้เองเสมอผ่าน dropdown ของแต่ละการ์ด */
-    var catCols = sortByUniqCountAsc(state.columns.filter(function (c) { return c.type === 'category'; }), rows);
-    var anyRendered = false;
-
-    /* ── สรุปตัวเลข (การ์ดสถิติ sum/avg/min/max ต่อคอลัมน์ตัวเลข สูงสุด 4 คอลัมน์) ── */
-    if (numCols.length && rows.length) {
-      var html = '';
-      var numStatAccent = state.cardColors.numStat && state.cardColors.numStat.accent;
-      numCols.slice(0, 4).forEach(function (col) {
-        var s = statOf(rows, col.key);
-        if (!s) return;
-        var trendHtml = '';
-        var dateForTrend = state.dashboardDateCol || (state.columns.filter(function(c){return c.type==='date';})[0] || {}).key;
-        if (dateForTrend) {
-          var validDates = rows.map(function(r){return r[dateForTrend];}).filter(function(d){return d instanceof Date && !isNaN(d);});
-          if(validDates.length){
-            var maxD = new Date(Math.max.apply(null,validDates));
-            var curB = periodBoundsFromMaxDate(maxD,0), prevB = periodBoundsFromMaxDate(maxD,1);
-            var curV = aggValuesInRange(rows,dateForTrend,col.key,'sum',curB.start,curB.end), prevV = aggValuesInRange(rows,dateForTrend,col.key,'sum',prevB.start,prevB.end);
-            if(curV !== null && prevV !== null && prevV !== 0){ var delta=((curV-prevV)/Math.abs(prevV))*100; trendHtml='<div class="stat-trend '+(delta>=0?'up':'down')+'">'+(delta>=0?'↑':'↓')+' '+Math.abs(delta).toLocaleString(locale(),{maximumFractionDigits:1})+'% · '+escapeHtml(t('dashboardVsPrevious'))+'</div>'; }
-          }
-        }
-        html += '<div class="stat-tile"><div class="lbl">' + escapeHtml(col.label) + '</div>' +
-          '<div class="val"' + (numStatAccent ? ' style="color:' + numStatAccent + '"' : '') + '>' + s.sum.toLocaleString(locale(), { maximumFractionDigits: 2 }) + '</div>' + trendHtml +
-          '<div class="sub">' + t('statTileSub', {
-            avg: s.avg.toLocaleString(locale(), { maximumFractionDigits: 2 }),
-            min: s.min.toLocaleString(locale(), { maximumFractionDigits: 2 }),
-            max: s.max.toLocaleString(locale(), { maximumFractionDigits: 2 })
-          }) + '</div></div>';
-      });
-      if (html) { $('numStatRow').innerHTML = html; $('numStatCard').style.display = 'block'; applyCardColor('numStatCard', 'numStat'); anyRendered = true; }
-      else $('numStatCard').style.display = 'none';
-    } else $('numStatCard').style.display = 'none';
-
-    var hasChartJs = typeof Chart !== 'undefined';
-
-    /* ── การ์ด 1: คอลัมน์หมวดหมู่ × คอลัมน์ตัวเลข (เลือกคอลัมน์+ชนิดกราฟเองได้ทั้งหมด ค่าเริ่มต้นให้ระบบเดา) ── */
-    destroyChart('bar');
-    if (hasChartJs && catCols.length && rows.length) {
-      var barCat = resolveColChoice(state.chartChoice.barCat, catCols, catCols[0]);
-      var barNum = state.chartChoice.barNum === '' ? null : resolveColChoice(state.chartChoice.barNum, numCols, numCols[0]);
-      var barType = state.chartType.slot1 || 'bar';
-      fillSelect($('barCatSel'), catCols, barCat.key);
-      fillSelect($('barNumSel'), numCols, barNum ? barNum.key : '', t('countOption'));
-      $('barTypeSel').value = barType;
-      var barEntries = aggregateByCategory(rows, barCat.key, barNum ? barNum.key : null);
-      /* Stage 7 (ตามที่ผู้ใช้ขอ): ตัดไอคอน CHART_TYPE_ICON ออกจากหัวข้อกราฟนี้ (กราฟที่ย้ายไป Project
-         Control) เหลือแค่ข้อความล้วน */
-      $('barChartTitle').textContent = (barNum ? t('barChartTitleWithNum', { cat: barCat.label, num: barNum.label }) : t('barChartTitleCount', { cat: barCat.label }));
-      var barCfg = buildChartConfig(barType, barEntries.map(function (e) { return e[0]; }), barEntries.map(function (e) { return e[1]; }), cardColorAccent('bar'));
-      barCfg.options.onClick = function (evt, els) {
-        if (!els || !els.length) return;
-        var label = barEntries[els[0].index][0];
-        if (label === t('otherBucket')) return; // รวมหลายค่า กรองเป็นค่าเดียวไม่ได้จริง
-        setDrill(barCat.key, barCat.label, label);
-      };
-      charts.bar = new Chart($('barChart').getContext('2d'), barCfg);
-      $('barChartCard').style.display = 'block'; applyCardColor('barChartCard', 'bar'); anyRendered = true;
-    } else $('barChartCard').style.display = 'none';
-
-    /* ── การ์ด 2: คอลัมน์วันที่ × คอลัมน์ตัวเลข (เลือกคอลัมน์+ชนิดกราฟเองได้ทั้งหมด) ── */
-    destroyChart('line');
-    if (hasChartJs && dateCols.length && rows.length) {
-      var lineDate = resolveColChoice(state.chartChoice.lineDate, dateCols, dateCols[0]);
-      var lineNum = state.chartChoice.lineNum === '' ? null : resolveColChoice(state.chartChoice.lineNum, numCols, numCols[0]);
-      var lineType = state.chartType.slot2 || 'line';
-      fillSelect($('lineDateSel'), dateCols, lineDate.key);
-      fillSelect($('lineNumSel'), numCols, lineNum ? lineNum.key : '', t('countOption'));
-      $('lineTypeSel').value = lineType;
-      var lineEntries = aggregateByDate(rows, lineDate.key, lineNum ? lineNum.key : null);
-      /* เส้นแนวโน้ม/พยากรณ์มีความหมายเฉพาะตอนเป็นกราฟเส้นจริงๆ (ลากเส้นตรงต่อยอดได้) — ชนิดอื่น (แท่ง/วงกลม)
-         ปิดช่องกาไว้ก่อนกันสับสน แต่ยังจำค่าที่เคยติ๊กไว้ใน state ต่อเผื่อสลับกลับมาเป็นเส้นอีกครั้ง */
-      var lineNumLabel = lineNum ? lineNum.label + ' · ' + t('cwAggSum') : t('unitRows');
-      $('trendlineChk').disabled = lineType !== 'line';
-      $('trendlineChk').checked = !!state.chartChoice.lineTrend;
-      if (lineEntries.length >= 2) {
-        $('lineChartTitle').textContent = (lineNum ? t('lineChartTitleWithNum', { num: lineNum.label, date: lineDate.label }) : t('lineChartTitleCount', { date: lineDate.label }));
-        var lineCfg = buildChartConfig(lineType, lineEntries.map(function (e) { return e[0]; }), lineEntries.map(function (e) { return e[1]; }), cardColorAccent('line'));
-        if (lineType === 'line' && state.chartChoice.lineTrend) {
-          addTrendlineToLineConfig(lineCfg, lineEntries.map(function (e) { return e[0]; }), lineEntries.map(function (e) { return e[1]; }), lineNumLabel);
-        }
-        lineCfg.options.onClick = function (evt, els) {
-          if (!els || !els.length || els[0].index >= lineEntries.length) return; // จุดพยากรณ์ที่ต่อเพิ่มไม่มีแถวข้อมูลจริงให้กรอง
-          var label = lineEntries[els[0].index][0];
-          setDrill(lineDate.key, lineDate.label, label);
-        };
-        charts.line = new Chart($('lineChart').getContext('2d'), lineCfg);
-        $('lineChartCard').style.display = 'block'; applyCardColor('lineChartCard', 'line'); anyRendered = true;
-        setChartEmptyNote('lineChartCard', false);
-      } else {
-        $('lineChartCard').style.display = 'block';
-        setChartEmptyNote('lineChartCard', true, 'Not enough time points to show a trend with the current filter.');
-      }
-    } else $('lineChartCard').style.display = 'none';
-
-    /* ── การ์ด 3: สัดส่วนจำนวนแถวตามคอลัมน์หมวดหมู่ (เลือกคอลัมน์+ชนิดกราฟเองได้ ดีฟอลต์คอลัมน์ที่ 2
-       ถ้ามี กันซ้ำมุมมองกับการ์ด 1) ── */
-    destroyChart('pie');
-    if (hasChartJs && catCols.length && rows.length) {
-      var pieDefault = catCols.length > 1 ? catCols[1] : catCols[0];
-      var pieCat = resolveColChoice(state.chartChoice.pieCat, catCols, pieDefault);
-      var pieType = state.chartType.slot3 || 'doughnut';
-      fillSelect($('pieCatSel'), catCols, pieCat.key);
-      $('pieTypeSel').value = pieType;
-      var pieEntries = aggregateByCategory(rows, pieCat.key, null);
-      $('pieChartTitle').textContent = t('pieChartTitleTpl', { cat: pieCat.label });
-      var pieCfg = buildChartConfig(pieType, pieEntries.map(function (e) { return e[0]; }), pieEntries.map(function (e) { return e[1]; }), cardColorAccent('pie'));
-      pieCfg.options.onClick = function (evt, els) {
-        if (!els || !els.length) return;
-        var label = pieEntries[els[0].index][0];
-        if (label === t('otherBucket')) return;
-        setDrill(pieCat.key, pieCat.label, label);
-      };
-      charts.pie = new Chart($('pieChart').getContext('2d'), pieCfg);
-      $('pieChartCard').style.display = 'block'; applyCardColor('pieChartCard', 'pie'); anyRendered = true;
-    } else $('pieChartCard').style.display = 'none';
-
-    /* ── ตารางข้อมูล (อ่านอย่างเดียว) แสดงในแดชบอร์ดเลย ไม่ต้องสลับแท็บไปมา — ใช้ rows ชุดเดียวกับกราฟ
-       (ผ่าน drill แล้ว) ส่วนตารางแก้ไขได้เต็มรูปแบบยังอยู่ที่แท็บ "ตาราง (แก้ไข)" เหมือนเดิม ── */
-    if (renderDashboardTable(rows)) anyRendered = true;
-
-    if (!hasChartJs) {
-      $('dashboardEmptyCard').style.display = 'block';
-      $('dashboardEmptyCard').querySelector('.mini').textContent = t('chartLibFail');
-    } else if (!anyRendered) {
-      $('dashboardEmptyCard').style.display = 'block';
-      $('dashboardEmptyCard').querySelector('.mini').textContent = rows.length
-        ? t('noChartPossible')
-        : t('noRowsMatch');
-    } else {
-      $('dashboardEmptyCard').style.display = 'none';
-    }
-    applyDashboardViewMode();
+    if (!state.rows.length) return;
+    (currentView === 'client' ? window.ReportClient : window.ReportView).render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
+      setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
+      showRow: function (row, title) { state.filters = {}; state.globalQuery = title; $('globalSearch').value = title; state.page = 1; setView('table'); } });
   }
 
   /* ══════════════════ Stage 4: บันทึกหลายรายงาน ══════════════════
      'บันทึกเป็นรายงาน' ผูกงานปัจจุบันเข้ากับรายการถาวรใน store 'reports' — หลังจากนั้น persistDebounced()
      (ด้านบน) จะ autosave เข้ารายงานนี้ต่อทุกครั้งที่แก้ไข ไม่ต้องกดบันทึกซ้ำเอง */
+  function fileBase(name) { return (name || t('reportDefaultBase')).replace(/\.[^.]+$/, ''); }
   function updateSaveUI() {
-    if (state.reportId) {
-      $('saveReportBtn').querySelector('span').textContent = t('savedReportBtn', { name: state.reportName });
-    } else {
-      $('saveReportBtn').querySelector('span').textContent = t('saveReportBtn');
-      setSaveStatus('', '');
-    }
+    $('reportName').textContent = state.reportName || fileBase(state.fileName);
+    $('saveReportBtn').style.display = state.reportId ? 'none' : '';
+    setSaveStatus('', '');
   }
   function saveAsReport() {
-    if (state.reportId) {
-      // ผูกอยู่แล้ว — ปุ่มนี้ทำหน้าที่ "บันทึกตอนนี้เลย" เผื่อไม่อยากรอ autosave debounce
-      persistDebounced();
-      setSaveStatus(t('saveStatusSaving'), '');
-      return;
-    }
-    var initialName=(state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '');
-    whitePrompt(t('saveAsReportPrompt'), initialName, function(name){
-      var rec = { name: name, fileName: state.fileName, sheetName: state.activeSheet,
-      combineMode: state.combineMode, sheetNames: state.sheetNames,
-      columns: state.columns, rows: state.rows, nextRowId: state.nextRowId, customWidgets: state.customWidgets,
-      dashboardFilters: state.dashboardFilters, dashboardDateCol: state.dashboardDateCol, dashboardDateFrom: state.dashboardDateFrom, dashboardDateTo: state.dashboardDateTo, dashboardViewMode: state.dashboardViewMode,
-      cardColors: state.cardColors, customBg: state.customBg, dashboardBg: state.dashboardBg, condFormat: state.condFormat,
-      freezeCols: state.freezeCols, groupBy: state.groupBy, groupSubtotalCol: state.groupSubtotalCol, savedAt: Date.now() };
-    dbAddReport(rec).then(function (id) {
-      state.reportId = id; state.reportName = name;
-      updateSaveUI();
-      setSaveStatus(t('saveStatusSavedNamed', { name: name }), 'ok');
-      persistDebounced(); // อัปเดต draft ปัจจุบันให้มี reportId ผูกไว้ด้วย กัน resume แล้วหลุดการเชื่อมโยง
-    }, function () {
-      setSaveStatus(t('saveStatusFail'), 'err');
-    });
-    });
+    whitePrompt(t('saveAsReportPrompt'), fileBase(state.fileName), function(name){
+      dbAddReport(reportData({ name: name })).then(function (id) {
+        state.reportId = id; state.reportName = name;
+        updateSaveUI();
+        setSaveStatus(t('saveStatusSavedNamed', { name: name }), 'ok');
+        persistDebounced(); // อัปเดต draft ปัจจุบันให้มี reportId ผูกไว้ด้วย กัน resume แล้วหลุดการเชื่อมโยง
+      }, function () {
+        setSaveStatus(t('saveStatusFail'), 'err');
+      });
+    }, t('saveBtn'), t('cancelBtn'));
   }
   function relativeTime(ts) {
     var mins = Math.round((Date.now() - ts) / 60000);
@@ -5379,21 +3915,26 @@
     if (hrs < 24) return t('hrsAgo', { n: hrs });
     return new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
   }
+  var KIND_ICON = { none: 'chart-column', maintenance: 'wrench', project: 'folder', legal: 'scale', risk: 'triangle-alert', finance: 'wallet', reading: 'book-open',
+    safety: 'shield', hr: 'users', itops: 'cpu', kpidashboard: 'chart-column', organizational: 'building-2' };
+  function kindName(id) { return t('domain' + id.charAt(0).toUpperCase() + id.slice(1) + 'Option'); }
   function renderReportsList() {
     dbListReports().then(function (reports) {
       reports.sort(function (a, b) { return (b.savedAt || 0) - (a.savedAt || 0); });
-      if (!reports.length) { $('reportsCard').style.display = 'none'; $('reportsList').innerHTML = ''; return; }
-      $('reportsCard').style.display = 'block';
-      $('reportsMeta').textContent = t('reportsMeta', { n: reports.length.toLocaleString(locale()) });
+      if (state.rows.length) return; // เปิดรายงานไปแล้วระหว่างอ่านรายการ
+      renderResumeInfo();
+      $('reportsCard').style.display = reports.length || lastSavedResume ? 'block' : 'none';
       var html = '';
       reports.forEach(function (r) {
-        html += '<div class="list-row" data-id="' + r.id + '">' +
-          '<div class="grow"><div class="title">' + escapeHtml(r.name) + '</div>' +
-          '<div class="meta">' + t('reportRowMeta', { n: (r.rows ? r.rows.length.toLocaleString(locale()) : 0), time: relativeTime(r.savedAt) }) + '</div></div>' +
+        /* รายงานเก่าไม่มีฟิลด์แบบรายงาน → เดาจากหัวคอลัมน์ */
+        var kind = r.domainOverride || window.ReportModel.detect(r.columns || []) || 'none', icon = KIND_ICON[kind] || KIND_ICON.none;
+        html += '<div class="rd-row" data-id="' + r.id + '">' +
+          '<button type="button" class="list-row open-report" data-id="' + r.id + '"><span class="lead"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + icon + '"/></svg></span>' +
+          '<span class="grow"><span class="title">' + escapeHtml(r.name) + '</span>' +
+          '<span class="meta">' + escapeHtml(t('reportRowMeta', { kind: kindName(kind), time: relativeTime(r.savedAt) })) + '</span></span></button>' +
           '<div class="ractions">' +
-          '<button type="button" class="btn sm open-report" data-id="' + r.id + '">' + escapeHtml(t('openBtn')) + '</button>' +
-          '<button type="button" class="btn sm icon rename-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('renameBtn') || 'Rename') + '"><svg class="ome-icon"><use href="icons.svg#i-pencil"/></svg></button>' +
-          '<button type="button" class="btn sm icon danger del-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('deleteBtn') || 'Delete') + '"><svg class="ome-icon"><use href="icons.svg#i-trash-2"/></svg></button>' +
+          '<button type="button" class="btn ghost icon rename-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('renameBtn')) + '" title="' + escapeAttr(t('renameBtn')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg></button>' +
+          '<button type="button" class="btn ghost icon del-report" data-id="' + r.id + '" aria-label="' + escapeAttr(t('deleteBtn')) + '" title="' + escapeAttr(t('deleteBtn')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button>' +
           '</div></div>';
       });
       $('reportsList').innerHTML = html;
@@ -5409,36 +3950,14 @@
     });
   }
   function openReport(id) {
+    if (lastSavedResume) return fileDraft().then(function () { openReport(id); });
     dbGetReport(id).then(function (rec) {
       if (!rec) { renderReportsList(); return; }
-      state.fileName = rec.fileName; state.activeSheet = rec.sheetName;
-      /* rec.sheetNames เพิ่มมาทีหลัง (โหมดรวมชีต) — รายงานเก่าก่อนหน้านี้ไม่มีฟิลด์นี้ ให้ fallback เป็นชีตเดียว */
-      state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
-      state.combineMode = !!rec.combineMode;
-      state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId;
+      /* รายงานที่บันทึกก่อนมีฟิลด์นี้: เลย์เอาต์ที่ตั้งไว้อยู่ในงานล่าสุดเท่านั้น */
+      if (!rec.savedLayouts && lastCurrent && lastCurrent.reportId === id) { rec.savedLayouts = lastCurrent.savedLayouts; rec.chartRanking = lastCurrent.chartRanking; }
       state.reportId = rec.id; state.reportName = rec.name;
-      state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null; state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || ''; state.dashboardViewMode = rec.dashboardViewMode || 'executive';
-      state.filters = {}; state.globalQuery = ''; state.sortCol = null; state.sortDir = null;
-      state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-      state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = rec.customWidgets || [];
-    state.cardColors = rec.cardColors || {};
-    state.customBg = rec.customBg || null;
-    state.dashboardBg = rec.dashboardBg || null;
-    state.condFormat = rec.condFormat || {};
-    // เข้ากันได้กับรายงานเก่าที่บันทึกไว้ก่อนรองรับตรึงหลายคอลัมน์ (มีแค่ freezeFirstCol true/false)
-    state.freezeCols = rec.freezeCols != null ? (+rec.freezeCols || 0) : (rec.freezeFirstCol ? 1 : 0);
-    state.groupBy = rec.groupBy || null; state.groupSubtotalCol = rec.groupSubtotalCol || null; state.collapsedGroups = {};
-      updateDrillBanner(); updateSaveUI();
-      $('uploadCard').style.display = 'none'; $('templateDownloadCard').style.display = 'none';
-      $('reportsCard').style.display = 'none'; $('resumeCard').style.display = 'none';
-      $('dataMeta').textContent = (state.fileName || rec.name) + dataMetaSheetSuffix() + ' · ' + state.rows.length.toLocaleString(locale()) + ' ' + t('unitRows');
-      $('viewTabs').style.display = 'flex';
-      setView('dashboard');
-      persistDebounced();
+      applyReportData(rec);
+      showReport();
     });
   }
   function renameReport(id) {
@@ -5450,26 +3969,18 @@
           if (state.reportId === id) { state.reportName = name; updateSaveUI(); }
           renderReportsList();
         });
-      });
+      }, t('saveBtn'), t('cancelBtn'));
     });
   }
   function deleteReport(id) {
     dbGetReport(id).then(function (rec) {
       if (!rec) return;
-      whiteConfirm('Delete report', t('deleteReportConfirm', { name: rec.name }), function(){ dbDeleteReport(id).then(function () {
-        if (state.reportId === id) { state.reportId = null; state.reportName = null; updateSaveUI(); persistDebounced(); }
-        renderReportsList();
-      }); }, 'Delete', 'Cancel');
-      return;
-      dbDeleteReport(id).then(function () {
-        if (state.reportId === id) { state.reportId = null; state.reportName = null; updateSaveUI(); persistDebounced(); }
-        renderReportsList();
-      });
+      whiteConfirm(t('confirmTitle'), t('deleteReportConfirm', { name: rec.name }), function(){ dbDeleteReport(id).then(renderReportsList); }, t('deleteBtn'), t('cancelBtn'));
     });
   }
 
   /* ══════════════════ Stage 5: ส่งออก ══════════════════ */
-  function exportFileBase() { return (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
+  function exportFileBase() { return (currentView === 'client' ? t('clientFile') + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
   function buildExportRows() {
     /* จัดรูปแบบวันที่เป็นสตริง yyyy-mm-dd เองตรงๆ แทนที่จะส่ง Date object ดิบเข้า SheetJS —
        กันพฤติกรรมแปลง Date เป็นเลขลำดับวันของ Excel/รูปแบบอื่นที่ควบคุมไม่ได้ ให้ไฟล์ที่ส่งออกอ่านง่าย
@@ -5507,81 +4018,19 @@
     var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' }); // BOM กัน Excel เปิดภาษาไทยเพี้ยน
     downloadBlob(blob, exportFileBase() + '.csv');
   }
-  /* ── ส่งออกตารางในแดชบอร์ด (ตามที่กำลังเห็นจริง — ผ่านตัวกรองของตารางนี้แล้ว และถ้าอยู่โหมด Pivot
-     ก็ส่งออกเป็นตารางไขว้ที่คำนวณแล้ว ไม่ใช่ข้อมูลดิบ) — ต่างจากปุ่ม Excel/CSV ที่แท็บ "ตาราง (แก้ไข)"
-     ซึ่งส่งออกข้อมูลดิบทั้งหมดเสมอ ไม่คำนึงถึงตัวกรอง/Pivot ที่ตั้งไว้ในแดชบอร์ด ไม่จำกัดจำนวนแถว/คอลัมน์
-     ไม่ซ้ำกันแบบที่ตารางบนจอจำกัดไว้ (จำกัดไว้กันตารางแสดงผลอืด ไม่ใช่ข้อจำกัดของไฟล์ที่ส่งออกได้) */
-  function buildDashTableExportRows() {
-    var rows = lastDashRows.filter(matchesDashFilters);
-    var dt = state.dashTable;
-    if (dt.mode === 'pivot' && dt.pivotRow) {
-      var piv = buildPivot(rows, true);
-      if (!piv) return [];
-      var out = [];
-      piv.rowKeys.forEach(function (rk) {
-        var o = {}; o[piv.rowLabel] = rk;
-        var rowTotal = 0, anyVal = false;
-        piv.colKeys.forEach(function (ck) {
-          var v = piv.cellVal(rk, ck);
-          var colHeader = ck === '__single__' ? piv.valLabel : ck;
-          o[colHeader] = v == null ? '' : v;
-          if (v != null) { rowTotal += v; anyVal = true; }
-        });
-        if (piv.colLabel) o[t('pivotTotalLbl')] = anyVal ? rowTotal : '';
-        out.push(o);
-      });
-      if (piv.colLabel) {
-        var totalRow = {}; totalRow[piv.rowLabel] = t('pivotGrandTotalLbl');
-        var grand = 0;
-        piv.colKeys.forEach(function (ck) {
-          var sum = 0;
-          piv.rowKeys.forEach(function (rk) { var v = piv.cellVal(rk, ck); if (v != null) sum += v; });
-          totalRow[ck] = sum; grand += sum;
-        });
-        totalRow[t('pivotTotalLbl')] = grand;
-        out.push(totalRow);
-      }
-      return out;
-    }
-    return rows.map(function (r) {
-      var o = {};
-      state.columns.forEach(function (col) {
-        var v = r[col.key];
-        if (v instanceof Date && !isNaN(v)) o[col.label] = v.toISOString().slice(0, 10);
-        else o[col.label] = (v === null || v === undefined) ? '' : v;
-      });
-      return o;
-    });
-  }
-  function dashTableExportSuffix() { return state.dashTable.mode === 'pivot' ? '-pivot' : '-table'; }
-  function exportDashTableXlsx() {
-    if (typeof XLSX === 'undefined') { notifyUser(t('exportLibFail'),'error'); return; }
-    var rows = buildDashTableExportRows();
-    if (!rows.length) { notifyUser(t('exportNoData'),'error'); return; }
-    var ws = XLSX.utils.json_to_sheet(rows);
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, (state.dashTable.mode === 'pivot' ? 'Pivot' : 'Sheet1'));
-    XLSX.writeFile(wb, exportFileBase() + dashTableExportSuffix() + '.xlsx');
-  }
-  function exportDashTableCsv() {
-    if (typeof XLSX === 'undefined') { notifyUser(t('exportLibFail'),'error'); return; }
-    var rows = buildDashTableExportRows();
-    if (!rows.length) { notifyUser(t('exportNoData'),'error'); return; }
-    var ws = XLSX.utils.json_to_sheet(rows);
-    var csv = XLSX.utils.sheet_to_csv(ws);
-    var blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-    downloadBlob(blob, exportFileBase() + dashTableExportSuffix() + '.csv');
-  }
   /* หา element ของ view ที่กำลังเปิดอยู่จริงตอนนี้ (แดชบอร์ดอัตโนมัติ หรือ กำหนดเอง) ให้ปุ่ม export/พิมพ์
      ที่ย้ายมาอยู่นอก 2 แท็บนี้แล้วใช้จับภาพจากอันที่ถูกต้องเสมอ — ก่อนหน้านี้ hardcode #dashboardView
      ตัวเดียว กดจากแท็บ "กำหนดเอง" แล้วได้ภาพว่างเปล่า (หรือกดไม่ได้เลยเพราะปุ่มซ่อนไปกับแท็บ) */
-  function activeExportViewEl() { return currentView === 'custom' ? $('customView') : $('dashboardView'); }
+  function activeExportViewEl() { return $({ custom: 'customView', client: 'rcView' }[currentView] || 'dashboardView'); }
   /* ── ซ่อนแถบเครื่องมือ/ตัวเลือก/ตัวกรองที่กดไม่ได้อยู่แล้วชั่วคราวตอนแคปภาพ (html2canvas) — คืนค่ากลับ
      เสมอไม่ว่าจะสำเร็จหรือพลาด กันเผลอค้างซ่อนถาวรถ้า promise reject ═══ */
   function withControlsHidden(fn) {
     var el = activeExportViewEl();
     el.classList.add('hide-controls');
-    var restore = function () { el.classList.remove('hide-controls'); };
+    var view = currentView, live = view === 'dashboard' || view === 'client';
+    if (view === 'client') window.ReportClient.paper(true, true);
+    if (live) window.ReportView.bake(el);
+    var restore = function () { el.classList.remove('hide-controls'); if (view === 'client') window.ReportClient.paper(false); if (live && currentView === view) renderDashboard(); };
     return fn().then(function (v) { restore(); return v; }, function (e) { restore(); throw e; });
   }
   function exportDashboardImage() {
@@ -5593,24 +4042,39 @@
     });
   }
   /* ตัด canvas เป็นหลายหน้า A4 ถ้าสูงเกิน 1 หน้า — เคลิบเดียวกับ generatePdf() ใน excel.js */
+  /* จุดตัดหน้า: ไม่ตัดกลางการ์ด/แถว/รูป (ชิ้นที่สูงเกินหน้าเองถึงจะยอมตัดข้างใน แต่หัวการ์ดต้องไม่ค้างท้ายหน้า) */
+  function pageBreaks(el, max) {
+    var top = el.getBoundingClientRect().top, H = el.scrollHeight, box = [], cut = [], y = 0, out = [];
+    [].forEach.call(el.querySelectorAll('.card,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
+      var r = e.getBoundingClientRect(), a = r.top - top, b = r.bottom - top; if (!r.height) return;
+      cut.push(a, b); box.push(r.height <= max * .75 ? [a, b] : [a, a + 120]);
+    });
+    while (H - y > max) {
+      var ok = cut.filter(function (c) { return c > y + max * .2 && c <= y + max && !box.some(function (q) { return c > q[0] + 1 && c < q[1] - 1; }); });
+      y = ok.length ? Math.max.apply(null, ok) : y + max; out.push(y);
+    }
+    return out.concat(H);
+  }
   function exportDashboardPdf() {
     var jsPDFctor = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDFctor || !window.html2canvas) { window.print(); return; }
+    var cuts, pw = 210, ph = 297, mg = currentView === 'client' ? 10 : 0; // A4 แนวตั้ง (mm)
     withControlsHidden(function () {
-      return window.html2canvas(activeExportViewEl(), { backgroundColor: exportBackground(), scale: 2 });
+      var el = activeExportViewEl();
+      cuts = pageBreaks(el, (ph - 2 * mg) * el.getBoundingClientRect().width / (pw - 2 * mg));
+      return window.html2canvas(el, { backgroundColor: exportBackground(), scale: 2 });
     }).then(function (canvas) {
-      var pw = 210, ph = 297; // A4 แนวตั้ง (mm)
       var pdf = new jsPDFctor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      var pxPerMm = canvas.width / pw, pageHpx = Math.floor(ph * pxPerMm), sy = 0, first = true;
-      while (sy < canvas.height - 1) {
-        var sh = Math.min(pageHpx, canvas.height - sy);
+      var pxPerMm = canvas.width / (pw - 2 * mg), k = canvas.height / cuts[cuts.length - 1], sy = 0;
+      cuts.forEach(function (c, i) {
+        var sh = Math.round(c * k) - sy; if (sh < 1) return;
         var c2 = document.createElement('canvas'); c2.width = canvas.width; c2.height = sh;
-        var ctx = c2.getContext('2d'); ctx.fillStyle = exportBackground(); ctx.fillRect(0, 0, c2.width, sh);
+        var ctx = c2.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c2.width, sh);
         ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-        if (!first) pdf.addPage('a4', 'portrait');
-        pdf.addImage(c2.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pw, sh / pxPerMm);
-        sy += sh; first = false;
-      }
+        if (i) pdf.addPage('a4', 'portrait');
+        pdf.addImage(c2.toDataURL('image/jpeg', 0.95), 'JPEG', mg, mg, pw - 2 * mg, sh / pxPerMm);
+        sy += sh;
+      });
       pdf.save(exportFileBase() + '.pdf');
     });
   }
@@ -5636,49 +4100,17 @@
     if (out.type === 'pie' || out.type === 'doughnut') out.data.datasets.forEach(function (d) { d.borderColor = '#FFFFFF'; });
     return out;
   }
+  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้) */
   function buildDashboardHtmlDoc() {
-    var title = escapeHtml(exportFileBase());
-    var showNum = $('numStatCard').style.display !== 'none';
-    var showBar = $('barChartCard').style.display !== 'none';
-    var showLine = $('lineChartCard').style.display !== 'none';
-    var showPie = $('pieChartCard').style.display !== 'none';
-    var barCfg = cleanChartConfigForExport(charts.bar), lineCfg = cleanChartConfigForExport(charts.line), pieCfg = cleanChartConfigForExport(charts.pie);
-
-    var html = '<!DOCTYPE html><html lang="' + getUILang() + '"><head><meta charset="utf-8">' +
-      '<meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
-      '<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;800&display=swap" rel="stylesheet">' +
-      '<style>:root{--bg:#F3F5F8;--card:#fff;--ink:#151A23;--muted:#6B7280;--brand:#1E9E5A;' +
-      '--sh:0 1px 2px rgba(16,24,40,.04),0 10px 26px rgba(16,24,40,.07)}' +
-      '*{box-sizing:border-box;margin:0;padding:0}' +
-      'body{font-family:Prompt,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:22px 16px 60px;-webkit-font-smoothing:antialiased}' +
-      '.wrap{max-width:820px;margin:0 auto}' +
-      'h1{font-size:20px;font-weight:800}.sub{font-size:12.5px;color:var(--muted);margin-top:4px;margin-bottom:4px}' +
-      '.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;margin-top:14px}' +
-      '.card h2{font-size:14px;font-weight:700;margin-bottom:12px}' +
-      '.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}' +
-      '.stat-tile{background:var(--bg);border-radius:12px;padding:14px 15px}' +
-      '.stat-tile .lbl{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.02em}' +
-      '.stat-tile .val{font-size:21px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}' +
-      '.stat-tile .val .unit{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}' +
-      '.stat-tile .sub{font-size:11px;color:var(--muted);margin-top:4px}' +
-      '.chart-wrap{position:relative;height:280px;margin-top:4px}' +
-      '.foot{font-size:11.5px;color:var(--muted);text-align:center;margin-top:22px}' +
-      '</style></head><body><div class="wrap">' +
-      '<h1>' + title + '</h1>' +
-      '<div class="sub">' + escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</div>';
-
-    if (showNum) html += '<div class="card"><h2>' + escapeHtml(t('numStatTitle')) + '</h2><div class="stat-row">' + $('numStatRow').innerHTML + '</div></div>';
-    if (showBar) html += '<div class="card"><h2>' + escapeHtml($('barChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc1"></canvas></div></div>';
-    if (showLine) html += '<div class="card"><h2>' + escapeHtml($('lineChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc2"></canvas></div></div>';
-    if (showPie) html += '<div class="card"><h2>' + escapeHtml($('pieChartTitle').textContent) + '</h2><div class="chart-wrap"><canvas id="rdc3"></canvas></div></div>';
-
-    html += '<div class="foot">' + escapeHtml(t('exportedFooter')) + '</div></div>' +
-      '<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"><\/script><script>';
-    if (showBar) html += 'new Chart(document.getElementById("rdc1").getContext("2d"),' + JSON.stringify(barCfg) + ');';
-    if (showLine) html += 'new Chart(document.getElementById("rdc2").getContext("2d"),' + JSON.stringify(lineCfg) + ');';
-    if (showPie) html += 'new Chart(document.getElementById("rdc3").getContext("2d"),' + JSON.stringify(pieCfg) + ');';
-    html += '<\/script></body></html>';
-    return html;
+    var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, client = currentView === 'client', body = $(client ? 'rcView' : 'rdView').cloneNode(true), css = '';
+    if (client) title = escapeHtml(window.ReportClient.title());
+    [].forEach.call(body.querySelectorAll('.rc-ed,.rv-secs,.rv-chips,.rv-bc,.rv-tip,.rv-pmh .btn,.rv-pmh .segmented,.rv-hd button'), function (e) { e.remove(); });
+    [].forEach.call(body.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
+    [].forEach.call(document.styleSheets, function (s) { if (!s.href || !/\/(theme|report-dashboard\.view)\.css/.test(s.href)) return; [].forEach.call(s.cssRules, function (r) { css += r.cssText + '\n'; }); });
+    var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(client && a.name === 'data-theme' ? 'light' : a.value) + '"'; }).join(' ');
+    return '<!DOCTYPE html><html ' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
+      '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main>' + (client ? '' : '<h1>' + title + '</h1><p>' +
+      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main></body></html>';
   }
   /* ตารางของกล่อง "ตาราง" ในแท็บกำหนดเอง แบบ HTML ดิบ (ไม่ผูก event) สำหรับฝังในไฟล์ export แบบสแตนด์อโลน
      ใช้ตรรกะเดียวกับ renderTableWidgetTable() ทุกประการ (โหมดข้อมูล/pivot) แค่ไม่ต้อง wire ตัวกรอง/เรียง */
@@ -5754,51 +4186,67 @@
     downloadBlob(blob, exportFileBase() + '.html');
   }
 
-  function resetToUpload() {
-    state.fileName = null; state.sheetNames = []; state.activeSheet = null; state.combineMode = false; state.workbook = null; state.rawAoA = null;
-    state.columns = []; state.rows = []; state.nextRowId = 1; state.filters = {}; state.globalQuery = '';
-    state.sortCol = null; state.sortDir = null; state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-    state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = [];
-    state.cardColors = {};
-    state.customBg = null;
-    state.dashboardBg = null;
-    state.condFormat = {};
-    state.freezeCols = 0; state.groupBy = null; state.groupSubtotalCol = null; state.collapsedGroups = {};
-    state.cellSel = null;
+  function toggleHome(home) {
+    ['homeHead', 'uploadCard', 'templateDownloadCard'].forEach(function (id) { $(id).style.display = home ? '' : 'none'; });
+    ['reportHead'].forEach(function (id) { $(id).style.display = home ? 'none' : ''; });
+    if (!home) { $('resumeCard').style.display = 'none'; $('reportsCard').style.display = 'none'; closeImport(); }
+    window.scrollTo(0, 0);
+  }
+  function showReport() {
+    toggleHome(false);
+    setView('dashboard');
+    persistDebounced();
+  }
+  /* กลับหน้ารวม: บันทึกก่อนเสมอ งานที่ยังไม่ได้ตั้งชื่อจะอยู่แถวแรกของรายการ (discard = ผู้ใช้ยืนยันแทนที่แล้ว) */
+  function goHome(discard) {
+    var draft = !discard && !state.reportId && state.rows.length ? reportData() : null;
+    var saved = discard && !state.reportId ? Promise.resolve() : persistNow();
+    clearTimeout(persistTimer);
+    lastSavedResume = draft;
     state.reportId = null; state.reportName = null;
-    updateDrillBanner(); updateSaveUI();
-    $('dataCard').style.display = 'none';
-    $('dashboardView').style.display = 'none';
-    $('customView').style.display = 'none';
-    $('dashExportToolbar').style.display = 'none';
-    $('dashBgToolbar').style.display = 'none';
-    $('viewTabs').style.display = 'none';
-    $('statRow').style.display = 'none';
-    $('sheetCard').style.display = 'none';
-    $('headerCard').style.display = 'none';
-    $('resumeCard').style.display = 'none';
-    $('uploadCard').style.display = 'block';
-    $('templateDownloadCard').style.display = 'block';
+    applyReportData({ columns: [], rows: [] });
+    ['dataCard', 'dashboardView', 'clientView', 'customView', 'dashExportToolbar', 'dashBgToolbar'].forEach(function (id) { $(id).style.display = 'none'; });
+    $('utilityMenuPanel').hidden = true;
+    if (closeActivePopover) closeActivePopover();
     $('fileInput').value = '';
     setUploadStatus('', '');
-    dbClearCurrent();
-    renderReportsList();
+    toggleHome(true);
+    saved.then(renderReportsList);
+  }
+  function openExportMenu() {
+    var ids = (currentView === 'table' ? [] : ['exportPdfBtn', 'exportImgBtn', 'exportHtmlBtn', 'printBtn']).concat(currentView === 'client' ? [] : ['exportXlsxBtn', 'exportCsvBtn']);
+    openPopover('<div class="rd-menu">' + ids.map(function (id) { return '<button type="button" class="btn ghost" data-export="' + id + '">' + $(id).innerHTML + '</button>'; }).join('') + '</div>', $('exportMenuBtn'), function (el, close) {
+      el.addEventListener('click', function go(e) {
+        var b = e.target.closest('[data-export]'); if (!b) return;
+        el.removeEventListener('click', go); close(); $(b.getAttribute('data-export')).click();
+      });
+    });
   }
 
-  /* ══════════════════ เริ่มต้น + resume ══════════════════ */
-  var lastSavedResume = null;
+  /* ══════════════════ เริ่มต้น + งานค้าง ══════════════════ */
+  var lastSavedResume = null; // งานที่ยังไม่ได้บันทึกเป็นรายงาน (store 'current')
+  var lastCurrent = null;     // ค่าล่าสุดใน 'current' ตอนเปิดหน้า
   function renderResumeInfo() {
+    $('resumeCard').style.display = lastSavedResume ? 'block' : 'none';
     if (!lastSavedResume) return;
-    var saved = lastSavedResume;
-    $('resumeInfo').textContent = t('resumeInfo', {
-      name: saved.reportName || saved.fileName || t('resumeFallbackName'),
-      n: saved.rows.length.toLocaleString(locale()),
-      date: new Date(saved.savedAt).toLocaleString(locale())
+    $('resumeName').textContent = lastSavedResume.reportName || fileBase(lastSavedResume.fileName);
+    $('resumeInfo').textContent = t('resumeInfo', { time: relativeTime(lastSavedResume.savedAt) });
+  }
+  /* งานค้าง → รายงานในรายการ ก่อนเปิดงานอื่นทับ (เก็บไม่สำเร็จ = ไม่ไปต่อ) */
+  function fileDraft() {
+    var d = Object.assign({}, lastSavedResume, { name: lastSavedResume.reportName || fileBase(lastSavedResume.fileName) });
+    delete d.id; delete d.reportId; delete d.reportName;
+    return dbAddReport(d).then(function () { lastSavedResume = null; }, function (e) {
+      notifyUser(t('saveStatusFail'), 'error'); setUploadStatus(t('saveStatusFail'), 'err');
+      return new Promise(function () {});
     });
+  }
+  function resumeDraft() {
+    var d = lastSavedResume; lastSavedResume = null;
+    state.reportId = null; state.reportName = null;
+    applyReportData(d);
+    if (d.domainOverride === undefined) autoConfigureDashboard(); // งานค้างจากรุ่นก่อน
+    showReport();
   }
   var __tanotInitialized = false;
   function init() {
@@ -5807,34 +4255,41 @@
     applyStaticI18n();
     $('fileInput').addEventListener('change', function () { handleFile($('fileInput').files[0]); });
 
+    $('updateDataBtn').addEventListener('click', function () { $('updateInput').value = ''; $('updateInput').click(); });
+    $('updateInput').addEventListener('change', function () { handleFile($('updateInput').files[0], true); });
+
     var dz = $('dropZone');
-    ['dragenter', 'dragover'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.add('over'); }); });
-    ['dragleave', 'drop'].forEach(function (ev) { dz.addEventListener(ev, function (e) { e.preventDefault(); dz.classList.remove('over'); }); });
+    /* วางไฟล์ตรงไหนของหน้ารวมก็ได้ */
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (ev) {
+      document.addEventListener(ev, function (e) {
+        if (state.rows.length || $('importDlg').open) return;
+        e.preventDefault(); dz.classList.toggle('over', ev === 'dragenter' || ev === 'dragover');
+        if (ev === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      });
+    });
     dz.addEventListener('click', function (e) { if (!e.target.closest('label,input')) $('fileInput').click(); });
     dz.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === dz) { e.preventDefault(); $('fileInput').click(); } });
-    dz.addEventListener('drop', function (e) {
-      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) handleFile(f);
-    });
 
-    $('confirmHeaderBtn').addEventListener('click', confirmHeader);
+    $('confirmHeaderBtn').addEventListener('click', function () { confirmHeader(); });
     $('sheetModeCombine').addEventListener('click', selectCombinedSheets);
-    $('sheetModeSingle').addEventListener('click', function () {
-      state.combineMode = false;
-      $('sheetModeSingle').classList.add('on'); $('sheetModeCombine').classList.remove('on');
-      $('sheetChips').style.display = 'flex';
-    });
+    $('sheetModeSingle').addEventListener('click', function () { selectSheet(state.activeSheet); });
+    $('importTplSel').addEventListener('change', function () { this.setAttribute('data-picked', '1'); });
+    $('importX').addEventListener('click', closeImport);
+    $('importCancelBtn').addEventListener('click', closeImport);
+    $('importDlg').addEventListener('click', function (e) { if (e.target === this) closeImport(); });
+    $('importDlg').addEventListener('close', function () { $('fileInput').value = ''; if (!state.rows.length) { state.workbook = null; state.rawAoA = null; } });
     $('addRowBtn').addEventListener('click', addRow);
     $('addColBtn').addEventListener('click', addColumn);
     $('addFormulaColBtn').addEventListener('click', function () { openFormulaColumnPopover(null, $('addFormulaColBtn')); });
     wireTableCopyPaste();
-    [].forEach.call(document.querySelectorAll('.card-color'), function (btn) {
-      btn.addEventListener('click', function () { openCardColorPopover(btn.getAttribute('data-role'), btn, renderDashboard); });
-    });
     $('delSelBtn').addEventListener('click', deleteSelected);
     $('undoBtn').addEventListener('click', undo);
     $('redoBtn').addEventListener('click', redo);
     $('clearFilterBtn').addEventListener('click', clearAllFilters);
+    $('cellBar').addEventListener('change', function () { var c = state.cellSel; if (!c || this.readOnly) return; pushHistory(); commitCellEdit(c.id0, c.col0, this.value); });
+    $('cellBar').addEventListener('keydown', function (e) { if (e.key === 'Enter') this.blur(); else if (e.key === 'Escape') { updateCellBar(); this.blur(); } });
+    $('cellFx').addEventListener('click', function () { var c = state.cellSel, col = c && state.columns.filter(function (q) { return q.key === c.col0 && q.formula; })[0]; openFormulaColumnPopover(col || null, $('cellFx')); });
+    $('shTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (!b) return; $('dataCard').setAttribute('data-tab', b.getAttribute('data-tab')); [].forEach.call(this.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }); });
     $('dataHealthBtn').addEventListener('click', function () { openDataHealthPopover($('dataHealthBtn')); });
     $('freezeColBtn').addEventListener('click', function () { openFreezeColPopover($('freezeColBtn')); });
     $('groupByBtn').addEventListener('click', function () { openGroupByPopover($('groupByBtn')); });
@@ -5846,34 +4301,16 @@
     /* สีกราฟเปลี่ยนตามสว่าง/มืด/สีเน้น → วาดมุมมองที่เปิดอยู่ใหม่ */
     if (window.OmeChartTheme) window.OmeChartTheme.onChange(function () {
       if (!state.rows.length) return;
-      if (currentView === 'dashboard') renderDashboard(); else if (currentView === 'custom') renderCustomView();
+      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else if (currentView === 'custom') renderCustomView();
     });
-    $('barTypeSel').addEventListener('change', function () { state.chartType.slot1 = this.value; renderDashboard(); });
-    $('barCatSel').addEventListener('change', function () { state.chartChoice.barCat = this.value; renderDashboard(); });
-    $('barNumSel').addEventListener('change', function () { state.chartChoice.barNum = this.value; renderDashboard(); });
-    $('lineTypeSel').addEventListener('change', function () { state.chartType.slot2 = this.value; renderDashboard(); });
-    $('trendlineChk').addEventListener('change', function () { state.chartChoice.lineTrend = this.checked; renderDashboard(); });
-    $('lineDateSel').addEventListener('change', function () { state.chartChoice.lineDate = this.value; renderDashboard(); });
-    $('lineNumSel').addEventListener('change', function () { state.chartChoice.lineNum = this.value; renderDashboard(); });
-    $('pieTypeSel').addEventListener('change', function () { state.chartType.slot3 = this.value; renderDashboard(); });
-    $('pieCatSel').addEventListener('change', function () { state.chartChoice.pieCat = this.value; renderDashboard(); });
-    /* ตัวเลือกโหมด/Pivot ของตารางในแดชบอร์ด — สลับแล้ววาดใหม่แค่ตัวตาราง (renderDashboardTable) ไม่ต้อง
-       สร้างกราฟใหม่ทั้งหมด ใช้ lastDashRows ที่เก็บไว้จากรอบ renderDashboard() ล่าสุด */
-    $('dashModeSel').addEventListener('change', function () { state.dashTable.mode = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotRowSel').addEventListener('change', function () { state.dashTable.pivotRow = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotColSel').addEventListener('change', function () { state.dashTable.pivotCol = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotValSel').addEventListener('change', function () { state.dashTable.pivotVal = this.value; renderDashboardTable(lastDashRows); });
-    $('pivotAggSel').addEventListener('change', function () { state.dashTable.pivotAgg = this.value; renderDashboardTable(lastDashRows); });
-    /* ปุ่ม "ไฟล์ใหม่" — ถามยืนยันเฉพาะตอนข้อมูลยังไม่ได้บันทึกเป็นรายงาน (reportId ว่าง) เพราะนั่นคือ
-       กรณีเดียวที่ข้อมูลจะหายจริง — ถ้าบันทึกเป็นรายงานแล้วสลับได้เลยโดยไม่ต้องถาม (autosave ไว้แล้ว) */
-    $('newFileBtn').addEventListener('click', function () {
-      if (!state.reportId && state.rows.length) { whiteConfirm(t('newFileConfirm'), t('newFileConfirm'), resetToUpload, t('confirmBtn')||'Continue', t('cancelBtn')||'Cancel'); return; }
-      resetToUpload();
-    });
-    $('myReportsBtn').addEventListener('click', function () {
-      var go=function(){ resetToUpload(); setTimeout(function () { var el=$('reportsCard'); if(el && el.style.display!=='none') el.scrollIntoView({behavior:'smooth',block:'start'}); },60); };
-      if(!state.reportId && state.rows.length){ whiteConfirm(t('myReportsConfirm'), t('myReportsConfirm'), go, t('confirmBtn')||'Continue', t('cancelBtn')||'Cancel'); return; }
-      go();
+    $('backHomeBtn').addEventListener('click', function () { goHome(); });
+    $('renameOpenBtn').addEventListener('click', function () { if (state.reportId) renameReport(state.reportId); else saveAsReport(); });
+    $('exportMenuBtn').addEventListener('click', openExportMenu);
+    $('resumeBtn').addEventListener('click', resumeDraft);
+    $('discardBtn').addEventListener('click', function () {
+      whiteConfirm(t('confirmTitle'), t('discardConfirm', { name: $('resumeName').textContent }), function () {
+        lastSavedResume = null; dbClearCurrent().then(renderReportsList);
+      }, t('deleteBtn'), t('cancelBtn'));
     });
     $('saveReportBtn').addEventListener('click', saveAsReport);
     $('exportXlsxBtn').addEventListener('click', exportXlsx);
@@ -5881,110 +4318,49 @@
     $('exportImgBtn').addEventListener('click', exportDashboardImage);
     $('exportPdfBtn').addEventListener('click', exportDashboardPdf);
     $('exportHtmlBtn').addEventListener('click', exportDashboardHtml);
-    $('dashExportXlsxBtn').addEventListener('click', exportDashTableXlsx);
-    $('dashExportCsvBtn').addEventListener('click', exportDashTableCsv);
-    $('dashColsBtn').addEventListener('click', function () { openColumnVisibilityPopover($('dashColsBtn')); });
-    $('dashboardViewModeSel').addEventListener('change', function () { state.dashboardViewMode = this.value; persistDebounced(); renderDashboard(); });
-    $('domainOverrideSel').addEventListener('change', function () {
-      state.domainOverride = this.value || null;
-      renderDashboard();
-    });
+    window.addEventListener('beforeprint', function () { if (currentView === 'client') window.ReportClient.paper(true); });
+    window.addEventListener('afterprint', function () { if (currentView === 'client') window.ReportClient.paper(false); });
     $('addWidgetBtn').addEventListener('click', function () { openAddWidgetPicker($('addWidgetBtn')); });
     $('loadTemplateBtn').addEventListener('click', loadCustomFromDashboard);
+    $('customMoreBtn').addEventListener('click', openCustomMoreMenu);
     $('customBgBtn').addEventListener('click', function () { openBgPopover('custom', $('customBgBtn')); });
     $('dashboardBgBtn').addEventListener('click', function () { openBgPopover('dashboard', $('dashboardBgBtn')); });
     $('printBtn').addEventListener('click', function () { window.print(); });
     $('globalSearch').addEventListener('input', function () {
       state.globalQuery = $('globalSearch').value; state.page = 1; renderTable();
     });
-    initCustomToolsUi();
 
-    renderReportsList();
-    dbLoadCurrent().then(function (saved) {
-      if (saved && saved.rows && saved.rows.length) {
-        lastSavedResume = saved;
-        $('resumeCard').style.display = 'block';
-        renderResumeInfo();
-        $('resumeBtn').addEventListener('click', function () {
-          state.fileName = saved.fileName; state.activeSheet = saved.sheetName;
-          state.sheetNames = saved.sheetNames || (saved.sheetName ? [saved.sheetName] : []);
-          state.combineMode = !!saved.combineMode;
-          state.columns = saved.columns; state.rows = saved.rows; state.nextRowId = saved.nextRowId;
-          state.reportId = saved.reportId || null; state.reportName = saved.reportName || null;
-          state.dashboardFilters = saved.dashboardFilters || {}; state.dashboardDateCol = saved.dashboardDateCol || null; state.dashboardDateFrom = saved.dashboardDateFrom || ''; state.dashboardDateTo = saved.dashboardDateTo || ''; state.dashboardViewMode = saved.dashboardViewMode || 'executive'; state.chartRanking = saved.chartRanking || 'top10'; state.savedLayouts = saved.savedLayouts || [];
-          state.filters = {}; state.globalQuery = ''; state.sortCol = null; state.sortDir = null;
-          state.selected = {}; state.page = 1; state.history = []; state.redoStack = [];
-          state.drill = null; state.chartChoice = { barCat: null, barNum: null, pieCat: null, lineDate: null, lineNum: null, lineTrend: false };
-    state.chartType = { slot1: null, slot2: null, slot3: null };
-    state.dashTable = { mode: 'flat', pivotRow: null, pivotCol: '', pivotVal: '', pivotAgg: 'sum', filters: {}, hiddenCols: {} };
-    state.domainOverride = null;
-    state.customWidgets = saved.customWidgets || [];
-    state.cardColors = saved.cardColors || {};
-    state.customBg = saved.customBg || null;
-    state.dashboardBg = saved.dashboardBg || null;
-    state.condFormat = saved.condFormat || {};
-    state.freezeCols = saved.freezeCols != null ? (+saved.freezeCols || 0) : (saved.freezeFirstCol ? 1 : 0);
-    state.groupBy = saved.groupBy || null; state.groupSubtotalCol = saved.groupSubtotalCol || null; state.collapsedGroups = {};
-          updateDrillBanner(); updateSaveUI();
-          $('resumeCard').style.display = 'none'; $('uploadCard').style.display = 'none';
-          $('templateDownloadCard').style.display = 'none'; $('reportsCard').style.display = 'none';
-          $('viewTabs').style.display = 'flex';
-          autoConfigureDashboard(false);
-          setView('dashboard'); // เรียก renderTable() ให้เองในตัว
-        });
-        $('discardBtn').addEventListener('click', function () { $('resumeCard').style.display = 'none'; dbClearCurrent(); });
-      }
+    Promise.all([dbLoadCurrent(), dbListReports()]).then(function (res) {
+      lastCurrent = res[0];
+      /* งานล่าสุดที่บันทึกเป็นรายงานแล้วอยู่ในรายการอยู่แล้ว — แถว "ยังไม่ได้บันทึก" มีเฉพาะงานที่ไม่มีในรายการ */
+      if (!state.rows.length && lastCurrent && lastCurrent.rows && lastCurrent.rows.length &&
+        !res[1].some(function (r) { return r.id === lastCurrent.reportId; })) lastSavedResume = lastCurrent;
+      renderReportsList();
     });
   }
-  /* Complete plan: templates, fullscreen, executive PDF, worker analytics */
-  var analyticsWorker = null, analyticsReqId = 0, analyticsCache = null;
-  function startAnalyticsWorker(){try{if(typeof Worker==='undefined')return;analyticsWorker=new Worker('report-dashboard.worker.final43.js');analyticsWorker.onmessage=function(ev){if(ev.data)analyticsCache=ev.data.result;};}catch(e){analyticsWorker=null;}}
-  function requestAnalyticsWorker(rows){if(!analyticsWorker||!rows||rows.length<1000)return;var nums=state.columns.filter(function(c){return c.type==='number';}).slice(0,12).map(function(c){return c.key;});var m=matchDomainRoles(state.columns,DOMAIN_ROLES.maintenance).roles;try{analyticsWorker.postMessage({id:++analyticsReqId,type:'analyze',rows:rows,numericCols:nums,maintenance:{workorder:m.workorder&&m.workorder.key,equipmentno:m.equipmentno&&m.equipmentno.key,downtime:m.downtime&&m.downtime.key,matcost:m.matcost&&m.matcost.key,laborcost:m.laborcost&&m.laborcost.key,othercost:m.othercost&&m.othercost.key,actstart:m.actstart&&m.actstart.key,actend:m.actend&&m.actend.key,planfinish:m.planfinish&&m.planfinish.key,failuremode:m.failuremode&&m.failuremode.key}});}catch(e){}}
-  function openFullscreenElement(el){if(!el)return;if(document.fullscreenElement){try{document.exitFullscreen();}catch(e){}return;}try{if(el.requestFullscreen)el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();}catch(e){}}
   function cloneWidgets(ws){return (ws||[]).map(function(w){var n=JSON.parse(JSON.stringify(w));n.id=genWidgetId();return n;});}
   function snapshotCustomLayout(){return cloneWidgets(state.customWidgets||[]);}
   function restoreCustomLayout(layout){state.customWidgets=cloneWidgets(layout);persistDebounced();renderCustomView();}
   function saveCurrentLayout(){
-    openWhiteTextPrompt('Save Layout / ตั้งชื่อ Layout','Layout '+((state.savedLayouts||[]).length+1),'Save','Cancel',function(name){
+    openWhiteTextPrompt(t('cuSave'),t('cuLayout')+' '+((state.savedLayouts||[]).length+1),t('saveBtn'),t('cancelBtn'),function(name){
       state.savedLayouts=state.savedLayouts||[];
       state.savedLayouts.push({name:name,createdAt:new Date().toISOString(),widgets:snapshotCustomLayout()});
       persistDebounced();
       if(window.showBIToast)window.showBIToast(t('templateSaved'));
     });
   }
-  function renderCustomTemplateList(){var layouts=state.savedLayouts||[],html='<div class="fp-title">'+escapeHtml(t('customTemplates'))+'</div><div class="fp-list">';if(!layouts.length)html+='<div class="fp-empty">ยังไม่มี Template / No saved templates</div>';layouts.forEach(function(l,i){html+='<div class="fp-item"><button type="button" class="template-load" data-layout-index="'+i+'">'+escapeHtml(l.name)+'</button><button type="button" class="template-del btn ghost icon sm" data-layout-index="'+i+'" title="Delete" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';});html+='</div>';openPopover(html,$('customToolsBtn')||$('viewTabs'),function(el,close){[].forEach.call(el.querySelectorAll('.template-load'),function(item){item.addEventListener('click',function(){var l=state.savedLayouts[+item.getAttribute('data-layout-index')];if(l){restoreCustomLayout(l.widgets);if(window.showBIToast)showBIToast(t('templateLoaded'));}close();});});[].forEach.call(el.querySelectorAll('.template-del'),function(item){item.addEventListener('click',function(e){e.stopPropagation();var i=+item.getAttribute('data-layout-index');whiteConfirm('Delete template', 'ลบ Template นี้ใช่หรือไม่?', function(){state.savedLayouts.splice(i,1);persistDebounced();renderCustomTemplateList();}, 'Delete', 'Cancel');});});});}
-  function duplicateCustomLayout(){if(!(state.customWidgets||[]).length){addCustomTemplate('executive');return;}var copy=cloneWidgets(state.customWidgets);state.customWidgets=(state.customWidgets||[]).concat(copy);persistDebounced();renderCustomView();}
-  function clearCustomLayout(){if(!state.customWidgets.length)return;whiteConfirm('Clear custom layout','ล้าง Layout กำหนดเองทั้งหมดใช่หรือไม่?',function(){state.customWidgets=[];persistDebounced();renderCustomView();},'Clear','Cancel');}
-  function exportExecutivePdf(){var C=window.jspdf&&window.jspdf.jsPDF;if(!C||!window.html2canvas){window.print();return;}var view=$('dashboardView');if(!view||view.style.display==='none'){notifyUser(t('exportNoData'),'error');return;}var old=state.dashboardViewMode;state.dashboardViewMode='executive';renderDashboard();withControlsHidden(function(){return window.html2canvas(view,{backgroundColor:'#F3F5F8',scale:2,useCORS:true});}).then(function(canvas){var pdf=new C({orientation:'portrait',unit:'mm',format:'a4'}),margin=12,pw=210,ph=297,contentW=pw-margin*2,contentH=ph-margin*2-12,scale=canvas.width/contentW,maxH=Math.floor(contentH*scale),sy=0,first=true;while(sy<canvas.height){var sh=Math.min(maxH,canvas.height-sy),c=document.createElement('canvas');c.width=canvas.width;c.height=sh;var ctx=c.getContext('2d');ctx.fillStyle='#F3F5F8';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(canvas,0,sy,canvas.width,sh,0,0,c.width,sh);if(!first)pdf.addPage();pdf.setFontSize(9);pdf.text(state.reportName||state.fileName||t('reportDefaultBase'),margin,8);pdf.addImage(c.toDataURL('image/jpeg',.9),'JPEG',margin,margin,contentW,sh/scale);sy+=sh;first=false;}pdf.save(exportFileBase()+'-Executive.pdf');}).finally(function(){state.dashboardViewMode=old;renderDashboard();});}
-  function initCustomToolsUi(){
-    var trigger=$('customToolsBtn'), panel=$('customToolsPanel'), closeBtn=$('customToolsClose');
-    if(!trigger||!panel) return;
-    function closePanel(){ panel.hidden=true; trigger.setAttribute('aria-expanded','false'); }
-    if(trigger.__customToggleWired && panel.__customToolsWired) return;
-    if(!trigger.__customToggleWired){
-      trigger.__customToggleWired=true;
-      trigger.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));});
-      document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden)closePanel();});
-    }
-    if(closeBtn && !closeBtn.__customCloseWired){ closeBtn.__customCloseWired=true; closeBtn.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();closePanel();}); }
-    if(panel.__customToolsWired) return;
-    panel.__customToolsWired = true;
-    [].forEach.call(panel.querySelectorAll('[data-custom-trigger]'),function(btn){
-      btn.addEventListener('click',function(e){
-        e.preventDefault(); e.stopPropagation();
-        var id=btn.getAttribute('data-custom-trigger');
-        try {
-          if(id==='addWidgetBtn'){ closePanel(); setTimeout(function(){openAddWidgetPicker(trigger);},0); return; }
-          if(id==='loadTemplateBtn'){ closePanel(); setTimeout(function(){loadCustomFromDashboard(trigger);},0); return; }
-          if(id==='customBgBtn'){ closePanel(); openBgPopover('custom', trigger); return; }
-          var apiFn={customSaveLayoutBtn:saveCurrentLayout,customTemplatesBtn:renderCustomTemplateList,customDuplicateBtn:duplicateCustomLayout,customClearBtn:clearCustomLayout}[id];
-          if(apiFn){ closePanel(); setTimeout(function(){apiFn();},0); return; }
-        } catch(err){ console.error(err); if(window.showBIToast) showBIToast('Unable to open this tool.'); }
-      });
+  function renderCustomTemplateList(anchor){
+    var layouts=state.savedLayouts||[];
+    openPopover('<div class="cu-saved"><div class="fp-title">'+escapeHtml(t('cuSaved'))+'</div>'+(layouts.length?layouts.map(function(l,i){return '<div class="row"><button type="button" class="btn ghost" data-load="'+i+'"><span>'+escapeHtml(l.name)+'</span></button><button type="button" class="btn ghost icon" data-del="'+i+'" title="'+escapeAttr(t('deleteBtn'))+'" aria-label="'+escapeAttr(t('deleteBtn')+' '+l.name)+'">'+uiIcon('trash-2')+'</button></div>';}).join(''):'<div class="fp-empty">'+escapeHtml(t('cuNoSaved'))+'</div>')+'</div>',anchor,function(el,close){
+      el.querySelector('.cu-saved').onclick=function(e){
+        var b=e.target.closest('[data-load],[data-del]'); if(!b)return; close();
+        if(b.dataset.load){ var l=layouts[+b.dataset.load], go=function(){restoreCustomLayout(l.widgets);showBIToast(t('templateLoaded'));}; if(state.customWidgets.length)whiteConfirm(l.name,t('cuSwapQ'),go,t('cuUse'),t('cancelBtn')); else go(); }
+        else whiteConfirm(t('cuSaved'),t('cuDelQ'),function(){layouts.splice(+b.dataset.del,1);persistDebounced();if(!state.customWidgets.length)renderCustomView();},t('deleteBtn'),t('cancelBtn'));
+      };
     });
-    document.addEventListener('mousedown',function(e){ if(!panel.hidden && !panel.contains(e.target) && e.target!==trigger && !trigger.contains(e.target)) closePanel(); });
   }
-
+  function duplicateCustomLayout(){var copy=cloneWidgets(state.customWidgets);state.customWidgets=(state.customWidgets||[]).concat(copy);persistDebounced();renderCustomView();}
+  function clearCustomLayout(){if(!state.customWidgets.length)return;whiteConfirm(t('cuClear'),t('cuClearQ'),function(){state.customWidgets=[];persistDebounced();renderCustomView();},t('cuClear'),t('cancelBtn'));}
   /* ═══════════════════════════════════════════════════════════════════════
      BI Completion Layer — semantic model, measures, cross-filter, drillthrough,
      pages, parameters and quality tooling.
@@ -6004,33 +4380,112 @@
     b.model.roles=Object.assign(roles,b.model.roles||{});
     return b.model.roles;
   }
-  function formatMeasureValue(v,fmt){if(typeof v!=='number'||!isFinite(v))return '—';if(fmt==='percent')return ((Math.abs(v)<=1?v*100:v)).toLocaleString(locale(),{maximumFractionDigits:1})+'%';if(fmt==='currency')return v.toLocaleString(locale(),{style:'currency',currency:'THB',maximumFractionDigits:0});if(fmt==='hours')return v.toLocaleString(locale(),{maximumFractionDigits:1})+' h';if(fmt==='days')return v.toLocaleString(locale(),{maximumFractionDigits:1})+' d';return v.toLocaleString(locale(),{maximumFractionDigits:2});}
-  function evaluateMeasure(m,rows){
-    rows=rows||state.rows||[]; var e=String(m.expression||'').trim(), fnm=e.match(/^(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\s*\(\s*\[([^\]]+)\]\s*\)$/i); if(/^COUNTROWS\s*\(\s*\)$/i.test(e))return {value:rows.length};
-    if(fnm){var c=(state.columns||[]).filter(function(x){return x.label===fnm[2]||x.key===fnm[2];})[0];if(!c)return{value:null};var vals=rows.map(function(r){return Number(r[c.key]);}).filter(function(v){return isFinite(v);}),f=fnm[1].toUpperCase();if(f==='COUNT')return{value:vals.length};if(!vals.length)return{value:null};if(f==='SUM')return{value:vals.reduce(function(a,b){return a+b;},0)};if(f==='AVERAGE'||f==='AVG')return{value:vals.reduce(function(a,b){return a+b;},0)/vals.length};if(f==='MIN')return{value:Math.min.apply(null,vals)};return{value:Math.max.apply(null,vals)};}
-    var dm=e.match(/^DIVIDE\((.*),(.*)\)$/i);if(dm){var a=evaluateMeasure({expression:dm[1].trim()},rows).value,b=evaluateMeasure({expression:dm[2].trim()},rows).value;return{value:(b===0||b==null)?null:a/b};}
-    return {value:null};
-  }
   function makeDefaultMeasures(){var b=ensureBIState(),r=inferBIModel();function add(n,e,f){if(!b.measures.some(function(x){return x.name===n;}))b.measures.push({id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name:n,expression:e,format:f});}add('Total Rows','COUNTROWS()','number');if(r.actual){var c=colByBI(r.actual);add('Actual Progress','AVERAGE(['+c.label+'])','percent');}if(r.plan){var c2=colByBI(r.plan);add('Plan Progress','AVERAGE(['+c2.label+'])','percent');}if(r.spi){var c3=colByBI(r.spi);add('SPI','AVERAGE(['+c3.label+'])','number');}}
   function colByBI(k){return (state.columns||[]).filter(function(c){return c.key===k;})[0]||null;}
-  function openBIModal(tab){ensureBIState();inferBIModel();makeDefaultMeasures();var host=$('dashboardMappingModal');if(!host)return;showModalHost(host,'dialog rd-studio');var b=state.bi,r=b.model.roles||{},fields=[['project','Project'],['task','Task'],['customer','Customer'],['owner','Owner'],['start','Start Date'],['end','End Date'],['actual','Actual'],['plan','Plan'],['spi','SPI'],['status','Status'],['cost','Cost'],['duration','Duration']];function opts(v){return '<option value="">— Not mapped —</option>'+state.columns.map(function(c){return '<option value="'+escapeAttr(c.key)+'"'+(v===c.key?' selected':'')+'>'+escapeHtml(c.label)+' · '+c.type+'</option>';}).join('');}
-    host.innerHTML='<div class="dialog-head"><h2>BI Studio</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="Close">'+uiIcon('x')+'</button></div><nav class="tabs bi-studio-tabs"><button type="button" class="tab" data-bit="model">Model</button><button type="button" class="tab" data-bit="measures">Measures</button><button type="button" class="tab" data-bit="interactions">Interactions</button><button type="button" class="tab" data-bit="pages">Pages</button><button type="button" class="tab" data-bit="parameters">Parameters</button><button type="button" class="tab" data-bit="quality">Quality</button></nav><div class="dialog-body" id="biStudioBody"></div><div class="dialog-foot"><button class="btn bi-cancel" type="button">Cancel</button><button class="btn primary bi-save" type="button">Save</button></div>';
-    function render(t0){var body=$('biStudioBody');if(t0==='model'){body.innerHTML='<div class="bi-role-grid">'+fields.map(function(f){return '<label><span>'+f[1]+'</span><select data-birole="'+f[0]+'">'+opts(r[f[0]])+'</select></label>';}).join('')+'</div><div class="bi-note">'+state.rows.length.toLocaleString(locale())+' rows · '+state.columns.length+' fields</div>';}else if(t0==='measures'){body.innerHTML='<div class="bi-toolbar"><strong>Measures</strong><button type="button" class="btn sm" id="biAddM">'+uiIcon('plus')+'<span>Add Measure</span></button><button type="button" class="btn sm" id="biAddMKpi">'+uiIcon('zap')+'<span>Add KPI to Custom</span></button></div><div class="bi-measures">'+b.measures.map(function(m,i){return '<div class="bi-measure-row" data-mi="'+i+'"><input class="bm-name" value="'+escapeAttr(m.name)+'"><input class="bm-expr" value="'+escapeAttr(m.expression)+'"><select class="bm-format"><option value="number"'+(m.format==='number'?' selected':'')+'>Number</option><option value="percent"'+(m.format==='percent'?' selected':'')+'>Percent</option><option value="currency"'+(m.format==='currency'?' selected':'')+'>Currency</option><option value="hours"'+(m.format==='hours'?' selected':'')+'>Hours</option><option value="days"'+(m.format==='days'?' selected':'')+'>Days</option></select><button class="bi-del-m btn ghost icon sm" type="button" data-mi="'+i+'" aria-label="Delete">'+uiIcon('trash-2')+'</button></div>';}).join('')+'</div>';if($('biAddM'))$('biAddM').onclick=function(){b.measures.push({id:'m_'+Date.now(),name:'New Measure',expression:'COUNTROWS()',format:'number'});render('measures');};if($('biAddMKpi'))$('biAddMKpi').onclick=function(){addMeasureKPIWidget();};[].forEach.call(body.querySelectorAll('.bi-del-m'),function(x){x.onclick=function(){b.measures.splice(+x.dataset.mi,1);render('measures');};});}else if(t0==='interactions'){body.innerHTML='<label class="bi-check"><input id="biClickFilter" type="checkbox" '+(b.interactions.clickFilter!==false?'checked':'')+'> Click a visual to filter the report</label><label class="bi-check"><input id="biHighlight" type="checkbox" '+(b.interactions.highlight!==false?'checked':'')+'> Keep visual context/highlight where possible</label>';}else if(t0==='pages'){var ns=[].slice.call(document.querySelectorAll('.dashboard-nav-btn'));body.innerHTML=ns.map(function(x){var k=x.dataset.section,c=b.pages[k]||{};return '<div class="bi-page-row"><input class="bp-name" data-page="'+escapeAttr(k)+'" value="'+escapeAttr(c.label||x.textContent.trim())+'"><label><input type="checkbox" class="bp-hide" data-page="'+escapeAttr(k)+'" '+(c.hidden?'checked':'')+'> Hide</label></div>';}).join('')||'<div class="bi-note">No report pages available.</div>';}else if(t0==='parameters'){body.innerHTML='<div class="bi-role-grid"><label><span>Top N</span><input id="biTopN" type="number" min="1" max="100" value="'+escapeAttr(b.parameters.topN||10)+'"></label><label><span>Default Ranking</span><select id="biRank"><option value="top10"'+((state.chartRanking||'top10')==='top10'?' selected':'')+'>Top N</option><option value="bottom10"'+(state.chartRanking==='bottom10'?' selected':'')+'>Bottom N</option><option value="all"'+(state.chartRanking==='all'?' selected':'')+'>All</option></select></label></div>';}else{var warn=[];if(!state.rows.length)warn.push('No rows');if(Object.keys(r).length<4)warn.push('Less than 4 semantic roles mapped');var pctBad=(state.columns||[]).filter(function(c){return /%|percent|progress|complete|spi/i.test(c.label)&&c.type==='number';}).some(function(c){return state.rows.some(function(x){var v=Number(x[c.key]);return isFinite(v)&&v>100;});});if(pctBad)warn.push('Percent-like values > 100 found; verify 0–1 vs 0–100.');body.innerHTML='<div class="callout '+(!warn.length?'ok':'warn')+'">'+(!warn.length?'Data model checks look healthy.':warn.map(function(x){return escapeHtml(x);}).join('<br>'))+'</div>';}}
-    [].forEach.call(host.querySelectorAll('[data-bit]'),function(x){x.onclick=function(){host.querySelectorAll('[data-bit]').forEach(function(y){y.classList.remove('on');});x.classList.add('on');render(x.dataset.bit);};});host.querySelector('.bi-close').onclick=host.querySelector('.bi-cancel').onclick=function(){hideModalHost(host);};host.querySelector('.bi-save').onclick=function(){host.querySelectorAll('[data-birole]').forEach(function(x){b.model.roles[x.dataset.birole]=x.value||null;});host.querySelectorAll('.bi-measure-row').forEach(function(x){var m=b.measures[+x.dataset.mi];if(m){m.name=x.querySelector('.bm-name').value.trim()||m.name;m.expression=x.querySelector('.bm-expr').value.trim();m.format=x.querySelector('.bm-format').value;}});if($('biClickFilter'))b.interactions.clickFilter=$('biClickFilter').checked;if($('biHighlight'))b.interactions.highlight=$('biHighlight').checked;if($('biTopN'))b.parameters.topN=Math.max(1,Math.min(100,+$('biTopN').value||10));if($('biRank'))state.chartRanking=$('biRank').value;host.querySelectorAll('.bp-name').forEach(function(x){var k=x.dataset.page;b.pages[k]=b.pages[k]||{};b.pages[k].label=x.value.trim()||k;});host.querySelectorAll('.bp-hide').forEach(function(x){var k=x.dataset.page;b.pages[k]=b.pages[k]||{};b.pages[k].hidden=x.checked;});applyBIPages();persistDebounced();hideModalHost(host);renderDashboard();};host.querySelector('[data-bit="'+(tab||'model')+'"]')?.classList.add('on');render(tab||'model');}
-  function applyBIPages(){ensureBIState();document.querySelectorAll('.dashboard-nav-btn').forEach(function(x){var c=state.bi.pages[x.dataset.section];if(c){if(c.label)x.textContent=c.label;x.style.display=c.hidden?'none':'';}});}
-  function openMeasureChooser(names,onChoose){
-    var opts=names.map(function(n,i){return '<label class="rd-check-row"><input type="radio" name="measure-choice" value="'+escapeAttr(n)+'" '+(i===0?'checked':'')+'><span>'+escapeHtml(n)+'</span></label>';}).join('');
-    var ui=window.__tanotModal('Choose Measure','<div class="rd-check-list">'+opts+'</div>','<button type="button" class="btn" data-no>Cancel</button><button type="button" class="btn primary" data-yes>Use Measure</button>');
-    var yes=ui.body.querySelector('[data-yes]'),no=ui.body.querySelector('[data-no]');
-    if(no)no.addEventListener('click',ui.close);
-    if(yes)yes.addEventListener('click',function(){var r=ui.body.querySelector('input[name="measure-choice"]:checked');var v=r?r.value:'';ui.close();if(v&&onChoose)onChoose(v);});
+  function L(th, en) { return getUILang() === 'en' ? en : th; }
+  /* ชื่อสูตรตั้งต้นถูกเก็บเป็นอังกฤษในรายงาน (กล่องอ้างด้วยชื่อ) — แปลเฉพาะตอนแสดง ไม่แก้ข้อมูลเดิม */
+  function measureLabel(n) { return { 'Total Rows': L('จำนวนแถว', n), 'Actual Progress': L('ความคืบหน้าจริง', n), 'Plan Progress': L('ความคืบหน้าตามแผน', n) }[n] || n; }
+  /* สูตรของกล่องตัวเลข: SUM/AVERAGE/MIN/MAX/COUNT([คอลัมน์]) กับ COUNTROWS() คิดจากทุกแถว แล้วส่งที่เหลือให้ตัวคำนวณสูตรของคอลัมน์ · คิดไม่ได้ = throw */
+  function measureCalc(m, rows) {
+    var scale = 1, ratio = false;
+    function fold(n) {
+      if (n.type === 'colref') throw new Error(L('ต้องครอบคอลัมน์ [' + n.label + '] ด้วย SUM, AVERAGE, MIN, MAX หรือ COUNT', 'Wrap [' + n.label + '] in SUM, AVERAGE, MIN, MAX or COUNT'));
+      if (n.type === 'unary') return { type: 'unary', op: n.op, arg: fold(n.arg) };
+      if (n.type === 'binary') { if (n.op === '/') ratio = true; return { type: 'binary', op: n.op, left: fold(n.left), right: fold(n.right) }; }
+      if (n.type !== 'call') return n;
+      if (n.name === 'COUNTROWS') return { type: 'num', value: rows.length };
+      if (n.args.length !== 1 || n.args[0].type !== 'colref') return { type: 'call', name: n.name, args: n.args.map(fold) };
+      var ref = n.args[0], col = state.columns.filter(function (c) { return c.label === ref.label; })[0];
+      if (!col) throw new Error(t('fErrColNotFound', { label: ref.label }));
+      if (n.name === 'COUNT') return { type: 'num', value: rows.filter(function (r) { var v = r[col.key]; return v != null && v !== ''; }).length };
+      var add = function (a, b) { return a + b; }, agg = { SUM: function (v) { return v.reduce(add, 0); }, AVERAGE: function (v) { return v.reduce(add, 0) / v.length; }, MIN: function (v) { return v.reduce(function (a, b) { return Math.min(a, b); }); }, MAX: function (v) { return v.reduce(function (a, b) { return Math.max(a, b); }); } }[n.name === 'AVG' ? 'AVERAGE' : n.name];
+      if (!agg) throw new Error(t('fErrUnknownFn', { fn: n.name }));
+      var nums = function (rs) { return rs.map(function (r) { return r[col.key]; }).filter(function (v) { return typeof v === 'number' && isFinite(v); }); }, v = nums(rows);
+      if (!v.length) throw new Error(L('คอลัมน์ [' + col.label + '] ไม่มีตัวเลข', '[' + col.label + '] has no numbers'));
+      var top = nums(state.rows).reduce(function (a, b) { return Math.max(a, Math.abs(b)); }, 0);
+      if (top > 0 && top <= 1.0001) scale = 100; // เกณฑ์เดียวกับ report-dashboard.model.js: 0.8 = 80%
+      return { type: 'num', value: agg(v) };
+    }
+    var out = formulaToNum(formulaEvalNode(fold(formulaParse(formulaTokenize(m.expression))), {}));
+    if (!isFinite(out)) throw new Error(t('fErrDivZero'));
+    return m.format === 'percent' ? out * (ratio ? 100 : scale) : out;
   }
-  function addMeasureKPIWidgetByName(n){ ensureBIState(); makeDefaultMeasures(); var m=state.bi.measures.filter(function(x){return x.name===n;})[0]; if(!m)return; state.customWidgets.push({id:genWidgetId(),type:'kpi',x:null,y:null,w:3,h:2,config:{measureName:m.name,label:m.name,agg:'count',colKey:null,style:{}}}); renderCustomView(); persistDebounced(); }
-  function addMeasureKPIWidget(){ensureBIState();makeDefaultMeasures();var names=state.bi.measures.map(function(m){return m.name;});if(names.length>1){openMeasureChooser(names,function(sel){addMeasureKPIWidgetByName(sel);});return;}if(names.length)addMeasureKPIWidgetByName(names[0]);}
+  function measureText(m, v) { return v.toLocaleString(locale(), { maximumFractionDigits: 2 }) + ({ percent: '%', currency: L(' บาท', ' THB'), hours: L(' ชม.', ' h'), days: L(' วัน', ' days') }[m.format] || ''); }
+  function openBIModal(tab) {
+    ensureBIState(); inferBIModel(); makeDefaultMeasures();
+    var host = $('dashboardMappingModal'); if (!host) return; showModalHost(host, 'dialog rd-studio');
+    var b = JSON.parse(JSON.stringify(state.bi)), rank = state.chartRanking || 'top10', cur = tab || 'model'; // แก้บนสำเนา ยกเลิก = ไม่มีอะไรเปลี่ยน
+    b.measures.forEach(function (m) { m.was = m.name; });
+    var tabs = [['model', L('คอลัมน์', 'Columns')], ['measures', L('สูตร', 'Formulas')], ['parameters', L('กราฟ', 'Charts')], ['quality', L('ตรวจ', 'Check')]];
+    var fields = [['project', L('โครงการ', 'Project')], ['task', L('งาน', 'Task')], ['customer', L('ลูกค้า', 'Customer')], ['owner', L('ผู้รับผิดชอบ', 'Owner')], ['start', L('วันที่เริ่ม', 'Start date')], ['end', L('วันที่สิ้นสุด', 'End date')], ['actual', L('ความคืบหน้าจริง', 'Actual progress')], ['plan', L('ความคืบหน้าตามแผน', 'Planned progress')], ['spi', L('ผลงานเทียบแผน (SPI)', 'SPI')], ['status', L('สถานะ', 'Status')], ['cost', L('ค่าใช้จ่าย', 'Cost')], ['duration', L('ระยะเวลา', 'Duration')]];
+    var types = { number: L('ตัวเลข', 'number'), date: L('วันที่', 'date'), category: L('หมวด', 'category'), text: L('ข้อความ', 'text') };
+    var formats = [['number', L('ตัวเลข', 'Number')], ['percent', L('เปอร์เซ็นต์', 'Percent')], ['currency', L('บาท', 'Baht')], ['hours', L('ชั่วโมง', 'Hours')], ['days', L('วัน', 'Days')]];
+    function opt(v, label, now) { return '<option value="' + escapeAttr(v) + '"' + (v === (now || '') ? ' selected' : '') + '>' + escapeHtml(label) + '</option>'; }
+    host.innerHTML = '<div class="dialog-head"><h2>' + escapeHtml(t('cuBi')) + '</h2><button class="bi-close btn ghost icon sm" type="button" aria-label="' + escapeAttr(t('cancelBtn')) + '">' + uiIcon('x') + '</button></div><nav class="tabs bi-studio-tabs">' +
+      tabs.map(function (x) { return '<button type="button" class="tab" data-bit="' + x[0] + '">' + escapeHtml(x[1]) + '</button>'; }).join('') + '</nav><div class="dialog-body" id="biStudioBody"></div><div class="dialog-foot"><p class="form-msg" id="biMsg" role="alert"></p><button class="btn bi-cancel" type="button">' + escapeHtml(t('cancelBtn')) + '</button><button class="btn primary bi-save" type="button">' + escapeHtml(t('saveBtn')) + '</button></div>';
+    var body = $('biStudioBody');
+    /* เก็บค่าที่พิมพ์ไว้ก่อนเปลี่ยนแท็บ/เพิ่ม/ลบ */
+    function collect() {
+      [].forEach.call(body.querySelectorAll('[data-birole]'), function (x) { b.model.roles[x.dataset.birole] = x.value || null; });
+      [].forEach.call(body.querySelectorAll('.bi-measure-row'), function (x) {
+        var m = b.measures[+x.dataset.mi], n = x.querySelector('.bm-name').value.trim();
+        if (n && n !== measureLabel(m.name)) m.name = n;
+        m.expression = x.querySelector('.bm-expr').value.trim(); m.format = x.querySelector('.bm-format').value;
+      });
+      if ($('biTopN')) { b.parameters.topN = Math.max(1, Math.min(100, +$('biTopN').value || 10)); rank = $('biRank').value; }
+    }
+    function show(t0) {
+      cur = t0; $('biMsg').textContent = '';
+      [].forEach.call(host.querySelectorAll('[data-bit]'), function (y) { y.classList.toggle('on', y.dataset.bit === t0); });
+      if (t0 === 'model') body.innerHTML = '<div class="bi-role-grid">' + fields.map(function (f) { return '<label><span>' + escapeHtml(f[1]) + '</span><select data-birole="' + f[0] + '">' + opt('', L('ไม่ระบุ', 'Not set'), b.model.roles[f[0]]) + state.columns.map(function (c) { return opt(c.key, c.label + ' · ' + (types[c.type] || c.type), b.model.roles[f[0]]); }).join('') + '</select></label>'; }).join('') + '</div>';
+      else if (t0 === 'measures') {
+        body.innerHTML = '<div class="bi-toolbar"><button type="button" class="btn sm" id="biAddM">' + uiIcon('plus') + '<span>' + L('เพิ่มสูตร', 'Add formula') + '</span></button><button type="button" class="btn sm" id="biAddMKpi">' + uiIcon('hash') + '<span>' + L('บันทึกและเพิ่มกล่อง', 'Save and add box') + '</span></button></div><div class="bi-measures">' +
+          b.measures.map(function (m, i) { return '<div class="bi-measure-row" data-mi="' + i + '"><input class="bm-name" aria-label="' + L('ชื่อสูตร', 'Formula name') + '" value="' + escapeAttr(measureLabel(m.name)) + '"><input class="bm-expr" aria-label="' + L('สูตร', 'Formula') + '" value="' + escapeAttr(m.expression) + '"><select class="bm-format" aria-label="' + L('หน่วย', 'Unit') + '">' + formats.map(function (f) { return opt(f[0], f[1], m.format); }).join('') + '</select><button class="bi-del-m btn ghost icon sm" type="button" aria-label="' + escapeAttr(t('deleteBtn') + ' ' + measureLabel(m.name)) + '">' + uiIcon('trash-2') + '</button></div>'; }).join('') + '</div>';
+        $('biAddM').onclick = function () { collect(); var n = b.measures.length + 1, name; do { name = L('สูตรที่ ', 'Formula ') + n++; } while (b.measures.some(function (m) { return m.name === name; })); b.measures.push({ id: 'm_' + Date.now(), name: name, expression: 'COUNTROWS()', format: 'number' }); show('measures'); };
+        $('biAddMKpi').onclick = function () { if (save()) addMeasureKPIWidget(); };
+        [].forEach.call(body.querySelectorAll('.bi-del-m'), function (x) { x.onclick = function () { collect(); b.measures.splice(+x.parentNode.dataset.mi, 1); show('measures'); }; });
+      } else if (t0 === 'parameters') body.innerHTML = '<div class="bi-role-grid"><label><span>' + L('จำนวนอันดับในกราฟ', 'Items per chart') + '</span><input id="biTopN" type="number" inputmode="numeric" min="1" max="100" value="' + escapeAttr(b.parameters.topN || 10) + '"></label><label><span>' + L('แสดง', 'Show') + '</span><select id="biRank">' + opt('top10', L('มากที่สุด', 'Highest'), rank) + opt('bottom10', L('น้อยที่สุด', 'Lowest'), rank) + opt('all', L('ทั้งหมด', 'All'), rank) + '</select></label></div>';
+      else {
+        var warn = [], set = fields.filter(function (f) { return b.model.roles[f[0]]; }).length;
+        if (set < 4) warn.push(L('ระบุคอลัมน์แล้ว ' + set + ' จาก ' + fields.length + ' อย่าง', set + ' of ' + fields.length + ' columns set'));
+        state.columns.forEach(function (c) { if (c.type === 'number' && /%|percent|progress|complete|spi/i.test(c.label) && state.rows.some(function (x) { return +x[c.key] > 100; })) warn.push(L('[' + c.label + '] มีค่าเกิน 100', '[' + c.label + '] has values over 100')); });
+        body.innerHTML = '<div class="callout ' + (warn.length ? 'warn' : 'ok') + '">' + (warn.length ? warn.map(escapeHtml).join('<br>') : L('ไม่พบปัญหา', 'No problems found')) + '</div>';
+      }
+      if (window.TanotReportUtils && window.TanotReportUtils.controls) window.TanotReportUtils.controls(body);
+    }
+    function save() {
+      collect();
+      var bad = null, seen = {};
+      b.measures.forEach(function (m) {
+        if (bad) return;
+        if (seen[m.name]) { bad = measureLabel(m.name) + ' — ' + L('ชื่อซ้ำ', 'duplicate name'); return; }
+        seen[m.name] = 1;
+        try { measureCalc(m, state.rows); } catch (e) { bad = measureLabel(m.name) + ' — ' + e.message; }
+      });
+      if (bad) { show('measures'); $('biMsg').textContent = bad; return false; }
+      var renamed = {}; b.measures.forEach(function (m) { if (m.was && m.was !== m.name) renamed[m.was] = m.name; delete m.was; });
+      state.customWidgets.forEach(function (w) { var n = renamed[w.config.measureName]; if (n) { if (w.config.label === w.config.measureName) w.config.label = n; w.config.measureName = n; } });
+      state.bi = b; state.chartRanking = rank; persistDebounced(); hideModalHost(host);
+      if (currentView === 'custom') renderCustomView(); else renderDashboard();
+      return true;
+    }
+    [].forEach.call(host.querySelectorAll('[data-bit]'), function (x) { x.onclick = function () { collect(); show(x.dataset.bit); }; });
+    host.querySelector('.bi-close').onclick = host.querySelector('.bi-cancel').onclick = function () { hideModalHost(host); };
+    host.querySelector('.bi-save').onclick = save;
+    show(cur);
+  }
+  function openMeasureChooser(names,onChoose){
+    var opts=names.map(function(n,i){return '<label class="rd-check-row"><input type="radio" name="measure-choice" value="'+escapeAttr(n)+'" '+(i===0?'checked':'')+'><span>'+escapeHtml(measureLabel(n))+'</span></label>';}).join('');
+    var ui=window.__tanotModal(L('เลือกสูตร','Choose a formula'),'<div class="rd-check-list">'+opts+'</div>','<button type="button" class="btn" data-no>'+escapeHtml(t('cancelBtn'))+'</button><button type="button" class="btn primary" data-yes>'+escapeHtml(t('cuAdd'))+'</button>');
+    ui.body.querySelector('[data-no]').addEventListener('click',ui.close);
+    ui.body.querySelector('[data-yes]').addEventListener('click',function(){var r=ui.body.querySelector('input[name="measure-choice"]:checked');ui.close();if(r)onChoose(r.value);});
+  }
+  function addMeasureKPIWidgetByName(n){ state.customWidgets.push({id:genWidgetId(),type:'kpi',x:null,y:null,w:3,h:2,config:{measureName:n,label:n,agg:'count',colKey:null,style:{}}}); renderCustomView(); persistDebounced(); }
+  function addMeasureKPIWidget(){ensureBIState();makeDefaultMeasures();var names=state.bi.measures.map(function(m){return m.name;});if(names.length>1)openMeasureChooser(names,addMeasureKPIWidgetByName);else addMeasureKPIWidgetByName(names[0]);}
   window.showBIToast = showBIToast;
 
   window.TanotDashboard = {
-    __diagnostics: function(){ return {view:currentView,customWidgets:(state.customWidgets||[]).length,customPanelOpen:!!($('customToolsPanel')&&!$('customToolsPanel').hidden),modalVisible:!!($('dashboardMappingModal')&&!$('dashboardMappingModal').hidden)}; },
+    __diagnostics: function(){ return {view:currentView,customWidgets:(state.customWidgets||[]).length,modalVisible:!!($('dashboardMappingModal')&&!$('dashboardMappingModal').hidden)}; },
     getState: function(){ return state; },
     setView: setView,
     renderDashboard: renderDashboard,
@@ -6051,7 +4506,7 @@
     renderCellSelOverlay: renderCellSelOverlay,
     setDrill: setDrill,
     getCurrentView: function(){ return currentView; },
-    loadWorkbook: onWorkbookParsed // เส้นทางเดียวกับการอัปโหลดไฟล์ — ใช้โดย report-dashboard.mntsrc.js (เปิดข้อมูลบำรุงรักษาตรง)
+    loadWorkbook: function (wb, name) { if (state.rows.length) goHome(true); lastSavedResume = null; onWorkbookParsed(wb, name); } // เส้นทางเดียวกับการอัปโหลดไฟล์ — ใช้โดย report-dashboard.mntsrc.js (เปิดข้อมูลบำรุงรักษาตรง)
   };
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', function(){ try { init(); } catch(e) { console.error(e); } }, {once:true}); } else { try { init(); } catch(e) { console.error(e); } }

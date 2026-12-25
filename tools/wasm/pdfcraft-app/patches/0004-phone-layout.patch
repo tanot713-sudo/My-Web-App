@@ -1,0 +1,1430 @@
+diff --git a/apps/pdfcraft-web/src/main.rs b/apps/pdfcraft-web/src/main.rs
+index 904937f..3a5cbd6 100644
+--- a/apps/pdfcraft-web/src/main.rs
++++ b/apps/pdfcraft-web/src/main.rs
+@@ -187,6 +187,11 @@ mod host {
+         {
+             execute.forget();
+         }
++        // The page's touch handling asks it where a finger draws or moves something.
++        let drags = Closure::<dyn Fn(f64, f64) -> bool>::new(|x: f64, y: f64| pdfcraft_ui_egui::finger_drags_at(x as f32, y as f32));
++        if js_sys::Reflect::set(&window, &"craftFingerDrags".into(), drags.as_ref().unchecked_ref()).is_ok() {
++            drags.forget();
++        }
+     }
+ 
+     #[derive(Clone)]
+diff --git a/crates/ui-egui/src/app.rs b/crates/ui-egui/src/app.rs
+index 0ae87d8..afac2e5 100644
+--- a/crates/ui-egui/src/app.rs
++++ b/crates/ui-egui/src/app.rs
+@@ -79,6 +79,7 @@ impl PdfCraftApp {
+             left: LeftPanel::AllTools,
+             side_panels: Default::default(),
+             left_open: true,
++            sheets: Default::default(),
+             right: None,
+             last_right: RightPanel::Comments,
+             right_before_read: None,
+@@ -316,7 +317,7 @@ impl PdfCraftApp {
+     /// Fields are being edited (Prepare a form or its Calculation order is open, or a field tool
+     /// is picked), unless the form is being previewed.
+     pub fn is_preparing(&self) -> bool {
+-        ((self.left_open && matches!(self.left, LeftPanel::Tool("form") | LeftPanel::CalculationOrder))
++        ((self.tools_in_use() && matches!(self.left, LeftPanel::Tool("form") | LeftPanel::CalculationOrder))
+             || matches!(self.quick_tool, QuickTool::Field(_)))
+             && !self.form_preview
+     }
+@@ -458,6 +459,7 @@ impl eframe::App for PdfCraftApp {
+         self.window_state.repair(ctx);
+         self.dialog_epoch();
+         self.take_language_request();
++        self.follow_screen(ctx);
+         // Notices raised outside `ui` (opened files, OS events, the control channel) translate too.
+         let lang = i18n::Lang::from_pref(&self.language);
+         i18n::set_current(lang);
+@@ -729,6 +731,7 @@ impl eframe::App for PdfCraftApp {
+             }
+         });
+         self.process_pending_edits();
++        self.keep_caret_in_sight(&ctx);
+         palette::show(self, &ctx);
+         dialogs::show(self, &ctx);
+         self.show_progress(&ctx);
+diff --git a/crates/ui-egui/src/app/files.rs b/crates/ui-egui/src/app/files.rs
+index c4d0a26..b410702 100644
+--- a/crates/ui-egui/src/app/files.rs
++++ b/crates/ui-egui/src/app/files.rs
+@@ -20,7 +20,7 @@ impl PdfCraftApp {
+         // (`/NonFullScreenPageMode`, Table 147), there when the prompt is declined or full
+         // screen is left.
+         let navigation = if v.full_screen { v.non_full_screen } else { v.navigation };
+-        if self.active == Some(index) && !self.right_panel_closed {
++        if self.active == Some(index) && !self.right_panel_closed && !crate::small_screen::sheets() {
+             match navigation {
+                 N::PageOnly => {}
+                 N::Bookmarks => self.right = Some(RightPanel::Bookmarks),
+@@ -278,7 +278,7 @@ impl PdfCraftApp {
+         // the user closed stays closed (#1590).
+         let opening_mode = self.mode_override.unwrap_or(self.default_mode);
+         let initial = doc.initial_view();
+-        if activate && self.right.is_none() && !self.right_panel_closed && opening_mode != Mode::Read {
++        if activate && self.right.is_none() && !self.right_panel_closed && opening_mode != Mode::Read && !crate::small_screen::sheets() {
+             self.right = if !doc.info.annotations.is_empty() {
+                 Some(RightPanel::Comments)
+             // A full-screen document names its panel for outside full screen, and with
+diff --git a/crates/ui-egui/src/app/prefs.rs b/crates/ui-egui/src/app/prefs.rs
+index 1a8c2d2..ad6c2c0 100644
+--- a/crates/ui-egui/src/app/prefs.rs
++++ b/crates/ui-egui/src/app/prefs.rs
+@@ -76,8 +76,8 @@ impl PdfCraftApp {
+     pub fn persist(&self) -> String {
+         let trusted: Vec<String> = self.session.trusted_certificates().iter().map(pdfcraft_engine::sign::x509::to_pem).collect();
+         let mut v = serde_json::json!({
+-            "side_panels": self.side_panels.to_json(self.left_open),
+-            "docking_right": self.right,
++            "side_panels": self.side_panels.to_json(self.saved_panes().0),
++            "docking_right": self.saved_panes().1,
+             "recent": self.recent.iter().take(self.recent_limit).collect::<Vec<_>>(),
+             "reopen_last_session": self.reopen_last_session,
+             "restore_last_view": self.restore_last_view,
+diff --git a/crates/ui-egui/src/canvas.rs b/crates/ui-egui/src/canvas.rs
+index 9004d88..65b79f9 100644
+--- a/crates/ui-egui/src/canvas.rs
++++ b/crates/ui-egui/src/canvas.rs
+@@ -77,6 +77,12 @@ const GAP: f32 = 14.0;
+ const MARGIN: f32 = 28.0;
+ /// Horizontal gutter that keeps pages clear of the floating quick-action bar.
+ const SIDE: f32 = 70.0;
++/// The gutter on a phone, whose tools are in a bar under the page.
++const PHONE_SIDE: f32 = 8.0;
++
++fn gutter() -> f32 {
++    if crate::small_screen::phone() { PHONE_SIDE } else { SIDE }
++}
+ 
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub enum Fit {
+@@ -585,7 +591,7 @@ pub struct DocView {
+     /// Pixels per point last frame, for telling a rounding sliver of a page from a visible one.
+     screen_ppp: f32,
+     /// The scroll viewport on screen last frame.
+-    viewport_screen: Rect,
++    pub(crate) viewport_screen: Rect,
+     /// Pending zoom anchor: page, fractional position (also in gutters), and viewport offset.
+     zoom_anchor: Option<(usize, f32, f32, Vec2)>,
+     /// The page view has been shown, so its scroll offset in egui's memory is this document's.
+@@ -2541,11 +2547,11 @@ fn page_scroll_area(ui: &egui::Ui, view: &mut DocView, geometry: &ScrollGeometry
+         // The page counts with its side gutters, which keep its edge clear of the floating
+         // quick-action bar as the layout does.
+         let (x, w) = (view.last_scroll.x, avail.width());
+-        let (left, right) = (r.left() - SIDE, r.right() + SIDE);
++        let (left, right) = (r.left() - gutter(), r.right() + gutter());
+         // Turned by → / ← at an edge (`goto_side`): a page or spread wider than the window starts at
+         // the edge the reader comes from.
+         let row = shown_row(view, rects).iter().filter_map(|&i| rects.get(i)).copied().reduce(Rect::union).unwrap_or(r);
+-        let (row_left, row_right) = (row.left() - SIDE, row.right() + SIDE);
++        let (row_left, row_right) = (row.left() - gutter(), row.right() + gutter());
+         let target = match side {
+             Some(from_right) if row_right - row_left > w => {
+                 if from_right {
+@@ -2954,10 +2960,10 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
+     // The Prepare a form panel is open (or a field tool is picked): fields are edited, not filled.
+     let preparing = app.is_preparing();
+     // Prepare a form ▸ Calculation order: the order's steps and links on the page.
+-    let calc_order = preparing && app.left_open && app.left == crate::LeftPanel::CalculationOrder;
++    let calc_order = preparing && app.tools_in_use() && app.left == crate::LeftPanel::CalculationOrder;
+     // Edit a PDF: added text and images can be selected, moved and edited.
+     let editing_content =
+-        (app.left_open && app.left == crate::LeftPanel::Tool("edit")) || matches!(app.quick_tool, QuickTool::AddText | QuickTool::EditText);
++        (app.tools_in_use() && app.left == crate::LeftPanel::Tool("edit")) || matches!(app.quick_tool, QuickTool::AddText | QuickTool::EditText);
+     let text_style = app.text_style.clone();
+     let show_secured_notice = app.show_secured_notice;
+     let view = &mut app.views[index];
+@@ -2995,7 +3001,7 @@ pub fn document_area(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui) {
+     let zoom_delta = crate::motion::zoom_delta(ui.ctx());
+     // Exclude the previous frame's scrollbar tracks from gesture activation.
+     let navigation_rect = if view.viewport_screen.is_positive() { avail.intersect(view.viewport_screen) } else { avail };
+-    let navigation_enabled = app.dialog.is_none() && app.close_request.is_none() && !app.palette_open && ui.is_enabled() && ui.input(|i| i.focused);
++    let navigation_enabled = app.dialog.is_none() && app.close_request.is_none() && !app.palette_open && ui.is_enabled() && crate::small_screen::may_navigate(ui.ctx());
+     let present = presentation_click_state(ui, view, navigation_rect, navigation_enabled && app.quick_tool == QuickTool::Select);
+     pinch_zoom(ui, view, zoom_delta, navigation_rect, navigation_enabled);
+     view.viewport_screen = avail;
+@@ -3573,6 +3579,9 @@ fn apply_frame_requests(app: &mut PdfCraftApp, index: usize, ui: &mut egui::Ui,
+         // The page nearest the left edge, whose margin the bar sits in.
+         let page_left = app.views[index].screen_rects.iter().map(|(_, r)| r.left()).reduce(f32::min);
+         quick_bar(app, avail, page_left, ui);
++        if crate::small_screen::tool_drags(app.quick_tool) && !app.modal_open() && !app.palette_open {
++            crate::small_screen::finger_drags(ui.ctx(), avail);
++        }
+     }
+     if let Some((source, file, destination)) = remote_open {
+         app.open_remote_link(source, file, destination);
+diff --git a/crates/ui-egui/src/canvas/find.rs b/crates/ui-egui/src/canvas/find.rs
+index bcb4b42..28afdbb 100644
+--- a/crates/ui-egui/src/canvas/find.rs
++++ b/crates/ui-egui/src/canvas/find.rs
+@@ -231,7 +231,7 @@ pub(super) fn find_bar(view: &mut DocView, pages: usize, area: Rect, ui: &mut eg
+                         let edit = egui::TextEdit::singleline(&mut find.query)
+                             .id(egui::Id::unique("find-input"))
+                             .hint_text(tl!("Find text"))
+-                            .desired_width(220.0)
++                            .desired_width(if crate::small_screen::phone() { 90.0 } else { 220.0 })
+                             .frame(egui::Frame::NONE);
+                         let r = ui.add(edit).accessible_name(tl!("Find text"));
+                         if find.focus {
+diff --git a/crates/ui-egui/src/canvas/navigation.rs b/crates/ui-egui/src/canvas/navigation.rs
+index 1a2a034..25328c0 100644
+--- a/crates/ui-egui/src/canvas/navigation.rs
++++ b/crates/ui-egui/src/canvas/navigation.rs
+@@ -1,5 +1,5 @@
+ use super::zoom::GRID_ZOOM_STEP;
+-use super::{DestView, DocInfo, DocView, Fit, PT, PageLayout, SIDE, ViewAction, pos2, vec2};
++use super::{DestView, DocInfo, DocView, Fit, PT, PageLayout, gutter, ViewAction, pos2, vec2};
+ 
+ impl DocView {
+     /// Where a bookmark made now should go: the page and the `/XYZ` position `[left, top]` in user
+@@ -71,7 +71,7 @@ impl DocView {
+         if !area.is_positive() {
+             return None;
+         }
+-        let corner = area.min + vec2(SIDE, 0.0);
++        let corner = area.min + vec2(gutter(), 0.0);
+         let (page, xf) = self
+             .screen_xforms
+             .iter()
+@@ -82,7 +82,7 @@ impl DocView {
+         // `max` drops a NaN size, so the bounds stay ordered and `clamp` can't panic.
+         let (x, y) = (x.clamp(0.0, p.width.max(0.0)), y.clamp(0.0, p.height.max(0.0)));
+         // The page counts with its side gutters, as the layout places it.
+-        let wide = xf.rect.width() + 2.0 * SIDE > area.width();
++        let wide = xf.rect.width() + 2.0 * gutter() > area.width();
+         let tall = xf.rect.height() > area.height();
+         // The view's x runs across the screen unless the view is turned a quarter.
+         let (keep_x, keep_y) = if xf.rot.is_multiple_of(180) { (wide, tall) } else { (tall, wide) };
+@@ -144,7 +144,7 @@ impl DocView {
+         let point = |x: Option<f32>, y: Option<f32>| p.dest_fraction(x, y, self.rotation);
+         // The window's top-left as far as pages go: its left edge is the gutter that keeps them
+         // clear of the floating quick-action bar, so `left` 0 shows the page's edge beside it.
+-        let corner = vec2(SIDE, 0.0);
++        let corner = vec2(gutter(), 0.0);
+         let (fx, fy, rel) = match dest {
+             DestView::Top => return,
+             DestView::Xyz { left, top, zoom } => {
+diff --git a/crates/ui-egui/src/canvas/selection.rs b/crates/ui-egui/src/canvas/selection.rs
+index c2b0545..84c50fe 100644
+--- a/crates/ui-egui/src/canvas/selection.rs
++++ b/crates/ui-egui/src/canvas/selection.rs
+@@ -187,14 +187,16 @@ pub(super) fn selection_actions(
+     if !viewport.intersects(rect) {
+         return false;
+     }
+-    let x = rect.left().clamp(viewport.left() + 8.0, (viewport.right() - 520.0).max(viewport.left() + 8.0));
+-    let y = if rect.bottom() + 48.0 < viewport.bottom() { rect.bottom() + 6.0 } else { (rect.top() - 44.0).max(viewport.top() + 6.0) };
++    // Two rows of buttons on a phone.
++    let (room, tall) = if crate::small_screen::phone() { (viewport.width() - 16.0, 84.0) } else { (520.0, 48.0) };
++    let x = rect.left().clamp(viewport.left() + 8.0, (viewport.right() - room).max(viewport.left() + 8.0));
++    let y = if rect.bottom() + tall < viewport.bottom() { rect.bottom() + 6.0 } else { (rect.top() - tall + 4.0).max(viewport.top() + 6.0) };
+     let mut chosen = None;
+     egui::Area::new(egui::Id::unique(("text-selection-actions", view.id.0))).order(egui::Order::Foreground).fixed_pos(pos2(x, y)).show(
+         ui.ctx(),
+         |ui| {
+             egui::Frame::popup(ui.style()).show(ui, |ui| {
+-                ui.horizontal(|ui| {
++                let buttons = |ui: &mut egui::Ui| {
+                     for (label, action) in [
+                         (tl!("Add comment"), SelectionAction::Note),
+                         (tl!("Highlight"), SelectionAction::Markup(comments::CommentTool::Highlight)),
+@@ -209,7 +211,13 @@ pub(super) fn selection_actions(
+                     if ui.add_enabled(can_copy, egui::Button::new(tl!("Copy"))).clicked() {
+                         chosen = Some(SelectionAction::Copy);
+                     }
+-                });
++                };
++                if crate::small_screen::phone() {
++                    ui.set_max_width(room);
++                    ui.horizontal_wrapped(buttons);
++                } else {
++                    ui.horizontal(buttons);
++                }
+             });
+         },
+     );
+diff --git a/crates/ui-egui/src/canvas/zoom.rs b/crates/ui-egui/src/canvas/zoom.rs
+index 91bc4fe..79703cb 100644
+--- a/crates/ui-egui/src/canvas/zoom.rs
++++ b/crates/ui-egui/src/canvas/zoom.rs
+@@ -1,4 +1,4 @@
+-use super::{DocInfo, DocView, Fit, GAP, MARGIN, PT, PageLayout, Pos2, Rect, SIDE, SavedDisplay, Vec2, device_pixels, pos2, vec2};
++use super::{DocInfo, DocView, Fit, GAP, MARGIN, PT, PageLayout, Pos2, Rect, gutter, SavedDisplay, Vec2, device_pixels, pos2, vec2};
+ 
+ /// The page grid's zoom range and the step of its buttons and keys.
+ pub const GRID_ZOOM_RANGE: std::ops::RangeInclusive<f32> = 0.5..=3.0;
+@@ -277,7 +277,7 @@ impl DocView {
+         } else {
+             (max_w, largest(|s| s.1))
+         };
+-        let avail_w = (self.viewport_w - 2.0 * SIDE).max(100.0);
++        let avail_w = (self.viewport_w - 2.0 * gutter()).max(100.0);
+         let per_row = if self.layout == PageLayout::TwoUp { 2.0 } else { 1.0 };
+         match self.fit {
+             Fit::Width => self.zoom = (avail_w - self.page_gap() * (per_row - 1.0)) / (w * PT * per_row),
+@@ -299,7 +299,7 @@ impl DocView {
+         let shown = info.pages.iter().enumerate().filter(|&(i, _)| single.is_none_or(|c| c == i));
+         let max_w = shown.map(|(_, p)| self.display_size(p).0).fold(0.0, f32::max);
+         let per_row = if self.layout == PageLayout::TwoUp { 2.0 } else { 1.0 };
+-        (max_w * self.zoom * PT * per_row + 2.0 * SIDE).max(avail_w)
++        (max_w * self.zoom * PT * per_row + 2.0 * gutter()).max(avail_w)
+     }
+ 
+     /// Page rects in content coordinates (origin at the scroll content's top-left).
+@@ -322,7 +322,7 @@ impl DocView {
+             PageLayout::Single => {
+                 for p in &info.pages {
+                     let size = page_size(p);
+-                    rects.push(Rect::from_min_size(pos2(((content_w - size.x) / 2.0).max(SIDE), y), size));
++                    rects.push(Rect::from_min_size(pos2(((content_w - size.x) / 2.0).max(gutter()), y), size));
+                     y += size.y + gap;
+                 }
+             }
+@@ -337,7 +337,7 @@ impl DocView {
+                     let sizes: Vec<Vec2> = pair.iter().map(page_size).collect();
+                     let row_w: f32 = sizes.iter().map(|v| v.x).sum::<f32>() + gap * (sizes.len() as f32 - 1.0);
+                     let row_h = sizes.iter().map(|v| v.y).fold(0.0, f32::max);
+-                    let mut x = if self.cover && ri == 0 { (content_w / 2.0 + gap / 2.0).max(SIDE) } else { ((content_w - row_w) / 2.0).max(SIDE) };
++                    let mut x = if self.cover && ri == 0 { (content_w / 2.0 + gap / 2.0).max(gutter()) } else { ((content_w - row_w) / 2.0).max(gutter()) };
+                     for size in sizes {
+                         rects.push(Rect::from_min_size(pos2(x, y + (row_h - size.y) / 2.0), size));
+                         x += size.x + gap;
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+index 72256bd..1862302 100644
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -70,7 +70,9 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+                     app.combine_tab.focused = false;
+                 }
+                 // Reserve the three icon buttons and their gaps outside the scrolling tabs.
+-                let controls_width = 3.0 * button
++                // Its menus and the page around it have the other two on a phone.
++                let phone = crate::small_screen::phone();
++                let controls_width = if phone { 1.0 } else { 3.0 } * button
+                     + 54.0
+                     + window_controls::width(&controls.right);
+                 // Open stays in sight after the tabs: its icon, text and padding, and the gaps around it.
+@@ -289,6 +291,9 @@ pub fn tab_strip(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+                     if icons::button(ui, "settings", button, false, tl!("Preferences")).clicked() {
+                         app.execute("app.preferences");
+                     }
++                    if phone {
++                        return;
++                    }
+                     let (icon, label) = match app.theme_preference {
+                         ThemePreference::System => ("monitor", tl!("Use system setting")),
+                         ThemePreference::Light => ("sun", tl!("Light gray")),
+@@ -479,6 +484,10 @@ pub fn mode_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+         .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(10, 0)).stroke(Stroke::new(1.0, t.divider)))
+         .show(ui, |ui| {
+             ui.horizontal_centered(|ui| {
++                if crate::small_screen::phone() {
++                    phone_top_bar(app, ui);
++                    return;
++                }
+                 ui.spacing_mut().item_spacing.x = 2.0;
+                 // The menus, unless the native macOS menu bar has them.
+                 if app.native_menu.is_none() {
+@@ -518,7 +527,14 @@ pub fn mode_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+                         }
+                     });
+                     ui.add_space(8.0);
+-                    if widgets::search_box(ui, tl!("Find tools and commands"), 260.0).clicked() {
++                    // The room the mode tabs leave, in any language; an icon when it holds no words.
++                    let room = ui.available_width() - 12.0;
++                    let search = if room < 170.0 {
++                        icons::button(ui, "search", 32.0, false, tl!("Find tools and commands"))
++                    } else {
++                        widgets::search_box(ui, tl!("Find tools and commands"), room.min(260.0))
++                    };
++                    if search.clicked() {
+                         app.palette_open = true;
+                     }
+                 });
+@@ -546,6 +562,136 @@ fn rail_field(ui: &mut egui::Ui, t: &Tokens, edit: egui::TextEdit<'_>) -> egui::
+         .inner
+ }
+ 
++/// The phone's top bar: the menus, then search, the tools and save.
++fn phone_top_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
++    const CELL: f32 = 44.0;
++    ui.spacing_mut().item_spacing.x = 4.0;
++    if app.native_menu.is_none() {
++        app.menu_bar_ui(ui);
++    }
++    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
++        ui.add_enabled_ui(app.active.is_some(), |ui| {
++            let tip = crate::commands::command_tip(ui.ctx(), tl!("Save ({key})"), "file.save");
++            if icons::button(ui, "save", CELL, false, &tip).clicked() {
++                app.run_command("file.save");
++            }
++        });
++        if icons::button(ui, "wrench", CELL, app.left_open, tl!("Tools")).clicked() {
++            app.left_open = !app.left_open;
++        }
++        if icons::button(ui, "search", CELL, false, tl!("Find tools and commands")).clicked() {
++            app.palette_open = true;
++        }
++    });
++}
++
++/// The rail's panels, as buttons in the phone's bottom bar.
++pub(crate) fn phone_panel_buttons(app: &mut PdfCraftApp, ui: &mut egui::Ui, cell: f32) {
++    for (panel, icon, label) in [
++        (RightPanel::Pages, "files", "Page thumbnails"),
++        (RightPanel::Comments, "message-square-text", "Comments"),
++        (RightPanel::Bookmarks, "bookmark", "Bookmarks"),
++        (RightPanel::Fields, "text-cursor-input", "Form fields"),
++        (RightPanel::Layers, "layers", "Layers"),
++        (RightPanel::Attachments, "paperclip", "Attachments"),
++        (RightPanel::Signatures, "signature", "Signatures"),
++        (RightPanel::Tags, "tag", "Tags"),
++    ] {
++        let on = app.right == Some(panel);
++        if icons::button(ui, icon, cell, on, tl!(label)).clicked() {
++            app.choose_right_panel(if on { None } else { Some(panel) });
++        }
++    }
++}
++
++/// The page number in the phone's bottom bar; its popup has the rail's page and zoom controls.
++pub(crate) fn phone_page_button(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
++    const CELL: f32 = 44.0;
++    let t = Tokens::get(ui.ctx());
++    let Some((index, id)) = app.active_ids() else { return };
++    let Some(doc) = app.session.get(id) else { return };
++    let labels: Vec<String> = doc.info.pages.iter().map(|p| p.label.clone()).collect();
++    let view = &mut app.views[index];
++    let shown = (view.current + 1).min(labels.len());
++    let of = crate::i18n::fmt(tl!("Page {p} of {n}"), &[("p", &shown.to_string()), ("n", &labels.len().to_string())]);
++    let text = egui::RichText::new(format!("{shown}/{}", labels.len())).font(theme::medium(13.0)).color(t.text);
++    let resp = ui.add(egui::Button::new(text).min_size(egui::vec2(52.0, CELL)).fill(Color32::TRANSPARENT));
++    resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &of));
++    // View ▸ Go to page: open here with the number ready to type over.
++    let asked = ui.data_mut(|d| d.remove_temp::<bool>(egui::Id::unique("phone-page"))).is_some();
++    let open = if asked { Some(egui::SetOpenCommand::Bool(true)) } else { resp.clicked().then_some(egui::SetOpenCommand::Toggle) };
++    let mut page_display = None;
++    egui::Popup::menu(&resp)
++        .open_memory(open)
++        .align(egui::RectAlign::TOP_END)
++        .gap(6.0)
++        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
++        .show(|ui| {
++            ui.spacing_mut().item_spacing = egui::vec2(4.0, 4.0);
++            ui.horizontal(|ui| {
++                if icons::button(ui, "chevron-up", CELL, false, tl!("Previous page")).clicked() {
++                    view.step_page(false);
++                }
++                let input = view.page_input_id();
++                if !ui.memory(|m| m.has_focus(input)) {
++                    view.page_input = view.current_page_label(labels.get(view.current).map(String::as_str));
++                }
++                let edit = egui::TextEdit::singleline(&mut view.page_input)
++                    .id(input)
++                    .align(egui::Align2::CENTER_CENTER)
++                    .font(theme::medium(16.0))
++                    .frame(egui::Frame::NONE.fill(t.field).stroke(Stroke::new(1.0, t.border)).corner_radius(CornerRadius::same(5)))
++                    .margin(egui::vec2(4.0, 8.0));
++                let r = ui.add_sized([64.0, CELL - 6.0], edit).accessible_name(tl!("Current page"));
++                if asked {
++                    r.request_focus();
++                }
++                if r.gained_focus() || asked {
++                    let mut state = egui::TextEdit::load_state(ui.ctx(), input).unwrap_or_default();
++                    let end = egui::text::CCursor::new(view.page_input.chars().count());
++                    state.cursor.set_char_range(Some(egui::text::CCursorRange::two(egui::text::CCursor::new(0), end)));
++                    state.store(ui.ctx(), input);
++                }
++                if r.lost_focus() {
++                    if ui.input(|i| i.key_pressed(egui::Key::Enter)) {
++                        let typed = view.page_input.clone();
++                        view.go_to_typed(&typed, &labels);
++                    }
++                    view.page_input = view.current_page_label(labels.get(view.current).map(String::as_str));
++                }
++                if icons::button(ui, "chevron-down", CELL, false, tl!("Next page")).clicked() {
++                    view.step_page(true);
++                }
++            });
++            ui.horizontal(|ui| {
++                if icons::button(ui, "zoom-out", CELL, false, tl!("Zoom out")).clicked() {
++                    view.zoom_step(false);
++                }
++                let zoom = egui::RichText::new(format!("{:.0}%", view.zoom * 100.0)).font(theme::medium(14.0)).color(t.text);
++                ui.add_sized([64.0, CELL], egui::Label::new(zoom).selectable(false));
++                if icons::button(ui, "zoom-in", CELL, false, tl!("Zoom in")).clicked() {
++                    view.zoom_step(true);
++                }
++            });
++            ui.horizontal(|ui| {
++                let fit_icon = if view.fit == Fit::Width { "maximize" } else { "maximize-2" };
++                if icons::button(ui, fit_icon, CELL, false, tl!("Toggle fit page / fit width")).clicked() {
++                    view.fit = if view.fit == Fit::Width { Fit::Page } else { Fit::Width };
++                    view.goto = Some((view.current, 0.0));
++                }
++                if icons::button(ui, "rotate-cw", CELL, false, tl!("Rotate view clockwise")).clicked() {
++                    view.rotate_view(true);
++                }
++                let tip = crate::i18n::fmt(tl!("Page display: {layout}"), &[("layout", tl!(view.layout.label()))]);
++                let display = icons::button(ui, view.layout.icon(), CELL, false, &tip);
++                page_display = egui::Popup::menu(&display).show(|ui| rail_view_menu(ui, view)).and_then(|r| r.inner);
++            });
++        });
++    if let Some(id) = page_display {
++        app.execute(id);
++    }
++}
++
+ /// Draw the right tool rail with page navigation, history, zoom, rotation and page-display controls for the
+ /// active view.
+ pub fn right_rail(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+diff --git a/crates/ui-egui/src/commands.rs b/crates/ui-egui/src/commands.rs
+index 7c0df87..c657750 100644
+--- a/crates/ui-egui/src/commands.rs
++++ b/crates/ui-egui/src/commands.rs
+@@ -270,6 +270,9 @@ impl PdfCraftApp {
+                 if let (Some(ctx), Some(view)) = (self.ctx.clone(), active.and_then(|i| self.views.get_mut(i))) {
+                     // The page box in the toolbar (chrome.rs); select its label so typing replaces it.
+                     let id = view.page_input_id();
++                    if crate::small_screen::phone() {
++                        ctx.data_mut(|d| d.insert_temp(egui::Id::unique("phone-page"), true));
++                    }
+                     if !ctx.memory(|m| m.has_focus(id))
+                         && let Some(doc) = self.session.get(view.id)
+                     {
+@@ -463,7 +466,7 @@ impl PdfCraftApp {
+                 self.comment_prefs.group_tool[tool.group()] = tool;
+                 self.quick_tool = crate::QuickTool::Comment(tool);
+                 // Acrobat opens the Comments panel with the commenting tools, unless the user closed it.
+-                if self.right.is_none() && !self.comments_panel_closed {
++                if self.right.is_none() && !self.comments_panel_closed && !crate::small_screen::sheets() {
+                     self.choose_right_panel(Some(RightPanel::Comments));
+                 }
+                 // A text selection made before picking a markup tool is marked right away.
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index ae78839..00e4d3b 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -128,7 +128,7 @@ fn dialogs(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     }
+     let mut req = Pending::default();
+     let modal = widgets::show_modal(ctx, "dialog", |ui| {
+-        ui.set_width(match dialog {
++        let width = match dialog {
+             Dialog::Properties(_) => 640.0,
+             Dialog::Print => 820.0,
+             Dialog::FieldProps | Dialog::BulkFieldProps => 600.0,
+@@ -136,7 +136,8 @@ fn dialogs(app: &mut PdfCraftApp, ctx: &egui::Context) {
+             Dialog::About => 820.0,
+             Dialog::PinTool => 540.0,
+             _ => 520.0,
+-        });
++        };
++        ui.set_width(crate::small_screen::fit(ui.ctx(), width));
+         if dialog_body(ui, app, dialog, &mut req) {
+             dialog_footer(ui, app, dialog, &mut req);
+         }
+@@ -752,11 +753,11 @@ fn dialog_properties(ui: &mut egui::Ui, app: &mut PdfCraftApp, req: &mut Pending
+                 let editable = doc.allows_modification();
+                 let Some((_, d)) = app.custom_draft.as_mut() else { return };
+                 let l = ui.label(egui::RichText::new(tl!("Name:")).color(t.text_muted));
+-                ui.add_enabled(editable, widgets::line(&mut d.name).desired_width(420.0).background_color(t.field).id_salt("custom-name"))
++                ui.add_enabled(editable, widgets::line(&mut d.name).desired_width(crate::small_screen::fit(ui.ctx(), 420.0)).background_color(t.field).id_salt("custom-name"))
+                     .labelled_by(l.id);
+                 ui.end_row();
+                 let l = ui.label(egui::RichText::new(tl!("Value:")).color(t.text_muted));
+-                ui.add_enabled(editable, widgets::line(&mut d.value).desired_width(420.0).background_color(t.field).id_salt("custom-value"))
++                ui.add_enabled(editable, widgets::line(&mut d.value).desired_width(crate::small_screen::fit(ui.ctx(), 420.0)).background_color(t.field).id_salt("custom-value"))
+                     .labelled_by(l.id);
+                 ui.end_row();
+                 // Untrimmed: a file's `/Project#20` is not `/Project`, and a typed space is refused.
+diff --git a/crates/ui-egui/src/dialogs/bookmark_styles_ui.rs b/crates/ui-egui/src/dialogs/bookmark_styles_ui.rs
+index d022bab..79e9c80 100644
+--- a/crates/ui-egui/src/dialogs/bookmark_styles_ui.rs
++++ b/crates/ui-egui/src/dialogs/bookmark_styles_ui.rs
+@@ -95,7 +95,7 @@ pub(crate) fn body(ui: &mut egui::Ui, app: &mut PdfCraftApp, t: &Tokens) -> bool
+                 let shown = slot.and_then(|i| d.styles.get(i)).map_or_else(|| none.to_string(), style_label);
+                 craft_ui::ComboBox::from_id_salt(("text_style_level", level))
+                     .selected_text(shown)
+-                    .width(460.0)
++                    .width(crate::small_screen::fit(ui.ctx(), 460.0))
+                     .show_ui(ui, |ui| {
+                         ui.selectable_value(slot, None, none);
+                         for (i, u) in d.styles.iter().enumerate() {
+diff --git a/crates/ui-egui/src/dialogs/palette.rs b/crates/ui-egui/src/dialogs/palette.rs
+index 99174a4..5791acb 100644
+--- a/crates/ui-egui/src/dialogs/palette.rs
++++ b/crates/ui-egui/src/dialogs/palette.rs
+@@ -154,7 +154,7 @@ pub fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
+         .fixed_pos(egui::pos2(screen.center().x, screen.top() + 96.0))
+         .show(ctx, |ui| {
+             egui::Frame::popup(ui.style()).corner_radius(CornerRadius::same(12)).inner_margin(egui::Margin::same(10)).show(ui, |ui| {
+-                ui.set_width(560.0);
++                ui.set_width(560.0_f32.min(screen.width() - 40.0));
+                 ui.horizontal(|ui| {
+                     ui.add(icons::image("search", 18.0, t.text_muted));
+                     let r = ui
+diff --git a/crates/ui-egui/src/dialogs/prompts.rs b/crates/ui-egui/src/dialogs/prompts.rs
+index fff7eea..882fa4f 100644
+--- a/crates/ui-egui/src/dialogs/prompts.rs
++++ b/crates/ui-egui/src/dialogs/prompts.rs
+@@ -89,7 +89,7 @@ pub(super) fn save_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     let shown = shorten_middle(&name, 80);
+     let mut choice: Option<Option<bool>> = None;
+     let modal = widgets::show_modal(ctx, "save_prompt", |ui| {
+-        ui.set_width(420.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 420.0));
+         ui.horizontal(|ui| {
+             ui.add(crate::icons::image("save", 22.0, t.accent));
+             let title = ui.add(
+@@ -151,7 +151,7 @@ pub(super) fn link_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     let (title, open) = if email { (tl!("Write this email?"), tl!("Open email app")) } else { (tl!("Open this web page?"), tl!("Open link")) };
+     let mut choice: Option<bool> = None;
+     let modal = widgets::show_modal(ctx, "link_prompt", |ui| {
+-        ui.set_width(460.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 460.0));
+         ui.horizontal(|ui| {
+             ui.add(crate::icons::image("external-link", 22.0, t.accent));
+             ui.label(egui::RichText::new(title).font(theme::semibold(16.0)));
+@@ -218,7 +218,7 @@ pub(super) fn full_screen_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     let t = Tokens::get(ctx);
+     let mut choice = None;
+     let modal = widgets::show_modal(ctx, "full_screen_prompt", |ui| {
+-        ui.set_width(460.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 460.0));
+         ui.horizontal(|ui| {
+             ui.add(crate::icons::image("maximize", 22.0, t.accent));
+             ui.label(egui::RichText::new(tl!("Open in Full Screen mode?")).font(theme::semibold(16.0)));
+@@ -253,7 +253,7 @@ pub(super) fn remote_link_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     let Some(pending) = app.pending_remote_link.clone() else { return };
+     let mut choice = None;
+     let modal = widgets::show_modal(ctx, "remote_link_prompt", |ui| {
+-        ui.set_width(460.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 460.0));
+         ui.label(egui::RichText::new(tl!("Open this local PDF?")).font(theme::semibold(16.0)));
+         ui.add_space(6.0);
+         ui.label(tl!("This document is trying to open a local file:"));
+@@ -308,7 +308,7 @@ fn password_modal(
+     let t = Tokens::get(ctx);
+     let mut answer = None;
+     let modal = widgets::show_modal(ctx, id, |ui| {
+-        ui.set_width(400.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 400.0));
+         ui.horizontal(|ui| {
+             ui.add(crate::icons::image("lock", 22.0, t.accent));
+             ui.label(egui::RichText::new(title).font(theme::semibold(17.0)));
+diff --git a/crates/ui-egui/src/home.rs b/crates/ui-egui/src/home.rs
+index 769f168..f95ecce 100644
+--- a/crates/ui-egui/src/home.rs
++++ b/crates/ui-egui/src/home.rs
+@@ -20,10 +20,15 @@ pub(crate) fn card_lift(ui: &egui::Ui, t: &Tokens, rect: Rect, press: theme::Pre
+     }
+ }
+ 
++/// Two cards across a phone, whose row no two fixed ones fit.
++fn card_width(ui: &egui::Ui, wide: f32) -> f32 {
++    if crate::small_screen::phone() { ((ui.max_rect().width() - 14.0) / 2.0).floor().clamp(110.0, wide) } else { wide }
++}
++
+ /// Render a single tool card with the standard lift, styling, icon, title, description, and action.
+ /// If `allow_unpin` is true, an unpin button is always accessible in the top right corner.
+ fn tool_card(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens, g: &'static catalog::ToolGroup, allow_unpin: bool) -> Option<&'static str> {
+-    let (rect, resp) = ui.allocate_exact_size(vec2(190.0, 104.0), Sense::click());
++    let (rect, resp) = ui.allocate_exact_size(vec2(card_width(ui, 190.0), 104.0), Sense::click());
+     resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!(g.label)));
+     let press = theme::Press::track(ui, &resp);
+     card_lift(ui, t, rect, press);
+@@ -75,7 +80,8 @@ fn tool_card(app: &mut PdfCraftApp, ui: &mut egui::Ui, t: &Tokens, g: &'static c
+ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     let t = Tokens::get(ui.ctx());
+     egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+-        egui::Frame::NONE.inner_margin(egui::Margin { left: 36, right: 36, top: 28, bottom: 28 }).show(ui, |ui| {
++        let side = if crate::small_screen::phone() { 14 } else { 36 };
++        egui::Frame::NONE.inner_margin(egui::Margin { left: side, right: side, top: 28, bottom: 28 }).show(ui, |ui| {
+             ui.label(egui::RichText::new(tl!("Welcome to PdfCraft")).font(theme::semibold(24.0)));
+             ui.label(
+                 egui::RichText::new(tl!("An open-source PDF workbench — local, private, and scriptable."))
+@@ -89,7 +95,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+                 .fill(t.card)
+                 .stroke(Stroke::new(1.0, t.border))
+                 .corner_radius(CornerRadius::same(12))
+-                .inner_margin(egui::Margin::same(18))
++                .inner_margin(egui::Margin::same(if crate::small_screen::phone() { 12 } else { 18 }))
+                 .show(ui, |ui| {
+                     ui.set_width(ui.available_width());
+                     ui.label(egui::RichText::new(tl!("Recommended tools")).font(theme::semibold(15.0)));
+@@ -103,7 +109,7 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+                             let Some(g) = catalog::group(id) else { continue };
+                             tool_card(app, ui, &t, g, false);
+                         }
+-                        let (rect, resp) = ui.allocate_exact_size(vec2(170.0, 104.0), Sense::click());
++                        let (rect, resp) = ui.allocate_exact_size(vec2(card_width(ui, 170.0), 104.0), Sense::click());
+                         resp.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, tl!("Open file")));
+                         let press = theme::Press::track(ui, &resp);
+                         card_lift(ui, &t, rect, press);
+diff --git a/crates/ui-egui/src/hotbar.rs b/crates/ui-egui/src/hotbar.rs
+index 8080758..ea50ba4 100644
+--- a/crates/ui-egui/src/hotbar.rs
++++ b/crates/ui-egui/src/hotbar.rs
+@@ -169,7 +169,8 @@ fn core_tool_buttons(ui: &mut egui::Ui, app: &mut PdfCraftApp, cell: f32, popup_
+     if icons::button(ui, "mouse-pointer-2", cell, app.quick_tool == QuickTool::Select, tl!("Select (V)")).clicked() {
+         app.quick_tool = QuickTool::Select;
+     }
+-    if icons::button(ui, "hand", cell, app.quick_tool == QuickTool::Hand, tl!("Hand (H)")).clicked() {
++    // A finger scrolls by itself.
++    if !crate::small_screen::phone() && icons::button(ui, "hand", cell, app.quick_tool == QuickTool::Hand, tl!("Hand (H)")).clicked() {
+         app.quick_tool = QuickTool::Hand;
+     }
+     // Comment ▸, Highlight ▸, Draw ▸ (Acrobat's comment toolbar groups). Clicking a
+@@ -224,7 +225,7 @@ fn core_tool_buttons(ui: &mut egui::Ui, app: &mut PdfCraftApp, cell: f32, popup_
+     }
+     // Edit text & images, while the Edit workspace is open (Acrobat's Edit toolbar)
+     // or the tool is in use.
+-    if app.mode == crate::Mode::Edit || app.quick_tool == QuickTool::EditText {
++    if app.mode == crate::Mode::Edit || app.quick_tool == QuickTool::EditText || crate::small_screen::phone() {
+         let on = app.quick_tool == QuickTool::EditText;
+         if icons::button(ui, "text-cursor-input", cell, on, tl!("Edit text & images")).clicked() {
+             if on {
+@@ -537,8 +538,57 @@ fn segmented_dock_picker(ui: &mut egui::Ui, bar: &mut Hotbar, t: &Tokens) {
+     }
+ }
+ 
++/// The phone's bar under the page: the tools, then the side panels, in a row that scrolls sideways,
++/// and the page and zoom button, which stays in sight.
++pub(crate) fn phone_bar(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
++    const CELL: f32 = 44.0;
++    let t = Tokens::get(ui.ctx());
++    egui::Panel::bottom("phone_bar")
++        .exact_size(CELL + 8.0)
++        .frame(egui::Frame::NONE.fill(t.chrome).inner_margin(egui::Margin::symmetric(4, 4)).stroke(Stroke::new(1.0, t.divider)))
++        .show(ui, |ui| {
++            let mut run = None;
++            let mut remove = None;
++            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
++                ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
++                crate::chrome::phone_page_button(app, ui);
++                let row = ui.available_width();
++                ui.style_mut().always_scroll_the_only_direction = true;
++                egui::ScrollArea::horizontal()
++                    .id_salt("phone-tools")
++                    .max_width(row)
++                    .auto_shrink([false, true])
++                    .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
++                    .show(ui, |ui| {
++                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
++                            ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
++                            if app.mode != crate::Mode::Read {
++                                core_tool_buttons(ui, app, CELL, egui::RectAlign::TOP_START, &t);
++                                active_tool_controls(ui, app, &t, false);
++                                if !app.hotbar.tools.is_empty() {
++                                    let tools = app.hotbar.tools.clone();
++                                    tool_buttons(ui, app, &tools, CELL, &mut run, &mut remove);
++                                }
++                                controls_divider(ui, &t, false);
++                            }
++                            crate::chrome::phone_panel_buttons(app, ui, CELL);
++                        });
++                    });
++            });
++            if let Some(index) = remove {
++                app.hotbar.tools.remove(index);
++            }
++            if let Some(id) = run {
++                app.execute(id);
++            }
++        });
++}
++
+ /// Draw the unified floating or side-docked toolbar, combining quick actions, core tools, and custom shortcuts.
+ pub(crate) fn show(app: &mut PdfCraftApp, area: Rect, page_left: Option<f32>, ui: &mut egui::Ui) {
++    if crate::small_screen::phone() {
++        return;
++    }
+     let ctx = ui.ctx().clone();
+     let mut bar = std::mem::take(&mut app.hotbar);
+     bar.normalize();
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index f1a0a3a..9eec602 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -57,6 +57,8 @@ pub use edit_text_ui::{CropMode, DragTarget, ImageDrag, ImageHandle, ImageSelect
+ mod editing;
+ mod home;
+ mod hotbar;
++mod small_screen;
++pub use small_screen::finger_drags_at;
+ mod panels;
+ pub use print_ui::{Handling as PrintHandling, OptionsSource, PrintDraft, PrinterSource, Which as PrintWhich, system_printers};
+ pub use redact_ui::{HiddenDraft, PagesDraft as RedactPagesDraft, RedactPrefs, SearchDraft as RedactSearchDraft, SearchMode as RedactSearchMode};
+@@ -281,6 +283,8 @@ pub struct PdfCraftApp {
+     pub left: LeftPanel,
+     pub left_open: bool,
+     pub right: Option<RightPanel>,
++    /// Side panels over the page on a small screen.
++    pub(crate) sheets: small_screen::Sheets,
+     /// The side panel F4 reopens: the one open last.
+     pub(crate) last_right: RightPanel,
+     /// The right panel that was open when the user switched to Read mode, which starts with the
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index c285aca..71971c3 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -275,6 +275,9 @@ pub(crate) fn layout_options() -> LayoutOptions<'static> {
+     LayoutOptions { label: &translate, ..LayoutOptions::new(APP_NAME) }
+ }
+ 
++/// The narrowest a menu is, at most.
++const MENU_WIDTH: f32 = 216.0;
++
+ impl PdfCraftApp {
+     /// The app's menus for this frame, before the platform layout: every item's label, shortcut,
+     /// enabled and checked state as the app is now. A modal dialog doesn't grey anything here;
+@@ -581,7 +584,11 @@ impl PdfCraftApp {
+         // The mode tabs, search and buttons follow the bar in the same row: it takes its titles'
+         // width, less when the row is short, where the menus that don't fit move into its "⋯".
+         let fit = (ui.available_width() - ROW_AFTER_MENUS).max(MIN_MENUS_WIDTH);
++        // Its menus grow with the row height; on a phone the rows are tall and the window narrow.
++        let mut style = craft_menu::BarStyle::from_style(ui.style());
++        style.menu_width = style.menu_width.min(MENU_WIDTH);
+         let chosen = craft_menu::MenuBarUi::new(&bar)
++            .style(style)
+             .gate(gate)
+             .label(&translate)
+             .english(&english)
+diff --git a/crates/ui-egui/src/panels/side_panels.rs b/crates/ui-egui/src/panels/side_panels.rs
+index 3676d97..dcf55ff 100644
+--- a/crates/ui-egui/src/panels/side_panels.rs
++++ b/crates/ui-egui/src/panels/side_panels.rs
+@@ -415,6 +415,35 @@ fn keep_resize_edges_off_scrollbars(ui: &mut egui::Ui, host: egui::Id, open: &[P
+     }
+ }
+ 
++/// Draws `pane` over the page, with the rest of the page dimmed: a tap there closes it.
++fn sheet(app: &mut PdfCraftApp, ui: &mut egui::Ui, pane: Pane) {
++    let t = crate::theme::Tokens::get(ui.ctx());
++    let area = ui.available_rect_before_wrap();
++    let width = app.side_panels.width(pane).max(320.0).min(area.width() - 40.0);
++    let edge = if pane == Pane::Tools { app.side_panels.tools_edge() } else { app.side_panels.rail_edge() };
++    let start = edge == Edge::Start;
++    let x = if start { area.left()..=area.left() + width } else { area.right() - width..=area.right() };
++    let panel = egui::Rect::from_x_y_ranges(x, area.y_range());
++    egui::Area::new(egui::Id::unique("small-screen-sheet"))
++        .order(egui::Order::Foreground)
++        .fixed_pos(area.min)
++        .constrain(false)
++        .default_size(area.size())
++        .show(ui.ctx(), |ui| {
++            let outside = ui.allocate_rect(area, egui::Sense::click());
++            ui.painter().rect_filled(area, 0, egui::Color32::from_black_alpha(90));
++            ui.painter().rect_filled(panel, 0, t.panel);
++            ui.interact(panel, ui.scope_id().with("panel"), egui::Sense::click());
++            ui.scope_builder(egui::UiBuilder::new().max_rect(panel), |ui| {
++                ui.set_clip_rect(panel);
++                Content { app }.body(ui, &pane);
++            });
++            if outside.clicked() {
++                app.close_sheets();
++            }
++        });
++}
++
+ /// Draws the rail and the open panes. Call after the top bars and before the central panel.
+ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     if let Some(panel) = app.right {
+@@ -422,7 +451,11 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     }
+     // The rail first: it is the outermost panel on the right.
+     if app.active.is_some() {
+-        crate::chrome::right_rail(app, ui);
++        if crate::small_screen::phone() {
++            crate::hotbar::phone_bar(app, ui);
++        } else {
++            crate::chrome::right_rail(app, ui);
++        }
+     }
+     // The expanded All tools view covers the panes.
+     if app.mode == Mode::AllTools && app.all_tools_full {
+@@ -432,6 +465,10 @@ pub fn show(app: &mut PdfCraftApp, ui: &mut egui::Ui) {
+     if open.is_empty() {
+         return;
+     }
++    if crate::small_screen::sheets() {
++        sheet(app, ui, open[0]);
++        return;
++    }
+     let t = crate::theme::Tokens::get(ui.ctx());
+     let labels = PaneLabels { resize: crate::i18n::t("Resize panels").to_owned(), ..PaneLabels::default() };
+     let panels = app.side_panels;
+diff --git a/crates/ui-egui/src/small_screen.rs b/crates/ui-egui/src/small_screen.rs
+new file mode 100644
+index 0000000..476bfff
+--- /dev/null
++++ b/crates/ui-egui/src/small_screen.rs
+@@ -0,0 +1,250 @@
++//! Small screens in the browser: phones, and tablets held upright.
++//!
++//! On a phone the rail and the floating hotbar become one bar under the page and the top bar
++//! keeps four buttons; on both, the side panels open over the page instead of beside it and
++//! start closed. Which panels were open on a wide window is kept aside, so the saved layout of a
++//! computer never changes from a phone-sized window. The desktop app never uses any of this.
++
++use std::cell::{Cell, RefCell};
++
++use egui::{Rect, Vec2};
++
++use crate::{Dialog, PdfCraftApp, QuickTool, RightPanel, comments::CommentTool, fill_sign::FillTool};
++
++#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
++pub(crate) enum Size {
++    #[default]
++    Wide,
++    Tablet,
++    Phone,
++}
++
++/// A phone upright, or a tablet's split view.
++const PHONE_WIDTH: f32 = 700.0;
++/// A phone on its side. Wide tablets stay out of it, whose window is this short above a keyboard.
++const PHONE_SIDEWAYS: Vec2 = egui::vec2(960.0, 480.0);
++/// A tablet upright: both panels beside the page would leave it under half the window.
++const TABLET_WIDTH: f32 = 1000.0;
++/// The height of a menu's rows where the side panels are sheets.
++const TOUCH_ROW: f32 = 38.0;
++/// Page kept visible below the caret.
++const CARET_ROOM: f32 = 24.0;
++
++thread_local! {
++    static SIZE: Cell<Size> = const { Cell::new(Size::Wide) };
++    static FINGER_DRAGS: RefCell<Vec<Rect>> = const { RefCell::new(Vec::new()) };
++}
++
++fn size_for(window: Vec2) -> Size {
++    if window.x <= PHONE_WIDTH || (window.x <= PHONE_SIDEWAYS.x && window.y <= PHONE_SIDEWAYS.y) {
++        Size::Phone
++    } else if window.x <= TABLET_WIDTH {
++        Size::Tablet
++    } else {
++        Size::Wide
++    }
++}
++
++pub(crate) fn phone() -> bool {
++    SIZE.get() == Size::Phone
++}
++
++/// The side panels open over the page.
++pub(crate) fn sheets() -> bool {
++    SIZE.get() != Size::Wide
++}
++
++/// `width`, or what a dialog's content may take on a phone.
++pub(crate) fn fit(ctx: &egui::Context, width: f32) -> f32 {
++    if phone() { width.min(ctx.content_rect().width() - 56.0) } else { width }
++}
++
++/// A finger dragged from inside `rect` drags like a mouse; anywhere else it scrolls.
++pub(crate) fn finger_drags(ctx: &egui::Context, rect: Rect) {
++    let zoom = ctx.zoom_factor();
++    FINGER_DRAGS.with_borrow_mut(|all| all.push(rect * zoom));
++}
++
++/// Whether a finger put down at `x`, `y` (CSS pixels in the canvas) should drag, not scroll. For
++/// the embedding page's touch handling.
++pub fn finger_drags_at(x: f32, y: f32) -> bool {
++    FINGER_DRAGS.with_borrow(|all| all.iter().any(|r| r.contains(egui::pos2(x, y))))
++}
++
++/// The tools that draw on the page: a finger moves the pen, two fingers scroll.
++pub(crate) fn tool_drags(tool: QuickTool) -> bool {
++    match tool {
++        QuickTool::Select | QuickTool::Hand | QuickTool::EditText | QuickTool::AddText | QuickTool::Stamp(_) | QuickTool::CustomStamp(_) => false,
++        QuickTool::Fill(fill) => fill == FillTool::Line,
++        QuickTool::Comment(tool) => !matches!(
++            tool,
++            CommentTool::Note | CommentTool::Attach | CommentTool::Caret | CommentTool::TextBox | CommentTool::Polygon | CommentTool::PolyLine | CommentTool::Cloud
++        ),
++        _ => true,
++    }
++}
++
++/// What closes an open sheet when it changes: a tool was picked, or another page or view shows.
++#[derive(Clone, Copy, PartialEq)]
++struct Seen {
++    tool: QuickTool,
++    dialog: Option<Dialog>,
++    palette: bool,
++    full: bool,
++    active: Option<usize>,
++    page: Option<usize>,
++}
++
++#[derive(Default)]
++pub(crate) struct Sheets {
++    /// The Tools pane's and side panel's state on a wide window, while sheets are used.
++    wide: Option<(bool, Option<RightPanel>)>,
++    /// The panels open last frame, and what showed when they opened.
++    open: (bool, bool),
++    seen: Option<Seen>,
++    /// The caret last kept in sight: its field, its place in it and the page area's height.
++    caret: Option<(egui::Id, egui::Vec2, f32)>,
++    /// Frames left to bring it in sight: a page fitted to its new size takes a few.
++    reveal: u8,
++    /// The caret's bottom on screen, and the page area's height, while the caret is drawn.
++    caret_bottom: Option<(f32, f32)>,
++}
++
++/// The page may scroll and zoom. In a browser the wheel and fingers reach the app only over it, and
++/// before the first tap the app has no focus: a file opened from the page around it must scroll too.
++pub fn may_navigate(ctx: &egui::Context) -> bool {
++    cfg!(target_arch = "wasm32") || ctx.input(|i| i.focused)
++}
++
++impl PdfCraftApp {
++    /// The panel state to save: a sheet's is not kept.
++    pub(crate) fn saved_panes(&self) -> (bool, Option<RightPanel>) {
++        self.sheets.wide.unwrap_or((self.left_open, self.right))
++    }
++
++    /// The Tools pane is open, or a small screen has put it away while its tool is in use.
++    pub(crate) fn tools_in_use(&self) -> bool {
++        self.left_open || sheets()
++    }
++
++    fn seen(&self) -> Seen {
++        Seen {
++            tool: self.quick_tool,
++            dialog: self.dialog,
++            palette: self.palette_open,
++            full: self.all_tools_full,
++            active: self.active,
++            page: self.active.and_then(|i| self.views.get(i)).map(|v| v.current),
++        }
++    }
++
++    pub(crate) fn close_sheets(&mut self) {
++        self.left_open = false;
++        self.right = None;
++        self.sheets.open = (false, false);
++        self.sheets.seen = None;
++    }
++
++    /// At the start of each frame.
++    pub(crate) fn follow_screen(&mut self, ctx: &egui::Context) {
++        FINGER_DRAGS.with_borrow_mut(Vec::clear);
++        if cfg!(target_arch = "wasm32") {
++            SIZE.set(size_for(ctx.content_rect().size()));
++        }
++        // Menu rows a finger can hit.
++        let row = if sheets() { TOUCH_ROW } else { egui::style::Spacing::default().interact_size.y };
++        if ctx.global_style().spacing.interact_size.y != row {
++            ctx.all_styles_mut(|s| s.spacing.interact_size.y = row);
++        }
++        if !sheets() {
++            if let Some((left_open, right)) = self.sheets.wide.take() {
++                self.left_open |= left_open;
++                self.right = self.right.or(right);
++            }
++            return;
++        }
++        if self.sheets.wide.is_none() {
++            self.sheets.wide = Some((self.left_open, self.right));
++            self.close_sheets();
++            return;
++        }
++        // One at a time: the one just opened.
++        if self.left_open && self.right.is_some() {
++            if self.sheets.open.0 { self.left_open = false } else { self.right = None }
++        }
++        let open = (self.left_open, self.right.is_some());
++        let seen = self.seen();
++        if open != self.sheets.open {
++            self.sheets.seen = Some(seen);
++        } else if open != (false, false) && self.sheets.seen != Some(seen) {
++            self.close_sheets();
++            return;
++        }
++        self.sheets.open = open;
++    }
++
++    /// Scrolls the page up when the on-screen keyboard, or typing, leaves the caret below it.
++    pub(crate) fn keep_caret_in_sight(&mut self, ctx: &egui::Context) {
++        if !cfg!(target_arch = "wasm32") || self.modal_open() || self.palette_open {
++            return;
++        }
++        let ime = ctx.output(|o| o.ime.as_ref().map(|i| (i.owner, i.rect, i.cursor_rect)));
++        let view = self.active.and_then(|i| self.views.get_mut(i));
++        let Some(view) = view else { return };
++        let page = view.viewport_screen;
++        let Some((owner, field, caret)) = ime else {
++            // A field the keyboard covers whole is not drawn: go by where its caret was.
++            if let Some((bottom, height)) = self.sheets.caret_bottom.take()
++                && page.height() < height
++                && bottom + CARET_ROOM > page.bottom()
++            {
++                view.key_scroll += bottom + CARET_ROOM - page.bottom();
++                ctx.request_repaint();
++            }
++            self.sheets.caret = None;
++            return;
++        };
++        self.sheets.caret_bottom = Some((caret.bottom(), page.height()));
++        // Where the caret is in its field: scrolling by hand doesn't change it.
++        let at = (caret.min - field.min).round();
++        let now = (owner, at, page.height());
++        let last = self.sheets.caret.replace(now);
++        if last != Some(now) && (sheets() || last.is_some_and(|(_, _, height)| page.height() < height)) {
++            self.sheets.reveal = 6;
++        }
++        if self.sheets.reveal == 0 || !page.is_positive() || !page.x_range().contains(caret.center().x) {
++            return;
++        }
++        self.sheets.reveal -= 1;
++        let below = caret.bottom() + CARET_ROOM - page.bottom();
++        // Every other frame: a scroll shows in the frame after it is asked for.
++        if below > 0.0 && self.sheets.reveal % 2 == 1 {
++            view.key_scroll += below;
++        }
++        ctx.request_repaint();
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn phones_split_views_and_upright_tablets_are_small() {
++        for (w, h, size) in [
++            (360.0, 640.0, Size::Phone),
++            (390.0, 760.0, Size::Phone),
++            (507.0, 1100.0, Size::Phone),
++            (844.0, 300.0, Size::Phone),
++            (744.0, 1000.0, Size::Tablet),
++            (820.0, 1100.0, Size::Tablet),
++            // Above the on-screen keyboard.
++            (820.0, 600.0, Size::Tablet),
++            (1180.0, 300.0, Size::Wide),
++            (1024.0, 1280.0, Size::Wide),
++            (1440.0, 800.0, Size::Wide),
++        ] {
++            assert_eq!(size_for(egui::vec2(w, h)), size, "{w}x{h}");
++        }
++    }
++}
+diff --git a/crates/ui-egui/src/tools/bulk_fields.rs b/crates/ui-egui/src/tools/bulk_fields.rs
+index 7acb2ff..e2caaab 100644
+--- a/crates/ui-egui/src/tools/bulk_fields.rs
++++ b/crates/ui-egui/src/tools/bulk_fields.rs
+@@ -259,7 +259,7 @@ fn color(ui: &mut egui::Ui, value: &mut Option<[f64; 3]>) {
+ 
+ /// Check a property to apply its value to every selected field. No unchecked value is used.
+ pub(crate) fn body(ui: &mut egui::Ui, d: &mut Draft, t: &theme::Tokens) -> (bool, bool) {
+-    ui.set_width(600.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 600.0));
+     ui.label(egui::RichText::new(tl!("Shared Field Properties")).font(theme::semibold(18.0)));
+     ui.label(crate::i18n::fmt(tl!("{n} fields selected"), &[("n", &d.names.len().to_string())]));
+     ui.label(
+diff --git a/crates/ui-egui/src/tools/comments/paint.rs b/crates/ui-egui/src/tools/comments/paint.rs
+index c122bca..e55dc88 100644
+--- a/crates/ui-egui/src/tools/comments/paint.rs
++++ b/crates/ui-egui/src/tools/comments/paint.rs
+@@ -64,6 +64,10 @@ pub(crate) fn paint_page(ui: &egui::Ui, painter: &egui::Painter, cx: &PageCx<'_>
+         }
+         let r = cx.adjusted_rect(a, cv.gesture.as_ref(), pointer, shift, view.pending_edit.as_ref()).expand(2.0);
+         painter.rect_stroke(r, CornerRadius::ZERO, Stroke::new(1.0, SELECT_BLUE), egui::StrokeKind::Middle);
++        if cx.allowed {
++            // The selected comment or signature moves with a finger, its handles included.
++            crate::small_screen::finger_drags(ui.ctx(), r.expand(7.0));
++        }
+         if cx.allowed && resizable(a) {
+             for h in HANDLES {
+                 let c = handle_pos(r, h);
+diff --git a/crates/ui-egui/src/tools/edit_text_ui/image.rs b/crates/ui-egui/src/tools/edit_text_ui/image.rs
+index d3c76f9..9e0c2f1 100644
+--- a/crates/ui-egui/src/tools/edit_text_ui/image.rs
++++ b/crates/ui-egui/src/tools/edit_text_ui/image.rs
+@@ -724,6 +724,7 @@ pub(crate) fn image_input(cx: &ImageCx<'_>, images: &[pdfcraft_engine::PageImage
+             }
+         }
+ 
++        crate::small_screen::finger_drags(ui.ctx(), b.expand(9.0));
+         let mut handle_drag = None;
+         for (h, h_pos) in obb.handles() {
+             let handle_rect = Rect::from_center_size(h_pos, egui::vec2(18.0, 18.0));
+diff --git a/crates/ui-egui/src/tools/field_table_ui.rs b/crates/ui-egui/src/tools/field_table_ui.rs
+index 6dacf67..b74a415 100644
+--- a/crates/ui-egui/src/tools/field_table_ui.rs
++++ b/crates/ui-egui/src/tools/field_table_ui.rs
+@@ -164,8 +164,8 @@ pub(crate) fn show(app: &mut PdfCraftApp, ctx: &egui::Context) {
+         .collapsible(false)
+         .resizable(false)
+         .order(egui::Order::Foreground)
+-        .min_width(440.0)
+-        .max_width(440.0)
++        .min_width(crate::small_screen::fit(ctx, 440.0))
++        .max_width(crate::small_screen::fit(ctx, 440.0))
+         .default_pos(egui::pos2(120.0, 100.0))
+         .show(ctx, |ui| {
+             widgets::begin_dialog(ui);
+diff --git a/crates/ui-egui/src/tools/fill_sign.rs b/crates/ui-egui/src/tools/fill_sign.rs
+index c7e270f..9f6d244 100644
+--- a/crates/ui-egui/src/tools/fill_sign.rs
++++ b/crates/ui-egui/src/tools/fill_sign.rs
+@@ -743,7 +743,7 @@ pub(crate) fn signature_pad(
+     if d.image_mode {
+         ui.label(egui::RichText::new(tl!("Choose a PNG or JPEG image (up to 4 MiB). Transparency is preserved.")).color(t.text_muted));
+         let browse = crate::widgets::ghost_button(ui, "folder", tl!("Browse…")).clicked();
+-        let (rect, _) = ui.allocate_exact_size(vec2(460.0, 150.0), Sense::hover());
++        let (rect, _) = ui.allocate_exact_size(vec2(crate::small_screen::fit(ui.ctx(), 460.0), 150.0), Sense::hover());
+         ui.painter().rect_filled(rect, CornerRadius::same(6), Color32::WHITE);
+         ui.painter().rect_stroke(rect, CornerRadius::same(6), Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+         if let Some(image) = &d.image {
+@@ -757,11 +757,11 @@ pub(crate) fn signature_pad(
+         ui.add(
+             egui::TextEdit::singleline(&mut d.text)
+                 .char_limit(pdfcraft_engine::MAX_SIGNATURE_CHARS)
+-                .desired_width(460.0)
++                .desired_width(crate::small_screen::fit(ui.ctx(), 460.0))
+                 .hint_text(tl!(if d.initials { "Initials" } else { "Your name" })),
+         )
+         .labelled_by(l.id);
+-        let (rect, _) = ui.allocate_exact_size(vec2(460.0, 150.0), Sense::hover());
++        let (rect, _) = ui.allocate_exact_size(vec2(crate::small_screen::fit(ui.ctx(), 460.0), 150.0), Sense::hover());
+         let painter = ui.painter_at(rect);
+         painter.rect_filled(rect, CornerRadius::same(6), Color32::WHITE);
+         painter.rect_stroke(rect, CornerRadius::same(6), Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+@@ -783,7 +783,8 @@ pub(crate) fn signature_pad(
+         d.undo_stroke();
+     }
+     let strokes = &mut d.strokes;
+-    let (rect, resp) = ui.allocate_exact_size(vec2(460.0, 150.0), Sense::drag());
++    let (rect, resp) = ui.allocate_exact_size(vec2(crate::small_screen::fit(ui.ctx(), 460.0), 150.0), Sense::drag());
++    crate::small_screen::finger_drags(ui.ctx(), rect);
+     let painter = ui.painter_at(rect);
+     painter.rect_filled(rect, CornerRadius::same(6), Color32::WHITE);
+     painter.rect_stroke(rect, CornerRadius::same(6), Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+diff --git a/crates/ui-egui/src/tools/fill_sign/scan.rs b/crates/ui-egui/src/tools/fill_sign/scan.rs
+index 6179a9a..46ca862 100644
+--- a/crates/ui-egui/src/tools/fill_sign/scan.rs
++++ b/crates/ui-egui/src/tools/fill_sign/scan.rs
+@@ -227,7 +227,8 @@ pub(super) fn scan_tab(
+             }
+         }
+     });
+-    let (area, resp) = ui.allocate_exact_size(vec2(460.0, 230.0), Sense::drag());
++    let (area, resp) = ui.allocate_exact_size(vec2(crate::small_screen::fit(ui.ctx(), 460.0), 230.0), Sense::drag());
++    crate::small_screen::finger_drags(ui.ctx(), area);
+     let painter = ui.painter_at(area);
+     painter.rect_filled(area, CornerRadius::same(6), t.pasteboard);
+     painter.rect_stroke(area, CornerRadius::same(6), Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+@@ -356,7 +357,7 @@ pub(super) fn scan_tab(
+         }
+     });
+     ui.add_space(4.0);
+-    let (rect, _) = ui.allocate_exact_size(vec2(460.0, 110.0), Sense::hover());
++    let (rect, _) = ui.allocate_exact_size(vec2(crate::small_screen::fit(ui.ctx(), 460.0), 110.0), Sense::hover());
+     ui.painter().rect_filled(rect, CornerRadius::same(6), Color32::WHITE);
+     ui.painter().rect_stroke(rect, CornerRadius::same(6), Stroke::new(1.0, t.border), egui::StrokeKind::Inside);
+     if let Some(image) = &d.image {
+diff --git a/crates/ui-egui/src/tools/link_ui.rs b/crates/ui-egui/src/tools/link_ui.rs
+index 63db81b..57cc4a4 100644
+--- a/crates/ui-egui/src/tools/link_ui.rs
++++ b/crates/ui-egui/src/tools/link_ui.rs
+@@ -259,7 +259,7 @@ impl PdfCraftApp {
+ 
+ /// Link Properties. Returns (apply, cancel).
+ pub(crate) fn body(ui: &mut egui::Ui, d: &mut LinkDraft, pages: usize, t: &Tokens) -> (bool, bool) {
+-    ui.set_width(460.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 460.0));
+     ui.label(egui::RichText::new(if d.index.is_some() { tl!("Link Properties") } else { tl!("Create Link") }).font(theme::semibold(18.0)));
+     ui.add_space(8.0);
+     widgets::section_title(ui, tl!("Link Appearance"));
+diff --git a/crates/ui-egui/src/tools/prepare/properties.rs b/crates/ui-egui/src/tools/prepare/properties.rs
+index fd74420..bc6690e 100644
+--- a/crates/ui-egui/src/tools/prepare/properties.rs
++++ b/crates/ui-egui/src/tools/prepare/properties.rs
+@@ -33,7 +33,7 @@ fn alignment(ui: &mut egui::Ui, quadding: &mut i64) {
+ /// Draw Field Properties; returns (apply, cancel).
+ pub(crate) fn body(ui: &mut egui::Ui, d: &mut FieldDraft, t: &crate::theme::Tokens) -> (bool, bool) {
+     use crate::widgets;
+-    ui.set_width(600.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 600.0));
+     ui.label(egui::RichText::new(tl!(d.title())).font(theme::semibold(18.0)));
+     ui.add_space(6.0);
+     ui.horizontal_wrapped(|ui| {
+diff --git a/crates/ui-egui/src/tools/prepare/tabs.rs b/crates/ui-egui/src/tools/prepare/tabs.rs
+index 0483135..3796bc4 100644
+--- a/crates/ui-egui/src/tools/prepare/tabs.rs
++++ b/crates/ui-egui/src/tools/prepare/tabs.rs
+@@ -380,7 +380,7 @@ pub(super) fn calculate_tab(ui: &mut egui::Ui, d: &mut FieldDraft, t: &crate::th
+         d.calculate = Calculate::Notation(String::new());
+     }
+     if let Calculate::Notation(expr) = &mut d.calculate {
+-        ui.add(crate::widgets::block(expr).hint_text("Price * Quantity").desired_rows(2).desired_width(420.0));
++        ui.add(crate::widgets::block(expr).hint_text("Price * Quantity").desired_rows(2).desired_width(crate::small_screen::fit(ui.ctx(), 420.0)));
+         ui.label(egui::RichText::new(tl!("Field names with + - * / and parentheses; put \\ before spaces in names.")).small().color(t.text_faint));
+     }
+ }
+diff --git a/crates/ui-egui/src/tools/redact_ui.rs b/crates/ui-egui/src/tools/redact_ui.rs
+index 345e7e5..ea7537d 100644
+--- a/crates/ui-egui/src/tools/redact_ui.rs
++++ b/crates/ui-egui/src/tools/redact_ui.rs
+@@ -382,7 +382,7 @@ pub(crate) fn pages_body(ui: &mut egui::Ui, d: &mut PagesDraft, pages: usize, _t
+ 
+ /// Find text and redact. Returns (search, cancel, import a word list).
+ pub(crate) fn search_body(ui: &mut egui::Ui, d: &mut SearchDraft, t: &Tokens) -> (bool, bool, bool) {
+-    ui.set_width(420.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 420.0));
+     ui.label(egui::RichText::new(tl!("Find text and redact")).font(crate::theme::semibold(18.0)));
+     ui.add_space(8.0);
+     widgets::radio_value(ui, &mut d.mode, SearchMode::Phrase, tl!("Single word or phrase"));
+@@ -437,7 +437,7 @@ pub(crate) fn search_body(ui: &mut egui::Ui, d: &mut SearchDraft, t: &Tokens) ->
+ 
+ /// Redaction Tool Properties. Returns (apply, cancel).
+ pub(crate) fn props_body(ui: &mut egui::Ui, d: &mut RedactPrefs, _t: &Tokens) -> (bool, bool) {
+-    ui.set_width(780.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 780.0));
+     ui.label(egui::RichText::new(tl!("Redaction Tool Properties")).font(crate::theme::semibold(18.0)));
+     ui.add_space(8.0);
+     // Two columns, so three colour grids fit a short window: the redacted result and its
+@@ -445,7 +445,7 @@ pub(crate) fn props_body(ui: &mut egui::Ui, d: &mut RedactPrefs, _t: &Tokens) ->
+     // the right.
+     ui.horizontal_top(|ui| {
+         ui.vertical(|ui| {
+-            ui.set_width(380.0);
++            ui.set_width(crate::small_screen::fit(ui.ctx(), 380.0));
+             egui::Grid::new("redact-props").num_columns(2).spacing([12.0, 10.0]).show(ui, |ui| {
+                 ui.label(tl!("Redacted area fill colour:"));
+                 ui.horizontal(|ui| {
+@@ -549,7 +549,7 @@ pub(crate) fn props_body(ui: &mut egui::Ui, d: &mut RedactPrefs, _t: &Tokens) ->
+         // No separator here: in a horizontal layout it would stretch to the window's bottom.
+         ui.add_space(28.0);
+         ui.vertical(|ui| {
+-            ui.set_width(340.0);
++            ui.set_width(crate::small_screen::fit(ui.ctx(), 340.0));
+             ui.label(egui::RichText::new(tl!("Redaction mark appearance")).strong());
+             ui.add_space(6.0);
+             egui::Grid::new("redact-mark").num_columns(2).spacing([12.0, 10.0]).show(ui, |ui| {
+@@ -584,7 +584,7 @@ pub(crate) fn props_body(ui: &mut egui::Ui, d: &mut RedactPrefs, _t: &Tokens) ->
+ 
+ /// Apply redactions confirmation. Returns (apply, cancel).
+ pub(crate) fn apply_body(ui: &mut egui::Ui, marks: usize, t: &Tokens) -> (bool, bool) {
+-    ui.set_width(420.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 420.0));
+     ui.label(egui::RichText::new(tl!("Apply redactions")).font(crate::theme::semibold(18.0)));
+     ui.add_space(8.0);
+     ui.label(if marks == 1 {
+@@ -634,7 +634,7 @@ impl PdfCraftApp {
+ 
+ /// Returns (remove, cancel).
+ pub(crate) fn hidden_body(ui: &mut egui::Ui, d: &mut HiddenDraft, t: &Tokens) -> (bool, bool) {
+-    ui.set_width(440.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 440.0));
+     ui.label(egui::RichText::new(tl!("Remove hidden information")).font(crate::theme::semibold(18.0)));
+     ui.add_space(4.0);
+     ui.label(egui::RichText::new(tl!("Select the items to remove from this document.")).color(t.text_muted));
+@@ -670,7 +670,7 @@ pub(crate) fn hidden_body(ui: &mut egui::Ui, d: &mut HiddenDraft, t: &Tokens) ->
+ 
+ /// Sanitize Document confirmation. Returns (sanitize, cancel).
+ pub(crate) fn sanitize_body(ui: &mut egui::Ui, t: &Tokens) -> (bool, bool) {
+-    ui.set_width(440.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 440.0));
+     ui.label(egui::RichText::new(tl!("Sanitize document")).font(crate::theme::semibold(18.0)));
+     ui.add_space(8.0);
+     ui.label(tl!("Sanitizing removes hidden information from the document: metadata, file attachments, comments, form fields (flattened), hidden text and layers, bookmarks, links, actions and scripts, and private application data."));
+diff --git a/crates/ui-egui/src/tools/sign_ui/panel.rs b/crates/ui-egui/src/tools/sign_ui/panel.rs
+index 415c035..9d34931 100644
+--- a/crates/ui-egui/src/tools/sign_ui/panel.rs
++++ b/crates/ui-egui/src/tools/sign_ui/panel.rs
+@@ -277,7 +277,7 @@ pub(crate) fn cert_viewer(ui: &mut egui::Ui, v: &mut CertViewer, trusted: &[Cert
+         });
+         ui.add_space(16.0);
+         ui.vertical(|ui| {
+-            ui.set_width(440.0);
++            ui.set_width(crate::small_screen::fit(ui.ctx(), 440.0));
+             let Some(c) = v.chain.get(v.selected).cloned() else { return };
+             ui.horizontal(|ui| {
+                 for (tab, label) in [(CertTab::Summary, tl!("Summary")), (CertTab::Details, tl!("Details")), (CertTab::Trust, tl!("Trust"))] {
+diff --git a/crates/ui-egui/src/widgets.rs b/crates/ui-egui/src/widgets.rs
+index 834f9c9..ac36813 100644
+--- a/crates/ui-egui/src/widgets.rs
++++ b/crates/ui-egui/src/widgets.rs
+@@ -38,7 +38,13 @@ pub fn show_modal<R>(ctx: &egui::Context, id: &str, content: impl FnOnce(&mut eg
+     let stored = egui::Id::unique(id);
+     modal(ctx, id).show(ctx, |ui| {
+         begin_dialog(ui);
+-        let inner = content(ui);
++        // What is still too wide for a phone scrolls sideways instead of leaving the screen.
++        let inner = if crate::small_screen::phone() {
++            let width = crate::small_screen::fit(ctx, f32::INFINITY);
++            egui::ScrollArea::horizontal().id_salt("phone-dialog").max_width(width).show(ui, content).inner
++        } else {
++            content(ui)
++        };
+         // The frame's stroke sits outside this content rect; the stored card is the fill.
+         let card = ui.min_rect().expand2(egui::vec2(f32::from(DIALOG_PAD_X), f32::from(DIALOG_PAD_Y)));
+         ui.ctx().data_mut(|d| d.insert_temp(stored.with("card"), card));
+diff --git a/crates/ui-egui/src/workflows/combine_ui/view.rs b/crates/ui-egui/src/workflows/combine_ui/view.rs
+index 4e1d0c6..8a0231d 100644
+--- a/crates/ui-egui/src/workflows/combine_ui/view.rs
++++ b/crates/ui-egui/src/workflows/combine_ui/view.rs
+@@ -291,7 +291,7 @@ fn skip_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     }
+     let mut choice: Option<bool> = None;
+     let modal = egui::Modal::new(egui::Id::unique("combine-skip")).show(ctx, |ui| {
+-        ui.set_width(460.0);
++        ui.set_width(crate::small_screen::fit(ui.ctx(), 460.0));
+         ui.horizontal(|ui| {
+             ui.add(icons::image("triangle-alert", 22.0, ERROR));
+             ui.add(egui::Label::new(egui::RichText::new(tl!("Leave out files that can't be read?")).font(theme::semibold(16.0))).wrap());
+@@ -349,7 +349,7 @@ fn unlock_prompt(app: &mut PdfCraftApp, ctx: &egui::Context) {
+     let (mut submit, mut cancel) = (false, false);
+     let area = egui::Area::new(egui::Id::unique("combine-unlock")).order(egui::Order::Foreground).fixed_pos(prompt.at).show(ctx, |ui| {
+         egui::Frame::popup(ui.style()).inner_margin(egui::Margin::same(14)).show(ui, |ui| {
+-            ui.set_width(340.0);
++            ui.set_width(crate::small_screen::fit(ui.ctx(), 340.0));
+             ui.horizontal(|ui| {
+                 ui.add(icons::image("lock", 16.0, t.icon));
+                 ui.add(egui::Label::new(egui::RichText::new(&title).font(theme::semibold(14.0))).truncate());
+diff --git a/crates/ui-egui/src/workflows/ocr_ui.rs b/crates/ui-egui/src/workflows/ocr_ui.rs
+index 7534915..7728e5e 100644
+--- a/crates/ui-egui/src/workflows/ocr_ui.rs
++++ b/crates/ui-egui/src/workflows/ocr_ui.rs
+@@ -433,7 +433,7 @@ impl PdfCraftApp {
+     fn scan_to_read(&mut self) -> Option<ScanToRead> {
+         // Edit is on when its panel is open (the Edit tab) or Edit text & images or Add text is picked,
+         // the same test the page view uses for editing content.
+-        let editing = (self.left_open && self.left == crate::LeftPanel::Tool("edit"))
++        let editing = (self.tools_in_use() && self.left == crate::LeftPanel::Tool("edit"))
+             || matches!(self.quick_tool, crate::QuickTool::EditText | crate::QuickTool::AddText);
+         // Not in Read mode (which leaves the Edit tool picked but is not editing) and not beneath a
+         // dialog or prompt: nothing may change the document under those. It is tried again once
+diff --git a/crates/ui-egui/src/workflows/print_ui/body.rs b/crates/ui-egui/src/workflows/print_ui/body.rs
+index d5cdbf1..2e13e18 100644
+--- a/crates/ui-egui/src/workflows/print_ui/body.rs
++++ b/crates/ui-egui/src/workflows/print_ui/body.rs
+@@ -89,7 +89,7 @@ pub(crate) fn body(
+     labels: &[String],
+     thumb: &mut dyn FnMut(usize) -> Option<egui::TextureId>,
+ ) -> (bool, bool) {
+-    ui.set_width(820.0);
++    ui.set_width(crate::small_screen::fit(ui.ctx(), 820.0));
+     ui.label(egui::RichText::new(tl!("Print")).font(theme::semibold(18.0)));
+     ui.add_space(8.0);
+     let settings = d.settings(sizes.len(), labels);
+@@ -98,7 +98,7 @@ pub(crate) fn body(
+     ui.horizontal_top(|ui| {
+         // Settings.
+         ui.vertical(|ui| {
+-            ui.set_width(470.0);
++            ui.set_width(crate::small_screen::fit(ui.ctx(), 470.0));
+             egui::Grid::new("print-top").num_columns(2).spacing([10.0, 8.0]).show(ui, |ui| {
+                 let printer_caption = ui.label(tl!("Printer:"));
+                 let before = d.printer.clone();

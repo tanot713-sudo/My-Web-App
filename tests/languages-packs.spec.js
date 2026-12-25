@@ -120,6 +120,60 @@ test('pickNew ข้ามการ์ดที่มี + ไม่เปลี
   expect(pool[1]).toEqual({ key: 'lang-en::w::cat', word: 'cat', thai: 'แมว', extra: p.words[1] });
 });
 
+/* ── ชุดรุ่น 3 (แถว 49b) ── */
+const PACK3 = {
+  v: 3, lang: 'lang-en', src: {},
+  w: [
+    { id: 'i', r: 1, lv: 1, th: 'ฉัน', ts: 'w' }, { id: 'do', r: 2, lv: 1, th: 'ทำ' }, { id: 'go', r: 3, lv: 1, th: 'ไป', ts: 'w', ipa: '/ɡoʊ/' },
+    { id: 'know', r: 4, lv: 1, th: 'รู้' }, { id: 'home', r: 5, lv: 1, th: 'บ้าน' }, { id: 'argue', r: 9000, lv: 3, th: 'เถียง' }, { id: 'they', r: 6, lv: 1, th: 'พวกเขา' },
+    { id: 'don', r: 20, h: 1, g: 'a professor' },
+  ],
+  f: ['go went goes', 'argue argued', 'missing xx', 'do go'],
+  s: [{ id: 11, t: 'They argued.' }, { id: 12, t: 'I went home.', th: 'ฉันกลับบ้าน' }, { id: 13, t: 'I go.' }, { id: 14, t: "I don't know." }, { id: 15, t: 'Go home.', h: 1 }],
+};
+test('รุ่น 3: ระดับจากไฟล์, รูปผัน/คำซ่อนไม่เป็นคำใหม่แต่การ์ดเก่ายังทวนได้', () => {
+  const p = LCALC.prepare(PACK3, 'lang-en'), NOW = Date.UTC(2026, 11, 24);
+  expect(p.words.map((x) => x.id)).toEqual(['i', 'do', 'go', 'know', 'home', 'they', 'argue']);
+  expect(p.words.find((x) => x.id === 'argue').lv).toBe(3);
+  expect(p.words.find((x) => x.id === 'go').forms).toEqual(['went', 'goes']);
+  expect(p.spans).toEqual(p.levels);
+  expect(LCALC.pickNew(p, {}, { kind: 'w', level: 0, n: 99 }).map((x) => x.id)).not.toContain('went');
+  const past = NOW - 86400000, srs = { 'lang-en::w::went': { dueAt: past }, 'lang-en::w::don': { dueAt: past } };
+  const due = LCALC.dueItems(p, srs, { kind: 'w', now: NOW });
+  expect(due.map((x) => x.id).sort()).toEqual(['don', 'went']);
+  expect(LCALC.thaiOf(due.find((x) => x.id === 'went'), null).text).toBe('ไป');
+  expect(LCALC.thaiOf(due.find((x) => x.id === 'don'), null).text).toBe('a professor');
+  // ประโยคที่ซ่อน: ไม่เป็นตัวอย่าง/การ์ดใหม่ แต่ถึงกำหนดแล้วยังทวนได้
+  expect(p.sents.map((x) => x.n)).toEqual([11, 12, 13, 14]);
+  expect(LCALC.dueItems(p, { 'lang-en::s::15': { dueAt: past } }, { kind: 's', now: NOW }).map((x) => x.n)).toEqual([15]);
+});
+test('รุ่น 3: คำแปลที่ AI ทำตอนสร้างชุดติด src ai · จาก Wiktionary = pack · ไม่นับว่าขาดคำแปล', () => {
+  const p = LCALC.prepare(PACK3, 'lang-en'), w = (id) => p.words.find((x) => x.id === id);
+  expect(LCALC.thaiOf(w('know'), null)).toEqual({ text: 'รู้', src: 'ai' });
+  expect(LCALC.thaiOf(w('go'), null)).toEqual({ text: 'ไป', src: 'pack' });
+  expect(LCALC.missingThai([w('know'), w('go')], null)).toEqual([]);
+});
+test('รุ่น 3: ประโยคของคำหลักรวมรูปผัน, มีไทยก่อน · ระดับประโยคนับคำย่อ · เติมคำใช้รูปในประโยค', () => {
+  const p = LCALC.prepare(PACK3, 'lang-en');
+  expect(LCALC.sentencesFor(p, 'go', 3).map((x) => x.n)).toEqual([12, 13]);
+  expect(LCALC.sentencesFor(p, 'argue', 3).map((x) => x.n)).toEqual([11]);
+  expect(p.sents.find((x) => x.n === 11).lv).toBe(3);
+  expect(p.sents.find((x) => x.n === 14).lv).toBe(1);
+  const c = LCALC.cloze(p, p.sents.find((x) => x.n === 12), 'go', 3);
+  expect(c.options[c.correct]).toBe('went');
+  expect(c.options).not.toContain('go');
+});
+test("รุ่น 3: ตัวอ่าน — แตะ went / don't ได้คำหลัก · การ์ดของคำหลักนับว่ามีแล้ว", () => {
+  const p = LCALC.prepare(PACK3, 'lang-en'), R = LCALC.reader;
+  const srs = { 'lang-en::w::go': { dueAt: 1 } }, ctx = { prep: p, srs, langId: 'lang-en', level: 1 };
+  expect(R.entry(p, 'went', null).lemma).toBe('go');
+  expect(R.entry(p, "don't", null).lemma).toBe('do');
+  expect(R.entry(p, 'don', null).lemma).toBe('don');
+  expect(R.classify('went', ctx)).toBe('card');
+  expect(R.classify('zebra', ctx)).toBe('unknown');
+  ["don't", "we'll", "can't", "won't", "it's", 'cats', "let's"].forEach((t) => { if (HAS_LIB) expect([t, LCALC.contractionBase(t)]).toEqual([t, require(LIB_PATH).contractionBase(t)]); });
+});
+
 test('คำแปล: ไทยในไฟล์ → AI → อังกฤษ · thMessages/parseTh/mergeTh/chunk', () => {
   const p = LCALC.prepare(PACK, 'lang-en');
   const [, cat, sleeps, , , tryW] = p.words;
@@ -162,7 +216,7 @@ async function routePacks(page, opts = {}) {
   await page.route('**/lang-packs/lang-*', (route) => {
     hits.pack++;
     if (opts.packFail) return route.fulfill({ status: 500, body: 'x' });
-    return route.fulfill({ status: 200, contentType: 'application/gzip', body: GZ });
+    return route.fulfill({ status: 200, contentType: 'application/gzip', body: opts.gz || GZ });
   });
   await page.route('**/api/ocr**', (route) => { hits.ocr++; return route.fulfill({ status: 500, body: '{}' }); });
   await page.route('**/api/ai/summarize', (route) => {
@@ -177,7 +231,7 @@ async function routePacks(page, opts = {}) {
 
 async function openPacks(page) {
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
 }
 
@@ -186,7 +240,7 @@ test('หน้า: เลือก "คำที่ใช้บ่อย" → �
   const hits = await routePacks(page);
   await page.goto('/languages.html#lang-en');
   expect(hits.index + hits.pack).toBe(0); // ไม่โหลดจนกว่าจะเลือก
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   expect(hits.index).toBe(1);
   expect(hits.pack).toBe(1);
@@ -208,7 +262,7 @@ test('หน้า: เลือก "คำที่ใช้บ่อย" → �
   await page.selectOption('[data-k="packLevel"]', '2');
   await expect(page.locator('[data-k="packWord"]')).toHaveText('something');
   await page.click('[data-k="src-basic"]');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   expect(hits.pack).toBe(1);
   // การ์ดที่ให้คะแนนแล้ว: srs คีย์ ::w:: + หน้าการ์ดใน lang-practice:faces
   const st = await page.evaluate(() => ({ srs: JSON.parse(localStorage.getItem('lang-practice:srs') || '{}'), faces: JSON.parse(localStorage.getItem('lang-practice:faces') || '{}') }));
@@ -223,7 +277,7 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   const errors = await prepare(page);
   await routePacks(page);
   await openPacks(page);
-  await page.click('[data-k="pmode-translate"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-translate"]');
   await expect(page.locator('[data-k="packPrompt"]')).toContainText('คำนำหน้านาม');
   await page.fill('[data-k="packAnswer"]', 'the');
   await page.click('[data-k="packCheck"]');
@@ -234,10 +288,10 @@ test('หน้า: พิมพ์คำแปล / ฟังแล้วพิ
   await page.click('[data-k="packCheck"]');
   await expect(page.locator('[data-k="packResult"]')).toHaveAttribute('data-r', 'wrong');
   await page.click('[data-k="packNext"]'); // ให้คะแนนตอนกด "ข้อต่อไป" (ตอบผิด = Again)
-  await page.click('[data-k="pmode-dictation"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-dictation"]');
   await expect(page.locator('[data-k="packListen"]')).toBeVisible();
   await page.click('[data-k="kind-s"]');
-  await page.click('[data-k="pmode-flashcard"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="pmode-flashcard"]');
   await expect(page.locator('[data-k="packWord"]')).toHaveText("Let's go.");
   await page.click('[data-k="packFlip"]');
   await page.click('[data-k="packGood"]');
@@ -315,13 +369,13 @@ test('หน้า: index 404 = ยังไม่มีชุดของภา
   const errors = await prepare(page);
   await routePacks(page, { noIndex: true });
   await page.goto('/languages.html#lang-en');
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packEmpty"]')).toBeVisible();
   await page.unroute('**/lang-packs/index.json');
   await page.unroute('**/lang-packs/lang-*');
   const hits = await routePacks(page, { packFail: true });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packError"]')).toBeVisible();
   await page.unroute('**/lang-packs/lang-*');
   await page.route('**/lang-packs/lang-*', (route) => route.fulfill({ status: 200, contentType: 'application/gzip', body: GZ }));
@@ -330,7 +384,7 @@ test('หน้า: index 404 = ยังไม่มีชุดของภา
   expect(hits.index).toBeGreaterThan(0);
   await page.addInitScript(() => { delete window.DecompressionStream; });
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packError"]')).toBeVisible();
   // เบราว์เซอร์ log "Failed to load resource" เองเมื่อ fetch ได้ 404/500 — ไม่ใช่ error ของโค้ด
   expect(errors.filter((e) => !/Failed to load resource: the server responded with a status of (404|500)/.test(e))).toEqual([]);
@@ -350,7 +404,7 @@ test('เปิดชุดซ้ำได้หลังใช้ครั้�
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   await page.waitForFunction(async () => {
     const keys = await Promise.all((await caches.keys()).map(async (k) => (await (await caches.open(k)).keys()).map((r) => r.url)));
@@ -361,7 +415,7 @@ test('เปิดชุดซ้ำได้หลังใช้ครั้�
   await context.unroute('**/lang-packs/lang-*');
   await context.setOffline(true);
   await page.reload();
-  await page.click('[data-k="src-pack"]');
+  await page.click('[data-k="src-pack"]'); await page.locator('[data-k="packMore"]').evaluate((d) => { d.open = true; });
   await expect(page.locator('[data-k="packCard"]')).toBeVisible();
   await context.setOffline(false);
 });
@@ -430,4 +484,20 @@ test.describe('ซิงก์ 2 เครื่อง', () => {
     await expect(B.page.locator('#rvCard .q')).toHaveText('the');
     for (const d of [A, B]) { expect(d.errors).toEqual([]); await d.ctx.close(); }
   });
+});
+
+test('หน้า: ชุดรุ่น 3 — คำระดับ B1 ขึ้นไปมีประโยคบนหน้าการ์ดโดยไม่มีคำแปล · หลังเปิดเห็นรูปผัน', async ({ page }) => {
+  const errors = await prepare(page);
+  await routePacks(page, { gz: zlib.gzipSync(Buffer.from(JSON.stringify(PACK3))) });
+  await openPacks(page);
+  await page.locator('[data-k="packLevel"]').selectOption('3');
+  await expect(page.locator('[data-k="packWord"]')).toHaveText('argue');
+  await expect(page.locator('[data-k="packHint"]')).toHaveText('They argued.');
+  await expect(page.locator('[data-k="packThai"]')).toHaveCount(0);
+  await page.locator('[data-k="packFlip"]').click();
+  await expect(page.locator('[data-k="packHint"]')).toHaveCount(0);
+  await expect(page.locator('[data-k="packForms"]')).toHaveText('argued');
+  await expect(page.locator('[data-k="packThai"]')).toContainText('เถียง');
+  await expect(page.locator('[data-k="packThai"] [data-k="aiBadge"]')).toBeVisible();
+  expect(errors).toEqual([]);
 });

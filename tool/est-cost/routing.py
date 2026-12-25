@@ -3,8 +3,8 @@
 routing.py v2 — โมเดล "เส้นทางมาตรฐาน (Standard Circuit)"
 =========================================================
 เปลี่ยนจาก v1: เลิกจัดทริปรายวันแบบ optimize (ได้ 48–103 variant อ่านไม่รู้เรื่อง)
-มาใช้ "วงเดินทางมาตรฐาน" — 1 วง = ออกจาก AMR ประชาชื่น → เก็บสถานีตามลำดับ → กลับ
-ตรงกับฟอร์แมตเอกสารประมูลของ AMR
+มาใช้ "วงเดินทางมาตรฐาน" — 1 วง = ออกจากสำนักงาน → เก็บสถานีตามลำดับ → กลับ
+ตรงกับฟอร์แมตเอกสารประมูล
 
 ROUTE sheet ต้องมีคอลัมน์เพิ่ม: circuit, order
 
@@ -14,9 +14,6 @@ ROUTE sheet ต้องมีคอลัมน์เพิ่ม: circuit, ord
 """
 
 import math, os, html
-
-HQ_NAME = "AMR Asia"
-HQ_LAT, HQ_LNG = 13.84635, 100.5469165
 
 DEFAULTS = {
     "avg_speed_kmh":     28,
@@ -40,7 +37,8 @@ def haversine(lat1, lng1, lat2, lng2):
 # ══════════════════════════════════════════════════════════════════════════════
 #  1) ประกอบวงเดินทาง
 # ══════════════════════════════════════════════════════════════════════════════
-def build_circuits(route_rows, param):
+def build_circuits(route_rows, param, hq):
+    """hq = {name, lat, lng} จุดเริ่ม/จบของทุกวง — มาจากชีต PROJECT (hq_name, hq_lat, hq_lng)"""
     rf = param["road_factor"]
     groups = {}
     for r in route_rows:
@@ -51,8 +49,7 @@ def build_circuits(route_rows, param):
     circuits = {}
     for cid in sorted(groups):
         rows = sorted(groups[cid], key=lambda x: x.get("order") or 999)
-        pts = [{"name": HQ_NAME, "lat": HQ_LAT, "lng": HQ_LNG}] + rows + \
-              [{"name": HQ_NAME, "lat": HQ_LAT, "lng": HQ_LNG}]
+        pts = [hq] + rows + [hq]
         legs, tot = [], 0.0
         for i in range(len(pts) - 1):
             a, b = pts[i], pts[i + 1]
@@ -65,6 +62,7 @@ def build_circuits(route_rows, param):
                          km / param["avg_speed_night"] * 60))
             tot += km
         circuits[cid] = {
+            "hq": hq["name"],
             "stops": [r["name"] for r in rows],
             "legs": legs, "km": tot,
             "min_day": tot / param["avg_speed_kmh"] * 60,
@@ -143,7 +141,7 @@ def plan_year(circuits, rows, shift_map, param, cfg=None):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  3) วาดภาพเส้นทาง — สไตล์เอกสาร AMR
+#  3) วาดภาพเส้นทาง — สไตล์เอกสารประมูล
 # ══════════════════════════════════════════════════════════════════════════════
 NAVY, TEAL, GRAY = "#1F3864", "#2E8B8B", "#7F7F7F"
 
@@ -195,7 +193,7 @@ def _text_w(s, size):
 def render_svg(cid, circuit, param, out_dir=".", caption=True, filename=None):
     """วาด 1 วง → .svg  (ความกว้างปรับตามความยาวชื่อสถานี จึงไม่มีตัวอักษรขาด)"""
     stops = circuit["stops"]
-    labels = [HQ_NAME] + [s.replace("สถานี", "") for s in stops]
+    labels = [circuit["hq"]] + [s.replace("สถานี", "") for s in stops]
     n = len(stops)
 
     F_NAME, F_INFO = 30, 24
@@ -375,7 +373,7 @@ def render_png_pil(cid, circuit, param, out_dir=".", font_dirs=None, filename=No
     F_INFO = _find_font("Sarabun-Regular.ttf", int(24 * scale), fd)
 
     stops = circuit["stops"]
-    labels = [HQ_NAME] + [s.replace("สถานี", "") for s in stops]
+    labels = [circuit["hq"]] + [s.replace("สถานี", "") for s in stops]
     n = len(stops)
     navy, teal, gray = _rgb(NAVY), _rgb(TEAL), _rgb(GRAY)
     ink = (34, 34, 34)

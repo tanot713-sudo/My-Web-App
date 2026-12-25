@@ -8,10 +8,9 @@ on:
   schedule:
     - cron: '17 19 * * *' # 02:17 เวลาไทย — ชุดเต็มบน main
 
+# สิทธิ์เผยแพร่ Pages ให้เฉพาะ job deploy — job อื่นอ่านโค้ดได้อย่างเดียว
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # คิวแยกต่อ PR (push ใหม่ใน PR เดียวกันยกเลิกรอบเก่าของ PR นั้น) และต่อ ref สำหรับ push/workflow_dispatch
 # — เดิมทุก run อยู่คิว `pages` เดียว คิวรอได้ตัวเดียว run ใหม่จึงยกเลิก run ของ PR อื่น/deploy ที่รออยู่
@@ -167,6 +166,7 @@ jobs:
             tests/test-results
           if-no-files-found: ignore
 
+  # visual + theme: PR ตรวจเฉพาะหน้าที่ไฟล์ในดิฟฟ์กระทบ (tests/affected-pages.js) · กลางคืน/สั่งเอง = ครบทุกหน้า
   visual:
     if: github.event_name != 'push'
     runs-on: ubuntu-24.04
@@ -176,15 +176,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # affected-pages.js เทียบ merge commit ของ PR กับ main (HEAD^1)
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      - name: เลือกหน้าที่ PR กระทบ (ไม่แน่ใจ/ไม่ใช่ PR = ครบทุกหน้า)
+        id: pick
+        run: node affected-pages.js visual
       - run: npm ci
+        if: steps.pick.outputs.run != 'false'
       - run: npx playwright install --with-deps chromium
+        if: steps.pick.outputs.run != 'false'
       - name: visual (เทียบ baseline)
+        if: steps.pick.outputs.run != 'false'
+        env:
+          AFFECTED_PAGES: ${{ steps.pick.outputs.pages }}
         run: npx playwright test visual.spec.js
       - name: Upload Playwright report
         if: failure()
@@ -209,18 +219,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # affected-pages.js เทียบ merge commit ของ PR กับ main (HEAD^1)
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: tests/package-lock.json
+      - name: เลือกหน้าที่ PR กระทบ (ไม่แน่ใจ/ไม่ใช่ PR = ครบทุกหน้า)
+        id: pick
+        run: node affected-pages.js theme
       - run: npm ci
+        if: steps.pick.outputs.run != 'false'
       - run: npx playwright install --with-deps chromium
+        if: steps.pick.outputs.run != 'false'
       - name: theme-audit ${{ matrix.shard }}/2 (ratchet เทียบ theme-baseline.json)
+        if: steps.pick.outputs.run != 'false'
         run: npx playwright test --shard=${{ matrix.shard }}/2 theme-audit.spec.js
         env:
           THEME_AUDIT_WIDTHS: '412,430'
+          AFFECTED_PAGES: ${{ steps.pick.outputs.pages }}
       - name: Upload theme report
         if: always()
         uses: actions/upload-artifact@v4
@@ -245,12 +264,16 @@ jobs:
   deploy:
     if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     needs: [check, guards]
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     concurrency:
       group: pages
       cancel-in-progress: false
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
@@ -267,7 +290,21 @@ jobs:
       - name: Upload site as Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }} # ชื่อต่างกันทุกครั้งที่กดรันซ้ำ ไม่งั้นมี artifact ชื่อเดียวกันสองตัวแล้ว deploy ล้ม
           path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      # บางครั้ง GitHub ยังไม่เห็น artifact ที่เพิ่งอัปโหลด (Found 0 artifact) — รอแล้วลองอีกครั้งเดียว ล้มอีก = job ล้มจริง
+      - name: Wait before retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}

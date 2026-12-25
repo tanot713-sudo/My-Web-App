@@ -1,0 +1,984 @@
+From aef46e7a523c0ac73cf58406d7173bf56f62d4fb Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 10:27:06 +0700
+Subject: [PATCH 3/8] 0003 desktop marks, new Thai strings, no update setting
+
+---
+ apps/cadcraft/build.rs               |   2 +-
+ crates/mcp/src/live.rs               |   2 +-
+ crates/ui-egui/src/i18n/ar.tsv       |   4 -
+ crates/ui-egui/src/i18n/bs.tsv       |   4 -
+ crates/ui-egui/src/i18n/cs.tsv       |   5 -
+ crates/ui-egui/src/i18n/de.tsv       |   4 -
+ crates/ui-egui/src/i18n/el.tsv       |   4 -
+ crates/ui-egui/src/i18n/es.tsv       |   4 -
+ crates/ui-egui/src/i18n/fi.tsv       |   3 -
+ crates/ui-egui/src/i18n/fr.tsv       |   4 -
+ crates/ui-egui/src/i18n/he.tsv       |   3 -
+ crates/ui-egui/src/i18n/hu.tsv       |   4 -
+ crates/ui-egui/src/i18n/it.tsv       |   4 -
+ crates/ui-egui/src/i18n/ka.tsv       |   4 -
+ crates/ui-egui/src/i18n/ko.tsv       |   4 -
+ crates/ui-egui/src/i18n/pl.tsv       |   3 -
+ crates/ui-egui/src/i18n/pt_br.tsv    |   4 -
+ crates/ui-egui/src/i18n/ru.tsv       |   4 -
+ crates/ui-egui/src/i18n/sv.tsv       |   4 -
+ crates/ui-egui/src/i18n/ta.tsv       |   3 -
+ crates/ui-egui/src/i18n/th.tsv       | 291 +++++++++++++++++++++++++++
+ crates/ui-egui/src/i18n/tr.tsv       |   4 -
+ crates/ui-egui/src/i18n/uk.tsv       |   4 -
+ crates/ui-egui/src/i18n/vi.tsv       |   4 -
+ crates/ui-egui/src/i18n/zh.tsv       |   4 -
+ crates/ui-egui/src/options/dialog.rs |  12 +-
+ 26 files changed, 295 insertions(+), 97 deletions(-)
+
+diff --git a/apps/cadcraft/build.rs b/apps/cadcraft/build.rs
+index 60122219..feb63b8e 100644
+--- a/apps/cadcraft/build.rs
++++ b/apps/cadcraft/build.rs
+@@ -52,7 +52,7 @@ fn main() {
+     res.set_icon(build_channel::windows_icon_path(nightly))
+         .set("ProductName", if nightly { "CADCraft Nightly" } else { "CADCraft" })
+         .set("FileDescription", if nightly { "CADCraft Nightly computer-aided design" } else { "CADCraft computer-aided design" })
+-        .set("CompanyName", "Learning Machines LLC")
++        .set("CompanyName", "Tanot (modified build, not an official release)")
+         .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the CADCraft contributors. MIT OR Apache-2.0.")
+         .set("OriginalFilename", "cadcraft.exe")
+         .set("InternalName", "cadcraft");
+diff --git a/crates/mcp/src/live.rs b/crates/mcp/src/live.rs
+index 1e30b315..50950da9 100644
+--- a/crates/mcp/src/live.rs
++++ b/crates/mcp/src/live.rs
+@@ -208,7 +208,7 @@ impl Backend for Live {
+         match self.shared.current() {
+             Some(Route::Window(window)) => window.lock().unwrap_or_else(PoisonError::into_inner).describe(),
+             Some(Route::Headless(session)) => session.lock().unwrap_or_else(PoisonError::into_inner).backend.describe(),
+-            None => "the open CADCraft window while ArtCraft Launcher › Settings › AI agents lets agents use it, otherwise a headless session".into(),
++            None => "the open CADCraft window while this computer's AI agents setting lets agents use it, otherwise a headless session".into(),
+         }
+     }
+     fn agent_folders(&mut self) -> Result<Value, String> {
+diff --git a/crates/ui-egui/src/i18n/ar.tsv b/crates/ui-egui/src/i18n/ar.tsv
+index dadc311e..d73e61ab 100644
+--- a/crates/ui-egui/src/i18n/ar.tsv
++++ b/crates/ui-egui/src/i18n/ar.tsv
+@@ -476,8 +476,6 @@
+ 	Jogged	متعرج
+ 	Jogged Linear	خطي متعرج
+ 	Join	وصل
+-	Join the ArtCraft Discord…	الانضمام إلى Discord الخاص بـ ArtCraft…
+-	Join us on Discord	انضم إلينا على Discord
+ 	Keep an editable copy of this table in the drawing	الإبقاء على نسخة قابلة للتحرير من هذا الجدول في الرسم
+ 	Keep the system cursor visible over the drawing area	إبقاء مؤشر النظام مرئياً فوق منطقة الرسم
+ 	Language	اللغة
+@@ -640,7 +638,6 @@
+ 	Offset	الإزاحة
+ 	On	تشغيل
+ 	On/Off	تشغيل/إيقاف
+-	One of the Crafting Apps by the ArtCraft team and community.	أحد تطبيقات Crafting من فريق ArtCraft والمجتمع.
+ 	Only in this drawing: {n}	في هذا الرسم فقط: {n}
+ 	Only in {name}: {n}	في {name} فقط: {n}
+ 	Oops	استعادة الكائنات الممحوة
+@@ -1507,5 +1504,4 @@ menu	View	عرض
+ 	Use system title bar	استخدام شريط عنوان النظام
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	يعرض شريط عنوان بسيطاً لأزرار النافذة فوق شريط CADCraft نفسه. لا يرسم GNOME أشرطة العناوين للتطبيقات، لذا لا يتبع هذا الشريط سمته.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	أدوات إضافية
+diff --git a/crates/ui-egui/src/i18n/bs.tsv b/crates/ui-egui/src/i18n/bs.tsv
+index cb5f26c6..7dbfc7fa 100644
+--- a/crates/ui-egui/src/i18n/bs.tsv
++++ b/crates/ui-egui/src/i18n/bs.tsv
+@@ -439,8 +439,6 @@
+ 	Jogged	Prelomljeno
+ 	Jogged Linear	Prelomljeno linearno
+ 	Join	Spoji
+-	Join the ArtCraft Discord…	Pridružite se ArtCraft Discordu…
+-	Join us on Discord	Pridružite nam se na Discordu
+ 	Isometric Plane	Izometrijska ravan
+ 	Isometric snap	Izometrijsko hvatanje
+ 	Language	Jezik
+@@ -582,7 +580,6 @@
+ 	Offset	Pomak
+ 	On	Uključeno
+ 	On/Off	Uključi/isključi
+-	One of the Crafting Apps by the ArtCraft team and community.	Jedna od Crafting aplikacija ArtCraft tima i zajednice.
+ 	Only in this drawing: {n}	Samo u ovom crtežu: {n}
+ 	Only in {name}: {n}	Samo u {name}: {n}
+ 	Oops	Vrati obrisane objekte
+@@ -1489,5 +1486,4 @@ menu	Modify	Izmijeni
+ 	Use system title bar	Koristi sistemsku naslovnu traku
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Prikaži osnovnu naslovnu traku za dugmad prozora iznad CADCraftove vlastite. GNOME ne crta naslovne trake za aplikacije, pa ova ne prati njegovu temu.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Dodatni alati
+diff --git a/crates/ui-egui/src/i18n/cs.tsv b/crates/ui-egui/src/i18n/cs.tsv
+index 039b4d8e..bec3afb4 100644
+--- a/crates/ui-egui/src/i18n/cs.tsv
++++ b/crates/ui-egui/src/i18n/cs.tsv
+@@ -456,8 +456,6 @@
+ 	Jogged	Zalomená
+ 	Jogged Linear	Zalomená lineární
+ 	Join	Spojit
+-	Join the ArtCraft Discord…	Připojit se na Discord ArtCraft…
+-	Join us on Discord	Připojte se k nám na Discordu
+ 	Isometric Plane	Izometrická rovina
+ 	Isometric snap	Izometrické uchopení
+ 	Language	Jazyk
+@@ -605,7 +603,6 @@
+ 	Offset	Ekvidistanta
+ 	On	Zapnuto
+ 	On/Off	Zapnout/Vypnout
+-	One of the Crafting Apps by the ArtCraft team and community.	Jedna z aplikací Crafting Apps od týmu ArtCraft a komunity.
+ 	Only in this drawing: {n}	Pouze v tomto výkresu: {n}
+ 	Only in {name}: {n}	Pouze v {name}: {n}
+ 	Oops	Obnovit vymazané objekty
+@@ -1489,7 +1486,6 @@ menu	Modify	Modifikace
+ 	Use system title bar	Použít systémové záhlaví okna
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Zobrazí nad záhlavím CADCraftu jednoduché záhlaví s tlačítky okna. GNOME aplikacím záhlaví nekreslí, takže toto nesleduje jeho motiv.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Další nástroje
+ 
+ # Dimension styles and dimension properties
+@@ -1703,7 +1699,6 @@ menu	Modify	Modifikace
+ 
+ # Strings main added after the Dimension Style Manager catch-up (translation_gaps, 2026-12)
+ 	A segment is too small for the tile capture precision.	Úsek je příliš malý vzhledem k přesnosti zachycení dlaždice.
+-	AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window.	Aplikace AI získají přístup k otevřenému oknu CADCraftu, jakmile bude na tomto počítači dostupná volba ArtCraft Launcher › Nastavení › Agenti AI. Do té doby pracují s CADCraftem bez okna.
+ 	AI apps work with the desktop app; the web version has no connection for them.	Aplikace AI pracují s desktopovou aplikací; webová verze pro ně nemá připojení.
+ 	Add line family	Přidat skupinu rovnoběžných čar
+ 	Backwards	Zrcadleně vodorovně
+diff --git a/crates/ui-egui/src/i18n/de.tsv b/crates/ui-egui/src/i18n/de.tsv
+index e585946d..03b5f2ba 100644
+--- a/crates/ui-egui/src/i18n/de.tsv
++++ b/crates/ui-egui/src/i18n/de.tsv
+@@ -363,8 +363,6 @@
+ 	Isolate Layer	Layer isolieren
+ 	Isometric Drafting	Isometrisches Zeichnen
+ 	Join	Verbinden
+-	Join the ArtCraft Discord…	Dem ArtCraft-Discord beitreten…
+-	Join us on Discord	Treten Sie uns auf Discord bei
+ 	Language	Sprache
+ 	Last	Letzter
+ 	Last commit	Letzter Commit
+@@ -494,7 +492,6 @@
+ 	Offset	Versatz
+ 	On	Ein
+ 	On/Off	Ein/Aus
+-	One of the Crafting Apps by the ArtCraft team and community.	Eine der Crafting Apps vom ArtCraft-Team und seiner Community.
+ 	Oops	Gelöschte Objekte wiederherstellen
+ 	Open (⌘O)	Öffnen (⌘O)
+ 	Open Sample Drawing	Beispielzeichnung öffnen
+@@ -1088,5 +1085,4 @@
+ 	Use system title bar	System-Titelleiste verwenden
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Eine einfache Titelleiste für die Fensterknöpfe über der von CADCraft anzeigen. GNOME zeichnet für Apps keine Titelleisten, daher folgt diese nicht seinem Design.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Zusätzliche Werkzeuge
+diff --git a/crates/ui-egui/src/i18n/el.tsv b/crates/ui-egui/src/i18n/el.tsv
+index c1e833ba..698b516c 100644
+--- a/crates/ui-egui/src/i18n/el.tsv
++++ b/crates/ui-egui/src/i18n/el.tsv
+@@ -567,8 +567,6 @@
+ 	Jogged	Με παράκαμψη (Jogged)
+ 	Jogged Linear	Γραμμική διάσταση με παράκαμψη (Jogged Linear)
+ 	Join	Σύνδεση αντικειμένων (Join)
+-	Join the ArtCraft Discord…	Ελάτε στο Discord του ArtCraft…
+-	Join us on Discord	Ελάτε στο Discord
+ 	Justify	Στοίχιση
+ 	Keep an editable copy of this table in the drawing	Διατήρηση επεξεργάσιμου αντιγράφου του πίνακα στο σχέδιο
+ 	Keep the system cursor visible over the drawing area	Ο δείκτης του συστήματος να παραμένει ορατός στην περιοχή σχεδίασης
+@@ -742,7 +740,6 @@
+ 	OK	Εντάξει
+ 	On	Ενεργό
+ 	On/Off	Ενεργό/ανενεργό
+-	One of the Crafting Apps by the ArtCraft team and community.	Μία από τις εφαρμογές Crafting Apps της ομάδας και της κοινότητας ArtCraft.
+ 	Only in this drawing: {n}	Μόνο σε αυτό το σχέδιο: {n}
+ 	Only in {name}: {n}	Μόνο στο {name}: {n}
+ 	Oops	Επαναφορά διαγραμμένων αντικειμένων
+@@ -1426,5 +1423,4 @@ menu	View	Προβολή
+ 	Use system title bar	Χρήση της γραμμής τίτλου του συστήματος
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Εμφανίζει μια απλή γραμμή τίτλου με τα κουμπιά του παραθύρου πάνω από τη γραμμή του CADCraft. Το GNOME δεν σχεδιάζει γραμμές τίτλου για τις εφαρμογές, οπότε αυτή δεν ακολουθεί το θέμα του.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Πρόσθετα εργαλεία
+diff --git a/crates/ui-egui/src/i18n/es.tsv b/crates/ui-egui/src/i18n/es.tsv
+index 4cc56475..743e02fc 100644
+--- a/crates/ui-egui/src/i18n/es.tsv
++++ b/crates/ui-egui/src/i18n/es.tsv
+@@ -465,8 +465,6 @@
+ 	Jogged	Con recodo
+ 	Jogged Linear	Lineal con recodo
+ 	Join	Unir
+-	Join the ArtCraft Discord…	Únete al Discord de ArtCraft…
+-	Join us on Discord	Únete a nosotros en Discord
+ 	Keep the system cursor visible over the drawing area	Mantener visible el cursor del sistema sobre el área de dibujo
+ 	Language	Idioma
+ 	Largest array	Matriz más grande
+@@ -621,7 +619,6 @@
+ 	Offset	Desfase
+ 	On	Activado
+ 	On/Off	Activar/desactivar
+-	One of the Crafting Apps by the ArtCraft team and community.	Una de las Crafting Apps del equipo y la comunidad de ArtCraft.
+ 	Only in this drawing: {n}	Solo en este dibujo: {n}
+ 	Only in {name}: {n}	Solo en {name}: {n}
+ 	Oops	Restaurar objetos borrados
+@@ -1306,5 +1303,4 @@
+ 	Use system title bar	Usar la barra de título del sistema
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Muestra una barra de título básica con los botones de la ventana encima de la de CADCraft. GNOME no dibuja barras de título para las aplicaciones, así que esta no sigue su tema.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Herramientas adicionales
+diff --git a/crates/ui-egui/src/i18n/fi.tsv b/crates/ui-egui/src/i18n/fi.tsv
+index 01c345db..d5939ad9 100644
+--- a/crates/ui-egui/src/i18n/fi.tsv
++++ b/crates/ui-egui/src/i18n/fi.tsv
+@@ -477,8 +477,6 @@
+ 	Jogged	Taitettu
+ 	Jogged Linear	Taitettu lineaarinen
+ 	Join	Yhdistä
+-	Join the ArtCraft Discord…	Liity ArtCraftin Discordiin…
+-	Join us on Discord	Liity Discordiin
+ 	Keep an editable copy of this table in the drawing	Säilytä muokattava kopio tästä taulukosta piirustuksessa
+ 	Keep the system cursor visible over the drawing area	Pidä järjestelmän osoitin näkyvissä piirtoalueella
+ 	Language	Kieli
+@@ -639,7 +637,6 @@
+ 	Offset	Siirtymä
+ 	On	Päällä
+ 	On/Off	Päällä/pois
+-	One of the Crafting Apps by the ArtCraft team and community.	Yksi ArtCraft-tiimin ja -yhteisön Crafting-sovelluksista.
+ 	Only in this drawing: {n}	Vain tässä piirustuksessa: {n}
+ 	Only in {name}: {n}	Vain kohteessa {name}: {n}
+ 	Open	Avaa
+diff --git a/crates/ui-egui/src/i18n/fr.tsv b/crates/ui-egui/src/i18n/fr.tsv
+index c2a7f2fd..96cc02c9 100644
+--- a/crates/ui-egui/src/i18n/fr.tsv
++++ b/crates/ui-egui/src/i18n/fr.tsv
+@@ -358,8 +358,6 @@
+ 	Isolate Layer	Isoler le calque
+ 	Isometric Drafting	Dessin isométrique
+ 	Join	Rejoindre
+-	Join the ArtCraft Discord…	Rejoindre le Discord d'ArtCraft…
+-	Join us on Discord	Rejoignez-nous sur Discord
+ 	Language	Langue
+ 	Last	Dernier
+ 	Last commit	Dernière révision
+@@ -489,7 +487,6 @@
+ 	Offset	Décalage
+ 	On	Activé
+ 	On/Off	Activer/Désactiver
+-	One of the Crafting Apps by the ArtCraft team and community.	L'une des applications Crafting Apps de l'équipe et de la communauté ArtCraft.
+ 	Oops	Restaurer les objets effacés
+ 	Open (⌘O)	Ouvrir (⌘O)
+ 	Open Sample Drawing	Ouvrir un dessin d'exemple
+@@ -1068,5 +1065,4 @@
+ 	Use system title bar	Utiliser la barre de titre du système
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Affiche une barre de titre simple avec les boutons de la fenêtre au-dessus de celle de CADCraft. GNOME ne dessine pas de barre de titre pour les applications, celle-ci ne suit donc pas son thème.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Outils supplémentaires
+diff --git a/crates/ui-egui/src/i18n/he.tsv b/crates/ui-egui/src/i18n/he.tsv
+index ec47e2e4..f1f10e95 100644
+--- a/crates/ui-egui/src/i18n/he.tsv
++++ b/crates/ui-egui/src/i18n/he.tsv
+@@ -831,8 +831,6 @@
+ 	Jogged	מזוגזג
+ 	Jogged Linear	ליניארי מזוגזג
+ 	Join	חיבור
+-	Join the ArtCraft Discord…	הצטרפות ל-Discord של ArtCraft…
+-	Join us on Discord	הצטרפות אלינו ב-Discord
+ 	Justify	יישור לשני הצדדים
+ 	Keep an editable copy of this table in the drawing	שמירת עותק ניתן לעריכה של טבלה זו בשרטוט
+ 	Keep associative objects	שמירה על אובייקטים מקושרים
+@@ -1034,7 +1032,6 @@
+ 	Offset	הסטה
+ 	On	מופעל
+ 	On/Off	פעיל/כבוי
+-	One of the Crafting Apps by the ArtCraft team and community.	אחד מיישומי היצירה מבית צוות ArtCraft והקהילה.
+ 	Only in this drawing: {n}	רק בשרטוט זה: {n}
+ 	Only in {name}: {n}	רק ב-{name}: {n}
+ 	Only the first {n} are shown.	מוצגים רק {n} הפריטים הראשונים.
+diff --git a/crates/ui-egui/src/i18n/hu.tsv b/crates/ui-egui/src/i18n/hu.tsv
+index 56da2d8b..3940167e 100644
+--- a/crates/ui-egui/src/i18n/hu.tsv
++++ b/crates/ui-egui/src/i18n/hu.tsv
+@@ -535,8 +535,6 @@
+ 	Jogged	Megtört sugárméret
+ 	Jogged Linear	Megtört lineáris méret
+ 	Join	Összekapcsolás
+-	Join the ArtCraft Discord…	Csatlakozás az ArtCraft Discord-közösségéhez…
+-	Join us on Discord	Csatlakozz hozzánk a Discordon
+ 	Justify	Sorkizárt
+ 	Keep an editable copy of this table in the drawing	A táblázat szerkeszthető másolatának megőrzése a rajzban
+ 	Keep the system cursor visible over the drawing area	Rendszerkurzor megjelenítése a rajzterület fölött
+@@ -708,7 +706,6 @@
+ 	Offset	Eltolás
+ 	On	Be
+ 	On/Off	Be/ki
+-	One of the Crafting Apps by the ArtCraft team and community.	Az ArtCraft csapata és közössége által készített Craft-alkalmazások egyike.
+ 	Only in this drawing: {n}	Csak ebben a rajzban: {n}
+ 	Only in {name}: {n}	Csak ebben: {name} – {n}
+ 	Oops	Törölt objektumok visszaállítása
+@@ -1391,5 +1388,4 @@ menu	View	Nézet
+ 	Use system title bar	A rendszer címsorának használata
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Egyszerű címsort jelenít meg az ablak gombjaival a CADCraft saját címsora fölött. A GNOME nem rajzol címsort az alkalmazásoknak, ezért ez nem követi a témáját.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	További eszközök
+diff --git a/crates/ui-egui/src/i18n/it.tsv b/crates/ui-egui/src/i18n/it.tsv
+index ca83a293..b9add50e 100644
+--- a/crates/ui-egui/src/i18n/it.tsv
++++ b/crates/ui-egui/src/i18n/it.tsv
+@@ -450,8 +450,6 @@ menu	Modify	Edita
+ 	Jogged	Spezzata
+ 	Jogged Linear	Lineare spezzata
+ 	Join	Unisci
+-	Join the ArtCraft Discord…	Unisciti al Discord di ArtCraft…
+-	Join us on Discord	Unisciti a noi su Discord
+ 	Isometric Plane	Piano isometrico
+ 	Isometric snap	Snap isometrico
+ 	Language	Lingua
+@@ -594,7 +592,6 @@ menu	Modify	Edita
+ 	Offset	Offset
+ 	On	Attivato
+ 	On/Off	Attiva/Disattiva
+-	One of the Crafting Apps by the ArtCraft team and community.	Una delle Crafting App del team e della comunità ArtCraft.
+ 	Only in this drawing: {n}	Solo in questo disegno: {n}
+ 	Only in {name}: {n}	Solo in {name}: {n}
+ 	Oops	Ripristina oggetti cancellati
+@@ -1439,7 +1436,6 @@ menu	Modify	Edita
+ 	Check for updates when CADCraft starts	Controlla gli aggiornamenti all'avvio di CADCraft
+ 	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Se disattivato, CADCraft non propone mai un aggiornamento da solo; Aiuto ▸ Verifica aggiornamenti… continua a controllare.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Strumenti aggiuntivi
+ 	Edit Attributes	Modifica attributi
+ 	Block name:	Nome blocco:
+diff --git a/crates/ui-egui/src/i18n/ka.tsv b/crates/ui-egui/src/i18n/ka.tsv
+index ac082bb4..12d51411 100644
+--- a/crates/ui-egui/src/i18n/ka.tsv
++++ b/crates/ui-egui/src/i18n/ka.tsv
+@@ -461,8 +461,6 @@
+ 	Jogged	გატეხილი
+ 	Jogged Linear	გატეხილი წრფივი
+ 	Join	შეერთება
+-	Join the ArtCraft Discord…	შემოუერთდით ArtCraft-ის Discord-ს…
+-	Join us on Discord	შემოგვიერთდით Discord-ზე
+ 	Isometric Plane	იზომეტრიული სიბრტყე
+ 	Isometric snap	იზომეტრიული მიბმა
+ 	Language	ენა
+@@ -605,7 +603,6 @@
+ 	Offset	წანაცვლება
+ 	On	ჩართული
+ 	On/Off	ჩართვა/გამორთვა
+-	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft-ის გუნდისა და საზოგადოების ერთ-ერთი Crafting App.
+ 	Only in this drawing: {n}	მხოლოდ ამ ნახაზში: {n}
+ 	Only in {name}: {n}	მხოლოდ ფაილში {name}: {n}
+ 	Open (⌘O)	გახსნა (⌘O)
+@@ -1522,7 +1519,6 @@ menu	View	ხედი
+ 	Use system title bar	სისტემის სათაურის ზოლის გამოყენება
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	ფანჯრის ღილაკებისთვის მარტივი სათაურის ზოლის ჩვენება CADCraft-ის საკუთარი ზოლის ზემოთ. GNOME აპებისთვის სათაურის ზოლებს არ ხატავს, ამიტომ ეს ზოლი მის თემას არ მიჰყვება.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	დამატებითი ხელსაწყოები
+ 
+ # Keyboard Shortcuts, Right-Click Customization, alias import
+diff --git a/crates/ui-egui/src/i18n/ko.tsv b/crates/ui-egui/src/i18n/ko.tsv
+index 2c3b99a7..2fe1bebc 100644
+--- a/crates/ui-egui/src/i18n/ko.tsv
++++ b/crates/ui-egui/src/i18n/ko.tsv
+@@ -439,8 +439,6 @@
+ 	Jogged	꺾어진 반지름
+ 	Jogged Linear	꺾어진 선형
+ 	Join	결합
+-	Join the ArtCraft Discord…	ArtCraft Discord 참여하기…
+-	Join us on Discord	Discord에서 함께하기
+ 	Isometric Plane	등각 평면
+ 	Isometric snap	등각 스냅
+ 	Language	언어
+@@ -582,7 +580,6 @@
+ 	Offset	간격띄우기
+ 	On	켜기
+ 	On/Off	켜기/끄기
+-	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft 팀과 커뮤니티가 만드는 Crafting Apps 제품군의 하나입니다.
+ 	Only in this drawing: {n}	이 도면에만 있음: {n}개
+ 	Only in {name}: {n}	{name}에만 있음: {n}개
+ 	Oops	지운 객체 복원
+@@ -1290,5 +1287,4 @@ menu	Modify	수정
+ 	Use system title bar	시스템 제목 표시줄 사용
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	CADCraft의 제목 표시줄 위에 창 단추가 있는 기본 제목 표시줄을 표시합니다. GNOME은 앱의 제목 표시줄을 그리지 않으므로 이 표시줄은 테마를 따르지 않습니다.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	추가 도구
+diff --git a/crates/ui-egui/src/i18n/pl.tsv b/crates/ui-egui/src/i18n/pl.tsv
+index 5c28abb0..a935710d 100644
+--- a/crates/ui-egui/src/i18n/pl.tsv
++++ b/crates/ui-egui/src/i18n/pl.tsv
+@@ -449,8 +449,6 @@
+ 	JIS	JIS
+ 	Jog angle	Kąt załamania
+ 	Join	Połącz
+-	Join the ArtCraft Discord…	Dołącz do Discorda ArtCraft…
+-	Join us on Discord	Dołącz do nas na Discordzie
+ 	Justification	Wyrównanie
+ 	Keep dim line with text	Zachowaj linię wymiarową przy tekście
+ 	Language	Język
+@@ -601,7 +599,6 @@
+ 	Offset	Odsuń
+ 	On	Włącz
+ 	On/Off	Włącz/wyłącz
+-	One of the Crafting Apps by the ArtCraft team and community.	Jedna z aplikacji Crafting Apps tworzonych przez zespół ArtCraft i społeczność.
+ 	Only the first {n} are shown.	Pokazano tylko pierwsze ({n}).
+ 	Open (⌘O)	Otwórz (⌘O)
+ 	Open 30	Otwarty 30
+diff --git a/crates/ui-egui/src/i18n/pt_br.tsv b/crates/ui-egui/src/i18n/pt_br.tsv
+index 6e38cc85..37c13b1f 100644
+--- a/crates/ui-egui/src/i18n/pt_br.tsv
++++ b/crates/ui-egui/src/i18n/pt_br.tsv
+@@ -458,8 +458,6 @@
+ 	Jogged	Com desvio
+ 	Jogged Linear	Linear com desvio
+ 	Join	Unir
+-	Join the ArtCraft Discord…	Entrar no Discord do ArtCraft…
+-	Join us on Discord	Junte-se a nós no Discord
+ 	Keep the system cursor visible over the drawing area	Manter o cursor do sistema visível sobre a área de desenho
+ 	Language	Idioma
+ 	Largest array	Maior matriz
+@@ -613,7 +611,6 @@
+ 	Offset	Offset
+ 	On	Ativado
+ 	On/Off	Ativar/desativar
+-	One of the Crafting Apps by the ArtCraft team and community.	Um dos Crafting Apps da equipe e da comunidade ArtCraft.
+ 	Only in this drawing: {n}	Somente neste desenho: {n}
+ 	Only in {name}: {n}	Somente em {name}: {n}
+ 	Oops	Restaurar objetos apagados
+@@ -1496,5 +1493,4 @@ menu	View	Exibir
+ 	Use system title bar	Usar a barra de título do sistema
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Mostra uma barra de título simples com os botões da janela acima da do CADCraft. O GNOME não desenha barras de título para os aplicativos, então esta não segue o tema dele.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Ferramentas adicionais
+diff --git a/crates/ui-egui/src/i18n/ru.tsv b/crates/ui-egui/src/i18n/ru.tsv
+index 46c2fd1e..c73193f7 100644
+--- a/crates/ui-egui/src/i18n/ru.tsv
++++ b/crates/ui-egui/src/i18n/ru.tsv
+@@ -359,8 +359,6 @@
+ 	Isolate Layer	Изолировать слой
+ 	Isometric Drafting	Изометрическое черчение
+ 	Join	Объединить
+-	Join the ArtCraft Discord…	Присоединиться к Discord ArtCraft…
+-	Join us on Discord	Присоединяйтесь к нам в Discord
+ 	Language	Язык
+ 	Last	Последний
+ 	Last commit	Последний коммит
+@@ -490,7 +488,6 @@
+ 	Offset	Смещение
+ 	On	Включено
+ 	On/Off	Включить/выключить
+-	One of the Crafting Apps by the ArtCraft team and community.	Одна из программ Crafting Apps от команды и сообщества ArtCraft.
+ 	Oops	Восстановить стертые объекты
+ 	Open (⌘O)	Открыть (⌘O)
+ 	Open Sample Drawing	Открыть образец чертежа
+@@ -1063,7 +1060,6 @@
+ 	Use system title bar	Использовать системный заголовок окна
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Показывает простой заголовок окна с кнопками над заголовком CADCraft. GNOME не рисует заголовки для приложений, поэтому этот не следует его теме.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Дополнительные инструменты
+ 	Enter angle of xline (0) or	Введите угол вспомогательной прямой (0) или
+ 	Enter delta length or	Введите изменение длины или
+diff --git a/crates/ui-egui/src/i18n/sv.tsv b/crates/ui-egui/src/i18n/sv.tsv
+index 18857604..5a755a10 100644
+--- a/crates/ui-egui/src/i18n/sv.tsv
++++ b/crates/ui-egui/src/i18n/sv.tsv
+@@ -462,8 +462,6 @@
+ 	Jogged	Bruten
+ 	Jogged Linear	Brutet linjärt
+ 	Join	Foga samman
+-	Join the ArtCraft Discord…	Gå med i ArtCrafts Discord…
+-	Join us on Discord	Gå med i ArtCrafts community på Discord
+ 	Keep the system cursor visible over the drawing area	Visa systemets muspekare över ritytan
+ 	Language	Språk
+ 	Largest array	Största array
+@@ -616,7 +614,6 @@
+ 	Offset	Förskjut
+ 	On	På
+ 	On/Off	På/av
+-	One of the Crafting Apps by the ArtCraft team and community.	En av Crafting Apps, gjord av ArtCraft-teamet och dess community.
+ 	Only in this drawing: {n}	Bara i den här ritningen: {n}
+ 	Only in {name}: {n}	Bara i {name}: {n}
+ 	Oops	Återställ raderade objekt
+@@ -1555,7 +1552,6 @@ menu	Modify	Ändra
+ 	While a command runs:	Medan ett kommando körs:
+ 	{n} more warnings; see the command line.	{n} varningar till; se kommandoraden.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Ytterligare verktyg
+ 	Grid	Rutnät
+ 	Ortho	Orto
+diff --git a/crates/ui-egui/src/i18n/ta.tsv b/crates/ui-egui/src/i18n/ta.tsv
+index 1354fb57..993243ae 100644
+--- a/crates/ui-egui/src/i18n/ta.tsv
++++ b/crates/ui-egui/src/i18n/ta.tsv
+@@ -465,8 +465,6 @@
+ 	Jogged	மடிப்புடன்
+ 	Jogged Linear	மடிப்புடன் நேரியல்
+ 	Join	இணை
+-	Join the ArtCraft Discord…	ArtCraft Discord-இல் இணையுங்கள்…
+-	Join us on Discord	Discord-இல் எங்களுடன் இணையுங்கள்
+ 	Keep the system cursor visible over the drawing area	வரைபடப் பகுதியின் மேல் கணினிச் சுட்டியைத் தெரியும்படி வைத்திரு
+ 	Language	மொழி
+ 	Largest array	மிகப்பெரிய வரிசை அமைப்பு
+@@ -619,7 +617,6 @@
+ 	Offset	இணைநகல்
+ 	On	இயக்கம்
+ 	On/Off	இயக்கு/நிறுத்து
+-	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft குழுவும் சமூகமும் உருவாக்கிய Crafting Apps பயன்பாடுகளில் ஒன்று.
+ 	Only in this drawing: {n}	இந்த வரைபடத்தில் மட்டும்: {n}
+ 	Only in {name}: {n}	{name} இல் மட்டும்: {n}
+ 	Oops	நீக்கிய பொருட்களை மீட்டெடு
+diff --git a/crates/ui-egui/src/i18n/th.tsv b/crates/ui-egui/src/i18n/th.tsv
+index 26532426..f2e98ea1 100644
+--- a/crates/ui-egui/src/i18n/th.tsv
++++ b/crates/ui-egui/src/i18n/th.tsv
+@@ -1465,6 +1465,297 @@
+ 	{n} more warnings; see the command line.	มีคำเตือนอีก {n} รายการ ดูที่บรรทัดคำสั่ง
+ 	ƒx  New User Parameter	ƒx  พารามิเตอร์ผู้ใช้ใหม่
+ 	⌘↩ to finish	⌘↩ เพื่อจบ
++	3 Point	3 จุด
++	<style overrides>	<ค่าแทนที่รูปแบบ>
++	A dimension style with this name already exists.	มีรูปแบบมิติชื่อนี้อยู่แล้ว
++	A segment is too small for the tile capture precision.	มีท่อนเส้นที่เล็กเกินความละเอียดของการจับลายแผ่น
++	AI apps work with CADCraft without a window (cadcraft-cli mcp).	แอป AI ใช้งาน CADCraft แบบไม่เปิดหน้าต่าง (cadcraft-cli mcp)
++	AI apps work with the desktop app; the web version has no connection for them.	แอป AI ใช้ได้กับโปรแกรมบนคอม รุ่นเว็บไม่มีช่องทางเชื่อมต่อ
++	Above	เหนือ
++	Above text	เหนือข้อความ
++	Add a drawing file as a block library	เพิ่มไฟล์แบบเป็นคลังบล็อก
++	Add a folder of drawings or a drawing file to use its blocks.	เพิ่มโฟลเดอร์แบบหรือไฟล์แบบเพื่อใช้บล็อกในนั้น
++	Add line family	เพิ่มชุดเส้น
++	Additional Tools	เครื่องมือเพิ่มเติม
++	All properties of {style}	คุณสมบัติทั้งหมดของ {style}
++	All styles	ทุกรูปแบบ
++	Alt enabled	เปิดหน่วยสำรอง
++	Alt format	รูปแบบหน่วยสำรอง
++	Alt precision	ความละเอียดหน่วยสำรอง
++	Alt prefix	คำนำหน้าหน่วยสำรอง
++	Alt prefix and suffix	คำนำหน้าและคำต่อท้ายหน่วยสำรอง
++	Alt round	การปัดเศษหน่วยสำรอง
++	Alt scale factor	ตัวคูณหน่วยสำรอง
++	Alt suffix	คำต่อท้ายหน่วยสำรอง
++	Alt zero suppression	การซ่อนศูนย์หน่วยสำรอง
++	Alternate Units	หน่วยสำรอง
++	Angle between	มุมระหว่าง
++	Angle format	รูปแบบมุม
++	Angle precision	ความละเอียดมุม
++	Angular zero suppression	การซ่อนศูนย์ของมุม
++	Annotative	ปรับตามมาตราส่วนคำอธิบาย (Annotative)
++	Arc length symbol	สัญลักษณ์ความยาวส่วนโค้ง
++	Architectural stacked	แบบสถาปัตย์ ซ้อนเศษส่วน
++	Architectural tick	ขีดเฉียงสถาปัตย์
++	Arrow 1	หัวลูกศร 1
++	Arrow 2	หัวลูกศร 2
++	Arrowheads	หัวลูกศร
++	Arrows	ลูกศร
++	At Ext Line 1	ที่เส้นต่อ 1
++	At Ext Line 2	ที่เส้นต่อ 2
++	At least	อย่างน้อย
++	Attach DWG...	แนบ DWG...
++	Backwards	กลับซ้ายขวา
++	Baseline spacing	ระยะห่างเส้นฐาน
++	Before text	หน้าข้อความ
++	Below	ใต้
++	Best fit	พอดีที่สุด
++	Block Libraries	คลังบล็อกทั้งหมด
++	Block Library	คลังบล็อก
++	Blocks Palette	พาเลตบล็อก
++	Both	ทั้งสอง
++	Bottom	ล่าง
++	Bottom center	กลางล่าง
++	Box blank	กล่องโปร่ง
++	Box filled	กล่องทึบ
++	Capture hatch tile	จับลายแผ่นแฮตช์
++	Capture square tile from drawing	จับลายแผ่นสี่เหลี่ยมจัตุรัสจากแบบ
++	Center mark size	ขนาดเครื่องหมายกึ่งกลาง
++	Check the pattern name, spacing and dash values.	ตรวจชื่อลาย ระยะห่าง และค่าขีด
++	Click a block, then pick its insertion point.	คลิกบล็อก แล้วเลือกจุดแทรก
++	Closed blank	หัวปิดโปร่ง
++	Closed filled	หัวปิดทึบ
++	Column spacing	ระยะห่างคอลัมน์
++	Columns	คอลัมน์
++	Comma	จุลภาค
++	Compare	เปรียบเทียบ
++	Compare Dimension Styles	เปรียบเทียบรูปแบบมิติ
++	Compare...	เปรียบเทียบ...
++	Constant	คงที่
++	Create New Dimension Style	สร้างรูปแบบมิติใหม่
++	Create a custom hatch pattern	สร้างลายแฮตช์เอง
++	Current Drawing	แบบปัจจุบัน
++	Current dimension style: {style}	รูปแบบมิติปัจจุบัน: {style}
++	DWG Reference...	อ้างอิง DWG...
++	Dash	ขีด
++	Dashed	เส้นประ
++	Dashes	ขีด
++	Datum triangle	สามเหลี่ยมดาตัม
++	Datum triangle filled	สามเหลี่ยมดาตัมทึบ
++	Decimal degrees	องศาทศนิยม
++	Decimal separator	ตัวคั่นทศนิยม
++	Default template	เทมเพลตเริ่มต้น
++	Degrees Minutes Seconds	องศา ลิปดา ฟิลิปดา
++	Describe Properties	อธิบายคุณสมบัติ
++	Details	รายละเอียด
++	Diagonal stacking	ซ้อนแนวเฉียง
++	Dim line color	สีเส้นมิติ
++	Dim line ext	ส่วนยื่นเส้นมิติ
++	Dim line forced	บังคับเส้นมิติ
++	Dim line linetype	ชนิดเส้นของเส้นมิติ
++	Dim line lineweight	น้ำหนักเส้นของเส้นมิติ
++	Dim prefix	คำนำหน้ามิติ
++	Dim roundoff	การปัดเศษมิติ
++	Dim scale linear	ตัวคูณมิติเชิงเส้น
++	Dim suffix	คำต่อท้ายมิติ
++	Dim units	หน่วยมิติ
++	Dimension Style	รูปแบบมิติ
++	Dimension Style Manager	ตัวจัดการรูปแบบมิติ
++	Dimension Style Overrides	ค่าแทนที่รูปแบบมิติ
++	Discard Changes	ทิ้งการเปลี่ยนแปลง
++	Dot	จุด
++	Dot blank	จุดโปร่ง
++	Dot small	จุดเล็ก
++	ENTER	ENTER
++	Edit Reference	แก้ไขการอ้างอิง
++	Edit this plot style table in the Plot Style Manager	แก้ตารางรูปแบบการพล็อตนี้ในตัวจัดการรูปแบบการพล็อต
++	Edit...	แก้ไข...
++	Exactly	เท่ากับ
++	Export Attribute Values...	ส่งออกค่าแอตทริบิวต์...
++	Ext line 1 linetype	ชนิดเส้นของเส้นต่อ 1
++	Ext line 2 linetype	ชนิดเส้นของเส้นต่อ 2
++	Ext line color	สีเส้นต่อ
++	Ext line ext	ส่วนยื่นเส้นต่อ
++	Ext line fixed	เส้นต่อยาวคงที่
++	Ext line length	ความยาวเส้นต่อ
++	Ext line lineweight	น้ำหนักเส้นของเส้นต่อ
++	Ext line offset	ระยะเว้นเส้นต่อ
++	Extended Trim	ตัดเส้นแบบขยาย
++	Extra Large Icons	ไอคอนใหญ่พิเศษ
++	Fill angle	มุมที่กระจาย
++	Fit	พอดี
++	Folder or file	โฟลเดอร์หรือไฟล์
++	Fraction format	รูปแบบเศษส่วน
++	Fractional stacked	เศษส่วนแบบซ้อน
++	Generate Boundary	สร้างขอบเขต
++	Gradians	เกรเดียน
++	Hide dim line 1	ซ่อนเส้นมิติ 1
++	Hide dim line 2	ซ่อนเส้นมิติ 2
++	Hide ext line 1	ซ่อนเส้นต่อ 1
++	Hide ext line 2	ซ่อนเส้นต่อ 2
++	Horizontal stacking	ซ้อนแนวนอน
++	Import Attribute Values...	นำเข้าค่าแอตทริบิวต์...
++	Import Library Block	นำเข้าบล็อกจากคลัง
++	Import PDF...	นำเข้า PDF...
++	Insert and Explode	แทรกแล้วแตกวัตถุ
++	Integral	อินทิกรัล
++	Invalid captured PAT definition	นิยาม PAT ที่จับมาไม่ถูกต้อง
++	Items	จำนวนชิ้น
++	JIS	JIS
++	Jog angle	มุมหักเส้น
++	Justification	การจัดแนวข้อความ
++	Justify Text	จัดแนวข้อความ
++	Keep dim line with text	ให้เส้นมิติอยู่กับข้อความ
++	Large Icons	ไอคอนใหญ่
++	Leader arrow	หัวลูกศรเส้นชี้
++	Leading	ศูนย์นำหน้า
++	Leave the default template empty to start from a blank drawing.	เว้นเทมเพลตเริ่มต้นว่างไว้เพื่อเริ่มจากแบบเปล่า
++	Level spacing	ระยะห่างระดับ
++	Levels	ระดับ
++	Libraries	คลัง
++	Line space distance	ระยะบรรทัด
++	Line space factor	ตัวคูณระยะบรรทัด
++	Line space style	วิธีกำหนดระยะบรรทัด
++	Lines	เส้น
++	Lines & Arrows	เส้นและลูกศร
++	Lower tolerance	ค่าความคลาดเคลื่อนล่าง
++	Measurement	ค่าที่วัด
++	Medium Icons	ไอคอนกลาง
++	Menu Bar	แถบเมนู
++	Middle	กลาง
++	Middle center	กึ่งกลาง
++	Middle left	กลางซ้าย
++	Middle right	กลางขวา
++	Misc	อื่นๆ
++	Missing captured PAT definition	ไม่มีนิยาม PAT ที่จับมา
++	Modify Dimension Style: {style}	ปรับแก้รูปแบบมิติ: {style}
++	Modify...	ปรับแก้...
++	Move text, add leader	ย้ายข้อความ เพิ่มเส้นชี้
++	Move text, no leader	ย้ายข้อความ ไม่มีเส้นชี้
++	Multiline: edit it with Edit Attributes	หลายบรรทัด: แก้ด้วยคำสั่งแก้ไขแอตทริบิวต์
++	New Dimension Style: {style}	รูปแบบมิติใหม่: {style}
++	New Layout from Area...	เลย์เอาต์ใหม่จากพื้นที่...
++	New UCS	UCS ใหม่
++	New and the first drawing at startup use these units.	แบบใหม่และแบบแรกตอนเปิดโปรแกรมใช้หน่วยนี้
++	New style name	ชื่อรูปแบบใหม่
++	New...	ใหม่...
++	Next Drawing	แบบถัดไป
++	No block matches the filter.	ไม่มีบล็อกตรงกับตัวกรอง
++	No complete line segments in the selected tile.	ไม่มีท่อนเส้นที่ครบในแผ่นที่เลือก
++	Not stacked	ไม่ซ้อน
++	Obliquing	มุมเอียงตัวอักษร
++	Only the first {n} are shown.	แสดงเฉพาะ {n} รายการแรก
++	Open 30	หัวเปิด 30
++	Open Library...	เปิดคลัง...
++	Open Provider File	เปิดไฟล์จากผู้ให้บริการ
++	Open arrow	หัวเปิด
++	Origin	จุดกำเนิด
++	Origin indicator	เครื่องหมายจุดกำเนิด
++	Origin indicator 2	เครื่องหมายจุดกำเนิด 2
++	Outside	ด้านนอก
++	Over Ext Line 1	เหนือเส้นต่อ 1
++	Over Ext Line 2	เหนือเส้นต่อ 2
++	Override Current Style: {style}	แทนที่รูปแบบปัจจุบัน: {style}
++	Override...	แทนที่...
++	Overrides the dimension style. Right-click to use the style's value.	แทนที่ค่าของรูปแบบมิติ คลิกขวาเพื่อใช้ค่าของรูปแบบ
++	Paste Table	วางตาราง
++	Pattern name	ชื่อลาย
++	Period	จุด
++	Pick center	เลือกจุดศูนย์กลาง
++	Pick two opposite corners for the tile	เลือกมุมตรงข้ามสองจุดของแผ่น
++	Pick two opposite corners to define the repeating tile	เลือกมุมตรงข้ามสองจุดเพื่อกำหนดแผ่นที่ทำซ้ำ
++	Prefix and suffix	คำนำหน้าและคำต่อท้าย
++	Preview of: {style}	ตัวอย่าง: {style}
++	Preview of: {style} (overrides)	ตัวอย่าง: {style} (ค่าแทนที่)
++	Previous Drawing	แบบก่อนหน้า
++	Primary Units	หน่วยหลัก
++	Quick Leader	เส้นชี้ด่วน
++	Read the library again	อ่านคลังใหม่
++	Reading the library...	กำลังอ่านคลัง...
++	Reference Nesting Levels	ระดับการอ้างอิงซ้อน
++	Refresh	รีเฟรช
++	Remove Style Overrides	ลบค่าแทนที่รูปแบบ
++	Remove from Working Set	นำออกจากชุดทำงาน
++	Remove from the list	นำออกจากรายการ
++	Rename	เปลี่ยนชื่อ
++	Repeat Placement	วางซ้ำต่อเนื่อง
++	Right angle	มุมฉาก
++	Rotate items	หมุนชิ้นงานตาม
++	Row elevation	ระดับความสูงของแถว
++	Row spacing	ระยะห่างแถว
++	Rows	แถว
++	Save Changes	บันทึกการเปลี่ยนแปลง
++	Save as New Style...	บันทึกเป็นรูปแบบใหม่...
++	Save pattern	บันทึกลาย
++	Save to current style	บันทึกลงรูปแบบปัจจุบัน
++	Saving writes {file}	การบันทึกจะเขียนไฟล์ {file}
++	Scale Text	ย่อ/ขยายข้อความ
++	Select objects first	เลือกวัตถุก่อน
++	Selected Objects Effect	เอฟเฟกต์วัตถุที่เลือก
++	Selection Preview Effect	เอฟเฟกต์ตัวอย่างการเลือก
++	Selection color	สีการเลือก
++	Set by text style "{style}", which has a fixed height. Give the style a height of 0 to use the dimension text height.	กำหนดโดยรูปแบบข้อความ "{style}" ซึ่งมีความสูงคงที่ ตั้งความสูงของรูปแบบนั้นเป็น 0 เพื่อใช้ความสูงข้อความมิติ
++	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	แสดงแถบชื่อแบบพื้นฐานสำหรับปุ่มหน้าต่างเหนือแถบของ CADCraft GNOME ไม่วาดแถบชื่อให้แอป แถบนี้จึงไม่เปลี่ยนตามธีมของระบบ
++	Small	เล็ก
++	Small Icons	ไอคอนเล็ก
++	Some of these dimensions take their text height from a fixed-height text style.	มิติบางรายการใช้ความสูงข้อความจากรูปแบบข้อความที่มีความสูงคงที่
++	Space	ช่องว่าง
++	Spacing	ระยะห่าง
++	Start with	เริ่มจาก
++	Style	รูปแบบ
++	Styles	รูปแบบ
++	Styles in use	รูปแบบที่ใช้อยู่
++	Suppress arrows	ซ่อนหัวลูกศร
++	Symbols and Arrows	สัญลักษณ์และลูกศร
++	Text alignment X	จุดจัดแนวข้อความ X
++	Text alignment Y	จุดจัดแนวข้อความ Y
++	Text and arrows	ข้อความและลูกศร
++	Text inside	ข้อความอยู่ด้านใน
++	Text inside align	แนวข้อความเมื่ออยู่ด้านใน
++	Text movement	การย้ายข้อความ
++	Text offset	ระยะเว้นข้อความ
++	Text outside align	แนวข้อความเมื่ออยู่ด้านนอก
++	Text pos hor	ตำแหน่งข้อความแนวนอน
++	Text pos vert	ตำแหน่งข้อความแนวตั้ง
++	Text position X	ตำแหน่งข้อความ X
++	Text position Y	ตำแหน่งข้อความ Y
++	Text rotation	มุมหมุนข้อความ
++	Text vertical position	ระยะแนวตั้งของข้อความ
++	The attributes changed: the value was not applied.	แอตทริบิวต์เปลี่ยนไปแล้ว จึงไม่ได้ใช้ค่านี้
++	Thicken	เพิ่มความหนา
++	This block is already in the drawing, so its definition is used.	บล็อกนี้มีอยู่ในแบบแล้ว จึงใช้นิยามเดิมในแบบ
++	This drawing has no blocks.	แบบนี้ไม่มีบล็อก
++	This library has no drawings or blocks.	คลังนี้ไม่มีแบบหรือบล็อก
++	Tick size	ขนาดขีด
++	Tolerance height	ความสูงค่าความคลาดเคลื่อน
++	Tolerance pos vert	ตำแหน่งแนวตั้งค่าความคลาดเคลื่อน
++	Tolerance precision	ความละเอียดค่าความคลาดเคลื่อน
++	Tolerance zero suppression	การซ่อนศูนย์ค่าความคลาดเคลื่อน
++	Tolerances	ค่าความคลาดเคลื่อน
++	Top	บน
++	Top center	กลางบน
++	Trailing	ศูนย์ต่อท้าย
++	UCS	UCS
++	UCS Icon at Origin	ไอคอน UCS ที่จุดกำเนิด
++	Unnamed	ไม่มีชื่อ
++	Upper tolerance	ค่าความคลาดเคลื่อนบน
++	Upside down	กลับหัว
++	Use spaces between dashes: positive draws, negative skips, zero marks a dot.	คั่นค่าขีดด้วยช่องว่าง: ค่าบวกวาดเส้น ค่าลบเว้นว่าง ศูนย์คือจุด
++	Use system title bar	ใช้แถบชื่อของระบบ
++	Use the style's value	ใช้ค่าของรูปแบบ
++	Variable	ตัวแปร
++	Who Has	ใครเปิดอยู่
++	Windows desktop	เดสก์ท็อป Windows
++	With	กับ
++	With no command running, a quick click repeats the last command or runs what was typed.	เมื่อไม่มีคำสั่งทำงานอยู่ คลิกสั้นๆ เพื่อทำคำสั่งล่าสุดซ้ำหรือรันสิ่งที่พิมพ์ไว้
++	World	โลก (World)
++	Write Block Pick	เลือกวัตถุเพื่อเขียนบล็อก
++	Z	Z
++	Zero suppression	การซ่อนศูนย์
++	{count} differences	ต่างกัน {count} รายการ
++	{n} in the working set	ในชุดทำงาน {n} รายการ
++	{property}: that value can't be used here.	{property}: ใช้ค่านี้ที่นี่ไม่ได้
++	This modified build does not check for updates online.	รุ่นดัดแปลงนี้ไม่ตรวจหาอัปเดตทางอินเทอร์เน็ต
+ @plural	{n} commit	{n} คอมมิต
+ @plural	{n} contributor	ผู้ร่วมพัฒนา {n} คน
+ menu	Dimension	บอกขนาด
+diff --git a/crates/ui-egui/src/i18n/tr.tsv b/crates/ui-egui/src/i18n/tr.tsv
+index dbafd35c..3c797f3e 100644
+--- a/crates/ui-egui/src/i18n/tr.tsv
++++ b/crates/ui-egui/src/i18n/tr.tsv
+@@ -536,8 +536,6 @@
+ 	Jogged	Kırık
+ 	Jogged Linear	Kırık Doğrusal
+ 	Join	Birleştir
+-	Join the ArtCraft Discord…	ArtCraft Discord'una katılın…
+-	Join us on Discord	Discord'da bize katılın
+ 	Justify	Yasla
+ 	Keep an editable copy of this table in the drawing	Bu tablonun düzenlenebilir bir kopyasını çizimde tut
+ 	Keep the system cursor visible over the drawing area	Sistem imlecini çizim alanı üzerinde görünür tut
+@@ -709,7 +707,6 @@
+ 	Offset	Öteleme
+ 	On	Açık
+ 	On/Off	Açık/Kapalı
+-	One of the Crafting Apps by the ArtCraft team and community.	ArtCraft ekibi ve topluluğunun Crafting Apps uygulamalarından biri.
+ 	Only in this drawing: {n}	Yalnızca bu çizimde: {n}
+ 	Only in {name}: {n}	Yalnızca {name} içinde: {n}
+ 	Oops	Silinen Nesneleri Geri Yükle
+@@ -1394,7 +1391,6 @@ menu	View	Görünüm
+ 	Use system title bar	Sistem başlık çubuğunu kullan
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	CADCraft'ın başlık çubuğunun üstünde pencere düğmelerini içeren basit bir başlık çubuğu gösterir. GNOME uygulamalar için başlık çubuğu çizmediğinden bu çubuk onun temasına uymaz.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Ek Araçlar
+ 	(1, 2, 4, 8, 16, 32, 64, 128, or 256)	(1, 2, 4, 8, 16, 32, 64, 128 veya 256)
+ 	2D Wireframe	2B Tel Kafes
+diff --git a/crates/ui-egui/src/i18n/uk.tsv b/crates/ui-egui/src/i18n/uk.tsv
+index 0aa9dd97..9a4a680d 100644
+--- a/crates/ui-egui/src/i18n/uk.tsv
++++ b/crates/ui-egui/src/i18n/uk.tsv
+@@ -458,8 +458,6 @@
+ 	Jogged	Зі зламом
+ 	Jogged Linear	Лінійний зі зламом
+ 	Join	Об'єднати
+-	Join the ArtCraft Discord…	Приєднатися до Discord ArtCraft…
+-	Join us on Discord	Приєднуйтеся до нас у Discord
+ 	Isometric Plane	Ізометрична площина
+ 	Isometric snap	Ізометрична крокова прив'язка
+ 	Language	Мова
+@@ -603,7 +601,6 @@
+ 	Offset	Зміщення
+ 	On	Увімкнено
+ 	On/Off	Увімкнути/вимкнути
+-	One of the Crafting Apps by the ArtCraft team and community.	Одна з програм Crafting Apps від команди та спільноти ArtCraft.
+ 	Only in this drawing: {n}	Лише в цьому кресленні: {n}
+ 	Only in {name}: {n}	Лише в {name}: {n}
+ 	Oops	Відновити стерті об'єкти
+@@ -1473,7 +1470,6 @@
+ 	Check for updates when CADCraft starts	Перевіряти оновлення під час запуску CADCraft
+ 	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Якщо вимкнено, CADCraft ніколи сам не пропонує оновлення; Довідка ▸ Перевірити оновлення… усе одно перевіряє.
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Додаткові інструменти
+ # Properties palette: text, mtext and dimension rows (properties.describe)
+ 	Overrides the dimension style. Right-click to use the style's value.	Перевизначає розмірний стиль. Клацніть правою кнопкою, щоб використати значення стилю.
+diff --git a/crates/ui-egui/src/i18n/vi.tsv b/crates/ui-egui/src/i18n/vi.tsv
+index 577a19ff..bc833778 100644
+--- a/crates/ui-egui/src/i18n/vi.tsv
++++ b/crates/ui-egui/src/i18n/vi.tsv
+@@ -438,8 +438,6 @@
+ 	Jogged	Gãy khúc
+ 	Jogged Linear	Gãy khúc tuyến tính
+ 	Join	Nối
+-	Join the ArtCraft Discord…	Tham gia Discord ArtCraft…
+-	Join us on Discord	Tham gia cùng chúng tôi trên Discord
+ 	Isometric Plane	Mặt phẳng đẳng trắc
+ 	Isometric snap	Snap đẳng trắc
+ 	Language	Ngôn ngữ
+@@ -582,7 +580,6 @@
+ 	Offset	Offset
+ 	On	Bật
+ 	On/Off	Bật/Tắt
+-	One of the Crafting Apps by the ArtCraft team and community.	Một trong các ứng dụng Crafting của nhóm và cộng đồng ArtCraft.
+ 	Only in this drawing: {n}	Chỉ có trong bản vẽ này: {n}
+ 	Only in {name}: {n}	Chỉ có trong {name}: {n}
+ 	Oops	Khôi phục đối tượng đã xóa
+@@ -1754,5 +1751,4 @@ menu	Modify	Hiệu chỉnh
+ 	Xref	Xref
+ 	Xref Clip Frame	Khung xén xref
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	Công cụ bổ sung
+diff --git a/crates/ui-egui/src/i18n/zh.tsv b/crates/ui-egui/src/i18n/zh.tsv
+index 2922934e..7adf5490 100644
+--- a/crates/ui-egui/src/i18n/zh.tsv
++++ b/crates/ui-egui/src/i18n/zh.tsv
+@@ -364,8 +364,6 @@
+ 	Isolate Layer	隔离图层
+ 	Isometric Drafting	等轴测制图
+ 	Join	合并
+-	Join the ArtCraft Discord…	加入 ArtCraft Discord…
+-	Join us on Discord	在 Discord 上加入我们
+ 	Keyboard Shortcuts...	键盘快捷键...
+ 	Language	语言
+ 	Last	最后
+@@ -496,7 +494,6 @@
+ 	Offset	偏移
+ 	On	开启
+ 	On/Off	开/关
+-	One of the Crafting Apps by the ArtCraft team and community.	由 ArtCraft 团队和社区打造的 Crafting 系列应用之一。
+ 	Oops	恢复已擦除对象
+ 	Open (⌘O)	打开 (⌘O)
+ 	Open Provider File	打开提供方文件
+@@ -1537,5 +1534,4 @@ menu	View	视图
+ 	Use system title bar	使用系统标题栏
+ 	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	在 CADCraft 自己的标题栏上方显示带窗口按钮的基本标题栏。GNOME 不为应用绘制标题栏，因此此标题栏不跟随其主题。
+ 
+-# ArtCraft feature naming
+ 	Additional Tools	其他工具
+diff --git a/crates/ui-egui/src/options/dialog.rs b/crates/ui-egui/src/options/dialog.rs
+index 218a2e69..0cdb594f 100644
+--- a/crates/ui-egui/src/options/dialog.rs
++++ b/crates/ui-egui/src/options/dialog.rs
+@@ -100,7 +100,7 @@ fn agents(app: &mut CadApp, ui: &mut egui::Ui) {
+         hint(
+             ui,
+             crate::tl!(
+-                "AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window."
++                "AI apps work with CADCraft without a window (cadcraft-cli mcp)."
+             ),
+         );
+         return;
+@@ -694,15 +694,7 @@ fn preferences(app: &CadApp, ui: &mut egui::Ui, changes: &mut Map<String, Value>
+     if right_click {
+         right_click_window(&app.options, ui.ctx(), &mut right_click, changes);
+     }
+-    // The web build is always the latest: there is nothing to check for there.
+-    if !cfg!(target_arch = "wasm32") {
+-        ui.add_space(6.0);
+-        let mut check = app.options.check_updates_at_start;
+-        if ui.checkbox(&mut check, crate::tl!("Check for updates when CADCraft starts")).changed() {
+-            changes.insert("checkUpdatesAtStart".into(), json!(check));
+-        }
+-        hint(ui, crate::tl!("Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks."));
+-    }
++    // Tanot: no update-check setting; this modified build never asks the official feed.
+     ui.ctx().data_mut(|d| d.insert_temp(egui::Id::unique(RIGHT_CLICK), right_click));
+ }
+ 

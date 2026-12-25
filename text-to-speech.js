@@ -12,12 +12,12 @@
 
   var T = OME_I18N.scope('tts', {
     th: {
-      title: 'แปลงเสียง ↔ ข้อความ | Tanot', crumbHome: 'หน้าหลัก', crumb: 'แปลงข้อความเป็นเสียง', h1: 'แปลงเสียง ↔ ข้อความ',
+      title: 'แปลงเสียง ↔ ข้อความ | Tanot', crumbHome: 'หน้าหลัก', h1: 'เสียง', resultTabs: 'ผลลัพธ์', tabText: 'ข้อความ', tabSum: 'สรุป', asrSettings: 'ตั้งค่าการถอดเสียง', asrAgain: 'ถอดเสียงใหม่', clear: 'ล้าง',
       attach: 'แนบไฟล์', useOcr: 'ใช้ OCR อ่านหน้า/รูปที่เป็นภาพสแกน (ช้ากว่าปกติ)',
-      textPh: 'พิมพ์หรือวางข้อความที่นี่ (ไทยหรืออังกฤษก็ได้) หรือกด แนบไฟล์ด้านบน', textLabel: 'ข้อความ',
+      textPh: 'พิมพ์หรือวางข้อความ', textLabel: 'ข้อความ',
       voice: 'เสียง', enAuto: 'ข้อความภาษาอังกฤษล้วนจะใช้เสียงอังกฤษให้อัตโนมัติ', more: 'ตัวเลือกเพิ่มเติม',
-      cardMake: 'ข้อความ → เสียง', badgeAi: 'เสียง AI (MMS-TTS)', lang: 'ภาษา', langTh: 'ไทย', langEn: 'อังกฤษ', make: 'สร้างไฟล์เสียง', dlWav: 'ดาวน์โหลด .wav', dlMp3: 'ดาวน์โหลด .mp3',
-      cardAsr: 'เสียง/วิดีโอ → ข้อความ', asrFile: 'ไฟล์เสียง/วิดีโอ', asrAuto: 'ตรวจจับอัตโนมัติ', modelSize: 'ขนาดโมเดล',
+      lang: 'ภาษา', langTh: 'ไทย', langEn: 'อังกฤษ', make: 'สร้างเสียง', dlWav: 'ดาวน์โหลด .wav', dlMp3: 'ดาวน์โหลด .mp3',
+      asrFile: 'ไฟล์เสียง/วิดีโอ', asrAuto: 'ตรวจจับอัตโนมัติ', modelSize: 'ขนาดโมเดล',
       mTiny: 'เล็ก (เร็ว, ~75MB)', mBase: 'กลาง (แม่นขึ้น, ~145MB)', mSmall: 'ใหญ่ (แม่นขึ้นมาก, ~250MB, โหลด/รันช้ากว่า)', mMedium: 'ใหญ่มาก (แม่นสุด, ~750MB-1GB, โหลด/รันช้ามาก อาจหนักเกินไปสำหรับมือถือ/เครื่องสเปกต่ำ)',
       engineLabel: 'ถอดเสียงด้วย', engineLocal: 'ในเบราว์เซอร์ (ฟรี)', engineCloud: 'คลาวด์ (แม่นกว่า)', asrGo: 'ถอดเสียงเป็นข้อความ', copy: 'คัดลอกข้อความ', sumMeeting: 'สรุปประชุมด้วย AI', dlDocx: 'ดาวน์โหลดเป็น Word (.docx)',
       chars: '{n} ตัวอักษร', reading: 'กำลังอ่านไฟล์…', readingOcr: 'กำลังอ่านด้วย OCR หน้า/รูป {page}/{total} (อาจใช้เวลาสักครู่ต่อหน้า)…', readingPdf: 'กำลังอ่าน PDF หน้า {page}/{total}…',
@@ -38,7 +38,7 @@
       mcTiny: 'เล็ก · รุ่นใหม่ (รองรับ WebGPU)', mcBase: 'กลาง · รุ่นใหม่ (รองรับ WebGPU)', mcSmall: 'ใหญ่ · รุ่นใหม่ (รองรับ WebGPU, แม่นขึ้นมาก)', mcLarge: 'ใหญ่มาก · large-v3-turbo (เฉพาะ WebGPU, ดาวน์โหลดใหญ่)',
       mtThSmall: 'ไทยแม่นยำ (Thonburian) small', mtThMedium: 'ไทยแม่นยำ (Thonburian) medium', thaiModelNote: 'รุ่น Thonburian ฝึกมาสำหรับภาษาไทยเป็นหลัก — ถ้าเสียงเป็นภาษาอังกฤษ ควรเลือกรุ่นอื่น',
       domainLabel: 'ประเภทเนื้อหา (คำศัพท์เฉพาะ)', domGeneral: 'ทั่วไป', domLaw: 'กฎหมาย', domEng: 'ไฟฟ้า / วิศวกรรม', domInvest: 'การลงทุน',
-      showTime: 'แสดงเวลา [hh:mm:ss]', gpuFallback: 'WebGPU ใช้ไม่ได้ ใช้ WASM แทน', modelFallback: 'โหลดโมเดลรุ่นใหม่ไม่ได้ ใช้รุ่นเดิมแทน',
+      showTime: 'คัดลอกพร้อมเวลา', gpuFallback: 'WebGPU ใช้ไม่ได้ ใช้ WASM แทน', modelFallback: 'โหลดโมเดลรุ่นใหม่ไม่ได้ ใช้รุ่นเดิมแทน',
       cancelledQuota: 'ยกเลิกแล้ว (เกินโควตาฟรีวันนี้)', cloudChunk: 'กำลังถอดเสียงผ่านคลาวด์… ท่อน {i}/{n}', pickAudio: 'เลือกไฟล์เสียง/วิดีโอก่อน',
       longConfirm: 'ไฟล์นี้ยาว ~{min} นาที การถอดเสียงไฟล์ยาวขนาดนี้บนมือถืออาจทำให้เบราว์เซอร์ค้างหรือแครชกลางทาง (หน่วยความจำจำกัดกว่าคอม) แนะนำให้ใช้คอมพิวเตอร์แทน หรือตัดไฟล์ให้สั้นลงก่อน — กดตกลงถ้าต้องการลองต่อบนมือถือนี้เลย',
       cancelled: 'ยกเลิกแล้ว', decoding: 'กำลังถอดรหัสไฟล์เสียง…', doneCloud: 'ถอดเสียงเสร็จแล้ว (คลาวด์)', doneEmpty: 'ถอดเสียงเสร็จแต่ไม่พบคำพูดในไฟล์นี้', asrFail: 'ถอดเสียงไม่สำเร็จ: {msg}',
@@ -70,12 +70,12 @@
       partMeta: '{dur} · ท่อน {from}–{to}'
     },
     en: {
-      title: 'Speech ↔ text | Tanot', crumbHome: 'Home', crumb: 'Text to speech', h1: 'Speech ↔ text',
+      title: 'Speech ↔ text | Tanot', crumbHome: 'Home', h1: 'Audio', resultTabs: 'Result', tabText: 'Text', tabSum: 'Summary', asrSettings: 'Transcription settings', asrAgain: 'Transcribe again', clear: 'Clear',
       attach: 'Attach file', useOcr: 'Use OCR on scanned pages/images (slower)',
-      textPh: 'Type or paste text here (Thai or English), or use Attach file above', textLabel: 'Text',
+      textPh: 'Type or paste text', textLabel: 'Text',
       voice: 'Voice', enAuto: 'English-only text uses an English voice automatically', more: 'More options',
-      cardMake: 'Text → speech', badgeAi: 'AI voice (MMS-TTS)', lang: 'Language', langTh: 'Thai', langEn: 'English', make: 'Create audio file', dlWav: 'Download .wav', dlMp3: 'Download .mp3',
-      cardAsr: 'Audio/video → text', asrFile: 'Audio/video file', asrAuto: 'Auto-detect', modelSize: 'Model size',
+      lang: 'Language', langTh: 'Thai', langEn: 'English', make: 'Create audio', dlWav: 'Download .wav', dlMp3: 'Download .mp3',
+      asrFile: 'Audio/video file', asrAuto: 'Auto-detect', modelSize: 'Model size',
       mTiny: 'Small (fast, ~75MB)', mBase: 'Medium (more accurate, ~145MB)', mSmall: 'Large (much more accurate, ~250MB, slower to load/run)', mMedium: 'Extra large (most accurate, ~750MB-1GB, very slow to load/run — may be too heavy for phones/low-end devices)',
       engineLabel: 'Transcribe with', engineLocal: 'In browser (free)', engineCloud: 'Cloud (more accurate)', asrGo: 'Transcribe to text', copy: 'Copy text', sumMeeting: 'Summarize meeting with AI', dlDocx: 'Download as Word (.docx)',
       chars: '{n} characters', reading: 'Reading file…', readingOcr: 'Reading with OCR, page/image {page}/{total} (may take a moment per page)…', readingPdf: 'Reading PDF page {page}/{total}…',
@@ -96,7 +96,7 @@
       mcTiny: 'Small · newer build (WebGPU-ready)', mcBase: 'Medium · newer build (WebGPU-ready)', mcSmall: 'Large · newer build (WebGPU-ready, much more accurate)', mcLarge: 'Extra large · large-v3-turbo (WebGPU only, big download)',
       mtThSmall: 'Thai-tuned (Thonburian) small', mtThMedium: 'Thai-tuned (Thonburian) medium', thaiModelNote: 'Thonburian models are trained mainly for Thai — for English audio, pick another model',
       domainLabel: 'Content type (domain terms)', domGeneral: 'General', domLaw: 'Law', domEng: 'Electrical / engineering', domInvest: 'Investing',
-      showTime: 'Show timestamps [hh:mm:ss]', gpuFallback: 'WebGPU unavailable, using WASM', modelFallback: 'Could not load the newer model, using the previous one',
+      showTime: 'Copy with timestamps', gpuFallback: 'WebGPU unavailable, using WASM', modelFallback: 'Could not load the newer model, using the previous one',
       cancelledQuota: 'Cancelled (over today\'s free quota)', cloudChunk: 'Transcribing in the cloud… segment {i}/{n}', pickAudio: 'Choose an audio/video file first',
       longConfirm: 'This file is ~{min} min long. Transcribing something this long on a phone may freeze or crash the browser (less memory than a computer). We recommend a computer, or trimming the file first — press OK to try anyway on this phone',
       cancelled: 'Cancelled', decoding: 'Decoding the audio file…', doneCloud: 'Transcription finished (cloud)', doneEmpty: 'Transcription finished but no speech was found in this file', asrFail: 'Transcription failed: {msg}',
@@ -172,6 +172,10 @@
   /* ══════════════════ ตัวนับตัวอักษร ══════════════════ */
   function updateCharCount() {
     OME_I18N.live($('ttsCharCount'), function () { return T('chars', { n: OME_I18N.number($('ttsText').value.length) }); });
+    var v = $('ttsText').value;
+    $('ttsClear').hidden = !v;
+    $('dlGenerateBtn').disabled = !!genRun || !v.trim();
+    $('dlVoiceNote').hidden = !v.trim() || textLang(v) === 'th'; // เสียงที่เลือกไว้ไม่ถูกใช้กับข้อความนี้
   }
 
   /* ══════════════════ แนบไฟล์ → นำเข้าข้อความ (file-reader.js) ══════════════════
@@ -599,6 +603,12 @@
     var keep = ttsMigrate($('dlVoice').value); // ค่าที่เคยเลือกไว้ → Jori/Riko (ไม่รู้จัก = Jori)
     $('dlVoice').innerHTML = TTS_VOICES.map(function (v) { return '<option value="' + v.id + '">' + T(v.k) + '</option>'; }).join('');
     if (keep && TTS_VOICES.some(function (v) { return v.id === keep; })) $('dlVoice').value = keep;
+    $('voiceSeg').innerHTML = TTS_VOICES.map(function (v) { return '<button type="button" data-v="' + v.id + '">' + T(v.k) + '</button>'; }).join('');
+    syncVoiceSeg();
+  }
+  /* ปุ่มเลือกเสียงที่เห็น = หน้ากากของ #dlVoice (ค่าจริงและ change event อยู่ที่ select) */
+  function syncVoiceSeg() {
+    [].forEach.call($('voiceSeg').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === $('dlVoice').value)); });
   }
 
   /* ══════════════════ ปรับข้อความก่อนส่งเข้าโมเดลเสียงไทย ══════════════════
@@ -1035,7 +1045,7 @@
     function release() {
       genRun = null; ttsPool.state = null;
       wakeRelease(); updateKeepNote();
-      $('dlGenerateBtn').disabled = false; $('dlCancelBtn').hidden = true;
+      $('dlCancelBtn').hidden = true; updateCharCount();
     }
     job.then(function () {
       stage = 'encode';
@@ -1248,6 +1258,7 @@
   }
   var asrAbort = null;
   function asrRunning(on) {
+    asrBusy = on;
     $('asrGoBtn').disabled = on;
     $('asrCancelBtn').hidden = !on;
     if (on) $('asrUseCloudBtn').hidden = true;
@@ -1281,30 +1292,74 @@
     return $('asrResult').value;
   }
 
+  /* รายการที่เลือกในคลัง (rec-page.js) เปลี่ยน หรือข้อความของมันถูกบันทึก → วาดผลถอดเสียง/สรุปของรายการนั้น */
+  var shownId = null, asrBusy = false;
+  function showRecText(d) {
+    var id = d ? d.id : null, changed = id !== shownId, has = !!(d && (d.segs && d.segs.length || d.text));
+    shownId = id;
+    if (has) setAsrResult(d.segs, d.text); else { asrParas = null; $('asrResult').value = ''; }
+    $('asrResultWrap').style.display = has ? '' : 'none';
+    $('asrGoBtn').classList.toggle('primary', !has);
+    OME_I18N.live($('asrGoBtn').querySelector('span'), function () { return T(has ? 'asrAgain' : 'asrGo'); });
+    if (!changed) return;
+    showTxtTab('text');
+    if (!asrBusy) { $('asrStatus').className = 'status'; st('asrStatus', ''); }
+    if (!meetingSumBusy) setMeetingSumStatus('', '');
+    $('lecWrap').hidden = true; OME_I18N.live($('lecStatus'), null); $('lecStatus').textContent = '';
+    showSummary(d && d.summary);
+  }
+  function showSummary(text) {
+    $('meetingSumResult').value = text || '';
+    $('meetingSumWrap').style.display = text ? 'block' : 'none';
+    $('meetingSumBtn').classList.toggle('primary', !text);
+    if (text && typeof window.docx !== 'undefined') return linkSummaryDocx(text, asrPlainText());
+    $('meetingDocxLink').hidden = true;
+    return Promise.resolve();
+  }
+  function linkSummaryDocx(text, transcript) {
+    var link = $('meetingDocxLink'), id = shownId;
+    link.hidden = true;
+    return buildMeetingDocxBlob(text, transcript).then(function (blob) {
+      if (id !== shownId) return;
+      if (link.dataset.prevUrl) URL.revokeObjectURL(link.dataset.prevUrl);
+      link.href = link.dataset.prevUrl = URL.createObjectURL(blob);
+      link.hidden = false;
+    });
+  }
+  function showTxtTab(k) {
+    [].forEach.call($('txtTabs').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === k)); });
+    $('txtPane').hidden = k !== 'text'; $('sumPane').hidden = k !== 'sum';
+  }
+
   function runAsr() {
-    var fileInput = $('asrFile');
-    var file = fileInput.files && fileInput.files[0];
-    if (!file) { $('asrStatus').className = 'status err'; st('asrStatus', function () { return T('pickAudio'); }); return; }
+    if (asrBusy) return;
+    asrRunning(true);
+    $('asrStatus').className = 'status'; st('asrStatus', function () { return T('decoding'); });
+    TanotRec.file().then(function (r) {
+      if (r) { startAsr(r.file, r.id); return; }
+      asrRunning(false);
+      $('asrStatus').className = 'status err'; st('asrStatus', function () { return T('pickAudio'); });
+    });
+  }
+  function startAsr(file, recId) {
     var langOpt = $('asrLang').value;
     var engine = getAsrEngine();
-    asrRunning(true);
-    $('asrResultWrap').style.display = 'none';
     $('asrStatus').className = 'status';
 
     /* มือถือมีหน่วยความจำแท็บเบราว์เซอร์จำกัดกว่าคอมมาก — ถอดเสียงไฟล์ยาวมาก (เช่นอัดประชุมทั้งวัน)
        เสี่ยงทำให้แท็บแครชกลางทาง (เสียหมด ไม่เหลือผลลัพธ์บางส่วนให้เลย) เช็คความยาวไฟล์แบบเบาๆ ก่อน
        (ไม่ถอดเสียงทั้งไฟล์) แล้วเตือนถ้ายาวเกินไปบนมือถือ ให้ผู้ใช้เลือกเองว่าจะเสี่ยงต่อหรือไม่ */
-    if (!isMobileUA()) { proceedRunAsr(file, langOpt, engine); return; }
+    if (!isMobileUA()) { proceedRunAsr(file, langOpt, engine, recId); return; }
     getMediaDuration(file).then(function (durSec) {
       var mins = durSec ? Math.round(durSec / 60) : null;
       if (mins && mins > 45 && engine === 'local') {
         var proceed = window.confirm(T('longConfirm', { min: mins }));
         if (!proceed) { asrRunning(false); st('asrStatus', function () { return T('cancelled'); }); return; }
       }
-      proceedRunAsr(file, langOpt, engine);
+      proceedRunAsr(file, langOpt, engine, recId);
     });
   }
-  function proceedRunAsr(file, langOpt, engine) {
+  function proceedRunAsr(file, langOpt, engine, recId) {
     var offlineFallback = engine === 'cloud' && navigator.onLine === false;
     if (offlineFallback) engine = 'local';
     var modelId = $('asrModel').value;
@@ -1318,6 +1373,7 @@
     st('asrStatus', function () { return offlineFallback ? T('offlineLocal') + ' ' + T('decoding') : T('decoding'); });
     file.arrayBuffer().then(TanotMedia.decode16k).then(function (dec) {
       meta.dur = dec.duration;
+      TanotRec.decoded(recId, dec);
       if (ctrl.signal.aborted) throw TanotMedia.error('abort');
       if (engine === 'cloud') { stage = 'cloud'; return runAsrCloud(dec, langOpt, ctrl.signal, domain); }
       stage = 'transcribe';
@@ -1342,8 +1398,13 @@
         }
       });
     }).then(function (res) {
-      var text = setAsrResult(res.segments, res.text).trim();
-      $('asrResultWrap').style.display = 'block';
+      var text = AsrCalc.render(AsrCalc.paragraphs(res.segments && res.segments.length ? res.segments : (res.text ? [{ start: 0, end: 0, text: res.text }] : [])), { timestamps: false }).trim();
+      if (text) TanotRec.saveText(recId, res.segments, res.text); // ไม่ได้ข้อความ = ไม่ทับของเดิม
+      if (recId !== shownId) { // ผู้ใช้เปิดไฟล์อื่นอยู่ — ผลอยู่ในไฟล์ที่ถอดแล้ว
+        st('asrStatus', ''); tanotToast(TanotRec.name(recId) + ' — ' + T(text ? 'asrDone' : 'doneEmpty'), 'ok');
+        if (engine === 'cloud') updateNeuronStatusUI();
+        return;
+      }
       $('asrStatus').className = 'status ok';
       var gpu = engine === 'local' && res.device === 'webgpu' ? ' · WebGPU' : '';
       st('asrStatus', function () { return (!text ? T('doneEmpty') : engine === 'cloud' ? T('doneCloud') : T('asrDone')) + gpu + (fallbackNote ? ' · ' + T(fallbackNote) : ''); });
@@ -1486,9 +1547,9 @@
     if (!cloudOk && isIOS()) { setMeetingSumStatus(function () { return T('noIos'); }, 'err'); return; }
     if (typeof window.docx === 'undefined') { setMeetingSumStatus(function () { return T('noDocx'); }, 'err'); return; }
 
+    var recId = shownId;
     meetingSumBusy = true;
     $('meetingSumBtn').disabled = true;
-    $('meetingSumWrap').style.display = 'none';
     setMeetingSumStatus(function () { return cloudOk ? T('sumCloud') : T('sumLocalPrep'); }, '');
 
     var chunks = chunkText(transcript, 1800);
@@ -1505,16 +1566,10 @@
     summaryP.then(function (finalSummary) {
       finalSummary = (finalSummary || '').trim();
       if (!finalSummary) { setMeetingSumStatus(function () { return T('sumEmpty'); }, 'err'); return; }
-      $('meetingSumResult').value = finalSummary;
-      $('meetingSumWrap').style.display = 'block';
+      if (recId) TanotRec.saveSummary(recId, finalSummary);
+      if (recId !== shownId) { setMeetingSumStatus('', ''); return; } // เปิดไฟล์อื่นอยู่ — สรุปอยู่ในไฟล์เดิมแล้ว
       setMeetingSumStatus(function () { return T('sumDone'); }, 'ok');
-      return buildMeetingDocxBlob(finalSummary, transcript).then(function (blob) {
-        var link = $('meetingDocxLink');
-        if (link.dataset.prevUrl) URL.revokeObjectURL(link.dataset.prevUrl);
-        var url = URL.createObjectURL(blob);
-        link.href = url;
-        link.dataset.prevUrl = url;
-      });
+      return showSummary(finalSummary);
     }).catch(function (e) {
       setMeetingSumStatus(function () { return T('sumFail', { msg: errText(e) }); }, 'err');
     }).finally(function () {
@@ -1666,6 +1721,15 @@
     ['optParen', 'optMisread', 'optSplit', 'optGpu'].forEach(function (id) { $(id).addEventListener('change', function () { saveOpts(); schedulePreviews(); }); });
     $('optLowpass').addEventListener('change', function () { lowpassUser = $('optLowpass').checked; saveOpts(); });
     $('dlVoice').addEventListener('change', syncLowpass);
+    $('dlVoice').addEventListener('change', syncVoiceSeg);
+    $('voiceSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-v]'); if (!b) return;
+      $('dlVoice').value = b.getAttribute('data-v'); $('dlVoice').dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    $('ttsClear').addEventListener('click', function () { // execCommand = กด Ctrl+Z เอาข้อความคืนได้
+      var ta = $('ttsText'); ta.focus(); ta.select();
+      if (!document.execCommand('delete') || ta.value) { ta.value = ''; ta.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
     $('lexText').value = lexStored();
     lexParse = Norm.parseLexicon($('lexText').value);
     renderLexStatus();
@@ -1712,6 +1776,8 @@
       asrTimeChk.addEventListener('change', function () { setTimeSwitch(asrTimeChk.checked); renderAsrResult(); });
     }
     $('meetingSumBtn').addEventListener('click', doMeetingSummary);
+    $('txtTabs').addEventListener('click', function (e) { var b = e.target.closest('[data-tab]'); if (b) showTxtTab(b.getAttribute('data-tab')); });
+    TanotRec.bind({ show: showRecText, busy: function () { return asrBusy; } });
 
     /* ══ เลือกโหมดถอดเสียง (ในเบราว์เซอร์ฟรี / คลาวด์แม่นกว่า) ══ */
     var asrEngineToggle = $('asrEngineToggle'), asrEngineNote = $('asrEngineNote'),

@@ -146,7 +146,7 @@ const SAMPLE = 'อสุรา (Asura) หมุน Zorp Blood แล้วเ�
 test.describe('B) บันทึกอัตโนมัติ (type skip)', () => {
   test('คีย์เป็น sync map ใน data-registry · สร้างไฟล์เสียงไทยสำเร็จ → บันทึกคำที่ถูกข้าม + ตัวอย่าง · ไม่นับวงเล็บที่ตั้งใจข้าม · ไม่เข้า problem log', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     expect(await page.evaluate((k) => TanotRegistry.classify(k), KEY)).toMatchObject({ kind: 'sync', mode: 'map' });
     await generate(page, SAMPLE);
     await expect.poll(() => page.evaluate((k) => !!localStorage.getItem(k), KEY)).toBe(true);
@@ -164,7 +164,7 @@ test.describe('B) บันทึกอัตโนมัติ (type skip)', ()
 
   test('สร้างซ้ำ → นับเพิ่ม · ตัวอย่างไม่เกิน 3 ไม่ซ้ำ · ยาวไม่เกิน 200', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const text = ['ประโยคหนึ่งมี Zed', 'ประโยคสองมี Zed', 'ประโยคสามมี Zed', 'ประโยคสี่มี Zed', 'ประโยคห้ามี Zed ' + 'ก '.repeat(200)].join('\n');
     await generate(page, text);
     await expect.poll(async () => (await stored(page)).zed && (await stored(page)).zed.count).toBe(5);
@@ -178,7 +178,7 @@ test.describe('B) บันทึกอัตโนมัติ (type skip)', ()
 
   test('ปิดสวิตช์ → ไม่บันทึก · จำสวิตช์ใน tanot:tts:opts · เสียงภาษาอังกฤษไม่บันทึก · คำที่อยู่ใน "คำอ่านของฉัน" ไม่ถูกข้าม ไม่บันทึก', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await expect(page.locator('#optMisread')).toBeChecked();
     await page.uncheck('#optMisread');
@@ -207,7 +207,7 @@ test.describe('B) บันทึกอัตโนมัติ (type skip)', ()
 test.describe('B) แจ้งคำอ่านผิดเอง (type report)', () => {
   test('เติมคำจากข้อความที่เลือก · บันทึกพร้อมคำอ่าน + ตัวอย่าง + เสียง · ติ๊กเพิ่มเข้าคำอ่านของฉัน', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'เขาพบ Zorp ที่ริมทาง. อีกวัน Zorp กลับมา');
     await page.evaluate(() => { const t = document.getElementById('ttsText'); const i = t.value.indexOf('Zorp'); t.focus(); t.setSelectionRange(i, i + 4); });
     await page.click('#mrReportBtn');
@@ -233,7 +233,7 @@ test.describe('B) แจ้งคำอ่านผิดเอง (type report)
 
   test('ตรวจก่อนบันทึก: ไม่ใส่คำ / ติ๊กเพิ่มโดยไม่มีคำอ่าน / คำอ่านนอก vocab → ข้อความเตือน ไม่บันทึกอะไร · ไม่ติ๊กเพิ่ม = คำอ่านอะไรก็ได้', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.click('#mrReportBtn');
     await expect(page.locator('#mrWord')).toHaveValue('');
     await page.click('#mrSave');
@@ -266,7 +266,7 @@ test.describe('B) หน้าดู log + ส่งออก', () => {
 
   test('รายการ: คำ · ชนิด · จำนวนครั้ง · คำอ่าน · ใหม่สุดก่อน · เพิ่มคำอ่านแล้วขึ้น "มีคำอ่านแล้ว" แต่คำยังอยู่ · ลบรายคำ · EN', async ({ context, page }) => {
     const errors = await setup(context, page, init);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await expect(page.locator('#mrCount')).toHaveText('3');
     await more(page);
     await page.click('#mrBox > summary');
@@ -301,7 +301,7 @@ test.describe('B) หน้าดู log + ส่งออก', () => {
 
   test('ส่งออกสำหรับฝึก: .txt แทนคำอ่านที่ถูก · หนึ่งประโยคต่อย่อหน้า · ประโยคที่ยังมีคำไม่มีคำอ่านอยู่ไฟล์ที่สอง · ชื่อไฟล์มีวันที่', async ({ context, page }) => {
     const errors = await setup(context, page, init);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.click('#mrBox > summary');
     const got = []; page.on('download', (d) => got.push(d));
@@ -319,7 +319,7 @@ test.describe('B) หน้าดู log + ส่งออก', () => {
 
   test('ส่งออก JSON = ข้อมูลดิบทั้งหมด · ล้างทั้งหมดต้องยืนยันก่อน (ยกเลิก = ยังอยู่)', async ({ context, page }) => {
     const errors = await setup(context, page, init);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.click('#mrBox > summary');
     const dl = page.waitForEvent('download');
@@ -346,7 +346,7 @@ test.describe('B) หน้าดู log + ส่งออก', () => {
   test('เพดาน 500 คำ: สร้างไฟล์เสียงเมื่อเต็มแล้ว → ตัดรายการที่ last เก่าสุด เหลือ 500', async ({ context, page }) => {
     const seed = {}; for (let i = 0; i < 500; i++) seed['w' + i] = { word: 'W' + i, type: 'skip', reading: '', count: 1, first: 1000 + i, last: 1000 + i, voice: 'v', examples: [] };
     const errors = await setup(context, page, `try { if (!localStorage.getItem('${KEY}')) localStorage.setItem('${KEY}', ${JSON.stringify(JSON.stringify(seed))}); } catch (e) {}`);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await generate(page, 'ประโยคมี Alpha และ Beta อยู่');
     await expect.poll(async () => Object.keys(await stored(page)).includes('alpha')).toBe(true);
     const m = await stored(page);
@@ -359,7 +359,7 @@ test.describe('B) หน้าดู log + ส่งออก', () => {
   test('มือถือ 390px: ปุ่มแจ้ง/สวิตช์/รายการไม่ล้นจอ · กล่องแจ้งไม่ล้น', async ({ context, page }) => {
     const errors = await setup(context, page, init);
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.click('#mrBox > summary');
     await page.click('#mrReportBtn');

@@ -3,8 +3,10 @@
      แตะ            = คลิก (ส่งต่อตอนยกนิ้ว ในตัวรับ touchend จริง — iOS เปิดแป้นพิมพ์ได้เฉพาะตอนนั้น)
      ปัดหนึ่งนิ้ว     = ล้อเมาส์ (มีแรงเฉื่อย) · ล็อกแนวตั้ง/แนวนอนตามทิศแรก
      ถ่าง/หุบสองนิ้ว = ซูม (ctrl + ล้อ) + เลื่อนตามจุดกึ่งกลาง
+     ลากหนึ่งนิ้วในจุดที่แอปบอกผ่าน window.craftFingerDrags = ลากเมาส์ (วาด เซ็น ย้ายของที่เลือก)
      กดค้าง        = เลือกคำใต้นิ้ว (ดับเบิลคลิก) · ลากต่อ = shift+ลาก ขยายการเลือก
    ปากกา (Apple Pencil) = ลากเมาส์ทันทีไม่ต้องกดค้าง · เมาส์จริงผ่านตรงเหมือนเดิม
+   view (craft-touch-cad.js, โปรแกรมเขียนแบบ) = ปัดบนแบบเลื่อนแบบทุกทิศ · กดค้างแล้วปล่อย = คลิกขวา (จบคำสั่ง/เมนู) · กดค้างแล้วลาก = ลากเมาส์ (กรอบเลือก)
    แอปฟังทั้ง touch และ pointer ของนิ้วเดียวกัน (ได้คลิกซ้อน → เมนูเปิดแล้วปิดเอง) จึงไม่ปล่อยของนิ้วจริงถึงแอปเลย ส่งแบบเมาส์ชุดเดียว */
 (function () {
   'use strict';
@@ -59,19 +61,35 @@
       if (!done) tapKey(e.target, /Forward$/.test(e.inputType) ? 'Delete' : 'Backspace');
     }, true);
   }
-  window.TanotCraftTouch = function (canvas) {
+  window.TanotCraftTouch = function (canvas, view) {
     if (!('ontouchstart' in window)) return;
     if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) iosKeys(canvas);
     var mode = 'idle', first = null, last = null, timer = 0, glide = 0, own = false, axis = '', vel = [0, 0], at = 0, pinch = null;
 
     function send(type, ev) { own = true; try { (type === 'mousemove' ? document : canvas).dispatchEvent(ev); } finally { own = false; } }
-    function pointer(type, p, shift) {
-      send(type, new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, shiftKey: !!shift, clientX: p.x, clientY: p.y }));
+    function pointer(type, p, shift, btn) {
+      send(type, new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 1, isPrimary: true, button: btn || 0, buttons: type === 'pointerup' ? 0 : btn ? 2 : 1, shiftKey: !!shift, clientX: p.x, clientY: p.y }));
     }
     function hover(p) { send('mousemove', new MouseEvent('mousemove', { bubbles: true, cancelable: true, clientX: p.x, clientY: p.y })); }
     function leave() { send('mouseleave', new MouseEvent('mouseleave', { cancelable: true })); }
     function wheel(p, dx, dy, zoom) {
       send('wheel', new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaMode: 0, deltaX: dx, deltaY: dy, ctrlKey: !!zoom, clientX: p.x, clientY: p.y }));
+    }
+    /* เลื่อน: ไม่มี view = ล้อเมาส์ · มี view = รอแอปบอกก่อนว่านิ้วอยู่บนแบบ (~3 เฟรม ระหว่างนั้นเก็บระยะไว้) */
+    var over = false, asked = 0, late = [0, 0];
+    function ask(p) {
+      if (!view) return;
+      var n = ++asked;
+      over = null; late = [0, 0];
+      hover(p);
+      view.over().then(function (v) {
+        if (n !== asked) return;
+        over = v;
+        if (late[0] || late[1]) scroll(p, late[0], late[1]);
+      });
+    }
+    function scroll(p, dx, dy) {
+      if (over === null) { late[0] += dx; late[1] += dy; } else if (over) view.pan(-dx, -dy); else wheel(p, dx, dy);
     }
     // แตะปุ่มในแอปตอนพิมพ์อยู่: แอปย้าย focus ออกจากช่องรับข้อความแล้วคืนให้เองใน ~60 ms — บน iOS แป้นพิมพ์จะหุบและไม่กลับมา
     // → กันการย้ายไว้ช่วงสั้นๆ แล้วให้แอปวาดใหม่ 1 ครั้ง (ถ้าเลิกรับข้อความจริง เช่นเปิดเมนู แอปจะย้าย focus ตอนนั้น)
@@ -109,6 +127,14 @@
       });
     }
 
+    /* แอปบอกจุดที่นิ้วต้อง "ลาก" ไม่ใช่เลื่อน (เครื่องมือวาด กล่องลายเซ็น ของที่เลือกไว้) — ตอนนี้มีแค่ Pagino ที่บอก แอปอื่นไม่มีฟังก์ชันนี้ */
+    function draws(p) {
+      var ask = window.craftFingerDrags, r;
+      if (typeof ask !== 'function') return false;
+      r = canvas.getBoundingClientRect();
+      return !!ask(p.x - r.left, p.y - r.top);
+    }
+
     function onStart(e) {
       var t = e.changedTouches[0];
       if (mode === 'drag' || mode === 'word') return;
@@ -116,11 +142,13 @@
       stopGlide();
       if (e.touches.length === 1) {
         mode = 'wait'; first = last = pt(t); axis = ''; vel = [0, 0]; at = e.timeStamp;
+        ask(first);
         clearTimeout(timer);
-        timer = setTimeout(function () { if (mode === 'wait') holdWord(); }, HOLD_MS);
+        timer = setTimeout(function () { if (mode !== 'wait') return; if (view) mode = 'held'; else holdWord(); }, HOLD_MS);
       } else if (e.touches.length === 2) {
         clearTimeout(timer);
-        mode = 'pinch'; pinch = two(e.touches); hover(pinch);
+        mode = 'pinch'; pinch = two(e.touches);
+        if (view) ask(pinch); else hover(pinch);
       }
     }
     /* กดค้างด้วยนิ้ว = เลือกคำใต้นิ้วทันที (ดับเบิลคลิก) แบบมือถือทั่วไป — เดิมได้แค่เคอร์เซอร์ ไม่มีแถบสี ผู้ใช้จึงคิดว่ายังไม่ติดแล้วยกนิ้ว
@@ -138,6 +166,8 @@
         finally { requestAnimationFrame(function () { requestAnimationFrame(thaw); }); }
       }, 40);
     }
+    /* เฟรมวาดช้า (แบบใหญ่/เครื่องช้า): ตัวจับเวลากดค้างครบก่อนหรือหลังการขยับ/ยกนิ้วที่เกิดไปแล้ว → ตัดสินจากเวลาของนิ้วจริง */
+    function judge(e) { if (view && (mode === 'wait' || mode === 'held')) mode = e.timeStamp - at < HOLD_MS ? 'wait' : 'held'; }
     function onMove(e) {
       if (mode === 'drag') { last = pt(e.changedTouches[0]); hover(last); return; }
       if (mode === 'word') {
@@ -148,18 +178,26 @@
       }
       if (mode === 'pinch' && e.touches.length >= 2) {
         var n = two(e.touches);
+        if (view) hover(n);
         if (Math.abs(n.d - pinch.d) > 0.5) wheel(n, 0, -100 * Math.log(n.d / pinch.d), true);
-        if (n.x !== pinch.x || n.y !== pinch.y) wheel(n, pinch.x - n.x, pinch.y - n.y);
+        if (over) view.zoomed(n.d / pinch.d);
+        if (n.x !== pinch.x || n.y !== pinch.y) scroll(n, pinch.x - n.x, pinch.y - n.y);
         pinch = n;
         return;
       }
       var p = pt(e.changedTouches[0]);
+      if (first && Math.hypot(p.x - first.x, p.y - first.y) >= SLOP) judge(e);
+      if (mode === 'held') {
+        if (Math.hypot(p.x - first.x, p.y - first.y) >= SLOP) { mode = 'drag'; press(first); last = p; hover(p); }
+        return;
+      }
       if (mode === 'wait') {
         var dx = p.x - first.x, dy = p.y - first.y;
         if (Math.hypot(dx, dy) < SLOP) return;
         clearTimeout(timer);
+        if (draws(first)) { mode = 'drag'; press(first); last = p; hover(p); return; }
         mode = 'pan';
-        axis = Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : '';
+        axis = view ? '' : Math.abs(dx) > 1.5 * Math.abs(dy) ? 'x' : Math.abs(dy) > 1.5 * Math.abs(dx) ? 'y' : '';
         hover(first);
         last = first;
       }
@@ -168,15 +206,17 @@
       var dt = Math.max(1, e.timeStamp - at);
       vel = [0.6 * vel[0] + 0.4 * mx / dt, 0.6 * vel[1] + 0.4 * my / dt];
       at = e.timeStamp; last = p;
-      wheel(first, -mx, -my);
+      scroll(first, -mx, -my);
     }
     function onEnd(e) {
       clearTimeout(timer);
+      judge(e);
       if (mode === 'drag') { if (!e.touches.length) { mode = 'idle'; release(last); } return; }
       if (mode === 'word') { if (!e.touches.length) { mode = 'idle'; release(last, ext); } return; }
-      if (mode === 'wait' && e.type === 'touchend') { mode = 'idle'; press(first); release(first); }
+      if (mode === 'wait' && e.type === 'touchend') { mode = 'idle'; press(first); release(first); if (view) view.tapped(); }
+      else if (mode === 'held') { mode = 'idle'; if (e.type === 'touchend') { hover(first); pointer('pointerdown', first, false, 2); pointer('pointerup', first, false, 2); } requestAnimationFrame(leave); }
       else if (mode === 'pan' && !e.touches.length) {
-        if (e.type === 'touchend' && e.timeStamp - at < 60 && Math.hypot(vel[0], vel[1]) > 0.1) startGlide(first); else leave();
+        if (over === false && e.type === 'touchend' && e.timeStamp - at < 60 && Math.hypot(vel[0], vel[1]) > 0.1) startGlide(first); else leave();
       } else if (mode === 'pinch' && e.touches.length) { return; }
       else if (mode === 'pinch') leave();
       if (!e.touches.length) mode = 'idle';

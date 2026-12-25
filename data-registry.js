@@ -123,6 +123,7 @@
     { key: 'tanot:cooking:recipes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:plans', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:cooking:shopping', kind: 'sync', mode: 'list', idField: 'id' },
+    { key: 'tanot:cooking:log', kind: 'sync', mode: 'list', idField: 'id' },     // ทำจริง 1 ครั้ง / เรียนเครื่องครัว 1 ชิ้น = 1 แถว (cook-home.js)
     // ── คลังใบเสร็จ (receipts.html) — 1 ใบเสร็จ = 1 แถว · taxsummary = ยอดป้ายลดหย่อนต่อปีที่หน้าภาษีอ่าน (เขียนใหม่จากรายการได้เสมอ) ──
     { key: 'tanot:receipts:items', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:receipts:taxsummary', kind: 'sync' },
@@ -203,6 +204,16 @@
     { key: 'tanot:rpg:save', kind: 'sync', mode: 'blob' },
     { key: 'tanot:rpg:settings', kind: 'local' },
     { key: 'tanot:rpg:backup', kind: 'local' },
+    { key: 'tanot:codespace:save', kind: 'sync', mode: 'map' }, // เกมเขียนโค้ด codespace.html: {ด่าน: {stars: บิต 1 ผ่าน/2 แร่ครบ/4 โค้ดสั้น, at}} ด่านละ doc
+    { key: 'tanot:codespace:mute', kind: 'local' }, // ปิดเสียงเกม codespace.html (ต่อเครื่อง)
+    { key: 'tanot:codespace:works', kind: 'sync', mode: 'map' }, // ผลงานของฉัน codespace-make.html: {examdays: {step, code[], name, date, at}, 'examdays:data': {store, at}, flashcards: {step, code[]}, 'flashcards:data': {store: {cards}}}
+    { key: 'tanot:codespace:workdrafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างในขั้นสร้างของใช้ {examdays: {<ขั้น>: โค้ด}} (ต่อเครื่อง)
+    { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
+    { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
+
+    { key: 'tanot:typing:keys', kind: 'sync', mode: 'map' }, // เมืองแป้นพิมพ์: {ตัวอักษร: {hit, miss, at}} ความแม่นรายแป้น ตัวละ doc
+    { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
+    { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)
 
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
     { prefix: 'tanot:', kind: 'sync' },
@@ -215,6 +226,7 @@
 
   /* IndexedDB ของหน้าเดิม — schema ต้องตรงกับโค้ดของหน้านั้น (ใช้สร้างฐานข้อมูลตอนรับข้อมูลจากเครื่องอื่น
      บนเครื่องที่ยังไม่เคยเปิดหน้านั้น) ทุก store ต้องมี keyPath */
+  // ไม่อยู่ในรายการโดยตั้งใจ: 'tanot-audio' (ไฟล์เสียงที่อัด, rec-page.js) — ไฟล์สำรองแปลง Blob เป็น base64 ทั้งก้อน เสียงหลายชั่วโมงจะทำให้สำรองรายวันล้ม
   var IDB = [
     { db: 'tanot-barprep', version: 1, stores: { notes: { keyPath: 'id' } }, sync: ['notes'] },
     // reports ใช้ id แบบ autoIncrement — แต่ละเครื่องนับ 1,2,3… เอง รายงานคนละฉบับจากคนละเครื่องได้ id ซ้ำแล้วทับกัน → ย้าย/สำรองเท่านั้น

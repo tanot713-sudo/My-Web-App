@@ -1,0 +1,604 @@
+// นำเสนอรายงาน (report-dashboard.html): หน้ารวม → เปิดไฟล์ → รายงาน → กลับหน้ารวม โดยข้อมูลเดิมไม่หาย
+const { test, expect } = require('@playwright/test');
+const XLSX = require('xlsx');
+const fs = require('fs');
+const path = require('path');
+
+// CDN → แพ็กเกจใน tests/node_modules (chart.js ไม่มีไฟล์ .min.js ในแพ็กเกจ)
+const routeCdn = (page) => page.route('https://cdn.jsdelivr.net/npm/**', (route) => {
+  let f = path.join(__dirname, 'node_modules', new URL(route.request().url()).pathname.slice(5).replace(/^([^/@]+)@[^/]+/, '$1'));
+  if (!fs.existsSync(f)) f = f.replace(/\.min\.js$/, '.js');
+  return fs.existsSync(f) ? route.fulfill({ body: fs.readFileSync(f), contentType: f.endsWith('.css') ? 'text/css' : 'application/javascript' }) : route.abort();
+});
+
+const book = (sheets) => {
+  const wb = XLSX.utils.book_new();
+  Object.keys(sheets).forEach((n) => XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheets[n]), n));
+  return Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }));
+};
+const upload = (page, name, sheets) => page.setInputFiles('#fileInput', { name, mimeType: 'application/octet-stream', buffer: book(sheets) });
+const simple = (v) => [['รายงานประจำเดือน'], ['Name', 'Team', 'Qty'], ['A', 'X', v], ['B', 'Y', 2]];
+const state = (page) => page.evaluate(() => { const s = window.TanotDashboard.getState(); return { file: s.fileName, rows: s.rows.length, cols: s.columns.map((c) => c.label), domain: s.domainOverride, report: s.reportName, freeze: s.freezeCols, layouts: (s.savedLayouts || []).length }; });
+const names = (page) => page.locator('#reportsList .title').allTextContents();
+const db = (page, store, rec) => page.evaluate(([store, rec]) => new Promise((ok, no) => {
+  const r = indexedDB.open('tanot-report-dashboard', 2);
+  r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('current', { keyPath: 'id' }); d.createObjectStore('reports', { keyPath: 'id', autoIncrement: true }); };
+  r.onerror = () => no(r.error);
+  r.onsuccess = () => { const d = r.result, tx = d.transaction(store, rec ? 'readwrite' : 'readonly'), q = rec ? tx.objectStore(store).put(rec) : tx.objectStore(store).getAll(); tx.oncomplete = () => { d.close(); ok(q.result); }; };
+}), [store, rec]);
+
+test.beforeEach(async ({ page }) => {
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  await routeCdn(page);
+  await page.goto('/report-dashboard.html');
+  await expect(page.locator('#pickBtn')).toBeVisible();
+});
+test.afterEach(async ({ page }) => { expect(page.errors).toEqual([]); });
+
+test('ไฟล์ที่เดาโครงสร้างไม่ได้: กล่องเดียวเลือกชีต หัวตาราง แบบรายงาน', async ({ page }) => {
+  await upload(page, 'พนักงาน.xlsx', { 'ม.ค.': simple(1), 'ก.พ.': simple(3) });
+  await expect(page.locator('#importDlg')).toBeVisible();
+  await expect(page.locator('#sheetModeCombine')).toHaveClass(/\bon\b/); // หัวเหมือนกันทุกชีต = รวม
+  await expect(page.locator('#headerPreviewTable tr.on')).toHaveAttribute('data-row', '1'); // ข้ามแถวชื่อรายงาน
+  await page.selectOption('#importTplSel', 'hr');
+  await page.click('#confirmHeaderBtn');
+  await expect(page.locator('#dashboardView')).toBeVisible();
+  await expect(page.locator('#importDlg')).toBeHidden();
+  await expect(page.locator('#reportName')).toHaveText('พนักงาน');
+  expect(await state(page)).toMatchObject({ rows: 4, domain: 'hr' });
+  // แบบรายงานที่เลือกอยู่ต่อหลังบันทึกและเปิดใหม่
+  await page.click('#saveReportBtn');
+  await page.fill('#whiteTextPromptInput', 'รายงาน ก');
+  await page.click('[data-wapply]');
+  await expect(page.locator('#saveReportBtn')).toBeHidden();
+  await page.click('#backHomeBtn');
+  await page.reload();
+  await expect(page.locator('#resumeCard')).toBeHidden(); // บันทึกแล้ว ไม่ขึ้นซ้ำเป็นงานค้าง
+  await page.click('#reportsList .open-report');
+  await expect(page.locator('#reportName')).toHaveText('รายงาน ก');
+  expect(await state(page)).toMatchObject({ rows: 4, domain: 'hr' });
+});
+
+test('ยกเลิกกล่องเปิดไฟล์: กลับหน้ารวม เปิดไฟล์เดิมซ้ำได้', async ({ page }) => {
+  for (let i = 0; i < 2; i++) {
+    await upload(page, 'a.xlsx', { S: simple(1) });
+    await expect(page.locator('#sheetCard')).toBeHidden(); // ชีตเดียวไม่ต้องถาม
+    if (i) await page.keyboard.press('Escape'); else await page.click('#importCancelBtn');
+    await expect(page.locator('#importDlg')).toBeHidden();
+    await expect(page.locator('#pickBtn')).toBeVisible();
+  }
+  expect((await state(page)).rows).toBe(0);
+});
+
+test('ชีตว่างเลือกแล้วบอกในกล่อง และสร้างแดชบอร์ดไม่ได้', async ({ page }) => {
+  await upload(page, 'b.xlsx', { ข้อมูล: simple(1), ว่าง: [] });
+  await expect(page.locator('#sheetModeSingle')).toHaveClass(/\bon\b/);
+  await page.click('#sheetChips [data-sheet="ว่าง"]');
+  await expect(page.locator('#importMsg')).not.toBeEmpty();
+  await expect(page.locator('#confirmHeaderBtn')).toBeDisabled();
+  await page.click('#sheetChips [data-sheet="ข้อมูล"]');
+  await expect(page.locator('#importMsg')).toBeEmpty();
+  await page.click('#confirmHeaderBtn');
+  await expect(page.locator('#dashboardView')).toBeVisible();
+});
+
+test('งานที่ยังไม่ได้บันทึก: กลับหน้ารวม/รีโหลดแล้วยังอยู่ เปิดไฟล์อื่นทับก็ไม่หาย', async ({ page }) => {
+  await upload(page, 'one.xlsx', { S: simple(1) });
+  await page.click('#confirmHeaderBtn');
+  await page.click('#backHomeBtn'); // ทันที ก่อน autosave ครบเวลา
+  await expect(page.locator('#resumeName')).toHaveText('one');
+  await page.reload();
+  await expect(page.locator('#resumeName')).toHaveText('one');
+  await upload(page, 'two.xlsx', { S: simple(9) });
+  await page.click('#confirmHeaderBtn');
+  await expect(page.locator('#reportName')).toHaveText('two');
+  await page.click('#backHomeBtn');
+  await expect(page.locator('#resumeName')).toHaveText('two');
+  expect(await names(page)).toEqual(['one']);
+  // เปิดรายงานอื่นขณะมีงานค้าง → งานค้างเข้ารายการ
+  await page.click('#reportsList .open-report');
+  await expect(page.locator('#reportName')).toHaveText('one');
+  await page.click('#backHomeBtn');
+  await expect(page.locator('#reportsList .title')).toHaveCount(2);
+  expect((await names(page)).sort()).toEqual(['one', 'two']);
+  await expect(page.locator('#resumeCard')).toBeHidden();
+});
+
+test('ลบงานค้างต้องยืนยันก่อน', async ({ page }) => {
+  await upload(page, 'one.xlsx', { S: simple(1) });
+  await page.click('#confirmHeaderBtn');
+  await page.click('#backHomeBtn');
+  await page.click('#discardBtn');
+  await page.click('[data-no]');
+  await expect(page.locator('#resumeCard')).toBeVisible();
+  await page.click('#discardBtn');
+  await page.click('[data-yes]');
+  await expect(page.locator('#reportsCard')).toBeHidden();
+  expect(await db(page, 'current')).toEqual([]);
+});
+
+test('รายงานที่บันทึกจากรุ่นก่อนเปิดได้ครบ', async ({ page }) => {
+  const old = { name: 'รายงานเก่า', fileName: 'old.xlsx', sheetName: 'S', columns: [{ key: 'col_0', label: 'Name', type: 'text' }, { key: 'col_1', label: 'Qty', type: 'number' }],
+    rows: [{ __id: 1, col_0: 'A', col_1: 5 }, { __id: 2, col_0: 'B', col_1: 7 }], nextRowId: 3, freezeFirstCol: true, savedAt: Date.now() - 86400000 * 3 };
+  const id = await db(page, 'reports', old);
+  // งานล่าสุดของรุ่นก่อนผูกกับรายงานนี้ และเป็นที่เดียวที่เก็บเลย์เอาต์
+  await db(page, 'current', { ...old, id: 'current', reportId: id, reportName: old.name, savedLayouts: [{ name: 'L1', widgets: [] }] });
+  await page.reload();
+  await expect(page.locator('#reportsList .title')).toHaveText('รายงานเก่า');
+  await expect(page.locator('#resumeCard')).toBeHidden();
+  await page.click('#reportsList .open-report');
+  await expect(page.locator('#dashboardView')).toBeVisible();
+  expect(await state(page)).toMatchObject({ file: 'old.xlsx', rows: 2, cols: ['Name', 'Qty'], report: 'รายงานเก่า', freeze: 1, layouts: 1, domain: null });
+  await page.click('#backHomeBtn');
+  await expect(page.locator('#reportsList .title')).toHaveText('รายงานเก่า');
+  expect((await db(page, 'reports'))[0].rows).toHaveLength(2);
+});
+
+test('แท็บข้อมูลแบบโปรแกรมตาราง: กรอกต่อเนื่องด้วย Tab · ช่องสูตร · เมนูคอลัมน์ · ลบแถวที่เลือก · ตรึงคอลัมน์ค้างจริง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="table"]');
+  const n = MNT.length - 1, rows = page.locator('#dataTable tbody tr[data-id]'), cell = (r, c) => rows.nth(r).locator('.cell-in').nth(c);
+  await expect(rows).toHaveCount(n);
+  await expect(page.locator('#cellRef')).toHaveText('A1');
+  // พิมพ์ → Tab → พิมพ์ต่อได้เลย (เดิมโฟกัสหลุดหลังวาดตารางใหม่)
+  await cell(0, 0).click(); await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.type('X1'); await page.keyboard.press('Tab');
+  await expect(page.locator('#cellRef')).toHaveText('B1'); await expect(cell(0, 1)).toBeFocused();
+  await expect(cell(0, 0)).toHaveValue('X1');
+  await cell(1, 0).click(); await expect(page.locator('#cellRef')).toHaveText('A2');
+  await page.fill('#cellBar', 'X2'); await page.locator('#cellBar').press('Enter');
+  await expect(cell(1, 0)).toHaveValue('X2');
+  await page.click('#undoBtn'); await expect(cell(1, 0)).not.toHaveValue('X2');
+  // เมนูคอลัมน์: เรียง แล้วเลขแถวยังเป็นเลขของแถวเดิม
+  const menu = async (m) => { await page.locator('.th-menu').first().click(); await page.click(`#filterPopover [data-m="${m}"]`); };
+  await menu('desc'); await expect(cell(0, 0)).toHaveValue('X1'); await menu('asc'); await expect(cell(n - 1, 0)).toHaveValue('X1');
+  await expect(rows.last().locator('.rn')).toHaveText('1');
+  await menu('freeze');
+  await page.evaluate(() => { document.querySelector('#dataTableWrap').scrollLeft = 300; });
+  const x = await page.evaluate(() => { const l = (q) => document.querySelector(q).getBoundingClientRect(); return [l('#dataTable tbody .rn').right, l('#dataTable tbody .freeze-sticky').left]; });
+  expect(Math.abs(x[0] - x[1])).toBeLessThan(2);
+  await expect(page.locator('#delSelBtn')).toBeHidden();
+  await rows.last().locator('.rowchk').check(); await page.click('#delSelBtn');
+  await expect(rows).toHaveCount(n - 1);
+  await page.fill('#globalSearch', 'ไม่มีคำนี้แน่'); await expect(rows).toHaveCount(0);
+  await page.click('#clearFilterBtn'); await expect(rows).toHaveCount(n - 1); await expect(page.locator('#clearFilterBtn')).toBeHidden();
+});
+
+test('เซ็นรับงานจากรายละเอียดของงานที่เสร็จ แล้วขึ้นในฉบับลูกค้า · งานที่ยังไม่เสร็จไม่มีปุ่มเซ็น', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  const open = (done) => page.evaluate((v) => { const x = window.ReportView.model().rows.find((r) => r.open === !v && (!v || r.id === 'W2')), b = document.createElement('button'); b.setAttribute('data-row', x.i); document.querySelector('#rdView').appendChild(b); b.click(); }, done);
+  const go = page.locator('#rvSide .dialog-foot .btn.primary');
+  await open(false); await expect(page.locator('#rvSide')).toBeVisible(); await expect(go).toHaveCount(0); await page.click('#rvSide [data-x]');
+  await open(true); await go.click();
+  await page.fill('#rc-w', 'ผู้ดูแลอาคาร');
+  const s = page.locator('dialog[open] .rc-pad svg.rc-ink'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
+  await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up();
+  await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('#rvSide .rc-ink')).toBeVisible(); // กลับมาที่รายละเอียดพร้อมลายเซ็น
+  await page.click('#rvSide [data-x]'); await page.click('#viewTabs [data-view="client"]');
+  await expect(page.locator('#rcView .rc-job .rc-ink')).toHaveCount(1);
+});
+
+test('เมนูส่งออก: ดาวน์โหลด CSV จากแท็บข้อมูลได้', async ({ page }) => {
+  await upload(page, 'one.xlsx', { S: simple(1) });
+  await page.click('#confirmHeaderBtn');
+  await page.click('#exportMenuBtn');
+  await expect(page.locator('[data-export="exportPdfBtn"]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#viewTabs [data-view="table"]');
+  await page.click('#exportMenuBtn');
+  await expect(page.locator('[data-export]')).toHaveCount(2);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportCsvBtn"]')]);
+  expect(dl.suggestedFilename()).toMatch(/^one.*\.csv$/);
+});
+
+/* ───── แดชบอร์ด ───── */
+const M = require('../report-dashboard.model.js');
+const { rdSheet, rdLitigation } = require('./eng-fixtures.js');
+const xl = (name, rows) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows, { cellDates: true }), 'S'); return { name, mimeType: 'application/octet-stream', buffer: Buffer.from(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx', cellDates: true })) }; };
+const openSheet = async (page, name, rows) => {
+  await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
+  await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length);
+  if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn');
+  await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible();
+};
+const at = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h || 9));
+const MNT = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'ประเภทอุปกรณ์', 'ความเร่งด่วน', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'Downtime', 'ค่าอะไหล่', 'สถานะ', 'ผู้รับผิดชอบ', 'จังหวัด', 'สถานที่', 'อาคาร', 'ชั้น', 'ห้อง'],
+  ['W1', 'PM', 'LIFT-01', 'ลิฟต์', 'ปกติ', at(9, 1), at(9, 5), at(9, 2, 8), at(9, 2, 10), 0, 100, 'เสร็จ', 'ช่าง ก', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '1', '101'],
+  ['W2', 'CM', 'PUMP-01', 'ปั๊มน้ำ', 'ด่วน', at(10, 1), at(10, 3), at(10, 1, 8), at(10, 1, 12), 6, 900, 'เสร็จ', 'ช่าง ข', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '2', '201'],
+  ['W3', 'CM', 'PUMP-01', 'ปั๊มน้ำ', 'ด่วน', at(10, 9), at(10, 11), at(10, 9), null, 3, 0, 'รออะไหล่', 'ช่าง ข', 'กรุงเทพมหานคร', 'ศูนย์ 1', 'อาคาร A', '2', '201'],
+  ['W4', 'CM', 'AC-01', 'แอร์', 'ปกติ', at(11, 1), at(11, 3), at(11, 2), null, 0, 0, 'กำลังทำ', 'ช่าง ก', 'เชียงใหม่', 'ศูนย์ 2', 'อาคาร B', '1', '11']];
+
+test('โมเดล: เดาแบบรายงานจากหัวตาราง · สถานะเปิด/ปิด · SLA · ช่วงเดือน', () => {
+  const cols = (a) => a.map((l, i) => ({ key: 'c' + i, label: l }));
+  expect(M.detect(cols(MNT[0]))).toBe('maintenance');
+  for (const k of ['maintenance', 'risk', 'finance', 'safety', 'hr', 'itops', 'kpidashboard']) expect(M.detect(cols(rdSheet(k)[0])), k).toBe(k);
+  expect(M.detect(cols(['Name', 'Qty']))).toBeNull();
+  expect(['เปิด', 'ยังไม่เสร็จ', 'Open'].map((s) => M.openOf(s, null, false))).toEqual([true, true, true]);
+  expect(['ปิด', 'เสร็จ', 'Closed'].map((s) => M.openOf(s, null, false))).toEqual([false, false, false]);
+  expect(M.openOf('ยกเลิก', null, false)).toBe('x');
+  expect(M.openOf('', null, false)).toBeNull(); // ไฟล์ไม่บอก = ไม่รู้ ไม่เดา
+  expect(M.slaOf({ open: true, rep: new Date() }, {}, new Date())).toEqual([]); // ไม่ตั้งเกณฑ์ = ไม่มีผล
+  expect(M.range({ dated: true, first: new Date(2026, 0, 5), last: new Date(2026, 11, 9) }, 6, 0)[0]).toEqual(new Date(2026, 6, 1));
+});
+
+test('ซ่อมบำรุง: หมวดไม่เกิน 5 · ตัวเลขตรงแถว · แตะแถวเห็นรายละเอียด · เจาะพื้นที่ถึงห้อง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  const kpi = page.locator('#rdView .rv-kpi');
+  await expect(kpi.filter({ hasText: 'งานค้าง' })).toContainText('2');
+  await expect(kpi.filter({ hasText: 'เวลาเครื่องหยุด' })).toContainText('9');
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBeLessThanOrEqual(5);
+  await page.locator('#rdView [data-row]').first().click();
+  await expect(page.locator('dialog[open]')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.click('#rdSecs [data-sec="pl"]');
+  // ระดับที่มีทางเดียวหน้าเว็บข้ามให้เอง (ภาค → จังหวัด → จุด → อาคาร) → กดแถวแรกจนเห็นรายชื่อชั้น
+  const li = (q) => page.locator('#rvPlace .rv-li' + q);
+  for (let i = 0; i < 4 && !(await li('[data-go="floor"]').count()); i++) await li('[data-go]').first().click();
+  await li('[data-go="floor"][data-val="2"]').click();
+  await expect(page.locator('#rvPlace .rv-is')).toBeVisible();
+  await expect(page.locator('#rvPlace .rv-li[data-u]')).toHaveCount(1);
+  await expect(page.locator('#rvPlace .rv-li[data-u]')).toContainText('PUMP-01');
+});
+
+test('ไม่มีข้อมูล = ไม่ขึ้นหมวด: ไฟล์ซ่อมที่ไม่มีพื้นที่/ผู้รับผิดชอบ/อะไหล่', async ({ page }) => {
+  await openSheet(page, 'สั้น', MNT.map((r) => r.slice(0, 9).concat(r[11])));
+  await expect(page.locator('#rdSecs [data-sec="ov"]')).toBeVisible();
+  await expect(page.locator('#rdSecs [data-sec="pl"]')).toHaveCount(0);
+  await expect(page.locator('#rdView')).not.toContainText('ค่าใช้จ่าย');
+});
+
+test('ทุกแบบรายงานเปิดได้ และไม่ล้นจอ 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
+    await openSheet(page, k, rdSheet(k));
+    await page.evaluate((v) => { const A = window.TanotDashboard; A.getState().domainOverride = v; A.renderDashboard(); }, k);
+    await expect(page.locator('#rdView .rv-kpi').first(), k).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
+    await page.click('#backHomeBtn');
+  }
+});
+
+test('ส่งออกหน้าเดียวจบ (HTML) ไม่มีปุ่มค้าง และนำเข้าแดชบอร์ดไปแท็บกำหนดเอง', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#exportMenuBtn');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportHtmlBtn"]')]);
+  const html = fs.readFileSync(await dl.path(), 'utf8');
+  expect(html).toContain('งานค้าง');
+  expect(html).not.toMatch(/<script/i);
+  await page.click('#viewTabs [data-view="custom"]');
+  await page.evaluate(() => document.getElementById('loadTemplateBtn').click());
+  await page.click('#biDoImport');
+  expect(await page.evaluate(() => window.TanotDashboard.getState().customWidgets.length)).toBeGreaterThan(4);
+});
+
+test('อัปเดตด้วยไฟล์ใหม่: ตัวกรอง/สูตร/แบบรายงานอยู่ต่อ ฉบับเดิมไม่หาย ไฟล์ที่หัวไม่ตรงไม่ทับ', async ({ page }) => {
+  const head = ['Name', 'Team', 'Qty', 'Old'], up = (name, rows) => page.setInputFiles('#updateInput', { name, mimeType: 'application/octet-stream', buffer: book({ S: rows }) });
+  await openSheet(page, 'ม.ค.', [head, ['A', 'X', 1, 'o'], ['B', 'Y', 2, 'o'], ['C', 'X', 3, 'o']]);
+  await page.evaluate(() => { const s = window.TanotDashboard.getState(); s.columns.push({ key: 'f1', label: 'Double', type: 'number', formula: '[Qty]*2' }); s.dashboardFilters = { col_1: ['X'], col_0: ['A'] }; });
+  // หัวไม่ตรง = ไม่แตะข้อมูล
+  await up('อื่น.xlsx', [['foo', 'bar'], [1, 2]]);
+  await expect(page.locator('#ome-toast, .ome-toast, [class*="toast"]').first()).toContainText('ไม่ตรงกับรายงาน');
+  expect((await state(page)).rows).toBe(3);
+  // คอลัมน์สลับที่ + มีแถวชื่อรายงานนำ + คอลัมน์ใหม่ + ขาดคอลัมน์ Old
+  await up('ก.พ..xlsx', [['รายงานเดือน ก.พ.'], ['New', 'Qty', 'team ', 'Name'], ['n', 5, 'X', 'D'], ['n', 6, 'Y', 'E']]);
+  const dlg = page.locator('dialog[open]');
+  await expect(dlg).toContainText('Old');
+  await dlg.locator('[data-yes]').click();
+  await expect.poll(async () => (await state(page)).rows).toBe(2);
+  const s = await page.evaluate(() => { const q = window.TanotDashboard.getState(); return { file: q.fileName, f: q.dashboardFilters, col: q.columns.map((c) => c.label), r: q.rows[0], n: q.columns.find((c) => c.label === 'New').key }; });
+  expect(s.file).toBe('ก.พ..xlsx');
+  expect(s.f).toEqual({ col_1: ['X'] }); // 'A' ไม่มีในไฟล์ใหม่ = เอาออก
+  expect(s.r).toMatchObject({ col_0: 'D', col_1: 'X', col_2: 5, f1: 10, [s.n]: 'n' });
+  expect(new Set(s.col).size).toBe(5);
+  const kept = await db(page, 'reports');
+  expect(kept).toHaveLength(1);
+  expect(kept[0].rows).toHaveLength(3);
+  expect(kept[0].name).toContain('ม.ค.');
+});
+
+test('ขั้นตอนคดี: ขั้นที่อยู่ ฝ่าย ช้ากว่าแผน และกดกรองจากกราฟ', async ({ page }) => {
+  const names = ['สอบข้อเท็จจริง', 'ปรับข้อกฎหมาย', 'ออกหนังสือทวงถาม', 'เขียนคำฟ้อง', 'เขียนคำให้การ', 'ฟ้องแย้ง', 'ยื่นคำฟ้อง'];
+  const cols = ['เลขคดี', 'ฝ่าย', 'สถานะ', 'วันที่เปิดคดี'].concat(names.map((x, i) => (i + 1) + '. ' + x), names.map((x, i) => 'แผน ' + (i + 1))).map((l, i) => ({ key: 'c' + i, label: l, type: 'text' }));
+  const D = (d) => new Date(2026, 0, d), now = new Date(2026, 1, 10), R = (a) => Object.fromEntries(a.map((v, i) => ['c' + i, v]));
+  const plan = names.map(() => 5);
+  const m = M.build(cols, [
+    R(['1', 'โจทก์', 'เปิด', D(1), D(2), D(5), D(8), D(12), null, null, null].concat(plan)),
+    R(['2', 'จำเลย', 'เปิด', D(1), D(2), null, null, null, D(20), null, null].concat(plan)),
+    R(['3', 'โจทก์', 'ปิด', D(1), D(2), null, null, null, null, null, null].concat(plan))
+  ], 'legal', now);
+  const cur = (x) => (x.at == null ? null : x.steps[x.at].s.n);
+  expect(m.rows.map(cur)).toEqual([7, 6, null]); // โจทก์ข้ามขั้น 5–6 ของจำเลย · จำเลยไม่มีขั้น 3–4
+  expect(m.rows[0].late).toBe(40 - 25); // เปิดคดี 1 ม.ค. + 5 ขั้น × 5 วัน
+  await openSheet(page, 'คดี', rdLitigation());
+  const bar = page.locator('#rdView [data-stage]').first();
+  await bar.click();
+  await expect(page.locator('#rdView .rv-chips')).toBeVisible();
+  await expect(page.locator('#rdView [data-stage][aria-pressed="true"]')).toHaveCount(1);
+  await page.locator('#rdView [data-c="todo"] [data-row]').first().click();
+  await expect(page.locator('#rvSide .rv-stp [aria-current="step"]').first()).toBeVisible();
+});
+
+test('โหมดกลางคืนแบบนุ่มมีผลเฉพาะหน้านี้ ครบทุกสีเน้น', async ({ page }) => {
+  const read = (url, a) => page.goto(url).then(() => page.evaluate((a) => { window.OmeTheme.set('theme', 'dark'); window.OmeTheme.set('accent', a); const c = getComputedStyle(document.documentElement); return [c.getPropertyValue('--ome-bg').trim(), document.querySelector('meta[name="theme-color"]').content]; }, a));
+  for (const a of ['teal', 'blue', 'violet', 'orange', 'graphite', 'olive', 'plum']) {
+    const here = await read('/report-dashboard.html', a), other = await read('/credits.html', a);
+    expect(here[0], a).not.toBe(other[0]);
+    expect(here[1], a).toBe(here[0]); // แถบเบราว์เซอร์สีเดียวกับพื้น
+    expect(other[1], a).toBe(other[0]);
+  }
+});
+
+test('ฉบับลูกค้า: เทียบเกณฑ์ · ไม่โชว์ชื่อช่าง/ค่าใช้จ่ายจนกว่าจะเลือก · รูป+ลายเซ็นรับงานอยู่ต่อ · ข้อมูลเปลี่ยนแล้วลายเซ็นท้ายเอกสารไม่ขึ้น', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="client"]');
+  const doc = page.locator('#rcView'), ok = page.locator('dialog[open] [data-ok]');
+  await expect(doc.locator('[data-c="open"] .rv-li')).toHaveCount(2);
+  await expect(doc).not.toContainText('ช่าง ก');
+  await expect(doc.locator('[data-c="res"]')).not.toContainText('ค่าใช้จ่าย');
+  // เกณฑ์: เวลาเครื่องหยุดจริง 9 ชม.
+  for (const [goal, cls] of [['5', 'err'], ['9', 'ok']]) {
+    await page.click('[data-a="tg"]'); await page.fill('#rc-g-down', goal); await ok.click();
+    await expect(doc.locator('[data-c="res"] tr', { hasText: 'เวลาเครื่องหยุด' }).locator('.pill')).toHaveClass(new RegExp(cls));
+  }
+  await page.click('[data-a="set"]'); await page.fill('#rc-cu', '<b>ลูกค้า</b>'); await page.check('[data-c="names"]'); await page.check('[data-c="money"]'); await page.uncheck('[data-h="trend"]'); await ok.click();
+  await expect(doc.locator('.rc-cover')).toContainText('<b>ลูกค้า</b>'); // เป็นข้อความ ไม่ใช่แท็ก
+  await expect(doc.locator('[data-c="res"]')).toContainText('ค่าใช้จ่าย');
+  await expect(doc.locator('[data-c="ev"]')).toContainText('ช่าง ก');
+  await expect(doc.locator('[data-c="trend"]')).toHaveCount(0);
+  // หลักฐานของงาน
+  const sign = async () => { const s = page.locator('dialog[open] .rc-pad svg.rc-ink'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox(); await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up(); };
+  await page.click('[data-a="ev"]'); await page.click('dialog[open] [data-job="W2"]');
+  await page.setInputFiles('#rc-b', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+  await expect(page.locator('[data-ph="b"] img')).toBeVisible();
+  await page.fill('#rc-w', 'ผู้ดูแลอาคาร'); await sign(); await ok.click();
+  await expect(doc.locator('.rc-job img, .rc-job .rc-ink')).toHaveCount(2);
+  // ลายเซ็นท้ายเอกสารผูกกับข้อมูล
+  await page.click('[data-a="s:sb"]'); await sign(); await ok.click();
+  await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(1);
+  // แนบรูปลายเซ็น: กระดาษเทามีเงาต้องขาว หมึกอยู่ครบ ขอบว่างถูกตัด · ไฟล์เสียไม่ทับของเดิม · ล้างแล้ววาดต่อได้
+  const paper = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 1200, 0); l.addColorStop(0, 'rgb(215,212,205)'); l.addColorStop(1, 'rgb(150,148,142)'); g.fillStyle = l; g.fillRect(0, 0, 1200, 900); g.strokeStyle = 'rgb(20,30,110)'; g.lineWidth = 8; g.beginPath(); g.moveTo(300, 450); g.bezierCurveTo(500, 250, 600, 650, 900, 420); g.stroke(); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
+  const pad = page.locator('dialog[open] .rc-pad');
+  await page.click('[data-a="s:sa"]'); await pad.locator('input').setInputFiles({ name: 's.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(paper, 'base64') });
+  await expect(pad.locator('img.rc-ink')).toBeVisible();
+  const px = await pad.locator('img').evaluate(async (i) => { await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let ink = 0, grey = 0; for (let k = 0; k < d.length; k += 4) { if (d[k] < 90) ink++; else if (d[k] < 250) grey++; } return { r: c.width / c.height, ink, grey }; });
+  expect(px.r).toBeGreaterThan(2.5); expect(px.ink).toBeGreaterThan(1500); expect(px.grey).toBeLessThan(px.ink);
+  await pad.locator('input').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') });
+  await expect(page.locator('dialog[open] .form-msg')).toContainText('JPG'); await expect(pad.locator('img.rc-ink')).toBeVisible();
+  await ok.click(); await expect(doc.locator('.rc-sign img.rc-ink')).toHaveCount(1);
+  await page.click('[data-a="ev"]'); await page.click('dialog[open] [data-job="W2"]'); await pad.locator('input').setInputFiles({ name: 's.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(paper, 'base64') });
+  await expect(pad.locator('img.rc-ink')).toBeVisible(); await page.click('dialog[open] [data-clr]'); await sign(); await expect(pad.locator('.rc-ink path')).toHaveAttribute('d', /^M/); await ok.click();
+  await page.evaluate(() => { const A = window.TanotDashboard; A.getState().rows[0][A.getState().columns.find((c) => c.label === 'Downtime').key] = 4; A.renderDashboard(); });
+  await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(0);
+  await expect(doc.locator('.rc-sign')).toContainText('ต้องเซ็นใหม่');
+  // ไฟล์ที่ส่ง: ไม่มีปุ่ม/สคริปต์ · บันทึกไปกับรายงาน
+  await page.click('#exportMenuBtn');
+  await expect(page.locator('[data-export="exportXlsxBtn"]')).toHaveCount(0);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportHtmlBtn"]')]);
+  const html = fs.readFileSync(await dl.path(), 'utf8');
+  expect(html).toContain('data-theme="light"');
+  expect(html.slice(html.indexOf('<body'))).not.toMatch(/<script|<button/i);
+  await expect.poll(async () => { const r = (await db(page, 'current'))[0]; return r && r.rv.client.ev.W2 && r.rv.client.ev.W2.w; }).toBe('ผู้ดูแลอาคาร');
+});
+
+test('ฉบับลูกค้า: ทุกแบบรายงานเปิดได้ ไม่ล้นจอ 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
+    await openSheet(page, k, rdSheet(k));
+    await page.evaluate((v) => { window.TanotDashboard.getState().domainOverride = v; }, k);
+    await page.click('#viewTabs [data-view="client"]');
+    await expect(page.locator('#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
+    expect(await page.locator('#rcView').innerText(), k).not.toMatch(/undefined|NaN|\[object/);
+    await page.click('#backHomeBtn');
+  }
+});
+
+/* ───── ซ่อมบำรุง: สัญญา ประกัน เสียซ้ำ ตรวจตามกฎหมาย ใบอนุญาต การเดินทาง ───── */
+const MX = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'ค่าอะไหล่', 'ค่าแรง', 'สถานะ', 'ผู้รับผิดชอบ', 'สาเหตุ', 'ชื่ออะไหล่', 'สถานที่', 'ค่าเดินทาง', 'ระยะทาง', 'การคิดเงิน', 'วันที่ติดตั้ง', 'อายุใช้งาน', 'ราคาเครื่อง', 'ประกันถึง', 'วิธีป้องกัน', 'รายการตรวจตามกฎหมาย', 'ตรวจครั้งถัดไป', 'งานเสี่ยง', 'เลขที่ใบอนุญาต', 'ใบอนุญาตหมดอายุ'],
+  ['P1', 'PM', 'LIFT-1', at(9, 1), at(9, 2), at(9, 2), at(9, 2, 10), 0, 100, 'เสร็จ', 'ช่าง ก', '', '', 'ศูนย์ 1', 500, 40, '', at(1, 1), 15, 100000, at(12, 31), '', 'ตรวจลิฟต์ประจำปี', at(9, 20), '', '', null],
+  ['P2', 'PM', 'PUMP-1', at(9, 1), at(9, 2), at(9, 2), at(9, 2, 12), 0, 100, 'เสร็จ', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 40, '', null, null, 10000, null, '', '', null, '', '', null],
+  ['C1', 'CM', 'PUMP-1', at(9, 5), at(9, 8), at(9, 5), at(9, 6), 4000, 0, 'เสร็จ', 'ช่าง ข', 'ไฟตก', 'บอร์ด', 'ศูนย์ 2', 700, 90, 'คิดเพิ่ม', null, null, 10000, null, '', '', null, '', '', null],
+  ['C2', 'CM', 'PUMP-1', at(10, 5), at(10, 8), at(10, 5), at(10, 6), 1500, 0, 'เสร็จ', 'ช่าง ข', 'ไฟตก', 'ลูกปืน', 'ศูนย์ 2', 700, 90, 'ในสัญญา', null, null, 10000, null, '', '', null, '', '', null],
+  ['C3', 'CM', 'LIFT-1', at(10, 7), at(10, 9), at(10, 7), at(10, 7, 12), 900, 0, 'เสร็จ', 'ช่าง ข', 'สึก', 'สายพาน', 'ศูนย์ 2', 0, 0, 'ในสัญญา', at(1, 1), 15, 100000, at(12, 31), '', '', null, '', '', null],
+  ['P3', 'PM', 'LIFT-1', at(10, 8), at(10, 20), null, null, 0, 0, 'เปิด', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 0, '', null, null, null, null, '', '', null, 'ที่สูง', '', null],
+  ['P4', 'PM', 'PUMP-1', at(10, 8), at(10, 22), null, null, 0, 0, 'เปิด', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 0, '', null, null, null, null, '', '', null, 'งานไฟฟ้า', 'PTW-9', at(10, 1)]];
+
+test('โมเดลซ่อมบำรุง: เวลาทำการ · เตือนก่อนเกิน SLA · ประกัน/ควรเปลี่ยน · เที่ยวเดินทาง · ตรวจตามกฎหมาย', () => {
+  const cols = MX[0].map((l, i) => ({ key: 'c' + i, label: l })), m = M.build(cols, MX.slice(1).map((r) => Object.fromEntries(r.map((v, i) => ['c' + i, v]))), 'maintenance');
+  const by = (id) => m.rows.find((x) => x.id === id);
+  expect(Object.keys(M.matchRoles(cols, M.SPEC.maintenance.roles)).length).toBe(MX[0].length); // ทุกหัวคอลัมน์มีเจ้าของคนเดียว
+  expect(by('C1').cost).toBe(4700); expect(by('C1').extra).toBe(true); expect(by('C2').extra).toBe(false); expect(by('P1').extra).toBeNull();
+  expect(M.trips(m.rows)).toBe(3); // P1+P2 คนเดียวกัน ที่เดียวกัน วันเดียวกัน = เที่ยวเดียว
+  expect(M.together(m.rows).map((g) => [g.k, g.r.length])).toEqual([['ศูนย์ 1', 2]]);
+  const now = new Date(2026, 9, 10), u = Object.fromEntries(M.units(m.rows, now).map((q) => [q.k, q]));
+  expect(u['LIFT-1'].claim).toBe(900); expect(u['LIFT-1'].why).toEqual([]); expect(u['PUMP-1'].why).toEqual(['cost']); // 5,500 ≥ ครึ่งของ 10,000
+  expect(M.inspections(m.rows).map((q) => q.x.id)).toEqual(['P1']);
+  // ศุกร์ 16:00 + 2 ชม.ทำการ = จันทร์ 09:00 (08:00–17:00 หยุดเสาร์อาทิตย์)
+  const cal = { from: 8, to: 17, off: (d) => d.getDay() % 6 === 0 }, fri = new Date(2026, 9, 9, 16), mon = new Date(2026, 9, 12, 9);
+  expect(M.addWork(fri, 2, cal)).toEqual(mon); expect(M.workHours(fri, mon, cal)).toBe(2); expect(M.addWork(fri, 2, null)).toEqual(new Date(2026, 9, 9, 18));
+  const job = { open: true, rep: fri, pri: '', arr: 1, back2: null, fix: null }, sla = {}; sla[''] = { fix: 4 };
+  const al = M.slaAlerts([job], sla, fri, null).filter((q) => q.kind === 'fix');
+  if (al.length) expect(al.map((q) => [q.lv, (q.at - fri) / 36e5])).toEqual([[1, 3], [2, 3.6]]);
+  else throw new Error('ไม่มีการเตือน');
+});
+
+test('ซ่อมบำรุง: สัญญา ประกัน วิธีกันเสียซ้ำ ตรวจตามกฎหมาย ใบอนุญาต ค่าเดินทาง ขึ้นเฉพาะเมื่อมีข้อมูล และอยู่ต่อหลังรีโหลด', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'ซ่อม', MX);
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBeLessThanOrEqual(5);
+  const cell = (t) => page.locator('#rdView .rv-kpi').filter({ hasText: t });
+  await page.click('#utilityHamburgerBtn'); await page.click('[data-trigger="contractBtn"]');
+  await page.fill('#rm-e', '2026-10-30'); await page.selectOption('#rm-hrs', 'biz'); await page.fill('#rm-pm', '12');
+  await page.fill('#rm-from', '17:00'); await page.fill('#rm-to', '08:00'); await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('dialog[open] .form-msg')).not.toBeEmpty(); // เวลากลับด้าน = ไม่บันทึก
+  await page.fill('#rm-from', '08:00'); await page.fill('#rm-to', '17:00'); await page.click('dialog[open] [data-ok]');
+  const ct = page.locator('#rdView .card').filter({ has: page.locator('[data-a="ct"]') });
+  await expect(ct).toContainText('เหลือ 20 วัน'); await expect(ct).toContainText('ทำแล้ว 2 จาก 12 ครั้ง'); await expect(ct).toContainText('4,000 บาท (1 งาน)');
+  await page.click('#rdSecs [data-sec="pm"]'); await expect(cell('ค่าเดินทาง PM')).toContainText('500');
+  await page.click('[data-sec="law"]'); await expect(page.locator('#rdView [data-row]').first()).toContainText('เลย 20 วัน');
+  await page.click('#rdSecs [data-sec="hr"]'); await page.click('[data-sec="pt2"]');
+  await expect(cell('ยังไม่มี')).toContainText('1'); await expect(cell('หมดอายุ')).toContainText('1');
+  await page.locator('#rdSecs [data-sec]').last().click(); await page.click('[data-sec="tr"]'); await expect(page.locator('#rdView')).toContainText('ไปเที่ยวเดียวกันได้'); await expect(cell('ค่าเดินทาง')).toContainText('1,900');
+  await page.click('#rdSecs [data-sec="cm"]'); await page.click('[data-sec="eq"]');
+  await page.locator('[data-a="unit"][data-val="PUMP-1"]').last().click();
+  await page.fill('#rm-x', 'ใส่ตัวกันไฟกระชาก'); await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('#rdView')).toContainText('ใส่ตัวกันไฟกระชาก');
+  await page.click('#viewTabs [data-view="client"]');
+  await expect(page.locator('#rcView')).toContainText('ใส่ตัวกันไฟกระชาก'); // วิธีป้องกันไปอยู่ในแผนแก้ของฉบับลูกค้า
+  await expect(page.locator('#rcView')).toContainText('ขอบเขตสัญญา');
+  await expect(page.locator('#rcView')).not.toContainText('4,000 บาท'); // ยอดที่คิดเพิ่มเป็นข้อมูลภายใน
+  await page.click('#backHomeBtn'); await expect(page.locator('#resumeName')).toHaveText('ซ่อม'); await page.reload(); await page.click('#resumeBtn');
+  await expect(page.locator('#reportName')).toHaveText('ซ่อม'); await page.click('#rdSecs [data-sec="ov"]'); await expect(ct).toContainText('เหลือ 20 วัน');
+});
+
+test('เตือนก่อนเกิน SLA: ส่งเฉพาะเมื่อกดเปิด · ปิดแล้วล้างชุดเตือน', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (s, i) => { window.__p.push([s, i]); return Promise.resolve(); } }; });
+  await page.click('#rdSecs [data-sec="cm"]'); await page.click('[data-sec="sla"]');
+  expect(await page.evaluate(() => window.__p.length)).toBe(0);
+  await page.click('[data-a="slaedit"]'); const f = page.locator('[data-sla]'); for (let i = 0; i < await f.count(); i++) { await f.nth(i).fill('72'); await f.nth(i).press('Tab'); }
+  await page.click('[data-a="slaedit"]');
+  await page.click('[data-a="bell"]');
+  const last = await page.evaluate(() => window.__p[window.__p.length - 1]);
+  expect(last[0]).toBe('report-sla'); expect(last[1].length).toBeGreaterThan(0);
+  for (const i of last[1]) { expect(i.due_at).toBeGreaterThan(Date.UTC(2026, 9, 10, 3)); expect(i.url).toBe('report-dashboard.html'); }
+  await page.click('[data-a="bell"]');
+  expect(await page.evaluate(() => window.__p[window.__p.length - 1])).toEqual(['report-sla', []]);
+});
+
+/* ───── ข้อมูลเพิ่มของซ่อมบำรุง + แดชบอร์ดโครงการ ───── */
+const tbl = (T, tpl, now) => M.build(T[0].map((l, i) => ({ key: 'c' + i, label: l })), T.slice(1).map((r) => Object.fromEntries(r.map((v, i) => ['c' + i, v]))), tpl, now);
+test('โมเดลซ่อมบำรุง: ค่าปรับ SLA · จุดสั่งอะไหล่ · ใบรับรองช่าง · ที่พักและเบี้ยเลี้ยง', () => {
+  const T = [['เลขที่ใบงาน', 'ประเภทงาน', 'วันที่แจ้ง', 'สถานะ', 'ผู้รับผิดชอบ', 'ชื่ออะไหล่', 'ค่าเดินทาง', 'ค่าที่พัก', 'เบี้ยเลี้ยง', 'คงเหลือ', 'จุดสั่งซื้อ', 'ใบรับรองช่าง', 'ใบรับรองช่างหมดอายุ'],
+    ['A', 'CM', at(9, 1), 'เสร็จ', 'ช่าง ก', 'ลูกปืน', 500, 1000, 300, 9, 4, 'ไฟฟ้า', at(6, 1)],
+    ['B', 'CM', at(9, 9), 'เสร็จ', 'ช่าง ก', 'ลูกปืน', 0, 0, 0, 4, null, 'ไฟฟ้า', at(11, 1)],
+    ['C', 'CM', at(9, 3), 'เสร็จ', 'ช่าง ข', 'สายพาน', null, null, null, 8, 2, '', null]];
+  const m = tbl(T, 'maintenance'); expect(Object.keys(m.roles).length).toBe(T[0].length);
+  expect(m.rows[0].tv).toBe(1800); expect(m.rows[0].cost).toBe(1800); expect(m.rows[2].cost).toBeNull();
+  expect(M.stockOf(m.rows).map((p) => [p.k, p.n, p.min, p.low])).toEqual([['ลูกปืน', 4, 4, true], ['สายพาน', 8, 2, false]]); // ค่าล่าสุด, จุดสั่งใช้ของแถวก่อนถ้าแถวใหม่ว่าง
+  expect(M.certs(m.rows).map((q) => [q.who, +q.d])).toEqual([['ช่าง ก', +at(11, 1)]]); // ต่ออายุแล้ว = นับใบล่าสุด
+  const j = { open: false, rep: at(9, 1), pri: '', arr: null, back2: null, fix: 30 }, sla = { '': { fix: 4 } };
+  expect([M.fine(j, sla, at(9, 9), 500, 'job'), M.fine(j, sla, at(9, 9), 500, 'hour'), M.fine(j, sla, at(9, 9), 500, 'day'), M.fine(j, sla, at(9, 9), 500, 'day', 9)]).toEqual([500, 13000, 1000, 1500]);
+  expect(M.fine({ ...j, fix: 3 }, sla, at(9, 9), 500, 'job')).toBe(0);
+});
+
+const PJ = [['ประเภทรายการ', 'โครงการ', 'กิจกรรม', 'wbs', 'วันที่เริ่ม', 'กำหนดเสร็จ', 'ความคืบหน้า', 'สถานะ', 'ผู้รับผิดชอบ', 'มูลค่างาน', 'ใช้จริง', 'งานก่อนหน้า', 'ติดอยู่ที่', 'วันส่งมอบตามสัญญา', 'วันของถึง', 'จังหวัด', 'ค่าเดินทาง', 'ค่าที่พัก'],
+  ['งาน', 'โครงการ ก', 'เดินท่อ', 'A1', at(9, 1), at(9, 20), 100, 'เสร็จ', 'สมชาย', 100000, 90000, '', '', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ก', 'ติดตั้งตู้', 'A2', at(9, 21), at(9, 30), 50, 'กำลังทำ', 'สมชาย', 100000, 80000, 'A1', 'รอของ', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ก', 'ทดสอบ', 'A3', at(10, 11), at(10, 30), 0, 'ยังไม่เริ่ม', 'วิภา', 100000, 0, 'A2', '', at(10, 30), null, 'เชียงใหม่', null, null],
+  ['งาน', 'โครงการ ข', 'สำรวจ', 'B1', at(10, 1), at(10, 20), 60, 'กำลังทำ', 'วิภา', 50000, 20000, '', '', at(12, 1), null, 'ขอนแก่น', null, null],
+  ['งวดเงิน', 'โครงการ ก', 'งวด 1', 'M1', null, at(9, 25), null, '', '', 60000, null, 'A1', '', null, null, '', null, null],
+  ['งวดเงิน', 'โครงการ ก', 'งวด 2', 'M2', null, at(11, 1), null, '', '', 240000, null, 'A3', '', null, null, '', null, null],
+  ['จัดซื้อ', 'โครงการ ก', 'ตู้ควบคุม', 'B9', null, at(10, 12), null, '', '', null, null, 'A2', '', null, at(10, 15), '', null, null],
+  ['เอกสาร', 'โครงการ ข', 'ใบอนุญาตเข้าพื้นที่', 'D1', null, at(10, 1), null, '', '', null, null, '', '', null, null, '', null, null],
+  ['งานแก้', 'โครงการ ก', 'รอยต่อท่อ', 'F1', null, at(10, 12), null, 'เปิด', '', null, null, '', '', null, null, 'เชียงใหม่', null, null],
+  ['เดินทาง', 'โครงการ ก', 'เข้าไซต์', 'T1', at(9, 5), null, null, '', 'สมชาย', null, null, '', '', null, null, 'เชียงใหม่', 5000, 2000]];
+test('โมเดลโครงการ: คาดวันเสร็จจากงานที่ต้องรอ · งวดเงิน · แถวชนิดอื่นไม่ปนตัวเลขงาน', () => {
+  const now = at(10, 10), m = tbl(PJ, null, now); expect(m.tpl).toBe('project'); expect(Object.keys(m.roles).length).toBe(PJ[0].length);
+  expect([m.rows.length, m.xt.length]).toEqual([4, 6]);
+  const by = (n) => m.rows.find((x) => x.t === n), d = (x) => [x.getMonth() + 1, x.getDate()];
+  expect(d(by('ติดตั้งตู้').fe)).toEqual([10, 14]); // เหลือครึ่งของ 10 วัน นับจากวันนี้
+  expect(d(by('ทดสอบ').fe)).toEqual([11, 3]); // 20 วัน เริ่ม 15 ต.ค.
+  expect(by('เดินท่อ').nx).toBe(2);
+  const p = M.projects(m.rows); expect(p.map((q) => [q.n, q.slip, Math.round(q.act)])).toEqual([['โครงการ ก', 4, 50], ['โครงการ ข', -42, 60]]);
+  expect(m.xt.filter((x) => x.kd === 'bill').map(M.billOf)).toEqual(['can', 'wait']);
+  const loop = tbl([PJ[0], ['งาน', 'x', 'a', '1', at(9, 1), at(9, 5), 0, '', '', 1, 0, '2'], ['งาน', 'x', 'b', '2', at(9, 1), at(9, 5), 0, '', '', 1, 0, '1']], null, now); // รอกันเป็นวง ต้องไม่ค้าง
+  expect(loop.rows.every((x) => x.fe >= now || +M.dayStart(x.fe) >= +M.dayStart(now))).toBe(true);
+});
+
+test('แดชบอร์ดโครงการ: หมวดขึ้นตามข้อมูล · สัญญาคำนวณถูกและอยู่ต่อ · ดูเพิ่มกางค้าง · แผนงานพับได้', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'งานสร้าง', PJ);
+  const V = page.locator('#rdView'), cell = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBe(5);
+  await expect(cell('คาดส่งช้า')).toContainText('4'); await expect(V.locator('.rv-sc svg')).toBeVisible();
+  await expect(V.locator('[data-c="stuck"]')).toBeHidden(); await V.locator('.rv-more > summary').click(); await expect(V.locator('[data-c="stuck"]')).toContainText('รอของ');
+  await page.click('[data-sec="gt"]'); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(3);
+  await V.locator('.rv-gn .pj').nth(1).click(); await expect(V.locator('.rv-gx g[data-row]')).toHaveCount(4);
+  // ชื่อเดือนไม่โดนตัดที่ขอบและไม่ทับ "วันนี้" ไม่ว่าเลื่อนไปตรงไหน
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const z of ['m', 'd']) {
+    await page.click(`[data-a="gz"][data-val="${z}"]`);
+    const bad = await V.locator('.rv-gx').evaluate(async (gx) => { const out = []; let seen = 0; for (let s = 0; s <= gx.scrollWidth - gx.clientWidth; s += 9) { gx.scrollLeft = s; gx.dispatchEvent(new Event('scroll')); const b = gx.getBoundingClientRect(), t = gx.querySelector('.tt').getBoundingClientRect(); const v = [...gx.querySelectorAll('.mo')].filter((m) => m.style.visibility !== 'hidden').map((m) => m.getBoundingClientRect()).filter((r) => r.right > b.left && r.left < b.right); seen += v.length; if (v.some((r) => r.left < b.left || r.right > b.right + 1 || (r.left < t.right && r.right > t.left && r.top < t.bottom - 4 && r.bottom > t.top + 4))) out.push(s); } return seen ? out : 'ไม่มีชื่อเดือน'; });
+    expect(bad).toEqual([]);
+  }
+  await page.click('[data-a="gz"][data-val="m"]'); await page.setViewportSize({ width: 1280, height: 720 });
+  await V.locator('.rv-gn button[data-row]').first().click(); await expect(page.locator('dialog[open]')).toContainText('เดินท่อ'); await page.keyboard.press('Escape');
+  await page.click('#utilityHamburgerBtn'); await page.click('[data-trigger="contractBtn"]');
+  await page.fill('#rm-ret', '150'); await page.click('dialog[open] [data-ok]'); await expect(page.locator('dialog[open] .form-msg')).not.toBeEmpty();
+  await page.fill('#rm-ret', '5'); await page.fill('#rm-war', '12'); await page.fill('#rm-pen', '1000'); await page.click('dialog[open] [data-ok]');
+  await page.click('[data-sec="mo"]'); await expect(cell('วางบิลได้')).toContainText('60,000');
+  await expect(V).toContainText('15,000 บาท (5%)'); await expect(V).toContainText('4,000 บาท'); await expect(V).toContainText('3 พ.ย. 70');
+  await page.click('#rdSecs [data-sec="ppl"]'); await page.click('[data-sec="buy"]'); await expect(V).toContainText('ช้า 3 วัน');
+  await page.click('[data-sec="doc"]'); await expect(V).toContainText('เลย 9 วัน');
+  await page.click('#rdSecs [data-sec="pl"]'); await page.click('[data-sec="df"]'); await expect(V).toContainText('รอยต่อท่อ');
+  await page.click('[data-sec="tr"]'); await expect(cell('ค่าเดินทาง')).toContainText('7,000');
+  await page.click('#backHomeBtn'); await expect(page.locator('#resumeName')).toBeVisible(); await page.reload(); await page.click('#resumeBtn'); await page.click('#rdSecs [data-sec="ov"]');
+  await expect(V.locator('[data-c="stuck"]')).toBeVisible();
+  await page.click('[data-sec="mo"]'); await expect(V).toContainText('15,000 บาท (5%)');
+});
+
+test('แท็บกำหนดเอง: กล่องแรกขึ้นทันที · ทำซ้ำครั้งเดียว · สลับแท็บแล้วกล่องอยู่ · บันทึกแบบและเรียกกลับ', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="custom"]');
+  const n = () => page.evaluate(() => [window.TanotDashboard.getState().customWidgets.length, document.querySelectorAll('#customGrid .grid-stack-item').length]);
+  await expect(page.locator('#cuBar')).toBeHidden();
+  await page.click('[data-ce="add"]');
+  await page.click('.add-widget-pick [data-type="kpi"]');
+  await expect(page.locator('#customGrid .grid-stack-item')).toHaveCount(1);
+  await expect(page.locator('#cuBar')).toBeVisible();
+  await page.click('#customMoreBtn');
+  await page.click('.sh-menu [data-m="copy"]');
+  await expect.poll(n).toEqual([2, 2]);
+  await page.click('#viewTabs [data-view="table"]');
+  await page.click('#viewTabs [data-view="custom"]');
+  await expect.poll(n).toEqual([2, 2]);
+  await page.click('#customMoreBtn');
+  await page.click('.sh-menu [data-m="save"]');
+  await page.fill('#whiteTextPromptInput', 'A');
+  await page.click('[data-wapply]');
+  await page.click('#customGrid .grid-stack-item >> nth=0 >> .w-del');
+  await page.click('#customGrid .grid-stack-item >> nth=0 >> .w-del');
+  await expect(page.locator('#cuBar')).toBeHidden();
+  await page.click('[data-ce="saved"]');
+  await page.click('.cu-saved [data-load="0"]');
+  await expect.poll(n).toEqual([2, 2]);
+  // จอแคบเรียงตามลำดับของจอใหญ่ และหมุนจอไปกลับแล้วตำแหน่งเดิมไม่เปลี่ยน
+  const pos = () => page.evaluate(() => JSON.stringify(window.TanotDashboard.getState().customWidgets.map((w) => [w.x, w.y, w.w, w.h])));
+  const before = await pos();
+  await page.setViewportSize({ width: 360, height: 780 });
+  await expect.poll(() => page.evaluate(() => { const g = document.querySelector('#customGrid'), W = window.TanotDashboard.getState().customWidgets.slice().sort((a, b) => a.y - b.y || a.x - b.x).map((w) => w.id);
+    return [...g.querySelectorAll('.grid-stack-item')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => e.getAttribute('gs-id')).join() === W.join() && new Set([...g.querySelectorAll('.grid-stack-item')].map((e) => e.getBoundingClientRect().left)).size === 1; })).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.setViewportSize({ width: 1100, height: 780 });
+  await expect.poll(n).toEqual([2, 2]);
+  expect(await pos()).toBe(before);
+});
+
+test('ตัวเลขจากสูตร: คำนวณจริงไม่ใช่จำนวนแถว · แปลไทย · สูตรผิดบันทึกไม่ได้ · ยกเลิกไม่เปลี่ยน · เปลี่ยนชื่อแล้วกล่องตาม', async ({ page }) => {
+  await openSheet(page, 'x', [['Project', 'Actual Progress', 'SPI', 'Budget', 'Cost'], ['A', 0.2, 0.8, 100, 50], ['B', 0.6, 1.2, 100, 40], ['C', 0.7, 1, 200, 10]]);
+  await page.click('#viewTabs [data-view="custom"]');
+  const add = async (v) => { await page.click('[data-ce="add"], #addWidgetBtn >> visible=true'); await page.click('[data-special="measure"]'); await page.click(`input[name="measure-choice"][value="${v}"]`); await page.click('[data-yes]'); };
+  const box = (n) => page.locator('#customGrid .grid-stack-item').filter({ has: page.locator('.wt-label', { hasText: new RegExp(`^${n}$`) }) }).locator('.wt-val');
+  await add('SPI'); await expect(box('SPI')).toHaveText('1');
+  await add('Actual Progress'); await expect(box('ความคืบหน้าจริง')).toHaveText('50%');
+  await add('Total Rows'); await expect(box('จำนวนแถว')).toHaveText('3');
+  const studio = async () => { await page.click('#customMoreBtn'); await page.click('.sh-menu [data-m="bi"]'); await page.click('[data-bit="measures"]'); };
+  const row = (i) => page.locator('.bi-measure-row').nth(i);
+  await studio();
+  await expect(page.locator('.bi-studio-tabs .tab')).toHaveText(['คอลัมน์', 'สูตร', 'กราฟ', 'ตรวจ']);
+  expect(await page.locator('#dashboardMappingModal').innerText()).not.toMatch(/Measure|Model|Quality|Cancel|Save|Number|Percent/);
+  await page.click('#biAddM'); await page.fill('.bi-measure-row:last-child .bm-expr', 'SUM([Nope])'); await page.click('.bi-save');
+  await expect(page.locator('#biMsg')).toContainText('Nope');
+  await page.fill('.bi-measure-row:last-child .bm-expr', 'SUM([Cost]) / SUM([Budget])'); await page.fill('.bi-measure-row:last-child .bm-name', 'ใช้เงิน'); await page.locator('.bi-measure-row:last-child .bm-format').selectOption('percent');
+  await page.click('[data-bit="model"]'); await page.click('[data-bit="measures"]'); // เปลี่ยนแท็บแล้วค่าที่พิมพ์ยังอยู่
+  await page.click('.bi-save'); await expect(page.locator('#dashboardMappingModal')).toBeHidden();
+  await add('ใช้เงิน'); await expect(box('ใช้เงิน')).toHaveText('25%');
+  const spi = await page.evaluate(() => window.TanotDashboard.getState().bi.measures.findIndex((m) => m.name === 'SPI'));
+  await studio(); await row(spi).locator('.bm-name').fill('ทิ้ง'); await page.click('.bi-cancel'); await expect(box('SPI')).toHaveText('1');
+  await studio(); await row(spi).locator('.bm-name').fill('ดัชนี'); await page.click('.bi-save'); await expect(box('ดัชนี')).toHaveText('1');
+  // แก้สี/ชื่อกล่องแล้วยังเป็นสูตร ไม่กลายเป็นจำนวนแถว
+  await page.locator('#customGrid .grid-stack-item').filter({ hasText: 'ดัชนี' }).locator('.w-edit').click(); await page.click('#filterPopover .fp-apply'); await expect(box('ดัชนี')).toHaveText('1');
+});

@@ -12,16 +12,19 @@
 1 แถวใน `GAMES` (`id`, `cat`, `href`, `meta`) + ชื่อใน STR ทั้ง th/en + สีประจำเกม `.g-<id>` ใน `game-theme.css` + ภาพ 2 ไฟล์ · ไม่มี `href` = "เร็วๆ นี้" กดไม่ได้ · หมวดสร้างจากเกมที่มีอยู่ จึงไม่มีหมวดว่าง · `meta` ใช้ข้อมูลจริงของผู้เล่นผ่าน `TanotData.read` เท่านั้น ห้ามใส่ตัวเลขสมมติ (ยอดคนเล่น คะแนน ดาว)
 - ใส่เฉพาะเกมที่กดแล้วเข้าเล่นได้ทันที (`languages.html` จึงไม่อยู่ในรายการ — เปิดโหมดเกมตรงๆ ไม่ได้)
 
-## ข้อยกเว้นจากกฎธีมกลาง (เฉพาะ 2 หน้านี้)
-- `theme-guards.mjs` ไม่นับสีใน `game-theme.css` เพราะเป็นไฟล์ token แบบเดียวกับ `theme.css` · ใช้ได้เฉพาะหน้าใน `GAME_PAGES` (`games.html`, `rpg.html`) หน้าอื่นลิงก์ไฟล์นี้ = `repo-guards` ล้ม · `<style>` ของ 2 หน้านี้ยังห้ามมีสี hex/rgb และห้ามนิยาม `.btn` เหมือนหน้าอื่น
+## ข้อยกเว้นจากกฎธีมกลาง (เฉพาะหน้าเกม)
+- `theme-guards.mjs` ไม่นับสีใน `game-theme.css` เพราะเป็นไฟล์ token แบบเดียวกับ `theme.css` · ใช้ได้เฉพาะหน้าใน `GAME_PAGES` (`games.html`, `rpg.html`, `codespace.html`, `coding.html`, `typing.html`) หน้าอื่นลิงก์ไฟล์นี้ = `repo-guards` ล้ม · `<style>` ของ 2 หน้านี้ยังห้ามมีสี hex/rgb และห้ามนิยาม `.btn` เหมือนหน้าอื่น
 - หน้าเกมเป็นโทนมืดชุดเดียว ไม่เปลี่ยนตามสว่าง/มืดหรือสีเน้นของเว็บ · คอนทราสต์ เป้ากด ขนาดตัวอักษรยังต้องผ่าน `theme-audit` เท่าหน้าอื่น (baseline 0)
 - `rpg.html` ซ่อนแถบเว็บ/ฟุตเตอร์/ปุ่มแชทตั้งแต่หน้าไตเติล จึงต้องมีปุ่มกลับ `games.html` และปุ่มสลับภาษา `#rpg-lang` ของตัวเอง (`NO_NAV` ใน `tests/helpers.js`)
 - แอนิเมชันเข้าฉาก/เอียงการ์ด/ภาพขยายใช้ได้เฉพาะ 2 หน้านี้ · ขยับเฉพาะ `transform`/`opacity` · `prefers-reduced-motion` = ปิดทั้งหมดและลิงก์ทำงานแบบปกติ
 
+- `typing.html` ใช้โครงเดียวกัน ภาษาของเว็บอยู่ในกล่องตั้งค่า สีอยู่ใน `body.game.keytown` ปกสร้างจาก `tools/typing/render-cover.mjs` (ไม่ใช่ Blender) — กฎเต็ม `docs/rules/typing.md`
+- `codespace.html` ใช้โครงเดียวกันกับ `rpg.html` (ซ่อนแถบเว็บ, ปุ่ม `#cs-back` + `#cs-lang`) สีอวกาศอยู่ใน `body.game.space` — กฎเต็ม `docs/rules/codespace.md`
+
 ## สร้างภาพใหม่
 ```
 node tools/rpg-models/render-sprites.mjs --meshes heroes.json
-blender -b -P tools/rpg-models/render_covers.py -- --meshes heroes.json --out assets [--only title,typing] [--draft]
+blender -b -P tools/rpg-models/render_covers.py -- --meshes heroes.json --out assets [--only title] [--draft]
 ```
 ฉาก/วัตถุทุกชิ้นสร้างจากโค้ดในสคริปต์ ตัวละครเป็นโมเดลเดียวกับในเกม (`models3d.js`) — ห้ามใช้ภาพจากเกม/เว็บอื่น · โลโก้ `assets/rpg/title/logo.svg` เป็นเส้นล้วน ไม่ใช้ฟอนต์
 

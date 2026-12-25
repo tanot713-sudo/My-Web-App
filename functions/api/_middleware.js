@@ -86,11 +86,20 @@ async function verify(token, env) {
   return { email };
 }
 
+/* กัน CSRF ทุก endpoint ที่เดียว: เบราว์เซอร์แนบ Origin มากับคำขอเขียนเสมอ — ไม่ตรงโดเมนเรา (รวม "null") = ปฏิเสธ
+   ไม่มี Origin = ไม่ได้มาจากหน้าเว็บอื่น (เช่น tools/ocr-eval) → ให้ด่าน JWT ตัดสินต่อ */
+function crossSiteWrite(request) {
+  if (request.method === 'GET' || request.method === 'HEAD') return false;
+  const origin = request.headers.get('Origin');
+  return !!origin && origin !== new URL(request.url).origin;
+}
+
 export async function onRequest(context) {
   const { request, env } = context;
   if (!env.ACCESS_AUD || !env.TEAM_DOMAIN || !env.OWNER_EMAIL) {
     return json(500, { error: 'Access config missing (ACCESS_AUD / TEAM_DOMAIN / OWNER_EMAIL)' });
   }
+  if (crossSiteWrite(request)) return json(403, { error: 'Forbidden origin' });
   const token = readToken(request);
   if (!token) return json(401, { error: 'Not signed in' });
 

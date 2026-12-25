@@ -1,19 +1,8 @@
-# TOEIC Part 1 illustrations
+# TOEIC Part 1 pictures
 
-These 6 SVG illustrations are from [unDraw](https://undraw.co) (by Katerina
-Limpitsouni), obtained via the npm package
-[`undraw-svg`](https://www.npmjs.com/package/undraw-svg) (MIT licensed
-compilation, © Evo Mark Ltd). unDraw illustrations are free to use for any
-purpose without attribution required; this note is kept anyway for
-provenance.
+Twenty-four AI-generated pictures (not photographs), made by the site owner in Google
+Gemini on 2026-12-24 and scaled to 1200x800 WebP. Google's terms say it does not
+claim ownership of generated content: https://policies.google.com/terms
 
-Used in `languages.html`'s TOEIC Part 1 (Photo Description) practice
-section, in place of real photographs (no licensed stock-photo library is
-available in this project).
-
-- `newspaper.svg`
-- `meeting.svg`
-- `businesswoman.svg`
-- `delivery-truck.svg`
-- `business-call.svg`
-- `maintenance.svg`
+Used by `ToeicPhoto` in `languages.jsx`. Look at the picture before writing its
+choices: the wrong choices name things that are visible but that nobody is doing.

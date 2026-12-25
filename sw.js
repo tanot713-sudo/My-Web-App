@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v796';
+const CACHE = 'ome-v861';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -102,6 +102,8 @@ const PRECACHE = [
   './ai-chat-worker.js',
   './asr-worker.js',
   './asr-calc.js',
+  './rec-calc.js',
+  './rec-page.js',
   './tts-normalize.js',
   './audio-gain.js',
   './tts-long.js',
@@ -161,14 +163,25 @@ const PRECACHE = [
   './craft-frame.html',
   './craft-frame.js',
   './craft-touch.js',
+  './craft-touch-cad.js',
   './games.html', './games.js', './game-scene.js', './game-theme.css',
+  './codespace.html', './codespace.js', './codespace-make.html', './codespace-make.js', './codespace-make-core.js', './codespace-make-cards.js', './code-tutor.js', './codespace-core.js', './codespace-art.js', './codespace-web.js', './codespace-3d.js', './codespace-worker.js', './codespace-py.js', './codespace-pyd.js', './codespace-screen.js', './codespace-node.js', './codespace-git.js', './codespace-ts.js', './codespace-rust.js', './codespace-java-run.js', './codespace-java.js', './codespace-sh.js', './codespace-react.js', './codespace-docker.js', './codespace-ai.js', './codespace-plot.js', './codespace-qa.js', './codespace-go.js', './codespace-go-worker.js', './codespace-xl.js', './codespace-react-dom.js', './codespace-react-worker.js', './codespace-ts-worker.js', './codespace-node-worker.js', './codespace-sql.js', './codespace-sql-worker.js', './codespace-py-worker.js',
   './rpg.html', './rpg-start.js', './rpg-save.js', './rpg-input.js', './rpg-touch.js', './rpg-text.js', './rpg-content.js', './rpg-core.js', './rpg-story.js', './rpg-art.js', './rpg-migrate.js', './rpg-window.js', './rpg-ui.js', './rpg-yant.js', './rpg-path.js', './rpg-scroll.js', './rpg-school.js', './rpg-palette.js', './rpg-sprites.js', './rpg-main.js',
+  './apps.html', './apps.js', './craft-continue.js', './craft-load.js',
+  './docs/app-icons/verbo.svg', './docs/app-icons/pagino.svg', './docs/app-icons/plano.svg', './docs/app-icons/excel.svg',
+  './docs/app-icons/slides.svg', './docs/app-icons/extract-text.svg', './docs/app-icons/doc-check.svg', './docs/app-icons/compare.svg', './docs/app-icons/speech.svg', './docs/app-icons/cad.svg', './docs/app-icons/estimate.svg', './docs/app-icons/repairs.svg', './docs/app-icons/electrical.svg', './docs/app-icons/reports.svg',
   './pdf-pro.html',
   './pdf-pro.js',
   './excel-pro.html',
   './excel-pro.js',
   './word-pro.html',
   './word-pro.js', './word-pro-tools.js', './word-pro-legal.js', './meeting-summary.js',
+  './cad-legacy.js',
+  './assets/cad/template-a4-landscape.dxf',
+  './assets/cad/template-a4-portrait.dxf',
+  './assets/cad/template-a3-landscape.dxf',
+  './assets/cad/template-a1-landscape.dxf',
+  './assets/cad/blocks-th.dxf',
   './cad-pro.html',
   './cad-pro.js',
   CRAFT_MANIFEST,
@@ -198,24 +211,23 @@ const PRECACHE = [
   './cad3d.js',
   './report-dashboard.html',
   './report-dashboard.utils.js',
-  './report-dashboard.performance.js',
+  './report-dashboard.model.js',
+  './report-dashboard.view.js',
+  './report-dashboard.mnt.js',
+  './report-dashboard.prj.js',
+  './report-dashboard.client.js',
+  './report-dashboard.view.css',
+  './report-dashboard.map.js',
+  './thai-provinces.js',
   './report-dashboard.core.js',
-  './report-dashboard.modules.js',
   './report-dashboard.mntsrc.js',
   './report-dashboard.bi-plus.js',
-  './report-dashboard.projectcontrol.js',
-  './report-dashboard.safety.js',
-  './report-dashboard.hr.js',
-  './report-dashboard.itops.js',
-  './report-dashboard.maintenance.js',
-  './report-dashboard.lawfirm.js',
-  './report-dashboard.risk.js',
-  './report-dashboard.finance.js',
-  './report-dashboard.reading.js',
-  './report-dashboard.kpidashboard.js',
-  './report-dashboard.organizational.js',
   './typing.html',
   './typing.js',
+  './typing-town.js',
+  './typing-game.js',
+  './typing-3d.js',
+  './typing-people.js',
   './coding.html',
   './coding.js',
   './coding-solutions.js',
@@ -228,9 +240,10 @@ const PRECACHE = [
   './sports.js',
   './sports-log.js',
   './cooking.html',
-  './cooking.js',
+  './cooking.js', './cook-reel.js',
   './cooking-plan.js',
   './cooking-plan-calc.js',
+  './cook-theme.css', './cook-str.js', './cook-art.js', './cook-scene.js', './cook-play.js', './cook-gear.js', './cook-home.js', // ภาพ assets/cooking/ อยู่ RPG_CACHE
   './extract-text.html',
   './extract-text.js',
   './word.html',
@@ -546,7 +559,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1) {
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
     e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());

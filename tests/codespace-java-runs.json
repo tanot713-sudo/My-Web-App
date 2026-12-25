@@ -1,0 +1,617 @@
+[
+ {
+  "code": "class Main {\n  public static void main(String[] args) {\n    System.out.println(\"Hello crew\");\n  }\n}",
+  "ok": true,
+  "out": "Hello crew\n"
+ },
+ {
+  "code": "class Main {\n  public static void main(String[] args) {\n    \n  }\n}",
+  "ok": true,
+  "out": ""
+ },
+ {
+  "code": "class Check { static int power() {\n  int battery = 100;\n  return battery;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + power()); } }\n",
+  "ok": true,
+  "out": "@@100\n"
+ },
+ {
+  "code": "class Check { static int power() {\n  \n  return battery;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + power()); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return n * 2;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": true,
+  "out": "@@8\n@@0\n@@42\n@@-6\n"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  \n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "missing return statement"
+ },
+ {
+  "code": "class Check { static String mood(int power) {\n  if (power < 20) {\n    return \"sleep\";\n  }\n  return \"go\";\n}\n public static void main(String[] args) { System.out.println(\"@@\" + mood(5)); System.out.println(\"@@\" + mood(80)); System.out.println(\"@@\" + mood(20)); System.out.println(\"@@\" + mood(19)); System.out.println(\"@@\" + mood(0)); } }\n",
+  "ok": true,
+  "out": "@@sleep\n@@go\n@@go\n@@sleep\n@@sleep\n"
+ },
+ {
+  "code": "class Check { static String mood(int power) {\n  if () {\n    return \"sleep\";\n  }\n  return \"go\";\n}\n public static void main(String[] args) { System.out.println(\"@@\" + mood(5)); System.out.println(\"@@\" + mood(80)); System.out.println(\"@@\" + mood(20)); System.out.println(\"@@\" + mood(19)); System.out.println(\"@@\" + mood(0)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "illegal start of expression"
+ },
+ {
+  "code": "class Check { static int total(int[] bolts) {\n  int sum = 0;\n  for (int i = 0; i < bolts.length; i++) {\n    sum += bolts[i];\n  }\n  return sum;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + total(new int[] {5, 3, 2})); System.out.println(\"@@\" + total(new int[] {7})); System.out.println(\"@@\" + total(new int[] {})); System.out.println(\"@@\" + total(new int[] {4, -4, 1})); } }\n",
+  "ok": true,
+  "out": "@@10\n@@7\n@@0\n@@1\n"
+ },
+ {
+  "code": "class Check { static int total(int[] bolts) {\n  int sum = 0;\n  \n  return sum;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + total(new int[] {5, 3, 2})); System.out.println(\"@@\" + total(new int[] {7})); System.out.println(\"@@\" + total(new int[] {})); System.out.println(\"@@\" + total(new int[] {4, -4, 1})); } }\n",
+  "ok": true,
+  "out": "@@0\n@@0\n@@0\n@@0\n"
+ },
+ {
+  "code": "class Check { static boolean same(String a, String b) {\n  return a.equals(b);\n}\nstatic String typed(String s) { return new String(s); } public static void main(String[] args) { System.out.println(\"@@\" + same(\"Bolt\", typed(\"Bolt\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"Nut\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"bolt\"))); } }\n",
+  "ok": true,
+  "out": "@@true\n@@false\n@@false\n"
+ },
+ {
+  "code": "class Check { static boolean same(String a, String b) {\n  return a == b;\n}\nstatic String typed(String s) { return new String(s); } public static void main(String[] args) { System.out.println(\"@@\" + same(\"Bolt\", typed(\"Bolt\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"Nut\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"bolt\"))); } }\n",
+  "ok": true,
+  "out": "@@false\n@@false\n@@false\n"
+ },
+ {
+  "code": "class Robot {\n  String name = \"Bolt\";\n  int power = 100;\n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot().name); System.out.println(\"@@\" + new Robot().power); } }\n",
+  "ok": true,
+  "out": "@@Bolt\n@@100\n"
+ },
+ {
+  "code": "class Robot {\n  String name = \"Bolt\";\n  \n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot().name); System.out.println(\"@@\" + new Robot().power); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Robot {\n  String name;\n  Robot(String name) {\n    this.name = name;\n  }\n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot(\"Bolt\").name); System.out.println(\"@@\" + new Robot(\"Nut\").name); } }\n",
+  "ok": true,
+  "out": "@@Bolt\n@@Nut\n"
+ },
+ {
+  "code": "class Robot {\n  String name;\n  Robot(String name) {\n    \n  }\n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot(\"Bolt\").name); System.out.println(\"@@\" + new Robot(\"Nut\").name); } }\n",
+  "ok": true,
+  "out": "@@null\n@@null\n"
+ },
+ {
+  "code": "class Robot {\n  String job() { return \"walk\"; }\n}\nclass Flyer extends Robot {\n  String job() { return \"fly\"; }\n}\nclass Check { static String send(Robot r) { return r.job(); } public static void main(String[] args) { System.out.println(\"@@\" + new Robot().job()); System.out.println(\"@@\" + new Flyer().job()); System.out.println(\"@@\" + send(new Flyer())); } }\n",
+  "ok": true,
+  "out": "@@walk\n@@fly\n@@fly\n"
+ },
+ {
+  "code": "class Robot {\n  String job() { return \"walk\"; }\n}\nclass Flyer  {\n  \n}\nclass Check { static String send(Robot r) { return r.job(); } public static void main(String[] args) { System.out.println(\"@@\" + new Robot().job()); System.out.println(\"@@\" + new Flyer().job()); System.out.println(\"@@\" + send(new Flyer())); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 7,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Team {\n  static int ready(ArrayList<Robot> team) {\n    int count = 0;\n    for (Robot r : team) {\n      if (r.power >= 50) {\n        count++;\n      }\n    }\n    return count;\n  }\n}\nclass Robot {\n  int power;\n}\nclass Check { static ArrayList<Robot> team(int a, int b, int c) { ArrayList<Robot> t = new ArrayList<>(); t.add(robot(a)); t.add(robot(b)); t.add(robot(c)); return t; } static Robot robot(int p) { Robot r = new Robot(); r.power = p; return r; } public static void main(String[] args) { System.out.println(\"@@\" + Team.ready(team(80, 20, 60))); System.out.println(\"@@\" + Team.ready(team(50, 10, 5))); System.out.println(\"@@\" + Team.ready(team(49, 0, 1))); System.out.println(\"@@\" + Team.ready(team(90, 90, 51))); } }\n",
+  "ok": true,
+  "out": "@@2\n@@1\n@@0\n@@3\n"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Team {\n  static int ready(ArrayList<Robot> team) {\n    int count = 0;\n    \n    return count;\n  }\n}\nclass Robot {\n  int power;\n}\nclass Check { static ArrayList<Robot> team(int a, int b, int c) { ArrayList<Robot> t = new ArrayList<>(); t.add(robot(a)); t.add(robot(b)); t.add(robot(c)); return t; } static Robot robot(int p) { Robot r = new Robot(); r.power = p; return r; } public static void main(String[] args) { System.out.println(\"@@\" + Team.ready(team(80, 20, 60))); System.out.println(\"@@\" + Team.ready(team(50, 10, 5))); System.out.println(\"@@\" + Team.ready(team(49, 0, 1))); System.out.println(\"@@\" + Team.ready(team(90, 90, 51))); } }\n",
+  "ok": true,
+  "out": "@@0\n@@0\n@@0\n@@0\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nSystem.out.println(7 / 2);\nSystem.out.println(-7 / 2);\nSystem.out.println(-7 % 3);\nSystem.out.println(7 / 2.0);\nSystem.out.println(1 + 2 + \"a\" + 1 + 2);\nSystem.out.println(2147483647 + 1);\nSystem.out.println(100000 * 100000);\nSystem.out.println(0.1 + 0.2);\nSystem.out.println(1000.0 > 2);\nSystem.out.println(10.0);\nSystem.out.println(1.0 / 0);\nSystem.out.println(12345678.9 * 10);\nSystem.out.println(0.0001);\nSystem.out.println((int) 3.99);\nSystem.out.println((int) -3.99);\nSystem.out.println((double) 1 / 4);\nSystem.out.println(5 > 3 && !(2 == 3) || false);\nSystem.out.println(true ? 1 : 2);\nSystem.out.println(-(-5));\nSystem.out.println(Math.max(3, 4.5));\nSystem.out.println(Math.abs(-4));\nSystem.out.println(Math.min(2, 1));\n  }\n}\n",
+  "ok": true,
+  "out": "3\n-3\n-1\n3.5\n3a12\n-2147483648\n1410065408\n0.30000000000000004\ntrue\n10.0\nInfinity\n1.23456789E8\n1.0E-4\n3\n-3\n0.25\ntrue\n1\n5\n4.5\n4\n1\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nint x = 5; x += 2.7; System.out.println(x); x -= 1; x *= 3; x /= 4; x %= 3; System.out.println(x); int y = x++ + ++x; System.out.println(y + \" \" + x); double d = 5; d++; System.out.println(d); String t = \"a\"; t += 1; t += 2.0; t += true; t += null; System.out.println(t);\n  }\n}\n",
+  "ok": true,
+  "out": "7\n1\n4 3\n6.0\na12.0truenull\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nString a = \"Bolt\"; String b = \"Bo\" + \"lt\"; String c = new String(\"Bolt\"); String d = \"Bo\"; d = d + \"lt\";System.out.println(a == b);System.out.println(a == c);System.out.println(a == d);System.out.println(a.equals(d));System.out.println(a.length());System.out.println(a.toUpperCase());System.out.println(a.contains(\"ol\"));System.out.println(a.startsWith(\"Bo\"));System.out.println(\"\".isEmpty());System.out.println(a.equalsIgnoreCase(\"bolt\"));System.out.println(a.equals(null));\n  }\n}\n",
+  "ok": true,
+  "out": "true\nfalse\nfalse\ntrue\n4\nBOLT\ntrue\ntrue\ntrue\ntrue\nfalse\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nint n = 0; while (true) { n++; if (n == 3) continue; if (n > 5) break; System.out.println(n); } for (int i = 3; i > 0; i--) for (int j = 0; j < i; j++) n += j; System.out.println(n);\n  }\n}\n",
+  "ok": true,
+  "out": "1\n2\n4\n5\n10\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nint[] a = {3, 1, 2}; int[] b = new int[3]; b[1] = a[0]; a[2]++; System.out.println(a[2] + b[1] + b[0] + b.length); for (int v : a) System.out.print(v + \",\"); String[] w = new String[2]; System.out.println(w[0]); boolean[] f = new boolean[1]; System.out.println(f[0]);\n  }\n}\n",
+  "ok": true,
+  "out": "9\n3,1,3,null\nfalse\n"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Main {\n  public static void main(String[] args) {\nArrayList<Integer> l = new ArrayList<>(); l.add(5); l.add(7); l.add(0, 1); l.set(1, 9); System.out.println(l);System.out.println(l.size() + l.get(2)); l.remove(0); System.out.println(l.contains(9)); int sum = 0; for (int v : l) sum += v; System.out.println(sum); ArrayList<String> q = new ArrayList<String>(); q.add(\"x\"); q.remove(\"x\"); System.out.println(q.isEmpty());\n  }\n}\n",
+  "ok": true,
+  "out": "[1, 9, 7]\n10\ntrue\n16\ntrue\n"
+ },
+ {
+  "code": "class A { static int made = 0; int n = 2; A(int n) { this.n += n; made++; } String hi() { return \"A\"; } int twice() { return size() * 2; } int size() { return 1; } }\nclass B extends A { private final int k; B(int k) { super(k * 10); this.k = k; } @Override String hi() { return \"B\"; } int size() { return k; } String base() { return super.hi() + k; } public String toString() { return \"B#\" + k; } }\nclass Main {\n  public static void main(String[] args) {\nA a = new B(3); System.out.println(a.hi() + a.n + A.made);System.out.println(a.twice());System.out.println(a); B b = new B(1); System.out.println(b.base());System.out.println(A.made);\n  }\n}\n",
+  "ok": true,
+  "out": "B321\n6\nB#3\nA1\n2\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\nSystem.out.println(Main.f(1));System.out.println(f(1.0));System.out.println(f(\"s\"));System.out.println(fact(10));\n  }\n  static String f(int n) { return \"int\"; } static String f(double n) { return \"double\"; } static String f(String n) { return \"str\"; }\n  static int fact(int n) { return n <= 1 ? 1 : n * fact(n - 1); }\n}\n",
+  "ok": true,
+  "out": "int\ndouble\nstr\n3628800\n"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = \"a\";\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: String cannot be converted to int"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 1.5;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: possible lossy conversion from double to int"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    String s = 5;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: int cannot be converted to String"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    boolean b = 1;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: int cannot be converted to boolean"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 1; int x = 2;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "variable x is already defined in method main(String[])"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    final int x = 1; x = 2;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot assign a value to final variable x"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    System.out.printn(\"a\");\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    system.out.println(\"a\");\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "package system does not exist"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    string s = \"a\";\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    System.out.println(\"a\")\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "';' expected"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    System.out.println(\"a);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "unclosed string literal"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 5; x * 2;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "not a statement"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    if (1) { }\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: int cannot be converted to boolean"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 5; if (x = 5) { }\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: int cannot be converted to boolean"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    String s = \"a\" - \"b\";\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "bad operand types for binary operator '-'"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    boolean b = \"a\" > \"b\";\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "bad operand types for binary operator '>'"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int[] a = {1, 2}; System.out.println(a[2]);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int[] a = {1}; a.push(2);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 1 / 0;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "Exception in thread \"main\" java.lang.ArithmeticException: / by zero"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    String s = null; System.out.println(s.length());\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "Exception in thread \"main\" java.lang.NullPointerException: Cannot invoke \"String.length()\" because \"<local1>\" is null"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    ArrayList<int> l;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    ArrayList<String> l = new ArrayList<>();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    Robot r = new Robot();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    while (true) { } int x = 1;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "unreachable statement"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    return 5;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: unexpected return value"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x; System.out.println(x);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "variable x might not have been initialized"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 5; x.length();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "int cannot be dereferenced"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    break;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "break outside switch or loop"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    for (int i = 0; i < 3; i++) int y = i;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "variable declaration not allowed here"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    this.go();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "non-static variable this cannot be referenced from a static context"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    boolean b = 1 == \"a\";\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "bad operand types for binary operator '=='"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int n = Math.max(1);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "no suitable method found for max(int)"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    else { }\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "'else' without 'if'"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int x = 99999999999;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "integer number too large"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int class = 1;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "not a statement"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    for (int v : 5) { }\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "for-each not applicable to expression type"
+ },
+ {
+  "code": "\nclass Main {\n  public static void main(String[] args) {\n    System.out.print(\"\");\n    int[] a = {1, \"b\"};\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: String cannot be converted to int"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Main {\n  public static void main(String[] args) {\nArrayList<Integer> l = new ArrayList<>(); l.add(1); l.add(\"a\");\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "incompatible types: String cannot be converted to Integer"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Main {\n  public static void main(String[] args) {\nArrayList<Integer> l = new ArrayList<>();\n l.get(0);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "Exception in thread \"main\" java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Main {\n  public static void main(String[] args) {\nArrayList<Integer> l = new ArrayList<>(); l.add(1); l.add(2); l.add(3);\n for (int v : l) l.add(4);\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "Exception in thread \"main\" java.util.ConcurrentModificationException"
+ },
+ {
+  "code": "class A { private int n; }\nclass Main {\n  public static void main(String[] args) {\nnew A().n = 1;\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "n has private access in A"
+ },
+ {
+  "code": "class A { void go() { } }\nclass Main {\n  public static void main(String[] args) {\nA.go();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "non-static method go() cannot be referenced from a static context"
+ },
+ {
+  "code": "class A { A(int n) { } }\nclass Main {\n  public static void main(String[] args) {\nA a = new A();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "constructor A in class A cannot be applied to given types;"
+ },
+ {
+  "code": "class A { A(int n) { } }\nclass B extends A { }\nclass Main {\n  public static void main(String[] args) {\n\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "constructor A in class A cannot be applied to given types;"
+ },
+ {
+  "code": "class A { void go() { } }\nclass B extends A {\n  @Override\n  void og() { }\n}\nclass Main {\n  public static void main(String[] args) {\n\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "method does not override or implement a method from a supertype"
+ },
+ {
+  "code": "class A { int go() { return 1; } }\nclass B extends A { String go() { return \"\"; } }\nclass Main {\n  public static void main(String[] args) {\n\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "go() in B cannot override go() in A"
+ },
+ {
+  "code": "class A { }\nclass B extends A { }\nclass Main {\n  public static void main(String[] args) {\nB b = new A();\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 5,
+  "says": "incompatible types: A cannot be converted to B"
+ },
+ {
+  "code": "class A { go() { } }\nclass Main {\n  public static void main(String[] args) {\n\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 1,
+  "says": "invalid method declaration; return type required"
+ },
+ {
+  "code": "class A { void go() { } void go() { } }\nclass Main {\n  public static void main(String[] args) {\n\n  }\n}\n",
+  "ok": false,
+  "out": "",
+  "line": 1,
+  "says": "method go() is already defined in class A"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  n * 2;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "not a statement"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  n = n * 2;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "missing return statement"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return m * 2;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return \"8\";\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "incompatible types: String cannot be converted to int"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return n * 2\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "';' expected"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return n * 2;\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "illegal start of expression"
+ },
+ {
+  "code": "class Check { static String mood(int power) {\n  if (power < 20) {\n    return \"sleep\";\n  }\n  int z = 1;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + mood(5)); System.out.println(\"@@\" + mood(80)); System.out.println(\"@@\" + mood(20)); System.out.println(\"@@\" + mood(19)); System.out.println(\"@@\" + mood(0)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "missing return statement"
+ },
+ {
+  "code": "class Check { static int total(int[] bolts) {\n  int sum = 0;\n  for (int i = 0; i <= bolts.length; i++) {\n    sum += bolts[i];\n  }\n  return sum;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + total(new int[] {5, 3, 2})); System.out.println(\"@@\" + total(new int[] {7})); System.out.println(\"@@\" + total(new int[] {})); System.out.println(\"@@\" + total(new int[] {4, -4, 1})); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 4,
+  "says": "Exception in thread \"main\" java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3"
+ },
+ {
+  "code": "class Check { static int total(int[] bolts) {\n  int sum = 0;\n  for (int i = 1; i < bolts.length; i++) {\n    sum += bolts[i];\n  }\n  return sum;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + total(new int[] {5, 3, 2})); System.out.println(\"@@\" + total(new int[] {7})); System.out.println(\"@@\" + total(new int[] {})); System.out.println(\"@@\" + total(new int[] {4, -4, 1})); } }\n",
+  "ok": true,
+  "out": "@@5\n@@0\n@@0\n@@-3\n"
+ },
+ {
+  "code": "class Check { static boolean same(String a, String b) {\n  return a.equal(b);\n}\nstatic String typed(String s) { return new String(s); } public static void main(String[] args) { System.out.println(\"@@\" + same(\"Bolt\", typed(\"Bolt\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"Nut\"))); System.out.println(\"@@\" + same(\"Bolt\", typed(\"bolt\"))); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Robot {\n  String name = \"Bolt\";\n  Int power = 100;\n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot().name); System.out.println(\"@@\" + new Robot().power); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Robot {\n  String name;\n  Robot(String name) {\n    name = name;\n  }\n}\nclass Check {  public static void main(String[] args) { System.out.println(\"@@\" + new Robot(\"Bolt\").name); System.out.println(\"@@\" + new Robot(\"Nut\").name); } }\n",
+  "ok": true,
+  "out": "@@null\n@@null\n"
+ },
+ {
+  "code": "class Robot {\n  String job() { return \"walk\"; }\n}\nclass Flyer {\n  String job() { return \"fly\"; }\n}\nclass Check { static String send(Robot r) { return r.job(); } public static void main(String[] args) { System.out.println(\"@@\" + new Robot().job()); System.out.println(\"@@\" + new Flyer().job()); System.out.println(\"@@\" + send(new Flyer())); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 7,
+  "says": "incompatible types: Flyer cannot be converted to Robot"
+ },
+ {
+  "code": "import java.util.ArrayList;\nclass Team {\n  static int ready(ArrayList<Robot> team) {\n    int count = 0;\n    for (Robot r : team) {\n      if (r.pow >= 50) {\n        count++;\n      }\n    }\n    return count;\n  }\n}\nclass Robot {\n  int power;\n}\nclass Check { static ArrayList<Robot> team(int a, int b, int c) { ArrayList<Robot> t = new ArrayList<>(); t.add(robot(a)); t.add(robot(b)); t.add(robot(c)); return t; } static Robot robot(int p) { Robot r = new Robot(); r.power = p; return r; } public static void main(String[] args) { System.out.println(\"@@\" + Team.ready(team(80, 20, 60))); System.out.println(\"@@\" + Team.ready(team(50, 10, 5))); System.out.println(\"@@\" + Team.ready(team(49, 0, 1))); System.out.println(\"@@\" + Team.ready(team(90, 90, 51))); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 6,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "\nclass Team {\n  static int ready(ArrayList<Robot> team) {\n    int count = 0;\n    for (Robot r : team) {\n      if (r.power >= 50) {\n        count++;\n      }\n    }\n    return count;\n  }\n}\nclass Robot {\n  int power;\n}\nclass Check { static ArrayList<Robot> team(int a, int b, int c) { ArrayList<Robot> t = new ArrayList<>(); t.add(robot(a)); t.add(robot(b)); t.add(robot(c)); return t; } static Robot robot(int p) { Robot r = new Robot(); r.power = p; return r; } public static void main(String[] args) { System.out.println(\"@@\" + Team.ready(team(80, 20, 60))); System.out.println(\"@@\" + Team.ready(team(50, 10, 5))); System.out.println(\"@@\" + Team.ready(team(49, 0, 1))); System.out.println(\"@@\" + Team.ready(team(90, 90, 51))); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "cannot find symbol"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  return n * 2; n = 1;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "unreachable statement"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  Return n * 2;\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 2,
+  "says": "';' expected"
+ },
+ {
+  "code": "class Check { static int twice(int n) {\n  if (n > 0) { return n * 2; }\n}\n public static void main(String[] args) { System.out.println(\"@@\" + twice(4)); System.out.println(\"@@\" + twice(0)); System.out.println(\"@@\" + twice(21)); System.out.println(\"@@\" + twice(-3)); } }\n",
+  "ok": false,
+  "out": "",
+  "line": 3,
+  "says": "missing return statement"
+ }
+]

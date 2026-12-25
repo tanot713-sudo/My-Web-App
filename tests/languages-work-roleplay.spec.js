@@ -179,8 +179,8 @@ async function setup(page, { cloud = true, lang } = {}) {
 function sentenceSame(a, b) { return LC.sentenceNorm(a) === LC.sentenceNorm(b); }
 async function openRoleplay(page) {
   await page.goto('/languages.html');
-  await page.click('[data-k="tab-listen"]');
-  await page.click('[data-k="lsub-roleplay"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="tab-listen"]');
+  await page.locator('[data-k="modeMenu"]').evaluateAll((ds) => ds.forEach((d) => { d.open = true; })); await page.click('[data-k="lsub-roleplay"]');
 }
 async function say(page, text) {
   const n = await page.locator('[data-k="rp-msg-user"]').count();

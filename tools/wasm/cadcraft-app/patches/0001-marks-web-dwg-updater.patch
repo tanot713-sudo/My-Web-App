@@ -1,0 +1,180 @@
+From 28c68cdce76a1e3656225fc3d8f49530c606992b Mon Sep 17 00:00:00 2001
+From: tanot <local@localhost>
+Date: Tue, 22 Dec 2026 10:11:35 +0700
+Subject: [PATCH 1/8] 0001 marks + web DWG + no updater
+
+---
+ apps/cadcraft-web/src/upload.rs              | 2 +-
+ apps/cadcraft/src/main.rs                    | 5 +----
+ crates/engine/src/cmd/blocks/xref.rs         | 7 +++++--
+ crates/engine/src/cmd/exchange.rs            | 4 ++++
+ crates/engine/src/cmd/file/compare/export.rs | 2 +-
+ crates/ui-egui/src/chrome.rs                 | 2 +-
+ crates/ui-egui/src/dialogs.rs                | 6 +++---
+ crates/ui-egui/src/lib.rs                    | 3 +++
+ crates/ui-egui/src/menus.rs                  | 1 +
+ crates/ui-egui/src/updates_ui.rs             | 4 ++--
+ crates/ui-egui/src/xrefs.rs                  | 2 +-
+ 11 files changed, 23 insertions(+), 15 deletions(-)
+
+diff --git a/apps/cadcraft-web/src/upload.rs b/apps/cadcraft-web/src/upload.rs
+index 33f45d0a..34b64240 100644
+--- a/apps/cadcraft-web/src/upload.rs
++++ b/apps/cadcraft-web/src/upload.rs
+@@ -18,7 +18,7 @@ use web_sys::js_sys;
+ /// The hidden file input (one at a time; a cancelled pick leaves it until the next one).
+ const INPUT_ID: &str = "cadcraft_open_input";
+ /// What the picker offers: the formats OPEN reads, and the SHX fonts drawings name.
+-const ACCEPT: &str = ".dxf,.dwg,.pdf,.shx";
++const ACCEPT: &str = ".dxf,.pdf,.shx";
+ 
+ /// Most files taken from one pick.
+ const MAX_PICKED: u32 = 64;
+diff --git a/apps/cadcraft/src/main.rs b/apps/cadcraft/src/main.rs
+index 3b087dca..c589fadb 100644
+--- a/apps/cadcraft/src/main.rs
++++ b/apps/cadcraft/src/main.rs
+@@ -793,10 +793,7 @@ fn main() -> eframe::Result {
+             // Autosave files (SAVEFILEPATH) default to `<settings dir>/autosave`.
+             if let Some(dir) = &vars.config_dir {
+                 app.enable_autosave(&dir.join("autosave"));
+-                // A nightly build is updated by the Launcher, never by the app's own update check.
+-                if !is_nightly() {
+-                    app.enable_update_check();
+-                }
++                // Tanot: no startup update check; the official feed would replace this modified build.
+                 // Startup LISP (acad.lsp, acaddoc.lsp) is read from `<settings>/support`; the
+                 // folder is made so it is there to put them in.
+                 let support = dir.join("support");
+diff --git a/crates/engine/src/cmd/blocks/xref.rs b/crates/engine/src/cmd/blocks/xref.rs
+index 0cca0dc9..1a75d7a8 100644
+--- a/crates/engine/src/cmd/blocks/xref.rs
++++ b/crates/engine/src/cmd/blocks/xref.rs
+@@ -20,10 +20,13 @@ use super::{InsStage, InsertM, insert_with, valid_block_name};
+ use crate::cmd::{CommandSpec, bad, bool_or, f64_or, point_param, point_value, str_param};
+ use crate::{Accept, EngineError, Input, Interactive, Prompt, Result, Session, Step};
+ 
++// Tanot: the web build has no DWG reader.
++const XATTACH_LABEL: &str = if cfg!(target_arch = "wasm32") { "DXF Reference..." } else { "DWG Reference..." };
++
+ pub(super) fn specs() -> Vec<CommandSpec> {
+     vec![
+-        CommandSpec::new("xattach", "DWG Reference...", run_xattach)
+-            .menu(&["Insert", "DWG Reference..."])
++        CommandSpec::new("xattach", XATTACH_LABEL, run_xattach)
++            .menu(&["Insert", XATTACH_LABEL])
+             .alias(&["xa"])
+             .params("{path: DWG/DXF file (saved as given; a relative path is relative to this drawing's folder), name? (default: the file name), overlay?: bool, at?: [x,y] (default 0,0), scale?: number | [x, y], rotation? (degrees)} → {name, handle, file}")
+             .interactive(|_| Ok(Box::new(XrefM::new("XATTACH", XStage::File { overlay: false })))),
+diff --git a/crates/engine/src/cmd/exchange.rs b/crates/engine/src/cmd/exchange.rs
+index e3ea6b00..800ce2a5 100644
+--- a/crates/engine/src/cmd/exchange.rs
++++ b/crates/engine/src/cmd/exchange.rs
+@@ -23,6 +23,10 @@ use super::{CommandSpec, bad, point_value, str_param};
+ use crate::{EngineError, Result, Session};
+ 
+ /// Formats EXPORT writes (the io layer picks the writer from the extension).
++// Tanot: the web build has no DWG reader or writer.
++#[cfg(target_arch = "wasm32")]
++pub const EXPORT_FORMATS: &[&str] = &["dxf", "svg", "png", "pdf"];
++#[cfg(not(target_arch = "wasm32"))]
+ pub const EXPORT_FORMATS: &[&str] = &["dxf", "dwg", "svg", "png", "pdf"];
+ /// Default and largest plot preview width, in pixels.
+ const PREVIEW_PX: u64 = 1200;
+diff --git a/crates/engine/src/cmd/file/compare/export.rs b/crates/engine/src/cmd/file/compare/export.rs
+index 4e9ade72..8a1b11a4 100644
+--- a/crates/engine/src/cmd/file/compare/export.rs
++++ b/crates/engine/src/cmd/file/compare/export.rs
+@@ -66,7 +66,7 @@ fn run(s: &mut Session, _p: &Value) -> Result<Value> {
+     let st = s.state()?;
+     let (uid, cur, title, cur_folder) = (st.uid, st.doc.clone(), st.title.clone(), folder_of(st.path.as_deref()));
+     let c = s.compare.as_ref().filter(|c| c.uid == uid).ok_or_else(|| bad("compareexport", "no comparison: run COMPARE first"))?;
+-    let name = format!("compare_{} vs {}.dwg", stem(&title), stem(&c.other_name));
++    let name = format!("compare_{} vs {}.{}", stem(&title), stem(&c.other_name), if cfg!(target_arch = "wasm32") { "dxf" } else { "dwg" });
+     let folders = Folders { here: cur_folder, there: folder_of(c.other_path.as_deref()) };
+     let Snapshot { drawing, current, compared, counts, truncated, blocks_left_out, uncolored } = snapshot(&cur, c, &folders);
+     let i = s.open_drawing(drawing, &name, None);
+diff --git a/crates/ui-egui/src/chrome.rs b/crates/ui-egui/src/chrome.rs
+index 0a41b549..e5295f8a 100644
+--- a/crates/ui-egui/src/chrome.rs
++++ b/crates/ui-egui/src/chrome.rs
+@@ -69,7 +69,7 @@ pub fn title_and_toolbar(app: &mut CadApp, ui: &mut egui::Ui) {
+         if title_h > 0.0 {
+             // The window's title bar: its free area moves the window and follows the system's double-click setting.
+             let title = match app.session.state() {
+-                Ok(st) if !app.ui.start_tab => format!("CADCraft      {}{}", st.title, if st.title.contains('.') { "" } else { ".dwg" }),
++                Ok(st) if !app.ui.start_tab => format!("CADCraft      {}{}", st.title, if st.title.contains('.') { "" } else if cfg!(target_arch = "wasm32") { ".dxf" } else { ".dwg" }),
+                 _ => format!("CADCraft      {}", crate::tl!("Start")),
+             };
+             let row = Rect::from_min_size(r.min, vec2(r.width(), title_h));
+diff --git a/crates/ui-egui/src/dialogs.rs b/crates/ui-egui/src/dialogs.rs
+index 8fdfac27..06490444 100644
+--- a/crates/ui-egui/src/dialogs.rs
++++ b/crates/ui-egui/src/dialogs.rs
+@@ -376,9 +376,9 @@ fn about(ctx: &egui::Context, open: &mut bool) {
+                     ui.label(crate::tf!("Version {version}", version = build_version()));
+                     ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
+                     ui.add_space(6.0);
+-                    ui.label(RichText::new(crate::tl!("One of the Crafting Apps by the ArtCraft team and community.")).color(t.text_dim));
+-                    ui.hyperlink_to("getartcraft.com/apps/cadcraft", "https://getartcraft.com/apps/cadcraft");
+-                    ui.hyperlink_to(crate::tl!("Join us on Discord"), "https://discord.gg/artcraft");
++                    // Modified build (Tanot): not an official CADCraft release, so no ArtCraft marks or links.
++                    ui.label(RichText::new("Modified build, based on CADCraft by the ArtCraft team. Not an official release.").color(t.text_dim));
++                    ui.hyperlink_to("github.com/storytold/cadcraft", "https://github.com/storytold/cadcraft");
+                     ui.add_space(6.0);
+                     ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
+                 }
+diff --git a/crates/ui-egui/src/lib.rs b/crates/ui-egui/src/lib.rs
+index d3e5b249..88f93e97 100644
+--- a/crates/ui-egui/src/lib.rs
++++ b/crates/ui-egui/src/lib.rs
+@@ -176,6 +176,9 @@ pub enum SaveFormat {
+ }
+ 
+ impl SaveFormat {
++    #[cfg(target_arch = "wasm32")]
++    pub const ALL: [SaveFormat; 1] = [SaveFormat::Dxf];
++    #[cfg(not(target_arch = "wasm32"))]
+     pub const ALL: [SaveFormat; 2] = [SaveFormat::Dxf, SaveFormat::Dwg];
+ 
+     /// The file extension, which is also the saved name ("dxf" or "dwg").
+diff --git a/crates/ui-egui/src/menus.rs b/crates/ui-egui/src/menus.rs
+index 3f9fc601..0f60da07 100644
+--- a/crates/ui-egui/src/menus.rs
++++ b/crates/ui-egui/src/menus.rs
+@@ -111,6 +111,7 @@ pub const UI_COMMANDS: &[(&str, &str, &[&str], Option<&str>)] = &[
+     ("ui.theme.dark", "Dark", &["View", "Interface Theme", "Dark"], None),
+     ("ui.theme", "Interface Theme", &[], None),
+     ("ui.saveformat.dxf", "DXF", &["File", "Default Save Format", "DXF"], None),
++    #[cfg(not(target_arch = "wasm32"))]
+     ("ui.saveformat.dwg", "DWG", &["File", "Default Save Format", "DWG"], None),
+     ("ui.saveformat", "Default Save Format", &[], None),
+     ("ui.saveversion.2018", "Version 2018", &["File", "Default Save Format", "Version 2018"], None),
+diff --git a/crates/ui-egui/src/updates_ui.rs b/crates/ui-egui/src/updates_ui.rs
+index f5d33700..15539981 100644
+--- a/crates/ui-egui/src/updates_ui.rs
++++ b/crates/ui-egui/src/updates_ui.rs
+@@ -37,8 +37,8 @@ impl CadApp {
+ 
+ /// Help ▸ Check for Updates…: check now, and show the result when there is nothing newer.
+ pub fn check_now(app: &mut CadApp) {
+-    app.updates_rt.check_requested = true;
+-    app.updates_rt.result_echoed = false;
++    // Tanot: an update from the official feed would replace this modified build, so it never asks the network.
++    app.session.echo(crate::tl!("This modified build does not check for updates online."));
+ }
+ 
+ /// Whether the startup check runs: the host asked for it and the user did not turn it off
+diff --git a/crates/ui-egui/src/xrefs.rs b/crates/ui-egui/src/xrefs.rs
+index e3a149e5..67b605d7 100644
+--- a/crates/ui-egui/src/xrefs.rs
++++ b/crates/ui-egui/src/xrefs.rs
+@@ -141,7 +141,7 @@ pub fn section(app: &mut CadApp, ui: &mut egui::Ui) {
+     ui.add_space(6.0);
+     ui.horizontal(|ui| {
+         ui.add_space(8.0);
+-        if ui.button(crate::tl!("Attach DWG...")).clicked() {
++        if ui.button(if cfg!(target_arch = "wasm32") { crate::tl!("Attach DXF...") } else { crate::tl!("Attach DWG...") }).clicked() {
+             act = Some(Act::Start("xattach"));
+         }
+         if ui.add_enabled(!rows.is_empty(), egui::Button::new(crate::tl!("Reload All"))).clicked() {

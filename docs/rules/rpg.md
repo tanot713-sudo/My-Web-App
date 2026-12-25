@@ -6,6 +6,7 @@
 - `rpg.html` + `rpg-start.js` = หน้าไตเติลเต็มจอ (เล่นต่อ/ตัวละครใหม่/เซฟ → นำเข้า ส่งออก กู้; ธีมเกม + ฉาก ดู `docs/rules/games.md`) · เกมหนัก (`vendor/phaser/` + `rpg-main.js` และโมดูล) โหลดเมื่อกดเล่นเท่านั้น · โหมดเต็มจอ = `body.rpg-playing`
 - `rpg-save.js` (UMD, ไม่แตะ DOM) = รูปเซฟ `{v:3,savedAt,char,gear,story,stats}` · `rpg-migrate.js` แปลง v65 → 2 → 3 ทีละขั้น · `rpg-core.js` ตรรกะล้วน · `rpg-text.js` ข้อความ UI th/en (`RT("m.xxx",{…})`) · `rpg-content.js` เนื้อหา + ชื่อเฉพาะ · `rpg-input.js` กรองคีย์
 - Phaser 3.70 (`vendor/phaser/phaser.min.js` — sha256 ตรงกับ npm `phaser@3.70.0`) · หน้าเกมไม่มี three.js / CDN / Google Fonts
+- **คลังโมเดลอาหาร** (เจ้าของสั่งเก็บไว้ใช้ในเกม 2026-12-24, ยังไม่ได้ใช้): `tools/cooking-art/models/` 41 ชิ้น = `dish-*` 13 จาน + วัตถุดิบ 20 + เครื่องครัว 8 · ต่อชิ้น `.webp` พื้นใส 256px (ไอคอนไอเทม) `.glb` (≤ ~37k สามเหลี่ยม สีที่จุด) `.blend` (วัสดุครบ) · สร้างใหม่/เพิ่ม: `tools/cooking-art/food_models.py` · ใช้จริงให้คัดลอกไป `assets/rpg/items/`
 - ภาพ `assets/rpg/` เรนเดอร์ด้วย `tools/rpg-models/` · แคช SW `tanot-rpg-v1` (Phaser + ภาพ, stale-while-revalidate, ไม่ถูกลบตอน bump `CACHE`)
 
 ## ระบบของ (G5) และหน้าต่าง

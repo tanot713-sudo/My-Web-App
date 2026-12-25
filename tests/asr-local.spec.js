@@ -100,7 +100,7 @@ async function setup(context, page, { cfg, model, gpu } = {}) {
 const logRows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:media:log') || '[]'));
 const fake = (page, type) => page.evaluate((t) => window.__fake.filter((m) => m.type === t), type);
 async function run(page, buf, model) {
-  await page.goto('/text-to-speech.html');
+  await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
   if (model) await page.selectOption('#asrModel', model);
   await page.setInputFiles('#asrFile', { name: 'meeting.wav', mimeType: 'audio/wav', buffer: buf });
   await page.click('#asrGoBtn');
