@@ -215,16 +215,18 @@
   /* ── ถอดรหัสเสียงที่ 16kHz ── */
   var RATE = 16000;
   function wrapBuffer(ab) {
-    var ch = ab.numberOfChannels;
+    var ch = ab.numberOfChannels, data = [];
+    // ขอครั้งเดียวต่อช่อง: getChannelData บาง Chromium ใช้หลาย ms ต่อครั้งกับไฟล์ยาว — วาดคลื่น+ตัดท่อนเรียก segment() หลายร้อยช่วง (เคยค้างเธรดหลัก ~1 วิ)
+    for (var k = 0; k < ch; k++) data.push(ab.getChannelData(k));
     return {
       sampleRate: RATE, length: ab.length, duration: ab.length / RATE, channels: ch,
       /* โมโนของช่วง [a, b) เป็น Float32Array ใหม่ (transfer เข้า Worker ได้โดยไม่กระทบต้นฉบับ) */
       segment: function (a, b) {
         a = Math.max(0, a | 0); b = Math.min(ab.length, b == null ? ab.length : b | 0);
         var out = new Float32Array(Math.max(0, b - a));
-        if (ch === 1) { out.set(ab.getChannelData(0).subarray(a, b)); return out; }
+        if (ch === 1) { out.set(data[0].subarray(a, b)); return out; }
         for (var c = 0; c < ch; c++) {
-          var d = ab.getChannelData(c);
+          var d = data[c];
           for (var i = 0; i < out.length; i++) out[i] += d[a + i];
         }
         for (var j = 0; j < out.length; j++) out[j] /= ch;
