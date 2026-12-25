@@ -106,7 +106,7 @@
 
   /* ── การเดินทาง ── */
   K.SEC.tr = function () {
-    var prj = K.m().tpl === 'project', near = prj ? 3 : 7, all = K.memo().all.concat(K.memo().xt), plan = function (x) { return x.kd === 'trip' && x.open === true; }, r = K.memo().now.concat(K.memo().xt).filter(function (x) { return (x.tv || x.km) && !plan(x); }), nx = all.filter(plan).sort(function (a, b) { return a.due - b.due; });
+    var prj = K.m().tpl !== 'maintenance', near = prj ? 3 : 7, all = K.memo().all.concat(K.memo().xt), plan = function (x) { return (x.kd === 'trip' || x.kd === 'hear') && x.open === true; }, r = K.memo().now.concat(K.memo().xt).filter(function (x) { return (x.tv || x.km) && !plan(x); }), nx = all.filter(plan).sort(function (a, b) { return a.due - b.due; });
     var c = function (a) { return M.sum(a, function (x) { return x.tv; }); }, km = M.sum(r, function (x) { return x.km; }), n = M.trips(r), t = c(r), money = t > 0, g = K.per1(r, M.placeOf), pm = r.filter(function (x) { return x.pm === true; }), cm = r.filter(function (x) { return x.pm === false; }), st = M.sum(r, function (x) { return x.cs; });
     var f = money ? c : function (a) { return M.sum(a, function (x) { return x.km; }); }, list = g.map(function (q) { var k = M.sum(q.r, function (x) { return x.km; }), z = M.trips(q.r); return { k: q.k, v: f(q.r), sub: num(z) + L(' เที่ยว', ' trips') + (money && k ? ' · ' + num(k) + L(' กม.', ' km') : '') }; }).sort(function (a, b) { return b.v - a.v; });
     /* ค่า PM ที่เหลือ: เฉลี่ยต่อเที่ยวของที่นั้น (ไม่มีประวัติ = เฉลี่ยทั้งหมด) × จำนวนวันที่มี PM ค้าง */

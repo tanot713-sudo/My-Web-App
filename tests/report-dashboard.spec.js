@@ -311,11 +311,13 @@ test('ขั้นตอนคดี: ขั้นที่อยู่ ฝ่�
   expect(m.rows.map(cur)).toEqual([7, 6, null]); // โจทก์ข้ามขั้น 5–6 ของจำเลย · จำเลยไม่มีขั้น 3–4
   expect(m.rows[0].late).toBe(40 - 25); // เปิดคดี 1 ม.ค. + 5 ขั้น × 5 วัน
   await openSheet(page, 'คดี', rdLitigation());
+  await page.click('#rdSecs [data-sec="st"]');
   const bar = page.locator('#rdView [data-stage]').first();
   await bar.click();
   await expect(page.locator('#rdView .rv-chips')).toBeVisible();
   await expect(page.locator('#rdView [data-stage][aria-pressed="true"]')).toHaveCount(1);
-  await page.locator('#rdView [data-c="todo"] [data-row]').first().click();
+  await page.click('#rdSecs [data-sec="ov"]');
+  await page.locator('#rdView [data-c="watch"] [data-row]').first().click(); // วันนัดในไฟล์ผ่านไปแล้ว = "ยังไม่มีนัดถัดไป"
   await expect(page.locator('#rvSide .rv-stp [aria-current="step"]').first()).toBeVisible();
 });
 
@@ -538,6 +540,60 @@ test('แดชบอร์ดโครงการ: หมวดขึ้นต
   await page.click('#backHomeBtn'); await expect(page.locator('#resumeName')).toBeVisible(); await page.reload(); await page.click('#resumeBtn'); await page.click('#rdSecs [data-sec="ov"]');
   await expect(V.locator('[data-c="stuck"]')).toBeVisible();
   await page.click('[data-sec="mo"]'); await expect(V).toContainText('15,000 บาท (5%)');
+});
+
+const LW = [['ประเภทรายการ', 'เลขคดี', 'ชื่อคดี', 'ลูกความ', 'ประเภทคดี', 'ทนายความ', 'ฝ่าย', 'ศาล', 'สถานะ', 'วันที่เปิดคดี', 'นัดศาล', 'วันครบอายุความ', 'รอใคร', 'งบคดี', 'ยอดเรียกเก็บ', 'ยอดจัดเก็บ', 'ยังไม่วางบิล', 'ชั่วโมงทำงาน', 'ค่าใช้จ่ายคดี', 'เงินทดรองคงเหลือ', 'ค่าเดินทาง', '1. รับเรื่อง', '2. ยื่นคำฟ้อง', '3. ไกล่เกลี่ย', 'แผน 1', 'แผน 2', 'แผน 3'],
+  ['คดี', 'ก1', 'คดีรถ', 'ลูกความ เอ', 'แพ่ง', 'วิภา', 'โจทก์', 'ศาลแพ่ง', 'ดำเนินคดี', at(8, 1), null, at(10, 20), '', 100000, 999, null, 20000, null, null, 5000, null, at(8, 3), at(8, 20), null, 3, 10, 10],
+  ['คดี', 'ก2', 'คดีบ้าน', 'ลูกความ บี', 'แพ่ง', 'อรุณ', 'โจทก์', 'ศาลเชียงใหม่', 'ดำเนินคดี', at(10, 1), at(9, 1), at(10, 25), 'ลูกความ', 50000, null, null, 10000, 4, 700, 0, null, at(10, 2), null, null, 3, 30, 10],
+  ['คดี', 'ก3', 'คดีเก่า', 'ลูกความ เอ', 'แรงงาน', 'อรุณ', 'จำเลย', 'ศาลแรงงาน', 'คดีถึงที่สุด', at(2, 1), at(12, 1), null, '', null, null, null, null, null, null, null, null, at(2, 2), at(3, 1), null, 3, 10, 10],
+  ['นัดศาล', 'ก1', 'สืบพยาน', '', '', '', '', '', '', null, at(10, 12), null, '', null, null, null, null, null, null, null, 900],
+  ['นัดศาล', 'ก1', 'นัดพร้อม', '', '', '', '', '', '', null, at(9, 5), null, '', null, null, null, null, null, null, null, 700],
+  ['กำหนดยื่น', 'ก1', 'ยื่นบัญชีพยาน', '', '', '', '', '', '', null, at(10, 7), null, '', null, null, null, null, null, null, null, null],
+  ['กำหนดยื่น', 'ก1', 'ยื่นคำแถลง', '', '', '', '', '', 'ยื่นแล้ว', null, at(9, 7), null, '', null, null, null, null, null, null, null, null],
+  ['บิล', 'ก1', 'INV-1', '', '', '', '', '', '', null, at(8, 31), null, '', null, 60000, 20000, null, null, null, null, null],
+  ['บิล', 'ก1', 'INV-2', '', '', '', '', '', 'ชำระแล้ว', null, at(9, 30), null, '', null, 30000, null, null, null, null, null, null],
+  ['บิล', 'ก9', 'INV-3', 'ลูกความ ซี', '', '', '', '', 'ค้างชำระ', null, at(10, 30), null, '', null, 5000, null, null, null, null, null, null],
+  ['ชั่วโมงทำงาน', 'ก1', '', '', '', '', '', '', '', null, null, null, '', null, null, null, null, 12, null, null, null],
+  ['ค่าใช้จ่าย', 'ก1', 'ค่าธรรมเนียมศาล', '', '', '', '', '', '', null, at(8, 20), null, '', null, null, null, null, null, 2000, null, null]];
+test('โมเดลกฎหมาย: ผูกแถวย่อยกับคดี · นัดที่ผ่านแล้วไม่ใช่เลยกำหนด · อายุความหายเมื่อฟ้องแล้ว · ยอดเงินไม่นับซ้ำ', () => {
+  const now = at(10, 10), m = tbl(LW, null, now); expect(m.tpl).toBe('legal'); expect(Object.keys(m.roles).length).toBe(21);
+  expect([m.rows.length, m.xt.length]).toEqual([4, 9]); // ก9 มีแต่บิล = ยังนับเป็นคดี แต่ไม่รู้ว่าเปิดหรือปิด
+  const by = (id) => m.rows.find((x) => x.id === id), a = by('ก1'), b = by('ก2');
+  expect([a.open, b.open, by('ก3').open, by('ก9').open]).toEqual([true, true, false, null]);
+  expect(by('ก3').dates).toHaveLength(0); // คดีจบแล้วไม่มีนัดค้าง
+  expect(a.dates.map((q) => [q.k, q.x.t, q.done, !!q.late])).toEqual([['hear', 'นัดพร้อม', true, false], ['dl', 'ยื่นคำแถลง', true, false], ['dl', 'ยื่นบัญชีพยาน', false, true], ['hear', 'สืบพยาน', false, false]]);
+  expect(b.dates.map((q) => [q.k, q.done])).toEqual([['hear', true], ['lim', false]]); expect(+b.due).toBe(+at(10, 25));
+  expect([a.billed, a.got, a.owe, a.hours, a.exp, a.over]).toEqual([90000, 50000, 40000, 12, 2000, 110]); // บิลย่อยแทนยอด 999 ในแถวคดี
+  expect(M.aging(m.xt.filter((x) => x.kd === 'bill'), now)).toEqual([5000, 0, 40000, 0, 0, 0]);
+  expect(M.lawWatch(m, a).map((q) => q[0])).toEqual(['miss', 'plan', 'over', 'owe']); expect(M.lawWatch(m, b).map((q) => q[0])).toEqual(['trust']);
+  expect(M.stepTimes(m, m.rows).map((q) => [q.s.n, q.n, Math.round(q.avg)])).toEqual([[1, 3, 1], [2, 2, 22]]);
+});
+
+test('แดชบอร์ดกฎหมาย: หมวด ปฏิทิน เงิน รายละเอียดคดี เตือน และฉบับลูกค้าที่ไม่ปนลูกความ', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'คดี', LW);
+  const V = page.locator('#rdView'), cell = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  await expect(page.locator('#rdSecs [data-sec]')).toHaveCount(5);
+  await expect(cell('ค้างรับ')).toContainText('45,000'); await expect(cell('ต้องทำใน 7 วัน')).toContainText('2');
+  await expect(V.locator('[data-c="watch"]')).toContainText('เลยกำหนดมา 3 วัน');
+  await V.locator('[data-c="watch"] [data-row]').first().click();
+  const D = page.locator('#rvSide'); await expect(D).toContainText('INV-1'); await D.locator('[data-row]').filter({ hasText: 'สืบพยาน' }).click(); // ไปที่นัด แล้วกลับมาที่คดี
+  await expect(D.locator('h2')).toHaveText('สืบพยาน'); await D.locator('[data-row]').click(); await expect(D.locator('h2')).toHaveText('คดีรถ'); await page.keyboard.press('Escape');
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (s, i) => { window.__p.push([s, i]); return Promise.resolve(); } }; });
+  await page.click('#rdSecs [data-sec="dt"]'); await expect(cell('เลยกำหนด')).toContainText('1');
+  await page.click('[data-a="ld"][data-val="2026-10-12"]'); await expect(V.locator('.rv-li').filter({ hasText: 'สืบพยาน' })).toBeVisible(); await expect(V.locator('.rv-li').filter({ hasText: 'ยื่นบัญชีพยาน' })).toHaveCount(0);
+  await page.click('[data-a="lm"] >> nth=0'); await expect(V.locator('[data-a="ld"][data-val="2026-09-05"]')).toBeVisible();
+  expect(await page.evaluate(() => window.__p.length)).toBe(0);
+  await page.click('[data-a="bell"]');
+  const last = await page.evaluate(() => window.__p[window.__p.length - 1]); expect(last[0]).toBe('report-law');
+  expect(last[1].map((i) => [i.title, new Date(i.due_at).getDate()])).toEqual([['พรุ่งนี้: สืบพยาน', 11], ['อีก 7 วัน: ครบอายุความ', 18], ['พรุ่งนี้: ครบอายุความ', 24]]);
+  await page.click('[data-a="bell"]'); expect(await page.evaluate(() => window.__p[window.__p.length - 1])).toEqual(['report-law', []]);
+  await page.click('#rdSecs [data-sec="lmo"]'); await expect(cell('ค้างรับ')).toContainText('เลยกำหนด 40,000'); await expect(V).toContainText('เลย 31–60 วัน'); await expect(V).toContainText('110%');
+  await page.click('#rdSecs [data-sec="lpp"]'); await page.click('[data-sec="tr"]'); await expect(cell('ค่าเดินทาง')).toContainText('700'); await expect(V).toContainText('900 บาท');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView');
+  await expect(C).toContainText('มีข้อมูลลูกความ 3 ราย'); await expect(C).not.toContainText('45,000');
+  await C.locator('[data-one]').selectOption('ลูกความ เอ'); await expect(C.locator('.rc-one')).not.toHaveClass(/bad/);
+  await expect(C).toContainText('สืบพยาน'); await expect(C).not.toContainText('คดีบ้าน');
 });
 
 test('แท็บกำหนดเอง: กล่องแรกขึ้นทันที · ทำซ้ำครั้งเดียว · สลับแท็บแล้วกล่องอยู่ · บันทึกแบบและเรียกกลับ', async ({ page }) => {

@@ -668,6 +668,7 @@ body.cellsel-dragging{user-select:none}
 <script src="report-dashboard.view.js" defer></script>
 <script src="report-dashboard.mnt.js" defer></script>
 <script src="report-dashboard.prj.js" defer></script>
+<script src="report-dashboard.law.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -684,7 +685,7 @@ function q(s,r){return (r||document).querySelector(s)}
 var TEMPLATES=[
   {key:'maintenance',icon:'wrench',labelEn:'Maintenance',label:'ซ่อมบำรุง',cols:['Work Order','Equipment No','Equipment Type','Downtime','Plan Finish','Actual Start','Actual End','Material Cost','Labor Cost','Status','Failure Mode','Work Order Type','Line','Reported Date','Priority','Assignee','Site','Part Name','Travel Cost','Distance','Coverage','Install Date','Useful Life','Asset Value','Warranty End','Prevention','Inspection Type','Next Inspection','Hazard','Work Permit','Permit Expiry','Accommodation','Allowance','Stock On Hand','Minimum Stock','Technician Certificate','Cert Expiry']},
   {key:'project',icon:'folder',labelEn:'Projects',label:'โครงการ',cols:['Project','Task','Customer','Owner','Start Date','End Date','Actual','Plan','SPI','Status','Cost','Duration','Row Type','WBS','Predecessor','Phase','Contract Value','Contract Finish','Blocked By','Arrival Date','Days Added','Province','Site','Building','Floor','Travel Cost','Accommodation','Allowance','Distance']},
-  {key:'legal',icon:'scale',labelEn:'Legal',label:'กฎหมาย',cols:['Matter ID','Client','Practice Area','Attorney','Billable Hours','Amount Billed','Amount Collected','Status','Open Date','Close Date','Court Date','Role']},
+  {key:'legal',icon:'scale',labelEn:'Legal',label:'กฎหมาย',cols:['Matter ID','Client','Practice Area','Attorney','Billable Hours','Amount Billed','Amount Collected','Status','Open Date','Close Date','Court Date','Role','Row Type','Matter Name','Court','Opposing Party','Waiting On','Limitation Date','Filing Date','Legal Budget','Unbilled Amount','Disbursements','Trust Balance','Claim Amount','Travel Cost','Accommodation','Allowance','Distance']},
   {key:'risk',icon:'triangle-alert',labelEn:'Risk',label:'ความเสี่ยง',cols:['Risk Name','Risk Category','Severity','Likelihood','Risk Level','Mitigation','Residual','Reference','Status','Risk Owner','Identified Date','Closed Date']},
   {key:'finance',icon:'wallet',labelEn:'Income & expenses',label:'รายรับ-รายจ่าย',cols:['Date','Income','Expense','Amount','Transaction Type','Category','Account','Description','Budget']},
   {key:'reading',icon:'book-open',labelEn:'Reading',label:'การอ่านหนังสือ',cols:['Book Title','Author','Start Date','Finish Date','Pages','Genre','Rating','Status']},
