@@ -13,7 +13,7 @@
       secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', area: 'พื้นที่', team: 'ทีมงาน',
       sites: 'ที่ตั้งงานและปริมาณงาน PM', map: 'แผนที่', go: 'การเดินทาง', loops: 'วงเดินทาง', hrs: '{v} ชม.', off: 'ไม่อยู่ในเส้นทาง', byLoop: 'จำนวนรอบแต่ละเดือน', loopAria: 'จำนวนรอบแต่ละวงรายเดือน เลื่อนได้',
       out: 'ออกพื้นที่', dist: 'ระยะทาง', kmU: 'กม./ปี', road: 'เวลาบนถนน', budget: 'งบเดินทาง', budgetN: 'งบเดินทาง {n} เดือน',
-      perTrip: '{k} กม. ต่อรอบ', when: 'ช่วงเวลาที่เดินทาง', dayT: 'กลางวัน', nightT: 'กลางคืน', drive: 'ขับรถ {v} ชม.', work: 'เหลือทำงาน {v} จาก {s} ชม.', line: 'ลำดับสถานีและเวลาขับรถสะสม', go0: 'ออก', mins: '{v} นาที', home: 'กลับถึง {v} นาที', prev: '{k} กม. จากจุดก่อนหน้า',
+      sitesKm: '{n} แห่ง · {k} กม.', when: 'ช่วงเวลาที่เดินทาง', dayT: 'กลางวัน', nightT: 'กลางคืน', left: 'เหลือทำงานต่อกะ', ofShift: 'จาก {s} ชม.', driveT: 'ขับรถต่อรอบ', hU: 'ชม.', drive: 'ขับรถ {v} ชม.', line: 'ลำดับสถานีและเวลาขับรถสะสม', go0: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน', prev: 'จากจุดก่อนหน้า',
       profit: 'กำไรขั้นต้น', loss: 'ขาดทุน', profitS: 'กำไร', ofPrice: '{p} ของราคา', noPct: 'ไม่มีราคาในไฟล์',
       costN: 'ต้นทุน {n} เดือน', mil: 'ล้านบาท', baht: 'บาท', milS: '{v} ล้าน', bahtS: '{v} บาท',
       hours: 'งาน PM', hoursU: 'ชม./ปี', places: 'ที่ตั้งงาน', placesU: 'แห่ง', offRoute: '{n} แห่งไม่อยู่ในเส้นทาง', 
@@ -40,7 +40,7 @@
       secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', area: 'Sites', team: 'Team',
       sites: 'Work sites and PM workload', map: 'Map', go: 'Travel', loops: 'Travel loops', hrs: '{v} h', off: 'Not on a route', byLoop: 'Trips each month', loopAria: 'Trips by loop and month, scrollable',
       out: 'Site trips', dist: 'Distance', kmU: 'km/year', road: 'Time on the road', budget: 'Travel budget', budgetN: 'Travel budget, {n} months',
-      perTrip: '{k} km per trip', when: 'Time of travel', dayT: 'Day', nightT: 'Night', drive: 'Driving {v} h', work: '{v} of {s} h left for work', line: 'Stops and driving time so far', go0: 'Leave', mins: '{v} min', home: 'Back at {v} min', prev: '{k} km from the previous stop',
+      sitesKm: '{n} sites · {k} km', when: 'Time of travel', dayT: 'Day', nightT: 'Night', left: 'Left for work per shift', ofShift: 'of {s} h', driveT: 'Driving per trip', hU: 'h', drive: 'Driving {v} h', line: 'Stops and driving time so far', go0: 'Leave', mins: '{v} min', home: 'Back at the office', prev: 'From the previous stop',
       profit: 'Gross profit', loss: 'Loss', profitS: 'Profit', ofPrice: '{p} of price', noPct: 'No price in the file',
       costN: 'Cost, {n} months', mil: 'M THB', baht: 'THB', milS: '{v}M', bahtS: '{v} THB',
       hours: 'PM work', hoursU: 'h/year', places: 'Work sites', placesU: 'sites', offRoute: '{n} not on a route', 
@@ -215,39 +215,44 @@
     }).join('') + '</div>';
   }
   /* ── พื้นที่: แผนที่ + การเดินทาง (มีเมื่อไฟล์มีวงใน ROUTE) ── */
-  /* at = สถานที่ที่เลือก (เลขใน places) · หน้าภาพรวมไม่มีการเลือก กดแล้วไปหมวดพื้นที่ */
+  /* at = สถานที่ที่เลือก (เลขใน places) · ภาพรวม: ปุ่มวง/จุดพาไปหมวดพื้นที่ · หมวดพื้นที่: รายการข้างแผนที่เป็นทั้งคำอธิบายสีและตัวเลือก */
   function mapBox(d) {
-    return '<div class="es-loops" role="group" aria-label="' + esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
-      return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-loop="' + i + '"' + (sec === 'area' ? ' aria-pressed="' + (pick === i) + '"' : '') + '><i></i><span data-i18n-skip>' + esc(c.id) + '</span></button>';
-    }).join('') + '</div><div class="es-map" id="estMap"></div>';
+    return (sec === 'area' ? '' : '<div class="es-loops" role="group" aria-label="' + esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
+      return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-loop="' + i + '"><i></i><span data-i18n-skip>' + esc(c.id) + '</span></button>';
+    }).join('') + '</div>') + '<div class="es-map" id="estMap"></div>';
   }
   function seg(attr, keys, on, label, text) {
     return '<div class="segmented es-sub" role="group" aria-label="' + esc(label) + '">' + keys.map(function (k) { return '<button type="button" data-' + attr + '="' + k + '" class="' + (on === k ? 'active' : '') + '" aria-pressed="' + (on === k) + '">' + text(k) + '</button>'; }).join('') + '</div>';
   }
   function dec1(v) { return OME_I18N.number(v, { maximumFractionDigits: 1 }); }
-  function timeline(d) {
-    var c = d.circuits[pick], t = C.trip(d, c, shift), st = C.stops(d, c), hq = '<i class="h">' + ic('building-2') + '</i>', end = c.legs.length - 1;
-    return '<div class="es-ride es-k" style="' + EstMap.hue(pick) + '"><div class="hd"><span>' + T('perTrip', { k: num(c.km) }) + '</span>' + seg('shift', ['day', 'night'], shift, T('when'), function (k) { return T(k + 'T'); }) + '</div>' +
-      (t.shift == null ? '' : '<div class="es-shift"><div><span>' + T('drive', { v: dec1(t.drive) }) + '</span><b' + (t.full ? ' class="low"' : '') + '>' + T('work', { v: dec1(t.work), s: dec1(t.shift) }) + '</b></div><u aria-hidden="true"><i style="width:' + Math.min(100, t.drive / t.shift * 100) + '%"></i></u></div>') +
-      '<div class="ln"><ol aria-label="' + esc(T('line')) + '"><li><div>' + hq + '<b data-i18n-skip title="' + esc(d.hq.name) + '">' + esc(d.hq.name) + '</b><small>' + T('go0') + '</small></div></li>' + c.legs.map(function (l, n) {
-        var x = d.places.indexOf(st[n]), v = num(t.at[n]);
-        return '<li style="--f:' + Math.max(l.km, 1) + '">' + (n === end ? '<div>' + hq + '<small>' + T('home', { v: v }) + '</small></div>' :
-          '<button type="button" class="list-row" data-place="' + x + '" aria-pressed="' + (x === at) + '"><i aria-hidden="true">' + (n + 1) + '</i><b data-i18n-skip title="' + esc(l.to) + '">' + esc(l.to) + '</b><small>' + T('mins', { v: v }) + '</small></button>') + '</li>';
-      }).join('') + '</ol></div></div>';
+  /* รายการวง: กดแล้วกางในที่เดิม → เวลาที่เหลือทำงาน + เส้นเวลา → กดสถานีกางรายละเอียดใต้ชื่อ */
+  function loopList(d) {
+    return d.circuits.map(function (c, i) {
+      var on = pick === i;
+      return '<div class="es-loop es-k" style="' + EstMap.hue(i) + '"><button type="button" class="list-row" data-loop="' + i + '" aria-expanded="' + on + '"><i></i><b data-i18n-skip title="' + esc(c.id) + '">' + esc(c.id) + '</b><small>' + T('sitesKm', { n: num(c.legs.length - 1), k: num(c.km) }) + '</small></button>' + (on ? timeline(d, c) : '') + '</div>';
+    }).join('');
+  }
+  function timeline(d, c) {
+    var t = C.trip(d, c, shift), st = C.stops(d, c), hq = '<i class="h">' + ic('building-2') + '</i>', end = c.legs.length - 1, S = t.shift != null;
+    return '<div class="es-shift"><div class="hd"><div><span>' + T(S ? 'left' : 'driveT') + '</span><b' + (t.full ? ' class="low"' : '') + '>' + dec1(S ? t.work : t.drive) + ' <small>' + (S ? T('ofShift', { s: dec1(t.shift) }) : T('hU')) + '</small></b></div>' + seg('shift', ['day', 'night'], shift, T('when'), function (k) { return T(k + 'T'); }) + '</div>' +
+      (S ? '<u aria-hidden="true"><i style="width:' + Math.min(100, t.drive / t.shift * 100) + '%"></i></u><span>' + T('drive', { v: dec1(t.drive) }) + '</span>' : '') + '</div>' +
+      '<ol class="es-ride" aria-label="' + esc(T('line')) + '"><li><div>' + hq + '<b data-i18n-skip title="' + esc(d.hq.name) + '">' + esc(d.hq.name) + '</b><small>' + T('go0') + '</small></div></li>' + c.legs.map(function (l, n) {
+        var x = d.places.indexOf(st[n]), m = '<small>' + T('mins', { v: num(t.at[n]) }) + '</small>';
+        return '<li>' + (n === end ? '<div>' + hq + '<b>' + T('home') + '</b>' + m + '</div>' :
+          '<button type="button" class="list-row" data-place="' + x + '" aria-expanded="' + (x === at) + '"><i aria-hidden="true">' + (n + 1) + '</i><b data-i18n-skip title="' + esc(l.to) + '">' + esc(l.to) + '</b>' + m + '</button>' + (x === at ? placeBox(d.places[x], l.km) : '')) + '</li>';
+      }).join('') + '</ol>';
   }
   function offRoute(d) {
     var off = d.places.filter(function (q) { return !q.circuit; });
-    return off.length ? '<h3 class="sub-head">' + T('off') + '</h3><div class="es-loops">' + off.map(function (q) {
+    return off.length ? '<h3 class="sub-head">' + T('off') + '</h3>' + off.map(function (q) {
       var x = d.places.indexOf(q);
-      return '<button type="button" class="chip" data-place="' + x + '" aria-pressed="' + (x === at) + '"><span data-i18n-skip>' + esc(q.name) + '</span></button>';
-    }).join('') + '</div>' : '';
+      return '<div class="es-loop es-off"><button type="button" class="list-row" data-place="' + x + '" aria-expanded="' + (x === at) + '"><b data-i18n-skip title="' + esc(q.name) + '">' + esc(q.name) + '</b><small>' + T('hrs', { v: num(q.day + q.night) }) + '</small></button>' + (x === at ? placeBox(q) : '') + '</div>';
+    }).join('') : '';
   }
-  function placeBox(d) {
-    var q = d.places[at]; if (!q) return '';
-    var n = pick == null ? -1 : C.stops(d, d.circuits[pick]).indexOf(q), S = byAmount(Object.keys(q.systems).map(function (k) { return { name: k, amount: q.systems[k] }; })), mx = Math.max(1, S.length ? S[0].amount : 0);
-    return '<div class="es-place" id="estPlace"><div class="hd"><b data-i18n-skip>' + esc(q.name) + '</b><span>' + num(q.day + q.night) + ' ' + T('hoursU') + (n < 0 ? '' : ' · ' + T('prev', { k: num(d.circuits[pick].legs[n].km) })) + '</span></div><div class="sy">' + S.map(function (s) {
-      return '<div class="rv-row st"><span class="rv-rl"><span data-i18n-skip>' + esc(s.name) + '</span><b>' + T('hrs', { v: num(s.amount) }) + '</b></span><span class="rv-tr"><i style="width:' + s.amount / mx * 100 + '%"></i></span></div>';
-    }).join('') + '</div></div>';
+  function placeBox(q, km) {
+    return '<dl class="es-place" id="estPlace">' + (km == null ? '' : '<dt>' + T('prev') + '</dt><dd>' + T('km', { v: num(km) }) + '</dd><dt>' + T('hours') + '</dt><dd>' + num(q.day + q.night) + ' ' + T('hoursU') + '</dd>') + byAmount(Object.keys(q.systems).map(function (k) { return { name: k, amount: q.systems[k] }; })).map(function (s) {
+      return '<dt class="s" data-i18n-skip>' + esc(s.name) + '</dt><dd class="s">' + num(s.amount) + '</dd>';
+    }).join('') + '</dl>';
   }
   /* วงของสถานที่: วงที่เปิดอยู่ก่อน แล้วค่อยวงแรกที่แวะ · ไม่อยู่ในเส้นทาง = null */
   function loopOf(x) {
@@ -285,7 +290,7 @@
     pm: function (d) { return grid(card(12, T('bySystem'), heat(d.hours.systems, C.months(d), T('heatAria')))); },
     area: function (d, p) {
       return seg('sub', ['map', 'go'], sub, T('area'), T) +
-        (sub === 'map' ? grid(card(12, T('sites'), mapBox(d) + (pick == null ? offRoute(d) : timeline(d)) + placeBox(d))) : travel(d, p));
+        (sub === 'map' ? grid(card(7, T('sites'), mapBox(d)), card(5, T('loops'), loopList(d) + offRoute(d))) : travel(d, p));
     },
     team: function (d) { return grid(card(12, T('teamN', { n: num(heads(d)) }), people(d, 1))); }
   };

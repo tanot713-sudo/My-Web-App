@@ -238,7 +238,7 @@ function runPage(h) {
       ['status-low', async (p) => { await p.selectOption('#estStatusSel', 'lost'); await p.evaluate(() => { localStorage.setItem('tanot:est:min', '40'); }); await dom(p, '#estTry'); await dom(p, '[data-m="0.2"]'); await dom(p, '[data-sec="over"]'); await settle(p, 300); }],
       ['area', async (p) => { await dom(p, '#estTry'); await dom(p, '[data-sec="area"]'); await dom(p, '[data-loop="0"]'); await settle(p, 400); }],
       ['place', async (p) => { await dom(p, '.es-ride button[data-place]'); await settle(p, 300); }],
-      ['off-route', async (p) => { await dom(p, '[data-loop="0"]'); await dom(p, '.chip[data-place]'); await settle(p, 300); }],
+      ['off-route', async (p) => { await dom(p, '[data-loop="0"]'); await dom(p, '.es-off button'); await settle(p, 300); }],
       ['travel', async (p) => { await dom(p, '[data-sub="go"]'); await settle(p, 300); }],
       ['jobs', async (p) => { await dom(p, '#estBack'); await p.evaluate(() => { const i = document.getElementById('estMin'); i.value = '40'; i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(p, 400); }],
       ['history', async (p) => { await dom(p, '#histBtn'); await settle(p, 900); }],

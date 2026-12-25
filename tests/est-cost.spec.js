@@ -426,15 +426,15 @@ test.describe('หน้าเว็บ', () => {
 
     const n = d.circuits[1]; // N
     await loop.nth(1).click();
-    await expect(loop.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(loop.nth(1)).toHaveAttribute('aria-expanded', 'true');
     await expect(loop.nth(1)).toBeFocused();
     await expect(map.locator('.rt')).toHaveCount(1);
     await expect(map.locator('.pt text')).toHaveText(['1', '2']);
     await expect(map.locator('.pt.dim')).toHaveCount(2);
     await expect(stop.locator('b')).toHaveText(['A1', 'A2']);
-    const mins = (s) => ['ออก', ...C.trip(d, n, s).at.map((v, i, a) => (i === a.length - 1 ? 'กลับถึง ' : '') + Math.round(v) + ' นาที')];
+    const mins = (s) => ['ออกรถ', ...C.trip(d, n, s).at.map((v) => Math.round(v) + ' นาที')];
     await expect(page.locator('.es-ride li small')).toHaveText(mins('day'));
-    const work = async (s) => { const t = C.trip(d, n, s); await expect(page.locator('.es-shift')).toContainText(`ขับรถ ${t.drive} ชม.`); await expect(page.locator('.es-shift b')).toHaveText(`เหลือทำงาน ${t.work} จาก ${t.shift} ชม.`); };
+    const work = async (s) => { const t = C.trip(d, n, s); await expect(page.locator('.es-shift')).toContainText(`ขับรถ ${t.drive} ชม.`); await expect(page.locator('.es-shift b')).toHaveText(`${t.work} จาก ${t.shift} ชม.`); };
     await work('day');
     await page.click('[data-shift="night"]');
     await expect(page.locator('[data-shift="night"]')).toBeFocused();
@@ -443,24 +443,26 @@ test.describe('หน้าเว็บ', () => {
 
     await stop.first().focus();
     await page.keyboard.press('Enter');
-    await expect(box.locator('.hd b')).toHaveText('A1');
+    await expect(stop.first()).toHaveAttribute('aria-expanded', 'true');
+    await expect(box).toHaveCount(1);
     await expect(stop.first()).toBeFocused();
     await map.locator('.pt text').nth(1).locator('..').click({ force: true });
     const a2 = d.places.find((q) => q.name === 'A2');
-    await expect(box.locator('.hd')).toHaveText(`A2${Math.round(a2.day + a2.night).toLocaleString('en-US')} ชม./ปี · 15 กม. จากจุดก่อนหน้า`);
-    await expect(box.locator('.rv-row')).toHaveCount(4);
-    await expect(stop.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    await expect(box.locator('dd:not(.s)')).toHaveText(['15 กม.', `${Math.round(a2.day + a2.night).toLocaleString('en-US')} ชม./ปี`]);
+    await expect(box.locator('dd.s')).toHaveCount(4);
+    await expect(stop.nth(1)).toHaveAttribute('aria-expanded', 'true');
     await expect(map.locator('.pt.on text')).toHaveText('2');
     await stop.nth(1).click(); // กดซ้ำ = เอาออก
     await expect(box).toHaveCount(0);
     await map.locator('.pt.dim').first().click({ force: true }); // จุดของวงอื่น = สลับไปวงนั้น
-    await expect(loop.nth(0)).toHaveAttribute('aria-pressed', 'true');
+    await expect(loop.nth(0)).toHaveAttribute('aria-expanded', 'true');
     await expect(box).toHaveCount(1);
     await loop.nth(0).click(); // กดซ้ำ = เหลือแต่จุด
     await expect(page.locator('.es-ride, #estPlace')).toHaveCount(0);
-    await page.locator('.chip[data-place]').click();
-    await expect(box.locator('.hd b')).toHaveText('Wayside X');
-    await expect(box.locator('.hd span')).not.toContainText('กม.');
+    await expect(page.locator('.es-off b')).toHaveText(['Wayside X']);
+    await page.locator('.es-off button').click();
+    await expect(box.locator('dd:not(.s)')).toHaveCount(0);
+    await expect(box.locator('dd.s')).not.toHaveCount(0);
 
     await page.click('[data-sub="go"]');
     const t = C.travel(d), f = (v) => Math.round(v).toLocaleString('en-US');
@@ -480,7 +482,8 @@ test.describe('หน้าเว็บ', () => {
     await pick(page, 'a.xlsx');
     await page.locator('[data-loop]').first().click();
     await expect(page.locator('.es-ride li')).toHaveCount(4);
-    await expect(page.locator('.es-shift')).toHaveCount(0);
+    await expect(page.locator('.es-shift u')).toHaveCount(0);
+    await expect(page.locator('.es-shift b')).toContainText('ชม.');
     expect(errors).toEqual([]);
   });
 
