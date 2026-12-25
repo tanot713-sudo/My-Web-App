@@ -2548,4 +2548,5 @@ def main():
     print(f"{a.kind}: {len(rig.children)} ชิ้น · {total:,} หน้า · {out} ({out.stat().st_size / 1e6:.1f} MB)")
 
 
-main()
+if __name__ == "__main__":
+    main()

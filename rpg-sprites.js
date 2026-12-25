@@ -19,7 +19,17 @@
     hera1: { origin: 0.6083, scale: 0.472, barY: 38, shadow: 38, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9], hit: [3, 12] } },
     hera2: { origin: 0.6083, scale: 0.472, barY: 38, shadow: 38, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9], hit: [3, 12] } },
   };
-  const monFrames = (kind, act, d) => Array.from({ length: MON[kind].anims[act][0] }, (_, i) => `${kind}_${act}_${d}_${i}`);
+  // บอสโลกที่มีรูปร่างของตัวเอง (tools/rpg-models/bosses.py) ปั้นขนาดเท่ามอนธรรมดา เกมขยาย 1.6 เท่า · โหลดเมื่อเดินเข้าใกล้ (syncBossArt) ไม่มีท่าโดนตี
+  const BOSS = {
+    boss_snow: { origin: 0.6732, scale: 0.472, barY: 60, shadow: 40, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9] } },
+    boss_north: { origin: 0.7206, scale: 0.472, barY: 72, shadow: 36, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 9, true], atk: [10, 15], die: [7, 9] } },
+    boss_desert: { origin: 0.5753, scale: 0.472, barY: 44, shadow: 42, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9] } },
+    boss_swamp: { origin: 0.6353, scale: 0.472, barY: 50, shadow: 34, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9] } },
+    boss_badlands: { origin: 0.7332, scale: 0.472, barY: 72, shadow: 40, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9] } },
+  };
+  const monArt = (k) => MON[k] || BOSS[k];
+  function loadBoss(scene, k) { const f = api.base + "sprites/mon/" + k; scene.load.atlas("mon_" + k, f + ".webp", f + ".json"); }
+  const monFrames = (kind, act, d) => Array.from({ length: monArt(kind).anims[act][0] }, (_, i) => `${kind}_${act}_${d}_${i}`);
 
   // ตัวผู้เล่น: ชีทแยกตามชุด × อาวุธ (f_<ชุด>_<อาวุธ>, tools/rpg-models/render_sprites.py) โหลดเฉพาะชุดที่สวมอยู่
   const HERO = { origin: 0.7425, scale: 0.472, frames: { idle: 6, walk: 8, atk: 8 }, weapon: { knight: "sword", mage: "staff", archer: "bow", rogue: "dagger" } };
@@ -127,6 +137,6 @@
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, monFrames, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);

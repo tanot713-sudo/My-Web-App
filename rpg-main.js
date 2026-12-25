@@ -1672,6 +1672,42 @@
     });
   }
 
+  // ---- ภาพของบอสโลก (RpgSprites.BOSS): โหลดเมื่อเดินเข้าใกล้ คืนหน่วยความจำเมื่ออยู่ไกล ระหว่างนั้นใช้ภาพมอนธรรมดาของชนิดนั้น ----
+  const BOSS_NEAR = 18, BOSS_FAR = 30; // ช่อง
+  [["snow", SNOW], ["desert", DESERT], ["north", { x: 14, y: 4 }], ["swamp"], ["badlands"], ["volcano"], ["frost"], ["wastes"], ["abyss"]].forEach(([key, at]) => {
+    const b = monsters.find((m) => m.boss && (at ? !m.bossKey && m.homeX === at.x && m.homeY === at.y : m.bossKey === key));
+    if (b && RpgSprites.BOSS["boss_" + key]) b.art = "boss_" + key;
+  });
+  const worldBosses = monsters.filter((m) => m.art);
+  let bossArtAt = 0;
+  function monCfg(m) { return m.artOn ? Object.assign({}, MONSTER_TYPES[m.kind], RpgSprites.BOSS[m.art]) : MONSTER_TYPES[m.kind]; }
+  function setBossArt(m, on) {
+    if (!!m.artOn === on) return;
+    m.artOn = on; const cfg = monCfg(m);
+    m.baseScale = cfg.scale * 1.6 * SIZE_BOOST; m.barY0 = cfg.barY * SIZE_BOOST * 1.55;
+    if (!m.gfx || !m.gfx.scene) return;
+    m.gfx.stop().setTexture(monsterTexKey(m), RpgSprites.monFrames(monsterComboKey(m), m.alive ? "idle" : "die", m.dir == null ? 2 : m.dir).slice(m.alive ? 0 : -1)[0]).setOrigin(0.5, cfg.origin).setScale(m.baseScale);
+    if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)).setVisible(m.gfx.visible); }
+    if (m.alive) setMonAnim(m, "idle");
+  }
+  function syncBossArt(now) {
+    if (now < bossArtAt) return; bossArtAt = now + 400;
+    for (const m of worldBosses) {
+      const key = "mon_" + m.art, d = currentArea.id === "world" ? Math.hypot(m.x - myX, m.y - myY) : Infinity, busy = m.telegraphing || now < (m.animLock || 0) && m.alive;
+      if (d < BOSS_NEAR && !m.artOn && !m.artLoading) {
+        if (scene.textures.exists(key)) { if (!busy) { makeMonAnims(scene, m.art); setBossArt(m, true); } continue; }
+        if (m.artTry > now) continue;
+        m.artLoading = true; m.artTry = now + 20000; // โหลดไม่ขึ้น = ลองใหม่ใน 20 วินาที
+        scene.load.once("complete", () => { m.artLoading = false; });
+        RpgSprites.loadBoss(scene, m.art); scene.load.start();
+      } else if (d > BOSS_FAR && m.artOn) {
+        setBossArt(m, false);
+        for (let dir = 0; dir < 8; dir++) for (const st of ["idle", "walk", "atk", "die", "wind"]) scene.anims.remove(`m_${m.art}_${st}_${dir}`);
+        scene.textures.remove(key);
+      }
+    }
+  }
+
   // มอนสเตอร์ในปราสาท: ระดับ 3 เลือดเพิ่ม 30% เกิดใหม่ที่เดิมทุก 45 วินาที (บอสห้อง 90 วินาที)
   function makeDungeonMonster(def, kind, rx, ry, sv) {
     const cfg = MONSTER_TYPES[kind], tier = 3;
@@ -1706,9 +1742,13 @@
     for (const n of npcSprites) { if (n.area === currentArea.id) n.spr.setFlipX(px < n.spr.x); }
   }
 
+  function monShadow(sc, m, cfg, p) {
+    const w = cfg.shadow ? cfg.shadow * m.baseScale / cfg.scale : 0;
+    return sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, w || m.gfx.displayWidth * 0.55), Math.max(7, w ? w * 0.36 : m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
+  }
   function spawnMonsterGfx(sc, m) {
     const p = toIso(m.x, m.y);
-    const cfg = MONSTER_TYPES[m.kind];
+    const cfg = monCfg(m);
     const key = monsterTexKey(m);
     const big = m.boss ? 1.6 : 1;
     m.baseScale = cfg.scale * big * SIZE_BOOST; m.barY0 = cfg.barY * SIZE_BOOST * (m.boss ? 1.55 : 1); m.barW0 = cfg.barW * (m.boss ? 1.7 : 1);
@@ -1718,7 +1758,7 @@
     m.inWorld = m.area == null || m.area === "world";
     if (m.inWorld) {
       m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.gfx.setTint(m.baseTint);
-      m.shd = sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, cfg.shadow ? cfg.shadow * m.baseScale / cfg.scale : m.gfx.displayWidth * 0.55), Math.max(7, cfg.shadow ? cfg.shadow * 0.36 * m.baseScale / cfg.scale : m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
+      m.shd = monShadow(sc, m, cfg, p);
     }
     setMonAnim(m, "idle");
     m.bar = sc.add.rectangle(p.x, p.y - m.barY0, m.barW0, m.boss ? 6 : 4, m.boss ? 0xfacc15 : TIER_COLORS[m.tier]).setDepth(isoDepth(m.x, m.y) + 1);
@@ -2828,20 +2868,21 @@
     }
   }
 
+  function makeMonAnims(sc, name) {
+    const ms = RpgSprites.monArt(name); if (!sc.textures.exists("mon_" + name)) return;
+    for (let d = 0; d < 8; d++) {
+      const mk = (state, frames, rate, rep) => { const key = `m_${name}_${state}_${d}`; if (!sc.anims.exists(key)) sc.anims.create({ key, frames: frames.map((frame) => ({ key: "mon_" + name, frame })), frameRate: rate, repeat: rep }); };
+      for (const [state, [, rate, loop]] of Object.entries(ms.anims)) mk(state, RpgSprites.monFrames(name, state, d), rate, loop ? -1 : 0);
+      mk("wind", RpgSprites.monFrames(name, "atk", d).slice(0, ms.hitAt - 1), 6, 0); // ง้างค้างระหว่างวงเตือน
+    }
+  }
   // ================= สร้างฉาก =================
   function create() {
     leanShapes();
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
     // ----- แอนิเมชัน 8 ทิศของมอนสเตอร์ (ยืน/เดิน/โจมตี/ตาย) -----
-    Object.entries(RpgSprites.MON).forEach(([name, ms]) => {
-      if (!this.textures.exists("mon_" + name)) return;
-      for (let d = 0; d < 8; d++) {
-        const mk = (state, frames, rate, rep) => { const key = `m_${name}_${state}_${d}`; if (!this.anims.exists(key)) this.anims.create({ key, frames: frames.map((frame) => ({ key: "mon_" + name, frame })), frameRate: rate, repeat: rep }); };
-        for (const [state, [, rate, loop]] of Object.entries(ms.anims)) mk(state, RpgSprites.monFrames(name, state, d), rate, loop ? -1 : 0);
-        mk("wind", RpgSprites.monFrames(name, "atk", d).slice(0, ms.hitAt - 1), 6, 0); // ง้างค้างระหว่างวงเตือน
-      }
-    });
+    Object.keys(RpgSprites.MON).forEach((name) => makeMonAnims(this, name));
     this.input.once("pointerdown", ensureAudio);
     {
       // RpgKeys.accept (rpg-input.js): ไม่กลืน Ctrl/⌘/Alt และไม่รับตอนพิมพ์ในช่องกรอก/กล่องของ shell
@@ -3543,7 +3584,7 @@
       faceMonster(m, myX - m.x, myY - m.y);
       const key = monAnimKey(m, "atk");
       if (scene.anims.exists(key)) {
-        const art = RpgSprites.MON[monsterComboKey(m)], startFrame = struck && art ? art.hitAt - 1 : 0, an = scene.anims.get(key);
+        const art = RpgSprites.monArt(monsterComboKey(m)), startFrame = struck && art ? art.hitAt - 1 : 0, an = scene.anims.get(key);
         m.animLock = Date.now() + an.duration * (1 - startFrame / an.frames.length) + 60;
         gfx.anims.timeScale = 1;
         gfx.play({ key, startFrame });
@@ -3552,7 +3593,7 @@
       scene.tweens.add({ targets: gfx, scaleX: gfx.scaleX * 1.3, scaleY: gfx.scaleY * 0.78, duration: 100, yoyo: true, ease: "Quad.easeOut" });
     }
   }
-  function monsterComboKey(m) { return m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind; }
+  function monsterComboKey(m) { return m.artOn ? m.art : m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind; }
   function monsterDeathAnim(m) {
     const gfx = m.gfx; if (!gfx || !gfx.scene) return;
     gfx.setAlpha(1); gfx.clearTint(); if (gfx.anims) gfx.anims.resume();
@@ -4443,6 +4484,7 @@
     if (moved && now - lastPosSave > 4000 && currentArea.id === "world") { lastPosSave = now; saveChar({ x: myX, y: myY }); }
 
     const nowMs = Date.now();
+    syncBossArt(Date.now());
     monsters.forEach((m) => {
       if (!m.alive) { if (nowMs > m.respawnAt) respawnMonster(m); return; }
       const cfg = MONSTER_TYPES[m.kind];
