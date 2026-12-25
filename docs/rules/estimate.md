@@ -1,6 +1,6 @@
 # ประเมินราคา PM/CM (`run.html?tool=est-cost`)
 
-แบบที่อนุมัติ + 4 ขั้น: `docs/estimate-dashboard-design.md` · ผู้ชมคือผู้บริหาร เห็นต้นทุนและกำไรครบ ไม่มีฉบับลูกค้า
+แบบที่อนุมัติ + ลำดับขั้น: `docs/estimate-dashboard-design.md` · ผู้ชมคือผู้บริหาร เห็นต้นทุนและกำไรครบ ไม่มีฉบับลูกค้า
 
 - **ทางเดินข้อมูล**: เลือกไฟล์ → `tool_run.dashboard()` (`tool/est-cost/summary.py`) คืน JSON → `est-calc.js` (UMD `EstCalc`, ไม่มี DOM) คิดยอด → `est-view.js` (`EstView`) วาด. เปิดใช้เมื่อเครื่องมือใน `tool/tools.json` มี `"dashboard": true` — เครื่องมืออื่นของ `run.html` ใช้หน้าเดิม (ปุ่มสร้างเอกสาร)
 - **ยอดเงินทุกตัวมาจาก `EstCalc.price()`** และต้องเท่ากับสูตรในชีต `Summary Cost` ของ Excel. แก้สูตรใน `generate_v5.py` = แก้ `summary.py`/`est-calc.js` ด้วย (`est-cost.spec.js` เทียบ C5/C6/C7 + ยอด 4 หมวด). ตอนสร้าง Excel หน้าเว็บอ่าน C5/C6/C7 กลับมาเทียบอีกครั้ง: ต่างเกิน 1 บาท = เตือนและไม่ดาวน์โหลดเอง

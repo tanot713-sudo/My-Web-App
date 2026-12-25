@@ -171,6 +171,9 @@ const TARGETS = [
       ['download-ready', async (p) => { await p.evaluate(() => { document.getElementById('dlPlayerWrap').style.display = 'block'; }); await settle(p, 200); }],
       ['rec-file', async (p) => { await dom(p, '#tabRec'); await files(p, '#asrFile', { name: 'meeting-with-a-very-long-file-name-2026-12-25.wav', mimeType: 'audio/wav', buffer: Buffer.alloc(44) }); await settle(p, 400); }],
       ['asr-result', async (p) => { await p.evaluate(() => { TanotRec.saveText(TanotRec.current(), [0, 1, 2].map((i) => ({ start: i * 70, end: i * 70 + 20, text: 'ข้อความที่ถอดเสียงได้ transcript text '.repeat(3) })), ''); const m = document.getElementById('asrEngineNote'); if (m) m.style.display = 'block'; }); await settle(p, 200); }],
+      ['text-find', async (p) => { await dom(p, '#txtFindBtn'); await p.fill('#txtQ', 'text'); await settle(p, 200); }],
+      ['text-edit', async (p) => { await dom(p, '#txtEditBtn'); await settle(p, 300); }],
+      ['audio-edit', async (p) => { await dom(p, '#txtEditBtn'); await dom(p, '#recEditBtn'); await settle(p, 200); }],
       ['meeting-result', async (p) => { await dom(p, '#txtTabs [data-tab="sum"]'); await p.evaluate(() => { document.getElementById('meetingSumWrap').style.display = 'block'; document.getElementById('meetingSumResult').value = 'ภาพรวมการประชุม:\nSummary text\n'.repeat(5); }); await settle(p, 200); }]
     ] }
 ];

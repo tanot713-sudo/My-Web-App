@@ -64,12 +64,32 @@
 
 /* ข้อความที่ถอดได้ */
 .txt-card{display:flex;flex-direction:column;gap:var(--ome-sp-4)}
-.txt-card .segmented{align-self:flex-start}
+.txt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.txt-tools{display:flex;align-items:center;gap:4px;margin-right:-10px}
+.txt-find{display:flex;align-items:center;gap:4px}
+.txt-find .input{flex:1;min-width:0;font-size:16px}
+.txt-find .n{flex:none;min-width:48px;text-align:center;font-size:var(--ome-fs-sm);color:var(--ome-text-2);font-variant-numeric:tabular-nums}
 .rec-lines{max-height:50vh;overflow-y:auto;margin:0 -8px;overscroll-behavior:contain}
 .rec-line{display:flex;gap:12px;width:100%;min-height:40px;padding:8px;border:0;border-radius:var(--ome-radius-md);background:transparent;color:var(--ome-text-1);font:inherit;line-height:1.7;text-align:left;cursor:pointer;user-select:text}
 .rec-line:hover{background:var(--ome-fill)}
 .rec-line[aria-current]{background:var(--ome-accent-soft)}
 .rec-line .tm{flex:none;min-width:44px;font-size:var(--ome-fs-sm);line-height:inherit;color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+
+.rec-line mark{border-radius:2px;background:var(--ome-warn-soft);color:inherit}
+.rec-line mark.on{outline:2px solid var(--ome-warn)}
+.rec-line.edit{gap:4px;padding:4px 8px;cursor:auto}
+.rec-line.edit:hover{background:transparent}
+.rec-line.edit .tm{align-self:flex-start;min-width:52px;min-height:44px;padding:0;border:0;background:transparent;font-family:inherit;text-align:left;cursor:pointer}
+.rec-line.edit .textarea{flex:1;min-width:0;min-height:44px;padding:8px 10px;font-size:16px;line-height:1.7;resize:none;overflow:hidden}
+
+/* แต่งเสียง */
+.rec-edit{display:flex;flex-direction:column;gap:var(--ome-sp-3);margin-top:var(--ome-sp-4);padding-top:var(--ome-sp-4);border-top:1px solid var(--ome-border)}
+.rec-edit .opts{display:flex;flex-wrap:wrap;column-gap:var(--ome-sp-5)}
+.rec-edit .check{min-height:40px;margin:0}
+.rec-edit .rng{color:var(--ome-text-2);font-variant-numeric:tabular-nums}
+.rec-wave .cut{position:absolute;top:0;bottom:0;background:color-mix(in srgb, var(--ome-card) 80%, transparent);pointer-events:none}
+.rec-wave #cutA{left:0;border-right:2px solid var(--ome-accent)}
+.rec-wave #cutB{right:0;border-left:2px solid var(--ome-accent)}
 
 /* กำลังอัด */
 .rec-stage{display:flex;flex-direction:column;align-items:center;gap:var(--ome-sp-4);text-align:center}
@@ -172,7 +192,7 @@
           <div class="rec-clock"><b id="recPos">0:00</b><span>/ <span id="recDur">0:00</span></span></div>
           <div class="rec-wave">
             <svg id="recWave" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path class="done" id="recDone"/><path class="rest" id="recRest"/></svg>
-            <div class="flags" id="recFlags"></div><div class="head" id="recHead"></div>
+            <div class="cut" id="cutA" hidden></div><div class="cut" id="cutB" hidden></div><div class="flags" id="recFlags"></div><div class="head" id="recHead"></div>
             <input type="range" id="recSeek" min="0" max="1" step="1" value="0" data-i18n-attr="aria-label:rec.seek" aria-label="ตำแหน่งในไฟล์">
           </div>
           <div class="rec-ctl">
@@ -182,23 +202,49 @@
             <button class="btn ghost rec-jump" id="recFwd" type="button" data-i18n-attr="aria-label:rec.fwd" aria-label="ไป 15 วินาที">+15</button>
             <a class="btn ghost icon rec-speed" id="recDl" hidden data-i18n-attr="aria-label:rec.download" aria-label="ดาวน์โหลดเสียง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg></a>
           </div>
-          <div class="rec-chips"><button class="btn" id="recPin" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg><span data-i18n="rec.pin">ปักจุด</span></button><div class="rec-chips in" id="recMarks" hidden></div></div>
+          <div class="rec-chips"><button class="btn" id="recPin" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-flag"/></svg><span data-i18n="rec.pin">ปักจุด</span></button><button class="btn" id="recEditBtn" type="button" aria-expanded="false" aria-controls="recEdit"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-scissors"/></svg><span data-i18n="rec.edit">แต่งเสียง</span></button><div class="rec-chips in" id="recMarks" hidden></div></div>
+          <div class="rec-edit" id="recEdit" hidden>
+            <div class="rec-chips in">
+              <button class="btn" id="edFrom" type="button" data-i18n="rec.edFrom">เริ่มตรงนี้</button>
+              <button class="btn" id="edTo" type="button" data-i18n="rec.edTo">จบตรงนี้</button>
+              <span class="rng" id="edRange"></span>
+            </div>
+            <div class="opts"><label class="check"><input type="checkbox" id="edSilence"><span data-i18n="rec.edSilence">ตัดช่วงเงียบ</span></label>
+            <label class="check"><input type="checkbox" id="edNoise"><span data-i18n="rec.edNoise">ลดเสียงรบกวน</span></label></div>
+            <div class="go">
+              <button class="btn" id="edSave" type="button" disabled><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-save"/></svg><span data-i18n="rec.edSave">บันทึกเป็นไฟล์ใหม่</span></button>
+              <button class="btn" id="edCancel" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="rec.edCancel">ยกเลิก</span></button>
+            </div>
+            <div class="status" id="edStatus" role="status"></div>
+          </div>
           <div class="status" id="recMsg"></div>
           <audio id="recAudio" preload="metadata" hidden></audio>
         </div>
 
         <div class="card txt-card">
           <div id="asrResultWrap" class="stack" style="display:none">
-            <div class="segmented" role="group" data-i18n-attr="aria-label:tts.resultTabs" aria-label="ผลลัพธ์" id="txtTabs">
+            <div class="txt-head"><div class="segmented" role="group" data-i18n-attr="aria-label:tts.resultTabs" aria-label="ผลลัพธ์" id="txtTabs">
               <button type="button" data-tab="text" aria-pressed="true" data-i18n="tts.tabText">ข้อความ</button>
               <button type="button" data-tab="sum" aria-pressed="false" data-i18n="tts.tabSum">สรุป</button>
+            </div>
+            <div class="txt-tools" id="txtTools">
+              <button class="btn ghost icon" id="txtFindBtn" type="button" aria-expanded="false" aria-controls="txtFind" data-i18n-attr="aria-label:rec.find" aria-label="ค้นในข้อความ"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-search"/></svg></button>
+              <button class="btn ghost" id="txtEditBtn" type="button" aria-pressed="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-pencil"/></svg><span>แก้ข้อความ</span></button>
+            </div></div>
+            <div class="txt-find" id="txtFind" role="search" hidden>
+              <input class="input" id="txtQ" type="search" autocomplete="off" data-i18n-attr="aria-label:rec.find" aria-label="ค้นในข้อความ">
+              <span class="n" id="txtN" role="status"></span>
+              <button class="btn ghost icon" id="txtPrev" type="button" data-i18n-attr="aria-label:rec.prev" aria-label="ก่อนหน้า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-up"/></svg></button>
+              <button class="btn ghost icon" id="txtNext" type="button" data-i18n-attr="aria-label:rec.next" aria-label="ถัดไป"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></button>
             </div>
             <div class="stack" id="txtPane">
               <div class="rec-lines" id="asrLines" data-i18n-skip></div>
               <textarea id="asrResult" readonly hidden></textarea>
               <div class="row">
-                <button class="btn" id="asrCopyBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg><span data-i18n="tts.copy">คัดลอกข้อความ</span></button>
-                <label class="check"><input type="checkbox" id="asrTimeChk"><span data-i18n="tts.showTime">คัดลอกพร้อมเวลา</span></label>
+                <button class="btn" id="asrCopyBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-copy"/></svg><span data-i18n="tts.copy">คัดลอก</span></button>
+                <button class="btn" id="txtWord" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>Word</span></button>
+                <button class="btn" id="txtSrt" type="button" data-i18n-attr="aria-label:rec.srt" aria-label="ซับไตเติล SRT"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-download"/></svg><span>SRT</span></button>
+                <label class="check"><input type="checkbox" id="asrTimeChk"><span data-i18n="tts.showTime">ใส่เวลา</span></label>
               </div>
       <div class="frow">
         <div class="field" id="lecSubjField" hidden><label for="lecSubject" data-i18n="lec.subject">วิชา</label><input class="input" id="lecSubject" maxlength="40" autocomplete="off"></div>
@@ -402,6 +448,7 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dis
 <script src="lecture-calc.js"></script>
 <script src="lecture-gen.js"></script>
 <script src="rec-calc.js"></script>
+<script src="audio-edit.js"></script>
 <script src="rec-page.js" defer></script>
 <script src="text-to-speech.js" defer></script>
 <dialog class="dialog dialog-form" id="mrDialog" aria-labelledby="mrDlgTitle">
