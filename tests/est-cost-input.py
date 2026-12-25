@@ -14,6 +14,7 @@ CASES = {
     "headcount": {"mgmt_count": 3, "leader_count": 2},
     "months24": {"contract_duration_months": 24},
     "noroute": {"_route": []},
+    "far": {"_route": [["A1", 13.865, 100.49, "N", 1, None, 0], ["B1", 18.79, 98.98, "X", 1, None, 0]]},
     "zeroprice": {"project_value_include_vat": 0},
     "missing": {"travel_cost": None},
     "nocoord": {"_route": [["A1", None, None, "N", 1, None, 0]]},
