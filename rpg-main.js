@@ -1261,10 +1261,8 @@
   function worldShadowColor(x, y) { return shadec(groundColor(Math.round(x), Math.round(y)), 0.3); }
   // <<END GROUND>>
   function preload() {
-    // เท้าของสไปรต์ที่เรนเดอร์จากโมเดลอยู่ที่ 85% ของเฟรม (ค่านี้ใช้กับชีทของ tools/rpg-models ทุกตัว)
-    Object.assign(MONSTER_TYPES.kochasi, { origin: 0.85, scale: 0.44, barY: 54 });
-    Object.assign(MONSTER_TYPES.hera, { origin: 0.85, scale: 0.33, barY: 22 });
-    Object.entries(RpgSprites.MON).forEach(([k, { origin, scale, barY, shadow }]) => Object.assign(MONSTER_TYPES[k], { origin, scale, barY, shadow }));
+    // hera0–2 = ชนิดเดียวสามสี ค่าภาพเท่ากัน
+    Object.entries(RpgSprites.MON).forEach(([k, { origin, scale, barY, shadow }]) => Object.assign(MONSTER_TYPES[k.replace(/\d$/, "")], { origin, scale, barY, shadow }));
     // รายงานไฟล์ที่โหลดไม่ขึ้น (กันสี่เหลี่ยมดำ "texture หาย" โดยไม่รู้สาเหตุ)
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
@@ -1480,7 +1478,6 @@
 
   // ================= ตัวละคร 8 ทิศ =================
   // ดัชนีทิศบนจอ: 0=E 1=SE 2=S 3=SW 4=W 5=NW 6=N 7=NE  (แปลงเป็นแถวของแต่ละชีท)
-  const HERO_ROWS = [4, 3, 2, 1, 0, 7, 6, 5];
     const DIR_VEC = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]];
   function compassFromScreen(vx, vy) { return ((Math.round(Math.atan2(vy, vx) / (Math.PI / 4)) % 8) + 8) % 8; }
   function screenVecFromGrid(dx, dy) { return { x: (dx - dy) * (TILE_W / 2), y: (dx + dy) * (TILE_H / 2) }; }
@@ -1564,29 +1561,23 @@
   // ================= ตารางชนิดมอนสเตอร์ =================
   // mobile: เดินสุ่มรอบจุดเกิดไหม | hpBase/hpPerTier: สูตรเลือด | counterMul: ความแรงตีสวน
   const MONSTER_TYPES = {
-    naga:    { tex: "mon_naga", mobile: false, scale: 0.55, origin: 0.88, barY: 40, aggro: 2.4, chaseSpeed: 0.016,
+    naga:    { mobile: false, scale: 0.55, origin: 0.88, barY: 40, aggro: 2.4, chaseSpeed: 0.016,
                 hpBase: 15, hpPerTier: 12, xpBase: 8, xpPerTier: 6, goldBase: 3, goldPerTier: 3, counterMul: 3, barW: 22,
                 name: C.monster.naga, burst: 0x4ade80, respawnMs: 6000, killIcon: "⚔️" },
-    kumbhan:   { tex: "mon_kumbhan", mobile: true, speed: 0.018, radius: 2.4, scale: 0.6, origin: 0.7, barY: 44, aggro: 3.2, chaseSpeed: 0.026,
+    kumbhan:   { mobile: true, speed: 0.018, radius: 2.4, scale: 0.6, origin: 0.7, barY: 44, aggro: 3.2, chaseSpeed: 0.026,
                 hpBase: 30, hpPerTier: 18, xpBase: 12, xpPerTier: 7, goldBase: 8, goldPerTier: 5, counterMul: 4, barW: 26,
                 name: C.monster.kumbhan, burst: 0x84cc16, respawnMs: 9000, killIcon: "🪓" },
-    pret:   { tex: "mon_pret", mobile: true, speed: 0.010, radius: 2.0, scale: 0.7, origin: 0.75, barY: 50, aggro: 3.0, chaseSpeed: 0.014,
+    pret:   { mobile: true, speed: 0.010, radius: 2.0, scale: 0.7, origin: 0.75, barY: 50, aggro: 3.0, chaseSpeed: 0.014,
                 hpBase: 24, hpPerTier: 16, xpBase: 9, xpPerTier: 6, goldBase: 5, goldPerTier: 4, counterMul: 3.5, barW: 26,
                 name: C.monster.pret, burst: 0x6b7280, respawnMs: 8000, killIcon: "🧟" },
-    hera:   { tex: null, mobile: true, speed: 0.026, radius: 1.8, scale: 0.4, origin: 0.8, barY: 34, aggro: 3.4, chaseSpeed: 0.034,
+    hera:   { mobile: true, speed: 0.026, radius: 1.8, scale: 0.4, origin: 0.8, barY: 34, aggro: 3.4, chaseSpeed: 0.034,
                 hpBase: 16, hpPerTier: 13, xpBase: 8, xpPerTier: 5, goldBase: 4, goldPerTier: 3, counterMul: 3, barW: 22,
-                name: C.monster.hera, burst: 0x6b21a8, respawnMs: 5000, killIcon: "🕷️" },
-    kochasi: { tex: "mon_kochasi", mobile: true, speed: 0.014, radius: 2.8, scale: 0.92, origin: 0.78, barY: 100, aggro: 3.6, chaseSpeed: 0.02,
+                name: C.monster.hera, burst: 0x6b21a8, respawnMs: 5000, killIcon: "🐉" },
+    kochasi: { mobile: true, speed: 0.014, radius: 2.8, scale: 0.92, origin: 0.78, barY: 100, aggro: 3.6, chaseSpeed: 0.02,
                 hpBase: 55, hpPerTier: 26, xpBase: 22, xpPerTier: 11, goldBase: 16, goldPerTier: 9, counterMul: 4.5, barW: 30,
-                name: C.monster.kochasi, burst: 0x92400e, respawnMs: 14000, killIcon: "🐻" },
+                name: C.monster.kochasi, burst: 0x92400e, respawnMs: 14000, killIcon: "🦁" },
   };
-  const HERA_TEX = ["mon_hera0", "mon_hera1", "mon_hera2"];
-  // ชีทมอนสเตอร์ 8 ทิศ: cols = จำนวนคอลัมน์ในชีท, na = เฟรมท่าโจมตี, nd = เฟรมท่าตาย
-  const MON_SHEETS = {
-    kochasi: { cols: 24, na: 7, nd: 5 },
-    hera0: { cols: 24, na: 5, nd: 7 }, hera1: { cols: 24, na: 5, nd: 7 }, hera2: { cols: 24, na: 5, nd: 7 },
-  };
-  function monAnimKey(m, state) { return `m_${m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind}_${state}_${m.dir == null ? 2 : m.dir}`; }
+  function monAnimKey(m, state) { return `m_${monsterComboKey(m)}_${state}_${m.dir == null ? 2 : m.dir}`; }
   function setMonAnim(m, state) {
     if (!m.gfx || !m.gfx.scene) return;
     const key = monAnimKey(m, state);
@@ -1600,8 +1591,7 @@
     m.dir = compassFromScreen(sv.x, sv.y);
   }
   function monsterTexKey(m) {
-    if (m.kind === "hera") return HERA_TEX[m.variant || 0];
-    return MONSTER_TYPES[m.kind].tex;
+    return "mon_" + monsterComboKey(m);
   }
   // ตัวสุ่มแบบมีเมล็ด: ผู้เล่นทุกคนได้มอนสเตอร์ชุดเริ่มต้นและตำแหน่งเกิดใหม่เหมือนกัน (ใช้ซิงก์การตายข้ามเครื่อง)
   function seededRng(a) { return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -1610,7 +1600,7 @@
     const r = rnd();
     if (tier <= 1) return "naga";
     if (tier === 2) return r < 0.72 ? "naga" : "pret";
-    return r < 0.45 ? "naga" : r < 0.82 ? "pret" : "kochasi"; // tier 3: มีโอกาสเจอหมีหายาก
+    return r < 0.45 ? "naga" : r < 0.82 ? "pret" : "kochasi"; // tier 3: มีโอกาสเจอ Kochasi
   }
 
   const FAR_MUL = { frost: 1.25, wastes: 1.35, abyss: 1.6 }; // ดินแดนไกล: เลือดและดาเมจมอนสเตอร์สูงกว่า
@@ -2844,22 +2834,6 @@
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
     // ----- แอนิเมชัน 8 ทิศของมอนสเตอร์ (ยืน/เดิน/โจมตี/ตาย) -----
-    Object.entries(MON_SHEETS).forEach(([name, ms]) => {
-      const tex = "mon_" + name;
-      if (!this.textures.exists(tex)) return;
-      for (let d = 0; d < 8; d++) {
-        const base = HERO_ROWS[d] * ms.cols;
-        const mk = (state, a, b, rate, rep, yoyo) => {
-          const key = `m_${name}_${state}_${d}`;
-          if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(tex, { start: base + a, end: base + b }), frameRate: rate, repeat: rep, yoyo: !!yoyo });
-        };
-        mk("idle", 0, 3, 5, -1, true);
-        mk("walk", 4, 9, 9, -1);
-        mk("atk", 10, 9 + ms.na, 12, 0);
-        mk("die", 10 + ms.na, 9 + ms.na + ms.nd, 8, 0);
-        mk("hit", 10 + ms.na + ms.nd, 11 + ms.na + ms.nd, 8, 0);
-      }
-    });
     Object.entries(RpgSprites.MON).forEach(([name, ms]) => {
       if (!this.textures.exists("mon_" + name)) return;
       for (let d = 0; d < 8; d++) {
@@ -3574,8 +3548,7 @@
         gfx.anims.timeScale = 1;
         gfx.play({ key, startFrame });
       }
-    } else {
-      // กุมภัณฑ์ (ภาพวาดเอง ไม่มีเฟรม) ใช้การบีบตัวแทน
+    } else { // ภาพโหลดไม่ขึ้น
       scene.tweens.add({ targets: gfx, scaleX: gfx.scaleX * 1.3, scaleY: gfx.scaleY * 0.78, duration: 100, yoyo: true, ease: "Quad.easeOut" });
     }
   }
