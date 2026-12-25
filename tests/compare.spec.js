@@ -745,7 +745,7 @@ test.describe('หน้า run.html — ไฟล์ประมาณราค
     return errors;
   }
   async function runAndDownload(page) {
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estExcel')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estOut').then(() => page.click('#estExcel'))]);
     expect(dl.suggestedFilename()).toBe('estimate_v5.xlsx');
     return fs.readFileSync(await dl.path());
   }

@@ -1,4 +1,4 @@
-/* Tanot — นำเสนองานประเมินราคาเต็มจอ (window.EstShow) · EstShow.open(job, ชิ้นส่วนจาก est-view.js) / close()
+/* Tanot — นำเสนองานประเมินราคาเต็มจอ (window.EstShow) · EstShow.open(job, ชิ้นส่วนจาก est-view.js) / close() · sheets() = หน้าเดียวกันสำหรับ PDF/PowerPoint (est-out.js)
    ตัวเลขทุกตัวมาจาก est-calc.js เหมือนแดชบอร์ด หัวสไลด์เขียนจากตัวเลข · หน้าที่ไม่มีข้อมูลไม่ถูกสร้าง (ไม่มีราคา ไม่มีวง ไม่มีชั่วโมง)
    หน้าการเดินทาง: "ถัดไป" = รถวิ่งทีละสถานี ครบวงแล้วจึงเปลี่ยนหน้า · เต็มจอใช้กล่องใน dialog (dialog เองขอเต็มจอไม่ได้) เครื่องที่ไม่มีเต็มจอ = คลุมหน้าเว็บ */
 (function () {
@@ -24,7 +24,7 @@
       hSum: 'Our price is {v} with VAT', even: 'Break even at {v} before VAT', ifP: 'Profit at a lower price', full: 'As proposed', cut: '{p} lower'
     }
   });
-  var job = null, d, U, P, pages = [], off = {}, at = 0, loop = 0, step = 0, box = null, touch = null;
+  var job = null, d, U, P, pages = [], off = {}, at = 0, loop = 0, step = 0, box = null, touch = null, paper = false;
   function $(i) { return document.getElementById(i); }
   function cash(v) { return '<span class="n">' + U.money(v).join(' ') + '</span>'; }
   function flat() { return pages.filter(function (k) { return !off[k]; }); }
@@ -82,7 +82,7 @@
     walk: function () {
       var t = C.travel(d);
       return stage('top walk', T('hWalk', { n: U.num(t.rounds), k: U.num(t.km) }), '', MAP + '<div class="pane es-loop es-k" style="' + EstMap.hue(loop) + '">' + (d.circuits.length > 1 ? '<div class="es-loops" role="group" aria-label="' + U.esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
-        return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-walk="' + i + '" aria-pressed="' + (i === loop) + '"><i></i><span data-i18n-skip>' + U.esc(c.id) + '</span></button>';
+        return paper && i !== loop ? '' : '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-walk="' + i + '" aria-pressed="' + (i === loop) + '"><i></i><span data-i18n-skip>' + U.esc(c.id) + '</span></button>';
       }).join('') + '</div>' : '') + '<ol class="es-ride" aria-label="' + U.esc(T('line')) + '">' + stops() + '</ol></div>');
     },
     sum: function () {
@@ -185,14 +185,29 @@
       document.addEventListener(n, function () { if (!(document.fullscreenElement || document.webkitFullscreenElement)) close(); });
     });
   }
-  function open(j, parts) {
-    U = parts; if (!box) build();
+  function use(j, parts) {
+    U = parts;
     if (!job || job.id !== j.id) { off = {}; loop = 0; }
     job = j; d = j.data; P = C.price(d); at = step = 0;
     var way = d.circuits.length > 0, paid = P.exVat > 0;
     if (loop >= d.circuits.length) loop = 0;
     pages = ['cover'].concat(way ? 'sites' : [], paid ? 'price' : [], C.peak(d).max > 0 ? 'plan' : [], way ? 'walk' : [], paid ? 'sum' : []);
     if (!flat().length) off = {};
+  }
+  function sheets(j, parts) { // กระดาษกดเลือกวงไม่ได้: หนึ่งวง = หนึ่งหน้า · หน้าที่ปิดไว้ตอนนำเสนอไม่ออก
+    use(j, parts);
+    var keep = loop, out = [];
+    paper = true;
+    flat().forEach(function (k) {
+      if (k !== 'walk') return out.push({ html: S[k](), loop: null });
+      d.circuits.forEach(function (_, i) { loop = i; out.push({ html: S.walk(), loop: i }); });
+    });
+    paper = false; loop = keep;
+    return out;
+  }
+  function open(j, parts) {
+    if (!box) build();
+    use(j, parts);
     box.setAttribute('aria-label', T('show'));
     box.innerHTML = '<div class="full"><div id="estSlide"></div><div class="pick" id="estPick" hidden></div><div class="ctl">' + btn('estPrev', 'chevron-left', 'prev') + '<span id="estPos" role="status"></span>' + btn('estNext', 'chevron-right', 'next') + btn('estPages', 'list-checks', 'pages') + btn('estExit', 'x', 'exit') + '</div></div>';
     box.showModal(); draw(1); $('estNext').focus();
@@ -200,5 +215,5 @@
     if (rq) try { var r = rq.call(f); if (r && r.catch) r.catch(function () {}); } catch (e) {}
   }
   function close() { if (box && box.open) box.close(); }
-  window.EstShow = { open: open, close: close };
+  window.EstShow = { open: open, close: close, sheets: sheets };
 })();

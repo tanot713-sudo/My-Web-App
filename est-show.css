@@ -57,21 +57,30 @@ body:has(.es-show[open]){overflow:hidden}
 
 @media(orientation:portrait) and (max-width:900px){
   .es-show{--u:min(2.1vw,12px)} #estSlide{width:100%;height:100%}
-  .es-stage,.es-stage.side{--pad:20px;flex-direction:column;--h2:22px;--num:26px;--mega:46px}
-  .es-stage .hd,.es-stage.side .hd{flex:none;gap:14px;padding:max(24px,env(safe-area-inset-top)) var(--pad) 20px}
-  .es-stage h2,.cover h2{font-size:var(--h2)} .es-stage .mega{font-size:var(--mega)} .es-stage .mega small{display:inline;font-size:.5em!important} .es-stage .nums{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px} .es-stage .nums b{font-size:var(--num)}
-  .es-stage .f,.es-stage:is(.top,.walk) .f{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 16px max(76px,env(safe-area-inset-bottom) + 70px)}
-  .es-stage .pane{padding:16px} .es-stage.plan .f{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)} .es-stage.walk .f{grid-template-rows:minmax(0,1fr) minmax(0,1.25fr)}
-  .es-stage .es-cols{gap:4px;padding-inline:10px} .es-stage .es-wf u{height:clamp(16px,2.8vh,34px)} .es-bars u{height:clamp(12px,1.8vh,22px)} .es-stage.side .es-bars u{height:clamp(16px,3.4vh,40px)} .walk .es-loop{justify-content:flex-start}
-  .es-stage.cover{flex-direction:column-reverse} .cover>div:first-child{flex:0 0 38%;padding:28px 24px 90px} .es-stage.cover .es-map{flex:1;height:auto}
+  #estSlide .es-stage,#estSlide .es-stage.side{--pad:20px;flex-direction:column;--h2:22px;--num:26px;--mega:46px}
+  #estSlide .es-stage .hd,#estSlide .es-stage.side .hd{flex:none;gap:14px;padding:max(24px,env(safe-area-inset-top)) var(--pad) 20px}
+  #estSlide .es-stage h2,#estSlide .cover h2{font-size:var(--h2)} #estSlide .es-stage .mega{font-size:var(--mega)} #estSlide .es-stage .mega small{display:inline;font-size:.5em!important} #estSlide .es-stage .nums{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px} #estSlide .es-stage .nums b{font-size:var(--num)}
+  #estSlide .es-stage .f,#estSlide .es-stage:is(.top,.walk) .f{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 16px max(76px,env(safe-area-inset-bottom) + 70px)}
+  #estSlide .es-stage .pane{padding:16px} #estSlide .es-stage.plan .f{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)} #estSlide .es-stage.walk .f{grid-template-rows:minmax(0,1fr) minmax(0,1.25fr)}
+  #estSlide .es-stage .es-cols{gap:4px;padding-inline:10px} #estSlide .es-stage .es-wf u{height:clamp(16px,2.8vh,34px)} #estSlide .es-bars u{height:clamp(12px,1.8vh,22px)} #estSlide .es-stage.side .es-bars u{height:clamp(16px,3.4vh,40px)} #estSlide .walk .es-loop{justify-content:flex-start}
+  #estSlide .es-stage.cover{flex-direction:column-reverse} #estSlide .cover>div:first-child{flex:0 0 38%;padding:28px 24px 90px} #estSlide .es-stage.cover .es-map{flex:1;height:auto}
 }
-@media(orientation:portrait) and (max-width:599px){.es-cols.wide .v{visibility:hidden}}
+@media(orientation:portrait) and (max-width:599px){#estSlide .es-cols.wide .v{visibility:hidden}}
 @media(orientation:portrait) and (min-width:600px) and (max-width:900px){
-  .es-stage,.es-stage.side{--fs:20px;--pad:36px;--h2:36px;--num:48px;--mega:84px} .cover h2{font-size:44px}
-  .es-stage .hd,.es-stage.side .hd{gap:24px;padding-block:max(36px,env(safe-area-inset-top)) 32px} .es-stage .f,.es-stage:is(.top,.walk) .f{gap:20px;padding:24px 24px 84px} .es-stage .pane{padding:24px} .es-stage .es-cols{gap:8px}
-  .cover>div:first-child{padding:40px 36px 100px}
+  #estSlide .es-stage,#estSlide .es-stage.side{--fs:20px;--pad:36px;--h2:36px;--num:48px;--mega:84px} #estSlide .cover h2{font-size:44px}
+  #estSlide .es-stage .hd,#estSlide .es-stage.side .hd{gap:24px;padding-block:max(36px,env(safe-area-inset-top)) 32px} #estSlide .es-stage .f,#estSlide .es-stage:is(.top,.walk) .f{gap:20px;padding:24px 24px 84px} #estSlide .es-stage .pane{padding:24px} #estSlide .es-stage .es-cols{gap:8px}
+  #estSlide .cover>div:first-child{padding:40px 36px 100px}
 }
 @media(max-height:500px) and (orientation:landscape){
   .es-show .ctl{flex-direction:column;bottom:auto;top:50%;transform:translateY(-50%);right:max(4px,env(safe-area-inset-right))} .es-show .pick{right:72px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}
-  .es-stage .f{padding-bottom:calc(var(--u)*2.4)} .es-loops{flex-wrap:nowrap;overflow-x:auto;flex:none} .es-stage .es-wf{gap:calc(var(--u)*.6)}
+  #estSlide .es-stage .f{padding-bottom:calc(var(--u)*2.4)} #estSlide .es-loops{flex-wrap:nowrap;overflow-x:auto;flex:none} #estSlide .es-stage .es-wf{gap:calc(var(--u)*.6)}
+}
+
+/* กระดาษของ PDF/PowerPoint (est-out.js): 1280×720 นอกจอ · ตอนพิมพ์กว้างเต็มกระดาษ ทุกขนาดตาม cqw · กฎจอเล็กด้านบนอยู่ใต้ #estSlide จึงไม่โดน */
+.es-paper{position:fixed;left:-9999px;top:-9999px;width:1280px;height:auto;overflow:visible;--u:1cqw}
+.es-paper .sheet{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;-webkit-print-color-adjust:exact;print-color-adjust:exact} .es-paper .es-stage{--u:1cqw;--fs:1.7cqw;position:absolute;inset:0}
+.es-paper .f{padding-bottom:calc(var(--u)*2.4)!important} .es-paper .es-cols small{font-size:1.4cqw!important} .es-paper .es-ride li>button{min-height:4cqw} .es-paper .es-ride b{white-space:normal} .es-paper .es-ride.two{display:grid;grid-auto-flow:column;grid-template:repeat(var(--n),auto)/minmax(0,1fr) minmax(0,1fr);column-gap:3cqw} .es-paper .es-ride .end::before{display:none} .es-paper .chip{border-color:transparent;background:none;padding:0;font-size:1.9cqw;font-weight:700}
+@media print{
+  body:has(>.es-paper){margin:0!important;padding:0!important;background:none!important} body:has(>.es-paper)>:not(.es-paper){display:none!important}
+  .es-paper{position:static;width:100%;background:none} .es-paper .sheet{break-after:page;break-inside:avoid} .es-paper .sheet:last-of-type{break-after:auto}
 }

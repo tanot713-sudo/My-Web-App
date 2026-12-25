@@ -4,6 +4,7 @@
 .es-bar{display:flex;align-items:center;gap:var(--ome-sp-2)}
 .es-bar h1{flex:1 1 auto;min-width:0;margin:0;font-size:var(--ome-fs-xl);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .es-bar :is(button,select){flex:none;width:auto}
+.es-out{display:grid;gap:var(--ome-sp-2)} .es-out>*{min-height:48px;justify-content:flex-start}
 .est #rdSecs{margin:0}
 .est .status:empty{display:none}
 .est #rdView .rv-kpi.lead>b{font-size:34px;line-height:1.2}
