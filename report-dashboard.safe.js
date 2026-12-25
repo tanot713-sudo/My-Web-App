@@ -1,6 +1,7 @@
 /* report-dashboard.safe.js — แบบรายงานความปลอดภัยใน "นำเสนอรายงาน" (window.ReportSafe): ภาพรวม · เหตุการณ์ · การแก้ไข · สถิติ · ตรวจและอบรม (ผลตรวจ/วันหมดอายุ)
    ตัวเลขมาจาก report-dashboard.model.js (safe*) · ไฟล์เดียวมีได้หลายชนิดแถว ดูจากคอลัมน์ "ประเภทรายการ" (ไม่มีคอลัมน์ = ทุกแถวเป็นเหตุการณ์)
    ชื่อผู้บาดเจ็บเป็นข้อมูลสุขภาพ: เห็นได้ในรายละเอียดของเหตุการณ์เท่านั้น ไม่ขึ้นในรายการและไม่ออกฉบับลูกค้า
+   แจ้งเหตุจากในเว็บ = เพิ่มแถวในตาราง (app.addRecord) · ปิดงานและรูปก่อน/หลังอยู่ใน rv.client.ev (report-dashboard.client.js)
    สถานะหน้าจอใน state.rv: sb = 'osha' อัตราต่อ 200,000 ชั่วโมง (ไม่มี = ต่อ 1,000,000), push = เตือนเข้าเครื่อง */
 (function (w) {
   'use strict';
@@ -31,6 +32,27 @@
     if (k('chk')) S.push(['ck', L('ผลตรวจ', 'Inspections'), 'check']);
     if (M.safeExp(m.xt).length) S.push(['ex2', L('วันหมดอายุ', 'Expiry dates'), 'check']);
     return S.length > 1 || !inc ? S : [];
+  }
+
+  /* ── แจ้งเหตุ ── */
+  function bar(sec) { return (sec === 'ov' || sec === 'in') && K.m().rows[0].kd === 'inc' ? '<div class="rc-bar rc-ed"><button type="button" class="btn" data-a="new">' + K.ic('plus') + L('แจ้งเหตุ', 'Report an incident') + '</button></div>' : ''; }
+  var TY = [['0', 'เกือบเกิดเหตุ', 'Near miss'], ['1', 'ปฐมพยาบาล', 'First aid'], ['2', 'รักษาโดยแพทย์', 'Medical treatment'], ['3', 'บาดเจ็บหยุดงาน', 'Lost-time injury'], ['', 'ทรัพย์สินเสียหาย', 'Property damage']];
+  function report() {
+    var m = K.m(), R = m.roles, F = w.ReportClient.form(K.app()), f = F.fld, o = {}, t = K.iso(now()), inc = m.rows;
+    var pick = function (id, k) { var a = K.uniq(inc.map(function (x) { return k === 'who' ? x.who : x[k]; })).slice(0, 60); return a.length ? '<datalist id="rcl-' + id + '">' + a.map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join('') + '</datalist>' : ''; }, ls = function (id) { return 'list="rcl-' + id + '"'; };
+    F.dlg(L('แจ้งเหตุ', 'Report an incident'), f('t', L('เกิดอะไรขึ้น', 'What happened'), '', 'area') + '<div class="frow">' + f('d', L('วันที่', 'Date'), t, 'date', 'max="' + t + '"') + f('area', L('ที่ไหน', 'Where'), '', '', ls('area')) + '</div>' +
+      '<div class="field"><label for="rc-ty">' + L('ระดับ', 'Level') + '</label><select class="select" id="rc-ty"><option value="">' + L('เลือก', 'Choose') + '</option>' + TY.map(function (q, i) { return '<option value="' + (i + 1) + '">' + L(q[1], q[2]) + '</option>'; }).join('') + '</select></div>' + F.photo('b', L('รูป', 'Photo')) +
+      '<details class="disclosure"><summary>' + L('รายละเอียดเพิ่ม', 'More details') + '</summary><div class="disclosure-body stack"><div class="frow">' + f('dept', L('แผนก', 'Department'), '', '', ls('dept')) + f('cause', L('สาเหตุ', 'Cause'), '', '', ls('cause')) + '</div><div class="frow">' + f('per', L('ผู้บาดเจ็บ', 'Injured person'), '') + f('lost', L('วันหยุดงาน', 'Days lost'), '', 'number', 'min="0" step="1" inputmode="numeric"') + '</div>' + f('fix', L('การแก้ไข', 'Fix'), '') + '<div class="frow">' + f('who', L('ผู้รับผิดชอบ', 'Responsible'), '', '', ls('who')) + f('due', L('กำหนดแก้ไข', 'Fix due'), '', 'date') + '</div></div></details>' + pick('area', 'area') + pick('dept', 'dept') + pick('cause', 'cause') + pick('who', 'who'),
+    function (d) {
+      var v = function (k) { return F.val(d, k); }, ty = TY[v('ty') - 1], dt = v('d') && M.date(v('d')), lost = v('lost');
+      if (!v('t')) return L('ใส่ว่าเกิดอะไรขึ้น', 'Say what happened'); if (!dt || dt > now()) return L('ใส่วันที่เกิดเหตุ ไม่เกินวันนี้', 'Enter a date, today or earlier'); if (!ty) return L('เลือกระดับของเหตุ', 'Choose a level'); if (lost && !(+lost >= 0)) return L('วันหยุดงานต้องเป็นตัวเลข', 'Days lost must be a number');
+      /* ใช้คำที่ไฟล์ใช้อยู่แล้วสำหรับระดับเดียวกัน ไม่งั้นกราฟตามประเภทจะแยกเป็นสองแท่ง */
+      var old = ty[0] !== '' && inc.filter(function (x) { return x.tier === +ty[0] && x.dim.ty; })[0], c = [], add = function (r, l, val, type, id) { if (val !== '' && val != null) c.push({ key: R[r] && R[r].key, label: l, type: type, value: val, id: id }); };
+      add('start', L('วันที่เกิดเหตุ', 'Incident Date'), dt, 'date', 1); add('t', L('รายละเอียด', 'Description'), v('t'), 'text', 1); add('ty', L('ประเภทเหตุการณ์', 'Incident Type'), old && M.safeTier(old.dim.ty) === old.tier ? old.dim.ty : L(ty[1], ty[2])); add('status', L('สถานะ', 'Status'), L('เปิด', 'Open'));
+      add('area', L('จุดเกิดเหตุ', 'Location'), v('area')); add('dept', L('แผนก', 'Department'), v('dept')); add('cause', L('สาเหตุ', 'Cause'), v('cause')); add('per', L('ผู้บาดเจ็บ', 'Injured Person'), v('per')); add('lost', L('จำนวนวันหยุดงาน', 'Lost Days'), lost === '' ? '' : +lost, 'number');
+      add('fix', L('การแก้ไข', 'Corrective Action'), v('fix')); add('who', L('ผู้รับผิดชอบ', 'Responsible'), v('who')); add('due', L('กำหนดแก้ไข', 'Due Date'), v('due') ? M.date(v('due')) : '', 'date');
+      var id = Date.now().toString(36); K.app().addRecord(c, id); if (o.b) F.ev('ev|' + id, { b: o.b }); w.tanotToast(L('เพิ่มเหตุแล้ว', 'Incident added'), 'ok');
+    }, function (d) { F.wirePhotos(d, o, 1280, 'image/jpeg'); d.querySelector('#rc-t').rows = 3; });
   }
 
   /* ── ภาพรวม ── */
@@ -109,10 +131,11 @@
     if (w.TanotPush.enabled()) w.TanotPush.setReminders('report-safety', alerts());
   }
   function act(a, v) {
+    if (a === 'new') { report(); return true; }
     if (a === 'sb') { if (v) rv().sb = v; else delete rv().sb; }
     else if (a === 'bell') { rv().push = !rv().push; if (!rv().push) w.TanotPush.setReminders('report-safety', []); else { var c = alerts().length; w.tanotToast(c ? L('ตั้งเตือนแล้ว ' + num(c) + ' ครั้ง', num(c) + ' alerts set') : L('ยังไม่มีวันที่ต้องเตือน', 'No upcoming date to alert'), 'ok'); } }
     else return false;
     K.changed(); return true;
   }
-  w.ReportSafe = { secs: secs, act: act, sync: sync, extra: extra, todo: todo, late: late, rates: rates, rcols: rcols, per: per, span: span, tier: tier, exps: function () { return exps().filter(function (x) { return gap(x) <= SOON; }); }, expP: expP };
+  w.ReportSafe = { secs: secs, bar: bar, act: act, sync: sync, extra: extra, todo: todo, late: late, rates: rates, rcols: rcols, per: per, span: span, tier: tier, exps: function () { return exps().filter(function (x) { return gap(x) <= SOON; }); }, expP: expP };
 })(window);

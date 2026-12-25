@@ -683,6 +683,30 @@ test('แดชบอร์ดความปลอดภัย: หมวด �
   await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('ต้องแก้ 2 เรื่อง เลยกำหนด 1 เรื่อง'); await expect(C).toContainText('3.33'); await expect(C).toContainText('ลื่นล้ม'); await expect(C).not.toContainText('พนักงานลับ');
 });
 
+test('ความปลอดภัย: แจ้งเหตุ ปิดเรื่องพร้อมรูป ซ่อนชื่อผู้บาดเจ็บ และอัปเดตไฟล์แล้วไม่หาย', async ({ page }) => {
+  const rows = SF.map((r) => r.slice()); rows[1][5] = 'นายพนักงานลับลื่นล้ม'; rows[3][5] = 'เกือบลื่น แจ้งโดย คุณสมหญิง';
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความปลอดภัย', rows);
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('dialog.dialog-form[open]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), png = { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
+  await V.getByRole('button', { name: 'แจ้งเหตุ' }).click(); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).toContainText('เกิดอะไรขึ้น');
+  await D.getByLabel('เกิดอะไรขึ้น').fill('กล่องหล่น'); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).toContainText('ระดับ'); await D.getByLabel('ระดับ').selectOption({ label: 'บาดเจ็บหยุดงาน' }); await D.getByLabel('ที่ไหน').fill('คลัง B');
+  await D.locator('#rc-b').setInputFiles(png); await expect(D.locator('[data-ph="b"] img')).toBeVisible(); await D.locator('[data-ok]').click();
+  await expect(kpi('เหตุการณ์').first()).toContainText('4'); await expect(kpi('ไม่มีเหตุหยุดงาน')).toContainText('0'); await T.locator('[data-sec="fx"]').click();
+  await V.locator('[data-row]').filter({ hasText: 'กล่องหล่น' }).first().click(); const X = page.locator('#rvSide'); await expect(X.locator('.rc-ph img')).toHaveCount(1); await X.getByRole('button', { name: 'ปิดเรื่องนี้' }).click();
+  await D.locator('#rc-a').setInputFiles(png); await expect(D.locator('[data-ph="a"] img')).toBeVisible(); await D.getByLabel('แก้อย่างไร').fill('ติดตาข่าย'); await D.locator('[data-ok]').click(); await expect(X.locator('.rc-ph img')).toHaveCount(2); await expect(X).toContainText('เสร็จแล้ว'); await page.keyboard.press('Escape');
+  await expect(V.locator('.card').filter({ hasText: 'ที่ต้องแก้' })).not.toContainText('กล่องหล่น'); await expect(kpi('แก้เสร็จแล้ว')).toContainText('2');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C.locator('.rc-cover')).toBeVisible(); await expect(C).toContainText('ผู้บาดเจ็บลื่นล้ม'); await expect(C).not.toContainText('พนักงานลับ'); await expect(C).toContainText('ติดตาข่าย'); await expect(C.locator('.rc-job img')).toHaveCount(2);
+  await expect(C.locator('.callout')).toContainText('คุณสมหญิง'); await C.locator('.callout [data-a="set"]').click(); await D.getByLabel('ชื่ออื่นที่ต้องซ่อน').fill('สมหญิง'); await D.locator('[data-ok]').click(); await expect(C).not.toContainText('สมหญิง'); await expect(C.locator('.callout')).not.toContainText('อาจยังมี');
+  /* ไฟล์ใหม่ไม่มีเหตุที่แจ้งไว้: ยังอยู่พร้อมรูป · ไฟล์ใหม่มีแล้ว: ไม่ซ้ำและรูปตามไปด้วย */
+  const update = async (extra) => {
+    const buf = await page.evaluate(({ aoa }) => { const a = aoa.map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v))), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a, { cellDates: true }), 'Sheet1'); return XLSX.write(wb, { type: 'base64', bookType: 'xlsx' }); }, { aoa: rows.concat(extra).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))) });
+    await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', { name: 'ใหม่.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from(buf, 'base64') });
+    await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+    return page.evaluate(() => { const s = window.TanotDashboard.getState(), r = s.rows.filter((q) => q.__ev); return [s.rows.length, r.length, r.map((q) => !!q.__add), Object.keys(s.rv.client.ev).filter((k) => r.some((q) => k === 'ev|' + q.__ev)).length]; });
+  };
+  expect(await update([])).toEqual([SF.length, 1, [true], 1]);
+  expect(await update([sfRow({ วันที่: at(10, 10), รายละเอียด: 'กล่องหล่น', ประเภทเหตุการณ์: 'บาดเจ็บหยุดงาน', สถานะ: 'เปิด' })])).toEqual([SF.length, 1, [false], 1]);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,

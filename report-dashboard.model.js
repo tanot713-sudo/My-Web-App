@@ -284,9 +284,7 @@
           x.open = null; x.exp = g.d('exp'); x.hrs = g.n('hrs'); var q = g.s('res') || x.st; x.ok = !q ? null : /ไม่ผ่าน|ไม่ปกติ|ชำรุด|ต้องแก้|\bnot\b|fail|defect|reject/i.test(q) ? false : /ผ่าน|ปกติ|เรียบร้อย|pass|\bok\b|normal/i.test(q) ? true : null; return;
         }
         x.t = g.s('t') || g.s('ty') || x.id; x.lost = g.n('lost'); x.cause = g.s('cause'); x.body = g.s('body'); x.area = g.s('area'); x.fix = /ยังไม่มี|none yet/i.test(g.s('fix')) ? '' : has(g.s('fix'));
-        /* "ไม่หยุดงาน" มีคำว่า "หยุดงาน" อยู่ข้างใน ต้องเอาออกก่อนดูระดับ */
-        var s = (g.s('ty') + ' ' + g.s('sev')).toLowerCase().replace(/ไม่(ถึงขั้น|ถึงกับ|ต้อง)?หยุดงาน|(non?|without)[ -]lost[ -]?time/g, '');
-        x.tier = x.lost > 0 || /lost ?-?time|\blti\b|fatal|หยุดงาน|เสียชีวิต/.test(s) ? 3 : /medical|รักษาโดยแพทย์|พบแพทย์/.test(s) ? 2 : /first ?-?aid|ปฐมพยาบาล/.test(s) ? 1 : /near ?-?miss|เกือบ/.test(s) ? 0 : null;
+        x.tier = x.lost > 0 ? 3 : safeTier(g.s('ty') + ' ' + g.s('sev'));
       },
       kpis: [
         { id: 'jobs', l: ['เหตุการณ์', 'Incidents'], u: ['ครั้ง', 'events'], add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.kd === 'inc'; }); }, c: count },
@@ -640,6 +638,11 @@
   }
   /* ── ความปลอดภัย ── ชนิดแถวจากคอลัมน์ "ประเภทรายการ": inc เหตุการณ์ · act งานแก้ไข · chk ผลตรวจ · exp อบรม/ใบรับรองที่มีวันหมดอายุ · hrs ชั่วโมงทำงานของเดือน
      x.tier 3 หยุดงาน/เสียชีวิต, 2 รักษาโดยแพทย์, 1 ปฐมพยาบาล, 0 เกือบเกิดเหตุ, null ไฟล์ไม่บอก · งานแก้ไขผูกกับเหตุการณ์ด้วยเลขที่ */
+  /* "ไม่หยุดงาน" มีคำว่า "หยุดงาน" อยู่ข้างใน ต้องเอาออกก่อนดูระดับ */
+  function safeTier(s) {
+    s = s.toLowerCase().replace(/ไม่(ถึงขั้น|ถึงกับ|ต้อง)?หยุดงาน|(non?|without)[ -]lost[ -]?time/g, '');
+    return /lost ?-?time|\blti\b|fatal|หยุดงาน|เสียชีวิต/.test(s) ? 3 : /medical|รักษาโดยแพทย์|พบแพทย์/.test(s) ? 2 : /first ?-?aid|ปฐมพยาบาล/.test(s) ? 1 : /near ?-?miss|เกือบ/.test(s) ? 0 : null;
+  }
   function safeKind(s) { return /ชั่วโมง|hours/i.test(s) ? 'hrs' : /อบรม|ใบรับรอง|ใบอนุญาต|หมดอายุ|training|certif|licen[cs]e|permit/i.test(s) ? 'exp' : /แก้ไข|มาตรการ|ป้องกัน|action|\bcapa\b/i.test(s) ? 'act' : /ตรวจ|inspect|audit|checklist/i.test(s) ? 'chk' : 'inc'; }
   function safeLink(m) {
     var by = {}, low = function (s) { return String(s).toLowerCase(); };
@@ -648,6 +651,13 @@
     m.xt.forEach(function (x) { var r = x.kd === 'act' && !x.nid && by[low(x.id)]; if (r) { x.of = r; r.acts.push(x); } });
     var plan = !!m.roles.fix || m.xt.some(function (x) { return x.of; }), due = m.xt.some(function (x) { return x.kd === 'act' && x.due; });
     m.rows.forEach(function (x) { x.hasDue = !!x.due || due; x.bare = x.kd === 'inc' && plan ? !x.fix && !x.acts.length : null; if (x.open == null && x.acts.length) x.open = x.acts.some(isOpen); });
+  }
+  /* ชื่อที่ผูกรูปและการปิดงานไว้กับแถว · แถวที่แจ้งจากในเว็บมี __ev ของตัวเอง แก้ข้อความแล้วรูปไม่หลุด */
+  function safeKey(x) { return x.raw.__ev ? 'ev|' + x.raw.__ev : [x.kd, x.nid ? '' : x.id, x.t, x.d ? +dayStart(x.d) : ''].join('|'); }
+  /* ปิดจากในเว็บ (rv.client.ev[..].c = วันที่แก้เสร็จ): ไฟล์ยังบอกว่าเปิด = ใช้ที่ปิดในเว็บ · อยู่นอกตารางจึงไม่หายตอนอัปเดตด้วยไฟล์ใหม่ */
+  function safeClose(m, ev) {
+    m.rows.concat(m.xt).forEach(function (x) { var e = ev && (x.kd === 'inc' || x.kd === 'act') && ev[safeKey(x)]; if (e && e.c && x.open !== false) { x.open = false; x.end = date(e.c); x.web = true; } });
+    m.rows.forEach(function (x) { if (x.kd === 'inc' && !x.st && !x.web && !x.end && x.acts.length) x.open = x.acts.some(isOpen); });
   }
   /* งานแก้ไขทั้งหมด: แถวงานแก้ไข + เหตุการณ์ที่ไม่มีแถวงานแก้ไขแต่รู้ว่าปิดหรือยัง */
   function safeActs(rows, xt) { return (xt || []).filter(function (x) { return x.kd === 'act'; }).concat(rows.filter(function (x) { return x.kd === 'inc' && !x.acts.length && x.open != null && (x.due || x.end || x.open || x.fix); })); }
@@ -820,5 +830,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
