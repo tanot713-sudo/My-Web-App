@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
   await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
 });
 test.afterEach(() => { expect(errors).toEqual([]); });
 

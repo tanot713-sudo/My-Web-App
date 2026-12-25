@@ -8,6 +8,7 @@
 - Phaser 3.70 (`vendor/phaser/phaser.min.js` — sha256 ตรงกับ npm `phaser@3.70.0`) · หน้าเกมไม่มี three.js / CDN / Google Fonts
 - **คลังโมเดลอาหาร** (เจ้าของสั่งเก็บไว้ใช้ในเกม 2026-12-24, ยังไม่ได้ใช้): `tools/cooking-art/models/` 41 ชิ้น = `dish-*` 13 จาน + วัตถุดิบ 20 + เครื่องครัว 8 · ต่อชิ้น `.webp` พื้นใส 256px (ไอคอนไอเทม) `.glb` (≤ ~37k สามเหลี่ยม สีที่จุด) `.blend` (วัสดุครบ) · สร้างใหม่/เพิ่ม: `tools/cooking-art/food_models.py` · ใช้จริงให้คัดลอกไป `assets/rpg/items/`
 - ภาพ `assets/rpg/` เรนเดอร์ด้วย `tools/rpg-models/` · แคช SW `tanot-rpg-v1` (Phaser + ภาพ, stale-while-revalidate, ไม่ถูกลบตอน bump `CACHE`)
+- **ตัวผู้เล่น** (ตัวหญิง anim28 ทุกอาชีพ): `assets/rpg/sprites/hero/f_<ชุด>_<อาวุธ>.webp/.json` 35 ชีท = ชุด `base ev ar es evh arh esh` (h = สวมหมวก) × `sword axe staff bow dagger` · 240px ต่อเฟรม 64px/เมตร · ชื่อชีทมาจากของที่สวมผ่าน `RpgSprites.heroLook` (มือเปล่า = อาวุธประจำอาชีพ) โหลดเฉพาะชุดที่ใช้ `syncHero()` สลับภาพเมื่อโหลดเสร็จ โหลดไม่ขึ้นคงภาพเดิม · เปลี่ยนขนาดเฟรม/ระยะกล้องต้องแก้ `HERO.origin/scale` ด้วย · เทสต์ `tests/rpg-hero.test.js`
 
 ## ระบบของ (G5) และหน้าต่าง
 - ตัวเลขและกติกา: `docs/rpg-design.md` 3.1–3.7 · รูปเซฟ: 6.4 · ตรรกะทั้งหมดอยู่ใน `rpg-core.js` (สุ่มผ่าน `setRng` เท่านั้น) หน้าต่างแค่เรียก

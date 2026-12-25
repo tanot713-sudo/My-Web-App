@@ -382,7 +382,7 @@
     P.applySchool(gearStats, g.school, myChar.classId); P.applyPaths(gearStats, g.paths, myChar.classId);
     if (esNow > gearStats.es) esNow = gearStats.es;
   }
-  function gearChanged() { recalcGear(); saveChar({ gear: myChar.gear }); if (gearUi && gearUi.isOpen()) gearUi.render(); }
+  function gearChanged() { recalcGear(); saveChar({ gear: myChar.gear }); syncHero(); if (gearUi && gearUi.isOpen()) gearUi.render(); }
   function gearDerived() {
     return { maxHp: effMaxHp(), power: playerPower(), crit: Math.round((0.12 + gearStats.critChance / 100) * 100), evade: Math.round(P.evadeChance(gearStats.evasion, myChar.level) * 100) };
   }
@@ -694,7 +694,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -1184,7 +1184,6 @@
   // <<END GROUND>>
   function preload() {
     // เท้าของสไปรต์ที่เรนเดอร์จากโมเดลอยู่ที่ 85% ของเฟรม (ค่านี้ใช้กับชีทของ tools/rpg-models ทุกตัว)
-    ["knight", "mage", "rogue", "archer"].forEach((c) => { CLASS_SPRITE_SPECS[c].origin = 0.85; CLASS_SPRITE_SPECS[c].scale = 0.37; });
     Object.assign(MONSTER_TYPES.naga, { origin: 0.85, scale: 0.32, barY: 26 });
     Object.assign(MONSTER_TYPES.kumbhan, { origin: 0.85, scale: 0.29, barY: 34 });
     Object.assign(MONSTER_TYPES.pret, { origin: 0.85, scale: 0.37, barY: 40 });
@@ -1194,7 +1193,7 @@
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
     this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
-    RpgSprites.preload(this);
+    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook());
   }
 
 
@@ -1391,44 +1390,39 @@
   function screenVecFromGrid(dx, dy) { return { x: (dx - dy) * (TILE_W / 2), y: (dx + dy) * (TILE_H / 2) }; }
   function dirIsLeft(d) { return d === 3 || d === 4 || d === 5; }
   let myDir = 2;
-  const heroSpec = (key) => ({ key, scale: 0.7, origin: 0.7, cols: 20, rows: HERO_ROWS, idle: [0, 3], run: [4, 9], atk: [10, 17], atkRate: 16, runRate: 12 });
-  const CLASS_SPRITE_SPECS = {
-    knight: heroSpec("char_knight"), mage: heroSpec("char_mage"), rogue: heroSpec("char_rogue"),
-    archer: heroSpec("char_archer"),
-  };
   const SIZE_BOOST = 1.0; // ขยายตัวละคร/มอนสเตอร์ให้สมสัดส่วนกับต้นไม้และอาคาร
-  function classSpriteSpec(classId) { return CLASS_SPRITE_SPECS[classId] || CLASS_SPRITE_SPECS.knight; }
-  function makeHumanoid(sc, classId) {
-    const spec = classSpriteSpec(classId);
-    const useReal = sc.textures.exists(spec.key);
-    const shadow = sc.add.ellipse(0, useReal ? 2 : 4, 22, useReal ? 8 : 7, 0x000000, useReal ? 0.22 : 0.3);
-    let sprite;
-    if (useReal) {
-      sprite = sc.add.sprite(0, 0, spec.key, spec.rows[2] * spec.cols).setOrigin(0.5, spec.origin).setScale(spec.scale * SIZE_BOOST);
-    } else {
-      const key = buildCharTexture(sc, classId);
-      sprite = sc.add.sprite(0, 0, key).setOrigin(0.5, 1).setScale(0.5);
-    }
-    const container = sc.add.container(0, 0, [shadow, sprite]);
-    container.spriteRef = sprite;
-    container.isReal = useReal;
-    container.classId = classId;
-    container.dir = 2;
-    container.attackUntil = 0;
+  // ---- ตัวผู้เล่น: ภาพเปลี่ยนตามชุด/หมวก/อาวุธที่สวม ----
+  let heroLoading = null;
+  const wantedLook = () => RpgSprites.heroLook(myChar.classId, myChar.gear && myChar.gear.eq);
+  function makeHero(sc) {
+    const sprite = sc.add.sprite(0, 0, buildCharTexture(sc, myChar.classId)).setOrigin(0.5, 1).setScale(0.5);
+    const container = sc.add.container(0, 0, [sc.add.ellipse(0, 2, 22, 8, 0x000000, 0.22), sprite]);
+    Object.assign(container, { spriteRef: sprite, isReal: false, classId: myChar.classId, look: null, dir: 2, attackUntil: 0 });
     return container;
   }
-  function setCharacterClass(container, sc, classId) {
-    const spec = classSpriteSpec(classId);
-    const useReal = sc.textures.exists(spec.key);
-    container.classId = classId;
-    container.isReal = useReal;
-    container.attackUntil = 0;
-    if (useReal) {
-      container.spriteRef.stop();
-      container.spriteRef.setTexture(spec.key, spec.rows[container.dir || 2] * spec.cols).setOrigin(0.5, spec.origin).setScale(spec.scale * SIZE_BOOST);
-    } else {
-      container.spriteRef.setTexture(buildCharTexture(sc, classId)).setOrigin(0.5, 1).setScale(0.5);
+  function applyLook(look) {
+    const sp = myBody.spriteRef, old = myBody.look, cls = myChar.classId, H = RpgSprites.HERO;
+    sp.stop();
+    for (let d = 0; d < 8; d++) for (const [state, act, rate, rep] of [["idle", "idle", 5, -1], ["run", "walk", 16, -1], ["atk", "atk", 16, 0]]) {
+      const key = `${cls}_${state}_${d}`;
+      if (scene.anims.exists(key)) scene.anims.remove(key);
+      scene.anims.create({ key, frames: RpgSprites.heroFrames(look, act, d).map((frame) => ({ key: look, frame })), frameRate: rate, repeat: rep });
     }
+    Object.assign(myBody, { look, classId: cls, isReal: true, attackUntil: 0 });
+    sp.setTexture(look, RpgSprites.heroFrames(look, "idle", myBody.dir)[0]).setOrigin(0.5, H.origin).setScale(H.scale * SIZE_BOOST); sp.y = 0;
+    // คืนหน่วยความจำของชุดเก่า หลังเงาวิ่ง (ghostTrail) ที่ยังใช้ภาพเดิมหายหมดแล้ว
+    if (old && old !== look) scene.time.delayedCall(1500, () => { if (myBody.look !== old && heroLoading !== old) scene.textures.remove(old); });
+  }
+  // ให้ภาพตรงกับของที่สวม: ชุดที่ยังไม่มีในเครื่องโหลดก่อนแล้วค่อยสลับ (โหลดไม่ขึ้น = คงภาพเดิม)
+  function syncHero() {
+    if (!scene || !myBody) return;
+    const look = wantedLook();
+    if (myBody.look === look && myBody.classId === myChar.classId) return;
+    if (scene.textures.exists(look)) { applyLook(look); return; }
+    if (heroLoading) return; // โหลดเสร็จแล้วเรียกซ้ำเอง
+    heroLoading = look;
+    scene.load.once("complete", () => { heroLoading = null; if (scene.textures.exists(look) || wantedLook() !== look) syncHero(); });
+    RpgSprites.loadHero(scene, look); scene.load.start();
   }
   // เลือกท่า (ยืน/วิ่ง) ตามทิศ; ถ้ากำลังโจมตีอยู่ไม่แทรก; rate = ปรับความเร็วท่าวิ่งให้ตรงกับความเร็วจริง
   function updateCharAnim(container, moving, d, rate) {
@@ -1445,7 +1439,7 @@
     const p = toIso(gx, gy);
     container.setPosition(p.x, p.y);
     container.setDepth(isoDepth(gx, gy));
-    if (label) { label.setPosition(p.x, p.y - 40 * SIZE_BOOST); label.setDepth(isoDepth(gx, gy) + 1); }
+    if (label) { label.setPosition(p.x, p.y - (container.isReal ? 55 : 40) * SIZE_BOOST); label.setDepth(isoDepth(gx, gy) + 1); }
   }
   function myIsoPos() { return toIso(myX, myY); }
 
@@ -2766,18 +2760,6 @@
     leanShapes();
     window.__createStarted = true; window.__dbg("create started");
     scene = this;
-    // ----- แอนิเมชัน 8 ทิศของผู้เล่น (ยืน/วิ่ง/โจมตี) -----
-    Object.entries(CLASS_SPRITE_SPECS).forEach(([cls, sp]) => {
-      if (!this.textures.exists(sp.key)) return;
-      for (let d = 0; d < 8; d++) {
-        const base = sp.rows[d] * sp.cols;
-        const mk = (state, range, rate, rep, yoyo) => {
-          const key = `${cls}_${state}_${d}`;
-          if (!this.anims.exists(key)) this.anims.create({ key, frames: this.anims.generateFrameNumbers(sp.key, { start: base + range[0], end: base + range[1] }), frameRate: rate, repeat: rep, yoyo: !!yoyo });
-        };
-        mk("idle", sp.idle, 5, -1, true); mk("run", sp.run, sp.runRate, -1); mk("atk", sp.atk, sp.atkRate, 0);
-      }
-    });
     // ----- แอนิเมชัน 8 ทิศของมอนสเตอร์ (ยืน/เดิน/โจมตี/ตาย) -----
     Object.entries(MON_SHEETS).forEach(([name, ms]) => {
       const tex = "mon_" + name;
@@ -3085,7 +3067,7 @@
       fallingLeaves.push({ leaf, baseX: p.x, topY: p.y - 60, bottomY: p.y, phase: Math.random() * Math.PI * 2, speed: 0.15 + Math.random() * 0.15 });
     }
 
-    myBody = makeHumanoid(this, myChar.classId);
+    myBody = makeHero(this); syncHero();
     myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
     placeAt(myBody, myLabel, myX, myY);
 
@@ -5541,7 +5523,6 @@
       const btn = makeTextButton(scene, isCurrent ? RT("m.char.current") : RT("m.char.pick"), () => {
         if (isCurrent) return;
         saveChar({ classId: id }); gearChanged();
-        setCharacterClass(myBody, scene, id);
         toast(RT("m.char.changed", { p1: c.name }));
         openAppearanceUI();
       }, { primary: isCurrent });

@@ -6,9 +6,23 @@
   const PAL = (root.RpgPalette || {}).PALETTE || {};
   const FRAME = 128;
   const SHEETS = {
-    char_knight: "knight", char_mage: "mage", char_rogue: "rogue", char_archer: "archer",
     mon_naga: "naga", mon_kumbhan: "kumbhan", mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
   };
+  // ตัวผู้เล่น: ชีทแยกตามชุด × อาวุธ (f_<ชุด>_<อาวุธ>, tools/rpg-models/render_sprites.py) โหลดเฉพาะชุดที่สวมอยู่
+  const HERO = { origin: 0.7425, scale: 0.472, frames: { idle: 6, walk: 8, atk: 8 }, weapon: { knight: "sword", mage: "staff", archer: "bow", rogue: "dagger" } };
+  const WEAPONS = ["sword", "axe", "staff", "bow", "dagger"], BODIES = ["ar", "ev", "es"];
+  // ของที่สวม → ชื่อชีท · มือเปล่าถืออาวุธประจำอาชีพ · หมวกใช้แบบเข้าชุดกับเสื้อ (ไม่มีเสื้อ = ชุดพื้น ไม่มีหมวก)
+  function heroLook(classId, eq) {
+    const e = eq || {}, w = e.weapon && e.weapon.base, b = String((e.body && e.body.base) || "").replace("body_", "");
+    return "f_" + (BODIES.includes(b) ? b + (e.helm ? "h" : "") : "base") + "_" + (WEAPONS.includes(w) ? w : HERO.weapon[classId] || "sword");
+  }
+  // ชื่อเฟรมของท่า idle/walk/atk ทิศ d (ธนูกับคทามีท่าโจมตีของตัวเอง)
+  function heroFrames(look, act, d) {
+    const w = look.split("_")[2], name = act === "atk" && (w === "bow" || w === "staff") ? "atk_" + w : act;
+    return Array.from({ length: HERO.frames[act] }, (_, i) => `${look}_${name}_${d}_${i}`);
+  }
+  function loadHero(scene, look) { scene.load.atlas(look, api.base + "sprites/hero/" + look + ".webp", api.base + "sprites/hero/" + look + ".json"); }
+
   const ITEMS = ["loot_sack", "loot_chest", "loot_chest_u", "loot_beam", "stone_awaken", "stone_fill", "stone_strip", "stone_embed"];
 
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
@@ -80,6 +94,6 @@
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, HERO, heroLook, heroFrames, loadHero, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);

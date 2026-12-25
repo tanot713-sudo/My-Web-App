@@ -204,6 +204,12 @@ def sheet(a, rig, anims):
     cam.data.type, cam.data.ortho_scale = "ORTHO", a.span
     target = Vector((0, 0, a.center))
     aim(cam, target + Vector((0, -math.cos(TILT), math.sin(TILT))) * 10, target)
+    # หมุนกล้องกับไฟรอบตัวแทนการหมุนตัว (ภาพเท่ากัน ฉากหลังไล่สีตามความสูงอย่างเดียว) Cycles ไม่ต้องสร้างผิวใหม่ทุกทิศ
+    pivot = bpy.data.objects.new("pivot", None)
+    sc.collection.objects.link(pivot)
+    for o in [cam, *(o for o in sc.objects if o.type == "LIGHT" and o.name in ("key", "fill", "rim_warm", "rim_cool"))]:
+        o.parent = pivot
+    face(rig, 2)
     origin = round(0.5 + a.center * math.cos(TILT) / a.span, 4)  # แถวพิกเซลของพื้นใต้เท้า (สัดส่วนจากบน)
     names, shots = [], []
     dirs = [int(x) for x in a.only_dirs.split(",")] if a.only_dirs else list(range(0, 8, 8 // a.dirs))
@@ -219,7 +225,7 @@ def sheet(a, rig, anims):
                         if now != (anim, at):
                             set_pose(rig, anim, at)
                             now = (anim, at)
-                        face(rig, d)
+                        pivot.rotation_euler = (0, 0, math.radians((d - 2) * 45))
 
                     names.append((anim, d, i))
                     shots.append(shot(sc, cache / f"{a.kind}_{anim}_{d}_{i}_{a.frame}.png", pose))
