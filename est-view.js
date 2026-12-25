@@ -10,7 +10,10 @@
     th: {
       status: 'สถานะงาน', s_draft: 'ร่าง', s_sent: 'ยื่นแล้ว', s_won: 'ได้งาน', s_lost: 'ไม่ได้งาน', wins: 'ได้งาน {p} จาก {n} งานที่รู้ผล', min: 'กำไรขั้นต่ำ', low: 'ต่ำกว่าขั้นต่ำ {p}',
       jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', excel: 'สร้าง Excel', del: 'ลบ {n}',
-      secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', team: 'ทีมงาน',
+      secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', area: 'พื้นที่', team: 'ทีมงาน',
+      sites: 'ที่ตั้งงานและปริมาณงาน PM', map: 'แผนที่', go: 'การเดินทาง', loops: 'วงเดินทาง', hrs: '{v} ชม.', off: 'ไม่อยู่ในเส้นทาง', byLoop: 'จำนวนรอบแต่ละเดือน', loopAria: 'จำนวนรอบแต่ละวงรายเดือน เลื่อนได้',
+      out: 'ออกพื้นที่', dist: 'ระยะทาง', kmU: 'กม./ปี', road: 'เวลาบนถนน', budget: 'งบเดินทาง', budgetN: 'งบเดินทาง {n} เดือน',
+      sitesKm: '{n} แห่ง · {k} กม.', when: 'ช่วงเวลาที่เดินทาง', dayT: 'กลางวัน', nightT: 'กลางคืน', left: 'เหลือทำงานต่อกะ', ofShift: 'จาก {s} ชม.', driveT: 'ขับรถต่อรอบ', hU: 'ชม.', drive: 'ขับรถ {v} ชม.', line: 'ลำดับสถานีและเวลาขับรถสะสม', go0: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน', prev: 'จากจุดก่อนหน้า',
       profit: 'กำไรขั้นต้น', loss: 'ขาดทุน', profitS: 'กำไร', ofPrice: '{p} ของราคา', noPct: 'ไม่มีราคาในไฟล์',
       costN: 'ต้นทุน {n} เดือน', mil: 'ล้านบาท', baht: 'บาท', milS: '{v} ล้าน', bahtS: '{v} บาท',
       hours: 'งาน PM', hoursU: 'ชม./ปี', places: 'ที่ตั้งงาน', placesU: 'แห่ง', offRoute: '{n} แห่งไม่อยู่ในเส้นทาง', 
@@ -25,7 +28,7 @@
       people: '{c} คน × {r} × {m} เดือน', lump: '{r} × {m} เดือน', items: '{n} รายการ', 
       w_noPrice: 'ไฟล์ไม่มีราคาโครงการ', w_headcount: 'เกิน 1 คน แต่ Excel คิดค่าแรงคนเดียว', w_zeroQty: 'จำนวนอุปกรณ์เป็น 0',
       w_orphan: 'มีในแผน PM แต่ไม่มีในรายการอุปกรณ์', w_noActivitySheet: 'ไม่มีรายละเอียดกิจกรรม PM', w_noActivity: 'รหัสที่ไม่มีข้อความกิจกรรม PM',
-      w_noTools: 'ไม่มีรายการเครื่องมือช่าง', w_noSpares: 'ไม่มีรายการอะไหล่', w_noOutsource: 'ไม่มีรายการจัดจ้าง',
+      w_noTools: 'ไม่มีรายการเครื่องมือช่าง', w_noSpares: 'ไม่มีรายการอะไหล่', w_noOutsource: 'ไม่มีรายการจัดจ้าง', w_farCircuit: 'วงที่เดินทางนานเกือบทั้งกะ จำนวนรอบสูงเกินจริง',
       fix: 'ต้องแก้ในไฟล์ก่อน', e_sheet: 'ไม่มีชีต', e_empty: 'ชีต EQUIPMENT ไม่มีรายการ', e_missing: 'ชีต PROJECT ยังไม่ได้กรอก',
       e_noPlan: 'รหัสที่ไม่มีในชีต PM_PLAN', e_coords: 'สถานีในชีต ROUTE ไม่มีพิกัด', e_read: 'อ่านไฟล์ไม่ได้',
       now: 'ตอนนี้', next: 'ราคาใหม่', withVat: 'ราคารวม VAT', margin: 'กำไร %', target: 'กำไร {p}', even: 'เท่าทุน', same: 'ราคาเดิม',
@@ -34,7 +37,10 @@
     en: {
       status: 'Status', s_draft: 'Draft', s_sent: 'Submitted', s_won: 'Won', s_lost: 'Lost', wins: 'Won {p} of {n} decided', min: 'Minimum profit', low: 'Below the {p} minimum',
       jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', excel: 'Create Excel', del: 'Delete {n}',
-      secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', team: 'Team',
+      secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', area: 'Sites', team: 'Team',
+      sites: 'Work sites and PM workload', map: 'Map', go: 'Travel', loops: 'Travel loops', hrs: '{v} h', off: 'Not on a route', byLoop: 'Trips each month', loopAria: 'Trips by loop and month, scrollable',
+      out: 'Site trips', dist: 'Distance', kmU: 'km/year', road: 'Time on the road', budget: 'Travel budget', budgetN: 'Travel budget, {n} months',
+      sitesKm: '{n} sites · {k} km', when: 'Time of travel', dayT: 'Day', nightT: 'Night', left: 'Left for work per shift', ofShift: 'of {s} h', driveT: 'Driving per trip', hU: 'h', drive: 'Driving {v} h', line: 'Stops and driving time so far', go0: 'Leave', mins: '{v} min', home: 'Back at the office', prev: 'From the previous stop',
       profit: 'Gross profit', loss: 'Loss', profitS: 'Profit', ofPrice: '{p} of price', noPct: 'No price in the file',
       costN: 'Cost, {n} months', mil: 'M THB', baht: 'THB', milS: '{v}M', bahtS: '{v} THB',
       hours: 'PM work', hoursU: 'h/year', places: 'Work sites', placesU: 'sites', offRoute: '{n} not on a route', 
@@ -49,15 +55,15 @@
       people: '{c} × {r} × {m} months', lump: '{r} × {m} months', items: '{n} items', 
       w_noPrice: 'The file has no project price', w_headcount: 'More than 1 person, but Excel counts one salary', w_zeroQty: 'Equipment quantity is 0',
       w_orphan: 'In the PM plan but not in the equipment list', w_noActivitySheet: 'No PM activity details', w_noActivity: 'Codes without PM activity text',
-      w_noTools: 'No tools listed', w_noSpares: 'No spares listed', w_noOutsource: 'No outsourced work listed',
+      w_noTools: 'No tools listed', w_noSpares: 'No spares listed', w_noOutsource: 'No outsourced work listed', w_farCircuit: 'Loops where driving fills the shift, so trips are overstated',
       fix: 'Fix these in the file first', e_sheet: 'Missing sheet', e_empty: 'The EQUIPMENT sheet is empty', e_missing: 'Not filled in on the PROJECT sheet',
       e_noPlan: 'Codes missing from the PM_PLAN sheet', e_coords: 'Stations on the ROUTE sheet without coordinates', e_read: 'Could not read the file',
       now: 'Now', next: 'New price', withVat: 'Price with VAT', margin: 'Profit %', target: '{p} profit', even: 'Break even', same: 'Original price',
       saveFail: 'Could not save this estimate. This device is out of space or storage is off', noFile: 'This device does not have {f}. Choose it again to create the Excel file', pickFile: 'Choose file'
     }
   });
-  var C = window.EstCalc, SPEC = TanotRegistry.idbSpec('tanot-est'), SECS = ['over', 'cost', 'pm', 'team'], SHOW = 8, MIN = 'tanot:est:min', PILL = { sent: 'info', won: 'ok', lost: 'off' };
-  var list = [], cur = null, sec = 'over', openGroup = null, tryAt = null, errs = null, cb = {};
+  var C = window.EstCalc, SPEC = TanotRegistry.idbSpec('tanot-est'), SHOW = 8, MIN = 'tanot:est:min', PILL = { sent: 'info', won: 'ok', lost: 'off' };
+  var list = [], cur = null, sec = 'over', sub = 'map', pick = null, at = null, shift = 'day', openGroup = null, tryAt = null, errs = null, cb = {};
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ic(n) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>'; }
@@ -181,10 +187,10 @@
       return '<div><span>' + T(l.key) + (pay ? ' <small>' + T('salary', { v: num(l.rate) }) + '</small>' : '') + '</span><b>' + num(l.count) + '</b>' + (l.count <= 40 ? '<span class="p" aria-hidden="true">' + ic('user').repeat(l.count) + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
-  function heat(d) {
-    var S = d.hours.systems, mx = Math.max.apply(null, [1].concat.apply([1], S.map(function (s) { return s.months; }))), tot = C.months(d);
-    return '<div class="es-heat" tabindex="0" role="region" aria-label="' + esc(T('heatAria')) + '"><table><thead><tr><td></td>' + months().map(function (m) { return '<th scope="col">' + m + '</th>'; }).join('') + '<th scope="col">' + T('total') + '</th></tr></thead><tbody>' +
-      S.map(function (s) { return '<tr><th scope="row" data-i18n-skip>' + esc(s.name) + '</th>' + s.months.map(function (v) { return '<td style="--v:' + (v > 0 ? Math.round(6 + v / mx * 40) : 0) + '">' + num(v) + '</td>'; }).join('') + '<td class="t">' + num(C.sum(s.months)) + '</td></tr>'; }).join('') +
+  function heat(S, tot, aria) { // S = [{name, months[12], hue?}]
+    var mx = Math.max.apply(null, [1].concat.apply([1], S.map(function (s) { return s.months; })));
+    return '<div class="es-heat" tabindex="0" role="region" aria-label="' + esc(aria) + '"><table><thead><tr><td></td>' + months().map(function (m) { return '<th scope="col">' + m + '</th>'; }).join('') + '<th scope="col">' + T('total') + '</th></tr></thead><tbody>' +
+      S.map(function (s) { return '<tr' + (s.hue ? ' class="es-k" style="' + s.hue + '"' : '') + '><th scope="row" data-i18n-skip>' + esc(s.name) + '</th>' + s.months.map(function (v) { return '<td style="--v:' + (v > 0 ? Math.round(6 + v / mx * 40) : 0) + '">' + num(v) + '</td>'; }).join('') + '<td class="t">' + num(C.sum(s.months)) + '</td></tr>'; }).join('') +
       '<tr><th scope="row">' + T('total') + '</th>' + tot.map(function (v) { return '<td class="t m">' + num(v) + '</td>'; }).join('') + '<td class="t">' + num(C.sum(tot)) + '</td></tr></tbody></table></div>';
   }
   function detail(l) {
@@ -208,19 +214,84 @@
       return '<div class="rv-li es-warn" data-warn="' + w.kind + '"><span class="grow"><b>' + T('w_' + w.kind) + '</b>' + s + '</span></div>';
     }).join('') + '</div>';
   }
+  /* ── พื้นที่: แผนที่ + การเดินทาง (มีเมื่อไฟล์มีวงใน ROUTE) ── */
+  /* at = สถานที่ที่เลือก (เลขใน places) · ภาพรวม: ปุ่มวง/จุดพาไปหมวดพื้นที่ · หมวดพื้นที่: รายการข้างแผนที่เป็นทั้งคำอธิบายสีและตัวเลือก */
+  function mapBox(d) {
+    return (sec === 'area' ? '' : '<div class="es-loops" role="group" aria-label="' + esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
+      return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-loop="' + i + '"><i></i><span data-i18n-skip>' + esc(c.id) + '</span></button>';
+    }).join('') + '</div>') + '<div class="es-map" id="estMap"></div>';
+  }
+  function seg(attr, keys, on, label, text) {
+    return '<div class="segmented es-sub" role="group" aria-label="' + esc(label) + '">' + keys.map(function (k) { return '<button type="button" data-' + attr + '="' + k + '" class="' + (on === k ? 'active' : '') + '" aria-pressed="' + (on === k) + '">' + text(k) + '</button>'; }).join('') + '</div>';
+  }
+  function dec1(v) { return OME_I18N.number(v, { maximumFractionDigits: 1 }); }
+  /* รายการวง: กดแล้วกางในที่เดิม → เวลาที่เหลือทำงาน + เส้นเวลา → กดสถานีกางรายละเอียดใต้ชื่อ */
+  function loopList(d) {
+    return d.circuits.map(function (c, i) {
+      var on = pick === i;
+      return '<div class="es-loop es-k" style="' + EstMap.hue(i) + '"><button type="button" class="list-row" data-loop="' + i + '" aria-expanded="' + on + '"><i></i><b data-i18n-skip title="' + esc(c.id) + '">' + esc(c.id) + '</b><small>' + T('sitesKm', { n: num(c.legs.length - 1), k: num(c.km) }) + '</small></button>' + (on ? timeline(d, c) : '') + '</div>';
+    }).join('');
+  }
+  function timeline(d, c) {
+    var t = C.trip(d, c, shift), st = C.stops(d, c), hq = '<i class="h">' + ic('building-2') + '</i>', end = c.legs.length - 1, S = t.shift != null;
+    return '<div class="es-shift"><div class="hd"><div><span>' + T(S ? 'left' : 'driveT') + '</span><b' + (t.full ? ' class="low"' : '') + '>' + dec1(S ? t.work : t.drive) + ' <small>' + (S ? T('ofShift', { s: dec1(t.shift) }) : T('hU')) + '</small></b></div>' + seg('shift', ['day', 'night'], shift, T('when'), function (k) { return T(k + 'T'); }) + '</div>' +
+      (S ? '<u aria-hidden="true"><i style="width:' + Math.min(100, t.drive / t.shift * 100) + '%"></i></u><span>' + T('drive', { v: dec1(t.drive) }) + '</span>' : '') + '</div>' +
+      '<ol class="es-ride" aria-label="' + esc(T('line')) + '"><li><div>' + hq + '<b data-i18n-skip title="' + esc(d.hq.name) + '">' + esc(d.hq.name) + '</b><small>' + T('go0') + '</small></div></li>' + c.legs.map(function (l, n) {
+        var x = d.places.indexOf(st[n]), m = '<small>' + T('mins', { v: num(t.at[n]) }) + '</small>';
+        return '<li>' + (n === end ? '<div>' + hq + '<b>' + T('home') + '</b>' + m + '</div>' :
+          '<button type="button" class="list-row" data-place="' + x + '" aria-expanded="' + (x === at) + '"><i aria-hidden="true">' + (n + 1) + '</i><b data-i18n-skip title="' + esc(l.to) + '">' + esc(l.to) + '</b>' + m + '</button>' + (x === at ? placeBox(d.places[x], l.km) : '')) + '</li>';
+      }).join('') + '</ol>';
+  }
+  function offRoute(d) {
+    var off = d.places.filter(function (q) { return !q.circuit; });
+    return off.length ? '<h3 class="sub-head">' + T('off') + '</h3>' + off.map(function (q) {
+      var x = d.places.indexOf(q);
+      return '<div class="es-loop es-off"><button type="button" class="list-row" data-place="' + x + '" aria-expanded="' + (x === at) + '"><b data-i18n-skip title="' + esc(q.name) + '">' + esc(q.name) + '</b><small>' + T('hrs', { v: num(q.day + q.night) }) + '</small></button>' + (x === at ? placeBox(q) : '') + '</div>';
+    }).join('') : '';
+  }
+  function placeBox(q, km) {
+    return '<dl class="es-place" id="estPlace">' + (km == null ? '' : '<dt>' + T('prev') + '</dt><dd>' + T('km', { v: num(km) }) + '</dd><dt>' + T('hours') + '</dt><dd>' + num(q.day + q.night) + ' ' + T('hoursU') + '</dd>') + byAmount(Object.keys(q.systems).map(function (k) { return { name: k, amount: q.systems[k] }; })).map(function (s) {
+      return '<dt class="s" data-i18n-skip>' + esc(s.name) + '</dt><dd class="s">' + num(s.amount) + '</dd>';
+    }).join('') + '</dl>';
+  }
+  /* วงของสถานที่: วงที่เปิดอยู่ก่อน แล้วค่อยวงแรกที่แวะ · ไม่อยู่ในเส้นทาง = null */
+  function loopOf(x) {
+    var d = cur.data, L = d.circuits.map(function (_, i) { return i; }).filter(function (i) { return C.stops(d, d.circuits[i]).indexOf(d.places[x]) >= 0; });
+    return L.indexOf(pick) >= 0 ? pick : L.length ? L[0] : null;
+  }
+  /* เลือกวง/สถานที่แล้วคืนโฟกัสให้ปุ่มของมัน · มาจากภาพรวม = เลื่อนไปหาด้วย */
+  function show(i, x) {
+    var stay = sec === 'area';
+    sec = 'area'; sub = 'map'; pick = i; at = x; drawSec();
+    $('rdView').querySelector(x == null ? '[data-loop="' + (i == null ? 0 : i) + '"]' : 'button[data-place="' + x + '"]').focus({ preventScroll: stay });
+  }
+  function travel(d, p) {
+    var t = C.travel(d);
+    return strip([
+      { k: 'out', t: T('out'), v: num(t.rounds), u: T('tripsU') },
+      { k: 'dist', t: T('dist'), v: num(t.km), u: T('kmU') },
+      { k: 'road', t: T('road'), v: num(t.hours), u: T('hoursU') },
+      { k: 'budget', t: d.job.months === 12 ? T('budget') : T('budgetN', { n: d.job.months }), v: num(t.budget), u: T('baht'), s: p.exVat > 0 ? T('ofPrice', { p: pct(t.budget / p.exVat) }) : '' }]) +
+      grid(card(12, T('byLoop'), heat(d.circuits.map(function (c, i) { return { name: c.id, months: c.rounds, hue: EstMap.hue(i) }; }), months().map(function (_, m) { return C.sum(d.circuits.map(function (c) { return c.rounds[m]; })); }), T('loopAria'))));
+  }
   var V = {
     over: function (d, p) {
-      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, rounds = C.sum(d.circuits.map(function (x) { return C.sum(x.rounds); })), H = C.sum(C.months(d));
+      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, t = C.travel(d), warn = d.warnings.length, H = C.sum(C.months(d));
       var k = [
         { k: 'profit', t: T(p.profit < 0 ? 'loss' : 'profit'), v: m[0], u: m[1], s: p.margin == null ? T('noPct') : T('ofPrice', { p: pct(Math.abs(p.margin)) }) + (p.profit >= 0 && C.low(p.margin, minM()) ? '<br><span class="low">' + T('low', { p: minPct() }) + '</span>' : ''), c: p.profit < 0 ? 'bad' : 'good' },
         { k: 'cost', t: d.job.months === 12 ? T('cost') : T('costN', { n: d.job.months }), v: c[0], u: c[1] },
         { k: 'hours', t: T('hours'), v: num(H), u: T('hoursU') },
         { k: 'places', t: T('places'), v: num(d.places.length), u: T('placesU'), s: off ? T('offRoute', { n: num(off) }) : '' }];
-      if (d.circuits.length) k.push({ k: 'trips', t: T('trips'), v: num(rounds), u: T('tripsU'), s: T('km', { v: num(C.sum(d.circuits.map(function (x) { return x.roundKm; }))) }) });
-      return strip(k) + grid(card(5, T('where'), waterfall(p)), card(7, T('month12'), twelve(d)), card(d.warnings.length ? 5 : 12, T('teamN', { n: num(heads(d)) }), people(d)), d.warnings.length ? card(7, T('check'), warns(d)) : '');
+      if (d.circuits.length) k.push({ k: 'trips', t: T('trips'), v: num(t.rounds), u: T('tripsU'), s: T('km', { v: num(t.km) }) });
+      if (d.circuits.length) return strip(k) + grid(card(7, T('sites'), mapBox(d)), card(5, T('where'), waterfall(p)), card(7, T('month12'), twelve(d)), card(5, T('teamN', { n: num(heads(d)) }), people(d)), warn ? card(12, T('check'), warns(d)) : '');
+      return strip(k) + grid(card(5, T('where'), waterfall(p)), card(7, T('month12'), twelve(d)), card(warn ? 5 : 12, T('teamN', { n: num(heads(d)) }), people(d)), warn ? card(7, T('check'), warns(d)) : '');
     },
     cost: function (d, p) { return grid(card(12, T('lines'), costLines(p))); },
-    pm: function (d) { return grid(card(12, T('bySystem'), heat(d))); },
+    pm: function (d) { return grid(card(12, T('bySystem'), heat(d.hours.systems, C.months(d), T('heatAria')))); },
+    area: function (d, p) {
+      return seg('sub', ['map', 'go'], sub, T('area'), T) +
+        (sub === 'map' ? grid(card(7, T('sites'), mapBox(d)), card(5, T('loops'), loopList(d) + offRoute(d))) : travel(d, p));
+    },
     team: function (d) { return grid(card(12, T('teamN', { n: num(heads(d)) }), people(d, 1))); }
   };
 
@@ -246,6 +317,7 @@
   function drawSec() {
     [].forEach.call($('rdSecs').querySelectorAll('[data-sec]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.sec === sec)); });
     $('rdView').innerHTML = V[sec](cur.data, C.price(cur.data));
+    if ($('estMap')) EstMap.mount($('estMap'), cur.data, pick, at);
     [].forEach.call(document.querySelectorAll('[data-est-sec]'), function (x) { x.hidden = x.dataset.estSec !== sec; });
   }
   function draw() {
@@ -253,7 +325,7 @@
     if (!cur) return;
     $('estName').textContent = cur.data.job.name;
     $('estStatusSel').value = statusOf(cur);
-    $('rdSecs').innerHTML = '<nav class="rv-secs" aria-label="' + esc(T('secs')) + '">' + SECS.map(function (k) { return '<button type="button" class="tab" data-sec="' + k + '">' + T(k) + '</button>'; }).join('') + '</nav>';
+    $('rdSecs').innerHTML = '<nav class="rv-secs" aria-label="' + esc(T('secs')) + '">' + ['over', 'cost', 'pm'].concat(cur.data.circuits.length ? 'area' : [], 'team').map(function (k) { return '<button type="button" class="tab" data-sec="' + k + '">' + T(k) + '</button>'; }).join('') + '</nav>';
     drawSec(); drawTry();
   }
 
@@ -261,12 +333,13 @@
   function route() {
     var m = /^#job=(.+)$/.exec(location.hash), j = m && list.filter(function (x) { return x.id === m[1]; })[0] || null;
     if (j === cur && !$('home').hidden === !j) return;
-    cur = j; sec = 'over'; openGroup = null; tryAt = null;
+    cur = j; sec = 'over'; sub = 'map'; pick = at = null; shift = 'day'; openGroup = null; tryAt = null;
     $('home').hidden = !!j; $('dash').hidden = !j;
     draw(); window.scrollTo(0, 0);
     if (cb.onOpen) cb.onOpen(j);
   }
-  function open(j) { errs = null; if (location.hash === '#job=' + j.id) route(); else location.hash = 'job=' + j.id; }
+  function open(j) { errs = null; go('job=' + j.id); }
+  function go(h) { location.hash = h; route(); } // วาดทันที ไม่รอ hashchange (มาทีหลัง) ไม่งั้นงานเดิมค้างให้กดผิดงาน
   function refresh() { // ข้อมูลจากเครื่องอื่น: วาดรายการใหม่ · งานที่เปิดอยู่ไม่ถูกปิดใต้มือ
     var id = cur && cur.id;
     return load().then(function () { if (id) cur = list.filter(function (x) { return x.id === id; })[0] || cur; draw(); });
@@ -279,7 +352,7 @@
       var a = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
       if (a) open(list[+a.dataset.open]); else if (d) remove(list[+d.dataset.del]);
     });
-    $('estBack').addEventListener('click', function () { location.hash = ''; });
+    $('estBack').addEventListener('click', function () { go(''); });
     $('estStatusSel').addEventListener('change', function (e) { setStatus(cur, e.target.value); });
     $('estMin').addEventListener('change', function (e) {
       var v = Math.min(50, Math.max(0, parseFloat(e.target.value) || 0));
@@ -294,9 +367,14 @@
       tryAt = b.dataset.m === 'same' ? C.price(cur.data).exVat : C.priceFor(cur.data, +b.dataset.m);
       $('tryRange').value = tryAt; tryOut();
     });
-    $('rdSecs').addEventListener('click', function (e) { var b = e.target.closest('[data-sec]'); if (b) { sec = b.dataset.sec; openGroup = null; drawSec(); } });
+    $('rdSecs').addEventListener('click', function (e) { var b = e.target.closest('[data-sec]'); if (b) { sec = b.dataset.sec; openGroup = pick = at = null; drawSec(); } });
     $('rdView').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-cost]'); if (!b) return;
+      var b = e.target.closest('[data-place]'), x = b && +b.dataset.place;
+      if (b) return show(loopOf(x), x === at ? null : x);
+      if ((b = e.target.closest('[data-loop]'))) { var i = +b.dataset.loop; var off = pick === i; show(off ? null : i, null); return $('rdView').querySelector('[data-loop="' + i + '"]').focus({ preventScroll: true }); }
+      if ((b = e.target.closest('[data-shift]'))) { shift = b.dataset.shift; drawSec(); return $('rdView').querySelector('[data-shift="' + shift + '"]').focus({ preventScroll: true }); }
+      if ((b = e.target.closest('[data-sub]'))) { sub = b.dataset.sub; pick = at = null; drawSec(); return $('rdView').querySelector('[data-sub="' + sub + '"]').focus(); }
+      b = e.target.closest('[data-cost]'); if (!b) return;
       sec = 'cost'; openGroup = b.dataset.cost; drawSec();
       $('rdView').querySelector('[data-group="' + openGroup + '"] summary').focus();
     });
