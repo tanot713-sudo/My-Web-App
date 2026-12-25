@@ -6,12 +6,13 @@
   const PAL = (root.RpgPalette || {}).PALETTE || {};
   const FRAME = 128;
   const SHEETS = {
-    mon_naga: "naga", mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
+    mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
   };
   // มอนสเตอร์จาก Blender (tools/rpg-models/monsters.py → render_sprites.py): แผ่น sprites/mon/<ชนิด> 64px/เมตรเท่าตัวผู้เล่น
   // anims = ท่า: [จำนวนเฟรม, เฟรม/วินาที, วน] · hitAt = เฟรมของ atk ที่อาวุธถึงตัว (ตรงกับดาเมจ 260 ms) · shadow = ความกว้างเงาใต้ตัว
   const MON = {
     kumbhan: { origin: 0.6949, scale: 0.472, barY: 52, shadow: 38, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 14, true], atk: [10, 15], die: [7, 9], hit: [3, 12] } },
+    naga: { origin: 0.6299, scale: 0.472, barY: 38, shadow: 30, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9], hit: [3, 12] } },
   };
   const monFrames = (kind, act, d) => Array.from({ length: MON[kind].anims[act][0] }, (_, i) => `${kind}_${act}_${d}_${i}`);
 

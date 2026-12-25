@@ -735,7 +735,339 @@ def k_hit(i):
 
 Kumbhan.ANIMS = [("idle", 6, 5, k_idle), ("walk", 8, 2, k_walk), ("atk", 10, 2, k_atk), ("die", 7, 3, k_die), ("hit", 3, 2, k_hit)]
 
-KINDS = {"kumbhan": Kumbhan}
+
+# ---------- ลูกนาค: งูเทพตัวน้อย หงอนเปลว ครีบหู แม่เบี้ย ขดตัวชูคอ ----------
+class Naga:
+    """ปั้นตัวตรงตามแกน +Y (คออยู่ที่ y = 0 หางไปทาง +Y หลังหันขึ้น) แล้วให้กระดูกสันหลัง N ท่อนวิ่งตามเส้นของแต่ละท่า"""
+
+    N, H = 26, 0.11  # จำนวนท่อน ความยาวต่อท่อน
+    EYE, GAZE = (0.088, -0.205, 0.05), Vector((0.72, -0.66, 0.2)).normalized()
+    BONES: ClassVar = {"s0": ((0, 0, 0), (0, 0.11, 0), None)}
+    for _i in range(1, N):
+        BONES[f"s{_i}"] = ((0, _i * 0.11, 0), (0, (_i + 1) * 0.11, 0), f"s{_i - 1}")
+    BONES |= {"head": ((0, 0, 0), (0, -0.3, 0.02), "s0"), "jaw": ((0, -0.08, -0.03), (0, -0.3, -0.05), "head"), "crest": ((0, -0.1, 0.1), (0, 0.03, 0.32), "head")}
+
+    # --- รูปทรง ---
+    @staticmethod
+    def girth(y):
+        """ครึ่งกว้าง ครึ่งหนา ของลำตัวที่ระยะ y จากคอ"""
+        at = [-0.1, 0, 0.1, 0.22, 0.34, 0.46, 0.9, 1.5, 2.1, 2.5, 2.75, 2.86]
+        return np.interp(y, at, [0.07, 0.075, 0.115, 0.155, 0.125, 0.09, 0.104, 0.1, 0.072, 0.044, 0.024, 0.012]), np.interp(
+            y, at, [0.066, 0.068, 0.062, 0.058, 0.066, 0.082, 0.098, 0.094, 0.066, 0.04, 0.022, 0.012]
+        )
+
+    @classmethod
+    def body(cls, P):
+        x, y, z = P
+        w, h = cls.girth(y)
+        d = (length(x / w, z / h) - 1) * np.minimum(w, h)
+        a = np.arctan2(x, z)
+        back = smoothstep(2.1, 1.7, np.abs(a))
+        d = d - 0.0035 * back * np.abs(np.sin(a * 7 + y * 62) * np.sin(a * 7 - y * 62)) ** 0.6  # เกล็ดข้าวหลามตัด
+        d = d - 0.005 * (1 - back) * np.abs(np.sin(y * 52)) ** 0.5  # แผ่นท้อง
+        return smax(smax(d, -0.08 - y, 0.02), y - 2.87, 0.01)
+
+    @classmethod
+    def head(cls, P):
+        x, y, z = P
+        X = (np.abs(x), y, z)
+        d = smin(ell(P, (0, -0.11, 0.035), (0.122, 0.145, 0.1)), ell(P, (0, -0.255, 0.008), (0.082, 0.105, 0.056)), 0.05)
+        d = smin(d, ell(X, (0.082, -0.11, -0.012), (0.06, 0.09, 0.05)), 0.04)  # แก้ม
+        d = smin(d, cap(P, (0, 0.06, 0), (0, -0.08, 0.0), 0.062, 0.075), 0.05)
+        d = smin(d, path(X, *curve([(0.03, -0.285, 0.055), (0.07, -0.25, 0.093), (0.115, -0.185, 0.104), (0.135, -0.11, 0.098)], [0.014, 0.022, 0.022, 0.006])), 0.022)  # สันคิ้ว
+        d = smax(d, -(length(X[0] - cls.EYE[0] - 0.006, y - cls.EYE[1] + 0.004, z - cls.EYE[2]) - 0.044), 0.01)
+        d = smin(d, ell(X, (0.028, -0.345, 0.028), (0.024, 0.024, 0.02)), 0.014)
+        d = smax(d, -ell(X, (0.032, -0.366, 0.034), (0.01, 0.014, 0.009)), 0.005)
+        d = d - 0.0035 * np.abs(np.sin(x * 78 + y * 60) * np.sin(x * 78 - y * 60)) ** 0.6 * smoothstep(-0.29, -0.2, y) * smoothstep(0.0, 0.04, z)  # เกล็ดหัว
+        return smax(d, -np.maximum(z + 0.03 - 0.12 * np.maximum(0, -y - 0.2), y + 0.085), 0.008)
+
+    @staticmethod
+    def jaw(P):
+        d = smin(ell(P, (0, -0.2, -0.05), (0.082, 0.14, 0.038)), ell(P, (0, -0.09, -0.04), (0.095, 0.07, 0.04)), 0.03)
+        return smax(d, P[2] + 0.034 - 0.12 * np.maximum(0, -P[1] - 0.2), 0.008)
+
+    @classmethod
+    def skin_paint(cls, P):
+        x, y, z = P
+        w, h = cls.girth(y)
+        a = np.abs(np.arctan2(x / w, z / h))  # 0 = กลางหลัง, π = กลางท้อง
+        p = Paint(P, "#2a9a92")
+        p.mix("#74bfa0", 0.55 * smoothstep(1.0, 1.9, a))
+        p.mix("#0d5f78", 0.85 * smoothstep(0.95, 0.35, a))
+        band = np.sin(y * math.tau / 0.24) + 0.7 * np.cos(a * 2.2)
+        p.mix("#1b7d80", 0.45 * smoothstep(0.1, 0.8, blotch(P, 15, 1)))
+        p.mix("#0b4a66", 0.75 * smoothstep(0.75, 1.1, band) * smoothstep(0.4, 0.5, y) * smoothstep(2.0, 1.7, a))
+        p.mix("#f2c65a", 0.8 * smoothstep(0.62, 0.75, band) * smoothstep(0.95, 0.8, band) * smoothstep(0.4, 0.5, y) * smoothstep(1.9, 1.6, a))
+        scale = np.abs(np.sin(np.arctan2(x, z) * 7 + y * 62) * np.sin(np.arctan2(x, z) * 7 - y * 62)) ** 0.6
+        p.mix("#0a4450", 0.35 * smoothstep(0.3, 0.05, scale) * smoothstep(2.1, 1.8, a))
+        belly = smoothstep(1.95, 2.2, a)
+        p.mix("#f4e2ae", 0.95 * belly).mix("#c98f52", 0.5 * belly * smoothstep(0.35, 0.08, np.abs(np.sin(y * 52))))
+        hood = smoothstep(0.06, 0.14, y) * smoothstep(0.4, 0.3, y)
+        p.mix("#e0563a", 0.85 * hood * smoothstep(0.75, 0.93, np.abs(x) / w))
+        ring = np.abs(length(np.abs(x) - 0.062, (y - 0.22) * 0.8) - 0.03)
+        p.mix("#f7cf66", hood * smoothstep(0.013, 0.008, ring) * (z > 0))
+        return p.c
+
+    @classmethod
+    def head_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#2f9f95")
+        p.mix("#0d5f78", 0.8 * smoothstep(0.05, 0.12, z + 0.02 * blotch(P, 30)))
+        p.mix("#7cc5a6", 0.6 * smoothstep(0.03, -0.01, z))
+        p.mix("#1b7d80", 0.45 * smoothstep(0.1, 0.8, blotch(P, 26, 2)))
+        p.mix("#f4e2ae", 0.95 * smoothstep(-0.018, -0.032, z))
+        p.mix("#f2c65a", 0.75 * smoothstep(0.022, 0.008, length(X - 0.095, y + 0.2, z - 0.1) - 0.012))
+        p.mix("#083a4a", 0.9 * smoothstep(0.056, 0.046, length(X - cls.EYE[0], y - cls.EYE[1], z - cls.EYE[2])))
+        p.mix("#f08a5c", 0.5 * spot(P, (0.115, -0.12, -0.005), 0.035))  # แก้มแดง
+        return p.mix("#4a1420", smoothstep(-0.026, -0.031, z) * smoothstep(-0.09, -0.11, y) * smoothstep(0.0, 0.012, -(cls.head(P) + ell(P, (0, -0.2, -0.03), (0.075, 0.14, 0.03))))).c
+
+    @classmethod
+    def eyes(cls, P):
+        return length(np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2]) - 0.043
+
+    @classmethod
+    def eye_paint(cls, P):
+        q = [np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2]]
+        side = cls.GAZE.cross(UP).normalized()
+        top = side.cross(cls.GAZE)
+        u, v = sum(a * b for a, b in zip(q, side)), sum(a * b for a, b in zip(q, top))
+        on = sum(a * b for a, b in zip(q, cls.GAZE)) > 0
+        r = length(u, v)
+        p = Paint(P, "#fff3cf")
+        p.mix("#7a2a08", smoothstep(0.034, 0.031, r) * on).mix("#ffb21e", smoothstep(0.03, 0.027, r) * on).mix("#ffe27a", 0.8 * smoothstep(0.0, -0.02, v) * smoothstep(0.028, 0.024, r) * on)
+        p.mix("#140805", smoothstep(1.1, 0.9, length(u / 0.0085, v / 0.025)) * on)
+        return p.mix("#ffffff", smoothstep(0.01, 0.007, length(u - 0.012, v - 0.014)) * on).c
+
+    @classmethod
+    def lids(cls, P):
+        q = (np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2])
+        return smax(np.abs(length(*q) - 0.045) - 0.005, -(q[2] - 0.022 - 0.35 * q[0] - 0.12 * q[1]), 0.004)
+
+    @staticmethod
+    def fangs(P):
+        X = (np.abs(P[0]), P[1], P[2])
+        d = path(X, *curve([(0.043, -0.315, -0.012), (0.046, -0.325, -0.045), (0.044, -0.312, -0.078)], [0.0125, 0.01, 0.0015]))
+        return np.minimum(d, path(X, [(0.066, -0.26, -0.015), (0.066, -0.262, -0.046)], [0.008, 0.0015]))
+
+    @staticmethod
+    def tongue(P):
+        X = (np.abs(P[0]), P[1], P[2])
+        d = path(P, *curve([(0, -0.2, -0.036), (0, -0.32, -0.026), (0, -0.4, -0.046)], [0.014, 0.011, 0.009]))
+        return smin(d, path(X, [(0, -0.395, -0.045), (0.018, -0.43, -0.052), (0.03, -0.46, -0.044)], [0.008, 0.006, 0.002]), 0.006)
+
+    @staticmethod
+    def blade(P, y, z, w, h, lean, thick=0.021):
+        """กลีบเปลวเอนไปข้างหลัง"""
+        v = P[2] - z
+        u = P[1] - y - lean * v - 0.014 * np.sin(v * 26)
+        return smax(S.ogive(u, v, w, h), np.abs(P[0]) - thick * np.clip(1.15 - v / h, 0.25, 1), 0.006)
+
+    @classmethod
+    def crest(cls, P):
+        d = smin(cls.blade(P, -0.105, 0.085, 0.055, 0.29, 0.42), cls.blade(P, -0.18, 0.085, 0.036, 0.15, 0.25), 0.012)
+        return smin(d, cls.blade(P, -0.03, 0.07, 0.045, 0.2, 0.75), 0.012)
+
+    @staticmethod
+    def ear(P):
+        d = None
+        for tip, bend in (((0.27, 0.05, 0.17), (0.2, -0.03, 0.09)), ((0.285, 0.08, 0.07), (0.2, -0.01, 0.045)), ((0.23, 0.09, -0.02), (0.17, 0.01, 0.005))):
+            e = path(P, *curve([(0.095, -0.065, 0.02), bend, tip], [0.03, 0.02, 0.003]))
+            d = e if d is None else smin(d, e, 0.028)
+        return d
+
+    @classmethod
+    def ridge(cls, P):
+        """ครีบเปลวตลอดแนวหลัง เล็กลงไปหาหาง"""
+        gap = 0.1
+        y0 = np.round(P[1] / gap) * gap
+        _, top = cls.girth(y0)
+        k = np.interp(y0, [0.0, 0.1, 0.5, 1.5, 2.5, 2.8], [0.6, 0.8, 1.0, 1.0, 0.6, 0.4])
+        v = P[2] - top + 0.014
+        u = P[1] - y0 - 0.65 * v
+        d = smax(S.ogive(u / k, v / k, 0.045, 0.085) * k, np.abs(P[0]) - 0.0095, 0.006)
+        return smax(smax(d, 0.05 - P[1], 0.004), P[1] - 2.68, 0.004)
+
+    @classmethod
+    def tail_fin(cls, P):
+        """ปลายหางเป็นเปลวกนก"""
+        d = path(P, *curve([(0, 2.72, 0.0), (0, 2.86, 0.015), (0, 3.0, 0.0), (0, 3.12, 0.05)], [0.022, 0.05, 0.034, 0.003]))
+        d = smin(d, path(P, *curve([(0, 2.8, 0.02), (0, 2.9, 0.09), (0, 3.0, 0.13)], [0.02, 0.022, 0.003])), 0.02)
+        d = smin(d, path(P, *curve([(0, 2.8, -0.02), (0, 2.88, -0.065), (0, 2.96, -0.085)], [0.018, 0.018, 0.003])), 0.02)
+        return smax(d, np.abs(P[0]) - 0.016, 0.01)
+
+    @staticmethod
+    def flame_paint(axis, lo, hi):
+        def paint(P):
+            k = axis(P)
+            return Paint(P, "#b8322c").mix("#ef7a35", smoothstep(lo, (lo + hi) / 2, k)).mix("#ffd76a", smoothstep((lo + hi) / 2, hi, k)).c
+
+        return paint
+
+    @classmethod
+    def collar(cls, P):
+        """ปลอกคอทองใต้แม่เบี้ย"""
+        w, h = cls.girth(P[1])
+        d = (length(P[0] / w, P[2] / h) - 1) * np.minimum(w, h)
+        ring = length(np.maximum(np.abs(P[1] - 0.47) - 0.017, 0), d - 0.007) - 0.011
+        return np.minimum(ring, np.minimum(length(P[1] - 0.447, d - 0.014), length(P[1] - 0.493, d - 0.014)) - 0.009)
+
+    @staticmethod
+    def gem(P):
+        return ell(P, (0, 0.47, -0.103), (0.024, 0.03, 0.02))
+
+    @staticmethod
+    def materials():
+        S.material("skin", ("#22a8a2", 0.48, 0.0), tint=True, sss=0.06, grain=0.3, grain_scale=110, dirt=0.6, gloss=0.42, coat=0.06)
+        S.material("eye", ("#f0ebe4", 0.08, 0.0), tint=True, gloss=0.6, coat=0.6)
+        S.material("bone", ("#fff4d8", 0.35, 0.0), coat=0.2)
+        S.material("fin", ("#ef7a35", 0.5, 0.0), tint=True, sss=0.1, grain=0.3, grain_scale=70, dirt=0.5)
+        S.material("tongue", ("#d8324a", 0.35, 0.0), coat=0.3)
+        S.material("gold", ("#e2ab45", 0.3, 1.0), dirt=0.6)
+        S.material("ruby", ("#c01626", 0.12, 0.0), coat=0.9, emit=0.2)
+
+    @classmethod
+    def spine(cls, P):
+        """น้ำหนักตามระยะจากคอ: คาบเกี่ยวท่อนข้างเคียง ตัวจึงโค้งเรียบ"""
+        y = P[1]
+        e = {f"s{i}": np.exp(-(((y - (i + 0.5) * cls.H) / (0.62 * cls.H)) ** 2)) for i in range(cls.N)}
+        e[f"s{cls.N - 1}"] = np.where(y > (cls.N - 0.5) * cls.H, 1.0, e[f"s{cls.N - 1}"])
+        total = sum(e.values()) + 1e-12
+        k = smoothstep(0.06, -0.05, y)
+        out = {n: w / total * (1 - k) for n, w in e.items()}
+        out["head"] = k
+        return out
+
+    @classmethod
+    def parts(cls, f):
+        return [
+            ("body", cls.body, (-0.18, -0.1, -0.13), (0.18, 2.9, 0.13), 0.0045 * f, "skin", cls.spine, {"paint": cls.skin_paint}),
+            ("head", cls.head, (-0.17, -0.4, -0.1), (0.17, 0.08, 0.17), 0.003 * f, "skin", "head", {"paint": cls.head_paint}),
+            ("jaw", cls.jaw, (-0.13, -0.37, -0.11), (0.13, 0.0, 0.01), 0.003 * f, "skin", "jaw", {"paint": cls.head_paint}),
+            ("eyes", cls.eyes, (-0.15, -0.27, -0.01), (0.15, -0.14, 0.11), 0.0016 * f, "eye", "head", {"paint": cls.eye_paint}),
+            ("lids", cls.lids, (-0.16, -0.28, -0.01), (0.16, -0.13, 0.12), 0.002 * f, "skin", "head", {"paint": lambda P: Paint(P, "#0d5f78").c}),
+            ("fangs", cls.fangs, (-0.09, -0.35, -0.09), (0.09, -0.23, 0.01), 0.0018 * f, "bone", "head", {}),
+            ("tongue", cls.tongue, (-0.05, -0.48, -0.07), (0.05, -0.17, 0.0), 0.002 * f, "tongue", "jaw", {}),
+            ("crest", cls.crest, (-0.03, -0.25, 0.05), (0.03, 0.2, 0.42), 0.003 * f, "fin", "crest", {"paint": cls.flame_paint(lambda P: P[2], 0.1, 0.33)}),
+            ("ear", cls.ear, (0.05, -0.13, -0.06), (0.32, 0.14, 0.21), 0.003 * f, "fin", "head", {"mirror": True, "paint": cls.flame_paint(lambda P: np.abs(P[0]), 0.1, 0.26)}),
+            ("ridge", cls.ridge, (-0.02, 0.0, -0.02), (0.02, 2.75, 0.19), 0.0035 * f, "fin", cls.spine, {"paint": cls.flame_paint(lambda P: P[2] - cls.girth(P[1])[1], -0.005, 0.055)}),
+            ("tail_fin", cls.tail_fin, (-0.03, 2.68, -0.11), (0.03, 3.15, 0.16), 0.0035 * f, "fin", f"s{cls.N - 1}", {"paint": cls.flame_paint(lambda P: P[1], 2.75, 3.05)}),
+            ("collar", cls.collar, (-0.14, 0.42, -0.13), (0.14, 0.52, 0.13), 0.003 * f, "gold", "s4", {}),
+            ("gem", cls.gem, (-0.04, 0.42, -0.14), (0.04, 0.52, -0.07), 0.0018 * f, "ruby", "s4", {}),
+        ]  # fmt: skip
+
+    @staticmethod
+    def strands():
+        return []
+
+    # --- ท่า: เส้นกลางตัว → กระดูก ---
+    @classmethod
+    def line(cls, p):
+        """จุดต่อกระดูก N+1 จุด จากคอไปหาง ห่างเท่ากันตามเส้น + น้ำหนักว่าอยู่ช่วงคอแค่ไหน"""
+        pts = [p[k] for k in ("n0", "n1", "n2", "n3")]
+        r, cx, cy = p["r"], p["c"][0], p["c"][1]
+        t = np.linspace(0, 1, 400)
+        if p["wave"]:  # เลื้อย: ลำตัวตามรอยคลื่นเดิมบนพื้น
+            y = pts[-1][1] + 0.12 + 1.9 * t
+            low = np.stack((0.2 * np.minimum(1, t * 4) * np.sin((y / 0.5 - p["ph"]) * math.tau) * (1 - 0.35 * t), y, np.full_like(y, 0.1) - 0.05 * t), -1)
+        else:
+            a = t * 4.2 * math.pi
+            rad = r + p["g"] * a / math.tau
+            ang = math.pi - a
+            low = np.stack((cx + rad * np.cos(ang), cy + rad * np.sin(ang) * 0.94, 0.092 + p["rise"] * np.exp(-a / 1.5)), -1)
+        top = np.array(curve([*pts, tuple(low[0])], [1] * 5, 24)[0])
+        q = np.concatenate((top, low[1:]))
+        for _ in range(60):  # ลบมุมตรงรอยต่อคอกับขด
+            q[1:-1] += 0.5 * ((q[:-2] + q[2:]) / 2 - q[1:-1])
+        s = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))))
+        want = np.arange(cls.N + 1) * cls.H
+        out = np.stack([np.interp(want, s, q[:, i]) for i in range(3)], -1)
+        k = np.clip((want - 2.0) / 0.86, 0, 1)
+        out[:, 2] = np.maximum(out[:, 2], 0.0) + p["tip"] * k**2 - 0.055 * k * (1 - k)  # ปลายหางกระดก
+        out[:, 0] += p["wag"] * k**2
+        return [Vector(v) for v in out], np.clip(1 - want / max(s[len(top) - 1], 0.1), 0, 1)
+
+    @classmethod
+    def apply(cls, po, p):
+        po.begin()
+        q, neck = cls.line(p)
+        po.offset = q[0]
+        for i in range(cls.N):
+            d = (q[i + 1] - q[i]).normalized()
+            z = max(0.0, -d.z)  # ชูขึ้นแค่ไหน: หลังหันจากฟ้าไปข้างหลัง
+            up = UP * (1 - z) + BACK * z
+            roll = Matrix.Rotation(math.radians(p["roll"] * neck[i] ** 0.6), 3, d)
+            po.aim(f"s{i}", d, roll @ (up - d * up.dot(d)), BACK, UP)
+        look = Vector(p["look"]).normalized()
+        po.aim("head", look, Matrix.Rotation(math.radians(p["tilt"]), 3, look) @ UP, FWD, UP)
+        po.turn("jaw", p["jaw"])
+        po.turn("crest", p["crest"])
+
+
+N_GUARD = {
+    "n0": (0.0, -0.17, 0.83), "n1": (0.0, -0.05, 0.78), "n2": (0.0, 0.03, 0.6), "n3": (-0.02, -0.05, 0.36), "c": (0.09, 0.06), "r": 0.15, "g": 0.2, "rise": 0.1, "tip": 0.16, "wag": 0.0,
+    "look": (0.0, -1.0, -0.14), "tilt": 0.0, "roll": 0.0, "jaw": 4.0, "crest": 0.0, "wave": 0.0, "ph": 0.0,
+}  # fmt: skip
+N_WIND = dict(N_GUARD, n0=(0.03, 0.12, 0.93), n1=(0.02, 0.2, 0.8), n2=(0.0, 0.17, 0.58), n3=(-0.02, 0.02, 0.36), look=(0.0, -1.0, 0.05), jaw=20.0, crest=-12.0, tip=0.26, wag=0.05, g=0.17)
+N_HIT = dict(N_GUARD, n0=(0.0, -0.74, 0.4), n1=(0.0, -0.6, 0.42), n2=(0.0, -0.36, 0.46), n3=(-0.02, -0.14, 0.32), look=(0.0, -1.0, -0.12), jaw=42.0, crest=22.0, tip=0.08, g=0.22, rise=0.06)
+N_REST = dict(N_HIT, n0=(0.0, -0.6, 0.42), n1=(0.0, -0.48, 0.45), n2=(0.0, -0.27, 0.48), jaw=8.0, crest=-6.0)
+N_HURT = dict(N_GUARD, n0=(0.14, 0.06, 0.78), n1=(0.1, 0.14, 0.68), n2=(0.03, 0.12, 0.52), n3=(-0.03, 0.0, 0.34), look=(0.35, -1.0, 0.3), tilt=22.0, jaw=30.0, crest=16.0, tip=0.3, wag=-0.08)
+N_SINK = dict(
+    N_GUARD, n0=(0.16, -0.34, 0.42), n1=(0.1, -0.24, 0.46), n2=(0.0, -0.12, 0.42), n3=(-0.03, -0.06, 0.28), look=(0.4, -1.0, -0.5), tilt=18.0, roll=25.0, jaw=18.0, crest=12.0, tip=0.05, g=0.23
+)
+N_DOWN = dict(N_GUARD, n0=(0.28, -0.55, 0.135), n1=(0.16, -0.54, 0.105), n2=(-0.03, -0.42, 0.085), n3=(-0.1, -0.24, 0.09), c=(0.09, 0.08), r=0.18, g=0.24, rise=0.0, tip=0.0,
+              look=(1.0, -0.45, -0.03), tilt=62.0, roll=95.0, jaw=26.0, crest=8.0)  # fmt: skip
+
+
+def n_idle(i):
+    s, c = math.sin(i / 6 * math.tau), math.cos(i / 6 * math.tau)
+    return dict(
+        N_GUARD,
+        n0=(0.035 * s, -0.17, 0.83 + 0.012 * c),
+        n1=(0.03 * s, -0.05, 0.78 + 0.01 * c),
+        n2=(-0.012 * s, 0.03, 0.6),
+        look=(0.05 * s, -1.0, -0.14),
+        tilt=-4 * s,
+        crest=4 * c,
+        wag=0.07 * c,
+        tip=0.16 + 0.03 * s,
+    )
+
+
+def n_walk(i):
+    """เลื้อย: คลื่นวิ่งไปหางหนึ่งลูกต่อรอบ หัวนิ่งกว่าตัว"""
+    t = i / 8
+    s = math.sin(t * math.tau)
+    return dict(
+        N_GUARD,
+        n0=(0.03 * s, -0.62, 0.62),
+        n1=(0.025 * s, -0.51, 0.6),
+        n2=(-0.02 * s, -0.4, 0.45),
+        n3=(-0.05 * s, -0.36, 0.25),
+        look=(0.04 * s, -1.0, -0.12),
+        tilt=-3 * s,
+        wave=1.0,
+        ph=t,
+        tip=0.05,
+        crest=5 * math.cos(2 * t * math.tau),
+    )
+
+
+def n_atk(i):  # จังหวะเดียวกับกุมภัณฑ์: 3 = ง้างสุด, 4 = ฉกถึงตัวพร้อมดาเมจ (260 ms)
+    return keyed(i, [(0, N_GUARD), (2.4, N_WIND), (4, N_HIT, 2.2), (5.5, N_REST), (10, N_GUARD)])
+
+
+def n_die(i):
+    return keyed(i, [(0, N_HURT), (2, N_SINK), (5, N_DOWN, 1.3), (7, N_DOWN)])
+
+
+def n_hit(i):
+    return mix(N_GUARD, N_HURT, (0.8, 1.0, 0.4)[i])
+
+
+Naga.ANIMS = [("idle", 6, 5, n_idle), ("walk", 8, 2, n_walk), ("atk", 10, 2, n_atk), ("die", 7, 3, n_die), ("hit", 3, 2, n_hit)]
+
+KINDS = {"kumbhan": Kumbhan, "naga": Naga}
 
 
 def animate(rig, K):
