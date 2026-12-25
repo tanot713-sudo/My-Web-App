@@ -160,9 +160,14 @@ def build(cfg, template):
     for q in places.values():
         q.update(day=round(q["day"], 2), night=round(q["night"], 2),
                  systems={k: round(v, 2) for k, v in q["systems"].items()})
+    warns = warnings_of(cfg)
+    # เดินทางกินเวลาเกือบทั้งกะ: plan_year() คิดว่าเหลือทำงานรอบละ 0.25 ชม. จำนวนรอบจึงพุ่งเกินจริง
+    far = sorted({t["circuit"] for ts in plan.values() for t in ts if t["over"]})
+    if far:
+        warns.append({"kind": "farCircuit", "n": len(far), "items": far[:SHOW]})
     p, hq = cfg["project"], cfg["hq"]
     return {
-        "v": VERSION, "errors": [], "warnings": warnings_of(cfg),
+        "v": VERSION, "errors": [], "warnings": warns,
         "job": {"name": p["project_name"], "tender": str(p["tender_no"] or ""), "months": p["contract_duration_months"],
                 "valueVat": p["project_value_include_vat"]},
         "cost": cost_of(cfg, template),
@@ -170,6 +175,7 @@ def build(cfg, template):
                   "systems": [{**s, "months": r2(s["months"])} for s in systems.values()]},
         "places": list(places.values()), "circuits": circuits,
         "hq": {"name": hq["name"], "lat": hq["lat"], "lng": hq["lng"]} if circuits else None,
+        "shift": {"day": cfg["param"]["day_shift_hours"], "night": cfg["param"]["night_shift_hours"]} if circuits else None,
     }
 
 

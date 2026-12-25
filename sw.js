@@ -54,7 +54,7 @@ const PRECACHE = [
   './area.js',
   './run.html',
   './est-calc.js',
-  './est-view.js',
+  './est-map.js', './est-view.js',
   './est-view.css',
   './soon.html',
   './classroom-law.html',
