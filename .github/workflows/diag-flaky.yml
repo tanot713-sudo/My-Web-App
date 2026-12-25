@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        what: [media, cadold, cadnew]
-        n: [1, 2]
+        what: [cad]
+        n: [1, 2, 3, 4, 5, 6]
     defaults:
       run:
         working-directory: tests
@@ -41,9 +41,7 @@ jobs:
               echo "OLD $(node diag/media-prof.js 8224 1 1 | grep '^run')"; echo "NEW $(node diag/media-prof.js 8223 1 1 | grep '^run')"
             done
             CI=1 npx playwright test media.spec.js audio-rec.spec.js asr-local.spec.js --retries=0 --repeat-each=2 ;;
-          cadold)
-            git show origin/main:tests/cad-pro.spec.js > cad-pro.spec.js
-            CI=1 taskset -c 0,1 npx playwright test cad-pro.spec.js -g 'กู้สองแบบ' --retries=0 --repeat-each=2 ;;
-          cadnew)
-            CI=1 taskset -c 0,1 npx playwright test cad-pro.spec.js -g 'กู้สองแบบ' --retries=0 --repeat-each=2 ;;
+          cad)
+            cp cad-pro.spec.js new-cad.spec.js; git show origin/main:tests/cad-pro.spec.js > old-cad.spec.js
+            for v in old new; do echo "== $v"; CI=1 taskset -c 0,1 npx playwright test $v-cad.spec.js -g 'กู้สองแบบ' --retries=0 --reporter=list || true; done ;;
           esac
