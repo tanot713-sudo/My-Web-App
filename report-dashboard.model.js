@@ -1,0 +1,588 @@
+/* report-dashboard.model.js — ตรรกะของแดชบอร์ด "นำเสนอรายงาน" (ไม่มี DOM/storage; require() ได้ใน test)
+   หัวคอลัมน์ → บทบาท (roles) → แถวมาตรฐาน x → ตัวเลขหลัก (kpis). หน้าจออยู่ใน report-dashboard.view.js
+   แถวมาตรฐาน: id, t (ชื่อ), d (วันที่หลัก), due, end, open (true/false/null = ไม่รู้), who, dim{role: ข้อความ}, st (สถานะตามไฟล์) + ช่องเฉพาะแบบ
+   มีคอลัมน์เท่าไรคำนวณเท่านั้น — ตัวเลขที่ไม่มีข้อมูลรองรับจะไม่อยู่ในรายการ (เจ้าของสั่ง) */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.ReportModel = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  var DAY = 86400000, HOUR = 3600000;
+
+  /* ── ค่าจากเซลล์ ── */
+  function str(v) { return v == null ? '' : v instanceof Date ? '' : String(v).trim(); }
+  function num(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    var s = str(v).replace(/[,\s%฿]/g, '');
+    return /^-?\d*\.?\d+(e-?\d+)?$/i.test(s) ? parseFloat(s) : null;
+  }
+  function date(v) {
+    if (v instanceof Date) return isNaN(v) ? null : v;
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/.exec(str(v)) , y;
+    if (m) { y = +m[1]; return new Date(y > 2400 ? y - 543 : y, m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)); }
+    m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: (\d{1,2}):(\d{2}))?/.exec(str(v)); // วัน/เดือน/ปี แบบไทย
+    if (m && +m[2] <= 12) { y = +m[3]; return new Date(y > 2400 ? y - 543 : y, m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)); }
+    return null;
+  }
+  function dayStart(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function dayEnd(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999); }
+
+  /* ── หัวคอลัมน์ → บทบาท: ตรงทั้งคำก่อน แล้วค่อย "มีคำนี้อยู่" (อังกฤษเทียบเป็นคำ กัน part ไปโดน Department) ── */
+  function words(label) {
+    return String(label == null ? '' : label).replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().replace(/[%_\-\/().,:#\s]+/g, ' ').trim();
+  }
+  function matchRoles(columns, defs) {
+    var cols = (columns || []).map(function (c) { var w = words(c.label); return { c: c, w: w, x: w.replace(/ /g, ''), used: false }; }), roles = {};
+    [0, 1].forEach(function (pass) {
+      Object.keys(defs).forEach(function (role) {
+        if (roles[role]) return;
+        defs[role].some(function (kw) {
+          var latin = /[a-z]/.test(kw), hit = cols.filter(function (c) {
+            if (c.used) return false;
+            return pass ? (latin ? (' ' + c.w + ' ').indexOf(' ' + kw + ' ') >= 0 : c.w.indexOf(kw) >= 0) : c.x === kw.replace(/[ \-]/g, '');
+          })[0];
+          if (hit) { hit.used = true; roles[role] = hit.c; }
+          return !!hit;
+        });
+      });
+    });
+    return roles;
+  }
+
+  /* ── สถานะ → งานเปิดอยู่ไหม · "เปิด" มีคำว่า "ปิด" อยู่ข้างใน ต้องเช็กฝั่งเปิดก่อนเสมอ ── */
+  var RX_CANCEL = /cancel|void|ยกเลิก/i,
+    RX_OPEN = /ยังไม่|ไม่เสร็จ|\bnot\b|incomplete|\bopen\b|เปิด|pending|progress|ongoing|active|waiting|\bhold\b|\bnew\b|overdue|delay|late\b|track|risk|monitor|รอ|ค้าง|ระหว่าง|กำลัง|ล่าช้า|เกินกำหนด/i,
+    RX_DONE = /clos|complet|done|resolv|finish|settled|\bwon\b|mitigated|เสร็จ|ปิด|สิ้นสุด|เรียบร้อย|อ่านจบ|จบแล้ว/i;
+  function openOf(status, end, hasEnd) {
+    var s = str(status);
+    if (s) {
+      if (RX_CANCEL.test(s)) return 'x';
+      if (RX_OPEN.test(s) && !/^inactive$/i.test(s)) return true;
+      if (RX_DONE.test(s)) return false;
+    }
+    return hasEnd ? !end : null;
+  }
+
+  /* ── คำนวณเล็กๆ ── */
+  function sum(r, f) { var t = 0; r.forEach(function (x) { t += f(x) || 0; }); return t; }
+  function avg(r, f) { var n = 0, t = 0; r.forEach(function (x) { var v = f(x); if (v != null && isFinite(v)) { n++; t += v; } }); return n ? t / n : null; }
+  function some(r, f) { return r.some(function (x) { var v = f(x); return v != null && v !== false; }); }
+  function count(r) { return r.length; }
+  function overdue(x, now) { return x.open === true && !!x.due && dayEnd(x.due) < now; }
+  function isOpen(x) { return x.open === true; }
+
+  /* "ไม่มี" / "-" / "no" / "รอ" ในช่องข้อความ = ไม่มี */
+  function has(s) { return /^(-+|no|none|n\/a|pending|ไม่มี|ไม่ใช่|ไม่|รอ.*|ยังไม่.*)$/i.test(s) ? '' : s; }
+
+  /* ค่าเดินทาง: ct ค่ารถ · cs ที่พัก+เบี้ยเลี้ยง · tv รวม (null = ไฟล์ไม่มี) */
+  function away(x, g) { var a = g.n('stay'), b = g.n('diem'); x.ct = g.n('travel'); x.km = g.n('km'); x.cs = a == null && b == null ? null : (a || 0) + (b || 0); x.tv = x.ct == null && x.cs == null ? null : (x.ct || 0) + (x.cs || 0); }
+
+  var P = { status: ['status', 'สถานะ'] };
+  /* ── แบบรายงาน ──
+     roles: คำที่หาในหัวคอลัมน์ · sig: บทบาทที่บอกว่าใช่แบบนี้ (ต้องเจอ min ตัว และครบทุกตัวใน must) · dims: ตัวแยกกลุ่ม
+     kpi: l ชื่อ, u หน่วย, c(rows,ctx) ค่า, dt วันที่ที่ใช้ตัดช่วง (ค่าเริ่มต้น d), snap = ณ วันนี้ (ไม่ตัดช่วง), good 1/-1 = มากดี/น้อยดี,
+          add = รวมกันได้, pct = เป็น %, goal เกณฑ์, dg ทศนิยม, on(rows) มีข้อมูลพอไหม */
+  var SPEC = {
+    maintenance: {
+      icon: 'wrench', l: ['ซ่อมบำรุง', 'Maintenance'],
+      roles: {
+        id: ['work order', 'work order no', 'wo no', 'ใบสั่งงาน', 'เลขที่งาน', 'เลขที่ใบงาน'], type: ['work order type', 'job type', 'ประเภทงาน', 'ชนิดงาน'],
+        eqno: ['equipment no', 'equipment id', 'asset no', 'asset id', 'รหัสเครื่องจักร', 'รหัสอุปกรณ์', 'รหัสเครื่อง'], eqtype: ['equipment type', 'asset type', 'equipment', 'ประเภทเครื่องจักร', 'ประเภทอุปกรณ์', 'อุปกรณ์', 'เครื่องจักร'],
+        down: ['downtime', 'เวลาหยุด', 'เวลาเครื่องหยุด', 'หยุดทำงาน'], reported: ['reported date', 'reported', 'request date', 'notified', 'วันที่แจ้ง', 'วันแจ้ง', 'เวลาแจ้ง', 'แจ้งเมื่อ'],
+        pstart: ['plan start', 'plan work start', 'กำหนดเริ่ม', 'วันที่ตามแผน'], due: ['plan finish', 'plan work finish', 'due date', 'กำหนดเสร็จ', 'ครบกำหนด'],
+        start: ['actual start', 'act work start', 'arrived', 'เริ่มปฏิบัติงาน', 'เริ่มจริง', 'ถึงหน้างาน'], restored: ['restored', 'service restored', 'ระบบกลับมา', 'กลับมาใช้งาน'],
+        end: ['actual end', 'actual finish', 'act work end', 'เสร็จปฏิบัติงาน', 'เสร็จจริง', 'ซ่อมเสร็จ'],
+        mat: ['material cost', 'mat cost', 'parts cost', 'ค่าวัสดุ', 'ค่าอะไหล่'], labor: ['labor cost', 'labour cost', 'ค่าแรง'], other: ['other cost', 'outsource cost', 'vendor cost', 'ค่าจ้างซ่อม', 'ค่าใช้จ่ายอื่น'],
+        status: P.status, priority: ['priority', 'ความสำคัญ', 'ความเร่งด่วน'], fail: ['failure mode', 'cause', 'สาเหตุ', 'สาเหตุเสีย', 'อาการเสีย', 'รูปแบบการเสีย'], sub: ['subsystem', 'system', 'ระบบย่อย', 'ระบบ'],
+        who: ['assignee', 'technician', 'responsible', 'ช่าง', 'ผู้รับผิดชอบ', 'ผู้ปฏิบัติงาน'], vendor: ['vendor', 'contractor', 'repair shop', 'ร้านซ่อม', 'ผู้รับเหมา', 'ส่งซ่อมที่', 'ผู้รับซ่อม'], back: ['return date', 'vendor return', 'นัดรับ', 'วันรับกลับ', 'กำหนดคืน'],
+        next: ['next inspection', 'next inspection date', 'inspection due', 'certificate expiry', 'calibration due', 'ตรวจครั้งถัดไป', 'วันตรวจครั้งถัดไป', 'ครบกำหนดตรวจ', 'ครบกำหนดสอบเทียบ', 'ใบรับรองหมดอายุ'], law: ['inspection type', 'statutory inspection', 'ตรวจตามกฎหมาย', 'รายการตรวจตามกฎหมาย'],
+        warranty: ['warranty end', 'warranty expiry', 'warranty until', 'warranty', 'วันหมดประกัน', 'หมดประกัน', 'ประกันถึง', 'สิ้นสุดประกัน'], installed: ['install date', 'installation date', 'installed', 'วันที่ติดตั้ง', 'วันติดตั้ง'], life: ['useful life', 'expected life', 'อายุใช้งาน', 'อายุการใช้งาน'], price: ['replacement cost', 'asset value', 'purchase price', 'ราคาเครื่อง', 'มูลค่าเครื่อง'],
+        pexp: ['permit expiry', 'permit until', 'ใบอนุญาตหมดอายุ', 'วันหมดอายุใบอนุญาต'], permit: ['work permit', 'permit no', 'permit', 'เลขที่ใบอนุญาต', 'ใบอนุญาตทำงาน', 'ใบอนุญาต'], haz: ['hazard', 'high risk work', 'งานเสี่ยง', 'ประเภทงานเสี่ยง'],
+        cexp: ['technician certificate expiry', 'cert expiry', 'ใบรับรองช่างหมดอายุ', 'วันหมดอายุใบรับรองช่าง'], cert: ['technician certificate', 'ใบรับรองช่าง'], stock: ['stock on hand', 'stock', 'คงเหลือ', 'สต๊อก', 'สต็อก'], smin: ['minimum stock', 'min stock', 'reorder point', 'จุดสั่งซื้อ', 'สต๊อกขั้นต่ำ', 'สต็อกขั้นต่ำ', 'ขั้นต่ำ'],
+        stay: ['accommodation cost', 'accommodation', 'lodging', 'ค่าที่พัก', 'ที่พัก', 'ค่าที่พักและเบี้ยเลี้ยง'], diem: ['per diem', 'allowance', 'เบี้ยเลี้ยง'],
+        travel: ['travel cost', 'travel expense', 'transport cost', 'ค่าเดินทาง'], km: ['distance', 'distance km', 'mileage', 'ระยะทาง', 'ระยะทาง กม'], cover: ['coverage', 'in contract', 'covered', 'การคิดเงิน', 'รวมในสัญญา', 'ในสัญญา'], prev: ['preventive action', 'corrective action', 'prevention', 'วิธีป้องกัน', 'แนวทางป้องกัน', 'การป้องกัน'],
+        part: ['part name', 'spare part', 'part', 'ชื่ออะไหล่', 'อะไหล่'], qty: ['part qty', 'qty', 'quantity', 'จำนวนอะไหล่', 'จำนวน'],
+        line: ['line', 'สาย'], region: ['region', 'ภาค'], province: ['province', 'จังหวัด'], site: ['site', 'station', 'location', 'work site', 'สถานี', 'พื้นที่ทำงาน', 'สถานที่', 'หน่วยงาน'],
+        building: ['building', 'อาคาร', 'ตึก'], floor: ['floor', 'ชั้น'], room: ['room', 'ห้อง'], lat: ['latitude', 'lat', 'ละติจูด'], lng: ['longitude', 'lng', 'lon', 'long', 'ลองจิจูด'],
+        desc: ['description', 'subject', 'symptom', 'อาการ', 'รายละเอียด', 'งาน'],
+        res: ['resolution', 'action taken', 'repair result', 'วิธีแก้ไข', 'การแก้ไข', 'ผลการซ่อม', 'ผลการดำเนินการ'], recv: ['accepted by', 'received by', 'ผู้ตรวจรับ', 'ผู้รับงาน']
+      },
+      sig: ['id', 'type', 'eqno', 'eqtype', 'down', 'fail', 'mat'], min: 2,
+      dims: [['eqtype', ['อุปกรณ์', 'equipment']], ['line', ['สาย', 'line']], ['province', ['จังหวัด', 'province']], ['building', ['อาคาร', 'building']], ['site', ['สถานที่', 'location']], ['fail', ['สาเหตุ', 'cause']], ['sub', ['ระบบ', 'system']], ['priority', ['ความสำคัญ', 'priority']]],
+      build: function (x, g) {
+        x.rep = g.d('reported'); x.start = g.d('start'); x.pstart = g.d('pstart'); x.due = g.d('due'); x.end = g.d('end'); x.rest = g.d('restored');
+        x.d = x.rep || x.start || x.pstart || x.due || x.end;
+        var ty = g.s('type');
+        x.pm = !ty ? null : /\bpm\b|prevent|plan|inspect|calibrat|ตามแผน|ป้องกัน|ตรวจ|สอบเทียบ/i.test(ty) ? true : false;
+        x.down = g.n('down');
+        x.h = x.start && x.end && x.end >= x.start ? (x.end - x.start) / HOUR : null;
+        x.arr = x.rep && x.start && x.start >= x.rep ? (x.start - x.rep) / HOUR : null;
+        x.fix = x.rep && x.end && x.end >= x.rep ? (x.end - x.rep) / HOUR : null;
+        x.back2 = x.rep && x.rest && x.rest >= x.rep ? (x.rest - x.rep) / HOUR : null;
+        x.cl = g.n('labor'); x.cp = g.n('mat'); x.co = g.n('other'); away(x, g); x.cert = has(g.s('cert')); x.cexp = g.d('cexp'); x.stock = g.n('stock'); x.smin = g.n('smin');
+        x.cost = x.cl == null && x.cp == null && x.co == null && x.tv == null ? null : (x.cl || 0) + (x.cp || 0) + (x.co || 0) + (x.tv || 0);
+        x.next = g.d('next'); x.law = has(g.s('law')) || (/กฎหมาย|สอบเทียบ|statutory|calibrat/i.test(ty) ? ty : '');
+        x.war = g.d('warranty'); x.inst = g.d('installed'); x.life = g.n('life'); x.price = g.n('price');
+        x.permit = has(g.s('permit')); x.pexp = g.d('pexp'); x.haz = has(g.s('haz')); x.prev = g.s('prev');
+        var cv = g.s('cover'); x.extra = !cv ? null : /คิดเพิ่ม|นอก|ไม่|extra|excl|charge|\bno\b|\bnot\b/i.test(cv);
+        x.res = g.s('res'); x.recv = g.s('recv'); x.eqno = g.s('eqno'); x.pri = g.s('priority'); x.vendor = g.s('vendor'); x.back = g.d('back'); x.part = g.s('part'); x.qty = g.n('qty');
+        x.region = g.s('region'); x.province = g.s('province'); x.site = g.s('site'); x.building = g.s('building'); x.floor = g.s('floor'); x.room = g.s('room'); x.lat = g.n('lat'); x.lng = g.n('lng'); x.line = g.s('line');
+        x.wait = x.open === true && /part|อะไหล่/i.test(x.st);
+        x.out = !!x.vendor || /vendor|outsourc|ส่งซ่อม/i.test(x.st);
+        x.t = g.s('desc') || [g.s('eqtype'), x.eqno].filter(Boolean).join(' ') || x.id;
+      },
+      kpis: [
+        { id: 'down', l: ['เวลาเครื่องหยุด', 'Downtime'], u: ['ชม.', 'h'], dg: 0, good: -1, add: 1, on: function (r) { return some(r, function (x) { return x.down; }); }, c: function (r) { return sum(r, function (x) { return x.down; }); } },
+        { id: 'pmok', l: ['ตรวจตามแผนตรงเวลา', 'Preventive work on time'], u: ['%', '%'], dg: 1, good: 1, pct: 1, goal: 95, kind: 'pm', on: function (r) { return some(r, function (x) { return x.pm && x.due && x.open != null || null; }); }, c: function (r, ctx) { return pmOnTime(r, ctx.now); } },
+        { id: 'fix', l: ['เวลาซ่อมเฉลี่ย', 'Average repair time'], u: ['ชม.', 'h'], dg: 1, good: -1, kind: 'cm', on: function (r) { return some(r, function (x) { return x.pm ? null : x.h; }); }, c: function (r) { return avg(r, function (x) { return x.pm ? null : x.h; }); } },
+        { id: 'open', l: ['งานค้าง', 'Open jobs'], u: ['งาน', 'jobs'], snap: 1, add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'cost', l: ['ค่าใช้จ่าย', 'Cost'], u: ['บาท', 'THB'], good: -1, add: 1, on: function (r) { return some(r, function (x) { return x.cost; }); }, c: function (r) { return sum(r, function (x) { return x.cost; }); } },
+        { id: 'jobs', l: ['งานทั้งหมด', 'All jobs'], u: ['งาน', 'jobs'], add: 1, c: count }
+      ],
+      cards: ['main', 'hold', 'todo', 'contract', 'cost', 'dim0', 'dim1', 'dim2']
+    },
+    project: {
+      icon: 'folder', l: ['โครงการ', 'Projects'], still: 1,
+      roles: { project: ['project', 'project name', 'ชื่อโครงการ', 'โครงการ'], task: ['task', 'task name', 'กิจกรรม', 'งาน'], customer: ['customer', 'client', 'ลูกค้า'], who: ['owner', 'project manager', 'responsible', 'assignee', 'ผู้รับผิดชอบ', 'ผู้จัดการโครงการ'],
+        start: ['start date', 'start', 'plan start', 'วันที่เริ่ม', 'เริ่ม'], due: ['end date', 'finish date', 'due date', 'finish', 'end', 'วันที่สิ้นสุด', 'กำหนดเสร็จ', 'สิ้นสุด'], end: ['actual finish', 'actual end', 'เสร็จจริง'],
+        act: ['actual', 'actual progress', 'percent complete', 'progress', 'complete', 'ความคืบหน้า', 'ผลงานจริง'], plan: ['plan', 'planned progress', 'planned', 'แผน'], spi: ['spi'], status: P.status, phase: ['phase', 'เฟส'],
+        cost: ['actual cost', 'cost', 'value', 'ใช้จริง', 'ค่าใช้จ่าย', 'มูลค่า'], budget: ['budget', 'งบประมาณ'],
+        kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], val: ['contract value', 'task value', 'มูลค่างาน', 'จำนวนเงิน', 'amount'], cdue: ['contract finish', 'contract end', 'วันส่งมอบตามสัญญา', 'วันสิ้นสุดสัญญา'], pre: ['predecessor', 'predecessors', 'depends on', 'งานก่อนหน้า', 'ต้องรองาน'], hold: ['blocked by', 'hold reason', 'ติดอยู่ที่', 'ติดอะไร'], eta: ['arrival date', 'delivery date', 'วันของถึง'], addd: ['days added', 'วันที่ขอเพิ่ม'],
+        region: ['region', 'ภาค'], province: ['province', 'จังหวัด'], site: ['site', 'location', 'สถานที่', 'ไซต์'], building: ['building', 'อาคาร'], floor: ['floor', 'ชั้น'], room: ['room', 'ห้อง'], lat: ['latitude', 'lat', 'ละติจูด'], lng: ['longitude', 'lng', 'ลองจิจูด'],
+        travel: ['travel cost', 'ค่าเดินทาง'], stay: ['accommodation cost', 'accommodation', 'ค่าที่พัก', 'ที่พัก', 'ค่าที่พักและเบี้ยเลี้ยง'], diem: ['per diem', 'allowance', 'เบี้ยเลี้ยง'], km: ['distance', 'distance km', 'ระยะทาง', 'ระยะทาง กม'], milestone: ['milestone', 'เป้าหมาย'], id: ['wbs', 'project id', 'รหัสโครงการ'] },
+      sig: ['project', 'task', 'act', 'plan', 'spi', 'budget', 'phase'], min: 2, pctCols: ['act', 'plan'],
+      dims: [['project', ['โครงการ', 'project']], ['who', ['ผู้รับผิดชอบ', 'owner']], ['st', ['สถานะ', 'status']], ['customer', ['ลูกค้า', 'customer']], ['phase', ['เฟส', 'phase']]],
+      build: function (x, g) {
+        x.start = g.d('start'); x.due = g.d('due'); x.end = g.d('end'); x.d = x.start || x.due; x.act = g.p('act'); x.plan = g.p('plan'); x.spi = g.n('spi'); x.cost = g.n('cost'); x.budget = g.n('budget');
+        x.project = g.s('project'); x.t = g.s('task') || x.project || x.id;
+        x.val = g.n('val'); x.w = x.val || x.budget || 0; x.cdue = g.d('cdue'); x.hold = /^(-+|no|none|n\/a|ไม่มี)$/i.test(g.s('hold')) ? '' : g.s('hold'); x.eta = g.d('eta'); x.addd = g.n('addd'); x.pn = g.s('pre').split(/[,;\n]+/).map(str).filter(Boolean); away(x, g);
+        ['region', 'province', 'site', 'building', 'floor', 'room'].forEach(function (k) { x[k] = g.s(k); }); x.lat = g.n('lat'); x.lng = g.n('lng');
+        x.kd = kindOf(g.s('kind')); if (x.kd !== 'task') { x.due = x.due || x.start; if (x.kd === 'trip') x.open = !!(x.due && x.due > g.now); return; }
+        if (x.open === null && x.act != null) x.open = x.act < 100;
+        if (x.act != null && x.act >= 100) x.open = false;
+        x.gap = x.act != null && x.plan != null ? x.act - x.plan : null;
+      },
+      kpis: [
+        { id: 'prog', l: ['คืบหน้าเฉลี่ย', 'Average progress'], u: ['%', '%'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.act; }); }, c: function (r) { return wavg(r, function (x) { return x.act; }); }, note: function (r) { var p = wavg(r, function (x) { return x.plan; }); return p == null ? null : [['แผน ', 'Plan '], p, '%']; } },
+        { id: 'slip', l: ['คาดส่งช้า', 'Forecast delay'], u: ['วัน', 'days'], good: -1, bad0: 1, on: function (r) { return some(r, function (x) { return x.cdue || x.pn.length || null; }); }, c: function (r) { return Math.max.apply(null, [0].concat(projects(r).map(function (p) { return p.slip || 0; }))); } },
+        { id: 'late', l: ['ช้ากว่ากำหนด', 'Late'], u: ['งาน', 'tasks'], add: 1, good: -1, bad0: 1, on: function (r) { return some(r, function (x) { return x.due; }); }, c: function (r, ctx) { return r.filter(function (x) { return overdue(x, ctx.now); }).length; } },
+        { id: 'cpi', l: ['ใช้เงินเทียบผลงาน', 'Spend against work done'], u: ['%', '%'], pct: 1, good: -1, on: function (r) { return some(r, function (x) { return x.w && x.act && x.cost; }); }, c: function (r) { var e = sum(r, function (x) { return x.w * (x.act || 0) / 100; }); return e ? 100 * sum(r, function (x) { return x.cost; }) / e : null; } },
+        { id: 'behind', l: ['ต่ำกว่าแผน', 'Behind plan'], u: ['งาน', 'tasks'], add: 1, good: -1, bad0: 1, on: function (r) { return some(r, function (x) { return x.gap; }); }, c: function (r) { return r.filter(function (x) { return x.open !== false && x.gap != null && x.gap < -.5; }).length; } },
+        { id: 'open', l: ['ยังไม่เสร็จ', 'Not finished'], u: ['งาน', 'tasks'], add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'cost', l: ['ใช้เงินแล้ว', 'Spent'], u: ['บาท', 'THB'], add: 1, on: function (r) { return some(r, function (x) { return x.cost; }); }, c: function (r) { return sum(r, function (x) { return x.cost; }); }, note: function (r) { var b = sum(r, function (x) { return x.budget; }); return b ? [['งบ ', 'Budget '], b, ''] : null; } },
+        { id: 'jobs', l: ['งานทั้งหมด', 'All tasks'], u: ['งาน', 'tasks'], add: 1, c: count }
+      ],
+      cards: ['scurve', 'projs', 'first', 'stuck', 'planact', 'dim1', 'dim2']
+    },
+    legal: {
+      icon: 'scale', l: ['กฎหมาย', 'Legal'],
+      roles: { id: ['matter id', 'case no', 'case number', 'เลขคดี', 'หมายเลขคดี', 'เลขที่คดี'], client: ['client', 'ลูกความ', 'ลูกค้า'], area: ['practice area', 'case type', 'ประเภทคดี', 'ประเภทงาน'], who: ['attorney', 'lawyer', 'ทนายความ', 'ทนาย', 'ผู้รับผิดชอบ'],
+        hours: ['billable hours', 'ชั่วโมงเรียกเก็บ', 'ชั่วโมงทำงาน', 'ชั่วโมง'], billed: ['amount billed', 'billed amount', 'billed', 'ยอดเรียกเก็บ', 'เรียกเก็บ'], got: ['amount collected', 'collected amount', 'collected', 'ยอดจัดเก็บ', 'จัดเก็บ', 'เก็บเงินได้'],
+        status: P.status, start: ['open date', 'วันที่เปิดคดี', 'วันที่รับคดี'], end: ['close date', 'วันที่ปิดคดี'], due: ['court date', 'hearing date', 'due date', 'deadline', 'นัดศาล', 'กำหนดนัด', 'นัดความ', 'วันนัด'], role: ['role', 'ฝ่าย', 'สถานะคู่ความ'], title: ['matter name', 'case name', 'ชื่อคดี', 'เรื่อง'] },
+      sig: ['id', 'client', 'area', 'who', 'hours', 'billed'], min: 2, must: ['id|area'],
+      dims: [['area', ['ประเภทคดี', 'practice area']], ['who', ['ทนายความ', 'attorney']], ['client', ['ลูกความ', 'client']], ['role', ['ฝ่าย', 'role']]],
+      build: function (x, g) { x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.hours = g.n('hours'); x.billed = g.n('billed'); x.got = g.n('got'); x.client = g.s('client'); x.t = g.s('title') || [x.id, x.client].filter(Boolean).join(' · '); },
+      kpis: [
+        { id: 'open', l: ['คดีที่เปิดอยู่', 'Open matters'], u: ['คดี', 'matters'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'billed', l: ['เรียกเก็บ', 'Billed'], u: ['บาท', 'THB'], add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.billed; }); }, c: function (r) { return sum(r, function (x) { return x.billed; }); } },
+        { id: 'coll', l: ['เก็บเงินได้', 'Collected'], u: ['%', '%'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.billed && x.got; }); }, c: function (r) { var b = sum(r, function (x) { return x.billed; }); return b ? 100 * sum(r, function (x) { return x.got; }) / b : null; } },
+        { id: 'hours', l: ['ชั่วโมงทำงาน', 'Hours'], u: ['ชม.', 'h'], add: 1, on: function (r) { return some(r, function (x) { return x.hours; }); }, c: function (r) { return sum(r, function (x) { return x.hours; }); } },
+        { id: 'jobs', l: ['คดีทั้งหมด', 'All matters'], u: ['คดี', 'matters'], add: 1, c: count }
+      ],
+      cards: ['main', 'dim0', 'stages', 'todo', 'dim1', 'dim2'], todo: ['นัดและกำหนดที่ใกล้ถึง', 'Upcoming dates']
+    },
+    risk: {
+      icon: 'triangle-alert', l: ['ความเสี่ยง', 'Risk'], still: 1,
+      roles: { t: ['risk name', 'risk', 'ความเสี่ยง', 'อันตราย'], cat: ['risk category', 'ประเภทความเสี่ยง', 'หมวดความเสี่ยง'], sev: ['severity', 'impact', 'ความรุนแรง', 'ผลกระทบ'], like: ['likelihood', 'probability', 'โอกาสเกิด', 'ความน่าจะเป็น', 'โอกาส'], level: ['risk level', 'risk score', 'risk rating', 'ระดับความเสี่ยง', 'คะแนนความเสี่ยง'],
+        mit: ['mitigation', 'มาตรการ', 'แผนจัดการ', 'แผนรองรับ', 'แผนลดความเสี่ยง'], resid: ['residual', 'ระดับที่เหลือ', 'ความเสี่ยงคงเหลือ'], ref: ['reference', 'อ้างอิง'], status: P.status, who: ['risk owner', 'owner', 'ผู้รับผิดชอบ'], start: ['identified date', 'date', 'วันที่ระบุ', 'วันที่พบ', 'วันที่บันทึก'], end: ['closed date', 'mitigated date', 'วันที่ปิด'], due: ['due date', 'กำหนดเสร็จ', 'กำหนดแก้ไข'], id: ['risk id', 'รหัสความเสี่ยง'] },
+      sig: ['t', 'cat', 'like', 'level', 'mit', 'resid'], min: 2, must: ['like|level|cat'],
+      dims: [['cat', ['ประเภท', 'category']], ['who', ['ผู้รับผิดชอบ', 'owner']], ['st', ['สถานะ', 'status']]],
+      build: function (x, g) {
+        x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.sev = level5(g.v('sev')); x.like = level5(g.v('like')); x.mit = g.s('mit');
+        var l = num(g.v('level')); x.score = x.sev && x.like ? x.sev * x.like : l != null ? l : (level5(g.v('level')) || 0) * 5 || null;
+        x.t = g.s('t') || x.id;
+      },
+      kpis: [
+        { id: 'open', l: ['ความเสี่ยงที่เปิดอยู่', 'Open risks'], u: ['เรื่อง', 'risks'], add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'high', l: ['ระดับสูง', 'High'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.score; }); }, c: function (r) { return r.filter(function (x) { return x.open !== false && x.score >= 15; }).length; } },
+        { id: 'noplan', l: ['ยังไม่มีมาตรการ', 'No mitigation'], u: ['เรื่อง', 'risks'], add: 1, bad0: 1, has: 'mit', c: function (r) { return r.filter(function (x) { return x.open !== false && (!x.mit || /ยังไม่มี|no plan|^-+$/i.test(x.mit)); }).length; } },
+        { id: 'score', l: ['คะแนนเฉลี่ย', 'Average score'], u: ['จาก 25', 'of 25'], dg: 1, on: function (r) { return some(r, function (x) { return x.sev && x.like; }); }, c: function (r) { return avg(r.filter(function (x) { return x.open !== false; }), function (x) { return x.score; }); } },
+        { id: 'jobs', l: ['ทั้งหมด', 'All risks'], u: ['เรื่อง', 'risks'], add: 1, c: count }
+      ],
+      cards: ['matrix', 'todo', 'dim0', 'dim1', 'pair', 'dim2'], pair: [['พบใหม่', 'Identified'], ['ปิดแล้ว', 'Closed']], todo: ['คะแนนสูงสุดที่ยังไม่ปิด', 'Highest open risks']
+    },
+    finance: {
+      icon: 'wallet', l: ['รายรับ-รายจ่าย', 'Income & expenses'],
+      roles: { d: ['date', 'วันที่'], inc: ['income', 'revenue', 'รายรับ', 'รายได้'], exp: ['expense', 'spending', 'cost', 'รายจ่าย', 'ค่าใช้จ่าย'], amt: ['amount', 'จำนวนเงิน', 'ยอดเงิน', 'มูลค่า'], ty: ['transaction type', 'type', 'ประเภทรายการ', 'ประเภทธุรกรรม'], cat: ['category', 'หมวดหมู่', 'หมวด'], acc: ['account', 'payment method', 'บัญชี', 'ช่องทาง', 'วิธีชำระ'], t: ['description', 'note', 'item', 'รายละเอียด', 'คำอธิบาย', 'รายการ'], budget: ['budget', 'budgeted', 'งบประมาณ', 'งบ'] },
+      sig: ['inc', 'exp', 'amt', 'ty', 'acc'], min: 2, must: ['inc|exp|ty'],
+      dims: [['cat', ['หมวด', 'category']], ['acc', ['บัญชี', 'account']]],
+      build: function (x, g) {
+        x.d = g.d('d'); x.inc = g.n('inc'); x.exp = g.n('exp'); var a = g.n('amt'), ty = g.s('ty');
+        /* มีช่องรายรับ/รายจ่ายแยก = ใช้ช่องนั้น ช่องจำนวนเงินใช้เมื่อสองช่องแรกว่าง (กันนับซ้ำ) */
+        if (!x.inc && !x.exp && a != null) { if (/income|revenue|รับ|รายได้|credit/i.test(ty) || (!ty && a > 0)) x.inc = Math.abs(a); else if (/expen|spend|จ่าย|debit|cost/i.test(ty) || a < 0) x.exp = Math.abs(a); }
+        x.exp = x.exp ? Math.abs(x.exp) : x.exp; x.budget = g.n('budget'); x.t = g.s('t') || g.s('cat') || x.id; x.open = null;
+      },
+      kpis: [
+        { id: 'net', l: ['คงเหลือ', 'Net'], u: ['บาท', 'THB'], add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }) && some(r, function (x) { return x.exp; }); }, c: function (r) { return sum(r, function (x) { return (x.inc || 0) - (x.exp || 0); }); } },
+        { id: 'inc', l: ['รายรับ', 'Income'], u: ['บาท', 'THB'], add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }); }, c: function (r) { return sum(r, function (x) { return x.inc; }); } },
+        { id: 'exp', l: ['รายจ่าย', 'Expenses'], u: ['บาท', 'THB'], add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.exp; }); }, c: function (r) { return sum(r, function (x) { return x.exp; }); } },
+        { id: 'save', l: ['ออมได้', 'Saved'], u: ['% ของรายรับ', '% of income'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }) && some(r, function (x) { return x.exp; }); }, c: function (r) { var i = sum(r, function (x) { return x.inc; }); return i ? 100 * (i - sum(r, function (x) { return x.exp; })) / i : null; } },
+        { id: 'jobs', l: ['รายการ', 'Entries'], u: ['รายการ', 'entries'], add: 1, c: count }
+      ],
+      cards: ['main', 'dim0', 'inout', 'top', 'budget', 'dim1'], barKpi: 'exp', top: ['รายจ่ายก้อนใหญ่', 'Largest expenses', 'exp']
+    },
+    reading: {
+      icon: 'book-open', l: ['การอ่านหนังสือ', 'Reading'],
+      roles: { t: ['book title', 'title', 'book', 'ชื่อหนังสือ', 'ชื่อเรื่อง'], author: ['author', 'ผู้แต่ง', 'นักเขียน'], start: ['start date', 'date started', 'วันที่เริ่มอ่าน', 'เริ่มอ่าน'], end: ['finish date', 'date finished', 'completed date', 'วันที่อ่านจบ', 'อ่านจบ'], pages: ['pages', 'page count', 'จำนวนหน้า'], genre: ['genre', 'แนวหนังสือ', 'ประเภทหนังสือ', 'หมวดหมู่'], rate: ['rating', 'คะแนน', 'ให้ดาว'], status: P.status },
+      sig: ['t', 'author', 'end', 'pages', 'genre'], min: 2, must: ['pages|author|genre'],
+      dims: [['genre', ['แนว', 'genre']], ['author', ['ผู้แต่ง', 'author']]],
+      build: function (x, g) { x.start = g.d('start'); x.end = g.d('end'); x.d = x.end || x.start; if (x.end) x.open = false; x.pages = g.n('pages'); x.rate = g.n('rate'); x.t = g.s('t') || x.id; x.who = g.s('author'); },
+      kpis: [
+        { id: 'done', l: ['อ่านจบ', 'Finished'], u: ['เล่ม', 'books'], dt: 'end', add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.end; }); }, c: count },
+        { id: 'pages', l: ['หน้าที่อ่านจบ', 'Pages finished'], u: ['หน้า', 'pages'], dt: 'end', add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.end && x.pages; }); }, c: function (r) { return sum(r, function (x) { return x.pages; }); } },
+        { id: 'rate', l: ['คะแนนเฉลี่ย', 'Average rating'], u: ['คะแนน', 'points'], dg: 1, dt: 'end', on: function (r) { return some(r, function (x) { return x.end && x.rate; }); }, c: function (r) { return avg(r, function (x) { return x.rate; }); } },
+        { id: 'open', l: ['กำลังอ่าน', 'Reading now'], u: ['เล่ม', 'books'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'jobs', l: ['หนังสือทั้งหมด', 'All books'], u: ['เล่ม', 'books'], add: 1, c: count }
+      ],
+      cards: ['main', 'dim0', 'top', 'todo', 'dim1'], top: ['คะแนนสูงสุด', 'Highest rated', 'rate'], todo: ['กำลังอ่าน', 'Reading now']
+    },
+    safety: {
+      icon: 'shield', l: ['ความปลอดภัย', 'Safety'],
+      roles: { start: ['incident date', 'event date', 'วันที่เกิดเหตุ', 'date', 'วันที่'], ty: ['incident type', 'event type', 'ประเภทเหตุการณ์', 'ประเภทอุบัติเหตุ'], sev: ['severity', 'ความรุนแรง'], dept: ['department', 'แผนก', 'หน่วยงาน', 'สายงาน'], status: P.status, due: ['due date', 'กำหนดปิด', 'กำหนดแก้ไข', 'กำหนดเสร็จ'], project: ['project', 'โครงการ', 'สถานที่'], t: ['finding', 'description', 'ประเด็น', 'รายละเอียด'], who: ['responsible', 'owner', 'ผู้รับผิดชอบ'], id: ['incident no', 'incident id', 'เลขที่เหตุการณ์'] },
+      sig: ['ty', 'sev', 'dept', 'start'], min: 2, must: ['ty'],
+      dims: [['ty', ['ประเภท', 'type']], ['dept', ['แผนก', 'department']], ['sev', ['ความรุนแรง', 'severity']], ['project', ['โครงการ', 'project']]],
+      build: function (x, g) {
+        x.start = x.d = g.d('start'); x.due = g.d('due'); x.t = g.s('t') || g.s('ty') || x.id; var s = (g.s('ty') + ' ' + g.s('sev')).toLowerCase();
+        x.tier = /lost ?-?time|\blti\b|fatal|หยุดงาน|เสียชีวิต/.test(s) ? 3 : /medical|รักษาโดยแพทย์/.test(s) ? 2 : /first ?-?aid|ปฐมพยาบาล/.test(s) ? 1 : /near ?-?miss|เกือบ/.test(s) ? 0 : null;
+      },
+      kpis: [
+        { id: 'jobs', l: ['เหตุการณ์', 'Incidents'], u: ['ครั้ง', 'events'], add: 1, good: -1, c: count },
+        { id: 'open', l: ['ยังไม่ปิด', 'Open'], u: ['เรื่อง', 'items'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'late', l: ['เลยกำหนดแก้ไข', 'Overdue fixes'], u: ['เรื่อง', 'items'], snap: 1, add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.due; }); }, c: function (r, ctx) { return r.filter(function (x) { return overdue(x, ctx.now); }).length; } },
+        { id: 'since', l: ['ไม่มีเหตุหยุดงาน', 'Since last lost-time'], u: ['วัน', 'days'], snap: 1, on: function (r) { return some(r, function (x) { return x.tier === 3 && x.d ? 1 : null; }); }, c: function (r, ctx) { var m = 0; r.forEach(function (x) { if (x.tier === 3 && x.d && x.d <= ctx.now) m = Math.max(m, +x.d); }); return m ? Math.floor((ctx.now - m) / DAY) : null; } }
+      ],
+      cards: ['main', 'pyramid', 'todo', 'dim0', 'dim1', 'dim2'], todo: ['ต้องแก้ก่อน', 'Fix first']
+    },
+    hr: {
+      icon: 'users', l: ['บุคคล', 'People'],
+      roles: { id: ['employee id', 'emp id', 'รหัสพนักงาน'], t: ['employee name', 'full name', 'name', 'ชื่อพนักงาน', 'ชื่อ-สกุล', 'ชื่อ'], dept: ['department', 'แผนก', 'หน่วยงาน', 'สายงาน'], pos: ['position', 'job title', 'ตำแหน่ง'], start: ['join date', 'hire date', 'start date', 'วันที่เริ่มงาน', 'วันเข้างาน'], end: ['exit date', 'resign date', 'termination date', 'last day', 'วันที่ลาออก', 'วันพ้นสภาพ'], status: ['employment status', 'status', 'สถานะ'], ety: ['employment type', 'contract type', 'ประเภทการจ้าง'], train: ['training status', 'training', 'สถานะการอบรม', 'การอบรม'] },
+      sig: ['id', 't', 'start', 'end', 'status', 'ety', 'train', 'pos'], min: 3, must: ['id|t', 'end|train|ety'],
+      dims: [['dept', ['แผนก', 'department']], ['pos', ['ตำแหน่ง', 'position']], ['ety', ['ประเภทการจ้าง', 'employment type']]],
+      build: function (x, g) { x.start = x.d = g.d('start'); x.end = g.d('end'); x.gone = !!x.end || /resign|terminat|left|exit|ลาออก|พ้นสภาพ/i.test(x.st); x.open = null; x.t = g.s('t') || x.id; x.who = g.s('pos'); x.train = g.s('train'); },
+      kpis: [
+        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], snap: 1, add: 1, c: function (r, ctx) { return r.filter(function (x) { return !(x.gone && (!x.end || x.end <= ctx.now)); }).length; } },
+        { id: 'hire', l: ['เข้าใหม่', 'Joined'], u: ['คน', 'people'], add: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: count },
+        { id: 'exit', l: ['ลาออก', 'Left'], u: ['คน', 'people'], dt: 'end', add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.end; }); }, c: count },
+        { id: 'train', l: ['อบรมครบ', 'Training done'], u: ['%', '%'], pct: 1, good: 1, snap: 1, has: 'train', c: function (r) { var a = r.filter(function (x) { return !x.gone && x.train; }); return a.length ? 100 * a.filter(function (x) { return RX_DONE.test(x.train) && !/ยังไม่|not |incomplete/i.test(x.train) || /pass|ผ่าน|สำเร็จ/i.test(x.train); }).length / a.length : null; } }
+      ],
+      cards: ['main', 'dim0', 'pair', 'dim1', 'dim2'], pair: [['เข้าใหม่', 'Joined'], ['ลาออก', 'Left']], barKpi: 'head'
+    },
+    itops: {
+      icon: 'cpu', l: ['งานไอที', 'IT support'],
+      roles: { id: ['ticket id', 'ticket no', 'ticket', 'เลขที่ ticket', 'เลขที่แจ้ง'], sys: ['system', 'service', 'application', 'ระบบ', 'แอปพลิเคชัน'], pri: ['priority', 'severity', 'ความสำคัญ'], status: P.status, start: ['opened date', 'open date', 'created date', 'date reported', 'วันที่แจ้ง', 'วันที่เปิด'], end: ['closed date', 'resolved date', 'resolution date', 'วันที่ปิด', 'วันที่แก้ไข'], due: ['due date', 'กำหนดเสร็จ'], who: ['assignee', 'owner', 'ผู้รับผิดชอบ'], t: ['subject', 'title', 'description', 'หัวข้อ', 'รายละเอียด'] },
+      sig: ['id', 'sys', 'pri', 'start', 'end'], min: 3, must: ['id|sys'],
+      dims: [['sys', ['ระบบ', 'system']], ['pri', ['ความสำคัญ', 'priority']], ['who', ['ผู้รับผิดชอบ', 'assignee']]],
+      build: function (x, g) { x.start = x.d = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.h = x.start && x.end && x.end >= x.start ? (x.end - x.start) / HOUR : null; x.t = g.s('t') || x.id; x.crit = /critical|urgent|\bp1\b|สูงมาก|ด่วนมาก/i.test(g.s('pri')); },
+      kpis: [
+        { id: 'open', l: ['ยังไม่ปิด', 'Open'], u: ['เรื่อง', 'tickets'], snap: 1, add: 1, good: -1, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'jobs', l: ['แจ้งเข้ามา', 'Opened'], u: ['เรื่อง', 'tickets'], add: 1, good: -1, c: count },
+        { id: 'done', l: ['ปิดแล้ว', 'Closed'], u: ['เรื่อง', 'tickets'], dt: 'end', add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.end; }); }, c: count },
+        { id: 'fix', l: ['เวลาแก้เฉลี่ย', 'Average time to close'], u: ['ชม.', 'h'], dg: 1, dt: 'end', good: -1, on: function (r) { return some(r, function (x) { return x.h; }); }, c: function (r) { return avg(r, function (x) { return x.h; }); } },
+        { id: 'crit', l: ['ด่วนมากที่ยังไม่ปิด', 'Critical open'], u: ['เรื่อง', 'tickets'], snap: 1, add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.crit; }); }, c: function (r) { return r.filter(function (x) { return x.crit && x.open === true; }).length; } }
+      ],
+      cards: ['pair', 'dim0', 'todo', 'dim1', 'main', 'dim2'], pair: [['แจ้งเข้ามา', 'Opened'], ['ปิดแล้ว', 'Closed']]
+    },
+    kpidashboard: {
+      icon: 'target', l: ['ตัวชี้วัด', 'KPIs'], still: 1,
+      roles: { t: ['kpi name', 'kpi', 'indicator', 'ตัวชี้วัด'], w: ['weight', 'น้ำหนัก'], tg: ['target', 'เป้าหมาย', 'เป้า'], act: ['actual', 'result', 'ผลจริง', 'ค่าจริง'], min: ['min', 'ค่าต่ำสุด'], max: ['max', 'ค่าสูงสุด'], freq: ['frequency', 'ความถี่'], dir: ['direction', 'ทิศทาง'], unit: ['unit', 'หน่วย'], who: ['owner', 'ผู้รับผิดชอบ'] },
+      sig: ['t', 'tg', 'act', 'w', 'dir'], min: 3, must: ['t', 'tg|act'],
+      dims: [['who', ['ผู้รับผิดชอบ', 'owner']], ['freq', ['ความถี่', 'frequency']]],
+      build: function (x, g) {
+        x.t = g.s('t') || x.id; x.w = g.n('w'); x.tg = g.n('tg'); x.act = g.n('act'); x.unit = g.s('unit'); x.low = /low|less|down|น้อย|ต่ำ|ลด/i.test(g.s('dir')); x.open = null;
+        /* น้อยยิ่งดี: เป้า/จริง · มากยิ่งดี: จริง/เป้า */
+        x.r = x.tg == null || x.act == null ? null : x.low ? (x.act <= 0 ? 100 : 100 * x.tg / x.act) : x.tg ? 100 * x.act / x.tg : null;
+      },
+      kpis: [
+        { id: 'score', l: ['คะแนนรวม', 'Total score'], u: ['%', '%'], pct: 1, dg: 1, good: 1, c: function (r) { var a = r.filter(function (x) { return x.r != null; }), w = sum(a, function (x) { return x.w == null ? 1 : x.w; }); return w ? sum(a, function (x) { return (x.w == null ? 1 : x.w) * Math.min(x.r, 100); }) / w : null; } },
+        { id: 'hit', l: ['ถึงเป้า', 'On target'], u: ['ตัว', 'KPIs'], add: 1, c: function (r) { return r.filter(function (x) { return x.r >= 100; }).length; } },
+        { id: 'near', l: ['ขาดไม่เกิน 5%', 'Within 5%'], u: ['ตัว', 'KPIs'], add: 1, c: function (r) { return r.filter(function (x) { return x.r != null && x.r < 100 && x.r >= 95; }).length; } },
+        { id: 'miss', l: ['ต่ำกว่าเป้า', 'Off target'], u: ['ตัว', 'KPIs'], add: 1, bad0: 1, c: function (r) { return r.filter(function (x) { return x.r != null && x.r < 95; }).length; } }
+      ],
+      cards: ['bullets', 'gap', 'dim0', 'dim1'], barKpi: 'score'
+    },
+    organizational: {
+      icon: 'network', l: ['ผังองค์กร', 'Org chart'], still: 1,
+      roles: { id: ['employee id', 'emp id', 'staff id', 'รหัสพนักงาน'], t: ['employee name', 'full name', 'name', 'ชื่อ-นามสกุล', 'ชื่อพนักงาน', 'ชื่อ'], nick: ['nickname', 'ชื่อเล่น'], pos: ['position', 'job title', 'ตำแหน่ง'], lev: ['job level', 'level', 'grade', 'ระดับตำแหน่ง', 'ระดับ'], team: ['team', 'department', 'division', 'แผนก', 'ทีม', 'สายงาน', 'หน่วยงาน'], sys: ['system', 'ระบบงาน'], site: ['work site', 'site', 'location', 'พื้นที่ปฏิบัติงาน', 'สถานที่', 'พื้นที่'],
+        start: ['start date', 'join date', 'hire date', 'วันที่เริ่มงาน', 'เริ่มงาน'], mid: ['manager id', 'supervisor id', 'reports to id', 'รหัสหัวหน้า'], mname: ['manager name', 'manager', 'supervisor', 'reports to', 'หัวหน้างาน', 'หัวหน้า', 'ผู้บังคับบัญชา'], dob: ['date of birth', 'birthday', 'วันเกิด'], email: ['email', 'อีเมล'], phone: ['phone', 'tel', 'mobile', 'เบอร์โทร'], gender: ['gender', 'เพศ'], status: ['employment status', 'status', 'สถานะ'] },
+      sig: ['mid', 'mname'], min: 1, must: ['id|t'],
+      dims: [['team', ['ทีม', 'team']], ['lev', ['ระดับ', 'level']], ['site', ['สถานที่', 'work site']], ['pos', ['ตำแหน่ง', 'position']]],
+      build: function (x, g) { x.start = x.d = g.d('start'); x.t = g.s('t') || x.id; x.who = g.s('pos'); x.mid = g.s('mid'); x.mname = g.s('mname'); x.open = null; },
+      kpis: [
+        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], add: 1, c: count },
+        { id: 'lead', l: ['หัวหน้างาน', 'Managers'], u: ['คน', 'people'], add: 1, c: function (r, ctx) { return r.filter(function (x) { return ctx.kids[x.id] || ctx.kids['n:' + x.t]; }).length; } },
+        { id: 'ten', l: ['อายุงานเฉลี่ย', 'Average tenure'], u: ['ปี', 'years'], dg: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: function (r, ctx) { return avg(r, function (x) { return x.start && x.start <= ctx.now ? (ctx.now - x.start) / DAY / 365.25 : null; }); } },
+        { id: 'new', l: ['เข้าใหม่ปีนี้', 'Joined this year'], u: ['คน', 'people'], add: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: function (r, ctx) { return r.filter(function (x) { return x.start && x.start.getFullYear() === ctx.now.getFullYear(); }).length; } }
+      ],
+      cards: ['org', 'dim0', 'dim1', 'dim2'], barKpi: 'head'
+    }
+  };
+  var ORDER = Object.keys(SPEC);
+
+  function level5(v) {
+    var n = num(v), s = str(v).toLowerCase();
+    if (n != null) return n >= 1 && n <= 5 ? Math.round(n) : null;
+    var W = [[5, /catastroph|almost certain|very high|วิกฤต|สูงมาก|เกือบแน่นอน|บ่อยมาก/], [4, /critical|^likely|high|major|ร้ายแรง|สูง|บ่อย/], [2, /minor|unlikely|low|เล็กน้อย|ต่ำ|น้อย/], [1, /rare|negligible|insignificant|ต่ำมาก|น้อยมาก|แทบไม่/], [3, /moderate|medium|possible|ปานกลาง/]];
+    if (W[3][1].test(s)) return 1;
+    for (var i = 0; i < W.length; i++) if (W[i][1].test(s)) return W[i][0];
+    return null;
+  }
+  /* PM ตรงเวลา = เสร็จไม่เกินวันครบกำหนด ÷ งานที่ถึงกำหนดแล้ว (เสร็จแต่ไม่มีวันเสร็จในไฟล์ = ถือว่าตรง) */
+  function pmOnTime(rows, now) {
+    var a = rows.filter(function (x) { return x.pm && x.due && x.open != null && (x.open === false || overdue(x, now)); });
+    return a.length ? 100 * a.filter(function (x) { return x.open === false && (!x.end || x.end <= dayEnd(x.due)); }).length / a.length : null;
+  }
+
+  function detect(columns) {
+    var best = null;
+    ORDER.forEach(function (id) {
+      var s = SPEC[id], r = matchRoles(columns, s.roles), hit = s.sig.filter(function (k) { return r[k]; }).length;
+      if (hit < s.min) return;
+      if ((s.must || []).some(function (m) { return !m.split('|').some(function (k) { return r[k]; }); })) return;
+      var score = Object.keys(r).length + hit * .5;
+      if (!best || score > best.score) best = { id: id, score: score };
+    });
+    return best ? best.id : null;
+  }
+
+  /* ไฟล์ทั่วไปที่ไม่ตรงแบบไหน: นับแถว + ผลรวมคอลัมน์ตัวเลข แยกตามคอลัมน์ที่ค่าซ้ำบ่อย */
+  function genericSpec(columns, rows) {
+    var by = function (t) { return columns.filter(function (c) { return c.type === t; }); };
+    var nums = by('number').filter(function (c) { return !/\b(id|no|year|lat|lng)\b|รหัส|เลขที่|^ปี|ลำดับ/.test(words(c.label)); }).slice(0, 4), dates = by('date');
+    var cats = columns.filter(function (c) { return c.type !== 'number' && c.type !== 'date'; }).map(function (c) { var s = {}; rows.forEach(function (r) { s[str(r[c.key])] = 1; }); return { c: c, n: Object.keys(s).length }; });
+    var title = cats.slice().sort(function (a, b) { return b.n - a.n; })[0];
+    var dims = cats.filter(function (q) { return q.n > 1 && q.n <= Math.max(12, rows.length * .5); }).sort(function (a, b) { return a.n - b.n; }).slice(0, 3);
+    var kp = nums.map(function (c) {
+      var mean = /percent|rate|score|rating|average|avg|ร้อยละ|อัตรา|คะแนน|เฉลี่ย|%/.test(words(c.label) + (/%/.test(c.label) ? '%' : ''));
+      return { id: 'n_' + c.key, l: [c.label, c.label], u: mean ? ['เฉลี่ย', 'average'] : ['รวม', 'total'], dg: 0, add: mean ? 0 : 1, auto: 1, c: function (r) { return (mean ? avg : sum)(r, function (x) { return num(x.raw[c.key]); }); }, on: function (r) { return some(r, function (x) { return num(x.raw[c.key]); }); } };
+    });
+    kp.push({ id: 'jobs', l: ['จำนวนแถว', 'Rows'], u: ['แถว', 'rows'], add: 1, c: count });
+    var spec = { icon: 'table', l: ['ทั่วไป', 'General'], roles: {}, dims: dims.map(function (q) { return [q.c.key, [q.c.label, q.c.label]]; }), kpis: kp.slice(0, 4), cards: ['main', 'dim0', 'top', 'dim1', 'dim2'], still: !dates.length,
+      build: function (x) { x.d = dates.length ? date(x.raw[dates[0].key]) : null; x.t = title ? str(x.raw[title.c.key]) || x.id : x.id; x.open = null; x.top = nums.length ? num(x.raw[nums[0].key]) : null; } };
+    if (nums.length) spec.top = [nums[0].label + ' สูงสุด', 'Highest ' + nums[0].label, 'top'];
+    return spec;
+  }
+
+  /* ── ขั้นตอนคดี ── เจ้าของยืนยัน 7 ก.ย. 2569: ในลิสต์ 37 ขั้นของคดีแพ่ง มี 5 ข้อที่เป็นของฝ่ายเดียว */
+  var SIDE = { 3: ['p', /บอกกล่าว|ทวงถาม|notice/i], 4: ['p', /คำฟ้อง|plaint/i], 5: ['d', /คำให้การ|answer/i], 6: ['d', /ฟ้องแย้ง|counter/i], 9: ['d', /ขาดนัด|default/i] };
+  /* ขั้นที่อยู่ = ขั้นถัดจากขั้นล่าสุดที่มีวันที่แล้ว (ขั้นที่ข้ามไปไม่นับว่าค้าง) · ช้ากว่าแผน = วันที่เปิดคดี + วันตามแผนสะสมถึงขั้นนี้ */
+  function caseSteps(m, x, raw, g) {
+    var r = g.s('role'), side = /defendant|จำเลย/i.test(r) ? 'd' : /plaintiff|โจทก์/i.test(r) ? 'p' : '', last = -1, sum = 0;
+    x.steps = m.stages.filter(function (s) { return !side || !s.side || s.side === side; }).map(function (s) { var d = date(raw[s.key]); return { s: s, d: d, done: !!d && d <= m.now, plan: s.plan ? num(raw[s.plan]) : null }; });
+    x.steps.forEach(function (q, i) { if (q.done) last = i; });
+    x.at = x.open === false || last === x.steps.length - 1 ? null : last + 1;
+    if (last >= 0) x.since = x.steps[last].d;
+    if (x.at == null || !x.start) return;
+    for (var i = 0; i <= x.at; i++) { if (x.steps[i].plan == null) return; sum += x.steps[i].plan; }
+    x.late = Math.floor((m.now - x.start) / DAY) - sum;
+  }
+
+  /* ── สร้างโมเดลของรายงาน ── */
+  function build(columns, rows, tpl, now) {
+    now = now || new Date();
+    var id = tpl === 'none' ? null : tpl && SPEC[tpl] ? tpl : detect(columns), spec = id ? SPEC[id] : genericSpec(columns, rows);
+    var roles = matchRoles(columns, spec.roles), m = { tpl: id || 'none', spec: spec, roles: roles, now: now, columns: columns };
+    var scale = {};
+    (spec.pctCols || []).forEach(function (r) { // 0.45 กับ 45 หมายถึงเท่ากัน ดูจากค่าสูงสุดของทั้งคอลัมน์
+      if (!roles[r]) return; var mx = 0; rows.forEach(function (q) { mx = Math.max(mx, Math.abs(num(q[roles[r].key]) || 0)); }); scale[r] = mx > 0 && mx <= 1.0001 ? 100 : 1;
+    });
+    /* คดีที่มีขั้นตอน: คอลัมน์ "1. รับเรื่อง" = วันที่ทำเสร็จ, "Plan 1"/"แผน 1" = วันมาตรฐาน */
+    var stages = [];
+    if (id === 'legal') columns.forEach(function (c) { var q = /^\s*(\d{1,2})[.)]\s*(.+)/.exec(c.label); if (q) stages.push({ n: +q[1], l: q[2].trim(), key: c.key, plan: (columns.filter(function (p) { return new RegExp('^\\s*(plan|แผน)\\s*' + q[1] + '\\s*$', 'i').test(p.label); })[0] || {}).key }); });
+    m.stages = stages.sort(function (a, b) { return a.n - b.n; });
+    m.stages.forEach(function (s) { var q = SIDE[s.n]; if (q && q[1].test(s.l)) s.side = q[0]; });
+    m.rows = [];
+    rows.forEach(function (raw, i) {
+      if (columns.every(function (c) { return raw[c.key] == null || raw[c.key] === ''; })) return; // แถวว่างท้ายไฟล์
+      var g = { now: now,
+        v: function (r) { return roles[r] ? raw[roles[r].key] : null; }, s: function (r) { return str(g.v(r)); }, n: function (r) { return num(g.v(r)); }, d: function (r) { return date(g.v(r)); },
+        p: function (r) { var v = g.n(r); return v == null ? null : v * (scale[r] || 1); }
+      };
+      var x = { i: i, key: raw.__id != null ? raw.__id : i, raw: raw, id: g.s('id') || '#' + (i + 1), st: g.s('status'), who: g.s('who'), dim: {}, due: null, end: null };
+      x.open = openOf(x.st, g.d('end'), !!roles.end);
+      if (x.open === 'x') return; // ยกเลิกแล้วไม่นับ
+      spec.build(x, g);
+      spec.dims.forEach(function (d) { x.dim[d[0]] = d[0] === 'st' ? x.st : id ? g.s(d[0]) : str(raw[d[0]]); });
+      if (m.stages.length) caseSteps(m, x, raw, g);
+      m.rows.push(x);
+    });
+    /* โครงการ: แถวงวดเงิน/ของที่สั่ง/เอกสาร/งานเพิ่มลด/งานแก้/การเดินทาง แยกออกจากงาน ไม่ให้ปนตัวเลขคืบหน้า */
+    m.xt = []; if (id === 'project' && roles.kind && m.rows.some(function (x) { return x.kd === 'task'; })) { m.xt = m.rows.filter(function (x) { return x.kd !== 'task'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'task'; }); }
+    if (id === 'project') schedule(m.rows, m.xt, now);
+    m.ctx = { now: now, kids: {} };
+    if (id === 'organizational') { var ids = {}; m.rows.forEach(function (x) { ids[x.id] = 1; }); m.rows.forEach(function (x) { if (x.mid && ids[x.mid]) m.ctx.kids[x.mid] = 1; else if (x.mname) m.ctx.kids['n:' + x.mname] = 1; }); }
+    m.kpis = spec.kpis.filter(function (k) { return (!k.has || roles[k.has]) && (!k.on || k.on(m.rows)); }).slice(0, 4);
+    m.dims = spec.dims.filter(function (d) { var s = {}; m.rows.forEach(function (x) { if (x.dim[d[0]]) s[x.dim[d[0]]] = 1; }); return Object.keys(s).length > 1; });
+    /* ช่วงเวลาของข้อมูล: จบที่เดือนล่าสุดที่มีข้อมูลและไม่เกินวันนี้ */
+    var lo = Infinity, hi = -Infinity, hiAll = -Infinity;
+    m.rows.forEach(function (x) { [x.d, x.end].forEach(function (d) { if (!d) return; lo = Math.min(lo, +d); hiAll = Math.max(hiAll, +d); if (d <= now) hi = Math.max(hi, +d); }); });
+    if (hi === -Infinity) hi = hiAll;
+    m.dated = lo !== Infinity; m.first = m.dated ? new Date(Math.min(lo, hi)) : null; m.last = m.dated ? new Date(hi) : null;
+    m.span = m.dated ? mi(m.last) - mi(m.first) + 1 : 0;
+    m.unit = !m.dated ? null : (m.last - m.first) / DAY <= 45 ? 'd' : m.span > 36 ? 'y' : 'm';
+    return m;
+  }
+  function mi(d) { return d.getFullYear() * 12 + d.getMonth(); }
+
+  /* ── ช่วงเวลา ── per: 'all' หรือจำนวนเดือน · p = 1 คือช่วงก่อนหน้า (null = ข้อมูลไปไม่ถึง เทียบไม่ได้) */
+  function range(m, per, p) {
+    if (!m.dated) return null;
+    if (per === 'all') return p ? null : [new Date(m.first.getFullYear(), m.first.getMonth(), 1), new Date(m.last.getFullYear(), m.last.getMonth() + 1, 0, 23, 59, 59, 999)];
+    var e = mi(m.last) - per * (p || 0), s = e - per + 1;
+    if (p && s < mi(m.first)) return null;
+    return [new Date(Math.floor(s / 12), s % 12, 1), new Date(Math.floor(e / 12), e % 12 + 1, 0, 23, 59, 59, 999)];
+  }
+  function inRange(x, r, dt) { var d = x[dt || 'd']; return !!d && (!r || d >= r[0] && d <= r[1]); }
+  function value(m, k, rows, r) {
+    /* r = null คือ "ทั้งหมด": รวมแถวที่ไม่มีวันที่ด้วย ไม่งั้นยอดไม่ตรงกับไฟล์ */
+    var a = m.spec.still || k.snap || !m.dated ? rows : rows.filter(function (x) { return r ? inRange(x, r, k.dt) : !k.dt || !!x[k.dt]; });
+    return k.c(a, m.ctx);
+  }
+  function buckets(m, per) {
+    if (!m.dated) return [];
+    var r = range(m, per), out = [], d = new Date(r[0]), u = per === 'all' ? m.unit : m.unit === 'd' ? 'd' : 'm';
+    if (u === 'd') { d = dayStart(m.first); r = [d, dayEnd(m.last)]; }
+    if (u === 'y') d = new Date(d.getFullYear(), 0, 1);
+    while (d <= r[1]) {
+      var e = u === 'd' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : u === 'y' ? new Date(d.getFullYear() + 1, 0, 1) : new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      out.push({ u: u, from: d, to: new Date(e - 1) }); d = e;
+    }
+    return out;
+  }
+  function group(rows, dim, f) {
+    var o = {}; rows.forEach(function (x) { var k = x.dim[dim]; if (k) (o[k] = o[k] || []).push(x); });
+    return Object.keys(o).map(function (k) { return { k: k, v: f(o[k]), rows: o[k] }; });
+  }
+  function defaultPer(m) { return m.span >= 12 && m.unit === 'm' ? 6 : 'all'; }
+
+  /* ── SLA ── เป้า {arrive, restore, fix} เป็นชั่วโมง แยกตามความสำคัญ ('*' = ทุกระดับ) · เหลือกี่ชั่วโมงนับจากเวลาแจ้ง */
+  var SLA = [['arrive', 'arr', 'start'], ['restore', 'back2', 'rest'], ['fix', 'fix', 'end']];
+  function slaTarget(sla, pri, kind) { var a = sla && sla[pri] || {}, b = sla && sla['*'] || {}; return a[kind] > 0 ? a[kind] : b[kind] > 0 ? b[kind] : null; }
+  function slaOf(x, sla, now) {
+    return SLA.map(function (k) {
+      var t = slaTarget(sla, x.pri, k[0]); if (t == null || !x.rep) return null;
+      if (x[k[1]] != null) return { kind: k[0], target: t, used: x[k[1]], ok: x[k[1]] <= t, done: true };
+      if (x.open !== true) return null; // ปิดแล้วแต่ไฟล์ไม่มีเวลา = ไม่รู้ ไม่นับ
+      var u = x.el != null ? x.el : (now - x.rep) / HOUR; return { kind: k[0], target: t, used: u, ok: u <= t, done: false, left: t - u };
+    }).filter(Boolean);
+  }
+
+  /* ── เวลาทำการ ── cal = { from, to (ชั่วโมงของวัน เช่น 8.5), off(วันที่) = วันหยุด } · สัญญาที่รับแจ้งเฉพาะเวลาทำการนับ SLA เฉพาะช่วงนี้ */
+  function atH(d, h) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, Math.round(h * 60)); }
+  function nextDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
+  function workHours(a, b, cal) {
+    var t = 0; for (var d = dayStart(a); d <= b; d = nextDay(d)) if (!cal.off(d)) t += Math.max(0, Math.min(b, atH(d, cal.to)) - Math.max(a, atH(d, cal.from)));
+    return t / HOUR;
+  }
+  function addWork(a, h, cal) {
+    if (!cal) return new Date(+a + h * HOUR);
+    for (var d = dayStart(a), i = 0; i < 3660; i++, d = nextDay(d)) {
+      if (cal.off(d)) continue; var s = Math.max(a, atH(d, cal.from)), w = Math.max(0, atH(d, cal.to) - s) / HOUR;
+      if (h <= w) return new Date(s + h * HOUR); h -= w;
+    }
+    return null;
+  }
+  function clock(rows, cal, now) {
+    rows.forEach(function (x) { if (!x.rep) return; [['arr', 'start'], ['back2', 'rest'], ['fix', 'end']].forEach(function (q) { if (x[q[0]] != null) x[q[0]] = workHours(x.rep, x[q[1]], cal); }); if (x.open === true) x.el = workHours(x.rep, now, cal); });
+  }
+  /* เตือนก่อนเกิน SLA: ใช้เวลาไป 75% = ช่าง · 90% = หัวหน้า (เฉพาะเวลาที่ยังไม่ผ่าน) */
+  function slaAlerts(rows, sla, now, cal) {
+    var a = []; rows.forEach(function (x) {
+      if (x.open !== true) return;
+      slaOf(x, sla, now).forEach(function (q) { if (!q.done) [[.75, 1], [.9, 2]].forEach(function (p) { var d = addWork(x.rep, q.target * p[0], cal); if (d && d > now) a.push({ x: x, kind: q.kind, lv: p[1], at: d, end: addWork(x.rep, q.target, cal) }); }); });
+    });
+    return a.sort(function (p, q) { return p.at - q.at; });
+  }
+
+  /* ── ต่อเครื่อง ── claim = ค่าอะไหล่+ค่าจ้างซ่อมของงานที่เสียตอนยังมีประกัน · why = เหตุที่ควรเปลี่ยน: เกินอายุใช้งาน หรือค่าซ่อมสะสมถึงครึ่งของราคาเครื่อง */
+  function units(rows, now) {
+    var o = {}; rows.forEach(function (x) { if (x.eqno) (o[x.eqno] = o[x.eqno] || []).push(x); });
+    return Object.keys(o).map(function (k) {
+      var r = o[k], cm = r.filter(function (x) { return x.pm === false; }), pick = function (f, up) { var v = r.map(function (x) { return x[f]; }).filter(function (q) { return q != null; }); return v.length ? v.reduce(function (p, q) { return (up ? q > p : q < p) ? q : p; }) : null; };
+      var u = { k: k, r: r, cm: cm, ty: (r[0].dim || {}).eqtype || '', war: pick('war', 1), inst: pick('inst'), life: pick('life', 1), price: pick('price', 1), rep: sum(cm, function (x) { return (x.cl || 0) + (x.cp || 0) + (x.co || 0); }), why: [] };
+      u.age = u.inst ? (now - u.inst) / DAY / 365.25 : null;
+      u.claim = u.war ? sum(cm.filter(function (x) { return x.d && x.d <= dayEnd(u.war); }), function (x) { return (x.cp || 0) + (x.co || 0); }) : 0;
+      if (u.life > 0 && u.age != null && u.age >= u.life) u.why.push('age'); if (u.price > 0 && u.rep >= u.price * .5) u.why.push('cost');
+      return u;
+    });
+  }
+  /* ── การเดินทาง ── ช่างคนเดียวไปที่เดียวในวันเดียวหลายงาน = เที่ยวเดียว */
+  function placeOf(x) { return x.site || x.province || x.building || ''; }
+  function trips(rows) {
+    var o = {}; rows.forEach(function (x) { if (!x.tv && !x.km) return; var d = x.start || x.d; o[[x.who, placeOf(x), d ? +dayStart(d) : x.i].join('|')] = 1; }); return Object.keys(o).length;
+  }
+  /* งานที่ยังไม่เสร็จในที่เดียวกันและกำหนดห่างกันไม่เกิน 7 วัน → ไปเที่ยวเดียวได้ */
+  function together(rows, near) {
+    var o = {}, out = []; rows.forEach(function (x) { var p = placeOf(x); if (x.open === true && x.due && p) (o[p] = o[p] || []).push(x); });
+    Object.keys(o).forEach(function (p) { var g = []; o[p].sort(function (a, b) { return a.due - b.due; }).concat(null).forEach(function (x) { if (x && (!g.length || x.due - g[0].due <= (near || 7) * DAY)) { g.push(x); return; } if (g.length > 1) out.push({ k: p, r: g }); g = [x]; }); });
+    return out.sort(function (a, b) { return b.r.length - a.r.length; });
+  }
+  /* งานตรวจตามกฎหมาย/สอบเทียบ: หนึ่งแถวต่อเครื่องต่อรายการ ใช้งานที่ยังเปิดก่อน ไม่งั้นวันตรวจครั้งถัดไปล่าสุด */
+  function inspections(rows) {
+    var o = {}; rows.forEach(function (x) {
+      if (!x.law && !x.next) return; var k = (x.eqno || x.t) + '|' + x.law, d = x.open === true ? x.due || x.next : x.next, p = o[k]; if (!d) return;
+      if (!p || (x.open === true) !== (p.x.open === true) ? !p || x.open === true : x.open === true ? d < p.d : d > p.d) o[k] = { x: x, d: d };
+    });
+    return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; });
+  }
+
+  /* ── โครงการ ── */
+  function kindOf(s) { return !s ? 'task' : /งวด|milestone|payment|invoice|วางบิล/i.test(s) ? 'bill' : /ซื้อ|purchas|material|สั่งของ/i.test(s) ? 'buy' : /เพิ่มลด|change|variation/i.test(s) ? 'cr' : /งานแก้|defect|punch|snag/i.test(s) ? 'def' : /เดินทาง|trip|travel/i.test(s) ? 'trip' : /เอกสาร|ใบอนุญาต|document|permit|insurance|ประกัน/i.test(s) ? 'doc' : 'task'; }
+  /* ถ่วงน้ำหนักด้วยมูลค่างาน (ไม่มีมูลค่า = เฉลี่ยเท่ากัน) */
+  function wavg(r, f) { r = r.filter(function (x) { return f(x) != null; }); var w = sum(r, function (x) { return x.w; }); return w ? sum(r, function (x) { return x.w * f(x); }) / w : avg(r, f); }
+  function plus(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function gapDays(a, b) { return Math.round((dayStart(a) - dayStart(b)) / DAY); }
+  /* คาดวันเสร็จ (fe): เริ่มได้หลังงานก่อนหน้าเสร็จ แล้วใช้เวลาตามส่วนที่เหลือของระยะเวลาตามแผน · ไม่เร็วกว่ากำหนดเดิม */
+  function schedule(rows, xt, now) {
+    var by = {}, key = function (x, s) { return x.project + '|' + String(s).toLowerCase(); };
+    rows.forEach(function (x) { by[key(x, x.id)] = x; if (!by[key(x, x.t)]) by[key(x, x.t)] = x; });
+    var link = function (x) { x.pre = x.pn.map(function (s) { return by[key(x, s)]; }).filter(function (q) { return q && q !== x; }); }; rows.forEach(link); xt.forEach(link);
+    var run = {}; function fe(x) {
+      if (x.fe !== undefined) return x.fe; if (run[x.i]) return x.due; run[x.i] = 1;
+      var pr = x.pre.map(fe).filter(Boolean), last = pr.length ? plus(new Date(Math.max.apply(null, pr)), 1) : null, r = x.due;
+      if (x.open === false) r = x.end || x.due;
+      else if (x.due) {
+        var st = x.start || x.due, len = gapDays(x.due, st) + 1, go = new Date(Math.max(+st, last ? +last : 0, x.act || st < now ? +dayStart(now) : 0));
+        r = plus(go, Math.max(1, Math.ceil(len * (1 - (x.act || 0) / 100))) - 1); if (x.act == null && !last) r = x.due < now ? dayStart(now) : x.due; if (r < x.due) r = x.due;
+      }
+      return x.fe = r || null;
+    }
+    rows.forEach(fe);
+    rows.forEach(function (x) { x.pl = x.plan != null ? x.plan : x.start && x.due ? 100 * Math.max(0, Math.min(1, (gapDays(now, x.start) + 1) / Math.max(1, gapDays(x.due, x.start) + 1))) : null; x.post = []; });
+    rows.forEach(function (x) { x.pre.forEach(function (p) { p.post.push(x); }); });
+    rows.forEach(function (x) { var s = {}, q = [x], n = -1, c; while ((c = q.pop())) { if (s[c.i]) continue; s[c.i] = 1; n++; q = q.concat(c.post); } x.nx = n; });
+  }
+  function projects(rows) {
+    var o = {}; rows.forEach(function (x) { (o[x.project] = o[x.project] || []).push(x); });
+    return Object.keys(o).map(function (k) {
+      var r = o[k], mx = function (f) { var a = r.map(function (x) { return x[f]; }).filter(Boolean); return a.length ? new Date(Math.max.apply(null, a)) : null; }, p = { n: k, r: r, cdue: mx('cdue'), end: mx('cdue') || mx('due'), fe: mx('fe'), act: wavg(r, function (x) { return x.act; }), pl: wavg(r, function (x) { return x.pl; }), w: sum(r, function (x) { return x.w; }), spent: sum(r, function (x) { return x.cost; }) };
+      p.ev = sum(r, function (x) { return x.w * (x.act || 0) / 100; }); p.slip = p.end && p.fe ? gapDays(p.fe, p.end) : null; p.done = r.every(function (x) { return x.open === false; }); return p;
+    });
+  }
+  /* งวดเงิน: paid รับเงินแล้ว · billed วางบิลแล้ว · can งานของงวดเสร็จแล้ว · wait ยังไม่ถึง */
+  function billOf(x) { var s = x.st; if (!/ยังไม่|\bnot\b|unpaid/i.test(s)) { if (/จ่าย|รับเงิน|\bpaid\b|received/i.test(s)) return 'paid'; if (/วางบิล|billed|invoiced/i.test(s)) return 'billed'; } return x.pre.length && x.pre.every(function (q) { return q.open === false; }) ? 'can' : 'wait'; }
+
+  /* ค่าปรับ SLA ต่องาน: เวลาที่เกินมากสุดข้อเดียว · u = job ต่อครั้ง | hour ต่อชั่วโมง | day ต่อวัน (เศษปัดขึ้น) · dh = ชั่วโมงของหนึ่งวันตามสัญญา */
+  function fine(x, sla, now, rate, u, dh) {
+    var o = Math.max.apply(null, [0].concat(slaOf(x, sla, now).map(function (q) { return q.used - q.target; }))); if (o <= 0 || !rate) return 0;
+    return rate * (u === 'hour' ? Math.ceil(o) : u === 'day' ? Math.ceil(o / (dh || 24)) : 1);
+  }
+  /* คลังอะไหล่: ค่าล่าสุดของแต่ละรายการ · low = ถึงจุดที่ต้องสั่ง */
+  function stockOf(rows) {
+    var o = {}; rows.forEach(function (x) { if (!x.part || x.stock == null) return; var p = o[x.part]; if (!p || (x.d || 0) >= (p.x.d || 0)) o[x.part] = { x: x, k: x.part, n: x.stock, min: x.smin != null ? x.smin : p ? p.min : null }; });
+    return Object.keys(o).map(function (k) { var p = o[k]; p.low = p.min != null && p.n <= p.min; return p; }).sort(function (a, b) { return (b.low - a.low) || (a.n - (a.min || 0)) - (b.n - (b.min || 0)); });
+  }
+  /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
+  function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
+
+  return { projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+});
