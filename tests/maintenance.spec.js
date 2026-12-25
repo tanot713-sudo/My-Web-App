@@ -308,29 +308,14 @@ test.describe('mnt-calc.js (known-answer)', () => {
     expect(r.compliance.rows).toEqual([['2026-11', 'RN05 บางซื่อ', 'ราย 3 เดือน', 1, 0, 1, 0]]);
     expect(r.assets.rows).toHaveLength(1);
 
-    /* ── ตรรกะของ report-dashboard (คัดลอกมาเพื่อกันหัวคอลัมน์ไม่ตรง) ──
-       roleCol / รายการคำ: report-dashboard.maintenance.js บรรทัด 43–47, 96–111 (getData) · classifyWO บรรทัด 53–59
-       scoreHeaderRow / findBestAutoImport: report-dashboard.core.js บรรทัด ~723–756 */
-    const text = (v) => String(v == null ? '' : v).trim();
-    const roleCol = (st, words) => (st.columns || []).find((c) => { const n = text(c.label).toLowerCase(); return words.some((w) => n === w || n.indexOf(w) >= 0); }) || null;
-    const st = { columns: r.headers.map((h, i) => ({ key: i, label: h })) };
-    const roles = {
-      workorder: ['workorder', 'work order', 'ใบสั่งงาน', 'เลขที่งาน'], equipmentno: ['equipmentno', 'equipment no', 'equipment id', 'รหัสเครื่องจักร', 'รหัสอุปกรณ์'],
-      equipmenttype: ['equipmenttype', 'equipment type', 'ประเภทเครื่องจักร', 'ประเภทอุปกรณ์'], downtime: ['downtime', 'เวลาหยุด', 'หยุดทำงาน'],
-      planfinish: ['planfinish', 'plan finish', 'planworkfinish', 'กำหนดเสร็จ'], actstart: ['actworkstart', 'actualstart', 'actual start', 'เริ่มปฏิบัติงาน', 'เริ่มจริง'],
-      actend: ['actworkend', 'actualend', 'actual end', 'เสร็จปฏิบัติงาน', 'เสร็จจริง'], matcost: ['matcost', 'material cost', 'ค่าวัสดุ', 'ค่าอะไหล่'],
-      laborcost: ['laborcost', 'labourcost', 'labor cost', 'ค่าแรง'], status: ['status', 'สถานะ'], failuremode: ['failuremode', 'failure mode', 'อาการเสีย', 'สาเหตุเสีย', 'รูปแบบการเสีย'],
-      workordertype: ['work order type', 'wo type', 'maintenance type', 'ประเภทงาน', 'ประเภทการซ่อมบำรุง'], line: ['line', 'route', 'สาย', 'โครงการ'],
-    };
-    const want = { workorder: 'Work Order', equipmentno: 'Equipment No', equipmenttype: 'Equipment Type', downtime: 'Downtime (h)', planfinish: 'Plan Finish', actstart: 'Actual Start',
-      actend: 'Actual End', matcost: 'Material Cost', laborcost: 'Labor Cost', status: 'Status', failuremode: 'Failure Mode', workordertype: 'Work Order Type', line: 'Line' };
-    for (const k of Object.keys(roles)) expect(roleCol(st, roles[k]) && roleCol(st, roles[k]).label, 'role ' + k).toBe(want[k]);
-    const PM_KW = ['pm', 'preventive', 'planned', 'ตามแผน', 'ป้องกัน', 'บำรุงรักษาเชิงป้องกัน'];
-    const CM_KW = ['cm', 'corrective', 'breakdown', 'unplanned', 'ฉุกเฉิน', 'ซ่อมฉุกเฉิน', 'เสีย', 'ขัดข้อง'];
-    const classify = (a, b, c) => { const n = (text(a) + ' ' + text(b) + ' ' + text(c)).toLowerCase(); return CM_KW.some((k) => n.indexOf(k) >= 0) ? 'cm' : PM_KW.some((k) => n.indexOf(k) >= 0) ? 'pm' : 'other'; };
-    // ใช้เฉพาะ 'Work Order Type' (ตามที่หน้า report-dashboard ส่งให้ตัวจำแนกจากคอลัมน์นั้น) — ชนิดงานต้องแยก CM/PM ได้
-    expect(classify('CM', '', '')).toBe('cm');
-    expect(classify('PM', '', '')).toBe('pm');
+    /* หัวคอลัมน์ต้องตรงกับที่หน้านำเสนอรายงานจับได้ (โมเดลตัวจริง) · scoreHeaderRow คัดลอกจาก report-dashboard.core.js */
+    const RM = require('../report-dashboard.model.js');
+    const cols = r.headers.map((h, i) => ({ key: String(i), label: h }));
+    expect(RM.detect(cols)).toBe('maintenance');
+    const got = RM.matchRoles(cols, RM.SPEC.maintenance.roles);
+    const want = { id: 'Work Order', type: 'Work Order Type', eqno: 'Equipment No', eqtype: 'Equipment Type', pstart: 'Plan Start', due: 'Plan Finish', start: 'Actual Start', end: 'Actual End',
+      mat: 'Material Cost', labor: 'Labor Cost', other: 'Other Cost', status: 'Status', priority: 'Priority', fail: 'Failure Mode', sub: 'Subsystem', who: 'Assignee', line: 'Line', site: 'Location', down: 'Downtime (h)' };
+    for (const k of Object.keys(want)) expect(got[k] && got[k].label, 'role ' + k).toBe(want[k]);
     // มีแถวที่มีวันที่ (actend/actstart/planfinish) ≥ 2
     const dated = r.rows.filter((x) => x[H('Actual End')] || x[H('Actual Start')] || x[H('Plan Finish')]);
     expect(dated.length).toBeGreaterThanOrEqual(2);
@@ -992,9 +977,10 @@ test.describe('แท็บวันนี้ + ขั้นตอนใบง�
     }, NOW.getTime());
     await withXlsx(page);
     await page.goto('/report-dashboard.html?src=maintenance&from=2026-11-01&to=2026-11-30');
-    const kpi = page.locator('.mn-kpi-primary');
-    await expect(kpi.filter({ hasText: /MTTR/ }).locator('.v')).toContainText('9.0', { timeout: 20000 });
-    await expect(kpi.nth(2).locator('.v')).toContainText('2');
+    const kpi = page.locator('#rdView .rv-kpi');
+    await expect(kpi.filter({ hasText: 'เวลาซ่อมเฉลี่ย' })).toContainText('9', { timeout: 20000 });
+    await page.click('#rdSecs [data-sec="cm"]'); // ภาพรวมนับ PM ที่ถึงกำหนดด้วย — ดูเฉพาะงานซ่อม
+    await expect(kpi.filter({ hasText: 'ยังไม่เสร็จ' }).locator('b')).toHaveText(/^2/);
     await ctx.close();
   });
 });

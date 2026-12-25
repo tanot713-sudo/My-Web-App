@@ -29,7 +29,7 @@ test.describe('เลือกหน้า', () => {
   test('ไฟล์ที่โหลดทีหลัง: worker, โมดูลที่โหลดเมื่อใช้, fetch ข้อมูล, อ่านหน้าอื่น', () => {
     expect(pagesOf('code-runner-worker.js')).toEqual(['coding.html']);
     expect(pagesOf('vendor/typescript/typescript.min.js')).toEqual(['codespace.html']); expect(pagesOf('vendor/typescript/lib.d.ts')).toEqual(['codespace.html']);
-    expect(pagesOf('report-dashboard.finance.js')).toEqual(['report-dashboard.html']);
+    expect(pagesOf('thai-provinces.js')).toEqual(['report-dashboard.html']);
     expect(pagesOf('tax-rules/2569.json')).toContain('tax.html');
     expect(pagesOf('classroom-business.html')).toEqual(['classroom-business.html', 'index.html', 'review.html']);
     // shell.js โหลด tanot-push.js ทีหลังในทุกหน้าที่มีเมนู

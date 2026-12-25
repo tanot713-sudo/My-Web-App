@@ -234,6 +234,17 @@
   --ome-on-accent:#2B0A1A;
   --ome-shadow-1:0 1px 2px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.03);
 }
+/* ── โหมดมืดแบบนุ่ม: เฉพาะหน้าที่ใส่ data-night ที่ <html> (ตอนนี้มี report-dashboard.html หน้าเดียว — เจ้าของสั่ง 2026-12-24
+   ให้ทำหน้านี้ก่อน หน้าอื่นรอพัฒนาครบแล้วค่อยใช้) · วัดเทียบ GitHub/Grafana/Jira: ทุกสีเน้นใช้ความสว่าง (CIE L*) เดียวกัน
+   พื้น 7.7 · การ์ด 13.2 · เส้น 23.5 · ตัวอักษรรอง 70 · ตัวอักษร 91.5 คงโทนของสีเน้นไว้
+   คอนทราสต์ต่ำสุดของทั้ง 7 สี: muted 6.9 · on-accent 6.2 · brand-dk 6.4 · ctrl 3.5 · -ink บน -soft 5.6 · สีกราฟบนการ์ด 3.2 ── */
+:root[data-night][data-theme="dark"]{--ome-bg:#14171E; --ome-card:#1E222C; --ome-ink:#E3E7ED; --ome-muted:#A4ACBB; --ome-line:#323846;}
+:root[data-night][data-accent="blue"][data-theme="dark"]{--ome-bg:#111724; --ome-card:#1C222F; --ome-ink:#E1E7F3; --ome-muted:#A1ACC2; --ome-line:#2F394B;}
+:root[data-night][data-accent="violet"][data-theme="dark"]{--ome-bg:#171624; --ome-card:#222130; --ome-ink:#E8E5F2; --ome-muted:#ADA8C3; --ome-line:#39354D;}
+:root[data-night][data-accent="orange"][data-theme="dark"]{--ome-bg:#1C1610; --ome-card:#27211B; --ome-ink:#EDE6DA; --ome-muted:#B4AA9A; --ome-line:#3F372B;}
+:root[data-night][data-accent="graphite"][data-theme="dark"]{--ome-bg:#161719; --ome-card:#222224; --ome-ink:#E7E7E8; --ome-muted:#AAABB2; --ome-line:#37383C;}
+:root[data-night][data-accent="olive"][data-theme="dark"]{--ome-bg:#151811; --ome-card:#21231C; --ome-ink:#E6E8DE; --ome-muted:#A9AE9B; --ome-line:#353A2A;}
+:root[data-night][data-accent="plum"][data-theme="dark"]{--ome-bg:#1C1519; --ome-card:#272025; --ome-ink:#EDE5EA; --ome-muted:#B5A8B0; --ome-line:#40353C;}
 }
 
 /* ══ base — เฉพาะหน้าที่มี data-layout ══════════════════════════════ */
