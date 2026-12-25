@@ -96,9 +96,9 @@
 .rv-mx{display:grid;flex:1;grid-template-columns:20px repeat(5,minmax(0,1fr));grid-auto-rows:minmax(44px,1fr);gap:4px;align-items:center;max-height:340px}
 .rv-mx b{font-size:var(--ome-fs-sm);font-weight:500;color:var(--ome-text-2);text-align:center}
 .rv-mx .ax,.rv-ax{margin:0;color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .rv-mx .ax{grid-column:1/-1;align-self:end} .rv-ax{text-align:center}
-.rv-mx button{height:100%;padding:0;border:0;border-radius:var(--ome-radius-sm);font-size:var(--ome-fs-md);font-weight:600;cursor:pointer}
+.rv-mx :is(button,span.tile){height:100%;padding:0;border:0;border-radius:var(--ome-radius-sm);font-size:var(--ome-fs-md);font-weight:600;cursor:pointer}
 .rv-mx .e{background:var(--ome-err-soft);color:var(--ome-err-ink)} .rv-mx .w{background:var(--ome-warn-soft);color:var(--ome-warn-ink)} .rv-mx .g{background:var(--ome-ok-soft);color:var(--ome-ok-ink)}
-.rv-mx [aria-pressed="true"]{outline:2px solid currentColor}
+.rv-mx span.tile{display:grid;place-items:center;min-height:0;cursor:default} .rv-mx [aria-pressed="true"]{outline:2px solid currentColor}
 .rv-pyr{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .rv-pyr>div{flex:1;min-height:54px;max-height:76px;padding:4px;border-radius:var(--ome-radius-sm);background:color-mix(in srgb,var(--c1) calc(var(--a)*.24),var(--card));line-height:1.3;text-align:center}
 .rv-pyr b{display:block;font-size:var(--ome-fs-lg)} .rv-pyr span{font-size:var(--ome-fs-sm);white-space:nowrap}
