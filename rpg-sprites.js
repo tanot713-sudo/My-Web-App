@@ -23,6 +23,24 @@
   }
   function loadHero(scene, look) { scene.load.atlas(look, api.base + "sprites/hero/" + look + ".webp", api.base + "sprites/hero/" + look + ".json"); }
 
+  // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_grass|dirt.webp
+  // 64px/เมตรเท่าตัวผู้เล่น จึงวาดที่ HERO.scale เสมอ · ชื่อเฟรมลงท้าย _s = เงาบนพื้น (ครึ่งความละเอียด)
+  const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" } };
+  const SHADOW = 0.4;
+  function loadEnv(scene, set) {
+    const p = api.base + "env/" + set;
+    scene.load.atlas("env_" + set, p + ".webp", p + ".json");
+    Object.entries(ENV[set]).forEach(([k, key]) => scene.load.image(key, p + "_" + k + ".webp"));
+  }
+  const hasProp = (scene, set, name) => scene.textures.exists("env_" + set) && scene.textures.get("env_" + set).has(name);
+  // วางของที่จุดโคน (x, y) · แผ่นภาพโหลดไม่ขึ้น = null ให้ผู้เรียกใช้ภาพชั่วคราวเดิม
+  function prop(scene, set, name, x, y, k, flip) {
+    if (!hasProp(scene, set, name)) return null;
+    const o = scene.textures.get("env_" + set).customData.origin[name], half = name.endsWith("_s") ? 2 : 1;
+    return scene.add.image(x, y, "env_" + set, name).setOrigin(flip ? 1 - o[0] : o[0], o[1]).setScale(HERO.scale * half * (k || 1)).setFlipX(!!flip);
+  }
+  function propShadow(scene, set, name, x, y, k) { const s = prop(scene, set, name + "_s", x, y, k); return s && s.setAlpha(SHADOW).setDepth(-18900); }
+
   const ITEMS = ["loot_sack", "loot_chest", "loot_chest_u", "loot_beam", "stone_awaken", "stone_fill", "stone_strip", "stone_embed"];
 
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
@@ -91,9 +109,10 @@
     const base = api.base;
     Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
     ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
+    Object.keys(ENV).forEach((set) => loadEnv(scene, set));
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, HERO, heroLook, heroFrames, loadHero, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);

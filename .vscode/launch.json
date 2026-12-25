@@ -30,6 +30,13 @@
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b '${input:blend}' -P tools/rpg-models/render_sprites.py -- --kind '${input:arm}' --wear '${input:body},${input:arm}' --layer '${input:arm}' --frame 320 --span 3.75 --out '${input:sprites}'"
     },
     {
+      "name": "render_props.py (Blender) — ของในฉากและพื้น",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/render_props.py -- --set start --only '${input:props}' --cache '${input:propcache}'"
+    },
+    {
       "name": "check_fit.py (Blender) — ตรวจของสวมทะลุ/จม",
       "type": "node-terminal",
       "request": "launch",
@@ -44,6 +51,8 @@
     { "id": "wear", "type": "promptString", "description": "ชุดที่สวม", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev,sword" },
     { "id": "body", "type": "promptString", "description": "ชุดที่สวม ไม่รวมอาวุธ", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev" },
     { "id": "arm", "type": "pickString", "description": "อาวุธ", "options": ["sword", "axe", "staff", "bow", "dagger"], "default": "axe" },
+    { "id": "props", "type": "promptString", "description": "ชิ้นที่จะเรนเดอร์ คั่นด้วยจุลภาค (ว่าง = ทั้งชุด, none = รวมแผ่นอย่างเดียว)", "default": "tree_large" },
+    { "id": "propcache", "type": "promptString", "description": "โฟลเดอร์แคชภาพรายชิ้น", "default": "E:/rpg-build/out/a1/cache" },
     { "id": "sprites", "type": "promptString", "description": "โฟลเดอร์เก็บชีท", "default": "E:/rpg-build/out/knight" }
   ]
 }

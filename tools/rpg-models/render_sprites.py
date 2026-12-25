@@ -40,13 +40,17 @@ def light(name, loc, target, power, color, size):
     bpy.context.scene.collection.objects.link(o)
 
 
-def studio():
-    """แสงชุดเดียวกันทุกตัว: แดดอุ่นจากซ้ายบน ฟ้าเติมจากขวา ขอบแสงหลังสองดวงให้ตัวแยกจากพื้นหญ้า"""
-    mid = (0, 0, 1.0)
-    light("key", (-3.2, -3.4, 5.0), mid, 660, (1.0, 0.9, 0.74), 1.6)
-    light("fill", (4.2, -3.0, 2.0), mid, 240, (0.66, 0.8, 1.0), 3.5)
-    light("rim_warm", (3.0, 3.6, 3.6), mid, 480, (1.0, 0.84, 0.56), 1.4)
-    light("rim_cool", (-3.6, 3.2, 2.8), mid, 340, (0.6, 0.88, 1.0), 1.4)
+def studio(k=1.0):
+    """แสงชุดเดียวกันทุกตัว: แดดอุ่นจากซ้ายบน ฟ้าเติมจากขวา ขอบแสงหลังสองดวงให้ตัวแยกจากพื้นหญ้า
+    k = ของสูงกว่าคนกี่เท่า (ต้นไม้ บ้าน): เลื่อนไฟออกและเพิ่มกำลังตาม จึงสว่างเท่ากับที่ตกบนตัวละคร"""
+    mid = (0, 0, k)
+    for name, loc, power, color, size in (
+        ("key", (-3.2, -3.4, 5.0), 660, (1.0, 0.9, 0.74), 1.6),
+        ("fill", (4.2, -3.0, 2.0), 240, (0.66, 0.8, 1.0), 3.5),
+        ("rim_warm", (3.0, 3.6, 3.6), 480, (1.0, 0.84, 0.56), 1.4),
+        ("rim_cool", (-3.6, 3.2, 2.8), 340, (0.6, 0.88, 1.0), 1.4),
+    ):
+        light(name, tuple(v * k for v in loc), mid, power * k * k, color, size * k)
     w = bpy.data.worlds.new("studio")
     bpy.context.scene.world = w
     w.use_nodes = True
@@ -346,4 +350,5 @@ def main():
     sheet(a, rig, anims)
 
 
-main()
+if __name__ == "__main__":
+    main()
