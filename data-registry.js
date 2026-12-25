@@ -80,6 +80,7 @@
 
     // ── สุขภาพ (health.html) — 1 การบันทึก = 1 แถว · intake id = ยา|วัน|เวลา (กดกินพร้อมกัน 2 เครื่อง = แถวเดียวกัน) ──
     // ── เปรียบเทียบข้อมูล (compare.html) — เฉพาะงานให้คะแนนใบเสนอราคา (1 งาน = 1 แถว) · ไฟล์ที่เทียบในแท็บตาราง/เอกสารไม่เก็บ ──
+    { key: 'tanot:est:min', kind: 'sync' }, // ประเมินราคา: กำไรขั้นต่ำ (%)
     { key: 'tanot:compare:quotes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:compare:ui', kind: 'local' },
     // ── งาน PowerPoint (slides.html) — 1 ชุดสไลด์ = 1 แถว (โครงเรื่อง+ธีม+ref รูปใน R2 ไม่มีไบนารี) · ui = ชุดที่เปิด/มุมมองต่อเครื่อง
@@ -243,7 +244,7 @@
     // คำตอบกฎหมายที่เขียนด้วยปากกา 1 แถวต่อหน้ากระดาษ (law-calc.js packStroke)
     { db: 'tanot-law-ink', version: 1, stores: { pages: { keyPath: 'id' } }, sync: ['pages'] },
     { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] },
-    // งานประเมินราคา (est-view.js): jobs = ผลสรุป ซิงก์ทุกเครื่อง · files = ไฟล์ต้นฉบับ (ไบต์) อยู่เครื่องที่ประเมินเท่านั้น
+    // งานประเมินราคา (est-view.js): jobs = ผลสรุป + สถานะงาน ซิงก์ทุกเครื่อง · files = ไฟล์ต้นฉบับ (ไบต์) อยู่เครื่องที่ประเมินเท่านั้น
     { db: 'tanot-est', version: 1, stores: { jobs: { keyPath: 'id' }, files: { keyPath: 'id' } }, sync: ['jobs'] }
   ];
   // ผลตรวจบำรุงรักษา: 1 ฐานข้อมูลต่อปีของรอบ — ซิงก์เฉพาะปีปัจจุบัน ±1 เพราะ tanot-data อ่านทั้ง store ทุกครั้งที่โหลดหน้า

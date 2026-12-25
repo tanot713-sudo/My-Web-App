@@ -37,9 +37,9 @@
     var p = parts(d), x = p.fixed / (1 - p.rate - margin), s = stepOf(x);
     return Math.ceil(x / s - 1e-9) * s;
   }
-  /* ช่วงของแถบเลื่อนราคา: ±30% ของราคาในไฟล์ และครอบราคาเท่าทุนถึงกำไร 20% */
-  function range(d) {
-    var ex = base(d), lo = priceFor(d, 0), hi = priceFor(d, 0.2), s = stepOf(ex > 0 ? ex : hi);
+  /* ช่วงของแถบเลื่อนราคา: ±30% ของราคาในไฟล์ และครอบราคาเท่าทุนถึงกำไร 20% (หรือกำไรขั้นต่ำ min ถ้าสูงกว่า) */
+  function range(d, min) {
+    var ex = base(d), lo = priceFor(d, 0), hi = Math.max(priceFor(d, 0.2), min ? priceFor(d, min) : 0), s = stepOf(ex > 0 ? ex : hi);
     return { min: Math.floor((ex > 0 ? Math.min(ex * 0.7, lo) : lo) / s) * s, max: Math.ceil(Math.max(ex * 1.3, hi) / s) * s, step: s };
   }
 
@@ -55,7 +55,15 @@
     return k.filter(function (c) { return Math.abs(cells[c] - want[c]) > 1; });
   }
 
+  /* กำไรต่ำกว่าเกณฑ์ไหม (สัดส่วนของราคา 0.15 = 15%) · เทียบที่ทศนิยม 1 ตำแหน่งของ % ให้ตรงกับที่เห็นบนจอ · ไม่มีราคา/ไม่ได้ตั้งเกณฑ์ = ไม่เตือน */
+  function low(margin, min) { return margin != null && min > 0 && Math.round(margin * 1000) < Math.round(min * 1000); }
+  /* อัตราได้งาน: คิดเฉพาะงานที่รู้ผล (won/lost) · ยังไม่มี = null */
+  function wins(jobs) {
+    var w = jobs.filter(function (j) { return j.status === 'won'; }).length, n = w + jobs.filter(function (j) { return j.status === 'lost'; }).length;
+    return n ? { won: w, known: n, rate: w / n } : null;
+  }
+
   function months(d) { return d.hours.day.map(function (v, i) { return v + d.hours.night[i]; }); }
 
-  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, months: months };
+  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months };
 });
