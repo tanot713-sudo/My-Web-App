@@ -992,7 +992,7 @@
     if (pool === "bog") { // แอ่งน้ำหนองโค้งมน: ขอบโคลน + น้ำ + ประกายผิวน้ำ
       g.fillStyle(0x23352a, 0.18); g.fillEllipse(x, y, TILE_W * 1.45, TILE_H * 1.45); g.fillStyle(0x1f5565, 1); g.fillEllipse(x, y, TILE_W * 1.12, TILE_H * 1.12); return;
     }
-    if (bio === "start" && envOn && elevAt(gx, gy) <= 0.14) return; // หญ้า หิน ดอกไม้ของทุ่งป่าเป็นภาพจาก Blender (placeDecor)
+    if (envOn && GROUND_SETS[bio] && elevAt(gx, gy) <= 0.14) return; // หญ้า หิน ดอกไม้ของทุ่งป่าเป็นภาพจาก Blender (placeDecor)
     x += (h2(gx, gy, 81) - 0.5) * TILE_W * 0.5; y += (h2(gx, gy, 82) - 0.5) * TILE_H * 0.5; // สุ่มขยับของประดับ ไม่ให้เรียงเป็นตาราง
       const seed = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453;
       const rnd = seed - Math.floor(seed);
@@ -1060,39 +1060,49 @@
   }
   // ---- ทุ่งป่ากว้างที่เรนเดอร์จาก Blender: พื้นหญ้า/ดิน (rpg-ground.js) + หญ้า หิน ดอกไม้ พุ่มไม้ ----
   let envOn = false, envGround = null;
-  let _bw = null;
-  function startWeight() { // น้ำหนักไบโอม start ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
-    if (_bw) return _bw; const raw = new Float32Array(GRID_W * GRID_H); _bw = new Float32Array(GRID_W * GRID_H);
-    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = biomeAt(x, y) === "start" ? 1 : 0;
+  // พื้นของแต่ละไบโอม: ลายพื้น + ลายทางเดิน (ทางเดินใช้ดินผืนเดียวกันทุกถิ่น) · หญ้าปูรองใต้หิมะกับทรายที่ขอบ รอยต่อจึงไม่มีช่องโหว่
+  const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt } };
+  const _bw = {};
+  function biomeWeight(key, list) { // น้ำหนักของไบโอมใน list ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
+    if (_bw[key]) return _bw[key]; const raw = new Float32Array(GRID_W * GRID_H), bw = _bw[key] = new Float32Array(GRID_W * GRID_H);
+    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = list.includes(biomeAt(x, y)) ? 1 : 0;
     for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) {
       let s = 0, n = 0;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GRID_W || Y >= GRID_H) continue; s += raw[Y * GRID_W + X]; n++; }
-      _bw[y * GRID_W + x] = s / n;
+      bw[y * GRID_W + x] = s / n;
     }
-    return _bw;
+    return bw;
   }
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
-    o.w.start = 0; o.dirt = 0; o.r = o.g = o.b = 1;
+    o.w.start = o.w.snow = o.w.desert = 0; o.dirt = 0; o.r = o.g = o.b = 1;
     if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) return;
     const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    const bw = at(startWeight(), GRID_W, GRID_H, gx, gy); if (bw < 0.02) return;
+    const bw = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy); if (bw < 0.02) return;
     const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E, GRID_W, GRID_H, gx, gy);
-    o.w.start = sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * (1 - sstep(0.06, 0.2, ev));
+    const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(biomeWeight(b, [b]), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
+    o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat;
+    o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
     const ts = at(D.TS, D.TW, D.TH, gx * 2, gy * 2), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
     o.dirt = ts > 0.02 ? t : 0;
-    const k = (0.95 + (n1 - 0.5) * 0.12 + (n3 - 0.5) * 0.34) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
-    o.r = Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3) * (1 - sd * 0.5))); o.g = Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25) * (1 - sd * 0.3)));
+    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
+    o.r = Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
   }
   // ของประดับไม่มีระยะชน (เดินผ่านได้ จึงใช้ชิ้นเตี้ย): จุดเดิมของหญ้า/หิน/ดอกไม้ + พุ่มไม้และหินก้อนใหญ่ชิดหลังโคนต้นที่ชนอยู่แล้ว
   function placeDecor(sc) {
-    const put = (name, gx, gy, k, flip, shade) => { const p = toIso(gx, gy), o = RpgSprites.prop(sc, "start", name, p.x, p.y, k, flip); if (!o) return; o.setDepth(isoDepth(gx, gy) - 0.5); if (shade) RpgSprites.propShadow(sc, "start", name, p.x, p.y, k); };
+    const put = (name, gx, gy, k, flip, shade, set) => { const p = toIso(gx, gy), o = RpgSprites.prop(sc, set || "start", name, p.x, p.y, k, flip); if (!o) return; o.setDepth(isoDepth(gx, gy) - 0.5); if (shade) RpgSprites.propShadow(sc, set || "start", name, p.x, p.y, k); };
     const near = (x, y) => treePositions.some((t) => Math.hypot(t.x - x, t.y - y) < t.r + 0.35);
     for (let gy = 1; gy < GRID_H - 1; gy++) for (let gx = 1; gx < GRID_W - 1; gx++) {
-      if (biomeAt(gx, gy) !== "start" || elevAt(gx, gy) > 0.14) continue;
+      const bio = biomeAt(gx, gy); if (!GROUND_SETS[bio] || elevAt(gx, gy) > 0.14) continue;
       const x = gx + (h2(gx, gy, 81) - 0.5) * 0.8, y = gy + (h2(gx, gy, 82) - 0.5) * 0.8, pond = ((x - POND.x0 - POND.w / 2 + 0.5) / 3.1) ** 2 + ((y - POND.y0 - POND.h / 2 + 0.5) / 3.1) ** 2 < 1;
       if (pond || near(x, y)) continue;
       const seed = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453, rnd = seed - Math.floor(seed), tr = trailStr(x, y), q = h2(gx, gy, 83), flip = h2(gx, gy, 84) < 0.5, k = 0.85 + q * 0.35;
+      if (bio !== "start") { // ของประดับหิมะ/ทราย: หญ้าแห้งกับหิน บางกว่าทุ่งป่า
+        const [grass, rock] = bio === "snow" ? ["snow_grass", "snow_rock"] : ["dry_grass", "sand_rock"];
+        if (tr > 0.35) continue;
+        if (rnd < 0.13) put(grass, x, y, k, flip, false, bio); else if (rnd < 0.18) put(rock, x, y, k * 0.7, flip, true, bio);
+        continue;
+      }
       if (tr > 0.35) { if (rnd < 0.1) put("rock_b", x, y, 0.45 + q * 0.25, flip); continue; }
       if (tr > 0.02 && rnd < 0.7) put(q < 0.5 ? "grass_a" : "grass_b", x, y, k, flip); // ริมทางหญ้าขึ้นรก
       else if (rnd < 0.26) put(q < 0.55 ? "grass_a" : "grass_b", x, y, k, flip);
@@ -1230,12 +1240,12 @@
   }
   function mtnKey(sc, gx, gy, idx) { const m = MTN_MODE[biomeAt(Math.round(gx), Math.round(gy))], k = m ? "mtn_" + m + "_" + idx : null; return k && sc.textures.exists(k) ? k : "mtn_" + idx; }
   // ภูเขาหนึ่งลูก: ถิ่นที่มีภาพจาก Blender ใช้ภาพนั้นในความกว้างเท่าภาพชั่วคราวเดิม (การชนไม่ขึ้นกับภาพ)
-  const MTN_ART = { moss: ["mtn_a", "mtn_b", "mtn_c"], sand: ["mtn_dry"] };
+  const MTN_ART = { moss: ["mtn_a", "mtn_b", "mtn_c"], sand: ["mtn_dry"], ice: ["mtn_snow"], rock: ["mtn_dry"] };
   function addMountain(sc, p, gx, gy, idx, k, flip) {
-    const key = mtnKey(sc, gx, gy, idx), list = MTN_ART[MTN_MODE[biomeAt(Math.round(gx), Math.round(gy))]], src = sc.textures.get(key).getSourceImage();
-    const low = src.height < src.width * 0.75, name = list && (list.length > 1 ? list[low ? 2 : idx % 2] : list[0]), art = name && RpgSprites.prop(sc, "start", name, p.x, p.y + TILE_H / 4, 1, flip == null ? idx % 3 === 0 : flip);
+    const key = mtnKey(sc, gx, gy, idx), bio = biomeAt(Math.round(gx), Math.round(gy)), list = MTN_ART[MTN_MODE[bio] || "rock"], src = sc.textures.get(key).getSourceImage();
+    const low = src.height < src.width * 0.75, name = list && (list.length > 1 ? list[low ? 2 : idx % 2] : list[0]), art = name && RpgSprites.prop(sc, name === "mtn_snow" ? "snow" : "start", name, p.x, p.y + TILE_H / 4, 1, flip == null ? idx % 3 === 0 : flip);
     if (!art) return sc.add.image(p.x, p.y + TILE_H / 2, key).setOrigin(0.5, 0.92).setScale(k).setFlipX(!!flip);
-    art.isMtn = true;
+    art.isMtn = true; if (!MTN_MODE[bio]) art.setTint(0x7d7078); // ถิ่นภูเขาไฟ: หินชุดเดียวกันย้อมเถ้า จนกว่าจะมีชุดของตัวเอง
     return art.setScale((src.width * k) / art.width);
   }
   // ---- มอนสเตอร์/ไอเทม: ย้อมโทนตามพื้นที่ยืน + เงาใต้ตัว (เฉพาะโลกภายนอก) ----
@@ -2920,7 +2930,7 @@
     // แพตช์หญ้าจริงคลุมพื้นเขียว (บล็อก 6x6 กระเบื้อง เว้นโซน Golden Sands)
     if (this.textures.exists("grass_patch") && !this.textures.exists("grass_soft")) { try { this.textures.addCanvas("grass_soft", softPatchCanvas(this.textures.get("grass_patch").getSourceImage())); } catch (e) { __dbg("grass_soft failed: " + e); } }
     for (const k of TREE_KEYS) if (this.textures.exists(k) && !this.textures.exists(k + "_c")) { try { this.textures.addCanvas(k + "_c", cleanTreeCanvas(this.textures.get(k).getSourceImage())); } catch (e) { __dbg("tree clean failed: " + e); } }
-    if (envOn) { try { envGround = RpgGround.create(this, RpgSprites.ENV, groundSample, { w: TEX_W, h: TEX_H }); } catch (e) { __dbg("env ground failed: " + e); } }
+    if (envOn) { try { envGround = RpgGround.create(this, GROUND_SETS, groundSample, { w: TEX_W, h: TEX_H }); } catch (e) { __dbg("env ground failed: " + e); } }
     if (this.textures.exists("grass_patch") && !envGround) {
       const N = 6;
       for (let by = 0; by + N <= GRID_H; by += N) {
@@ -3017,8 +3027,6 @@
       treeFade.push({ img: timg, x: tx, y: ty, a: 1 });
     }
 
-    if (envOn) placeDecor(this);
-
     // แคคตัสในโซน Golden Sands (ชนได้เหมือนต้นไม้)
     if (this.textures.exists("cactus_0")) {
       const cactusR = [0.16, 0.16, 0.24, 0.18, 0.18, 0.24];
@@ -3032,6 +3040,8 @@
           if (rnd >= lim || poolAt(gx, gy) || trailStr(gx, gy) > 0.2) continue;
           const k = Math.floor((rnd / lim) * 6) % 6;
           const cx = gx + 0.5, cy = gy + 0.5, cp = toIso(cx, cy);
+          const cname = "cactus_" + "abc"[k % 3], ck = 0.8 + h2(gx, gy, 23) * 0.35, cart = RpgSprites.prop(this, "desert", cname, cp.x, cp.y, ck, h2(gx, gy, 24) < 0.5);
+          if (cart) { RpgSprites.propShadow(this, "desert", cname, cp.x, cp.y, ck); cart.setDepth(isoDepth(cx, cy)); treePositions.push({ x: cx, y: cy, r: cactusR[k] }); continue; }
           this.add.ellipse(cp.x + 6, cp.y - 1, 24, 9, shadec(groundColor(gx, gy), 0.35), 0.35).setDepth(-18900);
           this.add.image(cp.x, cp.y, "cactus_" + k).setOrigin(0.5, 1).setScale(0.7).setDepth(isoDepth(cx, cy)).setTint(groundTint(cx, cy, bioC));
           treePositions.push({ x: cx, y: cy, r: cactusR[k] });
@@ -3058,11 +3068,15 @@
         if (Math.hypot(cx - WORLD_CENTER.x, cy - WORLD_CENTER.y) < 5 || Math.hypot(cx - SHOP_POS.x, cy - SHOP_POS.y) < 4) continue;
         if (treePositions.some((t) => Math.abs(t.x - cx) < 0.9 && Math.abs(t.y - cy) < 0.9)) continue; // ไม่ซ้อนต้นไม้/แคคตัส
         const pp = toIso(cx, cy), sc = 0.75 + h2(gx, gy, 21) * 0.5;
+        if (def[3]) treePositions.push({ x: cx, y: cy, r: def[2] * 0.6 });
+        const pname = h2(gx, gy, 22) < 0.55 ? "pine_a" : "pine_b", pine = bioP === "snow" && RpgSprites.prop(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32, h2(gx, gy, 24) < 0.5);
+        if (pine) { RpgSprites.propShadow(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32); pine.setDepth(isoDepth(cx, cy)); treeFade.push({ img: pine, x: cx, y: cy, a: 1 }); continue; }
         this.add.ellipse(pp.x + 5, pp.y - 1, 24 * sc, 8 * sc, shadec(groundColor(gx, gy), 0.35), 0.32).setDepth(-18900);
         this.add.image(pp.x, pp.y, def[0]).setOrigin(0.5, 1).setScale(sc).setDepth(isoDepth(cx, cy)).setTint(groundTint(cx, cy, bioP));
-        if (def[3]) treePositions.push({ x: cx, y: cy, r: def[2] * 0.6 });
       }
     }
+
+    if (envOn) placeDecor(this); // หลังต้นไม้ แคคตัส และต้นสน เพื่อไม่ให้ทับโคน
 
     // แนวภูเขาล้อมขอบแมพ ให้ความรู้สึกเป็นขอบโลกธรรมชาติ แทนที่จะตัดจบเฉยๆ
     if (this.textures.exists("mtn_0")) {

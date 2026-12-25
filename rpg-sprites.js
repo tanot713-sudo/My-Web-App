@@ -23,9 +23,9 @@
   }
   function loadHero(scene, look) { scene.load.atlas(look, api.base + "sprites/hero/" + look + ".webp", api.base + "sprites/hero/" + look + ".json"); }
 
-  // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_grass|dirt.webp
+  // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_<ลาย>.webp
   // 64px/เมตรเท่าตัวผู้เล่น จึงวาดที่ HERO.scale เสมอ · ชื่อเฟรมลงท้าย _s = เงาบนพื้น (ครึ่งความละเอียด)
-  const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" } };
+  const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" }, snow: { base: "env_snow_base" }, desert: { base: "env_desert_base" } };
   const SHADOW = 0.4;
   function loadEnv(scene, set) {
     const p = api.base + "env/" + set;

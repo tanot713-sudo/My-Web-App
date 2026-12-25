@@ -231,7 +231,7 @@ def blades(name, at, height, width, colors, lean=0.5, seg=3, dirs=None):
     return mesh(name, V, F, mat("grass", None, 0.6, vary=0.0, trans=0.3), C, True, up)
 
 
-def tube(name, pts, radii, material, sides=14, ribs=0.0, nrib=5, rough=0.06, cap=False):
+def tube(name, pts, radii, material, sides=14, ribs=0.0, nrib=5, rough=0.06, cap=False, fade=12):
     """ท่อตามเส้น: ลำต้น กิ่ง ราก · ribs = สันพูพอนรอบโคน (จางตามความสูง)"""
     pts = [Vector(p) for p in pts]
     fine, rad = [], []
@@ -250,10 +250,10 @@ def tube(name, pts, radii, material, sides=14, ribs=0.0, nrib=5, rough=0.06, cap
         a = a - d * a.dot(d)  # พาแกนเดิมไปตามเส้น ลายเปลือกจึงไม่บิด
         a = a.normalized() if a.length > 1e-3 else d.orthogonal().normalized()
         b = d.cross(a)
-        fade = max(0.0, 1 - i / 12)
+        low = max(0.0, 1 - i / fade)
         for k in range(sides):
             t = 2 * math.pi * k / sides
-            q = 1 + ribs * fade * max(0, math.cos(nrib * t + ph)) ** 2 + rough * 2 * noise.noise(Vector((math.cos(t) * 1.5 + ph, math.sin(t) * 1.5, i * 0.35)))
+            q = 1 + ribs * low * max(0, math.cos(nrib * t + ph)) ** 2 + rough * 2 * noise.noise(Vector((math.cos(t) * 1.5 + ph, math.sin(t) * 1.5, i * 0.35)))
             V.append(p + (a * math.cos(t) + b * math.sin(t)) * r * q)
     for i in range(len(fine) - 1):
         for k in range(sides):
@@ -435,11 +435,12 @@ def tree_dead():  # ไม้ยืนต้นตาย กิ่งบิด �
 
 
 # ---------- หิน พุ่ม ดอกไม้ ----------
-def stone_mat():
-    m = bpy.data.materials.get("stone")
+def stone_mat(name="stone", top="#56682f", lo=1.3, hi=1.62):
+    """หิน + ของที่เกาะหน้าบน (ตะไคร่ หิมะ)"""
+    m = bpy.data.materials.get(name)
     if m:
         return m
-    m = mat("stone", "#847c70", 0.9, bump=1.0, scale=3.2, vary=0.4)
+    m = mat(name, "#847c70", 0.9, bump=1.0, scale=3.2, vary=0.4)
     nt = m.node_tree
     N, L = nt.nodes, nt.links
     bs = N["Principled BSDF"]
@@ -451,16 +452,16 @@ def stone_mat():
     L.new(sep.outputs[2], ad.inputs[0])
     L.new(nz.outputs[0], ad.inputs[1])
     L.new(ad.outputs[0], rg.inputs[0])
-    rg.inputs[1].default_value, rg.inputs[2].default_value = 1.3, 1.62
+    rg.inputs[1].default_value, rg.inputs[2].default_value = lo, hi
     L.new(rg.outputs[0], mx.inputs[0])
     L.new(base, mx.inputs[6])
-    mx.inputs[7].default_value = (*srgb("#56682f"), 1)
+    mx.inputs[7].default_value = (*srgb(top), 1)
     L.new(mx.outputs[2], bs.inputs["Base Color"])
     return m
 
 
-def rock(x, y, r, h):
-    o = ico("rock", (x, y, h * 0.35), (r, r * 0.85, h), stone_mat(), 5, 0.38, 1.25)
+def rock(x, y, r, h, m=None):
+    o = ico("rock", (x, y, h * 0.35), (r, r * 0.85, h), m or stone_mat(), 5, 0.38, 1.25)
     d = o.modifiers.new("facet", "DECIMATE")  # ผิวเป็นเหลี่ยมใหญ่แบบหินแตก
     d.ratio = 0.035
     o.data.polygons.foreach_set("use_smooth", np.zeros(len(o.data.polygons), bool))
@@ -1085,6 +1086,24 @@ def lawn(w, d):
     leaves("fallen", np.c_[q2, np.full(len(q2), 0.12)], np.tile([0, 0, 1.0], (len(q2), 1)), 0.09, c, droop=0.0, soft=0.9)
 
 
+def pebbles(w, d, per, hexa="#9a8a72", big=0.05):
+    """กรวดประปราย (ต่อลาย)"""
+    n = int(w * d * per)
+    p2 = spread(w, d, n)
+    q, j = wrap(p2, w, d, 0.2)
+    g = rng()
+    s, tone = 0.016 + big * g.random(n) ** 3, g.uniform(0.7, 1.25, n)
+    import bmesh
+
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+    v0, f0 = np.array([v.co[:] for v in bm.verts]), np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    V = (np.c_[q, s[j] * 0.35][:, None] + v0[None] * s[j][:, None, None] * [1.2, 1, 0.7]).reshape(-1, 3)
+    F = (f0[None] + np.arange(len(q))[:, None, None] * len(v0)).reshape(-1, 3)
+    mesh("pebble", V, F, mat("pebble", None, 0.85, vary=0.1), np.repeat(srgb(hexa)[None] * tone[j][:, None], len(v0), 0), True)
+
+
 def dirt(w, d):
     nx, ny = 360, int(360 * d / w)
     gx, gy = np.meshgrid(np.linspace(-w * 0.54, w * 0.54, nx + 1), np.linspace(-d * 0.54, d * 0.54, ny + 1))
@@ -1095,20 +1114,7 @@ def dirt(w, d):
     F = np.c_[i, i + 1, i + nx + 2, i + nx + 1]
     col = ramp(0.5 + 0.16 * a + 0.26 * b + 0.2 * c, ["#5f4528", "#86653c", "#a5824f", "#bd9c66"])
     mesh("dirt", np.c_[p, z], F, mat("dirtm", None, 0.95, vary=0), col, True)
-    n = int(w * d * 9)  # กรวด
-    p2 = spread(w, d, n)
-    q, j = wrap(p2, w, d, 0.2)
-    g = rng()
-    s, tone = 0.016 + 0.05 * g.random(n) ** 3, g.uniform(0.7, 1.25, n)
-    import bmesh
-
-    bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
-    v0, f0 = np.array([v.co[:] for v in bm.verts]), np.array([[v.index for v in f.verts] for f in bm.faces])
-    bm.free()
-    V = (np.c_[q, s[j] * 0.35][:, None] + v0[None] * s[j][:, None, None] * [1.2, 1, 0.7]).reshape(-1, 3)
-    F = (f0[None] + np.arange(len(q))[:, None, None] * len(v0)).reshape(-1, 3)
-    mesh("pebble", V, F, mat("pebble", None, 0.85, vary=0.1), np.repeat(srgb("#9a8a72")[None] * tone[j][:, None], len(v0), 0), True)
+    pebbles(w, d, 9)
 
 
 # ชุดต่อไบโอม: ชื่อชิ้น → (ฟังก์ชัน, มีเงาบนพื้นไหม) · GROUND = พื้นต่อลาย → (ฟังก์ชัน, สีเฉลี่ยที่ต้องได้)
@@ -1274,6 +1280,204 @@ def mtn_dry():  # ผาหินทรายแห้ง (ขอบทะเล
         tuft((x, -1.15), 0.2, 26, 0.26, ["#6d5a2c", "#a68d4a", "#cdb674"])
 
 
+# ---------- หิมะ ----------
+def snow_mat():
+    return mat("snow", "#eef3fa", 0.55, bump=0.35, scale=9, vary=0.05)
+
+
+def snow_stone():
+    return stone_mat("stone_snow", "#eef3fa", 0.95, 1.12)
+
+
+def pine(h, r, tiers, load):
+    """สนเขา: กิ่งเป็นชั้น เข็มทีละเส้น หิมะค้างบนกิ่ง · load = ปริมาณหิมะ"""
+    g = rng()
+    tube("trunk", [(0, 0, -0.05), (0.03, 0, h * 0.35), (-0.02, 0, h * 0.7), (0, 0, h)], [0.15, 0.11, 0.06, 0.012], bark("brown"), 14, rough=0.08)
+    A, O, T = [], [], []
+    for i in range(tiers):
+        t = i / (tiers - 1)
+        z, reach = h * (0.17 + 0.78 * t), r * (1 - t) ** 0.85 + 0.1
+        n = max(4, round(11 * (1 - t) + 4))
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * (i % 2) + g.uniform(-0.2, 0.2)) / n
+            ln = reach * g.uniform(0.82, 1.12)
+            d = np.array([math.cos(a), math.sin(a), 0])
+            side = np.array([-d[1], d[0], 0])
+            m = int(210 * ln + 40)
+            u = g.random(m) ** 0.75
+            sag = -0.34 * ln * u + 0.16 * ln * u**3
+            v = g.normal(size=m) * 0.17 * ln * np.sin(np.clip(u, 0, 1) * 2.6 + 0.25)
+            q = d * (ln * u)[:, None] + side * v[:, None] + np.c_[0 * u, 0 * u, z + sag - np.abs(v) * 0.35]
+            A.append(q)
+            O.append(unit(d * 0.75 + np.array([0, 0, 0.7]) + side * (v / (0.2 * ln))[:, None] * 0.5))
+            T.append(0.12 + 0.55 * u + 0.12 * t + g.normal(size=m) * 0.1)
+            if g.random() < load:  # หิมะบนกิ่ง
+                for u0, s in ((0.45, 0.2), (0.72, 0.17), (0.92, 0.1)):
+                    c = d * ln * u0 + np.array([0, 0, z - 0.34 * ln * u0 + 0.16 * ln * u0**3 + 0.035])
+                    w = max(0.06, s * ln)
+                    ico("snow", c, (w * g.uniform(0.9, 1.25), w * g.uniform(0.9, 1.25), w * 0.42), snow_mat(), 3, 0.35, 1.8)
+    leaves("needle", np.concatenate(A), np.concatenate(O), 0.17, ramp(np.concatenate(T), ["#0d2219", "#1a3f2c", "#2f6141", "#4f8455"]), width=0.2, droop=0.25, soft=0.6, curl=0.05, trans=0.15)
+    ico("snow", (0, 0, h * 0.985), (0.07, 0.07, 0.13), snow_mat(), 3, 0.2)
+    for i in range(9):
+        a = 6.283 * i / 9
+        ico("drift", (0.3 * math.cos(a), 0.26 * math.sin(a), 0), (0.2, 0.17, 0.07), snow_mat(), 3, 0.3)
+
+
+def pine_a():
+    pine(3.5, 1.0, 11, 0.62)
+
+
+def pine_b():
+    pine(2.7, 0.92, 9, 0.85)
+
+
+def snow_rock():
+    m = snow_stone()
+    rock(0, 0, 0.36, 0.34, m)
+    rock(0.38, -0.1, 0.18, 0.16, m)
+    for x, y, r in ((-0.2, -0.26, 0.24), (0.25, -0.24, 0.2), (0.5, 0.05, 0.16), (-0.42, 0, 0.18)):
+        ico("drift", (x, y, 0), (r, r * 0.8, 0.07), snow_mat(), 3, 0.3)
+
+
+def snow_grass():  # หญ้าแห้งโผล่พ้นหิมะ
+    tuft((0, 0), 0.13, 42, 0.3, ["#5f5638", "#9a8a5a", "#cfc393"], 0.02, 0.7)
+    ico("drift", (0, -0.05, 0), (0.2, 0.15, 0.05), snow_mat(), 3, 0.3)
+
+
+def mtn_snow():
+    m = snow_stone()
+    for q in ((0, 0.3, 1.45, 5.6), (-1.35, 0.1, 1.05, 3.4), (1.3, 0, 1.1, 3.0), (0.45, -0.75, 0.85, 1.8), (-0.7, -0.8, 0.7, 1.3)):
+        crag(*q, m)
+    span = 2.4
+    for at in ledges(16, span, 0.5, 0.35):
+        s = R.uniform(0.2, 0.36)
+        ico("cap", at, (s, s, s * 0.3), snow_mat(), 3, 0.35)
+    for i in range(15):
+        a = math.pi * (1 + i / 14)
+        s = R.uniform(0.3, 0.55)
+        ico("drift", (span * 0.95 * math.cos(a), span * 0.62 * math.sin(a), 0), (s, s * 0.8, s * 0.3), snow_mat(), 3, 0.3)
+
+
+# ---------- ทะเลทราย ----------
+def cactus_skin():
+    return mat("cactus", None, 0.55, bump=0.25, scale=10, vary=0.18)
+
+
+def rib_arm(pts, radii, nrib=6, flower=0.0):
+    """ลำกระบองเพชรมีสันกับหนามตามสัน"""
+    o = tube("cactus", pts, radii, cactus_skin(), nrib * 10, ribs=0.24, nrib=nrib, rough=0.01, fade=1e9)
+    n, k = len(o.data.vertices), nrib * 10
+    v = np.empty(n * 3, np.float32)
+    o.data.vertices.foreach_get("co", v)
+    v = v.reshape(-1, k, 3)
+    c = v.mean(1, keepdims=True)
+    d = np.linalg.norm(v - c, axis=2)
+    t = np.clip((d / np.maximum(d.max(1, keepdims=True), 1e-5) - 0.8) / 0.2, 0, 1)
+    a = o.data.color_attributes.new("col", "FLOAT_COLOR", "POINT")
+    a.data.foreach_set("color", np.c_[ramp(t.ravel(), ["#27492a", "#4d7d3c", "#86ab58"]), np.ones(n)].astype(np.float32).ravel())
+    ridge = (t > 0.93) & (np.arange(len(v))[:, None] % 2 == 0)
+    at, out = v[ridge], unit((v - c)[ridge])
+    at, out = np.repeat(at, 4, 0), np.repeat(out, 4, 0)
+    dr = unit(out + rng().normal(size=out.shape) * 0.55)
+    s = unit(np.cross(dr, [0.3, 0.8, 0.2])) * 0.004
+    V = np.stack([at - s, at + s, at + dr * 0.065], 1).reshape(-1, 3)
+    mesh("spine", V, np.arange(len(V)).reshape(-1, 3), mat("spine", "#eadfb8", 0.6, vary=0), None, False, np.repeat(out, 3, 0))
+    if flower and R.random() < flower:
+        e = np.array(pts[-1])
+        blossoms("cflower", np.array([e, e + [0.05, -0.04, -0.01], e + [-0.05, -0.03, -0.01]]), np.tile([0, -0.3, 1.0], (3, 1)), 0.12, ["#ff5d8f", "#ff9ab8", "#ffd0dc"])
+
+
+def cap_radii(r, n):
+    return [r * 0.86, *[r] * (n - 3), r * 0.72, r * 0.12]
+
+
+def sand_foot(r):
+    """กองทรายกับกรวดรอบโคน"""
+    m = mat("sandm", "#c9a86c", 0.95, bump=0.3, scale=12, vary=0.12)
+    for i in range(7):
+        a = 6.283 * i / 7
+        ico("drift", (r * math.cos(a), r * 0.85 * math.sin(a), -0.01), (r * 0.8, r * 0.65, 0.05), m, 3, 0.3)
+    tuft((r * 1.1, -r * 0.6), 0.1, 16, 0.18, DRY)
+
+
+DRY = ["#6d5a2c", "#a68d4a", "#cdb674"]
+
+
+def cactus_a():  # เสาสองแขน
+    rib_arm([(0, 0, -0.05), (0.02, 0, 0.6), (0, 0, 1.3), (0, 0, 1.8), (0, 0, 1.95), (0, 0, 2.02)], cap_radii(0.19, 6), 7, 1)
+    rib_arm([(0.1, 0, 0.75), (0.38, -0.03, 0.8), (0.5, -0.04, 1.02), (0.5, -0.04, 1.35), (0.5, -0.04, 1.46), (0.5, -0.04, 1.52)], cap_radii(0.115, 6), 6, 1)
+    rib_arm([(-0.1, 0, 0.5), (-0.36, -0.04, 0.55), (-0.46, -0.05, 0.75), (-0.46, -0.05, 1.0), (-0.46, -0.05, 1.1), (-0.46, -0.05, 1.15)], cap_radii(0.105, 6), 6)
+    sand_foot(0.24)
+
+
+def cactus_b():  # กอถังกลม มีดอก
+    for x, y, q in ((0, 0.06, 0.34), (0.42, -0.08, 0.23), (-0.36, -0.12, 0.2)):
+        rib_arm([(x, y, -0.05), (x, y, q * 0.5), (x, y, q * 1.1), (x, y, q * 1.7), (x, y, q * 1.95)], [q * 0.7, q, q * 1.02, q * 0.62, q * 0.1], 9, 1)
+    sand_foot(0.42)
+
+
+def cactus_c():  # กอใหญ่หลายลำ
+    for x, y, h, q in ((0, 0.1, 1.75, 0.17), (0.34, 0, 1.2, 0.14), (-0.32, 0.02, 1.4, 0.15), (0.14, -0.26, 0.75, 0.13), (-0.2, -0.28, 0.5, 0.12)):
+        rib_arm([(x * 0.6, y * 0.6, -0.05), (x, y, h * 0.35), (x * 1.08, y * 1.08, h * 0.7), (x * 1.1, y * 1.1, h * 0.9), (x * 1.1, y * 1.1, h * 0.97), (x * 1.1, y * 1.1, h)], cap_radii(q, 6), 6, 0.6)
+    sand_foot(0.4)
+
+
+def sand_rock():
+    m = mat("dry", "#86684a", 0.95, bump=1.0, scale=2.6, vary=0.45, stretch=(0.6, 0.6, 3.0))
+    rock(0, 0, 0.34, 0.26, m)
+    rock(0.38, -0.1, 0.17, 0.13, m)
+    rock(-0.3, -0.16, 0.11, 0.09, m)
+    tuft((-0.2, 0.2), 0.12, 20, 0.2, DRY)
+
+
+def dry_grass():
+    tuft((0, 0), 0.15, 60, 0.32, DRY, 0.018, 0.9)
+
+
+def field(w, d, z, col, material, n=420):
+    """ผืนพื้นนูนต่อลาย: z(p), col(p) เป็นฟังก์ชันของจุด"""
+    ny = int(n * d / w)
+    gx, gy = np.meshgrid(np.linspace(-w * 0.54, w * 0.54, n + 1), np.linspace(-d * 0.54, d * 0.54, ny + 1))
+    p = np.c_[gx.ravel(), gy.ravel()]
+    i = np.arange((n + 1) * ny).reshape(ny, n + 1)[:, :-1].ravel()
+    mesh("field", np.c_[p, z(p)], np.c_[i, i + 1, i + n + 2, i + n + 1], material, col(p), True)
+
+
+def swirl(p, w, d, cells, seed):
+    """นอยส์หลายชั้นที่บิดตำแหน่งก่อน ลอนจึงโค้งไม่เป็นตาราง (ยังต่อลาย) −1…1"""
+    q = p + 0.55 * cells[0] * np.c_[loop_noise(p, w, d, cells[0] * 1.3, seed + 1), loop_noise(p, w, d, cells[0] * 1.3, seed + 2)]
+    q = q + 0.3 * cells[0] * np.c_[loop_noise(q, w, d, cells[0] * 0.5, seed + 3), loop_noise(q, w, d, cells[0] * 0.5, seed + 4)]
+    k = [0.55**i for i in range(len(cells))]
+    return sum(a * loop_noise(q, w, d, c, seed + 5 + i) for i, (a, c) in enumerate(zip(k, cells))) / sum(k) * 1.5
+
+
+def snowfield(w, d):  # กองหิมะลมพัด เงาฟ้าในร่อง
+    z = lambda p: swirl(p, w, d, (2.1, 0.9, 0.4), 11)
+    grain = lambda p: loop_noise(p, w, d, 0.07, 19)
+    field(w, d, lambda p: 0.2 * z(p) + 0.006 * grain(p), lambda p: ramp(0.62 + 0.42 * z(p) + 0.05 * grain(p), ["#a9c0de", "#d3e0ef", "#f5f8fc"]), mat("snowf", None, 0.6, vary=0), 520)
+    pebbles(w, d, 0.5, "#8a92a0", 0.04)
+
+
+def sandfield(w, d):  # ริ้วลมบนทราย คดและขาดเป็นช่วง
+    a = lambda p: swirl(p, w, d, (2.4, 1.0, 0.45), 21)
+    grain = lambda p: loop_noise(p, w, d, 0.06, 29)
+
+    def rip(p):
+        t = a(p)
+        s = np.sin(2 * math.pi * (3 * p[:, 0] / w + 30 * p[:, 1] / d) + 6.5 * t + 1.2 * loop_noise(p, w, d, 0.5, 31))
+        return (1 - np.abs(s)) * np.clip(0.45 + 0.9 * loop_noise(p, w, d, 1.7, 33), 0, 1)
+
+    field(
+        w,
+        d,
+        lambda p: 0.13 * a(p) + 0.045 * rip(p) + 0.003 * grain(p),
+        lambda p: ramp(0.42 + 0.3 * a(p) + 0.18 * rip(p) + 0.13 * grain(p), ["#a17c46", "#c5a164", "#e2c78f"]),
+        mat("sandf", None, 0.95, vary=0),
+        520,
+    )
+    pebbles(w, d, 3, "#a48a62", 0.05)
+
+
 SETS = {
     "start": {
         **{
@@ -1301,9 +1505,15 @@ SETS = {
             )
         },
         **{k: (globals()[k], False) for k in ("fern", "flower_a", "flower_b", "flower_c", "grass_a", "grass_b", "pond", "mtn_a", "mtn_b", "mtn_c", "mtn_dry")},
-    }
+    },
+    "snow": {"pine_a": (pine_a, True), "pine_b": (pine_b, True), "snow_rock": (snow_rock, True), "snow_grass": (snow_grass, False), "mtn_snow": (mtn_snow, False)},
+    "desert": {"cactus_a": (cactus_a, True), "cactus_b": (cactus_b, True), "cactus_c": (cactus_c, True), "sand_rock": (sand_rock, True), "dry_grass": (dry_grass, False)},
 }
-GROUND = {"start": {"grass": (lawn, (92, 122, 50)), "dirt": (dirt, (146, 116, 74))}}
+GROUND = {
+    "start": {"grass": (lawn, (92, 122, 50)), "dirt": (dirt, (146, 116, 74))},
+    "snow": {"base": (snowfield, (216, 226, 238))},
+    "desert": {"base": (sandfield, (194, 166, 112))},
+}
 TILE = (512, 45.25)  # พื้น: พิกเซลต่อด้าน, พิกเซลต่อเมตร (ในเกมวาดที่ 1.5 พิกเซลต่อหน่วยโลก)
 
 
@@ -1430,8 +1640,8 @@ def render_ground(name, a, cache, out):
         s.rotation_euler = d2.to_track_quat("-Z", "Y").to_euler()
         sc.collection.objects.link(s)
         bpy.data.objects.remove(o)
-    shoot(sc, cam, np.array([-w / 2, -w / 2]), np.array([w / 2, w / 2]), px * SS, cache / f"g_{name}.png")
-    img = half(load(cache / f"g_{name}.png"), SS)
+    shoot(sc, cam, np.array([-w / 2, -w / 2]), np.array([w / 2, w / 2]), px * SS, cache / f"g_{a.set}_{name}.png")
+    img = half(load(cache / f"g_{a.set}_{name}.png"), SS)
     img[:, :, 3] = 1
     img[:, :, :3] = np.clip(img[:, :, :3] * (np.array(tone) / 255 / img[:, :, :3].mean((0, 1))), 0, 1)
     rs.save_webp(img, out / f"{a.set}_{name}.webp", a.quality)
