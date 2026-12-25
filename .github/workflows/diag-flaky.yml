@@ -1,0 +1,42 @@
+# ชั่วคราว: วัดเวลาบน runner จริงเพื่อหาสาเหตุเทสต์ที่ล้มเป็นบางครั้ง (ลบก่อนส่งงาน)
+name: diag-flaky
+on:
+  push:
+    branches: [claude/fix-flaky-media-cad]
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        what: [media, cad]
+        n: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: measure
+        run: |
+          lscpu | grep -E 'Model name|^CPU\(s\)'
+          (cd .. && python3 -m http.server 8123 >/dev/null 2>&1 &)
+          sleep 1
+          if [ ${{ matrix.what }} = media ]; then
+            node diag/media-prof.js 8123 4 1
+            echo parallel
+            node diag/media-prof.js 8123 4 1 & node diag/cad-prof.js 8123 load & wait
+          else
+            node diag/cad-prof.js 8123 solo
+            echo parallel
+            node diag/cad-prof.js 8123 A & node diag/cad-prof.js 8123 B & wait
+          fi
