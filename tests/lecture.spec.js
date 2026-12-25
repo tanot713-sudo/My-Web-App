@@ -108,7 +108,8 @@ async function openTts(page, { reply = GOOD, status = 200 } = {}) {
   await page.addInitScript(() => { window.TANOT_AI = { enabled: true }; localStorage.setItem('tanot:asr:lang', 'thai'); });
   await page.goto('/text-to-speech.html', { waitUntil: 'load' });
   await page.waitForSelector('nav.ome-nav');
-  await page.evaluate((t) => { const r = document.getElementById('asrResult'); r.value = t; document.getElementById('asrResultWrap').style.display = 'block'; }, TRANSCRIPT);
+  await page.setInputFiles('#asrFile', { name: 'lecture.wav', mimeType: 'audio/wav', buffer: Buffer.alloc(44) }); // แค่ให้มีรายการในคลัง — ข้อความใส่เอง
+  await page.evaluate((t) => { TanotRec.saveText(TanotRec.current(), [{ start: 0, end: 1, text: 'x' }], ''); document.getElementById('asrResult').value = t; }, TRANSCRIPT);
   return { errors, calls, other };
 }
 
