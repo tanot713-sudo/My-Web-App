@@ -236,7 +236,7 @@ def sheet(a, rig, anims):
     clipped = [f"{k}_{d}_{i}" for (k, d, i), s in zip(names, shots) if max(s[0, :, 3].max(), s[-1, :, 3].max(), s[:, 0, 3].max(), s[:, -1, 3].max()) > 0.02]
     if clipped:
         print(f"เตือน: ล้นขอบเฟรม {len(clipped)} เฟรม: {', '.join(clipped[:8])}")
-    out = Path(a.out)
+    out = Path(a.out).resolve()  # Blender เขียนภาพด้วยเส้นทางสัมพัทธ์ไม่ได้
     out.mkdir(parents=True, exist_ok=True)
     cols, frames, layout = sum(n for _, n, _ in anims), {}, [[k, n] for k, n, _ in anims]
     meta = {"frame": a.frame, "dirs": len(dirs), "rowOf": ROWS, "cols": cols, "anims": layout, "origin": [0.5, origin]}
@@ -278,7 +278,7 @@ def stills(a, rig):
     studio()
     pose = a.pose.split(":")
     set_pose(rig, pose[0], int(pose[1]) if len(pose) > 1 else 1)
-    out = Path(a.out)
+    out = Path(a.out).resolve()  # Blender เขียนภาพด้วยเส้นทางสัมพัทธ์ไม่ได้
     out.mkdir(parents=True, exist_ok=True)
     cam.data.lens = 85
     for name, turn, z, dist, height in (

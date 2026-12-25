@@ -1255,10 +1255,10 @@
   function preload() {
     // เท้าของสไปรต์ที่เรนเดอร์จากโมเดลอยู่ที่ 85% ของเฟรม (ค่านี้ใช้กับชีทของ tools/rpg-models ทุกตัว)
     Object.assign(MONSTER_TYPES.naga, { origin: 0.85, scale: 0.32, barY: 26 });
-    Object.assign(MONSTER_TYPES.kumbhan, { origin: 0.85, scale: 0.29, barY: 34 });
     Object.assign(MONSTER_TYPES.pret, { origin: 0.85, scale: 0.37, barY: 40 });
     Object.assign(MONSTER_TYPES.kochasi, { origin: 0.85, scale: 0.44, barY: 54 });
     Object.assign(MONSTER_TYPES.hera, { origin: 0.85, scale: 0.33, barY: 22 });
+    Object.entries(RpgSprites.MON).forEach(([k, { origin, scale, barY, shadow }]) => Object.assign(MONSTER_TYPES[k], { origin, scale, barY, shadow }));
     // รายงานไฟล์ที่โหลดไม่ขึ้น (กันสี่เหลี่ยมดำ "texture หาย" โดยไม่รู้สาเหตุ)
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
@@ -1555,31 +1555,6 @@
     const dist = Phaser.Math.Distance.Between(gx, gy, WORLD_CENTER.x, WORLD_CENTER.y);
     return Math.min(5, Math.floor(dist / 8.5));
   }
-  function buildKumbhanTexture(sc) {
-    const key = "kumbhan_tex";
-    if (sc.textures.exists(key)) return key;
-    const W = 40, H = 46, midX = W / 2;
-    const g = sc.add.graphics();
-    g.fillStyle(0x3f6212, 1);
-    g.fillRoundedRect(midX - 7, H - 14, 5, 14, 2); g.fillRoundedRect(midX + 2, H - 14, 5, 14, 2);
-    g.fillStyle(0x65a30d, 1); g.lineStyle(1.5, 0x365314, 1);
-    g.fillRoundedRect(midX - 9, H - 32, 18, 20, 4); g.strokeRoundedRect(midX - 9, H - 32, 18, 20, 4);
-    g.fillStyle(0x65a30d, 1);
-    g.fillRoundedRect(midX - 13, H - 30, 5, 14, 2); g.fillRoundedRect(midX + 8, H - 30, 5, 14, 2);
-    g.fillStyle(0x7c5a3a, 1); g.fillRect(midX + 10, H - 38, 3, 16);
-    g.fillStyle(0x9a7b54, 1); g.fillCircle(midX + 11.5, H - 40, 4);
-    g.fillStyle(0x84cc16, 1); g.lineStyle(1.5, 0x365314, 1);
-    g.fillCircle(midX, H - 40, 9); g.strokeCircle(midX, H - 40, 9);
-    g.fillStyle(0x84cc16, 1);
-    g.fillTriangle(midX - 9, H - 42, midX - 15, H - 48, midX - 6, H - 36);
-    g.fillTriangle(midX + 9, H - 42, midX + 15, H - 48, midX + 6, H - 36);
-    g.fillStyle(0xdc2626, 1); g.fillCircle(midX - 3, H - 41, 1.3); g.fillCircle(midX + 3, H - 41, 1.3);
-    g.setScale(2);
-    g.generateTexture(key, W * 2, H * 2);
-    g.destroy();
-    return key;
-  }
-
   // ================= ตารางชนิดมอนสเตอร์ =================
   // mobile: เดินสุ่มรอบจุดเกิดไหม | hpBase/hpPerTier: สูตรเลือด | counterMul: ความแรงตีสวน
   const MONSTER_TYPES = {
@@ -1602,7 +1577,7 @@
   const HERA_TEX = ["mon_hera0", "mon_hera1", "mon_hera2"];
   // ชีทมอนสเตอร์ 8 ทิศ: cols = จำนวนคอลัมน์ในชีท, na = เฟรมท่าโจมตี, nd = เฟรมท่าตาย
   const MON_SHEETS = {
-    kumbhan: { cols: 25, na: 8, nd: 5 }, pret: { cols: 28, na: 10, nd: 6 }, kochasi: { cols: 24, na: 7, nd: 5 },
+    pret: { cols: 28, na: 10, nd: 6 }, kochasi: { cols: 24, na: 7, nd: 5 },
     hera0: { cols: 24, na: 5, nd: 7 }, hera1: { cols: 24, na: 5, nd: 7 }, hera2: { cols: 24, na: 5, nd: 7 },
     naga: { cols: 29, na: 12, nd: 5 },
   };
@@ -1747,8 +1722,8 @@
     if (m.dir == null) m.dir = 2;
     m.inWorld = m.area == null || m.area === "world";
     if (m.inWorld) {
-      m.baseTint = worldTint(m.x, m.y, 0.5); m.gfx.setTint(m.baseTint);
-      m.shd = sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, m.gfx.displayWidth * 0.55), Math.max(7, m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
+      m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.gfx.setTint(m.baseTint);
+      m.shd = sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, cfg.shadow ? cfg.shadow * m.baseScale / cfg.scale : m.gfx.displayWidth * 0.55), Math.max(7, cfg.shadow ? cfg.shadow * 0.36 * m.baseScale / cfg.scale : m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
     }
     setMonAnim(m, "idle");
     m.bar = sc.add.rectangle(p.x, p.y - m.barY0, m.barW0, m.boss ? 6 : 4, m.boss ? 0xfacc15 : TIER_COLORS[m.tier]).setDepth(isoDepth(m.x, m.y) + 1);
@@ -2864,6 +2839,15 @@
         mk("walk", 4, 9, name === "naga" ? 7 : 9, -1);
         mk("atk", 10, 9 + ms.na, 12, 0);
         mk("die", 10 + ms.na, 9 + ms.na + ms.nd, 8, 0);
+        mk("hit", 10 + ms.na + ms.nd, 11 + ms.na + ms.nd, 8, 0);
+      }
+    });
+    Object.entries(RpgSprites.MON).forEach(([name, ms]) => {
+      if (!this.textures.exists("mon_" + name)) return;
+      for (let d = 0; d < 8; d++) {
+        const mk = (state, frames, rate, rep) => { const key = `m_${name}_${state}_${d}`; if (!this.anims.exists(key)) this.anims.create({ key, frames: frames.map((frame) => ({ key: "mon_" + name, frame })), frameRate: rate, repeat: rep }); };
+        for (const [state, [, rate, loop]] of Object.entries(ms.anims)) mk(state, RpgSprites.monFrames(name, state, d), rate, loop ? -1 : 0);
+        mk("wind", RpgSprites.monFrames(name, "atk", d).slice(0, ms.hitAt - 1), 6, 0); // ง้างค้างระหว่างวงเตือน
       }
     });
     this.input.once("pointerdown", ensureAudio);
@@ -3548,15 +3532,27 @@
   }
 
   // ---------- แอนิเมชันต่อสู้ของมอนสเตอร์ ----------
-  function monsterAttackAnim(m) {
+  // ท่าเซตอนโดนตี (ภาพอย่างเดียว ไม่ขัดการโจมตี) · บอสไม่เซ
+  function monsterHitAnim(m) {
+    const a = m.gfx && m.gfx.anims, key = monAnimKey(m, "hit"), now = Date.now();
+    if (!a || m.boss || m.telegraphing || now < (m.atkUntil || 0) || !scene.anims.exists(key) || (a.isPlaying && a.currentAnim && a.currentAnim.key.includes("_atk_"))) return;
+    m.animLock = now + scene.anims.get(key).duration; m.gfx.play(key);
+  }
+  function monsterWindAnim(m, ms) {
+    const key = monAnimKey(m, "wind"); if (!m.gfx || !m.gfx.scene || !scene.anims.exists(key)) return;
+    faceMonster(m, myX - m.x, myY - m.y); m.animLock = Date.now() + ms; m.gfx.play(key);
+  }
+  // struck = ง้างมาแล้วระหว่างวงเตือน เริ่มที่จังหวะฟาดเลย
+  function monsterAttackAnim(m, struck) {
     const gfx = m.gfx; if (!gfx || !gfx.scene) return;
     if (scene.textures.exists("mon_" + monsterComboKey(m))) {
       faceMonster(m, myX - m.x, myY - m.y);
       const key = monAnimKey(m, "atk");
       if (scene.anims.exists(key)) {
-        m.animLock = Date.now() + (MON_SHEETS[monsterComboKey(m)].na / 12) * 1000 + 60;
+        const art = RpgSprites.MON[monsterComboKey(m)], startFrame = struck && art ? art.hitAt - 1 : 0, an = scene.anims.get(key);
+        m.animLock = Date.now() + an.duration * (1 - startFrame / an.frames.length) + 60;
         gfx.anims.timeScale = 1;
-        gfx.play(key);
+        gfx.play({ key, startFrame });
       }
     } else {
       // กุมภัณฑ์ (ภาพวาดเอง ไม่มีเฟรม) ใช้การบีบตัวแทน
@@ -3710,6 +3706,7 @@
     const ring = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.12).setStrokeStyle(3, col, 0.95).setDepth(99990);
     const fill = scene.add.ellipse(cp.x, cp.y + 8, W, H, col, 0.38).setDepth(99991).setScale(0.05);
     scene.tweens.add({ targets: fill, scaleX: 1, scaleY: 1, duration: WIND, ease: "Linear" });
+    monsterWindAnim(m, WIND);
     const mp0 = toIso(m.x, m.y);
     floatDamage(mp0.x, mp0.y - m.barY0 - 10, "⚠️", "#f87171", true);
     scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale * 1.12, scaleY: m.baseScale * 0.84, duration: WIND * 0.9, ease: "Sine.easeIn" });
@@ -3718,7 +3715,7 @@
       if (m.gfx && m.gfx.scene) scene.tweens.add({ targets: m.gfx, scaleX: m.baseScale, scaleY: m.baseScale, duration: 120 });
       if (!m.alive) return;
       if (Date.now() < (m.stunUntil || 0)) { floatDamage(mp0.x, mp0.y - 30, RT("m.interrupted"), "#fde047", true); return; } // สตั๊น/แข็ง ขัดท่าได้
-      monsterAttackAnim(m);
+      monsterAttackAnim(m, true);
       ringEffect(cp.x, cp.y + 8, col); burst(cp.x, cp.y, col); shakeCam(190, 0.01);
       if (playerDead) return;
       if (Math.hypot(myX - cx, myY - cy) > R * 0.9) return; // หนีพ้นวงทัน
@@ -3792,6 +3789,7 @@
       floatDamage(p.x, p.y - 8, crit ? `${dmg}!` : `-${dmg}`, crit ? "#fb923c" : (curHitColor || "#fbbf24"), crit);
       if (crit) { shakeCam(150, 0.008); sfx.crit(); }
       if (!quiet) {
+        if (m.hp > 0) monsterHitAnim(m);
         hitStop(m, crit ? FEEL.HITSTOP.crit : FEEL.HITSTOP.hit);
         flashFlicker(m.gfx);
         slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));

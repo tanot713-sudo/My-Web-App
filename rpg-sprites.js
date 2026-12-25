@@ -6,8 +6,15 @@
   const PAL = (root.RpgPalette || {}).PALETTE || {};
   const FRAME = 128;
   const SHEETS = {
-    mon_naga: "naga", mon_kumbhan: "kumbhan", mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
+    mon_naga: "naga", mon_pret: "pret", mon_kochasi: "kochasi", mon_hera0: "hera0", mon_hera1: "hera1", mon_hera2: "hera2", npcs: "npcs",
   };
+  // มอนสเตอร์จาก Blender (tools/rpg-models/monsters.py → render_sprites.py): แผ่น sprites/mon/<ชนิด> 64px/เมตรเท่าตัวผู้เล่น
+  // anims = ท่า: [จำนวนเฟรม, เฟรม/วินาที, วน] · hitAt = เฟรมของ atk ที่อาวุธถึงตัว (ตรงกับดาเมจ 260 ms) · shadow = ความกว้างเงาใต้ตัว
+  const MON = {
+    kumbhan: { origin: 0.6949, scale: 0.472, barY: 52, shadow: 38, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 14, true], atk: [10, 15], die: [7, 9], hit: [3, 12] } },
+  };
+  const monFrames = (kind, act, d) => Array.from({ length: MON[kind].anims[act][0] }, (_, i) => `${kind}_${act}_${d}_${i}`);
+
   // ตัวผู้เล่น: ชีทแยกตามชุด × อาวุธ (f_<ชุด>_<อาวุธ>, tools/rpg-models/render_sprites.py) โหลดเฉพาะชุดที่สวมอยู่
   const HERO = { origin: 0.7425, scale: 0.472, frames: { idle: 6, walk: 8, atk: 8 }, weapon: { knight: "sword", mage: "staff", archer: "bow", rogue: "dagger" } };
   const WEAPONS = ["sword", "axe", "staff", "bow", "dagger"], BODIES = ["ar", "ev", "es"];
@@ -108,11 +115,12 @@
   function preload(scene) {
     const base = api.base;
     Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
+    Object.keys(MON).forEach((k) => scene.load.atlas("mon_" + k, base + "sprites/mon/" + k + ".webp", base + "sprites/mon/" + k + ".json"));
     ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
     Object.keys(ENV).forEach((set) => loadEnv(scene, set));
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, monFrames, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);
