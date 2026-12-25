@@ -92,7 +92,8 @@
         part: ['part name', 'spare part', 'part', 'ชื่ออะไหล่', 'อะไหล่'], qty: ['part qty', 'qty', 'quantity', 'จำนวนอะไหล่', 'จำนวน'],
         line: ['line', 'สาย'], region: ['region', 'ภาค'], province: ['province', 'จังหวัด'], site: ['site', 'station', 'location', 'work site', 'สถานี', 'พื้นที่ทำงาน', 'สถานที่', 'หน่วยงาน'],
         building: ['building', 'อาคาร', 'ตึก'], floor: ['floor', 'ชั้น'], room: ['room', 'ห้อง'], lat: ['latitude', 'lat', 'ละติจูด'], lng: ['longitude', 'lng', 'lon', 'long', 'ลองจิจูด'],
-        desc: ['description', 'subject', 'symptom', 'อาการ', 'รายละเอียด', 'งาน']
+        desc: ['description', 'subject', 'symptom', 'อาการ', 'รายละเอียด', 'งาน'],
+        res: ['resolution', 'action taken', 'repair result', 'วิธีแก้ไข', 'การแก้ไข', 'ผลการซ่อม', 'ผลการดำเนินการ'], recv: ['accepted by', 'received by', 'ผู้ตรวจรับ', 'ผู้รับงาน']
       },
       sig: ['id', 'type', 'eqno', 'eqtype', 'down', 'fail', 'mat'], min: 2,
       dims: [['eqtype', ['อุปกรณ์', 'equipment']], ['line', ['สาย', 'line']], ['province', ['จังหวัด', 'province']], ['building', ['อาคาร', 'building']], ['site', ['สถานที่', 'location']], ['fail', ['สาเหตุ', 'cause']], ['sub', ['ระบบ', 'system']], ['priority', ['ความสำคัญ', 'priority']]],
@@ -108,7 +109,7 @@
         x.back2 = x.rep && x.rest && x.rest >= x.rep ? (x.rest - x.rep) / HOUR : null;
         x.cl = g.n('labor'); x.cp = g.n('mat'); x.co = g.n('other');
         x.cost = x.cl == null && x.cp == null && x.co == null ? null : (x.cl || 0) + (x.cp || 0) + (x.co || 0);
-        x.eqno = g.s('eqno'); x.pri = g.s('priority'); x.vendor = g.s('vendor'); x.back = g.d('back'); x.part = g.s('part'); x.qty = g.n('qty');
+        x.res = g.s('res'); x.recv = g.s('recv'); x.eqno = g.s('eqno'); x.pri = g.s('priority'); x.vendor = g.s('vendor'); x.back = g.d('back'); x.part = g.s('part'); x.qty = g.n('qty');
         x.region = g.s('region'); x.province = g.s('province'); x.site = g.s('site'); x.building = g.s('building'); x.floor = g.s('floor'); x.room = g.s('room'); x.lat = g.n('lat'); x.lng = g.n('lng'); x.line = g.s('line');
         x.wait = x.open === true && /part|อะไหล่/i.test(x.st);
         x.out = !!x.vendor || /vendor|outsourc|ส่งซ่อม/i.test(x.st);

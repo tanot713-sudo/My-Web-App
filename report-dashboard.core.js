@@ -145,7 +145,7 @@
       saveStatusSavedNamed: 'บันทึกเป็นรายงาน "{name}" แล้ว',
       saveStatusFail: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', saveStatusAuto: 'บันทึกอัตโนมัติแล้ว · {time}',
       exportImgBtn: 'บันทึกเป็นรูปภาพ', exportPdfBtn: 'บันทึกเป็น PDF',
-      exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์',
+      exportHtmlBtn: 'บันทึกเป็น HTML', printBtn: 'พิมพ์', clientFile: 'ฉบับลูกค้า', tabClient: 'ฉบับลูกค้า',
       domainTemplateLbl: 'แบบรายงาน', domainAutoOption: 'อัตโนมัติ', domainNoneOption: 'ทั่วไป',
       domainMaintenanceOption: 'ซ่อมบำรุง', domainProjectOption: 'โครงการ', domainLegalOption: 'กฎหมาย',
       domainRiskOption: 'ความเสี่ยง', domainSafetyOption: 'ความปลอดภัย', domainHrOption: 'บุคคล (HR)', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'ผังองค์กร',
@@ -286,7 +286,7 @@
       saveStatusSavedNamed: 'Saved as report "{name}"',
       saveStatusFail: "Couldn't save — please try again", saveStatusAuto: 'Autosaved · {time}',
       exportImgBtn: 'Save as Image', exportPdfBtn: 'Save as PDF',
-      exportHtmlBtn: 'Save as HTML', printBtn: 'Print',
+      exportHtmlBtn: 'Save as HTML', printBtn: 'Print', clientFile: 'Client copy', tabClient: 'Client copy',
       domainTemplateLbl: 'Template', domainAutoOption: 'Auto', domainNoneOption: 'General',
       domainMaintenanceOption: 'Maintenance', domainProjectOption: 'Project', domainLegalOption: 'Legal',
       domainRiskOption: 'Risk', domainSafetyOption: 'Safety', domainHrOption: 'HR', domainItopsOption: 'IT / DevOps', domainKpidashboardOption: 'KPI Dashboard', domainOrganizationalOption: 'Organizational Dashboard',
@@ -331,7 +331,7 @@
     if (state.rows.length) {
       updateStatRow();
       updateSelectionUI();
-      if (currentView === 'dashboard') renderDashboard(); else renderTable();
+      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else renderTable();
     }
   }
   /* ภาษากลาง (i18n.js): สลับจากแผงตั้งค่าแล้วเรียกฟังก์ชันนี้ผ่าน OME_LANG.onChange — วาดใหม่สดไม่โหลดหน้า */
@@ -901,15 +901,19 @@
     [].forEach.call($('viewTabs').querySelectorAll('.tab'), function (b) { var on = b.getAttribute('data-view') === view; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     $('dataCard').style.display = view === 'table' ? 'block' : 'none';
     $('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+    $('clientView').style.display = view === 'client' ? 'block' : 'none';
     $('customView').style.display = view === 'custom' ? 'block' : 'none';
-    $('dashExportToolbar').style.display = (view === 'dashboard' || view === 'custom') ? 'flex' : 'none';
-    $('dashBgToolbar').style.display = $('rdBar').style.display = view === 'dashboard' ? 'flex' : 'none';
+    $('dashExportToolbar').style.display = view !== 'table' ? 'flex' : 'none';
+    $('dashBgToolbar').style.display = view === 'dashboard' ? 'flex' : 'none';
+    $('rdBar').style.display = view === 'dashboard' || view === 'client' ? 'flex' : 'none';
+    $('utilityHamburgerBtn').style.display = view === 'client' ? 'none' : '';
+    $('utilityMenuPanel').hidden = true;
     /* render ใหม่ทุกครั้งที่สลับเข้ามุมมองนั้น (ไม่ใช่แค่ตอน confirmHeader()/resume ครั้งแรก) — กันเห็น
        ข้อมูลเก่าค้าง เช่น กด drill-down จากแดชบอร์ดแล้วสลับมาตาราง ต้องเห็นตารางกรองตามด้วย
        recomputeFormulas() ก่อนเสมอ — เผื่อสลับตรงไปแดชบอร์ด/กำหนดเองโดยยังไม่เคยเปิดแท็บตารางเลยในรอบนี้
        (renderTable() ก็เรียกซ้ำอีกชั้นเองอยู่แล้วตอนสลับไปตาราง ไม่เป็นไร เรียกซ้ำได้ ไม่มีผลข้างเคียง) */
     recomputeFormulas();
-    if (view === 'dashboard') renderDashboard();
+    if (view === 'dashboard' || view === 'client') renderDashboard();
     else if (view === 'custom') {
       requestAnimationFrame(function(){ if(currentView==='custom') renderCustomView(); });
     } else renderTable();
@@ -991,7 +995,7 @@
   function escapeAttr(s) { return escapeHtml(s); }
   /* ไอคอน Lucide จาก icons.svg — ใช้ใน HTML ที่ JS สร้างเอง (ปุ่ม/หัวตาราง) แทน emoji */
   /* พื้นหลังของภาพ/PDF ที่ส่งออก = พื้นหลังหน้าตามธีมที่กำลังใช้ */
-  function exportBackground() { try { return getComputedStyle(document.body).backgroundColor || '#FFFFFF'; } catch (e) { return '#FFFFFF'; } }
+  function exportBackground() { if (currentView === 'client') return '#fff'; try { return getComputedStyle(document.body).backgroundColor || '#FFFFFF'; } catch (e) { return '#FFFFFF'; } }
   function uiIcon(name) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + name + '"/></svg>'; }
   function cellEditValue(v, type) {
     if (v === null || v === undefined) return '';
@@ -3899,7 +3903,7 @@
   function renderDashboard() {
     applyDashboardBg();
     if (!state.rows.length) return;
-    window.ReportView.render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
+    (currentView === 'client' ? window.ReportClient : window.ReportView).render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
       setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
       showRow: function (row, title) { state.filters = {}; state.globalQuery = title; $('globalSearch').value = title; state.page = 1; setView('table'); } });
   }
@@ -3998,7 +4002,7 @@
   }
 
   /* ══════════════════ Stage 5: ส่งออก ══════════════════ */
-  function exportFileBase() { return (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
+  function exportFileBase() { return (currentView === 'client' ? t('clientFile') + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
   function buildExportRows() {
     /* จัดรูปแบบวันที่เป็นสตริง yyyy-mm-dd เองตรงๆ แทนที่จะส่ง Date object ดิบเข้า SheetJS —
        กันพฤติกรรมแปลง Date เป็นเลขลำดับวันของ Excel/รูปแบบอื่นที่ควบคุมไม่ได้ ให้ไฟล์ที่ส่งออกอ่านง่าย
@@ -4039,14 +4043,16 @@
   /* หา element ของ view ที่กำลังเปิดอยู่จริงตอนนี้ (แดชบอร์ดอัตโนมัติ หรือ กำหนดเอง) ให้ปุ่ม export/พิมพ์
      ที่ย้ายมาอยู่นอก 2 แท็บนี้แล้วใช้จับภาพจากอันที่ถูกต้องเสมอ — ก่อนหน้านี้ hardcode #dashboardView
      ตัวเดียว กดจากแท็บ "กำหนดเอง" แล้วได้ภาพว่างเปล่า (หรือกดไม่ได้เลยเพราะปุ่มซ่อนไปกับแท็บ) */
-  function activeExportViewEl() { return currentView === 'custom' ? $('customView') : $('dashboardView'); }
+  function activeExportViewEl() { return $({ custom: 'customView', client: 'rcView' }[currentView] || 'dashboardView'); }
   /* ── ซ่อนแถบเครื่องมือ/ตัวเลือก/ตัวกรองที่กดไม่ได้อยู่แล้วชั่วคราวตอนแคปภาพ (html2canvas) — คืนค่ากลับ
      เสมอไม่ว่าจะสำเร็จหรือพลาด กันเผลอค้างซ่อนถาวรถ้า promise reject ═══ */
   function withControlsHidden(fn) {
     var el = activeExportViewEl();
     el.classList.add('hide-controls');
-    if (currentView === 'dashboard') window.ReportView.bake(el);
-    var restore = function () { el.classList.remove('hide-controls'); if (currentView === 'dashboard') renderDashboard(); };
+    var view = currentView, live = view === 'dashboard' || view === 'client';
+    if (view === 'client') window.ReportClient.paper(true, true);
+    if (live) window.ReportView.bake(el);
+    var restore = function () { el.classList.remove('hide-controls'); if (view === 'client') window.ReportClient.paper(false); if (live && currentView === view) renderDashboard(); };
     return fn().then(function (v) { restore(); return v; }, function (e) { restore(); throw e; });
   }
   function exportDashboardImage() {
@@ -4058,24 +4064,39 @@
     });
   }
   /* ตัด canvas เป็นหลายหน้า A4 ถ้าสูงเกิน 1 หน้า — เคลิบเดียวกับ generatePdf() ใน excel.js */
+  /* จุดตัดหน้า: ไม่ตัดกลางการ์ด/แถว/รูป (ชิ้นที่สูงเกินหน้าเองถึงจะยอมตัดข้างใน แต่หัวการ์ดต้องไม่ค้างท้ายหน้า) */
+  function pageBreaks(el, max) {
+    var top = el.getBoundingClientRect().top, H = el.scrollHeight, box = [], cut = [], y = 0, out = [];
+    [].forEach.call(el.querySelectorAll('.card,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
+      var r = e.getBoundingClientRect(), a = r.top - top, b = r.bottom - top; if (!r.height) return;
+      cut.push(a, b); box.push(r.height <= max * .75 ? [a, b] : [a, a + 120]);
+    });
+    while (H - y > max) {
+      var ok = cut.filter(function (c) { return c > y + max * .2 && c <= y + max && !box.some(function (q) { return c > q[0] + 1 && c < q[1] - 1; }); });
+      y = ok.length ? Math.max.apply(null, ok) : y + max; out.push(y);
+    }
+    return out.concat(H);
+  }
   function exportDashboardPdf() {
     var jsPDFctor = window.jspdf && window.jspdf.jsPDF;
     if (!jsPDFctor || !window.html2canvas) { window.print(); return; }
+    var cuts, pw = 210, ph = 297, mg = currentView === 'client' ? 10 : 0; // A4 แนวตั้ง (mm)
     withControlsHidden(function () {
-      return window.html2canvas(activeExportViewEl(), { backgroundColor: exportBackground(), scale: 2 });
+      var el = activeExportViewEl();
+      cuts = pageBreaks(el, (ph - 2 * mg) * el.getBoundingClientRect().width / (pw - 2 * mg));
+      return window.html2canvas(el, { backgroundColor: exportBackground(), scale: 2 });
     }).then(function (canvas) {
-      var pw = 210, ph = 297; // A4 แนวตั้ง (mm)
       var pdf = new jsPDFctor({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      var pxPerMm = canvas.width / pw, pageHpx = Math.floor(ph * pxPerMm), sy = 0, first = true;
-      while (sy < canvas.height - 1) {
-        var sh = Math.min(pageHpx, canvas.height - sy);
+      var pxPerMm = canvas.width / (pw - 2 * mg), k = canvas.height / cuts[cuts.length - 1], sy = 0;
+      cuts.forEach(function (c, i) {
+        var sh = Math.round(c * k) - sy; if (sh < 1) return;
         var c2 = document.createElement('canvas'); c2.width = canvas.width; c2.height = sh;
-        var ctx = c2.getContext('2d'); ctx.fillStyle = exportBackground(); ctx.fillRect(0, 0, c2.width, sh);
+        var ctx = c2.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c2.width, sh);
         ctx.drawImage(canvas, 0, sy, canvas.width, sh, 0, 0, canvas.width, sh);
-        if (!first) pdf.addPage('a4', 'portrait');
-        pdf.addImage(c2.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pw, sh / pxPerMm);
-        sy += sh; first = false;
-      }
+        if (i) pdf.addPage('a4', 'portrait');
+        pdf.addImage(c2.toDataURL('image/jpeg', 0.95), 'JPEG', mg, mg, pw - 2 * mg, sh / pxPerMm);
+        sy += sh;
+      });
       pdf.save(exportFileBase() + '.pdf');
     });
   }
@@ -4103,14 +4124,15 @@
   }
   /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้) */
   function buildDashboardHtmlDoc() {
-    var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, body = $('rdView').cloneNode(true), css = '';
-    [].forEach.call(body.querySelectorAll('.rv-secs,.rv-chips,.rv-bc,.rv-tip,.rv-pmh .btn,.rv-pmh .segmented,.rv-hd button'), function (e) { e.remove(); });
+    var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, client = currentView === 'client', body = $(client ? 'rcView' : 'rdView').cloneNode(true), css = '';
+    if (client) title = escapeHtml(window.ReportClient.title());
+    [].forEach.call(body.querySelectorAll('.rc-ed,.rv-secs,.rv-chips,.rv-bc,.rv-tip,.rv-pmh .btn,.rv-pmh .segmented,.rv-hd button'), function (e) { e.remove(); });
     [].forEach.call(body.querySelectorAll('button'), function (b) { b.tabIndex = -1; });
     [].forEach.call(document.styleSheets, function (s) { if (!s.href || !/\/(theme|report-dashboard\.view)\.css/.test(s.href)) return; [].forEach.call(s.cssRules, function (r) { css += r.cssText + '\n'; }); });
-    var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(a.value) + '"'; }).join(' ');
+    var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(client && a.name === 'data-theme' ? 'light' : a.value) + '"'; }).join(' ');
     return '<!DOCTYPE html><html ' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
-      '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main><h1>' + title + '</h1><p>' +
-      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>' + body.outerHTML + '</main></body></html>';
+      '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main>' + (client ? '' : '<h1>' + title + '</h1><p>' +
+      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main></body></html>';
   }
   /* ตารางของกล่อง "ตาราง" ในแท็บกำหนดเอง แบบ HTML ดิบ (ไม่ผูก event) สำหรับฝังในไฟล์ export แบบสแตนด์อโลน
      ใช้ตรรกะเดียวกับ renderTableWidgetTable() ทุกประการ (โหมดข้อมูล/pivot) แค่ไม่ต้อง wire ตัวกรอง/เรียง */
@@ -4206,7 +4228,7 @@
     lastSavedResume = draft;
     state.reportId = null; state.reportName = null;
     applyReportData({ columns: [], rows: [] });
-    ['dataCard', 'dashboardView', 'customView', 'dashExportToolbar', 'dashBgToolbar', 'statRow'].forEach(function (id) { $(id).style.display = 'none'; });
+    ['dataCard', 'dashboardView', 'clientView', 'customView', 'dashExportToolbar', 'dashBgToolbar', 'statRow'].forEach(function (id) { $(id).style.display = 'none'; });
     $('utilityMenuPanel').hidden = true;
     if (closeActivePopover) closeActivePopover();
     $('fileInput').value = '';
@@ -4215,7 +4237,7 @@
     saved.then(renderReportsList);
   }
   function openExportMenu() {
-    var ids = (currentView === 'table' ? [] : ['exportPdfBtn', 'exportImgBtn', 'exportHtmlBtn', 'printBtn']).concat(['exportXlsxBtn', 'exportCsvBtn']);
+    var ids = (currentView === 'table' ? [] : ['exportPdfBtn', 'exportImgBtn', 'exportHtmlBtn', 'printBtn']).concat(currentView === 'client' ? [] : ['exportXlsxBtn', 'exportCsvBtn']);
     openPopover('<div class="rd-menu">' + ids.map(function (id) { return '<button type="button" class="btn ghost" data-export="' + id + '">' + $(id).innerHTML + '</button>'; }).join('') + '</div>', $('exportMenuBtn'), function (el, close) {
       el.addEventListener('click', function go(e) {
         var b = e.target.closest('[data-export]'); if (!b) return;
@@ -4298,7 +4320,7 @@
     /* สีกราฟเปลี่ยนตามสว่าง/มืด/สีเน้น → วาดมุมมองที่เปิดอยู่ใหม่ */
     if (window.OmeChartTheme) window.OmeChartTheme.onChange(function () {
       if (!state.rows.length) return;
-      if (currentView === 'dashboard') renderDashboard(); else if (currentView === 'custom') renderCustomView();
+      if (currentView === 'dashboard' || currentView === 'client') renderDashboard(); else if (currentView === 'custom') renderCustomView();
     });
     $('backHomeBtn').addEventListener('click', function () { goHome(); });
     $('renameOpenBtn').addEventListener('click', function () { if (state.reportId) renameReport(state.reportId); else saveAsReport(); });
@@ -4315,6 +4337,8 @@
     $('exportImgBtn').addEventListener('click', exportDashboardImage);
     $('exportPdfBtn').addEventListener('click', exportDashboardPdf);
     $('exportHtmlBtn').addEventListener('click', exportDashboardHtml);
+    window.addEventListener('beforeprint', function () { if (currentView === 'client') window.ReportClient.paper(true); });
+    window.addEventListener('afterprint', function () { if (currentView === 'client') window.ReportClient.paper(false); });
     $('addWidgetBtn').addEventListener('click', function () { openAddWidgetPicker($('addWidgetBtn')); });
     $('loadTemplateBtn').addEventListener('click', loadCustomFromDashboard);
     $('customBgBtn').addEventListener('click', function () { openBgPopover('custom', $('customBgBtn')); });

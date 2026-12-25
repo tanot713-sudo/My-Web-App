@@ -1,8 +1,8 @@
 /* report-dashboard.view.css — แดชบอร์ดของ "นำเสนอรายงาน" (วาดโดย report-dashboard.view.js / .map.js) · สีจาก --ome-* เท่านั้น */
-#rdView{--c1:var(--ome-chart-1);--c2:var(--ome-chart-3);--card:var(--ome-surface-1);display:flex;flex-direction:column;gap:var(--ome-sp-4)}
-#rdView small{font-size:var(--ome-fs-xs)}
-#rdView .good{color:var(--ome-ok-ink)} #rdView .bad{color:var(--ome-err-ink)}
-#rdView button{font-family:inherit}
+:is(#rdView,#rcView){--c1:var(--ome-chart-1);--c2:var(--ome-chart-3);--card:var(--ome-surface-1);display:flex;flex-direction:column;gap:var(--ome-sp-4)}
+:is(#rdView,#rcView) small{font-size:var(--ome-fs-xs)}
+:is(#rdView,#rcView) .good{color:var(--ome-ok-ink)} :is(#rdView,#rcView) .bad{color:var(--ome-err-ink)}
+:is(#rdView,#rcView) button{font-family:inherit}
 .rd-bar{display:flex;align-items:center;gap:var(--ome-sp-2);flex:none;min-width:0}
 .rd-tools{position:relative;display:flex;align-items:center;gap:var(--ome-sp-1);flex:none}
 #rdSecs:not(:empty){margin-bottom:var(--ome-sp-3)}
@@ -35,7 +35,7 @@
 .rv-grid>.w3{grid-column:span 3}.rv-grid>.w4{grid-column:span 4}.rv-grid>.w5{grid-column:span 5}.rv-grid>.w6{grid-column:span 6}.rv-grid>.w7{grid-column:span 7}.rv-grid>.w8{grid-column:span 8}.rv-grid>.w12{grid-column:span 12}
 .rv-hd h2{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:var(--ome-fs-lg);font-weight:600;line-height:1.4}
 .rv-hd h2>button.sm{margin:-6px -8px -6px auto}
-#rdView .rv-n{font-weight:500;color:var(--ome-text-2)}
+:is(#rdView,#rcView) .rv-n{font-weight:500;color:var(--ome-text-2)}
 .rv-none{margin:auto;padding:32px 0;text-align:center;color:var(--ome-text-2)}
 .rv-key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 0 8px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
 .rv-key i{display:inline-block;margin-inline-end:6px}
@@ -203,4 +203,63 @@
   .rv-plot{height:230px} .rv-secs{gap:16px} .rv-pair{flex-basis:200px}
   .rv-gl{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:9px 0} .rv-gl .tr{grid-column:1/-1;grid-row:2;height:8px} .rv-gt{padding-top:0} .rv-gt .now{display:none}
   .rv-org .tm{justify-content:flex-start;gap:8px;width:max-content;min-width:100%} .rv-cal th:first-child{width:96px}
+}
+
+/* ══ ฉบับลูกค้า (report-dashboard.client.js) — ขนาดตามความกว้างของเอกสาร ไม่ใช่ของจอ: PDF จากมือถือจึงหน้าตาเท่ากับจากคอม ══ */
+#rcView{container:rc/inline-size;max-width:1040px;margin-inline:auto}
+#rcView .card{margin:0}
+#rcView .rv-hd h2>.rc-ed{margin:-6px -8px -6px auto;font-weight:500}
+.rc-bar{display:flex;justify-content:flex-end}
+.rc-add{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.card.rc-cover{padding:0;overflow:hidden}
+.rc-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-3) var(--ome-sp-5);padding:var(--ome-sp-5)}
+.rc-top>img{max-width:140px;max-height:64px;object-fit:contain}
+.rc-top .grow{flex:1 1 240px;min-width:0}
+.rc-top h2{margin:0;font-size:var(--ome-fs-2xl);line-height:1.35;overflow-wrap:anywhere} .rc-top p{margin:0;color:var(--ome-text-2)}
+.rc-top dl{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2) var(--ome-sp-5);margin:0} .rc-top dt{color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .rc-top dd{margin:0;font-weight:500}
+.rc-score{display:flex;align-items:center;gap:var(--ome-sp-3);padding:var(--ome-sp-3) var(--ome-sp-5);border-top:1px solid var(--ome-border)}
+.rc-score>b{font-size:28px;line-height:1.35;font-variant-numeric:tabular-nums} .rc-score>span{flex:none;color:var(--ome-text-2)}
+.rc-score>div{display:flex;flex:1;gap:4px} .rc-score i{flex:1;height:8px;border-radius:4px;background:var(--ome-err)} .rc-score i.ok{background:var(--ome-ok)}
+#rcView .rc-sum{display:grid;gap:var(--ome-sp-2);margin:0;padding-inline-start:20px;line-height:1.6;list-style:disc}
+.rc-t{width:100%;border-collapse:collapse}
+#rcView .rc-t :is(th,td){border:0;background:none;white-space:normal} #rcView .rc-t .num{white-space:nowrap} .rc-t .pill{min-width:0}
+#rcView :is(.rv-li b,.rv-li small,.rv-cut){overflow:visible;white-space:normal;overflow-wrap:anywhere}
+ .rc-t th,.rc-t td{padding:10px 16px 10px 0;text-align:start;vertical-align:top;overflow-wrap:anywhere} .rc-t :is(th,td):last-child{padding-inline-end:0}
+.rc-t tbody tr{border-top:1px solid var(--ome-border)} .rc-t thead th{color:var(--ome-text-2);font-size:var(--ome-fs-sm);font-weight:500}
+.rc-t .num{text-align:end;font-variant-numeric:tabular-nums} .rc-t .pv{color:var(--ome-text-2)} .rc-t b{font-weight:600} .rc-t td>small{display:block;color:var(--ome-text-2)}
+.rc-more{margin:var(--ome-sp-2) 0 0;color:var(--ome-text-2)}
+.rc-cols{display:flex;align-items:flex-end;gap:clamp(3px,1cqi,14px);min-height:160px}
+.rc-cols>div{display:flex;flex:1 1 0;flex-direction:column;align-items:center;min-width:0} .rc-cols b,.rc-cols small{white-space:nowrap;font-size:var(--ome-fs-xs);font-variant-numeric:tabular-nums} .rc-cols b{font-weight:600} .rc-cols small{color:var(--ome-text-2)}
+.rc-cols i{width:100%;max-width:44px;min-height:1px;margin:3px 0;border-radius:4px 4px 0 0;background:var(--c1)}
+.rc-scr{max-height:460px;overflow-y:auto;scrollbar-width:thin}
+.rc-jobs{display:grid;gap:var(--ome-sp-4);margin-top:var(--ome-sp-4)}
+.rc-job{padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
+.rc-jh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px} .rc-jh b{font-weight:600}
+.rc-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ome-sp-3)} .rc-ph figure{margin:0} .rc-ph figcaption{margin-top:4px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)}
+.rc-ph img{display:block;width:100%;height:200px;object-fit:contain;border-radius:var(--ome-radius-sm);background:var(--ome-surface-2)}
+.rc-ph .rc-ink{height:200px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-sm)}
+.rc-ink{display:block;width:100%} .rc-ink path{fill:none;stroke:var(--ome-text-1);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rc-sign{display:grid;grid-template-columns:1fr 1fr;gap:var(--ome-sp-6);text-align:center} .rc-sign>div{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.rc-sign .ln{width:100%;max-width:300px;height:90px;border-bottom:1px solid var(--ome-text-2)} .rc-sign .rc-ink{height:90px} .rc-sign small{color:var(--ome-text-2)} .rc-sign b{font-weight:600;overflow-wrap:anywhere}
+.rc-pick{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ome-sp-2)} .rc-pick img{max-width:120px;max-height:80px;border-radius:var(--ome-radius-sm)} .rc-pick .input{flex:1 1 180px;min-width:0}
+.rc-lb{font-size:var(--ome-fs-sm);font-weight:500} .rc-pad .rc-ink{aspect-ratio:300/110;border:1px solid var(--ome-border-strong);border-radius:var(--ome-radius-sm);background:var(--ome-surface-1);touch-action:none;cursor:crosshair}
+.rc-cks{display:grid;gap:var(--ome-sp-2)}
+.rc-er{display:grid;gap:var(--ome-sp-3);margin:0 0 var(--ome-sp-4);padding:0 0 var(--ome-sp-4);border:0;border-bottom:1px solid var(--ome-border)} .rc-er legend{padding:0;color:var(--ome-text-2)} .rc-er>[data-del]{justify-self:start;color:var(--ome-err-ink)}
+@container rc (max-width:640px){
+  .rv-grid>.card{grid-column:span 12}
+  .rc-t:not(.rc-res,.rc-sm) thead{display:none} .rc-t:not(.rc-res,.rc-sm) :is(tbody,tr,td){display:block} .rc-t:not(.rc-res,.rc-sm) tr{padding:10px 0} .rc-t:not(.rc-res,.rc-sm) td{padding:2px 0;text-align:start;white-space:normal}
+  .rc-t:not(.rc-res,.rc-sm) td:not([data-l=""])::before{content:attr(data-l) " ";color:var(--ome-text-2)} .rc-t:not(.rc-res,.rc-sm) td.em{display:none}
+  .rc-res .pv{display:none} .rc-res :is(th,td){padding-inline-end:10px}
+  .rc-ph{grid-template-columns:1fr 1fr} .rc-ph .rc-ink,.rc-ph img{height:150px} .rc-sign{gap:var(--ome-sp-4)}
+}
+.hide-controls .rc-ed,.rc-paper .rc-ed{display:none!important}
+.rc-paper .rc-scr :is(th,td){padding-block:6px}
+#rcView.rc-paper{background:var(--ome-surface-1)} .rc-paper .card{border:1px solid var(--ome-border);box-shadow:none}
+.rc-paper .rc-scr{max-height:none;overflow:visible} .rc-paper *{transition:none!important}
+#rcView.rc-fixed{width:900px;max-width:none}
+@media print{
+  @page{margin:12mm}
+  body:has(#rcView.rc-paper)>:not(.page){display:none!important} #rcView{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .rc-ed{display:none!important} #rcView{max-width:none} #rcView .rv-grid{display:block} #rcView .rv-grid>.card{margin-top:var(--ome-sp-4)}
+  #rcView :is(tr,figure,.rv-li,.rv-row,.rc-job,.rc-cover,.rc-sign,.rc-cols){break-inside:avoid} #rcView .rv-hd{break-after:avoid}
 }

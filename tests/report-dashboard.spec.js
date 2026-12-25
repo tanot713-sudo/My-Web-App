@@ -284,3 +284,56 @@ test('โหมดกลางคืนแบบนุ่มมีผลเฉ�
     expect(other[1], a).toBe(other[0]);
   }
 });
+
+test('ฉบับลูกค้า: เทียบเกณฑ์ · ไม่โชว์ชื่อช่าง/ค่าใช้จ่ายจนกว่าจะเลือก · รูป+ลายเซ็นรับงานอยู่ต่อ · ข้อมูลเปลี่ยนแล้วลายเซ็นท้ายเอกสารไม่ขึ้น', async ({ page }) => {
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.click('#viewTabs [data-view="client"]');
+  const doc = page.locator('#rcView'), ok = page.locator('dialog[open] [data-ok]');
+  await expect(doc.locator('[data-c="open"] .rv-li')).toHaveCount(2);
+  await expect(doc).not.toContainText('ช่าง ก');
+  await expect(doc.locator('[data-c="res"]')).not.toContainText('ค่าใช้จ่าย');
+  // เกณฑ์: เวลาเครื่องหยุดจริง 9 ชม.
+  for (const [goal, cls] of [['5', 'err'], ['9', 'ok']]) {
+    await page.click('[data-a="tg"]'); await page.fill('#rc-g-down', goal); await ok.click();
+    await expect(doc.locator('[data-c="res"] tr', { hasText: 'เวลาเครื่องหยุด' }).locator('.pill')).toHaveClass(new RegExp(cls));
+  }
+  await page.click('[data-a="set"]'); await page.fill('#rc-cu', '<b>ลูกค้า</b>'); await page.check('[data-c="names"]'); await page.check('[data-c="money"]'); await page.uncheck('[data-h="trend"]'); await ok.click();
+  await expect(doc.locator('.rc-cover')).toContainText('<b>ลูกค้า</b>'); // เป็นข้อความ ไม่ใช่แท็ก
+  await expect(doc.locator('[data-c="res"]')).toContainText('ค่าใช้จ่าย');
+  await expect(doc.locator('[data-c="ev"]')).toContainText('ช่าง ก');
+  await expect(doc.locator('[data-c="trend"]')).toHaveCount(0);
+  // หลักฐานของงาน
+  const sign = async () => { const s = page.locator('dialog[open] .rc-pad svg'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox(); await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up(); };
+  await page.click('[data-a="ev"]'); await page.click('dialog[open] [data-job="W2"]');
+  await page.setInputFiles('#rc-b', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
+  await expect(page.locator('[data-ph="b"] img')).toBeVisible();
+  await page.fill('#rc-w', 'ผู้ดูแลอาคาร'); await sign(); await ok.click();
+  await expect(doc.locator('.rc-job img, .rc-job .rc-ink')).toHaveCount(2);
+  // ลายเซ็นท้ายเอกสารผูกกับข้อมูล
+  await page.click('[data-a="s:sb"]'); await sign(); await ok.click();
+  await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(1);
+  await page.evaluate(() => { const A = window.TanotDashboard; A.getState().rows[0][A.getState().columns.find((c) => c.label === 'Downtime').key] = 4; A.renderDashboard(); });
+  await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(0);
+  await expect(doc.locator('.rc-sign')).toContainText('ต้องเซ็นใหม่');
+  // ไฟล์ที่ส่ง: ไม่มีปุ่ม/สคริปต์ · บันทึกไปกับรายงาน
+  await page.click('#exportMenuBtn');
+  await expect(page.locator('[data-export="exportXlsxBtn"]')).toHaveCount(0);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-export="exportHtmlBtn"]')]);
+  const html = fs.readFileSync(await dl.path(), 'utf8');
+  expect(html).toContain('data-theme="light"');
+  expect(html.slice(html.indexOf('<body'))).not.toMatch(/<script|<button/i);
+  await expect.poll(async () => { const r = (await db(page, 'current'))[0]; return r && r.rv.client.ev.W2 && r.rv.client.ev.W2.w; }).toBe('ผู้ดูแลอาคาร');
+});
+
+test('ฉบับลูกค้า: ทุกแบบรายงานเปิดได้ ไม่ล้นจอ 390', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
+    await openSheet(page, k, rdSheet(k));
+    await page.evaluate((v) => { window.TanotDashboard.getState().domainOverride = v; }, k);
+    await page.click('#viewTabs [data-view="client"]');
+    await expect(page.locator('#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
+    expect(await page.locator('#rcView').innerText(), k).not.toMatch(/undefined|NaN|\[object/);
+    await page.click('#backHomeBtn');
+  }
+});

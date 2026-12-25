@@ -478,6 +478,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
     <div class="rd-bar">
       <div class="segmented rd-views" id="viewTabs" role="tablist">
         <button type="button" class="tab" role="tab" aria-selected="false" data-view="dashboard" data-i18n="tabDashboard">แดชบอร์ด</button>
+        <button type="button" class="tab" role="tab" aria-selected="false" data-view="client" data-i18n="tabClient">ฉบับลูกค้า</button>
         <button type="button" class="tab" role="tab" aria-selected="false" data-view="custom" data-i18n="tabCustom">กำหนดเอง</button>
         <button type="button" class="tab on" role="tab" aria-selected="true" data-view="table" data-i18n="tabTable">ข้อมูล</button>
       </div>
@@ -635,6 +636,8 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
     <div id="rdView" data-i18n-skip></div>
   </div>
 
+  <div id="clientView" style="display:none"><div id="rcView" data-i18n-skip></div></div>
+
   <div id="customView" style="display:none" class="custom-dashboard-shell">
     <div class="custom-tools-bar">
       <button type="button" class="btn ghost icon utility-hamburger custom-tools-trigger" id="customToolsBtn" aria-label="Open custom dashboard tools" aria-expanded="false"><svg class="ome-icon"><use href="icons.svg#i-menu"/></svg></button>
@@ -699,6 +702,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 <script src="report-dashboard.utils.js" defer></script>
 <script src="report-dashboard.model.js" defer></script>
 <script src="report-dashboard.view.js" defer></script>
+<script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
 <script src="report-dashboard.bi-plus.js" defer></script>

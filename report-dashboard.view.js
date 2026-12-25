@@ -135,15 +135,16 @@
   }
 
   /* ── กล่องของแต่ละแบบรายงาน: คืน [กว้าง, หัว, เนื้อ] หรือ null ── */
-  function dimCard(i) {
+  function dimVals(i, k) {
     var d = m.dims[i]; if (!d) return null;
-    var k = kpi(), alt = { net: 'exp', save: 'exp', since: 'jobs' }[k.id]; if (alt) k = m.kpis.filter(function (q) { return q.id === alt; })[0] || k;
+    var alt = { net: 'exp', save: 'exp', since: 'jobs' }[k.id]; if (alt) k = m.kpis.filter(function (q) { return q.id === alt; })[0] || k;
     if (k.id === 'since') return null;
     var r = rng(), v = M.group(rowsAll(d[0]), d[0], function (a) { return kv(k, a, r); }).filter(function (q) { return q.v != null && (k.pct || q.v); });
     if (v.length < 2) return null;
     var worst = (k.pct || !k.add) && k.good; v.sort(function (a, b) { return worst ? (a.v - b.v) * k.good : b.v - a.v; });
-    return [4, esc(gap(L(k.l) + (app.lang() === 'en' ? ' by ' : 'ตาม') + L(d[1]))), bars(v, k, d[0])];
+    return { k: k, v: v, h: esc(gap(L(k.l) + (app.lang() === 'en' ? ' by ' : 'ตาม') + L(d[1]))) };
   }
+  function dimCard(i) { var q = dimVals(i, kpi()); return q && [4, q.h, bars(q.v, q.k, m.dims[i][0])]; }
   var CARD = {
     main: function () {
       if (!m.dated || perList().length < 2) return null; var k = kpi(), d = delta(k), h;
@@ -485,14 +486,18 @@
     el.innerHTML = '<div class="card rv-none"><span class="spinner"></span></div>'; if (mapWait) return;
     mapWait = document.createElement('script'); mapWait.src = 'report-dashboard.map.js'; mapWait.onload = placeMap; mapWait.onerror = function () { mapWait = null; var q = $('rvPlace'); if (q) q.innerHTML = '<div class="card">' + none(L('โหลดแผนที่ไม่ได้ ลองใหม่เมื่อมีอินเทอร์เน็ต', 'Could not load the map. Try again when online.')) + '</div>'; }; document.head.appendChild(mapWait);
   }
-  function render(a) {
+  /* เตรียมโมเดล + แถวตามตัวกรอง (ใช้ร่วมกับ report-dashboard.client.js) · คืน false = ไม่มีข้อมูล */
+  function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
-    var host = $('rdView'); unhint();
-    if (!host.__wired) { host.__wired = 1; host.addEventListener('click', onClick); $('rdSecs').addEventListener('click', onClick); host.addEventListener('change', onChange); if (w.ResizeObserver) { ro = new ResizeObserver(function () { var x = host.clientWidth; if (x && x !== W0) { W0 = x; draw(); if (w.ReportMap) w.ReportMap.redraw(); } }); ro.observe(host); } }
-    m = M.build(st.columns, st.rows, st.domainOverride || '');
-    if (!m.rows.length) { host.innerHTML = '<div class="card">' + none(L('ไฟล์นี้ยังไม่มีข้อมูล', 'This file has no data yet')) + '</div>'; syncBar(); return; }
+    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false;
     memo = { all: null, now: null }; memo.all = rowsAll(); memo.now = rowsIn();
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
+    return true;
+  }
+  function render(a) {
+    var host = $('rdView'); unhint();
+    if (!host.__wired) { host.__wired = 1; host.addEventListener('click', onClick); $('rdSecs').addEventListener('click', onClick); host.addEventListener('change', onChange); if (w.ResizeObserver) { ro = new ResizeObserver(function () { var x = host.clientWidth; if (x && x !== W0) { W0 = x; draw(); if (w.ReportMap) w.ReportMap.redraw(); } }); ro.observe(host); } }
+    if (!prep(a)) { host.innerHTML = '<div class="card">' + none(L('ไฟล์นี้ยังไม่มีข้อมูล', 'This file has no data yet')) + '</div>'; syncBar(); return; }
     var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'a', 'org'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
     host.setAttribute('data-sec', sec); var nx = nav.firstChild ? nav.firstChild.scrollLeft : 0; nav.innerHTML = S.length ? secNav(S, cs) : '';
     host.innerHTML = subNav(S, cs) +
@@ -522,5 +527,6 @@
   /* สรุปเป็นข้อความ/ตัวเลขสำหรับกล่องในแท็บกำหนดเองและไฟล์ส่งออก */
   function summary() { return m ? m.kpis.map(function (k) { var d = delta(k); return { id: k.id, label: L(k.l), value: kf(k, d.c), unit: unit(k), note: d.s }; }) : []; }
 
-  w.ReportView = { render: render, draw: draw, bake: bake, summary: summary, model: function () { return m; }, hasData: function () { return !!m; } };
+  w.ReportView = { render: render, draw: draw, bake: bake, summary: summary, model: function () { return m; }, hasData: function () { return !!m; },
+    kit: { prep: prep, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, row: row, per1: per1, grid: grid, syncBar: syncBar } };
 })(window);
