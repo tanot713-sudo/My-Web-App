@@ -321,11 +321,11 @@
       },
       kpis: [
         { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.kd === 'emp'; }); }, at: function (r, d) { return r.filter(function (x) { return hrIn(x, d); }).length; }, c: function (r, ctx) { return r.filter(function (x) { return hrIn(x, ctx.now); }).length; } },
-        { id: 'hire', l: ['เข้าใหม่', 'Joined'], u: ['คน', 'people'], add: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: count },
-        { id: 'exit', l: ['ลาออก', 'Left'], u: ['คน', 'people'], dt: 'end', add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.kd === 'emp' && x.end; }); }, c: count },
+        { id: 'hire', l: ['เข้าใหม่', 'Joined'], u: ['คน', 'people'], add: 1, y1: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: count },
+        { id: 'exit', l: ['ลาออก', 'Left'], u: ['คน', 'people'], dt: 'end', add: 1, y1: 1, good: -1, on: function (r) { return some(r, function (x) { return x.kd === 'emp' && x.end; }); }, c: count },
         { id: 'train', l: ['อบรมครบ', 'Training done'], u: ['%', '%'], pct: 1, good: 1, snap: 1, on: function (r) { return some(r, function (x) { return x.train; }); }, c: function (r) { var a = r.filter(function (x) { return !x.gone && x.train; }); return a.length ? 100 * a.filter(function (x) { return trained(x.train); }).length / a.length : null; } }
       ],
-      cards: ['main', 'dim0', 'hrtodo', 'pair', 'dim1', 'dim2'], pair: [['เข้าใหม่', 'Joined'], ['ลาออก', 'Left']], barKpi: 'head'
+      cards: ['hrtodo', 'dim0', 'main', 'pair', 'dim1', 'dim2'], pair: [['เข้าใหม่', 'Joined'], ['ลาออก', 'Left']], barKpi: 'head'
     },
     itops: {
       icon: 'cpu', l: ['งานไอที', 'IT support'],
@@ -478,7 +478,7 @@
     /* ช่วงเวลาของข้อมูล: จบที่เดือนล่าสุดที่มีข้อมูลและไม่เกินวันนี้ */
     var lo = Infinity, hi = -Infinity, hiAll = -Infinity;
     m.rows.forEach(function (x) { [x.d, x.end].forEach(function (d) { if (!d) return; lo = Math.min(lo, +d); hiAll = Math.max(hiAll, +d); if (d <= now) hi = Math.max(hi, +d); }); });
-    if (hi === -Infinity) hi = hiAll;
+    if (hi === -Infinity) hi = hiAll; else if (id === 'hr') hi = +now; // ทะเบียนพนักงานดู ณ วันนี้ ไม่ใช่วันเข้า–ออกล่าสุด
     m.dated = lo !== Infinity; m.first = m.dated ? new Date(Math.min(lo, hi)) : null; m.last = m.dated ? new Date(hi) : null;
     m.span = m.dated ? mi(m.last) - mi(m.first) + 1 : 0;
     m.unit = !m.dated ? null : (m.last - m.first) / DAY <= 45 ? 'd' : m.span > 36 ? 'y' : 'm';
@@ -515,7 +515,7 @@
     var o = {}; rows.forEach(function (x) { var k = x.dim[dim]; if (k) (o[k] = o[k] || []).push(x); });
     return Object.keys(o).map(function (k) { return { k: k, v: f(o[k]), rows: o[k] }; });
   }
-  function defaultPer(m) { return m.span >= 12 && m.unit === 'm' ? 6 : 'all'; }
+  function defaultPer(m) { return m.tpl === 'hr' && m.span > 12 ? 12 : m.span >= 12 && m.unit === 'm' ? 6 : 'all'; }
 
   /* ── SLA ── เป้า {arrive, restore, fix} เป็นชั่วโมง แยกตามความสำคัญ ('*' = ทุกระดับ) · เหลือกี่ชั่วโมงนับจากเวลาแจ้ง */
   var SLA = [['arrive', 'arr', 'start'], ['restore', 'back2', 'rest'], ['fix', 'fix', 'end']];

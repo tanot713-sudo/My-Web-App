@@ -85,8 +85,10 @@
   function kv(k, rows, r) { return M.value(m, k, rows, r); }
   function kf(k, v) { return v == null ? '–' : big(v, k.dg); }
   function unit(k) { return L(k.u); }
+  /* k.y1 (เข้าใหม่/ลาออก): ดู "ทั้งหมด" = นับ 12 เดือนล่าสุด ไม่งั้นได้จำนวนคนที่เคยเข้ามาทุกคน */
+  function y1(k) { return !!k.y1 && m.dated && per() === 'all' && !monB(); }
   function delta(k) {
-    var c = kv(k, memo.all, rng()), prev = !k.snap && !m.spec.still && (per() !== 'all' || monB()) ? rng(1) : null, p = prev ? kv(k, memo.all, prev) : null, d = c == null || p == null ? null : k.pct ? c - p : p ? 100 * (c - p) / Math.abs(p) : null;
+    var c = kv(k, memo.all, y1(k) ? M.range(m, 12) : rng()), prev = y1(k) ? M.range(m, 12, 1) : !k.snap && !m.spec.still && (per() !== 'all' || monB()) ? rng(1) : null, p = prev ? kv(k, memo.all, prev) : null, d = c == null || p == null ? null : k.pct ? c - p : p ? 100 * (c - p) / Math.abs(p) : null;
     var z = d != null && Math.abs(d) < .5;
     return { c: c, p: p, z: z, d: d, cls: d == null || z || !k.good ? '' : d * k.good > 0 ? 'good' : 'bad', s: d == null ? '' : z ? L('เท่าเดิม', 'No change') : (d > 0 ? L('เพิ่มขึ้น ', 'Up ') : L('ลดลง ', 'Down ')) + num(Math.max(1, Math.abs(d))) + (k.pct ? L(' จุด', ' pts') : '%') };
   }
@@ -145,7 +147,7 @@
     var d = m.dims[i]; if (!d) return null;
     var alt = { net: 'exp', save: 'exp', since: 'jobs' }[k.id]; if (alt) k = m.kpis.filter(function (q) { return q.id === alt; })[0] || k;
     if (k.id === 'since') return null;
-    var r = rng(), v = M.group(rowsAll(d[0]), d[0], function (a) { return kv(k, a, r); }).filter(function (q) { return q.v != null && (k.pct || q.v); });
+    var r = y1(k) ? M.range(m, 12) : rng(), v = M.group(rowsAll(d[0]), d[0], function (a) { return kv(k, a, r); }).filter(function (q) { return q.v != null && (k.pct || q.v); });
     if (v.length < 2) return null;
     var worst = (k.pct || !k.add) && k.good; v.sort(function (a, b) { return worst ? (a.v - b.v) * k.good : b.v - a.v; });
     return { k: k, v: v, h: esc(gap(L(k.l) + (app.lang() === 'en' ? ' by ' : 'ตาม') + L(d[1]))) };
@@ -156,7 +158,7 @@
       if (!m.dated || perList().length < 2) return null; var k = kpi(), d = delta(k), h; if (k.flat) return null;
       if (k.snap && !perList().some(function (b) { return k.c(memo.all.filter(function (x) { return x.d && x.d >= b.from && x.d <= b.to; }), { now: m.now }); })) return null;
       if (k.snap) h = L(k.l) + (app.lang() === 'en' ? ': ' + kf(k, d.c) : ' ' + kf(k, d.c) + ' ' + unit(k));
-      else if (d.s) h = app.lang() === 'en' ? L(k.l) + ': ' + d.s.toLowerCase() + ' from ' + spanText() : L(k.l) + (d.z ? 'เท่ากับ' : d.s + ' จาก') + (monB() ? '' : ' ') + spanText();
+      else if (d.s && !y1(k)) h = app.lang() === 'en' ? L(k.l) + ': ' + d.s.toLowerCase() + ' from ' + spanText() : L(k.l) + (d.z ? 'เท่ากับ' : d.s + ' จาก') + (monB() ? '' : ' ') + spanText();
       else h = L(k.l) + { m: L('รายเดือน', ' by month'), y: L('รายปี', ' by year'), d: L('รายวัน', ' by day') }[perList()[0].u];
       var pv = !k.snap && per() !== 'all' && M.range(m, per(), 1);
       h = gap(h); return [8, h, (k.at ? '' : k.snap ? key([['sq c1', L('แยกตามวันที่เริ่ม', 'By start date')]]) : pv ? key([['ln', L(per() + ' เดือนนี้', 'Last ' + per() + ' months')], ['ln p', L(per() + ' เดือนก่อน', 'Previous ' + per())]]) : '') + '<div class="rv-plot"></div>'];
@@ -411,7 +413,7 @@
       var d = delta(k), nt = '', cls = '', q = k.note && k.note(k.snap || m.spec.still ? memo.all : memo.now);
       if (k.goal && d.c != null) { var ok = (d.c - k.goal) * k.good >= 0; nt = (ok ? L('ถึงเป้า ', 'Meets ') : L('ยังไม่ถึงเป้า ', 'Below ')) + k.goal + '%'; cls = ok ? 'good' : 'bad'; }
       else if (q) nt = L(q[0]) + big(q[1]) + q[2]; else if (k.snap && m.dated) nt = L('ณ วันนี้', 'As of today'); else { nt = d.s; cls = d.cls; }
-      return '<button type="button" class="rv-kpi tile" data-k="' + k.id + '" aria-pressed="' + (k === cur) + '"' + tip(k.id) + '><span>' + esc(L(k.l)) + '</span><b class="' + (k.bad0 && d.c > 0 ? 'bad' : '') + '">' + kf(k, d.c) + '<small>' + esc(unit(k)) + '</small></b><span class="' + cls + '">' + (nt || '&nbsp;') + '</span></button>';
+      return '<button type="button" class="rv-kpi tile" data-k="' + k.id + '" aria-pressed="' + (k === cur) + '"' + tip(k.id) + '><span>' + esc(L(k.l)) + (y1(k) ? L(' 12 เดือน', ', 12 months') : '') + '</span><b class="' + (k.bad0 && d.c > 0 ? 'bad' : '') + '">' + kf(k, d.c) + '<small>' + esc(unit(k)) + '</small></b><span class="' + cls + '">' + (nt || '&nbsp;') + '</span></button>';
     }).join('') + '</div>';
   }
   function chips() {
@@ -460,7 +462,7 @@
     if (!d) { d = document.createElement('dialog'); d.id = 'rvSide'; d.className = 'dialog rv-side'; d.setAttribute('aria-labelledby', 'rvSideT'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.close(); }); }
     var F = m.columns.filter(function (c) { return x.raw[c.key] != null && x.raw[c.key] !== '' && !seen[c.key]; }).map(function (c) { var v = x.raw[c.key], t = v instanceof Date ? v.getHours() || v.getMinutes() : 0; return [esc(c.label), v instanceof Date ? day(v) + (t ? ' ' + v.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : '') : typeof v === 'number' ? num(v, 2) : esc(v)]; });
     if (m.tpl === 'hr' && w.ReportHr) F = w.ReportHr.guard(F);
-    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + (m.tpl === 'risk' && w.ReportRisk ? w.ReportRisk.extra(x) : '') + (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.extra(x) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.extra(x) : '') + kvl(F) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
+    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + (m.tpl === 'risk' && w.ReportRisk ? w.ReportRisk.extra(x) : '') + (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.extra(x) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.extra(x) : '') + (m.tpl === 'hr' && F.length ? '<details class="disclosure rv-raw"><summary>' + L('ข้อมูลจากไฟล์', 'From the file') + '</summary><div class="disclosure-body">' + kvl(F) + '</div></details>' : kvl(F)) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
     if (w.ReportMnt) w.ReportMnt.share(d, x); if (w.ReportClient) w.ReportClient.job(d, x, app, function () { detail(m.rows.concat(m.xt).filter(function (q) { return q.i === x.i; })[0] || x); }); if (m.tpl === 'legal' && w.ReportLaw) w.ReportLaw.foot(d, x, detail); if (m.tpl === 'risk' && w.ReportRisk) w.ReportRisk.foot(d, x, detail); if (m.tpl === 'hr' && w.ReportHr) w.ReportHr.foot(d, x, detail); d.onclick = function (e) { var b = e.target.closest('[data-row]'), v = b && m.rows.concat(m.xt).filter(function (q) { return q.i === +b.getAttribute('data-row'); }); if (v && v.length) detail(b.hasAttribute('data-xt') ? v[v.length - 1] : v[0]); }; d.querySelector('[data-tb]').onclick = function () { d.close(); var y = x.nt ? x.of : x; app.showRow(y.raw, y.t); };
     if (!d.open) d.showModal(); d.querySelector('.dialog-body').scrollTop = 0;
   }
@@ -515,13 +517,14 @@
     var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'org', 'a'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
     host.setAttribute('data-sec', sec); var nx = nav.firstChild ? nav.firstChild.scrollLeft : 0; nav.innerHTML = S.length ? secNav(S, cs) : '';
     host.innerHTML = subNav(S, cs) +
-      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
+      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
     if (same) [].forEach.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q, i) { if (keep[i] && keep[i][0] === q.className) { q.scrollLeft = keep[i][1]; q.scrollTop = keep[i][2]; } });
     var on = nav.querySelector('[aria-pressed="true"]'); if (on) on.parentNode.scrollLeft = same ? nx : on.offsetLeft - on.parentNode.offsetLeft - 40;
     if (sel) [].some.call(document.querySelectorAll('#rdSecs [data-' + sel + '],#rdView [data-' + sel + ']'), function (q) { if (q.getAttribute('data-' + sel) === sv && q.getAttribute('data-val') === dv) { q.focus({ preventScroll: true }); return true; } });
     syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportFin) w.ReportFin.sync(); if (w.ReportSafe) w.ReportSafe.sync(); if (w.ReportHr) w.ReportHr.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
   }
   function syncBar() {
+    var ct = document.querySelector('#viewTabs [data-view="client"]'); if (ct && w.ReportClient) ct.textContent = w.ReportClient.name();
     var b = $('rdFilterBtn'); if (!b) return; var n = filterCount(), t = m.spec.still || !m.dated ? L('ตัวกรอง', 'Filter') : per() === 'all' ? L('ทั้งหมด', 'All dates') : L(per() + ' เดือน', per() + ' months');
     t += n ? ' (' + n + ')' : ''; b.querySelector('span').textContent = t; b.setAttribute('aria-label', L('ตัวกรอง', 'Filter') + ' ' + t); b.onclick = function () { openFilter(b); };
   }
@@ -543,5 +546,5 @@
   function summary() { return m ? m.kpis.map(function (k) { var d = delta(k); return { id: k.id, label: L(k.l), value: kf(k, d.c), unit: unit(k), note: d.s }; }) : []; }
 
   w.ReportView = { render: render, draw: draw, bake: bake, summary: summary, model: function () { return m; }, hasData: function () { return !!m; },
-    kit: { prep: prep, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
+    kit: { prep: prep, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, detail: detail, y1: y1, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
 })(window);
