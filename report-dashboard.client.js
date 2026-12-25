@@ -21,7 +21,7 @@
   function pkey() { var r = K.rng(), d = r ? r[1] : K.m().dated ? K.m().last : K.m().now; return K.iso(d).slice(0, 7); }
   /* งวดใหม่ที่ยังไม่มีอะไร: แผนแก้ที่รับปากไว้ในงวดก่อนหน้ามาเป็นรายการให้ติดตาม */
   function carried() { var k = pkey(), o = Object.keys(C.p).filter(function (q) { return q < k && (C.p[q].plan || []).length; }).sort().pop(); return o ? C.p[o].plan.map(function (x) { return { t: x.x || x.t, ok: false }; }) : []; }
-  function items(id) { return P[id] || (id === 'prom' ? carried() : []); }
+  function items(id) { return P[id] || (id === 'prom' ? carried() : id === 'plan' && w.ReportMnt && K.m().tpl === 'maintenance' ? w.ReportMnt.fixes() : []); } // แผนแก้: ยังไม่ได้เขียน = วิธีป้องกันของเครื่องที่เสียซ้ำ
   function dt(s) { return s ? day(M.date(s)) : ''; }
 
   /* ── ตัวเลขเทียบเกณฑ์ ── */
@@ -83,6 +83,10 @@
     add('res', 12, g ? L('ผลเทียบเกณฑ์', 'Results against targets') : L('ตัวเลขหลัก', 'Key figures'), table('rc-res', [[L('รายการ', 'Item')], g && [L('เกณฑ์', 'Target'), 'num'], [L('งวดนี้', 'This period'), 'num'], pv && [L('งวดก่อน', 'Previous'), 'num pv'], g && [L('ผล', 'Result'), 'num']].filter(Boolean), R.map(function (r) {
       return [esc(r.l), g && (r.g == null ? '' : (r.good > 0 ? '≥ ' : '≤ ') + num(r.g, 2) + ' ' + esc(r.u)), '<b>' + r.v + '</b> ' + esc(r.u), pv && r.p, g && (r.ok == null ? '' : r.ok ? pill('ok', L('ผ่าน', 'Met')) : pill('err', L('ไม่ผ่าน', 'Not met')))].filter(function (c) { return c !== false; });
     })), R.some(function (r) { return r.good; }) ? edit('tg', L('ตั้งเกณฑ์', 'Set targets')) : '');
+    if (m.tpl === 'maintenance' && w.ReportMnt) {
+      var ct = w.ReportMnt.terms(0), lw = M.inspections(memo.all).slice(0, 15); add('terms', lw.length ? 5 : 12, L('ขอบเขตสัญญา', 'Contract scope'), ct.length && '<dl class="rv-kv">' + ct.map(function (q) { return '<dt>' + q[0] + '</dt><dd>' + q[1] + '</dd>'; }).join('') + '</dl>');
+      add('law', ct.length ? 7 : 12, L('ตรวจตามกฎหมายและสอบเทียบ', 'Required checks and calibration'), lw.map(function (q) { var n = Math.round((M.dayStart(q.d) - M.dayStart(m.now)) / M.DAY); return line(esc(w.ReportMnt.lawName(q.x)), esc(q.x.eqno || q.x.t), pill(n < 0 ? 'err' : n <= 30 ? 'warn' : '', (n < 0 ? L('เลยกำหนด ', 'Overdue since ') : L('ครบ ', 'Due ')) + day(q.d))); }).join(''));
+    }
     if (memo.pm && memo.cm) add('work', 12, L('งานตามแผนและงานซ่อม', 'Planned work and repairs'), table('rc-sm', [[L('งาน', 'Work')], [L('ทั้งหมด', 'All'), 'num'], [L('เสร็จ', 'Done'), 'num'], [L('ค้าง', 'Open'), 'num']], [[true, L('ตรวจตามแผน (PM)', 'Planned (PM)')], [false, L('ซ่อม (CM)', 'Repairs (CM)')]].map(function (q) { var r = memo.now.filter(function (x) { return x.pm === q[0]; }), c = function (v) { return num(r.filter(function (x) { return x.open === v; }).length); }; return [q[1], num(r.length), c(false), c(true)]; })));
     var o = memo.all.filter(function (x) { return x.open === true; }).sort(function (a, b) { return (a.due || Infinity) - (b.due || Infinity); });
     if (o.length) add('open', 12, L('งานที่ยังไม่เสร็จ', 'Not finished yet') + ' <small class="rv-n">' + num(o.length) + '</small>', o.slice(0, 15).map(function (x) { var p = K.pillDue(x); return line(esc(x.t), [where(x), esc(x.st)].filter(Boolean).join(' · '), pill(p[0], esc(p[1]))); }).join('') + (o.length > 15 ? '<p class="rc-more">' + L('และอีก ' + num(o.length - 15) + ' งาน', 'and ' + num(o.length - 15) + ' more') + '</p>' : ''));
@@ -121,7 +125,7 @@
   }
   /* ลายเซ็นท้ายเอกสารผูกกับข้อมูลที่เซ็น: ข้อมูล/ข้อความ/เกณฑ์เปลี่ยน = ลายเซ็นไม่ขึ้นจนกว่าจะเซ็นใหม่ */
   function print() {
-    var s = JSON.stringify([K.memo().now.map(function (x) { return [x.t, x.st, x.end ? +x.end : 0, x.cost, x.down, x.act]; }), P.sum, P.ask, P.plan, P.prom, P.bill, C.tg, C.no, C.cu, K.rv().sla]), h = 5381;
+    var s = JSON.stringify([K.memo().now.map(function (x) { return [x.t, x.st, x.end ? +x.end : 0, x.cost, x.down, x.act]; }), P.sum, P.ask, items('plan'), P.prom, P.bill, C.tg, C.no, C.cu, K.rv().sla, K.rv().ct]), h = 5381;
     for (var i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h;
   }
 

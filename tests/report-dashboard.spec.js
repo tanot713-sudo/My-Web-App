@@ -337,3 +337,77 @@ test('ฉบับลูกค้า: ทุกแบบรายงานเป
     await page.click('#backHomeBtn');
   }
 });
+
+/* ───── ซ่อมบำรุง: สัญญา ประกัน เสียซ้ำ ตรวจตามกฎหมาย ใบอนุญาต การเดินทาง ───── */
+const MX = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'ค่าอะไหล่', 'ค่าแรง', 'สถานะ', 'ผู้รับผิดชอบ', 'สาเหตุ', 'ชื่ออะไหล่', 'สถานที่', 'ค่าเดินทาง', 'ระยะทาง', 'การคิดเงิน', 'วันที่ติดตั้ง', 'อายุใช้งาน', 'ราคาเครื่อง', 'ประกันถึง', 'วิธีป้องกัน', 'รายการตรวจตามกฎหมาย', 'ตรวจครั้งถัดไป', 'งานเสี่ยง', 'เลขที่ใบอนุญาต', 'ใบอนุญาตหมดอายุ'],
+  ['P1', 'PM', 'LIFT-1', at(9, 1), at(9, 2), at(9, 2), at(9, 2, 10), 0, 100, 'เสร็จ', 'ช่าง ก', '', '', 'ศูนย์ 1', 500, 40, '', at(1, 1), 15, 100000, at(12, 31), '', 'ตรวจลิฟต์ประจำปี', at(9, 20), '', '', null],
+  ['P2', 'PM', 'PUMP-1', at(9, 1), at(9, 2), at(9, 2), at(9, 2, 12), 0, 100, 'เสร็จ', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 40, '', null, null, 10000, null, '', '', null, '', '', null],
+  ['C1', 'CM', 'PUMP-1', at(9, 5), at(9, 8), at(9, 5), at(9, 6), 4000, 0, 'เสร็จ', 'ช่าง ข', 'ไฟตก', 'บอร์ด', 'ศูนย์ 2', 700, 90, 'คิดเพิ่ม', null, null, 10000, null, '', '', null, '', '', null],
+  ['C2', 'CM', 'PUMP-1', at(10, 5), at(10, 8), at(10, 5), at(10, 6), 1500, 0, 'เสร็จ', 'ช่าง ข', 'ไฟตก', 'ลูกปืน', 'ศูนย์ 2', 700, 90, 'ในสัญญา', null, null, 10000, null, '', '', null, '', '', null],
+  ['C3', 'CM', 'LIFT-1', at(10, 7), at(10, 9), at(10, 7), at(10, 7, 12), 900, 0, 'เสร็จ', 'ช่าง ข', 'สึก', 'สายพาน', 'ศูนย์ 2', 0, 0, 'ในสัญญา', at(1, 1), 15, 100000, at(12, 31), '', '', null, '', '', null],
+  ['P3', 'PM', 'LIFT-1', at(10, 8), at(10, 20), null, null, 0, 0, 'เปิด', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 0, '', null, null, null, null, '', '', null, 'ที่สูง', '', null],
+  ['P4', 'PM', 'PUMP-1', at(10, 8), at(10, 22), null, null, 0, 0, 'เปิด', 'ช่าง ก', '', '', 'ศูนย์ 1', 0, 0, '', null, null, null, null, '', '', null, 'งานไฟฟ้า', 'PTW-9', at(10, 1)]];
+
+test('โมเดลซ่อมบำรุง: เวลาทำการ · เตือนก่อนเกิน SLA · ประกัน/ควรเปลี่ยน · เที่ยวเดินทาง · ตรวจตามกฎหมาย', () => {
+  const cols = MX[0].map((l, i) => ({ key: 'c' + i, label: l })), m = M.build(cols, MX.slice(1).map((r) => Object.fromEntries(r.map((v, i) => ['c' + i, v]))), 'maintenance');
+  const by = (id) => m.rows.find((x) => x.id === id);
+  expect(Object.keys(M.matchRoles(cols, M.SPEC.maintenance.roles)).length).toBe(MX[0].length); // ทุกหัวคอลัมน์มีเจ้าของคนเดียว
+  expect(by('C1').cost).toBe(4700); expect(by('C1').extra).toBe(true); expect(by('C2').extra).toBe(false); expect(by('P1').extra).toBeNull();
+  expect(M.trips(m.rows)).toBe(3); // P1+P2 คนเดียวกัน ที่เดียวกัน วันเดียวกัน = เที่ยวเดียว
+  expect(M.together(m.rows).map((g) => [g.k, g.r.length])).toEqual([['ศูนย์ 1', 2]]);
+  const now = new Date(2026, 9, 10), u = Object.fromEntries(M.units(m.rows, now).map((q) => [q.k, q]));
+  expect(u['LIFT-1'].claim).toBe(900); expect(u['LIFT-1'].why).toEqual([]); expect(u['PUMP-1'].why).toEqual(['cost']); // 5,500 ≥ ครึ่งของ 10,000
+  expect(M.inspections(m.rows).map((q) => q.x.id)).toEqual(['P1']);
+  // ศุกร์ 16:00 + 2 ชม.ทำการ = จันทร์ 09:00 (08:00–17:00 หยุดเสาร์อาทิตย์)
+  const cal = { from: 8, to: 17, off: (d) => d.getDay() % 6 === 0 }, fri = new Date(2026, 9, 9, 16), mon = new Date(2026, 9, 12, 9);
+  expect(M.addWork(fri, 2, cal)).toEqual(mon); expect(M.workHours(fri, mon, cal)).toBe(2); expect(M.addWork(fri, 2, null)).toEqual(new Date(2026, 9, 9, 18));
+  const job = { open: true, rep: fri, pri: '', arr: 1, back2: null, fix: null }, sla = {}; sla[''] = { fix: 4 };
+  const al = M.slaAlerts([job], sla, fri, null).filter((q) => q.kind === 'fix');
+  if (al.length) expect(al.map((q) => [q.lv, (q.at - fri) / 36e5])).toEqual([[1, 3], [2, 3.6]]);
+  else throw new Error('ไม่มีการเตือน');
+});
+
+test('ซ่อมบำรุง: สัญญา ประกัน วิธีกันเสียซ้ำ ตรวจตามกฎหมาย ใบอนุญาต ค่าเดินทาง ขึ้นเฉพาะเมื่อมีข้อมูล และอยู่ต่อหลังรีโหลด', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'ซ่อม', MX);
+  expect(await page.locator('#rdSecs [data-sec]').count()).toBeLessThanOrEqual(5);
+  const cell = (t) => page.locator('#rdView .rv-kpi').filter({ hasText: t });
+  await page.click('#utilityHamburgerBtn'); await page.click('[data-trigger="contractBtn"]');
+  await page.fill('#rm-e', '2026-10-30'); await page.selectOption('#rm-hrs', 'biz'); await page.fill('#rm-pm', '12');
+  await page.fill('#rm-from', '17:00'); await page.fill('#rm-to', '08:00'); await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('dialog[open] .form-msg')).not.toBeEmpty(); // เวลากลับด้าน = ไม่บันทึก
+  await page.fill('#rm-from', '08:00'); await page.fill('#rm-to', '17:00'); await page.click('dialog[open] [data-ok]');
+  const ct = page.locator('#rdView .card').filter({ has: page.locator('[data-a="ct"]') });
+  await expect(ct).toContainText('เหลือ 20 วัน'); await expect(ct).toContainText('ทำแล้ว 2 จาก 12 ครั้ง'); await expect(ct).toContainText('4,000 บาท (1 งาน)');
+  await page.click('#rdSecs [data-sec="pm"]'); await expect(cell('ค่าเดินทาง PM')).toContainText('500');
+  await page.click('[data-sec="law"]'); await expect(page.locator('#rdView [data-row]').first()).toContainText('เลย 20 วัน');
+  await page.click('#rdSecs [data-sec="hr"]'); await page.click('[data-sec="pt2"]');
+  await expect(cell('ยังไม่มี')).toContainText('1'); await expect(cell('หมดอายุ')).toContainText('1');
+  await page.locator('#rdSecs [data-sec]').last().click(); await page.click('[data-sec="tr"]'); await expect(page.locator('#rdView')).toContainText('ไปเที่ยวเดียวกันได้'); await expect(cell('ค่าเดินทาง')).toContainText('1,900');
+  await page.click('#rdSecs [data-sec="cm"]'); await page.click('[data-sec="eq"]');
+  await page.locator('[data-a="unit"][data-val="PUMP-1"]').last().click();
+  await page.fill('#rm-x', 'ใส่ตัวกันไฟกระชาก'); await page.click('dialog[open] [data-ok]');
+  await expect(page.locator('#rdView')).toContainText('ใส่ตัวกันไฟกระชาก');
+  await page.click('#viewTabs [data-view="client"]');
+  await expect(page.locator('#rcView')).toContainText('ใส่ตัวกันไฟกระชาก'); // วิธีป้องกันไปอยู่ในแผนแก้ของฉบับลูกค้า
+  await expect(page.locator('#rcView')).toContainText('ขอบเขตสัญญา');
+  await expect(page.locator('#rcView')).not.toContainText('4,000 บาท'); // ยอดที่คิดเพิ่มเป็นข้อมูลภายใน
+  await page.click('#backHomeBtn'); await expect(page.locator('#resumeName')).toHaveText('ซ่อม'); await page.reload(); await page.click('#resumeBtn');
+  await expect(page.locator('#reportName')).toHaveText('ซ่อม'); await page.click('#rdSecs [data-sec="ov"]'); await expect(ct).toContainText('เหลือ 20 วัน');
+});
+
+test('เตือนก่อนเกิน SLA: ส่งเฉพาะเมื่อกดเปิด · ปิดแล้วล้างชุดเตือน', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) });
+  await openSheet(page, 'ซ่อม', MNT);
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (s, i) => { window.__p.push([s, i]); return Promise.resolve(); } }; });
+  await page.click('#rdSecs [data-sec="cm"]'); await page.click('[data-sec="sla"]');
+  expect(await page.evaluate(() => window.__p.length)).toBe(0);
+  await page.click('[data-a="slaedit"]'); const f = page.locator('[data-sla]'); for (let i = 0; i < await f.count(); i++) { await f.nth(i).fill('72'); await f.nth(i).press('Tab'); }
+  await page.click('[data-a="slaedit"]');
+  await page.click('[data-a="bell"]');
+  const last = await page.evaluate(() => window.__p[window.__p.length - 1]);
+  expect(last[0]).toBe('report-sla'); expect(last[1].length).toBeGreaterThan(0);
+  for (const i of last[1]) { expect(i.due_at).toBeGreaterThan(Date.UTC(2026, 9, 10, 3)); expect(i.url).toBe('report-dashboard.html'); }
+  await page.click('[data-a="bell"]');
+  expect(await page.evaluate(() => window.__p[window.__p.length - 1])).toEqual(['report-sla', []]);
+});

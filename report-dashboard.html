@@ -506,6 +506,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
       <button type="button" class="btn ghost" data-trigger="dashboardFullBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-maximize-2"/></svg><span data-i18n="toolFull">เต็มจอ</span></button>
       <button type="button" class="btn ghost" data-trigger="bookmarkBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-bookmark"/></svg><span data-i18n="toolSaveView">บันทึกมุมมอง</span></button>
       <button type="button" class="btn ghost" data-trigger="bookmarksBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-folder-open"/></svg><span data-i18n="toolViews">มุมมองที่บันทึก</span></button>
+      <button type="button" class="btn ghost" data-trigger="contractBtn" id="contractItem" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-file-text"/></svg><span data-i18n="toolContract">สัญญา</span></button>
       <button type="button" class="btn ghost" data-trigger="dashboardBgBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-image"/></svg><span data-i18n="dashboardBgBtn">พื้นหลังแดชบอร์ด</span></button>
       <button type="button" class="btn ghost" data-trigger="autoSummaryBtn"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-sparkles"/></svg><span data-i18n="autoSummaryBtn">สรุปอัตโนมัติ</span></button>
     </div>
@@ -702,6 +703,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 <script src="report-dashboard.utils.js" defer></script>
 <script src="report-dashboard.model.js" defer></script>
 <script src="report-dashboard.view.js" defer></script>
+<script src="report-dashboard.mnt.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -716,7 +718,7 @@ thead .freeze-sticky{z-index:4;background:var(--ome-surface-2)}
 'use strict';
 function q(s,r){return (r||document).querySelector(s)}
 var TEMPLATES=[
-  {key:'maintenance',icon:'wrench',labelEn:'Maintenance',label:'ซ่อมบำรุง',cols:['Work Order','Equipment No','Equipment Type','Downtime','Plan Finish','Actual Start','Actual End','Material Cost','Labor Cost','Status','Failure Mode','Work Order Type','Line']},
+  {key:'maintenance',icon:'wrench',labelEn:'Maintenance',label:'ซ่อมบำรุง',cols:['Work Order','Equipment No','Equipment Type','Downtime','Plan Finish','Actual Start','Actual End','Material Cost','Labor Cost','Status','Failure Mode','Work Order Type','Line','Reported Date','Priority','Assignee','Site','Part Name','Travel Cost','Distance','Coverage','Install Date','Useful Life','Asset Value','Warranty End','Prevention','Inspection Type','Next Inspection','Hazard','Work Permit','Permit Expiry']},
   {key:'project',icon:'folder',labelEn:'Projects',label:'โครงการ',cols:['Project','Task','Customer','Owner','Start Date','End Date','Actual','Plan','SPI','Status','Cost','Duration']},
   {key:'legal',icon:'scale',labelEn:'Legal',label:'กฎหมาย',cols:['Matter ID','Client','Practice Area','Attorney','Billable Hours','Amount Billed','Amount Collected','Status','Open Date','Close Date','Court Date','Role']},
   {key:'risk',icon:'triangle-alert',labelEn:'Risk',label:'ความเสี่ยง',cols:['Risk Name','Risk Category','Severity','Likelihood','Risk Level','Mitigation','Residual','Reference','Status','Risk Owner','Identified Date','Closed Date']},
@@ -883,11 +885,11 @@ function openSavedViews(){
 function fullscreen(){var el=q('#dashboardView');if(document.fullscreenElement){document.exitFullscreen();return}var f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else openPresentation()}
 function wireUtilityMenu(){
   var trigger=q('#utilityHamburgerBtn'),panel=q('#utilityMenuPanel');if(!trigger||trigger.__wired)return;trigger.__wired=true;
-  function show(on){panel.hidden=!on;trigger.setAttribute('aria-expanded',String(on))}
+  function show(on){panel.hidden=!on;var m=window.ReportView&&window.ReportView.model();q('#contractItem').hidden=!(m&&m.tpl==='maintenance');trigger.setAttribute('aria-expanded',String(on))}
   trigger.addEventListener('click',function(e){e.stopPropagation();show(panel.hidden)});
   document.addEventListener('click',function(e){if(!panel.hidden&&!panel.contains(e.target))show(false)});
   document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;if(!panel.hidden){show(false);trigger.focus()}closePresentation()});
-  var map={presentationBtn:openPresentation,dashboardFullBtn:fullscreen,bookmarkBtn:saveDashboardView,bookmarksBtn:openSavedViews};
+  var map={presentationBtn:openPresentation,dashboardFullBtn:fullscreen,bookmarkBtn:saveDashboardView,bookmarksBtn:openSavedViews,contractBtn:function(){window.ReportMnt.act('ct')}};
   panel.addEventListener('click',function(e){var b=e.target.closest('[data-trigger]');if(!b)return;var id=b.getAttribute('data-trigger');show(false);if(map[id])map[id]();else q('#'+id).click()});
   q('#exitPresentationBtn').addEventListener('click',closePresentation);
 }
