@@ -187,7 +187,7 @@ test.describe('A) tts-normalize.js — เพดานท่อน MAX_CHUNK = 6
   });
   test('หน้าสร้างไฟล์เสียงส่ง Worker ท่อนละ ≤ 62 ตัวอักษร (ท่อน ≤ 60 + ช่องว่างเว้นขอบ 2 ตัว) และจำนวนท่อนเท่ากับ plan()', async ({ context, page }) => {
     const errors = await setup(context, page, { init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT2);
     await page.click('#dlGenerateBtn'); await ok(page);
     const items = (await page.evaluate(() => window.__batches)).flatMap((b) => b.rawItems);
@@ -286,7 +286,7 @@ const wavStats = (page, sel, seg) => page.evaluate(async ([s, sg]) => {
 test.describe('B) รายการเสียงไทย + ภาษาอัตโนมัติ + ทางถอย', () => {
   test('รายการ: หญิง (Jori) · ชาย (Riko) · หญิง (Nat) เท่านั้น · ค่าเริ่มต้น Jori · ไม่มีตัวเลือกภาษา (#dlLang) · EN: Female (Jori) / Male (Riko)', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const opts = () => page.$$eval('#dlVoice option', (os) => os.map((o) => [o.value, o.textContent]));
     expect(await opts()).toEqual([[J, 'หญิง (Jori)'], [R, 'ชาย (Riko)'], [NAT, 'หญิง (Nat)']]);
     expect(await page.inputValue('#dlVoice')).toBe(J);
@@ -302,7 +302,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('ภาษาอัตโนมัติ: อังกฤษล้วน → Xenova/mms-tts-eng · ไทย / ไทยปนอังกฤษ → เสียงไทยที่เลือก (Jori แล้ว Riko)', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const run = async (text) => {
       await page.evaluate(() => { window.__batches = []; });
       await page.fill('#ttsText', text);
@@ -321,7 +321,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
   for (const [old, want] of MIGRATE) {
     test('ค่าที่เคยเลือกไว้ (' + old + ') → ' + (want === J ? 'Jori' : 'Riko') + ' ทั้งในรายการและตอนสร้างไฟล์', async ({ context, page }) => {
       const errors = await setup(context, page);
-      await page.goto('/text-to-speech.html');
+      await page.goto('/text-to-speech.html#read');
       const inject = (id) => page.evaluate((v) => { const s = document.getElementById('dlVoice'), o = document.createElement('option'); o.value = v; s.appendChild(o); s.value = v; }, id);
       await inject(old);
       await page.evaluate(() => OME_LANG.set('en')); // วาดรายการใหม่ (เก็บค่าที่เลือกไว้ผ่าน ttsMigrate)
@@ -338,7 +338,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('Worker โหลด Jori/Riko/Nat ด้วย dtype fp32 + revision = commit ที่ล็อกไว้ (ไม่ใช่ main) · อังกฤษไม่ส่ง dtype/revision', async ({ context, page }) => {
     const errors = await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     for (const id of [J, R, NAT]) {
       await page.selectOption('#dlVoice', id);
       await page.fill('#ttsText', TEXT);
@@ -360,7 +360,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
       const mp = window.postMessage; // fake pipeline โพสต์ fake-pipeline ผ่าน self.postMessage — บนเธรดหลักดักเก็บแทน
       window.postMessage = function (m) { if (m && m.type === 'fake-pipeline') { window.__mainPipes.push(m); return; } return mp.apply(this, arguments); };
     });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'ประโยคเดียวสั้นๆ ทดสอบเสียงพูด');
     await page.click('#dlGenerateBtn'); await ok(page);
     const pipes = await page.evaluate(() => window.__mainPipes);
@@ -380,7 +380,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
   test('โหลด Riko ไม่ได้ (404) → แจ้ง "ไม่พบไฟล์เสียง ชาย (Riko) บนเซิร์ฟเวอร์" แล้วหยุด · ไม่มีไฟล์ · ไม่โหลดโมเดลอื่น · log 1 แถว ไม่มีเนื้อหาผู้ใช้', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { missing: [R] } });
     const urls = spyUrls(page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.selectOption('#dlVoice', R);
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn');
@@ -400,7 +400,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('EN: ข้อความ error เป็นอังกฤษ (Female (Jori)) · สลับภาษาสดแล้วข้อความเปลี่ยนตาม', async ({ context, page }) => {
     await setup(context, page, { cfg: { missing: [J] } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveText('ไม่พบไฟล์เสียง หญิง (Jori) บนเซิร์ฟเวอร์', { timeout: 30000 });
@@ -411,7 +411,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
   test('เครือข่ายล้มซ้ำหลังลองใหม่แล้ว → "โหลดเสียง หญิง (Jori) ไม่สำเร็จ — ตรวจอินเทอร์เน็ตแล้วลองใหม่" · โหลด Jori 2 ครั้ง (ลองซ้ำ 1) แล้วหยุด ไม่โหลดโมเดลอื่น', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { netFail: { [J]: 2 } } });
     const urls = spyUrls(page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -427,7 +427,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('หลังล้มแล้วกดสร้างใหม่ = ลองโหลดเสียงเดิมอีกรอบ (ไม่ติดสถานะล้ม) และไม่ไปโมเดลอื่นเลย', async ({ context, page }) => {
     await setup(context, page, { cfg: { netFail: { [J]: 2 } } }); // ตัวนับล้มอยู่ต่อ Worker — Worker ใหม่ล้มรอบแรก+ลองซ้ำเหมือนเดิม
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -446,7 +446,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
       const mp = window.postMessage;
       window.postMessage = function (m) { if (m && m.type === 'fake-pipeline') { window.__mainPipes.push(m); return; } return mp.apply(this, arguments); };
     });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveText('ไม่พบไฟล์เสียง หญิง (Jori) บนเซิร์ฟเวอร์', { timeout: 30000 });
@@ -457,7 +457,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('หน่วยความจำไม่พอ ≠ 404 → ไม่ถอยไปชุดอื่น (แจ้ง error ตามปกติ)', async ({ context, page }) => {
     await setup(context, page, { cfg: { mem: [J] } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -467,7 +467,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('เครือข่ายสะดุด (TypeError: network error) ตอนโหลด 1 ครั้ง → รอ ≥ 1.4 วิ ลองโหลดชุดเดิมซ้ำ → ผ่าน ไม่ถอย · problem log บันทึกว่าลองซ้ำ (code info, ไม่ใช่ error)', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { netFail: { [J]: 1 } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn'); await ok(page);
     expect(await pipelines(page)).toEqual([J, J]);
@@ -485,7 +485,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 
   test('404 ไม่ลองซ้ำ (แจ้ง error ทันที) — id ถูกโหลดครั้งเดียว ไม่มีแถว load-retry', async ({ context, page }) => {
     await setup(context, page, { cfg: { missing: [J] } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ONE);
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -498,7 +498,7 @@ test.describe('B) รายการเสียงไทย + ภาษาอ�
 test.describe('B) เว้นขอบท่อน', () => {
   test('ทุกท่อนที่ Worker ได้รับขึ้นต้น/ลงท้ายด้วยช่องว่าง 1 ตัว · ตัวท่อนยัง ≤ MAX_CHUNK · "ดูข้อความที่จะอ่านจริง" ไม่มีช่องว่างพิเศษ', async ({ context, page }) => {
     const errors = await setup(context, page, { init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT + '\n\n' + 'คำ '.repeat(80));
     await page.click('#dlGenerateBtn'); await ok(page);
     const items = (await page.evaluate(() => window.__batches)).flatMap((b) => b.rawItems);
@@ -512,7 +512,7 @@ test.describe('B) เว้นขอบท่อน', () => {
   });
   test('ภาษาอังกฤษ (mms-tts-eng) ไม่เว้นขอบท่อน', async ({ context, page }) => {
     await setup(context, page, { init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'This is the first test sentence. This is another one.');
     await page.click('#dlGenerateBtn'); await ok(page);
     expect((await page.evaluate(() => window.__batches)).every((b) => b.model === 'Xenova/mms-tts-eng')).toBe(true);
@@ -525,7 +525,7 @@ test.describe('B) เว้นขอบท่อน', () => {
 test.describe('B) ปรับความดังตอนสร้างไฟล์', () => {
   test('เสียงเบา (แอมพลิจูด 0.01 ≈ −43 dBFS) → ไฟล์ .wav RMS ใกล้ −20 dBFS · peak ≤ −1 dBFS', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { amp: 0.01 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn'); await ok(page);
     const s = await wavStats(page, '#dlWavLink');
@@ -535,7 +535,7 @@ test.describe('B) ปรับความดังตอนสร้างไ�
   });
   test('เสียงดังเกิน (แอมพลิจูด 1.5) → ลดลง peak = −1 dBFS', async ({ context, page }) => {
     await setup(context, page, { cfg: { amp: 1.5 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn'); await ok(page);
     const s = await wavStats(page, '#dlWavLink');
@@ -543,7 +543,7 @@ test.describe('B) ปรับความดังตอนสร้างไ�
   });
   test('ดังพออยู่แล้ว (แอมพลิจูด 0.3 → RMS ≈ −13.5) → ไม่ถูกลดเสียง', async ({ context, page }) => {
     await setup(context, page, { cfg: { amp: 0.3 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', TEXT);
     await page.click('#dlGenerateBtn'); await ok(page);
     const s = await wavStats(page, '#dlWavLink');
@@ -551,7 +551,7 @@ test.describe('B) ปรับความดังตอนสร้างไ�
   });
   test('ช่วงเงียบสนิทไม่ถูกนับ/ขยาย: ครึ่งหลังของทุกท่อนเงียบ → ช่วงพูดยังได้ ≈ −20 dBFS ไม่ใช่ดังกว่า', async ({ context, page }) => {
     await setup(context, page, { cfg: { amp: 0.02, gap: true }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'ประโยคเดียวสั้นๆ ทดสอบ');
     await page.click('#dlGenerateBtn'); await ok(page);
     const sp = await wavStats(page, '#dlWavLink', [0, 8000]);
@@ -561,7 +561,7 @@ test.describe('B) ปรับความดังตอนสร้างไ�
   });
   test('แบ่งไฟล์ตามตอน: ปรับความดังต่อตอน (ตอนที่ท่อนเบากับตอนที่ท่อนดัง ได้ RMS ใกล้ −20 ทั้งคู่)', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { amp: 0.01, loud: 0.05 }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ['1. ตอนเบา', 'ประโยคของตอนแรก เบา', '', '2. ตอนดัง', 'ประโยคของตอนสอง ดัง ดัง'].join('\n'));
     await more(page);
     await page.check('#optSplit');
@@ -672,7 +672,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('Jori/Riko: ค่าเริ่มต้นไม่ติ๊ก → ไม่กรอง · ติ๊กเอง → ไฟล์ .wav 22.05 kHz มี 9 kHz ลดลง ≥ 10 dB เทียบ 1 kHz', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { rate: 22050, tones: TONES, amp: 0.2 } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await expect(page.locator('#optLowpass')).not.toBeChecked();
     await page.selectOption('#dlVoice', R); await expect(page.locator('#optLowpass')).not.toBeChecked();
@@ -689,7 +689,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('ติ๊กเอง → จำ true ใน tanot:tts:opts · ปิดแล้วจำ false ไม่กรอง · โหลดหน้าใหม่ยังเป็นค่าที่ตั้งไว้', async ({ context, page }) => {
     await setup(context, page, { cfg: { rate: 22050, tones: TONES, amp: 0.2 } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.check('#optLowpass');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tts:opts')).lowpass)).toBe(true);
@@ -708,7 +708,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('ยังไม่เคยตั้งเอง → ไม่เขียน lowpass ลง tanot:tts:opts (ตามค่าเริ่มต้นของเสียง) · ตัวเลือกอื่นยังบันทึกเหมือนเดิม', async ({ context, page }) => {
     await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.check('#optSplit');
     const o = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:tts:opts')));
@@ -717,7 +717,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('โมเดล 16 kHz ไม่ถูกกรองแม้ติ๊กตัวเลือกไว้ (7 kHz เท่าเดิม ไม่ใช่ −3 dB)', async ({ context, page }) => {
     await setup(context, page, { cfg: { rate: 16000, tones: [[1000, 0.5], [7000, 0.5]], amp: 0.2 } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.check('#optLowpass');
     await gen(page);
@@ -728,7 +728,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('ข้อความอังกฤษล้วน: ตัวเลือกยังแสดง แต่ไม่กรองไฟล์อังกฤษแม้ติ๊กไว้และ rate 22.05 kHz · ข้อความไทยกรอง', async ({ context, page }) => {
     await setup(context, page, { cfg: { rate: 22050, tones: TONES, amp: 0.2 } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await page.check('#optLowpass');
     await expect(page.locator('#optLowpassWrap')).toBeVisible();
@@ -741,7 +741,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
 
   test('แบ่งไฟล์ตามตอน: ทุกตอนถูกกรอง (ต่อส่วน)', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { rate: 22050, tones: TONES, amp: 0.2 } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', ['1. ตอนแรก', 'ประโยคของตอนแรก', '', '2. ตอนสอง', 'ประโยคของตอนสอง'].join('\n'));
     await more(page);
     await page.check('#optLowpass');
@@ -758,7 +758,7 @@ test.describe('D) ลดเสียงแหลม — หน้า text-to-spe
   test('EN: ป้ายตัวเลือกแปลแล้ว ไม่มีไทยหลุด', async ({ context, page }) => {
     await setup(context, page);
     await page.addInitScript(() => localStorage.setItem('ome:lang', 'en'));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await more(page);
     await expect(page.locator('#moreBox > summary')).toHaveText('More options');
     await expect(page.locator('#optLowpassWrap')).toContainText('Reduce shrill treble');

@@ -112,7 +112,7 @@ async function workers(page, re) { return page.evaluate((src) => window.__wlog.f
 test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่วง', () => {
   test('decode16k: WAV 44.1kHz สเตอริโอ 1.5 วิ → 24,000 sample โมโน (ไม่ decode ที่ความถี่เดิมแล้ว resample)', async ({ context, page }) => {
     await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const buf = wav({ rate: 44100, seconds: 1.5, channels: 2, chFn: (c, i) => (c === 0 ? 0.5 : -0.5) * Math.sin(i / 9) });
     const r = await page.evaluate(async (b64) => {
       const bin = atob(b64), u = new Uint8Array(bin.length);
@@ -133,7 +133,7 @@ test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่ว�
 
   test('planSegments (เดิม): 11 นาที → ช่วง ~5 นาที ต่อกันพอดีไม่ขาดไม่ซ้อน — ยังใช้ได้เป็นตัวช่วย แต่การถอดเสียงในเบราว์เซอร์ใช้ planAsrChunks (≤ 30 วิ) แล้ว', async ({ context, page }) => {
     await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const segs = await page.evaluate(() => TanotMedia.planSegments(TanotMedia.fromPcm(new Float32Array(16000 * 660)), 300));
     expect(segs.length).toBe(3);
     expect(segs[0][0]).toBe(0);
@@ -144,7 +144,7 @@ test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่ว�
 
   test('planAsrChunks: 11 นาที → ทุกท่อน ≤ 30 วิ (Whisper รับ 30 วิต่อหน้าต่าง) · ท่อนแรกเริ่ม 0 · ท่อนสุดท้ายจบที่ท้ายไฟล์ · ท่อนถัดไปเริ่มก่อนจุดตัด 1.5 วิ (เหลื่อม) · จุดตัดต่อกันพอดี', async ({ context, page }) => {
     await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     for (const sec of [0.5, 12, 29, 31, 60, 660, 3601]) {
       // เสียงดังตลอด (ไม่มีจุดเงียบจริง) → ทุกรอยต่อเหลื่อม 1.5 วิ
       const ch = await page.evaluate((n) => { const p = new Float32Array(Math.round(16000 * n)); for (let i = 0; i < p.length; i++) p[i] = 0.2 * Math.sin(i / 7); return TanotMedia.planAsrChunks(TanotMedia.fromPcm(p)); }, sec);
@@ -157,7 +157,7 @@ test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่ว�
 
   test('planAsrChunks: จุดตัดที่เงียบจริง (±0.25 วิ < −45 dBFS) → ท่อนถัดไปไม่เหลื่อม (ov = 0) · ไม่เงียบ → 1.5 วิ · silentAt วัดระดับ', async ({ context, page }) => {
     await setup(context, page);
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const r = await page.evaluate(() => {
       const R = 16000;
       const sig = (sec, fn) => { const p = new Float32Array(R * sec); for (let i = 0; i < p.length; i++) p[i] = fn(i); return TanotMedia.fromPcm(p); };
@@ -187,7 +187,7 @@ test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่ว�
 test.describe('ถอดเสียงในเบราว์เซอร์ (asr-worker.js)', () => {
   test('รันใน Worker ทีละท่อน ≤ 30 วิ (ตัดที่จุดเงียบ เหลื่อม 1.5 วิ) — เธรดหลักไม่มี long task ≥ 200ms ระหว่างถอด, ผลรวมทุกท่อนตามลำดับ', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { asr: { loadMs: 200, busyMs: 150 } }, engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'meeting.wav', mimeType: 'audio/wav', buffer: wav({ rate: 8000, seconds: 360, chFn: speech }) });
     await page.selectOption('#asrModel', 'Xenova/whisper-base');
     const t0 = await page.evaluate(() => performance.now());
@@ -216,7 +216,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์ (
 
   test('หน่วยความจำไม่พอ → ข้อความอ่านเข้าใจ + ปุ่มสลับไปคลาวด์, บันทึกปัญหาไม่มีชื่อไฟล์/ข้อความ, หน้าไม่พัง', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { asr: { mode: 'oom', text: 'TOPSECRET' } }, init: 'window.TANOT_AI = { enabled: true };', engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'secret-meeting.wav', mimeType: 'audio/wav', buffer: wav({ rate: 16000, seconds: 3, chFn: speech }) });
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/err/, { timeout: 15000 });
@@ -238,7 +238,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์ (
 
   test('Worker พังกลางทาง → ข้อความ + ปิดตัวที่พัง, กดใหม่สร้าง Worker ใหม่', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { asr: { mode: 'crash' } }, engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ rate: 16000, seconds: 2, chFn: speech }) });
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/err/, { timeout: 15000 });
@@ -257,7 +257,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์ (
 
   test('ยกเลิกได้ระหว่างถอด — Worker ถูกปิด, ไม่บันทึกเป็นปัญหา', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { asr: { busyMs: 4000 } }, engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ rate: 8000, seconds: 360, chFn: speech }) });
     await page.click('#asrGoBtn');
     await expect.poll(async () => (await workers(page, /asr-worker/)).length ? (await workers(page, /asr-worker/))[0].posts.length : 0).toBeGreaterThan(0);
@@ -275,10 +275,11 @@ test.describe('ถอดเสียงในเบราว์เซอร์ (
     const ctx = await browser.newContext({ userAgent: ANDROID_UA, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const errors = await setup(ctx, page, { init: 'window.TANOT_AI = { enabled: true };', engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     const opts = await page.$$eval('#asrModel option', (o) => o.map((x) => x.value));
     expect(opts).toEqual(['Xenova/whisper-tiny', 'Xenova/whisper-base']);
     await expect(page.locator('#asrMobileNote')).toBeVisible();
+    await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ rate: 16000, seconds: 1, chFn: speech }) });
     await expect(page.locator('#asrUseCloudBtn')).toBeVisible();
     await ctx.close();
     expect(errors).toEqual([]);
@@ -286,7 +287,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์ (
     const ctx2 = await browser.newContext();
     const p2 = await ctx2.newPage();
     await setup(ctx2, p2, { init: 'window.TANOT_AI = { enabled: true };' });
-    await p2.goto('/text-to-speech.html');
+    await p2.goto('/text-to-speech.html'); await p2.click('#asrSetBox > summary');
     // Xenova เดิมครบ 4 ขนาด (Thonburian เพิ่มทีหลังตอนตรวจ adapter เสร็จ — ดู asr.spec.js)
     expect(await p2.$$eval('#asrModel option', (o) => o.filter((x) => /^Xenova\//.test(x.value)).length)).toBe(4);
     await expect(p2.locator('#asrMobileNote')).toBeHidden();
@@ -312,7 +313,7 @@ test.describe('สร้างไฟล์เสียง (พูล tts-worker.
 
   test('ทยอยโหลดทีละตัว: ตัวถัดไปเริ่มหลังตัวก่อนหน้าทำท่อนแรกเสร็จ · ไฟล์ mp3/wav ทำใน Worker · ว่างแล้วปิดพูล', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { tts: { loadMs: 300, busyMs: 120 } }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.evaluate(() => window.__tts.TTS_IDLE_MS(800));
     // เสียงที่เลือกได้ (Jori/Riko) เป็น fp32 = 1 Worker — เทสต์นี้ตรวจกลไกพูลหลาย Worker จึงจำลองเสียง q8 (เอา dtype override ของ Jori ออกจากตารางฝั่งหน้า)
     await page.evaluate(() => { delete window.TanotMediaModels.TTS_DTYPE_OVERRIDES['Tanotfin/mms-thai-jori-f5-onnx']; });
@@ -345,7 +346,7 @@ test.describe('สร้างไฟล์เสียง (พูล tts-worker.
   for (const [name, voice] of [['หญิง Jori', 'Tanotfin/mms-thai-jori-f5-onnx'], ['ชาย Riko', 'Tanotfin/mms-thai-riko-f5-onnx']]) {
     test('โมเดล fp32 (' + name + ') = Worker เดียวแม้เครื่องแรง', async ({ context, page }) => {
       await setup(context, page, { cfg: { tts: { busyMs: 20 } }, init: BIG_DEVICE });
-      await page.goto('/text-to-speech.html');
+      await page.goto('/text-to-speech.html#read');
       await generate(page, voice);
       expect((await workers(page, /tts-worker/)).length).toBe(1);
     });
@@ -355,7 +356,7 @@ test.describe('สร้างไฟล์เสียง (พูล tts-worker.
     const ctx = await browser.newContext({ userAgent: IOS_UA });
     const page = await ctx.newPage();
     await setup(ctx, page, { cfg: { tts: { busyMs: 20 } }, init: BIG_DEVICE });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await generate(page);
     expect((await workers(page, /tts-worker/)).length).toBe(1);
     await ctx.close();
@@ -363,7 +364,7 @@ test.describe('สร้างไฟล์เสียง (พูล tts-worker.
 
   test('หน่วยความจำไม่พอระหว่างสร้างเสียง → ข้อความ + ไม่ย้ายไปรันบนเธรดหลัก + บันทึกปัญหา', async ({ context, page }) => {
     const errors = await setup(context, page, { cfg: { tts: { mode: 'oom' } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await page.fill('#ttsText', 'ข้อความลับมาก');
     await page.click('#dlGenerateBtn');
     await expect(page.locator('#dlStatus')).toHaveClass(/err/, { timeout: 15000 });
@@ -412,7 +413,7 @@ test.describe('บันทึกปัญหา (data.html)', () => {
   test('แสดง / คัดลอก / ล้าง · ภาษาอังกฤษ · ไม่มีเนื้อหาผู้ใช้', async ({ context, page }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const errors = await setup(context, page, { cfg: { asr: { mode: 'oom' } }, engine: 'local' });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'private-call.wav', mimeType: 'audio/wav', buffer: wav({ rate: 16000, seconds: 2, chFn: speech }) });
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/err/, { timeout: 15000 });

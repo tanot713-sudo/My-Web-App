@@ -32,7 +32,9 @@ const ALLOW = [
   { page: /excel/, metric: 'controlBorder', sel: /luckysheet|xlr-panel/, why: 'ปุ่มของ Luckysheet ในริบบอน' },
   { page: /excel/, metric: 'mobileFont', sel: /luckysheet|xlr-panel/, why: 'ป้ายของ Luckysheet ในริบบอน' },
   { page: /excel/, metric: 'mobileClip', sel: /luckysheet|xlr-panel/, why: 'ป้ายของ Luckysheet ในริบบอน' },
-  { page: /excel/, metric: 'mobileOverflow', sel: /luckysheet|xlr-panel/, why: 'ริบบอนเลื่อนแนวนอนในกล่องของมันเอง' }
+  { page: /excel/, metric: 'mobileOverflow', sel: /luckysheet|xlr-panel/, why: 'ริบบอนเลื่อนแนวนอนในกล่องของมันเอง' },
+  // กล่องข้อความแบบเต็มการ์ด (เจ้าของสั่ง ธ.ค. 2026): ขอบ --ome-border-strong อยู่ที่การ์ด .composer ไม่ใช่ที่ textarea
+  { page: /text-to-speech/, metric: 'controlBorder', sel: /#ttsText/, why: 'ขอบ 3:1 อยู่ที่การ์ดที่ครอบ' }
 ];
 const allowed = (page, metric, s) => !process.env.DOCS_AUDIT_NOALLOW && ALLOW.some((a) => a.page.test(page) && a.metric === metric && a.sel.test(String((s && s.sel) || '')));
 
@@ -151,7 +153,8 @@ const TARGETS = [
     } },
     states: [
       ['base', async () => {}],
-      ['text', async (p) => { await p.fill('#ttsText', 'Hello world. สวัสดีครับ นี่คือข้อความทดสอบสำหรับแปลงเป็นเสียง'); await settle(p, 200); }],
+      ['asr-settings', async (p) => { await dom(p, '#asrSetBox > summary'); await settle(p, 300); }],
+      ['text', async (p) => { await dom(p, '#tabRead'); await p.fill('#ttsText', 'Hello world. สวัสดีครับ นี่คือข้อความทดสอบสำหรับแปลงเป็นเสียง'); await settle(p, 200); }],
       ['imported', async (p) => { await files(p, '#importFileInput', txtFile('speech.txt', 'Imported speech text. ' + 'ข้อความที่นำเข้า '.repeat(10))); await settle(p, 600); }],
       // Section 5: คำอ่านของฉัน (มีแถวที่ถูกปฏิเสธ → ข้อความเตือน) · รายการคำที่ถูกข้ามใน "ดูข้อความที่จะอ่านจริง" · ตัวเลือก WebGPU · รายการไฟล์แบ่งตอน · กล่องเตือนระหว่างสร้าง
       ['english-text', async (p) => { await p.fill('#ttsText', 'Only English text here, so the English voice is used automatically.'); await settle(p, 200); }],
@@ -163,12 +166,12 @@ const TARGETS = [
       ['keep-note', async (p) => { await p.evaluate(() => window.__tts.demoRun(true, true)); await settle(p, 300); }],
       ['misread-log', async (p) => { await dom(p, '#mrBox > summary'); await settle(p, 300); }],
       ['misread-dialog', async (p) => { await dom(p, '#mrReportBtn'); await p.fill('#mrWord', 'Zorp'); await settle(p, 300); }],
-      // ข้อความแจ้งที่ค้างบนจอ (สร้างโดยไม่มีข้อความ → "พิมพ์ข้อความก่อน") — แปลใหม่ตอนสลับภาษาสด
-      ['live-status', async (p) => { await p.evaluate(() => window.__tts.demoRun(false)); await p.fill('#ttsText', ''); await dom(p, '#dlGenerateBtn'); await settle(p, 300); }],
+      // ข้อความแจ้งที่ค้างบนจอ (แนบไฟล์ว่าง) — แปลใหม่ตอนสลับภาษาสด
+      ['live-status', async (p) => { await p.evaluate(() => window.__tts.demoRun(false)); await p.fill('#ttsText', ''); await files(p, '#importFileInput', txtFile('empty.txt', ' ')); await settle(p, 400); }],
       ['download-ready', async (p) => { await p.evaluate(() => { document.getElementById('dlPlayerWrap').style.display = 'block'; }); await settle(p, 200); }],
-      ['asr-no-file', async (p) => { await dom(p, '#asrGoBtn'); await settle(p, 300); }],
-      ['asr-result', async (p) => { await p.evaluate(() => { document.getElementById('asrResultWrap').style.display = 'block'; document.getElementById('asrResult').value = 'ข้อความที่ถอดเสียงได้ transcript text '.repeat(6); const m = document.getElementById('asrEngineNote'); if (m) m.style.display = 'block'; }); await settle(p, 200); }],
-      ['meeting-result', async (p) => { await p.evaluate(() => { document.getElementById('meetingSumWrap').style.display = 'block'; document.getElementById('meetingSumResult').value = 'ภาพรวมการประชุม:\nSummary text\n'.repeat(5); }); await settle(p, 200); }]
+      ['rec-file', async (p) => { await dom(p, '#tabRec'); await files(p, '#asrFile', { name: 'meeting-with-a-very-long-file-name-2026-12-25.wav', mimeType: 'audio/wav', buffer: Buffer.alloc(44) }); await settle(p, 400); }],
+      ['asr-result', async (p) => { await p.evaluate(() => { TanotRec.saveText(TanotRec.current(), [0, 1, 2].map((i) => ({ start: i * 70, end: i * 70 + 20, text: 'ข้อความที่ถอดเสียงได้ transcript text '.repeat(3) })), ''); const m = document.getElementById('asrEngineNote'); if (m) m.style.display = 'block'; }); await settle(p, 200); }],
+      ['meeting-result', async (p) => { await dom(p, '#txtTabs [data-tab="sum"]'); await p.evaluate(() => { document.getElementById('meetingSumWrap').style.display = 'block'; document.getElementById('meetingSumResult').value = 'ภาพรวมการประชุม:\nSummary text\n'.repeat(5); }); await settle(p, 200); }]
     ] }
 ];
 

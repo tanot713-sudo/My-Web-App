@@ -341,7 +341,7 @@ const flat = (s) => s.replace(/\s+/g, ' ').trim();
 test.describe('ถอดเสียงคลาวด์: ท่อนเหลื่อม + ขนาน ≤ 3 + ลำดับ', () => {
   test('100 วินาที → 4 ท่อนเหลื่อม 1.5 วิ · ส่งพร้อมกัน 3 แต่ไม่เกิน · ตอบกลับสลับลำดับแต่ผลเรียงถูก · ตัดคำซ้ำที่รอยต่อ · Neurons ส่ง ≤ +6%', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => ({ json: chunkJson(k), delay: [400, 250, 120, 0][k] }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'meeting.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 100 }) });
     await page.selectOption('#asrLang', 'thai');
     await page.click('#asrGoBtn');
@@ -374,7 +374,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
       [{ start: 2, end: 5, text: 'จบการประชุม' }],
     ];
     const st = await cloudSetup(context, page, (k) => ({ json: { text: (SAY[k] || []).map((x) => x.text).join(' '), segments: SAY[k] || [], neurons: 3 } }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'meeting.wav', mimeType: 'audio/wav', buffer: b });
     await page.selectOption('#asrLang', 'thai');
     await page.click('#asrGoBtn');
@@ -394,7 +394,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
       if (k === 1) return { status: 502, json: { error: 'boom', code: 'upstream' } };
       return { json: chunkJson(Math.min(k, 3)) };
     });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'meeting.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 100 }) });
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/ok|err/, { timeout: 30000 });
@@ -406,7 +406,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
 
   test('ล้มซ้ำหลังลองใหม่แล้ว → หยุดทั้งชุด ไม่ยิงท่อนที่เหลือ · แสดงข้อความ · ไม่มีผลลัพธ์ค้าง', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => (k === 0 || k === 3 ? { status: 502, json: { error: 'boom', code: 'upstream' } } : { json: chunkJson(k), delay: 2000 }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'long.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 200 }) }); // 8 ท่อน
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -424,7 +424,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
 
   test('โควตาเต็ม (429) → หยุดทั้งชุดทันที: ไม่ยิงท่อนที่เหลือ, ยกเลิกคำขอที่ค้าง, ไม่ลองใหม่, ข้อความโควตาเดิม', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => (k === 0 ? { status: 429, json: { error: 'Workers AI quota', code: 'quota' } } : { json: chunkJson(k), delay: 3000 }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'long.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 200 }) }); // 8 ท่อน
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/err/, { timeout: 30000 });
@@ -439,7 +439,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
 
   test('ยกเลิกกลางทาง: ยกเลิกทุกคำขอที่ค้าง ไม่ยิงท่อนต่อ · ไม่ใช่ปัญหา (ไม่ลง problem log) · กดถอดใหม่ได้', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => ({ json: chunkJson(k % 4), delay: 3000 }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'long.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 200 }) });
     await page.click('#asrGoBtn');
     await expect.poll(() => st.calls.length, { timeout: 15000 }).toBe(3);
@@ -457,7 +457,7 @@ test.describe('ถอดเสียงคลาวด์: ท่อนเหล
 test.describe('ถอดเสียงคลาวด์: ชุดคำศัพท์ตามโดเมน + ย่อหน้า + สวิตช์เวลา', () => {
   test('เลือกประเภทเนื้อหา → ส่ง domain ไปกับทุกท่อน (เซิร์ฟเวอร์ใส่ initial_prompt) · จำค่าไว้ · โหมดในเบราว์เซอร์ไม่แสดงช่องนี้', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => ({ json: chunkJson(0) }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrDomainField')).toBeVisible();
     await expect(page.locator('#asrModelField')).toBeHidden();
     await page.selectOption('#asrDomain', 'law');
@@ -467,7 +467,7 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
     expect(st.calls.length).toBe(1);
     expect(st.calls[0].body.domain).toBe('law');
     expect(st.calls[0].body.initial_prompt).toBeUndefined(); // ชุดคำศัพท์อยู่ที่เซิร์ฟเวอร์ที่เดียว
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrDomain')).toHaveValue('law');
     await page.click('#asrEngineToggle [data-ae="local"]');
     await expect(page.locator('#asrDomainField')).toBeHidden();
@@ -476,7 +476,7 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
 
   test('วิดเจ็ตแชท: AiClient.asrDomain เลือกชุดคำศัพท์ตามหน้า · AiClient.asr ส่ง domain ไปจริง (หน้าทั่วไปไม่ส่ง)', async ({ context, page }) => {
     const st = await cloudSetup(context, page, () => ({ json: { text: 'ok', segments: [] } }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const m = await page.evaluate(() => ['classroom-law.html', '/x/legal.html', 'electrical.html', 'maintenance.html', 'classroom-engineering', 'invest-stock.html', 'invest.html', 'tax.html', 'budget.html', 'index.html', ''].map((p) => AiClient.asrDomain(p)));
     expect(m).toEqual(['law', 'law', 'engineering', 'engineering', 'engineering', 'invest', 'invest', 'invest', 'general', 'general', 'general']);
     await page.evaluate(async () => {
@@ -492,7 +492,7 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
 
   test('AiClient.asr เสียงก้อนเดียวยาว 150 วิ (อัดไมค์วิดเจ็ตแชทนานๆ) → แบ่งส่งทีละท่อน ≤ 60 วิ ตามลำดับ ไม่ชนเพดาน 413 · ต่อข้อความ + เลื่อนเวลา segments ตามท่อน', async ({ context, page }) => {
     const st = await cloudSetup(context, page, (k) => ({ json: { text: 'ท่อน' + k, segments: [{ start: 1, end: 2, text: 'ท่อน' + k }], neurons: 2 } }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const r = await page.evaluate(() => AiClient.asr({ pcm: new Float32Array(16000 * 150), language: 'th' }));
     expect(st.calls.map((c) => Math.round(c.sec))).toEqual([60, 60, 30]);
     expect(st.maxInflight).toBe(1);
@@ -504,11 +504,11 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
     expect(st.calls.length).toBe(4);
   });
 
-  test('ย่อหน้าตามช่วงเงียบ + สวิตช์ "แสดงเวลา [hh:mm:ss]" (จำค่า, วาดใหม่ทันทีไม่เรียกคลาวด์ซ้ำ) · ข้อความสรุปประชุมไม่มีเวลา', async ({ context, page }) => {
+  test('ย่อหน้าตามช่วงเงียบ + สวิตช์ "คัดลอกพร้อมเวลา" (จำค่า, วาดใหม่ทันทีไม่เรียกคลาวด์ซ้ำ) · ข้อความสรุปประชุมไม่มีเวลา', async ({ context, page }) => {
     const st = await cloudSetup(context, page, () => ({
       json: { text: 'x', segments: [{ start: 0, end: 5, text: 'เปิดประชุมและแนะนำวาระแรกของวันนี้' }, { start: 5.5, end: 9, text: 'ต่อเนื่องไม่มีช่วงเงียบ' }, { start: 83, end: 90, text: 'ย่อหน้าหลังเงียบนาน' }] },
     }));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.setInputFiles('#asrFile', { name: 'a.wav', mimeType: 'audio/wav', buffer: wav({ seconds: 12 }) });
     await page.click('#asrGoBtn');
     await expect(page.locator('#asrStatus')).toHaveClass(/ok/, { timeout: 20000 });
@@ -531,19 +531,19 @@ test.describe('ถอดเสียงคลาวด์: ชุดคำศั
     expect(await page.evaluate(() => localStorage.getItem('tanot:asr:timestamps'))).toBe('0');
   });
 
-  test('English: ป้ายใหม่ (ประเภทเนื้อหา/แสดงเวลา) ไม่มีภาษาไทยหลุด · สลับภาษาสดโดยไม่โหลดหน้าใหม่', async ({ context, page }) => {
+  test('English: ป้ายใหม่ (ประเภทเนื้อหา/คัดลอกพร้อมเวลา) ไม่มีภาษาไทยหลุด · สลับภาษาสดโดยไม่โหลดหน้าใหม่', async ({ context, page }) => {
     await cloudSetup(context, page, () => ({ json: { text: '', segments: [] } }));
     await page.addInitScript(() => { try { localStorage.setItem('ome:lang', 'en'); } catch (e) {} });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.evaluate(() => { document.getElementById('asrResultWrap').style.display = 'block'; });
     const thai = /[฀-๿]/;
     for (const sel of ['#asrDomainField label', '#asrDomain', '#asrTimeChk ~ span']) {
       expect(await page.locator(sel).first().innerText(), sel).not.toMatch(thai);
     }
     expect(await page.locator('#asrDomain option').allInnerTexts()).toEqual(['General', 'Law', 'Electrical / engineering', 'Investing']);
-    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('Show timestamps [hh:mm:ss]');
+    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('Copy with timestamps');
     await page.evaluate(() => OME_LANG.set('th'));
-    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('แสดงเวลา [hh:mm:ss]');
+    await expect(page.locator('#asrTimeChk ~ span')).toHaveText('คัดลอกพร้อมเวลา');
     await expect(page.locator('#asrDomain option').nth(1)).toHaveText('กฎหมาย');
   });
 });
@@ -606,7 +606,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
   test('ไม่มี WebGPU (หรือ adapter ซอฟต์แวร์): รายการเดิม 4 ตัว ค่าเริ่มต้น tiny, WASM ด้วย Xenova เหมือนเดิม ไม่ส่ง dtype/device', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8 });
     await page.addInitScript(gpuStub([], true));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.waitForTimeout(300);
     // รุ่นเดิม 4 ตัวอยู่ครบตามลำดับเดิม · Thonburian (ไม่ต้องมี WebGPU) ต่อท้าย — ไม่มี onnx-community
     expect(await page.$$eval('#asrModel option', (o) => o.map((x) => x.value))).toEqual(['Xenova/whisper-tiny', 'Xenova/whisper-base', 'Xenova/whisper-small', 'Xenova/whisper-medium', TH_SMALL, TH_MEDIUM]);
@@ -619,7 +619,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
 
   test('WebGPU ใช้ได้จริง (adapter ไม่ใช่ซอฟต์แวร์) บนคอม: เพิ่มรุ่นใหม่ onnx-community ในรายการ, ค่าเริ่มต้น small, รันบน WebGPU ด้วย dtype encoder+decoder แยก', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel option[value="onnx-community/whisper-small"]')).toHaveCount(1);
     expect(await page.$$eval('#asrModel option', (o) => o.map((x) => x.value))).toEqual([
       'Xenova/whisper-tiny', 'Xenova/whisper-base', 'Xenova/whisper-small', 'Xenova/whisper-medium',
@@ -636,7 +636,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
 
   test('ผู้ใช้เลือกโมเดลเองก่อนตรวจ adapter เสร็จ → ไม่ถูกเปลี่ยนค่าเริ่มต้นทับ · Xenova เดิมบนเครื่อง WebGPU ยังรัน WASM (ไม่แตะพฤติกรรมเดิม)', async ({ context, page }) => {
     await localSetup(context, page, { gpu: true });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.selectOption('#asrModel', 'Xenova/whisper-base');
     await page.waitForTimeout(300);
     await expect(page.locator('#asrModel')).toHaveValue('Xenova/whisper-base');
@@ -646,7 +646,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
 
   test('WebGPU ล้มตอนโหลด → ถอยกลับ WASM อัตโนมัติ 1 ครั้ง (dtype q8) · ผลออกปกติ · บันทึก problem log ไม่มีเนื้อหา · เครื่องนี้ไม่ลองซ้ำ', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true, cfg: { asr: { gpu: 'load-fail', text: 'TOPSECRET' } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel')).toHaveValue('onnx-community/whisper-small');
     await runLocal(page);
     await expect(page.locator('#asrStatus')).toHaveClass(/ok/);
@@ -669,7 +669,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
 
   test('WebGPU ล้มตอนรัน → ถอยกลับ WASM 1 ครั้ง · stage=webgpu-run · ทิ้ง pipeline เดิม', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true, cfg: { asr: { gpu: 'run-fail' } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel')).toHaveValue('onnx-community/whisper-small');
     await runLocal(page);
     expect(await page.inputValue('#asrResult')).toMatch(/^seg:\d+:wasm:onnx-community\/whisper-small:auto:ts$/);
@@ -680,7 +680,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
 
   test('รุ่นใหม่โหลดไม่ได้ (404 ไม่มีไฟล์) แม้บน WASM → ถอยไป Xenova ตัวเทียบเท่า + บันทึก · ไม่ถอยถ้าเป็นเรื่องหน่วยความจำ', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true, cfg: { asr: { gpu: 'load-fail', missing: ['onnx-community/whisper-small'] } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await runLocal(page);
     await expect(page.locator('#asrStatus')).toHaveClass(/ok/);
     expect(await page.inputValue('#asrResult')).toMatch(/^seg:\d+:wasm:Xenova\/whisper-small:auto:ts$/);
@@ -693,7 +693,7 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
     const ctx = await browser.newContext({ userAgent: ANDROID_UA, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const errors = await localSetup(ctx, page, { gpu: true });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.waitForTimeout(300);
     expect(await page.$$eval('#asrModel option', (o) => o.map((x) => x.value))).toEqual(['Xenova/whisper-tiny', 'Xenova/whisper-base']);
     await runLocal(page);
@@ -705,14 +705,14 @@ test.describe('ถอดเสียงในเบราว์เซอร์: 
   test('large-v3-turbo (เฉพาะ WebGPU) ต้องมี shader-f16: ไม่มี f16 = ไม่เสนอในรายการ', async ({ context, page }) => {
     await localSetup(context, page);
     await page.addInitScript(gpuStub([], false));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(page.locator('#asrModel option[value="onnx-community/whisper-small"]')).toHaveCount(1);
     await expect(page.locator('#asrModel option[value="onnx-community/whisper-large-v3-turbo"]')).toHaveCount(0);
   });
 
   test('ผลในเบราว์เซอร์: แบ่งย่อหน้าตามเวลาของช่วงคำพูด + สวิตช์เวลาใช้ได้เหมือนคลาวด์ (ไม่ถอดซ้ำ)', async ({ context, page }) => {
     const errors = await localSetup(context, page, { cfg: { asr: { chunks: [{ timestamp: [0, 5], text: ' สวัสดีครับ ยินดีต้อนรับ' }, { timestamp: [5.5, 9], text: ' เข้าสู่การประชุม' }, { timestamp: [83, null], text: ' ย่อหน้าที่สอง' }] } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await runLocal(page, 6);
     expect(await page.inputValue('#asrResult')).toBe('สวัสดีครับ ยินดีต้อนรับ เข้าสู่การประชุม\n\nย่อหน้าที่สอง');
     await page.check('#asrTimeChk');
@@ -787,7 +787,7 @@ test.describe('Thonburian: ตาราง media-models.js (known-answer, ไม
 test.describe('Thonburian: รายการรุ่นตามเครื่อง', () => {
   test('คอม WASM (ไม่มี WebGPU) แรม 8: Xenova 4 + Thonburian small/medium (ไม่มี onnx-community) · ป้ายภาษาไทย/อังกฤษตามที่กำหนด', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     expect(await optValues(page)).toEqual(['Xenova/whisper-tiny', 'Xenova/whisper-base', 'Xenova/whisper-small', 'Xenova/whisper-medium', TH_SMALL, TH_MEDIUM]);
     await expect(thOpt(page, TH_SMALL)).toHaveText('ไทยแม่นยำ (Thonburian) small');
@@ -800,27 +800,27 @@ test.describe('Thonburian: รายการรุ่นตามเครื�
 
   test('แรมรายงาน 4GB (ไม่มี WebGPU): มีเฉพาะ small — ไม่มี medium บน WASM · แรมไม่รายงานค่า = มี medium', async ({ context, page, browser }) => {
     await localSetup(context, page, { mem: 4 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(0);
     const ctx2 = await browser.newContext();
     const page2 = await ctx2.newPage();
     await localSetup(ctx2, page2, { mem: 'none' });
-    await page2.goto('/text-to-speech.html');
+    await page2.goto('/text-to-speech.html#read');
     await expect(thOpt(page2, TH_MEDIUM)).toHaveCount(1);
     await ctx2.close();
   });
 
   test('WebGPU มี shader-f16: medium อยู่ในรายการแม้แรม 4GB (รันบน WebGPU ไม่ใช้ WASM) · WebGPU ไม่มี f16 + แรม 4GB: ไม่มี medium', async ({ context, page, browser }) => {
     await localSetup(context, page, { gpu: true, mem: 4 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     const ctx2 = await browser.newContext();
     const page2 = await ctx2.newPage();
     await localSetup(ctx2, page2, { mem: 4 });
     await page2.addInitScript(gpuStub([], false));
-    await page2.goto('/text-to-speech.html');
+    await page2.goto('/text-to-speech.html'); await page2.click('#asrSetBox > summary');
     await expect(thOpt(page2, TH_SMALL)).toHaveCount(1);
     await expect(page2.locator('#asrModel option[value="onnx-community/whisper-small"]')).toHaveCount(1);
     await expect(thOpt(page2, TH_MEDIUM)).toHaveCount(0);
@@ -831,7 +831,7 @@ test.describe('Thonburian: รายการรุ่นตามเครื�
     const ctx = await browser.newContext({ userAgent: ANDROID_UA, viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     const errors = await localSetup(ctx, page, { gpu: true, mem: 8, cfg: { asr: { echoDtype: true } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await page.waitForTimeout(300);
     expect(await optValues(page)).toEqual(['Xenova/whisper-tiny', 'Xenova/whisper-base']);
     await page.selectOption('#asrLang', 'thai');
@@ -846,7 +846,7 @@ test.describe('Thonburian: รายการรุ่นตามเครื�
 test.describe('Thonburian: ค่าเริ่มต้นตามภาษา', () => {
   test('คอม WASM: อัตโนมัติ = tiny (เดิม) → ไทย = Thonburian small → กลับอัตโนมัติ/อังกฤษ = tiny', async ({ context, page }) => {
     await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await expect(page.locator('#asrModel')).toHaveValue('Xenova/whisper-tiny');
     await page.selectOption('#asrLang', 'thai');
@@ -861,7 +861,7 @@ test.describe('Thonburian: ค่าเริ่มต้นตามภาษ�
 
   test('คอม WebGPU: อัตโนมัติ/อังกฤษ = onnx-community small (เดิม) · ไทย = Thonburian small', async ({ context, page }) => {
     await localSetup(context, page, { gpu: true, mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await expect(page.locator('#asrModel')).toHaveValue('onnx-community/whisper-small');
     await page.selectOption('#asrLang', 'thai');
@@ -872,7 +872,7 @@ test.describe('Thonburian: ค่าเริ่มต้นตามภาษ�
 
   test('ผู้ใช้เลือกโมเดลเองแล้ว → เปลี่ยนภาษาไม่ทับ · เลือกภาษาไทยก่อนแล้วเลือกรุ่นอื่นเอง → ไม่ถูกดึงกลับ', async ({ context, page }) => {
     await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await page.selectOption('#asrModel', 'Xenova/whisper-base');
     await page.selectOption('#asrLang', 'thai');
@@ -881,7 +881,7 @@ test.describe('Thonburian: ค่าเริ่มต้นตามภาษ�
     await expect(page.locator('#asrModel')).toHaveValue('Xenova/whisper-base');
     // อีกทาง: ได้ Thonburian อัตโนมัติจากภาษาไทย แล้วผู้ใช้เปลี่ยนไป medium เอง
     const p2 = await page.context().newPage();
-    await p2.goto('/text-to-speech.html');
+    await p2.goto('/text-to-speech.html'); await p2.click('#asrSetBox > summary');
     await expect(thOpt(p2, TH_SMALL)).toHaveCount(1);
     await p2.selectOption('#asrLang', 'thai');
     await expect(p2.locator('#asrModel')).toHaveValue(TH_SMALL);
@@ -893,7 +893,7 @@ test.describe('Thonburian: ค่าเริ่มต้นตามภาษ�
 
   test('TanotMedia.asrDefaultModel: ไทยบนคอม = Thonburian small ทุกกรณี · อื่นๆ คงเดิม', async ({ context, page }) => {
     await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html#read');
     const r = await page.evaluate(() => ({
       thNoGpu: TanotMedia.asrDefaultModel({ ok: false }, 'thai'),
       thGpu: TanotMedia.asrDefaultModel({ ok: true }, 'thai'),
@@ -912,7 +912,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('WebGPU (มี f16): small = encoder fp32 + decoder q4 · medium = encoder fp16 + decoder q4 (ไม่มี fp32 1.2GB) · ภาษาอัตโนมัติถูกบังคับเป็นไทย', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true, mem: 8, cfg: echo });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_SMALL);
     await runLocal(page);
@@ -930,7 +930,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('WASM: small และ medium ใช้ q8 ทั้ง encoder + decoder', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8, cfg: echo });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     for (const id of [TH_SMALL, TH_MEDIUM]) {
       await page.selectOption('#asrModel', id);
@@ -944,7 +944,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
   test('medium: WebGPU ไม่มี shader-f16 → ไม่ใช้ WebGPU (รัน WASM q8, ไม่โหลด encoder fp32/fp16 บน GPU) · small บนเครื่องเดียวกันยังใช้ WebGPU', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8, cfg: echo });
     await page.addInitScript(gpuStub([], false));
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_MEDIUM);
     await runLocal(page);
@@ -962,14 +962,14 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('medium บน WebGPU ล้มกลางทาง + แรม 4GB → ไม่ถอยไป WASM (กันหน่วยความจำพุ่ง) แสดงข้อผิดพลาดตรงๆ · small ล้มแล้วถอย WASM ตามเดิม', async ({ context, page }) => {
     await localSetup(context, page, { gpu: true, mem: 4, cfg: { mem: 4, asr: { gpu: 'load-fail', echoDtype: true } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_MEDIUM);
     await runLocal(page);
     await expect(page.locator('#asrStatus')).toHaveClass(/err/);
     expect(await page.inputValue('#asrResult')).toBe('');
     expect((await mediaLog(page)).map((r) => r.stage)).not.toContain('webgpu-load');
-    await page.reload();
+    await page.reload(); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_SMALL);
     await runLocal(page);
@@ -979,7 +979,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('language: อัตโนมัติ → thai (บังคับ) · เลือกไทย → thai · รุ่นอื่นอัตโนมัติยัง auto เหมือนเดิม', async ({ context, page }) => {
     await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     const lang = async () => (await page.inputValue('#asrResult')).split(':')[4];
     await page.selectOption('#asrModel', TH_SMALL);
@@ -997,7 +997,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('ผู้ใช้เลือกอังกฤษคู่กับ Thonburian: ขึ้นคำแนะนำสั้นๆ (ไม่บล็อก — ยังถอดได้ ส่ง english ตามที่เลือก) · หายเมื่อเปลี่ยนรุ่น/ภาษา · อังกฤษไม่มีไทยหลุด', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8 });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     const note = page.locator('#asrThaiNote');
     await expect(note).toBeHidden();
@@ -1023,7 +1023,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('โหลด Tanotfin/* ไม่ได้ (404) → ถอยไป Xenova ตัวเทียบเท่าอัตโนมัติ (ยังถอดเป็นไทย) + บันทึก problem log (model-load, ไม่มีเนื้อหา) · medium → Xenova medium', async ({ context, page }) => {
     const errors = await localSetup(context, page, { mem: 8, cfg: { asr: { missing: [TH_SMALL, TH_MEDIUM], text: 'TOPSECRET' } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_MEDIUM)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_SMALL);
     await runLocal(page);
@@ -1044,7 +1044,7 @@ test.describe('Thonburian: dtype ต่ออุปกรณ์ + language:thai 
 
   test('บน WebGPU: 404 ของ Tanotfin → บันทึกทั้ง webgpu-load แล้ว model-load, จบด้วย Xenova (ลำดับถอยเดียวกับ onnx-community)', async ({ context, page }) => {
     const errors = await localSetup(context, page, { gpu: true, mem: 8, cfg: { asr: { missing: [TH_SMALL] } } });
-    await page.goto('/text-to-speech.html');
+    await page.goto('/text-to-speech.html'); await page.click('#asrSetBox > summary');
     await expect(thOpt(page, TH_SMALL)).toHaveCount(1);
     await page.selectOption('#asrModel', TH_SMALL);
     await runLocal(page);

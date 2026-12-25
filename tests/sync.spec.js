@@ -104,7 +104,7 @@ test('คำอ่านของฉัน (tanot:tts:lexicon) ซิงก์�
   expect(JSON.parse(await get(B.page, 'tanot:tts:lexicon'))).toEqual({ v: 1, text });
   expect(await get(B.page, 'tanot:tts:opts')).toBeNull();
   expect(await get(B.page, 'tanot:tts:gpubad')).toBeNull();
-  await B.page.goto('/text-to-speech.html');
+  await B.page.goto('/text-to-speech.html#read');
   await B.page.evaluate(() => { document.getElementById('moreBox').open = true; }); // คำอ่านของฉันอยู่ในส่วนพับ "ตัวเลือกเพิ่มเติม"
   await B.page.click('#lexBox > summary');
   await expect(B.page.locator('#lexText')).toHaveValue(text);
