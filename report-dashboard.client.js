@@ -51,7 +51,9 @@
   }
   function hm(d) { return d ? day(d, false) + (d.getHours() || d.getMinutes() ? ' ' + d.toLocaleTimeString(K.loc(), { hour: '2-digit', minute: '2-digit' }) : '') : ''; }
   function where(x) { var a = []; K.m().dims.forEach(function (d) { if (d[0] !== 'who') a.push(x.dim[d[0]]); }); return K.uniq(a).filter(function (v) { return x.t.indexOf(v) < 0; }).slice(0, 2).map(esc).join(' · '); }
-  function ink(p) { return '<svg class="rc-ink" viewBox="0 0 300 110" role="img" aria-label="' + L('ลายเซ็น', 'Signature') + '"><path d="' + esc(p) + '"/></svg>'; }
+  /* ลายเซ็นเป็นได้ 2 แบบในช่องเดียวกัน: เส้นที่วาดบนจอ (path) หรือรูปที่แนบ (data:image) */
+  function isPic(p) { return /^data:image\//.test(p || ''); }
+  function ink(p) { if (isPic(p)) return '<img class="rc-ink" src="' + esc(p) + '" alt="' + L('ลายเซ็น', 'Signature') + '">'; return '<svg class="rc-ink" viewBox="0 0 300 110" role="img" aria-label="' + L('ลายเซ็น', 'Signature') + '"><path d="' + esc(p) + '"/></svg>'; }
 
   /* ── ตาราง: จอแคบเรียงเป็นบล็อก ใช้ data-l เป็นป้าย ── */
   function table(cls, head, rows) {
@@ -108,7 +110,7 @@
     add('bill', pm.length ? 6 : 12, D.bill.t, bl.length && table('rc-sm', [[L('รายการ', 'Item')], [L('บาท', 'THB'), 'num']], bl.map(function (x) { return [esc(x.t), num(x.a, 2)]; }).concat([['<b>' + L('รวม', 'Total') + '</b>', '<b>' + num(M.sum(bl, function (x) { return x.a; }), 2) + '</b>']])), edit('l:bill'));
     add('sign', 12, L('ลงนาม', 'Signatures'), '<div class="rc-sign">' + [['sa', L('ผู้จัดทำ', 'Prepared by'), C.by], ['sb', L('ผู้ตรวจรับ', 'Accepted by'), '']].map(function (q) {
       var s = P[q[0]], old = s && s.f !== print(); if (old) s = null;
-      return '<div><div class="ln">' + (s ? ink(s.s) : '') + '</div><b>' + esc(s && s.n || q[2] || q[1]) + '</b><small>' + (s && s.n || q[2] ? q[1] + ' · ' : '') + L('วันที่ ', 'Date ') + (s ? dt(s.d) : '____ / ____ / ____') + '</small>' + (old ? '<small class="bad rc-ed">' + L('ข้อมูลเปลี่ยนหลังเซ็น ต้องเซ็นใหม่', 'Data changed after signing. Sign again.') + '</small>' : '') + '<button type="button" class="btn sm rc-ed" data-a="s:' + q[0] + '">' + ic('pencil') + (s ? L('เซ็นใหม่', 'Sign again') : L('เซ็นบนจอ', 'Sign here')) + '</button></div>';
+      return '<div><div class="ln">' + (s ? ink(s.s) : '') + '</div><b>' + esc(s && s.n || q[2] || q[1]) + '</b><small>' + (s && s.n || q[2] ? q[1] + ' · ' : '') + L('วันที่ ', 'Date ') + (s ? dt(s.d) : '____ / ____ / ____') + '</small>' + (old ? '<small class="bad rc-ed">' + L('ข้อมูลเปลี่ยนหลังเซ็น ต้องเซ็นใหม่', 'Data changed after signing. Sign again.') + '</small>' : '') + '<button type="button" class="btn sm rc-ed" data-a="s:' + q[0] + '">' + ic('pencil') + (s ? L('เซ็นใหม่', 'Sign again') : L('เซ็น', 'Sign')) + '</button></div>';
     }).join('') + '</div>');
     evidence(add); // ท้ายสุดเป็นเอกสารแนบ: ยาวตามจำนวนงาน ไม่ดันหน้าลงนามออกไป
     return O;
@@ -177,15 +179,41 @@
     });
     d.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; delete o[b.getAttribute('data-rm')]; var i = b.parentNode.querySelector('img'); if (i) i.remove(); b.hidden = true; });
   }
-  function pad(v) { return '<div class="field"><span class="rc-lb">' + L('ลายเซ็น', 'Signature') + '</span><div class="rc-pad">' + ink(v || '') + '<button type="button" class="btn ghost sm" data-clr>' + L('ล้าง', 'Clear') + '</button></div></div>'; }
+  /* รูปถ่ายลายเซ็นบนกระดาษ: ปรับกระดาษ (รวมเงา) ให้ขาวแล้วตัดขอบว่าง · แยกหมึกไม่ออก = ใช้รูปเดิมทั้งรูป */
+  function cleanSign(u) {
+    return new Promise(function (ok, no) {
+      var im = new Image(); im.onerror = no; im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, G = 12, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h;
+        g.fillStyle = 'white'; g.fillRect(0, 0, w, h); g.drawImage(im, 0, 0); // PNG พื้นใสกลายเป็นพื้นขาว
+        var D = g.getImageData(0, 0, w, h), p = D.data, bg = [], top = 0, n = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, x, y, i;
+        function lum(i) { return p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11; }
+        function cell(x, y) { return Math.floor(y * G / h) * G + Math.floor(x * G / w); }
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) { i = cell(x, y); bg[i] = Math.max(bg[i] || 0, lum((y * w + x) * 4)); top = Math.max(top, bg[i]); }
+        for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+          i = (y * w + x) * 4; var a = Math.max(0, Math.min(1, (.8 - lum(i) / Math.max(bg[cell(x, y)] || 0, top * .5, 1)) / .25));
+          for (var k = 0; k < 3; k++) p[i + k] = 255 - (255 - p[i + k]) * a;
+          if (a > .5) { n++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+        }
+        if (n < 20 || n > w * h * .4) return ok(u);
+        g.putImageData(D, 0, 0); var m = 6, o = document.createElement('canvas'); x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); o.width = Math.min(w, x1 + m + 1) - x0; o.height = Math.min(h, y1 + m + 1) - y0;
+        o.getContext('2d').drawImage(c, -x0, -y0); ok(o.toDataURL('image/png'));
+      }; im.src = u;
+    });
+  }
+  function pad(v) { return '<div class="field"><span class="rc-lb">' + L('ลายเซ็น', 'Signature') + '</span><div class="rc-pad"><div data-ink>' + ink(v || '') + '</div><input type="file" accept="image/*" hidden aria-label="' + L('แนบรูปลายเซ็น', 'Attach signature image') + '"><div class="rc-pick"><button type="button" class="btn sm" data-att>' + ic('image') + L('แนบรูปลายเซ็น', 'Attach image') + '</button><button type="button" class="btn ghost sm" data-clr>' + L('ล้าง', 'Clear') + '</button></div></div></div>'; }
   function wirePad(d, o) {
-    var s = d.querySelector('.rc-pad svg'), p = s.querySelector('path'), on = false;
-    function at(e) { var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(s.getScreenCTM().inverse()); return q.x.toFixed(1) + ' ' + q.y.toFixed(1); }
-    function put(t) { o.s = (o.s || '') + t; p.setAttribute('d', o.s); }
-    s.addEventListener('pointerdown', function (e) { e.preventDefault(); on = true; s.setPointerCapture(e.pointerId); put('M' + at(e)); });
-    s.addEventListener('pointermove', function (e) { if (on) put('L' + at(e)); });
-    ['pointerup', 'pointercancel'].forEach(function (n) { s.addEventListener(n, function () { on = false; }); });
-    d.querySelector('[data-clr]').onclick = function () { o.s = ''; p.setAttribute('d', ''); };
+    var box = d.querySelector('[data-ink]'), file = d.querySelector('.rc-pad input'), msg = d.querySelector('.form-msg'), on = false;
+    function at(e) { var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(box.firstChild.getScreenCTM().inverse()); return q.x.toFixed(1) + ' ' + q.y.toFixed(1); }
+    function put(t) { o.s = (o.s || '') + t; box.querySelector('path').setAttribute('d', o.s); }
+    box.addEventListener('pointerdown', function (e) { if (isPic(o.s)) return; e.preventDefault(); on = true; box.setPointerCapture(e.pointerId); put('M' + at(e)); });
+    box.addEventListener('pointermove', function (e) { if (on) put('L' + at(e)); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { box.addEventListener(n, function () { on = false; }); });
+    d.querySelector('[data-clr]').onclick = function () { o.s = ''; box.innerHTML = ink(''); };
+    d.querySelector('[data-att]').onclick = function () { file.click(); };
+    file.onchange = function () {
+      var f = file.files[0], ok = d.querySelector('[data-ok]'); if (!f) return; ok.disabled = true; msg.textContent = '';
+      shrink(f, 900, 'image/png').then(cleanSign).then(function (u) { o.s = u; box.innerHTML = ink(u); }).catch(function () { msg.textContent = L('เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG', 'Could not open this image. Try JPG or PNG.'); }).then(function () { ok.disabled = false; file.value = ''; });
+    };
   }
 
   function editList(id) {

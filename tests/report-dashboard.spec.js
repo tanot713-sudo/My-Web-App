@@ -171,7 +171,7 @@ test('เซ็นรับงานจากรายละเอียดข�
   await open(false); await expect(page.locator('#rvSide')).toBeVisible(); await expect(go).toHaveCount(0); await page.click('#rvSide [data-x]');
   await open(true); await go.click();
   await page.fill('#rc-w', 'ผู้ดูแลอาคาร');
-  const s = page.locator('dialog[open] .rc-pad svg'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
+  const s = page.locator('dialog[open] .rc-pad svg.rc-ink'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox();
   await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up();
   await page.click('dialog[open] [data-ok]');
   await expect(page.locator('#rvSide .rc-ink')).toBeVisible(); // กลับมาที่รายละเอียดพร้อมลายเซ็น
@@ -347,7 +347,7 @@ test('ฉบับลูกค้า: เทียบเกณฑ์ · ไม�
   await expect(doc.locator('[data-c="ev"]')).toContainText('ช่าง ก');
   await expect(doc.locator('[data-c="trend"]')).toHaveCount(0);
   // หลักฐานของงาน
-  const sign = async () => { const s = page.locator('dialog[open] .rc-pad svg'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox(); await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up(); };
+  const sign = async () => { const s = page.locator('dialog[open] .rc-pad svg.rc-ink'); await s.scrollIntoViewIfNeeded(); const b = await s.boundingBox(); await page.mouse.move(b.x + 40, b.y + 40); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 60); await page.mouse.up(); };
   await page.click('[data-a="ev"]'); await page.click('dialog[open] [data-job="W2"]');
   await page.setInputFiles('#rc-b', { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') });
   await expect(page.locator('[data-ph="b"] img')).toBeVisible();
@@ -356,6 +356,18 @@ test('ฉบับลูกค้า: เทียบเกณฑ์ · ไม�
   // ลายเซ็นท้ายเอกสารผูกกับข้อมูล
   await page.click('[data-a="s:sb"]'); await sign(); await ok.click();
   await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(1);
+  // แนบรูปลายเซ็น: กระดาษเทามีเงาต้องขาว หมึกอยู่ครบ ขอบว่างถูกตัด · ไฟล์เสียไม่ทับของเดิม · ล้างแล้ววาดต่อได้
+  const paper = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1200; c.height = 900; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 1200, 0); l.addColorStop(0, 'rgb(215,212,205)'); l.addColorStop(1, 'rgb(150,148,142)'); g.fillStyle = l; g.fillRect(0, 0, 1200, 900); g.strokeStyle = 'rgb(20,30,110)'; g.lineWidth = 8; g.beginPath(); g.moveTo(300, 450); g.bezierCurveTo(500, 250, 600, 650, 900, 420); g.stroke(); return c.toDataURL('image/jpeg', 0.9).split(',')[1]; });
+  const pad = page.locator('dialog[open] .rc-pad');
+  await page.click('[data-a="s:sa"]'); await pad.locator('input').setInputFiles({ name: 's.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(paper, 'base64') });
+  await expect(pad.locator('img.rc-ink')).toBeVisible();
+  const px = await pad.locator('img').evaluate(async (i) => { await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d'); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; let ink = 0, grey = 0; for (let k = 0; k < d.length; k += 4) { if (d[k] < 90) ink++; else if (d[k] < 250) grey++; } return { r: c.width / c.height, ink, grey }; });
+  expect(px.r).toBeGreaterThan(2.5); expect(px.ink).toBeGreaterThan(1500); expect(px.grey).toBeLessThan(px.ink);
+  await pad.locator('input').setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('x') });
+  await expect(page.locator('dialog[open] .form-msg')).toContainText('JPG'); await expect(pad.locator('img.rc-ink')).toBeVisible();
+  await ok.click(); await expect(doc.locator('.rc-sign img.rc-ink')).toHaveCount(1);
+  await page.click('[data-a="ev"]'); await page.click('dialog[open] [data-job="W2"]'); await pad.locator('input').setInputFiles({ name: 's.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(paper, 'base64') });
+  await expect(pad.locator('img.rc-ink')).toBeVisible(); await page.click('dialog[open] [data-clr]'); await sign(); await expect(pad.locator('.rc-ink path')).toHaveAttribute('d', /^M/); await ok.click();
   await page.evaluate(() => { const A = window.TanotDashboard; A.getState().rows[0][A.getState().columns.find((c) => c.label === 'Downtime').key] = 4; A.renderDashboard(); });
   await expect(doc.locator('.rc-sign .rc-ink')).toHaveCount(0);
   await expect(doc.locator('.rc-sign')).toContainText('ต้องเซ็นใหม่');
