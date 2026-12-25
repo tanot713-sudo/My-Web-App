@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="th">
+<meta charset="utf-8">
+<style>
+  :root { color-scheme: light dark; }
+  body { width: 260px; margin: 0; padding: 16px; font: 14px/1.5 system-ui, sans-serif; display: grid; gap: 12px; }
+  h1 { margin: 0; font-size: 16px; }
+  p { margin: 0; font-variant-numeric: tabular-nums; }
+  code { font-size: 12px; overflow-wrap: anywhere; }
+  button { min-height: 40px; font: inherit; }
+  label { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+  input { width: 18px; height: 18px; margin: 0; }
+  [hidden] { display: none; }
+</style>
+<h1 data-msg="name"></h1>
+<p id="status" role="status"></p>
+<code id="raw" hidden></code>
+<button id="connect" data-msg="connect"></button>
+<label><input id="enable" type="checkbox"><span data-msg="enable"></span></label>
+<button id="reload" data-msg="reload" hidden></button>
+<script type="module" src="popup.js"></script>
+</html>

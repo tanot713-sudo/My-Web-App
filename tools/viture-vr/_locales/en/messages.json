@@ -1,0 +1,10 @@
+{
+  "name": { "message": "Web VR on VITURE glasses" },
+  "recenter": { "message": "Make the current direction the front" },
+  "connect": { "message": "Connect glasses" },
+  "enable": { "message": "Use on VR websites" },
+  "reload": { "message": "Reload this page" },
+  "none": { "message": "Glasses not connected" },
+  "waiting": { "message": "Connected, waiting for head tracking" },
+  "angles": { "message": "Turn $1° · Up $2° · Tilt $3°" }
+}

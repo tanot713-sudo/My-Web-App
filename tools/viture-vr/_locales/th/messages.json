@@ -1,0 +1,10 @@
+{
+  "name": { "message": "เว็บ VR บนแว่น VITURE" },
+  "recenter": { "message": "ตั้งให้ทิศที่มองอยู่เป็นด้านหน้า" },
+  "connect": { "message": "เชื่อมต่อแว่น" },
+  "enable": { "message": "ใช้กับเว็บ VR" },
+  "reload": { "message": "โหลดหน้านี้ใหม่" },
+  "none": { "message": "ยังไม่ได้เชื่อมต่อแว่น" },
+  "waiting": { "message": "เชื่อมต่อแล้ว รอค่าการหันหัว" },
+  "angles": { "message": "หัน $1° · เงย $2° · เอียง $3°" }
+}

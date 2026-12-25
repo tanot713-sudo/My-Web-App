@@ -57,6 +57,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `data-registry.js`, `tanot-data.js`, `functions/api/sync.js`, `migrate*.html/js`, `data.html/js`, `drive-backup.js`, `insurance.*` | `docs/rules/data-sync.md` |
 | `electrical*.js/html`, `tax*.js/html`, `tax-rules/` | `docs/rules/calc-pages.md` |
 | `report-dashboard.*`, `sim-objects.js` | `docs/rules/other-tools.md` |
+| `tools/viture-vr/` (ส่วนขยาย Chrome ของแว่น VITURE) | `tools/viture-vr/README.md` |
 | สร้าง/แก้/รับ skill | `docs/rules/skills.md` |
 
 ## Commands
