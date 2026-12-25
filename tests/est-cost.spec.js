@@ -392,7 +392,10 @@ test.describe('หน้าเว็บ', () => {
     await expect(title(page)).toContainText('เหลือกำไร ' + (p.margin * 100).toFixed(1) + '%');
     await expect(page.locator('#estShow .mega')).toHaveText((p.profit / 1e6).toFixed(2) + ' ล้านบาท');
     await page.keyboard.press('PageDown');
-    await expect(page.locator('#estShow .es-heat tbody tr')).toHaveCount(d.hours.systems.length + 1);
+    const m = C.months(d), cols = page.locator('#estShow .es-cols > div'), sys = page.locator('#estShow .es-bars li');
+    await expect(cols).toHaveCount(12); await expect(cols.locator('.v')).toHaveText(m.map((v) => Math.round(v).toLocaleString('en-US')));
+    await expect(sys).toHaveCount(d.hours.systems.length);
+    expect((await sys.locator('b').allInnerTexts()).reduce((a, v) => a + +v.replace(/,/g, ''), 0)).toBeCloseTo(C.sum(m), -1);
     await page.keyboard.press('ArrowRight');
     await expect(title(page)).toContainText(Math.round(t.rounds).toLocaleString('en-US') + ' รอบ');
     await page.keyboard.press('ArrowLeft'); await expect(pos(page)).toHaveText('4/6');
@@ -400,6 +403,18 @@ test.describe('หน้าเว็บ', () => {
     await expect(page.locator('#estShow')).toBeHidden();
     await expect(page.locator('#estPresent')).toBeFocused();
     expect(benign(errors)).toEqual([]);
+  });
+
+  test('นำเสนอ แผน PM: ระบบเกิน 5 รวมเป็นแถวเดียว ยอดครบ แถบไม่ล้น · ขาดทุน = แถบสีแดงและเครื่องหมายลบ', async ({ page }) => {
+    await openEst(page, 'base');
+    await page.evaluate(() => { const d = JSON.parse(window.__dash), s = d.hours.systems[0]; d.circuits = []; d.job.valueVat = 1; d.hours.systems = Array.from({ length: 9 }, (_, i) => ({ ...s, name: 'S' + i, months: Array(12).fill(10) })); d.hours.day = Array(12).fill(90); d.hours.night = Array(12).fill(0); window.__dash = JSON.stringify(d); });
+    await pick(page, 'a.xlsx'); await page.click('#estPresent'); await page.click('#estNext');
+    await expect(page.locator('#estShow .es-stage')).toHaveClass(/red/);
+    await page.click('#estNext');
+    const li = page.locator('#estShow .es-bars li'); await expect(li).toHaveCount(5);
+    await expect(li.last()).toContainText('อีก 5 ระบบ'); await expect(li.locator('b')).toHaveText(['120', '120', '120', '120', '600']);
+    expect(await li.locator('u i').evaluateAll((e) => e.map((x) => x.style.width))).toEqual(['20%', '20%', '20%', '20%', '100%']);
+    await page.click('#estNext'); await expect(li).toHaveCount(4); await expect(li.first().locator('b')).toContainText('−');
   });
 
   test('นำเสนอ การเดินทาง: กดถัดไป = รถวิ่งทีละสถานี ครบวงแล้วจึงไปหน้าสรุป · เลือกวง/สถานีได้ · ย้อนกลับได้', async ({ page }) => {
@@ -423,7 +438,7 @@ test.describe('หน้าเว็บ', () => {
     await page.click('#estShow [data-step="2"]'); await expect(now).toContainText(d.circuits[1].legs[1].to);
     await page.click('#estNext'); await page.click('#estNext');
     await expect(pos(page)).toHaveText('6/6'); await expect(page.locator('#estNext')).toBeDisabled();
-    const rows = page.locator('#estShow .es-tb tbody tr'); await expect(rows).toHaveCount(4);
+    const rows = page.locator('#estShow .es-bars li'); await expect(rows).toHaveCount(4);
     const x = C.price(d, C.price(d).exVat * 0.9);
     await expect(rows.nth(2)).toContainText((x.margin * 100).toFixed(1) + '%');
     await page.click('#estPrev'); await expect(now).toContainText('กลับสำนักงาน'); // กลับมาที่ค้างไว้

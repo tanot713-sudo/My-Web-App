@@ -3,25 +3,25 @@
    หน้าการเดินทาง: "ถัดไป" = รถวิ่งทีละสถานี ครบวงแล้วจึงเปลี่ยนหน้า · เต็มจอใช้กล่องใน dialog (dialog เองขอเต็มจอไม่ได้) เครื่องที่ไม่มีเต็มจอ = คลุมหน้าเว็บ */
 (function () {
   'use strict';
-  var C = window.EstCalc, CUTS = [0, 0.05, 0.1, 0.15], ROWS = 7;
+  var C = window.EstCalc, CUTS = [0, 0.05, 0.1, 0.15], ROWS = 4;
   var T = OME_I18N.scope('estshow', {
     th: {
       show: 'นำเสนอ', prev: 'ก่อนหน้า', next: 'ถัดไป', pages: 'เลือกหน้าที่จะแสดง', exit: 'ปิดการนำเสนอ', at: 'หน้า {a} จาก {b}',
       cover: 'ปก', sites: 'ที่ตั้งงาน', price: 'ราคาและกำไร', plan: 'แผน PM', walk: 'การเดินทาง', sum: 'สรุป', by: 'ประเมินราคา {d}',
       hSites: 'ดูแล {n} แห่ง', hLoops: 'ดูแล {n} แห่ง ใน {m} วงเดินทาง', equip: 'อุปกรณ์', hours: 'ชั่วโมง PM ต่อปี', team: 'คนในทีม',
-      hProfit: 'ราคาก่อน VAT {v} เหลือกำไร {p}', hLoss: 'ราคาก่อน VAT {v} ขาดทุน {p}', profit: 'กำไรขั้นต้น', loss: 'ขาดทุน',
-      hFlat: 'งาน PM เดือนละ {v} ชั่วโมง ใกล้กันทุกเดือน', hPeak: 'งาน PM มากสุดเดือน{m} {v} ชั่วโมง', others: 'อีก {n} ระบบ', heat: 'ชั่วโมงแต่ละระบบรายเดือน เลื่อนได้',
-      hWalk: 'ออกพื้นที่ปีละ {n} รอบ รวม {k} กม.', loops: 'วงเดินทาง', line: 'ลำดับสถานีและเวลาขับรถสะสม', leave: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน',
-      hSum: 'เสนอราคา {v} รวม VAT', even: 'เท่าทุนที่ {v} ก่อน VAT', ifP: 'ถ้าราคา', full: 'ตามที่เสนอ', cut: 'ลด {p}'
+      hProfit: 'ราคาก่อน VAT {v} <span class="n">เหลือกำไร {p}</span>', hLoss: 'ราคาก่อน VAT {v} <span class="n">ขาดทุน {p}</span>', profit: 'กำไรขั้นต้น', loss: 'ขาดทุน',
+      hFlat: 'งาน PM <span class="n">เดือนละ {v} ชั่วโมง</span> ใกล้กันทุกเดือน', hPeak: 'งาน PM มากสุดเดือน{m} <span class="n">{v} ชั่วโมง</span>', others: 'อีก {n} ระบบ',
+      hWalk: 'ออกพื้นที่<span class="n">ปีละ {n} รอบ</span> <span class="n">รวม {k} กม.</span>', loops: 'วงเดินทาง', line: 'ลำดับสถานีและเวลาขับรถสะสม', leave: 'ออกรถ', mins: '{v} นาที', home: 'กลับสำนักงาน',
+      hSum: 'เสนอราคา {v} <span class="n">รวม VAT</span>', even: 'เท่าทุนที่ {v} ก่อน VAT', ifP: 'กำไรถ้าลดราคา', full: 'ตามที่เสนอ', cut: 'ลด {p}'
     },
     en: {
       show: 'Presentation', prev: 'Previous', next: 'Next', pages: 'Choose slides', exit: 'Close presentation', at: 'Slide {a} of {b}',
       cover: 'Cover', sites: 'Work sites', price: 'Price and profit', plan: 'PM plan', walk: 'Travel', sum: 'Summary', by: 'Estimate, {d}',
       hSites: '{n} sites covered', hLoops: '{n} sites covered in {m} travel loops', equip: 'equipment items', hours: 'PM hours a year', team: 'people on the team',
       hProfit: '{v} before VAT leaves {p} profit', hLoss: '{v} before VAT loses {p}', profit: 'Gross profit', loss: 'Loss',
-      hFlat: 'PM takes about {v} hours every month', hPeak: 'PM peaks in {m} at {v} hours', others: '{n} more systems', heat: 'Hours by system and month, scrollable',
+      hFlat: 'PM takes about {v} hours every month', hPeak: 'PM peaks in {m} at {v} hours', others: '{n} more systems',
       hWalk: '{n} site trips a year, {k} km in total', loops: 'Travel loops', line: 'Stops and driving time so far', leave: 'Leave', mins: '{v} min', home: 'Back at the office',
-      hSum: 'Our price is {v} with VAT', even: 'Break even at {v} before VAT', ifP: 'If the price is', full: 'As proposed', cut: '{p} lower'
+      hSum: 'Our price is {v} with VAT', even: 'Break even at {v} before VAT', ifP: 'Profit at a lower price', full: 'As proposed', cut: '{p} lower'
     }
   });
   var job = null, d, U, P, pages = [], off = {}, at = 0, loop = 0, step = 0, box = null, touch = null;
@@ -29,10 +29,26 @@
   function cash(v) { return '<span class="n">' + U.money(v).join(' ') + '</span>'; }
   function flat() { return pages.filter(function (k) { return !off[k]; }); }
   function here() { return flat()[at]; }
-  function stage(cls, h, b) { return '<div class="es-stage ' + cls + '"><h2>' + h + '</h2><div class="f">' + b + '</div></div>'; }
+  /* side = แถบสีซ้าย (หัวเรื่อง + ตัวเลขเด่น) · top = แถบสีบน · more = ตัวเลขในแถบสี */
+  function stage(cls, h, more, b) { return '<div class="es-stage ' + cls + '"><div class="hd"><h2>' + h + '</h2>' + more + '</div><div class="f">' + b + '</div></div>'; }
+  function red() { return P.profit < 0 ? ' red' : ''; }
   function profit(sub) {
-    var bad = P.profit < 0;
-    return '<div class="big"><span>' + T(bad ? 'loss' : 'profit') + '</span><b class="mega ' + (bad ? 'bad' : 'good') + '">' + cash(Math.abs(P.profit)) + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>';
+    var m = U.money(Math.abs(P.profit));
+    return '<div class="big"><span>' + T(P.profit < 0 ? 'loss' : 'profit') + '</span><b class="mega">' + m[0] + ' <small>' + m[1] + '</small></b>' + (sub ? '<span>' + sub + '</span>' : '') + '</div>';
+  }
+  function hue(i) { return '--h:var(--ome-' + (i < ROWS ? 'chart-' + (i + 1) : 'text-3') + ')'; }
+  function columns(a) { // แท่งต่อเดือน แบ่งสีตามระบบ สูงเทียบเดือนที่มากสุด
+    var tot = C.months(d), hi = C.peak(d).max;
+    return '<div class="pane es-cols' + (hi >= 999.5 ? ' wide' : '') + '">' + tot.map(function (v, m) {
+      return '<div><small class="v">' + U.num(v) + '</small><span><u style="height:' + v / hi * 100 + '%">' + a.map(function (x, i) { return '<i style="' + hue(i) + ';flex-grow:' + x.months[m] + '"></i>'; }).join('') + '</u></span><small>' + OME_I18N.months('short')[m] + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function shares(a) {
+    var all = C.sum(C.months(d)), top = Math.max.apply(null, a.map(function (x) { return C.sum(x.months); }));
+    return '<ul class="pane es-bars">' + a.map(function (x, i) {
+      var v = C.sum(x.months);
+      return '<li style="' + hue(i) + '"><span' + (i < ROWS ? ' data-i18n-skip' : '') + '>' + U.esc(x.name) + '</span><b>' + U.num(v) + '</b><em>' + U.num(v / all * 100) + '%</em><u aria-hidden="true"><i style="width:' + v / top * 100 + '%"></i></u></li>';
+    }).join('') + '</ul>';
   }
   function systems() { // แถวที่เกินจอรวมเป็นแถวเดียว ยอดรวมจึงยังครบ
     var a = d.hours.systems.slice().sort(function (x, y) { return C.sum(y.months) - C.sum(x.months); });
@@ -55,29 +71,30 @@
     },
     sites: function () {
       var out = d.places.some(function (p) { return !p.circuit; });
-      return stage('map', T(out ? 'hSites' : 'hLoops', { n: U.num(d.places.length), m: d.circuits.length }), MAP + '<div class="nums">' + [
-        ['equip', C.sum(d.hours.systems.map(function (s) { return s.qty; }))], ['hours', C.sum(C.months(d))], ['team', U.heads(d)]].map(function (q) { return '<div><b>' + U.num(q[1]) + '</b><span>' + T(q[0]) + '</span></div>'; }).join('') + '</div>');
+      return stage('side map', T(out ? 'hSites' : 'hLoops', { n: U.num(d.places.length), m: d.circuits.length }), '<div class="nums">' + [
+        ['equip', C.sum(d.hours.systems.map(function (s) { return s.qty; }))], ['hours', C.sum(C.months(d))], ['team', U.heads(d)]].map(function (q) { return '<div><b>' + U.num(q[1]) + '</b><span>' + T(q[0]) + '</span></div>'; }).join('') + '</div>', MAP);
     },
-    price: function () { return stage('two', T(P.profit < 0 ? 'hLoss' : 'hProfit', { v: cash(P.exVat), p: U.pct(Math.abs(P.margin)) }), profit() + U.waterfall(P)); },
+    price: function () { return stage('side' + red(), T(P.profit < 0 ? 'hLoss' : 'hProfit', { v: cash(P.exVat), p: U.pct(Math.abs(P.margin)) }), profit(), '<div class="pane">' + U.waterfall(P) + '</div>'); },
     plan: function () {
-      var k = C.peak(d);
-      return stage('', k.flat ? T('hFlat', { v: U.num(k.avg) }) : T('hPeak', { m: OME_I18N.months('long')[k.at], v: U.num(k.max) }), U.heat(systems(), C.months(d), T('heat')));
+      var k = C.peak(d), a = systems();
+      return stage('top plan', k.flat ? T('hFlat', { v: U.num(k.avg) }) : T('hPeak', { m: OME_I18N.months('long')[k.at], v: U.num(k.max) }), '', columns(a) + shares(a));
     },
     walk: function () {
       var t = C.travel(d);
-      return stage('map walk', T('hWalk', { n: U.num(t.rounds), k: U.num(t.km) }), MAP + '<div class="es-loop es-k" style="' + EstMap.hue(loop) + '">' + (d.circuits.length > 1 ? '<div class="es-loops" role="group" aria-label="' + U.esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
+      return stage('top walk', T('hWalk', { n: U.num(t.rounds), k: U.num(t.km) }), '', MAP + '<div class="pane es-loop es-k" style="' + EstMap.hue(loop) + '">' + (d.circuits.length > 1 ? '<div class="es-loops" role="group" aria-label="' + U.esc(T('loops')) + '">' + d.circuits.map(function (c, i) {
         return '<button type="button" class="chip es-k" style="' + EstMap.hue(i) + '" data-walk="' + i + '" aria-pressed="' + (i === loop) + '"><i></i><span data-i18n-skip>' + U.esc(c.id) + '</span></button>';
       }).join('') + '</div>' : '') + '<ol class="es-ride" aria-label="' + U.esc(T('line')) + '">' + stops() + '</ol></div>');
     },
     sum: function () {
-      return stage('two', T('hSum', { v: cash(P.vat) }), profit(T('even', { v: cash(C.priceFor(d, 0)) })) + '<table class="es-tb"><thead><tr><th scope="col">' + T('ifP') + '</th><th scope="col">' + T('profit') + '</th><th scope="col">%</th></tr></thead><tbody>' + CUTS.map(function (c) {
-        var x = C.price(d, P.exVat * (1 - c));
-        return '<tr><th scope="row">' + (c ? T('cut', { p: OME_I18N.number(c * 100) + '%' }) : T('full')) + '</th><td class="' + (x.profit < 0 ? 'bad' : '') + '">' + (x.profit < 0 ? '−' : '') + cash(Math.abs(x.profit)) + '</td><td>' + (x.margin < 0 ? '−' : '') + U.pct(Math.abs(x.margin)) + '</td></tr>';
-      }).join('') + '</tbody></table>');
+      var top = Math.max.apply(null, CUTS.map(function (c) { return Math.abs(C.price(d, P.exVat * (1 - c)).profit); })) || 1;
+      return stage('side' + red(), T('hSum', { v: cash(P.vat) }), profit(T('even', { v: cash(C.priceFor(d, 0)) })), '<div class="pane"><h3>' + T('ifP') + '</h3><ul class="es-bars">' + CUTS.map(function (c) {
+        var x = C.price(d, P.exVat * (1 - c)), neg = x.profit < 0;
+        return '<li' + (neg ? ' class="bad"' : '') + '><span>' + (c ? T('cut', { p: OME_I18N.number(c * 100) + '%' }) : T('full')) + '</span><b>' + (neg ? '−' : '') + cash(Math.abs(x.profit)) + '</b><em>' + (x.margin < 0 ? '−' : '') + U.pct(Math.abs(x.margin)) + '</em><u aria-hidden="true"><i style="width:' + Math.abs(x.profit) / top * 100 + '%"></i></u></li>';
+      }).join('') + '</ul></div>');
     }
   };
 
-  function zoom() { return Math.max(1, $('estSlide').clientWidth / 1100); }
+  function zoom() { var e = $('estSlide'); return Math.max(1, e.clientWidth / (e.clientHeight > e.clientWidth ? 620 : 1100)); }
   function draw() {
     var v = flat(); at = Math.max(0, Math.min(at, v.length - 1));
     var k = here(); $('estSlide').innerHTML = S[k]();
@@ -140,7 +157,7 @@
       var n = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
       if (n) { e.preventDefault(); go(n); }
     });
-    box.addEventListener('touchstart', function (e) { var s = e.target.closest('.es-heat'); touch = e.touches.length > 1 || s && s.scrollWidth > s.clientWidth ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    box.addEventListener('touchstart', function (e) { touch = e.touches.length > 1 ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
     box.addEventListener('touchend', function (e) {
       if (!touch) return;
       var x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null;

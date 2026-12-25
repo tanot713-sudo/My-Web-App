@@ -361,7 +361,7 @@
       e.target.value = v || ''; drawList();
     });
     $('estExcel').addEventListener('click', function () { if (cb.onExcel) cb.onExcel(cur); });
-    $('estPresent').addEventListener('click', function () { EstShow.open(cur, { esc: esc, ic: ic, num: num, pct: pct, money: money, waterfall: waterfall, heat: heat, heads: heads }); });
+    $('estPresent').addEventListener('click', function () { EstShow.open(cur, { esc: esc, ic: ic, num: num, pct: pct, money: money, waterfall: waterfall, heads: heads }); });
     $('estTry').addEventListener('click', function () { tryAt = tryAt == null ? C.price(cur.data).exVat : null; drawTry(); });
     $('tryBox').addEventListener('input', function (e) { if (e.target.id === 'tryRange') { tryAt = +e.target.value; tryOut(); } });
     $('tryBox').addEventListener('click', function (e) {
