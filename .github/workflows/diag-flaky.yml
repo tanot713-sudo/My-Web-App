@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       matrix:
         what: [media, cad]
-        n: [1, 2, 3]
+        n: [1, 2, 3, 4]
     defaults:
       run:
         working-directory: tests
@@ -32,11 +32,8 @@ jobs:
           (cd .. && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 1
           if [ ${{ matrix.what }} = media ]; then
-            node diag/media-prof.js 8123 4 1
-            echo parallel
-            node diag/media-prof.js 8123 4 1 & node diag/cad-prof.js 8123 load & wait
+            grep -o -m1 -wE 'erms|fsrm' /proc/cpuinfo | sort -u; cat /sys/kernel/mm/transparent_hugepage/enabled
+            node diag/micro.js
           else
-            node diag/cad-prof.js 8123 solo
-            echo parallel
-            node diag/cad-prof.js 8123 A & node diag/cad-prof.js 8123 B & wait
+            for r in 1 2; do node diag/cad-prof.js 8123 A$r & node diag/cad-prof.js 8123 B$r & wait; done
           fi
