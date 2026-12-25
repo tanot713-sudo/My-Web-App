@@ -65,6 +65,12 @@
 
   function months(d) { return d.hours.day.map(function (v, i) { return v + d.hours.night[i]; }); }
 
+  /* เดือนที่งานมากสุด · flat = ต่างจากเดือนน้อยสุดไม่เกิน 10% ของค่าเฉลี่ย (หัวสไลด์เขียนว่า "ใกล้กันทุกเดือน" ได้) */
+  function peak(d) {
+    var m = months(d), hi = Math.max.apply(null, m), avg = sum(m) / m.length;
+    return { avg: avg, max: hi, at: m.indexOf(hi), flat: hi - Math.min.apply(null, m) <= avg * 0.1 };
+  }
+
   /* ── แผนที่และการเดินทาง ── */
   /* พิกัด → จุดบนภาพของ thai-provinces.js (สูตรเดียวกับที่ใช้สร้างเส้นขอบ) */
   function xy(lat, lng) { return [(lng - 97.2) * 97.4, (20.6 - lat) * 100]; }
@@ -113,5 +119,5 @@
     return t;
   }
 
-  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, xy: xy, stops: stops, fit: fit, spread: spread, dot: dot, trip: trip, travel: travel };
+  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, peak: peak, xy: xy, stops: stops, fit: fit, spread: spread, dot: dot, trip: trip, travel: travel };
 });

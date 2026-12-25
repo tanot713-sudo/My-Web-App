@@ -9,7 +9,7 @@
   var T = OME_I18N.scope('est', {
     th: {
       status: 'สถานะงาน', s_draft: 'ร่าง', s_sent: 'ยื่นแล้ว', s_won: 'ได้งาน', s_lost: 'ไม่ได้งาน', wins: 'ได้งาน {p} จาก {n} งานที่รู้ผล', min: 'กำไรขั้นต่ำ', low: 'ต่ำกว่าขั้นต่ำ {p}',
-      jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', excel: 'สร้าง Excel', del: 'ลบ {n}',
+      jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', excel: 'สร้าง Excel', present: 'นำเสนอ', del: 'ลบ {n}',
       secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', area: 'พื้นที่', team: 'ทีมงาน',
       sites: 'ที่ตั้งงานและปริมาณงาน PM', map: 'แผนที่', go: 'การเดินทาง', loops: 'วงเดินทาง', hrs: '{v} ชม.', off: 'ไม่อยู่ในเส้นทาง', byLoop: 'จำนวนรอบแต่ละเดือน', loopAria: 'จำนวนรอบแต่ละวงรายเดือน เลื่อนได้',
       out: 'ออกพื้นที่', dist: 'ระยะทาง', kmU: 'กม./ปี', road: 'เวลาบนถนน', budget: 'งบเดินทาง', budgetN: 'งบเดินทาง {n} เดือน',
@@ -36,7 +36,7 @@
     },
     en: {
       status: 'Status', s_draft: 'Draft', s_sent: 'Submitted', s_won: 'Won', s_lost: 'Lost', wins: 'Won {p} of {n} decided', min: 'Minimum profit', low: 'Below the {p} minimum',
-      jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', excel: 'Create Excel', del: 'Delete {n}',
+      jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', excel: 'Create Excel', present: 'Present', del: 'Delete {n}',
       secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', area: 'Sites', team: 'Team',
       sites: 'Work sites and PM workload', map: 'Map', go: 'Travel', loops: 'Travel loops', hrs: '{v} h', off: 'Not on a route', byLoop: 'Trips each month', loopAria: 'Trips by loop and month, scrollable',
       out: 'Site trips', dist: 'Distance', kmU: 'km/year', road: 'Time on the road', budget: 'Travel budget', budgetN: 'Travel budget, {n} months',
@@ -333,6 +333,7 @@
   function route() {
     var m = /^#job=(.+)$/.exec(location.hash), j = m && list.filter(function (x) { return x.id === m[1]; })[0] || null;
     if (j === cur && !$('home').hidden === !j) return;
+    EstShow.close();
     cur = j; sec = 'over'; sub = 'map'; pick = at = null; shift = 'day'; openGroup = null; tryAt = null;
     $('home').hidden = !!j; $('dash').hidden = !j;
     draw(); window.scrollTo(0, 0);
@@ -360,6 +361,7 @@
       e.target.value = v || ''; drawList();
     });
     $('estExcel').addEventListener('click', function () { if (cb.onExcel) cb.onExcel(cur); });
+    $('estPresent').addEventListener('click', function () { EstShow.open(cur, { esc: esc, ic: ic, num: num, pct: pct, money: money, waterfall: waterfall, heads: heads }); });
     $('estTry').addEventListener('click', function () { tryAt = tryAt == null ? C.price(cur.data).exVat : null; drawTry(); });
     $('tryBox').addEventListener('input', function (e) { if (e.target.id === 'tryRange') { tryAt = +e.target.value; tryOut(); } });
     $('tryBox').addEventListener('click', function (e) {

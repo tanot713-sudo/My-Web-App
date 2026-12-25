@@ -296,17 +296,36 @@
     },
     hr: {
       icon: 'users', l: ['บุคคล', 'People'],
-      roles: { id: ['employee id', 'emp id', 'รหัสพนักงาน'], t: ['employee name', 'full name', 'name', 'ชื่อพนักงาน', 'ชื่อ-สกุล', 'ชื่อ'], dept: ['department', 'แผนก', 'หน่วยงาน', 'สายงาน'], pos: ['position', 'job title', 'ตำแหน่ง'], start: ['join date', 'hire date', 'start date', 'วันที่เริ่มงาน', 'วันเข้างาน'], end: ['exit date', 'resign date', 'termination date', 'last day', 'วันที่ลาออก', 'วันพ้นสภาพ'], status: ['employment status', 'status', 'สถานะ'], ety: ['employment type', 'contract type', 'ประเภทการจ้าง'], train: ['training status', 'training', 'สถานะการอบรม', 'การอบรม'] },
-      sig: ['id', 't', 'start', 'end', 'status', 'ety', 'train', 'pos'], min: 3, must: ['id|t', 'end|train|ety'],
+      roles: { kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], prob: ['probation end', 'probation end date', 'วันครบทดลองงาน', 'วันที่ครบทดลองงาน', 'ครบทดลองงาน', 'สิ้นสุดทดลองงาน'], cend: ['contract end', 'contract end date', 'contract expiry', 'วันสิ้นสุดสัญญา', 'วันที่สิ้นสุดสัญญา', 'วันหมดสัญญา', 'หมดสัญญา'], why: ['exit reason', 'leaving reason', 'reason for leaving', 'เหตุผลที่ลาออก', 'สาเหตุที่ลาออก', 'เหตุผลลาออก'],
+        ltype: ['leave type', 'ประเภทการลา', 'ประเภทลา', 'ประเภทวันลา'], lvs: ['leave start', 'leave from', 'วันที่เริ่มลา', 'วันเริ่มลา', 'ลาวันที่'], lve: ['leave end', 'leave to', 'วันที่สิ้นสุดลา', 'วันสุดท้ายที่ลา', 'ลาถึงวันที่'], bal: ['leave balance', 'remaining leave', 'วันลาคงเหลือ', 'สิทธิลาคงเหลือ'], days: ['leave days', 'days taken', 'จำนวนวันลา', 'วันลา'],
+        plan: ['approved headcount', 'planned headcount', 'อัตราที่อนุมัติ', 'อัตรากำลัง', 'จำนวนอัตรา'], cand: ['candidates', 'applicants', 'จำนวนผู้สมัคร', 'ผู้สมัคร'], opened: ['date opened', 'วันที่เปิดรับ', 'วันเปิดรับ'], need: ['needed by', 'target hire date', 'วันที่ต้องการ', 'ต้องการภายใน'], exp: ['expiry date', 'expiry', 'valid until', 'วันหมดอายุ', 'หมดอายุ'], item: ['course', 'course name', 'item', 'หลักสูตร', 'รายการ', 'ชื่อรายการ', 'ชื่อเอกสาร'],
+        id: ['employee id', 'emp id', 'รหัสพนักงาน'], t: ['employee name', 'full name', 'name', 'ชื่อพนักงาน', 'ชื่อ-สกุล', 'ชื่อ'], dept: ['department', 'แผนก', 'หน่วยงาน', 'สายงาน'], pos: ['position', 'job title', 'ตำแหน่ง'], start: ['join date', 'hire date', 'start date', 'วันที่เริ่มงาน', 'วันเข้างาน'], end: ['exit date', 'resign date', 'termination date', 'last day', 'วันที่ลาออก', 'วันพ้นสภาพ'], status: ['employment status', 'status', 'สถานะ'], ety: ['employment type', 'contract type', 'ประเภทการจ้าง'], train: ['training status', 'training', 'สถานะการอบรม', 'การอบรม'] },
+      sig: ['id', 't', 'start', 'end', 'status', 'ety', 'train', 'pos'], min: 3, must: ['id|t', 'end|train|ety|prob|cend|kind'],
       dims: [['dept', ['แผนก', 'department']], ['pos', ['ตำแหน่ง', 'position']], ['ety', ['ประเภทการจ้าง', 'employment type']]],
-      build: function (x, g) { x.start = x.d = g.d('start'); x.end = g.d('end'); x.gone = !!x.end || /resign|terminat|left|exit|ลาออก|พ้นสภาพ/i.test(x.st); x.open = null; x.t = g.s('t') || x.id; x.who = g.s('pos'); x.train = g.s('train'); },
+      build: function (x, g) {
+        x.kd = hrKind(g.s('kind')); x.nid = !g.s('id'); x.nm = g.s('t'); x.dept = g.s('dept'); x.open = null;
+        if (x.kd !== 'emp') {
+          x.t = x.nm || g.s('item') || x.id; x.d = null; x.item = g.s('item'); x.exp = g.d('exp'); x.end = null;
+          if (x.kd === 'lv') {
+            x.d = g.d('lvs') || g.d('start'); x.to = g.d('lve'); x.days = g.n('days'); x.ltype = g.s('ltype') || x.item; x.no = /ไม่อนุมัติ|ไม่อนุญาต|reject|denied|declin/i.test(x.st); x.wait = !x.no && /รอ|ขอ|pending|request|submitted/i.test(x.st);
+            /* ไม่มีจำนวนวัน: นับวันทำงานของช่วงที่ลา (หักวันหยุดใน hrWeb) */
+            if (x.d && !x.to) x.to = x.days > 1 ? plus(x.d, Math.ceil(x.days) - 1) : x.d;
+            if (x.days == null && x.d && x.to >= x.d) { x.auto = 1; x.days = hrDays(x, function (d) { return !(d.getDay() % 6); }); }
+          }
+          if (x.kd === 'job') { x.t = g.s('pos') || x.item || x.id; x.d = g.d('opened') || g.d('start'); x.due = g.d('need'); x.end = g.d('end'); x.cand = g.n('cand'); x.open = !(x.end || /ได้คน|บรรจุ|filled|hired/i.test(x.st) || openOf(x.st, null, false) === false); }
+          if (x.kd === 'plan') x.n = g.n('plan');
+          if (x.kd === 'tr') { x.ok = trained(g.s('train') || x.st); x.d = g.d('start'); }
+          return;
+        }
+        x.start = x.d = g.d('start'); x.end = g.d('end'); x.gone = !!x.end || /resign|terminat|left|exit|ลาออก|พ้นสภาพ/i.test(x.st); x.t = x.nm || x.id; x.who = g.s('pos'); x.train = g.s('train') || null; x.prob = g.d('prob'); x.cend = g.d('cend'); x.why = g.s('why'); x.bal = g.n('bal'); x.onprob = /ทดลองงาน|probation/i.test(x.st);
+      },
       kpis: [
-        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], snap: 1, add: 1, c: function (r, ctx) { return r.filter(function (x) { return !(x.gone && (!x.end || x.end <= ctx.now)); }).length; } },
-        { id: 'hire', l: ['เข้าใหม่', 'Joined'], u: ['คน', 'people'], add: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: count },
-        { id: 'exit', l: ['ลาออก', 'Left'], u: ['คน', 'people'], dt: 'end', add: 1, good: -1, on: function (r) { return some(r, function (x) { return x.end; }); }, c: count },
-        { id: 'train', l: ['อบรมครบ', 'Training done'], u: ['%', '%'], pct: 1, good: 1, snap: 1, has: 'train', c: function (r) { var a = r.filter(function (x) { return !x.gone && x.train; }); return a.length ? 100 * a.filter(function (x) { return RX_DONE.test(x.train) && !/ยังไม่|not |incomplete/i.test(x.train) || /pass|ผ่าน|สำเร็จ/i.test(x.train); }).length / a.length : null; } }
+        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.kd === 'emp'; }); }, at: function (r, d) { return r.filter(function (x) { return hrIn(x, d); }).length; }, c: function (r, ctx) { return r.filter(function (x) { return hrIn(x, ctx.now); }).length; } },
+        { id: 'hire', l: ['เข้าใหม่', 'Joined'], u: ['คน', 'people'], add: 1, y1: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: count },
+        { id: 'exit', l: ['ลาออก', 'Left'], u: ['คน', 'people'], dt: 'end', add: 1, y1: 1, good: -1, on: function (r) { return some(r, function (x) { return x.kd === 'emp' && x.end; }); }, c: count },
+        { id: 'train', l: ['อบรมครบ', 'Training done'], u: ['%', '%'], pct: 1, good: 1, snap: 1, on: function (r) { return some(r, function (x) { return x.train; }); }, c: function (r) { var a = r.filter(function (x) { return !x.gone && x.train; }); return a.length ? 100 * a.filter(function (x) { return trained(x.train); }).length / a.length : null; } }
       ],
-      cards: ['main', 'dim0', 'pair', 'dim1', 'dim2'], pair: [['เข้าใหม่', 'Joined'], ['ลาออก', 'Left']], barKpi: 'head'
+      cards: ['hrtodo', 'dim0', 'main', 'pair', 'dim1', 'dim2'], pair: [['เข้าใหม่', 'Joined'], ['ลาออก', 'Left']], barKpi: 'head'
     },
     itops: {
       icon: 'cpu', l: ['งานไอที', 'IT support'],
@@ -450,7 +469,7 @@
     });
     /* โครงการ: แถวงวดเงิน/ของที่สั่ง/เอกสาร/งานเพิ่มลด/งานแก้/การเดินทาง แยกออกจากงาน ไม่ให้ปนตัวเลขคืบหน้า */
     m.xt = []; if (id === 'project' && roles.kind && m.rows.some(function (x) { return x.kd === 'task'; })) { m.xt = m.rows.filter(function (x) { return x.kd !== 'task'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'task'; }); }
-    if (id === 'legal') lawLink(m); if (id === 'risk') riskLink(m); if (id === 'safety') safeLink(m);
+    if (id === 'legal') lawLink(m); if (id === 'risk') riskLink(m); if (id === 'safety') safeLink(m); if (id === 'hr') hrLink(m);
     if (id === 'project') schedule(m.rows, m.xt, now);
     m.ctx = { now: now, kids: {} }; if (id === 'risk') riskLevels(m);
     if (id === 'organizational') { var ids = {}; m.rows.forEach(function (x) { ids[x.id] = 1; }); m.rows.forEach(function (x) { if (x.mid && ids[x.mid]) m.ctx.kids[x.mid] = 1; else if (x.mname) m.ctx.kids['n:' + x.mname] = 1; }); }
@@ -459,7 +478,7 @@
     /* ช่วงเวลาของข้อมูล: จบที่เดือนล่าสุดที่มีข้อมูลและไม่เกินวันนี้ */
     var lo = Infinity, hi = -Infinity, hiAll = -Infinity;
     m.rows.forEach(function (x) { [x.d, x.end].forEach(function (d) { if (!d) return; lo = Math.min(lo, +d); hiAll = Math.max(hiAll, +d); if (d <= now) hi = Math.max(hi, +d); }); });
-    if (hi === -Infinity) hi = hiAll;
+    if (hi === -Infinity) hi = hiAll; else if (id === 'hr') hi = +now; // ทะเบียนพนักงานดู ณ วันนี้ ไม่ใช่วันเข้า–ออกล่าสุด
     m.dated = lo !== Infinity; m.first = m.dated ? new Date(Math.min(lo, hi)) : null; m.last = m.dated ? new Date(hi) : null;
     m.span = m.dated ? mi(m.last) - mi(m.first) + 1 : 0;
     m.unit = !m.dated ? null : (m.last - m.first) / DAY <= 45 ? 'd' : m.span > 36 ? 'y' : 'm';
@@ -496,7 +515,7 @@
     var o = {}; rows.forEach(function (x) { var k = x.dim[dim]; if (k) (o[k] = o[k] || []).push(x); });
     return Object.keys(o).map(function (k) { return { k: k, v: f(o[k]), rows: o[k] }; });
   }
-  function defaultPer(m) { return m.span >= 12 && m.unit === 'm' ? 6 : 'all'; }
+  function defaultPer(m) { return m.tpl === 'hr' && m.span > 12 ? 12 : m.span >= 12 && m.unit === 'm' ? 6 : 'all'; }
 
   /* ── SLA ── เป้า {arrive, restore, fix} เป็นชั่วโมง แยกตามความสำคัญ ('*' = ทุกระดับ) · เหลือกี่ชั่วโมงนับจากเวลาแจ้ง */
   var SLA = [['arrive', 'arr', 'start'], ['restore', 'back2', 'rest'], ['fix', 'fix', 'end']];
@@ -672,6 +691,62 @@
   }
   /* ของที่มีวันหมดอายุ: ชื่อเดียวกันคนเดียวกันต่ออายุแล้ว = ดูใบล่าสุด */
   function safeExp(xt) { var g = {}; xt.forEach(function (x) { if (x.kd !== 'exp' || !x.exp) return; var k = x.t + '|' + (x.per || x.who || x.dept); if (!g[k] || g[k].exp < x.exp) g[k] = x; }); return Object.keys(g).map(function (k) { return g[k]; }).sort(function (a, b) { return a.exp - b.exp; }); }
+  /* ── บุคคล ── ชนิดแถวจากคอลัมน์ "ประเภทรายการ": emp พนักงาน · lv การลา · tr อบรม · doc เอกสารที่มีวันหมดอายุ · job ตำแหน่งว่าง · plan อัตราที่อนุมัติของแผนก
+     แถวย่อยผูกกับพนักงานด้วยรหัส ไม่มีรหัสใช้ชื่อ */
+  function hrKind(s) { return /ตำแหน่งว่าง|รับสมัคร|สรรหา|vacan|recruit|opening/i.test(s) ? 'job' : /อัตรา|headcount|manpower/i.test(s) ? 'plan' : /ลาออก|resign/i.test(s) ? 'emp' : /ลา|leave|absen/i.test(s) ? 'lv' : /อบรม|training|course/i.test(s) ? 'tr' : /ใบ|เอกสาร|วีซ่า|visa|permit|certif|licen[cs]e|document/i.test(s) ? 'doc' : 'emp'; }
+  function trained(s) { return !s ? null : RX_DONE.test(s) && !/ยังไม่|not |incomplete/i.test(s) || /^(?!.*(ไม่ผ่าน|not )).*(pass|ผ่าน|สำเร็จ)/i.test(s); }
+  /* ทำงานอยู่ ณ วันนั้น · ออกแล้วแต่ไม่มีวันที่ = ไม่นับเลย (ไม่รู้ว่าออกเมื่อไร) */
+  function hrIn(x, d) { return x.kd === 'emp' && (!x.start || x.start <= d) && !(x.gone && (!x.end || x.end <= d)); }
+  function hrLink(m) {
+    var by = {}, nm = {}, low = function (s) { return String(s).toLowerCase(); };
+    m.xt = m.rows.filter(function (x) { return x.kd !== 'emp'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'emp'; }); if (!m.rows.length) { m.rows = m.xt; }
+    m.rows.forEach(function (x) { x.subs = []; if (x.kd !== 'emp') return; if (!x.nid) by[low(x.id)] = x; if (x.nm) nm[low(x.nm)] = x; });
+    m.xt.forEach(function (x) { var r = /lv|tr|doc/.test(x.kd) && (!x.nid && by[low(x.id)] || x.nm && nm[low(x.nm)]); if (!r || r === x) return; x.of = r; r.subs.push(x); x.t = r.t; x.dept = x.dept || r.dept; });
+    m.xt = m.xt.filter(function (x) { return !x.no; });
+  }
+  /* อัตราลาออก 12 เดือนล่าสุด = คนที่ออก ÷ จำนวนพนักงานเฉลี่ย (เฉลี่ยยอด ณ ต้นช่วงและสิ้นทุกเดือน 13 จุด) · ต้องมีข้อมูลย้อนครบ 12 เดือนและไฟล์มีวันที่ลาออก ไม่งั้นไม่คำนวณ */
+  function hrTurn(rows, now, back) {
+    var e = back ? new Date(now.getFullYear() - 1, now.getMonth(), now.getDate(), 23, 59, 59) : now, s = new Date(e.getFullYear() - 1, e.getMonth(), e.getDate(), 23, 59, 59), first = Infinity, h = 0;
+    rows.forEach(function (x) { if (x.start) first = Math.min(first, +x.start); }); if (first > s || !rows.some(function (x) { return x.end; })) return null;
+    for (var i = 0; i <= 12; i++) h += rows.filter(function (x) { return hrIn(x, i === 12 ? e : new Date(s.getFullYear(), s.getMonth() + i, s.getDate(), 23, 59, 59)); }).length;
+    var out = rows.filter(function (x) { return x.end && x.end > s && x.end <= e; }); h /= 13;
+    return h ? { n: out.length, avg: h, r: 100 * out.length / h, out: out, early: out.filter(function (x) { return x.start && x.end - x.start < 365 * DAY; }).length } : null;
+  }
+  /* วันที่ต้องตัดสินใจหรือต่ออายุ เฉพาะคนที่ยังทำงานอยู่ · ครบทดลองงานที่ผ่านไปแล้วนับเมื่อสถานะยังเป็นทดลองงานเท่านั้น · เอกสารชื่อเดียวกันของคนเดียวกันดูใบล่าสุด */
+  function hrDue(rows, xt, now) {
+    var a = [], g = {}, on = function (x) { return !x.gone || x.end && x.end > now; };
+    rows.forEach(function (x) { if (x.kd !== 'emp' || !on(x)) return; if (x.prob && (x.onprob || dayEnd(x.prob) >= now)) a.push({ k: 'prob', d: x.prob, x: x }); if (x.cend) a.push({ k: 'cend', d: x.cend, x: x }); });
+    xt.forEach(function (x) { if (!x.exp || x.kd !== 'tr' && x.kd !== 'doc' || x.of && !on(x.of)) return; var k = x.item + '|' + (x.of ? x.of.i : x.nm || x.dept); if (!g[k] || g[k].d < x.exp) g[k] = { k: 'exp', d: x.exp, x: x }; });
+    return a.concat(Object.keys(g).map(function (k) { return g[k]; }).filter(function (q) { return !q.x.drop; })).sort(function (p, q) { return p.d - q.d; });
+  }
+  function hrDays(x, off) { var n = 0; for (var q = dayStart(x.d); q <= x.to; q = plus(q, 1)) if (!off(q)) n++; return n; }
+  /* วันหยุดของบริษัท: H = {no: วันหยุดราชการที่บริษัทไม่หยุด ('12-10' หรือ '2026-3-3'), add: {'2026-12-28': ชื่อ}, sat: 1 = ทำงานวันเสาร์} */
+  function hrOff(H, fix, lunar) {
+    H = H || {}; var no = H.no || {}, add = H.add || {}, k = function (d) { return (d.getMonth() + 1) + '-' + d.getDate(); }, set = function (d) { return fix[k(d)] && !no[k(d)]; };
+    return function (d) {
+      var w = d.getDay(), y = d.getFullYear() + '-' + k(d); if (!w || w === 6 && !H.sat || add[isoDay(d)] != null || lunar[y] && !no[y] || set(d)) return true;
+      return w === 1 && !!(set(plus(d, -1)) || !H.sat && set(plus(d, -2)));   // ชดเชยวันจันทร์
+    };
+  }
+  /* สิ่งที่กดในเว็บ (rv.hw, อยู่นอกตารางจึงไม่หายตอนอัปเดตด้วยไฟล์ใหม่): W.lv[key] = {s:'ok'|'no', d, n} ใช้ขณะไฟล์ยังบอกว่ารออนุมัติ
+     W.due[key] = [{d วันที่กด, r:'pass'|'ext'|'no', nx วันใหม่หรือวันสุดท้าย, fr วันในไฟล์ตอนกด, n}] ใช้ขณะวันในไฟล์ยังเป็น fr ไม่งั้นยึดไฟล์ */
+  function hrKey(x, k) { var p = x.of || x, w = p.nid ? 'n|' + (p.nm || p.dept) : p.id; return k === 'lv' ? [w, x.ltype, x.d ? isoDay(x.d) : ''].join('|') : k + '|' + w + (k === 'exp' ? '|' + x.item : ''); }
+  function hrWeb(m, W, off) {
+    W = W || {}; var R = m.roles, hide = function (x, r) { x.ov = (x.ov || []).concat(R[r] ? R[r].key : []); };
+    function due(x, k) {
+      var H = (W.due || {})[hrKey(x, k)] || [], fr = x[k] ? isoDay(x[k]) : '', e; x.fr[k] = fr; if (k === 'exp') H = H.filter(function (q) { return q.fr === fr; });
+      x.hist = x.hist.concat(H.map(function (q) { return { k: k, e: q }; })); e = H[H.length - 1]; if (!e || e.fr !== fr) return; hide(x, k); x.web = e;
+      if (e.r === 'ext') x[k] = date(e.nx); else if (e.r === 'pass') { x.prob = null; x.onprob = false; hide(x, 'status'); } else if (k === 'exp') x.drop = 1; else { x.prob = x.cend = null; x.onprob = false; if (!x.end) { x.end = date(e.nx); x.gone = true; x.why = x.why || e.n || ''; } }
+    }
+    m.rows.concat(m.xt).forEach(function (x) {
+      x.hist = []; x.fr = {}; if (x.kd === 'emp') { due(x, 'prob'); due(x, 'cend'); } if (x.exp && (x.kd === 'tr' || x.kd === 'doc')) due(x, 'exp'); if (x.kd !== 'lv') return;
+      if (x.auto) x.days = hrDays(x, off); var e = x.wait && (W.lv || {})[hrKey(x, 'lv')]; if (e) { x.wait = false; x.no = e.s === 'no'; x.web = e; hide(x, 'status'); }
+    });
+    m.kpis = m.spec.kpis.filter(function (k) { return !k.on || k.on(m.rows); });
+  }
+  /* อัตราที่อนุมัติเทียบคนจริงต่อแผนก */
+  function hrGap(rows, xt, now) { var g = {}, o = []; xt.forEach(function (x) { if (x.kd === 'plan' && x.n != null && x.dept) { if (!g[x.dept]) o.push(g[x.dept] = { k: x.dept, n: 0 }); g[x.dept].n += x.n; } }); o.forEach(function (q) { q.v = rows.filter(function (x) { return x.dept === q.k && hrIn(x, now); }).length; q.z = q.v - q.n; }); return o.sort(function (a, b) { return a.z - b.z; }); }
+
   /* ── รายรับ-รายจ่าย ── */
   var MOVE = /^(โอน|โอนเงิน|transfer)$|ระหว่างบัญชี|โอนย้าย|between accounts|internal transfer/i,
     RX_UNPAID = /ยังไม่|ค้าง|รอ|บางส่วน|เกินกำหนด|เลยกำหนด|unpaid|pending|overdue|outstanding|partial|not |\bopen\b|\bdue\b/i, RX_PAID = /paid|received|settled|clear|complet|done|จ่ายแล้ว|ชำระแล้ว|รับแล้ว|โอนแล้ว|เรียบร้อย|เสร็จ|ครบ/i;
@@ -830,5 +905,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { hrOff: hrOff, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
