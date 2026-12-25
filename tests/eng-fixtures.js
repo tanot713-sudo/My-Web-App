@@ -455,7 +455,7 @@ function reportDashboard(h) {
       states.push(['custom-add-template', async (p) => { await must(p, '#addWidgetBtn'); await settle(p, 300); await must(p, '.add-widget-pick [data-template="maintenance"]'); await settle(p, 1800); }]);
       states.push(['custom-more', async (p) => { await closeAll(p); await must(p, '#customMoreBtn'); await settle(p, 400); }]);
       states.push(['custom-import', async (p) => { await closeAll(p); await must(p, '#loadTemplateBtn'); await settle(p, 500); }]);
-      ['model', 'measures', 'interactions', 'parameters', 'quality'].forEach((k) => states.push(['bi-' + k, async (p) => { await closeAll(p); await p.evaluate((x) => window.TanotDashboard.openBIModal(x), k); await settle(p, 400); }]));
+      ['model', 'measures', 'parameters', 'quality'].forEach((k) => states.push(['bi-' + k, async (p) => { await closeAll(p); await p.evaluate((x) => window.TanotDashboard.openBIModal(x), k); await settle(p, 400); }]));
       states.push(['bi-pick', async (p) => { await dom(p, '.bi-cancel'); await must(p, '#addWidgetBtn'); await must(p, '.add-widget-pick [data-special="measure"]'); await settle(p, 400); }]);
       states.push(['bi-pick-close', async (p) => { await dom(p, 'dialog[open] [data-no]'); await settle(p, 300); }]);
       states.push(['custom-widget-config', async (p) => { await closeAll(p); await must(p, '#customView .grid-stack-item [data-act="edit"], #customView .cw-edit, #customView .grid-stack-item button'); await settle(p, 600); }]);

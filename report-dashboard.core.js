@@ -4416,7 +4416,7 @@
     var host = $('dashboardMappingModal'); if (!host) return; showModalHost(host, 'dialog rd-studio');
     var b = JSON.parse(JSON.stringify(state.bi)), rank = state.chartRanking || 'top10', cur = tab || 'model'; // แก้บนสำเนา ยกเลิก = ไม่มีอะไรเปลี่ยน
     b.measures.forEach(function (m) { m.was = m.name; });
-    var tabs = [['model', L('คอลัมน์', 'Columns')], ['measures', L('สูตร', 'Formulas')], ['interactions', L('การกด', 'Clicks')], ['parameters', L('กราฟ', 'Charts')], ['quality', L('ตรวจ', 'Check')]];
+    var tabs = [['model', L('คอลัมน์', 'Columns')], ['measures', L('สูตร', 'Formulas')], ['parameters', L('กราฟ', 'Charts')], ['quality', L('ตรวจ', 'Check')]];
     var fields = [['project', L('โครงการ', 'Project')], ['task', L('งาน', 'Task')], ['customer', L('ลูกค้า', 'Customer')], ['owner', L('ผู้รับผิดชอบ', 'Owner')], ['start', L('วันที่เริ่ม', 'Start date')], ['end', L('วันที่สิ้นสุด', 'End date')], ['actual', L('ความคืบหน้าจริง', 'Actual progress')], ['plan', L('ความคืบหน้าตามแผน', 'Planned progress')], ['spi', L('ผลงานเทียบแผน (SPI)', 'SPI')], ['status', L('สถานะ', 'Status')], ['cost', L('ค่าใช้จ่าย', 'Cost')], ['duration', L('ระยะเวลา', 'Duration')]];
     var types = { number: L('ตัวเลข', 'number'), date: L('วันที่', 'date'), category: L('หมวด', 'category'), text: L('ข้อความ', 'text') };
     var formats = [['number', L('ตัวเลข', 'Number')], ['percent', L('เปอร์เซ็นต์', 'Percent')], ['currency', L('บาท', 'Baht')], ['hours', L('ชั่วโมง', 'Hours')], ['days', L('วัน', 'Days')]];
@@ -4432,7 +4432,6 @@
         if (n && n !== measureLabel(m.name)) m.name = n;
         m.expression = x.querySelector('.bm-expr').value.trim(); m.format = x.querySelector('.bm-format').value;
       });
-      if ($('biClickFilter')) { b.interactions.clickFilter = $('biClickFilter').checked; b.interactions.highlight = $('biHighlight').checked; }
       if ($('biTopN')) { b.parameters.topN = Math.max(1, Math.min(100, +$('biTopN').value || 10)); rank = $('biRank').value; }
     }
     function show(t0) {
@@ -4445,8 +4444,7 @@
         $('biAddM').onclick = function () { collect(); var n = b.measures.length + 1, name; do { name = L('สูตรที่ ', 'Formula ') + n++; } while (b.measures.some(function (m) { return m.name === name; })); b.measures.push({ id: 'm_' + Date.now(), name: name, expression: 'COUNTROWS()', format: 'number' }); show('measures'); };
         $('biAddMKpi').onclick = function () { if (save()) addMeasureKPIWidget(); };
         [].forEach.call(body.querySelectorAll('.bi-del-m'), function (x) { x.onclick = function () { collect(); b.measures.splice(+x.parentNode.dataset.mi, 1); show('measures'); }; });
-      } else if (t0 === 'interactions') body.innerHTML = '<label class="bi-check"><input id="biClickFilter" type="checkbox" ' + (b.interactions.clickFilter !== false ? 'checked' : '') + '> ' + L('กดที่กราฟแล้วกรองรายงาน', 'Click a chart to filter the report') + '</label><label class="bi-check"><input id="biHighlight" type="checkbox" ' + (b.interactions.highlight !== false ? 'checked' : '') + '> ' + L('เน้นส่วนที่เลือกในกราฟ', 'Highlight the selected part') + '</label>';
-      else if (t0 === 'parameters') body.innerHTML = '<div class="bi-role-grid"><label><span>' + L('จำนวนอันดับในกราฟ', 'Items per chart') + '</span><input id="biTopN" type="number" inputmode="numeric" min="1" max="100" value="' + escapeAttr(b.parameters.topN || 10) + '"></label><label><span>' + L('แสดง', 'Show') + '</span><select id="biRank">' + opt('top10', L('มากที่สุด', 'Highest'), rank) + opt('bottom10', L('น้อยที่สุด', 'Lowest'), rank) + opt('all', L('ทั้งหมด', 'All'), rank) + '</select></label></div>';
+      } else if (t0 === 'parameters') body.innerHTML = '<div class="bi-role-grid"><label><span>' + L('จำนวนอันดับในกราฟ', 'Items per chart') + '</span><input id="biTopN" type="number" inputmode="numeric" min="1" max="100" value="' + escapeAttr(b.parameters.topN || 10) + '"></label><label><span>' + L('แสดง', 'Show') + '</span><select id="biRank">' + opt('top10', L('มากที่สุด', 'Highest'), rank) + opt('bottom10', L('น้อยที่สุด', 'Lowest'), rank) + opt('all', L('ทั้งหมด', 'All'), rank) + '</select></label></div>';
       else {
         var warn = [], set = fields.filter(function (f) { return b.model.roles[f[0]]; }).length;
         if (set < 4) warn.push(L('ระบุคอลัมน์แล้ว ' + set + ' จาก ' + fields.length + ' อย่าง', set + ' of ' + fields.length + ' columns set'));

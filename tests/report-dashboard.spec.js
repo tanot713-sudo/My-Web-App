@@ -568,6 +568,7 @@ test('ตัวเลขจากสูตร: คำนวณจริงไม
   const studio = async () => { await page.click('#customMoreBtn'); await page.click('.sh-menu [data-m="bi"]'); await page.click('[data-bit="measures"]'); };
   const row = (i) => page.locator('.bi-measure-row').nth(i);
   await studio();
+  await expect(page.locator('.bi-studio-tabs .tab')).toHaveText(['คอลัมน์', 'สูตร', 'กราฟ', 'ตรวจ']);
   expect(await page.locator('#dashboardMappingModal').innerText()).not.toMatch(/Measure|Model|Quality|Cancel|Save|Number|Percent/);
   await page.click('#biAddM'); await page.fill('.bi-measure-row:last-child .bm-expr', 'SUM([Nope])'); await page.click('.bi-save');
   await expect(page.locator('#biMsg')).toContainText('Nope');
