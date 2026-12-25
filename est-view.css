@@ -138,7 +138,7 @@
   .es-mo>div{white-space:nowrap} .es-mo>:nth-child(even)>small:last-child{visibility:hidden}
   .es-cost summary{grid-template-columns:20px minmax(0,1fr) 52px 84px;gap:var(--ome-sp-2)} .es-cost u{display:none}
   .es-cost ul{padding-inline-start:28px} .es-cost li{grid-template-columns:minmax(0,1fr) 84px} .es-cost li small{grid-column:1/-1;order:3} .es-cost li small:empty{display:none}
-  .es-bar{flex-wrap:wrap} .es-bar h1{flex-basis:calc(100% - 60px);white-space:normal} .es-bar :is(select,button:not(.icon)){flex:1 1 0;min-width:0;padding-inline:8px} .es-bar button:not(.icon) .ome-icon{display:none} .es-bar select{padding-inline-end:28px}
+  .es-bar{flex-wrap:wrap} .es-bar h1{flex-basis:calc(100% - 60px);white-space:normal} .es-bar :is(select,button:not(.icon)){flex:1 1 calc(50% - var(--ome-sp-2));min-width:0;padding-inline:8px} .es-bar button:not(.icon) .ome-icon{display:none} .es-bar select{padding-inline-end:28px}
   .es-try .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} .es-try .row button{padding-inline:2px}
   .es-job>[data-open]{column-gap:12px} .es-job b{white-space:normal}
   .es-heat table{width:max-content;min-width:0} .es-heat :is(th,td){min-width:40px} .es-heat :is(th,td):first-child{width:104px;min-width:104px}
