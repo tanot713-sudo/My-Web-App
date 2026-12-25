@@ -707,6 +707,87 @@ test('ความปลอดภัย: แจ้งเหตุ ปิดเ�
   expect(await update([sfRow({ วันที่: at(10, 10), รายละเอียด: 'กล่องหล่น', ประเภทเหตุการณ์: 'บาดเจ็บหยุดงาน', สถานะ: 'เปิด' })])).toEqual([SF.length, 1, [false], 1]);
 });
 
+const HRH = ['ประเภทรายการ', 'รหัสพนักงาน', 'ชื่อพนักงาน', 'แผนก', 'ตำแหน่ง', 'วันที่เริ่มงาน', 'วันที่ลาออก', 'เหตุผลที่ลาออก', 'สถานะ', 'ประเภทการจ้าง', 'วันครบทดลองงาน', 'วันสิ้นสุดสัญญา', 'หลักสูตร', 'ประเภทการลา', 'วันที่เริ่มลา', 'วันที่สิ้นสุดลา', 'จำนวนวันลา', 'วันหมดอายุ', 'อัตราที่อนุมัติ', 'จำนวนผู้สมัคร', 'วันที่เปิดรับ', 'วันที่ต้องการ'];
+const hrRow = (o) => HRH.map((h) => (o[h] === undefined ? null : o[h])), hrAt = (y, mo, d) => new Date(Date.UTC(y, mo - 1, d, 9));
+const HR = (D) => [HRH,
+  hrRow({ รหัสพนักงาน: 'E1', ชื่อพนักงาน: 'สมลับหนึ่ง', แผนก: 'ผลิต', ตำแหน่ง: 'ช่าง', วันที่เริ่มงาน: D(2024, 1, 5), สถานะ: 'ทำงานอยู่', ประเภทการจ้าง: 'ประจำ' }),
+  hrRow({ รหัสพนักงาน: 'E2', ชื่อพนักงาน: 'สมลับสอง', แผนก: 'ผลิต', ตำแหน่ง: 'ช่าง', วันที่เริ่มงาน: D(2024, 3, 1), วันที่ลาออก: D(2026, 9, 30), เหตุผลที่ลาออก: 'ได้งานใหม่', สถานะ: 'ลาออก', วันสิ้นสุดสัญญา: D(2026, 10, 20) }),
+  hrRow({ รหัสพนักงาน: 'E3', ชื่อพนักงาน: 'สมลับสาม', แผนก: 'ขาย', ตำแหน่ง: 'พนักงานขาย', วันที่เริ่มงาน: D(2026, 7, 1), สถานะ: 'ทดลองงาน', วันครบทดลองงาน: D(2026, 10, 28) }),
+  hrRow({ รหัสพนักงาน: 'E4', ชื่อพนักงาน: 'สมลับสี่', แผนก: 'ขาย', ตำแหน่ง: 'พนักงานขาย', วันที่เริ่มงาน: D(2025, 1, 6), สถานะ: 'ทำงานอยู่', วันสิ้นสุดสัญญา: D(2026, 12, 31), วันครบทดลองงาน: D(2025, 5, 5) }),
+  hrRow({ ประเภทรายการ: 'ใบลา', รหัสพนักงาน: 'E1', ประเภทการลา: 'ลาพักร้อน', วันที่เริ่มลา: D(2026, 10, 8), วันที่สิ้นสุดลา: D(2026, 10, 13), สถานะ: 'อนุมัติแล้ว' }),
+  hrRow({ ประเภทรายการ: 'ใบลา', รหัสพนักงาน: 'E4', ประเภทการลา: 'ลากิจ', วันที่เริ่มลา: D(2026, 10, 20), จำนวนวันลา: 1, สถานะ: 'รออนุมัติ' }),
+  hrRow({ ประเภทรายการ: 'ใบลา', รหัสพนักงาน: 'E4', ประเภทการลา: 'ลากิจ', วันที่เริ่มลา: D(2026, 10, 9), จำนวนวันลา: 2, สถานะ: 'ไม่อนุมัติ' }),
+  hrRow({ ประเภทรายการ: 'อบรม', รหัสพนักงาน: 'E1', หลักสูตร: 'ดับเพลิง', สถานะ: 'ผ่าน', วันหมดอายุ: D(2026, 9, 1) }),
+  hrRow({ ประเภทรายการ: 'อบรม', รหัสพนักงาน: 'E1', หลักสูตร: 'ดับเพลิง', สถานะ: 'ผ่าน', วันหมดอายุ: D(2026, 11, 1) }),
+  hrRow({ ประเภทรายการ: 'อบรม', รหัสพนักงาน: 'E3', หลักสูตร: 'ดับเพลิง', สถานะ: 'ยังไม่ผ่าน' }),
+  hrRow({ ประเภทรายการ: 'ใบอนุญาต', รหัสพนักงาน: 'E2', หลักสูตร: 'ขับรถยก', วันหมดอายุ: D(2026, 10, 1) }),
+  hrRow({ ประเภทรายการ: 'อัตรากำลัง', แผนก: 'ผลิต', อัตราที่อนุมัติ: 3 }), hrRow({ ประเภทรายการ: 'อัตรากำลัง', แผนก: 'ขาย', อัตราที่อนุมัติ: 2 }),
+  hrRow({ ประเภทรายการ: 'ตำแหน่งว่าง', ตำแหน่ง: 'ช่างไฟฟ้า', แผนก: 'ผลิต', วันที่เปิดรับ: D(2026, 9, 10), วันที่ต้องการ: D(2026, 10, 1), จำนวนผู้สมัคร: 0, สถานะ: 'เปิดรับ' })];
+
+test('บุคคล: แยกชนิดแถว อัตราลาออก วันครบกำหนด อัตรากำลัง และวันลา', () => {
+  const N = (y, mo, d) => new Date(y, mo - 1, d), now = N(2026, 10, 10), m = tbl(HR(N), null, now); expect(m.tpl).toBe('hr');
+  expect(m.rows.map((x) => x.id)).toEqual(['E1', 'E2', 'E3', 'E4']); expect(m.kpis.map((k) => k.id)).toEqual(['head', 'hire', 'exit']); expect(M.value(m, m.kpis[0], m.rows, null)).toBe(3);
+  /* ใบที่ไม่อนุมัติไม่นับ · ไม่กรอกจำนวนวัน: 8–13 ต.ค. เว้นเสาร์อาทิตย์ = 4 วัน */
+  expect(m.xt.filter((x) => x.kd === 'lv').map((x) => [x.t, x.days, x.wait])).toEqual([['สมลับหนึ่ง', 4, false], ['สมลับสี่', 1, true]]);
+  /* 10 ต.ค. 68 มี 3 คน (E1 E2 E4) คงที่ถึง มิ.ย. 9 จุด · E3 เข้า ก.ค. = 4 คน 3 จุด · E2 ออก ก.ย. เหลือ 3 → (27+12+3)/13 */
+  const t = M.hrTurn(m.rows, now); expect([t.n, +t.avg.toFixed(3), +t.r.toFixed(2), t.early]).toEqual([1, 3.231, 30.95, 0]);
+  expect(M.hrTurn(m.rows.filter((x) => !x.end), now)).toBeNull(); expect(M.hrTurn(m.rows.filter((x) => x.id === 'E3'), now)).toBeNull();
+  /* คนที่ออกแล้ว ใบเก่าที่ต่ออายุแล้ว และทดลองงานที่ผ่านไปแล้วไม่ขึ้น */
+  expect(M.hrDue(m.rows, m.xt, now).map((q) => [q.k, q.x.t, +q.d])).toEqual([['prob', 'สมลับสาม', +N(2026, 10, 28)], ['exp', 'สมลับหนึ่ง', +N(2026, 11, 1)], ['cend', 'สมลับสี่', +N(2026, 12, 31)]]);
+  expect(M.hrGap(m.rows, m.xt, now).map((q) => [q.k, q.n, q.v, q.z])).toEqual([['ผลิต', 3, 1, -2], ['ขาย', 2, 2, 0]]);
+  expect(['ผ่าน', 'Done', 'ไม่ผ่าน', 'ยังไม่อบรม', 'Not passed', 'Pending'].map(M.trained)).toEqual([true, true, false, false, false, false]);
+});
+
+test('แดชบอร์ดบุคคล: หมวด รายละเอียด และฉบับลูกค้าไม่มีชื่อพนักงานจนกว่าจะติ๊ก', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'บุคคล', HR(hrAt));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('#rvSide'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  await expect(T.locator('.tab')).toHaveText(['ภาพรวม', 'กำลังคน', 'วันลา', 'อบรม', 'ครบกำหนด']); await expect(kpi('พนักงาน')).toContainText('3'); await expect(kpi('อบรมครบ')).toHaveCount(0);
+  const todo = V.locator('.card').filter({ hasText: 'ต้องทำก่อน' }); await expect(todo.locator('[data-row]')).toHaveCount(4); await expect(todo).toContainText('หาช่างไฟฟ้า');
+  await T.locator('[data-sec="hmv"]').click(); await expect(kpi('อัตราลาออก')).toContainText('31'); await V.locator('[data-sec="hjb"]').click(); await expect(kpi('ขาดจากอัตรา')).toContainText('2'); await expect(kpi('ยังไม่มีผู้สมัคร')).toContainText('1');
+  await T.locator('[data-sec="hlv"]').click(); await expect(kpi('ลาวันนี้')).toContainText('1'); await expect(kpi('รออนุมัติ')).toContainText('1');
+  await V.locator('[data-row]').filter({ hasText: 'สมลับหนึ่ง' }).first().click(); await D.locator('[data-row]').filter({ hasText: 'สมลับหนึ่ง' }).click(); await expect(D).toContainText('อายุงาน'); await expect(D).toContainText('ลาพักร้อน'); await page.keyboard.press('Escape');
+  await T.locator('[data-sec="htr"]').click(); await expect(kpi('อบรมครบ')).toContainText('67'); await T.locator('[data-sec="hdl"]').click(); await expect(kpi('เลยกำหนด')).toContainText('0'); await expect(kpi('ใน 30 วัน')).toContainText('2');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('อัตราที่อนุมัติเทียบคนจริง'); await expect(C).toContainText('ครบทดลองงาน'); await expect(C).not.toContainText('สมลับ'); await expect(C).not.toContainText('ได้งานใหม่');
+  await page.evaluate(() => { document.querySelector('#rcView [data-a="set"]').click(); }); const F = page.locator('dialog.dialog-form[open]'); await F.getByLabel('แสดงชื่อพนักงาน').check(); await F.locator('[data-ok]').click(); await expect(C).toContainText('สมลับสาม');
+});
+
+test('บุคคล: วันหยุดบริษัท ผลที่กดในเว็บ และยึดไฟล์เมื่อไฟล์เปลี่ยน', () => {
+  const N = (y, mo, d) => new Date(y, mo - 1, d), now = N(2026, 10, 10), FX = { '10-13': ['x', 'x'], '12-5': ['x', 'x'] }, LN = { '2026-3-3': ['x', 'x'] };
+  const run = (W, H, T) => { const m = tbl(T || HR(N), null, now); M.hrWeb(m, W, M.hrOff(H, FX, LN)); return m; }, lv = (m) => m.xt.filter((x) => x.kd === 'lv').map((x) => [x.days, x.wait, !!x.no]), due = (m) => M.hrDue(m.rows, m.xt, now).map((q) => [q.k, M.isoDay(q.d)]);
+  /* 8–13 ต.ค. เว้นเสาร์อาทิตย์และ 13 ต.ค. = 3 วัน · จำนวนวันที่กรอกมาไม่ถูกแก้ */
+  expect(lv(run())).toEqual([[3, false, false], [1, true, false]]); expect(lv(run({}, { no: { '10-13': 1 } }))[0][0]).toBe(4); expect(lv(run({}, { sat: 1, add: { '2026-10-9': 'x', '2026-10-12': 'x' } }))[0][0]).toBe(3);
+  /* 5 ธ.ค. 69 เป็นวันเสาร์: ชดเชยจันทร์ 7 · ทำงานวันเสาร์หรือบริษัทไม่หยุดวันนั้น = ไม่มีชดเชย */
+  const off = (H, d) => M.hrOff(H, FX, LN)(d); expect([off({}, N(2026, 12, 7)), off({ sat: 1 }, N(2026, 12, 7)), off({ no: { '12-5': 1 } }, N(2026, 12, 7)), off({}, N(2026, 3, 3)), off({ no: { '2026-3-3': 1 } }, N(2026, 3, 3))]).toEqual([true, false, false, true, false]);
+  const b = run(), E = (id) => b.rows.find((x) => x.id === id), w = b.xt.find((x) => x.wait), c = b.xt.find((x) => x.exp && x.of && x.of.id === 'E1' && x.exp > now), k = (x, t) => M.hrKey(x, t);
+  expect(lv(run({ lv: { [k(w, 'lv')]: { s: 'ok' } } }))[1]).toEqual([1, false, false]); expect(lv(run({ lv: { [k(w, 'lv')]: { s: 'no' } } }))[1]).toEqual([1, false, true]);
+  const W = { due: { [k(E('E3'), 'prob')]: [{ d: '2026-10-10', r: 'pass', fr: '2026-10-28' }], [k(E('E4'), 'cend')]: [{ d: '2026-10-10', r: 'ext', nx: '2027-12-31', fr: '2026-12-31' }], [k(c, 'exp')]: [{ d: '2026-10-10', r: 'no', fr: '2026-11-01' }] } };
+  expect(due(run())).toEqual([['prob', '2026-10-28'], ['exp', '2026-11-01'], ['cend', '2026-12-31']]); expect(due(run(W))).toEqual([['cend', '2027-12-31']]);
+  /* ไฟล์ใหม่เลื่อนวันครบทดลองงานเอง: ผลเดิมไม่ทับไฟล์ แต่ประวัติยังอยู่ */
+  const T2 = HR(N); T2[3][HRH.indexOf('วันครบทดลองงาน')] = N(2026, 11, 30); const m2 = run(W, {}, T2); expect(due(m2)).toContainEqual(['prob', '2026-11-30']); expect(m2.rows.find((x) => x.id === 'E3').hist).toHaveLength(1);
+  const m3 = run({ due: { [k(E('E3'), 'prob')]: [{ d: '2026-10-10', r: 'no', nx: '2026-10-09', fr: '2026-10-28' }] } }); expect(M.value(m3, m3.kpis[0], m3.rows, null)).toBe(2); expect(due(m3).map((q) => q[0])).not.toContain('prob');
+});
+
+test('แดชบอร์ดบุคคล: อนุมัติใบลา บันทึกผลครบกำหนด วันหยุดบริษัท และข้อมูลส่วนตัวปิดไว้', async ({ page }) => {
+  const rows = HR(hrAt).map((r, i) => r.concat(i ? (i === 3 ? [45678, '1-1111-<b>'] : [null, null]) : ['เงินเดือน', 'เลขบัตรประชาชน']));
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'บุคคล', rows);
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('#rvSide'), F = page.locator('dialog.dialog-form[open]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), btn = (o, n) => o.getByRole('button', { name: n, exact: true });
+  await T.locator('[data-sec="hlv"]').click(); await expect(V.locator('[data-row]').filter({ hasText: 'ลาพักร้อน' }).first()).toBeVisible(); await expect(kpi('ลาไปแล้ว')).toContainText('3');
+  await btn(V, 'วันหยุดบริษัท').click(); await F.locator('[data-hk="10-13"]').uncheck(); await F.getByLabel('วันที่').fill('2026-10-12'); await F.getByLabel('ชื่อวันหยุด').fill('วันก่อตั้ง'); await btn(F, 'เพิ่มวันหยุด').click(); await expect(F.locator('.file-row')).toContainText('วันก่อตั้ง'); await btn(F, 'บันทึก').click();
+  expect(await page.evaluate(() => window.TanotDashboard.getState().rv.hd)).toEqual({ no: { '10-13': 1 }, add: { '2026-10-12': 'วันก่อตั้ง' }, sat: 0 });
+  const wait = V.locator('[data-row]').filter({ hasText: 'รออนุมัติ' }); await wait.click(); await btn(D, 'ไม่อนุมัติ').click(); await F.getByLabel('เหตุผล').fill('คนไม่พอ'); await btn(F, 'บันทึก').click(); await expect(D).toContainText('คนไม่พอ'); await expect(kpi('รออนุมัติ')).toContainText('0');
+  await btn(D, 'กลับเป็นรออนุมัติ').click(); await btn(D, 'อนุมัติ').click(); await expect(D).toContainText('อนุมัติแล้ว'); await page.keyboard.press('Escape'); await expect(kpi('รออนุมัติ')).toContainText('0');
+  await T.locator('[data-sec="hdl"]').click(); await V.locator('[data-row]').filter({ hasText: 'ครบทดลองงาน' }).click();
+  await expect(D).not.toContainText('45,678'); await expect(D).not.toContainText('1-1111'); await D.getByRole('button', { name: 'แสดงเลขบัตรประชาชน' }).click(); await expect(D).toContainText('1-1111-<b>'); await expect(D).not.toContainText('45,678');
+  await btn(D, 'ผลทดลองงาน').click(); await F.getByLabel('ผล', { exact: true }).selectOption('ext'); await btn(F, 'บันทึก').click(); await expect(F.locator('.form-msg')).toContainText('ใส่วันครบกำหนดใหม่'); await F.getByLabel('ครบกำหนดใหม่').fill('2026-10-01'); await btn(F, 'บันทึก').click(); await expect(F.locator('.form-msg')).toContainText('ต้องอยู่หลัง');
+  await F.getByLabel('ครบกำหนดใหม่').fill('2026-12-15'); await btn(F, 'บันทึก').click(); await expect(D).toContainText('ขยายเวลาทดลองงาน'); await btn(D, 'ผลทดลองงาน').click(); await F.getByLabel('ผล', { exact: true }).selectOption('pass'); await expect(F.locator('[data-nx]')).toBeHidden(); await btn(F, 'บันทึก').click(); await expect(D).toContainText('ผ่านทดลองงาน'); await page.keyboard.press('Escape');
+  await expect(V).not.toContainText('ครบทดลองงาน');
+  /* อัปเดตด้วยไฟล์เดิม: ผลที่กดไว้ยังอยู่ */
+  const buf = await page.evaluate((a) => { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a, { cellDates: true }), 'Sheet1'); return XLSX.write(wb, { type: 'base64', bookType: 'xlsx', cellDates: true }); }, rows);
+  await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', { name: 'ใหม่.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from(buf, 'base64') }); await btn(page, 'อัปเดต').click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+  await expect(V).not.toContainText('ครบทดลองงาน'); await T.locator('[data-sec="hlv"]').click(); await expect(kpi('รออนุมัติ')).toContainText('0');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('วันลาตามประเภท'); for (const t of ['สมลับ', '45,678', '1-1111', 'คนไม่พอ']) await expect(C).not.toContainText(t);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,
