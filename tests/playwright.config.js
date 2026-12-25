@@ -258,5 +258,12 @@ module.exports = defineConfig({
       url: 'http://localhost:8170/index.html',
       reuseExistingServer: !process.env.CI,
     },
+    {
+      // est-cost.spec.js: งานประเมินราคาซิงก์ 2 เครื่อง — แยกพอร์ตเพราะมี /__reset
+      command: 'node --no-warnings sync-server.mjs 8171',
+      cwd: __dirname,
+      url: 'http://localhost:8171/index.html',
+      reuseExistingServer: !process.env.CI,
+    },
   ],
 });
