@@ -671,6 +671,7 @@ body.cellsel-dragging{user-select:none}
 <script src="report-dashboard.law.js" defer></script>
 <script src="report-dashboard.risk.js" defer></script>
 <script src="report-dashboard.fin.js" defer></script>
+<script src="report-dashboard.safe.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -691,7 +692,7 @@ var TEMPLATES=[
   {key:'risk',icon:'triangle-alert',labelEn:'Risk',label:'ความเสี่ยง',cols:['Risk Name','Risk Category','Severity','Likelihood','Risk Level','Mitigation','Residual','Reference','Status','Risk Owner','Identified Date','Closed Date','Row Type','Risk ID','Item','Residual Severity','Residual Likelihood','Risk Response','Department','Due Date','Progress','Next Review','Mitigation Cost','Loss Amount','Current Value','Warning Level','Limit','Unit']},
   {key:'finance',icon:'wallet',labelEn:'Income & expenses',label:'รายรับ-รายจ่าย',cols:['Date','Income','Expense','Amount','Transaction Type','Category','Account','Description','Budget','Due Date','Paid Date','Payment Status','Payee','Balance','VAT','Withholding Tax','Receipt No']},
   {key:'reading',icon:'book-open',labelEn:'Reading',label:'การอ่านหนังสือ',cols:['Book Title','Author','Start Date','Finish Date','Pages','Genre','Rating','Status']},
-  {key:'safety',icon:'shield',labelEn:'Safety',label:'ความปลอดภัย',cols:['Incident Date','Incident Type','Severity','Department','Status','Due Date','Project','Finding']},
+  {key:'safety',icon:'shield',labelEn:'Safety',label:'ความปลอดภัย',cols:['Incident Date','Incident Type','Severity','Department','Status','Due Date','Project','Finding','Row Type','Incident No','Item','Closed Date','Root Cause','Location','Body Part','Injured Person','Lost Days','Corrective Action','Responsible','Inspection Result','Expiry Date','Working Hours']},
   {key:'hr',icon:'users',labelEn:'People (HR)',label:'บุคคล (HR)',cols:['Employee ID','Employee Name','Department','Position','Join Date','Exit Date','Employment Status','Employment Type','Training Status']},
   {key:'itops',icon:'cpu',labelEn:'IT / DevOps',label:'IT / DevOps',cols:['Ticket ID','System','Priority','Status','Opened Date','Closed Date','Assignee','Subject']},
   {key:'kpidashboard',icon:'chart-column',labelEn:'KPI Dashboard',label:'KPI Dashboard',cols:['KPI Name','Weight','Target','Actual','Min','Max','Frequency','Direction']},
@@ -832,7 +833,7 @@ function openSavedViews(){
   var st=S();if(!st)return;var list=viewsOf(st);
   var body=list.length?'<div class="rd-check-list">'+list.map(function(v,i){return '<div class="rd-check-row"><button type="button" data-load-view="'+i+'" class="btn ghost" style="flex:1;justify-content:flex-start">'+esc(v.name)+'</button><button type="button" data-del-view="'+i+'" class="btn ghost icon sm" aria-label="'+T('ลบ','Delete')+'">'+window.TanotReportUtils.icon('trash-2')+'</button></div>'}).join('')+'</div>':'<p class="mini">'+T('ยังไม่มีมุมมองที่บันทึก','No saved views yet')+'</p>';
   var ui=modal(T('มุมมองที่บันทึก','Saved views'),body,'<button type="button" class="btn" data-cancel>'+T('ปิด','Close')+'</button>');
-  qa('[data-load-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){var v=list[+b.getAttribute('data-load-view')];if(!v)return;st.dashboardFilters=v.filters||{};st.dashboardDateCol=v.dateCol||null;st.dashboardDateFrom=v.from||'';st.dashboardDateTo=v.to||'';if(v.rv){var o=st.rv||{};st.rv=JSON.parse(JSON.stringify(v.rv));['client','hr','tel','ct','fx','pj','sla','rk','rr','bg','bp'].forEach(function(k){if(o[k]!==undefined)st.rv[k]=o[k]})}persist();ui.close();rerender('dashboard')})});
+  qa('[data-load-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){var v=list[+b.getAttribute('data-load-view')];if(!v)return;st.dashboardFilters=v.filters||{};st.dashboardDateCol=v.dateCol||null;st.dashboardDateFrom=v.from||'';st.dashboardDateTo=v.to||'';if(v.rv){var o=st.rv||{};st.rv=JSON.parse(JSON.stringify(v.rv));['client','hr','tel','ct','fx','pj','sla','rk','rr','bg','bp','sb'].forEach(function(k){if(o[k]!==undefined)st.rv[k]=o[k]})}persist();ui.close();rerender('dashboard')})});
   qa('[data-del-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){list.splice(+b.getAttribute('data-del-view'),1);st.savedViews=list;try{localStorage.setItem('tanot:dashboardViews:'+st.fileName,JSON.stringify(list))}catch(e){}ui.close();openSavedViews()})});
 }
 function fullscreen(){var el=q('#dashboardView');if(document.fullscreenElement){document.exitFullscreen();return}var f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else openPresentation()}

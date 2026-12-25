@@ -648,6 +648,65 @@ test('แดชบอร์ดรายรับรายจ่าย: หมว
   await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('รอจ่าย 90,000 บาท'); await expect(C).toContainText('บิลสินค้า'); await expect(C).not.toContainText('62,900'); await expect(C.getByRole('heading', { name: 'เงินในบัญชี' })).toHaveCount(0);
 });
 
+const SFH = ['ประเภทรายการ', 'เลขที่เหตุการณ์', 'วันที่', 'ประเภทเหตุการณ์', 'แผนก', 'รายละเอียด', 'รายการ', 'สาเหตุ', 'จุดเกิดเหตุ', 'ผู้บาดเจ็บ', 'จำนวนวันหยุดงาน', 'การแก้ไข', 'ผู้รับผิดชอบ', 'สถานะ', 'กำหนดแก้ไข', 'วันที่ปิด', 'ผลตรวจ', 'วันหมดอายุ', 'ชั่วโมงทำงาน'];
+const sfRow = (o) => SFH.map((h) => (o[h] === undefined ? null : o[h]));
+const SF = [SFH,
+  sfRow({ เลขที่เหตุการณ์: 'S1', วันที่: at(7, 5), ประเภทเหตุการณ์: 'บาดเจ็บหยุดงาน', แผนก: 'ผลิต', รายละเอียด: 'ลื่นล้ม', สาเหตุ: 'พื้นเปียก', จุดเกิดเหตุ: 'ลานล้าง', ผู้บาดเจ็บ: 'พนักงานลับ', จำนวนวันหยุดงาน: 4, สถานะ: 'ปิดแล้ว' }),
+  sfRow({ เลขที่เหตุการณ์: 'S2', วันที่: at(8, 9), ประเภทเหตุการณ์: 'บาดเจ็บไม่หยุดงาน', แผนก: 'คลัง', รายละเอียด: 'ถลอก', สาเหตุ: 'รีบ', จุดเกิดเหตุ: 'คลัง A', สถานะ: 'เปิด' }),
+  sfRow({ เลขที่เหตุการณ์: 'S3', วันที่: at(10, 1), ประเภทเหตุการณ์: 'เกือบเกิดเหตุ', แผนก: 'ผลิต', รายละเอียด: 'เกือบลื่น', สาเหตุ: 'พื้นเปียก', จุดเกิดเหตุ: 'ลานล้าง', สถานะ: 'เปิด' }),
+  sfRow({ ประเภทรายการ: 'งานแก้ไข', เลขที่เหตุการณ์: 'S1', รายการ: 'ติดแผ่นกันลื่น', ผู้รับผิดชอบ: 'เอ', กำหนดแก้ไข: at(7, 20), วันที่ปิด: at(7, 18) }),
+  sfRow({ ประเภทรายการ: 'งานแก้ไข', เลขที่เหตุการณ์: 'S3', รายการ: 'ทำทางระบายน้ำ', ผู้รับผิดชอบ: 'บี', กำหนดแก้ไข: at(10, 5) }),
+  ...[7, 8, 9].map((k) => sfRow({ ประเภทรายการ: 'ชั่วโมงทำงาน', วันที่: at(k, 28), ชั่วโมงทำงาน: 20000 })),
+  sfRow({ ประเภทรายการ: 'ตรวจความปลอดภัย', วันที่: at(9, 3), รายการ: 'ถังดับเพลิง', ผลตรวจ: 'ไม่ผ่าน' }), sfRow({ ประเภทรายการ: 'ตรวจความปลอดภัย', วันที่: at(9, 4), รายการ: 'ทางหนีไฟ', ผลตรวจ: 'ผ่าน' }),
+  sfRow({ ประเภทรายการ: 'อบรม', รายการ: 'ขับรถยก', ผู้รับผิดชอบ: 'ซี', วันหมดอายุ: at(9, 30) }), sfRow({ ประเภทรายการ: 'อบรม', รายการ: 'ดับเพลิง', ผู้รับผิดชอบ: 'ดี', วันหมดอายุ: at(8, 1) }), sfRow({ ประเภทรายการ: 'อบรม', รายการ: 'ดับเพลิง', ผู้รับผิดชอบ: 'ดี', วันหมดอายุ: at(11, 1) })];
+
+test('ความปลอดภัย: แยกชนิดแถว ระดับเหตุ งานแก้ไข อัตราต่อชั่วโมงทำงาน และใบที่ต่ออายุแล้ว', () => {
+  const now = at(10, 10), m = tbl(SF, null, now); expect(m.tpl).toBe('safety');
+  expect(m.rows.map((x) => [x.id, x.tier, x.acts.length, x.bare])).toEqual([['S1', 3, 1, false], ['S2', null, 0, true], ['S3', 0, 1, false]]);
+  expect(m.xt.map((x) => x.kd)).toEqual(['act', 'act', 'hrs', 'hrs', 'hrs', 'chk', 'chk', 'exp', 'exp', 'exp']); expect(m.xt.filter((x) => x.kd === 'chk').map((x) => x.ok)).toEqual([false, true]);
+  expect(M.safeActs(m.rows, m.xt).map((x) => [x.t, x.open])).toEqual([['ติดแผ่นกันลื่น', false], ['ทำทางระบายน้ำ', true], ['ถลอก', true]]); expect(M.safeLate(m.rows, m.xt, now).map((x) => x.t)).toEqual(['ทำทางระบายน้ำ']);
+  /* 1 ครั้ง × 1,000,000 ÷ 60,000 ชั่วโมง = 16.67 · เหตุเดือน ต.ค. ไม่นับเพราะยังไม่มีชั่วโมงของเดือนนั้น */
+  const r = M.safeRates(m.rows, m.xt, 1e6, now); expect([r.n, r.h, r.l, r.days, +r.lr.toFixed(2), +r.daysr.toFixed(2), r.p]).toEqual([3, 60000, 1, 4, 16.67, 66.67, null]); expect(+M.safeRates(m.rows, m.xt, 200000, now).lr.toFixed(2)).toBe(3.33);
+  expect(M.safeExp(m.xt).map((x) => [x.t, +x.exp])).toEqual([['ขับรถยก', +at(9, 30)], ['ดับเพลิง', +at(11, 1)]]);
+  expect(M.safeRates(m.rows, [], 1e6, now)).toBeNull();
+});
+
+test('แดชบอร์ดความปลอดภัย: หมวด รายละเอียด สลับฐาน และฉบับลูกค้าไม่มีชื่อผู้บาดเจ็บ', async ({ page }) => {
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความปลอดภัย', SF);
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t });
+  await expect(T.locator('.tab')).toHaveText(['ภาพรวม', 'เหตุการณ์', 'การแก้ไข', 'สถิติ', 'ตรวจและอบรม']); await expect(kpi('เลยกำหนดแก้ไข')).toContainText('1'); await expect(kpi('ไม่มีเหตุหยุดงาน')).toContainText('97');
+  await T.locator('[data-sec="in"]').click(); await expect(kpi('วันหยุดงานรวม')).toContainText('4'); await expect(kpi('เกิดซ้ำที่เดิม')).toContainText('1'); await expect(V).not.toContainText('พนักงานลับ');
+  await V.locator('[data-row]').filter({ hasText: 'ลื่นล้ม' }).click(); const D = page.locator('#rvSide'); await expect(D).toContainText('พนักงานลับ'); await expect(D).toContainText('ติดแผ่นกันลื่น'); await page.keyboard.press('Escape');
+  await T.locator('[data-sec="fx"]').click(); await expect(kpi('ยังไม่มีการแก้ไข')).toContainText('1'); await expect(kpi('เสร็จทันกำหนด')).toContainText('100');
+  await T.locator('[data-sec="rt"]').click(); await expect(kpi('อัตราบาดเจ็บหยุดงาน')).toContainText('16.67'); await V.locator('[data-val="osha"]').click(); await expect(kpi('อัตราบาดเจ็บหยุดงาน')).toContainText('3.33');
+  await T.locator('[data-sec="ck"]').click(); await expect(kpi('ไม่ผ่าน')).toContainText('1'); await V.locator('[data-sec="ex2"]').click(); await expect(kpi('หมดอายุแล้ว')).toContainText('1');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('ต้องแก้ 2 เรื่อง เลยกำหนด 1 เรื่อง'); await expect(C).toContainText('3.33'); await expect(C).toContainText('ลื่นล้ม'); await expect(C).not.toContainText('พนักงานลับ');
+});
+
+test('ความปลอดภัย: แจ้งเหตุ ปิดเรื่องพร้อมรูป ซ่อนชื่อผู้บาดเจ็บ และอัปเดตไฟล์แล้วไม่หาย', async ({ page }) => {
+  const rows = SF.map((r) => r.slice()); rows[1][5] = 'นายพนักงานลับลื่นล้ม'; rows[3][5] = 'เกือบลื่น แจ้งโดย คุณสมหญิง';
+  await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ความปลอดภัย', rows);
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('dialog.dialog-form[open]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), png = { name: 'a.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64') };
+  await V.getByRole('button', { name: 'แจ้งเหตุ' }).click(); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).toContainText('เกิดอะไรขึ้น');
+  await D.getByLabel('เกิดอะไรขึ้น').fill('กล่องหล่น'); await D.locator('[data-ok]').click(); await expect(D.locator('.form-msg')).toContainText('ระดับ'); await D.getByLabel('ระดับ').selectOption({ label: 'บาดเจ็บหยุดงาน' }); await D.getByLabel('ที่ไหน').fill('คลัง B');
+  await D.locator('#rc-b').setInputFiles(png); await expect(D.locator('[data-ph="b"] img')).toBeVisible(); await D.locator('[data-ok]').click();
+  await expect(kpi('เหตุการณ์').first()).toContainText('4'); await expect(kpi('ไม่มีเหตุหยุดงาน')).toContainText('0'); await T.locator('[data-sec="fx"]').click();
+  await V.locator('[data-row]').filter({ hasText: 'กล่องหล่น' }).first().click(); const X = page.locator('#rvSide'); await expect(X.locator('.rc-ph img')).toHaveCount(1); await X.getByRole('button', { name: 'ปิดเรื่องนี้' }).click();
+  await D.locator('#rc-a').setInputFiles(png); await expect(D.locator('[data-ph="a"] img')).toBeVisible(); await D.getByLabel('แก้อย่างไร').fill('ติดตาข่าย'); await D.locator('[data-ok]').click(); await expect(X.locator('.rc-ph img')).toHaveCount(2); await expect(X).toContainText('เสร็จแล้ว'); await page.keyboard.press('Escape');
+  await expect(V.locator('.card').filter({ hasText: 'ที่ต้องแก้' })).not.toContainText('กล่องหล่น'); await expect(kpi('แก้เสร็จแล้ว')).toContainText('2');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C.locator('.rc-cover')).toBeVisible(); await expect(C).toContainText('ผู้บาดเจ็บลื่นล้ม'); await expect(C).not.toContainText('พนักงานลับ'); await expect(C).toContainText('ติดตาข่าย'); await expect(C.locator('.rc-job img')).toHaveCount(2);
+  await expect(C.locator('.callout')).toContainText('คุณสมหญิง'); await C.locator('.callout [data-a="set"]').click(); await D.getByLabel('ชื่ออื่นที่ต้องซ่อน').fill('สมหญิง'); await D.locator('[data-ok]').click(); await expect(C).not.toContainText('สมหญิง'); await expect(C.locator('.callout')).not.toContainText('อาจยังมี');
+  /* ไฟล์ใหม่ไม่มีเหตุที่แจ้งไว้: ยังอยู่พร้อมรูป · ไฟล์ใหม่มีแล้ว: ไม่ซ้ำและรูปตามไปด้วย */
+  const update = async (extra) => {
+    const buf = await page.evaluate(({ aoa }) => { const a = aoa.map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v))), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a, { cellDates: true }), 'Sheet1'); return XLSX.write(wb, { type: 'base64', bookType: 'xlsx' }); }, { aoa: rows.concat(extra).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))) });
+    await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', { name: 'ใหม่.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from(buf, 'base64') });
+    await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+    return page.evaluate(() => { const s = window.TanotDashboard.getState(), r = s.rows.filter((q) => q.__ev); return [s.rows.length, r.length, r.map((q) => !!q.__add), Object.keys(s.rv.client.ev).filter((k) => r.some((q) => k === 'ev|' + q.__ev)).length]; });
+  };
+  expect(await update([])).toEqual([SF.length, 1, [true], 1]);
+  expect(await update([sfRow({ วันที่: at(10, 10), รายละเอียด: 'กล่องหล่น', ประเภทเหตุการณ์: 'บาดเจ็บหยุดงาน', สถานะ: 'เปิด' })])).toEqual([SF.length, 1, [false], 1]);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,

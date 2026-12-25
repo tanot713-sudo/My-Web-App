@@ -733,9 +733,20 @@
         function () { notifyUser(t('saveStatusFail'), 'error'); });
     }, t('updateYes'), t('cancelBtn'));
   }
+  /* แถวที่แจ้งจากในเว็บต้องไม่หายเมื่ออัปเดตด้วยไฟล์ใหม่: ไฟล์มีแถวนั้นแล้ว = ใช้ของไฟล์ (รูปตามไปด้วย) ไม่มี = ยกแถวเดิมไปต่อท้าย */
+  function carryAdded(u, has) {
+    var k1 = function (v) { return v instanceof Date ? v.toDateString() : String(v == null ? '' : v).trim(); }, same = function (a, b) { return k1(a) === k1(b); };
+    state.rows.forEach(function (o) {
+      if (!o.__ev) return; var ids = o.__add || o.__was || [], n = ids.length && ids.every(function (k) { return has[k]; }) && u.rows.filter(function (q) { return !q.__ev && ids.every(function (k) { return same(q[k], o[k]); }); })[0];
+      if (n) { n.__ev = o.__ev; n.__was = ids; return; } if (!o.__add) return;
+      state.columns.forEach(function (c) { if (has[c.key] || c.formula || o[c.key] == null || o[c.key] === '') return; has[c.key] = 1; u.columns.push(c); u.rows.forEach(function (r) { r[c.key] = null; }); });
+      u.rows.push(Object.assign({}, o, { __id: u.nextRowId++ }));
+    });
+  }
   function applyUpdate(u, fileName) {
     var has = {}, f = {}, view = currentView, old = state.fileName, rec;
     u.columns.forEach(function (c) { has[c.key] = 1; });
+    carryAdded(u, has);
     /* ตัวกรองที่ค่าไม่มีในไฟล์ใหม่จะทำให้หน้าว่าง → เอาออก */
     Object.keys(state.dashboardFilters).forEach(function (k) { var v = state.dashboardFilters[k]; if (has[k] && v && u.rows.some(function (r) { return v.indexOf(dashValueKey(r[k])) >= 0; })) f[k] = v; });
     /* ของที่จำไว้ตามชื่อไฟล์ (ความกว้างคอลัมน์ มุมมองที่บันทึก) ย้ายตามไปด้วย */
@@ -3883,6 +3894,13 @@
     if (!state.rows.length) return;
     (currentView === 'client' ? window.ReportClient : window.ReportView).render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
       setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
+      /* เพิ่มหนึ่งแถวจากฟอร์มในแดชบอร์ด: cells = [{ key, label, type, value, id }] ไม่มี key = เพิ่มคอลัมน์ให้ · id = ช่องที่ใช้จับคู่ตอนอัปเดตด้วยไฟล์ใหม่ */
+      addRecord: function (cells, ev) {
+        pushHistory(); var row = { __id: state.nextRowId++, __ev: ev, __add: [] };
+        state.columns.forEach(function (c) { row[c.key] = null; });
+        cells.forEach(function (c) { var k = c.key; if (!k) { k = genColKey(); state.columns.push({ key: k, label: c.label, type: c.type || 'text' }); state.rows.forEach(function (r) { r[k] = null; }); } row[k] = c.value; if (c.id) row.__add.push(k); });
+        state.rows.push(row); recomputeFormulas(); persistDebounced();
+      },
       showRow: function (row, title) { state.filters = {}; state.globalQuery = title; $('globalSearch').value = title; state.page = 1; setView('table'); } });
   }
 
