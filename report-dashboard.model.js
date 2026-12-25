@@ -308,9 +308,9 @@
           x.t = x.nm || g.s('item') || x.id; x.d = null; x.item = g.s('item'); x.exp = g.d('exp'); x.end = null;
           if (x.kd === 'lv') {
             x.d = g.d('lvs') || g.d('start'); x.to = g.d('lve'); x.days = g.n('days'); x.ltype = g.s('ltype') || x.item; x.no = /ไม่อนุมัติ|ไม่อนุญาต|reject|denied|declin/i.test(x.st); x.wait = !x.no && /รอ|ขอ|pending|request|submitted/i.test(x.st);
-            /* ไม่มีจำนวนวัน: นับจันทร์–ศุกร์ของช่วงที่ลา */
+            /* ไม่มีจำนวนวัน: นับวันทำงานของช่วงที่ลา (หักวันหยุดใน hrWeb) */
             if (x.d && !x.to) x.to = x.days > 1 ? plus(x.d, Math.ceil(x.days) - 1) : x.d;
-            if (x.days == null && x.d && x.to >= x.d) { x.days = 0; for (var q = dayStart(x.d); q <= x.to; q = plus(q, 1)) if (q.getDay() % 6) x.days++; }
+            if (x.days == null && x.d && x.to >= x.d) { x.auto = 1; x.days = hrDays(x, function (d) { return !(d.getDay() % 6); }); }
           }
           if (x.kd === 'job') { x.t = g.s('pos') || x.item || x.id; x.d = g.d('opened') || g.d('start'); x.due = g.d('need'); x.end = g.d('end'); x.cand = g.n('cand'); x.open = !(x.end || /ได้คน|บรรจุ|filled|hired/i.test(x.st) || openOf(x.st, null, false) === false); }
           if (x.kd === 'plan') x.n = g.n('plan');
@@ -717,7 +717,32 @@
     var a = [], g = {}, on = function (x) { return !x.gone || x.end && x.end > now; };
     rows.forEach(function (x) { if (x.kd !== 'emp' || !on(x)) return; if (x.prob && (x.onprob || dayEnd(x.prob) >= now)) a.push({ k: 'prob', d: x.prob, x: x }); if (x.cend) a.push({ k: 'cend', d: x.cend, x: x }); });
     xt.forEach(function (x) { if (!x.exp || x.kd !== 'tr' && x.kd !== 'doc' || x.of && !on(x.of)) return; var k = x.item + '|' + (x.of ? x.of.i : x.nm || x.dept); if (!g[k] || g[k].d < x.exp) g[k] = { k: 'exp', d: x.exp, x: x }; });
-    return a.concat(Object.keys(g).map(function (k) { return g[k]; })).sort(function (p, q) { return p.d - q.d; });
+    return a.concat(Object.keys(g).map(function (k) { return g[k]; }).filter(function (q) { return !q.x.drop; })).sort(function (p, q) { return p.d - q.d; });
+  }
+  function hrDays(x, off) { var n = 0; for (var q = dayStart(x.d); q <= x.to; q = plus(q, 1)) if (!off(q)) n++; return n; }
+  /* วันหยุดของบริษัท: H = {no: วันหยุดราชการที่บริษัทไม่หยุด ('12-10' หรือ '2026-3-3'), add: {'2026-12-28': ชื่อ}, sat: 1 = ทำงานวันเสาร์} */
+  function hrOff(H, fix, lunar) {
+    H = H || {}; var no = H.no || {}, add = H.add || {}, k = function (d) { return (d.getMonth() + 1) + '-' + d.getDate(); }, set = function (d) { return fix[k(d)] && !no[k(d)]; };
+    return function (d) {
+      var w = d.getDay(), y = d.getFullYear() + '-' + k(d); if (!w || w === 6 && !H.sat || add[isoDay(d)] != null || lunar[y] && !no[y] || set(d)) return true;
+      return w === 1 && !!(set(plus(d, -1)) || !H.sat && set(plus(d, -2)));   // ชดเชยวันจันทร์
+    };
+  }
+  /* สิ่งที่กดในเว็บ (rv.hw, อยู่นอกตารางจึงไม่หายตอนอัปเดตด้วยไฟล์ใหม่): W.lv[key] = {s:'ok'|'no', d, n} ใช้ขณะไฟล์ยังบอกว่ารออนุมัติ
+     W.due[key] = [{d วันที่กด, r:'pass'|'ext'|'no', nx วันใหม่หรือวันสุดท้าย, fr วันในไฟล์ตอนกด, n}] ใช้ขณะวันในไฟล์ยังเป็น fr ไม่งั้นยึดไฟล์ */
+  function hrKey(x, k) { var p = x.of || x, w = p.nid ? 'n|' + (p.nm || p.dept) : p.id; return k === 'lv' ? [w, x.ltype, x.d ? isoDay(x.d) : ''].join('|') : k + '|' + w + (k === 'exp' ? '|' + x.item : ''); }
+  function hrWeb(m, W, off) {
+    W = W || {}; var R = m.roles, hide = function (x, r) { x.ov = (x.ov || []).concat(R[r] ? R[r].key : []); };
+    function due(x, k) {
+      var H = (W.due || {})[hrKey(x, k)] || [], fr = x[k] ? isoDay(x[k]) : '', e; x.fr[k] = fr; if (k === 'exp') H = H.filter(function (q) { return q.fr === fr; });
+      x.hist = x.hist.concat(H.map(function (q) { return { k: k, e: q }; })); e = H[H.length - 1]; if (!e || e.fr !== fr) return; hide(x, k); x.web = e;
+      if (e.r === 'ext') x[k] = date(e.nx); else if (e.r === 'pass') { x.prob = null; x.onprob = false; hide(x, 'status'); } else if (k === 'exp') x.drop = 1; else { x.prob = x.cend = null; x.onprob = false; if (!x.end) { x.end = date(e.nx); x.gone = true; x.why = x.why || e.n || ''; } }
+    }
+    m.rows.concat(m.xt).forEach(function (x) {
+      x.hist = []; x.fr = {}; if (x.kd === 'emp') { due(x, 'prob'); due(x, 'cend'); } if (x.exp && (x.kd === 'tr' || x.kd === 'doc')) due(x, 'exp'); if (x.kd !== 'lv') return;
+      if (x.auto) x.days = hrDays(x, off); var e = x.wait && (W.lv || {})[hrKey(x, 'lv')]; if (e) { x.wait = false; x.no = e.s === 'no'; x.web = e; hide(x, 'status'); }
+    });
+    m.kpis = m.spec.kpis.filter(function (k) { return !k.on || k.on(m.rows); });
   }
   /* อัตราที่อนุมัติเทียบคนจริงต่อแผนก */
   function hrGap(rows, xt, now) { var g = {}, o = []; xt.forEach(function (x) { if (x.kd === 'plan' && x.n != null && x.dept) { if (!g[x.dept]) o.push(g[x.dept] = { k: x.dept, n: 0 }); g[x.dept].n += x.n; } }); o.forEach(function (q) { q.v = rows.filter(function (x) { return x.dept === q.k && hrIn(x, now); }).length; q.z = q.v - q.n; }); return o.sort(function (a, b) { return a.z - b.z; }); }
@@ -880,5 +905,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { hrOff: hrOff, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
