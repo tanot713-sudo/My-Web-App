@@ -1061,11 +1061,12 @@
   // ---- ทุ่งป่ากว้างที่เรนเดอร์จาก Blender: พื้นหญ้า/ดิน (rpg-ground.js) + หญ้า หิน ดอกไม้ พุ่มไม้ ----
   let envOn = false, envGround = null;
   // พื้นของแต่ละไบโอม: ลายพื้น + ลายทางเดิน (ทางเดินใช้ดินผืนเดียวกันทุกถิ่น) · หญ้าปูรองใต้หิมะกับทรายที่ขอบ รอยต่อจึงไม่มีช่องโหว่
-  const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt } };
+  const GROUND_SETS = { start: RpgSprites.ENV.start, snow: { grass: RpgSprites.ENV.snow.base, dirt: RpgSprites.ENV.start.dirt }, desert: { grass: RpgSprites.ENV.desert.base, dirt: RpgSprites.ENV.start.dirt },
+    swamp: { grass: RpgSprites.ENV.swamp.base, dirt: RpgSprites.ENV.start.dirt }, bog: { grass: RpgSprites.ENV.swamp.water, dirt: RpgSprites.ENV.start.dirt } }; // bog = แอ่งน้ำของหนอง (poolAt) ปูทับสุดท้าย
   const _bw = {};
   function biomeWeight(key, list) { // น้ำหนักของไบโอมใน list ต่อช่อง เบลอขอบให้ไล่เข้าหาไบโอมข้างเคียง
     if (_bw[key]) return _bw[key]; const raw = new Float32Array(GRID_W * GRID_H), bw = _bw[key] = new Float32Array(GRID_W * GRID_H);
-    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = list.includes(biomeAt(x, y)) ? 1 : 0;
+    for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) raw[y * GRID_W + x] = (key === "bog" ? poolAt(x, y) === "bog" : list.includes(biomeAt(x, y))) ? 1 : 0;
     for (let y = 0; y < GRID_H; y++) for (let x = 0; x < GRID_W; x++) {
       let s = 0, n = 0;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= GRID_W || Y >= GRID_H) continue; s += raw[Y * GRID_W + X]; n++; }
@@ -1075,17 +1076,18 @@
   }
   function groundSample(wx, wy, o) {
     const D = groundPixelData(), X = (wx - ISO_OX) / (TILE_W / 2), Y = (wy - ISO_OY) / (TILE_H / 2), gx = (X + Y) / 2, gy = (Y - X) / 2;
-    o.w.start = o.w.snow = o.w.desert = 0; o.dirt = 0; o.r = o.g = o.b = 1;
+    o.w.start = o.w.snow = o.w.desert = o.w.swamp = o.w.bog = 0; o.dirt = 0; o.r = o.g = o.b = 1;
     if (gx < -0.5 || gy < -0.5 || gx > GRID_W - 0.5 || gy > GRID_H - 0.5) return;
     const at = (A, W, H, x, y) => { x = Math.max(0, Math.min(W - 1.001, x)); y = Math.max(0, Math.min(H - 1.001, y)); const x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * W + x0; return A[i] * (1 - fx) * (1 - fy) + A[i + 1] * fx * (1 - fy) + A[i + W] * (1 - fx) * fy + A[i + W + 1] * fx * fy; };
-    const bw = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy); if (bw < 0.02) return;
+    const dry = at(biomeWeight("land", ["start", "snow", "desert"]), GRID_W, GRID_H, gx, gy), wet = at(biomeWeight("swamp", ["swamp"]), GRID_W, GRID_H, gx, gy), bw = dry + Math.min(dry, wet); if (dry + wet < 0.02) return;
     const n1 = vnoise(gx * 0.8, gy * 0.8, 61), n2 = vnoise(gx * 3.1, gy * 3.1, 62), n3 = vnoise(gx * 0.28, gy * 0.28, 63), ev = at(D.E, GRID_W, GRID_H, gx, gy);
     const flat = 1 - sstep(0.06, 0.2, ev), n4 = vnoise(gx * 1.3, gy * 1.3, 64), over = (b) => sstep(0.4, 0.62, at(biomeWeight(b, [b]), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.3 + (n4 - 0.5) * 0.4);
-    o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat;
-    o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
+    o.w.snow = over("snow") * flat; o.w.desert = over("desert") * flat; o.w.swamp = wet > 0.02 ? over("swamp") * flat : 0;
+    const pool = wet > 0.02 ? at(biomeWeight("bog", []), GRID_W, GRID_H, gx, gy) + (n2 - 0.5) * 0.12 + (n4 - 0.5) * 0.14 : 0; o.w.bog = sstep(0.2, 0.27, pool) * flat;
+    o.w.start = o.w.snow > 0.99 || o.w.desert > 0.99 || o.w.swamp > 0.99 ? 0 : sstep(0.3, 0.75, bw + (n2 - 0.5) * 0.45) * flat;
     const ts = at(D.TS, D.TW, D.TH, gx * 2, gy * 2), t = sstep(0.3, 0.62, ts + (n2 - 0.5) * 0.5);
-    o.dirt = ts > 0.02 ? t : 0;
-    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
+    o.dirt = ts > 0.02 ? t * (1 - o.w.bog) : 0;
+    const gr = 1 - Math.max(o.w.snow, o.w.desert * 0.6), k = (1 - 0.05 * gr + (n1 - 0.5) * 0.12 * gr + (n3 - 0.5) * 0.34 * gr) * (1 - at(D.AO, GRID_W, GRID_H, gx, gy) * 0.2 * (1 - t)) * (1 - 0.13 * 4 * t * (1 - t)) * (1 - 0.42 * sstep(0.05, 0.2, pool) * (1 - sstep(0.26, 0.5, pool))), sd = at(D.SD, D.TW, D.TH, gx * 2, gy * 2);
     o.r = Math.max(0, Math.min(1, k * (1 + (n3 - 0.5) * 0.3 * gr) * (1 - sd * 0.5))); o.g = Math.max(0, Math.min(1, k * (1 - sd * 0.45))); o.b = Math.max(0, Math.min(1, k * (1 - (n3 - 0.5) * 0.25 * gr) * (1 - sd * 0.3)));
   }
   // ของประดับไม่มีระยะชน (เดินผ่านได้ จึงใช้ชิ้นเตี้ย): จุดเดิมของหญ้า/หิน/ดอกไม้ + พุ่มไม้และหินก้อนใหญ่ชิดหลังโคนต้นที่ชนอยู่แล้ว
@@ -1097,6 +1099,12 @@
       const x = gx + (h2(gx, gy, 81) - 0.5) * 0.8, y = gy + (h2(gx, gy, 82) - 0.5) * 0.8, pond = ((x - POND.x0 - POND.w / 2 + 0.5) / 3.1) ** 2 + ((y - POND.y0 - POND.h / 2 + 0.5) / 3.1) ** 2 < 1;
       if (pond || near(x, y)) continue;
       const seed = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453, rnd = seed - Math.floor(seed), tr = trailStr(x, y), q = h2(gx, gy, 83), flip = h2(gx, gy, 84) < 0.5, k = 0.85 + q * 0.35;
+      if (bio === "swamp") { // หนอง: บัวในแอ่ง หญ้า เฟิน ขอนไม้บนเลน
+        if (poolAt(gx, gy)) { if (rnd < 0.3) put("lily", x, y, k * 0.9, flip, false, "swamp"); continue; }
+        if (tr > 0.35) continue;
+        if (rnd < 0.16) put(q < 0.5 ? "grass_a" : "grass_b", x, y, k, flip); else if (rnd < 0.21) put("fern", x, y, k, flip); else if (rnd < 0.24) put("rock_b", x, y, k * 0.85, flip, true); else if (rnd < 0.252) put("swamp_log", x, y, k * 0.8, flip, true, "swamp");
+        continue;
+      }
       if (bio !== "start") { // ของประดับหิมะ/ทราย: หญ้าแห้งกับหิน บางกว่าทุ่งป่า
         const [grass, rock] = bio === "snow" ? ["snow_grass", "snow_rock"] : ["dry_grass", "sand_rock"];
         if (tr > 0.35) continue;
@@ -1912,6 +1920,15 @@
     const core = sc.add.circle(x, y, 5, 0xffe9a8, 0.95).setDepth(99101);
     sc.tweens.add({ targets: core, alpha: 0.5, duration: 280 + Math.random() * 250, yoyo: true, repeat: -1 });
   }
+  // เสาคบไฟ (Blender): เสา + เปลวไฟไหว + แสงนุ่ม · คืน false ถ้าไม่มีภาพ
+  function torchPost(sc, p, depth) {
+    const post = RpgSprites.prop(sc, "way", "torch", p.x, p.y), fy = p.y - 39; if (!post) return false; // ปากกระถางสูง 1.5 ม.
+    post.setDepth(depth); RpgSprites.propShadow(sc, "way", "torch", p.x, p.y);
+    const fire = RpgSprites.prop(sc, "way", "flame", p.x, fy).setDepth(depth + 0.01), s = fire.scaleX;
+    sc.tweens.add({ targets: fire, scaleY: s * 1.22, scaleX: s * 0.9, duration: 170 + Math.random() * 120, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    softGlow(sc, p.x, fy - 6, 20, 0xffa040, 0.42, 0.22, 1.25, 600 + Math.random() * 400);
+    return true;
+  }
   function makeMarker(sc, pos, color, emoji, label) {
     const p = toIso(pos.x, pos.y), depth = isoDepth(pos.x, pos.y);
     const glow = sc.add.ellipse(p.x, p.y, 70, 28, color, 0.22).setStrokeStyle(2, color, 0.9).setDepth(depth - 1);
@@ -2656,9 +2673,11 @@
   function addGlow(sc, x, y, color, rad) {
     return softGlow(sc, x, y, rad || 22, color, 0.5, 0.2, 1.25, 900 + Math.random() * 700);
   }
+  const crystalArt = (sc, p, bio, k, flip) => RpgSprites.prop(sc, "way", "crystal_" + (bio === "frost" ? "snow" : CRYSTAL_PAL[bio] ? bio : "start"), p.x, p.y, k, flip);
   function addCrystal(sc, gx, gy, area, bio) {
-    const p = toIso(gx, gy), pal = CRYSTAL_PAL[bio] || CRYSTAL_PAL.start;
-    const img = sc.add.image(p.x, p.y + 6, crystalKey(bio)).setOrigin(0.5, 0.96).setDepth(isoDepth(gx, gy)).setFlipX(((gx * 7 + gy * 3) | 0) % 2 === 0);
+    const p = toIso(gx, gy), pal = CRYSTAL_PAL[bio] || CRYSTAL_PAL.start, flip = ((gx * 7 + gy * 3) | 0) % 2 === 0, art = crystalArt(sc, p, bio, 0.62, flip);
+    if (art) { treePositions.push({ x: gx, y: gy, r: 0.5, area }); art.setDepth(isoDepth(gx, gy)); return [art, addGlow(sc, p.x, p.y - 16, pal[3], 18)]; }
+    const img = sc.add.image(p.x, p.y + 6, crystalKey(bio)).setOrigin(0.5, 0.96).setDepth(isoDepth(gx, gy)).setFlipX(flip);
     treePositions.push({ x: gx, y: gy, r: 0.5, area });
     return [img, addGlow(sc, p.x, p.y - 16, pal[3], 18)];
   }
@@ -2756,7 +2775,8 @@
     WAYPOINTS.forEach((wp) => {
       const p = toIso(wp.x, wp.y);
       const wbio = biomeAt(Math.round(wp.x), Math.round(wp.y));
-      sc.add.image(p.x, p.y + 6, crystalKey(wbio)).setOrigin(0.5, 0.96).setScale(1.5).setDepth(isoDepth(wp.x, wp.y));
+      const art = crystalArt(sc, p, wbio, 1); if (art) RpgSprites.propShadow(sc, "way", art.frame.name, p.x, p.y);
+      (art || sc.add.image(p.x, p.y + 6, crystalKey(wbio)).setOrigin(0.5, 0.96).setScale(1.5)).setDepth(isoDepth(wp.x, wp.y));
       addGlow(sc, p.x, p.y - 32, (CRYSTAL_PAL[wbio] || CRYSTAL_PAL.start)[3], 30);
       sc.add.text(p.x, p.y - 86, RT("m.wp.label", { p1: wp.name }), { fontSize: "10px", color: "#bae6fd", align: "center", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setDepth(isoDepth(wp.x, wp.y) + 2);
       treePositions.push({ x: wp.x, y: wp.y, r: 0.7 });
@@ -2809,6 +2829,7 @@
       // เสา+คบไฟที่ปากช่องทั้งสองด้าน
       for (const [ex, ey, dir] of [[ps.a[0], ps.a[1], -1], [ps.b[0], ps.b[1], 1]]) for (const sg of [-1, 1]) {
         const gx = ex + ps.tx * dir * 0.9 + ps.nx * sg * 1.5, gy = ey + ps.ty * dir * 0.9 + ps.ny * sg * 1.5, p = toIso(gx, gy), dep = isoDepth(gx, gy);
+        if (torchPost(sc, p, dep)) continue;
         sc.add.ellipse(p.x + 4, p.y, 16, 6, 0x000000, 0.3).setDepth(dep - 1);
         sc.add.rectangle(p.x, p.y - 12, 5, 24, 0x4a3b2c).setDepth(dep);
         sc.add.rectangle(p.x, p.y - 25, 9, 4, 0x2c241c).setDepth(dep + 1);
@@ -2986,7 +3007,7 @@
 
     // คบเพลิงแสงอุ่นกระพริบ ให้ความรู้สึกเป็นจุดพักปลอดภัย
     function torch(pos, offX, offY) {
-      const p = toIso(pos.x + offX, pos.y + offY);
+      const p = toIso(pos.x + offX, pos.y + offY); if (torchPost(this, p, isoDepth(pos.x + offX, pos.y + offY))) return;
       softGlow(this, p.x, p.y - 20, 22, 0xffb347, 0.65, 0.3, 1.25, 650 + Math.random() * 300);
       const core = this.add.circle(p.x, p.y - 20, 6, 0xffe9a8, 0.9).setDepth(99101);
       this.tweens.add({ targets: core, alpha: 0.5, duration: 300 + Math.random() * 250, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -3055,6 +3076,8 @@
         if (def[3]) treePositions.push({ x: cx, y: cy, r: def[2] * 0.6 });
         const pname = h2(gx, gy, 22) < 0.55 ? "pine_a" : "pine_b", pine = bioP === "snow" && RpgSprites.prop(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32, h2(gx, gy, 24) < 0.5);
         if (pine) { RpgSprites.propShadow(this, "snow", pname, pp.x, pp.y, 0.72 + sc * 0.32); pine.setDepth(isoDepth(cx, cy)); treeFade.push({ img: pine, x: cx, y: cy, a: 1 }); continue; }
+        const rname = h2(gx, gy, 22) < 0.55 ? "reed_a" : "reed_b", reed = bioP === "swamp" && RpgSprites.prop(this, "swamp", rname, pp.x, pp.y, 0.85 + sc * 0.3, h2(gx, gy, 24) < 0.5);
+        if (reed) { RpgSprites.propShadow(this, "swamp", rname, pp.x, pp.y, 0.85 + sc * 0.3); reed.setDepth(isoDepth(cx, cy)); continue; }
         this.add.ellipse(pp.x + 5, pp.y - 1, 24 * sc, 8 * sc, shadec(groundColor(gx, gy), 0.35), 0.32).setDepth(-18900);
         this.add.image(pp.x, pp.y, def[0]).setOrigin(0.5, 1).setScale(sc).setDepth(isoDepth(cx, cy)).setTint(groundTint(cx, cy, bioP));
       }
@@ -4351,24 +4374,25 @@
     const cam = scene.cameras.main, v = cam.worldView;
     if (!v.width) return;
     if (envGround) envGround.step(v);
-    if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 48 && Math.abs(v.centerY - cullY) < 48) return;
+    if (++cullTick % 8 && Math.abs(v.centerX - cullX) < 24 && Math.abs(v.centerY - cullY) < 24) return;
     cullX = v.centerX; cullY = v.centerY;
-    const M = 128, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
-    const off = (o, r) => o.scrollFactorX === 1 && r > 0 && !o.__keep // HUD และ Graphics/Container (ไม่รู้ขนาด) วาดตามเดิม
+    const M = 40, x0 = v.x - M, x1 = v.right + M, y0 = v.y - M, y1 = v.bottom + M, bit = cam.id;
+    // กรอบภาพจริงจากจุด origin (ของสูงยึดโคน จึงไม่ถูกนับว่าอยู่ในจอทั้งที่โคนพ้นขอบบนไปแล้ว)
+    const off = (o, w, h) => o.scrollFactorX === 1 && w > 0 && !o.__keep // HUD และ Graphics/Container (ไม่รู้ขนาด) วาดตามเดิม
       && ((lowFx && (o.__fx || (o.type === "Ellipse" && o.fillColor === 0))) // particle + เงา
-        || o.x + r < x0 || o.x - r > x1 || o.y + r < y0 || o.y - r > y1);
+        || o.x + w * (1 - o.originX) < x0 || o.x - w * o.originX > x1 || o.y + h * (1 - o.originY) < y0 || o.y - h * o.originY > y1);
     const list = scene.children.list, back = [];
     let n = 0;
     for (const o of parked) { // ขนาดจำไว้ตอนถอด: ของที่ถอดมีหลายพันชิ้น อ่าน displayWidth ใหม่ทุกรอบแพง
       if (!o.scene) continue; // ถูก destroy ไปแล้ว
-      if (off(o, o.__r)) parked[n++] = o; else back.push(o);
+      if (off(o, o.__w, o.__h)) parked[n++] = o; else back.push(o);
     }
     parked.length = n;
     n = 0;
     for (const o of list) {
       if (o.__seq === undefined) o.__seq = ++cullSeq;
-      const r = o.scrollFactorX === 1 ? Math.max(Math.abs(o.displayWidth) || 0, Math.abs(o.displayHeight) || 0) : 0;
-      if (off(o, r)) { o.__r = r; o.cameraFilter |= bit; parked.push(o); } else list[n++] = o;
+      const w = o.scrollFactorX === 1 ? Math.abs(o.displayWidth) || 0 : 0, h = w && (Math.abs(o.displayHeight) || 0);
+      if (off(o, w, h)) { o.__w = w; o.__h = h; o.cameraFilter |= bit; parked.push(o); } else list[n++] = o;
     }
     list.length = n;
     for (const o of back) { o.cameraFilter &= ~bit; list.push(o); }

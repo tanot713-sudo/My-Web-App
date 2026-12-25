@@ -32,7 +32,7 @@
 
   // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_<ลาย>.webp
   // 64px/เมตรเท่าตัวผู้เล่น จึงวาดที่ HERO.scale เสมอ · ชื่อเฟรมลงท้าย _s = เงาบนพื้น (ครึ่งความละเอียด)
-  const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" }, snow: { base: "env_snow_base" }, desert: { base: "env_desert_base" } };
+  const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" }, snow: { base: "env_snow_base" }, desert: { base: "env_desert_base" }, swamp: { base: "env_swamp_base", water: "env_swamp_water" }, way: {} }; // way = คบไฟปากช่องเขา + ผลึก (ทุกไบโอม)
   const SHADOW = 0.4;
   function loadEnv(scene, set) {
     const p = api.base + "env/" + set;

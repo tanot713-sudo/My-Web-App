@@ -17,6 +17,7 @@ import json
 import math
 import random
 import sys
+from functools import partial
 from itertools import pairwise
 from pathlib import Path
 
@@ -1478,6 +1479,177 @@ def sandfield(w, d):  # ริ้วลมบนทราย คดและข�
     pebbles(w, d, 3, "#a48a62", 0.05)
 
 
+# ---------- หนองน้ำ ----------
+def reeds(n, w, h, cats, seed_h=1.0):
+    """กอกกธูปฤๅษีขึ้นจากเลน มีเลนกับน้ำขังที่โคน"""
+    g = rng()
+    p = np.c_[g.normal(size=n) * w, g.normal(size=n) * w * 0.6, np.full(n, -0.03)]
+    blades("reed", p, h, 0.034, ["#24401a", "#4b7428", "#8aa644", "#c0c468"], 0.26, 4)
+    for q in p[:: max(1, n // cats)]:
+        t = h * R.uniform(0.95, 1.2) * seed_h
+        lean = R.uniform(-0.08, 0.08)
+        tube("cat", [q, q + [lean * 0.4, 0, t * 0.6], q + [lean, 0, t]], [0.009, 0.008, 0.007], mat("stem", "#5b7a2a", 0.6, vary=0), 5, rough=0)
+        tube("cat", [q + [lean, 0, t - 0.03], q + [lean, 0, t + 0.2]], [0.03, 0.027], mat("cattail", "#6b4020", 0.9), 7, rough=0, cap=True)
+    tuft((0, -w * 0.4), w * 0.9, 40, 0.16, ["#1c3416", "#3d5e26", "#6c8a3a", "#93a552"])
+
+
+def reed_a():
+    reeds(46, 0.2, 0.95, 6)
+
+
+def reed_b():
+    reeds(26, 0.15, 0.7, 4)
+
+
+def lily():
+    """กอบัวลอยน้ำ: ใบซ้อนกัน ดอกตูมกับดอกบาน"""
+    for x, y, r in ((0, 0, 0.27), (0.42, 0.12, 0.21), (-0.36, 0.16, 0.2), (0.16, -0.3, 0.17), (-0.26, -0.22, 0.14)):
+        a0, V, C = R.random() * 6, [(x, y, 0.01)], [srgb("#7dab4e")]
+        for k in range(19):
+            a = a0 + 0.25 + k / 18 * (2 * math.pi - 0.5)
+            V.append((x + math.cos(a) * r, y + math.sin(a) * r, 0.015 + 0.014 * math.sin(k * 2.1)))
+            C.append(srgb("#43803a") * R.uniform(0.85, 1.25))
+        mesh("pad", V, [[0, k, k + 1] for k in range(1, 19)], mat("pad", None, 0.35, vary=0.12), C, True)
+    for x, y, s in ((0.06, 0.08, 0.2), (-0.34, 0.2, 0.13)):
+        for tilt, sc in ((0.45, 1.0), (0.95, 0.75)):
+            V, F, C = [], [], []
+            for k in range(8):
+                a = 2 * math.pi * k / 8 + tilt
+                u, w2 = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+                o, p, q, i = np.array([0, 0, 1.0]), np.array([x, y, 0.03]), s * sc, len(V)
+                V += [p, p + (u * 0.55 - w2 * 0.24 + o * tilt * 0.55) * q, p + (u + o * tilt * 1.2) * q, p + (u * 0.55 + w2 * 0.24 + o * tilt * 0.55) * q]
+                F.append([i, i + 1, i + 2, i + 3])
+                C += [srgb("#fff0f2"), srgb("#f3c3e0"), srgb("#c06ab8"), srgb("#f3c3e0")]
+            mesh("lotus", V, F, mat("petal", None, 0.5, vary=0, trans=0.3), C)
+        ico("lotus_c", (x, y, 0.08), (0.035, 0.035, 0.03), mat("lotus_c", "#f2c13a", 0.6), 2, 0)
+
+
+def swamp_log():
+    """ขอนไม้ผุจมเลน มอสเกาะ เห็ดหิ้ง"""
+    tube("log", [(-0.75, 0.1, 0.05), (-0.2, 0.0, 0.12), (0.4, -0.06, 0.13), (0.8, -0.05, 0.08)], [0.15, 0.17, 0.15, 0.12], bark("grey"), 14, ribs=0.4, cap=True)
+    tube("log", [(0.2, -0.02, 0.2), (0.3, 0.04, 0.42), (0.42, 0.06, 0.55)], [0.05, 0.035, 0.015], bark("grey"), 8)
+    puff("moss", [((-0.3, 0.0, 0.25), (0.28, 0.12, 0.05)), ((0.42, -0.04, 0.25), (0.2, 0.1, 0.04))], 160, 0.05, ["#2c4a1c", "#55782c", "#86a344", "#a8bb5a"])
+    tuft((-0.6, -0.15), 0.14, 30, 0.22)
+    tuft((0.62, -0.18), 0.1, 20, 0.18)
+
+
+def marsh(w, d):
+    """พื้นหนอง: เลนชื้นสลับมอสกับหญ้าเตี้ย"""
+    z = lambda p: swirl(p, w, d, (1.9, 0.8, 0.35), 41)
+    grain = lambda p: loop_noise(p, w, d, 0.07, 49)
+    field(
+        w,
+        d,
+        lambda p: 0.12 * z(p) + 0.012 * grain(p),
+        lambda p: ramp(0.5 + 0.55 * z(p) + 0.12 * grain(p), ["#3a3222", "#55502c", "#5c6e30", "#7c9040"]),
+        mat("marsh", None, 0.55, bump=0.5, scale=9, vary=0.22),
+        520,
+    )
+    g = rng()
+    n = int(w * d * 520)
+    p = np.c_[g.uniform(-w / 2, w / 2, n), g.uniform(-d / 2, d / 2, n)]
+    keep = z(p) > -0.05 + 0.5 * g.random(n) - 0.1
+    p = np.c_[p, 0.12 * z(p)][keep]
+    o = blades("moss_g", p, 0.1, 0.02, ["#2a4218", "#52722a", "#87a23e", "#a9b858"], 0.8)
+    for i in (-1, 0, 1):  # สำเนารอบทิศ ใบที่คร่อมขอบแผ่นจึงต่อกันพอดี
+        for j in (-1, 0, 1):
+            if i or j:
+                c = o.copy()
+                c.location = (i * w, j * d, 0)
+                bpy.context.scene.collection.objects.link(c)
+
+
+def bogwater(w, d):
+    """ผิวน้ำหนอง: เขียวน้ำทะเลขุ่น ระลอกเบา แหนลอยเป็นหย่อม"""
+    z = lambda p: swirl(p, w, d, (1.6, 0.7, 0.3), 51)
+    duck = lambda p: np.clip((loop_noise(p, w, d, 0.9, 57) + 0.6 * loop_noise(p, w, d, 0.16, 58) - 0.52) * 5, 0, 1)
+
+    def col(p):
+        c = ramp(0.5 + 0.5 * z(p), ["#0f3c40", "#1d5f5e", "#347a6c"])
+        k = duck(p)[:, None]
+        return c * (1 - k) + ramp(0.5 + 0.8 * loop_noise(p, w, d, 0.06, 59), ["#28501c", "#3f7228", "#5f9036"]) * k
+
+    field(w, d, lambda p: 0.028 * z(p) + 0.012 * loop_noise(p, w, d, 0.28, 53) + 0.012 * duck(p), col, mat("bog", None, 0.16, vary=0), 520)
+
+
+# ---------- ของตามทาง ----------
+CRYSTAL = {
+    "start": ("#0f5a74", "#2fa3c5", "#b4f0fb"),
+    "desert": ("#7a4a12", "#d9922e", "#ffe7ab"),
+    "snow": ("#35659a", "#86c2ee", "#f0faff"),
+    "badlands": ("#7a2c0c", "#e0782a", "#ffdca4"),
+    "swamp": ("#0f5438", "#2fb57a", "#c6ffda"),
+    "volcano": ("#6b1f08", "#e4571a", "#ffd596"),
+    "wastes": ("#3d3060", "#8069bb", "#d9ccf8"),
+    "abyss": ("#2a1066", "#8b4be0", "#e8c6ff"),
+}
+
+
+def crystal(bio):
+    """ผลึกงอกจากกองหิน (สูง ~2.6 ม.): แท่งหกเหลี่ยมปลายแหลม โคนเข้มปลายเรืองแสง"""
+    dk, md, lt = (srgb(c) for c in CRYSTAL[bio])
+    m = mat("crystal", None, 0.12, vary=0.12, scale=3, emit=0.35)
+    shards = (
+        (0, 0.05, 2.45, 0.3, 0.02, 0.02),
+        (0.42, 0.0, 1.7, 0.23, 0.2, 0.0),
+        (-0.42, 0.02, 1.35, 0.21, -0.24, 0.0),
+        (0.16, -0.34, 0.95, 0.17, 0.1, -0.16),
+        (-0.24, -0.3, 0.7, 0.14, -0.16, -0.14),
+        (0.68, -0.12, 0.72, 0.13, 0.3, -0.06),
+    )
+    for x, y, h, r, lx, ly in shards:
+        V, C, a0 = [], [], R.random()
+        for t, q, c in ((-0.1, 0.86, dk), (0.3, 1.0, dk * 0.4 + md * 0.6), (0.76, 0.94, md * 0.7 + lt * 0.3)):
+            for k in range(6):
+                a = a0 + math.pi * k / 3
+                V.append((x + lx * t * h * 0.5 + math.cos(a) * r * q, y + ly * t * h * 0.5 + math.sin(a) * r * q, t * h))
+                C.append(c * (0.8 if k % 2 else 1.15))
+        V.append((x + lx * h * 0.5 + r * 0.2, y + ly * h * 0.5, h))
+        C.append(lt)
+        F = [[i * 6 + q for q in t] for i in range(2) for k in range(6) for t in ((k, (k + 1) % 6, 6 + (k + 1) % 6), (k, 6 + (k + 1) % 6, 6 + k))] + [[12 + k, 12 + (k + 1) % 6, 18] for k in range(6)]
+        mesh("shard", V, F, m, C)
+    for x, y, r, h in (
+        (-0.62, -0.12, 0.3, 0.26),
+        (0.72, 0.16, 0.32, 0.26),
+        (0.38, -0.5, 0.26, 0.2),
+        (-0.36, -0.52, 0.24, 0.18),
+        (0.02, -0.6, 0.2, 0.15),
+        (-0.2, 0.34, 0.34, 0.3),
+        (0.95, -0.24, 0.14, 0.1),
+    ):
+        rock(x, y, r, h)
+
+
+def torch():
+    """เสาคบไฟปากช่องเขา: เสาไม้บนฐานหิน กระถางสำริดกลีบบัว ผ้าแดงผูก (เปลวไฟเป็นชิ้นแยก)"""
+    for x, y, r, h in ((-0.17, -0.06, 0.17, 0.18), (0.17, -0.02, 0.18, 0.2), (0.0, -0.18, 0.15, 0.14), (0.02, 0.16, 0.18, 0.2)):
+        rock(x, y, r, h)
+    tube("post", [(0, 0, 0), (0.01, 0, 0.7), (0, 0, 1.3)], [0.1, 0.085, 0.075], bark("brown"), 12, ribs=0.15)
+    gold = mat("bronze", "#b8842e", 0.35, vary=0.2, metal=0.9)
+    for z in (0.95, 1.22):
+        tube("band", [(0, 0, z - 0.03), (0, 0, z + 0.03)], [0.1, 0.1], gold, 14, rough=0, cap=True)
+    tube("bowl", [(0, 0, 1.28), (0, 0, 1.36), (0, 0, 1.48), (0, 0, 1.54)], [0.07, 0.15, 0.215, 0.225], gold, 18, rough=0, cap=True)
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        u = np.array([math.cos(a), math.sin(a), 0])
+        tube("petal_g", [u * 0.16 + [0, 0, 1.38], u * 0.25 + [0, 0, 1.52], u * 0.25 + [0, 0, 1.63]], [0.045, 0.05, 0.004], gold, 7, rough=0)
+    ico("coal", (0, 0, 1.6), (0.2, 0.2, 0.09), mat("coal", "#ff7a22", 0.9, vary=0.6, scale=16, emit=1.6), 3, 0.4, 5)
+    red = mat("sash", "#a5281f", 0.75, vary=0.15)
+    tube("sash", [(0, 0, 1.06), (0, 0, 1.15)], [0.112, 0.108], red, 14, rough=0.02, cap=True)
+    for x, l in ((-0.05, 0.36), (0.04, 0.28)):
+        mesh("sash", [(x - 0.04, -0.115, 1.09), (x + 0.04, -0.115, 1.09), (x + 0.055, -0.15, 1.09 - l), (x - 0.03, -0.16, 1.05 - l)], [[0, 1, 2, 3]], red)
+    tuft((0.24, -0.14), 0.1, 26, 0.18)
+    tuft((-0.26, -0.1), 0.09, 20, 0.16)
+
+
+def flame():
+    """เปลวไฟของคบ จุดวางอยู่ที่โคนเปลว"""
+    for x, h, r, c, y in ((0, 0.62, 0.15, "#f04a06", 0.05), (-0.08, 0.42, 0.1, "#ff7a10", 0.0), (0.09, 0.36, 0.09, "#ff7a10", 0.0), (0, 0.38, 0.085, "#ffc83a", -0.12)):
+        z = np.linspace(0, 1, 9)
+        pts = [(x + 0.05 * math.sin(4 * t + x * 20) * t, y, t * h) for t in z]
+        tube("flame", pts, [max(0.004, r * math.sin(math.pi * (0.16 + 0.84 * t) ** 0.62) * 1.05) for t in z], mat("fire" + c, c, 1, vary=0.1, emit=0.75), 14, rough=0)
+
+
 SETS = {
     "start": {
         **{
@@ -1508,11 +1680,14 @@ SETS = {
     },
     "snow": {"pine_a": (pine_a, True), "pine_b": (pine_b, True), "snow_rock": (snow_rock, True), "snow_grass": (snow_grass, False), "mtn_snow": (mtn_snow, False)},
     "desert": {"cactus_a": (cactus_a, True), "cactus_b": (cactus_b, True), "cactus_c": (cactus_c, True), "sand_rock": (sand_rock, True), "dry_grass": (dry_grass, False)},
+    "swamp": {"reed_a": (reed_a, True), "reed_b": (reed_b, True), "lily": (lily, False), "swamp_log": (swamp_log, True)},
+    "way": {"torch": (torch, True), "flame": (flame, False), **{"crystal_" + b: (partial(crystal, b), True) for b in CRYSTAL}},
 }
 GROUND = {
     "start": {"grass": (lawn, (92, 122, 50)), "dirt": (dirt, (146, 116, 74))},
     "snow": {"base": (snowfield, (216, 226, 238))},
     "desert": {"base": (sandfield, (194, 166, 112))},
+    "swamp": {"base": (marsh, (98, 104, 58)), "water": (bogwater, (48, 98, 92))},
 }
 TILE = (512, 45.25)  # พื้น: พิกเซลต่อด้าน, พิกเซลต่อเมตร (ในเกมวาดที่ 1.5 พิกเซลต่อหน่วยโลก)
 

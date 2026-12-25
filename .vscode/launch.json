@@ -41,7 +41,14 @@
       "type": "node-terminal",
       "request": "launch",
       "cwd": "${workspaceFolder}",
-      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/render_props.py -- --set start --only '${input:props}' --cache '${input:propcache}'"
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b --factory-startup -P tools/rpg-models/render_props.py -- --set '${input:propset}' --only '${input:props}' --cache '${input:propcache}'"
+    },
+    {
+      "name": "grade_heroes.py — ปรับแสงชีทตัวผู้เล่น",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python tools/rpg-models/grade_heroes.py --cache '${input:herocache}'"
     },
     {
       "name": "check_fit.py (Blender) — ตรวจของสวมทะลุ/จม",
@@ -59,6 +66,8 @@
     { "id": "wear", "type": "promptString", "description": "ชุดที่สวม", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev,sword" },
     { "id": "body", "type": "promptString", "description": "ชุดที่สวม ไม่รวมอาวุธ", "default": "body,hair,cloth,body_ev,belt_leather,gloves_ev,boots_ev" },
     { "id": "arm", "type": "pickString", "description": "อาวุธ", "options": ["sword", "axe", "staff", "bow", "dagger"], "default": "axe" },
+    { "id": "propset", "type": "pickString", "description": "ชุดของในฉาก", "options": ["start", "snow", "desert", "swamp", "way"], "default": "start" },
+    { "id": "herocache", "type": "promptString", "description": "แคชเฟรมดิบของตัวผู้เล่น", "default": "E:/rpg-build/out/game/cache2" },
     { "id": "props", "type": "promptString", "description": "ชิ้นที่จะเรนเดอร์ คั่นด้วยจุลภาค (ว่าง = ทั้งชุด, none = รวมแผ่นอย่างเดียว)", "default": "tree_large" },
     { "id": "propcache", "type": "promptString", "description": "โฟลเดอร์แคชภาพรายชิ้น", "default": "E:/rpg-build/out/a1/cache" },
     { "id": "sprites", "type": "promptString", "description": "โฟลเดอร์เก็บชีท", "default": "E:/rpg-build/out/knight" }
