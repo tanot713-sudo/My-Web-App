@@ -55,6 +55,11 @@
       var h = hits(s, K.memo().now), b = prev && hits(s, prev); if (!h) return;
       var c = 100 * h[0] / h[1]; out.push({ id: 'sla_' + s, l: L(slaNm(s) + 'ทันตาม SLA', slaNm(s) + ' within SLA'), c: c, v: num(c, 1), p: b ? num(100 * b[0] / b[1], 1) : '', u: '%', good: 1, g: C.tg['sla_' + s] != null ? C.tg['sla_' + s] : 95 });
     });
+    if (hr()) {
+      var H = w.ReportHr, tu = H.turn(), tn = H.trained(), goal = function (id) { return C.tg[id] != null ? C.tg[id] : null; };
+      if (tu) out.push({ id: 'turn', l: L('อัตราลาออก 12 เดือน', '12-month turnover'), c: tu.r, v: num(tu.r, 1), p: '', u: '%', good: -1, g: goal('turn') });
+      if (tn != null && !out.some(function (r) { return r.id === 'train'; })) out.push({ id: 'train', l: L('อบรมครบ', 'Training done'), c: tn, v: num(tn), p: '', u: '%', good: 1, g: goal('train') });
+    }
     out.forEach(function (r) { r.ok = r.g == null || r.c == null ? null : (r.c - r.g) * r.good >= -1e-9; });
     return out.filter(function (r) { return r.c != null; });
   }
@@ -138,7 +143,7 @@
       add('bals', 12, L('เงินในบัญชี', 'Accounts'), ba.length && table('rc-sm', [[L('บัญชี', 'Account')], [L('บาท', 'THB'), 'num']], ba.map(function (q) { return [esc(q.k || L('ไม่ได้ระบุบัญชี', 'No account name')), num(q.v, 2)]; })));
     } else if (hr()) {
       var H = w.ReportHr, tn = H.turn(), gp = H.gaps(), jb = H.jobs(), du = H.dues().filter(function (q) { return H.left(q) <= 60; }), lt = H.leaveTypes(), tb = H.trainBy();
-      add('turn', gp.length ? 5 : 12, L('อัตราลาออก 12 เดือน', '12-month turnover'), tn && table('rc-sm', [[''], ['', 'num']], [[L('อัตราลาออก', 'Turnover'), '<b>' + num(tn.r, 1) + '%</b>'], [L('พนักงานเฉลี่ย', 'Average headcount'), num(tn.avg, 1) + L(' คน', '')], [L('ออกภายในปีแรก', 'Left within a year'), num(tn.early) + L(' คน', '')]]));
+      add('turn', gp.length ? 5 : 12, L('คนออกใน 12 เดือน', 'Leavers in 12 months'), tn && table('rc-sm', [[''], ['', 'num']], [[L('ลาออก', 'Left'), num(tn.n) + L(' คน', '')], [L('พนักงานเฉลี่ย', 'Average headcount'), num(tn.avg, 1) + L(' คน', '')], [L('ออกภายในปีแรก', 'Left within a year'), num(tn.early) + L(' คน', '')]]));
       add('gap', tn ? 7 : 12, L('อัตราที่อนุมัติเทียบคนจริง', 'Approved and actual headcount'), gp.map(function (q) { return line(esc(q.k), L('มีจริง ' + num(q.v) + ' จาก ' + num(q.n) + ' คน', num(q.v) + ' of ' + num(q.n)), H.gapP(q)); }).join(''));
       add('jobs', 12, L('ตำแหน่งที่เปิดรับ', 'Open positions') + ' <small class="rv-n">' + num(jb.length) + '</small>', jb.slice(0, 15).map(function (x) { return line(esc(x.t), [esc(x.dept), x.cand != null ? L('ผู้สมัคร ' + num(x.cand) + ' คน', num(x.cand) + ' candidates') : ''].filter(Boolean).join(' · '), H.jobP(x)); }).join(''));
       add('lvt', tb.length ? 6 : 12, L('วันลาตามประเภท', 'Leave days by type'), lt.map(function (q) { return K.row(q.k, num(q.v, 1), 100 * q.v / lt[0].v); }).join(''));
@@ -374,7 +379,7 @@
     el.classList.toggle('rc-paper', !!on); el.classList.toggle('rc-fixed', !!(on && fixed));
   }
   /* กล่องกรอกของไฟล์นี้ให้แบบรายงานอื่นใช้ (มีแนบรูปและบันทึกลง rv.client ให้) */
-  function form(a) { load(a); return { dlg: dlg, fld: fld, val: val, photo: photo, wirePhotos: wirePhotos, ev: function (k, v) { C.ev[k] = v; } }; }
+  function form(a) { load(a); return { dlg: dlg, fld: fld, val: val, photo: photo, wirePhotos: wirePhotos, ev: function (k, v) { C.ev[k] = v; }, tg: C.tg }; }
   /* ชื่อแท็บและไฟล์ที่ส่งออก: รายงานบุคคลส่งผู้บริหาร ไม่ใช่ลูกค้า */
   function name() { return K.m() && hr() ? L('ฉบับผู้บริหาร', 'Executive') : L('ฉบับลูกค้า', 'Client'); }
   w.ReportClient = { name: name, form: form, render: render, job: job, paper: paper, title: function () { return title(); } };

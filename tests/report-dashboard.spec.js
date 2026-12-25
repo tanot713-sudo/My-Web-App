@@ -833,6 +833,23 @@ test('แดชบอร์ดบุคคล: เพิ่มใบลาแล
   const back = await page.evaluate((b) => { const ws = XLSX.read(b, { type: 'base64' }).Sheets['บุคคล']; return [ws.A1.v, ws.U12.w]; }, require('fs').readFileSync(await dl.path()).toString('base64')); expect(back[0]).toBe('ประเภทรายการ'); expect(back[1]).toBe('20/09/2026');
 });
 
+test('แดชบอร์ดบุคคล: ตั้งเป้า สิทธิวันลา และรายการงานรับคนใหม่กับคนออก', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'บุคคล', HR(hrAt));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('#rvSide'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), rv = () => page.evaluate(() => { const r = window.TanotDashboard.getState().rv; return { le: r.le, hc: r.hc, tg: (r.client || {}).tg }; });
+  await T.locator('[data-sec="hmv"],[data-sec="staff"]').click(); await V.getByRole('button', { name: 'ตั้งเป้า' }).click(); await F.getByLabel(/อัตราลาออก/).fill('120'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('0 ถึง 100');
+  await F.getByLabel(/อัตราลาออก/).fill('10'); await F.getByLabel(/อบรมครบ/).fill('95'); await ok.click(); await expect(kpi('อัตราลาออก')).toContainText('เป้าไม่เกิน 10%'); expect((await rv()).tg).toEqual({ turn: 10, train: 95 });
+  /* E2 ออก 30 ก.ย. อยู่ในช่วง 60 วัน · E3 เข้า 1 ก.ค. เกินแล้ว */
+  const ck = V.locator('.card').filter({ hasText: 'รับคนใหม่และคนออก' }); await expect(ck.locator('[data-row]')).toHaveCount(1); await ck.locator('[data-row]').click(); await D.getByLabel('คืนอุปกรณ์').check(); await page.keyboard.press('Escape'); await expect(ck).toContainText('ทำแล้ว 1 จาก 5');
+  expect((await rv()).hc.dn).toEqual({ 'ck|E2|out': { คืนอุปกรณ์: '2026-10-10' } });
+  await ck.getByRole('button', { name: 'แก้รายการ' }).click(); await F.getByLabel('คนออก').fill('คืนอุปกรณ์\nคืนกุญแจ'); await ok.click(); await expect(ck).toContainText('ทำแล้ว 1 จาก 2'); await ck.locator('[data-row]').click(); await D.getByLabel('คืนกุญแจ').check(); await page.keyboard.press('Escape'); await expect(ck).toHaveCount(0);
+  /* E4 ลากิจ: ใบ 20 ต.ค. รออนุมัติ 1 วัน สิทธิ 0 วัน = เกิน 1 · ใบที่ไม่อนุมัติไม่นับ · E1 พักร้อน 8–13 ต.ค. หักเสาร์อาทิตย์และ 13 ต.ค. = 3 */
+  await T.locator('[data-sec="hlv"]').click(); await V.locator('.rv-more summary').click(); await expect(V.locator('.rv-more')).toContainText('ยังไม่ได้ตั้งสิทธิวันลา'); await V.getByRole('button', { name: 'ตั้งสิทธิ' }).click(); await F.getByLabel(/ลากิจ/).fill('0'); await F.getByLabel(/ลาพักร้อน/).fill('6'); await ok.click();
+  await expect(V.locator('.rv-la')).toContainText('เกินสิทธิ 1 วัน'); const row = V.locator('.rv-sk tbody tr').filter({ hasText: 'สมลับหนึ่ง' }); await expect(row.locator('td span[title*="ใช้ 3 จาก 6"]')).toHaveText('3');
+  await V.getByRole('button', { name: 'อนุมัติใบลาของ สมลับสี่' }).click(); await expect(V.locator('.rv-sk tbody tr').filter({ hasText: 'สมลับสี่' }).locator('.er')).toHaveText('-1'); await row.locator('[data-row]').click(); await expect(D.locator('.rv-kv').first()).toContainText('3 จาก 6 วัน'); await page.keyboard.press('Escape');
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C.locator('.rc-res')).toContainText('≤ 10 %'); await expect(C.locator('.rc-res')).toContainText('≥ 95 %'); await expect(C).not.toContainText('สมลับ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,
