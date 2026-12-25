@@ -556,3 +556,28 @@ test('แท็บกำหนดเอง: กล่องแรกขึ้น
   await expect.poll(n).toEqual([2, 2]);
   expect(await pos()).toBe(before);
 });
+
+test('ตัวเลขจากสูตร: คำนวณจริงไม่ใช่จำนวนแถว · แปลไทย · สูตรผิดบันทึกไม่ได้ · ยกเลิกไม่เปลี่ยน · เปลี่ยนชื่อแล้วกล่องตาม', async ({ page }) => {
+  await openSheet(page, 'x', [['Project', 'Actual Progress', 'SPI', 'Budget', 'Cost'], ['A', 0.2, 0.8, 100, 50], ['B', 0.6, 1.2, 100, 40], ['C', 0.7, 1, 200, 10]]);
+  await page.click('#viewTabs [data-view="custom"]');
+  const add = async (v) => { await page.click('[data-ce="add"], #addWidgetBtn >> visible=true'); await page.click('[data-special="measure"]'); await page.click(`input[name="measure-choice"][value="${v}"]`); await page.click('[data-yes]'); };
+  const box = (n) => page.locator('#customGrid .grid-stack-item').filter({ has: page.locator('.wt-label', { hasText: new RegExp(`^${n}$`) }) }).locator('.wt-val');
+  await add('SPI'); await expect(box('SPI')).toHaveText('1');
+  await add('Actual Progress'); await expect(box('ความคืบหน้าจริง')).toHaveText('50%');
+  await add('Total Rows'); await expect(box('จำนวนแถว')).toHaveText('3');
+  const studio = async () => { await page.click('#customMoreBtn'); await page.click('.sh-menu [data-m="bi"]'); await page.click('[data-bit="measures"]'); };
+  const row = (i) => page.locator('.bi-measure-row').nth(i);
+  await studio();
+  expect(await page.locator('#dashboardMappingModal').innerText()).not.toMatch(/Measure|Model|Quality|Cancel|Save|Number|Percent/);
+  await page.click('#biAddM'); await page.fill('.bi-measure-row:last-child .bm-expr', 'SUM([Nope])'); await page.click('.bi-save');
+  await expect(page.locator('#biMsg')).toContainText('Nope');
+  await page.fill('.bi-measure-row:last-child .bm-expr', 'SUM([Cost]) / SUM([Budget])'); await page.fill('.bi-measure-row:last-child .bm-name', 'ใช้เงิน'); await page.locator('.bi-measure-row:last-child .bm-format').selectOption('percent');
+  await page.click('[data-bit="model"]'); await page.click('[data-bit="measures"]'); // เปลี่ยนแท็บแล้วค่าที่พิมพ์ยังอยู่
+  await page.click('.bi-save'); await expect(page.locator('#dashboardMappingModal')).toBeHidden();
+  await add('ใช้เงิน'); await expect(box('ใช้เงิน')).toHaveText('25%');
+  const spi = await page.evaluate(() => window.TanotDashboard.getState().bi.measures.findIndex((m) => m.name === 'SPI'));
+  await studio(); await row(spi).locator('.bm-name').fill('ทิ้ง'); await page.click('.bi-cancel'); await expect(box('SPI')).toHaveText('1');
+  await studio(); await row(spi).locator('.bm-name').fill('ดัชนี'); await page.click('.bi-save'); await expect(box('ดัชนี')).toHaveText('1');
+  // แก้สี/ชื่อกล่องแล้วยังเป็นสูตร ไม่กลายเป็นจำนวนแถว
+  await page.locator('#customGrid .grid-stack-item').filter({ hasText: 'ดัชนี' }).locator('.w-edit').click(); await page.click('#filterPopover .fp-apply'); await expect(box('ดัชนี')).toHaveText('1');
+});

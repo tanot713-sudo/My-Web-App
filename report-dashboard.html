@@ -174,11 +174,10 @@ body.presentation-mode > *:not(#presentationOverlay){display:none!important}
 .rd-studio .dialog-head{padding-bottom:var(--ome-sp-3);border-bottom:1px solid var(--ome-border)}
 .rd-studio .dialog-body{flex:1;min-height:300px;overflow:auto}
 .rd-studio .dialog-foot{padding-top:var(--ome-sp-3);border-top:1px solid var(--ome-border)}
-.bi-studio-tabs{padding:0 var(--ome-sp-3);background:var(--ome-surface-2)}
+.bi-studio-tabs{flex:none;padding:0 var(--ome-sp-3);background:var(--ome-surface-2)}
 .bi-role-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ome-sp-3)}
 .bi-role-grid label{display:flex;flex-direction:column;gap:6px;font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2)}
-.bi-role-grid :is(select,input),.bi-measure-row :is(input,select),.bi-page-row input[type=text],.bi-page-row .bp-name{width:100%;height:36px;padding:0 10px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);background:var(--ome-surface-1);color:var(--ome-text-1);font:inherit;font-size:var(--ome-fs-sm)}
-.bi-role-grid :is(select,input):focus,.bi-measure-row :is(input,select):focus,.bp-name:focus{outline:none;border-color:var(--ome-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--ome-accent) 22%,transparent)}
+.bi-role-grid :is(select,input),.bi-measure-row :is(input,select){width:100%}
 .bi-note{margin-top:var(--ome-sp-3);font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
 .bi-toolbar{display:flex;align-items:center;gap:var(--ome-sp-2);margin-bottom:var(--ome-sp-3)}
 .bi-toolbar strong{flex:1}
@@ -201,7 +200,7 @@ body.presentation-mode > *:not(#presentationOverlay){display:none!important}
 .rd-drawer .dialog-body{flex:1;overflow:auto}
 .rd-drawer .field{margin-bottom:var(--ome-sp-4)}
 @media(max-width:900px){.bi-attention-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:720px){.bi-role-grid,.bi-import-grid{grid-template-columns:1fr}.bi-measure-row{grid-template-columns:1fr}.rd-studio{max-height:96dvh}}
+@media(max-width:720px){.bi-role-grid,.bi-import-grid{grid-template-columns:1fr}.bi-measure-row{grid-template-columns:1fr auto;padding-bottom:var(--ome-sp-3);border-bottom:1px solid var(--ome-border)} .bi-measure-row input{grid-column:1/-1} .bi-studio-tabs .tab{flex:1 0 auto;padding-inline:var(--ome-sp-2)}.rd-studio{max-height:96dvh}}
 /* ══ ป๊อปโอเวอร์ลอยจากปุ่ม (openPopover → #filterPopover) ══ */
 .filter-popover{position:fixed;z-index:var(--ome-z-drawer);width:240px;max-width:calc(100vw - 20px);padding:var(--ome-sp-3);
   background:var(--ome-surface-1);color:var(--ome-text-1);border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg);box-shadow:var(--ome-shadow-3)}
