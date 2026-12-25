@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ห้องซ้อมดนตรี 3 มิติ</title>
+<meta name="claude:search" content="ห้องซ้อมดนตรี 3 มิติ มีแกรนด์เปียโน กีตาร์โปร่ง และกลองชุด หมุนดูได้รอบตัวและแตะเล่นมีเสียงจริงบนมือถือ แท็บเล็ต และคอมพิวเตอร์ Playable 3D piano, guitar and drum kit prototype in a green studio.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@500;600&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"../../vendor/three/three.module.min.js","three/addons/":"../../vendor/three/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;--wall:#2c5a55;--ink:#fff6e6;--panel:#17332fe0;--hot:#ffd27a;--deep:#10231f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--wall);color:var(--ink);font:500 16px/1.4 "IBM Plex Sans Thai",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;outline:0}
+.bar{position:fixed;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left))}
+#top{top:max(12px,env(safe-area-inset-top))}#bottom{bottom:max(14px,env(safe-area-inset-bottom))}
+.seg{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--panel);pointer-events:auto}
+[hidden]{display:none!important}
+button{font:inherit;font-weight:600;color:var(--ink);background:none;border:0;border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:hover{background:#ffffff1c}button:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+button[aria-pressed=true],#go{background:var(--hot);color:var(--deep)}
+#go{border-radius:14px;min-height:52px;padding:0 20px;pointer-events:auto}
+#msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+@media(max-width:480px){button{padding:0 11px}}
+@media(max-height:480px){#go{min-height:44px}}
+</style>
+</head>
+<body>
+<p id="msg">กำลังจัดเครื่องดนตรี</p>
+<div class="bar" id="top"><div class="seg" id="tabs" role="group" aria-label="เครื่องดนตรี">
+<button id="t-piano" data-k="piano">เปียโน</button><button id="t-guitar" data-k="guitar">กีตาร์</button><button id="t-drums" data-k="drums">กลองชุด</button></div></div>
+<div class="bar" id="bottom">
+<div class="seg" id="c-piano" hidden><button id="lo" aria-label="เลื่อนไปทางเสียงต่ำ">‹</button><button id="names">โด เร มี</button><button id="hi" aria-label="เลื่อนไปทางเสียงสูง">›</button></div>
+<div class="seg" id="c-guitar" role="group" aria-label="คอร์ด" hidden></div>
+<div class="seg" id="c-drums" hidden><button id="kick">กระเดื่อง</button></div>
+<button id="go">เล่น</button></div>
+<script type="module" src="main.js"></script>
+</body>
+</html>
