@@ -176,20 +176,31 @@
     },
     legal: {
       icon: 'scale', l: ['กฎหมาย', 'Legal'],
-      roles: { id: ['matter id', 'case no', 'case number', 'เลขคดี', 'หมายเลขคดี', 'เลขที่คดี'], client: ['client', 'ลูกความ', 'ลูกค้า'], area: ['practice area', 'case type', 'ประเภทคดี', 'ประเภทงาน'], who: ['attorney', 'lawyer', 'ทนายความ', 'ทนาย', 'ผู้รับผิดชอบ'],
-        hours: ['billable hours', 'ชั่วโมงเรียกเก็บ', 'ชั่วโมงทำงาน', 'ชั่วโมง'], billed: ['amount billed', 'billed amount', 'billed', 'ยอดเรียกเก็บ', 'เรียกเก็บ'], got: ['amount collected', 'collected amount', 'collected', 'ยอดจัดเก็บ', 'จัดเก็บ', 'เก็บเงินได้'],
-        status: P.status, start: ['open date', 'วันที่เปิดคดี', 'วันที่รับคดี'], end: ['close date', 'วันที่ปิดคดี'], due: ['court date', 'hearing date', 'due date', 'deadline', 'นัดศาล', 'กำหนดนัด', 'นัดความ', 'วันนัด'], role: ['role', 'ฝ่าย', 'สถานะคู่ความ'], title: ['matter name', 'case name', 'ชื่อคดี', 'เรื่อง'] },
+      roles: { kind: ['row type', 'item type', 'ประเภทรายการ', 'ชนิดรายการ'], room: ['courtroom', 'room', 'ห้องพิจารณา', 'บัลลังก์'], bring: ['documents to bring', 'bring', 'สิ่งที่ต้องเตรียม', 'เอกสารที่ต้องเตรียม'], tel: ['client phone', 'phone', 'เบอร์ลูกความ', 'เบอร์โทร', 'โทรศัพท์'], out: ['hearing result', 'court order', 'ผลของนัด', 'ผลนัด', 'คำสั่งศาล'], id: ['matter id', 'case no', 'case number', 'เลขคดี', 'หมายเลขคดี', 'เลขที่คดี'], opp: ['opposing party', 'opponent', 'คู่ความอีกฝ่าย', 'คู่กรณี'], client: ['client', 'ลูกความ', 'ลูกค้า'], area: ['practice area', 'case type', 'ประเภทคดี', 'ประเภทงาน'], who: ['attorney', 'lawyer', 'ทนายความ', 'ทนาย', 'ผู้รับผิดชอบ'],
+        hours: ['billable hours', 'ชั่วโมงเรียกเก็บ', 'ชั่วโมงทำงาน', 'ชั่วโมง'], wip: ['unbilled amount', 'unbilled', 'work in progress', 'wip', 'ยอดที่ยังไม่วางบิล', 'ยังไม่วางบิล', 'ยังไม่เรียกเก็บ'], billed: ['amount billed', 'billed amount', 'billed', 'ยอดเรียกเก็บ', 'เรียกเก็บ'], got: ['amount collected', 'collected amount', 'collected', 'ยอดจัดเก็บ', 'จัดเก็บ', 'เก็บเงินได้'],
+        budget: ['legal budget', 'budget', 'งบคดี', 'งบประมาณ'], exp: ['disbursements', 'expenses', 'court fee', 'ค่าใช้จ่ายคดี', 'ค่าธรรมเนียมศาล', 'ค่าฤชาธรรมเนียม'], trust: ['trust balance', 'retainer balance', 'เงินทดรองคงเหลือ', 'เงินลูกความคงเหลือ', 'เงินทดรอง'], val: ['claim amount', 'amount in dispute', 'ทุนทรัพย์'],
+        status: P.status, start: ['open date', 'วันที่เปิดคดี', 'วันที่รับคดี'], end: ['close date', 'วันที่ปิดคดี'], lim: ['limitation date', 'statute of limitations', 'วันครบอายุความ', 'อายุความ'], filed: ['filing date', 'วันที่ยื่นฟ้อง', 'วันยื่นฟ้อง', 'วันที่ฟ้อง'], due: ['court date', 'hearing date', 'due date', 'deadline', 'นัดศาล', 'กำหนดนัด', 'นัดความ', 'วันนัด', 'วันครบกำหนด'],
+        hold: ['waiting on', 'blocked by', 'รอใคร', 'ติดอยู่ที่'], role: ['role', 'ฝ่าย', 'สถานะคู่ความ'], travel: ['travel cost', 'ค่าเดินทาง'], stay: ['accommodation cost', 'accommodation', 'ค่าที่พัก', 'ที่พัก'], diem: ['per diem', 'allowance', 'เบี้ยเลี้ยง'], km: ['distance', 'distance km', 'ระยะทาง', 'ระยะทาง กม'], court: ['court', 'court name', 'ศาล', 'ชื่อศาล'], title: ['matter name', 'case name', 'ชื่อคดี', 'เรื่อง', 'item', 'รายการ'] },
       sig: ['id', 'client', 'area', 'who', 'hours', 'billed'], min: 2, must: ['id|area'],
       dims: [['area', ['ประเภทคดี', 'practice area']], ['who', ['ทนายความ', 'attorney']], ['client', ['ลูกความ', 'client']], ['role', ['ฝ่าย', 'role']]],
-      build: function (x, g) { x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.hours = g.n('hours'); x.billed = g.n('billed'); x.got = g.n('got'); x.client = g.s('client'); x.t = g.s('title') || [x.id, x.client].filter(Boolean).join(' · '); },
+      build: function (x, g) {
+        x.kd = lawKind(g.s('kind')); x.nid = !g.s('id'); x.start = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.d = x.start; x.client = g.s('client'); x.t = g.s('title') || (x.kd === 'case' ? [x.id, x.client].filter(Boolean).join(' · ') : '');
+        ['hours', 'billed', 'got', 'wip', 'budget', 'exp', 'trust', 'val'].forEach(function (k) { x[k] = g.n(k); }); x.lim = g.d('lim'); x.filed = g.d('filed'); x.opp = has(g.s('opp')); x.site = x.court = g.s('court'); ['room', 'bring', 'tel', 'out'].forEach(function (k) { x[k] = has(g.s(k)); }); x.hold = /^(-+|no|none|n\/a|ไม่มี)$/i.test(g.s('hold')) ? '' : g.s('hold'); away(x, g);
+        var s = x.st, not = /ยังไม่|\bnot\b|\bun|ค้าง|รอ|บางส่วน|partial/i.test(s), dn = !not && (x.open === false || !!x.end || /แล้ว|\bdone\b|filed|submitted|เลื่อน|postponed|adjourned/i.test(s));
+        if (x.kd === 'case') { if (/ถึงที่สุด|ถอนฟ้อง|ยอมความ|จำหน่ายคดี(?!ชั่วคราว)|dismissed/i.test(s) && !not) x.open = false; else if (x.open === null && /ดำเนิน|พิจารณา|สืบพยาน|อุทธรณ์|ฎีกา|ไกล่เกลี่ย|บังคับคดี|appeal|litigation/i.test(s)) x.open = true; return; }
+        x.due = x.due || x.start; x.d = x.start || x.due;
+        x.open = x.kd === 'hear' ? !dn && !!x.due && x.due >= dayStart(g.now) : x.kd === 'trip' ? !!x.due && x.due > g.now : x.kd === 'bill' ? not || !/จ่าย|รับเงิน|ชำระ|เก็บเงิน|\bpaid\b|received|collected/i.test(s) : x.kd === 'dl' || x.kd === 'task' ? !dn : false;
+      },
       kpis: [
         { id: 'open', l: ['คดีที่เปิดอยู่', 'Open matters'], u: ['คดี', 'matters'], snap: 1, add: 1, on: function (r) { return some(r, function (x) { return x.open; }) || some(r, function (x) { return x.open === false || null; }); }, c: function (r) { return r.filter(isOpen).length; } },
+        { id: 'soon', l: ['ต้องทำใน 7 วัน', 'Due within 7 days'], u: ['เรื่อง', 'items'], snap: 1, add: 1, flat: 1, on: function (r) { return some(r, function (x) { return x.dates.length || null; }); }, c: function (r, ctx) { return sum(r, function (x) { return x.dates.filter(function (q) { return q.late || q.next && gapDays(q.d, ctx.now) <= 7; }).length; }); } },
+        { id: 'owe', l: ['ค้างรับ', 'Outstanding'], u: ['บาท', 'THB'], snap: 1, add: 1, flat: 1, good: -1, on: function (r) { return some(r, function (x) { return x.owe; }); }, c: function (r) { return sum(r, function (x) { return x.owe; }); } },
+        { id: 'coll', l: ['เก็บเงินได้', 'Collected'], u: ['%', '%'], pct: 1, snap: 1, flat: 1, good: 1, on: function (r) { return some(r, function (x) { return x.billed && x.got; }); }, c: function (r) { var b = sum(r, function (x) { return x.billed; }); return b ? 100 * sum(r, function (x) { return x.got; }) / b : null; } },
         { id: 'billed', l: ['เรียกเก็บ', 'Billed'], u: ['บาท', 'THB'], add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.billed; }); }, c: function (r) { return sum(r, function (x) { return x.billed; }); } },
-        { id: 'coll', l: ['เก็บเงินได้', 'Collected'], u: ['%', '%'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.billed && x.got; }); }, c: function (r) { var b = sum(r, function (x) { return x.billed; }); return b ? 100 * sum(r, function (x) { return x.got; }) / b : null; } },
         { id: 'hours', l: ['ชั่วโมงทำงาน', 'Hours'], u: ['ชม.', 'h'], add: 1, on: function (r) { return some(r, function (x) { return x.hours; }); }, c: function (r) { return sum(r, function (x) { return x.hours; }); } },
         { id: 'jobs', l: ['คดีทั้งหมด', 'All matters'], u: ['คดี', 'matters'], add: 1, c: count }
       ],
-      cards: ['main', 'dim0', 'stages', 'todo', 'dim1', 'dim2'], todo: ['นัดและกำหนดที่ใกล้ถึง', 'Upcoming dates']
+      keep: 2, cards: ['todo', 'watch', 'dim0', 'dim1', 'dim2', 'main'], todo: ['นัดและกำหนดที่ใกล้ถึง', 'Upcoming dates']
     },
     risk: {
       icon: 'triangle-alert', l: ['ความเสี่ยง', 'Risk'], still: 1,
@@ -375,6 +386,7 @@
   /* ── ขั้นตอนคดี ── เจ้าของยืนยัน 7 ก.ย. 2569: ในลิสต์ 37 ขั้นของคดีแพ่ง มี 5 ข้อที่เป็นของฝ่ายเดียว */
   var SIDE = { 3: ['p', /บอกกล่าว|ทวงถาม|notice/i], 4: ['p', /คำฟ้อง|plaint/i], 5: ['d', /คำให้การ|answer/i], 6: ['d', /ฟ้องแย้ง|counter/i], 9: ['d', /ขาดนัด|default/i] };
   /* ขั้นที่อยู่ = ขั้นถัดจากขั้นล่าสุดที่มีวันที่แล้ว (ขั้นที่ข้ามไปไม่นับว่าค้าง) · ช้ากว่าแผน = วันที่เปิดคดี + วันตามแผนสะสมถึงขั้นนี้ */
+  var STEP = /^\s*(\d{1,2})[.)]\s*(.+)/;
   function caseSteps(m, x, raw, g) {
     var r = g.s('role'), side = /defendant|จำเลย/i.test(r) ? 'd' : /plaintiff|โจทก์/i.test(r) ? 'p' : '', last = -1, sum = 0;
     x.steps = m.stages.filter(function (s) { return !side || !s.side || s.side === side; }).map(function (s) { var d = date(raw[s.key]); return { s: s, d: d, done: !!d && d <= m.now, plan: s.plan ? num(raw[s.plan]) : null }; });
@@ -390,14 +402,15 @@
   function build(columns, rows, tpl, now) {
     now = now || new Date();
     var id = tpl === 'none' ? null : tpl && SPEC[tpl] ? tpl : detect(columns), spec = id ? SPEC[id] : genericSpec(columns, rows);
-    var roles = matchRoles(columns, spec.roles), m = { tpl: id || 'none', spec: spec, roles: roles, now: now, columns: columns };
+    /* คอลัมน์ขั้นตอนคดี "1. รับเรื่อง" เป็นวันที่ ห้ามไปแย่งบทบาทอื่น */
+    var roles = matchRoles(id === 'legal' ? columns.filter(function (c) { return !STEP.test(c.label); }) : columns, spec.roles), m = { tpl: id || 'none', spec: spec, roles: roles, now: now, columns: columns };
     var scale = {};
     (spec.pctCols || []).forEach(function (r) { // 0.45 กับ 45 หมายถึงเท่ากัน ดูจากค่าสูงสุดของทั้งคอลัมน์
       if (!roles[r]) return; var mx = 0; rows.forEach(function (q) { mx = Math.max(mx, Math.abs(num(q[roles[r].key]) || 0)); }); scale[r] = mx > 0 && mx <= 1.0001 ? 100 : 1;
     });
     /* คดีที่มีขั้นตอน: คอลัมน์ "1. รับเรื่อง" = วันที่ทำเสร็จ, "Plan 1"/"แผน 1" = วันมาตรฐาน */
     var stages = [];
-    if (id === 'legal') columns.forEach(function (c) { var q = /^\s*(\d{1,2})[.)]\s*(.+)/.exec(c.label); if (q) stages.push({ n: +q[1], l: q[2].trim(), key: c.key, plan: (columns.filter(function (p) { return new RegExp('^\\s*(plan|แผน)\\s*' + q[1] + '\\s*$', 'i').test(p.label); })[0] || {}).key }); });
+    if (id === 'legal') columns.forEach(function (c) { var q = STEP.exec(c.label); if (q) stages.push({ n: +q[1], l: q[2].trim(), key: c.key, plan: (columns.filter(function (p) { return new RegExp('^\\s*(plan|แผน)\\s*' + q[1] + '\\s*$', 'i').test(p.label); })[0] || {}).key }); });
     m.stages = stages.sort(function (a, b) { return a.n - b.n; });
     m.stages.forEach(function (s) { var q = SIDE[s.n]; if (q && q[1].test(s.l)) s.side = q[0]; });
     m.rows = [];
@@ -412,11 +425,12 @@
       if (x.open === 'x') return; // ยกเลิกแล้วไม่นับ
       spec.build(x, g);
       spec.dims.forEach(function (d) { x.dim[d[0]] = d[0] === 'st' ? x.st : id ? g.s(d[0]) : str(raw[d[0]]); });
-      if (m.stages.length) caseSteps(m, x, raw, g);
+      if (m.stages.length && x.kd === 'case') caseSteps(m, x, raw, g);
       m.rows.push(x);
     });
     /* โครงการ: แถวงวดเงิน/ของที่สั่ง/เอกสาร/งานเพิ่มลด/งานแก้/การเดินทาง แยกออกจากงาน ไม่ให้ปนตัวเลขคืบหน้า */
     m.xt = []; if (id === 'project' && roles.kind && m.rows.some(function (x) { return x.kd === 'task'; })) { m.xt = m.rows.filter(function (x) { return x.kd !== 'task'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'task'; }); }
+    if (id === 'legal') lawLink(m);
     if (id === 'project') schedule(m.rows, m.xt, now);
     m.ctx = { now: now, kids: {} };
     if (id === 'organizational') { var ids = {}; m.rows.forEach(function (x) { ids[x.id] = 1; }); m.rows.forEach(function (x) { if (x.mid && ids[x.mid]) m.ctx.kids[x.mid] = 1; else if (x.mname) m.ctx.kids['n:' + x.mname] = 1; }); }
@@ -571,6 +585,90 @@
   /* งวดเงิน: paid รับเงินแล้ว · billed วางบิลแล้ว · can งานของงวดเสร็จแล้ว · wait ยังไม่ถึง */
   function billOf(x) { var s = x.st; if (!/ยังไม่|\bnot\b|unpaid/i.test(s)) { if (/จ่าย|รับเงิน|\bpaid\b|received/i.test(s)) return 'paid'; if (/วางบิล|billed|invoiced/i.test(s)) return 'billed'; } return x.pre.length && x.pre.every(function (q) { return q.open === false; }) ? 'can' : 'wait'; }
 
+  /* ── กฎหมาย ── ชนิดแถวจากคอลัมน์ "ประเภทรายการ": case คดี · hear นัด · dl กำหนดยื่น · task งานที่ต้องทำ · bill บิล · exp ค่าใช้จ่าย · time ชั่วโมง · trip เดินทาง */
+  function lawKind(s) {
+    return !s ? 'case' : /เดินทาง|trip|travel/i.test(s) ? 'trip' : /ค่า|expense|disburse|\bfees?\b|\bcosts?\b/i.test(s) ? 'exp' : /บิล|แจ้งหนี้|เก็บเงิน|invoice|\bbill/i.test(s) ? 'bill' : /ชั่วโมง|เวลา|\btime\b|\bhours?\b/i.test(s) ? 'time' :
+      /ยื่น|อายุความ|deadline|filing|limitation/i.test(s) ? 'dl' : /นัด|ศาล|hearing|court|trial/i.test(s) ? 'hear' : /กำหนด|\bdue\b/i.test(s) ? 'dl' : /คดี|\bcase\b|matter/i.test(s) ? 'case' : 'task';
+  }
+  /* ผูกแถวย่อยเข้ากับคดีด้วยเลขคดี · แถวย่อยละเอียดกว่า จึงใช้แทนยอดในแถวคดี ไม่บวกซ้ำ
+     x.dates = [{ k ชนิด, d วันที่, x แถว, c คดี, done, late, next }] · x.due = วันที่ต้องทำที่ใกล้สุด (นัดที่ผ่านแล้วไม่ใช่เลยกำหนด) */
+  function lawLink(m) {
+    var by = {}, key = function (x) { return x.id.toLowerCase(); }, now = m.now, dl = m.roles.due && !/นัด|court|hearing/i.test(m.roles.due.label);
+    m.xt = m.rows.filter(function (x) { return x.kd !== 'case'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'case'; });
+    m.rows.forEach(function (c) { c.kids = []; if (!by[key(c)]) by[key(c)] = c; });
+    m.xt.forEach(function (x) {
+      if (x.nid) return; var c = by[key(x)];
+      if (!c) m.rows.push(c = by[key(x)] = { i: x.i, key: x.key, raw: x.raw, kd: 'case', id: x.id, t: [x.id, x.client].filter(Boolean).join(' · '), st: '', open: null, who: x.who, client: x.client, dim: x.dim, d: null, kids: [] }); // ไฟล์มีแต่แถวย่อยของคดีนี้
+      x.of = c; x.who = x.who || c.who; x.site = x.court = x.court || c.court || ''; c.kids.push(x);
+    });
+    m.xt.forEach(function (x) { if (x.kd !== 'bill') return; if (x.open === false && x.got == null) x.got = x.billed; x.left = x.open === false ? 0 : Math.max(0, (x.billed || 0) - (x.got || 0)); if (x.billed && !x.left) x.open = false; });
+    m.rows.forEach(function (c) {
+      var up = function (f, a) { a = a.filter(function (x) { return x[f] != null; }); if (a.length) c[f] = sum(a, function (x) { return x[f]; }); }, bl = c.bills = c.kids.filter(function (x) { return x.kd === 'bill'; }), live = c.open !== false, D = c.dates = [];
+      ['hours', 'exp', 'wip'].forEach(function (f) { up(f, c.kids); }); if (bl.length) { c.billed = c.got = null; up('billed', bl); up('got', bl); }
+      c.owe = bl.length ? sum(bl, function (x) { return x.left; }) : c.billed != null && m.roles.got ? Math.max(0, c.billed - (c.got || 0)) : null;
+      c.used = c.billed == null && c.wip == null ? null : (c.billed || 0) + (c.wip || 0); c.over = c.budget > 0 && c.used != null ? 100 * c.used / c.budget : null;
+      c.kids.forEach(function (x) { if (x.due && /^(hear|dl|task)$/.test(x.kd) && (live || x.open && x.kd !== 'hear')) D.push({ k: x.kd, d: x.due, x: x, done: !x.open }); });
+      if (live && c.due && !D.some(function (q) { return +dayStart(q.d) === +dayStart(c.due); })) D.push({ k: dl ? 'dl' : 'hear', d: c.due, x: c, done: !dl && c.due < dayStart(now) });
+      /* ฟ้องแล้วหรือเป็นฝ่ายจำเลย อายุความไม่ใช่กำหนดที่ต้องระวังอีก */
+      var sued = c.filed && c.filed <= now || /defendant|จำเลย/i.test(c.dim.role || '') || (c.steps || []).some(function (q) { return q.done && /ยื่น(คำ)?ฟ้อง|^filing\b|file (the )?(complaint|plaint|claim)/i.test(q.s.l); });
+      if (live && c.lim && !sued) D.push({ k: 'lim', d: c.lim, x: c, done: false });
+      lawSettle(c, now);
+    });
+    m.lawDated = m.rows.some(function (c) { return c.dates.length; });
+  }
+  function lawSettle(c, now) {
+    c.dates.forEach(function (q) { q.c = c; q.next = !q.done && q.d >= dayStart(now); q.late = !q.done && !q.next; }); c.dates.sort(function (a, b) { return a.d - b.d; });
+    var o = c.dates.filter(function (q) { return !q.done; })[0]; c.due = o ? o.d : null;
+  }
+  /* สิ่งที่จดไว้ของแต่ละนัด (rv.hr): { คีย์: { c เลขคดี, k, t ชื่อนัด, d วันที่, rm ห้อง, it[] ของที่ต้องเตรียม, ok{} ที่พร้อมแล้ว,
+       r ผล ok|post|deal, o ศาลสั่งว่า, n ต้องทำต่อ, nd ภายใน, dn ทำแล้ว, nx วันเวลานัดถัดไป, nt นัดเพื่อ, show ออกฉบับลูกค้า } }
+     คีย์ผูกกับเลขคดี+วันที่+ชื่อนัด ไม่ใช่เลขแถว อัปเดตไฟล์ใหม่แล้วยังอยู่ · งาน/นัดที่จดเพิ่มเป็นแถว x.nt (i ติดลบ) · ไฟล์มีนัดวันเดียวกันแล้ว = ใช้ของไฟล์ ไม่ซ้ำ */
+  function lawId(c) { return c.nid ? c.t : c.id; }
+  function isoDay(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function lawNotes(m, H) {
+    var by = {}, now = m.now, n = 0; H = H || {}; m.rows.forEach(function (c) { by[lawId(c)] = by[lawId(c)] || c; c.notes = []; });
+    m.rows.forEach(function (c) { c.dates.forEach(function (q) { q.nk = [lawId(c), q.k, isoDay(q.d), q.x === c ? '' : q.x.t].join('|'); }); });
+    Object.keys(H).forEach(function (k) {
+      var e = H[k], c = by[e.c]; if (!c) return; c.notes.push([k, e]);
+      /* ไฟล์เลื่อนวันนัดก่อนถึงวัน: ของที่เตรียมไว้ตามไปวันใหม่ */
+      if (e.r || k.slice(-3) === '|>n' || !e.d || date(e.d) < dayStart(now) || c.dates.some(function (q) { return q.nk === k; })) return;
+      var to = c.dates.filter(function (q) { return q.k === e.k && !q.done && (q.x === c ? '' : q.x.t) === e.t && !H[q.nk]; }); if (to.length === 1) to[0].nk = k;
+    });
+    m.rows.forEach(function (c) {
+      if (c.open !== false) c.notes.forEach(function (p) {
+        var e = p[1], add = function (k, t, d, nk, done) { var x = { i: -(++n), key: nk, raw: {}, nt: p[0], kd: k, id: c.id, t: t, st: '', open: !done, due: d, d: d, of: c, who: c.who, client: c.client, dim: c.dim, court: c.court, site: c.court, room: '', priv: !e.show }; m.xt.push(x); c.kids.push(x); c.dates.push({ k: k, d: d, x: x, done: !!done, nk: nk }); };
+        var nd = date(e.nd), nx = date(e.nx), same = nx && c.dates.filter(function (q) { return q.k === 'hear' && +dayStart(q.d) === +dayStart(nx); })[0];
+        if (e.n && nd && !c.dates.some(function (q) { return q.x.t === e.n && +dayStart(q.d) === +dayStart(nd); })) add('task', e.n, nd, p[0] + '|>t', e.dn);
+        if (same) { if (H[p[0] + '|>n'] && !H[same.nk]) same.nk = p[0] + '|>n'; } else if (nx) add('hear', e.nt || '', nx, p[0] + '|>n', nx < dayStart(now));
+      });
+      c.dates.forEach(function (q) { q.e = H[q.nk] || {}; if (q.k === 'hear' && q.e.r) { q.done = true; if (q.x !== c) q.x.open = false; } }); lawSettle(c, now);
+      c.notes.sort(function (a, b) { return a[1].d < b[1].d ? 1 : -1; });
+    });
+    m.lawDated = m.rows.some(function (c) { return c.dates.length; });
+  }
+  function lawDates(rows) { return [].concat.apply([], rows.map(function (c) { return c.dates; })).sort(function (a, b) { return a.d - b.d; }); }
+  /* คดีที่ต้องดู: [ชนิดเหตุ, ระดับ 2 แดง 1 เหลือง, ตัวเลข] เรียงจากหนักสุด · บอกเฉพาะเรื่องที่ไฟล์มีข้อมูล */
+  function lawWatch(m, c) {
+    var a = [], now = m.now, lt = c.dates.filter(function (q) { return q.late; }), bd = c.bills.filter(function (x) { return x.left > 0 && x.due && gapDays(x.due, now) < 0; }), live = c.open !== false;
+    if (lt.length) a.push(['miss', 2, gapDays(now, lt[0].d)]);
+    if (live && c.late > 0) a.push(['plan', 2, c.late]);
+    if (live && c.over > 100) a.push(['over', 2, c.over - 100]);
+    if (bd.length) a.push(['owe', 2, sum(bd, function (x) { return x.left; })]);
+    if (live && c.trust != null && c.trust <= 0) a.push(['trust', 1, c.trust]);
+    if (live && c.over > 80 && c.over <= 100) a.push(['near', 1, c.over]);
+    if (c.open === true && m.lawDated && !c.due) a.push(['quiet', 1, 0]);
+    return a;
+  }
+  /* อายุหนี้ของบิลที่ยังไม่รับเงินครบ นับจากวันครบกำหนด */
+  function aging(bills, now) {
+    var o = [0, 0, 0, 0, 0, 0]; bills.forEach(function (x) { if (!(x.left > 0)) return; if (!x.due) { o[5] += x.left; return; } var n = gapDays(now, x.due); o[n <= 0 ? 0 : n <= 30 ? 1 : n <= 60 ? 2 : n <= 90 ? 3 : 4] += x.left; }); return o;
+  }
+  /* เวลาจริงเฉลี่ยของแต่ละขั้นเทียบแผน: นับเฉพาะขั้นที่รู้ทั้งวันเสร็จของขั้นก่อนหน้าและของขั้นนี้ */
+  function stepTimes(m, rows) {
+    var o = {}; rows.forEach(function (x) { (x.steps || []).forEach(function (q, i) { var p = i ? x.steps[i - 1].done && x.steps[i - 1].d : x.start, n = q.done && p ? gapDays(q.d, p) : -1; if (n >= 0) (o[q.s.n] = o[q.s.n] || []).push([n, q.plan]); }); });
+    return m.stages.filter(function (s) { return o[s.n]; }).map(function (s) { return { s: s, n: o[s.n].length, avg: avg(o[s.n], function (q) { return q[0]; }), plan: avg(o[s.n], function (q) { return q[1]; }) }; });
+  }
+
   /* ค่าปรับ SLA ต่องาน: เวลาที่เกินมากสุดข้อเดียว · u = job ต่อครั้ง | hour ต่อชั่วโมง | day ต่อวัน (เศษปัดขึ้น) · dh = ชั่วโมงของหนึ่งวันตามสัญญา */
   function fine(x, sla, now, rate, u, dh) {
     var o = Math.max.apply(null, [0].concat(slaOf(x, sla, now).map(function (q) { return q.used - q.target; }))); if (o <= 0 || !rate) return 0;
@@ -584,5 +682,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
