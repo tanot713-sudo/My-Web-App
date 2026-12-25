@@ -95,9 +95,10 @@ export function piano() {
     } else { piv.position.set(x0 + (w - .5) * W + OFF[pc], 7.42, -DEEP); me = add(piv, bg, ebony, 0, 0, .94); }
     me.userData.k = piv; piv.mesh = me; piv.m = m; piv.white = wi >= 0; piv.a = 0; piv.to = 0; piv.pan = (m - 64) / 60; g.add(piv); keys.push(piv);
   }
-  const hot = std('#ffd98a', .3), hotB = std('#c98a2a', .3);
-  const press = (k, on) => { k.to = on ? 1 : 0; k.mesh.material = k.white ? (on ? hot : ivory) : (on ? hotB : ebony); };
-  return { g, bench, keys, press, hits: keys.map((k) => k.mesh), W, x0,
+  const hot = std('#ffd98a', .3), hotB = std('#c98a2a', .3), hint = std('#38c49d', .3, 0, { emissive: '#0f9a78', emissiveIntensity: .35 });
+  const press = (k, on) => { k.to = on ? 1 : 0; k.mesh.material = k.white ? (on ? hot : k.hint ? hint : ivory) : (on ? hotB : ebony); };
+  const guide = (m) => keys.forEach((k) => { if (!!k.hint !== (k.m === m)) { k.hint = k.m === m; if (!k.to) press(k, false); } });
+  return { g, bench, keys, press, guide, hits: keys.map((k) => k.mesh), W, x0,
     names(mode) { keys.forEach((k) => { if (k.lab) { k.lab.visible = !!lab[mode]; if (lab[mode]) k.lab.material = lab[mode][k.wi]; } }); },
     update(dt) { let busy = false; keys.forEach((k) => { if (Math.abs(k.a - k.to) > .002) { k.a += (k.to - k.a) * Math.min(1, dt * (k.to ? 45 : 22)); busy = true; } else k.a = k.to; k.rotation.x = k.a * (k.white ? .055 : .075); }); return busy; } };
 }
