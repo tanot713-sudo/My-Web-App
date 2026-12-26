@@ -68,12 +68,12 @@ test.describe('ตัวเลขของแดชบอร์ด = Excel', () 
     expect(r.dash.places.filter((p) => !p.circuit).map((p) => p.name)).toEqual(['Wayside X']);
   });
 
-  test('คำเตือน: ครบเท่า validate() เดิม · ฝ่ายบริหาร/หัวหน้าเกิน 1 คน = เพิ่มคำเตือน', () => {
+  test('คำเตือน: ครบเท่า validate() เดิม · ฝ่ายบริหาร/หัวหน้าเกิน 1 คน = ไม่เตือน (เงินเดือนเหมาทั้งกลุ่ม)', () => {
     const a = py('base', true), b = py('headcount', true);
     expect(a.dash.warnings).toHaveLength(a.warnCount);
     expect(a.dash.warnings[0]).toMatchObject({ kind: 'noActivity', n: 11 });
-    expect(b.dash.warnings).toHaveLength(b.warnCount + 1);
-    expect(b.dash.warnings[0]).toMatchObject({ kind: 'headcount', items: ['management_group', 'project_leader'] });
+    expect(b.dash.warnings).toHaveLength(b.warnCount);
+    expect(b.dash.warnings.some((w) => w.kind === 'headcount')).toBe(false);
   });
 
   test('ไม่มีวงเดินทาง → ไม่มีวง แต่ต้นทุนและชั่วโมงครบ', () => {
@@ -233,6 +233,35 @@ test('EstCalc.low / wins / range', () => {
   expect(C.range(d, 0.5).max).toBeGreaterThanOrEqual(C.priceFor(d, 0.5));
 });
 
+test('EstCalc.actual: ยอดจริงและกำไรจริงมีเมื่อครบ 4 หมวด · 0 = กรอกแล้ว', () => {
+  const d = py('base').dash, p = C.price(d), est = Object.fromEntries(p.groups.map((g) => [g.key, g.amount]));
+  const part = C.actual(d, { labor: est.labor + 1000 });
+  expect(part.rows.find((r) => r.key === 'labor').diff).toBeCloseTo(1000, 6);
+  expect(part.rows.filter((r) => r.real == null)).toHaveLength(3);
+  expect([part.cost, part.profit, part.margin]).toEqual([null, null, null]);
+  expect(C.actual(d, undefined).cost).toBeNull();
+  const full = C.actual(d, { ...est, materials: 0 });
+  expect(full.cost).toBeCloseTo(p.cost - est.materials, 4); expect(full.profit).toBeCloseTo(p.profit + est.materials, 4);
+  expect(full.margin).toBeCloseTo(full.profit / p.exVat, 9);
+});
+
+test('EstCalc.diff: เฉพาะบรรทัดที่ต่าง · จับคู่ด้วยชื่อ · บรรทัดที่มีงานเดียว = null · จำนวนคนต่าง', () => {
+  const a = py('base').dash, b = JSON.parse(JSON.stringify(a));
+  expect(C.diff(a, b)).toEqual([]);
+  const L = b.cost.groups.find((g) => g.key === 'labor').lines, t = L.find((l) => l.key === 'technician'); t.count += 1; t.amount += 60000; L.reverse();
+  const out = b.cost.groups.find((g) => g.key === 'outsource').lines; out.push({ name: 'งานใหม่', amount: 5000 });
+  b.hours.systems[0].name = 'ชื่อใหม่';
+  const g = Object.fromEntries(C.diff(a, b).map((x) => [x.key, x]));
+  expect(Object.keys(g)).toEqual(['sum', 'labor', 'outsource', 'bySystem']);
+  expect(g.sum.rows.map((r) => r.key)).toEqual(['cost', 'profit', 'margin']);
+  expect(g.labor.rows).toHaveLength(1); expect(g.labor.rows[0]).toMatchObject({ key: 'technician', ca: t.count - 1, cb: t.count });
+  expect(g.labor.head.b - g.labor.head.a).toBeCloseTo(60000, 6);
+  expect(g.outsource.rows).toMatchObject([{ name: 'งานใหม่', a: null, b: 5000 }]);
+  expect(g.bySystem.rows.map((r) => [r.a == null, r.b == null]).sort()).toEqual([[false, true], [true, false]]);
+  const z = C.diff(a, { ...b, job: { ...b.job, valueVat: 0 } }).find((x) => x.key === 'sum').rows.find((r) => r.key === 'margin');
+  expect(z.b).toBeNull();
+});
+
 test('est-cost-dash.json (ข้อมูลที่ compare.spec / eng-audit ใช้) ตรงกับผลของ Python', () => {
   expect(require('./est-cost-dash.json')).toEqual(py('headcount').dash);
 });
@@ -299,15 +328,31 @@ test.describe('หน้าเว็บ', () => {
   test('หมวดต่างๆ: กดค่าแรงในภาพรวม → รายการต้นทุนกางหมวดนั้น · แผน PM มีครบระบบ · ทีมงานรวมคน', async ({ page }) => {
     await openEst(page, 'headcount');
     await pick(page, 'a.xlsx');
-    await expect(page.locator('[data-warn="headcount"]')).toBeVisible();
     await page.click('[data-cost="labor"]');
     await expect(page.locator('details[data-group="labor"]')).toHaveAttribute('open', '');
     await expect(page.locator('details[data-group="outsource"]')).not.toHaveAttribute('open', '');
     await expect(page.locator('details[data-group="labor"] li')).toHaveCount(6);
+    const li = page.locator('details[data-group="labor"] li'), L = py('headcount').dash.cost.groups.find((g) => g.key === 'labor').lines, n = (v) => v.toLocaleString('en-US');
+    for (const [i, k] of [[0, 'management_group'], [1, 'project_leader']]) {
+      const l = L.find((x) => x.key === k); expect(l.amount).toBe(l.rate * l.months);
+      await expect(li.nth(i).locator('small')).toHaveText(`${l.count} คน · เหมา ${n(l.rate)} × ${l.months} เดือน`);
+    }
+    await expect(li.nth(2).locator('small')).toContainText('คน ×');
     await page.click('[data-sec="pm"]');
     await expect(page.locator('.es-heat tbody tr')).toHaveCount(5);
     await page.click('[data-sec="team"]');
     await expect(page.locator('#rdView h2').first()).toContainText('25');
+    await expect(page.locator('.es-ppl small', { hasText: 'เหมา' })).toHaveCount(2);
+  });
+
+  test('งานที่บันทึกไว้เดิมยังมีคำเตือน headcount → ไม่แสดงแล้ว คำเตือนอื่นอยู่ครบ', async ({ page }) => {
+    const errors = await openEst(page, 'headcount');
+    await page.evaluate(() => { const q = JSON.parse(window.__dash); q.warnings.unshift({ kind: 'headcount', n: 2, items: ['management_group', 'project_leader'] }); window.__dash = JSON.stringify(q); });
+    await pick(page, 'old.xlsx');
+    await expect(page.locator('[data-warn="noActivity"]')).toBeVisible();
+    await expect(page.locator('[data-warn]')).toHaveCount(py('headcount').dash.warnings.length);
+    await expect(page.locator('[data-warn="headcount"]')).toHaveCount(0);
+    expect(benign(errors)).toEqual([]);
   });
 
   test('ลองปรับราคา: ตัวเลขใหม่คิดจากสูตรเดียวกัน · ไม่แตะงานที่บันทึก · ปิดแล้วกลับค่าเดิม', async ({ page }) => {
@@ -556,6 +601,55 @@ test.describe('หน้าเว็บ', () => {
     await pick(page, 'again.xlsx', 'c');
     await expect(page.locator('#estStatusSel')).toHaveValue('won');
     expect(await jobs(page)).toHaveLength(5);
+  });
+
+  test('ผลจริง: กรอกได้เมื่อได้งาน · เกินประเมินเป็นแดง · กด Tab ต่อช่องได้ · รีเฟรช/เลือกไฟล์เดิม/เปลี่ยนสถานะแล้วไม่หาย', async ({ page }) => {
+    const errors = await openEst(page, 'base'), p = C.price(py('base').dash), est = Object.fromEntries(p.groups.map((g) => [g.key, Math.round(g.amount)])), n = (v) => v.toLocaleString('en-US');
+    await pick(page, 'a.xlsx'); await page.click('[data-sec="cost"]');
+    await expect(page.locator('#estReal')).toHaveCount(0);
+    await page.selectOption('#estStatusSel', 'won');
+    const box = (k) => page.locator(`#estReal [data-real="${k}"] input`), gap = (k) => page.locator(`#estReal [data-real="${k}"] .d`), saved = async () => (await jobs(page))[0].actual;
+    await box('labor').fill(n(est.labor + 170000)); await page.keyboard.press('Tab');
+    await expect(gap('labor')).toHaveText('+170,000'); await expect(gap('labor')).toHaveClass(/bad/);
+    await expect(gap('cost')).toHaveText('–');
+    expect(await page.evaluate(() => document.activeElement.closest('[data-real]').dataset.real)).not.toBe('labor');
+    for (const k of ['outsource', 'materials', 'running']) { await box(k).fill(String(est[k] - 10000)); await box(k).blur(); }
+    await expect(gap('cost')).toHaveText('+140,000'); await expect(gap('profit')).toHaveText('−140,000'); await expect(gap('profit')).toHaveClass(/bad/);
+    await box('labor').fill('ห้าล้าน'); await box('labor').blur();
+    await expect(box('labor')).toHaveValue(n(est.labor + 170000)); // ไม่ใช่ตัวเลข = คืนค่าเดิม
+    await expect.poll(saved).toEqual({ labor: est.labor + 170000, outsource: est.outsource - 10000, materials: est.materials - 10000, running: est.running - 10000 });
+    await page.click('[data-sec="over"]'); await expect(page.locator('[data-kpi="cost"] .bad')).toContainText('จริง');
+    await page.selectOption('#estStatusSel', 'lost'); await expect(page.locator('[data-kpi="cost"] .bad')).toHaveCount(0);
+    await page.selectOption('#estStatusSel', 'won');
+    await page.reload({ waitUntil: 'load' }); await ready(page); await pick(page, 'again.xlsx', 'a.xlsx');
+    await page.click('[data-sec="cost"]'); await expect(box('labor')).toHaveValue(n(est.labor + 170000));
+    await box('labor').fill(''); await box('labor').blur(); await expect(gap('cost')).toHaveText('–');
+    expect(Object.keys(await saved())).not.toContain('labor');
+    expect(benign(errors)).toEqual([]);
+  });
+
+  test('เทียบ 2 งาน: คู่เริ่มต้น = 2 รุ่นของงานชื่อเดียวกัน · เฉพาะที่ต่าง · เลือกซ้ำ = สลับ · รีเฟรชแล้วคู่เดิม · งานถูกลบ = กลับหน้ารวม', async ({ page }) => {
+    const errors = await openEst(page, 'base');
+    const add = async (f, fn) => { await page.evaluate(fn); await pick(page, f, f); await expect(page.locator('#dash')).toBeVisible(); await page.click('#estBack'); };
+    await add('v1.xlsx', () => {}); await expect(page.locator('#estVs')).toBeHidden();
+    await add('other.xlsx', () => { window.__first = window.__dash; const q = JSON.parse(window.__dash); q.job.name = 'งานอื่น'; window.__dash = JSON.stringify(q); });
+    await add('v2.xlsx', () => { const q = JSON.parse(window.__first), l = q.cost.groups.find((g) => g.key === 'labor').lines.find((x) => x.key === 'technician'); l.count += 2; l.amount += 100000; window.__dash = JSON.stringify(q); });
+    const id = Object.fromEntries((await jobs(page)).map((j) => [j.fileName, j.id]));
+    await page.click('#estVs');
+    await expect(page.locator('#home')).toBeHidden();
+    await expect(page.locator('#vsA')).toHaveValue(id['v1.xlsx']); await expect(page.locator('#vsB')).toHaveValue(id['v2.xlsx']);
+    await expect(page.locator('#vsOut [data-vs]')).toHaveCount(5); // ต้นทุน กำไร กำไร% ค่าแรง ช่าง
+    await expect(page.locator('[data-vs="technician"] small')).toContainText('→'); await expect(page.locator('[data-vs="technician"] td').last()).toHaveText('+100,000');
+    await expect(page.locator('[data-vs="profit"] .bad')).toHaveText('−100,000');
+    await page.selectOption('#vsA', id['v2.xlsx']); // ซ้ำกับงาน 2 → สลับ
+    await expect(page.locator('#vsB')).toHaveValue(id['v1.xlsx']); await expect(page.locator('[data-vs="profit"] .good')).toHaveText('+100,000');
+    await page.selectOption('#vsA', id['other.xlsx']); await expect(page.locator('#vsOut .empty')).toBeVisible();
+    await page.reload({ waitUntil: 'load' }); await ready(page);
+    await expect(page.locator('#vsA')).toHaveValue(id['other.xlsx']); await expect(page.locator('#vsB')).toHaveValue(id['v1.xlsx']);
+    await page.click('#vsBack'); await expect(page.locator('#home')).toBeVisible(); await expect(page.locator('#estVsBox')).toBeHidden();
+    await page.evaluate((a) => { location.hash = '#vs=' + a + ',gone'; }, id['v1.xlsx']);
+    await expect(page.locator('#home')).toBeVisible(); await expect(page.locator('#estVsBox')).toBeHidden();
+    expect(benign(errors)).toEqual([]);
   });
 
   test('กำไรขั้นต่ำ: ต่ำกว่าเกณฑ์เตือนในรายการ ภาพรวม และตอนลองราคา · ไม่บล็อก Excel · ล้างค่าแล้วหาย', async ({ page }) => {

@@ -1471,9 +1471,8 @@ html[data-size] #root .text-sm{font-size:max(13px,calc(.875rem*var(--ome-fz)))}
 html[data-size] #root .text-base{font-size:calc(1rem*var(--ome-fz))}
 html[data-size] #root .text-lg{font-size:calc(1.125rem*var(--ome-fz))}
 
-/* เปลี่ยนหน้าแบบจาง (cross-document view transition — เบราว์เซอร์ที่ไม่รู้จักจะเปลี่ยนหน้าทันทีตามเดิม) */
+/* เปลี่ยนหน้าแบบจาง (cross-document view transition — เบราว์เซอร์ที่ไม่รู้จักจะเปลี่ยนหน้าทันทีตามเดิม · กฎ @view-transition อยู่ใน theme-boot.js) */
 @media (prefers-reduced-motion:no-preference){
-  @view-transition{navigation:auto}
   ::view-transition-group(root),::view-transition-old(root),::view-transition-new(root){animation-duration:.16s}
 }
 

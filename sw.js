@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v883';
+const CACHE = 'ome-v884';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -225,6 +225,7 @@ const PRECACHE = [
   './report-dashboard.fin.js',
   './report-dashboard.safe.js',
   './report-dashboard.hr.js',
+  './report-dashboard.it.js',
   './report-dashboard.client.js',
   './report-dashboard.view.css',
   './report-dashboard.map.js',
@@ -245,7 +246,12 @@ const PRECACHE = [
   './code-runner-worker.js',
   './dom-runner-worker.js',
   './music.html',
-  './music.js',
+  './music-core.js',
+  './music-beat.js',
+  './music-game.js',
+  './music-3d.js',
+  './music-models.js',
+  './music-sound.js',
   './sports.html',
   './sports.js',
   './sports-log.js',
@@ -569,7 +575,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/music/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
     e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());

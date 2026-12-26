@@ -212,6 +212,9 @@
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
+    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง>': {good,total,pass,at}, quick: {n,day,at}} ผลดีสุดต่อด่าน
+    { key: 'tanot:music:notes', kind: 'sync', mode: 'map' }, // {'<โน้ต>': {hit, miss, at}} ความแม่นรายโน้ต ใช้เลือกวอร์มอัป/โน้ตด่วน
+    { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม และค่าชดเชยเสียงช้าของเครื่องนี้
     { key: 'tanot:typing:keys', kind: 'sync', mode: 'map' }, // เมืองแป้นพิมพ์: {ตัวอักษร: {hit, miss, at}} ความแม่นรายแป้น ตัวละ doc
     { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
     { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)

@@ -606,7 +606,7 @@ test.describe('shell.js: จำว่าเปิดหน้าไหนล่�
   test('เปิดหน้าในเมนู → บันทึกชื่อไฟล์ + เวลา · หน้านอกเมนู/ index / area ไม่บันทึก · เปิดแล้ว "เรียนต่อ" ขึ้นเป็นแถวแรก', async ({ page }) => {
     await prepare(page, {});
     await page.clock.setFixedTime(NOW);
-    await page.goto('/music.html'); await page.waitForSelector('nav.ome-nav');
+    await page.goto('/music.html'); await page.waitForSelector('nav.ome-nav', { state: 'attached' });
     let nav = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:nav:last')));
     expect(nav).toEqual({ 'music.html': NOW_MS });
     await page.goto('/index.html'); await page.waitForSelector('nav.ome-nav');

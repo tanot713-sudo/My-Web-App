@@ -106,7 +106,7 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 </section>
 
 <section class="card stack" id="estErrs" role="alert" hidden></section>
-<section class="card" id="jobCard" hidden><div class="card-head"><h2 data-i18n="est.jobs">งานประเมินของฉัน</h2><small class="es-col" data-i18n="est.profitS">กำไร</small></div><p class="es-wins" id="jobWins" hidden></p><div id="jobList"></div><label class="es-min"><span data-i18n="est.min">กำไรขั้นต่ำ</span><input class="input" id="estMin" type="number" inputmode="decimal" min="0" max="50" step="0.5"><span>%</span></label></section>
+<section class="card" id="jobCard" hidden><div class="card-head"><h2 data-i18n="est.jobs">งานประเมินของฉัน</h2><button class="btn sm" id="estVs" hidden data-i18n="est.vs">เทียบ 2 งาน</button><small class="es-col" data-i18n="est.profitS">กำไร</small></div><p class="es-wins" id="jobWins" hidden></p><div id="jobList"></div><label class="es-min"><span data-i18n="est.min">กำไรขั้นต่ำ</span><input class="input" id="estMin" type="number" inputmode="decimal" min="0" max="50" step="0.5"><span>%</span></label></section>
 
 <section class="card stack" id="histCard" hidden>
   <div class="card-head"><h2 data-i18n="run.cardHist">ประวัติใน Google Drive</h2></div>
@@ -117,6 +117,13 @@ code{background:var(--ome-surface-2);padding:2px 6px;border-radius:var(--ome-rad
 
 <details class="disclosure" id="logBox" open><summary data-i18n="run.cardLog">บันทึกการทำงาน</summary><div class="disclosure-body"><div class="log" id="log" data-i18n-skip data-empty="รอเริ่มทำงาน…" data-i18n-attr="data-empty:run.logEmpty"></div></div></details>
 
+</div>
+<div id="estVsBox" class="stack" hidden>
+  <div class="es-bar"><button class="btn ghost icon" id="vsBack" aria-label="กลับไปงานประเมินของฉัน" data-i18n-attr="aria-label:est.back"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button><h1 data-i18n="est.vs">เทียบ 2 งาน</h1></div>
+  <section class="card stack">
+    <div class="es-two"><div class="field"><label for="vsA" data-i18n="est.job1">งาน 1</label><select class="select" id="vsA" data-i18n-skip></select></div><div class="field"><label for="vsB" data-i18n="est.job2">งาน 2</label><select class="select" id="vsB" data-i18n-skip></select></div></div>
+    <div id="vsOut"></div>
+  </section>
 </div>
 <!-- แดชบอร์ดประเมินราคา (est-view.js) — ใช้เมื่อเครื่องมือใน tools.json มี "dashboard": true -->
 <div id="dash" class="stack" hidden>
