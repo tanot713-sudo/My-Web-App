@@ -83,7 +83,8 @@ test('อัด พัก ปักจุด หยุด แล้วไฟล�
   await expect(page.locator('.rec-row')).toHaveCount(1);
   await expect(page.locator('#recMarks .chip')).toHaveCount(1);
   const [r] = await rows(page, 'recs'), [b] = await rows(page, 'blobs');
-  expect(r.state).toBe('done'); expect(r.dur).toBeGreaterThan(3.5); expect(r.dur).toBeLessThan(8); expect(b.blob).toBe(r.size); expect(Math.max(...r.peaks)).toBeGreaterThan(0.05);
+  expect(r.state).toBe('done'); expect(r.dur).toBeGreaterThan(3.5); expect(r.dur).toBeLessThan(8); expect(b.blob).toBe(r.size); 
+  expect(Math.max(...r.peaks)).toBeGreaterThan(0.5);         // บี๊บของไมค์ปลอมดัง ~1 แต่สั้น ~45 ms — มาตรวัดต้องไม่ฟังเป็นช่วงๆ จนพลาด
   await page.click('#recMarks .chip');                       // กรอได้แม้ไฟล์ webm ไม่มีความยาวในหัวไฟล์
   await expect.poll(() => page.evaluate(() => document.getElementById('recAudio').currentTime)).toBeGreaterThan(1.5);
   await page.click('#recPlay');

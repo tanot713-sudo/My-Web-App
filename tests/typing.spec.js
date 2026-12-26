@@ -224,7 +224,7 @@ test('รถไฟ: พิมพ์จบบท th-shift-letters ได้ XP �
   const errors = await openTyping(page, { [PROGRESS]: OLD_PROGRESS, 'tanot:music:xp': '100', [VIEW]: { lang: 'th' } });
   await page.locator('.ty-tag').first().click();
   await expect(page).toHaveURL(/#train$/);
-  expect(await word(page)).toContain(text('th-home', 2).split(' ')[0]); // ต่อจากบทที่ผ่านแล้วเอง
+  await expect(page.locator('#practiceText')).toContainText(text('th-home', 2).split(' ')[0]); // ต่อจากบทที่ผ่านแล้วเอง · URL เปลี่ยนก่อน hashchange ที่สลับฉาก จึงรอคำของบท ไม่อ่านครั้งเดียว
   await station(page, 'th-shift-letters', 0);
   const before = (await summary(page)).bySrc.typing || 0;
   await typeAll(page, text('th-shift-letters', 0));

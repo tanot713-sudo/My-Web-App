@@ -25,8 +25,8 @@
       management_group: 'ฝ่ายบริหารและสนับสนุน', project_leader: 'หัวหน้าโครงการ', supervisor: 'หัวหน้างาน', engineer: 'วิศวกร', technician: 'ช่างเทคนิค', admin: 'ธุรการ',
       tools: 'เครื่องมือช่าง', spares: 'อะไหล่และวัสดุสิ้นเปลือง', telephone: 'โทรศัพท์', report: 'รายงานประจำเดือน', travel: 'เดินทาง', meeting: 'ประชุมและตรวจรับ',
       reserveSpare: 'สำรองซื้ออะไหล่', reserveOutsource: 'สำรองจัดจ้าง', reserveRepair: 'สำรองซ่อมอุปกรณ์หมุนเวียน',
-      people: '{c} คน × {r} × {m} เดือน', lump: '{r} × {m} เดือน', items: '{n} รายการ', 
-      w_noPrice: 'ไฟล์ไม่มีราคาโครงการ', w_headcount: 'เกิน 1 คน แต่ Excel คิดค่าแรงคนเดียว', w_zeroQty: 'จำนวนอุปกรณ์เป็น 0',
+      people: '{c} คน × {r} × {m} เดือน', lump: '{r} × {m} เดือน', flat: '{c} คน · เหมา {r} × {m} เดือน', flatPay: 'เหมา {v} บาท/เดือน', items: '{n} รายการ', 
+      w_noPrice: 'ไฟล์ไม่มีราคาโครงการ', w_zeroQty: 'จำนวนอุปกรณ์เป็น 0',
       w_orphan: 'มีในแผน PM แต่ไม่มีในรายการอุปกรณ์', w_noActivitySheet: 'ไม่มีรายละเอียดกิจกรรม PM', w_noActivity: 'รหัสที่ไม่มีข้อความกิจกรรม PM',
       w_noTools: 'ไม่มีรายการเครื่องมือช่าง', w_noSpares: 'ไม่มีรายการอะไหล่', w_noOutsource: 'ไม่มีรายการจัดจ้าง', w_farCircuit: 'วงที่เดินทางนานเกือบทั้งกะ จำนวนรอบสูงเกินจริง',
       fix: 'ต้องแก้ในไฟล์ก่อน', e_sheet: 'ไม่มีชีต', e_empty: 'ชีต EQUIPMENT ไม่มีรายการ', e_missing: 'ชีต PROJECT ยังไม่ได้กรอก',
@@ -54,8 +54,8 @@
       management_group: 'Management and support', project_leader: 'Project leader', supervisor: 'Supervisor', engineer: 'Engineer', technician: 'Technician', admin: 'Admin',
       tools: 'Tools', spares: 'Spares and consumables', telephone: 'Telephone', report: 'Monthly report', travel: 'Travel', meeting: 'Meetings and handover',
       reserveSpare: 'Spare parts reserve', reserveOutsource: 'Outsourcing reserve', reserveRepair: 'Repair reserve',
-      people: '{c} × {r} × {m} months', lump: '{r} × {m} months', items: '{n} items', 
-      w_noPrice: 'The file has no project price', w_headcount: 'More than 1 person, but Excel counts one salary', w_zeroQty: 'Equipment quantity is 0',
+      people: '{c} × {r} × {m} months', lump: '{r} × {m} months', flat: '{c} · flat {r} × {m} months', flatPay: 'flat {v} THB/month', items: '{n} items', 
+      w_noPrice: 'The file has no project price', w_zeroQty: 'Equipment quantity is 0',
       w_orphan: 'In the PM plan but not in the equipment list', w_noActivitySheet: 'No PM activity details', w_noActivity: 'Codes without PM activity text',
       w_noTools: 'No tools listed', w_noSpares: 'No spares listed', w_noOutsource: 'No outsourced work listed', w_farCircuit: 'Loops where driving fills the shift, so trips are overstated',
       fix: 'Fix these in the file first', e_sheet: 'Missing sheet', e_empty: 'The EQUIPMENT sheet is empty', e_missing: 'Not filled in on the PROJECT sheet',
@@ -190,7 +190,7 @@
   function heads(d) { return C.sum(crew(d).map(function (l) { return l.count; })); }
   function people(d, pay) {
     return '<div class="es-ppl">' + crew(d).filter(function (l) { return l.count > 0; }).map(function (l) {
-      return '<div><span>' + T(l.key) + (pay ? ' <small>' + T('salary', { v: num(l.rate) }) + '</small>' : '') + '</span><b>' + num(l.count) + '</b>' + (l.count <= 40 ? '<span class="p" aria-hidden="true">' + ic('user').repeat(l.count) + '</span>' : '') + '</div>';
+      return '<div><span>' + T(l.key) + (pay ? ' <small>' + T(flat(l) ? 'flatPay' : 'salary', { v: num(l.rate) }) + '</small>' : '') + '</span><b>' + num(l.count) + '</b>' + (l.count <= 40 ? '<span class="p" aria-hidden="true">' + ic('user').repeat(l.count) + '</span>' : '') + '</div>';
     }).join('') + '</div>';
   }
   function heat(S, tot, aria) { // S = [{name, months[12], hue?}]
@@ -199,10 +199,11 @@
       S.map(function (s) { return '<tr' + (s.hue ? ' class="es-k" style="' + s.hue + '"' : '') + '><th scope="row" data-i18n-skip>' + esc(s.name) + '</th>' + s.months.map(function (v) { return '<td style="--v:' + (v > 0 ? Math.round(6 + v / mx * 40) : 0) + '">' + num(v) + '</td>'; }).join('') + '<td class="t">' + num(C.sum(s.months)) + '</td></tr>'; }).join('') +
       '<tr><th scope="row">' + T('total') + '</th>' + tot.map(function (v) { return '<td class="t m">' + num(v) + '</td>'; }).join('') + '<td class="t">' + num(C.sum(tot)) + '</td></tr></tbody></table></div>';
   }
+  function flat(l) { return l.key === 'management_group' || l.key === 'project_leader'; } // เงินเดือนเหมาทั้งกลุ่ม ไม่คูณจำนวนคน (Summary Cost!I33/I34)
   function detail(l) {
     if (l.reserve != null) return T('ofPrice', { p: pct(l.reserve) });
     if (l.key === 'tools' || l.key === 'spares') return T('items', { n: num(l.count) });
-    if (l.count != null) return T('people', { c: num(l.count), r: num(l.rate), m: l.months });
+    if (l.count != null) return T(flat(l) ? 'flat' : 'people', { c: num(l.count), r: num(l.rate), m: l.months });
     return l.months != null ? T('lump', { r: num(l.rate), m: l.months }) : '';
   }
   function costLines(p) {
@@ -249,10 +250,11 @@
       return '<tbody data-group="' + g.key + '">' + (g.head ? row(g.head, 1) : g.key === 'sum' ? '' : '<tr class="h"><th scope="rowgroup" colspan="4">' + T(g.key) + '</th></tr>') + g.rows.map(function (r) { return row(r); }).join('') + '</tbody>';
     }).join('') + '</table>' : '<p class="empty compact">' + T('allSame') + '</p>';
   }
+  function warnsOf(d) { return d.warnings.filter(function (w) { return w.kind !== 'headcount'; }); } // งานที่บันทึกก่อน 2026-12-26 ยังมีคำเตือนที่เลิกใช้
   function warns(d) {
-    return '<div class="es-duo">' + d.warnings.map(function (w) {
-      var it = w.kind === 'headcount' ? w.items.map(function (k) { return T(k); }) : w.items;
-      var s = w.kind === 'headcount' ? '<small class="meta">' + it.join(', ') + '</small>' : itemsText(it, w.n, 4);
+    return '<div class="es-duo">' + warnsOf(d).map(function (w) {
+      var it = w.items;
+      var s = itemsText(it, w.n, 4);
       return '<div class="rv-li es-warn" data-warn="' + w.kind + '"><span class="grow"><b>' + T('w_' + w.kind) + '</b>' + s + '</span></div>';
     }).join('') + '</div>';
   }
@@ -318,7 +320,7 @@
   }
   var V = {
     over: function (d, p) {
-      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, t = C.travel(d), won = statusOf(cur) === 'won' ? C.actual(d, cur.actual) : null, warn = d.warnings.length, H = C.sum(C.months(d));
+      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, t = C.travel(d), won = statusOf(cur) === 'won' ? C.actual(d, cur.actual) : null, warn = warnsOf(d).length, H = C.sum(C.months(d));
       var k = [
         { k: 'profit', t: T(p.profit < 0 ? 'loss' : 'profit'), v: m[0], u: m[1], s: p.margin == null ? T('noPct') : T('ofPrice', { p: pct(Math.abs(p.margin)) }) + (p.profit >= 0 && C.low(p.margin, minM()) ? '<br><span class="low">' + T('low', { p: minPct() }) + '</span>' : ''), c: p.profit < 0 ? 'bad' : 'good' },
         { k: 'cost', t: d.job.months === 12 ? T('cost') : T('costN', { n: d.job.months }), v: c[0], u: c[1], s: won && won.cost != null ? '<span class="' + (Math.round(won.cost - p.cost) > 0 ? 'bad' : '') + '">' + T('realV', { v: short(won.cost) }) + '</span>' : '' },

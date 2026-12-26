@@ -68,12 +68,12 @@ test.describe('ตัวเลขของแดชบอร์ด = Excel', () 
     expect(r.dash.places.filter((p) => !p.circuit).map((p) => p.name)).toEqual(['Wayside X']);
   });
 
-  test('คำเตือน: ครบเท่า validate() เดิม · ฝ่ายบริหาร/หัวหน้าเกิน 1 คน = เพิ่มคำเตือน', () => {
+  test('คำเตือน: ครบเท่า validate() เดิม · ฝ่ายบริหาร/หัวหน้าเกิน 1 คน = ไม่เตือน (เงินเดือนเหมาทั้งกลุ่ม)', () => {
     const a = py('base', true), b = py('headcount', true);
     expect(a.dash.warnings).toHaveLength(a.warnCount);
     expect(a.dash.warnings[0]).toMatchObject({ kind: 'noActivity', n: 11 });
-    expect(b.dash.warnings).toHaveLength(b.warnCount + 1);
-    expect(b.dash.warnings[0]).toMatchObject({ kind: 'headcount', items: ['management_group', 'project_leader'] });
+    expect(b.dash.warnings).toHaveLength(b.warnCount);
+    expect(b.dash.warnings.some((w) => w.kind === 'headcount')).toBe(false);
   });
 
   test('ไม่มีวงเดินทาง → ไม่มีวง แต่ต้นทุนและชั่วโมงครบ', () => {
@@ -328,15 +328,31 @@ test.describe('หน้าเว็บ', () => {
   test('หมวดต่างๆ: กดค่าแรงในภาพรวม → รายการต้นทุนกางหมวดนั้น · แผน PM มีครบระบบ · ทีมงานรวมคน', async ({ page }) => {
     await openEst(page, 'headcount');
     await pick(page, 'a.xlsx');
-    await expect(page.locator('[data-warn="headcount"]')).toBeVisible();
     await page.click('[data-cost="labor"]');
     await expect(page.locator('details[data-group="labor"]')).toHaveAttribute('open', '');
     await expect(page.locator('details[data-group="outsource"]')).not.toHaveAttribute('open', '');
     await expect(page.locator('details[data-group="labor"] li')).toHaveCount(6);
+    const li = page.locator('details[data-group="labor"] li'), L = py('headcount').dash.cost.groups.find((g) => g.key === 'labor').lines, n = (v) => v.toLocaleString('en-US');
+    for (const [i, k] of [[0, 'management_group'], [1, 'project_leader']]) {
+      const l = L.find((x) => x.key === k); expect(l.amount).toBe(l.rate * l.months);
+      await expect(li.nth(i).locator('small')).toHaveText(`${l.count} คน · เหมา ${n(l.rate)} × ${l.months} เดือน`);
+    }
+    await expect(li.nth(2).locator('small')).toContainText('คน ×');
     await page.click('[data-sec="pm"]');
     await expect(page.locator('.es-heat tbody tr')).toHaveCount(5);
     await page.click('[data-sec="team"]');
     await expect(page.locator('#rdView h2').first()).toContainText('25');
+    await expect(page.locator('.es-ppl small', { hasText: 'เหมา' })).toHaveCount(2);
+  });
+
+  test('งานที่บันทึกไว้เดิมยังมีคำเตือน headcount → ไม่แสดงแล้ว คำเตือนอื่นอยู่ครบ', async ({ page }) => {
+    const errors = await openEst(page, 'headcount');
+    await page.evaluate(() => { const q = JSON.parse(window.__dash); q.warnings.unshift({ kind: 'headcount', n: 2, items: ['management_group', 'project_leader'] }); window.__dash = JSON.stringify(q); });
+    await pick(page, 'old.xlsx');
+    await expect(page.locator('[data-warn="noActivity"]')).toBeVisible();
+    await expect(page.locator('[data-warn]')).toHaveCount(py('headcount').dash.warnings.length);
+    await expect(page.locator('[data-warn="headcount"]')).toHaveCount(0);
+    expect(benign(errors)).toEqual([]);
   });
 
   test('ลองปรับราคา: ตัวเลขใหม่คิดจากสูตรเดียวกัน · ไม่แตะงานที่บันทึก · ปิดแล้วกลับค่าเดิม', async ({ page }) => {
