@@ -937,6 +937,9 @@ test('วันที่ช้าไป 4 วินาที: แก้เฉพ
   /* กฎหมาย: ผลของนัด และนัดต่อที่ผูกไว้ */
   const lo = old(LW); M.lawNotes(lo, {}); const q0 = lo.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); rv = { hr: { [q0.nk]: { c: M.lawId(q0.c), k: q0.k, t: 'สืบพยาน', d: '2026-10-11', r: 'เลื่อน' }, [q0.nk + '|>t']: { c: M.lawId(q0.c), dn: 1 } } };
   m = run(LW, rv); M.lawNotes(m, {}); const q1 = m.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); expect(q1.nk).not.toBe(q0.nk); expect(Object.keys(rv.hr)).toEqual([q1.nk, q1.nk + '|>t']); expect(rv.hr[q1.nk]).toMatchObject({ d: '2026-10-12', r: 'เลื่อน' });
+  /* ความเสี่ยง: วันทบทวนครั้งหน้าที่ตั้งในเว็บยังใช้ เพราะ fr ตามวันใหม่ในไฟล์ */
+  const RV = RK.map((r, i) => (i === 1 ? r.map((v, j) => (RKH[j] === 'วันทบทวน' ? at(10, 1) : v)) : r)); expect(RKH).toContain('วันทบทวน'); rv = { rr: { R1: [{ d: '2026-10-09', nx: '2026-12-01', fr: '2026-09-30' }] } };
+  m = run(RV, rv); expect(rv.rr.R1[0].fr).toBe('2026-10-01'); M.riskReviews(m, rv.rr); expect(m.rows.find((x) => x.id === 'R1').review.getMonth()).toBe(11);
   /* งานไอทีที่ไม่มีเลขที่แจ้ง */
   const T = IT(itAt).map((r, i) => (i ? [null].concat(r.slice(1)) : r)); rv = { iw: { [M.itKey(old(T).rows[3])]: { w: 'ซี' } } }; m = run(T, rv); expect(Object.keys(rv.iw)).toEqual([M.itKey(m.rows[3])]);
   /* ชื่อใหม่มีของอยู่แล้ว = เก็บทั้งสอง */
