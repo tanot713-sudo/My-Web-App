@@ -1243,3 +1243,14 @@ test('ผังองค์กรฉบับลูกค้า: ไฟล์ HT
   await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="pho"]'); await page.click('dialog [data-ok]'); await expect(C.locator('.og-a img')).toHaveCount(0); await expect(C).toContainText('คน ข');
   await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="names"]'); await page.click('dialog [data-ok]'); await expect(C).not.toContainText('คน ข'); await expect(C).toContainText('ผู้จัดการผลิต');
 });
+
+test('หน้าต่างกรอกไม่มีกล่อง: ทุกแบบรายงานใช้แบบเดียวกัน วันที่ว่างบอกว่าแตะได้ ข้อความยาวไม่โดนตัด และค่าที่โค้ดเติมให้มองเห็น', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 }); const F = page.locator('dialog.dialog-form[open]'), box = () => F.locator(':is(.input,.select,.textarea):visible').evaluateAll((a) => a.filter((i) => !/, 0\)$/.test(getComputedStyle(i).borderTopColor)).map((i) => i.id)), clear = (l) => l.evaluate((i) => getComputedStyle(i).color === 'rgba(0, 0, 0, 0)');
+  for (const [t, a] of [['hr', 'lvadd'], ['safety', 'new'], ['itops', 'new'], ['finance', 'bg']]) {
+    await page.goto('/report-dashboard.html'); await openSheet(page, t, rdSheet(t)); const b = page.locator('#rdView [data-a="' + a + '"]').first(); if (!await b.count()) await page.click('#rdSecs [data-sec="bg"]'); await b.click();
+    await expect(F).toHaveClass(/kp-d/); expect(await box()).toEqual([]); expect(await F.evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(0);
+    if (t === 'hr') { const A = F.locator('#rc-a'), B = F.locator('#rc-b'); await B.fill(''); await A.blur(); await B.blur(); await expect.poll(() => clear(B)).toBe(true); await A.fill('2030-01-05'); await A.blur(); await expect(B).toHaveValue('2030-01-05'); expect(await clear(B)).toBe(false); }
+    if (t === 'safety') { const W = F.locator('#rc-area'); await expect(W).toHaveAttribute('placeholder', 'แตะเพื่อใส่'); await W.fill('โกดังสองฝั่งตะวันออกใกล้ประตูหมายเลขสิบสอง'); await W.blur(); await expect(F.locator('.field.long')).toHaveCount(1); const x = F.locator('#rc-t'), h = async () => (await x.boundingBox()).height, h0 = await h(); await x.fill('ก\nข\nค\nง'); expect(await h()).toBeGreaterThan(h0 + 40); }
+    await page.keyboard.press('Escape');
+  }
+});
