@@ -32,7 +32,7 @@
 .mu-top > *,.mu-mid > *{pointer-events:auto}
 #back,#home{grid-area:back}#settings{grid-area:set}#staff{grid-area:staff}
 .mu-mid{grid-area:mid;display:flex;justify-content:center;gap:8px;pointer-events:none}
-.game .mu-seg{padding:4px;border:0;border-radius:99px;background:var(--mu-panel);box-shadow:var(--mu-float)}
+.game .mu-seg{padding:3px;border:1px solid var(--game-ctrl);border-radius:99px;background:var(--mu-panel);box-shadow:var(--mu-float)}
 .game .mu-seg > button{height:auto;min-height:40px;padding:0 16px;border-radius:99px;color:var(--game-dim);font-size:var(--ome-fs-base);touch-action:manipulation;white-space:nowrap}
 .game .mu-kind{padding:0 14px 0 20px;gap:6px;max-width:100%;font-size:var(--ome-fs-md)}
 .mu-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -80,7 +80,7 @@
 .mu-name{margin:0;min-width:0;padding:0 4px}
 .mu-name small{display:block;font-size:var(--ome-fs-base);line-height:1.5;color:var(--game-dim)}
 .mu-name strong{display:block;font-size:var(--ome-fs-xl);line-height:1.35;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#path{display:flex;gap:4px;margin:0 -18px;padding:0 18px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#path{display:flex;gap:8px;margin:0 -18px;padding:0 18px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
 #path::-webkit-scrollbar{display:none}
 .game #path > .mu-st{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;opacity:1;font-size:var(--ome-fs-base);font-weight:600;font-variant-numeric:tabular-nums;color:var(--game-ink)}
 .game #path > .mu-st.ok{color:var(--mu-good)}
