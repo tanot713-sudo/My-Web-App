@@ -497,11 +497,17 @@
     el.innerHTML = '<div class="card rv-none"><span class="spinner"></span></div>'; if (mapWait) return;
     mapWait = document.createElement('script'); mapWait.src = 'report-dashboard.map.js'; mapWait.onload = placeMap; mapWait.onerror = function () { mapWait = null; var q = $('rvPlace'); if (q) q.innerHTML = '<div class="card">' + none(L('โหลดแผนที่ไม่ได้ ลองใหม่เมื่อมีอินเทอร์เน็ต', 'Could not load the map. Try again when online.')) + '</div>'; }; document.head.appendChild(mapWait);
   }
+  /* โมเดลของรายงาน + สิ่งที่กดไว้ในเว็บ · ไม่แตะรายงานที่เปิดอยู่ (ใช้คำนวณรายงานอื่นที่บันทึกไว้ด้วย: report-dashboard.kpisrc.js) */
+  function model(st, rv) {
+    var m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return m; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw); if (m.tpl === 'kpidashboard') M.kpSet(m, rv.kp);
+    m.cal = (m.tpl === 'maintenance' || m.tpl === 'itops') && w.ReportMnt ? w.ReportMnt.cal(rv) : null; if (m.cal) { M.clock(m.rows, m.cal, m.now); if (m.tpl === 'itops') m.rows.forEach(function (x) { x.h = x.fix; }); }
+    m.ctx.all = m.rows; m.ctx.xt = m.xt; return m;
+  }
   /* เตรียมโมเดล + แถวตามตัวกรอง (ใช้ร่วมกับ report-dashboard.client.js) · คืน false = ไม่มีข้อมูล */
   function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
-    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw); if (m.tpl === 'kpidashboard') M.kpSet(m, rv.kp);
-    memo = { all: null, now: null, cal: (m.tpl === 'maintenance' || m.tpl === 'itops') && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) { M.clock(m.rows, memo.cal, m.now); if (m.tpl === 'itops') m.rows.forEach(function (x) { x.h = x.fix; }); } memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); }); m.ctx.all = memo.all; m.ctx.xt = memo.xt;
+    m = model(st, rv); if (!m.rows.length) return false;
+    memo = { all: null, now: null, cal: m.cal }; memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); }); m.ctx.all = memo.all; m.ctx.xt = memo.xt;
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
     return true;
   }
@@ -541,5 +547,5 @@
   function summary() { return m ? m.kpis.map(function (k) { var d = delta(k); return { id: k.id, label: L(k.l), value: kf(k, d.c), unit: unit(k), note: d.s }; }) : []; }
 
   w.ReportView = { render: render, draw: draw, bake: bake, summary: summary, model: function () { return m; }, hasData: function () { return !!m; },
-    kit: { prep: prep, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, key: key, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, detail: detail, y1: y1, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
+    kit: { prep: prep, model: model, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, key: key, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, detail: detail, y1: y1, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
 })(window);

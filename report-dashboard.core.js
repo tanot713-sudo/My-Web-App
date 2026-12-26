@@ -3895,6 +3895,7 @@
     applyDashboardBg();
     if (!state.rows.length) return;
     (currentView === 'client' ? window.ReportClient : window.ReportView).render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
+      reports: dbListReports, // รายงานที่บันทึกไว้ทั้งหมด (report-dashboard.kpisrc.js)
       setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
       /* เพิ่มหนึ่งแถวจากฟอร์มในแดชบอร์ด: cells = [{ key, label, type, value, id }] ไม่มี key = เพิ่มคอลัมน์ให้ · id = ช่องที่ใช้จับคู่ตอนอัปเดตด้วยไฟล์ใหม่ */
       addRecord: function (cells, ev) {

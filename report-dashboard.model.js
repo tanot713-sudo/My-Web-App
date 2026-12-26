@@ -588,6 +588,50 @@
     var Q = kpList(m.rows), cur = m.now.getFullYear() * 12 + m.now.getMonth(), P = Q.M.filter(function (k) { return k <= cur; }), at = String(kp && kp.at || ''), n = +at.slice(1), y = Q.M.filter(function (k) { return Math.floor(k / 12) === n; }), l = (P.length ? P : Q.M).slice(-1)[0];
     if (at[0] === 'y' && m.kpDated && y.length) return { y: n, c: y[y.length - 1], a: kp.a, latest: l }; return { y: null, c: at[0] === 'm' && Q.M.indexOf(n) >= 0 ? n : l, a: kp && kp.a, latest: l };
   }
+  /* ── ดึงผลตัวชี้วัดจากรายงานอื่น ── ใช้สูตรเดียวกับแดชบอร์ดของรายงานนั้น
+     now = มีแต่ค่าวันนี้: ตัวที่เป็นยอดค้าง หรือวันที่ในแถวเป็นวันเริ่ม ไม่ใช่วันที่เกิดผล (โครงการ ความเสี่ยง คดี) */
+  function srcList(m) {
+    var st = m.spec.still || !m.dated || /^(project|risk|legal|organizational)$/.test(m.tpl), A = m.spec.kpis.filter(function (k) { return (!k.has || m.roles[k.has]) && (!k.on || k.on(m.rows)); });
+    if (m.tpl === 'safety' && some(m.rows, function (x) { return x.kd === 'inc'; })) A = A.concat({ id: 'lost', l: ['เหตุหยุดงาน', 'Lost-time incidents'], u: ['ครั้ง', 'events'], add: 1, c: function (r) { return r.filter(function (x) { return x.tier === 3; }).length; } });
+    if (m.tpl === 'hr' && some(m.rows, function (x) { return x.end; })) A = A.concat({ id: 'turn', l: ['อัตราลาออก', 'Turnover rate'], u: ['%', '%'], pct: 1, rg: function (r, a, b) { var h = (r.filter(function (x) { return hrIn(x, a); }).length + r.filter(function (x) { return hrIn(x, b); }).length) / 2; return h ? 100 * r.filter(function (x) { return inRange(x, [a, b], 'end'); }).length / h : null; } });
+    return A.map(function (k) { return { id: k.id, l: k.l, u: k.u, k: k, now: !!(st || k.snap && !k.at) }; });
+  }
+  /* ผลของเดือน c (รวม step เดือน) เฉพาะแถวที่ dim = v · เดือนที่ข้อมูลไปไม่ถึง = null ไม่ใช่ 0 · to = เดือนยังไม่จบ มีข้อมูลถึงวันนี้เท่านั้น */
+  function srcVal(m, s, c, step, dim, v) {
+    var cur = mi(m.now), k = s.k, R = dim ? m.rows.filter(function (x) { return x.dim[dim] === v; }) : m.rows, n;
+    if (s.now) { if (c > cur || c < cur - 1) return null; n = k.c(R, m.ctx); return n == null || !isFinite(n) ? null : { v: n, now: m.now }; }
+    var a = c - (step || 1) + 1; if (c > mi(m.last) || a < mi(m.first)) return null;
+    var from = new Date(Math.floor(a / 12), a % 12, 1), to = new Date(Math.floor(c / 12), c % 12 + 1, 0, 23, 59, 59, 999), e = to > m.now ? m.now : to;
+    n = k.rg ? k.rg(R, from, e) : k.at ? k.at(R, e) : k.c(R.filter(function (x) { return inRange(x, [from, e], k.dt); }), m.ctx);
+    return n == null || !isFinite(n) ? null : { v: n, to: c === cur ? m.last > m.now ? m.now : m.last : null };
+  }
+  /* ตัวคูณแปลงหน่วยจากรายงานเป็นหน่วยของตัวชี้วัด · null = คนละชนิด */
+  function srcUnit(a, b) {
+    a = String(a || '').toLowerCase(); b = String(b || '').trim().toLowerCase(); if (!b || /^(รวม|เฉลี่ย|total|average)$/.test(a)) return 1;
+    var kind = function (t) { return /%|percent|ร้อยละ/.test(t) ? 'p' : /บาท|thb|baht|฿/.test(t) ? 'm' : /ชั่วโมง|ชม|hour|hr|^h$|นาที|min|วัน|day/.test(t) ? 't' : 'n'; }, k = kind(a); if (k !== kind(b)) return null;
+    if (k === 'm') return /ล้าน|million|^m\b|mthb/.test(b) ? 1e-6 : /แสน/.test(b) ? 1e-5 : /หมื่น/.test(b) ? 1e-4 : /พัน|thousand|^k\b|kthb/.test(b) ? 1e-3 : 1;
+    if (k === 't') { var h = function (t) { return /นาที|min/.test(t) ? 1 / 60 : /วัน|day/.test(t) ? 24 : 1; }; return h(a) / h(b); } return 1;
+  }
+  function srcRound(v, d) { var p = Math.pow(10, d == null ? 2 : d); return Math.round(v * p + (v < 0 ? -1e-9 : 1e-9)) / p; }
+  /* ตรงกับผลเดิมไหม: ปัดตามทศนิยมที่ไฟล์ใช้เฉพาะตอนเทียบ ค่าที่ดึงมาใช้เก็บ 2 ตำแหน่งเสมอ */
+  function srcSame(q, v, a) { var d = 0; Object.keys(q.h).forEach(function (k) { d = Math.max(d, (String(q.h[k].act).split('.')[1] || '').length); }); return Math.abs(srcRound(v, Math.min(d, 2)) - srcRound(a)) < 1e-6; }
+  /* ตัวเลขในรายงานที่ใช้กับตัวชี้วัดนี้ได้ เรียงจากตรงกับผลเดิมมากสุด · n จาก of เดือน · sure = ตรงพอที่จะเสนอให้
+     (ตรงอย่างน้อย 2 เดือนและ 60% ของที่เทียบได้ และไม่ใช่ศูนย์ทุกเดือน) · nm = ชื่อตรงกัน */
+  function srcFind(q, m) {
+    var ks = Object.keys(q.h).map(Number).sort(function (a, b) { return b - a; }).slice(0, 12), c = function (s) { return String(s).toLowerCase().replace(/[\s().,%\-]/g, ''); }, t = c(q.t), out = [];
+    srcList(m).forEach(function (s) {
+      var f = srcUnit(s.u[0], q.unit), l = s.l.map(c), nm = l.some(function (z) { return z && (t.indexOf(z) >= 0 || z.indexOf(t) >= 0); }); if (f == null) return;
+      var add = function (dim, v) {
+        var o = { s: s, dim: dim, v: v, f: f, n: 0, of: 0, nm: nm }, nz = 0;
+        if (!s.now) ks.forEach(function (k) { var z = srcVal(m, s, k, q.step, dim, v), a = q.h[k].act; if (!z || z.to) return; o.of++; if (srcSame(q, z.v * f, a)) { o.n++; if (a) nz++; } });
+        o.sure = o.n > 1 && nz > 0 && o.n >= o.of * .6; if (!dim || o.sure) out.push(o);
+      };
+      add('', ''); if (!s.now && ks.length > 1) m.dims.forEach(function (d) { var V = srcVals(m, d[0]); if (V.length <= 12) V.forEach(function (v) { add(d[0], v); }); });
+    });
+    return out.sort(function (a, b) { return (b.sure || 0) - (a.sure || 0) || (a.sure ? b.n / b.of - a.n / a.of || b.nm - a.nm : b.nm - a.nm) || (a.dim ? 1 : 0) - (b.dim ? 1 : 0) || b.n - a.n || (a.dim ? (a.s.id === 'net') - (b.s.id === 'net') : 0); }); // หมวดเดียวที่มีแต่รายรับ: คงเหลือ = รายรับ ให้ชื่อที่ตรงกว่าขึ้นก่อน
+  }
+  function srcVals(m, dim) { var o = {}; m.rows.forEach(function (x) { if (x.dim[dim]) o[x.dim[dim]] = (o[x.dim[dim]] || 0) + 1; }); return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); }
+
   /* ── ผังองค์กร ── x.up/x.sub จากรหัสหัวหน้า ไม่มีรหัสค่อยหาจากชื่อ · x.lv ชั้น (1 = บนสุด) · x.ky คีย์ที่ใช้ผูกรูปและคนทำแทน (รหัส ไม่มีใช้ชื่อ)
      คนลาออกที่ยังมีลูกทีม = ตำแหน่งว่าง ไม่มีลูกทีม = ไม่อยู่ในผัง · m.bad = ข้อมูลหัวหน้าที่ต้องแก้ในไฟล์ */
   function orgLink(m) {
@@ -1042,5 +1086,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { orgAll: orgAll, orgDep: orgDep, orgSolo: orgSolo, orgMatch: orgMatch, snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { srcList: srcList, srcVal: srcVal, srcUnit: srcUnit, srcRound: srcRound, srcSame: srcSame, srcFind: srcFind, srcVals: srcVals, orgAll: orgAll, orgDep: orgDep, orgSolo: orgSolo, orgMatch: orgMatch, snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
