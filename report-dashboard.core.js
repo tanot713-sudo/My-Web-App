@@ -498,6 +498,7 @@
     state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
     state.combineMode = !!rec.combineMode;
     state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId || 1;
+    if (window.ReportModel && rec.columns) try { ReportModel.fixDates(rec.columns, rec.rows, rec.rv, rec.domainOverride || ''); } catch (e) { console.warn('fixDates', e); } // รายงานที่บันทึกก่อนแก้เรื่องวันที่ช้าไป 4 วินาที
     state.savedViews = null; // อ่านใหม่ตามชื่อไฟล์ ไม่ให้มุมมองของรายงานก่อนหน้าติดมา
     state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
     state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
@@ -622,6 +623,7 @@
       try {
         var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
         if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('empty workbook');
+        wb.SheetNames.forEach(function (n) { var s = wb.Sheets[n]; Object.keys(s).forEach(function (k) { if (s[k] && s[k].t === 'd') s[k].v = ReportModel.snap(s[k].v); }); });
         (update ? confirmUpdate : onWorkbookParsed)(wb, file.name);
       } catch (err) {
         fail(t('statusOpenFail'));
