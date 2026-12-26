@@ -92,6 +92,9 @@ function musicGame(h) {
     states.push(['done-' + l, async (p) => { await read(p); await keys(['KeyK', ...tune])(p); await h.settle(p, 1100); }]); });
   states.push(['warmup', async (p) => { await go('')(p); await go('s03')(p); }], ['listen', async (p) => { await read(p); await h.dom(p, '#steps [data-v=listen]'); await h.settle(p, 300); }], ['follow', async (p) => { await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }]);
   states.push(['read-wrong', async (p) => { await read(p); await keys(['KeyA', 'KeyK', 'KeyK'])(p); await h.settle(p, 200); }], ['failed', async (p) => { await read(p); await keys(tune.flatMap((c) => ['KeyK', c]))(p); await h.settle(p, 1100); }], ['drill', async (p) => { await h.dom(p, '#dDrill'); await h.settle(p, 250); }], ['quick', go('quick')]);
+  const track = (k) => async (p) => { await go('')(p); await h.dom(p, `#kinds [data-v=${k}]`); await h.settle(p, 200); };
+  ['room', 'light', 'stage'].forEach((l) => { states.push(['drums-home-' + l, async (p) => { await track('drums')(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 200); }], ['drums-follow-' + l, async (p) => { await go('d01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }], ['drums-free-' + l, async (p) => { await go('free')(p); await h.dom(p, '#metroOn'); await h.settle(p, 200); }], ['lag-' + l, async (p) => { await h.dom(p, '#settings'); await h.dom(p, '#goLag'); await h.settle(p, 200); }]); });
+  states.push(['piano-again', track('piano')]);
   return { page: 'music.html', states, seed: { 'tanot:music:play': { s01: { good: 14, total: 14, pass: true, at: NOW - DAY }, s02: { good: 12, total: 13, pass: true, at: NOW - DAY }, quick: { n: 21, day: '2026-10-02', at: NOW - DAY } }, 'tanot:music:notes': { e: { hit: 6, miss: 9, at: NOW - DAY } } } };
 }
 

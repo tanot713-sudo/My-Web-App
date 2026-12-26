@@ -247,6 +247,7 @@ const PRECACHE = [
   './dom-runner-worker.js',
   './music.html',
   './music-core.js',
+  './music-beat.js',
   './music-game.js',
   './music-3d.js',
   './music-models.js',
@@ -574,7 +575,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
+  if (url.pathname.indexOf('/vendor/phaser/') !== -1 || url.pathname.indexOf('/assets/rpg/') !== -1 || url.pathname.indexOf('/assets/games/') !== -1 || url.pathname.indexOf('/assets/music/') !== -1 || url.pathname.indexOf('/assets/cooking/') !== -1) {
     e.respondWith(caches.open(RPG_CACHE).then((c) => c.match(req).then((hit) => {
       const net = fetch(req).then((res) => {
         if (res.ok && res.type === 'basic') c.put(req, res.clone());
