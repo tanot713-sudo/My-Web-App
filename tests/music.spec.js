@@ -549,3 +549,94 @@ test('แต่งเพลง: ชื่อเพลงที่มีโค้
   for (const [w, h] of [[360, 640], [844, 390], [1100, 760]]) for (const k of ['piano', 'marimba', 'ranat', 'jakhe']) { await page.setViewportSize({ width: w, height: h }); await kind(page, k); await clean(k + ' home ' + w); await page.click('#goMake'); await clean(k + ' make ' + w); await page.click('#back'); }
   await kind(page, 'drums'); await expect(page.locator('#goMake')).toBeHidden(); expect(errors).toEqual([]);
 });
+/* ── รอบ 7: เครื่องสี เครื่องเป่า ไมค์ MIDI ── */
+const P = require('../music-pitch.js');
+const wave = (m, vol = .2, sr = 48000) => { const d = new Float32Array(4096), f = 440 * 2 ** ((m - 69) / 12); for (let i = 0; i < d.length; i++) d[i] = vol * (.3 * Math.sin(2 * Math.PI * f * i / sr) + Math.sin(4 * Math.PI * f * i / sr + 1) + .5 * Math.sin(6 * Math.PI * f * i / sr)) / 1.8; return d; };
+test('เครื่องสีและเครื่องเป่า: ข้อมูลด่านครบ ทุกโน้ตมีบนเครื่อง ขลุ่ยไม่เกินตารางนิ้ว', () => {
+  const run = (a, k, n) => expect(a.map((s) => s.id)).toEqual(Array.from({ length: n }, (_, i) => k + String(i + 1).padStart(2, '0'))); run(C.VIOLIN, 'v', 10); run(H.KHLUI, 'f', 8); run(H.DUANG, 'x', 8); run(H.KHAEN, 'n', 8); // เป็นคีย์ของความคืบหน้า ห้ามเปลี่ยน
+  C.VIOLIN.forEach((s) => { const n = C.parse(s.tune); C.bars(n).forEach((b) => expect(n.slice(b.from, b.to).reduce((a, x) => a + x.d, 0), s.id).toBe(4)); n.forEach((q) => { const m = q.m || C.PITCH[q.p]; expect(m >= 55 && m <= 83, s.id + ' ' + m).toBe(true); }); });
+  [['khlui', H.KHLUI], ['duang', H.DUANG], ['khaen', H.KHAEN]].forEach(([k, l]) => l.forEach((s) => { s.tune.split(' ').forEach((r) => expect((r.match(/-|[ดรมฟซลท]/g) || []).length, s.id + ' ' + r).toBe(4)); H.parse(s.tune).forEach((q) => [q.m, q.low].filter(Boolean).forEach((m) => expect(H.has(k, m), s.id + ' ' + m).toBe(true))); }));
+  expect(H.PIPES.flat().sort((a, b) => a - b)).toEqual([9, 10, 11, 12, 13, 14, 15, 15, 16, 17, 18, 19, 20, 21, 22, 23]); expect([H.midi(9, false, 'khaen'), H.midi(23, false, 'khaen')]).toEqual([57, 81]);
+  const all = [C.STAGES, C.TWO, C.MARIMBA, C.VIOLIN, B.STAGES, B.BASS, H.RANAT, H.KHONG, H.KHIMS, H.JAKHE, H.PONG, H.KHLUI, H.DUANG, H.KHAEN, H.BEATS, K.STAGES.guitar, K.STAGES.uke].flat().map((s) => s.id); expect(new Set(all).size).toBe(all.length);
+});
+test('จับระดับเสียง: ตรงไม่เกิน 5 เซนต์ แม้ฮาร์มอนิกดังกว่าเสียงหลัก · เงียบหรือเสียงซ่า = ไม่ใช่โน้ต', () => {
+  for (const m of [28, 40, 55, 62, 69, 76, 83, 88]) for (const off of [0, .3]) { const q = P.detect(wave(m + off), 48000); expect(Math.abs(P.midi(q.hz) - m - off) * 100, String(m + off)).toBeLessThan(5); }
+  expect(P.detect(new Float32Array(4096), 48000).hz).toBe(0); let s = 7; expect(P.detect(Float32Array.from({ length: 4096 }, () => ((s = s * 16807 % 2147483647) / 2147483647 - .5) * .4), 48000).hz).toBe(0);
+  expect(P.near(440 * 2 ** (.2 / 12), [55, 62, 69, 76])).toMatchObject({ i: 2 }); expect(P.near(220, [69, 71], true).i).toBe(0); expect(Math.round(P.near(220, [69, 71], true).cents)).toBe(0);
+});
+test('ตัวจับโน้ตจากไมค์: ค้าง = ครั้งเดียว · ดีดซ้ำ = นับใหม่ · เสียงแทรกสั้นๆ ไม่นับเป็นผิด', () => {
+  const feed = P.ear(), hz = (m) => 440 * 2 ** ((m - 69) / 12), list = [69, 71, 72]; let t = 0; const play = (m, vols, want = 0) => vols.map((vol) => feed({ hz: m ? hz(m) : 0, vol, t: t += 33 }, list, want)).filter((i) => i >= 0);
+  expect(play(69, [.05, .1, .2, .3, .28, .25, .2, .15, .1, .08, .07, .06])).toEqual([0]); // หัวเสียงที่ค่อยๆ ดังไม่นับสองครั้ง
+  expect(play(69, [.2, .3, .25, .2, .15, .1])).toEqual([0]); expect(play(0, [.001, .001, .001])).toEqual([]);
+  expect(play(71, [.2, .2, .2])).toEqual([]); expect(play(57, [.2, .2, .2])).toEqual([0]); // ต่ำลงหนึ่งช่วงคู่แปด = ตัวเดียวกัน
+  expect(play(0, [.001, .001])).toEqual([]); expect(play(71, [.2, .2, .2, .2, .2, .2])).toEqual([1]);
+  expect([.2, .2, .2, .2, .2, .2, .2].map((vol) => feed({ hz: hz(71), vol, t: t += 33 }, [72, 69, 71], 0)).filter((i) => i >= 0)).toEqual([]); // โน้ตเดิมยังดังค้างหลังเลื่อนไปโน้ตถัดไป = ไม่ใช่การเล่นใหม่
+});
+test('ไวโอลิน: กดเฉยๆ ไม่ดัง ต้องลากเป็นคันชัก · โน้ตยาวต้องสีค้าง · จบแล้วผ่านด่าน', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T03:00:00Z') }); const errors = await openMusic(page); await page.clock.runFor(3000); await flat(page); await kind(page, 'violin'); await page.click('#start'); await page.click('#steps [data-v=read]');
+  const past = page.locator('.mu-n.past'), notes = C.parse(C.VIOLIN[0].tune), key = (m) => page.locator(`.mu-key[data-m="${m}"]`), pt = (type, m, id, x, y = 0) => key(m).evaluate((e, [type, id, x, y]) => { const q = e.getBoundingClientRect(); e.dispatchEvent(new PointerEvent(/** @type {any} */ (type), { pointerId: +id, bubbles: true, cancelable: true, button: 0, clientX: q.left + q.width / 2 + +x, clientY: q.bottom - 20 + +y })); }, /** @type {[string, number, number, number]} */ ([type, id, x, y]));
+  const slide = async (m, id, ms) => { for (let t = 0; t < ms; t += 30) { await pt('pointermove', m, id, t / 30 % 2 ? 9 : -9); await page.clock.runFor(30); } };
+  await pt('pointerdown', 62, 5, 0); await page.clock.runFor(900); await expect(past).toHaveCount(0); await expect(page.locator('#count')).toHaveText('ลากไปมา');
+  await slide(62, 5, 60); await expect(page.locator('#count')).toBeHidden(); await expect(past).toHaveCount(0); await slide(62, 5, 600); await expect(past).toHaveCount(1); await pt('pointerup', 62, 5, 0);
+  for (const n of notes.slice(1)) { const m = C.PITCH[n.p]; await pt('pointerdown', m, 5, 0); await slide(m, 5, n.d >= 2 ? 840 : 90); await pt('pointerup', m, 5, 0); await page.clock.runFor(200); }
+  await page.clock.runFor(1200); await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 1'); await expect(page.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`); expect((await read(page, PLAY)).v01).toMatchObject({ pass: true }); expect(await read(page, NOTES)).toBeNull(); expect(errors).toEqual([]);
+});
+test('ขลุ่ยและซอด้วง: เล่นจบด้วยคีย์บอร์ด · โน้ตลากต้องค้าง · ปล่อยแล้วเสียงหยุด', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T03:00:00Z') }); const errors = await openMusic(page); await page.clock.runFor(3000); await flat(page); const lv = () => page.evaluate(() => /** @type {any} */ (window).MusicPlay.air);
+  for (const [k, l] of /** @type {[string, any[]][]} */ ([['khlui', H.KHLUI], ['duang', H.DUANG]])) {
+    await kind(page, k); await page.click('#start'); await page.click('#steps [data-v=read]'); const notes = H.parse(l[0].tune);
+    for (const n of notes) { await page.keyboard.down(BARS[n.m - 1]); expect(await lv()).toBeGreaterThan(.5); await page.clock.runFor(n.roll ? 750 : 60); await page.keyboard.up(BARS[n.m - 1]); expect(await lv()).toBe(0); }
+    await page.clock.runFor(1200); await expect(page.locator('#dTitle'), k).toHaveText('ผ่านด่าน 1'); await expect(page.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`); await page.click('#dHome');
+  }
+  expect(errors).toEqual([]);
+});
+test('แคน: ดังพร้อมกันได้ · เสียงยืนกดค้างไว้แล้วเดินทำนองได้ · คู่ต้องครบสองลูก', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T03:00:00Z') }); const errors = await openMusic(page, { [PLAY]: ids('n', 5) }); await page.clock.runFor(3000); await flat(page); await kind(page, 'khaen'); await page.click('.mu-st[data-i="5"]'); await page.click('#start'); await page.click('#steps [data-v=read]');
+  const notes = H.parse(H.KHAEN[5].tune), past = page.locator('.mu-n.past'), key = (m) => BARS[m - 1]; expect(new Set(notes.map((n) => n.low))).toEqual(new Set([9]));
+  await page.keyboard.press(key(notes[0].m)); await page.clock.runFor(300); await expect(past).toHaveCount(0); await page.keyboard.down(key(9)); await page.clock.runFor(100); await expect(past).toHaveCount(1);
+  for (const n of notes.slice(1)) { await page.keyboard.press(key(n.m)); expect(await page.evaluate(() => /** @type {any} */ (window).MusicPlay.air), 'เสียงยืนยังดัง').toBeGreaterThan(.5); }
+  await page.keyboard.up(key(9)); expect(await page.evaluate(() => /** @type {any} */ (window).MusicPlay.air)).toBe(0); await page.clock.runFor(1200); await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 6'); await expect(page.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`); expect(errors).toEqual([]);
+});
+test('MIDI: ต่อแล้วกดแทนการแตะ เล่นไทยด้วยคีย์ขาว · ไม่มีในเบราว์เซอร์ = ไม่เห็นแถว · ไม่มีคีย์บอร์ดบอกตรงๆ', async ({ page }) => {
+  await page.addInitScript(() => { const g = /** @type {any} */ (window); g.inputs = new Map(); g.port = { inputs: g.inputs }; navigator.requestMIDIAccess = /** @type {any} */ (async () => g.port); });
+  const errors = await openMusic(page); await flat(page); const send = (...d) => page.evaluate((d) => /** @type {any} */ (window).pad.onmidimessage({ data: d }), d);
+  await page.click('#settings'); await page.click('#goMidi'); await expect(page.locator('#midiNow')).toHaveText('ไม่พบคีย์บอร์ด');
+  await page.evaluate(() => { const g = /** @type {any} */ (window); g.pad = { state: 'connected', name: 'Test Keys' }; g.inputs.set('1', g.pad); g.port.onstatechange(); }); await expect(page.locator('#midiNow')).toHaveText('Test Keys'); await expect(page.locator('#goMidi')).toBeHidden(); expect((await read(page, VIEW)).midi).toBe(true); await page.click('#setDlg [data-close]');
+  await page.click('#start'); await page.click('#steps [data-v=read]'); for (const n of tune(0)) { await send(0x90, C.PITCH[n], 90); await send(0x80, C.PITCH[n], 0); } await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 1'); await page.click('#dHome');
+  await kind(page, 'ranat'); await page.click('#start'); await page.click('#steps [data-v=read]'); const first = H.parse(H.RANAT[0].tune)[0], white = [0, 2, 4, 5, 7, 9, 11][(first.m + 3) % 7] + 60 + 12 * H.level(first.m); await send(0x90, white, 90); await send(0x90, white, 0); await expect(page.locator('.mu-n.past')).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+test('MIDI: เบราว์เซอร์ไม่รองรับ = ไม่เห็นแถว', async ({ page }) => { await page.addInitScript(() => { Object.defineProperty(Navigator.prototype, 'requestMIDIAccess', { value: undefined }); }); await openMusic(page); await page.click('#settings'); await expect(page.locator('#sNames')).toBeVisible(); await expect(page.locator('#rMidi')).toBeHidden(); });
+/** ไมค์ปลอม: เสียงจริงจาก oscillator ผ่าน MediaStream (window.tone(ความถี่, 0 = เงียบ)) */
+const fakeMic = (page) => page.addInitScript(() => { const g = /** @type {any} */ (window); g.live = 0; navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(), o = c.createOscillator(), v = c.createGain(), d = c.createMediaStreamDestination(); v.gain.value = 0; o.connect(v); v.connect(d); o.start(); await c.resume(); g.tone = (f) => { if (f) o.frequency.setValueAtTime(f, c.currentTime); v.gain.setTargetAtTime(f ? .3 : 0, c.currentTime, .01); }; const t = d.stream.getTracks()[0], s = t.stop.bind(t); g.live++; t.stop = () => { g.live--; s(); }; return d.stream; }; });
+test('ไมค์: เล่นเครื่องจริงผ่านด่าน ไม่สนช่วงคู่แปด · ปิดแล้วไมค์ดับ · ไม่อนุญาต = บอกและเล่นต่อได้', async ({ page }) => {
+  await fakeMic(page); const errors = await openMusic(page); await flat(page); const past = page.locator('.mu-n.past'), tone = (m) => page.evaluate((f) => /** @type {any} */ (window).tone(f), m ? 440 * 2 ** ((m - 69) / 12) : 0), live = () => page.evaluate(() => /** @type {any} */ (window).live);
+  await page.click('#settings'); await page.click('#sMic [data-v=on]'); await expect(page.locator('#sMic [data-v=on]')).toHaveAttribute('aria-pressed', 'true'); expect(await live()).toBe(1); await page.click('#setDlg [data-close]'); await page.click('#start'); await page.click('#steps [data-v=read]');
+  const notes = tune(0); for (let i = 0; i < notes.length; i++) { await tone(C.PITCH[notes[i]] - (i % 3 ? 0 : 12)); if (i < notes.length - 1) await expect(past).toHaveCount(i + 1); else await expect(page.locator('#dTitle')).not.toBeEmpty(); await tone(0); await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).MusicPlay.quiet)).toBe(true); }
+  await expect(page.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`); await page.click('#dHome'); await page.click('#settings'); await page.click('#sMic [data-v=off]'); expect(await live()).toBe(0);
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }); await page.click('#sMic [data-v=on]'); await expect(page.locator('#sMic [data-v=off]')).toHaveAttribute('aria-pressed', 'true'); await expect(page.getByText('ใช้ไมค์ไม่ได้')).toBeVisible(); expect(errors).toEqual([]);
+});
+test('ตั้งสาย: บอกสายและต่ำไป สูงไป ตรงแล้ว · ปิดกล่องแล้วไมค์ดับ · เครื่องไม่มีสายไม่มีแถวนี้', async ({ page }) => {
+  await fakeMic(page); const errors = await openMusic(page); await flat(page); await page.click('#settings'); await expect(page.locator('#rTune')).toBeHidden(); await page.click('#setDlg [data-close]'); await kind(page, 'violin'); await page.click('#settings'); await page.click('#goTune');
+  await expect(page.locator('#tuneStr button')).toHaveText(['ซอล', 'เร', 'ลา', 'มี']); await page.waitForFunction(() => /** @type {any} */ (window).tone); const tone = (m) => page.evaluate((f) => /** @type {any} */ (window).tone(f), 440 * 2 ** ((m - 69) / 12)), out = page.locator('#tuneOut'), on = page.locator('#tuneStr [aria-pressed=true]');
+  await tone(68.7); await expect(out).toHaveText('ต่ำไป'); await expect(on).toHaveText('ลา'); await tone(69); await expect(out).toHaveText('ตรงแล้ว'); await tone(62.25); await expect(out).toHaveText('สูงไป'); await expect(on).toHaveText('เร');
+  await page.click('#tuneDlg [data-close]'); await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).live)).toBe(0); expect(errors).toEqual([]);
+});
+test('เครื่องสี เครื่องเป่า: อังกฤษไม่มีไทยหลุด · จอแคบไม่ล้น', async ({ page }) => {
+  const errors = await openMusic(page, { 'ome:lang': 'en', [PLAY]: { ...ids('v', 9), ...ids('f', 7), ...ids('x', 7), ...ids('n', 7) } }); await flat(page);
+  const clean = async (label) => expect(await page.evaluate(() => ({ th: (/** @type {any} */ (document.querySelector('main')).innerText + [...document.querySelectorAll('main svg text')].map((e) => e.textContent).join('')).match(/[ก-๛]+/g), wide: document.documentElement.scrollWidth > innerWidth, out: [...document.querySelectorAll('main button')].filter((e) => /** @type {any} */ (e).offsetParent && !e.closest('#path')).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -1 || q.right > innerWidth + 1).length })), label).toEqual({ th: null, wide: false, out: 0 });
+  for (const [w, h] of [[360, 640], [844, 390], [1100, 760]]) for (const k of ['violin', 'duang', 'khlui', 'khaen']) { await page.setViewportSize({ width: w, height: h }); await kind(page, k); await clean(k + ' home ' + w); await page.click('#start'); await page.click('#steps [data-v=follow]'); await clean(k + ' song ' + w); await page.click('#back'); await page.click('#goFree'); await clean(k + ' free ' + w); await page.click('#back'); }
+  expect(errors).toEqual([]);
+});
+for (const [name, w, h] of /** @type {[string, number, number][]} */ ([['ตั้ง', 390, 780], ['นอน', 844, 390]])) test('ฉาก 3D เครื่องสี เครื่องเป่า จอ' + name + ': แตะตรงทุกเสียง · ขลุ่ยปิดรูตามตารางนิ้ว · แผ่นโน้ตไม่บังช่องแตะ', async ({ page }) => {
+  test.setTimeout(150000); await page.setViewportSize({ width: w, height: h }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
+  const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); const at = (m) => page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), m), span = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  for (const [k, list] of /** @type {[string, number[]][]} */ ([['violin', span(55, 83)], ['duang', span(8, 16)], ['khlui', span(11, 20)], ['khaen', span(9, 23)]])) {
+    await kind(page, k); await page.evaluate((k) => { const g = /** @type {any} */ (window), M = g.MusicStage.parts.made, s = M[k].air; M[k].air = (m, ...a) => { const q = Array.isArray(m) ? m[0] : m; if (q) g.hit = q; s(m, ...a); }; }, k); await page.click('#goFree', GL); await expect(page.locator('#metro')).toBeVisible(GL);
+    for (const m of list) { const [x, y] = await at(m); await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 8, y + 8); expect(await page.evaluate(() => /** @type {any} */ (window).hit), k + m).toBe(m); if (k === 'khlui') expect(await page.evaluate(() => /** @type {any} */ (window).MusicStage.parts.made.khlui.fingers.filter((f) => f.visible).length), 'รูที่ปิด ' + m).toBe({ 18: 1, 19: 6, 20: 5 }[m] || 18 - m); await page.mouse.up(); }
+    if (k === 'khaen') { for (const r of [0, 1]) { const p = await page.evaluate((r) => { const g = /** @type {any} */ (window), K = g.MusicStage.parts.made.khaen, q = K.keys.find((c) => c.m === 15 && c.r === r), o = K.touched; g.side = null; K.touched = (c, h) => { o(c, h); g.side = K.keys.find((z) => h && z.b === h.parent); }; const v = q.b.position.clone(); q.b.getWorldPosition(v); v.project(g.MusicStage.parts.cam); const c = document.querySelector('.mu-3d').getBoundingClientRect(); return [c.left + (v.x + 1) / 2 * c.width, c.top + (1 - v.y) / 2 * c.height]; }, r); await page.mouse.click(p[0], p[1]); expect(await page.evaluate(() => { const q = /** @type {any} */ (window).side; return q && [q.m, q.r]; }), 'ซ สองข้าง').toEqual([15, r]); } }
+    if (k === 'violin') { const [x, y] = await at(64), [bx, by] = w < h ? [x + 70, h * .84] : [w * .8, y]; await page.evaluate(([x, y, bx, by]) => { const c = document.querySelector('.mu-3d'), go = (t, id, X, Y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: X, clientY: Y, bubbles: true, button: 0 })); go('pointerdown', 21, x, y); go('pointerdown', 22, bx, by + 40); for (let i = 1; i < 4; i++) go('pointermove', 22, bx + i * 9, by + 40 + i * 9); }, [x, y, bx, by]); expect(await page.evaluate(() => /** @type {any} */ (window).MusicPlay.air), 'อีกนิ้วลากแทนได้').toBeGreaterThan(.3); await page.evaluate(() => [21, 22].forEach((id) => document.querySelector('.mu-3d')?.dispatchEvent(new PointerEvent('pointerup', { pointerId: id, bubbles: true })))); }
+    await page.click('#back', GL); await page.click('#start', GL); const low = await page.locator('#staff').evaluate((e) => e.getBoundingClientRect().bottom); for (const m of [list[0], list[list.length - 1]]) expect((await at(m))[1], k + ' พ้นแผ่นโน้ต').toBeGreaterThan(low); await page.click('#back', GL);
+  }
+  expect(errors).toEqual([]);
+});

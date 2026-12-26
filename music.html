@@ -182,6 +182,13 @@
 .mu-lag{display:flex;align-items:center;gap:12px}
 .mu-test{display:grid;gap:16px;text-align:center}
 .mu-test p{margin:0;min-height:1.6em;font-size:var(--ome-fs-lg);line-height:1.6}
+.mu-tune{position:relative;height:64px;border-radius:20px;background:var(--mu-paper);border:1px solid var(--mu-line);overflow:hidden}
+.mu-tune::before{content:"";position:absolute;inset:0 45%;background:var(--mu-line);opacity:.35}
+.mu-tune i{position:absolute;top:8px;bottom:8px;width:6px;margin-left:-3px;border-radius:99px;background:var(--mu-note);opacity:0}
+.mu-tune:is(.go,.ok) i{opacity:1}
+.mu-tune.go i{background:var(--mu-bad)}
+.mu-tune.ok i{background:var(--mu-good)}
+.game #tuneStr > button{flex:1;height:auto;min-height:48px;font-size:var(--ome-fs-md)}
 .mu-test > button{min-height:120px;touch-action:none}
 
 @media (max-width:640px){
@@ -276,6 +283,9 @@
     <div class="mu-row"><span data-i18n="mu.band">วงคลอ</span><div class="segmented" id="sBand"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
     <div class="mu-row" id="rGlass"><span data-i18n="mu.glass">แว่น 3D</span><div class="segmented" id="sGlass"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
     <div class="mu-row" id="rDepth" hidden><span data-i18n="mu.depth">ความลึก</span><div class="segmented" id="sDepth"><button type="button" data-v="d1" data-i18n="mu.d1">น้อย</button><button type="button" data-v="d2" data-i18n="mu.d2">กลาง</button><button type="button" data-v="d3" data-i18n="mu.d3">มาก</button></div></div>
+    <div class="mu-row" id="rMic"><span data-i18n="mu.mic">เล่นเครื่องจริงใส่ไมค์</span><div class="segmented" id="sMic"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
+    <div class="mu-row" id="rTune" hidden><span data-i18n="mu.tune">ตั้งสาย</span><button type="button" class="btn" id="goTune" data-i18n="mu.open">เปิด</button></div>
+    <div class="mu-row" id="rMidi" hidden><span data-i18n="mu.midi">คีย์บอร์ด MIDI</span><span class="mu-lag"><span id="midiNow" data-i18n-skip></span><button type="button" class="btn" id="goMidi" data-i18n="mu.link">ต่อ</button></span></div>
     <div class="mu-row"><span data-i18n="mu.lag">ชดเชยเสียงช้า</span><span class="mu-lag"><span id="lagNow"></span><button type="button" class="btn" id="goLag" data-i18n="mu.measure">วัด</button></span></div>
     <div class="mu-row"><span data-i18n="mu.ui">ภาษาของเว็บ</span><div class="segmented" id="uiLang" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
   </div>
@@ -284,8 +294,8 @@
 <dialog class="dialog" id="kindDlg" aria-labelledby="kindTitle">
   <div class="dialog-head"><h2 id="kindTitle" data-i18n="mu.kinds">เครื่องดนตรี</h2></div>
   <div class="dialog-body mu-kinds" id="kinds">
-    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="jakhe" data-i18n="mu.jakhe">จะเข้</button><button type="button" class="btn" data-v="pong" data-i18n="mu.pong">โปงลาง</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
-    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="marimba" data-i18n="mu.marimba">มาริมบา</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button><button type="button" class="btn" data-v="bass" data-i18n="mu.bass">เบส</button>
+    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="jakhe" data-i18n="mu.jakhe">จะเข้</button><button type="button" class="btn" data-v="pong" data-i18n="mu.pong">โปงลาง</button><button type="button" class="btn" data-v="duang" data-i18n="mu.duang">ซอด้วง</button><button type="button" class="btn" data-v="khlui" data-i18n="mu.khlui">ขลุ่ยเพียงออ</button><button type="button" class="btn" data-v="khaen" data-i18n="mu.khaen">แคน</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
+    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="marimba" data-i18n="mu.marimba">มาริมบา</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button><button type="button" class="btn" data-v="violin" data-i18n="mu.violin">ไวโอลิน</button><button type="button" class="btn" data-v="bass" data-i18n="mu.bass">เบส</button>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
@@ -309,6 +319,11 @@
   <div class="dialog-body mu-test"><p id="lagOut" role="status"></p><button type="button" class="btn primary" id="lagTap" data-i18n-skip></button></div>
   <div class="dialog-foot"><button type="button" class="btn" id="lagAuto" data-i18n="mu.auto">อัตโนมัติ</button><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
+<dialog class="dialog" id="tuneDlg" aria-labelledby="tuneTitle">
+  <div class="dialog-head"><h2 id="tuneTitle" data-i18n="mu.tune">ตั้งสาย</h2></div>
+  <div class="dialog-body mu-test"><p id="tuneOut" role="status"></p><div class="mu-tune" id="tuneBar" aria-hidden="true"><i id="tuneDot"></i></div><div class="segmented" id="tuneStr" data-i18n-skip></div></div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 <script src="learn-core.js"></script>
 <script src="music-core.js"></script>
@@ -316,6 +331,7 @@
 <script src="music-thai.js"></script>
 <script src="music-chord.js"></script>
 <script src="music-song.js"></script>
+<script src="music-pitch.js"></script>
 <script type="module" src="music-game.js"></script>
 </body>
 </html>
