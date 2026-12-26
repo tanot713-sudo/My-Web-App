@@ -1254,3 +1254,39 @@ test('หน้าต่างกรอกไม่มีกล่อง: ทุ
     await page.keyboard.press('Escape');
   }
 });
+
+test('ปีงบประมาณ: ต.ค.–ก.ย. ทั้งช่วงเวลา งบทั้งปี และตัวชี้วัด · ปีปฏิทินให้ผลเหมือนเดิม', () => {
+  const fy = (T, tpl, now, y0) => M.build(T[0].map((l, i) => ({ key: 'c' + i, label: l })), T.slice(1).map((r) => Object.fromEntries(r.map((v, i) => ['c' + i, v]))), tpl, now, y0);
+  const now = new Date(2027, 2, 24, 10), F = [['วันที่', 'รายการ', 'หมวดหมู่', 'รายจ่าย', 'งบประมาณ']]; for (let k = 0; k < 18; k++) { F.push([new Date(2025, 9 + k, 8), 'ก', 'วัสดุ', 100, 200]); F.push([new Date(2025, 9 + k, 28), 'ก', 'วัสดุ', 10, 200]); }
+  F.pop(); const m = fy(F, 'finance', now, 3), iso = (r) => r && r.map(M.isoDay), ex = m.kpis.find((k) => k.id === 'exp'), v = (r) => M.value(m, ex, m.rows, r);
+  expect([iso(M.range(m, 'y2027')), iso(M.range(m, 'y2027', 1)), iso(M.range(m, 'y2027.1')), iso(M.range(m, 'y2026')), M.range(m, 'y2026', 1)]).toEqual([['2026-10-01', '2027-03-31'], ['2025-10-01', '2026-03-24'], ['2026-10-01', '2026-12-31'], ['2025-10-01', '2026-09-30'], null]);
+  /* เดือนนี้ยังไม่จบ: ปีก่อนนับถึงวันเดียวกัน จึงไม่รวมรายการวันที่ 28 มี.ค. */
+  expect([v(M.range(m, 'y2027')), v(M.range(m, 'y2027', 1))]).toEqual([650, 650]); expect(['y2028', 'y2025', 'y2027.3', 'y2027.2', 'all', 6].map((p) => M.perOk(m, p))).toEqual([false, false, false, true, true, true]);
+  const z = M.finYear(m, m.rows, 2027); expect([z.v, z.l, z.q.map((q) => [q.v, q.l])]).toEqual([650, 2400, [[330, 600], [320, 600], [0, 600], [0, 600]]]); expect(M.finYear(m, m.rows, 2025)).toBeNull();
+  const c = fy(F, 'finance', now); expect([iso(M.range(c, 'y2027')), iso(M.range(c, 6)), M.finYear(c, c.rows, 2025)]).toEqual([['2027-01-01', '2027-03-31'], ['2026-10-01', '2027-03-31'], null]);
+  /* ตัวชี้วัด: ไตรมาส 1 ของปีงบ 2570 = ต.ค.–ธ.ค. 2569 */
+  const mm = (s, y, y0, f) => { const k = M.kpMonth(s, y || '', now, y0, f); return Math.floor(k / 12) + '-' + ((k % 12) + 1); };
+  expect([mm('ไตรมาส 1 2570', '', 3), mm('ไตรมาส 2/2570', '', 3), mm('Q4', '2569', 3), mm('ไตรมาส 1', '', 3), mm('ไตรมาส 1 2570'), mm('ต.ค.', '2570', 3, true), mm('ก.ย.', '2570', 3, true), mm('ต.ค.', '2570', 3), mm('ต.ค. 69', '2570', 3, true)]).toEqual(['2026-12', '2027-3', '2026-9', '2026-12', '2027-3', '2026-10', '2027-9', '2027-10', '2026-10']);
+  const K = [['ตัวชี้วัด', 'เดือน', 'เป้าหมาย', 'ผลจริง', 'วิธีคิดผลทั้งปี']]; [['ส.ค. 69', 5], ['ก.ย. 69', 7], ['ต.ค. 69', 10], ['พ.ย. 69', 20], ['ม.ค. 70', 30]].forEach((q) => K.push(['ขาย', q[0], 20, q[1], 'บวก']));
+  const k = fy(K, 'kpidashboard', now, 3); M.kpSet(k, { at: 'y2027' }); expect([k.ctx.kp.y, k.ctx.kp.c]).toEqual([2027, 2027 * 12]); expect(M.kpNow(k.rows, k.ctx)[0].x).toMatchObject({ act: 60, tg: 60, left: 9 });
+  const k0 = fy(K, 'kpidashboard', now); M.kpSet(k0, { at: 'y2026' }); expect(M.kpNow(k0.rows, k0.ctx)[0].x).toMatchObject({ act: 42, left: 8 });
+  /* ผลปีละครั้งถึงรอบ ก.ย. ของปีงบ · ธ.ค. ของปีปฏิทิน */
+  expect([M.kpTurn({ step: 12 }, 8, 3), M.kpTurn({ step: 12 }, 11, 3), M.kpTurn({ step: 12 }, 11), M.kpTurn({ step: 6 }, 2, 3), M.kpTurn({ step: 3 }, 2, 3)]).toEqual([true, false, true, true, true]);
+});
+
+test('ปีงบประมาณ: ตั้งที่ตัวกรองครั้งเดียว ใช้กับแดชบอร์ด ฉบับลูกค้า แผน PM และวันลา แล้วกลับเป็นปีปฏิทินได้เหมือนเดิม', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); const errs = []; page.on('pageerror', (e) => errs.push(e.message)); await page.clock.install({ time: new Date(2027, 2, 24, 10) });
+  const D = (k, d) => new Date(2025, 9 + k, d, 9), F = [['วันที่', 'รายการ', 'หมวดหมู่', 'รายรับ', 'รายจ่าย', 'งบประมาณ']]; for (let k = 0; k < 18; k++) F.push([D(k, 3), 'งวด', 'งวด', 900, null, null], [D(k, 8), 'ของ', 'วัสดุ', null, k < 12 ? 100 : 250, 200]);
+  const V = page.locator('#rdView'), P = page.locator('#filterPopover'), year = async (n) => { await page.click('#rdFilterBtn'); await P.locator('[data-fy="' + n + '"]').click(); }, go = async (t, R) => { await page.goto('/report-dashboard.html'); await openSheet(page, t, R); };
+  await go('finance', F); const before = await V.innerText(); await expect(V).not.toContainText('ปีงบ'); await year(3); await expect(V).toContainText('ช่วงเดียวกันปีงบก่อน');
+  const B = V.locator('.card', { hasText: 'งบปี 2570' }); await expect(B).toContainText('ใช้ไป 1,500 จาก 2,400 บาท'); await expect(B).toContainText('63%'); await expect(B).toContainText('เกิน 150 จากงบ 600'); await expect(B).not.toContainText('ไตรมาส 3');
+  await page.click('#rdFilterBtn'); expect(await P.locator('select').evaluateAll((a) => a.every((s) => /, 0\)$/.test(getComputedStyle(s).borderTopColor) && !/, 0\)$/.test(getComputedStyle(s).borderBottomColor)))).toBe(true); await P.locator('[data-per]').selectOption('y2026.4'); await expect(V.locator('.rv-kpi', { hasText: 'รายจ่าย' })).toContainText('300');
+  await page.click('#viewTabs [data-view="client"]'); await expect(page.locator('#rcView')).toContainText('ไตรมาส 4 ปีงบ 2569'); await page.click('#viewTabs [data-view="dashboard"]'); await year(0); expect(await V.innerText()).toBe(before);
+  await go('maintenance', [['เลขที่งาน', 'วันที่แจ้ง', 'เครื่องจักร', 'ประเภทงาน', 'สถานะ', 'กำหนดเสร็จ'], ['P1', D(12, 1), 'ลิฟต์', 'PM', 'เสร็จ', D(12, 5)], ['P2', D(17, 1), 'ลิฟต์', 'PM', 'รอดำเนินการ', D(18, 5)]]); await page.click('#rdSecs [data-sec="pm"]'); await year(3);
+  const cal = V.locator('.rv-cal'); await expect(V.locator('.rv-pmn')).toContainText('ปีงบ 2570'); expect((await cal.locator('thead th').allInnerTexts()).slice(1).map((s) => s.trim())).toEqual(['ต.ค.', 'พ.ย.', 'ธ.ค.', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.']);
+  expect((await cal.locator('tbody td').allInnerTexts()).map((s) => s.trim()).join('')).toBe('11'); await cal.locator('thead button').first().click(); await expect(V.locator('.rv-pmn')).toContainText('ต.ค. 69'); await V.locator('.rv-pmh .segmented button').first().click(); await expect(V.locator('.rv-pmn')).toContainText('ปีงบ 2570');
+  const lv = (d, n) => hrRow({ ประเภทรายการ: 'ใบลา', รหัสพนักงาน: 'E1', ประเภทการลา: 'ลาป่วย', วันที่เริ่มลา: d, จำนวนวันลา: n, สถานะ: 'อนุมัติแล้ว' });
+  await go('hr', [HRH, hrRow({ ประเภทรายการ: 'พนักงาน', รหัสพนักงาน: 'E1', ชื่อพนักงาน: 'คน ก', วันที่เริ่มงาน: D(-30, 1), สถานะ: 'ทำงาน' }), hrRow({ ประเภทรายการ: 'พนักงาน', รหัสพนักงาน: 'E2', ชื่อพนักงาน: 'คน ข', วันที่เริ่มงาน: D(-20, 1), สถานะ: 'ทำงาน' }), lv(D(13, 3), 2), lv(D(16, 2), 1)]);
+  const left = async () => { await page.evaluate(() => { TanotDashboard.getState().rv.le = { ลาป่วย: 30 }; ReportView.kit.changed(); }); await page.click('#rdSecs [data-sec="hlv"]'); return V.locator('.card', { hasText: 'วันลาคงเหลือตามสิทธิ' }); };
+  await expect(await left()).toContainText('29'); await year(3); await expect(await left()).toContainText('ปีงบ 2570'); await expect(await left()).toContainText('27'); expect(errs).toEqual([]);
+});
