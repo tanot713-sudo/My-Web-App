@@ -1442,7 +1442,7 @@ test.describe('หน้าหุ้น invest-stock.html', () => {
     await expect(page.locator('#riskHeadline')).toContainText('$3,000');
     await expect(page.locator('#riskHeadline .fx-sub')).toContainText('฿108,000');
     // ที่ถืออยู่ของ AAPL = ล็อตเดียวจากคีย์ globalstock เป็นดอลลาร์
-    await expect(page.locator('#pfBox [data-ts]')).toHaveCount(1); await expect(page.locator('#pfBox')).toHaveText('ลบ'); // ล็อตเดียวไม่ทวนตัวเลข แต่ยังลบได้
+    await expect(page.locator('#pfBox [data-ts]')).toHaveCount(1); await expect(page.locator('#pfBox .pf-del')).toHaveCount(1);
     await expect(page.locator('#heldStrip')).toContainText('$150.00');
     expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
   });
@@ -1463,7 +1463,7 @@ test.describe('หน้าหุ้น invest-stock.html', () => {
     await row(page, 'PTT').click();
     await expect(page.locator('#chartCard')).toBeVisible();
     await page.evaluate(() => { const k = 'tanot:invest:thstock', a = JSON.parse(localStorage.getItem(k)); a.unshift({ sym: 'NEW', shares: 1, cost: 1, ts: 99 }); localStorage.setItem(k, JSON.stringify(a)); });
-    await page.locator('#pfBox [data-ts="1"] .pf-del').click();
+    await page.click('#lotBox summary'); await page.locator('#pfBox [data-ts="1"] .pf-del').click();
     await page.locator('dialog[open] .btn.danger').click();
     await expect(page.locator('#heldCard')).toBeHidden();
     th = await get(page, 'tanot:invest:thstock');
@@ -1622,10 +1622,10 @@ test.describe('หน้าหุ้น invest-stock.html', () => {
     await page.route(/api\/proxy\?.*SCB/, async (route) => { await gate; await route.fulfill({ contentType: 'application/json', body: JSON.stringify(yahooChart(120, 900)) }); });
     await page.fill('#sym', 'SCB'); await page.click('#fetchBtn'); await expect(page.locator('#stkSym')).toHaveText('SCB');
     await page.click('#backBtn'); await fetchSym(page, 'PTT');
-    const px = await page.locator('#px').textContent();
+    const px = await page.locator('#px').textContent(), hi = await page.locator('#rngHi').textContent(); // hi = ค่าจากชุดราคาที่กราฟวาด
     release(); await expect.poll(() => page.evaluate(() => !!localStorage.getItem('tanot:invest:cache:SCB'))).toBe(true);
     await page.waitForTimeout(150);
-    await expect(page.locator('#px')).toHaveText(px); await expect(page.locator('#chartSource')).toContainText('PTT');
+    await expect(page.locator('#px')).toHaveText(px); await expect(page.locator('#rngHi')).toHaveText(hi); await expect(page.locator('#stkSym')).toHaveText('PTT');
   });
 
   test('กราฟตัวอย่าง · วางราคาเอง · ตั้งค่าข้อมูลตลาด ยังใช้ได้', async ({ page }) => {
@@ -2640,5 +2640,103 @@ test.describe('ลงรายการซื้อ: กล่อง', () => {
     const r = await rows(page, 'thaifund'); expect(C.thaiDate(r[0].ts)).toBe('2024-03-04');
     const tb = page.locator('.table.ledger').first(); await expect(tb.locator('td[data-l]').first()).toBeVisible();
     expect(await page.evaluate(() => [...document.querySelectorAll('.table.ledger')].every((t) => t.parentElement.scrollWidth <= t.parentElement.clientWidth))).toBe(true);
+  });
+});
+
+/* ═══ ขายหุ้น (InvestCalc.sellRow + กล่องใน invest-buy.js) — เขียนสองคีย์: ที่ถือ + สมุดเทรด ═══ */
+test.describe('ขายหุ้น: สูตร', () => {
+  const H = [{ sym: 'PTT', shares: 100, cost: 30, ts: 1, note: 'keep', cur: 9 }, { sym: 'AOT', shares: 5, cost: 60, ts: 2 }, { sym: 'ptt.bk', shares: 300, cost: 40, ts: 3 }];
+  const f = (o) => Object.assign({ sym: 'PTT', qty: 100, price: 50 }, o);
+  const held = (rows) => C.sellHeld('PTT', rows);
+  test('ขายบางส่วนจากหลายล็อต: ทุน = ทุนเฉลี่ยที่หน้าแสดง · ทุนเฉลี่ยที่เหลือเท่าเดิม · กำไรรวมไม่หาย · ฟิลด์อื่น/หุ้นอื่นคงเดิม', () => {
+    const before = JSON.stringify(H), r = C.sellRow(f(), H, [], 777);
+    expect(r.row).toEqual({ sym: 'PTT', en: 37.5, ex: 50, sh: 100, pl: 1250, ts: 777 }); // (100×30+300×40)/400 = 37.5
+    expect(r.holds).toEqual([{ sym: 'PTT', shares: 75, cost: 30, ts: 1, note: 'keep', cur: 9 }, H[1], { sym: 'ptt.bk', shares: 225, cost: 40, ts: 3 }]);
+    expect(held(r.holds)).toMatchObject({ qty: 300, avg: 37.5 }); expect(r.left).toBe(300);
+    const un = (rows, p) => rows.filter((x) => /ptt/i.test(x.sym)).reduce((s, x) => s + (p - x.cost) * x.shares, 0);
+    expect(r.row.pl + un(r.holds, 50)).toBeCloseTo(un(H, 50), 6);
+    expect(JSON.stringify(H)).toBe(before);
+  });
+  test('ล็อตที่หารไม่ลงตัว/เศษหุ้น: รวมแล้วต้องเท่าที่เหลือพอดี ขายต่อจนหมดได้', () => {
+    let rows = [1, 2, 3].map((i) => ({ sym: 'AAPL', shares: 0.1 * i, cost: 100 + i, ts: i })), j = [];
+    for (const q of [0.07, 0.11, 0.2]) { const r = C.sellRow({ sym: 'AAPL', qty: q, price: 120 }, rows, j, 5); expect(r.err).toBeUndefined(); rows = r.holds; j.push(r.row); }
+    const h = C.sellHeld('AAPL', rows); expect(h.qty).toBe(0.22); expect(h.avg).toBeCloseTo((0.1 * 101 + 0.2 * 102 + 0.3 * 103) / 0.6, 5);
+    expect(C.sellRow({ sym: 'AAPL', qty: 0.22, price: 1 }, rows, j, 5)).toMatchObject({ holds: [], left: 0 });
+    expect(new Set(j.map((x) => x.ts)).size).toBe(3);
+  });
+  test('ขายหมด = แถวหาย หุ้นอื่นอยู่ครบ · ขายเกิน/ค่าผิด = บอกช่อง · ล็อตไม่มีต้นทุน = ต้องใส่ทุนเอง', () => {
+    expect(C.sellRow(f({ qty: 400 }), H, [], 1)).toMatchObject({ holds: [H[1]], left: 0 });
+    const err = (o, h) => C.sellRow(f(o), h || H, [], 1).err;
+    expect([err({ qty: 400.01 }), err({ qty: 0 }), err({ qty: NaN }), err({ price: 0 }), err({ price: NaN }), err({}, []), err({ qty: 100 }, [])]).toEqual(['over', 'qty', 'qty', 'price', 'price', 'over', 'over']);
+    const blank = [{ sym: 'PTT', shares: 10, ts: 1 }];
+    expect(err({ qty: 5 }, blank)).toBe('avg'); expect(C.sellRow(f({ qty: 5, avg: 20 }), blank, [], 1).row).toMatchObject({ en: 20, pl: 150 });
+    expect(C.sellRow(f({ avg: 1 }), H, [], 1).row.en).toBe(37.5); // รู้ทุนจริงแล้วไม่ใช้ค่าที่ส่งมา
+  });
+});
+test.describe('ขายหุ้น: กล่อง', () => {
+  const HOLD = [{ sym: 'PTT', shares: 100, cost: 30, ts: 1, note: 'keep' }, { sym: 'AOT', shares: 5, cost: 60, ts: 2 }, { sym: 'PTT', shares: 300, cost: 40, ts: 3 }];
+  const JR = [{ sym: 'AOT', en: 1, ex: 2, sh: 3, pl: 3, ts: 9, extra: 'x' }];
+  async function open(page, data, url = '?sym=PTT#th') {
+    const errors = await prepare(page);
+    await mockProxy(page, (u) => (/range=/.test(u) ? { body: yahooChart(275, 20) } : /news\.google/.test(u) ? { body: '<rss><channel></channel></rss>' } : null));
+    await page.addInitScript((d) => { if (localStorage.getItem('__s')) return; localStorage.setItem('__s', '1'); Object.keys(d).forEach((k) => localStorage.setItem('tanot:invest:' + k, JSON.stringify(d[k]))); }, data);
+    await page.clock.setFixedTime(new Date(BUY_NOW)); await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/invest-stock.html' + url); await expect(page.locator('#chartCard')).toBeVisible();
+    return errors;
+  }
+  const raw = (page, k) => page.evaluate((x) => localStorage.getItem('tanot:invest:' + x), k);
+  const rows = async (page, k) => JSON.parse(await raw(page, k));
+  const failOn = (page, k) => page.evaluate((key) => { const s = Storage.prototype.setItem; Storage.prototype.setItem = function (x) { if (x === key) throw new DOMException('full', 'QuotaExceededError'); return s.apply(this, arguments); }; }, 'tanot:invest:' + k);
+
+  test('ขายบางส่วน: ราคาเติมให้ · ลดที่ถือ + แถวสมุดเทรดหน้าตาเดียวกับฟอร์มเดิม · กดซ้ำไม่ขายซ้ำ · สมุดเทรดเห็นไม้นี้', async ({ page }) => {
+    const errors = await open(page, { thstock: HOLD, thjournal: JR });
+    await page.click('#stkSell');
+    await expect(page.locator('#sellPrice')).not.toHaveValue(''); await page.fill('#sellQty', '100'); await page.fill('#sellPrice', '50');
+    await expect(page.locator('#buySum')).toContainText('฿5,000'); await expect(page.locator('#buySum')).toContainText('+฿1,250'); await expect(page.locator('#buySum')).toContainText('300 หุ้น');
+    await page.evaluate(() => { const b = document.querySelector('#sellSave'); b.click(); b.click(); document.querySelector('#buyDlg form').requestSubmit(); });
+    await expect(page.locator('#buyDlg')).toBeHidden(); await expect(page.locator('.toast-region')).toContainText('+฿1,250');
+    const h = await rows(page, 'thstock'), j = await rows(page, 'thjournal');
+    expect(h).toEqual([{ ...HOLD[0], shares: 75 }, HOLD[1], { ...HOLD[2], shares: 225 }]);
+    expect(j.length).toBe(2); expect(j[0]).toEqual(JR[0]);
+    expect(Object.keys(j[1])).toEqual(['sym', 'en', 'ex', 'sh', 'pl', 'ts']); expect(j[1]).toEqual({ sym: 'PTT', en: 37.5, ex: 50, sh: 100, pl: 1250, ts: BUY_NOW });
+    await expect(page.locator('#heldStrip')).toContainText('300'); await expect(page.locator('#heldStrip')).toContainText('฿37.50');
+    await page.goto('/invest-trade-journal.html#th'); await expect(page.locator('#jBox tr[data-ts="' + BUY_NOW + '"]')).toContainText('+฿1,250');
+    expect(errors).toEqual([]);
+  });
+  test('ขายหมดด้วยปุ่มเดียว: หุ้นหายจากที่ถือ ปุ่มขายหาย · หุ้นนอกลงคีย์ globaljournal ที่ยังไม่มี', async ({ page }) => {
+    await open(page, { globalstock: [{ sym: 'AAPL', shares: 0.5, cost: 150, ts: 4 }], thstock: HOLD }, '?sym=AAPL#us');
+    await page.click('#stkSell'); await page.click('[data-all]'); await page.fill('#sellPrice', '140');
+    await expect(page.locator('#buySum .dn')).toHaveText('\u2212$5'); await page.click('#sellSave');
+    await expect(page.locator('#stkSell')).toBeHidden(); await expect(page.locator('#heldCard')).toBeHidden(); await expect(page.locator('#heldStrip')).toBeHidden(); await expect(page.locator('#pfAddThis')).toBeVisible();
+    expect(await rows(page, 'globalstock')).toEqual([]); expect(await rows(page, 'globaljournal')).toEqual([{ sym: 'AAPL', en: 150, ex: 140, sh: 0.5, pl: -5, ts: BUY_NOW }]);
+    expect(await rows(page, 'thstock')).toEqual(HOLD); expect(await raw(page, 'thjournal')).toBeNull();
+  });
+  test('ขายเกิน/ไม่ใส่จำนวน = ไม่บันทึกอะไร · อีกแท็บขายไปก่อน = ใช้จำนวนล่าสุดตอนกดบันทึก', async ({ page }) => {
+    await open(page, { thstock: HOLD, thjournal: JR }); const a = [await raw(page, 'thstock'), await raw(page, 'thjournal')];
+    await page.click('#stkSell'); await page.click('#sellSave'); await expect(page.locator('#buyMsg')).toHaveText('ใส่จำนวนที่ขายให้มากกว่า 0');
+    await page.fill('#sellQty', '401'); await expect(page.locator('#buyMsg')).toHaveText('มีอยู่ 400 หุ้น'); await page.click('#sellSave'); await expect(page.locator('#buyDlg')).toBeVisible();
+    expect([await raw(page, 'thstock'), await raw(page, 'thjournal')]).toEqual(a);
+    await page.fill('#sellQty', '400'); await page.evaluate(() => localStorage.setItem('tanot:invest:thstock', JSON.stringify([{ sym: 'PTT', shares: 10, cost: 30, ts: 1 }])));
+    await page.click('#sellSave'); await expect(page.locator('#buyMsg')).toHaveText('มีอยู่ 10 หุ้น'); expect(await raw(page, 'thjournal')).toBe(a[1]);
+  });
+  for (const j of [JR, null]) test('คีย์ที่สองเขียนไม่ได้ = คืนสมุดเทรดเป็นของเดิม (' + (j ? 'มีของเดิม' : 'ยังไม่เคยมี') + ')', async ({ page }) => {
+    await open(page, Object.assign({ thstock: HOLD }, j && { thjournal: j })); const a = [await raw(page, 'thstock'), await raw(page, 'thjournal')];
+    await page.click('#stkSell'); await page.fill('#sellQty', '100'); await page.fill('#sellPrice', '50');
+    await failOn(page, 'thstock'); await page.click('#sellSave');
+    await expect(page.locator('#buyMsg')).toContainText('บันทึกไม่ได้'); await expect(page.locator('#buyDlg')).toBeVisible(); await expect(page.locator('#sellQty')).toHaveValue('100');
+    expect([await raw(page, 'thstock'), await raw(page, 'thjournal')]).toEqual(a);
+  });
+  test('คีย์แรกเขียนไม่ได้ = ไม่แตะที่ถือ · ล็อตไม่มีต้นทุน = ถามทุนก่อนขาย', async ({ page }) => {
+    await open(page, { thstock: [{ sym: 'PTT', shares: 10, ts: 1 }], thjournal: JR }); const a = [await raw(page, 'thstock'), await raw(page, 'thjournal')];
+    await page.click('#stkSell'); await page.click('[data-all]'); await page.fill('#sellPrice', '50'); await page.click('#sellSave');
+    await expect(page.locator('#buyMsg')).toHaveText('ใส่ทุนเฉลี่ยต่อหุ้นให้มากกว่า 0'); await page.fill('#sellAvg', '20');
+    await failOn(page, 'thjournal'); await page.click('#sellSave'); await expect(page.locator('#buyMsg')).toContainText('บันทึกไม่ได้');
+    expect([await raw(page, 'thstock'), await raw(page, 'thjournal')]).toEqual(a);
+  });
+  test('จอแรก 390px: ราคา คำตอบ ที่ถือ กำไร ปุ่มซื้อ/ขาย อยู่ครบก่อนแถบล่าง · เหตุผลพับไว้กดแล้วกาง', async ({ page }) => {
+    await open(page, { thstock: HOLD });
+    const top = 844 - 64; // แถบล่างของมือถือ
+    for (const id of ['#stkSym', '#px', '#verdictChip', '#heldStrip', '#pfAddThis', '#stkSell']) { const b = await page.locator(id).boundingBox(); expect(b.y + b.height, id).toBeLessThan(top); }
+    await expect(page.locator('#whyBox')).toBeHidden(); await page.click('#verdictChip'); await expect(page.locator('#whyBox')).toBeVisible();
   });
 });

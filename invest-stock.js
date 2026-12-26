@@ -304,7 +304,10 @@
   "colPricePl": "ล่าสุด/กำไร",
   "colChgPl": "เปลี่ยน/%",
   "updatedAgo": "อัปเดต {age}",
-  "pfAddShort": "เข้าพอร์ต",
+  "buyBtn": "ซื้อ",
+  "sellBtn": "ขาย",
+  "worthIt": "น่าซื้อไหม",
+  "lotHead": "รายการที่ซื้อ",
   "newsSaved": "ข่าวที่บันทึกไว้ {age}",
     "showLess": "ย่อรายการ",
   "showAll": "ดูทั้งหมด ({n})",
@@ -333,7 +336,7 @@
   "rngCap": "{days} วัน",
   "cancelBtn": "ยกเลิก",
   "manualTitle": "กรอกราคาเอง",
-  "toolsHead": "เครื่องมือ",
+  "toolsHead": "เพิ่มเติม",
   "companyHead": "ข้อมูลบริษัท",
   "heldHead": "ที่ถืออยู่",
   "watchRemoved": "เลิกติดตาม {sym} แล้ว",
@@ -348,7 +351,6 @@
   "addStock": "เพิ่มหุ้น",
   "holdHead": "หุ้นที่ถืออยู่",
   "tabMine": "หุ้นของฉัน",
-  "whyTitleDefault": "เหตุผลของสัญญาณ",
   "defaultSignal": "สัญญาณ —",
   "defaultSector": "หุ้นไทย",
   "symLabel": "ชื่อย่อหุ้น",
@@ -399,7 +401,7 @@
   "checkBtn": "ตรวจเช็กลิสต์",
           "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
   "pfThPl": "กำไร/ขาดทุน",
-  "pfSellBtn": "ควรขาย?",
+  "pfSellBtn": "ควรขายไหม",
   "pfDelTitle": "ลบ",
   "stockNewsDefault": "ข่าว",
   "oppdayLinkText": "Opportunity Day",
@@ -422,7 +424,7 @@
   "demoBadge": "ข้อมูลตัวอย่าง — ไม่ใช่ราคาจริง (ไว้ฝึกอ่านกราฟ)",
   "pastedBadge": "ราคาที่วางเอง · {days} วัน",
   "realBadgeLabel": "ราคาจริง",
-  "realBadge": "{label} · {status} · {days} วัน",
+  "realBadge": "{status}",
   "staleLatestPrice": "ราคาล่าสุด {age}",
   "legendOpen": "เปิด",
   "legendHigh": "สูง",
@@ -586,7 +588,10 @@
   "colPricePl": "Last · P/L",
   "colChgPl": "Chg · %",
   "updatedAgo": "Updated {age}",
-  "pfAddShort": "Portfolio",
+  "buyBtn": "Buy",
+  "sellBtn": "Sell",
+  "worthIt": "Worth buying?",
+  "lotHead": "Purchases",
   "newsSaved": "Saved {age}",
     "showLess": "Show fewer",
   "showAll": "Show all ({n})",
@@ -615,7 +620,7 @@
   "rngCap": "{days} days",
   "cancelBtn": "Cancel",
   "manualTitle": "Enter prices myself",
-  "toolsHead": "Tools",
+  "toolsHead": "More",
   "companyHead": "Company",
   "heldHead": "My position",
   "watchRemoved": "Stopped watching {sym}",
@@ -630,7 +635,6 @@
   "addStock": "Add stock",
   "holdHead": "Stocks I hold",
   "tabMine": "My stocks",
-  "whyTitleDefault": "Reason for signal",
   "defaultSignal": "Signal —",
   "defaultSector": "Thai stock",
   "symLabel": "Ticker",
@@ -717,7 +721,7 @@
   "pastedBadge": "Pasted price · {days} days",
   "pastedBadge_us": "Self-pasted prices · {days} days",
   "realBadgeLabel": "Real price",
-  "realBadge": "{label} · {status} · {days} days",
+  "realBadge": "{status}",
   "staleLatestPrice": "Latest price {age}",
   "legendOpen": "Open",
   "legendHigh": "High",
@@ -1546,17 +1550,15 @@
   /* ══ ที่ถืออยู่ของหุ้นตัวนี้ ══ */
   function renderHeld() {
     var r = view.sym && book().rows.filter(function (x) { return x.mkt === market && norm(x.sym) === view.sym; })[0];
-    $('heldCard').hidden = !r;
+    $('heldCard').hidden = $('heldStrip').hidden = $('stkSell').hidden = !r;
     if (!r) return;
     $('heldStrip').innerHTML = cell(t('pfSharesLabel'), qtyText(r.qty)) + cell(t('avgCost'), r.avg == null ? '—' : IC.money(r.avg, r.ccy, 2)) +
       cell(t('heldValue'), IC.money(r.value, r.ccy, r.ccy === 'USD' && r.value < 1000 ? 2 : 0), fxSpan(r.value)) +
       (r.pl == null ? cell(t('pfThPl'), '—', esc(r.avg == null ? t('noCost') : t('noPrice'))) : cell(t('pfThPl'), signed(r.pl, r.ccy), pctS(r.plPct) + fxSpan(r.pl), dirCls(r.pl)));
     var lots = lotsOf(view.sym);
-    $('pfBox').classList.toggle('one', lots.length === 1);
-    /* ล็อตเดียว = ตัวเลขซ้ำกับสรุปข้างบน เหลือแค่ปุ่มลบ */
-    $('pfBox').innerHTML = lots.length === 1 ? '<div data-ts="' + esc(lots[0].ts) + '"><button class="btn ghost sm pf-del" type="button">' + esc(t('pfDelTitle')) + '</button></div>' : '<div class="list plain">' + lots.map(function (h) {
+    $('pfBox').innerHTML = '<div class="list plain">' + lots.map(function (h) {
       var n = num(h.shares), c = num(h.cost), pl = r.price != null && c > 0 ? (r.price - c) * n : null;
-      return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div></div>' +
+      return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div><div class="meta">' + esc(IC.date(new Date(h.ts), { day: 'numeric', month: 'short', year: '2-digit' })) + '</div></div>' +
         '<div class="end"><span class="amt pf-pl ' + (pl == null ? '' : dirCls(pl)) + '">' + (pl == null ? '—' : signed(pl, r.ccy)) + '</span><button class="btn ghost icon pf-del" type="button" aria-label="' + esc(t('pfDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div></div>';
     }).join('') + '</div>';
   }
@@ -1618,11 +1620,12 @@
     view = { sym: null, mkt: null, demo: false };
     destroyChart();
     $('shead').style.display = 'none';
-    ['verdictChip', 'whyBox', 'rngBox', 'heldCard', 'companyCard'].forEach(function (id) { $(id).hidden = true; });
+    ['verdictChip', 'whyBox', 'rngBox', 'heldCard', 'heldStrip', 'stkSell', 'companyCard'].forEach(function (id) { $(id).hidden = true; });
+    $('verdictChip').setAttribute('aria-expanded', 'false');
     $('aiSumCard').style.display = $('stockNewsCard').style.display = $('saveBtn').style.display = $('checkResult').style.display = 'none';
     $('riskResult').classList.remove('show');
     ['price', 'hi', 'lo', 'entry', 'stop', 'pasteBox'].forEach(function (id) { $(id).value = ''; });
-    ['calcBox', 'checkBox', 'manualBox', 'fxBox', 'detailsBox'].forEach(function (id) { $(id).open = false; });
+    ['calcBox', 'checkBox', 'manualBox', 'fxBox', 'detailsBox', 'sellCheckBox', 'lotBox', 'companyCard'].forEach(function (id) { $(id).open = false; });
     $('sellBox').innerHTML = ''; $('marketRefresh').disabled = false;
     setStatus('', ''); setManualStatus('');
   }
@@ -1712,7 +1715,8 @@
     $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive, liveErr); });
     $('verdictChip').addEventListener('click', function () { var open = $('verdictChip').getAttribute('aria-expanded') !== 'true'; $('verdictChip').setAttribute('aria-expanded', String(open)); $('whyBox').hidden = !open; });
     $('pfBox').addEventListener('click', function (e) { var b = e.target.closest('.pf-del'); if (b) deleteLot(Number(b.closest('[data-ts]').dataset.ts)); });
-    $('sellCheckBtn').addEventListener('click', doSellCheck);
+    $('sellCheckBox').addEventListener('toggle', function () { if ($('sellCheckBox').open) doSellCheck(); });
+    $('stkSell').addEventListener('click', function () { window.InvestBuy.sell({ mkt: market, sym: view.sym }); });
     $('tfGroup').addEventListener('click', function (e) { var b = e.target.closest('.tf'); if (b) applyTF(+b.getAttribute('data-tf')); });
     $('tgGroup').addEventListener('click', function (e) { var b = e.target.closest('.tg'); if (!b) return; var k = b.getAttribute('data-tg'); tg[k] = !tg[k]; applyToggles(); });
     $('aiSumBtn').addEventListener('click', doAiSummary);
@@ -1752,7 +1756,7 @@
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'stock');
       if (curTab === 'th' || curTab === 'us') {
         if (view.sym || view.demo) {
-          updateStockHead(); renderHeld(); renderCompany(); $('sellBox').innerHTML = '';
+          updateStockHead(); renderHeld(); renderCompany(); if ($('sellCheckBox').open) doSellCheck();
           if (statusKeep) setStatus(statusKeep, statusCls);
           if (view.sym) showStockNews();
           if (lastSeries) useSeries(lastSeries); else renderPrice();

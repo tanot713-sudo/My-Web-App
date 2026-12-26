@@ -1249,6 +1249,29 @@
       return { q: numOr(r.units, 1), c: numOr(r.face, numOr(r.unitPrice, 0) * numOr(r.units, 0)), ts: r.purchDate ? Date.parse(r.purchDate + 'T14:00:00+07:00') : r.ts };
     });
   }
+  /* ขายหุ้น mkt = 'th'|'us' — ทุนต่อหุ้นที่ขาย (en) = ต้นทุนเฉลี่ยถ่วงน้ำหนัก ตัวเดียวกับที่หน้าเว็บแสดง (stockBook)
+     จำนวนที่เหลือตัดจากทุกล็อตตามสัดส่วน ทุนเฉลี่ยของส่วนที่เหลือจึงเท่าเดิม กำไรที่ขายแล้ว + ที่ยังถือ = กำไรทั้งหมด
+     f = { sym, qty, price, avg (ใช้เมื่อมีล็อตที่ไม่ได้บันทึกต้นทุน) } → { err: 'qty'|'over'|'price'|'avg' } หรือ { holds, row (แถวสมุดเทรดรูปแบบเดิม), left } · ไม่แก้ของที่ส่งเข้ามา */
+  function sellHeld(sym, holds) {
+    var lots = (holds || []).filter(function (r) { return r && buySym(r.sym) === buySym(sym) && numOr(r.shares, 0) > 0; }), q = 0, c = 0, blank = false;
+    lots.forEach(function (r) { q += +r.shares; c += r.shares * numOr(r.cost, 0); if (!(numOr(r.cost, 0) > 0)) blank = true; });
+    return { lots: lots, qty: Math.round(q * 1e8) / 1e8, avg: !lots.length || blank ? null : c / q };
+  }
+  function sellRow(f, holds, journal, now) {
+    var h = sellHeld(f.sym, holds), avg = h.avg == null ? f.avg : h.avg, r8 = function (x) { return Math.round(x * 1e8) / 1e8; };
+    if (!(isFinite(f.qty) && f.qty > 0)) return { err: 'qty' };
+    if (f.qty > h.qty) return { err: 'over', have: h.qty };
+    if (!(isFinite(f.price) && f.price > 0)) return { err: 'price' };
+    if (!(isFinite(avg) && avg > 0)) return { err: 'avg' };
+    var left = r8(h.qty - f.qty), rest = left, n = h.lots.length, i = 0, ts = now;
+    var out = left > 0 ? holds.map(function (r) {
+      if (h.lots.indexOf(r) < 0) return r;
+      var s = ++i === n ? r8(rest) : r8(r.shares * left / h.qty); rest -= s;
+      return Object.assign({}, r, { shares: s });
+    }) : holds.filter(function (r) { return h.lots.indexOf(r) < 0; });
+    while ((journal || []).some(function (r) { return r && r.ts === ts; })) ts++;
+    return { holds: out, left: left, row: { sym: buySym(f.sym), en: avg, ex: f.price, sh: f.qty, pl: (f.price - avg) * f.qty, ts: ts } };
+  }
   /* ราคาปิดของวันที่เลือก (วันหยุด = วันทำการก่อนหน้า ไม่เกิน 7 วัน) — นอกช่วงที่มีข้อมูล = null ไม่เดา */
   function closeOn(times, closes, d) {
     for (var i = (times || []).length - 1; i >= 0; i--) {
@@ -1258,7 +1281,7 @@
   }
 
   return {
-    buyTs: buyTs, buySym: buySym, buyRow: buyRow, buyLots: buyLots, closeOn: closeOn, BUY_KEYS: BUY_KEYS,
+    buyTs: buyTs, buySym: buySym, buyRow: buyRow, buyLots: buyLots, sellHeld: sellHeld, sellRow: sellRow, closeOn: closeOn, BUY_KEYS: BUY_KEYS,
     sma: sma, smaSeries: smaSeries, emaSeries: emaSeries, emaLast: emaLast, rsi: rsi, rsiSeries: rsiSeries, macd: macd,
     bollinger: bollinger, atr: atr, supRes: supRes, adx: adx, psar: psar,
     toSeries: toSeries, daysAgoDates: daysAgoDates, parsePaste: parsePaste, demoData: demoData,

@@ -624,7 +624,7 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 [data-invest-key] input[type=number]::-webkit-inner-spin-button{display:none}
 [data-invest-key] .segmented{background:none;border-color:var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
 /* ตัวเลือกย่อยในหน้า (IC.tabs) = ปุ่มสลับของเนื้อหา ไม่ใช่เมนูชั้นที่สาม */
-[data-invest-key] .page > .tabs,[data-invest-key] .stack > .tabs{align-self:flex-start;width:fit-content;max-width:100%;gap:2px;padding:3px;border:1px solid var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
+[data-invest-key] .page > .tabs,[data-invest-key] .stack > .tabs{align-self:flex-start;width:fit-content;max-width:100%;gap:var(--ome-sp-2);padding:3px;border:1px solid var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
 [data-invest-key] :is(.page,.stack) > .tabs > .tab{padding:0 var(--ome-sp-3);border:0;border-radius:var(--ome-radius-sm);margin:0}
 [data-invest-key] :is(.page,.stack) > .tabs > .tab[aria-selected=true]{background:var(--ome-brand-sf);color:var(--iv-ink)}
 [data-invest-key] .segmented > :is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:var(--ome-brand-sf);color:var(--iv-ink);box-shadow:none}
@@ -676,8 +676,8 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 .buy-dlg * + h3{margin-top:var(--ome-sp-5)}
 .buy-chips{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 /* หน้าเลือก: ตัวที่ถือเรียงสองคอลัมน์แบบแถวสมุด · ชนิดอื่นพับไว้ */
-.buy-list{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--ome-sp-5);border-top:2px solid var(--iv-ink)}
-.buy-item{min-height:48px;min-width:0;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--iv-line);color:var(--iv-ink);font:inherit;font-weight:500;text-align:left;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.buy-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--ome-sp-2) var(--ome-sp-5);border-top:2px solid var(--iv-ink)}
+.buy-item{display:block;min-height:44px;min-width:0;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;font-weight:500;text-align:left;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .buy-item:hover{background:var(--iv-wash)}
 .buy-dlg .buy-more{margin-top:var(--ome-sp-3);border-bottom:0}
 /* จอแคบ: กางปฏิทินแล้วเหลือแค่วันที่กับปฏิทิน */

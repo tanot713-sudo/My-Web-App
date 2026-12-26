@@ -55,8 +55,9 @@ const RSS = '<?xml version="1.0"?><rss><channel>' + [
 const TARGETS = [
   ['invest.html'],
   ['invest.html?buy=pick', async (page) => { await page.click('.iv-add'); }], // กล่องลงรายการซื้อ: หน้าเลือก
-  ['invest.html?buy=stock', async (page) => { await page.click('.iv-add'); await page.click('#buyDlg [data-held]'); await page.click('#buyOn'); await page.click('[data-same]'); }],
-  ['invest.html?buy=gsb', async (page) => { await page.click('.iv-add'); await page.click('#buyDlg [data-kind=gsb]'); await page.click('#buyMaturity'); await page.click('#buySave'); }],
+  ['invest.html?buy=stock', async (page) => { await page.click('.iv-add'); await page.click('#buyDlg [data-held]'); await page.click('[data-same]'); await page.click('#buyOn'); }],
+  ['invest.html?buy=gsb', async (page) => { await page.click('.iv-add'); await page.click('.buy-more summary'); await page.click('#buyDlg [data-kind=gsb]'); await page.click('#buyMaturity'); await page.click('#buySave'); }],
+  ['invest-stock.html?sym=PTT&sell=1#th', async (page) => { await page.click('#stkSell'); await page.click('[data-all]'); }], // กล่องขาย
   ['invest-stock.html#th', async (page) => { await page.waitForSelector('#holdRows', { timeout: 8000 }); }], // หน้ารวม
   ['invest-stock.html?sym=PTT#th', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); await page.click('#calcBtn'); await page.click('#checkBtn'); }],
   ['invest-stock.html?sym=AAPL#us', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); }],
@@ -216,7 +217,7 @@ for (const target of TARGETS) {
     expect(errors).toEqual([]);
   });
 
-  if (!/buy=/.test(target[0])) test(`invest-data live switch: ${target[0]}`, /* กล่อง modal บังปุ่มสลับภาษา สลับทั้งที่กล่องเปิดอยู่ไม่ได้ */ async ({ page }) => {
+  if (!/buy=|sell=/.test(target[0])) test(`invest-data live switch: ${target[0]}`, /* กล่อง modal บังปุ่มสลับภาษา สลับทั้งที่กล่องเปิดอยู่ไม่ได้ */ async ({ page }) => {
     // th → en → th จาก OME_LANG.set โดยไม่โหลดหน้าใหม่ (ฟังผ่าน OME_LANG.onChange ที่ InvestCore): en ไทยหลุด 0, กลับไทยแล้วข้อความไทยกลับมา
     const errors = await open(page, target, { theme: 'light', width: 1100, lang: 'th' });
     await page.evaluate(() => { window.__noReload = 1; window.OME_LANG.set('en'); });

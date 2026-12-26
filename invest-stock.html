@@ -37,10 +37,6 @@
 .hold-sum .s:empty{display:none}
 .hold-sum .strip-cell .v,#heldStrip .v{font-size:var(--ome-fs-base)}
 #pfBox .title,#pfBox .amt{font-weight:400}
-.held-act{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);justify-content:space-between}
-#pfBox{flex:1 0 100%}
-#pfBox.one{flex:none;order:1}
-#pfBox.one .pf-del{color:var(--ome-err-ink)}
 #holdNote .badge{margin-right:var(--ome-sp-2)}
 /* แถวหุ้น: ชื่อ | กราฟ 5 วัน | ตัวเลข 2 คอลัมน์กว้างคงที่ (ล่าสุด เปลี่ยน / กำไร %) — หัวกลุ่มใช้กริดเดียวกันจึงตรงแนวทุกแถว */
 .stock-row,.stock-group{display:flex;align-items:center;gap:var(--ome-sp-3);font-variant-numeric:tabular-nums}
@@ -66,17 +62,25 @@
 #watchBox .sub-head{margin-top:0}
 
 /* หัวหุ้น */
-.stock-bar{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap}
 #watchBtn[aria-pressed="true"] .ome-icon{fill:currentColor}
-.shead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ome-sp-3)}
+.shead{display:flex;align-items:center;gap:var(--ome-sp-2)}
+.shead #backBtn{margin-left:-10px}
 .sid{min-width:0;flex:1}
 .sid h1{font-size:var(--ome-fs-xl);margin:0}
 #stkSym:focus-visible{outline:none!important}
-.sid .nm{font-size:var(--ome-fs-sm);color:var(--ome-text-2);margin-bottom:6px}
-.chip .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
+.sid .nm{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
+#stkName:not(:empty) + #stkSector:not([hidden])::before{content:" · "}
+.verdict-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ome-sp-3);width:100%;min-height:52px;padding:var(--ome-sp-2) 0;background:none;border:0;border-block:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;text-align:left;cursor:pointer}
+.verdict-row[hidden]{display:none}
+.verdict-row .a{display:flex;align-items:center;justify-content:flex-end;gap:var(--ome-sp-2)}
+.verdict-row b{font-weight:600}
+.verdict-row .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
+.verdict-row .ome-icon{color:var(--iv-mut)}
+.verdict-row[aria-expanded=true] .ome-icon{transform:rotate(180deg)}
+.trade-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
 #checkBtn{margin-top:var(--ome-sp-2)}
-#verdictChip{align-self:flex-start;max-width:100%;height:auto;min-height:40px;white-space:normal;text-align:left}
-.pxblock{text-align:right;margin-left:auto}
+.pxblock{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--ome-sp-3)}
+.pxblock .mini{flex:1 0 100%}
 .pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pxblock .delta{font-size:var(--ome-fs-sm);font-weight:400;font-variant-numeric:tabular-nums}
 .mini{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
@@ -87,7 +91,7 @@
 .rng-bar i{position:absolute;top:50%;width:4px;height:18px;margin:-9px 0 0 -2px;background:var(--iv-ink)}
 .rng-cap{grid-column:1/-1;text-align:center;font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
 .whybox{font-size:var(--ome-fs-sm)}
-.whybox ul{margin:4px 0 0;padding-left:18px;line-height:1.7}
+.whybox ul{margin:var(--ome-sp-2) 0 0;padding-left:18px;line-height:1.7}
 .fx-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:4px}
 .scan-filter{display:inline-flex;align-items:center;gap:6px;font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
 .scan-filter input{width:15px;height:15px;accent-color:var(--ome-accent)}
@@ -107,6 +111,7 @@
 /* กราฟ */
 .chart-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .tg-group{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
+@media(max-width:700px){.tg-group .chip{min-width:40px;padding-inline:7px}}
 .lw-legend{font-size:var(--ome-fs-sm);color:var(--iv-mut);min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
 .lw-legend span{white-space:nowrap}
 .lw-chart{width:100%;height:300px}
@@ -218,55 +223,36 @@
     </section>
   </div>
 
-  <!-- รายละเอียดหุ้นที่แตะ: ราคา → ที่ถืออยู่ → กราฟ → ข่าว → บริษัท/AI → เครื่องมือ -->
+  <!-- รายละเอียดหุ้นที่แตะ: จอแรก = ราคา คำตอบ ที่ถือ ซื้อ/ขาย → กราฟ → ที่ถืออยู่ → ข่าว/AI → พับไว้: บริษัท เครื่องมือ -->
   <div class="stack" id="viewStock" hidden>
-    <div class="stock-bar">
-      <button class="btn ghost" id="backBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg><span data-i18n="tabMine">หุ้นของฉัน</span></button>
-      <div class="row">
-        <button class="btn icon" id="marketRefresh" type="button" data-i18n-aria="refreshPrices" aria-label="อัปเดตราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
-        <button class="btn icon" id="watchBtn" type="button" aria-pressed="false" data-i18n-aria="watchHead" aria-label="ติดตาม"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg></button>
-        <button class="btn" id="pfAddThis" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddShort">เข้าพอร์ต</span></button>
-      </div>
-    </div>
-
     <section class="card" id="priceCard">
       <div class="stack">
         <div class="shead" id="shead" style="display:none">
+          <button class="btn ghost icon" id="backBtn" type="button" data-i18n-aria="tabMine" aria-label="หุ้นของฉัน"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>
           <div class="sid">
             <h1 id="stkSym" tabindex="-1">—</h1>
-            <div class="nm" id="stkName"></div>
-            <span class="badge" id="stkSector">—</span>
+            <div class="nm"><span id="stkName"></span><span id="stkSector"></span></div>
           </div>
-          <div class="pxblock">
-            <div class="big" id="px">—</div>
-            <div class="delta" id="chg">—</div>
-            <div class="mini" id="priceFx"></div>
-          </div>
+          <button class="btn ghost icon" id="watchBtn" type="button" aria-pressed="false" data-i18n-aria="watchHead" aria-label="ติดตาม"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-star"/></svg></button>
+          <button class="btn ghost icon" id="marketRefresh" type="button" data-i18n-aria="refreshPrices" aria-label="อัปเดตราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
         </div>
-        <div class="mini" id="pxAsOf"></div>
-        <div class="rng" id="rngBox" hidden>
-          <span class="n" id="rngLo"></span>
-          <span class="rng-bar" id="rngBar" role="img"><i id="rngDot"></i></span>
-          <span class="n" id="rngHi"></span>
-          <span class="rng-cap" id="rngCap"></span>
+        <div class="pxblock">
+          <span class="big" id="px">—</span><span class="delta" id="chg"></span>
+          <div class="mini" id="priceFx"></div>
+          <div class="mini" id="pxAsOf"></div>
         </div>
         <div class="status" id="fetchStatus" role="status"></div>
-        <button class="chip" id="verdictChip" type="button" aria-expanded="true" aria-controls="whyBox" hidden>
-          <span class="dot" id="verdictDot"></span><span id="verdictTxt" data-i18n="defaultSignal">สัญญาณ —</span>
-        </button>
-        <div class="whybox" id="whyBox" hidden>
-          <strong data-i18n="whyTitleDefault">เหตุผลของสัญญาณ</strong>
-          <ul id="whyList"></ul>
+        <div class="verdict-box">
+          <button class="list-row verdict-row" id="verdictChip" type="button" aria-expanded="false" aria-controls="whyBox" hidden>
+            <span class="k" data-i18n="worthIt">น่าซื้อไหม</span><span class="a"><span class="dot" id="verdictDot"></span><b id="verdictTxt" data-i18n="defaultSignal">สัญญาณ —</b></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg>
+          </button>
+          <div class="whybox" id="whyBox" hidden><ul id="whyList"></ul></div>
         </div>
-      </div>
-    </section>
-
-    <section class="card" id="heldCard" hidden>
-      <h2 data-i18n="heldHead">ที่ถืออยู่</h2>
-      <div class="stack">
-        <div class="strip four" id="heldStrip"></div>
-        <div class="held-act"><div id="pfBox"></div><button class="btn sm pf-sell" id="sellCheckBtn" type="button" data-i18n="pfSellBtn">ควรขาย?</button></div>
-        <div id="sellBox"></div>
+        <div class="strip four" id="heldStrip" hidden></div>
+        <div class="trade-row">
+          <button class="btn primary" id="pfAddThis" type="button" data-i18n="buyBtn">ซื้อ</button>
+          <button class="btn" id="stkSell" type="button" data-i18n="sellBtn" hidden>ขาย</button>
+        </div>
       </div>
     </section>
 
@@ -290,10 +276,24 @@
         <div class="lw-legend" id="lwLegend"></div>
         <div class="lw-chart" id="lwChart"></div>
         <div class="lw-rsi" id="lwRsi" style="display:none"></div>
+        <div class="rng" id="rngBox" hidden>
+          <span class="n" id="rngLo"></span>
+          <span class="rng-bar" id="rngBar" role="img"><i id="rngDot"></i></span>
+          <span class="n" id="rngHi"></span>
+          <span class="rng-cap" id="rngCap"></span>
+        </div>
         <details class="disclosure" id="detailsBox" style="display:none">
           <summary data-i18n="techDetailsSummary">รายละเอียดทางเทคนิค</summary>
           <div class="disclosure-body"><div class="det-kv" id="detKv"></div></div>
         </details>
+      </div>
+    </section>
+
+    <section class="card" id="heldCard" hidden>
+      <h2 data-i18n="heldHead">ที่ถืออยู่</h2>
+      <div class="stack">
+        <details class="disclosure" id="sellCheckBox"><summary id="sellCheckBtn" data-i18n="pfSellBtn">ควรขายไหม</summary><div class="disclosure-body" id="sellBox"></div></details>
+        <details class="disclosure" id="lotBox"><summary data-i18n="lotHead">รายการที่ซื้อ</summary><div class="disclosure-body" id="pfBox"></div></details>
       </div>
     </section>
 
@@ -308,11 +308,6 @@
       </div>
     </section>
 
-    <section class="card" id="companyCard" hidden>
-      <h2 data-i18n="companyHead">ข้อมูลบริษัท</h2>
-      <div id="companyBox"></div>
-    </section>
-
     <!-- สรุปหุ้นด้วย AI (คลาวด์อย่างเดียว — ซ่อนเมื่อไม่ใช่ pages.dev) -->
     <section class="card" id="aiSumCard" style="display:none">
       <h2 data-i18n="aiSumTitle">สรุปหุ้นด้วย AI</h2>
@@ -324,8 +319,9 @@
     </section>
 
     <section class="card" id="toolsCard">
-      <h2 data-i18n="toolsHead">เครื่องมือ</h2>
+      <h2 data-i18n="toolsHead">เพิ่มเติม</h2>
       <div class="stack">
+      <details class="disclosure" id="companyCard" hidden><summary data-i18n="companyHead">ข้อมูลบริษัท</summary><div class="disclosure-body" id="companyBox"></div></details>
       <details class="disclosure" id="calcBox">
         <summary data-i18n="step2Title">ซื้อได้เท่าไร</summary>
         <div class="disclosure-body stack">

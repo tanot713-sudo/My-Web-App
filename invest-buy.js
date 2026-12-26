@@ -2,6 +2,7 @@
    Tanot — การลงทุน · กล่องลงรายการซื้อ (ใช้ร่วม 9 ชนิด — docs/invest-redesign.md รอบ 2)
    • InvestBuy.open({ kind, sym }) — ไม่ส่ง kind = เลือกก่อนว่าซื้ออะไร (ตัวที่ถืออยู่ขึ้นก่อน · kinds = จำกัดชนิด) · ปุ่ม [data-buy="<ชนิด>"|"*"] เปิดให้เอง
    • เขียนคีย์เดิมรูปแบบเดิมทุกฟิลด์ผ่าน InvestCalc.buyRow: อ่านสด → เพิ่มท้าย → เขียน · เสร็จแล้วยิง event 'invest:buy' ที่ document
+   • InvestBuy.sell({ mkt: 'th'|'us', sym }) — กล่องขายหุ้น: ตัดจำนวนที่ถือ + ลงสมุดเทรด (สองคีย์ ไม่ครบคู่ = คืนของเดิม) สูตรอยู่ที่ InvestCalc.sellRow
    • ราคาเติมจากราคาปิดของวันที่เลือก (หุ้น/บิตคอยน์จาก series 1 ปี · ทอง/NAV เฉพาะวันนี้) ไม่มีข้อมูล = เว้นว่าง · ค่าที่พิมพ์เองไม่ถูกทับ
    ══════════════════════════════════════════════════════════════════ */
 (function () {
@@ -19,6 +20,7 @@
       unitPrice: 'ราคาต่อหน่วย (฿)', units: 'จำนวนหน่วย', drawFreq: 'ออกรางวัล', d1: 'ทุกวันที่ 16', d2: 'วันที่ 1 และ 16', ev: 'ค่าคาดหวัง/หน่วย/งวด',
       same: 'เท่าครั้งก่อน {n}', pxClose: 'ราคาปิด {d}', pxNow: 'ราคาล่าสุด', pxLoad: 'กำลังหาราคา', pxNone: 'ไม่มีราคาของวันนี้ในระบบ', navSaved: 'NAV ที่บันทึกไว้',
       paid: 'รวมเงิน', newQty: 'ถือรวม', newAvg: 'ทุนเฉลี่ยใหม่', uShare: 'หุ้น', uUnit: 'หน่วย', uBaht: 'บาททอง',
+      sellTitle: 'ขาย {x}', sellQty: 'จำนวนที่ขาย', sellPrice: 'ราคาขายต่อหุ้น ({c})', sellAvg: 'ทุนเฉลี่ยต่อหุ้น ({c})', sellAll: 'ทั้งหมด {n}', sellSave: 'บันทึกการขาย', got: 'ได้เงิน', gain: 'กำไร', loss: 'ขาดทุน', left: 'เหลือ', sold: 'ขาย {x} {n} หุ้นแล้ว · {r}', eOver: 'มีอยู่ {n} หุ้น', eHalf: 'ลงสมุดเทรดแล้ว แต่จำนวนที่ถือยังไม่ลด พื้นที่ในเครื่องเต็ม',
       eDate: 'เลือกวันที่ซื้อ', eSym: 'ใส่ชื่อหุ้น', eName: 'ใส่ชื่อ', eMaturity: 'วันครบกำหนดต้องอยู่หลังวันที่ซื้อ', eNum: 'ใส่{x}ให้มากกว่า 0', eCoupon: 'ใส่ดอกเบี้ยต่อปี', eWrite: 'บันทึกไม่ได้ พื้นที่ในเครื่องเต็ม', done: 'ลงแล้ว {x} · {d}'
     },
     en: {
@@ -32,10 +34,12 @@
       unitPrice: 'Price per unit (฿)', units: 'Units', drawFreq: 'Prize draw', d1: 'The 16th', d2: 'The 1st, 16th', ev: 'Expected/unit/draw',
       same: 'Same as last: {n}', pxClose: 'Close on {d}', pxNow: 'Latest price', pxLoad: 'Finding the price', pxNone: 'No price on file for this day', navSaved: 'Saved NAV',
       paid: 'Total paid', newQty: 'You will hold', newAvg: 'New average cost', uShare: 'shares', uUnit: 'units', uBaht: 'baht-weight',
+      sellTitle: 'Sell {x}', sellQty: 'Shares to sell', sellPrice: 'Sale price per share ({c})', sellAvg: 'Average cost per share ({c})', sellAll: 'All {n}', sellSave: 'Record sale', got: 'You receive', gain: 'Profit', loss: 'Loss', left: 'Remaining', sold: 'Sold {n} {x} · {r}', eOver: 'You hold {n} shares', eHalf: 'The journal was updated but your holding was not: this device is out of storage',
       eDate: 'Choose the purchase date', eSym: 'Enter the symbol', eName: 'Enter a name', eMaturity: 'Maturity must be after the purchase date', eNum: '{x} must be more than 0', eCoupon: 'Enter the yearly interest', eWrite: 'Could not save: this device is out of storage', done: 'Recorded {x} · {d}'
     }
   });
   var t = L.t, KINDS = ['stockTh', 'stockUs', 'fundTh', 'fundGlobal', 'gold', 'crypto', 'bond', 'gsb', 'baac'];
+  var sell = null; // กล่องขายที่เปิดอยู่ (null = กล่องซื้อ)
   var dlg = null, kinds = KINDS, kind = null, vals = null, cal = null, touched = false, picked = false, priceSeq = 0;
   function $(id) { return dlg.querySelector('#' + id); }
   function icon(n) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>'; }
@@ -66,9 +70,9 @@
   }
   function drawPick() {
     var held = heldItems(); kind = null;
-    var kindBtns = '<div class="buy-list">' + kinds.filter(function (k) { return k !== 'crypto' || !list(k).length; }).map(function (k) { return '<button type="button" class="buy-item" data-kind="' + k + '">' + esc(cap(t(k))) + '</button>'; }).join('') + '</div>';
+    var kindBtns = '<div class="buy-list">' + kinds.filter(function (k) { return k !== 'crypto' || !list(k).length; }).map(function (k) { return '<button type="button" class="list-row buy-item" data-kind="' + k + '">' + esc(cap(t(k))) + '</button>'; }).join('') + '</div>';
     dlg.innerHTML = '<div class="dialog-head"><h2 id="buyTitle">' + esc(t('pickTitle')) + '</h2></div><div class="dialog-body">' +
-      (held.length ? '<h3>' + esc(t('held')) + '</h3><div class="buy-list" data-i18n-skip>' + held.map(function (o, i) { return '<button type="button" class="buy-item" data-held="' + i + '">' + esc(o.l) + '</button>'; }).join('') + '</div>' +
+      (held.length ? '<h3>' + esc(t('held')) + '</h3><div class="buy-list" data-i18n-skip>' + held.map(function (o, i) { return '<button type="button" class="list-row buy-item" data-held="' + i + '">' + esc(o.l) + '</button>'; }).join('') + '</div>' +
         (kinds.length > 2 ? '<details class="disclosure buy-more"><summary>' + esc(t('other')) + '</summary>' + kindBtns + '</details>' : '<h3>' + esc(t('other')) + '</h3>' + kindBtns) : kindBtns) +
       '</div><div class="dialog-foot"><button type="button" class="btn" data-close>' + esc(t('cancel')) + '</button></div>';
     dlg._held = held;
@@ -232,6 +236,7 @@
     fillPrice(); sum();
   }
   function sum() {
+    if (sell) return sellSum();
     var k = realKind(), f = read(), h = [], cur = k === 'stockUs' || k === 'crypto' ? '$' : '฿';
     function m(n, d) { return cur + nice(n, d); }
     if (k === 'gsb' || k === 'baac') { if (f.unitPrice > 0 && f.units > 0) h.push([t('paid'), m(f.unitPrice * f.units, 2)]); }
@@ -251,6 +256,8 @@
   var ERR = { sym: ['buySymbol', 'eSym'], name: ['buyName', 'eName'], date: ['buyOn', 'eDate'], maturity: ['buyMaturity', 'eMaturity'], coupon: ['buyCoupon', 'eCoupon'], qty: ['buyQty'], price: ['buyPrice'], amt: ['buyAmt'], face: ['buyFace'], unitPrice: ['buyUnitPrice'], units: ['buyUnits'] };
   function save(e) {
     e.preventDefault();
+    if (!dlg.open) return; // กดซ้ำหลังบันทึกแล้ว
+    if (sell) return sellSave();
     if (cal && !wide()) closeCal(); // ช่องที่ต้องแก้ถูกพับอยู่ใต้ปฏิทิน
     var k = realKind(), a = list(k), r = Calc.buyRow(k, read(), a, Date.now());
     if (r.err) {
@@ -263,6 +270,49 @@
     dlg.close();
     window.tanotToast(t('done', { x: nm, d: d }), 'ok');
     document.dispatchEvent(new CustomEvent('invest:buy', { detail: { kind: k, row: r.row } }));
+  }
+
+  /* ── ขายหุ้น ── */
+  function sellRead() { return { sym: sell.sym, qty: IC.num(v('sellQty')), price: IC.num(v('sellPrice')), avg: IC.num(v('sellAvg')) }; }
+  function plText(pl) { return (pl >= 0 ? '+' : '\u2212') + sell.cur + nice(Math.abs(Math.round(pl * 100) / 100), 2); }
+  function drawSell(o) {
+    var us = o.mkt === 'us', key = P + Calc.BUY_KEYS[us ? 'stockUs' : 'stockTh'], h = Calc.sellHeld(o.sym, IC.lsJson(key) || []);
+    if (!h.qty) return false;
+    kind = null; cal = null; touched = true; dlg.classList.remove('picking');
+    sell = { sym: Calc.buySym(o.sym), key: key, jkey: P + Calc.JOURNAL_KEYS[o.mkt], cur: us ? '$' : '฿', done: false };
+    var q = Calc.cachedQuote(IC.lsJson, us ? sell.sym : sell.sym + '.BK');
+    dlg.innerHTML = '<form method="dialog" novalidate><div class="dialog-head"><h2 id="buyTitle">' + esc(t('sellTitle', { x: sell.sym })) + '</h2></div><div class="dialog-body"><div class="buy-fields">' +
+      numIn('sellQty', t('sellQty')) + '<div><button type="button" class="chip" data-all="' + h.qty + '">' + esc(t('sellAll', { n: nice(h.qty, 8) })) + '</button></div>' +
+      numIn('sellPrice', t('sellPrice', { c: sell.cur }), q ? Math.round(q.price * 1e4) / 1e4 : null) + (h.avg == null ? numIn('sellAvg', t('sellAvg', { c: sell.cur })) : '') +
+      '<p class="buy-px" id="buyPx" role="status">' + (q ? esc(q.day === today() ? t('pxNow') : t('pxClose', { d: dShort(q.day) })) : '') + '</p><div class="buy-sum" id="buySum"></div></div></div><p class="form-msg" id="buyMsg" role="alert"></p>' +
+      '<div class="dialog-foot"><button type="button" class="btn" data-close>' + esc(t('cancel')) + '</button><button type="submit" class="btn primary" id="sellSave">' + esc(t('sellSave')) + '</button></div></form>';
+    return true;
+  }
+  function sellSum() {
+    var f = sellRead(), r = Calc.sellRow(f, IC.lsJson(sell.key) || [], [], 0), h = [];
+    if (r.err === 'over') $('buyMsg').textContent = t('eOver', { n: nice(r.have, 8) });
+    if (!r.err) h = [[t('got'), sell.cur + nice(f.qty * f.price, 2)], [t(r.row.pl >= 0 ? 'gain' : 'loss'), plText(r.row.pl), r.row.pl >= 0 ? 'up' : 'dn'], [t('left'), nice(r.left, 8) + ' ' + t('uShare')]];
+    $('buySum').innerHTML = h.map(function (x) { return '<div><span>' + esc(x[0]) + '</span><b' + (x[2] ? ' class="' + x[2] + '"' : '') + '>' + esc(x[1]) + '</b></div>'; }).join('');
+  }
+  /* สมุดเทรดก่อน (คีย์ที่โตขึ้น) แล้วค่อยลดที่ถือ — ขั้นที่สองไม่ผ่าน = คืนสมุดเทรดเป็นของเดิมทุกตัวอักษร */
+  function sellSave() {
+    var f = sellRead(), holds = IC.lsJson(sell.key), raw = localStorage.getItem(sell.jkey), jr = IC.lsJson(sell.jkey);
+    if (!Array.isArray(holds)) holds = []; if (!Array.isArray(jr)) jr = [];
+    var r = Calc.sellRow(f, holds, jr, Date.now()), msg = $('buyMsg');
+    if (r.err) {
+      var el = $({ price: 'sellPrice', avg: 'sellAvg' }[r.err] || 'sellQty');
+      msg.textContent = r.err === 'over' ? t('eOver', { n: nice(r.have, 8) }) : t('eNum', { x: el ? el.closest('.field').querySelector('label').textContent.replace(/\s*\(.*\)$/, '') : '' });
+      if (el) el.focus(); return;
+    }
+    if (!IC.lsSet(sell.jkey, jr.concat([r.row]))) { msg.textContent = t('eWrite'); return; }
+    if (!IC.lsSet(sell.key, r.holds)) {
+      var back = true;
+      try { if (raw === null) localStorage.removeItem(sell.jkey); else localStorage.setItem(sell.jkey, raw); } catch (e) { back = false; }
+      msg.textContent = t(back ? 'eWrite' : 'eHalf'); return;
+    }
+    dlg.close();
+    window.tanotToast(t('sold', { x: sell.sym, n: nice(f.qty, 8), r: t(r.row.pl >= 0 ? 'gain' : 'loss') + ' ' + plText(r.row.pl) }), 'ok');
+    document.dispatchEvent(new CustomEvent('invest:buy', { detail: { sell: r.row } }));
   }
 
   function build() {
@@ -280,6 +330,7 @@
       if (a.mon) { moveMon(+a.mon); drawCal(); return dlg.querySelector('[data-mon="' + a.mon + '"]').focus(); }
       if (a.d) return pickDay(a.d);
       if (a.yrs) { vals.maturity = Calc.ymd(Calc.addMonths(dt(vals.date), 12 * a.yrs)); $('buyMsg').textContent = ''; if (cal && cal.id === 'buyMaturity') openCal('buyMaturity'); return drawDates(); }
+      if (a.all) { $('sellQty').value = a.all; $('buyMsg').textContent = ''; return sum(); }
       if (a.same) { ($('buyQty') || $('buyAmt')).value = a.same; $('buyMsg').textContent = ''; return sum(); }
     });
     dlg.addEventListener('input', function (e) {
@@ -308,9 +359,13 @@
   }
   window.InvestBuy = {
     open: function (o) {
-      o = o || {}; if (!dlg) build();
+      o = o || {}; if (!dlg) build(); sell = null;
       picked = !o.kind; kinds = o.kinds || KINDS;
       if (o.kind) dlg.showModal(), start(o); else { drawPick(); dlg.showModal(); }
+    },
+    sell: function (o) {
+      if (!dlg) build();
+      if (drawSell(o)) { dlg.showModal(); (wide() ? $('sellQty') : dlg.querySelector('[data-all]')).focus(); }
     }
   };
   document.addEventListener('click', function (e) {
