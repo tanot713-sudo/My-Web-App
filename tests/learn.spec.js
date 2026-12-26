@@ -170,7 +170,7 @@ async function openWith(page, path, seed) {
   }, seed);
   await page.clock.setFixedTime(NOW);
   await page.goto(path, { waitUntil: 'load' });
-  await page.waitForSelector('nav.ome-nav', { state: path === '/typing.html' ? 'attached' : 'visible' }); // หน้าเกมซ่อนแถบเว็บ
+  await page.waitForSelector('nav.ome-nav', { state: /typing|music\.html/.test(path) ? 'attached' : 'visible' }); // หน้าเกมซ่อนแถบเว็บ
   return errors;
 }
 const summary = (p) => p.evaluate(() => window.LearnCore.summary());

@@ -63,6 +63,44 @@
     return n ? { won: w, known: n, rate: w / n } : null;
   }
 
+  /* ผลจริงเทียบประเมิน: a = {labor, outsource, materials, running} เท่าที่กรอก · ยอดรวม/กำไรจริงมีเมื่อครบทุกหมวดเท่านั้น (null = ยังไม่ครบ) */
+  function actual(d, a) {
+    var p = price(d), rows = p.groups.map(function (g) { var r = a && isFinite(a[g.key]) && a[g.key] != null ? +a[g.key] : null; return { key: g.key, est: g.amount, real: r, diff: r == null ? null : r - g.amount }; });
+    var full = rows.every(function (r) { return r.real != null; }), cost = full ? sum(rows.map(function (r) { return r.real; })) : null;
+    return { rows: rows, est: p, cost: cost, profit: full ? p.exVat - cost : null, margin: full && p.exVat > 0 ? (p.exVat - cost) / p.exVat : null };
+  }
+  /* เทียบ 2 งาน → [{key, head?, rows}] เฉพาะบรรทัดที่ต่างตามความละเอียดที่เห็นบนจอ · a/b = null เมื่องานนั้นไม่มีบรรทัดนี้
+     up: 1 = มากขึ้นดี, -1 = มากขึ้นแย่, 0 = เป็นกลาง · รายการย่อยเรียงตามผลต่างมากสุด */
+  function diff(x, y) {
+    var p = price(x), q = price(y), out = [];
+    function row(key, a, b, up, o) { return Object.assign({ key: key, a: a, b: b, up: up }, o); }
+    function differs(r) { var z = r.pct ? 1000 : 1; return (r.a == null) !== (r.b == null) || Math.round(r.a * z) !== Math.round(r.b * z) || r.ca !== r.cb; }
+    function big(r) { return Math.abs((r.b || 0) - (r.a || 0)); }
+    function match(A, B, up) { // [{key|name, v, n?}] จับคู่ด้วยชื่อ ชื่อซ้ำในงานเดียวกันรวมยอด
+      var m = {}, order = [];
+      [A, B].forEach(function (L, i) {
+        L.forEach(function (l) {
+          var id = l.key ? 'k:' + l.key : 'n:' + l.name, s = i ? 'b' : 'a', r = m[id];
+          if (!r) { r = m[id] = row(l.key, null, null, up, { name: l.name }); order.push(r); }
+          r[s] = (r[s] || 0) + l.v; if (l.n != null) r['c' + s] = (r['c' + s] || 0) + l.n;
+        });
+      });
+      return order.filter(differs).sort(function (r, s) { return big(s) - big(r); });
+    }
+    function put(key, rows, head) { if (rows.length || (head && differs(head))) out.push({ key: key, head: head || null, rows: rows }); }
+    var s = travel(x), t = travel(y);
+    put('sum', [row('exVat', p.exVat, q.exVat, 0), row('cost', p.cost, q.cost, -1), row('profit', p.profit, q.profit, 1), row('margin', p.margin, q.margin, 1, { pct: true }), row('term', x.job.months, y.job.months, 0),
+      row('hours', sum(months(x)), sum(months(y)), 0), row('places', x.places.length, y.places.length, 0), row('out', s.rounds, t.rounds, 0), row('dist', s.km, t.km, 0)].filter(differs));
+    p.groups.forEach(function (g) {
+      var h = q.groups.filter(function (k) { return k.key === g.key; })[0], L = function (k) { return k.lines.map(function (l) { return { key: l.key, name: l.name, v: l.amount, n: g.key === 'labor' ? l.count : null }; }); };
+      put(g.key, match(L(g), L(h), -1), row(g.key, g.amount, h.amount, -1));
+    });
+    function sys(d) { return d.hours.systems.map(function (k) { return { name: k.name, v: sum(k.months) }; }); }
+    function site(d) { return d.places.map(function (k) { return { name: k.name, v: k.day + k.night }; }); }
+    put('bySystem', match(sys(x), sys(y), 0)); put('bySite', match(site(x), site(y), 0));
+    return out;
+  }
+
   function months(d) { return d.hours.day.map(function (v, i) { return v + d.hours.night[i]; }); }
 
   /* เดือนที่งานมากสุด · flat = ต่างจากเดือนน้อยสุดไม่เกิน 10% ของค่าเฉลี่ย (หัวสไลด์เขียนว่า "ใกล้กันทุกเดือน" ได้) */
@@ -119,5 +157,5 @@
     return t;
   }
 
-  return { sum: sum, price: price, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, peak: peak, xy: xy, stops: stops, fit: fit, spread: spread, dot: dot, trip: trip, travel: travel };
+  return { sum: sum, price: price, actual: actual, diff: diff, priceFor: priceFor, range: range, cellValue: cellValue, mismatch: mismatch, low: low, wins: wins, months: months, peak: peak, xy: xy, stops: stops, fit: fit, spread: spread, dot: dot, trip: trip, travel: travel };
 });

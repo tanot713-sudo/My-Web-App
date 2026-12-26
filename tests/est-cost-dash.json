@@ -3,14 +3,6 @@
  "errors": [],
  "warnings": [
   {
-   "kind": "headcount",
-   "n": 2,
-   "items": [
-    "management_group",
-    "project_leader"
-   ]
-  },
-  {
    "kind": "noActivity",
    "n": 11,
    "items": [

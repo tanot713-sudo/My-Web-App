@@ -109,6 +109,11 @@ for (const motion of /** @type {const} */ (['no-preference', 'reduce'])) {
     await page.evaluate(() => { location.href = 'budget.html'; });
     await page.waitForURL(/budget/);
     await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__vt)).toBe(motion !== 'reduce');
+    // กฎต้องมาก่อน theme.css — ไม่งั้นเฟรมแรกของหน้าใหม่บางครั้งมาก่อนกฎถูกใช้
+    expect(await page.evaluate(() => {
+      const css = [...document.querySelectorAll('style, link[href="theme.css"]')];
+      return css.findIndex((e) => /@view-transition/.test(e.textContent || '')) < css.findIndex((e) => e.tagName === 'LINK') && css.some((e) => /@view-transition/.test(e.textContent || ''));
+    })).toBe(true);
     await page.locator('.tab').nth(1).click(); // กดได้ทันทีหลังเปลี่ยนหน้า
   });
 }

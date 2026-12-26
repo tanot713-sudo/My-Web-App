@@ -200,7 +200,7 @@ const openSheet = async (page, name, rows) => {
   await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
   await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length);
   if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn');
-  await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible();
+  await expect(page.locator('#rdView :is(.rv-kpi,.kp-gv)').first()).toBeVisible();
 };
 const at = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h || 9));
 const MNT = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'ประเภทอุปกรณ์', 'ความเร่งด่วน', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'Downtime', 'ค่าอะไหล่', 'สถานะ', 'ผู้รับผิดชอบ', 'จังหวัด', 'สถานที่', 'อาคาร', 'ชั้น', 'ห้อง'],
@@ -253,7 +253,7 @@ test('ทุกแบบรายงานเปิดได้ และไม�
   for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
     await openSheet(page, k, rdSheet(k));
     await page.evaluate((v) => { const A = window.TanotDashboard; A.getState().domainOverride = v; A.renderDashboard(); }, k);
-    await expect(page.locator('#rdView .rv-kpi').first(), k).toBeVisible();
+    await expect(page.locator('#rdView :is(.rv-kpi,.kp-gv)').first(), k).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
     await page.click('#backHomeBtn');
   }
@@ -389,7 +389,7 @@ test('ฉบับลูกค้า: ทุกแบบรายงานเป
     await openSheet(page, k, rdSheet(k));
     await page.evaluate((v) => { window.TanotDashboard.getState().domainOverride = v; }, k);
     await page.click('#viewTabs [data-view="client"]');
-    await expect(page.locator('#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
+    await expect(page.locator(k === 'organizational' ? '#rcView [data-c="og"]' : '#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
     expect(await page.locator('#rcView').innerText(), k).not.toMatch(/undefined|NaN|\[object/);
     await page.click('#backHomeBtn');
@@ -850,6 +850,144 @@ test('แดชบอร์ดบุคคล: ตั้งเป้า สิ�
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+const ITH = ['เลขที่แจ้ง', 'หัวข้อ', 'ระบบ', 'ประเภทปัญหา', 'ความสำคัญ', 'สถานะ', 'วันที่แจ้ง', 'วันที่ปิด', 'ผู้รับผิดชอบ'];
+/* ตอนนี้ = 10 ต.ค. 2026 10:00 · T4 เกินเวลา 1 ชม. (สูง 8 ชม.) · T5 ด่วนมากเหลือ 1 ชม. ไม่มีคนรับ · T6 ต่ำยังไม่เร่ง */
+const IT = (d) => [ITH, ['T1', 'เน็ตหลุดชั้น 1', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'ปิดแล้ว', d(9, 20, 9), d(9, 20, 12), 'ลับเอ'], ['T2', 'เน็ตหลุดชั้น 2', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'ปิดแล้ว', d(9, 25, 9), d(9, 25, 19), 'ลับเอ'], ['T3', 'พิมพ์ไม่ออก', 'เครื่องพิมพ์', 'พิมพ์ไม่ออก', 'ต่ำ', 'ปิดแล้ว', d(8, 3, 14), d(8, 4, 14), 'ลับบี'],
+  ['T4', 'เน็ตหลุดคลัง', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'เปิด', d(10, 10, 1), null, 'ลับบี'], ['T5', 'บัญชีเข้าไม่ได้', 'ระบบบัญชี', 'เข้าใช้ไม่ได้', 'ด่วนมาก', 'เปิด', d(10, 10, 7), null, null], ['T6', 'หมึกจาง', 'เครื่องพิมพ์', 'หมึกจาง', 'ต่ำ', 'เปิด', d(10, 9, 9), null, 'ลับเอ']];
+const itAt = (m, d, h) => new Date(2026, m - 1, d, h);
+
+test('งานไอที: ลำดับความเร่ง รับและปิดงานในเว็บ และยึดไฟล์เมื่อไฟล์เปลี่ยน', () => {
+  expect(['P1', 'ด่วนมาก', 'High', 'ด่วน', 'P3', 'ปกติ', 'Low', 'ไม่ด่วน', ''].map(M.itRank)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4]);
+  const now = itAt(10, 10, 10), mk = (r) => tbl(r, null, now), by = (m, id) => m.rows.find((x) => x.id === id); let m = mk(IT(itAt)); expect(m.tpl).toBe('itops'); expect(m.kpis.map((k) => [k.id, M.value(m, k, m.rows, null)])).toEqual([['open', 3], ['jobs', 6], ['crit', 1], ['done', 3]]);
+  const W = { T4: { w: 'ซี', f: 'ลับบี', c: itAt(10, 10, 9).toISOString() }, T5: { w: 'ดี', f: '' }, T1: { c: itAt(10, 10, 9).toISOString() } }; M.itWeb(m, W);
+  expect([by(m, 'T4').open, by(m, 'T4').fix, by(m, 'T4').who, by(m, 'T5').who, by(m, 'T5').open]).toEqual([false, 8, 'ซี', 'ดี', true]); expect(by(m, 'T1').fix).toBe(3); // ไฟล์ปิดแล้ว ยึดเวลาในไฟล์
+  const r = IT(itAt); r[4][8] = 'อี'; m = mk(r); M.itWeb(m, W); expect(by(m, 'T4').who).toBe('อี');
+  /* เวลาปิดก่อนเวลาที่แจ้ง = ไม่ใช้ · ไม่มีเลขที่แจ้ง ผูกด้วยหัวข้อและเวลา ไม่ใช่เลขแถว */
+  m = mk(IT(itAt)); M.itWeb(m, { T4: { c: itAt(10, 9, 1).toISOString() } }); expect(by(m, 'T4').open).toBe(true);
+  const q = IT(itAt).map((x, i) => (i ? [null].concat(x.slice(1)) : x)), k = M.itKey(mk(q).rows[3]); q.splice(1, 1); expect(M.itKey(mk(q).rows[2])).toBe(k);
+});
+
+test('แดชบอร์ดงานไอที: ตั้งเวลาแก้ แจ้ง รับ ปิดงาน ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
+  const u = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h)), errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: u(10, 10, 3) }); await openSheet(page, 'งานไอที', IT(u));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('#rvSide'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), card = (t) => V.locator('.card').filter({ has: page.locator('h2,h3', { hasText: t }) }), iw = () => page.evaluate(() => window.TanotDashboard.getState().rv.iw);
+  await expect(T.locator('[data-sec]')).toHaveText(['ภาพรวม', 'งานค้าง', 'เวลาแก้', 'ระบบที่มีปัญหา']); await expect(V.locator('.rv-li').first()).toContainText('บัญชีเข้าไม่ได้'); await expect(V).not.toContainText('เกิน 1 ชม.'); // ยังไม่ตั้งเวลา ไม่ตัดสินว่าเกิน
+  await T.locator('[data-sec="ft"]').click(); await expect(kpi('แก้ทันเวลา')).toHaveCount(0); await V.getByRole('button', { name: 'ตั้งเวลา' }).click(); await F.getByLabel('ด่วนมาก').fill('-1'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('มากกว่า 0');
+  await F.getByLabel('ด่วนมาก').fill('4'); await F.getByLabel('สูง').fill('8'); await F.getByLabel('ต่ำ').fill('72'); await F.getByLabel(/เป้าแก้ทันเวลา/).fill('90'); await ok.click();
+  await expect(kpi('แก้ทันเวลา')).toContainText('67'); await expect(kpi('แก้ทันเวลา')).toContainText('เป้า 90%'); await expect(V.locator('.ri-t tbody tr').nth(1)).toContainText('1 จาก 2');
+  await T.locator('[data-sec="tk"]').click(); await expect(kpi('เกินเวลาแล้ว')).toContainText('1'); const row = (t) => V.locator('.rv-li').filter({ hasText: t }); await expect(V.locator('.rv-li').first()).toContainText('เน็ตหลุดคลัง'); await expect(row('เน็ตหลุดคลัง')).toContainText('เกิน 1 ชม.'); await expect(row('บัญชีเข้าไม่ได้')).toContainText('ยังไม่มีคนรับ');
+  /* เตือน: T5 ครบ 11:00 เหลือจุด 90% (10:36) · T6 ครบ 12 ต.ค. 09:00 จุด 75% และ 90% · T4 เกินแล้วไม่เตือน */
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (k, i) => { window.__p.push([k, i]); return Promise.resolve(); } }; window.TanotDashboard.rerender && window.TanotDashboard.rerender(); });
+  await T.locator('[data-sec="ov"]').click(); await T.locator('[data-sec="tk"]').click(); await V.locator('[data-a="bell"]').click(); const al = () => page.evaluate(() => { const r = window.__p[window.__p.length - 1]; return [r[0], r[1].map((i) => i.id)]; });
+  expect(await al()).toEqual(['report-it', ['T5|2', 'T6|1', 'T6|2']]); await V.locator('[data-a="bell"]').click(); expect(await al()).toEqual(['report-it', []]);
+  await T.locator('[data-sec="sy"]').click(); await expect(kpi('เสียซ้ำใน 30 วัน')).toContainText('1'); await V.locator('[data-a="itrep"]').click(); await expect(F.locator('[data-row]')).toHaveCount(3); await page.keyboard.press('Escape');
+  /* แจ้งใหม่ รับงาน ปิดงาน เปิดใหม่ */
+  await T.locator('[data-sec="tk"]').click(); await V.getByRole('button', { name: 'แจ้งปัญหา' }).click(); await F.getByLabel('เรื่องอะไร').fill('จอดับ'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('เลือกความสำคัญ'); await F.getByLabel('ความสำคัญ').selectOption('สูง'); await ok.click(); await expect(row('จอดับ')).toContainText('เหลือ 8 ชม.');
+  await row('บัญชีเข้าไม่ได้').click(); await D.getByRole('button', { name: 'รับงาน' }).click(); await F.getByLabel('ผู้รับผิดชอบ').fill('ลับซี'); await ok.click(); await expect(D).toContainText('ลับซี');
+  await D.getByRole('button', { name: 'ปิดงาน' }).click(); await F.getByLabel('แก้อย่างไร').fill('รีเซ็ตรหัส'); await ok.click(); await expect(D.getByRole('button', { name: 'เปิดงานใหม่' })).toBeVisible(); await expect(D).toContainText('รีเซ็ตรหัส'); await page.keyboard.press('Escape'); await expect(row('บัญชีเข้าไม่ได้')).toHaveCount(0);
+  await row('จอดับ').click(); await D.getByRole('button', { name: 'ปิดงาน' }).click(); await ok.click(); await D.getByRole('button', { name: 'เปิดงานใหม่' }).click(); await expect(D.getByRole('button', { name: 'ปิดงาน' })).toBeVisible(); await page.keyboard.press('Escape'); expect(Object.keys(await iw())).toEqual(['T5']);
+  await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', xl('ใหม่.xlsx', IT(u))); await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx'); await T.locator('[data-sec="tk"]').click(); await expect(row('จอดับ')).toHaveCount(1); await expect(row('บัญชีเข้าไม่ได้')).toHaveCount(0); await expect(row('เน็ตหลุดคลัง')).toHaveCount(1);
+  await expect(page.locator('#viewTabs [data-view="client"]')).toHaveText('ฉบับผู้บริหาร'); await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('เรื่องที่ต้องเร่ง'); await expect(C).toContainText('แจ้งเข้ามา 7 เรื่อง'); await expect(C).not.toContainText('ลับ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  for (const en of [false, true]) {
+    await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportIt.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v)))); await page.click('#viewTabs [data-view="dashboard"]');
+    await expect(T.locator('button')).toHaveCount(4); await expect(kpi('ยังไม่ปิด').first()).toContainText('2'); await T.locator('[data-sec="sy"]').click(); await expect(V.locator('[data-a="itrep"]')).toHaveCount(1); await expect(V.locator('.ri-hm')).toHaveCount(1); await T.locator('[data-sec="ov"]').click();
+  }
+  await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'IT' }).click()]);
+  expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['งานไอที']; return [s.A1.v, s.F2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['เลขที่แจ้ง', '16/09/2026 09:00']); expect(errs).toEqual([]);
+});
+
+const KPH = ['ตัวชี้วัด', 'หมวด', 'เดือน', 'เป้าหมาย', 'ผลจริง', 'หน่วย', 'น้ำหนัก', 'ทิศทาง', 'ความถี่', 'ผู้รับผิดชอบ', 'วิธีคิดผลทั้งปี'];
+/* ตอนนี้ = 10 ต.ค. 2026 · ส.ค.–ก.ย. · ขาย 40% ส.ค. 110 ก.ย. 80 · ร้องเรียน 40% (น้อยยิ่งดี) 8→16 · งบ 10% รายไตรมาส มีผล ก.ย. */
+const KP = (mo) => [KPH, ['ขาย', 'การเงิน', mo(8), 100, 110, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก'], ['ขาย', 'การเงิน', mo(9), 100, 80, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก'], ['ร้องเรียน', 'ลูกค้า', mo(8), 8, 8, 'เรื่อง', 40, 'น้อยยิ่งดี', 'รายเดือน', 'ลับบี', null], ['ร้องเรียน', 'ลูกค้า', mo(9), 8, 16, 'เรื่อง', 40, 'น้อยยิ่งดี', 'รายเดือน', 'ลับบี', null], ['งบ', 'การเงิน', mo(9), 50, 50, '%', 10, 'มาก', 'รายไตรมาส', 'ลับเอ', 'เฉลี่ย']];
+const thMo = (k) => ({ 8: 'ส.ค. 69', 9: 'ก.ย. 69', 10: 'ต.ค. 69' }[k]);
+
+test('ตัวชี้วัด: อ่านเดือน นับเฉพาะเดือนล่าสุด ผลทั้งปี และผลในไฟล์ชนะผลที่ใส่ในเว็บ', () => {
+  const now = new Date(2026, 9, 10), mm = (v, y) => { const k = M.kpMonth(v, y || '', now); return k == null ? null : [Math.floor(k / 12), (k % 12) + 1].join('-'); };
+  expect(['พ.ย. 69', 'พฤศจิกายน 2569', '2026-11', '11/2569', 'Nov 26', 'กย 69', 'ก.พ.69', 'มิ.ย. 2569', 'ไตรมาส 3 2569', 'Q1 2026', 'พ.ย.', 'ก.ย.', 'รวม'].map((v) => mm(v))).toEqual(['2026-11', '2026-11', '2026-11', '2026-11', '2026-11', '2026-9', '2026-2', '2026-6', '2026-9', '2026-3', '2025-11', '2026-9', null]);
+  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5)), mm(M.snap(new Date(2026, 7, 31, 23, 59, 56)))]).toEqual(['2026-10', '2026-3', '2026-2', '2026-9']);
+  const m = tbl(KP(thMo), null, now), val = () => m.kpis.map((k) => M.value(m, k, m.rows, null)), Y = 2026 * 12; expect(m.tpl).toBe('kpidashboard'); expect(m.kpDated).toBe(true);
+  /* ก.ย.: ขาย 80 ร้องเรียน 50 งบ 100 → (40×80 + 40×50 + 10×100) / 90 */
+  M.kpSet(m, null); expect(val().map((v) => +v.toFixed(2))).toEqual([68.89, 1, 0, 2]); M.kpSet(m, { at: 'm' + (Y + 7) }); expect(val()).toEqual([100, 2, 0, 0]);
+  /* ทั้งปี: ขาย 190/200 = 95 งบ 100 · ร้องเรียนยังไม่เลือกวิธี ไม่นับ · เลือกบวก = 16/24 */
+  M.kpSet(m, { at: 'y2026' }); expect(+val()[0].toFixed(2)).toBe(96); expect(val().slice(1)).toEqual([1, 1, 0]); M.kpSet(m, { at: 'y2026', a: { ร้องเรียน: 'sum' } }); expect(+val()[0].toFixed(2)).toBe(82.96);
+  const q = M.kpList(m.rows).A[0], y = M.kpYear(q, 2026, Y + 8, 'sum'); expect([y.act, y.tg, y.full, y.est, y.left, y.need]).toEqual([190, 200, 1200, true, 10, 1010]);
+  const w = KP(thMo); w[0] = w[0].concat('เป้าทั้งปี'); w[1] = w[1].concat(1000); const z = M.kpList(tbl(w, null, now).rows).A[0]; expect(M.kpYear(z, 2026, Y + 8, 'sum')).toMatchObject({ full: 1000, est: false, need: 810 });
+  /* เป้าเป็นศูนย์และน้อยยิ่งดี: ไม่มีเลย = ครบ มีหนึ่ง = 0 ไม่ใช่ Infinity */
+  const o = tbl([KPH, ['อุบัติเหตุ', '', thMo(8), 0, 0, '', 1, 'น้อย'], ['อุบัติเหตุ', '', thMo(9), 0, 1, '', 1, 'น้อย']], 'kpidashboard', now); expect(o.rows.map((x) => x.r)).toEqual([100, 0]);
+  /* ชื่อเดียวกันสองคนในเดือนเดียว = คนละตัว */
+  expect(M.kpList(tbl([KPH, ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'เอ'], ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'บี']], 'kpidashboard', now).rows).A.length).toBe(2);
+  /* ผลที่ใส่ในเว็บแพ้ผลในไฟล์ ไม่ว่าแถวไหนมาก่อน */
+  m.rows[0].raw.__add = ['x']; m.rows.push(Object.assign({}, m.rows[0], { act: 5, raw: {} })); expect(M.kpList(m.rows).A[0].h[Y + 7].act).toBe(5); m.rows.reverse(); expect(M.kpList(m.rows).A.find((a) => a.t === 'ขาย').h[Y + 7].act).toBe(5);
+});
+
+/* รายงานที่บันทึกก่อนแก้: ทุกวันที่ช้าไป 4 วินาที เที่ยงคืนกลายเป็นวันก่อน */
+const midnight = (rows) => rows.map((r) => r.map((v) => (v instanceof Date ? new Date(v.getFullYear(), v.getMonth(), v.getDate()) : v)));
+const slow = (rows) => { const cols = rows[0].map((label, i) => ({ key: 'c' + i, label, type: rows.slice(1).some((r) => r[i] instanceof Date) ? 'date' : 'text' })); return { columns: cols, rows: midnight(rows).slice(1).map((r, n) => Object.assign({ __id: n + 1 }, ...cols.map((c, i) => ({ [c.key]: r[i] instanceof Date ? new Date(+r[i] - 4000) : r[i] === undefined ? null : r[i] })))) }; };
+test('วันที่ช้าไป 4 วินาที: แก้เฉพาะช่องที่ช้า และสิ่งที่กดไว้ในเว็บตามวันใหม่ไป', () => {
+  const d = new Date(2026, 8, 1); expect(+M.snap(new Date(+d - 4000))).toBe(+d); for (const v of [d, new Date(+d + 6e4 * 95), new Date(+d + 30000), 'x', null, 5]) expect(M.snap(v)).toBe(v);
+  const now = new Date(2026, 9, 10, 10), run = (rows, rv) => { const q = slow(rows), n = M.fixDates(q.columns, q.rows, rv, '', now); expect(n).toBeGreaterThan(0); expect(M.fixDates(q.columns, q.rows, rv, '', now)).toBe(0); return M.build(q.columns, q.rows, '', now); };
+  const old = (rows) => { const q = slow(rows); return M.build(q.columns, q.rows, '', now); };
+  /* ความปลอดภัย: ปิดเรื่องพร้อมหลักฐาน */
+  let k = M.safeKey(old(SF).xt.find((x) => x.t === 'ติดแผ่นกันลื่น')), rv = { client: { ev: { [k]: { c: 1, n: 'จด' }, 'ev|z': { c: 2 } }, p: { [M.build(slow(SF).columns, slow(SF).rows, '', now).last.toISOString().slice(0, 7)]: { sum: 'a' } } } }; let m = run(SF, rv);
+  expect(rv.client.ev).toEqual({ [M.safeKey(m.xt.find((x) => x.t === 'ติดแผ่นกันลื่น'))]: { c: 1, n: 'จด' }, 'ev|z': { c: 2 } });
+  /* บุคคล: ใบลาที่อนุมัติ และผลทดลองงาน */
+  const H = HR(hrAt), lv = (q) => q.xt.find((x) => x.kd === 'lv' && x.wait), e3 = (q) => q.rows.find((x) => x.id === 'E3'); const o = old(H); rv = { hw: { lv: { [M.hrKey(lv(o), 'lv')]: { s: 'ok' } }, due: { [M.hrKey(e3(o), 'prob')]: [{ d: '2026-10-09', r: 'pass', fr: '2026-10-27' }] } } };
+  m = run(H, rv); expect(Object.keys(rv.hw.lv)).toEqual([M.hrKey(lv(m), 'lv')]); expect(Object.values(rv.hw.due)[0][0].fr).toBe('2026-10-28'); const w = lv(m); M.hrWeb(m, rv.hw, () => false); expect([w.wait, e3(m).prob]).toEqual([false, null]);
+  /* กฎหมาย: ผลของนัด และนัดต่อที่ผูกไว้ */
+  const lo = old(LW); M.lawNotes(lo, {}); const q0 = lo.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); rv = { hr: { [q0.nk]: { c: M.lawId(q0.c), k: q0.k, t: 'สืบพยาน', d: '2026-10-11', r: 'เลื่อน' }, [q0.nk + '|>t']: { c: M.lawId(q0.c), dn: 1 } } };
+  m = run(LW, rv); M.lawNotes(m, {}); const q1 = m.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); expect(q1.nk).not.toBe(q0.nk); expect(Object.keys(rv.hr)).toEqual([q1.nk, q1.nk + '|>t']); expect(rv.hr[q1.nk]).toMatchObject({ d: '2026-10-12', r: 'เลื่อน' });
+  /* ความเสี่ยง: วันทบทวนครั้งหน้าที่ตั้งในเว็บยังใช้ เพราะ fr ตามวันใหม่ในไฟล์ */
+  const RV = RK.map((r, i) => (i === 1 ? r.map((v, j) => (RKH[j] === 'วันทบทวน' ? at(10, 1) : v)) : r)); expect(RKH).toContain('วันทบทวน'); rv = { rr: { R1: [{ d: '2026-10-09', nx: '2026-12-01', fr: '2026-09-30' }] } };
+  m = run(RV, rv); expect(rv.rr.R1[0].fr).toBe('2026-10-01'); M.riskReviews(m, rv.rr); expect(m.rows.find((x) => x.id === 'R1').review.getMonth()).toBe(11);
+  /* งานไอทีที่ไม่มีเลขที่แจ้ง */
+  const T = IT(itAt).map((r, i) => (i ? [null].concat(r.slice(1)) : r)); rv = { iw: { [M.itKey(old(T).rows[3])]: { w: 'ซี' } } }; m = run(T, rv); expect(Object.keys(rv.iw)).toEqual([M.itKey(m.rows[3])]);
+  /* ชื่อใหม่มีของอยู่แล้ว = เก็บทั้งสอง */
+  const a = M.itKey(old(T).rows[3]), b = M.itKey(m.rows[3]); rv = { iw: { [a]: { w: 'เก่า' }, [b]: { w: 'ใหม่' } } }; run(T, rv); expect(rv.iw).toEqual({ [a]: { w: 'เก่า' }, [b]: { w: 'ใหม่' } });
+});
+test('วันที่ช้าไป 4 วินาที: ไฟล์ใหม่อ่านตรงวัน และเปิดรายงานเก่าแล้วสิ่งที่ปิดไว้ยังอยู่', async ({ page }) => {
+  await page.addInitScript(() => { const o = Date.prototype.getTimezoneOffset; Date.prototype.getTimezoneOffset = function () { return Math.trunc(o.call(this)); }; }); await page.reload();
+  const dates = () => page.evaluate(() => window.TanotDashboard.getState().rows.flatMap((r) => Object.values(r).filter((v) => v instanceof Date).map((v) => [v.getHours(), v.getMinutes(), v.getSeconds()].join(':'))));
+  await openSheet(page, 'ใหม่', midnight(SF)); expect([...new Set(await dates())]).toEqual(['0:0:0']); await page.click('#backHomeBtn');
+  const q = slow(SF), off = (7 * 60 + new Date(2026, 8, 1).getTimezoneOffset()) * 6e4; q.rows.forEach((r) => Object.keys(r).forEach((c) => { if (r[c] instanceof Date) r[c] = new Date(+r[c] - off); })); // เที่ยงคืนของเบราว์เซอร์ (ไทย) ไม่ใช่ของ Node
+  const k = await page.evaluate((z) => window.ReportModel.safeKey(window.ReportModel.build(z.columns, z.rows, '').xt.find((x) => x.t === 'ทำทางระบายน้ำ')), q);
+  await db(page, 'reports', { name: 'เก่า', fileName: 'a.xlsx', sheetName: 'S', ...q, nextRowId: 99, savedAt: Date.now(), rv: { client: { ev: { [k]: { c: '2026-10-06', n: 'ปิดแล้ว' } } } } }); await page.reload();
+  await page.locator('#reportsList .open-report').first().click(); await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible(); expect([...new Set(await dates())]).toEqual(['0:0:0']);
+  expect(await page.evaluate(() => { const s = window.TanotDashboard.getState(), m = window.ReportModel.build(s.columns, s.rows, s.domainOverride || ''), x = m.xt.find((q) => q.t === 'ทำทางระบายน้ำ'); window.ReportModel.safeClose(m, s.rv.client.ev); return [x.open, x.due.getDate()]; })).toEqual([false, 5]);
+});
+
+test('แดชบอร์ดตัวชี้วัด: ช่วงสี ใส่ผล แผนแก้ เลือกงวด ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message)); /* Chromium รุ่นก่อนๆ ปัดเขตเวลาเป็นนาทีเต็ม ทำให้ SheetJS อ่านวันที่ช้าไป 4 วินาที — บังคับให้เทสต์เจอทุกเครื่อง */
+  await page.addInitScript(() => { const o = Date.prototype.getTimezoneOffset; Date.prototype.getTimezoneOffset = function () { return Math.trunc(o.call(this)); }; });
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ตัวชี้วัด', KP(thMo));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), card = (t) => V.locator('.card').filter({ has: page.locator('h2,h3', { hasText: t }) }), at = V.locator('[data-kpat]'), row = (t) => V.locator('.rv-li[data-val="' + t + '"]');
+  await expect(T.locator('[data-sec]')).toHaveText(['ภาพรวม', 'ตัวชี้วัด', 'แนวโน้ม', 'หมวดและผู้ดูแล']); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(V.locator('.kp-gv')).toContainText('68.9%'); await expect(V.locator('.kp-gv .pill')).toHaveCount(0); await expect(V.locator('.kp-g .z')).toHaveCount(1); // ยังไม่ตั้งช่วงสี ไม่ตัดสิน
+  await expect(V.locator('.kp-al')).toContainText('น้ำหนักรวมได้ 90%'); await expect(card('ดึงคะแนนลง').locator('.rv-li').first()).toContainText('ร้องเรียน');
+  await card('คะแนนรวม ก.ย.').locator('[data-a="kpset"]').click(); await F.getByLabel('สีเหลืองตั้งแต่').fill('90'); await F.getByLabel('สีเขียวตั้งแต่').fill('80'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ต้องมากกว่าสีเหลือง'); await F.getByLabel('สีเหลืองตั้งแต่').fill('60'); await ok.click(); await expect(V.locator('.kp-gv .pill')).toHaveText('เฝ้าดู'); await expect(V.locator('.kp-g .z')).toHaveCount(3);
+  /* แผนแก้ + เตือนวันก่อนครบกำหนด 9:00 */
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (k, i) => { window.__p.push([k, i]); return Promise.resolve(); } }; });
+  await card('แผนแก้').locator('.rv-li').filter({ hasText: 'ร้องเรียน' }).click(); await F.getByLabel('สาเหตุ').fill('ของช้า'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ใส่แผนแก้'); await F.getByLabel('แผนแก้').fill('เพิ่มคนส่ง'); await F.getByLabel('เสร็จภายใน').fill('2026-10-20'); await ok.click(); await expect(card('แผนแก้')).toContainText('อีก 10 วัน');
+  await V.locator('[data-a="bell"]').click(); const al = () => page.evaluate(() => { const r = window.__p[window.__p.length - 1]; return [r[0], r[1].map((i) => [i.id, i.due_at])]; }); expect(await al()).toEqual(['report-kpi', [['kp|ร้องเรียน', Date.UTC(2026, 9, 19, 2)]]]); await V.locator('[data-a="bell"]').click(); expect(await al()).toEqual(['report-kpi', []]);
+  /* ใส่ผล ต.ค. (งบเป็นรายไตรมาส ไม่ถาม) */
+  await V.locator('.kp-bar [data-a="kpin"]').click(); await expect(F.locator('[data-f] input')).toHaveCount(2); const sale = F.getByLabel('ขาย'); await expect(sale).toHaveAttribute('placeholder', 'เป้า 100'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('อย่างน้อยหนึ่งตัว'); await sale.fill('เยอะ'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ตัวเลข'); await sale.fill('1,20'); await ok.click();
+  await expect(at.locator('option:checked')).toHaveText('ต.ค. 69'); await expect(V.locator('.kp-al')).toContainText('ใส่ผลแล้ว 1 จาก 2 ตัว'); await expect(V.locator('.kp-gv .pill')).toHaveCount(0); await expect(V.locator('.kp-gv')).toContainText('คิดจาก');
+  await V.locator('.kp-al [data-a^="kpin"]').click(); await expect(F.getByLabel('ขาย')).toHaveValue('120'); await F.getByLabel('ขาย').fill('130'); await F.getByLabel('ร้องเรียน').fill('4'); await ok.click(); await expect(V.locator('.kp-al')).not.toContainText('ใส่ผลแล้ว'); expect(await page.evaluate(() => window.TanotDashboard.getState().rows.length)).toBe(7);
+  /* แนวโน้ม ย้อนหลัง ทั้งปี */
+  await T.locator('[data-sec="kt"]').click(); await expect(V.locator('.kp-hm tbody tr').first().locator('td')).toHaveText(['110', '80', '130']); await at.selectOption({ label: 'ก.ย. 69' }); await expect(card('แย่ลงจากงวดก่อน')).toContainText('ร้องเรียน'); await T.locator('[data-sec="kv"]').click(); await expect(V.locator('.kp-gv')).toContainText('68.9%');
+  await at.selectOption({ label: 'ทั้งปี 2569' }); await expect(V.locator('.kp-al')).toContainText('อีก 1 ตัวยังไม่ได้เลือกวิธีคิดผลทั้งปี'); await V.locator('.kp-al [data-a="kpset"]').click(); await F.getByLabel('ร้องเรียน').selectOption('sum'); await ok.click(); await expect(V.locator('.kp-al')).not.toContainText('ยังไม่ได้เลือก'); await T.locator('[data-sec="kl"]').click(); await row('ขาย').click(); await expect(F).toContainText('320 / 300 บาท'); await expect(F).toContainText('ต้องทำอีก'); await expect(F).toContainText('เหลือ 9 งวด'); await page.keyboard.press('Escape');
+  /* ไฟล์ใหม่มีผล ต.ค. ของขายแล้ว = ใช้ของไฟล์ · ของร้องเรียนที่ใส่ในเว็บยังอยู่ · แผนแก้และช่วงสียังอยู่ */
+  const n = KP(thMo).concat([['ขาย', 'การเงิน', thMo(10), 100, 90, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก']]); await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', xl('ใหม่.xlsx', n)); await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+  await at.selectOption({ label: 'ต.ค. 69' }); await T.locator('[data-sec="kl"]').click(); await expect(row('ขาย').locator('.kp-v')).toHaveText('90'); await expect(row('ร้องเรียน').locator('.kp-v')).toHaveText('4'); await at.selectOption({ label: 'ก.ย. 69' }); await T.locator('[data-sec="kv"]').click(); await expect(card('แผนแก้')).toContainText('เพิ่มคนส่ง'); await expect(V.locator('.kp-gv .pill')).toHaveText('เฝ้าดู');
+  await row('ร้องเรียน').first().click(); await F.getByLabel('แก้เสร็จแล้ว').check(); await ok.click(); await expect(card('แผนแก้')).not.toContainText('เพิ่มคนส่ง'); await row('ร้องเรียน').first().click(); await expect(F).toContainText('แผนที่ทำเสร็จแล้ว'); await page.keyboard.press('Escape');
+  await expect(page.locator('#viewTabs [data-view="client"]')).toHaveText('ฉบับผู้บริหาร'); await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('คะแนนรวม ก.ย. 69 68.9%'); await expect(C).toContainText('ตัวที่ต่ำกว่าเป้า'); await expect(C).not.toContainText('ลับ'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  /* ไฟล์แบบเดิมไม่มีเดือน: ไม่มีแนวโน้ม ไม่มีตัวเลือกงวด */
+  await openSheet(page, 'ครั้งเดียว', [['KPI Name', 'Weight', 'Target', 'Actual', 'Direction'], ['A', 60, 10, 10, 'Higher'], ['B', 40, 10, 5, 'Higher']]); await page.click('#viewTabs [data-view="dashboard"]'); await expect(V.locator('.kp-gv')).toContainText('80%'); await expect(at).toHaveCount(0); await expect(T.locator('[data-sec="kt"]')).toHaveCount(0);
+  for (const en of [false, true]) { await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportKpi.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d + 324e5) : v)))); await page.click('#viewTabs [data-view="dashboard"]'); await expect(T.locator('button')).toHaveCount(4); await expect(V.locator('.kp-al')).toHaveCount(0); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); }
+  await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'KPI' }).click()]); expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['ตัวชี้วัด']; return [s.B1.v, s.C2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['หมวด', '01/06/2026']);
+  /* วันที่ 1 เวลา 00:00 ในไฟล์จริงต้องไม่หล่นไปเดือนก่อน */
+  await page.setInputFiles('#fileInput', { name: 'แม่แบบ.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(await dl.path()) }); await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length); if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn'); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(at.locator('optgroup').nth(1).locator('option')).toHaveText(['ก.ย. 69', 'ส.ค. 69', 'ก.ค. 69', 'มิ.ย. 69']); expect(errs).toEqual([]);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,
@@ -1003,4 +1141,70 @@ test('ตัวเลขจากสูตร: คำนวณจริงไม
   await studio(); await row(spi).locator('.bm-name').fill('ดัชนี'); await page.click('.bi-save'); await expect(box('ดัชนี')).toHaveText('1');
   // แก้สี/ชื่อกล่องแล้วยังเป็นสูตร ไม่กลายเป็นจำนวนแถว
   await page.locator('#customGrid .grid-stack-item').filter({ hasText: 'ดัชนี' }).locator('.w-edit').click(); await page.click('#filterPopover .fp-apply'); await expect(box('ดัชนี')).toHaveText('1');
+});
+
+/* ───── ผังองค์กร ───── */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const ORG = [['รหัสพนักงาน', 'ชื่อ', 'ตำแหน่ง', 'แผนก', 'วันที่เริ่มงาน', 'รหัสหัวหน้า', 'เบอร์โทร', 'สถานะ'],
+  ['A1', 'สว่าง ใจดี', 'ผู้จัดการทั่วไป', 'บริหาร', '2015-01-05', '', '081-000-0001', 'ทำงานอยู่'], ['A2', 'คน ข', 'ผู้จัดการผลิต', 'ผลิต', '2018-02-01', 'A1', '081-000-0002', 'ทำงานอยู่'],
+  ['A3', 'คน ค', 'ผู้จัดการขาย', 'ขาย', '2019-02-01', 'A1', '', 'ทำงานอยู่'], ['A4', 'คน ง', 'พนักงานผลิต', 'ผลิต', '2020-02-01', 'A2', '', 'ทำงานอยู่'], ['A5', 'คน จ', 'พนักงานผลิต', 'ผลิต', '2021-02-01', 'A2', '', 'ทำงานอยู่'],
+  ['A6', '', 'พนักงานขาย', 'ขาย', '', 'A3', '', 'ว่าง'], ['A7', 'คน ช', 'ช่างไฟฟ้า', 'ผลิต', '2022-02-01', 'Z9', '', 'ทำงานอยู่']];
+
+test('ผังองค์กร (โมเดล): ผูกด้วยรหัสหรือชื่อ วงวนไม่ค้าง ลาออก ตำแหน่งว่าง คนทำแทน และจับคู่ชื่อไฟล์รูป', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const M = window.ReportModel, C = ['Employee ID', 'Full Name', 'Position', 'Manager ID', 'Manager Name', 'Status'].map((l) => ({ key: l, label: l }));
+    const mk = (a) => M.build(C, a.map((q) => Object.fromEntries(C.map((c, i) => [c.key, q[i]]))), 'organizational', new Date(2026, 5, 1));
+    const m = mk([['1', 'Boss', 'CEO', '', '', ''], ['2', 'Ann', 'Head', '', 'Boss', ''], ['3', 'Bob', 'Staff', '2', '', ''], ['4', 'Cat', 'Staff', '5', '', ''], ['5', 'Dan', 'Lead', '4', '', ''],
+      ['6', 'Eve', 'Head', '1', '', 'ลาออก'], ['7', 'Fay', 'Staff', '6', '', ''], ['8', 'Gus', 'Staff', '2', '', 'Resigned'], ['9', 'Hal', 'Night', '', '', ''], ['10', 'Ivy', 'Staff', '99', '', '']]);
+    const up = Object.fromEntries(m.rows.map((x) => [x.t, x.up ? x.up.t : null])), P = [['1', 'E01', 'นาย มานะ ใจดี', 'เอก'], ['2', 'E1', 'มานี ใจดี', ''], ['3', '', 'สมชาย ก', ''], ['4', '', 'สมชาย ข', '']];
+    return { up, lv: m.rows.map((x) => x.lv), vac: m.rows.filter((x) => x.vac).map((x) => x.t), bad: m.bad.map((q) => q[0].t + ':' + q[1]).sort(), head: M.value(m, m.kpis[0], m.rows), top: m.top[0].t,
+      solo: M.orgSolo(m, m.rows, {}).map((x) => x.t), solo2: M.orgSolo(m, m.rows, { 1: '2', 2: '99' }).map((x) => x.t),
+      f: ['E01.jpg', 'มานะ_ใจดี.png', 'IMG E1 new.jpeg', 'เอก.jpg', 'สมชาย.jpg', 'IMG_0001.jpg', 'รูปมานี ใจดี (2).jpg'].map((n) => M.orgMatch(n, P)) };
+  });
+  expect(r.up).toMatchObject({ Ann: 'Boss', Bob: 'Ann', Fay: 'Eve', Eve: 'Boss' }); expect(r.up).not.toHaveProperty('Gus');
+  expect([r.up.Cat, r.up.Dan].filter((v) => v === null)).toHaveLength(1);
+  expect(r.vac).toEqual(['Eve']); expect(r.head).toBe(8); expect(r.top).toBe('Boss'); expect(Math.max(...r.lv)).toBe(3);
+  expect(r.bad).toEqual(['Cat:loop', 'Eve:gone', 'Hal:none', 'Ivy:miss']);
+  expect(r.solo).toEqual(['Boss', 'Ann', 'Dan', 'Hal'].filter((n) => n !== 'Eve')); expect(r.solo2).toEqual(['Ann', 'Dan', 'Hal']); // คนแทนที่ไม่มีในไฟล์แล้ว = ยังไม่มี
+  expect(r.f).toEqual(['1', '1', '2', '1', null, null, '2']);
+});
+
+test('ผังองค์กร: เลือกคนทำแทน แนบรูปทีละคนและหลายรูป · ค้นหา', async ({ page }) => {
+  await openSheet(page, 'ผัง', ORG); const V = page.locator('#rdView'); await page.click('#rdSecs [data-sec="og"]');
+  await expect(V.locator('.og-w .og-r')).toContainText('สว่าง ใจดี'); await expect(V.locator('.og-w .og-k')).toHaveCount(2); await expect(V.locator('.og-w .vac')).toHaveCount(1);
+  await expect(V.locator('.og-bad')).toContainText('1 คน'); await V.locator('.og-bad summary').click(); await expect(V.locator('.og-bad')).toContainText('Z9');
+  await V.locator('.og-w .og-n', { hasText: 'คน ข' }).click(); const D = page.locator('#rvSide'); await expect(D.locator('.og-ch li')).toHaveCount(2); await expect(D.locator('a[href="tel:0810000002"]')).toBeVisible();
+  await D.locator('.btn.primary').click(); await page.setInputFiles('#rc-p', { name: 'x.png', mimeType: 'image/png', buffer: PNG }); await expect(page.locator('[data-ph="p"] img')).toBeVisible();
+  await page.selectOption('#rc-dep', 'A4'); await page.click('dialog [data-ok]'); await expect(D).toContainText('คน ง'); await expect(D.locator('.og-a.xl img')).toBeVisible(); await page.keyboard.press('Escape');
+  await expect(V.locator('.og-w .og-n', { hasText: 'คน ข' }).locator('img')).toHaveCount(1);
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), V.locator('[data-a="ogph"]').click()]);
+  await fc.setFiles(['A3.png', 'IMG_1.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })));
+  await expect(page.locator('.og-pk')).toHaveCount(2); await expect(page.locator('#rc-w1')).toHaveValue('A3');
+  await page.selectOption('#rc-w0', 'A3'); await page.click('dialog [data-ok]'); await expect(page.locator('.dialog-form .form-msg').last()).toContainText('คน ค');
+  await page.selectOption('#rc-w0', 'A5'); await page.click('dialog [data-ok]'); await expect(V.locator('.og-w img')).toHaveCount(3);
+  await page.click('#rdSecs [data-sec="os"]'); await expect(V).toContainText('แทนโดย คน ง');
+  await page.click('#rdSecs [data-sec="og"]'); await V.locator('[data-a="ogq"]').click(); await page.fill('#ogFind', '0810000002'); await expect(V.locator('.og-pr:visible')).toHaveCount(1); await page.fill('#ogFind', 'ไม่มี'); await expect(page.locator('#ogNone')).toBeVisible();
+  // ผูกด้วยรหัสพนักงาน ไม่ใช่เลขแถว
+  expect(await page.evaluate(() => Object.keys(window.TanotDashboard.getState().rv.og.ph).sort())).toEqual(['A2', 'A3', 'A5']);
+});
+
+test('ผังองค์กรฉบับลูกค้า: ไฟล์ HTML มีรูปฝัง ไม่มีข้อมูลส่วนตัว และลูกค้าใส่รูปเองแล้วบันทึกเป็นไฟล์ใหม่ได้', async ({ page }) => {
+  await openSheet(page, 'ผัง', ORG);
+  await page.evaluate((u) => { window.TanotDashboard.getState().rv.og = { ph: { A2: u }, dep: { A2: 'A4' } }; }, 'data:image/png;base64,' + PNG.toString('base64'));
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C.locator('.og-n')).toHaveCount(5); await expect(C.locator('.og-a img')).toHaveCount(1);
+  const save = async (p, go) => { const [dl] = await Promise.all([p.waitForEvent('download'), go()]); return fs.readFileSync(await dl.path(), 'utf8'); };
+  await page.click('#exportMenuBtn'); const html = await save(page, () => page.click('[data-export="exportHtmlBtn"]')), body = html.slice(html.indexOf('<main'));
+  expect(body).toContain('data:image/'); expect(body).not.toMatch(/081|A2"|2018|ว่าง<|แทน|rc-ed/);
+  const q = await page.context().newPage(), er = []; q.on('pageerror', (e) => er.push(e.message)); q.on('dialog', (d) => d.accept()); await q.setViewportSize({ width: 390, height: 800 });
+  const put = async (h) => { await q.route('**/client.html', (r) => r.fulfill({ contentType: 'text/html', body: h })); await q.goto('/client.html'); };
+  await put(html); const sv = q.locator('.og-ed .btn.primary'); await expect(sv).toBeDisabled(); expect(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const pick = async (go, names) => { const [fc] = await Promise.all([q.waitForEvent('filechooser'), go()]); await fc.setFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer: PNG }))); };
+  await pick(() => q.locator('.og-n', { hasText: 'คน ง' }).click(), ['a.png']); await expect(q.locator('.og-n', { hasText: 'คน ง' }).locator('img')).toHaveCount(1);
+  await pick(() => q.locator('.og-ed .btn').first().click(), ['คน จ.png', 'IMG_9.png']); await expect(q.locator('.og-n', { hasText: 'คน จ' }).locator('img')).toHaveCount(1);
+  await expect(q.locator('.og-ms')).toContainText('แตะคนที่เป็นเจ้าของรูปนี้'); await q.locator('.og-n', { hasText: 'คน ค' }).click(); await expect(q.locator('.og-n img')).toHaveCount(4);
+  const h2 = await save(q, () => sv.click()); await q.unroute('**/client.html'); await put(h2);
+  await expect(q.locator('.og-n img')).toHaveCount(4); await expect(q.locator('.og-ed')).toHaveCount(1); expect(er).toEqual([]); await q.close();
+  // ปิดรูปหรือชื่อ = ไม่ติดไปในไฟล์
+  await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="pho"]'); await page.click('dialog [data-ok]'); await expect(C.locator('.og-a img')).toHaveCount(0); await expect(C).toContainText('คน ข');
+  await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="names"]'); await page.click('dialog [data-ok]'); await expect(C).not.toContainText('คน ข'); await expect(C).toContainText('ผู้จัดการผลิต');
 });

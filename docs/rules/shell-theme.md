@@ -50,7 +50,7 @@ Pages that are PWA-installable also register `sw.js` (see below) via `shell.js`.
 ### ขนาดตัวอักษร · โหมดสี · เปลี่ยนหน้าแบบจาง (`tests/display-settings.spec.js`)
 - **ขนาด** `ome:size` = `small|normal|large` → `html[data-size]` (ปกติ = ไม่มี attribute) เปลี่ยนชุด `--ome-fs-*` ใน `theme.css`; ข้อความ shell ที่เป็น px คูณ `--ome-fz` · จอ ≤ 700px พื้นของ xs/sm คือ `--ome-fs-min` · `[data-doc-area]` ได้ค่าปกติเสมอ · หน้าที่เขียน `font-size` เป็น px เองไม่ขยายตาม
 - **โหมด** `OmeTheme.set('mode', 'light'|'dark'|'auto')`: "ตามเครื่อง" = ลบคีย์ `ome:theme` (ไม่เก็บคำว่า auto) และฟัง `prefers-color-scheme` ขณะเปิดค้าง · `get('theme')` = ที่แสดงจริง, `get('mode')` = ที่เลือก · ปุ่มสลับสว่าง/มืดบนแถบ = เลือกเอง · `color-scheme` ตั้งคู่กับ `data-theme` ใน `theme.css`
-- **จาง** `@view-transition{navigation:auto}` 0.16s เฉพาะ `prefers-reduced-motion:no-preference` — เบราว์เซอร์ที่ไม่รองรับเปลี่ยนหน้าทันที
+- **จาง** `@view-transition{navigation:auto}` 0.16s เฉพาะ `prefers-reduced-motion:no-preference` — เบราว์เซอร์ที่ไม่รองรับเปลี่ยนหน้าทันที · กฎ `@view-transition` ใส่โดย `theme-boot.js` (ห้ามย้ายกลับ `theme.css`: เฟรมแรกมาก่อนกฎถูกใช้ ~5% ของการเปลี่ยนหน้าบน runner)
 - `--ome-seg-on` = พื้นของตัวที่เลือกใน `.segmented`/แถบหมวดของแผ่นเมนู (มืด = สว่างกว่าราง) · แถวท้ายการ์ดที่มีแต่ปุ่ม `.ghost` หักระยะในปุ่มออกเอง
 
 - **โหมดมืดแบบนุ่ม (`<html data-night>`)**: ชุดสีมืดที่พื้นสว่างขึ้น ครบ 7 สีเน้น อยู่ในบล็อก `:root[data-night]…` ของ `theme.css` + ค่าที่สามของ `BAR` ใน `theme-boot.js` · ตอนนี้ใช้ที่ `report-dashboard.html` หน้าเดียว เจ้าของสั่ง (2026-12-24) ให้หน้าอื่นรอพัฒนาครบก่อน ห้ามใส่หน้าอื่นเอง
