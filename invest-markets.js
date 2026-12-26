@@ -272,9 +272,9 @@
 
   /* ══ กราฟ ══ */
   function chartWidth(el) { return Math.max(240, (el && (el.clientWidth || el.offsetWidth)) || 320); }
-  function baseOpts(w, h) { var o = IC.paperChart(); o.width = w; o.height = h; o.localization = { locale: 'en-US' }; o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true; return o; }
-  var themeWired = false, resizeWired = false;
-  function recolor() { if (!chart || !seriesObj) return; chart.applyOptions(IC.paperChart()); seriesObj.applyOptions(curType === 'candle' ? IC.paperCandles() : { color: CT.get().series[0] }); }
+  function baseOpts(w, h) { var o = IC.paperChart(); o.width = w; o.height = h; o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true; return o; }
+  var axis = null, themeWired = false, resizeWired = false;
+  function recolor() { if (!chart || !seriesObj) return; chart.applyOptions(IC.paperChart()); seriesObj.applyOptions(curType === 'candle' ? IC.paperCandles() : { color: CT.get().series[0] }); axis(); }
   function reflow() { var el = E('lwChart'); if (chart && el) { try { chart.applyOptions({ width: chartWidth(el) }); chart.timeScale().fitContent(); } catch (e) {} } }
   function ohlcAt(s, i) { return { time: s.times[i], open: s.opens[i], high: s.highs[i], low: s.lows[i], close: s.closes[i] }; }
   function toCandleData(s) { var out = [], i; for (i = 0; i < s.times.length; i++) out.push(ohlcAt(s, i)); return out; }
@@ -286,7 +286,8 @@
     var el = E('lwChart'); el.innerHTML = '';
     E('chartEmpty').style.display = 'none'; el.style.display = 'block';
     chart = LWC.createChart(el, baseOpts(chartWidth(el), 260));
-    seriesObj = curType === 'candle' ? chart.addCandlestickSeries(IC.paperCandles()) : chart.addLineSeries({ color: CT.get().series[0], lineWidth: 2 });
+    seriesObj = curType === 'candle' ? chart.addCandlestickSeries(IC.paperCandles()) : chart.addLineSeries({ color: CT.get().series[0], lineWidth: 2, lastValueVisible: false, priceLineVisible: false });
+    axis = IC.paperAxis(chart, seriesObj, el, { dp: byKey[curKey] ? byKey[curKey].dp : 2 });
     applyTF(curTF);
     if (!themeWired) { themeWired = true; CT.onChange(recolor); }
     if (!resizeWired) { resizeWired = true; window.addEventListener('resize', reflow); if ('ResizeObserver' in window) { try { new ResizeObserver(reflow).observe(E('lwChart')); } catch (e) {} } }
@@ -300,7 +301,7 @@
     var start = Math.max(0, fullData.times.length - n);
     var sub = { times: fullData.times.slice(start), opens: fullData.opens.slice(start), highs: fullData.highs.slice(start), lows: fullData.lows.slice(start), closes: fullData.closes.slice(start) };
     seriesObj.setData(curType === 'candle' ? toCandleData(sub) : toLineData(sub));
-    chart.timeScale().fitContent();
+    chart.timeScale().fitContent(); axis();
     updateOhlcRow(sub);
     [].forEach.call(document.querySelectorAll('#mk_tfGroup .tf'), function (b) { b.classList.toggle('on', +b.getAttribute('data-tf') === n); });
   }

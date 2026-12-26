@@ -51,9 +51,7 @@
 .company-card{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:10px 13px;margin-top:8px;font-size:var(--ome-fs-sm);line-height:1.6}
 .company-card .cname{font-weight:700}
 .chart-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
-.tg-group{display:flex;gap:6px;flex-wrap:wrap}
-.lw-legend{font-size:var(--ome-fs-sm);color:var(--iv-mut);min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
-.lw-legend span{white-space:nowrap}
+.tg-group{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
 .lw-chart{width:100%;height:300px}
 .lw-rsi{width:100%;height:110px}
 .fx-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:4px}
@@ -88,85 +86,37 @@
 
   <div class="stack">
 
-  <!-- ราคา: จอแรกมีราคากับปุ่มเดียว · ที่ใช้นานๆ ครั้งพับไว้ -->
-  <div class="card">
-    <div class="card-head"><h2 data-i18n="step1Title">ราคาตอนนี้</h2><div class="row">
-      <button class="btn ghost icon" id="marketRefresh" type="button" data-i18n-aria-label="marketRefreshBtn" aria-label="รีเฟรช"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
-      <button class="btn ghost icon" id="marketSettings" type="button" data-i18n-aria-label="marketSettingsBtn" aria-label="ตั้งค่า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button>
-    </div></div>
-    <div class="field"><label data-i18n="lblPriceNow">ราคา (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
-    <div class="mini" id="priceFx"></div>
-    <div class="market-livebar" id="marketLiveBar" aria-live="polite">
-      <span class="market-live-dot" id="marketLiveDot"></span>
-      <b id="marketLiveLabel" data-i18n="marketModeHist">ราคาย้อนหลัง</b>
-      <span id="marketLiveMeta"></span>
-    </div>
-    <div class="status" id="fetchStatus"></div>
-    <div class="actions"><button class="btn primary" id="fetchBtn" type="button" data-i18n="fetchBtn">ดูว่าถูกหรือแพง</button></div>
-    <details class="disclosure" id="manualBox">
-      <summary data-i18n="pasteSummary">กรอกราคาเอง</summary>
-      <div class="disclosure-body stack">
-        <div class="frow">
-          <div class="field"><label data-i18n="lblHi">สูงสุด 3 เดือน</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
-          <div class="field"><label data-i18n="lblLo">ต่ำสุด 3 เดือน</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+  <section class="card" id="priceCard">
+      <div class="stack">
+        <div class="pxhead">
+          <div class="pxblock">
+            <span class="big" id="px">—</span><span class="delta" id="chg"></span>
+            <div class="mini" id="priceFx"></div>
+            <div class="mini" id="fetchStatus" role="status"></div>
+          </div>
+          <button class="btn ghost icon" id="fetchBtn" type="button" data-i18n-aria-label="marketRefreshBtn" aria-label="รีเฟรช"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
         </div>
-        <div class="actions">
-          <button class="btn" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมิน</button>
-          <button class="btn ghost" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
-        </div>
-        <div class="field"><label for="pasteBox" data-i18n="pasteLabel">วางราคาย้อนหลัง</label><textarea class="textarea" id="pasteBox" rows="3" placeholder="64500 64800 65200 64700 65900 66100 ..."></textarea></div>
-        <div><button class="btn" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button></div>
-      </div>
-    </details>
-    <details class="disclosure">
-      <summary data-i18n="fxSummary">แปลงเป็นเงินบาท</summary>
-      <div class="disclosure-body">
-        <div class="frow">
-          <div class="field"><label data-i18n="fxRateLbl">อัตราแลกเปลี่ยน</label><input type="number" id="fxRate" inputmode="decimal" step="0.01" placeholder="เช่น 36.00" data-i18n-placeholder="fxRatePh"></div>
-          <button class="btn sm" id="fxFetchBtn" type="button" data-i18n="fxFetchBtn">ดึงอัตราปัจจุบัน</button>
-        </div>
-        <div class="status" id="fxStatus"></div>
-        <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowChkLbl">แสดงเงินบาทในหน้านี้</span></label>
-      </div>
-    </details>
-  </div>
-
-  <!-- ไฟจราจร -->
-  <div class="card" id="lightCard" style="display:none">
-    <h2 data-i18n="lightTitle">ถูก/แพงตอนนี้ไหม</h2>
-    <div class="light gray" id="light">
-      <div class="bulb" id="bulb"></div>
-      <div><div class="verdict" id="verdict">—</div><div class="why" id="why"></div></div>
-    </div>
-    <details class="disclosure" id="detailsBox" style="display:none">
+        <div class="verdict-box" id="lightCard" style="display:none">
+          <button class="list-row verdict-row" id="light" type="button" aria-expanded="false" aria-controls="whyBox">
+            <span class="k" data-i18n="worthIt">น่าซื้อไหม</span><span class="a"><span class="dot" id="bulb"></span><b id="verdict">—</b></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg>
+          </button>
+          <div class="whybox" id="whyBox" hidden>
+            <div class="why" id="why"></div>
+            <details class="disclosure" id="detailsBox" style="display:none">
       <summary data-i18n="detailsSummary">รายละเอียดทางเทคนิค</summary>
       <div class="disclosure-body"><div class="kv" id="detKv"></div></div>
     </details>
-  </div>
-
-  <!-- พอร์ต -->
-  <div class="card">
-    <div class="card-head"><h2 data-i18n="pfTitle">พอร์ต Bitcoin</h2><button class="btn sm" type="button" data-buy="crypto"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddBtn">ลงรายการซื้อ</span></button></div>
-    <div id="pfBox"><div class="pf-empty" data-i18n="pfEmptyDefault">ยังไม่มี BTC ในพอร์ต</div></div>
-  </div>
-
-  <!-- ดัชนีความกลัว-ความโลภ -->
-  <div class="card">
-    <h2><span data-i18n="fngTitle">ดัชนีความกลัว-โลภ</span></h2>
-    <div><span class="badge wrap" id="fngBadge" style="display:none"></span></div>
-    <div class="fng-wrap" id="fngWrap">
-      <div class="fng-num" id="fngNum">—</div>
-      <div>
-        <div class="fng-label" id="fngLabel" data-i18n="loadingDefault">กำลังโหลด…</div>
-        <div class="fng-gauge">
-          <div class="fng-bar"><div class="fng-marker" id="fngMarker" style="left:50%"></div></div>
-          <div class="fng-scale"><span data-i18n="fngExtFear">กลัวสุดขีด</span><span data-i18n="fngNeutral">กลาง</span><span data-i18n="fngExtGreed">โลภสุดขีด</span></div>
+          </div>
         </div>
+        <div class="strip four" id="heldStrip" hidden></div>
+        <div class="trade-row">
+          <button class="btn primary" type="button" data-buy="crypto" data-i18n="buyBtn">ซื้อ</button>
+          <button class="btn" id="btcSell" type="button" data-i18n="sellBtn" hidden>ขาย</button>
+        </div>
+        <details class="disclosure" id="lotBox" hidden><summary data-i18n="lotHead">รายการที่ซื้อ</summary><div class="disclosure-body" id="pfBox"></div></details>
       </div>
-    </div>
-  </div>
+  </section>
 
-  <!-- กราฟราคา -->
   <div class="card" id="chartCard" style="display:none">
     <h2 data-i18n="chartTitle">กราฟราคา</h2>
     <div><span class="badge wrap" id="chartSource"></span></div>
@@ -184,22 +134,36 @@
         <button class="chip tg" data-tg="rsi" type="button">RSI</button>
       </div>
     </div>
-    <div class="lw-legend" id="lwLegend"></div>
     <div class="lw-chart" id="lwChart"></div>
     <div class="lw-rsi" id="lwRsi" style="display:none"></div>
   </div>
 
-  <!-- สรุปราคาบิตคอยน์ด้วย AI -->
+  <div class="card">
+    <h2><span data-i18n="fngTitle">ดัชนีความกลัว-โลภ</span></h2>
+    <div><span class="badge wrap" id="fngBadge" style="display:none"></span></div>
+    <div class="fng-wrap" id="fngWrap">
+      <div class="fng-num" id="fngNum">—</div>
+      <div>
+        <div class="fng-label" id="fngLabel" data-i18n="loadingDefault">กำลังโหลด…</div>
+        <div class="fng-gauge">
+          <div class="fng-bar"><div class="fng-marker" id="fngMarker" style="left:50%"></div></div>
+          <div class="fng-scale"><span data-i18n="fngExtFear">กลัวสุดขีด</span><span data-i18n="fngNeutral">กลาง</span><span data-i18n="fngExtGreed">โลภสุดขีด</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card" id="aiSumCard" style="display:none">
     <h2 data-i18n="aiSumTitle">สรุปราคาบิตคอยน์ด้วย AI</h2>
-    <button class="btn primary sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button>
+    <button class="btn sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button>
     <div class="status" id="aiSumStatus" style="margin:0"></div>
     <div class="callout" id="aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div>
   </div>
 
-  <!-- STEP 2: คุมเงิน -->
-  <div class="card">
-    <h2><span data-i18n="step2Title">ซื้อได้เท่าไร</span></h2>
+  <section class="card" id="toolsCard">
+    <h2 data-i18n="toolsHead">เพิ่มเติม</h2>
+    <div class="stack">
+      <details class="disclosure" id="calcBox"><summary data-i18n="step2Title">ซื้อได้เท่าไร</summary><div class="disclosure-body stack">
     <div class="frow">
       <div class="field"><label data-i18n="lblCapital">เงินลงทุนทั้งพอร์ต (USD)</label><input type="number" id="capital" inputmode="numeric" placeholder="เช่น 10000" data-i18n-placeholder="phCapital" value="10000"></div>
       <div class="field"><label data-i18n="lblRiskPct">ยอมเสี่ยงต่อไม้ (%)</label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="1"></div>
@@ -220,11 +184,8 @@
       <div class="kv" id="riskKv"></div>
       <div class="tp-row" id="tpRow"></div>
     </div>
-  </div>
-
-  <!-- เช็กลิสต์ก่อนเข้าไม้ -->
-  <div class="card">
-    <h2 data-i18n="checklistTitle">ตรวจก่อนซื้อ</h2>
+      </div></details>
+      <details class="disclosure" id="checkBox"><summary data-i18n="checklistTitle">ตรวจก่อนซื้อ</summary><div class="disclosure-body stack">
     <div id="chkForm">
       <div class="yn-row" data-key="noLeverage"><span data-i18n="chkNoLeverage">เทรด spot เท่านั้น ไม่ใช้เลเวอเรจ/มาร์จิ้น</span>
         <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
@@ -234,13 +195,8 @@
       <div class="callout" id="checkVerdict"></div>
       <ul class="chk-list" id="chkList"></ul>
     </div>
-  </div>
-
-  <!-- พอร์ต -->
-
-  <!-- ออม Bitcoin แบบ DCA -->
-  <div class="card">
-    <h2 data-i18n="dcaTitle">แผนออม Bitcoin</h2>
+      </div></details>
+      <details class="disclosure" id="dcaBox"><summary data-i18n="dcaTitle">แผนออม Bitcoin</summary><div class="disclosure-body stack">
     <div class="frow">
       <div class="field"><label data-i18n="lblDcaPmt">ออมเดือนละ (USD)</label><input type="number" id="dcaPmt" inputmode="numeric" value="100"></div>
       <div class="field"><label data-i18n="lblDcaStart">ราคา BTC เริ่มต้น (USD)</label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" placeholder="รอราคาวันนี้…" data-i18n-placeholder="phDcaStart"></div>
@@ -259,7 +215,38 @@
       <div class="iv-chart" id="dcaChart"></div>
       <details class="disclosure"><summary data-i18n="dcaYrSummary">ตารางรายปี</summary><div class="disclosure-body" style="overflow-x:auto"><div id="dcaYrTable"></div></div></details>
     </div>
-  </div>
+      </div></details>
+      <details class="disclosure" id="manualBox"><summary data-i18n="pasteSummary">กรอกราคาเอง</summary><div class="disclosure-body stack">
+        <div class="field"><label data-i18n="lblPriceNow">ราคา (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
+        <div class="frow">
+          <div class="field"><label data-i18n="lblHi">สูงสุด 3 เดือน</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+          <div class="field"><label data-i18n="lblLo">ต่ำสุด 3 เดือน</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมิน</button>
+          <button class="btn ghost" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
+        </div>
+        <div class="field"><label for="pasteBox" data-i18n="pasteLabel">วางราคาย้อนหลัง</label><textarea class="textarea" id="pasteBox" rows="3" placeholder="64500 64800 65200 64700 65900 66100 ..."></textarea></div>
+        <div><button class="btn" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button></div>
+      </div></details>
+      <details class="disclosure"><summary data-i18n="fxSummary">แปลงเป็นเงินบาท</summary><div class="disclosure-body stack">
+        <div class="frow">
+          <div class="field"><label data-i18n="fxRateLbl">อัตราแลกเปลี่ยน</label><input type="number" id="fxRate" inputmode="decimal" step="0.01" placeholder="เช่น 36.00" data-i18n-placeholder="fxRatePh"></div>
+          <button class="btn sm" id="fxFetchBtn" type="button" data-i18n="fxFetchBtn">ดึงอัตราปัจจุบัน</button>
+        </div>
+        <div class="status" id="fxStatus"></div>
+        <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowChkLbl">แสดงเงินบาทในหน้านี้</span></label>
+      </div></details>
+      <details class="disclosure" id="liveBox"><summary data-i18n="liveHead">ราคาสด</summary><div class="disclosure-body stack">
+    <div class="market-livebar" id="marketLiveBar" aria-live="polite">
+      <span class="market-live-dot" id="marketLiveDot"></span>
+      <b id="marketLiveLabel" data-i18n="marketModeHist">ราคาย้อนหลัง</b>
+      <span id="marketLiveMeta"></span>
+    </div>
+        <div><button class="btn" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่า</span></button></div>
+      </div></details>
+    </div>
+  </section>
 
   </div>
 </main>

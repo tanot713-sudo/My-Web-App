@@ -53,14 +53,10 @@
    "cmpDiffDepWins": "เงินฝากประจำได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
    "lgTitle": "สมุดสลาก",
    "phLotteryName": "เช่น ออมสิน 1 ปี",
-   "addBtn": "ลงรายการซื้อ",
+   "buyBtn": "ซื้อ", "toolsHead": "เพิ่มเติม", "nextDraw": "ออกรางวัลงวดหน้า · อีก {n} วัน", "heldMoney": "เงินต้น", "heldWon": "ถูกรางวัลแล้ว", "heldEnd": "ครบกำหนด", "lotDates": "ซื้อ {a} · ครบกำหนด {b}",
    "lgEmptyDefault": "ยังไม่มีรายการ",
    "lgEmptyAfterAdd": "ยังไม่มีรายการ",
-   "logThDate": "วันที่ซื้อ",
-   "logThName": "ชื่อ/รุ่น",
-   "logThUnits": "หน่วย",
-   "logThMaturity": "ครบกำหนด",
-   "groupSummary": "ถือ {units} หน่วย × {price} · จับรางวัล{freq}",
+   "groupSummary": "{units} หน่วย × {price} · ออกรางวัล{freq}",
    "schedOpen": "ผลรางวัลรายงวด",
    "schedThDate": "งวดวันที่",
    "schedThStatus": "สถานะ",
@@ -118,14 +114,10 @@
    "cmpDiffDepWins": "The fixed deposit earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
    "lgTitle": "Lottery log",
    "phLotteryName": "e.g. GSB 1-year",
-   "addBtn": "Record a purchase",
+   "buyBtn": "Buy", "toolsHead": "More", "nextDraw": "Next prize draw, in {n} days", "heldMoney": "Principal", "heldWon": "Won so far", "heldEnd": "Matures", "lotDates": "Bought {a} · matures {b}",
    "lgEmptyDefault": "No entries yet",
    "lgEmptyAfterAdd": "No entries yet",
-   "logThDate": "Purchase date",
-   "logThName": "Name/series",
-   "logThUnits": "Units",
-   "logThMaturity": "Maturity",
-   "groupSummary": "Holding {units} units × {price} · draws {freq}",
+   "groupSummary": "{units} units × {price} · draws {freq}",
    "schedOpen": "Results by draw",
    "schedThDate": "Draw date",
    "schedThStatus": "Status",
@@ -193,8 +185,11 @@
 
   /* ── โครงแผง (สร้างครั้งแรกที่เปิด) ── */
   function panelHtml() {
-    return '<div class="card"><div class="card-head"><h2 data-i18n="lgTitle"></h2><button class="btn sm" type="button" data-buy="" id="lgAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn"></span></button></div><div id="lgBox"></div></div>' +
-    '<div class="card"><h2 data-i18n="tiersCardTitle"></h2>' +
+    return '<section class="card"><div class="stack"><div class="pxblock" id="nextBox" hidden></div><div class="strip three" id="heldStrip" hidden></div>' +
+      '<div class="trade-row"><button class="btn primary" type="button" data-buy="" id="lgAdd" data-i18n="buyBtn"></button></div></div></section>' +
+    '<section class="card"><h2 data-i18n="lgTitle"></h2><div id="lgBox"></div></section>' +
+    '<section class="card" id="toolsCard"><h2 data-i18n="toolsHead"></h2><div class="stack">' +
+    '<details class="disclosure"><summary data-i18n="tiersCardTitle"></summary><div class="disclosure-body stack">' +
       '<div class="frow">' +
         '<div class="field"><label for="gbUnitPrice" data-i18n="lblUnitPrice"></label><input class="input" type="number" id="gbUnitPrice" inputmode="numeric" value="100"></div>' +
         '<div class="field"><label for="gbUnits" data-i18n="lblUnitsHeld"></label><input class="input" type="number" id="gbUnits" inputmode="numeric" value="100"></div>' +
@@ -212,13 +207,13 @@
         '<div class="kpi"><div class="kpi-label" data-i18n="lblPrizeTotal"></div><div class="kpi-value" id="gbPrizeTotal">—</div></div>' +
         '<div class="kpi"><div class="kpi-label" data-i18n="lblInterestTotal"></div><div class="kpi-value" id="gbInterestTotal">—</div></div>' +
         '<div class="kpi"><div class="kpi-label" data-i18n="lblTotalReturn"></div><div class="kpi-value grow" id="gbTotalReturn">—</div><div class="sub" data-i18n="lblTotalReturnSub"></div></div>' +
-        '<div class="kpi"><div class="kpi-label" data-i18n="lblAnnPct"></div><div class="kpi-value grow" id="gbAnnPct">—</div></div></div></div></div>' +
-    '<div class="card"><h2 data-i18n="cmpTitle"></h2>' +
+        '<div class="kpi"><div class="kpi-label" data-i18n="lblAnnPct"></div><div class="kpi-value grow" id="gbAnnPct">—</div></div></div></div></div></details>' +
+    '<details class="disclosure"><summary data-i18n="cmpTitle"></summary><div class="disclosure-body stack">' +
       '<div class="frow"><div class="field"><label for="cmpDepRate" data-i18n="lblDepRate"></label><input class="input" type="number" id="cmpDepRate" inputmode="decimal" step="0.01" value="1.5"></div><button class="btn sm" id="cmpBtn" type="button" data-i18n="cmpBtn"></button></div>' +
       '<div id="cmpOut" style="display:none"><div class="cmp">' +
         '<div class="col acc"><h3 data-i18n="cmpColLottery"></h3><div class="line"><span data-i18n="cmpPrincipal"></span><span class="v" id="cmpLotPrincipal">—</span></div><div class="line"><span data-i18n="cmpGainExpected"></span><span class="v" id="cmpLotGain">—</span></div></div>' +
         '<div class="col div"><h3 data-i18n="cmpColDeposit"></h3><div class="line"><span data-i18n="cmpPrincipal"></span><span class="v" id="cmpDepPrincipal">—</span></div><div class="line"><span data-i18n="cmpGross"></span><span class="v" id="cmpDepGross">—</span></div><div class="line"><span data-i18n="cmpNet"></span><span class="v" id="cmpDepNet">—</span></div></div></div>' +
-        '<div class="kpi-grid"><div class="kpi"><div class="kpi-label" data-i18n="cmpSummary"></div><div class="kpi-value" id="cmpDiff" style="font-size:var(--ome-fs-base)">—</div></div></div></div></div>';
+        '<div class="kpi-grid"><div class="kpi"><div class="kpi-label" data-i18n="cmpSummary"></div><div class="kpi-value" id="cmpDiff" style="font-size:var(--ome-fs-base)">—</div></div></div></div></div></details></div></section>';
   }
 
   /* ══ ตารางระดับรางวัล + ค่าฟอร์ม (คีย์ :tiers ของชนิดที่เปิดอยู่) ══ */
@@ -297,23 +292,30 @@
   function loadLog() { var a = IC.lsJson(KINDS[kind].log); return Array.isArray(a) ? a : []; }
   function editLog(fn) { var a = loadLog(); fn(a); IC.lsSet(KINDS[kind].log, a); }
   var openSched = {}; // ตารางงวดที่เปิดค้างไว้ (ts → true)
-  function renderLog() {
-    var log = loadLog(), box = $('lgBox');
-    if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyAfterAdd')) + '</div>'; return; }
-    var today = new Date();
-    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThName')) + '</th><th>' + esc(t('logThUnits')) + '</th><th>' + esc(t('logThMaturity')) + '</th><th></th></tr></thead><tbody>';
+  function won(r) { return Object.keys(r.results || {}).reduce(function (s, k) { return s + ((+r.results[k]) || 0); }, 0); }
+  /* จอแรก: วันออกรางวัลถัดไป + เงินต้นของชุดที่ยังไม่ครบกำหนด + รางวัลที่บันทึกไว้ */
+  function renderNext(log, today) {
+    var next = null, money = 0, got = 0, end = null;
     log.forEach(function (r) {
-      html += '<tr><td>' + thaiDate(parseYMD(r.purchDate)) + '</td><td>' + esc(r.name) + '</td><td>' + fmt0(r.units) + '</td><td>' + thaiDate(parseYMD(r.maturity)) + '</td>' +
-        '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
+      var m = parseYMD(r.maturity), row = drawSchedule(parseYMD(r.purchDate), m, parseDrawDays(r.drawFreq)).filter(function (x) { return x.date > today; })[0];
+      got += won(r); if (!(m > today)) return;
+      money += r.unitPrice * r.units; if (!end || m < end) end = m;
+      if (row && (!next || row.date < next)) next = row.date;
     });
-    html += '</tbody></table></div>';
+    $('nextBox').hidden = !next; $('heldStrip').hidden = !end;
+    if (next) $('nextBox').innerHTML = '<span class="big">' + esc(thaiDate(next)) + '</span><div class="mini">' + esc(t('nextDraw', { n: Math.ceil((next - today) / 86400000) })) + '</div>';
+    if (end) $('heldStrip').innerHTML = IC.cell(t('heldMoney'), baht(money)) + IC.cell(t('heldWon'), baht(got)) + IC.cell(t('heldEnd'), esc(thaiDate(end)));
+  }
+  function renderLog() {
+    var log = loadLog(), box = $('lgBox'), today = new Date(), html = '';
+    renderNext(log, today);
+    if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyAfterAdd')) + '</div>'; return; }
     log.forEach(function (r) {
       var sched = drawSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), parseDrawDays(r.drawFreq));
-      var pastCount = sched.filter(function (row) { return row.date <= today; }).length, actualTotal = 0;
-      Object.keys(r.results || {}).forEach(function (k) { actualTotal += (+r.results[k]) || 0; });
+      var pastCount = sched.filter(function (row) { return row.date <= today; }).length, actualTotal = won(r);
       var expectedSoFar = (r.evPerDraw || 0) * r.units * pastCount;
-      html += '<div class="log-group-hd">' + esc(r.name) + '</div>';
-      html += '<div class="log-group-sub">' + esc(t('groupSummary', { units: fmt0(r.units), price: baht(r.unitPrice), freq: freqLabel(r.drawFreq) })) + '</div>';
+      html += '<div class="iv-hold"><div class="log-group-hd">' + esc(r.name) + '</div><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>';
+      html += '<div class="log-group-sub">' + esc(t('groupSummary', { units: fmt0(r.units), price: baht(r.unitPrice), freq: freqLabel(r.drawFreq) })) + '</div><div class="log-group-sub">' + esc(t('lotDates', { a: thaiDate(parseYMD(r.purchDate)), b: thaiDate(parseYMD(r.maturity)) })) + '</div>';
       html += '<div class="log-group-sub">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>' }) + '</div>';
       html += '<details class="disclosure" data-sched="' + esc(r.ts) + '"' + (openSched[r.ts] ? ' open' : '') + '><summary>' + esc(t('schedOpen')) + '</summary><div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('schedThDate')) + '</th><th>' + esc(t('schedThStatus')) + '</th><th>' + esc(t('schedThAmt')) + '</th></tr></thead><tbody>';
       sched.forEach(function (row) {
@@ -322,7 +324,7 @@
           '<td>' + (isPast ? (recorded ? '<span class="badge ok">' + esc(t('statusRecorded')) + '</span>' : '<span class="badge">' + esc(t('statusPending')) + '</span>') : '<span class="badge">' + esc(t('statusNotYet')) + '</span>') + '</td>' +
           '<td>' + (isPast ? '<input type="number" inputmode="decimal" class="input draw-input" data-ts="' + esc(r.ts) + '" data-key="' + key + '" value="' + val + '" placeholder="0">' : '<span style="color:var(--ome-text-2)">—</span>') + '</td></tr>';
       });
-      html += '</tbody></table></div></details>';
+      html += '</tbody></table></div></details></div>';
     });
     box.innerHTML = html; IC.ledger(box);
   }

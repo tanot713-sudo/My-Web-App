@@ -26,7 +26,8 @@
  "th": {
   "navInvest": "การลงทุน",
   "pageTitle": "Bitcoin",
-  "step1Title": "ราคาตอนนี้",
+  "worthIt": "น่าซื้อไหม", "toolsHead": "เพิ่มเติม", "lotHead": "รายการที่ซื้อ", "buyBtn": "ซื้อ", "sellBtn": "ขาย", "liveHead": "ราคาสด",
+  "heldQty": "ถืออยู่", "heldAvg": "ทุนเฉลี่ย", "heldValue": "มูลค่า", "heldPl": "กำไร", "heldLoss": "ขาดทุน", "noPrice": "ยังไม่มีราคา", "noCost": "ไม่ได้บันทึกทุน",
   "lblPriceNow": "ราคา (USD)",
   "phPriceNow": "เช่น 65000",
   "lblHi": "สูงสุด 3 เดือน",
@@ -55,7 +56,6 @@
   "marketClearBtn": "ล้าง API Key",
   "marketSavedMsg": "บันทึกการตั้งค่าแล้ว · ระบบจะดึงข้อมูลตามช่วงเวลาที่ตั้ง",
   "marketApiKeyCleared": "ล้าง API Key จากเครื่องแล้ว",
-  "fetchBtn": "ดูว่าถูกหรือแพง",
   "analyzeBtn": "ประเมิน",
   "demoBtn": "กราฟตัวอย่าง",
   "pasteSummary": "กรอกราคาเอง",
@@ -72,7 +72,6 @@
   "fxStaleCached": "ดึงสดไม่ได้ — ใช้อัตราที่บันทึกไว้ ({age})",
   "fxFetchFail": "ดึงอัตโนมัติไม่ได้ตอนนี้ — กรอกอัตราแลกเปลี่ยนเองด้านบน",
   "perBtcAtRate": " ต่อ BTC (ตามอัตราที่ตั้งไว้)",
-  "lightTitle": "ถูก/แพงตอนนี้ไหม",
   "detailsSummary": "รายละเอียดทางเทคนิค",
   "fngTitle": "ดัชนีความกลัว-โลภ",
   "loadingDefault": "กำลังโหลด…",
@@ -95,10 +94,6 @@
   "tf1y": "1ปี",
   "tgMa20": "เฉลี่ย 20",
   "tgMa50": "เฉลี่ย 50",
-  "legendOpen": "เปิด",
-  "legendHigh": "สูง",
-  "legendLow": "ต่ำ",
-  "legendClose": "ปิด",
   "step2Title": "ซื้อได้เท่าไร",
   "lblCapital": "เงินลงทุนทั้งพอร์ต (USD)",
   "phCapital": "เช่น 10000",
@@ -118,10 +113,7 @@
   "ynYes": "ใช่",
   "ynNo": "ยัง",
   "checkBtn": "ตรวจเช็กลิสต์",
-  "pfTitle": "พอร์ต Bitcoin",
       "pfAddBtn": 'ลงรายการซื้อ',
-  "pfEmptyDefault": "ยังไม่มี BTC ในพอร์ต",
-  "pfEmptyAlt": "ยังไม่มี BTC ในพอร์ต — คำนวณด้านบนแล้วกด \"บันทึกเข้าพอร์ต\"",
   "pfColQty": "จำนวน BTC",
   "pfColCost": "ต้นทุน/BTC",
   "pfColCur": "ราคาปัจจุบัน",
@@ -232,7 +224,7 @@
   "priceLiveFrom": "ราคาล่าสุด {price} USD · {src} · {time}",
   "priceLiveFromSeries": "ราคา {sym} สดจาก {src} · กราฟย้อนหลัง {n} วัน",
   "staleUseSaved": "แหล่งข้อมูลสดใช้ไม่ได้ · ใช้ข้อมูลย้อนหลังที่บันทึกไว้ ({age}) · {n} วัน",
-  "historicalFromSrc": "ขณะนี้ใช้ราคาย้อนหลังจาก {src} · {n} วัน",
+  "historicalFromSrc": "ราคาจาก {src}",
   "fetchFail": "ดึงราคาไม่ได้ตอนนี้ — ตรวจการเชื่อมต่อข้อมูลตลาด",
   "demoStatus": "กำลังแสดง \"ข้อมูลตัวอย่าง\" (ไม่ใช่ราคาจริง) — ไว้ลองเล่นกราฟและฝึกอ่าน",
   "pasteErrShort": "วางราคาปิดอย่างน้อย 5 วันก่อนนะครับ",
@@ -300,7 +292,8 @@
  "en": {
   "navInvest": "Investing",
   "pageTitle": "Bitcoin",
-  "step1Title": "Current price",
+  "worthIt": "Worth buying?", "toolsHead": "More", "lotHead": "Purchases", "buyBtn": "Buy", "sellBtn": "Sell", "liveHead": "Live price",
+  "heldQty": "You hold", "heldAvg": "Average cost", "heldValue": "Value", "heldPl": "Profit", "heldLoss": "Loss", "noPrice": "No price yet", "noCost": "No cost on record",
   "lblPriceNow": "Price (USD)",
   "phPriceNow": "e.g. 65000",
   "lblHi": "3-month high",
@@ -330,7 +323,6 @@
   "marketSavedMsg": "Settings saved · data will refresh at the set interval",
   "marketApiKeyCleared": "API key cleared from this device",
   "updatedAt": "updated {time}",
-  "fetchBtn": "Cheap or expensive?",
   "analyzeBtn": "Evaluate",
   "demoBtn": "Sample chart",
   "pasteSummary": "Enter prices yourself",
@@ -347,7 +339,6 @@
   "fxStaleCached": "Live fetch failed — using the saved rate ({age})",
   "fxFetchFail": "Couldn't auto-fetch right now — enter the exchange rate yourself above",
   "perBtcAtRate": " per BTC (at the rate you set)",
-  "lightTitle": "Cheap or expensive now",
   "detailsSummary": "Technical details",
   "fngTitle": "Fear & Greed",
   "loadingDefault": "Loading…",
@@ -370,10 +361,6 @@
   "tf1y": "1Y",
   "tgMa20": "MA 20",
   "tgMa50": "MA 50",
-  "legendOpen": "Open",
-  "legendHigh": "High",
-  "legendLow": "Low",
-  "legendClose": "Close",
   "step2Title": "How much to buy",
   "lblCapital": "Total capital (USD)",
   "phCapital": "e.g. 10000",
@@ -393,10 +380,7 @@
   "ynYes": "Yes",
   "ynNo": "Not yet",
   "checkBtn": "Check the checklist",
-  "pfTitle": "Bitcoin holdings",
       "pfAddBtn": 'Record a purchase',
-  "pfEmptyDefault": "No BTC in your portfolio yet",
-  "pfEmptyAlt": "No BTC in your portfolio yet — calculate above then press \"Save to portfolio\"",
   "pfColQty": "BTC amount",
   "pfColCost": "Cost/BTC",
   "pfColCur": "Current price",
@@ -506,7 +490,7 @@
   "priceLiveFrom": "Latest price {price} USD · {src} · {time}",
   "priceLiveFromSeries": "Live {sym} price from {src} · {n}-day historical chart",
   "staleUseSaved": "Live data source unavailable · using saved historical data ({age}) · {n} days",
-  "historicalFromSrc": "Currently using historical price from {src} · {n} days",
+  "historicalFromSrc": "Price from {src}",
   "fetchFail": "Couldn't fetch the price right now — check your market data connection",
   "demoStatus": "Showing \"sample data\" (not a real price) — for practicing chart reading",
   "pasteErrShort": "Paste at least 5 days of closing prices first",
@@ -607,6 +591,19 @@
     var el = $('priceFx'); if (!el) return;
     var p = num($('price').value);
     el.textContent = (fxOn() && isFinite(p)) ? ('≈ ' + baht(p * fxRate) + t('perBtcAtRate')) : '';
+    renderHeld();
+  }
+  /* จอแรก: ราคา + เปลี่ยนจากแท่งก่อนหน้า (เฉพาะราคาที่มาจากชุดราคา) + ที่ถือรวมทุกล็อต */
+  function renderHeld() {
+    var p = num($('price').value), c = lastSeries && lastSeries.closes, chg = c && c.length > 1 ? (p / c[c.length - 2] - 1) * 100 : NaN;
+    $('px').textContent = isFinite(p) ? IC.money(p, 'USD', 0) : '—';
+    $('chg').textContent = isFinite(chg) ? (chg >= 0 ? '+' : '\u2212') + fmt(Math.abs(chg), 2) + '%' : ''; $('chg').className = 'delta ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '');
+    var h = Calc.sellHeld('BTC', loadPf(), 'crypto'), on = h.qty > 0;
+    $('heldStrip').hidden = $('btcSell').hidden = !on; if (!on) return;
+    var val = h.qty * p, pl = h.avg == null || !isFinite(p) ? NaN : (p - h.avg) * h.qty, ok = isFinite(pl);
+    $('heldStrip').innerHTML = IC.cell(t('heldQty'), h.qty.toLocaleString('en-US', { maximumFractionDigits: 8 }) + ' <small>BTC</small>') + IC.cell(t('heldAvg'), h.avg == null ? '—' : IC.money(h.avg, 'USD', 0), h.avg == null ? esc(t('noCost')) : '') +
+      IC.cell(t('heldValue'), isFinite(val) ? IC.money(val, 'USD', 0) : '—', isFinite(val) ? fxSpan(val) : esc(t('noPrice'))) +
+      IC.cell(t(ok && pl < 0 ? 'heldLoss' : 'heldPl'), ok ? (pl >= 0 ? '+' : '\u2212') + IC.money(Math.abs(pl), 'USD', 0) : '—', ok ? (pl >= 0 ? '+' : '\u2212') + fmt(Math.abs(p / h.avg - 1) * 100, 1) + '%' + fxSpan(pl) : '', !ok ? '' : pl >= 0 ? 'up' : 'dn');
   }
   function doFxFetch() {
     setFxStatus(t('fxFetching'));
@@ -653,33 +650,17 @@
   function baseOpts(w, h) {
     var o = IC.paperChart();
     o.width = w; o.height = h;
-    o.localization = { locale: 'en-US' };
     o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true;
     o.crosshair.mode = (LWC && LWC.CrosshairMode) ? LWC.CrosshairMode.Normal : 1;
     o.handleScroll = true; o.handleScale = true;
     return o;
-  }
-  function fmtDate(t) {
-    if (typeof t === 'string') { var p = t.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-    if (t && t.year) return t.day + '/' + t.month + '/' + t.year; return String(t);
-  }
-  function showLegend(time, o) {
-    var up = o.close >= o.open;
-    $('lwLegend').innerHTML = '<span>' + fmtDate(time) + '</span>' +
-      '<span>' + t('legendOpen') + ' ' + fmt(o.open) + '</span><span>' + t('legendHigh') + ' ' + fmt(o.high) + '</span><span>' + t('legendLow') + ' ' + fmt(o.low) + '</span>' +
-      '<span class="' + (up ? 'up' : 'dn') + '">' + t('legendClose') + ' ' + fmt(o.close) + '</span>';
-  }
-  function updateLegendLast() { if (!fullData) return; var o = fullData.ohlc[fullData.ohlc.length - 1]; showLegend(o.time, o); }
-  function onCross(param) {
-    if (!param || !param.time || !param.seriesData) { updateLegendLast(); return; }
-    var o = param.seriesData.get(candle);
-    if (o) showLegend(param.time, o); else updateLegendLast();
   }
   function linkTime(a, b) {
     a.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
       if (syncing || !r) return; syncing = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} syncing = false;
     });
   }
+  var axis = null;
   function cutoffTime() { return fullData.times[Math.max(0, fullData.times.length - curTF)]; }
 
   function buildRsi() {
@@ -687,11 +668,8 @@
     var el = $('lwRsi'); el.innerHTML = '';
     rsiChart = LWC.createChart(el, baseOpts(chartWidth(el), 110));
     var sc = serie();
-    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false });
-    try {
-      rsiS.createPriceLine({ price: 70, color: sc.down, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '70' });
-      rsiS.createPriceLine({ price: 30, color: sc.up, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '30' });
-    } catch (e) {}
+    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+    IC.paperAxis(rsiChart, rsiS, el, { ticks: [30, 70], dp: 1 });
     var cut = cutoffTime();
     rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     rsiChart.timeScale().fitContent();
@@ -715,7 +693,7 @@
     if (rsiChart && rsiS) rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     chart.timeScale().fitContent();
     if (rsiChart) rsiChart.timeScale().fitContent();
-    updateLegendLast();
+    if (axis) axis();
     [].forEach.call(document.querySelectorAll('#tfGroup .tf'), function (b) { b.classList.toggle('on', +b.getAttribute('data-tf') === n); });
   }
   function recolor() {
@@ -723,6 +701,7 @@
     var sc = serie(), base = IC.paperChart();
     chart.applyOptions(base);
     candle.applyOptions(IC.paperCandles());
+    axis();
     ma20S.applyOptions({ color: sc.ma20 }); ma50S.applyOptions({ color: sc.ma50 });
     var s = Math.max(0, fullData.ohlc.length - curTF);
     volS.setData(volColored(fullData.vol.slice(s)));
@@ -746,7 +725,7 @@
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     ma20S = chart.addLineSeries({ color: sc.ma20, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma50S = chart.addLineSeries({ color: sc.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    chart.subscribeCrosshairMove(onCross);
+    axis = IC.paperAxis(chart, candle, el);
     applyTF(curTF); applyToggles(); setupThemeObserver(); setupResize();
     if (window.requestAnimationFrame) requestAnimationFrame(reflow);
     setTimeout(reflow, 120);
@@ -785,14 +764,12 @@
     updatePriceFx();
     if (!$('dcaStart').value) $('dcaStart').value = c[c.length - 1].toFixed(2);
     showAnalysis(analyze(s));
-    if (!buildChart(s)) setStatus(t('chartLibFail'), 'err');
+    if (!buildChart(s)) setStatus(function () { return t('chartLibFail'); }, 'err');
   }
   function showAnalysis(a) {
     lastAnalysis = a;
     $('lightCard').style.display = 'block';
     var bulbColors = { green: 'var(--ome-ok)', yellow: 'var(--ome-warn)', red: 'var(--ome-err)' };
-    $('light').className = 'light ' + a.light;
-    $('bulb').textContent = '';
     $('bulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
     $('verdict').textContent = a.verdict;
     $('why').textContent = a.why;
@@ -817,7 +794,9 @@
       setAiSumStatus('', '');
     } else $('aiSumCard').style.display = 'none';
   }
-  function setStatus(msg, cls) { var el = $('fetchStatus'); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  var statusOf = null;
+  /* msg = ฟังก์ชันที่คืนข้อความ เพื่อแปลใหม่ได้ตอนสลับภาษา */
+  function setStatus(msg, cls) { var el = $('fetchStatus'); statusOf = [msg, cls]; el.textContent = msg(); el.className = 'mini' + (cls ? ' ' + cls : ''); }
 
   /* ══════ สรุปราคาบิตคอยน์ด้วย AI (คลาวด์อย่างเดียว — task 'stock:bitcoin') ══════ */
   var AI_SUMMARY_SYSTEM_PROMPT = 'คุณเป็นผู้ช่วยสรุปข้อมูลราคาบิตคอยน์ให้นักลงทุนมือใหม่ชาวไทยฟัง จะได้รับตัวเลข/' +
@@ -877,7 +856,7 @@
   function doAnalyze() {
     if (lastSeries) { useSeries(lastSeries); return; }
     var price = num($('price').value), hi = num($('hi').value), lo = num($('lo').value);
-    if (!isFinite(price)) { setStatus(t('errEnterPriceFirst'), 'err'); return; }
+    if (!isFinite(price)) { setStatus(function () { return t('errEnterPriceFirst'); }, 'err'); return; }
     updatePriceFx();
     $('chartCard').style.display = 'none';
     if (isFinite(hi) && isFinite(lo) && hi > lo) showAnalysis(decorate(Calc.analyzeSimple(price, hi, lo)));
@@ -896,13 +875,13 @@
   }
   function applyLiveQuote(q) {
     lastLive = q;
-    var p = $('price'); if (p) { p.value = Number(q.price).toFixed(2); p.dispatchEvent(new Event('input', { bubbles: true })); }
+    var p = $('price'); if (p) { p.value = Number(q.price).toFixed(2); applying = true; p.dispatchEvent(new Event('input', { bubbles: true })); applying = false; }
     var e = $('entry'); if (e && !e.value) e.value = Number(q.price).toFixed(2);
     var ch = isFinite(q.change) ? (q.change >= 0 ? '+' : '−') + Number(Math.abs(q.change)).toFixed(2) : '—';
     var pct = isFinite(q.pct) ? ' (' + (q.pct >= 0 ? '+' : '') + Number(q.pct).toFixed(2) + '%)' : '';
     var tm = q.timestamp ? new Date(q.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
     setLiveUI('live', t('marketModeLive'), q.source + ' · ' + ch + pct + ' · ' + t('updatedAt', { time: tm }));
-    setStatus(t('priceLiveFrom', { price: Number(q.price).toFixed(2), src: q.source, time: tm }), 'ok');
+    setStatus(function () { return t('priceLiveFrom', { price: Number(q.price).toFixed(2), src: q.source, time: tm }); }, 'ok');
   }
   function startLive() {
     IC.live.stop();
@@ -912,33 +891,30 @@
       setLiveUI('delay', t('marketModeFallback'), t('marketMetaFallback'));
     });
   }
-  function refreshLive() {
-    var c = IC.live.cfg();
-    if (c.provider === 'yahoo') { setLiveUI('', t('marketModeHist'), t('marketMetaHistoricalUse')); return; }
-    IC.live.quote(SYM, 'btc').then(applyLiveQuote, function (err) {
-      setLiveUI('delay', t('marketModeFallback'), t('marketMetaFallback'));
-    });
-  }
+  var fetchSeq = 0, applying = false;
   function doFetch() {
-    setStatus(t('fetchingSym', { sym: SYM })); $('fetchBtn').disabled = true;
+    var seq = ++fetchSeq, late = function () { return seq !== fetchSeq; };
+    setStatus(function () { return t('fetchingSym', { sym: SYM }); }); $('fetchBtn').disabled = true;
     var c = IC.live.cfg();
     var livePromise = c.provider === 'yahoo' ? Promise.reject(new Error('historical')) : IC.live.quote(SYM, 'btc');
     livePromise.then(function (q) {
+      if (late()) return;
       applyLiveQuote(q);
-      return IC.series(SYM).then(function (r) { var s = r.series; useSeries(s, t('priceLiveFromSeries', { sym: SYM, src: q.source, n: s.closes.length }), 'ok', { kind: 'real', label: SYM }); });
+      return IC.series(SYM).then(function (r) { if (late()) return; var s = r.series; useSeries(s, function () { return t('priceLiveFromSeries', { sym: SYM, src: q.source, n: s.closes.length }); }, 'ok', { kind: 'real', label: SYM }); });
     }).catch(function () {
       return IC.series(SYM).then(function (r) {
+        if (late()) return;
         var s = r.series;
-        if (r.stale) useSeries(s, t('staleUseSaved', { age: cacheAgeText(r.cachedAt), n: s.closes.length }), 'ok', { kind: 'real', label: SYM, stale: true, cachedAt: r.cachedAt });
-        else useSeries(s, t('historicalFromSrc', { src: 'Yahoo', n: s.closes.length }), 'ok', { kind: 'real', label: SYM });
+        if (r.stale) useSeries(s, function () { return t('staleUseSaved', { age: cacheAgeText(r.cachedAt), n: s.closes.length }); }, 'ok', { kind: 'real', label: SYM, stale: true, cachedAt: r.cachedAt });
+        else useSeries(s, function () { return t('historicalFromSrc', { src: 'Yahoo', n: s.closes.length }); }, 'ok', { kind: 'real', label: SYM });
       });
-    }).catch(function () { setStatus(t('fetchFail'), 'err'); }).then(function () { $('fetchBtn').disabled = false; });
+    }).catch(function () { if (!late()) setStatus(function () { return t('fetchFail'); }, 'err'); }).then(function () { $('fetchBtn').disabled = false; });
   }
-  function doDemo() { useSeries(Calc.demoData(45000, undefined, 'btc'), t('demoStatus'), 'ok', { kind: 'demo' }); }
+  function doDemo() { fetchSeq++; useSeries(Calc.demoData(45000, undefined, 'btc'), function () { return t('demoStatus'); }, 'ok', { kind: 'demo' }); }
   function doPaste() {
     var s = Calc.parsePaste($('pasteBox').value || '');
-    if (!s) { setStatus(t('pasteErrShort'), 'err'); return; }
-    useSeries(s, t('pasteOk', { n: s.closes.length }), 'ok', { kind: 'paste' });
+    if (!s) { setStatus(function () { return t('pasteErrShort'); }, 'err'); return; }
+    fetchSeq++; useSeries(s, function () { return t('pasteOk', { n: s.closes.length }); }, 'ok', { kind: 'paste' });
   }
 
   /* ── คำนวณเงิน (USD, BTC เศษส่วน) ── */
@@ -946,7 +922,7 @@
     var capital = num($('capital').value), riskPct = num($('riskPct').value);
     var entry = num($('entry').value), stop = num($('stop').value), comm = num($('comm').value);
     if (!isFinite(entry)) entry = num($('price').value);
-    if (!isFinite(entry)) { setStatus(t('errNeedEntry'), 'err'); return; }
+    if (!isFinite(entry)) { setStatus(function () { return t('errNeedEntry'); }, 'err'); return; }
     if (!isFinite(stop)) { stop = (lastAnalysis && isFinite(lastAnalysis.suggestStop)) ? lastAnalysis.suggestStop : entry * 0.95; $('stop').value = stop.toFixed(2); }
     if (!isFinite(capital) || capital <= 0) { capital = 10000; $('capital').value = capital; }
     if (!isFinite(riskPct) || riskPct <= 0) { riskPct = 1; $('riskPct').value = riskPct; }
@@ -998,7 +974,8 @@
   }
   function renderPf() {
     var pf = loadPf(), box = $('pfBox');
-    if (!pf.length) { box.innerHTML = '<div class="pf-empty">' + esc(t('pfEmptyAlt')) + '</div>'; return; }
+    renderHeld(); $('lotBox').hidden = !pf.length;
+    if (!pf.length) { box.innerHTML = ''; return; }
     var html = '<div class="table-wrap"><table class="table pf-table ledger" data-heads="1"><thead><tr><th>' + esc(t('pfColQty')) + '</th><th>' + esc(t('pfColCost')) + '</th><th>' + esc(t('pfColCur')) + '</th><th>' + esc(t('pfColPl')) + '</th><th></th></tr></thead><tbody>';
     pf.forEach(function (h) {
       html += '<tr data-ts="' + esc(h.ts) + '"><td>' + fmt(h.qty, 6) + '</td><td>' + fmt(h.cost) + '</td>' +
@@ -1098,14 +1075,14 @@
     applyStaticI18n();
     IC.subnav($('ivSubRow'), 'bitcoin');
     $('fetchBtn').addEventListener('click', doFetch);
-    $('marketRefresh').addEventListener('click', refreshLive);
+    $('btcSell').addEventListener('click', function () { window.InvestBuy.sell({ kind: 'crypto', sym: 'BTC' }); });
     $('marketSettings').addEventListener('click', function () { IC.live.openSettings(function () { startLive(); }); });
     window.addEventListener('beforeunload', IC.live.stop);
     $('analyzeBtn').addEventListener('click', doAnalyze);
     $('demoBtn').addEventListener('click', doDemo);
     $('pasteBtn').addEventListener('click', doPaste);
     $('calcBtn').addEventListener('click', doCalc);
-    ['price', 'hi', 'lo'].forEach(function (id) { $(id).addEventListener('input', function () { lastSeries = null; if (id === 'price') updatePriceFx(); }); });
+    ['price', 'hi', 'lo'].forEach(function (id) { $(id).addEventListener('input', function () { if (!applying) { lastSeries = null; fetchSeq++; } if (id === 'price') updatePriceFx(); }); });
     $('tfGroup').addEventListener('click', function (e) { var b = e.target.closest('.tf'); if (b) applyTF(+b.getAttribute('data-tf')); });
     $('tgGroup').addEventListener('click', function (e) { var b = e.target.closest('.tg'); if (!b) return; var k = b.getAttribute('data-tg'); tg[k] = !tg[k]; applyToggles(); });
     $('saveBtn').addEventListener('click', function () {
@@ -1130,9 +1107,10 @@
     $('fxFetchBtn').addEventListener('click', doFxFetch);
     $('fxRate').addEventListener('input', function () { fxRate = num($('fxRate').value); updatePriceFx(); if ($('riskResult').classList.contains('show')) doCalc(); renderPf(); });
     $('fxShowChk').addEventListener('change', function () { updatePriceFx(); if ($('riskResult').classList.contains('show')) doCalc(); renderPf(); });
-    renderPf(); runFng(); startLive();
+    renderPf(); runFng(); startLive(); doFetch();
     IC.onLang(function () {
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'bitcoin');
+      if (statusOf) setStatus(statusOf[0], statusOf[1]);
       if (lastFng) renderFngValue(lastFng.value, lastFng.classification, 'real', lastFng.stale ? t('fngStaleSrc', { age: cacheAgeText(lastFng.ts) }) : t('fngLiveSrc'));
       if ($('lightCard').style.display !== 'none') doAnalyze();
       renderPf();

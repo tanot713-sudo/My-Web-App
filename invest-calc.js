@@ -854,14 +854,15 @@
   }
 
   /* ═══ สมุดเทรดรวม (หัวข้อ 3.3) ═══
-     อ่านคีย์เดิม 3 คีย์แล้ว normalize — ไม่เขียนอะไรกลับ
-     market: 'th'|'us'|'btc' · key = คีย์ต้นทาง (ตัด tanot:invest: ออก) ให้หน้าลบแถวด้วย ts ในคีย์นั้น */
-  var JOURNAL_KEYS = { th: 'thjournal', us: 'globaljournal', btc: 'btcjournal' };
-  function journalRows(th, us, btc) {
+     อ่านสมุดเทรดทุกคีย์แล้ว normalize — ไม่เขียนอะไรกลับ
+     market: 'th'|'us'|'btc'|'other' · key = คีย์ต้นทาง (ตัด tanot:invest: ออก) ให้หน้าลบแถวด้วย ts ในคีย์นั้น */
+  var JOURNAL_KEYS = { th: 'thjournal', us: 'globaljournal', btc: 'btcjournal', other: 'otherjournal' }; // other = ทอง/กองทุน { kind, sym, unit?, en, ex, qty, pl, ts }
+  function journalRows(th, us, btc, other) {
     var out = [];
     (th || []).forEach(function (r) { out.push({ market: 'th', key: JOURNAL_KEYS.th, ts: r.ts, sym: r.sym || '', entry: r.en, exit: r.ex, qty: r.sh, pl: r.pl, ccy: 'THB' }); });
     (us || []).forEach(function (r) { out.push({ market: 'us', key: JOURNAL_KEYS.us, ts: r.ts, sym: r.sym || '', entry: r.en, exit: r.ex, qty: r.sh, pl: r.pl, ccy: 'USD' }); });
     (btc || []).forEach(function (r) { out.push({ market: 'btc', key: JOURNAL_KEYS.btc, ts: r.ts, sym: r.sym || 'BTC', entry: r.en, exit: r.ex, qty: r.qty, pl: r.pl, ccy: 'USD' }); });
+    (other || []).forEach(function (r) { out.push({ market: 'other', key: JOURNAL_KEYS.other, ts: r.ts, sym: r.sym || '', kind: r.kind, unit: r.unit, entry: r.en, exit: r.ex, qty: r.qty, pl: r.pl, ccy: 'THB' }); });
     return out;
   }
   /* สถิติ (สูตรเดิมของ renderJournal): ชนะ = pl > 0, expectancy = ชนะ% × กำไรเฉลี่ย − แพ้% × ขาดทุนเฉลี่ย */
@@ -1249,28 +1250,51 @@
       return { q: numOr(r.units, 1), c: numOr(r.face, numOr(r.unitPrice, 0) * numOr(r.units, 0)), ts: r.purchDate ? Date.parse(r.purchDate + 'T14:00:00+07:00') : r.ts };
     });
   }
-  /* ขายหุ้น mkt = 'th'|'us' — ทุนต่อหุ้นที่ขาย (en) = ต้นทุนเฉลี่ยถ่วงน้ำหนัก ตัวเดียวกับที่หน้าเว็บแสดง (stockBook)
-     จำนวนที่เหลือตัดจากทุกล็อตตามสัดส่วน ทุนเฉลี่ยของส่วนที่เหลือจึงเท่าเดิม กำไรที่ขายแล้ว + ที่ยังถือ = กำไรทั้งหมด
-     f = { sym, qty, price, avg (ใช้เมื่อมีล็อตที่ไม่ได้บันทึกต้นทุน) } → { err: 'qty'|'over'|'price'|'avg' } หรือ { holds, row (แถวสมุดเทรดรูปแบบเดิม), left } · ไม่แก้ของที่ส่งเข้ามา */
-  function sellHeld(sym, holds) {
-    var lots = (holds || []).filter(function (r) { return r && buySym(r.sym) === buySym(sym) && numOr(r.shares, 0) > 0; }), q = 0, c = 0, blank = false;
-    lots.forEach(function (r) { q += +r.shares; c += r.shares * numOr(r.cost, 0); if (!(numOr(r.cost, 0) > 0)) blank = true; });
-    return { lots: lots, qty: Math.round(q * 1e8) / 1e8, avg: !lots.length || blank ? null : c / q };
+  /* ── ขาย ── f.kind: stockTh (ค่าเริ่มต้น) | stockUs | crypto | gold | fundTh | fundGlobal · sym = ชื่อหุ้น/กองทุน/ชนิดกอง หรือ 'bar'|'jewelry'
+     ทุนต่อหน่วยที่ขาย (en) = ต้นทุนเฉลี่ยถ่วงน้ำหนัก ตัวเดียวกับที่หน้าเว็บแสดง จำนวนที่เหลือตัดจากทุกล็อตตามสัดส่วน
+     ทุนเฉลี่ยของส่วนที่เหลือจึงเท่าเดิม กำไรที่ขายแล้ว + ที่ยังถือ = กำไรทั้งหมด · ทองนับเป็นบาททองคำ (ทุกล็อตซื้อเป็นกรัม = นับเป็นกรัม) */
+  var TAX_CATS = ['rmf', 'ssf', 'esg'];
+  function round8(x) { return Math.round(x * 1e8) / 1e8; }
+  function sellSpec(kind) {
+    if (kind === 'crypto') return { is: function () { return true; }, q: 'qty', cost: 'cost' };
+    if (kind === 'gold') return { is: function (r, s) { return (r.type === 'jewelry' ? 'jewelry' : 'bar') === s; }, q: 'weight', amt: 'amt' };
+    if (kind === 'fundTh') return { is: function (r, s) { return r.fund === s; }, q: 'units', amt: 'amt' };
+    if (kind === 'fundGlobal') return { is: function (r, s) { return r.cls === s; }, q: 'units', amt: 'amt' };
+    return { is: function (r, s) { return buySym(r.sym) === buySym(s); }, q: 'shares', cost: 'cost' };
   }
+  /* → { lots, qty, avg (null = มีล็อตที่ไม่ได้บันทึกต้นทุน), unit ('baht'|'gram' เฉพาะทอง), tax (มีล็อตกองทุนลดหย่อนภาษี) } */
+  function sellHeld(sym, holds, kind) {
+    var sp = sellSpec(kind), lots = (Array.isArray(holds) ? holds : []).filter(function (r) { return r && sp.is(r, sym) && numOr(r[sp.q], 0) > 0; });
+    var gram = kind === 'gold' && lots.length > 0 && lots.every(function (r) { return r.unit === 'gram'; }), q = 0, c = 0, blank = false;
+    function qOf(r) { return +r[sp.q] / (kind === 'gold' && r.unit === 'gram' && !gram ? GRAM_PER_BAHT[sym] : 1); }
+    lots.forEach(function (r) { var paid = sp.amt ? numOr(r[sp.amt], 0) : r[sp.q] * numOr(r[sp.cost], 0); q += qOf(r); c += paid; if (!(paid > 0)) blank = true; });
+    return { lots: lots, qty: round8(q), avg: !lots.length || blank ? null : c / q, unit: kind === 'gold' ? (gram ? 'gram' : 'baht') : undefined,
+      tax: kind === 'fundTh' && lots.some(function (r) { return TAX_CATS.indexOf(r.cat) >= 0; }) };
+  }
+  /* f = { kind, sym, qty, price, avg (ใช้เมื่อไม่รู้ต้นทุน) } → { err: 'qty'|'over'|'price'|'avg'|'tax' } หรือ { holds, row (แถวสมุดเทรด), left } · ไม่แก้ของที่ส่งเข้ามา
+     กองทุน RMF/SSF/Thai ESG ขายจากตรงนี้ไม่ได้: ยอดซื้อในแถวคือฐานลดหย่อนของปีนั้น (tax.js) ลดแล้วภาษีผิด */
   function sellRow(f, holds, journal, now) {
-    var h = sellHeld(f.sym, holds), avg = h.avg == null ? f.avg : h.avg, r8 = function (x) { return Math.round(x * 1e8) / 1e8; };
+    var kind = f.kind || 'stockTh', sp = sellSpec(kind), h = sellHeld(f.sym, holds, kind), avg = h.avg == null ? f.avg : h.avg;
+    if (h.tax) return { err: 'tax' };
     if (!(isFinite(f.qty) && f.qty > 0)) return { err: 'qty' };
     if (f.qty > h.qty) return { err: 'over', have: h.qty };
     if (!(isFinite(f.price) && f.price > 0)) return { err: 'price' };
     if (!(isFinite(avg) && avg > 0)) return { err: 'avg' };
-    var left = r8(h.qty - f.qty), rest = left, n = h.lots.length, i = 0, ts = now;
+    var left = round8(h.qty - f.qty), ts = now, rest = left, n = h.lots.length, i = 0;
+    /* หุ้น/Bitcoin: ล็อตสุดท้ายรับเศษ ให้ผลรวมเท่าที่เหลือพอดี · ทอง/กองทุน: จำนวนกับเงินที่จ่ายลดสัดส่วนเดียวกัน ราคาซื้อของล็อตจึงคงเดิม */
     var out = left > 0 ? holds.map(function (r) {
       if (h.lots.indexOf(r) < 0) return r;
-      var s = ++i === n ? r8(rest) : r8(r.shares * left / h.qty); rest -= s;
-      return Object.assign({}, r, { shares: s });
+      var o = Object.assign({}, r), k = left / h.qty;
+      if (sp.amt) { o[sp.q] = r[sp.q] * k; if (isFinite(r[sp.amt])) o[sp.amt] = r[sp.amt] * k; return o; }
+      o[sp.q] = ++i === n ? round8(rest) : round8(r[sp.q] * k); rest -= o[sp.q];
+      return o;
     }) : holds.filter(function (r) { return h.lots.indexOf(r) < 0; });
     while ((journal || []).some(function (r) { return r && r.ts === ts; })) ts++;
-    return { holds: out, left: left, row: { sym: buySym(f.sym), en: avg, ex: f.price, sh: f.qty, pl: (f.price - avg) * f.qty, ts: ts } };
+    var pl = (f.price - avg) * f.qty, row = kind === 'crypto' ? { en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
+      kind === 'gold' ? { kind: kind, sym: f.sym, unit: h.unit, en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
+      /^fund/.test(kind) ? { kind: kind, sym: f.sym, en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
+      { sym: buySym(f.sym), en: avg, ex: f.price, sh: f.qty, pl: pl, ts: ts };
+    return { holds: out, left: left, row: row };
   }
   /* ราคาปิดของวันที่เลือก (วันหยุด = วันทำการก่อนหน้า ไม่เกิน 7 วัน) — นอกช่วงที่มีข้อมูล = null ไม่เดา */
   function closeOn(times, closes, d) {

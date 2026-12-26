@@ -161,6 +161,7 @@
     { key: 'tanot:invest:globaljournal', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btc', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btcjournal', kind: 'sync', mode: 'list', idField: 'ts' },
+    { key: 'tanot:invest:otherjournal', kind: 'sync', mode: 'list', idField: 'ts' }, // ขายทอง/กองทุน
     { key: 'tanot:invest:gold', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:thaifund', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:spfund', kind: 'sync', mode: 'list', idField: 'ts' },

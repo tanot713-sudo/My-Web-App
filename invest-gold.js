@@ -31,11 +31,12 @@
       delTitle: 'ลบ', rcKvNote: 'หมายเหตุ',
       crumbHome: 'การลงทุน', tabGold: 'ทองคำ', tabMarkets: 'ค่าเงิน & วัตถุดิบ',
       pageTitle: 'ทองคำ', pageTitleMarkets: 'ค่าเงิน & วัตถุดิบ',
-      priceTitle: 'ราคาทองวันนี้',
+      
       barBuyLabel: 'ทองแท่ง ซื้อ', barSellLabel: 'ทองแท่ง ขายคืน',
       jewelryBuyLabel: 'รูปพรรณ ซื้อ', jewelrySellLabel: 'รูปพรรณ ขายคืน',
       goldThStatusDefault: 'กำลังดึงราคาทองวันนี้…', refreshPriceBtn: 'รีเฟรชราคา',
-      verdictTitle: 'ถูก/แพงตอนนี้ไหม',
+      worthIt: 'น่าซื้อไหม', toolsHead: 'เพิ่มเติม', manualTitle: 'กรอกราคาเอง', lotHead: 'รายการที่ซื้อ', buyBtn: 'ซื้อ', sellBtn: 'ขาย',
+      pxBar: 'ทองแท่ง ขายคืน {s}', pxJew: 'รูปพรรณ {b} ขายคืน {s}', heldQty: 'ถืออยู่', heldPaid: 'จ่ายไป', heldValue: 'ขายคืนได้', heldPl: 'กำไร', heldLoss: 'ขาดทุน', noPrice: 'ยังไม่มีราคา',
       gSrcBadgeDefault: 'กำลังตรวจแนวโน้ม…', gVerdictLoadingDefault: 'กำลังโหลด…', chipLoadingDefault: 'กำลังโหลด…',
       techDetailsSummary: 'รายละเอียดทางเทคนิค',
       gPriceUsdLabel: 'ราคาทองโลกตอนนี้', unitUsdOz: '(USD/ออนซ์)', gHiUsdLabel: 'สูงสุดของรอบ', gLoUsdLabel: 'ต่ำสุดของรอบ', manualEvalBtn: 'ประเมินจากราคานี้',
@@ -47,9 +48,9 @@
       chartValue: 'กำไร', chartCost: 'เงินที่ใส่', viewYearTableSummary: 'ตารางรายปี',
       ddTitle: 'ซื้อเพิ่มตอนราคาย่อ', gdNowLabel: 'ราคาทองตอนนี้', gdNowPh: 'รอราคาวันนี้…',
       gdAthLabel: 'จุดสูงสุด', gdAthPh: 'กรอกเอง', ddBtn: 'ดูคำแนะนำ',
-      logTitle: 'สมุดทอง',
+      
       typeBar: 'ทองคำแท่ง', typeJewelry: 'ทองรูปพรรณ',       gPriceUsdPh: 'เช่น 2650', barBuyPh: 'เช่น 70950', barSellPh: 'เช่น 70850', jewelryBuyPh: 'เช่น 71950', jewelrySellPh: 'เช่น 69523',
-      lgAddBtn: 'ลงรายการซื้อ',
+      
       lgEmptyDefault: 'ยังไม่มีรายการ',
       factUsdB: 'ดัชนีดอลลาร์',
       factTnxB: 'พันธบัตรสหรัฐ 10 ปี',
@@ -78,7 +79,7 @@
       ddNormal: 'ย่อ <b>{dd}%</b> · ออมตามแผน {base}/เดือน',
       ddTierMsg: 'ย่อ <b>{dd}%</b> · ตามกฎ ซื้อ <b>×{mult}</b> ≈ <b>{amt}</b>',
       lgGroupSummaryGold: '{amt} · {weight} บาททองคำ ({gram} กรัม) · เฉลี่ย {avg}',
-      lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      lgGroupValueNow: 'มูลค่า {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'วันที่', logThType: 'ชนิด', logThPaid: 'เงินที่จ่าย', logThPricePerUnit: 'ราคา/หน่วย', logThWeight: 'น้ำหนัก',
       typeJewelryShort: 'รูปพรรณ', typeBarShort: 'แท่ง',
       chipFetchFail: '— ดึงไม่ได้ตอนนี้',
@@ -129,11 +130,12 @@
       delTitle: 'Delete', rcKvNote: 'Note',
       crumbHome: 'Investing', tabGold: 'Gold', tabMarkets: 'FX & Commodities',
       pageTitle: "Gold", pageTitleMarkets: 'FX & Commodities',
-      priceTitle: "Gold price today",
+      
       barBuyLabel: 'Bar, buy', barSellLabel: 'Bar, sell back',
       jewelryBuyLabel: 'Jewelry, buy', jewelrySellLabel: 'Jewelry, sell back',
       goldThStatusDefault: "Fetching today's gold price…", refreshPriceBtn: 'Refresh price',
-      verdictTitle: 'Is it cheap or expensive right now',
+      worthIt: 'Worth buying?', toolsHead: 'More', manualTitle: 'Enter prices yourself', lotHead: 'Purchases', buyBtn: 'Buy', sellBtn: 'Sell',
+      pxBar: 'Gold bar, sell back {s}', pxJew: 'Jewellery {b}, sell back {s}', heldQty: 'You hold', heldPaid: 'Paid', heldValue: 'Sell-back value', heldPl: 'Profit', heldLoss: 'Loss', noPrice: 'No price yet',
       gSrcBadgeDefault: 'Checking trend…', gVerdictLoadingDefault: 'Loading…', chipLoadingDefault: 'Loading…',
       techDetailsSummary: 'Technical details',
       gPriceUsdLabel: 'Global gold price now', unitUsdOz: '(USD/oz)', gHiUsdLabel: 'Period high', gLoUsdLabel: 'Period low', manualEvalBtn: 'Assess from this price',
@@ -145,9 +147,9 @@
       chartValue: 'Gain', chartCost: 'Money in', viewYearTableSummary: 'Yearly table',
       ddTitle: 'Buying the dip', gdNowLabel: 'Gold price now', gdNowPh: 'Loading price…',
       gdAthLabel: 'All-time high', gdAthPh: 'Enter yourself', ddBtn: 'Get recommendation',
-      logTitle: 'Gold log',
+      
       typeBar: 'Gold bar', typeJewelry: 'Gold jewelry',       gPriceUsdPh: 'e.g. 2650', barBuyPh: 'e.g. 70950', barSellPh: 'e.g. 70850', jewelryBuyPh: 'e.g. 71950', jewelrySellPh: 'e.g. 69523',
-      lgAddBtn: 'Record a purchase',
+      
       lgEmptyDefault: 'No entries yet',
       factUsdB: 'Dollar index',
       factTnxB: 'US 10-year yield',
@@ -176,7 +178,7 @@
       ddNormal: 'Down <b>{dd}%</b> · stay on plan, {base}/month',
       ddTierMsg: 'Down <b>{dd}%</b> · by the rule, buy <b>×{mult}</b> ≈ <b>{amt}</b>',
       lgGroupSummaryGold: '{amt} · {weight} baht-weight ({gram} g) · avg {avg}',
-      lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      lgGroupValueNow: 'Value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'Date', logThType: 'Type', logThPaid: 'Amount paid', logThPricePerUnit: 'Price/unit paid', logThWeight: 'Weight received',
       typeJewelryShort: 'Jewelry', typeBarShort: 'Bar',
       chipFetchFail: '— could not fetch right now',
@@ -248,7 +250,7 @@
   /* ── ราคาทองไทย (InvestCore.thaiGold) ── */
   /* ข้อความสถานะ/ป้ายราคาทองไทย: ส่งเป็นฟังก์ชัน (แปลใหม่ตอนสลับภาษา) หรือข้อความตรงๆ */
   var thStatusState = null, thBadgeFn = null;
-  function setGoldThStatus(msg, cls) { thStatusState = [msg, cls]; var el = $('goldThStatus'); el.textContent = typeof msg === 'function' ? msg() : msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setGoldThStatus(msg, cls) { thStatusState = [msg, cls]; var el = $('goldThStatus'); el.textContent = typeof msg === 'function' ? msg() : msg; el.className = 'mini' + (cls ? ' ' + cls : ''); }
   function setThBadge(fn) { thBadgeFn = fn; $('goldThBadge').textContent = fn(); }
   function fillGoldThFields(o) {
     $('barBuy').value = o.barBuyPrice.toFixed(2);
@@ -264,7 +266,7 @@
   function onManualPriceInput() {
     var b1 = num($('barBuy').value), b2 = num($('barSell').value), j1 = num($('jewelryBuy').value), j2 = num($('jewelrySell').value);
     var badge = $('goldThBadge'); badge.style.display = 'inline-block'; badge.className = 'badge wrap';
-    if (![b1, b2, j1, j2].every(isFinite)) { setThBadge(function () { return t('badgeManualText'); }); setGoldThStatus(function () { return t('manualEnterAll'); }); return; }
+    if (![b1, b2, j1, j2].every(isFinite)) { setThBadge(function () { return t('badgeManualText'); }); setGoldThStatus(function () { return t('manualEnterAll'); }); renderGoldLog(); return; }
     setThBadge(function () { return t('badgeManualUsedText'); });
     setGoldThStatus(function () { return t('manualUsedStatus'); }, 'ok');
     if (!$('dcaStart').value) $('dcaStart').value = b1.toFixed(2);
@@ -303,14 +305,13 @@
     } else if (meta.kind === 'manual') { el.className = 'badge wrap'; el.textContent = t('badgeManualEval'); }
     else { el.className = 'badge wrap'; el.textContent = t('badgeFetchFail'); }
     if (!a) {
-      $('gLight').className = 'light gray'; $('gBulb').textContent = ''; $('gBulb').style.background = 'var(--ome-text-3)';
+      $('gBulb').style.background = 'var(--ome-text-3)';
       $('gVerdict').textContent = t('gVerdictNoData'); $('gWhy').textContent = '';
       $('gDetailsBox').style.display = 'none'; $('aiSumCard').style.display = 'none';
       return;
     }
     var bulbColors = { green: 'var(--ome-ok)', yellow: 'var(--ome-warn)', red: 'var(--ome-err)' };
-    $('gLight').className = 'light ' + a.light;
-    $('gBulb').textContent = ''; $('gBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
+    $('gBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
     $('gVerdict').textContent = a.verdict; $('gWhy').textContent = a.why;
     if (a.det && !a.simple && isFinite(a.det.rsi)) {
       var d = a.det, rows = [
@@ -486,9 +487,27 @@
   /* ── สมุดทองของฉัน (อ่านสด → แก้ → เขียน · ลบด้วย ts) ── */
   function loadGoldLog() { var a = IC.lsJson(LOG_KEY); return Array.isArray(a) ? a : []; }
   function editGoldLog(fn) { var a = loadGoldLog(); fn(a); IC.lsSet(LOG_KEY, a); }
+  /* ราคาบนสุด = ทองแท่งที่ร้านขายให้เรา + เปลี่ยนจากวันก่อน (cache:gold:th.prev) เมื่อราคาในช่องยังเป็นราคาที่ดึงมา */
+  function renderPrice() {
+    var p = {}; ['barBuy', 'barSell', 'jewelryBuy', 'jewelrySell'].forEach(function (k) { p[k] = num($(k).value); });
+    var c = IC.lsJson(Calc.GOLD_TH_KEY), prev = c && +c.barSellPrice === p.barSell && c.prev ? p.barSell - c.prev.bar : NaN;
+    $('px').textContent = baht(p.barBuy);
+    $('chg').textContent = prev ? (prev > 0 ? '+' : '\u2212') + baht(Math.abs(prev)) : ''; $('chg').className = 'delta ' + (prev > 0 ? 'up' : prev < 0 ? 'dn' : '');
+    $('pxBar').textContent = isFinite(p.barSell) ? t('pxBar', { s: baht(p.barSell) }) : ''; $('pxJew').textContent = isFinite(p.jewelryBuy) && isFinite(p.jewelrySell) ? t('pxJew', { b: baht(p.jewelryBuy), s: baht(p.jewelrySell) }) : '';
+  }
+  /* แถบที่ถือ: รวมแท่ง + รูปพรรณเป็นบาททองคำ มูลค่า = ราคาที่ร้านรับซื้อคืนของแต่ละชนิด · ขาดราคาของชนิดที่ถือ = ไม่คิดมูลค่า */
+  function renderHeld(groups, sell) {
+    var gs = [groups.bar, groups.jewelry], w = 0, amt = 0, val = 0;
+    [['bar', gs[0]], ['jewelry', gs[1]]].forEach(function (x) { if (x[1].weight > 0) { w += x[1].weight; amt += x[1].amt; val += x[1].weight * sell[x[0]]; } });
+    $('heldStrip').hidden = $('goldSell').hidden = !(w > 0);
+    if (!(w > 0)) return;
+    var ok = isFinite(val), pl = val - amt;
+    $('heldStrip').innerHTML = IC.cell(t('heldQty'), (+w.toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' <small>' + esc(t('unitBahtGold')) + '</small>') + IC.cell(t('heldPaid'), baht(amt)) + IC.cell(t('heldValue'), ok ? baht(val) : '—', ok ? '' : esc(t('noPrice'))) +
+      IC.cell(t(ok && pl < 0 ? 'heldLoss' : 'heldPl'), !ok ? '—' : (pl >= 0 ? '+' : '\u2212') + baht(Math.abs(pl)), ok && amt > 0 ? (pl >= 0 ? '+' : '\u2212') + fmt(Math.abs(pl / amt * 100), 1) + '%' : '', !ok ? '' : pl >= 0 ? 'up' : 'dn');
+  }
   function renderGoldLog() {
     var log = loadGoldLog(), box = $('lgBox');
-    if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyDefault')) + '</div>'; return; }
+    renderPrice(); $('lotBox').hidden = !log.length;
     /* ราคารับซื้อ (ที่คุณได้รับ) ของแต่ละชนิดจากช่องราคาด้านบน */
     var sell = { bar: num($('barSell').value), jewelry: num($('jewelrySell').value) };
     var groups = { bar: { label: t('typeBar'), amt: 0, weight: 0 }, jewelry: { label: t('typeJewelry'), amt: 0, weight: 0 } };
@@ -496,6 +515,8 @@
       var key = r.type === 'jewelry' ? 'jewelry' : 'bar', g = groups[key];
       g.amt += +r.amt || 0; g.weight += toBahtWeight(+r.weight || 0, r.unit, key);
     });
+    renderHeld(groups, sell);
+    if (!log.length) { box.innerHTML = ''; return; }
     var html = '';
     ['bar', 'jewelry'].forEach(function (key) {
       var g = groups[key]; if (g.weight <= 0) return;
@@ -504,7 +525,7 @@
       html += '<div class="log-group-sub">' + esc(t('lgGroupSummaryGold', { amt: baht(g.amt), weight: fmt(g.weight, 4), gram: fmt(g.weight * GRAM[key], 2), avg: baht(avg) }));
       if (isFinite(sell[key])) {
         var val = g.weight * sell[key], pl = val - g.amt, pct = g.amt > 0 ? pl / g.amt * 100 : 0;
-        html += t('lgGroupValueNow', { val: baht(val), color: pl >= 0 ? 'var(--ome-ok-ink)' : 'var(--ome-err-ink)', sign: pl >= 0 ? '+' : '−', pl: baht(Math.abs(pl)), sign2: pct >= 0 ? '+' : '', pct: fmt(pct, 1) });
+        html += '<span style="display:block">' + t('lgGroupValueNow', { val: baht(val), color: pl >= 0 ? 'var(--ome-ok-ink)' : 'var(--ome-err-ink)', sign: pl >= 0 ? '+' : '−', pl: baht(Math.abs(pl)), sign2: pct >= 0 ? '+' : '', pct: fmt(pct, 1) }) + '</span>';
       }
       html += '</div>';
     });
@@ -548,6 +569,7 @@
       editGoldLog(function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].ts === ts) a.splice(i, 1); });
       renderGoldLog();
     });
+    $('goldSell').addEventListener('click', function () { window.InvestBuy.sell({ kind: 'gold' }); });
     $('rcCalcBtn').addEventListener('click', doCalc);
     $('chkForm').addEventListener('click', function (e) {
       var btn = e.target.closest('.yn-btn'); if (!btn) return;

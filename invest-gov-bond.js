@@ -36,11 +36,10 @@
       cmpPrincipal: 'เงินต้น', cmpGross: 'ดอกเบี้ยรวมก่อนภาษี', cmpNet: 'ดอกเบี้ยรวมหลังหักภาษี 15%', cmpSummary: 'สรุป',
       cmpDiffBondWins: 'พันธบัตรได้มากกว่า {v} หลังหักภาษี ตลอด {n} ปี',
       cmpDiffDepWins: 'เงินฝากประจำได้มากกว่า {v} หลังหักภาษี ตลอด {n} ปี',
-      lgTitle: 'สมุดพันธบัตร',
-      addBtn: 'ลงรายการซื้อ',
+      lgTitle: 'สมุดพันธบัตร', toolsHead: 'เพิ่มเติม', buyBtn: 'ซื้อ',
+      nextPay: 'ดอกเบี้ยรอบหน้า {d} · อีก {n} วัน', nextPayBack: 'ดอกเบี้ยและเงินต้น {d} · อีก {n} วัน', heldFace: 'เงินต้น', heldYear: 'ดอกเบี้ยต่อปี', heldEnd: 'ครบกำหนด', lotDates: 'ซื้อ {a} · ครบกำหนด {b}',
       lgEmptyDefault: 'ยังไม่มีรายการ',
-      logThDate: 'วันที่ซื้อ', logThName: 'ชื่อ/รุ่น', logThFace: 'หน้าตั๋ว', logThCoupon: 'ดอกเบี้ย', logThMaturity: 'ครบกำหนด',
-      groupSummary: 'ซื้อ {face} · ดอกเบี้ย {coupon}%/ปี · จ่าย{freq}',
+      groupSummary: '{face} · {coupon}%/ปี จ่าย{freq}',
       schedOpen: 'ตารางดอกเบี้ย', schedThDate: 'วันจ่าย', schedThAmt: 'จำนวนเงิน', schedThStatus: 'สถานะ',
       principalIncluded: '(รวมเงินต้นคืน)', statusGot: 'ได้รับแล้ว', statusWait: 'รอรับ',
       alertFace: 'กรอกมูลค่าหน้าตั๋วให้ถูกต้อง', alertPrice: 'กรอกราคาที่ซื้อให้ถูกต้อง', alertYears: 'กรอกจำนวนปีจนครบกำหนดให้ถูกต้อง',
@@ -65,11 +64,10 @@
       cmpPrincipal: 'Principal', cmpGross: 'Total interest before tax', cmpNet: 'Total interest after 15% tax', cmpSummary: 'Summary',
       cmpDiffBondWins: 'The bond earns {v} more after tax over {n} years',
       cmpDiffDepWins: 'The fixed deposit earns {v} more after tax over {n} years',
-      lgTitle: 'Bond log',
-      addBtn: 'Record a purchase',
+      lgTitle: 'Bond log', toolsHead: 'More', buyBtn: 'Buy',
+      nextPay: 'Next interest {d}, in {n} days', nextPayBack: 'Interest and principal {d}, in {n} days', heldFace: 'Principal', heldYear: 'Interest a year', heldEnd: 'Matures', lotDates: 'Bought {a} · matures {b}',
       lgEmptyDefault: 'No entries yet',
-      logThDate: 'Purchase date', logThName: 'Name/series', logThFace: 'Face value', logThCoupon: 'Interest', logThMaturity: 'Maturity',
-      groupSummary: 'Bought {face} · interest {coupon}%/year · paid {freq}',
+      groupSummary: '{face} · {coupon}%/year · {freq}',
       schedOpen: 'Interest schedule', schedThDate: 'Payment date', schedThAmt: 'Amount', schedThStatus: 'Status',
       principalIncluded: '(includes principal repayment)', statusGot: 'Received', statusWait: 'Pending',
       alertFace: 'Enter a valid face value', alertPrice: 'Enter a valid purchase price', alertYears: 'Enter a valid number of years to maturity',
@@ -137,23 +135,29 @@
 
 
   var openSched = {}, schedFirst = /[?&]go=lgTitle\b/.test(location.search) ? ' open' : ''; // เมนู "ตารางดอกเบี้ย" เปิดตารางให้เลย
-  function renderLog() {
-    var log = loadLog(), box = $('lgBox');
-    if (!log.length) { box.innerHTML = '<div class="log-empty">' + t('lgEmptyDefault') + '</div>'; return; }
-    var today = new Date();
-    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + t('logThDate') + '</th><th>' + t('logThName') + '</th><th>' + t('logThFace') + '</th><th>' + t('logThCoupon') + '</th><th>' + t('logThMaturity') + '</th><th></th></tr></thead><tbody>';
+  function dStr(d) { return IC.date(d, { day: 'numeric', month: 'short', year: '2-digit' }); }
+  /* จอแรก: เงินที่จะได้รอบถัดไป (รุ่นที่จ่ายวันเดียวกันรวมกัน) + ที่ถือเฉพาะรุ่นที่ยังไม่ครบกำหนด */
+  function renderNext(log, today) {
+    var next = null, face = 0, year = 0, end = null;
     log.forEach(function (r) {
-      html += '<tr><td>' + IC.date(parseYMD(r.purchDate), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
-        '<td>' + IC.esc(r.name) + '</td><td>' + baht(r.face) + '</td><td>' + fmt(r.coupon, 2) + '%</td>' +
-        '<td>' + IC.date(parseYMD(r.maturity), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
-        '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + t('delTitle') + '" data-ts="' + r.ts + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
+      var row = couponSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), r.freq, r.face, r.coupon).filter(function (x) { return x.date > today; })[0], m = parseYMD(r.maturity);
+      if (!row) return;
+      face += +r.face; year += r.face * r.coupon / 100; if (!end || m < end) end = m;
+      if (!next || row.date < next.date) next = { date: row.date, total: row.total, back: !!row.principal };
+      else if (+row.date === +next.date) { next.total += row.total; next.back = next.back || !!row.principal; }
     });
-    html += '</tbody></table></div>';
-
+    $('nextBox').hidden = $('heldStrip').hidden = !next; if (!next) return;
+    $('nextBox').innerHTML = '<span class="big">' + baht(next.total) + '</span><div class="mini">' + IC.esc(t(next.back ? 'nextPayBack' : 'nextPay', { d: dStr(next.date), n: Math.ceil((next.date - today) / 86400000) })) + '</div>';
+    $('heldStrip').innerHTML = IC.cell(t('heldFace'), baht(face)) + IC.cell(t('heldYear'), baht(year)) + IC.cell(t('heldEnd'), IC.esc(dStr(end)));
+  }
+  function renderLog() {
+    var log = loadLog(), box = $('lgBox'), today = new Date(), html = '', esc = IC.esc;
+    renderNext(log, today);
+    if (!log.length) { box.innerHTML = '<div class="log-empty">' + t('lgEmptyDefault') + '</div>'; return; }
     log.forEach(function (r) {
       var sched = couponSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), r.freq, r.face, r.coupon);
-      html += '<div class="log-group-hd">' + IC.esc(r.name) + '</div>';
-      html += '<div class="log-group-sub">' + t('groupSummary', { face: baht(r.face), coupon: fmt(r.coupon, 2), freq: freqLabel(r.freq) }) + '</div>';
+      html += '<div class="iv-hold"><div class="log-group-hd">' + esc(r.name) + '</div><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button>';
+      html += '<div class="log-group-sub">' + esc(t('groupSummary', { face: baht(r.face), coupon: fmt(r.coupon, 2), freq: freqLabel(r.freq) })) + '</div><div class="log-group-sub">' + esc(t('lotDates', { a: dStr(parseYMD(r.purchDate)), b: dStr(parseYMD(r.maturity)) })) + '</div>';
       html += '<details class="disclosure" data-sched="' + IC.esc(r.ts) + '"' + (openSched[r.ts] !== undefined ? openSched[r.ts] : schedFirst) + '><summary>' + t('schedOpen') + '</summary><div class="table-wrap"><table class="table right"><thead><tr><th>' + t('schedThDate') + '</th><th>' + t('schedThAmt') + '</th><th>' + t('schedThStatus') + '</th></tr></thead><tbody>';
       sched.forEach(function (row) {
         var got = row.date <= today;
@@ -161,9 +165,8 @@
           '<td>' + baht(row.total) + (row.principal ? ' <span class="sub" style="color:var(--ome-text-2);font-size:var(--ome-fs-xs)">' + t('principalIncluded') + '</span>' : '') + '</td>' +
           '<td><span class="badge ' + (got ? 'ok">' + t('statusGot') : '">' + t('statusWait')) + '</span></td></tr>';
       });
-      html += '</tbody></table></div></details>';
+      html += '</tbody></table></div></details></div>';
     });
-
     box.innerHTML = html; IC.ledger(box);
     [].forEach.call(box.querySelectorAll('.log-del'), function (b) {
       b.addEventListener('click', function () {

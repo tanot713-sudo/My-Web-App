@@ -30,12 +30,12 @@
 
 /* หุ้นที่ถืออยู่ */
 .hold-total{font-size:clamp(28px,8vw,var(--ome-fs-3xl));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hold-k,.hold-sum .strip-cell .k,#heldStrip .k{font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
+.hold-k,.hold-sum .strip-cell .k{font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
 .hold-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--ome-sp-3)}
 .hold-sum{display:flex;gap:var(--ome-sp-6);margin-top:var(--ome-sp-2)}
 .hold-sum .strip-cell{padding:0;gap:0;background:none;border:0}
 .hold-sum .s:empty{display:none}
-.hold-sum .strip-cell .v,#heldStrip .v{font-size:var(--ome-fs-base)}
+.hold-sum .strip-cell .v{font-size:var(--ome-fs-base)}
 #pfBox .title,#pfBox .amt{font-weight:400}
 #holdNote .badge{margin-right:var(--ome-sp-2)}
 /* แถวหุ้น: ชื่อ | กราฟ 5 วัน | ตัวเลข 2 คอลัมน์กว้างคงที่ (ล่าสุด เปลี่ยน / กำไร %) — หัวกลุ่มใช้กริดเดียวกันจึงตรงแนวทุกแถว */
@@ -70,28 +70,14 @@
 #stkSym:focus-visible{outline:none!important}
 .sid .nm{font-size:var(--ome-fs-sm);color:var(--ome-text-2)}
 #stkName:not(:empty) + #stkSector:not([hidden])::before{content:" · "}
-.verdict-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ome-sp-3);width:100%;min-height:52px;padding:var(--ome-sp-2) 0;background:none;border:0;border-block:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;text-align:left;cursor:pointer}
-.verdict-row[hidden]{display:none}
-.verdict-row .a{display:flex;align-items:center;justify-content:flex-end;gap:var(--ome-sp-2)}
-.verdict-row b{font-weight:600}
-.verdict-row .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
-.verdict-row .ome-icon{color:var(--iv-mut)}
-.verdict-row[aria-expanded=true] .ome-icon{transform:rotate(180deg)}
-.trade-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
 #checkBtn{margin-top:var(--ome-sp-2)}
-.pxblock{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--ome-sp-3)}
-.pxblock .mini{flex:1 0 100%}
-.pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pxblock .delta{font-size:var(--ome-fs-sm);font-weight:400;font-variant-numeric:tabular-nums}
 .mini{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.mini:empty,#viewStock .status:empty,#sellBox:empty,#heldStrip .s:empty{display:none}
+.mini:empty,#viewStock .status:empty,#sellBox:empty{display:none}
 .rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px var(--ome-sp-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
 .rng[hidden]{display:none}
 .rng-bar{position:relative;height:2px;background:var(--iv-ctrl)}
 .rng-bar i{position:absolute;top:50%;width:4px;height:18px;margin:-9px 0 0 -2px;background:var(--iv-ink)}
 .rng-cap{grid-column:1/-1;text-align:center;font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
-.whybox{font-size:var(--ome-fs-sm)}
-.whybox ul{margin:var(--ome-sp-2) 0 0;padding-left:18px;line-height:1.7}
 .fx-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:4px}
 .scan-filter{display:inline-flex;align-items:center;gap:6px;font-size:var(--ome-fs-sm);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
 .scan-filter input{width:15px;height:15px;accent-color:var(--ome-accent)}
@@ -112,8 +98,6 @@
 .chart-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .tg-group{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
 @media(max-width:700px){.tg-group .chip{min-width:40px;padding-inline:7px}}
-.lw-legend{font-size:var(--ome-fs-sm);color:var(--iv-mut);min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
-.lw-legend span{white-space:nowrap}
 .lw-chart{width:100%;height:300px}
 .lw-rsi{width:100%;height:110px}
 
@@ -273,7 +257,6 @@
             <button class="chip tg" data-tg="rsi" type="button">RSI</button>
           </div>
         </div>
-        <div class="lw-legend" id="lwLegend"></div>
         <div class="lw-chart" id="lwChart"></div>
         <div class="lw-rsi" id="lwRsi" style="display:none"></div>
         <div class="rng" id="rngBox" hidden>

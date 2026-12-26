@@ -542,6 +542,15 @@
   }
   if (document.readyState === 'complete') goTo(); else window.addEventListener('load', goTo);
 
+  /* ช่องหนึ่งของ .strip (ที่ถืออยู่) · v/s = HTML ที่ escape แล้ว */
+  function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
+  /* แถว "น่าซื้อไหม" ของทุกหน้ารายตัว: กดแล้วกางเหตุผล (aria-controls) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.verdict-row[aria-controls]'); if (!b) return;
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open)); document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  });
+
   /* เช็กลิสต์ — checks = ผลของ InvestCalc.checklist.* · textFn(item) → ข้อความของรายการ (หน้าแปลงรหัส → ข้อความเอง) */
   function renderChecklist(el, checks, textFn) {
     el.innerHTML = checks.map(function (c) {
@@ -587,15 +596,21 @@
     for (v = Math.floor(lo / step) * step; v < hi + step * 0.999; v += step) a.push(v);
     return a;
   }
+  /* ตัวเลขย่อบนแกนกราฟ (95,000 → 95K) · ค่าเต็มอยู่ในกล่องตอนแตะ/ชี้ */
+  function short(v) {
+    var a = Math.abs(v), u = a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : a >= 1e4 ? [1e3, 'K'] : [1, ''];
+    return (v < 0 ? '−' : '') + (a / u[0]).toLocaleString('en-US', { maximumFractionDigits: a < 1 ? 4 : 2 }) + u[1];
+  }
   function paper(el, spec) {
+    var sym = spec.money(0).replace(/[\d.,]+/g, ''), axis = function (v) { return (v < 0 ? '−' : '') + sym + short(Math.abs(v)); };
     function draw() {
       var W = el.clientWidth; if (!W) return;
       var tk = ticks(spec.lo, spec.hi), H = 210, top = 22, base = H - 24, a = tk[0], b = tk[tk.length - 1];
       var y = function (v) { return base - (v - a) / (b - a) * (base - top); };
-      var colW = Math.max.apply(null, tk.map(function (v) { return spec.money(v).length; })) * 8 + 10, w = W - colW;
+      var colW = Math.max.apply(null, tk.map(function (v) { return axis(v).length; })) * 8 + 10, w = W - colW;
       var g = spec.draw(w, y, base);
       el.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(spec.aria) + '">' +
-        tk.map(function (v, i) { return '<line class="' + (i ? 'rule' : 'base') + '" x1="0" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="amt" x="' + W + '" y="' + (y(v) - 5) + '">' + esc(spec.money(v)) + '</text>'; }).join('') +
+        tk.map(function (v, i) { return '<line class="' + (i ? 'rule' : 'base') + '" x1="0" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="amt" x="' + W + '" y="' + (y(v) - 5) + '">' + esc(axis(v)) + '</text>'; }).join('') +
         g.svg + g.labels.map(function (l) { return '<text class="' + (l.end ? 'amt' : l.mid ? 'mid' : '') + '" x="' + l.x + '" y="' + (H - 6) + '">' + esc(l.t) + '</text>'; }).join('') +
         '<line class="cur" y1="' + top + '" y2="' + base + '" visibility="hidden"/></svg><div class="tip" hidden></div>';
       var tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
@@ -651,14 +666,46 @@
   /* กราฟราคา (Lightweight Charts) หน้าตาเดียวกัน: มีแต่เส้นบรรทัดแนวนอน · แท่งขึ้นโปร่ง แท่งลงทึบ */
   function paperChart() {
     var CT = window.OmeChartTheme, c = CT.get(), o = CT.lightweight();
-    o.grid.vertLines.visible = false;
+    o.grid.vertLines.visible = o.grid.horzLines.visible = false; // เส้นแนวนอนวาดเองใน paperAxis
+    o.crosshair.horzLine.labelVisible = false;
     o.rightPriceScale.borderVisible = false;
     o.rightPriceScale.entireTextOnly = true; // ตัวเลขบนสุดไม่โดนตัดครึ่ง
     o.timeScale.borderColor = c.text;
     o.layout.fontSize = 13;
     return o;
   }
-  function paperCandles() { var CT = window.OmeChartTheme, o = CT.candles(); o.upColor = CT.get().surface; o.borderVisible = true; return o; }
+  function paperCandles() { var CT = window.OmeChartTheme, o = CT.candles(); o.upColor = CT.get().surface; o.borderVisible = true; o.lastValueVisible = o.priceLineVisible = false; return o; }
+  /* แกนราคาของกราฟแท่งเทียน/เส้น: เลขย่อ 2–4 ตัวตามช่วงที่เห็น + กล่องค่าเต็มตอนแตะ/ชี้
+     o.ticks = แกนคงที่ (RSI 30/70) · คืนฟังก์ชันวาดใหม่ (เรียกหลังเปลี่ยนชุดข้อมูลหรือธีม) */
+  function paperAxis(chart, series, el, o) {
+    o = o || {};
+    var tk = [], lines = [], tip = document.createElement('div'), ts = chart.timeScale();
+    tip.className = 'iv-tip'; tip.hidden = true; el.appendChild(tip);
+    chart.applyOptions({ localization: { locale: 'en-US', priceFormatter: function (p) { return tk.some(function (v) { return Math.abs(v - p) <= Math.abs(v) * 1e-6; }) ? short(p) : ''; } } });
+    function draw() {
+      var d = series.data(), r = ts.getVisibleLogicalRange(), next = o.ticks;
+      if (!next) {
+        if (r) d = d.slice(Math.max(0, Math.ceil(r.from)), Math.max(1, Math.floor(r.to) + 1));
+        if (!d.length) return;
+        var lo = Math.min.apply(null, d.map(function (x) { return x.low == null ? x.value : x.low; })), hi = Math.max.apply(null, d.map(function (x) { return x.high == null ? x.value : x.high; }));
+        next = ticks(lo, hi).filter(function (v) { return v >= lo && v <= hi; });
+      }
+      tk = next; lines.forEach(function (l) { series.removePriceLine(l); });
+      var c = window.OmeChartTheme.get();
+      lines = tk.map(function (v) { return series.createPriceLine({ price: v, color: c.grid, lineWidth: 1, lineStyle: o.ticks ? 2 : 0, axisLabelVisible: true, axisLabelColor: c.surface, axisLabelTextColor: c.textMuted, title: '' }); });
+    }
+    function show(p) {
+      var v = p && p.time && p.point && p.seriesData && p.seriesData.get(series);
+      tip.hidden = !v; if (!v) return;
+      var t = p.time, d = dateFmt(t.year ? new Date(t.year, t.month - 1, t.day) : new Date(t), { day: 'numeric', month: 'short', year: '2-digit' }), en = getLang() === 'en';
+      var f = function (n) { return esc(fmt(n, o.dp)); }, ohlc = v.close != null;
+      tip.innerHTML = '<b>' + f(ohlc ? v.close : v.value) + '</b><span>' + esc(d) + '</span>' + (ohlc ? '<span>' + (en ? 'High ' : 'สูง ') + f(v.high) + '</span><span>' + (en ? 'Low ' : 'ต่ำ ') + f(v.low) + '</span><span>' + (en ? 'Open ' : 'เปิด ') + f(v.open) + '</span>' : '');
+      tip.style.left = p.point.x > ts.width() / 2 ? '0' : Math.max(0, ts.width() - tip.offsetWidth) + 'px'; // อยู่ฝั่งตรงข้ามนิ้ว ไม่บังจุดที่ชี้
+    }
+    chart.subscribeCrosshairMove(show); chart.subscribeClick(function (p) { var v = p.time && p.seriesData.get(series); if (v) chart.setCrosshairPosition(v.close == null ? v.value : v.close, p.time, series); show(p); }); // จอสัมผัส: แตะครั้งเดียวก็ได้ค่า
+    ts.subscribeVisibleLogicalRangeChange(draw);
+    draw(); return draw;
+  }
 
   /* ตาราง .ledger ในกล่อง → ป้ายกำกับแต่ละช่องจากหัวตาราง (จอแคบ theme.css วางเป็นแถวสมุด) · สองช่องแรกไม่ต้องมีป้าย */
   function ledger(box) {
@@ -670,12 +717,12 @@
 
   window.InvestCore = {
     ledger: ledger,
-    lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperCandles: paperCandles,
+    lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperAxis: paperAxis, short: short, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
     lsJson: lsJson, lsSet: lsSet, getLang: getLang,
     i18n: i18n, onLang: onLang, ui: ui, date: dateFmt, apiDate: apiDate,
     proxied: proxied, netEnabled: netEnabled, fetchText: fetchText, dedupe: dedupe, sequence: sequence, marketLikelyOpen: marketLikelyOpen,
-    series: series, loadSeries: loadSeries, quote: quote, fx: fx, thaiGold: thaiGold, fng: fng, news: news, parseNewsRss: parseNewsRss, newsSearchUrl: newsSearchUrl,
+    cell: cell, series: series, loadSeries: loadSeries, quote: quote, fx: fx, thaiGold: thaiGold, fng: fng, news: news, parseNewsRss: parseNewsRss, newsSearchUrl: newsSearchUrl,
     seriesKey: seriesKey, quoteKey: quoteKey,
     live: { cfg: liveCfg, save: liveSave, quote: liveQuote, start: liveStart, stop: liveStop, openSettings: liveOpenSettings },
     aiAvailable: aiAvailable, summarize: summarize, stripLeaked: stripLeaked, aiMessage: aiMessage,

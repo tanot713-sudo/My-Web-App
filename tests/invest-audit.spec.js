@@ -24,12 +24,13 @@ const DATA = {
   'tanot:invest:btc': [{ qty: 0.05, cost: 60000, ts: 5, cur: 62000 }, { qty: 0.1, cost: 55000, ts: 8 }],
   'tanot:invest:btcjournal': [{ en: 60000, ex: 65000, qty: 0.1, pl: 500, ts: 11 }, { en: 70000, ex: 69000, qty: 0.01, pl: -10, ts: 12 }],
   'tanot:invest:gold': [{ type: 'bar', unit: 'baht', amt: 40000, price: 40000, weight: 1, ts: 6 }, { type: 'jewelry', unit: 'gram', amt: 21000, price: 2770.45, weight: 7.58, ts: 7 }],
-  'tanot:invest:thaifund': [{ fund: 'K-RMF', cat: 'rmf', amt: 10000, nav: 10, units: 1000, ts: Date.parse('2026-05-01T10:00:00+07:00') }, { fund: 'Y-ESG', cat: 'esg', amt: 60000, nav: 10, units: 6000, ts: Date.parse('2026-06-01T10:00:00+07:00') }],
+  'tanot:invest:thaifund': [{ fund: 'K-RMF', cat: 'rmf', amt: 10000, nav: 10, units: 1000, ts: Date.parse('2026-05-01T10:00:00+07:00') }, { fund: 'Y-ESG', cat: 'esg', amt: 60000, nav: 10, units: 6000, ts: Date.parse('2026-06-01T10:00:00+07:00') }, { fund: 'K-SET50', cat: 'general', amt: 5000, nav: 10, units: 500, ts: 16 }],
   'tanot:invest:spfund': [{ cls: 'สะสมมูลค่า', amt: 5000, nav: 20, units: 250, ts: 9 }],
   'tanot:invest:govbond': [{ name: 'LB30', purchDate: '2025-01-01', maturity: '2030-01-01', face: 100000, coupon: 3, freq: 2, ts: 10 }, { name: 'LB26', purchDate: '2024-01-01', maturity: '2026-01-01', face: 50000, coupon: 2.5, freq: 2, ts: 11 }],
   'tanot:invest:gsblottery': [{ name: 'ออมสิน 3 ปี', purchDate: '2025-01-01', maturity: '2028-01-01', unitPrice: 100, units: 200, drawFreq: '16', evPerDraw: 0.5, results: { '2025-02-16': 300 }, ts: 12 }],
   'tanot:invest:baaclottery': [{ name: 'ธ.ก.ส. 2 ปี', purchDate: '2026-01-01', maturity: '2028-01-01', unitPrice: 100, units: 50, drawFreq: '1,16', evPerDraw: 0, results: {}, ts: 13 }],
   'tanot:invest:thjournal': [{ sym: 'PTT', en: 30, ex: 33, sh: 100, pl: 300, ts: 3 }, { sym: 'AOT', en: 60, ex: 55, sh: 100, pl: -500, ts: 1 }],
+  'tanot:invest:otherjournal': [{ kind: 'gold', sym: 'bar', unit: 'baht', en: 40000, ex: 42000, qty: 0.5, pl: 1000, ts: 14 }, { kind: 'fundTh', sym: 'K-SET50', en: 12, ex: 11, qty: 100, pl: -100, ts: 15 }],
   'tanot:invest:globaljournal': [{ sym: 'AAPL', en: 100, ex: 110, sh: 2, pl: 20, ts: 2 }],
   'tanot:invest:bizplan': [{ name: 'ขายขนม', startup: 20000, fixed: 5000, price: 50, varCost: 20, vol: 300, profitPerUnit: 30, breakevenUnits: 166.7, paybackMonths: 2.3, monthlyProfitAtVol: 4000, ts: 21 }],
   'tanot:invest:portfolio': { cash: 900000, startCash: 1000000, holdings: [{ sym: 'PTT', shares: 1000, avgCost: 30 }], tx: [{ ts: 1700000000000, type: 'buy', sym: 'PTT', shares: 1000, price: 30, amount: 30000 }] },
@@ -51,6 +52,8 @@ const RSS = '<?xml version="1.0"?><rss><channel>' + [
   { title: 'SET พุ่ง <b>แรง</b> หลังข้อมูลเศรษฐกิจดีกว่าคาดและแรงซื้อจากนักลงทุนต่างชาติ', link: 'https://example.com/b', pub: 'Fri, 02 Oct 2026 07:00:00 GMT', src: 'B' },
 ].map((i) => `<item><title>${i.title}</title><link>${i.link}</link><pubDate>${i.pub}</pubDate><source>${i.src}</source></item>`).join('') + '</channel></rss>';
 
+/* กางของที่พับไว้ทั้งหน้า ให้ตัวตรวจเห็นครบ */
+const unfold = async (page) => { await page.waitForTimeout(500); await page.evaluate(() => document.querySelectorAll('main details.disclosure').forEach((d) => { d.open = true; })); await page.waitForTimeout(300); };
 /* [หน้า#แท็บ, สคริปต์เตรียมหลังเปิด (ถ้ามี)] — เปิดทุกหน้า/แท็บ */
 const TARGETS = [
   ['invest.html'],
@@ -58,19 +61,22 @@ const TARGETS = [
   ['invest.html?buy=stock', async (page) => { await page.click('.iv-add'); await page.click('#buyDlg [data-held]'); await page.click('[data-same]'); await page.click('#buyOn'); }],
   ['invest.html?buy=gsb', async (page) => { await page.click('.iv-add'); await page.click('.buy-more summary'); await page.click('#buyDlg [data-kind=gsb]'); await page.click('#buyMaturity'); await page.click('#buySave'); }],
   ['invest-stock.html?sym=PTT&sell=1#th', async (page) => { await page.click('#stkSell'); await page.click('[data-all]'); }], // กล่องขาย
+  ['invest-gold.html?sell=1#gold', async (page) => { await page.click('#goldSell'); await page.click('[data-all]'); }],
+  ['invest-bitcoin.html?sell=1', async (page) => { await page.click('#btcSell'); await page.click('[data-all]'); }],
+  ['invest-fund.html?sell=1#th', async (page) => { await page.click('[data-sell]'); await page.click('[data-all]'); await page.click('#sellSave'); }],
   ['invest-stock.html#th', async (page) => { await page.waitForSelector('#holdRows', { timeout: 8000 }); }], // หน้ารวม
   ['invest-stock.html?sym=PTT#th', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); await page.click('#calcBtn'); await page.click('#checkBtn'); }],
   ['invest-stock.html?sym=AAPL#us', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); }],
   ['invest-stock.html#scan'],
   ['invest-stock.html#paper'],
-  ['invest-fund.html#th'],
-  ['invest-fund.html#global'],
-  ['invest-gold.html#gold'],
+  ['invest-fund.html#th', unfold],
+  ['invest-fund.html#global', unfold],
+  ['invest-gold.html#gold', unfold],
   ['invest-gold.html#markets'],
-  ['invest-bitcoin.html'],
-  ['invest-gov-bond.html'],
-  ['invest-lottery.html#gsb'],
-  ['invest-lottery.html#baac'],
+  ['invest-bitcoin.html', unfold],
+  ['invest-gov-bond.html', unfold],
+  ['invest-lottery.html#gsb', unfold],
+  ['invest-lottery.html#baac', unfold],
   ['invest-lottery.html#govt'],
   ['invest-trade-journal.html#all'],
   ['invest-trade-journal.html#th'],

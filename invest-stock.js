@@ -426,10 +426,6 @@
   "realBadgeLabel": "ราคาจริง",
   "realBadge": "{status}",
   "staleLatestPrice": "ราคาล่าสุด {age}",
-  "legendOpen": "เปิด",
-  "legendHigh": "สูง",
-  "legendLow": "ต่ำ",
-  "legendClose": "ปิด",
   "detEma20": "เส้นเฉลี่ย 20 วัน (EMA20)",
   "detEma50": "เส้นเฉลี่ย 50 วัน (EMA50)",
   "detRsi": "RSI (14)",
@@ -723,10 +719,6 @@
   "realBadgeLabel": "Real price",
   "realBadge": "{status}",
   "staleLatestPrice": "Latest price {age}",
-  "legendOpen": "Open",
-  "legendHigh": "High",
-  "legendLow": "Low",
-  "legendClose": "Close",
   "detEma20": "20-day average (EMA20)",
   "detEma20_us": "20-day MA (EMA20)",
   "detEma50": "50-day average (EMA50)",
@@ -975,44 +967,25 @@
   function baseOpts(w, h) {
     var o = IC.paperChart();
     o.width = w; o.height = h;
-    o.localization = { locale: 'en-US' };
     o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true;
     o.crosshair.mode = (LWC && LWC.CrosshairMode) ? LWC.CrosshairMode.Normal : 1;
     o.handleScroll = true; o.handleScale = true;
     return o;
-  }
-  function fmtDate(tm) {
-    if (typeof tm === 'string') { var p = tm.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-    if (tm && tm.year) return tm.day + '/' + tm.month + '/' + tm.year; return String(tm);
-  }
-  function showLegend(time, o) {
-    var up = o.close >= o.open;
-    $('lwLegend').innerHTML = '<span>' + fmtDate(time) + '</span>' +
-      '<span>' + t('legendOpen') + ' ' + fmt(o.open) + '</span><span>' + t('legendHigh') + ' ' + fmt(o.high) + '</span><span>' + t('legendLow') + ' ' + fmt(o.low) + '</span>' +
-      '<span class="' + (up ? 'up' : 'dn') + '">' + t('legendClose') + ' ' + fmt(o.close) + '</span>';
-  }
-  function updateLegendLast() { if (!fullData) return; var o = fullData.ohlc[fullData.ohlc.length - 1]; showLegend(o.time, o); }
-  function onCross(param) {
-    if (!param || !param.time || !param.seriesData) { updateLegendLast(); return; }
-    var o = param.seriesData.get(candle);
-    if (o) showLegend(param.time, o); else updateLegendLast();
   }
   function linkTime(a, b) {
     a.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
       if (syncing || !r) return; syncing = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} syncing = false;
     });
   }
+  var axis = null;
   function cutoffTime() { return fullData.times[Math.max(0, fullData.times.length - curTF)]; }
   function buildRsi() {
     if (rsiChart || !fullData || !LWC) return;
     var el = $('lwRsi'); el.innerHTML = '';
     rsiChart = LWC.createChart(el, baseOpts(chartWidth(el), 110));
     var sc = serie();
-    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false });
-    try {
-      rsiS.createPriceLine({ price: 70, color: sc.down, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '70' });
-      rsiS.createPriceLine({ price: 30, color: sc.up, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '30' });
-    } catch (e) {}
+    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+    IC.paperAxis(rsiChart, rsiS, el, { ticks: [30, 70], dp: 1 });
     var cut = cutoffTime();
     rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     rsiChart.timeScale().fitContent();
@@ -1036,7 +1009,7 @@
     if (rsiChart && rsiS) rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     chart.timeScale().fitContent();
     if (rsiChart) rsiChart.timeScale().fitContent();
-    updateLegendLast();
+    if (axis) axis();
     [].forEach.call(document.querySelectorAll('#tfGroup .tf'), function (b) { b.classList.toggle('on', +b.getAttribute('data-tf') === n); });
   }
   function recolor() {
@@ -1044,6 +1017,7 @@
     var sc = serie(), base = IC.paperChart();
     chart.applyOptions(base);
     candle.applyOptions(IC.paperCandles());
+    axis();
     ma20S.applyOptions({ color: sc.ma20 }); ma50S.applyOptions({ color: sc.ma50 });
     var s = Math.max(0, fullData.ohlc.length - curTF);
     volS.setData(volColored(fullData.vol.slice(s)));
@@ -1063,7 +1037,7 @@
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     ma20S = chart.addLineSeries({ color: sc.ma20, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma50S = chart.addLineSeries({ color: sc.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    chart.subscribeCrosshairMove(onCross);
+    axis = IC.paperAxis(chart, candle, el);
     applyTF(curTF); applyToggles();
     if (!themeObs) { themeObs = true; CT.onChange(recolor); }
     setupResize();
@@ -1350,7 +1324,7 @@
     if (!c) return '<div class="company-card"><div class="cname">' + t('noCompanyInfo') + '</div><div class="cbiz">' + t('companyInfoFallback', { url: companyInfoUrl(sym), sym: esc(sym) }) + '</div></div>';
     var cTh = T.th[sym];
     var factors = (IC.getLang() === 'en' ? T.fen[c.sector] : T.fth[cTh.sector]) || [];
-    var html = '<div class="company-card"><div class="cbiz">' + c.business + '</div>';
+    var html = '<div class="company-card"><div class="cbiz clip" tabindex="0" title="' + esc(c.business) + '">' + c.business + '</div>';
     if (factors.length) html += '<ul class="creminders">' + factors.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>';
     return html + '</div>';
   }
@@ -1462,7 +1436,7 @@
       return '<div class="stock-group"><span class="grow">' + esc(t(m === 'th' ? 'mktTh' : 'mktUs') + ' (' + MARKETS[m].cur + ')') + '</span><span class="sp">' + esc(t('col5d')) + '</span><span class="nums">' + span(t(pl ? 'colPricePl' : 'colPrice')) + span(t(pl ? 'colChgPl' : 'colChg')) + '</span></div>' + g.map(toRow).join('');
     }).join('');
   }
-  function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
+  var cell = IC.cell;
   function moreBtn(btn, n, all) { btn.hidden = n <= MAX_ROWS; btn.textContent = all ? t('showLess') : t('showAll', { n: n }); btn.setAttribute('aria-expanded', String(!!all)); }
   function renderHold() {
     var b = book(), ui = IC.ui.get(), html = '', box = $('holdBody');
@@ -1713,7 +1687,6 @@
     $('watchBtn').addEventListener('click', toggleWatch);
     $('marketRefresh').addEventListener('click', function () { loadStock({ force: true }); showStockNews(true); });
     $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive, liveErr); });
-    $('verdictChip').addEventListener('click', function () { var open = $('verdictChip').getAttribute('aria-expanded') !== 'true'; $('verdictChip').setAttribute('aria-expanded', String(open)); $('whyBox').hidden = !open; });
     $('pfBox').addEventListener('click', function (e) { var b = e.target.closest('.pf-del'); if (b) deleteLot(Number(b.closest('[data-ts]').dataset.ts)); });
     $('sellCheckBox').addEventListener('toggle', function () { if ($('sellCheckBox').open) doSellCheck(); });
     $('stkSell').addEventListener('click', function () { window.InvestBuy.sell({ mkt: market, sym: view.sym }); });
