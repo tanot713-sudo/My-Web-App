@@ -905,7 +905,7 @@ const thMo = (k) => ({ 8: 'ส.ค. 69', 9: 'ก.ย. 69', 10: 'ต.ค. 69' }[k
 test('ตัวชี้วัด: อ่านเดือน นับเฉพาะเดือนล่าสุด ผลทั้งปี และผลในไฟล์ชนะผลที่ใส่ในเว็บ', () => {
   const now = new Date(2026, 9, 10), mm = (v, y) => { const k = M.kpMonth(v, y || '', now); return k == null ? null : [Math.floor(k / 12), (k % 12) + 1].join('-'); };
   expect(['พ.ย. 69', 'พฤศจิกายน 2569', '2026-11', '11/2569', 'Nov 26', 'กย 69', 'ก.พ.69', 'มิ.ย. 2569', 'ไตรมาส 3 2569', 'Q1 2026', 'พ.ย.', 'ก.ย.', 'รวม'].map((v) => mm(v))).toEqual(['2026-11', '2026-11', '2026-11', '2026-11', '2026-11', '2026-9', '2026-2', '2026-6', '2026-9', '2026-3', '2025-11', '2026-9', null]);
-  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5))]).toEqual(['2026-10', '2026-3', '2026-2']);
+  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5)), mm(new Date(2026, 7, 31, 23, 59, 56))]).toEqual(['2026-10', '2026-3', '2026-2', '2026-9']);
   const m = tbl(KP(thMo), null, now), val = () => m.kpis.map((k) => M.value(m, k, m.rows, null)), Y = 2026 * 12; expect(m.tpl).toBe('kpidashboard'); expect(m.kpDated).toBe(true);
   /* ก.ย.: ขาย 80 ร้องเรียน 50 งบ 100 → (40×80 + 40×50 + 10×100) / 90 */
   M.kpSet(m, null); expect(val().map((v) => +v.toFixed(2))).toEqual([68.89, 1, 0, 2]); M.kpSet(m, { at: 'm' + (Y + 7) }); expect(val()).toEqual([100, 2, 0, 0]);
@@ -922,7 +922,9 @@ test('ตัวชี้วัด: อ่านเดือน นับเฉ�
 });
 
 test('แดชบอร์ดตัวชี้วัด: ช่วงสี ใส่ผล แผนแก้ เลือกงวด ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
-  const errs = []; page.on('pageerror', (e) => errs.push(e.message)); await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ตัวชี้วัด', KP(thMo));
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message)); /* Chromium รุ่นก่อนๆ ปัดเขตเวลาเป็นนาทีเต็ม ทำให้ SheetJS อ่านวันที่ช้าไป 4 วินาที — บังคับให้เทสต์เจอทุกเครื่อง */
+  await page.addInitScript(() => { const o = Date.prototype.getTimezoneOffset; Date.prototype.getTimezoneOffset = function () { return Math.trunc(o.call(this)); }; });
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ตัวชี้วัด', KP(thMo));
   const V = page.locator('#rdView'), T = page.locator('#rdSecs'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), card = (t) => V.locator('.card').filter({ has: page.locator('h2,h3', { hasText: t }) }), at = V.locator('[data-kpat]'), row = (t) => V.locator('.rv-li[data-val="' + t + '"]');
   await expect(T.locator('[data-sec]')).toHaveText(['ภาพรวม', 'ตัวชี้วัด', 'แนวโน้ม', 'หมวดและผู้ดูแล']); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(V.locator('.kp-gv')).toContainText('68.9%'); await expect(V.locator('.kp-gv .pill')).toHaveCount(0); await expect(V.locator('.kp-g .z')).toHaveCount(1); // ยังไม่ตั้งช่วงสี ไม่ตัดสิน
   await expect(V.locator('.kp-al')).toContainText('น้ำหนักรวมได้ 90%'); await expect(card('ดึงคะแนนลง').locator('.rv-li').first()).toContainText('ร้องเรียน');
