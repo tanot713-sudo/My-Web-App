@@ -669,7 +669,7 @@
         g.xs.forEach(function (x, i) { if (Math.abs(x - px) < Math.abs(g.xs[k] - px)) k = i; });
         cur.setAttribute('x1', g.xs[k]); cur.setAttribute('x2', g.xs[k]); cur.setAttribute('visibility', 'visible');
         tip.hidden = false; tip.innerHTML = spec.tip(k);
-        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, g.xs[k] - tip.offsetWidth / 2)) + 'px';
+        var tw = tip.offsetWidth, x = g.xs[k]; tip.style.left = Math.max(0, Math.min(W - tw, x < W / 2 ? x + 10 : x - tw - 10)) + 'px'; // ข้างนิ้ว ไม่ทับจุดที่อ่าน
       };
       el.onpointerleave = function () { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); };
     }
@@ -681,16 +681,43 @@
     }
   }
   function bahtInt(n) { return (n < 0 ? '−' : '') + '฿' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
-  /* เส้นมูลค่าตามวันที่ — pts: [{ t: ms, v, label }] */
+  /* ป้ายวันที่ใต้กราฟ 3–4 จุด: ช่วง ≤ ~3 เดือน = วันที่ห่างเท่ากัน · ยาวกว่า = ต้นเดือน/ต้นปี บอกปีที่จุดแรกและเมื่อขึ้นปีใหม่ */
+  function dateTicks(t0, t1) {
+    var out = [], i, day = 864e5, days = (t1 - t0) / day, D = function (t, o) { return dateFmt(new Date(t), o); };
+    if (days <= 100) {
+      var n = Math.min(3, Math.max(1, Math.round(days)));
+      for (i = 0; i <= n; i++) out.push({ t: t0 + (t1 - t0) * i / n, s: D(t0 + (t1 - t0) * i / n, { day: 'numeric', month: 'short' }) });
+      return out;
+    }
+    var a = new Date(t0), m = a.getFullYear() * 12 + a.getMonth() + 1, e = new Date(t1), end = e.getFullYear() * 12 + e.getMonth(), step = [1, 2, 3, 4, 6, 12, 24, 60, 120].filter(function (x) { return Math.floor(end / x) - Math.ceil(m / x) + 1 <= 4; })[0] || 240, yr = null;
+    for (i = Math.ceil(m / step) * step; i <= end; i += step) {
+      var y = Math.floor(i / 12), d = new Date(y, i % 12, 1);
+      out.push({ t: d.getTime(), s: D(d, step >= 12 ? { year: 'numeric' } : y !== yr ? { month: 'short', year: '2-digit' } : { month: 'short' }) }); yr = y;
+    }
+    return out;
+  }
+  /* เส้นมูลค่าตามวันที่ + เส้นประของเงินที่ลง (ถ้าทุกจุดมี c) — pts: [{ t: ms, v, c }] · o = { aria, value, cost, gain } ชื่อในคำอธิบายสี/กล่องค่า */
   function lineChart(el, pts, o) {
     var vs = pts.map(function (p) { return p.v; }), n = pts.length, t0 = pts[0].t, span = pts[n - 1].t - t0 || 1;
-    paper(el, { lo: Math.min.apply(null, vs), hi: Math.max.apply(null, vs), money: bahtInt, aria: o.aria,
-      tip: function (k) { return '<b>' + esc(bahtInt(pts[k].v)) + '</b><span>' + esc(pts[k].label) + '</span>'; },
-      draw: function (w, y) {
-        var xs = pts.map(function (p) { return 5 + (p.t - t0) / span * (w - 14); });
-        return { xs: xs, labels: [{ x: 0, t: pts[0].label }, { x: xs[n - 1], t: pts[n - 1].label, end: 1 }],
-          svg: '<polyline class="ln" points="' + pts.map(function (p, i) { return xs[i].toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"/><circle class="dot" r="4.5" cx="' + xs[n - 1] + '" cy="' + y(vs[n - 1]) + '"/>' };
+    var two = !!o.cost && pts.every(function (p) { return isFinite(p.c) && p.c > 0; }), all = two ? vs.concat(pts.map(function (p) { return p.c; })) : vs;
+    paper(el, { lo: Math.min.apply(null, all), hi: Math.max.apply(null, all), money: bahtInt, aria: o.aria,
+      tip: function (k) {
+        var p = pts[k], g = p.v - p.c;
+        return '<span>' + esc(dateFmt(new Date(p.t), { day: 'numeric', month: 'short', year: 'numeric' })) + '</span><b>' + esc(bahtInt(p.v)) + '</b>' + (two ? '<span>' + esc(o.gain + ' ' + (g > 0 ? '+' : '') + bahtInt(g) + ' (' + (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g / p.c * 100).toFixed(1) + '%)') + '</span>' : '');
+      },
+      draw: function (w, y, base) {
+        var X = function (t) { return 5 + (t - t0) / span * (w - 14); }, xs = pts.map(function (p) { return X(p.t); });
+        var line = function (k) { return pts.map(function (p, i) { return xs[i].toFixed(1) + ',' + y(p[k]).toFixed(1); }).join(' '); };
+        return { xs: xs, labels: dateTicks(t0, t0 + span).map(function (l) { var x = X(l.t); return x < 22 ? { x: 0, t: l.s } : { x: x, t: l.s, mid: 1 }; }),
+          svg: '<path class="area" d="M' + xs[0].toFixed(1) + ',' + base + ' L' + line('v') + ' L' + xs[n - 1].toFixed(1) + ',' + base + 'Z"/>' + (two ? '<path class="paid" d="M' + line('c') + '"/>' : '') +
+            '<polyline class="ln" points="' + line('v') + '"/><circle class="dot" r="4.5" cx="' + xs[n - 1] + '" cy="' + y(vs[n - 1]) + '"/>' };
       } });
+    chartKey(el, two ? [['value', o.value], ['paid', o.cost]] : []);
+  }
+  function chartKey(el, items) {
+    var key = el.nextElementSibling;
+    if (!key || !key.classList.contains('iv-key')) { key = document.createElement('div'); key.className = 'iv-key'; el.after(key); }
+    key.innerHTML = items.map(function (x) { return '<span><i class="' + x[0] + '"></i>' + esc(x[1]) + '</span>'; }).join('');
   }
   /* แผนออม: แท่งละปี เงินที่ใส่ (โปร่ง) + กำไร (ทึบ) · ขาดทุน = แท่งมูลค่าโปร่งในกรอบประของเงินที่ใส่ — months: [{ cost, value }] รายเดือน */
   function planChart(el, months, o) {
@@ -709,9 +736,7 @@
         return { xs: xs, labels: xs.map(function (x, k) { return { x: x, t: String(k + 1), mid: 1 }; }).filter(function (l, k) { return k === n - 1 ? true : k % every === 0 && n - 1 - k >= every / 2; }),
           svg: ys.map(function (r, k) { return r.value >= r.cost ? bar('cost', k, 0, r.cost) + bar('gain', k, r.cost, r.value) : bar('cost', k, 0, r.value) + bar('loss', k, r.value, r.cost); }).join('') };
       } });
-    var key = el.nextElementSibling;
-    if (!key || !key.classList.contains('iv-key')) { key = document.createElement('div'); key.className = 'iv-key'; el.after(key); }
-    key.innerHTML = '<span><i class="cost"></i>' + esc(o.cost) + '</span><span><i class="gain"></i>' + esc(o.gain) + '</span>';
+    chartKey(el, [['cost', o.cost], ['gain', o.gain]]);
   }
   /* กราฟราคา (Lightweight Charts) หน้าตาเดียวกัน: มีแต่เส้นบรรทัดแนวนอน · แท่งขึ้นโปร่ง แท่งลงทึบ */
   function paperChart() {

@@ -968,6 +968,23 @@ test.describe('หน้าภาพรวม invest.html', () => {
     expect(r.tip).toContain('฿960'); expect(r.tip).toContain('฿1,200'); expect(r.tip).toContain('−฿240');
   });
 
+  test('กราฟมูลค่า: ตัวเลขตามช่วงที่เลือก · เส้นประเงินที่ลง · ป้ายเดือนบอกปี · แตะเห็นวันที่เต็มกับกำไร · ข้อมูลไม่มีต้นทุน = เส้นเดียว', async ({ page }) => {
+    const day = (n) => new Date(Date.parse('2026-10-03') - n * 864e5).toISOString().slice(0, 10);
+    const hist = Array.from({ length: 364 }, (_, i) => ({ d: day(364 - i), v: 200000 + i * 100, c: i < 350 ? 190000 : 200000, parts: {}, fx: 36.5, n: 8, ts: i }));
+    await openHub(page, { init: { 'tanot:invest:networth': hist, 'tanot:invest:ui': { chartRange: '1y' } } });
+    await expect(page.locator('#kChange')).toHaveText('1 ปี +฿96,250 (+48.1%)'); // 296,250 − 200,000
+    await expect(page.locator('#chartBody .iv-key')).toHaveText('มูลค่าเงินที่ลง +฿84,325'); await expect(page.locator('#chartBody .paid')).toHaveCount(2);
+    const lab = () => page.locator('#chartBody text:not(.amt)').allTextContents();
+    expect(await lab()).toEqual(['ม.ค. 69', 'เม.ย.', 'ก.ค.', 'ต.ค.']);
+    await page.locator('#rangeSeg [data-r="30d"]').click();
+    await expect(page.locator('#kChange')).toContainText('30 วัน +฿'); expect(await lab()).toEqual(['3 ก.ย.', '13 ก.ย.', '23 ก.ย.', '3 ต.ค.']);
+    await page.locator('#chartBody svg').hover({ position: { x: 5, y: 100 } });
+    await expect(page.locator('#chartBody .tip')).toHaveText('3 ก.ย. 2569฿233,400กำไร +฿43,400 (+22.8%)');
+    const one = await page.evaluate(() => { const el = document.createElement('div'); el.className = 'iv-chart'; el.style.width = '300px'; document.querySelector('main').appendChild(el);
+      window.InvestCore.lineChart(el, [{ t: 0, v: 10 }, { t: 864e5, v: 12 }], { aria: 'x', value: 'a', cost: 'b', gain: 'c' }); return [el.querySelectorAll('.paid').length, el.nextElementSibling.textContent]; });
+    expect(one).toEqual([0, '']);
+  });
+
   test('ไม่มี FX → ฿237,850 + ป้าย · ช่วงกราฟจำใน ui.chartRange · เขียน snapshot เดียวกับหน้าวันนี้', async ({ page }) => {
     await openHub(page, { withFx: false, init: { 'tanot:invest:networth': [{ d: '2026-09-10', v: 200000, c: 190000, parts: {}, fx: 36, n: 8, ts: 1 }, { d: '2026-09-25', v: 220000, c: 190000, parts: {}, fx: 36, n: 8, ts: 2 }] } });
     await expect(page.locator('#kValue')).toHaveText('฿237,850');

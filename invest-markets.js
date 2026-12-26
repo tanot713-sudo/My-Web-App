@@ -198,7 +198,7 @@
           '<details class="disclosure" id="mk_vDetailsBox" style="display:none"><summary data-i18n="techDetailsSummary"></summary><div class="disclosure-body"><div class="kv" id="mk_vDetKv"></div></div></details></div></div>' +
       '</div></section>' +
     '<section class="card" id="mk_chartCard"><div class="stack">' +
-      '<div class="detail-hd" id="mk_chartBar"><div class="segmented" id="mk_tfGroup"><button class="tf" data-tf="21" type="button" data-i18n="tf1m"></button><button class="tf on" data-tf="63" type="button" data-i18n="tf3m"></button><button class="tf" data-tf="126" type="button" data-i18n="tf6m"></button><button class="tf" data-tf="252" type="button" data-i18n="tf1y"></button></div>' +
+      '<div class="detail-hd" id="mk_chartBar"><div class="segmented wide" id="mk_tfGroup"><button class="tf" data-tf="21" type="button" data-i18n="tf1m"></button><button class="tf on" data-tf="63" type="button" data-i18n="tf3m"></button><button class="tf" data-tf="126" type="button" data-i18n="tf6m"></button><button class="tf" data-tf="252" type="button" data-i18n="tf1y"></button></div>' +
         '<div class="segmented" id="mk_ctypeGroup"><button class="on" data-ct="candle" type="button" data-i18n="ctCandle"></button><button data-ct="line" type="button" data-i18n="ctLine"></button></div></div>' +
       '<div class="lw-chart" id="mk_lwChart"></div><div id="mk_chartEmpty" class="chart-empty" style="display:none"></div>' +
       '<a class="btn" id="mk_goldLink" href="invest-gold.html#gold" data-i18n="openGold" hidden></a></div></section>' +

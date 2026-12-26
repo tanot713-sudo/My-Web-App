@@ -22,7 +22,7 @@
       heroTitle: 'สมุดลงทุน', refreshBtn: 'รีเฟรชราคา',
       dayToday: 'วันนี้', dayOn: '{d}', dayMixed: 'รอบล่าสุด', plAll: 'กำไรสะสม', uncounted: 'ไม่รวม {n} รายการที่ไม่มีราคารายวัน',
       navTitle: 'ราคากองทุน', navTitleNone: 'ไม่มีราคารายวัน', navOn: 'NAV วันที่ {d}', navOthers: 'รายการอื่น {n}', navSave: 'บันทึก', navClose: 'ปิด', navBad: 'NAV ต้องมากกว่า 0', navFail: 'บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลเต็ม', navSaved: 'บันทึกราคาแล้ว',
-      kValueEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', kChangeSub: '30 วัน {p}', kCount: '{n} รายการ', kMatured: 'ครบกำหนดแล้ว {n} (ไม่นับ)',
+      kValueEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', chSince: 'ตั้งแต่ {d}', chValue: 'มูลค่า', chCost: 'เงินที่ลง', chGain: 'กำไร', kCount: '{n} รายการ', kMatured: 'ครบกำหนดแล้ว {n} (ไม่นับ)',
       warnNoFx: 'ไม่รวมสินทรัพย์ USD (ยังไม่มีอัตราแลกเปลี่ยน)', warnStale: 'ราคา ณ {d}',
       chartTitle: 'มูลค่าย้อนหลัง', range30d: '30 วัน', range90d: '90 วัน', range1y: '1 ปี', rangeAll: 'ทั้งหมด', chartEmpty: 'ยังมีข้อมูลไม่ถึง 2 วัน',
       assetsTitle: 'รายการ', assetsEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', clsEmpty: 'ยังไม่มีรายการในหมวดนี้', addRow: 'ลงรายการซื้อ',
@@ -52,7 +52,7 @@
       heroTitle: 'Investment book', refreshBtn: 'Refresh prices',
       dayToday: 'Today', dayOn: '{d}', dayMixed: 'Latest session', plAll: 'Total gain', uncounted: 'Leaves out {n} holdings with no daily price',
       navTitle: 'Fund prices', navTitleNone: 'No daily price', navOn: 'NAV on {d}', navOthers: 'Other holdings {n}', navSave: 'Save', navClose: 'Close', navBad: 'NAV must be above 0', navFail: 'Could not save, storage is full', navSaved: 'Prices saved',
-      kValueEmpty: 'No investment assets yet', kChangeSub: '30 days {p}', kCount: '{n} holdings', kMatured: '{n} matured (not counted)',
+      kValueEmpty: 'No investment assets yet', chSince: 'Since {d}', chValue: 'Value', chCost: 'Money in', chGain: 'Gain', kCount: '{n} holdings', kMatured: '{n} matured (not counted)',
       warnNoFx: 'USD assets excluded (no exchange rate yet)', warnStale: 'Prices as of {d}',
       chartTitle: 'Value over time', range30d: '30 days', range90d: '90 days', range1y: '1 year', rangeAll: 'All', chartEmpty: 'Less than 2 days of data so far',
       assetsTitle: 'Holdings', assetsEmpty: 'No investment assets yet', clsEmpty: 'Nothing in this section yet', addRow: 'Record a purchase',
@@ -123,10 +123,6 @@
     $('kDaySub').hidden = !(has && d.un);
     $('kDaySub').innerHTML = has && d.un ? esc(t('uncounted', { n: d.un })) + '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg>' : '';
     $('kCount').textContent = has || nw.maturedCount ? [has ? t('kCount', { n: nw.rows.length }) : '', nw.maturedCount ? t('kMatured', { n: nw.maturedCount }) : ''].filter(Boolean).join(' · ') : '';
-    var cutoff = Calc.thaiDate(c.now - 30 * 86400000), base = null;
-    (Array.isArray(c.hist) ? c.hist : []).forEach(function (r) { if (r && typeof r.d === 'string' && r.d <= cutoff && r.v > 0 && (!base || r.d > base.d)) base = r; });
-    var p = base && nw.n > 0 ? (nw.total / base.v - 1) * 100 : null;
-    $('kChange').innerHTML = p == null ? '' : t('kChangeSub', { p: '<b class="' + (p >= 0 ? 'up' : 'dn') + '">' + pctText(p, 1) + '</b>' });
     var warn = [];
     if (nw.missingFx) warn.push('<span class="badge warn" data-i="nofx">' + esc(t('warnNoFx')) + '</span>');
     if (nw.stale) {
@@ -230,9 +226,13 @@
     [].forEach.call($('rangeSeg').querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-r') === range ? 'true' : 'false'); });
     var hist = (Array.isArray(c.hist) ? c.hist : []).filter(function (r) { return r && typeof r.d === 'string' && isFinite(r.v); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     if (RANGE_DAYS[range]) { var cutoff = Calc.thaiDate(c.now - RANGE_DAYS[range] * 86400000); hist = hist.filter(function (r) { return r.d >= cutoff; }); }
-    if (hist.length < 2) { body.innerHTML = '<p class="empty-hint">' + esc(t('chartEmpty')) + '</p>'; return; }
+    if (hist.length < 2) { $('kChange').innerHTML = ''; body.innerHTML = '<p class="empty-hint">' + esc(t('chartEmpty')) + '</p>'; return; }
     if (!body.querySelector('.iv-chart')) body.innerHTML = '<div class="iv-chart"></div>';
-    IC.lineChart(body.firstChild, hist.map(function (r) { var ms = new Date(r.d + 'T12:00:00').getTime(); return { t: ms, v: r.v, label: dateShort(ms) }; }), { aria: t('chartTitle') });
+    var at = function (r) { return new Date(r.d + 'T12:00:00').getTime(); }, a = hist[0], z = hist[hist.length - 1], dv = z.v - a.v, dc = a.c > 0 && z.c > 0 ? Math.round(z.c - a.c) : 0;
+    /* ข้อมูลยังไม่ครบช่วงที่เลือก = บอกวันเริ่มจริง · เงินที่ลงเปลี่ยนก็บอก เพราะมูลค่าที่เพิ่มอาจเป็นเงินใส่เอง */
+    var full = RANGE_DAYS[range] && (at(a) - (c.now - RANGE_DAYS[range] * 864e5)) / 864e5 < 4;
+    $('kChange').innerHTML = esc(full ? t('range' + range) : t('chSince', { d: IC.date(new Date(at(a)), { day: 'numeric', month: 'short', year: '2-digit' }) })) + ' <b class="' + dir(dv) + '">' + signed(dv) + (a.v > 0 ? ' (' + pctText(dv / a.v * 100, 1) + ')' : '') + '</b>';
+    IC.lineChart(body.firstChild, hist.map(function (r) { return { t: at(r), v: r.v, c: r.c }; }), { aria: t('chartTitle'), value: t('chValue'), cost: t('chCost') + (dc ? ' ' + signed(dc) : ''), gain: t('chGain') });
   }
 
   function renderAll() {
