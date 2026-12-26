@@ -544,7 +544,7 @@ body.cellsel-dragging{user-select:none}
   </section>
 
   <details class="disclosure" id="templateDownloadCard">
-    <summary id="templateDlTitle">แม่แบบไฟล์เปล่า</summary>
+    <summary id="templateDlTitle">แม่แบบไฟล์</summary>
     <div class="disclosure-body"><div class="template-dl-grid" id="templateDlGrid"></div></div>
   </details>
 
@@ -700,7 +700,15 @@ var TEMPLATES=[
   {key:'organizational',icon:'building-2',labelEn:'Org chart',label:'ผังองค์กร',cols:['Employee ID','Full Name','Nickname','Position','Job Level','Team','System','Work Site','Start Date','Manager ID','Manager Name','Date of Birth','Email','Phone','Gender']}
 ];
 function csvEscape(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+/* บุคคล: ไฟล์ Excel พร้อมข้อมูลตัวอย่าง · วันที่เขียนเป็นเลขวันของ Excel กันเพี้ยนตามเขตเวลา */
+function downloadSample(t){
+  var ws=XLSX.utils.aoa_to_sheet(window.ReportHr.sample(isEn()).map(function(r){return r.map(function(v){return v instanceof Date?{t:'n',v:Math.round(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())/864e5)+25569,z:'dd/mm/yyyy'}:v})})),wb=XLSX.utils.book_new();
+  ws['!cols']=t.cols.map(function(){return{wch:18}});
+  XLSX.utils.book_append_sheet(wb,ws,isEn()?'People':'บุคคล');
+  XLSX.writeFile(wb,(isEn()?'template-people':'แม่แบบ-บุคคล')+'.xlsx');
+}
 function downloadTemplate(t){
+  if(t.key==='hr'&&typeof XLSX!=='undefined'&&window.ReportHr)return downloadSample(t);
   var csv='﻿'+t.cols.map(csvEscape).join(',')+'\r\n'; // BOM กัน Excel เปิดภาษาไทยเพี้ยน
   var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
   var url=URL.createObjectURL(blob);
@@ -712,7 +720,7 @@ function downloadTemplate(t){
 function isEn(){return !!(window.OME_LANG&&window.OME_LANG.get&&window.OME_LANG.get()==='en');}
 function build(){
   var grid=q('#templateDlGrid'); if(!grid)return;
-  var title=q('#templateDlTitle'); if(title)title.textContent=isEn()?'Blank templates':'แม่แบบไฟล์เปล่า';
+  var title=q('#templateDlTitle'); if(title)title.textContent=isEn()?'File templates':'แม่แบบไฟล์';
   grid.innerHTML=TEMPLATES.map(function(t,i){
     return '<button type="button" class="btn template-dl-btn" data-tpl-i="'+i+'">'+
       '<svg class="ome-icon"><use href="icons.svg#i-'+t.icon+'"/></svg><span>'+(isEn()?t.labelEn:t.label)+'</span></button>';

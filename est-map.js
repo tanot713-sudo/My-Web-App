@@ -1,7 +1,7 @@
 /* Tanot — แผนที่วงเดินทางของหน้าประเมินราคา (window.EstMap) · SVG จาก thai-provinces.js ไม่โหลดแผนที่ออนไลน์ ไม่ส่งพิกัดออกนอกเครื่อง
    EstMap.mount(el, data, pick, at, o) วาดและวาดใหม่เมื่อกล่องเปลี่ยนขนาด · pick = เลขวงที่เลือก, null = จุดอย่างเดียวไม่มีเส้น · at = สถานที่ที่เลือก (เลขใน places)
    จุดใหญ่ตามชั่วโมงงาน PM · เลือกวงแล้ว = เส้นทางกับเลขลำดับของวงนั้น จุดอื่นจาง ตำแหน่งไม่ขยับ
-   o.car = จุดที่รถอยู่ (0 = สำนักงาน, n = จุดที่ n, ตัวสุดท้าย = กลับถึง) · o.zoom = ขยายตัวอักษรกับหมุดตามขนาดจอนำเสนอ · EstMap.drive(el, k) = รถวิ่งไปจุด k
+   o.car = จุดที่รถอยู่ (0 = สำนักงาน, n = จุดที่ n, ตัวสุดท้าย = กลับถึง) · o.zoom = ขยายตัวอักษรกับหมุดตามขนาดจอนำเสนอ · EstMap.drive(el, k) = รถวิ่งไปจุด k · load()+draw() = วาดครั้งเดียว ไม่เฝ้าขนาด (est-out.js)
    ตำแหน่ง/ลำดับ/การหลบกันของหมุดคิดใน est-calc.js · จังหวัดเป็นพื้นหลัง ห้ามใช้บอกว่าสถานีอยู่จังหวัดไหน (เส้นขอบเป็นแบบย่อ) */
 (function () {
   'use strict';
@@ -83,5 +83,5 @@
     provinces().then(function () { if (el.isConnected) el.__map(); });
   }
   function drive(el, k) { el.__o.car = k; if (el.querySelector('.car')) place(el, k); }
-  window.EstMap = { mount: mount, hue: hue, drive: drive };
+  window.EstMap = { mount: mount, hue: hue, drive: drive, load: provinces, draw: draw };
 })();
