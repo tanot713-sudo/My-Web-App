@@ -52,7 +52,7 @@ export function pong(keys) {
   add(g, rod(V(-2.55, .5, up1.z - 1.45), V(2.55, .5, up1.z - 1.45), .09), wd);
   const at = (m) => bars[keys.indexOf(m)], sticks = mallets(k, rbox(.36, .3, .5, .1), std('#c98f52', .6), 3); let left = 0, wide = false;
   const pts = (a, b) => [[-a, H + .5], [a, H + .5], [-b, -H - .5], [b, -H - .5]].map(([x, y]) => at0(x, y, .3)), dir = V(0, -Math.sin(TILT), Math.cos(TILT));
-  return { g, hits, bars, stand: new T.Group(), dir, spot: (m) => at(m).b, frame: () => (wide ? pts(1.9, 1.7) : pts(2.9, 2.1)), // จอนอนเตี้ย: ตัดปลายลูกออกให้ลูกใหญ่ขึ้น
+  return { g, hits, bars, stand: new T.Group(), dir, spot: (m) => at(m).b, frame: (low) => (wide && low ? pts(1.9, 1.7) : pts(2.9, 2.1)), // จอนอนเตี้ย: ตัดปลายลูกออกให้ลูกใหญ่ขึ้น
     turn(on) { wide = on; bars.forEach((o) => { o.tag.rotation.y = on ? -PI / 2 : 0; }); },
     strike(m, hand) { const o = at(m); if (!o) return; o.t = 0; sticks.hit(hand === 0 ? -.55 : hand === 1 ? .55 : (left & 2 ? .45 : -.45), o.r, o.b.position.z, hand); left = 1; },
     guide(ms) { bars.forEach((o, i) => { o.lit.visible = ms.includes(keys[i]); }); }, names(mode, only) { bars.forEach((o, i) => setTag(o.tag, tagOf(keys[i], mode, only), '', mode === 'do' ? 62 : 84)); },

@@ -2,16 +2,20 @@
 let ctx, out; const bufs = new Map(), files = new Map(), real = new Map();
 const freq = (m) => 440 * 2 ** ((m - 69) / 12);
 
+/* ทางเดินเสียง: ระดับรวม + เสียงก้องของห้อง → ตัวกันเสียงแตก */
+function chain(c) {
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(c.destination);
+  const g = c.createGain(); g.gain.value = .8; g.connect(comp);
+  const n = c.sampleRate * 1.3 | 0, ir = c.createBuffer(2, n, c.sampleRate);
+  for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { l += .35 * (Math.random() * 2 - 1 - l); d[i] = l * Math.exp(-5.5 * i / n); } }
+  const rv = c.createConvolver(), wet = c.createGain(); rv.buffer = ir; wet.gain.value = .22; g.connect(rv); rv.connect(wet); wet.connect(comp); return g;
+}
 export function unlock() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* Safari เก่า */ }
     ctx = new AC({ latencyHint: 'interactive' });
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(ctx.destination);
-    out = ctx.createGain(); out.gain.value = .8; out.connect(comp);
-    const n = ctx.sampleRate * 1.3 | 0, ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let l = 0; for (let i = 0; i < n; i++) { l += .35 * (Math.random() * 2 - 1 - l); d[i] = l * Math.exp(-5.5 * i / n); } }
-    const rv = ctx.createConvolver(), wet = ctx.createGain(); rv.buffer = ir; wet.gain.value = .22; out.connect(rv); rv.connect(wet); wet.connect(comp);
+    out = chain(ctx);
   }
   if (ctx.state !== 'running') ctx.resume();
   return true;
@@ -123,10 +127,20 @@ export const ready = () => real.size; // จำนวนเสียงจริ
 export const now = (e) => (ctx ? ctx.currentTime - (e && e.timeStamp ? Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) : 0) : 0);
 /* เสียงที่สั่งไปแล้วกว่าจะออกลำโพงช้าเท่าไร (เครื่องบอกเอง) */
 export const delay = () => (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0;
+function voice(c, to, kind, id, vol, pan, when, until) {
+  const s = c.createBufferSource(), g = c.createGain(), p = c.createStereoPanner ? c.createStereoPanner() : null, k = base(kind, id), q = real.get(kind + '-' + k); s.buffer = q ? q.b : buf(kind, id); if (q && kind !== 'drum') s.playbackRate.value = 2 ** ((id - k) / 12);
+  g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(to); } else g.connect(to); s.start(when, q ? q.at : 0); if (until) { g.gain.setTargetAtTime(0, until, .04); s.stop(until + .3); } return { s, g };
+}
+/** อัดรายการเสียงทั้งเพลงลง Float32 โมโน (ไฟล์ WAV ของหน้าแต่งเพลง) · รอเสียงจริงโหลดครบก่อน */
+export const RATE = 44100;
+export async function render(ev, sec) {
+  if (!unlock()) throw new Error('no audio'); const list = ev.filter((e) => e.id);
+  await Promise.all([...new Set(list.filter((e) => !synth(e.kind, e.id)).map((e) => alias(e.kind) + '-' + base(alias(e.kind), e.id)))].map(sample));
+  const c = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, Math.ceil(sec * RATE), RATE), to = chain(c); list.forEach((e) => voice(c, to, alias(e.kind), e.id, e.vol, e.pan, e.t, e.end));
+  return (await c.startRendering()).getChannelData(0);
+}
 /** when = เวลาเสียงที่ให้เริ่ม (0 = ทันที) · until = เวลาที่ให้หยุดเอง · คืนฟังก์ชันหยุด */
 export function play(kind, id, vol = 1, pan = 0, when = 0, until = 0) {
-  if (!unlock()) return () => {}; kind = alias(kind);
-  const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  const k = base(kind, id), q = real.get(kind + '-' + k); s.buffer = q ? q.b : buf(kind, id); if (q && kind !== 'drum') s.playbackRate.value = 2 ** ((id - k) / 12); g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(when, q ? q.at : 0); if (until) { g.gain.setTargetAtTime(0, until, .04); s.stop(until + .3); }
+  if (!unlock()) return () => {}; const { s, g } = voice(ctx, out, alias(kind), id, vol, pan, when, until);
   return (sec = .12) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, sec / 3); s.stop(t + sec * 3); };
 }

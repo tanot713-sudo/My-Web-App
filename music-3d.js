@@ -74,7 +74,7 @@ function view() {
   else if (strung()) { const y = o.g.position.y, u = kind === 'uke' ? 1.35 : 1; dir = V(0, 0, 1); if (wide()) { up = V(-1, 0, 0); pts = [V(-.62 * u, y - 2, .2), V(.62 * u, y - 2, .2), V(-.62 * u, y + 5, .2), V(.62 * u, y + 5, .2)]; } else { const a = song ? -1.1 : -1.5, b = song ? .4 : .7; if (song) up = V(-1, 0, 0); pts = [V(-.42 * u, y + a, .2), V(.42 * u, y + a, .2), V(-.42 * u, y + b, .2), V(.42 * u, y + b, .2)]; } } // สายต่ำอยู่บน: ลูกศรลง = ปาดลงจริง
   else if (kind === 'ranat') { pts = []; bars.forEach((m, i) => { const q = o.bars[m - 1], x = q.b.position.x + (i ? .32 : -.32), z = q.L / 2 + .1; pts.push(V(x, q.y, z), V(x, q.y, -z)); }); dir = V(0, W < 560 ? 1.9 : 1.25, 1); }
   else if (kind === 'marimba') { pts = o.frame(...bars.map((m) => 7 * Math.floor((m - 48) / 12) + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12])); dir = V(0, W < H ? 2.2 : 1.4, 1); }
-  else if (kind === 'pong') { o.turn(wide()); pts = o.frame(); dir = o.dir.clone(); if (wide()) { up = V(1, 0, 0); dir = V(0, 1.2, 1); } } // จอนอน: ลูกต่ำอยู่ซ้าย มองกดลงไม่ให้เห็นฉากหลังตะแคง
+  else if (kind === 'pong') { o.turn(wide()); pts = o.frame(H < 500); dir = o.dir.clone(); if (wide()) { up = V(1, 0, 0); dir = V(0, 1.2, 1); } } // จอนอน: ลูกต่ำอยู่ซ้าย มองกดลงไม่ให้เห็นฉากหลังตะแคง
   else if (kind === 'jakhe') { o.turn(!wide()); pts = o.frame(); if (wide()) dir = V(0, 3, 1); else { dir = V(-.25, 1, 0); up = V(1, 0, 0); } } // จอตั้ง: ไล่นมขึ้นไปหาเสียงสูง
   else if (kind === 'bass') { o.turn(wide()); pts = o.frame(); dir = V(0, 0, 1); if (wide()) up = V(1, 0, 0); } // จอนอน: เรียงสายตรงกับ TAB
   else if (tuned()) { pts = o.frame(); dir = kind === 'khong' ? V(0, W < H ? 2.6 : 1.7, 1) : V(0, W < H ? 4 : 2, 1); }

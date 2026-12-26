@@ -2,9 +2,9 @@
 // music.spec.js — เรียนดนตรี (music.html): ตรรกะ music-core.js · ฟัง→เล่นตาม→อ่านเอง→ผ่านด่าน · วอร์มอัป · ซ้อมห้องที่พลาด · โน้ตด่วน · คีย์เดิมไม่หาย · ฉาก 3D · กลองตามจังหวะ (music-beat.js) · เมโทรนอม · วัดเสียงช้า · เสียงอัดจริง
 const { test, expect } = require('@playwright/test');
 const { prepare } = require('./helpers');
-const C = require('../music-core.js'), K = require('../music-chord.js'), B = require('../music-beat.js'), H = require('../music-thai.js');
+const C = require('../music-core.js'), K = require('../music-chord.js'), B = require('../music-beat.js'), H = require('../music-thai.js'), N = require('../music-song.js');
 
-const PLAY = 'tanot:music:play', NOTES = 'tanot:music:notes', VIEW = 'tanot:music:view';
+const PLAY = 'tanot:music:play', NOTES = 'tanot:music:notes', VIEW = 'tanot:music:view', SONGS = 'tanot:music:songs';
 const CODE = { c: 'KeyA', d: 'KeyS', e: 'KeyD', f: 'KeyF', g: 'KeyG', a: 'KeyH', b: 'KeyJ', C: 'KeyK' };
 const tune = (i) => C.parse(C.STAGES[i].tune).map((n) => n.p);
 const passed = (n) => Object.fromEntries(C.STAGES.slice(0, n).map((s) => [s.id, { good: 9, total: 10, pass: true, at: 1 }]));
@@ -499,4 +499,31 @@ for (const [name, w, h] of /** @type {[string, number, number][]} */ ([['ตั�
   await kind(page, 'bass'); await page.click('#goFree', GL); await expect(page.locator('#metro')).toBeVisible(GL);
   for (const d of B.CELLS) { const [x, y] = await page.evaluate((d) => { const g = /** @type {any} */ (window); g.MusicStage.parts.made.bass.parts[d].t = 99; return g.MusicStage.drumAt(d); }, d); await page.mouse.click(x, y); expect(await page.evaluate((d) => /** @type {any} */ (window).MusicStage.parts.made.bass.parts[d].t, d), d).toBeLessThan(9); }
   expect(errors).toEqual([]);
+});
+test('แต่งเพลง: ตรรกะ — ตัดโน้ตให้พอดีห้อง คืนเสียงในห้องเดียวกัน โน้ตไทยตกท้ายช่อง บันทึกไม่แตะเพลงอื่น', () => {
+  const s = N.blank('piano'); [[66, 1], [65, 1], [66, .5], [60, 2], [72, 2], [0, 1]].forEach(([m, d]) => N.put(s, -1, m, d));
+  expect(N.layout(s).map((n) => [n.at, n.d, n.s, n.x])).toEqual([[0, 1, 1, '#'], [1, 1, 1, 'n'], [2, .5, 1, '#'], [2.5, 1.5, -2, ''], [4, 2, 5, ''], [6, 1, 0, '']]);
+  expect(N.put(s, 1, 67, 1)).toBe(true); expect(s.notes[1]).toEqual([67, 1]); expect(N.del(s, 5)).toBe(4); expect(N.del(s, -1)).toBe(-1); expect(s.notes).toHaveLength(4); s.notes = Array(N.MAX).fill([60, 1]); expect(N.put(s, -1, 60, 1)).toBe(false);
+  const t = N.blank('pong'); [[11, 4], [12, 2], [0, 2], [13, 1]].forEach(([m, d]) => N.put(t, -1, m, d)); expect(N.layout(t).map((n) => n.at)).toEqual([3, 5, 7, 8]); const q = N.score(t, (m) => H.midi(m, false, 'pong'), true); expect(q.len).toBeCloseTo(3); expect(q.ev.filter((e) => e.id === 'ching')).toHaveLength(2); expect(q.ev[0]).toMatchObject({ kind: 'pong', id: 72, t: .75, i: 0 });
+  expect(N.fits('pong', 14)).toBe(false); expect(N.open({ id: 'x', kind: 'piano', notes: [[60, 1], [20, 1], 'x', [60, 3]], bpm: 999 })).toMatchObject({ notes: [[60, 1]], bpm: 200 });
+  const list = [{ odd: 1 }, { id: 'a', kind: 'piano', notes: [] }, null]; expect(N.save(list, { ...N.blank('piano'), id: 'a', name: 'ก' })).toEqual([{ odd: 1 }, { id: 'a', name: 'ก', kind: 'piano', bpm: 90, at: 0, notes: [] }, null]); expect(N.save('พัง', { ...N.blank('piano'), id: 'b' })).toHaveLength(1);
+  const w = new DataView(N.wav(new Float32Array([0, 1, -1]), 44100)); expect([w.byteLength, w.getUint32(24, true), w.getInt16(46, true), w.getInt16(48, true)]).toEqual([50, 44100, 32767, -32768]);
+});
+test('แต่งเพลง: แตะคีย์ = เขียนโน้ต แก้ ลบ เล่น เก็บเอง เปิดใหม่ยังอยู่ ลบเพลงต้องยืนยัน ส่งออก WAV', async ({ page }) => {
+  const errors = await openMusic(page, { [SONGS]: [{ id: 'old', name: 'ของเดิม', kind: 'pong', bpm: 100, at: 5, notes: [[11, 2]] }] }); await flat(page); await page.click('#goMake'); await expect(page).toHaveURL(/#make$/);
+  const notes = () => page.evaluate(() => /** @type {any} */ (window).MusicPlay.song.notes), put = (c) => page.keyboard.press(c); await expect(page.locator('#mPlay')).toBeDisabled(); expect(await read(page, SONGS)).toHaveLength(1); // ยังไม่เขียน = ยังไม่เก็บ
+  await put('KeyA'); await page.click('#mLen [data-v="0"]'); await put('KeyS'); await put('KeyT'); await page.click('#mRest'); await page.click('#mLen [data-v="2"]'); await put('KeyG'); expect(await notes()).toEqual([[60, 1], [62, .5], [66, .5], [0, .5], [67, 2]]);
+  await expect(page.locator('#staff .mu-n')).toHaveCount(5); const at = async (i) => { const q = await page.locator('#n' + i + ' ellipse').boundingBox(); await page.mouse.click(q.x + q.width / 2, q.y + q.height / 2); };
+  await at(1); await expect(page.locator('.mu-n.now')).toHaveAttribute('id', 'n1'); await expect(page.locator('#mLen [aria-pressed="true"]')).toHaveAttribute('data-v', '0'); await put('KeyD'); await page.click('#mLen [data-v="1"]'); expect((await notes())[1]).toEqual([64, 1]); await page.click('#mDel'); expect(await notes()).toHaveLength(4); await at(0); await at(0); await expect(page.locator('.mu-n.now')).toHaveCount(0); await put('KeyK'); expect((await notes())[4]).toEqual([72, 1]);
+  await page.click('#mPlay'); await expect(page.locator('#mPlay')).toHaveAttribute('aria-label', 'หยุด'); await expect(page.locator('.mu-n.now')).toHaveCount(1); await expect(page.locator('#mPlay')).toHaveAttribute('aria-label', 'เล่นเพลง', { timeout: 15000 });
+  const saved = (await read(page, SONGS)).find((q) => q.id !== 'old'); expect(saved).toMatchObject({ name: 'เพลงที่ 1', kind: 'piano', bpm: 90 }); expect(saved.notes).toEqual(await notes());
+  await page.click('#mSongs'); await page.fill('#songName', 'Tune A'); await page.click('#songFast'); await expect(page.locator('#songBpm')).toHaveText('95'); const got = page.waitForEvent('download'); await page.click('#songOut'); const f = await got; expect(f.suggestedFilename()).toBe('Tune A.wav'); expect(require('fs').readFileSync(await f.path()).subarray(0, 4).toString()).toBe('RIFF');
+  await page.click('#songNew'); expect(await notes()).toEqual([]); await page.click('#mSongs'); await page.locator('#songList [data-id="old"] [data-a="open"]').click(); await expect(page.locator('#kindName')).toHaveText('โปงลาง'); expect(await notes()).toEqual([[11, 2]]); await page.click('#mSongs'); await page.locator('#songList [data-id="old"] [data-a="del"]').click(); await page.locator('dialog[open] .danger').click(); await expect(page.locator('#songList .list-row')).toHaveCount(1); await page.keyboard.press('Escape');
+  await page.reload(); await flat(page); await page.click('#goMake'); expect(await notes()).toEqual(saved.notes); expect((await read(page, SONGS))[0]).toMatchObject({ name: 'Tune A', bpm: 95 }); expect(errors).toEqual([]);
+});
+test('แต่งเพลง: ชื่อเพลงที่มีโค้ดไม่ถูกรัน · อังกฤษไม่มีไทยหลุด · จอแคบไม่ล้น · เครื่องที่แต่งไม่ได้ไม่ขึ้น', async ({ page }) => {
+  const errors = await openMusic(page, { 'ome:lang': 'en', [SONGS]: [{ id: 'a"><img src=x onerror=window.bad=1>', name: '<img src=x onerror=window.bad=1>', kind: 'piano', bpm: 90, at: 5, notes: [[60, 1], [84, 2]] }] }); await flat(page); const clean = async (label) => expect(await page.evaluate(() => ({ th: (/** @type {any} */ (document.querySelector('main')).innerText + [...document.querySelectorAll('main svg text')].map((e) => e.textContent).join('')).match(/[ก-๛]+/g), out: [...document.querySelectorAll('main button')].filter((e) => /** @type {any} */ (e).offsetParent && !e.closest('#path')).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -1 || q.right > innerWidth + 1).length })), label).toEqual({ th: null, out: 0 });
+  await page.click('#goMake'); await page.click('#mSongs'); await expect(page.locator('#songList .title')).toHaveText('<img src=x onerror=window.bad=1>'); expect(await page.evaluate(() => /** @type {any} */ (window).bad)).toBeUndefined(); await page.keyboard.press('Escape'); await page.click('#kindBtn'); await expect(page.locator('#kinds button:visible')).toHaveCount(7); await page.keyboard.press('Escape'); await page.click('#back');
+  for (const [w, h] of [[360, 640], [844, 390], [1100, 760]]) for (const k of ['piano', 'marimba', 'ranat', 'jakhe']) { await page.setViewportSize({ width: w, height: h }); await kind(page, k); await clean(k + ' home ' + w); await page.click('#goMake'); await clean(k + ' make ' + w); await page.click('#back'); }
+  await kind(page, 'drums'); await expect(page.locator('#goMake')).toBeHidden(); expect(errors).toEqual([]);
 });

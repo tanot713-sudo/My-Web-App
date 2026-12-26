@@ -69,6 +69,19 @@
 .mu-tab,.mu-open{text-anchor:middle;font-weight:600;stroke-width:0;font-variant-numeric:tabular-nums}
 .mu-tab{font-size:23px}.mu-open{font-size:14px;fill:var(--mu-lock)}
 .mu-chord{text-anchor:middle;font-size:24px;font-weight:600;fill:var(--mu-note)}
+/* แต่งเพลง */
+.mu-n .stem.wide{stroke-width:7}
+@media (max-width:999px) and (min-height:481px){.game .mu-go > #goQuick:not([hidden]),.game .mu-go > #goQuick:not([hidden]) ~ button{flex-basis:40%}}
+#songDlg .field{margin-bottom:12px}#songTitle{outline:none}
+.mu-ink{fill:currentColor;stroke:currentColor;stroke-width:0}.mu-ink .open{fill:none;stroke-width:3.4}.mu-ink .stem{fill:none;stroke-width:3}
+.game #mLen > button{display:grid;place-items:center;min-width:46px;padding:0 8px;font-weight:600;letter-spacing:0}
+.game #mRest{font-weight:600}
+.mu-bpm{display:grid;place-items:center;min-width:52px;font-variant-numeric:tabular-nums}
+.mu-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.game .mu-two > .btn{min-height:48px}
+.game .mu-open-song{flex:1;min-width:0;min-height:52px;justify-content:space-between;gap:12px;border:0}
+.mu-open-song .title{line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu-open-song .meta{flex:none;color:var(--game-dim)}
+.game .mu-open-song[aria-current]{background:var(--game-plate-2)}
 /* ปุ่มคอร์ด: ชื่อ + รูปนิ้ว */
 #tGuitar:not([hidden]){display:flex;flex-direction:row!important;border-radius:26px!important;flex-wrap:wrap;justify-content:center;max-width:100%}
 .game #tGuitar > button{flex:1 0 62px;border-radius:22px;display:grid;justify-items:center;gap:2px;height:auto;min-height:76px;padding:6px 8px;touch-action:none;font-weight:600}
@@ -183,14 +196,15 @@
 }
 @media (max-height:480px) and (orientation:landscape){ /* มือถือนอน: บรรทัด 5 เส้นอยู่กลาง ปุ่มขั้นเป็นคอลัมน์ขวา */
   .song .mu-top{grid-template:"back staff mid" auto "set staff mid" auto/44px minmax(0,1fr) auto}
-  .song .mu-seg{flex-direction:column;border-radius:24px}
-  .song .mu-seg > button{min-height:40px}
+  .song .mu-mid .mu-seg{flex-direction:column;border-radius:24px}
+  .song .mu-mid .mu-seg > button{min-height:40px}
   .song .mu-keys{height:52%}
   .game.song #tGuitar > button{min-height:66px}.game.free #tGuitar > button{flex:0 0 48px;padding:6px 2px;min-height:66px}.strung .mu-keys{bottom:92px;height:30%}
   .mu-count{top:calc(env(safe-area-inset-top,0px) + 146px)}
   .beat #kick{min-width:150px;min-height:52px}
   .mu-name small{display:none}.mu-name strong{font-size:var(--ome-fs-lg)}
-  .game .mu-go > button{min-height:44px;padding:0 14px}
+  .game .mu-go > button{min-height:44px;padding:0 11px}
+  .mu-home{grid-template-columns:minmax(90px,150px) minmax(0,auto) auto;gap:10px}.mu-go{gap:6px}
   .game .mu-home{padding:8px 8px 8px 16px}
   .mu-card{padding:14px 20px}#dNum{font-size:40px}.mu-act{margin-top:10px}
 }
@@ -226,10 +240,16 @@
       <button type="button" class="btn" id="goQuick" data-i18n="mu.quick">โน้ตด่วน</button>
       <button type="button" class="btn" id="goEar" data-i18n="mu.ear">ฝึกหู</button>
       <button type="button" class="btn" id="goFree" data-i18n="mu.free">เล่นอิสระ</button>
+      <button type="button" class="btn" id="goMake" data-i18n="mu.make">แต่งเพลง</button>
     </div>
   </div>
   <div class="mu-bottom" id="tools" data-b hidden>
     <div class="segmented mu-seg" id="tPiano"><button type="button" id="lower" data-i18n-attr="aria-label:mu.lower" aria-label="เสียงต่ำลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><button type="button" id="higher" data-i18n-attr="aria-label:mu.higher" aria-label="เสียงสูงขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button></div>
+    <div class="segmented mu-seg" id="mLen" role="group" data-make data-i18n-attr="aria-label:mu.len" aria-label="ความยาว" hidden><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div>
+    <button type="button" class="btn" id="mRest" data-make data-i18n-attr="aria-label:mu.rest" aria-label="เว้น" hidden></button>
+    <button type="button" class="btn" id="mDel" data-make data-i18n-attr="aria-label:mu.erase" aria-label="ลบโน้ต" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-delete"/></svg></button>
+    <button type="button" class="btn" id="mPlay" data-make hidden></button>
+    <button type="button" class="btn" id="mSongs" data-make data-i18n-attr="aria-label:mu.songs" aria-label="เพลงของฉัน" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-list"/></svg></button>
     <div class="segmented mu-seg" id="tGuitar" role="group" data-i18n-attr="aria-label:mu.chords" aria-label="คอร์ด" hidden></div>
     <button type="button" class="btn" id="kick" data-i18n="mu.kick" hidden>กระเดื่อง</button>
     <div class="segmented mu-seg" id="metro"><button type="button" id="slower" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><button type="button" id="metroOn" aria-pressed="false"></button><button type="button" id="faster" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div>
@@ -271,6 +291,16 @@
   <div class="dialog-body"><div class="list" id="takeList" data-i18n-skip></div></div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
+<dialog class="dialog" id="songDlg" aria-labelledby="songTitle">
+  <div class="dialog-head"><h2 id="songTitle" tabindex="-1" autofocus data-i18n="mu.songs">เพลงของฉัน</h2></div>
+  <div class="dialog-body">
+    <div class="field"><label for="songName" data-i18n="mu.songName">ชื่อเพลง</label><input id="songName" type="text" maxlength="80" autocomplete="off" data-i18n-skip></div>
+    <div class="mu-row"><span data-i18n="mu.speed">ความเร็ว</span><div class="segmented"><button type="button" id="songSlow" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><span class="mu-bpm" id="songBpm"></span><button type="button" id="songFast" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div></div>
+    <div class="mu-two"><button type="button" class="btn" id="songOut" data-i18n="mu.songOut">บันทึกเป็นไฟล์เสียง</button><button type="button" class="btn" id="songNew" data-i18n="mu.songNew">เพลงใหม่</button></div>
+    <div class="list" id="songList" data-i18n-skip></div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
 <dialog class="dialog" id="lagDlg" aria-labelledby="lagTitle">
   <div class="dialog-head"><h2 id="lagTitle" data-i18n="mu.lag">ชดเชยเสียงช้า</h2></div>
   <div class="dialog-body mu-test"><p id="lagOut" role="status"></p><button type="button" class="btn primary" id="lagTap" data-i18n-skip></button></div>
@@ -282,6 +312,7 @@
 <script src="music-beat.js"></script>
 <script src="music-thai.js"></script>
 <script src="music-chord.js"></script>
+<script src="music-song.js"></script>
 <script type="module" src="music-game.js"></script>
 </body>
 </html>
