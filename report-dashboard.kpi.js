@@ -141,7 +141,6 @@
       if (!t) { o = { h: o.h, off: !!q.last.plan }; } else if (ok && ok.checked) o = { h: (o.h || []).concat({ c: c, x: t, d: u, ok: K.iso(K.m().now) }), off: true }; else o = { h: o.h, c: c, x: t, d: u };
       if (!o.h) delete o.h; if (!o.off) delete o.off; if (Object.keys(o).length) P[k] = o; else delete P[k];
     } : null, function (d) {
-      d.classList.add('kp-d'); [].forEach.call(d.querySelectorAll('textarea'), function (t) { t.rows = 1; t.placeholder = L('แตะเพื่อพิมพ์', 'Tap to type'); var f = function () { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; t.addEventListener('input', f); setTimeout(f, 0); });
       d.addEventListener('click', function (e) { if (!e.target.closest('[data-src]')) return; var u = ed ? { c: F.val(d, 'c'), x: F.val(d, 'x'), d: F.val(d, 'd') } : null; d.addEventListener('close', function () { setTimeout(function () { w.ReportKpiSrc.link(q, function () { detail(k, u); }); }, 0); }); d.close(); });
     });
   }
@@ -181,7 +180,7 @@
       });
       w.tanotToast(ms.length > 1 ? L('บันทึกผลแล้ว ' + num(n) + ' ตัว', num(n) + ' results saved') : L('บันทึกผล ' + mly(k) + ' แล้ว ' + num(n) + ' ตัว', num(n) + ' results saved for ' + mly(k)), 'ok');
     }, function (d) {
-      d.classList.add('kp-d'); draw(d); if (Q.some(G.on)) G.load().then(function () { if (d.isConnected) draw(d); });
+      draw(d); if (Q.some(G.on)) G.load().then(function () { if (d.isConnected) draw(d); });
       d.addEventListener('input', function (e) { var q = Q[e.target.getAttribute('data-q')]; if (q) (D[k] = D[k] || {})[q.k] = e.target.value; });
       d.addEventListener('click', function (e) { var b = e.target.closest('[data-mv]'); if (b) { k += +b.getAttribute('data-mv'); draw(d); } else if (e.target.closest('[data-auto]')) { var z = k; d.addEventListener('close', function () { setTimeout(function () { G.auto(Q, function () { enter(z, D); }); }, 0); }); d.close(); } });
     });
@@ -189,11 +188,11 @@
 
   /* ── ตั้งค่า: ช่วงสี + วิธีคิดผลทั้งปี ── */
   function setup() {
-    var F = w.ReportClient.form(K.app()), z = kp().z || {}, Q = dated() ? M.kpList(K.m().rows).A : [], O = [['', L('ยังไม่เลือก', 'Not chosen')], ['sum', L('บวกทุกงวด', 'Add up')], ['avg', L('เฉลี่ย', 'Average')], ['last', L('ใช้ค่าล่าสุด', 'Latest value')]], nm = 'min="0" max="100" step="any" inputmode="decimal" placeholder="' + L('ใส่ค่า', 'Add') + '"';
+    var F = w.ReportClient.form(K.app()), z = kp().z || {}, Q = dated() ? M.kpList(K.m().rows).A : [], O = [['', L('ยังไม่เลือก', 'Not chosen')], ['sum', L('บวกทุกงวด', 'Add up')], ['avg', L('เฉลี่ย', 'Average')], ['last', L('ใช้ค่าล่าสุด', 'Latest value')]], nm = 'min="0" max="100" step="any" inputmode="decimal"';
     F.dlg(L('ตั้งค่าตัวชี้วัด', 'KPI settings'), '<div class="sub-head">' + L('สีของคะแนน (%)', 'Score colours (%)') + '</div><div class="frow">' + F.fld('y', L('สีเหลืองตั้งแต่', 'Amber from'), z.y == null ? '' : z.y, 'number', nm) + F.fld('g', L('สีเขียวตั้งแต่', 'Green from'), z.g == null ? '' : z.g, 'number', nm) + '</div>' + (Q.length ? '<div class="sub-head">' + L('วิธีคิดผลทั้งปี', 'Full-year method') + '</div>' + Q.map(function (q, i) { var v = mode(q); return '<div class="field"><label for="rc-a' + i + '">' + esc(q.t) + '</label><select class="select" id="rc-a' + i + '">' + O.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></div>'; }).join('') : ''), function (d) {
       var y = F.val(d, 'y'), g = F.val(d, 'g'), a = {}; if ((y === '') !== (g === '')) return L('ใส่ให้ครบทั้งสองช่อง หรือเว้นว่างทั้งคู่', 'Fill in both numbers, or leave both empty'); if (y !== '' && !(+y > 0 && +g > +y && +g <= 100)) return L('สีเขียวต้องมากกว่าสีเหลือง และไม่เกิน 100', 'Green must be above amber and at most 100');
       if (y === '') delete put().z; else put().z = { y: +y, g: +g }; Q.forEach(function (q, i) { var v = F.val(d, 'a' + i); if (v && v !== q.agg) a[q.k] = v; }); if (Object.keys(a).length) put().a = a; else delete put().a;
-    }).classList.add('kp-d');
+    });
   }
 
   /* ── เตือน ── 9:00 ของวันก่อนกำหนดแผนแก้ · shortcut: scope เดียว = เตือนได้ทีละรายงาน เหมือนงานซ่อมบำรุง */
