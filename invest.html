@@ -78,8 +78,9 @@ section + section > .iv-h{margin-top:var(--ome-sp-5)}
 .pay-next > *{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
 .pay-next b{grid-column:1/-1;font-size:var(--ome-fs-3xl);font-weight:600;line-height:1.3;color:var(--iv-ink);font-variant-numeric:tabular-nums}
 .pay-next .pay-bar{grid-column:1/-1;height:6px;margin-top:var(--ome-sp-2);background:var(--iv-line)}
-.pay-bar i{display:block;height:100%;background:var(--ome-chart-1);transform-origin:left}
+.pay-bar i{display:block;height:100%;background:var(--iv-gold);transform-origin:left}
 #payCal .buy-days + .buy-days > span{display:grid;place-items:center;min-height:44px;font-size:var(--ome-fs-base);box-shadow:inset 0 -1px var(--iv-line)}
+#payCal .buy-days .mark:not(.draw):not([aria-pressed=true])::after{width:7px;height:7px;margin-left:-3.5px;bottom:4px;background:var(--iv-gold)}
 #payCal .buy-days .draw::after{background:none;border:1.5px solid var(--iv-mut);width:3px;height:3px}
 #payCal .buy-days button.mark:not(.draw){font-weight:600}
 .pay-row{grid-template-columns:3.4rem minmax(0,1fr) auto;align-items:center;min-height:48px}

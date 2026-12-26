@@ -547,14 +547,14 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
    cover = ปก/แถบเมนูหมวด · idx = แถบดัชนีที่ไม่ได้เลือก (ตัวขาว ≥ 4.5:1) · page/ink/mut/line/wash = กระดาษ
    สีกราฟ 8 สีเรียงตาม InvestCalc.CLASSES ผ่านตัวตรวจตาบอดสี/ความต่างบนกระดาษทั้งสว่างและมืด ── */
 :root[data-theme]:has(> body[data-invest-key]){--iv-cover:#1F3F7A; --iv-cover-2:#2C5599; --iv-cover-ink:#FFFFFF; --iv-cover-mut:#C9D6EF; --iv-up:#86E8B5; --iv-dn:#FFB9BC; --iv-idx:#4C6CA9;
-  --iv-page:#FDFEFE; --iv-ink:#1B2A44; --iv-mut:#54627C; --iv-line:#C4D4EA; --iv-ctrl:#6F80A0; --iv-wash:#EDF3FB;
+  --iv-page:#FDFEFE; --iv-ink:#1B2A44; --iv-mut:#54627C; --iv-line:#C4D4EA; --iv-ctrl:#6F80A0; --iv-wash:#EDF3FB; --iv-gold:#B5861C; --iv-gold-fill:#E6C67A; --iv-gold-ink:#1B2A44; /* ทองปั๊มปก: เงินที่จะเข้า/เลขถูกรางวัลเท่านั้น ห้ามใช้กับปุ่มหรือตัวหนังสือ */
   --ome-bg:#E8EEF7; --ome-card:var(--iv-page); --ome-ink:var(--iv-ink); --ome-muted:var(--iv-mut); --ome-line:var(--iv-line); --ome-ctrl:var(--iv-ctrl); --ome-faint:#7F8DA8;
   --ome-brand:#1F3F7A; --ome-brand-dk:#1F3F7A; --ome-brand-sf:#E1EAF8; --ome-on-accent:#FFFFFF; --ome-surface-2:var(--iv-wash); --ome-box-line:var(--iv-line); --ome-fill:#DEE8F6; --ome-fill-hover:#CFDDF1;
   --ome-ok:#1B8A5A; --ome-err:#B8274B; --ome-err-fill:#B8274B;
   --ome-r:8px; --ome-card-r:8px; --ome-radius-sm:4px; --ome-radius-md:6px; --ome-radius-lg:8px;
   --ome-chart-1:#2F5DB0; --ome-chart-2:#C2622D; --ome-chart-3:#0A938A; --ome-chart-4:#A87B12; --ome-chart-5:#8A4F9E; --ome-chart-6:#5E8A2F; --ome-chart-7:#3F86D8; --ome-chart-8:#A83F78}
 :root[data-theme="dark"]:has(> body[data-invest-key]){--iv-cover:#14264A; --iv-cover-2:#203B6E; --iv-cover-mut:#AEBDDB; --iv-idx:#2C4270;
-  --iv-page:#18233A; --iv-ink:#E6EDF8; --iv-mut:#A5B3CA; --iv-line:#33456A; --iv-ctrl:#7D8DAE; --iv-wash:#1F2D4A;
+  --iv-page:#18233A; --iv-ink:#E6EDF8; --iv-mut:#A5B3CA; --iv-line:#33456A; --iv-ctrl:#7D8DAE; --iv-wash:#1F2D4A; --iv-gold:#D8B25C; --iv-gold-fill:#D8B25C; --iv-gold-ink:#14264A;
   --ome-bg:#0D1524; --ome-faint:#7585A6; --ome-brand:#8FB0EE; --ome-brand-dk:#A9C4F5; --ome-brand-sf:#26385E; --ome-on-accent:#0C1730; --ome-fill:#2A3A5C; --ome-fill-hover:#34466E; --ome-seg-on:#3A4F7C;
   --ome-ok:#4FCB8F; --ome-err:#FF8BA4;
   --ome-chart-1:#5B8BE0; --ome-chart-2:#CF6F33; --ome-chart-3:#12A598; --ome-chart-4:#C0922A; --ome-chart-5:#A277CC; --ome-chart-6:#6F9A32; --ome-chart-7:#4FA0DC; --ome-chart-8:#CC5C97}
