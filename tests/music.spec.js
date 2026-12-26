@@ -221,9 +221,9 @@ test('กลอง: ตีช้าทั้งรอบบอกว่าช้
   await page.click('#dDrill'); await expect(page.locator('#pill')).toHaveText('ซ้อมห้องที่ 1/1');
   await drumRun(page, { skip: [0] }); await expect(page.locator('#done')).toBeHidden(); // ยังพลาด = ห้องเดิม
   await drumRun(page); await expect(page.locator('#dTitle')).toHaveText('ซ้อมครบแล้ว'); await page.click('#dHome');
-  await page.click('#settings'); await page.click('#goLag'); await page.click('#lagTap');
-  await page.evaluate(() => { const t = document.querySelector('#lagTap'), t0 = performance.now(); for (let i = 0; i < 16; i++) setTimeout(() => { const e = new PointerEvent('pointerdown', { bubbles: true }); Object.defineProperty(e, 'timeStamp', { value: performance.now() }); t?.dispatchEvent(e); }, 500 + i * 750 + 150 - (performance.now() - t0)); });
-  await page.clock.runFor(13500); await expect(page.locator('#lagOut')).toHaveText(/^1[45]\d มิลลิวินาที$/); expect((await read(page, VIEW)).lag).toBeCloseTo(.15, 1);
+  await page.click('#settings'); await page.click('#goLag');
+  await page.evaluate(() => { const t = /** @type {HTMLElement} */ (document.querySelector('#lagTap')); t.click(); const t0 = performance.now(); for (let i = 0; i < 16; i++) setTimeout(() => { const e = new PointerEvent('pointerdown', { bubbles: true }); Object.defineProperty(e, 'timeStamp', { value: performance.now() }); t.dispatchEvent(e); }, 500 + i * 750 + 150 - (performance.now() - t0)); });
+  await page.clock.runFor(13500); await expect(page.locator('#lagOut')).toHaveText(/^1(4[5-9]|5[0-5]) มิลลิวินาที$/); expect((await read(page, VIEW)).lag).toBeCloseTo(.15, 1);
   await page.click('#lagAuto'); expect((await read(page, VIEW)).lag).toBeUndefined();
   expect(errors).toEqual([]);
 });
