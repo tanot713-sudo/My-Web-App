@@ -809,6 +809,22 @@ test.describe('การ์ดสินทรัพย์ลงทุน (หน
     expect(rows).toHaveLength(1); expect(rows[0].v).toBe(296250); expect(rows[0].ts).toBe(NOW + 2 * 3600e3);
   });
 
+  test('แถบบนสุด = สีปกผืนเดียวกับเมนูหมวด และตรงกับสีแถบสถานะของมือถือ ทั้งสว่าง/มืด', async ({ page }) => {
+    await prepare(page);
+    const read = (t) => page.evaluate((th) => {
+      /** @type {any} */ (window).OmeTheme.set('theme', th);
+      const bg = (s) => { const e = document.querySelector(s); return e && getComputedStyle(e).backgroundColor; };
+      return { nav: bg('nav.ome-nav'), sub: bg('.subnav'), meta: document.querySelector('meta[name="theme-color"]').getAttribute('content') };
+    }, t);
+    const rgb = (h) => 'rgb(' + [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ') + ')';
+    for (const url of ['/invest.html', '/invest-stock.html#paper']) {
+      await page.goto(url); await page.waitForSelector('nav.ome-nav'); await page.waitForSelector('.subnav');
+      for (const th of ['light', 'dark']) { const c = await read(th); expect(c.nav).toBe(c.sub); expect(c.nav).toBe(rgb(c.meta)); }
+    }
+    await page.goto('/budget.html'); await page.waitForSelector('nav.ome-nav'); // หน้าอื่นยังเป็นสีพื้นเดิม
+    expect((await read('light')).meta).toBe('#F0F1F3');
+  });
+
   test('ไม่มีสินทรัพย์ → empty state ไม่เขียน snapshot', async ({ page }) => {
     const errors = await prepare(page);
     await page.clock.setFixedTime(new Date(NOW));

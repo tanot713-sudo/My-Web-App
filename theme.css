@@ -1149,6 +1149,13 @@ body{padding-bottom:0!important}
   background:transparent;color:var(--ome-muted);cursor:pointer;display:grid;
   place-items:center;font-size:15px;transition:.15s}
 .ome-theme-btn:hover{color:var(--ome-ink);background:var(--ome-fill)}
+/* แถบบนสุดเป็นปกผืนเดียวกับเมนูหมวด (เจ้าของสั่ง 2026-12-26) — สีเดียวกับ theme-color ของหน้าลงทุนใน theme-boot.js (BAR.invest) · ตั้งสีทีละชิ้น ไม่ทับ token เพราะแผงตั้งค่าอยู่ใน nav · อยู่ตรงนี้เพราะ @layer ของแถบบนมาหลังธีมลงทุน */
+[data-invest-key] .ome-nav{background:var(--iv-cover)}
+[data-invest-key] :is(.ome-hamburger,.ome-nav-logo){color:var(--iv-cover-ink)}
+[data-invest-key] .ome-nav-right > .ome-theme-btn{color:var(--iv-cover-mut)}
+[data-invest-key] :is(.ome-hamburger,.ome-nav-right > .ome-theme-btn):hover{color:var(--iv-cover-ink);background:var(--iv-idx)}
+[data-invest-key] .ome-nav-logo .dot{background:var(--iv-cover-ink);color:var(--iv-cover)}
+[data-invest-key] .ome-nav > :focus-visible,[data-invest-key] .ome-nav-right > :focus-visible{outline-color:var(--iv-cover-ink)}
 
 /* ── ลิ้นชักเมนู (backdrop + panel เลื่อนจากซ้าย) ──────────────────── */
 /* ตอนปิด visibility:hidden ด้วย (ไม่ใช่แค่ opacity 0) — ฉากเต็มจอที่โปร่งใสยังถูก hit-test/ตัวตรวจนับว่าทับเนื้อหา */
