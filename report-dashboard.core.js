@@ -4065,7 +4065,7 @@
   /* จุดตัดหน้า: ไม่ตัดกลางการ์ด/แถว/รูป (ชิ้นที่สูงเกินหน้าเองถึงจะยอมตัดข้างใน แต่หัวการ์ดต้องไม่ค้างท้ายหน้า) */
   function pageBreaks(el, max) {
     var top = el.getBoundingClientRect().top, H = el.scrollHeight, box = [], cut = [], y = 0, out = [];
-    [].forEach.call(el.querySelectorAll('.card,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
+    [].forEach.call(el.querySelectorAll('.card,.og-n,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
       var r = e.getBoundingClientRect(), a = r.top - top, b = r.bottom - top; if (!r.height) return;
       cut.push(a, b); box.push(r.height <= max * .75 ? [a, b] : [a, a + 120]);
     });
@@ -4120,7 +4120,7 @@
     if (out.type === 'pie' || out.type === 'doughnut') out.data.datasets.forEach(function (d) { d.borderColor = '#FFFFFF'; });
     return out;
   }
-  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้) */
+  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้ ยกเว้นผังองค์กรฉบับลูกค้าที่ลูกค้าใส่รูปเองได้) */
   function buildDashboardHtmlDoc() {
     var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, client = currentView === 'client', body = $(client ? 'rcView' : 'rdView').cloneNode(true), css = '';
     if (client) title = escapeHtml(window.ReportClient.title());
@@ -4130,7 +4130,7 @@
     var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(client && a.name === 'data-theme' ? 'light' : a.value) + '"'; }).join(' ');
     return '<!DOCTYPE html><html ' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
       '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main>' + (client ? '' : '<h1>' + title + '</h1><p>' +
-      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main></body></html>';
+      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main>' + (client && state.rows.length && window.ReportView.model().tpl === 'organizational' ? window.ReportOrg.embed() : '') + '</body></html>';
   }
   /* ตารางของกล่อง "ตาราง" ในแท็บกำหนดเอง แบบ HTML ดิบ (ไม่ผูก event) สำหรับฝังในไฟล์ export แบบสแตนด์อโลน
      ใช้ตรรกะเดียวกับ renderTableWidgetTable() ทุกประการ (โหมดข้อมูล/pivot) แค่ไม่ต้อง wire ตัวกรอง/เรียง */

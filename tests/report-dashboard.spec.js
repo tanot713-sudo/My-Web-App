@@ -389,7 +389,7 @@ test('ฉบับลูกค้า: ทุกแบบรายงานเป
     await openSheet(page, k, rdSheet(k));
     await page.evaluate((v) => { window.TanotDashboard.getState().domainOverride = v; }, k);
     await page.click('#viewTabs [data-view="client"]');
-    await expect(page.locator('#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
+    await expect(page.locator(k === 'organizational' ? '#rcView [data-c="og"]' : '#rcView [data-c="res"] tbody tr').first(), k).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
     expect(await page.locator('#rcView').innerText(), k).not.toMatch(/undefined|NaN|\[object/);
     await page.click('#backHomeBtn');
@@ -1141,4 +1141,70 @@ test('ตัวเลขจากสูตร: คำนวณจริงไม
   await studio(); await row(spi).locator('.bm-name').fill('ดัชนี'); await page.click('.bi-save'); await expect(box('ดัชนี')).toHaveText('1');
   // แก้สี/ชื่อกล่องแล้วยังเป็นสูตร ไม่กลายเป็นจำนวนแถว
   await page.locator('#customGrid .grid-stack-item').filter({ hasText: 'ดัชนี' }).locator('.w-edit').click(); await page.click('#filterPopover .fp-apply'); await expect(box('ดัชนี')).toHaveText('1');
+});
+
+/* ───── ผังองค์กร ───── */
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const ORG = [['รหัสพนักงาน', 'ชื่อ', 'ตำแหน่ง', 'แผนก', 'วันที่เริ่มงาน', 'รหัสหัวหน้า', 'เบอร์โทร', 'สถานะ'],
+  ['A1', 'สว่าง ใจดี', 'ผู้จัดการทั่วไป', 'บริหาร', '2015-01-05', '', '081-000-0001', 'ทำงานอยู่'], ['A2', 'คน ข', 'ผู้จัดการผลิต', 'ผลิต', '2018-02-01', 'A1', '081-000-0002', 'ทำงานอยู่'],
+  ['A3', 'คน ค', 'ผู้จัดการขาย', 'ขาย', '2019-02-01', 'A1', '', 'ทำงานอยู่'], ['A4', 'คน ง', 'พนักงานผลิต', 'ผลิต', '2020-02-01', 'A2', '', 'ทำงานอยู่'], ['A5', 'คน จ', 'พนักงานผลิต', 'ผลิต', '2021-02-01', 'A2', '', 'ทำงานอยู่'],
+  ['A6', '', 'พนักงานขาย', 'ขาย', '', 'A3', '', 'ว่าง'], ['A7', 'คน ช', 'ช่างไฟฟ้า', 'ผลิต', '2022-02-01', 'Z9', '', 'ทำงานอยู่']];
+
+test('ผังองค์กร (โมเดล): ผูกด้วยรหัสหรือชื่อ วงวนไม่ค้าง ลาออก ตำแหน่งว่าง คนทำแทน และจับคู่ชื่อไฟล์รูป', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const M = window.ReportModel, C = ['Employee ID', 'Full Name', 'Position', 'Manager ID', 'Manager Name', 'Status'].map((l) => ({ key: l, label: l }));
+    const mk = (a) => M.build(C, a.map((q) => Object.fromEntries(C.map((c, i) => [c.key, q[i]]))), 'organizational', new Date(2026, 5, 1));
+    const m = mk([['1', 'Boss', 'CEO', '', '', ''], ['2', 'Ann', 'Head', '', 'Boss', ''], ['3', 'Bob', 'Staff', '2', '', ''], ['4', 'Cat', 'Staff', '5', '', ''], ['5', 'Dan', 'Lead', '4', '', ''],
+      ['6', 'Eve', 'Head', '1', '', 'ลาออก'], ['7', 'Fay', 'Staff', '6', '', ''], ['8', 'Gus', 'Staff', '2', '', 'Resigned'], ['9', 'Hal', 'Night', '', '', ''], ['10', 'Ivy', 'Staff', '99', '', '']]);
+    const up = Object.fromEntries(m.rows.map((x) => [x.t, x.up ? x.up.t : null])), P = [['1', 'E01', 'นาย มานะ ใจดี', 'เอก'], ['2', 'E1', 'มานี ใจดี', ''], ['3', '', 'สมชาย ก', ''], ['4', '', 'สมชาย ข', '']];
+    return { up, lv: m.rows.map((x) => x.lv), vac: m.rows.filter((x) => x.vac).map((x) => x.t), bad: m.bad.map((q) => q[0].t + ':' + q[1]).sort(), head: M.value(m, m.kpis[0], m.rows), top: m.top[0].t,
+      solo: M.orgSolo(m, m.rows, {}).map((x) => x.t), solo2: M.orgSolo(m, m.rows, { 1: '2', 2: '99' }).map((x) => x.t),
+      f: ['E01.jpg', 'มานะ_ใจดี.png', 'IMG E1 new.jpeg', 'เอก.jpg', 'สมชาย.jpg', 'IMG_0001.jpg', 'รูปมานี ใจดี (2).jpg'].map((n) => M.orgMatch(n, P)) };
+  });
+  expect(r.up).toMatchObject({ Ann: 'Boss', Bob: 'Ann', Fay: 'Eve', Eve: 'Boss' }); expect(r.up).not.toHaveProperty('Gus');
+  expect([r.up.Cat, r.up.Dan].filter((v) => v === null)).toHaveLength(1);
+  expect(r.vac).toEqual(['Eve']); expect(r.head).toBe(8); expect(r.top).toBe('Boss'); expect(Math.max(...r.lv)).toBe(3);
+  expect(r.bad).toEqual(['Cat:loop', 'Eve:gone', 'Hal:none', 'Ivy:miss']);
+  expect(r.solo).toEqual(['Boss', 'Ann', 'Dan', 'Hal'].filter((n) => n !== 'Eve')); expect(r.solo2).toEqual(['Ann', 'Dan', 'Hal']); // คนแทนที่ไม่มีในไฟล์แล้ว = ยังไม่มี
+  expect(r.f).toEqual(['1', '1', '2', '1', null, null, '2']);
+});
+
+test('ผังองค์กร: เลือกคนทำแทน แนบรูปทีละคนและหลายรูป · ค้นหา', async ({ page }) => {
+  await openSheet(page, 'ผัง', ORG); const V = page.locator('#rdView'); await page.click('#rdSecs [data-sec="og"]');
+  await expect(V.locator('.og-w .og-r')).toContainText('สว่าง ใจดี'); await expect(V.locator('.og-w .og-k')).toHaveCount(2); await expect(V.locator('.og-w .vac')).toHaveCount(1);
+  await expect(V.locator('.og-bad')).toContainText('1 คน'); await V.locator('.og-bad summary').click(); await expect(V.locator('.og-bad')).toContainText('Z9');
+  await V.locator('.og-w .og-n', { hasText: 'คน ข' }).click(); const D = page.locator('#rvSide'); await expect(D.locator('.og-ch li')).toHaveCount(2); await expect(D.locator('a[href="tel:0810000002"]')).toBeVisible();
+  await D.locator('.btn.primary').click(); await page.setInputFiles('#rc-p', { name: 'x.png', mimeType: 'image/png', buffer: PNG }); await expect(page.locator('[data-ph="p"] img')).toBeVisible();
+  await page.selectOption('#rc-dep', 'A4'); await page.click('dialog [data-ok]'); await expect(D).toContainText('คน ง'); await expect(D.locator('.og-a.xl img')).toBeVisible(); await page.keyboard.press('Escape');
+  await expect(V.locator('.og-w .og-n', { hasText: 'คน ข' }).locator('img')).toHaveCount(1);
+  const [fc] = await Promise.all([page.waitForEvent('filechooser'), V.locator('[data-a="ogph"]').click()]);
+  await fc.setFiles(['A3.png', 'IMG_1.png'].map((name) => ({ name, mimeType: 'image/png', buffer: PNG })));
+  await expect(page.locator('.og-pk')).toHaveCount(2); await expect(page.locator('#rc-w1')).toHaveValue('A3');
+  await page.selectOption('#rc-w0', 'A3'); await page.click('dialog [data-ok]'); await expect(page.locator('.dialog-form .form-msg').last()).toContainText('คน ค');
+  await page.selectOption('#rc-w0', 'A5'); await page.click('dialog [data-ok]'); await expect(V.locator('.og-w img')).toHaveCount(3);
+  await page.click('#rdSecs [data-sec="os"]'); await expect(V).toContainText('แทนโดย คน ง');
+  await page.click('#rdSecs [data-sec="og"]'); await V.locator('[data-a="ogq"]').click(); await page.fill('#ogFind', '0810000002'); await expect(V.locator('.og-pr:visible')).toHaveCount(1); await page.fill('#ogFind', 'ไม่มี'); await expect(page.locator('#ogNone')).toBeVisible();
+  // ผูกด้วยรหัสพนักงาน ไม่ใช่เลขแถว
+  expect(await page.evaluate(() => Object.keys(window.TanotDashboard.getState().rv.og.ph).sort())).toEqual(['A2', 'A3', 'A5']);
+});
+
+test('ผังองค์กรฉบับลูกค้า: ไฟล์ HTML มีรูปฝัง ไม่มีข้อมูลส่วนตัว และลูกค้าใส่รูปเองแล้วบันทึกเป็นไฟล์ใหม่ได้', async ({ page }) => {
+  await openSheet(page, 'ผัง', ORG);
+  await page.evaluate((u) => { window.TanotDashboard.getState().rv.og = { ph: { A2: u }, dep: { A2: 'A4' } }; }, 'data:image/png;base64,' + PNG.toString('base64'));
+  await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C.locator('.og-n')).toHaveCount(5); await expect(C.locator('.og-a img')).toHaveCount(1);
+  const save = async (p, go) => { const [dl] = await Promise.all([p.waitForEvent('download'), go()]); return fs.readFileSync(await dl.path(), 'utf8'); };
+  await page.click('#exportMenuBtn'); const html = await save(page, () => page.click('[data-export="exportHtmlBtn"]')), body = html.slice(html.indexOf('<main'));
+  expect(body).toContain('data:image/'); expect(body).not.toMatch(/081|A2"|2018|ว่าง<|แทน|rc-ed/);
+  const q = await page.context().newPage(), er = []; q.on('pageerror', (e) => er.push(e.message)); q.on('dialog', (d) => d.accept()); await q.setViewportSize({ width: 390, height: 800 });
+  const put = async (h) => { await q.route('**/client.html', (r) => r.fulfill({ contentType: 'text/html', body: h })); await q.goto('/client.html'); };
+  await put(html); const sv = q.locator('.og-ed .btn.primary'); await expect(sv).toBeDisabled(); expect(await q.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  const pick = async (go, names) => { const [fc] = await Promise.all([q.waitForEvent('filechooser'), go()]); await fc.setFiles(names.map((name) => ({ name, mimeType: 'image/png', buffer: PNG }))); };
+  await pick(() => q.locator('.og-n', { hasText: 'คน ง' }).click(), ['a.png']); await expect(q.locator('.og-n', { hasText: 'คน ง' }).locator('img')).toHaveCount(1);
+  await pick(() => q.locator('.og-ed .btn').first().click(), ['คน จ.png', 'IMG_9.png']); await expect(q.locator('.og-n', { hasText: 'คน จ' }).locator('img')).toHaveCount(1);
+  await expect(q.locator('.og-ms')).toContainText('แตะคนที่เป็นเจ้าของรูปนี้'); await q.locator('.og-n', { hasText: 'คน ค' }).click(); await expect(q.locator('.og-n img')).toHaveCount(4);
+  const h2 = await save(q, () => sv.click()); await q.unroute('**/client.html'); await put(h2);
+  await expect(q.locator('.og-n img')).toHaveCount(4); await expect(q.locator('.og-ed')).toHaveCount(1); expect(er).toEqual([]); await q.close();
+  // ปิดรูปหรือชื่อ = ไม่ติดไปในไฟล์
+  await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="pho"]'); await page.click('dialog [data-ok]'); await expect(C.locator('.og-a img')).toHaveCount(0); await expect(C).toContainText('คน ข');
+  await page.click('#rcView [data-a="set"]'); await page.uncheck('[data-c="names"]'); await page.click('dialog [data-ok]'); await expect(C).not.toContainText('คน ข'); await expect(C).toContainText('ผู้จัดการผลิต');
 });
