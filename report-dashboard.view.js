@@ -253,6 +253,7 @@
     if (m.tpl === 'safety' && w.ReportSafe) return w.ReportSafe.secs();
     if (m.tpl === 'hr' && w.ReportHr) return w.ReportHr.secs();
     if (m.tpl === 'itops' && w.ReportIt) return w.ReportIt.secs();
+    if (m.tpl === 'kpidashboard' && w.ReportKpi) return w.ReportKpi.secs();
     if (m.tpl !== 'maintenance') return [];
     var a = m.rows, has = function (f) { return a.some(f); }, S = [['ov', L('ภาพรวม', 'Overview')]];
     var X = w.ReportMnt; if (memo.pm) S.push(['pm', 'PM', 'plan']); if (X && has(function (x) { return x.law || x.next; })) S.push(['law', L('ตรวจตามกฎหมาย', 'Required checks'), 'plan']);
@@ -488,11 +489,13 @@
     else if (w.ReportFin && m.tpl === 'finance' && w.ReportFin.act(a('a'), a('val'))) return;
     else if (w.ReportSafe && m.tpl === 'safety' && w.ReportSafe.act(a('a'), a('val'))) return;
     else if (w.ReportHr && m.tpl === 'hr' && w.ReportHr.act(a('a'), a('val'))) return;
+    else if (w.ReportKpi && m.tpl === 'kpidashboard' && w.ReportKpi.act(a('a'), a('val'))) return;
     else if (w.ReportIt && m.tpl === 'itops' && w.ReportIt.act(a('a'), a('val'))) return;
     else if (w.ReportMnt && w.ReportMnt.act(a('a'), a('val'))) return;
     changed();
   }
   function onChange(e) {
+    if (m.tpl === 'kpidashboard' && w.ReportKpi && w.ReportKpi.change(e.target)) return;
     var s = e.target.getAttribute('data-sla'); if (!s) return; s = s.split('|'); rv.sla = rv.sla || {}; var o = rv.sla[s[0]] = rv.sla[s[0]] || {}, v = parseFloat(e.target.value);
     if (v > 0) o[s[1]] = v; else { delete o[s[1]]; e.target.value = ''; } app.persist();
   }
@@ -507,7 +510,7 @@
   /* เตรียมโมเดล + แถวตามตัวกรอง (ใช้ร่วมกับ report-dashboard.client.js) · คืน false = ไม่มีข้อมูล */
   function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
-    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw);
+    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw); if (m.tpl === 'kpidashboard') M.kpSet(m, rv.kp);
     memo = { all: null, now: null, cal: (m.tpl === 'maintenance' || m.tpl === 'itops') && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) { M.clock(m.rows, memo.cal, m.now); if (m.tpl === 'itops') m.rows.forEach(function (x) { x.h = x.fix; }); } memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); }); m.ctx.all = memo.all; m.ctx.xt = memo.xt;
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
     return true;
@@ -519,11 +522,11 @@
     var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'org', 'a'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
     host.setAttribute('data-sec', sec); var nx = nav.firstChild ? nav.firstChild.scrollLeft : 0; nav.innerHTML = S.length ? secNav(S, cs) : '';
     host.innerHTML = subNav(S, cs) +
-      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.bar(sec) : '') + (m.tpl === 'itops' && w.ReportIt ? w.ReportIt.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
+      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.bar(sec) : '') + (m.tpl === 'itops' && w.ReportIt ? w.ReportIt.bar(sec) : '') + (m.tpl === 'kpidashboard' && w.ReportKpi ? w.ReportKpi.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
     if (same) [].forEach.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q, i) { if (keep[i] && keep[i][0] === q.className) { q.scrollLeft = keep[i][1]; q.scrollTop = keep[i][2]; } });
     var on = nav.querySelector('[aria-pressed="true"]'); if (on) on.parentNode.scrollLeft = same ? nx : on.offsetLeft - on.parentNode.offsetLeft - 40;
     if (sel) [].some.call(document.querySelectorAll('#rdSecs [data-' + sel + '],#rdView [data-' + sel + ']'), function (q) { if (q.getAttribute('data-' + sel) === sv && q.getAttribute('data-val') === dv) { q.focus({ preventScroll: true }); return true; } });
-    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportFin) w.ReportFin.sync(); if (w.ReportSafe) w.ReportSafe.sync(); if (w.ReportHr) w.ReportHr.sync(); if (w.ReportIt) w.ReportIt.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
+    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportFin) w.ReportFin.sync(); if (w.ReportSafe) w.ReportSafe.sync(); if (w.ReportHr) w.ReportHr.sync(); if (w.ReportIt) w.ReportIt.sync(); if (w.ReportKpi) w.ReportKpi.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
   }
   function syncBar() {
     var ct = document.querySelector('#viewTabs [data-view="client"]'); if (ct && w.ReportClient) ct.textContent = w.ReportClient.name();
