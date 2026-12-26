@@ -11,19 +11,19 @@ const SHARP = 'M6.2 -2.9V-12.1L3.2 -11.3V-17.7L6.2 -18.6V-31.1H8.2V-19.1L12.5 -2
 const FLAT = 'M3.2 -39.4H5.2V-14.4Q7.6 -16.8 10.6 -16.8Q12.6 -16.8 14.3 -15.4Q15.9 -14 15.9 -11.4Q15.9 -9.3 14.7 -7.6Q13.5 -5.9 11.5 -4.2L7 -0.4Q5.8 0.6 4.9 1.6Q3.9 2.6 3.2 3.5ZM5.2 -0.8Q6.8 -2.6 8 -4.1Q9.2 -5.6 9.8 -6.7Q10.5 -7.9 10.8 -9Q11.2 -10 11.2 -10.9Q11.2 -12.7 10.4 -13.5Q9.5 -14.3 8.6 -14.3Q7.6 -14.3 6.6 -13.5Q5.6 -12.8 5.2 -11.5Z';
 const C = window.MusicCore, B = window.MusicBeat, H = window.MusicThai, K = window.MusicChord, TAKES = 'tanot:music:takes', LC = window.LearnCore, PLAY = 'tanot:music:play', NOTES = 'tanot:music:notes', VIEW = 'tanot:music:view';
 const T = window.OME_I18N.scope('mu', {
-  th: { title: 'เรียนดนตรี', games: 'เกม', back: 'กลับ', settings: 'ตั้งค่า', close: 'ปิด', steps: 'ขั้น', listen: 'ฟัง', follow: 'เล่นตาม', read: 'อ่านเอง', kinds: 'เครื่องดนตรี', piano: 'เปียโน', piano2: 'เปียโนสองมือ', guitar: 'กีตาร์', drums: 'กลองชุด', ranat: 'ระนาดเอก', khong: 'ฆ้องวงใหญ่', khim: 'ขิม', jakhe: 'จะเข้', pong: 'โปงลาง', marimba: 'มาริมบา', bass: 'เบส', thai: 'ฉิ่ง กลองแขก', band: 'วงคลอ', uke: 'อูคูเลเล่', ear: 'ฝึกหู', replay: 'ฟังอีกครั้ง', rec: 'อัด', recStop: 'หยุดอัด', takes: 'ที่อัดไว้', hear: 'ฟังที่เล่น', halt: 'หยุด', del: 'ลบ', full: 'พื้นที่เก็บเต็ม บันทึกไม่ได้', takeN: '{k} {t}', west: 'สากล', eastern: 'ไทย', scale: 'ระดับเสียงไทย', glass: 'แว่น 3D', off: 'ปิด', on: 'เปิด', depth: 'ความลึก', d1: 'น้อย', d2: 'กลาง', d3: 'มาก', old: 'ไทยเดิม', house: 'งานวัด',
+  th: { title: 'เรียนดนตรี', games: 'เกม', back: 'กลับ', settings: 'ตั้งค่า', close: 'ปิด', steps: 'ขั้น', listen: 'ฟัง', follow: 'เล่นตาม', read: 'อ่านเอง', kinds: 'เครื่องดนตรี', piano: 'เปียโน', piano2: 'เปียโนสองมือ', guitar: 'กีตาร์', drums: 'กลองชุด', ranat: 'ระนาดเอก', khong: 'ฆ้องวงใหญ่', khim: 'ขิม', jakhe: 'จะเข้', pong: 'โปงลาง', marimba: 'มาริมบา', bass: 'เบส', violin: 'ไวโอลิน', duang: 'ซอด้วง', khlui: 'ขลุ่ยเพียงออ', thai: 'ฉิ่ง กลองแขก', band: 'วงคลอ', uke: 'อูคูเลเล่', ear: 'ฝึกหู', replay: 'ฟังอีกครั้ง', rec: 'อัด', recStop: 'หยุดอัด', takes: 'ที่อัดไว้', hear: 'ฟังที่เล่น', halt: 'หยุด', del: 'ลบ', full: 'พื้นที่เก็บเต็ม บันทึกไม่ได้', takeN: '{k} {t}', west: 'สากล', eastern: 'ไทย', scale: 'ระดับเสียงไทย', glass: 'แว่น 3D', off: 'ปิด', on: 'เปิด', depth: 'ความลึก', d1: 'น้อย', d2: 'กลาง', d3: 'มาก', old: 'ไทยเดิม', house: 'งานวัด',
     skip: 'ข้าม', staff: 'โน้ตเพลง', stages: 'ด่าน', stageN: 'ด่าน {n}', stageL: 'ด่าน {n} {name}', start: 'เริ่มเล่น', quick: 'โน้ตด่วน', free: 'เล่นอิสระ', lower: 'เสียงต่ำลง', higher: 'เสียงสูงขึ้น', chords: 'คอร์ด', kick: 'กระเดื่อง',
     spin: 'หมุนดู', play: 'เล่น', look: 'ฉาก', mix: 'สุ่ม', stage: 'คอนเสิร์ตฮอลล์', show: 'คอนเสิร์ตกลางแจ้ง', room: 'ห้องดนตรี', party: 'งานฉลอง', park: 'สวนสาธารณะ', light: 'เรียบ', crowd: 'คนดู', c0: 'ไม่มี', c1: 'น้อย', c2: 'เยอะ', names: 'ชื่อโน้ต', doremi: 'โด เร มี', hide: 'ซ่อน', ui: 'ภาษาของเว็บ', no3d: 'เครื่องนี้เปิดภาพ 3D ไม่ได้',
     warm: 'วอร์มอัป', drillN: 'ซ้อมห้องที่ {i}/{n}', time: '{s} วิ · {n} โน้ต', drill: 'ซ้อมที่พลาด', pick: 'เลือกด่าน', followed: 'เล่นตามครบแล้ว', passed: 'ผ่านด่าน {n}', almost: 'อีกนิดเดียว', drilled: 'ซ้อมครบแล้ว', timeUp: 'หมดเวลา',
     missed: 'พลาด {p}', record: 'สถิติใหม่', best: 'ดีที่สุด {n}', next: 'ด่านต่อไป', again: 'เล่นอีกครั้ง',
-    metro: 'เมโทรนอม {n}', slower: 'ช้าลง', faster: 'เร็วขึ้น', sharp: 'ตรง', early: 'เร็วไป', late: 'ช้าไป', leanEarly: 'มักตีเร็วไป', leanLate: 'มักตีช้าไป', lag: 'ชดเชยเสียงช้า', auto: 'อัตโนมัติ', ms: '{n} มิลลิวินาที', measure: 'วัด', tap: 'แตะตามเสียง', shaky: 'จังหวะยังไม่นิ่ง',
+    metro: 'เมโทรนอม {n}', slower: 'ช้าลง', faster: 'เร็วขึ้น', sharp: 'ตรง', early: 'เร็วไป', late: 'ช้าไป', leanEarly: 'มักตีเร็วไป', leanLate: 'มักตีช้าไป', lag: 'ชดเชยเสียงช้า', auto: 'อัตโนมัติ', ms: '{n} มิลลิวินาที', measure: 'วัด', midi: 'คีย์บอร์ด MIDI', link: 'ต่อ', noMidi: 'ไม่พบคีย์บอร์ด', mic: 'เล่นเครื่องจริงใส่ไมค์', noMic: 'ใช้ไมค์ไม่ได้', tune: 'ตั้งสาย', open: 'เปิด', flat: 'ต่ำไป', fit: 'ตรงแล้ว', high: 'สูงไป', drag: 'ลากไปมา', tap: 'แตะตามเสียง', shaky: 'จังหวะยังไม่นิ่ง',
     make: 'แต่งเพลง', songs: 'เพลงของฉัน', songName: 'ชื่อเพลง', songN: 'เพลงที่ {n}', songNew: 'เพลงใหม่', songOut: 'บันทึกเป็นไฟล์เสียง', speed: 'ความเร็ว', len: 'ความยาว', note0: 'เขบ็ต', note1: 'ตัวดำ', note2: 'ตัวขาว', cell0: '1 ช่อง', cell1: '2 ช่อง', cell2: '4 ช่อง', rest: 'เว้น', erase: 'ลบโน้ต', playSong: 'เล่นเพลง', delN: 'ลบ {n}', songFull: 'เพลงหนึ่งยาวได้ {n} ตัว', noFile: 'สร้างไฟล์เสียงไม่ได้' },
-  en: { title: 'Music', games: 'Games', back: 'Back', settings: 'Settings', close: 'Close', steps: 'Step', listen: 'Listen', follow: 'Follow', read: 'Read', kinds: 'Instrument', piano: 'Piano', piano2: 'Piano, two hands', guitar: 'Guitar', drums: 'Drums', ranat: 'Ranat ek', khong: 'Khong wong yai', khim: 'Khim', jakhe: 'Jakhe', pong: 'Pong lang', marimba: 'Marimba', bass: 'Bass', thai: 'Ching & klong khaek', band: 'Band joins in', uke: 'Ukulele', ear: 'Ear training', replay: 'Hear again', rec: 'Record', recStop: 'Stop recording', takes: 'Recordings', hear: 'Hear my playing', halt: 'Stop', del: 'Delete', full: 'Storage is full, not saved', takeN: '{k} {t}', west: 'Western', eastern: 'Thai', scale: 'Thai tuning', glass: '3D glasses', off: 'Off', on: 'On', depth: 'Depth', d1: 'Low', d2: 'Medium', d3: 'High', old: 'Traditional', house: 'Temple fair',
+  en: { title: 'Music', games: 'Games', back: 'Back', settings: 'Settings', close: 'Close', steps: 'Step', listen: 'Listen', follow: 'Follow', read: 'Read', kinds: 'Instrument', piano: 'Piano', piano2: 'Piano, two hands', guitar: 'Guitar', drums: 'Drums', ranat: 'Ranat ek', khong: 'Khong wong yai', khim: 'Khim', jakhe: 'Jakhe', pong: 'Pong lang', marimba: 'Marimba', bass: 'Bass', violin: 'Violin', duang: 'So duang', khlui: 'Khlui phiang o', thai: 'Ching & klong khaek', band: 'Band joins in', uke: 'Ukulele', ear: 'Ear training', replay: 'Hear again', rec: 'Record', recStop: 'Stop recording', takes: 'Recordings', hear: 'Hear my playing', halt: 'Stop', del: 'Delete', full: 'Storage is full, not saved', takeN: '{k} {t}', west: 'Western', eastern: 'Thai', scale: 'Thai tuning', glass: '3D glasses', off: 'Off', on: 'On', depth: 'Depth', d1: 'Low', d2: 'Medium', d3: 'High', old: 'Traditional', house: 'Temple fair',
     skip: 'Skip', staff: 'Sheet music', stages: 'Stages', stageN: 'Stage {n}', stageL: 'Stage {n} {name}', start: 'Start', quick: 'Quick notes', free: 'Free play', lower: 'Lower notes', higher: 'Higher notes', chords: 'Chords', kick: 'Kick',
     spin: 'Look around', play: 'Play', look: 'Scene', mix: 'Random', stage: 'Concert hall', show: 'Open-air concert', room: 'Music room', party: 'Garden party', park: 'Park', light: 'Plain', crowd: 'Audience', c0: 'None', c1: 'Few', c2: 'Full', names: 'Note names', doremi: 'Do Re Mi', hide: 'Hide', ui: 'Site language', no3d: '3D is not available on this device',
     warm: 'Warm-up', drillN: 'Bar {i}/{n}', time: '{s}s · {n} notes', drill: 'Practise misses', pick: 'Stages', followed: 'All notes played', passed: 'Stage {n} passed', almost: 'Almost there', drilled: 'Practice done', timeUp: "Time's up",
     missed: 'Missed {p}', record: 'New record', best: 'Best {n}', next: 'Next stage', again: 'Play again',
-    metro: 'Metronome {n}', slower: 'Slower', faster: 'Faster', sharp: 'On time', early: 'Early', late: 'Late', leanEarly: 'Often early', leanLate: 'Often late', lag: 'Sound delay', auto: 'Automatic', ms: '{n} ms', measure: 'Measure', tap: 'Tap to the sound', shaky: 'Taps were not steady',
+    metro: 'Metronome {n}', slower: 'Slower', faster: 'Faster', sharp: 'On time', early: 'Early', late: 'Late', leanEarly: 'Often early', leanLate: 'Often late', lag: 'Sound delay', auto: 'Automatic', ms: '{n} ms', measure: 'Measure', midi: 'MIDI keyboard', link: 'Connect', noMidi: 'No keyboard found', mic: 'Play a real instrument to the mic', noMic: 'Microphone is not available', tune: 'Tune strings', open: 'Open', flat: 'Too low', fit: 'In tune', high: 'Too high', drag: 'Slide back and forth', tap: 'Tap to the sound', shaky: 'Taps were not steady',
     make: 'Write a song', songs: 'My songs', songName: 'Song name', songN: 'Song {n}', songNew: 'New song', songOut: 'Save as audio file', speed: 'Speed', len: 'Length', note0: 'Eighth note', note1: 'Quarter note', note2: 'Half note', cell0: '1 cell', cell1: '2 cells', cell2: '4 cells', rest: 'Rest', erase: 'Delete note', playSong: 'Play the song', delN: 'Delete {n}', songFull: 'A song can hold {n} notes', noFile: 'Could not create the audio file' }
 });
 const NAMES = { th: { c: 'โด', d: 'เร', e: 'มี', f: 'ฟา', g: 'ซอล', a: 'ลา', b: 'ที', C: 'โดสูง', D: 'เรสูง', E: 'มีสูง', F: 'ฟาสูง', G: 'ซอลสูง' }, en: { c: 'Do', d: 'Re', e: 'Mi', f: 'Fa', g: 'Sol', a: 'La', b: 'Ti', C: 'high Do', D: 'high Re', E: 'high Mi', F: 'high Fa', G: 'high Sol' }, abc: { c: 'C', d: 'D', e: 'E', f: 'F', g: 'G', a: 'A', b: 'B', C: 'high C', D: 'high D', E: 'high E', F: 'high F', G: 'high G' } };
@@ -42,24 +42,42 @@ function travel() { if (PLACES[view.place] !== undefined) return; here = soonAt;
 /* mode: home | free | make (แต่งเพลง music-make.js) | song (ด่าน/วอร์ม/ซ้อม/โน้ตด่วน) | done · task: stage | warm | drill | quick · step: listen | follow | read */
 let mode = 'home', task = 'stage', step = 'read', kind = 'piano', spinning = false, stage = 0, r = C.run([]), timers = [], xs = [], drill = null, quick = null, result = null, chord = 'C', low = 23, last = null;
 let st = null; // ฉาก 3D (null = คีย์ 2 มิติ)
-const LISTS = { piano: C.STAGES, piano2: C.TWO, drums: B.STAGES, ranat: H.RANAT, khong: H.KHONG, khim: H.KHIMS, thai: H.BEATS, guitar: K.STAGES.guitar, uke: K.STAGES.uke, marimba: C.MARIMBA, pong: H.PONG, jakhe: H.JAKHE, bass: B.BASS };
+const LISTS = { piano: C.STAGES, piano2: C.TWO, drums: B.STAGES, ranat: H.RANAT, khong: H.KHONG, khim: H.KHIMS, thai: H.BEATS, guitar: K.STAGES.guitar, uke: K.STAGES.uke, marimba: C.MARIMBA, pong: H.PONG, jakhe: H.JAKHE, bass: B.BASS, violin: C.VIOLIN, duang: H.DUANG, khlui: H.KHLUI };
+const AIR = ['violin', 'duang', 'khlui'], airy = () => AIR.includes(kind), bowing = () => airy() && kind !== 'khlui', west = () => kind === 'marimba' || kind === 'violin'; // เครื่องสี/เป่า: เสียงค้างตามนิ้ว · west = เครื่องสากลที่แตะลูก/สาย (เลขโน้ต)
 const kindOf = (t) => (t === 'piano2' ? 'piano' : t), two = () => view.track === 'piano2' && mode === 'song' && (task === 'stage' || task === 'drill'), NEED = 13; // สองมือ: 13 คีย์ขาว ด ต่ำ–ล
-const strung = () => !!K.KITS[kind], beating = () => ['drums', 'thai', 'guitar', 'uke', 'bass'].includes(view.track), bars = () => !!H.TUNED[view.track], tuned = () => !!H.TUNED[kind], struck = () => tuned() || kind === 'marimba', thai = () => tuned() || kind === 'thai', list = () => LISTS[view.track], song = () => list()[stage], drumName = (d) => DN[ui() === 'th' ? 'th' : 'en'][d];
+const strung = () => !!K.KITS[kind], beating = () => ['drums', 'thai', 'guitar', 'uke', 'bass'].includes(view.track), bars = () => !!H.TUNED[view.track], tuned = () => !!H.TUNED[kind], struck = () => tuned() || west(), thai = () => tuned() || kind === 'thai', list = () => LISTS[view.track], song = () => list()[stage], drumName = (d) => DN[ui() === 'th' ? 'th' : 'en'][d];
 const nameOf = (p) => String(p).includes('/') ? p.split('/')[0] : typeof p === 'number' ? (tuned() ? nameOf('cdefgab'[(p + 3) % 7]) : nameOf('ccddeffggaab'[p % 12]) + ([1, 3, 6, 8, 10].includes(p % 12) ? '♯' : '')) : B.CELLS.includes(p) ? nameOf(B.cell(p)) : /^.[#b]$/.test(p) ? nameOf(p[0]) + (p[1] === '#' ? '♯' : '♭') : DN.en[p] ? drumName(p) : (view.names === 'abc' ? NAMES.abc : NAMES[ui() === 'th' ? 'th' : 'en'])[p];
 
 /* ── เสียงและคีย์ที่กดค้าง ── */
 const held = new Map();
 /* ระนาด ฆ้อง ขิม: แตะ = ตีหนึ่งครั้ง · ค้าง = กรอ (รัวสลับมือ) */
-const pitch = (m, k = kind) => k === 'marimba' ? m : H.midi(m, view.scale === 'west', k);
+const pitch = (m, k = kind) => H.TUNED[k] ? H.midi(m, view.scale === 'west', k) : m;
 let plucked = null; // จะเข้: โน้ตใหม่หยุดเสียงโน้ตก่อน
 function strike(m, vol, hand) { if (kind === 'jakhe' && plucked) plucked(.06); plucked = S.play(kind, pitch(m), vol, kind === 'marimba' ? (m - 66) / 40 : (m - 11) / 32); if (st) st.strike(m, hand); }
 function roll(m, id) { const o = { m, stop() { clearTimeout(o.t); } }, again = () => { strike(m, .5); o.t = setTimeout(again, 85); }; o.t = setTimeout(again, 210); held.set(id, o); strike(m, .95, held.size > 1 ? +([...held.values()][0].m < m) : undefined); keyDown(m, true); }
-function sound(m, id) { up(id); if (struck()) return roll(m, id); held.set(id, { m, stop: S.play('piano', m, .95, (m - 64) / 90) }); keyDown(m, true); }
-function up(id) { const h = held.get(id); if (!h) return; held.delete(id); if (mine(id)) log(-h.m); if (![...held.values()].some((o) => o.m === h.m)) keyDown(h.m, false); h.stop(.16); }
+/* เครื่องสี เครื่องเป่า: เสียงเดียว = นิ้วที่กดล่าสุด ดังตราบที่คันชักขยับหรือนิ้วปิดรูอยู่ · นิ้วเดียวกดแล้วลาก หรืออีกนิ้วลากก็ได้
+   o.rang = ดังแล้ว (นับเป็นการเล่นตอนนี้) · o.sung = ดังมากี่ ms · ตัวอย่าง คีย์บอร์ด MIDI = คันชักเดินเอง */
+const air = { on: null, snd: null, lv: 0, v: 0, t: 0, id: 0, at: new Map(), dx: null }, own = (id) => typeof id !== 'number';
+function blow(m, id) { const o = { m, sung: 0, rang: false, since: performance.now(), stop() {} }; held.set(id, o); keyDown(m, true); breathe(); if (!air.id) air.id = setInterval(breathe, 40); return o; }
+function breathe() {
+  const now = performance.now(), last = [...held].pop(), [id, o] = last || []; if (now - air.t > 170) air.v = 0; // ช่วงกลับทิศคันชักไม่ให้เสียงขาด
+  const lv = !o ? 0 : own(id) || !bowing() ? .85 : air.v > .02 ? Math.min(1, .4 + air.v * .9) : 0;
+  if (air.snd && (air.on !== o || !lv)) { air.snd.stop(o && lv ? .05 : .13); air.snd = null; }
+  if (o && lv) { if (!air.snd) air.snd = S.hold(kind, pitch(o.m), lv); else if (Math.abs(lv - air.lv) > .03) air.snd.level(lv); o.sung += air.on === o && air.lv ? now - air.tick : 0; }
+  air.on = o || null; air.lv = lv; air.tick = now; if (st) st.air(o ? o.m : 0, lv, bowing() && o && !own(id) ? air.dx || [0, 0] : undefined); air.dx = null;
+  const wait = bowing() && o && !own(id) && !o.rang && now - o.since > 450; if (wait !== air.wait) { air.wait = wait; say(wait ? T('drag') : ''); }
+  if (o && lv && !o.rang) { o.rang = true; rung(o.m, id); }
+  if (!o) { clearInterval(air.id); air.id = 0; }
+}
+/* นิ้วที่ลาก: px ต่อ ms → แรงคันชัก */
+function bow(id, x, y) { const p = air.at.get(id), now = performance.now(); air.at.set(id, { x, y, t: now }); if (!p) return; const d = [x - p.x, y - p.y], len = Math.hypot(...d); if (!len) return; air.v = air.v * .6 + .4 * Math.min(1.4, len / Math.max(4, now - p.t)); air.t = now; air.dx = air.dx ? [air.dx[0] + d[0], air.dx[1] + d[1]] : d; if (held.size) breathe(); }
+function rung(m, id) { if (String(id).startsWith('auto')) return; if (mine(id)) log(m); judge(m, id); }
+function sound(m, id) { up(id); if (airy()) return blow(m, id); if (struck()) return roll(m, id); held.set(id, { m, stop: S.play('piano', m, .95, (m - 64) / 90) }); keyDown(m, true); }
+function up(id) { air.at.delete(id); const h = held.get(id); if (!h) return; held.delete(id); if (mine(id)) log(-h.m); if (![...held.values()].some((o) => o.m === h.m)) keyDown(h.m, false); h.stop(.16); if (h.since) breathe(); }
 function letGo() { [...held.keys()].forEach(up); if (st) st.release(); }
 function keyDown(m, on) { if (st) { if (kind === 'piano') st.key(m, on); } else $('keys2d').querySelector(`[data-m="${m}"]`)?.classList.toggle('down', on); }
 const loose = () => mode === 'free' || mode === 'make', MAKES = window.MusicSong.KINDS;
-function key(m, id) { sound(m, id); if (mode === 'make') return M.write(m); log(m); if (id !== 'auto') judge(m, id); }
+function key(m, id) { sound(m, id); if (airy()) return; if (mode === 'make') return M.write(m); log(m); if (id !== 'auto') judge(m, id); }
 /* สาย: เลือกคอร์ด + ปาด · ในด่านสายดังตามคอร์ดที่เลือกเสมอ เล่นอิสระแตะเฟรตบนคอได้ */
 const ring = [], shape = () => K.KITS[kind].ch[chord];
 function twang(i, f) { if (ring[i]) ring[i](.03); ring[i] = S.play(kind, K.KITS[kind].open[i] + f, .8, (i - 2.5) * .06); if (st) st.pluck(i); }
@@ -103,12 +121,12 @@ const KITS = { guitar: ['d', 'u'], uke: ['d', 'u'], drums: ['kick', 'snare', 'hi
 const midi = (w) => 21 + [0, 2, 3, 5, 7, 8, 10][w % 7] + 12 * Math.floor(w / 7); // คีย์ขาวตัวที่ w (0 = ลาต่ำสุด) → เลขโน้ต
 const whites = () => (st ? st.whites() : !loose() || innerWidth < 640 ? (two() ? NEED : 8) : 15);
 /* ช่วงลูกระนาดที่เห็น: ในด่าน = ช่วงของเพลง · เล่นอิสระจอแคบ = 11 ลูก เลื่อนด้วยปุ่มเสียงต่ำ/สูง */
-let rlow = 10; const narrow = () => $('musicGame').clientWidth < 640, full = () => [H.TUNED[kind].lo, H.TUNED[kind].hi], slides = () => (kind === 'marimba' ? narrow() : tuned() && narrow() && (kind === 'ranat' || !st)), reach = () => (kind === 'marimba' ? wood() : task === 'ear' && mode !== 'home' ? [EARS.bars[0] - 1, EARS.bars[4] + 1] : loose() ? (slides() ? [rlow, rlow + 10] : full()) : mode === 'home' ? full() : H.span(H.parse(song().tune), kind)); // ฆ้องกับขิม 3D เห็นครบทุกลูกเสมอ
+let rlow = 10; const narrow = () => $('musicGame').clientWidth < 640, full = () => [H.TUNED[kind].lo, H.TUNED[kind].hi], slides = () => (kind === 'marimba' ? narrow() : airy() ? false : tuned() && narrow() && (kind === 'ranat' || !st)), reach = () => (west() ? wood() : task === 'ear' && mode !== 'home' ? [EARS.bars[0] - 1, EARS.bars[4] + 1] : loose() ? (slides() ? [rlow, rlow + 10] : full()) : mode === 'home' ? full() : H.span(H.parse(song().tune), kind)); // ฆ้องกับขิม 3D เห็นครบทุกลูกเสมอ
 /* มาริมบา: ลูกหลัก 22 ลูก โด 48 – โดสูง 84 · จอแคบเห็น 10 ลูก · ในด่าน = ช่วงของเพลง (อย่างน้อย 8 ลูก) · คืนเลขโน้ต [แรก, สุดท้าย] */
 let mlow = 7; const WOODS = 10, wm = (w) => 48 + 12 * Math.floor(w / 7) + [0, 2, 4, 5, 7, 9, 11][w % 7], wi = (m) => 7 * Math.floor((m - 48) / 12) + [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6][m % 12];
 function wood() {
-  if (mode === 'home') return [48, 84]; if (mode === 'make' && !narrow()) return [60, 84]; if (loose()) return narrow() ? [wm(mlow), wm(mlow + WOODS - 1)] : [48, 84];
-  const all = (task === 'ear' ? EARS.piano.map((p) => C.PITCH[p]) : C.parse(song().tune).map((n) => n.m || C.PITCH[n.p])).map(wi), a = Math.min(...all), b = Math.max(...all, a + 7); return [wm(a), wm(b)];
+  if (kind === 'violin' && (st || mode !== 'song')) return [55, 83]; if (mode === 'home') return [48, 84]; if (mode === 'make' && !narrow()) return [60, 84]; if (loose()) return narrow() ? [wm(mlow), wm(mlow + WOODS - 1)] : [48, 84];
+  const all = (task === 'ear' ? EARS.west.map((p) => C.PITCH[p]) : C.parse(song().tune).map((n) => n.m || C.PITCH[n.p])).map(wi), a = Math.min(...all), b = Math.max(...all, a + 7); return [wm(a), wm(b)];
 }
 function prep() {
   if (kind === 'piano') { const a = midi(low), b = midi(Math.min(51, low + whites() - 1)); S.prepare('piano', Array.from({ length: b - a + 1 }, (_, i) => a + i)); }
@@ -138,11 +156,13 @@ function thaiStaff() {
   const at = (k) => 14 + (k - from) * CELL + CELL / 2;
   for (let i = 0; i < rooms; i++) out += room(14 + i * 4 * CELL, 4 * CELL, i % 2);
   for (let k = from; k < from + rooms * 4; k++) if (!on.has(k)) out += `<path class="mu-rest" d="M${at(k) - 5} 62h10"/>`;
-  r.notes.forEach((n, i) => { const X = at(n.at); xs.push(X); out += `<g class="mu-n" id="n${i}">${letter(n.m, X, n.low ? 58 : 73)}${n.low ? letter(n.low, X, 94) : ''}${n.roll ? `<path class="stem" d="M${X - 12} 90q3 -6 6 0t6 0t6 0t6 0"/>` : ''}</g>`; });
+  r.notes.forEach((n, i) => { const X = at(n.at); xs.push(X); out += `<g class="mu-n" id="n${i}">${letter(n.m, X, n.low ? 58 : 73)}${n.low ? letter(n.low, X, 94) : ''}${n.roll ? `<path class="stem" d="M${X - 12} 90${airy() ? 'h24' : 'q3 -6 6 0t6 0t6 0t6 0'}"/>` : ''}</g>`; });
   $('staff').innerHTML = `<svg height="124" width="100%" aria-hidden="true"><g id="roll">${out}</g></svg>`;
 }
 let zoom = 1;
-function staff() {
+/* แผ่นโน้ตสูงไม่เท่าเดิม (เข้าด่านแรก หรือเปลี่ยนแบบโน้ต) = จัดกล้องใหม่ให้เครื่องพ้นแผ่น */
+function staff() { const h = $('staff').offsetHeight; paint(); if (st && !$('staff').hidden && $('staff').offsetHeight !== h) draw(); }
+function paint() {
   zoom = 1;
   if (task === 'ear') return earStaff();
   if (r.ev) return strung() ? chordStaff() : kind === 'thai' ? thaiBeats() : kind === 'bass' ? tabStaff() : beatStaff();
@@ -243,9 +263,9 @@ let drawn = '';
 function chordKeys() { const cs = chords(), k = kind + cs; if (k !== drawn) { drawn = k; $('tGuitar').innerHTML = cs.map((c) => `<button type="button" data-v="${c}">${c}${fingers(K.KITS[kind].ch[c])}</button>`).join(''); } if (!cs.includes(chord)) chord = cs[0] || 'C'; press($('tGuitar'), chord); }
 function want(c) { $('tGuitar').querySelectorAll('button').forEach((b) => b.classList.toggle('lit', b.dataset.v === c)); }
 /* ── ฝึกหู: ฟังอย่างเดียว ไม่มีคีย์ขยับ ไฟบอกเฉพาะตัวแรก · ผิด = เล่นให้ฟังใหม่ · พลาดสามครั้ง = ไฟบอกทุกตัว ── */
-const EARS = { piano: ['c', 'd', 'e', 'f', 'g'], get bars() { return kind === 'pong' ? [11, 12, 13, 15, 16] : [H.DO, H.DO + 1, H.DO + 2, H.DO + 3, H.DO + 4]; }, chords: ['C', 'F', 'G', 'Am'] }; let ear = null;
+const EARS = { piano: ['c', 'd', 'e', 'f', 'g'], get west() { return kind === 'violin' ? ['d', 'e', 'f', 'g', 'a'] : EARS.piano; }, get bars() { return kind === 'pong' ? [11, 12, 13, 15, 16] : [H.DO, H.DO + 1, H.DO + 2, H.DO + 3, H.DO + 4]; }, chords: ['C', 'F', 'G', 'Am'] }; let ear = null;
 function startEar() { ear = { i: 0, n: 0, miss: 0 }; task = 'ear'; chord = 'C'; earRound(); }
-function earRound() { ear.miss = 0; r = C.run(strung() ? C.phrase([1, 2, 3, 4], ear.i, Math.random, 0).map((m) => ({ m })) : tuned() ? C.phrase(EARS.bars, ear.i, Math.random).map((m) => ({ m })) : C.phrase(EARS.piano, ear.i, Math.random).map((p) => ({ p }))); sayPhrase(); }
+function earRound() { ear.miss = 0; r = C.run(strung() ? C.phrase([1, 2, 3, 4], ear.i, Math.random, 0).map((m) => ({ m })) : tuned() ? C.phrase(EARS.bars, ear.i, Math.random).map((m) => ({ m })) : C.phrase(EARS.west, ear.i, Math.random).map((p) => ({ p }))); sayPhrase(); }
 function sayPhrase() {
   stop(); mode = 'song'; step = 'listen'; r.cur = 0; r.miss = 0; draw(); staff(); prep(); guide(0); const gap = strung() ? .9 : .6, from = S.now() + .5;
   r.notes.forEach((n, i) => { const at = from + i * gap, q = strung() ? K.notes(kind, EARS.chords[n.m - 1]).filter((v) => v !== null) : [tuned() ? pitch(n.m) : C.PITCH[n.p]]; q.forEach((v, k) => sched.push(S.play(kind, v, .85, 0, at + k * .014, at + gap * .95))); later(() => $('n' + i).classList.add('now'), 500 + i * gap * 1000); });
@@ -265,7 +285,7 @@ function toggleMetro() {
   $('metroOn').setAttribute('aria-pressed', String(!!metro));
 }
 /* ── วงคลอ: เล่นถูกติดกัน เครื่องอื่นทยอยเข้ามาร่วม · ไม่จับเวลา วงเดินตามความเร็วของคนเล่น ── */
-const MATE = { ranat: 'khong', khong: 'khim', khim: 'khong', jakhe: 'khim' }, group = { n: 0, slot: .25, t: 0, off: [] }, joins = () => view.band !== 'off' && step !== 'listen' && task !== 'quick' && task !== 'warm' && task !== 'ear' && !beating();
+const MATE = { ranat: 'khong', khong: 'khim', khim: 'khong', jakhe: 'khim', duang: 'khim', khlui: 'khim' }, group = { n: 0, slot: .25, t: 0, off: [] }, joins = () => view.band !== 'off' && !ears.on && step !== 'listen' && task !== 'quick' && task !== 'warm' && task !== 'ear' && !beating();
 function hush() { group.off.forEach((f) => f(.05)); Object.assign(group, { n: 0, t: 0, off: [] }); }
 function accompany(i, ok) { // เล่นโน้ตที่ i ถูก → คลอตั้งแต่ช่องนั้นถึงโน้ตถัดไป
   if (!joins()) return; if (!ok) return hush(); const n = r.notes[i], old = r.notes[i - 1], now = S.now(), start = (q) => (bars() ? q.at : r.pos[r.notes.indexOf(q)]);
@@ -278,10 +298,10 @@ function accompany(i, ok) { // เล่นโน้ตที่ i ถูก →
 function begin(notes, s) { let at = 0; stop(); step = s; r = C.run(notes); r.pos = notes.map((n) => { const q = at; at += n.d; return q; }); mode = 'song'; draw(); staff(); mark(); prep(); if (s !== 'listen' && task === 'stage') tape = { t0: S.now(), kind, ev: [] }; }
 function open(s) {
   if (beating()) { task = 'stage'; return beat(song().bars, s); }
-  task = 'stage'; if (view.track === 'piano2') low = 16; begin(bars() ? H.parse(song().tune) : view.track === 'piano2' ? C.duet(song()) : C.parse(song().tune), s); if (s !== 'listen') return;
+  task = 'stage'; if (view.track === 'piano2') low = 16; begin(bars() ? H.parse(song().tune) : view.track === 'piano2' ? C.duet(song()) : C.parse(song().tune).map((n) => { if (kind === 'violin') n.roll = n.d >= 2; return n; }), s); if (s !== 'listen') return;
   if (bars()) { // โน้ตไทย: เวลาตามช่อง · กรอ = ค้างไว้ · คู่แปด = สองลูกพร้อมกัน
     const ms = song().ms, at = (k) => 900 + (k - r.notes[0].at) * ms, end = r.notes[r.notes.length - 1];
-    r.notes.forEach((n, i) => { later(() => { r.cur = i; mark(); targets(n).forEach((m, k) => sound(m, k ? 'auto2' : 'auto')); }, at(n.at)); later(() => { up('auto'); up('auto2'); }, at(n.at) + (n.roll ? n.d * ms * .9 : Math.min(190, ms * .8))); });
+    r.notes.forEach((n, i) => { later(() => { r.cur = i; mark(); targets(n).forEach((m, k) => sound(m, k ? 'auto2' : 'auto')); }, at(n.at)); later(() => { up('auto'); up('auto2'); }, at(n.at) + (n.roll || airy() ? n.d * ms * .9 : Math.min(190, ms * .8))); });
     return later(() => open('follow'), at(end.at + Math.max(4, end.d)) + 400);
   }
   let t = 900; r.notes.forEach((n, i) => { const len = n.d * 520; const hands = n.R || n.L ? [['auto', n.R], ['auto2', n.L]].filter((q) => q[1] && q[1].m) : [['auto', { m: n.m || C.PITCH[n.p], d: kind === 'marimba' && n.d < 2 ? .3 : n.d }]]; later(() => { r.cur = i; mark(); hands.forEach(([id, q]) => sound(q.m, id)); }, t); hands.forEach(([id, q]) => later(() => up(id), t + q.d * 520 - Math.min(75, q.d * 73))); t += len; });
@@ -307,7 +327,7 @@ function judge(m, id) {
   if (mode !== 'song' || step === 'listen' || r.ev || !r.notes[r.cur]) return;
   const n = r.notes[r.cur], p = n.p, clean = !r.bad.includes(r.cur); clearTimeout(rolling);
   if (n.low && targets(n).includes(m)) { pair.add(m); if (pair.size < 2) return; m = n.m; } // ต้องครบสองลูก
-  if (n.roll && m === n.m && id !== 'rolled') { const q = held.get(id); rolling = setTimeout(() => { if (held.get(id) === q && r.notes[r.cur] === n) judge(m, 'rolled'); }, ROLL); return; } // ค้างให้ครบเวลาจึงนับ
+  if (n.roll && m === targets(n)[0] && id !== 'rolled') { const q = held.get(id); const full = () => { if (held.get(id) !== q || r.notes[r.cur] !== n) return; if (q.since && q.sung < ROLL) rolling = setTimeout(full, 50); else judge(m, 'rolled'); }; rolling = setTimeout(full, ROLL); return; } // ค้างให้ครบเวลาจึงนับ
   pair.clear(); const at = r.cur, got = C.press(r, m), learn = step === 'read' && p && task !== 'ear' && kind === 'piano';
   if (task === 'ear') { mark(); if (got === 'wrong') { ear.miss++; step = 'listen'; guide(0); later(sayPhrase, 700); } else if (got === 'done') { if (clean && !r.bad.length) ear.n++; ear.i++; later(ear.i < C.EAR.length ? earRound : finish, 700); } return; }
   if (task === 'quick' && !quick.end) { quick.end = Date.now() + C.QUICK_SEC * 1000; tick(); } // เริ่มนับเมื่อกดครั้งแรก
@@ -359,7 +379,7 @@ function draw(jump) {
   ['song', 'free'].forEach((m) => cls.toggle(m, m === 'song' ? play || make : free || make)); ['room', 'light', 'thai'].forEach((l) => cls.toggle(l, PLACES[look()] === l)); cls.toggle('beat', play && !!r.ev); cls.toggle('strung', strung()); if (strung() && (play || free)) chordKeys();
   $('home').hidden = !home; $('back').hidden = home; $('homeBar').hidden = !home; $('goQuick').hidden = view.track !== 'piano'; $('goEar').hidden = ['drums', 'thai', 'piano2', 'bass'].includes(view.track); $('goMake').hidden = !MAKES.includes(view.track); $('again').hidden = !play || task !== 'ear'; $('steps').hidden = !play || task !== 'stage'; $('kindBtn').hidden = !home && !free && !make; $('kindName').textContent = T(home ? view.track : kind); $('tools').hidden = !free && !make && !pedal && !(play && strung()); $('staff').hidden = !play && !make; document.querySelectorAll('#tools > [data-make]').forEach((b) => { b.hidden = !make; }); $('kinds').querySelectorAll('button').forEach((b) => { b.hidden = make && !MAKES.includes(b.dataset.v); });
   $('pill').hidden = !play || task === 'stage'; $('skip').hidden = !play || task !== 'warm'; $('done').hidden = mode !== 'done'; $('top').inert = mode === 'done'; $('no3d').hidden = st || !home || !ready;
-  press($('steps'), step); press($('kinds'), home ? view.track : kind); press($('sLook'), PLACES[view.place] !== undefined ? view.place : 'mix'); press($('sCrowd'), crowd()); $('rCrowd').hidden = !st; press($('sGlass'), G.on ? 'on' : 'off'); press($('sDepth'), DEEP[view.depth] ? view.depth : 'd2'); $('rGlass').hidden = !st; $('rDepth').hidden = !st || !G.on; press($('sScale'), view.scale === 'west' ? 'west' : 'old'); press($('sNames'), view.names); press($('sBand'), view.band === 'off' ? 'off' : 'on'); press($('uiLang'), ui());
+  press($('steps'), step); press($('kinds'), home ? view.track : kind); press($('sLook'), PLACES[view.place] !== undefined ? view.place : 'mix'); press($('sCrowd'), crowd()); $('rCrowd').hidden = !st; press($('sGlass'), G.on ? 'on' : 'off'); press($('sDepth'), DEEP[view.depth] ? view.depth : 'd2'); $('rGlass').hidden = !st; $('rDepth').hidden = !st || !G.on; press($('sScale'), view.scale === 'west' ? 'west' : 'old'); press($('sNames'), view.names); press($('sBand'), view.band === 'off' ? 'off' : 'on'); press($('uiLang'), ui()); press($('sMic'), ears.on ? 'on' : 'off'); $('rMic').hidden = beating() || strung() || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); $('rTune').hidden = !STRINGS(); ports();
   $('tPiano').hidden = !(kind === 'piano' ? !make || whites() < 15 : slides()) || spinning; $('tGuitar').hidden = !strung() || spinning; $('rec').hidden = !free || spinning; $('rec').setAttribute('aria-pressed', String(!!rec)); $('rec').setAttribute('aria-label', T(rec ? 'recStop' : 'rec')); $('recTime').hidden = !rec; hearing(); $('kick').hidden = !drums || spinning || !st; $('spin').hidden = !st || play || make; $('metro').hidden = !free || spinning; $('metroOn').textContent = T('metro', { n: num(view.bpm) });
   $('lagNow').textContent = typeof view.lag === 'number' ? T('ms', { n: num(Math.round(view.lag * 1000)) }) : T('auto'); $('spin').setAttribute('aria-label', T(spinning ? 'play' : 'spin')); $('spin').querySelector('span').textContent = spinning ? T('play') : ''; $('spin').querySelector('svg').toggleAttribute('hidden', spinning);
   document.title = T('title') + ' | Tanot'; pill(); if (home) path(); if (mode === 'done') card(); if (make) M.draw();
@@ -386,7 +406,7 @@ function keys() { // คีย์ 2 มิติ
   const box = $('keys2d'); box.classList.toggle('bars', tuned()); box.hidden = !ready || mode === 'home' || mode === 'done'; if (box.hidden) return; let out = ''; const lab = labels(); box.classList.toggle('pads', !!KITS[kind]); box.classList.toggle('two', kind === 'thai' || strung()); box.classList.toggle('neck', kind === 'bass'); litDrums = '';
   if (tuned()) { const [a, b] = reach(); for (let m = a; m <= b; m++) if (H.has(kind, m)) out += `<div class="mu-key" data-m="${m}" style="--k:${m - a}" data-n="${!lab ? '' : lab === 'th' ? H.letter(m) : NAMES[lab === 'en' ? 'abc' : 'en']['cdefgab'[(m + 3) % 7]]}"></div>`; box.innerHTML = out; tags(); return guide(lit); }
   if (KITS[kind]) { box.innerHTML = (mode === 'song' && kind === 'drums' ? B.used(r.bars) : KITS[kind]).map((d) => kind === 'bass' ? `<div class="mu-pad" data-d="${d}" data-n="${lab ? named(B.cell(d), lab) : ''}"></div>` : `<div class="mu-pad" data-d="${d}">${strung() ? `<svg class="ome-icon"><use href="icons.svg#i-arrow-${d === 'd' ? 'down' : 'up'}"/></svg>` : drumName(d)}</div>`).join(''); return tags(); }
-  const wd = kind === 'marimba', from = wd ? wi(reach()[0]) : low, count = wd ? wi(reach()[1]) - from + 1 : whites();
+  const wd = west(), from = wd ? wi(reach()[0]) : low, count = wd ? wi(reach()[1]) - from + 1 : whites();
   for (let i = 0; i < count; i++) { const m = (wd ? wm : midi)(from + i), p = 'c.d.ef.g.a.b'[m % 12]; out += `<div class="mu-key" data-m="${m}" data-n="${lab ? named(m, lab) : ''}"></div>`; if (i < count - 1 && p !== 'e' && p !== 'b') out += `<div class="mu-key black" data-m="${m + 1}"></div>`; }
   box.innerHTML = out; tags(); guide(lit);
 }
@@ -433,8 +453,8 @@ $('lagTap').addEventListener('click', (e) => {
 });
 $('lagAuto').addEventListener('click', () => { endTest(); delete view.lag; saveView(); lagText(); });
 const box = $('keys2d'), hitKey = (e) => { const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('.mu-key'); return b ? +b.dataset.m : 0; };
-box.addEventListener('pointerdown', (e) => { const p = e.target.closest('.mu-pad'); if (p && e.button <= 0) { e.preventDefault(); S.unlock(); if (strung()) { strum(p.dataset.d, e); p.classList.add('down'); setTimeout(() => p.classList.remove('down'), 110); return; } drum(p.dataset.d, e); showDrum(p.dataset.d); return; } const m = hitKey(e); if (!m || e.button > 0) return; e.preventDefault(); S.unlock(); try { box.setPointerCapture(e.pointerId); } catch (_) { /* ปล่อยไปแล้ว */ } key(m, e.pointerId); });
-box.addEventListener('pointermove', (e) => { const h = held.get(e.pointerId); if (!h || mode !== 'free') return; const m = hitKey(e); if (m && m !== h.m) key(m, e.pointerId); });
+box.addEventListener('pointerdown', (e) => { const p = e.target.closest('.mu-pad'); if (p && e.button <= 0) { e.preventDefault(); S.unlock(); if (strung()) { strum(p.dataset.d, e); p.classList.add('down'); setTimeout(() => p.classList.remove('down'), 110); return; } drum(p.dataset.d, e); showDrum(p.dataset.d); return; } const m = hitKey(e); if (!m || e.button > 0) return; e.preventDefault(); S.unlock(); try { box.setPointerCapture(e.pointerId); } catch (_) { /* ปล่อยไปแล้ว */ } key(m, e.pointerId); if (bowing()) bow(e.pointerId, e.clientX, e.clientY); });
+box.addEventListener('pointermove', (e) => { const h = held.get(e.pointerId); if (h && bowing()) return bow(e.pointerId, e.clientX, e.clientY); if (!h || mode !== 'free') return; const m = hitKey(e); if (m && m !== h.m) key(m, e.pointerId); });
 ['pointerup', 'pointercancel'].forEach((n) => box.addEventListener(n, (e) => up(e.pointerId))); box.addEventListener('contextmenu', (e) => e.preventDefault());
 
 /* คีย์บอร์ดคอม: ใช้ตำแหน่งปุ่ม จึงใช้ได้ทั้งแป้นไทยและอังกฤษ */
@@ -445,7 +465,7 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && mode !== 'home') return home();
   if (spinning || (!loose() && mode !== 'song') || (e.code === 'Space' && e.target.closest('button,a'))) return; S.unlock();
   if (mode === 'make' && M.press(e.code)) return e.preventDefault();
-  if (kind === 'piano' || kind === 'marimba') { const i = ROW.indexOf(e.code), j = LEFT[e.code], c = (two() || kind === 'marimba' ? 60 : midi(low + (9 - low % 7) % 7)) + (j === undefined ? i : j - 12); if ((i < 0 && j === undefined) || c > 108 || c < 21) return; key(c, e.code); }
+  if (kind === 'piano' || west()) { const i = ROW.indexOf(e.code), j = LEFT[e.code], c = (two() || west() ? 60 : midi(low + (9 - low % 7) % 7)) + (j === undefined ? i : j - 12); if ((i < 0 && j === undefined) || !sings(c)) return; key(c, e.code); }
   else if (tuned()) { const i = BARS.indexOf(e.code); if (i < 0 || !H.has(kind, i + 1)) return; key(i + 1, e.code); }
   else if (KITS[kind] && !strung()) { const d = ({ thai: KIT2, bass: KIT4 }[kind] || KIT)[e.code]; if (!d) return; drum(d, e); showDrum(d); }
   else if (/^Digit[1-6]$/.test(e.code)) { const i = shape().length - e.code[5]; if (i < 0) return; pluck(i); } else if (e.code === 'Space' || e.code === 'ArrowDown') strum('d', e); else if (e.code === 'ArrowUp') strum('u', e);
@@ -453,7 +473,45 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 addEventListener('keyup', (e) => up(e.code)); addEventListener('blur', letGo); addEventListener('hashchange', route); addEventListener('pagehide', () => { flush(); endRec(); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) return resume(); M.stop(); letGo(); flush(); if (metro) toggleMetro(); haltTake(); endRec(); pause(); if (task === 'ear' && mode === 'song') { stop(); step = 'read'; return mark(); } if (mode === 'song' && step === 'listen' && !r.ev) { stop(); open('follow'); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return resume(); if (ears.on) hearOn(false); if ($('tuneDlg').open) $('tuneDlg').close(); M.stop(); letGo(); flush(); if (metro) toggleMetro(); haltTake(); endRec(); pause(); if (task === 'ear' && mode === 'song') { stop(); step = 'read'; return mark(); } if (mode === 'song' && step === 'listen' && !r.ev) { stop(); open('follow'); } });
+/* ── MIDI: คีย์บอร์ดจริงกดแทนการแตะ · เบราว์เซอร์ที่ไม่มี (iPhone/iPad) ไม่เห็นแถวนี้ ── */
+const sings = (c) => (kind === 'marimba' ? c >= 48 && c <= 84 : kind === 'violin' ? c >= 55 && c <= 83 : c >= 21 && c <= 108);
+const PAD = { 35: 'kick', 36: 'kick', 38: 'snare', 40: 'snare', 42: 'hihat', 44: 'hihat', 46: 'hihat', 48: 'tom1', 50: 'tom1', 45: 'tom2', 47: 'tom2', 41: 'floor', 43: 'floor', 49: 'crash', 57: 'crash', 51: 'ride', 59: 'ride' }; // ผังกลอง General MIDI
+let port = null, linked = false;
+function midiIn(data) {
+  const cmd = data[0] & 0xf0, m = data[1], id = 'midi' + m; if (cmd === 0x80 || (cmd === 0x90 && !data[2])) return up(id);
+  if (cmd !== 0x90 || spinning || (!loose() && mode !== 'song') || document.querySelector('dialog[open]')) return; S.unlock();
+  if (kind === 'drums') { const d = PAD[m]; if (d) { drum(d); showDrum(d); } } else if (kind === 'bass') { const d = B.CELLS.find((c) => (B.cell(c) - m) % 12 === 0); if (d) { drum(d); showDrum(d); } }
+  else if (tuned()) { const i = [0, 2, 4, 5, 7, 9, 11].indexOf(m % 12), q = H.DO + i + 7 * (Math.floor(m / 12) - 5); if (i >= 0 && H.has(kind, q)) key(q, id); } // คีย์ขาว โดกลาง = ด กลาง
+  else if ((kind === 'piano' || west()) && sings(m)) key(m, id);
+}
+function ports() { const list = port ? [...port.inputs.values()].filter((p) => p.state !== 'disconnected') : []; linked = !!list.length; list.forEach((p) => { p.onmidimessage = (e) => midiIn(e.data); }); $('midiNow').textContent = linked ? list[0].name || T('on') : port ? T('noMidi') : ''; $('goMidi').hidden = linked; }
+async function link() { try { port = await navigator.requestMIDIAccess(); port.onstatechange = ports; view.midi = true; saveView(); } catch (e) { port = null; delete view.midi; saveView(); return window.tanotToast(T('noMidi'), 'err'); } ports(); }
+$('rMidi').hidden = !navigator.requestMIDIAccess; $('goMidi').addEventListener('click', link); if (view.midi && navigator.requestMIDIAccess) link();
+
+/* ── ไมค์: เล่นเครื่องจริงในด่านทำนอง (โน้ตเดี่ยว ไม่สนช่วงคู่แปด) · ตั้งสาย · ฟังอย่างเดียว ไม่เก็บเสียง ── */
+const ears = { on: false, next: null, tune: null, mute: 0 }, NP = window.MusicPitch;
+const scaleOf = () => { if (tuned()) { const [a, b] = full(); return Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((m) => H.has(kind, m)); } return Array.from({ length: 12 }, (_, i) => 60 + i); };
+function heard(f) {
+  ears.vol = f.vol;   if (ears.tune) return needle(f); if (!ears.on || mode !== 'song' || step === 'listen' || r.ev || held.size || strung() || !r.notes[r.cur] || document.querySelector('dialog[open]')) { ears.next = null; return; }
+  if (!ears.next) ears.next = NP.ear(); const n = r.notes[r.cur], goal = targets(n)[0], list = [goal, ...scaleOf()], i = ears.next(f, list.map((m) => pitch(m)), 0); if (i < 0) return;
+  if (i) return judge(list[i], 'rolled'); if (n.low) judge(n.low, 'rolled'); judge(goal, 'rolled');
+}
+async function hearOn(v) { if (!v) { ears.on = false; S.deafen(); return draw(); } try { await S.listen(heard); ears.on = true; hush(); } catch (e) { ears.on = false; window.tanotToast(T('noMic'), 'err'); } draw(); }
+pick('sMic', (v) => hearOn(v === 'on'));
+const STRINGS = () => ({ guitar: K.KITS.guitar.open, uke: K.KITS.uke.open, bass: [28, 33, 38, 43], violin: [55, 62, 69, 76], duang: [8, 12].map((m) => pitch(m)), jakhe: [4, 8, 11].map((m) => pitch(m)) }[kind]);
+const stringName = (m, i) => (kind === 'duang' ? nameOf([8, 12][i]) : kind === 'jakhe' ? nameOf([4, 8, 11][i]) : view.names === 'abc' ? named(m, 'en') : named(m, ui() === 'th' ? 'th' : 'do'));
+function needle(f) {
+  const q = ears.tune; if (performance.now() < ears.mute) return; if (!f.hz) { if (performance.now() - q.t > 1500) { q.c = null; tuneDraw(); } return; }
+  const n = q.pick >= 0 ? { i: q.pick, cents: NP.near(f.hz, [q.list[q.pick]], true).cents } : NP.near(f.hz, q.list); q.t = performance.now(); q.c = q.c === null || q.i !== n.i || Math.abs(q.c - n.cents) > 60 ? n.cents : q.c * .7 + n.cents * .3; q.i = n.i; tuneDraw();
+}
+function tuneDraw() { const q = ears.tune, on = q && q.c !== null, c = on ? Math.max(-50, Math.min(50, q.c)) : 0, ok = on && Math.abs(q.c) <= 5; $('tuneDot').style.left = 50 + c + '%'; $('tuneBar').className = 'mu-tune' + (!on ? '' : ok ? ' ok' : ' go'); $('tuneOut').textContent = !on ? '' : ok ? T('fit') : T(q.c < 0 ? 'flat' : 'high'); $('tuneStr').querySelectorAll('button').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === (on ? q.i : q ? q.pick : -1))); }); }
+$('goTune').addEventListener('click', async () => {
+  $('setDlg').close(); S.unlock(); letGo(); const list = STRINGS(); ears.tune = { list, pick: -1, i: -1, c: null, t: 0 }; $('tuneStr').innerHTML = list.map((m, i) => `<button type="button" data-v="${i}">${stringName(m, i)}</button>`).join(''); tuneDraw(); S.prepare(kind, list); $('tuneDlg').showModal();
+  if (ears.on) return; try { await S.listen(heard); if (!ears.tune) S.deafen(); } catch (e) { if (ears.tune) $('tuneOut').textContent = T('noMic'); }
+});
+$('tuneStr').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || !ears.tune) return; const q = ears.tune, i = +b.dataset.v; S.unlock(); q.pick = i; q.i = i; q.c = null; ears.mute = performance.now() + 1700; if (q.off) q.off(.03); q.off = S.play(kind, q.list[i], .8, 0, 0, S.now() + 1.4); tuneDraw(); }); // ให้ฟังเสียงที่ถูก แล้วตั้งสายนั้น
+$('tuneDlg').addEventListener('close', () => { if (ears.tune && ears.tune.off) ears.tune.off(.03); ears.tune = null; if (!ears.on) S.deafen(); });
 let size = 0; addEventListener('resize', () => { cancelAnimationFrame(size); size = requestAnimationFrame(() => { draw(true); if (mode === 'song') { staff(); mark(); } if (mode === 'make') remake(); }); });
 window.OME_LANG.onChange(() => { draw(); if (mode === 'make') M.staff(); });
 window.TanotData.onChange((ks) => { if (mode === 'home' && ks.includes(PLAY)) draw(); if (mode === 'make' && ks.includes(M.SONGS)) M.sync(); });
@@ -465,6 +523,6 @@ let ready = false; setTrack(view.track);
 if (location.hash) history.replaceState(null, '', location.pathname + location.search); // เปิดหน้าใหม่เริ่มที่หน้าเลือกด่านเสมอ (เสียงต้องรอการแตะครั้งแรก)
 draw();
 Promise.all([import('./music-3d.js'), document.fonts ? Promise.race([document.fonts.ready, new Promise((ok) => setTimeout(ok, 2500))]) : 0]).then(([m]) => {
-  st = m.create($('view'), { key, up, string: pluck, strum: strummed, drum, wake: S.unlock }); window.MusicStage = st;
+  st = m.create($('view'), { key, up, bow, string: pluck, strum: strummed, drum, wake: S.unlock }); window.MusicStage = st;
 }).catch((e) => { if (!/webgl2|software gl/.test(e && e.message)) console.error(e); }).then(() => { ready = true; draw(true); if (mode === 'song') mark(); if (mode === 'make') M.staff(); prep(); });
-window.MusicPlay = { get song() { return M.song; }, get run() { return r; }, clock, get lag() { return lag(); }, get step() { return step; }, sounds: S.ready }; // สำหรับเทสต์
+window.MusicPlay = { get song() { return M.song; }, get run() { return r; }, clock, get lag() { return lag(); }, get step() { return step; }, feel: midiIn, hear: heard, get air() { return air.lv; }, get quiet() { return ears.vol < NP.QUIET; }, sounds: S.ready }; // สำหรับเทสต์

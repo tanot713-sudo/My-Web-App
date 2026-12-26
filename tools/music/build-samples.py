@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build-samples.py — สร้างเสียงอัดจริงของเกมดนตรีลง assets/music/ (รันมือ ผล commit ไว้แล้ว) · กฎ: docs/rules/music.md
 แหล่ง: เปียโน = Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) จาก npm @audio-samples/piano-mp3-velocity8
-       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) มาริมบา (โปรแกรม 12 ใช้กับโปงลางด้วย) จะเข้ (ซีตาร์ โปรแกรม 104) เบส (โปรแกรม 33) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
+       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) มาริมบา (โปรแกรม 12 ใช้กับโปงลางด้วย) จะเข้ (ซีตาร์ โปรแกรม 104) เบส (โปรแกรม 33) ไวโอลิน (โปรแกรม 40) ซอด้วง (ไวโอลินตัวเดียวกัน กรองให้บางและขึ้นจมูกแบบซอหน้าหนังงู) ขลุ่ย (รีคอร์เดอร์ โปรแกรม 74) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
 ต้องมี: ffmpeg fluidsynth numpy
   npm pack @audio-samples/piano-mp3-velocity8 && tar xzf *.tgz
   python3 tools/music/build-samples.py <package/audio> /usr/share/sounds/sf2/FluidR3_GM.sf2"""
@@ -44,6 +44,34 @@ def save(name, d, secs, peak, rate):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-b:a', rate, path], input=d.astype(np.float32).tobytes(), check=True)
 
 
+def sustain(name, d, m):
+    """เสียงค้าง: หัวเสียง .5 วิ แล้วช่วงที่วนซ้ำพอดี LOOP วิ (ต่อหัวท้ายด้วยการเกลี่ย) เล่นซ้ำสองรอบกันรอยต่อเลื่อนตอนถอด MP3 · LOOP ต้องตรงกับ music-sound.js"""
+    if not name.startswith(ONLY):
+        return
+    if name.startswith('duang'):
+        F, f = np.fft.rfft(d), np.fft.rfftfreq(len(d), 1 / SR) + 1
+        d = np.fft.irfft(F * (1 / (1 + (650 / f) ** 2)) * (1 + 2.6 * np.exp(-np.log2(f / 1900) ** 2 / .5)) / (1 + (f / 6500) ** 4), len(d))
+    first = int(np.argmax(np.abs(d) > np.abs(d).max() * .02))
+    d = d[max(0, first - 44):]
+    a, n, x = int(SR * .5), int(SR * LOOP), int(SR * .25)
+    lap = d[a:a + n].copy()
+    # เกลี่ยหัวรอบกับเสียงที่ต่อจากท้ายรอบ โดยเลื่อนให้คลื่นตรงกันก่อน
+    span, best = int(SR / (440 * 2 ** ((m - 69) / 12)) * 1.5), 0
+    tail = d[a + n - span:a + n + x + span]
+    score = [float(np.dot(tail[k:k + x], d[a:a + x])) for k in range(2 * span)]
+    best = int(np.argmax(score))
+    w = np.linspace(0, 1, x)
+    lap[:x] = tail[best:best + x] * np.sqrt(1 - w) + lap[:x] * np.sqrt(w)
+    out = np.concatenate([d[:a], lap, lap, lap[:int(SR * .1)]])
+    out[a - x:a] = d[a - x:a]
+    out *= .45 / np.abs(out).max()
+    path = os.path.join(OUT, name + '.mp3')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-map_metadata', '-1', '-b:a', '64k', path], input=out.astype(np.float32).tobytes(), check=True)
+
+
+LOOP = 1.2
+
+
 def main(piano, sf2, only=''):
     """only = ขึ้นต้นชื่อไฟล์ที่ให้สร้าง (ไม่ส่ง = ทั้งหมด)"""
     global ONLY
@@ -72,6 +100,9 @@ def main(piano, sf2, only=''):
             save('jakhe-%d' % m, midi_note(sf2, 0, 104, m, 2.4, tmp), 2.2, .5, '64k')
         for m in range(28, 50, 3):
             save('bass-%d' % m, midi_note(sf2, 0, 33, m, 2.4, tmp), 2.2, .7, '64k')
+        for name, prog, lo, hi in (('violin', 40, 55, 85), ('duang', 40, 64, 83), ('khlui', 74, 69, 88)):
+            for m in range(lo, hi, 3):
+                sustain('%s-%d' % (name, m), midi_note(sf2, 0, prog, m, 3, tmp), m)
         for name, (note, secs) in DRUMS.items():
             d = midi_note(sf2, 9, 0, note, secs + .3, tmp)
             k = SLOW.get(name, 1)
