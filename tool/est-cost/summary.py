@@ -56,10 +56,6 @@ def warnings_of(cfg):
 
     if cfg["project"]["project_value_include_vat"] <= 0:
         add("noPrice")
-    # Summary Cost!I33/I34 ไม่คูณจำนวนคน — ใส่เกิน 1 คน Excel นับค่าแรงคนเดียว
-    many = [k for k in ("management_group", "project_leader") if cfg["manpower"][k]["count"] > 1]
-    if many:
-        add("headcount", many)
     codes = [e["code"] for e in cfg["equipment_list"]]
     zero = [e["code"] for e in cfg["equipment_list"] if e["qty"] <= 0]
     if zero:
@@ -99,7 +95,7 @@ def cost_of(cfg, template):
 
     labor = []
     for key, m in mp.items():
-        one = key in ("management_group", "project_leader")     # ตามสูตร I33/I34 ใน Excel
+        one = key in ("management_group", "project_leader")     # เหมาทั้งกลุ่ม ตามสูตร I33/I34 ใน Excel
         labor.append({"key": key, "count": m["count"], "rate": m["salary"], "months": m["months"],
                       "amount": round(m["salary"] * m["months"] * (1 if one else m["count"]), 2)})
     outsource = [{"name": str(i["desc"]), "amount": round(_num(i["price"]) * _num(i["qty"]) * _num(i["duration"]), 2)}
