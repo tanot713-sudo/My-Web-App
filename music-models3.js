@@ -1,4 +1,4 @@
-/* music-models3.js — โมเดลเครื่องสีและเครื่องเป่าของ music.html จากโค้ดล้วน (ไวโอลิน ซอด้วง ขลุ่ยเพียงออ) · กฎ: docs/rules/music.md · หน่วย = 10 ซม. · x ขวา, y ขึ้น, z เข้าหาผู้เล่น
+/* music-models3.js — โมเดลเครื่องสีและเครื่องเป่าของ music.html จากโค้ดล้วน (ไวโอลิน ซอด้วง ขลุ่ยเพียงออ แคน) · กฎ: docs/rules/music.md · หน่วย = 10 ซม. · x ขวา, y ขึ้น, z เข้าหาผู้เล่น
    ช่องแตะกว้างกว่าของจริงให้นิ้วแตะบนมือถือได้ · air(m, แรง, dx) = เสียงที่ดังอยู่ (0 = เงียบ) กับระยะที่คันชักขยับ */
 import * as T from 'three';
 import { V, add, slab, rbox, rod, cyl, lathe, wood, lacquer, brass, dark, gilt, glowMat, tag, setTag, tagOf, std, tex, DO, RO, CD, PC } from './music-models.js';
@@ -88,4 +88,26 @@ export function khlui() {
   return { g, stand, hits: b.hits, keys: b.keys, fingers, shut, spot: b.spot, touched: b.touched, turn: b.turn, names: b.names,
     guide(ms) { b.guide(ms); const n = shut(ms[0]); rings.forEach((q, i) => { q.visible = i < n; }); }, frame: () => [[-1.35, hy(1) + .42], [1.6, hy(1) + .42], [-1.35, hy(7) - .42], [1.6, hy(7) - .42]].map(([x, y]) => V(x, y, Z)),
     air(m) { const n = shut(m); fingers.forEach((f, i) => { f.visible = i < n; }); const q = m ? b.now(m) : null; b.show(q && q.r ? q : null); }, update: () => false };
+}
+
+/* ═════════ แคน 16 ลูก (ผังลูก = MusicThai.PIPES) · ตอนไม่เล่น = แคนตั้ง · ตอนเล่น = กางสองแถวออกจากเต้า ซ้ายมือซ้าย ขวามือขวา ใกล้ปากอยู่ล่าง ═════════ */
+export function khaen(PIPES) {
+  const g = new T.Group(), stand = new T.Group(), play = new T.Group(); g.add(stand, play); play.visible = false;
+  const reed = (a, b) => std('#ffffff', .46, 0, { map: tex(64, 512, (c) => { const l = c.createLinearGradient(0, 0, 0, 512); l.addColorStop(0, a); l.addColorStop(1, b); c.fillStyle = l; c.fillRect(0, 0, 64, 512); c.globalAlpha = .22; for (let i = 0; i < 40; i++) { c.fillStyle = i % 2 ? '#7a5220' : '#f3dca4'; c.fillRect(Math.random() * 64, 0, 1 + Math.random() * 2, 512); } }) }), canes = [reed('#dcb870', '#c79a50'), reed('#d2a95e', '#b98a42'), reed('#e2c482', '#cba45c')];
+  const chest = new T.MeshPhysicalMaterial({ map: wood('#8a4a24', '#4d220f', 30, .4), roughness: .34, clearcoat: .8, clearcoatRoughness: .15 }), wax = std('#1c1a17', .8), node = std('#8f6a34', .6), vine = std('#6d4a24', .85), hole = std('#120b06', .95), skin = std('#d9a27c', .62), nail = std('#f0cdb4', .35);
+  // แคนตั้ง: แถวหน้า = ลูกซ้าย แถวหลัง = ลูกขวา · ลูกใกล้ปากยาวสุด
+  const CH = 4.1, P = .2, px = (i) => (3.5 - i) * P; [0, 1].forEach((r) => { const z = r ? -.13 : .13; for (let i = 0; i < 8; i++) { const top = 11.2 - i * .34, low = 1.35 + i * .1, x = px(i); add(stand, rod(V(x, low, z), V(x, top, z), .094), canes[(i + r) % 3]); [low + 1.1, CH + 1.9, CH + 4.1].forEach((y, k) => { if (y + i * .07 < top - .3) add(stand, new T.TorusGeometry(.096, .011, 6, 20).rotateX(PI / 2), node, x, y + i * .07 * (k ? 1 : -1), z); }); add(stand, new T.CircleGeometry(.03, 14), hole, x, CH + (i ? .82 : .5), z + (r ? -1 : 1) * .096, 0).rotation.y = r ? PI : 0; } });
+  [1.95, CH + 2.6, CH + 4.6].forEach((y) => [-.05, .05].forEach((d) => add(stand, rbox(P * 8 + .06, .075, .5, .03), vine, 0, y + d, 0)));
+  add(stand, rbox(P * 8 + .22, .92, .56, .1), wax, 0, CH, 0); { const b = add(stand, new T.SphereGeometry(1, 48, 28), chest, 0, CH, 0); b.scale.set(1.12, .36, .46); add(stand, cyl(.13, .34, .17, 24), chest, 1.2, CH, 0).rotation.z = -PI / 2; add(stand, new T.SphereGeometry(.12, 20, 14), chest, -1.17, CH, 0); }
+  add(stand, cyl(1.15, .2, 1.25, 40), std('#4a2412', .5), 0, .1, 0); add(stand, rod(V(0, .1, 0), V(0, 2.2, 0), .1), std('#4a2412', .5)); add(stand, rbox(P * 8 + .3, .12, .62, .04), std('#4a2412', .5), 0, 1.32, 0);
+  // ตอนเล่น
+  const ROW = .8, Y = 6, HX = 1.02, cells = [], fingers = [], ry = (i) => Y + (i - 3.5) * ROW;
+  PIPES.forEach((list, r) => list.forEach((m, i) => { const s = r ? 1 : -1, y = ry(i); add(play, rod(V(s * .3, y, 0), V(s * 11, y, 0), .29), canes[(i + r) % 3]); [2.35 + (i % 3) * .12, 5.4].forEach((x) => add(play, new T.TorusGeometry(.295, .03, 8, 32).rotateY(PI / 2), node, s * x, y, 0)); add(play, new T.CircleGeometry(.1, 28), hole, s * HX, y, .3, 0); add(play, new T.RingGeometry(.1, .13, 28), std('#6d4a24', .7), s * HX, y, .299, 0);
+    cells.push({ m, r, x: s * 1.18, y, w: 1.75, h: ROW }); const f = new T.Group(); f.position.set(s * (HX + .33), y, .4); f.scale.x = -s; add(f, new T.CapsuleGeometry(.15, .62, 6, 16).rotateZ(PI / 2), skin, 0, 0, 0).scale.z = .72; add(f, new T.SphereGeometry(.105, 16, 10), nail, .3, 0, .09, 0).scale.set(1.1, .85, .35); f.visible = false; play.add(f); fingers.push(f); }));
+  add(play, rbox(.86, ROW * 8 + .3, .62, .2), wax, 0, Y, 0); { const b = add(play, new T.SphereGeometry(1, 40, 40), chest, 0, Y, .12); b.scale.set(.36, ROW * 4 + .32, .5); add(play, cyl(.17, .5, .22, 28), chest, 0, Y - ROW * 4 - .42, .12); }
+  const b = board(play, .5, cells, (m) => (PIPES[1].includes(m) ? 1 : 0), tagOf, 62); let was = '';
+  b.keys.forEach((q) => { const s = q.r ? 1 : -1; q.lit.geometry = new T.RingGeometry(.15, .3, 36); q.lit.position.x = q.press.position.x = s * (HX - 1.18); q.tag.position.x = s * .42; });
+  return { g, stand, play, flip: true, hits: b.hits, keys: b.keys, fingers, spot: b.spot, touched: b.touched, guide: b.guide, names: b.names, turn(on) { b.turn(on); if (on) b.keys.forEach((q) => { q.tag.rotation.z = PI / 2; }); },
+    frame: () => [[-1.98, -1], [1.98, -1], [-1.98, 1], [1.98, 1]].map(([x, k]) => V(x, Y + k * (ROW * 4 + .1), .3)),
+    air(ms) { const on = (ms || []).map((m) => b.now(m)), k = on.map((q) => q.m).join(); if (k === was) return; was = k; fingers.forEach((f, i) => { f.visible = on.includes(b.keys[i]); }); }, update: () => false };
 }

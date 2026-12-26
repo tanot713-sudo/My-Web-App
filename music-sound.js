@@ -81,11 +81,11 @@ function guitar(m, sr) {
   return norm(d, .5);
 }
 /* เครื่องสี เครื่องเป่า: เสียงที่ลากได้ไม่จบ · ไฟล์และเสียงสังเคราะห์มีหัวเสียง .5 วิ แล้ววนช่วง LOOP วิ (tools/music/build-samples.py) */
-const LOOP = 1.2, FROM = .75, HOLD = { violin: 1, duang: 1, khlui: 1 };
+const LOOP = 1.2, FROM = .75, HOLD = { violin: 1, duang: 1, khlui: 1, khaen: 1 };
 const drone = (parts) => (m, sr) => { // ปัดความถี่ให้ครบรอบพอดีในช่วงที่วน
   const n = sr * 3 | 0, d = new Float32Array(n), f = Math.round(freq(m) * LOOP) / LOOP; parts.forEach((a, k) => { if (f * (k + 1) < sr * .45) for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * (k + 1) * i / sr); });
   for (let i = 0; i < sr * .06; i++) d[i] *= i / (sr * .06); return norm(d, .45);
-}, violin = drone([1, .7, .55, .4, .32, .2, .14, .1]), duang = drone([.5, .8, 1, .7, .5, .35, .2]), khlui = drone([1, .28, .12, .03]);
+}, violin = drone([1, .7, .55, .4, .32, .2, .14, .1]), duang = drone([.5, .8, 1, .7, .5, .35, .2]), khlui = drone([1, .28, .12, .03]), khaen = drone([1, .8, .7, .55, .45, .35, .25, .2, .15]);
 const DRUM = {
   kick: (t, s) => Math.sin(2 * Math.PI * (48 * t + 5.2 * (1 - Math.exp(-t * 32)))) * Math.exp(-t * 8) + s.n * .35 * Math.exp(-t * 260),
   snare: (t, s) => (Math.sin(2 * Math.PI * 187 * t) * .55 + Math.sin(2 * Math.PI * 331 * t) * .3) * Math.exp(-t * 24) + s.hp(.35) * .75 * Math.exp(-t * 17),
@@ -115,11 +115,11 @@ function drum(id, sr) {
 }
 function buf(kind, id) {
   const k = kind + id; if (bufs.has(k)) return bufs.get(k);
-  const data = { piano, guitar, khim: guitar, uke: guitar, jakhe: guitar, bass: guitar, ranat, marimba: ranat, khong, violin, duang, khlui, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
+  const data = { piano, guitar, khim: guitar, uke: guitar, jakhe: guitar, bass: guitar, ranat, marimba: ranat, khong, violin, duang, khlui, khaen, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
 }
 /* เสียงอัดจริง: เปียโน/กีตาร์มีไฟล์ทุก 3 ครึ่งเสียง โน้ตระหว่างนั้นเปลี่ยนความเร็วจากไฟล์ที่ใกล้สุด */
 const near = (m, lo, hi) => Math.max(lo, Math.min(hi, lo + 3 * Math.round((m - lo) / 3)));
-const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : kind === 'khong' ? near(id, 60, 87) : kind === 'khim' ? near(id, 51, 78) : kind === 'uke' ? near(id, 60, 78) : kind === 'marimba' ? near(id, 48, 93) : kind === 'jakhe' ? near(id, 45, 78) : kind === 'bass' ? near(id, 28, 49) : kind === 'violin' ? near(id, 55, 82) : kind === 'duang' ? near(id, 64, 82) : kind === 'khlui' ? near(id, 69, 87) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
+const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : kind === 'khong' ? near(id, 60, 87) : kind === 'khim' ? near(id, 51, 78) : kind === 'uke' ? near(id, 60, 78) : kind === 'marimba' ? near(id, 48, 93) : kind === 'jakhe' ? near(id, 45, 78) : kind === 'bass' ? near(id, 28, 49) : kind === 'violin' ? near(id, 55, 82) : kind === 'duang' ? near(id, 64, 82) : kind === 'khlui' ? near(id, 69, 87) : kind === 'khaen' ? near(id, 55, 79) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
 function bytes(k) {
   if (!files.has(k)) files.set(k, fetch(`assets/music/${k}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => { files.delete(k); return null; }));
   return files.get(k);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build-samples.py — สร้างเสียงอัดจริงของเกมดนตรีลง assets/music/ (รันมือ ผล commit ไว้แล้ว) · กฎ: docs/rules/music.md
 แหล่ง: เปียโน = Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) จาก npm @audio-samples/piano-mp3-velocity8
-       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) มาริมบา (โปรแกรม 12 ใช้กับโปงลางด้วย) จะเข้ (ซีตาร์ โปรแกรม 104) เบส (โปรแกรม 33) ไวโอลิน (โปรแกรม 40) ซอด้วง (ไวโอลินตัวเดียวกัน กรองให้บางและขึ้นจมูกแบบซอหน้าหนังงู) ขลุ่ย (รีคอร์เดอร์ โปรแกรม 74) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
+       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) มาริมบา (โปรแกรม 12 ใช้กับโปงลางด้วย) จะเข้ (ซีตาร์ โปรแกรม 104) เบส (โปรแกรม 33) ไวโอลิน (โปรแกรม 40) ซอด้วง (ไวโอลินตัวเดียวกัน กรองให้บางและขึ้นจมูกแบบซอหน้าหนังงู) ขลุ่ย (รีคอร์เดอร์ โปรแกรม 74) แคน (ฮาร์โมนิกา โปรแกรม 22 ลิ้นอิสระแบบเดียวกัน) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
 ต้องมี: ffmpeg fluidsynth numpy
   npm pack @audio-samples/piano-mp3-velocity8 && tar xzf *.tgz
   python3 tools/music/build-samples.py <package/audio> /usr/share/sounds/sf2/FluidR3_GM.sf2"""
@@ -100,7 +100,7 @@ def main(piano, sf2, only=''):
             save('jakhe-%d' % m, midi_note(sf2, 0, 104, m, 2.4, tmp), 2.2, .5, '64k')
         for m in range(28, 50, 3):
             save('bass-%d' % m, midi_note(sf2, 0, 33, m, 2.4, tmp), 2.2, .7, '64k')
-        for name, prog, lo, hi in (('violin', 40, 55, 85), ('duang', 40, 64, 83), ('khlui', 74, 69, 88)):
+        for name, prog, lo, hi in (('violin', 40, 55, 85), ('duang', 40, 64, 83), ('khlui', 74, 69, 88), ('khaen', 22, 55, 80)):
             for m in range(lo, hi, 3):
                 sustain('%s-%d' % (name, m), midi_note(sf2, 0, prog, m, 3, tmp), m)
         for name, (note, secs) in DRUMS.items():

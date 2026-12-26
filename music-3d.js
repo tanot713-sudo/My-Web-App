@@ -75,8 +75,8 @@ function dress(n, crowd = 'full') {
 /** โหลดฉากถัดไปไว้ก่อน (เข้าแคชของเบราว์เซอร์) */
 const warm = (n, crowd) => { if (LOOKS[n] && LOOKS[n].photo) new Image().src = url(n, crowd); };
 
-const strung = () => kind === 'guitar' || kind === 'uke', H7 = window.MusicThai, tuned = () => !!H7.TUNED[kind], AIR = ['violin', 'duang', 'khlui'], air = () => AIR.includes(kind), bowed = () => air() && kind !== 'khlui', struck = () => tuned() || kind === 'marimba' || kind === 'violin'; // เครื่องทำนองไทย: ระนาด ฆ้อง ขิม
-const made = {}, make = { piano: M.piano, guitar: () => M.guitar(), uke: () => M.guitar(true), drums: M.drums, ranat: M.ranat, khong: M.khong, khim: () => M.khim(H7.KHIM, H7.row), thai: M.jangwa, marimba: M2.marimba, pong: () => M2.pong(H7.TUNED.pong.keys), jakhe: M2.jakhe, bass: M2.bass, violin: M3.violin, duang: M3.duang, khlui: M3.khlui };
+const strung = () => kind === 'guitar' || kind === 'uke', H7 = window.MusicThai, tuned = () => !!H7.TUNED[kind], AIR = ['violin', 'duang', 'khlui', 'khaen'], air = () => AIR.includes(kind), bowed = () => kind === 'violin' || kind === 'duang', struck = () => tuned() || kind === 'marimba' || kind === 'violin'; // เครื่องทำนองไทย: ระนาด ฆ้อง ขิม
+const made = {}, make = { piano: M.piano, guitar: () => M.guitar(), uke: () => M.guitar(true), drums: M.drums, ranat: M.ranat, khong: M.khong, khim: () => M.khim(H7.KHIM, H7.row), thai: M.jangwa, marimba: M2.marimba, pong: () => M2.pong(H7.TUNED.pong.keys), jakhe: M2.jakhe, bass: M2.bass, violin: M3.violin, duang: M3.duang, khlui: M3.khlui, khaen: () => M3.khaen(H7.PIPES) };
 const CENTER = { piano: V(0, 0, -5), guitar: V(0, 0, 0), uke: V(0, 0, 0), drums: V(-.3, 0, -.4), ranat: V(0, 0, 0), khong: V(0, 0, 0), khim: V(0, 0, 0), thai: V(0, 0, 1) }, ORIGIN = V(0, 0, 0);
 function box(o, skip) { const b = new T.Box3(), under = (m) => { for (let q = m; q; q = q.parent) if (q === skip) return true; return false; }; o.traverse((m) => { if (m.isMesh && !under(m)) b.expandByObject(m); }); return b; }
 const corners = (b) => { const r = []; for (let i = 0; i < 8; i++) r.push(V(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); return r; };
@@ -88,7 +88,7 @@ const wide = () => W > H * 1.05, whites = () => Math.max(need, W < 560 ? 8 : W <
 function view() {
   if (facing) { const t = made[kind].box, p = pads(), y = Math.max(15, t.max.y + 3), at = V(0, y - 3.4, -60); return { pos: V(0, y, Math.max(6, t.max.z * .5)), at, up: V(0, 1, 0), off: 0, lift: new T.Vector4(p.b - p.t + .24 * (1 - p.t - p.b), W < H ? .72 : .5, (W < H ? .72 : .5) * W / H, 1) }; } // จบเพลง: ผู้เล่นเงยหน้ามองคนดู
   const o = made[kind]; let pts, dir, up = V(0, 1, 0), at;
-  if (!playing) { pts = corners(o.box); dir = { piano: V(.5, .22, 1), guitar: V(.3, .1, 1), uke: V(.3, .1, 1), drums: V(-.42, .22, -1), ranat: V(.26, .16, 1), khong: V(.16, .4, 1), khim: V(.26, .36, 1), thai: V(.36, .2, 1), marimba: V(.28, .24, 1), pong: V(.3, .1, 1), jakhe: V(.14, .32, 1), bass: V(.3, .1, 1), violin: V(.34, .1, 1), duang: V(.4, .16, 1), khlui: V(.3, .12, 1) }[kind]; if (kind === 'drums' && W < H) dir = V(-.3, .32, -1); }
+  if (!playing) { pts = corners(o.box); dir = { piano: V(.5, .22, 1), guitar: V(.3, .1, 1), uke: V(.3, .1, 1), drums: V(-.42, .22, -1), ranat: V(.26, .16, 1), khong: V(.16, .4, 1), khim: V(.26, .36, 1), thai: V(.36, .2, 1), marimba: V(.28, .24, 1), pong: V(.3, .1, 1), jakhe: V(.14, .32, 1), bass: V(.3, .1, 1), violin: V(.34, .1, 1), duang: V(.4, .16, 1), khlui: V(.3, .12, 1), khaen: V(.42, .1, 1) }[kind]; if (kind === 'drums' && W < H) dir = V(-.3, .32, -1); }
   else if (kind === 'piano') { const a = o.x0 + (low - .55) * o.W, b = o.x0 + (low + whites() - .45) * o.W; pts = [V(a, 7.4, .12), V(b, 7.4, .12), V(a, 7.4, -1.5), V(b, 7.4, -1.5)]; if (W >= 560 && !song) pts.push(V(a, 9, -1.6), V(b, 9, -1.6)); dir = W < 560 ? V(0, 1.5, 1) : V(0, 1.05, 1); }
   else if (strung()) { const y = o.g.position.y, u = kind === 'uke' ? 1.35 : 1; dir = V(0, 0, 1); if (wide()) { up = V(-1, 0, 0); pts = [V(-.62 * u, y - 2, .2), V(.62 * u, y - 2, .2), V(-.62 * u, y + 5, .2), V(.62 * u, y + 5, .2)]; } else { const a = song ? -1.1 : -1.5, b = song ? .4 : .7; if (song) up = V(-1, 0, 0); pts = [V(-.42 * u, y + a, .2), V(.42 * u, y + a, .2), V(-.42 * u, y + b, .2), V(.42 * u, y + b, .2)]; } } // สายต่ำอยู่บน: ลูกศรลง = ปาดลงจริง
   else if (kind === 'ranat') { pts = []; bars.forEach((m, i) => { const q = o.bars[m - 1], x = q.b.position.x + (i ? .32 : -.32), z = q.L / 2 + .1; pts.push(V(x, q.y, z), V(x, q.y, -z)); }); dir = V(0, W < 560 ? 1.9 : 1.25, 1); }
@@ -96,7 +96,7 @@ function view() {
   else if (kind === 'pong') { o.turn(wide()); pts = o.frame(H < 500); dir = o.dir.clone(); if (wide()) { up = V(1, 0, 0); dir = V(0, 1.2, 1); } } // จอนอน: ลูกต่ำอยู่ซ้าย มองกดลงไม่ให้เห็นฉากหลังตะแคง
   else if (kind === 'jakhe') { o.turn(!wide()); pts = o.frame(); if (wide()) dir = V(0, 3, 1); else { dir = V(-.25, 1, 0); up = V(1, 0, 0); } } // จอตั้ง: ไล่นมขึ้นไปหาเสียงสูง
   else if (kind === 'bass') { o.turn(wide()); pts = o.frame(); dir = V(0, 0, 1); if (wide()) up = V(1, 0, 0); } // จอนอน: เรียงสายตรงกับ TAB
-  else if (air()) { o.turn(wide()); pts = o.frame(); dir = V(0, 0, 1); if (wide()) up = V(1, 0, 0); } // จอนอน: เสียงสูงไปทางขวา
+  else if (air()) { o.turn(wide()); pts = o.frame(); dir = V(0, 0, 1); if (wide()) up = V(o.flip ? -1 : 1, 0, 0); } // จอนอน: เสียงสูงไปทางขวา
   else if (tuned()) { pts = o.frame(); dir = kind === 'khong' ? V(0, W < H ? 2.6 : 1.7, 1) : V(0, W < H ? 4 : 2, 1); }
   else if (kind === 'thai') { pts = [V(-3.1, 2.7, -2.1), V(3.1, 2.7, -2.1), V(-3.1, 1.2, 1.4), V(3.1, 1.2, 1.4), V(-2.3, .1, 5.6), V(2.3, .1, 5.6)]; dir = V(0, W < H ? 1.5 : 1.15, 1); }
   else { pts = [V(-7, 8, 1), V(7.5, 9.3, -2), V(-4, 11.6, -4), V(4, 11, -4), V(-2.1, 6, 3.6), V(5.6, 5.4, 3), V(0, 1, 2.6)]; dir = V(0, W < H ? 1.5 : 1.1, 1); }
@@ -150,11 +150,11 @@ function size(keep) { W = (host.clientWidth || 1) / eyes; H = host.clientHeight 
 function shift(d) { low = Math.max(0, Math.min(52 - whites(), low + d)); }
 
 function show(k) {
-  if (!made[k]) { const o = made[k] = make[k](); o.g.position.sub(CENTER[k] || ORIGIN); o.seat = o.bench || o.throne || o.stand; scene.add(o.g); o.g.updateMatrixWorld(true); o.box = box(o.g, k === 'drums' ? o.seat : null); }
+  if (!made[k]) { const o = made[k] = make[k](); o.g.position.sub(CENTER[k] || ORIGIN); o.seat = o.bench || o.throne || o.stand; scene.add(o.g); o.g.updateMatrixWorld(true); o.box = box(o.g, k === 'drums' ? o.seat : o.play || null); }
   kind = k; for (const n in made) made[n].g.visible = n === k;
   const o = made[k], c = o.box.getCenter(V(0, 0, 0)), r = o.box.getSize(V(0, 0, 0)).length() * .62, s = sun.shadow.camera; sun.target.position.copy(c); spot.target.position.copy(c); s.left = s.bottom = -r; s.right = s.top = r; s.near = 1; s.far = 70; s.updateProjectionMatrix(); seat();
 }
-function seat() { made[kind].seat.visible = !playing || strung() || kind === 'bass'; cv.style.cursor = playing ? 'pointer' : 'grab'; R.shadowMap.needsUpdate = true; }
+function seat() { if (made[kind].play) made[kind].play.visible = playing; made[kind].seat.visible = !playing || strung() || kind === 'bass'; cv.style.cursor = playing ? 'pointer' : 'grab'; R.shadowMap.needsUpdate = true; }
 
 /* ── แตะเครื่องดนตรี ── */
 const ray = new T.Raycaster(), ptr = new Map(), at = V(0, 0, 0), plane = new T.Plane(); let down = null;

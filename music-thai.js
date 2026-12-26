@@ -9,6 +9,7 @@
    โปงลาง: เต้ยธรรมดา (เพลงพื้นบ้านอีสาน) = note.warut.net/school-event/openhouse67.html (เลข 8 9 ในต้นฉบับ = ด ร สูง) · 12 ลูก ม ซ ล ด ร ม ซ ล ด ร ม ซ จากต่ำไปสูง = ศูนย์สารนิเทศอีสานสิรินธร isancenter.msu.ac.th/?p=1077 (อ่านจากผลค้นหา)
    ขลุ่ยเพียงออ: ตารางนิ้ว ด ต่ำ–ม สูง = ใบความรู้ DLTV dltv.ac.th/utils/files/download/160165 น. 4 (ปิดไล่จากบนลงล่าง ด = ครบ 7 รู · ด สูง = เปิดนิ้วค้ำ ปิดรูแรก · ร ม สูง = นิ้วเดิม เป่าแรง) · ทำนอง = note.warut.net/basic/klui.html (ลาวพุงขาว · ลาวครวญ · ลาวจ้อย · ลาวเสี่ยงเทียน ชั้นเดียว) และ short-song/kheak_kareak.html (แขกกะแร็ง) เลือกเฉพาะเพลงที่ไม่เกิน ม สูง ตามตารางนิ้ว · ด่านมือบน/มือล่าง = lesson/lesson-klui.html
    ซอด้วง: สายทุ้ม = ซ ต่ำ สายเอก = ร · ทำนอง = note.warut.net/basic/so-daung.html ตัดเครื่องหมายคันชักออก (เพลงเดียวกัน + ลาวดวงเดือน ท่อน 1) · ด่านสายเปล่าและไล่เสียง = lesson/lesson-so-duang.html · ~ ของเครื่องเป่าและเครื่องสี = ลากค้าง ใส่เองเฉพาะแบบฝึก · ห้องสุดท้ายของแบบไล่เสียงในต้นฉบับพิมพ์ 5 ไม่มีดาว อ่านเป็น ซ กลางตามแนวไล่ลง
+   แคน: ผังลูกแคน 16 ลูก นิ้วที่ใช้ เสียงที่ซ้ำสองข้าง (ซ) คู่แปดและเสียงยืนของลายใหญ่ = Christopher Adler, Khaen: Notes for Composers (2023) น. 2–7 christopheradler.com (ใช้แคนเสียงลา ล ต่ำ = A3 เทียบเสียงสากลเพราะแคนใกล้ 12 เสียงเท่า) · เต้ยธรรมดา = แหล่งเดียวกับโปงลาง · แบบฝึกแต่งเองจากเสียงในลาย
    ลำดับลูก: ระนาดเอก 22 ลูก ต่ำสุด ซ · ฆ้องวงใหญ่ 16 ลูก ต่ำสุด ม = freq.html ด้านล่าง ตรงกับขจรศิษฎ์ ชุมพร, วิทยานิพนธ์ สถาบันบัณฑิตพัฒนศิลป์ 2566 น. 4 (ใช้ชื่อเสียงคนละทาง: เพียงออบน = ลูกที่ 13)
    แถวเสียงขิม: อ่านจากโน้ตขิม 3 บรรทัด note.warut.net/basic/khim1.html (ขวา ด–ม และ ล ต่ำ · กลาง ฟ–ท · ซ้าย ด สูง–ล สูง) สายที่ไม่มีในโน้ตเติมจากหย่องซ้ายแบ่งสาย 2:3 (ซ้ายสูงกว่ากลางคู่ห้า) — ยังไม่ได้เทียบกับขิมจริง
    ที่มาของหน้าทับ: ปรบไก่ + ตำแหน่งฉิ่ง–ฉับ = อานุภาพ คำมา, วารสารดนตรีรังสิต 13(2) 2561 น. 148–149 (อ้างคู่มือของกรมศิลปากร 2538) · สองไม้ ลาว = note.warut.net/basic/drums.html
@@ -21,7 +22,7 @@
   var LET = 'ดรมฟซลท', BARS = 22, DO = 11, BASE = 171.1; // เลขเสียง m = ลูกระนาด: 1 = ซ ต่ำ 171.1 Hz · 11 = ด กลาง · 22 = ซ สูง (ฆ้องและขิมใช้เลขเดียวกัน)
   /* เครื่องทำนองไทย: ช่วงเสียงที่มี · ขิมเสียงต่ำกว่าระนาดหนึ่งช่วงคู่แปด */
   var TUNED = { ranat: { lo: 1, hi: BARS }, khong: { lo: 6, hi: 21 }, khim: { lo: 9, hi: 23, shift: -12 },
-    khlui: { lo: 11, hi: 20 }, duang: { lo: 8, hi: 16 }, jakhe: { lo: 4, hi: 22, shift: -12, keys: [4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] }, pong: { lo: 6, hi: 22, shift: 2, west: true, keys: [6, 8, 9, 11, 12, 13, 15, 16, 18, 19, 20, 22] } }; // keys = เสียงที่มีจริง (ไม่ใส่ = ครบ) · โปงลางเทียบสากลเสมอ (ด = โด)
+    khlui: { lo: 11, hi: 20 }, duang: { lo: 8, hi: 16 }, khaen: { lo: 9, hi: 23, shift: -10, west: true }, jakhe: { lo: 4, hi: 22, shift: -12, keys: [4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] }, pong: { lo: 6, hi: 22, shift: 2, west: true, keys: [6, 8, 9, 11, 12, 13, 15, 16, 18, 19, 20, 22] } }; // keys = เสียงที่มีจริง (ไม่ใส่ = ครบ) · โปงลางและแคนเทียบสากลเสมอ (ด = โด)
   var KHIM = [9, 13, 17]; // เสียงของสายใกล้ตัวที่สุดในแถวขวา กลาง ซ้าย (แถวละ 7 สาย)
   var MAJOR = [0, 2, 4, 5, 7, 9, 11], PHRASE = 16; // วรรค = 4 ห้อง
   var KB1 = "---ซ -ลลล ---ด' -ลลล -ซซซ -ล-ซ ---ม -มมม -ลซม ซมรด --มร ดร-ม -ซ-ล ด'ลซม ---ร ซมรด";
@@ -101,6 +102,18 @@
     { id: 'p07', th: 'เต้ยธรรมดา ตอนท้าย', en: 'Toei Thammada, second half', ms: 230, tune: TOEI2, song: true, lao: true },
     { id: 'p08', th: 'เต้ยธรรมดา ทั้งเพลง', en: 'Toei Thammada, whole tune', ms: 200, tune: TOEI1 + ' ' + TOEI2, song: true, lao: true }
   ];
+  /* แคน: ลูกซ้าย/ขวา จากใกล้ปากออกไป (นิ้วโป้ง · ชี้ กลาง นาง · ก้อย) */
+  var PIPES = [[18, 10, 12, 13, 14, 15, 21, 22], [9, 11, 15, 16, 17, 19, 20, 23]];
+  var KHAEN = [
+    { id: 'n01', th: 'ล ด ร ม', en: 'La Do Re Mi', ms: 240, tune: PONG[0].tune },
+    { id: 'n02', th: 'เพิ่ม ซ ล', en: 'Add Sol and La', ms: 240, tune: PONG[1].tune },
+    { id: 'n03', th: 'ลูกเสียงสูง', en: 'High pipes', ms: 240, tune: PONG[2].tune },
+    { id: 'n04', th: 'เป่าค้าง', en: 'Long tones', ms: 230, tune: "---ล,~ ---- ---ด~ ---- ---ร~ ---- ---ม~ ---- ---ซ~ ---- ---ล~ ---- -ซ-ม -ร-ด -ร-ด ---ล,~" },
+    { id: 'n05', th: 'คู่แปด', en: 'Octaves', ms: 280, tune: "---ล+ ---ด'+ ---ร'+ ---ด'+ ---ล+ ---ด'+ ---ร'+ ---ม'+ -ร'+-ด'+ -ร'+-ม'+ -ร'+-ด'+ ---ล+ -ล+-ด'+ -ร'+-ม'+ -ร'+-ด'+ ---ล+" },
+    { id: 'n06', th: 'เสียงยืน ล ต่ำ', en: 'Low La drone', ms: 280, tune: PONG[4].tune },
+    { id: 'n07', th: 'ไล่เสียงลายใหญ่', en: 'Lai yai scale', ms: 220, tune: "---ล, ---ด ---ร ---ม ---ซ ---ล ---ด' ---ร' ---ม' ---ซ' ---ล' ---ซ' -ม'-ร' -ด'-ล -ซ-ม -ร-ด -ล,-ด -ร-ม -ซ-ล -ด'-ร' -ม'-ซ' -ล'-ซ' -ม'-ร' ---ล" },
+    { id: 'n08', th: 'เต้ยธรรมดา', en: 'Toei Thammada', ms: 220, tune: TOEI1 + ' ' + TOEI2, song: true, lao: true }
+  ];
   var KHLUI = [
     { id: 'f01', th: 'มือบน ซ ล ท ด', en: 'Upper hand: Sol La Ti Do', ms: 250, tune: "---ด' ---ท ---ล ---ซ ---ซ ---ล ---ท ---ด'~ -ซ-ล -ท-ด' -ด'-ท -ล-ซ -ซ-ล -ซ-ล -ท-ล ---ซ~" },
     { id: 'f02', th: 'มือล่าง ด ร ม ฟ', en: 'Lower hand: Do Re Mi Fa', ms: 250, tune: '---ฟ ---ม ---ร ---ด ---ด ---ร ---ม ---ฟ~ -ด-ร -ม-ฟ -ฟ-ม -ร-ด -ด-ม -ร-ฟ -ม-ร ---ด~' },
@@ -178,5 +191,5 @@
   function row(m) { return m < DO + 3 ? 0 : m < DO + 7 ? 1 : 2; }
   /** เลขโน้ต MIDI (มีเศษ) ของเสียงที่ m · west = บันไดเสียงสากล (ด = B♭) */
   function midi(m, west, kit) { var t = TUNED[kit] || {}; return (t.shift || 0) + (west || t.west ? 70 + 12 * level(m) + MAJOR[(m - DO + 14) % 7] : 69 + 12 * Math.log2(BASE * Math.pow(2, (m - 1) / 7) / 440)); }
-  return { BARS: BARS, PHRASE: PHRASE, DO: DO, TUNED: TUNED, KHIM: KHIM, JOIN: JOIN, RANAT: RANAT, KHONG: KHONG, KHIMS: KHIMS, JAKHE: JAKHE, KHLUI: KHLUI, DUANG: DUANG, PONG: PONG, has: has, band: band, row: row, BEATS: BEATS, ching: ching, parse: parse, missed: missed, span: span, letter: letter, level: level, midi: midi };
+  return { BARS: BARS, PHRASE: PHRASE, DO: DO, TUNED: TUNED, KHIM: KHIM, JOIN: JOIN, RANAT: RANAT, KHONG: KHONG, KHIMS: KHIMS, JAKHE: JAKHE, KHLUI: KHLUI, KHAEN: KHAEN, PIPES: PIPES, DUANG: DUANG, PONG: PONG, has: has, band: band, row: row, BEATS: BEATS, ching: ching, parse: parse, missed: missed, span: span, letter: letter, level: level, midi: midi };
 });
