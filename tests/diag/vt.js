@@ -1,0 +1,8 @@
+const { chromium } = require('@playwright/test');
+(async()=>{const b=await chromium.launch({channel:'chromium',executablePath:process.env.CHROME||undefined});const W=+process.argv[2]||2,N=+process.argv[3]||30;let bad=0;
+const one=async(i)=>{const c=await b.newContext({serviceWorkers:'block',locale:'en-US'});const p=await c.newPage();await c.route('**/*',r=>new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
+await p.addInitScript(()=>{const L=(m)=>{try{sessionStorage.vt=(sessionStorage.vt||'')+location.pathname.slice(1)+' '+Math.round(performance.now())+' '+m+' | '}catch(e){}};
+addEventListener('pageswap',e=>{L('swap vt='+!!e.viewTransition+' vis='+document.visibilityState+' fp='+performance.getEntriesByType('paint').map(x=>Math.round(x.startTime)));if(e.viewTransition)e.viewTransition.ready.catch(x=>L('oldready '+x.name+' '+x.message))});
+addEventListener('pagereveal',e=>{window.__vt=!!e.viewTransition;L('reveal vt='+window.__vt+' sheets='+document.styleSheets.length+' ready='+document.readyState);if(e.viewTransition)e.viewTransition.ready.then(()=>L('ready'),x=>L('newready '+x.name+' '+x.message))})});
+await p.goto('http://localhost:8123/index.html');await p.evaluate(()=>{location.href='budget.html'});await p.waitForURL(/budget/);await p.waitForFunction(()=>window.__vt!==undefined);const v=await p.evaluate(()=>[window.__vt,sessionStorage.vt]);if(!v[0]){bad++;console.log('vt BAD',v[1])}else if(i<2)console.log('vt ok',v[1]);await c.close()};
+let i=0;await Promise.all(Array.from({length:W},async()=>{while(i<N)await one(i++)}));console.log('vt BAD',bad+'/'+N);await b.close()})();
