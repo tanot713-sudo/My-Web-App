@@ -675,6 +675,7 @@ body.cellsel-dragging{user-select:none}
 <script src="report-dashboard.hr.js" defer></script>
 <script src="report-dashboard.it.js" defer></script>
 <script src="report-dashboard.kpi.js" defer></script>
+<script src="report-dashboard.org.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>
 <script src="report-dashboard.mntsrc.js" defer></script>
@@ -699,11 +700,11 @@ var TEMPLATES=[
   {key:'hr',icon:'users',labelEn:'People (HR)',label:'บุคคล (HR)',cols:['Employee ID','Employee Name','Department','Position','Join Date','Exit Date','Employment Status','Employment Type','Training Status','Row Type','Course','Expiry Date','Probation End','Contract End','Exit Reason','Leave Type','Leave Start','Leave End','Leave Days','Leave Balance','Approved Headcount','Date Opened','Needed By','Candidates']},
   {key:'itops',icon:'cpu',labelEn:'IT / DevOps',label:'IT / DevOps',cols:['Ticket ID','System','Issue Type','Priority','Status','Opened Date','Closed Date','Assignee','Subject']},
   {key:'kpidashboard',icon:'chart-column',labelEn:'KPI Dashboard',label:'KPI Dashboard',cols:['KPI Name','Category','Month','Target','Actual','Unit','Weight','Direction','Frequency','Owner','Aggregation']},
-  {key:'organizational',icon:'building-2',labelEn:'Org chart',label:'ผังองค์กร',cols:['Employee ID','Full Name','Nickname','Position','Job Level','Team','System','Work Site','Start Date','Manager ID','Manager Name','Date of Birth','Email','Phone','Gender']}
+  {key:'organizational',icon:'building-2',labelEn:'Org chart',label:'ผังองค์กร',cols:['Employee ID','Full Name','Nickname','Position','Job Level','Team','System','Work Site','Start Date','Manager ID','Manager Name','Date of Birth','Email','Phone','Gender','Status']}
 ];
 function csvEscape(v){ v=String(v==null?'':v); return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
-var SAMPLES={hr:['ReportHr','บุคคล','people'],itops:['ReportIt','งานไอที','it'],kpidashboard:['ReportKpi','ตัวชี้วัด','kpi']};
-/* บุคคล งานไอที และตัวชี้วัด: ไฟล์ Excel พร้อมข้อมูลตัวอย่าง · วันที่เขียนเป็นเลขวันของ Excel กันเพี้ยนตามเขตเวลา */
+var SAMPLES={hr:['ReportHr','บุคคล','people'],itops:['ReportIt','งานไอที','it'],kpidashboard:['ReportKpi','ตัวชี้วัด','kpi'],organizational:['ReportOrg','ผังองค์กร','org']};
+/* บุคคล งานไอที ตัวชี้วัด และผังองค์กร: ไฟล์ Excel พร้อมข้อมูลตัวอย่าง · วันที่เขียนเป็นเลขวันของ Excel กันเพี้ยนตามเขตเวลา */
 function downloadSample(t){
   var S=SAMPLES[t.key],n=isEn()?S[2]:S[1];
   var ws=XLSX.utils.aoa_to_sheet(window[S[0]].sample(isEn()).map(function(r){return r.map(function(v){if(!(v instanceof Date))return v;var h=v.getHours()+v.getMinutes()/60;return{t:'n',v:Math.round(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate())/864e5)+25569+h/24,z:h?'dd/mm/yyyy hh:mm':'dd/mm/yyyy'}})})),wb=XLSX.utils.book_new();
@@ -838,7 +839,7 @@ function closePresentation(){var ov=q('#presentationOverlay');if(ov)ov.classList
 function viewsOf(st){if(st.savedViews)return st.savedViews;try{return JSON.parse(localStorage.getItem('tanot:dashboardViews:'+st.fileName)||'[]')}catch(e){return []}}
 function saveDashboardView(){
   var st=S();if(!st)return;var c=function(o){return JSON.parse(JSON.stringify(o||{}))};st.savedViews=viewsOf(st);
-  st.savedViews.push({name:T('มุมมอง ','View ')+(st.savedViews.length+1),filters:c(st.dashboardFilters),dateCol:st.dashboardDateCol||'',from:st.dashboardDateFrom||'',to:st.dashboardDateTo||'',rv:c(st.rv),createdAt:new Date().toISOString()});
+  st.savedViews.push({name:T('มุมมอง ','View ')+(st.savedViews.length+1),filters:c(st.dashboardFilters),dateCol:st.dashboardDateCol||'',from:st.dashboardDateFrom||'',to:st.dashboardDateTo||'',rv:(function(r){delete r.og;return r})(c(st.rv)),createdAt:new Date().toISOString()});
   try{localStorage.setItem('tanot:dashboardViews:'+st.fileName,JSON.stringify(st.savedViews))}catch(e){}
   toast(T('บันทึกมุมมองแล้ว','View saved'));
 }
@@ -846,7 +847,7 @@ function openSavedViews(){
   var st=S();if(!st)return;var list=viewsOf(st);
   var body=list.length?'<div class="rd-check-list">'+list.map(function(v,i){return '<div class="rd-check-row"><button type="button" data-load-view="'+i+'" class="btn ghost" style="flex:1;justify-content:flex-start">'+esc(v.name)+'</button><button type="button" data-del-view="'+i+'" class="btn ghost icon sm" aria-label="'+T('ลบ','Delete')+'">'+window.TanotReportUtils.icon('trash-2')+'</button></div>'}).join('')+'</div>':'<p class="mini">'+T('ยังไม่มีมุมมองที่บันทึก','No saved views yet')+'</p>';
   var ui=modal(T('มุมมองที่บันทึก','Saved views'),body,'<button type="button" class="btn" data-cancel>'+T('ปิด','Close')+'</button>');
-  qa('[data-load-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){var v=list[+b.getAttribute('data-load-view')];if(!v)return;st.dashboardFilters=v.filters||{};st.dashboardDateCol=v.dateCol||null;st.dashboardDateFrom=v.from||'';st.dashboardDateTo=v.to||'';if(v.rv){var o=st.rv||{};st.rv=JSON.parse(JSON.stringify(v.rv));['client','hr','tel','ct','fx','pj','sla','rk','rr','bg','bp','sb','hw','hd','le','hc','iw','kp'].forEach(function(k){if(o[k]!==undefined)st.rv[k]=o[k]})}persist();ui.close();rerender('dashboard')})});
+  qa('[data-load-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){var v=list[+b.getAttribute('data-load-view')];if(!v)return;st.dashboardFilters=v.filters||{};st.dashboardDateCol=v.dateCol||null;st.dashboardDateFrom=v.from||'';st.dashboardDateTo=v.to||'';if(v.rv){var o=st.rv||{};st.rv=JSON.parse(JSON.stringify(v.rv));['client','hr','tel','ct','fx','pj','sla','rk','rr','bg','bp','sb','hw','hd','le','hc','iw','kp','og'].forEach(function(k){if(o[k]!==undefined)st.rv[k]=o[k]})}persist();ui.close();rerender('dashboard')})});
   qa('[data-del-view]',ui.body).forEach(function(b){b.addEventListener('click',function(){list.splice(+b.getAttribute('data-del-view'),1);st.savedViews=list;try{localStorage.setItem('tanot:dashboardViews:'+st.fileName,JSON.stringify(list))}catch(e){}ui.close();openSavedViews()})});
 }
 function fullscreen(){var el=q('#dashboardView');if(document.fullscreenElement){document.exitFullscreen();return}var f=el.requestFullscreen||el.webkitRequestFullscreen;if(f)f.call(el);else openPresentation()}

@@ -371,14 +371,14 @@
         start: ['start date', 'join date', 'hire date', 'วันที่เริ่มงาน', 'เริ่มงาน'], mid: ['manager id', 'supervisor id', 'reports to id', 'รหัสหัวหน้า'], mname: ['manager name', 'manager', 'supervisor', 'reports to', 'หัวหน้างาน', 'หัวหน้า', 'ผู้บังคับบัญชา'], dob: ['date of birth', 'birthday', 'วันเกิด'], email: ['email', 'อีเมล'], phone: ['phone', 'tel', 'mobile', 'เบอร์โทร'], gender: ['gender', 'เพศ'], status: ['employment status', 'status', 'สถานะ'] },
       sig: ['mid', 'mname'], min: 1, must: ['id|t'],
       dims: [['team', ['ทีม', 'team']], ['lev', ['ระดับ', 'level']], ['site', ['สถานที่', 'work site']], ['pos', ['ตำแหน่ง', 'position']]],
-      build: function (x, g) { x.start = x.d = g.d('start'); x.t = g.s('t') || x.id; x.who = g.s('pos'); x.mid = g.s('mid'); x.mname = g.s('mname'); x.open = null; },
+      build: function (x, g) { x.start = x.d = g.d('start'); x.t = g.s('t') || x.id; x.who = g.s('pos'); x.mid = g.s('mid'); x.mname = g.s('mname'); x.open = null; x.nid = !g.s('id'); x.nick = g.s('nick'); x.tel = g.s('phone'); x.mail = g.s('email'); x.vac = /^(ตำแหน่ง)?ว่าง|vacan/i.test(x.st) || /^(ตำแหน่ง)?ว่าง|^vacan/i.test(g.s('t')) || !g.s('t') && !g.s('id'); x.gone = !x.vac && /ลาออก|พ้นสภาพ|เลิกจ้าง|เกษียณ|resign|terminat|retired|former/i.test(x.st); },
       kpis: [
-        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], add: 1, c: count },
-        { id: 'lead', l: ['หัวหน้างาน', 'Managers'], u: ['คน', 'people'], add: 1, c: function (r, ctx) { return r.filter(function (x) { return ctx.kids[x.id] || ctx.kids['n:' + x.t]; }).length; } },
+        { id: 'head', l: ['พนักงาน', 'Employees'], u: ['คน', 'people'], add: 1, c: function (r) { return r.filter(function (x) { return !x.vac; }).length; } },
+        { id: 'lead', l: ['หัวหน้างาน', 'Managers'], u: ['คน', 'people'], add: 1, c: function (r, ctx) { return r.filter(function (x) { return !x.vac && x.sub.some(function (y) { return !y.vac; }); }).length; } },
         { id: 'ten', l: ['อายุงานเฉลี่ย', 'Average tenure'], u: ['ปี', 'years'], dg: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: function (r, ctx) { return avg(r, function (x) { return x.start && x.start <= ctx.now ? (ctx.now - x.start) / DAY / 365.25 : null; }); } },
         { id: 'new', l: ['เข้าใหม่ปีนี้', 'Joined this year'], u: ['คน', 'people'], add: 1, on: function (r) { return some(r, function (x) { return x.start; }); }, c: function (r, ctx) { return r.filter(function (x) { return x.start && x.start.getFullYear() === ctx.now.getFullYear(); }).length; } }
       ],
-      cards: ['org', 'dim0', 'dim1', 'dim2'], barKpi: 'head'
+      cards: ['dim0', 'dim1', 'dim2']
     }
   };
   var ORDER = Object.keys(SPEC);
@@ -474,10 +474,9 @@
     });
     /* โครงการ: แถวงวดเงิน/ของที่สั่ง/เอกสาร/งานเพิ่มลด/งานแก้/การเดินทาง แยกออกจากงาน ไม่ให้ปนตัวเลขคืบหน้า */
     m.xt = []; if (id === 'project' && roles.kind && m.rows.some(function (x) { return x.kd === 'task'; })) { m.xt = m.rows.filter(function (x) { return x.kd !== 'task'; }); m.rows = m.rows.filter(function (x) { return x.kd === 'task'; }); }
-    if (id === 'legal') lawLink(m); if (id === 'risk') riskLink(m); if (id === 'safety') safeLink(m); if (id === 'hr') hrLink(m); if (id === 'kpidashboard') kpLink(m);
+    if (id === 'legal') lawLink(m); if (id === 'risk') riskLink(m); if (id === 'safety') safeLink(m); if (id === 'hr') hrLink(m); if (id === 'kpidashboard') kpLink(m); if (id === 'organizational') orgLink(m);
     if (id === 'project') schedule(m.rows, m.xt, now);
     m.ctx = { now: now, kids: {} }; if (id === 'risk') riskLevels(m);
-    if (id === 'organizational') { var ids = {}; m.rows.forEach(function (x) { ids[x.id] = 1; }); m.rows.forEach(function (x) { if (x.mid && ids[x.mid]) m.ctx.kids[x.mid] = 1; else if (x.mname) m.ctx.kids['n:' + x.mname] = 1; }); }
     m.kpis = spec.kpis.filter(function (k) { return (!k.has || roles[k.has]) && (!k.on || k.on(m.rows)); }).slice(0, 4);
     m.dims = spec.dims.filter(function (d) { var s = {}; m.rows.forEach(function (x) { if (x.dim[d[0]]) s[x.dim[d[0]]] = 1; }); return Object.keys(s).length > 1; });
     /* ช่วงเวลาของข้อมูล: จบที่เดือนล่าสุดที่มีข้อมูลและไม่เกินวันนี้ */
@@ -588,6 +587,38 @@
   function kpSel(m, kp) {
     var Q = kpList(m.rows), cur = m.now.getFullYear() * 12 + m.now.getMonth(), P = Q.M.filter(function (k) { return k <= cur; }), at = String(kp && kp.at || ''), n = +at.slice(1), y = Q.M.filter(function (k) { return Math.floor(k / 12) === n; }), l = (P.length ? P : Q.M).slice(-1)[0];
     if (at[0] === 'y' && m.kpDated && y.length) return { y: n, c: y[y.length - 1], a: kp.a, latest: l }; return { y: null, c: at[0] === 'm' && Q.M.indexOf(n) >= 0 ? n : l, a: kp && kp.a, latest: l };
+  }
+  /* ── ผังองค์กร ── x.up/x.sub จากรหัสหัวหน้า ไม่มีรหัสค่อยหาจากชื่อ · x.lv ชั้น (1 = บนสุด) · x.ky คีย์ที่ใช้ผูกรูปและคนทำแทน (รหัส ไม่มีใช้ชื่อ)
+     คนลาออกที่ยังมีลูกทีม = ตำแหน่งว่าง ไม่มีลูกทีม = ไม่อยู่ในผัง · m.bad = ข้อมูลหัวหน้าที่ต้องแก้ในไฟล์ */
+  function orgLink(m) {
+    var by = {}, nm = {}, A = m.rows, bad = []; m.bad = [];
+    A.forEach(function (x) { x.ky = x.nid ? x.t : x.id; x.sub = []; x.up = null; if (by[x.id]) bad.push([x, 'dup']); else by[x.id] = x; if (!x.vac) (nm[x.t] = nm[x.t] || []).push(x); });
+    A.forEach(function (x) {
+      var n = nm[x.mname] || [], u = x.mid && by[x.mid] || (n.length === 1 ? n[0] : null); if (!u && n.length > 1) bad.push([x, 'two', x.mname]);
+      else if (!u && (x.mid || x.mname)) bad.push([x, 'miss', x.mid || x.mname]); else if (u === x) bad.push([x, 'loop']); else x.up = u;
+    });
+    A.forEach(function (x) { var u = x.up, s = [x]; while (u && s.indexOf(u) < 0) { s.push(u); u = u.up; } if (u === x) { x.up = null; bad.push([x, 'loop']); } }); // วงวน: ตัดที่คนแรกที่เจอ
+    A.forEach(function (x) { if (x.up) x.up.sub.push(x); });
+    A.forEach(function (x) { if (!x.gone) return; if (x.sub.some(function (y) { return !y.gone || y.sub.length; })) { x.vac = true; bad.push([x, 'gone', x.t]); } else if (x.up) x.up.sub.splice(x.up.sub.indexOf(x), 1); });
+    m.rows = A = A.filter(function (x) { return !x.gone || x.vac; });
+    A.forEach(function (x) { var u = x, n = 0; while (u) { n++; u = u.up; } x.lv = n; });
+    m.top = A.filter(function (x) { return !x.up && x.sub.length; }).sort(function (a, b) { return orgAll(b).length - orgAll(a).length; });
+    if (m.top.length) A.forEach(function (x) { if (!x.up && !x.sub.length && !x.vac && !bad.some(function (q) { return q[0] === x; })) bad.push([x, 'none']); });
+    m.bad = bad.filter(function (q) { return A.indexOf(q[0]) >= 0; });
+  }
+  function orgAll(x) { return x.sub.reduce(function (a, y) { return a.concat(y, orgAll(y)); }, []); }
+  /* ตำแหน่งที่มีคนทำคนเดียวและยังไม่ได้เลือกคนทำแทน (dep = {คีย์: คีย์ของคนแทน}) */
+  function orgDep(m, dep, x) { var k = (dep || {})[x.ky]; return k && m.rows.filter(function (y) { return y.ky === k && !y.vac && y !== x; })[0] || null; }
+  function orgSolo(m, rows, dep) { var n = {}; m.rows.forEach(function (x) { if (!x.vac && x.who) n[x.who] = (n[x.who] || 0) + 1; }); return rows.filter(function (x) { return !x.vac && n[x.who] === 1 && !orgDep(m, dep, x); }); }
+  /* จับคู่ไฟล์รูปกับคนจากชื่อไฟล์: คืนคีย์เมื่อเหลือคนเดียวเท่านั้น · P = [[คีย์, รหัส, ชื่อ, ชื่อเล่น]]
+     ไม่อ้างอะไรนอกฟังก์ชัน เพราะฝังตัวมันเองลงในไฟล์ HTML ที่ส่งลูกค้าด้วย */
+  function orgMatch(file, P) {
+    var c = function (s) { return String(s || '').normalize('NFC').toLowerCase().replace(/^(นางสาว|นาย|นาง|น\.ส\.|คุณ|mrs?\.?\s|ms\.?\s)\s*/, '').replace(/[\s_.\-()]+/g, ''); };
+    var raw = String(file).replace(/\.[^.]+$/, ''), f = c(raw), w = raw.normalize('NFC').toLowerCase().split(/[\s_.\-()]+/), T = [
+      function (p) { return p[1] && c(p[1]) === f; }, function (p) { return c(p[2]) === f; }, function (p) { return p[1] && w.indexOf(String(p[1]).toLowerCase()) >= 0; },
+      function (p) { return c(p[2]).length > 3 && f.indexOf(c(p[2])) >= 0; }, function (p) { return p[3] && c(p[3]) === f; }, function (p) { return c(String(p[2]).replace(/^(นางสาว|นาย|นาง|คุณ)\s*/, '').split(/\s+/)[0]) === f; }];
+    for (var i = 0; i < T.length; i++) { var h = f ? P.filter(T[i]) : []; if (h.length) return h.length === 1 ? h[0][0] : null; }
+    return null;
   }
   function kpSet(m, kp) { m.ctx.kp = kpSel(m, kp); }
   function kpNow(rows, ctx) { var Q = kpList(rows), s = ctx && ctx.kp || { c: Q.M[Q.M.length - 1] }; return Q.A.map(function (q) { var x = s.y != null ? kpYear(q, s.y, s.c, kpMode(q, s.a)) : kpAt(q, s.c); return { q: q, w: q.w, x: x, r: x ? x.r : null }; }); }
@@ -1011,5 +1042,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { orgAll: orgAll, orgDep: orgDep, orgSolo: orgSolo, orgMatch: orgMatch, snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });
