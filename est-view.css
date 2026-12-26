@@ -151,7 +151,7 @@
   .es-cost ul{padding-inline-start:28px} .es-cost li{grid-template-columns:minmax(0,1fr) 84px} .es-cost li small{grid-column:1/-1;order:3} .es-cost li small:empty{display:none}
   .es-two{grid-template-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
   .es-vs,.es-vs :is(thead,tbody){display:block} .es-vs tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;border-top:1px solid var(--ome-border);padding:8px 0} .es-vs thead tr{border:0;padding:0} .es-vs :is(th,td):nth-child(n){width:auto;padding:2px 0;border:0} .es-vs :is(th,td):nth-child(n+3){padding-inline-start:var(--ome-sp-2)}
-  #estReal tr{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)} .es-vs .input{padding-inline:8px}
+  #estReal tr{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.1fr)} .es-vs .input{padding-inline:6px} .es-vs td{white-space:nowrap}
   .es-vs thead td{display:none} .es-vs tbody th{grid-column:1/-1} .es-vs tbody td:nth-child(2),.es-vs thead th:nth-child(2){text-align:start} .es-vs .h{padding-top:var(--ome-sp-5)} .es-vs u{margin:4px 0}
   .es-bar{flex-wrap:wrap} .es-bar h1{flex-basis:calc(100% - 60px);white-space:normal} .es-bar :is(select,button:not(.icon)){flex:1 1 calc(50% - var(--ome-sp-2));min-width:0;padding-inline:8px} .es-bar button:not(.icon) .ome-icon{display:none} .es-bar select{padding-inline-end:28px}
   .es-try .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} .es-try .row button{padding-inline:2px}
