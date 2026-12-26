@@ -1190,7 +1190,75 @@
     return moved && now - numOr(prev.ts, 0) >= 3600000;
   }
 
+  /* ═══ ลงรายการซื้อ (invest-buy.js) — แถวรูปแบบเดียวกับฟอร์มเดิมของแต่ละชนิดทุกฟิลด์ (tests/fixtures/invest-buy-rows.json) ═══
+     วันที่ซื้ออยู่ใน ts: วันนี้ = เวลาที่บันทึก · วันก่อน = 14:00–15:00 น. ไทยของวันนั้น (เป็นวันเดียวกันทั้งเวลาไทย นิวยอร์ก และ UTC)
+     เศษในชั่วโมงมาจากเวลาที่กด เพราะ ts เป็น id ของแถวตอนซิงก์ สองเครื่องลงวันเดียวกันต้องไม่ได้ id เดียวกัน */
+  function buyTs(d, now, list) {
+    var ts = d === thaiDate(now) ? now : Date.parse(d + 'T14:00:00+07:00') + now % 3600000;
+    while ((list || []).some(function (r) { return r && r.ts === ts; })) ts++;
+    return ts;
+  }
+  var BUY_KEYS = { stockTh: 'thstock', stockUs: 'globalstock', crypto: 'btc', gold: 'gold', fundTh: 'thaifund', fundGlobal: 'spfund', bond: 'govbond', gsb: 'gsblottery', baac: 'baaclottery' };
+  function buySym(s) { return String(s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/\.BK$/, ''); }
+  /* f = ค่าจากฟอร์ม (ตัวเลขแปลงแล้ว) → { row } หรือ { err: ชื่อช่องที่ต้องแก้ } */
+  function buyRow(kind, f, list, now) {
+    function pos(v) { return isFinite(v) && v > 0; }
+    var name = String(f.name || '').trim(), row;
+    if (!/^\d{4}-\d\d-\d\d$/.test(f.date || '') || f.date > thaiDate(now)) return { err: 'date' };
+    if (kind === 'stockTh' || kind === 'stockUs') {
+      if (!buySym(f.sym)) return { err: 'sym' };
+      if (!pos(f.qty)) return { err: 'qty' };
+      if (!pos(f.price)) return { err: 'price' };
+      row = { sym: buySym(f.sym), shares: f.qty, cost: f.price };
+    } else if (kind === 'crypto') {
+      if (!pos(f.qty)) return { err: 'qty' };
+      if (!pos(f.price)) return { err: 'price' };
+      row = { qty: f.qty, cost: f.price };
+    } else if (kind === 'gold' || kind === 'fundTh' || kind === 'fundGlobal') {
+      if (kind === 'fundTh' && !name) return { err: 'name' };
+      if (!pos(f.amt)) return { err: 'amt' };
+      if (!pos(f.price)) return { err: 'price' };
+      row = kind === 'gold' ? { type: f.type, unit: f.unit, amt: f.amt, price: f.price, weight: f.amt / f.price } :
+        kind === 'fundTh' ? { fund: name, cat: f.cat, amt: f.amt, nav: f.price, units: f.amt / f.price } : { cls: f.cls, amt: f.amt, nav: f.price, units: f.amt / f.price };
+    } else {
+      if (!name) return { err: 'name' };
+      if (!(f.maturity > f.date)) return { err: 'maturity' };
+      if (kind === 'bond') {
+        if (!pos(f.face)) return { err: 'face' };
+        if (!(isFinite(f.coupon) && f.coupon >= 0)) return { err: 'coupon' };
+        row = { name: name, purchDate: f.date, maturity: f.maturity, face: f.face, coupon: f.coupon, freq: f.freq };
+      } else {
+        if (!pos(f.unitPrice)) return { err: 'unitPrice' };
+        if (!pos(f.units)) return { err: 'units' };
+        row = { name: name, purchDate: f.date, maturity: f.maturity, unitPrice: f.unitPrice, units: f.units, drawFreq: f.drawFreq, evPerDraw: f.ev || 0, results: {} };
+      }
+    }
+    /* พันธบัตร/สลากมีช่องวันซื้อของตัวเอง ts จึงเป็นเวลาบันทึกตามเดิม */
+    row.ts = buyTs(row.purchDate ? thaiDate(now) : f.date, now, list);
+    return { row: row };
+  }
+  /* ล็อตที่มีอยู่ของตัวเดียวกับที่กำลังซื้อ → [{ q, c (เงินที่จ่าย), ts }] · ทองเป็นบาททองคำ */
+  function buyLots(kind, f, list) {
+    return (Array.isArray(list) ? list : []).filter(function (r) {
+      return r && (/^stock/.test(kind) ? buySym(r.sym) === buySym(f.sym) : kind === 'gold' ? (r.type === 'jewelry') === (f.type === 'jewelry') : kind === 'fundTh' ? r.fund === String(f.name || '').trim() : kind === 'fundGlobal' ? r.cls === f.cls : true);
+    }).map(function (r) {
+      if (/^stock/.test(kind)) return { q: numOr(r.shares, 0), c: numOr(r.shares, 0) * numOr(r.cost, 0), ts: r.ts };
+      if (kind === 'crypto') return { q: numOr(r.qty, 0), c: numOr(r.qty, 0) * numOr(r.cost, 0), ts: r.ts };
+      if (kind === 'gold') return { q: numOr(r.weight, 0) / (r.unit === 'gram' ? GRAM_PER_BAHT[r.type === 'jewelry' ? 'jewelry' : 'bar'] : 1), c: numOr(r.amt, 0), ts: r.ts };
+      if (/^fund/.test(kind)) return { q: numOr(r.units, 0), c: numOr(r.amt, 0), ts: r.ts };
+      return { q: numOr(r.units, 1), c: numOr(r.face, numOr(r.unitPrice, 0) * numOr(r.units, 0)), ts: r.purchDate ? Date.parse(r.purchDate + 'T14:00:00+07:00') : r.ts };
+    });
+  }
+  /* ราคาปิดของวันที่เลือก (วันหยุด = วันทำการก่อนหน้า ไม่เกิน 7 วัน) — นอกช่วงที่มีข้อมูล = null ไม่เดา */
+  function closeOn(times, closes, d) {
+    for (var i = (times || []).length - 1; i >= 0; i--) {
+      if (times[i] <= d) return closes[i] > 0 && Date.parse(d) - Date.parse(times[i]) <= 7 * 86400000 ? { price: closes[i], day: times[i] } : null;
+    }
+    return null;
+  }
+
   return {
+    buyTs: buyTs, buySym: buySym, buyRow: buyRow, buyLots: buyLots, closeOn: closeOn, BUY_KEYS: BUY_KEYS,
     sma: sma, smaSeries: smaSeries, emaSeries: emaSeries, emaLast: emaLast, rsi: rsi, rsiSeries: rsiSeries, macd: macd,
     bollinger: bollinger, atr: atr, supRes: supRes, adx: adx, psar: psar,
     toSeries: toSeries, daysAgoDates: daysAgoDates, parsePaste: parsePaste, demoData: demoData,

@@ -32,6 +32,12 @@
 
   <div class="stack">
 
+  <!-- สมุดพันธบัตร -->
+  <div class="card">
+    <div class="card-head"><h2 data-i18n="lgTitle">สมุดพันธบัตร</h2><button class="btn sm" type="button" data-buy="bond"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">ลงรายการซื้อ</span></button></div>
+    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
+  </div>
+
   <!-- คำนวณผลตอบแทน -->
   <div class="card">
     <h2 data-i18n="calcTitle">ผลตอบแทนพันธบัตร</h2>
@@ -89,32 +95,13 @@
   </div>
 
   <!-- สมุดพันธบัตร -->
-  <div class="card">
-    <h2 data-i18n="lgTitle">สมุดพันธบัตร</h2>
-    <div class="frow">
-      <div class="field" style="flex:1 1 160px"><label data-i18n="lblBondName">ชื่อ/รุ่นพันธบัตร</label><input type="text" id="lgName" list="bondNameList" placeholder="เช่น ออมพลัส" data-i18n-placeholder="phBondName"><datalist id="bondNameList"></datalist></div>
-      <div class="field"><label data-i18n="lblPurchDate">วันที่ซื้อ</label><input type="date" id="lgPurchDate"></div>
-      <div class="field"><label data-i18n="lblMaturity">วันครบกำหนด</label><input type="date" id="lgMaturity"></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblFace">มูลค่าหน้าตั๋ว (บาท)</label><input type="number" id="lgFace" inputmode="numeric" value="100000"></div>
-      <div class="field"><label data-i18n="lblCouponShort">อัตราดอกเบี้ย/ปี (%)</label><input type="number" id="lgCoupon" inputmode="decimal" step="0.01" value="3"></div>
-      <div class="field"><label data-i18n="lblFreq">ความถี่จ่ายดอกเบี้ย</label>
-        <select id="lgFreq">
-          <option value="4" data-i18n="freq4Short">ทุก 3 เดือน</option>
-          <option value="2" selected data-i18n="freq2">ทุก 6 เดือน</option>
-          <option value="1" data-i18n="freq1">ทุกปี</option>
-        </select></div>
-      <button class="btn sm" id="lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">บันทึก</span></button>
-    </div>
-    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
-  </div>
 
   </div>
 </main>
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-gov-bond.js" defer></script>
 </body>
 </html>

@@ -647,6 +647,59 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 .iv-key{display:flex;gap:var(--ome-sp-4);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
 .iv-key span{display:inline-flex;align-items:center;gap:6px}.iv-key i{width:12px;height:12px;box-sizing:border-box}
 .iv-page{background:var(--iv-page);color:var(--iv-ink)}
+/* ตารางสมุด (IC.ledger): จอแคบไม่ต้องเลื่อนข้าง — แถวละก้อน สองช่องแรกเป็นหัว ที่เหลือมีป้ายกำกับจากหัวตาราง ปุ่มท้ายแถวชิดขวา */
+[data-invest-key] .table.ledger tr:has(> td[colspan]:empty){display:none}
+@media(max-width:700px){
+  [data-invest-key] .table.ledger{display:block;min-width:0}
+  [data-invest-key] .table.ledger thead{display:none}
+  [data-invest-key] .table.ledger tbody{display:block;border-top:2px solid var(--iv-ink)}
+  [data-invest-key] .table.ledger tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--ome-sp-1) var(--ome-sp-3);align-items:center;padding:var(--ome-sp-3) 0;border-bottom:1px solid var(--iv-line)}
+  [data-invest-key] .table.ledger td:nth-child(n){display:block;padding:0;border:0;text-align:left;white-space:normal;font-size:var(--ome-fs-base)}
+  [data-invest-key] .table.ledger td[data-l]::before{content:attr(data-l) ' ';font-weight:400;font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+  [data-invest-key] .table.ledger td:nth-child(even):not(:last-child){text-align:right}
+  [data-invest-key] .table.ledger td:nth-child(-n+2):not([data-l]){font-weight:600}
+  [data-invest-key] .card-head + * > .table-wrap:first-child > .ledger tbody{border-top:0}
+  [data-invest-key] .table.pf-table td:is(:nth-child(3),:nth-child(4)):nth-child(n){grid-column:1/3;text-align:left}
+  [data-invest-key] .table.ledger td:last-child:not(:first-child){grid-area:1/3/4/4;display:flex;align-items:flex-end;flex-direction:column;gap:var(--ome-sp-2)}
+  [data-invest-key] .table.ledger td:nth-child(n):has(> input){display:flex;align-items:center;gap:var(--ome-sp-2)}
+  [data-invest-key] .table.ledger td > input{min-width:0;flex:1}
+  [data-invest-key] .table.ledger tr:has(> td[colspan]){display:block;padding:0 0 var(--ome-sp-3)}
+  [data-invest-key] .table .sub{display:block}
+}
+[data-invest-key] input[list]::-webkit-calendar-picker-indicator{display:none!important} /* ค่าในช่องชิดขวาเท่ากันทุกแถว */
+/* กล่องลงรายการซื้อ (invest-buy.js): จอแคบคอลัมน์เดียว ปฏิทินกางใต้วันที่ · จอกว้างปฏิทินซ้าย ช่องกรอกขวา */
+.buy-dlg h3{margin:0 0 var(--ome-sp-2);font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+.buy-pick > div,.buy-chips{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.buy-pick .btn{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.buy-pick + .buy-pick{margin-top:var(--ome-sp-5)}
+.buy-fields{display:grid;gap:var(--ome-sp-2);min-width:0;align-content:start}
+.buy-fields > div:empty,.buy-px:empty{display:none}
+.buy-dlg .buy-fields{margin-top:0}
+.buy-date{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--ome-sp-2);width:100%;min-height:48px;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;text-align:left;cursor:pointer}
+.buy-date b{font-size:var(--ome-fs-md);font-weight:600}
+.buy-date:hover,.buy-date[aria-expanded=true]{background:var(--iv-wash)}
+.buy-date .ome-icon{color:var(--iv-mut)}
+.buy-mon{display:grid;grid-template-columns:44px 1fr auto 44px;gap:var(--ome-sp-2);align-items:center;margin-bottom:var(--ome-sp-1)}
+.buy-mon .select{min-height:44px;padding:0 24px 0 4px;background-position:right 4px center;border-radius:0;border:0;border-bottom:1px solid var(--iv-ctrl);background-color:transparent;color:var(--iv-ink);font:inherit;font-weight:600;min-width:0;cursor:pointer}
+.buy-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-variant-numeric:tabular-nums}
+.buy-days > span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.buy-days button{position:relative;min-height:44px;padding:0;border:0;box-shadow:inset 0 -1px var(--iv-line);background:none;color:var(--iv-ink);font:inherit;cursor:pointer}
+.buy-days button:hover:not(:disabled){background:var(--iv-wash)}
+.buy-days button:disabled{color:var(--iv-mut);opacity:.55;cursor:default}
+.buy-days [aria-current]{font-weight:700;box-shadow:inset 0 -2px var(--iv-ink)}
+.buy-days .mark::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ome-chart-1)}
+.buy-days [aria-pressed=true]{background:var(--ome-brand);color:var(--ome-on-accent);font-weight:700}
+.buy-days [aria-pressed=true].mark::after{background:currentColor}
+.buy-px{margin:0;font-size:var(--ome-fs-sm);color:var(--iv-mut);text-align:right}
+.buy-sum{margin-top:var(--ome-sp-2);border-top:2px solid var(--iv-ink)}
+.buy-sum div{display:flex;justify-content:space-between;gap:var(--ome-sp-3);padding:var(--ome-sp-2) 2px;border-bottom:1px solid var(--iv-line);font-size:var(--ome-fs-base)}
+.buy-sum b{font-weight:600;font-variant-numeric:tabular-nums}
+[data-invest-key] .buy-dlg .form-msg{padding:0 var(--ome-sp-5) var(--ome-sp-3)}
+@media(min-width:760px){
+  [data-invest-key] .buy-dlg:has(.buy-grid){width:min(780px,calc(100vw - 48px))}
+  .buy-dlg .buy-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 var(--ome-sp-6)}
+  .buy-dlg .buy-grid > *{margin-top:0}
+}
 
 /* จังหวะแนวตั้งภายในการ์ด + หัวข้อการ์ดของกลุ่มหน้าลงทุน (body[data-invest-key]) — ลูกตัวถัดไปเว้น 12px หัวข้อ h2 ตรงๆ ไม่ต้องใส่ margin เอง
    จำกัดเฉพาะกลุ่มนี้เพื่อไม่ให้หน้าที่ย้ายรอบก่อน (credits/index ฯลฯ) เปลี่ยนหน้าตา */

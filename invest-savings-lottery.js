@@ -10,8 +10,8 @@
   var IC = window.InvestCore, Calc = window.InvestCalc;
   var $ = function (id) { return document.getElementById(id); };
   var KINDS = {
-    gsb: { log: 'tanot:invest:gsblottery', state: 'tanot:invest:gsblottery:tiers', nameList: 'gsbNameList' },
-    baac: { log: 'tanot:invest:baaclottery', state: 'tanot:invest:baaclottery:tiers', nameList: 'baacNameList' }
+    gsb: { log: 'tanot:invest:gsblottery', state: 'tanot:invest:gsblottery:tiers' },
+    baac: { log: 'tanot:invest:baaclottery', state: 'tanot:invest:baaclottery:tiers' }
   };
   var DICT = {
  "base": {
@@ -20,7 +20,6 @@
    "tiersCardTitle": "ตารางรางวัล",
    "lblUnitPrice": "ราคาต่อหน่วย (บาท)",
    "lblUnitsHeld": "จำนวนหน่วยที่ถือ",
-   "lblUnits": "จำนวนหน่วย",
    "lblPurchDate": "วันที่ซื้อ",
    "lblMaturity": "วันครบกำหนด",
    "lblDrawFreq": "ความถี่จับรางวัล",
@@ -53,10 +52,8 @@
    "cmpDiffLotWins": "สลากออมสิน (ค่าคาดหวัง) ได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
    "cmpDiffDepWins": "เงินฝากประจำได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
    "lgTitle": "สมุดสลาก",
-   "lblLotteryName": "ชื่อ/รุ่นสลาก",
    "phLotteryName": "เช่น ออมสิน 1 ปี",
-   "lblEvPerDraw": "ค่าคาดหวัง/หน่วย/งวด (บาท)",
-   "addBtn": "บันทึก",
+   "addBtn": "ลงรายการซื้อ",
    "lgEmptyDefault": "ยังไม่มีรายการ",
    "lgEmptyAfterAdd": "ยังไม่มีรายการ",
    "logThDate": "วันที่ซื้อ",
@@ -76,9 +73,6 @@
    "alertDatesOrder": "กรอกวันที่ซื้อและวันครบกำหนดให้ถูกต้อง (ครบกำหนดต้องอยู่หลังวันที่ซื้อ)",
    "alertCalcFirst": "กดคำนวณค่าคาดหวังก่อน",
    "alertDepRate": "กรอกอัตราดอกเบี้ยเงินฝากประจำให้ถูกต้อง",
-   "alertLotteryName": "กรอกชื่อ/รุ่นสลาก",
-   "alertDates": "กรอกวันที่ซื้อและวันครบกำหนดให้ถูกต้อง",
-   "alertUnitPriceAndUnits": "กรอกราคาต่อหน่วยและจำนวนหน่วยให้ถูกต้อง",
    "tierColLabel": "ระดับรางวัล",
    "tierColAmount": "เงินรางวัล/หน่วย (บาท)",
    "tierColWinners": "จำนวนรางวัล/งวด",
@@ -90,7 +84,6 @@
    "tiersCardTitle": "Prize table",
    "lblUnitPrice": "Price per unit (THB)",
    "lblUnitsHeld": "Units held",
-   "lblUnits": "Units",
    "lblPurchDate": "Purchase date",
    "lblMaturity": "Maturity date",
    "lblDrawFreq": "Draw frequency",
@@ -123,10 +116,8 @@
    "cmpDiffLotWins": "The savings lottery (expected value) earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
    "cmpDiffDepWins": "The fixed deposit earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
    "lgTitle": "Lottery log",
-   "lblLotteryName": "Lottery name/series",
    "phLotteryName": "e.g. GSB 1-year",
-   "lblEvPerDraw": "Expected value/unit/draw (THB)",
-   "addBtn": "Log",
+   "addBtn": "Record a purchase",
    "lgEmptyDefault": "No entries yet",
    "lgEmptyAfterAdd": "No entries yet",
    "logThDate": "Purchase date",
@@ -146,9 +137,6 @@
    "alertDatesOrder": "Enter valid purchase and maturity dates (maturity must be after the purchase date)",
    "alertCalcFirst": "Calculate the expected value first",
    "alertDepRate": "Enter a valid fixed-deposit interest rate",
-   "alertLotteryName": "Enter the lottery name/series",
-   "alertDates": "Enter valid purchase and maturity dates",
-   "alertUnitPriceAndUnits": "Enter a valid price per unit and number of units",
    "tierColLabel": "Prize tier",
    "tierColAmount": "Prize per unit (THB)",
    "tierColWinners": "Number of winners/draw",
@@ -203,7 +191,8 @@
 
   /* ── โครงแผง (สร้างครั้งแรกที่เปิด) ── */
   function panelHtml() {
-    return '<div class="card"><h2 data-i18n="tiersCardTitle"></h2>' +
+    return '<div class="card"><div class="card-head"><h2 data-i18n="lgTitle"></h2><button class="btn sm" type="button" data-buy="" id="lgAdd"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn"></span></button></div><div id="lgBox"></div></div>' +
+    '<div class="card"><h2 data-i18n="tiersCardTitle"></h2>' +
       '<div class="frow">' +
         '<div class="field"><label for="gbUnitPrice" data-i18n="lblUnitPrice"></label><input class="input" type="number" id="gbUnitPrice" inputmode="numeric" value="100"></div>' +
         '<div class="field"><label for="gbUnits" data-i18n="lblUnitsHeld"></label><input class="input" type="number" id="gbUnits" inputmode="numeric" value="100"></div>' +
@@ -227,17 +216,7 @@
       '<div id="cmpOut" style="display:none"><div class="cmp">' +
         '<div class="col acc"><h3 data-i18n="cmpColLottery"></h3><div class="line"><span data-i18n="cmpPrincipal"></span><span class="v" id="cmpLotPrincipal">—</span></div><div class="line"><span data-i18n="cmpGainExpected"></span><span class="v" id="cmpLotGain">—</span></div></div>' +
         '<div class="col div"><h3 data-i18n="cmpColDeposit"></h3><div class="line"><span data-i18n="cmpPrincipal"></span><span class="v" id="cmpDepPrincipal">—</span></div><div class="line"><span data-i18n="cmpGross"></span><span class="v" id="cmpDepGross">—</span></div><div class="line"><span data-i18n="cmpNet"></span><span class="v" id="cmpDepNet">—</span></div></div></div>' +
-        '<div class="kpi-grid"><div class="kpi"><div class="kpi-label" data-i18n="cmpSummary"></div><div class="kpi-value" id="cmpDiff" style="font-size:var(--ome-fs-base)">—</div></div></div></div></div>' +
-    '<div class="card"><h2 data-i18n="lgTitle"></h2>' +
-      '<div class="frow"><div class="field" style="flex:1 1 160px"><label for="lgName" data-i18n="lblLotteryName"></label><input class="input" type="text" id="lgName" list="savNameList" data-i18n-placeholder="phLotteryName"><datalist id="savNameList"></datalist></div>' +
-        '<div class="field"><label for="lgPurchDate" data-i18n="lblPurchDate"></label><input class="input" type="date" id="lgPurchDate"></div>' +
-        '<div class="field"><label for="lgMaturity" data-i18n="lblMaturity"></label><input class="input" type="date" id="lgMaturity"></div></div>' +
-      '<div class="frow"><div class="field"><label for="lgUnitPrice" data-i18n="lblUnitPrice"></label><input class="input" type="number" id="lgUnitPrice" inputmode="numeric" value="100"></div>' +
-        '<div class="field"><label for="lgUnits" data-i18n="lblUnits"></label><input class="input" type="number" id="lgUnits" inputmode="numeric" value="100"></div>' +
-        '<div class="field"><label for="lgDrawFreq" data-i18n="lblDrawFreq"></label><select id="lgDrawFreq"><option value="16" selected data-i18n="freqOnce"></option><option value="1,16" data-i18n="freqTwice"></option></select></div>' +
-        '<div class="field"><label for="lgEvPerDraw" data-i18n="lblEvPerDraw"></label><input class="input" type="number" id="lgEvPerDraw" inputmode="decimal" step="0.0001" value="0"></div>' +
-        '<button class="btn sm" id="lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn"></span></button></div>' +
-      '<div id="lgBox"></div></div>';
+        '<div class="kpi-grid"><div class="kpi"><div class="kpi-label" data-i18n="cmpSummary"></div><div class="kpi-value" id="cmpDiff" style="font-size:var(--ome-fs-base)">—</div></div></div></div></div>';
   }
 
   /* ══ ตารางระดับรางวัล + ค่าฟอร์ม (คีย์ :tiers ของชนิดที่เปิดอยู่) ══ */
@@ -298,7 +277,6 @@
     $('gbTotalReturn').textContent = baht(res.totalNet);
     $('gbAnnPct').textContent = pct(annPct, 3);
     lastCalc = { principal: principal, years: years, units: units, unitPrice: unitPrice, numberOfDraws: numberOfDraws, evUnit: evUnit, expectedResult: res };
-    $('lgEvPerDraw').value = fmt(evUnit, 4);
     saveState();
   }
   function doCompare() {
@@ -316,24 +294,11 @@
   /* ── สมุดสลาก + ติดตามผลจับรางวัลรายงวด (อ่านสด→แก้→เขียน · อ้างด้วย ts) ── */
   function loadLog() { var a = IC.lsJson(KINDS[kind].log); return Array.isArray(a) ? a : []; }
   function editLog(fn) { var a = loadLog(); fn(a); IC.lsSet(KINDS[kind].log, a); }
-  function addLog() {
-    var name = ($('lgName').value || '').trim(), purchDate = parseYMD($('lgPurchDate').value), maturity = parseYMD($('lgMaturity').value);
-    var unitPrice = num($('lgUnitPrice').value), units = num($('lgUnits').value), drawFreq = $('lgDrawFreq').value, evPerDraw = num($('lgEvPerDraw').value) || 0;
-    if (!name) { alert(t('alertLotteryName')); return; }
-    if (!purchDate || !maturity || !(maturity > purchDate)) { alert(t('alertDates')); return; }
-    if (!isFinite(unitPrice) || unitPrice <= 0 || !isFinite(units) || units <= 0) { alert(t('alertUnitPriceAndUnits')); return; }
-    editLog(function (log) {
-      var ts = Date.now(); while (log.some(function (r) { return r && r.ts === ts; })) ts++;
-      log.push({ name: name, purchDate: $('lgPurchDate').value, maturity: $('lgMaturity').value, unitPrice: unitPrice, units: units, drawFreq: drawFreq, evPerDraw: evPerDraw, results: {}, ts: ts });
-    });
-    $('lgName').value = ''; $('lgPurchDate').value = ''; $('lgMaturity').value = '';
-    renderLog(); renderNameList();
-  }
   function renderLog() {
     var log = loadLog(), box = $('lgBox');
     if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyAfterAdd')) + '</div>'; return; }
     var today = new Date();
-    var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThName')) + '</th><th>' + esc(t('logThUnits')) + '</th><th>' + esc(t('logThMaturity')) + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThName')) + '</th><th>' + esc(t('logThUnits')) + '</th><th>' + esc(t('logThMaturity')) + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
       html += '<tr><td>' + thaiDate(parseYMD(r.purchDate)) + '</td><td>' + esc(r.name) + '</td><td>' + fmt0(r.units) + '</td><td>' + thaiDate(parseYMD(r.maturity)) + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
@@ -356,7 +321,7 @@
       html += '</tbody></table></div>';
       html += '<div class="log-group-sub" style="margin-top:6px">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>' }) + '</div>';
     });
-    box.innerHTML = html;
+    box.innerHTML = html; IC.ledger(box);
   }
   function bindLog() {
     var box = $('lgBox');
@@ -364,7 +329,7 @@
       var b = e.target.closest && e.target.closest('.log-del'); if (!b) return;
       var ts = +b.getAttribute('data-ts');
       editLog(function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].ts === ts) a.splice(i, 1); });
-      renderLog(); renderNameList();
+      renderLog();
     });
     box.addEventListener('change', function (e) {
       var inp = e.target; if (!inp.classList || !inp.classList.contains('draw-input')) return;
@@ -379,12 +344,6 @@
       renderLog();
     });
   }
-  function renderNameList() {
-    var el = $('savNameList'); if (!el) return;
-    var seen = {}, names = [];
-    loadLog().forEach(function (r) { if (!seen[r.name]) { seen[r.name] = 1; names.push(r.name); } });
-    el.innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
-  }
 
   /* ── สลับชนิด: โหลดค่าฟอร์ม/สมุดของชนิดนั้น ── */
   function loadForm() {
@@ -395,8 +354,8 @@
     $('gbDrawFreq').value = saved ? saved.drawFreq : '16'; $('gbGuarRate').value = saved ? saved.guarRate : 0.1;
     $('gbTaxExempt').checked = saved ? !!saved.taxExempt : true;
     $('gbOut').style.display = 'none'; $('cmpOut').style.display = 'none'; lastCalc = null;
-    $('lgEvPerDraw').value = 0;
-    renderTierRows(); renderLog(); renderNameList();
+    $('lgAdd').dataset.buy = kind;
+    renderTierRows(); renderLog();
   }
   function relang() {
     var panel = $('panelSavings');
@@ -416,11 +375,11 @@
       $('tierAddBtn').addEventListener('click', function () { readTiersFromUI(); tiers.push({ label: '', amount: 0, winners: 0, totalUnits: 0 }); renderTierRows(); saveState(); });
       $('gbCalcBtn').addEventListener('click', doCalc);
       $('cmpBtn').addEventListener('click', doCompare);
-      $('lgAdd').addEventListener('click', addLog);
+      document.addEventListener('invest:buy', function () { renderLog(); });
       bindLog();
       loadForm();
       IC.onLang(function () { if (inited) relang(); });
-      if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { if (!panel.hidden) { renderLog(); renderNameList(); } });
+      if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { if (!panel.hidden) { renderLog(); } });
       return;
     }
     if (k === kind) return;

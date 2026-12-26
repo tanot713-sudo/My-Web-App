@@ -48,9 +48,8 @@
       ddTitle: 'ซื้อเพิ่มตอนราคาย่อ', gdNowLabel: 'ราคาทองตอนนี้', gdNowPh: 'รอราคาวันนี้…',
       gdAthLabel: 'จุดสูงสุด', gdAthPh: 'กรอกเอง', ddBtn: 'ดูคำแนะนำ',
       logTitle: 'สมุดทอง',
-      lgTypeLabel: 'ชนิด', typeBar: 'ทองคำแท่ง', typeJewelry: 'ทองรูปพรรณ', lgUnitLabel: 'หน่วย',
-      gPriceUsdPh: 'เช่น 2650', barBuyPh: 'เช่น 70950', barSellPh: 'เช่น 70850', jewelryBuyPh: 'เช่น 71950', jewelrySellPh: 'เช่น 69523',
-      lgAmtLabel: 'เงินที่จ่าย', lgAmtPh: 'เช่น 35000', lgPriceLabel: 'ราคา/หน่วยที่ซื้อ', lgPricePh: 'เช่น 70950', lgAddBtn: 'เพิ่ม',
+      typeBar: 'ทองคำแท่ง', typeJewelry: 'ทองรูปพรรณ',       gPriceUsdPh: 'เช่น 2650', barBuyPh: 'เช่น 70950', barSellPh: 'เช่น 70850', jewelryBuyPh: 'เช่น 71950', jewelrySellPh: 'เช่น 69523',
+      lgAddBtn: 'ลงรายการซื้อ',
       lgEmptyDefault: 'ยังไม่มีรายการ',
       factUsdB: 'ดัชนีดอลลาร์',
       factTnxB: 'พันธบัตรสหรัฐ 10 ปี',
@@ -80,9 +79,9 @@
       ddTierMsg: 'ย่อ <b>{dd}%</b> · ตามกฎ ซื้อ <b>×{mult}</b> ≈ <b>{amt}</b>',
       lgGroupSummaryGold: '{amt} · {weight} บาททองคำ ({gram} กรัม) · เฉลี่ย {avg}',
       lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
-      logThDate: 'วันที่', logThType: 'ชนิด', logThPaid: 'เงินที่จ่าย', logThPricePerUnit: 'ราคา/หน่วยที่ซื้อ', logThWeight: 'น้ำหนักที่ได้',
+      logThDate: 'วันที่', logThType: 'ชนิด', logThPaid: 'เงินที่จ่าย', logThPricePerUnit: 'ราคา/หน่วย', logThWeight: 'น้ำหนัก',
       typeJewelryShort: 'รูปพรรณ', typeBarShort: 'แท่ง',
-      alertAmtPrice: 'กรอกเงินที่จ่ายและราคา/หน่วยที่ซื้อให้ถูกต้อง', chipFetchFail: '— ดึงไม่ได้ตอนนี้',
+      chipFetchFail: '— ดึงไม่ได้ตอนนี้',
       alertGPriceUsd: 'กรอกราคาทองโลกตอนนี้ก่อน', alertGHiLo: 'กรอกราคาสูงสุด/ต่ำสุดของรอบด้วยเพื่อประเมิน',
       aiSumTitle: 'สรุปราคาทองคำด้วย AI', aiSumBtn: 'สรุปให้หน่อย',
       needStockData: 'ยังไม่มีข้อมูลราคาให้สรุป — รอราคาทองโลกโหลด หรือกรอกเองแล้วประเมินก่อนนะครับ',
@@ -147,9 +146,8 @@
       ddTitle: 'Buying the dip', gdNowLabel: 'Gold price now', gdNowPh: 'Loading price…',
       gdAthLabel: 'All-time high', gdAthPh: 'Enter yourself', ddBtn: 'Get recommendation',
       logTitle: 'Gold log',
-      lgTypeLabel: 'Type', typeBar: 'Gold bar', typeJewelry: 'Gold jewelry', lgUnitLabel: 'Unit',
-      gPriceUsdPh: 'e.g. 2650', barBuyPh: 'e.g. 70950', barSellPh: 'e.g. 70850', jewelryBuyPh: 'e.g. 71950', jewelrySellPh: 'e.g. 69523',
-      lgAmtLabel: 'Amount paid', lgAmtPh: 'e.g. 35000', lgPriceLabel: 'Price/unit paid', lgPricePh: 'e.g. 70950', lgAddBtn: 'Add',
+      typeBar: 'Gold bar', typeJewelry: 'Gold jewelry',       gPriceUsdPh: 'e.g. 2650', barBuyPh: 'e.g. 70950', barSellPh: 'e.g. 70850', jewelryBuyPh: 'e.g. 71950', jewelrySellPh: 'e.g. 69523',
+      lgAddBtn: 'Record a purchase',
       lgEmptyDefault: 'No entries yet',
       factUsdB: 'Dollar index',
       factTnxB: 'US 10-year yield',
@@ -181,7 +179,7 @@
       lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'Date', logThType: 'Type', logThPaid: 'Amount paid', logThPricePerUnit: 'Price/unit paid', logThWeight: 'Weight received',
       typeJewelryShort: 'Jewelry', typeBarShort: 'Bar',
-      alertAmtPrice: 'Enter a valid amount paid and price/unit', chipFetchFail: '— could not fetch right now',
+      chipFetchFail: '— could not fetch right now',
       alertGPriceUsd: 'Enter the current global gold price first', alertGHiLo: 'Enter the period high/low as well to assess',
       aiSumTitle: 'AI Gold Price Summary', aiSumBtn: 'Summarize It',
       needStockData: 'No price data to summarize yet — wait for the global gold price to load, or enter it manually and assess first',
@@ -510,24 +508,14 @@
       }
       html += '</div>';
     });
-    html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThType')) + '</th><th>' + esc(t('logThPaid')) + '</th><th>' + esc(t('logThPricePerUnit')) + '</th><th>' + esc(t('logThWeight')) + '</th><th></th></tr></thead><tbody>';
+    html += '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThType')) + '</th><th>' + esc(t('logThPaid')) + '</th><th>' + esc(t('logThPricePerUnit')) + '</th><th>' + esc(t('logThWeight')) + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
       html += '<tr><td>' + IC.date(new Date(r.ts), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
         '<td>' + esc(r.type === 'jewelry' ? t('typeJewelryShort') : t('typeBarShort')) + '</td><td>' + baht(r.amt) + '</td><td>' + fmt(r.price, 2) + '</td>' +
         '<td>' + fmt(r.weight, 4) + esc(r.unit === 'gram' ? t('unitGramShort') : t('unitBahtGoldShort')) + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
-    box.innerHTML = html + '</tbody></table></div>';
-  }
-  function addGoldLog() {
-    var type = $('lgType').value, unit = $('lgUnit').value, amt = num($('lgAmt').value), price = num($('lgPrice').value);
-    if (!isFinite(amt) || amt <= 0 || !isFinite(price) || price <= 0) { alert(t('alertAmtPrice')); return; }
-    editGoldLog(function (a) {
-      var ts = Date.now(); while (a.some(function (r) { return r && r.ts === ts; })) ts++;
-      a.push({ type: type, unit: unit, amt: amt, price: price, weight: amt / price, ts: ts });
-    });
-    $('lgAmt').value = ''; $('lgPrice').value = '';
-    renderGoldLog();
+    box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);
   }
 
   /* ── ปัจจัยราคาทอง: DXY / ดอกเบี้ย 10 ปีสหรัฐฯ (quote ย่อ — แคช cache:q:*) ── */
@@ -553,7 +541,7 @@
     });
     $('dcaBtn').addEventListener('click', function () { doDCA(false); });
     $('gdBtn').addEventListener('click', doGoldDrawdown);
-    $('lgAdd').addEventListener('click', addGoldLog);
+    document.addEventListener('invest:buy', renderGoldLog);
     $('lgBox').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.log-del'); if (!b) return;
       var ts = +b.getAttribute('data-ts');

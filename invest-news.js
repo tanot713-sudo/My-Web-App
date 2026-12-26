@@ -17,12 +17,12 @@
   var L = IC.i18n({
     th: {
       navInvest: 'การลงทุน', pageTitle: 'ข่าวหุ้น',
-      stCountLbl: 'พบข่าว', stTopicLbl: 'หมวดที่เลือก', stUpdatedLbl: 'อัปเดตล่าสุด',
+
       searchPh: 'เช่น PTT, ปันผล', searchBtn: 'ค้นหา',
-      oppdayLinkText: 'Opportunity Day',
+      oppdayLinkText: 'ปฏิทิน Opportunity Day',
       loadingNewsDefault: 'กำลังโหลดข่าว…', loadingDefault: 'กำลังโหลด…',
       chipMarket: 'ตลาดหุ้นไทย', chipEcon: 'เศรษฐกิจไทย', chipRate: 'ดอกเบี้ย/กนง.', chipIpo: 'ข่าว IPO', chipDiv: 'ปันผลหุ้น', chipOppday: 'Opportunity Day',
-      newsCountItems: '{n} รายการ', ageJustNow: 'เมื่อสักครู่', ageMinAgo: '{n} นาทีก่อน', ageHrAgo: '{n} ชม.ก่อน', ageDaysAgo: '{n} วันก่อน',
+      ageJustNow: 'เมื่อสักครู่', ageMinAgo: '{n} นาทีก่อน', ageHrAgo: '{n} ชม.ก่อน', ageDaysAgo: '{n} วันก่อน',
       newsEmpty: 'ไม่พบข่าวสำหรับคำค้นนี้ ลองคำค้นอื่นดูครับ',
       loadingTopic: 'กำลังโหลดข่าว "{label}"…',
       staleUseSaved: 'ดึงสดไม่ได้ — ใช้ข่าวที่บันทึกไว้ {age}', latestFor: 'ข่าวล่าสุด "{label}"',
@@ -31,12 +31,12 @@
     },
     en: {
       navInvest: 'Investing', pageTitle: 'Stock News',
-      stCountLbl: 'Found', stTopicLbl: 'Selected topic', stUpdatedLbl: 'Last updated',
+
       searchPh: 'Search news, e.g. PTT', searchBtn: 'Search',
-      oppdayLinkText: 'Opportunity Day',
+      oppdayLinkText: 'Opportunity Day calendar',
       loadingNewsDefault: 'Loading news…', loadingDefault: 'Loading…',
       chipMarket: 'Thai Stock Market', chipEcon: 'Thai Economy', chipRate: 'Interest Rate/BOT', chipIpo: 'IPO News', chipDiv: 'Stock Dividends', chipOppday: 'Opportunity Day',
-      newsCountItems: '{n} items', ageJustNow: 'just now', ageMinAgo: '{n} min ago', ageHrAgo: '{n} hr ago', ageDaysAgo: '{n} days ago',
+      ageJustNow: 'just now', ageMinAgo: '{n} min ago', ageHrAgo: '{n} hr ago', ageDaysAgo: '{n} days ago',
       newsEmpty: 'No news found for this search — try a different search term',
       loadingTopic: 'Loading news for "{label}"…',
       staleUseSaved: 'Live fetch failed — using saved news from {age}', latestFor: 'Latest news for "{label}"',
@@ -69,8 +69,6 @@
 
   function renderNews(r) {
     var body = $('newsBody');
-    var stCount = $('stCount'); if (stCount) stCount.textContent = t('newsCountItems', { n: r.items.length });
-    var stUpdated = $('stUpdated'); if (stUpdated) stUpdated.textContent = r.stale ? cacheAgeText(r.cachedAt) : t('ageJustNow');
     if (!r.items.length) { body.innerHTML = '<div class="news-empty">' + t('newsEmpty') + '</div>'; return; }
     var html = '<ul class="news-list">' + r.items.map(function (n) {
       var meta = [];
@@ -89,10 +87,6 @@
     curQuery = query; curLabel = label;
     setBadge(t('loadingTopic', { label: label }));
     $('newsBody').innerHTML = '<div class="news-loading">' + t('loadingDefault') + '</div>';
-    var stTopic = $('stTopic'); if (stTopic) stTopic.textContent = label;
-    /* stCount/stUpdated ปล่อยให้เป็น skeleton (.ome-skeleton ใน HTML ตอนโหลดครั้งแรก
-       หรือค่าจริงจากคำค้นก่อนหน้าตอนสลับหมวด) จนกว่า fetch จะเสร็จ — ไม่เขียนทับด้วย
-       "…" เพราะ skeleton สื่อว่ากำลังโหลดชัดเจนกว่าอยู่แล้ว */
     IC.news(query, { limit: 20 }).then(function (r) {
       if (curQuery !== query) return;
       setBadge(r.stale ? t('staleUseSaved', { age: cacheAgeText(r.cachedAt) }) : t('latestFor', { label: label }), 'real');
@@ -102,8 +96,6 @@
       setBadge(t('fetchFail'), 'paste');
       var direct = IC.newsSearchUrl(query);
       $('newsBody').innerHTML = '<div class="news-empty">' + t('fetchFailBody', { url: direct }) + '</div>';
-      var stCountErr = $('stCount'); if (stCountErr) stCountErr.textContent = '—';
-      var stUpdatedErr = $('stUpdated'); if (stUpdatedErr) stUpdatedErr.textContent = '—';
     });
   }
 

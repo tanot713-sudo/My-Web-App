@@ -77,13 +77,13 @@
     renderStats(rows);
     if (!rows.length) { box.innerHTML = '<div class="empty">' + esc(t('jEmptyDefault')) + '</div>'; return; }
     var list = rows.slice().sort(function (a, b) { return b.ts - a.ts; });
-    var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('jThMarket')) + '</th><th>' + esc(t('jThSym')) + '</th><th class="num">' + esc(t('jThEntry')) + '</th><th class="num">' + esc(t('jThExit')) + '</th><th class="num">' + esc(t('jThQty')) + '</th><th class="num">' + esc(t('jThResult')) + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('jThMarket')) + '</th><th>' + esc(t('jThSym')) + '</th><th class="num">' + esc(t('jThEntry')) + '</th><th class="num">' + esc(t('jThExit')) + '</th><th class="num">' + esc(t('jThQty')) + '</th><th class="num">' + esc(t('jThResult')) + '</th><th></th></tr></thead><tbody>';
     list.forEach(function (r) {
       html += '<tr data-key="' + r.key + '" data-ts="' + r.ts + '"><td><span class="mk">' + esc(t(MK[r.market])) + '</span></td><td>' + esc(r.sym) + '</td><td class="num">' + IC.fmt(r.entry) + '</td><td class="num">' + IC.fmt(r.exit) + '</td><td class="num">' + IC.fmt(r.qty, r.market === 'btc' ? 6 : 0) + '</td>' +
         '<td class="num ' + (r.pl >= 0 ? 'pl-up' : 'pl-dn') + '">' + signed(r.pl, r.ccy) + '</td>' +
         '<td class="num"><button class="btn sm ghost icon jdel" type="button" aria-label="' + esc(t('jDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
-    box.innerHTML = html + '</tbody></table></div>';
+    box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);
   }
 
   /* ── เพิ่ม/ลบ: อ่านสด → แก้ → เขียน ── */

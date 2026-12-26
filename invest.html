@@ -17,8 +17,10 @@
 <script src="i18n.js"></script>
 <link rel="stylesheet" href="theme.css">
 <script src="shell.js" defer></script>
+<script>window.TANOT_NO_RELOAD_BAR = true;</script>
 <script src="chart-theme.js"></script>
 <style>
+.iv-none{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);margin-top:var(--ome-sp-4)}
 /* สมุดลงทุน — สีมาจาก --iv-* ใน theme.css · ปก → หน้ากระดาษซ้าย (รายการ) | ขวา (แนวโน้ม) + แถบดัชนีชนิดสินทรัพย์ */
 .iv-book{background:var(--iv-cover);color:var(--iv-cover-ink);border-radius:var(--ome-radius-md);overflow:clip}
 .iv-cover{padding:var(--ome-sp-4);display:grid;gap:var(--ome-sp-1)}
@@ -41,7 +43,7 @@
 .iv-idx .chip[aria-pressed=true]{background:var(--iv-page);color:var(--iv-ink);font-weight:600}
 .iv-listhead{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap;padding-bottom:var(--ome-sp-2);border-bottom:2px solid var(--iv-ink)}
 .iv-listhead span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
-.iv-pick{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);padding:0 0 var(--ome-sp-3)}
+.iv-add{display:flex;width:100%;margin:var(--ome-sp-3) 0 0}
 .iv-sec{margin:0;font-size:var(--ome-fs-base);font-weight:600}
 .iv-sec a{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--ome-sp-2);min-height:50px;padding-bottom:var(--ome-sp-1);color:var(--iv-mut);text-decoration:none}
 .iv-sec a:hover{color:var(--iv-ink)}
@@ -144,7 +146,7 @@ a.ticker:hover{background:var(--iv-wash)}
         <section class="iv-page" aria-labelledby="listLbl">
           <div class="iv-listhead"><span id="listLbl" data-i18n="assetsTitle">รายการ</span>
             <div class="segmented" id="colSeg" role="group" data-i18n-aria-label="colAria"><button type="button" data-c="day" data-i18n="colDay">วันนี้</button><button type="button" data-c="pl" data-i18n="colPl">กำไร</button><button type="button" data-c="share" data-i18n="colShare">สัดส่วน</button></div></div>
-          <details class="disclosure" id="addBox"><summary data-i18n="addRow">ลงรายการซื้อ</summary><div class="iv-pick" id="addPick"></div></details>
+          <button class="btn primary iv-add" type="button" data-buy="*"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addRow">ลงรายการซื้อ</span></button>
           <div id="assetsBody"></div>
           <p class="iv-foot" id="kCount"></p>
         </section>
@@ -215,6 +217,7 @@ a.ticker:hover{background:var(--iv-wash)}
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-hub.js" defer></script>
 </body>
 </html>

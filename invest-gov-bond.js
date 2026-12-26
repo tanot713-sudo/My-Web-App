@@ -22,7 +22,7 @@
       navInvest: 'การลงทุน', pageTitleShort: 'พันธบัตรรัฐบาล',
       pageTitle: 'พันธบัตรรัฐบาล',
       calcTitle: 'ผลตอบแทนพันธบัตร',
-      lblFace: 'มูลค่าหน้าตั๋ว (บาท)', lblCoupon: 'ดอกเบี้ยหน้าตั๋ว/ปี (%)', lblCouponShort: 'อัตราดอกเบี้ย/ปี (%)',
+      lblFace: 'มูลค่าหน้าตั๋ว (บาท)', lblCoupon: 'ดอกเบี้ยหน้าตั๋ว/ปี (%)',
       lblFreq: 'ความถี่จ่ายดอกเบี้ย', freq4: 'ทุก 3 เดือน', freq4Short: 'ทุก 3 เดือน', freq2: 'ทุก 6 เดือน', freq1: 'ทุกปี',
       lblPrice: 'ราคาที่ซื้อ (บาท)', lblYears: 'อีกกี่ปีครบกำหนด',
       calcBtn: 'คำนวณ',
@@ -37,8 +37,7 @@
       cmpDiffBondWins: 'พันธบัตรได้มากกว่า {v} หลังหักภาษี ตลอด {n} ปี',
       cmpDiffDepWins: 'เงินฝากประจำได้มากกว่า {v} หลังหักภาษี ตลอด {n} ปี',
       lgTitle: 'สมุดพันธบัตร',
-      lblBondName: 'ชื่อ/รุ่นพันธบัตร', phBondName: 'เช่น ออมพลัส',
-      lblPurchDate: 'วันที่ซื้อ', lblMaturity: 'วันครบกำหนด', addBtn: 'บันทึก',
+      addBtn: 'ลงรายการซื้อ',
       lgEmptyDefault: 'ยังไม่มีรายการ',
       logThDate: 'วันที่ซื้อ', logThName: 'ชื่อ/รุ่น', logThFace: 'หน้าตั๋ว', logThCoupon: 'ดอกเบี้ย', logThMaturity: 'ครบกำหนด',
       groupSummary: 'ซื้อ {face} · ดอกเบี้ย {coupon}%/ปี · จ่าย{freq}',
@@ -46,15 +45,13 @@
       principalIncluded: '(รวมเงินต้นคืน)', statusGot: 'ได้รับแล้ว', statusWait: 'รอรับ',
       alertFace: 'กรอกมูลค่าหน้าตั๋วให้ถูกต้อง', alertPrice: 'กรอกราคาที่ซื้อให้ถูกต้อง', alertYears: 'กรอกจำนวนปีจนครบกำหนดให้ถูกต้อง',
       alertCalcFirst: 'กดคำนวณผลตอบแทนพันธบัตรก่อน', alertDepRate: 'กรอกอัตราดอกเบี้ยเงินฝากประจำให้ถูกต้อง',
-      alertBondName: 'กรอกชื่อ/รุ่นพันธบัตร', alertDates: 'กรอกวันที่ซื้อและวันครบกำหนดให้ถูกต้อง',
-      alertMaturityOrder: 'วันครบกำหนดต้องอยู่หลังวันที่ซื้อ', alertFaceCoupon: 'กรอกมูลค่าหน้าตั๋วและอัตราดอกเบี้ยให้ถูกต้อง'
     },
     en: {
       delTitle: 'Delete',
       navInvest: 'Investing', pageTitleShort: 'Government Bonds',
       pageTitle: 'Government bonds',
       calcTitle: 'Bond return',
-      lblFace: 'Face value (THB)', lblCoupon: 'Coupon/yr (%)', lblCouponShort: 'Interest rate/year (%)',
+      lblFace: 'Face value (THB)', lblCoupon: 'Coupon/yr (%)',
       lblFreq: 'Coupon frequency', freq4: 'Every 3 months', freq4Short: 'Every 3 months', freq2: 'Every 6 months', freq1: 'Every year',
       lblPrice: 'Purchase price (THB)', lblYears: 'Years to maturity',
       calcBtn: 'Calculate',
@@ -69,8 +66,7 @@
       cmpDiffBondWins: 'The bond earns {v} more after tax over {n} years',
       cmpDiffDepWins: 'The fixed deposit earns {v} more after tax over {n} years',
       lgTitle: 'Bond log',
-      lblBondName: 'Bond name/series', phBondName: 'e.g. Om Plus',
-      lblPurchDate: 'Purchase date', lblMaturity: 'Maturity date', addBtn: 'Log',
+      addBtn: 'Record a purchase',
       lgEmptyDefault: 'No entries yet',
       logThDate: 'Purchase date', logThName: 'Name/series', logThFace: 'Face value', logThCoupon: 'Interest', logThMaturity: 'Maturity',
       groupSummary: 'Bought {face} · interest {coupon}%/year · paid {freq}',
@@ -78,8 +74,6 @@
       principalIncluded: '(includes principal repayment)', statusGot: 'Received', statusWait: 'Pending',
       alertFace: 'Enter a valid face value', alertPrice: 'Enter a valid purchase price', alertYears: 'Enter a valid number of years to maturity',
       alertCalcFirst: 'Calculate the bond return first', alertDepRate: 'Enter a valid fixed-deposit interest rate',
-      alertBondName: 'Enter the bond name/series', alertDates: 'Enter valid purchase and maturity dates',
-      alertMaturityOrder: 'The maturity date must be after the purchase date', alertFaceCoupon: 'Enter a valid face value and interest rate'
     }
   });
   var t = L.t;
@@ -141,32 +135,15 @@
   var FREQ_KEY = { 1: 'freq1', 2: 'freq2', 4: 'freq4Short' };
   function freqLabel(freq) { var k = FREQ_KEY[freq]; return k ? t(k) : ''; }
 
-  function addLog() {
-    var name = ($('lgName').value || '').trim();
-    var purchDate = parseYMD($('lgPurchDate').value), maturity = parseYMD($('lgMaturity').value);
-    var face = num($('lgFace').value), coupon = num($('lgCoupon').value), freq = num($('lgFreq').value);
-    if (!name) { alert(t('alertBondName')); return; }
-    if (!purchDate || !maturity) { alert(t('alertDates')); return; }
-    if (!(maturity > purchDate)) { alert(t('alertMaturityOrder')); return; }
-    if (!isFinite(face) || face <= 0 || !isFinite(coupon) || coupon < 0) { alert(t('alertFaceCoupon')); return; }
-    editLog(function (log) {
-      var ts = Date.now(); while (log.some(function (r) { return r && r.ts === ts; })) ts++;
-      log.push({ name: name, purchDate: $('lgPurchDate').value, maturity: $('lgMaturity').value, face: face, coupon: coupon, freq: freq, ts: ts });
-    });
-    $('lgName').value = ''; $('lgFace').value = 100000; $('lgCoupon').value = 3;
-    $('lgPurchDate').value = ''; $('lgMaturity').value = '';
-    renderLog();
-    renderBondNameList();
-  }
 
   function renderLog() {
     var log = loadLog(), box = $('lgBox');
     if (!log.length) { box.innerHTML = '<div class="log-empty">' + t('lgEmptyDefault') + '</div>'; return; }
     var today = new Date();
-    var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + t('logThDate') + '</th><th>' + t('logThName') + '</th><th>' + t('logThFace') + '</th><th>' + t('logThCoupon') + '</th><th>' + t('logThMaturity') + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + t('logThDate') + '</th><th>' + t('logThName') + '</th><th>' + t('logThFace') + '</th><th>' + t('logThCoupon') + '</th><th>' + t('logThMaturity') + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
       html += '<tr><td>' + IC.date(parseYMD(r.purchDate), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
-        '<td>' + r.name + '</td><td>' + baht(r.face) + '</td><td>' + fmt(r.coupon, 2) + '%</td>' +
+        '<td>' + IC.esc(r.name) + '</td><td>' + baht(r.face) + '</td><td>' + fmt(r.coupon, 2) + '%</td>' +
         '<td>' + IC.date(parseYMD(r.maturity), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + t('delTitle') + '" data-ts="' + r.ts + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
@@ -174,47 +151,37 @@
 
     log.forEach(function (r) {
       var sched = couponSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), r.freq, r.face, r.coupon);
-      html += '<div class="log-group-hd">' + r.name + '</div>';
+      html += '<div class="log-group-hd">' + IC.esc(r.name) + '</div>';
       html += '<div class="log-group-sub">' + t('groupSummary', { face: baht(r.face), coupon: fmt(r.coupon, 2), freq: freqLabel(r.freq) }) + '</div>';
       html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + t('schedThDate') + '</th><th>' + t('schedThAmt') + '</th><th>' + t('schedThStatus') + '</th></tr></thead><tbody>';
       sched.forEach(function (row) {
         var got = row.date <= today;
         html += '<tr><td>' + IC.date(row.date, { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
-          '<td>' + baht(row.total) + (row.principal ? ' <span style="color:var(--ome-text-2);font-size:var(--ome-fs-xs)">' + t('principalIncluded') + '</span>' : '') + '</td>' +
+          '<td>' + baht(row.total) + (row.principal ? ' <span class="sub" style="color:var(--ome-text-2);font-size:var(--ome-fs-xs)">' + t('principalIncluded') + '</span>' : '') + '</td>' +
           '<td><span class="badge ' + (got ? 'ok">' + t('statusGot') : '">' + t('statusWait')) + '</span></td></tr>';
       });
       html += '</tbody></table></div>';
     });
 
-    box.innerHTML = html;
+    box.innerHTML = html; IC.ledger(box);
     [].forEach.call(box.querySelectorAll('.log-del'), function (b) {
       b.addEventListener('click', function () {
         var ts = +b.getAttribute('data-ts');
         editLog(function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].ts === ts) a.splice(i, 1); });
-        renderLog(); renderBondNameList();
+        renderLog();
       });
     });
   }
 
   /* ── autocomplete ชื่อพันธบัตรจากประวัติของผู้ใช้เอง (ไม่ hardcode รุ่นจริง — รุ่น/อัตราดอกเบี้ยเปลี่ยนทุกไม่กี่เดือน กรอกผิดกระทบเงินจริง) ── */
-  function bondNamesFromLog() {
-    var seen = {}, names = [];
-    loadLog().forEach(function (r) { if (!seen[r.name]) { seen[r.name] = 1; names.push(r.name); } });
-    return names;
-  }
-  function renderBondNameList() {
-    var el = $('bondNameList'); if (!el) return;
-    el.innerHTML = bondNamesFromLog().map(function (n) { return '<option value="' + n.replace(/"/g, '&quot;') + '">'; }).join('');
-  }
 
   function init() {
     applyStaticI18n();
     IC.subnav($('ivSubRow'), 'gov-bond');
     $('bfCalcBtn').addEventListener('click', doCalc);
     $('cmpBtn').addEventListener('click', doCompare);
-    $('lgAdd').addEventListener('click', addLog);
+    document.addEventListener('invest:buy', renderLog);
     renderLog();
-    renderBondNameList();
     doCalc(); /* แสดงผลตั้งต้นทันที */
     IC.onLang(function () {
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'gov-bond');
@@ -222,7 +189,7 @@
       if ($('cmpOut').style.display !== 'none') doCompare();
       renderLog();
     });
-    if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { renderLog(); renderBondNameList(); });
+    if (window.TanotData && window.TanotData.onChange) window.TanotData.onChange(function () { renderLog(); });
   }
   init();
 })();

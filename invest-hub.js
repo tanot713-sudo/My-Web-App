@@ -25,8 +25,7 @@
       assetsTitle: 'รายการ', assetsEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', clsEmpty: 'ยังไม่มีรายการในหมวดนี้', addRow: 'ลงรายการซื้อ',
       colAria: 'ตัวเลขใต้มูลค่า', colDay: 'วันนี้', colPl: 'กำไร', colShare: 'สัดส่วน',
       idxAria: 'ชนิดสินทรัพย์', idxAll: 'ทั้งหมด', idxStock: 'หุ้น', idxFund: 'กองทุน', idxGold: 'ทอง คริปโต', idxFixed: 'พันธบัตร สลาก',
-      buyGsb: 'สลากออมสิน', buyBaac: 'สลาก ธ.ก.ส.', buyBond: 'พันธบัตร',
-      srcManual: 'กรอกเอง', srcCost: 'ราคาทุน', srcAsOf: 'ณ {d}', noFxCell: 'ไม่มีอัตรา',
+            srcManual: 'กรอกเอง', srcCost: 'ราคาทุน', srcAsOf: 'ณ {d}', noFxCell: 'ไม่มีอัตรา',
       marketTitle: 'ตลาด', marketLive: '{live}/{n} ราคาล่าสุด', marketNoLive: 'ยังดึงราคาไม่ได้ — แสดงจากแคชหรือรอใหม่ภายหลัง',
       groupThai: 'หุ้นไทย', groupGlobal: 'หุ้นต่างประเทศ & Bitcoin', groupCommod: 'โภคภัณฑ์',
       gearLabel: 'เลือกสัญลักษณ์ที่แสดง', tickerEmpty: 'ยังไม่ได้เลือกสัญลักษณ์',
@@ -53,8 +52,7 @@
       assetsTitle: 'Holdings', assetsEmpty: 'No investment assets yet', clsEmpty: 'Nothing in this section yet', addRow: 'Record a purchase',
       colAria: 'Figure under the value', colDay: 'Today', colPl: 'Gain', colShare: 'Share',
       idxAria: 'Asset type', idxAll: 'All', idxStock: 'Stocks', idxFund: 'Funds', idxGold: 'Gold, crypto', idxFixed: 'Bonds, lottery',
-      buyGsb: 'GSB lottery', buyBaac: 'BAAC lottery', buyBond: 'Bonds',
-      srcManual: 'Manual', srcCost: 'At cost', srcAsOf: 'as of {d}', noFxCell: 'No rate',
+            srcManual: 'Manual', srcCost: 'At cost', srcAsOf: 'as of {d}', noFxCell: 'No rate',
       marketTitle: 'Market', marketLive: '{live}/{n} latest prices', marketNoLive: 'Couldn’t fetch prices yet — showing cache, try again later',
       groupThai: 'Thai Stocks', groupGlobal: 'Global Stocks & Bitcoin', groupCommod: 'Commodities',
       gearLabel: 'Choose symbols to show', tickerEmpty: 'No symbols selected',
@@ -134,8 +132,6 @@
   /* ── รายการ: แยกตามชนิด มีผลรวมย่อย แตะแถว = หน้าของตัวนั้น · ตัวเลขบรรทัดสองเลือกได้ วันนี้/กำไร/สัดส่วน ── */
   var IDX = [['all', 'idxAll', null], ['stock', 'idxStock', ['stockTh', 'stockUs']], ['fund', 'idxFund', ['fundTh', 'fundGlobal']], ['gold', 'idxGold', ['gold', 'crypto']], ['fixed', 'idxFixed', ['bond', 'savingsLottery']]];
   var CLS_PAGE = { stockTh: 'invest-stock.html#th', stockUs: 'invest-stock.html#us', crypto: 'invest-bitcoin.html', gold: 'invest-gold.html#gold', fundTh: 'invest-fund.html#th', fundGlobal: 'invest-fund.html#global', bond: 'invest-gov-bond.html', savingsLottery: 'invest-lottery.html#gsb' };
-  var BUY = [['stockTh', 'invest-stock.html#th'], ['stockUs', 'invest-stock.html#us'], ['fundTh', 'invest-fund.html?go=logTitle#th'], ['fundGlobal', 'invest-fund.html?go=logTitle#global'], ['gold', 'invest-gold.html?go=logTitle#gold'], ['crypto', 'invest-bitcoin.html?go=pfTitle'],
-    ['buyBond', 'invest-gov-bond.html?go=lgTitle'], ['buyGsb', 'invest-lottery.html?go=lgTitle#gsb'], ['buyBaac', 'invest-lottery.html?go=lgTitle#baac']];
   var idx = 'all';
   function col() { var c = IC.ui.get().hubCol; return c === 'pl' || c === 'share' ? c : 'day'; }
   function metaText(r) {
@@ -155,7 +151,6 @@
     var nw = c.nw, want = IDX.filter(function (x) { return x[0] === idx; })[0][2], html = '';
     $('clsIdx').innerHTML = IDX.map(function (x) { return '<button type="button" class="chip" data-idx="' + x[0] + '" aria-pressed="' + (x[0] === idx) + '">' + esc(t(x[1])) + '</button>'; }).join('');
     [].forEach.call($('colSeg').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-c') === col() ? 'true' : 'false'); });
-    $('addPick').innerHTML = BUY.map(function (b) { return '<a class="btn" href="' + b[1] + '">' + esc(/^buy/.test(b[0]) ? t(b[0]) : Calc.classLabel(b[0], lang())) + '</a>'; }).join('');
     Calc.CLASSES.forEach(function (k) {
       if (want && want.indexOf(k) < 0) return;
       var rows = nw.rows.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return x.r.cls === k; }).sort(function (a, b) { return (b.r.valueThb || 0) - (a.r.valueThb || 0); });
@@ -165,7 +160,10 @@
         return '<a class="iv-row" href="' + esc(r.href) + '"><span class="nm" title="' + esc(nm) + '">' + esc(nm) + '</span><span class="v">' + (r.valueThb == null ? esc(t('noFxCell')) : baht(r.valueThb)) + '</span><span class="m">' + esc(metaText(r)) + '</span><span class="d ' + f.c + '">' + f.x + '</span></a>';
       }).join('');
     });
-    $('assetsBody').innerHTML = html || '<p class="empty-hint">' + esc(t(nw.rows.length ? 'clsEmpty' : 'assetsEmpty')) + '</p>';
+    /* ชนิดที่ยังไม่ได้ถือ: เหลือแค่ทางเข้าไปหน้าของมัน */
+    var none = Calc.CLASSES.filter(function (k) { return (!want || want.indexOf(k) >= 0) && !nw.rows.some(function (r) { return r.cls === k; }); });
+    $('assetsBody').innerHTML = (html || '<p class="empty-hint">' + esc(t(nw.rows.length ? 'clsEmpty' : 'assetsEmpty')) + '</p>') +
+      (none.length ? '<nav class="iv-none">' + none.map(function (k) { return '<a class="btn" href="' + CLS_PAGE[k] + '">' + esc(Calc.classLabel(k, lang())) + '</a>'; }).join('') + '</nav>' : '');
   }
 
   /* ── สัดส่วนตามประเภท: แถวละชนิด แถบสีเดียวเรียงมากไปน้อย ── */
@@ -342,6 +340,8 @@
   IC.onLang(applyLang);
   window.OmeChartTheme.onChange(function () { if (cur) { renderAlloc(cur); renderChart(cur); } });
   if (TD && TD.onChange) TD.onChange(function () { renderAll(); ['thai'].forEach(renderMarketGroup); });
+
+  document.addEventListener('invest:buy', function () { renderAll(); refreshPrices(false); });
 
   L.apply();
   IC.subnav($('ivSubRow'), 'overview');

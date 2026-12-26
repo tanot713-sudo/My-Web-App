@@ -89,6 +89,12 @@
     <div><button class="btn sm" id="goldThRefresh" type="button" data-i18n="refreshPriceBtn">รีเฟรชราคา</button></div>
   </div>
 
+  <!-- สมุดทอง -->
+  <div class="card">
+    <div class="card-head"><h2 data-i18n="logTitle">สมุดทอง</h2><button class="btn sm" type="button" data-buy="gold"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="lgAddBtn">ลงรายการซื้อ</span></button></div>
+    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
+  </div>
+
   <!-- ไฟจราจร -->
   <div class="card">
     <h2 data-i18n="verdictTitle">ถูก/แพงตอนนี้ไหม</h2>
@@ -195,19 +201,6 @@
   </div>
 
   <!-- สมุดทองของฉัน -->
-  <div class="card">
-    <h2 data-i18n="logTitle">สมุดทอง</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lgTypeLabel">ชนิด</label>
-        <select id="lgType"><option value="bar" data-i18n="typeBar">ทองคำแท่ง</option><option value="jewelry" data-i18n="typeJewelry">ทองรูปพรรณ</option></select></div>
-      <div class="field"><label data-i18n="lgUnitLabel">หน่วย</label>
-        <select id="lgUnit"><option value="baht" data-i18n="unitBahtGold">บาททองคำ</option><option value="gram" data-i18n="unitGram">กรัม</option></select></div>
-      <div class="field"><label><span data-i18n="lgAmtLabel">เงินที่จ่าย</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="lgAmt" inputmode="numeric" data-i18n-placeholder="lgAmtPh" placeholder="เช่น 35000"></div>
-      <div class="field"><label><span data-i18n="lgPriceLabel">ราคา/หน่วยที่ซื้อ</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="lgPrice" inputmode="decimal" step="0.01" data-i18n-placeholder="lgPricePh" placeholder="เช่น 70950"></div>
-      <button class="btn sm" id="lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="lgAddBtn">เพิ่ม</span></button>
-    </div>
-    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
-  </div>
 
   <!-- ปัจจัยที่มีผลต่อราคาทองคำ -->
   <div class="card">
@@ -223,6 +216,7 @@
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-gold.js" defer></script>
 <script src="invest-markets.js" defer></script>
 </body>

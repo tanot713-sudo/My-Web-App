@@ -43,9 +43,9 @@
       riskLabel1: 'ตลาดเงิน', riskLabel2: 'ตราสารหนี้ระยะสั้น', riskLabel3: 'ตราสารหนี้ทั่วไป', riskLabel4: 'ผสม (หุ้น+หนี้)',
       riskLabel5: 'หุ้นไทย/ต่างประเทศ', riskLabel6: 'หุ้นเฉพาะกลุ่ม/ประเทศเดียว', riskLabel7: 'ทองคำ/สินค้าโภคภัณฑ์', riskLabel8: 'อนุพันธ์/ทางเลือกซับซ้อน',
       ddTitle: 'ซื้อเพิ่มตอนตลาดย่อ', idxNowLabelTh: 'ดัชนี SET ตอนนี้', idxNowLabelGl: 'ดัชนี S&P500 ตอนนี้', idxAthLabel: 'จุดสูงสุด', ddBtn: 'ดูคำแนะนำ',
-      logTitle: 'สมุดซื้อ', lgFundLabel: 'ชื่อกองทุน', lgCatLabel: 'ประเภท', classField: 'ชนิด', classAcc: 'สะสมมูลค่า', classDiv: 'ปันผล',
+      logTitle: 'สมุดซื้อ', classAcc: 'สะสมมูลค่า', classDiv: 'ปันผล',
       catGeneral: 'ทั่วไป', catRmf: 'RMF', catSsf: 'SSF', catEsg: 'Thai ESG',
-      lgAmtLabel: 'เงินที่ซื้อ (บาท)', lgNavLabel: 'ราคา/หน่วย (NAV)', lgAddBtn: 'เพิ่ม',
+      lgAddBtn: 'ลงรายการซื้อ',
       navNowLabel: 'NAV ปัจจุบัน', navNowPh: 'ราคา/หน่วย',
       lgEmptyDefault: 'ยังไม่มีรายการ',
       elTitle: 'วันที่ขายได้โดยไม่เสียสิทธิ์ภาษี', elBirthYearLabel: 'ปีเกิด', elBirthYearUnit: '(ค.ศ.)',
@@ -64,8 +64,7 @@
       txNotAvail: 'ปีภาษีนี้ไม่มีสิทธิลดหย่อนรายการนี้',
       lgGroupSummary: '{amt} · {units} หน่วย · เฉลี่ย {avg}', lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'วันที่', logThFund: 'กองทุน', logThClass: 'ชนิด', logThAmt: 'เงิน', logThNav: 'NAV', logThUnits: 'หน่วย',
-      alertFundName: 'กรอกชื่อกองทุน', alertLgFields: 'กรอกเงินที่ซื้อ และราคา/หน่วย (NAV) ให้ครบ',
-      elReadyLabel: 'พร้อมขายแล้ว', elReadyDate: '1 ม.ค. {year}', elNeedsBirthYear: 'ใส่ปีเกิดเพื่อตรวจอายุ 55 ปี',
+            elReadyLabel: 'พร้อมขายแล้ว', elReadyDate: '1 ม.ค. {year}', elNeedsBirthYear: 'ใส่ปีเกิดเพื่อตรวจอายุ 55 ปี',
       elEmptyDefault: 'ยังไม่มีรายการซื้อ RMF/SSF/Thai ESG ในสมุดซื้อ — บันทึกก่อนเพื่อดูวันครบกำหนดถือ',
       elSsfNote: 'ถือ 10 ปี นับจากปี {year}',
       elEsgNote: 'ถือ {years} ปี นับจากปี {year}',
@@ -94,9 +93,9 @@
       riskLabel1: 'Money market', riskLabel2: 'Short-term fixed income', riskLabel3: 'General fixed income', riskLabel4: 'Mixed (equity+debt)',
       riskLabel5: 'Thai/foreign equity', riskLabel6: 'Sector/single-country equity', riskLabel7: 'Gold/commodities', riskLabel8: 'Derivatives/complex alternatives',
       ddTitle: 'Buying the dip', idxNowLabelTh: 'SET index now', idxNowLabelGl: 'S&P500 index now', idxAthLabel: 'All-time high', ddBtn: 'Get recommendation',
-      logTitle: 'Purchase log', lgFundLabel: 'Fund name', lgCatLabel: 'Type', classField: 'Class', classAcc: 'Accumulation', classDiv: 'Dividend',
+      logTitle: 'Purchase log', classAcc: 'Accumulation', classDiv: 'Dividend',
       catGeneral: 'General', catRmf: 'RMF', catSsf: 'SSF', catEsg: 'Thai ESG',
-      lgAmtLabel: 'Amount purchased (baht)', lgNavLabel: 'Price/unit (NAV)', lgAddBtn: 'Add',
+      lgAddBtn: 'Record a purchase',
       navNowLabel: 'Current NAV', navNowPh: 'Price/unit',
       lgEmptyDefault: 'No entries yet',
       elTitle: 'Tax-safe sell dates', elBirthYearLabel: 'Birth year', elBirthYearUnit: "(CE)",
@@ -115,8 +114,7 @@
       txNotAvail: 'This deduction is not available in this tax year',
       lgGroupSummary: '{amt} · {units} units · avg {avg}', lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'Date', logThFund: 'Fund', logThClass: 'Class', logThAmt: 'Amount', logThNav: 'NAV', logThUnits: 'Units',
-      alertFundName: 'Enter the fund name', alertLgFields: 'Please fill in the amount purchased and price/unit (NAV)',
-      elReadyLabel: 'Ready to sell', elReadyDate: 'Jan 1, {year}', elNeedsBirthYear: 'Enter birth year to check age 55',
+            elReadyLabel: 'Ready to sell', elReadyDate: 'Jan 1, {year}', elNeedsBirthYear: 'Enter birth year to check age 55',
       elEmptyDefault: 'No RMF/SSF/Thai ESG purchases in your log yet — log one first to see the holding due date',
       elSsfNote: 'Hold 10 years from {year}',
       elEsgNote: 'Hold {years} years from {year}',
@@ -140,7 +138,6 @@
   /* ── อ่าน/เขียน localStorage แบบสด ไม่ถืออาร์เรย์ค้าง ── */
   function loadLog(m) { var a = IC.lsJson(m.logKey); return Array.isArray(a) ? a : []; }
   function editLog(m, fn) { var a = loadLog(m); fn(a); IC.lsSet(m.logKey, a); }
-  function uniqueTs(a) { var ts = Date.now(); while (a.some(function (r) { return r && r.ts === ts; })) ts++; return ts; }
   function navMap() { var o = IC.lsJson(NAV_KEY); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   function getNav(m, name) { var e = navMap()[m.navPrefix + name]; return e && isFinite(e.nav) && e.nav > 0 ? +e.nav : NaN; }
   function setNav(m, name, v) {
@@ -193,18 +190,8 @@
       }).join('') + '</div></div>';
   }
   function logCard(m) {
-    var p = m.p, add;
-    if (m.key === 'th') {
-      add = '<div class="field" style="flex:1 1 160px"><label for="th_lgFund" data-i18n="lgFundLabel"></label><input class="input" type="text" id="th_lgFund" list="th_fundList" placeholder="SCBRMS50"><datalist id="th_fundList"></datalist></div>' +
-        '<div class="field"><label for="th_lgCat" data-i18n="lgCatLabel"></label><select id="th_lgCat"><option value="general" data-i18n="catGeneral"></option><option value="rmf" data-i18n="catRmf"></option><option value="ssf" data-i18n="catSsf"></option><option value="esg" data-i18n="catEsg"></option></select></div>';
-    } else {
-      add = '<div class="field"><label for="gl_lgClass" data-i18n="classField"></label><select id="gl_lgClass"><option value="สะสมมูลค่า" data-i18n="classAcc"></option><option value="ปันผล" data-i18n="classDiv"></option></select></div>';
-    }
-    return '<div class="card"><h2 data-i18n="logTitle"></h2><div class="frow">' + add +
-      '<div class="field"><label for="' + p + 'lgAmt" data-i18n="lgAmtLabel"></label><input class="input" type="number" id="' + p + 'lgAmt" inputmode="numeric" placeholder="3000"></div>' +
-      '<div class="field"><label for="' + p + 'lgNav" data-i18n="lgNavLabel"></label><input class="input" type="number" id="' + p + 'lgNav" inputmode="decimal" step="0.0001" placeholder="12.3456"></div>' +
-      '<button class="btn sm" id="' + p + 'lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="lgAddBtn"></span></button></div>' +
-      '<div id="' + p + 'lgBox"></div></div>';
+    return '<div class="card"><div class="card-head"><h2 data-i18n="logTitle"></h2><button class="btn sm" type="button" data-buy="' + (m.key === 'th' ? 'fundTh' : 'fundGlobal') + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="lgAddBtn"></span></button></div>' +
+      '<div id="' + m.p + 'lgBox"></div></div>';
   }
   function taxCard() {
     function f(id, k, unit, v, extra) { return '<div class="field"' + (extra || '') + '><label for="' + id + '"><span data-i18n="' + k + '"></span>' + (unit ? ' <span class="unit" data-i18n="' + unit + '"></span>' : '') + '</label><input class="input" type="number" id="' + id + '" inputmode="numeric" value="' + v + '" min="0"></div>'; }
@@ -308,13 +295,13 @@
       html += '<div class="nav-row"><label for="' + m.p + 'nav_' + esc(g.name) + '" class="unit">' + esc(t('navNowLabel')) + '</label>' +
         '<input class="input" type="number" inputmode="decimal" step="0.0001" id="' + m.p + 'nav_' + esc(g.name) + '" data-nav="' + esc(g.name) + '" placeholder="' + esc(t('navNowPh')) + '" value="' + (isFinite(cur) ? cur : '') + '"></div>';
     });
-    html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t(m.group === 'fund' ? 'logThFund' : 'logThClass')) + '</th><th>' + esc(t('logThAmt')) + '</th><th>' + esc(t('logThNav')) + '</th><th>' + esc(t('logThUnits')) + '</th><th></th></tr></thead><tbody>';
+    html += '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t(m.group === 'fund' ? 'logThFund' : 'logThClass')) + '</th><th>' + esc(t('logThAmt')) + '</th><th>' + esc(t('logThNav')) + '</th><th>' + esc(t('logThUnits')) + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
       html += '<tr><td>' + IC.date(new Date(r.ts), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
         '<td>' + esc(m.group === 'fund' ? r.fund : classLabel(r.cls)) + '</td><td>' + baht(r.amt) + '</td><td>' + fmt(r.nav, 4) + '</td><td>' + fmt(r.units, 4) + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
-    box.innerHTML = html + '</tbody></table></div>';
+    box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);
   }
   function bindLog(m) {
     var box = $(m.p + 'lgBox');
@@ -333,31 +320,9 @@
       if (g && sp) sp.innerHTML = plText(g, num(el.value));
     });
   }
-  function addLog(m) {
-    var amt = num($(m.p + 'lgAmt').value), nav = num($(m.p + 'lgNav').value), rec;
-    if (m.key === 'th') {
-      var fund = ($('th_lgFund').value || '').trim();
-      if (!fund) { alert(t('alertFundName')); return; }
-      if (!(amt > 0) || !(nav > 0)) { alert(t('alertLgFields')); return; }
-      rec = { fund: fund, cat: $('th_lgCat').value, amt: amt, nav: nav, units: amt / nav };
-    } else {
-      if (!(amt > 0) || !(nav > 0)) { alert(t('alertLgFields')); return; }
-      rec = { cls: $('gl_lgClass').value, amt: amt, nav: nav, units: amt / nav };
-    }
-    editLog(m, function (a) { rec.ts = uniqueTs(a); a.push(rec); });
-    if (m.key === 'th') $('th_lgFund').value = '';
-    $(m.p + 'lgAmt').value = ''; $(m.p + 'lgNav').value = '';
-    afterLogChange(m);
-  }
   function afterLogChange(m) {
     renderLog(m);
-    if (m.key === 'th') { renderFundList(); renderEligibility(); }
-  }
-  function renderFundList() {
-    var el = $('th_fundList'); if (!el) return;
-    var seen = {}, names = [];
-    loadLog(MK.th).forEach(function (r) { if (r.fund && !seen[r.fund]) { seen[r.fund] = 1; names.push(r.fund); } });
-    el.innerHTML = names.map(function (f) { return '<option value="' + esc(f) + '">'; }).join('');
+    if (m.key === 'th') { renderEligibility(); }
   }
 
   /* ══════ วันพร้อมขาย ══════ */
@@ -467,11 +432,11 @@
     var m = MK[key], st = state[key];
     if (st.inited) return; st.inited = true;
     var panel = $('panel-' + key), p = m.p;
-    panel.innerHTML = dcaCard(m) + (key === 'th' ? taxCard() + riskCard() : '') + ddCard(m) + logCard(m) + (key === 'th' ? eligCard() : '');
+    panel.innerHTML = logCard(m) + (key === 'th' ? eligCard() : '') + dcaCard(m) + (key === 'th' ? taxCard() + riskCard() : '') + ddCard(m);
     L.apply(panel);
     $(p + 'calcBtn').addEventListener('click', function () { doCalc(m); });
     $(p + 'ddBtn').addEventListener('click', function () { doDrawdown(m); });
-    $(p + 'lgAdd').addEventListener('click', function () { addLog(m); });
+    document.addEventListener('invest:buy', function () { afterLogChange(m); });
     bindLog(m);
     $(m.p + 'lgBox').addEventListener('focusout', function (e) {
       if (pendingLog[m.key] && e.target.getAttribute && e.target.getAttribute('data-nav') != null) { pendingLog[m.key] = false; setTimeout(function () { renderLog(m); }, 0); }
@@ -479,7 +444,7 @@
     renderLog(m);
     doCalc(m, true);
     if (key === 'th') {
-      renderRiskScale(); renderFundList(); renderEligibility();
+      renderRiskScale(); renderEligibility();
       $('txBtn').addEventListener('click', doTaxCalc);
       $('txFromLogBtn').addEventListener('click', doTaxFromLog);
       $('txProjBtn').addEventListener('click', doTaxProject);
@@ -530,6 +495,6 @@
       if (a && a.getAttribute && a.getAttribute('data-nav') != null && $('panel-' + k).contains(a)) { pendingLog[k] = true; return; }
       renderLog(MK[k]);
     });
-    if (state.th.inited) { renderFundList(); renderEligibility(); }
+    if (state.th.inited) { renderEligibility(); }
   });
 })();

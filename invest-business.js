@@ -30,8 +30,8 @@
       ideasTitle: 'ไอเดีย',
       ideaBackBtn: 'ไอเดียทั้งหมด',
       calcTitle: 'จุดคุ้มทุน',
-      lblStartup: 'เงินลงทุนเริ่มต้น', lblFixed: 'ต้นทุนคงที่ต่อเดือน', lblPrice: 'ราคาขายเฉลี่ย/หน่วย',
-      lblVar: 'ต้นทุนผันแปร/หน่วย', lblVol: 'ขายได้/เดือน',
+      lblStartup: 'เงินลงทุนเริ่มต้น (฿)', lblFixed: 'ต้นทุนคงที่/เดือน (฿)', lblPrice: 'ราคาขาย/หน่วย (฿)',
+      lblVar: 'ต้นทุน/หน่วย (฿)', lblVol: 'ขายได้/เดือน',
       calcBtn: 'คำนวณ',
       lblProfitUnit: 'กำไรต่อหน่วย', lblBreakeven: 'จุดคุ้มทุน', unitPerMonth: 'หน่วย/เดือน',
       lblProjected: 'กำไร/ขาดทุนคาดการณ์', subProjected: 'ต่อเดือน ที่ปริมาณคาดหวัง', lblPayback: 'ระยะเวลาคืนทุน',
@@ -41,7 +41,7 @@
       chkContract: 'สัญญาจ้างไม่ห้ามทำธุรกิจนี้',
       chkTime: 'มีเวลาพอนอกงานประจำ',
       chkLicense: 'มีใบอนุญาตครบ หรือไม่ต้องใช้',
-      ynYes: 'ใช่', ynNo: 'ยัง', lblOwnCapital: 'ทุนที่มีอยู่จริงตอนนี้', phOwnCapital: 'เช่น 25000', chkBtn: 'ตรวจเช็กลิสต์',
+      ynYes: 'ใช่', ynNo: 'ยัง', lblOwnCapital: 'ทุนที่มีตอนนี้ (฿)', phOwnCapital: 'เช่น 25000', chkBtn: 'ตรวจเช็กลิสต์',
       logTitle: 'ไอเดียที่กำลังพิจารณา',
       lblIdeaName: 'ชื่อไอเดีย', phIdeaName: 'เช่น ขายขนม', addBtn: 'บันทึกไอเดียนี้',
       logEmptyDefault: 'ยังไม่มีไอเดียที่บันทึก',
@@ -71,8 +71,8 @@
       ideasTitle: 'Ideas',
       ideaBackBtn: 'All ideas',
       calcTitle: 'Break-even',
-      lblStartup: 'Startup capital', lblFixed: 'Fixed cost per month', lblPrice: 'Average selling price/unit',
-      lblVar: 'Variable cost/unit', lblVol: 'Sales/month',
+      lblStartup: 'Startup capital (฿)', lblFixed: 'Fixed cost/month (฿)', lblPrice: 'Price/unit (฿)',
+      lblVar: 'Cost/unit (฿)', lblVol: 'Sales/month',
       calcBtn: 'Calculate',
       lblProfitUnit: 'Profit per unit', lblBreakeven: 'Break-even point', unitPerMonth: 'units/month',
       lblProjected: 'Projected profit/loss', subProjected: 'per month, at expected volume', lblPayback: 'Payback period',
@@ -82,7 +82,7 @@
       chkContract: 'My employment contract allows it',
       chkTime: 'Enough time outside my job',
       chkLicense: 'Licences in place, or not needed',
-      ynYes: 'Yes', ynNo: 'Not yet', lblOwnCapital: 'Capital you actually have now', phOwnCapital: 'e.g. 25000', chkBtn: 'Check the checklist',
+      ynYes: 'Yes', ynNo: 'Not yet', lblOwnCapital: 'Capital now (฿)', phOwnCapital: 'e.g. 25000', chkBtn: 'Check the checklist',
       logTitle: 'Ideas under review',
       lblIdeaName: 'Idea name', phIdeaName: 'e.g. online snacks', addBtn: 'Save this idea',
       logEmptyDefault: 'No ideas logged yet',
@@ -434,16 +434,16 @@
   function renderLog() {
     var log = loadLog(), box = $('bzLogBox');
     if (!log.length) { box.innerHTML = '<div class="log-empty">' + t('logEmptyDefault') + '</div>'; return; }
-    var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + t('logThIdea') + '</th><th>' + t('logThStartup') + '</th><th>' + t('logThBreakeven') + '</th><th>' + t('logThPayback') + '</th><th>' + t('logThProjected') + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table right ledger" data-heads="1"><thead><tr><th>' + t('logThIdea') + '</th><th>' + t('logThStartup') + '</th><th>' + t('logThBreakeven') + '</th><th>' + t('logThPayback') + '</th><th>' + t('logThProjected') + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
-      html += '<tr><td>' + r.name + '</td><td>' + baht(r.startup) + '</td>' +
+      html += '<tr><td>' + IC.esc(r.name) + '</td><td>' + baht(r.startup) + '</td>' +
         '<td>' + (isFinite(r.breakevenUnits) ? fmt(r.breakevenUnits, 1) : '—') + '</td>' +
         '<td>' + (isFinite(r.paybackMonths) ? fmt(r.paybackMonths, 1) : '—') + '</td>' +
         '<td class="' + (r.monthlyProfitAtVol >= 0 ? 'up' : 'dn') + '">' + (isFinite(r.monthlyProfitAtVol) ? ((r.monthlyProfitAtVol >= 0 ? '+' : '−') + baht(Math.abs(r.monthlyProfitAtVol))) : '—') + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + t('delTitle') + '" data-ts="' + r.ts + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
     html += '</tbody></table></div>';
-    box.innerHTML = html;
+    box.innerHTML = html; IC.ledger(box);
     [].forEach.call(box.querySelectorAll('.log-del'), function (b) {
       b.addEventListener('click', function () {
         var ts = +b.getAttribute('data-ts');

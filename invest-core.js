@@ -653,7 +653,16 @@
   }
   function paperCandles() { var CT = window.OmeChartTheme, o = CT.candles(); o.upColor = CT.get().surface; o.borderVisible = true; return o; }
 
+  /* ตาราง .ledger ในกล่อง → ป้ายกำกับแต่ละช่องจากหัวตาราง (จอแคบ theme.css วางเป็นแถวสมุด) · สองช่องแรกไม่ต้องมีป้าย */
+  function ledger(box) {
+    [].forEach.call(box.querySelectorAll('.table.ledger'), function (tb) {
+      var th = [].map.call(tb.querySelectorAll('thead th'), function (e) { return e.textContent; });
+      [].forEach.call(tb.querySelectorAll('tbody tr'), function (tr) { [].forEach.call(tr.children, function (td, i) { if (i >= (+tb.dataset.heads || 2) && th[i] && td.colSpan < 2) td.setAttribute('data-l', th[i]); }); });
+    });
+  }
+
   window.InvestCore = {
+    ledger: ledger,
     lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
     lsJson: lsJson, lsSet: lsSet, getLang: getLang,

@@ -268,6 +268,7 @@ const PRECACHE = [
   './invest.html',
   './invest-calc.js',
   './invest-core.js',
+  './invest-buy.js',
   './invest-hub.js',
   './invest-stock.html',
   './invest-stock.js',

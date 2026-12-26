@@ -118,9 +118,7 @@
   "ynNo": "ยัง",
   "checkBtn": "ตรวจเช็กลิสต์",
   "pfTitle": "พอร์ต Bitcoin",
-  "lblPfQty": "จำนวน BTC",
-  "lblPfCost": "ราคาต้นทุน/BTC",
-  "pfAddBtn": "เพิ่มเข้าพอร์ต",
+      "pfAddBtn": 'ลงรายการซื้อ',
   "pfEmptyDefault": "ยังไม่มี BTC ในพอร์ต",
   "pfEmptyAlt": "ยังไม่มี BTC ในพอร์ต — คำนวณด้านบนแล้วกด \"บันทึกเข้าพอร์ต\"",
   "pfColQty": "จำนวน BTC",
@@ -131,8 +129,7 @@
   "pfSellBtnTitle": "เช็กควรขาย?",
   "pfSellBtn": "ควรขาย?",
   "pfDelTitle": "ลบ",
-  "alertPfInvalid": "กรอกจำนวน BTC และราคาต้นทุนให้ถูกต้อง",
-  "dcaTitle": "แผนออม Bitcoin",
+    "dcaTitle": "แผนออม Bitcoin",
   "lblDcaPmt": "ออมเดือนละ (USD)",
   "lblDcaStart": "ราคา BTC เริ่มต้น (USD)",
   "phDcaStart": "รอราคาวันนี้…",
@@ -395,9 +392,7 @@
   "ynNo": "Not yet",
   "checkBtn": "Check the checklist",
   "pfTitle": "Bitcoin holdings",
-  "lblPfQty": "BTC amount",
-  "lblPfCost": "Cost per BTC",
-  "pfAddBtn": "Add to portfolio",
+      "pfAddBtn": 'Record a purchase',
   "pfEmptyDefault": "No BTC in your portfolio yet",
   "pfEmptyAlt": "No BTC in your portfolio yet — calculate above then press \"Save to portfolio\"",
   "pfColQty": "BTC amount",
@@ -408,8 +403,7 @@
   "pfSellBtnTitle": "Check should I sell?",
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
-  "alertPfInvalid": "Enter a valid BTC amount and cost price",
-  "dcaTitle": "Bitcoin savings plan",
+    "dcaTitle": "Bitcoin savings plan",
   "lblDcaPmt": "Monthly savings (USD)",
   "lblDcaStart": "Starting BTC price (USD)",
   "phDcaStart": "Loading price…",
@@ -1003,14 +997,14 @@
   function renderPf() {
     var pf = loadPf(), box = $('pfBox');
     if (!pf.length) { box.innerHTML = '<div class="pf-empty">' + esc(t('pfEmptyAlt')) + '</div>'; return; }
-    var html = '<div class="table-wrap"><table class="table pf-table"><thead><tr><th>' + esc(t('pfColQty')) + '</th><th>' + esc(t('pfColCost')) + '</th><th>' + esc(t('pfColCur')) + '</th><th>' + esc(t('pfColPl')) + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table pf-table ledger" data-heads="1"><thead><tr><th>' + esc(t('pfColQty')) + '</th><th>' + esc(t('pfColCost')) + '</th><th>' + esc(t('pfColCur')) + '</th><th>' + esc(t('pfColPl')) + '</th><th></th></tr></thead><tbody>';
     pf.forEach(function (h) {
       html += '<tr data-ts="' + esc(h.ts) + '"><td>' + fmt(h.qty, 6) + '</td><td>' + fmt(h.cost) + '</td>' +
         '<td><input type="number" class="input pf-price" inputmode="decimal" step="0.01" placeholder="' + esc(t('pfPricePh')) + '" value="' + (h.cur != null ? h.cur : '') + '"></td>' +
         '<td class="pf-pl">—</td><td class="pf-actions"><button class="btn sm pf-sell" type="button" title="' + esc(t('pfSellBtnTitle')) + '">' + esc(t('pfSellBtn')) + '</button><button class="btn sm ghost icon pf-del" type="button" title="' + esc(t('pfDelTitle')) + '" aria-label="' + esc(t('pfDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>' +
         '<tr class="pf-sellrow" data-sr="' + esc(h.ts) + '"><td colspan="5"></td></tr>';
     });
-    box.innerHTML = html + '</tbody></table></div>';
+    box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);
     [].forEach.call(box.querySelectorAll('tr[data-ts]'), function (tr) {
       var ts = Number(tr.getAttribute('data-ts')), h = pf.filter(function (x) { return x.ts === ts; })[0];
       var inp = tr.querySelector('.pf-price'), cell = tr.querySelector('.pf-pl');
@@ -1042,12 +1036,6 @@
       });
       upd();
     });
-  }
-  function addHolding() {
-    var qty = num($('pfQty').value), cost = num($('pfCost').value);
-    if (!isFinite(qty) || qty <= 0 || !isFinite(cost) || cost <= 0) { alert(t('alertPfInvalid')); return; }
-    editPf(function (pf) { pf.push({ qty: qty, cost: cost, ts: uniqueTs(pf) }); });
-    $('pfQty').value = ''; $('pfCost').value = ''; renderPf();
   }
 
   /* ── เช็กลิสต์ก่อนเข้าไม้ (GO/NO-GO) — เสี่ยง ≤ 1% + ห้ามเลเวอเรจ ── */
@@ -1133,7 +1121,7 @@
       btn.classList.add('on', val);
     });
     $('checkBtn').addEventListener('click', doChecklist);
-    $('pfAdd').addEventListener('click', addHolding);
+    document.addEventListener('invest:buy', renderPf);
     $('dcaBtn').addEventListener('click', doDCA);
     $('aiSumBtn').addEventListener('click', doAiSummary);
     var fxc = IC.lsJson(Calc.FX_KEY); if (fxc && isFinite(fxc.rate)) { fxRate = fxc.rate; $('fxRate').value = fxc.rate.toFixed(2); }

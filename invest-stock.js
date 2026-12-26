@@ -306,8 +306,7 @@
   "updatedAgo": "อัปเดต {age}",
   "pfAddShort": "เข้าพอร์ต",
   "newsSaved": "ข่าวที่บันทึกไว้ {age}",
-  "addedPf": "เพิ่ม {sym} เข้าพอร์ตแล้ว",
-  "showLess": "ย่อรายการ",
+    "showLess": "ย่อรายการ",
   "showAll": "ดูทั้งหมด ({n})",
   "heldValue": "มูลค่า",
   "avgCost": "ต้นทุนเฉลี่ย",
@@ -397,11 +396,7 @@
   "saveToPortfolioBtn": "บันทึกเข้าพอร์ต",
   "checklistTitle": "ตรวจก่อนซื้อ",
   "checkBtn": "ตรวจเช็กลิสต์",
-  "pfSymLabel": "ชื่อหุ้น",
-  "pfSharesLabel": "จำนวนหุ้น",
-  "pfCostLabel": "ราคาต้นทุน/หุ้น",
-  "pfAddBtn": "เพิ่มเข้าพอร์ต",
-  "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
+          "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
   "pfThPl": "กำไร/ขาดทุน",
   "pfSellBtn": "ควรขาย?",
   "pfDelTitle": "ลบ",
@@ -592,8 +587,7 @@
   "updatedAgo": "Updated {age}",
   "pfAddShort": "Portfolio",
   "newsSaved": "Saved {age}",
-  "addedPf": "Added {sym} to portfolio",
-  "showLess": "Show fewer",
+    "showLess": "Show fewer",
   "showAll": "Show all ({n})",
   "heldValue": "Value",
   "avgCost": "Average cost",
@@ -692,11 +686,7 @@
   "saveToPortfolioBtn": "Save to Portfolio",
   "checklistTitle": "Pre-buy check",
   "checkBtn": "Run Checklist",
-  "pfSymLabel": "Ticker",
-  "pfSharesLabel": "Shares",
-  "pfCostLabel": "Cost/share",
-  "pfAddBtn": "Add to Portfolio",
-  "pfEmptyDefault": "No holdings yet",
+          "pfEmptyDefault": "No holdings yet",
   "pfThPl": "P/L",
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
@@ -1607,27 +1597,6 @@
     }, function () { if (view.sym === sym) box.innerHTML = '<div class="callout warn">' + t('sellFetchFail', { sym: esc(sym) }) + '</div>'; });
   }
 
-  /* ── กล่องเพิ่มเข้าพอร์ต ── */
-  var pfMkt = 'th';
-  function setPfMkt(m) {
-    pfMkt = m; $('pfCcy').textContent = '(' + MARKETS[m].cur + ')'; $('pfSym').placeholder = MARKETS[m].defSym;
-    [].forEach.call($('pfMkt').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.mkt === m)); });
-  }
-  function openAdd(sym) {
-    $('pfForm').reset(); $('pfMsg').textContent = ''; setPfMkt(market); $('pfSym').value = sym || '';
-    $('pfDlg').showModal(); $(sym ? 'pfShares' : 'pfSym').focus();
-  }
-  function submitAdd(e) {
-    e.preventDefault();
-    var raw = $('pfSym').value, sym = norm(raw), shares = num($('pfShares').value), cost = num($('pfCost').value);
-    if (/\.BK\s*$/i.test(raw)) setPfMkt('th');
-    if (!sym) { $('pfMsg').textContent = t('alertEnterSym'); $('pfSym').focus(); return; }
-    if (!(shares > 0) || !(cost > 0)) { $('pfMsg').textContent = t('alertEnterValid'); $(shares > 0 ? 'pfCost' : 'pfShares').focus(); return; }
-    addHolding(pfMkt, sym, shares, cost); $('pfDlg').close();
-    window.tanotToast(t('addedPf', { sym: sym }), 'ok');
-    if (view.sym) renderHeld(); else { renderHome(); refreshQuotes(); }
-  }
-
   /* ══ หน้ารวม ↔ รายละเอียด: อยู่ใน URL (?sym=PTT#th) เพื่อให้ปัดกลับ/รีเฟรช/ลิงก์จากหน้าอื่นใช้ได้ ══ */
   var homeScroll = 0, tabsApi = null, marketReady = false, searched = false;
   function applyMarket(key) {
@@ -1731,11 +1700,9 @@
     $('goScan').addEventListener('click', function () { history.pushState(null, '', '#scan'); tabsApi.show('scan'); });
     $('demoBtn').addEventListener('click', function () { go(market, null, false, { demo: true }); });
     /* กล่องเพิ่มหุ้น */
-    $('pfOpen').addEventListener('click', function () { openAdd(''); });
-    $('pfAddThis').addEventListener('click', function () { openAdd(view.sym); });
-    $('pfMkt').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b) setPfMkt(b.dataset.mkt); });
-    $('pfCancel').addEventListener('click', function () { $('pfDlg').close(); });
-    $('pfForm').addEventListener('submit', submitAdd);
+    $('pfOpen').addEventListener('click', function () { window.InvestBuy.open({ kinds: ['stockTh', 'stockUs'] }); });
+    $('pfAddThis').addEventListener('click', function () { window.InvestBuy.open({ kind: market === 'us' ? 'stockUs' : 'stockTh', sym: view.sym }); });
+    document.addEventListener('invest:buy', function () { if (view.sym) renderHeld(); else { renderHome(); refreshQuotes(); } });
     /* รายละเอียด */
     $('backBtn').addEventListener('click', goBack);
     $('watchBtn').addEventListener('click', toggleWatch);
@@ -1790,7 +1757,6 @@
           if ($('riskResult').classList.contains('show')) doCalc();
           if ($('checkResult').style.display === 'block') doChecklist();
         } else renderHome();
-        setPfMkt(pfMkt);
         if (liveUIArgs) setLiveUI(liveUIArgs[0], liveUIArgs[1], liveUIArgs[2]);
       }
       $('crumbHere').textContent = tabTitle();

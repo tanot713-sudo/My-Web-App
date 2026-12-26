@@ -44,7 +44,7 @@
 .pf-table input{width:90px;text-align:right}
 .pf-table th:not(:first-child),.pf-table td:not(:first-child){text-align:right}
 .pf-pl.up{font-weight:700}.pf-pl.down{color:var(--ome-err-ink);font-weight:700}
-.pf-actions{display:flex;gap:6px;justify-content:flex-end}
+.pf-actions{white-space:nowrap}
 .pf-sellrow td{padding:0 14px 12px;white-space:normal;overflow-wrap:anywhere}
 .table tbody tr.pf-sellrow:hover td{background:transparent}
 .sell-detail{width:1px;min-width:100%;box-sizing:border-box}
@@ -142,6 +142,12 @@
     </details>
   </div>
 
+  <!-- พอร์ต -->
+  <div class="card">
+    <div class="card-head"><h2 data-i18n="pfTitle">พอร์ต Bitcoin</h2><button class="btn sm" type="button" data-buy="crypto"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddBtn">ลงรายการซื้อ</span></button></div>
+    <div id="pfBox"><div class="pf-empty" data-i18n="pfEmptyDefault">ยังไม่มี BTC ในพอร์ต</div></div>
+  </div>
+
   <!-- ดัชนีความกลัว-ความโลภ -->
   <div class="card">
     <h2><span data-i18n="fngTitle">ดัชนีความกลัว-โลภ</span></h2>
@@ -229,15 +235,6 @@
   </div>
 
   <!-- พอร์ต -->
-  <div class="card">
-    <h2 data-i18n="pfTitle">พอร์ต Bitcoin</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblPfQty">จำนวน BTC</label><input type="number" id="pfQty" inputmode="decimal" step="0.000001" placeholder="0.05"></div>
-      <div class="field"><label data-i18n="lblPfCost">ราคาต้นทุน/BTC</label><input type="number" id="pfCost" inputmode="decimal" step="0.01" placeholder="65000"></div>
-      <button class="btn sm" id="pfAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</span></button>
-    </div>
-    <div id="pfBox"><div class="pf-empty" data-i18n="pfEmptyDefault">ยังไม่มี BTC ในพอร์ต</div></div>
-  </div>
 
   <!-- ออม Bitcoin แบบ DCA -->
   <div class="card">
@@ -267,6 +264,7 @@
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-bitcoin.js" defer></script>
 </body>
 </html>

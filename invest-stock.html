@@ -486,27 +486,9 @@
 
 </main>
 
-<dialog class="dialog dialog-form" id="pfDlg" aria-labelledby="pfDlgTitle">
-  <form method="dialog" id="pfForm" novalidate>
-    <div class="dialog-head"><h2 id="pfDlgTitle" data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</h2></div>
-    <div class="dialog-body">
-      <div><div class="segmented" id="pfMkt" role="group" data-i18n-aria="mktAria" aria-label="ตลาด"><button type="button" data-mkt="th" aria-pressed="true" data-i18n="tabTh">หุ้นไทย</button><button type="button" data-mkt="us" aria-pressed="false" data-i18n="tabUs">หุ้นต่างประเทศ</button></div></div>
-      <div class="field"><label for="pfSym" data-i18n="pfSymLabel">ชื่อหุ้น</label><input type="text" id="pfSym" placeholder="PTT" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
-      <div class="frow">
-        <div class="field"><label for="pfShares" data-i18n="pfSharesLabel">จำนวนหุ้น</label><input type="number" id="pfShares" inputmode="decimal" step="any" placeholder="100"></div>
-        <div class="field"><label for="pfCost"><span data-i18n="pfCostLabel">ราคาต้นทุน/หุ้น</span> <span class="unit" id="pfCcy">(฿)</span></label><input type="number" id="pfCost" inputmode="decimal" step="any" placeholder="35.50"></div>
-      </div>
-      <p class="form-msg" id="pfMsg" role="alert"></p>
-    </div>
-    <div class="dialog-foot">
-      <button class="btn" type="button" id="pfCancel" data-i18n="cancelBtn">ยกเลิก</button>
-      <button class="btn primary" type="submit" id="pfAdd" data-i18n="pfAddBtn">เพิ่มเข้าพอร์ต</button>
-    </div>
-  </form>
-</dialog>
-
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-stock.js" defer></script>
 <script src="invest-scan.js" defer></script>
 <script src="invest-paper.js" defer></script>
