@@ -90,11 +90,11 @@ function drum(id, sr) {
 }
 function buf(kind, id) {
   const k = kind + id; if (bufs.has(k)) return bufs.get(k);
-  const data = { piano, guitar, khim: guitar, ranat, khong, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
+  const data = { piano, guitar, khim: guitar, uke: guitar, ranat, khong, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
 }
 /* เสียงอัดจริง: เปียโน/กีตาร์มีไฟล์ทุก 3 ครึ่งเสียง โน้ตระหว่างนั้นเปลี่ยนความเร็วจากไฟล์ที่ใกล้สุด */
 const near = (m, lo, hi) => Math.max(lo, Math.min(hi, lo + 3 * Math.round((m - lo) / 3)));
-const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : kind === 'khong' ? near(id, 60, 87) : kind === 'khim' ? near(id, 51, 78) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
+const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : kind === 'khong' ? near(id, 60, 87) : kind === 'khim' ? near(id, 51, 78) : kind === 'uke' ? near(id, 60, 78) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
 function bytes(k) {
   if (!files.has(k)) files.set(k, fetch(`assets/music/${k}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => { files.delete(k); return null; }));
   return files.get(k);
@@ -121,10 +121,10 @@ export const ready = () => real.size; // จำนวนเสียงจริ
 export const now = (e) => (ctx ? ctx.currentTime - (e && e.timeStamp ? Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) : 0) : 0);
 /* เสียงที่สั่งไปแล้วกว่าจะออกลำโพงช้าเท่าไร (เครื่องบอกเอง) */
 export const delay = () => (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0;
-/** when = เวลาเสียงที่ให้เริ่ม (0 = ทันที) · คืนฟังก์ชันหยุด */
-export function play(kind, id, vol = 1, pan = 0, when = 0) {
+/** when = เวลาเสียงที่ให้เริ่ม (0 = ทันที) · until = เวลาที่ให้หยุดเอง · คืนฟังก์ชันหยุด */
+export function play(kind, id, vol = 1, pan = 0, when = 0, until = 0) {
   if (!unlock()) return () => {};
   const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  const k = base(kind, id), q = real.get(kind + '-' + k); s.buffer = q ? q.b : buf(kind, id); if (q && kind !== 'drum') s.playbackRate.value = 2 ** ((id - k) / 12); g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(when, q ? q.at : 0);
+  const k = base(kind, id), q = real.get(kind + '-' + k); s.buffer = q ? q.b : buf(kind, id); if (q && kind !== 'drum') s.playbackRate.value = 2 ** ((id - k) / 12); g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(when, q ? q.at : 0); if (until) { g.gain.setTargetAtTime(0, until, .04); s.stop(until + .3); }
   return (sec = .12) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, sec / 3); s.stop(t + sec * 3); };
 }

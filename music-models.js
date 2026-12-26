@@ -103,53 +103,53 @@ export function piano() {
     update(dt) { let busy = false; keys.forEach((k) => { if (Math.abs(k.a - k.to) > .002) { k.a += (k.to - k.a) * Math.min(1, dt * (k.to ? 45 : 22)); busy = true; } else k.a = k.to; k.rotation.x = k.a * (k.white ? .055 : .075); }); return busy; } };
 }
 
-/* ═════════ กีตาร์โปร่ง ═════════ */
-export const SCALE = 6.45, NUT = 4.85, SADDLE = NUT - SCALE, fretY = (n) => NUT - SCALE * (1 - 2 ** (-n / 12));
-export function guitar() {
+/* ═════════ กีตาร์โปร่ง · อูคูเลเล่ (uke = true: สี่สาย คอกว้างและสั้นเทียบกับตัว หย่องต่ำลง ต่อคอที่เฟรต 12) ═════════ */
+export function guitar(uke) {
+  const SCALE = uke ? 7.26 : 6.45, NUT = uke ? 4.91 : 4.85, SADDLE = NUT - SCALE, fretY = (n) => NUT - SCALE * (1 - 2 ** (-n / 12)), N = uke ? 4 : 6, ALL = Array.from({ length: N }, (_, i) => i), HALF = N / 2;
   const g = new T.Group(), half = [[.45, 1.27], [.95, 1.17], [1.34, .82], [1.45, .35], [1.36, -.15], [1.24, -.62], [1.3, -1.05], [1.58, -1.55], [1.9, -2.1], [2, -2.65], [1.82, -3.2], [1.32, -3.6], [.65, -3.77]];
   const loop = [V(0, 1.28, 0), ...half.map(([x, y]) => V(x, y, 0)), V(0, -3.8, 0), ...half.slice().reverse().map(([x, y]) => V(-x, y, 0))], curve = new T.CatmullRomCurve3(loop, true, 'centripetal');
-  const pts = dedupe(curve.getPoints(150).map((p) => P(p.x, p.y))), hy = -.13, hr = .5, circ = (r, y = hy) => { const s = new T.Path(); s.absarc(0, y, r, 0, PI * 2); return s.getPoints(48); };
-  const spruce = lacquer('#ffffff', { map: wood('#c98540', '#8a4d1c', 150, .38), roughness: .5, clearcoatRoughness: .16 }), maho = lacquer('#ffffff', { map: wood('#7a3a1e', '#3b160a', 70, .6), clearcoatRoughness: .12 }), rose = std('#ffffff', .82, 0, { envMapIntensity: .35, map: wood('#3a2118', '#1a0c08', 60, .7) }), bone = std('#f3ead2', .4), D = 1.06;
+  const pts = dedupe(curve.getPoints(150).map((p) => P(p.x, p.y))), hy = uke ? -.62 : -.13, hr = .5, circ = (r, y = hy) => { const s = new T.Path(); s.absarc(0, y, r, 0, PI * 2); return s.getPoints(48); };
+  const spruce = lacquer('#ffffff', { map: uke ? wood('#a85a2a', '#5e2a10', 110, .55) : wood('#c98540', '#8a4d1c', 150, .38), roughness: .5, clearcoatRoughness: .16 }), maho = lacquer('#ffffff', { map: wood('#7a3a1e', '#3b160a', 70, .6), clearcoatRoughness: .12 }), rose = std('#ffffff', .82, 0, { envMapIntensity: .35, map: wood('#3a2118', '#1a0c08', 60, .7) }), bone = std('#f3ead2', .4), D = 1.06;
   const neckW = lacquer('#6e3a20', { roughness: .5 });
   add(g, slab(shape(pts, [circ(hr)]), .035), spruce, 0, 0, 0); add(g, slab(shape(pts, [inset(pts, .035)]), D), maho, 0, 0, -D); add(g, slab(shape(pts), .04), maho, 0, 0, -D);
   add(g, slab(shape(inset(pts, .05), [circ(hr)]), .02), std('#5b3a22', .9), 0, 0, -.03); add(g, slab(shape(inset(pts, .05)), .02), std('#2a170d', 1), 0, 0, -D + .06);
   [.02, -D + .03].forEach((z) => { const c = new T.CatmullRomCurve3(pts.map((p) => V(p.x, p.y, z)), true); add(g, new T.TubeGeometry(c, 220, .036, 6, true), bone); });
   [[.52, .555, '#1d120d'], [.555, .57, '#efe2c0'], [.57, .66, '#7c2f1c'], [.66, .675, '#efe2c0'], [.675, .71, '#1d120d']].forEach(([a, b, c]) => add(g, new T.RingGeometry(a, b, 72), std(c, .4), 0, hy, .038, 2));
-  const pg = new T.Shape(); pg.moveTo(.594, .294); pg.bezierCurveTo(.75, .38, 1, -.2, 1.13, -.75); pg.bezierCurveTo(1.2, -1.15, .8, -1.32, .5, -1.08); pg.bezierCurveTo(.4, -.98, .36, -.85, .33, -.76); pg.absarc(0, hy, .73, -1.1, .62, false); add(g, slab(pg, .018), lacquer('#ffffff', { map: tex(256, 256, (c) => { c.fillStyle = '#32140c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { c.fillStyle = ['#7a3512', '#150806', '#5a230f'][i % 3]; c.globalAlpha = .4; c.beginPath(); c.ellipse(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 20, 4 + Math.random() * 9, Math.random() * 3, 0, 7); c.fill(); } }, [.8, .8]) }), 0, 0, .036);
+  if (!uke) { const pg = new T.Shape(); pg.moveTo(.594, .294); pg.bezierCurveTo(.75, .38, 1, -.2, 1.13, -.75); pg.bezierCurveTo(1.2, -1.15, .8, -1.32, .5, -1.08); pg.bezierCurveTo(.4, -.98, .36, -.85, .33, -.76); pg.absarc(0, hy, .73, -1.1, .62, false); add(g, slab(pg, .018), lacquer('#ffffff', { map: tex(256, 256, (c) => { c.fillStyle = '#32140c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { c.fillStyle = ['#7a3512', '#150806', '#5a230f'][i % 3]; c.globalAlpha = .4; c.beginPath(); c.ellipse(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 20, 4 + Math.random() * 9, Math.random() * 3, 0, 7); c.fill(); } }, [.8, .8]) }), 0, 0, .036); }
   // หย่อง
   const br = new T.Shape(); br.moveTo(-.82, -.08); br.bezierCurveTo(-.6, -.1, -.5, -.2, -.36, -.2); br.lineTo(.36, -.2); br.bezierCurveTo(.5, -.2, .6, -.1, .82, -.08); br.lineTo(.82, .09); br.bezierCurveTo(.6, .1, .5, .15, .36, .15); br.lineTo(-.36, .15); br.bezierCurveTo(-.5, .15, -.6, .1, -.82, .09); br.closePath();
-  add(g, slab(br, .1, .025), rose, 0, SADDLE - .02, .035); add(g, rbox(.74, .035, .12, .012), bone, 0, SADDLE, .16);
-  const sx = (i, y) => { const k = (NUT - y) / SCALE; return (i - 2.5) * (.074 + .034 * k); };
+  add(g, slab(br, .1, .025), rose, 0, SADDLE - .02, .035); add(g, rbox(uke ? .82 : .74, .035, .12, .012), bone, 0, SADDLE, .16);
+  const sx = (i, y) => { const k = (NUT - y) / SCALE; return uke ? (i - 1.5) * (.165 + .045 * k) : (i - 2.5) * (.074 + .034 * k); };
   // คอ ฟิงเกอร์บอร์ด เฟรต
-  const end = fretY(20) - .05, fw = (y) => .216 + .062 * (NUT - y) / 4.42; add(g, slab(shape([P(-fw(end), end), P(fw(end), end), P(fw(NUT), NUT), P(-fw(NUT), NUT)]), .065, .01), rose, 0, 0, .036);
+  const LAST = uke ? 15 : 20, end = fretY(LAST) - .05, fw = (y) => (uke ? .31 : .216) + .062 * (NUT - y) / 4.42; add(g, slab(shape([P(-fw(end), end), P(fw(end), end), P(fw(NUT), NUT), P(-fw(NUT), NUT)]), .065, .01), rose, 0, 0, .036);
   add(g, new T.CylinderGeometry(fw(NUT) * .985, fw(1.2) * .985, NUT - 1.2, 24, 1, false, PI / 2, PI).scale(1, 1, .82), neckW, 0, (NUT + 1.2) / 2, .04);
   add(g, slab((() => { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.62, 0); s.bezierCurveTo(.5, .16, .24, .2, .16, .72); s.lineTo(0, .72); s.closePath(); return s; })(), .42, .05).translate(0, 0, -.21).rotateY(PI / 2).translate(0, 1.24, -.05).scale(1, 1, 1.2), neckW);
-  const fg = []; for (let i = 1; i <= 20; i++) fg.push(rod(V(-fw(fretY(i)) + .005, fretY(i), .104), V(fw(fretY(i)) - .005, fretY(i), .104), .012, 8)); add(g, mergeGeometries(fg), chrome);
-  const dot = (x, n) => add(g, new T.CircleGeometry(.032, 20), bone, x, (fretY(n) + fretY(n - 1)) / 2, .1025, 2); [3, 5, 7, 9, 15, 17].forEach((n) => dot(0, n)); dot(-.11, 12); dot(.11, 12);
-  add(g, rbox(.44, .05, .13, .012), bone, 0, NUT + .015, .085);
+  const fg = []; for (let i = 1; i <= LAST; i++) fg.push(rod(V(-fw(fretY(i)) + .005, fretY(i), .104), V(fw(fretY(i)) - .005, fretY(i), .104), .012, 8)); add(g, mergeGeometries(fg), chrome);
+  const dot = (x, n) => add(g, new T.CircleGeometry(.032, 20), bone, x, (fretY(n) + fretY(n - 1)) / 2, .1025, 2); (uke ? [3, 5, 7, 10, 15] : [3, 5, 7, 9, 15, 17]).forEach((n) => dot(0, n)); dot(-.11, 12); dot(.11, 12);
+  add(g, rbox(uke ? .63 : .44, .05, .13, .012), bone, 0, NUT + .015, .085);
   // หัวกีตาร์กับลูกบิด
-  const hd = new T.Group(); hd.position.set(0, NUT + .03, .02); hd.rotation.x = -.24; g.add(hd);
+  const hd = new T.Group(); hd.position.set(0, NUT + .03, .02); hd.rotation.x = -.24; if (uke) hd.scale.set(1.45, .82, 1.1); g.add(hd);
   const hs = new T.Shape(); hs.moveTo(-.22, -.05); hs.lineTo(.22, -.05); hs.bezierCurveTo(.24, .15, .37, .16, .36, .34); hs.lineTo(.33, 1.68); hs.bezierCurveTo(.3, 1.86, .12, 1.78, 0, 1.9); hs.bezierCurveTo(-.12, 1.78, -.3, 1.86, -.33, 1.68); hs.lineTo(-.36, .34); hs.bezierCurveTo(-.37, .16, -.24, .15, -.22, -.05);
   add(hd, slab(hs, .15, .02), neckW, 0, 0, -.12); add(hd, slab(hs, .025), rose, 0, 0, .03);
-  const lt = tex(256, 128, (c) => { c.font = 'italic 600 74px Georgia,serif'; c.fillStyle = '#ecdcae'; c.textAlign = 'center'; c.fillText('Tanot', 128, 86); }); add(hd, new T.PlaneGeometry(.42, .21), new T.MeshBasicMaterial({ map: lt, transparent: true }), 0, 1.55, .058, 0);
-  const post = []; for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, row = i < 3 ? i : 5 - i, y = .42 + row * .44, x = s * .19; post.push(V(x, y, .13)); add(hd, cyl(.035, .2).rotateX(PI / 2), chrome, x, y, .1); add(hd, cyl(.07, .03).rotateX(PI / 2), chrome, x, y, .06); add(hd, rbox(.3, .2, .1, .03), chrome, s * .22, y, -.16); add(hd, rod(V(s * .3, y, -.13), V(s * .52, y, -.13), .02), chrome); add(hd, new T.SphereGeometry(.1, 16, 12).scale(.95, 1.15, .42), chrome, s * .57, y, -.13); }
+  const lt = tex(256, 128, (c) => { c.font = 'italic 600 74px Georgia,serif'; c.fillStyle = '#ecdcae'; c.textAlign = 'center'; c.fillText('Tanot', 128, 86); }); add(hd, new T.PlaneGeometry(.42, .21), new T.MeshBasicMaterial({ map: lt, transparent: true }), 0, 1.55, .058, 0).scale.x = uke ? .57 : 1;
+  const post = []; for (let i = 0; i < N; i++) { const s = i < HALF ? -1 : 1, row = i < HALF ? i : N - 1 - i, y = .42 + row * (uke ? .66 : .44), x = s * .19; post.push(V(x, y, .13)); add(hd, cyl(.035, .2).rotateX(PI / 2), chrome, x, y, .1); add(hd, cyl(.07, .03).rotateX(PI / 2), chrome, x, y, .06); add(hd, rbox(.3, .2, .1, .03), chrome, s * .22, y, -.16); add(hd, rod(V(s * .3, y, -.13), V(s * .52, y, -.13), .02), chrome); add(hd, new T.SphereGeometry(.1, 16, 12).scale(.95, 1.15, .42), chrome, s * .57, y, -.13); }
   hd.updateMatrix(); post.forEach((p) => p.applyMatrix4(hd.matrix));
   // สาย
-  const pin = []; const strings = [.021, .0175, .014, .0105, .0075, .006].map((r, i) => {
-    const a = V(sx(i, SADDLE), SADDLE, .225), b = V(sx(i, NUT), NUT, .155), wound = i < 4, u = { value: 0 }, mat = std(wound ? '#d2a263' : '#e8ebee', .28, 1);
-    mat.onBeforeCompile = (s) => { s.uniforms.amp = u; s.vertexShader = 'uniform float amp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.x += amp * sin(3.14159 * (position.y / ${SCALE.toFixed(2)} + .5));`); }; mat.customProgramCacheKey = () => 'str';
+  const pin = []; const strings = (uke ? [.013, .017, .015, .012] : [.021, .0175, .014, .0105, .0075, .006]).map((r, i) => {
+    const a = V(sx(i, SADDLE), SADDLE, .225), b = V(sx(i, NUT), NUT, .155), wound = !uke && i < 4, u = { value: 0 }, mat = uke ? std('#f2ead8', .35) : std(wound ? '#d2a263' : '#e8ebee', .28, 1);
+    mat.onBeforeCompile = (s) => { s.uniforms.amp = u; s.vertexShader = 'uniform float amp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.x += amp * sin(3.14159 * (position.y / ${SCALE.toFixed(2)} + .5));`); }; mat.customProgramCacheKey = () => 'str' + uke;
     const d = b.clone().sub(a), m = add(g, cyl(r, SCALE, r, 8).translate(0, 0, 0), mat); m.geometry.dispose(); m.geometry = new T.CylinderGeometry(r, r, SCALE, 8, 40); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); m.scale.y = d.length() / SCALE; m.receiveShadow = false;
     add(g, rod(b, post[i], r, 6), mat); const e = V(a.x, SADDLE - .13, .13); add(g, rod(a, e, r, 6), mat); pin.push(new T.SphereGeometry(.03, 10, 8).translate(e.x, e.y, .145));
     return { u, t: 9, x: (y) => sx(i, y), i };
   }); add(g, mergeGeometries(pin), bone);
   // จุดกดคอร์ด
-  const dots = [0, 1, 2, 3, 4, 5].map((i) => { const m = add(g, new T.SphereGeometry(.042, 20, 14).scale(1, 1, .6), std('#e2502e', .35), 0, 0, .17); m.visible = false; return m; });
+  const dots = ALL.map((i) => { const m = add(g, new T.SphereGeometry(uke ? .068 : .046, 20, 14).scale(1, 1, .6), std('#6ff0c4', .35), 0, 0, .17); m.visible = false; return m; });
   // ขาตั้ง
   const st = new T.Group(); g.add(st); [[-1.5, 1.2], [1.5, 1.2], [0, -2.4]].forEach(([x, z]) => { add(st, rod(V(0, -2.6, -1.5), V(x * 1.1, -4.15, z - .8), .07), dark); add(st, new T.SphereGeometry(.11, 12, 10), rubber, x * 1.1, -4.14, z - .8); });
   add(st, rod(V(0, -2.6, -1.5), V(0, 1.7, -1.4), .07), dark); add(st, rod(V(0, 1.7, -1.4), V(0, 3, -.7), .07), dark); add(st, rod(V(-.95, -3.55, -1.35), V(.95, -3.55, -1.35), .06), dark); [-.95, .95].forEach((x) => { add(st, rod(V(x, -3.8, -1.35), V(x, -3.86, .2), .08), rubber); add(st, rod(V(x, -3.86, .2), V(x, -3.5, .26), .08), rubber); }); add(st, rod(V(0, -3.55, -1.35), V(0, -3.1, -1.4), .07), dark);
   add(st, rod(V(-.34, 3, -.45), V(.34, 3, -.45), .07), rubber); [-.34, .34].forEach((x) => add(st, rod(V(x, 3, -.45), V(x, 3, .12), .07), rubber)); add(st, rod(V(0, 3, -.7), V(0, 3, -.45), .06), dark);
   g.position.y = 4.3; g.rotation.x = 0;
-  return { g, strings, stand: st, sx, plane: .19,
+  return { g, strings, stand: st, sx, plane: .19, NUT, SADDLE, fretY, N,
     chord(f) { dots.forEach((d, i) => { d.visible = !!f && f[i] > 0; if (d.visible) { const y = fretY(f[i]) + (fretY(f[i] - 1) - fretY(f[i])) * .4; d.position.set(sx(i, y), y, .17); } }); },
     pluck(i) { strings[i].t = 0; },
     update(dt) { let busy = false; strings.forEach((s) => { if (s.t < 1.6) { s.t += dt; s.u.value = .03 * Math.exp(-s.t * 2.6) * Math.cos(s.t * (95 + s.i * 9)); busy = true; } else s.u.value = 0; }); return busy; } };

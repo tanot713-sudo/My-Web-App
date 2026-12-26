@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build-samples.py — สร้างเสียงอัดจริงของเกมดนตรีลง assets/music/ (รันมือ ผล commit ไว้แล้ว) · กฎ: docs/rules/music.md
 แหล่ง: เปียโน = Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) จาก npm @audio-samples/piano-mp3-velocity8
-       กีตาร์ (โปรแกรม 25) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
+       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
 ต้องมี: ffmpeg fluidsynth numpy
   npm pack @audio-samples/piano-mp3-velocity8 && tar xzf *.tgz
   python3 tools/music/build-samples.py <package/audio> /usr/share/sounds/sf2/FluidR3_GM.sf2"""
@@ -52,6 +52,8 @@ def main(piano, sf2):
     with tempfile.TemporaryDirectory() as tmp:
         for m in range(40, 80, 3):
             save('guitar-%d' % m, midi_note(sf2, 0, 25, m, 3.4, tmp), 3.2, .5, '64k')
+        for m in range(60, 79, 3):  # กีตาร์สายไนลอน (โปรแกรม 24) ใกล้เคียงอูคูเลเล่
+            save('uke-%d' % m, midi_note(sf2, 0, 24, m, 2.2, tmp), 2, .5, '64k')
         for m in range(54, 91, 3):  # ใกล้เคียงระนาดเอก: ลูกไม้ตีด้วยไม้แข็ง ปรับเป็นเสียงไทยตอนเล่น
             save('ranat-%d' % m, midi_note(sf2, 0, 13, m, 1.4, tmp), 1.2, .6, '64k')
         for m in range(60, 88, 3):  # ใกล้เคียงฆ้องวงใหญ่

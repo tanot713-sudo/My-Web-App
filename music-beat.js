@@ -31,8 +31,8 @@
     return out;
   }
   function used(bars) { var on = {}; parse(bars).forEach(function (e) { on[e.d] = 1; }); return Object.keys(STEP).filter(function (d) { return on[d]; }); }
-  /** รอบเล่น: got[i] = null รอ · 'ok' · 'miss' */
-  function run(bars, bpm) { var ev = parse(bars); return { bars: bars, ev: ev, spb: 60 / bpm, got: ev.map(function () { return null; }), off: [], extra: 0 }; }
+  /** list = เหตุการณ์ที่แปลงมาแล้ว (คอร์ด: music-chord.js) · รอบเล่น: got[i] = null รอ · 'ok' · 'miss' */
+  function run(bars, bpm, list) { var ev = list || parse(bars); return { bars: bars, ev: ev, spb: 60 / bpm, got: ev.map(function () { return null; }), off: [], extra: 0 }; }
   /** ตีกลอง d ที่วินาที sec ของเพลง · คืน {i, off} หรือ null (ตีเกิน/นอกช่วง) */
   function hit(r, d, sec) {
     var best = -1, off = 0;
