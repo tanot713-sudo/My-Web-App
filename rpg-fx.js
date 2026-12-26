@@ -59,15 +59,15 @@
       // คชสารทลายทัพ: โล่แสงหน้าช้างศึกก่อตัวหน้าตัวแล้วดันไปข้างหน้า แตกตอนปะทะ (hit ms)
       shield(dir, hit) {
         if (!has(sc, "knight")) return false;
-        const v = DIR[dir], d = v[1] < 0 ? -1 : 1, wide = [0.5, 0.82, 1, 0.82][dir % 4], f = { o: pic("knight", "crest_0", 0, 0), x: 0, y: 0, d }, p = { t: 0 };
+        const v = DIR[dir], d = v[1] < 0 ? -1 : 1, wide = [0.74, 0.88, 1, 0.88][dir % 4], f = { o: pic("knight", "crest_0", 0, 0), x: 0, y: 0, d }, p = { t: 0 };
         live.push(f);
-        const put = () => { const r = 12 + 22 * p.t, k = UNIT * (0.5 + 0.28 * p.t); f.x = v[0] * r; f.y = v[1] * r * 0.5 - 22; f.o.setScale(k * wide, k); };
+        const put = () => { const r = 12 + 22 * p.t, k = UNIT * (0.56 + 0.4 * p.t); f.x = v[0] * r; f.y = v[1] * r * 0.5 - 22; f.o.setScale(k * wide, k); };
         put(); step();
         sc.tweens.add({ targets: p, t: 1, duration: hit, ease: "Quad.easeIn", onUpdate: put });
         wait(hit * 0.4, () => f.o.setFrame("crest_1"));
         wait(hit, () => { const q = at(); dust(q.x - v[0] * 10, q.y + 3, 0.9, q.d - 1); leaves(q.x + v[0] * 34, q.y + v[1] * 17 - 22, 7, 34, 380, q.d + 2); });
-        wait(hit + 55, () => { f.o.setFrame("crest_2"); fade(f.o, 190); });
-        wait(hit + 135, () => f.o.scene && f.o.setFrame("crest_3"));
+        wait(hit + 170, () => { f.o.setFrame("crest_2"); fade(f.o, 190); }); // ค้างให้เห็นหน้าช้าง
+        wait(hit + 250, () => f.o.scene && f.o.setFrame("crest_3"));
         return true;
       },
       // สีหนาทก้องภพ: หน้าสิงห์แสงขึ้นเหนือหลังแล้วอ้าปากคำราม + วงคลื่นบนพื้นสองลูก + เปลวกนกรอบตัว
@@ -102,10 +102,10 @@
         });
         return true;
       },
-      // โดนตี: แฉกแสงที่ตัวเป้า
+      // โดนตี: ดอกประจำยามบานที่ตัวเป้า ตั้งตรงเสมอ
       hit(x, y, big) {
         if (!has(sc, "hit")) return false;
-        play("hit", big ? "boom" : "hit", x, y, 38, big ? 1.15 : 1).setRotation(Math.random() * 6).setDepth(99998);
+        play("hit", big ? "boom" : "hit", x, y, 38, big ? 0.8 : 0.66).setRotation((Math.random() - 0.5) * 0.5).setDepth(99998);
         return true;
       },
       // วงยันต์ใต้เท้าระหว่างพลังโจมตีเพิ่ม (นอนบนพื้น หมุนด้วย .turn)
