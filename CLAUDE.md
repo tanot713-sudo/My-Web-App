@@ -51,7 +51,7 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `ocr-*.js`, `file-reader.js`, `functions/api/ocr.js`, `doc-check*.js`, PaddleOCR | `docs/rules/ocr.md` |
 | `rpg.html`, `rpg-*.js`, `vendor/phaser/`, `assets/rpg/`, `tools/rpg-models/` | `docs/rules/rpg.md` |
 | `codespace*.html/js`, `tools/codespace/` (เกมเขียนโค้ด) | `docs/rules/codespace.md` |
-| `music.html`, `music-*.js`, `music-theory.html`, `music.js`, `tools/music/` (เกมเรียนดนตรี) | `docs/rules/music.md` |
+| `music.html`, `music-*.js`, `tools/music/` (เกมเรียนดนตรี) | `docs/rules/music.md` |
 | `typing.*`, `typing-*.js`, `tools/typing/` (เกมสอนพิมพ์) | `docs/rules/typing.md` |
 | `games.html/js`, `game-theme.css`, `game-scene.js`, `assets/games/`, ไตเติลของ `rpg.html` | `docs/rules/games.md` |
 | `functions/api/*`, `functions/_lib/*`, `sw.js`, `session-guard.js`, `wrangler.toml`, การดึงราคา/ข่าวสด | `docs/rules/cloud-backend.md` |

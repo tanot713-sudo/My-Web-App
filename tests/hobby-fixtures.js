@@ -10,7 +10,7 @@ const ALLOW = [
 const NOW = new Date('2026-10-03T03:00:00Z').getTime();
 const DAY = 86400000;
 
-/* ───────── หน้าเรียนแบบแทร็ก (music · sports · cooking · coding) ───────── */
+/* ───────── หน้าเรียนแบบแทร็ก (sports · cooking · coding) ───────── */
 const pngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 /* PNG RGB w×h: พื้นสีเรียบ + สี่เหลี่ยมกลาง (ภาพไอคอนสำหรับ "พื้นโปร่ง"/"ลบพื้นหลัง") — เข้ารหัสเองด้วย zlib */
 function iconPng(w, h) {
@@ -80,20 +80,6 @@ function lessonStates(h, tracks, itemsOf) {
   states.push(['menu-open-2', async (p) => { await h.dom(p, '#trackMenuBtn'); await h.settle(p, 200); }]);
   states.push(['close', async (p) => { await p.mouse.click(5, 300).catch(() => {}); await h.settle(p, 150); }]);
   return states;
-}
-
-function music(h) {
-  const states = lessonStates(h, [0, 3, 5, 6, 7, 8, 10, 11, 12, 14], () => [0, 1, 2]);
-  // ตอบโจทย์ผิด/ถูก (ปุ่มแรก/ปุ่มสุดท้าย — อย่างน้อยหนึ่งผิด หนึ่งถูก) บนแทร็กเปียโน + กีตาร์
-  states.push(['quiz-answer', async (p) => {
-    await pickTrack(h, 7)(p); await pickItem(h, 1)(p);
-    for (const pos of ['first', 'last']) {
-      await p.evaluate((w) => { const b = document.querySelectorAll('#answerRow button'); if (b.length) (w === 'first' ? b[0] : b[b.length - 1]).click(); }, pos);
-      await h.settle(p, 250);
-    }
-  }]);
-  states.push(['mark-read', async (p) => { await pickTrack(h, 0)(p); await h.dom(p, '#markReadBtn'); await h.settle(p, 300); }]);
-  return { page: 'music-theory.html', overlay: '#trackMenuPanel.open', wait: lessonWait('music'), states };
 }
 
 function musicGame(h) {
@@ -438,4 +424,4 @@ function credits(h) {
   return { page: 'credits.html', skipSel: '', states: [['base', async () => {}], ['bottom', async (p) => { await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await h.settle(p, 200); }]] };
 }
 
-module.exports = { targets(h) { return [music(h), musicGame(h), sports(h), coding(h), cooking(h), typing(h), imageGen(h), notifications(h), data(h), credits(h)]; }, ALLOW, NOW };
+module.exports = { targets(h) { return [musicGame(h), sports(h), coding(h), cooking(h), typing(h), imageGen(h), notifications(h), data(h), credits(h)]; }, ALLOW, NOW };

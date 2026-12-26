@@ -7,12 +7,12 @@ const CLEF = 'M20.1 -51.3Q19.2 -54.7 18.6 -58Q18 -61.3 18 -64.8Q18 -67.8 18.5 -7
 const C = window.MusicCore, LC = window.LearnCore, PLAY = 'tanot:music:play', NOTES = 'tanot:music:notes', VIEW = 'tanot:music:view';
 const T = window.OME_I18N.scope('mu', {
   th: { title: 'เรียนดนตรี', games: 'เกม', back: 'กลับ', settings: 'ตั้งค่า', close: 'ปิด', steps: 'ขั้น', listen: 'ฟัง', follow: 'เล่นตาม', read: 'อ่านเอง', kinds: 'เครื่องดนตรี', piano: 'เปียโน', guitar: 'กีตาร์', drums: 'กลองชุด',
-    skip: 'ข้าม', staff: 'โน้ตเพลง', stages: 'ด่าน', stageN: 'ด่าน {n}', stageL: 'ด่าน {n} {name}', start: 'เริ่มเล่น', quick: 'โน้ตด่วน', free: 'เล่นอิสระ', theory: 'ทฤษฎี', lower: 'เสียงต่ำลง', higher: 'เสียงสูงขึ้น', chords: 'คอร์ด', kick: 'กระเดื่อง',
+    skip: 'ข้าม', staff: 'โน้ตเพลง', stages: 'ด่าน', stageN: 'ด่าน {n}', stageL: 'ด่าน {n} {name}', start: 'เริ่มเล่น', quick: 'โน้ตด่วน', free: 'เล่นอิสระ', lower: 'เสียงต่ำลง', higher: 'เสียงสูงขึ้น', chords: 'คอร์ด', kick: 'กระเดื่อง',
     spin: 'หมุนดู', play: 'เล่น', look: 'ฉาก', stage: 'เวที', room: 'ห้องซ้อม', light: 'สว่าง', names: 'ชื่อโน้ต', doremi: 'โด เร มี', hide: 'ซ่อน', ui: 'ภาษาของเว็บ', no3d: 'เครื่องนี้เปิดภาพ 3D ไม่ได้',
     warm: 'วอร์มอัป', drillN: 'ซ้อมห้องที่ {i}/{n}', time: '{s} วิ · {n} โน้ต', drill: 'ซ้อมที่พลาด', pick: 'เลือกด่าน', followed: 'เล่นตามครบแล้ว', passed: 'ผ่านด่าน {n}', almost: 'อีกนิดเดียว', drilled: 'ซ้อมครบแล้ว', timeUp: 'หมดเวลา',
     missed: 'พลาด {p}', record: 'สถิติใหม่', best: 'ดีที่สุด {n}', next: 'ด่านต่อไป', again: 'เล่นอีกครั้ง' },
   en: { title: 'Music', games: 'Games', back: 'Back', settings: 'Settings', close: 'Close', steps: 'Step', listen: 'Listen', follow: 'Follow', read: 'Read', kinds: 'Instrument', piano: 'Piano', guitar: 'Guitar', drums: 'Drums',
-    skip: 'Skip', staff: 'Sheet music', stages: 'Stages', stageN: 'Stage {n}', stageL: 'Stage {n} {name}', start: 'Start', quick: 'Quick notes', free: 'Free play', theory: 'Theory', lower: 'Lower notes', higher: 'Higher notes', chords: 'Chords', kick: 'Kick',
+    skip: 'Skip', staff: 'Sheet music', stages: 'Stages', stageN: 'Stage {n}', stageL: 'Stage {n} {name}', start: 'Start', quick: 'Quick notes', free: 'Free play', lower: 'Lower notes', higher: 'Higher notes', chords: 'Chords', kick: 'Kick',
     spin: 'Look around', play: 'Play', look: 'Scene', stage: 'Stage', room: 'Studio', light: 'Light', names: 'Note names', doremi: 'Do Re Mi', hide: 'Hide', ui: 'Site language', no3d: '3D is not available on this device',
     warm: 'Warm-up', drillN: 'Bar {i}/{n}', time: '{s}s · {n} notes', drill: 'Practise misses', pick: 'Stages', followed: 'All notes played', passed: 'Stage {n} passed', almost: 'Almost there', drilled: 'Practice done', timeUp: "Time's up",
     missed: 'Missed {p}', record: 'New record', best: 'Best {n}', next: 'Next stage', again: 'Play again' }

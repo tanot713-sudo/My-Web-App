@@ -56,7 +56,6 @@ const VISUAL_PAGES = [
   'languages.html',
   'review.html',
   'music.html',
-  'music-theory.html',
   'sports.html',
   'cooking.html',
   'coding.html',
@@ -76,7 +75,7 @@ const VISUAL_PAGES = [
 
 /** ชุดของ theme-audit.spec.js: ทุกหน้าในเมนู + หน้าลูกของ doc-check + ตัวนับวันสอบของ Homeward + งาน Excel (ถ้าไม่อยู่ในเมนู) */
 function themePages() {
-  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html', 'codespace-make.html', 'music-theory.html'])];
+  return [...new Set([...menuPages(), 'doc-check-file.html', 'excel-pro.html', 'codespace-make.html'])];
 }
 
 /** กรองชุดหน้าตาม AFFECTED_PAGES (ชื่อไฟล์คั่นด้วยเว้นวรรค จาก affected-pages.js) — ไม่ตั้ง/ว่าง = ครบทุกหน้า · ชื่อที่ไม่มีในชุด = error ไม่ตรวจน้อยลงเงียบๆ */

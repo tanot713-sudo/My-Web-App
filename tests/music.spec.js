@@ -157,15 +157,6 @@ test('ข้อมูลเสียเปิดได้ · ลิงก์ด�
   expect(errors).toEqual([]);
 });
 
-test('ทฤษฎี: เปิดบทไหนก็ได้ ความคืบหน้าเดิมอยู่ครบ', async ({ page }) => {
-  const errors = await openMusic(page, { 'tanot:music:progress': {} }); await page.click('#goTheory');
-  await expect(page).toHaveURL(/music-theory\.html$/); await page.waitForSelector('#itemList button');
-  await expect(page.locator('#itemList [aria-disabled]')).toHaveCount(0);
-  const last = page.locator('#itemList button').last(); await last.click(); await expect(page.locator('#itemList button').last()).toHaveClass(/active/);
-  await page.click('.crumb a'); await expect(page).toHaveURL(/music\.html$/);
-  expect(errors).toEqual([]);
-});
-
 const GL = { timeout: 45000 };
 test('ฉาก 3D: แตะคีย์ตรงโน้ตทั้งในด่านและเล่นอิสระ · กีตาร์/กลองเปิดได้ · หยุดวาดเมื่อไม่มีอะไรขยับ', async ({ page }) => {
   test.setTimeout(150000);

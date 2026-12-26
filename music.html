@@ -68,7 +68,7 @@
 .mu-next p{margin:0;flex:0 1 380px;min-width:0}
 .mu-next small{display:block;font-size:var(--ome-fs-base);line-height:1.4;color:var(--game-dim)}
 .mu-next strong{display:block;font-size:var(--ome-fs-lg);line-height:1.4;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game .mu-next > :is(a,button){flex:none;min-height:48px;padding:0 16px}
+.game .mu-next > button{flex:none;min-height:48px;padding:0 16px}
 
 .mu-bottom{position:absolute;z-index:3;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;
   padding:0 calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 12px)}
@@ -102,9 +102,9 @@
 .game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
 
 @media (max-width:640px){
-  .mu-next{display:grid;grid-template-columns:repeat(3,1fr)}
+  .mu-next{display:grid;grid-template-columns:repeat(2,1fr)}
   .mu-next p,.mu-next > .primary{grid-column:1/-1}
-  .game .mu-next > :is(a,button){padding:0 8px}
+  .game .mu-next > button{padding:0 8px}
   .game .mu-seg > button{padding:0 10px}
 }
 @media (max-height:480px) and (orientation:landscape){ /* มือถือนอน: บรรทัด 5 เส้นอยู่กลาง ปุ่มขั้นเป็นคอลัมน์ขวา */
@@ -144,7 +144,6 @@
       <button type="button" class="btn primary" id="start" data-i18n="mu.start">เริ่มเล่น</button>
       <button type="button" class="btn" id="goQuick" data-i18n="mu.quick">โน้ตด่วน</button>
       <button type="button" class="btn" id="goFree" data-i18n="mu.free">เล่นอิสระ</button>
-      <a class="btn" id="goTheory" href="music-theory.html" data-i18n="mu.theory">ทฤษฎี</a>
     </div>
   </div>
   <div class="mu-bottom" id="tools" data-b hidden>
