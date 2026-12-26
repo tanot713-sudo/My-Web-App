@@ -435,3 +435,24 @@ test('ฉาก 3D กีตาร์ อูคูเลเล่: สายต�
   }
   expect(errors).toEqual([]);
 });
+
+/* ── รอบ 6 ── */
+test('เปียโนสองมือ: ทุกห้องครบ 4 จังหวะทั้งสองมือ อยู่ใน 13 คีย์ขาว จังหวะที่กดพร้อมกันรวมเป็นตัวเดียว', () => {
+  expect(C.TWO.map((s) => s.id)).toEqual(Array.from({ length: 10 }, (_, i) => 'h' + String(i + 1).padStart(2, '0')));
+  C.TWO.forEach((s) => {
+    [s.r, s.l].forEach((t) => { const n = C.parse(t); let sum = 0; C.bars(n).forEach((b) => { sum = n.slice(b.from, b.to).reduce((a, x) => a + x.d, 0); expect(sum, s.id).toBe(4); }); });
+    const all = C.duet(s); expect(all.reduce((a, n) => a + n.d, 0), s.id).toBe(C.parse(s.r).reduce((a, n) => a + n.d, 0)); C.bars(all).forEach((b) => expect(all.slice(b.from, b.to).reduce((a, x) => a + x.d, 0), s.id).toBe(4));
+    all.forEach((n) => { expect(n.m, s.id).toBeGreaterThanOrEqual(48); expect(n.m, s.id).toBeLessThanOrEqual(69); if (n.low) expect(n.low, s.id).toBeLessThan(60); });
+  });
+  expect(C.duet({ r: 'e2 d2', l: 'c g -2' })).toMatchObject([{ at: 0, d: 1, m: 64, low: 48 }, { at: 1, d: 1, m: 55 }, { at: 2, d: 2, m: 62 }]);
+});
+test('เปียโนสองมือ: กุญแจฟาอยู่ใต้กุญแจซอล ต้องกดครบสองมือจึงเลื่อน ผ่านแล้วไม่ปนกับเปียโนมือเดียว', async ({ page }) => {
+  const errors = await openMusic(page, { [PLAY]: { ...passed(3), ...ids('h', 5) } }); await flat(page); await kind(page, 'piano2');
+  await expect(page.locator('#goQuick')).toBeHidden(); await page.click('.mu-st[data-i="5"]'); await page.click('#start'); await page.click('#steps [data-v=follow]');
+  await expect(page.locator('.mu-clef')).toHaveCount(2); await expect(page.locator('.mu-key:not(.black)')).toHaveCount(13); await expect(page.locator('.mu-key.lit')).toHaveCount(2); await page.click('#steps [data-v=read]');
+  const L = { 48: 'KeyZ', 50: 'KeyX', 52: 'KeyC', 53: 'KeyV', 55: 'KeyB' }, R = { 60: 'KeyA', 62: 'KeyS', 64: 'KeyD', 65: 'KeyF', 67: 'KeyG', 69: 'KeyH' }, hit = (m) => page.keyboard.press(L[m] || R[m]), past = page.locator('.mu-n.past'), notes = C.duet(C.TWO[5]);
+  await hit(notes[0].m); await expect(past).toHaveCount(0); await hit(notes[0].low); await expect(past).toHaveCount(1); await hit(55);
+  for (const n of notes.slice(1)) { await hit(n.m); if (n.low) await hit(n.low); }
+  await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 6'); await expect(page.locator('#dSub')).toHaveText('พลาด เร'); const p = await read(page, PLAY); expect(p.h06).toMatchObject({ good: notes.length - 1, pass: true }); expect(p.s04).toBeUndefined(); expect(await read(page, NOTES)).toBeNull();
+  expect(errors).toEqual([]);
+});

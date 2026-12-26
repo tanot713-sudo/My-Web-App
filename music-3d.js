@@ -65,7 +65,7 @@ const corners = (b) => { const r = []; for (let i = 0; i < 8; i++) r.push(V(i & 
 /* ── กล้อง ── */
 let W = 1, H = 1, kind = '', playing = false, song = false, low = 23, bars = [1, 22], tw = null, raf = 0, last = 0, pads = () => ({ t: 0, b: 0 });
 const orbit = new OrbitControls(cam, cv); orbit.enablePan = false; orbit.enableDamping = true; orbit.dampingFactor = .09; orbit.maxPolarAngle = 1.52; orbit.addEventListener('change', () => kick());
-const wide = () => W > H * 1.05, whites = () => (W < 560 ? 8 : W < 900 ? 11 : 15);
+const wide = () => W > H * 1.05, whites = () => Math.max(need, W < 560 ? 8 : W < 900 ? 11 : 15); let need = 0; // need = คีย์ขาวที่เพลงต้องใช้ (สองมือ)
 function view() {
   const o = made[kind]; let pts, dir, up = V(0, 1, 0), at;
   if (!playing) { pts = corners(o.box); dir = { piano: V(.62, .36, 1), guitar: V(.42, .1, 1), uke: V(.42, .1, 1), drums: V(-.42, .3, -1), ranat: V(.3, .15, 1), khong: V(.18, .62, 1), khim: V(.3, .62, 1), thai: V(.42, .26, 1) }[kind]; if (kind === 'drums' && W < H) dir = V(-.3, .32, -1); }
@@ -156,11 +156,11 @@ W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; show('piano');
 const P = made.piano, keyOf = (m) => P.keys[m - 21];
 return { has3d: true, dress, whites, get low() { return low; }, get still() { return !tw; }, parts: { T, R, scene, cam, made, LOOKS, show },
   /** o: {kind, playing, song, low} · pads() = ส่วนบน/ล่างของจอที่ถูกปุ่มบัง (0–1) */
-  frame(o, fn, jump) { pads = fn; playing = o.playing; song = !!o.song; if (o.low !== undefined) low = o.low; if (o.bars) bars = o.bars; if (o.kind !== kind) { show(o.kind); jump = true; } else seat(); W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; if (cv.width !== Math.floor(W * eyes * ratio) || cv.height !== Math.floor(H * ratio)) size(true); shift(0); go(jump); },
+  frame(o, fn, jump) { pads = fn; playing = o.playing; song = !!o.song; need = o.need || 0; if (o.low !== undefined) low = o.low; if (o.bars) bars = o.bars; if (o.kind !== kind) { show(o.kind); jump = true; } else seat(); W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; if (cv.width !== Math.floor(W * eyes * ratio) || cv.height !== Math.floor(H * ratio)) size(true); shift(0); go(jump); },
   octave(d) { shift(d * 7); go(); },
   /** แว่น 3D: k = ความลึก (0 = ปิด) */
   glass(k) { eyes = k ? 2 : 1; if (k) depth = k; size(); },
-  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (tuned()) made[kind].guide([].concat(m)); else P.guide([].concat(m)[0] || 0); kick(); }, names(mode, only) { made[kind].names(mode, only); kick(); },
+  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (tuned()) made[kind].guide([].concat(m)); else P.guide([].concat(m)); kick(); }, names(mode, only) { made[kind].names(mode, only); kick(); },
   strike(m, hand) { made[kind].strike(m, hand); kick(); },
   chord(f) { if (made[kind].chord) made[kind].chord(f); kick(); }, pluck(i) { if (made[kind].pluck) made[kind].pluck(i); kick(); }, drum(d) { made[kind].hit(d); kick(); },
   beat(ids) { ['drums', 'thai'].forEach((k) => { if (made[k]) made[k].guide(ids); }); kick(); },

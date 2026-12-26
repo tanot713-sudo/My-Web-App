@@ -1,6 +1,7 @@
 /* music-core.js — ตรรกะของเกมเปียโน (music.html) ไม่แตะ DOM · กฎ: docs/rules/music.md
    โน้ต: c d e f g a b C (โดกลาง–โดสูง) ตามด้วยจำนวนจังหวะ เช่น e2 = มี 2 จังหวะ · ทุกเพลงเป็น 4/4
-   ทำนอง: Mary Had a Little Lamb (Lowell Mason 1831) · Ode to Joy (Beethoven 1824) · Twinkle (Ah ! vous dirai-je, maman ค.ศ. 1761) หมดลิขสิทธิ์แล้วทั้งหมด */
+   ทำนอง: Mary Had a Little Lamb (Lowell Mason 1831) · Ode to Joy (Beethoven 1824) · Twinkle (Ah ! vous dirai-je, maman ค.ศ. 1761) หมดลิขสิทธิ์แล้วทั้งหมด
+   สองมือ: r = มือขวา · l = มือซ้าย (ต่ำกว่ามือขวาหนึ่งช่วงคู่แปด c–b = 48–59 กุญแจฟา) · - = หยุด · แนวมือซ้ายเรียบเรียงเอง */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MusicCore = factory();
@@ -26,7 +27,26 @@
     { id: 's09', th: 'กระโดดข้ามโน้ต', en: 'Leaps', tune: 'c e g C g e c2 d f a C a f d2' },
     { id: 's10', th: 'สามเพลงต่อกัน', en: 'Three songs in a row', tune: MARY + ' ' + ODE + ' ' + STAR, song: true }
   ];
+  /* เปียโนสองมือ: มือขวา c–a มือซ้าย c–g (13 คีย์ขาว พอดีจอมือถือ) */
+  var TWO = [
+    { id: 'h01', th: 'มือซ้าย โด เร มี', en: 'Left hand: Do Re Mi', r: '-4 -4 -4 -4', l: 'c c d d c d c2 d d e e d d c2' },
+    { id: 'h02', th: 'มือซ้ายถึงซอล', en: 'Left hand up to Sol', r: '-4 -4 -4 -4', l: 'c d e f g2 g2 g f e d c4' },
+    { id: 'h03', th: 'สลับมือ', en: 'Taking turns', r: 'c d e2 -4 e d c2 -4', l: '-4 c d e2 -4 e d c2' },
+    { id: 'h04', th: 'สองมือพร้อมกัน', en: 'Hands together', r: 'c d e d c2 e2 d e f e d2 c2', l: 'c d e d c2 e2 d e f e d2 c2' },
+    { id: 'h05', th: 'มือซ้ายกดค้าง', en: 'Left hand holds', r: 'c d e f g2 e2 f e d c d2 c2', l: 'c4 c4 g4 g2 c2' },
+    { id: 'h06', th: 'Mary Had a Little Lamb', en: 'Mary Had a Little Lamb', r: MARY, l: 'c4 c4 g4 c4 c4 c4 g4 c4', song: true },
+    { id: 'h07', th: 'สวนทางกัน', en: 'Opposite ways', r: 'c d e f g2 g2 g f e d c4', l: 'g f e d c2 c2 c d e f c4' },
+    { id: 'h08', th: 'Ode to Joy', en: 'Ode to Joy', r: ODE, l: 'c4 g4 c4 c2 g2 c4 g4 c4 g2 c2', song: true },
+    { id: 'h09', th: 'มือซ้ายเดิน', en: 'Moving left hand', r: 'e2 g2 f2 d2 e2 g2 d2 c2', l: 'c g e g d g f g c g e g f g e c' },
+    { id: 'h10', th: 'Twinkle Twinkle', en: 'Twinkle Twinkle', r: STAR, l: 'c4 f2 c2 f2 c2 g2 c2 c2 f2 c2 g2 c2 f2 c2 g2 c4 f2 c2 f2 c2 g2 c2', song: true }
+  ];
   function parse(tune) { return tune.split(' ').map(function (q) { return { p: q.charAt(0), d: +q.slice(1) || 1 }; }); }
+  /** สองมือ → [{at, d, m, low, R, L}] หนึ่งตัวต่อจังหวะที่มีการกด · m = มือขวา low = มือซ้ายที่กดพร้อมกัน (มือเดียว = m) · R/L = {p, d, m} (m = 0 คือหยุด) */
+  function duet(s) {
+    var on = {}; [['R', s.r, 0], ['L', s.l, 12]].forEach(function (h) { var at = 0; parse(h[1]).forEach(function (n) { (on[at] = on[at] || {})[h[0]] = { p: n.p, d: n.d, m: n.p === '-' ? 0 : PITCH[n.p] - h[2] }; at += n.d; }); on.end = at; });
+    var ts = Object.keys(on).filter(function (k) { return k !== 'end'; }).map(Number).sort(function (a, b) { return a - b; });
+    return ts.map(function (t, i) { var e = on[t], r = e.R && e.R.m, l = e.L && e.L.m; e.at = t; e.d = (i + 1 < ts.length ? ts[i + 1] : on.end) - t; e.m = r || l; if (r && l) e.low = l; return e; });
+  }
   /** แบ่งเป็นห้อง 4 จังหวะ → [{from, to}] (to ไม่รวม) */
   function bars(notes) {
     var out = [], from = 0, beat = 0;
@@ -103,7 +123,7 @@
     for (var i = 0; i < WARM_LEN; i++) { last = pick(i % 2 && all.length > 1 ? all : w, stats, last, rnd); out.push({ p: last, d: 1 }); }
     return out;
   }
-  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES,
-    parse: parse, bars: bars, missedBars: missedBars, run: run, press: press, score: score, passed: passed, unlocked: unlocked, passedCount: passedCount, nextStage: nextStage,
+  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES, TWO: TWO,
+    parse: parse, duet: duet, bars: bars, missedBars: missedBars, run: run, press: press, score: score, passed: passed, unlocked: unlocked, passedCount: passedCount, nextStage: nextStage,
     saveStage: saveStage, saveQuick: saveQuick, EAR: EAR, phrase: phrase, saveEar: saveEar, addNote: addNote, learned: learned, weight: weight, pick: pick, weak: weak, warmup: warmup };
 });
