@@ -53,6 +53,8 @@ const painted = (map) => new T.ShaderMaterial({
   fragmentShader: 'uniform sampler2D map; uniform vec3 eye; uniform float a; uniform vec4 bend; uniform float side; varying vec3 w; varying vec4 c; void main(){ vec2 s = c.xy / c.w; vec3 up = normalize(vec3((s.x - side) * bend.z, (s.y - bend.x) * bend.y, -1.)), d = normalize(mix(normalize(w - eye), up, bend.w)); gl_FragColor = vec4(texture2D(map, vec2(atan(d.x, -d.z) * .15915494 + .5, asin(clamp(d.y, -1., 1.)) * .31830989 + .5)).rgb, a);\n#include <colorspace_fragment>\n}'
 });
 const loader = new T.TextureLoader(), url = (n, crowd) => `assets/music/scenes/${n}-${crowd}.webp`; let sky = null, old = null, want = '', haze = null; // haze: หมอกเริ่มหลังเครื่องเสมอ ไม่ว่ากล้องถอยไกลแค่ไหน (จอแคบ)
+/* แสงสะท้อนใช้ภาพย่อ 1024×512: ใช้ภาพเต็มจะกินหน่วยความจำการ์ดจอราว 100 MB และค้างตอนเปลี่ยนฉาก */
+function glow(img) { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; c.getContext('2d').drawImage(img, 0, 0, 1024, 512); const t = new T.CanvasTexture(c), p = new T.PMREMGenerator(R); t.colorSpace = T.SRGBColorSpace; t.mapping = T.EquirectangularReflectionMapping; const env = p.fromEquirectangular(t); p.dispose(); t.dispose(); return env; }
 function drop(o) { if (!o) return; scene.remove(o.m); o.m.material.dispose(); o.map.dispose(); o.env.dispose(); }
 function lights(L, env) {
   for (const k of [PLAIN, ...Object.values(LOOKS)]) if (k !== L && k.set) k.set.visible = false; if (L.build && !L.set) { L.set = new T.Group(); L.set.add(...L.build()); scene.add(L.set); } if (L.set) L.set.visible = true;
@@ -65,8 +67,8 @@ function dress(n, crowd = 'full') {
   if (!L.photo) { drop(old); drop(sky); old = sky = null; return lights(L); }
   if (!sky) lights(PLAIN);
   loader.load(id, (map) => {
-    if (want !== id) return map.dispose(); map.colorSpace = T.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = T.LinearFilter; map.wrapS = T.RepeatWrapping; map.mapping = T.EquirectangularReflectionMapping;
-    const p = new T.PMREMGenerator(R), env = p.fromEquirectangular(map); p.dispose(); drop(old); old = sky; sky = { id, map, env, m: new T.Mesh(bowl, painted(map)) }; sky.m.renderOrder = -2; if (old) old.m.renderOrder = -3; sky.m.frustumCulled = false; if (calm.matches || !old) sky.m.material.uniforms.a.value = 1; scene.add(sky.m); lights(L, env.texture);
+    if (want !== id) return map.dispose(); map.colorSpace = T.SRGBColorSpace; map.generateMipmaps = false; map.minFilter = T.LinearFilter; map.wrapS = T.RepeatWrapping;
+    const env = glow(map.image); drop(old); old = sky; sky = { id, map, env, m: new T.Mesh(bowl, painted(map)) }; sky.m.renderOrder = -2; if (old) old.m.renderOrder = -3; sky.m.frustumCulled = false; if (calm.matches || !old) sky.m.material.uniforms.a.value = 1; scene.add(sky.m); lights(L, env.texture);
   }, undefined, () => { if (want === id && !sky) lights(PLAIN); });
 }
 /** โหลดฉากถัดไปไว้ก่อน (เข้าแคชของเบราว์เซอร์) */
