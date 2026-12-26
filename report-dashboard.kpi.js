@@ -140,7 +140,7 @@
 
   /* ── ใส่ผลประจำเดือน ── */
   function stamp(q, k) { // เดือนของแถวใหม่ เขียนแบบเดียวกับที่ไฟล์ใช้
-    var R = K.m().roles, v = q.last.raw[R.mo.key], y = Math.floor(k / 12), mo = k % 12, d = M.kpDay(v), n = new Date(y, mo + 1, 0).getDate(), z;
+    var R = K.m().roles, v = q.last.raw[R.mo.key], y = Math.floor(k / 12), mo = k % 12, d = M.date(v), n = new Date(y, mo + 1, 0).getDate(), z;
     if (d) { z = new Date(y, mo, d.getDate() >= 28 ? n : d.getDate(), d.getHours(), d.getMinutes()); return v instanceof Date ? z : K.iso(z); }
     if (/^\d{4}-\d{1,2}$/.test(v)) return y + '-' + ('0' + (mo + 1)).slice(-2); if (/^\d{1,2}$/.test(String(v).trim()) && R.yr) return mo + 1; z = /[ก-ฮ]/.test(v); return dt(k).toLocaleDateString(z ? 'th-TH' : 'en-GB', { month: 'short' }) + (R.yr ? '' : ' ' + (z ? y + 543 : y));
   }

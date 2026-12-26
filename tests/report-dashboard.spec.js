@@ -905,7 +905,7 @@ const thMo = (k) => ({ 8: 'ส.ค. 69', 9: 'ก.ย. 69', 10: 'ต.ค. 69' }[k
 test('ตัวชี้วัด: อ่านเดือน นับเฉพาะเดือนล่าสุด ผลทั้งปี และผลในไฟล์ชนะผลที่ใส่ในเว็บ', () => {
   const now = new Date(2026, 9, 10), mm = (v, y) => { const k = M.kpMonth(v, y || '', now); return k == null ? null : [Math.floor(k / 12), (k % 12) + 1].join('-'); };
   expect(['พ.ย. 69', 'พฤศจิกายน 2569', '2026-11', '11/2569', 'Nov 26', 'กย 69', 'ก.พ.69', 'มิ.ย. 2569', 'ไตรมาส 3 2569', 'Q1 2026', 'พ.ย.', 'ก.ย.', 'รวม'].map((v) => mm(v))).toEqual(['2026-11', '2026-11', '2026-11', '2026-11', '2026-11', '2026-9', '2026-2', '2026-6', '2026-9', '2026-3', '2025-11', '2026-9', null]);
-  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5)), mm(new Date(2026, 7, 31, 23, 59, 56))]).toEqual(['2026-10', '2026-3', '2026-2', '2026-9']);
+  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5)), mm(M.snap(new Date(2026, 7, 31, 23, 59, 56)))]).toEqual(['2026-10', '2026-3', '2026-2', '2026-9']);
   const m = tbl(KP(thMo), null, now), val = () => m.kpis.map((k) => M.value(m, k, m.rows, null)), Y = 2026 * 12; expect(m.tpl).toBe('kpidashboard'); expect(m.kpDated).toBe(true);
   /* ก.ย.: ขาย 80 ร้องเรียน 50 งบ 100 → (40×80 + 40×50 + 10×100) / 90 */
   M.kpSet(m, null); expect(val().map((v) => +v.toFixed(2))).toEqual([68.89, 1, 0, 2]); M.kpSet(m, { at: 'm' + (Y + 7) }); expect(val()).toEqual([100, 2, 0, 0]);
@@ -919,6 +919,41 @@ test('ตัวชี้วัด: อ่านเดือน นับเฉ�
   expect(M.kpList(tbl([KPH, ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'เอ'], ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'บี']], 'kpidashboard', now).rows).A.length).toBe(2);
   /* ผลที่ใส่ในเว็บแพ้ผลในไฟล์ ไม่ว่าแถวไหนมาก่อน */
   m.rows[0].raw.__add = ['x']; m.rows.push(Object.assign({}, m.rows[0], { act: 5, raw: {} })); expect(M.kpList(m.rows).A[0].h[Y + 7].act).toBe(5); m.rows.reverse(); expect(M.kpList(m.rows).A.find((a) => a.t === 'ขาย').h[Y + 7].act).toBe(5);
+});
+
+/* รายงานที่บันทึกก่อนแก้: ทุกวันที่ช้าไป 4 วินาที เที่ยงคืนกลายเป็นวันก่อน */
+const midnight = (rows) => rows.map((r) => r.map((v) => (v instanceof Date ? new Date(v.getFullYear(), v.getMonth(), v.getDate()) : v)));
+const slow = (rows) => { const cols = rows[0].map((label, i) => ({ key: 'c' + i, label, type: rows.slice(1).some((r) => r[i] instanceof Date) ? 'date' : 'text' })); return { columns: cols, rows: midnight(rows).slice(1).map((r, n) => Object.assign({ __id: n + 1 }, ...cols.map((c, i) => ({ [c.key]: r[i] instanceof Date ? new Date(+r[i] - 4000) : r[i] === undefined ? null : r[i] })))) }; };
+test('วันที่ช้าไป 4 วินาที: แก้เฉพาะช่องที่ช้า และสิ่งที่กดไว้ในเว็บตามวันใหม่ไป', () => {
+  const d = new Date(2026, 8, 1); expect(+M.snap(new Date(+d - 4000))).toBe(+d); for (const v of [d, new Date(+d + 6e4 * 95), new Date(+d + 30000), 'x', null, 5]) expect(M.snap(v)).toBe(v);
+  const now = new Date(2026, 9, 10, 10), run = (rows, rv) => { const q = slow(rows), n = M.fixDates(q.columns, q.rows, rv, '', now); expect(n).toBeGreaterThan(0); expect(M.fixDates(q.columns, q.rows, rv, '', now)).toBe(0); return M.build(q.columns, q.rows, '', now); };
+  const old = (rows) => { const q = slow(rows); return M.build(q.columns, q.rows, '', now); };
+  /* ความปลอดภัย: ปิดเรื่องพร้อมหลักฐาน */
+  let k = M.safeKey(old(SF).xt.find((x) => x.t === 'ติดแผ่นกันลื่น')), rv = { client: { ev: { [k]: { c: 1, n: 'จด' }, 'ev|z': { c: 2 } }, p: { [M.build(slow(SF).columns, slow(SF).rows, '', now).last.toISOString().slice(0, 7)]: { sum: 'a' } } } }; let m = run(SF, rv);
+  expect(rv.client.ev).toEqual({ [M.safeKey(m.xt.find((x) => x.t === 'ติดแผ่นกันลื่น'))]: { c: 1, n: 'จด' }, 'ev|z': { c: 2 } });
+  /* บุคคล: ใบลาที่อนุมัติ และผลทดลองงาน */
+  const H = HR(hrAt), lv = (q) => q.xt.find((x) => x.kd === 'lv' && x.wait), e3 = (q) => q.rows.find((x) => x.id === 'E3'); const o = old(H); rv = { hw: { lv: { [M.hrKey(lv(o), 'lv')]: { s: 'ok' } }, due: { [M.hrKey(e3(o), 'prob')]: [{ d: '2026-10-09', r: 'pass', fr: '2026-10-27' }] } } };
+  m = run(H, rv); expect(Object.keys(rv.hw.lv)).toEqual([M.hrKey(lv(m), 'lv')]); expect(Object.values(rv.hw.due)[0][0].fr).toBe('2026-10-28'); const w = lv(m); M.hrWeb(m, rv.hw, () => false); expect([w.wait, e3(m).prob]).toEqual([false, null]);
+  /* กฎหมาย: ผลของนัด และนัดต่อที่ผูกไว้ */
+  const lo = old(LW); M.lawNotes(lo, {}); const q0 = lo.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); rv = { hr: { [q0.nk]: { c: M.lawId(q0.c), k: q0.k, t: 'สืบพยาน', d: '2026-10-11', r: 'เลื่อน' }, [q0.nk + '|>t']: { c: M.lawId(q0.c), dn: 1 } } };
+  m = run(LW, rv); M.lawNotes(m, {}); const q1 = m.rows[0].dates.find((q) => q.x.t === 'สืบพยาน'); expect(q1.nk).not.toBe(q0.nk); expect(Object.keys(rv.hr)).toEqual([q1.nk, q1.nk + '|>t']); expect(rv.hr[q1.nk]).toMatchObject({ d: '2026-10-12', r: 'เลื่อน' });
+  /* ความเสี่ยง: วันทบทวนครั้งหน้าที่ตั้งในเว็บยังใช้ เพราะ fr ตามวันใหม่ในไฟล์ */
+  const RV = RK.map((r, i) => (i === 1 ? r.map((v, j) => (RKH[j] === 'วันทบทวน' ? at(10, 1) : v)) : r)); expect(RKH).toContain('วันทบทวน'); rv = { rr: { R1: [{ d: '2026-10-09', nx: '2026-12-01', fr: '2026-09-30' }] } };
+  m = run(RV, rv); expect(rv.rr.R1[0].fr).toBe('2026-10-01'); M.riskReviews(m, rv.rr); expect(m.rows.find((x) => x.id === 'R1').review.getMonth()).toBe(11);
+  /* งานไอทีที่ไม่มีเลขที่แจ้ง */
+  const T = IT(itAt).map((r, i) => (i ? [null].concat(r.slice(1)) : r)); rv = { iw: { [M.itKey(old(T).rows[3])]: { w: 'ซี' } } }; m = run(T, rv); expect(Object.keys(rv.iw)).toEqual([M.itKey(m.rows[3])]);
+  /* ชื่อใหม่มีของอยู่แล้ว = เก็บทั้งสอง */
+  const a = M.itKey(old(T).rows[3]), b = M.itKey(m.rows[3]); rv = { iw: { [a]: { w: 'เก่า' }, [b]: { w: 'ใหม่' } } }; run(T, rv); expect(rv.iw).toEqual({ [a]: { w: 'เก่า' }, [b]: { w: 'ใหม่' } });
+});
+test('วันที่ช้าไป 4 วินาที: ไฟล์ใหม่อ่านตรงวัน และเปิดรายงานเก่าแล้วสิ่งที่ปิดไว้ยังอยู่', async ({ page }) => {
+  await page.addInitScript(() => { const o = Date.prototype.getTimezoneOffset; Date.prototype.getTimezoneOffset = function () { return Math.trunc(o.call(this)); }; }); await page.reload();
+  const dates = () => page.evaluate(() => window.TanotDashboard.getState().rows.flatMap((r) => Object.values(r).filter((v) => v instanceof Date).map((v) => [v.getHours(), v.getMinutes(), v.getSeconds()].join(':'))));
+  await openSheet(page, 'ใหม่', midnight(SF)); expect([...new Set(await dates())]).toEqual(['0:0:0']); await page.click('#backHomeBtn');
+  const q = slow(SF), off = (7 * 60 + new Date(2026, 8, 1).getTimezoneOffset()) * 6e4; q.rows.forEach((r) => Object.keys(r).forEach((c) => { if (r[c] instanceof Date) r[c] = new Date(+r[c] - off); })); // เที่ยงคืนของเบราว์เซอร์ (ไทย) ไม่ใช่ของ Node
+  const k = await page.evaluate((z) => window.ReportModel.safeKey(window.ReportModel.build(z.columns, z.rows, '').xt.find((x) => x.t === 'ทำทางระบายน้ำ')), q);
+  await db(page, 'reports', { name: 'เก่า', fileName: 'a.xlsx', sheetName: 'S', ...q, nextRowId: 99, savedAt: Date.now(), rv: { client: { ev: { [k]: { c: '2026-10-06', n: 'ปิดแล้ว' } } } } }); await page.reload();
+  await page.locator('#reportsList .open-report').first().click(); await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible(); expect([...new Set(await dates())]).toEqual(['0:0:0']);
+  expect(await page.evaluate(() => { const s = window.TanotDashboard.getState(), m = window.ReportModel.build(s.columns, s.rows, s.domainOverride || ''), x = m.xt.find((q) => q.t === 'ทำทางระบายน้ำ'); window.ReportModel.safeClose(m, s.rv.client.ev); return [x.open, x.due.getDate()]; })).toEqual([false, 5]);
 });
 
 test('แดชบอร์ดตัวชี้วัด: ช่วงสี ใส่ผล แผนแก้ เลือกงวด ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
