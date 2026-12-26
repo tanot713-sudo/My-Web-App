@@ -30,13 +30,13 @@
 .pos-bar-row{display:flex;align-items:center;gap:4px;font-size:10px;margin:2px 0}
 .pos-bar-row .d{width:11px;color:var(--ome-text-2);font-weight:700}
 .pos-bar-row .bar{flex:1;height:7px;background:var(--ome-border);border-radius:3px;overflow:hidden}
-.pos-bar-row .bar i{display:block;height:100%;background:var(--ome-chart-7)}
+.pos-bar-row .bar i{display:block;height:100%;background:var(--ome-chart-1)}
 .pos-bar-row .c{width:18px;text-align:right;color:var(--ome-text-2);font-size:9.5px}
 .reels{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .reel-digit{width:44px;height:60px;border-radius:var(--ome-radius-lg);background:var(--ome-surface-2);border:2px solid var(--ome-border);
   display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
 .reel-digit.spinning{color:var(--ome-text-2)}
-.reel-digit.landed{border-color:var(--ome-chart-7);background:var(--ome-accent-soft);transition:border-color var(--ome-dur-3),background var(--ome-dur-3)}
+.reel-digit.landed{border-color:var(--ome-chart-1);background:var(--ome-accent-soft);transition:border-color var(--ome-dur-3),background var(--ome-dur-3)}
 .spin-derived{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .spin-derived .kpi{min-width:110px;text-align:center}
 .tabs{margin-bottom:var(--ome-sp-4)}
@@ -45,7 +45,21 @@
 /* ช่องในตารางรางวัลไม่หดจนอ่าน/พิมพ์ไม่ได้บนจอแคบ — ตารางเลื่อนแนวนอนใน .table-wrap แทน */
 .tier-table .t-label{min-width:10em}
 .tier-table .input[type=number]{min-width:6.5em}
+@media (max-width:640px){ /* จอแคบ: 1 รางวัล = ชื่อ + 3 ช่องเลขในแถวเดียว ไม่ต้องเลื่อนข้าง */
+  .tier-table,.tier-table tbody{display:block}
+  .tier-table thead{display:none}
+  .tier-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ome-sp-1) var(--ome-sp-3);padding:var(--ome-sp-2) 0;border-bottom:1px solid var(--iv-line);position:relative}
+  .tier-table td{display:block;padding:0;border:0}
+  .tier-table td:first-child{position:static;grid-column:1/-1;padding-right:52px}
+  .tier-table td:last-child{position:absolute;z-index:1;right:0;top:var(--ome-sp-2)}
+  .tier-table td[data-l]::before{content:attr(data-l);display:block;font-size:var(--ome-fs-xs);color:var(--iv-mut)}
+  .tier-table .input:is(.t-label,[type=number]){min-width:0;width:100%}
+}
 .draw-input{width:92px}
+#ltNext{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+#ltCheckOut .reels{margin-top:var(--ome-sp-3)}
+.lt-res{margin:var(--ome-sp-3) 0 0;text-align:center;font-size:var(--ome-fs-md);font-weight:600}
+.reel-digit.hit{background:var(--iv-gold-fill);border-color:var(--iv-gold);color:var(--iv-gold-ink)}
 </style>
 </head>
 <body data-layout="tool" data-invest-key="lottery">
@@ -63,53 +77,9 @@
 
   <div class="stack tabpanel" id="panelGovt" hidden>
 
-  <!-- ดึงข้อมูลย้อนหลัง -->
-  <div class="card">
-    <h2 data-i18n="loadTitle">ดึงข้อมูลย้อนหลัง</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblWindow">ช่วงย้อนหลัง</label>
-        <select id="ltWindow">
-          <option value="1" data-i18n="win1m">1 เดือน</option>
-          <option value="3" selected data-i18n="win3m">3 เดือน</option>
-          <option value="4" data-i18n="win4m">4 เดือน</option>
-          <option value="6" data-i18n="win6m">6 เดือน</option>
-          <option value="12" data-i18n="win1y">1 ปี</option>
-          <option value="60" data-i18n="win5y">5 ปี</option>
-          <option value="120" data-i18n="win10y">10 ปี</option>
-          <option value="240" data-i18n="win20y">20 ปี</option>
-          <option value="360" data-i18n="win30y">30 ปี</option>
-        </select></div>
-      <button class="btn primary" id="ltLoadBtn" type="button" data-i18n="loadBtn">ดึงข้อมูลย้อนหลัง</button>
-      <button class="btn sm" id="ltStopBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="stopBtn">หยุด</span></button>
-      <button class="btn sm" id="ltClearCacheBtn" type="button" data-i18n="clearCacheBtn">ล้างแคช</button>
-    </div>
-    <div class="progress-wrap" id="ltProgressWrap" style="display:none">
-      <div class="progress-bar"><div class="progress-fill" id="ltProgressFill"></div></div>
-      <div class="progress-text" id="ltProgressText"></div>
-    </div>
-    <div class="note-box" id="ltRangeNote"></div>
-  </div>
-
-  <!-- สถิติความถี่ -->
-  <div class="card">
-    <h2 data-i18n="freqTitle">สถิติความถี่</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblTier">หมวด</label>
-        <select id="ltStatTier">
-          <option value="twoDigit" data-i18n="tierTwoDigit">เลขท้าย 2 ตัว</option>
-          <option value="threeFirst" data-i18n="tierThreeFirst">เลขหน้า 3 ตัว</option>
-          <option value="threeLast" data-i18n="tierThreeLast">เลขท้าย 3 ตัว</option>
-          <option value="first" data-i18n="tierFirst">รางวัลที่ 1 (ความถี่รายหลัก)</option>
-          <option value="second" data-i18n="tierSecond">รางวัลที่ 2 (ความถี่รายหลัก)</option>
-          <option value="third" data-i18n="tierThird">รางวัลที่ 3 (ความถี่รายหลัก)</option>
-        </select></div>
-    </div>
-    <div id="ltStatOut"><div class="log-empty"></div></div>
-  </div>
-
   <!-- ตรวจหวย -->
   <div class="card">
-    <h2 data-i18n="checkTitle">ตรวจหวย</h2>
+    <div class="card-head"><h2 data-i18n="checkTitle">ตรวจหวย</h2><span id="ltNext"></span></div>
     <div class="frow">
       <div class="field"><label data-i18n="lblTicket">เลขที่ซื้อ (6 หลัก)</label><input type="text" id="ltTicket" maxlength="6" inputmode="numeric" placeholder="เช่น 123456" data-i18n-placeholder="phTicket"></div>
       <button class="btn primary" id="ltCheckBtn" type="button" data-i18n="checkBtn">ตรวจกับงวดล่าสุด</button>
@@ -125,7 +95,7 @@
       <span class="reel-digit">0</span><span class="reel-digit">0</span><span class="reel-digit">0</span>
       <span class="reel-digit">0</span><span class="reel-digit">0</span><span class="reel-digit">0</span>
     </div>
-    <div class="row" style="justify-content:center"><button class="btn primary" id="ltSpinBtn" type="button" data-i18n="spinBtn">หมุน</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="ltSpinBtn" type="button" data-i18n="spinBtn">หมุน</button></div>
     <div class="spin-derived" id="ltSpinDerived" style="display:none">
       <div class="kpi"><div class="kpi-label" data-i18n="lblSpinFull">เลขเต็ม 6 หลัก</div><div class="kpi-value" id="ltSpinFull">—</div></div>
       <div class="kpi"><div class="kpi-label" data-i18n="lblSpinFront">เลขหน้า 3 ตัว</div><div class="kpi-value" id="ltSpinFront">—</div></div>
@@ -133,9 +103,47 @@
       <div class="kpi"><div class="kpi-label" data-i18n="lblSpinBack2">เลขท้าย 2 ตัว</div><div class="kpi-value" id="ltSpinBack2">—</div></div>
     </div>
     <div class="frow">
-      <div class="field"><label data-i18n="lblBudget">งบซื้อสลากเดือนนี้ (เตือนตัวเอง)</label><input type="number" id="ltBudget" inputmode="numeric" placeholder="เช่น 800" data-i18n-placeholder="phBudget"></div>
+      <div class="field"><label data-i18n="lblBudget">งบเดือนนี้</label><input type="number" id="ltBudget" inputmode="numeric" placeholder="เช่น 800" data-i18n-placeholder="phBudget"></div>
     </div>
     <div id="ltSpinHistory"></div>
+  </div>
+
+  <!-- สถิติย้อนหลัง: ดึงผล + ความถี่ -->
+  <div class="card">
+    <details class="disclosure" id="ltStats"><summary data-i18n="freqTitle">สถิติความถี่</summary><div class="disclosure-body stack">
+    <div class="frow">
+      <div class="field"><label data-i18n="lblTier">หมวด</label>
+        <select id="ltStatTier">
+          <option value="twoDigit" data-i18n="tierTwoDigit">เลขท้าย 2 ตัว</option>
+          <option value="threeFirst" data-i18n="tierThreeFirst">เลขหน้า 3 ตัว</option>
+          <option value="threeLast" data-i18n="tierThreeLast">เลขท้าย 3 ตัว</option>
+          <option value="first" data-i18n="tierFirst">รางวัลที่ 1 (ความถี่รายหลัก)</option>
+          <option value="second" data-i18n="tierSecond">รางวัลที่ 2 (ความถี่รายหลัก)</option>
+          <option value="third" data-i18n="tierThird">รางวัลที่ 3 (ความถี่รายหลัก)</option>
+        </select></div>
+      <div class="field"><label data-i18n="lblWindow">ช่วงย้อนหลัง</label>
+        <select id="ltWindow">
+          <option value="1" data-i18n="win1m">1 เดือน</option>
+          <option value="3" selected data-i18n="win3m">3 เดือน</option>
+          <option value="4" data-i18n="win4m">4 เดือน</option>
+          <option value="6" data-i18n="win6m">6 เดือน</option>
+          <option value="12" data-i18n="win1y">1 ปี</option>
+          <option value="60" data-i18n="win5y">5 ปี</option>
+          <option value="120" data-i18n="win10y">10 ปี</option>
+          <option value="240" data-i18n="win20y">20 ปี</option>
+          <option value="360" data-i18n="win30y">30 ปี</option>
+        </select></div>
+      <button class="btn" id="ltLoadBtn" type="button" data-i18n="loadBtn">ดึงข้อมูลย้อนหลัง</button>
+      <button class="btn sm" id="ltStopBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="stopBtn">หยุด</span></button>
+      <button class="btn ghost sm" id="ltClearCacheBtn" type="button" data-i18n="clearCacheBtn">ล้างแคช</button>
+    </div>
+    <div class="progress-wrap" id="ltProgressWrap" style="display:none">
+      <div class="progress-bar"><div class="progress-fill" id="ltProgressFill"></div></div>
+      <div class="progress-text" id="ltProgressText"></div>
+    </div>
+    <div class="note-box" id="ltRangeNote"></div>
+    <div id="ltStatOut"><div class="log-empty"></div></div>
+    </div></details>
   </div>
 
   </div>
@@ -143,6 +151,7 @@
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-lottery.js" defer></script>
 <script src="invest-savings-lottery.js" defer></script>
 </body>

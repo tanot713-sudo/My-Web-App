@@ -25,6 +25,12 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsJson(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } }
+  /* NAV ล่าสุดที่กรอกเอง (หน้ากองทุน + กล่องราคาที่ขาดของหน้าพอร์ต) · key = 'th:<กอง>' | 'global:<ชนิด>' · ค่าว่าง/ไม่ถูก = ลบ */
+  function setNavs(vals) {
+    var k = window.InvestCalc.NAV_KEY, o = lsJson(k), now = Date.now(); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    Object.keys(vals).forEach(function (n) { var v = vals[n]; if (isFinite(v) && v > 0) o[n] = { nav: v, d: window.InvestCalc.thaiDate(now), ts: now }; else delete o[n]; });
+    return lsSet(k, o);
+  }
   function getLang() { return lsGet('ome:lang') === 'en' ? 'en' : 'th'; }
   /* วันที่/เวลาตามภาษา — ใช้ตัวจัดรูปแบบกลางของ i18n.js (ไทย = พ.ศ. th-TH, อังกฤษ = en-GB) · ไม่มี i18n.js = ไทยแบบเดิม */
   function dateFmt(d, opts) { var I = window.OME_I18N; if (I && I.date) return I.date(d, opts); return d.toLocaleDateString('th-TH', opts); }
@@ -64,14 +70,14 @@
   }
   var CORE = i18n({
     th: { agoNow: 'เมื่อสักครู่', agoMin: '{n} นาทีก่อน', agoHr: '{n} ชม.ก่อน', agoDay: '{n} วันก่อน',
-      overview: 'ภาพรวม',
+      roomsAria: 'หมวดการลงทุน',
       liveTitle: 'ข้อมูลตลาดแบบสด', liveProvider: 'แหล่งข้อมูล', liveGateway: 'Tanot Data Gateway (แนะนำ)', liveTwelve: 'Twelve Data', liveYahoo: 'Yahoo / ย้อนหลัง',
       liveGatewayUrl: 'ที่อยู่ Gateway', liveKey: 'Twelve Data API Key (เก็บในเครื่องเท่านั้น)', liveKeyPh: 'ใส่เมื่อมี API key', liveEvery: 'รีเฟรชทุก', liveSec: '{n} วินาที',
       liveSave: 'บันทึก', liveClearKey: 'ล้าง API Key', liveClose: 'ปิด', liveSaved: 'บันทึกการตั้งค่าแล้ว', liveKeyCleared: 'ล้าง API Key แล้ว',
       aiUnavailable: 'สรุปด้วย AI ใช้ได้เฉพาะบน pages.dev',
       checkDone: 'ผ่าน', checkFail: 'ไม่ผ่าน', checkUnknown: 'ยังไม่ทราบ' },
     en: { agoNow: 'just now', agoMin: '{n} min ago', agoHr: '{n} hr ago', agoDay: '{n} days ago',
-      overview: 'Overview',
+      roomsAria: 'Investing sections',
       liveTitle: 'Live market data', liveProvider: 'Data source', liveGateway: 'Tanot Data Gateway (recommended)', liveTwelve: 'Twelve Data', liveYahoo: 'Yahoo / historical',
       liveGatewayUrl: 'Gateway address', liveKey: 'Twelve Data API key (stored on this device only)', liveKeyPh: 'Enter if you have an API key', liveEvery: 'Refresh every', liveSec: '{n} sec',
       liveSave: 'Save', liveClearKey: 'Clear API key', liveClose: 'Close', liveSaved: 'Settings saved', liveKeyCleared: 'API key cleared',
@@ -164,6 +170,14 @@
     var s = Calc.toSeries(o.t, o.o || o.c, o.h, o.l, o.c, o.v); s.cachedAt = o.ts;
     return s;
   }
+  /* สัญญาณของหุ้นจากกราฟในแคช (สูตรเดียวกับหน้ารายตัว) · เก่ากว่า 3 วัน = ไม่บอก */
+  function signal(sym) {
+    var s = loadSeries(sym);
+    if (!s || s.closes.length < 20 || !(Date.now() - s.cachedAt < 3 * 864e5)) return '';
+    try { return Calc.analyzeSeries(s).light; } catch (e) { return ''; }
+  }
+  var SIG = { green: ['น่าสนใจ', 'Interesting'], yellow: ['รอก่อน', 'Wait'], red: ['ระวัง', 'Careful'] };
+  function signalHtml(light) { return SIG[light] ? '<span class="sig"><span class="sigdot ' + light + '"></span>' + SIG[light][getLang() === 'en' ? 1 : 0] + '</span>' : ''; }
   /* opts.range ('1y' ค่าเริ่ม) · opts.maxAge ms = ถ้าแคชใหม่กว่านี้ใช้เลยไม่ยิงเน็ต */
   function series(sym, opts) {
     opts = opts || {};
@@ -227,7 +241,7 @@
     if (cached && !opts.force && Date.now() - cached.ts < 600000) { var c0 = Object.assign({}, cached); c0.stale = false; return Promise.resolve(c0); }
     return dedupe('goldth', function () {
       return fetchParsed('https://api.chnwt.dev/thai-gold-api/latest', Calc.parseGoldTH, { timeout: 7000, direct: true }).then(function (g) {
-        g.ts = Date.now(); lsSet(Calc.GOLD_TH_KEY, g); g.stale = false;
+        g.ts = Date.now(); g.prev = Calc.goldPrev(cached, g.ts); lsSet(Calc.GOLD_TH_KEY, g); g.stale = false;
         return g;
       }, function (e) {
         if (cached) { var c1 = Object.assign({}, cached); c1.stale = true; return c1; }
@@ -421,6 +435,7 @@
   /* ═══ UI กลาง ═══ */
   /* tabs — กติกาหัวข้อ 2: hash → แท็บที่จำไว้ใน ui.tabs[page] → ค่าเริ่ม · สลับด้วย history.replaceState (ไม่เพิ่มประวัติ back) + ฟัง hashchange
      โหลดแท็บครั้งแรกที่เปิดเท่านั้น (onShow(key, first)) — แท็บที่ไม่ได้เปิดไม่ยิงเน็ต · tabs: [{key, label}] หรือ labelKey+t
+     menu: true = แท็บนี้มีรายการของตัวเองในแถบ 4 หมวดแล้ว ไม่วาดปุ่มซ้ำในหน้า (hash/ลิงก์เดิมยังเปิดได้) · เหลือให้เลือกน้อยกว่า 2 = ซ่อนทั้งแถว
      also: ['us'] = hash อื่นที่ใช้แท็บปุ่มเดียวกัน (หน้าหุ้น: #th/#us อยู่ใต้ "หุ้นของฉัน") — onShow ได้ key จริง */
   function tabs(o) {
     var el = o.el, owner = {}, shown = {}, cur = null;
@@ -429,10 +444,16 @@
     el.className = (el.className ? el.className + ' ' : '') + 'tabs';
     el.setAttribute('role', 'tablist');
     function labelOf(x) { return x.labelKey && o.t ? o.t(x.labelKey) : x.label; }
+    var own = o.tabs.filter(function (x) { return !x.menu; });
+    function mark() {
+      el.hidden = own.length < 2 || !own.some(function (x) { return x.key === owner[cur]; });
+      [].forEach.call(el.children, function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === owner[cur])); });
+    }
     function render() {
-      el.innerHTML = o.tabs.map(function (x) {
-        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="' + (x.key === owner[cur]) + '">' + esc(labelOf(x)) + '</button>';
+      el.innerHTML = own.map(function (x) {
+        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="false">' + esc(labelOf(x)) + '</button>';
       }).join('');
+      mark();
     }
     function pick() {
       var h = (location.hash || '').replace(/^#/, '');
@@ -449,8 +470,9 @@
         var h = '#' + key;
         if (location.hash !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { location.hash = h; } }
       }
-      [].forEach.call(el.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === owner[key] ? 'true' : 'false'); });
+      mark();
       if (o.onShow) o.onShow(key, first);
+      navTab = key; if (navBuild) navBuild();
     }
     render();
     el.addEventListener('click', function (e) {
@@ -466,30 +488,118 @@
     return { show: function (k) { show(k, false); }, current: function () { return cur; }, rerender: function () { render(); } };
   }
 
-  /* ป้ายหมวดตามภาษา — INVEST_CATS คงรูปแบบ {key,label,icon,page} เดิม จึงหา labelEn จากรายการเดียวกันใน OME_MENU */
-  function catLabel(c) {
-    var I = window.OME_I18N, hit = null;
-    if (!I) return c.label;
-    (function f(ns) { (ns || []).forEach(function (n) { if (n.key === c.key && n.href === c.page) hit = n; f(n.children); }); })(window.OME_MENU);
-    return hit ? I.label(hit) : c.label;
-  }
-
-  /* แถบหมวดย่อยของหน้าลงทุน: แถวเดียว ภาพรวม + ทุกหน้าใน window.INVEST_CATS · active = key ของหน้านี้ */
-  function subnav(el, activeKey) {
-    var again = !!el._ivSubnav; el._ivSubnav = true; // หน้าเรียกซ้ำตอนสลับภาษา — ไม่ลงทะเบียน listener เพิ่ม (กันสะสม)
-    function build() {
-      var cats = window.INVEST_CATS || [];
-      var html = '<a href="invest.html"' + (activeKey === 'overview' ? ' class="on" aria-current="page"' : '') + '>' + esc(CORE.t('overview')) + '</a>';
-      cats.forEach(function (c) {
-        html += '<a href="' + esc(c.page) + '"' + (c.key === activeKey ? ' class="on" aria-current="page"' : '') + '>' + esc(catLabel(c)) + '</a>';
+  /* ── เมนู 4 หมวดของการลงทุน (docs/invest-redesign.md หัวข้อ 4) — นิยามที่เดียว ใช้ทั้งแถบบนทุกหน้าและรายการในห้องของ invest.html
+     รายการ: [คีย์, ลิงก์, ไทย, อังกฤษ, คีย์หัวข้อของเครื่องที่ไปด้วยกัน (หมวดวางแผน)] · ?go=<คีย์ data-i18n ของหัวข้อ> = เลื่อนไปหัวข้อนั้น (goTo) */
+  var ROOMS = [
+    { key: 'port', th: 'พอร์ต', en: 'Portfolio', items: [
+      ['stock', 'invest-stock.html#th', 'หุ้น', 'Stocks'], ['fund', 'invest-fund.html#th', 'กองทุน', 'Funds'], ['gold', 'invest-gold.html#gold', 'ทอง', 'Gold'],
+      ['bitcoin', 'invest-bitcoin.html', 'Bitcoin', 'Bitcoin'], ['gov-bond', 'invest-gov-bond.html', 'พันธบัตร', 'Bonds'], ['lottery', 'invest-lottery.html#gsb', 'สลากออมทรัพย์', 'Savings lottery']] },
+    { key: 'find', th: 'หาตัวใหม่', en: 'Discover', items: [
+      ['search', 'invest-stock.html?go=findHead#th', 'ค้นหาและติดตามหุ้น', 'Search and watch stocks'], ['scan', 'invest-stock.html#scan', 'สแกนหุ้น', 'Stock scanner'],
+      ['markets', 'invest-gold.html#markets', 'ค่าเงินและวัตถุดิบ', 'FX and commodities'], ['news', 'invest-news.html', 'ข่าวหุ้น', 'Market news']] },
+    { key: 'plan', th: 'วางแผน', en: 'Plan', items: [
+      ['fund-dca', 'invest-fund.html?go=dcaTitle#th', 'ออมกองทุน (DCA)', 'Fund DCA', 'ddTitle'], ['fund-tax', 'invest-fund.html?go=taxTitle#th', 'ลดหย่อนภาษีกองทุน', 'Fund tax deduction'],
+      ['gold-dca', 'invest-gold.html?go=dcaTitle#gold', 'ออมทอง (DCA)', 'Gold DCA', 'ddTitle'], ['btc-dca', 'invest-bitcoin.html?go=dcaTitle', 'ออม Bitcoin (DCA)', 'Bitcoin DCA'],
+      ['bond-calc', 'invest-gov-bond.html?go=calcTitle', 'ผลตอบแทนพันธบัตร', 'Bond yield', 'cmpTitle'], ['lottery-calc', 'invest-lottery.html?go=tiersCardTitle#gsb', 'ผลตอบแทนสลาก', 'Savings lottery return', 'cmpTitle'],
+      ['business', 'invest-business.html', 'ลงทุนทำธุรกิจ', 'Business plan']] },
+    { key: 'log', th: 'บันทึก', en: 'Records', items: [
+      ['pay', 'invest.html#log', 'วันรับเงิน', 'Payout dates'], ['journal', 'invest-trade-journal.html#all', 'สมุดเทรด', 'Trade journal'], ['paper', 'invest-stock.html#paper', 'พอร์ตจำลอง', 'Paper portfolio'],
+      ['govt', 'invest-lottery.html#govt', 'สลากกินแบ่ง', 'Government lottery']] }
+  ];
+  function roomLabel(x) { return Array.isArray(x) ? x[getLang() === 'en' ? 3 : 2] : x[getLang() === 'en' ? 'en' : 'th']; }
+  function urlParts(u) { var m = /^([^?#]*?)(?:\.html)?(?:\?go=([^#]*))?(?:#(.*))?$/.exec(u); return { f: m[1], go: m[2] || '', h: m[3] || '' }; }
+  /* หน้า + แท็บ + ?go ตอนนี้ → { room, item } · แท็บลูกที่ไม่มีรายการของตัวเอง (#us #global #baac) = รายการแรกของหน้านั้น */
+  function whereAmI(hash) {
+    var f = location.pathname.split('/').pop().replace(/\.html$/, ''), go = new URLSearchParams(location.search).get('go') || '', best = null, score = 0;
+    ROOMS.forEach(function (r) {
+      r.items.forEach(function (it) {
+        var p = urlParts(it[1]); if (p.f !== f || (p.go && p.go !== go)) return;
+        var s = 1 + (p.go ? 4 : 0) + (p.h && p.h === hash ? 2 : 0);
+        if (s > score) { score = s; best = { room: r, item: it }; }
       });
-      el.innerHTML = html;
-      var on = el.querySelector('a.on'); if (on && on.scrollIntoView && el.scrollWidth > el.clientWidth) { try { el.scrollLeft = Math.max(0, on.offsetLeft - 40); } catch (e) {} }
-    }
-    if (window.INVEST_CATS) build();
-    else { var tries = 0; (function wait() { if (window.INVEST_CATS) build(); else if (tries++ < 100) setTimeout(wait, 30); })(); }
-    if (!again) onLang(function () { if (window.INVEST_CATS) build(); });
+    });
+    return best;
   }
+  var navBuild = null, navTab = null;
+  /* หมวดวางแผน: เครื่องคิดเลขอยู่ในหน้าสินทรัพย์เดิม · เข้าด้วย ?go= = ทั้งหน้าเหลือแค่เครื่องนั้น (theme.css [data-iv-plan]) · เข้าแบบปกติ = แถวลิงก์แทนเครื่อง
+     เรียกจาก build() ทุกครั้ง: เปิดหน้า สลับแท็บ (แผงสร้างทีหลัง) สลับภาษา */
+  function planTools(at, hash) {
+    var here = at && at.room.key === 'plan' ? at.item : null, body = document.body, head = document.querySelector('.page-head.plan');
+    function boxes(k) { return [].map.call(document.querySelectorAll('main .card details > summary[data-i18n="' + k + '"]'), function (s) { return s.parentNode; }); }
+    var on = here && urlParts(here[1]).go && boxes(urlParts(here[1]).go).some(function (d) { return !d.parentNode.closest('[hidden]'); });
+    if (on) body.setAttribute('data-iv-plan', here[0]); else body.removeAttribute('data-iv-plan');
+    if (on && !head) { head = document.createElement('div'); head.className = 'page-head plan'; head.innerHTML = '<h1></h1>'; document.querySelector('main').insertBefore(head, document.querySelector('main').firstChild); }
+    if (head) head.firstChild.textContent = on ? roomLabel(here) : '';
+    ROOMS[2].items.forEach(function (it) {
+      var p = urlParts(it[1]), mine = on && it === here;
+      if (!p.go || p.f !== location.pathname.split('/').pop().replace(/\.html$/, '')) return;
+      [p.go].concat(it[4] || []).forEach(function (k, i) {
+        boxes(k).forEach(function (d) {
+          d.hidden = !mine;
+          if (mine) { d.setAttribute('data-plan', i ? 'more' : 'main'); d.closest('.card').setAttribute('data-plan', 'card'); if (!i) d.open = true; }
+          if (i || on) return;
+          var a = d.previousElementSibling;
+          if (!a || !a.classList.contains('iv-golink')) { a = document.createElement('a'); a.className = 'iv-golink'; d.parentNode.insertBefore(a, d); }
+          a.href = it[1].replace(/#.*/, '') + (p.h ? '#' + (hash || p.h) : '');
+          a.innerHTML = '<span>' + esc(roomLabel(it)) + '</span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg>';
+        });
+      });
+    });
+  }
+  /* แถบบนของหน้าลงทุน: 4 หมวด + หน้าในหมวดนั้น · invest.html (activeKey 'overview') มีแต่ 4 หมวด หมวดอยู่ใน hash ของหน้าเอง */
+  function subnav(el, activeKey) {
+    var again = !!el._ivSubnav, hub = activeKey === 'overview'; el._ivSubnav = true; // หน้าเรียกซ้ำตอนสลับภาษา — ไม่ลงทะเบียน listener เพิ่ม (กันสะสม)
+    var sub = el.parentNode, top = sub.parentNode.querySelector('.iv-rooms');
+    if (!top) { top = document.createElement('div'); top.className = 'iv-rooms'; sub.parentNode.insertBefore(top, sub); }
+    sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
+    /* เส้นใต้แท็บเลื่อนจากห้องก่อนหน้า — จำใน sessionStorage เพราะห้องส่วนใหญ่อยู่คนละหน้า · มาจากนอกหมวดลงทุน = ไม่เลื่อน */
+    var lastRoom = null;
+    try { if (document.referrer && /^\/(.*\/)?invest[^/]*$/.test(new URL(document.referrer).pathname)) lastRoom = sessionStorage.getItem('tanot:invest:room'); } catch (e) {}
+    function slideTab(room) {
+      var link = function (k) { return ROOMS.some(function (r) { return r.key === k; }) ? top.querySelector('[data-room="' + k + '"]') : null; };
+      var was = link(lastRoom), now = link(room), dx = was && now ? was.offsetLeft - now.offsetLeft : 0;
+      if (dx && now.animate && !calm()) now.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::after' });
+      if (room) { lastRoom = room; try { sessionStorage.setItem('tanot:invest:room', room); } catch (e) {} }
+    }
+    function build() {
+      var h = (location.hash || '').replace(/^#/, ''), at = hub ? { room: ROOMS.filter(function (r) { return r.key === h; })[0] || ROOMS[0] } : whereAmI(navTab || h);
+      sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
+      top.innerHTML = ROOMS.map(function (r) {
+        return '<a href="' + (hub ? '#' + r.key : 'invest.html' + (r.key === 'port' ? '' : '#' + r.key)) + '" data-room="' + r.key + '"' + (at && at.room === r ? ' class="on"' + (hub ? ' aria-current="page"' : ' aria-current="true"') : '') + '>' + esc(roomLabel(r)) + '</a>';
+      }).join('');
+      slideTab(at && at.room.key);
+      sub.hidden = hub || !at; if (!hub) planTools(at, navTab || h);
+      el.innerHTML = sub.hidden ? '' : at.room.items.map(function (it) {
+        return '<a href="' + esc(it[1]) + '"' + (it === at.item ? ' class="on" aria-current="page"' : '') + '>' + esc(roomLabel(it)) + '</a>';
+      }).join('');
+      var on = el.querySelector('a.on'); if (on && el.scrollWidth > el.clientWidth) { try { el.scrollLeft = Math.max(0, on.offsetLeft - 40); } catch (e) {} }
+    }
+    navBuild = build; build();
+    if (!again) { onLang(build); window.addEventListener('hashchange', build); }
+  }
+  /* ?go=<คีย์ data-i18n> จากเมนู → เลื่อนไปหัวข้อนั้น (แท็บสร้าง DOM ทีหลังจึงรอ) · เลื่อนซ้ำหลังโหลดครบเพราะกราฟ/ราคาดันหน้า หยุดเมื่อผู้ใช้แตะเอง */
+  function goTo() {
+    var go = new URLSearchParams(location.search).get('go'), n = 0, touched = false;
+    if (!/^\w+$/.test(go || '')) return;
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { touched = true; }, { once: true, passive: true }); });
+    (function step() {
+      if (touched) return;
+      var h = [].filter.call(document.querySelectorAll('[data-i18n="' + go + '"]'), function (x) { return x.getClientRects().length; })[0];
+      if (h) { var d = h.closest('details'); if (d) d.open = true; var box = h.closest('.card,details') || h, y = box.getBoundingClientRect().top;
+        if (y < 0 || y > innerHeight * 0.4) { box.style.scrollMarginTop = 'calc(var(--ome-nav-h) + 12px)'; box.scrollIntoView({ block: 'start' }); } } // อยู่จอแรกแล้วไม่ต้องเลื่อน
+      if (n++ < 6) setTimeout(step, 250);
+    })();
+  }
+  if (document.readyState === 'complete') goTo(); else window.addEventListener('load', goTo);
+
+  /* ช่องหนึ่งของ .strip (ที่ถืออยู่) · v/s = HTML ที่ escape แล้ว */
+  function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
+  /* แถว "น่าซื้อไหม" ของทุกหน้ารายตัว: กดแล้วกางเหตุผล (aria-controls) */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.verdict-row[aria-controls]'); if (!b) return;
+    var open = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', String(open)); document.getElementById(b.getAttribute('aria-controls')).hidden = !open;
+  });
 
   /* เช็กลิสต์ — checks = ผลของ InvestCalc.checklist.* · textFn(item) → ข้อความของรายการ (หน้าแปลงรหัส → ข้อความเอง) */
   function renderChecklist(el, checks, textFn) {
@@ -528,16 +638,178 @@
   /* อ่านข้อมูลผู้ใช้ — อ่านสด (ไม่ถืออาร์เรย์ค้าง) · rows(key) = list ของคีย์ tanot:invest:<key> */
   function rows(key) { var a = lsJson(P + key); return Array.isArray(a) ? a : []; }
 
+  /* ══ กราฟแบบสมุดบัญชี: เส้นบรรทัดแนวนอน ตัวเลขอยู่คอลัมน์ขวา สีมาจากคลาส .iv-chart ใน theme.css (สลับธีมไม่ต้องวาดใหม่)
+     วาดตามความกว้างจริงของกล่อง ตัวหนังสือจึงไม่ถูกย่อ/ยืด · แตะหรือชี้เพื่ออ่านค่า ══ */
+  function ticks(lo, hi) {
+    var raw = (hi - lo) / 3 || Math.abs(hi) / 3 || 1, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), r = raw / mag;
+    var step = (r > 5 ? 10 : r > 2 ? 5 : r > 1 ? 2 : 1) * mag, a = [], v;
+    for (v = Math.floor(lo / step) * step; v < hi + step * 0.999; v += step) a.push(v);
+    return a;
+  }
+  /* ตัวเลขย่อบนแกนกราฟ (95,000 → 95K) · ค่าเต็มอยู่ในกล่องตอนแตะ/ชี้ */
+  function short(v) {
+    var a = Math.abs(v), u = a >= 1e9 ? [1e9, 'B'] : a >= 1e6 ? [1e6, 'M'] : a >= 1e4 ? [1e3, 'K'] : [1, ''];
+    return (v < 0 ? '−' : '') + (a / u[0]).toLocaleString('en-US', { maximumFractionDigits: a < 1 ? 4 : 2 }) + u[1];
+  }
+  function paper(el, spec) {
+    var sym = spec.money(0).replace(/[\d.,]+/g, ''), axis = function (v) { return (v < 0 ? '−' : '') + sym + short(Math.abs(v)); };
+    function draw() {
+      var W = el.clientWidth; if (!W) return;
+      var tk = ticks(spec.lo, spec.hi), H = 210, top = 22, base = H - 24, a = tk[0], b = tk[tk.length - 1];
+      var y = function (v) { return base - (v - a) / (b - a) * (base - top); };
+      var colW = Math.max.apply(null, tk.map(function (v) { return axis(v).length; })) * 8 + 10, w = W - colW;
+      var g = spec.draw(w, y, base);
+      el.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(spec.aria) + '">' +
+        tk.map(function (v, i) { return '<line class="' + (i ? 'rule' : 'base') + '" x1="0" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="amt" x="' + W + '" y="' + (y(v) - 5) + '">' + esc(axis(v)) + '</text>'; }).join('') +
+        g.svg + g.labels.map(function (l) { return '<text class="' + (l.end ? 'amt' : l.mid ? 'mid' : '') + '" x="' + l.x + '" y="' + (H - 6) + '">' + esc(l.t) + '</text>'; }).join('') +
+        '<line class="cur" y1="' + top + '" y2="' + base + '" visibility="hidden"/></svg><div class="tip" hidden></div>';
+      var tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
+      el.onpointermove = el.onpointerdown = function (e) {
+        var px = e.clientX - el.getBoundingClientRect().left, k = 0;
+        g.xs.forEach(function (x, i) { if (Math.abs(x - px) < Math.abs(g.xs[k] - px)) k = i; });
+        cur.setAttribute('x1', g.xs[k]); cur.setAttribute('x2', g.xs[k]); cur.setAttribute('visibility', 'visible');
+        tip.hidden = false; tip.innerHTML = spec.tip(k);
+        var tw = tip.offsetWidth, x = g.xs[k]; tip.style.left = Math.max(0, Math.min(W - tw, x < W / 2 ? x + 10 : x - tw - 10)) + 'px'; // ข้างนิ้ว ไม่ทับจุดที่อ่าน
+      };
+      el.onpointerleave = function () { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); };
+    }
+    el.ivDraw = draw; draw();
+    if (!el.ivObs && 'ResizeObserver' in window) {
+      var last = el.clientWidth;
+      el.ivObs = new ResizeObserver(function () { if (el.clientWidth !== last) { last = el.clientWidth; el.ivDraw(); } });
+      el.ivObs.observe(el);
+    }
+  }
+  function bahtInt(n) { return (n < 0 ? '−' : '') + '฿' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  /* ป้ายวันที่ใต้กราฟ 3–4 จุด: ช่วง ≤ ~3 เดือน = วันที่ห่างเท่ากัน · ยาวกว่า = ต้นเดือน/ต้นปี บอกปีที่จุดแรกและเมื่อขึ้นปีใหม่ */
+  function dateTicks(t0, t1) {
+    var out = [], i, day = 864e5, days = (t1 - t0) / day, D = function (t, o) { return dateFmt(new Date(t), o); };
+    if (days <= 100) {
+      var n = Math.min(3, Math.max(1, Math.round(days)));
+      for (i = 0; i <= n; i++) out.push({ t: t0 + (t1 - t0) * i / n, s: D(t0 + (t1 - t0) * i / n, { day: 'numeric', month: 'short' }) });
+      return out;
+    }
+    var a = new Date(t0), m = a.getFullYear() * 12 + a.getMonth() + 1, e = new Date(t1), end = e.getFullYear() * 12 + e.getMonth(), step = [1, 2, 3, 4, 6, 12, 24, 60, 120].filter(function (x) { return Math.floor(end / x) - Math.ceil(m / x) + 1 <= 4; })[0] || 240, yr = null;
+    for (i = Math.ceil(m / step) * step; i <= end; i += step) {
+      var y = Math.floor(i / 12), d = new Date(y, i % 12, 1);
+      out.push({ t: d.getTime(), s: D(d, step >= 12 ? { year: 'numeric' } : y !== yr ? { month: 'short', year: '2-digit' } : { month: 'short' }) }); yr = y;
+    }
+    return out;
+  }
+  /* เส้นมูลค่าตามวันที่ + เส้นประของเงินที่ลง (ถ้าทุกจุดมี c) — pts: [{ t: ms, v, c }] · o = { aria, value, cost, gain } ชื่อในคำอธิบายสี/กล่องค่า */
+  function lineChart(el, pts, o) {
+    var vs = pts.map(function (p) { return p.v; }), n = pts.length, t0 = pts[0].t, span = pts[n - 1].t - t0 || 1;
+    var two = !!o.cost && pts.every(function (p) { return isFinite(p.c) && p.c > 0; }), all = two ? vs.concat(pts.map(function (p) { return p.c; })) : vs;
+    paper(el, { lo: Math.min.apply(null, all), hi: Math.max.apply(null, all), money: bahtInt, aria: o.aria,
+      tip: function (k) {
+        var p = pts[k], g = p.v - p.c;
+        return '<span>' + esc(dateFmt(new Date(p.t), { day: 'numeric', month: 'short', year: 'numeric' })) + '</span><b>' + esc(bahtInt(p.v)) + '</b>' + (two ? '<span>' + esc(o.gain + ' ' + (g > 0 ? '+' : '') + bahtInt(g) + ' (' + (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g / p.c * 100).toFixed(1) + '%)') + '</span>' : '');
+      },
+      draw: function (w, y, base) {
+        var X = function (t) { return 5 + (t - t0) / span * (w - 14); }, xs = pts.map(function (p) { return X(p.t); });
+        var line = function (k) { return pts.map(function (p, i) { return xs[i].toFixed(1) + ',' + y(p[k]).toFixed(1); }).join(' '); };
+        return { xs: xs, labels: dateTicks(t0, t0 + span).map(function (l) { var x = X(l.t); return x < 22 ? { x: 0, t: l.s } : { x: x, t: l.s, mid: 1 }; }),
+          svg: '<path class="area" d="M' + xs[0].toFixed(1) + ',' + base + ' L' + line('v') + ' L' + xs[n - 1].toFixed(1) + ',' + base + 'Z"/>' + (two ? '<path class="paid" d="M' + line('c') + '"/>' : '') +
+            '<polyline class="ln" points="' + line('v') + '"/><circle class="dot" r="4.5" cx="' + xs[n - 1] + '" cy="' + y(vs[n - 1]) + '"/>' };
+      } });
+    chartKey(el, two ? [['value', o.value], ['paid', o.cost]] : []);
+  }
+  function chartKey(el, items) {
+    var key = el.nextElementSibling;
+    if (!key || !key.classList.contains('iv-key')) { key = document.createElement('div'); key.className = 'iv-key'; el.after(key); }
+    key.innerHTML = items.map(function (x) { return '<span><i class="' + x[0] + '"></i>' + esc(x[1]) + '</span>'; }).join('');
+  }
+  /* แผนออม: แท่งละปี เงินที่ใส่ (โปร่ง) + กำไร (ทึบ) · ขาดทุน = แท่งมูลค่าโปร่งในกรอบประของเงินที่ใส่ — months: [{ cost, value }] รายเดือน */
+  function planChart(el, months, o) {
+    var ys = [], i, money = o.money || bahtInt, en = getLang() === 'en';
+    for (i = 11; i < months.length; i += 12) ys.push(months[i]);
+    if (months.length % 12) ys.push(months[months.length - 1]);
+    if (!ys.length) { el.innerHTML = ''; return; }
+    var n = ys.length, name = function (k) { return (en ? 'Year ' : 'ปี ') + (k + 1); };
+    paper(el, { lo: 0, hi: Math.max.apply(null, ys.map(function (r) { return Math.max(r.cost, r.value); })), money: money,
+      aria: name(n - 1) + ' ' + o.cost + ' ' + money(ys[n - 1].cost) + ' ' + o.gain + ' ' + money(ys[n - 1].value - ys[n - 1].cost),
+      tip: function (k) { var r = ys[k]; return '<b>' + esc(name(k) + ' ' + money(r.value)) + '</b><span>' + esc(o.cost + ' ' + money(r.cost)) + '</span><span>' + esc(o.gain + ' ' + money(r.value - r.cost)) + '</span>'; },
+      draw: function (w, y, base) {
+        var pitch = w / n, bw = Math.max(2, Math.min(30, pitch - Math.max(2, pitch * 0.3))), every = Math.ceil(n / 6);
+        var xs = ys.map(function (r, k) { return pitch * (k + 0.5); });
+        function bar(cls, k, from, to) { return '<rect class="' + cls + '" x="' + (xs[k] - bw / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" y="' + y(to).toFixed(1) + '" height="' + Math.max(0, y(from) - y(to)).toFixed(1) + '"/>'; }
+        return { xs: xs, labels: xs.map(function (x, k) { return { x: x, t: String(k + 1), mid: 1 }; }).filter(function (l, k) { return k === n - 1 ? true : k % every === 0 && n - 1 - k >= every / 2; }),
+          svg: ys.map(function (r, k) { return r.value >= r.cost ? bar('cost', k, 0, r.cost) + bar('gain', k, r.cost, r.value) : bar('cost', k, 0, r.value) + bar('loss', k, r.value, r.cost); }).join('') };
+      } });
+    chartKey(el, [['cost', o.cost], ['gain', o.gain]]);
+  }
+  /* กราฟราคา (Lightweight Charts) หน้าตาเดียวกัน: มีแต่เส้นบรรทัดแนวนอน · แท่งขึ้นโปร่ง แท่งลงทึบ */
+  function paperChart() {
+    var CT = window.OmeChartTheme, c = CT.get(), o = CT.lightweight();
+    o.grid.vertLines.visible = o.grid.horzLines.visible = false; // เส้นแนวนอนวาดเองใน paperAxis
+    o.crosshair.horzLine.labelVisible = false;
+    o.rightPriceScale.borderVisible = false;
+    o.rightPriceScale.entireTextOnly = true; // ตัวเลขบนสุดไม่โดนตัดครึ่ง
+    o.timeScale.borderColor = c.text;
+    o.layout.fontSize = 13;
+    return o;
+  }
+  function paperCandles() { var CT = window.OmeChartTheme, o = CT.candles(); o.upColor = CT.get().surface; o.borderVisible = true; o.lastValueVisible = o.priceLineVisible = false; return o; }
+  /* แกนราคาของกราฟแท่งเทียน/เส้น: เลขย่อ 2–4 ตัวตามช่วงที่เห็น + กล่องค่าเต็มตอนแตะ/ชี้
+     o.ticks = แกนคงที่ (RSI 30/70) · คืนฟังก์ชันวาดใหม่ (เรียกหลังเปลี่ยนชุดข้อมูลหรือธีม) */
+  function paperAxis(chart, series, el, o) {
+    o = o || {};
+    var tk = [], lines = [], tip = document.createElement('div'), ts = chart.timeScale();
+    tip.className = 'iv-tip'; tip.hidden = true; el.appendChild(tip);
+    chart.applyOptions({ localization: { locale: 'en-US', priceFormatter: function (p) { return tk.some(function (v) { return Math.abs(v - p) <= Math.abs(v) * 1e-6; }) ? short(p) : ''; } } });
+    function draw() {
+      var d = series.data(), r = ts.getVisibleLogicalRange(), next = o.ticks;
+      if (!next) {
+        if (r) d = d.slice(Math.max(0, Math.ceil(r.from)), Math.max(1, Math.floor(r.to) + 1));
+        if (!d.length) return;
+        var lo = Math.min.apply(null, d.map(function (x) { return x.low == null ? x.value : x.low; })), hi = Math.max.apply(null, d.map(function (x) { return x.high == null ? x.value : x.high; }));
+        next = ticks(lo, hi).filter(function (v) { return v >= lo && v <= hi; });
+      }
+      tk = next; lines.forEach(function (l) { series.removePriceLine(l); });
+      var c = window.OmeChartTheme.get();
+      lines = tk.map(function (v) { return series.createPriceLine({ price: v, color: c.grid, lineWidth: 1, lineStyle: o.ticks ? 2 : 0, axisLabelVisible: true, axisLabelColor: c.surface, axisLabelTextColor: c.textMuted, title: '' }); });
+    }
+    function show(p) {
+      var v = p && p.time && p.point && p.seriesData && p.seriesData.get(series);
+      tip.hidden = !v; if (!v) return;
+      var t = p.time, d = dateFmt(t.year ? new Date(t.year, t.month - 1, t.day) : new Date(t), { day: 'numeric', month: 'short', year: '2-digit' }), en = getLang() === 'en';
+      var f = function (n) { return esc(fmt(n, o.dp)); }, ohlc = v.close != null;
+      tip.innerHTML = '<b>' + f(ohlc ? v.close : v.value) + '</b><span>' + esc(d) + '</span>' + (ohlc ? '<span>' + (en ? 'High ' : 'สูง ') + f(v.high) + '</span><span>' + (en ? 'Low ' : 'ต่ำ ') + f(v.low) + '</span><span>' + (en ? 'Open ' : 'เปิด ') + f(v.open) + '</span>' : '');
+      tip.style.left = p.point.x > ts.width() / 2 ? '0' : Math.max(0, ts.width() - tip.offsetWidth) + 'px'; // อยู่ฝั่งตรงข้ามนิ้ว ไม่บังจุดที่ชี้
+    }
+    chart.subscribeCrosshairMove(show); chart.subscribeClick(function (p) { var v = p.time && p.seriesData.get(series); if (v) chart.setCrosshairPosition(v.close == null ? v.value : v.close, p.time, series); show(p); }); // จอสัมผัส: แตะครั้งเดียวก็ได้ค่า
+    ts.subscribeVisibleLogicalRangeChange(draw);
+    draw(); return draw;
+  }
+
+  /* ตาราง .ledger ในกล่อง → ป้ายกำกับแต่ละช่องจากหัวตาราง (จอแคบ theme.css วางเป็นแถวสมุด) · สองช่องแรกไม่ต้องมีป้าย */
+  /* ตัวเลขนับขึ้นตอนเปิดหน้า (วันรับเงิน สมุดเทรด) — ไม่เล่นเมื่อเครื่องตั้งลดการเคลื่อนไหว · จบที่ค่าจริงเสมอ */
+  function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function countUp(el, to, format) {
+    if (!el || calm() || document.hidden) return;
+    var i = 0, id = setInterval(function () { i++; if (i >= 24 || !el.isConnected) { clearInterval(id); el.textContent = format(to); return; } el.textContent = format(to * (1 - Math.pow(1 - i / 24, 3))); }, 25);
+    el.textContent = format(0);
+  }
+  function ledger(box) {
+    [].forEach.call(box.querySelectorAll('.table.ledger'), function (tb) {
+      var th = [].map.call(tb.querySelectorAll('thead th'), function (e) { return e.textContent; });
+      [].forEach.call(tb.querySelectorAll('tbody tr'), function (tr) { [].forEach.call(tr.children, function (td, i) { if (i >= (+tb.dataset.heads || 2) && th[i] && td.colSpan < 2) td.setAttribute('data-l', th[i]); }); });
+    });
+  }
+
   window.InvestCore = {
+    signal: signal, signalHtml: signalHtml,
+    ledger: ledger, calm: calm, countUp: countUp,
+    lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperAxis: paperAxis, short: short, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
-    lsJson: lsJson, lsSet: lsSet, getLang: getLang,
+    lsJson: lsJson, lsSet: lsSet, setNavs: setNavs, getLang: getLang,
     i18n: i18n, onLang: onLang, ui: ui, date: dateFmt, apiDate: apiDate,
     proxied: proxied, netEnabled: netEnabled, fetchText: fetchText, dedupe: dedupe, sequence: sequence, marketLikelyOpen: marketLikelyOpen,
-    series: series, loadSeries: loadSeries, quote: quote, fx: fx, thaiGold: thaiGold, fng: fng, news: news, parseNewsRss: parseNewsRss, newsSearchUrl: newsSearchUrl,
+    cell: cell, series: series, loadSeries: loadSeries, quote: quote, fx: fx, thaiGold: thaiGold, fng: fng, news: news, parseNewsRss: parseNewsRss, newsSearchUrl: newsSearchUrl,
     seriesKey: seriesKey, quoteKey: quoteKey,
     live: { cfg: liveCfg, save: liveSave, quote: liveQuote, start: liveStart, stop: liveStop, openSettings: liveOpenSettings },
     aiAvailable: aiAvailable, summarize: summarize, stripLeaked: stripLeaked, aiMessage: aiMessage,
-    tabs: tabs, subnav: subnav, renderChecklist: renderChecklist, cleanupLegacyCache: cleanupLegacyCache
+    tabs: tabs, subnav: subnav, navRefresh: function () { if (navBuild) navBuild(); }, rooms: ROOMS, roomLabel: roomLabel, renderChecklist: renderChecklist, cleanupLegacyCache: cleanupLegacyCache
   };
 
   /* ล้างแคชเก่าตอนโหลด (ครั้งเดียวต่อเครื่อง) */

@@ -19,10 +19,9 @@
 <script>window.TANOT_NO_RELOAD_BAR = true;</script>
 <script src="shell.js" defer></script>
 <style>
-.idea-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.idea-card{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:12px;font-size:var(--ome-fs-xs);cursor:pointer;outline:1.5px solid transparent}
-.idea-card:hover{outline-color:var(--ome-accent);color:var(--ome-accent-strong)}
-.idea-card b{display:block;font-size:var(--ome-fs-sm);margin-bottom:2px}
+.idea-card{display:block;width:100%;min-height:48px;padding:0;border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background:none;color:var(--iv-ink);font:inherit;font-size:var(--ome-fs-md);text-align:left;cursor:pointer}
+.idea-grid{display:grid;gap:var(--ome-sp-2)}
+.idea-card:hover{background:var(--iv-wash)}
 .idea-detail-head{display:flex;gap:10px;align-items:center;margin:12px 0 10px}
 .idea-detail-head b{font-size:var(--ome-fs-base)}
 .phase-h{font-size:var(--ome-fs-sm);font-weight:700;margin:14px 0 6px;color:var(--ome-accent-strong)}
@@ -43,28 +42,21 @@
 
   <nav class="crumb"><a href="invest.html" data-i18n="navInvest">การลงทุน</a><span>›</span><span data-i18n="pageTitleShort">ลงทุนทำธุรกิจ</span></nav>
 
-  <div class="page-head"><h1 data-i18n="pageTitle">ลงทุนทำธุรกิจ — เช็กความพร้อม + จุดคุ้มทุน</h1></div>
+  <div class="page-head"><h1 data-i18n="pageTitle">ลงทุนทำธุรกิจ</h1></div>
 
   <div class="stack">
 
-  <!-- ไอเดียอ้างอิง -->
-  <div class="card">
-    <h2 data-i18n="ideasTitle">ไอเดียอ้างอิง (แรงบันดาลใจ)</h2>
-    <div id="bzIdeaListWrap"></div>
-    <div id="bzIdeaDetail" style="display:none"></div>
-  </div>
-
   <!-- เครื่องคำนวณจุดคุ้มทุน -->
   <div class="card">
-    <h2 data-i18n="calcTitle">เครื่องคำนวณจุดคุ้มทุน</h2>
+    <h2 data-i18n="calcTitle">จุดคุ้มทุน</h2>
     <div class="frow">
-      <div class="field"><label data-i18n="lblStartup">เงินลงทุนเริ่มต้น <span class="unit">(บาท)</span></label><input type="number" id="bzStartup" inputmode="numeric" value="20000"></div>
-      <div class="field"><label data-i18n="lblFixed">ต้นทุนคงที่ต่อเดือน <span class="unit">(บาท)</span></label><input type="number" id="bzFixed" inputmode="numeric" value="3000"></div>
-      <div class="field"><label data-i18n="lblPrice">ราคาขายเฉลี่ย/หน่วย <span class="unit">(บาท)</span></label><input type="number" id="bzPrice" inputmode="decimal" step="0.01" value="250"></div>
+      <div class="field"><label data-i18n="lblStartup">เงินลงทุนเริ่มต้น (฿)</label><input type="number" id="bzStartup" inputmode="numeric" value="20000"></div>
+      <div class="field"><label data-i18n="lblFixed">ต้นทุนคงที่/เดือน (฿)</label><input type="number" id="bzFixed" inputmode="numeric" value="3000"></div>
+      <div class="field"><label data-i18n="lblPrice">ราคาขาย/หน่วย (฿)</label><input type="number" id="bzPrice" inputmode="decimal" step="0.01" value="250"></div>
     </div>
     <div class="frow">
-      <div class="field"><label data-i18n="lblVar">ต้นทุนผันแปร/หน่วย <span class="unit">(บาท)</span></label><input type="number" id="bzVar" inputmode="decimal" step="0.01" value="100"></div>
-      <div class="field"><label data-i18n="lblVol">ปริมาณขายที่คาดหวัง/เดือน <span class="unit">(หน่วย, ไม่บังคับ)</span></label><input type="number" id="bzVol" inputmode="numeric" value="60"></div>
+      <div class="field"><label data-i18n="lblVar">ต้นทุน/หน่วย (฿)</label><input type="number" id="bzVar" inputmode="decimal" step="0.01" value="100"></div>
+      <div class="field"><label data-i18n="lblVol">ขายได้/เดือน<span class="unit">(หน่วย, ไม่บังคับ)</span></label><input type="number" id="bzVol" inputmode="numeric" value="60"></div>
     </div>
     <div><button class="btn primary" id="bzCalcBtn" type="button" data-i18n="calcBtn">คำนวณ</button></div>
 
@@ -79,38 +71,44 @@
     </div>
   </div>
 
-  <!-- เช็กลิสต์พร้อมเริ่มหรือยัง -->
-  <div class="card">
-    <h2 data-i18n="chkTitle">เช็กลิสต์ "พร้อมเริ่มหรือยัง?"</h2>
-    <div id="bzChkForm">
-      <div class="yn-row" data-key="emergency"><span data-i18n="chkEmergency">มีเงินสำรองฉุกเฉินอย่างน้อย 3–6 เดือนของค่าใช้จ่าย (ไม่นับเงินที่จะเอามาลงทุน) แล้ว</span>
-        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
-      <div class="yn-row" data-key="contract"><span data-i18n="chkContract">เช็คสัญญาจ้างงานปัจจุบันเรื่องข้อห้ามแข่งขัน (non-compete) และผลประโยชน์ทับซ้อนแล้ว</span>
-        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
-      <div class="yn-row" data-key="time"><span data-i18n="chkTime">มีเวลาจริงเพียงพอต่อสัปดาห์ นอกเหนือจากงานประจำ</span>
-        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
-      <div class="yn-row" data-key="license"><span data-i18n="chkLicense">ธุรกิจนี้ไม่ต้องมีใบอนุญาต/คุณสมบัติเฉพาะ หรือมีครบแล้ว (เช่น ใบอนุญาตขายอาหาร ตั๋ววิชาชีพ)</span>
-        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblOwnCapital">ทุนที่มีอยู่จริงตอนนี้ <span class="unit">(บาท)</span></label><input type="number" id="bzOwnCapital" inputmode="numeric" placeholder="เช่น 25000" data-i18n-placeholder="phOwnCapital"></div>
-    </div>
-    <div><button class="btn" id="bzChkBtn" type="button" data-i18n="chkBtn">ตรวจเช็กลิสต์</button></div>
-    <div id="bzChkResult" style="display:none">
-      <div class="callout" id="bzChkVerdict"></div>
-      <ul class="chk-list" id="bzChkList"></ul>
-    </div>
-  </div>
-
   <!-- บันทึกไอเดียที่กำลังพิจารณา -->
   <div class="card">
-    <h2 data-i18n="logTitle">บันทึกไอเดียที่กำลังพิจารณา</h2>
+    <h2 data-i18n="logTitle">ไอเดียที่กำลังพิจารณา</h2>
     <div class="frow">
       <div class="field"><label data-i18n="lblIdeaName">ชื่อไอเดีย</label><input type="text" id="bzIdeaName" placeholder="เช่น ขายขนม" data-i18n-placeholder="phIdeaName" autocomplete="off"></div>
       <button class="btn sm" id="bzAddBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">บันทึกไอเดียนี้</span></button>
     </div>
     <div id="bzLogBox"><div class="log-empty" data-i18n="logEmptyDefault">ยังไม่มีไอเดียที่บันทึก</div></div>
   </div>
+
+  <div class="card"><div class="stack">
+  <!-- เช็กลิสต์พร้อมเริ่มหรือยัง -->
+    <details class="disclosure"><summary data-i18n="chkTitle">พร้อมเริ่มหรือยัง</summary><div class="disclosure-body stack">
+    <div id="bzChkForm">
+      <div class="yn-row" data-key="emergency"><span data-i18n="chkEmergency">มีเงินสำรองฉุกเฉิน 3–6 เดือน แยกจากเงินลงทุน</span>
+        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
+      <div class="yn-row" data-key="contract"><span data-i18n="chkContract">สัญญาจ้างไม่ห้ามทำธุรกิจนี้</span>
+        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
+      <div class="yn-row" data-key="time"><span data-i18n="chkTime">มีเวลาพอนอกงานประจำ</span>
+        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
+      <div class="yn-row" data-key="license"><span data-i18n="chkLicense">มีใบอนุญาตครบ หรือไม่ต้องใช้</span>
+        <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
+    </div>
+    <div class="frow">
+      <div class="field"><label data-i18n="lblOwnCapital">ทุนที่มีตอนนี้ (฿)</label><input type="number" id="bzOwnCapital" inputmode="numeric" placeholder="เช่น 25000" data-i18n-placeholder="phOwnCapital"></div>
+    </div>
+    <div><button class="btn" id="bzChkBtn" type="button" data-i18n="chkBtn">ตรวจเช็กลิสต์</button></div>
+    <div id="bzChkResult" style="display:none">
+      <div class="callout" id="bzChkVerdict"></div>
+      <ul class="chk-list" id="bzChkList"></ul>
+    </div>
+    </div></details>
+  <!-- ไอเดียอ้างอิง -->
+    <details class="disclosure"><summary data-i18n="ideasTitle">ไอเดีย</summary><div class="disclosure-body stack">
+    <div id="bzIdeaListWrap"></div>
+    <div id="bzIdeaDetail" style="display:none"></div>
+    </div></details>
+  </div></div>
 
   </div>
 </main>

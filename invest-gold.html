@@ -26,39 +26,34 @@
 #gManualWrap > * + *{margin-top:12px}
 .result{border-top:1px dashed var(--ome-border);padding-top:14px}
 .big-out{font-size:var(--ome-fs-base);font-weight:700}
-.factors h3{font-size:var(--ome-fs-sm);margin:12px 0 4px;color:var(--ome-accent-strong)}
-.factors h3:first-child{margin-top:0}
-.factors ul{margin:2px 0 6px 18px;padding:0}
-.factors li{margin-bottom:6px}
-.factors li .badge{margin-left:6px}
 .tabs{margin-bottom:var(--ome-sp-4)}
 .tabpanel[hidden]{display:none}
 .ic:empty{display:none}
-.detail-title{display:flex;align-items:center;gap:9px}
 .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500}
 /* #markets */
-.ohlc-box .v{font-variant-numeric:tabular-nums}
-.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
 .pill-row{display:flex;flex-direction:column;gap:10px}
 .pill-group-lbl{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;display:block;margin-bottom:6px}
 .pill-group-row{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
 .detail-hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
-.detail-title .nm{font-size:var(--ome-fs-md);font-weight:700}
-.detail-title .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600}
-.ohlc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
-.ohlc-box{background:var(--ome-surface-2);border-radius:var(--ome-radius-md);padding:8px 10px}
-.ohlc-box .k{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600}
-.ohlc-box .v{font-size:var(--ome-fs-base);font-weight:700;margin-top:2px}
-.ohlc-box .v.up{color:var(--ome-ok-ink)}
-.ohlc-box .v.dn{color:var(--ome-err-ink)}
+.detail-hd[hidden],.verdict-box[hidden]{display:none}
+.mk-head{display:flex;align-items:center;gap:var(--ome-sp-2)}
+.mk-head #mk_back{margin-left:-10px}
+.mk-head h1{font-size:var(--ome-fs-xl);margin:0}
+#mk_dName:focus-visible{outline:none!important}
 .lw-chart{width:100%;height:260px}
-.chart-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:26px 4px;text-align:center}
+.chart-empty{font-size:var(--ome-fs-sm);color:var(--ome-text-2);padding:var(--ome-sp-3) 4px;text-align:center}
 .hist-table{white-space:nowrap}
 .hist-table td.hi{color:var(--ome-ok-ink)}
 .hist-table td.lo{color:var(--ome-err-ink)}
 .hist-table td.chg.up{color:var(--ome-ok-ink);font-weight:700}
 .hist-table td.chg.dn{color:var(--ome-err-ink);font-weight:700}
-.sw-up{background:var(--ome-chart-up)}.sw-dn{background:var(--ome-chart-down)}
+.stat-card{display:grid;grid-template-columns:minmax(0,1fr) 48px 4.6rem 4.2rem;align-items:center;gap:var(--ome-sp-3);width:100%;min-height:44px;padding:0;border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background:none;color:inherit;font:inherit;text-align:left;font-variant-numeric:tabular-nums;cursor:pointer}
+.stat-row{border-top:2px solid var(--iv-ink);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ome-sp-2)}
+.stat-card:hover,.stat-card.on,.stat-card.active{background:var(--iv-wash);box-shadow:none}
+.stat-card .nm,.stat-card .pr{font-size:var(--ome-fs-md);font-weight:600;color:var(--iv-ink);margin:0}
+.stat-card .pr{font-weight:400;text-align:right}
+.stat-card .chg{text-align:right;font-size:var(--ome-fs-base);margin:0}
+.stat-card .spark{width:48px;height:22px;margin:0}
 </style>
 </head>
 <body data-layout="tool" data-invest-key="gold">
@@ -68,37 +63,33 @@
 <main class="page">
   <nav class="crumb"><a href="invest.html" data-i18n="crumbHome">การลงทุน</a><span>›</span><span id="crumbHere" data-i18n="tabGold">ทองคำ</span></nav>
 
-  <div class="page-head"><h1 id="pageTitle" data-i18n="pageTitle">ทองคำ — ราคาวันนี้ + วางแผนออมทอง</h1></div>
+  <div class="page-head"><h1 id="pageTitle" data-i18n="pageTitle">ทองคำ</h1></div>
 
   <div class="tabs" id="goldTabs"></div>
 
   <div class="stack tabpanel" id="panel-gold" data-panel="gold">
-  <!-- ราคาทองวันนี้ -->
-  <div class="card">
-    <h2 data-i18n="priceTitle">ราคาทองวันนี้ (บาท/บาททองคำ)</h2>
-    <div class="badge wrap" id="goldThBadge" style="display:none"></div>
-    <div class="frow">
-      <div class="field"><label><span data-i18n="barBuyLabel">ทองคำแท่ง — ราคาซื้อ</span> <span class="unit" data-i18n="boughtUnit">(คุณจ่าย)</span></label><input type="number" id="barBuy" inputmode="decimal" step="0.01" placeholder="เช่น 70950" data-i18n-placeholder="barBuyPh"></div>
-      <div class="field"><label><span data-i18n="barSellLabel">ทองคำแท่ง — ราคาขายคืน</span> <span class="unit" data-i18n="receivedUnit">(คุณได้รับ)</span></label><input type="number" id="barSell" inputmode="decimal" step="0.01" placeholder="เช่น 70850" data-i18n-placeholder="barSellPh"></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label><span data-i18n="jewelryBuyLabel">ทองรูปพรรณ — ราคาซื้อ</span> <span class="unit" data-i18n="boughtUnit">(คุณจ่าย)</span></label><input type="number" id="jewelryBuy" inputmode="decimal" step="0.01" placeholder="เช่น 71950" data-i18n-placeholder="jewelryBuyPh"></div>
-      <div class="field"><label><span data-i18n="jewelrySellLabel">ทองรูปพรรณ — ราคาขายคืน</span> <span class="unit" data-i18n="receivedUnit">(คุณได้รับ)</span></label><input type="number" id="jewelrySell" inputmode="decimal" step="0.01" placeholder="เช่น 69523" data-i18n-placeholder="jewelrySellPh"></div>
-    </div>
-    <div class="status" id="goldThStatus" data-i18n="goldThStatusDefault">กำลังดึงราคาทองวันนี้…</div>
-    <div><button class="btn sm" id="goldThRefresh" type="button" data-i18n="refreshPriceBtn">รีเฟรชราคา</button></div>
-  </div>
-
-  <!-- ไฟจราจร -->
-  <div class="card">
-    <h2 data-i18n="verdictTitle">ถูก/แพงตอนนี้ไหม</h2>
-    <div class="badge wrap" id="gSrcBadge" data-i18n="gSrcBadgeDefault">กำลังตรวจแนวโน้ม…</div>
-    <div class="light gray" id="gLight">
-      <div class="bulb" id="gBulb"></div>
-      <div><div class="verdict" id="gVerdict" data-i18n="gVerdictLoadingDefault">กำลังโหลด…</div><div class="why" id="gWhy"></div></div>
-    </div>
-    <details class="disclosure" id="gDetailsBox" style="display:none">
-      <summary data-i18n="techDetailsSummary">ดูรายละเอียดทางเทคนิค (USD/ออนซ์ ไม่ต้องเข้าใจก็ได้)</summary>
+  <section class="card" id="priceCard">
+      <div class="stack">
+        <div class="pxhead">
+          <div class="pxblock">
+            <span class="big" id="px">—</span><span class="delta" id="chg"></span>
+            <div class="mini" id="pxBar"></div>
+            <div class="mini" id="pxJew"></div>
+            <div class="mini" id="goldThStatus" role="status" data-i18n="goldThStatusDefault">กำลังดึงราคาทองวันนี้…</div>
+          </div>
+          <button class="btn ghost icon" id="goldThRefresh" type="button" data-i18n-aria-label="refreshPriceBtn" aria-label="รีเฟรชราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+        </div>
+        <div class="verdict-box">
+          <button class="list-row verdict-row" id="gLight" type="button" aria-expanded="false" aria-controls="whyBox">
+            <span class="k" data-i18n="worthIt">น่าซื้อไหม</span><span class="a"><span class="dot" id="gBulb"></span><b id="gVerdict" data-i18n="gVerdictLoadingDefault">กำลังโหลด…</b></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg>
+          </button>
+          <div class="whybox" id="whyBox" hidden>
+            <div class="why" id="gWhy"></div>
+            <div class="badge wrap" id="gSrcBadge" data-i18n="gSrcBadgeDefault">กำลังตรวจแนวโน้ม…</div>
+            <div class="kv"><span class="k" data-i18n="factUsdB">ดัชนีดอลลาร์</span><span class="v" id="dxyChip" data-i18n="chipLoadingDefault">กำลังโหลด…</span>
+      <span class="k" data-i18n="factTnxB">พันธบัตรสหรัฐ 10 ปี</span><span class="v" id="tnxChip" data-i18n="chipLoadingDefault">กำลังโหลด…</span></div>
+            <details class="disclosure" id="gDetailsBox" style="display:none">
+      <summary data-i18n="techDetailsSummary">รายละเอียดทางเทคนิค</summary>
       <div class="disclosure-body"><div class="kv" id="gDetKv"></div></div>
     </details>
     <div id="gManualWrap" style="display:none">
@@ -109,39 +100,46 @@
       </div>
       <div><button class="btn sm" id="gManualBtn" type="button" data-i18n="manualEvalBtn">ประเมินจากราคานี้</button></div>
     </div>
-  </div>
+          </div>
+        </div>
+        <div class="strip four" id="heldStrip" hidden></div>
+        <div class="trade-row">
+          <button class="btn primary" type="button" data-buy="gold" data-i18n="buyBtn">ซื้อ</button>
+          <button class="btn" id="goldSell" type="button" data-i18n="sellBtn" hidden>ขาย</button>
+        </div>
+        <details class="disclosure" id="lotBox" hidden><summary data-i18n="lotHead">รายการที่ซื้อ</summary><div class="disclosure-body" id="lgBox"></div></details>
+      </div>
+  </section>
 
   <!-- สรุปราคาทองคำด้วย AI -->
   <div class="card" id="aiSumCard" style="display:none">
     <h2 data-i18n="aiSumTitle">สรุปราคาทองคำด้วย AI</h2>
-    <button class="btn primary sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button>
+    <button class="btn sm" id="aiSumBtn" type="button" data-i18n="aiSumBtn">สรุปให้หน่อย</button>
     <div class="status" id="aiSumStatus" style="margin:0"></div>
     <div class="callout" id="aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div>
   </div>
 
-  <!-- ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน -->
-  <div class="card">
-    <h2 data-i18n="rcTitle">ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน</h2>
+  <section class="card" id="toolsCard">
+    <h2 data-i18n="toolsHead">เพิ่มเติม</h2>
+    <div class="stack">
+      <details class="disclosure" id="calcBox"><summary data-i18n="rcTitle">ซื้อได้เท่าไร</summary><div class="disclosure-body stack">
     <div class="frow">
-      <div class="field"><label data-i18n="rcCapitalLabel">เงินลงทุนทั้งพอร์ต (บาท)</label><input type="number" id="rcCapital" inputmode="numeric" data-i18n-placeholder="rcCapitalPh" placeholder="เช่น 300000" value="300000"></div>
-      <div class="field"><label><span data-i18n="rcRiskPctLabel">ยอมเสี่ยงต่อครั้ง</span> <span class="unit" data-i18n="rcUnitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="rcRiskPct" inputmode="decimal" step="0.1" value="2"></div>
+      <div class="field"><label data-i18n="rcCapitalLabel">เงินลงทุนทั้งพอร์ต</label><input type="number" id="rcCapital" inputmode="numeric" data-i18n-placeholder="rcCapitalPh" placeholder="เช่น 300000" value="300000"></div>
+      <div class="field"><label><span data-i18n="rcRiskPctLabel">ยอมเสี่ยงต่อครั้ง</span> <span class="unit" data-i18n="rcUnitPctPortfolio">(%)</span></label><input type="number" id="rcRiskPct" inputmode="decimal" step="0.1" value="2"></div>
     </div>
     <div class="frow">
-      <div class="field"><label data-i18n="rcEntryLabel">ราคาซื้อ (บาท/บาททองคำ)</label><input type="number" id="rcEntry" inputmode="decimal" step="0.01" data-i18n-placeholder="rcEntryPh" placeholder="= ราคาวันนี้"></div>
-      <div class="field"><label data-i18n="rcStopLabel">ราคาตัดขาดทุน (บาท/บาททองคำ)</label><input type="number" id="rcStop" inputmode="decimal" step="0.01" data-i18n-placeholder="rcStopPh" placeholder="แนะนำอัตโนมัติ"></div>
+      <div class="field"><label data-i18n="rcEntryLabel">ราคาซื้อ</label><input type="number" id="rcEntry" inputmode="decimal" step="0.01" data-i18n-placeholder="rcEntryPh" placeholder="= ราคาวันนี้"></div>
+      <div class="field"><label data-i18n="rcStopLabel">ราคาตัดขาดทุน</label><input type="number" id="rcStop" inputmode="decimal" step="0.01" data-i18n-placeholder="rcStopPh" placeholder="แนะนำอัตโนมัติ"></div>
     </div>
     <div><button class="btn primary" id="rcCalcBtn" type="button" data-i18n="rcCalcBtn">คำนวณ</button></div>
     <div class="result" id="rcResult" style="display:none">
       <div id="rcHeadline" class="big-out"></div>
       <div class="kv" id="rcKv"></div>
     </div>
-  </div>
-
-  <!-- เช็กลิสต์ก่อนซื้อ -->
-  <div class="card">
-    <h2 data-i18n="checklistTitle">เช็กลิสต์ก่อนซื้อ — ควรซื้อไหม?</h2>
+      </div></details>
+      <details class="disclosure" id="checkBox"><summary data-i18n="checklistTitle">ตรวจก่อนซื้อ</summary><div class="disclosure-body stack">
     <div id="chkForm">
-      <div class="yn-row" data-key="spotOnly"><span data-i18n="chkSpotOnly">ยืนยันว่าซื้อทองจริง (ทองคำแท่ง/รูปพรรณ) ไม่ใช่สัญญาซื้อขายล่วงหน้า/มาร์จิ้น</span>
+      <div class="yn-row" data-key="spotOnly"><span data-i18n="chkSpotOnly">ซื้อทองจริง ไม่ใช่สัญญาล่วงหน้า/มาร์จิ้น</span>
         <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
     </div>
     <div><button class="btn" id="checkBtn" type="button" data-i18n="checkBtn">ตรวจเช็กลิสต์</button></div>
@@ -149,94 +147,57 @@
       <div class="callout" id="checkVerdict"></div>
       <ul class="chk-list" id="chkList"></ul>
     </div>
-  </div>
-
-  <!-- วางแผนออมทอง (DCA) -->
-  <div class="card">
-    <h2 data-i18n="dcaTitle">วางแผนออมทอง (DCA)</h2>
+      </div></details>
+      <details class="disclosure" id="dcaBox"><summary data-i18n="dcaTitle">แผนออมทอง</summary><div class="disclosure-body stack">
     <div class="frow">
       <div class="field"><label><span data-i18n="dcaPmtLabel">ออมเดือนละ</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="dcaPmt" inputmode="numeric" value="3000"></div>
-      <div class="field"><label data-i18n="dcaUnitLabel">หน่วยที่แสดงผล</label>
+      <div class="field"><label><span data-i18n="dcaYearsLabel">ระยะเวลา</span> <span class="unit" data-i18n="unitYears">(ปี)</span></label><input type="number" id="dcaYears" inputmode="numeric" value="10"></div>
+      <div class="field"><label><span data-i18n="dcaCagrLabel">ราคาโตเฉลี่ย</span> <span class="unit" data-i18n="unitPctYear">(%/ปี)</span></label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="5"></div>
+    </div>
+    <details class="disclosure"><summary data-i18n="assumeTitle">สมมติฐาน</summary><div class="disclosure-body frow">
+      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้…"></div>
+      <div class="field"><label data-i18n="dcaUnitLabel">แสดงเป็น</label>
         <select id="dcaUnit"><option value="baht" data-i18n="unitBahtGold">บาททองคำ</option><option value="gram" data-i18n="unitGram">กรัม</option></select></div>
-      <div class="field"><label><span data-i18n="dcaYearsLabel">วางแผนล่วงหน้า</span> <span class="unit" data-i18n="unitYears">(ปี)</span></label><input type="number" id="dcaYears" inputmode="numeric" value="10"></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้…"></div>
-      <div class="field"><label><span data-i18n="dcaCagrLabel">สมมติราคาทองโตเฉลี่ย</span> <span class="unit" data-i18n="unitPctYear">(%/ปี)</span></label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="5"></div>
-    </div>
+    </div></details>
     <div><button class="btn primary" id="dcaBtn" type="button" data-i18n="calcPlanBtn">คำนวณแผน</button></div>
 
     <div id="dcaOut" style="display:none">
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaContribLabel">เงินที่ลงทั้งหมด</div><div class="kpi-value" id="dcaContrib">—</div><div class="sub" id="dcaContribSub"></div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaWeightLabel">น้ำหนักทองที่สะสมได้</div><div class="kpi-value grow" id="dcaWeight">—</div><div class="sub" id="dcaWeightSub"></div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaValueLabel">มูลค่าประมาณสิ้นแผน</div><div class="kpi-value" id="dcaValue">—</div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaGainLabel">กำไรจากราคาที่เปลี่ยน</div><div class="kpi-value" id="dcaGain">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaContribLabel">เงินที่ใส่</div><div class="kpi-value" id="dcaContrib">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaWeightLabel">ทองที่ได้</div><div class="kpi-value grow" id="dcaWeight">—</div><div class="sub" id="dcaWeightSub"></div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaValueLabel">มูลค่าปลายทาง</div><div class="kpi-value" id="dcaValue">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaGainLabel">กำไร</div><div class="kpi-value" id="dcaGain">—</div></div>
       </div>
-      <div class="chart-wrap">
-        <svg class="chart" id="dcaChart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
-        <div class="chart-cap">
-          <span><i class="c4"></i><span data-i18n="chartValue">มูลค่ารวม</span></span>
-          <span><i class="mute"></i><span data-i18n="chartCost">เงินที่ใส่ (ต้นทุน)</span></span>
-        </div>
-      </div>
-      <details class="disclosure"><summary data-i18n="viewYearTableSummary">ดูตารางรายปี</summary><div class="disclosure-body" style="overflow-x:auto"><div id="dcaYrTable"></div></div></details>
+      <div class="iv-chart" id="dcaChart"></div>
+      <details class="disclosure"><summary data-i18n="viewYearTableSummary">ตารางรายปี</summary><div class="disclosure-body" style="overflow-x:auto"><div id="dcaYrTable"></div></div></details>
     </div>
-  </div>
-
-  <!-- ตลาดย่อ = โอกาสเติมทอง -->
-  <div class="card">
-    <h2 data-i18n="ddTitle">ตลาดย่อ = โอกาสเติมทอง (ทางเลือก)</h2>
+      </div></details>
+      <details class="disclosure" id="ddBox"><summary data-i18n="ddTitle">ซื้อเพิ่มตอนราคาย่อ</summary><div class="disclosure-body stack">
     <div class="frow">
-      <div class="field"><label><span data-i18n="gdNowLabel">ราคาทองตอนนี้</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="gdNow" inputmode="decimal" step="0.01" data-i18n-placeholder="gdNowPh" placeholder="รอราคาวันนี้…"></div>
-      <div class="field"><label><span data-i18n="gdAthLabel">จุดสูงสุดที่เคยเห็น (ATH)</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท/บาททองคำ)</span></label><input type="number" id="gdAth" inputmode="decimal" step="0.01" data-i18n-placeholder="gdAthPh" placeholder="กรอกเอง"></div>
+      <div class="field"><label><span data-i18n="gdNowLabel">ราคาทองตอนนี้</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท)</span></label><input type="number" id="gdNow" inputmode="decimal" step="0.01" data-i18n-placeholder="gdNowPh" placeholder="รอราคาวันนี้…"></div>
+      <div class="field"><label><span data-i18n="gdAthLabel">จุดสูงสุด</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท)</span></label><input type="number" id="gdAth" inputmode="decimal" step="0.01" data-i18n-placeholder="gdAthPh" placeholder="กรอกเอง"></div>
       <button class="btn sm" id="gdBtn" type="button" data-i18n="ddBtn">ดูคำแนะนำ</button>
     </div>
     <div id="gdOut" style="font-size:13.5px;margin-top:10px;display:none"></div>
     <div class="tranche" id="gdTranche">
-      <div class="tr-box" data-dd="10"><div class="d">−10%</div><div class="m" data-i18n="tr10m">ย่อเล็ก</div><div class="x">×1.25</div></div>
-      <div class="tr-box" data-dd="20"><div class="d">−20%</div><div class="m" data-i18n="tr20m">ย่อแรง</div><div class="x">×1.5</div></div>
-      <div class="tr-box" data-dd="30"><div class="d">−30%</div><div class="m" data-i18n="tr30m">ย่อหนักมาก</div><div class="x">×2</div></div>
+      <div class="tr-box" data-dd="10"><div class="d">−10%</div><div class="x">×1.25</div></div>
+      <div class="tr-box" data-dd="20"><div class="d">−20%</div><div class="x">×1.5</div></div>
+      <div class="tr-box" data-dd="30"><div class="d">−30%</div><div class="x">×2</div></div>
     </div>
-  </div>
-
-  <!-- สมุดทองของฉัน -->
-  <div class="card">
-    <h2 data-i18n="logTitle">สมุดทองของฉัน</h2>
+      </div></details>
+      <details class="disclosure" id="manualBox"><summary data-i18n="manualTitle">กรอกราคาเอง</summary><div class="disclosure-body stack">
+    <div class="badge wrap" id="goldThBadge" style="display:none"></div>
     <div class="frow">
-      <div class="field"><label data-i18n="lgTypeLabel">ชนิด</label>
-        <select id="lgType"><option value="bar" data-i18n="typeBar">ทองคำแท่ง</option><option value="jewelry" data-i18n="typeJewelry">ทองรูปพรรณ</option></select></div>
-      <div class="field"><label data-i18n="lgUnitLabel">หน่วย</label>
-        <select id="lgUnit"><option value="baht" data-i18n="unitBahtGold">บาททองคำ</option><option value="gram" data-i18n="unitGram">กรัม</option></select></div>
-      <div class="field"><label><span data-i18n="lgAmtLabel">เงินที่จ่าย</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="lgAmt" inputmode="numeric" data-i18n-placeholder="lgAmtPh" placeholder="เช่น 35000"></div>
-      <div class="field"><label><span data-i18n="lgPriceLabel">ราคา/หน่วยที่ซื้อ</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="lgPrice" inputmode="decimal" step="0.01" data-i18n-placeholder="lgPricePh" placeholder="เช่น 70950"></div>
-      <button class="btn sm" id="lgAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="lgAddBtn">เพิ่ม</span></button>
+      <div class="field"><label><span data-i18n="barBuyLabel">ทองแท่ง ซื้อ</span></label><input type="number" id="barBuy" inputmode="decimal" step="0.01" placeholder="เช่น 70950" data-i18n-placeholder="barBuyPh"></div>
+      <div class="field"><label><span data-i18n="barSellLabel">ทองแท่ง ขายคืน</span></label><input type="number" id="barSell" inputmode="decimal" step="0.01" placeholder="เช่น 70850" data-i18n-placeholder="barSellPh"></div>
     </div>
-    <div id="lgBox"><div class="log-empty" data-i18n="lgEmptyDefault">ยังไม่มีรายการ</div></div>
-  </div>
-
-  <!-- ปัจจัยที่มีผลต่อราคาทองคำ -->
-  <details class="disclosure factors">
-    <summary data-i18n="factorsSummary">ปัจจัยที่มีผลต่อราคาทองคำ</summary>
-    <div class="disclosure-body">
-      <h3 data-i18n="factDirectH">ปัจจัยทางตรง</h3>
-      <ul>
-        <li><b data-i18n="factRealB">อัตราดอกเบี้ยที่แท้จริง (real rates)</b><span data-i18n="factRealRest"> — ทองไม่ให้ดอกเบี้ย/ปันผล ยิ่งดอกเบี้ยจริงสูง ยิ่งไม่จูงใจให้ถือทองเทียบกับพันธบัตร</span></li>
-        <li><b data-i18n="factUsdB">ค่าเงินดอลลาร์สหรัฐฯ</b> <span class="badge" id="dxyChip" data-i18n="chipLoadingDefault">กำลังโหลด…</span><span data-i18n="factUsdRest"> — ทองตั้งราคาเป็นดอลลาร์ ดอลลาร์แข็งมักกดราคาทอง (ผกผันกัน)</span></li>
-        <li><b data-i18n="factTnxB">ดอกเบี้ยพันธบัตรสหรัฐฯ 10 ปี</b> <span class="badge" id="tnxChip" data-i18n="chipLoadingDefault">กำลังโหลด…</span><span data-i18n="factTnxRest"> — ใช้ประกอบดูทิศทางดอกเบี้ยคร่าวๆ (ไม่ใช่ real rate โดยตรง)</span></li>
-        <li><b data-i18n="factCbB">การซื้อทองสำรองของธนาคารกลาง</b><span data-i18n="factCbRest"> — ช่วงหลังหลายประเทศ (โดยเฉพาะตลาดเกิดใหม่) ซื้อทองสะสมทุนสำรองต่อเนื่อง เป็นแรงหนุนราคาระยะยาว</span></li>
-        <li><b data-i18n="factInfB">การคาดการณ์เงินเฟ้อ</b><span data-i18n="factInfRest"> — ทองมักถูกมองเป็นสินทรัพย์ป้องกันเงินเฟ้อ</span></li>
-      </ul>
-      <h3 data-i18n="factIndirectH">ปัจจัยทางอ้อม</h3>
-      <ul>
-        <li><b data-i18n="factGeoB">ความเสี่ยงภูมิรัฐศาสตร์/สงคราม</b><span data-i18n="factGeoRest"> — ความไม่แน่นอนสูงมักดันให้คนหันมาถือทองเป็นสินทรัพย์ปลอดภัย (safe haven)</span></li>
-        <li><b data-i18n="factRecB">ความกลัวเศรษฐกิจถดถอย</b><span data-i18n="factRecRest"> — สัญญาณเศรษฐกิจอ่อนแอมักหนุนความต้องการถือสินทรัพย์ปลอดภัย</span></li>
-        <li><b data-i18n="factVolB">ความผันผวนตลาดหุ้น</b><span data-i18n="factVolRest"> — ตลาดหุ้นผันผวน/ร่วงแรง มักมีเงินบางส่วนไหลเข้าทอง</span></li>
-        <li><b data-i18n="factCcB">วิกฤตค่าเงิน/เงินทุนไหลออก</b><span data-i18n="factCcRest"> — ในประเทศตลาดเกิดใหม่ ทองมักเป็นที่พักเงินยามค่าเงินท้องถิ่นผันผวนหนัก</span></li>
-      </ul>
+    <div class="frow">
+      <div class="field"><label><span data-i18n="jewelryBuyLabel">รูปพรรณ ซื้อ</span></label><input type="number" id="jewelryBuy" inputmode="decimal" step="0.01" placeholder="เช่น 71950" data-i18n-placeholder="jewelryBuyPh"></div>
+      <div class="field"><label><span data-i18n="jewelrySellLabel">รูปพรรณ ขายคืน</span></label><input type="number" id="jewelrySell" inputmode="decimal" step="0.01" placeholder="เช่น 69523" data-i18n-placeholder="jewelrySellPh"></div>
     </div>
-  </details>
-
+      </div></details>
+    </div>
+  </section>
 
   </div>
 
@@ -245,6 +206,7 @@
 
 <script src="invest-calc.js" defer></script>
 <script src="invest-core.js" defer></script>
+<script src="invest-buy.js" defer></script>
 <script src="invest-gold.js" defer></script>
 <script src="invest-markets.js" defer></script>
 </body>

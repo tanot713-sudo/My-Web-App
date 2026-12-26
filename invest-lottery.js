@@ -47,20 +47,21 @@
   var I18N = {
     th: {
       tabGsb: 'สลากออมสิน', tabBaac: 'สลาก ธ.ก.ส.', tabGovt: 'สลากกินแบ่งรัฐบาล',
-      titleGsb: 'สลากออมสิน — คำนวณค่าคาดหวัง (EV) เงินรางวัล + ติดตามผลจับรางวัล', titleBaac: 'สลาก ธ.ก.ส. — คำนวณค่าคาดหวัง (EV) เงินรางวัล + ติดตามผลจับรางวัล',
+      titleGsb: 'สลากออมสิน', titleBaac: 'สลาก ธ.ก.ส.',
       navInvest: 'การลงทุน', pageTitleShort: 'สลากกินแบ่งรัฐบาล',
-      pageTitle: 'สลากกินแบ่งรัฐบาล — สถิติย้อนหลัง + ตรวจหวย + สุ่มเลข 6 หลัก',
-      loadTitle: 'ดึงข้อมูลย้อนหลัง', lblWindow: 'ช่วงย้อนหลัง',
+      pageTitle: 'สลากกินแบ่งรัฐบาล',
+      lblWindow: 'ช่วงย้อนหลัง',
       win1m: '1 เดือน', win3m: '3 เดือน', win4m: '4 เดือน', win6m: '6 เดือน', win1y: '1 ปี', win5y: '5 ปี', win10y: '10 ปี', win20y: '20 ปี', win30y: '30 ปี',
       loadBtn: 'ดึงข้อมูลย้อนหลัง', stopBtn: 'หยุด', clearCacheBtn: 'ล้างแคช',
       freqTitle: 'สถิติความถี่',
       lblTier: 'หมวด',
       tierTwoDigit: 'เลขท้าย 2 ตัว', tierThreeFirst: 'เลขหน้า 3 ตัว', tierThreeLast: 'เลขท้าย 3 ตัว',
       tierFirst: 'รางวัลที่ 1 (ความถี่รายหลัก)', tierSecond: 'รางวัลที่ 2 (ความถี่รายหลัก)', tierThird: 'รางวัลที่ 3 (ความถี่รายหลัก)',
+      nextDraw: 'งวดหน้า {d}', nextIn: 'อีก {n} วัน', nextToday: 'วันนี้',
       checkTitle: 'ตรวจหวย', lblTicket: 'เลขที่ซื้อ (6 หลัก)', phTicket: 'เช่น 123456', checkBtn: 'ตรวจกับงวดล่าสุด',
       spinTitle: 'สุ่มเลขไปซื้อ', spinBtn: 'หมุน',
       lblSpinFull: 'เลขเต็ม 6 หลัก', lblSpinFront: 'เลขหน้า 3 ตัว', lblSpinBack3: 'เลขท้าย 3 ตัว', lblSpinBack2: 'เลขท้าย 2 ตัว',
-      lblBudget: 'งบซื้อสลากเดือนนี้ (เตือนตัวเอง)', phBudget: 'เช่น 800',
+      lblBudget: 'งบเดือนนี้', phBudget: 'เช่น 800',
       posLabelSaen: 'แสน', posLabelMuen: 'หมื่น', posLabelPhan: 'พัน', posLabelRoi: 'ร้อย', posLabelSip: 'สิบ', posLabelNuay: 'หน่วย',
       posGroupPrefix: 'หลัก{label}',
       rangeNoteTooOld: 'ข้อมูลมีย้อนหลังจริงถึงปี 2550 (~19 ปี) เท่านั้น ช่วงที่เลือกยาวกว่าที่มีข้อมูลจริง ระบบใช้เท่าที่มีข้อมูล',
@@ -73,27 +74,28 @@
       alertTicketLen: 'กรอกเลข 6 หลักให้ถูกต้อง',
       findingLatest: 'กำลังค้นหางวดล่าสุด…', checkingDraw: 'กำลังตรวจสอบงวด {date}…',
       checkedAgainst: 'ตรวจกับงวดวันที่ {date}', checkFail: 'ดึงผลงวดล่าสุดไม่สำเร็จตอนนี้ ลองใหม่อีกครั้ง',
-      resultLbl: 'ผลการตรวจ', hitResult: 'ถูกรางวัล: {hits}', noHit: 'ไม่ถูกรางวัลใดเลยในงวดนี้',
+      hitResult: 'ถูกรางวัล: {hits}', noHit: 'ไม่ถูกรางวัลใดเลยในงวดนี้',
       hitFirst: 'รางวัลที่ 1', hitSecond: 'รางวัลที่ 2', hitThird: 'รางวัลที่ 3', hitNearFirst: 'ข้างเคียงรางวัลที่ 1',
       hitFourth: 'รางวัลที่ 4', hitFifth: 'รางวัลที่ 5', hitThreeFront: 'เลขหน้า 3 ตัว', hitThreeBack: 'เลขท้าย 3 ตัว', hitTwoDigit: 'เลขท้าย 2 ตัว',
       spinHistTitle: 'ประวัติการสุ่มล่าสุด', thTime: 'เวลา', thNum: 'เลข'
     },
     en: {
       tabGsb: 'GSB Savings Lottery', tabBaac: 'BAAC Savings Lottery', tabGovt: 'Government Lottery',
-      titleGsb: 'GSB Savings Lottery — Expected Value (EV) Calculator + Draw Result Tracker', titleBaac: 'BAAC Savings Lottery — Expected Value (EV) Calculator + Draw Result Tracker',
+      titleGsb: 'GSB lottery', titleBaac: 'BAAC lottery',
       navInvest: 'Investing', pageTitleShort: 'Government Lottery',
-      pageTitle: 'Government Lottery — Historical Stats + Ticket Checker + Number Randomizer',
-      loadTitle: 'Fetch Historical Data', lblWindow: 'Lookback period',
+      pageTitle: 'Government lottery',
+      lblWindow: 'Lookback period',
       win1m: '1 month', win3m: '3 months', win4m: '4 months', win6m: '6 months', win1y: '1 year', win5y: '5 years', win10y: '10 years', win20y: '20 years', win30y: '30 years',
       loadBtn: 'Fetch historical data', stopBtn: 'Stop', clearCacheBtn: 'Clear cache',
       freqTitle: 'Frequency Statistics',
       lblTier: 'Category',
       tierTwoDigit: 'Last 2 digits', tierThreeFirst: 'First 3 digits', tierThreeLast: 'Last 3 digits',
       tierFirst: '1st prize (per-digit frequency)', tierSecond: '2nd prize (per-digit frequency)', tierThird: '3rd prize (per-digit frequency)',
+      nextDraw: 'Next draw {d}', nextIn: 'in {n} days', nextToday: 'today',
       checkTitle: 'Check a Ticket', lblTicket: 'Ticket number (6 digits)', phTicket: 'e.g. 123456', checkBtn: 'Check against the latest draw',
       spinTitle: 'Randomize a Number to Buy', spinBtn: 'Spin',
       lblSpinFull: 'Full 6-digit number', lblSpinFront: 'First 3 digits', lblSpinBack3: 'Last 3 digits', lblSpinBack2: 'Last 2 digits',
-      lblBudget: "This month's lottery budget (a reminder to yourself)", phBudget: 'e.g. 800',
+      lblBudget: "Budget this month", phBudget: 'e.g. 800',
       posLabelSaen: 'hundred-thousands', posLabelMuen: 'ten-thousands', posLabelPhan: 'thousands', posLabelRoi: 'hundreds', posLabelSip: 'tens', posLabelNuay: 'units',
       posGroupPrefix: '{label} digit',
       rangeNoteTooOld: 'Real historical data only goes back to 2007 (~19 years). The selected range is longer than the available data, so the system uses whatever data exists',
@@ -106,7 +108,7 @@
       alertTicketLen: 'Enter a valid 6-digit number',
       findingLatest: 'Finding the latest draw…', checkingDraw: 'Checking draw {date}…',
       checkedAgainst: 'Checked against the draw on {date}', checkFail: "Couldn't fetch the latest draw right now — try again",
-      resultLbl: 'Result', hitResult: 'Won: {hits}', noHit: 'No prize won in this draw',
+      hitResult: 'Won: {hits}', noHit: 'No prize won in this draw',
       hitFirst: '1st Prize', hitSecond: '2nd Prize', hitThird: '3rd Prize', hitNearFirst: 'Near 1st Prize',
       hitFourth: '4th Prize', hitFifth: '5th Prize', hitThreeFront: 'First 3 digits', hitThreeBack: 'Last 3 digits', hitTwoDigit: 'Last 2 digits',
       spinHistTitle: 'Recent Spin History', thTime: 'Time', thNum: 'Number'
@@ -316,6 +318,22 @@
     }
     return tryNext();
   }
+  /* งวดหน้า { a, b } (ymd) — ต้นปี/วันครู/วันแรงงาน/ปลายปีวันจริงเลื่อนได้ จึงบอกเป็นช่วงของวันที่เป็นไปได้ ไม่เดาวันเดียว */
+  function nextDraw(today) {
+    var from = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 4), k = ymd(today), sets = [];
+    candidateDrawDates(new Date(from.getFullYear(), from.getMonth(), 1), addMonths(today, 2)).forEach(function (d) {
+      var s = sets[sets.length - 1];
+      if (s && Math.round((parseYMD(d) - parseYMD(s.b)) / 864e5) <= 2) s.b = d; else sets.push({ a: d, b: d });
+    });
+    return sets.filter(function (s) { return s.b >= k; })[0] || null;
+  }
+  function renderNext() {
+    var now = new Date(), n = nextDraw(now); if (!n) return;
+    function left(d) { return Math.round((parseYMD(d) - parseYMD(ymd(now))) / 864e5); }
+    var a = left(n.a), b = left(n.b), one = n.a === n.b;
+    $('ltNext').textContent = t('nextDraw', { d: thaiDate(parseYMD(n.a)) + (one ? '' : '–' + thaiDate(parseYMD(n.b))) }) +
+      (one && !a ? ' · ' + t('nextToday') : a > 0 ? ' · ' + t('nextIn', { n: one ? a : a + '–' + b }) : '');
+  }
   function checkTicket(ticketRaw, draw) {
     var ticket = (ticketRaw || '').replace(/\D/g, '');
     if (ticket.length !== 6 || !draw) return null;
@@ -330,7 +348,10 @@
     if (draw.threeFirst && draw.threeFirst.indexOf(threeFront) !== -1) hits.push(t('hitThreeFront'));
     if (draw.threeLast && draw.threeLast.indexOf(threeBack) !== -1) hits.push(t('hitThreeBack'));
     if (draw.twoDigit === two) hits.push(t('hitTwoDigit'));
-    return { ticket: ticket, drawDate: draw.date, hits: hits };
+    var full = [draw.first === ticket].concat(['second', 'third', 'nearFirst', 'fourth', 'fifth'].map(function (k) { return (draw[k] || []).indexOf(ticket) !== -1; })).some(Boolean);
+    var front = (draw.threeFirst || []).indexOf(threeFront) !== -1, back = (draw.threeLast || []).indexOf(threeBack) !== -1;
+    var lit = [0, 1, 2, 3, 4, 5].map(function (i) { return full || (front && i < 3) || (back && i > 2) || (draw.twoDigit === two && i > 3); });
+    return { ticket: ticket, drawDate: draw.date, hits: hits, lit: lit };
   }
 
   /* ══════════════════════════════════════════════════════════════════
@@ -339,14 +360,14 @@
   var SPIN_KEY = 'tanot:invest:lottery:spins';
   var BUDGET_KEY = 'tanot:invest:lottery:budget';
   function spinReels(onDone) {
-    var reels = [].slice.call(document.querySelectorAll('.reel-digit'));
+    var reels = [].slice.call(document.querySelectorAll('#ltReels .reel-digit'));
     if (!reels.length) return;
     var finalDigits = [];
     for (var i = 0; i < 6; i++) finalDigits.push(Math.floor(Math.random() * 10));
     var landedCount = 0;
     reels.forEach(function (el, i) {
       el.classList.remove('landed'); el.classList.add('spinning');
-      var ticks = 0, maxTicks = 14 + i * 4; /* หยุดทีละตัวซ้ายไปขวา ให้ความรู้สึกสล็อตแมชชีน */
+      var ticks = 0, maxTicks = IC.calm() ? 1 : 14 + i * 4; /* หยุดทีละตัวซ้ายไปขวา ให้ความรู้สึกสล็อตแมชชีน */
       var iv = setInterval(function () {
         el.textContent = Math.floor(Math.random() * 10);
         ticks++;
@@ -464,12 +485,9 @@
       .then(function (draw) {
         $('ltCheckStatus').textContent = t('checkedAgainst', { date: thaiDate(parseYMD(draw.date)) });
         var res = checkTicket(ticket, draw);
-        var out = $('ltCheckOut');
-        if (res.hits.length) {
-          out.innerHTML = '<div class="kpi"><div class="kpi-label">' + t('resultLbl') + '</div><div class="kpi-value grow">' + t('hitResult', { hits: res.hits.join(', ') }) + '</div></div>';
-        } else {
-          out.innerHTML = '<div class="kpi"><div class="kpi-label">' + t('resultLbl') + '</div><div class="kpi-value">' + t('noHit') + '</div></div>';
-        }
+        var out = $('ltCheckOut'), digits = '<div class="reels" aria-hidden="true">' + ticket.split('').map(function (d, i) { return '<span class="reel-digit' + (res.lit[i] ? ' hit' : '') + '">' + d + '</span>'; }).join('') + '</div>';
+        out.innerHTML = digits + '<p class="lt-res' + (res.hits.length ? ' up' : '') + '">' + (res.hits.length ? t('hitResult', { hits: res.hits.join(', ') }) : t('noHit')) + '</p>';
+        if (!IC.calm()) [].forEach.call(out.querySelectorAll('.hit'), function (el, i) { if (el.animate) el.animate([{ transform: 'none' }, { transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 380, delay: i * 90 }); });
       })
       .catch(function () {
         $('ltCheckStatus').textContent = t('checkFail');
@@ -492,12 +510,12 @@
     var list = []; try { list = JSON.parse(localStorage.getItem(SPIN_KEY)) || []; } catch (e) {}
     var el = $('ltSpinHistory');
     if (!list.length) { el.innerHTML = ''; return; }
-    var html = '<div class="log-group-hd">' + t('spinHistTitle') + '</div>' +
-      '<div class="table-wrap"><table class="table right"><thead><tr><th>' + t('thTime') + '</th><th>' + t('thNum') + '</th></tr></thead><tbody>';
+    var open = !!el.querySelector('details[open]');
+    var html = '<details class="disclosure"' + (open ? ' open' : '') + '><summary>' + t('spinHistTitle') + '</summary><div class="disclosure-body"><div class="table-wrap"><table class="table right"><thead><tr><th>' + t('thTime') + '</th><th>' + t('thNum') + '</th></tr></thead><tbody>';
     list.forEach(function (r) {
       html += '<tr><td>' + IC.date(new Date(r.ts), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</td><td>' + r.n + '</td></tr>';
     });
-    html += '</tbody></table></div>';
+    html += '</tbody></table></div></div></details>';
     el.innerHTML = html;
   }
 
@@ -516,7 +534,7 @@
     $('ltBudget').addEventListener('input', function () { try { localStorage.setItem(BUDGET_KEY, $('ltBudget').value); } catch (e) {} });
 
     renderFrequency();
-    renderSpinHistory();
+    renderSpinHistory(); renderNext();
   }
   /* เปิดครั้งแรกที่เข้าแท็บ #govt (ไม่ยิงเน็ต/ไม่วาดอะไรถ้าไม่ได้เปิดแท็บนี้) */
   var govtInited = false;
@@ -525,7 +543,7 @@
     if (!govtInited) return;
     applyStaticI18n();
     renderFrequency();
-    renderSpinHistory();
+    renderSpinHistory(); renderNext();
     if ($('ltRangeNote').textContent) renderRangeNote(currentWindowRange().fromDate);
   }
 
@@ -543,11 +561,11 @@
     syncHead();
     if (key === 'govt') { initGovt(); return; }
     /* invest-savings-lottery.js โหลดหลังไฟล์นี้ (defer ตามลำดับ) — รอจนทุกสคริปต์พร้อมก่อนเปิดแท็บ */
-    var openLater = function () { if (curTab === key && window.InvestSavings) window.InvestSavings.open(key); };
-    if (document.readyState === 'complete') openLater(); else window.addEventListener('load', openLater);
+    var openLater = function () { if (curTab === key && window.InvestSavings) { window.InvestSavings.open(key); IC.navRefresh(); } };
+    if (window.InvestSavings) openLater(); else document.addEventListener('DOMContentLoaded', openLater);
   }
   tabsCtl = IC.tabs({ el: $('lotteryTabs'), page: 'lottery', def: 'govt', t: t,
-    tabs: [{ key: 'gsb', labelKey: 'tabGsb' }, { key: 'baac', labelKey: 'tabBaac' }, { key: 'govt', labelKey: 'tabGovt' }], onShow: onTab });
+    tabs: [{ key: 'gsb', labelKey: 'tabGsb' }, { key: 'baac', labelKey: 'tabBaac' }, { key: 'govt', labelKey: 'tabGovt', menu: true }], onShow: onTab });
   IC.subnav($('ivSubRow'), 'lottery');
   applyStaticI18n();
   [].forEach.call(document.querySelectorAll('[data-i18n="navInvest"]'), function (el) { el.textContent = t('navInvest'); });
@@ -559,7 +577,7 @@
   window.__lottery = {
     parseDrawText: parseDrawText, candidateDrawDates: candidateDrawDates,
     drawsInWindow: drawsInWindow, frequencyTable: frequencyTable, digitPositionFrequency: digitPositionFrequency,
-    checkTicket: checkTicket, loadHistCache: loadHistCache, saveHistCache: saveHistCache, coreOnly: coreOnly,
+    checkTicket: checkTicket, nextDraw: nextDraw, loadHistCache: loadHistCache, saveHistCache: saveHistCache, coreOnly: coreOnly,
     fetchDrawFile: fetchDrawFile, loadHistory: loadHistory
   };
 })();

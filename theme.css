@@ -542,11 +542,232 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 :where([data-layout]) details.disclosure[open] > summary::before{transform:rotate(45deg)}
 :where([data-layout]) details.disclosure > .disclosure-body{padding:0 14px 14px;font-size:var(--ome-fs-sm)}
 
+/* ── ธีมสมุดบัญชีของหมวดลงทุน (docs/invest-redesign.md แบบ 2) — ทุกหน้าที่ body มี data-invest-key · สีของหมวดอยู่ที่นี่ที่เดียว ไม่ตามสีเน้นของเว็บ
+   ตั้งแกนสีกลางที่ <html> ปุ่ม/แท็บ/การ์ด/ตาราง/กราฟ (chart-theme.js) จึงเปลี่ยนตามเองทั้งหน้า
+   cover = ปก/แถบเมนูหมวด · idx = แถบดัชนีที่ไม่ได้เลือก (ตัวขาว ≥ 4.5:1) · page/ink/mut/line/wash = กระดาษ
+   สีกราฟ 8 สีเรียงตาม InvestCalc.CLASSES ผ่านตัวตรวจตาบอดสี/ความต่างบนกระดาษทั้งสว่างและมืด ── */
+:root[data-theme]:has(> body[data-invest-key]){--iv-cover:#0B1220; --iv-cover-2:#13203A; --iv-cover-ink:#FFFFFF; --iv-cover-mut:#B4C3DE; --iv-up:#2EE59D; --iv-dn:#FF7B8A; --iv-idx:#2A3B5E;
+  --iv-page:#FFFFFF; --iv-ink:#1B2A44; --iv-mut:#54627C; --iv-line:#D3DFF3; --iv-ctrl:#6F80A0; --iv-wash:#F1F6FF; --iv-gold:#B5861C; --iv-gold-fill:#E6C67A; --iv-gold-ink:#1B2A44; /* ทองปั๊มปก: เงินที่จะเข้า/เลขถูกรางวัลเท่านั้น ห้ามใช้กับปุ่มหรือตัวหนังสือ */
+  --ome-bg:#EEF2F8; --ome-card:var(--iv-page); --ome-ink:var(--iv-ink); --ome-muted:var(--iv-mut); --ome-line:var(--iv-line); --ome-ctrl:var(--iv-ctrl); --ome-faint:#7F8DA8;
+  --ome-brand:#1A56DB; --ome-brand-dk:#1A4FC9; --ome-brand-sf:#DEE9FF; --ome-on-accent:#FFFFFF; --ome-surface-2:var(--iv-wash); --ome-box-line:var(--iv-line); --ome-fill:#DEE9FF; --ome-fill-hover:#CBDCFF;
+  --ome-ok:#00A862; --ome-ok-ink:#007542; --ome-err-ink:#C0182F; --ome-err:#E0263F; --ome-err-fill:#D01E37;
+  --ome-r:8px; --ome-card-r:8px; --ome-radius-sm:4px; --ome-radius-md:6px; --ome-radius-lg:8px;
+  --ome-chart-1:#1F6BF0; --ome-chart-2:#C2622D; --ome-chart-3:#0A938A; --ome-chart-4:#A87B12; --ome-chart-5:#8A4F9E; --ome-chart-6:#5E8A2F; --ome-chart-7:#3F86D8; --ome-chart-8:#A83F78}
+:root[data-theme="dark"]:has(> body[data-invest-key]){--iv-cover:#0B1220; --iv-cover-2:#13203A; --iv-cover-mut:#B4C3DE; --iv-idx:#24324F;
+  --iv-page:#172238; --iv-ink:#E6EDF8; --iv-mut:#A5B3CA; --iv-line:#2F3F60; --iv-ctrl:#7D8DAE; --iv-wash:#1D2A45; --iv-gold:#D8B25C; --iv-gold-fill:#D8B25C; --iv-gold-ink:#0B1220;
+  --ome-bg:#080D17; --ome-faint:#7585A6; --ome-brand:#7FABFF; --ome-brand-dk:#9CBEFF; --ome-brand-sf:#26385E; --ome-on-accent:#0C1730; --ome-fill:#2A3A5C; --ome-fill-hover:#34466E; --ome-seg-on:#3A4F7C;
+  --ome-ok:#2EE59D; --ome-ok-ink:#2EE59D; --ome-err-ink:#FF8D9A; --ome-err:#FF7B8A;
+  --ome-chart-1:#4C8DFF; --ome-chart-2:#CF6F33; --ome-chart-3:#12A598; --ome-chart-4:#C0922A; --ome-chart-5:#A277CC; --ome-chart-6:#6F9A32; --ome-chart-7:#4FA0DC; --ome-chart-8:#CC5C97}
+:where([data-invest-key]) .kpi-grid + *{margin-top:var(--ome-sp-3)}
+/* หัวตารางขีดเส้นหมึกแบบสมุดบัญชี */
+[data-invest-key] .table thead th{border-bottom:2px solid var(--iv-ink)}
+/* แถบเมนู 4 หมวด (InvestCore.subnav) */
+[data-invest-key] .subnav{background:var(--iv-cover);border-bottom:0}
+[data-invest-key] .subnav-sub{background:transparent;border-top:0}
+[data-invest-key] .subnav-row a{color:var(--iv-cover-mut);border-radius:var(--ome-radius-md)}
+[data-invest-key] .subnav-row a:hover{color:var(--iv-cover-ink);background:var(--iv-idx)}
+[data-invest-key] .subnav-row a.on{background:var(--iv-page);color:var(--iv-ink)}
+[data-theme="dark"] [data-invest-key] .subnav-row a.on{background:var(--iv-cover-mut);color:var(--iv-cover)}
+.iv-rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--ome-sp-2);max-width:1180px;margin:0 auto;padding:0 var(--ome-sp-2)}
+.iv-rooms a{display:grid;place-items:center;min-height:46px;color:var(--iv-cover-mut);font-size:var(--ome-fs-base);font-weight:500;text-decoration:none;white-space:nowrap}
+.iv-rooms + .subnav-sub:not([hidden]){margin-top:var(--ome-sp-2)}
+.iv-rooms a:hover{color:var(--iv-cover-ink)}
+.iv-rooms a.on{color:var(--iv-cover-ink);font-weight:600;position:relative}
+/* เส้นใต้แท็บเลื่อนไปหาแท็บใหม่ (InvestCore.subnav) */
+.iv-rooms a.on::after{content:'';position:absolute;inset:auto 0 0;height:3px;background:var(--iv-cover-ink)}
+/* ทุกหน้าย่อย = กระดาษแผ่นเดียวบนปกน้ำเงิน: การ์ดเป็นหัวข้อขีดเส้นหมึก ไม่ใช่กล่อง */
+[data-invest-key] main.page:not(:has(> .iv-book)){background:var(--iv-page);border:8px solid var(--iv-cover);border-top-width:0;border-radius:0;padding:var(--ome-sp-4) var(--ome-sp-4) var(--ome-sp-6)}
+[data-invest-key] .crumb{display:none}
+[data-invest-key] .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* เมนูบอกตำแหน่งแล้ว */
+[data-invest-key] .stack > .card,[data-invest-key] #viewHome > .card,[data-invest-key] main > .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+[data-invest-key] .stack:has(> .card){gap:var(--ome-sp-6)}
+[data-invest-key] .card > h2,[data-invest-key] .card > .card-head,[data-invest-key] .card .stack > .card-head{padding-bottom:var(--ome-sp-2);border-bottom:2px solid var(--iv-ink)}
+:where([data-invest-key]) :is(.card > h2,.card-head h2){font-size:var(--ome-fs-lg)}
+/* ช่องกรอก = บรรทัดในใบฝากเงิน: ป้ายซ้าย ค่าขวา ขีดเส้นใต้ */
+[data-invest-key] .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--ome-sp-2) var(--ome-sp-6);align-items:stretch}
+[data-invest-key] .frow + .frow{margin-top:var(--ome-sp-2)}
+[data-invest-key] .frow > .field{flex:none!important}
+[data-invest-key] .frow > .btn{justify-self:start;margin-top:var(--ome-sp-3)}
+/* ช่องกินทั้งบรรทัด ป้ายวางทับด้านซ้าย: แตะตรงไหนของบรรทัดก็กรอกได้ */
+[data-invest-key] .field:not(:has(textarea)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;gap:0 var(--ome-sp-3)}
+[data-invest-key] .field:not(:has(textarea)) > label{grid-area:1/1;z-index:1;pointer-events:none}
+[data-invest-key] .field > label{font-size:var(--ome-fs-base);font-weight:400;color:var(--iv-ink)}
+[data-invest-key] .unit{font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+[data-invest-key] .field:not(:has(textarea)) > :is(input,select):not([type=checkbox],[type=radio],#_){grid-area:1/1/2/3;width:100%;height:auto;min-height:44px;padding:0 2px 0 calc(54% + var(--ome-sp-2));border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background-color:transparent;box-shadow:none;text-align:right;text-align-last:right;font-size:var(--ome-fs-md);font-weight:600;font-variant-numeric:tabular-nums;color:var(--iv-ink)}
+[data-invest-key] .field:not(:has(textarea)) > select:not(#_,#_1){padding-right:22px}
+[data-invest-key] .field:not(:has(textarea)) > :is(input,select):not(#_,#_1):focus{border-bottom-color:var(--iv-ink);box-shadow:0 1px var(--iv-ink);background-color:var(--iv-wash)}
+[data-invest-key] .field ::placeholder{font-weight:400}
+[data-invest-key] :is(.find-row,.row,.nav-row,td) .input:not(textarea),[data-invest-key] :is(.pf-table,.nav-row) input{border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background:transparent;padding-left:2px;font-size:var(--ome-fs-md)}
+[data-invest-key] :is(.find-row,.row,.nav-row,td) .input:focus,[data-invest-key] :is(.pf-table,.nav-row) input:focus{border-bottom-color:var(--iv-ink);box-shadow:0 1px var(--iv-ink);background:var(--iv-wash)}
+/* หน้ารายตัว (หุ้น ทอง Bitcoin กองทุน พันธบัตร สลาก): ราคา → น่าซื้อไหม (กดแล้วกาง) → ที่ถือ → ซื้อ/ขาย */
+.verdict-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--ome-sp-3);width:100%;min-height:52px;padding:var(--ome-sp-2) 0;background:none;border:0;border-block:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;text-align:left;cursor:pointer}
+.verdict-row[hidden]{display:none}
+.verdict-row .a{display:flex;align-items:center;justify-content:flex-end;gap:var(--ome-sp-2)}
+.verdict-row b{font-weight:600}
+.verdict-row .dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--ome-text-3)}
+.verdict-row .ome-icon{color:var(--iv-mut)}
+.verdict-row[aria-expanded=true] .ome-icon{transform:rotate(180deg)}
+.trade-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
+.pxblock{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--ome-sp-3)}
+.pxblock .mini{flex:1 0 100%}
+.pxblock .big{font-size:var(--ome-fs-3xl);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pxblock .delta{font-size:var(--ome-fs-sm);font-weight:400;font-variant-numeric:tabular-nums}
+.whybox{font-size:var(--ome-fs-sm)}
+.whybox ul{margin:var(--ome-sp-2) 0 0;padding-left:18px;line-height:1.7}
+.pxblock .mini{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.pxblock .mini:empty,.strip-cell .s:empty{display:none}
+[data-invest-key] #heldStrip .k{font-size:var(--ome-fs-xs);font-weight:400}
+[data-invest-key] #heldStrip .v{font-size:var(--ome-fs-base)}
+/* หนึ่งรายการที่ถือ (กองทุน/พันธบัตร/สลาก): ชื่อ + ปุ่มมุมขวา → ข้อเท็จจริง → ของที่พับไว้ */
+[data-invest-key] .iv-hold{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px var(--ome-sp-3);padding:var(--ome-sp-3) 0;border-bottom:1px solid var(--iv-line)}
+[data-invest-key] .iv-hold > *{grid-column:1/-1}
+[data-invest-key] .iv-hold > .log-group-hd{grid-column:1;margin:0;font-size:var(--ome-fs-md);font-weight:600}
+[data-invest-key] .iv-hold > .log-del{grid-column:2;grid-row:1}
+[data-invest-key] .iv-hold .log-group-sub{font-size:var(--ome-fs-sm)}
+[data-invest-key] .iv-hold .log-group-sub:empty{display:none}
+[data-invest-key] .iv-hold > .disclosure,[data-invest-key] .disclosure-body > .disclosure:last-child{border-bottom:0}
+[data-invest-key] .pxhead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--ome-sp-2)}
+[data-invest-key] .whybox > * + *{margin-top:var(--ome-sp-3)}
+/* ผลลัพธ์ = แถวบัญชี */
+[data-invest-key] .kpi-grid:not(#_){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:0 var(--ome-sp-6);padding:0;background:none;border:0;box-shadow:none}
+[data-invest-key] .kpi-grid > .kpi:nth-child(n){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:0 var(--ome-sp-3);min-height:52px;padding:var(--ome-sp-2) 0;background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;box-shadow:none;text-align:left}
+[data-invest-key] .kpi-grid .kpi .kpi-label{font-size:var(--ome-fs-base)!important;font-weight:400;color:var(--iv-ink)}
+[data-invest-key] .kpi-grid .kpi .kpi-value{font-size:var(--ome-fs-md)!important;font-weight:600!important;text-align:right;font-variant-numeric:tabular-nums}
+[data-invest-key] .kpi-grid .kpi > :nth-child(n+3){grid-column:1/-1;font-size:var(--ome-fs-sm)}
+[data-invest-key] .kpi .sub:empty{display:none}
+[data-invest-key] .cmp{gap:var(--ome-sp-4) var(--ome-sp-6)}
+[data-invest-key] .cmp .col:is(.acc,.div){border:0;border-radius:0;padding:0}
+[data-invest-key] .cmp .col:is(.acc,.div) h3{color:var(--iv-ink);font-size:var(--ome-fs-base);padding-bottom:6px;margin:0;border-bottom:1px solid var(--iv-ink)}
+[data-invest-key] .cmp .line{margin:0;padding:10px 0;border-bottom:1px solid var(--iv-line);font-size:var(--ome-fs-base)}
+[data-invest-key] .cmp .line .v{font-weight:600}
+[data-invest-key] details.disclosure{border:0;border-bottom:2px dashed var(--iv-ctrl);border-radius:0;background:none}
+[data-invest-key] details.disclosure > summary{min-height:52px;padding:0;font-size:var(--ome-fs-md);font-weight:500;color:var(--iv-ink)}
+[data-invest-key] details.disclosure > summary::before{content:'+';width:auto;height:auto;border:0;transform:none;font-size:var(--ome-fs-xl);line-height:1}
+[data-invest-key] details.disclosure[open] > summary::before{content:'−';transform:none}
+[data-invest-key] details.disclosure > .disclosure-body{padding:0 0 var(--ome-sp-4);border:0}
+/* แถวลิงก์ไปเครื่องคิดเลขในหมวดวางแผน (หน้าตาเดียวกับแถวพับ) · โหมดวางแผน: ทั้งหน้าเหลือเครื่องคิดเลขเครื่องเดียว (InvestCore planTools) */
+[data-invest-key] .iv-golink{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3);min-height:52px;border-bottom:2px dashed var(--ome-border);font-size:var(--ome-fs-md);font-weight:500;color:var(--iv-ink);text-decoration:none}
+[data-invest-key] .iv-golink .ome-icon{color:var(--iv-mut)}
+[data-iv-plan] :is(main .card:not([data-plan]),[data-plan=card] > h2,[data-plan=card] > .stack > :not([data-plan]),[data-plan=main] > summary,.page-head:not(.plan)),[data-iv-plan=fund-tax] main > .tabs{display:none!important}
+[data-iv-plan] details[data-plan=main]{border-bottom:0}
+[data-invest-key] .table-wrap{border:0;border-radius:0;box-shadow:none;background:none}
+[data-invest-key] .table :is(th,td):first-child{padding-left:0}[data-invest-key] .table :is(th,td):last-child{padding-right:0}
+[data-invest-key] .badge.wrap{padding:0;background:none;border:0;border-radius:0;font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+[data-invest-key] .badge.wrap.warn{color:var(--ome-warn-ink)}
+[data-invest-key] .light:is(.gray,.green,.yellow,.red){background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;padding:var(--ome-sp-2) 0 var(--ome-sp-3);align-items:baseline}
+[data-invest-key] .light .bulb{width:12px;height:12px;flex:none;box-shadow:none}
+[data-invest-key] input[type=number]{appearance:textfield;-moz-appearance:textfield}
+[data-invest-key] input[type=number]::-webkit-inner-spin-button{display:none}
+[data-invest-key] .segmented{background:none;border-color:var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
+/* ตัวเลือกย่อยในหน้า (IC.tabs) = ปุ่มสลับของเนื้อหา ไม่ใช่เมนูชั้นที่สาม */
+[data-invest-key] .page > .tabs,[data-invest-key] .stack > .tabs{align-self:flex-start;width:fit-content;max-width:100%;gap:var(--ome-sp-2);padding:3px;border:1px solid var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
+[data-invest-key] :is(.page,.stack) > .tabs > .tab{padding:0 var(--ome-sp-3);border:0;border-radius:var(--ome-radius-sm);margin:0}
+[data-invest-key] :is(.page,.stack) > .tabs > .tab[aria-selected=true]{background:var(--ome-brand-sf);color:var(--iv-ink)}
+[data-invest-key] .segmented > :is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:var(--ome-brand-sf);color:var(--iv-ink);box-shadow:none}
+/* ช่วงเวลาของกราฟ (วัน/เดือน/ปี): เส้นใต้แบบเดียวกับแท็บหมวด ไม่มีกล่อง */
+[data-invest-key] .segmented.wide{padding:0;border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0}
+[data-invest-key] .segmented.wide > button{border-radius:0;font-weight:500}
+[data-invest-key] .segmented.wide > button:hover{color:var(--iv-ink)}
+[data-invest-key] .segmented.wide > :is(.on,[aria-pressed="true"]){background:none;color:var(--ome-brand);font-weight:600;box-shadow:inset 0 -3px var(--ome-brand)}
+@media(max-width:700px){[data-invest-key] .segmented.wide{display:flex;width:100%}[data-invest-key] .segmented.wide > button{flex:1;padding:0 4px}}
+[data-invest-key] .chip:not(.iv-idx *){border-radius:var(--ome-radius-sm)}
+[data-invest-key] .chip .ln{width:14px;height:3px;flex:none}.chip .ln.c4{background:var(--ome-chart-4)}.chip .ln.c1{background:var(--ome-chart-1)}
+[data-invest-key] .tranche{display:block}
+[data-invest-key] .tr-box{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;text-align:left;font-size:var(--ome-fs-md)}
+[data-invest-key] .tr-box.on{background:var(--ome-brand-sf);box-shadow:none}
+[data-invest-key] .tr-box .x{font-size:var(--ome-fs-md);margin:0;color:var(--iv-ink)}
+/* กราฟของหมวด (InvestCore.lineChart / planChart) */
+.iv-chart{position:relative;min-height:210px;touch-action:pan-y}
+.iv-chart svg{display:block}
+.iv-chart text{font-size:13px;fill:var(--iv-mut);font-variant-numeric:tabular-nums}
+.iv-chart .amt{text-anchor:end}.iv-chart .mid{text-anchor:middle}
+.iv-chart .rule{stroke:var(--iv-line)}.iv-chart .base{stroke:var(--iv-ink);stroke-width:2}.iv-chart .cur{stroke:var(--iv-ctrl)}
+.iv-chart .ln{fill:none;stroke:var(--ome-chart-1);stroke-width:2;stroke-linejoin:round}
+.iv-chart .area{fill:var(--ome-chart-1);opacity:.1}.iv-chart .paid{fill:none;stroke:var(--iv-mut);stroke-width:1.5;stroke-dasharray:5 4}
+.iv-chart .dot{fill:var(--ome-chart-1);stroke:var(--iv-page);stroke-width:2}
+.iv-chart rect{shape-rendering:crispEdges}
+.iv-chart .cost,.iv-key .cost{fill:var(--ome-brand-sf);stroke:var(--ome-chart-1);background:var(--ome-brand-sf);border:1px solid var(--ome-chart-1)}
+.iv-chart .gain,.iv-key .gain{fill:var(--ome-chart-1);stroke:var(--ome-chart-1);background:var(--ome-chart-1)}
+.iv-chart .loss{fill:none;stroke:var(--ome-chart-down);stroke-dasharray:3 2}
+.iv-chart .tip,.iv-tip{position:absolute;top:0;display:grid;padding:6px 10px;background:var(--iv-ink);color:var(--iv-page);border-radius:var(--ome-radius-sm);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.iv-chart .tip[hidden],.iv-tip[hidden]{display:none}
+.lw-chart{position:relative}.iv-tip{z-index:5}
+/* ข้อความยาวเหลือบรรทัดเดียว · แตะ/โฟกัส = อ่านเต็ม (ชี้ = title) */
+[data-invest-key] .clip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;cursor:pointer}
+[data-invest-key] .clip:focus{white-space:normal}
+.iv-key{display:flex;gap:var(--ome-sp-4);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.iv-key span{display:inline-flex;align-items:center;gap:6px}.iv-key i{width:12px;height:12px;box-sizing:border-box}
+.iv-key :is(.value,.paid){width:16px;height:0;border-top:2px solid var(--ome-chart-1)}.iv-key .paid{border-top:2px dashed var(--iv-mut)}
+.iv-page{background:var(--iv-page);color:var(--iv-ink)}
+/* ตารางสมุด (IC.ledger): จอแคบไม่ต้องเลื่อนข้าง — แถวละก้อน สองช่องแรกเป็นหัว ที่เหลือมีป้ายกำกับจากหัวตาราง ปุ่มท้ายแถวชิดขวา */
+[data-invest-key] .table.ledger tr:has(> td[colspan]:empty){display:none}
+@media(max-width:700px){
+  [data-invest-key] .table.ledger{display:block;min-width:0}
+  [data-invest-key] .table.ledger thead{display:none}
+  [data-invest-key] .table.ledger tbody{display:block;border-top:2px solid var(--iv-ink)}
+  [data-invest-key] .table.ledger tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:var(--ome-sp-1) var(--ome-sp-3);align-items:center;padding:var(--ome-sp-3) 0;border-bottom:1px solid var(--iv-line)}
+  [data-invest-key] .table.ledger td:nth-child(n){display:block;padding:0;border:0;text-align:left;white-space:normal;font-size:var(--ome-fs-base)}
+  [data-invest-key] .table.ledger td[data-l]::before{content:attr(data-l) ' ';font-weight:400;font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+  [data-invest-key] .table.ledger td:nth-child(even):not(:last-child){text-align:right}
+  [data-invest-key] .table.ledger td:nth-child(-n+2):not([data-l]){font-weight:600}
+  [data-invest-key] .card-head + * > .table-wrap:first-child > .ledger tbody{border-top:0}
+  [data-invest-key] .table.pf-table td:is(:nth-child(3),:nth-child(4)):nth-child(n){grid-column:1/3;text-align:left}
+  [data-invest-key] .table.ledger td:last-child:not(:first-child){grid-area:1/3/4/4;display:flex;align-items:flex-end;flex-direction:column;gap:var(--ome-sp-2)}
+  [data-invest-key] .table.ledger td:nth-child(n):has(> input){display:flex;align-items:center;gap:var(--ome-sp-2)}
+  [data-invest-key] .table.ledger td > input{min-width:0;flex:1}
+  [data-invest-key] .table.ledger tr:has(> td[colspan]){display:block;padding:0 0 var(--ome-sp-3)}
+  [data-invest-key] .table .sub{display:block}
+  /* .two = สองคอลัมน์ ไม่มีปุ่มท้ายแถว (พอร์ตจำลอง): ชื่อ|มูลค่า · รายละเอียด|กำไร */
+  [data-invest-key] .table.ledger.two tr{grid-template-columns:minmax(0,1fr) auto}
+  [data-invest-key] .table.ledger.two td:last-child:not(:first-child){grid-area:auto;display:block;text-align:right}
+  [data-invest-key] .card > :is(h2,.card-head) + .table-wrap > .ledger tbody{border-top:0}
+}
+[data-invest-key] .table.ledger td.sub:nth-child(n){font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+[data-invest-key] input[list]::-webkit-calendar-picker-indicator{display:none!important} /* ค่าในช่องชิดขวาเท่ากันทุกแถว */
+/* กล่องลงรายการซื้อ (invest-buy.js): จอแคบคอลัมน์เดียว ปฏิทินกางใต้วันที่ · จอกว้างปฏิทินซ้าย ช่องกรอกขวา */
+.buy-dlg h3{margin:0;padding-bottom:var(--ome-sp-1);font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+.buy-dlg * + h3{margin-top:var(--ome-sp-5)}
+.buy-chips{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+/* หน้าเลือก: ตัวที่ถือเรียงสองคอลัมน์แบบแถวสมุด · ชนิดอื่นพับไว้ */
+.buy-list{display:grid;grid-template-columns:1fr 1fr;gap:var(--ome-sp-2) var(--ome-sp-5);border-top:2px solid var(--iv-ink)}
+.buy-item{display:block;min-height:44px;min-width:0;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;font-weight:500;text-align:left;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.buy-item:hover{background:var(--iv-wash)}
+.buy-dlg .buy-more{margin-top:var(--ome-sp-3);border-bottom:0}
+/* จอแคบ: กางปฏิทินแล้วเหลือแค่วันที่กับปฏิทิน */
+.buy-dlg.picking .buy-fields > :not(.buy-date[aria-expanded=true],.buy-cal){display:none}
+.buy-fields{display:grid;gap:var(--ome-sp-2);min-width:0;align-content:start}
+.buy-fields > div:empty,.buy-px:empty{display:none}
+.buy-dlg .buy-fields{margin-top:0}
+.buy-date{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:var(--ome-sp-2);width:100%;min-height:48px;padding:0 2px;background:none;border:0;border-bottom:1px solid var(--iv-ctrl);color:var(--iv-ink);font:inherit;text-align:left;cursor:pointer}
+.buy-date b{font-size:var(--ome-fs-md);font-weight:600}
+.buy-date:hover,.buy-date[aria-expanded=true]{background:var(--iv-wash)}
+.buy-date .ome-icon{color:var(--iv-mut)}
+.buy-mon{display:grid;grid-template-columns:44px 1fr auto 44px;gap:var(--ome-sp-2);align-items:center;margin-bottom:var(--ome-sp-1)}
+.buy-mon .select{min-height:44px;padding:0 24px 0 4px;background-position:right 4px center;border-radius:0;border:0;border-bottom:1px solid var(--iv-ctrl);background-color:transparent;color:var(--iv-ink);font:inherit;font-weight:600;min-width:0;cursor:pointer}
+.buy-days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-variant-numeric:tabular-nums}
+.buy-days > span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.buy-days button{position:relative;min-height:44px;padding:0;border:0;box-shadow:inset 0 -1px var(--iv-line);background:none;color:var(--iv-ink);font:inherit;cursor:pointer}
+.buy-days button:hover:not(:disabled){background:var(--iv-wash)}
+.buy-days button:disabled{color:var(--iv-mut);opacity:.55;cursor:default}
+.buy-days [aria-current]{font-weight:700;box-shadow:inset 0 -2px var(--iv-ink)}
+.buy-days .mark::after{content:'';position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ome-chart-1)}
+.buy-days [aria-pressed=true]{background:var(--ome-brand);color:var(--ome-on-accent);font-weight:700}
+.buy-days [aria-pressed=true].mark::after{background:currentColor}
+.buy-px{margin:0;font-size:var(--ome-fs-sm);color:var(--iv-mut);text-align:right}
+.buy-sum{margin-top:var(--ome-sp-2);border-top:2px solid var(--iv-ink)}
+.buy-sum div{display:flex;justify-content:space-between;gap:var(--ome-sp-3);padding:var(--ome-sp-2) 2px;border-bottom:1px solid var(--iv-line);font-size:var(--ome-fs-base)}
+.buy-sum b{font-weight:600;font-variant-numeric:tabular-nums}
+[data-invest-key] .buy-dlg .form-msg{padding:0 var(--ome-sp-5) var(--ome-sp-3)}
+@media(min-width:760px){
+  [data-invest-key] .buy-dlg:has(.buy-grid){width:min(780px,calc(100vw - 48px))}
+  .buy-dlg .buy-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:0 var(--ome-sp-6)}
+  .buy-dlg .buy-grid > *{margin-top:0}
+}
+
 /* จังหวะแนวตั้งภายในการ์ด + หัวข้อการ์ดของกลุ่มหน้าลงทุน (body[data-invest-key]) — ลูกตัวถัดไปเว้น 12px หัวข้อ h2 ตรงๆ ไม่ต้องใส่ margin เอง
    จำกัดเฉพาะกลุ่มนี้เพื่อไม่ให้หน้าที่ย้ายรอบก่อน (credits/index ฯลฯ) เปลี่ยนหน้าตา */
 :where([data-invest-key]) .card > * + *{margin-top:var(--ome-sp-3)}
 :where([data-invest-key]) .card > h2{display:flex;align-items:center;gap:8px;margin:0}
-:where([data-invest-key]) :is(.card > h2,.card-head h2){font-size:var(--ome-fs-base)}
 /* มือถือ (รอบ 4 → ของกลางรอบ 5): ข้อความเนื้อหา ≥ 14px — ยกขนาด xs/sm เป็น 14px กับทุก body[data-layout] (ข้อความรองคงเป็น .badge/th/.meta
    ที่ตัวตรวจยอมให้ ≥ 12px ผ่าน token เดียวกัน จึงไม่ต้องแก้ทีละคลาส) · แท็บ/แถบหมวด/ชิปเว้น ≥ 8px (เสริมกฎ mobileCrowd)
    ยกเว้นพื้นที่แก้เอกสารของหน้า app (word/excel/slides): ใส่ data-doc-area ที่กล่องเอกสาร/ตาราง/สไลด์ แล้วคืนค่า token เดิมในกล่องนั้น
@@ -938,6 +1159,13 @@ body{padding-bottom:0!important}
   background:transparent;color:var(--ome-muted);cursor:pointer;display:grid;
   place-items:center;font-size:15px;transition:.15s}
 .ome-theme-btn:hover{color:var(--ome-ink);background:var(--ome-fill)}
+/* แถบบนสุดเป็นปกผืนเดียวกับเมนูหมวด (เจ้าของสั่ง 2026-12-26) — สีเดียวกับ theme-color ของหน้าลงทุนใน theme-boot.js (BAR.invest) · ตั้งสีทีละชิ้น ไม่ทับ token เพราะแผงตั้งค่าอยู่ใน nav · อยู่ตรงนี้เพราะ @layer ของแถบบนมาหลังธีมลงทุน */
+[data-invest-key] .ome-nav{background:var(--iv-cover)}
+[data-invest-key] :is(.ome-hamburger,.ome-nav-logo){color:var(--iv-cover-ink)}
+[data-invest-key] .ome-nav-right > .ome-theme-btn{color:var(--iv-cover-mut)}
+[data-invest-key] :is(.ome-hamburger,.ome-nav-right > .ome-theme-btn):hover{color:var(--iv-cover-ink);background:var(--iv-idx)}
+[data-invest-key] .ome-nav-logo .dot{background:var(--iv-cover-ink);color:var(--iv-cover)}
+[data-invest-key] .ome-nav > :focus-visible,[data-invest-key] .ome-nav-right > :focus-visible{outline-color:var(--iv-cover-ink)}
 
 /* ── ลิ้นชักเมนู (backdrop + panel เลื่อนจากซ้าย) ──────────────────── */
 /* ตอนปิด visibility:hidden ด้วย (ไม่ใช่แค่ opacity 0) — ฉากเต็มจอที่โปร่งใสยังถูก hit-test/ตัวตรวจนับว่าทับเนื้อหา */

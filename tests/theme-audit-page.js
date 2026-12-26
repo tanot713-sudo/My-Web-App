@@ -87,7 +87,7 @@
   }
 
   var SHELL = '.ome-nav,.ome-tabbar,.ome-drawer,.ome-settings-panel,.ome-footer,.ome-pal,.ome-qa,.ome-ai-fab,.ome-ai-panel';
-  var CENTRAL_BTN = '.btn,.tab,.chip,.list-row,.tile,.dropzone,.lang-toggle,.stat-card,.segmented > *,.subnav-groups button,.subnav-row a,details.disclosure > summary';
+  var CENTRAL_BTN = '.btn,.tab,.chip,.list-row,.tile,.dropzone,.lang-toggle,.stat-card,.segmented > *,.subnav-groups button,.subnav-row a,details.disclosure > summary,.buy-date,.buy-days > button';
   var CENTRAL_INPUT = '.input,.select,.textarea,.field input,.field select,.field textarea';
   var SKIP_INPUT = /^(checkbox|radio|range|file|color|hidden|image)$/;
 
@@ -404,8 +404,9 @@
     return false;
   }
   function mobileCrowd(opts) {
-    var bad = [], vw = window.innerWidth, items = [];
+    var bad = [], vw = window.innerWidth, items = [], modal = document.querySelector('dialog:modal');
     document.querySelectorAll(TAP).forEach(function (el) {
+      if (modal && !el.closest('dialog:modal')) return; // หลังกล่อง modal กดไม่ได้
       if (items.length >= 500 || !visible(el) || skipShellCrowd(el, opts)) return; // รวมปุ่ม AI ลอย (.ome-ai-fab); การทับเนื้อหาท้ายหน้าตรวจที่ mobileFabOverlap
       if (el.tagName === 'A' && !el.matches('.btn,.tile,.list-row,.tab,.chip,[role=button]') && getComputedStyle(el).display === 'inline') return; // ลิงก์ในบรรทัด
       var r = el.getBoundingClientRect();
@@ -438,8 +439,8 @@
         var fabPair = a.el.closest('.ome-ai-fab') ? b.el : b.el.closest('.ome-ai-fab') ? a.el : null;
         if (fabPair && !inPinned(fabPair)) continue;
         if (row(a) && row(b)) continue;
-        var grp = a.el.closest('.segmented,.lang-toggle');
-        if (grp && grp === b.el.closest('.segmented,.lang-toggle')) continue;
+        var grp = a.el.closest('.segmented,.lang-toggle,.buy-days'); // ตารางวันในปฏิทิน: ช่อง 44px ชิดกันตามธรรมชาติ
+        if (grp && grp === b.el.closest('.segmented,.lang-toggle,.buy-days')) continue;
         var lab = (a.el.closest('label') && a.el.closest('label') === b.el.closest('label')); // ช่องติ๊ก + ข้อความของมันเอง
         if (lab) continue;
         var k = selector(a.el) + ' ↔ ' + selector(b.el);
@@ -565,7 +566,7 @@
       if (ph && !el.value) {
         var cs = getComputedStyle(el);
         PH_CTX.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var need = PH_CTX.measureText(ph).width, avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var need = PH_CTX.measureText(ph).width, avail = el.offsetWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // ไม่ใช้ clientWidth: Chromium หัก padding ของ input ไปแล้ว จะหักซ้ำ
         if (need > avail + 0.5) bad.push({ sel: selector(el), text: ph.slice(0, 60), kind: 'placeholderClip', need: Math.round(need), avail: Math.round(avail) });
       }
     });
