@@ -13,12 +13,13 @@
 - ใส่เฉพาะเกมที่กดแล้วเข้าเล่นได้ทันที (`languages.html` จึงไม่อยู่ในรายการ — เปิดโหมดเกมตรงๆ ไม่ได้)
 
 ## ข้อยกเว้นจากกฎธีมกลาง (เฉพาะหน้าเกม)
-- `theme-guards.mjs` ไม่นับสีใน `game-theme.css` เพราะเป็นไฟล์ token แบบเดียวกับ `theme.css` · ใช้ได้เฉพาะหน้าใน `GAME_PAGES` (`games.html`, `rpg.html`, `codespace.html`, `coding.html`, `typing.html`) หน้าอื่นลิงก์ไฟล์นี้ = `repo-guards` ล้ม · `<style>` ของ 2 หน้านี้ยังห้ามมีสี hex/rgb และห้ามนิยาม `.btn` เหมือนหน้าอื่น
+- `theme-guards.mjs` ไม่นับสีใน `game-theme.css` เพราะเป็นไฟล์ token แบบเดียวกับ `theme.css` · ใช้ได้เฉพาะหน้าใน `GAME_PAGES` (`games.html`, `rpg.html`, `codespace.html`, `coding.html`, `typing.html`, `music.html`) หน้าอื่นลิงก์ไฟล์นี้ = `repo-guards` ล้ม · `<style>` ของ 2 หน้านี้ยังห้ามมีสี hex/rgb และห้ามนิยาม `.btn` เหมือนหน้าอื่น
 - หน้าเกมเป็นโทนมืดชุดเดียว ไม่เปลี่ยนตามสว่าง/มืดหรือสีเน้นของเว็บ · คอนทราสต์ เป้ากด ขนาดตัวอักษรยังต้องผ่าน `theme-audit` เท่าหน้าอื่น (baseline 0)
 - `rpg.html` ซ่อนแถบเว็บ/ฟุตเตอร์/ปุ่มแชทตั้งแต่หน้าไตเติล จึงต้องมีปุ่มกลับ `games.html` และปุ่มสลับภาษา `#rpg-lang` ของตัวเอง (`NO_NAV` ใน `tests/helpers.js`)
 - แอนิเมชันเข้าฉาก/เอียงการ์ด/ภาพขยายใช้ได้เฉพาะ 2 หน้านี้ · ขยับเฉพาะ `transform`/`opacity` · `prefers-reduced-motion` = ปิดทั้งหมดและลิงก์ทำงานแบบปกติ
 
 - `typing.html` ใช้โครงเดียวกัน ภาษาของเว็บอยู่ในกล่องตั้งค่า สีอยู่ใน `body.game.keytown` ปกสร้างจาก `tools/typing/render-cover.mjs` (ไม่ใช่ Blender) — กฎเต็ม `docs/rules/typing.md`
+- `music.html` ใช้โครงเดียวกับ `typing.html` สีอยู่ใน `body.game.music` (3 ฉาก) ปกสร้างจาก `tools/music/render-cover.mjs` — กฎเต็ม `docs/rules/music.md`
 - `codespace.html` ใช้โครงเดียวกันกับ `rpg.html` (ซ่อนแถบเว็บ, ปุ่ม `#cs-back` + `#cs-lang`) สีอวกาศอยู่ใน `body.game.space` — กฎเต็ม `docs/rules/codespace.md`
 
 ## สร้างภาพใหม่
