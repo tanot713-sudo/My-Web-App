@@ -115,6 +115,16 @@
 .es-cost li .n{grid-column:-2}
 .es-cost .n,.es-cost summary small{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 
+/* ผลจริงเทียบประเมิน + เทียบ 2 งาน: ค่า · ค่า · ต่าง · มือถือ = ชื่อเต็มบรรทัด ตัวเลขสามช่องข้างใต้ */
+.es-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-4)} .es-two .select{width:100%;text-overflow:ellipsis}
+.es-vs{width:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums} .es-vs :is(th,td):not(:first-child){width:19%}
+.es-vs :is(th,td){padding:10px 0;border:0;border-top:1px solid var(--ome-border);background:none;text-align:end;font-weight:400;overflow-wrap:anywhere} .es-vs :is(th,td):not(:first-child){padding-inline-start:var(--ome-sp-3)}
+.es-vs thead :is(th,td){border:0;padding-block:0 6px;color:var(--ome-text-2);font-size:var(--ome-fs-sm)} .es-vs :is(th,td):first-child{text-align:start}
+.es-vs td:last-child{font-weight:600} .es-vs .good{color:var(--ome-ok-ink)} .es-vs .bad,.est .rv-kpi .bad{color:var(--ome-err-ink)}
+.es-vs tbody th small{display:block;color:var(--ome-text-2);font-size:var(--ome-fs-sm)!important} .es-vs .h th{font-weight:600} .es-vs .h :is(th,td){padding-top:var(--ome-sp-5)} .es-vs tr:not(.h) th:first-child{color:inherit}
+.es-vs .t th{font-weight:600} .es-vs .input{width:100%;text-align:end;font-variant-numeric:tabular-nums}
+.es-vs u{display:flex;position:relative;height:12px;margin-top:6px;margin-inline-end:var(--ome-sp-4);border-radius:6px;overflow:hidden;background:var(--ome-surface-2);text-decoration:none} .es-vs u::before{content:"";position:absolute;inset:0 auto 0 0;width:var(--e);background:color-mix(in srgb,var(--c1) 22%,var(--card))} .es-vs u i{position:relative;background:var(--c1)} .es-vs u .ov{background:var(--ome-err)}
+
 /* ลองปรับราคา */
 .es-try{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--ome-sp-5);align-items:center}
 .es-try label{color:var(--ome-text-2)}
@@ -139,6 +149,10 @@
   .es-mo>div{white-space:nowrap} .es-mo>:nth-child(even)>small:last-child{visibility:hidden}
   .es-cost summary{grid-template-columns:20px minmax(0,1fr) 52px 84px;gap:var(--ome-sp-2)} .es-cost u{display:none}
   .es-cost ul{padding-inline-start:28px} .es-cost li{grid-template-columns:minmax(0,1fr) 84px} .es-cost li small{grid-column:1/-1;order:3} .es-cost li small:empty{display:none}
+  .es-two{grid-template-columns:minmax(0,1fr);gap:var(--ome-sp-3)}
+  .es-vs,.es-vs :is(thead,tbody){display:block} .es-vs tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;border-top:1px solid var(--ome-border);padding:8px 0} .es-vs thead tr{border:0;padding:0} .es-vs :is(th,td):nth-child(n){width:auto;padding:2px 0;border:0} .es-vs :is(th,td):nth-child(n+3){padding-inline-start:var(--ome-sp-2)}
+  #estReal tr{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.1fr)} .es-vs .input{padding-inline:6px} .es-vs td{white-space:nowrap}
+  .es-vs thead td{display:none} .es-vs tbody th{grid-column:1/-1} .es-vs tbody td:nth-child(2),.es-vs thead th:nth-child(2){text-align:start} .es-vs .h{padding-top:var(--ome-sp-5)} .es-vs u{margin:4px 0}
   .es-bar{flex-wrap:wrap} .es-bar h1{flex-basis:calc(100% - 60px);white-space:normal} .es-bar :is(select,button:not(.icon)){flex:1 1 calc(50% - var(--ome-sp-2));min-width:0;padding-inline:8px} .es-bar button:not(.icon) .ome-icon{display:none} .es-bar select{padding-inline-end:28px}
   .es-try .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))} .es-try .row button{padding-inline:2px}
   .es-job>[data-open]{column-gap:12px} .es-job b{white-space:normal}
