@@ -67,7 +67,7 @@
   ],
   "inputs": [
     { "id": "monster", "type": "pickString", "description": "มอนสเตอร์", "options": ["kumbhan", "naga", "pret", "kochasi", "hera0", "hera1", "hera2"], "default": "kumbhan" },
-    { "id": "boss", "type": "pickString", "description": "บอสโลก", "options": ["boss_snow", "boss_north", "boss_desert", "boss_swamp", "boss_badlands"], "default": "boss_snow" },
+    { "id": "boss", "type": "pickString", "description": "บอสโลก", "options": ["boss_snow", "boss_north", "boss_desert", "boss_swamp", "boss_badlands", "boss_volcano", "boss_frost", "boss_wastes", "boss_abyss"], "default": "boss_snow" },
     { "id": "meshes", "type": "promptString", "description": "heroes.json", "default": "heroes.json" },
     { "id": "blend", "type": "promptString", "description": "ไฟล์ .blend", "default": "E:/rpg-build/models/vanguard_m.blend" },
     { "id": "sex", "type": "pickString", "description": "เพศของตัวฐาน", "options": ["m", "f"], "default": "m" },

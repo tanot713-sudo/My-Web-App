@@ -26,6 +26,10 @@
     boss_desert: { origin: 0.5753, scale: 0.472, barY: 44, shadow: 42, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9] } },
     boss_swamp: { origin: 0.6353, scale: 0.472, barY: 50, shadow: 34, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9] } },
     boss_badlands: { origin: 0.7332, scale: 0.472, barY: 72, shadow: 40, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9] } },
+    boss_volcano: { origin: 0.7021, scale: 0.472, barY: 51, shadow: 44, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9] } },
+    boss_frost: { origin: 0.6819, scale: 0.472, barY: 48, shadow: 40, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 13, true], atk: [10, 15], die: [7, 9] } },
+    boss_wastes: { origin: 0.7338, scale: 0.472, barY: 64, shadow: 32, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 10, true], atk: [10, 15], die: [7, 9] } },
+    boss_abyss: { origin: 0.6894, scale: 0.472, barY: 63, shadow: 36, hitAt: 4, anims: { idle: [6, 6, true], walk: [8, 11, true], atk: [10, 15], die: [7, 9] } },
   };
   const monArt = (k) => MON[k] || BOSS[k];
   function loadBoss(scene, k) { const f = api.base + "sprites/mon/" + k; scene.load.atlas("mon_" + k, f + ".webp", f + ".json"); }

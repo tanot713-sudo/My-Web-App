@@ -4,6 +4,7 @@
       blender -b E:/rpg-build/models/boss_snow.blend -P tools/rpg-models/render_sprites.py -- --kind boss_snow --frame 256 --span 3.9 --center 0.78 --quality 75 --out assets/rpg/sprites/mon
 
 span/center/quality: snow 3.9/0.78/75 · north 4.2/1.07/74 · desert 4.6/0.4/70 · swamp 3.2/0.5/82 · badlands 3.9/1.05/76
+                     volcano 4.2/0.98/74 · frost 5.0/1.05/70 · wastes 5.0/1.35/63 · abyss 4.8/1.05/55
 
 ขนาดปั้นเท่ามอนธรรมดา เกมขยายบอส 1.6 เท่าเอง · ชื่อตัว = boss_<รหัสบอส> ลงทะเบียนใน KINDS ท้ายไฟล์
 """
@@ -911,7 +912,866 @@ def y_die(i):
 
 Yaksha.ANIMS = [("idle", 6, 5, y_idle), ("walk", 8, 2, y_walk), ("atk", 10, 2, y_atk), ("die", 7, 3, y_die)]
 
-KINDS = {"boss_snow": Chieftain, "boss_north": PretLord, "boss_desert": HeraQueen, "boss_swamp": NagaKing, "boss_badlands": Yaksha}
+
+# ---------- Ember Rajasiha: ราชสีห์เพลิง ตัวถ่านแตกลาวา แผงคอไฟ หางเปลว ----------
+def swell(items, k, r=1.0):
+    """ขยายเปลวทั้งชุดรอบโคนของแต่ละกลีบ"""
+    out = []
+    for pts, rad in items:
+        a = Vector(pts[0])
+        out.append(([tuple(a + (Vector(p) - a) * k) for p in pts], [q * r for q in rad]))
+    return out
+
+
+def tail_chain(cls):
+    """น้ำหนักกระดูกหาง: ส่วนที่ยาวเลยปลายตามท่อนสุดท้ายทั้งก้อน"""
+    fn, end = cls.chain("u", cls.TAIL), cls.TAIL[-1].y
+    return lambda P: fn((P[0], np.minimum(P[1], end), P[2]))
+
+
+class Rajasiha(M.Kochasi):
+    EYE = (0.098, -0.925, 1.5)
+    FIRE = ("#7a0f06", "#e04a0c", "#ffc83c")
+
+    @classmethod
+    def head(cls, P):
+        X = mirror(P)
+        d = ell(P, (0, -0.77, 1.47), (0.165, 0.19, 0.165))
+        d = smin(d, cap(P, (0, -0.55, 1.33), (0, -0.7, 1.42), 0.18, 0.17), 0.06)
+        d = smin(d, ell(X, (0.1, -0.87, 1.385), (0.075, 0.09, 0.075)), 0.04)
+        d = smin(d, ell(P, (0, -0.95, 1.4), (0.115, 0.12, 0.07)), 0.05)  # ปากสิงห์สั้นกว้าง
+        d = smin(d, ell(X, (0.056, -1.02, 1.385), (0.068, 0.058, 0.052)), 0.016)
+        d = smin(d, cap(P, (0, -0.9, 1.535), (0, -1.03, 1.465), 0.052, 0.05), 0.025)  # สันจมูกกว้าง
+        d = smin(d, ell(X, (0.026, -1.065, 1.455), (0.042, 0.032, 0.03)), 0.012)
+        d = smin(d, path(X, *curve([(0.022, -0.985, 1.53), (0.075, -0.965, 1.56), (0.135, -0.9, 1.585), (0.165, -0.82, 1.6)], [0.02, 0.032, 0.026, 0.006])), 0.022)  # คิ้วขมวด
+        d = smax(d, -(length(X[0] - cls.EYE[0] - 0.006, P[1] - cls.EYE[1] + 0.012, P[2] - cls.EYE[2]) - 0.04), 0.012)
+        return smax(d, -np.maximum(P[2] - 1.352, P[1] + 0.86), 0.01)
+
+    @staticmethod
+    def jaw(P):
+        d = smin(ell(P, (0, -0.92, 1.295), (0.1, 0.125, 0.045)), ell(P, (0, -1.0, 1.265), (0.062, 0.05, 0.055)), 0.03)
+        d = smin(d, cap(P, (0, -0.72, 1.3), (0, -0.86, 1.3), 0.095, 0.08), 0.04)
+        return smax(d, P[2] - 1.335, 0.01)
+
+    @classmethod
+    def crack(cls, P):
+        """รอยแตกลาวา 0..1"""
+        return smoothstep(0.075, 0.025, np.abs(blotch(P, 9, 2))) * smoothstep(-0.25, 0.25, blotch(P, 5, 7))
+
+    @classmethod
+    def skin_paint(cls, P):
+        y, z = P[1], P[2]
+        p = Paint(P, "#5a3a34").mix("#38221f", 0.6 * smoothstep(0.1, 0.8, blotch(P, 7, 1))).mix("#7d4d3c", 0.5 * smoothstep(0, 0.8, -blotch(P, 7, 1)))
+        p.mix("#2c1a19", 0.8 * smoothstep(1.02, 1.2, z) * smoothstep(-0.6, -0.3, y)).mix("#a4502c", 0.6 * smoothstep(0.88, 0.76, z) * smoothstep(0.62, 0.5, z))
+        k = cls.crack(P)
+        return p.mix("#ff5a14", 0.95 * k).mix("#ffd050", smoothstep(0.7, 1.0, k)).mix("#ff6a1c", 0.5 * smoothstep(0.12, 0.02, z)).c
+
+    @classmethod
+    def head_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#6b433a").mix("#42281f", 0.5 * smoothstep(0.1, 0.8, blotch(P, 12, 3)))
+        p.mix("#c98a5a", 0.8 * smoothstep(-0.96, -1.02, y) * smoothstep(1.44, 1.41, z)).mix("#1a0f10", 0.95 * smoothstep(-1.055, -1.07, y) * smoothstep(1.425, 1.44, z))
+        p.mix("#ff7a22", 0.9 * smoothstep(0.022, 0.01, np.abs(X - 0.045 - 0.35 * (z - 1.56))) * smoothstep(1.55, 1.58, z))
+        p.mix("#ff7a22", 0.9 * smoothstep(0.014, 0.006, np.abs(z - 1.42 - 0.6 * (X - 0.1))) * smoothstep(0.1, 0.12, X))
+        p.mix("#7a160c", 0.9 * smoothstep(1.362, 1.35, z) * smoothstep(1.32, 1.33, z) * (y < -0.87))
+        return p.mix("#1c0c0a", 0.9 * smoothstep(0.06, 0.046, length(X - cls.EYE[0], y - cls.EYE[1], z - cls.EYE[2]))).c
+
+    @classmethod
+    def eyes(cls, P):
+        return super().eyes(P) + 0.006
+
+    @classmethod
+    def eye_paint(cls, P):
+        u, v = np.abs(P[0]) - cls.EYE[0] - 0.006, P[2] - cls.EYE[2]
+        front = P[1] < cls.EYE[1]
+        return Paint(P, "#fff0a0").mix("#ffb020", smoothstep(0.012, 0.026, length(u, v))).mix("#2a0604", smoothstep(1.15, 0.9, length(u / 0.007, v / 0.02)) * front).c
+
+    @staticmethod
+    def ear(P):
+        d = path(P, *curve([(0.13, -0.72, 1.56), (0.2, -0.7, 1.62), (0.255, -0.67, 1.7)], [0.05, 0.055, 0.018]))
+        return smax(d, -path(P, *curve([(0.17, -0.77, 1.585), (0.215, -0.75, 1.63), (0.25, -0.72, 1.68)], [0.02, 0.03, 0.01])), 0.008)
+
+    @staticmethod
+    def fangs(upper):
+        z, m = (1.36, -1) if upper else (1.325, 1)
+        rows = (
+            ((0.072, -1.035, 0.13, 0.021), (0.02, -1.055, 0.032, 0.011), (0.043, -1.05, 0.032, 0.011), (0.092, -0.98, 0.04, 0.013), (0.098, -0.93, 0.034, 0.011))
+            if upper
+            else ((0.05, -1.03, 0.085, 0.017), (0.017, -1.04, 0.028, 0.01), (0.078, -0.97, 0.032, 0.011))
+        )
+        items = [([(x, y, z - m * 0.01), (x + 0.006, y - 0.012, z + m * h * 0.55), (x + 0.002, y + 0.004, z + m * h)], [r, r * 0.75, 0.0015]) for x, y, h, r in rows]
+        return lambda P: swarm(mirror(P), items, 0.02)
+
+    @classmethod
+    def mane_items(cls):
+        if "FLAMES" not in cls.__dict__:
+            cls.FLAMES = swell(super().mane_items(), 1.6, 1.3)
+        return cls.FLAMES
+
+    @staticmethod
+    def tuft_items():
+        return swell(M.Kochasi.tuft_items(), 1.5, 1.4)
+
+    @staticmethod
+    def spur_items():
+        return swell(M.Kochasi.spur_items(), 1.5, 1.25)
+
+    @classmethod
+    def ridge_items(cls):
+        """เปลวไฟตามสันหลัง"""
+
+        def body(P):
+            return smin(cls.rump(P), cls.ribs(P), 0.05)
+
+        items = []
+        for i in range(8):
+            y = -0.12 + 0.095 * i
+            for x in (-0.45, 0, 0.45):
+                o = Vector((x, 0, 1)).normalized()
+                items.append(flame(hit(body, (0, y, 1.0), o), o, (0.3 * x, 1, 0.35), (0.34 if x == 0 else 0.22) * (1 - 0.04 * i), 0.042 if x == 0 else 0.032, 0.3))
+        return items
+
+    @staticmethod
+    def crown(P):
+        """กระบังหน้าเปลวทองเจ็ดกลีบ"""
+        items = []
+        for i in range(-3, 4):
+            a = i * 0.42
+            p = Vector((0.155 * math.sin(a), -0.76 - 0.165 * math.cos(a), 1.565 + 0.015 * math.cos(a)))
+            s = 0.33 - 0.055 * abs(i)
+            o = Vector((math.sin(a), -math.cos(a), 0))
+            items.append(curve([tuple(p), tuple(p + o * 0.035 + UP * s * 0.4), tuple(p + o * 0.02 + UP * s * 0.75), tuple(p - o * 0.03 + UP * s)], [0.022, 0.032, 0.018, 0.002]))
+        a = np.linspace(-1.5, 1.5, 15)
+        for z, r in ((1.565, 0.016), (1.595, 0.011)):
+            items.append(([(0.162 * math.sin(t), -0.76 - 0.172 * math.cos(t), z + 0.015 * math.cos(t)) for t in a], [r] * 15))
+        return swarm(P, items)
+
+    @staticmethod
+    def ruby(P):
+        return ell(P, (0, -0.965, 1.64), (0.023, 0.02, 0.036))
+
+    @classmethod
+    def gold(cls, P):
+        X, s = mirror(P), cls.shapes()
+        d = None
+        for z in (0.17, 0.24):
+            e = np.maximum(length(np.maximum(np.abs(P[2] - z) - 0.02, 0), s["ffore.L"](X) - 0.006) - 0.012, np.abs(P[1] + 0.35) - 0.2)
+            d = e if d is None else np.minimum(d, e)
+        h = length(X[0] - 0.22, P[1] - 0.545, P[2] - 0.17)
+        return np.minimum(d, np.maximum(length(np.maximum(np.abs(P[2] - 0.17) - 0.022, 0), s["hmeta.L"](X) - 0.006) - 0.012, h - 0.13))
+
+    @classmethod
+    def materials(cls):
+        super().materials()
+        S.material("skin", ("#5a3a34", 0.6, 0.0), tint=True, grain=0.4, grain_scale=110, dirt=0.35, gloss=0.4, emit=0.3)
+        S.material("fin", ("#ff7a1c", 0.5, 0.0), tint=True, sss=0.05, grain=0.2, grain_scale=60, dirt=0.4, emit=0.1)
+        S.material("eye", ("#ffd050", 0.2, 0.0), tint=True, emit=0.6, coat=0.4)
+
+    @classmethod
+    def parts(cls, f):
+        def fire(items, side=False):
+            q = mirror if side else tuple
+            return {1: lambda P: swarm(q(P), items(), 0.02), 7: {"paint": lambda P: ember(q(P), items(), *cls.FIRE)}}
+
+        base = redo(
+            super().parts(f),
+            drop=("tusks",),
+            head={2: (-0.23, -1.16, 1.12), 3: (0.23, -0.36, 1.7), 4: 0.0036 * f, 6: "head"},
+            jaw={2: (-0.14, -1.1, 1.18), 3: (0.14, -0.6, 1.4)},
+            ear={2: (0.06, -0.85, 1.46), 3: (0.42, -0.42, 1.92)},
+            eyes={2: (-0.16, -0.98, 1.44), 3: (0.16, -0.86, 1.56)},
+            lids={2: (-0.17, -0.99, 1.44), 3: (0.17, -0.85, 1.57), 7: {"paint": lambda P: Paint(P, "#2c1714").c}},
+            mane={2: (-0.88, -1.1, 0.25), 3: (0.88, 0.5, 2.15), 4: 0.0065 * f} | {7: {"paint": lambda P: ember(P, cls.mane_items(), *cls.FIRE)}},
+            tuft={2: (-0.34, 0.98, 0.7), 3: (0.34, 1.92, 1.46), 6: tail_chain(cls)} | fire(cls.tuft_items),
+            spurs={2: (-0.4, -0.3, 0.2), 3: (0.4, 1.1, 1.0)} | fire(cls.spur_items, True),
+            tail={7: {"paint": lambda P: Paint(P, "#4a2c26").c}},
+            gold={2: (-0.36, -0.6, 0.12), 3: (0.36, 0.68, 0.3), 6: soft({"ffore.L": lambda P: length(P[0] - 0.245, P[1] + 0.35), "hmeta.L": lambda P: length(P[0] - 0.22, P[1] - 0.545)}, 0.01)},
+            crown={2: (-0.22, -1.02, 1.5), 3: (0.22, -0.68, 1.96)},
+            ruby={2: (-0.04, -1.0, 1.58), 3: (0.04, -0.93, 1.7)},
+        )
+        ridge = fire(cls.ridge_items)
+        return [
+            *base,
+            ("fangs_up", cls.fangs(True), (-0.1, -1.14, 1.2), (0.1, -0.93, 1.39), 0.002 * f, "bone", "head", {}),
+            ("fangs_low", cls.fangs(False), (-0.09, -1.1, 1.29), (0.09, -0.96, 1.43), 0.002 * f, "bone", "jaw", {}),
+            ("ridge", ridge[1], (-0.32, -0.25, 1.05), (0.32, 0.95, 1.62), 0.005 * f, "fin", soft({"hips": lambda P: -P[1], "chest": lambda P: P[1] - 0.1}, 0.08), ridge[7]),
+        ]  # fmt: skip
+
+    @classmethod
+    def apply(cls, po, p):
+        super().apply(po, p | {"tail": tuple(a + b for a, b in zip(p["tail"], (8, 14, 8, -6, -12)))})
+
+
+# ---------- Makara of Anotatta: มกรแห่งสระอโนดาต ปากจระเข้ งวงม้วนชูแก้ว ครีบน้ำแข็ง หางปลา ----------
+class Makara(M.Kochasi):
+    ICE = ("#1f4fae", "#5cc2f2", "#f4feff")
+    TRUNK: ClassVar = [Vector((0, -1.36 - 0.012 * i, 1.4 + 0.105 * i)) for i in range(7)]
+    TAIL: ClassVar = [Vector((0, 0.56 + 0.19 * i, 1.02)) for i in range(6)]
+    BONES: ClassVar = dict(M.Kochasi.BONES)
+    for _i in range(6):
+        BONES[f"t{_i}"] = (tuple(TRUNK[_i]), tuple(TRUNK[_i + 1]), f"t{_i - 1}" if _i else "head")
+    for _i in range(5):
+        BONES[f"u{_i}"] = (tuple(TAIL[_i]), tuple(TAIL[_i + 1]), f"u{_i - 1}" if _i else "hips")
+
+    @classmethod
+    def head(cls, P):
+        X = mirror(P)
+        d = ell(P, (0, -0.76, 1.47), (0.185, 0.215, 0.18))
+        d = smin(d, cap(P, (0, -0.55, 1.33), (0, -0.7, 1.42), 0.18, 0.175), 0.06)
+        d = smin(d, cap(P, (0, -0.9, 1.41), (0, -1.3, 1.39), 0.118, 0.078), 0.06)  # จะงอยปากจระเข้
+        d = smin(d, ell(X, (0.11, -0.9, 1.36), (0.075, 0.12, 0.06)), 0.04)
+        d = smin(d, path(X, *curve([(0.05, -1.0, 1.5), (0.12, -0.945, 1.55), (0.175, -0.86, 1.55), (0.19, -0.77, 1.52)], [0.018, 0.034, 0.03, 0.008])), 0.03)
+        d = smax(d, -(length(X[0] - cls.EYE[0] - 0.012, P[1] - cls.EYE[1] + 0.006, P[2] - cls.EYE[2]) - 0.042), 0.012)
+        d = smin(d, cls.trunk(P), 0.05)
+        return smax(d, -np.maximum(P[2] - 1.335 - 0.008 * np.sin(P[1] * 30), P[1] + 0.84), 0.01)
+
+    @classmethod
+    def trunk(cls, P):
+        a, b = cls.TRUNK[0], cls.TRUNK[-1]
+        u, n = (b - a).normalized(), (b - a).length
+        s = sum((p - q) * v for p, q, v in zip(P, a, u)) / n
+        near = np.clip(s, -0.02, 1.0) * n
+        d = length(*(p - q - near * v for p, q, v in zip(P, a, u))) - np.interp(s, [0, 0.3, 0.7, 1.0], [0.082, 0.066, 0.05, 0.038])
+        return d - 0.0045 * np.abs(np.sin(s * 40)) ** 0.6 * smoothstep(0.05, 0.2, s)
+
+    @classmethod
+    def head_bones(cls, P):
+        along = cls.chain("t", cls.TRUNK)(P)
+        k = smoothstep(1.44, 1.54, P[2]) * smoothstep(-1.22, -1.27, P[1])
+        return {n: w * k for n, w in along.items()} | {"head": 1 - k}
+
+    @staticmethod
+    def jaw(P):
+        d = smin(cap(P, (0, -0.76, 1.27), (0, -1.24, 1.285), 0.095, 0.062), ell(P, (0, -1.27, 1.28), (0.06, 0.055, 0.045)), 0.03)
+        return smax(d, P[2] - 1.305 - 0.008 * np.sin(P[1] * 30), 0.01)
+
+    @staticmethod
+    def teeth(upper):
+        items = []
+        for i in range(9):
+            y = -1.33 + 0.052 * i + (0 if upper else 0.026)
+            x = float(np.interp(y, [-1.36, -1.3, -1.1, -0.9], [0.03, 0.062, 0.083, 0.115]))
+            h = (0.085 if i in (1, 4) else 0.05) * (1 if upper else 0.85)
+            z, m = (1.345, -1) if upper else (1.295, 1)
+            items.append(([(x, y, z), (x + 0.008, y - 0.004, z + m * h * 0.6), (x + 0.004, y + 0.006, z + m * h)], [0.015, 0.011, 0.0015]))
+        return lambda P: swarm(mirror(P), items, 0.02)
+
+    @staticmethod
+    def tongue(P):
+        return path(P, *curve([(0, -0.85, 1.31), (0, -1.05, 1.325), (0, -1.2, 1.32), (0, -1.3, 1.345)], [0.05, 0.045, 0.032, 0.01]))
+
+    @classmethod
+    def skin(cls, P):
+        k = smoothstep(0.35, 0.55, P[2])
+        return super().skin(P) - 0.006 * M.Hera.scale(P) * k
+
+    @classmethod
+    def skin_paint(cls, P):
+        c = dye(super().skin_paint, "#123a78", "#4c9cd4", "#effcff", keep=0.04)(P)
+        k = smoothstep(0.3, 0.05, M.Hera.scale(P))[:, None] * 0.45
+        out = c.copy()
+        out[..., :3] = c[..., :3] * (1 - k) + np.ravel(hexa("#123a78"))[:3] * k
+        return out
+
+    @classmethod
+    def head_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#5fb0de").mix("#2f74b8", 0.55 * smoothstep(0.1, 0.8, blotch(P, 12, 3))).mix("#1c4c96", 0.8 * smoothstep(1.5, 1.64, z) * smoothstep(-1.1, -0.95, y))
+        p.mix("#f2fdff", 0.85 * smoothstep(1.39, 1.35, z)).mix("#1c4c96", 0.7 * smoothstep(0.35, 0.75, np.sin((z - 1.4) * 60)) * smoothstep(1.48, 1.55, z) * smoothstep(-1.2, -1.28, y))
+        p.mix("#a02c50", 0.85 * smoothstep(1.35, 1.338, z) * smoothstep(1.292, 1.3, z) * smoothstep(0.085, 0.06, X) * (y < -0.85))
+        return p.mix("#0c1e40", 0.9 * smoothstep(0.066, 0.05, length(X - cls.EYE[0], y - cls.EYE[1], z - cls.EYE[2]))).c
+
+    @classmethod
+    def crown(cls, P):
+        return Rajasiha.crown((P[0] / 1.08, (P[1] + 0.76) / 1.08 - 0.76, P[2] - 0.022))
+
+    @staticmethod
+    def ruby(P):
+        return ell(P, (0, -0.985, 1.66), (0.024, 0.02, 0.038))
+
+    @staticmethod
+    def orb(P):
+        return length(P[0], P[1] + 1.44, P[2] - 2.1) - 0.082
+
+    @staticmethod
+    def ear_items():
+        """ครีบแก้มรูปพัด"""
+        return [flame((0.15, -0.68, 1.5 - 0.035 * i), (1, 0.25, 0.75 - 0.42 * i), (0.5, 1, 0.5 - 0.35 * i), 0.36 - 0.03 * abs(i - 1), 0.038, 0.1) for i in range(5)]
+
+    @classmethod
+    def tail(cls, P):
+        """ลำตัวปลาเรียวไปหาง"""
+        s = (P[1] - cls.TAIL[0].y) / (cls.TAIL[-1].y - cls.TAIL[0].y)
+        r = np.interp(s, [-0.3, 0, 0.3, 0.6, 1.0, 1.15], [0.2, 0.19, 0.155, 0.11, 0.06, 0.03])
+        d = (length(P[0] / 0.85, P[2] - 1.02) - r) * 0.85
+        return smax(d, np.abs(P[1] - 1.0) - 0.62, 0.03) - 0.006 * M.Hera.scale(P)
+
+    @classmethod
+    def tail_paint(cls, P):
+        k = P[2] - 1.02
+        p = Paint(P, "#4c9cd4").mix("#1c4c96", 0.8 * smoothstep(0.02, 0.12, k)).mix("#effcff", 0.85 * smoothstep(-0.03, -0.09, k))
+        return p.mix("#123a78", 0.45 * smoothstep(0.3, 0.05, M.Hera.scale(P))).c
+
+    @staticmethod
+    def tuft_items():
+        """หางปลาสองแฉก"""
+        items = []
+        for m in (1, -1):
+            for i in range(6):
+                items.append(flame((0, 1.46 + 0.012 * i, 1.02), (0, 0.15 + 0.32 * i, m), (0, 1, 0.55 * m), 0.62 - 0.065 * i, 0.044, 0.12))
+        for x in (1, -1):
+            items += [flame((0, 1.44, 1.02), (x, 0.5 + 0.5 * i, 0), (0.4 * x, 1, 0.1), 0.42 - 0.08 * i, 0.038, 0.1) for i in range(2)]
+        return items
+
+    @classmethod
+    def mane_items(cls):
+        """ครีบคอ: เฉพาะแถวนอกของแผงคอ แผ่กว้าง"""
+        if "FINS" not in cls.__dict__:
+            cls.FINS = swell(super().mane_items()[15:], 1.12, 1.05)
+        return cls.FINS
+
+    @classmethod
+    def ice(cls, P):
+        """ผลึกน้ำแข็งงอกตามสันหลัง"""
+        d = None
+        for y, x, h, r in (
+            (-0.1, 0, 0.5, 0.075),
+            (0.02, 0.1, 0.32, 0.055),
+            (0.05, -0.11, 0.36, 0.055),
+            (0.16, 0, 0.46, 0.07),
+            (0.28, 0.1, 0.27, 0.05),
+            (0.32, -0.09, 0.3, 0.05),
+            (0.42, 0, 0.34, 0.06),
+        ):
+            a = Vector((x, y, 1.15))
+            n = Vector((x * 2.6, 0.38, 1)).normalized()
+            e1 = n.cross(Vector((0, 1, 0))).normalized()
+            e2 = n.cross(e1)
+            q = [p - c for p, c in zip(P, a)]
+            t, g, k = (sum(i * j for i, j in zip(q, e)) for e in (n, e1, e2))
+            hx = np.maximum(np.abs(g), 0.5 * np.abs(g) + 0.866 * np.abs(k))
+            e = np.maximum(hx - r * np.clip((h - t) / (h * 0.45), 0, 1), np.maximum(-t, t - h)) * 0.8
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    @classmethod
+    def gold(cls, P):
+        X, s = mirror(P), cls.shapes()
+        d = np.maximum(length(np.maximum(np.abs(P[2] - 0.2) - 0.03, 0), s["ffore.L"](X) - 0.006) - 0.012, np.abs(P[1] + 0.35) - 0.2)
+        h = length(X[0] - 0.22, P[1] - 0.545, P[2] - 0.17)
+        return np.minimum(d, np.maximum(length(np.maximum(np.abs(P[2] - 0.17) - 0.022, 0), s["hmeta.L"](X) - 0.006) - 0.012, h - 0.13))
+
+    @classmethod
+    def tail_gold(cls, P):
+        body, d = cls.tail(P), None
+        for y, w in ((0.92, 0.03), (0.99, 0.014), (1.4, 0.03)):
+            e = length(np.maximum(np.abs(P[1] - y) - w, 0), body - 0.006) - 0.012
+            d = e if d is None else np.minimum(d, e)
+        return d
+
+    @classmethod
+    def materials(cls):
+        super().materials()
+        S.material("skin", ("#4c9cd4", 0.4, 0.0), tint=True, sss=0.05, grain=0.3, grain_scale=110, dirt=0.5, gloss=0.5, coat=0.15)
+        S.material("fin", ("#5cc2f2", 0.35, 0.0), tint=True, sss=0.1, grain=0.2, grain_scale=60, dirt=0.4, coat=0.2, emit=0.06)
+        S.material("ice", ("#a8ecff", 0.08, 0.0), coat=0.8, emit=0.18)
+        S.material("orb", ("#ffe9a0", 0.1, 0.0), coat=1.0, emit=0.7)
+        S.material("tongue", ("#d8527a", 0.35, 0.0), coat=0.3)
+
+    @classmethod
+    def parts(cls, f):
+        def fins(items, side=False):
+            q = mirror if side else tuple
+            return {1: lambda P: swarm(q(P), items(), 0.02), 7: {"paint": lambda P: ember(q(P), items(), *cls.ICE)}}
+
+        tail = tail_chain(cls)
+        cheek = fins(cls.ear_items)
+        base = redo(
+            super().parts(f),
+            drop=("tusks", "ear"),
+            head={2: (-0.24, -1.52, 1.18), 3: (0.24, -0.36, 2.1), 6: cls.head_bones},
+            jaw={2: (-0.14, -1.35, 1.14), 3: (0.14, -0.62, 1.34)},
+            lids={7: {"paint": lambda P: Paint(P, "#1c4c96").c}},
+            mane={7: {"paint": lambda P: ember(P, cls.mane_items(), *cls.ICE)}, 2: (-0.7, -0.98, 0.35), 3: (0.7, 0.36, 1.95)},
+            tail={2: (-0.22, 0.36, 0.78), 3: (0.22, 1.64, 1.26), 4: 0.005 * f, 6: tail, 7: {"paint": cls.tail_paint}},
+            tuft={2: (-0.45, 1.38, 0.3), 3: (0.45, 2.3, 1.74), 6: tail} | fins(cls.tuft_items),
+            spurs=fins(cls.spur_items, True),
+            crown={2: (-0.24, -1.04, 1.52), 3: (0.24, -0.66, 1.98)},
+            ruby={2: (-0.04, -1.02, 1.6), 3: (0.04, -0.94, 1.72)},
+            gold={2: (-0.36, -0.6, 0.12), 3: (0.36, 0.68, 0.3), 6: soft({"ffore.L": lambda P: length(P[0] - 0.245, P[1] + 0.35), "hmeta.L": lambda P: length(P[0] - 0.22, P[1] - 0.545)}, 0.01)},
+        )
+        return [
+            *base,
+            ("teeth_up", cls.teeth(True), (-0.15, -1.38, 1.24), (0.15, -0.86, 1.37), 0.0024 * f, "bone", "head", {}),
+            ("teeth_low", cls.teeth(False), (-0.15, -1.36, 1.27), (0.15, -0.82, 1.39), 0.0024 * f, "bone", "jaw", {}),
+            ("tongue", cls.tongue, (-0.06, -1.33, 1.25), (0.06, -0.8, 1.38), 0.003 * f, "tongue", "jaw", {}),
+            ("cheek", cheek[1], (0.08, -0.85, 1.0), (0.65, -0.1, 2.0), 0.0045 * f, "fin", "ear.L", {"mirror": True} | cheek[7]),
+            ("ice", cls.ice, (-0.36, -0.25, 1.1), (0.36, 0.7, 1.68), 0.0045 * f, "ice", soft({"hips": lambda P: -P[1], "chest": lambda P: P[1] - 0.1}, 0.08), {}),
+            ("orb", cls.orb, (-0.1, -1.54, 2.0), (0.1, -1.34, 2.2), 0.003 * f, "orb", "t5", {}),
+            ("tail_gold", cls.tail_gold, (-0.22, 0.85, 0.8), (0.22, 1.45, 1.24), 0.004 * f, "gold", tail, {}),
+        ]  # fmt: skip
+
+    @classmethod
+    def apply(cls, po, p):
+        g = M.C_GUARD
+        up = tuple(a + 0.35 * (b - c) for a, b, c in zip((14.0, 2.0, -12.0, -24.0, -30.0, -34.0), p["trunk"], g["trunk"]))
+        lie = abs(p["roll"]) > 40
+        tail = tuple(a + 0.4 * (b - c) for a, b, c in zip((2.0, 10.0, 14.0, 14.0, 10.0), p["tail"], g["tail"]))
+        super().apply(po, p | {"trunk": up, "tail": (0.0, 2.0, 4.0, 4.0, 2.0) if lie else tail, "jaw": p["jaw"] + 9, "wag": p["wag"] * 0.8})
+
+
+# ---------- Asura Paksa: อสูรปักษาแห่งแดนร้าง หัวแร้ง ปีกกว้าง กรงเล็บนก ----------
+class AsuraPaksa(M.Pret):
+    EYE = (0.062, -0.112, 2.1)
+    TOES = ((0.075, -0.29, 0.028), (0.15, -0.34, 0.03), (0.225, -0.28, 0.028))
+    PLUME = ("#2b2d44", "#6b76a0", "#f3efe2")
+    BONES: ClassVar = {n: b for n, b in M.Pret.BONES.items() if n != "bowl"} | {"bowl": ((0, -0.1, 1.08), (0, -0.12, 0.88), "hips")}
+    for _s, _m in ((".L", 1), (".R", -1)):
+        BONES |= {"wing0" + _s: ((0.1 * _m, 0.17, 1.55), (0.62 * _m, 0.2, 2.02), "chest"), "wing1" + _s: ((0.62 * _m, 0.2, 2.02), (1.2 * _m, 0.2, 2.2), "wing0" + _s)}
+
+    # --- ร่างกำยำกว่าเปรต เอวคอด ---
+    @staticmethod
+    def hips(P):
+        return smin(ell(P, (0, 0.035, 1.07), (0.15, 0.11, 0.11)), cap(P, (0, 0.04, 1.12), (0, 0.045, 1.34), 0.112, 0.125), 0.05)
+
+    @staticmethod
+    def chest(P):
+        d = smin(ell(P, (0, 0.03, 1.5), (0.225, 0.155, 0.19)), ell(mirror(P), (0.095, -0.075, 1.53), (0.11, 0.065, 0.08)), 0.03)
+        return smin(d, cap(mirror(P), (0.03, 0.05, 1.64), (0.2, 0.035, 1.625), 0.075, 0.075), 0.045)
+
+    @classmethod
+    def upper_arm(cls, P):
+        return smin(super().upper_arm(P) - 0.014, ell(P, (0.215, 0.03, 1.58), (0.08, 0.08, 0.1)), 0.03)
+
+    @classmethod
+    def forearm(cls, P):
+        return super().forearm(P) - 0.012 * smoothstep(0.8, 0.95, P[2])
+
+    @classmethod
+    def thigh(cls, P):
+        return smin(super().thigh(P) - 0.012, ell(P, (0.12, 0.0, 0.82), (0.09, 0.1, 0.17)), 0.03)
+
+    # --- หัวแร้ง (พิกัดก่อนขยาย) ---
+    @classmethod
+    def head(cls, P):
+        X = mirror(P)
+        d = smin(ell(P, (0, -0.045, 2.085), (0.092, 0.12, 0.09)), cap(P, (0, 0.0, 1.92), (0, -0.02, 2.05), 0.06, 0.07), 0.04)
+        d = smin(d, path(X, *curve([(0.02, -0.165, 2.115), (0.055, -0.145, 2.145), (0.09, -0.09, 2.155), (0.105, -0.02, 2.14)], [0.012, 0.02, 0.018, 0.004])), 0.015)
+        return smax(d, -(length(X[0] - cls.EYE[0] - 0.008, P[1] - cls.EYE[1] + 0.006, P[2] - cls.EYE[2]) - 0.029), 0.008)
+
+    @staticmethod
+    def beak(P):
+        """จะงอยงุ้มใหญ่ บนล่างแยกกัน"""
+        up = path((P[0] * 1.15, P[1], P[2]), *curve([(0, -0.12, 2.075), (0, -0.215, 2.095), (0, -0.305, 2.06), (0, -0.33, 1.965)], [0.056, 0.05, 0.034, 0.003]))
+        up = smax(up, 2.045 - 0.35 * np.maximum(0, -(P[1] + 0.27)) * 4 - P[2], 0.005)
+        low = path(P, *curve([(0, -0.11, 2.02), (0, -0.19, 2.01), (0, -0.25, 2.005), (0, -0.285, 2.02)], [0.036, 0.033, 0.022, 0.004]))
+        return np.minimum(up, smax(low, P[2] - 2.026, 0.004))
+
+    @staticmethod
+    def beak_paint(P):
+        return Paint(P, "#e8a02c").mix("#ffd878", smoothstep(2.09, 2.13, P[2])).mix("#3a2018", 0.9 * smoothstep(-0.27, -0.32, P[1])).c
+
+    @classmethod
+    def head_paint(cls, P):
+        x, y, z = P
+        X = np.abs(x)
+        p = Paint(P, "#c8402e").mix("#8a2020", 0.6 * smoothstep(0.1, 0.8, blotch(P, 26, 5))).mix("#e8785a", 0.4 * smoothstep(0, 0.8, -blotch(P, 26, 5)))
+        p.mix("#5a1420", 0.8 * smoothstep(2.12, 2.17, z)).mix("#5a1420", 0.6 * smoothstep(0.4, 0.8, np.sin(z * 190)) * smoothstep(2.02, 1.99, z))
+        return p.mix("#200a10", 0.95 * smoothstep(0.045, 0.032, length(X - cls.EYE[0], y - cls.EYE[1], z - cls.EYE[2]))).c
+
+    @classmethod
+    def eyes(cls, P):
+        return length(np.abs(P[0]) - cls.EYE[0], P[1] - cls.EYE[1], P[2] - cls.EYE[2]) - 0.026
+
+    @staticmethod
+    def crest_items():
+        """หงอนขนนก"""
+        items = []
+        for i in range(7):
+            a = (i - 3) * 0.33
+            o = Vector((math.sin(a) * 0.8, -0.1 + 0.2 * (i % 2), 1))
+            items.append(flame((0.075 * math.sin(a), -0.02 + 0.03 * (i % 2), 2.155 - 0.02 * abs(a)), o, (0.35 * math.sin(a), 1, 0.45), 0.29 - 0.035 * abs(i - 3), 0.024, 0.2))
+        return items
+
+    # --- ขนรอบคอและปีก ---
+    @classmethod
+    def ruff_items(cls):
+        """ขนคอฟูขาวแบบแร้ง"""
+        g, items = np.random.default_rng(5), []
+
+        def body(P):
+            return smin(cls.chest(P), cls.neck(P), 0.05)
+
+        for row, (z, n, s) in enumerate(((1.8, 13, 0.2), (1.72, 17, 0.24), (1.64, 19, 0.26), (1.56, 19, 0.24))):
+            for i in range(n):
+                a = (i + 0.5 * (row % 2)) / n * math.tau
+                o = Vector((math.sin(a), -math.cos(a), 0.12))
+                items.append(flame(hit(body, (0, 0.03, z), o.normalized()), o, (0.45 * o.x, 0.45 * o.y, -1), s * g.uniform(0.85, 1.15), 0.034, -0.05, 3))
+        return items
+
+    @staticmethod
+    def feather(x, z, a, size, r, bend=0.12):
+        """ขนปีกหนึ่งเส้นในระนาบ XZ มุม a (0 = ออกข้าง, ลบ = ลง)"""
+        u, n = Vector((math.cos(a), 0, math.sin(a))), Vector((math.sin(a), 0, -math.cos(a)))
+        p = Vector((x, 0, z))
+        return curve(
+            [tuple(p), tuple(p + u * size * 0.35 - n * size * bend * 0.6), tuple(p + u * size * 0.72 - n * size * bend * 0.5), tuple(p + u * size + n * size * bend * 0.5)],
+            [r * 0.6, r, r * 0.95, 0.006],
+            3,
+        )
+
+    @classmethod
+    def wing_rows(cls):
+        """[(ระยะหน้า-หลัง, เส้นขน)] ชั้นหลังยาว ชั้นหน้าสั้นทับโคน"""
+        arm = [Vector((0.1, 0, 1.55)), Vector((0.34, 0, 1.84)), Vector((0.62, 0, 2.02))]
+
+        def at(t):
+            return arm[0].lerp(arm[1], t * 2) if t < 0.5 else arm[1].lerp(arm[2], t * 2 - 1)
+
+        long, mid, short = [], [], []
+        for i in range(9):  # ขนปลายปีก
+            long.append(cls.feather(0.62 + 0.012 * i, 2.02 - 0.008 * i, 0.72 - 0.225 * i, 0.98 - 0.032 * i, 0.056))
+        for i in range(8):
+            p = at(0.94 - 0.11 * i)
+            long.append(cls.feather(p.x, p.z, -1.17 - 0.045 * i, 0.74 - 0.03 * i, 0.058))
+        for i in range(8):
+            mid.append(cls.feather(0.6 + 0.01 * i, 2.02, 0.66 - 0.25 * i, 0.55 - 0.015 * i, 0.05))
+        for i in range(8):
+            p = at(0.95 - 0.115 * i)
+            mid.append(cls.feather(p.x, p.z, -1.15 - 0.045 * i, 0.44, 0.052))
+        for i in range(13):
+            p = at(min(1, 1.02 - 0.075 * i))
+            short.append(cls.feather(p.x, p.z + 0.01, 0.5 - 0.27 * i if i < 6 else -1.15, 0.27, 0.042))
+        return ((0.03, long), (0.0, mid), (-0.028, short))
+
+    FLAT = 2.6
+
+    @classmethod
+    def wing(cls, P):
+        d = None
+        for y, items in cls.wing_rows():
+            e = swarm((P[0], (P[1] - 0.2 - y) * cls.FLAT, P[2]), items, 0.03) / cls.FLAT * 1.4
+            d = e if d is None else np.minimum(d, e)
+        bone = path(P, [(0.08, 0.15, 1.53), (0.34, 0.17, 1.84), (0.63, 0.17, 2.03)], [0.065, 0.056, 0.045])
+        return smin(d, bone, 0.02)
+
+    @classmethod
+    def wing_paint(cls, P):
+        best = c = None
+        for y, items in cls.wing_rows():
+            Q = (P[0], (P[1] - 0.2 - y) * cls.FLAT, P[2])
+            d, e = swarm(Q, items, 0.06), ember(Q, items, *cls.PLUME)
+            if best is None:
+                best, c = d, e
+            else:
+                near = d < best
+                best, c = np.where(near, d, best), np.where(near[:, None], e, c)
+        return c
+
+    @staticmethod
+    def wing_bones(P):
+        k = smoothstep(0.5, 0.75, P[0] + 0.35 * np.maximum(P[2] - 1.8, 0))
+        return {"wing0.L": 1 - k, "wing1.L": k}
+
+    # --- เครื่องทอง ---
+    @classmethod
+    def gold(cls, P):
+        """กำไลแขน ข้อมือ หน้าแข้ง และสังวาล"""
+        X, d = mirror(P), None
+        for A, B, t, fn, w in (
+            (cls.SHOULDER, cls.ELBOW, 0.45, cls.upper_arm, 0.022),
+            (cls.ELBOW, cls.WRIST, 0.72, cls.forearm, 0.05),
+            (cls.KNEE, cls.ANKLE, 0.2, cls.shin, 0.03),
+            (cls.KNEE, cls.ANKLE, 0.8, cls.shin, 0.04),
+        ):
+            e = M.Kumbhan.ring(X, A, B, t, fn, w, 0.012, 0.004)
+            d = e if d is None else np.minimum(d, e)
+        waist = smin(cls.hips(P), cls.chest(P), 0.045)
+        for z, w in ((1.16, 0.026), (1.21, 0.008)):
+            d = np.minimum(d, length(np.maximum(np.abs(P[2] - z) - w, 0), waist - 0.008) - 0.012)
+        return d
+
+    @classmethod
+    def materials(cls):
+        super().materials()
+        S.material("cloth", ("#7a1f2c", 0.85, 0.0), ("#e0ab45", 0.45, 0.6), sheen=0.12, grain=0.45, grain_scale=200, dirt=0.55)
+        S.material("fin", ("#6b76a0", 0.55, 0.0), tint=True, grain=0.35, grain_scale=90, dirt=0.4, gloss=0.35)
+        S.material("beak", ("#e8a02c", 0.35, 0.0), tint=True, dirt=0.4, coat=0.2)
+        S.material("eye", ("#ffe14a", 0.2, 0.0), tint=True, emit=0.5, coat=0.4)
+        S.material("gold", ("#e2ab45", 0.3, 1.0), dirt=0.6)
+
+    @classmethod
+    def parts(cls, f):
+        body = {n: getattr(cls, n.split(".")[0]) for n in ("hips", "chest", "upper_arm.L", "forearm.L", "thigh.L", "shin.L")}
+
+        def grown(fn):
+            return cls.grow(fn), cls.big
+
+        ruff, crest = cls.ruff_items(), cls.crest_items()
+        base = redo(
+            super().parts(f),
+            drop=("bowl", "cord", "beads", "ear", "lids", "scalp", "rope"),
+            dyed=("#2a1c28", "#8a6470", "#e2c4b0"),
+            skin={2: (-0.44, -0.4, -0.01), 3: (0.44, 0.26, 2.03)},
+            toe_nails={2: (0.03, -0.46, 0.0), 3: (0.28, -0.2, 0.07)},
+            head={3: (0.18, 0.18, 2.4)},
+        )
+        base = [(*p[:7], p[7] | {"paint": cls.big(cls.head_paint)}) if p[0] == "head" else p for p in base]
+        w = {"mirror": True, "paint": cls.wing_paint}
+        return [
+            *base,
+            ("beak", grown(cls.beak)[0], (-0.1, -0.5, 1.9), (0.1, -0.1, 2.24), 0.0026 * f, "beak", "head", {"paint": cls.big(cls.beak_paint)}),
+            ("crest", cls.grow(lambda P: swarm(P, crest)), (-0.3, -0.25, 2.18), (0.3, 0.55, 2.85), 0.0035 * f, "fin", "head", {"paint": cls.big(lambda P: ember(P, crest, "#5a1420", "#d8402e", "#ffc25a"))}),
+            ("ruff", lambda P: swarm(P, ruff, 0.02), (-0.5, -0.45, 1.2), (0.5, 0.45, 1.95), 0.0045 * f, "fin", soft({"neck": lambda P: 1.74 - P[2], "chest": lambda P: P[2] - 1.74}, 0.06), {"paint": lambda P: ember(P, ruff, "#8a8496", "#ded8d0", "#fffaf0")}),
+            ("wing", cls.wing, (0.03, 0.08, 0.9), (1.68, 0.32, 2.86), 0.0055 * f, "fin", cls.wing_bones, w),
+            ("gold", cls.gold, (-0.42, -0.2, 0.08), (0.42, 0.24, 1.5), 0.0035 * f, "gold", soft(body, 0.008), {}),
+        ]  # fmt: skip
+
+    @staticmethod
+    def strands():
+        return []
+
+    @classmethod
+    def apply(cls, po, p):
+        super().apply(po, p)
+        lift, sweep, fold = p.get("wing", (0, 0, 0))  # ยกปีก กวาดไปหลัง หุบปลายปีก (องศา)
+        for s, m in ((".L", 1), (".R", -1)):
+            po.G["wing0" + s] = po.G["chest"] @ Matrix.Rotation(math.radians(-0.6 * (p["chest"][0] + p["hips"][0])), 3, "X") if p["lie"] < 0.5 else po.G["chest"]
+            turn = Matrix.Rotation(math.radians(sweep * m), 3, "Z") @ Matrix.Rotation(math.radians(-lift * m), 3, "Y")
+            po.G["wing0" + s] = po.G["wing0" + s] @ turn
+            po.turn("wing1" + s, 0, fold * m, 0.4 * sweep * m)
+
+
+def winged(fn, keys):
+    """ท่าเปรต + จังหวะปีก"""
+
+    def pose(i):
+        return fn(i) | {"wing": keys(i)}
+
+    return pose
+
+
+def wing_atk(i):
+    return keyed(i, [(0, {"w": (-6.0, 18.0, 14.0)}), (2.4, {"w": (24.0, 26.0, -8.0)}), (4, {"w": (-22.0, -26.0, 10.0)}, 2.0), (6, {"w": (-24.0, -10.0, 20.0)}), (10, {"w": (-6.0, 18.0, 14.0)})])["w"]
+
+
+def wing_die(i):
+    return keyed(i, [(0, {"w": (16.0, 0.0, 0.0)}), (2, {"w": (-20.0, 10.0, 30.0)}), (5, {"w": (-32.0, 6.0, 26.0)}), (7, {"w": (-34.0, 4.0, 26.0)})])["w"]
+
+
+AsuraPaksa.ANIMS = [
+    ("idle", 6, 5, winged(M.p_idle, lambda i: (-6 + 5 * math.sin(i / 6 * math.tau), 18 + 3 * math.cos(i / 6 * math.tau), 14 - 4 * math.sin(i / 6 * math.tau)))),
+    ("walk", 8, 2, winged(M.p_walk, lambda i: (-4 + 9 * math.sin(i / 4 * math.tau), 20.0, 14 - 9 * math.cos(i / 4 * math.tau)))),
+    ("atk", 10, 2, winged(M.p_atk, wing_atk)),
+    ("die", 7, 3, winged(M.p_die, wing_die)),
+]
+
+
+# ---------- Badan Asura Lord: เจ้าอสูรบาดาล สามหน้าหกกร เขาใหญ่ ผมเพลิงฟ้า กริชยักษ์ ----------
+class AsuraLord(Yaksha):
+    PAIRS = (("2", Vector((-0.05, 0.09, 0.05))), ("3", Vector((-0.06, 0.1, -0.16))))  # คู่บนถือจักร คู่กลางถือกริชสั้น
+    HORN: ClassVar = curve([(0.1, -0.05, 1.45), (0.24, -0.02, 1.53), (0.38, 0.02, 1.66), (0.4, 0.0, 1.86), (0.3, -0.07, 2.04)], [0.055, 0.06, 0.05, 0.034, 0.003])
+    BLUE = ("#1450c0", "#28c8f0", "#e8fffa")
+    BONES: ClassVar = dict(Yaksha.BONES)
+    for _n, _d in PAIRS:
+        for _s, _m in ((".L", 1), (".R", -1)):
+            _f = Vector((_m, 1, 1))
+            BONES |= {
+                f"upper_arm{_n}{_s}": (tuple((Yaksha.SHOULDER + _d) * _f), tuple((Yaksha.ELBOW + _d) * _f), "chest"),
+                f"forearm{_n}{_s}": (tuple((Yaksha.ELBOW + _d) * _f), tuple((Yaksha.WRIST + _d) * _f), f"upper_arm{_n}{_s}"),
+                f"hand{_n}{_s}": (tuple((Yaksha.WRIST + _d) * _f), tuple((Yaksha.FIST + _d) * _f), f"forearm{_n}{_s}"),
+            }
+
+    @staticmethod
+    def shift(fn, d, two=False):
+        return lambda P: fn(tuple(p - q for p, q in zip(mirror(P) if two else P, d)))
+
+    @staticmethod
+    def kris(u, v, w, L, k):
+        """ใบกริชหยักเจ็ดคด + กระบังและด้าม · ใบอยู่ในระนาบ v"""
+        t = np.clip((w - 0.1) / (L - 0.1), 0, 1)
+        half = np.interp(t, [0, 0.05, 0.5, 0.85, 1], [0.06, 0.085, 0.07, 0.05, 0.002]) * k
+        off = 0.035 * k * np.sin(t * math.tau * 2.6) * smoothstep(0, 0.15, t)
+        a = np.abs(v - off)
+        blade = np.maximum(np.maximum(a - half, np.abs(u) - 0.02 * k * np.clip(1.15 - a / np.maximum(half, 1e-4), 0, 1)), np.maximum(0.08 - w, w - L)) * 0.75
+        guard = np.minimum(ell((u, v, w), (0, 0, 0.1), (0.045 * k, 0.17 * k, 0.035)), ell((u, np.abs(v), w), (0, 0.15 * k, 0.13), (0.03 * k, 0.035 * k, 0.06)))
+        hilt = np.minimum(np.maximum(length(u, v) - 0.026, np.abs(w + 0.02) - 0.14), length(u, v, w + 0.18) - 0.045)
+        return blade, np.minimum(guard, hilt)
+
+    @classmethod
+    def big_blade(cls, P):
+        return cls.kris(*cls.club_local(P), 1.1, 1.25)[0]
+
+    @classmethod
+    def big_hilt(cls, P):
+        return cls.kris(*cls.club_local(P), 1.1, 1.25)[1]
+
+    @classmethod
+    def small(cls, which):
+        c = cls.FIST
+
+        def fn(P):
+            return cls.kris(P[0] - c.x, P[2] - c.z, -(P[1] - c.y), 0.62, 0.8)[which]
+
+        return fn
+
+    @classmethod
+    def chakra(cls, P):
+        """จักรทองมีคมเปลวรอบวง"""
+        c = cls.FIST + Vector((0, -0.17, 0))
+        y, z = P[1] - c.y, P[2] - c.z
+        d = np.minimum(length(length(y, z) - 0.17, P[0] - c.x) - 0.024, length(length(y, z) - 0.07, P[0] - c.x) - 0.014)
+        items = []
+        for i in range(10):
+            a = i / 10 * math.tau
+            o, s = Vector((0, math.cos(a), math.sin(a))), Vector((0, -math.sin(a), math.cos(a)))
+            items.append(([tuple(c + o * 0.17), tuple(c + o * 0.23 + s * 0.02), tuple(c + o * 0.27 + s * 0.07)], [0.03, 0.02, 0.002]))
+            if i % 2 == 0:
+                items.append(([tuple(c + o * 0.06), tuple(c + o * 0.17)], [0.011, 0.011]))
+        return np.minimum(d, swarm(P, items))
+
+    # --- หัว: เขา ผมเพลิง หน้าข้าง (พิกัดหัวกุมภัณฑ์) ---
+    @classmethod
+    def horns(cls, P):
+        k = swarm(mirror(P), [cls.HORN], 0.02, along=True)
+        return swarm(mirror(P), [cls.HORN], 0.02) + 0.0035 * np.sin(k * 80) * smoothstep(0.8, 0.6, k)
+
+    @classmethod
+    def horn_paint(cls, P):
+        k = swarm(mirror(P), [cls.HORN], 0.02, along=True)
+        return Paint(P, "#231a34").mix("#5d4a78", smoothstep(0.25, 0.6, k)).mix("#5fe8f0", smoothstep(0.7, 0.97, k)).c
+
+    @staticmethod
+    def hair_items():
+        """ผมลุกเป็นเพลิงฟ้าชี้ขึ้น"""
+        items = []
+        for row, (n, s, r) in enumerate(((9, 0.36, 0.05), (8, 0.46, 0.055), (5, 0.56, 0.058))):
+            for i in range(n):
+                a = ((i + 0.5) / n - 0.5) * 2 * (2.3 - 0.35 * row)
+                x, y = math.sin(a), math.cos(a)
+                p = Vector((x * (0.15 - 0.04 * row), 0.0 + y * (0.13 - 0.035 * row), 1.41 + 0.035 * row))
+                items.append(flame(p, (x * 0.7, y * 0.75, 0.7), (x * 0.12, 0.35, 1), s * (1 - 0.08 * (i % 2)), r, 0.15))
+        return items
+
+    @staticmethod
+    def circlet(P):
+        """กระบังทองห้ากลีบ"""
+        items = []
+        for i in range(-3, 4):
+            a = i * 0.45
+            p = Vector((0.185 * math.sin(a), -0.05 - 0.19 * math.cos(a), 1.425))
+            s = 0.24 - 0.04 * abs(i)
+            o = Vector((math.sin(a), -math.cos(a), 0))
+            items.append(curve([tuple(p), tuple(p + o * 0.03 + UP * s * 0.4), tuple(p + o * 0.025 + UP * s * 0.75), tuple(p + UP * s)], [0.022, 0.03, 0.017, 0.002]))
+        t = np.linspace(-1.7, 1.7, 17)
+        for z, r in ((1.42, 0.017), (1.45, 0.011)):
+            items.append(([(0.19 * math.sin(a), -0.05 - 0.195 * math.cos(a), z) for a in t], [r] * 17))
+        return swarm(P, items)
+
+    @staticmethod
+    def jewel(P):
+        return ell(P, (0, -0.262, 1.475), (0.022, 0.02, 0.036))
+
+    TURN, SIDE = 1.32, 0.86
+
+    @classmethod
+    def beside(cls, P):
+        """พิกัดหัว → พิกัดหน้าข้างซ้าย (หันออกข้าง)"""
+        c, s = math.cos(cls.TURN), math.sin(cls.TURN)
+        x, y, z = P[0] - 0.05, P[1] + 0.03, P[2] - 1.25
+        return (x * c + y * s) / cls.SIDE, (-x * s + y * c) / cls.SIDE - 0.03, z / cls.SIDE + 1.25
+
+    @classmethod
+    def materials(cls):
+        super().materials()
+        S.material("cloth", ("#123a5c", 0.75, 0.0), ("#e0ab45", 0.4, 0.7), sheen=0.2, grain=0.35, grain_scale=220, dirt=0.55)
+        S.material("horn", ("#5d4a78", 0.35, 0.0), tint=True, grain=0.3, grain_scale=60, dirt=0.5, coat=0.2, emit=0.05)
+        S.material("fin", ("#28c8f0", 0.5, 0.0), tint=True, emit=0.4)
+        S.material("steel", ("#8fd8ea", 0.22, 0.7), dirt=0.35, emit=0.12)
+        S.material("ruby", ("#22d8e8", 0.12, 0.0), coat=0.9, emit=0.5)
+        S.material("eye", ("#c8fff4", 0.1, 0.0), tint=True, gloss=0.6, coat=0.6, emit=0.04)
+
+    @classmethod
+    def parts(cls, f):
+        tone = ("#140a2a", "#523488", "#c49ade")
+        base = redo(super().parts(f), drop=("club", "club_gems", "chada", "wings"), dyed=tone)
+        hair = cls.hair_items()
+        m = {"mirror": True}
+        skin = dye(cls.skin_paint, *tone)
+        out = [
+            *base,
+            ("blade", cls.big_blade, (-0.6, -1.2, 0.55), (-0.5, -0.1, 0.99), 0.0034 * f, "steel", "hand.R", {}),
+            ("hilt", cls.big_hilt, (-0.62, -0.26, 0.5), (-0.48, 0.2, 1.04), 0.0032 * f, "gold", "hand.R", {}),
+            ("horns", cls.grow(cls.horns), cls.at((-0.5, -0.16, 1.36)), cls.at((0.5, 0.1, 2.06)), 0.0036 * f, "horn", "head", {"paint": cls.up(cls.horn_paint)}),
+            ("hair", cls.grow(lambda P: swarm(P, hair)), cls.at((-0.42, -0.14, 1.3)), cls.at((0.42, 0.5, 2.15)), 0.0042 * f, "fin", "head", {"paint": cls.up(lambda P: ember(P, hair, *cls.BLUE))}),
+            ("circlet", cls.grow(cls.circlet), cls.at((-0.24, -0.3, 1.38)), cls.at((0.24, 0.02, 1.7)), 0.003 * f, "gold", "head", {}),
+            ("jewel", cls.grow(cls.jewel), cls.at((-0.04, -0.3, 1.42)), cls.at((0.04, -0.23, 1.53)), 0.002 * f, "ruby", "head", {}),
+        ]  # fmt: skip
+        for n, d in cls.PAIRS:
+            arm = {f"upper_arm{n}.L": cls.shift(cls.upper_arm, d), f"forearm{n}.L": cls.shift(cls.forearm, d)}
+
+            def at(lo, hi, d=d):
+                return tuple(a + b for a, b in zip(lo, d)), tuple(a + b for a, b in zip(hi, d))
+
+            def rings(X):
+                return np.minimum(cls.ring(X, cls.SHOULDER, cls.ELBOW, 0.6, cls.upper_arm, 0.024, 0.014, 0.004), cls.ring(X, cls.ELBOW, cls.WRIST, 0.86, cls.forearm, 0.035, 0.014, 0.004))
+
+            out += [
+                (f"arms{n}", cls.shift(lambda X: smin(cls.upper_arm(X), cls.forearm(X), 0.02), d, True), *at((-0.64, -0.14, 0.78), (0.64, 0.2, 1.74)), 0.005 * f, "skin", soft(arm, 0.02), {"paint": skin}),
+                (f"fist{n}", cls.shift(cls.fist, d), *at((0.44, -0.2, 0.67), (0.68, 0.08, 0.93)), 0.0034 * f, "skin", f"hand{n}.L", m | {"paint": skin}),
+                (f"rings{n}", cls.shift(rings, d, True), *at((-0.66, -0.16, 0.8), (0.66, 0.24, 1.5)), 0.0038 * f, "gold", soft(arm, 0.008), {}),
+            ]  # fmt: skip
+        d = cls.PAIRS[0][1]
+        out.append(("chakra", cls.shift(cls.chakra, d), (0.42 + d.x, -0.56, 0.42 + d.z), (0.68 + d.x, 0.2, 1.12 + d.z), 0.0034 * f, "gold", "hand2.L", m))
+        d = cls.PAIRS[1][1]
+        out += [
+            ("blades3", cls.shift(cls.small(0), d), (0.45, -0.62, 0.48), (0.54, 0.05, 0.75), 0.003 * f, "steel", "hand3.L", m),
+            ("hilts3", cls.shift(cls.small(1), d), (0.42, -0.16, 0.44), (0.56, 0.3, 0.79), 0.003 * f, "gold", "hand3.L", m),
+        ]
+        for name, fn, _, _, vox, mat, _, opt in M.Kumbhan.parts(f):  # หน้าข้างสองหน้า
+            if name in ("head", "jaw", "eyes", "lids", "tusks", "upper_teeth", "brows"):
+                paint = opt.get("paint")
+                if paint and name != "eyes":
+                    paint = dye(dye(paint, "#3a0a10", "#b03424", "#f0b080"), *tone)
+                o = m | ({"paint": cls.up(lambda P, q=paint: q(cls.beside(P)))} if paint else {})
+                out.append((name + "_side", cls.grow(lambda P, q=fn: q(cls.beside(P)) * cls.SIDE), cls.at((0.0, -0.26, 1.0)), cls.at((0.36, 0.2, 1.48)), vox * 1.15, mat, "head", o))
+        return out
+
+    @classmethod
+    def apply(cls, po, p):
+        super().apply(po, p)
+        lie = p["lie"]
+        lift = -p["chest"][0] / 90  # แอ่นหลัง = ชูแขนขึ้น ก้มฟัน = กดลงข้างหน้า
+        for n, goal, aim in (("2", Vector((0.5, 0.0, 0.42)), Vector((0.35, -0.25, 1))), ("3", Vector((0.62, -0.16, -0.1)), Vector((0.75, -0.45, 0.55)))):
+            for s, m in ((".L", 1), (".R", -1)):
+                f = Vector((m, 1, 1))
+                a = po.head(f"upper_arm{n}{s}")
+                g = a + (goal + Vector((0, 0.9 * lift - 0.05, 0.5 * lift))) * f
+                w = (aim + Vector((0, 1.6 * lift, 0))) * f
+                if lie:
+                    out = Vector((0.6 * m, 0.25 if n == "2" else -0.12, 0))
+                    g, w = g.lerp(a + out, lie), w.lerp(Vector((m, 0.35 if n == "2" else -0.4, 0.02)), lie)
+                    g.z = max(g.z, 0.12)
+                pole = Vector((0.7 * m, 0.5, -0.7))
+                hi, lo = S.two_bone(a, g, (cls.ELBOW - cls.SHOULDER).length, (cls.WRIST - cls.ELBOW).length, pole)
+                po.aim(f"upper_arm{n}{s}", hi, pole, (cls.ELBOW - cls.SHOULDER) * f, BACK)
+                po.aim(f"forearm{n}{s}", lo, w, (cls.WRIST - cls.ELBOW) * f, M.FWD)
+                po.aim(f"hand{n}{s}", w, lo, M.FWD, (cls.WRIST - cls.ELBOW) * f)
+
+
+KINDS = {
+    "boss_snow": Chieftain,
+    "boss_north": PretLord,
+    "boss_desert": HeraQueen,
+    "boss_swamp": NagaKing,
+    "boss_badlands": Yaksha,
+    "boss_volcano": Rajasiha,
+    "boss_frost": Makara,
+    "boss_wastes": AsuraPaksa,
+    "boss_abyss": AsuraLord,
+}
 for _k in KINDS.values():  # เกมไม่เล่นท่าโดนตีกับบอส
     _k.ANIMS = [a for a in _k.ANIMS if a[0] != "hit"]
 
