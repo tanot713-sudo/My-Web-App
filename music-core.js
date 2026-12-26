@@ -42,7 +42,7 @@
   function run(notes) { return { notes: notes, cur: 0, miss: 0, bad: [] }; }
   function press(r, midi) {
     var n = r.notes[r.cur]; if (!n) return 'over';
-    if (PITCH[n.p] !== midi) { r.miss++; if (r.bad.indexOf(r.cur) < 0) r.bad.push(r.cur); return 'wrong'; }
+    if ((n.m || PITCH[n.p]) !== midi) { r.miss++; if (r.bad.indexOf(r.cur) < 0) r.bad.push(r.cur); return 'wrong'; }
     r.cur++; r.miss = 0; return r.cur === r.notes.length ? 'done' : 'ok';
   }
   function score(r) { var t = r.notes.length, g = t - r.bad.length; return { good: g, total: t, pass: t > 0 && g / t >= PASS }; }

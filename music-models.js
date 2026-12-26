@@ -1,4 +1,4 @@
-/* music-models.js — โมเดลเครื่องดนตรีของ music.html จากโค้ดล้วน · กฎ: docs/rules/music.md · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
+/* music-models.js — โมเดลเครื่องดนตรีของ music.html จากโค้ดล้วน (เปียโน กีตาร์ กลองชุด ระนาดเอก ฉิ่ง+กลองแขก) · กฎ: docs/rules/music.md · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), P = (x, y) => new T.Vector2(x, y);
@@ -189,7 +189,7 @@ export function drums() {
   // ไม้กลอง
   const sg = lathe([[0, 0], [.05, .02], [.065, .1], [.04, .2], [.05, .6], [.075, 1.4], [.075, 4], [0, 4.05]], 14).rotateX(PI / 2), sm = std('#e0b679', .5), sticks = [0, 1].map(() => { const o = new T.Group(), i = new T.Group(); o.add(i); add(i, sg, sm); o.visible = false; o.i = i; o.t = 9; g.add(o); return o; }); let turn = 0;
   // ไฟนำ: แผ่นสว่างบนหน้ากลอง/ฉาบ ไม่รับการแตะ
-  const glow = new T.MeshBasicMaterial({ color: '#7dffc4', transparent: true, opacity: .72, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+  const glow = new T.MeshBasicMaterial({ color: '#6ff0c4', transparent: true, opacity: .72, depthWrite: false, toneMapped: false, side: T.DoubleSide });
   for (const id in parts) { const q = parts[id], r = { kick: 2.7, snare: 1.7, tom1: 1.2, tom2: 1.45, floor: 1.92, hihat: 1.78, crash: 2.05, ride: 2.55 }[id]; q.glow = add(q.b, new T.RingGeometry(q.kind === 'cym' ? r * .3 : 0, r, 56).rotateX(-PI / 2), glow, 0, q.kind === 'cym' ? .2 : q.head.position.y + .05, 0); q.glow.visible = q.glow.castShadow = q.glow.receiveShadow = false; }
   return { g, throne: th, parts, hits, guide(ids) { for (const id in parts) parts[id].glow.visible = ids.includes(id); },
     hit(id, at) { const q = parts[id]; q.t = 0; if (id === 'kick') return; const s = sticks[turn ^= 1], p = at ? g.worldToLocal(at.clone()) : q.p.localToWorld(V(0, q.kind === 'drum' ? q.p.userData.h || 0 : .1, 0)); if (!at) { const c = q.head || q.b; c.getWorldPosition(p); g.worldToLocal(p); if (q.kind === 'cym') p.add(V(0, .12, 1)); } s.position.copy(p); s.rotation.y = (turn ? .45 : -.45) - p.x * .06; s.t = 0; s.visible = true; },
@@ -198,4 +198,71 @@ export function drums() {
       sticks.forEach((s) => { if (s.t < .45) { s.t += dt; busy = true; const k = Math.min(1, s.t / .3); s.i.rotation.x = -(1 - (1 - k) ** 2) * .75 - .12; } else s.visible = false; });
       return busy;
     } };
+}
+
+/* ═════════ เครื่องไทย ═════════ */
+const THAI = 'ดรมฟซลท', gilt = std('#d8a646', .32, .85), teak = () => new T.MeshPhysicalMaterial({ color: '#ffffff', map: wood('#6b2f18', '#2c0f07', 70, .5), roughness: .5, clearcoat: .25, clearcoatRoughness: .35 });
+const glowMat = (o) => new T.MeshBasicMaterial({ color: '#6ff0c4', transparent: true, opacity: o, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+const tag = (g, w, x, y, z, tilt = -PI / 2, h = w) => { const m = add(g, new T.PlaneGeometry(w, h).rotateX(tilt), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), x, y, z, 0); m.visible = false; return m; };
+const labels = new Map(); // ป้ายใช้ร่วมกัน ไม่สร้างภาพใหม่ทุกครั้งที่เปลี่ยนขั้น
+const chip = (txt, size) => tex(192, 128, (g) => { g.fillStyle = 'rgba(34,14,6,.86)'; g.beginPath(); g.roundRect(6, 18, 180, 92, 30); g.fill(); g.font = `600 ${size}px "IBM Plex Sans Thai",sans-serif`; g.fillStyle = '#fff0cf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 96, 70); });
+function setTag(m, txt, color, size) { m.visible = !!txt; if (!txt) return; const k = txt + color; if (!labels.has(k)) labels.set(k, color ? label(txt, color, size) : chip(txt, size)); m.material.map = labels.get(k); m.material.needsUpdate = true; }
+
+/* ระนาดเอก 22 ลูก: ลูกที่ 1 เสียงต่ำสุดอยู่ซ้าย ยาวกว่า ผืนโค้งขึ้นที่ปลาย */
+export function ranat() {
+  const g = new T.Group(), N = 22, GAP = .56, wd = teak(), up = (x) => 4.15 + .024 * x * x, low = (x) => 1.85 + .047 * x * x, bars = [], hits = [], E = 6.55;
+  const line = (f, a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return P(x, f(x)); });
+  const side = shape([...line((x) => up(x) - .1, -E, E), ...line(low, E, -E)]);
+  [-1.62, 1.48].forEach((z) => add(g, slab(side, .14, .03), wd, 0, 0, z));
+  const bottom = line(low, -E, E), sheet = [...bottom, ...bottom.slice().reverse().map((p) => P(p.x, p.y + .14))]; add(g, slab(shape(sheet), 3).translate(0, 0, -1.5), wd);
+  const strip = (f, z, r) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(line(f, -E, E, 16).map((p) => V(p.x, p.y, z))), 60, r, 6), gilt); [-1.66, 1.66].forEach((z) => { strip((x) => up(x) - .1, z, .045); strip((x) => low(x) + .02, z, .055); });
+  // โขน (แผ่นปิดหัวท้าย) กับลายทองกลางราง
+  [-1, 1].forEach((s) => { const e = new T.Shape(); e.moveTo(-1.72, 0); e.lineTo(1.72, 0); e.lineTo(1.8, 1.5); e.bezierCurveTo(1.7, 1.95, .7, 1.9, 0, 2.25); e.bezierCurveTo(-.7, 1.9, -1.7, 1.95, -1.8, 1.5); e.closePath(); const m = add(g, slab(e, .18, .04).rotateY(PI / 2), wd, s > 0 ? E - .04 : -E - .14, 3.6, 0); m.rotation.z = -s * .12; add(m, new T.TubeGeometry(new T.CatmullRomCurve3(e.getPoints(14).map((p) => V(s > 0 ? .19 : -.01, p.y, -p.x))), 70, .04, 6), gilt); });
+  add(g, new T.CircleGeometry(.62, 4), gilt, 0, 3, 1.66); add(g, new T.CircleGeometry(.4, 4), wd, 0, 3, 1.67); [-1, 1].forEach((s) => { add(g, new T.CircleGeometry(.3, 4), gilt, s * 1.5, 3.05, 1.66); add(g, new T.CircleGeometry(.2, 4), gilt, s * 2.6, 3.2, 1.66); });
+  // เท้า
+  [[4.4, .3, 3, .15], [3.5, .3, 2.5, .45], [2.5, .8, 1.8, 1], [3.3, .26, 2.3, 1.5], [4, .26, 2.7, 1.76]].forEach(([w, h, d, y]) => add(g, rbox(w, h, d, .07), wd, 0, y, 0)); [[4.44, 3.04, .3], [3.34, 2.34, 1.64], [4.04, 2.74, 1.88]].forEach(([w, d, y]) => add(g, rbox(w, .05, d, .02), gilt, 0, y, 0));
+  // ลูกระนาด
+  const wm = wood('#8a4a22', '#4a2009', 60, .55), rope = std('#efe2c0', .95), glow = glowMat(.8); [-.95, .95].forEach((z) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(line((x) => up(x) + .1, -6.4, 6.4, 20).map((p) => V(p.x, p.y, z))), 80, .035, 6), rope));
+  for (let i = 0; i < N; i++) {
+    const x = (i - (N - 1) / 2) * GAP, L = 3.75 - i * .042, b = new T.Group(); b.position.set(x, up(x) + .12, 0); b.rotation.z = Math.atan(.048 * x); g.add(b);
+    const m = add(b, rbox(.48, .2, L, .07), new T.MeshPhysicalMaterial({ map: wm, color: i % 2 ? '#ffffff' : '#f3dfce', roughness: .38, clearcoat: .5, clearcoatRoughness: .3 })); [-.95, .95].forEach((z) => add(b, cyl(.05, .02, .05, 8), rope, 0, .1, z));
+    const lit = add(b, new T.PlaneGeometry(.46, L * .97).rotateX(-PI / 2), glow, 0, .108, 0, 0); lit.visible = false; m.userData.m = i + 1; hits.push(m); bars.push({ b, y: b.position.y, m, lit, L, t: 9, tag: tag(b, .5, 0, .115, L / 2 - .32) });
+  }
+  // ไม้ตี 2 มือ: ซ้ายตีเสียงต่ำ
+  const head = lathe([[0, -.16], [.24, -.16], [.3, -.08], [.3, .08], [.24, .16], [0, .16]], 24).rotateX(PI / 2), sticks = [0, 1].map(() => { const o = new T.Group(), i = new T.Group(); o.add(i); add(i, head, std('#1b1512', .7), 0, .3, 0); add(i, rod(V(0, .3, 0), V(0, .75, 3.9), .05), std('#d9b06a', .5)); o.visible = false; o.i = i; o.t = 9; g.add(o); return o; }); let hand = 0, left = 0;
+  return { g, bars, hits, stand: new T.Group(),
+    /** ตีลูก m · hand2 = มือที่ใช้ (0 ซ้าย 1 ขวา ไม่ส่ง = สลับมือ) */
+    strike(m, hand2) { const q = bars[m - 1]; q.t = 0; hand = hand2 === undefined ? hand ^ 1 : hand2; const s = sticks[hand]; s.position.set(q.b.position.x, q.y + .1, .5); s.rotation.y = hand ? .16 : -.16; s.t = 0; s.visible = true; left = 1; },
+    guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(i + 1); }); },
+    names(mode) { bars.forEach((q, i) => { const k = (i + 5) % 7; setTag(q.tag, mode ? (mode === 'th' ? THAI[k] : mode === 'en' ? CD[k] : RO[k]) : '', '#fff0cf', mode === 'do' ? 54 : 84); }); },
+    update(dt) {
+      if (!left) return false; left = 0; bars.forEach((q) => { if (q.t > .3) { q.b.position.y = q.y; return; } q.t += dt; left = 1; q.b.position.y = q.y - .07 * Math.exp(-q.t * 16) * Math.cos(q.t * 60); });
+      sticks.forEach((s) => { if (s.t < .4) { s.t += dt; left = 1; s.i.rotation.x = -(1 - (1 - Math.min(1, s.t / .22)) ** 2) * .3; } else s.visible = false; }); return !!left;
+    } };
+}
+
+/* ฉิ่ง (ขยายจากของจริงให้แตะง่าย) + กลองแขกคู่: ตัวผู้อยู่หลัง ตัวเมียอยู่หน้า · ซ้าย = หน้าต่าน (โจ๊ะ จ๊ะ) ขวา = หน้ารุ่ย (ติง ทั่ม) */
+export function jangwa() {
+  const g = new T.Group(), parts = {}, hits = [], glow = glowMat(.6), skin = std('#efe3c8', .75), cane = std('#d8b67a', .75), wd = teak(), wrap = [];
+  const own = (m, id) => { m.userData.d = id; hits.push(m); return m; };
+  function drum(r, z, lt, rt) {
+    const o = new T.Group(); o.position.set(0, r + .42, z); g.add(o); const HL = 2.85, rad = (x) => r * (.9 + .1 * (x / HL) + .1 * Math.cos(x / HL * PI / 2)), prof = (a, b) => lathe(Array.from({ length: 11 }, (_, i) => { const x = a + (b - a) * i / 10; return [rad(x), x]; }), 48).rotateZ(-PI / 2);
+    [[lt, -1], [rt, 1]].forEach(([id, s]) => {
+      const p = new T.Group(); o.add(p); own(add(p, s < 0 ? prof(-HL, 0) : prof(0, HL), wd), id); const R0 = rad(s * HL), head = own(add(p, new T.CircleGeometry(R0, 48).rotateY(s * PI / 2), skin, s * (HL + .03), 0, 0), id); add(p, new T.TorusGeometry(R0, .1, 10, 48).rotateY(PI / 2), cane, s * (HL - .03), 0, 0); add(p, new T.TorusGeometry(R0 + .03, .05, 8, 48).rotateY(PI / 2), cane, s * (HL - .24), 0, 0); add(p, new T.CircleGeometry(R0 * .42, 32).rotateY(s * PI / 2), dark, s * (HL + .04), 0, 0, 0);
+      const lit = add(p, lathe(Array.from({ length: 11 }, (_, i) => { const x = s * (.12 + (HL - .3) * i / 10); return [rad(x) + .1, x]; }), 40).rotateZ(-PI / 2), glow, 0, 0, 0, 0); lit.visible = false; parts[id] = { p, head, lit, t: 9, tag: tag(o, 1.3, s * 1.45, r * .8, r * .8, -PI / 4, .87) };
+    });
+    for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2, b = (i + .5) / 18 * PI * 2, q = (x, t) => V(x, Math.cos(t) * (rad(x) + .035), Math.sin(t) * (rad(x) + .035)), mid = (x, t1, t2, k) => q(x, t1 + (t2 - t1) * k); for (const [t1, t2] of [[a, b], [b, a + PI / 9]]) { const pts = [0, .25, .5, .75, 1].map((k) => mid(t1 === a ? -HL + .2 + k * (HL * 2 - .4) : HL - .2 - k * (HL * 2 - .4), t1, t2, k)); wrap.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 8, .028, 5)); } }
+    add(o, mergeGeometries(wrap.splice(0)), cane); [-1.7, 1.7].forEach((x) => { add(g, rbox(.34, .5, r * 1.9, .08), wd, x, .27, z); [-1, 1].forEach((s) => add(g, rbox(.34, .8, .34, .08), wd, x, .55, z + s * r * .86)); });
+  }
+  drum(1.02, -1.75, 'jo', 'ting'); drum(1.16, 1.15, 'ja', 'thum');
+  // ฉิ่งบนหมอน
+  const pad = add(g, lathe([[0, 0], [2.1, 0], [2.3, .16], [2.2, .36], [1.5, .46], [0, .48]], 48).scale(1, 1, .62), std('#4a2a33', .9), 0, .04, 4.1); add(pad, new T.TorusGeometry(2.24, .05, 8, 60).rotateX(PI / 2).scale(1, 1, .62), gilt, 0, .2, 0);
+  const cupGeo = lathe([[.05, .62], [.2, .62], [.34, .55], [.52, .34], [.62, .16], [.82, .06], [.95, .04], [.95, 0], [.8, 0], [.6, .08], [.5, .26], [.32, .46], [.05, .52]], 48), bronze = std('#c99544', .26, 1, { side: T.DoubleSide });
+  ['ching', 'chap'].forEach((id, i) => { const s = i ? 1 : -1, p = new T.Group(), b = new T.Group(); p.position.set(s * 1.08, .5, 4.1); g.add(p); p.add(b); own(add(b, cupGeo, bronze), id); own(add(b, new T.CylinderGeometry(1.05, 1.05, .7, 16), new T.MeshBasicMaterial({ visible: false }), 0, .3, 0, 0), id); const lit = add(p, new T.RingGeometry(.97, 1.2, 48).rotateX(-PI / 2), glow, 0, .06, 0, 0); lit.visible = false; parts[id] = { p, b, head: b, lit, t: 9, s, tag: own(tag(p, 1.05, 0, .16, 1.28, -PI / 4, .7), id) }; });
+  add(g, new T.TubeGeometry(new T.CatmullRomCurve3([V(-1.08, 1.12, 4.1), V(-.6, 1.35, 4.2), V(0, .75, 4.75), V(.6, 1.35, 4.2), V(1.08, 1.12, 4.1)]), 40, .035, 6), std('#e9dcc0', .9));
+  const NAME = { th: { ching: 'ฉิ่ง', chap: 'ฉับ', ting: 'ติง', thum: 'ทั่ม', jo: 'โจ๊ะ', ja: 'จ๊ะ' }, en: { ching: 'ching', chap: 'chap', ting: 'ting', thum: 'thum', jo: 'jo', ja: 'ja' } };
+  return { g, parts, hits, stand: new T.Group(), guide(ids) { for (const id in parts) parts[id].lit.visible = ids.includes(id); },
+    hit(id) { parts[id].t = 0; if (id === 'chap' || id === 'ching') parts[id === 'chap' ? 'ching' : 'chap'].t = 0; },
+    names(mode) { for (const id in parts) setTag(parts[id].tag, mode ? NAME[mode === 'th' ? 'th' : 'en'][id] : '', '', mode === 'th' ? 62 : 52); },
+    update(dt) { let busy = false; for (const id in parts) { const q = parts[id]; if (q.t > .45) { if (q.b) { q.b.position.set(0, 0, 0); q.b.rotation.z = 0; } else q.p.position.set(0, 0, 0); continue; } q.t += dt; busy = true; const e = Math.exp(-q.t * 13); if (q.b) { q.b.position.set(-q.s * .3 * e, .35 * e, 0); q.b.rotation.z = q.s * .7 * e; } else q.p.position.y = -.07 * e * Math.cos(q.t * 55); } return busy; } };
 }
