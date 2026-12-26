@@ -234,7 +234,7 @@
   }
 
   /* ── เรียนต่อ ── */
-  function musicDone() { var p = rd('tanot:music:play', {}) || {}, o = {}; Object.keys(p).forEach(function (k) { if (p[k] && p[k].pass === true) o[k] = true; }); return o; } // ด่านที่ผ่านในเกมเปียโน
+  function musicDone() { var p = rd('tanot:music:play', {}) || {}, o = {}; Object.keys(p).forEach(function (k) { if (p[k] && p[k].pass === true) o[k] = true; }); return o; } // ด่านที่ผ่านในเกมดนตรี
   var STUDY_SRC = ['lang', 'law', 'eng', 'biz', 'music', 'sports', 'cooking'];
   var studyCounts = null;     // การ์ดถึงรอบ (ต้องรอ IndexedDB ของกฎหมาย) — renderAll เติมให้
   var totalsLoading = {};
