@@ -975,6 +975,29 @@ test.describe('หน้าภาพรวม invest.html', () => {
   });
 });
 
+test.describe('รื้อหน้าลงทุน รอบ 0: บั๊กที่พบตอนสำรวจ', () => {
+  test('เปิด #global / #markets ตรงๆ: ชื่อหน้าตรงกับแท็บ', async ({ page }) => {
+    await prepare(page);
+    for (const [url, h] of [['invest-fund.html#global', /ต่างประเทศ|S&P/], ['invest-gold.html#markets', /ค่าเงิน/]]) {
+      await page.goto('/' + url); await page.waitForSelector('nav.ome-nav');
+      await expect(page.locator('#pageTitle')).toHaveText(h);
+    }
+  });
+  test('Bitcoin: ทุก data-i18n มีข้อความ ไม่โผล่ชื่อคีย์ ทั้งไทย/อังกฤษ', async ({ page }) => {
+    await prepare(page);
+    await page.goto('/invest-bitcoin.html'); await page.waitForSelector('nav.ome-nav');
+    for (const l of ['th', 'en']) {
+      await page.evaluate((x) => /** @type {any} */ (window).OME_LANG.set(x), l);
+      expect(await page.locator('[data-i18n]').evaluateAll((e) => e.filter((x) => x.textContent === x.getAttribute('data-i18n')).map((x) => x.textContent))).toEqual([]);
+    }
+  });
+  test('ภาพรวม: แตะหุ้นไปหุ้นตัวนั้น', () => {
+    const { data, store } = sample(), p = C.collectPrices(readOf(store), data);
+    const href = (k) => C.netWorth(data, p, p.fx, NOW).rows.find((r) => r.key === k).href;
+    expect(href('PTT')).toBe('invest-stock.html?sym=PTT#th'); expect(href('AAPL')).toBe('invest-stock.html?sym=AAPL#us');
+  });
+});
+
 /* ═══════════════════════════════════════════════════════════════════
    หน้า (Playwright) — ส่วนที่ 5: สมุดเทรดรวม (ขั้น 5, หัวข้อ 3.3)
    ═══════════════════════════════════════════════════════════════════ */

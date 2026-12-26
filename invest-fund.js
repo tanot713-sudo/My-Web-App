@@ -540,7 +540,7 @@
   tabsCtl = IC.tabs({ el: $('fundTabs'), page: 'fund', def: 'th', t: t,
     tabs: [{ key: 'th', labelKey: 'tabTh' }, { key: 'global', labelKey: 'tabGlobal' }], onShow: onTab });
   IC.subnav($('ivSubRow'), 'fund');
-  L.apply();
+  L.apply(); syncHead(); // L.apply เขียนหัวหน้าเป็นของแท็บแรกทับ
   IC.onLang(relang);
   window.OmeChartTheme.onChange(function () {
     ['th', 'global'].forEach(function (k) { var pl = chartPlans[k]; if (pl && state[k].inited && $(MK[k].p + 'planOut').style.display !== 'none') drawChart(MK[k], pl); });

@@ -1014,11 +1014,11 @@
         var p = px(g.key + suffix, g.rows);
         var price = p ? p.price : cost / qty;
         rows.push({ cls: cls, key: g.key, label: g.key, qty: qty, costCcy: cost, valueCcy: qty * price, ccy: ccy, noCost: noCost,
-          src: p ? p.src : 'cost', priceTs: p ? p.priceTs : null, stale: p ? p.stale : false, price: price, href: link });
+          src: p ? p.src : 'cost', priceTs: p ? p.priceTs : null, stale: p ? p.stale : false, price: price, href: 'invest-stock.html?sym=' + encodeURIComponent(g.key) + link });
       });
     }
-    stockRows('stockTh', data.thstock, '.BK', 'THB', 'invest-stock.html#th');
-    stockRows('stockUs', data.globalstock, '', 'USD', 'invest-stock.html#us');
+    stockRows('stockTh', data.thstock, '.BK', 'THB', '#th');
+    stockRows('stockUs', data.globalstock, '', 'USD', '#us');
 
     var btc = data.btc || [];
     if (btc.length) {
