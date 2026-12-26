@@ -13,7 +13,7 @@ const out = await page.evaluate(() => {
   const snap = () => { R.render(scene, cam); return R.domElement.toDataURL('image/webp', .88).split(',')[1]; };
   const view = (from, at, fov) => { cam.fov = fov; cam.position.set(...from); cam.up.set(0, 1, 0); cam.lookAt(...at); cam.updateProjectionMatrix(); };
   o.g.visible = false; view([10, 14, 58], [0, 13, 0], 34); const bg = snap();
-  o.g.visible = true; o.seat.visible = false; LOOKS.stage.set.visible = false; scene.background = null; scene.fog = null; R.setClearColor(0, 0);
+  o.g.visible = true; o.seat.visible = false; for (const l of Object.values(LOOKS)) if (l.set) l.set.visible = false; scene.traverse((x) => { if (x.material && x.material.uniforms && x.material.uniforms.eye) x.visible = false; }); scene.background = null; scene.fog = null; R.setClearColor(0, 0);
   const c = o.box.getCenter(new T.Vector3()); view([c.x + 22, c.y + 13, c.z + 36], [c.x, c.y - 1.6, c.z], 30); return { 'music-bg': bg, 'music-fg': snap() };
 });
 for (const k in out) fs.writeFileSync(new URL(`../../assets/games/${k}.webp`, import.meta.url), Buffer.from(out[k], 'base64'));

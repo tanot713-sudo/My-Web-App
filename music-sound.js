@@ -10,6 +10,21 @@ function chain(c) {
   for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); let l = 0; for (let i = 0; i < n; i++) { l += .35 * (Math.random() * 2 - 1 - l); d[i] = l * Math.exp(-5.5 * i / n); } }
   const rv = c.createConvolver(), wet = c.createGain(); rv.buffer = ir; wet.gain.value = .22; g.connect(rv); rv.connect(wet); wet.connect(comp); return g;
 }
+/* เสียงปรบมือ: คนละจังหวะ คนละความแหลม ซ้อนกันแล้วค่อยๆ ซา */
+let claps;
+function applause(sr) {
+  const sec = 4.6, d = new Float32Array(sr * sec | 0);
+  for (let p = 0; p < 70; p++) {
+    const gap = .19 + Math.random() * .13, w = 2 * Math.PI * (900 + Math.random() * 1500) / sr, r = Math.exp(-w / 3.2), c1 = 2 * r * Math.cos(w), c2 = -r * r, far = .25 + Math.random() * .75, stop = 2.4 + Math.random() * 2, len = sr * .035 | 0;
+    for (let t = Math.random() * .7; t < stop; t += gap * (.9 + Math.random() * .2)) { let a = 0, b = 0; const at = t * sr | 0, v = far * Math.min(1, (stop - t) / 1.2); for (let i = 0; i < len && at + i < d.length; i++) { const y = (Math.random() * 2 - 1) * Math.exp(-i / sr * 190) + c1 * a + c2 * b; b = a; a = y; d[at + i] += y * v; } }
+  }
+  return norm(d, .6);
+}
+/** ปรบมือตอนจบเพลง · many = คนดูเยอะ (สองชุดซ้อนซ้ายขวา) */
+export function clap(many) {
+  if (!unlock()) return; if (!claps) { claps = ctx.createBuffer(1, ctx.sampleRate * 4.6 | 0, ctx.sampleRate); claps.copyToChannel(applause(ctx.sampleRate), 0); }
+  for (const [pan, rate, v] of many ? [[-.6, 1, .34], [.6, .93, .34], [0, 1.08, .24]] : [[0, 1.04, .16]]) { const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner && ctx.createStereoPanner(); s.buffer = claps; s.playbackRate.value = rate; g.gain.value = v; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(ctx.currentTime + .25); }
+}
 export function unlock() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;

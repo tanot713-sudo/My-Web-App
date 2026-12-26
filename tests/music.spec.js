@@ -197,7 +197,7 @@ test('ข้อมูลเสียเปิดได้ · ลิงก์ด�
   }
   await page.click('#settings'); await clean('settings');
   await page.click('#uiLang [data-v=th]'); await expect(page.locator('#start')).toHaveText('เริ่มเล่น');
-  await page.click('#sLook [data-v=light]'); expect((await read(page, VIEW)).look).toBe('light');
+  await page.click('#sLook [data-v=light]'); expect((await read(page, VIEW)).place).toBe('light');
   expect(errors).toEqual([]);
 });
 
@@ -284,16 +284,16 @@ test('ฉิ่ง กลองแขก: นับเข้า ตีตรง�
   await drumRun(page); await expect(page.locator('#dNum')).toHaveText(`${total}/${total}`); await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 10'); expect((await read(page, PLAY)).t10).toMatchObject({ pass: true });
   expect(errors).toEqual([]);
 });
-test('เครื่องไทย: ฉากของเครื่องไทยแยกจากเครื่องสากล · อังกฤษไม่มีไทยหลุด · จอแคบไม่ล้น · ลูกระนาดครบที่จอกว้าง', async ({ page }) => {
-  const errors = await openMusic(page, { [VIEW]: { look: 'light' }, 'ome:lang': 'en', [PLAY]: { ...ids('r', 9), ...ids('g', 9), ...ids('k', 9), ...ids('t', 9), ...ids('c', 9), ...ids('u', 9) } }); await flat(page); const body = page.locator('body');
-  await expect(body).toHaveClass(/light/); await kind(page, 'ranat'); await expect(body).toHaveClass(/thai/); await expect(body).not.toHaveClass(/light/);
+test('เครื่องไทย: ฉากที่เลือกใช้กับทุกเครื่อง · อังกฤษไม่มีไทยหลุด · จอแคบไม่ล้น · ลูกระนาดครบที่จอกว้าง', async ({ page }) => {
+  const errors = await openMusic(page, { [VIEW]: { look: 'room', lookThai: 'thai', place: 'light' }, 'ome:lang': 'en', [PLAY]: { ...ids('r', 9), ...ids('g', 9), ...ids('k', 9), ...ids('t', 9), ...ids('c', 9), ...ids('u', 9) } }); await flat(page); const body = page.locator('body');
+  await expect(body).toHaveClass(/light/); await kind(page, 'ranat'); await expect(body).toHaveClass(/light/);
   const clean = async (label) => expect(await page.evaluate(() => ({ th: (/** @type {any} */ (document.querySelector('main')).innerText + [...document.querySelectorAll('main svg text')].map((e) => e.textContent).join('')).match(/[ก-๛]+/g), wide: document.documentElement.scrollWidth > innerWidth, out: [...document.querySelectorAll('main button')].filter((e) => /** @type {any} */ (e).offsetParent && !e.closest('#path')).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -1 || q.right > innerWidth + 1).length })), label).toEqual({ th: null, wide: false, out: 0 });
   for (const [w, h] of [[360, 640], [844, 390], [1100, 760]]) for (const k of ['ranat', 'khong', 'khim', 'guitar', 'uke', 'thai']) {
     await page.setViewportSize({ width: w, height: h }); await kind(page, k); await clean(k + ' home ' + w); await page.click('#start'); await page.click('#steps [data-v=follow]'); await clean(k + ' song ' + w); await page.click('#back');
     await page.click('#goFree'); await clean(k + ' free ' + w); await expect(page.locator(['thai', 'guitar', 'uke'].includes(k) ? '.mu-pad' : '.mu-key')).toHaveCount(k === 'thai' ? 6 : k === 'guitar' || k === 'uke' ? 2 : w < 640 ? 11 : { ranat: 22, khong: 16, khim: 15 }[k]); await page.click('#back');
   }
-  await page.click('#settings'); await page.click('#sLook [data-v=stage]'); await page.click('#sScale [data-v=west]'); expect(await read(page, VIEW)).toMatchObject({ look: 'light', lookThai: 'stage', scale: 'west', track: 'thai' });
-  await page.click('#setDlg [data-close]'); await kind(page, 'piano'); await expect(body).toHaveClass(/light/);
+  await page.click('#settings'); await page.click('#sLook [data-v=stage]'); await page.click('#sScale [data-v=west]'); expect(await read(page, VIEW)).toMatchObject({ look: 'room', lookThai: 'thai', place: 'stage', scale: 'west', track: 'thai' });
+  await page.click('#setDlg [data-close]'); await kind(page, 'piano'); await expect(body).not.toHaveClass(/light|room|thai/);
   expect(errors).toEqual([]);
 });
 test('เมโทรนอมในเล่นอิสระ · เสียงอัดจริงถูกใช้ · โหลดเสียงไม่ได้ก็ยังเล่นได้', async ({ page }) => {
@@ -321,6 +321,28 @@ test('ฉาก 3D: แตะคีย์ตรงโน้ตทั้งใน
   await page.click('#kick', GL);
   let last = -1; await expect.poll(async () => { const n = await page.evaluate(() => /** @type {any} */ (window).MusicStage.parts.R.info.render.frame), same = n === last; last = n; return same; }, { intervals: [1000], timeout: 20000 }).toBe(true);
   expect(errors).toEqual([]);
+});
+
+/* ภาพฉากจริงใหญ่ → ใช้ภาพเล็กแทน ตรวจแค่ว่าขอภาพไหนและแสดงภาพไหน */
+const DOT = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAQAAAACAAQAAAADMzoqnAAAAKElEQVR42u3KIQEAAAwCMPqnJQIRLm43vfQQQRAEQRAEQRAEQRCEXxhRKQDiiCwOhQAAAABJRU5ErkJggg==', 'base64'); // 256×128: เล็กกว่านี้ตัวทำแสงสะท้อนของ Three.js ใช้ไม่ได้
+test('ฉากสุ่ม: ไม่ซ้ำที่เดิมเมื่อเริ่มใหม่ · เปลี่ยนขั้นไม่เปลี่ยนฉาก · เลือกจำนวนคนดูได้ · จบเพลงหันหาคนดูและมีเสียงปรบมือ', async ({ page }) => {
+  test.setTimeout(150000); await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
+  const errors = await openMusic(page); await page.route('**/assets/music/scenes/*', (r) => r.fulfill({ contentType: 'image/png', body: DOT })); await page.reload(); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage?.place, null, GL); const place = () => page.evaluate(() => /** @type {any} */ (window).MusicStage.place);
+  let was = await place(); expect(was).toMatch(/scenes\/(stage|show|room|party|park|thai)-full\.webp$/);
+  for (let i = 0; i < 3; i++) { await page.click('#start', GL); await page.click('#steps [data-v=follow]', GL); await page.click('#steps [data-v=read]', GL); expect(await place()).toBe(was); await page.click('#back', GL); await expect.poll(place, GL).not.toBe(was); was = await place(); }
+  await page.click('#settings', GL); await page.click('#sCrowd [data-v=none]', GL); await expect.poll(place, GL).toBe(was.replace('full', 'none')); await page.click('#sLook [data-v=show]', GL); await page.click('#sCrowd [data-v=some]', GL); await expect.poll(place, GL).toBe('assets/music/scenes/show-some.webp'); await page.click('#setDlg [data-close]', GL);
+  expect(await read(page, VIEW)).toMatchObject({ place: 'show', crowd: 'some' });
+  await page.evaluate(() => { const w = /** @type {any} */ (window), P = AudioBufferSourceNode.prototype, s = P.start; w.claps = 0; P.start = function (...a) { if (this.buffer && Math.abs(this.buffer.duration - 4.6) < .01) w.claps++; return s.apply(this, /** @type {any} */ (a)); }; });
+  await page.click('#start', GL); await page.click('#steps [data-v=read]', GL); const aim = () => page.evaluate(() => /** @type {any} */ (window).MusicStage.parts.cam.position.y - /** @type {any} */ (window).MusicStage.parts.made.piano.box.max.y); expect(await page.evaluate(() => /** @type {any} */ (window).claps)).toBe(0);
+  for (const p of tune(0)) { const [x, y] = await page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), C.PITCH[p]); await page.mouse.click(x, y); }
+  await expect(page.locator('#dNum')).toHaveText('14/14', GL); expect(await page.evaluate(() => /** @type {any} */ (window).claps)).toBe(1); expect(await aim()).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+test('ฉากโหลดไม่ได้: ใช้ผนังเรียบ ไม่ขอภาพเดิมซ้ำ และเล่นได้ตามปกติ', async ({ page }) => {
+  test.setTimeout(150000); await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; }); const asked = /** @type {string[]} */ ([]);
+  await openMusic(page, { [VIEW]: { place: 'park' } }); await page.route('**/assets/music/scenes/*', (r) => { asked.push(r.request().url()); return r.fulfill({ status: 404, body: '' }); }); await page.reload(); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); await page.click('#start', GL); await page.click('#steps [data-v=read]', GL);
+  for (const p of tune(0)) { const [x, y] = await page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), C.PITCH[p]); await page.mouse.click(x, y); }
+  await expect(page.locator('#dNum')).toHaveText('14/14', GL); expect(asked.length).toBe(1); expect(await page.evaluate(() => /** @type {any} */ (window).MusicStage.place)).toBe('');
 });
 
 test('ฉาก 3D เครื่องไทย: แตะตรงลูกระนาดตามเพลง · แตะกลองแขกและฉิ่งได้ครบ 6 เสียง · หยุดวาดเมื่อนิ่ง', async ({ page }) => {

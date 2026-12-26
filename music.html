@@ -175,7 +175,10 @@
 .bars .mu-key.down{background:var(--mu-press);color:var(--mu-black)}
 .mu-note{position:absolute;z-index:2;left:50%;top:36%;translate:-50% 0;margin:0;padding:8px 18px;border-radius:99px;background:var(--mu-panel);font-size:var(--ome-fs-base);white-space:nowrap}
 .mu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:var(--ome-fs-md)}
-.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
+.mu-place{padding:8px 0;font-size:var(--ome-fs-md)}
+.game #sLook{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:6px;margin-top:8px;padding:0;border:0;border-radius:0;background:none}
+.game #sLook > button:not([aria-pressed="true"]){background:var(--game-plate-2)}
+.game .mu-place .segmented > button,.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
 
 .mu-lag{display:flex;align-items:center;gap:12px}
 .mu-test{display:grid;gap:16px;text-align:center}
@@ -267,7 +270,8 @@
 <dialog class="dialog" id="setDlg" aria-labelledby="setTitle">
   <div class="dialog-head"><h2 id="setTitle" data-i18n="mu.settings">ตั้งค่า</h2></div>
   <div class="dialog-body">
-    <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button><button type="button" data-v="thai" data-i18n="mu.house">เรือนไทย</button></div></div>
+    <div class="mu-place"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="mix" data-i18n="mu.mix">สุ่ม</button><button type="button" data-v="stage" data-i18n="mu.stage">คอนเสิร์ตฮอลล์</button><button type="button" data-v="show" data-i18n="mu.show">คอนเสิร์ตกลางแจ้ง</button><button type="button" data-v="room" data-i18n="mu.room">ห้องดนตรี</button><button type="button" data-v="party" data-i18n="mu.party">งานฉลอง</button><button type="button" data-v="park" data-i18n="mu.park">สวนสาธารณะ</button><button type="button" data-v="thai" data-i18n="mu.house">งานวัด</button><button type="button" data-v="light" data-i18n="mu.light">เรียบ</button></div></div>
+    <div class="mu-row" id="rCrowd" hidden><span data-i18n="mu.crowd">คนดู</span><div class="segmented" id="sCrowd"><button type="button" data-v="none" data-i18n="mu.c0">ไม่มี</button><button type="button" data-v="some" data-i18n="mu.c1">น้อย</button><button type="button" data-v="full" data-i18n="mu.c2">เยอะ</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
     <div class="mu-row"><span data-i18n="mu.scale">ระดับเสียงไทย</span><div class="segmented" id="sScale"><button type="button" data-v="old" data-i18n="mu.old">ไทยเดิม</button><button type="button" data-v="west" data-i18n="mu.west">สากล</button></div></div>
     <div class="mu-row"><span data-i18n="mu.band">วงคลอ</span><div class="segmented" id="sBand"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
