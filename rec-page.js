@@ -494,7 +494,9 @@
     r.unlock = holdLock(r.it.id);
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
-      r.ac = new AC(); r.an = r.ac.createAnalyser(); r.an.fftSize = 2048; r.buf = new Float32Array(r.an.fftSize);
+      r.ac = new AC(); r.an = r.ac.createAnalyser();
+      // หน้าต่างต้องยาวกว่ารอบของ tick (100 ms) ไม่งั้นเสียงสั้นที่ตกระหว่างรอบหายไปจากมาตรวัดและคลื่น (2048 = แค่ ~43 ms)
+      r.an.fftSize = Math.pow(2, Math.ceil(Math.log2(r.ac.sampleRate * 0.15))); r.buf = new Float32Array(r.an.fftSize);
       r.ac.createMediaStreamSource(stream).connect(r.an);
       if (r.ac.state === 'suspended') r.ac.resume();
     } catch (e) { r.an = null; }
