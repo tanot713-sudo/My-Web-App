@@ -20,7 +20,7 @@
   var BAR = {
     teal: ['#F0F1F3', '#0C0F15', '#14171E'], blue: ['#E9EEF8', '#0D1320', '#111724'], violet: ['#F0EFF8', '#100E1C', '#171624'],
     orange: ['#F4EEE4', '#15100A', '#1C1610'], graphite: ['#EEEFF2', '#0C0C0E', '#161719'], olive: ['#EEF0E8', '#0E100A', '#151811'], plum: ['#F3EEF1', '#120C10', '#1C1519'],
-    invest: ['#1F3F7A', '#14264A', '#14264A'] // หน้าลงทุน: แถบบนเป็นสีปก (--iv-cover) ไม่ตามสีเน้น
+    invest: ['#0B1220', '#0B1220', '#0B1220'] // หน้าลงทุน: แถบบนเป็นสีปก (--iv-cover) ไม่ตามสีเน้น
   };
   var BG_LEVELS = ['off', 'soft', 'mid', 'strong'];
   var SIZES = ['small', 'normal', 'large'];
