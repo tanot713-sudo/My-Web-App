@@ -763,6 +763,7 @@
     setSourceBadge(src, c.length);
     updatePriceFx();
     if (!$('dcaStart').value) $('dcaStart').value = c[c.length - 1].toFixed(2);
+    if ($('dcaOut').style.display === 'none') doDCA(true);
     showAnalysis(analyze(s));
     if (!buildChart(s)) setStatus(function () { return t('chartLibFail'); }, 'err');
   }
@@ -1054,11 +1055,11 @@
     }
     return html + '</tbody></table></div>';
   }
-  function doDCA() {
+  function doDCA(silent) {
     var pmt = num($('dcaPmt').value) || 0, startPrice = num($('dcaStart').value), years = num($('dcaYears').value) || 5, cagr = num($('dcaCagr').value);
     if (!isFinite(cagr)) { cagr = 15; $('dcaCagr').value = 15; }
-    if (!isFinite(startPrice) || startPrice <= 0) { alert(t('alertDcaStart')); return; }
-    if (pmt <= 0) { alert(t('alertDcaPmt')); return; }
+    if (!isFinite(startPrice) || startPrice <= 0) { if (silent !== true) alert(t('alertDcaStart')); return; }
+    if (pmt <= 0) { if (silent !== true) alert(t('alertDcaPmt')); return; }
     var r = Calc.simulateDCA(pmt, startPrice, cagr, Math.round(years * 12));
     $('dcaOut').style.display = 'block';
     $('dcaContrib').textContent = usd0(r.contrib);

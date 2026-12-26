@@ -45,6 +45,16 @@
 /* ช่องในตารางรางวัลไม่หดจนอ่าน/พิมพ์ไม่ได้บนจอแคบ — ตารางเลื่อนแนวนอนใน .table-wrap แทน */
 .tier-table .t-label{min-width:10em}
 .tier-table .input[type=number]{min-width:6.5em}
+@media (max-width:640px){ /* จอแคบ: 1 รางวัล = ชื่อ + 3 ช่องเลขในแถวเดียว ไม่ต้องเลื่อนข้าง */
+  .tier-table,.tier-table tbody{display:block}
+  .tier-table thead{display:none}
+  .tier-table tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ome-sp-1) var(--ome-sp-3);padding:var(--ome-sp-2) 0;border-bottom:1px solid var(--iv-line);position:relative}
+  .tier-table td{display:block;padding:0;border:0}
+  .tier-table td:first-child{position:static;grid-column:1/-1;padding-right:52px}
+  .tier-table td:last-child{position:absolute;z-index:1;right:0;top:var(--ome-sp-2)}
+  .tier-table td[data-l]::before{content:attr(data-l);display:block;font-size:var(--ome-fs-xs);color:var(--iv-mut)}
+  .tier-table .input:is(.t-label,[type=number]){min-width:0;width:100%}
+}
 .draw-input{width:92px}
 </style>
 </head>

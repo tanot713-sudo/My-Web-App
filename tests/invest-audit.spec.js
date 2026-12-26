@@ -88,6 +88,15 @@ const TARGETS = [
   ['invest-trade-journal.html#btc'],
   ['invest-news.html'],
   ['invest-business.html'],
+  ['invest-business.html?all=1', unfold],
+  ['invest-fund.html?go=dcaTitle#th', unfold], // หมวดวางแผน
+  ['invest-fund.html?go=dcaTitle#global'],
+  ['invest-fund.html?go=taxTitle#th', async (page) => { await page.fill('#txIncome', '1000000'); await page.click('#txBtn'); await unfold(page); await page.click('#txProjBtn'); }],
+  ['invest-gold.html?go=dcaTitle#gold', unfold],
+  ['invest-bitcoin.html?go=dcaTitle', unfold],
+  ['invest-gov-bond.html?go=calcTitle', async (page) => { await unfold(page); await page.click('#cmpBtn'); }],
+  ['invest-lottery.html?go=tiersCardTitle#gsb', async (page) => { await page.click('#gbCalcBtn'); await unfold(page); await page.click('#cmpBtn'); }],
+  ['invest-lottery.html?go=tiersCardTitle#baac'],
 ];
 const ONLY = process.env.INVEST_AUDIT_ONLY ? new RegExp(process.env.INVEST_AUDIT_ONLY) : null;
 

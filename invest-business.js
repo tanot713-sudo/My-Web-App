@@ -299,6 +299,7 @@
     $('bzIdeaDetail').innerHTML = ideaDetailHtml(idea);
     $('bzIdeaListWrap').style.display = 'none';
     $('bzIdeaDetail').style.display = 'block';
+    $('bzIdeaDetail').closest('details').open = true;
     try { history.replaceState(null, '', '#idea-' + id); } catch (e) {}
   }
 

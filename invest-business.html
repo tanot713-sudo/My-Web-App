@@ -71,16 +71,19 @@
     </div>
   </div>
 
-  <!-- ไอเดียอ้างอิง -->
+  <!-- บันทึกไอเดียที่กำลังพิจารณา -->
   <div class="card">
-    <h2 data-i18n="ideasTitle">ไอเดีย</h2>
-    <div id="bzIdeaListWrap"></div>
-    <div id="bzIdeaDetail" style="display:none"></div>
+    <h2 data-i18n="logTitle">ไอเดียที่กำลังพิจารณา</h2>
+    <div class="frow">
+      <div class="field"><label data-i18n="lblIdeaName">ชื่อไอเดีย</label><input type="text" id="bzIdeaName" placeholder="เช่น ขายขนม" data-i18n-placeholder="phIdeaName" autocomplete="off"></div>
+      <button class="btn sm" id="bzAddBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">บันทึกไอเดียนี้</span></button>
+    </div>
+    <div id="bzLogBox"><div class="log-empty" data-i18n="logEmptyDefault">ยังไม่มีไอเดียที่บันทึก</div></div>
   </div>
 
+  <div class="card"><div class="stack">
   <!-- เช็กลิสต์พร้อมเริ่มหรือยัง -->
-  <div class="card">
-    <h2 data-i18n="chkTitle">พร้อมเริ่มหรือยัง</h2>
+    <details class="disclosure"><summary data-i18n="chkTitle">พร้อมเริ่มหรือยัง</summary><div class="disclosure-body stack">
     <div id="bzChkForm">
       <div class="yn-row" data-key="emergency"><span data-i18n="chkEmergency">มีเงินสำรองฉุกเฉิน 3–6 เดือน แยกจากเงินลงทุน</span>
         <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
@@ -99,17 +102,13 @@
       <div class="callout" id="bzChkVerdict"></div>
       <ul class="chk-list" id="bzChkList"></ul>
     </div>
-  </div>
-
-  <!-- บันทึกไอเดียที่กำลังพิจารณา -->
-  <div class="card">
-    <h2 data-i18n="logTitle">ไอเดียที่กำลังพิจารณา</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblIdeaName">ชื่อไอเดีย</label><input type="text" id="bzIdeaName" placeholder="เช่น ขายขนม" data-i18n-placeholder="phIdeaName" autocomplete="off"></div>
-      <button class="btn sm" id="bzAddBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="addBtn">บันทึกไอเดียนี้</span></button>
-    </div>
-    <div id="bzLogBox"><div class="log-empty" data-i18n="logEmptyDefault">ยังไม่มีไอเดียที่บันทึก</div></div>
-  </div>
+    </div></details>
+  <!-- ไอเดียอ้างอิง -->
+    <details class="disclosure"><summary data-i18n="ideasTitle">ไอเดีย</summary><div class="disclosure-body stack">
+    <div id="bzIdeaListWrap"></div>
+    <div id="bzIdeaDetail" style="display:none"></div>
+    </div></details>
+  </div></div>
 
   </div>
 </main>

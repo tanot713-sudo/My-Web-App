@@ -643,6 +643,11 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 [data-invest-key] details.disclosure > summary::before{content:'+';width:auto;height:auto;border:0;transform:none;font-size:var(--ome-fs-xl);line-height:1}
 [data-invest-key] details.disclosure[open] > summary::before{content:'−';transform:none}
 [data-invest-key] details.disclosure > .disclosure-body{padding:0 0 var(--ome-sp-4);border:0}
+/* แถวลิงก์ไปเครื่องคิดเลขในหมวดวางแผน (หน้าตาเดียวกับแถวพับ) · โหมดวางแผน: ทั้งหน้าเหลือเครื่องคิดเลขเครื่องเดียว (InvestCore planTools) */
+[data-invest-key] .iv-golink{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-3);min-height:52px;border-bottom:2px dashed var(--ome-border);font-size:var(--ome-fs-md);font-weight:500;color:var(--iv-ink);text-decoration:none}
+[data-invest-key] .iv-golink .ome-icon{color:var(--iv-mut)}
+[data-iv-plan] :is(main .card:not([data-plan]),[data-plan=card] > h2,[data-plan=card] > .stack > :not([data-plan]),[data-plan=main] > summary,.page-head:not(.plan)),[data-iv-plan=fund-tax] main > .tabs{display:none!important}
+[data-iv-plan] details[data-plan=main]{border-bottom:0}
 [data-invest-key] .table-wrap{border:0;border-radius:0;box-shadow:none;background:none}
 [data-invest-key] .table :is(th,td):first-child{padding-left:0}[data-invest-key] .table :is(th,td):last-child{padding-right:0}
 [data-invest-key] .badge.wrap{padding:0;background:none;border:0;border-radius:0;font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}

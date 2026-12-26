@@ -18,6 +18,7 @@
   "th": {
    "delTitle": "ลบ",
    "tiersCardTitle": "ตารางรางวัล",
+   "termsTitle": "เงื่อนไขสลาก",
    "lblUnitPrice": "ราคาต่อหน่วย (บาท)",
    "lblUnitsHeld": "จำนวนหน่วยที่ถือ",
    "lblPurchDate": "วันที่ซื้อ",
@@ -71,14 +72,15 @@
    "alertCalcFirst": "กดคำนวณค่าคาดหวังก่อน",
    "alertDepRate": "กรอกอัตราดอกเบี้ยเงินฝากประจำให้ถูกต้อง",
    "tierColLabel": "ระดับรางวัล",
-   "tierColAmount": "เงินรางวัล/หน่วย (บาท)",
-   "tierColWinners": "จำนวนรางวัล/งวด",
-   "tierColTotal": "หน่วยทั้งหมดในงวด",
+   "tierColAmount": "เงินรางวัล/หน่วย",
+   "tierColWinners": "จำนวนรางวัล",
+   "tierColTotal": "หน่วยทั้งงวด",
    "tierPhLabel": "เช่น รางวัลที่ 5"
   },
   "en": {
    "delTitle": "Delete",
    "tiersCardTitle": "Prize table",
+   "termsTitle": "Lottery terms",
    "lblUnitPrice": "Price per unit (THB)",
    "lblUnitsHeld": "Units held",
    "lblPurchDate": "Purchase date",
@@ -132,9 +134,9 @@
    "alertCalcFirst": "Calculate the expected value first",
    "alertDepRate": "Enter a valid fixed-deposit interest rate",
    "tierColLabel": "Prize tier",
-   "tierColAmount": "Prize per unit (THB)",
-   "tierColWinners": "Number of winners/draw",
-   "tierColTotal": "Total units in the draw",
+   "tierColAmount": "Prize per unit",
+   "tierColWinners": "Winners",
+   "tierColTotal": "Total units",
    "tierPhLabel": "e.g. 5th prize"
   }
  },
@@ -195,9 +197,9 @@
         '<div class="field"><label for="gbUnits" data-i18n="lblUnitsHeld"></label><input class="input" type="number" id="gbUnits" inputmode="numeric" value="100"></div>' +
         '<div class="field"><label for="gbPurchDate" data-i18n="lblPurchDate"></label><input class="input" type="date" id="gbPurchDate"></div>' +
         '<div class="field"><label for="gbMaturity" data-i18n="lblMaturity"></label><input class="input" type="date" id="gbMaturity"></div></div>' +
-      '<div class="frow"><div class="field"><label for="gbDrawFreq" data-i18n="lblDrawFreq"></label><select id="gbDrawFreq"><option value="16" selected data-i18n="freqOnceLong"></option><option value="1,16" data-i18n="freqTwiceLong"></option></select></div>' +
+      '<details class="disclosure"><summary data-i18n="termsTitle"></summary><div class="disclosure-body stack"><div class="frow"><div class="field"><label for="gbDrawFreq" data-i18n="lblDrawFreq"></label><select id="gbDrawFreq"><option value="16" selected data-i18n="freqOnceLong"></option><option value="1,16" data-i18n="freqTwiceLong"></option></select></div>' +
         '<div class="field"><label for="gbGuarRate" data-i18n="lblGuarRate"></label><input class="input" type="number" id="gbGuarRate" inputmode="decimal" step="0.01" value="0.1"></div></div>' +
-      '<label style="display:flex;align-items:center;gap:6px;margin-top:10px;cursor:pointer"><input type="checkbox" id="gbTaxExempt" checked><span data-i18n="taxExemptLabel"></span></label>' +
+      '<label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="gbTaxExempt" checked><span data-i18n="taxExemptLabel"></span></label></div></details>' +
       '<div><div id="tierBox"></div><button class="btn sm" id="tierAddBtn" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="tierAddBtn"></span></button></div>' +
       '<div><button class="btn primary" id="gbCalcBtn" type="button" data-i18n="calcBtn"></button></div>' +
       '<div id="gbOut" style="display:none"><div class="kpi-grid">' +
@@ -238,10 +240,10 @@
     var html = '<div class="table-wrap"><table class="table tier-table"><thead><tr><th>' + esc(t('tierColLabel')) + '</th><th>' + esc(t('tierColAmount')) + '</th><th>' + esc(t('tierColWinners')) + '</th><th>' + esc(t('tierColTotal')) + '</th><th></th></tr></thead><tbody>';
     tiers.forEach(function (tier, i) {
       html += '<tr data-ti="' + i + '">' +
-        '<td><input type="text" class="input t-label" value="' + esc(tier.label || '') + '" placeholder="' + esc(t('tierPhLabel')) + '"></td>' +
-        '<td><input type="number" class="input t-amount" value="' + (tier.amount || '') + '" inputmode="decimal"></td>' +
-        '<td><input type="number" class="input t-winners" value="' + (tier.winners || '') + '" inputmode="numeric"></td>' +
-        '<td><input type="number" class="input t-total" value="' + (tier.totalUnits || '') + '" inputmode="numeric"></td>' +
+        '<td><input type="text" class="input t-label" aria-label="' + esc(t('tierColLabel')) + '" value="' + esc(tier.label || '') + '" placeholder="' + esc(t('tierPhLabel')) + '"></td>' +
+        '<td data-l="' + esc(t('tierColAmount')) + '"><input type="number" class="input t-amount" aria-label="' + esc(t('tierColAmount')) + '" value="' + (tier.amount || '') + '" inputmode="decimal"></td>' +
+        '<td data-l="' + esc(t('tierColWinners')) + '"><input type="number" class="input t-winners" aria-label="' + esc(t('tierColWinners')) + '" value="' + (tier.winners || '') + '" inputmode="numeric"></td>' +
+        '<td data-l="' + esc(t('tierColTotal')) + '"><input type="number" class="input t-total" aria-label="' + esc(t('tierColTotal')) + '" value="' + (tier.totalUnits || '') + '" inputmode="numeric"></td>' +
         '<td><button class="btn sm ghost icon tier-del" data-i="' + i + '" type="button" aria-label="' + esc(t('delTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
     box.innerHTML = html + '</tbody></table></div>';
@@ -353,7 +355,8 @@
 
   /* ── สลับชนิด: โหลดค่าฟอร์ม/สมุดของชนิดนั้น ── */
   function loadForm() {
-    var saved = loadState();
+    var saved = loadState(), lot = saved ? null : loadLog()[0];
+    if (lot) saved = { unitPrice: lot.unitPrice, units: lot.units, purchDate: lot.purchDate, maturity: lot.maturity, drawFreq: lot.drawFreq || '16', guarRate: 0.1, taxExempt: true }; // ยังไม่เคยคำนวณ = ใช้ชุดแรกในสมุด
     tiers = (saved && saved.tiers && saved.tiers.length) ? saved.tiers : defaultTiers();
     $('gbUnitPrice').value = saved ? saved.unitPrice : 100; $('gbUnits').value = saved ? saved.units : 100;
     $('gbPurchDate').value = saved ? saved.purchDate : ''; $('gbMaturity').value = saved ? saved.maturity : '';

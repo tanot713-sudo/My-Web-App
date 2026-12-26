@@ -543,8 +543,8 @@
     syncHead();
     if (key === 'govt') { initGovt(); return; }
     /* invest-savings-lottery.js โหลดหลังไฟล์นี้ (defer ตามลำดับ) — รอจนทุกสคริปต์พร้อมก่อนเปิดแท็บ */
-    var openLater = function () { if (curTab === key && window.InvestSavings) window.InvestSavings.open(key); };
-    if (document.readyState === 'complete') openLater(); else window.addEventListener('load', openLater);
+    var openLater = function () { if (curTab === key && window.InvestSavings) { window.InvestSavings.open(key); IC.navRefresh(); } };
+    if (window.InvestSavings) openLater(); else document.addEventListener('DOMContentLoaded', openLater);
   }
   tabsCtl = IC.tabs({ el: $('lotteryTabs'), page: 'lottery', def: 'govt', t: t,
     tabs: [{ key: 'gsb', labelKey: 'tabGsb' }, { key: 'baac', labelKey: 'tabBaac' }, { key: 'govt', labelKey: 'tabGovt', menu: true }], onShow: onTab });

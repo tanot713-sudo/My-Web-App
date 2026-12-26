@@ -1037,8 +1037,10 @@ test.describe('หน้าภาพรวม invest.html', () => {
     // ?go= ทุกตัวต้องเจอหัวข้อบนหน้าปลายทาง และหัวข้ออยู่ในจอ
     for (const h of links.filter((x) => /\?go=/.test(x))) {
       await page.goto('/' + h);
-      const head = page.locator('[data-i18n="' + /go=(\w+)/.exec(h)[1] + '"]:visible').first();
-      await expect(head, h).toBeInViewport();
+      const key = /go=(\w+)/.exec(h)[1], main = page.locator('details[data-plan=main]:has(> summary[data-i18n="' + key + '"]):visible');
+      const plan = await main.count(); // หมวดวางแผน: ช่องแรกของเครื่องคิดเลขอยู่จอแรก และไม่มีการ์ดอื่น
+      await expect(plan ? main.first().locator('input,select').first() : page.locator('[data-i18n="' + key + '"]:visible').first(), h).toBeInViewport();
+      if (plan) expect(await page.locator('main .card:visible').count(), h).toBe(1);
     }
     expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
   });
@@ -1957,7 +1959,7 @@ test.describe('หน้ากองทุน invest-fund.html', () => {
 
   test('แผน DCA ตรง InvestCalc.fundPlan · ตลาดย่อใช้ drawdown เดิม (−20% → ×1.5)', async ({ page }) => {
     await openFund(page);
-    await unfold(page);
+    await page.goto('/invest-fund.html?go=dcaTitle#th'); await page.waitForSelector('nav.ome-nav'); await unfold(page);
     const pl = C.fundPlan({ accM: 3000, divM: 3000, years: 10, cagr: 6, fee: 1.5, dy: 2.5 });
     await expect(page.locator('#th_oValue')).toHaveText(money(pl.valueTotal));
     await expect(page.locator('#th_oContrib')).toHaveText(money(pl.contribTotal));
@@ -1968,7 +1970,7 @@ test.describe('หน้ากองทุน invest-fund.html', () => {
 
   test('การ์ดภาษี = TaxCalc.simulate ของปีเดียวกัน (กฎจาก tax-rules/*.json) · SSF ซ่อนเมื่อปีนั้นไม่มีสิทธิ', async ({ page }) => {
     await openFund(page);
-    await unfold(page);
+    await page.goto('/invest-fund.html?go=taxTitle#th'); await page.waitForSelector('nav.ome-nav'); await unfold(page);
     const T = require(path.join(__dirname, '..', 'tax-calc.js'));
     const R69 = JSON.parse(require('fs').readFileSync(path.join(__dirname, '..', 'tax-rules', '2569.json'), 'utf8'));
     await expect(page.locator('#txYear')).toHaveValue('2569');
@@ -1990,7 +1992,7 @@ test.describe('หน้ากองทุน invest-fund.html', () => {
 
   test('"ใช้ยอดจากสมุดซื้อปีนี้" เติม RMF/ESG ของปีภาษีที่เลือก · ปุ่มไป tax.html#sim เปิดแท็บ "ถ้าซื้อเพิ่ม"', async ({ page }) => {
     await openFund(page);
-    await unfold(page);
+    await page.goto('/invest-fund.html?go=taxTitle#th'); await page.waitForSelector('nav.ome-nav'); await expect(page.locator('#txRmf')).toHaveValue('10000'); await page.fill('#txRmf', '1');
     await page.fill('#txIncome', '800000');
     await page.click('#txFromLogBtn');
     await expect(page.locator('#txRmf')).toHaveValue('10000');
@@ -2146,13 +2148,14 @@ test.describe('หน้าทอง invest-gold.html', () => {
 
   test('DCA/ตลาดย่อ/คุมเงิน/เช็กลิสต์ ตรง InvestCalc', async ({ page }) => {
     await openGold(page);
-    await unfold(page);
+    await page.goto('/invest-gold.html?go=dcaTitle#gold'); await page.waitForSelector('nav.ome-nav'); await unfold(page);
     await expect(page.locator('#dcaOut')).toBeVisible();
     const r = C.simulateDCA(3000, 70950, 5, 120);
     await expect(page.locator('#dcaValue')).toHaveText('฿' + Math.round(r.value).toLocaleString('th-TH'));
     await page.fill('#gdAth', '100000'); await page.click('#gdBtn'); // 70,950 vs 100,000 → ย่อ 29% → ขั้น −20% (×1.5)
     await expect(page.locator('#gdTranche .tr-box[data-dd="20"]')).toHaveClass(/on/);
     await expect(page.locator('#gdOut')).toContainText('฿4,500');
+    await page.goto('/invest-gold.html#gold'); await page.waitForFunction(() => document.getElementById('rcEntry') && document.getElementById('rcEntry').value); await unfold(page);
     await page.fill('#rcStop', '67000'); await page.click('#rcCalcBtn');
     const res = C.riskCalc.gold({ capital: 300000, riskPct: 2, entry: 70950, stop: 67000 });
     await expect(page.locator('#rcHeadline')).toContainText(res.qty.toFixed(4));
@@ -2297,7 +2300,7 @@ test.describe('หน้า Bitcoin invest-bitcoin.html', () => {
     await expect(page.locator('#chkList li')).toHaveCount(7);
     await expect(page.locator('#chkList')).toContainText('spot');
     const d = C.simulateDCA(100, +(await page.inputValue('#dcaStart')), 15, 60);
-    await page.click('#dcaBtn');
+    await page.goto('/invest-bitcoin.html?go=dcaTitle'); await page.click('#dcaBtn');
     await expect(page.locator('#dcaValue')).toHaveText('$' + Math.round(d.value).toLocaleString('en-US'));
   });
 
@@ -2356,7 +2359,7 @@ test.describe('หน้าสลาก invest-lottery.html', () => {
     await expect(page.locator('#gbGuarRate')).toHaveValue('0.5');
     await expect(page.locator('#tierBox tr[data-ti]')).toHaveCount(2);
     await expect(page.locator('#lgBox .log-group-hd')).toHaveText('ออมสิน 3 ปี');
-    await unfold(page, '#toolsCard'); await page.click('#gbCalcBtn');
+    await page.goto('/invest-lottery.html?go=tiersCardTitle#gsb'); await unfold(page, '#toolsCard'); await page.click('#gbCalcBtn');
     const tiers = TIERS_GSB.tiers, drawsN = C.drawSchedule(new Date(2026, 9, 3), new Date(2027, 9, 3), [16]).length;
     const ev = C.evPerUnitPerDraw(tiers);
     await expect(page.locator('#gbDrawCount')).toHaveText(String(drawsN));
@@ -2365,6 +2368,7 @@ test.describe('หน้าสลาก invest-lottery.html', () => {
     await expect(page.locator('#gbTotalReturn')).toHaveText('฿' + Math.round(res.totalNet).toLocaleString('th-TH'));
     await page.fill('#cmpDepRate', '1.5'); await page.click('#cmpBtn');
     await expect(page.locator('#cmpOut')).toBeVisible();
+    await page.goto('/invest-lottery.html#gsb'); await page.waitForSelector('#lgBox .log-group-hd');
     // บันทึก state ลงคีย์ :tiers รูปแบบเดิม
     const st = await get(page, 'tanot:invest:gsblottery:tiers');
     expect(Object.keys(st).sort()).toEqual(['drawFreq', 'guarRate', 'maturity', 'purchDate', 'taxExempt', 'tiers', 'unitPrice', 'units']);
@@ -2393,11 +2397,13 @@ test.describe('หน้าสลาก invest-lottery.html', () => {
     await expect(page.locator('#lgBox .log-group-hd')).toHaveText('ธ.ก.ส. 2 ปี');
     await expect(page.locator('#gbGuarRate')).toHaveValue('0.1'); // ธ.ก.ส. ไม่มีค่าฟอร์มที่บันทึกไว้ = ค่าเริ่มต้น
     await expect(page.locator('h1')).toContainText('ธ.ก.ส.');
+    await page.goto('/invest-lottery.html?go=tiersCardTitle#baac'); await expect(page.locator('#gbPurchDate')).not.toHaveValue(''); // ยังไม่เคยคำนวณ = เติมจากชุดแรกในสมุด
     await unfold(page, '#toolsCard'); await page.fill('#gbPurchDate', '2026-10-03'); await page.fill('#gbMaturity', '2027-10-03');
     await page.fill('#tierBox tr[data-ti="0"] .t-amount', '500'); await page.fill('#tierBox tr[data-ti="0"] .t-winners', '1'); await page.fill('#tierBox tr[data-ti="0"] .t-total', '100');
     await page.click('#gbCalcBtn');
     expect((await get(page, 'tanot:invest:baaclottery:tiers')).tiers[0]).toMatchObject({ amount: 500, winners: 1, totalUnits: 100 });
     expect((await get(page, 'tanot:invest:gsblottery:tiers')).guarRate).toBe('0.5'); // ของออมสินไม่ถูกแตะ
+    await page.goto('/invest-lottery.html#baac'); await page.waitForSelector('#lgBox .log-group-hd');
     await page.click('#lotteryTabs [data-tab="gsb"]');
     await expect(page.locator('#lgBox .log-group-hd')).toHaveText('ออมสิน 3 ปี');
     await expect(page.locator('#gbGuarRate')).toHaveValue('0.5');
@@ -2432,10 +2438,11 @@ test.describe('หน้าพันธบัตร invest-gov-bond.html', () =>
   test('สมุดเดิมครบ + ตารางดอกเบี้ย · YTM ตรง InvestCalc · เพิ่ม/ลบด้วย ts รูปแบบเดิม · ไม่ออกเน็ต', async ({ page }) => {
     const { errors, hosts } = await openBond(page);
     await expect(page.locator('#lgBox .log-group-hd')).toHaveCount(2);
-    await unfold(page, '#toolsCard'); await page.fill('#bfFace', '100000'); await page.fill('#bfCoupon', '3'); await page.selectOption('#bfFreq', '2'); await page.fill('#bfPrice', '98000'); await page.fill('#bfYears', '5'); await page.click('#bfCalcBtn');
+    await page.goto('/invest-gov-bond.html?go=calcTitle'); await unfold(page, '#toolsCard'); await page.fill('#bfFace', '100000'); await page.fill('#bfCoupon', '3'); await page.selectOption('#bfFreq', '2'); await page.fill('#bfPrice', '98000'); await page.fill('#bfYears', '5'); await page.click('#bfCalcBtn');
     const y = C.solveYTM(98000, 100000, 3, 2, 5);
     await expect(page.locator('#bfYtm')).toHaveText(y.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%');
     await page.click('#cmpBtn'); await expect(page.locator('#cmpOut')).toBeVisible();
+    await page.goto('/invest-gov-bond.html');
     const before = await get(page, 'tanot:invest:govbond');
     await buy(page, '[data-buy=bond]', { name: 'ใหม่', date: '2026-10-01', maturity: '2028-10-01' });
     const after = await get(page, 'tanot:invest:govbond');
@@ -2466,7 +2473,7 @@ test.describe('หน้าแผนธุรกิจ invest-business.html', ()
     expect(after[1]).toMatchObject({ name: 'ไอเดียใหม่', startup: 30000, breakevenUnits: 100, monthlyProfitAtVol: 6000 });
     await page.locator('#bzLogBox .log-del[data-ts="' + after[1].ts + '"]').click();
     expect(JSON.parse(await page.evaluate(() => localStorage.getItem('tanot:invest:bizplan')))).toEqual(before);
-    await page.click('#bzChkBtn');
+    await unfold(page); await page.click('#bzChkBtn');
     await expect(page.locator('#bzChkResult')).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -2887,7 +2894,7 @@ test.describe('ขายทอง Bitcoin กองทุน: หน้า', () 
     await page.click('[data-sell="K-SET50"]'); await expect(page.locator('#sellPrice')).toHaveValue('12'); await page.click('[data-all]'); await page.click('#sellSave');
     await expect(page.locator('#th_lgBox [data-sell]')).toHaveCount(0);
     expect(await rows(page, 'thaifund')).toEqual([D.thaifund[1]]); expect(await rows(page, 'otherjournal')).toEqual([{ kind: 'fundTh', sym: 'K-SET50', en: 10, ex: 12, qty: 1000, pl: 2000, ts: BUY_NOW }]);
-    await page.locator('details:has(#txFromLogBtn) > summary').click(); await page.click('#txFromLogBtn'); await expect(page.locator('#txEsg')).toHaveValue('0');
+    await page.goto('/invest-fund.html?go=taxTitle#th'); await page.click('#txFromLogBtn'); await expect(page.locator('#txEsg')).toHaveValue('0');
   });
   test('กองทุนต่างประเทศ: ขายบางส่วน หน่วยกับเงินลดเท่ากัน · ชื่อในสมุดเทรดเป็นคำอ่าน', async ({ page }) => {
     await open(page, 'invest-fund.html#global'); await page.click('#gl_lgBox [data-sell]'); await page.fill('#sellQty', '50'); await page.fill('#sellPrice', '18'); await expect(page.locator('#buySum .dn')).toHaveText('\u2212฿100'); await page.click('#sellSave');
@@ -2915,6 +2922,29 @@ test.describe('ขายทอง Bitcoin กองทุน: หน้า', () 
     for (const u of ['invest-bitcoin.html', 'invest-gov-bond.html', 'invest-lottery.html#gsb']) { await page.goto('/' + u); await expect(page.locator('[data-buy]').first()).toBeVisible(); await expect(page.locator('#heldStrip')).toBeHidden(); }
     await page.goto('/invest-fund.html#th'); await expect(page.locator('#th_sum')).toBeHidden(); await expect(page.locator('#elCard')).toBeHidden();
     for (const [u, id] of [['invest-gold.html?go=dcaTitle#gold', '#dcaBtn'], ['invest-bitcoin.html?go=dcaTitle', '#dcaBtn'], ['invest-fund.html?go=taxTitle#th', '#txBtn'], ['invest-gov-bond.html?go=calcTitle', '#bfCalcBtn'], ['invest-lottery.html?go=tiersCardTitle#gsb', '#gbCalcBtn']]) { await page.goto('/' + u); await expect(page.locator(id), u).toBeVisible(); }
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('หมวดวางแผน (รอบ 6)', () => {
+  const PLAN = [['invest-fund.html?go=dcaTitle#th', 'ออมกองทุน (DCA)', '#th_calcBtn'], ['invest-fund.html?go=taxTitle#th', 'ลดหย่อนภาษีกองทุน', '#txBtn'], ['invest-gold.html?go=dcaTitle#gold', 'ออมทอง (DCA)', '#dcaBtn'], ['invest-bitcoin.html?go=dcaTitle', 'ออม Bitcoin (DCA)', '#dcaBtn'], ['invest-gov-bond.html?go=calcTitle', 'ผลตอบแทนพันธบัตร', '#bfCalcBtn'], ['invest-lottery.html?go=tiersCardTitle#gsb', 'ผลตอบแทนสลาก', '#gbCalcBtn']];
+  test('ทุกเครื่องเปิดมาเจอเครื่องคิดเลขอย่างเดียว · หน้าปกติเหลือแถวลิงก์ไปหาเครื่อง · สลับแท็บ/ภาษาแล้วยังอยู่', async ({ page }) => {
+    const errors = await prepare(page);
+    await mockProxy(page, (u) => /range=/.test(decodeURIComponent(u)) ? { body: yahooChart(275, 60000) } : { body: {} });
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [u, name, btn] of PLAN) {
+      await page.goto('/' + u); await expect(page.locator(btn), u).toBeVisible();
+      await expect(page.locator('main .card:visible'), u).toHaveCount(1); await expect(page.locator('[data-buy]:visible'), u).toHaveCount(0);
+      await expect(page.locator('h1:visible'), u).toHaveText(name); await expect(page.locator('.iv-rooms a.on')).toHaveText('วางแผน');
+      expect(await page.evaluate(() => scrollY), u).toBe(0); expect(await page.evaluate(() => document.documentElement.scrollWidth), u).toBeLessThanOrEqual(390);
+      // หน้าสินทรัพย์: ไม่มีเครื่องซ้ำ มีลิงก์ไปหา
+      await page.goto('about:blank'); await page.goto('/' + u.replace(/\?go=\w+/, '')); await expect(page.locator(btn), u).toBeHidden();
+      await expect(page.locator('main a.iv-golink:visible', { hasText: name }), u).toHaveAttribute('href', u);
+    }
+    await page.goto('about:blank'); await page.goto('/' + PLAN[0][0]); await page.click('#tab-global');
+    await expect(page.locator('#gl_calcBtn')).toBeVisible(); await expect(page.locator('main .card:visible')).toHaveCount(1); await expect(page.locator('.iv-rooms a.on')).toHaveText('วางแผน');
+    await page.evaluate(() => document.querySelector('.ome-nav') && window.OME_LANG.set('en')); await expect(page.locator('h1:visible')).toHaveText('Fund DCA'); await expect(page.locator('main .card:visible')).toHaveCount(1);
+    await page.goto('about:blank'); await page.goto('/invest-fund.html#global'); await expect(page.locator('main a.iv-golink:visible')).toHaveAttribute('href', 'invest-fund.html?go=dcaTitle#global');
     expect(errors).toEqual([]);
   });
 });

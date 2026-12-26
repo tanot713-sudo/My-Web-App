@@ -152,14 +152,14 @@
       <details class="disclosure" id="dcaBox"><summary data-i18n="dcaTitle">แผนออมทอง</summary><div class="disclosure-body stack">
     <div class="frow">
       <div class="field"><label><span data-i18n="dcaPmtLabel">ออมเดือนละ</span> <span class="unit" data-i18n="unitBaht">(บาท)</span></label><input type="number" id="dcaPmt" inputmode="numeric" value="3000"></div>
-      <div class="field"><label data-i18n="dcaUnitLabel">แสดงเป็น</label>
-        <select id="dcaUnit"><option value="baht" data-i18n="unitBahtGold">บาททองคำ</option><option value="gram" data-i18n="unitGram">กรัม</option></select></div>
       <div class="field"><label><span data-i18n="dcaYearsLabel">ระยะเวลา</span> <span class="unit" data-i18n="unitYears">(ปี)</span></label><input type="number" id="dcaYears" inputmode="numeric" value="10"></div>
-    </div>
-    <div class="frow">
-      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้…"></div>
       <div class="field"><label><span data-i18n="dcaCagrLabel">ราคาโตเฉลี่ย</span> <span class="unit" data-i18n="unitPctYear">(%/ปี)</span></label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="5"></div>
     </div>
+    <details class="disclosure"><summary data-i18n="assumeTitle">สมมติฐาน</summary><div class="disclosure-body frow">
+      <div class="field"><label><span data-i18n="dcaStartLabel">ราคาทองเริ่มต้น</span> <span class="unit" data-i18n="unitBahtPerBahtGold">(บาท)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" data-i18n-placeholder="dcaStartPh" placeholder="รอราคาวันนี้…"></div>
+      <div class="field"><label data-i18n="dcaUnitLabel">แสดงเป็น</label>
+        <select id="dcaUnit"><option value="baht" data-i18n="unitBahtGold">บาททองคำ</option><option value="gram" data-i18n="unitGram">กรัม</option></select></div>
+    </div></details>
     <div><button class="btn primary" id="dcaBtn" type="button" data-i18n="calcPlanBtn">คำนวณแผน</button></div>
 
     <div id="dcaOut" style="display:none">

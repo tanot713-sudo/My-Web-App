@@ -26,7 +26,7 @@
       crumbHome: 'การลงทุน', tabTh: 'กองทุนไทย', tabGlobal: 'กองทุนต่างประเทศ',
       pageTitleTh: 'กองทุนไทย', pageTitleGl: 'กองทุนต่างประเทศ',
       delTitle: 'ลบ',
-      dcaTitle: 'แผนทยอยซื้อ', accMLabel: 'สะสมมูลค่า/เดือน', divMLabel: 'ปันผล/เดือน',
+      dcaTitle: 'แผนทยอยซื้อ', assumeTitle: 'สมมติฐาน', splitTitle: 'แยกสะสมกับปันผล', accMLabel: 'สะสมมูลค่า/เดือน', divMLabel: 'ปันผล/เดือน',
       yearsLabel: 'ระยะเวลา', unitYears: '(ปี)', cagrLabel: 'ผลตอบแทน/ปี', unitPct: '(%)',
       feeLabel: 'ค่าธรรมเนียม/ปี', dyLabel: 'ปันผล/ปี', calcPlanBtn: 'คำนวณแผน',
       oContribLabel: 'เงินที่ใส่', oValueLabel: 'มูลค่าปลายทาง', oGainLabel: 'กำไร',
@@ -75,7 +75,7 @@
       crumbHome: 'Investing', tabTh: 'Thai funds', tabGlobal: 'Global funds',
       pageTitleTh: 'Thai funds', pageTitleGl: 'Global funds',
       delTitle: 'Delete',
-      dcaTitle: 'Buying plan', accMLabel: 'Accumulating/month', divMLabel: 'Dividend/month',
+      dcaTitle: 'Buying plan', assumeTitle: 'Assumptions', splitTitle: 'Accumulating vs dividend', accMLabel: 'Accumulating/month', divMLabel: 'Dividend/month',
       yearsLabel: 'Period', unitYears: '(years)', cagrLabel: 'Return/yr', unitPct: '(%)',
       feeLabel: 'Fee/yr', dyLabel: 'Dividend yield/yr', calcPlanBtn: 'Calculate Plan',
       oContribLabel: 'Money in', oValueLabel: 'Final value', oGainLabel: 'Gain',
@@ -154,7 +154,8 @@
     function f(id, k, unit, v, step) { return '<div class="field"><label for="' + p + id + '"><span data-i18n="' + k + '"></span>' + (unit ? ' <span class="unit" data-i18n="' + unit + '"></span>' : '') + '</label>' + inp(id, v, step) + '</div>'; }
     return '<details class="disclosure"><summary data-i18n="dcaTitle"></summary><div class="disclosure-body stack">' +
       '<div class="frow">' + f('accM', 'accMLabel', '', d.accM) + f('divM', 'divMLabel', '', d.divM) + f('years', 'yearsLabel', 'unitYears', d.years) +
-        f('cagr', 'cagrLabel', 'unitPct', d.cagr, '0.1') + f('fee', 'feeLabel', 'unitPct', d.fee, '0.01') + f('dy', 'dyLabel', 'unitPct', d.dy, '0.1') + '</div>' +
+        f('cagr', 'cagrLabel', 'unitPct', d.cagr, '0.1') + '</div>' +
+      '<details class="disclosure"><summary data-i18n="assumeTitle"></summary><div class="disclosure-body frow">' + f('fee', 'feeLabel', 'unitPct', d.fee, '0.01') + f('dy', 'dyLabel', 'unitPct', d.dy, '0.1') + '</div></details>' +
       '<div><button class="btn primary" id="' + p + 'calcBtn" type="button" data-i18n="calcPlanBtn"></button></div>' +
       '<div id="' + p + 'planOut" style="display:none">' +
         '<div class="kpi-grid">' +
@@ -162,7 +163,8 @@
           '<div class="kpi"><div class="kpi-label" data-i18n="oValueLabel"></div><div class="kpi-value grow" id="' + p + 'oValue">—</div></div>' +
           '<div class="kpi"><div class="kpi-label" data-i18n="oGainLabel"></div><div class="kpi-value" id="' + p + 'oGain">—</div></div>' +
         '</div>' +
-        '<div class="cmp">' +
+        '<div class="iv-chart" id="' + p + 'chart"></div>' +
+        '<details class="disclosure"><summary data-i18n="splitTitle"></summary><div class="disclosure-body"><div class="cmp">' +
           '<div class="col acc"><h3 data-i18n="accColTitle"></h3>' +
             '<div class="line"><span data-i18n="lineInvested"></span><span class="v" id="' + p + 'aC">—</span></div>' +
             '<div class="line"><span data-i18n="lineFinalValue"></span><span class="v" id="' + p + 'aV">—</span></div>' +
@@ -171,8 +173,7 @@
             '<div class="line"><span data-i18n="lineInvested"></span><span class="v" id="' + p + 'dC">—</span></div>' +
             '<div class="line"><span data-i18n="lineFinalValue"></span><span class="v" id="' + p + 'dV">—</span></div>' +
             '<div class="line"><span data-i18n="lineDivCumulative"></span><span class="v" id="' + p + 'dCash">—</span></div></div>' +
-        '</div>' +
-        '<div class="iv-chart" id="' + p + 'chart"></div>' +
+        '</div></div></details>' +
         '<details class="disclosure"><summary data-i18n="viewYearTableSummary"></summary><div class="disclosure-body" style="overflow-x:auto"><div id="' + p + 'yrTable"></div></div></details>' +
       '</div></div></details>';
   }
@@ -472,7 +473,7 @@
         if (isFinite(y) && y > 1900) { try { localStorage.setItem(BIRTH_KEY, String(y)); } catch (e) {} }
         renderEligibility();
       });
-      loadRules().then(fillYearSelect);
+      loadRules().then(fillYearSelect).then(doTaxFromLog); // เริ่มด้วยยอดจากสมุด ไม่ต้องกดก่อน
     }
   }
   function onTab(key) {
@@ -494,7 +495,7 @@
       var m = MK[k]; L.apply($('panel-' + k)); renderLog(m); doCalc(m, true);
       if ($(m.p + 'ddOut').style.display !== 'none') doDrawdown(m);
     });
-    if (state.th.inited) { renderRiskScale(); renderEligibility(); if ($('txOut').style.display !== 'none') doTaxCalc(); }
+    if (state.th.inited) { renderRiskScale(); renderEligibility(); if ($('txOut').style.display !== 'none') doTaxCalc(); if ($('txProjTable').innerHTML) doTaxProject(); }
   }
 
   tabsCtl = IC.tabs({ el: $('fundTabs'), page: 'fund', def: 'th', t: t,
