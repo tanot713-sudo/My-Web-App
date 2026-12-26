@@ -99,7 +99,7 @@ export function piano() {
   const press = (k, on) => { k.to = on ? 1 : 0; k.mesh.material = k.white ? (on ? hot : k.hint ? hint : ivory) : (on ? hotB : ebony); };
   const guide = (m) => keys.forEach((k) => { if (!!k.hint !== (k.m === m)) { k.hint = k.m === m; if (!k.to) press(k, false); } });
   return { g, bench, keys, press, guide, hits: keys.map((k) => k.mesh), W, x0,
-    names(mode) { keys.forEach((k) => { if (k.lab) { k.lab.visible = !!lab[mode]; if (lab[mode]) k.lab.material = lab[mode][k.wi]; } }); },
+    names(mode, only) { keys.forEach((k) => { if (k.lab) { k.lab.visible = !!lab[mode] && (!only || only.includes(k.m)); if (lab[mode]) k.lab.material = lab[mode][k.wi]; } }); },
     update(dt) { let busy = false; keys.forEach((k) => { if (Math.abs(k.a - k.to) > .002) { k.a += (k.to - k.a) * Math.min(1, dt * (k.to ? 45 : 22)); busy = true; } else k.a = k.to; k.rotation.x = k.a * (k.white ? .055 : .075); }); return busy; } };
 }
 
@@ -206,7 +206,8 @@ const glowMat = (o) => new T.MeshBasicMaterial({ color: '#6ff0c4', transparent: 
 const tag = (g, w, x, y, z, tilt = -PI / 2, h = w) => { const m = add(g, new T.PlaneGeometry(w, h).rotateX(tilt), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), x, y, z, 0); m.visible = false; return m; };
 const labels = new Map(); // ป้ายใช้ร่วมกัน ไม่สร้างภาพใหม่ทุกครั้งที่เปลี่ยนขั้น
 const chip = (txt, size) => tex(192, 128, (g) => { g.fillStyle = 'rgba(34,14,6,.86)'; g.beginPath(); g.roundRect(6, 18, 180, 92, 30); g.fill(); g.font = `600 ${size}px "IBM Plex Sans Thai",sans-serif`; g.fillStyle = '#fff0cf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 96, 70); });
-function setTag(m, txt, color, size) { m.visible = !!txt; if (!txt) return; const k = txt + color; if (!labels.has(k)) labels.set(k, color ? label(txt, color, size) : chip(txt, size)); m.material.map = labels.get(k); m.material.needsUpdate = true; }
+function setTag(m, txt, color, size) { m.visible = !!txt; if (!txt) return; const k = txt + color; if (!labels.has(k)) labels.set(k, color ? label(txt, color, size) : chip(txt, size)); if (m.material.map === labels.get(k)) return; m.material.map = labels.get(k); m.material.needsUpdate = true; }
+const tagOf = (m, mode, only) => (!only || only.includes(m) ? noteName(m, mode) : ''); // only = เฉพาะเสียงเหล่านี้ (ในด่าน: ตัวที่ต้องเล่นกับตัวถัดไป)
 
 /* ไม้ตี 2 มือ: ซ้ายตีเสียงต่ำ · hit(จุดที่หัวไม้แตะ, มือ) */
 function mallets(g, head, mat, len) {
@@ -241,7 +242,7 @@ export function ranat() {
     /** ตีลูก m · hand2 = มือที่ใช้ (0 ซ้าย 1 ขวา ไม่ส่ง = สลับมือ) */
     strike(m, hand2) { const q = bars[m - 1]; q.t = 0; sticks.hit(q.b.position.x, q.y + .1, .5, hand2); left = 1; },
     guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(i + 1); }); },
-    spot: (m) => bars[m - 1].b, names(mode) { bars.forEach((q, i) => { setTag(q.tag, noteName(i + 1, mode), '#fff0cf', mode === 'do' ? 54 : 84); }); },
+    spot: (m) => bars[m - 1].b, names(mode, only) { bars.forEach((q, i) => { setTag(q.tag, tagOf(i + 1, mode, only), '#fff0cf', mode === 'do' ? 54 : 84); }); },
     update(dt) {
       if (!left) return false; left = 0; bars.forEach((q) => { if (q.t > .3) { q.b.position.y = q.y; return; } q.t += dt; left = 1; q.b.position.y = q.y - .07 * Math.exp(-q.t * 16) * Math.cos(q.t * 60); });
       if (sticks.update(dt)) left = 1; return !!left;
@@ -266,7 +267,7 @@ export function khong() {
     /** จุดที่กล้องต้องเห็นตอนเล่น */
     frame: () => { const w = RX + .95, d = RZ + .9; return [V(-w, TOP, 0), V(w, TOP, 0), V(-w * .6, TOP, -d * .86), V(w * .6, TOP, -d * .86), V(0, TOP, -d), V(-w * .62, TOP, d * .86), V(w * .62, TOP, d * .86)]; },
     strike(m, hand) { const q = at(m); q.t = 0; sticks.hit(q.b.position.x, q.y + .28, q.b.position.z, hand); left = 1; },
-    guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(LO + i); }); }, names(mode) { bars.forEach((q, i) => setTag(q.tag, noteName(LO + i, mode), '', mode === 'do' ? 62 : 84)); },
+    guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(LO + i); }); }, names(mode, only) { bars.forEach((q, i) => setTag(q.tag, tagOf(LO + i, mode, only), '', mode === 'do' ? 62 : 84)); },
     update(dt) { if (!left) return false; left = 0; bars.forEach((q) => { if (q.t > .5) { q.b.position.y = q.y; return; } q.t += dt; left = 1; q.b.position.y = q.y - .08 * Math.exp(-q.t * 8) * Math.cos(q.t * 34); }); if (sticks.update(dt)) left = 1; return !!left; } };
 }
 
@@ -293,7 +294,7 @@ export function khim(rows, best) {
   return { g, hits, stand: new T.Group(), spot: (m) => pick(m).b, touched(c) { last = c; }, // last = แถวที่นิ้วแตะจริง
     frame: () => [V(-half(3.4) + .5, 1.6, 3.95), V(RB + .5, 1.6, 3.95), V(-half(-3.4) + .5, 2.3, -4), V(RB + .5, 2.3, -4)],
     strike(m, hand) { const q = pick(m, last); if (!q) return; q.t = 0; sticks.hit(q.x, 2.12, q.z, hand); left = 1; },
-    guide(ms) { keys.forEach((q) => { q.lit.visible = ms.includes(q.m) && pick(q.m) === q; }); }, names(mode) { keys.forEach((q) => setTag(q.tag, noteName(q.m, mode), '#3a1206', mode === 'do' ? 54 : 88)); },
+    guide(ms) { keys.forEach((q) => { q.lit.visible = ms.includes(q.m) && pick(q.m) === q; }); }, names(mode, only) { keys.forEach((q) => setTag(q.tag, only && pick(q.m) !== q ? '' : tagOf(q.m, mode, only), '#3a1206', mode === 'do' ? 54 : 88)); },
     update(dt) { if (!left) return false; left = 0; keys.forEach((q) => { if (q.t > .3) return; q.t += dt; left = 1; }); if (sticks.update(dt)) left = 1; return !!left; } };
 }
 
@@ -319,6 +320,6 @@ export function jangwa() {
   const NAME = { th: { ching: 'ฉิ่ง', chap: 'ฉับ', ting: 'ติง', thum: 'ทั่ม', jo: 'โจ๊ะ', ja: 'จ๊ะ' }, en: { ching: 'ching', chap: 'chap', ting: 'ting', thum: 'thum', jo: 'jo', ja: 'ja' } };
   return { g, parts, hits, stand: new T.Group(), guide(ids) { for (const id in parts) parts[id].lit.visible = ids.includes(id); },
     hit(id) { parts[id].t = 0; if (id === 'chap' || id === 'ching') parts[id === 'chap' ? 'ching' : 'chap'].t = 0; },
-    names(mode) { for (const id in parts) setTag(parts[id].tag, mode ? NAME[mode === 'th' ? 'th' : 'en'][id] : '', '', mode === 'th' ? 62 : 52); },
+    names(mode, only) { for (const id in parts) setTag(parts[id].tag, mode && (!only || only.includes(id)) ? NAME[mode === 'th' ? 'th' : 'en'][id] : '', '', mode === 'th' ? 62 : 52); },
     update(dt) { let busy = false; for (const id in parts) { const q = parts[id]; if (q.t > .45) { if (q.b) { q.b.position.set(0, 0, 0); q.b.rotation.z = 0; } else q.p.position.set(0, 0, 0); continue; } q.t += dt; busy = true; const e = Math.exp(-q.t * 13); if (q.b) { q.b.position.set(-q.s * .3 * e, .35 * e, 0); q.b.rotation.z = q.s * .7 * e; } else q.p.position.y = -.07 * e * Math.cos(q.t * 55); } return busy; } };
 }

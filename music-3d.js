@@ -160,7 +160,7 @@ return { has3d: true, dress, whites, get low() { return low; }, get still() { re
   octave(d) { shift(d * 7); go(); },
   /** แว่น 3D: k = ความลึก (0 = ปิด) */
   glass(k) { eyes = k ? 2 : 1; if (k) depth = k; size(); },
-  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (tuned()) made[kind].guide([].concat(m)); else P.guide([].concat(m)[0] || 0); kick(); }, names(mode) { made[kind].names(mode); kick(); },
+  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (tuned()) made[kind].guide([].concat(m)); else P.guide([].concat(m)[0] || 0); kick(); }, names(mode, only) { made[kind].names(mode, only); kick(); },
   strike(m, hand) { made[kind].strike(m, hand); kick(); },
   chord(f) { if (made[kind].chord) made[kind].chord(f); kick(); }, pluck(i) { if (made[kind].pluck) made[kind].pluck(i); kick(); }, drum(d) { made[kind].hit(d); kick(); },
   beat(ids) { ['drums', 'thai'].forEach((k) => { if (made[k]) made[k].guide(ids); }); kick(); },

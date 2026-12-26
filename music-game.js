@@ -125,6 +125,7 @@ function staff() {
 }
 function mark() {
   if (r.ev) return beatMark();
+  tags(task === 'ear' ? [] : r.notes.slice(r.cur, r.cur + 2).flatMap(targets));
   r.notes.forEach((n, i) => { const c = $('n' + i).classList; c.toggle('past', i < r.cur); c.toggle('now', i === r.cur); c.toggle('bad', r.bad.includes(i)); });
   if (task === 'ear') { const n = r.notes[r.cur]; return guide(n && step === 'read' && (!r.cur || ear.miss > 2) ? targets(n) : 0); }
   if (task !== 'quick') { const w = $('staff').clientWidth, at = xs[Math.min(r.cur, xs.length - 1)]; $('roll').style.transform = `translateX(${Math.min(0, Math.max(w * .38 - at, w - xs[xs.length - 1] - 40))}px)`; }
@@ -140,7 +141,7 @@ function flush() { if (!pend.length) return; let s = load(NOTES); const now = Da
 
 /* ── รอบเล่น ── */
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
-function stop() { timers.forEach(clearTimeout); timers = []; pair.clear(); hush(); clearTimeout(rolling); cancelAnimationFrame(loop); sched.forEach((f) => f(.02)); sched = []; tape = null; haltTake(); if (rec) endRec(); if (metro) toggleMetro(); $('count').hidden = true; letGo(); flush(); }
+function stop() { timers.forEach(clearTimeout); timers = []; soon = []; pair.clear(); hush(); clearTimeout(rolling); cancelAnimationFrame(loop); sched.forEach((f) => f(.02)); sched = []; tape = null; haltTake(); if (rec) endRec(); if (metro) toggleMetro(); $('count').hidden = true; letGo(); flush(); }
 
 /* ── กลองตามจังหวะ: เวลาทั้งหมดอิงนาฬิกาเสียง · r.ev = รอบกลอง (music-beat.js) ── */
 let loop = 0, sched = [], t0 = 0, note = null, litDrums = '', paused = false;
@@ -165,6 +166,7 @@ function beatFrame() {
   if (step === 'listen') { let n = 0; r.ev.forEach((e, i) => { if (!r.got[i] && e.t <= b) { r.got[i] = 'ok'; showDrum(e.d); n++; } }); if (n) mark(); } else if (B.sweep(r, t)) mark();
   if (b < 0) say(num(Math.min(B.LEAD, Math.max(1, B.LEAD + 1 + Math.floor(b - r.up))))); else if (note && performance.now() < note.end) say(T(note.t), note.t); else say('');
   const next = step === 'follow' ? r.ev.find((e, i) => !r.got[i]) : null; light(next ? r.ev.filter((e, i) => e.t === next.t && !r.got[i]).map((e) => e.d) : []);
+  const wait = r.ev.filter((e, i) => !r.got[i]), two = [...new Set(wait.map((e) => e.t))].slice(0, 2), ids = [...new Set(wait.filter((e) => two.includes(e.t)).map((e) => e.d))]; if (kind === 'thai' && ids.join() !== soon.join()) tags(ids);
   if (b < r.bars.length * 4 - .5 + .25 / r.spb) return;
   if (step === 'listen') return open('follow'); finish();
 }
@@ -308,6 +310,12 @@ function pads() { // ส่วนของจอที่ปุ่มบัง �
   return { t, b };
 }
 const labels = () => (mode === 'home' || mode === 'done' || (mode === 'song' && step === 'read') || view.names === 'no' ? '' : view.names === 'abc' ? 'en' : ui() === 'th' ? 'th' : 'do');
+/* ป้ายชื่อบนเครื่อง: ในด่าน = เฉพาะตัวที่ต้องเล่นตอนนี้กับตัวถัดไป (soon) · เล่นอิสระ = ครบทุกตัว (null) */
+let soon = [];
+function tags(ids = soon) {
+  soon = ids; const only = mode === 'song' ? soon : null, named = kind === 'piano' || tuned();
+  if (st) { if (named || kind === 'thai') st.names(labels(), only); } else if (named) $('keys2d').querySelectorAll('.mu-key').forEach((b) => { b.textContent = !only || only.includes(+b.dataset.m) ? b.dataset.n || '' : ''; });
+}
 const DEEP = { d1: .018, d2: .03, d3: .045 }, G = glasses($('musicGame'), () => { deep(); if (mode === 'song') { staff(); mark(); } });
 function draw(jump) {
   const home = mode === 'home', free = mode === 'free', play = mode === 'song', cls = document.body.classList, drums = kind === 'drums', pedal = play && drums && !!st && B.used(r.bars).includes('kick');
@@ -320,7 +328,7 @@ function draw(jump) {
   document.title = T('title') + ' | Tanot'; pill(); if (home) path(); if (mode === 'done') card();
   if (st) {
     st.dress(look()); st.frame({ bars: tuned() ? reach() : undefined, kind, playing: play || (free && !spinning) || mode === 'done', song: play, low }, pads, jump);
-    if (!play) st.beat([]); if (kind === 'piano') { st.names(labels()); st.guide(play ? lit : 0); } if (tuned()) { st.names(labels()); st.guide(play ? lit : 0); } if (kind === 'thai') st.names(labels()); if (strung()) st.chord((free && !spinning) || (play && task !== 'ear') ? shape() : null);
+    if (!play) st.beat([]); if (kind === 'piano' || tuned()) st.guide(play ? lit : 0); tags(); if (strung()) st.chord((free && !spinning) || (play && task !== 'ear') ? shape() : null);
   } else keys();
 }
 function path() {
@@ -337,10 +345,10 @@ function card() {
 }
 function keys() { // คีย์ 2 มิติ
   const box = $('keys2d'); box.classList.toggle('bars', tuned()); box.hidden = !ready || mode === 'home' || mode === 'done'; if (box.hidden) return; let out = ''; const lab = labels(); box.classList.toggle('pads', !!KITS[kind]); box.classList.toggle('two', kind === 'thai' || strung()); litDrums = '';
-  if (tuned()) { const [a, b] = reach(); for (let m = a; m <= b; m++) out += `<div class="mu-key" data-m="${m}" style="--k:${m - a}">${!lab ? '' : lab === 'th' ? H.letter(m) : NAMES[lab === 'en' ? 'abc' : 'en']['cdefgab'[(m + 3) % 7]]}</div>`; box.innerHTML = out; return guide(lit); }
+  if (tuned()) { const [a, b] = reach(); for (let m = a; m <= b; m++) out += `<div class="mu-key" data-m="${m}" style="--k:${m - a}" data-n="${!lab ? '' : lab === 'th' ? H.letter(m) : NAMES[lab === 'en' ? 'abc' : 'en']['cdefgab'[(m + 3) % 7]]}"></div>`; box.innerHTML = out; tags(); return guide(lit); }
   if (KITS[kind]) { box.innerHTML = (mode === 'song' && kind === 'drums' ? B.used(r.bars) : KITS[kind]).map((d) => `<div class="mu-pad" data-d="${d}">${strung() ? `<svg class="ome-icon"><use href="icons.svg#i-arrow-${d === 'd' ? 'down' : 'up'}"/></svg>` : drumName(d)}</div>`).join(''); return; }
-  for (let i = 0; i < whites(); i++) { const m = midi(low + i), p = 'c.d.ef.g.a.b'[m % 12]; out += `<div class="mu-key" data-m="${m}">${lab ? (lab === 'en' ? NAMES.abc : NAMES[lab === 'th' ? 'th' : 'en'])[p] : ''}</div>`; if (i < whites() - 1 && p !== 'e' && p !== 'b') out += `<div class="mu-key black" data-m="${m + 1}"></div>`; }
-  box.innerHTML = out; guide(lit);
+  for (let i = 0; i < whites(); i++) { const m = midi(low + i), p = 'c.d.ef.g.a.b'[m % 12]; out += `<div class="mu-key" data-m="${m}" data-n="${lab ? (lab === 'en' ? NAMES.abc : NAMES[lab === 'th' ? 'th' : 'en'])[p] : ''}"></div>`; if (i < whites() - 1 && p !== 'e' && p !== 'b') out += `<div class="mu-key black" data-m="${m + 1}"></div>`; }
+  box.innerHTML = out; tags(); guide(lit);
 }
 /* หน้าเปลี่ยนด้วย # เพื่อให้ปุ่มย้อนกลับของเครื่องพากลับหน้าเลือกด่าน */
 function setTrack(k) { view.track = LISTS[k] ? k : 'piano'; kind = view.track; stage = C.nextStage(load(PLAY), list()); last = null; }

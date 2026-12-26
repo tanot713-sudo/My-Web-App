@@ -123,7 +123,8 @@ test('ด่าน 1: ฟัง → เล่นตาม → อ่านเอ
   await expect(page.locator('#steps [aria-pressed="true"]')).toHaveText('ฟัง');
   await expect(page.locator('#steps [aria-pressed="true"]')).toHaveText('เล่นตาม', { timeout: 15000 }); // ฟังจบแล้วไปต่อเอง
   await expect(page.locator('.mu-key.lit')).toHaveAttribute('data-m', '60');
-  await play(page, tune(0));
+  const shown = () => page.locator('.mu-key').evaluateAll((e) => e.map((b) => b.textContent).filter(Boolean)); // ป้ายขึ้นเฉพาะตัวนี้กับตัวถัดไป
+  expect(await shown()).toEqual(['โด']); await page.keyboard.press('KeyA'); await expect.poll(shown).toEqual(['โด', 'เร']); await play(page, tune(0).slice(1));
   await expect(page.locator('#dTitle')).toHaveText('เล่นตามครบแล้ว');
   expect(await read(page, PLAY)).toBeNull(); // เล่นตามยังไม่นับว่าผ่าน
   await page.click('#dNext');
