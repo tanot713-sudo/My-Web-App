@@ -200,7 +200,7 @@ const openSheet = async (page, name, rows) => {
   await page.setInputFiles('#fileInput', xl(name + '.xlsx', rows));
   await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length);
   if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn');
-  await expect(page.locator('#rdView .rv-kpi').first()).toBeVisible();
+  await expect(page.locator('#rdView :is(.rv-kpi,.kp-gv)').first()).toBeVisible();
 };
 const at = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h || 9));
 const MNT = [['เลขที่ใบงาน', 'ประเภทงาน', 'รหัสอุปกรณ์', 'ประเภทอุปกรณ์', 'ความเร่งด่วน', 'วันที่แจ้ง', 'กำหนดเสร็จ', 'เริ่มจริง', 'เสร็จจริง', 'Downtime', 'ค่าอะไหล่', 'สถานะ', 'ผู้รับผิดชอบ', 'จังหวัด', 'สถานที่', 'อาคาร', 'ชั้น', 'ห้อง'],
@@ -253,7 +253,7 @@ test('ทุกแบบรายงานเปิดได้ และไม�
   for (const k of ['project', 'legal', 'risk', 'finance', 'reading', 'safety', 'hr', 'itops', 'kpidashboard', 'organizational']) {
     await openSheet(page, k, rdSheet(k));
     await page.evaluate((v) => { const A = window.TanotDashboard; A.getState().domainOverride = v; A.renderDashboard(); }, k);
-    await expect(page.locator('#rdView .rv-kpi').first(), k).toBeVisible();
+    await expect(page.locator('#rdView :is(.rv-kpi,.kp-gv)').first(), k).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), k).toBeLessThanOrEqual(0);
     await page.click('#backHomeBtn');
   }
@@ -895,6 +895,62 @@ test('แดชบอร์ดงานไอที: ตั้งเวลาแ
   }
   await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'IT' }).click()]);
   expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['งานไอที']; return [s.A1.v, s.F2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['เลขที่แจ้ง', '16/09/2026 09:00']); expect(errs).toEqual([]);
+});
+
+const KPH = ['ตัวชี้วัด', 'หมวด', 'เดือน', 'เป้าหมาย', 'ผลจริง', 'หน่วย', 'น้ำหนัก', 'ทิศทาง', 'ความถี่', 'ผู้รับผิดชอบ', 'วิธีคิดผลทั้งปี'];
+/* ตอนนี้ = 10 ต.ค. 2026 · ส.ค.–ก.ย. · ขาย 40% ส.ค. 110 ก.ย. 80 · ร้องเรียน 40% (น้อยยิ่งดี) 8→16 · งบ 10% รายไตรมาส มีผล ก.ย. */
+const KP = (mo) => [KPH, ['ขาย', 'การเงิน', mo(8), 100, 110, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก'], ['ขาย', 'การเงิน', mo(9), 100, 80, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก'], ['ร้องเรียน', 'ลูกค้า', mo(8), 8, 8, 'เรื่อง', 40, 'น้อยยิ่งดี', 'รายเดือน', 'ลับบี', null], ['ร้องเรียน', 'ลูกค้า', mo(9), 8, 16, 'เรื่อง', 40, 'น้อยยิ่งดี', 'รายเดือน', 'ลับบี', null], ['งบ', 'การเงิน', mo(9), 50, 50, '%', 10, 'มาก', 'รายไตรมาส', 'ลับเอ', 'เฉลี่ย']];
+const thMo = (k) => ({ 8: 'ส.ค. 69', 9: 'ก.ย. 69', 10: 'ต.ค. 69' }[k]);
+
+test('ตัวชี้วัด: อ่านเดือน นับเฉพาะเดือนล่าสุด ผลทั้งปี และผลในไฟล์ชนะผลที่ใส่ในเว็บ', () => {
+  const now = new Date(2026, 9, 10), mm = (v, y) => { const k = M.kpMonth(v, y || '', now); return k == null ? null : [Math.floor(k / 12), (k % 12) + 1].join('-'); };
+  expect(['พ.ย. 69', 'พฤศจิกายน 2569', '2026-11', '11/2569', 'Nov 26', 'กย 69', 'ก.พ.69', 'มิ.ย. 2569', 'ไตรมาส 3 2569', 'Q1 2026', 'พ.ย.', 'ก.ย.', 'รวม'].map((v) => mm(v))).toEqual(['2026-11', '2026-11', '2026-11', '2026-11', '2026-11', '2026-9', '2026-2', '2026-6', '2026-9', '2026-3', '2025-11', '2026-9', null]);
+  expect([mm('ต.ค.', '2569'), mm(3, '2026'), mm(new Date(2026, 1, 5)), mm(new Date(2026, 7, 31, 23, 59, 56))]).toEqual(['2026-10', '2026-3', '2026-2', '2026-9']);
+  const m = tbl(KP(thMo), null, now), val = () => m.kpis.map((k) => M.value(m, k, m.rows, null)), Y = 2026 * 12; expect(m.tpl).toBe('kpidashboard'); expect(m.kpDated).toBe(true);
+  /* ก.ย.: ขาย 80 ร้องเรียน 50 งบ 100 → (40×80 + 40×50 + 10×100) / 90 */
+  M.kpSet(m, null); expect(val().map((v) => +v.toFixed(2))).toEqual([68.89, 1, 0, 2]); M.kpSet(m, { at: 'm' + (Y + 7) }); expect(val()).toEqual([100, 2, 0, 0]);
+  /* ทั้งปี: ขาย 190/200 = 95 งบ 100 · ร้องเรียนยังไม่เลือกวิธี ไม่นับ · เลือกบวก = 16/24 */
+  M.kpSet(m, { at: 'y2026' }); expect(+val()[0].toFixed(2)).toBe(96); expect(val().slice(1)).toEqual([1, 1, 0]); M.kpSet(m, { at: 'y2026', a: { ร้องเรียน: 'sum' } }); expect(+val()[0].toFixed(2)).toBe(82.96);
+  const q = M.kpList(m.rows).A[0], y = M.kpYear(q, 2026, Y + 8, 'sum'); expect([y.act, y.tg, y.full, y.est, y.left, y.need]).toEqual([190, 200, 1200, true, 10, 1010]);
+  const w = KP(thMo); w[0] = w[0].concat('เป้าทั้งปี'); w[1] = w[1].concat(1000); const z = M.kpList(tbl(w, null, now).rows).A[0]; expect(M.kpYear(z, 2026, Y + 8, 'sum')).toMatchObject({ full: 1000, est: false, need: 810 });
+  /* เป้าเป็นศูนย์และน้อยยิ่งดี: ไม่มีเลย = ครบ มีหนึ่ง = 0 ไม่ใช่ Infinity */
+  const o = tbl([KPH, ['อุบัติเหตุ', '', thMo(8), 0, 0, '', 1, 'น้อย'], ['อุบัติเหตุ', '', thMo(9), 0, 1, '', 1, 'น้อย']], 'kpidashboard', now); expect(o.rows.map((x) => x.r)).toEqual([100, 0]);
+  /* ชื่อเดียวกันสองคนในเดือนเดียว = คนละตัว */
+  expect(M.kpList(tbl([KPH, ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'เอ'], ['ขาย', 'ก', thMo(9), 1, 1, '', 1, '', '', 'บี']], 'kpidashboard', now).rows).A.length).toBe(2);
+  /* ผลที่ใส่ในเว็บแพ้ผลในไฟล์ ไม่ว่าแถวไหนมาก่อน */
+  m.rows[0].raw.__add = ['x']; m.rows.push(Object.assign({}, m.rows[0], { act: 5, raw: {} })); expect(M.kpList(m.rows).A[0].h[Y + 7].act).toBe(5); m.rows.reverse(); expect(M.kpList(m.rows).A.find((a) => a.t === 'ขาย').h[Y + 7].act).toBe(5);
+});
+
+test('แดชบอร์ดตัวชี้วัด: ช่วงสี ใส่ผล แผนแก้ เลือกงวด ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
+  const errs = []; page.on('pageerror', (e) => errs.push(e.message)); /* Chromium รุ่นก่อนๆ ปัดเขตเวลาเป็นนาทีเต็ม ทำให้ SheetJS อ่านวันที่ช้าไป 4 วินาที — บังคับให้เทสต์เจอทุกเครื่อง */
+  await page.addInitScript(() => { const o = Date.prototype.getTimezoneOffset; Date.prototype.getTimezoneOffset = function () { return Math.trunc(o.call(this)); }; });
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'ตัวชี้วัด', KP(thMo));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), card = (t) => V.locator('.card').filter({ has: page.locator('h2,h3', { hasText: t }) }), at = V.locator('[data-kpat]'), row = (t) => V.locator('.rv-li[data-val="' + t + '"]');
+  await expect(T.locator('[data-sec]')).toHaveText(['ภาพรวม', 'ตัวชี้วัด', 'แนวโน้ม', 'หมวดและผู้ดูแล']); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(V.locator('.kp-gv')).toContainText('68.9%'); await expect(V.locator('.kp-gv .pill')).toHaveCount(0); await expect(V.locator('.kp-g .z')).toHaveCount(1); // ยังไม่ตั้งช่วงสี ไม่ตัดสิน
+  await expect(V.locator('.kp-al')).toContainText('น้ำหนักรวมได้ 90%'); await expect(card('ดึงคะแนนลง').locator('.rv-li').first()).toContainText('ร้องเรียน');
+  await card('คะแนนรวม ก.ย.').locator('[data-a="kpset"]').click(); await F.getByLabel('สีเหลืองตั้งแต่').fill('90'); await F.getByLabel('สีเขียวตั้งแต่').fill('80'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ต้องมากกว่าสีเหลือง'); await F.getByLabel('สีเหลืองตั้งแต่').fill('60'); await ok.click(); await expect(V.locator('.kp-gv .pill')).toHaveText('เฝ้าดู'); await expect(V.locator('.kp-g .z')).toHaveCount(3);
+  /* แผนแก้ + เตือนวันก่อนครบกำหนด 9:00 */
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (k, i) => { window.__p.push([k, i]); return Promise.resolve(); } }; });
+  await card('แผนแก้').locator('.rv-li').filter({ hasText: 'ร้องเรียน' }).click(); await F.getByLabel('สาเหตุ').fill('ของช้า'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ใส่แผนแก้'); await F.getByLabel('แผนแก้').fill('เพิ่มคนส่ง'); await F.getByLabel('เสร็จภายใน').fill('2026-10-20'); await ok.click(); await expect(card('แผนแก้')).toContainText('อีก 10 วัน');
+  await V.locator('[data-a="bell"]').click(); const al = () => page.evaluate(() => { const r = window.__p[window.__p.length - 1]; return [r[0], r[1].map((i) => [i.id, i.due_at])]; }); expect(await al()).toEqual(['report-kpi', [['kp|ร้องเรียน', Date.UTC(2026, 9, 19, 2)]]]); await V.locator('[data-a="bell"]').click(); expect(await al()).toEqual(['report-kpi', []]);
+  /* ใส่ผล ต.ค. (งบเป็นรายไตรมาส ไม่ถาม) */
+  await V.locator('.kp-bar [data-a="kpin"]').click(); await expect(F.locator('[data-f] input')).toHaveCount(2); const sale = F.getByLabel('ขาย'); await expect(sale).toHaveAttribute('placeholder', 'เป้า 100'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('อย่างน้อยหนึ่งตัว'); await sale.fill('เยอะ'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('ตัวเลข'); await sale.fill('1,20'); await ok.click();
+  await expect(at.locator('option:checked')).toHaveText('ต.ค. 69'); await expect(V.locator('.kp-al')).toContainText('ใส่ผลแล้ว 1 จาก 2 ตัว'); await expect(V.locator('.kp-gv .pill')).toHaveCount(0); await expect(V.locator('.kp-gv')).toContainText('คิดจาก');
+  await V.locator('.kp-al [data-a^="kpin"]').click(); await expect(F.getByLabel('ขาย')).toHaveValue('120'); await F.getByLabel('ขาย').fill('130'); await F.getByLabel('ร้องเรียน').fill('4'); await ok.click(); await expect(V.locator('.kp-al')).not.toContainText('ใส่ผลแล้ว'); expect(await page.evaluate(() => window.TanotDashboard.getState().rows.length)).toBe(7);
+  /* แนวโน้ม ย้อนหลัง ทั้งปี */
+  await T.locator('[data-sec="kt"]').click(); await expect(V.locator('.kp-hm tbody tr').first().locator('td')).toHaveText(['110', '80', '130']); await at.selectOption({ label: 'ก.ย. 69' }); await expect(card('แย่ลงจากงวดก่อน')).toContainText('ร้องเรียน'); await T.locator('[data-sec="kv"]').click(); await expect(V.locator('.kp-gv')).toContainText('68.9%');
+  await at.selectOption({ label: 'ทั้งปี 2569' }); await expect(V.locator('.kp-al')).toContainText('อีก 1 ตัวยังไม่ได้เลือกวิธีคิดผลทั้งปี'); await V.locator('.kp-al [data-a="kpset"]').click(); await F.getByLabel('ร้องเรียน').selectOption('sum'); await ok.click(); await expect(V.locator('.kp-al')).not.toContainText('ยังไม่ได้เลือก'); await T.locator('[data-sec="kl"]').click(); await row('ขาย').click(); await expect(F).toContainText('320 / 300 บาท'); await expect(F).toContainText('ต้องทำอีก'); await expect(F).toContainText('เหลือ 9 งวด'); await page.keyboard.press('Escape');
+  /* ไฟล์ใหม่มีผล ต.ค. ของขายแล้ว = ใช้ของไฟล์ · ของร้องเรียนที่ใส่ในเว็บยังอยู่ · แผนแก้และช่วงสียังอยู่ */
+  const n = KP(thMo).concat([['ขาย', 'การเงิน', thMo(10), 100, 90, 'บาท', 40, 'มาก', 'รายเดือน', 'ลับเอ', 'บวก']]); await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', xl('ใหม่.xlsx', n)); await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+  await at.selectOption({ label: 'ต.ค. 69' }); await T.locator('[data-sec="kl"]').click(); await expect(row('ขาย').locator('.kp-v')).toHaveText('90'); await expect(row('ร้องเรียน').locator('.kp-v')).toHaveText('4'); await at.selectOption({ label: 'ก.ย. 69' }); await T.locator('[data-sec="kv"]').click(); await expect(card('แผนแก้')).toContainText('เพิ่มคนส่ง'); await expect(V.locator('.kp-gv .pill')).toHaveText('เฝ้าดู');
+  await row('ร้องเรียน').first().click(); await F.getByLabel('แก้เสร็จแล้ว').check(); await ok.click(); await expect(card('แผนแก้')).not.toContainText('เพิ่มคนส่ง'); await row('ร้องเรียน').first().click(); await expect(F).toContainText('แผนที่ทำเสร็จแล้ว'); await page.keyboard.press('Escape');
+  await expect(page.locator('#viewTabs [data-view="client"]')).toHaveText('ฉบับผู้บริหาร'); await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('คะแนนรวม ก.ย. 69 68.9%'); await expect(C).toContainText('ตัวที่ต่ำกว่าเป้า'); await expect(C).not.toContainText('ลับ'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  /* ไฟล์แบบเดิมไม่มีเดือน: ไม่มีแนวโน้ม ไม่มีตัวเลือกงวด */
+  await openSheet(page, 'ครั้งเดียว', [['KPI Name', 'Weight', 'Target', 'Actual', 'Direction'], ['A', 60, 10, 10, 'Higher'], ['B', 40, 10, 5, 'Higher']]); await page.click('#viewTabs [data-view="dashboard"]'); await expect(V.locator('.kp-gv')).toContainText('80%'); await expect(at).toHaveCount(0); await expect(T.locator('[data-sec="kt"]')).toHaveCount(0);
+  for (const en of [false, true]) { await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportKpi.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d + 324e5) : v)))); await page.click('#viewTabs [data-view="dashboard"]'); await expect(T.locator('button')).toHaveCount(4); await expect(V.locator('.kp-al')).toHaveCount(0); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); }
+  await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'KPI' }).click()]); expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['ตัวชี้วัด']; return [s.B1.v, s.C2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['หมวด', '01/06/2026']);
+  /* วันที่ 1 เวลา 00:00 ในไฟล์จริงต้องไม่หล่นไปเดือนก่อน */
+  await page.setInputFiles('#fileInput', { name: 'แม่แบบ.xlsx', mimeType: 'application/octet-stream', buffer: require('fs').readFileSync(await dl.path()) }); await page.waitForFunction(() => document.querySelector('#importDlg[open]') || document.querySelector('#rdView').children.length); if (await page.locator('#importDlg[open]').count()) await page.click('#confirmHeaderBtn'); await expect(at.locator('option:checked')).toHaveText('ก.ย. 69'); await expect(at.locator('optgroup').nth(1).locator('option')).toHaveText(['ก.ย. 69', 'ส.ค. 69', 'ก.ค. 69', 'มิ.ย. 69']); expect(errs).toEqual([]);
 });
 
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
