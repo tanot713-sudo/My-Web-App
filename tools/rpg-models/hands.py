@@ -185,6 +185,9 @@ def apply(rig, side, name, other=None, k=0.0):
         pb.rotation_quaternion = q.slerp(local(b), k) if b else q
 
 
+LEFT = {"k_cleave": "open", "k_bash": "fist", "k_cry": "fist", "k_slam": "fist"}  # มือซ้ายของท่าสกิล (skills.py)
+
+
 def held(wear, action, i):
     """รูปมือ (ซ้าย, ขวา) ของชุดที่สวม ณ เฟรมเกมที่ i"""
     arm = next((w for w in wear if w in HANDLE), None)
@@ -193,7 +196,7 @@ def held(wear, action, i):
         if action == "atk_bow":
             return left, "fist" if 0.5 <= i < 4.5 else "open" if i < 5.5 else "relax"
         return left, "relax"
-    left = "fist" if arm == "royal_arms" else "open" if action == "atk_staff" and 2 < i < 6.5 else "loose" if action in ("atk", "walk", "hit") else "relax"
+    left = LEFT.get(action, "fist" if arm == "royal_arms" else "open" if action == "atk_staff" and 2 < i < 6.5 else "loose" if action in ("atk", "walk", "hit") else "relax")
     return left, arm or "relax"
 
 

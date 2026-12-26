@@ -50,6 +50,18 @@
   }
   function loadHero(scene, look) { scene.load.atlas(look, api.base + "sprites/hero/" + look + ".webp", api.base + "sprites/hero/" + look + ".json"); }
 
+  // ท่าสกิลของตัวผู้เล่น: [ms ของแต่ละเฟรม, เฟรมปะทะ] ตรงกับ SKILLS ใน tools/rpg-models/skills.py · ผลรวมก่อนเฟรมปะทะ = FEEL.SKILL_HIT (ท่าบัฟไม่มีดาเมจ ง้างได้นานกว่า)
+  // ชีทแยก <look>_sk โหลดตามหลังชุดที่สวม · ชุด/อาวุธที่ยังไม่มีชีทใช้ท่าโจมตีธรรมดา
+  const SKILL_POSE = {
+    k_cleave: [[44, 28, 28, 34, 36, 40, 50, 64, 64, 58, 56, 54], 3],
+    k_bash: [[42, 38, 76, 64, 60, 56, 56, 54, 54], 2],
+    k_cry: [[56, 56, 44, 60, 100, 100, 100, 70, 60, 56, 54], 3],
+    k_slam: [[44, 28, 28, 90, 110, 90, 64, 60, 56, 54, 54], 3],
+  };
+  const SKILL_SHEETS = ["f_base_sword_sk", "f_ar_sword_sk"], POSE_CLASS = { knight: "k_" };
+  const skillSheet = (classId, look) => (POSE_CLASS[classId] && SKILL_SHEETS.includes(look + "_sk") ? look + "_sk" : null);
+  const skillPoses = (classId) => Object.keys(SKILL_POSE).filter((id) => id.startsWith(POSE_CLASS[classId]));
+
   // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_<ลาย>.webp
   // 64px/เมตรเท่าตัวผู้เล่น จึงวาดที่ HERO.scale เสมอ · ชื่อเฟรมลงท้าย _s = เงาบนพื้น (ครึ่งความละเอียด)
   const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" }, snow: { base: "env_snow_base" }, desert: { base: "env_desert_base" }, swamp: { base: "env_swamp_base", water: "env_swamp_water" }, way: {} }; // way = คบไฟปากช่องเขา + ผลึก (ทุกไบโอม)
@@ -141,6 +153,6 @@
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -1,5 +1,5 @@
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
-require("../rpg-sprites.js");
+require("../rpg-sprites.js"); require("../rpg-fx.js");
 const S = globalThis.RpgSprites, DIR = path.join(__dirname, "../assets/rpg/sprites/hero");
 const look = (cls, w, b, h) => S.heroLook(cls, { weapon: w && { base: w }, body: b && { base: b }, helm: h && { base: h } });
 
@@ -17,4 +17,22 @@ test("ทุกชุด × อาวุธมีชีท ครบทุกเ
     assert.equal(j.origin[1], S.HERO.origin, k);
     for (let d = 0; d < 8; d++) for (const a of ["idle", "walk", "atk"]) S.heroFrames(k, a, d).forEach((f) => assert.ok(j.frames[f], f));
   }
+});
+test("ท่าสกิล: ชีทครบทุกเฟรม เฟรมปะทะตรงเวลาดาเมจ", () => {
+  const F = require("../rpg-core.js").FEEL.SKILL_HIT, KIND = { k_cleave: "cleave", k_bash: "bash", k_slam: "slam" }; // k_cry ไม่มีดาเมจ
+  for (const [id, [ms, hit]] of Object.entries(S.SKILL_POSE)) if (KIND[id]) assert.equal(ms.slice(0, hit).reduce((a, b) => a + b, 0), F[KIND[id]], id);
+  assert.equal(S.skillSheet("knight", "f_base_sword"), "f_base_sword_sk");
+  assert.equal(S.skillSheet("mage", "f_base_sword"), null);
+  for (const k of S.SKILL_SHEETS) {
+    const j = JSON.parse(fs.readFileSync(path.join(DIR, k + ".json"), "utf8")), size = fs.statSync(path.join(DIR, k + ".webp")).size;
+    assert.ok(size < 1048576, `${k} ${size}`); assert.ok(j.meta.size.w * j.meta.size.h * 4 <= 16 * 1048576, k);
+    assert.equal(j.origin[1], S.HERO.origin, k);
+    for (const id of S.skillPoses("knight")) for (let d = 0; d < 8; d++) S.SKILL_POSE[id][0].forEach((_, i) => assert.ok(j.frames[`${k}_${id}_${d}_${i}`], `${k}_${id}_${d}_${i}`));
+  }
+});
+test("เอฟเฟกต์: ทุกชุดมีไฟล์ และทุกเฟรมที่เกมเรียกมีจริง", () => {
+  const F = globalThis.RpgFx, all = {};
+  for (const s of F.SETS) Object.assign(all, JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/${s}.json`), "utf8")).frames);
+  for (const [n, c] of Object.entries(F.FRAMES)) for (let i = 0; i < c; i++) assert.ok(all[`${n}_${i}`], `${n}_${i}`);
+  for (const n of ["crest_0", "crest_1", "crest_2", "crest_3", "crack_0", "crack_1", "yant_0", "spark_0", "spark_1", "rock_5"]) assert.ok(all[n], n);
 });

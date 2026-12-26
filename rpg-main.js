@@ -1267,7 +1267,7 @@
     const failed = [];
     this.load.on("loaderror", (f) => { failed.push(f.key + " → " + f.src); console.error("[asset] failed to load:", f.key, f.src); });
     this.load.on("complete", () => { window.__dbg("load complete, failed " + failed.length + " files"); });
-    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook());
+    RpgSprites.preload(this); RpgSprites.loadHero(this, wantedLook()); RpgFx.load(this, "hit");
   }
 
 
@@ -1485,7 +1485,7 @@
   let myDir = 2;
   const SIZE_BOOST = 1.0; // ขยายตัวละคร/มอนสเตอร์ให้สมสัดส่วนกับต้นไม้และอาคาร
   // ---- ตัวผู้เล่น: ภาพเปลี่ยนตามชุด/หมวก/อาวุธที่สวม ----
-  let heroLoading = null;
+  let heroLoading = null, fx = null; // fx = เอฟเฟกต์จากแผ่นภาพ (rpg-fx.js)
   const wantedLook = () => RpgSprites.heroLook(myChar.classId, myChar.gear && myChar.gear.eq);
   function makeHero(sc) {
     const sprite = sc.add.sprite(0, 0, buildCharTexture(sc, myChar.classId)).setOrigin(0.5, 1).setScale(0.5);
@@ -1504,7 +1504,25 @@
     Object.assign(myBody, { look, classId: cls, isReal: true, attackUntil: 0 });
     sp.setTexture(look, RpgSprites.heroFrames(look, "idle", myBody.dir)[0]).setOrigin(0.5, H.origin).setScale(H.scale * SIZE_BOOST); sp.y = 0;
     // คืนหน่วยความจำของชุดเก่า หลังเงาวิ่ง (ghostTrail) ที่ยังใช้ภาพเดิมหายหมดแล้ว
-    if (old && old !== look) scene.time.delayedCall(1500, () => { if (myBody.look !== old && heroLoading !== old) scene.textures.remove(old); });
+    if (old && old !== look) scene.time.delayedCall(1500, () => { if (myBody.look !== old && heroLoading !== old) for (const k of [old, old + "_sk"]) if (scene.textures.exists(k)) scene.textures.remove(k); });
+    syncSkillArt();
+  }
+  // ท่าสกิล + เอฟเฟกต์ประจำอาชีพ โหลดตามหลังชุดที่สวม · ระหว่างรอ/โหลดไม่ขึ้น = ท่าโจมตีธรรมดากับเส้นแสงชั่วคราว
+  const skillTried = {};
+  function syncSkillArt() {
+    const cls = myChar.classId, sheet = RpgSprites.skillSheet(cls, myBody.look), set = RpgFx.BY_CLASS[cls], T = scene.textures, need = [];
+    for (const id of RpgSprites.skillPoses(cls)) for (let d = 0; d < 8; d++) {
+      const key = `${cls}_atk_${id}_${d}`, ms = RpgSprites.SKILL_POSE[id][0];
+      if (scene.anims.exists(key)) scene.anims.remove(key);
+      if (sheet && T.exists(sheet)) scene.anims.create({ key, frameRate: 1000, frames: ms.map((t, i) => ({ key: sheet, frame: `${sheet}_${id}_${d}_${i}`, duration: t - 1 })) }); // Phaser บวก 1 ms ของ frameRate ให้ทุกเฟรม
+    }
+    if (sheet && !T.exists(sheet)) need.push([sheet, () => RpgSprites.loadHero(scene, sheet)]);
+    if (set && !T.exists("fx_" + set)) need.push(["fx_" + set, () => RpgFx.load(scene, set)]);
+    const go = need.filter(([k]) => !(skillTried[k] > Date.now()));
+    if (!go.length) return;
+    go.forEach(([k, load]) => { skillTried[k] = Date.now() + 20000; load(); }); // โหลดไม่ขึ้น = ลองใหม่ตอนเปลี่ยนชุดครั้งหน้า
+    scene.load.once("complete", () => { if (myBody.isReal) syncSkillArt(); });
+    scene.load.start();
   }
   // ให้ภาพตรงกับของที่สวม: ชุดที่ยังไม่มีในเครื่องโหลดก่อนแล้วค่อยสลับ (โหลดไม่ขึ้น = คงภาพเดิม)
   function syncHero() {
@@ -3188,7 +3206,7 @@
       fallingLeaves.push({ leaf, baseX: p.x, topY: p.y - 60, bottomY: p.y, phase: Math.random() * Math.PI * 2, speed: 0.15 + Math.random() * 0.15 });
     }
 
-    myBody = makeHero(this); syncHero();
+    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY) }; }, () => lowFx); syncHero();
     myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
     placeAt(myBody, myLabel, myX, myY);
 
@@ -3487,8 +3505,15 @@
     lungeTw = scene.tweens.add({ targets: sp, x: v[0] * px, y: v[1] * px * 0.55, duration: 60, yoyo: true, ease: "Quad.easeOut", onComplete: () => { lungeTw = null; } });
   }
   // ท่าโจมตีตามทิศ (ทุกอาชีพ): เริ่มที่เฟรมง้างสุด เฟรมปะทะตรงกับเวลาดาเมจ แล้วเป็นท่าเก็บที่เดิน/สกิล/กลิ้งตัดได้
-  function playAttackAnim(hitMs) {
-    const cls = myChar.classId, key = `${cls}_atk_${myDir}`, sp = myBody.spriteRef, A = FEEL.ANIM;
+  // skill = ใช้ท่าของสกิลนั้น (เวลาต่อเฟรมอยู่ใน RpgSprites.SKILL_POSE) ถ้าชีทมาแล้ว
+  function playAttackAnim(hitMs, skill) {
+    const cls = myChar.classId, key = `${cls}_atk_${myDir}`, sp = myBody.spriteRef, A = FEEL.ANIM, pose = `${cls}_atk_${skill}_${myDir}`;
+    if (skill && myBody.isReal && scene.anims.exists(pose)) {
+      if (lungeTw) { lungeTw.stop(); lungeTw = null; sp.x = 0; sp.y = 0; }
+      const now = Date.now(); myBody.hitAt = now + Math.min(hitMs, 100); myBody.attackUntil = now + RpgSprites.SKILL_POSE[skill][0].reduce((a, b) => a + b, 0);
+      myBody.tailScale = 1; sp.anims.timeScale = 1; sp.play(pose);
+      return;
+    }
     lungeStep(myDir, 6);
     if (!myBody.isReal || !scene.anims.exists(key)) return;
     const wind = Math.min(hitMs, 100), rate = ((A.hit - A.start) * 1000) / wind;
@@ -3826,7 +3851,7 @@
         if (m.hp > 0) monsterHitAnim(m);
         hitStop(m, crit ? FEEL.HITSTOP.crit : FEEL.HITSTOP.hit);
         flashFlicker(m.gfx);
-        slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
+        if (!fx.hit(p.x, p.y - 22, crit)) slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
         shakeCam(90, 0.004);
         if (m.hp > 0) {
           knockbackMonster(m, m.boss ? 0.12 : 0.35);
@@ -3998,7 +4023,7 @@
       if (cls === "rogue") {
         swordSwing(cx, cy, { radius: 34, start: -70, sweep: 140, flip, color: 0xfca5a5, dur: 110, width: 7 });
         scene.time.delayedCall(70, () => swordSwing(cx, cy, { radius: 34, start: 70, sweep: -140, flip, color: 0xfca5a5, dur: 110, width: 7 }));
-      } else swordSwing(cx, cy, { radius: 48, start: -95, sweep: 190, flip, color: 0xfff3b0, dur: 140, width: 10 });
+      } else if (!fx.slash(myDir)) swordSwing(cx, cy, { radius: 48, start: -95, sweep: 190, flip, color: 0xfff3b0, dur: 140, width: 10 });
       scene.time.delayedCall(ms, () => { const t = target || nearestTargets(1, range)[0]; if (t) safeApply(t, dmg, RT("m.hit.slash")); });
       return;
     }
@@ -4049,7 +4074,7 @@
   function giveAtkBuff(mulBonus, ms) {
     atkBuff = { mul: 1 + mulBonus, until: Date.now() + ms };
     if (buffRing) buffRing.destroy();
-    buffRing = scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
+    buffRing = fx.yant() || scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
     toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }));
   }
   function smokePuff(x, y) {
@@ -4113,20 +4138,17 @@
       case "cleave": {
         const R = (1.6 + 0.1 * (lv - 1)) * yantSkill.area, targets = nearestTargets(8, R);
         if (!targets.length) { if (echo) return; acquire(R, true); }
-        startCd(); playAttackAnim(ms);
-        swordSwing(from.x, from.y + 6, { radius: 60, start: -90, sweep: 360, dur: 240, width: 12, color: 0x93c5fd });
-        scene.time.delayedCall(70, () => swordSwing(from.x, from.y + 6, { radius: 46, start: 90, sweep: 360, dur: 220, width: 9, color: 0xbfdbfe }));
-        ringEffect(mp.x, mp.y, 0x93c5fd); shakeCam(160, 0.007);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.whirl(R / 1.6)) ringEffect(mp.x, mp.y, 0x93c5fd);
+        shakeCam(160, 0.007);
         scene.time.delayedCall(ms, () => (targets.length ? targets : nearestTargets(8, R)).forEach((t) => safeApply(t, dmgOf(), label)));
         break;
       }
       case "bash": {
         const t = acquire(1.5, !echo);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const fl = dirIsLeft(myDir);
-        swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -40, sweep: 80, flip: fl, color: 0xfde68a, dur: 110, width: 14 });
-        if (t) { const to = targetIsoPos(t); ringEffect(to.x, to.y + 16, 0xfde68a); }
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.shield(myDir, ms)) ringEffect(mp.x, mp.y, 0xfde68a);
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
           safeApply(h, dmgOf(), label); stunTarget(h, 1200 + 300 * lv);
@@ -4135,8 +4157,8 @@
         break;
       }
       case "warcry": {
-        startCd(); playAttackAnim(ms);
-        ringEffect(mp.x, mp.y, 0xfacc15); scene.time.delayedCall(140, () => ringEffect(mp.x, mp.y, 0xfde68a));
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.roar()) ringEffect(mp.x, mp.y, 0xfacc15);
         shakeCam(160, 0.006);
         zoomPunch(0.045, 380);
         giveAtkBuff(mult, 8000 + 1000 * lv);
@@ -4146,9 +4168,8 @@
       case "slam": {
         const near = () => targetsWithin(myX, myY, 2.6 * yantSkill.area), targets = near();
         if (!targets.length && echo) return;
-        startCd(); playAttackAnim(ms);
-        for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 60, () => ringEffect(mp.x, mp.y + 8, i === 0 ? 0xf97316 : 0xfdba74));
-        ringEffect(mp.x, mp.y + 8, 0xf97316); shakeCam(280, 0.012);
+        startCd(); playAttackAnim(ms, def.id);
+        if (fx.quake(myDir, ms, yantSkill.area)) scene.time.delayedCall(ms, () => shakeCam(280, 0.012)); else { ringEffect(mp.x, mp.y + 8, 0xf97316); shakeCam(280, 0.012); }
         scene.time.delayedCall(ms, () => (targets.length ? targets : near()).forEach((t) => { safeApply(t, dmgOf(), label); stunTarget(t, 1000 + 250 * lv); }));
         break;
       }
@@ -4460,7 +4481,7 @@
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
-    placeAt(myBody, myLabel, myX, myY);
+    placeAt(myBody, myLabel, myX, myY); fx.step();
     myLabel.setText(`Lv.${myChar.level}`);
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
@@ -4618,7 +4639,7 @@
     updateHud(nowMs);
     if (buffRing) {
       if (Date.now() >= atkBuff.until) { buffRing.destroy(); buffRing = null; }
-      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + 4).setDepth(isoDepth(myX, myY) - 1).setAlpha(0.3 + 0.2 * Math.sin(nowMs / 120)); }
+      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + (buffRing.turn ? 1 : 4)).setDepth(isoDepth(myX, myY) - 1).setAlpha((buffRing.turn ? 0.7 : 0.3) + 0.2 * Math.sin(nowMs / (buffRing.turn ? 260 : 120))); if (buffRing.turn) buffRing.turn(nowMs / 1400); }
     }
 
     updateWallFade();

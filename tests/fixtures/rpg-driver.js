@@ -59,6 +59,7 @@
   scene.textures.remove = () => {};
   scene.load.once('complete', () => { T.ready = true; });
   ['knight', 'mage', 'archer', 'rogue'].forEach((c) => window.RpgSprites.loadHero(scene, window.RpgSprites.heroLook(c, null)));
+  window.RpgSprites.loadHero(scene, 'f_base_sword_sk'); window.RpgFx.load(scene, 'knight'); // ท่าสกิล + เอฟเฟกต์ของ Knight ที่เกมโหลดตามหลัง
   scene.load.start(); if (!scene.load.isLoading()) T.ready = true;
   T.hero('knight');
   window.T = T;

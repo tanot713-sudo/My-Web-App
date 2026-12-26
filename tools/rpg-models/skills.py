@@ -1,0 +1,162 @@
+"""ท่าสกิลของตัวละครผู้เล่น: เพิ่มแอ็กชันลงโมเดลที่ปั้นเสร็จแล้ว โดยไม่แตะรูปทรง (Blender 5.x)
+
+ใช้:  blender -b E:/rpg-build/models/anim28_game_f.blend -P tools/rpg-models/skills.py -- --out E:/rpg-build/models/anim29_game_f.blend [--only k_cleave,k_slam]
+แล้วเรนเดอร์ด้วย render_sprites.py --anims k_cleave,k_bash,k_cry,k_slam --kind f_base_sword_sk
+
+ท่าหนึ่ง = คีย์ [(เฟรม, ท่า, โค้ง)] + เวลาต่อเฟรม (ms) ที่ต้องตรงกับ RpgSprites.HERO.skills · เฟรม hit คือเฟรมที่ดาเมจออก
+ทุกท่ามี 3 ช่วง: ง้าง → ออกท่า → คืนท่า · ผ้า ชายเสื้อ และผมไม่ต้องเขียนในท่า คำนวณแรงเฉื่อยให้จากการขยับของลำตัว (flow)
+"""
+
+import argparse
+import json
+import math
+import sys
+from itertools import pairwise
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import body as B
+import hands
+import sculpt as S
+
+B.shape("f")
+G = dict(B.GUARD, held=0, spin=0.0, sway=0.0)
+AROUND = ("off", "hr", "er", "blade", "hl", "el", "shield", "fl", "fr", "aim")  # หมุนรอบตัวไปพร้อมกันเมื่อ spin
+
+# ---------- ฟันหมุน: ขดตัวต่ำ ดาบอยู่หลัง → หมุนครบรอบแขนเหยียด → ไถลหยุด ดาบเลยไปซ้าย ----------
+COIL = dict(G, off=(-0.04, 0.05, -0.2), hips=(8, 0, -26), spine=(8, 0, -14), chest=(8, 0, -22), neck=(-6, 0, 22), head=(-6, 0, 26), hr=(-0.42, 0.2, 1.1), er=(-0.8, 0.4, 0.3), blade=(-0.3, 0.9, -0.12),
+            hl=(-0.02, -0.38, 1.22), el=(0.7, -0.4, -0.3), fl=(0.22, -0.24, 0.095), fr=(-0.24, 0.22, 0.12), pl=(0, 0, 14), pr=(18, 0, -40))  # fmt: skip
+WHIRL = dict(G, off=(0, -0.02, -0.22), hips=(6, 5, 0), spine=(4, 4, 6), chest=(2, 4, 10), neck=(-2, -4, 0), head=(-2, -6, 6), hr=(-0.55, -0.32, 1.16), er=(-0.5, 0.6, 0.5), blade=(-0.93, -0.36, 0.02),
+             hl=(0.5, 0.16, 1.22), el=(0.5, 0.6, -0.2), shield=(0.6, 0.7, 0), fl=(0.2, -0.2, 0.095), fr=(-0.26, 0.24, 0.13), pl=(0, 0, 10), pr=(24, 0, -46))  # fmt: skip
+SKID = dict(G, off=(0.05, -0.08, -0.27), hips=(12, 0, 10), spine=(8, 0, 12), chest=(8, 0, 20), neck=(-10, 0, -14), head=(-12, 0, -18), hr=(0.24, -0.46, 1.04), er=(-0.7, -0.2, -0.5), blade=(0.93, 0.05, 0.1),
+            hl=(0.44, 0.2, 1.05), el=(0.5, 0.6, -0.2), fl=(0.27, -0.28, 0.095), fr=(-0.3, 0.26, 0.13), pl=(0, 0, 26), pr=(26, 0, -50))  # fmt: skip
+
+# ---------- โล่กระแทก: ดึงแขนซ้ายชิดเอว ถ่ายน้ำหนักไปหลัง → พุ่งไหล่ซ้ายนำ ท่อนแขนเป็นโล่ ----------
+BRACE = dict(G, off=(-0.02, 0.14, -0.17), hips=(-4, 0, 24), spine=(2, 0, 12), chest=(4, 0, 18), neck=(-2, 0, -20), head=(-2, 0, -26), hl=(0.3, 0.06, 1.12), el=(0.6, 0.8, 0), shield=(0.8, -0.5, 0.1),
+             hr=(-0.4, -0.16, 1.02), er=(-0.7, 0.7, -0.1), blade=(-0.5, -0.1, 0.85), fl=(0.16, -0.2, 0.14), fr=(-0.2, 0.3, 0.095), pl=(-14, 0, 4), pr=(0, 0, -40))  # fmt: skip
+RAM = dict(G, off=(0.02, -0.3, -0.24), hips=(16, 0, -30), spine=(8, 0, -14), chest=(8, 0, -18), neck=(-10, 0, 26), head=(-12, 0, 30), hl=(0.06, -0.72, 1.02), el=(0.8, 0, -0.6), shield=(0.2, -1, 0.1),
+           hr=(-0.5, 0.1, 0.92), er=(-0.6, 0.8, 0.2), blade=(-0.62, 0.7, 0.2), fl=(0.14, -0.6, 0.095), fr=(-0.18, 0.4, 0.17), pl=(0, 0, 4), pr=(40, 0, -26))  # fmt: skip
+
+# ---------- คำรามสงคราม: ห่อตัวเก็บแรง → กางอก ชูดาบ เงยหน้าคำราม ----------
+GATHER = dict(G, off=(0, 0.02, -0.26), hips=(16, 0, 0), spine=(16, 0, 0), chest=(16, 0, 0), neck=(10, 0, 0), head=(16, 0, 0), hr=(-0.02, -0.34, 1.02), er=(-0.9, 0.1, 0), blade=(-0.55, -0.4, -0.72),
+              hl=(0.04, -0.36, 1.16), el=(0.9, 0.1, 0), fl=(0.2, -0.12, 0.095), fr=(-0.22, 0.12, 0.095), pl=(0, 0, 20), pr=(0, 0, -28))  # fmt: skip
+ROAR = dict(G, off=(0, -0.02, -0.12), hips=(-4, 0, 0), spine=(-10, 0, 0), chest=(-13, 0, 0), neck=(4, 0, 0), head=(-6, 0, 0), hr=(-0.44, -0.04, 1.84), er=(-0.8, 0.3, 0.1), blade=(-0.12, -0.06, 0.99),
+            hl=(0.52, -0.14, 1.12), el=(0.7, 0.6, 0.1), shield=(0.8, -0.6, 0.1), fl=(0.28, -0.16, 0.095), fr=(-0.3, 0.14, 0.095), pl=(0, 0, 26), pr=(0, 0, -34))  # fmt: skip
+
+# ---------- ผ่าพสุธา: กระโดดง้างสองมือเหนือหัว → ปักลงพื้น คุกเข่าต่ำ ----------
+LEAP = dict(G, off=(0, 0.02, 0.2), hips=(-10, 0, -6), spine=(-12, 0, -4), chest=(-14, 0, -4), neck=(8, 0, 4), head=(12, 0, 4), hr=(-0.09, 0.06, 1.98), er=(-0.9, 0.1, 0.3), blade=(0.04, 0.78, 0.4),
+            hl=(0.03, 0.02, 1.9), el=(0.9, -0.1, 0.3), fl=(0.14, -0.1, 0.44), fr=(-0.14, 0.34, 0.5), pl=(20, 0, 8), pr=(60, 0, -10))  # fmt: skip
+CHOP = dict(LEAP, off=(0, -0.08, 0.06), hips=(14, 0, 0), spine=(12, 0, 0), chest=(10, 0, 0), neck=(0, 0, 0), head=(-4, 0, 0), hr=(-0.06, -0.5, 1.7), blade=(0, -0.7, 0.7), hl=(0.03, -0.46, 1.62), fl=(0.16, -0.34, 0.24), fr=(-0.18, 0.3, 0.3), pl=(-6, 0, 6), pr=(46, 0, -16))  # fmt: skip
+SPLIT = dict(G, off=(0, -0.16, -0.46), hips=(26, 0, 4), spine=(16, 0, 2), chest=(14, 0, 2), neck=(-16, 0, -2), head=(-20, 0, -4), hr=(-0.05, -0.62, 0.66), er=(-0.9, 0, 0.2), blade=(0.04, -0.86, -0.5),
+             hl=(0.05, -0.56, 0.72), el=(0.9, 0, 0.2), fl=(0.2, -0.42, 0.095), fr=(-0.16, 0.3, 0.15), pl=(0, 0, 14), pr=(62, 0, -14))  # fmt: skip
+
+T = B.tweak
+# ชื่อท่า: (เวลาต่อเฟรม ms, เฟรมดาเมจ, คีย์)
+SKILLS = {
+    "k_cleave": ((44, 28, 28, 34, 36, 40, 50, 64, 64, 58, 56, 54), 3, [
+        (0, COIL, 1), (1, dict(B.mix(COIL, WHIRL, 0.6), spin=6), 1), (2, dict(WHIRL, spin=84), 1), (3, dict(WHIRL, spin=176), 1), (4, dict(WHIRL, spin=262), 1),
+        (5, dict(B.mix(WHIRL, SKID, 0.35), spin=326), 1), (6, dict(SKID, spin=358), 1), (7, dict(T(SKID, off=(0, 0, -0.02)), spin=368), 1), (8, dict(SKID, spin=364), 1), (11, dict(G, spin=360), 2)]),
+    "k_bash": ((42, 38, 76, 64, 60, 56, 56, 54, 54), 2, [
+        (0, BRACE, 1), (1, dict(B.mix(BRACE, RAM, 0.5), off=(0, -0.06, -0.24)), 1), (2, RAM, 1), (3, T(RAM, off=(0, -0.05, -0.02), hl=(0, 0.03, 0.03)), 1), (4, T(RAM, off=(0, 0.02, 0.02)), 1), (8, G, 2)]),
+    "k_cry": ((56, 56, 44, 60, 100, 100, 100, 70, 60, 56, 54), 3, [
+        (0, B.mix(G, GATHER, 0.75), 1), (1, GATHER, 1), (2, B.mix(GATHER, ROAR, 0.6), 1), (3, T(ROAR, off=(0, 0, 0.05), hr=(0, 0, 0.04)), 1), (4, ROAR, 1), (5, T(ROAR, chest=(-2, 0, 2), head=(-2, 0, 3), off=(0, 0, -0.015)), 1),
+        (6, T(ROAR, chest=(1, 0, -2), head=(1, 0, -3)), 1), (10, G, 2)]),
+    "k_slam": ((44, 28, 28, 90, 110, 90, 64, 60, 56, 54, 54), 3, [
+        (0, LEAP, 1), (1, B.mix(LEAP, CHOP, 0.45), 1), (2, CHOP, 1), (3, SPLIT, 1), (4, T(SPLIT, off=(0, 0, 0.025)), 1), (5, SPLIT, 1), (7, T(B.mix(SPLIT, G, 0.35), hr=(0, 0.04, 0.05)), 2), (10, G, 2)]),
+}  # fmt: skip
+
+
+def at(keys, i):
+    for (a, p, _), (b, q, ease) in pairwise(keys):
+        if i <= b:
+            k = (i - a) / (b - a)
+            return B.mix(p, q, k * k * (3 - 2 * k) if ease == 2 else k)
+    return keys[-1][1]
+
+
+def spun(p):
+    """หมุนทั้งตัวรอบแกนตั้ง spin องศา: จุดวางมือเท้าและทิศทุกตัวหมุนตามสะโพก"""
+    m = Matrix.Rotation(math.radians(p["spin"]), 3, "Z")
+    out = dict(p)
+    for n in AROUND:
+        out[n] = tuple(m @ Vector(p[n]))
+    x, y, z = p["hips"]
+    r = m @ Matrix.Rotation(math.radians(z), 3, "Z") @ Matrix.Rotation(math.radians(y), 3, "Y") @ Matrix.Rotation(math.radians(x), 3, "X")
+    e = r.to_euler("XYZ")
+    out["hips"] = tuple(math.degrees(v) for v in e)
+    for n in ("pl", "pr"):
+        out[n] = (p[n][0], p[n][1], p[n][2] + p["spin"])
+    return out
+
+
+def flow(poses, ms):
+    """แรงเฉื่อยของผ้าและผม: สปริงหน่วงที่ถูกลากด้วยความเร็วลำตัว → เติม cape front plume sway"""
+
+    def heading(p):
+        return p["spin"] + p["hips"][2] + p["spine"][2] + p["chest"][2]
+
+    lift = vlift = side = vside = 0.0
+    out, before = [], dict(G)
+    for p, dt in zip(poses, ms):
+        t = dt / 1000
+        turn = (heading(p) - heading(before)) / t  # องศา/วิ
+        go = -(p["off"][1] - before["off"][1]) / t  # พุ่งหน้า = ผ้าไปหลัง
+        fall = -(p["off"][2] - before["off"][2]) / t  # ตก = ผ้าลอยขึ้น
+        want = max(-20, min(46, abs(turn) * 0.022 + go * 9 + fall * 9))
+        want_side = max(-34, min(34, -turn * 0.02))
+        n = 8
+        for _ in range(n):
+            h = t / n
+            vlift += ((want - lift) * 420 - vlift * 17) * h
+            vside += ((want_side - side) * 380 - vside * 15) * h
+            lift, side = lift + vlift * h, side + vside * h
+        q = dict(p)
+        q["cape"] = (3 + 0.4 * lift, 3 + 0.8 * lift, 4 + 0.9 * lift)
+        q["front"] = (max(-42, -3 - 0.75 * lift), 2 + 0.3 * lift)
+        q["plume"] = max(-40, min(18, -1.1 * lift))
+        q["sway"] = side
+        out.append(q)
+        before = p
+    return out
+
+
+def apply(po, p):
+    B.apply(po, spun(p))
+    po.turn("tail", 4 - p["plume"] * 1.2, 0, p["sway"])
+    for i, x in enumerate(p["front"]):
+        po.turn(f"front{i + 1}", x, 0, p["sway"] * 0.5)
+    for i, x in enumerate(p["cape"]):
+        po.turn(f"cape{i + 1}", x, 0, p["sway"] * 0.4)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--only", default="")
+    a = ap.parse_args(sys.argv[sys.argv.index("--") + 1 :])
+    rig = next(o for o in bpy.data.objects if o.type == "ARMATURE" and "himavanta_anims" in o)
+    po = S.Poser(rig, {n: b for n, b in B.BONES.items() if not hands.is_finger(n)})
+    more = [x for x in json.loads(rig.get("himavanta_more", "[]")) if x[0] not in SKILLS]
+    for name, (ms, _, keys) in SKILLS.items():
+        if a.only and name not in a.only.split(","):
+            continue
+        if name in bpy.data.actions:
+            bpy.data.actions.remove(bpy.data.actions[name])
+        act = bpy.data.actions.new(name)
+        act.use_fake_user = True
+        rig.animation_data.action = act
+        for i, p in enumerate(flow([at(keys, i) for i in range(len(ms))], ms)):
+            apply(po, p)
+            po.key(1 + i)
+        more.append([name, len(ms), 1])
+    rig["himavanta_more"] = json.dumps(more)
+    rig.animation_data.action = bpy.data.actions["idle"]
+    bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.out).resolve()))
+    print("ท่าสกิล:", ", ".join(x[0] for x in more))
+
+
+if __name__ == "__main__":
+    main()

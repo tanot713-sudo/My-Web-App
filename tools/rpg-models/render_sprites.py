@@ -348,7 +348,8 @@ def main():
         return
     anims = json.loads(rig["himavanta_anims"])
     if a.anims:
-        anims = [x for x in anims if x[0] in a.anims.split(",")]
+        have = {x[0]: x for x in anims + json.loads(rig.get("himavanta_more", "[]"))}  # ท่าสกิล (skills.py) อยู่ใน himavanta_more
+        anims = [have[x] for x in a.anims.split(",")]
     else:  # ท่าโจมตีท่าเดียวตามอาวุธที่ถือ จึงได้ 256 เฟรมเท่ากันทุกชีท
         swap = json.loads(rig.get("himavanta_atk", "{}"))
         use = next((swap[x] for x in (a.wear + "," + a.layer).split(",") if x in swap), "atk")
