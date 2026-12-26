@@ -497,6 +497,16 @@
     el.innerHTML = '<div class="card rv-none"><span class="spinner"></span></div>'; if (mapWait) return;
     mapWait = document.createElement('script'); mapWait.src = 'report-dashboard.map.js'; mapWait.onload = placeMap; mapWait.onerror = function () { mapWait = null; var q = $('rvPlace'); if (q) q.innerHTML = '<div class="card">' + none(L('โหลดแผนที่ไม่ได้ ลองใหม่เมื่อมีอินเทอร์เน็ต', 'Could not load the map. Try again when online.')) + '</div>'; }; document.head.appendChild(mapWait);
   }
+  /* หน้าต่างกรอกทุกอันไม่มีกล่อง: ค่าอยู่ในบรรทัด ช่องว่างบอกว่าแตะได้ ช่องข้อความสูงตามที่พิมพ์ · เรียกซ้ำได้หลังวาดแถวใหม่ */
+  function lines(d) {
+    var grow = function (t) { t.style.height = 'auto'; if (t.scrollHeight) t.style.height = t.scrollHeight + 'px'; };
+    /* ข้อความยาวย้ายลงใต้ชื่อ ไม่โดนตัด · วันที่ว่างบน iPhone ไม่แสดงอะไรเลย จึงต้องเขียนเอง */
+    var set = function (i) { var f = i.closest('.field'); if (!f) return; if (/^(date|time|datetime-local)$/.test(i.type)) { i.classList.toggle('mt', !i.value && !i.validity.badInput); f.setAttribute('data-ph0', L('แตะเพื่อเลือก', 'Tap to choose')); } else if (i.type === 'text') f.classList.toggle('long', i.value.length > 22); };
+    var all = function () { d.querySelectorAll('.field input').forEach(set); };
+    if (!d.kpLines) { d.kpLines = true; ['change', 'click'].forEach(function (n) { d.addEventListener(n, all); }); /* ทุกช่อง: บางหน้าต่างเติมหรือล้างอีกช่องให้เองจากโค้ด */ d.addEventListener('input', function (e) { if (e.target.tagName === 'TEXTAREA') grow(e.target); }); d.addEventListener('toggle', function () { d.querySelectorAll('textarea').forEach(grow); }, true); }
+    d.querySelectorAll('.field :is(textarea,input:not([type=date],[type=time],[type=file],[type=checkbox]))').forEach(function (i) { var t = i.tagName === 'TEXTAREA'; if (!i.placeholder) { i.placeholder = t ? L('แตะเพื่อพิมพ์', 'Tap to type') : L('แตะเพื่อใส่', 'Tap to add'); i.classList.add('tp'); } if (t) { i.rows = 1; grow(i); } });
+    all(); return d;
+  }
   /* โมเดลของรายงาน + สิ่งที่กดไว้ในเว็บ · ไม่แตะรายงานที่เปิดอยู่ (ใช้คำนวณรายงานอื่นที่บันทึกไว้ด้วย: report-dashboard.kpisrc.js) */
   function model(st, rv) {
     var m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return m; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw); if (m.tpl === 'kpidashboard') M.kpSet(m, rv.kp);
@@ -547,5 +557,5 @@
   function summary() { return m ? m.kpis.map(function (k) { var d = delta(k); return { id: k.id, label: L(k.l), value: kf(k, d.c), unit: unit(k), note: d.s }; }) : []; }
 
   w.ReportView = { render: render, draw: draw, bake: bake, summary: summary, model: function () { return m; }, hasData: function () { return !!m; },
-    kit: { prep: prep, model: model, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, key: key, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, detail: detail, y1: y1, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
+    kit: { prep: prep, model: model, lines: lines, m: function () { return m; }, memo: function () { return memo; }, rv: function () { return rv; }, L: L, esc: esc, ic: ic, loc: loc, num: num, day: day, iso: iso, none: none, uniq: uniq, gap: gap, perList: perList, rng: rng, rowsAll: rowsAll, spanText: spanText, bLabel: bLabel, kpi: kpi, kf: kf, unit: unit, delta: delta, dimVals: dimVals, pillDue: pillDue, SEC: SEC, CARD: CARD, TERM: TERM, big: big, tag: tag, scr: scr, li: li, still: still, key: key, kvl: kvl, strip: strip, plain: plain, tip: tip, offDay: offDay, detail: detail, y1: y1, hols: { fix: FIX, lunar: LUNAR }, changed: changed, app: function () { return app; }, setDim: setDim, sub2: sub2, row: row, per1: per1, grid: grid, syncBar: syncBar } };
 })(window);

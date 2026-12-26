@@ -273,10 +273,10 @@
 
   /* ── กล่องแก้ไข ── */
   function dlg(t, body, ok, wire) {
-    var d = document.createElement('dialog'); d.className = 'dialog dialog-form'; d.setAttribute('aria-labelledby', 'rcDlgT');
+    var d = document.createElement('dialog'); d.className = 'dialog dialog-form kp-d'; d.setAttribute('aria-labelledby', 'rcDlgT');
     d.innerHTML = '<div class="dialog-head"><h2 id="rcDlgT">' + t + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + body + '<p class="form-msg" role="alert"></p></div>' + (ok ? '<div class="dialog-foot"><button type="button" class="btn" data-x>' + L('ยกเลิก', 'Cancel') + '</button><button type="button" class="btn primary" data-ok>' + L('บันทึก', 'Save') + '</button></div>' : '');
     d.addEventListener('click', function (e) { if (e.target.closest('[data-x]')) d.close(); else if (e.target.closest('[data-ok]')) { var er = ok(d); if (er) { d.querySelector('.form-msg').textContent = er; return; } d.close(); save(); } });
-    d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); if (wire) wire(d); d.showModal(); return d;
+    d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); if (wire) wire(d); d.showModal(); return K.lines(d);
   }
   function fld(id, l, v, type, x) { return '<div class="field"><label for="rc-' + id + '">' + l + '</label>' + (type === 'area' ? '<textarea class="textarea" id="rc-' + id + '" rows="5">' + esc(v) + '</textarea>' : '<input class="input" id="rc-' + id + '" type="' + (type || 'text') + '" value="' + esc(v) + '" ' + (x || '') + '>') + '</div>'; }
   function chk(attr, l, on) { return '<label class="check"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '> ' + l + '</label>'; }
@@ -288,7 +288,7 @@
       i.onload = function () { var s = Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(i.naturalWidth * s)); c.height = Math.max(1, Math.round(i.naturalHeight * s)); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); ok(c.toDataURL(type, .82)); }; i.src = u;
     });
   }
-  function photo(id, l, src) { return '<div class="field"><label for="rc-' + id + '">' + l + '</label><div class="rc-pick" data-ph="' + id + '">' + (src ? '<img src="' + esc(src) + '" alt="' + l + '">' : '') + '<input class="input" type="file" accept="image/*" id="rc-' + id + '"><button type="button" class="btn ghost sm" data-rm="' + id + '"' + (src ? '' : ' hidden') + '>' + L('เอาออก', 'Remove') + '</button></div></div>'; }
+  function photo(id, l, src) { return '<div class="field"><label for="rc-' + id + '">' + l + '</label><div class="rc-pick" data-ph="' + id + '">' + (src ? '<img src="' + esc(src) + '" alt="' + l + '">' : '') + '<input class="sr-only" type="file" accept="image/*" id="rc-' + id + '"><label class="btn ghost sm" for="rc-' + id + '">' + ic('image') + L('แนบรูป', 'Add photo') + '</label><button type="button" class="btn ghost sm" data-rm="' + id + '"' + (src ? '' : ' hidden') + '>' + L('เอาออก', 'Remove') + '</button></div></div>'; }
   function wirePhotos(d, o, max, type, cut) { // cut = ตัวย่อรูปของแบบรายงานเอง (รูปหน้าคน)
     d.addEventListener('change', function (e) {
       var b = e.target.closest('[data-ph]'), f = b && e.target.files && e.target.files[0]; if (!f) return; var ok = d.querySelector('[data-ok]'); ok.disabled = true; d.querySelector('.form-msg').textContent = '';
@@ -339,7 +339,7 @@
     function read(d) { return [].map.call(d.querySelectorAll('.rc-er'), function (r) { var o = {}; [].forEach.call(r.querySelectorAll('[data-f]'), function (i) { o[i.getAttribute('data-f')] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? (i.value === '' ? null : +i.value) : i.value.trim(); }); return o; }); }
     dlg(D.t, '<div data-rows></div><button type="button" class="btn" data-new>' + ic('plus') + L('เพิ่มรายการ', 'Add item') + '</button>', function (d) { P[id] = read(d).filter(function (x) { return x.t; }); }, function (d) {
       var box = d.querySelector('[data-rows]'), draw = function () { box.innerHTML = a.map(rowH).join(''); }; draw();
-      d.addEventListener('click', function (e) { var x = e.target.closest('[data-del]'), n = e.target.closest('[data-new]'); if (!x && !n) return; a = read(d); if (x) a.splice(+x.getAttribute('data-del'), 1); else a.push({}); draw(); if (n) box.lastChild.querySelector('input').focus(); });
+      d.addEventListener('click', function (e) { var x = e.target.closest('[data-del]'), n = e.target.closest('[data-new]'); if (!x && !n) return; a = read(d); if (x) a.splice(+x.getAttribute('data-del'), 1); else a.push({}); draw(); K.lines(d); if (n) box.lastChild.querySelector('input').focus(); });
     });
   }
   function settings() {

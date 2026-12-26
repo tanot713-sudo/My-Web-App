@@ -71,7 +71,7 @@
         (R.length > 1 ? row('data-list', null, L('เลือกจากรายงานอื่น', 'Choose another report'), '', K.ic('chevron-right')) : '') + '</div>' + (o ? only() + cmp() : '') + (old ? '<button type="button" class="btn ghost sm" data-off>' + L('เลิกเชื่อม', 'Unlink') + '</button>' : ''); b.__p = P;
     }
     F.dlg(esc(q.t) + L(' มาจากไหน', ': where does it come from?'), '<div data-f class="stack"><span class="spinner"></span></div>', function () { if (!o) return; put('s')[q.k] = linkOf(r, o); }, function (d) {
-      d.classList.add('kp-d'); okText(d, L('เชื่อม', 'Link')); if (back) d.addEventListener('close', function () { setTimeout(back, 0); }); draw(d);
+      okText(d, L('เชื่อม', 'Link')); if (back) d.addEventListener('close', function () { setTimeout(back, 0); }); draw(d);
       load().then(function (a) {
         R = a.map(function (x) { return { id: x.id, n: x.n, m: x.m, f: M.srcFind(q, x.m) }; }).sort(function (x, y) { var g = function (z) { var t = z.f[0]; return !t ? 0 : t.sure ? 3 + t.n / t.of : t.nm ? 2 : 1; }; return g(y) - g(x); });
         if (R.length) pick(old && R.filter(function (x) { return x.id === old.r; })[0] || R[0]); draw(d);
@@ -89,7 +89,7 @@
     var F = w.ReportClient.form(K.app()), G = [], no = [], go = null; A = A.filter(function (q) { return !links()[q.k]; });
     function draw(d) { var b = d.querySelector('[data-f]'); d.querySelector('[data-ok]').disabled = !G.some(function (g) { return g.on; }); b.innerHTML = !C.a.length ? none() : (G.length ? '<div>' + G.map(function (g, i) { return row('data-g="' + i + '"', g.on, esc(g.q.t), esc(g.r.n) + ' · ' + esc(L(g.o.s.l)) + (g.o.dim ? ' ' + esc(g.o.v) : '')); }).join('') + '</div>' : '') + (no.length ? '<div>' + hd(L('เลือกเอง', 'Choose yourself')) + no.map(function (q, i) { return row('data-n="' + i + '"', null, esc(q.t), '', K.ic('chevron-right')); }).join('') + '</div>' : ''); }
     F.dlg(L('ดึงผลจากรายงานอื่น', 'Take results from other reports'), '<div data-f class="stack"><span class="spinner"></span></div>', function () { G.forEach(function (g) { if (g.on) put('s')[g.q.k] = linkOf(g.r, g.o); }); }, function (d) {
-      d.classList.add('kp-d'); okText(d, L('เชื่อม', 'Link')); d.querySelector('[data-ok]').disabled = true; d.addEventListener('close', function () { setTimeout(go || back, 0); });
+      okText(d, L('เชื่อม', 'Link')); d.querySelector('[data-ok]').disabled = true; d.addEventListener('close', function () { setTimeout(go || back, 0); });
       load().then(function (a) {
         A.forEach(function (q) { var b = null; a.forEach(function (r) { var o = M.srcFind(q, r.m)[0]; if (!o || !(o.sure || o.nm && !o.of)) return; var s = o.sure ? 1 + o.n / o.of : 0; if (!b || s > b.s) b = { q: q, r: r, o: o, s: s, on: !!o.sure }; }); if (b) G.push(b); else no.push(q); });
         G.sort(function (x, y) { return y.on - x.on; }); draw(d);
