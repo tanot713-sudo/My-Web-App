@@ -14,7 +14,9 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/rpg.html?debug=1');
   await page.getByRole('button', { name: 'สร้างและเริ่มเล่น' }).click();
   await page.waitForFunction(() => /** @type {any} */ (window).__updStarted, null, { timeout: 45000 });
+  await page.waitForFunction(() => !/** @type {any} */ (window).__rpgDebug.scene().load.isLoading()); // ภาพบอสใกล้จุดเกิดโหลดหลังเริ่มเกม ตัวขับหยุดลูปแล้วโหลดต่อไม่ได้
   await page.addScriptTag({ path: path.join(__dirname, 'fixtures', 'rpg-driver.js') });
+  await page.waitForFunction(() => /** @type {any} */ (window).T.ready);
 });
 test.afterEach(() => { expect(errors).toEqual([]); });
 

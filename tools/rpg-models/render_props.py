@@ -1,0 +1,1893 @@
+"""ปั้นและเรนเดอร์ของในฉาก Himavanta (ต้นไม้ หิน พุ่ม ดอกไม้ บ่อน้ำ เรือน พื้น) เป็นแผ่นภาพต่อไบโอม (Blender 5.x)
+
+ใช้:  blender -b --factory-startup -P tools/rpg-models/render_props.py -- --set start --out assets/rpg/env --cache <โฟลเดอร์นอก repo>
+      … --only tree_large,house1        เรนเดอร์เฉพาะบางชิ้น (ชิ้นอื่นอ่านจาก --cache) แล้วรวมแผ่นใหม่ทั้งชุด
+      … --only tree_large --stills <โฟลเดอร์>   ภาพใหญ่ชิ้นเดียวไว้ตรวจแบบ ไม่รวมแผ่น
+      … --save <โฟลเดอร์>               เก็บ .blend ของแต่ละชิ้น
+
+ผล:  <set>.webp + <set>.json (Phaser atlas) ชื่อเฟรม = ชื่อชิ้น, "<ชื่อ>_s" = เงาบนพื้น (ดำ + alpha ครึ่งความละเอียด)
+      json มี "origin" = จุดโคนของแต่ละเฟรม (สัดส่วน) และ "px" = พิกเซลต่อเมตร · พื้นต่อลาย (ground) แยกไฟล์ <set>_<ชื่อ>.webp
+
+เพิ่มชิ้นใหม่: เขียนฟังก์ชันที่วางโมเดลรอบจุด (0,0,0) หน่วยเมตร หันหากล้องที่ -Y แล้วลงใน SETS · แสง กล้อง เงา ขนาดเฟรม ทำให้เอง
+กล้อง แสง สเกล ใช้ชุดเดียวกับตัวละคร (render_sprites.py) — กฎภาพอยู่ใน docs/rules/rpg.md
+"""
+
+import argparse
+import json
+import math
+import random
+import sys
+from functools import partial
+from itertools import pairwise
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector, noise
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import render_sprites as rs
+
+PX = 64  # พิกเซลต่อเมตร เท่าตัวผู้เล่น
+SS = 2  # เรนเดอร์ใหญ่กว่าแล้วย่อ ขอบใบไม้จึงคม
+TILT = rs.TILT
+R = random.Random(1)
+
+
+# ---------- วัสดุ ----------
+def srgb(h):
+    h = h.lstrip("#")
+    return np.array([((int(h[i : i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (0, 2, 4)])
+
+
+def mat(name, color=None, rough=0.7, bump=0.0, scale=8.0, vary=0.25, stretch=(1, 1, 1), trans=0.0, metal=0.0, emit=0.0):
+    """วัสดุหลัก: สีจาก color หรือจากสีรายจุด ("col") คูณลายด่าง + นูนตามลายเดียวกัน · trans = แสงลอดใบ"""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    N, L = nt.nodes, nt.links
+    bs = N["Principled BSDF"]
+    bs.inputs["Roughness"].default_value = rough
+    bs.inputs["Metallic"].default_value = metal
+    bs.inputs["Specular IOR Level"].default_value = 0.3
+    if color is None:
+        src = N.new("ShaderNodeVertexColor")
+        src.layer_name = "col"
+        base = src.outputs[0]
+    else:
+        src = N.new("ShaderNodeRGB")
+        src.outputs[0].default_value = (*srgb(color), 1)
+        base = src.outputs[0]
+    tc, mp, nz = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeMapping"), N.new("ShaderNodeTexNoise")
+    mp.inputs["Scale"].default_value = stretch
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = scale, 6
+    L.new(tc.outputs["Object"], mp.inputs[0])
+    L.new(mp.outputs[0], nz.inputs["Vector"])
+    if vary:
+        rng, mul = N.new("ShaderNodeMapRange"), N.new("ShaderNodeMix")
+        rng.inputs[1].default_value, rng.inputs[2].default_value = 0.3, 0.7
+        rng.inputs[3].default_value, rng.inputs[4].default_value = 1 - vary, 1 + vary
+        mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"
+        mul.inputs[0].default_value = 1
+        L.new(nz.outputs[0], rng.inputs[0])
+        L.new(base, mul.inputs[6])
+        L.new(rng.outputs[0], mul.inputs[7])
+        base = mul.outputs[2]
+    L.new(base, bs.inputs["Base Color"])
+    if bump:
+        b = N.new("ShaderNodeBump")
+        b.inputs["Strength"].default_value, b.inputs["Distance"].default_value = min(1, bump), 0.05
+        L.new(nz.outputs[0], b.inputs["Height"])
+        L.new(b.outputs[0], bs.inputs["Normal"])
+    if emit:
+        L.new(base, bs.inputs["Emission Color"])
+        bs.inputs["Emission Strength"].default_value = emit
+    if trans:
+        t, mx = N.new("ShaderNodeBsdfTranslucent"), N.new("ShaderNodeMixShader")
+        mx.inputs[0].default_value = trans
+        L.new(base, t.inputs[0])
+        L.new(bs.outputs[0], mx.inputs[1])
+        L.new(t.outputs[0], mx.inputs[2])
+        L.new(mx.outputs[0], N["Material Output"].inputs[0])
+    return m
+
+
+def mesh(name, verts, faces, material, col=None, smooth=False, normals=None):
+    me = bpy.data.meshes.new(name)
+    verts, faces = np.asarray(verts, np.float32), np.array(faces, np.int32)
+    k = faces.shape[1]
+    if normals is not None:  # แผ่นบาง (ใบ หญ้า): หันด้านหน้าเข้ากล้องทุกแผ่น ไม่งั้นแผ่นที่เห็นด้านหลังดำ
+        a, b, c = (verts[faces[:, i]] for i in range(3))
+        back = np.cross(b - a, c - a) @ np.array([0, -math.cos(TILT), math.sin(TILT)]) < 0
+        faces[back] = faces[back][:, ::-1]
+    me.vertices.add(len(verts))
+    me.vertices.foreach_set("co", verts.ravel())
+    me.loops.add(faces.size)
+    me.loops.foreach_set("vertex_index", faces.ravel())
+    me.polygons.add(len(faces))
+    me.polygons.foreach_set("loop_start", np.arange(0, faces.size, k, dtype=np.int32))
+    me.update(calc_edges=True)
+    me.validate()
+    if smooth:
+        me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+    if col is not None:
+        a = me.color_attributes.new("col", "FLOAT_COLOR", "POINT")
+        a.data.foreach_set("color", np.c_[np.asarray(col, np.float32), np.ones(len(verts), np.float32)].ravel())
+    if normals is not None:
+        me.normals_split_custom_set_from_vertices(normals.tolist())
+    me.materials.append(material)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def unit(v):
+    return v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-6)
+
+
+def rng():
+    return np.random.default_rng(R.randrange(1 << 30))
+
+
+# ---------- ใบไม้ หญ้า กิ่ง ----------
+def leaves(name, at, out, size, cols, trans=0.35, droop=0.35, width=0.55, soft=0.65, curl=0.12):
+    """ใบจริงทีละใบ (พับกลาง ปลายแหลม): at = โคนใบ, out = ทิศออกจากพุ่ม · soft = ใช้แสงของพุ่มแทนของใบ ให้พุ่มดูฟูไม่เป็นเม็ด"""
+    g, n = rng(), len(at)
+    side = unit(np.cross(out, unit(g.normal(size=(n, 3)))))
+    along = unit(np.cross(side, out) + out * g.uniform(-0.1, 0.7, (n, 1)) + np.array([0, 0, -droop]))
+    side = unit(np.cross(along, unit(out + g.normal(size=(n, 3)) * 0.35)))
+    up = unit(np.cross(side, along))
+    s = (size * g.uniform(0.65, 1.25, n))[:, None]
+    p = [at, at + (along * 0.45 - side * width / 2 + up * curl) * s, at + along * 0.5 * s, at + (along * 0.45 + side * width / 2 + up * curl) * s, at + (along - up * curl) * s]
+    v = np.stack(p, 1).reshape(-1, 3)
+    i = np.arange(n)[:, None] * 5
+    f = np.concatenate([i + [0, 2, 1], i + [1, 2, 4], i + [0, 3, 2], i + [2, 3, 4]])
+    nn = unit(up * (1 - soft) + out * soft)
+    return mesh(name, v, f, mat("leaf", None, 0.5, vary=0.0, trans=trans), np.repeat(cols, 5, 0), True, np.repeat(nn, 5, 0))
+
+
+def ramp(t, colors):
+    """สีไล่ตาม t (0–1) จากรายการสี"""
+    c, t = np.array([srgb(x) for x in colors]), np.clip(t, 0, 1) * (len(colors) - 1)
+    i = np.minimum(t.astype(int), len(colors) - 2)
+    return c[i] * (1 - (t - i))[:, None] + c[i + 1] * (t - i)[:, None]
+
+
+def puff(name, blobs, per, size, colors, flowers=None, flat=0.0, **kw):
+    """พุ่มใบจากก้อนรี [(ศูนย์กลาง, รัศมี xyz)] · per = ใบต่อตารางเมตร · flowers = (สี, สัดส่วน, ขนาด)"""
+    g, A, O, T = rng(), [], [], []
+    zs = [c[2] + r[2] for c, r in blobs] + [c[2] - r[2] for c, r in blobs]
+    lo, hi = min(zs), max(zs)
+    for c, r in blobs:
+        c, r = np.array(c, float), np.array(r, float)
+        n = int(1.4 * per * 4 * math.pi * (r[0] * r[1] * r[2]) ** (2 / 3))
+        d = unit(g.normal(size=(n, 3)))
+        d = d[(d[:, 2] > -0.75) | (g.random(n) < 0.4)]
+        lump = np.array([noise.noise(Vector(q * 2.1) + Vector(c)) for q in d]) * 0.34
+        rad = (1 + lump) * (1 - np.abs(g.normal(size=len(d))) * 0.16)
+        p = c + d * r * rad[:, None]
+        deep = np.zeros(len(p))  # จุดที่จมในก้อนอื่น = ในร่ม ตัดทิ้งถ้าลึกมาก
+        for c2, r2 in blobs:
+            q = np.linalg.norm((p - np.array(c2)) / np.array(r2), axis=1)
+            deep = np.maximum(deep, 1 - q)
+        ok = deep < 0.42
+        p, d, rad, lump = p[ok], d[ok], rad[ok], lump[ok]
+        out = unit(d / r)
+        A.append(p)
+        O.append(out)
+        T.append(0.36 * (p[:, 2] - lo) / (hi - lo) + 0.3 * (d[:, 2] * 0.5 + 0.5) + 0.5 * lump / 0.34 * 0.5 + 0.2 * (rad - 0.8) / 0.4 + g.normal(size=len(p)) * 0.09 + 0.06)
+        ico(name + "_in", c, r * 0.8, mat("leaf_in_" + colors[0], colors[0], 0.9, vary=0.1), 3, 0.2)
+    A, O, T = np.concatenate(A), np.concatenate(O), np.concatenate(T)
+    leaves(name, A, O, size, ramp(T, colors), **kw)
+    if flowers:
+        for hexes, part, fs in flowers:
+            pick = np.nonzero((T > 0.42) & (g.random(len(T)) < part))[0]
+            blossoms(name + "_f", A[pick] + O[pick] * size * 0.5, O[pick], fs, hexes)
+
+
+def blossoms(name, at, out, size, hexes, petals=5):
+    """ดอกห้ากลีบเกสรเหลือง หันออกจากพุ่ม"""
+    if not len(at):
+        return
+    g, V, F, C = rng(), [], [], []
+    for p, o in zip(at, out):
+        o = unit(o + g.normal(size=3) * 0.35 + np.array([0, -0.25, 0.3]))
+        a = unit(np.cross(o, g.normal(size=3)))
+        b, s, c = np.cross(o, a), size * g.uniform(0.75, 1.2), srgb(hexes[g.integers(len(hexes))]) * g.uniform(0.85, 1.1)
+        for k in range(petals):
+            t = 2 * math.pi * k / petals
+            u, w = a * math.cos(t) + b * math.sin(t), -a * math.sin(t) + b * math.cos(t)
+            i = len(V)
+            V += [p, p + (u * 0.6 - w * 0.36 + o * 0.16) * s, p + (u + o * 0.2) * s, p + (u * 0.6 + w * 0.36 + o * 0.16) * s]
+            F.append([i, i + 1, i + 2, i + 3])
+            C += [c * 0.75, c, c * 1.05, c]
+        i, y = len(V), srgb("#f2b830")
+        V += [p + (a * math.cos(t) + b * math.sin(t)) * s * 0.2 + o * s * 0.14 for t in (0, math.pi / 2, math.pi, math.pi * 1.5)]
+        F.append([i, i + 1, i + 2, i + 3])
+        C += [y] * 4
+    mesh(name, V, F, mat("petal", None, 0.5, vary=0, trans=0.3), C)
+
+
+def blades(name, at, height, width, colors, lean=0.5, seg=3, dirs=None):
+    """ใบหญ้าโค้งปลายแหลม"""
+    g, n = rng(), len(at)
+    a = g.uniform(0, 2 * math.pi, n) if dirs is None else dirs + g.normal(size=n) * 0.5
+    d, w = np.c_[np.cos(a), np.sin(a), np.zeros(n)], np.c_[-np.sin(a), np.cos(a), np.zeros(n)]
+    h = height * g.uniform(0.55, 1.25, n)
+    le, wi = lean * g.uniform(0.3, 1.3, n), width * g.uniform(0.7, 1.3, n)
+    V, C, t0 = [], [], g.random(n) * 0.45
+    for k in range(seg + 1):
+        t = k / seg
+        c = at + d * (h * le * t * t)[:, None] + np.c_[np.zeros((n, 2)), h * (t - 0.25 * le * t * t)]
+        ww = (wi * (1 - t) ** 0.7 * 0.5)[:, None] + 0.0008
+        V += [c - w * ww, c + w * ww]
+        C += [ramp(t0 + t * 0.55, colors)] * 2
+    V, C = np.stack(V, 1).reshape(-1, 3), np.stack(C, 1).reshape(-1, 3)
+    i = np.arange(n)[:, None] * (2 * seg + 2)
+    F = np.concatenate([i + [2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2] for k in range(seg)])
+    up = unit(np.repeat(d, 2 * seg + 2, 0) * 0.25 + np.array([0, 0, 1.0]))
+    return mesh(name, V, F, mat("grass", None, 0.6, vary=0.0, trans=0.3), C, True, up)
+
+
+def tube(name, pts, radii, material, sides=14, ribs=0.0, nrib=5, rough=0.06, cap=False, fade=12):
+    """ท่อตามเส้น: ลำต้น กิ่ง ราก · ribs = สันพูพอนรอบโคน (จางตามความสูง)"""
+    pts = [Vector(p) for p in pts]
+    fine, rad = [], []
+    for i in range(len(pts) - 1):  # Catmull-Rom ให้โค้งลื่น
+        p0, p1, p2, p3 = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]
+        for k in range(8):
+            t = k / 8
+            fine.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t**3))
+            rad.append(radii[i] + (radii[i + 1] - radii[i]) * t)
+    fine.append(pts[-1])
+    rad.append(radii[-1])
+    V, F, a = [], [], Vector((1.0, 0.12, 0.1))
+    ph = R.random() * 9
+    for i, (p, r) in enumerate(zip(fine, rad)):
+        d = (fine[min(i + 1, len(fine) - 1)] - fine[max(i - 1, 0)]).normalized()
+        a = a - d * a.dot(d)  # พาแกนเดิมไปตามเส้น ลายเปลือกจึงไม่บิด
+        a = a.normalized() if a.length > 1e-3 else d.orthogonal().normalized()
+        b = d.cross(a)
+        low = max(0.0, 1 - i / fade)
+        for k in range(sides):
+            t = 2 * math.pi * k / sides
+            q = 1 + ribs * low * max(0, math.cos(nrib * t + ph)) ** 2 + rough * 2 * noise.noise(Vector((math.cos(t) * 1.5 + ph, math.sin(t) * 1.5, i * 0.35)))
+            V.append(p + (a * math.cos(t) + b * math.sin(t)) * r * q)
+    for i in range(len(fine) - 1):
+        for k in range(sides):
+            j = (k + 1) % sides
+            F.append([i * sides + k, i * sides + j, (i + 1) * sides + j, (i + 1) * sides + k])
+    o = mesh(name, V, F, material, smooth=True)
+    if cap:
+        ico(name + "_c", fine[-1], (rad[-1],) * 3, material, 2, 0.05)
+    return o
+
+
+def ico(name, at, r, material, sub=4, lump=0.25, freq=1.4, flat=None, col=None):
+    """ก้อนมนผิวเป็นลอน: หิน แกนพุ่ม · flat = ตัดให้แบนใต้ความสูงนี้"""
+    import bmesh
+
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=sub, radius=1)
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    v = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get("co", v)
+    v, off = v.reshape(-1, 3), Vector((R.random() * 50, R.random() * 50, 0))
+    k = np.array([1 + lump * (noise.noise(Vector(q) * freq + off) + 0.4 * noise.noise(Vector(q) * freq * 2.7 + off)) for q in v])
+    v = np.array(at) + v * k[:, None] * np.array(r)
+    if flat is not None:
+        v[:, 2] = np.maximum(v[:, 2], flat)
+    me.vertices.foreach_set("co", v.astype(np.float32).ravel())
+    me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), bool))
+    if col is not None:
+        a = me.color_attributes.new("col", "FLOAT_COLOR", "POINT")
+        a.data.foreach_set("color", np.c_[np.tile(col, (len(v), 1)), np.ones(len(v))].astype(np.float32).ravel())
+    me.materials.append(material)
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+GRASS = ["#1c3a16", "#3d6a26", "#6c9a3a", "#a9c65a"]
+
+
+def tuft(at, r, n, h=0.22, colors=GRASS, w=0.022, lean=0.6):
+    g = rng()
+    a, d = g.uniform(0, 2 * math.pi, n), r * np.sqrt(g.random(n))
+    p = np.c_[at[0] + np.cos(a) * d, at[1] + np.sin(a) * d, np.full(n, at[2] if len(at) > 2 else 0.0)]
+    blades("tuft", p, h, w, colors, lean, dirs=a)
+
+
+# ---------- ต้นไม้ ----------
+def bark(kind="brown"):
+    c = {"brown": "#5e4530", "grey": "#7a6a58", "pale": "#94836c", "dead": "#6f6254"}[kind]
+    return mat("bark_" + kind, c, 0.9, bump=1.0, scale=9, vary=0.45, stretch=(2.2, 2.2, 0.55))
+
+
+def tree(trunk, r0, blobs, leaf, size, colors, wood="brown", ribs=0.6, roots=5, flowers=None, per=150, branch=0.32, grass=True, **kw):
+    """ต้นไม้หนึ่งต้น: ลำต้นตามจุด trunk แล้วแตกกิ่งไปหาทุกก้อนใบ"""
+    m, n = bark(wood), len(trunk)
+    tube("trunk", trunk, [r0 * (1.5 if i == 0 else 1 - 0.62 * i / (n - 1)) for i in range(n)], m, 28, ribs)
+    top = Vector(trunk[-1])
+    for c, r in blobs:
+        c = Vector(c)
+        k = min(n - 1, max(1, int(n * 0.45 + R.random() * n * 0.45)))
+        a = Vector(trunk[k])
+        if a.z > c.z - 0.15:
+            a = Vector(trunk[max(1, k - 1)])
+        mid = a.lerp(c, 0.5) + Vector((R.uniform(-0.12, 0.12), R.uniform(-0.12, 0.12), -0.12 * (c - a).length))
+        tube("branch", [a, mid, c, c + Vector((0, 0, r[2] * 0.4))], [r0 * branch * 1.5, r0 * branch, r0 * branch * 0.6, 0.02], m, 10)
+    for i in range(roots):
+        t = 2 * math.pi * (i + R.uniform(-0.25, 0.25)) / max(1, roots) + 0.4
+        d, ln = Vector((math.cos(t), math.sin(t), 0)), r0 * R.uniform(2.4, 3.8)
+        s = Vector((-d.y, d.x, 0)) * R.uniform(-0.3, 0.3) * ln
+        tube(
+            "root",
+            [d * r0 * 0.5 + Vector((0, 0, r0 * 1.1)), d * r0 * 1.35 + Vector((0, 0, r0 * 0.3)), d * ln * 0.75 + s * 0.5, d * ln + s + Vector((0, 0, -0.06))],
+            [r0 * 0.4, r0 * 0.36, r0 * 0.2, 0.02],
+            m,
+            10,
+        )
+    if colors:
+        puff("crown", blobs, per, size, colors, flowers, **kw)
+    if grass:
+        for i in range(9):
+            t = 2 * math.pi * i / 9 + R.random()
+            tuft((math.cos(t) * r0 * 2.1, math.sin(t) * r0 * 2.1), r0 * 0.8, 26, 0.2)
+    return top
+
+
+def crown(center, spread, height, n, r, squash=0.72, seed_ring=0.55):
+    """จัดก้อนใบเป็นทรงพุ่ม: ชั้นล่างกว้าง ชั้นบนแคบ มีช่องเงาระหว่างก้อน"""
+    out, cx = [], Vector(center)
+    for i in range(n):
+        t = i / max(1, n - 1)
+        a = i * 2.39996 + R.uniform(-0.3, 0.3)
+        d = spread * math.sqrt(1 - t) * (seed_ring + 0.45 * R.random())
+        q = r * R.uniform(0.82, 1.18) * (1 - 0.18 * t)
+        out.append((tuple(cx + Vector((math.cos(a) * d, math.sin(a) * d, height * (t - 0.4) + R.uniform(-0.1, 0.1)))), (q, q, q * squash)))
+    return out
+
+
+LEAF = ["#12290f", "#27501c", "#4b7f2b", "#83ad3c", "#c2d563"]
+
+
+def tree_small():  # ลั่นทมป่า: กิ่งแตกต่ำ ดอกขาวชมพูแกนเหลือง
+    b = crown((0, 0, 2.55), 0.95, 1.1, 7, 0.68)
+    tree(
+        [(0, 0, -0.05), (0.05, 0, 0.5), (-0.06, 0, 1.1), (0.04, 0, 1.75), (0, 0, 2.3)],
+        0.15,
+        b,
+        None,
+        0.2,
+        ["#17330f", "#2f5f22", "#5a8e34", "#93b84a", "#cddb78"],
+        "pale",
+        roots=4,
+        flowers=[(["#ffd9e2", "#fff3e4", "#ffb7c9"], 0.055, 0.17)],
+        per=210,
+        width=0.42,
+    )
+
+
+def tree_medium():  # ตะเคียนพุ่มเป็นชั้น
+    b = crown((0, 0, 3.9), 1.5, 2.7, 13, 0.74, 0.62)
+    tree([(0, 0, -0.05), (-0.06, 0, 0.8), (0.08, 0, 1.7), (0, 0, 2.7), (0.05, 0, 3.8), (0, 0, 4.6)], 0.24, b, None, 0.19, LEAF, "brown", per=150)
+
+
+def tree_large():  # ไทรใหญ่: รากอากาศห้อย พูพอน เถาดอกม่วงทอง
+    b = crown((0, 0, 4.5), 2.15, 2.5, 19, 0.88, 0.66)
+    tree(
+        [(0, 0, -0.05), (0.1, 0, 0.8), (-0.12, 0, 1.7), (0.06, 0, 2.7), (0, 0, 3.8), (0, 0, 4.8)],
+        0.4,
+        b,
+        None,
+        0.2,
+        ["#0f2712", "#1f4a22", "#3b7230", "#6d9c3a", "#b4c95a"],
+        "grey",
+        ribs=1.0,
+        roots=8,
+        per=150,
+    )
+    m = bark("grey")
+    for i in range(15):  # รากอากาศ
+        a = 2.4 * i
+        d = 0.5 + 1.25 * R.random()
+        x, y, z = math.cos(a) * d, math.sin(a) * d * 0.8, R.uniform(3.1, 3.7)
+        end = R.uniform(0.0, 1.6) if i % 3 else -0.05
+        tube("air", [(x * 0.8, y * 0.8, z), (x * 0.95, y, (z + end) / 2 + 0.3), (x, y, end)], [0.045, 0.028, 0.02 if end > 0 else 0.05], m, 7)
+
+
+def tree_round():  # ปาริชาต: พุ่มกลมแน่น ดอกแดงส้ม
+    b = crown((0, 0, 2.95), 1.35, 1.5, 11, 0.95, 0.76)
+    tree(
+        [(0, 0, -0.05), (0.06, 0, 0.6), (-0.05, 0, 1.3), (0, 0, 2.1), (0, 0, 3.0)],
+        0.24,
+        b,
+        None,
+        0.18,
+        ["#1b3312", "#3a6420", "#688f2f", "#a0b344", "#d8cf62"],
+        "brown",
+        flowers=[(["#ff6a2b", "#e8431f", "#ff9440"], 0.10, 0.15)],
+        per=150,
+    )
+
+
+def tree_dead():  # ไม้ยืนต้นตาย กิ่งบิด มีมอสกับเห็ด
+    m = bark("dead")
+    t = [(0, 0, -0.05), (0.12, 0, 0.8), (-0.1, 0, 1.7), (0.1, 0, 2.6), (-0.06, 0, 3.4)]
+    tree(t, 0.26, [], None, 0, None, "dead", ribs=0.9, roots=6)
+    for k, (x, y, z, s) in enumerate([(-1.35, -0.1, 3.5, 0.13), (1.4, 0.1, 3.9, 0.13), (-0.8, 0.3, 4.7, 0.11), (0.65, -0.2, 5.0, 0.11), (1.2, -0.3, 2.6, 0.09), (-1.1, 0.2, 2.35, 0.08)]):
+        a = Vector(t[(2, 3, 4, 4, 2, 2)[k]])
+        e = Vector((x, y, z))
+        mid = a.lerp(e, 0.5) + Vector((0.1 * (-1) ** k, 0, -0.22))
+        tube("limb", [a, mid, e.lerp(mid, 0.25), e], [s, s * 0.75, s * 0.45, 0.015], m, 10)
+        for j in range(3):
+            q = mid.lerp(e, 0.25 + 0.28 * j)
+            tube("twig", [q, q + Vector((R.uniform(-0.3, 0.3), 0, 0.22)), q + Vector((R.uniform(-0.55, 0.55), R.uniform(-0.2, 0.2), R.uniform(0.35, 0.7)))], [s * 0.35, s * 0.22, 0.008], m, 7)
+    for i in range(6):
+        a = -1.6 + i * 0.5
+        moss = np.array([[math.cos(a) * 0.27, math.sin(a) * 0.27, 0.25 + 0.2 * (i % 3)]])
+        puff("moss", [(tuple(moss[0]), (0.14, 0.14, 0.2))], 900, 0.05, ["#22380f", "#4c6b22", "#8a9c3c"])
+
+
+# ---------- หิน พุ่ม ดอกไม้ ----------
+def stone_mat(name="stone", top="#56682f", lo=1.3, hi=1.62):
+    """หิน + ของที่เกาะหน้าบน (ตะไคร่ หิมะ)"""
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = mat(name, "#847c70", 0.9, bump=1.0, scale=3.2, vary=0.4)
+    nt = m.node_tree
+    N, L = nt.nodes, nt.links
+    bs = N["Principled BSDF"]
+    base = bs.inputs["Base Color"].links[0].from_socket
+    geo, sep, rg, mx, nz, ad = (N.new("ShaderNode" + x) for x in ("NewGeometry", "SeparateXYZ", "MapRange", "Mix", "TexNoise", "Math"))
+    mx.data_type = "RGBA"
+    nz.inputs["Scale"].default_value = 5
+    L.new(geo.outputs["Normal"], sep.inputs[0])
+    L.new(sep.outputs[2], ad.inputs[0])
+    L.new(nz.outputs[0], ad.inputs[1])
+    L.new(ad.outputs[0], rg.inputs[0])
+    rg.inputs[1].default_value, rg.inputs[2].default_value = lo, hi
+    L.new(rg.outputs[0], mx.inputs[0])
+    L.new(base, mx.inputs[6])
+    mx.inputs[7].default_value = (*srgb(top), 1)
+    L.new(mx.outputs[2], bs.inputs["Base Color"])
+    return m
+
+
+def rock(x, y, r, h, m=None):
+    o = ico("rock", (x, y, h * 0.35), (r, r * 0.85, h), m or stone_mat(), 5, 0.38, 1.25)
+    d = o.modifiers.new("facet", "DECIMATE")  # ผิวเป็นเหลี่ยมใหญ่แบบหินแตก
+    d.ratio = 0.035
+    o.data.polygons.foreach_set("use_smooth", np.zeros(len(o.data.polygons), bool))
+    b = o.modifiers.new("edge", "BEVEL")
+    b.width, b.segments, b.limit_method = r * 0.07, 3, "NONE"
+    s = o.modifiers.new("ws", "WEIGHTED_NORMAL")
+    s.keep_sharp = False
+    return o
+
+
+def rock_a():
+    rock(0, 0, 0.42, 0.42)
+    rock(0.46, -0.12, 0.2, 0.18)
+    tuft((-0.36, -0.2), 0.16, 34)
+    tuft((0.2, -0.36), 0.14, 26, 0.16)
+
+
+def rock_b():
+    rock(0, 0, 0.26, 0.2)
+    rock(-0.3, 0.1, 0.17, 0.13)
+    rock(0.24, -0.16, 0.12, 0.1)
+    tuft((0.1, 0.18), 0.14, 22, 0.18)
+
+
+def rock_c():
+    rock(0.05, 0.1, 0.5, 0.75)
+    rock(-0.48, -0.08, 0.3, 0.32)
+    rock(0.5, -0.2, 0.22, 0.2)
+    tuft((-0.1, -0.36), 0.2, 40, 0.24)
+    tuft((0.62, 0.02), 0.14, 24)
+
+
+def bush_a():
+    puff("bush", [((0, 0.05, 0.36), (0.5, 0.42, 0.4)), ((-0.42, -0.02, 0.24), (0.34, 0.3, 0.28)), ((0.42, -0.05, 0.26), (0.36, 0.3, 0.3))], 330, 0.12, LEAF)
+    tuft((0, -0.3), 0.42, 40, 0.16)
+
+
+def bush_b():  # เข็มป่า ดอกแดง
+    puff(
+        "bush",
+        [((0, 0, 0.4), (0.46, 0.4, 0.42)), ((0.38, -0.08, 0.26), (0.3, 0.28, 0.28)), ((-0.36, -0.1, 0.24), (0.28, 0.26, 0.25))],
+        330,
+        0.11,
+        ["#152b10", "#2e5a20", "#578a30", "#91b246"],
+        flowers=[(["#ff5a4a", "#ff8a5c", "#f23d55"], 0.09, 0.085)],
+    )
+    tuft((0, -0.28), 0.4, 36, 0.16)
+
+
+def fern():
+    g = rng()
+    for i in range(13):
+        a, ln = 2 * math.pi * i / 13 + g.normal() * 0.12, g.uniform(0.5, 0.75)
+        d, w = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+        t = np.repeat(np.linspace(0.12, 1, 22), 2)
+        sg = np.tile([-1.0, 1.0], 22)
+        spine = d * (ln * t)[:, None] + np.c_[np.zeros((44, 2)), 0.5 * ln * np.sin(t * 2.5)]
+        size, out = 0.2 * np.sin(np.pi * np.clip(t * 0.93 + 0.05, 0, 1)) + 0.015, unit(w * sg[:, None] + d * 0.45)
+        tip = spine + out * size[:, None] + np.array([0, 0, -0.03])
+        V = np.stack([spine - d * 0.014, tip, spine + d * 0.022], 1).reshape(-1, 3)
+        C = np.repeat(ramp(t * 0.6 + g.random() * 0.4, ["#1d4a1a", "#3f7a2a", "#7cab3e", "#b5d160"]), 3, 0)
+        mesh("fern", V, np.arange(132).reshape(-1, 3), mat("leaf", None, 0.5, vary=0.0, trans=0.35), C)
+
+
+def flower(hexes, n, r, h, size):
+    g = rng()
+    a, d = g.uniform(0, 2 * math.pi, n), r * np.sqrt(g.random(n))
+    p = np.c_[np.cos(a) * d, np.sin(a) * d, np.zeros(n)]
+    hh = h * g.uniform(0.7, 1.2, n)
+    top = p + np.c_[np.cos(a) * d * 0.3, np.sin(a) * d * 0.3, hh]
+    for q, t in zip(p, top):
+        tube("stem", [q, (q + t) / 2, t], [0.009, 0.007, 0.006], mat("stem", "#4b7a2a", 0.6, vary=0), 5, rough=0)
+    blossoms("bloom", top, np.tile([0, -0.35, 1.0], (n, 1)), size, hexes)
+    tuft((0, 0), r * 1.1, 46, h * 0.75)
+    m = g.integers(0, n, 30)
+    leaves("fl", p[m] + np.c_[np.zeros((30, 2)), g.uniform(0, h * 0.4, 30)], unit(g.normal(size=(30, 3)) + [0, 0, 0.6]), 0.1, ramp(g.random(30), ["#2c5a1e", "#6c9a38"]))
+
+
+def flower_a():
+    flower(["#ffcf3d", "#ffe27a", "#ffb52e"], 10, 0.26, 0.24, 0.07)
+
+
+def flower_b():
+    flower(["#ff8fb8", "#ffc2d6", "#f0609a"], 9, 0.24, 0.27, 0.075)
+
+
+def flower_c():
+    flower(["#a98bff", "#d3c2ff", "#7d63e8"], 11, 0.26, 0.26, 0.065)
+
+
+def grass_a():
+    tuft((0, 0), 0.24, 90, 0.3)
+
+
+def grass_b():
+    tuft((0, 0), 0.34, 80, 0.2)
+    tuft((0.2, 0.05), 0.12, 34, 0.36, ["#3a5a20", "#7d9a3c", "#c9c069", "#e6d58a"])
+
+
+# ---------- บ่อน้ำ ----------
+def pond():
+    """บ่อกลางป่า: ขอบดินลาดลงน้ำ หินรอบขอบ บัว กก · วงน้ำกว้าง ~5.2 x 4.9 ม."""
+    ax, ay, seg = 2.75, 2.55, 96
+
+    def edge(t):
+        v = Vector((math.cos(t) * 1.3, math.sin(t) * 1.3, 3.3))
+        return 1 + 0.16 * noise.noise(v) + 0.07 * noise.noise(v * 2.4)
+
+    rings = [(1.24, 0.0), (1.13, 0.05), (1.05, 0.03), (0.99, -0.09), (0.9, -0.24), (0.6, -0.6), (0.0, -0.85)]
+    cols = ["#3f5a24", "#4a5a28", "#6b5433", "#5a4329", "#3f3420", "#1b2a22", "#101c1a"]
+    V, F, C = [], [], []
+    for (q, z), c in zip(rings, cols):
+        for k in range(seg):
+            t = 2 * math.pi * k / seg
+            e = edge(t) * q
+            V.append((math.cos(t) * ax * e, math.sin(t) * ay * e, z + 0.03 * noise.noise(Vector((math.cos(t) * 5, math.sin(t) * 5, q * 9)))))
+            C.append(srgb(c))
+    for i in range(len(rings) - 1):
+        for k in range(seg):
+            j = (k + 1) % seg
+            F.append([i * seg + k, i * seg + j, (i + 1) * seg + j, (i + 1) * seg + k])
+    bank = mesh("bank", V, F, mat("mud", None, 0.8, bump=0.7, scale=7, vary=0.35), C, True)
+    bank.data.flip_normals()
+    w = bpy.data.materials.new("water")
+    w.use_nodes = True
+    nt = w.node_tree
+    N, L = nt.nodes, nt.links
+    bs = N["Principled BSDF"]
+    bs.inputs["Roughness"].default_value = 0.06
+    bs.inputs["IOR"].default_value = 1.33
+    tc, ln, rp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeVectorMath"), N.new("ShaderNodeValToRGB")
+    ln.operation = "LENGTH"
+    mp = N.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1 / ax, 1 / ay, 0)
+    L.new(tc.outputs["Object"], mp.inputs[0])
+    L.new(mp.outputs[0], ln.inputs[0])
+    L.new(ln.outputs["Value"], rp.inputs[0])
+    el = rp.color_ramp.elements
+    el[0].position, el[0].color = 0.15, (*srgb("#0f4c55"), 1)
+    el[1].position, el[1].color = 1.0, (*srgb("#4f8f78"), 1)
+    el.new(0.72).color = (*srgb("#1f6f72"), 1)
+    L.new(rp.outputs[0], bs.inputs["Base Color"])
+    nz, bp = N.new("ShaderNodeTexNoise"), N.new("ShaderNodeBump")
+    nz.inputs["Scale"].default_value, nz.inputs["Detail"].default_value = 3.2, 3
+    bp.inputs["Strength"].default_value, bp.inputs["Distance"].default_value = 0.22, 0.06
+    L.new(nz.outputs[0], bp.inputs["Height"])
+    L.new(bp.outputs[0], bs.inputs["Normal"])
+    tr, mx, lp = N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeMixShader"), N.new("ShaderNodeMapRange")
+    lp.inputs[1].default_value, lp.inputs[2].default_value, lp.inputs[3].default_value, lp.inputs[4].default_value = 0.82, 1.02, 0.97, 0.45
+    L.new(ln.outputs["Value"], lp.inputs[0])
+    L.new(lp.outputs[0], mx.inputs[0])
+    L.new(tr.outputs[0], mx.inputs[1])
+    L.new(bs.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N["Material Output"].inputs[0])
+    VV = [(math.cos(2 * math.pi * k / seg) * ax * 1.04 * edge(2 * math.pi * k / seg), math.sin(2 * math.pi * k / seg) * ay * 1.04 * edge(2 * math.pi * k / seg), -0.07) for k in range(seg)]
+    mesh("water", VV, [list(range(seg))], w)
+    for i in range(30):  # หินรอบขอบ เว้นช่องหน้าบ่อ
+        t = 2 * math.pi * (i + R.uniform(-0.3, 0.3)) / 30
+        if R.random() < 0.3:
+            continue
+        e, r = edge(t) * R.uniform(1.0, 1.09), R.uniform(0.1, 0.3)
+        rock(math.cos(t) * ax * e, math.sin(t) * ay * e, r, r * R.uniform(0.5, 0.8))
+    for i in range(110):  # หญ้าขอบบ่อ กลืนกับพื้น
+        t = 2 * math.pi * i / 110 + R.random() * 0.05
+        e = edge(t) * R.uniform(1.08, 1.27)
+        tuft((math.cos(t) * ax * e, math.sin(t) * ay * e), 0.17, 30, R.uniform(0.12, 0.24))
+    for x, y, n in ((-2.1, 1.35, 34), (1.75, 1.75, 40), (2.5, 0.5, 18), (-2.6, 0.3, 14)):  # กกหลังบ่อ
+        g = rng()
+        p = np.c_[x + g.normal(size=n) * 0.2, y + g.normal(size=n) * 0.14, np.full(n, -0.1)]
+        blades("reed", p, 0.85, 0.035, ["#24451c", "#4b7428", "#8aa644", "#c0c468"], 0.22, 4)
+        for q in p[:: max(1, n // 6)]:
+            tube("cat", [q, q + [0.02, 0, 0.5], q + [0.04, 0, 0.8]], [0.008, 0.008, 0.007], mat("stem", "#4b7a2a", 0.6, vary=0), 5, rough=0)
+            tube("cat", [q + [0.04, 0, 0.78], q + [0.045, 0, 0.98]], [0.026, 0.024], mat("cattail", "#5b3a1e", 0.9), 7, rough=0, cap=True)
+    for x, y, r in ((-1.2, 0.55, 0.3), (-0.75, 0.2, 0.24), (-1.5, 0.05, 0.22), (1.0, -0.75, 0.3), (1.45, -0.4, 0.24), (0.6, -1.05, 0.2), (0.35, 1.1, 0.22), (-0.2, -1.2, 0.17), (1.6, 0.35, 0.18)):
+        a0, V, C = R.random() * 6, [(x, y, -0.05)], [srgb("#6fa04a")]
+        for k in range(19):
+            a = a0 + 0.25 + k / 18 * (2 * math.pi - 0.5)
+            V.append((x + math.cos(a) * r, y + math.sin(a) * r, -0.045 + 0.012 * math.sin(k * 2.1)))
+            C.append(srgb("#3c7434") * R.uniform(0.85, 1.25))
+        mesh("pad", V, [[0, k, k + 1] for k in range(1, 19)], mat("pad", None, 0.35, vary=0.12), C, True)
+    for x, y, s in ((-1.02, 0.42, 0.2), (1.22, -0.62, 0.22), (0.42, 1.0, 0.16)):  # ดอกบัวชมพู สองชั้น
+        for tilt, sc in ((0.45, 1.0), (0.95, 0.75)):
+            o = unit(np.array([[0, 0, 1.0]]))
+            V, F, C = [], [], []
+            for k in range(8):
+                a = 2 * math.pi * k / 8 + tilt
+                u, w2 = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+                p, q, i = np.array([x, y, -0.02]), s * sc, len(V)
+                V += [p, p + (u * 0.55 - w2 * 0.24 + o[0] * tilt * 0.55) * q, p + (u + o[0] * tilt * 1.2) * q, p + (u * 0.55 + w2 * 0.24 + o[0] * tilt * 0.55) * q]
+                F.append([i, i + 1, i + 2, i + 3])
+                C += [srgb("#fff0f2"), srgb("#ffb9cf"), srgb("#f2689a"), srgb("#ffb9cf")]
+            mesh("lotus", V, F, mat("petal", None, 0.5, vary=0, trans=0.3), C)
+        ico("lotus_c", (x, y, 0.03), (0.035, 0.035, 0.03), mat("lotus_c", "#f2c13a", 0.6), 2, 0)
+
+
+# ---------- เรือนไทย ----------
+def bx(name, c, s, material, rot=None, bevel=0.012):
+    """กล่องไม้ลบมุม: ศูนย์กลาง ขนาดเต็ม"""
+    V = [(x * s[0] / 2, y * s[1] / 2, z * s[2] / 2) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    F = [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]
+    o = mesh(name, V, F, material)
+    o.matrix_world = Matrix.Translation(c) @ (rot.to_matrix().to_4x4() if hasattr(rot, "to_matrix") else rot or Matrix())
+    if bevel:
+        b = o.modifiers.new("b", "BEVEL")
+        b.width, b.segments = min(bevel, min(s) * 0.3), 2
+    return o
+
+
+def beam(a, b, w, material, h=None):
+    a, b = Vector(a), Vector(b)
+    return bx("beam", (a + b) / 2, (w, h or w, (b - a).length), material, (b - a).to_track_quat("Z", "Y"))
+
+
+def wood(kind):
+    c = {"teak": "#8a5130", "dark": "#5a3420", "panel": "#a5683c", "old": "#7a5a40", "gold": "#c8912f"}[kind]
+    return mat("wood_" + kind, c, 0.65, bump=0.5, scale=5, vary=0.32, stretch=(3, 3, 0.7), metal=0.35 if kind == "gold" else 0)
+
+
+def house(ln=3.3, dp=2.5, stilt=1.15, wall=1.55, roof=1.95, tiles=("#7c2f1c", "#a8472a", "#c8683c"), porch=1.0, stairs=0.55, jar=True, flip=False, walls=True):
+    """เรือนไทยหลังเดียวใต้ถุนสูง: ฝาปะกนสอบเข้า หลังคาจั่วโค้ง ป้านลมตัวเหงา ชานหน้ากับบันได · ln = ยาวตามสันหลังคา · walls=False = โถงโล่ง"""
+    teak, dark, panel, old, gold = (wood(k) for k in ("teak", "dark", "panel", "old", "gold"))
+    hx, hy, z0, z1 = ln / 2, dp / 2, stilt, stilt + wall
+    ta = 0.06  # ฝาสอบ
+
+    def at(x, y, z):
+        k = 1 - ta * max(0, z - z0) / wall
+        return Vector((x * k, y * k, z))
+
+    for x in (-hx, 0, hx):  # เสาเรือนบนตีนหิน
+        for y in (-hy, hy):
+            beam((x * 1.03, y * 1.03, 0), at(x, y, z1), 0.15, dark)
+            ico("foot", (x * 1.03, y * 1.03, 0.04), (0.17, 0.17, 0.1), stone_mat(), 3, 0.15)
+    for y in (-hy, hy):
+        beam((-hx - 0.2, y, z0 - 0.12), (hx + 0.2, y, z0 - 0.12), 0.12, dark, 0.18)
+    for x in (-hx, 0, hx):
+        beam((x, -hy - 0.2, z0 - 0.26), (x, hy + 0.2, z0 - 0.26), 0.1, dark, 0.14)
+    bx("floor", (0, 0, z0 - 0.02), (ln + 0.26, dp + 0.26, 0.08), teak)
+    V = [at(x, y, z) for z in (z0, z1) for x, y in ((-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy))]
+    if walls:
+        mesh("wall", V, [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]], panel)
+
+    def frame(p, q, cols, rows, holes=()):
+        """ฝาปะกน: ไม้ตั้งไม้นอนนูนจากฝา · holes = (ช่องเริ่ม, ช่องจบ, แถวเริ่ม, แถวจบ, ชนิด)"""
+        n = Vector((q[1] - p[1], p[0] - q[0], 0)).normalized() * 0.025
+        P = lambda u, v: at(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u, z0 + wall * v) + n
+        inside = lambda u, v: any(a / cols < u < b / cols and c / rows < v < d / rows for a, b, c, d, _ in holes)
+        for i in range(cols + 1):
+            for j in range(rows):
+                if not inside(i / cols, (j + 0.5) / rows):
+                    beam(P(i / cols, j / rows), P(i / cols, (j + 1) / rows), 0.055, teak)
+        for j in range(rows + 1):
+            for i in range(cols):
+                if not inside((i + 0.5) / cols, j / rows):
+                    beam(P(i / cols, j / rows), P((i + 1) / cols, j / rows), 0.05, teak)
+        for a, b, c, d, kind in holes:
+            u0, u1, v0, v1 = a / cols, b / cols, c / rows, d / rows
+            mesh(
+                "dark",
+                [P(u0, v0) - n * 0.5, P(u1, v0) - n * 0.5, P(u1, v1) - n * 0.5, P(u0, v1) - n * 0.5],
+                [[0, 1, 2, 3]],
+                mat("room", "#2a160c", 0.9, vary=0) if kind == "door" else mat("glow", "#ffb457", 0.9, vary=0.3, emit=0.9),
+            )
+            for s, e in (((u0, v0), (u0, v1)), ((u1, v0), (u1, v1)), ((u0, v0), (u1, v0)), ((u0, v1), (u1, v1))):
+                beam(P(*s) + n * 0.8, P(*e) + n * 0.8, 0.085, dark)
+            if kind == "win":  # บานเปิดออกสองข้าง + ลูกกรงเตี้ย
+                for u, sg in ((u0, -1), (u1, 1)):
+                    k = P(u, v0)
+                    t, w = P(u, v1), (P(u1, v0) - P(u0, v0)) * 0.42
+                    out = w * 0.75 * sg + n.normalized() * w.length * 0.62
+                    mesh("shut", [k + n, k + n + out, t + n + out, t + n], [[0, 1, 2, 3]], teak).modifiers.new("s", "SOLIDIFY").thickness = 0.04
+                for i in range(1, 6):
+                    u = u0 + (u1 - u0) * i / 6
+                    beam(P(u, v0), P(u, v0 + (v1 - v0) * 0.4), 0.03, gold)
+                beam(P(u0, v0 + (v1 - v0) * 0.4), P(u1, v0 + (v1 - v0) * 0.4), 0.04, gold)
+
+    if walls:
+        frame((-hx, -hy), (hx, -hy), 10, 4, [(4, 6, 0, 3.4, "door"), (1, 3, 1, 3, "win"), (7, 9, 1, 3, "win")])
+        frame((-hx, hy), (-hx, -hy), 7, 4, [(2.5, 4.5, 1, 3, "win")])
+        frame((hx, -hy), (hx, hy), 7, 4)
+
+    # หลังคา: ชันที่สัน อ่อนที่ชาย
+    ov, ey = 0.42, hy + 0.5
+
+    def slope(t):  # t 0 = สัน 1 = ชายคา → (ระยะจากสัน, สูง)
+        return ey * (0.72 * t + 0.28 * t * t), z1 + roof - 0.1 - (roof + 0.28) * (1.22 * t - 0.22 * t * t)
+
+    g, rows, V, F, C = rng(), 17, [], [], []
+    cols = [srgb(c) for c in tiles]
+    for sg in (-1, 1):
+        for i in range(rows):
+            (ya, za), (yb, zb) = slope(i / rows), slope(min(1.02, (i + 1.35) / rows))
+            n = int((ln + 2 * ov) / 0.15)
+            for k in range(n):
+                x = -hx - ov + (k + 0.5 + 0.5 * (i % 2)) * (ln + 2 * ov) / (n + 0.5)
+                w, j, e = 0.069, len(V), g.uniform(0, 0.014)
+                c = cols[g.integers(len(cols))] * g.uniform(0.8, 1.15) * (0.8 + 0.25 * i / rows)
+                if g.random() < 0.05:
+                    c = c * 0.55 + srgb("#5c6b2c") * 0.45
+                V += [
+                    (x - w, sg * ya, za),
+                    (x + w, sg * ya, za),
+                    (x + w, sg * yb, zb + 0.045 + e),
+                    (x, sg * (yb + 0.035), zb + 0.02 + e),
+                    (x - w, sg * yb, zb + 0.045 + e),
+                    (x - w, sg * yb, zb),
+                    (x, sg * (yb + 0.035), zb - 0.025),
+                    (x + w, sg * yb, zb),
+                ]
+                F += [[j, j + 1, j + 2], [j, j + 2, j + 3], [j, j + 3, j + 4], [j + 4, j + 3, j + 6], [j + 4, j + 6, j + 5], [j + 3, j + 2, j + 7], [j + 3, j + 7, j + 6]]
+                C += [c] * 8
+    mesh("tiles", V, F, mat("tile", None, 0.75, bump=0.3, scale=14, vary=0.2), C)
+    st = [slope(t) for t in np.linspace(0, 1.0, 9)]
+    for sg in (-1, 1):  # แผ่นรองใต้กระเบื้อง
+        V = [(x, sg * y, z - 0.03) for y, z in st for x in (-hx - ov, hx + ov)]
+        mesh("deck", V, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(8)], dark)
+    bx("ridge", (0, 0, z1 + roof - 0.06), (ln + 2 * ov + 0.05, 0.16, 0.12), mat("ridge", tiles[0], 0.8, vary=0.2))
+    for ex in (-1, 1):
+        x = ex * (hx + ov + 0.04)
+        for sg in (-1, 1):  # ป้านลมโค้งจบด้วยตัวเหงา
+            pts = [Vector((x, sg * y, z + 0.05)) for y, z in st]
+            for a, b in pairwise(pts):
+                beam(a, b + (b - a) * 0.1, 0.07, teak, 0.2)
+            e = pts[-1]
+            for (a, za, wa), (b, zb, wb) in zip(
+                ((0, 0, 0.2), (0.16, -0.05, 0.18), (0.3, 0.04, 0.14), (0.37, 0.2, 0.09)), ((0.16, -0.05, 0.18), (0.3, 0.04, 0.14), (0.37, 0.2, 0.09), (0.36, 0.36, 0.03))
+            ):
+                beam((x, e.y + sg * a, e.z + za), (x, e.y + sg * b, e.z + zb), 0.07, teak, wa)
+        beam((x, 0, z1 + roof - 0.12), (x, 0, z1 + roof + 0.42), 0.06, gold, 0.07)
+        gx, inner = ex * (hx * (1 - ta) + 0.02), [slope(t) for t in (0.04, 0.35, 0.7, 0.92)]
+        top = [(gx, -y * 0.93, z - 0.05) for y, z in inner[::-1]] + [(gx, y * 0.93, z - 0.05) for y, z in inner]
+        o = mesh("gable", top, [list(range(len(top)))], panel)
+        o.modifiers.new("s", "SOLIDIFY").thickness = 0.03
+        zb = z1 + 0.08
+        for k in range(9):  # หน้าจั่วรูปพระอาทิตย์
+            a = math.pi * (k + 0.5) / 9
+            ln2 = 0.95 if 2 < k < 6 else 0.8
+            beam((gx + ex * 0.03, 0, zb), (gx + ex * 0.03, math.cos(a) * ln2 * 1.05, zb + math.sin(a) * ln2), 0.04, teak)
+        ico("sun", (gx + ex * 0.03, 0, zb), (0.05, 0.2, 0.2), gold, 3, 0)
+        beam((gx + ex * 0.02, -hy - 0.1, z1 + 0.03), (gx + ex * 0.02, hy + 0.1, z1 + 0.03), 0.09, dark, 0.14)
+
+    # ชานหน้า ราว บันได
+    if porch:
+        y0, y1, pz = -hy - 0.13, -hy - 0.13 - porch, z0 - 0.12
+        n = 9
+        for i in range(n):
+            bx("plank", (0, y0 + (y1 - y0) * (i + 0.5) / n, pz), (ln + 0.2, porch / n - 0.012, 0.05), old)
+        for x in (-hx, -0.42, 0.42, hx):
+            beam((x, y1 + 0.06, 0), (x, y1 + 0.06, pz + 0.55), 0.09, dark)
+            ico("knob", (x, y1 + 0.06, pz + 0.6), (0.06, 0.06, 0.08), gold, 2, 0)
+        for a, b in ((-hx, -0.42), (0.42, hx)):
+            for z in (0.48, 0.12):
+                beam((a, y1 + 0.06, pz + z), (b, y1 + 0.06, pz + z), 0.05, teak)
+            for i in range(1, 9):
+                x = a + (b - a) * i / 9
+                beam((x, y1 + 0.06, pz + 0.12), (x, y1 + 0.06, pz + 0.48), 0.03, teak)
+        for x in (-hx, hx):
+            for z in (0.48, 0.12):
+                beam((x, y1 + 0.06, pz + z), (x, y0, pz + z), 0.05, teak)
+            for i in range(1, 5):
+                y = y1 + 0.06 + (y0 - y1) * i / 5
+                beam((x, y, pz + 0.12), (x, y, pz + 0.48), 0.03, teak)
+        st_n = 5
+        for i in range(st_n):
+            t = (i + 0.5) / st_n
+            bx("step", (0, y1 - stairs * (1 - t), pz * t), (0.72, 0.17, 0.045), old)
+        for x in (-0.37, 0.37):
+            beam((x, y1 - stairs, 0), (x, y1, pz), 0.06, dark, 0.12)
+        for x in (-0.9, 0.9):  # โคมแขวนชายคา
+            y, z = -ey + 0.1, slope(0.97)[1] - 0.1
+            beam((x, y, z), (x, y, z - 0.18), 0.012, dark)
+            ico("lamp", (x, y, z - 0.29), (0.085, 0.085, 0.12), mat("lamp", "#ffb347", 0.6, vary=0, emit=2.2), 3, 0)
+            for q in (-0.41, -0.18):
+                bx("cap", (x, y, z + q), (0.1, 0.1, 0.03), gold)
+    if jar:
+        clay = mat("clay", "#8c5230", 0.45, bump=0.2, vary=0.25)
+        for x, y, s in ((hx + 0.15, -hy - 0.45, 1.0), (hx + 0.52, -hy - 0.15, 0.75)):
+            tube("jar", [(x, y, 0), (x, y, 0.16 * s), (x, y, 0.36 * s), (x, y, 0.5 * s), (x, y, 0.56 * s)], [0.15 * s, 0.25 * s, 0.27 * s, 0.16 * s, 0.19 * s], clay, 24, rough=0)
+            ico("jar_w", (x, y, 0.55 * s), (0.15 * s, 0.15 * s, 0.01), mat("jar_w", "#27434a", 0.1, vary=0), 3, 0)
+        for x, y in ((-hx - 0.25, -hy - 0.5), (-hx - 0.1, -hy - 0.85)):
+            tube("pot", [(x, y, 0), (x, y, 0.2)], [0.1, 0.15], clay, 16, rough=0)
+            puff("pot_l", [((x, y, 0.38), (0.2, 0.2, 0.2))], 500, 0.09, LEAF, [(["#ff7fb0", "#ffd0de"], 0.12, 0.07)])
+    for i in range(26):
+        a = R.random() * 6.283
+        tuft((math.cos(a) * (hx + 0.25), math.sin(a) * (hy + 0.25)), 0.14, 22, 0.2)
+    turn = Matrix.Rotation(math.radians(45), 4, "Z")
+    if flip:
+        turn = Matrix.Rotation(math.radians(-45), 4, "Z")
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.matrix_world = turn @ o.matrix_world
+
+
+def house1():
+    house()
+
+
+def home1():  # เรือนใหญ่หันอีกด้าน กระเบื้องเขียวหม่น
+    house(ln=3.7, dp=2.6, roof=2.05, tiles=("#34452c", "#4c6138", "#6b7c46"), flip=True)
+
+
+def home5():  # เรือนหลังเล็ก ไม่มีชาน
+    house(ln=2.9, dp=2.3, stilt=0.7, wall=1.5, roof=1.75, tiles=("#6b3a1c", "#91552a", "#b57a3f"), porch=0)
+
+
+def blacksmith():  # โรงตีเหล็ก: เรือนเตี้ยหลังคาเข้ม ทั่ง เตา ชั้นวางดาบ
+    house(ln=3.5, dp=2.5, stilt=0.35, wall=1.6, roof=1.8, tiles=("#3a3431", "#544a44", "#71635a"), porch=0, jar=False, flip=True)
+    iron = mat("iron", "#4a4d52", 0.35, vary=0.2, metal=0.8)
+    q = Matrix.Rotation(math.radians(-45), 4, "Z")
+    p = lambda x, y, z: q @ Vector((x, y, z))
+    ico("block", p(-0.4, -2.0, 0.18), (0.2, 0.2, 0.22), wood("dark"), 3, 0.05)
+    bx("anvil", p(-0.4, -2.0, 0.47), (0.46, 0.17, 0.12), iron, q)
+    bx("anvil", p(-0.4, -2.0, 0.39), (0.2, 0.13, 0.12), iron, q)
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        rock(*p(0.65 + 0.36 * math.cos(a), -1.95 + 0.36 * math.sin(a), 0)[:2], 0.13, 0.22)
+    ico("ember", p(0.65, -1.95, 0.1), (0.3, 0.3, 0.12), mat("ember", "#ff8a14", 0.9, vary=0.5, scale=14, emit=1.0), 4, 0.4, 4)
+    for x in (-1.5, -0.95):
+        beam(p(x, -1.55, 0), p(x, -1.55, 0.95), 0.06, wood("dark"))
+    for z in (0.35, 0.85):
+        beam(p(-1.55, -1.55, z), p(-0.9, -1.55, z), 0.05, wood("teak"))
+    for i in range(4):
+        x = -1.45 + i * 0.15
+        beam(p(x, -1.68, 0.1), p(x, -1.6, 0.98), 0.02, iron, 0.055)
+        beam(p(x, -1.6, 0.98), p(x, -1.58, 1.16), 0.035, wood("gold"))
+
+
+def masonry(kind):
+    c = {"laterite": "#a06a48", "sand": "#b39a78", "cap": "#7d8a86"}[kind]
+    return mat("stone_" + kind, c, 0.9, bump=0.8, scale=4, vary=0.35)
+
+
+def courses(hw, z, h, k, m, taper=0.0, notch=0.14):
+    """ผนังก่อหินย่อมุมไม้สิบสอง: k ชั้น แต่ละชั้นเหลื่อมกันเล็กน้อย"""
+    for i in range(k):
+        w = hw * (1 - taper * i / max(1, k)) + R.uniform(-0.012, 0.012)
+        zz, hh = z + h * (i + 0.5) / k, h / k - 0.012
+        bx("course", (0, 0, zz), (2 * w, 2 * w * (1 - 2 * notch), hh), m, bevel=0.03)
+        bx("course", (0, 0, zz), (2 * w * (1 - 2 * notch), 2 * w, hh), m, bevel=0.03)
+        bx("course", (0, 0, zz), (2 * w * (1 - notch), 2 * w * (1 - notch), hh), m, bevel=0.03)
+
+
+def castle():
+    """ปราสาทหินศิลาแลง ยอดปรางค์ ประตูด้านซ้ายล่าง (จุดโคน = จุดยึดเดิมของเกม ตัวปราสาทอยู่ลึกเข้าไป)"""
+    lat, sand, cap, gold = masonry("laterite"), masonry("sand"), masonry("cap"), wood("gold")
+    courses(2.75, 0, 0.5, 2, lat)
+    courses(2.5, 0.5, 0.3, 1, sand)
+    courses(2.1, 0.8, 2.3, 7, lat)
+    courses(2.3, 3.1, 0.32, 2, sand)
+    z, w = 3.42, 1.75
+    for i in range(6):  # ชั้นเชิงบาตรของปรางค์
+        h = 0.72 - i * 0.055
+        courses(w, z, h * 0.68, 2, lat if i % 2 == 0 else sand, 0.03)
+        courses(w * 1.08, z + h * 0.68, h * 0.3, 1, sand)
+        for sx in (-1, 1):  # กลีบขนุนมุมและกลางด้าน
+            for sy in (-1, 0, 1):
+                for x, y in ((sx * w * 0.93, sy * w * 0.8), (sy * w * 0.8, sx * w * 0.93)):
+                    tube("petal", [(x, y, z + h * 0.9), (x * 1.0, y * 1.0, z + h * 1.2), (x * 0.92, y * 0.92, z + h * 1.55)], [0.15 * w / 1.75 + 0.03, 0.13 * w / 1.75 + 0.02, 0.01], sand, 8, rough=0)
+        z, w = z + h, w * (0.86 - i * 0.03)
+    ico("bud", (0, 0, z + 0.3), (w * 0.9, w * 0.9, 0.55), cap, 4, 0.04)
+    tube("spire", [(0, 0, z + 0.7), (0, 0, z + 1.2), (0, 0, z + 1.9)], [0.12, 0.07, 0.012], gold, 10, rough=0)
+    for x, y in ((-1, 0), (0, -1)):  # มุข: ประตูจริงทางซ้าย ประตูหลอกทางขวา
+        q = Matrix.Rotation(0 if x else math.pi / 2, 4, "Z")
+        f = lambda a, b, c, q=q: q @ Vector((a, b, c))
+        bx("porch", f(-2.25, 0, 1.75), (0.9, 1.75, 1.95), sand, q, 0.03)
+        for sy in (-1, 1):
+            bx("pillar", f(-2.72, sy * 0.68, 1.65), (0.24, 0.26, 1.7), lat, q, 0.03)
+            bx("pillar_c", f(-2.72, sy * 0.68, 2.54), (0.32, 0.34, 0.12), gold, q, 0.02)
+        bx("hole", f(-2.71, 0, 1.55), (0.03, 0.95, 1.55), mat("room", "#2a160c", 0.9, vary=0) if x else lat, q)
+        for i in range(5):  # หน้าบันซ้อน ปลายแหลม
+            t = i / 5
+            bx("ped", f(-2.6, 0, 2.68 + i * 0.17), (0.36, 1.9 * (1 - t) ** 0.8 + 0.1, 0.16), sand if i % 2 else lat, q, 0.03)
+        tube("ped_t", [f(-2.6, 0, 3.5), f(-2.6, 0, 3.75), f(-2.6, 0, 4.0)], [0.1, 0.06, 0.01], gold, 8, rough=0)
+        for i in range(4):
+            bx("stair", f(-2.85 - i * 0.2, 0, 0.7 - i * 0.2), (0.24, 1.5, 0.2), sand, q, 0.02)
+        if x:
+            for sy in (-1, 1):  # คบไฟขนาบประตู
+                tube("brazier", [f(-3.0, sy * 1.15, 0), f(-3.0, sy * 1.15, 0.7), f(-3.0, sy * 1.15, 0.95)], [0.07, 0.06, 0.17], wood("dark"), 10, rough=0)
+                ico("fire", f(-3.0, sy * 1.15, 1.1), (0.12, 0.12, 0.2), mat("ember", "#ff8a14", 0.9, vary=0.5, scale=14, emit=1.0), 3, 0.3)
+    for i in range(26):  # ตะไคร่และเฟิร์นตามชั้นหิน
+        a, zz = R.choice((-1, 1)) * R.uniform(0.2, 2.2), R.choice((0.5, 0.8, 3.42))
+        e = {0.5: 2.68, 0.8: 2.3, 3.42: 2.2}[zz]
+        tuft((-e, a, zz) if i % 2 else (a, -e, zz), 0.12, 18, 0.22)
+    for i in range(20):
+        t = 6.283 * i / 20
+        tuft((3.0 * max(-1, min(1, 1.35 * math.cos(t))), 3.0 * max(-1, min(1, 1.35 * math.sin(t)))), 0.18, 22, 0.24)
+    turn = Matrix.Translation((0, 2.9, 0)) @ Matrix.Rotation(math.radians(45), 4, "Z")
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.matrix_world = turn @ o.matrix_world
+
+
+def watchtower():
+    """หอสังเกตการณ์ไม้ หลังคาทรงมณฑปสองชั้น"""
+    teak, dark, old, gold = (wood(k) for k in ("teak", "dark", "old", "gold"))
+    H, b, t = 3.3, 1.15, 0.85
+    at = lambda sx, sy, z: Vector((sx * (b + (t - b) * z / H), sy * (b + (t - b) * z / H), z))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            beam(at(sx, sy, 0), at(sx, sy, H + 1.5), 0.17, dark)
+            ico("foot", (sx * b, sy * b, 0.06), (0.26, 0.26, 0.16), stone_mat(), 3, 0.2)
+    for z0, z1 in ((0.15, 1.65), (1.65, H - 0.1)):
+        for p, q in (((-1, -1), (1, -1)), ((-1, -1), (-1, 1)), ((1, -1), (1, 1)), ((-1, 1), (1, 1))):
+            beam(at(*p, z0), at(*q, z1), 0.08, teak)
+            beam(at(*q, z0), at(*p, z1), 0.08, teak)
+            beam(at(*p, z1), at(*q, z1), 0.1, dark)
+    for i in range(10):
+        bx("plank", (0, -1.2 + 0.267 * i, H), (2.66, 0.25, 0.07), old)
+    for a, c in (((-1.28, -1.28), (1.28, -1.28)), ((-1.28, -1.28), (-1.28, 1.28)), ((1.28, -1.28), (1.28, 1.28)), ((-1.28, 1.28), (1.28, 1.28))):
+        for z in (0.28, 0.62):
+            beam((*a, H + z), (*c, H + z), 0.06, teak)
+        for i in range(9):
+            q = Vector((*a, H)).lerp(Vector((*c, H)), i / 8)
+            beam(q, q + Vector((0, 0, 0.66)), 0.07 if i in (0, 8) else 0.035, dark if i in (0, 8) else teak)
+    cols, g = [srgb(c) for c in ("#7c2f1c", "#a8472a", "#c8683c")], rng()
+    for zb, e0, e1, hh in ((H + 1.45, 1.55, 0.75, 0.75), (H + 2.2, 0.95, 0.06, 1.15)):  # หลังคาปั้นหยาซ้อนสองชั้น
+        V, F, C, n = [], [], [], 9
+        for k in range(4):
+            q = Matrix.Rotation(k * math.pi / 2, 3, "Z")
+            for i in range(n):
+                f = lambda u, e0=e0, e1=e1, zb=zb, hh=hh: (e1 + (e0 - e1) * (0.65 * u + 0.35 * u * u), zb + hh * (1 - (1.2 * u - 0.2 * u * u)))
+                (ya, za), (yb, z2) = f(i / n), f(min(1.03, (i + 1.35) / n))
+                m = max(1, round(2 * yb / 0.16))
+                for j in range(m):
+                    x0, x1, s0, v = -1 + 2 * j / m, -1 + 2 * (j + 1) / m, ya / yb, len(V)
+                    lift = 0.12 * (max(abs(x0), abs(x1)) ** 6) * i / n
+                    V += [
+                        q @ Vector(w)
+                        for w in (
+                            (x0 * yb * s0, -ya, za),
+                            (x1 * yb * s0, -ya, za),
+                            (x1 * yb * 0.995, -yb, z2 + 0.05 + lift),
+                            ((x0 + x1) / 2 * yb, -yb - 0.03, z2 + 0.02 + lift),
+                            (x0 * yb, -yb, z2 + 0.05 + lift),
+                        )
+                    ]
+                    F += [[v, v + 1, v + 2], [v, v + 2, v + 3], [v, v + 3, v + 4]]
+                    C += [cols[g.integers(3)] * g.uniform(0.75, 1.15)] * 5
+            c = q @ Vector((e0, -e0, zb + 0.14))
+            tube("hip", [q @ Vector((e1, -e1, zb + hh)), q @ Vector((e0 * 0.62, -e0 * 0.62, zb + hh * 0.42)), c, c + q @ Vector((0.14, -0.14, 0.2))], [0.05, 0.05, 0.05, 0.015], gold, 8, rough=0)
+        mesh("roof", V, F, mat("tile", None, 0.75, bump=0.3, scale=14, vary=0.2), C)
+    tube("spire", [(0, 0, H + 3.3), (0, 0, H + 3.6), (0, 0, H + 4.15)], [0.1, 0.06, 0.01], gold, 10, rough=0)
+    for i in range(8):  # บันไดลิง
+        z = 0.3 + i * 0.4
+        y = at(0, -1, z).y - 0.1
+        beam((-0.25, y, z), (0.25, y, z), 0.05, old)
+    for x in (-0.27, 0.27):
+        beam((x, -b - 0.12, 0), (x, at(0, -1, H).y - 0.1, H), 0.06, dark)
+    ico("lamp", (-1.2, -1.2, H + 1.05), (0.1, 0.1, 0.14), mat("lamp", "#ffb347", 0.6, vary=0, emit=2.2), 3, 0)
+    for i in range(18):
+        tuft((R.uniform(-1.4, 1.4), R.choice((-1.3, 1.3))), 0.16, 22, 0.24)
+    q = Matrix.Rotation(math.radians(45), 4, "Z")
+    for o in bpy.context.scene.objects:
+        if o.type == "MESH":
+            o.matrix_world = q @ o.matrix_world
+
+
+# ---------- พื้นต่อลาย ----------
+def spread(w, d, n):
+    """จุดสุ่มบนพื้น w x d ที่วนซ้ำข้ามขอบ (ลายจึงต่อกันสนิท)"""
+    g = rng()
+    return np.c_[g.uniform(-w / 2, w / 2, n), g.uniform(-d / 2, d / 2, n)]
+
+
+def wrap(p, w, d, pad):
+    """คัดลอกของใกล้ขอบไปอีกฝั่ง → (จุด, ลำดับเดิม)"""
+    P, I = [], []
+    for ox in (-w, 0, w):
+        for oy in (-d, 0, d):
+            q = p + [ox, oy]
+            ok = (np.abs(q[:, 0]) < w / 2 + pad) & (np.abs(q[:, 1]) < d / 2 + pad)
+            P.append(q[ok])
+            I.append(np.nonzero(ok)[0])
+    return np.concatenate(P), np.concatenate(I)
+
+
+def loop_noise(p, w, d, cell, seed=0):
+    """นอยส์ต่อลาย −1…1 · cell = ขนาดลอนเป็นเมตร"""
+    nx, ny = max(2, round(w / cell)), max(2, round(d / cell))
+    v = np.random.default_rng(seed).uniform(-1, 1, (ny, nx))
+    x, y = (p[:, 0] / w + 0.5) * nx, (p[:, 1] / d + 0.5) * ny
+    i, j = np.floor(x).astype(int), np.floor(y).astype(int)
+    u, t = x - i, y - j
+    u, t = u * u * (3 - 2 * u), t * t * (3 - 2 * t)
+    q = lambda a, b: v[(j + b) % ny, (i + a) % nx]
+    return (q(0, 0) * (1 - u) + q(1, 0) * u) * (1 - t) + (q(0, 1) * (1 - u) + q(1, 1) * u) * t
+
+
+def lawn(w, d):
+    base = mat("soil", "#4d6a2a", 0.95, vary=0.2)
+    mesh("base", [(-w, -d, 0), (w, -d, 0), (w, d, 0), (-w, d, 0)], [[0, 1, 2, 3]], base)
+    n = int(w * d * 420)
+    p = spread(w, d, n)
+    t = 0.6 * loop_noise(p, w, d, 2.2, 1) + 0.4 * loop_noise(p, w, d, 0.8, 2)
+    q, i = wrap(p, w, d, 0.5)
+    g = rng()
+    h, col, a = g.uniform(0.6, 1.2, n) * (1 + 0.35 * t), np.clip(0.46 + 0.22 * t + g.normal(size=n) * 0.12, 0, 1), g.uniform(0, 6.283, n) * 0.55 + t * 5
+    L = 0.12 * h[i]
+    dv, wv = np.c_[np.cos(a[i]), np.sin(a[i]), 0 * L], np.c_[-np.sin(a[i]), np.cos(a[i]), 0 * L]
+    b = np.c_[q, np.zeros(len(q))]
+    V = np.stack(
+        [
+            b - wv * 0.017,
+            b + wv * 0.017,
+            b + dv * (L * 0.35)[:, None] + wv * 0.013 + np.c_[0 * L, 0 * L, L * 0.62],
+            b + dv * (L * 0.35)[:, None] - wv * 0.013 + np.c_[0 * L, 0 * L, L * 0.62],
+            b + dv * L[:, None] + np.c_[0 * L, 0 * L, L * 0.85],
+        ],
+        1,
+    )
+    c0, c1 = ramp(col[i] * 0.7, ["#3a5a24", "#4f7a2e", "#6c9438"]), ramp(col[i], ["#5a8433", "#7ba53f", "#a3bf55"])
+    C = np.stack([c0, c0, c1 * 0.95, c1 * 0.9, c1 * 1.08], 1).reshape(-1, 3)
+    k = np.arange(len(q))[:, None] * 5
+    F = np.concatenate([k + [0, 1, 2], k + [0, 2, 3], k + [3, 2, 4]])
+    up = unit(np.repeat(dv, 5, 0) * 0.3 + np.array([0, 0, 1.0]))
+    mesh("lawn", V.reshape(-1, 3), F, mat("grass", None, 0.7, vary=0.0, trans=0.25), C, True, up)
+    m = int(w * d * 5)  # ใบไม้ร่วงประปราย
+    p2 = spread(w, d, m)
+    q2, i2 = wrap(p2, w, d, 0.4)
+    st = R.randrange(1 << 30)
+    c = ramp(rng().random(m), ["#7a6a2c", "#a88a3a", "#6f8a34"])[i2]
+    R.seed(st)
+    leaves("fallen", np.c_[q2, np.full(len(q2), 0.12)], np.tile([0, 0, 1.0], (len(q2), 1)), 0.09, c, droop=0.0, soft=0.9)
+
+
+def pebbles(w, d, per, hexa="#9a8a72", big=0.05):
+    """กรวดประปราย (ต่อลาย)"""
+    n = int(w * d * per)
+    p2 = spread(w, d, n)
+    q, j = wrap(p2, w, d, 0.2)
+    g = rng()
+    s, tone = 0.016 + big * g.random(n) ** 3, g.uniform(0.7, 1.25, n)
+    import bmesh
+
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+    v0, f0 = np.array([v.co[:] for v in bm.verts]), np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    V = (np.c_[q, s[j] * 0.35][:, None] + v0[None] * s[j][:, None, None] * [1.2, 1, 0.7]).reshape(-1, 3)
+    F = (f0[None] + np.arange(len(q))[:, None, None] * len(v0)).reshape(-1, 3)
+    mesh("pebble", V, F, mat("pebble", None, 0.85, vary=0.1), np.repeat(srgb(hexa)[None] * tone[j][:, None], len(v0), 0), True)
+
+
+def dirt(w, d):
+    nx, ny = 360, int(360 * d / w)
+    gx, gy = np.meshgrid(np.linspace(-w * 0.54, w * 0.54, nx + 1), np.linspace(-d * 0.54, d * 0.54, ny + 1))
+    p = np.c_[gx.ravel(), gy.ravel()]
+    a, b, c = loop_noise(p, w, d, 1.9, 3), loop_noise(p, w, d, 0.6, 5), loop_noise(p, w, d, 0.17, 9)
+    z = 0.05 * a + 0.035 * b + 0.014 * c
+    i = np.arange((nx + 1) * ny).reshape(ny, nx + 1)[:, :-1].ravel()
+    F = np.c_[i, i + 1, i + nx + 2, i + nx + 1]
+    col = ramp(0.5 + 0.16 * a + 0.26 * b + 0.2 * c, ["#5f4528", "#86653c", "#a5824f", "#bd9c66"])
+    mesh("dirt", np.c_[p, z], F, mat("dirtm", None, 0.95, vary=0), col, True)
+    pebbles(w, d, 9)
+
+
+# ชุดต่อไบโอม: ชื่อชิ้น → (ฟังก์ชัน, มีเงาบนพื้นไหม) · GROUND = พื้นต่อลาย → (ฟังก์ชัน, สีเฉลี่ยที่ต้องได้)
+def yard(deg):
+    """พิกัดหน้าอาคารหลังหมุน: (ตามแนวอาคาร, ออกหน้า, สูง) → โลก"""
+    q = Matrix.Rotation(math.radians(deg), 4, "Z")
+    return q, lambda x, y, z: q @ Vector((x, y, z))
+
+
+def rack(p, x0, x1, y, tip):
+    """ราวตั้งหอก"""
+    for x in (x0, x1):
+        beam(p(x, y, 0), p(x, y, 1.0), 0.07, wood("dark"))
+    beam(p(x0 - 0.08, y, 0.9), p(x1 + 0.08, y, 0.9), 0.06, wood("teak"))
+    for i in range(5):
+        x = x0 + (x1 - x0) * (i + 0.5) / 5
+        beam(p(x, y - 0.22, 0), p(x, y - 0.02, 1.6), 0.035, wood("old"))
+        beam(p(x, y - 0.02, 1.6), p(x, y + 0.02, 1.9), 0.02, tip, 0.075)
+
+
+def banner(at, h, hexa):
+    """ธงหางยาวบนเสาไม้"""
+    at = Vector(at)
+    beam(at, at + Vector((0, 0, h)), 0.07, wood("dark"))
+    ico("knob", at + Vector((0, 0, h + 0.05)), (0.07, 0.07, 0.1), wood("gold"), 2, 0)
+    n, V = 12, []
+    for i in range(n + 1):
+        t = i / n
+        for s in (0, 1):
+            V.append(at + Vector((0.05 + s * 0.42 * (1 - t * 0.55), -0.03 - 0.07 * math.sin(t * 7 + s), h - 0.1 - t * h * 0.62)))
+    mesh("flag", V, [[2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2] for i in range(n)], mat("cloth" + hexa, hexa, 0.8, vary=0.15), smooth=True).modifiers.new("s", "SOLIDIFY").thickness = 0.015
+
+
+def barracks():  # ค่ายทหาร: เรือนยาวหลังคาแดงเข้ม ราวหอก โล่ ธง
+    house(ln=4.7, dp=2.7, stilt=0.4, wall=1.7, roof=1.9, tiles=("#5a1f18", "#7f2f22", "#9c4430"), porch=0, jar=False)
+    iron = mat("iron", "#4a4d52", 0.35, vary=0.2, metal=0.8)
+    q, p = yard(45)
+    rack(p, -2.2, -1.1, -2.05, iron)
+    for x in (1.0, 1.75):
+        ico("shield", p(x, -1.95, 0.5), (0.36, 0.36, 0.36), wood("teak"), 4, 0).matrix_world = (
+            Matrix.Translation(p(x, -1.95, 0.5)) @ q @ Matrix.Rotation(-0.25, 4, "X") @ Matrix.Diagonal((1, 0.22, 1, 1)) @ Matrix.Translation(-p(x, -1.95, 0.5))
+        )
+        ico("boss", p(x, -2.06, 0.52), (0.1, 0.1, 0.1), wood("gold"), 3, 0)
+    for x in (-2.75, 2.75):
+        banner(p(x, -1.75, 0), 3.1, "#a3261e")
+
+
+def archery():  # ลานธนู: ศาลาโล่ง เป้าฟาง ถังลูกธนู
+    house(ln=3.6, dp=2.2, stilt=0.25, wall=1.75, roof=1.6, tiles=("#4a4a26", "#66662f", "#857f42"), porch=0, jar=False, flip=True, walls=False)
+    q, p = yard(-45)
+    straw = mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35)
+    for x, y, s in ((-1.35, -2.2, 1.0), (0.05, -2.45, 1.0), (1.4, -2.2, 0.85)):
+        c = Vector((x, y, 0.95 * s))
+        for r, d, m in (
+            (0.52, 0, straw),
+            (0.4, 0.05, mat("ring_w", "#e8dcc0", 0.9, vary=0.15)),
+            (0.26, 0.075, mat("ring_r", "#b03024", 0.9, vary=0.15)),
+            (0.1, 0.1, mat("ring_g", "#e0a62c", 0.9, vary=0.1)),
+        ):
+            a, b = p(c.x, c.y + 0.1 - d, c.z), p(c.x, c.y - 0.06 - d, c.z - 0.02)
+            tube("ring", [a, b], [r * s, r * s], m, 28, rough=0)
+            V = [b + (q @ Vector((math.cos(t) * r * s, 0, math.sin(t) * r * s))) for t in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+            mesh("face", V, [list(range(28))], m)
+        for sx in (-1, 1):
+            beam(p(x + sx * 0.5 * s, y - 0.1, 0), p(x + sx * 0.12, y + 0.16, 1.55 * s), 0.06, wood("dark"))
+        beam(p(x, y + 0.7, 0), p(x, y + 0.16, 1.45 * s), 0.06, wood("dark"))
+        for _ in range(2):
+            u, v = R.uniform(-0.2, 0.2), R.uniform(-0.2, 0.2)
+            beam(p(x + u, y - 0.1, c.z + v), p(x + u + 0.03, y - 0.62, c.z + v + 0.12), 0.018, wood("old"))
+            beam(p(x + u + 0.025, y - 0.5, c.z + v + 0.09), p(x + u + 0.03, y - 0.62, c.z + v + 0.12), 0.05, mat("fletch", "#e6e0d2", 0.8, vary=0.1))
+    for x in (-0.7, 0.8):
+        tube("barrel", [p(x, -0.2, 0.28), p(x, -0.2, 0.55), p(x, -0.2, 0.85)], [0.2, 0.25, 0.21], wood("teak"), 16, rough=0)
+        for _ in range(9):
+            u, v = R.uniform(-0.13, 0.13), R.uniform(-0.13, 0.13)
+            beam(p(x + u, -0.2 + v, 0.6), p(x + u * 1.5, -0.2 + v * 1.5, 1.3), 0.02, wood("old"))
+            beam(p(x + u * 1.42, -0.2 + v * 1.42, 1.18), p(x + u * 1.5, -0.2 + v * 1.5, 1.32), 0.05, mat("fletch", "#e6e0d2", 0.8, vary=0.1))
+
+
+def stables():  # คอกสัตว์: โรงโล่งพื้นติดดิน กองฟาง รางน้ำ รั้วไม้
+    house(ln=4.3, dp=2.5, stilt=0.12, wall=1.8, roof=1.6, tiles=("#6a4a24", "#8d6733", "#ad8648"), porch=0, jar=False, walls=False)
+    _, p = yard(45)
+    straw = mat("straw", "#c9a557", 0.95, bump=0.8, scale=16, vary=0.35)
+    hay = ["#7a5c22", "#b8923f", "#dcbc68"]
+    for x, y, r in ((-1.5, -0.1, 0.55), (0.55, 0.2, 0.62), (1.6, -0.3, 0.42)):
+        c = p(x, y, 0.3)
+        ico("hay", c, (r, r, r * 0.75), straw, 4, 0.2)
+        tuft(c + Vector((0, 0, r * 0.2)), r * 0.95, 260, 0.34, hay, 0.02, 1.5)
+    for x in (-2.15, 0, 2.15):  # คอกกั้น
+        for z in (0.45, 0.85):
+            beam(p(x, -1.25, z), p(x, 1.2, z), 0.07, wood("old"))
+    for a, b in ((-2.15, -0.75), (0.75, 2.15)):
+        for z in (0.4, 0.75):
+            beam(p(a, -1.32, z), p(b, -1.32, z), 0.06, wood("old"))
+    bx("trough", p(-1.0, -2.0, 0.26), (1.3, 0.46, 0.34), wood("dark"), yard(45)[0], 0.03)
+    bx("water", p(-1.0, -2.0, 0.425), (1.16, 0.34, 0.03), mat("jar_w", "#27434a", 0.1, vary=0), yard(45)[0], 0)
+    for x, y, z in ((1.3, -2.0, 0.24), (2.0, -1.95, 0.24), (1.62, -1.98, 0.7)):
+        bx("bale", p(x, y, z), (0.66, 0.46, 0.44), straw, yard(45 + R.uniform(-6, 6))[0], 0.05)
+        for s in (-0.17, 0.17):
+            bx("rope", p(x + s, y, z), (0.035, 0.48, 0.46), wood("dark"), yard(45)[0], 0.01)
+
+
+# ---------- ภูเขา ----------
+def crag(x, y, r, h, m):
+    """แท่งหินผา: ก้อนยืดสูง แตกเป็นเหลี่ยมตั้ง"""
+    o = ico("crag", (x, y, h * 0.28), (r, r * 0.9, h * 0.72), m, 6, 0.42, 1.7, -0.3)
+    d = o.modifiers.new("facet", "DECIMATE")
+    d.ratio = 0.02
+    o.data.polygons.foreach_set("use_smooth", np.zeros(len(o.data.polygons), bool))
+    b = o.modifiers.new("edge", "BEVEL")
+    b.width, b.segments, b.limit_method = 0.05, 2, "NONE"
+    o.modifiers.new("ws", "WEIGHTED_NORMAL").keep_sharp = False
+    return o
+
+
+def ledges(n, span, zmin, steep=0.45):
+    """จุดบนชะง่อนหินที่ปลูกของได้"""
+    dg = bpy.context.evaluated_depsgraph_get()
+    out = []
+    for _ in range(n * 40):
+        ok, at, nr, *_ = bpy.context.scene.ray_cast(dg, Vector((R.uniform(-span, span), R.uniform(-span, span * 0.4), 30)), Vector((0, 0, -1)))
+        if ok and at.z > zmin and nr.z > steep:
+            out.append(at)
+            if len(out) == n:
+                break
+    return out
+
+
+def karst(peaks, plants):
+    """เขาหินปูนตะไคร่จับ มีไม้พุ่มตามชะง่อน"""
+    for q in peaks:
+        crag(*q, stone_mat())
+    span = max(abs(x) + r for x, _, r, _ in peaks)
+    for at in ledges(plants, span, 0.6):
+        s = R.uniform(0.22, 0.42)
+        puff("ledge", [(at + Vector((0, 0, s * 0.4)), (s, s, s * 0.75))], 170, 0.16, LEAF)
+    for i in range(26):
+        a = math.pi * (1 + i / 25)
+        x, y = span * 0.95 * math.cos(a), span * 0.62 * math.sin(a)
+        if i % 3 == 0:
+            s = R.uniform(0.25, 0.45)
+            puff("foot", [((x, y, s * 0.6), (s, s, s * 0.8))], 170, 0.16, LEAF)
+        else:
+            tuft((x, y), 0.22, 30, 0.3)
+
+
+def mtn_a():  # ยอดเดี่ยวสูง
+    karst([(0, 0.3, 1.45, 6.2), (-1.35, 0.1, 1.05, 3.7), (1.3, 0, 1.1, 3.1), (0.45, -0.75, 0.85, 1.9), (-0.7, -0.8, 0.7, 1.3)], 13)
+
+
+def mtn_b():  # สันสองยอด
+    karst([(-0.95, 0.3, 1.3, 4.5), (1.05, 0.35, 1.25, 5.2), (0.05, -0.3, 1.0, 2.6), (2.05, -0.2, 0.8, 2.0), (-2.0, -0.1, 0.8, 1.7)], 14)
+
+
+def mtn_c():  # เนินผาเตี้ย
+    karst([(0, 0.2, 1.4, 2.7), (-1.4, 0, 0.95, 1.8), (1.35, -0.05, 1.0, 2.1), (0.3, -0.8, 0.6, 0.9)], 10)
+
+
+def mtn_dry():  # ผาหินทรายแห้ง (ขอบทะเลทราย)
+    m = mat("dry", "#86684a", 0.95, bump=1.0, scale=2.6, vary=0.45, stretch=(0.6, 0.6, 3.0))
+    for q in ((0, 0.3, 1.4, 5.2), (-1.3, 0.1, 1.05, 3.3), (1.35, 0, 1.0, 2.7), (0.4, -0.75, 0.8, 1.6), (-0.8, -0.75, 0.6, 1.0)):
+        crag(*q, m)
+    for x in (-1.7, -0.3, 1.3):
+        tuft((x, -1.15), 0.2, 26, 0.26, ["#6d5a2c", "#a68d4a", "#cdb674"])
+
+
+# ---------- หิมะ ----------
+def snow_mat():
+    return mat("snow", "#eef3fa", 0.55, bump=0.35, scale=9, vary=0.05)
+
+
+def snow_stone():
+    return stone_mat("stone_snow", "#eef3fa", 0.95, 1.12)
+
+
+def pine(h, r, tiers, load):
+    """สนเขา: กิ่งเป็นชั้น เข็มทีละเส้น หิมะค้างบนกิ่ง · load = ปริมาณหิมะ"""
+    g = rng()
+    tube("trunk", [(0, 0, -0.05), (0.03, 0, h * 0.35), (-0.02, 0, h * 0.7), (0, 0, h)], [0.15, 0.11, 0.06, 0.012], bark("brown"), 14, rough=0.08)
+    A, O, T = [], [], []
+    for i in range(tiers):
+        t = i / (tiers - 1)
+        z, reach = h * (0.17 + 0.78 * t), r * (1 - t) ** 0.85 + 0.1
+        n = max(4, round(11 * (1 - t) + 4))
+        for k in range(n):
+            a = 2 * math.pi * (k + 0.5 * (i % 2) + g.uniform(-0.2, 0.2)) / n
+            ln = reach * g.uniform(0.82, 1.12)
+            d = np.array([math.cos(a), math.sin(a), 0])
+            side = np.array([-d[1], d[0], 0])
+            m = int(210 * ln + 40)
+            u = g.random(m) ** 0.75
+            sag = -0.34 * ln * u + 0.16 * ln * u**3
+            v = g.normal(size=m) * 0.17 * ln * np.sin(np.clip(u, 0, 1) * 2.6 + 0.25)
+            q = d * (ln * u)[:, None] + side * v[:, None] + np.c_[0 * u, 0 * u, z + sag - np.abs(v) * 0.35]
+            A.append(q)
+            O.append(unit(d * 0.75 + np.array([0, 0, 0.7]) + side * (v / (0.2 * ln))[:, None] * 0.5))
+            T.append(0.12 + 0.55 * u + 0.12 * t + g.normal(size=m) * 0.1)
+            if g.random() < load:  # หิมะบนกิ่ง
+                for u0, s in ((0.45, 0.2), (0.72, 0.17), (0.92, 0.1)):
+                    c = d * ln * u0 + np.array([0, 0, z - 0.34 * ln * u0 + 0.16 * ln * u0**3 + 0.035])
+                    w = max(0.06, s * ln)
+                    ico("snow", c, (w * g.uniform(0.9, 1.25), w * g.uniform(0.9, 1.25), w * 0.42), snow_mat(), 3, 0.35, 1.8)
+    leaves("needle", np.concatenate(A), np.concatenate(O), 0.17, ramp(np.concatenate(T), ["#0d2219", "#1a3f2c", "#2f6141", "#4f8455"]), width=0.2, droop=0.25, soft=0.6, curl=0.05, trans=0.15)
+    ico("snow", (0, 0, h * 0.985), (0.07, 0.07, 0.13), snow_mat(), 3, 0.2)
+    for i in range(9):
+        a = 6.283 * i / 9
+        ico("drift", (0.3 * math.cos(a), 0.26 * math.sin(a), 0), (0.2, 0.17, 0.07), snow_mat(), 3, 0.3)
+
+
+def pine_a():
+    pine(3.5, 1.0, 11, 0.62)
+
+
+def pine_b():
+    pine(2.7, 0.92, 9, 0.85)
+
+
+def snow_rock():
+    m = snow_stone()
+    rock(0, 0, 0.36, 0.34, m)
+    rock(0.38, -0.1, 0.18, 0.16, m)
+    for x, y, r in ((-0.2, -0.26, 0.24), (0.25, -0.24, 0.2), (0.5, 0.05, 0.16), (-0.42, 0, 0.18)):
+        ico("drift", (x, y, 0), (r, r * 0.8, 0.07), snow_mat(), 3, 0.3)
+
+
+def snow_grass():  # หญ้าแห้งโผล่พ้นหิมะ
+    tuft((0, 0), 0.13, 42, 0.3, ["#5f5638", "#9a8a5a", "#cfc393"], 0.02, 0.7)
+    ico("drift", (0, -0.05, 0), (0.2, 0.15, 0.05), snow_mat(), 3, 0.3)
+
+
+def mtn_snow():
+    m = snow_stone()
+    for q in ((0, 0.3, 1.45, 5.6), (-1.35, 0.1, 1.05, 3.4), (1.3, 0, 1.1, 3.0), (0.45, -0.75, 0.85, 1.8), (-0.7, -0.8, 0.7, 1.3)):
+        crag(*q, m)
+    span = 2.4
+    for at in ledges(16, span, 0.5, 0.35):
+        s = R.uniform(0.2, 0.36)
+        ico("cap", at, (s, s, s * 0.3), snow_mat(), 3, 0.35)
+    for i in range(15):
+        a = math.pi * (1 + i / 14)
+        s = R.uniform(0.3, 0.55)
+        ico("drift", (span * 0.95 * math.cos(a), span * 0.62 * math.sin(a), 0), (s, s * 0.8, s * 0.3), snow_mat(), 3, 0.3)
+
+
+# ---------- ทะเลทราย ----------
+def cactus_skin():
+    return mat("cactus", None, 0.55, bump=0.25, scale=10, vary=0.18)
+
+
+def rib_arm(pts, radii, nrib=6, flower=0.0):
+    """ลำกระบองเพชรมีสันกับหนามตามสัน"""
+    o = tube("cactus", pts, radii, cactus_skin(), nrib * 10, ribs=0.24, nrib=nrib, rough=0.01, fade=1e9)
+    n, k = len(o.data.vertices), nrib * 10
+    v = np.empty(n * 3, np.float32)
+    o.data.vertices.foreach_get("co", v)
+    v = v.reshape(-1, k, 3)
+    c = v.mean(1, keepdims=True)
+    d = np.linalg.norm(v - c, axis=2)
+    t = np.clip((d / np.maximum(d.max(1, keepdims=True), 1e-5) - 0.8) / 0.2, 0, 1)
+    a = o.data.color_attributes.new("col", "FLOAT_COLOR", "POINT")
+    a.data.foreach_set("color", np.c_[ramp(t.ravel(), ["#27492a", "#4d7d3c", "#86ab58"]), np.ones(n)].astype(np.float32).ravel())
+    ridge = (t > 0.93) & (np.arange(len(v))[:, None] % 2 == 0)
+    at, out = v[ridge], unit((v - c)[ridge])
+    at, out = np.repeat(at, 4, 0), np.repeat(out, 4, 0)
+    dr = unit(out + rng().normal(size=out.shape) * 0.55)
+    s = unit(np.cross(dr, [0.3, 0.8, 0.2])) * 0.004
+    V = np.stack([at - s, at + s, at + dr * 0.065], 1).reshape(-1, 3)
+    mesh("spine", V, np.arange(len(V)).reshape(-1, 3), mat("spine", "#eadfb8", 0.6, vary=0), None, False, np.repeat(out, 3, 0))
+    if flower and R.random() < flower:
+        e = np.array(pts[-1])
+        blossoms("cflower", np.array([e, e + [0.05, -0.04, -0.01], e + [-0.05, -0.03, -0.01]]), np.tile([0, -0.3, 1.0], (3, 1)), 0.12, ["#ff5d8f", "#ff9ab8", "#ffd0dc"])
+
+
+def cap_radii(r, n):
+    return [r * 0.86, *[r] * (n - 3), r * 0.72, r * 0.12]
+
+
+def sand_foot(r):
+    """กองทรายกับกรวดรอบโคน"""
+    m = mat("sandm", "#c9a86c", 0.95, bump=0.3, scale=12, vary=0.12)
+    for i in range(7):
+        a = 6.283 * i / 7
+        ico("drift", (r * math.cos(a), r * 0.85 * math.sin(a), -0.01), (r * 0.8, r * 0.65, 0.05), m, 3, 0.3)
+    tuft((r * 1.1, -r * 0.6), 0.1, 16, 0.18, DRY)
+
+
+DRY = ["#6d5a2c", "#a68d4a", "#cdb674"]
+
+
+def cactus_a():  # เสาสองแขน
+    rib_arm([(0, 0, -0.05), (0.02, 0, 0.6), (0, 0, 1.3), (0, 0, 1.8), (0, 0, 1.95), (0, 0, 2.02)], cap_radii(0.19, 6), 7, 1)
+    rib_arm([(0.1, 0, 0.75), (0.38, -0.03, 0.8), (0.5, -0.04, 1.02), (0.5, -0.04, 1.35), (0.5, -0.04, 1.46), (0.5, -0.04, 1.52)], cap_radii(0.115, 6), 6, 1)
+    rib_arm([(-0.1, 0, 0.5), (-0.36, -0.04, 0.55), (-0.46, -0.05, 0.75), (-0.46, -0.05, 1.0), (-0.46, -0.05, 1.1), (-0.46, -0.05, 1.15)], cap_radii(0.105, 6), 6)
+    sand_foot(0.24)
+
+
+def cactus_b():  # กอถังกลม มีดอก
+    for x, y, q in ((0, 0.06, 0.34), (0.42, -0.08, 0.23), (-0.36, -0.12, 0.2)):
+        rib_arm([(x, y, -0.05), (x, y, q * 0.5), (x, y, q * 1.1), (x, y, q * 1.7), (x, y, q * 1.95)], [q * 0.7, q, q * 1.02, q * 0.62, q * 0.1], 9, 1)
+    sand_foot(0.42)
+
+
+def cactus_c():  # กอใหญ่หลายลำ
+    for x, y, h, q in ((0, 0.1, 1.75, 0.17), (0.34, 0, 1.2, 0.14), (-0.32, 0.02, 1.4, 0.15), (0.14, -0.26, 0.75, 0.13), (-0.2, -0.28, 0.5, 0.12)):
+        rib_arm([(x * 0.6, y * 0.6, -0.05), (x, y, h * 0.35), (x * 1.08, y * 1.08, h * 0.7), (x * 1.1, y * 1.1, h * 0.9), (x * 1.1, y * 1.1, h * 0.97), (x * 1.1, y * 1.1, h)], cap_radii(q, 6), 6, 0.6)
+    sand_foot(0.4)
+
+
+def sand_rock():
+    m = mat("dry", "#86684a", 0.95, bump=1.0, scale=2.6, vary=0.45, stretch=(0.6, 0.6, 3.0))
+    rock(0, 0, 0.34, 0.26, m)
+    rock(0.38, -0.1, 0.17, 0.13, m)
+    rock(-0.3, -0.16, 0.11, 0.09, m)
+    tuft((-0.2, 0.2), 0.12, 20, 0.2, DRY)
+
+
+def dry_grass():
+    tuft((0, 0), 0.15, 60, 0.32, DRY, 0.018, 0.9)
+
+
+def field(w, d, z, col, material, n=420):
+    """ผืนพื้นนูนต่อลาย: z(p), col(p) เป็นฟังก์ชันของจุด"""
+    ny = int(n * d / w)
+    gx, gy = np.meshgrid(np.linspace(-w * 0.54, w * 0.54, n + 1), np.linspace(-d * 0.54, d * 0.54, ny + 1))
+    p = np.c_[gx.ravel(), gy.ravel()]
+    i = np.arange((n + 1) * ny).reshape(ny, n + 1)[:, :-1].ravel()
+    mesh("field", np.c_[p, z(p)], np.c_[i, i + 1, i + n + 2, i + n + 1], material, col(p), True)
+
+
+def swirl(p, w, d, cells, seed):
+    """นอยส์หลายชั้นที่บิดตำแหน่งก่อน ลอนจึงโค้งไม่เป็นตาราง (ยังต่อลาย) −1…1"""
+    q = p + 0.55 * cells[0] * np.c_[loop_noise(p, w, d, cells[0] * 1.3, seed + 1), loop_noise(p, w, d, cells[0] * 1.3, seed + 2)]
+    q = q + 0.3 * cells[0] * np.c_[loop_noise(q, w, d, cells[0] * 0.5, seed + 3), loop_noise(q, w, d, cells[0] * 0.5, seed + 4)]
+    k = [0.55**i for i in range(len(cells))]
+    return sum(a * loop_noise(q, w, d, c, seed + 5 + i) for i, (a, c) in enumerate(zip(k, cells))) / sum(k) * 1.5
+
+
+def snowfield(w, d):  # กองหิมะลมพัด เงาฟ้าในร่อง
+    z = lambda p: swirl(p, w, d, (2.1, 0.9, 0.4), 11)
+    grain = lambda p: loop_noise(p, w, d, 0.07, 19)
+    field(w, d, lambda p: 0.2 * z(p) + 0.006 * grain(p), lambda p: ramp(0.62 + 0.42 * z(p) + 0.05 * grain(p), ["#a9c0de", "#d3e0ef", "#f5f8fc"]), mat("snowf", None, 0.6, vary=0), 520)
+    pebbles(w, d, 0.5, "#8a92a0", 0.04)
+
+
+def sandfield(w, d):  # ริ้วลมบนทราย คดและขาดเป็นช่วง
+    a = lambda p: swirl(p, w, d, (2.4, 1.0, 0.45), 21)
+    grain = lambda p: loop_noise(p, w, d, 0.06, 29)
+
+    def rip(p):
+        t = a(p)
+        s = np.sin(2 * math.pi * (3 * p[:, 0] / w + 30 * p[:, 1] / d) + 6.5 * t + 1.2 * loop_noise(p, w, d, 0.5, 31))
+        return (1 - np.abs(s)) * np.clip(0.45 + 0.9 * loop_noise(p, w, d, 1.7, 33), 0, 1)
+
+    field(
+        w,
+        d,
+        lambda p: 0.13 * a(p) + 0.045 * rip(p) + 0.003 * grain(p),
+        lambda p: ramp(0.42 + 0.3 * a(p) + 0.18 * rip(p) + 0.13 * grain(p), ["#a17c46", "#c5a164", "#e2c78f"]),
+        mat("sandf", None, 0.95, vary=0),
+        520,
+    )
+    pebbles(w, d, 3, "#a48a62", 0.05)
+
+
+# ---------- หนองน้ำ ----------
+def reeds(n, w, h, cats, seed_h=1.0):
+    """กอกกธูปฤๅษีขึ้นจากเลน มีเลนกับน้ำขังที่โคน"""
+    g = rng()
+    p = np.c_[g.normal(size=n) * w, g.normal(size=n) * w * 0.6, np.full(n, -0.03)]
+    blades("reed", p, h, 0.034, ["#24401a", "#4b7428", "#8aa644", "#c0c468"], 0.26, 4)
+    for q in p[:: max(1, n // cats)]:
+        t = h * R.uniform(0.95, 1.2) * seed_h
+        lean = R.uniform(-0.08, 0.08)
+        tube("cat", [q, q + [lean * 0.4, 0, t * 0.6], q + [lean, 0, t]], [0.009, 0.008, 0.007], mat("stem", "#5b7a2a", 0.6, vary=0), 5, rough=0)
+        tube("cat", [q + [lean, 0, t - 0.03], q + [lean, 0, t + 0.2]], [0.03, 0.027], mat("cattail", "#6b4020", 0.9), 7, rough=0, cap=True)
+    tuft((0, -w * 0.4), w * 0.9, 40, 0.16, ["#1c3416", "#3d5e26", "#6c8a3a", "#93a552"])
+
+
+def reed_a():
+    reeds(46, 0.2, 0.95, 6)
+
+
+def reed_b():
+    reeds(26, 0.15, 0.7, 4)
+
+
+def lily():
+    """กอบัวลอยน้ำ: ใบซ้อนกัน ดอกตูมกับดอกบาน"""
+    for x, y, r in ((0, 0, 0.27), (0.42, 0.12, 0.21), (-0.36, 0.16, 0.2), (0.16, -0.3, 0.17), (-0.26, -0.22, 0.14)):
+        a0, V, C = R.random() * 6, [(x, y, 0.01)], [srgb("#7dab4e")]
+        for k in range(19):
+            a = a0 + 0.25 + k / 18 * (2 * math.pi - 0.5)
+            V.append((x + math.cos(a) * r, y + math.sin(a) * r, 0.015 + 0.014 * math.sin(k * 2.1)))
+            C.append(srgb("#43803a") * R.uniform(0.85, 1.25))
+        mesh("pad", V, [[0, k, k + 1] for k in range(1, 19)], mat("pad", None, 0.35, vary=0.12), C, True)
+    for x, y, s in ((0.06, 0.08, 0.2), (-0.34, 0.2, 0.13)):
+        for tilt, sc in ((0.45, 1.0), (0.95, 0.75)):
+            V, F, C = [], [], []
+            for k in range(8):
+                a = 2 * math.pi * k / 8 + tilt
+                u, w2 = np.array([math.cos(a), math.sin(a), 0]), np.array([-math.sin(a), math.cos(a), 0])
+                o, p, q, i = np.array([0, 0, 1.0]), np.array([x, y, 0.03]), s * sc, len(V)
+                V += [p, p + (u * 0.55 - w2 * 0.24 + o * tilt * 0.55) * q, p + (u + o * tilt * 1.2) * q, p + (u * 0.55 + w2 * 0.24 + o * tilt * 0.55) * q]
+                F.append([i, i + 1, i + 2, i + 3])
+                C += [srgb("#fff0f2"), srgb("#f3c3e0"), srgb("#c06ab8"), srgb("#f3c3e0")]
+            mesh("lotus", V, F, mat("petal", None, 0.5, vary=0, trans=0.3), C)
+        ico("lotus_c", (x, y, 0.08), (0.035, 0.035, 0.03), mat("lotus_c", "#f2c13a", 0.6), 2, 0)
+
+
+def swamp_log():
+    """ขอนไม้ผุจมเลน มอสเกาะ เห็ดหิ้ง"""
+    tube("log", [(-0.75, 0.1, 0.05), (-0.2, 0.0, 0.12), (0.4, -0.06, 0.13), (0.8, -0.05, 0.08)], [0.15, 0.17, 0.15, 0.12], bark("grey"), 14, ribs=0.4, cap=True)
+    tube("log", [(0.2, -0.02, 0.2), (0.3, 0.04, 0.42), (0.42, 0.06, 0.55)], [0.05, 0.035, 0.015], bark("grey"), 8)
+    puff("moss", [((-0.3, 0.0, 0.25), (0.28, 0.12, 0.05)), ((0.42, -0.04, 0.25), (0.2, 0.1, 0.04))], 160, 0.05, ["#2c4a1c", "#55782c", "#86a344", "#a8bb5a"])
+    tuft((-0.6, -0.15), 0.14, 30, 0.22)
+    tuft((0.62, -0.18), 0.1, 20, 0.18)
+
+
+def marsh(w, d):
+    """พื้นหนอง: เลนชื้นสลับมอสกับหญ้าเตี้ย"""
+    z = lambda p: swirl(p, w, d, (1.9, 0.8, 0.35), 41)
+    grain = lambda p: loop_noise(p, w, d, 0.07, 49)
+    field(
+        w,
+        d,
+        lambda p: 0.12 * z(p) + 0.012 * grain(p),
+        lambda p: ramp(0.5 + 0.55 * z(p) + 0.12 * grain(p), ["#3a3222", "#55502c", "#5c6e30", "#7c9040"]),
+        mat("marsh", None, 0.55, bump=0.5, scale=9, vary=0.22),
+        520,
+    )
+    g = rng()
+    n = int(w * d * 520)
+    p = np.c_[g.uniform(-w / 2, w / 2, n), g.uniform(-d / 2, d / 2, n)]
+    keep = z(p) > -0.05 + 0.5 * g.random(n) - 0.1
+    p = np.c_[p, 0.12 * z(p)][keep]
+    o = blades("moss_g", p, 0.1, 0.02, ["#2a4218", "#52722a", "#87a23e", "#a9b858"], 0.8)
+    for i in (-1, 0, 1):  # สำเนารอบทิศ ใบที่คร่อมขอบแผ่นจึงต่อกันพอดี
+        for j in (-1, 0, 1):
+            if i or j:
+                c = o.copy()
+                c.location = (i * w, j * d, 0)
+                bpy.context.scene.collection.objects.link(c)
+
+
+def bogwater(w, d):
+    """ผิวน้ำหนอง: เขียวน้ำทะเลขุ่น ระลอกเบา แหนลอยเป็นหย่อม"""
+    z = lambda p: swirl(p, w, d, (1.6, 0.7, 0.3), 51)
+    duck = lambda p: np.clip((loop_noise(p, w, d, 0.9, 57) + 0.6 * loop_noise(p, w, d, 0.16, 58) - 0.52) * 5, 0, 1)
+
+    def col(p):
+        c = ramp(0.5 + 0.5 * z(p), ["#0f3c40", "#1d5f5e", "#347a6c"])
+        k = duck(p)[:, None]
+        return c * (1 - k) + ramp(0.5 + 0.8 * loop_noise(p, w, d, 0.06, 59), ["#28501c", "#3f7228", "#5f9036"]) * k
+
+    field(w, d, lambda p: 0.028 * z(p) + 0.012 * loop_noise(p, w, d, 0.28, 53) + 0.012 * duck(p), col, mat("bog", None, 0.16, vary=0), 520)
+
+
+# ---------- ของตามทาง ----------
+CRYSTAL = {
+    "start": ("#0f5a74", "#2fa3c5", "#b4f0fb"),
+    "desert": ("#7a4a12", "#d9922e", "#ffe7ab"),
+    "snow": ("#35659a", "#86c2ee", "#f0faff"),
+    "badlands": ("#7a2c0c", "#e0782a", "#ffdca4"),
+    "swamp": ("#0f5438", "#2fb57a", "#c6ffda"),
+    "volcano": ("#6b1f08", "#e4571a", "#ffd596"),
+    "wastes": ("#3d3060", "#8069bb", "#d9ccf8"),
+    "abyss": ("#2a1066", "#8b4be0", "#e8c6ff"),
+}
+
+
+def crystal(bio):
+    """ผลึกงอกจากกองหิน (สูง ~2.6 ม.): แท่งหกเหลี่ยมปลายแหลม โคนเข้มปลายเรืองแสง"""
+    dk, md, lt = (srgb(c) for c in CRYSTAL[bio])
+    m = mat("crystal", None, 0.12, vary=0.12, scale=3, emit=0.35)
+    shards = (
+        (0, 0.05, 2.45, 0.3, 0.02, 0.02),
+        (0.42, 0.0, 1.7, 0.23, 0.2, 0.0),
+        (-0.42, 0.02, 1.35, 0.21, -0.24, 0.0),
+        (0.16, -0.34, 0.95, 0.17, 0.1, -0.16),
+        (-0.24, -0.3, 0.7, 0.14, -0.16, -0.14),
+        (0.68, -0.12, 0.72, 0.13, 0.3, -0.06),
+    )
+    for x, y, h, r, lx, ly in shards:
+        V, C, a0 = [], [], R.random()
+        for t, q, c in ((-0.1, 0.86, dk), (0.3, 1.0, dk * 0.4 + md * 0.6), (0.76, 0.94, md * 0.7 + lt * 0.3)):
+            for k in range(6):
+                a = a0 + math.pi * k / 3
+                V.append((x + lx * t * h * 0.5 + math.cos(a) * r * q, y + ly * t * h * 0.5 + math.sin(a) * r * q, t * h))
+                C.append(c * (0.8 if k % 2 else 1.15))
+        V.append((x + lx * h * 0.5 + r * 0.2, y + ly * h * 0.5, h))
+        C.append(lt)
+        F = [[i * 6 + q for q in t] for i in range(2) for k in range(6) for t in ((k, (k + 1) % 6, 6 + (k + 1) % 6), (k, 6 + (k + 1) % 6, 6 + k))] + [[12 + k, 12 + (k + 1) % 6, 18] for k in range(6)]
+        mesh("shard", V, F, m, C)
+    for x, y, r, h in (
+        (-0.62, -0.12, 0.3, 0.26),
+        (0.72, 0.16, 0.32, 0.26),
+        (0.38, -0.5, 0.26, 0.2),
+        (-0.36, -0.52, 0.24, 0.18),
+        (0.02, -0.6, 0.2, 0.15),
+        (-0.2, 0.34, 0.34, 0.3),
+        (0.95, -0.24, 0.14, 0.1),
+    ):
+        rock(x, y, r, h)
+
+
+def torch():
+    """เสาคบไฟปากช่องเขา: เสาไม้บนฐานหิน กระถางสำริดกลีบบัว ผ้าแดงผูก (เปลวไฟเป็นชิ้นแยก)"""
+    for x, y, r, h in ((-0.17, -0.06, 0.17, 0.18), (0.17, -0.02, 0.18, 0.2), (0.0, -0.18, 0.15, 0.14), (0.02, 0.16, 0.18, 0.2)):
+        rock(x, y, r, h)
+    tube("post", [(0, 0, 0), (0.01, 0, 0.7), (0, 0, 1.3)], [0.1, 0.085, 0.075], bark("brown"), 12, ribs=0.15)
+    gold = mat("bronze", "#b8842e", 0.35, vary=0.2, metal=0.9)
+    for z in (0.95, 1.22):
+        tube("band", [(0, 0, z - 0.03), (0, 0, z + 0.03)], [0.1, 0.1], gold, 14, rough=0, cap=True)
+    tube("bowl", [(0, 0, 1.28), (0, 0, 1.36), (0, 0, 1.48), (0, 0, 1.54)], [0.07, 0.15, 0.215, 0.225], gold, 18, rough=0, cap=True)
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        u = np.array([math.cos(a), math.sin(a), 0])
+        tube("petal_g", [u * 0.16 + [0, 0, 1.38], u * 0.25 + [0, 0, 1.52], u * 0.25 + [0, 0, 1.63]], [0.045, 0.05, 0.004], gold, 7, rough=0)
+    ico("coal", (0, 0, 1.6), (0.2, 0.2, 0.09), mat("coal", "#ff7a22", 0.9, vary=0.6, scale=16, emit=1.6), 3, 0.4, 5)
+    red = mat("sash", "#a5281f", 0.75, vary=0.15)
+    tube("sash", [(0, 0, 1.06), (0, 0, 1.15)], [0.112, 0.108], red, 14, rough=0.02, cap=True)
+    for x, l in ((-0.05, 0.36), (0.04, 0.28)):
+        mesh("sash", [(x - 0.04, -0.115, 1.09), (x + 0.04, -0.115, 1.09), (x + 0.055, -0.15, 1.09 - l), (x - 0.03, -0.16, 1.05 - l)], [[0, 1, 2, 3]], red)
+    tuft((0.24, -0.14), 0.1, 26, 0.18)
+    tuft((-0.26, -0.1), 0.09, 20, 0.16)
+
+
+def flame():
+    """เปลวไฟของคบ จุดวางอยู่ที่โคนเปลว"""
+    for x, h, r, c, y in ((0, 0.62, 0.15, "#f04a06", 0.05), (-0.08, 0.42, 0.1, "#ff7a10", 0.0), (0.09, 0.36, 0.09, "#ff7a10", 0.0), (0, 0.38, 0.085, "#ffc83a", -0.12)):
+        z = np.linspace(0, 1, 9)
+        pts = [(x + 0.05 * math.sin(4 * t + x * 20) * t, y, t * h) for t in z]
+        tube("flame", pts, [max(0.004, r * math.sin(math.pi * (0.16 + 0.84 * t) ** 0.62) * 1.05) for t in z], mat("fire" + c, c, 1, vary=0.1, emit=0.75), 14, rough=0)
+
+
+SETS = {
+    "start": {
+        **{
+            k: (globals()[k], True)
+            for k in (
+                "tree_small",
+                "tree_medium",
+                "tree_large",
+                "tree_round",
+                "tree_dead",
+                "house1",
+                "home1",
+                "home5",
+                "blacksmith",
+                "barracks",
+                "archery",
+                "stables",
+                "castle",
+                "watchtower",
+                "rock_a",
+                "rock_b",
+                "rock_c",
+                "bush_a",
+                "bush_b",
+            )
+        },
+        **{k: (globals()[k], False) for k in ("fern", "flower_a", "flower_b", "flower_c", "grass_a", "grass_b", "pond", "mtn_a", "mtn_b", "mtn_c", "mtn_dry")},
+    },
+    "snow": {"pine_a": (pine_a, True), "pine_b": (pine_b, True), "snow_rock": (snow_rock, True), "snow_grass": (snow_grass, False), "mtn_snow": (mtn_snow, False)},
+    "desert": {"cactus_a": (cactus_a, True), "cactus_b": (cactus_b, True), "cactus_c": (cactus_c, True), "sand_rock": (sand_rock, True), "dry_grass": (dry_grass, False)},
+    "swamp": {"reed_a": (reed_a, True), "reed_b": (reed_b, True), "lily": (lily, False), "swamp_log": (swamp_log, True)},
+    "way": {"torch": (torch, True), "flame": (flame, False), **{"crystal_" + b: (partial(crystal, b), True) for b in CRYSTAL}},
+}
+GROUND = {
+    "start": {"grass": (lawn, (92, 122, 50)), "dirt": (dirt, (146, 116, 74))},
+    "snow": {"base": (snowfield, (216, 226, 238))},
+    "desert": {"base": (sandfield, (194, 166, 112))},
+    "swamp": {"base": (marsh, (98, 104, 58)), "water": (bogwater, (48, 98, 92))},
+}
+TILE = (512, 45.25)  # พื้น: พิกเซลต่อด้าน, พิกเซลต่อเมตร (ในเกมวาดที่ 1.5 พิกเซลต่อหน่วยโลก)
+
+
+# ---------- กล้องและเรนเดอร์ ----------
+def bounds():
+    """กรอบของทุกชิ้นบนระนาบกล้อง (เมตร): ขวา, ขึ้น"""
+    dg, lo, hi = bpy.context.evaluated_depsgraph_get(), np.full(2, 1e9), np.full(2, -1e9)
+    top = 0
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH":
+            continue
+        ev = o.evaluated_get(dg)
+        v = np.empty(len(ev.data.vertices) * 3, np.float32)
+        ev.data.vertices.foreach_get("co", v)
+        m = np.array(o.matrix_world)
+        v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+        s = np.c_[v[:, 0], v[:, 1] * math.sin(TILT) + v[:, 2] * math.cos(TILT)]
+        lo, hi, top = np.minimum(lo, s.min(0)), np.maximum(hi, s.max(0)), max(top, v[:, 2].max())
+    return lo, hi, top
+
+
+def shoot(sc, cam, lo, hi, px, path):
+    """เรนเดอร์กรอบ lo–hi (เมตรบนระนาบกล้อง) ที่ px พิกเซลต่อเมตร"""
+    w, h = (max(4, math.ceil((hi[i] - lo[i]) * px / 4) * 4) for i in (0, 1))
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    cam.data.type, cam.data.sensor_fit, cam.data.ortho_scale = "ORTHO", "HORIZONTAL", w / px
+    cam.data.clip_end = 200
+    c = (lo + hi) / 2
+    up = Vector((0, math.sin(TILT), math.cos(TILT)))
+    t = Vector((c[0], 0, 0)) + up * c[1]
+    rs.aim(cam, t + Vector((0, -math.cos(TILT), math.sin(TILT))) * 60, t)
+    sc.render.filepath = str(path)
+    bpy.ops.render.render(write_still=True)
+    return w, h
+
+
+def shadow_pass(sc, top):
+    """เหลือเฉพาะเงาบนพื้น: แดดทิศเดียวกับไฟหลัก แต่สูงกว่า เงาจึงสั้นไม่รกพื้น"""
+    for o in list(sc.objects):
+        if o.type == "LIGHT":
+            bpy.data.objects.remove(o)
+        elif o.type == "MESH":
+            o.visible_camera = False
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0
+    s = 14
+    p = mesh("catch", [(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [[0, 1, 2, 3]], mat("catch", "#ffffff", vary=0))
+    p.is_shadow_catcher = True
+    li = bpy.data.lights.new("sun", "SUN")
+    li.energy, li.angle = 3, math.radians(9)
+    o = bpy.data.objects.new("sun", li)
+    o.rotation_euler = Vector((3.2, 3.4, -7.2)).to_track_quat("-Z", "Y").to_euler()
+    sc.collection.objects.link(o)
+
+
+def load(path):
+    im = bpy.data.images.load(str(path))
+    im.alpha_mode = "CHANNEL_PACKED"
+    a = np.empty(im.size[0] * im.size[1] * 4, np.float32)
+    im.pixels.foreach_get(a)
+    a = a.reshape(im.size[1], im.size[0], 4)[::-1].copy()
+    bpy.data.images.remove(im)
+    return a
+
+
+def half(a, k):
+    h, w = a.shape[0] // k * k, a.shape[1] // k * k
+    p = a[:h, :w].copy()
+    p[:, :, :3] *= p[:, :, 3:]
+    p = p.reshape(h // k, k, w // k, k, 4).mean((1, 3))
+    p[:, :, :3] /= np.maximum(p[:, :, 3:], 1e-4)
+    return p
+
+
+def fresh(name, engine, samples, size=(64, 64)):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.preferences.addon_enable(module="cycles")
+    R.seed(name)
+    return rs.setup(engine, samples, size)
+
+
+def render_prop(name, a, cache):
+    fn, shadow = SETS[a.set][name]
+    sc, cam = fresh(name, a.engine, a.samples)
+    sc.cycles.use_denoising = True
+    fn()
+    bpy.context.view_layer.update()
+    lo, hi, top = bounds()
+    rs.studio(max(1.0, top / 2.0))
+    if a.save:
+        Path(a.save).mkdir(parents=True, exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=str(Path(a.save) / f"{name}.blend"))
+    px, pad = PX * SS, 0.06
+    if a.stills:
+        Path(a.stills).mkdir(parents=True, exist_ok=True)
+        shoot(sc, cam, lo - pad, hi + pad, px * a.zoom, Path(a.stills) / f"{name}.png")
+        return
+    lo, hi = lo - pad, hi + pad
+    w, h = shoot(sc, cam, lo, hi, px, cache / f"{name}.png")
+    c = (lo + hi) / 2
+    meta = {"o": [w / 2 - c[0] * px, h / 2 + c[1] * px], "px": px}  # จุด (0,0,0) นับจากมุมซ้ายบน
+    if shadow:
+        shadow_pass(sc, top)
+        r = max(0.6, top * 0.65)
+        lo, hi = np.array([lo[0] - 0.4, -max(0.6, (hi[0] - lo[0]) * 0.32)]), np.array([hi[0] + r, (hi[0] - lo[0]) * 0.32 + r * 0.5])
+        w, h = shoot(sc, cam, lo, hi, PX, cache / f"{name}_s.png")
+        c = (lo + hi) / 2
+        meta["s"] = [w / 2 - c[0] * PX, h / 2 + c[1] * PX]
+    (cache / f"{name}.json").write_text(json.dumps(meta))
+
+
+def render_ground(name, a, cache, out):
+    n, px = TILE
+    w = n / px
+    d = w / math.sin(TILT)
+    sc, cam = fresh(name, a.engine, a.samples)
+    fn, tone = GROUND[a.set][name]
+    fn(w, d)
+    rs.studio(9)
+    for o in [o for o in sc.objects if o.type == "LIGHT"]:  # แสงขนาน: สว่างเท่ากันทั้งแผ่น ลายจึงต่อกัน
+        d2 = Vector((0, 0, 9)) - o.location
+        li, k = bpy.data.lights.new(o.name + "_s", "SUN"), {"key": 3.4, "fill": 0.5, "rim_warm": 1.0, "rim_cool": 0.6}[o.name]
+        li.energy, li.color, li.angle = k, o.data.color, 0.2
+        s = bpy.data.objects.new(li.name, li)
+        s.rotation_euler = d2.to_track_quat("-Z", "Y").to_euler()
+        sc.collection.objects.link(s)
+        bpy.data.objects.remove(o)
+    shoot(sc, cam, np.array([-w / 2, -w / 2]), np.array([w / 2, w / 2]), px * SS, cache / f"g_{a.set}_{name}.png")
+    img = half(load(cache / f"g_{a.set}_{name}.png"), SS)
+    img[:, :, 3] = 1
+    img[:, :, :3] = np.clip(img[:, :, :3] * (np.array(tone) / 255 / img[:, :, :3].mean((0, 1))), 0, 1)
+    rs.save_webp(img, out / f"{a.set}_{name}.webp", a.quality)
+    print(f"พื้น {name}: {img.shape[1]}x{img.shape[0]} · {(out / f'{a.set}_{name}.webp').stat().st_size / 1024:.0f} KB · สีเฉลี่ย {np.round(img[:, :, :3].mean((0, 1)) * 255).astype(int).tolist()}")
+
+
+def atlas(a, cache, out):
+    names, imgs, pts, scale = [], [], [], {}
+    for n, (_, shadow) in SETS[a.set].items():
+        m = json.loads((cache / f"{n}.json").read_text())
+        names.append(n)
+        imgs.append(half(load(cache / f"{n}.png"), SS))
+        pts.append([v / SS for v in m["o"]])
+        if shadow:
+            s = load(cache / f"{n}_s.png")
+            s[:, :, :3] = 0
+            names.append(n + "_s")
+            imgs.append(half(s, 2))
+            pts.append([v / 2 for v in m["s"]])
+            scale[n + "_s"] = 2
+    boxes, cuts = [], []
+    for im in imgs:
+        ys, xs = np.nonzero(im[:, :, 3] > 0.012)
+        x0, x1, y0, y1 = int(xs.min()), int(xs.max()) + 1, int(ys.min()), int(ys.max()) + 1
+        cuts.append((x0, y0, x1 - x0, y1 - y0))
+        boxes.append((x1 - x0 + 2, y1 - y0 + 2))
+    pos, w, h = rs.pack(boxes)
+    w, h = w + (w % 256 == 0), h + (h % 256 == 0)  # ไม่เป็นเลขยกกำลังสอง (Phaser จะตั้ง REPEAT)
+    img, frames, origin = np.zeros((h, w, 4), np.float32), {}, {}
+    for n, im, (cx, cy, cw, ch), (px, py), (ox, oy) in zip(names, imgs, cuts, pos, pts):
+        img[py : py + ch, px : px + cw] = im[cy : cy + ch, cx : cx + cw]
+        frames[n] = {"frame": {"x": px, "y": py, "w": cw, "h": ch}, "rotated": False, "trimmed": False, "spriteSourceSize": {"x": 0, "y": 0, "w": cw, "h": ch}, "sourceSize": {"w": cw, "h": ch}}
+        origin[n] = [round((ox - cx) / cw, 4), round((oy - cy) / ch, 4)]
+    img[img[:, :, 3] < 0.004] = 0
+    rs.save_webp(img, out / f"{a.set}.webp", a.quality)
+    meta = {"format": "himavanta-props-1", "px": PX, "half": sorted(scale), "origin": origin, "meta": {"image": a.set + ".webp", "size": {"w": w, "h": h}, "scale": "1"}, "frames": frames}
+    (out / f"{a.set}.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n", encoding="utf-8", newline="\n")
+    print(f"แผ่น {a.set}: {len(names)} เฟรม · {w}x{h} · {(out / (a.set + '.webp')).stat().st_size / 1024:.0f} KB · หน่วยความจำภาพ {w * h * 4 / 1048576:.1f} MB")
+
+
+def main():
+    argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--set", default="start", choices=sorted(SETS))
+    ap.add_argument("--only", default="", help="เรนเดอร์เฉพาะชิ้นเหล่านี้ คั่นด้วยจุลภาค (พื้นใช้ชื่อใน GROUND) · none = รวมแผ่นอย่างเดียว")
+    ap.add_argument("--out", default="assets/rpg/env")
+    ap.add_argument("--cache", required=True, help="โฟลเดอร์เก็บภาพรายชิ้น (นอก repo)")
+    ap.add_argument("--stills", default="", help="โฟลเดอร์ภาพใหญ่ไว้ตรวจแบบ (ไม่รวมแผ่น)")
+    ap.add_argument("--zoom", type=float, default=1.5, help="ขยายภาพ --stills")
+    ap.add_argument("--save", default="", help="โฟลเดอร์เก็บ .blend")
+    ap.add_argument("--engine", default="CYCLES", choices=("CYCLES", "EEVEE"))
+    ap.add_argument("--samples", type=int, default=64)
+    ap.add_argument("--quality", type=int, default=88)
+    ap.add_argument("--no-pack", action="store_true", help="เรนเดอร์ลงแคชอย่างเดียว (แบ่งหลายโปรเซส แล้วค่อยรวม)")
+    a = ap.parse_args(argv)
+    cache, out = Path(a.cache).resolve(), Path(a.out).resolve()
+    cache.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+    every = [*SETS[a.set], *GROUND.get(a.set, {})]
+    todo = [x for x in a.only.split(",") if x and x != "none"] if a.only else every
+    if bad := [x for x in todo if x not in every]:
+        raise SystemExit(f"ไม่รู้จัก {', '.join(bad)} (มี: {', '.join(every)})")
+    for n in todo:
+        if n in SETS[a.set]:
+            render_prop(n, a, cache)
+        else:
+            render_ground(n, a, cache, out)
+        print("เสร็จ", n, flush=True)
+    if not a.stills and not a.no_pack:
+        atlas(a, cache, out)
+
+
+if __name__ == "__main__":
+    main()
