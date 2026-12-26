@@ -255,7 +255,7 @@
         { id: 'save', l: ['ออมได้', 'Saved'], u: ['% ของรายรับ', '% of income'], pct: 1, good: 1, on: function (r) { return some(r, function (x) { return x.inc; }) && some(r, function (x) { return x.exp; }); }, c: function (r) { var i = sum(r, function (x) { return x.inc; }); return i ? 100 * (i - sum(r, function (x) { return x.exp; })) / i : null; } },
         { id: 'jobs', l: ['รายการ', 'Entries'], u: ['รายการ', 'entries'], add: 1, c: count }
       ],
-      keep: 4, cards: ['main', 'dim0', 'fdue', 'budget', 'inout', 'top', 'dim1', 'dim2'], barKpi: 'exp', top: ['รายจ่ายก้อนใหญ่', 'Largest expenses', 'exp']
+      keep: 4, cards: ['main', 'fyear', 'dim0', 'fdue', 'budget', 'inout', 'top', 'dim1', 'dim2'], barKpi: 'exp', top: ['รายจ่ายก้อนใหญ่', 'Largest expenses', 'exp']
     },
     reading: {
       icon: 'book-open', l: ['การอ่านหนังสือ', 'Reading'],
@@ -352,7 +352,7 @@
       sig: ['t', 'tg', 'act', 'w', 'dir'], min: 3, must: ['t', 'tg|act'],
       dims: [['cat', ['หมวด', 'category']], ['who', ['ผู้รับผิดชอบ', 'owner']], ['freq', ['ความถี่', 'frequency']]],
       build: function (x, g) {
-        x.t = g.s('t') || x.id; x.w = g.n('w'); x.tg = g.n('tg'); x.act = g.n('act'); x.unit = g.s('unit'); x.low = /low|less|down|น้อย|ต่ำ|ลด/i.test(g.s('dir')); x.open = null; x.cat = g.s('cat'); x.mo = kpMonth(g.v('mo'), g.s('yr'), g.now); x.ytg = g.n('ytg'); x.freq = g.s('freq'); x.agg = g.s('agg'); x.cause = g.s('cause'); x.plan = g.s('plan'); x.pdue = g.d('pdue');
+        x.t = g.s('t') || x.id; x.w = g.n('w'); x.tg = g.n('tg'); x.act = g.n('act'); x.unit = g.s('unit'); x.low = /low|less|down|น้อย|ต่ำ|ลด/i.test(g.s('dir')); x.open = null; x.cat = g.s('cat'); x.mo = kpMonth(g.v('mo'), g.s('yr'), g.now, g.y0, g.fy && !x.raw.__add); x.ytg = g.n('ytg'); x.freq = g.s('freq'); x.agg = g.s('agg'); x.cause = g.s('cause'); x.plan = g.s('plan'); x.pdue = g.d('pdue');
         /* น้อยยิ่งดี: เป้า/จริง · มากยิ่งดี: จริง/เป้า */
         x.r = kpRatio(x.act, x.tg, x.low);
       },
@@ -443,11 +443,11 @@
   }
 
   /* ── สร้างโมเดลของรายงาน ── */
-  function build(columns, rows, tpl, now) {
+  function build(columns, rows, tpl, now, y0) {
     now = now || new Date();
     var id = tpl === 'none' ? null : tpl && SPEC[tpl] ? tpl : detect(columns), spec = id ? SPEC[id] : genericSpec(columns, rows);
     /* คอลัมน์ขั้นตอนคดี "1. รับเรื่อง" เป็นวันที่ ห้ามไปแย่งบทบาทอื่น */
-    var roles = matchRoles(id === 'legal' ? columns.filter(function (c) { return !STEP.test(c.label); }) : columns, spec.roles), m = { tpl: id || 'none', spec: spec, roles: roles, now: now, columns: columns };
+    var roles = matchRoles(id === 'legal' ? columns.filter(function (c) { return !STEP.test(c.label); }) : columns, spec.roles), m = { tpl: id || 'none', spec: spec, roles: roles, now: now, columns: columns, y0: y0 || 0 }; m.fyCol = !!(y0 && roles.yr && /งบ|fiscal/i.test(roles.yr.label));
     var scale = {};
     (spec.pctCols || []).forEach(function (r) { // 0.45 กับ 45 หมายถึงเท่ากัน ดูจากค่าสูงสุดของทั้งคอลัมน์
       if (!roles[r]) return; var mx = 0; rows.forEach(function (q) { mx = Math.max(mx, Math.abs(num(q[roles[r].key]) || 0)); }); scale[r] = mx > 0 && mx <= 1.0001 ? 100 : 1;
@@ -460,7 +460,7 @@
     m.rows = [];
     rows.forEach(function (raw, i) {
       if (columns.every(function (c) { return raw[c.key] == null || raw[c.key] === ''; })) return; // แถวว่างท้ายไฟล์
-      var g = { now: now,
+      var g = { now: now, y0: m.y0, fy: m.fyCol,
         v: function (r) { return roles[r] ? raw[roles[r].key] : null; }, s: function (r) { return str(g.v(r)); }, n: function (r) { return num(g.v(r)); }, d: function (r) { return date(g.v(r)); },
         has: function (r) { return roles[r]; }, p: function (r) { var v = g.n(r); return v == null ? null : v * (scale[r] || 1); }
       };
@@ -488,13 +488,24 @@
     m.unit = !m.dated ? null : (m.last - m.first) / DAY <= 45 ? 'd' : m.span > 36 ? 'y' : 'm';
     return m;
   }
+  function dt(k) { return new Date(Math.floor(k / 12), k % 12, 1); }
   function mi(d) { return d.getFullYear() * 12 + d.getMonth(); }
 
-  /* ── ช่วงเวลา ── per: 'all' หรือจำนวนเดือน · p = 1 คือช่วงก่อนหน้า (null = ข้อมูลไปไม่ถึง เทียบไม่ได้) */
+  /* ปีของเดือน/วันที่ ตามวิธีนับปีของรายงาน: y0 = จำนวนเดือนที่ปีเริ่มก่อน ม.ค. (0 ปีปฏิทิน · 3 ปีงบประมาณ เริ่ม ต.ค. ปีก่อนหน้า) */
+  function yrOf(k, y0) { return Math.floor(((k instanceof Date ? mi(k) : k) + (y0 || 0)) / 12); }
+  /* 'y2027' ทั้งปี · 'y2027.2' ไตรมาส 2 → [เดือนแรก, เดือนสุดท้าย] · ไม่ใช่แบบนี้ = null */
+  function yPer(m, per) { var z = /^y(\d{4})(?:\.([1-4]))?$/.exec(per), a = z && z[1] * 12 - (m.y0 || 0) + (z[2] ? (z[2] - 1) * 3 : 0); return z && [a, a + (z[2] ? 2 : 11)]; }
+  function perOk(m, per) { var q = yPer(m, per); return !/^y/.test(per) || !!(q && m.dated && m.unit !== 'd' && q[0] <= mi(m.last) && q[1] >= mi(m.first)); }
+  /* ── ช่วงเวลา ── per: 'all' จำนวนเดือน หรือ 'y…' (ช่วงก่อนหน้า = ช่วงเดียวกันของปีก่อน เดือนนี้ยังไม่จบเทียบถึงวันเดียวกัน) · p = 1 คือช่วงก่อนหน้า (null = ข้อมูลไปไม่ถึง เทียบไม่ได้) */
   function range(m, per, p) {
     if (!m.dated) return null;
     if (per === 'all') return p ? null : [new Date(m.first.getFullYear(), m.first.getMonth(), 1), new Date(m.last.getFullYear(), m.last.getMonth() + 1, 0, 23, 59, 59, 999)];
-    var e = mi(m.last) - per * (p || 0), s = e - per + 1;
+    var q = yPer(m, per), s, e;
+    if (q) {
+      s = q[0]; e = Math.min(q[1], mi(m.last)); if (!p) return [dt(Math.max(s, mi(m.first))), new Date(dt(e + 1) - 1)];
+      if (s - 12 < mi(m.first)) return null; var z = dt(e - 11); return [dt(s - 12), new Date((e === mi(m.now) ? Math.min(z, new Date(m.now.getFullYear() - 1, m.now.getMonth(), m.now.getDate() + 1)) : z) - 1)];
+    }
+    e = mi(m.last) - per * (p || 0); s = e - per + 1;
     if (p && s < mi(m.first)) return null;
     return [new Date(Math.floor(s / 12), s % 12, 1), new Date(Math.floor(e / 12), e % 12 + 1, 0, 23, 59, 59, 999)];
   }
@@ -508,9 +519,9 @@
     if (!m.dated) return [];
     var r = range(m, per), out = [], d = new Date(r[0]), u = per === 'all' ? m.unit : m.unit === 'd' ? 'd' : 'm';
     if (u === 'd') { d = dayStart(m.first); r = [d, dayEnd(m.last)]; }
-    if (u === 'y') d = new Date(d.getFullYear(), 0, 1);
+    if (u === 'y') d = dt(yrOf(d, m.y0) * 12 - (m.y0 || 0));
     while (d <= r[1]) {
-      var e = u === 'd' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : u === 'y' ? new Date(d.getFullYear() + 1, 0, 1) : new Date(d.getFullYear(), d.getMonth() + 1, 1);
+      var e = u === 'd' ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) : u === 'y' ? new Date(d.getFullYear() + 1, d.getMonth(), 1) : new Date(d.getFullYear(), d.getMonth() + 1, 1);
       out.push({ u: u, from: d, to: new Date(e - 1) }); d = e;
     }
     return out;
@@ -535,15 +546,17 @@
 
   /* ── ตัวชี้วัด ── เดือนเป็นเลขเดียว ปี ค.ศ.*12+เดือน(0–11) · แถวละหนึ่งผลต่อตัวต่อเดือน · ไฟล์ไม่มีคอลัมน์เดือน = null ทุกแถว (ผลครั้งเดียว) */
   var MTH = ['ม.?ค|jan', 'ก.?พ|กุม|feb', 'มี.?ค|มีน|mar', 'เม.?ย|เมษ|apr', 'พ.?ค|พฤษภ|may', 'มิ.?ย|มิถ|jun', 'ก.?ค|กรก|jul', 'ส.?ค|สิง|aug', 'ก.?ย|กัน|sep', 'ต.?ค|ตุล|oct', 'พ.?ย|พฤศ|nov', 'ธ.?ค|ธัน|dec'].map(function (q) { return new RegExp('^(' + q.replace(/\.\?/g, '\\.?') + ')', 'i'); });
-  function kpMonth(v, yr, now) {
-    var d = date(v), s = str(v), q, k = null, y = null, th = false; if (d) return d.getFullYear() * 12 + d.getMonth(); if (!s) return null;
+  /* y0 = นับปีงบประมาณ: ไตรมาสในไฟล์เป็นไตรมาสของปีงบ (ไตรมาส 1 = ต.ค.–ธ.ค.) · fy = คอลัมน์ปีเขียนว่าปีงบ เดือน ต.ค.–ธ.ค. จึงเป็นของปีก่อนหน้า */
+  function kpMonth(v, yr, now, y0, fy) {
+    var d = date(v), s = str(v), q, k = null, y = null, th = false, qt = false; if (d) return d.getFullYear() * 12 + d.getMonth(); if (!s) return null;
     var full = ['มกรา', 'กุมภา', 'มีนา', 'เมษา', 'พฤษภา', 'มิถุนา', 'กรกฎา', 'สิงหา', 'กันยา', 'ตุลา', 'พฤศจิกา', 'ธันวา'];
     if ((q = /^(\d{4})[-\/.](\d{1,2})$/.exec(s))) { y = +q[1]; k = q[2] - 1; }
     else if ((q = /^(\d{1,2})[-\/.](\d{4})$/.exec(s))) { y = +q[2]; k = q[1] - 1; }
-    else if ((q = /^(?:q|ไตรมาส(?:ที่)?)\s*([1-4])\D*(\d{2,4})?$/i.exec(s))) { k = q[1] * 3 - 1; y = q[2] ? +q[2] : null; th = /^ไ/.test(s); }
+    else if ((q = /^(?:q|ไตรมาส(?:ที่)?)\s*([1-4])\D*(\d{2,4})?$/i.exec(s))) { qt = !!y0; k = q[1] * 3 - 1; y = q[2] ? +q[2] : null; th = /^ไ/.test(s); }
     else if (/^\d{1,2}$/.test(s)) k = s - 1;
     else { full.some(function (n, i) { if (s.indexOf(n) === 0) { k = i; return true; } }); if (k == null) MTH.some(function (n, i) { if (n.test(s)) { k = i; return true; } }); th = /^[ก-ฮเ]/.test(s); q = /(\d{4}|\d{2})\D*$/.exec(s); if (q) y = +q[1]; }
-    if (k == null || k < 0 || k > 11) return null; if (y == null && yr) { q = /\d+/.exec(yr); y = q ? +q[0] : null; if (y < 100) th = y > 50; }
+    if (k == null || k < 0 || k > 11) return null; if (y == null && yr) { q = /\d+/.exec(yr); y = q ? +q[0] : null; if (fy && !qt && k > 11 - y0) k -= 12; if (y < 100) th = y > 50; }
+    if (qt) k -= y0; if (y == null && qt) { y = yrOf(now, y0) * 12 + k; return y > mi(now) ? y - 12 : y; }
     if (y == null) return now.getFullYear() * 12 + k - (k > now.getMonth() ? 12 : 0); // ไม่บอกปี = ครั้งล่าสุดของเดือนนั้น
     if (y < 100) y += th ? 2500 : 2000; if (y > 2400) y -= 543; return y * 12 + k;
   }
@@ -573,19 +586,19 @@
   function kpMode(q, a) { return a && a[q.k] || q.agg; }
   /* ผลทั้งปี (ถึงเดือน c) ตามวิธีที่เลือก · ยังไม่เลือก = null ไม่เดา
      full = เป้าเต็มปีของตัวที่บวกกัน: คอลัมน์เป้าทั้งปี > ผลรวมเป้าทุกงวด (งวดที่ยังไม่มีเป้าใช้เป้าล่าสุด → est)
-     shortcut: นับปีปฏิทิน ม.ค.–ธ.ค. ยังไม่รองรับปีงบประมาณ */
-  function kpYear(q, y, c, mode) {
-    if (!mode) return null; var a = [], i, x, T = null, n = 12 / q.step, slot = [], done = 0, full = 0, est = false;
-    for (i = y * 12; i <= Math.min(y * 12 + 11, c); i++) if ((x = q.h[i]) && x.tg != null) a.push(x); if (!a.length) return null;
+     y0 = 3 นับปีงบประมาณ ต.ค.–ก.ย. */
+  function kpYear(q, y, c, mode, y0) {
+    if (!mode) return null; var a = [], i, x, T = null, n = 12 / q.step, slot = [], done = 0, full = 0, est = false, s0 = y * 12 - (y0 || 0);
+    for (i = s0; i <= Math.min(s0 + 11, c); i++) if ((x = q.h[i]) && x.tg != null) a.push(x); if (!a.length) return null;
     var act = sum(a, function (z) { return z.act; }), tg = sum(a, function (z) { return z.tg; }); if (mode === 'avg') { act /= a.length; tg /= a.length; } if (mode === 'last') { x = a[a.length - 1]; act = x.act; tg = x.tg; }
     var o = { act: act, tg: tg, r: kpRatio(act, tg, q.low), n: a.length }; if (mode !== 'sum') return o;
-    a.forEach(function (z) { slot[Math.floor(z.mo % 12 / q.step)] = 1; T = z.tg; });
-    for (i = 0; i < n; i++) { x = null; for (var k = 0; k < q.step; k++) if (q.tgs[y * 12 + i * q.step + k] != null) x = q.tgs[y * 12 + i * q.step + k]; if (slot[i]) done++; if (x == null) { est = true; x = T; } full += x; }
+    a.forEach(function (z) { slot[Math.floor((z.mo - s0) / q.step)] = 1; T = z.tg; });
+    for (i = 0; i < n; i++) { x = null; for (var k = 0; k < q.step; k++) if (q.tgs[s0 + i * q.step + k] != null) x = q.tgs[s0 + i * q.step + k]; if (slot[i]) done++; if (x == null) { est = true; x = T; } full += x; }
     if (q.ytg != null) { full = q.ytg; est = false; } o.full = full; o.est = est; o.left = n - done; o.need = full - act; return o;
   }
   /* งวดที่ดูอยู่: kp.at = 'm<เดือน>' | 'y<ปี>' · ไม่มีหรือไฟล์ใหม่ไม่มีเดือนนั้น = เดือนล่าสุดที่ไม่เกินวันนี้ */
   function kpSel(m, kp) {
-    var Q = kpList(m.rows), cur = m.now.getFullYear() * 12 + m.now.getMonth(), P = Q.M.filter(function (k) { return k <= cur; }), at = String(kp && kp.at || ''), n = +at.slice(1), y = Q.M.filter(function (k) { return Math.floor(k / 12) === n; }), l = (P.length ? P : Q.M).slice(-1)[0];
+    var Q = kpList(m.rows), cur = m.now.getFullYear() * 12 + m.now.getMonth(), P = Q.M.filter(function (k) { return k <= cur; }), at = String(kp && kp.at || ''), n = +at.slice(1), y = Q.M.filter(function (k) { return yrOf(k, m.y0) === n; }), l = (P.length ? P : Q.M).slice(-1)[0];
     if (at[0] === 'y' && m.kpDated && y.length) return { y: n, c: y[y.length - 1], a: kp.a, latest: l }; return { y: null, c: at[0] === 'm' && Q.M.indexOf(n) >= 0 ? n : l, a: kp && kp.a, latest: l };
   }
   /* ── ดึงผลตัวชี้วัดจากรายงานอื่น ── ใช้สูตรเดียวกับแดชบอร์ดของรายงานนั้น
@@ -664,10 +677,11 @@
     for (var i = 0; i < T.length; i++) { var h = f ? P.filter(T[i]) : []; if (h.length) return h.length === 1 ? h[0][0] : null; }
     return null;
   }
-  function kpSet(m, kp) { m.ctx.kp = kpSel(m, kp); }
-  function kpNow(rows, ctx) { var Q = kpList(rows), s = ctx && ctx.kp || { c: Q.M[Q.M.length - 1] }; return Q.A.map(function (q) { var x = s.y != null ? kpYear(q, s.y, s.c, kpMode(q, s.a)) : kpAt(q, s.c); return { q: q, w: q.w, x: x, r: x ? x.r : null }; }); }
+  function kpSet(m, kp) { m.ctx.kp = kpSel(m, kp); m.ctx.y0 = m.y0; }
+  function kpNow(rows, ctx) { var Q = kpList(rows), s = ctx && ctx.kp || { c: Q.M[Q.M.length - 1] }; return Q.A.map(function (q) { var x = s.y != null ? kpYear(q, s.y, s.c, kpMode(q, s.a), ctx.y0) : kpAt(q, s.c); return { q: q, w: q.w, x: x, r: x ? x.r : null }; }); }
   /* ตัวที่ถึงรอบของเดือน c แล้วยังไม่มีผล · เลิกใช้เกิน 12 เดือนแล้วไม่นับ */
-  function kpDue(Q, c) { return Q.A.filter(function (q) { return (c % 12 + 1) % q.step === 0 && q.last.mo > c - 12; }); }
+  function kpTurn(q, c, y0) { return ((c + (y0 || 0)) % 12 + 1) % q.step === 0; }
+  function kpDue(Q, c, y0) { return Q.A.filter(function (q) { return kpTurn(q, c, y0) && q.last.mo > c - 12; }); }
 
   /* ── วันที่ในรายงานเก่าที่ช้าไป 4 วินาที (snap) ── สิ่งที่กดไว้ในเว็บบางอย่างผูกด้วยวันที่ จึงย้ายชื่อผูกตามไปด้วย: สร้างโมเดลก่อนและหลังแก้ แล้วจับคู่ทีละแถว
      ชื่อใหม่มีของอยู่แล้ว = ไม่ทับ เก็บของเดิมไว้ใต้ชื่อเดิม · คืนจำนวนช่องที่แก้ */
@@ -950,6 +964,12 @@
       return { k: c, r: use, v: sum(use, function (x) { return x.exp; }), lim: lim, whole: w && lim != null };
     }).filter(function (q) { return q.lim != null || q.v; }).sort(function (p, q) { return (q.lim ? q.v / q.lim : -1) - (p.lim ? p.v / p.lim : -1) || q.v - p.v; });
   }
+  /* งบทั้งปี y = รวมงบของทุกเดือน · q = แต่ละไตรมาส {v ใช้, l งบ, a เดือนแรก} · ข้อมูลไม่ได้เริ่มตั้งแต่ต้นปี = null เพราะยอดใช้จะต่ำกว่าจริง */
+  function finYear(m, rows, y, own) {
+    var a = y * 12 - (m.y0 || 0), Q = [0, 1, 2, 3].map(function (i) { return { v: 0, l: 0, a: a + i * 3 }; }); if (!m.dated || a < mi(m.first) || a > mi(m.last)) return null;
+    for (var i = 0; i < 12; i++) finBudget(rows, dt(a + i), own, false).forEach(function (b) { if (b.lim == null) return; var z = Q[Math.floor(i / 3)]; z.v += b.v; z.l += b.lim; });
+    var l = sum(Q, function (z) { return z.l; }); return l ? { y: y, a: a, v: sum(Q, function (z) { return z.v; }), l: l, q: Q } : null;
+  }
   /* เดือนนี้เทียบค่าเฉลี่ยของเดือนก่อนหน้า (ไม่เกิน 6 เดือน) ต่อหมวด · n = จำนวนเดือนที่เอามาเฉลี่ย */
   function finChange(m, rows, d) {
     var e = mi(d), n = Math.min(6, e - mi(m.first)); if (n < 1) return { n: 0, a: [] };
@@ -1086,5 +1106,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { srcList: srcList, srcVal: srcVal, srcUnit: srcUnit, srcRound: srcRound, srcSame: srcSame, srcFind: srcFind, srcVals: srcVals, orgAll: orgAll, orgDep: orgDep, orgSolo: orgSolo, orgMatch: orgMatch, snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { srcList: srcList, srcVal: srcVal, srcUnit: srcUnit, srcRound: srcRound, srcSame: srcSame, srcFind: srcFind, srcVals: srcVals, orgAll: orgAll, orgDep: orgDep, orgSolo: orgSolo, orgMatch: orgMatch, snap: snap, fixDates: fixDates, kpMonth: kpMonth, kpList: kpList, kpAt: kpAt, kpMode: kpMode, kpYear: kpYear, kpSet: kpSet, kpNow: kpNow, kpScore: kpScore, kpDue: kpDue, kpTurn: kpTurn, yrOf: yrOf, yPer: yPer, perOk: perOk, finYear: finYear, itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

@@ -151,7 +151,8 @@
 
 .rv-hint{position:fixed;z-index:9999;max-width:min(300px,calc(100vw - 16px));padding:8px 12px;border-radius:var(--ome-radius-sm);background:var(--ome-text-1);color:var(--ome-surface-1);font-size:var(--ome-fs-sm);line-height:1.5;box-shadow:var(--ome-shadow-2);pointer-events:none}
 .filter-popover:has(.rv-flt){width:320px}
-.rv-flt{display:grid;gap:14px} .rv-flt .segmented{display:flex;min-width:0} .rv-flt .segmented>button{flex:1;min-width:0;padding:0 4px} .rv-flt .field{margin:0}
+.rv-flt{display:grid;padding-inline:10px} .rv-flt .field:first-child{box-shadow:none} .rv-flt .field>span{flex:none} .rv-flt .segmented{margin-inline-start:auto} .rv-flt .segmented>button{padding:0 12px}
+#filterPopover .rv-flt select{flex:1;width:auto;min-width:0;height:44px;padding-inline:0 28px;border-color:transparent;background-color:transparent;box-shadow:none;text-align:end;text-align-last:right} #filterPopover .rv-flt select:focus{outline:0!important;box-shadow:inset 0 -2px var(--ome-accent)}
 .rv-stp{margin:16px 0} .rv-stp ol{margin:0;padding:0;list-style:none}
 .rv-stp li{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 0 8px 26px;color:var(--ome-text-2)}
 .rv-stp li::before{content:"";position:absolute;left:2px;top:13px;z-index:1;width:12px;height:12px;border:2px solid var(--ome-border-strong);border-radius:50%;background:var(--ome-surface-1)}
