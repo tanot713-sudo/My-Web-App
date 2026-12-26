@@ -308,7 +308,7 @@ test('เมโทรนอมในเล่นอิสระ · เสีย�
 test('ฉาก 3D: แตะคีย์ตรงโน้ตทั้งในด่านและเล่นอิสระ · กีตาร์/กลองเปิดได้ · หยุดวาดเมื่อไม่มีอะไรขยับ', async ({ page }) => {
   test.setTimeout(150000);
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; });
+  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
   const errors = await openMusic(page);
   await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL);
   await page.click('#start', GL); await page.click('#steps [data-v=read]', GL);
@@ -325,7 +325,7 @@ test('ฉาก 3D: แตะคีย์ตรงโน้ตทั้งใน
 test('ฉาก 3D เครื่องไทย: แตะตรงลูกระนาดตามเพลง · แตะกลองแขกและฉิ่งได้ครบ 6 เสียง · หยุดวาดเมื่อนิ่ง', async ({ page }) => {
   test.setTimeout(150000);
   await page.setViewportSize({ width: 390, height: 780 });
-  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; });
+  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
   const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL);
   await kind(page, 'ranat'); await page.click('#start', GL); await page.click('#steps [data-v=read]', GL); const notes = H.parse(H.RANAT[0].tune);
   for (const n of notes) { const [x, y] = await page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), n.m); await page.mouse.click(x, y); }
@@ -341,7 +341,7 @@ test('ฉาก 3D เครื่องไทย: แตะตรงลูก�
 test('แว่น 3D: แบ่งสองตา ภาพสองข้างต่างกันเล็กน้อย ปุ่มและกล่องมีครบสองข้าง แตะครึ่งขวาได้ ปิดแล้วกลับปกติ', async ({ page }) => {
   test.setTimeout(150000);
   await page.setViewportSize({ width: 1920, height: 540 });
-  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; Element.prototype.requestFullscreen = () => Promise.resolve(); });
+  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; Element.prototype.requestFullscreen = () => Promise.resolve(); });
   const errors = await openMusic(page, { [VIEW]: { track: 'ranat' } }); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); const twin = page.locator('.mu-eye');
   await page.click('#settings', GL); await expect(page.locator('#rDepth')).toBeHidden(); await page.click('#sGlass [data-v=on]', GL); await expect(twin.locator('#start')).toBeVisible(GL);
   const mid = async (sel) => { const q = await page.locator(sel).first().boundingBox(); if (!q) throw new Error(sel); return [q.x + q.width / 2, q.y + q.height / 2]; };
@@ -358,7 +358,7 @@ test('แว่น 3D: แบ่งสองตา ภาพสองข้า�
 
 test('ฉาก 3D ฆ้องวงและขิม: แตะตรงลูก/สายที่แนะนำครบทุกเสียงบนมือถือ · ขิมตีเสียงเดียวกันได้จากสองแถว', async ({ page }) => {
   test.setTimeout(150000);
-  await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; });
+  await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
   const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); const at = (m) => page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), m);
   await page.evaluate(() => { const w = /** @type {any} */ (window), M = w.MusicStage.parts.made, wrap = (k) => { const s = M[k].strike; M[k].strike = (m, h) => { w.hit = m; s(m, h); }; }; w.wrapKit = wrap; });
   for (const [k, lo, hi] of [['khong', 6, 21], ['khim', 9, 23]]) {
@@ -424,7 +424,7 @@ test('อัด: เก็บการกด เปิดหน้าใหม�
   expect(errors).toEqual([]);
 });
 test('ฉาก 3D กีตาร์ อูคูเลเล่: สายต่ำอยู่บน ปาดลงบนจอ = สายต่ำไปสูง ทั้งมือถือตั้งและนอน · ปาดแล้วนับคอร์ด', async ({ page }) => {
-  test.setTimeout(150000); await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; }); const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL);
+  test.setTimeout(150000); await page.setViewportSize({ width: 390, height: 780 }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; }); const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL);
   const sweep = async (up) => { const p = await page.evaluate(() => /** @type {any} */ (window).MusicStage.sweep()); if (up) p.reverse(); await page.mouse.move(p[0][0], p[0][1]); await page.mouse.down(); await page.mouse.move(p[1][0], p[1][1], { steps: 8 }); await page.mouse.up(); return p; };
   for (const [k, n, w, h] of /** @type {[string, number, number, number][]} */ ([['guitar', 6, 390, 780], ['uke', 4, 844, 390]])) {
     await page.setViewportSize({ width: w, height: h }); await kind(page, k); await page.click('#goEar', GL); await expect(page.locator('#again')).toBeVisible(GL); await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).MusicPlay.step), GL).toBe('read');

@@ -105,7 +105,7 @@ function render() {
   R.setScissorTest(false);
 }
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }
-let slow = 0, ratio = Math.min(2, devicePixelRatio || 1);
+let slow = 0, ratio = window.MUSIC_3D === 'low' ? .4 : Math.min(2, devicePixelRatio || 1); // 'low' = เทสต์บนเครื่องไม่มีการ์ดจอ: จุดภาพน้อยลง ตำแหน่งแตะเท่าเดิม
 function frame(now) {
   raf = 0; const gap = last ? now - last : 16, dt = Math.min(.05, gap / 1000); last = now; let busy = false;
   if (gap > 42 && gap < 300) { if (++slow === 20 && ratio > 1) { ratio = Math.max(1, ratio * .7); slow = 0; size(true); } } else if (slow) slow--; // เครื่องช้า = ลดความละเอียด
