@@ -132,15 +132,20 @@
 .news-list a{display:block}
 .news-list a{color:var(--ome-text-1);font-size:var(--ome-fs-base);font-weight:400;line-height:1.5}
 .news-date{font-size:var(--ome-fs-xs)}
-.s50wrap{max-height:520px;overflow-y:auto}
-.s50wrap .table{border:0}
-.s50wrap thead th{position:sticky;top:0;z-index:1}
+.scan-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ome-sp-2) var(--ome-sp-3)}
+.scan-bar .status{margin:0;flex:1 1 12rem}
+.scan-bar .status:empty,.scan-bar[hidden]{display:none}
+.scan-none{margin:0;color:var(--ome-text-2)}
+.pill-links{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2)}
+.s50wrap .table{border:0;font-variant-numeric:tabular-nums}
 .s50wrap tbody tr{cursor:pointer}
-.s50wrap th.c-sym,.s50wrap td.c-sym{text-align:left}
-.s50wrap th.c-sig,.s50wrap td.c-sig{text-align:center}
-.s50wrap th.c-num,.s50wrap td:not(.c-sym):not(.c-sig){text-align:right}
-.s50wrap td.c-sym{font-weight:700;color:var(--ome-accent-strong)}
-.s50wrap .up,.s50wrap .dn{font-weight:700}
+.s50wrap td{padding-block:0;height:50px}
+#scanAll{margin-top:var(--ome-sp-2)}
+.s50wrap th.c-sym,.s50wrap td.c-sym{text-align:left;padding-left:0}
+.s50wrap th:not(.c-sym),.s50wrap td:not(.c-sym){text-align:right}
+.s50wrap th.c-sig,.s50wrap td.c-sig{padding-right:0;white-space:nowrap}
+.s50wrap td.c-sym a{display:flex;align-items:center;min-height:40px;font-weight:600;color:var(--ome-text-1);text-decoration:none}
+.sig{white-space:nowrap}.sig .sigdot{margin-right:6px}
 .sigdot{display:inline-block;width:8px;height:8px;border-radius:50%}
 .sigdot.green{background:var(--ome-ok)}.sigdot.yellow{background:var(--ome-warn)}.sigdot.red{background:var(--ome-err)}
 @media(max-width:520px){ .s50wrap th.c-chg,.s50wrap td.c-chg{display:none} }
@@ -381,21 +386,26 @@
   <div class="tabpanel stack" id="panelScan" hidden>
     <div class="card">
       <div class="stack">
-        <div class="row">
+        <div class="scan-bar">
           <div class="segmented" id="scanSeg" role="group"><button type="button" data-set="th" aria-pressed="true" data-i18n="mkTh">SET50</button><button type="button" data-set="us" aria-pressed="false" data-i18n="mkUs">หุ้นดังสหรัฐฯ</button></div>
           <button class="btn primary" id="scanBtn" type="button" data-i18n="scanBtn">หาหุ้นน่าสนใจ</button>
-          <label class="row"><input type="checkbox" id="greenOnly"> <span data-i18n="greenOnlyLabel">เฉพาะไฟเขียว</span></label>
-          <span class="status" id="scanStatus" style="margin:0"></span>
         </div>
-        <div class="s50wrap">
+        <div class="scan-bar" id="scanTools">
+          <span class="status" id="scanStatus" role="status"></span>
+          <label class="check" id="greenBox"><input type="checkbox" id="greenOnly"> <span data-i18n="greenOnlyLabel">เฉพาะน่าสนใจ</span></label>
+        </div>
+        <div class="s50wrap" id="scanWrap" hidden>
           <table class="table">
             <thead><tr>
-              <th class="c-sym" data-i18n="thSym">หลักทรัพย์</th><th class="c-num" data-i18n="thLast">ล่าสุด</th>
+              <th class="c-sym" data-i18n="thSym">หุ้น</th><th class="c-num" data-i18n="thLast">ราคา</th>
               <th class="c-num c-chg" data-i18n="thChg">+/−</th><th class="c-num" data-i18n="thPct">%</th><th class="c-sig" data-i18n="thSig">สัญญาณ</th>
             </tr></thead>
             <tbody id="scanBody"></tbody>
           </table>
+          <button class="btn ghost sm" id="scanAll" type="button" hidden></button>
         </div>
+        <p class="scan-none" id="scanNone" data-i18n="scanNone" hidden>ไม่มีตัวที่น่าสนใจตอนนี้</p>
+        <details class="disclosure" id="scanRest"><summary id="scanRestHead"></summary><div class="disclosure-body pill-links" id="scanRestBox"></div></details>
       </div>
     </div>
   </div>

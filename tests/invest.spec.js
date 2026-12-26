@@ -599,6 +599,10 @@ test.describe('invest-core + หน้าข่าว', () => {
     await page.goto('/invest-news.html');
     await expect(page.locator('.news-item')).toHaveCount(1);
     await expect(page.locator('#srcBadge')).toContainText('ใช้ข่าวที่บันทึกไว้');
+    // ข่าวแรกอยู่จอแรก · ปฏิทิน Opportunity Day อยู่กับหมวดของมัน
+    expect((await page.locator('.news-item').first().boundingBox()).y).toBeLessThan(420);
+    await expect(page.locator('#oppLink')).toBeHidden(); await page.locator('.chip[data-key="oppday"]').click();
+    await expect(page.locator('#oppLink')).toHaveAttribute('href', 'https://www.set.or.th/oppday'); await expect(page.locator('#oppLink')).toBeVisible();
     // เปลี่ยนชิปที่ไม่มีแคช → ข้อความ + ลิงก์ Google News
     await page.locator('.chip[data-key="econ"]').click();
     await expect(page.locator('.news-empty a')).toHaveAttribute('href', /news\.google\.com\/search/);
@@ -1722,8 +1726,15 @@ test.describe('แท็บ #scan', () => {
     const { errors, seen } = await openScan(page);
     await expect(page.locator('#panelScan')).toBeVisible(); await expect(page.locator('#panelAnalysis')).toBeHidden();
     await expect(page.locator('#scanBody tr')).toHaveCount(50);
+    // ยังไม่สแกน = ไม่มีตารางขีดว่าง รายชื่อพับไว้และเปิดหุ้นได้
+    await expect(page.locator('#scanWrap')).toBeHidden(); await expect(page.locator('#scanRestHead')).toHaveText('ยังไม่ได้สแกน (50)');
+    await expect(page.locator('#scanRestBox a')).toHaveCount(50);
+    await expect(page.locator('#scanRestBox a').first()).toHaveAttribute('href', 'invest-stock.html?sym=ADVANC#th');
     await page.click('#scanBtn');
     await expect(page.locator('#scanStatus')).toContainText('สแกนสำเร็จ 50/50', { timeout: 30000 });
+    await expect(page.locator('#scanRest')).toBeHidden();
+    await expect(page.locator('#scanBody tr:visible')).toHaveCount(10); await page.click('#scanAll');
+    await expect(page.locator('#scanBody tr:visible')).toHaveCount(50);
     expect(seen.filter((u) => /range=1y/.test(u)).length).toBe(50);
     const first = page.locator('#scanBody tr').first();
     await expect(first).toHaveAttribute('data-light', 'green');
@@ -1738,6 +1749,24 @@ test.describe('แท็บ #scan', () => {
     await page.waitForURL(/invest-stock\.html\?sym=PTT#th$/);
     await expect(page.locator('#sym')).toHaveValue('PTT');
     expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
+  });
+  test('หาตัวใหม่ > ค้นหาและติดตาม: กล่องหาหุ้น+ติดตามมาก่อนหุ้นที่ถือ มีสัญญาณจากแคชไม่เกิน 3 วัน · หน้าพอร์ตเรียงเดิม', async ({ page }) => {
+    await prepare(page); await mockProxy(page, () => null);
+    await page.addInitScript(() => {
+      localStorage.setItem('tanot:invest:hub:watch:thai', JSON.stringify(['CPALL', 'KBANK', 'SCB']));
+      const c = Array.from({ length: 60 }, (_, i) => 50 + i * 0.05), t = c.map((_, i) => 'd' + i), v = c.map(() => 1);
+      const put = (s, days) => localStorage.setItem('tanot:invest:cache:' + s, JSON.stringify({ ts: Date.now() - days * 864e5, t, o: c, h: c, l: c, c, v }));
+      put('CPALL', 1); put('KBANK', 5);
+    });
+    const order = () => page.evaluate(() => document.getElementById('findCard').getBoundingClientRect().top < document.getElementById('holdCard').getBoundingClientRect().top);
+    await page.goto('/invest-stock.html?go=findHead#th');
+    await expect(page.locator('#watchList .stock-row')).toHaveCount(3);
+    expect(await order()).toBe(true);
+    await expect(page.locator('#watchList [data-sym="CPALL"] .sig')).toHaveText(/น่าสนใจ|รอก่อน|ระวัง/);
+    await expect(page.locator('#watchList [data-sym="KBANK"] .sig')).toHaveCount(0); await expect(page.locator('#watchList [data-sym="SCB"] .sig')).toHaveCount(0);
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.goto('/invest-stock.html#th'); await expect(page.locator('#watchList .stock-row')).toHaveCount(3);
+    expect(await order()).toBe(false);
   });
   test('สลับเป็นหุ้นดังสหรัฐฯ: 40 แถว สแกนด้วยสัญลักษณ์ไม่มี .BK · คลิกไป #us', async ({ page }) => {
     const { seen } = await openScan(page);
@@ -2138,23 +2167,32 @@ test.describe('หน้าทอง invest-gold.html', () => {
     await expect(page.locator('#mk_statRow .stat-card')).toHaveCount(5);
     await expect(page.locator('#mk_pillRow .chip')).toHaveCount(16);
     await expect(page.locator('#mk_statRow .stat-card[data-key="goldbar"] .pr')).toHaveText('70,950');
-    await expect(page.locator('#mk_dName')).toHaveText('ทองคำ COMEX');
+    // รายการก่อน แตะแล้วเป็นหน้ารายตัว (?a=) · ปุ่มกลับ/back ของเบราว์เซอร์คืนรายการ
+    await expect(page.locator('#mk_detail')).toBeHidden();
+    await page.click('#mk_statRow .stat-card[data-key="gc"]');
+    await expect(page).toHaveURL(/invest-gold\.html\?a=gc#markets$/);
+    await expect(page.locator('h1:visible')).toHaveText('ทองคำ COMEX'); await expect(page.locator('#mk_list')).toBeHidden();
     await expect(page.locator('#mk_vVerdict')).not.toHaveText('กำลังโหลด…', { timeout: 15000 });
+    await page.click('#mk_back');
+    await expect(page.locator('#mk_list')).toBeVisible(); await expect(page.locator('h1:visible')).toHaveText('ค่าเงิน & วัตถุดิบ');
     await page.click('#mk_allBox summary'); await page.click('#mk_pillRow .chip[data-key="jpythb"]');
     await expect(page.locator('#mk_dName')).toHaveText('เยนเทียบบาท');
     await expect(page.locator('#mk_histTable tbody tr')).toHaveCount(30);
     // cross: THB=X ÷ JPY=X × 100 ของแท่งสุดท้าย (ทั้งคู่ใช้ชุดเดียวกัน → 100)
-    await expect(page.locator('#mk_oClose')).toHaveText('100.000');
-    await page.click('#mk_pillRow .chip[data-key="goldjew"]');
+    await expect(page.locator('#mk_px')).toHaveText('100.000');
+    await page.goBack(); await page.click('#mk_pillRow .chip[data-key="goldjew"]');
     await expect(page.locator('#mk_chartEmpty')).toContainText('ไม่มีข้อมูลย้อนหลัง');
+    await expect(page.locator('#mk_goldLink')).toBeVisible(); await expect(page.locator('#mk_vBox')).toBeHidden();
     expect(await page.evaluate(() => localStorage.getItem('tanot:invest:comm:lastKey'))).toBe('goldjew');
     expect(hosts.filter((h) => !/^fonts\.|^api\.chnwt\.dev$/.test(h))).toEqual([]);
     expect(errors).toEqual([]);
   });
 
   test('#markets: คุมเงิน/เช็กลิสต์ตามหน่วยสินทรัพย์ · ไม่เรียก /api/ocr · สลับแท็บไม่เพิ่มประวัติ', async ({ page }) => {
-    await openGold(page, '#markets');
+    await openGold(page, '?a=gc#markets');
+    await expect(page.locator('#mk_list')).toBeHidden(); // ลิงก์ตรงเข้าหน้ารายตัวได้
     await expect(page.locator('#mk_vVerdict')).not.toHaveText('กำลังโหลด…', { timeout: 15000 });
+    await unfold(page, '#mk_toolsCard');
     await page.fill('#mk_rcStop', '1990'); await page.click('#mk_rcCalcBtn');
     await expect(page.locator('#mk_rcHeadline')).toContainText('หน่วย');
     await page.click('#mk_chkForm .yn-btn[data-val="no"]'); await page.click('#mk_checkBtn');

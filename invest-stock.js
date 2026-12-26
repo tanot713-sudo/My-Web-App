@@ -1426,8 +1426,8 @@
     if (!mv) return span(price == null ? t('noPrice') : '—');
     return mv.fresh ? span(pctS(mv.pct), dirCls(mv.chg)) : span(dayText(mv.day)); // ราคาเก่า = วันที่ ไม่ใช่ %
   }
-  function rowHtml(r, meta, line2) {
-    return '<button type="button" class="list-row stock-row" data-mkt="' + r.mkt + '" data-sym="' + esc(r.sym) + '"><span class="grow"><span class="title">' + esc(r.sym) + '</span>' + (meta ? '<span class="meta one">' + esc(meta) + '</span>' : '') + '</span>' +
+  function rowHtml(r, meta, line2, sig) {
+    return '<button type="button" class="list-row stock-row" data-mkt="' + r.mkt + '" data-sym="' + esc(r.sym) + '"><span class="grow"><span class="title">' + esc(r.sym) + '</span>' + (meta || sig ? '<span class="meta one">' + (sig || '') + (sig && meta ? ' · ' : '') + esc(meta) + '</span>' : '') + '</span>' +
       sparkHtml(r.yahoo) + '<span class="nums"><b>' + plain(r.price) + '</b>' + moveSpan(r.price, r.move, r.src) + (line2 || '') + '</span></button>';
   }
   function groupsHtml(rows, pl, toRow) {
@@ -1491,7 +1491,7 @@
     $('watchList').innerHTML = groupsHtml(all ? list : list.slice(0, MAX_ROWS), false, function (w) {
       var q = Calc.cachedQuote(IC.lsJson, w.yahoo), c = companyIn(w.mkt, w.sym);
       w.price = q ? q.price : null; w.move = Calc.dayMove(w.yahoo, q, now);
-      return rowHtml(w, c ? c.name : '');
+      return rowHtml(w, c ? c.name : '', '', IC.signalHtml(IC.signal(w.yahoo)));
     });
     moreBtn($('watchAll'), list.length, all);
   }
@@ -1668,7 +1668,8 @@
 
   function init() {
     IC.subnav($('ivSubRow'), 'stock');
-    /* หน้ารวม */
+    /* หน้ารวม · มาจากหมวด "หาตัวใหม่" (?go=findHead) = ค้นหา/ติดตามขึ้นก่อนหุ้นที่ถือ */
+    if (new URLSearchParams(location.search).get('go') === 'findHead') $('viewHome').insertBefore($('findCard'), $('holdCard'));
     $('findForm').addEventListener('submit', function (e) { e.preventDefault(); doSearch(); });
     $('sym').addEventListener('input', function () { $('findMsg').textContent = ''; });
     $('mktSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b && b.dataset.mkt !== market) go(b.dataset.mkt, null, true); });

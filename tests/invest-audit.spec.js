@@ -68,11 +68,15 @@ const TARGETS = [
   ['invest-stock.html?sym=PTT#th', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); await page.click('#calcBtn'); await page.click('#checkBtn'); }],
   ['invest-stock.html?sym=AAPL#us', async (page) => { await page.waitForSelector('#shead[style*="flex"]', { timeout: 8000 }); await page.evaluate(() => document.querySelectorAll('#toolsCard details').forEach((d) => { d.open = true; })); }],
   ['invest-stock.html#scan'],
+  ['invest-stock.html?scanned=1#scan', async (page) => { await page.click('#scanBtn'); await page.waitForFunction(() => /50\/50/.test(document.getElementById('scanStatus').textContent), null, { timeout: 40000 }); }],
+  ['invest-stock.html?go=findHead#th'],
   ['invest-stock.html#paper'],
   ['invest-fund.html#th', unfold],
   ['invest-fund.html#global', unfold],
   ['invest-gold.html#gold', unfold],
-  ['invest-gold.html#markets'],
+  ['invest-gold.html#markets', unfold],
+  ['invest-gold.html?a=gc#markets', unfold],
+  ['invest-gold.html?a=goldbar#markets'],
   ['invest-bitcoin.html', unfold],
   ['invest-gov-bond.html', unfold],
   ['invest-lottery.html#gsb', unfold],
@@ -201,6 +205,7 @@ for (const target of TARGETS) {
         const out = []; let n = 0;
         document.querySelectorAll('button,summary,[role=tab],.chip,.tab').forEach((el) => {
           if (el.closest('.ome-nav,nav.ome-nav,footer.ome-footer,.ome-ai-fab,.ome-ai-panel,dialog:not([open])') || el.disabled) return;
+          if (el.matches('a[href]')) return; // ลิงก์เปลี่ยนหน้า (ชิปรายชื่อหุ้น): กดถี่ๆ ทำให้ view transition ของเบราว์เซอร์ถูกตัดกลางทาง = pageerror ที่ไม่ใช่ของหน้า
           const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return;
           if (bad.test([el.innerText, el.getAttribute('aria-label'), el.getAttribute('title'), el.id, el.className].join(' '))) return;
           el.setAttribute('data-ex', String(++n)); out.push(n);

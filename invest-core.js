@@ -164,6 +164,14 @@
     var s = Calc.toSeries(o.t, o.o || o.c, o.h, o.l, o.c, o.v); s.cachedAt = o.ts;
     return s;
   }
+  /* สัญญาณของหุ้นจากกราฟในแคช (สูตรเดียวกับหน้ารายตัว) · เก่ากว่า 3 วัน = ไม่บอก */
+  function signal(sym) {
+    var s = loadSeries(sym);
+    if (!s || s.closes.length < 20 || !(Date.now() - s.cachedAt < 3 * 864e5)) return '';
+    try { return Calc.analyzeSeries(s).light; } catch (e) { return ''; }
+  }
+  var SIG = { green: ['น่าสนใจ', 'Interesting'], yellow: ['รอก่อน', 'Wait'], red: ['ระวัง', 'Careful'] };
+  function signalHtml(light) { return SIG[light] ? '<span class="sig"><span class="sigdot ' + light + '"></span>' + SIG[light][getLang() === 'en' ? 1 : 0] + '</span>' : ''; }
   /* opts.range ('1y' ค่าเริ่ม) · opts.maxAge ms = ถ้าแคชใหม่กว่านี้ใช้เลยไม่ยิงเน็ต */
   function series(sym, opts) {
     opts = opts || {};
@@ -536,7 +544,8 @@
     (function step() {
       if (touched) return;
       var h = [].filter.call(document.querySelectorAll('[data-i18n="' + go + '"]'), function (x) { return x.getClientRects().length; })[0];
-      if (h) { var d = h.closest('details'); if (d) d.open = true; var box = h.closest('.card,details') || h; box.style.scrollMarginTop = 'calc(var(--ome-nav-h) + 12px)'; box.scrollIntoView({ block: 'start' }); }
+      if (h) { var d = h.closest('details'); if (d) d.open = true; var box = h.closest('.card,details') || h, y = box.getBoundingClientRect().top;
+        if (y < 0 || y > innerHeight * 0.4) { box.style.scrollMarginTop = 'calc(var(--ome-nav-h) + 12px)'; box.scrollIntoView({ block: 'start' }); } } // อยู่จอแรกแล้วไม่ต้องเลื่อน
       if (n++ < 6) setTimeout(step, 250);
     })();
   }
@@ -716,6 +725,7 @@
   }
 
   window.InvestCore = {
+    signal: signal, signalHtml: signalHtml,
     ledger: ledger,
     lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperAxis: paperAxis, short: short, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,

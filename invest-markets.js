@@ -17,17 +17,16 @@
 
   var L = IC.i18n({
     th: {
-      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ราคาปิดวันก่อน', allAssets: 'ทุกรายการ', loadingDefault: 'กำลังโหลด…',
-      ohlcOpen: 'เปิด', ohlcHigh: 'สูง', ohlcLow: 'ต่ำ', ohlcClose: 'ปิด', ohlcChg: 'เปลี่ยนแปลง',
-      tf1m: '1เดือน', tf3m: '3เดือน', tf6m: '6เดือน', tf1y: '1ปี',
-      histTitleDefault: 'ข้อมูลราคาย้อนหลัง', histTitleWithAsset: '{label} {n} วันล่าสุด',
+      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ราคาปิดวันก่อน', allAssets: 'ทุกรายการ', backList: 'กลับไปรายการ', worthIt: 'น่าซื้อไหม', toolsHead: 'เพิ่มเติม', openGold: 'เปิดหน้าทองคำ', ctCandle: 'แท่ง', ctLine: 'เส้น', loadingDefault: 'กำลังโหลด…',
+      tf1m: '1 ด.', tf3m: '3 ด.', tf6m: '6 ด.', tf1y: '1 ปี',
+      histTitleDefault: 'ข้อมูลราคาย้อนหลัง',
       histThDate: 'วันที่', histThOpen: 'เปิด', histThHigh: 'สูง', histThLow: 'ต่ำ', histThClose: 'ปิด', histThChg: 'เปลี่ยนแปลง',
-      fetchFailShort: 'ดึงไม่ได้', goldNoHistEmpty: 'ราคาทองไทยไม่มีข้อมูลย้อนหลังจากแหล่งฟรี', goldNoHistTitle: 'ราคาทองไทยไม่มีข้อมูลย้อนหลังจากแหล่งฟรี',
+      fetchFailShort: 'ดึงไม่ได้', goldNoHistEmpty: 'ราคาทองไทยไม่มีข้อมูลย้อนหลังจากแหล่งฟรี',
       goldLiveToday: 'ราคาสดวันนี้', goldStale: 'ดึงสดไม่ได้ — ใช้ราคาที่บันทึกไว้ล่าสุด', goldFail: 'ดึงราคาทองไทยไม่ได้ตอนนี้',
       loadingChart: 'กำลังโหลดกราฟ…', seriesReal: 'Yahoo Finance', seriesStale: 'ดึงสดไม่ได้ — ใช้ข้อมูลที่บันทึกไว้ล่าสุด',
       chartLibFail: 'โหลดไลบรารีกราฟไม่ได้ (ลองออนไลน์แล้วรีเฟรช)',
       seriesFail: 'ดึงข้อมูลไม่สำเร็จตอนนี้ — ลองรีเฟรชอีกครั้ง หรือเลือกสินทรัพย์อื่นก่อน',
-      chartEmptyFail: 'ดึงกราฟไม่ได้ตอนนี้', histTitleFail: 'ดึงข้อมูลราคาย้อนหลังไม่ได้ตอนนี้',
+      chartEmptyFail: 'ดึงกราฟไม่ได้ตอนนี้',
       groupFx: 'ค่าเงิน', groupMetal: 'ทองคำ & โลหะ', groupEnergy: 'พลังงาน', groupAgri: 'เกษตร',
       labelUsdthb: 'บาทดอลลาร์', labelGc: 'ทองคำ COMEX', labelGoldbar: 'ทองคำแท่ง', labelGoldjew: 'ทองรูปพรรณ',
       labelWti: 'น้ำมัน WTI', labelBrent: 'น้ำมันดิบ Brent', labelNg: 'ก๊าซธรรมชาติ', labelCopper: 'ทองแดง',
@@ -36,7 +35,7 @@
       unitUsdthb: 'บาท/USD', unitGc: 'USD/ออนซ์', unitGoldw: 'บาท/บาททองคำ', unitOilBbl: 'USD/บาร์เรล',
       unitNg: 'USD/MMBtu', unitCopper: 'USD/ปอนด์', unitSteel: 'USD/ตันสั้น', unitCentLb: 'เซนต์/ปอนด์',
       unitRice: 'USD/100cwt', unitDxy: 'จุด', unitJpythb: 'บาท/100เยน', unitEurthb: 'บาท/ยูโร', unitCnythb: 'บาท/หยวน',
-      verdictTitle: 'ถูก/แพงเทียบแนวโน้ม', gVerdictNoData: 'ยังไม่มีข้อมูล', techDetailsSummary: 'รายละเอียดทางเทคนิค',
+      gVerdictNoData: 'ยังไม่มีข้อมูล', techDetailsSummary: 'รายละเอียดทางเทคนิค',
       detEma20: 'เส้นเฉลี่ย 20 วัน (EMA20)', detEma50: 'เส้นเฉลี่ย 50 วัน (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'แนวรับล่าสุด', detResistance: 'แนวต้านล่าสุด', detAdx: 'ความแรงแนวโน้ม (ADX 14)', detAdxStrong: ' · แข็งแรง', detAdxWeak: ' · อ่อน', detNoData: '—',
       whyCheapRange: 'ราคาอยู่ช่วงถูกเทียบ 3 เดือน', whyExpensiveRange: 'ราคาอยู่ช่วงแพงเทียบ 3 เดือน',
@@ -82,17 +81,16 @@
       checklistGo: 'ซื้อได้ตามแผน — ผ่านครบทุกข้อ (แต่ยังไม่การันตีกำไร ทำตามแผนและตัดขาดทุนเสมอ)'
     },
     en: {
-      rcKvNote: 'Note', srcBadgeEod: 'Previous close', allAssets: 'All assets', loadingDefault: 'Loading…',
-      ohlcOpen: 'Open', ohlcHigh: 'High', ohlcLow: 'Low', ohlcClose: 'Close', ohlcChg: 'Change',
+      rcKvNote: 'Note', srcBadgeEod: 'Previous close', allAssets: 'All assets', backList: 'Back to list', worthIt: 'Worth buying?', toolsHead: 'More', openGold: 'Open the gold page', ctCandle: 'Candle', ctLine: 'Line', loadingDefault: 'Loading…',
       tf1m: '1M', tf3m: '3M', tf6m: '6M', tf1y: '1Y',
-      histTitleDefault: 'Price history', histTitleWithAsset: '{label}, last {n} days',
+      histTitleDefault: 'Price history',
       histThDate: 'Date', histThOpen: 'Open', histThHigh: 'High', histThLow: 'Low', histThClose: 'Close', histThChg: 'Change',
-      fetchFailShort: 'Unavailable', goldNoHistEmpty: 'No free historical data for Thai gold price', goldNoHistTitle: 'No free historical data for Thai gold price',
+      fetchFailShort: 'Unavailable', goldNoHistEmpty: 'No free historical data for Thai gold price',
       goldLiveToday: "Today's live price", goldStale: 'Live fetch failed — using last saved price', goldFail: "Couldn't fetch Thai gold price right now",
       loadingChart: 'Loading chart…', seriesReal: 'Yahoo Finance', seriesStale: 'Live fetch failed — using last saved data',
       chartLibFail: "Couldn't load the chart library (try again online and refresh)",
       seriesFail: "Couldn't fetch data right now — try refreshing, or pick another asset first",
-      chartEmptyFail: "Couldn't fetch the chart right now", histTitleFail: "Couldn't fetch price history right now",
+      chartEmptyFail: "Couldn't fetch the chart right now",
       groupFx: 'FX', groupMetal: 'Gold & Metals', groupEnergy: 'Energy', groupAgri: 'Agriculture',
       labelUsdthb: 'USD/THB', labelGc: 'Gold (COMEX)', labelGoldbar: 'Gold Bar (Thai)', labelGoldjew: 'Gold Jewelry (Thai)',
       labelWti: 'WTI Crude Oil', labelBrent: 'Brent Crude Oil', labelNg: 'Natural Gas', labelCopper: 'Copper',
@@ -101,7 +99,7 @@
       unitUsdthb: 'THB/USD', unitGc: 'USD/oz', unitGoldw: 'THB/baht-weight', unitOilBbl: 'USD/barrel',
       unitNg: 'USD/MMBtu', unitCopper: 'USD/lb', unitSteel: 'USD/short ton', unitCentLb: 'cents/lb',
       unitRice: 'USD/100cwt', unitDxy: 'points', unitJpythb: 'THB/100 JPY', unitEurthb: 'THB/EUR', unitCnythb: 'THB/CNY',
-      verdictTitle: 'Cheap/expensive vs. trend', gVerdictNoData: 'No data yet', techDetailsSummary: 'Technical details',
+      gVerdictNoData: 'No data yet', techDetailsSummary: 'Technical details',
       detEma20: '20-day MA (EMA20)', detEma50: '50-day MA (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'Latest support', detResistance: 'Latest resistance', detAdx: 'Trend strength (ADX 14)', detAdxStrong: ' · strong', detAdxWeak: ' · weak', detNoData: '—',
       whyCheapRange: 'Price is in the cheap part of the 3-month range', whyExpensiveRange: 'Price is in the expensive part of the 3-month range',
@@ -183,41 +181,44 @@
   function fmt(n, d) { return IC.fmt(n, d == null ? 2 : d); }
 
   /* ══ โครงหน้า (สร้างครั้งแรกที่เปิดแท็บ) ══ */
+  function fold(id, key, body) { return '<details class="disclosure" id="mk_' + id + '"><summary data-i18n="' + key + '"></summary><div class="disclosure-body stack">' + body + '</div></details>'; }
+  /* 2 ชั้น: รายการราคา → แตะแล้วเป็นหน้ารายตัว (?a=<key>#markets) เรียงแบบหน้ารายตัวอื่น ราคา คำตอบ กราฟ AI เพิ่มเติม */
   function panelHtml() {
-    return '<div class="card">' +
-      '<div><span class="badge wrap" data-i18n="srcBadgeEod"></span></div>' +
-      '<div class="stat-row" id="mk_statRow"></div><details class="disclosure" id="mk_allBox"><summary data-i18n="allAssets">ทุกรายการ</summary><div class="pill-row" id="mk_pillRow"></div></details></div>' +
-    '<div class="card">' +
-      '<div class="detail-hd"><div class="detail-title row"><div><div class="nm" id="mk_dName">—</div><div class="unit" id="mk_dUnit"></div></div></div>' +
-        '<div class="segmented" id="mk_ctypeGroup"><button class="on" data-ct="candle" type="button">Candle</button><button data-ct="line" type="button">Line</button></div></div>' +
-      '<div class="badge wrap" id="mk_dSrcBadge" data-i18n="loadingDefault"></div>' +
-      '<div class="ohlc-row" id="mk_ohlcRow" style="display:none">' +
-        '<div class="ohlc-box"><div class="k" data-i18n="ohlcOpen"></div><div class="v" id="mk_oOpen">—</div></div>' +
-        '<div class="ohlc-box"><div class="k" data-i18n="ohlcHigh"></div><div class="v" id="mk_oHigh">—</div></div>' +
-        '<div class="ohlc-box"><div class="k" data-i18n="ohlcLow"></div><div class="v" id="mk_oLow">—</div></div>' +
-        '<div class="ohlc-box"><div class="k" data-i18n="ohlcClose"></div><div class="v" id="mk_oClose">—</div></div>' +
-        '<div class="ohlc-box"><div class="k" data-i18n="ohlcChg"></div><div class="v" id="mk_oChg">—</div></div></div>' +
-      '<div class="segmented" id="mk_tfGroup" style="align-self:flex-start"><button class="tf" data-tf="21" type="button" data-i18n="tf1m"></button><button class="tf on" data-tf="63" type="button" data-i18n="tf3m"></button><button class="tf" data-tf="126" type="button" data-i18n="tf6m"></button><button class="tf" data-tf="252" type="button" data-i18n="tf1y"></button></div>' +
+    return '<div class="card" id="mk_list"><div class="stack">' +
+      '<div class="unit" data-i18n="srcBadgeEod"></div>' +
+      '<div class="stat-row" id="mk_statRow"></div><details class="disclosure" id="mk_allBox"><summary data-i18n="allAssets">ทุกรายการ</summary><div class="disclosure-body pill-row" id="mk_pillRow"></div></details></div></div>' +
+    '<div class="stack" id="mk_detail" hidden>' +
+    '<section class="card"><div class="stack">' +
+      '<div class="mk-head"><button class="btn ghost icon" id="mk_back" type="button" data-i18n-aria-label="backList"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button>' +
+        '<div><h1 id="mk_dName" tabindex="-1">—</h1><div class="unit" id="mk_dUnit"></div></div></div>' +
+      '<div class="pxblock"><span class="big" id="mk_px">—</span><span class="delta" id="mk_pxChg"></span><div class="mini" id="mk_dSrcBadge" role="status"></div></div>' +
+      '<div class="verdict-box" id="mk_vBox"><button class="list-row verdict-row" id="mk_vLight" type="button" aria-expanded="false" aria-controls="mk_whyBox">' +
+        '<span class="k" data-i18n="worthIt"></span><span class="a"><span class="dot" id="mk_vBulb"></span><b id="mk_vVerdict" data-i18n="loadingDefault"></b></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></button>' +
+        '<div class="whybox" id="mk_whyBox" hidden><div class="why" id="mk_vWhy"></div>' +
+          '<details class="disclosure" id="mk_vDetailsBox" style="display:none"><summary data-i18n="techDetailsSummary"></summary><div class="disclosure-body"><div class="kv" id="mk_vDetKv"></div></div></details></div></div>' +
+      '</div></section>' +
+    '<section class="card" id="mk_chartCard"><div class="stack">' +
+      '<div class="detail-hd" id="mk_chartBar"><div class="segmented" id="mk_tfGroup"><button class="tf" data-tf="21" type="button" data-i18n="tf1m"></button><button class="tf on" data-tf="63" type="button" data-i18n="tf3m"></button><button class="tf" data-tf="126" type="button" data-i18n="tf6m"></button><button class="tf" data-tf="252" type="button" data-i18n="tf1y"></button></div>' +
+        '<div class="segmented" id="mk_ctypeGroup"><button class="on" data-ct="candle" type="button" data-i18n="ctCandle"></button><button data-ct="line" type="button" data-i18n="ctLine"></button></div></div>' +
       '<div class="lw-chart" id="mk_lwChart"></div><div id="mk_chartEmpty" class="chart-empty" style="display:none"></div>' +
-      '</div>' +
-    '<div class="card"><h2 data-i18n="verdictTitle"></h2>' +
-      '<div class="light gray" id="mk_vLight"><div class="bulb" id="mk_vBulb"></div><div><div class="verdict" id="mk_vVerdict" data-i18n="loadingDefault"></div><div class="why" id="mk_vWhy"></div></div></div>' +
-      '<details class="disclosure" id="mk_vDetailsBox" style="display:none"><summary data-i18n="techDetailsSummary"></summary><div class="disclosure-body"><div class="kv" id="mk_vDetKv"></div></div></details></div>' +
-    '<div class="card" id="mk_aiSumCard" style="display:none"><h2 data-i18n="aiSumTitle"></h2>' +
-      '<button class="btn primary sm" id="mk_aiSumBtn" type="button" data-i18n="aiSumBtn"></button><div class="status" id="mk_aiSumStatus" style="margin:0"></div>' +
-      '<div class="callout" id="mk_aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div></div>' +
-    '<div class="card"><h2 data-i18n="rcTitle"></h2>' +
+      '<a class="btn" id="mk_goldLink" href="invest-gold.html#gold" data-i18n="openGold" hidden></a></div></section>' +
+    '<section class="card" id="mk_aiSumCard" style="display:none"><h2 data-i18n="aiSumTitle"></h2>' +
+      '<button class="btn sm" id="mk_aiSumBtn" type="button" data-i18n="aiSumBtn"></button><div class="status" id="mk_aiSumStatus" style="margin:0"></div>' +
+      '<div class="callout" id="mk_aiSumOut" style="display:none;font-weight:400;line-height:1.75;white-space:pre-wrap"></div></section>' +
+    '<section class="card" id="mk_toolsCard"><h2 data-i18n="toolsHead"></h2><div class="stack">' +
+      fold('rcBox', 'rcTitle',
       '<div class="frow"><div class="field"><label for="mk_rcCapital" data-i18n="rcCapitalLabel"></label><input class="input" type="number" id="mk_rcCapital" inputmode="decimal" step="1" data-i18n-placeholder="rcCapitalPh"></div>' +
         '<div class="field"><label for="mk_rcRiskPct"><span data-i18n="rcRiskPctLabel"></span> <span class="unit" data-i18n="rcUnitPctPortfolio"></span></label><input class="input" type="number" id="mk_rcRiskPct" inputmode="decimal" step="0.1" value="2"></div></div>' +
       '<div class="frow"><div class="field"><label for="mk_rcEntry" data-i18n="rcEntryLabel"></label><input class="input" type="number" id="mk_rcEntry" inputmode="decimal" step="any" data-i18n-placeholder="rcEntryPh"></div>' +
         '<div class="field"><label for="mk_rcStop" data-i18n="rcStopLabel"></label><input class="input" type="number" id="mk_rcStop" inputmode="decimal" step="any" data-i18n-placeholder="rcStopPh"></div></div>' +
-      '<div><button class="btn primary sm" id="mk_rcCalcBtn" type="button" data-i18n="rcCalcBtn"></button></div>' +
-      '<div id="mk_rcResult" style="display:none;border-top:1px dashed var(--ome-border);padding-top:14px"><div id="mk_rcHeadline" class="big-out"></div><div class="kv" id="mk_rcKv"></div></div></div>' +
-    '<div class="card"><h2 data-i18n="checklistTitle"></h2>' +
+      '<div><button class="btn sm" id="mk_rcCalcBtn" type="button" data-i18n="rcCalcBtn"></button></div>' +
+      '<div id="mk_rcResult" style="display:none"><div id="mk_rcHeadline" class="big-out"></div><div class="kv" id="mk_rcKv"></div></div>') +
+      fold('checkBox', 'checklistTitle',
       '<div id="mk_chkForm"><div class="yn-row" data-key="noLeverage"><span data-i18n="chkLeverageQ"></span><span class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes"></button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo"></button></span></div></div>' +
       '<div><button class="btn sm" id="mk_checkBtn" type="button" data-i18n="checkBtn"></button></div>' +
-      '<div id="mk_checkResult" style="display:none"><div class="callout" id="mk_checkVerdict"></div><ul class="chk-list" id="mk_chkList"></ul></div></div>' +
-    '<div class="card"><h2><span id="mk_histTitle" data-i18n="histTitleDefault"></span></h2><div class="table-wrap"><table class="table right hist-table" id="mk_histTable"></table></div></div>';
+      '<div id="mk_checkResult" style="display:none"><div class="callout" id="mk_checkVerdict"></div><ul class="chk-list" id="mk_chkList"></ul></div>') +
+      fold('histBox', 'histTitleDefault', '<div class="table-wrap"><table class="table right hist-table" id="mk_histTable"></table></div>') +
+    '</div></section></div>';
   }
 
   /* ══ การ์ดสรุป ══ */
@@ -256,7 +257,7 @@
     var statHtml = '';
     STAT_KEYS.forEach(function (k) {
       var a = byKey[k];
-      statHtml += '<button type="button" class="stat-card" data-key="' + a.key + '"><span class="nm">' + esc(assetLabel(a)) + '</span><span class="pr na">' + esc(t('loadingDefault')) + '</span><span class="chg"></span><span class="spark"></span></button>';
+      statHtml += '<button type="button" class="stat-card" data-key="' + a.key + '"><span class="nm">' + esc(assetLabel(a)) + '</span><span class="spark" aria-hidden="true"></span><span class="pr na">' + esc(t('loadingDefault')) + '</span><span class="chg"></span></button>';
     });
     E('statRow').innerHTML = statHtml;
     var pillHtml = '';
@@ -302,24 +303,18 @@
     var sub = { times: fullData.times.slice(start), opens: fullData.opens.slice(start), highs: fullData.highs.slice(start), lows: fullData.lows.slice(start), closes: fullData.closes.slice(start) };
     seriesObj.setData(curType === 'candle' ? toCandleData(sub) : toLineData(sub));
     chart.timeScale().fitContent(); axis();
-    updateOhlcRow(sub);
     [].forEach.call(document.querySelectorAll('#mk_tfGroup .tf'), function (b) { b.classList.toggle('on', +b.getAttribute('data-tf') === n); });
   }
-  function updateOhlcRow(sub) {
-    var n = sub.closes.length; if (!n) return;
-    var last = ohlcAt(sub, n - 1), prevClose = n >= 2 ? sub.closes[n - 2] : last.open, chg = last.close - prevClose, pct = prevClose ? chg / prevClose * 100 : NaN;
-    var dp = byKey[curKey] ? byKey[curKey].dp : 2;
-    E('oOpen').textContent = fmt(last.open, dp); E('oHigh').textContent = fmt(last.high, dp); E('oLow').textContent = fmt(last.low, dp); E('oClose').textContent = fmt(last.close, dp);
-    var chgEl = E('oChg');
-    chgEl.textContent = (chg >= 0 ? '+' : '') + fmt(chg, dp) + (isFinite(pct) ? ' (' + (pct >= 0 ? '+' : '') + fmt(pct, 2) + '%)' : '');
-    chgEl.className = 'v ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '');
-    E('ohlcRow').style.display = 'grid';
+  function setPx(a, price, prev) {
+    var chg = price - prev, pct = prev ? chg / prev * 100 : NaN, el = E('pxChg'), sign = chg > 0 ? '+' : chg < 0 ? '−' : '';
+    E('px').textContent = isFinite(price) ? fmt(price, a.dp) : '—';
+    el.textContent = isFinite(pct) ? sign + fmt(Math.abs(chg), a.dp) + ' (' + sign + fmt(Math.abs(pct), 2) + '%)' : '';
+    el.className = 'delta ' + (chg > 0 ? 'up' : chg < 0 ? 'dn' : '');
   }
 
   /* ══ ตารางย้อนหลัง 30 วัน ══ */
   var HIST_DAYS = 30;
   function renderHistTable(s, a) {
-    E('histTitle').textContent = t('histTitleWithAsset', { label: assetLabel(a), n: Math.min(HIST_DAYS, s.times.length) });
     var tbl = E('histTable'), n = s.times.length;
     if (!n) { tbl.innerHTML = ''; return; }
     var rows = '', i;
@@ -361,12 +356,12 @@
   function showVerdict(a, asset) {
     if (a) lastAnalysis = a;
     if (!a) {
-      E('vLight').className = 'light gray'; E('vBulb').style.background = 'var(--ome-text-3)';
+      E('vBulb').style.background = 'var(--ome-text-3)';
       E('vVerdict').textContent = t('gVerdictNoData'); E('vWhy').textContent = ''; E('vDetailsBox').style.display = 'none'; E('aiSumCard').style.display = 'none';
       return;
     }
     var bulbColors = { green: 'var(--ome-ok)', yellow: 'var(--ome-warn)', red: 'var(--ome-err)' };
-    E('vLight').className = 'light ' + a.light; E('vBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
+    E('vBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
     E('vVerdict').textContent = a.verdict; E('vWhy').textContent = a.why;
     if (a.det && isFinite(a.det.rsi)) {
       var d = a.det, dp = asset.dp, rows = [
@@ -473,7 +468,7 @@
   }
 
   /* ══ เลือกสินทรัพย์ ══ */
-  function setDetailStatus(msg, cls) { var el = E('dSrcBadge'); el.textContent = msg; el.className = 'badge wrap' + (cls === 'real' ? ' ok' : cls === 'demo' ? ' warn' : ''); }
+  function setDetailStatus(msg) { var el = E('dSrcBadge'); el.textContent = msg; }
   function selectAsset(key) {
     var a = byKey[key]; if (!a) return;
     var switching = curKey !== key;
@@ -481,8 +476,10 @@
     try { localStorage.setItem(LAST_KEY, key); } catch (e) {}
     [].forEach.call(document.querySelectorAll('#panel-markets .stat-card, #panel-markets .chip'), function (el) { el.classList.toggle('on', el.getAttribute('data-key') === key); });
     E('dName').textContent = assetLabel(a); E('dUnit').textContent = assetUnit(a);
-    E('ohlcRow').style.display = 'none'; fullData = null;
-    E('vLight').className = 'light gray'; E('vBulb').style.background = 'var(--ome-text-3)';
+    fullData = null; setPx(a, NaN, NaN);
+    var th = a.kind === 'thaigold'; // ทองไทยไม่มีราคาย้อนหลัง: ไม่มีคำตอบ/กราฟ/ตาราง — ไปหน้าทองคำแทน
+    E('vBox').hidden = E('chartBar').hidden = E('histBox').hidden = th; E('goldLink').hidden = !th;
+    E('vBulb').style.background = 'var(--ome-text-3)';
     E('vVerdict').textContent = t('loadingDefault'); E('vWhy').textContent = ''; E('vDetailsBox').style.display = 'none'; E('aiSumCard').style.display = 'none';
     /* คนละหน่วย/สกุล — ล้างช่องราคา/ผลลัพธ์เมื่อสลับสินทรัพย์จริงเท่านั้น (สลับภาษาไม่ล้าง) */
     if (switching) { E('rcEntry').value = ''; E('rcStop').value = ''; E('rcResult').style.display = 'none'; E('checkResult').style.display = 'none'; lastAnalysis = null; }
@@ -492,13 +489,13 @@
       if (chart) { try { chart.remove(); } catch (e) {} chart = null; seriesObj = null; }
       E('lwChart').style.display = 'none';
       E('chartEmpty').style.display = 'block'; E('chartEmpty').textContent = t('goldNoHistEmpty');
-      E('histTitle').textContent = t('goldNoHistTitle'); E('histTable').innerHTML = '';
+      E('histTable').innerHTML = '';
       showVerdict(null);
       IC.thaiGold().then(function (g) {
         if (curKey !== key) return;
-        setDetailStatus(g.stale ? t('goldStale') : t('goldLiveToday') + (g.updateDate ? (' · ' + IC.apiDate(g.updateDate)) : ''), 'real');
-        writeCard(a, g[a.field], NaN);
-      }, function () { if (curKey === key) setDetailStatus(t('goldFail'), 'paste'); });
+        setDetailStatus(g.stale ? t('goldStale') : t('goldLiveToday') + (g.updateDate ? (' · ' + IC.apiDate(g.updateDate)) : ''));
+        writeCard(a, g[a.field], NaN); setPx(a, g[a.field], NaN);
+      }, function () { if (curKey === key) setDetailStatus(t('goldFail')); });
       return;
     }
     setDetailStatus(t('loadingChart'));
@@ -510,28 +507,45 @@
       if (curKey !== key) return; /* ผู้ใช้กดตัวอื่นไปแล้วระหว่างรอ */
       if (!r.s.times.length) throw new Error('empty');
       fullData = r.s;
-      setDetailStatus(r.stale ? t('seriesStale') : t('seriesReal'), 'real');
-      if (!buildChart()) setDetailStatus(t('chartLibFail'), 'paste');
+      var c = r.s.closes, n = c.length; setPx(a, c[n - 1], n > 1 ? c[n - 2] : NaN);
+      setDetailStatus(r.stale ? t('seriesStale') : t('seriesReal'));
+      if (!buildChart()) setDetailStatus(t('chartLibFail'));
       renderHistTable(r.s, a);
       showVerdict(decorate(Calc.analyzeSeries(r.s, { psar: false })), a);
     }, function () {
       if (curKey !== key) return;
-      setDetailStatus(t('seriesFail'), 'paste');
-      E('chartEmpty').textContent = t('chartEmptyFail'); E('histTitle').textContent = t('histTitleFail'); E('histTable').innerHTML = '';
+      setDetailStatus(t('seriesFail'));
+      E('chartEmpty').textContent = t('chartEmptyFail'); E('histTable').innerHTML = '';
       showVerdict(null);
     });
   }
 
+  /* ?a=<key> = หน้ารายตัว · ไม่มี = รายการ */
+  var listScroll = 0;
+  function route(focus) {
+    var key = new URLSearchParams(location.search).get('a'), on = !!byKey[key], was = !E('detail').hidden;
+    if (on && !was) listScroll = window.scrollY;
+    E('list').hidden = on; E('detail').hidden = !on;
+    document.querySelector('.page-head').hidden = on; // หน้ารายตัวมี h1 ของตัวเอง
+    if (on) { selectAsset(key); window.scrollTo(0, 0); if (focus) E('dName').focus({ preventScroll: true }); }
+    else if (was) { curKey = null; window.scrollTo(0, listScroll); }
+  }
+
   function init() {
-    if (inited) return; inited = true;
+    if (inited) { route(); return; } inited = true;
     var panel = document.getElementById('panel-markets');
     panel.innerHTML = panelHtml();
     L.apply(panel);
     buildGrid();
     panel.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.stat-card, .chip');
-      if (b && panel.contains(b)) selectAsset(b.getAttribute('data-key'));
+      if (b && panel.contains(b)) { history.pushState({ inApp: true }, '', location.pathname + '?a=' + b.getAttribute('data-key') + '#markets'); route(true); }
     });
+    E('back').addEventListener('click', function () {
+      if (history.state && history.state.inApp) history.back();
+      else { history.replaceState(null, '', location.pathname + '#markets'); route(); }
+    });
+    window.addEventListener('popstate', function () { if (!panel.hidden) route(); });
     [].forEach.call(panel.querySelectorAll('#mk_tfGroup .tf'), function (b) { b.addEventListener('click', function () { applyTF(+b.getAttribute('data-tf')); }); });
     [].forEach.call(panel.querySelectorAll('#mk_ctypeGroup button'), function (b) {
       b.addEventListener('click', function () {
@@ -552,12 +566,11 @@
     E('checkBtn').addEventListener('click', doChecklist);
     IC.onLang(function () {
       L.apply(panel); buildGrid();
-      if (curKey) selectAsset(curKey);
+      if (!E('detail').hidden) selectAsset(curKey);
       if (E('rcResult').style.display !== 'none') doCalc();
       if (E('checkResult').style.display !== 'none') doChecklist();
     });
-    var last = null; try { last = localStorage.getItem(LAST_KEY); } catch (e) {}
-    selectAsset(byKey[last] ? last : 'gc');
+    route();
   }
 
   window.InvestMarkets = { init: init, crossVal: crossVal, ASSETS: ASSETS };
