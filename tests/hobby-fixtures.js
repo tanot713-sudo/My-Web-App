@@ -10,7 +10,7 @@ const ALLOW = [
 const NOW = new Date('2026-10-03T03:00:00Z').getTime();
 const DAY = 86400000;
 
-/* ───────── หน้าเรียนแบบแทร็ก (music · sports · cooking · coding) ───────── */
+/* ───────── หน้าเรียนแบบแทร็ก (sports · cooking · coding) ───────── */
 const pngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 /* PNG RGB w×h: พื้นสีเรียบ + สี่เหลี่ยมกลาง (ภาพไอคอนสำหรับ "พื้นโปร่ง"/"ลบพื้นหลัง") — เข้ารหัสเองด้วย zlib */
 function iconPng(w, h) {
@@ -82,18 +82,26 @@ function lessonStates(h, tracks, itemsOf) {
   return states;
 }
 
-function music(h) {
-  const states = lessonStates(h, [0, 3, 5, 6, 7, 8, 10, 11, 12, 14], () => [0, 1, 2]);
-  // ตอบโจทย์ผิด/ถูก (ปุ่มแรก/ปุ่มสุดท้าย — อย่างน้อยหนึ่งผิด หนึ่งถูก) บนแทร็กเปียโน + กีตาร์
-  states.push(['quiz-answer', async (p) => {
-    await pickTrack(h, 7)(p); await pickItem(h, 1)(p);
-    for (const pos of ['first', 'last']) {
-      await p.evaluate((w) => { const b = document.querySelectorAll('#answerRow button'); if (b.length) (w === 'first' ? b[0] : b[b.length - 1]).click(); }, pos);
-      await h.settle(p, 250);
-    }
-  }]);
-  states.push(['mark-read', async (p) => { await pickTrack(h, 0)(p); await h.dom(p, '#markReadBtn'); await h.settle(p, 300); }]);
-  return { page: 'music.html', overlay: '#trackMenuPanel.open', wait: lessonWait('music'), states };
+function musicGame(h) {
+  const C = require('../music-core.js'), CODE = { c: 'KeyA', d: 'KeyS', e: 'KeyD', f: 'KeyF', g: 'KeyG', a: 'KeyH', b: 'KeyJ', C: 'KeyK' };
+  const go = (k) => async (p) => { await h.closeAll(p); await p.evaluate((x) => { location.hash = x; }, k); await h.settle(p, 250); };
+  const keys = (codes) => (p) => p.evaluate((list) => { for (const code of list) { document.body.dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true })); document.body.dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true })); } }, codes);
+  const tune = C.parse(C.STAGES[1].tune).map((n) => CODE[n.p]), read = async (p) => { await go('')(p); await go('s02')(p); await h.dom(p, '#skip'); await h.dom(p, '#steps [data-v=read]'); await h.settle(p, 200); };
+  const states = [['home', async () => {}], ['home-pick', async (p) => { await h.dom(p, '.mu-st[data-i="4"]'); await h.settle(p, 150); }], ['settings', async (p) => { await h.dom(p, '#settings'); await h.settle(p, 200); }]];
+  ['room', 'light', 'stage'].forEach((l) => { states.push(['look-' + l, async (p) => { await go('')(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 250); }]); states.push(['free-' + l, go('free')]); states.push(['settings-' + l, async (p) => { await h.dom(p, '#settings'); await h.settle(p, 200); }]);
+    states.push(['done-' + l, async (p) => { await read(p); await keys(['KeyK', ...tune])(p); await h.settle(p, 1100); }]); });
+  states.push(['warmup', async (p) => { await go('')(p); await go('s03')(p); }], ['listen', async (p) => { await read(p); await h.dom(p, '#steps [data-v=listen]'); await h.settle(p, 300); }], ['follow', async (p) => { await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }]);
+  states.push(['read-wrong', async (p) => { await read(p); await keys(['KeyA', 'KeyK', 'KeyK'])(p); await h.settle(p, 200); }], ['failed', async (p) => { await read(p); await keys(tune.flatMap((c) => ['KeyK', c]))(p); await h.settle(p, 1100); }], ['drill', async (p) => { await h.dom(p, '#dDrill'); await h.settle(p, 250); }], ['quick', go('quick')]);
+  const track = (k) => async (p) => { await go('')(p); await h.dom(p, `#kinds [data-v=${k}]`); await h.settle(p, 200); };
+  ['room', 'light', 'stage'].forEach((l) => { states.push(['drums-home-' + l, async (p) => { await track('drums')(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 200); }], ['drums-follow-' + l, async (p) => { await go('d01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }], ['drums-free-' + l, async (p) => { await go('free')(p); await h.dom(p, '#metroOn'); await h.settle(p, 200); }], ['lag-' + l, async (p) => { await h.dom(p, '#settings'); await h.dom(p, '#goLag'); await h.settle(p, 200); }]); });
+  states.push(['kinds-open', async (p) => { await go('')(p); await h.dom(p, '#kindBtn'); await h.settle(p, 200); }]);
+  ['thai', 'light', 'stage', 'room'].forEach((l) => { states.push(['ranat-home-' + l, async (p) => { await track('ranat')(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 200); }], ['ranat-follow-' + l, async (p) => { await go('r01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 200); }], ['ranat-free-' + l, go('free')], ['ranat-settings-' + l, async (p) => { await h.dom(p, '#settings'); await h.settle(p, 200); }],
+    ['thai-home-' + l, track('thai')], ['thai-follow-' + l, async (p) => { await go('t01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }], ['thai-free-' + l, go('free')]); });
+  ['khong', 'khim'].forEach((k) => ['thai', 'light'].forEach((l) => { states.push([k + '-home-' + l, async (p) => { await track(k)(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 200); }], [k + '-follow-' + l, async (p) => { await go(k === 'khim' ? 'k01' : 'g01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 200); }], [k + '-free-' + l, go('free')]); }));
+  ['guitar', 'uke'].forEach((k) => ['light', 'stage'].forEach((l) => { states.push([k + '-home-' + l, async (p) => { await track(k)(p); await h.dom(p, `#sLook [data-v=${l}]`); await h.settle(p, 200); }], [k + '-follow-' + l, async (p) => { await go(k === 'uke' ? 'u01' : 'c01')(p); await h.dom(p, '#steps [data-v=follow]'); await h.settle(p, 300); }], [k + '-free-' + l, go('free')], [k + '-ear-' + l, go('ear')]); }));
+  states.push(['takes', async (p) => { await go('free')(p); await h.dom(p, '#takes'); await h.settle(p, 200); }]);
+  states.push(['ranat-octave', async (p) => { await track('ranat')(p); await go('r07')(p); await h.settle(p, 200); }], ['piano-again', track('piano')]);
+  return { page: 'music.html', states, seed: { 'tanot:music:play': { s01: { good: 14, total: 14, pass: true, at: NOW - DAY }, s02: { good: 12, total: 13, pass: true, at: NOW - DAY }, ...Object.fromEntries('r01 r02 r03 r04 r05 r06'.split(' ').map((k) => [k, { good: 9, total: 10, pass: true, at: NOW - DAY }])), quick: { n: 21, day: '2026-10-02', at: NOW - DAY } }, 'tanot:music:takes': [{ id: 'a1', kind: 'piano', at: NOW - DAY, len: 75, ev: [[0, 60], [300, -60]] }, { id: 'a2', kind: 'guitar', at: NOW, len: 34, ev: [[0, 103]] }], 'tanot:music:notes': { e: { hit: 6, miss: 9, at: NOW - DAY } } } };
 }
 
 function sports(h) {
@@ -425,4 +433,4 @@ function credits(h) {
   return { page: 'credits.html', skipSel: '', states: [['base', async () => {}], ['bottom', async (p) => { await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await h.settle(p, 200); }]] };
 }
 
-module.exports = { targets(h) { return [music(h), sports(h), coding(h), cooking(h), typing(h), imageGen(h), notifications(h), data(h), credits(h)]; }, ALLOW, NOW };
+module.exports = { targets(h) { return [musicGame(h), sports(h), coding(h), cooking(h), typing(h), imageGen(h), notifications(h), data(h), credits(h)]; }, ALLOW, NOW };

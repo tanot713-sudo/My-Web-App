@@ -532,6 +532,9 @@ test.describe('Plano: งานเดิมและการกู้งาน'
     await expect.poll(rows).toEqual([]);
   });
 
+  /* เครื่อง CI วาดด้วย CPU: หลังบันทึกแอปวาดภาพย่อเต็มจอ การถามสถานะ + อ่านสำเนา "ครั้งเดียว" จึงใช้ 4.6–5 วิ (วัดบน runner 2026-12-25 ค่าถูกตั้งแต่ครั้งแรก)
+     ค่าเริ่มต้น 5 วิของ expect.poll หมดก่อนได้คำตอบแรก — ทุก poll ที่ถามแอปในเทสต์นี้ใช้เวลาเดียวกัน */
+  const SLOW = { timeout: 30000 };
   for (const edit of [false, true]) test('กู้สองแบบแล้วบันทึกแบบเดียว: สำเนาอีกแบบยังอยู่และยังเตือน จนบันทึกครบ' + (edit ? ' (แก้ต่อก่อนบันทึก)' : ''), async ({ context, page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await setup(context, page);
@@ -548,26 +551,26 @@ test.describe('Plano: งานเดิมและการกู้งาน'
     };
     for (const n of ['a.dxf', 'b.dxf']) {
       await page.locator('#craFile').setInputFiles({ name: n, mimeType: 'image/vnd.dxf', buffer: sampleDxf() });
-      await expect.poll(async () => (await doc(app))?.title, { timeout: 30000 }).toBe(n);
+      await expect.poll(async () => (await doc(app))?.title, SLOW).toBe(n);
       await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [10, 10]] }));
-      await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return (await rows()).includes(n); }, { timeout: 30000 }).toBe(true);
+      await expect.poll(async () => { await page.evaluate(() => window.__craftApp.autosaveNow()); return (await rows()).includes(n); }, SLOW).toBe(true);
     }
     await page.goto('/cad-pro.html');
     app = await ready(page);
     await page.locator('#craRestoreYes').click();
-    await expect.poll(async () => { const d = await doc(app); return d && [d.title, d.entityCount]; }, { timeout: 30000 }).toEqual(['a.dxf', 6]);
+    await expect.poll(async () => { const d = await doc(app); return d && [d.title, d.entityCount]; }, SLOW).toEqual(['a.dxf', 6]);
     if (edit) {
       await app.evaluate(() => window.cadcraft.execute('line', { points: [[0, 0], [20, 10]] }));
-      await expect.poll(async () => (await doc(app)).dirty).toBe(true);
+      await expect.poll(async () => (await doc(app)).dirty, SLOW).toBe(true);
     }
     expect(await save()).toBe('a.dxf');
-    await expect.poll(async () => [(await doc(app)).dirty, await rows()]).toEqual([false, ['b.dxf']]);
+    await expect.poll(async () => [(await doc(app)).dirty, await rows()], SLOW).toEqual([false, ['b.dxf']]);
     expect(await dirty()).toBe(true);
 
     await app.evaluate(() => window.cadcraft.execute('document.next'));
-    await expect.poll(async () => (await doc(app)).title).toBe('b.dxf');
+    await expect.poll(async () => (await doc(app)).title, SLOW).toBe('b.dxf');
     expect(await save()).toBe('b.dxf');
-    await expect.poll(async () => [await dirty(), await rows()]).toEqual([false, []]);
+    await expect.poll(async () => [await dirty(), await rows()], SLOW).toEqual([false, []]);
   });
 });
 

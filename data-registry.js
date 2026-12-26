@@ -80,6 +80,7 @@
 
     // ── สุขภาพ (health.html) — 1 การบันทึก = 1 แถว · intake id = ยา|วัน|เวลา (กดกินพร้อมกัน 2 เครื่อง = แถวเดียวกัน) ──
     // ── เปรียบเทียบข้อมูล (compare.html) — เฉพาะงานให้คะแนนใบเสนอราคา (1 งาน = 1 แถว) · ไฟล์ที่เทียบในแท็บตาราง/เอกสารไม่เก็บ ──
+    { key: 'tanot:est:min', kind: 'sync' }, // ประเมินราคา: กำไรขั้นต่ำ (%)
     { key: 'tanot:compare:quotes', kind: 'sync', mode: 'list', idField: 'id' },
     { key: 'tanot:compare:ui', kind: 'local' },
     // ── งาน PowerPoint (slides.html) — 1 ชุดสไลด์ = 1 แถว (โครงเรื่อง+ธีม+ref รูปใน R2 ไม่มีไบนารี) · ui = ชุดที่เปิด/มุมมองต่อเครื่อง
@@ -211,9 +212,15 @@
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
+    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
+    { key: 'tanot:music:notes', kind: 'sync', mode: 'map' }, // {'<โน้ต>': {hit, miss, at}} ความแม่นรายโน้ต ใช้เลือกวอร์มอัป/โน้ตด่วน
+    { key: 'tanot:music:takes', kind: 'sync', mode: 'list', idField: 'id' }, // ที่อัดไว้ [{id, kind, at, len, ev: [[ms, เสียง]]}] เก็บเป็นการกด ไม่ใช่ไฟล์เสียง
+    { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม และค่าชดเชยเสียงช้าของเครื่องนี้
     { key: 'tanot:typing:keys', kind: 'sync', mode: 'map' }, // เมืองแป้นพิมพ์: {ตัวอักษร: {hit, miss, at}} ความแม่นรายแป้น ตัวละ doc
     { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
     { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)
+
+    { key: 'tanot:report:firm', kind: 'sync' }, // หัวกระดาษฉบับลูกค้าของรายงานกฎหมาย {nm ชื่อสำนักงาน, ad ที่อยู่และเบอร์, logo data:image} (report-dashboard.client.js) — ใช้ร่วมทุกรายงาน
 
     // ── ข้อมูลผู้ใช้อื่นๆ ทั้งก้อน ──
     { prefix: 'tanot:', kind: 'sync' },
@@ -240,7 +247,9 @@
     { db: 'tanot-craft-recent', version: 1, stores: { files: { keyPath: 'id' } }, sync: [] },
     // คำตอบกฎหมายที่เขียนด้วยปากกา 1 แถวต่อหน้ากระดาษ (law-calc.js packStroke)
     { db: 'tanot-law-ink', version: 1, stores: { pages: { keyPath: 'id' } }, sync: ['pages'] },
-    { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] }
+    { db: 'tanot-mnt', version: 1, stores: { wo: { keyPath: 'id' }, woev: { keyPath: 'id' } }, sync: ['wo', 'woev'] },
+    // งานประเมินราคา (est-view.js): jobs = ผลสรุป + สถานะงาน ซิงก์ทุกเครื่อง · files = ไฟล์ต้นฉบับ (ไบต์) อยู่เครื่องที่ประเมินเท่านั้น
+    { db: 'tanot-est', version: 1, stores: { jobs: { keyPath: 'id' }, files: { keyPath: 'id' } }, sync: ['jobs'] }
   ];
   // ผลตรวจบำรุงรักษา: 1 ฐานข้อมูลต่อปีของรอบ — ซิงก์เฉพาะปีปัจจุบัน ±1 เพราะ tanot-data อ่านทั้ง store ทุกครั้งที่โหลดหน้า
   // ปีที่เก่ากว่านั้นเป็นย้าย/สำรองเท่านั้น (ทั้ง 2 เครื่องมีครบแล้วตอนที่ยังเป็นปีปัจจุบัน) และหน้าเว็บล็อกให้แก้ไม่ได้

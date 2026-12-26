@@ -498,6 +498,7 @@
     state.sheetNames = rec.sheetNames || (rec.sheetName ? [rec.sheetName] : []);
     state.combineMode = !!rec.combineMode;
     state.columns = rec.columns; state.rows = rec.rows; state.nextRowId = rec.nextRowId || 1;
+    if (window.ReportModel && rec.columns) try { ReportModel.fixDates(rec.columns, rec.rows, rec.rv, rec.domainOverride || ''); } catch (e) { console.warn('fixDates', e); } // รายงานที่บันทึกก่อนแก้เรื่องวันที่ช้าไป 4 วินาที
     state.savedViews = null; // อ่านใหม่ตามชื่อไฟล์ ไม่ให้มุมมองของรายงานก่อนหน้าติดมา
     state.dashboardFilters = rec.dashboardFilters || {}; state.dashboardDateCol = rec.dashboardDateCol || null;
     state.dashboardDateFrom = rec.dashboardDateFrom || ''; state.dashboardDateTo = rec.dashboardDateTo || '';
@@ -622,6 +623,7 @@
       try {
         var wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
         if (!wb.SheetNames || !wb.SheetNames.length) throw new Error('empty workbook');
+        wb.SheetNames.forEach(function (n) { var s = wb.Sheets[n]; Object.keys(s).forEach(function (k) { if (s[k] && s[k].t === 'd') s[k].v = ReportModel.snap(s[k].v); }); });
         (update ? confirmUpdate : onWorkbookParsed)(wb, file.name);
       } catch (err) {
         fail(t('statusOpenFail'));
@@ -733,9 +735,20 @@
         function () { notifyUser(t('saveStatusFail'), 'error'); });
     }, t('updateYes'), t('cancelBtn'));
   }
+  /* แถวที่แจ้งจากในเว็บต้องไม่หายเมื่ออัปเดตด้วยไฟล์ใหม่: ไฟล์มีแถวนั้นแล้ว = ใช้ของไฟล์ (รูปตามไปด้วย) ไม่มี = ยกแถวเดิมไปต่อท้าย */
+  function carryAdded(u, has) {
+    var k1 = function (v) { return v instanceof Date ? v.toDateString() : String(v == null ? '' : v).trim(); }, same = function (a, b) { return k1(a) === k1(b); };
+    state.rows.forEach(function (o) {
+      if (!o.__ev) return; var ids = o.__add || o.__was || [], n = ids.length && ids.every(function (k) { return has[k]; }) && u.rows.filter(function (q) { return !q.__ev && ids.every(function (k) { return same(q[k], o[k]); }); })[0];
+      if (n) { n.__ev = o.__ev; n.__was = ids; return; } if (!o.__add) return;
+      state.columns.forEach(function (c) { if (has[c.key] || c.formula || o[c.key] == null || o[c.key] === '') return; has[c.key] = 1; u.columns.push(c); u.rows.forEach(function (r) { r[c.key] = null; }); });
+      u.rows.push(Object.assign({}, o, { __id: u.nextRowId++ }));
+    });
+  }
   function applyUpdate(u, fileName) {
     var has = {}, f = {}, view = currentView, old = state.fileName, rec;
     u.columns.forEach(function (c) { has[c.key] = 1; });
+    carryAdded(u, has);
     /* ตัวกรองที่ค่าไม่มีในไฟล์ใหม่จะทำให้หน้าว่าง → เอาออก */
     Object.keys(state.dashboardFilters).forEach(function (k) { var v = state.dashboardFilters[k]; if (has[k] && v && u.rows.some(function (r) { return v.indexOf(dashValueKey(r[k])) >= 0; })) f[k] = v; });
     /* ของที่จำไว้ตามชื่อไฟล์ (ความกว้างคอลัมน์ มุมมองที่บันทึก) ย้ายตามไปด้วย */
@@ -3883,6 +3896,13 @@
     if (!state.rows.length) return;
     (currentView === 'client' ? window.ReportClient : window.ReportView).render({ state: state, lang: getUILang, persist: persistDebounced, rerender: renderDashboard, matches: matchesDrill, valueKey: dashValueKey, popover: openPopover,
       setTemplate: function (id) { setDomain(id); persistDebounced(); renderDashboard(); },
+      /* เพิ่มหนึ่งแถวจากฟอร์มในแดชบอร์ด: cells = [{ key, label, type, value, id }] ไม่มี key = เพิ่มคอลัมน์ให้ · id = ช่องที่ใช้จับคู่ตอนอัปเดตด้วยไฟล์ใหม่ */
+      addRecord: function (cells, ev) {
+        pushHistory(); var row = { __id: state.nextRowId++, __ev: ev, __add: [] };
+        state.columns.forEach(function (c) { row[c.key] = null; });
+        cells.forEach(function (c) { var k = c.key; if (!k) { k = genColKey(); state.columns.push({ key: k, label: c.label, type: c.type || 'text' }); state.rows.forEach(function (r) { r[k] = null; }); } row[k] = c.value; if (c.id) row.__add.push(k); });
+        state.rows.push(row); recomputeFormulas(); persistDebounced();
+      },
       showRow: function (row, title) { state.filters = {}; state.globalQuery = title; $('globalSearch').value = title; state.page = 1; setView('table'); } });
   }
 
@@ -3980,7 +4000,7 @@
   }
 
   /* ══════════════════ Stage 5: ส่งออก ══════════════════ */
-  function exportFileBase() { return (currentView === 'client' ? t('clientFile') + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
+  function exportFileBase() { return (currentView === 'client' ? (window.ReportClient && ReportView.hasData() ? ReportClient.name() : t('clientFile')) + ' ' : '') + (state.reportName || (state.fileName || t('reportDefaultBase')).replace(/\.[^.]+$/, '')); }
   function buildExportRows() {
     /* จัดรูปแบบวันที่เป็นสตริง yyyy-mm-dd เองตรงๆ แทนที่จะส่ง Date object ดิบเข้า SheetJS —
        กันพฤติกรรมแปลง Date เป็นเลขลำดับวันของ Excel/รูปแบบอื่นที่ควบคุมไม่ได้ ให้ไฟล์ที่ส่งออกอ่านง่าย
@@ -4045,7 +4065,7 @@
   /* จุดตัดหน้า: ไม่ตัดกลางการ์ด/แถว/รูป (ชิ้นที่สูงเกินหน้าเองถึงจะยอมตัดข้างใน แต่หัวการ์ดต้องไม่ค้างท้ายหน้า) */
   function pageBreaks(el, max) {
     var top = el.getBoundingClientRect().top, H = el.scrollHeight, box = [], cut = [], y = 0, out = [];
-    [].forEach.call(el.querySelectorAll('.card,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
+    [].forEach.call(el.querySelectorAll('.card,.og-n,.rv-li,.rv-row,.rc-job,tr,figure'), function (e) {
       var r = e.getBoundingClientRect(), a = r.top - top, b = r.bottom - top; if (!r.height) return;
       cut.push(a, b); box.push(r.height <= max * .75 ? [a, b] : [a, a + 120]);
     });
@@ -4100,7 +4120,7 @@
     if (out.type === 'pie' || out.type === 'doughnut') out.data.datasets.forEach(function (d) { d.borderColor = '#FFFFFF'; });
     return out;
   }
-  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้) */
+  /* แดชบอร์ดเป็นไฟล์ HTML ไฟล์เดียว: สำเนาของหน้าจอ + สไตล์ที่ใช้ (ไม่มีสคริปต์ กดไม่ได้ ยกเว้นผังองค์กรฉบับลูกค้าที่ลูกค้าใส่รูปเองได้) */
   function buildDashboardHtmlDoc() {
     var title = escapeHtml(state.reportName || exportFileBase()), root = document.documentElement, client = currentView === 'client', body = $(client ? 'rcView' : 'rdView').cloneNode(true), css = '';
     if (client) title = escapeHtml(window.ReportClient.title());
@@ -4110,7 +4130,7 @@
     var attrs = [].map.call(root.attributes, function (a) { return a.name + '="' + escapeAttr(client && a.name === 'data-theme' ? 'light' : a.value) + '"'; }).join(' ');
     return '<!DOCTYPE html><html ' + attrs + '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' + title + '</title>' +
       '<style>' + css.replace(/<\//g, '<\\/') + 'body{padding:24px 16px}main{max-width:1180px;margin:auto}#rdView button{cursor:default}</style></head><body data-layout="tool"><main>' + (client ? '' : '<h1>' + title + '</h1><p>' +
-      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main></body></html>';
+      escapeHtml(t('exportedAt', { date: new Date().toLocaleString(locale()), n: state.rows.length.toLocaleString(locale()) })) + '</p>') + body.outerHTML + '</main>' + (client && state.rows.length && window.ReportView.model().tpl === 'organizational' ? window.ReportOrg.embed() : '') + '</body></html>';
   }
   /* ตารางของกล่อง "ตาราง" ในแท็บกำหนดเอง แบบ HTML ดิบ (ไม่ผูก event) สำหรับฝังในไฟล์ export แบบสแตนด์อโลน
      ใช้ตรรกะเดียวกับ renderTableWidgetTable() ทุกประการ (โหมดข้อมูล/pivot) แค่ไม่ต้อง wire ตัวกรอง/เรียง */

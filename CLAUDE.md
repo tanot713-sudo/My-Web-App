@@ -42,14 +42,16 @@ CLAUDE.md นี้เป็นแกนกลาง ส่วนที่เห
 | `receipts.*` | `docs/rules/receipts.md` |
 | `compare.*`, `xlsx-recalc*` | `docs/rules/compare-xlsx.md` |
 | `vendor/craft/`, `craft-*.js`, `pdf-pro.*`, `cad-pro.*`, `word-pro.*`, `excel-pro.*`, `tools/wasm/` | `docs/rules/craft.md` |
+| `run.html`, `est-calc.js`, `est-view.*`, `est-map.js`, `est-show.*`, `tool/est-cost/*`, `tool/tools.json` (ประเมินราคา) | `docs/rules/estimate.md` |
 | `slides.*` | `docs/rules/slides.md` |
 | `cooking*.js/html`, `cook-*.js`, `cook-theme.css`, `assets/cooking/`, `tools/cooking-art/` | `docs/rules/cooking.md` |
 | `books.*`, `lecture*.js/html` | `docs/rules/books-lecture.md` |
 | `car.*`, `appointments.*`, `appt-calc.js`, `ics-calc.js` | `docs/rules/car-appointments.md` |
-| `text-to-speech.*`, `rec-*.js`, `tts-*.js`, `asr-*.js`, `media-*.js`, `audio-*.js`, `functions/api/hf/`, `functions/_lib/hf.js` | `docs/rules/tts-asr.md` |
+| `text-to-speech.*`, `rec-*.js`, `tts-*.js`, `asr-*.js`, `media-*.js`, `audio-*.js` (รวม `audio-edit*.js` แต่งเสียง), `functions/api/hf/`, `functions/_lib/hf.js` | `docs/rules/tts-asr.md` |
 | `ocr-*.js`, `file-reader.js`, `functions/api/ocr.js`, `doc-check*.js`, PaddleOCR | `docs/rules/ocr.md` |
 | `rpg.html`, `rpg-*.js`, `vendor/phaser/`, `assets/rpg/`, `tools/rpg-models/` | `docs/rules/rpg.md` |
 | `codespace*.html/js`, `tools/codespace/` (เกมเขียนโค้ด) | `docs/rules/codespace.md` |
+| `music.html`, `music-*.js`, `tools/music/` (เกมเรียนดนตรี) | `docs/rules/music.md` |
 | `typing.*`, `typing-*.js`, `tools/typing/` (เกมสอนพิมพ์) | `docs/rules/typing.md` |
 | `games.html/js`, `game-theme.css`, `game-scene.js`, `assets/games/`, ไตเติลของ `rpg.html` | `docs/rules/games.md` |
 | `functions/api/*`, `functions/_lib/*`, `sw.js`, `session-guard.js`, `wrangler.toml`, การดึงราคา/ข่าวสด | `docs/rules/cloud-backend.md` |

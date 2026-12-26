@@ -1,0 +1,86 @@
+/* est-show.css — นำเสนองานประเมินราคา (est-show.js) ใช้คู่กับ est-view.css · --u = 1% ของความกว้างสไลด์ (จอกว้างกว่า 16:9 เว้นข้าง · จอสูงกว่า เช่น iPad แนวนอน เต็มความสูง) */
+.es-show{--u:min(1vw,1.7778vh);--c1:var(--ome-chart-1);--card:var(--ome-surface-1);width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--ome-surface-0);color:var(--ome-text-1);overflow:hidden}
+body:has(.es-show[open]){overflow:hidden}
+.es-show .full{position:relative;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;width:100%;height:100%;background:var(--ome-surface-0)}
+#estSlide{width:calc(var(--u)*100);height:100%}
+.es-stage{--fs:max(14px,var(--u)*1.7);--hd:var(--ome-accent);--on:var(--ome-on-accent);--ring:color-mix(in srgb,var(--on) 9%,transparent);--deco:repeating-radial-gradient(circle at 104% 112%,transparent 0 calc(var(--u)*3.4),var(--ring) calc(var(--u)*3.4 + .5px) calc(var(--u)*3.4 + 1.5px),transparent calc(var(--u)*3.4 + 2px) calc(var(--u)*3.6));--pad:calc(var(--u)*3.2);display:flex;width:100%;height:100%;background:color-mix(in srgb,var(--ome-accent) 9%,var(--ome-surface-0));font-size:var(--fs);line-height:1.5;overflow:hidden}
+[data-theme=dark] .es-stage{--hd:color-mix(in srgb,var(--ome-accent) 32%,var(--ome-surface-0));--on:var(--ome-text-1)}
+.es-stage.es-stage.red{--hd:var(--ome-err-fill);--on:var(--ome-on-err)}
+.es-stage.top{flex-direction:column}
+.es-stage .hd{flex:none;display:flex;flex-direction:column;padding:calc(var(--u)*2.4) var(--pad);background:var(--deco),linear-gradient(135deg,color-mix(in srgb,var(--hd) 58%,black),var(--hd));color:var(--on)}
+.es-stage.side .hd{flex:0 0 38%;justify-content:space-between;gap:calc(var(--u)*3);padding:calc(var(--u)*5) var(--pad)}
+.es-stage h2{margin:0;font-size:calc(var(--u)*3.4);line-height:1.35;font-weight:700;color:inherit;text-wrap:balance;overflow-wrap:anywhere}
+.es-stage h3{margin:0 0 calc(var(--u)*1.6);font-size:1.15em;line-height:1.4;font-weight:600}
+.es-stage .f{flex:1;min-width:0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:calc(var(--u)*2);padding:calc(var(--u)*2.4) var(--pad) calc(var(--u)*6.4)}
+.es-stage.top .f{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)} .es-stage.walk .f{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.es-stage .pane{display:flex;flex-direction:column;min-height:0;padding:calc(var(--u)*2.2) calc(var(--u)*2.4);border-radius:var(--ome-radius-lg);background:var(--card);box-shadow:var(--ome-shadow-2)}
+.es-stage .es-map{height:100%;min-height:0;border-radius:var(--ome-radius-lg);box-shadow:var(--ome-shadow-2)} .es-stage .es-map :is(.pt,.hit){pointer-events:none}
+.es-stage .big>*{display:block} .es-stage .mega{font-size:calc(var(--u)*7);font-weight:700;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums} .es-stage .mega small{display:block;font-size:.45em!important;line-height:1.4;font-weight:600}
+.es-stage .nums{display:grid;gap:calc(var(--u)*1.8)} .es-stage .nums b{display:block;font-size:calc(var(--u)*4.8);line-height:1.2;font-variant-numeric:tabular-nums}
+.es-show .n{white-space:nowrap;color:inherit}
+.es-stage .es-wf{gap:calc(var(--u)*1)} .es-stage .es-wf .tx{margin-bottom:calc(var(--u)*.4)} .es-stage .es-wf u{height:calc(var(--u)*2.4)} .es-stage .es-wf button{pointer-events:none}
+
+/* แผน PM: แท่งรายเดือนแบ่งสีตามระบบ · แถบสัดส่วน (ใช้ร่วมกับหน้าสรุป) */
+.es-stage .es-cols{flex-direction:row;gap:calc(var(--u)*.8)} .es-cols>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.es-cols small{font-size:max(12px,var(--fs)*.82)!important;line-height:1.4;font-variant-numeric:tabular-nums;white-space:nowrap} .es-cols small{color:var(--ome-text-2)} .es-cols .v{font-weight:600;color:var(--ome-text-1)}
+.es-cols span{flex:1;min-height:0;display:flex;align-items:flex-end;width:100%} .es-cols u{display:flex;flex-direction:column-reverse;gap:2px;width:100%;border-radius:5px 5px 0 0;overflow:hidden}
+.es-cols i{flex:0 1 0;min-height:0;background:var(--h)}
+.es-stage .es-bars{list-style:none;margin:0;justify-content:space-evenly;gap:calc(var(--u)*1)} .es-stage h3+.es-bars{flex:1;display:flex;flex-direction:column;min-height:0;padding:0}
+.es-bars li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(3.4em,auto);align-items:baseline;gap:4px calc(var(--u)*1)} .es-bars span{overflow-wrap:anywhere} .es-bars :is(b,em){font-style:normal;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums} .es-bars b{font-weight:700} .es-bars em{color:var(--ome-text-2)}
+.es-bars u{grid-column:1/-1;display:block;height:calc(var(--u)*1.7);border-radius:5px;background:var(--ome-surface-2)} .es-bars u i{display:block;height:100%;border-radius:5px;background:var(--h,var(--ome-ok))}
+.es-stage.side .es-bars u{height:calc(var(--u)*2.8)} .es-loops .chip{font-size:max(14px,var(--fs)*.85)}
+.es-bars .bad{--h:var(--ome-err)} .es-bars .bad b{color:var(--ome-err-ink)}
+
+.es-stage.cover{color:var(--on)} .cover>div:first-child{background:var(--deco),linear-gradient(135deg,color-mix(in srgb,var(--hd) 58%,black),var(--hd))}
+.cover>div:first-child{flex:1 1 46%;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*5)} .cover p{margin:0}
+.cover h2{font-size:calc(var(--u)*4.4);margin-bottom:calc(var(--u)*2)} .es-stage.cover .es-map{flex:0 0 54%;border-radius:0;box-shadow:none}
+
+/* ลูกเล่นตอนเข้าหน้า: แถบสีเลื่อนเข้า การ์ดลอยขึ้น แท่งโต แถบยืด หมุดเด้ง */
+@keyframes es-in{from{opacity:0;transform:translateX(calc(var(--dir)*28px))}} @keyframes es-up{from{opacity:0;transform:translateY(20px)}} @keyframes es-y{from{transform:scaleY(0)}} @keyframes es-x{from{transform:scaleX(0)}} @keyframes es-pop{0%{transform:scale(0)}70%{transform:scale(1.25)}}
+.in :is(.hd,.f)>*,.in.cover>div:first-child>*{animation:es-in .45s var(--ome-ease) backwards} .in .f>*{animation-name:es-up} .in .f>:nth-child(2){animation-delay:.1s}
+.in .es-cols u{transform-origin:bottom;animation:es-y .55s var(--ome-ease) calc(var(--i)*35ms) backwards}
+.in :is(.es-bars,.es-wf) u i{transform-origin:left;animation:es-x .6s var(--ome-ease) .12s backwards} .in .es-wf .list-row u i{transform-origin:right}
+.in .es-map .pt circle{transform-box:fill-box;transform-origin:center;animation:es-pop .5s var(--ome-ease) .2s backwards} .in .es-map .pt:nth-of-type(even) circle{animation-delay:.32s}
+
+/* รถวิ่งทีละสถานี: ทางที่ผ่านแล้วสีเต็ม ข้างหน้าจาง */
+.es-map .rt.ahead{opacity:.35} .es-map .car{transition:transform .8s var(--ome-ease)} .es-map .car circle{fill:var(--card);stroke:var(--k);stroke-width:3} .es-map .car use{color:var(--k)}
+.walk .es-loop{justify-content:center} .walk .es-ride{min-height:0;margin:0;padding:4px;overflow-y:auto}
+.es-show .es-ride li>button{min-height:max(44px,var(--u)*4)} .es-show .es-ride small{font-size:inherit!important}
+.es-ride li:not(.gone):not(:last-child)::before{opacity:1} .es-show .es-ride li:not(.gone)::before{background:color-mix(in srgb,var(--k) 35%,var(--card))}
+.es-show .es-ride li:not(.gone,.now) i:not(.h){background:color-mix(in srgb,var(--k) 22%,var(--card));color:var(--ome-text-1)}
+.es-show .es-ride .now b{font-weight:700;white-space:normal} .es-show .es-ride .now i{box-shadow:0 0 0 2px var(--card),0 0 0 5px var(--ome-text-1)}
+@media(prefers-reduced-motion:reduce){.es-map .car{transition:none}}
+
+.es-show .ctl{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:var(--ome-sp-2);padding:4px;border-radius:var(--ome-radius-pill);background:var(--card);box-shadow:var(--ome-shadow-2)}
+.es-show .ctl button{min-width:44px;min-height:44px} #estPos{min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.es-show .pick{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:74px;display:grid;padding:var(--ome-sp-2) var(--ome-sp-4);border-radius:var(--ome-radius-md);background:var(--card);box-shadow:var(--ome-shadow-3)} .es-show .pick label{min-height:44px;margin:0}
+
+@media(orientation:portrait) and (max-width:900px){
+  .es-show{--u:min(2.1vw,12px)} #estSlide{width:100%;height:100%}
+  #estSlide .es-stage,#estSlide .es-stage.side{--pad:20px;flex-direction:column;--h2:22px;--num:26px;--mega:46px}
+  #estSlide .es-stage .hd,#estSlide .es-stage.side .hd{flex:none;gap:14px;padding:max(24px,env(safe-area-inset-top)) var(--pad) 20px}
+  #estSlide .es-stage h2,#estSlide .cover h2{font-size:var(--h2)} #estSlide .es-stage .mega{font-size:var(--mega)} #estSlide .es-stage .mega small{display:inline;font-size:.5em!important} #estSlide .es-stage .nums{grid-template-columns:repeat(3,auto);justify-content:space-between;gap:12px} #estSlide .es-stage .nums b{font-size:var(--num)}
+  #estSlide .es-stage .f,#estSlide .es-stage:is(.top,.walk) .f{grid-template-columns:minmax(0,1fr);gap:14px;padding:16px 16px max(76px,env(safe-area-inset-bottom) + 70px)}
+  #estSlide .es-stage .pane{padding:16px} #estSlide .es-stage.plan .f{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)} #estSlide .es-stage.walk .f{grid-template-rows:minmax(0,1fr) minmax(0,1.25fr)}
+  #estSlide .es-stage .es-cols{gap:4px;padding-inline:10px} #estSlide .es-stage .es-wf u{height:clamp(16px,2.8vh,34px)} #estSlide .es-bars u{height:clamp(12px,1.8vh,22px)} #estSlide .es-stage.side .es-bars u{height:clamp(16px,3.4vh,40px)} #estSlide .walk .es-loop{justify-content:flex-start}
+  #estSlide .es-stage.cover{flex-direction:column-reverse} #estSlide .cover>div:first-child{flex:0 0 38%;padding:28px 24px 90px} #estSlide .es-stage.cover .es-map{flex:1;height:auto}
+}
+@media(orientation:portrait) and (max-width:599px){#estSlide .es-cols.wide .v{visibility:hidden}}
+@media(orientation:portrait) and (min-width:600px) and (max-width:900px){
+  #estSlide .es-stage,#estSlide .es-stage.side{--fs:20px;--pad:36px;--h2:36px;--num:48px;--mega:84px} #estSlide .cover h2{font-size:44px}
+  #estSlide .es-stage .hd,#estSlide .es-stage.side .hd{gap:24px;padding-block:max(36px,env(safe-area-inset-top)) 32px} #estSlide .es-stage .f,#estSlide .es-stage:is(.top,.walk) .f{gap:20px;padding:24px 24px 84px} #estSlide .es-stage .pane{padding:24px} #estSlide .es-stage .es-cols{gap:8px}
+  #estSlide .cover>div:first-child{padding:40px 36px 100px}
+}
+@media(max-height:500px) and (orientation:landscape){
+  .es-show .ctl{flex-direction:column;bottom:auto;top:50%;transform:translateY(-50%);right:max(4px,env(safe-area-inset-right))} .es-show .pick{right:72px;bottom:8px;max-height:calc(100% - 16px);overflow:auto}
+  #estSlide .es-stage .f{padding-bottom:calc(var(--u)*2.4)} #estSlide .es-loops{flex-wrap:nowrap;overflow-x:auto;flex:none} #estSlide .es-stage .es-wf{gap:calc(var(--u)*.6)}
+}
+
+/* กระดาษของ PDF/PowerPoint (est-out.js): 1280×720 นอกจอ · ตอนพิมพ์กว้างเต็มกระดาษ ทุกขนาดตาม cqw · กฎจอเล็กด้านบนอยู่ใต้ #estSlide จึงไม่โดน */
+.es-paper{position:fixed;left:-9999px;top:-9999px;width:1280px;height:auto;overflow:visible;--u:1cqw}
+.es-paper .sheet{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;container-type:inline-size;-webkit-print-color-adjust:exact;print-color-adjust:exact} .es-paper .es-stage{--u:1cqw;--fs:1.7cqw;position:absolute;inset:0}
+.es-paper .f{padding-bottom:calc(var(--u)*2.4)!important} .es-paper .es-cols small{font-size:1.4cqw!important} .es-paper .es-ride li>button{min-height:4cqw} .es-paper .es-ride b{white-space:normal} .es-paper .es-ride.two{display:grid;grid-auto-flow:column;grid-template:repeat(var(--n),auto)/minmax(0,1fr) minmax(0,1fr);column-gap:3cqw} .es-paper .es-ride .end::before{display:none} .es-paper .chip{border-color:transparent;background:none;padding:0;font-size:1.9cqw;font-weight:700}
+@media print{
+  body:has(>.es-paper){margin:0!important;padding:0!important;background:none!important} body:has(>.es-paper)>:not(.es-paper){display:none!important}
+  .es-paper{position:static;width:100%;background:none} .es-paper .sheet{break-after:page;break-inside:avoid} .es-paper .sheet:last-of-type{break-after:auto}
+}

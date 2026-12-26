@@ -36,7 +36,7 @@ function seedFull() {
   S('lbe:business:completed', { 'business:management': true, 'business:hrm': true });
   S('lbe:engineering:completed', { 'engineering:civil-eng': true });
   S('tanot:barprep:lessonread', { civil: { 'ภาค 1': 1, 'ภาค 2': 1, 'ภาค 3': 1 } });
-  S('tanot:music:progress', { 'rhythm::0': true, 'rhythm::1': true });
+  S('tanot:music:play', { s01: { good: 14, total: 14, pass: true, at: now - 5 * DAY }, s02: { good: 12, total: 13, pass: true, at: now - 5 * DAY }, s03: { good: 5, total: 13, pass: false, at: now - 5 * DAY } });
   S('tanot:cooking:progress', { 'basics::0': true });
   S('tanot:nav:last', { 'languages.html': now - 3600e3, 'classroom-law.html': now - 26 * 3600e3, 'classroom-business.html': now - 3 * DAY, 'music.html': now - 5 * DAY, 'cooking.html': now - 2 * 3600e3, 'budget.html': now - 600e3, 'tax.html': now - 4 * DAY, 'insurance.html': now - 9 * DAY });
   // ── ลงทุน: PTT รวม 2 ล็อต (ราคาแคช 34.5) + AOT · snapshot 10 วันล่าสุดสำหรับกราฟ ──

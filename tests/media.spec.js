@@ -131,6 +131,28 @@ test.describe('media-core: ถอดรหัส 16kHz + แบ่งช่ว�
     expect(r.dur).toBeCloseTo(1.5, 2);
   });
 
+  test('ไฟล์ยาว: ขอข้อมูลเสียงจาก AudioBuffer ครั้งเดียวต่อช่อง ไม่ว่าจะวาดคลื่น/ตัดท่อนกี่ช่วง (getChannelData บาง Chromium ใช้หลาย ms ต่อครั้ง — เคยเป็นงานยาว ~950ms บนเธรดหลัก)', async ({ context, page }) => {
+    await setup(context, page);
+    await page.goto('/text-to-speech.html#read');
+    for (const channels of [1, 2]) {
+      const buf = wav({ rate: 8000, seconds: 90, channels, chFn: speech });
+      const r = await page.evaluate(async (b64) => {
+        const get = AudioBuffer.prototype.getChannelData;
+        let calls = 0;
+        AudioBuffer.prototype.getChannelData = function (c) { calls++; return get.call(this, c); };
+        try {
+          const dec = await TanotMedia.decode16k(await (await fetch('data:audio/wav;base64,' + b64)).arrayBuffer());
+          const peaks = RecCalc.peaksOf(dec).length, chunks = TanotMedia.planAsrChunks(dec);
+          const a = dec.segment(16000, 32000), keep = a[100];
+          a.fill(9); // ช่วงที่ได้เป็นสำเนา: แก้/โอนเข้า Worker แล้วต้นฉบับไม่เปลี่ยน
+          return { calls, peaks, chunks: chunks.length, same: dec.segment(16000, 32000)[100] === keep };
+        } finally { AudioBuffer.prototype.getChannelData = get; }
+      }, buf.toString('base64'));
+      expect(r.chunks).toBeGreaterThan(1);
+      expect(r).toEqual({ calls: channels, peaks: 320, chunks: r.chunks, same: true });
+    }
+  });
+
   test('planSegments (เดิม): 11 นาที → ช่วง ~5 นาที ต่อกันพอดีไม่ขาดไม่ซ้อน — ยังใช้ได้เป็นตัวช่วย แต่การถอดเสียงในเบราว์เซอร์ใช้ planAsrChunks (≤ 30 วิ) แล้ว', async ({ context, page }) => {
     await setup(context, page);
     await page.goto('/text-to-speech.html#read');
