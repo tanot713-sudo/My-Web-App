@@ -45,7 +45,7 @@
         follow(play("knight", "slash", 0, 0, 27).setRotation(Math.atan2(v[1], v[0])).setFlipY(v[0] < 0), v[0] * 3, -24 + v[1] * 3, back ? -1 : 1);
         return true;
       },
-      // หมุนฟันรอบตัว · k = รัศมีเทียบกับระดับ 1
+      // จักรพยัคฆ์: รอยกรงเล็บสามเส้นหมุนรอบตัว · k = รัศมีเทียบกับระดับ 1
       whirl(k) {
         if (!has(sc, "knight")) return false;
         const p = at();
@@ -56,7 +56,7 @@
         dust(p.x, p.y + 2, 0.7, p.d - 1);
         return true;
       },
-      // กระแทกโล่: โล่แสงก่อตัวหน้าตัวแล้วดันไปข้างหน้า แตกตอนปะทะ (hit ms)
+      // คชสารทลายทัพ: โล่แสงหน้าช้างศึกก่อตัวหน้าตัวแล้วดันไปข้างหน้า แตกตอนปะทะ (hit ms)
       shield(dir, hit) {
         if (!has(sc, "knight")) return false;
         const v = DIR[dir], d = v[1] < 0 ? -1 : 1, wide = [0.5, 0.82, 1, 0.82][dir % 4], f = { o: pic("knight", "crest_0", 0, 0), x: 0, y: 0, d }, p = { t: 0 };
@@ -70,7 +70,7 @@
         wait(hit + 135, () => f.o.scene && f.o.setFrame("crest_3"));
         return true;
       },
-      // คำรามศึก: วงคลื่นบนพื้นสองลูก + เปลวกนกลุกรอบตัว
+      // สีหนาทก้องภพ: หน้าสิงห์แสงขึ้นเหนือหลังแล้วอ้าปากคำราม + วงคลื่นบนพื้นสองลูก + เปลวกนกรอบตัว
       roar() {
         if (!has(sc, "knight")) return false;
         const p = at(), wave = (k) => { const q = at(); play("knight", "cry", q.x, q.y + 2, 62, k).setDepth(GROUND); };
@@ -79,10 +79,13 @@
           const o = follow(play("knight", n, 0, 0, 65, 1.1, true).setAlpha(0), 0, -42, d);
           sc.tweens.add({ targets: o, alpha: d < 0 ? 0.95 : 0.8, duration: 130 }); fade(o, 320, 620);
         }
+        const face = follow(pic("knight", "lion_0", 0, 0, 0.6).setAlpha(0), 0, -66, -2);
+        sc.tweens.add({ targets: face, alpha: 0.9, scale: UNIT * 0.95, duration: 150, ease: "Back.easeOut" });
+        wait(150, () => face.scene && face.setFrame("lion_1")); fade(face, 260, 520);
         wait(150, () => { wave(1.25); const q = at(); leaves(q.x, q.y - 20, 8, 46, 620, q.d + 2); }); wait(290, () => wave(0.95));
         return true;
       },
-      // ผ่าพสุธา: พื้นแยก ไฟในรอย คลื่น หินกระเด็น · k = รัศมีเทียบกับ 2.6 ช่อง
+      // พสุธากัมปนาท: พื้นแยก ไฟในรอย คลื่น หินกระเด็น · k = รัศมีเทียบกับ 2.6 ช่อง
       quake(dir, hit, k) {
         if (!has(sc, "knight")) return false;
         const v = DIR[dir], p = at();
@@ -92,9 +95,9 @@
           const dark = pic("knight", "crack_0", x, y, 1.2 * k).setDepth(GROUND), hot = pic("knight", "crack_1", x, y, 1.2 * k).setDepth(GROUND + 1);
           fade(dark, 700, 900); fade(hot, 620, 160);
           play("knight", "quake", x, y, 60, 1.72 * k).setDepth(GROUND + 2);
-          play("hit", "boom", x + v[0] * 14, y + v[1] * 7 - 6, 42, 1.1).setDepth(q.d + 1);
+          play("hit", "boom", x + v[0] * 14, y + v[1] * 7 - 6, 42, 0.8).setDepth(q.d + 1);
           if (lite()) return;
-          for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.5; dust(x + Math.cos(a) * 44 * k, y + Math.sin(a) * 22 * k, 1.1, q.d + (Math.sin(a) > 0 ? 1 : -1)); }
+          for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.5; dust(x + Math.cos(a) * 44 * k, y + Math.sin(a) * 22 * k, 0.8, q.d + (Math.sin(a) > 0 ? 1 : -1)); }
           fling(Array.from({ length: 9 }, (_, i) => ({ o: pic("hit", "rock_" + (i % 6), x, y, 1.1).setDepth(q.d + 2), a: (i / 9) * Math.PI * 2 + Math.random() * 0.4, r: (52 + Math.random() * 40) * k, h: 26 + Math.random() * 26, spin: (Math.random() - 0.5) * 9 })), x, y, 620);
         });
         return true;

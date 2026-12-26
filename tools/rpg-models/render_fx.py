@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SS = 2  # วาดใหญ่กว่าจริงแล้วย่อ
 GOLD = [(0.0, (120, 26, 14)), (0.35, (222, 84, 22)), (0.65, (255, 184, 62)), (0.86, (255, 238, 176)), (1.0, (255, 255, 246))]
 STEEL = [(0.0, (112, 58, 30)), (0.3, (214, 142, 66)), (0.62, (255, 226, 150)), (0.85, (255, 250, 226)), (1.0, (255, 255, 255))]
+TIGER = [(0.0, (96, 34, 10)), (0.3, (232, 112, 20)), (0.62, (255, 190, 70)), (0.85, (255, 240, 190)), (1.0, (255, 255, 250))]
 EMBER = [(0.0, (70, 14, 10)), (0.3, (196, 48, 14)), (0.6, (255, 132, 28)), (0.85, (255, 214, 110)), (1.0, (255, 250, 220))]
 
 
@@ -106,7 +107,7 @@ def kranok(x, y, angle, size, bend=1.0):
 
 
 # ---------- เส้นฟัน ----------
-def ribbon(w, h, squash, r_out, r_in, tip, tail, fade, stops, seed, thick=1.0):
+def ribbon(w, h, squash, r_out, r_in, tip, tail, fade, stops, seed, thick=1.0, claws=0):
     """แถบแสงของใบมีด: ขอบนอกคมสว่าง ด้านในเป็นเส้นไหม หางแตกเป็นเปลว · tip/tail = มุมเรเดียน (วิ่งไปทางมุมลดลง = ทวนเข็มบนจอ)"""
     X, Y = grid(w, h, squash)
     r, a = np.hypot(X, Y), np.arctan2(Y, X)
@@ -123,6 +124,9 @@ def ribbon(w, h, squash, r_out, r_in, tip, tail, fade, stops, seed, thick=1.0):
     d = (r_out + 1.5 * (wisp - 0.5) - r) / np.maximum(width, 1e-3)  # 0 = คมนอก 1 = ขอบใน
     edge = smooth(-0.05, 0.03, d)
     body = edge * smooth(1.0, 0.15, d)
+    if claws:  # แยกแถบเป็นรอยกรงเล็บขนานกัน ขอบหยักตามลายเสือ
+        cut = np.abs(np.mod(d * claws + 0.5 + 0.35 * (wisp - 0.5), 1) - 0.5) * 2
+        body = body * smooth(0.25, 0.6, 1 - cut) * 1.7
     near = smooth(0.0, 0.05, age)
     alpha = body * (0.35 + 0.65 * silk) * (1 - age) ** 0.9 * (0.7 + 0.6 * wisp) * inside * near
     core = edge * np.exp(-((d / 0.13) ** 2)) * (1 - age) ** 0.6 * inside * near
@@ -147,7 +151,7 @@ def whirl():
         run = 1 - (1 - t) ** 1.5
         tip = math.radians(205 - 430 * run)
         tail = tip + math.radians(min(300, 430 * run + 25) * (1 - 0.35 * t))
-        img = ribbon(176, 96, 0.5, 66 + 7 * run, 34 + 14 * run, tip, tail, 1 if i < n - 3 else (n - i) / 4, STEEL, 11)
+        img = ribbon(176, 96, 0.5, 66 + 7 * run, 34 + 14 * run, tip, tail, 1 if i < n - 3 else (n - i) / 4, TIGER, 11, 1.25, 3)
         out[f"whirl_b_{i}"], out[f"whirl_f_{i}"] = split(img)
     return out
 
@@ -203,14 +207,23 @@ def crest():
         return pts
 
     full, rim_in, inner = shapes(w, h, [outline(1)]), shapes(w, h, [outline(0.87)]), shapes(w, h, [outline(0.8)])
-    lotus = [flame(0, 11, -math.pi / 2 + d, 24 - 7 * abs(d), 0.0, fat=0.2) for d in (-1.05, -0.55, 0, 0.55, 1.05)]
+    # หน้าช้างศึก: หูกาง กระพอง งวงยาวปลายม้วน งาสองข้างโค้งพ้นขอบโล่
+    ears = [[(e * (6 + 13 * math.sin(t) ** 0.8), -10 + 13 * -math.cos(t) + 3 * math.sin(t)) for t in [k / 16 * math.pi for k in range(17)]] for e in (-1, 1)]
+    dome = [[(e * 4.5 + 7 * math.cos(t), -13 + 8 * math.sin(t)) for t in [k / 20 * math.tau for k in range(20)]] for e in (-1, 1)]
+    path = [(3.2 * math.sin(max(0, t - 0.55) * 5.2), -10 + 34 * t - 9 * max(0, t - 0.72) * 2, 6.2 * (1 - t) ** 0.8 + 1.5) for t in [k / 20 for k in range(21)]]
+    trunk = [[(x - r, y) for x, y, r in path] + [(x + r, y) for x, y, r in path[::-1]]]
+    tusks = [flame(e * 6.5, 1, math.pi / 2 - e * 0.55, 26, -e * 0.9, fat=0.15) for e in (-1, 1)]
+    lotus = [*ears, *dome, *trunk]
     side = [p for s in (-1, 1) for y, a in ((-14, 0.5), (2, 0.25), (16, 0.0)) for p in [flame(s * (23 - abs(y) * 0.12), y, (0 if s > 0 else math.pi) - s * (0.9 + a), 14, s * 1.0)]]
-    deco = np.maximum(shapes(w, h, lotus), shapes(w, h, side) * (1 - rim_in))
+    head = shapes(w, h, lotus)
+    gap = blur(head, 0.8) * (1 - head)  # เส้นมืดรอบหัวให้ลอยจากพื้นโล่
+    tusk = shapes(w, h, tusks)
+    deco = np.maximum.reduce([head * 0.8, tusk, shapes(w, h, side) * (1 - rim_in)])
     _, Y = grid(w, h)
     rim = full * (1 - rim_in)
     glass = inner * (0.2 + 0.22 * smooth(26, -30, Y))
     al = np.maximum.reduce([rim, deco * 0.95, glass])
-    heat = 0.48 + 0.42 * rim * smooth(30, -30, Y) + 0.3 * deco
+    heat = 0.48 + 0.42 * rim * smooth(30, -30, Y) + 0.2 * head * (1 - tusk) * smooth(26, -24, Y) + 0.5 * tusk - 0.35 * gap
     base = over(paint(np.full_like(al, 0.45), blur(np.maximum(full, deco), 3) * 0.5, GOLD), paint(heat, al, GOLD))
     out = {}
     n = noise(al.shape, (30, 30), 8)
@@ -280,6 +293,43 @@ def aura():
             rim = np.clip(m - blur(m, 1.4), 0, 1) * 2
             al = m * (0.75 - 0.6 * up) + rim * (0.75 - 0.4 * up)
             out[f"aura_{part}_{i}"] = over(paint(np.full_like(al, 0.4), blur(m, 2.5) * 0.35 * (1 - 0.6 * up), GOLD), paint(0.88 - 0.55 * up + 0.3 * rim, al, GOLD))
+    return out
+
+
+def lion():
+    """หน้าราชสีห์แสงลอยหลังตัวตอนคำราม: แผงคอเปลวกนก คิ้วขมวด ปากอ้า → 0 ปากหุบ 1 คำราม"""
+    out, w, h = {}, 108, 104
+
+    def ball(x, y, rx, ry):
+        return [(x + rx * math.cos(t), y + ry * math.sin(t)) for t in [k / 28 * math.tau for k in range(28)]]
+
+    _, Y = grid(w, h)
+    for i, jaw in enumerate((2.0, 13.0)):
+        mane = []
+        for k in range(17):
+            u = k / 16 * 2 - 1
+            t = -math.pi / 2 + u * 2.35
+            e = 1 if u > 0 else -1
+            mane += [flame(20 * math.cos(t), 20 * math.sin(t) - 2, t, (25 + 5 * i) * (1 - 0.3 * abs(u)), e * 1.0, fat=0.3), flame(17 * math.cos(t + 0.09), 17 * math.sin(t + 0.09) - 2, t + 0.1, 17, -e * 0.8, fat=0.3)]
+        face = [ball(0, -6, 17, 16), flame(-11, -17, -math.pi / 2 - 0.5, 15, -0.5, fat=0.3), flame(11, -17, -math.pi / 2 + 0.5, 15, 0.5, fat=0.3), ball(-6.5, 6, 9, 7), ball(6.5, 6, 9, 7), ball(0, 8 + jaw, 10, 6)]
+        if i:
+            face.append([(-13, 6), (13, 6), (10, 20), (-10, 20)])
+        dark = [flame(e * 3, -9, -0.5 if e > 0 else math.pi + 0.5, 16, e * 0.7, fat=0.2) for e in (-1, 1)] + [[(-5, -1), (5, -1), (0, 4)]]
+        if i:
+            dark.append([(-9, 11), (9, 11), (7, 19), (0, 21), (-7, 19)])
+        eyes = [flame(e * 4.5, -5.5, -0.3 if e > 0 else math.pi + 0.3, 8, 0.0, fat=0.24) for e in (-1, 1)]
+        fang = [[(e * 7.6, 10), (e * 4.2, 10), (e * 6, 17)] for e in (-1, 1)] + [[(e * 5.6, 21), (e * 3, 21), (e * 4.2, 16.5)] for e in (-1, 1)] if i else []
+        fang += eyes
+        m, f, k, g = (blur(shapes(w, h, q), 0.25) for q in (mane, face, dark, fang))
+
+        def edge(mask, wd=0.7):  # เส้นขอบเรืองแสง ข้างในโปร่ง
+            return np.clip(np.abs(mask - blur(mask, wd)) * 2.6, 0, 1)
+
+        leaf = np.maximum.reduce([edge(blur(shapes(w, h, [q]), 0.25)) for q in mane])  # เห็นใบกนกทุกใบ
+        lines = np.maximum.reduce([leaf * (1 - f) * 0.85, edge(f, 0.9), edge(k, 0.6), g])
+        al = np.maximum.reduce([m * 0.16, f * 0.2, k * 0.42 * (1 - g), lines]) * smooth(46, 12, Y)
+        heat = 0.5 + 0.42 * lines + 0.2 * g - 0.42 * k * (1 - lines)
+        out[f"lion_{i}"] = over(paint(np.full_like(al, 0.4), np.clip(blur(lines, 1.6) * 0.8 + blur(np.maximum(m, f), 3) * 0.14, 0, 1) * smooth(48, 16, Y), GOLD), paint(heat, al, GOLD))
     return out
 
 
@@ -382,7 +432,7 @@ def spark():
 
 
 SETS = {
-    "knight": lambda: {**whirl(), **slash(), **crest(), **wave(GOLD, "cry", 1, 66), **wave(EMBER, "quake", 2, 68, 22), **aura(), **crack()},
+    "knight": lambda: {**whirl(), **slash(), **crest(), **wave(GOLD, "cry", 1, 66), **wave(EMBER, "quake", 2, 68, 22), **aura(), **lion(), **crack()},
     "hit": lambda: {**impact(GOLD, 6, "hit"), **impact(EMBER, 12, "boom", 38), **rocks(), **dust(), **spark(), **yant()},
 }
 

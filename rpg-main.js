@@ -53,6 +53,8 @@
     kill: () => { playTone(523, 0.08, "triangle", 0.16); playTone(784, 0.12, "triangle", 0.14, 0.07); },
     bossDown: () => [523, 659, 784, 1046, 1318].forEach((f, i) => playTone(f, 0.18, "triangle", 0.18, i * 0.08)),
     skillCast: () => { playTone(440, 0.05, "sawtooth", 0.13); playTone(660, 0.09, "sawtooth", 0.11, 0.05); },
+    // เสียงประจำท่า (rpg-sfx.js) · ท่าที่ยังไม่มีของตัวเองใช้เสียงร่ายรวม
+    skill: (id) => { if (!audioCtx || !sfxOn) return; if (!RpgSfx.play(audioCtx, id)) sfx.skillCast(); },
     levelUp: () => [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.15, "triangle", 0.18, i * 0.09)),
     buy: () => { playTone(880, 0.06, "square", 0.1); playTone(1200, 0.08, "square", 0.09, 0.05); },
     quest: () => { playTone(659, 0.12, "triangle", 0.16); playTone(880, 0.16, "triangle", 0.14, 0.1); },
@@ -3882,7 +3884,7 @@
         bountyKill(m.kind);
       } else if (!quiet) {
         sfx.hit();
-        toast(`${label} -${dmg} HP`);
+        hitNote(label, dmg);
       }
     } else if (target.type === "boss") {
       dmg = Math.max(1, Math.round(dmg / (1 + 0.06 * Math.max(0, myChar.level - 10))));
@@ -3903,7 +3905,7 @@
       } else {
         saveBoss({ hp: newHp });
         sfx.bossHit();
-        toast(`${label} -${dmg} HP`);
+        hitNote(label, dmg);
       }
     }
   }
@@ -4075,7 +4077,7 @@
     atkBuff = { mul: 1 + mulBonus, until: Date.now() + ms };
     if (buffRing) buffRing.destroy();
     buffRing = fx.yant() || scene.add.ellipse(0, 0, 54, 20, 0xfacc15, 0.35).setStrokeStyle(2, 0xfde047, 0.95);
-    toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }));
+    scene.time.delayedCall(Math.max(0, callUntil - Date.now()), () => toast(RT("m.warcry", { p1: Math.round(mulBonus * 100), p2: Math.round(ms / 1000) }))); // ต่อจากชื่อท่า ไม่ทับกัน
   }
   function smokePuff(x, y) {
     for (let i = 0; i < 9; i++) {
@@ -4113,7 +4115,7 @@
     const dmgOf = (k) => Math.round(baseDmg * mult * yantSkill.dmg * wAff * (echo ? yantSkill.echo : 1) * (k || 1));
     const label = `${def.icon} ${def.name}!`;
     const from = chestPos();
-    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skillCast(); };
+    const startCd = () => { if (echo) return; if (yantSkill.heal && !playerDead) healPlayer(Math.max(1, Math.round(effMaxHp() * yantSkill.heal))); if (yantSkill.echo) scene.time.delayedCall(450, () => { if (!playerDead) castSkill(idx, true); }); skillCdMap[def.id] = Date.now() + Math.round(skillCd(def, lv) * yantSkill.cd); saveChar({ mp: Math.max(0, myChar.mp - mpCost) }); lastCombatAt = Date.now(); sfx.skill(def.id); callMove(def.name); };
     const mp = myIsoPos(), ms = FEEL.SKILL_HIT[def.kind]; // กด → ดาเมจ · ไม่มีเป้า = ออกท่าไปข้างหน้า (ยกเว้น echo)
     // สกิลนี้มีธาตุ/โอกาสเลือดออก: ครอบ safeApply ให้ทุกฮิตของสกิลพกบริบทไปด้วย
     const sctx = SKILL_CTX[def.id] || {};
@@ -4660,7 +4662,7 @@
   // มุมซ้ายบน: เฟรมผู้เล่น+บัฟ+เฟรมเป้าหมาย | มุมขวาบน: มินิแมป+เควส | กลางล่าง: แถบสกิล | ซ้ายล่าง: แชท/บันทึกระบบ
   // ขวาล่าง: เมนูย่อ+ทอง | ล่างสุด: แถบ XP | กลางบน: บอส | ข้อความสำคัญลอยกลางจอส่วนบน
   let uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText, bossBarGeom;
-  let uiToastText, uiDark, uiClockText, uiFade, uiPromptText, uiMusicBtn, uiSfxBtn;
+  let uiToastText, uiCallText, uiDark, uiClockText, uiFade, uiPromptText, uiMusicBtn, uiSfxBtn;
   let hotbarSlots = {};
   let uiPanelDim, uiPanelBg, uiPanelTitle, uiPanelClose;
   let uiPanelContentObjs = [];
@@ -4715,6 +4717,19 @@
     }
     hud.logDirty = false;
   }
+  // ชื่อท่าขึ้นแวบเดียวใต้หลอดเลือดเป้า (นอกตัวละครและวงเตือน) ทีละชื่อ · by = มอน/บอสที่ออกท่า: ได้ก่อนชื่อท่าผู้เล่น และหายเมื่อตัวนั้นตาย
+  let callUntil = 0, callBy = null;
+  function callMove(name, by) {
+    const now = Date.now(), o = uiCallText;
+    if (!uiReady || (!by && callBy && now < callUntil)) return;
+    callBy = by || null; callUntil = now + 760;
+    scene.tweens.killTweensOf(o); scene.tweens.killTweensOf(uiToastText); uiToastText.setAlpha(0);
+    o.setText(name).setColor(by ? "#fecaca" : "#ffe9a8").setAlpha(1).setScale(0.8);
+    scene.tweens.add({ targets: o, scale: 1, duration: 110, ease: "Back.easeOut" });
+    scene.tweens.add({ targets: o, alpha: 0, delay: 560, duration: 200, onUpdate: () => { if (callBy && !callBy.alive) o.setAlpha(0); } });
+  }
+  // ดาเมจของท่าที่ชื่อกำลังขึ้นอยู่: ลงบันทึกอย่างเดียว ไม่เด้งซ้ำ
+  function hitNote(label, dmg) { const msg = `${label} -${dmg} HP`; if (Date.now() < callUntil) pushLog(msg); else toast(msg); }
   function toast(msg) {
     if (!uiReady) return;
     pushLog(msg);
@@ -5004,6 +5019,7 @@
     uiBossFill = sc.add.rectangle(0, 0, 10, 8, 0xa855f7).setScrollFactor(0).setDepth(D + 1).setOrigin(0, 0.5);
     uiBossText = sc.add.text(0, 0, "-/-", { fontSize: "10px", color: "#fff", stroke: "#000000", strokeThickness: 3 }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 2);
     uiToastText = sc.add.text(0, 0, "", { fontSize: "15px", color: "#fff", backgroundColor: "#000000bb", padding: { x: 14, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 50).setAlpha(0);
+    uiCallText = sc.add.text(0, 0, "", { fontFamily: getComputedStyle(document.body).fontFamily, fontSize: "24px", color: "#ffe9a8", fontStyle: "bold", stroke: "#3b1206", strokeThickness: 6, padding: { x: 8, y: 8 } }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 49).setAlpha(0);
     uiDark = sc.add.rectangle(0, 0, 10, 10, 0xffffff, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(99000).setBlendMode(Phaser.BlendModes.MULTIPLY);
     uiFade = sc.add.rectangle(0, 0, 10, 10, 0x000000, 1).setOrigin(0, 0).setScrollFactor(0).setDepth(250000).setAlpha(0);
     uiPromptText = sc.add.text(0, 0, "", { fontSize: "14px", color: "#fde68a", backgroundColor: "#000000cc", padding: { x: 12, y: 6 }, fontStyle: "bold" }).setOrigin(0.5).setScrollFactor(0).setDepth(D + 60).setVisible(false).setInteractive({ useHandCursor: true });
@@ -5145,6 +5161,7 @@
     uiBossText.setPosition(w / 2, bossY + 29 * U);
     hud.bossObjs = [uiBossBg, uiBossTitle, uiBossFillBg, uiBossFill, uiBossText];
     uiToastText.setPosition(w / 2, Math.max(bossY + 62 * U, h * 0.2));
+    uiCallText.setPosition(w / 2, hud.tgtGeom.fy + hud.tgtGeom.fh + 15 * U).setFontSize(Math.round(24 * U));
     uiPromptText.setPosition(w / 2, hud.barTop - 28 * U);
     uiFade.setSize(w, h); uiDark.setSize(w, h);
 

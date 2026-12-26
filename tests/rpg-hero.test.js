@@ -34,5 +34,11 @@ test("เอฟเฟกต์: ทุกชุดมีไฟล์ และ�
   const F = globalThis.RpgFx, all = {};
   for (const s of F.SETS) Object.assign(all, JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/${s}.json`), "utf8")).frames);
   for (const [n, c] of Object.entries(F.FRAMES)) for (let i = 0; i < c; i++) assert.ok(all[`${n}_${i}`], `${n}_${i}`);
-  for (const n of ["crest_0", "crest_1", "crest_2", "crest_3", "crack_0", "crack_1", "yant_0", "spark_0", "spark_1", "rock_5"]) assert.ok(all[n], n);
+  for (const n of ["crest_0", "crest_1", "crest_2", "crest_3", "crack_0", "crack_1", "lion_0", "lion_1", "yant_0", "spark_0", "spark_1", "rock_5"]) assert.ok(all[n], n);
+});
+test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
+  const D = require("../rpg-content.js").DATA; require("../rpg-sfx.js");
+  assert.equal(Object.keys(D.skill).length, 16);
+  for (const g of [Object.values(D.skill).map((s) => s.name), Object.values(D.cls)]) for (const l of ["th", "en"]) { const n = g.map((x) => x[l]); assert.ok(n.every(Boolean)); assert.equal(new Set(n).size, n.length, l); }
+  for (const id of Object.keys(globalThis.RpgSprites.SKILL_POSE)) { const m = globalThis.RpgSfx.MOVES[id]; assert.ok(m && m.v > 0 && m.t.length + m.n.length > 2, id); }
 });

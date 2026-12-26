@@ -31,7 +31,7 @@ test('เปิดแบบออฟไลน์ เล่นกับ Phaser �
   await expect(page.locator('nav.ome-nav')).toBeHidden(); // ไตเติลเต็มจอ ไม่มีแถบเว็บ
   await expect(page.locator('#rpg-start a[href="games.html"]')).toBeVisible();
   expect(loaded.some((p) => /phaser/.test(p)), 'หน้าเริ่มไม่โหลด Phaser').toBe(false);
-  await createChar(page, 'ทดสอบ', 'Rishi');
+  await createChar(page, 'ทดสอบ', 'ฤๅษี');
   await expect(page.locator('#rpg-stage canvas')).toBeVisible({ timeout: 30000 });
   await expect(page.locator('#rpg-root')).toHaveCount(1, { timeout: 30000 });
   await expect(page.locator('#rpg-start')).toBeHidden();
@@ -47,7 +47,7 @@ test('เปิดแบบออฟไลน์ เล่นกับ Phaser �
 test('เซฟ → รีโหลด → ตัวละครเดิม (ชื่อ อาชีพ ทอง)', async ({ page }) => {
   await mockPhaser(page);
   await page.goto('/rpg.html?debug=1');
-  await createChar(page, '  <b>ทอง</b>  ', 'Tracker');
+  await createChar(page, '  <b>ทอง</b>  ', 'พรานไพร');
   await page.waitForFunction(() => window.__ready);
   await page.evaluate(() => { window.__rpgDebug.chars().gold = 321; });
   await page.reload();
@@ -199,7 +199,7 @@ test('ซิงก์ 2 เครื่อง: ตัวละครไปเค
   const sync = (p) => p.evaluate(() => window.TanotData.syncNow().then((s) => s.state));
   const a = await device(), b = await device();
   await a.page.goto('/rpg.html?debug=1');
-  await createChar(a.page, 'เครื่องหนึ่ง', 'Vanguard');
+  await createChar(a.page, 'เครื่องหนึ่ง', 'ขุนศึก');
   await a.page.waitForFunction(() => window.__ready);
   await a.page.evaluate(() => { window.__rpgDebug.chars().gold = 50; window.RpgGame.flush(); localStorage.setItem('tanot:rpg:settings', '{"music":false}'); });
   expect(await sync(a.page)).toBe('ok');
