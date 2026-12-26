@@ -212,7 +212,7 @@
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
-    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
+    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่ / h01… เปียโนสองมือ / m01… มาริมบา / p01… โปงลาง / j01… จะเข้ / b01… เบส>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
     { key: 'tanot:music:notes', kind: 'sync', mode: 'map' }, // {'<โน้ต>': {hit, miss, at}} ความแม่นรายโน้ต ใช้เลือกวอร์มอัป/โน้ตด่วน
     { key: 'tanot:music:takes', kind: 'sync', mode: 'list', idField: 'id' }, // ที่อัดไว้ [{id, kind, at, len, ev: [[ms, เสียง]]}] เก็บเป็นการกด ไม่ใช่ไฟล์เสียง
     { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม และค่าชดเชยเสียงช้าของเครื่องนี้

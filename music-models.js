@@ -323,3 +323,4 @@ export function jangwa() {
     names(mode, only) { for (const id in parts) setTag(parts[id].tag, mode && (!only || only.includes(id)) ? NAME[mode === 'th' ? 'th' : 'en'][id] : '', '', mode === 'th' ? 62 : 52); },
     update(dt) { let busy = false; for (const id in parts) { const q = parts[id]; if (q.t > .45) { if (q.b) { q.b.position.set(0, 0, 0); q.b.rotation.z = 0; } else q.p.position.set(0, 0, 0); continue; } q.t += dt; busy = true; const e = Math.exp(-q.t * 13); if (q.b) { q.b.position.set(-q.s * .3 * e, .35 * e, 0); q.b.rotation.z = q.s * .7 * e; } else q.p.position.y = -.07 * e * Math.cos(q.t * 55); } return busy; } };
 }
+export { V, P, add, shape, slab, rbox, rod, cyl, lathe, wood, lacquer, chrome, brass, dark, rubber, gilt, teak, glowMat, tag, setTag, tagOf, mallets, DO, RO, CD, PC };

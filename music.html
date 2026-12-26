@@ -63,6 +63,11 @@
 .mu-let{font-size:29px}
 .mu-word{font-size:18px}.mu-word.en{font-size:14px}
 .mu-ching{font-size:12px;fill:var(--mu-lock)}
+.mu-n .mu-acc{stroke-width:0}
+/* TAB เบส */
+.mu-hole{fill:var(--mu-paper);stroke-width:0}
+.mu-tab,.mu-open{text-anchor:middle;font-weight:600;stroke-width:0;font-variant-numeric:tabular-nums}
+.mu-tab{font-size:23px}.mu-open{font-size:14px;fill:var(--mu-lock)}
 .mu-chord{text-anchor:middle;font-size:24px;font-weight:600;fill:var(--mu-note)}
 /* ปุ่มคอร์ด: ชื่อ + รูปนิ้ว */
 #tGuitar:not([hidden]){display:flex;flex-direction:row!important;border-radius:26px!important;flex-wrap:wrap;justify-content:center;max-width:100%}
@@ -143,6 +148,7 @@
 .mu-key.black::before{content:"";position:absolute;inset:0 auto 0 -15px;width:30px;border-radius:0 0 6px 6px;background:var(--mu-black)}
 .mu-keys.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
 .mu-keys.two{grid-template-columns:1fr 1fr}
+.mu-keys.neck{grid-template-columns:repeat(5,1fr)}
 .mu-pad{display:grid;place-items:center;border-radius:20px;border:0;background:var(--mu-panel);color:var(--game-ink);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
 .mu-pad.lit{background:var(--mu-hint);color:var(--mu-black)}
 .mu-pad.down{background:var(--mu-press);color:var(--mu-black)}
@@ -255,8 +261,8 @@
 <dialog class="dialog" id="kindDlg" aria-labelledby="kindTitle">
   <div class="dialog-head"><h2 id="kindTitle" data-i18n="mu.kinds">เครื่องดนตรี</h2></div>
   <div class="dialog-body mu-kinds" id="kinds">
-    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
-    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button>
+    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="jakhe" data-i18n="mu.jakhe">จะเข้</button><button type="button" class="btn" data-v="pong" data-i18n="mu.pong">โปงลาง</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
+    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="marimba" data-i18n="mu.marimba">มาริมบา</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button><button type="button" class="btn" data-v="bass" data-i18n="mu.bass">เบส</button>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>

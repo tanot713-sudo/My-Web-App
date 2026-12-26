@@ -4,6 +4,9 @@
      แขกบรเทศ สองชั้น (ของเก่า) · ค้างคาวกินกล้วย (ของเก่า) · ลาวดวงเดือน สองชั้น ท่อน 1 (กรมหมื่นพิไชยมหินทโรดม สิ้นพระชนม์ พ.ศ. 2452)
    ทางฆ้องวงใหญ่ (รวมคู่ 4 5 6 8 ของมือซ้าย): ลาวดวงเดือน ท่อน 1 และ 3 = note.warut.net/short-song/lao_duang_duen.html (คู่หนึ่งจุดที่ต้นฉบับพิมพ์ "3/6" แล้วมีดาวต่อท้าย อ่านเป็น ม สูง คู่ 6)
      ฉิ่งมุล่ง (ของเก่า เพลงฝึกมือ) = note.warut.net/exercise/mulong.html ตัดมาเฉพาะวรรคที่ไม่มีโน้ตสะบัด · ทางขิม แขกบรเทศ ชั้นเดียว/สองชั้น = note.warut.net/basic/khim.html
+   ทางจะเข้: note.warut.net/basic/jake.html (แขกบรเทศ ชั้นเดียว ท่อน 1 · ลาวจ้อย สองชั้น · ลาวเสี่ยงเทียน สองชั้น ท่อน 2 · ลาวดวงเดือน สองชั้น ท่อน 1) ตัดเครื่องหมายไม้ดีดและเลขนิ้วออก โน้ตและห้องตามต้นฉบับ
+     สายจะเข้: สายเอก = ด สายทุ้ม = ซ ต่ำ สายลวด = ด ต่ำ นม 11 อัน เลื่อนนมละหนึ่งเสียง (สายเอกสุดที่ ซ สูง ตรงกับโน้ตจะเข้ที่มี ดํ–ซํ)
+   โปงลาง: เต้ยธรรมดา (เพลงพื้นบ้านอีสาน) = note.warut.net/school-event/openhouse67.html (เลข 8 9 ในต้นฉบับ = ด ร สูง) · 12 ลูก ม ซ ล ด ร ม ซ ล ด ร ม ซ จากต่ำไปสูง = ศูนย์สารนิเทศอีสานสิรินธร isancenter.msu.ac.th/?p=1077 (อ่านจากผลค้นหา)
    ลำดับลูก: ระนาดเอก 22 ลูก ต่ำสุด ซ · ฆ้องวงใหญ่ 16 ลูก ต่ำสุด ม = freq.html ด้านล่าง ตรงกับขจรศิษฎ์ ชุมพร, วิทยานิพนธ์ สถาบันบัณฑิตพัฒนศิลป์ 2566 น. 4 (ใช้ชื่อเสียงคนละทาง: เพียงออบน = ลูกที่ 13)
    แถวเสียงขิม: อ่านจากโน้ตขิม 3 บรรทัด note.warut.net/basic/khim1.html (ขวา ด–ม และ ล ต่ำ · กลาง ฟ–ท · ซ้าย ด สูง–ล สูง) สายที่ไม่มีในโน้ตเติมจากหย่องซ้ายแบ่งสาย 2:3 (ซ้ายสูงกว่ากลางคู่ห้า) — ยังไม่ได้เทียบกับขิมจริง
    ที่มาของหน้าทับ: ปรบไก่ + ตำแหน่งฉิ่ง–ฉับ = อานุภาพ คำมา, วารสารดนตรีรังสิต 13(2) 2561 น. 148–149 (อ้างคู่มือของกรมศิลปากร 2538) · สองไม้ ลาว = note.warut.net/basic/drums.html
@@ -15,7 +18,8 @@
   'use strict';
   var LET = 'ดรมฟซลท', BARS = 22, DO = 11, BASE = 171.1; // เลขเสียง m = ลูกระนาด: 1 = ซ ต่ำ 171.1 Hz · 11 = ด กลาง · 22 = ซ สูง (ฆ้องและขิมใช้เลขเดียวกัน)
   /* เครื่องทำนองไทย: ช่วงเสียงที่มี · ขิมเสียงต่ำกว่าระนาดหนึ่งช่วงคู่แปด */
-  var TUNED = { ranat: { lo: 1, hi: BARS }, khong: { lo: 6, hi: 21 }, khim: { lo: 9, hi: 23, shift: -12 } };
+  var TUNED = { ranat: { lo: 1, hi: BARS }, khong: { lo: 6, hi: 21 }, khim: { lo: 9, hi: 23, shift: -12 },
+    jakhe: { lo: 4, hi: 22, shift: -12, keys: [4, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22] }, pong: { lo: 6, hi: 22, shift: 2, west: true, keys: [6, 8, 9, 11, 12, 13, 15, 16, 18, 19, 20, 22] } }; // keys = เสียงที่มีจริง (ไม่ใส่ = ครบ) · โปงลางเทียบสากลเสมอ (ด = โด)
   var KHIM = [9, 13, 17]; // เสียงของสายใกล้ตัวที่สุดในแถวขวา กลาง ซ้าย (แถวละ 7 สาย)
   var MAJOR = [0, 2, 4, 5, 7, 9, 11], PHRASE = 16; // วรรค = 4 ห้อง
   var KB1 = "---ซ -ลลล ---ด' -ลลล -ซซซ -ล-ซ ---ม -มมม -ลซม ซมรด --มร ดร-ม -ซ-ล ด'ลซม ---ร ซมรด";
@@ -69,6 +73,33 @@
     { id: 'k09', th: 'ค้างคาวกินกล้วย ท่อน 1', en: 'Khang Khao Kin Kluai, part 1', ms: 200, tune: BAT1, song: true },
     { id: 'k10', th: 'ลาวดวงเดือน ท่อน 1', en: 'Lao Duang Duean, part 1', ms: 260, tune: LAO, song: true, lao: true }
   ];
+  var JOI1 = "---ด รมซร ---- -ม-ร ---ด รมซร มรดร -ม-ซ ---ม ซลด'ซ ---ม รดรม --ซล -ด'-ร' ม'ร'ด'ล ด'ซซซ", JOI2 = "---ซ -ซซซ -ซ-ล ด'ร'ม'ล ---- -ซ-ล -ลซล ด'ซซซ ---ซ -ซซซ ซมรด -ร-ม ---- ซลด'ร' ม'ร'ด'ร' -ม'-ด'";
+  var TIAN = "ซลซม ซรมซ ---- ---- ซลซม รด-ร ---- ----", TIAN2 = "-ม'-ร' -ด'-ม' --ด'ร' ม'ร'ด'ล --ด'ล ซมซล -ด'ร'ม' -ร'-ด'";
+  var LJ = "---- ---- -ดรม -ซ-ด' ---ด' -ด'ด'ด' ซลด'ล ซม-ซ ---ซ -ซซซ -มซม ซลด'ล --ด'ล -ซ-ม รมซม รด-ร ---ร -รรร ซ,ล,ซ,ด -ดรม -ซ-- -ด-ร -มซร มรดล, ---- -ด'-ม ---- -ซ-ล --ด'ล ซมซล -ด'ร'ม' -ร'-ด'";
+  var JAKHE = [
+    { id: 'j01', th: 'สายเอก ด ร ม', en: 'First string: Do Re Mi', ms: 240, tune: RANAT[0].tune },
+    { id: 'j02', th: 'ไล่นมขึ้นไป', en: 'Up the frets', ms: 240, tune: RANAT[1].tune },
+    { id: 'j03', th: 'นมเสียงสูง', en: 'High frets', ms: 240, tune: KHIMS[2].tune },
+    { id: 'j04', th: 'สายทุ้ม', en: 'Second string', ms: 240, tune: KHONG[2].tune },
+    { id: 'j05', th: 'รัว', en: 'Tremolo', ms: 230, tune: RANAT[3].tune },
+    { id: 'j06', th: 'แขกบรเทศ ชั้นเดียว', en: 'Khaek Borathet, fast', ms: 230, tune: "ด'ลลล ด'ลลล ด'ซซซ ด'ลซม ซมรด ซดรม ซลซม ซมรด", song: true },
+    { id: 'j07', th: 'ลาวจ้อย ตอนต้น', en: 'Lao Joi, first half', ms: 250, tune: JOI1, song: true, lao: true },
+    { id: 'j08', th: 'ลาวจ้อย ตอนท้าย', en: 'Lao Joi, second half', ms: 250, tune: JOI2, song: true, lao: true },
+    { id: 'j09', th: 'ลาวเสี่ยงเทียน ท่อน 2', en: 'Lao Siang Thian, part 2', ms: 240, tune: TIAN + ' ' + TIAN + ' ' + TIAN2 + ' ' + TIAN2, song: true, lao: true },
+    { id: 'j10', th: 'ลาวดวงเดือน ท่อน 1', en: 'Lao Duang Duean, part 1', ms: 260, tune: LJ, song: true, lao: true }
+  ];
+  var TOEI1 = '---ล -ด-ร -มรด -ล-ล ---ล -ด-ร -มรด -ล-ล ---- -ซมซ -ซ-ด -ดรม ---- -ล-ม -ล-ม -ล-ม', TOEI2 = '--ซร -ดลด -ด-ร -ม-ซ ---ด -ร-ม -ซมร -ดลด ---ซ -ม-ร -มรด -ล-ซ ---ซ -ม-ร -ด-ร มซ-ล';
+  var PONG = [
+    { id: 'p01', th: 'ล ด ร ม', en: 'La Do Re Mi', ms: 240, tune: '---ล, ---ด ---ร ---ด ---ล, ---ด ---ร ---ม -ร-ด -ร-ม -ร-ด ---ล, -ล,-ด -ร-ม -ร-ด ---ล,' },
+    { id: 'p02', th: 'เพิ่ม ซ ล', en: 'Add Sol and La', ms: 240, tune: '---ม ---ซ ---ล ---ซ ---ม ---ร ---ม ---ซ -ล-ซ -ม-ร -ม-ซ ---ล -ซ-ม -ร-ม -ร-ด ---ล,' },
+    { id: 'p03', th: 'ลูกเสียงสูง', en: 'Short high bars', ms: 240, tune: "---ล ---ด' ---ร' ---ด' ---ล ---ด' ---ม' ---ร' -ด'-ร' -ม'-ซ' -ม'-ร' ---ด' -ร'-ด' -ล-ซ -ล-ด' ---ล" },
+    { id: 'p04', th: 'สองมือ คู่แปด', en: 'Two hands: octaves', ms: 260, tune: "---ล+ ---ด'+ ---ร'+ ---ด'+ ---ล+ ---ซ+ ---ม+ ---ซ+ -ล+-ซ+ -ม+-ซ+ -ล+-ด'+ ---ร'+ -ด'+-ล+ -ซ+-ม+ -ซ+-ม+ ---ล+" },
+    { id: 'p05', th: 'มือซ้ายเสียงยืน', en: 'Left hand drone', ms: 260, tune: '---ด/3 ---ร/4 ---ม/5 ---ร/4 ---ม/5 ---ซ/7 ---ล/8 ---ซ/7 -ม/5-ร/4 -ม/5-ซ/7 -ล/8-ซ/7 ---ม/5 -ซ/7-ม/5 -ร/4-ด/3 -ร/4-ด/3 ---ล/8' },
+    { id: 'p06', th: 'เต้ยธรรมดา ตอนต้น', en: 'Toei Thammada, first half', ms: 230, tune: TOEI1, song: true, lao: true },
+    { id: 'p07', th: 'เต้ยธรรมดา ตอนท้าย', en: 'Toei Thammada, second half', ms: 230, tune: TOEI2, song: true, lao: true },
+    { id: 'p08', th: 'เต้ยธรรมดา ทั้งเพลง', en: 'Toei Thammada, whole tune', ms: 200, tune: TOEI1 + ' ' + TOEI2, song: true, lao: true }
+  ];
+  function has(kit, m) { var t = TUNED[kit]; return m >= t.lo && m <= t.hi && (!t.keys || t.keys.indexOf(m) >= 0); }
   function rep(b, n) { var o = []; while (n--) o = o.concat(b); return o; }
   /* จังหวะไทย: รูปแบบเดียวกับ music-beat.js แต่หนึ่งแถว = 2 ห้องไทย · i ฉิ่ง a ฉับ T ติง M ทั่ม J โจ๊ะ Y จ๊ะ · จังหวะตกอยู่ช่องคู่ (up)
      ching = ฉิ่งที่เล่นคลอให้: 1 = ชั้นเดียว (ห้องละฉิ่ง–ฉับ) · 2 = สองชั้น (ฉิ่ง–ฉับ คนละห้อง) */
@@ -124,6 +155,6 @@
   /** แถวของขิมที่ควรตีเสียง m: 0 ขวา 1 กลาง 2 ซ้าย (ด–ม ขวา · ฟ–ท กลาง · ด สูงขึ้นไป ซ้าย) */
   function row(m) { return m < DO + 3 ? 0 : m < DO + 7 ? 1 : 2; }
   /** เลขโน้ต MIDI (มีเศษ) ของเสียงที่ m · west = บันไดเสียงสากล (ด = B♭) */
-  function midi(m, west, kit) { return (TUNED[kit] && TUNED[kit].shift || 0) + (west ? 70 + 12 * level(m) + MAJOR[(m - DO + 14) % 7] : 69 + 12 * Math.log2(BASE * Math.pow(2, (m - 1) / 7) / 440)); }
-  return { BARS: BARS, PHRASE: PHRASE, DO: DO, TUNED: TUNED, KHIM: KHIM, JOIN: JOIN, RANAT: RANAT, KHONG: KHONG, KHIMS: KHIMS, band: band, row: row, BEATS: BEATS, ching: ching, parse: parse, missed: missed, span: span, letter: letter, level: level, midi: midi };
+  function midi(m, west, kit) { var t = TUNED[kit] || {}; return (t.shift || 0) + (west || t.west ? 70 + 12 * level(m) + MAJOR[(m - DO + 14) % 7] : 69 + 12 * Math.log2(BASE * Math.pow(2, (m - 1) / 7) / 440)); }
+  return { BARS: BARS, PHRASE: PHRASE, DO: DO, TUNED: TUNED, KHIM: KHIM, JOIN: JOIN, RANAT: RANAT, KHONG: KHONG, KHIMS: KHIMS, JAKHE: JAKHE, PONG: PONG, has: has, band: band, row: row, BEATS: BEATS, ching: ching, parse: parse, missed: missed, span: span, letter: letter, level: level, midi: midi };
 });

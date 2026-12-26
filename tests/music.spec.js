@@ -412,7 +412,7 @@ test('ฝึกหู: ฟังแล้วเล่นตาม · ผิด =
   await ready(); await expect(page.locator('.mu-key.lit')).toHaveCount(1); const one = await notes(); await page.keyboard.press(CODE[one[0].p]); await expect(page.locator('.mu-key.lit')).toHaveCount(0); await page.keyboard.press('KeyK'); expect(await step()).toBe('listen'); await expect(page.locator('#pill')).toHaveText('1/10');
   for (let i = 0; i < 10; i++) { await page.clock.runFor(800); await ready(); for (const n of await notes()) await page.keyboard.press(CODE[n.p]); }
   await page.clock.runFor(900); await expect(page.locator('#dNum')).toHaveText('9/10'); expect((await read(page, PLAY)).ear).toMatchObject({ n: 9 }); expect(await xp(page)).toBe(C.XP_QUICK); expect(await read(page, NOTES)).toBeNull(); await page.click('#dHome');
-  await kind(page, 'guitar'); await page.click('#goEar'); await ready(); await expect(page.locator('#tGuitar .lit')).toHaveAttribute('data-v', 'C'); for (const n of await notes()) { await page.keyboard.press(['KeyA', 'KeyS', 'KeyD', 'KeyF'][n.m - 1]); await page.keyboard.press('ArrowDown'); }
+  await kind(page, 'guitar'); await page.click('#goEar'); await expect(page.locator('#again')).toBeVisible(); await ready(); await expect(page.locator('#tGuitar .lit')).toHaveAttribute('data-v', 'C'); for (const n of await notes()) { await page.keyboard.press(['KeyA', 'KeyS', 'KeyD', 'KeyF'][n.m - 1]); await page.keyboard.press('ArrowDown'); }
   await page.clock.runFor(800); await expect(page.locator('#pill')).toHaveText('2/10'); await page.click('#back'); await kind(page, 'drums'); await expect(page.locator('#goEar')).toBeHidden();
   expect(errors).toEqual([]);
 });
@@ -454,5 +454,49 @@ test('เปียโนสองมือ: กุญแจฟาอยู่ใ
   await hit(notes[0].m); await expect(past).toHaveCount(0); await hit(notes[0].low); await expect(past).toHaveCount(1); await hit(55);
   for (const n of notes.slice(1)) { await hit(n.m); if (n.low) await hit(n.low); }
   await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 6'); await expect(page.locator('#dSub')).toHaveText('พลาด เร'); const p = await read(page, PLAY); expect(p.h06).toMatchObject({ good: notes.length - 1, pass: true }); expect(p.s04).toBeUndefined(); expect(await read(page, NOTES)).toBeNull();
+  expect(errors).toEqual([]);
+});
+test('เครื่องเพิ่ม: ข้อมูลด่านครบ ทุกห้องพอดี ทุกโน้ตมีบนเครื่องจริง', () => {
+  const run = (a, k, n) => expect(a.map((s) => s.id)).toEqual(Array.from({ length: n }, (_, i) => k + String(i + 1).padStart(2, '0'))); run(C.MARIMBA, 'm', 10); run(H.JAKHE, 'j', 10); run(H.PONG, 'p', 8); run(B.BASS, 'b', 10);
+  C.MARIMBA.forEach((s) => { const n = C.parse(s.tune); C.bars(n).forEach((b) => expect(n.slice(b.from, b.to).reduce((a, x) => a + x.d, 0), s.id).toBe(4)); }); expect(C.parse('f#1.5 bb')).toEqual([{ p: 'f', d: 1.5, x: '#', m: 66 }, { p: 'b', d: 1, x: 'b', m: 70 }]);
+  [['jakhe', H.JAKHE], ['pong', H.PONG]].forEach(([k, l]) => l.forEach((s) => { const n = H.parse(s.tune); expect(s.tune.split(' ').length % 8, s.id).toBe(0); expect(n[n.length - 1].at, s.id).toBeLessThan(s.tune.split(' ').length * 4); n.forEach((q) => [q.m, q.low].filter(Boolean).forEach((m) => expect(H.has(k, m), s.id + ' ' + m).toBe(true))); }));
+  B.BASS.forEach((s) => { s.bars.forEach((b) => expect(b.split(' '), s.id).toHaveLength(8)); const ev = B.line(s.bars); ev.forEach((e) => expect(B.CELLS, s.id).toContain(e.d)); if (s.tune) expect(C.parse(C.STAGES.find((q) => q.id === s.tune).tune).reduce((a, n) => a + n.d, 0), s.id).toBe(s.bars.length * 4); });
+  expect(['E0', 'A3', 'D2', 'G4'].map(B.cell)).toEqual([28, 36, 40, 47]); expect(H.midi(H.DO, false, 'pong')).toBe(72); // โด ของโปงลางตรงโดสากล
+});
+test('มาริมบา: โน้ตติดแฟลตต้องตีลูกแถวหลัง พลาดบอกชื่อ ไม่ปนความจำโน้ตของเปียโน', async ({ page }) => {
+  const errors = await openMusic(page, { [PLAY]: ids('m', 6) }); await flat(page); await kind(page, 'marimba'); await page.click('.mu-st[data-i="6"]'); await page.click('#start'); await page.click('#steps [data-v=read]');
+  await expect(page.locator('.mu-acc')).toHaveCount(2); const key = { 65: 'KeyF', 67: 'KeyG', 69: 'KeyH', 70: 'KeyU', 71: 'KeyJ', 72: 'KeyK' }, notes = C.parse(C.MARIMBA[6].tune);
+  for (const n of notes) { const m = n.m || C.PITCH[n.p]; if (n === notes[3]) await page.keyboard.press(key[71]); await page.keyboard.press(key[m]); }
+  await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 7'); await expect(page.locator('#dSub')).toHaveText('พลาด ที♭'); expect(await read(page, NOTES)).toBeNull(); expect((await read(page, PLAY)).m07).toMatchObject({ pass: true, good: notes.length - 1 });
+  expect(errors).toEqual([]);
+});
+test('โปงลางและจะเข้: เล่นจบผ่านด่าน · โปงลางมีเฉพาะ 12 ลูก · จะเข้รัวต้องค้าง', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-26T03:00:00Z') }); const errors = await openMusic(page, { [PLAY]: { ...ids('p', 5), ...ids('j', 4) } }); await page.clock.runFor(3000); await flat(page); const hit = (m) => page.keyboard.press(BARS[m - 1]);
+  await kind(page, 'pong'); await page.click('.mu-st[data-i="5"]'); await page.click('#start'); await page.click('#steps [data-v=read]'); for (const n of H.parse(H.PONG[5].tune)) await hit(n.m); await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 6'); await page.click('#dHome');
+  await page.setViewportSize({ width: 1100, height: 760 }); await page.click('#goFree'); await expect(page.locator('.mu-key')).toHaveCount(12); await page.click('#back');
+  await kind(page, 'jakhe'); await page.click('.mu-st[data-i="4"]'); await page.click('#start'); await page.click('#steps [data-v=read]'); const past = page.locator('.mu-n.past'), roll = H.parse(H.JAKHE[4].tune);
+  await hit(roll[0].m); await page.clock.runFor(2000); await expect(past).toHaveCount(0); for (const n of roll) { await page.keyboard.down(BARS[n.m - 1]); if (n.roll) await page.clock.runFor(700); await page.keyboard.up(BARS[n.m - 1]); }
+  await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 5'); expect(errors).toEqual([]);
+});
+test('เบส: TAB 4 สาย ดีดตรงจังหวะ = ผ่าน เปียโนเล่นทำนองให้', async ({ page }) => {
+  const errors = await openDrums(page, { [PLAY]: ids('b', 4) }); await kind(page, 'bass'); await page.click('.mu-st[data-i="4"]'); await page.click('#start'); await page.clock.runFor(200); await page.click('#steps [data-v=read]'); const n = B.line(B.BASS[4].bars); await expect(page.locator('.mu-tab')).toHaveText(n.map((e) => e.d[1])); await expect(page.locator('.mu-pad')).toHaveCount(20);
+  await page.evaluate((cells) => { const code = 'Digit1 Digit2 Digit3 Digit4 Digit5 KeyQ KeyW KeyE KeyR KeyT KeyA KeyS KeyD KeyF KeyG KeyZ KeyX KeyC KeyV KeyB'.split(' '); /** @type {any} */ (window).hitDrum = (d) => { const e = new KeyboardEvent('keydown', { code: code[cells.indexOf(d)], bubbles: true }); Object.defineProperty(e, 'timeStamp', { value: performance.now() }); document.body.dispatchEvent(e); }; }, B.CELLS);
+  await drumRun(page); await expect(page.locator('#dNum')).toHaveText(`${n.length}/${n.length}`); await expect(page.locator('#dTitle')).toHaveText('ผ่านด่าน 5'); expect((await read(page, PLAY)).b05).toMatchObject({ pass: true }); expect(errors).toEqual([]);
+});
+test('เครื่องเพิ่ม: อังกฤษไม่มีไทยหลุด · จอแคบไม่ล้น', async ({ page }) => {
+  const errors = await openMusic(page, { 'ome:lang': 'en', [PLAY]: { ...ids('h', 9), ...ids('m', 9), ...ids('p', 7), ...ids('j', 9), ...ids('b', 9) } }); await flat(page);
+  const clean = async (label) => expect(await page.evaluate(() => ({ th: (/** @type {any} */ (document.querySelector('main')).innerText + [...document.querySelectorAll('main svg text')].map((e) => e.textContent).join('')).match(/[ก-๛]+/g), wide: document.documentElement.scrollWidth > innerWidth, out: [...document.querySelectorAll('main button')].filter((e) => /** @type {any} */ (e).offsetParent && !e.closest('#path')).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -1 || q.right > innerWidth + 1).length })), label).toEqual({ th: null, wide: false, out: 0 });
+  for (const [w, h] of [[360, 640], [844, 390], [1100, 760]]) for (const k of ['piano2', 'marimba', 'pong', 'jakhe', 'bass']) { await page.setViewportSize({ width: w, height: h }); await kind(page, k); await clean(k + ' home ' + w); await page.click('#start'); await page.click('#steps [data-v=follow]'); await clean(k + ' song ' + w); await page.click('#back'); await page.click('#goFree'); await clean(k + ' free ' + w); await page.click('#back'); }
+  expect(errors).toEqual([]);
+});
+for (const [name, w, h] of /** @type {[string, number, number][]} */ ([['ตั้ง', 390, 780], ['นอน', 844, 390]])) test('ฉาก 3D เครื่องเพิ่ม จอ' + name + ': แตะตรงลูก ช่องนม และช่องเฟรตครบทุกเสียง', async ({ page }) => {
+  test.setTimeout(150000); await page.setViewportSize({ width: w, height: h }); await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = 'low'; });
+  const errors = await openMusic(page); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); const at = (m) => page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), m);
+  for (const [k, list] of /** @type {[string, number[]][]} */ ([['marimba', w < 640 ? [60, 61, 64, 70, 72, 76] : [48, 49, 60, 66, 72, 83, 84]], ['pong', H.TUNED.pong.keys], ['jakhe', H.TUNED.jakhe.keys]])) {
+    await kind(page, k); await page.evaluate((k) => { const g = /** @type {any} */ (window), M = g.MusicStage.parts.made, s = M[k].strike; M[k].strike = (m, h) => { g.hit = m; s(m, h); }; }, k); await page.click('#goFree', GL); await expect(page.locator('#metro')).toBeVisible(GL);
+    for (const m of list) { const [x, y] = await at(m); await page.mouse.click(x, y); expect(await page.evaluate(() => /** @type {any} */ (window).hit), k + m).toBe(m); } await page.click('#back', GL);
+  }
+  await kind(page, 'bass'); await page.click('#goFree', GL); await expect(page.locator('#metro')).toBeVisible(GL);
+  for (const d of B.CELLS) { const [x, y] = await page.evaluate((d) => { const g = /** @type {any} */ (window); g.MusicStage.parts.made.bass.parts[d].t = 99; return g.MusicStage.drumAt(d); }, d); await page.mouse.click(x, y); expect(await page.evaluate((d) => /** @type {any} */ (window).MusicStage.parts.made.bass.parts[d].t, d), d).toBeLessThan(9); }
   expect(errors).toEqual([]);
 });

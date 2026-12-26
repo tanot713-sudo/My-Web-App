@@ -256,6 +256,7 @@ const PRECACHE = [
   './music-game.js',
   './music-3d.js',
   './music-models.js',
+  './music-models2.js',
   './music-sound.js',
   './sports.html',
   './sports.js',

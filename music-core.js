@@ -1,14 +1,15 @@
 /* music-core.js — ตรรกะของเกมเปียโน (music.html) ไม่แตะ DOM · กฎ: docs/rules/music.md
    โน้ต: c d e f g a b C (โดกลาง–โดสูง) ตามด้วยจำนวนจังหวะ เช่น e2 = มี 2 จังหวะ · ทุกเพลงเป็น 4/4
    ทำนอง: Mary Had a Little Lamb (Lowell Mason 1831) · Ode to Joy (Beethoven 1824) · Twinkle (Ah ! vous dirai-je, maman ค.ศ. 1761) หมดลิขสิทธิ์แล้วทั้งหมด
-   สองมือ: r = มือขวา · l = มือซ้าย (ต่ำกว่ามือขวาหนึ่งช่วงคู่แปด c–b = 48–59 กุญแจฟา) · - = หยุด · แนวมือซ้ายเรียบเรียงเอง */
+   สองมือ: r = มือขวา · l = มือซ้าย (ต่ำกว่ามือขวาหนึ่งช่วงคู่แปด c–b = 48–59 กุญแจฟา) · - = หยุด · แนวมือซ้ายเรียบเรียงเอง
+   มาริมบา: เพิ่ม D E F G (เสียงสูง) และ # b (เช่น f# = ฟาชาร์ป bb = ทีแฟลต) · Au clair de la lune (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Frère Jacques (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Jingle Bells (James Lord Pierpont 1857) หมดลิขสิทธิ์แล้ว */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MusicCore = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var PITCH = { c: 60, d: 62, e: 64, f: 65, g: 67, a: 69, b: 71, C: 72 };
-  var STEP = { c: -2, d: -1, e: 0, f: 1, g: 2, a: 3, b: 4, C: 5 }; // ขั้นบนบรรทัด: 0 = เส้นล่างสุด (มี)
+  var PITCH = { c: 60, d: 62, e: 64, f: 65, g: 67, a: 69, b: 71, C: 72, D: 74, E: 76, F: 77, G: 79 };
+  var STEP = { c: -2, d: -1, e: 0, f: 1, g: 2, a: 3, b: 4, C: 5, D: 6, E: 7, F: 8, G: 9 }; // ขั้นบนบรรทัด: 0 = เส้นล่างสุด (มี)
   var ORDER = ['c', 'd', 'e', 'f', 'g', 'a', 'b', 'C'];
   var PASS = 0.8, WARM_LEN = 8, QUICK_SEC = 60, XP_STAGE = 20, XP_QUICK = 10;
   var MARY = 'e d c d e e e2 d d d2 e g g2 e d c d e e e e d d e d c4';
@@ -40,7 +41,21 @@
     { id: 'h09', th: 'มือซ้ายเดิน', en: 'Moving left hand', r: 'e2 g2 f2 d2 e2 g2 d2 c2', l: 'c g e g d g f g c g e g f g e c' },
     { id: 'h10', th: 'Twinkle Twinkle', en: 'Twinkle Twinkle', r: STAR, l: 'c4 f2 c2 f2 c2 g2 c2 c2 f2 c2 g2 c2 f2 c2 g2 c4 f2 c2 f2 c2 g2 c2', song: true }
   ];
-  function parse(tune) { return tune.split(' ').map(function (q) { return { p: q.charAt(0), d: +q.slice(1) || 1 }; }); }
+  var MOON = 'C C C D E2 D2 C E D D C4', BELL = 'E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 ';
+  var MARIMBA = [
+    { id: 'm01', th: 'เร มี เสียงสูง', en: 'High Re and Mi', tune: 'C C D D C D C2 D D E E D D C2' },
+    { id: 'm02', th: 'ฟา ซอล เสียงสูง', en: 'High Fa and Sol', tune: 'C D E F G2 G2 G F E D C4' },
+    { id: 'm03', th: 'Au clair de la lune', en: 'Au clair de la lune', tune: MOON + ' ' + MOON + ' D D D D a2 a2 D C b a g4 ' + MOON, song: true },
+    { id: 'm04', th: 'กระโดดคู่แปด', en: 'Octave leaps', tune: 'c C c C d D e E f F g G g2 C2' },
+    { id: 'm05', th: 'ฟาชาร์ป', en: 'Fa sharp', tune: 'd e f# g a2 f#2 g f# e f# d4' },
+    { id: 'm06', th: 'Ode to Joy คีย์เร', en: 'Ode to Joy in D', tune: 'f# f# g a a g f# e d d e f# f#1.5 e.5 e2 f# f# g a a g f# e d d e f# e1.5 d.5 d2', song: true },
+    { id: 'm07', th: 'ทีแฟลต', en: 'Ti flat', tune: 'f g a bb C2 a2 bb a g a f4' },
+    { id: 'm08', th: 'Frère Jacques', en: 'Frère Jacques', tune: 'f g a f f g a f a bb C2 a bb C2 C.5 D.5 C.5 bb.5 a f C.5 D.5 C.5 bb.5 a f f c f2 f c f2', song: true },
+    { id: 'm09', th: 'เขบ็ต', en: 'Eighth notes', tune: 'c.5 d.5 e.5 f.5 g2 g.5 a.5 b.5 C.5 D2 E.5 D.5 C.5 b.5 C2 g.5 f.5 e.5 d.5 c2' },
+    { id: 'm10', th: 'Jingle Bells', en: 'Jingle Bells', tune: BELL + 'E D D E D2 G2 ' + BELL + 'G G F D C4', song: true }
+  ];
+  /** โน้ตหนึ่งตัว {p, d} · มี # b = x และ m (เลขโน้ต) ด้วย */
+  function parse(tune) { return tune.split(' ').map(function (q) { var k = /^(.)([#b]?)([\d.]*)$/.exec(q), n = { p: k[1], d: +k[3] || 1 }; if (k[2]) { n.x = k[2]; n.m = PITCH[n.p] + (n.x === '#' ? 1 : -1); } return n; }); }
   /** สองมือ → [{at, d, m, low, R, L}] หนึ่งตัวต่อจังหวะที่มีการกด · m = มือขวา low = มือซ้ายที่กดพร้อมกัน (มือเดียว = m) · R/L = {p, d, m} (m = 0 คือหยุด) */
   function duet(s) {
     var on = {}; [['R', s.r, 0], ['L', s.l, 12]].forEach(function (h) { var at = 0; parse(h[1]).forEach(function (n) { (on[at] = on[at] || {})[h[0]] = { p: n.p, d: n.d, m: n.p === '-' ? 0 : PITCH[n.p] - h[2] }; at += n.d; }); on.end = at; });
@@ -123,7 +138,7 @@
     for (var i = 0; i < WARM_LEN; i++) { last = pick(i % 2 && all.length > 1 ? all : w, stats, last, rnd); out.push({ p: last, d: 1 }); }
     return out;
   }
-  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES, TWO: TWO,
+  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES, TWO: TWO, MARIMBA: MARIMBA,
     parse: parse, duet: duet, bars: bars, missedBars: missedBars, run: run, press: press, score: score, passed: passed, unlocked: unlocked, passedCount: passedCount, nextStage: nextStage,
     saveStage: saveStage, saveQuick: saveQuick, EAR: EAR, phrase: phrase, saveEar: saveEar, addNote: addNote, learned: learned, weight: weight, pick: pick, weak: weak, warmup: warmup };
 });
