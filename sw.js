@@ -226,6 +226,7 @@ const PRECACHE = [
   './report-dashboard.safe.js',
   './report-dashboard.hr.js',
   './report-dashboard.it.js',
+  './report-dashboard.kpi.js',
   './report-dashboard.client.js',
   './report-dashboard.view.css',
   './report-dashboard.map.js',
