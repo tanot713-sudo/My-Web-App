@@ -1,7 +1,7 @@
 piano-*.mp3: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Changes: velocity layer 8 only, mono, trimmed, faded, peak-normalised, re-encoded.
 
-drum-*.mp3, guitar-*.mp3: rendered from FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT License:
+drum-*.mp3, guitar-*.mp3, ranat-*.mp3 (xylophone preset), khong-*.mp3 (vibraphone preset), khim-*.mp3 (dulcimer preset), uke-*.mp3 (nylon guitar preset), marimba-*.mp3, jakhe-*.mp3 (sitar preset), bass-*.mp3 (fingered bass preset): rendered from FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT License:
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation
@@ -23,3 +23,5 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
+
+scenes/*.webp: rendered for this site with tools/music/scenes/ in Blender. The people are built from MPFB2 / MakeHuman body data, CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).

@@ -42,10 +42,10 @@
 
   /* ── กล่องกรอก ── */
   function dlg(t, body, ok, foot) {
-    var d = document.createElement('dialog'); d.className = 'dialog dialog-form'; d.setAttribute('aria-labelledby', 'rmT');
+    var d = document.createElement('dialog'); d.className = 'dialog dialog-form kp-d'; d.setAttribute('aria-labelledby', 'rmT');
     d.innerHTML = '<div class="dialog-head"><h2 id="rmT">' + t + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + body + '<p class="form-msg" role="alert"></p></div><div class="dialog-foot">' + (foot || '<button type="button" class="btn" data-x>' + L('ยกเลิก', 'Cancel') + '</button>') + '<button type="button" class="btn primary" data-ok>' + L('บันทึก', 'Save') + '</button></div>';
     d.addEventListener('click', function (e) { if (e.target.closest('[data-x]')) d.close(); else if (e.target.closest('[data-ok]')) { var er = ok(d); if (er) { d.querySelector('.form-msg').textContent = er; return; } d.close(); K.changed(); } });
-    d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal(); return d;
+    d.addEventListener('close', function () { d.remove(); }); document.body.appendChild(d); d.showModal(); return K.lines(d);
   }
   function fld(id, l, v, type, x) { return '<div class="field"><label for="rm-' + id + '">' + l + '</label>' + (type === 'area' ? '<textarea class="textarea" id="rm-' + id + '" rows="3">' + esc(v) + '</textarea>' : '<input class="input" id="rm-' + id + '" type="' + (type || 'text') + '" value="' + esc(v) + '" ' + (x || '') + '>') + '</div>'; }
   function val(d, id) { return d.querySelector('#rm-' + id).value.trim(); }

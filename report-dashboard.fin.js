@@ -34,6 +34,13 @@
   function gapT(v, l) { return v > l ? L('เกิน ' + big(v - l) + ' จากงบ ' + big(l), big(v - l) + ' over ' + big(l)) : L('เหลือ ' + big(l - v) + ' จากงบ ' + big(l), big(l - v) + ' left of ' + big(l)); }
   function brow(q) { var o = q.lim != null && q.v > q.lim; return K.row(q.k, big(q.v), q.lim ? 100 * q.v / q.lim : 0, { attr: ' data-dim="cat" data-val="' + esc(q.k) + '"', cls: o ? 'bad' : '', bar: o ? 'er' : '', sub: q.lim == null ? L('ยังไม่ได้ตั้งงบ', 'No budget set') : gapT(q.v, q.lim) }); }
   function bspan() { return rv().bp === 'all' && !Object.keys(rv().bg || {}).length ? '' : ' ' + mname(month()); }
+  /* งบทั้งปีงบ: แต่ละไตรมาสเทียบงบของไตรมาสนั้น · ขีดบนแถบ = เวลาที่ผ่านไปของปี */
+  K.CARD.fyear = function () {
+    var m = K.m(), z = /^y(\d+)/.exec(rv().per || ''), g = m.y0 && m.dated && !(rv().bp === 'all' && !Object.keys(rv().bg || {}).length) ? M.finYear(m, all(), z ? +z[1] : M.yrOf(m.last, m.y0), rv().bg) : null; if (!g) return null;
+    var D = function (k) { return new Date(Math.floor(k / 12), k % 12, 1); }, a = D(g.a), b = D(g.a + 12), n = now(), t = n < b ? Math.floor(100 * (n - a) / (b - a)) : null, p = Math.round(100 * g.v / g.l), bl = function (l, v, lim, end, o) { var ov = v > lim; o.cls = ov ? 'bad' : ''; o.bar = ov ? 'er' : ''; o.sub = o.sub || (ov ? L('เกิน ', 'Over by ') : end ? L('ไม่ได้ใช้ ', 'Unused ') : L('เหลือ ', 'Left ')) + big(Math.abs(lim - v)) + L(' จากงบ ', ' of ') + big(lim); return K.row(l, o.v || big(v), 100 * v / lim, o); };
+    return [12, L('งบ', 'Budget ') + K.yearT(g.y).replace(/^ปีงบ/, 'ปี'), '<div class="rv-bars">' + bl(L('ใช้ไป ' + big(g.v) + ' จาก ' + big(g.l) + ' บาท', big(g.v) + ' of ' + big(g.l) + ' THB'), g.v, g.l, false, { v: num(p) + '%', mark: t, sub: (t == null ? '' : L('เวลาผ่านไป ' + num(t) + '%', num(t) + '% of the year gone') + ' · ') + (g.v > g.l ? L('เกินงบ ', 'Over by ') : L('เหลือ ', 'Left ')) + big(Math.abs(g.l - g.v)) }) +
+      g.q.map(function (q, i) { return D(q.a) > n || !q.l ? '' : bl(L('ไตรมาส ', 'Q') + (i + 1) + ' ' + K.bLabel({ u: 'm', from: D(q.a) }) + '–' + K.bLabel({ u: 'm', from: D(q.a + 2) }), q.v, q.l, D(q.a + 3) <= n, {}); }).join('') + '</div>'];
+  };
   K.CARD.budget = function () { if (!hasB()) return null; var a = budgets().filter(function (q) { return q.lim != null; }); return [6, L('ใช้จริงเทียบงบ', 'Spending against budget') + bspan(), a.length ? '<div class="rv-bars">' + scr(a.map(brow), 5) + '</div>' : empty()]; };
 
   /* ── รายจ่าย ── */

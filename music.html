@@ -26,18 +26,22 @@
 #view{position:absolute;inset:0}
 .mu-3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 
-/* บน: กลับ | ขั้น/เครื่อง/เวลา | ตั้งค่า · บรรทัด 5 เส้นอยู่แถวล่าง */
-.mu-top{position:absolute;z-index:3;inset:0 0 auto;display:grid;grid-template:"back mid set" auto "staff staff staff" auto/auto minmax(0,1fr) auto;gap:8px;align-items:center;pointer-events:none;
-  padding:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px)}
+/* แผงทุกชิ้นลอยบนฉาก สีเดียวกัน (--mu-panel) มุมมนเต็ม · ที่เลือกอยู่ = กลับสีหมึก · สีเน้น = ปุ่มหลัก โน้ตตอนนี้ และไฟบนเครื่องดนตรี */
+.mu-top{position:absolute;z-index:3;inset:0 0 auto;display:grid;grid-template:"back mid set" auto "staff staff staff" auto/44px minmax(0,1fr) auto;gap:10px 8px;align-items:center;pointer-events:none;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) calc(env(safe-area-inset-right,0px) + 12px) 0 calc(env(safe-area-inset-left,0px) + 12px)}
 .mu-top > *,.mu-mid > *{pointer-events:auto}
 #back,#home{grid-area:back}#settings{grid-area:set}#staff{grid-area:staff}
 .mu-mid{grid-area:mid;display:flex;justify-content:center;gap:8px;pointer-events:none}
-.game .mu-seg{background:var(--mu-panel);border-color:var(--game-ctrl)}
-.game .mu-seg > button{height:auto;min-height:44px;padding:0 13px;border-radius:12px;color:var(--game-ink);font-size:var(--ome-fs-base);touch-action:manipulation;white-space:nowrap}
-.game .mu-seg > button[aria-pressed="true"]{background:var(--game-gold);color:var(--game-on-gold)}
-.game .mu-pill{margin:0;padding:0 16px;border-radius:99px;background:var(--mu-panel);line-height:44px;font-size:var(--ome-fs-md);white-space:nowrap;font-variant-numeric:tabular-nums}
+.game .mu-seg{padding:3px;border:1px solid var(--game-ctrl);border-radius:99px;background:var(--mu-panel);box-shadow:var(--mu-float)}
+.game .mu-seg > button{height:auto;min-height:40px;padding:0 16px;border-radius:99px;color:var(--game-dim);font-size:var(--ome-fs-base);touch-action:manipulation;white-space:nowrap}
+.game .mu-kind{padding:0 14px 0 20px;gap:6px;max-width:100%;font-size:var(--ome-fs-md)}
+.mu-kinds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mu-kinds h3{grid-column:1/-1;margin:0;font-size:var(--ome-fs-base);font-weight:500;line-height:1.5;color:var(--game-dim)}
+.mu-kinds button + h3{margin-top:10px}
+.game .mu-kinds > button{min-height:56px;border-radius:18px;font-size:var(--ome-fs-md)}
+.game .mu-pill{margin:0;padding:0 20px;border-radius:99px;background:var(--mu-panel);box-shadow:var(--mu-float);line-height:44px;font-size:var(--ome-fs-md);white-space:nowrap;font-variant-numeric:tabular-nums}
 
-#staff{width:100%;max-width:1100px;justify-self:center;overflow:hidden;border-radius:14px;background:var(--mu-paper)}
+#staff{width:100%;max-width:1100px;justify-self:center;overflow:hidden;border-radius:22px;background:var(--mu-paper);box-shadow:var(--mu-float)}
 #staff svg{display:block}
 .mu-mask{fill:var(--mu-paper)}
 .mu-line{stroke:var(--mu-line);stroke-width:1.4}
@@ -46,9 +50,49 @@
 .mu-n ellipse,.mu-n circle{stroke-width:0}
 .mu-n .open{fill:var(--mu-paper);stroke-width:2.6}
 .mu-n .stem{stroke-width:2;fill:none}
-.mu-n.past{fill:var(--mu-good);stroke:var(--mu-good)}
+.mu-n.past circle.open{fill:var(--mu-good);stroke:var(--mu-good)}
+.mu-n.past{fill:var(--mu-lock);stroke:var(--mu-lock)}
 .mu-n.bad,.mu-n.past.bad{fill:var(--mu-bad);stroke:var(--mu-bad)}
 .mu-n.now:not(.bad){fill:var(--mu-now);stroke:var(--mu-now)}
+
+/* โน้ตไทย: ห้องละ 4 ช่อง */
+.mu-room{fill:none;stroke:var(--mu-line);stroke-width:1.4}
+.mu-room.alt{fill:var(--mu-alt)}
+.mu-rest{stroke:var(--mu-line);stroke-width:2}
+.mu-let,.mu-word,.mu-ching{text-anchor:middle;font-weight:600;stroke-width:0}
+.mu-let{font-size:29px}
+.mu-word{font-size:18px}.mu-word.en{font-size:14px}
+.mu-ching{font-size:12px;fill:var(--mu-lock)}
+.mu-n .mu-acc{stroke-width:0}
+/* TAB เบส */
+.mu-hole{fill:var(--mu-paper);stroke-width:0}
+.mu-tab,.mu-open{text-anchor:middle;font-weight:600;stroke-width:0;font-variant-numeric:tabular-nums}
+.mu-tab{font-size:23px}.mu-open{font-size:14px;fill:var(--mu-lock)}
+.mu-chord{text-anchor:middle;font-size:24px;font-weight:600;fill:var(--mu-note)}
+/* แต่งเพลง */
+.mu-n .stem.wide{stroke-width:7}
+@media (max-width:999px) and (min-height:481px){.game .mu-go > #goQuick:not([hidden]),.game .mu-go > #goQuick:not([hidden]) ~ button{flex-basis:40%}}
+#songDlg .field{margin-bottom:12px}#songTitle{outline:none}
+.mu-ink{fill:currentColor;stroke:currentColor;stroke-width:0}.mu-ink .open{fill:none;stroke-width:3.4}.mu-ink .stem{fill:none;stroke-width:3}
+.game #mLen > button{display:grid;place-items:center;min-width:46px;padding:0 8px;font-weight:600;letter-spacing:0}
+.game #mRest{font-weight:600}
+.mu-bpm{display:grid;place-items:center;min-width:52px;font-variant-numeric:tabular-nums}
+.mu-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.game .mu-two > button{min-height:48px}
+.game .mu-open-song{flex:1;min-width:0;min-height:52px;justify-content:space-between;gap:12px;border:0}
+.mu-open-song .title{line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu-open-song .meta{flex:none;color:var(--game-dim)}
+.game .mu-open-song[aria-current]{background:var(--game-plate-2)}
+/* ปุ่มคอร์ด: ชื่อ + รูปนิ้ว */
+#tGuitar:not([hidden]){display:flex;flex-direction:row!important;border-radius:26px!important;flex-wrap:wrap;justify-content:center;max-width:100%}
+.game #tGuitar > button{flex:1 0 62px;border-radius:22px;display:grid;justify-items:center;gap:2px;height:auto;min-height:76px;padding:6px 8px;touch-action:none;font-weight:600}
+.game #tGuitar > button.lit{background:var(--mu-hint);color:var(--mu-black)}
+.song #tGuitar{flex-wrap:nowrap}
+.game.song #tGuitar > button{flex:0 0 auto;width:80px;min-height:84px}
+.game .mu-bottom > button{min-width:46px;padding:0 12px}
+.mu-fret path{stroke:currentColor;stroke-width:1;opacity:.55;fill:none}.mu-fret circle{fill:currentColor}
+#rec[aria-pressed="true"] .ome-icon{fill:var(--mu-bad);color:var(--mu-bad)}
+#recTime{font-variant-numeric:tabular-nums}
+.strung .mu-keys{bottom:190px;height:min(30%,220px)}
 
 /* กลอง: เส้นตั้ง = ตอนนี้ */
 .mu-stem{stroke:var(--mu-note);stroke-width:1.8;fill:none}
@@ -56,31 +100,26 @@
 .mu-n .cross{stroke-width:2.8;fill:none}
 .mu-head{stroke:var(--mu-ring);stroke-width:4}
 .beat #roll{transition:none!important;will-change:transform}
-.mu-count{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 206px);translate:-50% 0;margin:0;padding:2px 18px;border-radius:14px;background:var(--mu-panel);font-size:var(--ome-fs-lg);font-weight:600;line-height:1.6;white-space:nowrap;pointer-events:none}
-.mu-count.sharp{background:var(--mu-good);color:var(--mu-white)}
+.mu-count{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 206px);translate:-50% 0;margin:0;padding:2px 18px;border-radius:99px;background:var(--mu-panel);font-size:var(--ome-fs-lg);font-weight:600;line-height:1.6;white-space:nowrap;pointer-events:none}
+.mu-count.sharp{background:var(--mu-good);color:var(--mu-panel)}
 #kick{touch-action:manipulation}
 #kick.lit{background:var(--mu-hint);color:var(--mu-black)}
 .beat #kick{min-width:min(320px,70vw);min-height:60px}
 
-/* หน้าแรก: ด่านเรียงเป็นตัวโน้ตบนบรรทัด 5 เส้น */
-.mu-home{position:absolute;z-index:2;inset:auto 0 0;opacity:.999} /* แถบทึบเต็มกว้างทับ canvas ทำให้ Chromium ตัดภาพ 3D ผิดด้าน — .999 = ไม่ถือว่าทึบ */
-#path{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--mu-paper);scrollbar-width:none;touch-action:pan-x}
+/* หน้าแรก: การ์ดเดียวลอยล่าง = ชื่อด่าน แถวด่าน ปุ่ม · จอกว้าง/มือถือนอน = แถวเดียว */
+.mu-home{position:absolute;z-index:2;inset:auto calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 12px) calc(env(safe-area-inset-left,0px) + 12px);display:grid;gap:14px;max-width:520px;margin:0 auto;padding:18px;border-radius:28px;background:var(--mu-panel);box-shadow:var(--mu-float)}
+.mu-name{margin:0;min-width:0;padding:0 4px}
+.mu-name small{display:block;font-size:var(--ome-fs-base);line-height:1.5;color:var(--game-dim)}
+.mu-name strong{display:block;font-size:var(--ome-fs-xl);line-height:1.35;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#path{display:flex;gap:8px;margin:0 -18px;padding:0 18px;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
 #path::-webkit-scrollbar{display:none}
-#path > svg{display:block}
-#path .mu-st{position:absolute;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mu-note);translate:-50% -50%;display:grid;place-items:center;border-radius:50%;opacity:1}
-.mu-st b{display:grid;place-items:center;width:32px;height:25px;border-radius:50%;rotate:-14deg;background:var(--mu-note);color:var(--mu-paper);font-size:var(--ome-fs-sm);line-height:1}
-.mu-st.big b{width:42px;height:32px;font-size:var(--ome-fs-md)}
-.mu-st.ok b{background:var(--mu-good)}
-.mu-st:disabled{cursor:default}
-.mu-st:disabled b{background:var(--mu-paper);color:var(--mu-lock);box-shadow:inset 0 0 0 2px var(--mu-lock)}
-.mu-st[aria-pressed="true"] b{outline:4px solid var(--mu-ring);outline-offset:2px}
-#path .mu-st:focus-visible{outline:3px solid var(--mu-now);outline-offset:0}
-.mu-next{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--mu-panel);
-  padding:12px calc(env(safe-area-inset-right,0px) + 16px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 16px)}
-.mu-next p{margin:0;flex:0 1 380px;min-width:0}
-.mu-next small{display:block;font-size:var(--ome-fs-base);line-height:1.4;color:var(--game-dim)}
-.mu-next strong{display:block;font-size:var(--ome-fs-lg);line-height:1.4;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game .mu-next > button{flex:none;min-height:48px;padding:0 16px}
+.game #path > .mu-st{flex:none;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none;opacity:1;font-size:var(--ome-fs-base);font-weight:600;font-variant-numeric:tabular-nums;color:var(--game-ink)}
+.game #path > .mu-st.ok{color:var(--mu-good)}
+.game #path > .mu-st:disabled{cursor:default;color:var(--mu-lock);font-weight:400}
+.game #path > .mu-st[aria-pressed="true"]{background:var(--game-ink);color:var(--mu-panel)}
+.mu-go{display:flex;flex-wrap:wrap;gap:8px}
+.game .mu-go > button{min-height:50px;padding:0 14px;white-space:nowrap;flex:1 0 auto}
+.game .mu-go > .primary{flex-basis:100%}
 
 .mu-bottom{position:absolute;z-index:3;inset:auto 0 0;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;pointer-events:none;
   padding:0 calc(env(safe-area-inset-right,0px) + 12px) calc(env(safe-area-inset-bottom,0px) + 14px) calc(env(safe-area-inset-left,0px) + 12px)}
@@ -89,7 +128,7 @@
 
 /* ผลของรอบ */
 .mu-done{position:absolute;z-index:4;inset:0;display:grid;place-items:center;padding:16px;background:var(--mu-veil);overflow:auto}
-.mu-card{width:min(360px,100%);padding:24px;border-radius:20px;background:var(--mu-paper);color:var(--mu-note);text-align:center}
+.mu-card{width:min(360px,100%);padding:24px;border-radius:28px;background:var(--mu-paper);box-shadow:var(--mu-float);color:var(--mu-note);text-align:center}
 .mu-card h2{margin:0;font-size:var(--ome-fs-lg);line-height:1.4;color:inherit}
 .mu-card p{margin:0;font-size:var(--ome-fs-md)}
 #dNum{font-size:60px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
@@ -99,6 +138,21 @@
 .mu-act > button{min-height:48px}
 .mu-act > :is(.primary,.alone){grid-column:1/-1}
 
+/* แว่น 3D: หน้าจริงอยู่ครึ่งซ้าย สำเนาอยู่ครึ่งขวา (music-glass.js) */
+.glass,.glass *{cursor:none!important}
+.game.glass .page{width:50vw;margin:0;overflow:visible}
+.glass #view{width:200%}
+.glass #roll{transition:none!important}
+.glass dialog.dialog{right:50vw}
+.mu-twin{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:hidden;pointer-events:none}
+.mu-eye{position:absolute;inset:0 0 0 50%;overflow:hidden}
+.mu-lay{position:absolute;inset:0}
+:is(.mu-lay,.mu-eye > .dialog){translate:-10px 0} /* เลื่อนซ้ายเล็กน้อย = ปุ่มลอยเข้าหาตา */
+.glass dialog.dialog::backdrop{right:50vw;width:50vw}
+.mu-shade{position:absolute;z-index:5;inset:0;background:var(--ome-scrim)}
+.mu-eye > .dialog{position:absolute;z-index:6;inset:0;margin:auto;overflow:auto;background:var(--game-plate);color:var(--game-ink)}
+.mu-cur{position:absolute;z-index:7;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--mu-white);border:2px solid var(--mu-black)}
+
 /* ไม่มีฉาก 3D: คีย์ 2 มิติ */
 .mu-keys{position:absolute;inset:auto 0 0;height:min(46%,320px);display:flex;padding:0 calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 10px) calc(env(safe-area-inset-left,0px) + 8px);touch-action:none}
 .free .mu-keys{bottom:84px}
@@ -106,16 +160,24 @@
 .mu-key.black{flex:0 0 0;z-index:1;height:60%;border:0;padding:0}
 .mu-key.black::before{content:"";position:absolute;inset:0 auto 0 -15px;width:30px;border-radius:0 0 6px 6px;background:var(--mu-black)}
 .mu-keys.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
-.mu-pad{display:grid;place-items:center;border-radius:14px;border:2px solid var(--game-ctrl);background:var(--mu-panel);color:var(--game-ink);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
+.mu-keys.two{grid-template-columns:1fr 1fr}
+.mu-keys.neck{grid-template-columns:repeat(5,1fr)}
+.mu-pad{display:grid;place-items:center;border-radius:20px;border:0;background:var(--mu-panel);color:var(--game-ink);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
 .mu-pad.lit{background:var(--mu-hint);color:var(--mu-black)}
 .mu-pad.down{background:var(--mu-press);color:var(--mu-black)}
 .mu-key.lit{background:var(--mu-hint)}
 .mu-key.down{background:var(--mu-press)}
 .mu-key.black.lit,.mu-key.black.down{background:none}
 .mu-key.black.down::before{background:var(--mu-press)}
-.mu-note{position:absolute;z-index:2;left:50%;top:36%;translate:-50% 0;margin:0;padding:8px 16px;border-radius:14px;background:var(--mu-panel);font-size:var(--ome-fs-base);white-space:nowrap}
+.mu-keys.bars{align-items:end;gap:4px}
+.bars .mu-key{height:calc(100% - var(--k) * 1.6%);border-radius:10px;background:var(--mu-wood);color:var(--mu-white);border-color:var(--mu-black)}
+.bars .mu-key.lit{background:var(--mu-hint);color:var(--mu-black)}
+.bars .mu-key.down{background:var(--mu-press);color:var(--mu-black)}
+.mu-note{position:absolute;z-index:2;left:50%;top:36%;translate:-50% 0;margin:0;padding:8px 18px;border-radius:99px;background:var(--mu-panel);font-size:var(--ome-fs-base);white-space:nowrap}
 .mu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:var(--ome-fs-md)}
-.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
+.mu-place{padding:8px 0;font-size:var(--ome-fs-md)}
+.game #sLook{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));margin-top:8px;border-radius:26px}
+.game .mu-place .segmented > button,.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
 
 .mu-lag{display:flex;align-items:center;gap:12px}
 .mu-test{display:grid;gap:16px;text-align:center}
@@ -123,23 +185,32 @@
 .mu-test > button{min-height:120px;touch-action:none}
 
 @media (max-width:640px){
-  .mu-next{display:grid;grid-template-columns:repeat(2,1fr)}
-  .mu-next p,.mu-next > .primary{grid-column:1/-1}
-  .game .mu-next > button{padding:0 8px}
-  .mu-next > [hidden] + button{grid-column:1/-1}
-  .game .mu-seg > button{padding:0 10px}
+  .game .mu-seg > button{padding:0 14px}
+  .game #metro > button{padding:0 9px}
+  .game.free #tGuitar > button{flex:1 0 21%}
+}
+@media (min-width:1000px),(max-height:480px) and (orientation:landscape){
+  .mu-home{grid-template-columns:minmax(110px,230px) minmax(0,auto) auto;align-items:center;gap:16px;max-width:none;width:fit-content;padding:12px 12px 12px 20px}
+  #path{margin:0;padding:0}
+  .mu-go{flex-wrap:nowrap}
+  .game .mu-go > :is(.primary,button){flex:none}
+  .mu-go > .primary{order:1}
 }
 @media (max-height:480px) and (orientation:landscape){ /* มือถือนอน: บรรทัด 5 เส้นอยู่กลาง ปุ่มขั้นเป็นคอลัมน์ขวา */
-  .song .mu-top{grid-template:"back staff mid" auto "set staff mid" auto/auto minmax(0,1fr) auto}
-  .song .mu-seg{flex-direction:column}
-  .song .mu-seg > button{min-height:40px}
+  .song .mu-top{grid-template:"back staff mid" auto "set staff mid" auto/44px minmax(0,1fr) auto}
+  .song .mu-mid .mu-seg{flex-direction:column;border-radius:24px}
+  .song .mu-mid .mu-seg > button{min-height:40px}
   .song .mu-keys{height:52%}
+  .game.song #tGuitar > button{min-height:66px}.game.free #tGuitar > button{flex:0 0 48px;padding:6px 2px;min-height:66px}.strung .mu-keys{bottom:92px;height:30%}
   .mu-count{top:calc(env(safe-area-inset-top,0px) + 146px)}
   .beat #kick{min-width:150px;min-height:52px}
-  .mu-next{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
-  .mu-next small{display:none}
+  .mu-name small{display:none}.mu-name strong{font-size:var(--ome-fs-lg)}
+  .game .mu-go > button{min-height:44px;padding:0 11px}
+  .mu-home{grid-template-columns:minmax(90px,150px) minmax(0,auto) auto;gap:10px}.mu-go{gap:6px}
+  .game .mu-home{padding:8px 8px 8px 16px}
   .mu-card{padding:14px 20px}#dNum{font-size:40px}.mu-act{margin-top:10px}
 }
+.game .mu-row{flex-wrap:wrap}
 @media (prefers-reduced-motion:no-preference){#roll{transition:transform .28s ease-out}}
 </style>
 </head>
@@ -152,9 +223,10 @@
     <button type="button" class="btn icon" id="back" data-i18n-attr="aria-label:mu.back" aria-label="กลับ" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
     <div class="mu-mid">
       <div class="segmented mu-seg" id="steps" role="group" data-i18n-attr="aria-label:mu.steps" aria-label="ขั้น" hidden><button type="button" data-v="listen" data-i18n="mu.listen">ฟัง</button><button type="button" data-v="follow" data-i18n="mu.follow">เล่นตาม</button><button type="button" data-v="read" data-i18n="mu.read">อ่านเอง</button></div>
-      <div class="segmented mu-seg" id="kinds" role="group" data-i18n-attr="aria-label:mu.kinds" aria-label="เครื่องดนตรี" hidden><button type="button" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" data-v="guitar" data-i18n="mu.guitar" hidden>กีตาร์</button><button type="button" data-v="drums" data-i18n="mu.drums">กลองชุด</button></div>
+      <button type="button" class="btn mu-kind" id="kindBtn" aria-haspopup="dialog" hidden><span id="kindName"></span><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-down"/></svg></button>
       <p class="mu-pill" id="pill" hidden></p>
       <button type="button" class="btn" id="skip" data-i18n="mu.skip" hidden>ข้าม</button>
+      <button type="button" class="btn" id="again" data-i18n="mu.replay" hidden>ฟังอีกครั้ง</button>
     </div>
     <button type="button" class="btn icon" id="settings" data-i18n-attr="aria-label:mu.settings" aria-label="ตั้งค่า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button>
     <div id="staff" role="img" data-i18n-attr="aria-label:mu.staff" aria-label="โน้ตเพลง" hidden></div>
@@ -163,35 +235,72 @@
   <p class="mu-note" id="no3d" data-i18n="mu.no3d" hidden>เครื่องนี้เปิดภาพ 3D ไม่ได้</p>
   <div class="mu-keys" id="keys2d" aria-hidden="true" data-i18n-skip hidden></div>
   <div class="mu-home" id="homeBar" data-b>
+    <p class="mu-name"><small id="stNum"></small><strong id="stName"></strong></p>
     <div id="path" role="group" data-i18n-attr="aria-label:mu.stages" aria-label="ด่าน"></div>
-    <div class="mu-next">
-      <p><small id="stNum"></small><strong id="stName"></strong></p>
+    <div class="mu-go">
       <button type="button" class="btn primary" id="start" data-i18n="mu.start">เริ่มเล่น</button>
       <button type="button" class="btn" id="goQuick" data-i18n="mu.quick">โน้ตด่วน</button>
+      <button type="button" class="btn" id="goEar" data-i18n="mu.ear">ฝึกหู</button>
       <button type="button" class="btn" id="goFree" data-i18n="mu.free">เล่นอิสระ</button>
+      <button type="button" class="btn" id="goMake" data-i18n="mu.make">แต่งเพลง</button>
     </div>
   </div>
   <div class="mu-bottom" id="tools" data-b hidden>
     <div class="segmented mu-seg" id="tPiano"><button type="button" id="lower" data-i18n-attr="aria-label:mu.lower" aria-label="เสียงต่ำลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><button type="button" id="higher" data-i18n-attr="aria-label:mu.higher" aria-label="เสียงสูงขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button></div>
+    <div class="segmented mu-seg" id="mLen" role="group" data-make data-i18n-attr="aria-label:mu.len" aria-label="ความยาว" hidden><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div>
+    <button type="button" class="btn" id="mRest" data-make data-i18n-attr="aria-label:mu.rest" aria-label="เว้น" hidden></button>
+    <button type="button" class="btn" id="mDel" data-make data-i18n-attr="aria-label:mu.erase" aria-label="ลบโน้ต" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-delete"/></svg></button>
+    <button type="button" class="btn" id="mPlay" data-make hidden></button>
+    <button type="button" class="btn" id="mSongs" data-make data-i18n-attr="aria-label:mu.songs" aria-label="เพลงของฉัน" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-list"/></svg></button>
     <div class="segmented mu-seg" id="tGuitar" role="group" data-i18n-attr="aria-label:mu.chords" aria-label="คอร์ด" hidden></div>
     <button type="button" class="btn" id="kick" data-i18n="mu.kick" hidden>กระเดื่อง</button>
     <div class="segmented mu-seg" id="metro"><button type="button" id="slower" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><button type="button" id="metroOn" aria-pressed="false"></button><button type="button" id="faster" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div>
-    <button type="button" class="btn" id="spin"></button>
+    <button type="button" class="btn" id="rec" aria-pressed="false"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-circle"/></svg><span id="recTime" hidden></span></button>
+    <button type="button" class="btn" id="takes" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-list"/></svg></button>
+    <button type="button" class="btn" id="spin"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-rotate-cw"/></svg><span></span></button>
   </div>
   <section class="mu-done" id="done" aria-labelledby="dTitle" hidden>
     <div class="mu-card" role="status">
       <h2 id="dTitle"></h2><p id="dNum"></p><p id="dSub"></p>
-      <div class="mu-act"><button type="button" class="btn primary" id="dNext"></button><button type="button" class="btn" id="dDrill" data-i18n="mu.drill">ซ้อมที่พลาด</button><button type="button" class="btn" id="dHome" data-i18n="mu.pick">เลือกด่าน</button></div>
+      <div class="mu-act"><button type="button" class="btn primary" id="dNext"></button><button type="button" class="btn" id="dDrill" data-i18n="mu.drill">ซ้อมที่พลาด</button><button type="button" class="btn" id="dHear"></button><button type="button" class="btn" id="dHome" data-i18n="mu.pick">เลือกด่าน</button></div>
     </div>
   </section>
 </main>
 <dialog class="dialog" id="setDlg" aria-labelledby="setTitle">
   <div class="dialog-head"><h2 id="setTitle" data-i18n="mu.settings">ตั้งค่า</h2></div>
   <div class="dialog-body">
-    <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button></div></div>
+    <div class="mu-place"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="mix" data-i18n="mu.mix">สุ่ม</button><button type="button" data-v="stage" data-i18n="mu.stage">คอนเสิร์ตฮอลล์</button><button type="button" data-v="show" data-i18n="mu.show">คอนเสิร์ตกลางแจ้ง</button><button type="button" data-v="room" data-i18n="mu.room">ห้องดนตรี</button><button type="button" data-v="party" data-i18n="mu.party">งานฉลอง</button><button type="button" data-v="park" data-i18n="mu.park">สวนสาธารณะ</button><button type="button" data-v="thai" data-i18n="mu.house">งานวัด</button><button type="button" data-v="light" data-i18n="mu.light">เรียบ</button></div></div>
+    <div class="mu-row" id="rCrowd" hidden><span data-i18n="mu.crowd">คนดู</span><div class="segmented" id="sCrowd"><button type="button" data-v="none" data-i18n="mu.c0">ไม่มี</button><button type="button" data-v="some" data-i18n="mu.c1">น้อย</button><button type="button" data-v="full" data-i18n="mu.c2">เยอะ</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
+    <div class="mu-row"><span data-i18n="mu.scale">ระดับเสียงไทย</span><div class="segmented" id="sScale"><button type="button" data-v="old" data-i18n="mu.old">ไทยเดิม</button><button type="button" data-v="west" data-i18n="mu.west">สากล</button></div></div>
+    <div class="mu-row"><span data-i18n="mu.band">วงคลอ</span><div class="segmented" id="sBand"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
+    <div class="mu-row" id="rGlass"><span data-i18n="mu.glass">แว่น 3D</span><div class="segmented" id="sGlass"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
+    <div class="mu-row" id="rDepth" hidden><span data-i18n="mu.depth">ความลึก</span><div class="segmented" id="sDepth"><button type="button" data-v="d1" data-i18n="mu.d1">น้อย</button><button type="button" data-v="d2" data-i18n="mu.d2">กลาง</button><button type="button" data-v="d3" data-i18n="mu.d3">มาก</button></div></div>
     <div class="mu-row"><span data-i18n="mu.lag">ชดเชยเสียงช้า</span><span class="mu-lag"><span id="lagNow"></span><button type="button" class="btn" id="goLag" data-i18n="mu.measure">วัด</button></span></div>
     <div class="mu-row"><span data-i18n="mu.ui">ภาษาของเว็บ</span><div class="segmented" id="uiLang" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
+  </div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="kindDlg" aria-labelledby="kindTitle">
+  <div class="dialog-head"><h2 id="kindTitle" data-i18n="mu.kinds">เครื่องดนตรี</h2></div>
+  <div class="dialog-body mu-kinds" id="kinds">
+    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="jakhe" data-i18n="mu.jakhe">จะเข้</button><button type="button" class="btn" data-v="pong" data-i18n="mu.pong">โปงลาง</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
+    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="marimba" data-i18n="mu.marimba">มาริมบา</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button><button type="button" class="btn" data-v="bass" data-i18n="mu.bass">เบส</button>
+  </div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="takeDlg" aria-labelledby="takeTitle">
+  <div class="dialog-head"><h2 id="takeTitle" data-i18n="mu.takes">ที่อัดไว้</h2></div>
+  <div class="dialog-body"><div class="list" id="takeList" data-i18n-skip></div></div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="songDlg" aria-labelledby="songTitle">
+  <div class="dialog-head"><h2 id="songTitle" tabindex="-1" autofocus data-i18n="mu.songs">เพลงของฉัน</h2></div>
+  <div class="dialog-body">
+    <div class="field"><label for="songName" data-i18n="mu.songName">ชื่อเพลง</label><input id="songName" type="text" maxlength="80" autocomplete="off" data-i18n-skip></div>
+    <div class="mu-row"><span data-i18n="mu.speed">ความเร็ว</span><div class="segmented"><button type="button" id="songSlow" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><span class="mu-bpm" id="songBpm"></span><button type="button" id="songFast" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div></div>
+    <div class="mu-two"><button type="button" class="btn" id="songOut" data-i18n="mu.songOut">บันทึกเป็นไฟล์เสียง</button><button type="button" class="btn" id="songNew" data-i18n="mu.songNew">เพลงใหม่</button></div>
+    <div class="list" id="songList" data-i18n-skip></div>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
@@ -204,6 +313,9 @@
 <script src="learn-core.js"></script>
 <script src="music-core.js"></script>
 <script src="music-beat.js"></script>
+<script src="music-thai.js"></script>
+<script src="music-chord.js"></script>
+<script src="music-song.js"></script>
 <script type="module" src="music-game.js"></script>
 </body>
 </html>

@@ -21,13 +21,10 @@ const outDir = path.resolve(root, arg("out", "assets/rpg/sprites"));
 const only = arg("kinds", "").split(",").filter(Boolean);
 
 const std = (atk) => [["idle", 4], ["walk", 6], ["atk", atk]];
-const withDie = (atk, die) => [...std(atk), ["die", die]];
 const hit = ["hit", 2];
-// [ชื่อไฟล์, โมเดลใน models3d.js, ท่า] — die ต้องมาก่อน hit เพื่อให้ดัชนีท่าเดิมของเกมไม่ขยับ
+// [ชื่อไฟล์, โมเดลใน models3d.js, ท่า]
 const JOBS = [
   ["knight", "knight", [...std(8), hit]], ["mage", "mage", [...std(8), hit]], ["rogue", "rogue", [...std(8), hit]], ["archer", "archer", [...std(8), hit]],
-  ["naga", "naga", [...withDie(12, 5), hit]], ["kumbhan", "kumbhan", [...withDie(8, 5), hit]], ["pret", "pret", [...withDie(10, 6), hit]], ["kochasi", "kochasi", [...withDie(7, 5), hit]],
-  ["hera0", "hera0", [...withDie(5, 7), hit]], ["hera1", "hera1", [...withDie(5, 7), hit]], ["hera2", "hera2", [...withDie(5, 7), hit]],
 ];
 const NPCS = ["npc_villager", "npc_farmer", "npc_girl", "npc_explorer", "npc_smith", "npc_cook", "npc_innlady", "npc_trainer", "npc_stable", "npc_master"];
 
