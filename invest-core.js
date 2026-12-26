@@ -25,6 +25,12 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsJson(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } }
+  /* NAV ล่าสุดที่กรอกเอง (หน้ากองทุน + กล่องราคาที่ขาดของหน้าพอร์ต) · key = 'th:<กอง>' | 'global:<ชนิด>' · ค่าว่าง/ไม่ถูก = ลบ */
+  function setNavs(vals) {
+    var k = window.InvestCalc.NAV_KEY, o = lsJson(k), now = Date.now(); if (!o || typeof o !== 'object' || Array.isArray(o)) o = {};
+    Object.keys(vals).forEach(function (n) { var v = vals[n]; if (isFinite(v) && v > 0) o[n] = { nav: v, d: window.InvestCalc.thaiDate(now), ts: now }; else delete o[n]; });
+    return lsSet(k, o);
+  }
   function getLang() { return lsGet('ome:lang') === 'en' ? 'en' : 'th'; }
   /* วันที่/เวลาตามภาษา — ใช้ตัวจัดรูปแบบกลางของ i18n.js (ไทย = พ.ศ. th-TH, อังกฤษ = en-GB) · ไม่มี i18n.js = ไทยแบบเดิม */
   function dateFmt(d, opts) { var I = window.OME_I18N; if (I && I.date) return I.date(d, opts); return d.toLocaleDateString('th-TH', opts); }
@@ -771,7 +777,7 @@
     ledger: ledger, calm: calm, countUp: countUp,
     lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperAxis: paperAxis, short: short, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
-    lsJson: lsJson, lsSet: lsSet, getLang: getLang,
+    lsJson: lsJson, lsSet: lsSet, setNavs: setNavs, getLang: getLang,
     i18n: i18n, onLang: onLang, ui: ui, date: dateFmt, apiDate: apiDate,
     proxied: proxied, netEnabled: netEnabled, fetchText: fetchText, dedupe: dedupe, sequence: sequence, marketLikelyOpen: marketLikelyOpen,
     cell: cell, series: series, loadSeries: loadSeries, quote: quote, fx: fx, thaiGold: thaiGold, fng: fng, news: news, parseNewsRss: parseNewsRss, newsSearchUrl: newsSearchUrl,

@@ -1056,6 +1056,22 @@ test.describe('หน้าภาพรวม invest.html', () => {
     await expect(page.locator('#investBody [data-i=today]')).toContainText('รอบล่าสุด +฿1,215');
   });
 
+  test('แตะบรรทัด "ไม่รวม n รายการ" → กรอก NAV ทุกกองในกล่องเดียว: บันทึกเฉพาะช่องที่แก้ ยอดพอร์ตเปลี่ยนทันที · ค่าผิดไม่บันทึก', async ({ page }) => {
+    const old = { nav: 11, d: '2026-09-01', ts: 5 };
+    await openHub(page, { init: { 'tanot:invest:thaifund': [{ fund: 'K-RMF', cat: 'rmf', amt: 10000, nav: 10, units: 1000, ts: 1 }, { fund: 'K-SET50', cat: 'general', amt: 5000, nav: 10, units: 500, ts: 2 }], 'tanot:invest:spfund': [{ cls: 'ปันผล', amt: 1000, nav: 10, units: 100, ts: 3 }], 'tanot:invest:nav': { 'th:K-RMF': old } } });
+    const total = () => page.locator('#kValue').textContent().then((s) => Number(s.replace(/[^\d]/g, ''))), before = await total();
+    const store = () => page.evaluate(() => JSON.parse(localStorage.getItem('tanot:invest:nav')));
+    await page.click('#kDaySub'); const dlg = page.locator('#navDlg');
+    await expect(dlg.locator('.field label')).toHaveCount(3); await expect(dlg.locator('.field label').last()).toContainText('K-RMF'); // ที่ยังไม่มี NAV ขึ้นก่อน
+    await expect(dlg.locator('.disclosure a.iv-row').first()).toBeHidden();
+    await dlg.locator('[data-k="th:K-SET50"]').fill('-3'); await page.click('#navSave');
+    await expect(page.locator('#navMsg')).toHaveText('NAV ต้องมากกว่า 0'); expect(await store()).toEqual({ 'th:K-RMF': old });
+    await dlg.locator('[data-k="th:K-SET50"]').fill('12'); await dlg.locator('[data-k="global:ปันผล"]').fill('15'); await page.click('#navSave');
+    await expect(dlg).toBeHidden(); expect(await total()).toBe(before + 1000 + 500);
+    const s = await store(); expect(s['th:K-RMF']).toEqual(old); expect(s['th:K-SET50']).toMatchObject({ nav: 12, d: '2026-10-03' }); expect(s['global:ปันผล'].nav).toBe(15);
+    await page.goto('/invest-fund.html#th'); await expect(page.locator('[data-nav="K-SET50"]')).toHaveValue('12');
+  });
+
   test('แถบดัชนีกรองชนิด · 4 หมวด: ทุกลิงก์เปิดได้ ปุ่มย้อนกลับใช้ได้', async ({ page }) => {
     const { errors } = await openHub(page);
     await page.locator('#clsIdx [data-idx=gold]').click();

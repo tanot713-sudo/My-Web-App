@@ -21,6 +21,7 @@
       pay_coupon: 'ดอกเบี้ย', pay_principal: 'คืนเงินต้น', pay_draw: 'ออกรางวัล', pay_prize: 'ถูกรางวัล', prevM: 'เดือนก่อนหน้า', nextM: 'เดือนถัดไป', month: 'เดือน', year: 'ปี',
       heroTitle: 'สมุดลงทุน', refreshBtn: 'รีเฟรชราคา',
       dayToday: 'วันนี้', dayOn: '{d}', dayMixed: 'รอบล่าสุด', plAll: 'กำไรสะสม', uncounted: 'ไม่รวม {n} รายการที่ไม่มีราคารายวัน',
+      navTitle: 'ราคากองทุน', navTitleNone: 'ไม่มีราคารายวัน', navOn: 'NAV วันที่ {d}', navOthers: 'รายการอื่น {n}', navSave: 'บันทึก', navClose: 'ปิด', navBad: 'NAV ต้องมากกว่า 0', navFail: 'บันทึกไม่สำเร็จ พื้นที่เก็บข้อมูลเต็ม', navSaved: 'บันทึกราคาแล้ว',
       kValueEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', kChangeSub: '30 วัน {p}', kCount: '{n} รายการ', kMatured: 'ครบกำหนดแล้ว {n} (ไม่นับ)',
       warnNoFx: 'ไม่รวมสินทรัพย์ USD (ยังไม่มีอัตราแลกเปลี่ยน)', warnStale: 'ราคา ณ {d}',
       chartTitle: 'มูลค่าย้อนหลัง', range30d: '30 วัน', range90d: '90 วัน', range1y: '1 ปี', rangeAll: 'ทั้งหมด', chartEmpty: 'ยังมีข้อมูลไม่ถึง 2 วัน',
@@ -50,6 +51,7 @@
       pay_coupon: 'Interest', pay_principal: 'Principal back', pay_draw: 'Prize draw', pay_prize: 'Prize won', prevM: 'Previous month', nextM: 'Next month', month: 'Month', year: 'Year',
       heroTitle: 'Investment book', refreshBtn: 'Refresh prices',
       dayToday: 'Today', dayOn: '{d}', dayMixed: 'Latest session', plAll: 'Total gain', uncounted: 'Leaves out {n} holdings with no daily price',
+      navTitle: 'Fund prices', navTitleNone: 'No daily price', navOn: 'NAV on {d}', navOthers: 'Other holdings {n}', navSave: 'Save', navClose: 'Close', navBad: 'NAV must be above 0', navFail: 'Could not save, storage is full', navSaved: 'Prices saved',
       kValueEmpty: 'No investment assets yet', kChangeSub: '30 days {p}', kCount: '{n} holdings', kMatured: '{n} matured (not counted)',
       warnNoFx: 'USD assets excluded (no exchange rate yet)', warnStale: 'Prices as of {d}',
       chartTitle: 'Value over time', range30d: '30 days', range90d: '90 days', range1y: '1 year', rangeAll: 'All', chartEmpty: 'Less than 2 days of data so far',
@@ -118,7 +120,8 @@
     $('kValue').textContent = has ? baht(nw.total) : '฿0';
     $('kDay').innerHTML = has ? esc(dayName(d)) + ' ' + (d.n ? '<b class="' + dir(d.pl) + '">' + signed(d.pl) + '</b>' : '<b>—</b>') : esc(t('kValueEmpty'));
     $('kPl').innerHTML = has && nw.cost > 0 ? esc(t('plAll')) + ' <b class="' + dir(nw.pl) + '">' + signed(nw.pl) + (isFinite(nw.plPct) ? ' (' + pctText(nw.plPct, 2) + ')' : '') + '</b>' : '';
-    $('kDaySub').textContent = has && d.n && d.un ? t('uncounted', { n: d.un }) : '';
+    $('kDaySub').hidden = !(has && d.un);
+    $('kDaySub').innerHTML = has && d.un ? esc(t('uncounted', { n: d.un })) + '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg>' : '';
     $('kCount').textContent = has || nw.maturedCount ? [has ? t('kCount', { n: nw.rows.length }) : '', nw.maturedCount ? t('kMatured', { n: nw.maturedCount }) : ''].filter(Boolean).join(' · ') : '';
     var cutoff = Calc.thaiDate(c.now - 30 * 86400000), base = null;
     (Array.isArray(c.hist) ? c.hist : []).forEach(function (r) { if (r && typeof r.d === 'string' && r.d <= cutoff && r.v > 0 && (!base || r.d > base.d)) base = r; });
@@ -131,6 +134,45 @@
       if (old) warn.push('<span class="badge warn" data-i="stale">' + esc(t('warnStale', { d: dateShort(old.priceTs) })) + '</span>');
     }
     $('warnRow').innerHTML = warn.join(''); $('warnRow').hidden = !warn.length;
+  }
+
+  /* ── ตัวที่ไม่มีราคารายวัน: กรอก NAV ทุกกองในกล่องเดียว บันทึกครั้งเดียว (เฉพาะช่องที่แก้) · ตัวอื่นกรอกเองไม่ได้ พับไว้เป็นลิงก์ ── */
+  var navDlg = null;
+  function openNavs() {
+    if (!cur) return;
+    if (!navDlg) {
+      navDlg = document.createElement('dialog'); navDlg.className = 'dialog dialog-form buy-dlg'; navDlg.id = 'navDlg'; navDlg.setAttribute('aria-labelledby', 'navTitle'); document.body.appendChild(navDlg);
+      navDlg.addEventListener('click', function (e) { if (e.target.closest('[data-close]')) navDlg.close(); });
+      navDlg.addEventListener('input', function () { $('navMsg').textContent = ''; });
+      navDlg.addEventListener('submit', saveNavs);
+    }
+    var funds = [], rest = [];
+    cur.nw.rows.forEach(function (r, i) { if (!cur.day.rows[i]) (/^fund/.test(r.cls) ? funds : rest).push(r); });
+    funds.sort(function (a, b) { return (a.price != null) - (b.price != null); }); // ที่ยังไม่มี NAV ขึ้นก่อน
+    navDlg.innerHTML = '<form method="dialog" novalidate><div class="dialog-head"><h2 id="navTitle" tabindex="-1" autofocus>' + esc(t(funds.length ? 'navTitle' : 'navTitleNone')) + '</h2></div><div class="dialog-body"><div class="buy-fields" data-i18n-skip>' +
+      funds.map(function (r, i) {
+        return '<div class="field"><label for="nav' + i + '">' + esc(Calc.rowLabel(r, lang())) + (r.price != null && r.priceTs ? '<small>' + esc(t('navOn', { d: dateShort(r.priceTs) })) + '</small>' : '') + '</label>' +
+          '<input type="number" inputmode="decimal" step="any" min="0" id="nav' + i + '" data-k="' + esc((r.cls === 'fundTh' ? 'th:' : 'global:') + r.key) + '" placeholder="NAV" value="' + (r.price == null ? '' : r.price) + '"></div>';
+      }).join('') + '</div>' +
+      (rest.length ? '<details class="disclosure buy-more"' + (funds.length ? '' : ' open') + '><summary>' + esc(t('navOthers', { n: rest.length })) + '</summary>' + rest.map(function (r) {
+        return '<a class="iv-row" href="' + esc(r.href) + '"><span class="nm">' + esc(Calc.rowLabel(r, lang())) + '</span><span class="v">' + (r.valueThb == null ? esc(t('noFxCell')) : baht(r.valueThb)) + '</span><span class="m">' + esc(metaText(r)) + '</span></a>';
+      }).join('') + '</details>' : '') +
+      '</div><p class="form-msg" id="navMsg" role="alert"></p><div class="dialog-foot"><button type="button" class="btn" data-close>' + esc(t('navClose')) + '</button>' + (funds.length ? '<button type="submit" class="btn primary" id="navSave">' + esc(t('navSave')) + '</button>' : '') + '</div></form>';
+    navDlg.showModal();
+  }
+  function saveNavs(e) {
+    e.preventDefault();
+    var out = {}, bad = null;
+    [].forEach.call(navDlg.querySelectorAll('[data-k]'), function (el) {
+      var v = IC.num(el.value);
+      if (el.validity.badInput || (el.value !== '' && !(v > 0))) bad = bad || el; else if (el.value !== el.defaultValue) out[el.getAttribute('data-k')] = v;
+    });
+    if (bad) { $('navMsg').textContent = t('navBad'); return bad.focus(); }
+    if (Object.keys(out).length) {
+      if (!IC.setNavs(out)) { $('navMsg').textContent = t('navFail'); return; }
+      renderAll(); window.tanotToast(t('navSaved'), 'ok');
+    }
+    navDlg.close();
   }
 
   /* ── รายการ: แยกตามชนิด มีผลรวมย่อย แตะแถว = หน้าของตัวนั้น · ตัวเลขบรรทัดสองเลือกได้ วันนี้/กำไร/สัดส่วน ── */
@@ -312,6 +354,7 @@
     Promise.all([refreshPrices(true), found ? loadAllMarkets(true) : null]).then(function () { btn.disabled = false; }, function () { btn.disabled = false; });
   });
 
+  $('kDaySub').addEventListener('click', openNavs);
   $('clsIdx').addEventListener('click', function (e) {
     var b = e.target.closest('[data-idx]'); if (!b || !cur) return;
     idx = b.getAttribute('data-idx'); renderAssets(cur); $('clsIdx').querySelector('[data-idx="' + idx + '"]').focus();

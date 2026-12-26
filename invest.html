@@ -33,6 +33,10 @@
 .iv-cover small{font-size:var(--ome-fs-sm);color:var(--iv-cover-mut)}
 .iv-cover-top{--ome-surface-1:var(--iv-cover);--ome-surface-2:var(--iv-cover);--ome-fill:var(--iv-idx);--ome-fill-hover:var(--iv-idx);--ome-text-1:var(--iv-cover-ink);--ome-border:var(--iv-cover-mut);--ome-border-strong:var(--iv-cover-mut)}
 .iv-cover .badge{justify-self:start}
+.iv-cover .iv-miss{justify-self:start;margin-left:calc(var(--ome-sp-2) * -1 - 1px);padding-inline:var(--ome-sp-2);font-weight:400;color:var(--iv-cover-mut)}
+.iv-cover .iv-miss:hover{background:var(--iv-idx)}
+.iv-miss .ome-icon{width:14px;height:14px}
+#navDlg label small{display:block;font-weight:400;color:var(--iv-mut)}
 .iv-body{display:grid;grid-template-columns:minmax(0,1fr) 44px;padding-bottom:var(--ome-sp-2)}
 .iv-spread{display:grid;min-width:0}
 .iv-page{padding:var(--ome-sp-3) var(--ome-sp-4) var(--ome-sp-5);min-width:0}
@@ -41,6 +45,7 @@
 .iv-idx .chip{writing-mode:vertical-rl;justify-content:center;width:40px;min-height:76px;height:auto;padding:var(--ome-sp-2) 0;border:0;border-radius:0 var(--ome-radius-sm) var(--ome-radius-sm) 0;
   background:var(--iv-idx);color:var(--iv-cover-ink);font-size:var(--ome-fs-sm);font-weight:500;white-space:nowrap}
 .iv-idx .chip[aria-pressed=true]{background:var(--iv-page);color:var(--iv-ink);font-weight:600}
+[data-theme=dark] .iv-idx .chip[aria-pressed=true]{background:var(--iv-cover-mut);color:var(--iv-cover)} /* กระดาษมืดกว่าแถบ — ใช้สีเดียวกับแท็บที่เลือกในเมนู */
 .iv-listhead{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap;padding-bottom:var(--ome-sp-2);border-bottom:2px solid var(--iv-ink)}
 .iv-listhead span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
 .iv-add{display:flex;width:100%;margin:var(--ome-sp-3) 0 0}
@@ -155,7 +160,7 @@ a.ticker:hover{background:var(--iv-wash)}
         <button type="button" id="refreshBtn" class="btn sm icon" data-i18n-aria-label="refreshBtn" aria-label="รีเฟรชราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button></div>
       <div class="iv-total" id="kValue">฿0</div>
       <p class="iv-sum"><span id="kDay"></span><span id="kPl"></span></p>
-      <small id="kDaySub"></small>
+      <button type="button" class="btn ghost iv-miss" id="kDaySub" aria-haspopup="dialog" hidden></button>
       <div id="warnRow" class="row"></div>
     </div>
     <div class="iv-body">

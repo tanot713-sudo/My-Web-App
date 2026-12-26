@@ -140,9 +140,7 @@
   function navMap() { var o = IC.lsJson(NAV_KEY); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; }
   function getNav(m, name) { var e = navMap()[m.navPrefix + name]; return e && isFinite(e.nav) && e.nav > 0 ? +e.nav : NaN; }
   function setNav(m, name, v) {
-    var o = navMap(), k = m.navPrefix + name;
-    if (isFinite(v) && v > 0) { var now = Date.now(); o[k] = { nav: v, d: Calc.thaiDate(now), ts: now }; } else delete o[k];
-    IC.lsSet(NAV_KEY, o);
+    var o = {}; o[m.navPrefix + name] = v; IC.setNavs(o);
   }
   function classLabel(cls) { return cls === 'สะสมมูลค่า' ? t('classAcc') : cls === 'ปันผล' ? t('classDiv') : cls; }
   function catLabel(cat) { return cat === 'rmf' ? t('catRmf') : cat === 'ssf' ? t('catSsf') : cat === 'esg' ? t('catEsg') : t('catGeneral'); }
