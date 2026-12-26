@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════════════════ */
 'use strict';
 
-const CACHE = 'ome-v875';
+const CACHE = 'ome-v876';
 /* ภาพพื้นหลังรายหน้า (assets/backgrounds/) — แคชแยกที่ไม่ถูกล้างตอน bump CACHE (ภาพไม่ต้องโหลดใหม่ทุกรอบ deploy)
    ไม่ precache ทั้ง 30 ไฟล์: โหลดตอนเปิดหน้าที่ใช้ภาพนั้นครั้งแรก แล้วเสิร์ฟจากแคชก่อน + เช็คของใหม่เบื้องหลัง
    (stale-while-revalidate) — แทนไฟล์ภาพบนเว็บแล้วเครื่องเดิมได้ภาพใหม่ในการเปิดครั้งถัดไป */
@@ -245,7 +245,11 @@ const PRECACHE = [
   './code-runner-worker.js',
   './dom-runner-worker.js',
   './music.html',
-  './music.js',
+  './music-core.js',
+  './music-game.js',
+  './music-3d.js',
+  './music-models.js',
+  './music-sound.js',
   './sports.html',
   './sports.js',
   './sports-log.js',

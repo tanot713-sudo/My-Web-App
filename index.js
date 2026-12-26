@@ -6,7 +6,7 @@
    ตรรกะประกอบ/จัดเรียง/สรุปอยู่ใน home-calc.js (ห้ามมีสูตรของตัวเองที่นี่) · อ่านผ่าน TanotData.read / readIdb แล้ววาดใหม่เมื่อข้อมูลเปลี่ยน
    คีย์ที่อ่าน (รูปแบบต้องตรงกับหน้าเจ้าของข้อมูล — ดูหัว home-calc.js สำหรับคีย์ของหน้านี้เอง tanot:nav:last | tanot:home:layout | tanot:home:cache):
      budget:records|budgets|categories · การ์ดทบทวน/XP/วันติดต่อกันผ่าน learn-core.js (lang-practice:srs, lbe:*:srs, tanot-barprep/notes, tanot:law:cards, tanot:books:cards, tanot:learn:*)
-     ความคืบหน้าวิชา: lang-practice:progress, lbe:business|engineering:completed, tanot:barprep:lessonread, tanot:music|sports|cooking:progress
+     ความคืบหน้าวิชา: lang-practice:progress, lbe:business|engineering:completed, tanot:barprep:lessonread, tanot:sports|cooking:progress, tanot:music:play (ด่านที่ผ่าน)
      สินทรัพย์ลงทุน: tanot:invest:thstock|globalstock|btc|gold|thaifund|spfund|govbond|gsblottery|baaclottery + nav + แคชราคา (ชื่อคีย์/สูตรใน invest-calc.js) + tanot:invest:networth + tanot:invest:hub:watch:thai|global
      tanot:insurance:policies (insurance-calc.js) · tanot:receipts:items (receipts-calc.js) · tanot:car:vehicles|services (car-calc.js) · tanot:appts:items (appt-calc.js — นัดวันนี้/พรุ่งนี้ + ลงทะเบียนเตือน scope appts ชุดเต็ม)
      tanot:mnt:assets|plans|settings + IndexedDB tanot-mnt-<ปีนี้>/insp, tanot-mnt-<ปีก่อน>/insp, tanot-mnt/wo|woev (mnt-calc.js)
@@ -234,6 +234,7 @@
   }
 
   /* ── เรียนต่อ ── */
+  function musicDone() { var p = rd('tanot:music:play', {}) || {}, o = {}; Object.keys(p).forEach(function (k) { if (p[k] && p[k].pass === true) o[k] = true; }); return o; } // ด่านที่ผ่านในเกมเปียโน
   var STUDY_SRC = ['lang', 'law', 'eng', 'biz', 'music', 'sports', 'cooking'];
   var studyCounts = null;     // การ์ดถึงรอบ (ต้องรอ IndexedDB ของกฎหมาย) — renderAll เติมให้
   var totalsLoading = {};
@@ -270,7 +271,7 @@
     });
     var law = HM.lawRow(rd('tanot:barprep:lessonread', {}));
     if (law) rows.push(law);
-    ['music', 'sports', 'cooking'].forEach(function (src) { var r = HM.hobbyRow(src, rd('tanot:' + src + ':progress', {})); if (r) rows.push(r); });
+    ['music', 'sports', 'cooking'].forEach(function (src) { var r = HM.hobbyRow(src, src === 'music' ? musicDone() : rd('tanot:' + src + ':progress', {})); if (r) rows.push(r); });
     // วิชาที่เปิดไว้/มี XP แต่ยังไม่มีความคืบหน้าให้แสดง → แถวเท่าที่มี (XP + เปิดล่าสุด) ลิงก์ไปหน้านั้น
     STUDY_SRC.forEach(function (src) {
       if (rows.some(function (r) { return r.src === src; })) return;

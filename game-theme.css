@@ -87,6 +87,7 @@ html:has(> body.game){background:#06130f;color-scheme:dark}
 .g-racing{--g:#ff4d5e;--g-lo:#4a1229;--g-hi:#ffc9b8}
 .g-words{--g:#4fd0f0;--g-lo:#0a4468;--g-hi:#c4effb}
 .g-law{--g:#f0b45e;--g-lo:#5a1526;--g-hi:#ffd9c2}
+.g-music{--g:#f3a04d;--g-lo:#4a0c14;--g-hi:#ffdcb0}
 .g-codespace{--g:#8b7bff;--g-lo:#2a1d63;--g-hi:#d6ceff}
 
 /* ── เกมเขียนโค้ดกู้ยาน (codespace.html): โครงเดียวกัน เปลี่ยนเป็นสีอวกาศ ── */
@@ -138,6 +139,31 @@ body.game.keytown.cast{--game-night:#1f5a56; --game-plate:#286b66; --game-plate-
 .game.keytown :is(.btn,.chip,.card,.input,.callout){clip-path:none;border-radius:16px}
 .game.keytown .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
 .game.keytown .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
+/* ── เรียนดนตรี (music.html): เวที (ค่าเริ่มต้น) / ห้องซ้อม .room / สว่าง .light — เลือกในตั้งค่าของหน้า ── */
+html:has(> body.game.music){background:#4a0c14}
+html:has(> body.game.music.room){background:#2c5a55}
+html:has(> body.game.music.light){background:#e6eaee;color-scheme:light}
+body.game.music{
+  --game-night:#4a0c14; --game-plate:#3a0a11; --game-plate-2:#5c1a22; --game-line:#7d3a3e; --game-ctrl:#c98a80;
+  --game-ink:#fff0e2; --game-dim:#e8c8bd; --game-faint:#d3a89c; --game-gold:#f3c06b; --game-gold-hi:#ffd796; --game-gold-lo:#b98230; --game-gold-lip:#c98f3a; --game-on-gold:#2b080c;
+  --game-jade:#ffe2a6; --game-jade-soft:#5c1a22; --game-err:#ffb3a0; --game-shade:rgba(30,4,8,.72); --game-clear:rgba(74,12,20,0);
+  --mu-panel:#33090f; --mu-veil:rgba(43,8,12,.62); --mu-paper:#fdf1e0; --mu-note:#2e1214; --mu-line:#a08d84; --mu-good:#0a6f57; --mu-bad:#b83219; --mu-now:#2563d4; --mu-ring:#d98a1f; --mu-lock:#7d6a62;
+  --mu-white:#fffaf0; --mu-black:#1c1416; --mu-hint:#ffcf6e; --mu-press:#f3a04d;
+}
+body.game.music.room{
+  --game-night:#2c5a55; --game-plate:#17332f; --game-plate-2:#25504a; --game-line:#3c6f67; --game-ctrl:#8fb5aa; --game-ink:#fff6e6; --game-dim:#c9dbd2; --game-faint:#a9c4b9;
+  --game-gold:#ffd27a; --game-gold-hi:#ffe2a6; --game-gold-lip:#d9a648; --game-on-gold:#10231f; --game-jade:#ffe2a6; --game-jade-soft:#25504a; --game-shade:rgba(10,28,25,.72);
+  --mu-panel:#17332f; --mu-veil:rgba(16,35,31,.62); --mu-paper:#fbf3e1; --mu-note:#1d2b28; --mu-line:#8b9189; --mu-lock:#626b63;
+}
+body.game.music.light{
+  --game-night:#e6eaee; --game-plate:#ffffff; --game-plate-2:#dfe5ec; --game-line:#c3ccd8; --game-ctrl:#6b7689; --game-ink:#1a1f2b; --game-dim:#4a5468; --game-faint:#5b657b;
+  --game-gold:#0f7a6c; --game-gold-hi:#0b665a; --game-gold-lo:#0b5a50; --game-gold-lip:#0a5a4f; --game-on-gold:#ffffff; --game-jade:#0f7a6c; --game-jade-soft:#d6efea; --game-err:#b52a24; --game-shade:rgba(26,31,43,.45);
+  --mu-panel:#ffffff; --mu-veil:rgba(26,31,43,.34); --mu-paper:#ffffff; --mu-note:#1a1f2b; --mu-line:#9aa3b2; --mu-lock:#5f6a7d; --mu-ring:#0f7a6c;
+  color-scheme:light;
+}
+.game.music :is(.btn,.chip,.card,.input,.callout){clip-path:none;border-radius:14px}
+.game.music .btn.primary{background:var(--game-gold);box-shadow:inset 0 -4px 0 var(--game-gold-lip)}
+.game.music .btn.primary:hover:not(:disabled){background:var(--game-gold-hi)}
 /* พื้นดาวของหน้าบทเรียน (coding.html) */
 body.space.sky{background:
   radial-gradient(1.5px 1.5px at 12% 18%,var(--sp-star) 98%,var(--game-clear)),radial-gradient(1px 1px at 34% 62%,var(--sp-star) 98%,var(--game-clear)),
