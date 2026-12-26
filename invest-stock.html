@@ -83,8 +83,8 @@
 .mini:empty,#viewStock .status:empty,#sellBox:empty,#heldStrip .s:empty{display:none}
 .rng{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px var(--ome-sp-2);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums}
 .rng[hidden]{display:none}
-.rng-bar{position:relative;height:6px;border-radius:3px;background:var(--ome-surface-2);border:1px solid var(--ome-border)}
-.rng-bar i{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ome-accent);border:2px solid var(--ome-surface-1)}
+.rng-bar{position:relative;height:2px;background:var(--iv-ctrl)}
+.rng-bar i{position:absolute;top:50%;width:4px;height:18px;margin:-9px 0 0 -2px;background:var(--iv-ink)}
 .rng-cap{grid-column:1/-1;text-align:center;font-size:var(--ome-fs-xs);font-weight:400;color:var(--ome-text-2)}
 .whybox{font-size:var(--ome-fs-sm)}
 .whybox ul{margin:4px 0 0;padding-left:18px;line-height:1.7}
@@ -95,7 +95,7 @@
 .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 
-.market-livebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:var(--ome-radius-md);background:var(--ome-surface-2);font-size:var(--ome-fs-sm)}
+.market-livebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--ome-fs-sm)}
 .market-live-dot{width:8px;height:8px;border-radius:50%;background:var(--ome-text-3);flex:none}
 .market-live-dot.live{background:var(--ome-ok)}
 .market-live-dot.delay{background:var(--ome-warn)}
@@ -107,13 +107,10 @@
 /* กราฟ */
 .chart-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .tg-group{display:flex;gap:var(--ome-sp-2);flex-wrap:wrap}
-.lw-legend{font-size:var(--ome-fs-xs);font-weight:600;min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
+.lw-legend{font-size:var(--ome-fs-sm);color:var(--iv-mut);min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
 .lw-legend span{white-space:nowrap}
 .lw-chart{width:100%;height:300px}
 .lw-rsi{width:100%;height:110px}
-.chart-cap{font-size:var(--ome-fs-xs);color:var(--ome-text-2);display:flex;gap:14px;flex-wrap:wrap}
-.chart-cap i{width:11px;height:3px;display:inline-block;vertical-align:middle;margin-right:4px;border-radius:2px}
-.sw-up{background:var(--ome-chart-up)}.sw-dn{background:var(--ome-chart-down)}.sw-1{background:var(--ome-chart-4)}.sw-2{background:var(--ome-chart-1)}
 
 /* ผลลัพธ์คุมเงิน */
 .result{display:none;border-top:1px dashed var(--ome-border);padding-top:14px;flex-direction:column;gap:12px}
@@ -146,7 +143,7 @@
 .news-list a{display:block}
 .news-list a{color:var(--ome-text-1);font-size:var(--ome-fs-base);font-weight:400;line-height:1.5}
 .news-date{font-size:var(--ome-fs-xs)}
-.s50wrap{max-height:520px;overflow-y:auto;border:1px solid var(--ome-border);border-radius:var(--ome-radius-lg)}
+.s50wrap{max-height:520px;overflow-y:auto}
 .s50wrap .table{border:0}
 .s50wrap thead th{position:sticky;top:0;z-index:1}
 .s50wrap tbody tr{cursor:pointer}
@@ -284,8 +281,8 @@
             <button class="tf" data-tf="252" type="button" data-i18n="tf1y">1ปี</button>
           </div>
           <div class="tg-group" id="tgGroup">
-            <button class="chip tg on" data-tg="ma20" type="button" data-i18n="tgMa20">เฉลี่ย 20</button>
-            <button class="chip tg on" data-tg="ma50" type="button" data-i18n="tgMa50">เฉลี่ย 50</button>
+            <button class="chip tg on" data-tg="ma20" type="button"><i class="ln c4"></i><span data-i18n="tgMa20">เฉลี่ย 20</span></button>
+            <button class="chip tg on" data-tg="ma50" type="button"><i class="ln c1"></i><span data-i18n="tgMa50">เฉลี่ย 50</span></button>
             <button class="chip tg on" data-tg="vol" type="button">Volume</button>
             <button class="chip tg" data-tg="rsi" type="button">RSI</button>
           </div>
@@ -293,12 +290,6 @@
         <div class="lw-legend" id="lwLegend"></div>
         <div class="lw-chart" id="lwChart"></div>
         <div class="lw-rsi" id="lwRsi" style="display:none"></div>
-        <div class="chart-cap">
-          <span><i class="sw-up"></i><span data-i18n="capUp">แท่งขึ้น</span></span>
-          <span><i class="sw-dn"></i><span data-i18n="capDn">แท่งลง</span></span>
-          <span><i class="sw-1"></i><span data-i18n="capMa20">เฉลี่ย 20 วัน</span></span>
-          <span><i class="sw-2"></i><span data-i18n="capMa50">เฉลี่ย 50 วัน</span></span>
-        </div>
         <details class="disclosure" id="detailsBox" style="display:none">
           <summary data-i18n="techDetailsSummary">รายละเอียดทางเทคนิค</summary>
           <div class="disclosure-body"><div class="det-kv" id="detKv"></div></div>
@@ -336,16 +327,16 @@
       <h2 data-i18n="toolsHead">เครื่องมือ</h2>
       <div class="stack">
       <details class="disclosure" id="calcBox">
-        <summary data-i18n="step2Title">คำนวณขนาดไม้และจุดขาย</summary>
+        <summary data-i18n="step2Title">ซื้อได้เท่าไร</summary>
         <div class="disclosure-body stack">
           <div class="frow">
             <div class="field"><label for="capital" data-i18n="capitalLabel">เงินลงทุนทั้งพอร์ต</label><input type="number" id="capital" inputmode="numeric" data-i18n-placeholder="capitalPh" placeholder="เช่น 100000" value="100000"></div>
-            <div class="field"><label for="riskPct"><span data-i18n="riskPctLabel">ยอมเสี่ยงต่อไม้</span> <span class="unit" data-i18n="unitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="2"></div>
+            <div class="field"><label for="riskPct"><span data-i18n="riskPctLabel">ยอมเสี่ยงต่อไม้</span> <span class="unit" data-i18n="unitPctPortfolio">(%)</span></label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="2"></div>
           </div>
           <div class="frow">
             <div class="field"><label for="entry" data-i18n="entryLabel">ราคาเข้าซื้อ</label><input type="number" id="entry" inputmode="decimal" step="0.01" data-i18n-placeholder="entryPh" placeholder="= ราคาตอนนี้"></div>
-            <div class="field"><label for="stop" data-i18n="stopLabel">ราคาตัดขาดทุน (Stop)</label><input type="number" id="stop" inputmode="decimal" step="0.01" data-i18n-placeholder="stopPh" placeholder="แนะนำอัตโนมัติ"></div>
-            <div class="field"><label for="comm"><span data-i18n="commLabel">ค่าคอมฯ</span> <span class="unit" data-i18n="unitPctPerTrade">(% ต่อครั้ง)</span></label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.157"></div>
+            <div class="field"><label for="stop" data-i18n="stopLabel">ราคาตัดขาดทุน</label><input type="number" id="stop" inputmode="decimal" step="0.01" data-i18n-placeholder="stopPh" placeholder="แนะนำอัตโนมัติ"></div>
+            <div class="field"><label for="comm"><span data-i18n="commLabel">ค่าคอมฯ</span> <span class="unit" data-i18n="unitPctPerTrade">(%)</span></label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.157"></div>
             <div class="field" id="commMinField"><label for="commMin"><span data-i18n="commMinLabel">ค่าคอมฯ ขั้นต่ำ</span> <span class="unit" data-i18n="unitBahtPerDay">(บาท/วัน)</span></label><input type="number" id="commMin" inputmode="numeric" step="1" value="50"></div>
           </div>
           <div class="actions">
@@ -360,7 +351,7 @@
         </div>
       </details>
       <details class="disclosure" id="checkBox">
-        <summary data-i18n="checklistTitle">เช็กลิสต์ก่อนเข้าไม้</summary>
+        <summary data-i18n="checklistTitle">ตรวจก่อนซื้อ</summary>
         <div class="disclosure-body stack">
           <div><button class="btn" id="checkBtn" type="button" data-i18n="checkBtn">ตรวจเช็กลิสต์</button></div>
           <div id="checkResult" style="display:none">
@@ -392,14 +383,14 @@
             <button class="btn sm" id="fxFetchBtn" type="button" data-i18n="fxFetchBtn">ดึงอัตราปัจจุบัน</button>
           </div>
           <div class="status" id="fxStatus"></div>
-          <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowLabel">แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้</span></label>
+          <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowLabel">แสดงเงินบาทในหน้านี้</span></label>
         </div>
       </details>
       <div class="market-livebar" id="marketLiveBar">
         <span class="market-live-dot" id="marketLiveDot"></span>
-        <b id="marketLiveLabel" data-i18n="liveModeHistorical">โหมดข้อมูล: ย้อนหลัง</b>
+        <b id="marketLiveLabel" data-i18n="liveModeHistorical">ราคาย้อนหลัง</b>
         <span id="marketLiveMeta"></span>
-        <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่าข้อมูลตลาด</span></button>
+        <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่า</span></button>
       </div>
       </div>
     </section>

@@ -572,7 +572,89 @@
   /* อ่านข้อมูลผู้ใช้ — อ่านสด (ไม่ถืออาร์เรย์ค้าง) · rows(key) = list ของคีย์ tanot:invest:<key> */
   function rows(key) { var a = lsJson(P + key); return Array.isArray(a) ? a : []; }
 
+  /* ══ กราฟแบบสมุดบัญชี: เส้นบรรทัดแนวนอน ตัวเลขอยู่คอลัมน์ขวา สีมาจากคลาส .iv-chart ใน theme.css (สลับธีมไม่ต้องวาดใหม่)
+     วาดตามความกว้างจริงของกล่อง ตัวหนังสือจึงไม่ถูกย่อ/ยืด · แตะหรือชี้เพื่ออ่านค่า ══ */
+  function ticks(lo, hi) {
+    var raw = (hi - lo) / 3 || Math.abs(hi) / 3 || 1, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), r = raw / mag;
+    var step = (r > 5 ? 10 : r > 2 ? 5 : r > 1 ? 2 : 1) * mag, a = [], v;
+    for (v = Math.floor(lo / step) * step; v < hi + step * 0.999; v += step) a.push(v);
+    return a;
+  }
+  function paper(el, spec) {
+    function draw() {
+      var W = el.clientWidth; if (!W) return;
+      var tk = ticks(spec.lo, spec.hi), H = 210, top = 22, base = H - 24, a = tk[0], b = tk[tk.length - 1];
+      var y = function (v) { return base - (v - a) / (b - a) * (base - top); };
+      var colW = Math.max.apply(null, tk.map(function (v) { return spec.money(v).length; })) * 8 + 10, w = W - colW;
+      var g = spec.draw(w, y, base);
+      el.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(spec.aria) + '">' +
+        tk.map(function (v, i) { return '<line class="' + (i ? 'rule' : 'base') + '" x1="0" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text class="amt" x="' + W + '" y="' + (y(v) - 5) + '">' + esc(spec.money(v)) + '</text>'; }).join('') +
+        g.svg + g.labels.map(function (l) { return '<text class="' + (l.end ? 'amt' : l.mid ? 'mid' : '') + '" x="' + l.x + '" y="' + (H - 6) + '">' + esc(l.t) + '</text>'; }).join('') +
+        '<line class="cur" y1="' + top + '" y2="' + base + '" visibility="hidden"/></svg><div class="tip" hidden></div>';
+      var tip = el.querySelector('.tip'), cur = el.querySelector('.cur');
+      el.onpointermove = el.onpointerdown = function (e) {
+        var px = e.clientX - el.getBoundingClientRect().left, k = 0;
+        g.xs.forEach(function (x, i) { if (Math.abs(x - px) < Math.abs(g.xs[k] - px)) k = i; });
+        cur.setAttribute('x1', g.xs[k]); cur.setAttribute('x2', g.xs[k]); cur.setAttribute('visibility', 'visible');
+        tip.hidden = false; tip.innerHTML = spec.tip(k);
+        tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, g.xs[k] - tip.offsetWidth / 2)) + 'px';
+      };
+      el.onpointerleave = function () { tip.hidden = true; cur.setAttribute('visibility', 'hidden'); };
+    }
+    el.ivDraw = draw; draw();
+    if (!el.ivObs && 'ResizeObserver' in window) {
+      var last = el.clientWidth;
+      el.ivObs = new ResizeObserver(function () { if (el.clientWidth !== last) { last = el.clientWidth; el.ivDraw(); } });
+      el.ivObs.observe(el);
+    }
+  }
+  function bahtInt(n) { return (n < 0 ? '−' : '') + '฿' + Math.round(Math.abs(n)).toLocaleString('en-US'); }
+  /* เส้นมูลค่าตามวันที่ — pts: [{ t: ms, v, label }] */
+  function lineChart(el, pts, o) {
+    var vs = pts.map(function (p) { return p.v; }), n = pts.length, t0 = pts[0].t, span = pts[n - 1].t - t0 || 1;
+    paper(el, { lo: Math.min.apply(null, vs), hi: Math.max.apply(null, vs), money: bahtInt, aria: o.aria,
+      tip: function (k) { return '<b>' + esc(bahtInt(pts[k].v)) + '</b><span>' + esc(pts[k].label) + '</span>'; },
+      draw: function (w, y) {
+        var xs = pts.map(function (p) { return 5 + (p.t - t0) / span * (w - 14); });
+        return { xs: xs, labels: [{ x: 0, t: pts[0].label }, { x: xs[n - 1], t: pts[n - 1].label, end: 1 }],
+          svg: '<polyline class="ln" points="' + pts.map(function (p, i) { return xs[i].toFixed(1) + ',' + y(p.v).toFixed(1); }).join(' ') + '"/><circle class="dot" r="4.5" cx="' + xs[n - 1] + '" cy="' + y(vs[n - 1]) + '"/>' };
+      } });
+  }
+  /* แผนออม: แท่งละปี เงินที่ใส่ (โปร่ง) + กำไร (ทึบ) · ขาดทุน = แท่งมูลค่าโปร่งในกรอบประของเงินที่ใส่ — months: [{ cost, value }] รายเดือน */
+  function planChart(el, months, o) {
+    var ys = [], i, money = o.money || bahtInt, en = getLang() === 'en';
+    for (i = 11; i < months.length; i += 12) ys.push(months[i]);
+    if (months.length % 12) ys.push(months[months.length - 1]);
+    if (!ys.length) { el.innerHTML = ''; return; }
+    var n = ys.length, name = function (k) { return (en ? 'Year ' : 'ปี ') + (k + 1); };
+    paper(el, { lo: 0, hi: Math.max.apply(null, ys.map(function (r) { return Math.max(r.cost, r.value); })), money: money,
+      aria: name(n - 1) + ' ' + o.cost + ' ' + money(ys[n - 1].cost) + ' ' + o.gain + ' ' + money(ys[n - 1].value - ys[n - 1].cost),
+      tip: function (k) { var r = ys[k]; return '<b>' + esc(name(k) + ' ' + money(r.value)) + '</b><span>' + esc(o.cost + ' ' + money(r.cost)) + '</span><span>' + esc(o.gain + ' ' + money(r.value - r.cost)) + '</span>'; },
+      draw: function (w, y, base) {
+        var pitch = w / n, bw = Math.max(2, Math.min(30, pitch - Math.max(2, pitch * 0.3))), every = Math.ceil(n / 6);
+        var xs = ys.map(function (r, k) { return pitch * (k + 0.5); });
+        function bar(cls, k, from, to) { return '<rect class="' + cls + '" x="' + (xs[k] - bw / 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" y="' + y(to).toFixed(1) + '" height="' + Math.max(0, y(from) - y(to)).toFixed(1) + '"/>'; }
+        return { xs: xs, labels: xs.map(function (x, k) { return { x: x, t: String(k + 1), mid: 1 }; }).filter(function (l, k) { return k === n - 1 ? true : k % every === 0 && n - 1 - k >= every / 2; }),
+          svg: ys.map(function (r, k) { return r.value >= r.cost ? bar('cost', k, 0, r.cost) + bar('gain', k, r.cost, r.value) : bar('cost', k, 0, r.value) + bar('loss', k, r.value, r.cost); }).join('') };
+      } });
+    var key = el.nextElementSibling;
+    if (!key || !key.classList.contains('iv-key')) { key = document.createElement('div'); key.className = 'iv-key'; el.after(key); }
+    key.innerHTML = '<span><i class="cost"></i>' + esc(o.cost) + '</span><span><i class="gain"></i>' + esc(o.gain) + '</span>';
+  }
+  /* กราฟราคา (Lightweight Charts) หน้าตาเดียวกัน: มีแต่เส้นบรรทัดแนวนอน · แท่งขึ้นโปร่ง แท่งลงทึบ */
+  function paperChart() {
+    var CT = window.OmeChartTheme, c = CT.get(), o = CT.lightweight();
+    o.grid.vertLines.visible = false;
+    o.rightPriceScale.borderVisible = false;
+    o.rightPriceScale.entireTextOnly = true; // ตัวเลขบนสุดไม่โดนตัดครึ่ง
+    o.timeScale.borderColor = c.text;
+    o.layout.fontSize = 13;
+    return o;
+  }
+  function paperCandles() { var CT = window.OmeChartTheme, o = CT.candles(); o.upColor = CT.get().surface; o.borderVisible = true; return o; }
+
   window.InvestCore = {
+    lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
     lsJson: lsJson, lsSet: lsSet, getLang: getLang,
     i18n: i18n, onLang: onLang, ui: ui, date: dateFmt, apiDate: apiDate,

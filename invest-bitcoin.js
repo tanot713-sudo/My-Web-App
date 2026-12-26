@@ -25,20 +25,20 @@
   var L = IC.i18n({
  "th": {
   "navInvest": "การลงทุน",
-  "pageTitle": "Bitcoin — ตัวช่วยเข้า/ออก + ออม",
-  "step1Title": "ราคา BTC-USD ตอนนี้",
-  "lblPriceNow": "ราคาตอนนี้ (USD)",
+  "pageTitle": "Bitcoin",
+  "step1Title": "ราคาตอนนี้",
+  "lblPriceNow": "ราคา (USD)",
   "phPriceNow": "เช่น 65000",
-  "lblHi": "ราคาสูงสุดของรอบ",
-  "lblLo": "ราคาต่ำสุดของรอบ",
+  "lblHi": "สูงสุด 3 เดือน",
+  "lblLo": "ต่ำสุด 3 เดือน",
   "ph3mo": "ช่วง 3 เดือน",
-  "marketModeHist": "โหมดข้อมูล: ย้อนหลัง",
-  "marketModeLive": "โหมดข้อมูล: สด / Real-time",
-  "marketModeFallback": "โหมดข้อมูล: สำรอง / Historical",
-  "marketMetaHistoricalUse": "ใช้ Yahoo สำหรับกราฟย้อนหลัง",
-  "marketMetaFallback": "แหล่งข้อมูลสดยังเชื่อมต่อไม่ได้ · ใช้ราคาย้อนหลังเป็น fallback",
+  "marketModeHist": "ราคาย้อนหลัง",
+  "marketModeLive": "ราคาสด",
+  "marketModeFallback": "ราคาย้อนหลัง",
+  "marketMetaHistoricalUse": "Yahoo",
+  "marketMetaFallback": "ราคาสดเชื่อมต่อไม่ได้",
   "marketRefreshBtn": "รีเฟรช",
-  "marketSettingsBtn": "ตั้งค่าข้อมูลตลาด",
+  "marketSettingsBtn": "ตั้งค่า",
   "marketSettingsTitle": "ข้อมูลตลาดแบบสด",
   "marketProviderLbl": "แหล่งข้อมูล",
   "marketProviderGateway": "Tanot Data Gateway (แนะนำ)",
@@ -55,30 +55,30 @@
   "marketClearBtn": "ล้าง API Key",
   "marketSavedMsg": "บันทึกการตั้งค่าแล้ว · ระบบจะดึงข้อมูลตามช่วงเวลาที่ตั้ง",
   "marketApiKeyCleared": "ล้าง API Key จากเครื่องแล้ว",
-  "fetchBtn": "ลองดึงราคา",
-  "analyzeBtn": "ประเมินให้หน่อย",
-  "demoBtn": "ดูกราฟตัวอย่าง (ฝึกอ่าน)",
-  "pasteSummary": "วางราคาย้อนหลังเอง (ทางเลือก)",
+  "fetchBtn": "ดึงราคา",
+  "analyzeBtn": "ประเมิน",
+  "demoBtn": "กราฟตัวอย่าง",
+  "pasteSummary": "วางราคาย้อนหลังเอง",
   "pasteBtn": "ใช้ราคานี้",
-  "fxSummary": "แปลงเป็นเงินบาท (ทางเลือก)",
+  "fxSummary": "แปลงเป็นเงินบาท",
   "fxRateLbl": "อัตราแลกเปลี่ยน",
   "fxRateUnit": "(บาทต่อ 1 USD)",
   "fxRatePh": "เช่น 36.00",
   "fxFetchBtn": "ดึงอัตราปัจจุบัน",
-  "fxShowChkLbl": "แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้",
+  "fxShowChkLbl": "แสดงเงินบาทในหน้านี้",
   "fxFetching": "กำลังดึงอัตราแลกเปลี่ยน…",
   "fxFromYahoo": "อัตราจาก Yahoo Finance (THB=X) · เมื่อสักครู่",
   "fxStaleCached": "ดึงสดไม่ได้ — ใช้อัตราที่บันทึกไว้ ({age})",
   "fxFetchFail": "ดึงอัตโนมัติไม่ได้ตอนนี้ — กรอกอัตราแลกเปลี่ยนเองด้านบน",
   "perBtcAtRate": " ต่อ BTC (ตามอัตราที่ตั้งไว้)",
-  "lightTitle": "ไฟจราจร",
-  "detailsSummary": "ดูรายละเอียดทางเทคนิค ",
-  "fngTitle": "ดัชนีความกลัว-ความโลภ (Fear & Greed)",
+  "lightTitle": "ถูก/แพงตอนนี้ไหม",
+  "detailsSummary": "รายละเอียดทางเทคนิค",
+  "fngTitle": "ดัชนีความกลัว-โลภ",
   "loadingDefault": "กำลังโหลด…",
   "fngExtFear": "กลัวสุดขีด",
   "fngNeutral": "กลาง",
   "fngExtGreed": "โลภสุดขีด",
-  "fngLiveSrc": "ข้อมูลสด · Alternative.me",
+  "fngLiveSrc": "Alternative.me",
   "fngStaleSrc": "ดึงสดไม่ได้ — ใช้ค่าที่บันทึกไว้ ({age})",
   "fngFail": "ดึงข้อมูลไม่ได้ตอนนี้",
   "fngRetryLater": "ลองรีเฟรชหน้านี้อีกครั้งภายหลัง",
@@ -94,34 +94,30 @@
   "tf1y": "1ปี",
   "tgMa20": "เฉลี่ย 20",
   "tgMa50": "เฉลี่ย 50",
-  "chartCapUp": "แท่งขึ้น",
-  "chartCapDown": "แท่งลง",
-  "chartCapMa20": "เฉลี่ย 20 วัน",
-  "chartCapMa50": "เฉลี่ย 50 วัน",
   "legendOpen": "เปิด",
   "legendHigh": "สูง",
   "legendLow": "ต่ำ",
   "legendClose": "ปิด",
-  "step2Title": "ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน",
+  "step2Title": "ซื้อได้เท่าไร",
   "lblCapital": "เงินลงทุนทั้งพอร์ต (USD)",
   "phCapital": "เช่น 10000",
-  "lblRiskPct": "ยอมเสี่ยงต่อไม้",
-  "unitPctPortfolio": "(% ของพอร์ต)",
+  "lblRiskPct": "ยอมเสี่ยงต่อไม้ (%)",
+  "unitPctPortfolio": "(%)",
   "lblEntry": "ราคาเข้าซื้อ (USD)",
   "phEntry": "= ราคาตอนนี้",
-  "lblStop": "ราคาตัดขาดทุน (Stop)",
+  "lblStop": "ราคาตัดขาดทุน",
   "phStop": "แนะนำอัตโนมัติ",
-  "lblComm": "ค่าคอมฯ",
-  "unitPctPerTrade": "(% ต่อครั้ง)",
+  "lblComm": "ค่าคอมฯ (%)",
+  "unitPctPerTrade": "(%)",
   "calcBtn": "คำนวณ",
   "saveToPfBtn": "บันทึกเข้าพอร์ต",
   "savedToPfDone": "บันทึกแล้ว",
-  "checklistTitle": "ตรวจก่อนเข้าไม้ — ควรซื้อไหม?",
-  "chkNoLeverage": "ยืนยันว่าเทรด spot เท่านั้น ไม่ใช้เลเวอเรจ/มาร์จิ้น",
+  "checklistTitle": "ตรวจก่อนซื้อ",
+  "chkNoLeverage": "เทรด spot เท่านั้น ไม่ใช้เลเวอเรจ/มาร์จิ้น",
   "ynYes": "ใช่",
   "ynNo": "ยัง",
   "checkBtn": "ตรวจเช็กลิสต์",
-  "pfTitle": "พอร์ต Bitcoin ของฉัน",
+  "pfTitle": "พอร์ต Bitcoin",
   "lblPfQty": "จำนวน BTC",
   "lblPfCost": "ราคาต้นทุน/BTC",
   "pfAddBtn": "เพิ่มเข้าพอร์ต",
@@ -136,20 +132,20 @@
   "pfSellBtn": "ควรขาย?",
   "pfDelTitle": "ลบ",
   "alertPfInvalid": "กรอกจำนวน BTC และราคาต้นทุนให้ถูกต้อง",
-  "dcaTitle": "ออม Bitcoin แบบ DCA (ทางเลือกความเสี่ยงต่ำกว่า)",
-  "lblDcaPmt": "ออมเดือนละ",
-  "lblDcaStart": "ราคา BTC เริ่มต้น",
+  "dcaTitle": "แผนออม Bitcoin",
+  "lblDcaPmt": "ออมเดือนละ (USD)",
+  "lblDcaStart": "ราคา BTC เริ่มต้น (USD)",
   "phDcaStart": "รอราคาวันนี้…",
-  "lblDcaYears": "วางแผนล่วงหน้า",
-  "lblDcaCagr": "สมมติราคาโตเฉลี่ย",
+  "lblDcaYears": "ระยะเวลา (ปี)",
+  "lblDcaCagr": "ราคาโตเฉลี่ย (%/ปี)",
   "dcaCalcBtn": "คำนวณแผน",
-  "dcaContribLabel": "เงินที่ลงทั้งหมด",
+  "dcaContribLabel": "เงินที่ใส่",
   "dcaQtyLabel": "BTC สะสม",
-  "dcaValueLabel": "มูลค่าประมาณสิ้นแผน",
-  "dcaGainLabel": "กำไร/ขาดทุนจากราคาที่เปลี่ยน",
-  "dcaCapTotal": "มูลค่ารวม",
-  "dcaCapContrib": "เงินที่ใส่ (ต้นทุน)",
-  "dcaYrSummary": "ดูตารางรายปี",
+  "dcaValueLabel": "มูลค่าปลายทาง",
+  "dcaGainLabel": "กำไร/ขาดทุน",
+  "dcaCapTotal": "กำไร",
+  "dcaCapContrib": "เงินที่ใส่",
+  "dcaYrSummary": "ตารางรายปี",
   "alertDcaStart": "กรอกราคา BTC เริ่มต้นให้ถูกต้อง (หรือรอราคาจากขั้นที่ 1 โหลดก่อน แล้วลองอีกครั้ง)",
   "alertDcaPmt": "กรอกเงินออมต่อเดือนให้ถูกต้อง",
   "dcaYrCol": "สิ้นปีที่ {n}",
@@ -305,20 +301,20 @@
  },
  "en": {
   "navInvest": "Investing",
-  "pageTitle": "Bitcoin — Entry/Exit Helper + Savings",
-  "step1Title": "Current BTC-USD price",
-  "lblPriceNow": "Current price (USD)",
+  "pageTitle": "Bitcoin",
+  "step1Title": "Current price",
+  "lblPriceNow": "Price (USD)",
   "phPriceNow": "e.g. 65000",
-  "lblHi": "Cycle high price",
-  "lblLo": "Cycle low price",
+  "lblHi": "3-month high",
+  "lblLo": "3-month low",
   "ph3mo": "3-month range",
-  "marketModeHist": "Data mode: Historical",
-  "marketModeLive": "Data mode: Live / Real-time",
-  "marketModeFallback": "Data mode: Fallback / Historical",
-  "marketMetaHistoricalUse": "Using Yahoo for historical charts",
-  "marketMetaFallback": "Live data source isn't reachable · using historical price as fallback",
+  "marketModeHist": "Historical prices",
+  "marketModeLive": "Live prices",
+  "marketModeFallback": "Historical prices",
+  "marketMetaHistoricalUse": "Yahoo",
+  "marketMetaFallback": "Live source unavailable",
   "marketRefreshBtn": "Refresh",
-  "marketSettingsBtn": "Market data settings",
+  "marketSettingsBtn": "Settings",
   "marketSettingsTitle": "Live market data",
   "marketProviderLbl": "Data source",
   "marketProviderGateway": "Tanot Data Gateway (recommended)",
@@ -336,30 +332,30 @@
   "marketSavedMsg": "Settings saved · data will refresh at the set interval",
   "marketApiKeyCleared": "API key cleared from this device",
   "updatedAt": "updated {time}",
-  "fetchBtn": "Try fetching price",
-  "analyzeBtn": "Assess it for me",
-  "demoBtn": "View sample chart (practice)",
-  "pasteSummary": "Paste historical prices yourself (optional)",
+  "fetchBtn": "Fetch price",
+  "analyzeBtn": "Evaluate",
+  "demoBtn": "Sample chart",
+  "pasteSummary": "Paste price history",
   "pasteBtn": "Use this price",
-  "fxSummary": "Convert to Thai baht (optional)",
+  "fxSummary": "Convert to THB",
   "fxRateLbl": "Exchange rate",
   "fxRateUnit": "(THB per 1 USD)",
   "fxRatePh": "e.g. 36.00",
   "fxFetchBtn": "Fetch current rate",
-  "fxShowChkLbl": "Show amounts converted to baht (≈ ฿) on this page",
+  "fxShowChkLbl": "Show THB on this page",
   "fxFetching": "Fetching exchange rate…",
   "fxFromYahoo": "Rate from Yahoo Finance (THB=X) · just now",
   "fxStaleCached": "Live fetch failed — using the saved rate ({age})",
   "fxFetchFail": "Couldn't auto-fetch right now — enter the exchange rate yourself above",
   "perBtcAtRate": " per BTC (at the rate you set)",
-  "lightTitle": "Traffic Light",
+  "lightTitle": "Cheap or expensive now",
   "detailsSummary": "Technical details",
-  "fngTitle": "Fear & Greed Index",
+  "fngTitle": "Fear & Greed",
   "loadingDefault": "Loading…",
   "fngExtFear": "Extreme Fear",
   "fngNeutral": "Neutral",
   "fngExtGreed": "Extreme Greed",
-  "fngLiveSrc": "Live data · Alternative.me",
+  "fngLiveSrc": "Alternative.me",
   "fngStaleSrc": "Live fetch failed — using saved value ({age})",
   "fngFail": "Couldn't fetch data right now",
   "fngRetryLater": "Try refreshing this page again later",
@@ -375,34 +371,30 @@
   "tf1y": "1Y",
   "tgMa20": "MA 20",
   "tgMa50": "MA 50",
-  "chartCapUp": "Up candle",
-  "chartCapDown": "Down candle",
-  "chartCapMa20": "20-day average",
-  "chartCapMa50": "50-day average",
   "legendOpen": "Open",
   "legendHigh": "High",
   "legendLow": "Low",
   "legendClose": "Close",
-  "step2Title": "If you buy, how much should you put in, and where should you sell",
+  "step2Title": "How much to buy",
   "lblCapital": "Total capital (USD)",
   "phCapital": "e.g. 10000",
-  "lblRiskPct": "Risk tolerance per trade",
-  "unitPctPortfolio": "(% of portfolio)",
+  "lblRiskPct": "Risk per trade (%)",
+  "unitPctPortfolio": "(%)",
   "lblEntry": "Entry price (USD)",
   "phEntry": "= current price",
-  "lblStop": "Stop-loss price",
+  "lblStop": "Stop price",
   "phStop": "Auto-suggested",
-  "lblComm": "Commission",
-  "unitPctPerTrade": "(% per trade)",
+  "lblComm": "Commission (%)",
+  "unitPctPerTrade": "(%)",
   "calcBtn": "Calculate",
   "saveToPfBtn": "Save to portfolio",
   "savedToPfDone": "Saved",
-  "checklistTitle": "Pre-trade check — should you buy?",
-  "chkNoLeverage": "Confirm you only trade spot, no leverage/margin",
+  "checklistTitle": "Pre-buy check",
+  "chkNoLeverage": "Spot only, no leverage/margin",
   "ynYes": "Yes",
   "ynNo": "Not yet",
   "checkBtn": "Check the checklist",
-  "pfTitle": "My Bitcoin Portfolio",
+  "pfTitle": "Bitcoin holdings",
   "lblPfQty": "BTC amount",
   "lblPfCost": "Cost per BTC",
   "pfAddBtn": "Add to portfolio",
@@ -417,20 +409,20 @@
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
   "alertPfInvalid": "Enter a valid BTC amount and cost price",
-  "dcaTitle": "Bitcoin DCA Savings Plan (a lower-risk alternative)",
-  "lblDcaPmt": "Monthly savings",
-  "lblDcaStart": "Starting BTC price",
+  "dcaTitle": "Bitcoin savings plan",
+  "lblDcaPmt": "Monthly savings (USD)",
+  "lblDcaStart": "Starting BTC price (USD)",
   "phDcaStart": "Loading price…",
-  "lblDcaYears": "Plan ahead",
-  "lblDcaCagr": "Assumed average growth",
+  "lblDcaYears": "Period (years)",
+  "lblDcaCagr": "Average growth (%/yr)",
   "dcaCalcBtn": "Calculate plan",
-  "dcaContribLabel": "Total contributed",
+  "dcaContribLabel": "Money in",
   "dcaQtyLabel": "BTC accumulated",
-  "dcaValueLabel": "Estimated value at plan end",
-  "dcaGainLabel": "Gain/loss from price change",
-  "dcaCapTotal": "Total value",
-  "dcaCapContrib": "Amount contributed (cost)",
-  "dcaYrSummary": "View year-by-year table",
+  "dcaValueLabel": "Final value",
+  "dcaGainLabel": "Gain/loss",
+  "dcaCapTotal": "Gain",
+  "dcaCapContrib": "Money in",
+  "dcaYrSummary": "Yearly table",
   "alertDcaStart": "Enter a valid starting BTC price (or wait for the price from step 1 to load, then try again)",
   "alertDcaPmt": "Enter a valid monthly savings amount",
   "dcaYrCol": "End of year {n}",
@@ -658,12 +650,12 @@
   var CT = window.OmeChartTheme;
   function serie() { var c = CT.get(); return { up: c.up, down: c.down, ma20: c.series[3], ma50: c.series[0], rsi: c.series[6] }; }
   function volColored(arr) {
-    var c = CT.get(), u = CT.alpha(c.up, 0.5), d = CT.alpha(c.down, 0.5);
-    return arr.map(function (b) { return { time: b.time, value: b.value, color: b.up ? u : d }; });
+    var c = CT.alpha(CT.get().axis, 0.35);
+    return arr.map(function (b) { return { time: b.time, value: b.value, color: c }; });
   }
   function chartWidth(el) { return Math.max(240, (el && (el.clientWidth || el.offsetWidth)) || (el && el.parentElement && el.parentElement.clientWidth) || 320); }
   function baseOpts(w, h) {
-    var o = CT.lightweight();
+    var o = IC.paperChart();
     o.width = w; o.height = h;
     o.localization = { locale: 'en-US' };
     o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true;
@@ -732,9 +724,9 @@
   }
   function recolor() {
     if (!chart) return;
-    var sc = serie(), base = CT.lightweight();
+    var sc = serie(), base = IC.paperChart();
     chart.applyOptions(base);
-    candle.applyOptions(CT.candles());
+    candle.applyOptions(IC.paperCandles());
     ma20S.applyOptions({ color: sc.ma20 }); ma50S.applyOptions({ color: sc.ma50 });
     var s = Math.max(0, fullData.ohlc.length - curTF);
     volS.setData(volColored(fullData.vol.slice(s)));
@@ -753,8 +745,8 @@
     var el = $('lwChart'); el.innerHTML = '';
     chart = LWC.createChart(el, baseOpts(chartWidth(el), 300));
     var sc = serie();
-    candle = chart.addCandlestickSeries(Object.assign({ borderVisible: false }, CT.candles()));
-    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+    candle = chart.addCandlestickSeries(IC.paperCandles());
+    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     ma20S = chart.addLineSeries({ color: sc.ma20, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma50S = chart.addLineSeries({ color: sc.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
@@ -921,16 +913,14 @@
     var c = IC.live.cfg();
     if (c.provider === 'yahoo') { setLiveUI('', t('marketModeHist'), t('marketMetaHistoricalUse')); return; }
     IC.live.start(SYM, 'btc', applyLiveQuote, function (err) {
-      var reason = err && err.message;
-      setLiveUI('delay', t('marketModeFallback'), reason ? (t('marketMetaFallback') + ' — ' + reason) : t('marketMetaFallback'));
+      setLiveUI('delay', t('marketModeFallback'), t('marketMetaFallback'));
     });
   }
   function refreshLive() {
     var c = IC.live.cfg();
     if (c.provider === 'yahoo') { setLiveUI('', t('marketModeHist'), t('marketMetaHistoricalUse')); return; }
     IC.live.quote(SYM, 'btc').then(applyLiveQuote, function (err) {
-      var reason = err && err.message;
-      setLiveUI('delay', t('marketModeFallback'), reason ? (t('marketMetaFallback') + ' — ' + reason) : t('marketMetaFallback'));
+      setLiveUI('delay', t('marketModeFallback'), t('marketMetaFallback'));
     });
   }
   function doFetch() {
@@ -1084,19 +1074,7 @@
   var lastBtcDca = null;
   function drawBtcDcaChart(r) {
     lastBtcDca = r;
-    var s = r.series, W = 640, H = 220, pad = 8, n = s.length, val = [], con = [], i;
-    if (!n) return;
-    for (i = 0; i < n; i++) { val.push(s[i].value); con.push(s[i].contrib); }
-    var max = Math.max(val[n - 1], con[n - 1]) || 1;
-    var x = function (k) { return pad + k / Math.max(1, n - 1) * (W - 2 * pad); };
-    var y = function (v) { return pad + (1 - v / max) * (H - 2 * pad); };
-    function path(a) { var d = '', k; for (k = 0; k < a.length; k++) d += (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(a[k]).toFixed(1) + ' '; return d; }
-    var area = path(val) + 'L' + x(n - 1).toFixed(1) + ' ' + y(0).toFixed(1) + ' L' + x(0).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
-    var C = window.OmeChartTheme.get(), svg = '';
-    svg += '<path d="' + area + '" fill="' + C.series[1] + '" opacity="0.12"/>';
-    svg += '<path d="' + path(con) + '" fill="none" stroke="' + C.axis + '" stroke-width="1.6" stroke-dasharray="5 3"/>';
-    svg += '<path d="' + path(val) + '" fill="none" stroke="' + C.series[1] + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    $('dcaChart').innerHTML = svg;
+    IC.planChart($('dcaChart'), r.series.map(function (x) { return { cost: x.contrib, value: x.value }; }), { cost: t('dcaCapContrib'), gain: t('dcaCapTotal'), money: usd0 });
   }
   window.OmeChartTheme.onChange(function () { if (lastBtcDca && $('dcaOut').style.display !== 'none') drawBtcDcaChart(lastBtcDca); });
   function dcaYearTable(r) {

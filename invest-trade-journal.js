@@ -16,7 +16,7 @@
 
   var L = IC.i18n({
     th: {
-      crumbHome: 'การลงทุน', crumbHere: 'สมุดเทรด', pageTitle: 'สมุดเทรด + สถิติ',
+      crumbHome: 'การลงทุน', crumbHere: 'สมุดเทรด', pageTitle: 'สมุดเทรด',
       tabAll: 'ทั้งหมด', tabTh: 'หุ้นไทย', tabUs: 'หุ้นต่างประเทศ', tabBtc: 'Bitcoin',
       jMarketLabel: 'ตลาด', mTh: 'หุ้นไทย', mUs: 'หุ้นต่างประเทศ', mBtc: 'Bitcoin',
       jSymLabel: 'หุ้น', jEntryLabel: 'ราคาเข้า', jExitLabel: 'ราคาออก', jSharesLabel: 'จำนวนหุ้น', jQtyBtcLabel: 'จำนวน BTC', jAddBtn: 'บันทึกไม้', jDelTitle: 'ลบ',
@@ -26,7 +26,7 @@
       jThMarket: 'ตลาด', jThSym: 'สินทรัพย์', jThEntry: 'เข้า', jThExit: 'ออก', jThQty: 'จำนวน', jThResult: 'ผล'
     },
     en: {
-      crumbHome: 'Investing', crumbHere: 'Trade Journal', pageTitle: 'Trade Journal + Stats',
+      crumbHome: 'Investing', crumbHere: 'Trade Journal', pageTitle: 'Trade journal',
       tabAll: 'All', tabTh: 'Thai stocks', tabUs: 'Global stocks', tabBtc: 'Bitcoin',
       jMarketLabel: 'Market', mTh: 'Thai stocks', mUs: 'Global stocks', mBtc: 'Bitcoin',
       jSymLabel: 'Stock', jEntryLabel: 'Entry price', jExitLabel: 'Exit price', jSharesLabel: 'Shares', jQtyBtcLabel: 'BTC amount', jAddBtn: 'Log Trade', jDelTitle: 'Delete',

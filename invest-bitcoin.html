@@ -25,7 +25,7 @@
 <style>
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500}
-.market-livebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;border-radius:var(--ome-radius-md);background:var(--ome-surface-2);font-size:var(--ome-fs-sm)}
+.market-livebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:var(--ome-fs-sm)}
 .market-live-dot{width:8px;height:8px;border-radius:50%;background:var(--ome-text-3);flex:none}
 .market-live-dot.live{background:var(--ome-ok)}
 .market-live-dot.delay{background:var(--ome-warn)}
@@ -52,11 +52,10 @@
 .company-card .cname{font-weight:700}
 .chart-toolbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
 .tg-group{display:flex;gap:6px;flex-wrap:wrap}
-.lw-legend{font-size:var(--ome-fs-xs);font-weight:600;min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
+.lw-legend{font-size:var(--ome-fs-sm);color:var(--iv-mut);min-height:1.35em;display:flex;flex-wrap:wrap;gap:2px 12px;font-variant-numeric:tabular-nums}
 .lw-legend span{white-space:nowrap}
 .lw-chart{width:100%;height:300px}
 .lw-rsi{width:100%;height:110px}
-.sw-up{background:var(--ome-chart-up)}.sw-dn{background:var(--ome-chart-down)}
 .fx-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-left:4px}
 .sell-levels{list-style:none;margin:8px 0 0;padding:0}
 .sell-levels li{padding:7px 0;border-top:1px dashed var(--ome-border)}
@@ -84,55 +83,55 @@
 <main class="page">
   <nav class="crumb"><a href="invest.html" data-i18n="navInvest">การลงทุน</a><span>›</span>Bitcoin</nav>
 
-  <div class="page-head"><h1 data-i18n="pageTitle">Bitcoin — ตัวช่วยเข้า/ออก + ออม</h1></div>
+  <div class="page-head"><h1 data-i18n="pageTitle">Bitcoin</h1></div>
 
   <div class="stack">
 
   <!-- STEP 1: ราคา -->
   <div class="card">
-    <h2><span class="step">1</span> <span data-i18n="step1Title">ราคา BTC-USD ตอนนี้</span></h2>
+    <h2><span data-i18n="step1Title">ราคาตอนนี้</span></h2>
     <div class="frow">
-      <div class="field"><label data-i18n="lblPriceNow">ราคาตอนนี้ (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
-      <div class="field"><label data-i18n="lblHi">ราคาสูงสุดของรอบ</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
-      <div class="field"><label data-i18n="lblLo">ราคาต่ำสุดของรอบ</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+      <div class="field"><label data-i18n="lblPriceNow">ราคา (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
+      <div class="field"><label data-i18n="lblHi">สูงสุด 3 เดือน</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+      <div class="field"><label data-i18n="lblLo">ต่ำสุด 3 เดือน</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
     </div>
     <div class="mini" id="priceFx"></div>
     <div class="market-livebar" id="marketLiveBar" aria-live="polite">
       <span class="market-live-dot" id="marketLiveDot"></span>
-      <b id="marketLiveLabel" data-i18n="marketModeHist">โหมดข้อมูล: ย้อนหลัง</b>
+      <b id="marketLiveLabel" data-i18n="marketModeHist">ราคาย้อนหลัง</b>
       <span id="marketLiveMeta"></span>
       <button class="btn sm" id="marketRefresh" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="marketRefreshBtn">รีเฟรช</span></button>
-      <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่าข้อมูลตลาด</span></button>
+      <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่า</span></button>
     </div>
     <div class="status" id="fetchStatus"></div>
     <div class="actions">
-      <button class="btn" id="fetchBtn" type="button" data-i18n="fetchBtn">ลองดึงราคา</button>
-      <button class="btn primary" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมินให้หน่อย</button>
-      <button class="btn" id="demoBtn" type="button" data-i18n="demoBtn">ดูกราฟตัวอย่าง (ฝึกอ่าน)</button>
+      <button class="btn" id="fetchBtn" type="button" data-i18n="fetchBtn">ดึงราคา</button>
+      <button class="btn primary" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมิน</button>
+      <button class="btn" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
     </div>
     <details class="disclosure">
-      <summary data-i18n="pasteSummary">วางราคาย้อนหลังเอง (ทางเลือก)</summary>
+      <summary data-i18n="pasteSummary">วางราคาย้อนหลังเอง</summary>
       <div class="disclosure-body">
         <textarea class="textarea" id="pasteBox" rows="3" placeholder="64500 64800 65200 64700 65900 66100 ..."></textarea>
         <button class="btn sm" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button>
       </div>
     </details>
     <details class="disclosure">
-      <summary data-i18n="fxSummary">แปลงเป็นเงินบาท (ทางเลือก)</summary>
+      <summary data-i18n="fxSummary">แปลงเป็นเงินบาท</summary>
       <div class="disclosure-body">
         <div class="frow">
-          <div class="field"><label data-i18n="fxRateLbl">อัตราแลกเปลี่ยน <span class="unit" data-i18n="fxRateUnit">(บาทต่อ 1 USD)</span></label><input type="number" id="fxRate" inputmode="decimal" step="0.01" placeholder="เช่น 36.00" data-i18n-placeholder="fxRatePh"></div>
+          <div class="field"><label data-i18n="fxRateLbl">อัตราแลกเปลี่ยน</label><input type="number" id="fxRate" inputmode="decimal" step="0.01" placeholder="เช่น 36.00" data-i18n-placeholder="fxRatePh"></div>
           <button class="btn sm" id="fxFetchBtn" type="button" data-i18n="fxFetchBtn">ดึงอัตราปัจจุบัน</button>
         </div>
         <div class="status" id="fxStatus"></div>
-        <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowChkLbl">แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้</span></label>
+        <label class="scan-filter"><input type="checkbox" id="fxShowChk"> <span data-i18n="fxShowChkLbl">แสดงเงินบาทในหน้านี้</span></label>
       </div>
     </details>
   </div>
 
   <!-- ไฟจราจร -->
   <div class="card" id="lightCard" style="display:none">
-    <h2 data-i18n="lightTitle">ไฟจราจร</h2>
+    <h2 data-i18n="lightTitle">ถูก/แพงตอนนี้ไหม</h2>
     <div class="light gray" id="light">
       <div class="bulb" id="bulb"></div>
       <div><div class="verdict" id="verdict">—</div><div class="why" id="why"></div></div>
@@ -145,7 +144,7 @@
 
   <!-- ดัชนีความกลัว-ความโลภ -->
   <div class="card">
-    <h2><span data-i18n="fngTitle">ดัชนีความกลัว-ความโลภ (Fear &amp; Greed)</span></h2>
+    <h2><span data-i18n="fngTitle">ดัชนีความกลัว-โลภ</span></h2>
     <div><span class="badge wrap" id="fngBadge" style="display:none"></span></div>
     <div class="fng-wrap" id="fngWrap">
       <div class="fng-num" id="fngNum">—</div>
@@ -171,8 +170,8 @@
         <button class="tf" data-tf="252" type="button" data-i18n="tf1y">1ปี</button>
       </div>
       <div class="tg-group" id="tgGroup">
-        <button class="chip tg on" data-tg="ma20" type="button" data-i18n="tgMa20">เฉลี่ย 20</button>
-        <button class="chip tg on" data-tg="ma50" type="button" data-i18n="tgMa50">เฉลี่ย 50</button>
+        <button class="chip tg on" data-tg="ma20" type="button"><i class="ln c4"></i><span data-i18n="tgMa20">เฉลี่ย 20</span></button>
+        <button class="chip tg on" data-tg="ma50" type="button"><i class="ln c1"></i><span data-i18n="tgMa50">เฉลี่ย 50</span></button>
         <button class="chip tg on" data-tg="vol" type="button">Volume</button>
         <button class="chip tg" data-tg="rsi" type="button">RSI</button>
       </div>
@@ -180,12 +179,6 @@
     <div class="lw-legend" id="lwLegend"></div>
     <div class="lw-chart" id="lwChart"></div>
     <div class="lw-rsi" id="lwRsi" style="display:none"></div>
-    <div class="chart-cap">
-      <span><i class="sw-up"></i><span data-i18n="chartCapUp">แท่งขึ้น</span></span>
-      <span><i class="sw-dn"></i><span data-i18n="chartCapDown">แท่งลง</span></span>
-      <span><i class="c4"></i><span data-i18n="chartCapMa20">เฉลี่ย 20 วัน</span></span>
-      <span><i class="c1"></i><span data-i18n="chartCapMa50">เฉลี่ย 50 วัน</span></span>
-    </div>
   </div>
 
   <!-- สรุปราคาบิตคอยน์ด้วย AI -->
@@ -198,15 +191,15 @@
 
   <!-- STEP 2: คุมเงิน -->
   <div class="card">
-    <h2><span class="step">2</span> <span data-i18n="step2Title">ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน</span></h2>
+    <h2><span data-i18n="step2Title">ซื้อได้เท่าไร</span></h2>
     <div class="frow">
       <div class="field"><label data-i18n="lblCapital">เงินลงทุนทั้งพอร์ต (USD)</label><input type="number" id="capital" inputmode="numeric" placeholder="เช่น 10000" data-i18n-placeholder="phCapital" value="10000"></div>
-      <div class="field"><label data-i18n="lblRiskPct">ยอมเสี่ยงต่อไม้ <span class="unit" data-i18n="unitPctPortfolio">(% ของพอร์ต)</span></label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="1"></div>
+      <div class="field"><label data-i18n="lblRiskPct">ยอมเสี่ยงต่อไม้ (%)</label><input type="number" id="riskPct" inputmode="decimal" step="0.1" value="1"></div>
     </div>
     <div class="frow">
       <div class="field"><label data-i18n="lblEntry">ราคาเข้าซื้อ (USD)</label><input type="number" id="entry" inputmode="decimal" step="0.01" placeholder="= ราคาตอนนี้" data-i18n-placeholder="phEntry"></div>
-      <div class="field"><label data-i18n="lblStop">ราคาตัดขาดทุน (Stop)</label><input type="number" id="stop" inputmode="decimal" step="0.01" placeholder="แนะนำอัตโนมัติ" data-i18n-placeholder="phStop"></div>
-      <div class="field"><label data-i18n="lblComm">ค่าคอมฯ <span class="unit" data-i18n="unitPctPerTrade">(% ต่อครั้ง)</span></label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.25"></div>
+      <div class="field"><label data-i18n="lblStop">ราคาตัดขาดทุน</label><input type="number" id="stop" inputmode="decimal" step="0.01" placeholder="แนะนำอัตโนมัติ" data-i18n-placeholder="phStop"></div>
+      <div class="field"><label data-i18n="lblComm">ค่าคอมฯ (%)</label><input type="number" id="comm" inputmode="decimal" step="0.001" value="0.25"></div>
     </div>
     <div class="actions">
       <button class="btn primary" id="calcBtn" type="button" data-i18n="calcBtn">คำนวณ</button>
@@ -223,9 +216,9 @@
 
   <!-- เช็กลิสต์ก่อนเข้าไม้ -->
   <div class="card">
-    <h2 data-i18n="checklistTitle">ตรวจก่อนเข้าไม้ — ควรซื้อไหม?</h2>
+    <h2 data-i18n="checklistTitle">ตรวจก่อนซื้อ</h2>
     <div id="chkForm">
-      <div class="yn-row" data-key="noLeverage"><span data-i18n="chkNoLeverage">ยืนยันว่าเทรด spot เท่านั้น ไม่ใช้เลเวอเรจ/มาร์จิ้น</span>
+      <div class="yn-row" data-key="noLeverage"><span data-i18n="chkNoLeverage">เทรด spot เท่านั้น ไม่ใช้เลเวอเรจ/มาร์จิ้น</span>
         <div class="segmented yn-btns"><button class="yn-btn" data-val="yes" type="button" data-i18n="ynYes">ใช่</button><button class="yn-btn" data-val="no" type="button" data-i18n="ynNo">ยัง</button></div></div>
     </div>
     <div><button class="btn" id="checkBtn" type="button" data-i18n="checkBtn">ตรวจเช็กลิสต์</button></div>
@@ -237,7 +230,7 @@
 
   <!-- พอร์ต -->
   <div class="card">
-    <h2 data-i18n="pfTitle">พอร์ต Bitcoin ของฉัน</h2>
+    <h2 data-i18n="pfTitle">พอร์ต Bitcoin</h2>
     <div class="frow">
       <div class="field"><label data-i18n="lblPfQty">จำนวน BTC</label><input type="number" id="pfQty" inputmode="decimal" step="0.000001" placeholder="0.05"></div>
       <div class="field"><label data-i18n="lblPfCost">ราคาต้นทุน/BTC</label><input type="number" id="pfCost" inputmode="decimal" step="0.01" placeholder="65000"></div>
@@ -248,30 +241,24 @@
 
   <!-- ออม Bitcoin แบบ DCA -->
   <div class="card">
-    <h2 data-i18n="dcaTitle">ออม Bitcoin แบบ DCA (ทางเลือกความเสี่ยงต่ำกว่า)</h2>
+    <h2 data-i18n="dcaTitle">แผนออม Bitcoin</h2>
     <div class="frow">
-      <div class="field"><label data-i18n="lblDcaPmt">ออมเดือนละ <span class="unit">(USD)</span></label><input type="number" id="dcaPmt" inputmode="numeric" value="100"></div>
-      <div class="field"><label data-i18n="lblDcaStart">ราคา BTC เริ่มต้น <span class="unit">(USD)</span></label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" placeholder="รอราคาวันนี้…" data-i18n-placeholder="phDcaStart"></div>
-      <div class="field"><label data-i18n="lblDcaYears">วางแผนล่วงหน้า <span class="unit">(ปี)</span></label><input type="number" id="dcaYears" inputmode="numeric" value="5"></div>
-      <div class="field"><label data-i18n="lblDcaCagr">สมมติราคาโตเฉลี่ย <span class="unit">(%/ปี)</span></label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="15"></div>
+      <div class="field"><label data-i18n="lblDcaPmt">ออมเดือนละ (USD)</label><input type="number" id="dcaPmt" inputmode="numeric" value="100"></div>
+      <div class="field"><label data-i18n="lblDcaStart">ราคา BTC เริ่มต้น (USD)</label><input type="number" id="dcaStart" inputmode="decimal" step="0.01" placeholder="รอราคาวันนี้…" data-i18n-placeholder="phDcaStart"></div>
+      <div class="field"><label data-i18n="lblDcaYears">ระยะเวลา (ปี)</label><input type="number" id="dcaYears" inputmode="numeric" value="5"></div>
+      <div class="field"><label data-i18n="lblDcaCagr">ราคาโตเฉลี่ย (%/ปี)</label><input type="number" id="dcaCagr" inputmode="decimal" step="0.1" value="15"></div>
     </div>
     <div><button class="btn primary" id="dcaBtn" type="button" data-i18n="dcaCalcBtn">คำนวณแผน</button></div>
 
     <div id="dcaOut" style="display:none">
       <div class="kpi-grid">
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaContribLabel">เงินที่ลงทั้งหมด</div><div class="kpi-value" id="dcaContrib">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaContribLabel">เงินที่ใส่</div><div class="kpi-value" id="dcaContrib">—</div></div>
         <div class="kpi"><div class="kpi-label" data-i18n="dcaQtyLabel">BTC สะสม</div><div class="kpi-value grow" id="dcaQty">—</div><div class="mini" id="dcaSats"></div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaValueLabel">มูลค่าประมาณสิ้นแผน</div><div class="kpi-value" id="dcaValue">—</div></div>
-        <div class="kpi"><div class="kpi-label" data-i18n="dcaGainLabel">กำไร/ขาดทุนจากราคาที่เปลี่ยน</div><div class="kpi-value" id="dcaGain">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaValueLabel">มูลค่าปลายทาง</div><div class="kpi-value" id="dcaValue">—</div></div>
+        <div class="kpi"><div class="kpi-label" data-i18n="dcaGainLabel">กำไร/ขาดทุน</div><div class="kpi-value" id="dcaGain">—</div></div>
       </div>
-      <div class="chart-wrap">
-        <svg class="chart" id="dcaChart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>
-        <div class="chart-cap">
-          <span><i class="c2"></i><span data-i18n="dcaCapTotal">มูลค่ารวม</span></span>
-          <span><i class="mute"></i><span data-i18n="dcaCapContrib">เงินที่ใส่ (ต้นทุน)</span></span>
-        </div>
-      </div>
-      <details class="disclosure"><summary data-i18n="dcaYrSummary">ดูตารางรายปี</summary><div class="disclosure-body" style="overflow-x:auto"><div id="dcaYrTable"></div></div></details>
+      <div class="iv-chart" id="dcaChart"></div>
+      <details class="disclosure"><summary data-i18n="dcaYrSummary">ตารางรายปี</summary><div class="disclosure-body" style="overflow-x:auto"><div id="dcaYrTable"></div></div></details>
     </div>
   </div>
 

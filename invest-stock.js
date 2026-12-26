@@ -330,7 +330,7 @@
   "liveAsOf": "สด · {source} · {time}",
   "pxAsOf": "ราคา {day} · อัปเดต {age}",
   "rngAria": "ต่ำสุด {lo} สูงสุด {hi} ตอนนี้ {price}",
-  "rngCap": "ช่วงราคาปิด {days} วันล่าสุด",
+  "rngCap": "{days} วัน",
   "cancelBtn": "ยกเลิก",
   "manualTitle": "กรอกราคาเอง",
   "toolsHead": "เครื่องมือ",
@@ -360,9 +360,9 @@
   "priceHiLabel": "ราคาสูงสุดของรอบ",
   "priceLoLabel": "ราคาต่ำสุดของรอบ",
   "periodPh": "ช่วง 3 เดือน",
-  "liveModeHistorical": "โหมดข้อมูล: ย้อนหลัง",
+  "liveModeHistorical": "ราคาย้อนหลัง",
   "refreshBtn": "รีเฟรช",
-  "marketSettingsBtn": "ตั้งค่าข้อมูลตลาด",
+  "marketSettingsBtn": "ตั้งค่า",
   "analyzeBtn": "ประเมินให้หน่อย",
   "demoBtn": "กราฟตัวอย่าง",
   "pasteSummary": "วางราคาปิดย้อนหลัง",
@@ -374,32 +374,28 @@
   "tf1y": "1ปี",
   "tgMa20": "เฉลี่ย 20",
   "tgMa50": "เฉลี่ย 50",
-  "capUp": "แท่งขึ้น",
-  "capDn": "แท่งลง",
-  "capMa20": "เฉลี่ย 20 วัน",
-  "capMa50": "เฉลี่ย 50 วัน",
   "techDetailsSummary": "รายละเอียดทางเทคนิค",
   "aiSumTitle": "สรุปหุ้นด้วย AI",
   "aiSumBtn": "สรุปให้หน่อย",
-  "step2Title": "คำนวณขนาดไม้และจุดขาย",
+  "step2Title": "ซื้อได้เท่าไร",
   "capitalLabel": "เงินลงทุนทั้งพอร์ต (บาท)",
   "capitalLabel_us": "เงินลงทุนทั้งพอร์ต (USD)",
   "capitalPh": "เช่น 100000",
   "capitalPh_us": "เช่น 10000",
   "riskPctLabel": "ยอมเสี่ยงต่อไม้",
-  "unitPctPortfolio": "(% ของพอร์ต)",
+  "unitPctPortfolio": "(%)",
   "entryLabel": "ราคาเข้าซื้อ (บาท)",
   "entryLabel_us": "ราคาเข้าซื้อ (USD)",
   "entryPh": "= ราคาตอนนี้",
-  "stopLabel": "ราคาตัดขาดทุน (Stop)",
+  "stopLabel": "ราคาตัดขาดทุน",
   "stopPh": "แนะนำอัตโนมัติ",
   "commLabel": "ค่าคอมฯ",
-  "unitPctPerTrade": "(% ต่อครั้ง)",
+  "unitPctPerTrade": "(%)",
   "commMinLabel": "ค่าคอมฯ ขั้นต่ำ",
   "unitBahtPerDay": "(บาท/วัน)",
   "calcBtn": "คำนวณ",
   "saveToPortfolioBtn": "บันทึกเข้าพอร์ต",
-  "checklistTitle": "ตรวจก่อนเข้าไม้ — ควรซื้อไหม?",
+  "checklistTitle": "ตรวจก่อนซื้อ",
   "checkBtn": "ตรวจเช็กลิสต์",
   "pfSymLabel": "ชื่อหุ้น",
   "pfSharesLabel": "จำนวนหุ้น",
@@ -411,13 +407,13 @@
   "pfDelTitle": "ลบ",
   "stockNewsDefault": "ข่าว",
   "oppdayLinkText": "Opportunity Day",
-  "liveReal": "สด / Real-time",
-  "liveFallback": "สำรอง",
+  "liveReal": "สด",
+  "liveFallback": "ย้อนหลัง",
   "liveNoConn": "ใช้ราคาย้อนหลัง",
-  "liveYahooMeta": "ใช้ Yahoo สำหรับกราฟย้อนหลัง",
-  "liveModePrefix": "โหมดข้อมูล: ",
+  "liveYahooMeta": "Yahoo",
+  "liveModePrefix": "ราคา",
   "updatedAt": "อัปเดต ",
-  "liveHistorical": "ย้อนหลัง / Historical",
+  "liveHistorical": "ย้อนหลัง",
   "typeSymFirst": "พิมพ์ชื่อย่อหุ้นก่อน เช่น PTT",
   "typeSymFirst_us": "พิมพ์ชื่อย่อหุ้นก่อน เช่น AAPL",
   "fetchingData": "กำลังดึงข้อมูล {sym}…",
@@ -572,7 +568,7 @@
   "fxRatePh": "เช่น 36.00",
   "unitBahtPerUsd": "(บาทต่อ 1 USD)",
   "fxFetchBtn": "ดึงอัตราปัจจุบัน",
-  "fxShowLabel": "แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้",
+  "fxShowLabel": "แสดงเงินบาทในหน้านี้",
   "fxFetching": "กำลังดึงอัตราแลกเปลี่ยน…",
   "fxFromYahoo": "อัตราจาก Yahoo Finance (THB=X) · เมื่อสักครู่",
   "fxUsingSaved": "ดึงสดไม่ได้ — ใช้อัตราที่บันทึกไว้ ({age})",
@@ -620,7 +616,7 @@
   "liveAsOf": "Live · {source} · {time}",
   "pxAsOf": "Price of {day} · updated {age}",
   "rngAria": "Low {lo}, high {hi}, now {price}",
-  "rngCap": "Closing range, last {days} days",
+  "rngCap": "{days} days",
   "cancelBtn": "Cancel",
   "manualTitle": "Enter prices myself",
   "toolsHead": "Tools",
@@ -651,9 +647,9 @@
   "priceLoLabel": "Period low",
   "periodPh": "Last 3 months",
   "periodPh_us": "3-month range",
-  "liveModeHistorical": "Data mode: Historical",
+  "liveModeHistorical": "Historical prices",
   "refreshBtn": "Refresh",
-  "marketSettingsBtn": "Market Data Settings",
+  "marketSettingsBtn": "Settings",
   "analyzeBtn": "Analyze It",
   "analyzeBtn_us": "Analyze it for me",
   "demoBtn": "Sample chart",
@@ -668,37 +664,33 @@
   "tf1y": "1yr",
   "tgMa20": "MA 20",
   "tgMa50": "MA 50",
-  "capUp": "Up candle",
   "capUp_us": "Up bar",
-  "capDn": "Down candle",
   "capDn_us": "Down bar",
-  "capMa20": "20-day average",
   "capMa20_us": "20-day MA",
-  "capMa50": "50-day average",
   "capMa50_us": "50-day MA",
   "techDetailsSummary": "Technical details",
   "aiSumTitle": "AI Stock Summary",
   "aiSumBtn": "Summarize It",
-  "step2Title": "Position size and exit prices",
+  "step2Title": "How much to buy",
   "capitalLabel": "Total portfolio capital (THB)",
   "capitalLabel_us": "Total portfolio capital (USD)",
   "capitalPh": "e.g. 100000",
   "capitalPh_us": "e.g. 10000",
   "riskPctLabel": "Risk per trade",
-  "unitPctPortfolio": "(% of portfolio)",
+  "unitPctPortfolio": "(%)",
   "entryLabel": "Entry price (THB)",
   "entryLabel_us": "Entry price (USD)",
   "entryPh": "= current price",
-  "stopLabel": "Stop-loss price",
+  "stopLabel": "Stop price",
   "stopPh": "Suggested automatically",
   "stopPh_us": "Auto-suggested",
   "commLabel": "Commission",
-  "unitPctPerTrade": "(% per trade)",
+  "unitPctPerTrade": "(%)",
   "commMinLabel": "Minimum commission",
   "unitBahtPerDay": "(THB/day)",
   "calcBtn": "Calculate",
   "saveToPortfolioBtn": "Save to Portfolio",
-  "checklistTitle": "Pre-Trade Checklist — Should You Buy?",
+  "checklistTitle": "Pre-buy check",
   "checkBtn": "Run Checklist",
   "pfSymLabel": "Ticker",
   "pfSharesLabel": "Shares",
@@ -710,13 +702,13 @@
   "pfDelTitle": "Delete",
   "stockNewsDefault": "News",
   "oppdayLinkText": "Opportunity Day",
-  "liveReal": "Live / Real-time",
-  "liveFallback": "Fallback",
+  "liveReal": "live",
+  "liveFallback": "historical",
   "liveNoConn": "Using historical prices",
-  "liveYahooMeta": "Using Yahoo for historical charts",
-  "liveModePrefix": "Data mode: ",
+  "liveYahooMeta": "Yahoo",
+  "liveModePrefix": "Prices: ",
   "updatedAt": "updated ",
-  "liveHistorical": "Historical",
+  "liveHistorical": "historical",
   "typeSymFirst": "Type a ticker first, e.g. PTT",
   "typeSymFirst_us": "Type a ticker first, e.g. AAPL",
   "fetchingData": "Fetching {sym} data…",
@@ -897,7 +889,7 @@
   "fxRatePh": "e.g. 36.00",
   "unitBahtPerUsd": "(baht per 1 USD)",
   "fxFetchBtn": "Fetch current rate",
-  "fxShowLabel": "Show baht-equivalent amounts (≈ ฿) on this page",
+  "fxShowLabel": "Show THB on this page",
   "fxFetching": "Fetching exchange rate…",
   "fxFromYahoo": "Rate from Yahoo Finance (THB=X) · just now",
   "fxUsingSaved": "Live fetch failed — using saved rate ({age})",
@@ -980,12 +972,12 @@
   var CT = window.OmeChartTheme;
   function serie() { var c = CT.get(); return { up: c.up, down: c.down, ma20: c.series[3], ma50: c.series[0], rsi: c.series[6] }; }
   function volColored(arr) {
-    var c = CT.get(), u = CT.alpha(c.up, 0.5), d = CT.alpha(c.down, 0.5);
-    return arr.map(function (b) { return { time: b.time, value: b.value, color: b.up ? u : d }; });
+    var c = CT.alpha(CT.get().axis, 0.35);
+    return arr.map(function (b) { return { time: b.time, value: b.value, color: c }; });
   }
   function chartWidth(el) { return Math.max(240, (el && (el.clientWidth || el.offsetWidth)) || (el && el.parentElement && el.parentElement.clientWidth) || 320); }
   function baseOpts(w, h) {
-    var o = CT.lightweight();
+    var o = IC.paperChart();
     o.width = w; o.height = h;
     o.localization = { locale: 'en-US' };
     o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true;
@@ -1053,9 +1045,9 @@
   }
   function recolor() {
     if (!chart) return;
-    var sc = serie(), base = CT.lightweight();
+    var sc = serie(), base = IC.paperChart();
     chart.applyOptions(base);
-    candle.applyOptions(CT.candles());
+    candle.applyOptions(IC.paperCandles());
     ma20S.applyOptions({ color: sc.ma20 }); ma50S.applyOptions({ color: sc.ma50 });
     var s = Math.max(0, fullData.ohlc.length - curTF);
     volS.setData(volColored(fullData.vol.slice(s)));
@@ -1070,8 +1062,8 @@
     var el = $('lwChart'); el.innerHTML = '';
     chart = LWC.createChart(el, baseOpts(chartWidth(el), 300));
     var sc = serie();
-    candle = chart.addCandlestickSeries(Object.assign({ borderVisible: false }, CT.candles()));
-    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+    candle = chart.addCandlestickSeries(IC.paperCandles());
+    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     ma20S = chart.addLineSeries({ color: sc.ma20, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma50S = chart.addLineSeries({ color: sc.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });

@@ -565,7 +565,7 @@
       if (ph && !el.value) {
         var cs = getComputedStyle(el);
         PH_CTX.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-        var need = PH_CTX.measureText(ph).width, avail = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        var need = PH_CTX.measureText(ph).width, avail = el.offsetWidth - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); // ไม่ใช้ clientWidth: Chromium หัก padding ของ input ไปแล้ว จะหักซ้ำ
         if (need > avail + 0.5) bad.push({ sel: selector(el), text: ph.slice(0, 60), kind: 'placeholderClip', need: Math.round(need), avail: Math.round(avail) });
       }
     });

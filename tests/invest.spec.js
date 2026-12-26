@@ -882,7 +882,7 @@ test.describe('หน้าภาพรวม invest.html', () => {
     await expect(row(page, 'AOT')).toContainText('กรอกเอง');
     await expect(row(page, 'K-RMF')).toContainText('กรอกเอง');
     await expect(row(page, 'สะสมมูลค่า')).toContainText('ราคาทุน');
-    await expect(page.locator('#allocBody circle')).toHaveCount(8);
+    await expect(page.locator('#allocBody .allocrow')).toHaveCount(8);
     // ตัดแล้ว: AI ลอย, ป๊อปอัพ iframe, ช่องค้นหา, Health, รายการที่ต้องทำ, เครื่องมือด่วน
     for (const sel of ['#aiFab', '#toolModalFrame', '#heroSearch', '#healthRing', '#tasksBody', '.qbtn', 'iframe']) await expect(page.locator(sel)).toHaveCount(0);
     // แตะแถว = หน้าของตัวนั้น
@@ -892,6 +892,22 @@ test.describe('หน้าภาพรวม invest.html', () => {
     // หน้าวันนี้ยอดเดียวกัน
     await page.goto('/index.html'); await page.waitForSelector('#investBody [data-i=total]');
     await expect(page.locator('#investBody [data-i=total]')).toHaveText('฿296,250');
+  });
+
+  test('กราฟแผนออม: แท่งละปี · เงินที่ใส่+กำไร · ปีที่ขาดทุนเป็นกรอบประ · แตะอ่านค่า · ปีไม่เต็มก็มีแท่ง', async ({ page }) => {
+    await openHub(page);
+    const r = await page.evaluate(() => {
+      const el = document.createElement('div'); el.className = 'iv-chart'; el.style.width = '300px'; document.querySelector('main').appendChild(el);
+      const m = Array.from({ length: 30 }, (_, i) => ({ cost: (i + 1) * 100, value: (i + 1) * (i < 12 ? 80 : 150) }));
+      window.InvestCore.planChart(el, m, { cost: 'ใส่', gain: 'กำไร' });
+      const h = (c) => [...el.querySelectorAll('rect.' + c)].map((x) => +x.getAttribute('height'));
+      const b = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerdown', { clientX: b.left + 1, clientY: b.top + 50 }));
+      return { cost: h('cost'), gain: h('gain'), loss: h('loss'), tip: el.querySelector('.tip').textContent };
+    });
+    expect([r.cost.length, r.gain.length, r.loss.length]).toEqual([3, 2, 1]);
+    expect(r.loss[0] / r.cost[0]).toBeCloseTo(0.25, 1); // ปีแรก ใส่ 1,200 เหลือ 960
+    expect(r.gain[1] / r.cost[2]).toBeCloseTo(0.5, 1); // ปีสุดท้าย ใส่ 3,000 ได้ 4,500
+    expect(r.tip).toContain('฿960'); expect(r.tip).toContain('฿1,200'); expect(r.tip).toContain('−฿240');
   });
 
   test('ไม่มี FX → ฿237,850 + ป้าย · ช่วงกราฟจำใน ui.chartRange · เขียน snapshot เดียวกับหน้าวันนี้', async ({ page }) => {

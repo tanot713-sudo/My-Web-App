@@ -26,23 +26,23 @@
     th: {
       delTitle: 'ลบ',
       navInvest: 'การลงทุน', pageTitleShort: 'ลงทุนทำธุรกิจ',
-      pageTitle: 'ลงทุนทำธุรกิจ — เช็กความพร้อม + จุดคุ้มทุน',
-      ideasTitle: 'ไอเดียอ้างอิง (แรงบันดาลใจ)',
-      ideaBackBtn: '← กลับไปดูไอเดียทั้งหมด',
-      calcTitle: 'เครื่องคำนวณจุดคุ้มทุน',
+      pageTitle: 'ลงทุนทำธุรกิจ',
+      ideasTitle: 'ไอเดีย',
+      ideaBackBtn: 'ไอเดียทั้งหมด',
+      calcTitle: 'จุดคุ้มทุน',
       lblStartup: 'เงินลงทุนเริ่มต้น', lblFixed: 'ต้นทุนคงที่ต่อเดือน', lblPrice: 'ราคาขายเฉลี่ย/หน่วย',
-      lblVar: 'ต้นทุนผันแปร/หน่วย', lblVol: 'ปริมาณขายที่คาดหวัง/เดือน',
+      lblVar: 'ต้นทุนผันแปร/หน่วย', lblVol: 'ขายได้/เดือน',
       calcBtn: 'คำนวณ',
       lblProfitUnit: 'กำไรต่อหน่วย', lblBreakeven: 'จุดคุ้มทุน', unitPerMonth: 'หน่วย/เดือน',
       lblProjected: 'กำไร/ขาดทุนคาดการณ์', subProjected: 'ต่อเดือน ที่ปริมาณคาดหวัง', lblPayback: 'ระยะเวลาคืนทุน',
       fromFirstUnit: 'ตั้งแต่หน่วยแรก', immediate: 'ทันที', months: '{n} เดือน',
-      chkTitle: 'เช็กลิสต์ "พร้อมเริ่มหรือยัง?"',
-      chkEmergency: 'มีเงินสำรองฉุกเฉินอย่างน้อย 3–6 เดือนของค่าใช้จ่าย (ไม่นับเงินที่จะเอามาลงทุน) แล้ว',
-      chkContract: 'เช็คสัญญาจ้างงานปัจจุบันเรื่องข้อห้ามแข่งขัน (non-compete) และผลประโยชน์ทับซ้อนแล้ว',
-      chkTime: 'มีเวลาจริงเพียงพอต่อสัปดาห์ นอกเหนือจากงานประจำ',
-      chkLicense: 'ธุรกิจนี้ไม่ต้องมีใบอนุญาต/คุณสมบัติเฉพาะ หรือมีครบแล้ว (เช่น ใบอนุญาตขายอาหาร ตั๋ววิชาชีพ)',
+      chkTitle: 'พร้อมเริ่มหรือยัง',
+      chkEmergency: 'มีเงินสำรองฉุกเฉิน 3–6 เดือน แยกจากเงินลงทุน',
+      chkContract: 'สัญญาจ้างไม่ห้ามทำธุรกิจนี้',
+      chkTime: 'มีเวลาพอนอกงานประจำ',
+      chkLicense: 'มีใบอนุญาตครบ หรือไม่ต้องใช้',
       ynYes: 'ใช่', ynNo: 'ยัง', lblOwnCapital: 'ทุนที่มีอยู่จริงตอนนี้', phOwnCapital: 'เช่น 25000', chkBtn: 'ตรวจเช็กลิสต์',
-      logTitle: 'บันทึกไอเดียที่กำลังพิจารณา',
+      logTitle: 'ไอเดียที่กำลังพิจารณา',
       lblIdeaName: 'ชื่อไอเดีย', phIdeaName: 'เช่น ขายขนม', addBtn: 'บันทึกไอเดียนี้',
       logEmptyDefault: 'ยังไม่มีไอเดียที่บันทึก',
       logThIdea: 'ไอเดีย', logThStartup: 'ลงทุนเริ่มต้น', logThBreakeven: 'คุ้มทุน(หน่วย/ด)', logThPayback: 'คืนทุน(ด)', logThProjected: 'กำไรคาด/ด',
@@ -54,7 +54,7 @@
       zeroVolNoProfit: 'ปริมาณขายที่คาดเป็น 0 — ยังไม่มีกำไร',
       belowBreakeven: 'ปริมาณขายที่คาด ({vol} หน่วย) ยังไม่ถึงจุดคุ้มทุน ({be} หน่วย) — ขาดทุน ~{loss}/เดือนที่ปริมาณนี้',
       thinMargin: 'คุ้มทุนพอดีๆ (เกินจุดคุ้มทุน {pct}%) กำไรเล็กน้อย เผื่อความผันผวนของยอดขายไม่ค่อยได้',
-      goodMargin: 'ปริมาณขายที่คาดเกินจุดคุ้มทุนพอสมควร (+{pct}%) มีกันชนไว้บ้าง',
+      goodMargin: 'เกินจุดคุ้มทุน {pct}%',
       alertIdeaName: 'ใส่ชื่อไอเดียก่อน', alertPriceInCalc: 'กรอกราคาขายเฉลี่ยต่อหน่วยในเครื่องคำนวณด้านบนก่อน',
       chkCapUnknown: 'ทุนเริ่มต้นครอบคลุมไหม — กรอกเงินลงทุนเริ่มต้น (การ์ดด้านบน) และทุนที่มีอยู่จริงก่อน',
       chkCapOk: 'ทุนที่มีอยู่จริง ({own}) ครอบคลุมเงินลงทุนเริ่มต้น ({startup})',
@@ -67,23 +67,23 @@
     en: {
       delTitle: 'Delete',
       navInvest: 'Investing', pageTitleShort: 'Starting a Business',
-      pageTitle: 'Starting a Business — Readiness Check + Break-even Point',
-      ideasTitle: 'Reference Ideas (Inspiration)',
-      ideaBackBtn: '← Back to all ideas',
-      calcTitle: 'Break-even Calculator',
+      pageTitle: 'Start a business',
+      ideasTitle: 'Ideas',
+      ideaBackBtn: 'All ideas',
+      calcTitle: 'Break-even',
       lblStartup: 'Startup capital', lblFixed: 'Fixed cost per month', lblPrice: 'Average selling price/unit',
-      lblVar: 'Variable cost/unit', lblVol: 'Expected sales volume/month',
+      lblVar: 'Variable cost/unit', lblVol: 'Sales/month',
       calcBtn: 'Calculate',
       lblProfitUnit: 'Profit per unit', lblBreakeven: 'Break-even point', unitPerMonth: 'units/month',
       lblProjected: 'Projected profit/loss', subProjected: 'per month, at expected volume', lblPayback: 'Payback period',
       fromFirstUnit: 'From the first unit', immediate: 'Immediately', months: '{n} months',
-      chkTitle: 'Checklist: "Are You Ready to Start?"',
-      chkEmergency: "You already have an emergency fund of at least 3–6 months of expenses (not counting the money you'd invest)",
-      chkContract: 'You have checked your current employment contract for non-compete clauses and conflicts of interest',
-      chkTime: 'You have genuinely enough time per week, outside of your regular job',
-      chkLicense: 'This business needs no license/specific qualification, or you already have it all (e.g. a food-selling license, a professional license)',
+      chkTitle: 'Ready to start?',
+      chkEmergency: "3–6 months of emergency cash, separate from this money",
+      chkContract: 'My employment contract allows it',
+      chkTime: 'Enough time outside my job',
+      chkLicense: 'Licences in place, or not needed',
       ynYes: 'Yes', ynNo: 'Not yet', lblOwnCapital: 'Capital you actually have now', phOwnCapital: 'e.g. 25000', chkBtn: 'Check the checklist',
-      logTitle: 'Log of Ideas You\'re Considering',
+      logTitle: 'Ideas under review',
       lblIdeaName: 'Idea name', phIdeaName: 'e.g. online snacks', addBtn: 'Save this idea',
       logEmptyDefault: 'No ideas logged yet',
       logThIdea: 'Idea', logThStartup: 'Startup capital', logThBreakeven: 'Break-even (units/mo)', logThPayback: 'Payback (mo)', logThProjected: 'Projected profit/mo',
@@ -95,7 +95,7 @@
       zeroVolNoProfit: 'Expected sales volume is 0 — no profit yet',
       belowBreakeven: 'The expected sales volume ({vol} units) does not yet reach the break-even point ({be} units) — a loss of ~{loss}/month at this volume',
       thinMargin: 'Just about breaking even (exceeding break-even by {pct}%), a small profit that leaves little buffer for sales volatility',
-      goodMargin: 'Expected sales volume exceeds break-even by a fair margin (+{pct}%), giving you some buffer',
+      goodMargin: '{pct}% above break-even',
       alertIdeaName: 'Enter an idea name first', alertPriceInCalc: 'Enter the average selling price per unit in the calculator above first',
       chkCapUnknown: 'Does your starting capital cover it? — enter the startup capital (card above) and the capital you actually have first',
       chkCapOk: 'The capital you actually have ({own}) covers the startup capital ({startup})',
@@ -275,7 +275,7 @@
 
   function ideaDetailHtml(idea) {
     var html = '<button class="btn sm" id="bzIdeaBack" type="button">' + t('ideaBackBtn') + '</button>';
-    html += '<div class="idea-detail-head"><span class="ic">' + idea.icon + '</span><div><b>' + L(idea.title) + '</b><div class="mini">' + L(idea.tagline) + '</div></div></div>';
+    html += '<div class="idea-detail-head"><div><b>' + L(idea.title) + '</b><div class="mini">' + L(idea.tagline) + '</div></div></div>';
     idea.phases.forEach(function (ph, i) {
       html += '<div class="phase-h">' + (i + 1) + '. ' + L(PHASE_NAMES[i]) + '</div>' + toolListHtml(ph.tools);
     });
@@ -286,7 +286,7 @@
   function renderIdeaList() {
     var html = '<div class="idea-grid">';
     IDEAS.forEach(function (idea) {
-      html += '<div class="idea-card" data-id="' + idea.id + '"><span class="ic">' + idea.icon + '</span><b>' + L(idea.title) + '</b>' + L(idea.tagline) + '</div>';
+      html += '<button type="button" class="btn idea-card" data-id="' + idea.id + '">' + L(idea.title) + '</button>';
     });
     html += '</div>';
     $('bzIdeaListWrap').innerHTML = html;

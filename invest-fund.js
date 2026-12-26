@@ -23,39 +23,37 @@
   var L = IC.i18n({
     th: {
       crumbHome: 'การลงทุน', tabTh: 'กองทุนไทย', tabGlobal: 'กองทุนต่างประเทศ',
-      pageTitleTh: 'กองทุนรวมไทย — วางแผน DCA + ประหยัดภาษี', pageTitleGl: 'กองทุน S&P500 — วางแผน DCA',
+      pageTitleTh: 'กองทุนไทย', pageTitleGl: 'กองทุนต่างประเทศ',
       delTitle: 'ลบ',
-      dcaTitle: 'แผนทยอยซื้อ (DCA)', accMLabel: 'ซื้อ "สะสมมูลค่า" /เดือน', divMLabel: 'ซื้อ "ปันผล" /เดือน',
-      yearsLabel: 'วางแผนล่วงหน้า', unitYears: '(ปี)', cagrLabel: 'ผลตอบแทนเฉลี่ย/ปี', unitPct: '(%)',
-      feeLabel: 'ค่าธรรมเนียมกองทุน/ปี', dyLabel: 'ปันผลของชนิดปันผล/ปี', calcPlanBtn: 'คำนวณแผน',
-      oContribLabel: 'เงินที่ลงทั้งหมด', oValueLabel: 'มูลค่ารวมโดยประมาณ', oGainLabel: 'กำไรจากการเติบโต', oGainSub: 'ยังไม่รวมภาษี/ค่าธรรมเนียมซื้อ',
+      dcaTitle: 'แผนทยอยซื้อ', accMLabel: 'สะสมมูลค่า/เดือน', divMLabel: 'ปันผล/เดือน',
+      yearsLabel: 'ระยะเวลา', unitYears: '(ปี)', cagrLabel: 'ผลตอบแทน/ปี', unitPct: '(%)',
+      feeLabel: 'ค่าธรรมเนียม/ปี', dyLabel: 'ปันผล/ปี', calcPlanBtn: 'คำนวณแผน',
+      oContribLabel: 'เงินที่ใส่', oValueLabel: 'มูลค่าปลายทาง', oGainLabel: 'กำไร',
       accColTitle: 'แบบสะสมมูลค่า', divColTitle: 'แบบปันผล',
-      lineInvested: 'ลงทั้งหมด', lineFinalValue: 'มูลค่าปลายทาง', lineDivReceived: 'ปันผลรับ', lineDivReceivedNote: '— (ทบในกอง)', lineDivCumulative: 'ปันผลรับสะสม',
-      chartValue: 'มูลค่ารวม', chartCost: 'เงินที่ใส่ (ต้นทุน)', viewYearTableSummary: 'ดูตารางรายปี',
-      taxTitle: 'คำนวณเงินลดหย่อนภาษี (RMF / SSF / Thai ESG)', txYearLabel: 'ปีภาษี (พ.ศ.)',
-      txIncomeLabel: 'เงินได้ต่อปี (เงินเดือน/ค่าจ้างรวมทั้งปี)', txIncomePh: 'เช่น 1000000',
-      txRmfLabel: 'ซื้อ RMF ปีนี้', txSsfLabel: 'ซื้อ SSF ปีนี้', txEsgLabel: 'ซื้อ Thai ESG ปีนี้', unitBaht: '(บาท)',
-      txOtherLabel: 'ลดหย่อนกลุ่มเกษียณอื่นที่ใช้ไปแล้ว', txOtherUnit: '(กบข./PVD ฯลฯ, บาท)',
-      taxCalcBtn: 'คำนวณภาษีที่ประหยัดได้', taxFromLogBtn: 'ใช้ยอดจากสมุดซื้อปีนี้', taxSimBtn: 'ไปหน้าภาษี (ถ้าซื้อเพิ่ม)',
-      txBeforeLabel: 'ภาษีก่อนซื้อกองทุนนี้', txAfterLabel: 'ภาษีหลังซื้อกองทุนนี้', txSavedLabel: 'ประหยัดภาษีได้',
-      viewMultiYearSummary: 'ดูแผนหลายปี (ลงทุนต่อเนื่อง)', txIncomeGrowthLabel: 'เงินได้เติบโตเฉลี่ย/ปี', txProjBtn: 'คำนวณแผนหลายปี',
-      riskTitle: 'ระดับความเสี่ยงกองทุน (1–8)',
+      lineInvested: 'ลงทั้งหมด', lineFinalValue: 'มูลค่าปลายทาง', lineDivReceived: 'ปันผลรับ', lineDivReceivedNote: 'ทบในกอง', lineDivCumulative: 'ปันผลรับสะสม',
+      chartValue: 'กำไร', chartCost: 'เงินที่ใส่', viewYearTableSummary: 'ตารางรายปี',
+      taxTitle: 'ลดหย่อนภาษี', txYearLabel: 'ปีภาษี',
+      txIncomeLabel: 'เงินได้ต่อปี', txIncomePh: 'เช่น 1000000',
+      txRmfLabel: 'RMF ปีนี้', txSsfLabel: 'SSF ปีนี้', txEsgLabel: 'Thai ESG ปีนี้', unitBaht: '(บาท)',
+      txOtherLabel: 'กบข./PVD ที่ใช้แล้ว', txOtherUnit: '(บาท)',
+      taxCalcBtn: 'คำนวณภาษี', taxFromLogBtn: 'ใช้ยอดจากสมุดซื้อ', taxSimBtn: 'ไปหน้าภาษี',
+      txBeforeLabel: 'ภาษีก่อนซื้อ', txAfterLabel: 'ภาษีหลังซื้อ', txSavedLabel: 'ประหยัดภาษีได้',
+      viewMultiYearSummary: 'แผนหลายปี', txIncomeGrowthLabel: 'เงินได้เติบโตเฉลี่ย/ปี', txProjBtn: 'คำนวณแผนหลายปี',
+      riskTitle: 'ระดับความเสี่ยงกองทุน',
       riskLabel1: 'ตลาดเงิน', riskLabel2: 'ตราสารหนี้ระยะสั้น', riskLabel3: 'ตราสารหนี้ทั่วไป', riskLabel4: 'ผสม (หุ้น+หนี้)',
       riskLabel5: 'หุ้นไทย/ต่างประเทศ', riskLabel6: 'หุ้นเฉพาะกลุ่ม/ประเทศเดียว', riskLabel7: 'ทองคำ/สินค้าโภคภัณฑ์', riskLabel8: 'อนุพันธ์/ทางเลือกซับซ้อน',
-      ddTitle: 'ตลาดย่อ = โอกาสเติมไม้ (ทางเลือก)', idxNowLabelTh: 'ดัชนี SET ตอนนี้', idxNowLabelGl: 'ดัชนี S&P500 ตอนนี้', idxAthLabel: 'จุดสูงสุดที่เคยทำ (ATH)', ddBtn: 'ดูคำแนะนำ',
-      tr10m: 'ย่อเล็ก', tr20m: 'ตลาดหมี', tr30m: 'ย่อแรง',
-      logTitle: 'สมุดซื้อจริงของฉัน', lgFundLabel: 'ชื่อกองทุน', lgCatLabel: 'ประเภท (เพื่อภาษี)', classField: 'ชนิด', classAcc: 'สะสมมูลค่า', classDiv: 'ปันผล',
+      ddTitle: 'ซื้อเพิ่มตอนตลาดย่อ', idxNowLabelTh: 'ดัชนี SET ตอนนี้', idxNowLabelGl: 'ดัชนี S&P500 ตอนนี้', idxAthLabel: 'จุดสูงสุด', ddBtn: 'ดูคำแนะนำ',
+      logTitle: 'สมุดซื้อ', lgFundLabel: 'ชื่อกองทุน', lgCatLabel: 'ประเภท', classField: 'ชนิด', classAcc: 'สะสมมูลค่า', classDiv: 'ปันผล',
       catGeneral: 'ทั่วไป', catRmf: 'RMF', catSsf: 'SSF', catEsg: 'Thai ESG',
       lgAmtLabel: 'เงินที่ซื้อ (บาท)', lgNavLabel: 'ราคา/หน่วย (NAV)', lgAddBtn: 'เพิ่ม',
       navNowLabel: 'NAV ปัจจุบัน', navNowPh: 'ราคา/หน่วย',
       lgEmptyDefault: 'ยังไม่มีรายการ',
-      elTitle: 'วันที่พร้อมขายแบบไม่เสียสิทธิ์ภาษี', elBirthYearLabel: 'ปีเกิด', elBirthYearUnit: '(ค.ศ. — เช็คเงื่อนไขอายุ 55 ปีของ RMF เท่านั้น)',
+      elTitle: 'วันที่ขายได้โดยไม่เสียสิทธิ์ภาษี', elBirthYearLabel: 'ปีเกิด', elBirthYearUnit: '(ค.ศ.)',
       alertMonthlyAmount: 'ใส่จำนวนเงินซื้อต่อเดือนอย่างน้อยหนึ่งชนิด',
-      oContribSub: '{amt} บาท/เดือน × {months} เดือน', oValueSub: 'ในอีก {years} ปี (สมมติ {cagr}%/ปี)',
       yrTableColYear: 'สิ้นปีที่', yrTableColContrib: 'เงินที่ใส่', yrTableColValue: 'มูลค่ารวม', yrTableColGain: 'กำไร', yrRowLabel: 'ปีที่ {n}',
-      ddNearAth: 'ตอนนี้ราคาใกล้จุดสูงสุด (ย่อ {dd}%) — DCA ปกติเดือนละ {base} พอ ไม่ต้องเร่งเติม',
-      ddNormal: 'ย่อลง <b>{dd}%</b> จากจุดสูงสุด — ยังถือว่าปกติ DCA ตามแผนเดือนละ {base}',
-      ddTierMsg: 'ย่อลง <b>{dd}%</b> จากจุดสูงสุด — ตามกฎที่ตั้งไว้ อาจเพิ่มเงินซื้อเดือนนี้เป็น <b>×{mult}</b> ≈ <b>{amt}</b> (ถ้ามีเงินสำรอง)',
+      ddNearAth: 'ย่อ {dd}% · ซื้อตามแผน {base}/เดือน',
+      ddNormal: 'ย่อ <b>{dd}%</b> · ซื้อตามแผน {base}/เดือน',
+      ddTierMsg: 'ย่อ <b>{dd}%</b> · ตามกฎ ซื้อ <b>×{mult}</b> ≈ <b>{amt}</b>',
       alertIncomeRequired: 'กรอกเงินได้ต่อปีให้ถูกต้องก่อน', txRulesMissing: 'โหลดกฎภาษีไม่ได้ — ลองเปิดหน้านี้ใหม่',
       txProjThYear: 'ปี', txProjThIncome: 'เงินได้สมมติ', txProjThSaved: 'ประหยัดภาษีปีนั้น', txProjThCum: 'สะสม',
       txSavedSubWithDeduction: 'ใช้สิทธิลดหย่อนเพิ่ม {ded} · ประหยัดเฉลี่ย {pct}% ของเงินที่ใส่', txSavedSubNone: 'ยังไม่ได้ใส่จำนวนซื้อ RMF/SSF/ESG',
@@ -64,51 +62,49 @@
       txCapNote: '{name} เกินสิทธิ (เพดาน {cap} หรือโดนเพดานกลุ่มเกษียณรวมกันไป) ส่วนเกินลดหย่อนไม่ได้',
       txCapNoteCombined: 'RMF+SSF+กลุ่มเกษียณอื่นที่กรอกไว้ รวมกันเกินเพดานกลุ่มเกษียณของปีนั้น',
       txNotAvail: 'ปีภาษีนี้ไม่มีสิทธิลดหย่อนรายการนี้',
-      lgGroupSummary: 'รวมซื้อ {amt} · {units} หน่วย · ต้นทุนเฉลี่ย {avg}/หน่วย', lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      lgGroupSummary: '{amt} · {units} หน่วย · เฉลี่ย {avg}', lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'วันที่', logThFund: 'กองทุน', logThClass: 'ชนิด', logThAmt: 'เงิน', logThNav: 'NAV', logThUnits: 'หน่วย',
       alertFundName: 'กรอกชื่อกองทุน', alertLgFields: 'กรอกเงินที่ซื้อ และราคา/หน่วย (NAV) ให้ครบ',
-      elReadyLabel: 'พร้อมขายแล้ว', elReadyDate: '1 ม.ค. {year}', elNeedsBirthYear: 'กรอกปีเกิดด้านล่างเพื่อเช็คเงื่อนไขอายุ 55 ปี',
+      elReadyLabel: 'พร้อมขายแล้ว', elReadyDate: '1 ม.ค. {year}', elNeedsBirthYear: 'ใส่ปีเกิดเพื่อตรวจอายุ 55 ปี',
       elEmptyDefault: 'ยังไม่มีรายการซื้อ RMF/SSF/Thai ESG ในสมุดซื้อ — บันทึกก่อนเพื่อดูวันครบกำหนดถือ',
-      elSsfNote: 'นับจากไม้แรกสุดที่บันทึกไว้ ({year}) — แต่ละไม้จริงมีเวลานับของตัวเอง นี่คือค่าประมาณแบบระมัดระวัง (ถือ 10 ปีปฏิทิน)',
-      elEsgNote: 'ใช้เกณฑ์ถือ {years} ปี ตามปีที่ซื้อไม้แรก ({year})',
-      elRmfNote: 'ต้องถือ ≥5 ปี (นับจากไม้แรก {year}) และอายุครบ 55 ปี · ระบบยังไม่เช็คว่าเว้นซื้อเกิน 1 ปีติดต่อกันหรือไม่ (เงื่อนไขต่อเนื่อง) ต้องดูเองด้วย',
+      elSsfNote: 'ถือ 10 ปี นับจากปี {year}',
+      elEsgNote: 'ถือ {years} ปี นับจากปี {year}',
+      elRmfNote: 'ถือ 5 ปี นับจากปี {year} และอายุครบ 55 · ห้ามเว้นซื้อเกิน 1 ปี (ตรวจเอง)',
       catFullRmf: 'RMF', catFullSsf: 'SSF', catFullEsg: 'Thai ESG'
     },
     en: {
       crumbHome: 'Investing', tabTh: 'Thai funds', tabGlobal: 'Global funds',
-      pageTitleTh: 'Thai Mutual Funds — DCA + Tax Savings Planner', pageTitleGl: 'S&P500 Fund — DCA Planner',
+      pageTitleTh: 'Thai funds', pageTitleGl: 'Global funds',
       delTitle: 'Delete',
-      dcaTitle: 'Dollar-Cost Averaging Plan (DCA)', accMLabel: 'Buy "Accumulation" /month', divMLabel: 'Buy "Dividend" /month',
-      yearsLabel: 'Plan ahead', unitYears: '(years)', cagrLabel: 'Average return/year', unitPct: '(%)',
-      feeLabel: 'Fund fee/year', dyLabel: 'Dividend class yield/year', calcPlanBtn: 'Calculate Plan',
-      oContribLabel: 'Total contributed', oValueLabel: 'Estimated total value', oGainLabel: 'Growth gain', oGainSub: 'Not yet including tax/purchase fees',
+      dcaTitle: 'Buying plan', accMLabel: 'Accumulating/month', divMLabel: 'Dividend/month',
+      yearsLabel: 'Period', unitYears: '(years)', cagrLabel: 'Return/yr', unitPct: '(%)',
+      feeLabel: 'Fee/yr', dyLabel: 'Dividend yield/yr', calcPlanBtn: 'Calculate Plan',
+      oContribLabel: 'Money in', oValueLabel: 'Final value', oGainLabel: 'Gain',
       accColTitle: 'Accumulation class', divColTitle: 'Dividend class',
-      lineInvested: 'Total invested', lineFinalValue: 'Final value', lineDivReceived: 'Dividends received', lineDivReceivedNote: '— (reinvested in fund)', lineDivCumulative: 'Cumulative dividends received',
-      chartValue: 'Total value', chartCost: 'Money contributed (cost)', viewYearTableSummary: 'View year-by-year table',
-      taxTitle: 'Calculate Tax Deduction (RMF / SSF / Thai ESG)', txYearLabel: 'Tax year (B.E.)',
-      txIncomeLabel: 'Income per year (salary/wages, full year)', txIncomePh: 'e.g. 1000000',
-      txRmfLabel: 'RMF bought this year', txSsfLabel: 'SSF bought this year', txEsgLabel: 'Thai ESG bought this year', unitBaht: '(baht)',
-      txOtherLabel: 'Other retirement deductions already used', txOtherUnit: '(GPF/PVD etc., baht)',
-      taxCalcBtn: 'Calculate Tax Savings', taxFromLogBtn: "Use this year's purchase log total", taxSimBtn: 'Open tax page (what if I buy more)',
-      txBeforeLabel: 'Tax before buying this fund', txAfterLabel: 'Tax after buying this fund', txSavedLabel: 'Tax saved',
-      viewMultiYearSummary: 'View multi-year plan (continued investing)', txIncomeGrowthLabel: 'Average income growth/year', txProjBtn: 'Calculate Multi-Year Plan',
-      riskTitle: 'Fund Risk Level (1–8)',
+      lineInvested: 'Total invested', lineFinalValue: 'Final value', lineDivReceived: 'Dividends received', lineDivReceivedNote: 'Reinvested', lineDivCumulative: 'Cumulative dividends received',
+      chartValue: 'Gain', chartCost: 'Money in', viewYearTableSummary: 'Yearly table',
+      taxTitle: 'Tax deduction', txYearLabel: 'Tax year',
+      txIncomeLabel: 'Annual income', txIncomePh: 'e.g. 1000000',
+      txRmfLabel: 'RMF this year', txSsfLabel: 'SSF this year', txEsgLabel: 'Thai ESG this year', unitBaht: '(baht)',
+      txOtherLabel: 'GPF/PVD already used', txOtherUnit: '(THB)',
+      taxCalcBtn: 'Calculate tax', taxFromLogBtn: "Use my purchase log", taxSimBtn: 'Open tax page',
+      txBeforeLabel: 'Tax before', txAfterLabel: 'Tax after', txSavedLabel: 'Tax saved',
+      viewMultiYearSummary: 'Multi-year plan', txIncomeGrowthLabel: 'Average income growth/year', txProjBtn: 'Calculate Multi-Year Plan',
+      riskTitle: 'Fund risk levels',
       riskLabel1: 'Money market', riskLabel2: 'Short-term fixed income', riskLabel3: 'General fixed income', riskLabel4: 'Mixed (equity+debt)',
       riskLabel5: 'Thai/foreign equity', riskLabel6: 'Sector/single-country equity', riskLabel7: 'Gold/commodities', riskLabel8: 'Derivatives/complex alternatives',
-      ddTitle: 'Market dip = a chance to add (optional)', idxNowLabelTh: 'SET index now', idxNowLabelGl: 'S&P500 index now', idxAthLabel: 'All-time high (ATH)', ddBtn: 'Get recommendation',
-      tr10m: 'Small dip', tr20m: 'Bear market', tr30m: 'Sharp dip',
-      logTitle: 'My Actual Purchase Log', lgFundLabel: 'Fund name', lgCatLabel: 'Category (for tax)', classField: 'Class', classAcc: 'Accumulation', classDiv: 'Dividend',
+      ddTitle: 'Buying the dip', idxNowLabelTh: 'SET index now', idxNowLabelGl: 'S&P500 index now', idxAthLabel: 'All-time high', ddBtn: 'Get recommendation',
+      logTitle: 'Purchase log', lgFundLabel: 'Fund name', lgCatLabel: 'Type', classField: 'Class', classAcc: 'Accumulation', classDiv: 'Dividend',
       catGeneral: 'General', catRmf: 'RMF', catSsf: 'SSF', catEsg: 'Thai ESG',
       lgAmtLabel: 'Amount purchased (baht)', lgNavLabel: 'Price/unit (NAV)', lgAddBtn: 'Add',
       navNowLabel: 'Current NAV', navNowPh: 'Price/unit',
       lgEmptyDefault: 'No entries yet',
-      elTitle: 'Sell-Without-Losing-Tax-Benefit Date', elBirthYearLabel: 'Birth year', elBirthYearUnit: "(C.E. — only used to check RMF's age-55 condition)",
+      elTitle: 'Tax-safe sell dates', elBirthYearLabel: 'Birth year', elBirthYearUnit: "(CE)",
       alertMonthlyAmount: 'Enter a monthly purchase amount for at least one class',
-      oContribSub: '{amt} baht/month × {months} months', oValueSub: 'in {years} more years (assuming {cagr}%/year)',
       yrTableColYear: 'End of year', yrTableColContrib: 'Contributed', yrTableColValue: 'Total value', yrTableColGain: 'Gain', yrRowLabel: 'Year {n}',
-      ddNearAth: 'The price is currently near its all-time high (dip {dd}%) — a normal DCA of {base}/month is enough, no need to add extra',
-      ddNormal: 'Down <b>{dd}%</b> from the all-time high — still considered normal, DCA as planned at {base}/month',
-      ddTierMsg: 'Down <b>{dd}%</b> from the all-time high — per the rule you set, consider increasing this month\'s purchase to <b>×{mult}</b> ≈ <b>{amt}</b> (if you have reserve funds)',
+      ddNearAth: 'Down {dd}% · stay on plan, {base}/month',
+      ddNormal: 'Down <b>{dd}%</b> · stay on plan, {base}/month',
+      ddTierMsg: 'Down <b>{dd}%</b> · by the rule, buy <b>×{mult}</b> ≈ <b>{amt}</b>',
       alertIncomeRequired: 'Enter a valid income per year first', txRulesMissing: 'Could not load the tax rules — try reopening this page',
       txProjThYear: 'Year', txProjThIncome: 'Assumed income', txProjThSaved: 'Tax saved that year', txProjThCum: 'Cumulative',
       txSavedSubWithDeduction: 'Using {ded} extra deduction · saving an average of {pct}% of the amount contributed', txSavedSubNone: "You haven't entered an RMF/SSF/ESG purchase amount yet",
@@ -117,14 +113,14 @@
       txCapNote: '{name} exceeds the allowance (the {cap} cap, or the combined retirement-group cap was hit) — the excess is not deductible',
       txCapNoteCombined: 'RMF+SSF+other retirement deductions entered together exceed the retirement-group cap for that year',
       txNotAvail: 'This deduction is not available in this tax year',
-      lgGroupSummary: 'Total bought {amt} · {units} units · average cost {avg}/unit', lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      lgGroupSummary: '{amt} · {units} units · avg {avg}', lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'Date', logThFund: 'Fund', logThClass: 'Class', logThAmt: 'Amount', logThNav: 'NAV', logThUnits: 'Units',
       alertFundName: 'Enter the fund name', alertLgFields: 'Please fill in the amount purchased and price/unit (NAV)',
-      elReadyLabel: 'Ready to sell', elReadyDate: 'Jan 1, {year}', elNeedsBirthYear: 'Enter your birth year below to check the age-55 condition',
+      elReadyLabel: 'Ready to sell', elReadyDate: 'Jan 1, {year}', elNeedsBirthYear: 'Enter birth year to check age 55',
       elEmptyDefault: 'No RMF/SSF/Thai ESG purchases in your log yet — log one first to see the holding due date',
-      elSsfNote: 'Counted from the earliest logged purchase ({year}) — each individual purchase actually has its own count; this is a conservative estimate (10 calendar-year hold)',
-      elEsgNote: 'Using the {years}-year hold rule based on the year of the first purchase ({year})',
-      elRmfNote: 'Must hold ≥5 years (counted from the first purchase in {year}) and reach age 55 · the system does not yet check whether you skipped buying for more than 1 consecutive year (a continuity condition) — you must verify this yourself',
+      elSsfNote: 'Hold 10 years from {year}',
+      elEsgNote: 'Hold {years} years from {year}',
+      elRmfNote: 'Hold 5 years from {year} and reach 55 · never skip over 1 year (check yourself)',
       catFullRmf: 'RMF', catFullSsf: 'SSF', catFullEsg: 'Thai ESG'
     }
   });
@@ -161,14 +157,14 @@
     function inp(id, v, step) { return '<input class="input" type="number" id="' + p + id + '" inputmode="' + (step ? 'decimal' : 'numeric') + '"' + (step ? ' step="' + step + '"' : '') + ' value="' + v + '">'; }
     function f(id, k, unit, v, step) { return '<div class="field"><label for="' + p + id + '"><span data-i18n="' + k + '"></span>' + (unit ? ' <span class="unit" data-i18n="' + unit + '"></span>' : '') + '</label>' + inp(id, v, step) + '</div>'; }
     return '<div class="card"><h2 data-i18n="dcaTitle"></h2>' +
-      '<div class="frow">' + f('accM', 'accMLabel', '', d.accM) + f('divM', 'divMLabel', '', d.divM) + f('years', 'yearsLabel', 'unitYears', d.years) + '</div>' +
-      '<div class="frow">' + f('cagr', 'cagrLabel', 'unitPct', d.cagr, '0.1') + f('fee', 'feeLabel', 'unitPct', d.fee, '0.01') + f('dy', 'dyLabel', 'unitPct', d.dy, '0.1') + '</div>' +
+      '<div class="frow">' + f('accM', 'accMLabel', '', d.accM) + f('divM', 'divMLabel', '', d.divM) + f('years', 'yearsLabel', 'unitYears', d.years) +
+        f('cagr', 'cagrLabel', 'unitPct', d.cagr, '0.1') + f('fee', 'feeLabel', 'unitPct', d.fee, '0.01') + f('dy', 'dyLabel', 'unitPct', d.dy, '0.1') + '</div>' +
       '<div><button class="btn primary" id="' + p + 'calcBtn" type="button" data-i18n="calcPlanBtn"></button></div>' +
       '<div id="' + p + 'planOut" style="display:none">' +
         '<div class="kpi-grid">' +
-          '<div class="kpi"><div class="kpi-label" data-i18n="oContribLabel"></div><div class="kpi-value" id="' + p + 'oContrib">—</div><div class="sub" id="' + p + 'oContribSub"></div></div>' +
-          '<div class="kpi"><div class="kpi-label" data-i18n="oValueLabel"></div><div class="kpi-value grow" id="' + p + 'oValue">—</div><div class="sub" id="' + p + 'oValueSub"></div></div>' +
-          '<div class="kpi"><div class="kpi-label" data-i18n="oGainLabel"></div><div class="kpi-value" id="' + p + 'oGain">—</div>' + (m.key === 'th' ? '<div class="sub" data-i18n="oGainSub"></div>' : '') + '</div>' +
+          '<div class="kpi"><div class="kpi-label" data-i18n="oContribLabel"></div><div class="kpi-value" id="' + p + 'oContrib">—</div></div>' +
+          '<div class="kpi"><div class="kpi-label" data-i18n="oValueLabel"></div><div class="kpi-value grow" id="' + p + 'oValue">—</div></div>' +
+          '<div class="kpi"><div class="kpi-label" data-i18n="oGainLabel"></div><div class="kpi-value" id="' + p + 'oGain">—</div></div>' +
         '</div>' +
         '<div class="cmp">' +
           '<div class="col acc"><h3 data-i18n="accColTitle"></h3>' +
@@ -180,8 +176,7 @@
             '<div class="line"><span data-i18n="lineFinalValue"></span><span class="v" id="' + p + 'dV">—</span></div>' +
             '<div class="line"><span data-i18n="lineDivCumulative"></span><span class="v" id="' + p + 'dCash">—</span></div></div>' +
         '</div>' +
-        '<div class="chart-wrap"><svg class="chart" id="' + p + 'chart" viewBox="0 0 640 220" preserveAspectRatio="none"></svg>' +
-          '<div class="chart-cap"><span><i class="c1"></i><span data-i18n="chartValue"></span></span><span><i class="mute"></i><span data-i18n="chartCost"></span></span></div></div>' +
+        '<div class="iv-chart" id="' + p + 'chart"></div>' +
         '<details class="disclosure"><summary data-i18n="viewYearTableSummary"></summary><div class="disclosure-body" style="overflow-x:auto"><div id="' + p + 'yrTable"></div></div></details>' +
       '</div></div>';
   }
@@ -194,7 +189,7 @@
         '<button class="btn sm" id="' + p + 'ddBtn" type="button" data-i18n="ddBtn"></button></div>' +
       '<div id="' + p + 'ddOut" style="font-size:13.5px;margin-top:10px;display:none"></div>' +
       '<div class="tranche" id="' + p + 'tranche">' + Calc.DRAWDOWN_TIERS.map(function (x, i) {
-        return '<div class="tr-box" data-dd="' + x.dd + '"><div class="d">−' + x.dd + '%</div><div class="m" data-i18n="tr' + x.dd + 'm"></div><div class="x">×' + x.x + '</div></div>';
+        return '<div class="tr-box" data-dd="' + x.dd + '"><div class="d">−' + x.dd + '%</div><div class="x">×' + x.x + '</div></div>';
       }).join('') + '</div></div>';
   }
   function logCard(m) {
@@ -216,8 +211,8 @@
     return '<div class="card"><h2 data-i18n="taxTitle"></h2>' +
       '<div class="frow"><div class="field"><label for="txYear" data-i18n="txYearLabel"></label><select id="txYear"></select></div>' +
         '<div class="field" style="flex:1 1 260px"><label for="txIncome" data-i18n="txIncomeLabel"></label><input class="input" type="number" id="txIncome" inputmode="numeric" min="0" data-i18n-placeholder="txIncomePh"></div></div>' +
-      '<div class="frow">' + f('txRmf', 'txRmfLabel', 'unitBaht', 0, ' data-row="rmf"') + f('txSsf', 'txSsfLabel', 'unitBaht', 0, ' data-row="ssf"') + f('txEsg', 'txEsgLabel', 'unitBaht', 0, ' data-row="thaiEsg"') + '</div>' +
-      '<div class="frow">' + f('txOther', 'txOtherLabel', 'txOtherUnit', 0, ' style="flex:1 1 260px"') + '</div>' +
+      '<div class="frow">' + f('txRmf', 'txRmfLabel', 'unitBaht', 0, ' data-row="rmf"') + f('txSsf', 'txSsfLabel', 'unitBaht', 0, ' data-row="ssf"') + f('txEsg', 'txEsgLabel', 'unitBaht', 0, ' data-row="thaiEsg"') +
+        f('txOther', 'txOtherLabel', 'txOtherUnit', 0, ' style="flex:1 1 260px"') + '</div>' +
       '<div class="actions"><button class="btn primary" id="txBtn" type="button" data-i18n="taxCalcBtn"></button>' +
         '<button class="btn sm" id="txFromLogBtn" type="button" data-i18n="taxFromLogBtn"></button>' +
         '<a class="btn sm ghost" id="txSimLink" href="tax.html#sim" data-i18n="taxSimBtn"></a></div>' +
@@ -244,19 +239,8 @@
   var chartPlans = {};
   function drawChart(m, pl) {
     chartPlans[m.key] = pl;
-    var s = pl.acc.series, W = 640, H = 220, pad = 8, n = s.length, val = [], con = [], i;
-    if (!n) return;
-    for (i = 0; i < n; i++) { val.push(pl.acc.series[i].bal + pl.div.series[i].bal); con.push(pl.acc.series[i].contrib + pl.div.series[i].contrib); }
-    var max = Math.max(val[n - 1], con[n - 1]) || 1;
-    var x = function (k) { return pad + k / Math.max(1, n - 1) * (W - 2 * pad); };
-    var y = function (v) { return pad + (1 - v / max) * (H - 2 * pad); };
-    function path(a) { var d = '', k; for (k = 0; k < a.length; k++) d += (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(a[k]).toFixed(1) + ' '; return d; }
-    var area = path(val) + 'L' + x(n - 1).toFixed(1) + ' ' + y(0).toFixed(1) + ' L' + x(0).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
-    var C = window.OmeChartTheme.get(), svg = '';
-    svg += '<path d="' + area + '" fill="' + C.series[0] + '" opacity="0.10"/>';
-    svg += '<path d="' + path(con) + '" fill="none" stroke="' + C.axis + '" stroke-width="1.6" stroke-dasharray="5 3"/>';
-    svg += '<path d="' + path(val) + '" fill="none" stroke="' + C.series[0] + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    $(m.p + 'chart').innerHTML = svg;
+    var s = pl.acc.series, d = pl.div.series;
+    IC.planChart($(m.p + 'chart'), s.map(function (r, i) { return { cost: r.contrib + d[i].contrib, value: r.bal + d[i].bal }; }), { cost: t('chartCost'), gain: t('chartValue') });
   }
   function yearTable(pl) {
     var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('yrTableColYear')) + '</th><th>' + esc(t('yrTableColContrib')) + '</th><th>' + esc(t('yrTableColValue')) + '</th><th>' + esc(t('yrTableColGain')) + '</th></tr></thead><tbody>';
@@ -277,9 +261,7 @@
     var pl = Calc.fundPlan(o);
     g('planOut').style.display = 'block';
     g('oContrib').textContent = baht(pl.contribTotal);
-    g('oContribSub').textContent = t('oContribSub', { amt: fmt0(o.accM + o.divM), months: pl.months });
     g('oValue').textContent = baht(pl.valueTotal);
-    g('oValueSub').textContent = t('oValueSub', { years: fmt0(o.years), cagr: fmt(o.cagr, 1) });
     g('oGain').textContent = baht(pl.valueTotal - pl.contribTotal);
     g('aC').textContent = baht(pl.contribAcc); g('aV').textContent = baht(pl.acc.balance);
     g('dC').textContent = baht(pl.contribDiv); g('dV').textContent = baht(pl.div.balance); g('dCash').textContent = baht(pl.divCash);
@@ -402,7 +384,7 @@
   /* ══════ ระดับความเสี่ยง ══════ */
   function renderRiskScale() {
     var el = $('riskScale'); if (!el) return;
-    el.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n, i) { return '<div class="risk-seg" style="--n:' + n + '"><div class="n">' + (i + 1) + '</div><div>' + esc(t('riskLabel' + (i + 1))) + '</div></div>'; }).join('');
+    el.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n, i) { return '<div class="risk-seg" style="--n:' + n + '"><div class="n">' + (i + 1) + '</div><div>' + esc(t('riskLabel' + (i + 1))) + '</div><i></i></div>'; }).join('');
   }
 
   /* ══════ ภาษี — TaxCalc + tax-rules/*.json เท่านั้น ══════ */

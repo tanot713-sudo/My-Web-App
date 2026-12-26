@@ -168,20 +168,15 @@
     $('assetsBody').innerHTML = html || '<p class="empty-hint">' + esc(t(nw.rows.length ? 'clsEmpty' : 'assetsEmpty')) + '</p>';
   }
 
-  /* ── สัดส่วนตามประเภท (donut SVG สีจาก OmeChartTheme ตามลำดับ chart-1..8) ── */
+  /* ── สัดส่วนตามประเภท: แถวละชนิด แถบสีเดียวเรียงมากไปน้อย ── */
   function renderAlloc(c) {
     var body = $('allocBody'), nw = c.nw;
-    var parts = Calc.CLASSES.filter(function (k) { return nw.byClass[k].value > 0; });
+    var parts = Calc.CLASSES.filter(function (k) { return nw.byClass[k].value > 0; }).sort(function (a, b) { return nw.byClass[b].value - nw.byClass[a].value; });
     if (!parts.length || !(nw.total > 0)) { body.innerHTML = '<p class="empty-hint">' + esc(t('allocEmpty')) + '</p>'; return; }
-    var C = window.OmeChartTheme.get(), R = 15.9155, off = 0;
-    var arcs = parts.map(function (k) {
-      var p = nw.byClass[k].value / nw.total * 100, s = '<circle cx="18" cy="18" r="' + R + '" fill="none" stroke="' + C.series[Calc.CLASSES.indexOf(k)] + '" stroke-width="6" stroke-dasharray="' + p.toFixed(3) + ' ' + (100 - p).toFixed(3) + '" stroke-dashoffset="' + (-off).toFixed(3) + '" transform="rotate(-90 18 18)"/>';
-      off += p; return s;
+    body.innerHTML = parts.map(function (k) {
+      var p = (nw.byClass[k].value / nw.total * 100).toFixed(1) + '%';
+      return '<div class="allocrow"><span>' + esc(Calc.classLabel(k, lang())) + '</span><span class="v">' + p + '</span><i style="width:' + p + '"></i></div>';
     }).join('');
-    var rows = parts.map(function (k) {
-      return '<div class="allocrow"><span class="k"><i style="background:' + C.series[Calc.CLASSES.indexOf(k)] + '"></i>' + esc(Calc.classLabel(k, lang())) + '</span><span class="v">' + (nw.byClass[k].value / nw.total * 100).toFixed(1) + '%</span></div>';
-    }).join('');
-    body.innerHTML = '<div class="alloc"><svg viewBox="0 0 36 36" role="img" aria-label="' + esc(t('allocTitle')) + '">' + arcs + '</svg><div>' + rows + '</div></div>';
   }
 
   /* ── กราฟ snapshot ── */
@@ -192,12 +187,8 @@
     var hist = (Array.isArray(c.hist) ? c.hist : []).filter(function (r) { return r && typeof r.d === 'string' && isFinite(r.v); }).sort(function (a, b) { return a.d < b.d ? -1 : 1; });
     if (RANGE_DAYS[range]) { var cutoff = Calc.thaiDate(c.now - RANGE_DAYS[range] * 86400000); hist = hist.filter(function (r) { return r.d >= cutoff; }); }
     if (hist.length < 2) { body.innerHTML = '<p class="empty-hint">' + esc(t('chartEmpty')) + '</p>'; return; }
-    var vals = hist.map(function (h) { return h.v; }), min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    var rg = Math.max(1e-6, max - min), w = 620, h = 190, pad = 4, C = window.OmeChartTheme.get();
-    var pts = hist.map(function (x, i) { return (pad + i / (hist.length - 1) * (w - pad * 2)).toFixed(1) + ',' + (pad + (1 - (x.v - min) / rg) * (h - pad * 2)).toFixed(1); });
-    var first = hist[0], last = hist[hist.length - 1], day = function (r) { return esc(dateShort(new Date(r.d + 'T12:00:00').getTime())); };
-    body.innerHTML = '<div class="chartwrap"><div><span>' + baht(max) + '</span></div><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(t('chartTitle')) + '">' +
-      '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + C.accent + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span>' + baht(min) + '</span></div><div><span>' + day(first) + '</span><span>' + day(last) + '</span></div></div>';
+    if (!body.querySelector('.iv-chart')) body.innerHTML = '<div class="iv-chart"></div>';
+    IC.lineChart(body.firstChild, hist.map(function (r) { var ms = new Date(r.d + 'T12:00:00').getTime(); return { t: ms, v: r.v, label: dateShort(ms) }; }), { aria: t('chartTitle') });
   }
 
   function renderAll() {
@@ -239,7 +230,7 @@
     }).join('') : '<p class="empty-hint">' + esc(t('tickerEmpty')) + '</p>';
     if (g === 'thai') {
       var live = syms.filter(function (s) { return quotes.thai[s]; }).length;
-      $('tkStatus').textContent = live ? t('marketLive', { live: live, n: syms.length }) : t('marketNoLive');
+      $('tkStatus').textContent = live === syms.length ? '' : live ? t('marketLive', { live: live, n: syms.length }) : t('marketNoLive');
     }
   }
   function loadMarketGroup(g, force) {

@@ -17,7 +17,7 @@
  "base": {
   "th": {
    "delTitle": "ลบ",
-   "tiersCardTitle": "ข้อมูลสลากและตารางรางวัล (Prize Tiers)",
+   "tiersCardTitle": "ตารางรางวัล",
    "lblUnitPrice": "ราคาต่อหน่วย (บาท)",
    "lblUnitsHeld": "จำนวนหน่วยที่ถือ",
    "lblUnits": "จำนวนหน่วย",
@@ -28,8 +28,8 @@
    "freqTwiceLong": "ทุกเดือน (2 ครั้ง) — วันที่ 1 และ 16",
    "freqOnce": "ทุกเดือน (1 ครั้ง)",
    "freqTwice": "ทุกเดือน (2 ครั้ง)",
-   "lblGuarRate": "อัตราดอกเบี้ยรับประกัน/ปี (%) ",
-   "taxExemptLabel": "ดอกเบี้ย/เงินรางวัลได้รับยกเว้นภาษี (ยกเลิกติ๊กถ้ารุ่นที่ถือหักภาษี ณ ที่จ่าย 15%)",
+   "lblGuarRate": "ดอกเบี้ยรับประกัน/ปี (%)",
+   "taxExemptLabel": "ยกเว้นภาษี",
    "tierAddBtn": "เพิ่มระดับรางวัล",
    "calcBtn": "คำนวณค่าคาดหวัง",
    "lblDrawCount": "จำนวนงวดจับรางวัลทั้งหมด",
@@ -41,7 +41,7 @@
    "lblTotalReturnSub": "เงินต้น + ดอกเบี้ย + เงินรางวัล",
    "lblAnnPct": "อัตราผลตอบแทนคาดหวัง/ปี",
    "cmpTitle": "เทียบกับเงินฝากประจำ",
-   "lblDepRate": "อัตราดอกเบี้ยเงินฝากประจำที่จะเทียบ (%)",
+   "lblDepRate": "ดอกเบี้ยเงินฝาก (%)",
    "cmpBtn": "เทียบผลตอบแทน",
    "cmpColLottery": "สลากออมสิน (ค่าคาดหวัง)",
    "cmpColDeposit": "เงินฝากประจำ",
@@ -52,10 +52,10 @@
    "cmpSummary": "สรุป",
    "cmpDiffLotWins": "สลากออมสิน (ค่าคาดหวัง) ได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
    "cmpDiffDepWins": "เงินฝากประจำได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
-   "lgTitle": "สมุดสลากของฉัน + ติดตามผลจับรางวัล",
+   "lgTitle": "สมุดสลาก",
    "lblLotteryName": "ชื่อ/รุ่นสลาก",
-   "phLotteryName": "เช่น สลากออมสินพิเศษ 1 ปี",
-   "lblEvPerDraw": "ค่าคาดหวังต่อหน่วยต่องวด (บาท) ",
+   "phLotteryName": "เช่น ออมสิน 1 ปี",
+   "lblEvPerDraw": "ค่าคาดหวัง/หน่วย/งวด (บาท)",
    "addBtn": "บันทึก",
    "lgEmptyDefault": "ยังไม่มีรายการ",
    "lgEmptyAfterAdd": "ยังไม่มีรายการ",
@@ -70,9 +70,7 @@
    "statusRecorded": "บันทึกแล้ว",
    "statusPending": "รอบันทึกผล",
    "statusNotYet": "ยังไม่ถึงวันจับ",
-   "actualVsExpected": "ผลจริงสะสม {actual} เทียบค่าคาดหวังตามจำนวนงวดที่ผ่านมา ({n} งวด) {expected} — {compare}",
-   "compareAbove": "ได้มากกว่าค่าคาดหวัง",
-   "compareBelow": "ได้น้อยกว่าค่าคาดหวัง (ปกติมาก ผลรายบุคคลสุ่มต่างจาก EV ได้เสมอ)",
+   "actualVsExpected": "ได้จริง {actual} · คาดหวัง {expected} ({n} งวด)",
    "alertUnitPrice": "กรอกราคาต่อหน่วยให้ถูกต้อง",
    "alertUnitsHeld": "กรอกจำนวนหน่วยที่ถือให้ถูกต้อง",
    "alertDatesOrder": "กรอกวันที่ซื้อและวันครบกำหนดให้ถูกต้อง (ครบกำหนดต้องอยู่หลังวันที่ซื้อ)",
@@ -89,7 +87,7 @@
   },
   "en": {
    "delTitle": "Delete",
-   "tiersCardTitle": "Lottery Info and Prize Tiers",
+   "tiersCardTitle": "Prize table",
    "lblUnitPrice": "Price per unit (THB)",
    "lblUnitsHeld": "Units held",
    "lblUnits": "Units",
@@ -100,8 +98,8 @@
    "freqTwiceLong": "Monthly (twice) — the 1st and 16th",
    "freqOnce": "Monthly (once)",
    "freqTwice": "Monthly (twice)",
-   "lblGuarRate": "Guaranteed interest rate/year (%) ",
-   "taxExemptLabel": "Interest/prizes are tax-exempt (uncheck if your series has 15% withholding tax)",
+   "lblGuarRate": "Guaranteed interest/yr (%)",
+   "taxExemptLabel": "Tax-exempt",
    "tierAddBtn": "Add prize tier",
    "calcBtn": "Calculate expected value",
    "lblDrawCount": "Total number of draws",
@@ -113,7 +111,7 @@
    "lblTotalReturnSub": "Principal + interest + prize money",
    "lblAnnPct": "Expected annual return rate",
    "cmpTitle": "Compare with a Fixed Deposit",
-   "lblDepRate": "Fixed-deposit rate to compare against (%)",
+   "lblDepRate": "Deposit rate (%)",
    "cmpBtn": "Compare returns",
    "cmpColLottery": "Savings Lottery (Expected Value)",
    "cmpColDeposit": "Fixed Deposit",
@@ -124,10 +122,10 @@
    "cmpSummary": "Summary",
    "cmpDiffLotWins": "The savings lottery (expected value) earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
    "cmpDiffDepWins": "The fixed deposit earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
-   "lgTitle": "My Lottery Log + Draw Result Tracker",
+   "lgTitle": "Lottery log",
    "lblLotteryName": "Lottery name/series",
-   "phLotteryName": "e.g. Special 1-Year Savings Lottery",
-   "lblEvPerDraw": "Expected value per unit per draw (THB) ",
+   "phLotteryName": "e.g. GSB 1-year",
+   "lblEvPerDraw": "Expected value/unit/draw (THB)",
    "addBtn": "Log",
    "lgEmptyDefault": "No entries yet",
    "lgEmptyAfterAdd": "No entries yet",
@@ -142,9 +140,7 @@
    "statusRecorded": "Recorded",
    "statusPending": "Awaiting entry",
    "statusNotYet": "Not drawn yet",
-   "actualVsExpected": "Actual winnings so far {actual} vs. expected value for the draws elapsed ({n} draws) {expected} — {compare}",
-   "compareAbove": "above the expected value",
-   "compareBelow": "below the expected value (very normal — an individual's results always vary from EV)",
+   "actualVsExpected": "Won {actual} · expected {expected} ({n} draws)",
    "alertUnitPrice": "Enter a valid price per unit",
    "alertUnitsHeld": "Enter a valid number of units held",
    "alertDatesOrder": "Enter valid purchase and maturity dates (maturity must be after the purchase date)",
@@ -165,24 +161,24 @@
    "th": {
     "cmpColLottery": "สลากออมสิน (ค่าคาดหวัง)",
     "cmpDiffLotWins": "สลากออมสิน (ค่าคาดหวัง) ได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
-    "phLotteryName": "เช่น สลากออมสินพิเศษ 1 ปี"
+    "phLotteryName": "เช่น ออมสิน 1 ปี"
    },
    "en": {
     "cmpColLottery": "Savings Lottery (Expected Value)",
     "cmpDiffLotWins": "The savings lottery (expected value) earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
-    "phLotteryName": "e.g. Special 1-Year Savings Lottery"
+    "phLotteryName": "e.g. GSB 1-year"
    }
   },
   "baac": {
    "th": {
     "cmpColLottery": "สลาก ธ.ก.ส. (ค่าคาดหวัง)",
     "cmpDiffLotWins": "สลาก ธ.ก.ส. (ค่าคาดหวัง) ได้มากกว่า {v} ตลอด {n} ปี — ผลจริงรายบุคคลจะสุ่มต่างจากค่าคาดหวังนี้ได้มาก",
-    "phLotteryName": "เช่น สลากออมทรัพย์ ธ.ก.ส."
+    "phLotteryName": "เช่น ธ.ก.ส. 2 ปี"
    },
    "en": {
     "cmpColLottery": "BAAC Lottery (Expected Value)",
     "cmpDiffLotWins": "The BAAC lottery (expected value) earns {v} more over {n} years — an individual's actual result can vary a lot from this expected value",
-    "phLotteryName": "e.g. BAAC Savings Lottery Bond"
+    "phLotteryName": "e.g. BAAC 2-year"
    }
   }
  }
@@ -358,7 +354,7 @@
           '<td>' + (isPast ? '<input type="number" inputmode="decimal" class="input draw-input" data-ts="' + esc(r.ts) + '" data-key="' + key + '" value="' + val + '" placeholder="0">' : '<span style="color:var(--ome-text-2)">—</span>') + '</td></tr>';
       });
       html += '</tbody></table></div>';
-      html += '<div class="log-group-sub" style="margin-top:6px">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>', compare: esc(actualTotal >= expectedSoFar ? t('compareAbove') : t('compareBelow')) }) + '</div>';
+      html += '<div class="log-group-sub" style="margin-top:6px">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>' }) + '</div>';
     });
     box.innerHTML = html;
   }

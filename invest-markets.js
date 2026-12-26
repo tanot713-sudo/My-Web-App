@@ -17,14 +17,14 @@
 
   var L = IC.i18n({
     th: {
-      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ข้อมูล EOD (วันก่อนหน้า)', loadingDefault: 'กำลังโหลด…',
+      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ราคาปิดวันก่อน', loadingDefault: 'กำลังโหลด…',
       ohlcOpen: 'เปิด', ohlcHigh: 'สูง', ohlcLow: 'ต่ำ', ohlcClose: 'ปิด', ohlcChg: 'เปลี่ยนแปลง',
-      tf1m: '1เดือน', tf3m: '3เดือน', tf6m: '6เดือน', tf1y: '1ปี', chartCapUp: 'แท่งขึ้น', chartCapDown: 'แท่งลง',
-      histTitleDefault: 'ข้อมูลราคาย้อนหลัง', histTitleWithAsset: 'ข้อมูลราคา {label} — ล่าสุด {n} วัน',
+      tf1m: '1เดือน', tf3m: '3เดือน', tf6m: '6เดือน', tf1y: '1ปี',
+      histTitleDefault: 'ข้อมูลราคาย้อนหลัง', histTitleWithAsset: '{label} {n} วันล่าสุด',
       histThDate: 'วันที่', histThOpen: 'เปิด', histThHigh: 'สูง', histThLow: 'ต่ำ', histThClose: 'ปิด', histThChg: 'เปลี่ยนแปลง',
       fetchFailShort: 'ดึงไม่ได้', goldNoHistEmpty: 'ราคาทองไทยไม่มีข้อมูลย้อนหลังจากแหล่งฟรี', goldNoHistTitle: 'ราคาทองไทยไม่มีข้อมูลย้อนหลังจากแหล่งฟรี',
       goldLiveToday: 'ราคาสดวันนี้', goldStale: 'ดึงสดไม่ได้ — ใช้ราคาที่บันทึกไว้ล่าสุด', goldFail: 'ดึงราคาทองไทยไม่ได้ตอนนี้',
-      loadingChart: 'กำลังโหลดกราฟ…', seriesReal: 'ราคาจาก Yahoo Finance', seriesStale: 'ดึงสดไม่ได้ — ใช้ข้อมูลที่บันทึกไว้ล่าสุด',
+      loadingChart: 'กำลังโหลดกราฟ…', seriesReal: 'Yahoo Finance', seriesStale: 'ดึงสดไม่ได้ — ใช้ข้อมูลที่บันทึกไว้ล่าสุด',
       chartLibFail: 'โหลดไลบรารีกราฟไม่ได้ (ลองออนไลน์แล้วรีเฟรช)',
       seriesFail: 'ดึงข้อมูลไม่สำเร็จตอนนี้ — ลองรีเฟรชอีกครั้ง หรือเลือกสินทรัพย์อื่นก่อน',
       chartEmptyFail: 'ดึงกราฟไม่ได้ตอนนี้', histTitleFail: 'ดึงข้อมูลราคาย้อนหลังไม่ได้ตอนนี้',
@@ -36,7 +36,7 @@
       unitUsdthb: 'บาท/USD', unitGc: 'USD/ออนซ์', unitGoldw: 'บาท/บาททองคำ', unitOilBbl: 'USD/บาร์เรล',
       unitNg: 'USD/MMBtu', unitCopper: 'USD/ปอนด์', unitSteel: 'USD/ตันสั้น', unitCentLb: 'เซนต์/ปอนด์',
       unitRice: 'USD/100cwt', unitDxy: 'จุด', unitJpythb: 'บาท/100เยน', unitEurthb: 'บาท/ยูโร', unitCnythb: 'บาท/หยวน',
-      verdictTitle: 'ถูก/แพงเทียบแนวโน้ม', gVerdictNoData: 'ยังไม่มีข้อมูล', techDetailsSummary: 'ดูรายละเอียดทางเทคนิค',
+      verdictTitle: 'ถูก/แพงเทียบแนวโน้ม', gVerdictNoData: 'ยังไม่มีข้อมูล', techDetailsSummary: 'รายละเอียดทางเทคนิค',
       detEma20: 'เส้นเฉลี่ย 20 วัน (EMA20)', detEma50: 'เส้นเฉลี่ย 50 วัน (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'แนวรับล่าสุด', detResistance: 'แนวต้านล่าสุด', detAdx: 'ความแรงแนวโน้ม (ADX 14)', detAdxStrong: ' · แข็งแรง', detAdxWeak: ' · อ่อน', detNoData: '—',
       whyCheapRange: 'ราคาอยู่ช่วงถูกเทียบ 3 เดือน', whyExpensiveRange: 'ราคาอยู่ช่วงแพงเทียบ 3 เดือน',
@@ -44,7 +44,7 @@
       whyMomUp: 'โมเมนตัมเริ่มกลับเป็นบวก', whyMomDn: 'โมเมนตัมเริ่มอ่อนลง',
       whyUptrend: 'ยังอยู่ในแนวโน้มขึ้น', whyDowntrend: 'อยู่ใต้เส้นแนวโน้ม (ขาลง/พักตัว)',
       whyBbLow: 'ราคาแตะกรอบล่าง (มักเป็นจังหวะเด้ง)', whyBbHigh: 'ราคาชนกรอบบน', whyNeutral: 'ราคาอยู่กลางกรอบ ยังไม่มีสัญญาณชัด',
-      vInteresting: 'น่าสนใจ — ราคาอยู่ในโซนถูกเทียบแนวโน้ม', vCareful: 'ระวัง — ราคาแพงเทียบแนวโน้ม', vMid: 'กลางๆ — ยังไม่มีจังหวะเด่น',
+      vInteresting: 'ราคาค่อนข้างถูก', vCareful: 'ราคาค่อนข้างแพง', vMid: 'ราคากลางๆ',
       aiSumTitle: 'สรุปด้วย AI', aiSumBtn: 'สรุปให้หน่อย', needStockData: 'ยังไม่มีข้อมูลราคาให้สรุป — รอข้อมูลราคาโหลดก่อนนะครับ',
       summarizing: 'กำลังสรุป…', summarizeFail: 'สรุปไม่สำเร็จ ลองอีกครั้ง', summarizeFailWith: 'สรุปไม่สำเร็จ: {msg}',
       summarizeCached: 'ผลสรุปนี้คำนวณไว้แล้ว (โหลดจากแคช ไม่ต้องเรียก AI ใหม่)',
@@ -55,15 +55,15 @@
       ctxEma: 'เส้นเฉลี่ย 20 วัน: {e20}, เส้นเฉลี่ย 50 วัน: {e50}', ctxEmaUp: ' (ราคาอยู่เหนือเส้นเฉลี่ย — แนวโน้มขึ้น)', ctxEmaDn: ' (ราคาอยู่ใต้เส้นเฉลี่ย — แนวโน้มลง/พักตัว)',
       ctxSupport: 'แนวรับล่าสุด: {v}', ctxResistance: 'แนวต้านล่าสุด: {v}',
       ctxAdx: 'ความแรงแนวโน้ม (ADX): {v}', ctxAdxStrong: ' (แข็งแรง)', ctxAdxWeak: ' (อ่อน)',
-      rcTitle: 'ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน', rcCapitalLabel: 'เงินลงทุนทั้งหมด', rcCapitalPh: 'เช่น 100000',
-      rcRiskPctLabel: 'ยอมเสี่ยงต่อครั้ง', rcUnitPctPortfolio: '(% ของพอร์ต)', rcEntryLabel: 'ราคาซื้อ', rcEntryPh: '= ราคาปัจจุบันของสินทรัพย์ที่เลือก',
+      rcTitle: 'ซื้อได้เท่าไร', rcCapitalLabel: 'เงินลงทุนทั้งหมด', rcCapitalPh: 'เช่น 100000',
+      rcRiskPctLabel: 'ยอมเสี่ยงต่อครั้ง', rcUnitPctPortfolio: '(%)', rcEntryLabel: 'ราคาซื้อ', rcEntryPh: '= ราคาตอนนี้',
       rcStopLabel: 'ราคาตัดขาดทุน', rcStopPh: 'แนะนำอัตโนมัติ', rcCalcBtn: 'คำนวณ',
       rcErrNeedEntry: 'กรอกราคาซื้อ (หรือรอราคาปัจจุบันโหลด) ก่อน', rcErrStop: 'ราคาตัดขาดทุนต้องต่ำกว่าราคาซื้อ',
       rcCapLimitedNote: 'จำกัดจำนวนตามเงินที่มี (ทุนไม่พอซื้อเท่าที่ความเสี่ยงอนุญาต)',
       rcQtyLine: 'ควรซื้อได้ประมาณ <b>{qty} หน่วย</b> ใช้เงิน ≈ <b>{cost}</b>',
       rcKvIfWrong: 'ถ้าผิดทาง (แตะ Stop) เสียไม่เกิน', rcKvStop: 'ราคาตัดขาดทุน (Stop)', rcKvRr: 'ความคุ้ม (กำไรคาดหวัง : ความเสี่ยง) ถึงแนวต้าน',
-      checklistTitle: 'เช็กลิสต์ก่อนซื้อ — ควรซื้อไหม?',
-      chkLeverageQ: 'ยืนยันว่าเข้าใจความเสี่ยงเลเวอเรจ/มาร์จิ้นของสัญญาที่จะซื้อ (เช่น ฟิวเจอร์ส/CFD) และไม่ใช้เลเวอเรจเกินที่รับความเสี่ยงได้',
+      checklistTitle: 'ตรวจก่อนซื้อ',
+      chkLeverageQ: 'ไม่ใช้เลเวอเรจเกินที่รับไหว (ฟิวเจอร์ส/CFD)',
       ynYes: 'ใช่', ynNo: 'ยัง', checkBtn: 'ตรวจเช็กลิสต์',
       chkTrendUp: 'อยู่ในแนวโน้มขึ้น (ราคาเหนือเส้นเฉลี่ย)', chkTrendDn: 'ยังไม่อยู่ในแนวโน้มขึ้น (ราคาใต้เส้นเฉลี่ย)',
       chkAdxSuffix: ' · ADX {v} {label}', chkAdxStrong: 'เทรนด์แข็งแรง', chkAdxWeak: 'เทรนด์อ่อน ควรระวัง',
@@ -82,14 +82,14 @@
       checklistGo: 'ซื้อได้ตามแผน — ผ่านครบทุกข้อ (แต่ยังไม่การันตีกำไร ทำตามแผนและตัดขาดทุนเสมอ)'
     },
     en: {
-      rcKvNote: 'Note', srcBadgeEod: 'EOD data (previous day)', loadingDefault: 'Loading…',
+      rcKvNote: 'Note', srcBadgeEod: 'Previous close', loadingDefault: 'Loading…',
       ohlcOpen: 'Open', ohlcHigh: 'High', ohlcLow: 'Low', ohlcClose: 'Close', ohlcChg: 'Change',
-      tf1m: '1M', tf3m: '3M', tf6m: '6M', tf1y: '1Y', chartCapUp: 'Up candle', chartCapDown: 'Down candle',
-      histTitleDefault: 'Price history', histTitleWithAsset: 'Price history for {label} — last {n} days',
+      tf1m: '1M', tf3m: '3M', tf6m: '6M', tf1y: '1Y',
+      histTitleDefault: 'Price history', histTitleWithAsset: '{label}, last {n} days',
       histThDate: 'Date', histThOpen: 'Open', histThHigh: 'High', histThLow: 'Low', histThClose: 'Close', histThChg: 'Change',
       fetchFailShort: 'Unavailable', goldNoHistEmpty: 'No free historical data for Thai gold price', goldNoHistTitle: 'No free historical data for Thai gold price',
       goldLiveToday: "Today's live price", goldStale: 'Live fetch failed — using last saved price', goldFail: "Couldn't fetch Thai gold price right now",
-      loadingChart: 'Loading chart…', seriesReal: 'Price from Yahoo Finance', seriesStale: 'Live fetch failed — using last saved data',
+      loadingChart: 'Loading chart…', seriesReal: 'Yahoo Finance', seriesStale: 'Live fetch failed — using last saved data',
       chartLibFail: "Couldn't load the chart library (try again online and refresh)",
       seriesFail: "Couldn't fetch data right now — try refreshing, or pick another asset first",
       chartEmptyFail: "Couldn't fetch the chart right now", histTitleFail: "Couldn't fetch price history right now",
@@ -101,7 +101,7 @@
       unitUsdthb: 'THB/USD', unitGc: 'USD/oz', unitGoldw: 'THB/baht-weight', unitOilBbl: 'USD/barrel',
       unitNg: 'USD/MMBtu', unitCopper: 'USD/lb', unitSteel: 'USD/short ton', unitCentLb: 'cents/lb',
       unitRice: 'USD/100cwt', unitDxy: 'points', unitJpythb: 'THB/100 JPY', unitEurthb: 'THB/EUR', unitCnythb: 'THB/CNY',
-      verdictTitle: 'Cheap/expensive vs. trend', gVerdictNoData: 'No data yet', techDetailsSummary: 'View technical details',
+      verdictTitle: 'Cheap/expensive vs. trend', gVerdictNoData: 'No data yet', techDetailsSummary: 'Technical details',
       detEma20: '20-day MA (EMA20)', detEma50: '50-day MA (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'Latest support', detResistance: 'Latest resistance', detAdx: 'Trend strength (ADX 14)', detAdxStrong: ' · strong', detAdxWeak: ' · weak', detNoData: '—',
       whyCheapRange: 'Price is in the cheap part of the 3-month range', whyExpensiveRange: 'Price is in the expensive part of the 3-month range',
@@ -109,7 +109,7 @@
       whyMomUp: 'Momentum is turning positive', whyMomDn: 'Momentum is weakening',
       whyUptrend: 'Still in an uptrend', whyDowntrend: 'Below the trend line (downtrend/consolidation)',
       whyBbLow: 'Price is touching the lower band (often a bounce point)', whyBbHigh: 'Price is hitting the upper band', whyNeutral: 'Price is in the middle of the range, no clear signal yet',
-      vInteresting: 'Interesting — price is in a cheap zone relative to the trend', vCareful: 'Careful — price is expensive relative to the trend', vMid: 'Neutral — no standout opportunity yet',
+      vInteresting: 'Relatively cheap', vCareful: 'Relatively expensive', vMid: 'Mid-range',
       aiSumTitle: 'AI Summary', aiSumBtn: 'Summarize It', needStockData: 'No price data to summarize yet — wait for the price data to load first',
       summarizing: 'Summarizing…', summarizeFail: 'Summary failed, try again', summarizeFailWith: 'Summary failed: {msg}',
       summarizeCached: 'Already summarized (loaded from cache — no new AI call needed)',
@@ -120,15 +120,15 @@
       ctxEma: '20-day MA: {e20}, 50-day MA: {e50}', ctxEmaUp: ' (price above the MAs — uptrend)', ctxEmaDn: ' (price below the MAs — downtrend/consolidation)',
       ctxSupport: 'Latest support: {v}', ctxResistance: 'Latest resistance: {v}',
       ctxAdx: 'Trend strength (ADX): {v}', ctxAdxStrong: ' (strong)', ctxAdxWeak: ' (weak)',
-      rcTitle: 'If you buy, how much should you put in, and where should you sell', rcCapitalLabel: 'Total capital', rcCapitalPh: 'e.g. 100000',
-      rcRiskPctLabel: 'Risk tolerance per purchase', rcUnitPctPortfolio: '(% of portfolio)', rcEntryLabel: 'Purchase price', rcEntryPh: "= this asset's current price",
+      rcTitle: 'How much to buy', rcCapitalLabel: 'Total capital', rcCapitalPh: 'e.g. 100000',
+      rcRiskPctLabel: 'Risk tolerance per purchase', rcUnitPctPortfolio: '(%)', rcEntryLabel: 'Purchase price', rcEntryPh: "= current price",
       rcStopLabel: 'Stop-loss price', rcStopPh: 'Auto-suggested', rcCalcBtn: 'Calculate',
       rcErrNeedEntry: 'Enter the purchase price first (or wait for the current price to load)', rcErrStop: 'The stop-loss price must be below the purchase price',
       rcCapLimitedNote: 'Limited by available funds (capital is not enough to buy the full amount the risk setting would allow)',
       rcQtyLine: 'You could buy about <b>{qty} unit(s)</b> using ≈ <b>{cost}</b>',
       rcKvIfWrong: 'If wrong (hits Stop), you lose no more than', rcKvStop: 'Stop-loss price (Stop)', rcKvRr: 'Reward:risk to resistance',
-      checklistTitle: 'Pre-purchase check — should you buy?',
-      chkLeverageQ: "Confirm you understand the leverage/margin risk of the instrument you're buying (e.g. futures/CFD) and aren't over-leveraged for your risk tolerance",
+      checklistTitle: 'Pre-buy check',
+      chkLeverageQ: "No more leverage than I can bear (futures/CFD)",
       ynYes: 'Yes', ynNo: 'Not yet', checkBtn: 'Check the checklist',
       chkTrendUp: 'In an uptrend (price above the moving average)', chkTrendDn: 'Not yet in an uptrend (price below the moving average)',
       chkAdxSuffix: ' · ADX {v} {label}', chkAdxStrong: 'strong trend', chkAdxWeak: 'weak trend, be careful',
@@ -152,22 +152,22 @@
   /* ── รายการสินทรัพย์ — kind: 'yahoo' ticker เดี่ยว · 'cross' คำนวณจาก 2 ticker · 'thaigold' ทองไทย (ไม่มีกราฟย้อนหลัง) ── */
   var GROUPS = [{ key: 'fx', labelKey: 'groupFx' }, { key: 'metal', labelKey: 'groupMetal' }, { key: 'energy', labelKey: 'groupEnergy' }, { key: 'agri', labelKey: 'groupAgri' }];
   var ASSETS = [
-    { key: 'usdthb', labelKey: 'labelUsdthb', icon: '', kind: 'yahoo', sym: 'THB=X', unitKey: 'unitUsdthb', dp: 3, group: 'fx' },
-    { key: 'gc', labelKey: 'labelGc', icon: '', kind: 'yahoo', sym: 'GC=F', unitKey: 'unitGc', dp: 1, group: 'metal' },
-    { key: 'goldbar', labelKey: 'labelGoldbar', icon: '▬', kind: 'thaigold', field: 'barBuyPrice', unitKey: 'unitGoldw', dp: 0, group: 'metal' },
-    { key: 'goldjew', labelKey: 'labelGoldjew', icon: '', kind: 'thaigold', field: 'jewelryBuyPrice', unitKey: 'unitGoldw', dp: 0, group: 'metal' },
-    { key: 'wti', labelKey: 'labelWti', icon: '', kind: 'yahoo', sym: 'CL=F', unitKey: 'unitOilBbl', dp: 2, group: 'energy' },
-    { key: 'brent', labelKey: 'labelBrent', icon: '', kind: 'yahoo', sym: 'BZ=F', unitKey: 'unitOilBbl', dp: 2, group: 'energy' },
-    { key: 'ng', labelKey: 'labelNg', icon: '', kind: 'yahoo', sym: 'NG=F', unitKey: 'unitNg', dp: 3, group: 'energy' },
-    { key: 'copper', labelKey: 'labelCopper', icon: '', kind: 'yahoo', sym: 'HG=F', unitKey: 'unitCopper', dp: 3, group: 'metal' },
-    { key: 'steel', labelKey: 'labelSteel', icon: '', kind: 'yahoo', sym: 'HRC=F', unitKey: 'unitSteel', dp: 1, group: 'metal' },
-    { key: 'sugar', labelKey: 'labelSugar', icon: '', kind: 'yahoo', sym: 'SB=F', unitKey: 'unitCentLb', dp: 2, group: 'agri' },
-    { key: 'coffee', labelKey: 'labelCoffee', icon: '', kind: 'yahoo', sym: 'KC=F', unitKey: 'unitCentLb', dp: 2, group: 'agri' },
-    { key: 'rice', labelKey: 'labelRice', icon: '', kind: 'yahoo', sym: 'ZR=F', unitKey: 'unitRice', dp: 2, group: 'agri' },
-    { key: 'dxy', labelKey: 'labelDxy', icon: '', kind: 'yahoo', sym: 'DX-Y.NYB', unitKey: 'unitDxy', dp: 2, group: 'fx' },
-    { key: 'jpythb', labelKey: 'labelJpythb', icon: '🇯🇵', kind: 'cross', a: 'THB=X', b: 'JPY=X', op: 'div', mul: 100, unitKey: 'unitJpythb', dp: 3, group: 'fx' },
-    { key: 'eurthb', labelKey: 'labelEurthb', icon: '🇪🇺', kind: 'cross', a: 'EURUSD=X', b: 'THB=X', op: 'mul', mul: 1, unitKey: 'unitEurthb', dp: 3, group: 'fx' },
-    { key: 'cnythb', labelKey: 'labelCnythb', icon: '🇨🇳', kind: 'cross', a: 'THB=X', b: 'CNY=X', op: 'div', mul: 1, unitKey: 'unitCnythb', dp: 3, group: 'fx' }
+    { key: 'usdthb', labelKey: 'labelUsdthb', kind: 'yahoo', sym: 'THB=X', unitKey: 'unitUsdthb', dp: 3, group: 'fx' },
+    { key: 'gc', labelKey: 'labelGc', kind: 'yahoo', sym: 'GC=F', unitKey: 'unitGc', dp: 1, group: 'metal' },
+    { key: 'goldbar', labelKey: 'labelGoldbar', kind: 'thaigold', field: 'barBuyPrice', unitKey: 'unitGoldw', dp: 0, group: 'metal' },
+    { key: 'goldjew', labelKey: 'labelGoldjew', kind: 'thaigold', field: 'jewelryBuyPrice', unitKey: 'unitGoldw', dp: 0, group: 'metal' },
+    { key: 'wti', labelKey: 'labelWti', kind: 'yahoo', sym: 'CL=F', unitKey: 'unitOilBbl', dp: 2, group: 'energy' },
+    { key: 'brent', labelKey: 'labelBrent', kind: 'yahoo', sym: 'BZ=F', unitKey: 'unitOilBbl', dp: 2, group: 'energy' },
+    { key: 'ng', labelKey: 'labelNg', kind: 'yahoo', sym: 'NG=F', unitKey: 'unitNg', dp: 3, group: 'energy' },
+    { key: 'copper', labelKey: 'labelCopper', kind: 'yahoo', sym: 'HG=F', unitKey: 'unitCopper', dp: 3, group: 'metal' },
+    { key: 'steel', labelKey: 'labelSteel', kind: 'yahoo', sym: 'HRC=F', unitKey: 'unitSteel', dp: 1, group: 'metal' },
+    { key: 'sugar', labelKey: 'labelSugar', kind: 'yahoo', sym: 'SB=F', unitKey: 'unitCentLb', dp: 2, group: 'agri' },
+    { key: 'coffee', labelKey: 'labelCoffee', kind: 'yahoo', sym: 'KC=F', unitKey: 'unitCentLb', dp: 2, group: 'agri' },
+    { key: 'rice', labelKey: 'labelRice', kind: 'yahoo', sym: 'ZR=F', unitKey: 'unitRice', dp: 2, group: 'agri' },
+    { key: 'dxy', labelKey: 'labelDxy', kind: 'yahoo', sym: 'DX-Y.NYB', unitKey: 'unitDxy', dp: 2, group: 'fx' },
+    { key: 'jpythb', labelKey: 'labelJpythb', kind: 'cross', a: 'THB=X', b: 'JPY=X', op: 'div', mul: 100, unitKey: 'unitJpythb', dp: 3, group: 'fx' },
+    { key: 'eurthb', labelKey: 'labelEurthb', kind: 'cross', a: 'EURUSD=X', b: 'THB=X', op: 'mul', mul: 1, unitKey: 'unitEurthb', dp: 3, group: 'fx' },
+    { key: 'cnythb', labelKey: 'labelCnythb', kind: 'cross', a: 'THB=X', b: 'CNY=X', op: 'div', mul: 1, unitKey: 'unitCnythb', dp: 3, group: 'fx' }
   ];
   var byKey = {}; ASSETS.forEach(function (a) { byKey[a.key] = a; });
   var STAT_KEYS = ['usdthb', 'gc', 'goldbar', 'goldjew', 'wti'];
@@ -185,10 +185,10 @@
   /* ══ โครงหน้า (สร้างครั้งแรกที่เปิดแท็บ) ══ */
   function panelHtml() {
     return '<div class="card">' +
-      '<div><span class="badge ok" data-i18n="srcBadgeEod"></span></div>' +
+      '<div><span class="badge wrap" data-i18n="srcBadgeEod"></span></div>' +
       '<div class="stat-row" id="mk_statRow"></div><div class="pill-row" id="mk_pillRow"></div></div>' +
     '<div class="card">' +
-      '<div class="detail-hd"><div class="detail-title row"><span class="ic" id="mk_dIcon"></span><div><div class="nm" id="mk_dName">—</div><div class="unit" id="mk_dUnit"></div></div></div>' +
+      '<div class="detail-hd"><div class="detail-title row"><div><div class="nm" id="mk_dName">—</div><div class="unit" id="mk_dUnit"></div></div></div>' +
         '<div class="segmented" id="mk_ctypeGroup"><button class="on" data-ct="candle" type="button">Candle</button><button data-ct="line" type="button">Line</button></div></div>' +
       '<div class="badge wrap" id="mk_dSrcBadge" data-i18n="loadingDefault"></div>' +
       '<div class="ohlc-row" id="mk_ohlcRow" style="display:none">' +
@@ -199,7 +199,7 @@
         '<div class="ohlc-box"><div class="k" data-i18n="ohlcChg"></div><div class="v" id="mk_oChg">—</div></div></div>' +
       '<div class="segmented" id="mk_tfGroup" style="align-self:flex-start"><button class="tf" data-tf="21" type="button" data-i18n="tf1m"></button><button class="tf on" data-tf="63" type="button" data-i18n="tf3m"></button><button class="tf" data-tf="126" type="button" data-i18n="tf6m"></button><button class="tf" data-tf="252" type="button" data-i18n="tf1y"></button></div>' +
       '<div class="lw-chart" id="mk_lwChart"></div><div id="mk_chartEmpty" class="chart-empty" style="display:none"></div>' +
-      '<div class="chart-cap" id="mk_chartCap" style="display:none"><span><i class="sw-up"></i><span data-i18n="chartCapUp"></span></span><span><i class="sw-dn"></i><span data-i18n="chartCapDown"></span></span></div></div>' +
+      '</div>' +
     '<div class="card"><h2 data-i18n="verdictTitle"></h2>' +
       '<div class="light gray" id="mk_vLight"><div class="bulb" id="mk_vBulb"></div><div><div class="verdict" id="mk_vVerdict" data-i18n="loadingDefault"></div><div class="why" id="mk_vWhy"></div></div></div>' +
       '<details class="disclosure" id="mk_vDetailsBox" style="display:none"><summary data-i18n="techDetailsSummary"></summary><div class="disclosure-body"><div class="kv" id="mk_vDetKv"></div></div></details></div>' +
@@ -256,14 +256,14 @@
     var statHtml = '';
     STAT_KEYS.forEach(function (k) {
       var a = byKey[k];
-      statHtml += '<button type="button" class="stat-card" data-key="' + a.key + '"><span class="ic">' + a.icon + '</span><span class="nm">' + esc(assetLabel(a)) + '</span><span class="pr na">' + esc(t('loadingDefault')) + '</span><span class="chg"></span><span class="spark"></span></button>';
+      statHtml += '<button type="button" class="stat-card" data-key="' + a.key + '"><span class="nm">' + esc(assetLabel(a)) + '</span><span class="pr na">' + esc(t('loadingDefault')) + '</span><span class="chg"></span><span class="spark"></span></button>';
     });
     E('statRow').innerHTML = statHtml;
     var pillHtml = '';
     GROUPS.forEach(function (g) {
       var items = ASSETS.filter(function (a) { return a.group === g.key; });
       pillHtml += '<div class="pill-group"><span class="pill-group-lbl">' + esc(t(g.labelKey)) + '</span><div class="pill-group-row">' +
-        items.map(function (a) { return '<button type="button" class="chip" data-key="' + a.key + '"><span class="ic">' + a.icon + '</span>' + esc(assetLabel(a)) + '</button>'; }).join('') + '</div></div>';
+        items.map(function (a) { return '<button type="button" class="chip" data-key="' + a.key + '">' + esc(assetLabel(a)) + '</button>'; }).join('') + '</div></div>';
     });
     E('pillRow').innerHTML = pillHtml;
     /* ทยอยยิงเฉพาะ 5 ตัวในแถวสถิติ (ตัวอื่นดึงตอนกดเลือก) กัน proxy โดน rate-limit */
@@ -272,9 +272,9 @@
 
   /* ══ กราฟ ══ */
   function chartWidth(el) { return Math.max(240, (el && (el.clientWidth || el.offsetWidth)) || 320); }
-  function baseOpts(w, h) { var o = CT.lightweight(); o.width = w; o.height = h; o.localization = { locale: 'en-US' }; o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true; return o; }
+  function baseOpts(w, h) { var o = IC.paperChart(); o.width = w; o.height = h; o.localization = { locale: 'en-US' }; o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true; return o; }
   var themeWired = false, resizeWired = false;
-  function recolor() { if (!chart || !seriesObj) return; chart.applyOptions(CT.lightweight()); seriesObj.applyOptions(curType === 'candle' ? CT.candles() : { color: CT.get().series[0] }); }
+  function recolor() { if (!chart || !seriesObj) return; chart.applyOptions(IC.paperChart()); seriesObj.applyOptions(curType === 'candle' ? IC.paperCandles() : { color: CT.get().series[0] }); }
   function reflow() { var el = E('lwChart'); if (chart && el) { try { chart.applyOptions({ width: chartWidth(el) }); chart.timeScale().fitContent(); } catch (e) {} } }
   function ohlcAt(s, i) { return { time: s.times[i], open: s.opens[i], high: s.highs[i], low: s.lows[i], close: s.closes[i] }; }
   function toCandleData(s) { var out = [], i; for (i = 0; i < s.times.length; i++) out.push(ohlcAt(s, i)); return out; }
@@ -284,9 +284,9 @@
     LWC = window.LightweightCharts;
     if (chart) { try { chart.remove(); } catch (e) {} chart = null; seriesObj = null; }
     var el = E('lwChart'); el.innerHTML = '';
-    E('chartEmpty').style.display = 'none'; E('chartCap').style.display = 'flex'; el.style.display = 'block';
+    E('chartEmpty').style.display = 'none'; el.style.display = 'block';
     chart = LWC.createChart(el, baseOpts(chartWidth(el), 260));
-    seriesObj = curType === 'candle' ? chart.addCandlestickSeries(Object.assign({ borderVisible: false }, CT.candles())) : chart.addLineSeries({ color: CT.get().series[0], lineWidth: 2 });
+    seriesObj = curType === 'candle' ? chart.addCandlestickSeries(IC.paperCandles()) : chart.addLineSeries({ color: CT.get().series[0], lineWidth: 2 });
     applyTF(curTF);
     if (!themeWired) { themeWired = true; CT.onChange(recolor); }
     if (!resizeWired) { resizeWired = true; window.addEventListener('resize', reflow); if ('ResizeObserver' in window) { try { new ResizeObserver(reflow).observe(E('lwChart')); } catch (e) {} } }
@@ -479,7 +479,7 @@
     curKey = key;
     try { localStorage.setItem(LAST_KEY, key); } catch (e) {}
     [].forEach.call(document.querySelectorAll('#panel-markets .stat-card, #panel-markets .chip'), function (el) { el.classList.toggle('on', el.getAttribute('data-key') === key); });
-    E('dIcon').textContent = a.icon; E('dName').textContent = assetLabel(a); E('dUnit').textContent = assetUnit(a);
+    E('dName').textContent = assetLabel(a); E('dUnit').textContent = assetUnit(a);
     E('ohlcRow').style.display = 'none'; fullData = null;
     E('vLight').className = 'light gray'; E('vBulb').style.background = 'var(--ome-text-3)';
     E('vVerdict').textContent = t('loadingDefault'); E('vWhy').textContent = ''; E('vDetailsBox').style.display = 'none'; E('aiSumCard').style.display = 'none';
@@ -489,7 +489,7 @@
     if (a.kind === 'thaigold') {
       setDetailStatus(t('loadingDefault'));
       if (chart) { try { chart.remove(); } catch (e) {} chart = null; seriesObj = null; }
-      E('lwChart').style.display = 'none'; E('chartCap').style.display = 'none';
+      E('lwChart').style.display = 'none';
       E('chartEmpty').style.display = 'block'; E('chartEmpty').textContent = t('goldNoHistEmpty');
       E('histTitle').textContent = t('goldNoHistTitle'); E('histTable').innerHTML = '';
       showVerdict(null);

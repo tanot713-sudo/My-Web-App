@@ -573,16 +573,85 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 .iv-rooms + .subnav-sub:not([hidden]){margin-top:var(--ome-sp-2)}
 .iv-rooms a:hover{color:var(--iv-cover-ink)}
 .iv-rooms a.on{color:var(--iv-cover-ink);font-weight:600;box-shadow:inset 0 -3px var(--iv-cover-ink)}
-[data-invest-key] .cmp .col:is(.acc,.div){border:1px solid var(--iv-line)}
-[data-invest-key] .cmp .col:is(.acc,.div) h3{color:var(--iv-ink)}
-[data-invest-key] .crumb{display:none} /* เมนู 4 หมวดบอกตำแหน่งแล้ว */
+/* ทุกหน้าย่อย = กระดาษแผ่นเดียวบนปกน้ำเงิน: การ์ดเป็นหัวข้อขีดเส้นหมึก ไม่ใช่กล่อง */
+[data-invest-key] main.page:not(:has(> .iv-book)){background:var(--iv-page);border:8px solid var(--iv-cover);border-top-width:0;border-radius:0;padding:var(--ome-sp-4) var(--ome-sp-4) var(--ome-sp-6)}
+[data-invest-key] .crumb{display:none}
+[data-invest-key] .page-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* เมนูบอกตำแหน่งแล้ว */
+[data-invest-key] .stack > .card,[data-invest-key] #viewHome > .card,[data-invest-key] main > .card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+[data-invest-key] .stack:has(> .card){gap:var(--ome-sp-6)}
+[data-invest-key] .card > h2,[data-invest-key] .card > .card-head,[data-invest-key] .card .stack > .card-head{padding-bottom:var(--ome-sp-2);border-bottom:2px solid var(--iv-ink)}
+:where([data-invest-key]) :is(.card > h2,.card-head h2){font-size:var(--ome-fs-lg)}
+/* ช่องกรอก = บรรทัดในใบฝากเงิน: ป้ายซ้าย ค่าขวา ขีดเส้นใต้ */
+[data-invest-key] .frow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--ome-sp-2) var(--ome-sp-6);align-items:stretch}
+[data-invest-key] .frow + .frow{margin-top:var(--ome-sp-2)}
+[data-invest-key] .frow > .field{flex:none!important}
+[data-invest-key] .frow > .btn{justify-self:start;margin-top:var(--ome-sp-3)}
+/* ช่องกินทั้งบรรทัด ป้ายวางทับด้านซ้าย: แตะตรงไหนของบรรทัดก็กรอกได้ */
+[data-invest-key] .field:not(:has(textarea)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);align-items:center;gap:0 var(--ome-sp-3)}
+[data-invest-key] .field:not(:has(textarea)) > label{grid-area:1/1;z-index:1;pointer-events:none}
+[data-invest-key] .field > label{font-size:var(--ome-fs-base);font-weight:400;color:var(--iv-ink)}
+[data-invest-key] .unit{font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+[data-invest-key] .field:not(:has(textarea)) > :is(input,select):not([type=checkbox],[type=radio],#_){grid-area:1/1/2/3;width:100%;height:auto;min-height:44px;padding:0 2px 0 calc(54% + var(--ome-sp-2));border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background-color:transparent;box-shadow:none;text-align:right;text-align-last:right;font-size:var(--ome-fs-md);font-weight:600;font-variant-numeric:tabular-nums;color:var(--iv-ink)}
+[data-invest-key] .field:not(:has(textarea)) > select:not(#_,#_1){padding-right:22px}
+[data-invest-key] .field:not(:has(textarea)) > :is(input,select):not(#_,#_1):focus{border-bottom-color:var(--iv-ink);box-shadow:0 1px var(--iv-ink);background-color:var(--iv-wash)}
+[data-invest-key] .field ::placeholder{font-weight:400}
+[data-invest-key] :is(.find-row,.row,.nav-row,td) .input:not(textarea),[data-invest-key] :is(.pf-table,.nav-row) input{border:0;border-bottom:1px solid var(--iv-ctrl);border-radius:0;background:transparent;padding-left:2px;font-size:var(--ome-fs-md)}
+[data-invest-key] :is(.find-row,.row,.nav-row,td) .input:focus,[data-invest-key] :is(.pf-table,.nav-row) input:focus{border-bottom-color:var(--iv-ink);box-shadow:0 1px var(--iv-ink);background:var(--iv-wash)}
+/* ผลลัพธ์ = แถวบัญชี */
+[data-invest-key] .kpi-grid:not(#_){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))!important;gap:0 var(--ome-sp-6);padding:0;background:none;border:0;box-shadow:none}
+[data-invest-key] .kpi-grid > .kpi:nth-child(n){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:0 var(--ome-sp-3);min-height:52px;padding:var(--ome-sp-2) 0;background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;box-shadow:none;text-align:left}
+[data-invest-key] .kpi-grid .kpi .kpi-label{font-size:var(--ome-fs-base)!important;font-weight:400;color:var(--iv-ink)}
+[data-invest-key] .kpi-grid .kpi .kpi-value{font-size:var(--ome-fs-md)!important;font-weight:600!important;text-align:right;font-variant-numeric:tabular-nums}
+[data-invest-key] .kpi-grid .kpi > :nth-child(n+3){grid-column:1/-1;font-size:var(--ome-fs-sm)}
+[data-invest-key] .kpi .sub:empty{display:none}
+[data-invest-key] .cmp{gap:var(--ome-sp-4) var(--ome-sp-6)}
+[data-invest-key] .cmp .col:is(.acc,.div){border:0;border-radius:0;padding:0}
+[data-invest-key] .cmp .col:is(.acc,.div) h3{color:var(--iv-ink);font-size:var(--ome-fs-base);padding-bottom:6px;margin:0;border-bottom:1px solid var(--iv-ink)}
+[data-invest-key] .cmp .line{margin:0;padding:10px 0;border-bottom:1px solid var(--iv-line);font-size:var(--ome-fs-base)}
+[data-invest-key] .cmp .line .v{font-weight:600}
+[data-invest-key] details.disclosure{border:0;border-bottom:2px dashed var(--iv-ctrl);border-radius:0;background:none}
+[data-invest-key] details.disclosure > summary{min-height:52px;padding:0;font-size:var(--ome-fs-md);font-weight:500;color:var(--iv-ink)}
+[data-invest-key] details.disclosure > summary::before{content:'+';width:auto;height:auto;border:0;transform:none;font-size:var(--ome-fs-xl);line-height:1}
+[data-invest-key] details.disclosure[open] > summary::before{content:'−';transform:none}
+[data-invest-key] details.disclosure > .disclosure-body{padding:0 0 var(--ome-sp-4);border:0}
+[data-invest-key] .table-wrap{border:0;border-radius:0;box-shadow:none;background:none}
+[data-invest-key] .table :is(th,td):first-child{padding-left:0}[data-invest-key] .table :is(th,td):last-child{padding-right:0}
+[data-invest-key] .badge.wrap{padding:0;background:none;border:0;border-radius:0;font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
+[data-invest-key] .badge.wrap.warn{color:var(--ome-warn-ink)}
+[data-invest-key] .light:is(.gray,.green,.yellow,.red){background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;padding:var(--ome-sp-2) 0 var(--ome-sp-3);align-items:baseline}
+[data-invest-key] .light .bulb{width:12px;height:12px;flex:none;box-shadow:none}
+[data-invest-key] input[type=number]{appearance:textfield;-moz-appearance:textfield}
+[data-invest-key] input[type=number]::-webkit-inner-spin-button{display:none}
+[data-invest-key] .segmented{background:none;border-color:var(--iv-ctrl);border-radius:var(--ome-radius-sm)}
+[data-invest-key] .segmented > :is(.on,.active,[aria-pressed="true"],[aria-selected="true"]){background:var(--ome-brand-sf);color:var(--iv-ink);box-shadow:none}
+[data-invest-key] .chip:not(.iv-idx *){border-radius:var(--ome-radius-sm)}
+[data-invest-key] .chip .ln{width:14px;height:3px;flex:none}.chip .ln.c4{background:var(--ome-chart-4)}.chip .ln.c1{background:var(--ome-chart-1)}
+[data-invest-key] .tranche{display:block}
+[data-invest-key] .tr-box{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0;background:none;border:0;border-bottom:1px solid var(--iv-line);border-radius:0;text-align:left;font-size:var(--ome-fs-md)}
+[data-invest-key] .tr-box.on{background:var(--ome-brand-sf);box-shadow:none}
+[data-invest-key] .tr-box .x{font-size:var(--ome-fs-md);margin:0;color:var(--iv-ink)}
+/* กราฟของหมวด (InvestCore.lineChart / planChart) */
+.iv-chart{position:relative;min-height:210px;touch-action:pan-y}
+.iv-chart svg{display:block}
+.iv-chart text{font-size:13px;fill:var(--iv-mut);font-variant-numeric:tabular-nums}
+.iv-chart .amt{text-anchor:end}.iv-chart .mid{text-anchor:middle}
+.iv-chart .rule{stroke:var(--iv-line)}.iv-chart .base{stroke:var(--iv-ink);stroke-width:2}.iv-chart .cur{stroke:var(--iv-ctrl)}
+.iv-chart .ln{fill:none;stroke:var(--ome-chart-1);stroke-width:2;stroke-linejoin:round}
+.iv-chart .dot{fill:var(--ome-chart-1);stroke:var(--iv-page);stroke-width:2}
+.iv-chart rect{shape-rendering:crispEdges}
+.iv-chart .cost,.iv-key .cost{fill:var(--ome-brand-sf);stroke:var(--ome-chart-1);background:var(--ome-brand-sf);border:1px solid var(--ome-chart-1)}
+.iv-chart .gain,.iv-key .gain{fill:var(--ome-chart-1);stroke:var(--ome-chart-1);background:var(--ome-chart-1)}
+.iv-chart .loss{fill:none;stroke:var(--ome-chart-down);stroke-dasharray:3 2}
+.iv-chart .tip{position:absolute;top:0;display:grid;padding:6px 10px;background:var(--iv-ink);color:var(--iv-page);border-radius:var(--ome-radius-sm);font-size:var(--ome-fs-sm);font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.iv-chart .tip[hidden]{display:none}
+.iv-key{display:flex;gap:var(--ome-sp-4);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.iv-key span{display:inline-flex;align-items:center;gap:6px}.iv-key i{width:12px;height:12px;box-sizing:border-box}
 .iv-page{background:var(--iv-page);color:var(--iv-ink)}
 
 /* จังหวะแนวตั้งภายในการ์ด + หัวข้อการ์ดของกลุ่มหน้าลงทุน (body[data-invest-key]) — ลูกตัวถัดไปเว้น 12px หัวข้อ h2 ตรงๆ ไม่ต้องใส่ margin เอง
    จำกัดเฉพาะกลุ่มนี้เพื่อไม่ให้หน้าที่ย้ายรอบก่อน (credits/index ฯลฯ) เปลี่ยนหน้าตา */
 :where([data-invest-key]) .card > * + *{margin-top:var(--ome-sp-3)}
 :where([data-invest-key]) .card > h2{display:flex;align-items:center;gap:8px;margin:0}
-:where([data-invest-key]) :is(.card > h2,.card-head h2){font-size:var(--ome-fs-base)}
 /* มือถือ (รอบ 4 → ของกลางรอบ 5): ข้อความเนื้อหา ≥ 14px — ยกขนาด xs/sm เป็น 14px กับทุก body[data-layout] (ข้อความรองคงเป็น .badge/th/.meta
    ที่ตัวตรวจยอมให้ ≥ 12px ผ่าน token เดียวกัน จึงไม่ต้องแก้ทีละคลาส) · แท็บ/แถบหมวด/ชิปเว้น ≥ 8px (เสริมกฎ mobileCrowd)
    ยกเว้นพื้นที่แก้เอกสารของหน้า app (word/excel/slides): ใส่ data-doc-area ที่กล่องเอกสาร/ตาราง/สไลด์ แล้วคืนค่า token เดิมในกล่องนั้น
