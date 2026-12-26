@@ -1118,6 +1118,52 @@
       day: dayN ? { pl: dayPl, pct: dayPl / dayBase * 100, n: dayN, when: allToday ? 'today' : ds.length === 1 ? ds[0] : 'mixed' } : null };
   }
 
+  /* ราคาทองของวันก่อน (API มีแต่ราคาปัจจุบัน) = ราคาล่าสุดที่เครื่องนี้เคยเห็นในวันก่อนหน้า เก็บต่อในแคชทองเดิมช่อง prev */
+  function goldPrev(cached, now) {
+    if (!cached || !isFinite(cached.ts)) return null;
+    if (thaiDate(cached.ts) === thaiDate(now)) return cached.prev || null;
+    return { bar: cached.barSellPrice, jewelry: cached.jewelrySellPrice, d: thaiDate(cached.ts) };
+  }
+  /* "วันนี้" ของทุกชนิด (ปกสมุดลงทุน + การ์ดหน้าแรก) = Σ จำนวน × (ราคา − ราคาอ้างอิง) เป็นบาท ด้วยอัตราแลกเปลี่ยนล่าสุด
+     ราคาอ้างอิง: ปิดก่อนหน้า · ล็อตที่บันทึกตั้งแต่วันซื้อขายนั้น = ราคาที่ซื้อ (ต่างจากปิดก่อนหน้าเกิน 30% = ลงย้อนหลัง ใช้ปิดก่อนหน้า)
+     หุ้น = รอบล่าสุดเท่านั้น (dayMove.fresh) · คริปโต = วัน UTC เดียวกับตอนนี้ · ทอง = ราคาวันก่อนที่จำไว้ (จันทร์เทียบเสาร์ได้)
+     ไม่มีราคารายวัน (กองทุน พันธบัตร สลาก ราคาเก่า/กรอกเอง ไม่มีอัตราแลกเปลี่ยน) = null ไม่ใช่ 0 และนับใน un
+     rows เรียงตรงกับ nw.rows · when = 'today' | 'YYYY-MM-DD' | 'mixed' */
+  function dayBook(data, prices, nw, now) {
+    var today = thaiDate(now), pl = 0, base = 0, n = 0, un = 0, days = {}, allToday = true;
+    var utc = function (ms) { return new Date(ms).toISOString().slice(0, 10); };
+    function lots(r) {
+      if (r.cls === 'gold') return (data.gold || []).filter(function (x) { return (x.type === 'jewelry' ? 'jewelry' : 'bar') === r.key; }).map(function (x) {
+        var q = numOr(x.weight, 0) / (x.unit === 'gram' ? GRAM_PER_BAHT[r.key] : 1); return { q: q, c: q > 0 ? numOr(x.amt, 0) / q : 0, ts: x.ts };
+      });
+      if (r.cls === 'crypto') return (data.btc || []).map(function (x) { return { q: numOr(x.qty, 0), c: numOr(x.cost, 0), ts: x.ts }; });
+      return (r.cls === 'stockTh' ? data.thstock : data.globalstock).filter(function (x) { return x.sym === r.key; }).map(function (x) { return { q: numOr(x.shares, 0), c: numOr(x.cost, 0), ts: x.ts }; });
+    }
+    var rows = nw.rows.map(function (r) {
+      var ref = null, day = today, isToday = true, dayOf = thaiDate;
+      if (r.valueThb != null && r.src === 'market') {
+        if (r.cls === 'gold') {
+          var g = prices.thaiGold, gp = g && g.prev, gap = gp ? (Date.parse(today) - Date.parse(gp.d)) / 86400000 : 0;
+          if (gp && gp[r.key] > 0 && thaiDate(r.priceTs) === today && (gap === 1 || (gap === 2 && new Date(today).getUTCDay() === 1))) ref = gp[r.key];
+        } else {
+          var sym = r.cls === 'stockTh' ? r.key + '.BK' : r.cls === 'crypto' ? 'BTC-USD' : r.key, mv = dayMove(sym, prices.quotes[sym], now);
+          if (r.cls === 'crypto') { dayOf = utc; day = utc(now); if (mv && utc(r.priceTs) === day) ref = prices.quotes[sym].prev; }
+          else if (mv && mv.fresh) { ref = prices.quotes[sym].prev; day = mv.day; isToday = mv.today; dayOf = function (ms) { return exDay(sym, ms); }; }
+        }
+      }
+      if (ref == null) { un++; return null; }
+      var f = r.ccy === 'USD' ? nw.fx : 1, d = 0, b = 0;
+      lots(r).forEach(function (l) {
+        var p = isFinite(l.ts) && dayOf(+l.ts) >= day && Math.abs(l.c / ref - 1) <= 0.3 ? l.c : ref;
+        d += l.q * (r.price - p) * f; b += l.q * p * f;
+      });
+      pl += d; base += b; n++; if (!isToday) allToday = false; days[isToday ? today : day] = 1;
+      return { pl: d, pct: d / b * 100, day: day };
+    });
+    var ds = Object.keys(days);
+    return { rows: rows, n: n, un: un, pl: n ? pl : null, pct: n ? pl / base * 100 : null, when: !n ? null : allToday ? 'today' : ds.length === 1 ? ds[0] : 'mixed' };
+  }
+
   /* รายการติดตาม (คีย์ hub:watch:thai|global เดิม) เฉพาะหุ้น ไม่รวมดัชนี/คริปโต/ล่วงหน้า และไม่รวมตัวที่ถืออยู่ */
   function stockWatch(list, heldSyms) {
     var seen = {}, held = {};
@@ -1163,7 +1209,7 @@
     JOURNAL_KEYS: JOURNAL_KEYS, journalRows: journalRows, journalStats: journalStats,
     thaiDate: thaiDate, CLASS_LABELS: CLASS_LABELS, classLabel: classLabel, rowLabel: rowLabel, CLASSES: CLASSES, GRAM_PER_BAHT: GRAM_PER_BAHT, STALE_MS: STALE_MS,
     seriesKey: seriesKey, quoteKey: quoteKey, FX_KEY: FX_KEY, GOLD_TH_KEY: GOLD_TH_KEY, NAV_KEY: NAV_KEY,
-    usDst: usDst, exDay: exDay, marketOpen: marketOpen, tradedSince: tradedSince, cachedQuote: cachedQuote, closes5: closes5, dayMove: dayMove, stockBook: stockBook, stockWatch: stockWatch,
+    usDst: usDst, exDay: exDay, marketOpen: marketOpen, tradedSince: tradedSince, cachedQuote: cachedQuote, closes5: closes5, dayMove: dayMove, goldPrev: goldPrev, dayBook: dayBook, stockBook: stockBook, stockWatch: stockWatch,
     collectPrices: collectPrices, netWorth: netWorth, snapshotRow: snapshotRow, shouldWriteSnapshot: shouldWriteSnapshot
   };
 });

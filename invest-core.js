@@ -64,14 +64,14 @@
   }
   var CORE = i18n({
     th: { agoNow: 'เมื่อสักครู่', agoMin: '{n} นาทีก่อน', agoHr: '{n} ชม.ก่อน', agoDay: '{n} วันก่อน',
-      overview: 'ภาพรวม',
+      roomsAria: 'หมวดการลงทุน',
       liveTitle: 'ข้อมูลตลาดแบบสด', liveProvider: 'แหล่งข้อมูล', liveGateway: 'Tanot Data Gateway (แนะนำ)', liveTwelve: 'Twelve Data', liveYahoo: 'Yahoo / ย้อนหลัง',
       liveGatewayUrl: 'ที่อยู่ Gateway', liveKey: 'Twelve Data API Key (เก็บในเครื่องเท่านั้น)', liveKeyPh: 'ใส่เมื่อมี API key', liveEvery: 'รีเฟรชทุก', liveSec: '{n} วินาที',
       liveSave: 'บันทึก', liveClearKey: 'ล้าง API Key', liveClose: 'ปิด', liveSaved: 'บันทึกการตั้งค่าแล้ว', liveKeyCleared: 'ล้าง API Key แล้ว',
       aiUnavailable: 'สรุปด้วย AI ใช้ได้เฉพาะบน pages.dev',
       checkDone: 'ผ่าน', checkFail: 'ไม่ผ่าน', checkUnknown: 'ยังไม่ทราบ' },
     en: { agoNow: 'just now', agoMin: '{n} min ago', agoHr: '{n} hr ago', agoDay: '{n} days ago',
-      overview: 'Overview',
+      roomsAria: 'Investing sections',
       liveTitle: 'Live market data', liveProvider: 'Data source', liveGateway: 'Tanot Data Gateway (recommended)', liveTwelve: 'Twelve Data', liveYahoo: 'Yahoo / historical',
       liveGatewayUrl: 'Gateway address', liveKey: 'Twelve Data API key (stored on this device only)', liveKeyPh: 'Enter if you have an API key', liveEvery: 'Refresh every', liveSec: '{n} sec',
       liveSave: 'Save', liveClearKey: 'Clear API key', liveClose: 'Close', liveSaved: 'Settings saved', liveKeyCleared: 'API key cleared',
@@ -227,7 +227,7 @@
     if (cached && !opts.force && Date.now() - cached.ts < 600000) { var c0 = Object.assign({}, cached); c0.stale = false; return Promise.resolve(c0); }
     return dedupe('goldth', function () {
       return fetchParsed('https://api.chnwt.dev/thai-gold-api/latest', Calc.parseGoldTH, { timeout: 7000, direct: true }).then(function (g) {
-        g.ts = Date.now(); lsSet(Calc.GOLD_TH_KEY, g); g.stale = false;
+        g.ts = Date.now(); g.prev = Calc.goldPrev(cached, g.ts); lsSet(Calc.GOLD_TH_KEY, g); g.stale = false;
         return g;
       }, function (e) {
         if (cached) { var c1 = Object.assign({}, cached); c1.stale = true; return c1; }
@@ -451,6 +451,7 @@
       }
       [].forEach.call(el.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === owner[key] ? 'true' : 'false'); });
       if (o.onShow) o.onShow(key, first);
+      navTab = key; if (navBuild) navBuild();
     }
     render();
     el.addEventListener('click', function (e) {
@@ -466,30 +467,73 @@
     return { show: function (k) { show(k, false); }, current: function () { return cur; }, rerender: function () { render(); } };
   }
 
-  /* ป้ายหมวดตามภาษา — INVEST_CATS คงรูปแบบ {key,label,icon,page} เดิม จึงหา labelEn จากรายการเดียวกันใน OME_MENU */
-  function catLabel(c) {
-    var I = window.OME_I18N, hit = null;
-    if (!I) return c.label;
-    (function f(ns) { (ns || []).forEach(function (n) { if (n.key === c.key && n.href === c.page) hit = n; f(n.children); }); })(window.OME_MENU);
-    return hit ? I.label(hit) : c.label;
-  }
-
-  /* แถบหมวดย่อยของหน้าลงทุน: แถวเดียว ภาพรวม + ทุกหน้าใน window.INVEST_CATS · active = key ของหน้านี้ */
-  function subnav(el, activeKey) {
-    var again = !!el._ivSubnav; el._ivSubnav = true; // หน้าเรียกซ้ำตอนสลับภาษา — ไม่ลงทะเบียน listener เพิ่ม (กันสะสม)
-    function build() {
-      var cats = window.INVEST_CATS || [];
-      var html = '<a href="invest.html"' + (activeKey === 'overview' ? ' class="on" aria-current="page"' : '') + '>' + esc(CORE.t('overview')) + '</a>';
-      cats.forEach(function (c) {
-        html += '<a href="' + esc(c.page) + '"' + (c.key === activeKey ? ' class="on" aria-current="page"' : '') + '>' + esc(catLabel(c)) + '</a>';
+  /* ── เมนู 4 หมวดของการลงทุน (docs/invest-redesign.md หัวข้อ 4) — นิยามที่เดียว ใช้ทั้งแถบบนทุกหน้าและรายการในห้องของ invest.html
+     รายการ: [คีย์, ลิงก์, ไทย, อังกฤษ] · ?go=<คีย์ data-i18n ของหัวข้อ> = เลื่อนไปหัวข้อนั้น (goTo) */
+  var ROOMS = [
+    { key: 'port', th: 'พอร์ต', en: 'Portfolio', items: [
+      ['stock', 'invest-stock.html#th', 'หุ้น', 'Stocks'], ['fund', 'invest-fund.html#th', 'กองทุน', 'Funds'], ['gold', 'invest-gold.html#gold', 'ทอง', 'Gold'],
+      ['bitcoin', 'invest-bitcoin.html', 'Bitcoin', 'Bitcoin'], ['gov-bond', 'invest-gov-bond.html', 'พันธบัตร', 'Bonds'], ['lottery', 'invest-lottery.html#gsb', 'สลากออมทรัพย์', 'Savings lottery']] },
+    { key: 'find', th: 'หาตัวใหม่', en: 'Discover', items: [
+      ['search', 'invest-stock.html?go=findHead#th', 'ค้นหาและติดตามหุ้น', 'Search and watch stocks'], ['scan', 'invest-stock.html#scan', 'สแกนหุ้น', 'Stock scanner'],
+      ['markets', 'invest-gold.html#markets', 'ค่าเงินและวัตถุดิบ', 'FX and commodities'], ['news', 'invest-news.html', 'ข่าวหุ้น', 'Market news']] },
+    { key: 'plan', th: 'วางแผน', en: 'Plan', items: [
+      ['fund-dca', 'invest-fund.html?go=dcaTitle#th', 'ออมกองทุน (DCA)', 'Fund DCA'], ['fund-tax', 'invest-fund.html?go=taxTitle#th', 'ลดหย่อนภาษีกองทุน', 'Fund tax deduction'],
+      ['gold-dca', 'invest-gold.html?go=dcaTitle#gold', 'ออมทอง (DCA)', 'Gold DCA'], ['btc-dca', 'invest-bitcoin.html?go=dcaTitle', 'ออม Bitcoin (DCA)', 'Bitcoin DCA'],
+      ['bond-calc', 'invest-gov-bond.html?go=calcTitle', 'ผลตอบแทนพันธบัตร', 'Bond yield'], ['lottery-calc', 'invest-lottery.html?go=tiersCardTitle#gsb', 'ผลตอบแทนสลาก', 'Savings lottery return'],
+      ['business', 'invest-business.html', 'ลงทุนทำธุรกิจ', 'Business plan']] },
+    { key: 'log', th: 'บันทึก', en: 'Records', items: [
+      ['journal', 'invest-trade-journal.html#all', 'สมุดเทรด', 'Trade journal'], ['paper', 'invest-stock.html#paper', 'พอร์ตจำลอง', 'Paper portfolio'],
+      ['coupon', 'invest-gov-bond.html?go=lgTitle', 'ตารางดอกเบี้ยพันธบัตร', 'Bond coupon schedule'], ['govt', 'invest-lottery.html#govt', 'สลากกินแบ่ง', 'Government lottery']] }
+  ];
+  function roomLabel(x) { return Array.isArray(x) ? x[getLang() === 'en' ? 3 : 2] : x[getLang() === 'en' ? 'en' : 'th']; }
+  function urlParts(u) { var m = /^([^?#]*?)(?:\.html)?(?:\?go=([^#]*))?(?:#(.*))?$/.exec(u); return { f: m[1], go: m[2] || '', h: m[3] || '' }; }
+  /* หน้า + แท็บ + ?go ตอนนี้ → { room, item } · แท็บลูกที่ไม่มีรายการของตัวเอง (#us #global #baac) = รายการแรกของหน้านั้น */
+  function whereAmI(hash) {
+    var f = location.pathname.split('/').pop().replace(/\.html$/, ''), go = new URLSearchParams(location.search).get('go') || '', best = null, score = 0;
+    ROOMS.forEach(function (r) {
+      r.items.forEach(function (it) {
+        var p = urlParts(it[1]); if (p.f !== f || (p.go && p.go !== go)) return;
+        var s = 1 + (p.go ? 4 : 0) + (p.h && p.h === hash ? 2 : 0);
+        if (s > score) { score = s; best = { room: r, item: it }; }
       });
-      el.innerHTML = html;
-      var on = el.querySelector('a.on'); if (on && on.scrollIntoView && el.scrollWidth > el.clientWidth) { try { el.scrollLeft = Math.max(0, on.offsetLeft - 40); } catch (e) {} }
-    }
-    if (window.INVEST_CATS) build();
-    else { var tries = 0; (function wait() { if (window.INVEST_CATS) build(); else if (tries++ < 100) setTimeout(wait, 30); })(); }
-    if (!again) onLang(function () { if (window.INVEST_CATS) build(); });
+    });
+    return best;
   }
+  var navBuild = null, navTab = null;
+  /* แถบบนของหน้าลงทุน: 4 หมวด + หน้าในหมวดนั้น · invest.html (activeKey 'overview') มีแต่ 4 หมวด หมวดอยู่ใน hash ของหน้าเอง */
+  function subnav(el, activeKey) {
+    var again = !!el._ivSubnav, hub = activeKey === 'overview'; el._ivSubnav = true; // หน้าเรียกซ้ำตอนสลับภาษา — ไม่ลงทะเบียน listener เพิ่ม (กันสะสม)
+    var sub = el.parentNode, top = sub.parentNode.querySelector('.iv-rooms');
+    if (!top) { top = document.createElement('div'); top.className = 'iv-rooms'; sub.parentNode.insertBefore(top, sub); }
+    sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
+    function build() {
+      var h = (location.hash || '').replace(/^#/, ''), at = hub ? { room: ROOMS.filter(function (r) { return r.key === h; })[0] || ROOMS[0] } : whereAmI(navTab || h);
+      sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
+      top.innerHTML = ROOMS.map(function (r) {
+        return '<a href="' + (hub ? '#' + r.key : 'invest.html' + (r.key === 'port' ? '' : '#' + r.key)) + '" data-room="' + r.key + '"' + (at && at.room === r ? ' class="on"' + (hub ? ' aria-current="page"' : ' aria-current="true"') : '') + '>' + esc(roomLabel(r)) + '</a>';
+      }).join('');
+      sub.hidden = hub || !at;
+      el.innerHTML = sub.hidden ? '' : at.room.items.map(function (it) {
+        return '<a href="' + esc(it[1]) + '"' + (it === at.item ? ' class="on" aria-current="page"' : '') + '>' + esc(roomLabel(it)) + '</a>';
+      }).join('');
+      var on = el.querySelector('a.on'); if (on && el.scrollWidth > el.clientWidth) { try { el.scrollLeft = Math.max(0, on.offsetLeft - 40); } catch (e) {} }
+    }
+    navBuild = build; build();
+    if (!again) { onLang(build); window.addEventListener('hashchange', build); }
+  }
+  /* ?go=<คีย์ data-i18n> จากเมนู → เลื่อนไปหัวข้อนั้น (แท็บสร้าง DOM ทีหลังจึงรอ) · เลื่อนซ้ำหลังโหลดครบเพราะกราฟ/ราคาดันหน้า หยุดเมื่อผู้ใช้แตะเอง */
+  function goTo() {
+    var go = new URLSearchParams(location.search).get('go'), n = 0, touched = false;
+    if (!/^\w+$/.test(go || '')) return;
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { touched = true; }, { once: true, passive: true }); });
+    (function step() {
+      if (touched) return;
+      var h = [].filter.call(document.querySelectorAll('[data-i18n="' + go + '"]'), function (x) { return x.getClientRects().length; })[0];
+      if (h) { var d = h.closest('details'); if (d) d.open = true; var box = h.closest('.card,details') || h; box.style.scrollMarginTop = 'calc(var(--ome-nav-h) + 12px)'; box.scrollIntoView({ block: 'start' }); }
+      if (n++ < 6) setTimeout(step, 250);
+    })();
+  }
+  if (document.readyState === 'complete') goTo(); else window.addEventListener('load', goTo);
 
   /* เช็กลิสต์ — checks = ผลของ InvestCalc.checklist.* · textFn(item) → ข้อความของรายการ (หน้าแปลงรหัส → ข้อความเอง) */
   function renderChecklist(el, checks, textFn) {
@@ -537,7 +581,7 @@
     seriesKey: seriesKey, quoteKey: quoteKey,
     live: { cfg: liveCfg, save: liveSave, quote: liveQuote, start: liveStart, stop: liveStop, openSettings: liveOpenSettings },
     aiAvailable: aiAvailable, summarize: summarize, stripLeaked: stripLeaked, aiMessage: aiMessage,
-    tabs: tabs, subnav: subnav, renderChecklist: renderChecklist, cleanupLegacyCache: cleanupLegacyCache
+    tabs: tabs, subnav: subnav, rooms: ROOMS, roomLabel: roomLabel, renderChecklist: renderChecklist, cleanupLegacyCache: cleanupLegacyCache
   };
 
   /* ล้างแคชเก่าตอนโหลด (ครั้งเดียวต่อเครื่อง) */

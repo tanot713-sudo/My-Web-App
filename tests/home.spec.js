@@ -71,11 +71,8 @@ test.describe('home-calc.js (known-answer)', () => {
     expect(H.monthSummary([], { '2026-09': { a: 100 } }, '2026-09').any).toBe(true);
   });
 
-  test('dayChange เทียบ snapshot ล่าสุดของวันก่อนหน้า · series30 = 30 วันล่าสุด (วันนี้ใช้มูลค่าสด) · spark ต้องมี ≥ 2 จุด', () => {
+  test('series30 = 30 วันล่าสุด (วันนี้ใช้มูลค่าสด) · spark ต้องมี ≥ 2 จุด', () => {
     const hist = [{ d: '2026-09-27', v: 100 }, { d: '2026-09-29', v: 200 }, { d: '2026-09-30', v: 999 }, { d: '2026-08-01', v: 50 }];
-    const dc = H.dayChange(hist, '2026-09-30', 210);
-    expect(dc.delta).toBe(10); expect(dc.pct).toBeCloseTo(5, 6); expect(dc.base.d).toBe('2026-09-29');
-    expect(H.dayChange([{ d: '2026-09-30', v: 5 }], '2026-09-30', 5)).toBeNull();
     const s = H.series30(hist, '2026-09-30', 210);
     expect(s.map((p) => p.d)).toEqual(['2026-09-27', '2026-09-29', '2026-09-30']); // 2026-08-01 เก่ากว่า 30 วัน
     expect(s[2].v).toBe(210);
@@ -251,8 +248,8 @@ test.describe('หน้าแรก: ข้อมูลครบ', () => {
     const inv = page.locator('#investBody');
     await expect(inv.locator('[data-i=total]')).toHaveText('฿40,350');
     await expect(inv.locator('[data-i=pl]')).toContainText('+฿350');
-    // วันนี้ = เทียบ snapshot ล่าสุดของเมื่อวาน (12 วันก่อน → i=1: 38000 + 12*190 + 1*120 = 40400) → −฿50
-    await expect(inv.locator('[data-i=today]')).toContainText('−฿50');
+    // วันนี้ = InvestCalc.dayBook ตัวเดียวกับปกสมุดลงทุน: PTT 300 × (34.5 − ปิดก่อนหน้า 34) = +฿150 (AOT ไม่มีราคา ไม่นับ) — ไม่เทียบ snapshot แล้ว เพราะเงินที่เติมกลายเป็นกำไร
+    await expect(inv.locator('[data-i=today]')).toContainText('+฿150');
     await expect(inv.locator('.spark path.spark-line')).toHaveCount(1);
     await expect(inv.locator('.spark .spark-dot')).toHaveCount(1);
   });

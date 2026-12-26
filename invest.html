@@ -19,76 +19,117 @@
 <script src="shell.js" defer></script>
 <script src="chart-theme.js"></script>
 <style>
-/* เฉพาะหน้าภาพรวมการลงทุน — การ์ด/ปุ่ม/KPI/ตาราง/ชิป มาจาก theme.css (data-layout="dashboard") */
-.layout{display:grid;grid-template-columns:1.62fr .95fr;gap:var(--ome-card-gap);align-items:start;margin-top:var(--ome-card-gap)}
-.layout > .stack{min-width:0}
-.page-head{align-items:center}
-.page-head h1{flex:1 1 auto}
-.page-head > :not(h1){flex-shrink:0}
-.kpi-grid{grid-template-columns:repeat(4,1fr)}
-.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.kpi-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:var(--ome-radius-md);background:var(--ome-accent-soft);color:var(--ome-accent-strong);flex-shrink:0}
-.kpi-value{font-variant-numeric:tabular-nums}
-.kpi-value.up,.kpi-delta.up{color:var(--ome-ok-ink)}
-.kpi-value.dn,.kpi-delta.dn{color:var(--ome-err-ink)}
-.card-head a,.card-head .lnk{font-size:var(--ome-fs-xs);color:var(--ome-accent-strong);text-decoration:none;font-weight:700;white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit;padding:0}
-.card-head-meta{font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-.empty-hint{font-size:var(--ome-fs-sm);color:var(--ome-text-2);text-align:center;padding:18px 10px;line-height:1.7;margin:0}
-.chartwrap{width:100%;overflow-x:auto}
-.chartwrap svg{display:block;width:100%;height:auto;min-width:420px}
-.tickergrid{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
-.ticker{border:1px solid var(--ome-border);border-radius:var(--ome-radius-md);padding:11px;background:var(--ome-surface-2);display:block;color:inherit;text-decoration:none}
-a.ticker:hover{border-color:var(--ome-accent)}
-.ticker b{display:block;font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2)}
-.ticker .px{display:block;font-size:var(--ome-fs-base);font-weight:700;margin:5px 0 2px;font-variant-numeric:tabular-nums}
-.ticker .chg{font-size:var(--ome-fs-xs);font-weight:700;color:var(--ome-text-2)}
+/* สมุดลงทุน — สีมาจาก --iv-* ใน theme.css · ปก → หน้ากระดาษซ้าย (รายการ) | ขวา (แนวโน้ม) + แถบดัชนีชนิดสินทรัพย์ */
+.iv-book{background:var(--iv-cover);color:var(--iv-cover-ink);border-radius:var(--ome-radius-md);overflow:clip}
+.iv-cover{padding:var(--ome-sp-4);display:grid;gap:var(--ome-sp-1)}
+.iv-cover-top{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2)}
+.iv-cover h1{margin:0;font-size:var(--ome-fs-base);font-weight:500;color:var(--iv-cover-mut)}
+.iv-total{font-size:var(--ome-fs-hero);line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+.iv-sum{display:flex;flex-wrap:wrap;gap:2px var(--ome-sp-4);margin:0;font-size:var(--ome-fs-md)}
+.iv-sum b{font-weight:600;font-variant-numeric:tabular-nums}
+.iv-cover .up{color:var(--iv-up)}.iv-cover .dn{color:var(--iv-dn)}
+.iv-cover small{font-size:var(--ome-fs-sm);color:var(--iv-cover-mut)}
+.iv-cover-top{--ome-surface-1:var(--iv-cover);--ome-surface-2:var(--iv-cover);--ome-fill:var(--iv-idx);--ome-fill-hover:var(--iv-idx);--ome-text-1:var(--iv-cover-ink);--ome-border:var(--iv-cover-mut);--ome-border-strong:var(--iv-cover-mut)}
+.iv-cover .badge{justify-self:start}
+.iv-body{display:grid;grid-template-columns:minmax(0,1fr) 44px;padding-bottom:var(--ome-sp-2)}
+.iv-spread{display:grid;min-width:0}
+.iv-page{padding:var(--ome-sp-3) var(--ome-sp-4) var(--ome-sp-5);min-width:0}
+.iv-page + .iv-page{border-top:1px solid var(--iv-line)}
+.iv-idx{display:flex;flex-direction:column;gap:var(--ome-sp-2);padding:var(--ome-sp-3) 4px 0 0;position:sticky;top:var(--ome-nav-h);align-self:start}
+.iv-idx .chip{writing-mode:vertical-rl;justify-content:center;width:40px;min-height:76px;height:auto;padding:var(--ome-sp-2) 0;border:0;border-radius:0 var(--ome-radius-sm) var(--ome-radius-sm) 0;
+  background:var(--iv-idx);color:var(--iv-cover-ink);font-size:var(--ome-fs-sm);font-weight:500;white-space:nowrap}
+.iv-idx .chip[aria-pressed=true]{background:var(--iv-page);color:var(--iv-ink);font-weight:600}
+.iv-listhead{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap;padding-bottom:var(--ome-sp-2);border-bottom:2px solid var(--iv-ink)}
+.iv-listhead span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.iv-page details.disclosure{border:0;border-bottom:2px dashed var(--iv-ctrl);border-radius:0;background:none}
+.iv-page details.disclosure > summary{min-height:52px;padding:0;font-size:var(--ome-fs-md);font-weight:500;color:var(--iv-ink)}
+.iv-page details.disclosure > summary::before{content:'+';width:auto;height:auto;border:0;transform:none;font-size:var(--ome-fs-xl);line-height:1}
+.iv-page details.disclosure[open] > summary::before{content:'−';transform:none}
+.iv-pick{display:flex;flex-wrap:wrap;gap:var(--ome-sp-2);padding:0 0 var(--ome-sp-3)}
+.iv-sec{margin:0;font-size:var(--ome-fs-base);font-weight:600}
+.iv-sec a{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--ome-sp-2);min-height:50px;padding-bottom:var(--ome-sp-1);color:var(--iv-mut);text-decoration:none}
+.iv-sec a:hover{color:var(--iv-ink)}
+.iv-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--ome-sp-3);align-items:baseline;min-height:54px;padding:6px 0;border-bottom:1px solid var(--iv-line);color:var(--iv-ink);text-decoration:none}
+.iv-row:hover{background:var(--iv-wash)}
+.iv-row .nm{font-size:var(--ome-fs-md);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-row .v{font-size:var(--ome-fs-md)}
+.iv-row .m,.iv-row .d{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.iv-row .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.iv-row .v,.iv-row .d,.iv-sec .n{text-align:right;font-variant-numeric:tabular-nums}
+.iv-row .d.up{color:var(--ome-ok-ink)}.iv-row .d.dn{color:var(--ome-err-ink)}
+.iv-foot{margin:0;padding-top:var(--ome-sp-3);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.iv-h{display:flex;align-items:center;justify-content:space-between;gap:var(--ome-sp-2);flex-wrap:wrap;margin-bottom:var(--ome-sp-3)}
+.iv-h h2{margin:0;font-size:var(--ome-fs-lg);font-weight:600}
+.iv-h a{font-size:var(--ome-fs-sm);color:var(--iv-ink)}
+.iv-h > span{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+section + section > .iv-h{margin-top:var(--ome-sp-5)}
+.empty-hint{font-size:var(--ome-fs-sm);color:var(--iv-mut);padding:var(--ome-sp-3) 0;line-height:1.7;margin:0}
+.chg30{margin:0 0 var(--ome-sp-2);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.chg30 b.up,.alloc .up{color:var(--ome-ok-ink)}.chg30 b.dn{color:var(--ome-err-ink)}
+.chartwrap svg{display:block;width:100%;height:auto}
+.chartwrap div{display:flex;justify-content:space-between;font-size:var(--ome-fs-xs);color:var(--iv-mut);font-variant-numeric:tabular-nums}
+.alloc{display:grid;grid-template-columns:112px minmax(0,1fr);gap:var(--ome-sp-4);align-items:center}
+.alloc svg{width:100%;overflow:visible}
+.allocrow{display:flex;justify-content:space-between;gap:var(--ome-sp-2);font-size:var(--ome-fs-sm);padding:5px 0}
+.allocrow .k{display:flex;align-items:center;gap:8px;min-width:0}
+.allocrow .k i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.allocrow .v{font-weight:600;font-variant-numeric:tabular-nums}
+/* หมวดอื่น */
+.iv-room{padding:var(--ome-sp-2)}
+.iv-room > .iv-page{border-radius:var(--ome-radius-sm)}
+.iv-room h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* ชื่อหมวดอยู่บนแถบเมนูแล้ว */
+.iv-cols > div{margin-top:var(--ome-sp-5)}
+.iv-tools{list-style:none;margin:0 0 var(--ome-sp-5);padding:0}
+.iv-tools:last-child{margin-bottom:0}
+.iv-tools a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--iv-line);color:var(--iv-ink);font-size:var(--ome-fs-md);font-weight:500;text-decoration:none}
+.iv-tools a:hover{background:var(--iv-wash)}
+.iv-tools .ome-icon{color:var(--iv-mut)}
+.tickergrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--ome-sp-2)}
+.ticker{border:1px solid var(--iv-line);border-radius:var(--ome-radius-sm);padding:10px;display:block;color:inherit;text-decoration:none}
+a.ticker:hover{background:var(--iv-wash)}
+.ticker b{display:block;font-size:var(--ome-fs-xs);font-weight:600;color:var(--iv-mut)}
+.ticker .px{display:block;font-size:var(--ome-fs-base);font-weight:600;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.ticker .chg{font-size:var(--ome-fs-xs);color:var(--iv-mut)}
 .ticker .chg.up{color:var(--ome-ok-ink)}.ticker .chg.dn{color:var(--ome-err-ink)}
-.mkt-refresh.spin .ome-icon{animation:mktspin .7s linear infinite}
-@keyframes mktspin{to{transform:rotate(360deg)}}
-.mkt-group + .mkt-group{margin-top:16px;padding-top:16px;border-top:1px solid var(--ome-border)}
-.mkt-head{display:flex;align-items:center;gap:7px;margin-bottom:10px}
-.mkt-head b{font-size:var(--ome-fs-sm);font-weight:700}
-.gear-panel{margin-top:10px;padding:12px;background:var(--ome-surface-2);border-radius:var(--ome-radius-md);display:flex;flex-direction:column;gap:10px}
+.mkt-group + .mkt-group{margin-top:var(--ome-sp-4)}
+.mkt-head{display:flex;align-items:center;gap:7px;margin-bottom:var(--ome-sp-2)}
+.mkt-head b{font-size:var(--ome-fs-base);font-weight:600}
+.gear-panel{margin-top:10px;padding:12px;background:var(--iv-wash);border-radius:var(--ome-radius-sm);display:flex;flex-direction:column;gap:10px}
 .gear-panel[hidden]{display:none}
-.gp-check-grid{display:flex;flex-wrap:wrap;gap:7px}
-.gp-check{position:relative;display:inline-flex;align-items:center;height:32px;padding:0 13px;border:1px solid var(--ome-border);border-radius:var(--ome-radius-pill);
-  background:var(--ome-surface-1);font-size:var(--ome-fs-xs);font-weight:600;color:var(--ome-text-2);cursor:pointer;user-select:none}
-.gp-check:hover{border-color:var(--ome-border-strong)}
-.gp-check.on{background:var(--ome-accent-soft);border-color:var(--ome-accent);color:var(--ome-accent-strong)}
+.gp-check-grid{display:flex;flex-wrap:wrap;gap:8px}
+.gp-check{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border:1px solid var(--iv-line);border-radius:var(--ome-radius-pill);
+  background:var(--iv-page);font-size:var(--ome-fs-sm);color:var(--iv-mut);cursor:pointer;user-select:none}
+.gp-check:hover,.gp-check.on{border-color:var(--iv-ink)}
+.gp-check.on{color:var(--iv-ink);font-weight:600}
 .gp-check input{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
 .gp-actions{display:flex;gap:10px;align-items:center}
-.table tbody tr[data-href]{cursor:pointer}
-.table tbody tr[data-href]:hover{background:var(--ome-surface-2)}
-.table .sym{font-weight:600}
-.table .sym small{display:block;font-weight:400;color:var(--ome-text-2);font-size:var(--ome-fs-xs)}
-.table .pl.up{color:var(--ome-ok-ink);font-weight:600}.table .pl.dn{color:var(--ome-err-ink);font-weight:600}
-.table .src{font-size:var(--ome-fs-xs);color:var(--ome-text-2);white-space:nowrap}
-.alloc{display:grid;grid-template-columns:128px 1fr;gap:18px;align-items:center}
-.alloc svg{width:100%}
-.allocrow{display:flex;justify-content:space-between;font-size:var(--ome-fs-sm);padding:6px 0}
-.allocrow .k{display:flex;align-items:center;gap:8px;font-weight:500}
-.allocrow .k i{width:9px;height:9px;border-radius:50%;flex-shrink:0}
-.allocrow .v{font-weight:700;font-variant-numeric:tabular-nums}
-.newsitem{padding:10px 0;border-bottom:1px solid var(--ome-border);font-size:var(--ome-fs-sm)}
+.newsitem{padding:12px 0;border-bottom:1px solid var(--iv-line);font-size:var(--ome-fs-base)}
 .newsitem:last-child{border:0}
-.newsitem a{font-weight:600;text-decoration:none;color:var(--ome-text-1)}
-.newsitem a:hover{color:var(--ome-accent-strong)}
-.src-badge-mini{margin-left:auto;font-size:10px;font-weight:700;color:var(--ome-text-2);white-space:nowrap;display:none}
-.fng-box{text-align:center}
-.fng-num{font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.fng-label{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:600;margin-top:2px}
-.fng-bar{position:relative;height:8px;border-radius:5px;margin:14px 0 4px;background:linear-gradient(90deg,var(--ome-err),var(--ome-warn),var(--ome-ok))}
-.fng-marker{position:absolute;top:-3px;width:14px;height:14px;border-radius:50%;background:var(--ome-surface-1);border:3px solid var(--ome-text-1);transform:translateX(-50%);left:0;transition:left var(--ome-dur-3)}
-.fng-scale{display:flex;justify-content:space-between;font-size:var(--ome-fs-xs);color:var(--ome-text-2)}
-@media(max-width:920px){
-  .layout{grid-template-columns:1fr}
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .tickergrid{grid-template-columns:repeat(3,1fr)}
+.newsitem a{font-weight:500;text-decoration:none;color:var(--iv-ink)}
+.newsitem a:hover{text-decoration:underline}
+.src-badge-mini{display:none}
+.fng-num{font-size:var(--ome-fs-3xl);font-weight:600;font-variant-numeric:tabular-nums}
+.fng-label{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.fng-bar{position:relative;height:10px;margin:14px 0 6px;border:1px solid var(--iv-ctrl);background:var(--iv-wash)}
+.fng-marker{position:absolute;top:-6px;left:0;width:4px;height:20px;background:var(--iv-ink);transform:translateX(-50%);transition:left var(--ome-dur-3)}
+.fng-scale{display:flex;justify-content:space-between;font-size:var(--ome-fs-xs);color:var(--iv-mut)}
+@media(max-width:700px){
+  .page{padding:0}
+  .iv-book{border-radius:0}
 }
-@media(max-width:700px){ .table :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(6)){display:none} } /* จอแคบ: ชื่อ มูลค่า กำไร เห็นครบโดยไม่ต้องเลื่อน */
-@media(max-width:520px){
-  .alloc{grid-template-columns:1fr}
-  .tickergrid{grid-template-columns:repeat(2,1fr)}
+@media(min-width:701px){ .tickergrid{grid-template-columns:repeat(6,minmax(0,1fr))} }
+@media(min-width:900px){
+  .iv-cover{padding:var(--ome-sp-5) var(--ome-sp-5) var(--ome-sp-4)}
+  .iv-body{padding:0 0 var(--ome-sp-5) var(--ome-sp-4)}
+  .iv-spread{grid-template-columns:1fr 1fr}
+  .iv-page{padding:var(--ome-sp-4) var(--ome-sp-5) var(--ome-sp-6);min-height:560px}
+  .iv-spread > .iv-page:first-child{border-radius:var(--ome-radius-sm) 0 0 var(--ome-radius-sm)}
+  .iv-page + .iv-page{border-top:0;border-left:1px solid var(--iv-line)}
+  .iv-room{padding:var(--ome-sp-4)}
+  .iv-cols > div{margin-top:0}
+  .iv-room > .iv-page{min-height:0}
+  .iv-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--ome-sp-6)}
+  .iv-tools.wide{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--ome-sp-6)}
 }
 </style>
 </head>
@@ -97,38 +138,50 @@ a.ticker:hover{border-color:var(--ome-accent)}
 <nav class="subnav" id="ivNav"><div class="subnav-sub"><div class="subnav-row" id="ivSubRow"></div></div></nav>
 
 <main class="page">
-  <div class="page-head">
-    <h1 data-i18n="heroTitle">การลงทุน</h1>
-    <button type="button" id="refreshBtn" class="btn sm"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="refreshBtn">รีเฟรชราคา</span></button>
+<div class="iv-book">
+
+  <div id="room-port">
+    <div class="iv-cover">
+      <div class="iv-cover-top"><h1 data-i18n="heroTitle">สมุดลงทุน</h1>
+        <button type="button" id="refreshBtn" class="btn sm icon" data-i18n-aria-label="refreshBtn" aria-label="รีเฟรชราคา"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button></div>
+      <div class="iv-total" id="kValue">฿0</div>
+      <p class="iv-sum"><span id="kDay"></span><span id="kPl"></span></p>
+      <small id="kDaySub"></small>
+      <div id="warnRow" class="row"></div>
+    </div>
+    <div class="iv-body">
+      <div class="iv-spread">
+        <section class="iv-page" aria-labelledby="listLbl">
+          <div class="iv-listhead"><span id="listLbl" data-i18n="assetsTitle">รายการ</span>
+            <div class="segmented" id="colSeg" role="group" data-i18n-aria-label="colAria"><button type="button" data-c="day" data-i18n="colDay">วันนี้</button><button type="button" data-c="pl" data-i18n="colPl">กำไร</button><button type="button" data-c="share" data-i18n="colShare">สัดส่วน</button></div></div>
+          <details class="disclosure" id="addBox"><summary data-i18n="addRow">ลงรายการซื้อ</summary><div class="iv-pick" id="addPick"></div></details>
+          <div id="assetsBody"></div>
+          <p class="iv-foot" id="kCount"></p>
+        </section>
+        <div class="iv-page">
+          <section id="chartCard">
+            <div class="iv-h"><h2 data-i18n="chartTitle">มูลค่าย้อนหลัง</h2>
+              <div class="segmented" id="rangeSeg" role="group"><button type="button" data-r="30d" data-i18n="range30d">30 วัน</button><button type="button" data-r="90d" data-i18n="range90d">90 วัน</button><button type="button" data-r="1y" data-i18n="range1y">1 ปี</button><button type="button" data-r="all" data-i18n="rangeAll">ทั้งหมด</button></div></div>
+            <p class="chg30" id="kChange"></p>
+            <div id="chartBody"></div>
+          </section>
+          <section>
+            <div class="iv-h"><h2 data-i18n="allocTitle">สัดส่วนตามประเภท</h2></div>
+            <div id="allocBody"></div>
+          </section>
+        </div>
+      </div>
+      <div class="iv-idx" id="clsIdx" role="group" data-i18n-aria-label="idxAria"></div>
+    </div>
   </div>
 
-  <section class="kpi-grid">
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label" data-i18n="kpiValueLbl">สินทรัพย์ลงทุน</span><span class="kpi-ic"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-wallet"/></svg></span></div>
-      <div class="kpi-value" id="kValue">฿0</div><div class="kpi-delta" id="kValueSub"></div></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label" data-i18n="kpiPlLbl">กำไร/ขาดทุนเทียบต้นทุน</span><span class="kpi-ic"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trending-up"/></svg></span></div>
-      <div class="kpi-value" id="kPl">—</div><div class="kpi-delta" id="kPlSub">—</div></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label" data-i18n="kpiChangeLbl">เปลี่ยนแปลง 30 วัน</span><span class="kpi-ic"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chart-line"/></svg></span></div>
-      <div class="kpi-value" id="kChange">—</div><div class="kpi-delta" id="kChangeSub"></div></div>
-    <div class="kpi"><div class="kpi-top"><span class="kpi-label" data-i18n="kpiCountLbl">จำนวนรายการ</span><span class="kpi-ic"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-layers"/></svg></span></div>
-      <div class="kpi-value" id="kCount">0</div><div class="kpi-delta" id="kCountSub"></div></div>
-  </section>
-  <div id="warnRow" class="row" style="margin-top:var(--ome-sp-3);flex-wrap:wrap;gap:6px"></div>
-
-  <div class="layout">
-    <div class="stack">
-      <section class="card" id="chartCard">
-        <div class="card-head"><h2 data-i18n="chartTitle">มูลค่าสินทรัพย์ลงทุน</h2>
-          <div class="segmented" id="rangeSeg" role="group"><button type="button" data-r="30d" data-i18n="range30d">30 วัน</button><button type="button" data-r="90d" data-i18n="range90d">90 วัน</button><button type="button" data-r="1y" data-i18n="range1y">1 ปี</button><button type="button" data-r="all" data-i18n="rangeAll">ทั้งหมด</button></div></div>
-        <div id="chartBody"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="assetsTitle">สินทรัพย์ทั้งหมด</h2></div>
-        <div id="assetsBody"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="marketTitle">ตลาด</h2><span class="card-head-meta" id="tkStatus"></span></div>
+  <div id="room-find" class="iv-room" hidden>
+    <h1 data-room="find"></h1>
+    <div class="iv-page">
+      <ul class="iv-tools wide" data-tools="find"></ul>
+      <div class="iv-cols">
+      <section>
+        <div class="iv-h"><h2 data-i18n="marketTitle">ตลาด</h2><span id="tkStatus"></span></div>
         <div class="mkt-group">
           <div class="mkt-head"><b data-i18n="groupThai">หุ้นไทย</b><button class="btn sm ghost icon gear-btn" type="button" data-group="thai" data-i18n-aria-label="gearLabel" aria-label="เลือกสัญลักษณ์ที่แสดง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button></div>
           <div class="tickergrid" id="mkGrid-thai"></div>
@@ -145,21 +198,13 @@ a.ticker:hover{border-color:var(--ome-accent)}
           <div class="gear-panel" id="gearPanel-commod" hidden></div>
         </div>
       </section>
-    </div>
-
-    <aside class="stack">
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="allocTitle">สัดส่วนตามประเภท</h2></div>
-        <div id="allocBody"></div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="newsTitle">ข่าวหุ้นล่าสุด</h2><a href="invest-news.html" data-i18n="newsSeeAll">ดูทั้งหมด →</a></div>
+      <div>
+      <section>
+        <div class="iv-h"><h2 data-i18n="newsTitle">ข่าวหุ้นล่าสุด</h2><a href="invest-news.html" data-i18n="newsSeeAll">ดูทั้งหมด</a></div>
         <div id="newsBody"><div class="newsitem"><span data-i18n="newsLoading">กำลังโหลดข่าว…</span></div></div>
       </section>
-
-      <section class="card">
-        <div class="card-head"><h2 data-i18n="fngTitle">ดัชนีความกลัว-โลภ (คริปโต)</h2><span class="src-badge-mini" id="fngBadge"></span></div>
+      <section>
+        <div class="iv-h"><h2 data-i18n="fngTitle">ดัชนีความกลัว-โลภ (คริปโต)</h2><span class="src-badge-mini" id="fngBadge"></span></div>
         <div class="fng-box">
           <div class="fng-num" id="fngNum">—</div>
           <div class="fng-label" id="fngLabel" data-i18n="fngLoading">กำลังโหลด…</div>
@@ -167,9 +212,15 @@ a.ticker:hover{border-color:var(--ome-accent)}
           <div class="fng-scale"><span data-i18n="fngExtremeFear">กลัวสุดขีด</span><span data-i18n="fngExtremeGreed">โลภสุดขีด</span></div>
         </div>
       </section>
-    </aside>
+      </div>
+      </div>
+    </div>
   </div>
 
+  <div id="room-plan" class="iv-room" hidden><h1 data-room="plan"></h1><div class="iv-page"><ul class="iv-tools" data-tools="plan"></ul></div></div>
+  <div id="room-log" class="iv-room" hidden><h1 data-room="log"></h1><div class="iv-page"><ul class="iv-tools" data-tools="log"></ul></div></div>
+
+</div>
 </main>
 
 <script src="invest-calc.js" defer></script>

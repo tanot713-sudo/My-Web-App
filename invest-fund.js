@@ -400,14 +400,9 @@
   }
 
   /* ══════ ระดับความเสี่ยง ══════ */
-  function riskTint(c) { return 'color-mix(in srgb, ' + c + ' 55%, var(--ome-surface-1))'; }
-  var RISK_COLORS = [
-    'var(--ome-ok)', 'color-mix(in srgb, var(--ome-ok) 65%, var(--ome-warn))', 'color-mix(in srgb, var(--ome-ok) 30%, var(--ome-warn))', 'color-mix(in srgb, var(--ome-warn) 70%, var(--ome-ok))',
-    'var(--ome-warn)', 'color-mix(in srgb, var(--ome-warn) 60%, var(--ome-err))', 'color-mix(in srgb, var(--ome-warn) 25%, var(--ome-err))', 'var(--ome-err)'
-  ];
   function renderRiskScale() {
     var el = $('riskScale'); if (!el) return;
-    el.innerHTML = RISK_COLORS.map(function (c, i) { return '<div class="risk-seg" style="background:' + riskTint(c) + '"><div class="n">' + (i + 1) + '</div><div>' + esc(t('riskLabel' + (i + 1))) + '</div></div>'; }).join('');
+    el.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(function (n, i) { return '<div class="risk-seg" style="--n:' + n + '"><div class="n">' + (i + 1) + '</div><div>' + esc(t('riskLabel' + (i + 1))) + '</div></div>'; }).join('');
   }
 
   /* ══════ ภาษี — TaxCalc + tax-rules/*.json เท่านั้น ══════ */

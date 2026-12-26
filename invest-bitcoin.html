@@ -72,8 +72,8 @@
 .fng-num{font-size:38px;font-weight:700;letter-spacing:-.02em;min-width:70px}
 .fng-label{font-size:var(--ome-fs-base);font-weight:700}
 .fng-gauge{flex:1 1 220px;min-width:180px}
-.fng-bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--ome-err),var(--ome-warn),var(--ome-ok));position:relative}
-.fng-marker{position:absolute;top:-4px;width:3px;height:18px;background:var(--ome-text-1);border-radius:2px;transform:translateX(-1.5px)}
+.fng-bar{position:relative;height:10px;margin-top:10px;border:1px solid var(--iv-ctrl);background:var(--iv-wash)}
+.fng-marker{position:absolute;top:-6px;left:0;width:4px;height:20px;background:var(--iv-ink);transform:translateX(-50%);transition:left var(--ome-dur-3)}
 .fng-scale{display:flex;justify-content:space-between;font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:4px}
 </style>
 </head>

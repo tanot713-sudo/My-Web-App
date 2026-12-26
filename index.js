@@ -24,7 +24,7 @@
       hTodo: 'ต้องทำวันนี้', todoNone: 'ไม่มีเรื่องค้าง', todoUnit: 'เรื่อง', findErr: 'เลยกำหนด/เกินงบ {n}', findWarn: 'ถึงเวลา/ใกล้ถึง {n}', findInfo: 'ไม่เร่ง {n}', todoAll: 'ดูทั้งหมด ({n})', todoLess: 'แสดงน้อยลง',
       hSpend: 'เงินเดือนนี้', lBudget: 'รายรับรายจ่าย', income: 'รายรับ', expense: 'รายจ่าย', balance: 'คงเหลือ', emptySpend: 'ยังไม่มีรายการเดือนนี้', openBudget: 'เปิดรายรับรายจ่าย',
       unknownCat: 'ไม่ทราบหมวดหมู่', budgetTotal: 'งบรวม', usedPct: 'ใช้ไป {pct}% ของงบ', budgetOf: '{spent} / {budget}', shareOf: '{pct}% ของรายจ่าย',
-      hStock: 'พอร์ตลงทุน', lInvest: 'การลงทุน', emptyInvest: 'ยังไม่มีสินทรัพย์ลงทุน', openInvest: 'เปิดหน้าการลงทุน', changeToday: 'วันนี้', change30: '30 วัน',
+      hStock: 'พอร์ตลงทุน', lInvest: 'การลงทุน', emptyInvest: 'ยังไม่มีสินทรัพย์ลงทุน', openInvest: 'เปิดหน้าการลงทุน', changeToday: 'วันนี้', changeLast: 'รอบล่าสุด', change30: '30 วัน',
       noFx: 'ไม่รวมสินทรัพย์ USD (ยังไม่มีอัตราแลกเปลี่ยน)', priceAt: 'ราคา ณ {d}', sparkAria: 'มูลค่าพอร์ต 30 วันล่าสุด', noQuote: '—', watchAria: 'รายการติดตาม',
       hLearn: 'เรียนต่อ', lLearn: 'การศึกษา', streak: 'ติดต่อกัน', days: 'วัน', week7: '7 วันล่าสุด', xpToday: 'XP วันนี้', cardsDue: 'การ์ดถึงรอบ',
       'dot.done': 'ฝึกแล้ว', 'dot.rest': 'วันพัก', 'dot.miss': 'ขาด', 'dot.today': 'วันนี้ยังไม่ฝึก',
@@ -57,7 +57,7 @@
       hTodo: 'To do today', todoNone: 'Nothing pending', todoUnit: 'items', findErr: 'Overdue/over budget {n}', findWarn: 'Due now/soon {n}', findInfo: 'Can wait {n}', todoAll: 'View all ({n})', todoLess: 'Show less',
       hSpend: "This month's money", lBudget: 'Income & expenses', income: 'Income', expense: 'Expenses', balance: 'Balance', emptySpend: 'No entries this month', openBudget: 'Open income & expenses',
       unknownCat: 'Unknown category', budgetTotal: 'Total budget', usedPct: '{pct}% of budget used', budgetOf: '{spent} / {budget}', shareOf: '{pct}% of spending',
-      hStock: 'Investment portfolio', lInvest: 'Investing', emptyInvest: 'No investment assets yet', openInvest: 'Open investing', changeToday: 'Today', change30: '30 days',
+      hStock: 'Investment portfolio', lInvest: 'Investing', emptyInvest: 'No investment assets yet', openInvest: 'Open investing', changeToday: 'Today', changeLast: 'Latest session', change30: '30 days',
       noFx: 'USD assets excluded (no exchange rate yet)', priceAt: 'Price as of {d}', sparkAria: 'Portfolio value, last 30 days', noQuote: '—', watchAria: 'Watchlist',
       hLearn: 'Keep learning', lLearn: 'Education', streak: 'Streak', days: 'days', week7: 'Last 7 days', xpToday: 'XP today', cardsDue: 'Cards due',
       'dot.done': 'Practised', 'dot.rest': 'Rest day', 'dot.miss': 'Missed', 'dot.today': 'Not practised yet today',
@@ -213,11 +213,11 @@
     var cutoff = IC.thaiDate(now - 30 * 86400000), base = null;
     (isArr(hist) ? hist : []).forEach(function (r) { if (r && typeof r.d === 'string' && r.d <= cutoff && isFinite(r.v) && r.v > 0 && (!base || r.d > base.d)) base = r; });
     var change = base && nw.n > 0 ? (nw.total / base.v - 1) * 100 : null;
-    var dc = HM.dayChange(isArr(hist) ? hist : [], today, nw.total);
+    var dc = IC.dayBook(data, prices, nw, now); // ตัวเดียวกับปกสมุดลงทุน (invest.html)
 
     var html = '<div class="home-big" data-i="total">฿' + num(nw.total, 0) + '</div>';
     var sub = [];
-    if (dc) sub.push('<span data-i="today">' + esc(T('changeToday')) + ' ' + plHtml(dc.delta) + ' (' + pctHtml(dc.pct, '', 2) + ')</span>');
+    if (dc.n) sub.push('<span data-i="today">' + esc(dc.when === 'today' ? T('changeToday') : dc.when === 'mixed' ? T('changeLast') : dstr(new Date(dc.when + 'T12:00:00'), { day: 'numeric', month: 'short' })) + ' ' + plHtml(dc.pl) + ' (' + pctHtml(dc.pct, '', 2) + ')</span>');
     if (nw.cost > 0) sub.push('<span data-i="pl">P/L ' + plHtml(nw.pl) + ' (' + pctHtml(nw.plPct, '', 2) + ')</span>');
     if (change != null) sub.push('<span data-i="change">' + esc(T('change30')) + ' ' + pctHtml(change) + '</span>');
     if (sub.length) html += '<div class="sub">' + sub.join(' · ') + '</div>';

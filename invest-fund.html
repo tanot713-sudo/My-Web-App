@@ -25,7 +25,7 @@
 .tabpanel[hidden]{display:none}
 .unit{font-size:var(--ome-fs-xs);color:var(--ome-text-2);font-weight:500}
 .risk-scale{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
-.risk-seg{border-radius:var(--ome-radius-md);padding:8px 4px;text-align:center;color:var(--ome-text-1);font-size:var(--ome-fs-xs);font-weight:600;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.risk-seg{background:color-mix(in srgb,var(--ome-chart-1) calc(var(--n)*5%),var(--iv-page));border:1px solid var(--iv-line);border-radius:var(--ome-radius-md);padding:8px 4px;text-align:center;color:var(--ome-text-1);font-size:var(--ome-fs-xs);font-weight:600;min-height:56px;display:flex;flex-direction:column;justify-content:center;gap:2px}
 .risk-seg .n{font-size:var(--ome-fs-base);font-weight:700}
 @media(max-width:520px){.risk-scale{grid-template-columns:repeat(4,1fr)}}
 .tax-line{display:flex;justify-content:space-between;gap:12px;font-size:var(--ome-fs-sm);padding:4px 0;border-bottom:1px dashed var(--ome-border)}

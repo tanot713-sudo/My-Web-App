@@ -564,8 +564,9 @@ test.describe('invest-core + หน้าข่าว', () => {
     const key = 'tanot:invest:newscache:q:ตลาดหุ้นไทย OR SET Index';
     const cached = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
     expect(cached.items).toHaveLength(2);
-    // แถบหมวดย่อยแถวเดียว: ภาพรวม + หน้าลงทุน และหน้านี้ active
-    await expect(page.locator('#ivSubRow a').first()).toHaveText('ภาพรวม');
+    // เมนู 4 หมวด: ข่าวอยู่ใน "หาตัวใหม่" และหน้านี้ active
+    await expect(page.locator('.iv-rooms a')).toHaveText(['พอร์ต', 'หาตัวใหม่', 'วางแผน', 'บันทึก']);
+    await expect(page.locator('.iv-rooms a.on')).toHaveText('หาตัวใหม่');
     await expect(page.locator('#ivSubRow a.on')).toHaveText('ข่าวหุ้น');
     expect(hosts.filter((h) => !FONT_HOSTS.test(h))).toEqual([]);
     expect(hosts.filter((h) => FORBIDDEN_HOSTS.test(h))).toEqual([]);
@@ -738,7 +739,7 @@ test.describe('การ์ดสินทรัพย์ลงทุน (หน
     // หน้าแรกแบบใหม่: ไม่มีแถบสัดส่วน/รายการสูงสุดแล้ว (อยู่ที่หน้าการลงทุน) · มี snapshot แถวเดียว → ยังไม่มีกราฟ 30 วัน/เปลี่ยนแปลงวันนี้
     await expect(inv.locator('.alloc')).toHaveCount(0);
     await expect(inv.locator('.spark')).toHaveCount(0);
-    await expect(inv.locator('[data-i=today]')).toHaveCount(0);
+    await expect(inv.locator('[data-i=today]')).toHaveText('2 ต.ค. +฿750 (+7.81%)'); // เสาร์: PTT 300 × (34.5 − 32) ของรอบวันศุกร์ ตัวเดียวที่มีราคารายวัน
     // snapshot: 1 แถว d = 2026-10-03 (10:00 ไทย) พร้อม parts ครบ 8 ประเภท
     const rows = await nwRows(page);
     expect(rows).toHaveLength(1);
@@ -849,7 +850,8 @@ test.describe('ซิงก์ 2 เครื่อง', () => {
    หน้า (Playwright) — ส่วนที่ 4: หน้าภาพรวม invest.html (ขั้น 4, หัวข้อ 6.7)
    ═══════════════════════════════════════════════════════════════════ */
 test.describe('หน้าภาพรวม invest.html', () => {
-  async function openHub(page, { withFx = true, init, proxy } = {}) {
+  const row = (page, t) => page.locator('#assetsBody .iv-row', { hasText: t });
+  async function openHub(page, { withFx = true, init, proxy, hash = '' } = {}) {
     const errors = await prepare(page);
     const hosts = trackExternal(page);
     const seen = proxy ? await mockProxy(page, proxy) : [];
@@ -864,7 +866,7 @@ test.describe('หน้าภาพรวม invest.html', () => {
       localStorage.setItem('__seeded', '1');
     }, { data: s.data, store: s.store, withFx, init });
     await page.clock.setFixedTime(new Date(NOW));
-    await page.goto('/invest.html', { waitUntil: 'load' });
+    await page.goto('/invest.html' + hash, { waitUntil: 'load' });
     await page.waitForSelector('nav.ome-nav');
     return { errors, hosts, seen };
   }
@@ -872,21 +874,20 @@ test.describe('หน้าภาพรวม invest.html', () => {
   test('ยอดเดียวกับหน้าวันนี้ ฿296,250 · P/L · ตาราง 8+ แถวพร้อมแหล่งราคา · พอร์ตจำลองไม่นับ · ไม่มีฟีเจอร์ที่ตัดออก', async ({ page }) => {
     const { errors } = await openHub(page);
     await expect(page.locator('#kValue')).toHaveText('฿296,250');
-    await expect(page.locator('#kPl')).toHaveText('+฿21,925');
-    await expect(page.locator('#kPlSub')).toContainText('+7.99%');
-    await expect(page.locator('#kCount')).toHaveText('10'); // PTT AOT AAPL BTC แท่ง รูปพรรณ กองทุนไทย กองทุนต่างประเทศ LB30 สลาก
-    await expect(page.locator('#kCountSub')).toContainText('ครบกำหนดแล้ว 1');
-    const rows = page.locator('#assetsBody tbody tr');
+    await expect(page.locator('#kPl')).toHaveText('กำไรสะสม +฿21,925 (+7.99%)');
+    await expect(page.locator('#kCount')).toHaveText('10 รายการ · ครบกำหนดแล้ว 1 (ไม่นับ)'); // PTT AOT AAPL BTC แท่ง รูปพรรณ กองทุนไทย กองทุนต่างประเทศ LB30 สลาก
+    const rows = page.locator('#assetsBody .iv-row');
     await expect(rows).toHaveCount(10);
-    await expect(rows.first()).toContainText('LB30');
-    await expect(page.locator('#assetsBody tr', { hasText: 'AOT' })).toContainText('กรอกเอง');
-    await expect(page.locator('#assetsBody tr', { hasText: 'K-RMF' })).toContainText('กรอกเอง');
-    await expect(page.locator('#assetsBody tr', { hasText: 'สะสมมูลค่า' })).toContainText('ต้นทุน');
+    await expect(page.locator('#assetsBody .iv-sec').first()).toHaveText('หุ้นไทย฿39,350');
+    await expect(row(page, 'AOT')).toContainText('กรอกเอง');
+    await expect(row(page, 'K-RMF')).toContainText('กรอกเอง');
+    await expect(row(page, 'สะสมมูลค่า')).toContainText('ราคาทุน');
     await expect(page.locator('#allocBody circle')).toHaveCount(8);
     // ตัดแล้ว: AI ลอย, ป๊อปอัพ iframe, ช่องค้นหา, Health, รายการที่ต้องทำ, เครื่องมือด่วน
     for (const sel of ['#aiFab', '#toolModalFrame', '#heroSearch', '#healthRing', '#tasksBody', '.qbtn', 'iframe']) await expect(page.locator(sel)).toHaveCount(0);
-    // แถวคลิกไปหน้าของสินทรัพย์
-    await page.locator('#assetsBody tr', { hasText: 'LB30' }).evaluate((tr) => tr.getAttribute('data-href')).then((h) => expect(h).toBe('invest-gov-bond.html'));
+    // แตะแถว = หน้าของตัวนั้น
+    await expect(row(page, 'LB30')).toHaveAttribute('href', 'invest-gov-bond.html');
+    await expect(row(page, 'PTT')).toHaveAttribute('href', 'invest-stock.html?sym=PTT#th');
     expect(errors).toEqual([]);
     // หน้าวันนี้ยอดเดียวกัน
     await page.goto('/index.html'); await page.waitForSelector('#investBody [data-i=total]');
@@ -897,7 +898,7 @@ test.describe('หน้าภาพรวม invest.html', () => {
     await openHub(page, { withFx: false, init: { 'tanot:invest:networth': [{ d: '2026-09-10', v: 200000, c: 190000, parts: {}, fx: 36, n: 8, ts: 1 }, { d: '2026-09-25', v: 220000, c: 190000, parts: {}, fx: 36, n: 8, ts: 2 }] } });
     await expect(page.locator('#kValue')).toHaveText('฿237,850');
     await expect(page.locator('[data-i=nofx]')).toBeVisible();
-    await expect(page.locator('#assetsBody tr', { hasText: 'AAPL' })).toContainText('ไม่มีอัตรา');
+    await expect(row(page, 'AAPL')).toContainText('ไม่มีอัตรา');
     // กราฟ: ค่าเริ่ม 90 วัน = 3 จุด (09-10, 09-25, วันนี้) → มีเส้น · 30 วัน = ตัดแถว 09-10 ออก
     await expect(page.locator('#chartBody polyline')).toHaveCount(1);
     await page.locator('#rangeSeg [data-r="30d"]').click();
@@ -921,7 +922,7 @@ test.describe('หน้าภาพรวม invest.html', () => {
     });
     await page.click('#refreshBtn');
     await expect(page.locator('#refreshBtn')).toBeEnabled();
-    await expect.poll(async () => (await page.locator('#assetsBody tr', { hasText: 'PTT' }).textContent()) || '').toContain('ตลาด');
+    await expect.poll(async () => (await row(page, 'PTT').textContent()) || '').toContain('฿12,150');
     // ทองใช้ราคาใหม่: แท่ง 1 × 50,000 + รูปพรรณ 0.5 × 45,000
     const gold = await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:invest:cache:gold:th')));
     expect(gold.barSellPrice).toBe(50000);
@@ -933,8 +934,9 @@ test.describe('หน้าภาพรวม invest.html', () => {
   });
 
   test('ตลาด 3 กลุ่ม: ใช้ราคาแคช/quote · ฟันเฟืองบันทึกคีย์ hub:watch:* เดิม · ลิงก์หุ้นไปหน้าใหม่ ?sym=', async ({ page }) => {
-    await openHub(page, { proxy: (u) => (/range=5d/.test(u) ? { body: yahooChart(5, 100) } : null) });
+    await openHub(page, { hash: '#find', proxy: (u) => (/range=5d/.test(u) ? { body: yahooChart(5, 100) } : null) });
     await expect(page.locator('#mkGrid-thai .ticker')).toHaveCount(6);
+    await expect(page.locator('#mkGrid-commod .ticker b').first()).toHaveText('ทองคำ');
     await expect(page.locator('#mkGrid-thai a.ticker').first()).toHaveAttribute('href', /invest-stock\.html\?sym=(PTT|AOT)#th/);
     await page.locator('.gear-btn[data-group="global"]').click();
     await page.locator('#gearPanel-global .gp-check', { hasText: 'Tesla' }).click();
@@ -949,7 +951,7 @@ test.describe('หน้าภาพรวม invest.html', () => {
   test('ข่าว 3 ข่าว + กลัว-โลภ ผ่าน core · คีย์ hub:history เดิมที่มีอยู่ไม่ถูกอ่าน/ลบ', async ({ page }) => {
     const hist = [{ d: '2026-09-01', v: 1234567 }];
     const { errors } = await openHub(page, {
-      init: { 'tanot:invest:hub:history': hist },
+      hash: '#find', init: { 'tanot:invest:hub:history': hist },
       proxy: (u) => {
         if (u.startsWith('https://news.google.com/rss/search')) return { contentType: 'application/xml', body: rssXml([1, 2, 3, 4].map((i) => ({ title: 'ข่าว ' + i, link: 'https://example.com/' + i, pub: 'Fri, 02 Oct 2026 08:00:00 GMT', src: 'S' }))) };
         if (/alternative\.me/.test(u)) return { body: { data: [{ value: '25', value_classification: 'Fear', timestamp: '1' }] } };
@@ -963,12 +965,69 @@ test.describe('หน้าภาพรวม invest.html', () => {
     expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
   });
 
+  test('วันนี้บนปก = ผลรวมของแถว = หน้าแรกของเว็บ · ตัวที่ไม่มีราคารายวันเป็น — และบอกจำนวน · สลับกำไร/สัดส่วนจำไว้', async ({ page }) => {
+    await openHub(page, { init: { 'tanot:invest:networth': [{ d: '2026-10-02', v: 100000, c: 1, parts: {}, fx: 36, n: 1, ts: 1 }], 'tanot:invest:cache:q:BTC-USD': { ts: NOW, price: 100000, prev: 99000 },
+      'tanot:invest:cache:gold:th': { barSellPrice: 42000, jewelrySellPrice: 41000, ts: NOW, prev: { bar: 41900, jewelry: 41000, d: '2026-10-02' } } } });
+    // เสาร์: PTT 300 × (34.5 − 32) = 750 (รอบวันศุกร์) · BTC 0.01 × 1,000 × 36.5 = 365 · ทองแท่ง 100 · รูปพรรณ 0 — AAPL ไม่มีราคาปิดก่อนหน้า
+    await expect(page.locator('#kDay')).toHaveText('รอบล่าสุด +฿1,215');
+    await expect(page.locator('#kDaySub')).toHaveText('ไม่รวม 6 รายการที่ไม่มีราคารายวัน');
+    await expect(row(page, 'PTT').locator('.d')).toHaveText('+฿750');
+    for (const k of ['AAPL', 'AOT', 'K-RMF', 'LB30']) await expect(row(page, k).locator('.d')).toHaveText('—');
+    await page.locator('#colSeg [data-c=pl]').click();
+    await expect(row(page, 'PTT').locator('.d')).toHaveText('+฿350 (+3.5%)');
+    await expect(row(page, 'LB30').locator('.d')).toHaveText('—');
+    await page.locator('#colSeg [data-c=share]').click();
+    await page.reload(); await expect(row(page, 'LB30').locator('.d')).toHaveText('33.8%');
+    await page.goto('/index.html');
+    await expect(page.locator('#investBody [data-i=today]')).toContainText('รอบล่าสุด +฿1,215');
+  });
+
+  test('แถบดัชนีกรองชนิด · ลงรายการซื้อพาไปหัวข้อฟอร์มของชนิดนั้น · 4 หมวด: ทุกลิงก์เปิดได้ ปุ่มย้อนกลับใช้ได้', async ({ page }) => {
+    const { errors } = await openHub(page);
+    await page.locator('#clsIdx [data-idx=gold]').click();
+    await expect(page.locator('#assetsBody .iv-row .nm')).toHaveText(['Bitcoin', 'ทองแท่ง', 'ทองรูปพรรณ']);
+    await page.locator('#clsIdx [data-idx=all]').click();
+    await page.locator('#addBox summary').click();
+    await expect(page.locator('#addPick a')).toHaveCount(9);
+    // หน้าเดิมทุกแท็บเข้าถึงได้จากหน้านี้
+    const links = await page.locator('main a[href]').evaluateAll((e) => [...new Set(e.map((a) => a.getAttribute('href')))]);
+    const plain = links.map((h) => h.replace(/\?go=\w+/, ''));
+    for (const u of ['invest-stock.html#th', 'invest-stock.html#us', 'invest-stock.html#scan', 'invest-stock.html#paper', 'invest-fund.html#th', 'invest-fund.html#global', 'invest-gold.html#gold', 'invest-gold.html#markets', 'invest-bitcoin.html', 'invest-gov-bond.html', 'invest-lottery.html#gsb', 'invest-lottery.html#baac', 'invest-lottery.html#govt', 'invest-trade-journal.html#all', 'invest-news.html', 'invest-business.html']) expect(plain, u).toContain(u);
+    for (const [k, id] of [['หาตัวใหม่', 'find'], ['วางแผน', 'plan'], ['บันทึก', 'log']]) {
+      await page.locator('.iv-rooms a', { hasText: k }).click();
+      await expect(page.locator('#room-' + id)).toBeVisible(); await expect(page.locator('#room-port')).toBeHidden();
+      await expect(page.locator('.iv-rooms a.on')).toHaveText(k);
+    }
+    await page.goBack(); await expect(page.locator('#room-plan')).toBeVisible();
+    // ?go= ทุกตัวต้องเจอหัวข้อบนหน้าปลายทาง และหัวข้ออยู่ในจอ
+    for (const h of links.filter((x) => /\?go=/.test(x))) {
+      await page.goto('/' + h);
+      const head = page.locator('[data-i18n="' + /go=(\w+)/.exec(h)[1] + '"]:visible').first();
+      await expect(head, h).toBeInViewport();
+    }
+    expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
+  });
+
+  test('หมวดของหน้าย่อยตามแท็บ: #scan = หาตัวใหม่, #paper = บันทึก, #us/#global/#baac = พอร์ต', async ({ page }) => {
+    await prepare(page);
+    for (const [u, room, item] of [['invest-stock.html#scan', 'หาตัวใหม่', 'สแกนหุ้น'], ['invest-stock.html#paper', 'บันทึก', 'พอร์ตจำลอง'], ['invest-stock.html#us', 'พอร์ต', 'หุ้น'], ['invest-fund.html#global', 'พอร์ต', 'กองทุน'], ['invest-lottery.html#baac', 'พอร์ต', 'สลากออมทรัพย์'],
+      ['invest-lottery.html', 'บันทึก', 'สลากกินแบ่ง'], ['invest-gold.html#markets', 'หาตัวใหม่', 'ค่าเงินและวัตถุดิบ'], ['invest-gold.html?go=dcaTitle#gold', 'วางแผน', 'ออมทอง (DCA)'], ['invest-trade-journal.html#btc', 'บันทึก', 'สมุดเทรด'], ['invest-business.html', 'วางแผน', 'ลงทุนทำธุรกิจ']]) {
+      await page.goto('about:blank'); await page.evaluate(() => 0); await page.goto('/' + u); await page.waitForSelector('nav.ome-nav');
+      if (u === 'invest-lottery.html') { await page.evaluate(() => localStorage.removeItem('tanot:invest:ui')); await page.reload(); }
+      await expect(page.locator('.iv-rooms a.on'), u).toHaveText(room); await expect(page.locator('#ivSubRow a.on'), u).toHaveText(item);
+    }
+    // สลับแท็บในหน้า → หมวดตามทันที
+    await page.goto('/invest-stock.html#th'); await page.locator('.tab[data-tab=scan]').click();
+    await expect(page.locator('.iv-rooms a.on')).toHaveText('หาตัวใหม่');
+  });
+
   test('ไม่มีสินทรัพย์ → empty state · 390px ไม่ล้นแนวนอน', async ({ page }) => {
     const errors = await prepare(page);
     await page.setViewportSize({ width: 390, height: 800 });
     await page.clock.setFixedTime(new Date(NOW));
     await page.goto('/invest.html'); await page.waitForSelector('nav.ome-nav');
     await expect(page.locator('#assetsBody .empty-hint')).toContainText('ยังไม่มีสินทรัพย์ลงทุน');
+    await expect(page.locator('#kDay')).toHaveText('ยังไม่มีสินทรัพย์ลงทุน');
     await expect(page.locator('#kValue')).toHaveText('฿0');
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     expect(errors).toEqual([]);
@@ -1186,6 +1245,45 @@ test('InvestCalc.stockBook: ยอดตรงกับ netWorth · แยกส
   expect(C.stockBook(data, old, NOW)).toMatchObject({ total: b.total, day: { pl: 216, n: 2 } });
   expect(C.stockBook({ thstock: [], globalstock: [] }, prices(36), NOW)).toMatchObject({ rows: [], total: 0, day: null, plPct: null });
 });
+test('InvestCalc.dayBook: วันนี้ของทุกชนิด · ไม่มีราคารายวัน = null ไม่ใช่ 0 · ซื้อวันนี้ใช้ราคาซื้อ', () => {
+  const NOW2 = Date.parse('2026-10-02T09:00:00Z'); // ศุกร์ 16:00 ไทย (ตลาดไทยเปิด, นิวยอร์กยังไม่เปิด = รอบล่าสุดคือพฤหัส)
+  const T = (s) => Date.parse(s);
+  const data = {
+    thstock: [{ sym: 'PTT', shares: 200, cost: 30, ts: 1 }, { sym: 'PTT', shares: 100, cost: 34.2, ts: T('2026-10-02T04:00:00Z') }, { sym: 'AOT', shares: 100, cost: 20, ts: T('2026-10-02T04:00:00Z') }, { sym: 'OLD', shares: 10, cost: 5, ts: 1 }, { sym: 'MAN', shares: 10, cost: 5, cur: 6, ts: 1 }],
+    globalstock: [{ sym: 'AAPL', shares: 2, cost: 150, ts: 1 }], btc: [{ qty: 0.01, cost: 60000, ts: 1 }],
+    gold: [{ type: 'bar', unit: 'baht', amt: 40000, weight: 1, ts: 1 }, { type: 'bar', unit: 'baht', amt: 42100, weight: 1, ts: T('2026-10-02T03:00:00Z') }, { type: 'jewelry', unit: 'gram', amt: 21000, weight: 7.58, ts: 1 }],
+    thaifund: [{ fund: 'K', amt: 100, units: 10, ts: 1 }], govbond: [{ name: 'LB', maturity: '2030-01-01', face: 1000, ts: 1 }],
+  };
+  const q = (price, prev, ts) => ({ price, prev, ts });
+  const store = { 'tanot:invest:fxcache': { ts: NOW2, rate: 36 }, 'tanot:invest:cache:q:PTT.BK': q(35, 34, NOW2), 'tanot:invest:cache:q:AOT.BK': q(60, 61, NOW2),
+    'tanot:invest:cache:q:OLD.BK': q(9, 8, T('2026-09-20T04:00:00Z')), 'tanot:invest:cache:q:AAPL': q(200, 198, NOW2), 'tanot:invest:cache:q:BTC-USD': q(100000, 99000, NOW2),
+    'tanot:invest:cache:gold:th': { barSellPrice: 42000, jewelrySellPrice: 41000, ts: NOW2, prev: { bar: 41900, jewelry: 40800, d: '2026-10-01' } } };
+  const run = (st, now = NOW2) => { const p = C.collectPrices(readOf(st), data), nw = C.netWorth(data, p, p.fx, now); return { nw, d: C.dayBook(data, p, nw, now) }; };
+  const { nw, d } = run(store), at = (r, k) => r.d.rows[r.nw.rows.findIndex((x) => x.key === k)];
+  const g = (k) => at({ nw, d }, k);
+  near2(g('PTT').pl, 200 * 1 + 100 * 0.8);   // ล็อตเก่าเทียบปิด 34 · ล็อตวันนี้เทียบราคาซื้อ 34.2
+  near2(g('AOT').pl, -100);                  // บันทึกวันนี้แต่ทุน 20 (ห่างเกิน 30%) = ลงย้อนหลัง → เทียบปิด 61 ไม่ใช่กำไร 4,000
+  near2(g('AAPL').pl, 2 * 2 * 36); expect(g('AAPL').day).toBe('2026-10-01');
+  near2(g('BTC').pl, 0.01 * 1000 * 36);
+  near2(g('bar').pl, 100 - 100);             // เก่า +100 · ซื้อวันนี้ 42,100 ขายคืนได้ 42,000 = −100
+  near2(g('jewelry').pl, 0.5 * 200);
+  for (const k of ['OLD', 'MAN', 'K', 'LB']) expect(g(k), k).toBeNull();
+  near2(d.pl, 280 - 100 + 144 + 360 + 0 + 100); expect([d.n, d.un, d.when]).toEqual([6, 4, 'mixed']);
+  near2(d.pct, d.pl / (200 * 34 + 100 * 34.2 + 6100 + 2 * 198 * 36 + 990 * 36 + 41900 + 42100 + 20400) * 100);
+  // ไม่มีอัตราแลกเปลี่ยน / ไม่มีราคาทองวันก่อน / ราคาทองวันก่อนเก่าเกินวัน = ไม่นับ
+  const s2 = { ...store, 'tanot:invest:fxcache': null, 'tanot:invest:cache:gold:th': { ...store['tanot:invest:cache:gold:th'], prev: { bar: 1, jewelry: 1, d: '2026-09-28' } } };
+  const r2 = run(s2); for (const k of ['AAPL', 'BTC', 'bar', 'jewelry']) expect(at(r2, k), k).toBeNull();
+  expect(r2.d.when).toBe('today'); near2(r2.d.pl, 180);
+  // ไม่มีตัวไหนมีราคารายวันเลย = null
+  expect(run({}).d).toMatchObject({ n: 0, pl: null, pct: null, when: null });
+  // จันทร์เทียบเสาร์ได้ แต่อังคารเทียบอาทิตย์-1 ไม่ได้
+  const mon = T('2026-10-05T04:00:00Z'), gm = (d0) => ({ 'tanot:invest:cache:gold:th': { barSellPrice: 42000, jewelrySellPrice: 41000, ts: mon, prev: { bar: 41900, jewelry: 40800, d: d0 } } });
+  near2(at(run(gm('2026-10-03'), mon), 'jewelry').pl, 100); expect(at(run(gm('2026-10-02'), mon), 'jewelry')).toBeNull();
+  // goldPrev: วันใหม่ = เลื่อนราคาเดิมไปเป็นวันก่อน · วันเดิม = คงของเดิม
+  const c1 = { barSellPrice: 1, jewelrySellPrice: 2, ts: NOW2 - 86400000 };
+  expect(C.goldPrev(c1, NOW2)).toEqual({ bar: 1, jewelry: 2, d: '2026-10-01' }); expect(C.goldPrev({ ...c1, ts: NOW2 - 1000, prev: { d: 'x' } }, NOW2)).toEqual({ d: 'x' }); expect(C.goldPrev(null, NOW2)).toBeNull();
+});
+
 test('InvestCalc.closes5: 5 ราคาปิดท้ายจากแคชตัวที่ใหม่กว่า · ไม่มีข้อมูล = ว่าง', () => {
   const m = { [C.quoteKey('PTT.BK')]: { ts: 2, spark: [1, null, 2, 3] }, [C.seriesKey('PTT.BK')]: { ts: 1, c: [9, 9] }, [C.seriesKey('AAPL')]: { ts: 1, c: [1, 2, 3, 4, 5, 6, 7] } };
   const read = (k) => m[k] || null;
