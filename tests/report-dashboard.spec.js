@@ -802,6 +802,37 @@ test('แดชบอร์ดบุคคล: ต้องทำก่อนข
   await openSheet(page, 'ซ่อม', MNT); await page.click('#viewTabs [data-view="dashboard"]'); await expect(tab).toHaveText('ฉบับลูกค้า');
 });
 
+test('แดชบอร์ดบุคคล: เพิ่มใบลาแล้วไม่หายหลังอัปเดตไฟล์ ปฏิทินวันลา ตารางทักษะ และไฟล์ตัวอย่าง', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: new Date(Date.UTC(2026, 9, 10, 3)) }); await openSheet(page, 'บุคคล', HR(hrAt));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), F = page.locator('dialog.dialog-form[open]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), ok = F.locator('[data-ok]'), msg = F.locator('.form-msg'), dayB = (d) => V.locator('.rv-mo [data-val="' + d + '"]');
+  await T.locator('[data-sec="hlv"]').click(); await V.getByRole('button', { name: 'เพิ่มใบลา' }).click(); await ok.click(); await expect(msg).toContainText('เลือกพนักงาน');
+  await expect(F.getByLabel('พนักงาน').locator('option')).toHaveCount(4); await F.getByLabel('พนักงาน').selectOption({ label: 'สมลับหนึ่ง · ผลิต' }); await F.getByLabel('วันที่เริ่มลา').fill('2026-10-12'); await expect(F.getByLabel('วันสุดท้ายที่ลา')).toHaveValue('2026-10-12'); await ok.click(); await expect(msg).toContainText('มีใบลาช่วงนี้อยู่แล้ว');
+  await F.getByLabel('วันที่เริ่มลา').fill('2026-10-17'); await F.getByLabel('วันสุดท้ายที่ลา').fill('2026-10-18'); await ok.click(); await expect(msg).toContainText('วันหยุดทั้งหมด');
+  await F.getByLabel('ประเภทการลา').selectOption('ลากิจ'); await F.getByLabel('วันที่เริ่มลา').fill('2026-10-20'); await F.getByLabel('วันสุดท้ายที่ลา').fill('2026-10-21'); await ok.click(); await expect(F).toHaveCount(0); await expect(kpi('รออนุมัติ')).toContainText('2');
+  /* 20 ต.ค.: ใบเดิมของ E4 + ใบใหม่ของ E1 · เสาร์ไม่นับ */
+  await expect(dayB('2026-10-20')).toHaveText('202'); await expect(dayB('2026-10-21')).toHaveText('211'); await expect(dayB('2026-10-10')).toHaveText('10'); await expect(dayB('2026-10-20')).toHaveAttribute('aria-pressed', 'true'); await expect(V.locator('.rv-lx [data-row]')).toHaveCount(2);
+  await dayB('2026-10-21').click(); await expect(V.locator('.rv-lx [data-row]')).toHaveCount(1); await V.getByRole('button', { name: 'เดือนถัดไป' }).click(); await expect(V.locator('.rv-pmn b')).toContainText('พฤศจิกายน');
+  await V.getByRole('button', { name: 'อนุมัติใบลาของ สมลับหนึ่ง' }).first().click(); await expect(kpi('รออนุมัติ')).toContainText('1');
+  const update = async (extra) => {
+    const buf = await page.evaluate(({ aoa }) => { const a = aoa.map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v))), wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a, { cellDates: true }), 'Sheet1'); return XLSX.write(wb, { type: 'base64', bookType: 'xlsx' }); }, { aoa: HR(hrAt).concat(extra).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))) });
+    await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', { name: 'ใหม่.xlsx', mimeType: 'application/octet-stream', buffer: Buffer.from(buf, 'base64') });
+    await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx');
+    return page.evaluate(() => { const s = window.TanotDashboard.getState(); return [s.rows.length, s.rows.filter((q) => q.__add).length]; });
+  };
+  const n = HR(hrAt).length; expect(await update([])).toEqual([n, 1]); await expect(kpi('รออนุมัติ')).toContainText('1');
+  expect(await update([hrRow({ ประเภทรายการ: 'ใบลา', รหัสพนักงาน: 'E1', ประเภทการลา: 'ลากิจ', วันที่เริ่มลา: hrAt(2026, 10, 20), วันที่สิ้นสุดลา: hrAt(2026, 10, 21), สถานะ: 'รออนุมัติ' })])).toEqual([n, 0]);
+  /* E1 ดับเพลิง 2 ใบ: หมด 1 ก.ย. และ 1 พ.ย. ใช้ใบหลัง */
+  await T.locator('[data-sec="htr"]').click(); await expect(V.locator('.rv-sk tbody tr').filter({ hasText: 'สมลับหนึ่ง' }).getByRole('img')).toHaveAccessibleName(/ถึง 1 พ\.ย\./);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  /* ไฟล์ตัวอย่างเปิดกลับแล้วขึ้นครบ 5 หมวด วันที่ไม่เลื่อน ทั้งไทยและอังกฤษ */
+  for (const en of [false, true]) {
+    await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportHr.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v)))); await page.click('#viewTabs [data-view="dashboard"]');
+    await expect(T.locator('button')).toHaveCount(5); await expect(kpi('พนักงาน').first()).toContainText('4');
+  }
+  await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'บุคคล' }).click()]);
+  const back = await page.evaluate((b) => { const ws = XLSX.read(b, { type: 'base64' }).Sheets['บุคคล']; return [ws.A1.v, ws.U12.w]; }, require('fs').readFileSync(await dl.path()).toString('base64')); expect(back[0]).toBe('ประเภทรายการ'); expect(back[1]).toBe('20/09/2026');
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,

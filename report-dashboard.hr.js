@@ -85,11 +85,51 @@
     var a = took(), n = now(), aw = away(n), wt = leaves().filter(function (x) { return x.wait; }), nx = leaves().filter(function (x) { return !x.wait && M.dayEnd(x.to) >= n && x.d <= M.plus(n, 30); }), up = wt.concat(nx), dn = xt('lv').filter(function (x) { return x.web; }).sort(function (p, q) { return q.d - p.d; }), bl = here().filter(function (x) { return x.bal != null; }).sort(function (p, q) { return q.bal - p.bal; }), V = K.m().xt.some(function (x) { return x.kd === 'lv'; }), who = byDays(a, function (x) { return x.t; }), pc = K.uniq(a.map(function (x) { return x.t; })).length;
     return K.strip([V && [L('ลาวันนี้', 'Away today'), num(K.uniq(aw.map(function (x) { return x.t; })).length), L('คน', 'people')], V && [L('รออนุมัติ', 'To approve'), num(wt.length), L('ใบ', 'requests'), '', wt.length ? 'bad' : ''], V && [L('ลาไปแล้ว', 'Taken'), num(days(a), 1), L('วัน', 'days'), ppl(pc)], bl.length && [L('วันลาคงเหลือรวม', 'Leave left'), num(M.sum(bl, function (x) { return x.bal; }), 1), L('วัน', 'days')]]) +
       K.grid([V && [7, L('รออนุมัติและลาใน 30 วัน', 'To approve and next 30 days') + tag(up.length) + '<button type="button" class="btn ghost sm" data-a="hd">' + K.ic('calendar') + L('วันหยุดบริษัท', 'Holidays') + '</button>', scr(up.map(lli), 7) || K.none(L('ไม่มีใครลาใน 30 วันนี้', 'No leave in the next 30 days'))],
-        a.length && [5, L('วันลาตามประเภท', 'Leave days by type'), K.plain(leaveTypes(), function (v) { return num(v, 1); })],
+        V && [5, L('ปฏิทินวันลา', 'Leave calendar'), month()],
+        a.length && [6, L('วันลาตามประเภท', 'Leave days by type'), K.plain(leaveTypes(), function (v) { return num(v, 1); }), '', '', 1],
         dn.length && [12, L('ใบลาที่ตัดสินในเว็บ', 'Decided here') + tag(dn.length), scr(dn.map(lli)), '', '', 1],
         who.length && [6, L('วันลาของแต่ละคน', 'Leave days each'), K.plain(who, function (v) { return num(v, 1); }), '', '', 1],
         bl.length && [V ? 6 : 12, L('วันลาคงเหลือ', 'Leave left each'), K.plain(bl.map(function (x) { return { k: x.t, v: x.bal }; }), function (v) { return num(v, 1); }), '', '', V ? 1 : 0]]);
   };
+
+  /* ── ปฏิทินวันลา ── เข้มตามจำนวนคนที่ลาวันนั้น (รวมใบที่รออนุมัติ) แตะวันเพื่อดูชื่อ · เดือนและวันที่เลือกอยู่แค่ในหน้านี้ ไม่บันทึก */
+  var cal = 0, pick = '';
+  function month() {
+    var n = now(), a = new Date(n.getFullYear(), n.getMonth() + cal, 1), off = M.hrOff(rv().hd, K.hols.fix, K.hols.lunar), D = [], q = a, lv = leaves(), mx = 1;
+    for (; q.getMonth() === a.getMonth(); q = M.plus(q, 1)) { var o = off(q), r = o ? [] : lv.filter(function (x) { return x.d <= M.dayEnd(q) && M.dayEnd(x.to) >= q; }), p = K.uniq(r.map(function (x) { return x.t; })).length; D.push({ d: q, o: o, r: r, n: p }); mx = Math.max(mx, p); }
+    var sel = D.filter(function (z) { return K.iso(z.d) === (pick || K.iso(n)); })[0], nav = function (v, i, t) { return '<button type="button" class="btn ghost icon sm" data-a="cal" data-val="' + v + '" aria-label="' + t + '">' + K.ic(i) + '</button>'; };
+    return '<div class="rv-pmh"><div class="rv-pmn">' + nav(-1, 'chevron-left', L('เดือนก่อน', 'Previous month')) + '<b>' + a.toLocaleDateString(K.loc(), { month: 'long', year: 'numeric' }) + '</b>' + nav(1, 'chevron-right', L('เดือนถัดไป', 'Next month')) + '</div></div><div class="rv-mo">' +
+      [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<span>' + new Date(2026, 1, 1 + i).toLocaleDateString(K.loc(), { weekday: 'narrow' }) + '</span>'; }).join('') +
+      D.map(function (z, i) { return '<button type="button" data-a="day" data-val="' + K.iso(z.d) + '" class="tile' + (z.o ? ' off' : '') + (K.iso(z.d) === K.iso(n) ? ' nw' : '') + '" aria-pressed="' + (z === sel) + '" aria-label="' + day(z.d) + (z.o ? L(' วันหยุด', ', day off') : z.n ? ' ' + L('ลา ', 'away: ') + ppl(z.n) : '') + '" style="' + (i ? '' : 'grid-column:' + (z.d.getDay() + 1) + ';') + '--p:' + Math.round(z.n ? 14 + 46 * z.n / mx : 0) + '%"><i>' + z.d.getDate() + '</i>' + (z.n ? '<b>' + num(z.n) + '</b>' : '') + '</button>'; }).join('') + '</div>' +
+      (sel ? W.sec(day(sel.d), sel.r.length ? scr(sel.r.map(function (x) { return x.wait ? lli(x) : item(x, esc(x.t), sub([esc(x.ltype), span(x)]), ''); }), 5) : '<p class="rv-n">' + (sel.o ? L('วันหยุด', 'Day off') : L('ไม่มีคนลา', 'Nobody away')) + '</p>') : '');
+  }
+  /* ── เพิ่มใบลา ── เป็นแถวใหม่ในตาราง (app.addRecord) จึงไม่หายตอนอัปเดตด้วยไฟล์ใหม่ */
+  function addLeave() {
+    var R = K.m().roles, F = w.ReportClient.form(K.app()), f = F.fld, A = K.m().rows.filter(function (x) { return x.kd === 'emp' && (!x.gone || x.end > now()); }).sort(function (a, b) { return a.t.localeCompare(b.t, 'th', { numeric: true }); }), T = K.uniq(K.m().xt.map(function (x) { return x.kd === 'lv' && x.ltype; }).filter(Boolean).concat(L('ลาป่วย', 'Sick leave'), L('ลากิจ', 'Personal leave'), L('ลาพักร้อน', 'Annual leave')));
+    F.dlg(L('เพิ่มใบลา', 'Add leave'), '<div class="field"><label for="rc-em">' + L('พนักงาน', 'Employee') + '</label><select class="select" id="rc-em"><option value="">' + L('เลือก', 'Choose') + '</option>' + A.map(function (x) { return '<option value="' + x.i + '">' + sub([esc(x.t), dept(x)]) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="rc-ty">' + L('ประเภทการลา', 'Leave type') + '</label><select class="select" id="rc-ty">' + T.map(function (v) { return '<option>' + esc(v) + '</option>'; }).join('') + '</select></div><div class="frow">' + f('a', L('วันที่เริ่มลา', 'First day'), K.iso(now()), 'date') + f('b', L('วันสุดท้ายที่ลา', 'Last day'), K.iso(now()), 'date') + '</div>' +
+      '<label class="check"><input type="checkbox" id="rc-hf"> ' + L('ลาครึ่งวัน', 'Half day') + '</label><label class="check"><input type="checkbox" id="rc-ok"> ' + L('อนุมัติแล้ว', 'Already approved') + '</label>',
+    function (d) {
+      var x = A.filter(function (q) { return String(q.i) === F.val(d, 'em'); })[0], ty = F.val(d, 'ty'), a = M.date(F.val(d, 'a')), b = M.date(F.val(d, 'b')), hf = d.querySelector('#rc-hf').checked, c = [];
+      if (!x) return L('เลือกพนักงาน', 'Choose an employee'); if (!a || !b) return L('ใส่วันที่ลา', 'Enter the dates'); if (b < a) return L('วันสุดท้ายต้องไม่ก่อนวันที่เริ่มลา', 'The last day cannot be before the first'); if (hf && +a !== +b) return L('ลาครึ่งวันต้องเป็นวันเดียวกัน', 'A half day must start and end on the same day');
+      var old = K.m().xt.concat(x.subs).filter(function (q) { return q.kd === 'lv' && q.of === x && q.d && (q.no ? q.ltype === ty && K.iso(q.d) === K.iso(a) : q.d <= M.dayEnd(b) && M.dayEnd(q.to) >= a && !(hf && q.days < 1 && q.ltype !== ty)); })[0]; if (old) return L('มีใบลาช่วงนี้อยู่แล้ว ', 'Already has leave: ') + sub([old.ltype, span(old), old.no ? L('ไม่อนุมัติ', 'declined') : '']);
+      if (!hf && !M.hrDays({ d: a, to: b }, M.hrOff(rv().hd, K.hols.fix, K.hols.lunar))) return L('ช่วงนี้เป็นวันหยุดทั้งหมด', 'These are all days off');
+      var add = function (r, l, v, type, id) { if (v !== '' && v != null) c.push({ key: R[r] && R[r].key, label: l, type: type, value: v, id: id }); };
+      add('kind', L('ประเภทรายการ', 'Row Type'), L('ใบลา', 'Leave'), 'text', 1); if (!x.nid) add('id', L('รหัสพนักงาน', 'Employee ID'), x.id, 'text', 1); add('t', L('ชื่อพนักงาน', 'Employee Name'), x.nm, 'text', x.nid ? 1 : 0); add('dept', L('แผนก', 'Department'), x.dept);
+      add('ltype', L('ประเภทการลา', 'Leave Type'), ty, 'text', 1); add('lvs', L('วันที่เริ่มลา', 'Leave Start'), a, 'date', 1); add('lve', L('วันที่สิ้นสุดลา', 'Leave End'), b, 'date'); if (hf) add('days', L('จำนวนวันลา', 'Leave Days'), .5, 'number');
+      add('status', L('สถานะ', 'Status'), d.querySelector('#rc-ok').checked ? L('อนุมัติแล้ว', 'Approved') : L('รออนุมัติ', 'Pending')); K.app().addRecord(c, Date.now().toString(36));
+      pick = K.iso(a); cal = (a.getFullYear() - now().getFullYear()) * 12 + a.getMonth() - now().getMonth(); w.tanotToast(L('เพิ่มใบลาแล้ว', 'Leave added'), 'ok');
+    }, function (d) { d.querySelector('#rc-a').onchange = function () { var b = d.querySelector('#rc-b'); if (b.value < this.value) b.value = this.value; }; });
+  }
+
+  /* ── ทักษะและใบรับรอง ── คน × หลักสูตร/ใบอนุญาต หลายแถวของเรื่องเดียวกันใช้ใบที่ยังใช้ได้นานที่สุด */
+  function skills() {
+    var n = now(), P = here().map(function (x) { return { x: x, s: x.subs.filter(function (q) { return (q.kd === 'tr' && q.ok != null || q.kd === 'doc') && q.item && !q.drop; }) }; }).filter(function (p) { return p.s.length; }), C = K.per1([].concat.apply([], P.map(function (p) { return p.s; })), function (q) { return q.item; }).map(function (q) { return q.k; });
+    if (!C.length) return null;
+    var st = function (q) { var e = q.exp ? M.gapDays(q.exp, n) : 1e6; return q.ok === false ? [-1e7, 'er', 'x', L('ยังไม่ผ่าน', 'Not done')] : e < 0 ? [e, 'er', 'clock', L('หมดอายุ ', 'Expired ') + day(q.exp)] : [e, e <= 30 ? 'wa' : 'ok', 'check', q.exp ? L('ถึง ', 'Until ') + day(q.exp) : L('ผ่าน', 'Done')]; };
+    return K.key([['sq ok', L('ใช้ได้', 'Valid')], ['sq wa', L('หมดใน 30 วัน', 'Expires in 30 days')], ['sq er', L('หมดอายุหรือยังไม่ผ่าน', 'Expired or not done')]]) + '<div class="rv-x rv-calx" tabindex="0" role="region" aria-label="' + L('ทักษะและใบรับรอง', 'Skills and certificates') + '"><table class="rv-cal rv-sk" style="min-width:' + (130 + C.length * 96) + 'px"><thead><tr><th></th>' + C.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      P.map(function (p) { return '<tr><th scope="row"><button type="button" class="tile" data-row="' + p.x.i + '">' + esc(p.x.t) + '</button></th>' + C.map(function (c) { var b = p.s.filter(function (q) { return q.item === c; }).map(st).sort(function (u, v) { return v[0] - u[0]; })[0]; return b ? '<td><span class="' + b[1] + '" role="img" aria-label="' + b[3] + '" title="' + b[3] + '">' + K.ic(b[2]) + '</span></td>' : '<td><span class="z"></span></td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  }
 
   /* ── อบรม ── */
   K.SEC.htr = function () {
@@ -97,7 +137,7 @@
     if (!a.length) return '<div class="card">' + empty() + '</div>';
     return K.strip([[L('อบรมครบ', 'Training done'), num(pct(a)), '%', num(a.length - no.length) + L(' จาก ', ' of ') + num(a.length)], [L('ยังไม่ครบ', 'Not done'), num(no.length), rows ? L('รายการ', 'items') : L('คน', 'people'), '', no.length ? 'bad' : ''], c.length && [L('หลักสูตร', 'Courses'), num(c.length), '']]) +
       K.grid([[7, L('ยังไม่ครบ', 'Not done') + tag(no.length), scr(no.map(function (q) { var x = q.x || q; return item(x, esc(x.t), sub([esc(x.item), dept(x)]), pill('warn', esc(x.train || x.st))); }), 8) || K.none(L('อบรมครบทุกคน', 'Everyone is up to date'))],
-        c.length && [5, L('แต่ละหลักสูตร', 'By course'), P(c)], d.length > 1 && [c.length ? 12 : 5, L('แต่ละแผนก', 'By department'), P(d), '', '', c.length ? 1 : 0]]);
+        c.length && [5, L('แต่ละหลักสูตร', 'By course'), P(c)], [12, L('ทักษะและใบรับรอง', 'Skills and certificates'), skills()], d.length > 1 && [c.length ? 12 : 5, L('แต่ละแผนก', 'By department'), P(d), '', '', c.length ? 1 : 0]]);
   };
 
   /* ── ครบกำหนด ── */
@@ -184,7 +224,7 @@
     if (w.TanotPush.enabled()) w.TanotPush.setReminders('report-hr', alerts());
   }
   /* ── ค้นหาพนักงาน ── */
-  function bar(sec) { return sec === 'ov' && K.m().rows[0].kd === 'emp' ? '<div class="rc-bar rc-ed"><button type="button" class="btn" data-a="find">' + K.ic('search') + L('ค้นหาพนักงาน', 'Find an employee') + '</button></div>' : ''; }
+  function bar(sec) { return (sec === 'ov' || sec === 'hlv') && K.m().rows[0].kd === 'emp' ? '<div class="rc-bar rc-ed"><button type="button" class="btn" data-a="lvadd">' + K.ic('plus') + L('เพิ่มใบลา', 'Add leave') + '</button><button type="button" class="btn" data-a="find">' + K.ic('search') + L('ค้นหาพนักงาน', 'Find an employee') + '</button></div>' : ''; }
   function find() {
     var A = K.m().rows.slice().sort(function (a, b) { return !!a.gone - !!b.gone || a.t.localeCompare(b.t, 'th', { numeric: true }); }), F = w.ReportClient.form(K.app());
     F.dlg(L('ค้นหาพนักงาน', 'Find an employee'), '<div class="field"><label for="rc-q">' + L('ชื่อ รหัส แผนก หรือตำแหน่ง', 'Name, ID, department or position') + '</label><input class="input" type="search" id="rc-q" autocomplete="off"></div><div data-fl></div>', null, function (d) {
@@ -196,11 +236,23 @@
     });
   }
   function act(a, v) {
-    if (a === 'find') { find(); return true; }
+    if (a === 'find') { find(); return true; } if (a === 'lvadd') { addLeave(); return true; }
+    if (a === 'cal') { cal += +v; pick = ''; K.app().rerender(); return true; } if (a === 'day') { pick = v; K.app().rerender(); return true; }
     if (a === 'lvok') { var l = xt('lv').filter(function (x) { return x.i === +v; })[0]; if (l) { setLeave(l, 'ok'); w.tanotToast(L('อนุมัติใบลาของ ' + l.t + ' แล้ว', 'Approved leave for ' + l.t), 'ok'); K.changed(); } return true; }
     if (a === 'hd') { holidays(); return true; } if (a !== 'bell') return false; rv().push = !rv().push;
     if (!rv().push) w.TanotPush.setReminders('report-hr', []); else { var c = alerts().length; w.tanotToast(c ? L('ตั้งเตือนแล้ว ' + num(c) + ' ครั้ง', num(c) + ' alerts set') : L('ยังไม่มีวันที่ต้องเตือน', 'No upcoming date to alert'), 'ok'); }
     K.changed(); return true;
   }
-  w.ReportHr = { secs: secs, act: act, sync: sync, extra: extra, foot: foot, guard: guard, bar: bar, turn: turn, gaps: gaps, gapP: gapP, jobs: jobs, jobP: jobP, dues: dues, left: left, dueName: dueName, dueP: dueP, leaveTypes: leaveTypes, trainBy: trainBy };
+  /* ── ไฟล์ตัวอย่าง ── ชื่อสมมติ วันที่นับจากวันที่ดาวน์โหลด เปิดกลับเข้าเว็บแล้วขึ้นครบทุกหมวด */
+  function sample(en) {
+    var H = [['Row Type', 'ประเภทรายการ'], ['Employee ID', 'รหัสพนักงาน'], ['Employee Name', 'ชื่อพนักงาน'], ['Department', 'แผนก'], ['Position', 'ตำแหน่ง'], ['Join Date', 'วันที่เริ่มงาน'], ['Exit Date', 'วันที่ลาออก'], ['Exit Reason', 'เหตุผลที่ลาออก'], ['Employment Status', 'สถานะ'], ['Employment Type', 'ประเภทการจ้าง'], ['Probation End', 'วันครบทดลองงาน'], ['Contract End', 'วันสิ้นสุดสัญญา'], ['Course', 'หลักสูตร'], ['Expiry Date', 'วันหมดอายุ'], ['Leave Type', 'ประเภทการลา'], ['Leave Start', 'วันที่เริ่มลา'], ['Leave End', 'วันที่สิ้นสุดลา'], ['Leave Days', 'จำนวนวันลา'], ['Leave Balance', 'วันลาคงเหลือ'], ['Approved Headcount', 'อัตราที่อนุมัติ'], ['Date Opened', 'วันที่เปิดรับ'], ['Needed By', 'วันที่ต้องการ'], ['Candidates', 'จำนวนผู้สมัคร']];
+    var t = new Date(), D = function (n) { return new Date(t.getFullYear(), t.getMonth(), t.getDate() + n); }, T = function (a, b) { return en ? b : a; }, E = T('พนักงาน', 'Employee'), V = T('ใบลา', 'Leave'), R = T('อบรม', 'Training'), S = T('ฝ่ายผลิต', 'Production'), O = T('ฝ่ายขาย', 'Sales'), P = T('ประจำ', 'Permanent'), ON = T('ทำงานอยู่', 'Active'), nm = function (n) { return T('พนักงานตัวอย่าง ', 'Sample Employee ') + n; };
+    var e = function (i, dp, ps, st, o) { return Object.assign({ 0: E, 1: 'E00' + i, 2: nm(i), 3: dp, 4: ps, 5: D(st), 8: ON, 9: P }, o); }, op = T('พนักงานปฏิบัติการ', 'Operator'), sl = T('พนักงานขาย', 'Sales officer');
+    var r = [e(1, S, T('หัวหน้างาน', 'Supervisor'), -1500, { 18: 6 }), e(2, S, op, -700, { 18: 4 }), e(3, O, sl, -430, { 9: T('สัญญาจ้าง', 'Contract'), 11: D(45), 18: 5 }), e(4, O, sl, -60, { 8: T('ทดลองงาน', 'Probation'), 10: D(20), 18: 0 }), e(5, S, op, -600, { 6: D(-90), 7: T('ได้งานใหม่', 'New job'), 8: T('ลาออก', 'Resigned') }),
+      { 0: V, 1: 'E001', 2: nm(1), 8: T('อนุมัติแล้ว', 'Approved'), 14: T('ลาพักร้อน', 'Annual leave'), 15: D(-7), 16: D(-6) }, { 0: V, 1: 'E003', 2: nm(3), 8: T('รออนุมัติ', 'Pending'), 14: T('ลากิจ', 'Personal leave'), 15: D(7), 16: D(8) },
+      { 0: R, 1: 'E001', 2: nm(1), 8: T('ผ่าน', 'Passed'), 12: T('ดับเพลิงขั้นต้น', 'Basic fire fighting'), 13: D(25) }, { 0: R, 1: 'E002', 2: nm(2), 8: T('ยังไม่อบรม', 'Not done'), 12: T('ดับเพลิงขั้นต้น', 'Basic fire fighting') }, { 0: T('ใบอนุญาต', 'Licence'), 1: 'E002', 2: nm(2), 12: T('ใบขับขี่รถยก', 'Forklift licence'), 13: D(200) },
+      { 0: T('ตำแหน่งว่าง', 'Vacancy'), 3: S, 4: T('ช่างไฟฟ้า', 'Electrician'), 20: D(-20), 21: D(30), 22: 3 }, { 0: T('อัตรากำลัง', 'Headcount'), 3: S, 19: 4 }, { 0: T('อัตรากำลัง', 'Headcount'), 3: O, 19: 2 }];
+    return [H.map(function (h) { return h[en ? 0 : 1]; })].concat(r.map(function (o) { return H.map(function (h, i) { return o[i] == null ? null : o[i]; }); }));
+  }
+  w.ReportHr = { sample: sample, secs: secs, act: act, sync: sync, extra: extra, foot: foot, guard: guard, bar: bar, turn: turn, gaps: gaps, gapP: gapP, jobs: jobs, jobP: jobP, dues: dues, left: left, dueName: dueName, dueP: dueP, leaveTypes: leaveTypes, trainBy: trainBy };
 })(window);
