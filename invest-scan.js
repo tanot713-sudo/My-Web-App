@@ -9,11 +9,12 @@
   var IC = window.InvestCore, Calc = window.InvestCalc;
   var $ = function (id) { return document.getElementById(id); };
   var SETS = {
-    th: ['ADVANC', 'AOT', 'AWC', 'BANPU', 'BBL', 'BDMS', 'BEM', 'BGRIM', 'BH', 'BTS',
-      'CBG', 'CENTEL', 'COM7', 'CPALL', 'CPF', 'CPN', 'CRC', 'DELTA', 'EA', 'EGCO',
-      'GLOBAL', 'GPSC', 'GULF', 'HMPRO', 'INTUCH', 'IVL', 'KBANK', 'KCE', 'KKP', 'KTB',
-      'KTC', 'LH', 'MINT', 'MTC', 'OR', 'OSP', 'PTT', 'PTTEP', 'PTTGC', 'RATCH',
-      'SAWAD', 'SCB', 'SCC', 'SCGP', 'TISCO', 'TLI', 'TOP', 'TRUE', 'TTB', 'TU'],
+    // SET50 รอบ 1 ม.ค.–30 มิ.ย. 2570 — ไฟล์ ตลท. SET50-SET100-H1-2027.pdf (ปรับปรุง 15 ธ.ค. 2026)
+    th: ['ADVANC', 'AOT', 'AWC', 'BANPU', 'BBL', 'BCP', 'BDMS', 'BEM', 'BH', 'BJC',
+      'CBG', 'CCET', 'CENTEL', 'COM7', 'CPALL', 'CPF', 'CPN', 'CRC', 'DELTA', 'EGCO',
+      'GPSC', 'GULF', 'HMPRO', 'IRPC', 'IVL', 'KBANK', 'KCE', 'KKP', 'KTB', 'KTC',
+      'MINT', 'MTC', 'OR', 'PTT', 'PTTEP', 'PTTGC', 'RATCH', 'SCB', 'SCC', 'SCGP',
+      'SPRC', 'TCAP', 'TFG', 'THAI', 'TISCO', 'TOP', 'TRUE', 'TTB', 'TU', 'WHA'],
     us: ['AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'NVDA', 'TSLA', 'AVGO', 'AMD', 'CRM',
       'JPM', 'BAC', 'V', 'MA', 'GS', 'MS', 'JNJ', 'UNH', 'PFE', 'ABBV', 'LLY',
       'PG', 'KO', 'PEP', 'WMT', 'COST', 'MCD', 'NKE', 'SBUX', 'HD', 'DIS', 'NFLX',
