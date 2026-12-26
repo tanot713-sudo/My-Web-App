@@ -32,6 +32,8 @@
       fix: 'ต้องแก้ในไฟล์ก่อน', e_sheet: 'ไม่มีชีต', e_empty: 'ชีต EQUIPMENT ไม่มีรายการ', e_missing: 'ชีต PROJECT ยังไม่ได้กรอก',
       e_noPlan: 'รหัสที่ไม่มีในชีต PM_PLAN', e_coords: 'สถานีในชีต ROUTE ไม่มีพิกัด', e_read: 'อ่านไฟล์ไม่ได้',
       now: 'ตอนนี้', next: 'ราคาใหม่', withVat: 'ราคารวม VAT', margin: 'กำไร %', target: 'กำไร {p}', even: 'เท่าทุน', same: 'ราคาเดิม',
+      real: 'ผลจริงเทียบประเมิน', est: 'ประเมิน', realC: 'จริง', gap: 'ต่าง', realOf: 'ต้นทุนจริง {n}', realV: 'จริง {v}', badNum: 'ใส่เป็นตัวเลขบาท',
+      vs: 'เทียบ 2 งาน', job1: 'งาน 1', job2: 'งาน 2', term: 'สัญญา (เดือน)', bySite: 'ชั่วโมงแต่ละสถานที่', allSame: 'ทั้งสองงานเหมือนกันทุกบรรทัด', ppl: '{a} → {b} คน', pts: '{v} จุด',
       saveFail: 'บันทึกงานไม่ได้ เครื่องนี้ไม่มีที่ว่างหรือปิดการเก็บข้อมูล', noFile: 'เครื่องนี้ไม่มีไฟล์ {f} เลือกไฟล์นี้อีกครั้งเพื่อสร้าง Excel', pickFile: 'เลือกไฟล์'
     },
     en: {
@@ -59,11 +61,13 @@
       fix: 'Fix these in the file first', e_sheet: 'Missing sheet', e_empty: 'The EQUIPMENT sheet is empty', e_missing: 'Not filled in on the PROJECT sheet',
       e_noPlan: 'Codes missing from the PM_PLAN sheet', e_coords: 'Stations on the ROUTE sheet without coordinates', e_read: 'Could not read the file',
       now: 'Now', next: 'New price', withVat: 'Price with VAT', margin: 'Profit %', target: '{p} profit', even: 'Break even', same: 'Original price',
+      real: 'Actual against estimate', est: 'Estimate', realC: 'Actual', gap: 'Difference', realOf: 'Actual cost, {n}', realV: 'Actual {v}', badNum: 'Enter an amount in baht',
+      vs: 'Compare 2 estimates', job1: 'Estimate 1', job2: 'Estimate 2', term: 'Contract (months)', bySite: 'Hours by site', allSame: 'Both estimates are the same on every line', ppl: '{a} → {b} people', pts: '{v} pts',
       saveFail: 'Could not save this estimate. This device is out of space or storage is off', noFile: 'This device does not have {f}. Choose it again to create the Excel file', pickFile: 'Choose file'
     }
   });
   var C = window.EstCalc, SPEC = TanotRegistry.idbSpec('tanot-est'), SHOW = 8, MIN = 'tanot:est:min', PILL = { sent: 'info', won: 'ok', lost: 'off' };
-  var list = [], cur = null, sec = 'over', sub = 'map', pick = null, at = null, shift = 'day', openGroup = null, tryAt = null, errs = null, cb = {};
+  var list = [], cur = null, sec = 'over', sub = 'map', pick = null, at = null, shift = 'day', openGroup = null, tryAt = null, errs = null, vs = null, cb = {};
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ic(n) { return '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-' + n + '"/></svg>'; }
@@ -107,12 +111,14 @@
   }
   /* สถานะ: draft (ไม่มีช่องนี้ = ร่าง) / sent / won / lost · อ่านสดแล้วแก้ช่องเดียวใน transaction เดียว ไม่ทับข้อมูลที่เพิ่งซิงก์มา */
   function statusOf(j) { return PILL[j.status] ? j.status : 'draft'; }
-  function setStatus(j, v) {
+  function patch(j, fn) {
     return tx('jobs', 'readwrite', function (s) {
       var q = s.get(j.id);
-      q.onsuccess = function () { if (q.result) s.put(Object.assign(q.result, { status: v, updatedAt: Date.now() })); };
-    }).then(function () { j.status = v; }, function () { tanotToast(T('saveFail'), 'err'); }).then(draw);
+      q.onsuccess = function () { if (q.result) { fn(q.result); q.result.updatedAt = Date.now(); s.put(q.result); } };
+    }).then(function () { fn(j); }, function () { tanotToast(T('saveFail'), 'err'); });
   }
+  function setStatus(j, v) { return patch(j, function (x) { x.status = v; }).then(draw); }
+  function setReal(j, k, v) { return patch(j, function (x) { x.actual = Object.assign({}, x.actual); if (v == null) delete x.actual[k]; else x.actual[k] = v; }); } // v = null → ลบช่อง (ยังไม่กรอก)
   /* กำไรขั้นต่ำ เก็บเป็น % · คืนสัดส่วน (15 → 0.15) · ไม่ได้ตั้ง = 0 */
   function minM() { var v = parseFloat(localStorage.getItem(MIN)); return v > 0 && v <= 50 ? v / 100 : 0; }
   function minPct() { return OME_I18N.number(minM() * 100, { maximumFractionDigits: 1 }) + '%'; }
@@ -127,7 +133,7 @@
 
   /* ── หน้ารวม ── */
   function drawList() {
-    $('jobCard').hidden = !list.length;
+    $('jobCard').hidden = !list.length; $('estVs').hidden = list.length < 2;
     var w = C.wins(list), min = minM();
     $('jobWins').hidden = !w;
     $('jobWins').textContent = w ? T('wins', { p: Math.round(w.rate * 100) + '%', n: num(w.known) }) : '';
@@ -207,6 +213,42 @@
       }).join('') + '</ul></details>';
     }).join('');
   }
+  /* ── ผลจริงเทียบประเมิน (งานที่ได้แล้ว) และเทียบ 2 งาน: ตารางหน้าตาเดียวกัน ค่า · ค่า · ต่าง ── */
+  function signed(v, t) { return v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + (t || num)(Math.abs(v)); }
+  function tone(v, up) { return v && up ? (v * up > 0 ? 'good' : 'bad') : ''; }
+  function vsHead(a, b) { return '<thead><tr><td></td><th scope="col">' + a + '</th><th scope="col">' + b + '</th><th scope="col">' + T('gap') + '</th></tr></thead>'; }
+  function realBox() {
+    var a = cur.actual || {};
+    return '<table class="es-vs" id="estReal">' + vsHead(T('est'), T('realC')) + '<tbody>' + C.actual(cur.data, a).rows.map(function (r) {
+      return '<tr data-real="' + r.key + '"><th scope="row">' + T(r.key) + '<u aria-hidden="true"><i></i><i class="ov"></i></u></th><td>' + num(r.est) + '</td><td><input class="input" inputmode="decimal" autocomplete="off" aria-label="' + esc(T('realOf', { n: T(r.key) })) + '" value="' + (r.real == null ? '' : num(r.real)) + '"></td><td class="d"></td></tr>';
+    }).join('') + '</tbody><tbody class="t">' + [['cost', 'total'], ['profit', 'profit'], ['margin', 'margin']].map(function (q) { return '<tr data-real="' + q[0] + '"><th scope="row">' + T(q[1]) + '</th><td></td><td></td><td class="d"></td></tr>'; }).join('') + '</tbody></table>';
+  }
+  function realOut() { // เติมผลต่างโดยไม่แตะช่องกรอก โฟกัสจึงไม่หลุดตอนกด Tab
+    var r = C.actual(cur.data, cur.actual), box = $('estReal'), mx = Math.max.apply(null, [1].concat(r.rows.map(function (q) { return Math.max(q.est, q.real || 0); })));
+    function put(k, cells, v, up, f) { var c = box.querySelector('[data-real="' + k + '"]').cells; cells.forEach(function (t, i) { if (t != null) c[i + 1].textContent = t; }); c[3].textContent = signed(v, f); c[3].className = 'd ' + tone(v, up); return c[0]; }
+    r.rows.forEach(function (q) {
+      var d = q.diff == null ? null : Math.round(q.diff), i = put(q.key, [], d, -1).querySelectorAll('u i'), v = q.real || 0;
+      i[0].style.width = Math.min(v, q.est) / mx * 100 + '%'; i[1].style.width = Math.max(0, v - q.est) / mx * 100 + '%'; i[0].parentNode.style.setProperty('--e', q.est / mx * 100 + '%');
+    });
+    function n(v) { return v == null ? '–' : num(v); }
+    put('cost', [num(r.est.cost), n(r.cost)], r.cost == null ? null : r.cost - r.est.cost, -1);
+    put('profit', [num(r.est.profit), n(r.profit)], r.profit == null ? null : r.profit - r.est.profit, 1);
+    put('margin', [pct(r.est.margin), pct(r.margin)], r.margin == null ? null : r.margin - r.est.margin, 1, pts);
+  }
+  function pts(v) { return T('pts', { v: dec(v * 100, 1) }); }
+  function drawVs() {
+    var opt = function (on) { // วันที่นำหน้า: จอแคบตัดท้าย สองรุ่นของงานชื่อเดียวกันต้องยังแยกออก
+      return list.map(function (j) { return '<option value="' + esc(j.id) + '"' + (j.id === on.id ? ' selected' : '') + '>' + esc(OME_I18N.date(new Date(j.at), { day: 'numeric', month: 'short', year: '2-digit', hour: '2-digit', minute: '2-digit' }) + ' · ' + j.data.job.name) + '</option>'; }).join(''); };
+    $('vsA').innerHTML = opt(vs[0]); $('vsB').innerHTML = opt(vs[1]);
+    function row(r, head) {
+      var f = r.pct ? pct : function (v) { return v == null ? '–' : num(v); }, d = r.pct && (r.a == null || r.b == null) ? null : (r.b || 0) - (r.a || 0);
+      return '<tr' + (head ? ' class="h"' : '') + ' data-vs="' + esc(r.key || r.name) + '"><th scope="row">' + name(r) + (r.ca !== r.cb ? '<small>' + T('ppl', { a: num(r.ca || 0), b: num(r.cb || 0) }) + '</small>' : '') + '</th><td>' + f(r.a) + '</td><td>' + f(r.b) + '</td><td class="' + tone(d, r.up) + '">' + signed(d, r.pct ? pts : null) + '</td></tr>';
+    }
+    var G = C.diff(vs[0].data, vs[1].data);
+    $('vsOut').innerHTML = G.length ? '<table class="es-vs">' + vsHead(T('job1'), T('job2')) + G.map(function (g) {
+      return '<tbody data-group="' + g.key + '">' + (g.head ? row(g.head, 1) : g.key === 'sum' ? '' : '<tr class="h"><th scope="rowgroup" colspan="4">' + T(g.key) + '</th></tr>') + g.rows.map(function (r) { return row(r); }).join('') + '</tbody>';
+    }).join('') + '</table>' : '<p class="empty compact">' + T('allSame') + '</p>';
+  }
   function warns(d) {
     return '<div class="es-duo">' + d.warnings.map(function (w) {
       var it = w.kind === 'headcount' ? w.items.map(function (k) { return T(k); }) : w.items;
@@ -276,17 +318,17 @@
   }
   var V = {
     over: function (d, p) {
-      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, t = C.travel(d), warn = d.warnings.length, H = C.sum(C.months(d));
+      var m = money(Math.abs(p.profit)), c = money(p.cost), off = d.circuits.length ? d.places.filter(function (q) { return !q.circuit; }).length : 0, t = C.travel(d), won = statusOf(cur) === 'won' ? C.actual(d, cur.actual) : null, warn = d.warnings.length, H = C.sum(C.months(d));
       var k = [
         { k: 'profit', t: T(p.profit < 0 ? 'loss' : 'profit'), v: m[0], u: m[1], s: p.margin == null ? T('noPct') : T('ofPrice', { p: pct(Math.abs(p.margin)) }) + (p.profit >= 0 && C.low(p.margin, minM()) ? '<br><span class="low">' + T('low', { p: minPct() }) + '</span>' : ''), c: p.profit < 0 ? 'bad' : 'good' },
-        { k: 'cost', t: d.job.months === 12 ? T('cost') : T('costN', { n: d.job.months }), v: c[0], u: c[1] },
+        { k: 'cost', t: d.job.months === 12 ? T('cost') : T('costN', { n: d.job.months }), v: c[0], u: c[1], s: won && won.cost != null ? '<span class="' + (Math.round(won.cost - p.cost) > 0 ? 'bad' : '') + '">' + T('realV', { v: short(won.cost) }) + '</span>' : '' },
         { k: 'hours', t: T('hours'), v: num(H), u: T('hoursU') },
         { k: 'places', t: T('places'), v: num(d.places.length), u: T('placesU'), s: off ? T('offRoute', { n: num(off) }) : '' }];
       if (d.circuits.length) k.push({ k: 'trips', t: T('trips'), v: num(t.rounds), u: T('tripsU'), s: T('km', { v: num(t.km) }) });
       if (d.circuits.length) return strip(k) + grid(card(7, T('sites'), mapBox(d)), card(5, T('where'), waterfall(p)), card(7, T('month12'), twelve(d)), card(5, T('teamN', { n: num(heads(d)) }), people(d)), warn ? card(12, T('check'), warns(d)) : '');
       return strip(k) + grid(card(5, T('where'), waterfall(p)), card(7, T('month12'), twelve(d)), card(warn ? 5 : 12, T('teamN', { n: num(heads(d)) }), people(d)), warn ? card(7, T('check'), warns(d)) : '');
     },
-    cost: function (d, p) { return grid(card(12, T('lines'), costLines(p))); },
+    cost: function (d, p) { return grid(statusOf(cur) === 'won' ? card(12, T('real'), realBox()) : '', card(12, T('lines'), costLines(p))); },
     pm: function (d) { return grid(card(12, T('bySystem'), heat(d.hours.systems, C.months(d), T('heatAria')))); },
     area: function (d, p) {
       return seg('sub', ['map', 'go'], sub, T('area'), T) +
@@ -317,11 +359,13 @@
   function drawSec() {
     [].forEach.call($('rdSecs').querySelectorAll('[data-sec]'), function (b) { b.setAttribute('aria-pressed', String(b.dataset.sec === sec)); });
     $('rdView').innerHTML = V[sec](cur.data, C.price(cur.data));
+    if ($('estReal')) realOut();
     if ($('estMap')) EstMap.mount($('estMap'), cur.data, pick, at);
     [].forEach.call(document.querySelectorAll('[data-est-sec]'), function (x) { x.hidden = x.dataset.estSec !== sec; });
   }
   function draw() {
     drawList(); drawErrs();
+    if (vs) drawVs();
     if (!cur) return;
     $('estName').textContent = cur.data.job.name;
     $('estStatusSel').value = statusOf(cur);
@@ -329,21 +373,28 @@
     drawSec(); drawTry();
   }
 
-  /* ── เปิด/ปิดงานตาม #job=<id> ── */
+  /* ── เปิด/ปิดงานตาม #job=<id> · เทียบ 2 งานตาม #vs=<id>,<id> ── */
+  function byId(i) { return list.filter(function (x) { return x.id === i; })[0] || null; }
   function route() {
-    var m = /^#job=(.+)$/.exec(location.hash), j = m && list.filter(function (x) { return x.id === m[1]; })[0] || null;
-    if (j === cur && !$('home').hidden === !j) return;
+    var m = /^#job=(.+)$/.exec(location.hash), j = m && byId(m[1]), v = /^#vs=([^,]+),(.+)$/.exec(location.hash), two = v && [byId(v[1]), byId(v[2])];
+    if (two && !(two[0] && two[1])) two = null;
+    if (!two && !vs && j === cur && !$('home').hidden === !j) return;
     EstShow.close();
-    cur = j; sec = 'over'; sub = 'map'; pick = at = null; shift = 'day'; openGroup = null; tryAt = null;
-    $('home').hidden = !!j; $('dash').hidden = !j;
+    cur = j; vs = two; sec = 'over'; sub = 'map'; pick = at = null; shift = 'day'; openGroup = null; tryAt = null;
+    $('home').hidden = !!(j || vs); $('dash').hidden = !j; $('estVsBox').hidden = !vs;
     draw(); window.scrollTo(0, 0);
     if (cb.onOpen) cb.onOpen(j);
   }
   function open(j) { errs = null; go('job=' + j.id); }
   function go(h) { location.hash = h; route(); } // วาดทันที ไม่รอ hashchange (มาทีหลัง) ไม่งั้นงานเดิมค้างให้กดผิดงาน
   function refresh() { // ข้อมูลจากเครื่องอื่น: วาดรายการใหม่ · งานที่เปิดอยู่ไม่ถูกปิดใต้มือ
-    var id = cur && cur.id;
-    return load().then(function () { if (id) cur = list.filter(function (x) { return x.id === id; })[0] || cur; draw(); });
+    return load().then(function () {
+      if (cur) cur = byId(cur.id) || cur;
+      if (vs) vs = vs.map(function (j) { return byId(j.id) || j; });
+      var f = document.activeElement, r = f && f.closest('#estReal [data-real]'), k = r && r.dataset.real, t = r && f.value; // กำลังกรอกต้นทุนจริงอยู่: คืนช่องและตัวเลขที่พิมพ์ค้าง
+      draw();
+      if (k && $('estReal')) { f = $('estReal').querySelector('[data-real="' + k + '"] input'); f.focus({ preventScroll: true }); f.value = t; }
+    });
   }
 
   function out(kind, parts) {
@@ -358,6 +409,23 @@
     $('jobCard').addEventListener('click', function (e) {
       var a = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
       if (a) open(list[+a.dataset.open]); else if (d) remove(list[+d.dataset.del]);
+    });
+    $('estVs').addEventListener('click', function () { // เริ่มที่งานล่าสุด คู่กับรุ่นก่อนของงานชื่อเดียวกัน (ไม่มี = งานก่อนหน้า) · งาน 1 = ที่เก่ากว่า
+      var b = list[0], a = list.slice(1).filter(function (j) { return j.data.job.name === b.data.job.name; })[0] || list[1];
+      go('vs=' + a.id + ',' + b.id);
+    });
+    $('vsBack').addEventListener('click', function () { go(''); });
+    $('estVsBox').addEventListener('change', function (e) {
+      var i = e.target.id === 'vsB' ? 1 : 0, j = byId(e.target.value);
+      if (j.id === vs[1 - i].id) vs[1 - i] = vs[i]; // เลือกซ้ำกับอีกช่อง = สลับที่
+      vs[i] = j; history.replaceState(history.state, '', '#vs=' + vs[0].id + ',' + vs[1].id); drawVs();
+    });
+    $('rdView').addEventListener('change', function (e) {
+      var r = e.target.closest('#estReal [data-real]'); if (!r) return;
+      var k = r.dataset.real, s = e.target.value.replace(/[,\s]/g, ''), j = cur, old = (cur.actual || {})[k];
+      if (s && !/^\d+(\.\d+)?$/.test(s)) { e.target.value = old == null ? '' : num(old); return tanotToast(T('badNum'), 'err'); }
+      e.target.value = s ? num(+s) : '';
+      setReal(j, k, s ? +s : null).then(function () { if (cur === j && $('estReal')) realOut(); });
     });
     $('estBack').addEventListener('click', function () { go(''); });
     $('estStatusSel').addEventListener('change', function (e) { setStatus(cur, e.target.value); });
