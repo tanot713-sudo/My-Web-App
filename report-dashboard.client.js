@@ -11,6 +11,7 @@
 
   /* ── ข้อความที่ผู้ใช้เขียนเอง: [ช่อง, ป้าย, ชนิด] ── */
   function lists() {
+    if (org()) return {};
     var o = {
       ask: { t: law() ? L('สิ่งที่ลูกความต้องทำ', 'What we need from you') : exec() ? L('ขอให้ตัดสินใจ', 'Decisions needed') : L('ขอให้ลูกค้าตัดสินใจ', 'Decisions needed'), f: [['t', L('เรื่อง', 'Item')], ['n', L('เหตุผล', 'Reason')], ['d', L('ภายใน', 'By'), 'date']] },
       plan: { t: L('สาเหตุและแผนแก้', 'Causes and fixes'), f: [['t', L('ปัญหา', 'Problem')], ['c', L('สาเหตุ', 'Cause')], ['x', L('วิธีแก้', 'Fix')], ['w', L('ผู้รับผิดชอบ', 'Owner')], ['d', L('เสร็จ', 'Done by'), 'date']] },
@@ -47,11 +48,13 @@
   function it() { return K.m().tpl === 'itops' && !!w.ReportIt; }
   function exec() { return hr() || it() || kp(); }
   function kp() { return K.m().tpl === 'kpidashboard' && !!w.ReportKpi; } // ส่งผู้บริหารภายใน ไม่ใช่ลูกค้า
+  function org() { return K.m().tpl === 'organizational' && !!w.ReportOrg; } // ผังแผ่นเดียว
   function hr() { return K.m().tpl === 'hr' && !!w.ReportHr; }
   function law() { return K.m().tpl === 'legal' && !!w.ReportLaw; }
   function kpis() { var c = C.money && costK(); return K.m().kpis.filter(function (k) { return !INT[k.id] && (C.money || !law() || !LAWINT[k.id]); }).concat(c ? [c] : []); }
   function mainKpi() { var a = kpis().filter(function (k) { return !k.snap; }), k = K.kpi(); return a.indexOf(k) >= 0 ? k : a[0]; }
   function results() {
+    if (org()) return [];
     var pr = K.rng(1), prev = pr && K.rowsAll().filter(function (x) { return M.inRange(x, pr); });
     var out = kpis().map(function (k) { var d = K.delta(k), g = C.tg[k.id] != null ? C.tg[k.id] : k.goal; return { id: k.id, l: K.gap(L(k.l)), c: d.c, v: K.kf(k, d.c), p: d.p == null ? '' : K.kf(k, d.p), u: K.unit(k), good: k.good || 0, g: k.good && g != null ? g : null }; });
     Object.keys(SLK).forEach(function (s) {
@@ -121,6 +124,7 @@
   /* ── ส่วนของเอกสาร: คืน [กว้าง, หัว, เนื้อ, ปุ่มแก้] หรือ null ── */
   function sections(R) {
     var m = K.m(), memo = K.memo(), D = lists(), O = [], add = function (id, w2, t, b, e) { if (b) O.push([id, w2, t, b, e || '']); };
+    if (org()) { w.ReportOrg.client(add, C, edit('ogph', L('แนบรูป', 'Add photos'))); return O; }
     var S = P.sum || autoSum(R), ask = items('ask');
     add('sum', ask.length ? 7 : it() ? 5 : 12, risk() ? L('สรุป', 'Summary') : L('สรุปงวดนี้', 'This period'), '<ul class="rc-sum">' + S.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>', edit('sum'));
     add('ask', 5, D.ask.t, ask.map(function (x) { return line(esc(x.t), esc(x.n), x.d ? pill('warn', L('ภายใน ', 'By ') + dt(x.d)) : ''); }).join(''), edit('l:ask'));
@@ -220,7 +224,7 @@
     if (!law()) return ''; var a = K.uniq(K.m().rows.map(function (x) { return x.client; })).sort(), n = K.uniq(K.memo().all.map(function (x) { return x.client; })); if (a.length < 2) return '';
     return '<label class="rc-one' + (n.length > 1 ? ' bad' : '') + '"><span>' + (n.length > 1 ? L('มีข้อมูลลูกความ ' + num(n.length) + ' ราย', 'Shows ' + num(n.length) + ' clients') : L('ลูกความ', 'Client')) + '</span><select class="select" data-one><option value="">' + L('ทุกราย', 'All clients') + '</option>' + a.map(function (v) { return '<option' + (n.length === 1 && n[0] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select></label>';
   }
-  function title() { var m = K.m(); return C.ti || (law() ? L('รายงานความคืบหน้าคดี', 'Case progress report') : m.tpl && m.spec.l && M.SPEC[m.tpl] ? L('รายงาน' + L(m.spec.l), L(m.spec.l) + ' report') : app.state.reportName || L('รายงาน', 'Report')); }
+  function title() { var m = K.m(); return C.ti || (org() ? L('ผังองค์กร', 'Org chart') : law() ? L('รายงานความคืบหน้าคดี', 'Case progress report') : m.tpl && m.spec.l && M.SPEC[m.tpl] ? L('รายงาน' + L(m.spec.l), L(m.spec.l) + ' report') : app.state.reportName || L('รายงาน', 'Report')); }
   function load(a) { app = a; C = a.state.rv.client || {}; ['hide', 'tg', 'ev', 'p'].forEach(function (k) { C[k] = C[k] || {}; }); P = C.p[pkey()] || {}; }
   /* หัวกระดาษแบบสำนักงานกฎหมาย: ช่องที่ไม่มีข้อมูลไม่แสดง · รายงานคดีเดียวขึ้นเลขคดีและศาลแทนจำนวนคดี */
   function letter(span) {
@@ -236,7 +240,7 @@
     load(a);
     var R = results(), O = sections(R), r = K.rng(), m = K.m(), j = R.filter(function (q) { return q.ok != null; }), ok = j.filter(function (q) { return q.ok; }).length, D = lists();
     avail = O.map(function (q) { return [q[0], q[2].replace(/ <small.*/, '')]; });
-    var span = risk() || kp() ? null : r || (m.dated ? [m.first, m.last] : null), kv = [kp() && w.ReportKpi.when() ? [L('งวด', 'Period'), w.ReportKpi.when()] : [span ? L('งวด', 'Period') : L('ข้อมูล ณ วันที่', 'As of'), span ? day(span[0]) + ' – ' + day(span[1]) : day(m.now)], C.no && [L('สัญญา', 'Contract'), esc(C.no)], C.by && [L('ผู้จัดทำ', 'Prepared by'), esc(C.by)]].filter(Boolean);
+    var span = risk() || kp() || org() ? null : r || (m.dated ? [m.first, m.last] : null), kv = [kp() && w.ReportKpi.when() ? [L('งวด', 'Period'), w.ReportKpi.when()] : [span ? L('งวด', 'Period') : L('ข้อมูล ณ วันที่', 'As of'), span ? day(span[0]) + ' – ' + day(span[1]) : day(m.now)], C.no && [L('สัญญา', 'Contract'), esc(C.no)], C.by && [L('ผู้จัดทำ', 'Prepared by'), esc(C.by)]].filter(Boolean);
     var miss = Object.keys(D).filter(function (k) { return !items(k).length && !C.hide[k]; });
     host.innerHTML = '<div class="rc-bar rc-ed"><button type="button" class="btn" data-a="set">' + ic('sliders-horizontal') + L('เลือกสิ่งที่ส่ง', 'Choose what to send') + '</button>' + oneClient() + '</div>' +
       '<section class="card rc-cover' + (law() ? ' rl-cv' : '') + '">' + (law() ? letter(span) : '<div class="rc-top">' + (C.logo ? '<img src="' + esc(C.logo) + '" alt="' + L('โลโก้', 'Logo') + '">' : '') + '<div class="grow"><h2>' + esc(title()) + '</h2>' + (C.cu ? '<p>' + L('เสนอ ', 'For ') + esc(C.cu) + '</p>' : '') + '</div><dl>' + kv.map(function (q) { return '<div><dt>' + q[0] + '</dt><dd>' + q[1] + '</dd></div>'; }).join('') + '</dl></div>') +
@@ -285,10 +289,10 @@
     });
   }
   function photo(id, l, src) { return '<div class="field"><label for="rc-' + id + '">' + l + '</label><div class="rc-pick" data-ph="' + id + '">' + (src ? '<img src="' + esc(src) + '" alt="' + l + '">' : '') + '<input class="input" type="file" accept="image/*" id="rc-' + id + '"><button type="button" class="btn ghost sm" data-rm="' + id + '"' + (src ? '' : ' hidden') + '>' + L('เอาออก', 'Remove') + '</button></div></div>'; }
-  function wirePhotos(d, o, max, type) {
+  function wirePhotos(d, o, max, type, cut) { // cut = ตัวย่อรูปของแบบรายงานเอง (รูปหน้าคน)
     d.addEventListener('change', function (e) {
       var b = e.target.closest('[data-ph]'), f = b && e.target.files && e.target.files[0]; if (!f) return; var ok = d.querySelector('[data-ok]'); ok.disabled = true; d.querySelector('.form-msg').textContent = '';
-      shrink(f, max, type).then(function (u) { o[b.getAttribute('data-ph')] = u; var i = b.querySelector('img') || b.insertBefore(document.createElement('img'), b.firstChild); i.src = u; i.alt = ''; b.querySelector('[data-rm]').hidden = false; }, function () { d.querySelector('.form-msg').textContent = L('เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG', 'Could not open this image. Try JPG or PNG.'); }).then(function () { ok.disabled = false; e.target.value = ''; });
+      (cut ? cut(f) : shrink(f, max, type)).then(function (u) { o[b.getAttribute('data-ph')] = u; var i = b.querySelector('img') || b.insertBefore(document.createElement('img'), b.firstChild); i.src = u; i.alt = ''; b.querySelector('[data-rm]').hidden = false; }, function () { d.querySelector('.form-msg').textContent = L('เปิดรูปนี้ไม่ได้ ลองไฟล์ JPG หรือ PNG', 'Could not open this image. Try JPG or PNG.'); }).then(function () { ok.disabled = false; e.target.value = ''; });
     });
     d.addEventListener('click', function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; delete o[b.getAttribute('data-rm')]; var i = b.parentNode.querySelector('img'); if (i) i.remove(); b.hidden = true; });
   }
@@ -341,7 +345,7 @@
   function settings() {
     var lw = law(), f0 = firm(), o = { logo: logo() || undefined }, lg0 = o.logo, cost = costK() || fin() && w.ReportFin.accounts().length || risk() && K.m().xt.some(function (x) { return x.kd === 'ev' && x.loss; }) || law() && K.m().kpis.some(function (k) { return LAWINT[k.id]; });
     dlg(L('เลือกสิ่งที่ส่ง', 'Choose what to send'), (lw ? fld('nm', L('ชื่อสำนักงาน', 'Firm name'), f0.nm) + fld('ad', L('ที่อยู่และเบอร์โทร', 'Address and phone'), f0.ad) + photo('logo', L('โลโก้', 'Logo'), o.logo) : '') + fld('ti', L('หัวรายงาน', 'Title'), title()) + fld('cu', exec() ? L('ผู้รับรายงาน', 'Reader') : L('ชื่อลูกค้า', 'Client'), C.cu) + (hr() ? '<input type="hidden" id="rc-no" value="' + esc(C.no) + '">' : fld('no', L('เลขที่สัญญา', 'Contract no.'), C.no)) + (lw ? fld('rn', L('เลขที่รายงาน', 'Report no.'), P.rn) : '') + fld('by', lw ? L('ทนายความผู้รับผิดชอบ', 'Attorney') : L('ผู้จัดทำ', 'Prepared by'), C.by) + (lw ? '' : photo('logo', L('โลโก้', 'Logo'), C.logo)) +
-      (safe() ? fld('hn', L('ชื่ออื่นที่ต้องซ่อน (คั่นด้วยจุลภาค)', 'Other names to hide (comma separated)'), C.hn) : '') + '<div class="rc-cks">' + chk('data-c="names"', L('แสดงชื่อพนักงาน', 'Show staff names'), C.names) + (safe() ? chk('data-c="inj"', L('แสดงชื่อผู้บาดเจ็บ', 'Show injured people\'s names'), C.inj) : '') + (cost ? chk('data-c="money"', fin() ? L('แสดงเงินในบัญชี', 'Show account balances') : law() ? L('แสดงยอดเงินและชั่วโมง', 'Show amounts and hours') : L('แสดงค่าใช้จ่ายภายใน', 'Show internal costs'), C.money) : '') + '</div><div class="rc-cks">' + avail.map(function (q) { return chk('data-h="' + q[0] + '"', q[1], !C.hide[q[0]]); }).join('') + '</div>', function (d) {
+      (safe() ? fld('hn', L('ชื่ออื่นที่ต้องซ่อน (คั่นด้วยจุลภาค)', 'Other names to hide (comma separated)'), C.hn) : '') + '<div class="rc-cks">' + chk('data-c="names"', L('แสดงชื่อพนักงาน', 'Show staff names'), org() ? C.names !== false : C.names) + (org() ? chk('data-c="pho"', L('แสดงรูป', 'Show photos'), C.pho !== false) : '') + (safe() ? chk('data-c="inj"', L('แสดงชื่อผู้บาดเจ็บ', 'Show injured people\'s names'), C.inj) : '') + (cost ? chk('data-c="money"', fin() ? L('แสดงเงินในบัญชี', 'Show account balances') : law() ? L('แสดงยอดเงินและชั่วโมง', 'Show amounts and hours') : L('แสดงค่าใช้จ่ายภายใน', 'Show internal costs'), C.money) : '') + '</div><div class="rc-cks">' + (org() ? [] : avail).map(function (q) { return chk('data-h="' + q[0] + '"', q[1], !C.hide[q[0]]); }).join('') + '</div>', function (d) {
       var ti = val(d, 'ti'); if (ti !== title()) C.ti = ti; ['cu', 'no', 'by'].concat(safe() ? 'hn' : []).forEach(function (k) { C[k] = val(d, k); }); if (!lw) C.logo = o.logo; else {
         var nf = { nm: val(d, 'nm'), ad: val(d, 'ad') }; if (o.logo !== lg0) delete C.logo; nf.logo = o.logo !== lg0 ? o.logo : f0.logo; if (val(d, 'rn')) P.rn = val(d, 'rn'); else delete P.rn;
         if (nf.nm !== (f0.nm || '') || nf.ad !== (f0.ad || '') || nf.logo !== f0.logo) { try { localStorage.setItem(FIRM, JSON.stringify(nf)); } catch (e) { w.tanotToast(L('พื้นที่เก็บข้อมูลเต็ม ยังไม่ได้บันทึกหัวกระดาษ', 'Storage is full. The letterhead was not saved.'), 'err'); } }
@@ -385,7 +389,7 @@
   function onClick(e) {
     var j = e.target.closest('[data-job]'), b = e.target.closest('[data-a]'), a = b && b.getAttribute('data-a');
     if (j) return editJob(j.getAttribute('data-job')); if (!a) return;
-    if (a === 'set') settings(); else if (a === 'tg') targets(); else if (a === 'ev') pickJob(); else if (a.slice(0, 2) === 'l:') editList(a.slice(2)); else if (a.slice(0, 2) === 's:') signDoc(a.slice(2));
+    if (a === 'set') settings(); else if (a === 'tg') targets(); else if (a === 'ogph') w.ReportOrg.photos(); else if (a === 'ev') pickJob(); else if (a.slice(0, 2) === 'l:') editList(a.slice(2)); else if (a.slice(0, 2) === 's:') signDoc(a.slice(2));
     else if (a === 'sum') dlg(L('สรุปงวดนี้', 'This period'), fld('sum', L('บรรทัดละเรื่อง', 'One point per line'), (P.sum || autoSum(results())).join('\n'), 'area'), function (d) { var v = val(d, 'sum'), s = v.split('\n').map(function (q) { return q.trim(); }).filter(Boolean); if (!v || v === autoSum(results()).join('\n')) delete P.sum; else P.sum = s; });
   }
 
