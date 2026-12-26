@@ -63,7 +63,25 @@
 .mu-let{font-size:29px}
 .mu-word{font-size:18px}.mu-word.en{font-size:14px}
 .mu-ching{font-size:12px;fill:var(--mu-lock)}
+.mu-n .mu-acc{stroke-width:0}
+/* TAB เบส */
+.mu-hole{fill:var(--mu-paper);stroke-width:0}
+.mu-tab,.mu-open{text-anchor:middle;font-weight:600;stroke-width:0;font-variant-numeric:tabular-nums}
+.mu-tab{font-size:23px}.mu-open{font-size:14px;fill:var(--mu-lock)}
 .mu-chord{text-anchor:middle;font-size:24px;font-weight:600;fill:var(--mu-note)}
+/* แต่งเพลง */
+.mu-n .stem.wide{stroke-width:7}
+@media (max-width:999px) and (min-height:481px){.game .mu-go > #goQuick:not([hidden]),.game .mu-go > #goQuick:not([hidden]) ~ button{flex-basis:40%}}
+#songDlg .field{margin-bottom:12px}#songTitle{outline:none}
+.mu-ink{fill:currentColor;stroke:currentColor;stroke-width:0}.mu-ink .open{fill:none;stroke-width:3.4}.mu-ink .stem{fill:none;stroke-width:3}
+.game #mLen > button{display:grid;place-items:center;min-width:46px;padding:0 8px;font-weight:600;letter-spacing:0}
+.game #mRest{font-weight:600}
+.mu-bpm{display:grid;place-items:center;min-width:52px;font-variant-numeric:tabular-nums}
+.mu-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.game .mu-two > button{min-height:48px}
+.game .mu-open-song{flex:1;min-width:0;min-height:52px;justify-content:space-between;gap:12px;border:0}
+.mu-open-song .title{line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mu-open-song .meta{flex:none;color:var(--game-dim)}
+.game .mu-open-song[aria-current]{background:var(--game-plate-2)}
 /* ปุ่มคอร์ด: ชื่อ + รูปนิ้ว */
 #tGuitar:not([hidden]){display:flex;flex-direction:row!important;border-radius:26px!important;flex-wrap:wrap;justify-content:center;max-width:100%}
 .game #tGuitar > button{flex:1 0 62px;border-radius:22px;display:grid;justify-items:center;gap:2px;height:auto;min-height:76px;padding:6px 8px;touch-action:none;font-weight:600}
@@ -143,6 +161,7 @@
 .mu-key.black::before{content:"";position:absolute;inset:0 auto 0 -15px;width:30px;border-radius:0 0 6px 6px;background:var(--mu-black)}
 .mu-keys.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
 .mu-keys.two{grid-template-columns:1fr 1fr}
+.mu-keys.neck{grid-template-columns:repeat(5,1fr)}
 .mu-pad{display:grid;place-items:center;border-radius:20px;border:0;background:var(--mu-panel);color:var(--game-ink);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
 .mu-pad.lit{background:var(--mu-hint);color:var(--mu-black)}
 .mu-pad.down{background:var(--mu-press);color:var(--mu-black)}
@@ -156,7 +175,9 @@
 .bars .mu-key.down{background:var(--mu-press);color:var(--mu-black)}
 .mu-note{position:absolute;z-index:2;left:50%;top:36%;translate:-50% 0;margin:0;padding:8px 18px;border-radius:99px;background:var(--mu-panel);font-size:var(--ome-fs-base);white-space:nowrap}
 .mu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:var(--ome-fs-md)}
-.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
+.mu-place{padding:8px 0;font-size:var(--ome-fs-md)}
+.game #sLook{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));margin-top:8px;border-radius:26px}
+.game .mu-place .segmented > button,.game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
 
 .mu-lag{display:flex;align-items:center;gap:12px}
 .mu-test{display:grid;gap:16px;text-align:center}
@@ -177,14 +198,15 @@
 }
 @media (max-height:480px) and (orientation:landscape){ /* มือถือนอน: บรรทัด 5 เส้นอยู่กลาง ปุ่มขั้นเป็นคอลัมน์ขวา */
   .song .mu-top{grid-template:"back staff mid" auto "set staff mid" auto/44px minmax(0,1fr) auto}
-  .song .mu-seg{flex-direction:column;border-radius:24px}
-  .song .mu-seg > button{min-height:40px}
+  .song .mu-mid .mu-seg{flex-direction:column;border-radius:24px}
+  .song .mu-mid .mu-seg > button{min-height:40px}
   .song .mu-keys{height:52%}
   .game.song #tGuitar > button{min-height:66px}.game.free #tGuitar > button{flex:0 0 48px;padding:6px 2px;min-height:66px}.strung .mu-keys{bottom:92px;height:30%}
   .mu-count{top:calc(env(safe-area-inset-top,0px) + 146px)}
   .beat #kick{min-width:150px;min-height:52px}
   .mu-name small{display:none}.mu-name strong{font-size:var(--ome-fs-lg)}
-  .game .mu-go > button{min-height:44px;padding:0 14px}
+  .game .mu-go > button{min-height:44px;padding:0 11px}
+  .mu-home{grid-template-columns:minmax(90px,150px) minmax(0,auto) auto;gap:10px}.mu-go{gap:6px}
   .game .mu-home{padding:8px 8px 8px 16px}
   .mu-card{padding:14px 20px}#dNum{font-size:40px}.mu-act{margin-top:10px}
 }
@@ -220,10 +242,16 @@
       <button type="button" class="btn" id="goQuick" data-i18n="mu.quick">โน้ตด่วน</button>
       <button type="button" class="btn" id="goEar" data-i18n="mu.ear">ฝึกหู</button>
       <button type="button" class="btn" id="goFree" data-i18n="mu.free">เล่นอิสระ</button>
+      <button type="button" class="btn" id="goMake" data-i18n="mu.make">แต่งเพลง</button>
     </div>
   </div>
   <div class="mu-bottom" id="tools" data-b hidden>
     <div class="segmented mu-seg" id="tPiano"><button type="button" id="lower" data-i18n-attr="aria-label:mu.lower" aria-label="เสียงต่ำลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><button type="button" id="higher" data-i18n-attr="aria-label:mu.higher" aria-label="เสียงสูงขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button></div>
+    <div class="segmented mu-seg" id="mLen" role="group" data-make data-i18n-attr="aria-label:mu.len" aria-label="ความยาว" hidden><button type="button" data-v="0"></button><button type="button" data-v="1"></button><button type="button" data-v="2"></button></div>
+    <button type="button" class="btn" id="mRest" data-make data-i18n-attr="aria-label:mu.rest" aria-label="เว้น" hidden></button>
+    <button type="button" class="btn" id="mDel" data-make data-i18n-attr="aria-label:mu.erase" aria-label="ลบโน้ต" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-delete"/></svg></button>
+    <button type="button" class="btn" id="mPlay" data-make hidden></button>
+    <button type="button" class="btn" id="mSongs" data-make data-i18n-attr="aria-label:mu.songs" aria-label="เพลงของฉัน" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-list"/></svg></button>
     <div class="segmented mu-seg" id="tGuitar" role="group" data-i18n-attr="aria-label:mu.chords" aria-label="คอร์ด" hidden></div>
     <button type="button" class="btn" id="kick" data-i18n="mu.kick" hidden>กระเดื่อง</button>
     <div class="segmented mu-seg" id="metro"><button type="button" id="slower" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><button type="button" id="metroOn" aria-pressed="false"></button><button type="button" id="faster" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div>
@@ -241,7 +269,8 @@
 <dialog class="dialog" id="setDlg" aria-labelledby="setTitle">
   <div class="dialog-head"><h2 id="setTitle" data-i18n="mu.settings">ตั้งค่า</h2></div>
   <div class="dialog-body">
-    <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button><button type="button" data-v="thai" data-i18n="mu.house">เรือนไทย</button></div></div>
+    <div class="mu-place"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="mix" data-i18n="mu.mix">สุ่ม</button><button type="button" data-v="stage" data-i18n="mu.stage">คอนเสิร์ตฮอลล์</button><button type="button" data-v="show" data-i18n="mu.show">คอนเสิร์ตกลางแจ้ง</button><button type="button" data-v="room" data-i18n="mu.room">ห้องดนตรี</button><button type="button" data-v="party" data-i18n="mu.party">งานฉลอง</button><button type="button" data-v="park" data-i18n="mu.park">สวนสาธารณะ</button><button type="button" data-v="thai" data-i18n="mu.house">งานวัด</button><button type="button" data-v="light" data-i18n="mu.light">เรียบ</button></div></div>
+    <div class="mu-row" id="rCrowd" hidden><span data-i18n="mu.crowd">คนดู</span><div class="segmented" id="sCrowd"><button type="button" data-v="none" data-i18n="mu.c0">ไม่มี</button><button type="button" data-v="some" data-i18n="mu.c1">น้อย</button><button type="button" data-v="full" data-i18n="mu.c2">เยอะ</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
     <div class="mu-row"><span data-i18n="mu.scale">ระดับเสียงไทย</span><div class="segmented" id="sScale"><button type="button" data-v="old" data-i18n="mu.old">ไทยเดิม</button><button type="button" data-v="west" data-i18n="mu.west">สากล</button></div></div>
     <div class="mu-row"><span data-i18n="mu.band">วงคลอ</span><div class="segmented" id="sBand"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
@@ -255,14 +284,24 @@
 <dialog class="dialog" id="kindDlg" aria-labelledby="kindTitle">
   <div class="dialog-head"><h2 id="kindTitle" data-i18n="mu.kinds">เครื่องดนตรี</h2></div>
   <div class="dialog-body mu-kinds" id="kinds">
-    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
-    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button>
+    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="jakhe" data-i18n="mu.jakhe">จะเข้</button><button type="button" class="btn" data-v="pong" data-i18n="mu.pong">โปงลาง</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
+    <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="piano2" data-i18n="mu.piano2">เปียโนสองมือ</button><button type="button" class="btn" data-v="marimba" data-i18n="mu.marimba">มาริมบา</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" class="btn" data-v="uke" data-i18n="mu.uke">อูคูเลเล่</button><button type="button" class="btn" data-v="bass" data-i18n="mu.bass">เบส</button>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
 <dialog class="dialog" id="takeDlg" aria-labelledby="takeTitle">
   <div class="dialog-head"><h2 id="takeTitle" data-i18n="mu.takes">ที่อัดไว้</h2></div>
   <div class="dialog-body"><div class="list" id="takeList" data-i18n-skip></div></div>
+  <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
+<dialog class="dialog" id="songDlg" aria-labelledby="songTitle">
+  <div class="dialog-head"><h2 id="songTitle" tabindex="-1" autofocus data-i18n="mu.songs">เพลงของฉัน</h2></div>
+  <div class="dialog-body">
+    <div class="field"><label for="songName" data-i18n="mu.songName">ชื่อเพลง</label><input id="songName" type="text" maxlength="80" autocomplete="off" data-i18n-skip></div>
+    <div class="mu-row"><span data-i18n="mu.speed">ความเร็ว</span><div class="segmented"><button type="button" id="songSlow" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><span class="mu-bpm" id="songBpm"></span><button type="button" id="songFast" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div></div>
+    <div class="mu-two"><button type="button" class="btn" id="songOut" data-i18n="mu.songOut">บันทึกเป็นไฟล์เสียง</button><button type="button" class="btn" id="songNew" data-i18n="mu.songNew">เพลงใหม่</button></div>
+    <div class="list" id="songList" data-i18n-skip></div>
+  </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
 <dialog class="dialog" id="lagDlg" aria-labelledby="lagTitle">
@@ -276,6 +315,7 @@
 <script src="music-beat.js"></script>
 <script src="music-thai.js"></script>
 <script src="music-chord.js"></script>
+<script src="music-song.js"></script>
 <script type="module" src="music-game.js"></script>
 </body>
 </html>
