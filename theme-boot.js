@@ -218,6 +218,11 @@
   };
   apply();
 
+  /* เปลี่ยนหน้าแบบจาง: กฎต้องอยู่ก่อนสไตล์อื่นทั้งหมด — อยู่ใน theme.css แล้วเฟรมแรกของหน้าใหม่บางครั้งมาก่อนเบราว์เซอร์นำกฎไปใช้ หน้าจึงสลับทันทีไม่จาง (ความเร็วอยู่ที่ theme.css) */
+  var vt = document.createElement('style');
+  vt.textContent = '@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}';
+  document.head.appendChild(vt);
+
   /* ภาษา: ตั้ง <html lang> ก่อนวาดจอ (i18n.js ดูแลการสลับ/คำแปลต่อ) — อ่าน 'ome:lang' ตรงนี้ได้เพราะเป็นค่าเดียวกับ OME_LANG */
   var lang = read('ome:lang');
   doc.setAttribute('lang', lang === 'en' ? 'en' : 'th');
