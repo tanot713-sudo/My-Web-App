@@ -1,4 +1,4 @@
-/* music-models.js — โมเดลเครื่องดนตรีของ music.html จากโค้ดล้วน · กฎ: docs/rules/music.md · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
+/* music-models.js — โมเดลเครื่องดนตรีของ music.html จากโค้ดล้วน (เปียโน กีตาร์ กลองชุด ระนาดเอก ฆ้องวงใหญ่ ขิม ฉิ่ง+กลองแขก) · กฎ: docs/rules/music.md · หน่วย = 10 ซม. ตามขนาดของจริง · x ขวา, y ขึ้น, z เข้าหาผู้เล่น */
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const PI = Math.PI, V = (x, y, z) => new T.Vector3(x, y, z), P = (x, y) => new T.Vector2(x, y);
@@ -103,53 +103,53 @@ export function piano() {
     update(dt) { let busy = false; keys.forEach((k) => { if (Math.abs(k.a - k.to) > .002) { k.a += (k.to - k.a) * Math.min(1, dt * (k.to ? 45 : 22)); busy = true; } else k.a = k.to; k.rotation.x = k.a * (k.white ? .055 : .075); }); return busy; } };
 }
 
-/* ═════════ กีตาร์โปร่ง ═════════ */
-export const SCALE = 6.45, NUT = 4.85, SADDLE = NUT - SCALE, fretY = (n) => NUT - SCALE * (1 - 2 ** (-n / 12));
-export function guitar() {
+/* ═════════ กีตาร์โปร่ง · อูคูเลเล่ (uke = true: สี่สาย คอกว้างและสั้นเทียบกับตัว หย่องต่ำลง ต่อคอที่เฟรต 12) ═════════ */
+export function guitar(uke) {
+  const SCALE = uke ? 7.26 : 6.45, NUT = uke ? 4.91 : 4.85, SADDLE = NUT - SCALE, fretY = (n) => NUT - SCALE * (1 - 2 ** (-n / 12)), N = uke ? 4 : 6, ALL = Array.from({ length: N }, (_, i) => i), HALF = N / 2;
   const g = new T.Group(), half = [[.45, 1.27], [.95, 1.17], [1.34, .82], [1.45, .35], [1.36, -.15], [1.24, -.62], [1.3, -1.05], [1.58, -1.55], [1.9, -2.1], [2, -2.65], [1.82, -3.2], [1.32, -3.6], [.65, -3.77]];
   const loop = [V(0, 1.28, 0), ...half.map(([x, y]) => V(x, y, 0)), V(0, -3.8, 0), ...half.slice().reverse().map(([x, y]) => V(-x, y, 0))], curve = new T.CatmullRomCurve3(loop, true, 'centripetal');
-  const pts = dedupe(curve.getPoints(150).map((p) => P(p.x, p.y))), hy = -.13, hr = .5, circ = (r, y = hy) => { const s = new T.Path(); s.absarc(0, y, r, 0, PI * 2); return s.getPoints(48); };
-  const spruce = lacquer('#ffffff', { map: wood('#c98540', '#8a4d1c', 150, .38), roughness: .5, clearcoatRoughness: .16 }), maho = lacquer('#ffffff', { map: wood('#7a3a1e', '#3b160a', 70, .6), clearcoatRoughness: .12 }), rose = std('#ffffff', .82, 0, { envMapIntensity: .35, map: wood('#3a2118', '#1a0c08', 60, .7) }), bone = std('#f3ead2', .4), D = 1.06;
+  const pts = dedupe(curve.getPoints(150).map((p) => P(p.x, p.y))), hy = uke ? -.62 : -.13, hr = .5, circ = (r, y = hy) => { const s = new T.Path(); s.absarc(0, y, r, 0, PI * 2); return s.getPoints(48); };
+  const spruce = lacquer('#ffffff', { map: uke ? wood('#a85a2a', '#5e2a10', 110, .55) : wood('#c98540', '#8a4d1c', 150, .38), roughness: .5, clearcoatRoughness: .16 }), maho = lacquer('#ffffff', { map: wood('#7a3a1e', '#3b160a', 70, .6), clearcoatRoughness: .12 }), rose = std('#ffffff', .82, 0, { envMapIntensity: .35, map: wood('#3a2118', '#1a0c08', 60, .7) }), bone = std('#f3ead2', .4), D = 1.06;
   const neckW = lacquer('#6e3a20', { roughness: .5 });
   add(g, slab(shape(pts, [circ(hr)]), .035), spruce, 0, 0, 0); add(g, slab(shape(pts, [inset(pts, .035)]), D), maho, 0, 0, -D); add(g, slab(shape(pts), .04), maho, 0, 0, -D);
   add(g, slab(shape(inset(pts, .05), [circ(hr)]), .02), std('#5b3a22', .9), 0, 0, -.03); add(g, slab(shape(inset(pts, .05)), .02), std('#2a170d', 1), 0, 0, -D + .06);
   [.02, -D + .03].forEach((z) => { const c = new T.CatmullRomCurve3(pts.map((p) => V(p.x, p.y, z)), true); add(g, new T.TubeGeometry(c, 220, .036, 6, true), bone); });
   [[.52, .555, '#1d120d'], [.555, .57, '#efe2c0'], [.57, .66, '#7c2f1c'], [.66, .675, '#efe2c0'], [.675, .71, '#1d120d']].forEach(([a, b, c]) => add(g, new T.RingGeometry(a, b, 72), std(c, .4), 0, hy, .038, 2));
-  const pg = new T.Shape(); pg.moveTo(.594, .294); pg.bezierCurveTo(.75, .38, 1, -.2, 1.13, -.75); pg.bezierCurveTo(1.2, -1.15, .8, -1.32, .5, -1.08); pg.bezierCurveTo(.4, -.98, .36, -.85, .33, -.76); pg.absarc(0, hy, .73, -1.1, .62, false); add(g, slab(pg, .018), lacquer('#ffffff', { map: tex(256, 256, (c) => { c.fillStyle = '#32140c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { c.fillStyle = ['#7a3512', '#150806', '#5a230f'][i % 3]; c.globalAlpha = .4; c.beginPath(); c.ellipse(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 20, 4 + Math.random() * 9, Math.random() * 3, 0, 7); c.fill(); } }, [.8, .8]) }), 0, 0, .036);
+  if (!uke) { const pg = new T.Shape(); pg.moveTo(.594, .294); pg.bezierCurveTo(.75, .38, 1, -.2, 1.13, -.75); pg.bezierCurveTo(1.2, -1.15, .8, -1.32, .5, -1.08); pg.bezierCurveTo(.4, -.98, .36, -.85, .33, -.76); pg.absarc(0, hy, .73, -1.1, .62, false); add(g, slab(pg, .018), lacquer('#ffffff', { map: tex(256, 256, (c) => { c.fillStyle = '#32140c'; c.fillRect(0, 0, 256, 256); for (let i = 0; i < 90; i++) { c.fillStyle = ['#7a3512', '#150806', '#5a230f'][i % 3]; c.globalAlpha = .4; c.beginPath(); c.ellipse(Math.random() * 256, Math.random() * 256, 6 + Math.random() * 20, 4 + Math.random() * 9, Math.random() * 3, 0, 7); c.fill(); } }, [.8, .8]) }), 0, 0, .036); }
   // หย่อง
   const br = new T.Shape(); br.moveTo(-.82, -.08); br.bezierCurveTo(-.6, -.1, -.5, -.2, -.36, -.2); br.lineTo(.36, -.2); br.bezierCurveTo(.5, -.2, .6, -.1, .82, -.08); br.lineTo(.82, .09); br.bezierCurveTo(.6, .1, .5, .15, .36, .15); br.lineTo(-.36, .15); br.bezierCurveTo(-.5, .15, -.6, .1, -.82, .09); br.closePath();
-  add(g, slab(br, .1, .025), rose, 0, SADDLE - .02, .035); add(g, rbox(.74, .035, .12, .012), bone, 0, SADDLE, .16);
-  const sx = (i, y) => { const k = (NUT - y) / SCALE; return (i - 2.5) * (.074 + .034 * k); };
+  add(g, slab(br, .1, .025), rose, 0, SADDLE - .02, .035); add(g, rbox(uke ? .82 : .74, .035, .12, .012), bone, 0, SADDLE, .16);
+  const sx = (i, y) => { const k = (NUT - y) / SCALE; return uke ? (i - 1.5) * (.165 + .045 * k) : (i - 2.5) * (.074 + .034 * k); };
   // คอ ฟิงเกอร์บอร์ด เฟรต
-  const end = fretY(20) - .05, fw = (y) => .216 + .062 * (NUT - y) / 4.42; add(g, slab(shape([P(-fw(end), end), P(fw(end), end), P(fw(NUT), NUT), P(-fw(NUT), NUT)]), .065, .01), rose, 0, 0, .036);
+  const LAST = uke ? 15 : 20, end = fretY(LAST) - .05, fw = (y) => (uke ? .31 : .216) + .062 * (NUT - y) / 4.42; add(g, slab(shape([P(-fw(end), end), P(fw(end), end), P(fw(NUT), NUT), P(-fw(NUT), NUT)]), .065, .01), rose, 0, 0, .036);
   add(g, new T.CylinderGeometry(fw(NUT) * .985, fw(1.2) * .985, NUT - 1.2, 24, 1, false, PI / 2, PI).scale(1, 1, .82), neckW, 0, (NUT + 1.2) / 2, .04);
   add(g, slab((() => { const s = new T.Shape(); s.moveTo(0, 0); s.lineTo(.62, 0); s.bezierCurveTo(.5, .16, .24, .2, .16, .72); s.lineTo(0, .72); s.closePath(); return s; })(), .42, .05).translate(0, 0, -.21).rotateY(PI / 2).translate(0, 1.24, -.05).scale(1, 1, 1.2), neckW);
-  const fg = []; for (let i = 1; i <= 20; i++) fg.push(rod(V(-fw(fretY(i)) + .005, fretY(i), .104), V(fw(fretY(i)) - .005, fretY(i), .104), .012, 8)); add(g, mergeGeometries(fg), chrome);
-  const dot = (x, n) => add(g, new T.CircleGeometry(.032, 20), bone, x, (fretY(n) + fretY(n - 1)) / 2, .1025, 2); [3, 5, 7, 9, 15, 17].forEach((n) => dot(0, n)); dot(-.11, 12); dot(.11, 12);
-  add(g, rbox(.44, .05, .13, .012), bone, 0, NUT + .015, .085);
+  const fg = []; for (let i = 1; i <= LAST; i++) fg.push(rod(V(-fw(fretY(i)) + .005, fretY(i), .104), V(fw(fretY(i)) - .005, fretY(i), .104), .012, 8)); add(g, mergeGeometries(fg), chrome);
+  const dot = (x, n) => add(g, new T.CircleGeometry(.032, 20), bone, x, (fretY(n) + fretY(n - 1)) / 2, .1025, 2); (uke ? [3, 5, 7, 10, 15] : [3, 5, 7, 9, 15, 17]).forEach((n) => dot(0, n)); dot(-.11, 12); dot(.11, 12);
+  add(g, rbox(uke ? .63 : .44, .05, .13, .012), bone, 0, NUT + .015, .085);
   // หัวกีตาร์กับลูกบิด
-  const hd = new T.Group(); hd.position.set(0, NUT + .03, .02); hd.rotation.x = -.24; g.add(hd);
+  const hd = new T.Group(); hd.position.set(0, NUT + .03, .02); hd.rotation.x = -.24; if (uke) hd.scale.set(1.45, .82, 1.1); g.add(hd);
   const hs = new T.Shape(); hs.moveTo(-.22, -.05); hs.lineTo(.22, -.05); hs.bezierCurveTo(.24, .15, .37, .16, .36, .34); hs.lineTo(.33, 1.68); hs.bezierCurveTo(.3, 1.86, .12, 1.78, 0, 1.9); hs.bezierCurveTo(-.12, 1.78, -.3, 1.86, -.33, 1.68); hs.lineTo(-.36, .34); hs.bezierCurveTo(-.37, .16, -.24, .15, -.22, -.05);
   add(hd, slab(hs, .15, .02), neckW, 0, 0, -.12); add(hd, slab(hs, .025), rose, 0, 0, .03);
-  const lt = tex(256, 128, (c) => { c.font = 'italic 600 74px Georgia,serif'; c.fillStyle = '#ecdcae'; c.textAlign = 'center'; c.fillText('Tanot', 128, 86); }); add(hd, new T.PlaneGeometry(.42, .21), new T.MeshBasicMaterial({ map: lt, transparent: true }), 0, 1.55, .058, 0);
-  const post = []; for (let i = 0; i < 6; i++) { const s = i < 3 ? -1 : 1, row = i < 3 ? i : 5 - i, y = .42 + row * .44, x = s * .19; post.push(V(x, y, .13)); add(hd, cyl(.035, .2).rotateX(PI / 2), chrome, x, y, .1); add(hd, cyl(.07, .03).rotateX(PI / 2), chrome, x, y, .06); add(hd, rbox(.3, .2, .1, .03), chrome, s * .22, y, -.16); add(hd, rod(V(s * .3, y, -.13), V(s * .52, y, -.13), .02), chrome); add(hd, new T.SphereGeometry(.1, 16, 12).scale(.95, 1.15, .42), chrome, s * .57, y, -.13); }
+  const lt = tex(256, 128, (c) => { c.font = 'italic 600 74px Georgia,serif'; c.fillStyle = '#ecdcae'; c.textAlign = 'center'; c.fillText('Tanot', 128, 86); }); add(hd, new T.PlaneGeometry(.42, .21), new T.MeshBasicMaterial({ map: lt, transparent: true }), 0, 1.55, .058, 0).scale.x = uke ? .57 : 1;
+  const post = []; for (let i = 0; i < N; i++) { const s = i < HALF ? -1 : 1, row = i < HALF ? i : N - 1 - i, y = .42 + row * (uke ? .66 : .44), x = s * .19; post.push(V(x, y, .13)); add(hd, cyl(.035, .2).rotateX(PI / 2), chrome, x, y, .1); add(hd, cyl(.07, .03).rotateX(PI / 2), chrome, x, y, .06); add(hd, rbox(.3, .2, .1, .03), chrome, s * .22, y, -.16); add(hd, rod(V(s * .3, y, -.13), V(s * .52, y, -.13), .02), chrome); add(hd, new T.SphereGeometry(.1, 16, 12).scale(.95, 1.15, .42), chrome, s * .57, y, -.13); }
   hd.updateMatrix(); post.forEach((p) => p.applyMatrix4(hd.matrix));
   // สาย
-  const pin = []; const strings = [.021, .0175, .014, .0105, .0075, .006].map((r, i) => {
-    const a = V(sx(i, SADDLE), SADDLE, .225), b = V(sx(i, NUT), NUT, .155), wound = i < 4, u = { value: 0 }, mat = std(wound ? '#d2a263' : '#e8ebee', .28, 1);
-    mat.onBeforeCompile = (s) => { s.uniforms.amp = u; s.vertexShader = 'uniform float amp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.x += amp * sin(3.14159 * (position.y / ${SCALE.toFixed(2)} + .5));`); }; mat.customProgramCacheKey = () => 'str';
+  const pin = []; const strings = (uke ? [.013, .017, .015, .012] : [.021, .0175, .014, .0105, .0075, .006]).map((r, i) => {
+    const a = V(sx(i, SADDLE), SADDLE, .225), b = V(sx(i, NUT), NUT, .155), wound = !uke && i < 4, u = { value: 0 }, mat = uke ? std('#f2ead8', .35) : std(wound ? '#d2a263' : '#e8ebee', .28, 1);
+    mat.onBeforeCompile = (s) => { s.uniforms.amp = u; s.vertexShader = 'uniform float amp;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed.x += amp * sin(3.14159 * (position.y / ${SCALE.toFixed(2)} + .5));`); }; mat.customProgramCacheKey = () => 'str' + uke;
     const d = b.clone().sub(a), m = add(g, cyl(r, SCALE, r, 8).translate(0, 0, 0), mat); m.geometry.dispose(); m.geometry = new T.CylinderGeometry(r, r, SCALE, 8, 40); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); m.scale.y = d.length() / SCALE; m.receiveShadow = false;
     add(g, rod(b, post[i], r, 6), mat); const e = V(a.x, SADDLE - .13, .13); add(g, rod(a, e, r, 6), mat); pin.push(new T.SphereGeometry(.03, 10, 8).translate(e.x, e.y, .145));
     return { u, t: 9, x: (y) => sx(i, y), i };
   }); add(g, mergeGeometries(pin), bone);
   // จุดกดคอร์ด
-  const dots = [0, 1, 2, 3, 4, 5].map((i) => { const m = add(g, new T.SphereGeometry(.042, 20, 14).scale(1, 1, .6), std('#e2502e', .35), 0, 0, .17); m.visible = false; return m; });
+  const dots = ALL.map((i) => { const m = add(g, new T.SphereGeometry(uke ? .068 : .046, 20, 14).scale(1, 1, .6), std('#6ff0c4', .35), 0, 0, .17); m.visible = false; return m; });
   // ขาตั้ง
   const st = new T.Group(); g.add(st); [[-1.5, 1.2], [1.5, 1.2], [0, -2.4]].forEach(([x, z]) => { add(st, rod(V(0, -2.6, -1.5), V(x * 1.1, -4.15, z - .8), .07), dark); add(st, new T.SphereGeometry(.11, 12, 10), rubber, x * 1.1, -4.14, z - .8); });
   add(st, rod(V(0, -2.6, -1.5), V(0, 1.7, -1.4), .07), dark); add(st, rod(V(0, 1.7, -1.4), V(0, 3, -.7), .07), dark); add(st, rod(V(-.95, -3.55, -1.35), V(.95, -3.55, -1.35), .06), dark); [-.95, .95].forEach((x) => { add(st, rod(V(x, -3.8, -1.35), V(x, -3.86, .2), .08), rubber); add(st, rod(V(x, -3.86, .2), V(x, -3.5, .26), .08), rubber); }); add(st, rod(V(0, -3.55, -1.35), V(0, -3.1, -1.4), .07), dark);
   add(st, rod(V(-.34, 3, -.45), V(.34, 3, -.45), .07), rubber); [-.34, .34].forEach((x) => add(st, rod(V(x, 3, -.45), V(x, 3, .12), .07), rubber)); add(st, rod(V(0, 3, -.7), V(0, 3, -.45), .06), dark);
   g.position.y = 4.3; g.rotation.x = 0;
-  return { g, strings, stand: st, sx, plane: .19,
+  return { g, strings, stand: st, sx, plane: .19, NUT, SADDLE, fretY, N,
     chord(f) { dots.forEach((d, i) => { d.visible = !!f && f[i] > 0; if (d.visible) { const y = fretY(f[i]) + (fretY(f[i] - 1) - fretY(f[i])) * .4; d.position.set(sx(i, y), y, .17); } }); },
     pluck(i) { strings[i].t = 0; },
     update(dt) { let busy = false; strings.forEach((s) => { if (s.t < 1.6) { s.t += dt; s.u.value = .03 * Math.exp(-s.t * 2.6) * Math.cos(s.t * (95 + s.i * 9)); busy = true; } else s.u.value = 0; }); return busy; } };
@@ -189,7 +189,7 @@ export function drums() {
   // ไม้กลอง
   const sg = lathe([[0, 0], [.05, .02], [.065, .1], [.04, .2], [.05, .6], [.075, 1.4], [.075, 4], [0, 4.05]], 14).rotateX(PI / 2), sm = std('#e0b679', .5), sticks = [0, 1].map(() => { const o = new T.Group(), i = new T.Group(); o.add(i); add(i, sg, sm); o.visible = false; o.i = i; o.t = 9; g.add(o); return o; }); let turn = 0;
   // ไฟนำ: แผ่นสว่างบนหน้ากลอง/ฉาบ ไม่รับการแตะ
-  const glow = new T.MeshBasicMaterial({ color: '#7dffc4', transparent: true, opacity: .72, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+  const glow = new T.MeshBasicMaterial({ color: '#6ff0c4', transparent: true, opacity: .72, depthWrite: false, toneMapped: false, side: T.DoubleSide });
   for (const id in parts) { const q = parts[id], r = { kick: 2.7, snare: 1.7, tom1: 1.2, tom2: 1.45, floor: 1.92, hihat: 1.78, crash: 2.05, ride: 2.55 }[id]; q.glow = add(q.b, new T.RingGeometry(q.kind === 'cym' ? r * .3 : 0, r, 56).rotateX(-PI / 2), glow, 0, q.kind === 'cym' ? .2 : q.head.position.y + .05, 0); q.glow.visible = q.glow.castShadow = q.glow.receiveShadow = false; }
   return { g, throne: th, parts, hits, guide(ids) { for (const id in parts) parts[id].glow.visible = ids.includes(id); },
     hit(id, at) { const q = parts[id]; q.t = 0; if (id === 'kick') return; const s = sticks[turn ^= 1], p = at ? g.worldToLocal(at.clone()) : q.p.localToWorld(V(0, q.kind === 'drum' ? q.p.userData.h || 0 : .1, 0)); if (!at) { const c = q.head || q.b; c.getWorldPosition(p); g.worldToLocal(p); if (q.kind === 'cym') p.add(V(0, .12, 1)); } s.position.copy(p); s.rotation.y = (turn ? .45 : -.45) - p.x * .06; s.t = 0; s.visible = true; },
@@ -198,4 +198,127 @@ export function drums() {
       sticks.forEach((s) => { if (s.t < .45) { s.t += dt; busy = true; const k = Math.min(1, s.t / .3); s.i.rotation.x = -(1 - (1 - k) ** 2) * .75 - .12; } else s.visible = false; });
       return busy;
     } };
+}
+
+/* ═════════ เครื่องไทย ═════════ */
+const THAI = 'ดรมฟซลท', gilt = std('#d8a646', .32, .85), teak = () => new T.MeshPhysicalMaterial({ color: '#ffffff', map: wood('#6b2f18', '#2c0f07', 70, .5), roughness: .5, clearcoat: .25, clearcoatRoughness: .35 });
+const glowMat = (o) => new T.MeshBasicMaterial({ color: '#6ff0c4', transparent: true, opacity: o, depthWrite: false, toneMapped: false, side: T.DoubleSide });
+const tag = (g, w, x, y, z, tilt = -PI / 2, h = w) => { const m = add(g, new T.PlaneGeometry(w, h).rotateX(tilt), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false }), x, y, z, 0); m.visible = false; return m; };
+const labels = new Map(); // ป้ายใช้ร่วมกัน ไม่สร้างภาพใหม่ทุกครั้งที่เปลี่ยนขั้น
+const chip = (txt, size) => tex(192, 128, (g) => { g.fillStyle = 'rgba(34,14,6,.86)'; g.beginPath(); g.roundRect(6, 18, 180, 92, 30); g.fill(); g.font = `600 ${size}px "IBM Plex Sans Thai",sans-serif`; g.fillStyle = '#fff0cf'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 96, 70); });
+function setTag(m, txt, color, size) { m.visible = !!txt; if (!txt) return; const k = txt + color; if (!labels.has(k)) labels.set(k, color ? label(txt, color, size) : chip(txt, size)); m.material.map = labels.get(k); m.material.needsUpdate = true; }
+
+/* ไม้ตี 2 มือ: ซ้ายตีเสียงต่ำ · hit(จุดที่หัวไม้แตะ, มือ) */
+function mallets(g, head, mat, len) {
+  const sticks = [0, 1].map(() => { const o = new T.Group(), i = new T.Group(); o.add(i); add(i, head, mat, 0, .3, 0); add(i, rod(V(0, .3, 0), V(0, .3 + len * .115, len), .05), std('#d9b06a', .5)); o.visible = false; o.i = i; o.t = 9; g.add(o); return o; }); let hand = 0;
+  return { hit(x, y, z, h) { hand = h === undefined ? hand ^ 1 : h; const s = sticks[hand]; s.position.set(x, y, z); s.rotation.y = hand ? .16 : -.16; s.t = 0; s.visible = true; },
+    update(dt) { let on = false; sticks.forEach((s) => { if (s.t < .4) { s.t += dt; on = true; s.i.rotation.x = -(1 - (1 - Math.min(1, s.t / .22)) ** 2) * .3; } else s.visible = false; }); return on; } };
+}
+const noteName = (m, mode) => { const k = (m + 3) % 7; return mode ? (mode === 'th' ? THAI[k] : mode === 'en' ? CD[k] : RO[k]) : ''; }; // m = เลขเสียงของ music-thai.js
+
+/* ระนาดเอก 22 ลูก: ลูกที่ 1 เสียงต่ำสุดอยู่ซ้าย ยาวกว่า ผืนโค้งขึ้นที่ปลาย */
+export function ranat() {
+  const g = new T.Group(), N = 22, GAP = .56, wd = teak(), up = (x) => 4.15 + .024 * x * x, low = (x) => 1.85 + .047 * x * x, bars = [], hits = [], E = 6.55;
+  const line = (f, a, b, n = 40) => Array.from({ length: n + 1 }, (_, i) => { const x = a + (b - a) * i / n; return P(x, f(x)); });
+  const side = shape([...line((x) => up(x) - .1, -E, E), ...line(low, E, -E)]);
+  [-1.62, 1.48].forEach((z) => add(g, slab(side, .14, .03), wd, 0, 0, z));
+  const bottom = line(low, -E, E), sheet = [...bottom, ...bottom.slice().reverse().map((p) => P(p.x, p.y + .14))]; add(g, slab(shape(sheet), 3).translate(0, 0, -1.5), wd);
+  const strip = (f, z, r) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(line(f, -E, E, 16).map((p) => V(p.x, p.y, z))), 60, r, 6), gilt); [-1.66, 1.66].forEach((z) => { strip((x) => up(x) - .1, z, .045); strip((x) => low(x) + .02, z, .055); });
+  // โขน (แผ่นปิดหัวท้าย) กับลายทองกลางราง
+  [-1, 1].forEach((s) => { const e = new T.Shape(); e.moveTo(-1.72, 0); e.lineTo(1.72, 0); e.lineTo(1.8, 1.5); e.bezierCurveTo(1.7, 1.95, .7, 1.9, 0, 2.25); e.bezierCurveTo(-.7, 1.9, -1.7, 1.95, -1.8, 1.5); e.closePath(); const m = add(g, slab(e, .18, .04).rotateY(PI / 2), wd, s > 0 ? E - .04 : -E - .14, 3.6, 0); m.rotation.z = -s * .12; add(m, new T.TubeGeometry(new T.CatmullRomCurve3(e.getPoints(14).map((p) => V(s > 0 ? .19 : -.01, p.y, -p.x))), 70, .04, 6), gilt); });
+  add(g, new T.CircleGeometry(.62, 4), gilt, 0, 3, 1.66); add(g, new T.CircleGeometry(.4, 4), wd, 0, 3, 1.67); [-1, 1].forEach((s) => { add(g, new T.CircleGeometry(.3, 4), gilt, s * 1.5, 3.05, 1.66); add(g, new T.CircleGeometry(.2, 4), gilt, s * 2.6, 3.2, 1.66); });
+  // เท้า
+  [[4.4, .3, 3, .15], [3.5, .3, 2.5, .45], [2.5, .8, 1.8, 1], [3.3, .26, 2.3, 1.5], [4, .26, 2.7, 1.76]].forEach(([w, h, d, y]) => add(g, rbox(w, h, d, .07), wd, 0, y, 0)); [[4.44, 3.04, .3], [3.34, 2.34, 1.64], [4.04, 2.74, 1.88]].forEach(([w, d, y]) => add(g, rbox(w, .05, d, .02), gilt, 0, y, 0));
+  // ลูกระนาด
+  const wm = wood('#8a4a22', '#4a2009', 60, .55), rope = std('#efe2c0', .95), glow = glowMat(.8); [-.95, .95].forEach((z) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(line((x) => up(x) + .1, -6.4, 6.4, 20).map((p) => V(p.x, p.y, z))), 80, .035, 6), rope));
+  for (let i = 0; i < N; i++) {
+    const x = (i - (N - 1) / 2) * GAP, L = 3.75 - i * .042, b = new T.Group(); b.position.set(x, up(x) + .12, 0); b.rotation.z = Math.atan(.048 * x); g.add(b);
+    const m = add(b, rbox(.48, .2, L, .07), new T.MeshPhysicalMaterial({ map: wm, color: i % 2 ? '#ffffff' : '#f3dfce', roughness: .38, clearcoat: .5, clearcoatRoughness: .3 })); [-.95, .95].forEach((z) => add(b, cyl(.05, .02, .05, 8), rope, 0, .1, z));
+    const lit = add(b, new T.PlaneGeometry(.46, L * .97).rotateX(-PI / 2), glow, 0, .108, 0, 0); lit.visible = false; m.userData.m = i + 1; hits.push(m); bars.push({ b, y: b.position.y, m, lit, L, t: 9, tag: tag(b, .5, 0, .115, L / 2 - .32) });
+  }
+  const head = lathe([[0, -.16], [.24, -.16], [.3, -.08], [.3, .08], [.24, .16], [0, .16]], 24).rotateX(PI / 2), sticks = mallets(g, head, std('#1b1512', .7), 3.9); let left = 0;
+  return { g, bars, hits, stand: new T.Group(),
+    /** ตีลูก m · hand2 = มือที่ใช้ (0 ซ้าย 1 ขวา ไม่ส่ง = สลับมือ) */
+    strike(m, hand2) { const q = bars[m - 1]; q.t = 0; sticks.hit(q.b.position.x, q.y + .1, .5, hand2); left = 1; },
+    guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(i + 1); }); },
+    spot: (m) => bars[m - 1].b, names(mode) { bars.forEach((q, i) => { setTag(q.tag, noteName(i + 1, mode), '#fff0cf', mode === 'do' ? 54 : 84); }); },
+    update(dt) {
+      if (!left) return false; left = 0; bars.forEach((q) => { if (q.t > .3) { q.b.position.y = q.y; return; } q.t += dt; left = 1; q.b.position.y = q.y - .07 * Math.exp(-q.t * 16) * Math.cos(q.t * 60); });
+      if (sticks.update(dt)) left = 1; return !!left;
+    } };
+}
+
+/* ฆ้องวงใหญ่ 16 ลูก: คนตีนั่งกลางวง หันหน้าไปทาง -z · ลูกทวน (เสียงต่ำ) อยู่ซ้ายมือด้านหลัง ไล่ไปขวาจนถึงลูกยอด */
+export function khong() {
+  const g = new T.Group(), N = 16, LO = 6, A = 2.62, RX = 5.1, RZ = 4.5, TOP = 1.75, bars = [], hits = [], glow = glowMat(.62), rope = std('#e9dcc0', .9), wd = teak(), cane = std('#c08a4a', .55), bronze = std('#b98a3c', .3, 1), boss = std('#e2b95e', .2, 1);
+  const on = (a, k, y) => V(Math.sin(a) * RX * k, y, -Math.cos(a) * RZ * k), ring = (k, y, r, mat) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({ length: 60 }, (_, i) => on(-A - .16 + (A * 2 + .32) * i / 59, k, y))), 160, r, 8), mat);
+  ring(.83, TOP, .1, cane); ring(1.17, TOP, .1, cane); ring(.86, .42, .09, cane); ring(1.14, .42, .09, cane); ring(1.17, 1.1, .05, cane);
+  const legs = []; for (let i = 0; i <= N; i++) { const a = -A - .16 + (A * 2 + .32) * i / N; for (const k of [.83, 1.17]) legs.push(rod(on(a, k + (k < 1 ? .03 : -.03), .3), on(a, k, TOP), .085, 8)); legs.push(rod(on(a, .84, .42), on(a, 1.16, .42), .06, 6)); } add(g, mergeGeometries(legs), wd);
+  [-1, 1].forEach((s) => { const a = s * (A + .2), m = add(g, rbox(2.1, 1.9, .16, .08), wd); m.position.copy(on(a, 1, 1.12)); m.rotation.y = -a + PI / 2; add(m, new T.CircleGeometry(.42, 4), gilt, 0, 0, .1); add(m, new T.CircleGeometry(.42, 4).rotateY(PI), gilt, 0, 0, -.1); });
+  for (let i = 0; i < N; i++) {
+    const a = -A + A * 2 * i / (N - 1), R = .8 - i * .014, b = new T.Group(); b.position.copy(on(a, 1, TOP + .06)); b.rotation.set(-Math.cos(a) * -.12, 0, Math.sin(a) * .12); g.add(b);
+    const m = add(b, lathe([[0, .3], [.13, .29], [.21, .23], [.25, .1], [.32, .07], [R * .86, .06], [R * .97, 0], [R, -.12], [R * .95, -.42], [R * .9, -.42], [R * .93, -.12], [0, 0]], 48), bronze); add(b, new T.SphereGeometry(.2, 24, 12, 0, PI * 2, 0, PI / 2).scale(1, .55, 1), boss, 0, .2, 0); m.userData.m = LO + i; hits.push(m);
+    const cord = []; for (const [p, q] of [[-.62, .84], [.62, .84], [-.62, 1.16], [.62, 1.16]]) { const from = V(p * R, -.02, 0).applyAxisAngle(V(0, 1, 0), -a).add(b.position), to = on(a + p * .16, q, TOP + .04); from.lerp(to, .12); cord.push(rod(from, to, .025, 5)); } add(g, mergeGeometries(cord), rope);
+    const lit = add(b, new T.RingGeometry(.27, R * .94, 48).rotateX(-PI / 2), glow, 0, .09, 0, 0); lit.visible = false; bars.push({ b, y: b.position.y, lit, t: 9, R, tag: tag(b, .98, 0, .125, R * .6, -PI / 2, .65) });
+  }
+  const sticks = mallets(g, new T.CylinderGeometry(.34, .34, .13, 28).rotateX(PI / 2), std('#5b3a22', .85), 3.1); let left = 0; const at = (m) => bars[m - LO];
+  return { g, hits, stand: new T.Group(), spot: (m) => at(m).b,
+    /** จุดที่กล้องต้องเห็นตอนเล่น */
+    frame: () => { const w = RX + .95, d = RZ + .9; return [V(-w, TOP, 0), V(w, TOP, 0), V(-w * .6, TOP, -d * .86), V(w * .6, TOP, -d * .86), V(0, TOP, -d), V(-w * .62, TOP, d * .86), V(w * .62, TOP, d * .86)]; },
+    strike(m, hand) { const q = at(m); q.t = 0; sticks.hit(q.b.position.x, q.y + .28, q.b.position.z, hand); left = 1; },
+    guide(ms) { bars.forEach((q, i) => { q.lit.visible = ms.includes(LO + i); }); }, names(mode) { bars.forEach((q, i) => setTag(q.tag, noteName(LO + i, mode), '', mode === 'do' ? 62 : 84)); },
+    update(dt) { if (!left) return false; left = 0; bars.forEach((q) => { if (q.t > .5) { q.b.position.y = q.y; return; } q.t += dt; left = 1; q.b.position.y = q.y - .08 * Math.exp(-q.t * 8) * Math.cos(q.t * 34); }); if (sticks.update(dt)) left = 1; return !!left; } };
+}
+
+/* ขิม 7 หย่อง: สายพาดหย่องสองแถว ตีได้สามแถว (ขวา กลาง ซ้าย) แถวละ 7 เสียง สายใกล้ตัวเสียงต่ำสุด · rows = เสียงแรกของแต่ละแถว */
+export function khim(rows, best) {
+  const g = new T.Group(), N = 7, GAP = 1.02, H1 = 1.55, LB = -1.35, RB = 3.35, wd = lacquer('#4a1511'), top = std('#ffffff', .55, 0, { map: wood('#d9ab6a', '#a8743a', 80, .45) }), steel = std('#e8d49a', .25, 1), glow = glowMat(.6), keys = [], hits = [];
+  const half = (z) => 5.05 + z * .2, body = (k, d) => shape([P(-half(d) - k, -d - k), P(half(d) + k, -d - k), P(half(-d) + k, d + k), P(-half(-d) - k, d + k)]), D = 4.3;
+  add(g, flat(body(.35, D), .95, .1), wd, 0, .5, 0); add(g, flat(body(.02, D), .06, .02), top, 0, 1.43, 0); const rim = body(.37, D).getPoints(); [1.36, .62].forEach((y) => add(g, new T.TubeGeometry(new T.CatmullRomCurve3(rim.slice(0, 4).flatMap((p, i, a) => { const q = a[(i + 1) % 4]; return Array.from({ length: 12 }, (_, k) => V(p.x + (q.x - p.x) * k / 12, y, -p.y - (q.y - p.y) * k / 12)); }), true), 200, .035, 6), gilt));
+  [[-3.9, 3.4], [3.9, 3.4], [-3.2, -3.4], [3.2, -3.4]].forEach(([x, z]) => add(g, rbox(.6, .5, .6, .1), wd, x, .27, z));
+  [.95, .95].forEach((x, i) => { const z = i ? 1.7 : -1.9; add(g, new T.CircleGeometry(.46, 40).rotateX(-PI / 2), dark, x, 1.498, z, 0); add(g, new T.TorusGeometry(.48, .05, 8, 48).rotateX(PI / 2), gilt, x, 1.5, z); });
+  // แถบหมุดสองข้าง + หย่อง + สาย (เสียงละ 3 เส้น)
+  const wire = [], pin = [], foot = [], cap = [];
+  for (const s of [-1, 1]) { const q = add(g, rbox(.5, .2, D * 2 - .1, .06), wd, s * (half(0) - .42), 1.55, 0); q.rotation.y = s * Math.atan(.2); }
+  const course = (z, bx, y) => { const e = half(z) - .5; for (const d of [-.075, 0, .075]) { wire.push(rod(V(-e, H1 + .12, z + d), V(bx, y, z + d), .019, 4), rod(V(bx, y, z + d), V(e, H1 + .12, z + d), .019, 4)); for (const s of [-1, 1]) pin.push(cyl(.028, .24, .028, 6).translate(s * (e + .1 + (d ? .1 : 0)), H1 + .16, z + d)); } foot.push(rbox(.34, y - 1.62, .5, .06).translate(bx, 1.48 + (y - 1.62) / 2, z), rbox(.2, .14, .42, .04).translate(bx, y - .11, z)); cap.push(cyl(.035, .36, .035, 8).rotateX(PI / 2).translate(bx, y - .03, z)); };
+  for (let i = 0; i < N; i++) { course(3.36 - i * GAP, RB, 2.12); course(2.85 - i * GAP, LB, 2.2); }
+  add(g, mergeGeometries(wire), steel, 0, 0, 0, 1); add(g, mergeGeometries(pin), brass); add(g, mergeGeometries(foot), std('#f0e2c4', .5)); add(g, mergeGeometries(cap), brass);
+  // พื้นที่แตะ 21 ช่อง: ขวา = ซ้ายของหย่องขวา · กลาง = ขวาของหย่องซ้าย · ซ้าย = ซ้ายของหย่องซ้าย
+  rows.forEach((lo, c) => { for (let i = 0; i < N; i++) {
+    const z = (c ? 2.85 : 3.36) - i * GAP, x0 = [1.05, LB + .22, -half(z) + .75][c], x1 = [RB - .22, .95, LB - .22][c], w = x1 - x0, b = new T.Group(), m = lo + i; b.position.set((x0 + x1) / 2, 2.1, z); g.add(b);
+    const hit = add(b, new T.BoxGeometry(w, .12, GAP * .97), new T.MeshBasicMaterial({ visible: false }), 0, 0, 0, 0); hit.userData.m = m; hit.userData.c = c; hits.push(hit);
+    const lit = add(b, new T.PlaneGeometry(w, .6).rotateX(-PI / 2), glow, 0, .06, 0, 0); lit.visible = false; keys.push({ b, m, c, lit, t: 9, x: b.position.x, z, tag: tag(b, .74, [w / 2 - .4, -w / 2 + .4, w / 2 - .4][c], .1, 0) });
+  } });
+  const sticks = mallets(g, rbox(.14, .1, .62, .04), std('#e9d3a4', .6), 3.4), pick = (m, x) => { const l = keys.filter((q) => q.m === m); return (x !== undefined && l.find((q) => q.c === x)) || l.find((q) => q.c === best(m)) || l[0]; }; let left = 0, last;
+  return { g, hits, stand: new T.Group(), spot: (m) => pick(m).b, touched(c) { last = c; }, // last = แถวที่นิ้วแตะจริง
+    frame: () => [V(-half(3.4) + .5, 1.6, 3.95), V(RB + .5, 1.6, 3.95), V(-half(-3.4) + .5, 2.3, -4), V(RB + .5, 2.3, -4)],
+    strike(m, hand) { const q = pick(m, last); if (!q) return; q.t = 0; sticks.hit(q.x, 2.12, q.z, hand); left = 1; },
+    guide(ms) { keys.forEach((q) => { q.lit.visible = ms.includes(q.m) && pick(q.m) === q; }); }, names(mode) { keys.forEach((q) => setTag(q.tag, noteName(q.m, mode), '#3a1206', mode === 'do' ? 54 : 88)); },
+    update(dt) { if (!left) return false; left = 0; keys.forEach((q) => { if (q.t > .3) return; q.t += dt; left = 1; }); if (sticks.update(dt)) left = 1; return !!left; } };
+}
+
+/* ฉิ่ง (ขยายจากของจริงให้แตะง่าย) + กลองแขกคู่: ตัวผู้อยู่หลัง ตัวเมียอยู่หน้า · ซ้าย = หน้าต่าน (โจ๊ะ จ๊ะ) ขวา = หน้ารุ่ย (ติง ทั่ม) */
+export function jangwa() {
+  const g = new T.Group(), parts = {}, hits = [], glow = glowMat(.6), skin = std('#efe3c8', .75), cane = std('#d8b67a', .75), wd = teak(), wrap = [];
+  const own = (m, id) => { m.userData.d = id; hits.push(m); return m; };
+  function drum(r, z, lt, rt) {
+    const o = new T.Group(); o.position.set(0, r + .42, z); g.add(o); const HL = 2.85, rad = (x) => r * (.9 + .1 * (x / HL) + .1 * Math.cos(x / HL * PI / 2)), prof = (a, b) => lathe(Array.from({ length: 11 }, (_, i) => { const x = a + (b - a) * i / 10; return [rad(x), x]; }), 48).rotateZ(-PI / 2);
+    [[lt, -1], [rt, 1]].forEach(([id, s]) => {
+      const p = new T.Group(); o.add(p); own(add(p, s < 0 ? prof(-HL, 0) : prof(0, HL), wd), id); const R0 = rad(s * HL), head = own(add(p, new T.CircleGeometry(R0, 48).rotateY(s * PI / 2), skin, s * (HL + .03), 0, 0), id); add(p, new T.TorusGeometry(R0, .1, 10, 48).rotateY(PI / 2), cane, s * (HL - .03), 0, 0); add(p, new T.TorusGeometry(R0 + .03, .05, 8, 48).rotateY(PI / 2), cane, s * (HL - .24), 0, 0); add(p, new T.CircleGeometry(R0 * .42, 32).rotateY(s * PI / 2), dark, s * (HL + .04), 0, 0, 0);
+      const lit = add(p, lathe(Array.from({ length: 11 }, (_, i) => { const x = s * (.12 + (HL - .3) * i / 10); return [rad(x) + .1, x]; }), 40).rotateZ(-PI / 2), glow, 0, 0, 0, 0); lit.visible = false; parts[id] = { p, head, lit, t: 9, tag: tag(o, 1.3, s * 1.45, r * .8, r * .8, -PI / 4, .87) };
+    });
+    for (let i = 0; i < 18; i++) { const a = i / 18 * PI * 2, b = (i + .5) / 18 * PI * 2, q = (x, t) => V(x, Math.cos(t) * (rad(x) + .035), Math.sin(t) * (rad(x) + .035)), mid = (x, t1, t2, k) => q(x, t1 + (t2 - t1) * k); for (const [t1, t2] of [[a, b], [b, a + PI / 9]]) { const pts = [0, .25, .5, .75, 1].map((k) => mid(t1 === a ? -HL + .2 + k * (HL * 2 - .4) : HL - .2 - k * (HL * 2 - .4), t1, t2, k)); wrap.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 8, .028, 5)); } }
+    add(o, mergeGeometries(wrap.splice(0)), cane); [-1.7, 1.7].forEach((x) => { add(g, rbox(.34, .5, r * 1.9, .08), wd, x, .27, z); [-1, 1].forEach((s) => add(g, rbox(.34, .8, .34, .08), wd, x, .55, z + s * r * .86)); });
+  }
+  drum(1.02, -1.75, 'jo', 'ting'); drum(1.16, 1.15, 'ja', 'thum');
+  // ฉิ่งบนหมอน
+  const pad = add(g, lathe([[0, 0], [2.1, 0], [2.3, .16], [2.2, .36], [1.5, .46], [0, .48]], 48).scale(1, 1, .62), std('#4a2a33', .9), 0, .04, 4.1); add(pad, new T.TorusGeometry(2.24, .05, 8, 60).rotateX(PI / 2).scale(1, 1, .62), gilt, 0, .2, 0);
+  const cupGeo = lathe([[.05, .62], [.2, .62], [.34, .55], [.52, .34], [.62, .16], [.82, .06], [.95, .04], [.95, 0], [.8, 0], [.6, .08], [.5, .26], [.32, .46], [.05, .52]], 48), bronze = std('#c99544', .26, 1, { side: T.DoubleSide });
+  ['ching', 'chap'].forEach((id, i) => { const s = i ? 1 : -1, p = new T.Group(), b = new T.Group(); p.position.set(s * 1.08, .5, 4.1); g.add(p); p.add(b); own(add(b, cupGeo, bronze), id); own(add(b, new T.CylinderGeometry(1.05, 1.05, .7, 16), new T.MeshBasicMaterial({ visible: false }), 0, .3, 0, 0), id); const lit = add(p, new T.RingGeometry(.97, 1.2, 48).rotateX(-PI / 2), glow, 0, .06, 0, 0); lit.visible = false; parts[id] = { p, b, head: b, lit, t: 9, s, tag: own(tag(p, 1.05, 0, .16, 1.28, -PI / 4, .7), id) }; });
+  add(g, new T.TubeGeometry(new T.CatmullRomCurve3([V(-1.08, 1.12, 4.1), V(-.6, 1.35, 4.2), V(0, .75, 4.75), V(.6, 1.35, 4.2), V(1.08, 1.12, 4.1)]), 40, .035, 6), std('#e9dcc0', .9));
+  const NAME = { th: { ching: 'ฉิ่ง', chap: 'ฉับ', ting: 'ติง', thum: 'ทั่ม', jo: 'โจ๊ะ', ja: 'จ๊ะ' }, en: { ching: 'ching', chap: 'chap', ting: 'ting', thum: 'thum', jo: 'jo', ja: 'ja' } };
+  return { g, parts, hits, stand: new T.Group(), guide(ids) { for (const id in parts) parts[id].lit.visible = ids.includes(id); },
+    hit(id) { parts[id].t = 0; if (id === 'chap' || id === 'ching') parts[id === 'chap' ? 'ching' : 'chap'].t = 0; },
+    names(mode) { for (const id in parts) setTag(parts[id].tag, mode ? NAME[mode === 'th' ? 'th' : 'en'][id] : '', '', mode === 'th' ? 62 : 52); },
+    update(dt) { let busy = false; for (const id in parts) { const q = parts[id]; if (q.t > .45) { if (q.b) { q.b.position.set(0, 0, 0); q.b.rotation.z = 0; } else q.p.position.set(0, 0, 0); continue; } q.t += dt; busy = true; const e = Math.exp(-q.t * 13); if (q.b) { q.b.position.set(-q.s * .3 * e, .35 * e, 0); q.b.rotation.z = q.s * .7 * e; } else q.p.position.y = -.07 * e * Math.cos(q.t * 55); } return busy; } };
 }

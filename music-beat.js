@@ -6,8 +6,8 @@
   else root.MusicBeat = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var DRUM = { K: 'kick', S: 'snare', H: 'hihat', 1: 'tom1', 2: 'tom2', F: 'floor', C: 'crash', R: 'ride' };
-  var STEP = { kick: 1, floor: 3, snare: 5, tom2: 6, tom1: 7, ride: 8, hihat: 9, crash: 10 }; // ขั้นบนบรรทัด: 0 = เส้นล่างสุด
+  var DRUM = { K: 'kick', S: 'snare', H: 'hihat', 1: 'tom1', 2: 'tom2', F: 'floor', C: 'crash', R: 'ride', i: 'ching', a: 'chap', T: 'ting', M: 'thum', J: 'jo', Y: 'ja' }; // ตัวหลัง = จังหวะไทย (music-thai.js)
+  var STEP = { kick: 1, floor: 3, snare: 5, tom2: 6, tom1: 7, ride: 8, hihat: 9, crash: 10, ching: 0, chap: 0, jo: 0, ja: 0, ting: 0, thum: 0 }; // ขั้นบนบรรทัด: 0 = เส้นล่างสุด
   var LEAD = 4, WIN = .12, SHARP = .045, SLOW = .75; // นับเข้า 4 จังหวะ · รับ ±120 ms · "ตรง" ±45 ms · เล่นตามช้าลงเหลือ 75%
   var ROCK = 'HK H HS H HK H HS H', PUSH = 'HK H HS H HK HK HS H', FILL = '1 1 2 2 F F S S', RIDE = 'RK R RS R RK RK RS R';
   function rep(b, n) { var o = []; while (n--) o.push(b); return o; }
@@ -31,8 +31,8 @@
     return out;
   }
   function used(bars) { var on = {}; parse(bars).forEach(function (e) { on[e.d] = 1; }); return Object.keys(STEP).filter(function (d) { return on[d]; }); }
-  /** รอบเล่น: got[i] = null รอ · 'ok' · 'miss' */
-  function run(bars, bpm) { var ev = parse(bars); return { bars: bars, ev: ev, spb: 60 / bpm, got: ev.map(function () { return null; }), off: [], extra: 0 }; }
+  /** list = เหตุการณ์ที่แปลงมาแล้ว (คอร์ด: music-chord.js) · รอบเล่น: got[i] = null รอ · 'ok' · 'miss' */
+  function run(bars, bpm, list) { var ev = list || parse(bars); return { bars: bars, ev: ev, spb: 60 / bpm, got: ev.map(function () { return null; }), off: [], extra: 0 }; }
   /** ตีกลอง d ที่วินาที sec ของเพลง · คืน {i, off} หรือ null (ตีเกิน/นอกช่วง) */
   function hit(r, d, sec) {
     var best = -1, off = 0;

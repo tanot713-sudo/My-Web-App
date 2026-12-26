@@ -42,7 +42,7 @@
   function run(notes) { return { notes: notes, cur: 0, miss: 0, bad: [] }; }
   function press(r, midi) {
     var n = r.notes[r.cur]; if (!n) return 'over';
-    if (PITCH[n.p] !== midi) { r.miss++; if (r.bad.indexOf(r.cur) < 0) r.bad.push(r.cur); return 'wrong'; }
+    if ((n.m || PITCH[n.p]) !== midi) { r.miss++; if (r.bad.indexOf(r.cur) < 0) r.bad.push(r.cur); return 'wrong'; }
     r.cur++; r.miss = 0; return r.cur === r.notes.length ? 'done' : 'ok';
   }
   function score(r) { var t = r.notes.length, g = t - r.bad.length; return { good: g, total: t, pass: t > 0 && g / t >= PASS }; }
@@ -67,6 +67,16 @@
     play.quick = { n: Math.max(best, n), day: n > 0 ? day : old.day || '', at: now };
     return { play: play, first: first, record: n > best, best: Math.max(best, n) };
   }
+
+  /* ── ฝึกหู: ฟังวลีสั้นแล้วเล่นตาม 10 รอบ โน้ตแรกบอกให้ ── */
+  var EAR = [2, 2, 2, 3, 3, 3, 3, 4, 4, 4];
+  /** วลีจาก pool (เรียงต่ำไปสูง): รอบแรกๆ ใช้ 3 เสียงแรก ต่อไปครบ · ไม่ซ้ำตัวติดกัน ห่างไม่เกิน 3 ขั้น · first = ขึ้นต้นด้วยตัวนี้เสมอ (คอร์ดหลัก) */
+  function phrase(pool, i, rnd, first) {
+    var n = i < 3 ? Math.min(3, pool.length) : pool.length, at = first === undefined ? Math.floor(rnd() * n) : first, out = [pool[at]];
+    while (out.length < EAR[i]) { var o = []; for (var k = 0; k < n; k++) if (k !== at && Math.abs(k - at) <= 3) o.push(k); at = o[Math.floor(rnd() * o.length)]; out.push(pool[at]); }
+    return out;
+  }
+  function saveEar(play, n, day, now) { var q = saveQuick({ quick: obj(play).ear }, n, day, now); return { play: Object.assign({}, obj(play), { ear: q.play.quick }), first: q.first, record: q.record, best: q.best }; }
 
   /* ── ความจำรายโน้ต (tanot:music:notes) {c:{hit,miss,at}} ── */
   function addNote(stats, p, ok, now) {
@@ -95,5 +105,5 @@
   }
   return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES,
     parse: parse, bars: bars, missedBars: missedBars, run: run, press: press, score: score, passed: passed, unlocked: unlocked, passedCount: passedCount, nextStage: nextStage,
-    saveStage: saveStage, saveQuick: saveQuick, addNote: addNote, learned: learned, weight: weight, pick: pick, weak: weak, warmup: warmup };
+    saveStage: saveStage, saveQuick: saveQuick, EAR: EAR, phrase: phrase, saveEar: saveEar, addNote: addNote, learned: learned, weight: weight, pick: pick, weak: weak, warmup: warmup };
 });

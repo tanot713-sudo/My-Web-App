@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build-samples.py — สร้างเสียงอัดจริงของเกมดนตรีลง assets/music/ (รันมือ ผล commit ไว้แล้ว) · กฎ: docs/rules/music.md
 แหล่ง: เปียโน = Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) จาก npm @audio-samples/piano-mp3-velocity8
-       กีตาร์ (โปรแกรม 25) และกลองชุด = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
+       กีตาร์ (โปรแกรม 25) อูคูเลเล่ (กีตาร์สายไนลอน โปรแกรม 24) กลองชุด ระนาด (ไซโลโฟน โปรแกรม 13) ฆ้องวง (ไวบราโฟน โปรแกรม 11) ขิม (ดัลซิเมอร์ โปรแกรม 15) และกลองแขก (คองกา) = FluidR3 GM (Frank Wen, MIT) จาก apt fluid-soundfont-gm
 ต้องมี: ffmpeg fluidsynth numpy
   npm pack @audio-samples/piano-mp3-velocity8 && tar xzf *.tgz
   python3 tools/music/build-samples.py <package/audio> /usr/share/sounds/sf2/FluidR3_GM.sf2"""
@@ -9,7 +9,9 @@ import os, struct, subprocess, sys, tempfile
 import numpy as np
 
 SR, OUT = 44100, os.path.join(os.path.dirname(__file__), '../../assets/music')
-DRUMS = {'kick': (36, .8), 'snare': (38, .6), 'hihat': (42, .4), 'tom1': (50, 1.1), 'tom2': (47, 1.3), 'floor': (41, 1.6), 'crash': (49, 2.8), 'ride': (51, 2.6)}
+DRUMS = {'kick': (36, .8), 'snare': (38, .6), 'hihat': (42, .4), 'tom1': (50, 1.1), 'tom2': (47, 1.3), 'floor': (41, 1.6), 'crash': (49, 2.8), 'ride': (51, 2.6),
+         'ting': (63, .7), 'thum': (64, .9), 'jo': (62, .45), 'ja': (60, .45)}
+SLOW = {'thum': .62, 'ja': .76}  # ลดระดับเสียงให้ตัวเมียต่ำกว่าตัวผู้
 STEP = {'C': 0, 'D#': 3, 'F#': 6, 'A': 9}
 
 
@@ -50,8 +52,19 @@ def main(piano, sf2):
     with tempfile.TemporaryDirectory() as tmp:
         for m in range(40, 80, 3):
             save('guitar-%d' % m, midi_note(sf2, 0, 25, m, 3.4, tmp), 3.2, .5, '64k')
+        for m in range(60, 79, 3):  # กีตาร์สายไนลอน (โปรแกรม 24) ใกล้เคียงอูคูเลเล่
+            save('uke-%d' % m, midi_note(sf2, 0, 24, m, 2.2, tmp), 2, .5, '64k')
+        for m in range(54, 91, 3):  # ใกล้เคียงระนาดเอก: ลูกไม้ตีด้วยไม้แข็ง ปรับเป็นเสียงไทยตอนเล่น
+            save('ranat-%d' % m, midi_note(sf2, 0, 13, m, 1.4, tmp), 1.2, .6, '64k')
+        for m in range(60, 88, 3):  # ใกล้เคียงฆ้องวงใหญ่
+            save('khong-%d' % m, midi_note(sf2, 0, 11, m, 2.4, tmp), 2.2, .55, '64k')
+        for m in range(51, 79, 3):  # ดัลซิเมอร์ เครื่องตระกูลเดียวกับขิม
+            save('khim-%d' % m, midi_note(sf2, 0, 15, m, 2.6, tmp), 2.4, .5, '64k')
         for name, (note, secs) in DRUMS.items():
-            save('drum-' + name, midi_note(sf2, 9, 0, note, secs + .3, tmp), secs, .95 if name == 'kick' else .7, '96k')
+            d = midi_note(sf2, 9, 0, note, secs + .3, tmp)
+            k = SLOW.get(name, 1)
+            d = np.interp(np.arange(0, len(d) - 1, k), np.arange(len(d)), d)
+            save('drum-' + name, d, secs, .95 if name == 'kick' else .7, '96k')
 
 
 main(*sys.argv[1:3])
