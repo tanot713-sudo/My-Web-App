@@ -1,5 +1,5 @@
-/* music-sound.js — เสียงของ music.html สังเคราะห์ทั้งหมดในเครื่อง ไม่มีไฟล์เสียง · กฎ: docs/rules/music.md */
-let ctx, out; const bufs = new Map();
+/* music-sound.js — เสียงของ music.html: เสียงอัดจริงจาก assets/music/ (โหลดไม่ได้/ยังไม่ทัน = เสียงสังเคราะห์ในไฟล์นี้) · กฎ: docs/rules/music.md */
+let ctx, out; const bufs = new Map(), files = new Map(), real = new Map();
 const freq = (m) => 440 * 2 ** ((m - 69) / 12);
 
 export function unlock() {
@@ -59,6 +59,8 @@ const DRUM = {
   crash: (t, s) => s.hp(.6) * (.75 * Math.exp(-t * 2.6) + .5 * Math.exp(-t * 14)) + s.metal(t, 310) * .2 * Math.exp(-t * 2.2),
   ride: (t, s) => s.hp(.8) * (.18 * Math.exp(-t * 1.9) + .5 * Math.exp(-t * 60)) + s.metal(t, 520) * .3 * Math.exp(-t * 2.4)
 };
+/* เมโทรนอม: 1 = จังหวะแรกของห้อง */
+const click = (id, sr) => { const n = sr * .06 | 0, d = new Float32Array(n), f = id ? 1660 : 1110; for (let i = 0; i < n; i++) d[i] = Math.sin(2 * Math.PI * f * i / sr) * Math.exp(-i / sr * 90) * Math.min(1, i / 40); return norm(d, .5); };
 const LEN = { kick: .7, snare: .45, tom1: .8, tom2: .9, floor: 1.2, hihat: .35, crash: 2.4, ride: 2.4 };
 function drum(id, sr) {
   const n = sr * LEN[id] | 0, d = new Float32Array(n); let lp = 0;
@@ -68,15 +70,40 @@ function drum(id, sr) {
 }
 function buf(kind, id) {
   const k = kind + id; if (bufs.has(k)) return bufs.get(k);
-  const data = { piano, guitar, drum }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
+  const data = { piano, guitar, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
 }
-/* เตรียมเสียงล่วงหน้าทีละตัว ให้กดครั้งแรกแล้วดังทันที */
+/* เสียงอัดจริง: เปียโน/กีตาร์มีไฟล์ทุก 3 ครึ่งเสียง โน้ตระหว่างนั้นเปลี่ยนความเร็วจากไฟล์ที่ใกล้สุด */
+const near = (m, lo, hi) => Math.max(lo, Math.min(hi, lo + 3 * Math.round((m - lo) / 3)));
+const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : id);
+function bytes(k) {
+  if (!files.has(k)) files.set(k, fetch(`assets/music/${k}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => { files.delete(k); return null; }));
+  return files.get(k);
+}
+async function sample(k) {
+  if (real.has(k)) return true;
+  const raw = await bytes(k); if (!raw || !ctx) return false;
+  try {
+    const b = await new Promise((ok, no) => { ctx.decodeAudioData(raw.slice(0), ok, no); }), d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .004) i++; // บางเบราว์เซอร์ถอด MP3 แล้วมีช่วงเงียบหน้าเสียง
+    real.set(k, { b, at: Math.max(0, i / b.sampleRate - .001) }); files.delete(k); return true;
+  } catch (e) { return false; }
+}
+/* เตรียมเสียงล่วงหน้า ให้กดครั้งแรกแล้วดังทันที · ก่อนแตะครั้งแรกโหลดไฟล์รอไว้ */
 let queue = [], busy = 0;
-export function prepare(kind, ids) { if (!ctx) return; queue = ids.map((i) => [kind, i]); if (!busy) { busy = 1; next(); } }
+export function prepare(kind, ids) {
+  const all = [...new Set(ids.map((i) => kind + '-' + base(kind, i)))];
+  if (!ctx) { all.forEach(bytes); return; }
+  all.forEach((k) => sample(k).then((ok) => { if (ok) return; queue.push(...ids.filter((i) => kind + '-' + base(kind, i) === k).map((i) => [kind, i])); if (!busy) { busy = 1; next(); } }));
+}
 function next() { const q = queue.shift(); if (!q) { busy = 0; return; } buf(...q); setTimeout(next, 4); }
-export function play(kind, id, vol = 1, pan = 0) {
+export const ready = () => real.size; // จำนวนเสียงจริงที่พร้อม (เทสต์)
+/* เวลาเสียง (วินาที) ตอนเกิดเหตุการณ์แตะ · แตะแล้วโค้ดได้รับช้ากี่ ms หักคืนให้ */
+export const now = (e) => (ctx ? ctx.currentTime - (e && e.timeStamp ? Math.max(0, Math.min(.2, (performance.now() - e.timeStamp) / 1000)) : 0) : 0);
+/* เสียงที่สั่งไปแล้วกว่าจะออกลำโพงช้าเท่าไร (เครื่องบอกเอง) */
+export const delay = () => (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0;
+/** when = เวลาเสียงที่ให้เริ่ม (0 = ทันที) · คืนฟังก์ชันหยุด */
+export function play(kind, id, vol = 1, pan = 0, when = 0) {
   if (!unlock()) return () => {};
   const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-  s.buffer = buf(kind, id); g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start();
+  const k = base(kind, id), q = real.get(kind + '-' + k); s.buffer = q ? q.b : buf(kind, id); if (q && kind !== 'drum') s.playbackRate.value = 2 ** ((id - k) / 12); g.gain.value = vol; s.connect(g); if (p) { p.pan.value = pan; g.connect(p); p.connect(out); } else g.connect(out); s.start(when, q ? q.at : 0);
   return (sec = .12) => { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.setTargetAtTime(0, t, sec / 3); s.stop(t + sec * 3); };
 }

@@ -50,6 +50,18 @@
 .mu-n.bad,.mu-n.past.bad{fill:var(--mu-bad);stroke:var(--mu-bad)}
 .mu-n.now:not(.bad){fill:var(--mu-now);stroke:var(--mu-now)}
 
+/* กลอง: เส้นตั้ง = ตอนนี้ */
+.mu-stem{stroke:var(--mu-note);stroke-width:1.8;fill:none}
+.mu-beam{stroke:var(--mu-note);stroke-width:5}
+.mu-n .cross{stroke-width:2.8;fill:none}
+.mu-head{stroke:var(--mu-ring);stroke-width:4}
+.beat #roll{transition:none!important;will-change:transform}
+.mu-count{position:absolute;z-index:3;left:50%;top:calc(env(safe-area-inset-top,0px) + 206px);translate:-50% 0;margin:0;padding:2px 18px;border-radius:14px;background:var(--mu-panel);font-size:var(--ome-fs-lg);font-weight:600;line-height:1.6;white-space:nowrap;pointer-events:none}
+.mu-count.sharp{background:var(--mu-good);color:var(--mu-white)}
+#kick{touch-action:manipulation}
+#kick.lit{background:var(--mu-hint);color:var(--mu-black)}
+.beat #kick{min-width:min(320px,70vw);min-height:60px}
+
 /* หน้าแรก: ด่านเรียงเป็นตัวโน้ตบนบรรทัด 5 เส้น */
 .mu-home{position:absolute;z-index:2;inset:auto 0 0;opacity:.999} /* แถบทึบเต็มกว้างทับ canvas ทำให้ Chromium ตัดภาพ 3D ผิดด้าน — .999 = ไม่ถือว่าทึบ */
 #path{position:relative;overflow-x:auto;overflow-y:hidden;background:var(--mu-paper);scrollbar-width:none;touch-action:pan-x}
@@ -93,6 +105,10 @@
 .mu-key{position:relative;flex:1 1 0;min-width:0;display:grid;place-items:end center;padding:0 0 12px;border:1px solid var(--mu-line);border-radius:0 0 8px 8px;background:var(--mu-white);color:var(--mu-black);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
 .mu-key.black{flex:0 0 0;z-index:1;height:60%;border:0;padding:0}
 .mu-key.black::before{content:"";position:absolute;inset:0 auto 0 -15px;width:30px;border-radius:0 0 6px 6px;background:var(--mu-black)}
+.mu-keys.pads{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:8px}
+.mu-pad{display:grid;place-items:center;border-radius:14px;border:2px solid var(--game-ctrl);background:var(--mu-panel);color:var(--game-ink);font-size:var(--ome-fs-base);font-weight:600;touch-action:none}
+.mu-pad.lit{background:var(--mu-hint);color:var(--mu-black)}
+.mu-pad.down{background:var(--mu-press);color:var(--mu-black)}
 .mu-key.lit{background:var(--mu-hint)}
 .mu-key.down{background:var(--mu-press)}
 .mu-key.black.lit,.mu-key.black.down{background:none}
@@ -101,10 +117,16 @@
 .mu-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;font-size:var(--ome-fs-md)}
 .game .mu-row .segmented > button{height:auto;min-height:44px;font-size:var(--ome-fs-base)}
 
+.mu-lag{display:flex;align-items:center;gap:12px}
+.mu-test{display:grid;gap:16px;text-align:center}
+.mu-test p{margin:0;min-height:1.6em;font-size:var(--ome-fs-lg);line-height:1.6}
+.mu-test > button{min-height:120px;touch-action:none}
+
 @media (max-width:640px){
   .mu-next{display:grid;grid-template-columns:repeat(2,1fr)}
   .mu-next p,.mu-next > .primary{grid-column:1/-1}
   .game .mu-next > button{padding:0 8px}
+  .mu-next > [hidden] + button{grid-column:1/-1}
   .game .mu-seg > button{padding:0 10px}
 }
 @media (max-height:480px) and (orientation:landscape){ /* มือถือนอน: บรรทัด 5 เส้นอยู่กลาง ปุ่มขั้นเป็นคอลัมน์ขวา */
@@ -112,6 +134,8 @@
   .song .mu-seg{flex-direction:column}
   .song .mu-seg > button{min-height:40px}
   .song .mu-keys{height:52%}
+  .mu-count{top:calc(env(safe-area-inset-top,0px) + 146px)}
+  .beat #kick{min-width:150px;min-height:52px}
   .mu-next{padding-top:8px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px)}
   .mu-next small{display:none}
   .mu-card{padding:14px 20px}#dNum{font-size:40px}.mu-act{margin-top:10px}
@@ -128,13 +152,14 @@
     <button type="button" class="btn icon" id="back" data-i18n-attr="aria-label:mu.back" aria-label="กลับ" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-arrow-left"/></svg></button>
     <div class="mu-mid">
       <div class="segmented mu-seg" id="steps" role="group" data-i18n-attr="aria-label:mu.steps" aria-label="ขั้น" hidden><button type="button" data-v="listen" data-i18n="mu.listen">ฟัง</button><button type="button" data-v="follow" data-i18n="mu.follow">เล่นตาม</button><button type="button" data-v="read" data-i18n="mu.read">อ่านเอง</button></div>
-      <div class="segmented mu-seg" id="kinds" role="group" data-i18n-attr="aria-label:mu.kinds" aria-label="เครื่องดนตรี" hidden><button type="button" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" data-v="guitar" data-i18n="mu.guitar">กีตาร์</button><button type="button" data-v="drums" data-i18n="mu.drums">กลองชุด</button></div>
+      <div class="segmented mu-seg" id="kinds" role="group" data-i18n-attr="aria-label:mu.kinds" aria-label="เครื่องดนตรี" hidden><button type="button" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" data-v="guitar" data-i18n="mu.guitar" hidden>กีตาร์</button><button type="button" data-v="drums" data-i18n="mu.drums">กลองชุด</button></div>
       <p class="mu-pill" id="pill" hidden></p>
       <button type="button" class="btn" id="skip" data-i18n="mu.skip" hidden>ข้าม</button>
     </div>
     <button type="button" class="btn icon" id="settings" data-i18n-attr="aria-label:mu.settings" aria-label="ตั้งค่า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button>
     <div id="staff" role="img" data-i18n-attr="aria-label:mu.staff" aria-label="โน้ตเพลง" hidden></div>
   </div>
+  <p class="mu-count" id="count" aria-hidden="true" hidden></p>
   <p class="mu-note" id="no3d" data-i18n="mu.no3d" hidden>เครื่องนี้เปิดภาพ 3D ไม่ได้</p>
   <div class="mu-keys" id="keys2d" aria-hidden="true" data-i18n-skip hidden></div>
   <div class="mu-home" id="homeBar" data-b>
@@ -150,6 +175,7 @@
     <div class="segmented mu-seg" id="tPiano"><button type="button" id="lower" data-i18n-attr="aria-label:mu.lower" aria-label="เสียงต่ำลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-left"/></svg></button><button type="button" id="higher" data-i18n-attr="aria-label:mu.higher" aria-label="เสียงสูงขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></button></div>
     <div class="segmented mu-seg" id="tGuitar" role="group" data-i18n-attr="aria-label:mu.chords" aria-label="คอร์ด" hidden></div>
     <button type="button" class="btn" id="kick" data-i18n="mu.kick" hidden>กระเดื่อง</button>
+    <div class="segmented mu-seg" id="metro"><button type="button" id="slower" data-i18n-attr="aria-label:mu.slower" aria-label="ช้าลง"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-minus"/></svg></button><button type="button" id="metroOn" aria-pressed="false"></button><button type="button" id="faster" data-i18n-attr="aria-label:mu.faster" aria-label="เร็วขึ้น"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg></button></div>
     <button type="button" class="btn" id="spin"></button>
   </div>
   <section class="mu-done" id="done" aria-labelledby="dTitle" hidden>
@@ -164,13 +190,20 @@
   <div class="dialog-body">
     <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
+    <div class="mu-row"><span data-i18n="mu.lag">ชดเชยเสียงช้า</span><span class="mu-lag"><span id="lagNow"></span><button type="button" class="btn" id="goLag" data-i18n="mu.measure">วัด</button></span></div>
     <div class="mu-row"><span data-i18n="mu.ui">ภาษาของเว็บ</span><div class="segmented" id="uiLang" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
 </dialog>
+<dialog class="dialog" id="lagDlg" aria-labelledby="lagTitle">
+  <div class="dialog-head"><h2 id="lagTitle" data-i18n="mu.lag">ชดเชยเสียงช้า</h2></div>
+  <div class="dialog-body mu-test"><p id="lagOut" role="status"></p><button type="button" class="btn primary" id="lagTap" data-i18n-skip></button></div>
+  <div class="dialog-foot"><button type="button" class="btn" id="lagAuto" data-i18n="mu.auto">อัตโนมัติ</button><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>
+</dialog>
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/jsm/"}}</script>
 <script src="learn-core.js"></script>
 <script src="music-core.js"></script>
+<script src="music-beat.js"></script>
 <script type="module" src="music-game.js"></script>
 </body>
 </html>

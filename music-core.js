@@ -50,13 +50,14 @@
   /* ── ความคืบหน้า (tanot:music:play) ── */
   var obj = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; };
   var num = function (v) { v = Number(v); return isFinite(v) && v > 0 ? v : 0; };
-  function passed(play, i) { var r = obj(play)[STAGES[i].id]; return !!(r && r.pass === true); }
-  function unlocked(play, i) { return i === 0 || passed(play, i) || passed(play, i - 1); }
+  /* list = ชุดด่าน (ไม่ส่ง = เปียโน · กลอง = MusicBeat.STAGES) */
+  function passed(play, i, list) { var r = obj(play)[(list || STAGES)[i].id]; return !!(r && r.pass === true); }
+  function unlocked(play, i, list) { return i === 0 || passed(play, i, list) || passed(play, i - 1, list); }
   function passedCount(play) { return STAGES.filter(function (s, i) { return passed(play, i); }).length; }
-  function nextStage(play) { for (var i = 0; i < STAGES.length; i++) if (!passed(play, i)) return i; return STAGES.length - 1; }
+  function nextStage(play, list) { list = list || STAGES; for (var i = 0; i < list.length; i++) if (!passed(play, i, list)) return i; return list.length - 1; }
   /** เก็บผลที่ดีที่สุด · คืน {play, first} */
-  function saveStage(play, i, sc, now) {
-    play = Object.assign({}, obj(play)); var id = STAGES[i].id, old = obj(play[id]), first = sc.pass && old.pass !== true;
+  function saveStage(play, i, sc, now, list) {
+    play = Object.assign({}, obj(play)); var id = (list || STAGES)[i].id, old = obj(play[id]), first = sc.pass && old.pass !== true;
     var better = !old.total || sc.good / sc.total >= num(old.good) / old.total;
     if (better || first) play[id] = { good: better ? sc.good : old.good, total: better ? sc.total : old.total, pass: old.pass === true || sc.pass, at: now };
     return { play: play, first: first };

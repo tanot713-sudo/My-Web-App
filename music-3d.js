@@ -99,7 +99,7 @@ function onGuitar() { const o = made.guitar; plane.setFromNormalAndCoplanarPoint
 function start(e) {
   aim(e); const id = e.pointerId;
   if (kind === 'piano') { const m = key(); if (m) { ptr.set(id, { m }); on.key(m, id); } return; }
-  if (kind === 'drums') { const h = ray.intersectObjects(made.drums.hits, false)[0]; if (h) { made.drums.hit(h.object.userData.d, h.point); on.drum(h.object.userData.d); kick(); } return; }
+  if (kind === 'drums') { const h = ray.intersectObjects(made.drums.hits, false)[0]; if (h) { made.drums.hit(h.object.userData.d, h.point); on.drum(h.object.userData.d, e); kick(); } return; }
   const p = onGuitar(), o = made.guitar; if (!p || Math.abs(p.x) > 1.2) return; ptr.set(id, { x: p.x });
   for (let i = 0; i < 6; i++) if (Math.abs(p.x - o.sx(i, p.y)) < (o.sx(1, p.y) - o.sx(0, p.y)) * .5) { on.string(i, p.fr); break; }
 }
@@ -124,6 +124,8 @@ return { has3d: true, dress, whites, get low() { return low; }, get still() { re
   octave(d) { shift(d * 7); go(); },
   key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { P.guide(m); kick(); }, names(mode) { P.names(mode); kick(); },
   chord(f) { if (made.guitar) made.guitar.chord(f); kick(); }, pluck(i) { made.guitar.pluck(i); kick(); }, drum(d) { made.drums.hit(d); kick(); },
+  beat(ids) { if (made.drums) made.drums.guide(ids); kick(); },
   release() { ptr.clear(); },
+  drumAt(d) { const v = (made.drums.parts[d].head || made.drums.parts[d].b).getWorldPosition(V(0, 0, 0)); cam.updateMatrixWorld(); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * W, r.top + (1 - v.y) / 2 * H]; },
   at(m) { const v = keyOf(m).lab ? keyOf(m).lab.getWorldPosition(V(0, 0, 0)) : keyOf(m).getWorldPosition(V(0, 0, 0)); cam.updateMatrixWorld(); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * W, r.top + (1 - v.y) / 2 * H]; } };
 }
