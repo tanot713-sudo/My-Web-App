@@ -57,6 +57,7 @@ const unfold = async (page) => { await page.waitForTimeout(500); await page.eval
 /* [หน้า#แท็บ, สคริปต์เตรียมหลังเปิด (ถ้ามี)] — เปิดทุกหน้า/แท็บ */
 const TARGETS = [
   ['invest.html'],
+  ['invest.html#log'],
   ['invest.html?buy=pick', async (page) => { await page.click('.iv-add'); }], // กล่องลงรายการซื้อ: หน้าเลือก
   ['invest.html?buy=stock', async (page) => { await page.click('.iv-add'); await page.click('#buyDlg [data-held]'); await page.click('[data-same]'); await page.click('#buyOn'); }],
   ['invest.html?buy=gsb', async (page) => { await page.click('.iv-add'); await page.click('.buy-more summary'); await page.click('#buyDlg [data-kind=gsb]'); await page.click('#buyMaturity'); await page.click('#buySave'); }],
@@ -81,7 +82,7 @@ const TARGETS = [
   ['invest-gov-bond.html', unfold],
   ['invest-lottery.html#gsb', unfold],
   ['invest-lottery.html#baac', unfold],
-  ['invest-lottery.html#govt'],
+  ['invest-lottery.html#govt', unfold],
   ['invest-trade-journal.html#all'],
   ['invest-trade-journal.html#th'],
   ['invest-trade-journal.html#us'],

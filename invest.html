@@ -63,7 +63,7 @@
 section + section > .iv-h{margin-top:var(--ome-sp-5)}
 .empty-hint{font-size:var(--ome-fs-sm);color:var(--iv-mut);padding:var(--ome-sp-3) 0;line-height:1.7;margin:0}
 .chg30{margin:0 0 var(--ome-sp-2);font-size:var(--ome-fs-sm);color:var(--iv-mut)}
-.chg30 b.up,.alloc .up{color:var(--ome-ok-ink)}.chg30 b.dn{color:var(--ome-err-ink)}
+.chg30 b.up{color:var(--ome-ok-ink)}.chg30 b.dn{color:var(--ome-err-ink)}
 .allocrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px var(--ome-sp-3);padding:10px 0 0;font-size:var(--ome-fs-base)}
 .allocrow .v{font-weight:600;font-variant-numeric:tabular-nums}
 .allocrow i{grid-column:1/-1;height:6px;min-width:2px;background:var(--ome-chart-1)}
@@ -72,6 +72,20 @@ section + section > .iv-h{margin-top:var(--ome-sp-5)}
 .iv-room > .iv-page{border-radius:var(--ome-radius-sm)}
 .iv-room h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} /* ชื่อหมวดอยู่บนแถบเมนูแล้ว */
 .iv-cols > div{margin-top:var(--ome-sp-5)}
+/* ปฏิทินวันรับเงิน: ตารางวันใช้ชุดเดียวกับกล่องซื้อ (.buy-mon .buy-days) · จุดทึบ = เงินเข้า จุดโปร่ง = วันออกรางวัล */
+#payBox{margin-bottom:var(--ome-sp-5);overflow-x:clip}
+.pay-next{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 var(--ome-sp-3);align-items:baseline;margin-bottom:var(--ome-sp-4)}
+.pay-next > *{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+.pay-next b{grid-column:1/-1;font-size:var(--ome-fs-3xl);font-weight:600;line-height:1.3;color:var(--iv-ink);font-variant-numeric:tabular-nums}
+.pay-next .pay-bar{grid-column:1/-1;height:6px;margin-top:var(--ome-sp-2);background:var(--iv-line)}
+.pay-bar i{display:block;height:100%;background:var(--ome-chart-1);transform-origin:left}
+#payCal .buy-days + .buy-days > span{display:grid;place-items:center;min-height:44px;font-size:var(--ome-fs-base);box-shadow:inset 0 -1px var(--iv-line)}
+#payCal .buy-days .draw::after{background:none;border:1.5px solid var(--iv-mut);width:3px;height:3px}
+#payCal .buy-days button.mark:not(.draw){font-weight:600}
+.pay-row{grid-template-columns:3.4rem minmax(0,1fr) auto;align-items:center;min-height:48px}
+.pay-row .d{text-align:left}
+.pay-row small{font-size:var(--ome-fs-sm);color:var(--iv-mut)}
+#payList{border-top:2px solid var(--iv-ink);margin-top:var(--ome-sp-3)}
 .iv-tools{list-style:none;margin:0 0 var(--ome-sp-5);padding:0}
 .iv-tools:last-child{margin-bottom:0}
 .iv-tools a{display:flex;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--iv-line);color:var(--iv-ink);font-size:var(--ome-fs-md);font-weight:500;text-decoration:none}
@@ -120,6 +134,8 @@ a.ticker:hover{background:var(--iv-wash)}
   .iv-room{padding:var(--ome-sp-4)}
   .iv-cols > div{margin-top:0}
   .iv-room > .iv-page{min-height:0}
+  .pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--ome-sp-6);align-items:start}
+  #payList{margin-top:0}
   .iv-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:var(--ome-sp-6)}
   .iv-tools.wide{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--ome-sp-6)}
 }
@@ -210,7 +226,7 @@ a.ticker:hover{background:var(--iv-wash)}
   </div>
 
   <div id="room-plan" class="iv-room" hidden><h1 data-room="plan"></h1><div class="iv-page"><ul class="iv-tools" data-tools="plan"></ul></div></div>
-  <div id="room-log" class="iv-room" hidden><h1 data-room="log"></h1><div class="iv-page"><ul class="iv-tools" data-tools="log"></ul></div></div>
+  <div id="room-log" class="iv-room" hidden><h1 data-room="log"></h1><div class="iv-page"><section id="payBox"></section><ul class="iv-tools" data-tools="log"></ul></div></div>
 
 </div>
 </main>

@@ -1094,6 +1094,82 @@ test.describe('รื้อหน้าลงทุน รอบ 0: บั๊ก
   });
 });
 
+test.describe('วันรับเงิน (รอบ 7)', () => {
+  test('known-answer: ดอกเบี้ย คืนเงินต้น ออกรางวัล ถูกรางวัล · ล็อตซ้ำวันเดียวกันรวมแถว', () => {
+    const bond = { name: 'LB', purchDate: '2026-01-31', maturity: '2027-01-31', face: 100000, coupon: 3, freq: 2 };
+    const lot = { name: 'GSB', purchDate: '2026-01-10', maturity: '2026-03-20', unitPrice: 100, units: 50, drawFreq: '16', results: { '2026-02-16': 150, '2026-01-16': 0 } };
+    expect(C.payDates({ govbond: [bond, bond, null], gsblottery: [lot], baaclottery: [] }).map((e) => [e.d, e.kind, e.amount])).toEqual([
+      ['2026-01-16', 'draw', null], ['2026-02-16', 'prize', 150], ['2026-03-16', 'draw', null], ['2026-03-20', 'principal', 5000],
+      ['2026-07-31', 'coupon', 3000], ['2027-01-31', 'principal', 200000], ['2027-01-31', 'coupon', 3000]]);
+    expect(C.payDates({})).toEqual([]);
+    expect(C.payDates({ govbond: [{ name: 'X' }], gsblottery: [{}] })).toEqual([]); // แถวไม่ครบ = ข้าม ไม่ล้ม
+  });
+  test('หน้า: เงินก้อนถัดไป · แตะวันดูเฉพาะวัน · เปลี่ยนเดือน/ปี · สลับภาษา · ไม่เขียนข้อมูลของผู้ใช้', async ({ page }) => {
+    const errors = await prepare(page), { data } = sample();
+    await page.addInitScript((d) => ['govbond', 'gsblottery'].forEach((k) => localStorage.setItem('tanot:invest:' + k, JSON.stringify(d[k]))), data);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.clock.setFixedTime(new Date(NOW));
+    await page.goto('/invest.html#log'); await page.waitForSelector('nav.ome-nav');
+    // LB30: 3% ปีละ 2 งวด ของ 100,000 = 1,500 · งวดถัดไป 1 ม.ค. 2027
+    await expect(page.locator('.pay-next b')).toHaveText('฿1,500'); await expect(page.locator('.pay-next')).toContainText('LB30');
+    await expect(page.locator('#payMon')).toHaveValue('1'); await expect(page.locator('#payYear')).toHaveValue('2027');
+    await expect(page.locator('#payBox .iv-h')).toContainText('฿3,000');
+    await expect(page.locator('#payList .iv-row')).toHaveCount(2); // ดอกเบี้ย + ออกรางวัลออมสิน 16 ม.ค.
+    await page.click('#payCal [data-d="2027-01-16"]');
+    await expect(page.locator('#payCal [data-d="2027-01-16"]')).toBeFocused();
+    await expect(page.locator('#payList .iv-row')).toHaveCount(1); await expect(page.locator('#payList')).toContainText('ออกรางวัล');
+    await page.click('#payCal [data-d="2027-01-16"]'); await expect(page.locator('#payList .iv-row')).toHaveCount(2);
+    await page.click('#payCal [data-mon="-1"]');
+    await expect(page.locator('#payMon')).toHaveValue('12'); await expect(page.locator('#payYear')).toHaveValue('2026');
+    await page.selectOption('#payYear', '2030'); await page.selectOption('#payMon', '1');
+    await expect(page.locator('#payList')).toContainText('฿100,000'); await expect(page.locator('#payList')).toContainText('คืนเงินต้น');
+    await page.evaluate(() => /** @type {any} */ (window).OME_LANG.set('en'));
+    await expect(page.locator('#payList')).toContainText('Principal back');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('tanot:invest:govbond')))).toEqual(data.govbond);
+    await page.locator('#payList .iv-row').first().click(); await expect(page.locator('details[data-sched][open]').first()).toBeVisible(); // ลิงก์ตารางดอกเบี้ยเดิม
+    expect(errors.filter((e) => !/502|Failed to load resource|ERR_/.test(e))).toEqual([]);
+  });
+  test('ลูกเล่น: ยอดนับขึ้นจบที่ค่าจริง · แถบรอ · เครื่องตั้งลดการเคลื่อนไหว = ไม่ขยับเลย', async ({ page }) => {
+    await prepare(page); const { data } = sample();
+    await page.addInitScript((d) => {
+      localStorage.setItem('tanot:invest:govbond', JSON.stringify(d.govbond));
+      localStorage.setItem('tanot:invest:thjournal', JSON.stringify([{ sym: 'PTT', en: 30, ex: 33, sh: 100, pl: 300, ts: 3 }]));
+      const w = /** @type {any} */ (window), an = Element.prototype.animate; w.__moves = 0;
+      Element.prototype.animate = function () { w.__moves++; return an.apply(this, arguments); };
+      w.__seen = []; new MutationObserver(() => document.querySelectorAll('.pay-next b,[data-k=plthb]').forEach((e) => w.__seen.push(e.textContent))).observe(document, { childList: true, subtree: true });
+    }, data);
+    await page.clock.setFixedTime(new Date(NOW));
+    const seen = () => page.evaluate(() => [...new Set(/** @type {any} */ (window).__seen)]);
+    const pages = [['/invest.html#log', '.pay-next b', '฿1,500'], ['/invest-trade-journal.html#all', '[data-k=plthb]', '+฿300']];
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const [u, sel, v] of pages) { await page.goto(u); await expect(page.locator(sel)).toHaveText(v); await expect.poll(async () => (await seen()).length).toBeGreaterThan(5); expect(await page.locator(sel).textContent()).toBe(v); }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const [u, sel, v] of pages) { await page.goto(u); await expect(page.locator(sel)).toHaveText(v); expect(await seen()).toEqual([v]); }
+    await page.goto(pages[0][0]); await page.click('#payCal [data-mon="1"]');
+    expect(await page.evaluate(() => /** @type {any} */ (window).__moves)).toBe(0);
+    // 1 ก.ค. → 1 ม.ค. = 184 วัน ผ่านมาแล้ว 94 (NOW = 3 ต.ค. 2026)
+    expect(await page.locator('.pay-bar i').getAttribute('style')).toBe('width:51%');
+  });
+  test('ไม่มีพันธบัตร/สลาก = บอกว่าว่าง ไม่มีปฏิทิน', async ({ page }) => {
+    await prepare(page); await page.goto('/invest.html#log');
+    await expect(page.locator('#payBox .empty-hint')).toBeVisible(); await expect(page.locator('#payCal')).toHaveCount(0);
+  });
+  test('จอ 390: สมุดเทรด/พอร์ตจำลองไม่ต้องเลื่อนตารางข้าง · กำไรมาก่อนจำนวนไม้', async ({ page }) => {
+    await prepare(page); await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => {
+      localStorage.setItem('tanot:invest:btcjournal', JSON.stringify([{ en: 60000, ex: 66000, qty: 0.012345, pl: 74.07, ts: 1790000000000 }]));
+      localStorage.setItem('tanot:invest:portfolio', JSON.stringify({ cash: 900000, startCash: 1000000, holdings: [{ sym: 'PTT', shares: 1000, avgCost: 30 }], tx: [{ ts: 1700000000000, type: 'sell', sym: 'PTT', shares: 1000, price: 30, amount: 30000, realizedPl: -500 }] }));
+    });
+    for (const [u, sel] of [['invest-trade-journal.html#all', '#jBox .table-wrap'], ['invest-stock.html#paper', '#holdTable'], ['invest-stock.html#paper', '#txTable']]) {
+      await page.goto('/' + u); await page.waitForSelector(sel + ' tbody tr');
+      expect(await page.locator(sel).evaluate((e) => { const w = e.closest('.table-wrap'); return w.scrollWidth - w.clientWidth; }), sel).toBeLessThanOrEqual(1);
+    }
+    await page.goto('/invest-trade-journal.html#all');
+    await expect(page.locator('#jStats .kpi-value').first()).toHaveAttribute('data-k', 'plusd');
+  });
+});
+
 /* ═══════════════════════════════════════════════════════════════════
    หน้า (Playwright) — ส่วนที่ 5: สมุดเทรดรวม (ขั้น 5, หัวข้อ 3.3)
    ═══════════════════════════════════════════════════════════════════ */
@@ -2348,6 +2424,7 @@ test.describe('หน้าสลาก invest-lottery.html', () => {
     await expect(page.locator('#panelGovt')).toBeVisible();
     await expect(page.locator('#panelSavings')).toBeHidden();
     await expect(page.locator('#panelSavings .card')).toHaveCount(0);
+    await page.click('#ltStats > summary');
     await expect(page.locator('#ltLoadBtn')).toBeVisible();
     expect(hosts.filter((h) => !/^fonts\./.test(h))).toEqual([]);
     expect(errors).toEqual([]);
@@ -2387,6 +2464,26 @@ test.describe('หน้าสลาก invest-lottery.html', () => {
     await page.locator('#lgBox .log-del[data-ts="' + after[1].ts + '"]').click();
     expect(await get(page, 'tanot:invest:gsblottery')).toEqual(before);
     expect(errors).toEqual([]);
+  });
+
+  test('สลากกินแบ่ง: งวดหน้า (วันที่เลื่อนได้บอกเป็นช่วง) · ตรวจแล้วเลขที่ถูกสว่างเฉพาะหลักที่ตรง · สุ่มไม่ไปแก้เลขที่ตรวจ', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('tanot:invest:lottery:latest', JSON.stringify({ date: '2026-10-01', first: '111111', second: [], third: [], threeFirst: ['123', '999'], threeLast: ['000', '222'], twoDigit: '56' })));
+    await openLottery(page, '#govt');
+    await expect(page.locator('#ltNext')).toHaveText(/^งวดหน้า 16 ต\.ค\. (25)?69 · อีก 13 วัน$/);
+    const nd = (y, m, d) => page.evaluate(([y, m, d]) => { const n = /** @type {any} */ (window).__lottery.nextDraw(new Date(y, m - 1, d)); return [n.a, n.b]; }, [y, m, d]);
+    expect(await nd(2026, 10, 16)).toEqual(['2026-10-16', '2026-10-16']); // วันออกรางวัล = ยังเป็นงวดนี้
+    expect(await nd(2026, 12, 26)).toEqual(['2026-12-30', '2027-01-02']);
+    expect(await nd(2027, 1, 17)).toEqual(['2027-01-16', '2027-01-17']);
+    expect(await nd(2027, 4, 20)).toEqual(['2027-05-01', '2027-05-02']);
+    const lit = () => page.locator('#ltCheckOut .reel-digit').evaluateAll((e) => e.map((x) => (x.classList.contains('hit') ? x.textContent : '-')).join(''));
+    for (const [n, want] of [['123456', '123-56'], ['999222', '999222'], ['111111', '111111'], ['345678', '------']]) {
+      await page.fill('#ltTicket', n); await page.click('#ltCheckBtn');
+      await expect(page.locator('#ltCheckOut .reel-digit')).toHaveCount(6); await expect.poll(lit).toBe(want);
+    }
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('#ltSpinBtn'); await expect(page.locator('#ltSpinFull')).toHaveText(/^\d{6}$/);
+    expect(await page.locator('#ltCheckOut .reel-digit').allTextContents()).toEqual(['3', '4', '5', '6', '7', '8']);
+    await expect(page.locator('#ltReels .reel-digit')).toHaveCount(6);
   });
 
   test('#baac: ใช้คีย์ของ ธ.ก.ส. แยกจากออมสิน · สลับแท็บแล้วฟอร์ม/สมุดเปลี่ยนตามชนิด · ข้อความเฉพาะชนิด', async ({ page }) => {

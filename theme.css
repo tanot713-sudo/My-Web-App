@@ -707,7 +707,12 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   [data-invest-key] .table.ledger td > input{min-width:0;flex:1}
   [data-invest-key] .table.ledger tr:has(> td[colspan]){display:block;padding:0 0 var(--ome-sp-3)}
   [data-invest-key] .table .sub{display:block}
+  /* .two = สองคอลัมน์ ไม่มีปุ่มท้ายแถว (พอร์ตจำลอง): ชื่อ|มูลค่า · รายละเอียด|กำไร */
+  [data-invest-key] .table.ledger.two tr{grid-template-columns:minmax(0,1fr) auto}
+  [data-invest-key] .table.ledger.two td:last-child:not(:first-child){grid-area:auto;display:block;text-align:right}
+  [data-invest-key] .card > :is(h2,.card-head) + .table-wrap > .ledger tbody{border-top:0}
 }
+[data-invest-key] .table.ledger td.sub:nth-child(n){font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}
 [data-invest-key] input[list]::-webkit-calendar-picker-indicator{display:none!important} /* ค่าในช่องชิดขวาเท่ากันทุกแถว */
 /* กล่องลงรายการซื้อ (invest-buy.js): จอแคบคอลัมน์เดียว ปฏิทินกางใต้วันที่ · จอกว้างปฏิทินซ้าย ช่องกรอกขวา */
 .buy-dlg h3{margin:0;padding-bottom:var(--ome-sp-1);font-size:var(--ome-fs-sm);font-weight:400;color:var(--iv-mut)}

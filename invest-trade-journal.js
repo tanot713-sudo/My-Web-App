@@ -23,7 +23,7 @@
       alertJournalFields: 'กรอกราคาเข้า ราคาออก และจำนวนให้ครบ', jSymFallback: 'หุ้น',
       jEmptyDefault: 'ยังไม่มีไม้ที่บันทึก',
       jStatCount: 'จำนวนไม้', jStatWinRate: 'อัตราชนะ', jStatTotalPl: 'กำไร/ขาดทุนรวม', jStatExpectancy: 'คาดหวัง/ไม้', jStatPlThb: 'กำไร/ขาดทุนรวม (฿)', jStatPlUsd: 'กำไร/ขาดทุนรวม ($)', jStatApprox: '≈ รวมเป็นบาท {v}',
-      jThMarket: 'ตลาด', jThSym: 'สินทรัพย์', jThEntry: 'เข้า', jThExit: 'ออก', jThQty: 'จำนวน', jThResult: 'ผล'
+      jThMarket: 'ตลาด', jThSym: 'สินทรัพย์', jThDeal: 'เข้า–ออก × จำนวน', jThResult: 'ผล'
     },
     en: {
       crumbHome: 'Investing', crumbHere: 'Trade Journal', pageTitle: 'Trade journal',
@@ -33,11 +33,11 @@
       alertJournalFields: 'Please fill in entry price, exit price and quantity', jSymFallback: 'Stock',
       jEmptyDefault: 'No trades logged yet',
       jStatCount: 'Trades', jStatWinRate: 'Win rate', jStatTotalPl: 'Total P/L', jStatExpectancy: 'Expectancy/trade', jStatPlThb: 'Total P/L (฿)', jStatPlUsd: 'Total P/L ($)', jStatApprox: '≈ {v} in baht',
-      jThMarket: 'Market', jThSym: 'Asset', jThEntry: 'Entry', jThExit: 'Exit', jThQty: 'Qty', jThResult: 'Result'
+      jThMarket: 'Market', jThSym: 'Asset', jThDeal: 'Entry–exit × qty', jThResult: 'Result'
     }
   });
   var t = L.t;
-  var tab = 'all', tabsCtl = null;
+  var tab = 'all', tabsCtl = null, opened = false;
 
   /* ── อ่านสด (ไม่ถือค้าง) ── */
   function load(key) { try { var a = JSON.parse(localStorage.getItem(P + key)); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -51,8 +51,7 @@
     var el = $('jStats');
     if (!rows.length) { el.style.display = 'none'; return; }
     var s = Calc.journalStats(rows), cls = function (v) { return v >= 0 ? 'pl-up' : 'pl-dn'; };
-    var html = '<div class="kpi"><span class="kpi-label">' + esc(t('jStatCount')) + '</span><span class="kpi-value" data-k="n">' + s.n + '</span></div>' +
-      '<div class="kpi"><span class="kpi-label">' + esc(t('jStatWinRate')) + '</span><span class="kpi-value" data-k="win">' + s.winRate.toFixed(0) + '%</span></div>';
+    var html = '';
     if (tab === 'all') {
       var thb = 0, usd = 0, hasThb = false, hasUsd = false;
       rows.forEach(function (r) { if (r.ccy === 'THB') { thb += r.pl; hasThb = true; } else { usd += r.pl; hasUsd = true; } });
@@ -67,11 +66,19 @@
       html += '<div class="kpi"><span class="kpi-label">' + esc(t('jStatTotalPl')) + '</span><span class="kpi-value ' + cls(s.total) + '" data-k="pl">' + signed(s.total, ccy) + '</span></div>' +
         '<div class="kpi"><span class="kpi-label">' + esc(t('jStatExpectancy')) + '</span><span class="kpi-value ' + cls(s.expectancy) + '" data-k="exp">' + signed(s.expectancy, ccy) + '</span></div>';
     }
+    html += '<div class="kpi"><span class="kpi-label">' + esc(t('jStatCount')) + '</span><span class="kpi-value" data-k="n">' + s.n + '</span></div>' +
+      '<div class="kpi"><span class="kpi-label">' + esc(t('jStatWinRate')) + '</span><span class="kpi-value" data-k="win">' + s.winRate.toFixed(0) + '%</span></div>';
     el.innerHTML = html; el.style.display = 'grid';
+    if (opened) return; opened = true; // นับขึ้นครั้งเดียวตอนเปิดหน้า สลับแท็บไม่เล่นซ้ำ
+    ['THB', 'USD'].forEach(function (c) {
+      var list = rows.filter(function (r) { return r.ccy === c; }); if (!list.length) return;
+      IC.countUp(el.querySelector(tab === 'all' ? '[data-k=pl' + c.toLowerCase() + ']' : '[data-k=pl]'), list.reduce(function (a, r) { return a + r.pl; }, 0), function (v) { return signed(v, c); });
+    });
   }
   var MK = { th: 'mTh', us: 'mUs', btc: 'mBtc' }, NAMES = { bar: 'gBar', jewelry: 'gJewelry', 'สะสมมูลค่า': 'cAcc', 'ปันผล': 'cDiv' };
   function mkOf(r) { return t(MK[r.market] || (r.kind === 'gold' ? 'mGold' : 'mFund')); }
   function nameOf(r) { return r.market === 'other' && r.kind !== 'fundTh' && NAMES[r.sym] ? t(NAMES[r.sym]) : r.sym; }
+  function price(n) { return (+n).toLocaleString('th-TH', { minimumFractionDigits: n >= 1000 ? 0 : 2, maximumFractionDigits: n >= 1000 ? 0 : 2 }); }
   function render() {
     var all = rowsAll();
     var rows = tab === 'all' ? all : all.filter(function (r) { return r.market === tab; });
@@ -79,10 +86,11 @@
     renderStats(rows);
     if (!rows.length) { box.innerHTML = '<div class="empty">' + esc(t('jEmptyDefault')) + '</div>'; return; }
     var list = rows.slice().sort(function (a, b) { return b.ts - a.ts; });
-    var html = '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('jThMarket')) + '</th><th>' + esc(t('jThSym')) + '</th><th class="num">' + esc(t('jThEntry')) + '</th><th class="num">' + esc(t('jThExit')) + '</th><th class="num">' + esc(t('jThQty')) + '</th><th class="num">' + esc(t('jThResult')) + '</th><th></th></tr></thead><tbody>';
+    var html = '<div class="table-wrap"><table class="table right ledger" data-heads="4"><thead><tr><th>' + esc(t('jThSym')) + '</th><th class="num">' + esc(t('jThResult')) + '</th><th>' + esc(t('jThMarket')) + '</th><th class="num">' + esc(t('jThDeal')) + '</th><th></th></tr></thead><tbody>';
     list.forEach(function (r) {
-      html += '<tr data-key="' + r.key + '" data-ts="' + r.ts + '"><td><span class="mk">' + esc(mkOf(r)) + '</span></td><td>' + esc(nameOf(r)) + '</td><td class="num">' + IC.fmt(r.entry) + '</td><td class="num">' + IC.fmt(r.exit) + '</td><td class="num">' + IC.fmt(r.qty, r.market === 'btc' ? 6 : r.market === 'other' ? 4 : 0) + '</td>' +
-        '<td class="num ' + (r.pl >= 0 ? 'pl-up' : 'pl-dn') + '">' + signed(r.pl, r.ccy) + '</td>' +
+      var when = r.ts > 1e11 ? ' · ' + IC.date(new Date(r.ts), { day: 'numeric', month: 'short', year: '2-digit' }) : '';
+      html += '<tr data-key="' + r.key + '" data-ts="' + r.ts + '"><td>' + esc(nameOf(r)) + '</td><td class="num ' + (r.pl >= 0 ? 'pl-up' : 'pl-dn') + '">' + signed(r.pl, r.ccy) + '</td>' +
+        '<td class="sub">' + esc((tab === 'all' || tab === 'other' ? mkOf(r) : '') + when).replace(/^ · /, '') + '</td><td class="num sub">' + price(r.entry) + '–' + price(r.exit) + ' × ' + (+r.qty).toLocaleString('th-TH', { maximumFractionDigits: 6 }) + '</td>' +
         '<td class="num"><button class="btn sm ghost icon jdel" type="button" aria-label="' + esc(t('jDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
     box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);

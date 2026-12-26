@@ -673,6 +673,35 @@
 
   /* ═══ สลากออมสิน/ธ.ก.ส. ═══ */
   function parseDrawDays(s) { return (s || '16').split(',').map(function (x) { return +x; }).filter(function (n) { return n >= 1 && n <= 31; }); }
+  /* วันรับเงินทุกรายการ (ปฏิทินหมวดบันทึก) — ดอกเบี้ย/เงินต้นพันธบัตร, วันออกรางวัลและเงินต้นสลากออมทรัพย์ · วันเดียวกัน ชื่อเดียวกัน ชนิดเดียวกัน = รวมเป็นแถวเดียว
+     วันออกรางวัลไม่มีจำนวนเงิน (amount null) จนกว่าเจ้าของกรอกผลที่ถูก → kind 'prize' · อ่านอย่างเดียว ไม่แตะข้อมูลเดิม */
+  function payDates(data) {
+    var by = {};
+    function add(date, kind, name, amount, href) {
+      var d = ymd(date), k = [d, kind, name, href].join('|');
+      if (!by[k]) by[k] = { d: d, kind: kind, name: name, amount: amount, href: href };
+      else if (amount != null) by[k].amount += amount;
+    }
+    (data.govbond || []).forEach(function (r) {
+      if (!r) return;
+      couponSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), +r.freq, numOr(r.face, 0), numOr(r.coupon, 0)).forEach(function (x) {
+        if (x.coupon > 0) add(x.date, 'coupon', r.name || '', x.coupon, 'invest-gov-bond.html?go=lgTitle');
+        if (x.principal > 0) add(x.date, 'principal', r.name || '', x.principal, 'invest-gov-bond.html?go=lgTitle');
+      });
+    });
+    [['gsb', data.gsblottery], ['baac', data.baaclottery]].forEach(function (p) {
+      (p[1] || []).forEach(function (r) {
+        if (!r) return;
+        var end = parseYMD(r.maturity), cost = numOr(r.unitPrice, 0) * numOr(r.units, 0), href = 'invest-lottery.html#' + p[0];
+        drawSchedule(parseYMD(r.purchDate), end, parseDrawDays(r.drawFreq)).forEach(function (x) {
+          var won = +(r.results || {})[ymd(x.date)] || 0;
+          add(x.date, won > 0 ? 'prize' : 'draw', r.name || '', won > 0 ? won : null, href);
+        });
+        if (end && cost > 0) add(end, 'principal', r.name || '', cost, href);
+      });
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : (b.amount || 0) - (a.amount || 0); });
+  }
   /* ตารางวันจับรางวัลตามวัน-ที่-ในเดือน — เดินทีละเดือนบน "วันที่ 1" เสมอ (กัน clamp สะสมเมื่อวันที่ 31 ผ่านเดือนสั้น) */
   function drawSchedule(purchaseDate, maturityDate, daysOfMonth) {
     var rows = [];
@@ -1316,7 +1345,7 @@
     HOLD_RULES: HOLD_RULES, esgHoldRule: esgHoldRule, eligibilityFor: eligibilityFor,
     bondPV: bondPV, solveYTM: solveYTM, addMonths: addMonths, sameDay: sameDay, parseYMD: parseYMD, ymd: ymd, fmtThaiDate: fmtThaiDate,
     couponSchedule: couponSchedule, compareDeposit: compareDeposit,
-    parseDrawDays: parseDrawDays, drawSchedule: drawSchedule, tierProbability: tierProbability, evPerUnitPerDraw: evPerUnitPerDraw,
+    parseDrawDays: parseDrawDays, drawSchedule: drawSchedule, payDates: payDates, tierProbability: tierProbability, evPerUnitPerDraw: evPerUnitPerDraw,
     probAtLeastOnePerDraw: probAtLeastOnePerDraw, expectedTotalPrize: expectedTotalPrize, guaranteedRedemption: guaranteedRedemption,
     totalExpectedReturn: totalExpectedReturn, annualizedExpectedReturnPct: annualizedExpectedReturnPct, compareLotteryVsDeposit: compareLotteryVsDeposit,
     parseDrawText: parseDrawText, DATE_OVERRIDES: DATE_OVERRIDES, candidateDrawDates: candidateDrawDates, drawsInWindow: drawsInWindow,

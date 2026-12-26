@@ -17,6 +17,8 @@
 
   var L = IC.i18n({
     th: {
+      payTitle: 'วันรับเงิน', payYear: 'ดอกเบี้ย {y} {v}', payNone: 'ยังไม่มีพันธบัตรหรือสลากออมทรัพย์', payDone: 'ไม่มีเงินเข้ารอบหน้า', payMonth: 'เดือนนี้ไม่มีเงินเข้า', payIn: 'อีก {n} วัน', payNow: 'วันนี้',
+      pay_coupon: 'ดอกเบี้ย', pay_principal: 'คืนเงินต้น', pay_draw: 'ออกรางวัล', pay_prize: 'ถูกรางวัล', prevM: 'เดือนก่อนหน้า', nextM: 'เดือนถัดไป', month: 'เดือน', year: 'ปี',
       heroTitle: 'สมุดลงทุน', refreshBtn: 'รีเฟรชราคา',
       dayToday: 'วันนี้', dayOn: '{d}', dayMixed: 'รอบล่าสุด', plAll: 'กำไรสะสม', uncounted: 'ไม่รวม {n} รายการที่ไม่มีราคารายวัน',
       kValueEmpty: 'ยังไม่มีสินทรัพย์ลงทุน', kChangeSub: '30 วัน {p}', kCount: '{n} รายการ', kMatured: 'ครบกำหนดแล้ว {n} (ไม่นับ)',
@@ -44,6 +46,8 @@
       'candHG=F': 'ทองแดง', 'candHRC=F': 'เหล็ก (HRC)', 'candSB=F': 'น้ำตาลทราย', 'candKC=F': 'กาแฟ', 'candZR=F': 'ข้าว (Rough Rice)', 'candDX-Y.NYB': 'ดัชนีดอลลาร์'
     },
     en: {
+      payTitle: 'Payout dates', payYear: '{y} interest {v}', payNone: 'No bonds or savings lottery yet', payDone: 'No payout coming up', payMonth: 'Nothing this month', payIn: 'in {n} days', payNow: 'Today',
+      pay_coupon: 'Interest', pay_principal: 'Principal back', pay_draw: 'Prize draw', pay_prize: 'Prize won', prevM: 'Previous month', nextM: 'Next month', month: 'Month', year: 'Year',
       heroTitle: 'Investment book', refreshBtn: 'Refresh prices',
       dayToday: 'Today', dayOn: '{d}', dayMixed: 'Latest session', plAll: 'Total gain', uncounted: 'Leaves out {n} holdings with no daily price',
       kValueEmpty: 'No investment assets yet', kChangeSub: '30 days {p}', kCount: '{n} holdings', kMatured: '{n} matured (not counted)',
@@ -314,24 +318,78 @@
   });
   $('colSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (b && cur) { IC.ui.set({ hubCol: b.getAttribute('data-c') }); renderAssets(cur); } });
 
+  /* ── ปฏิทินวันรับเงิน (หมวดบันทึก) · m = 'YYYY-MM' ที่เปิดอยู่ · day = วันที่กดดู (null = ทั้งเดือน) ── */
+  var pay = { m: null, day: null };
+  function at(d) { return new Date(d + 'T12:00:00'); }
+  /* ลูกเล่น (เจ้าของสั่ง 2026-12-26): ยอดถัดไปนับขึ้นตอนเข้าหมวด · เดือนเลื่อนตามทิศที่กด · จุดเด้งตอนแตะ — ปิดหมดเมื่อเครื่องตั้งลดการเคลื่อนไหว */
+  function move(el, frames, ms, pseudo) { if (el && el.animate && !IC.calm()) el.animate(frames, { duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: pseudo || null }); }
+  function slide(dir) {
+    [$('payCal') && $('payCal').querySelector('.buy-days + .buy-days'), $('payList')].forEach(function (el) { move(el, [{ transform: 'translateX(' + dir * 24 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 280); });
+  }
+  function renderPay(focus, enter) {
+    var all = Calc.payDates(readData()), box = $('payBox'), today = Calc.thaiDate(Date.now());
+    if (!all.length) { box.innerHTML = '<div class="iv-h"><h2>' + esc(t('payTitle')) + '</h2></div><p class="empty-hint">' + esc(t('payNone')) + '</p>'; return; }
+    function left(d) { var n = Math.round((at(d) - at(today)) / 864e5); return n < 0 ? '' : n ? t('payIn', { n: n.toLocaleString('th-TH') }) : t('payNow'); }
+    function dm(d) { return IC.date(at(d), { day: 'numeric', month: 'short', year: '2-digit' }); }
+    function two(n) { return (n < 10 ? '0' : '') + n; }
+    var next = all.filter(function (e) { return e.d >= today && e.amount; })[0];
+    var prev = all.filter(function (e) { return e.d < today && e.amount; }).pop(); // แถบรอ = จากเงินก้อนก่อนถึงก้อนถัดไป · ไม่มีก้อนก่อน = ไม่มีแถบ
+    var wait = next && prev ? Math.round((at(today) - at(prev.d)) / (at(next.d) - at(prev.d)) * 100) : null;
+    if (!pay.m) pay.m = (next ? next.d : today).slice(0, 7);
+    var y = +pay.m.slice(0, 4), m = +pay.m.slice(5), y0 = Math.min(+all[0].d.slice(0, 4), +today.slice(0, 4), y), y1 = Math.max(+all[all.length - 1].d.slice(0, 4), +today.slice(0, 4), y);
+    var inMonth = all.filter(function (e) { return e.d.slice(0, 7) === pay.m; }), marks = {}, i, html = '', years = [], months = [];
+    inMonth.forEach(function (e) { (marks[e.d] = marks[e.d] || []).push(e); });
+    if (!marks[pay.day]) pay.day = null;
+    for (i = y0; i <= y1; i++) years.push([i, IC.date(new Date(i, 5, 1), { year: 'numeric' })]);
+    for (i = 1; i <= 12; i++) months.push([i, IC.date(new Date(2026, i - 1, 1), { month: 'long' })]);
+    function pick(id, opts, val) { return '<select class="select" id="' + id + '" aria-label="' + esc(t(id === 'payMon' ? 'month' : 'year')) + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; }
+    function step(n) { var off = n < 0 ? y === y0 && m === 1 : y === y1 && m === 12; return '<button type="button" class="btn ghost icon" data-mon="' + n + '" aria-label="' + esc(t(n < 0 ? 'prevM' : 'nextM')) + '"' + (off ? ' disabled' : '') + '><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-' + (n < 0 ? 'left' : 'right') + '"/></svg></button>'; }
+    for (i = (new Date(y, m - 1, 1).getDay() + 6) % 7; i > 0; i--) html += '<i></i>';
+    for (i = 1; i <= new Date(y, m, 0).getDate(); i++) {
+      var d = pay.m + '-' + two(i), ev = marks[d], cur1 = d === today ? ' aria-current="date"' : '';
+      html += ev ? '<button type="button" data-d="' + d + '" class="mark' + (ev.some(function (e) { return e.amount; }) ? '' : ' draw') + '" aria-pressed="' + (d === pay.day) + '"' + cur1 + ' aria-label="' + esc(IC.date(at(d), { day: 'numeric', month: 'long', year: 'numeric' }) + ' ' + ev.map(function (e) { return t('pay_' + e.kind); }).join(', ')) + '">' + i + '</button>' : '<span' + cur1 + '>' + i + '</span>';
+    }
+    var sum = all.reduce(function (s, e) { return s + (e.kind === 'coupon' && +e.d.slice(0, 4) === y ? e.amount : 0); }, 0);
+    var list = pay.day ? marks[pay.day] : inMonth;
+    box.innerHTML = '<div class="iv-h"><h2>' + esc(t('payTitle')) + '</h2>' + (sum ? '<span>' + esc(t('payYear', { y: IC.date(new Date(y, 5, 1), { year: 'numeric' }), v: baht(sum) })) + '</span>' : '') + '</div>' +
+      '<div class="pay-next">' + (next ? '<b>' + baht(next.amount) + '</b><span>' + esc(next.name + ' · ' + t('pay_' + next.kind)) + '</span><span>' + esc(dm(next.d) + ' · ' + left(next.d)) + '</span>' + (wait == null ? '' : '<div class="pay-bar"><i style="width:' + wait + '%"></i></div>') : '<span>' + esc(t('payDone')) + '</span>') + '</div>' +
+      '<div class="pay-grid"><div id="payCal"><div class="buy-mon">' + step(-1) + pick('payMon', months, m) + pick('payYear', years, y) + step(1) + '</div><div class="buy-days" aria-hidden="true">' +
+      [1, 2, 3, 4, 5, 6, 7].map(function (k) { return '<span>' + esc(IC.date(new Date(2026, 5, k), { weekday: lang() === 'en' ? 'short' : 'narrow' })) + '</span>'; }).join('') + '</div><div class="buy-days">' + html + '</div></div><div id="payList">' +
+      (list.length ? list.map(function (e) { return '<a class="iv-row pay-row" href="' + esc(e.href) + '"><span class="d">' + esc(IC.date(at(e.d), { day: 'numeric', month: 'short' })) + '</span><span class="nm">' + esc(e.name) + '</span><span class="v"><small>' + esc(t('pay_' + e.kind)) + '</small>' + (e.amount ? ' ' + baht(e.amount) : '') + '</span></a>'; }).join('') : '<p class="empty-hint">' + esc(t('payMonth')) + '</p>') + '</div></div>';
+    if (enter && next) { IC.countUp(box.querySelector('.pay-next b'), next.amount, baht); move(box.querySelector('.pay-bar i'), [{ transform: 'scaleX(0)' }, { transform: 'none' }], 700); }
+    if (focus) { var f = box.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+  }
+  $('payBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mon],[data-d]'); if (!b) return;
+    if (b.dataset.d) { pay.day = pay.day === b.dataset.d ? null : b.dataset.d; renderPay('[data-d="' + b.dataset.d + '"]');
+      move(document.activeElement, [{ transform: 'none' }, { transform: 'translateY(-7px) scale(1.5)' }, { transform: 'none' }], 380, '::after');
+      move($('payList'), [{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 240); return; }
+    var k = +pay.m.slice(0, 4) * 12 + +pay.m.slice(5) - 1 + +b.dataset.mon;
+    pay.m = Math.floor(k / 12) + '-' + ('0' + (k % 12 + 1)).slice(-2); pay.day = null; renderPay('[data-mon="' + b.dataset.mon + '"]'); slide(+b.dataset.mon);
+  });
+  $('payBox').addEventListener('change', function (e) {
+    var was = pay.m; pay.m = $('payYear').value + '-' + ('0' + $('payMon').value).slice(-2); pay.day = null; renderPay('#' + e.target.id); slide(pay.m < was ? -1 : 1);
+  });
+
   /* ── 4 หมวดตาม hash (แถบเมนูอยู่ใน InvestCore.subnav) ── */
   var found = false;
   function renderRooms() {
     IC.rooms.forEach(function (m) {
       var h = document.querySelector('h1[data-room="' + m.key + '"]'), ul = document.querySelector('[data-tools="' + m.key + '"]');
-      if (h) h.textContent = IC.roomLabel(m);
-      if (ul) ul.innerHTML = m.items.map(function (it) { return '<li><a href="' + esc(it[1]) + '">' + esc(IC.roomLabel(it)) + '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></a></li>'; }).join('');
+      if (h) h.innerHTML = '<span>' + esc(IC.roomLabel(m)) + '</span>';
+      if (ul) ul.innerHTML = m.items.filter(function (it) { return it[1] !== 'invest.html#' + m.key; }).map(function (it) { return '<li><a href="' + esc(it[1]) + '">' + esc(IC.roomLabel(it)) + '<svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-chevron-right"/></svg></a></li>'; }).join('');
     });
   }
   function showRoom() {
     var key = (location.hash || '').slice(1), room = IC.rooms.filter(function (m) { return m.key === key; })[0] || IC.rooms[0];
     IC.rooms.forEach(function (m) { $('room-' + m.key).hidden = m !== room; });
+    if (room.key === 'log') renderPay(null, true);
     if (room.key === 'find' && !found) { found = true; loadAllMarkets(false); loadNews(); loadFng(); }
   }
   window.addEventListener('hashchange', function () { showRoom(); window.scrollTo(0, 0); });
 
   function applyLang() {
-    L.apply(); renderRooms();
+    L.apply(); renderRooms(); if (!$('room-log').hidden) renderPay();
     if (cur) { renderCover(cur); renderAssets(cur); renderAlloc(cur); renderChart(cur); }
     ['thai', 'global', 'commod'].forEach(renderMarketGroup);
     if (lastFng) renderFng(lastFng);
@@ -339,9 +397,9 @@
   }
   IC.onLang(applyLang);
   window.OmeChartTheme.onChange(function () { if (cur) { renderAlloc(cur); renderChart(cur); } });
-  if (TD && TD.onChange) TD.onChange(function () { renderAll(); ['thai'].forEach(renderMarketGroup); });
+  if (TD && TD.onChange) TD.onChange(function () { renderAll(); if (!$('room-log').hidden) renderPay(); ['thai'].forEach(renderMarketGroup); });
 
-  document.addEventListener('invest:buy', function () { renderAll(); refreshPrices(false); });
+  document.addEventListener('invest:buy', function () { renderAll(); if (!$('room-log').hidden) renderPay(); refreshPrices(false); });
 
   L.apply();
   IC.subnav($('ivSubRow'), 'overview');

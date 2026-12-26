@@ -23,7 +23,7 @@
 .pl-up{color:var(--ome-ok-ink)}.pl-dn{color:var(--ome-err-ink)}
 .empty{padding:8px 0;font-size:var(--ome-fs-sm)}
 .kpi-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px}
-.mk{display:inline-block;font-size:var(--ome-fs-xs);font-weight:700;padding:1px 8px;border-radius:var(--ome-radius-pill);background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+@media(max-width:700px){[data-invest-key] #jBox .table.ledger tr{grid-template-columns:minmax(0,1fr) auto auto}}
 </style>
 </head>
 <body data-layout="tool" data-invest-key="journal">
@@ -40,6 +40,7 @@
   <div class="card">
     <div class="stack">
       <div id="jStats" class="kpi-grid" style="display:none"></div>
+      <div id="jBox"></div>
       <details class="disclosure" id="jForm"><summary data-i18n="jFormTitle">บันทึกไม้เอง</summary><div class="disclosure-body stack">
       <div class="frow">
         <div class="field"><label for="jMarket" data-i18n="jMarketLabel">ตลาด</label><select id="jMarket"><option value="th" data-i18n="mTh">หุ้นไทย</option><option value="us" data-i18n="mUs">หุ้นต่างประเทศ</option><option value="btc" data-i18n="mBtc">Bitcoin</option></select></div>
@@ -50,7 +51,6 @@
       </div>
       <div><button class="btn primary" id="jAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="jAddBtn">บันทึกไม้</span></button></div>
       </div></details>
-      <div id="jBox"></div>
     </div>
   </div>
   </div>

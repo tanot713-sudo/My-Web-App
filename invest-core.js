@@ -497,8 +497,8 @@
       ['bond-calc', 'invest-gov-bond.html?go=calcTitle', 'ผลตอบแทนพันธบัตร', 'Bond yield', 'cmpTitle'], ['lottery-calc', 'invest-lottery.html?go=tiersCardTitle#gsb', 'ผลตอบแทนสลาก', 'Savings lottery return', 'cmpTitle'],
       ['business', 'invest-business.html', 'ลงทุนทำธุรกิจ', 'Business plan']] },
     { key: 'log', th: 'บันทึก', en: 'Records', items: [
-      ['journal', 'invest-trade-journal.html#all', 'สมุดเทรด', 'Trade journal'], ['paper', 'invest-stock.html#paper', 'พอร์ตจำลอง', 'Paper portfolio'],
-      ['coupon', 'invest-gov-bond.html?go=lgTitle', 'ตารางดอกเบี้ยพันธบัตร', 'Bond coupon schedule'], ['govt', 'invest-lottery.html#govt', 'สลากกินแบ่ง', 'Government lottery']] }
+      ['pay', 'invest.html#log', 'วันรับเงิน', 'Payout dates'], ['journal', 'invest-trade-journal.html#all', 'สมุดเทรด', 'Trade journal'], ['paper', 'invest-stock.html#paper', 'พอร์ตจำลอง', 'Paper portfolio'],
+      ['govt', 'invest-lottery.html#govt', 'สลากกินแบ่ง', 'Government lottery']] }
   ];
   function roomLabel(x) { return Array.isArray(x) ? x[getLang() === 'en' ? 3 : 2] : x[getLang() === 'en' ? 'en' : 'th']; }
   function urlParts(u) { var m = /^([^?#]*?)(?:\.html)?(?:\?go=([^#]*))?(?:#(.*))?$/.exec(u); return { f: m[1], go: m[2] || '', h: m[3] || '' }; }
@@ -742,6 +742,13 @@
   }
 
   /* ตาราง .ledger ในกล่อง → ป้ายกำกับแต่ละช่องจากหัวตาราง (จอแคบ theme.css วางเป็นแถวสมุด) · สองช่องแรกไม่ต้องมีป้าย */
+  /* ตัวเลขนับขึ้นตอนเปิดหน้า (วันรับเงิน สมุดเทรด) — ไม่เล่นเมื่อเครื่องตั้งลดการเคลื่อนไหว · จบที่ค่าจริงเสมอ */
+  function calm() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function countUp(el, to, format) {
+    if (!el || calm() || document.hidden) return;
+    var i = 0, id = setInterval(function () { i++; if (i >= 24 || !el.isConnected) { clearInterval(id); el.textContent = format(to); return; } el.textContent = format(to * (1 - Math.pow(1 - i / 24, 3))); }, 25);
+    el.textContent = format(0);
+  }
   function ledger(box) {
     [].forEach.call(box.querySelectorAll('.table.ledger'), function (tb) {
       var th = [].map.call(tb.querySelectorAll('thead th'), function (e) { return e.textContent; });
@@ -751,7 +758,7 @@
 
   window.InvestCore = {
     signal: signal, signalHtml: signalHtml,
-    ledger: ledger,
+    ledger: ledger, calm: calm, countUp: countUp,
     lineChart: lineChart, planChart: planChart, paperChart: paperChart, paperAxis: paperAxis, short: short, paperCandles: paperCandles,
     num: num, fmt: fmt, money: money, pct: pct, esc: esc, ago: ago, newsDate: newsDate, delay: delay, rows: rows,
     lsJson: lsJson, lsSet: lsSet, getLang: getLang,
