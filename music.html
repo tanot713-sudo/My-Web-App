@@ -107,6 +107,21 @@
 .mu-act > button{min-height:48px}
 .mu-act > :is(.primary,.alone){grid-column:1/-1}
 
+/* แว่น 3D: หน้าจริงอยู่ครึ่งซ้าย สำเนาอยู่ครึ่งขวา (music-glass.js) */
+.glass,.glass *{cursor:none!important}
+.game.glass .page{width:50vw;margin:0;overflow:visible}
+.glass #view{width:200%}
+.glass #roll{transition:none!important}
+.glass dialog.dialog{right:50vw}
+.mu-twin{position:fixed;inset:0;width:auto;height:auto;margin:0;padding:0;border:0;background:none;color:inherit;overflow:hidden;pointer-events:none}
+.mu-eye{position:absolute;inset:0 0 0 50%;overflow:hidden}
+.mu-lay{position:absolute;inset:0}
+:is(.mu-lay,.mu-eye > .dialog){translate:-10px 0} /* เลื่อนซ้ายเล็กน้อย = ปุ่มลอยเข้าหาตา */
+.glass dialog.dialog::backdrop{right:50vw;width:50vw}
+.mu-shade{position:absolute;z-index:5;inset:0;background:var(--ome-scrim)}
+.mu-eye > .dialog{position:absolute;z-index:6;inset:0;margin:auto;overflow:auto;background:var(--game-plate);color:var(--game-ink)}
+.mu-cur{position:absolute;z-index:7;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--mu-white);border:2px solid var(--mu-black)}
+
 /* ไม่มีฉาก 3D: คีย์ 2 มิติ */
 .mu-keys{position:absolute;inset:auto 0 0;height:min(46%,320px);display:flex;padding:0 calc(env(safe-area-inset-right,0px) + 8px) calc(env(safe-area-inset-bottom,0px) + 10px) calc(env(safe-area-inset-left,0px) + 8px);touch-action:none}
 .free .mu-keys{bottom:84px}
@@ -208,6 +223,8 @@
     <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button><button type="button" data-v="thai" data-i18n="mu.house">เรือนไทย</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
     <div class="mu-row"><span data-i18n="mu.scale">ระดับเสียงไทย</span><div class="segmented" id="sScale"><button type="button" data-v="old" data-i18n="mu.old">ไทยเดิม</button><button type="button" data-v="west" data-i18n="mu.west">สากล</button></div></div>
+    <div class="mu-row" id="rGlass"><span data-i18n="mu.glass">แว่น 3D</span><div class="segmented" id="sGlass"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
+    <div class="mu-row" id="rDepth" hidden><span data-i18n="mu.depth">ความลึก</span><div class="segmented" id="sDepth"><button type="button" data-v="d1" data-i18n="mu.d1">น้อย</button><button type="button" data-v="d2" data-i18n="mu.d2">กลาง</button><button type="button" data-v="d3" data-i18n="mu.d3">มาก</button></div></div>
     <div class="mu-row"><span data-i18n="mu.lag">ชดเชยเสียงช้า</span><span class="mu-lag"><span id="lagNow"></span><button type="button" class="btn" id="goLag" data-i18n="mu.measure">วัด</button></span></div>
     <div class="mu-row"><span data-i18n="mu.ui">ภาษาของเว็บ</span><div class="segmented" id="uiLang" data-i18n-skip><button type="button" data-v="th">ไทย</button><button type="button" data-v="en">English</button></div></div>
   </div>

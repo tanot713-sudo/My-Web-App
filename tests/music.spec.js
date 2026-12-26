@@ -320,3 +320,21 @@ test('ฉาก 3D เครื่องไทย: แตะตรงลูก�
   let last = -1; await expect.poll(async () => { const n = await page.evaluate(() => /** @type {any} */ (window).MusicStage.parts.R.info.render.frame), same = n === last; last = n; return same; }, { intervals: [1000], timeout: 20000 }).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('แว่น 3D: แบ่งสองตา ภาพสองข้างต่างกันเล็กน้อย ปุ่มและกล่องมีครบสองข้าง แตะครึ่งขวาได้ ปิดแล้วกลับปกติ', async ({ page }) => {
+  test.setTimeout(150000);
+  await page.setViewportSize({ width: 1920, height: 540 });
+  await page.addInitScript(() => { /** @type {any} */ (window).MUSIC_3D = true; Element.prototype.requestFullscreen = () => Promise.resolve(); });
+  const errors = await openMusic(page, { [VIEW]: { track: 'ranat' } }); await page.waitForFunction(() => /** @type {any} */ (window).MusicStage, null, GL); const twin = page.locator('.mu-eye');
+  await page.click('#settings', GL); await expect(page.locator('#rDepth')).toBeHidden(); await page.click('#sGlass [data-v=on]', GL); await expect(twin.locator('#start')).toBeVisible(GL);
+  const mid = async (sel) => { const q = await page.locator(sel).first().boundingBox(); if (!q) throw new Error(sel); return [q.x + q.width / 2, q.y + q.height / 2]; };
+  let [x, y] = await mid('#start'); expect(x).toBeLessThan(960); await page.mouse.click(x + 960, y); await page.click('#steps [data-v=read]', GL); await expect(twin.locator('#staff')).toBeVisible();
+  const notes = H.parse(H.RANAT[0].tune); for (const [i, n] of notes.entries()) { [x, y] = await page.evaluate((m) => /** @type {any} */ (window).MusicStage.at(m), n.m); expect(x).toBeLessThan(960); await page.mouse.click(x + (i % 2) * 960, y); } // แตะบนเครื่องได้ทั้งสองครึ่ง
+  await expect(page.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`, GL); await expect(twin.locator('#dNum')).toHaveText(`${notes.length}/${notes.length}`);
+  await page.click('#dHome', GL); const diff = await page.evaluate(() => { // เทียบภาพสองตา: ไม่เหมือนกันเป๊ะ แต่ใกล้กัน
+    const S = /** @type {any} */ (window).MusicStage, gl = S.parts.R.getContext(), W = gl.drawingBufferWidth / 2, h = gl.drawingBufferHeight, a = new Uint8Array(W * h * 4), b = new Uint8Array(W * h * 4); S.redraw(); gl.readPixels(0, 0, W, h, gl.RGBA, gl.UNSIGNED_BYTE, a); gl.readPixels(W, 0, W, h, gl.RGBA, gl.UNSIGNED_BYTE, b); let d = 0; for (let i = 0; i < a.length; i += 4) d += Math.abs(a[i] - b[i]); return d / (W * h);
+  }); expect(diff).toBeGreaterThan(.5); expect(diff).toBeLessThan(40);
+  await page.click('#settings', GL); await expect(twin.locator('#setDlg')).toBeVisible(); const L = await page.locator('dialog#setDlg').boundingBox(), Q = await twin.locator('#setDlg').boundingBox(); expect(Math.abs((Q?.x || 0) - 960 - (L?.x || 0) + 10)).toBeLessThan(2); expect(Q?.height).toBeCloseTo(L?.height || 0, 0);
+  await page.click('#sDepth [data-v=d3]', GL); expect((await read(page, VIEW)).depth).toBe('d3'); await page.click('#sGlass [data-v=off]', GL); await expect(twin).toBeHidden(); await expect(page.locator('body')).not.toHaveClass(/glass/);
+  await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).MusicStage.parts.cam.aspect)).toBeCloseTo(1920 / 540, 1); expect(errors).toEqual([]);
+});
