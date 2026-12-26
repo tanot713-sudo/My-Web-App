@@ -84,6 +84,7 @@
 .rv-mo>button{position:relative;display:grid;align-content:center;min-height:44px;padding:2px;border:0;border-radius:var(--ome-radius-sm);background:color-mix(in srgb,var(--c1) var(--p),var(--card));color:var(--ome-text-1);font-size:13px;line-height:1.25;cursor:pointer}
 .rv-mo i{font-style:normal;color:var(--ome-text-2)} .rv-mo b{font-size:var(--ome-fs-sm);font-weight:600} .rv-mo .off{background:var(--ome-surface-2)} .rv-mo .nw i{color:var(--ome-text-1);font-weight:700;text-decoration:underline;text-underline-offset:3px} .rv-mo [aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--c1)}
 .rv-cal .wa,.rv-key .wa{background:var(--ome-warn-soft);color:var(--ome-warn-ink)} .rv-sk th:first-child{width:130px} .rv-sk th:first-child button{overflow:hidden;min-height:40px;text-align:start;text-overflow:ellipsis;white-space:nowrap} .rv-sk th:not(:first-child){padding:0 2px 4px;vertical-align:bottom;white-space:normal;overflow-wrap:anywhere}
+.rv-ck .check{min-height:32px} .rv-ck small{margin-inline-start:auto}
 .rv-raw{margin-top:var(--ome-sp-4)}
 .rv-li .pill,.rv-gl .pill{flex:none;min-width:0;white-space:nowrap;font-weight:500}
 .rv-scr{max-height:322px;overflow-y:auto;margin:0 -12px -8px;padding:0 12px 8px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(black calc(100% - 28px),transparent);mask-image:linear-gradient(black calc(100% - 28px),transparent)}
