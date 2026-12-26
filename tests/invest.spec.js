@@ -809,6 +809,27 @@ test.describe('การ์ดสินทรัพย์ลงทุน (หน
     expect(rows).toHaveLength(1); expect(rows[0].v).toBe(296250); expect(rows[0].ts).toBe(NOW + 2 * 3600e3);
   });
 
+  test('เส้นใต้แท็บห้องเลื่อนจากแท็บเดิมไปแท็บที่กด · เปิดหน้า/สลับภาษาไม่เลื่อน · ลดการเคลื่อนไหว = ไม่เลื่อน', async ({ page }) => {
+    await prepare(page);
+    await page.addInitScript(() => {
+      const w = /** @type {any} */ (window), an = Element.prototype.animate; w.__tab = [];
+      Element.prototype.animate = function (f, o) { if (this.closest('.iv-rooms')) w.__tab.push(f[0].transform); return an.call(this, f, o); };
+    });
+    const moves = () => page.evaluate(() => /** @type {any} */ (window).__tab);
+    await page.goto('/invest.html'); await page.waitForSelector('.iv-rooms a.on');
+    await page.evaluate(() => /** @type {any} */ (window).OME_LANG.set('en')); await page.evaluate(() => /** @type {any} */ (window).OME_LANG.set('th'));
+    expect(await moves()).toEqual([]);
+    await page.click('.iv-rooms [data-room=log]'); await expect(page.locator('.iv-rooms a.on')).toHaveText('บันทึก');
+    const m = await moves(); expect(m).toHaveLength(1); expect(parseFloat(m[0].slice(11))).toBeLessThan(-100);
+    await page.click('#room-log a[href^="invest-trade-journal"]'); await page.waitForURL(/journal/); await expect(page.locator('.iv-rooms a.on')).toHaveText('บันทึก');
+    expect(await moves()).toEqual([]); // ข้ามหน้าแต่ห้องเดิม
+    await page.click('.iv-rooms [data-room=port]'); await page.waitForURL(/invest\.html$/); await expect(page.locator('.iv-rooms a.on')).toHaveText('พอร์ต');
+    const x = await moves(); expect(x).toHaveLength(1); expect(parseFloat(x[0].slice(11))).toBeGreaterThan(100); // ข้ามหน้าไปห้องอื่น
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.click('.iv-rooms [data-room=log]'); await expect(page.locator('.iv-rooms a.on')).toHaveText('บันทึก');
+    expect(await moves()).toHaveLength(1);
+  });
+
   test('แถบบนสุด = สีปกผืนเดียวกับเมนูหมวด และตรงกับสีแถบสถานะของมือถือ ทั้งสว่าง/มืด', async ({ page }) => {
     await prepare(page);
     const read = (t) => page.evaluate((th) => {

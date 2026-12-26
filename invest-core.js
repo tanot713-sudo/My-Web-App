@@ -546,12 +546,22 @@
     var sub = el.parentNode, top = sub.parentNode.querySelector('.iv-rooms');
     if (!top) { top = document.createElement('div'); top.className = 'iv-rooms'; sub.parentNode.insertBefore(top, sub); }
     sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
+    /* เส้นใต้แท็บเลื่อนจากห้องก่อนหน้า — จำใน sessionStorage เพราะห้องส่วนใหญ่อยู่คนละหน้า · มาจากนอกหมวดลงทุน = ไม่เลื่อน */
+    var lastRoom = null;
+    try { if (document.referrer && /^\/(.*\/)?invest[^/]*$/.test(new URL(document.referrer).pathname)) lastRoom = sessionStorage.getItem('tanot:invest:room'); } catch (e) {}
+    function slideTab(room) {
+      var link = function (k) { return ROOMS.some(function (r) { return r.key === k; }) ? top.querySelector('[data-room="' + k + '"]') : null; };
+      var was = link(lastRoom), now = link(room), dx = was && now ? was.offsetLeft - now.offsetLeft : 0;
+      if (dx && now.animate && !calm()) now.animate([{ transform: 'translateX(' + dx + 'px)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)', pseudoElement: '::after' });
+      if (room) { lastRoom = room; try { sessionStorage.setItem('tanot:invest:room', room); } catch (e) {} }
+    }
     function build() {
       var h = (location.hash || '').replace(/^#/, ''), at = hub ? { room: ROOMS.filter(function (r) { return r.key === h; })[0] || ROOMS[0] } : whereAmI(navTab || h);
       sub.parentNode.setAttribute('aria-label', CORE.t('roomsAria'));
       top.innerHTML = ROOMS.map(function (r) {
         return '<a href="' + (hub ? '#' + r.key : 'invest.html' + (r.key === 'port' ? '' : '#' + r.key)) + '" data-room="' + r.key + '"' + (at && at.room === r ? ' class="on"' + (hub ? ' aria-current="page"' : ' aria-current="true"') : '') + '>' + esc(roomLabel(r)) + '</a>';
       }).join('');
+      slideTab(at && at.room.key);
       sub.hidden = hub || !at; if (!hub) planTools(at, navTab || h);
       el.innerHTML = sub.hidden ? '' : at.room.items.map(function (it) {
         return '<a href="' + esc(it[1]) + '"' + (it === at.item ? ' class="on" aria-current="page"' : '') + '>' + esc(roomLabel(it)) + '</a>';
