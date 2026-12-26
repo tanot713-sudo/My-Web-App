@@ -61,6 +61,7 @@
    "logThUnits": "หน่วย",
    "logThMaturity": "ครบกำหนด",
    "groupSummary": "ถือ {units} หน่วย × {price} · จับรางวัล{freq}",
+   "schedOpen": "ผลรางวัลรายงวด",
    "schedThDate": "งวดวันที่",
    "schedThStatus": "สถานะ",
    "schedThAmt": "ผลรางวัล (บาท)",
@@ -125,6 +126,7 @@
    "logThUnits": "Units",
    "logThMaturity": "Maturity",
    "groupSummary": "Holding {units} units × {price} · draws {freq}",
+   "schedOpen": "Results by draw",
    "schedThDate": "Draw date",
    "schedThStatus": "Status",
    "schedThAmt": "Prize (THB)",
@@ -294,6 +296,7 @@
   /* ── สมุดสลาก + ติดตามผลจับรางวัลรายงวด (อ่านสด→แก้→เขียน · อ้างด้วย ts) ── */
   function loadLog() { var a = IC.lsJson(KINDS[kind].log); return Array.isArray(a) ? a : []; }
   function editLog(fn) { var a = loadLog(); fn(a); IC.lsSet(KINDS[kind].log, a); }
+  var openSched = {}; // ตารางงวดที่เปิดค้างไว้ (ts → true)
   function renderLog() {
     var log = loadLog(), box = $('lgBox');
     if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyAfterAdd')) + '</div>'; return; }
@@ -311,15 +314,15 @@
       var expectedSoFar = (r.evPerDraw || 0) * r.units * pastCount;
       html += '<div class="log-group-hd">' + esc(r.name) + '</div>';
       html += '<div class="log-group-sub">' + esc(t('groupSummary', { units: fmt0(r.units), price: baht(r.unitPrice), freq: freqLabel(r.drawFreq) })) + '</div>';
-      html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('schedThDate')) + '</th><th>' + esc(t('schedThStatus')) + '</th><th>' + esc(t('schedThAmt')) + '</th></tr></thead><tbody>';
+      html += '<div class="log-group-sub">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>' }) + '</div>';
+      html += '<details class="disclosure" data-sched="' + esc(r.ts) + '"' + (openSched[r.ts] ? ' open' : '') + '><summary>' + esc(t('schedOpen')) + '</summary><div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('schedThDate')) + '</th><th>' + esc(t('schedThStatus')) + '</th><th>' + esc(t('schedThAmt')) + '</th></tr></thead><tbody>';
       sched.forEach(function (row) {
         var key = ymd(row.date), isPast = row.date <= today, recorded = r.results && r.results.hasOwnProperty(key), val = recorded ? r.results[key] : '';
         html += '<tr><td>' + thaiDate(row.date) + '</td>' +
           '<td>' + (isPast ? (recorded ? '<span class="badge ok">' + esc(t('statusRecorded')) + '</span>' : '<span class="badge">' + esc(t('statusPending')) + '</span>') : '<span class="badge">' + esc(t('statusNotYet')) + '</span>') + '</td>' +
           '<td>' + (isPast ? '<input type="number" inputmode="decimal" class="input draw-input" data-ts="' + esc(r.ts) + '" data-key="' + key + '" value="' + val + '" placeholder="0">' : '<span style="color:var(--ome-text-2)">—</span>') + '</td></tr>';
       });
-      html += '</tbody></table></div>';
-      html += '<div class="log-group-sub" style="margin-top:6px">' + t('actualVsExpected', { actual: '<b>' + baht(actualTotal) + '</b>', n: pastCount, expected: '<b>' + baht(expectedSoFar) + '</b>' }) + '</div>';
+      html += '</tbody></table></div></details>';
     });
     box.innerHTML = html; IC.ledger(box);
   }
@@ -331,6 +334,7 @@
       editLog(function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].ts === ts) a.splice(i, 1); });
       renderLog();
     });
+    box.addEventListener('toggle', function (e) { var d = e.target; if (d.dataset && d.dataset.sched && d.isConnected) openSched[d.dataset.sched] = d.open; }, true);
     box.addEventListener('change', function (e) {
       var inp = e.target; if (!inp.classList || !inp.classList.contains('draw-input')) return;
       var ts = +inp.getAttribute('data-ts'), key = inp.getAttribute('data-key'), v = inp.value === '' ? null : num(inp.value);

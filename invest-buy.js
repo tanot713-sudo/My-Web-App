@@ -9,7 +9,7 @@
   var IC = window.InvestCore, Calc = window.InvestCalc, P = 'tanot:invest:', esc = IC.esc;
   var L = IC.i18n({
     th: {
-      pickTitle: 'ลงรายการซื้อ', held: 'ที่ถืออยู่', kinds: 'ชนิด', titleOf: 'ซื้อ{x}', back: 'เลือกใหม่', cancel: 'ยกเลิก', save: 'บันทึก',
+      pickTitle: 'ลงรายการซื้อ', held: 'ซื้อเพิ่ม', other: 'ซื้อตัวใหม่', titleOf: 'ซื้อ{x}', back: 'เลือกใหม่', cancel: 'ยกเลิก', save: 'บันทึก',
       stockTh: 'หุ้นไทย', stockUs: 'หุ้นต่างประเทศ', crypto: 'Bitcoin', gold: 'ทอง', fundTh: 'กองทุนไทย', fundGlobal: 'กองทุนต่างประเทศ', bond: 'พันธบัตร', gsb: 'สลากออมสิน', baac: 'สลาก ธ.ก.ส.',
       date: 'วันที่ซื้อ', maturity: 'วันครบกำหนด', choose: 'เลือกวัน', today: 'วันนี้', yrs: '{n} ปี', prevM: 'เดือนก่อนหน้า', nextM: 'เดือนถัดไป', month: 'เดือน', year: 'ปี', bought: 'มีรายการซื้อ',
       sym: 'ชื่อหุ้น', qty: 'จำนวนหุ้น', qtyBtc: 'จำนวน BTC', price: 'ราคาต่อหุ้น ({c})', priceBtc: 'ราคาต่อ 1 BTC ($)', priceBaht: 'ราคาต่อบาททอง (฿)', priceGram: 'ราคาต่อกรัม (฿)', nav: 'NAV ต่อหน่วย (฿)', amt: 'เงินที่จ่าย (฿)',
@@ -22,7 +22,7 @@
       eDate: 'เลือกวันที่ซื้อ', eSym: 'ใส่ชื่อหุ้น', eName: 'ใส่ชื่อ', eMaturity: 'วันครบกำหนดต้องอยู่หลังวันที่ซื้อ', eNum: 'ใส่{x}ให้มากกว่า 0', eCoupon: 'ใส่ดอกเบี้ยต่อปี', eWrite: 'บันทึกไม่ได้ พื้นที่ในเครื่องเต็ม', done: 'ลงแล้ว {x} · {d}'
     },
     en: {
-      pickTitle: 'Record a purchase', held: 'You hold', kinds: 'Type', titleOf: 'Buy {x}', back: 'Choose again', cancel: 'Cancel', save: 'Save',
+      pickTitle: 'Record a purchase', held: 'Buy more', other: 'Buy something new', titleOf: 'Buy {x}', back: 'Choose again', cancel: 'Cancel', save: 'Save',
       stockTh: 'Thai stock', stockUs: 'Foreign stock', crypto: 'Bitcoin', gold: 'gold', fundTh: 'Thai fund', fundGlobal: 'Foreign fund', bond: 'bond', gsb: 'GSB lottery', baac: 'BAAC lottery',
       date: 'Bought on', maturity: 'Matures on', choose: 'Choose', today: 'Today', yrs: '{n} yr', prevM: 'Previous month', nextM: 'Next month', month: 'Month', year: 'Year', bought: 'purchase recorded',
       sym: 'Symbol', qty: 'Shares', qtyBtc: 'Amount of BTC', price: 'Price per share ({c})', priceBtc: 'Price per BTC ($)', priceBaht: 'Price per baht-weight (฿)', priceGram: 'Price per gram (฿)', nav: 'NAV per unit (฿)', amt: 'Amount paid (฿)',
@@ -66,9 +66,10 @@
   }
   function drawPick() {
     var held = heldItems(); kind = null;
+    var kindBtns = '<div class="buy-list">' + kinds.filter(function (k) { return k !== 'crypto' || !list(k).length; }).map(function (k) { return '<button type="button" class="buy-item" data-kind="' + k + '">' + esc(cap(t(k))) + '</button>'; }).join('') + '</div>';
     dlg.innerHTML = '<div class="dialog-head"><h2 id="buyTitle">' + esc(t('pickTitle')) + '</h2></div><div class="dialog-body">' +
-      (held.length ? '<div class="buy-pick"><h3>' + esc(t('held')) + '</h3><div data-i18n-skip>' + held.map(function (o, i) { return '<button type="button" class="btn" data-held="' + i + '">' + esc(o.l) + '</button>'; }).join('') + '</div></div>' : '') +
-      '<div class="buy-pick"><h3>' + esc(t('kinds')) + '</h3><div>' + kinds.filter(function (k) { return k !== 'crypto' || !list(k).length; }).map(function (k) { return '<button type="button" class="btn" data-kind="' + k + '">' + esc(cap(t(k))) + '</button>'; }).join('') + '</div></div>' +
+      (held.length ? '<h3>' + esc(t('held')) + '</h3><div class="buy-list" data-i18n-skip>' + held.map(function (o, i) { return '<button type="button" class="buy-item" data-held="' + i + '">' + esc(o.l) + '</button>'; }).join('') + '</div>' +
+        (kinds.length > 2 ? '<details class="disclosure buy-more"><summary>' + esc(t('other')) + '</summary>' + kindBtns + '</details>' : '<h3>' + esc(t('other')) + '</h3>' + kindBtns) : kindBtns) +
       '</div><div class="dialog-foot"><button type="button" class="btn" data-close>' + esc(t('cancel')) + '</button></div>';
     dlg._held = held;
   }
@@ -112,7 +113,7 @@
       '<h2 id="buyTitle">' + esc(t('titleOf', { x: t(kind) })) + '</h2></div><div class="dialog-body buy-grid"><div class="buy-cal" id="buyCal" hidden></div><div class="buy-fields">' + h +
       '<p class="buy-px" id="buyPx" role="status"></p><div class="buy-sum" id="buySum"></div></div></div><p class="form-msg" id="buyMsg" role="alert"></p>' +
       '<div class="dialog-foot"><button type="button" class="btn" data-close>' + esc(t('cancel')) + '</button><button type="submit" class="btn primary" id="buySave">' + esc(t('save')) + '</button></div></form>';
-    cal = null;
+    cal = null; dlg.classList.remove('picking');
     if (wide()) openCal('buyOn');
     drawDates(); itemChanged();
   }
@@ -132,9 +133,9 @@
     cal = { id: id, y: +at.slice(0, 4), m: +at.slice(5, 7), min: bounds.min, max: bounds.max };
     var box = $('buyCal');
     if (!wide()) $(id).after(box); else dlg.querySelector('.buy-grid').prepend(box);
-    box.hidden = false; drawCal();
+    box.hidden = false; dlg.classList.toggle('picking', !wide()); drawCal();
   }
-  function closeCal() { cal = null; $('buyCal').hidden = true; drawDates(); }
+  function closeCal() { cal = null; dlg.classList.remove('picking'); $('buyCal').hidden = true; drawDates(); }
   function nextDay(s) { return new Date(Date.parse(s) + 86400000).toISOString().slice(0, 10); }
   function iso(y, m, d) { return y + '-' + (m < 10 ? '0' : '') + m + '-' + (d < 10 ? '0' : '') + d; }
   function drawCal(focus) {
@@ -250,6 +251,7 @@
   var ERR = { sym: ['buySymbol', 'eSym'], name: ['buyName', 'eName'], date: ['buyOn', 'eDate'], maturity: ['buyMaturity', 'eMaturity'], coupon: ['buyCoupon', 'eCoupon'], qty: ['buyQty'], price: ['buyPrice'], amt: ['buyAmt'], face: ['buyFace'], unitPrice: ['buyUnitPrice'], units: ['buyUnits'] };
   function save(e) {
     e.preventDefault();
+    if (cal && !wide()) closeCal(); // ช่องที่ต้องแก้ถูกพับอยู่ใต้ปฏิทิน
     var k = realKind(), a = list(k), r = Calc.buyRow(k, read(), a, Date.now());
     if (r.err) {
       var x = ERR[r.err], el = $(x[0]), lab = el.closest('.field') && el.closest('.field').querySelector('label').textContent.replace(/\s*\(.*\)$/, '');

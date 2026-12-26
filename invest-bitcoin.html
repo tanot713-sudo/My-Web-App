@@ -67,6 +67,7 @@
 .sell-levels .reason{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px;line-height:1.4}
 #checkResult .chk-list{margin-top:12px}
 .light{margin:0}
+.status:empty{display:none}
 .fng-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .fng-num{font-size:38px;font-weight:700;letter-spacing:-.02em;min-width:70px}
 .fng-label{font-size:var(--ome-fs-base);font-weight:700}
@@ -87,33 +88,34 @@
 
   <div class="stack">
 
-  <!-- STEP 1: ราคา -->
+  <!-- ราคา: จอแรกมีราคากับปุ่มเดียว · ที่ใช้นานๆ ครั้งพับไว้ -->
   <div class="card">
-    <h2><span data-i18n="step1Title">ราคาตอนนี้</span></h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblPriceNow">ราคา (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
-      <div class="field"><label data-i18n="lblHi">สูงสุด 3 เดือน</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
-      <div class="field"><label data-i18n="lblLo">ต่ำสุด 3 เดือน</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
-    </div>
+    <div class="card-head"><h2 data-i18n="step1Title">ราคาตอนนี้</h2><div class="row">
+      <button class="btn ghost icon" id="marketRefresh" type="button" data-i18n-aria-label="marketRefreshBtn" aria-label="รีเฟรช"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg></button>
+      <button class="btn ghost icon" id="marketSettings" type="button" data-i18n-aria-label="marketSettingsBtn" aria-label="ตั้งค่า"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg></button>
+    </div></div>
+    <div class="field"><label data-i18n="lblPriceNow">ราคา (USD)</label><input type="number" id="price" inputmode="decimal" step="0.01" placeholder="เช่น 65000" data-i18n-placeholder="phPriceNow"></div>
     <div class="mini" id="priceFx"></div>
     <div class="market-livebar" id="marketLiveBar" aria-live="polite">
       <span class="market-live-dot" id="marketLiveDot"></span>
       <b id="marketLiveLabel" data-i18n="marketModeHist">ราคาย้อนหลัง</b>
       <span id="marketLiveMeta"></span>
-      <button class="btn sm" id="marketRefresh" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-refresh-cw"/></svg><span data-i18n="marketRefreshBtn">รีเฟรช</span></button>
-      <button class="btn sm" id="marketSettings" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-settings"/></svg><span data-i18n="marketSettingsBtn">ตั้งค่า</span></button>
     </div>
     <div class="status" id="fetchStatus"></div>
-    <div class="actions">
-      <button class="btn" id="fetchBtn" type="button" data-i18n="fetchBtn">ดึงราคา</button>
-      <button class="btn primary" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมิน</button>
-      <button class="btn" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
-    </div>
-    <details class="disclosure">
-      <summary data-i18n="pasteSummary">วางราคาย้อนหลังเอง</summary>
-      <div class="disclosure-body">
-        <textarea class="textarea" id="pasteBox" rows="3" placeholder="64500 64800 65200 64700 65900 66100 ..."></textarea>
-        <button class="btn sm" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button>
+    <div class="actions"><button class="btn primary" id="fetchBtn" type="button" data-i18n="fetchBtn">ดูว่าถูกหรือแพง</button></div>
+    <details class="disclosure" id="manualBox">
+      <summary data-i18n="pasteSummary">กรอกราคาเอง</summary>
+      <div class="disclosure-body stack">
+        <div class="frow">
+          <div class="field"><label data-i18n="lblHi">สูงสุด 3 เดือน</label><input type="number" id="hi" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+          <div class="field"><label data-i18n="lblLo">ต่ำสุด 3 เดือน</label><input type="number" id="lo" inputmode="decimal" step="0.01" placeholder="ช่วง 3 เดือน" data-i18n-placeholder="ph3mo"></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="analyzeBtn" type="button" data-i18n="analyzeBtn">ประเมิน</button>
+          <button class="btn ghost" id="demoBtn" type="button" data-i18n="demoBtn">กราฟตัวอย่าง</button>
+        </div>
+        <div class="field"><label for="pasteBox" data-i18n="pasteLabel">วางราคาย้อนหลัง</label><textarea class="textarea" id="pasteBox" rows="3" placeholder="64500 64800 65200 64700 65900 66100 ..."></textarea></div>
+        <div><button class="btn" id="pasteBtn" type="button" data-i18n="pasteBtn">ใช้ราคานี้</button></div>
       </div>
     </details>
     <details class="disclosure">

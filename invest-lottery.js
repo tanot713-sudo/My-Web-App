@@ -547,7 +547,7 @@
     if (document.readyState === 'complete') openLater(); else window.addEventListener('load', openLater);
   }
   tabsCtl = IC.tabs({ el: $('lotteryTabs'), page: 'lottery', def: 'govt', t: t,
-    tabs: [{ key: 'gsb', labelKey: 'tabGsb' }, { key: 'baac', labelKey: 'tabBaac' }, { key: 'govt', labelKey: 'tabGovt' }], onShow: onTab });
+    tabs: [{ key: 'gsb', labelKey: 'tabGsb' }, { key: 'baac', labelKey: 'tabBaac' }, { key: 'govt', labelKey: 'tabGovt', menu: true }], onShow: onTab });
   IC.subnav($('ivSubRow'), 'lottery');
   applyStaticI18n();
   [].forEach.call(document.querySelectorAll('[data-i18n="navInvest"]'), function (el) { el.textContent = t('navInvest'); });

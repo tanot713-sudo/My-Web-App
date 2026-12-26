@@ -583,7 +583,7 @@
   }
 
   tabsCtl = IC.tabs({ el: $('goldTabs'), page: 'gold', def: 'gold', t: t,
-    tabs: [{ key: 'gold', labelKey: 'tabGold' }, { key: 'markets', labelKey: 'tabMarkets' }], onShow: onTab });
+    tabs: [{ key: 'gold', labelKey: 'tabGold', menu: true }, { key: 'markets', labelKey: 'tabMarkets', menu: true }], onShow: onTab });
   IC.subnav($('ivSubRow'), 'gold');
   L.apply(); syncHead(); // L.apply เขียนหัวหน้าเป็นของแท็บแรกทับ
   IC.onLang(function () {

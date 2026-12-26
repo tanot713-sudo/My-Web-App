@@ -63,6 +63,17 @@
 
   <div class="stack tabpanel" id="panelGovt" hidden>
 
+  <!-- ตรวจหวย -->
+  <div class="card">
+    <h2 data-i18n="checkTitle">ตรวจหวย</h2>
+    <div class="frow">
+      <div class="field"><label data-i18n="lblTicket">เลขที่ซื้อ (6 หลัก)</label><input type="text" id="ltTicket" maxlength="6" inputmode="numeric" placeholder="เช่น 123456" data-i18n-placeholder="phTicket"></div>
+      <button class="btn primary" id="ltCheckBtn" type="button" data-i18n="checkBtn">ตรวจกับงวดล่าสุด</button>
+    </div>
+    <div id="ltCheckStatus" class="progress-text"></div>
+    <div id="ltCheckOut"></div>
+  </div>
+
   <!-- ดึงข้อมูลย้อนหลัง -->
   <div class="card">
     <h2 data-i18n="loadTitle">ดึงข้อมูลย้อนหลัง</h2>
@@ -79,9 +90,9 @@
           <option value="240" data-i18n="win20y">20 ปี</option>
           <option value="360" data-i18n="win30y">30 ปี</option>
         </select></div>
-      <button class="btn primary" id="ltLoadBtn" type="button" data-i18n="loadBtn">ดึงข้อมูลย้อนหลัง</button>
+      <button class="btn" id="ltLoadBtn" type="button" data-i18n="loadBtn">ดึงข้อมูลย้อนหลัง</button>
       <button class="btn sm" id="ltStopBtn" type="button" hidden><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-square"/></svg><span data-i18n="stopBtn">หยุด</span></button>
-      <button class="btn sm" id="ltClearCacheBtn" type="button" data-i18n="clearCacheBtn">ล้างแคช</button>
+      <button class="btn ghost sm" id="ltClearCacheBtn" type="button" data-i18n="clearCacheBtn">ล้างแคช</button>
     </div>
     <div class="progress-wrap" id="ltProgressWrap" style="display:none">
       <div class="progress-bar"><div class="progress-fill" id="ltProgressFill"></div></div>
@@ -107,17 +118,6 @@
     <div id="ltStatOut"><div class="log-empty"></div></div>
   </div>
 
-  <!-- ตรวจหวย -->
-  <div class="card">
-    <h2 data-i18n="checkTitle">ตรวจหวย</h2>
-    <div class="frow">
-      <div class="field"><label data-i18n="lblTicket">เลขที่ซื้อ (6 หลัก)</label><input type="text" id="ltTicket" maxlength="6" inputmode="numeric" placeholder="เช่น 123456" data-i18n-placeholder="phTicket"></div>
-      <button class="btn primary" id="ltCheckBtn" type="button" data-i18n="checkBtn">ตรวจกับงวดล่าสุด</button>
-    </div>
-    <div id="ltCheckStatus" class="progress-text"></div>
-    <div id="ltCheckOut"></div>
-  </div>
-
   <!-- สุ่มเลขไปซื้อ -->
   <div class="card">
     <h2 data-i18n="spinTitle">สุ่มเลขไปซื้อ</h2>
@@ -125,7 +125,7 @@
       <span class="reel-digit">0</span><span class="reel-digit">0</span><span class="reel-digit">0</span>
       <span class="reel-digit">0</span><span class="reel-digit">0</span><span class="reel-digit">0</span>
     </div>
-    <div class="row" style="justify-content:center"><button class="btn primary" id="ltSpinBtn" type="button" data-i18n="spinBtn">หมุน</button></div>
+    <div class="row" style="justify-content:center"><button class="btn" id="ltSpinBtn" type="button" data-i18n="spinBtn">หมุน</button></div>
     <div class="spin-derived" id="ltSpinDerived" style="display:none">
       <div class="kpi"><div class="kpi-label" data-i18n="lblSpinFull">เลขเต็ม 6 หลัก</div><div class="kpi-value" id="ltSpinFull">—</div></div>
       <div class="kpi"><div class="kpi-label" data-i18n="lblSpinFront">เลขหน้า 3 ตัว</div><div class="kpi-value" id="ltSpinFront">—</div></div>

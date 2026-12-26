@@ -421,6 +421,7 @@
   /* ═══ UI กลาง ═══ */
   /* tabs — กติกาหัวข้อ 2: hash → แท็บที่จำไว้ใน ui.tabs[page] → ค่าเริ่ม · สลับด้วย history.replaceState (ไม่เพิ่มประวัติ back) + ฟัง hashchange
      โหลดแท็บครั้งแรกที่เปิดเท่านั้น (onShow(key, first)) — แท็บที่ไม่ได้เปิดไม่ยิงเน็ต · tabs: [{key, label}] หรือ labelKey+t
+     menu: true = แท็บนี้มีรายการของตัวเองในแถบ 4 หมวดแล้ว ไม่วาดปุ่มซ้ำในหน้า (hash/ลิงก์เดิมยังเปิดได้) · เหลือให้เลือกน้อยกว่า 2 = ซ่อนทั้งแถว
      also: ['us'] = hash อื่นที่ใช้แท็บปุ่มเดียวกัน (หน้าหุ้น: #th/#us อยู่ใต้ "หุ้นของฉัน") — onShow ได้ key จริง */
   function tabs(o) {
     var el = o.el, owner = {}, shown = {}, cur = null;
@@ -429,10 +430,16 @@
     el.className = (el.className ? el.className + ' ' : '') + 'tabs';
     el.setAttribute('role', 'tablist');
     function labelOf(x) { return x.labelKey && o.t ? o.t(x.labelKey) : x.label; }
+    var own = o.tabs.filter(function (x) { return !x.menu; });
+    function mark() {
+      el.hidden = own.length < 2 || !own.some(function (x) { return x.key === owner[cur]; });
+      [].forEach.call(el.children, function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === owner[cur])); });
+    }
     function render() {
-      el.innerHTML = o.tabs.map(function (x) {
-        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="' + (x.key === owner[cur]) + '">' + esc(labelOf(x)) + '</button>';
+      el.innerHTML = own.map(function (x) {
+        return '<button type="button" class="tab" role="tab" id="tab-' + esc(x.key) + '" data-tab="' + esc(x.key) + '" aria-selected="false">' + esc(labelOf(x)) + '</button>';
       }).join('');
+      mark();
     }
     function pick() {
       var h = (location.hash || '').replace(/^#/, '');
@@ -449,7 +456,7 @@
         var h = '#' + key;
         if (location.hash !== h) { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { location.hash = h; } }
       }
-      [].forEach.call(el.querySelectorAll('.tab'), function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === owner[key] ? 'true' : 'false'); });
+      mark();
       if (o.onShow) o.onShow(key, first);
       navTab = key; if (navBuild) navBuild();
     }

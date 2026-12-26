@@ -41,7 +41,7 @@
       lgEmptyDefault: 'ยังไม่มีรายการ',
       logThDate: 'วันที่ซื้อ', logThName: 'ชื่อ/รุ่น', logThFace: 'หน้าตั๋ว', logThCoupon: 'ดอกเบี้ย', logThMaturity: 'ครบกำหนด',
       groupSummary: 'ซื้อ {face} · ดอกเบี้ย {coupon}%/ปี · จ่าย{freq}',
-      schedThDate: 'วันจ่าย', schedThAmt: 'จำนวนเงิน', schedThStatus: 'สถานะ',
+      schedOpen: 'ตารางดอกเบี้ย', schedThDate: 'วันจ่าย', schedThAmt: 'จำนวนเงิน', schedThStatus: 'สถานะ',
       principalIncluded: '(รวมเงินต้นคืน)', statusGot: 'ได้รับแล้ว', statusWait: 'รอรับ',
       alertFace: 'กรอกมูลค่าหน้าตั๋วให้ถูกต้อง', alertPrice: 'กรอกราคาที่ซื้อให้ถูกต้อง', alertYears: 'กรอกจำนวนปีจนครบกำหนดให้ถูกต้อง',
       alertCalcFirst: 'กดคำนวณผลตอบแทนพันธบัตรก่อน', alertDepRate: 'กรอกอัตราดอกเบี้ยเงินฝากประจำให้ถูกต้อง',
@@ -70,7 +70,7 @@
       lgEmptyDefault: 'No entries yet',
       logThDate: 'Purchase date', logThName: 'Name/series', logThFace: 'Face value', logThCoupon: 'Interest', logThMaturity: 'Maturity',
       groupSummary: 'Bought {face} · interest {coupon}%/year · paid {freq}',
-      schedThDate: 'Payment date', schedThAmt: 'Amount', schedThStatus: 'Status',
+      schedOpen: 'Interest schedule', schedThDate: 'Payment date', schedThAmt: 'Amount', schedThStatus: 'Status',
       principalIncluded: '(includes principal repayment)', statusGot: 'Received', statusWait: 'Pending',
       alertFace: 'Enter a valid face value', alertPrice: 'Enter a valid purchase price', alertYears: 'Enter a valid number of years to maturity',
       alertCalcFirst: 'Calculate the bond return first', alertDepRate: 'Enter a valid fixed-deposit interest rate',
@@ -136,6 +136,7 @@
   function freqLabel(freq) { var k = FREQ_KEY[freq]; return k ? t(k) : ''; }
 
 
+  var openSched = {}, schedFirst = /[?&]go=lgTitle\b/.test(location.search) ? ' open' : ''; // เมนู "ตารางดอกเบี้ย" เปิดตารางให้เลย
   function renderLog() {
     var log = loadLog(), box = $('lgBox');
     if (!log.length) { box.innerHTML = '<div class="log-empty">' + t('lgEmptyDefault') + '</div>'; return; }
@@ -153,14 +154,14 @@
       var sched = couponSchedule(parseYMD(r.purchDate), parseYMD(r.maturity), r.freq, r.face, r.coupon);
       html += '<div class="log-group-hd">' + IC.esc(r.name) + '</div>';
       html += '<div class="log-group-sub">' + t('groupSummary', { face: baht(r.face), coupon: fmt(r.coupon, 2), freq: freqLabel(r.freq) }) + '</div>';
-      html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + t('schedThDate') + '</th><th>' + t('schedThAmt') + '</th><th>' + t('schedThStatus') + '</th></tr></thead><tbody>';
+      html += '<details class="disclosure" data-sched="' + IC.esc(r.ts) + '"' + (openSched[r.ts] !== undefined ? openSched[r.ts] : schedFirst) + '><summary>' + t('schedOpen') + '</summary><div class="table-wrap"><table class="table right"><thead><tr><th>' + t('schedThDate') + '</th><th>' + t('schedThAmt') + '</th><th>' + t('schedThStatus') + '</th></tr></thead><tbody>';
       sched.forEach(function (row) {
         var got = row.date <= today;
         html += '<tr><td>' + IC.date(row.date, { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
           '<td>' + baht(row.total) + (row.principal ? ' <span class="sub" style="color:var(--ome-text-2);font-size:var(--ome-fs-xs)">' + t('principalIncluded') + '</span>' : '') + '</td>' +
           '<td><span class="badge ' + (got ? 'ok">' + t('statusGot') : '">' + t('statusWait')) + '</span></td></tr>';
       });
-      html += '</tbody></table></div>';
+      html += '</tbody></table></div></details>';
     });
 
     box.innerHTML = html; IC.ledger(box);
@@ -181,6 +182,7 @@
     $('bfCalcBtn').addEventListener('click', doCalc);
     $('cmpBtn').addEventListener('click', doCompare);
     document.addEventListener('invest:buy', renderLog);
+    $('lgBox').addEventListener('toggle', function (e) { var d = e.target; if (d.dataset && d.dataset.sched && d.isConnected) openSched[d.dataset.sched] = d.open ? ' open' : ''; }, true);
     renderLog();
     doCalc(); /* แสดงผลตั้งต้นทันที */
     IC.onLang(function () {

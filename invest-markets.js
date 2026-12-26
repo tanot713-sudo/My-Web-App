@@ -17,7 +17,7 @@
 
   var L = IC.i18n({
     th: {
-      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ราคาปิดวันก่อน', loadingDefault: 'กำลังโหลด…',
+      rcKvNote: 'หมายเหตุ', srcBadgeEod: 'ราคาปิดวันก่อน', allAssets: 'ทุกรายการ', loadingDefault: 'กำลังโหลด…',
       ohlcOpen: 'เปิด', ohlcHigh: 'สูง', ohlcLow: 'ต่ำ', ohlcClose: 'ปิด', ohlcChg: 'เปลี่ยนแปลง',
       tf1m: '1เดือน', tf3m: '3เดือน', tf6m: '6เดือน', tf1y: '1ปี',
       histTitleDefault: 'ข้อมูลราคาย้อนหลัง', histTitleWithAsset: '{label} {n} วันล่าสุด',
@@ -82,7 +82,7 @@
       checklistGo: 'ซื้อได้ตามแผน — ผ่านครบทุกข้อ (แต่ยังไม่การันตีกำไร ทำตามแผนและตัดขาดทุนเสมอ)'
     },
     en: {
-      rcKvNote: 'Note', srcBadgeEod: 'Previous close', loadingDefault: 'Loading…',
+      rcKvNote: 'Note', srcBadgeEod: 'Previous close', allAssets: 'All assets', loadingDefault: 'Loading…',
       ohlcOpen: 'Open', ohlcHigh: 'High', ohlcLow: 'Low', ohlcClose: 'Close', ohlcChg: 'Change',
       tf1m: '1M', tf3m: '3M', tf6m: '6M', tf1y: '1Y',
       histTitleDefault: 'Price history', histTitleWithAsset: '{label}, last {n} days',
@@ -186,7 +186,7 @@
   function panelHtml() {
     return '<div class="card">' +
       '<div><span class="badge wrap" data-i18n="srcBadgeEod"></span></div>' +
-      '<div class="stat-row" id="mk_statRow"></div><div class="pill-row" id="mk_pillRow"></div></div>' +
+      '<div class="stat-row" id="mk_statRow"></div><details class="disclosure" id="mk_allBox"><summary data-i18n="allAssets">ทุกรายการ</summary><div class="pill-row" id="mk_pillRow"></div></details></div>' +
     '<div class="card">' +
       '<div class="detail-hd"><div class="detail-title row"><div><div class="nm" id="mk_dName">—</div><div class="unit" id="mk_dUnit"></div></div></div>' +
         '<div class="segmented" id="mk_ctypeGroup"><button class="on" data-ct="candle" type="button">Candle</button><button data-ct="line" type="button">Line</button></div></div>' +

@@ -309,6 +309,7 @@
     "showLess": "ย่อรายการ",
   "showAll": "ดูทั้งหมด ({n})",
   "heldValue": "มูลค่า",
+  "pfSharesLabel": "จำนวนหุ้น",
   "avgCost": "ต้นทุนเฉลี่ย",
   "lotLine": "{n} หุ้น × {cost}",
   "nShares": "{n} หุ้น",
@@ -590,6 +591,7 @@
     "showLess": "Show fewer",
   "showAll": "Show all ({n})",
   "heldValue": "Value",
+  "pfSharesLabel": "Shares",
   "avgCost": "Average cost",
   "lotLine": "{n} shares × {cost}",
   "nShares": "{n} shares",
@@ -1739,12 +1741,12 @@
       if (document.hidden || (curTab !== 'th' && curTab !== 'us')) return;
       if (view.sym) { if (lastSource.kind === 'real' && Date.now() - loadedAt > 5 * 60000) loadStock(); } else if (!view.demo) refreshQuotes();
     });
-    /* แตะแท็บขณะเปิดหุ้นอยู่ = ออกจากหุ้นตัวนั้น (ล้าง ?sym= ก่อน IC.tabs จัดการต่อ) */
-    $('stockTabs').addEventListener('click', function (e) {
-      if (e.target.closest('.tab') && (location.search || (history.state && history.state.demo))) history.pushState(null, '', location.pathname + location.hash);
-    }, true);
+    /* แตะ "หุ้น" บนแถบหมวดขณะเปิดกราฟตัวอย่าง: URL เดิม ลิงก์จึงไม่โหลดใหม่ → กลับหน้ารวมเอง */
+    $('ivSubRow').addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (a && view.demo && a.href === location.href) { e.preventDefault(); go(market, null, true); }
+    });
     tabsApi = IC.tabs({ el: $('stockTabs'), page: 'stock', def: 'th', t: t,
-      tabs: [{ key: 'th', also: ['us'], labelKey: 'tabMine' }, { key: 'scan', labelKey: 'tabScan' }, { key: 'paper', labelKey: 'tabPaper' }],
+      tabs: [{ key: 'th', also: ['us'], labelKey: 'tabMine', menu: true }, { key: 'scan', labelKey: 'tabScan', menu: true }, { key: 'paper', labelKey: 'tabPaper', menu: true }],
       onShow: onMarketTab });
     IC.onLang(function () {
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'stock');
