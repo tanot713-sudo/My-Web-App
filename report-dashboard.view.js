@@ -252,6 +252,7 @@
     if (m.tpl === 'finance' && w.ReportFin) return w.ReportFin.secs();
     if (m.tpl === 'safety' && w.ReportSafe) return w.ReportSafe.secs();
     if (m.tpl === 'hr' && w.ReportHr) return w.ReportHr.secs();
+    if (m.tpl === 'itops' && w.ReportIt) return w.ReportIt.secs();
     if (m.tpl !== 'maintenance') return [];
     var a = m.rows, has = function (f) { return a.some(f); }, S = [['ov', L('ภาพรวม', 'Overview')]];
     var X = w.ReportMnt; if (memo.pm) S.push(['pm', 'PM', 'plan']); if (X && has(function (x) { return x.law || x.next; })) S.push(['law', L('ตรวจตามกฎหมาย', 'Required checks'), 'plan']);
@@ -456,14 +457,14 @@
     return '<section class="rv-stp"><h3 class="sub-head">' + L('ขั้นตอนคดี', 'Case steps') + '</h3><ol>' + near.map(one).join('') + '</ol><details class="disclosure"><summary>' + L('ทุกขั้น เสร็จ ' + n + ' จาก ' + S.length, 'All steps, ' + n + ' of ' + S.length + ' done') + '</summary><ol>' + S.map(function (q, i) { return one(i); }).join('') + '</ol></details></section>';
   }
   function detail(x) {
-    var p = x.open == null || m.tpl === 'risk' && x.open && !x.due ? null : pillDue(x), d = $('rvSide'), seen = {};
+    var p = x.open == null || m.tpl === 'itops' && x.open || m.tpl === 'risk' && x.open && !x.due ? null : pillDue(x), d = $('rvSide'), seen = {};
     if (m.stages.length) m.stages.forEach(function (q) { seen[q.key] = 1; if (q.plan) seen[q.plan] = 1; });
     (x.ov || []).forEach(function (k) { seen[k] = 1; });
     if (!d) { d = document.createElement('dialog'); d.id = 'rvSide'; d.className = 'dialog rv-side'; d.setAttribute('aria-labelledby', 'rvSideT'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d || e.target.closest('[data-x]')) d.close(); }); }
     var F = m.columns.filter(function (c) { return x.raw[c.key] != null && x.raw[c.key] !== '' && !seen[c.key]; }).map(function (c) { var v = x.raw[c.key], t = v instanceof Date ? v.getHours() || v.getMinutes() : 0; return [esc(c.label), v instanceof Date ? day(v) + (t ? ' ' + v.toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }) : '') : typeof v === 'number' ? num(v, 2) : esc(v)]; });
     if (m.tpl === 'hr' && w.ReportHr) F = w.ReportHr.guard(F);
-    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + (m.tpl === 'risk' && w.ReportRisk ? w.ReportRisk.extra(x) : '') + (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.extra(x) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.extra(x) : '') + (m.tpl === 'hr' && F.length ? '<details class="disclosure rv-raw"><summary>' + L('ข้อมูลจากไฟล์', 'From the file') + '</summary><div class="disclosure-body">' + kvl(F) + '</div></details>' : kvl(F)) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
-    if (w.ReportMnt) w.ReportMnt.share(d, x); if (w.ReportClient) w.ReportClient.job(d, x, app, function () { detail(m.rows.concat(m.xt).filter(function (q) { return q.i === x.i; })[0] || x); }); if (m.tpl === 'legal' && w.ReportLaw) w.ReportLaw.foot(d, x, detail); if (m.tpl === 'risk' && w.ReportRisk) w.ReportRisk.foot(d, x, detail); if (m.tpl === 'hr' && w.ReportHr) w.ReportHr.foot(d, x, detail); d.onclick = function (e) { var b = e.target.closest('[data-row]'), v = b && m.rows.concat(m.xt).filter(function (q) { return q.i === +b.getAttribute('data-row'); }); if (v && v.length) detail(b.hasAttribute('data-xt') ? v[v.length - 1] : v[0]); }; d.querySelector('[data-tb]').onclick = function () { d.close(); var y = x.nt ? x.of : x; app.showRow(y.raw, y.t); };
+    d.innerHTML = '<div class="dialog-head"><h2 id="rvSideT">' + esc(x.t) + '</h2><button type="button" class="btn ghost icon sm" data-x aria-label="' + L('ปิด', 'Close') + '">' + ic('x') + '</button></div><div class="dialog-body" data-i18n-skip>' + (p ? '<span class="pill ' + p[0] + '">' + esc(p[1]) + '</span>' : '') + steps(x) + (m.tpl === 'legal' && w.ReportLaw ? w.ReportLaw.extra(x) : '') + (m.tpl === 'risk' && w.ReportRisk ? w.ReportRisk.extra(x) : '') + (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.extra(x) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.extra(x) : '') + (m.tpl === 'itops' && w.ReportIt ? w.ReportIt.extra(x) : '') + (m.tpl === 'hr' && F.length ? '<details class="disclosure rv-raw"><summary>' + L('ข้อมูลจากไฟล์', 'From the file') + '</summary><div class="disclosure-body">' + kvl(F) + '</div></details>' : kvl(F)) + '</div><div class="dialog-foot"><button type="button" class="btn" data-tb>' + ic('table') + L('เปิดในตาราง', 'Open in table') + '</button></div>';
+    if (w.ReportMnt) w.ReportMnt.share(d, x); if (w.ReportClient) w.ReportClient.job(d, x, app, function () { detail(m.rows.concat(m.xt).filter(function (q) { return q.i === x.i; })[0] || x); }); if (m.tpl === 'legal' && w.ReportLaw) w.ReportLaw.foot(d, x, detail); if (m.tpl === 'risk' && w.ReportRisk) w.ReportRisk.foot(d, x, detail); if (m.tpl === 'hr' && w.ReportHr) w.ReportHr.foot(d, x, detail); if (m.tpl === 'itops' && w.ReportIt) w.ReportIt.foot(d, x, detail); d.onclick = function (e) { var b = e.target.closest('[data-row]'), v = b && m.rows.concat(m.xt).filter(function (q) { return q.i === +b.getAttribute('data-row'); }); if (v && v.length) detail(b.hasAttribute('data-xt') ? v[v.length - 1] : v[0]); }; d.querySelector('[data-tb]').onclick = function () { d.close(); var y = x.nt ? x.of : x; app.showRow(y.raw, y.t); };
     if (!d.open) d.showModal(); d.querySelector('.dialog-body').scrollTop = 0;
   }
   function onClick(e) {
@@ -487,6 +488,7 @@
     else if (w.ReportFin && m.tpl === 'finance' && w.ReportFin.act(a('a'), a('val'))) return;
     else if (w.ReportSafe && m.tpl === 'safety' && w.ReportSafe.act(a('a'), a('val'))) return;
     else if (w.ReportHr && m.tpl === 'hr' && w.ReportHr.act(a('a'), a('val'))) return;
+    else if (w.ReportIt && m.tpl === 'itops' && w.ReportIt.act(a('a'), a('val'))) return;
     else if (w.ReportMnt && w.ReportMnt.act(a('a'), a('val'))) return;
     changed();
   }
@@ -505,8 +507,8 @@
   /* เตรียมโมเดล + แถวตามตัวกรอง (ใช้ร่วมกับ report-dashboard.client.js) · คืน false = ไม่มีข้อมูล */
   function prep(a) {
     app = a; st = app.state; rv = st.rv = st.rv || {}; st.dashboardFilters = st.dashboardFilters || {};
-    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR));
-    memo = { all: null, now: null, cal: m.tpl === 'maintenance' && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) M.clock(m.rows, memo.cal, m.now); memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); }); m.ctx.all = memo.all; m.ctx.xt = memo.xt;
+    m = M.build(st.columns, st.rows, st.domainOverride || ''); if (!m.rows.length) return false; if (m.tpl === 'legal') M.lawNotes(m, rv.hr); if (m.tpl === 'risk') { M.riskLevels(m, rv.rk); M.riskReviews(m, rv.rr); } if (m.tpl === 'safety') M.safeClose(m, (rv.client || {}).ev); if (m.tpl === 'hr') M.hrWeb(m, rv.hw, M.hrOff(rv.hd, FIX, LUNAR)); if (m.tpl === 'itops') M.itWeb(m, rv.iw);
+    memo = { all: null, now: null, cal: (m.tpl === 'maintenance' || m.tpl === 'itops') && w.ReportMnt ? w.ReportMnt.cal(rv) : null }; if (memo.cal) { M.clock(m.rows, memo.cal, m.now); if (m.tpl === 'itops') m.rows.forEach(function (x) { x.h = x.fix; }); } memo.all = rowsAll(); memo.now = rowsIn(); memo.xt = m.xt.filter(function (x) { return pass(x.of || x); }); m.ctx.all = memo.all; m.ctx.xt = memo.xt;
     memo.hasOpen = m.rows.some(function (x) { return x.open != null; }); memo.pm = m.rows.some(function (x) { return x.pm === true; }); memo.cm = m.rows.some(function (x) { return x.pm === false; });
     return true;
   }
@@ -517,11 +519,11 @@
     var S = secs(), cs = S.filter(function (q) { return q[0] === rv.sec; })[0] || S[0], sec = cs ? cs[0] : 'ov', nav = $('rdSecs'), keep = [].map.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q) { return [q.className, q.scrollLeft, q.scrollTop]; }), same = host.getAttribute('data-sec') === sec, act = document.activeElement, sel = act && (host.contains(act) || nav.contains(act)) && ['k', 'dim', 'sec', 'pm', 'cell', 'org', 'a'].filter(function (n) { return act.getAttribute('data-' + n) != null; })[0], sv = sel && act.getAttribute('data-' + sel), dv = act && act.getAttribute && act.getAttribute('data-val');
     host.setAttribute('data-sec', sec); var nx = nav.firstChild ? nav.firstChild.scrollLeft : 0; nav.innerHTML = S.length ? secNav(S, cs) : '';
     host.innerHTML = subNav(S, cs) +
-      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
+      (m.tpl === 'safety' && w.ReportSafe ? w.ReportSafe.bar(sec) : '') + (m.tpl === 'hr' && w.ReportHr ? w.ReportHr.bar(sec) : '') + (m.tpl === 'itops' && w.ReportIt ? w.ReportIt.bar(sec) : '') + chips() + (sec !== 'ov' ? SEC[sec]() : kpiRow() + grid(m.spec.cards.map(function (c) { var r = CARD[c] && CARD[c](); if (r) { r[3] = r[3] || ''; r[4] = c; } return r; }), m.spec.keep || 3));
     if (same) [].forEach.call(host.querySelectorAll('.rv-scr,.rv-x'), function (q, i) { if (keep[i] && keep[i][0] === q.className) { q.scrollLeft = keep[i][1]; q.scrollTop = keep[i][2]; } });
     var on = nav.querySelector('[aria-pressed="true"]'); if (on) on.parentNode.scrollLeft = same ? nx : on.offsetLeft - on.parentNode.offsetLeft - 40;
     if (sel) [].some.call(document.querySelectorAll('#rdSecs [data-' + sel + '],#rdView [data-' + sel + ']'), function (q) { if (q.getAttribute('data-' + sel) === sv && q.getAttribute('data-val') === dv) { q.focus({ preventScroll: true }); return true; } });
-    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportFin) w.ReportFin.sync(); if (w.ReportSafe) w.ReportSafe.sync(); if (w.ReportHr) w.ReportHr.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
+    syncBar(); draw(); if (sec === 'pl') placeMap(); if (w.ReportMnt) w.ReportMnt.sync(); if (w.ReportLaw) w.ReportLaw.sync(); if (w.ReportRisk) w.ReportRisk.sync(); if (w.ReportFin) w.ReportFin.sync(); if (w.ReportSafe) w.ReportSafe.sync(); if (w.ReportHr) w.ReportHr.sync(); if (w.ReportIt) w.ReportIt.sync(); if (w.ReportPrj && m.tpl === 'project') w.ReportPrj.draw(same);
   }
   function syncBar() {
     var ct = document.querySelector('#viewTabs [data-view="client"]'); if (ct && w.ReportClient) ct.textContent = w.ReportClient.name();
