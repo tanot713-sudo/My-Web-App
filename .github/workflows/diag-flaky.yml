@@ -30,4 +30,6 @@ jobs:
           lscpu | grep -E 'Model name'
           (cd .. && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 1
-          for m in base inline bare base inline bare; do node diag/vt.js 2 80 $m; done
+          for m in base base; do node diag/vt.js 2 80 $m; done
+          pkill -f 'http.server 8123' || true
+          CI=1 npx playwright test display-settings.spec.js audio-rec.spec.js -g 'เปลี่ยนหน้าแบบจาง|อัด พัก' --retries=0 --repeat-each=15
