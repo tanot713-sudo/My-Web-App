@@ -56,8 +56,9 @@ function dress(n) {
   haze = L.fog; scene.environmentIntensity = L.env; R.toneMappingExposure = L.exp; scene.fog = L.fog ? new T.Fog(L.fog[0]) : null; R.shadowMap.needsUpdate = true; kick();
 }
 
-const made = {}, make = { piano: M.piano, guitar: M.guitar, drums: M.drums, ranat: M.ranat, thai: M.jangwa };
-const CENTER = { piano: V(0, 0, -5), guitar: V(0, 0, 0), drums: V(-.3, 0, -.4), ranat: V(0, 0, 0), thai: V(0, 0, 1) };
+const H7 = window.MusicThai, tuned = () => !!H7.TUNED[kind]; // เครื่องทำนองไทย: ระนาด ฆ้อง ขิม
+const made = {}, make = { piano: M.piano, guitar: M.guitar, drums: M.drums, ranat: M.ranat, khong: M.khong, khim: () => M.khim(H7.KHIM, H7.row), thai: M.jangwa };
+const CENTER = { piano: V(0, 0, -5), guitar: V(0, 0, 0), drums: V(-.3, 0, -.4), ranat: V(0, 0, 0), khong: V(0, 0, 0), khim: V(0, 0, 0), thai: V(0, 0, 1) };
 function box(o, skip) { const b = new T.Box3(), under = (m) => { for (let q = m; q; q = q.parent) if (q === skip) return true; return false; }; o.traverse((m) => { if (m.isMesh && !under(m)) b.expandByObject(m); }); return b; }
 const corners = (b) => { const r = []; for (let i = 0; i < 8; i++) r.push(V(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z)); return r; };
 
@@ -67,10 +68,11 @@ const orbit = new OrbitControls(cam, cv); orbit.enablePan = false; orbit.enableD
 const wide = () => W > H * 1.05, whites = () => (W < 560 ? 8 : W < 900 ? 11 : 15);
 function view() {
   const o = made[kind]; let pts, dir, up = V(0, 1, 0), at;
-  if (!playing) { pts = corners(o.box); dir = { piano: V(.62, .36, 1), guitar: V(.42, .1, 1), drums: V(-.42, .3, -1), ranat: V(.3, .15, 1), thai: V(.42, .26, 1) }[kind]; if (kind === 'drums' && W < H) dir = V(-.3, .32, -1); }
+  if (!playing) { pts = corners(o.box); dir = { piano: V(.62, .36, 1), guitar: V(.42, .1, 1), drums: V(-.42, .3, -1), ranat: V(.3, .15, 1), khong: V(.18, .62, 1), khim: V(.3, .62, 1), thai: V(.42, .26, 1) }[kind]; if (kind === 'drums' && W < H) dir = V(-.3, .32, -1); }
   else if (kind === 'piano') { const a = o.x0 + (low - .55) * o.W, b = o.x0 + (low + whites() - .45) * o.W; pts = [V(a, 7.4, .12), V(b, 7.4, .12), V(a, 7.4, -1.5), V(b, 7.4, -1.5)]; if (W >= 560 && !song) pts.push(V(a, 9, -1.6), V(b, 9, -1.6)); dir = W < 560 ? V(0, 1.5, 1) : V(0, 1.05, 1); }
   else if (kind === 'guitar') { const y = o.g.position.y; dir = V(0, 0, 1); if (wide()) { up = V(1, 0, 0); pts = [V(-.62, y - 2, .2), V(.62, y - 2, .2), V(-.62, y + 5, .2), V(.62, y + 5, .2)]; } else pts = [V(-.42, y - 1, .2), V(.42, y - 1, .2), V(-.42, y + .7, .2), V(.42, y + .7, .2)]; }
   else if (kind === 'ranat') { pts = []; bars.forEach((m, i) => { const q = o.bars[m - 1], x = q.b.position.x + (i ? .32 : -.32), z = q.L / 2 + .1; pts.push(V(x, q.y, z), V(x, q.y, -z)); }); dir = V(0, W < 560 ? 1.9 : 1.25, 1); }
+  else if (tuned()) { pts = o.frame(); dir = kind === 'khong' ? V(0, W < H ? 2.6 : 1.7, 1) : V(0, W < H ? 4 : 2, 1); }
   else if (kind === 'thai') { pts = [V(-3.1, 2.7, -2.1), V(3.1, 2.7, -2.1), V(-3.1, 1.2, 1.4), V(3.1, 1.2, 1.4), V(-2.3, .1, 5.6), V(2.3, .1, 5.6)]; dir = V(0, W < H ? 1.5 : 1.15, 1); }
   else { pts = [V(-7, 8, 1), V(7.5, 9.3, -2), V(-4, 11.6, -4), V(4, 11, -4), V(-2.1, 6, 3.6), V(5.6, 5.4, 3), V(0, 1, 2.6)]; dir = V(0, W < H ? 1.5 : 1.1, 1); }
   if (playing && kind !== 'guitar') pts.forEach((s) => s.add(o.g.position));
@@ -126,18 +128,18 @@ function seat() { made[kind].seat.visible = !playing || kind === 'guitar'; cv.st
 /* ── แตะเครื่องดนตรี ── */
 const ray = new T.Raycaster(), ptr = new Map(), at = V(0, 0, 0), plane = new T.Plane(); let down = null;
 const aim = (e) => { const r = cv.getBoundingClientRect(); cam.updateMatrixWorld(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) % W / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), cam); };
-const key = () => { const h = ray.intersectObjects(made[kind].hits, false)[0]; return h ? (kind === 'ranat' ? h.object.userData.m : h.object.userData.k.m) : 0; };
+const key = () => { const h = ray.intersectObjects(made[kind].hits, false)[0]; if (h && kind === 'khim') made.khim.touched(h.object.userData.c); return h ? (tuned() ? h.object.userData.m : h.object.userData.k.m) : 0; };
 function onGuitar() { const o = made.guitar; plane.setFromNormalAndCoplanarPoint(V(0, 0, 1), o.g.localToWorld(V(0, 0, o.plane))); if (!ray.ray.intersectPlane(plane, at)) return null; const p = o.g.worldToLocal(at.clone()); if (p.y > M.NUT + .1 || p.y < M.SADDLE - .5) return null; let fr = null; if (p.y > M.fretY(12)) { fr = 1; while (fr < 12 && M.fretY(fr) > p.y) fr++; } return { x: p.x, y: p.y, fr }; }
 function start(e) {
   aim(e); const id = e.pointerId;
-  if (kind === 'piano' || kind === 'ranat') { const m = key(); if (m) { ptr.set(id, { m }); on.key(m, id); } return; }
+  if (kind === 'piano' || tuned()) { const m = key(); if (m) { ptr.set(id, { m }); on.key(m, id); } return; }
   if (kind === 'drums' || kind === 'thai') { const h = ray.intersectObjects(made[kind].hits, false)[0]; if (h) { made[kind].hit(h.object.userData.d, h.point); on.drum(h.object.userData.d, e); kick(); } return; }
   const p = onGuitar(), o = made.guitar; if (!p || Math.abs(p.x) > 1.2) return; ptr.set(id, { x: p.x });
   for (let i = 0; i < 6; i++) if (Math.abs(p.x - o.sx(i, p.y)) < (o.sx(1, p.y) - o.sx(0, p.y)) * .5) { on.string(i, p.fr); break; }
 }
 function move(e) {
   const st = ptr.get(e.pointerId); if (!st) return;
-  if (kind === 'piano' || kind === 'ranat') { if (song) return; aim(e); const m = key(); if (m && m !== st.m) { st.m = m; on.up(e.pointerId); on.key(m, e.pointerId); } return; } // ในด่านไม่รูดคีย์ กันนิ้วเลื่อนแล้วนับผิด
+  if (kind === 'piano' || tuned()) { if (song) return; aim(e); const m = key(); if (m && m !== st.m) { st.m = m; on.up(e.pointerId); on.key(m, e.pointerId); } return; } // ในด่านไม่รูดคีย์ กันนิ้วเลื่อนแล้วนับผิด
   if (kind !== 'guitar') return; const o = made.guitar, list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
   for (const c of list.length ? list : [e]) { aim(c); const p = onGuitar(); if (!p) continue; const hit = [0, 1, 2, 3, 4, 5].filter((i) => { const s = o.sx(i, p.y); return (st.x < s) !== (p.x < s); }); if (p.x < st.x) hit.reverse(); hit.forEach((i, n) => (n ? setTimeout(() => on.string(i, p.fr), n * 7) : on.string(i, p.fr))); st.x = p.x; }
 }
@@ -156,11 +158,11 @@ return { has3d: true, dress, whites, get low() { return low; }, get still() { re
   octave(d) { shift(d * 7); go(); },
   /** แว่น 3D: k = ความลึก (0 = ปิด) */
   glass(k) { eyes = k ? 2 : 1; if (k) depth = k; size(); },
-  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (kind === 'ranat') made.ranat.guide([].concat(m)); else P.guide([].concat(m)[0] || 0); kick(); }, names(mode) { made[kind].names(mode); kick(); },
-  strike(m, hand) { made.ranat.strike(m, hand); kick(); },
+  key(m, down1) { P.press(keyOf(m), down1); kick(); }, guide(m) { if (tuned()) made[kind].guide([].concat(m)); else P.guide([].concat(m)[0] || 0); kick(); }, names(mode) { made[kind].names(mode); kick(); },
+  strike(m, hand) { made[kind].strike(m, hand); kick(); },
   chord(f) { if (made.guitar) made.guitar.chord(f); kick(); }, pluck(i) { made.guitar.pluck(i); kick(); }, drum(d) { made[kind].hit(d); kick(); },
   beat(ids) { ['drums', 'thai'].forEach((k) => { if (made[k]) made[k].guide(ids); }); kick(); },
-  release() { ptr.clear(); }, redraw: render,
+  release() { ptr.clear(); if (made.khim) made.khim.touched(); }, redraw: render,
   drumAt(d) { const v = (made[kind].parts[d].tag || made[kind].parts[d].head || made[kind].parts[d].b).getWorldPosition(V(0, 0, 0)); cam.updateMatrixWorld(); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * W, r.top + (1 - v.y) / 2 * H]; },
-  at(m) { const v = kind === 'ranat' ? made.ranat.bars[m - 1].b.getWorldPosition(V(0, 0, 0)) : keyOf(m).lab ? keyOf(m).lab.getWorldPosition(V(0, 0, 0)) : keyOf(m).getWorldPosition(V(0, 0, 0)); cam.updateMatrixWorld(); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * W, r.top + (1 - v.y) / 2 * H]; } };
+  at(m) { const v = tuned() ? made[kind].spot(m).getWorldPosition(V(0, 0, 0)) : keyOf(m).lab ? keyOf(m).lab.getWorldPosition(V(0, 0, 0)) : keyOf(m).getWorldPosition(V(0, 0, 0)); cam.updateMatrixWorld(); v.project(cam); const r = cv.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * W, r.top + (1 - v.y) / 2 * H]; } };
 }

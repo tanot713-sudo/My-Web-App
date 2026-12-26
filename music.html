@@ -223,6 +223,7 @@
     <div class="mu-row"><span data-i18n="mu.look">ฉาก</span><div class="segmented" id="sLook"><button type="button" data-v="stage" data-i18n="mu.stage">เวที</button><button type="button" data-v="room" data-i18n="mu.room">ห้องซ้อม</button><button type="button" data-v="light" data-i18n="mu.light">สว่าง</button><button type="button" data-v="thai" data-i18n="mu.house">เรือนไทย</button></div></div>
     <div class="mu-row"><span data-i18n="mu.names">ชื่อโน้ต</span><div class="segmented" id="sNames"><button type="button" data-v="do" data-i18n="mu.doremi">โด เร มี</button><button type="button" data-v="abc" data-i18n-skip>C D E</button><button type="button" data-v="no" data-i18n="mu.hide">ซ่อน</button></div></div>
     <div class="mu-row"><span data-i18n="mu.scale">ระดับเสียงไทย</span><div class="segmented" id="sScale"><button type="button" data-v="old" data-i18n="mu.old">ไทยเดิม</button><button type="button" data-v="west" data-i18n="mu.west">สากล</button></div></div>
+    <div class="mu-row"><span data-i18n="mu.band">วงคลอ</span><div class="segmented" id="sBand"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
     <div class="mu-row" id="rGlass"><span data-i18n="mu.glass">แว่น 3D</span><div class="segmented" id="sGlass"><button type="button" data-v="off" data-i18n="mu.off">ปิด</button><button type="button" data-v="on" data-i18n="mu.on">เปิด</button></div></div>
     <div class="mu-row" id="rDepth" hidden><span data-i18n="mu.depth">ความลึก</span><div class="segmented" id="sDepth"><button type="button" data-v="d1" data-i18n="mu.d1">น้อย</button><button type="button" data-v="d2" data-i18n="mu.d2">กลาง</button><button type="button" data-v="d3" data-i18n="mu.d3">มาก</button></div></div>
     <div class="mu-row"><span data-i18n="mu.lag">ชดเชยเสียงช้า</span><span class="mu-lag"><span id="lagNow"></span><button type="button" class="btn" id="goLag" data-i18n="mu.measure">วัด</button></span></div>
@@ -233,7 +234,7 @@
 <dialog class="dialog" id="kindDlg" aria-labelledby="kindTitle">
   <div class="dialog-head"><h2 id="kindTitle" data-i18n="mu.kinds">เครื่องดนตรี</h2></div>
   <div class="dialog-body mu-kinds" id="kinds">
-    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
+    <h3 data-i18n="mu.eastern">ไทย</h3><button type="button" class="btn" data-v="ranat" data-i18n="mu.ranat">ระนาดเอก</button><button type="button" class="btn" data-v="khong" data-i18n="mu.khong">ฆ้องวงใหญ่</button><button type="button" class="btn" data-v="khim" data-i18n="mu.khim">ขิม</button><button type="button" class="btn" data-v="thai" data-i18n="mu.thai">ฉิ่ง กลองแขก</button>
     <h3 data-i18n="mu.west">สากล</h3><button type="button" class="btn" data-v="piano" data-i18n="mu.piano">เปียโน</button><button type="button" class="btn" data-v="drums" data-i18n="mu.drums">กลองชุด</button><button type="button" class="btn" data-v="guitar" data-i18n="mu.guitar" hidden>กีตาร์</button>
   </div>
   <div class="dialog-foot"><button type="button" class="btn" data-close data-i18n="mu.close">ปิด</button></div>

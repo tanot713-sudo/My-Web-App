@@ -1,7 +1,7 @@
 piano-*.mp3: Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
 Changes: velocity layer 8 only, mono, trimmed, faded, peak-normalised, re-encoded.
 
-drum-*.mp3, guitar-*.mp3, ranat-*.mp3 (xylophone preset): rendered from FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT License:
+drum-*.mp3, guitar-*.mp3, ranat-*.mp3 (xylophone preset), khong-*.mp3 (vibraphone preset), khim-*.mp3 (dulcimer preset): rendered from FluidR3 GM, Copyright (c) 2000-2002, 2008 Frank Wen, MIT License:
 
 Permission is hereby granted, free of charge, to any person
 obtaining a copy of this software and associated documentation

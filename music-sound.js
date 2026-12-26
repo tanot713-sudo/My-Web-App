@@ -42,6 +42,12 @@ function ranat(m, sr) {
   for (const [k, a, q] of [[1, 1, 1], [2.76, .34, 3.2], [5.4, .16, 6]]) for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * k * i / sr) * Math.exp(-i / sr * life * q);
   for (let i = 0; i < n; i++) d[i] = (d[i] + (Math.random() * 2 - 1) * .3 * Math.exp(-i / sr * 420)) * Math.min(1, i / 30) * Math.min(1, (n - i) / (sr * .05)); return norm(d, .6);
 }
+/* ลูกฆ้อง: โลหะมีปุ่ม เสียงหลักยาว เสียงคู่หายเร็ว (ใช้เมื่อโหลดเสียงอัดไม่ได้) */
+function khong(m, sr) {
+  const f = freq(m), n = sr * 2.2 | 0, d = new Float32Array(n);
+  for (const [k, a, q] of [[1, 1, 2.2], [2.02, .3, 4], [2.74, .22, 7], [4.1, .1, 12]]) for (let i = 0; i < n; i++) d[i] += a * Math.sin(2 * Math.PI * f * k * i / sr) * Math.exp(-i / sr * q);
+  for (let i = 0; i < n; i++) d[i] *= Math.min(1, i / 60) * Math.min(1, (n - i) / (sr * .1)); return norm(d, .55);
+}
 /* สายกีตาร์: Karplus–Strong ดีดห่างจากหย่อง + เสียงสะท้อนในกล่อง */
 function guitar(m, sr) {
   const f = freq(m), n = sr * 3 | 0, d = new Float32Array(n), P = sr / f - .5, N = Math.floor(P), fr = P - N, r = new Float32Array(N + 1); let l = 0;
@@ -84,11 +90,11 @@ function drum(id, sr) {
 }
 function buf(kind, id) {
   const k = kind + id; if (bufs.has(k)) return bufs.get(k);
-  const data = { piano, guitar, ranat, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
+  const data = { piano, guitar, khim: guitar, ranat, khong, drum, click }[kind](id, ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate); b.getChannelData(0).set(data); bufs.set(k, b); return b;
 }
 /* เสียงอัดจริง: เปียโน/กีตาร์มีไฟล์ทุก 3 ครึ่งเสียง โน้ตระหว่างนั้นเปลี่ยนความเร็วจากไฟล์ที่ใกล้สุด */
 const near = (m, lo, hi) => Math.max(lo, Math.min(hi, lo + 3 * Math.round((m - lo) / 3)));
-const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
+const base = (kind, id) => (kind === 'piano' ? near(id, 21, 108) : kind === 'guitar' ? near(id, 40, 79) : kind === 'ranat' ? near(id, 54, 90) : kind === 'khong' ? near(id, 60, 87) : kind === 'khim' ? near(id, 51, 78) : id), synth = (kind, id) => id === 'ching' || id === 'chap' || kind === 'click'; // ฉิ่งกับเมโทรนอมไม่มีไฟล์ ใช้เสียงสังเคราะห์
 function bytes(k) {
   if (!files.has(k)) files.set(k, fetch(`assets/music/${k}.mp3`).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).catch(() => { files.delete(k); return null; }));
   return files.get(k);
