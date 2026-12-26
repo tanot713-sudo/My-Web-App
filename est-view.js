@@ -9,7 +9,7 @@
   var T = OME_I18N.scope('est', {
     th: {
       status: 'สถานะงาน', s_draft: 'ร่าง', s_sent: 'ยื่นแล้ว', s_won: 'ได้งาน', s_lost: 'ไม่ได้งาน', wins: 'ได้งาน {p} จาก {n} งานที่รู้ผล', min: 'กำไรขั้นต่ำ', low: 'ต่ำกว่าขั้นต่ำ {p}',
-      jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', excel: 'สร้าง Excel', present: 'นำเสนอ', del: 'ลบ {n}',
+      jobs: 'งานประเมินของฉัน', back: 'กลับไปงานประเมินของฉัน', tryIt: 'ลองปรับราคา', exp: 'ส่งออก', close: 'ปิด', making: 'กำลังสร้าง PowerPoint', outFail: 'สร้างไฟล์ไม่ได้ ลองอีกครั้ง', outNet: 'ต่ออินเทอร์เน็ตแล้วลองอีกครั้ง', present: 'นำเสนอ', del: 'ลบ {n}',
       secs: 'หมวด', over: 'ภาพรวม', cost: 'ต้นทุน', pm: 'แผน PM', area: 'พื้นที่', team: 'ทีมงาน',
       sites: 'ที่ตั้งงานและปริมาณงาน PM', map: 'แผนที่', go: 'การเดินทาง', loops: 'วงเดินทาง', hrs: '{v} ชม.', off: 'ไม่อยู่ในเส้นทาง', byLoop: 'จำนวนรอบแต่ละเดือน', loopAria: 'จำนวนรอบแต่ละวงรายเดือน เลื่อนได้',
       out: 'ออกพื้นที่', dist: 'ระยะทาง', kmU: 'กม./ปี', road: 'เวลาบนถนน', budget: 'งบเดินทาง', budgetN: 'งบเดินทาง {n} เดือน',
@@ -36,7 +36,7 @@
     },
     en: {
       status: 'Status', s_draft: 'Draft', s_sent: 'Submitted', s_won: 'Won', s_lost: 'Lost', wins: 'Won {p} of {n} decided', min: 'Minimum profit', low: 'Below the {p} minimum',
-      jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', excel: 'Create Excel', present: 'Present', del: 'Delete {n}',
+      jobs: 'My estimates', back: 'Back to my estimates', tryIt: 'Try a price', exp: 'Export', close: 'Close', making: 'Creating the PowerPoint file', outFail: 'Could not create the file, please try again', outNet: 'Connect to the internet and try again', present: 'Present', del: 'Delete {n}',
       secs: 'Sections', over: 'Overview', cost: 'Cost', pm: 'PM plan', area: 'Sites', team: 'Team',
       sites: 'Work sites and PM workload', map: 'Map', go: 'Travel', loops: 'Travel loops', hrs: '{v} h', off: 'Not on a route', byLoop: 'Trips each month', loopAria: 'Trips by loop and month, scrollable',
       out: 'Site trips', dist: 'Distance', kmU: 'km/year', road: 'Time on the road', budget: 'Travel budget', budgetN: 'Travel budget, {n} months',
@@ -346,6 +346,12 @@
     return load().then(function () { if (id) cur = list.filter(function (x) { return x.id === id; })[0] || cur; draw(); });
   }
 
+  function out(kind, parts) {
+    var j = cur;
+    function say(k) { if (cur === j) { OME_I18N.live($('estStatus'), k ? function () { return T(k); } : null); if (!k) $('estStatus').textContent = ''; } }
+    say(kind === 'pptx' ? 'making' : '');
+    EstOut[kind](j, parts).then(function () { say(''); }, function (e) { say(e && e.message === 'offline' ? 'outNet' : 'outFail'); });
+  }
   function start(o) {
     cb = o || {};
     document.body.classList.add('est');
@@ -360,8 +366,13 @@
       if (v) localStorage.setItem(MIN, String(v)); else localStorage.removeItem(MIN);
       e.target.value = v || ''; drawList();
     });
+    var parts = { esc: esc, ic: ic, num: num, pct: pct, money: money, waterfall: waterfall, heads: heads };
+    $('estOut').addEventListener('click', function () { $('estOutBox').showModal(); });
+    $('estOutBox').addEventListener('click', function (e) { if (e.target === this || e.target.closest('button')) this.close(); });
     $('estExcel').addEventListener('click', function () { if (cb.onExcel) cb.onExcel(cur); });
-    $('estPresent').addEventListener('click', function () { EstShow.open(cur, { esc: esc, ic: ic, num: num, pct: pct, money: money, waterfall: waterfall, heads: heads }); });
+    $('estPdf').addEventListener('click', function () { out('pdf', parts); });
+    $('estPptx').addEventListener('click', function () { out('pptx', parts); });
+    $('estPresent').addEventListener('click', function () { EstShow.open(cur, parts); });
     $('estTry').addEventListener('click', function () { tryAt = tryAt == null ? C.price(cur.data).exVat : null; drawTry(); });
     $('tryBox').addEventListener('input', function (e) { if (e.target.id === 'tryRange') { tryAt = +e.target.value; tryOut(); } });
     $('tryBox').addEventListener('click', function (e) {

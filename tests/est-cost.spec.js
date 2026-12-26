@@ -176,6 +176,7 @@ async function openEst(page, kase, opt = {}) {
 }
 const ready = (page) => expect(page.locator('body')).toHaveAttribute('data-ready', '1', { timeout: 15000 });
 const pick = (page, name, text) => page.setInputFiles('#file', input(name, text));
+const excel = async (page) => { await page.click('#estOut'); await page.click('#estExcel'); };
 const jobs = (page) => page.evaluate(() => TanotData.readIdb('tanot-est', 'jobs').then((a) => a || []));
 
 test('แผนที่: ลำดับสถานีตาม legs · ทุกจุดอยู่ในกรอบ · หมุดชิดกันถูกแยก สำนักงานไม่ขยับ · ยอดเดินทาง', () => {
@@ -342,7 +343,7 @@ test.describe('หน้าเว็บ', () => {
   test('สร้าง Excel: ตัวเลขตรงจอ → ดาวน์โหลด · ไฟล์ SVG อยู่ในรายการ', async ({ page }) => {
     const errors = await openEst(page, 'base');
     await pick(page, 'a.xlsx');
-    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estExcel')]);
+    const [dl] = await Promise.all([page.waitForEvent('download'), excel(page)]);
     expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
     await expect(page.locator('#files .list-row')).toHaveCount(2);
     await expect(page.locator('#files .callout')).toHaveCount(0);
@@ -355,7 +356,7 @@ test.describe('หน้าเว็บ', () => {
     await openEst(page, 'base', { cells: { C5: 10000000, C6: 7000000, C7: 3000000 } });
     let downloads = 0; page.on('download', () => downloads++);
     await pick(page, 'a.xlsx');
-    await page.click('#estExcel');
+    await excel(page);
     await expect(page.locator('#files .callout.err')).toContainText('C6');
     await expect(page.locator('#files .list-row')).toHaveCount(2);
     expect(downloads).toBe(0);
@@ -370,7 +371,7 @@ test.describe('หน้าเว็บ', () => {
     await page.evaluate(() => new Promise((res, rej) => { const q = indexedDB.open('tanot-est'); q.onsuccess = () => { const t = q.result.transaction('files', 'readwrite'); t.objectStore('files').clear(); t.oncomplete = () => { q.result.close(); res(); }; t.onerror = rej; }; }));
     await page.reload({ waitUntil: 'load' });
     await ready(page);
-    await page.click('#estExcel');
+    await excel(page);
     await expect(page.locator('#files .callout')).toContainText('a.xlsx');
     const [dl] = await Promise.all([page.waitForEvent('download'), pick(page, 'copy.xlsx', 'one')]);
     expect(dl.suggestedFilename()).toBe('Est_Cost_MA_sample.xlsx');
@@ -432,6 +433,51 @@ test.describe('หน้าเว็บ', () => {
     await page.keyboard.press('Escape'); await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.click('#estPresent'); await page.click('#estNext');
     expect(await n.textContent()).toBe(hours); await expect(st).not.toHaveClass(/ in/);
+  });
+
+  test('ส่งออก PowerPoint: หนึ่งวง = หนึ่งหน้า · ข้อความแก้ได้ ตัวเลขตรงกับจอ · แผนที่เป็นภาพ · ธีมมืดบนมือถือได้ไฟล์เดียวกัน', async ({ page }) => {
+    const errors = await openEst(page, 'base', { theme: 'dark' }), d = py('base').dash, p = C.price(d);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await pick(page, 'a.xlsx'); await page.click('#estOut');
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#estPptx')]);
+    const z = await JSZip.loadAsync(fs.readFileSync(await dl.path())), n = Object.keys(z.files).filter((f) => /^ppt\/slides\/slide\d+\.xml$/.test(f)).length;
+    expect(n).toBe(5 + d.circuits.length);
+    const xml = await Promise.all(Array.from({ length: n }, (_, i) => z.file(`ppt/slides/slide${i + 1}.xml`).async('string'))), says = (x) => [...x.matchAll(/<a:t>([^<]*)/g)].map((m) => m[1]);
+    expect(says(xml[0])[0]).toBe('งานตัวอย่าง &lt;A&amp;B&gt;');
+    expect(says(xml[2])).toContain((p.profit / 1e6).toFixed(2)); expect(says(xml[2])).toContain(Math.round(p.exVat).toLocaleString('en-US'));
+    for (const v of C.months(d)) expect(says(xml[3])).toContain(Math.round(v).toLocaleString('en-US'));
+    d.circuits.forEach((c, i) => { for (const s of C.stops(d, c)) expect(says(xml[4 + i])).toContain(s.name); });
+    expect(xml.map((x) => (x.match(/<p:pic>/g) || []).length)).toEqual([2, 2, 1, 1, ...d.circuits.map(() => 4), 1]); // แถบสี + แผนที่ + ไอคอนสำนักงาน 2 จุด
+    expect(xml[0]).toContain('typeface="Tahoma"');
+    for (const x of xml) for (const m of x.matchAll(/<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"/g)) { expect(+m[2]).toBeGreaterThanOrEqual(0); expect(+m[2] + +m[4]).toBeLessThanOrEqual(6858000 + 12700); }
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); await expect(page.locator('.es-paper')).toHaveCount(0); await expect(page.locator('#estStatus')).toHaveText('');
+    expect(benign(errors)).toEqual([]);
+  });
+
+  test('ส่งออก PDF: กระดาษ 16:9 ธีมสว่าง หน้าที่ปิดไว้ไม่ออก · วงยาวเห็นครบทุกสถานี · พิมพ์เสร็จหน้าเว็บกลับเหมือนเดิม', async ({ page }) => {
+    await openEst(page, 'base', { theme: 'dark' }); const d = py('base').dash;
+    await page.evaluate(() => { const q = JSON.parse(window.__dash), c = q.circuits[0], p = q.places.find((x) => x.circuit === c.id); q.places = q.places.filter((x) => x.circuit !== c.id); c.legs = []; for (let i = 0; i <= 24; i++) { c.legs.push({ from: i ? 'L' + i : q.hq.name, to: i < 24 ? 'L' + (i + 1) : q.hq.name, km: 3 }); if (i < 24) q.places.push({ ...p, name: 'L' + (i + 1), lat: 13.5 + i / 50, lng: 100.4, order: i + 1 }); } window.__dash = JSON.stringify(q);
+      window.print = () => { window.__printed = document.title; }; });
+    await pick(page, 'a.xlsx');
+    await page.click('#estPresent'); await page.click('#estPages'); await page.uncheck('[data-page="sum"]'); await page.click('#estExit');
+    const was = await page.title();
+    await page.click('#estOut'); await page.click('#estPdf');
+    await expect.poll(() => page.evaluate(() => window.__printed)).toBe('งานตัวอย่าง _A&B_');
+    await expect(page.locator('.es-paper .sheet')).toHaveCount(4 + d.circuits.length); await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    const r = page.locator('.es-paper .es-ride').first(); await expect(r.locator('li')).toHaveCount(26);
+    expect(await r.evaluate((e) => { const a = e.closest('.pane').getBoundingClientRect(); return [...e.children].every((l) => { const b = l.getBoundingClientRect(); return b.bottom <= a.bottom && b.right <= a.right; }); })).toBe(true);
+    expect(await r.evaluate((e) => +e.style.zoom)).toBeGreaterThan(0.6); // ย่อเท่าที่จำเป็น ยังอ่านออก
+    const pdf = (await page.pdf({ preferCSSPageSize: true, printBackground: true })).toString('latin1'); // page.pdf ส่ง afterprint เอง
+    expect((pdf.match(/\/Type \/Page\b/g) || []).length).toBe(4 + d.circuits.length); expect(pdf).toMatch(/\/MediaBox \[0 0 (959|960)[.\d]* 540/);
+    await expect(page.locator('.es-paper')).toHaveCount(0); await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); expect(await page.title()).toBe(was);
+  });
+
+  test('ส่งออก PowerPoint: โหลดไลบรารีไม่ได้ → บอกให้ต่อเน็ต กดใหม่ได้', async ({ page }) => {
+    await openEst(page, 'base'); await pick(page, 'a.xlsx');
+    await page.route('**/pptxgen.bundle.js', (r) => r.abort());
+    await page.click('#estOut'); await page.click('#estPptx'); await expect(page.locator('#estStatus')).toHaveText('ต่ออินเทอร์เน็ตแล้วลองอีกครั้ง');
+    await page.unroute('**/pptxgen.bundle.js');
+    await page.click('#estOut'); await Promise.all([page.waitForEvent('download'), page.click('#estPptx')]); await expect(page.locator('#estStatus')).toHaveText('');
   });
 
   test('นำเสนอ การเดินทาง: กดถัดไป = รถวิ่งทีละสถานี ครบวงแล้วจึงไปหน้าสรุป · เลือกวง/สถานีได้ · ย้อนกลับได้', async ({ page }) => {
@@ -531,7 +577,7 @@ test.describe('หน้าเว็บ', () => {
     const want = C.priceFor(py('base').dash, 0.35);
     await expect(page.locator('#tryPrice')).toHaveText(want.toLocaleString('en-US'));
     expect(+(await page.inputValue('#tryRange'))).toBe(want);
-    await Promise.all([page.waitForEvent('download'), page.click('#estExcel')]);
+    await Promise.all([page.waitForEvent('download'), excel(page)]);
     await page.click('#estBack');
     await set('');
     await expect(page.locator('#jobList .low')).toHaveCount(0);
@@ -633,10 +679,10 @@ test.describe('หน้าเว็บ', () => {
     await pick(page, 'a.xlsx');
     await page.click('#estBack');
     await page.click('#jobList [data-del]');
-    await page.locator('dialog.dialog .btn:not(.danger)').click();
+    await page.locator('dialog.dialog[open] .btn:not(.danger)').click();
     await expect(page.locator('#jobList .es-job')).toHaveCount(1);
     await page.click('#jobList [data-del]');
-    await page.locator('dialog.dialog .btn.danger').click();
+    await page.locator('dialog.dialog[open] .btn.danger').click();
     await expect(page.locator('#jobCard')).toBeHidden();
     expect(await jobs(page)).toEqual([]);
     expect(await page.evaluate(() => TanotData.readIdb('tanot-est', 'files').then((a) => (a || []).length))).toBe(0);
@@ -679,7 +725,7 @@ test.describe('ซิงก์ 2 เครื่อง', () => {
     await expect(B.locator('[data-kpi="profit"] b')).toContainText('3.03');
     await A.click('#estBack');
     await A.click('#jobList [data-del]');
-    await A.locator('dialog.dialog .btn.danger').click();
+    await A.locator('dialog.dialog[open] .btn.danger').click();
     await expect(A.locator('#jobCard')).toBeHidden();
     await sync(A); await B.click('#estBack'); await sync(B);
     await expect(B.locator('#jobCard')).toBeHidden();
