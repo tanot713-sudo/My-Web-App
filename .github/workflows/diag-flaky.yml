@@ -30,9 +30,4 @@ jobs:
           lscpu | grep -E 'Model name'
           (cd .. && python3 -m http.server 8123 >/dev/null 2>&1 &)
           sleep 1
-          node diag/vt.js 2 80
-          echo stress
-          node diag/vt.js 6 80
-          echo NEW; node diag/rec.js
-          git fetch -q --depth=1 origin main; git show origin/main:rec-page.js > ../rec-page.js
-          echo OLD; node diag/rec.js
+          for m in base inline bare base inline bare; do node diag/vt.js 2 80 $m; done
