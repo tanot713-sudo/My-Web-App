@@ -311,3 +311,11 @@ img.rc-ink{object-fit:contain} .rc-sign img.rc-ink{height:100%} .rc-ph img.rc-in
   .rc-ed{display:none!important} #rcView{max-width:none} #rcView .rv-grid{display:block} #rcView .rv-grid>.card{margin-top:var(--ome-sp-4)}
   #rcView :is(tr,figure,.rv-li,.rv-row,.rc-job,.rc-cover,.rc-sign,.rc-cols){break-inside:avoid} #rcView .rv-hd{break-after:avoid}
 }
+/* งานไอที */
+.ri-w{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--ome-fs-xl);vertical-align:bottom}
+.rv-kpi:has(.ri-w)>*{min-width:0;max-width:100%}
+.rv-x .rv-slt.ri-t :is(th,td),#rdView .ri-hm th{background:none}
+.ri-hm{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+#rdView .ri-hm :is(th,td){padding:0;border:0}
+#rdView .ri-hm th{color:var(--ome-text-2);font-size:var(--ome-fs-sm);font-weight:500;text-align:center} #rdView .ri-hm tr>:first-child{width:62px;text-align:start}
+#rdView .ri-hm tbody td{height:38px;border-radius:var(--ome-radius-sm);background:color-mix(in srgb,var(--ome-chart-1) var(--v,0%),var(--ome-surface-2));text-align:center}
