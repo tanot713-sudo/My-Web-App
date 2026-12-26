@@ -329,18 +329,18 @@
     },
     itops: {
       icon: 'cpu', l: ['งานไอที', 'IT support'],
-      roles: { id: ['ticket id', 'ticket no', 'ticket', 'เลขที่ ticket', 'เลขที่แจ้ง'], sys: ['system', 'service', 'application', 'ระบบ', 'แอปพลิเคชัน'], pri: ['priority', 'severity', 'ความสำคัญ'], status: P.status, start: ['opened date', 'open date', 'created date', 'date reported', 'วันที่แจ้ง', 'วันที่เปิด'], end: ['closed date', 'resolved date', 'resolution date', 'วันที่ปิด', 'วันที่แก้ไข'], due: ['due date', 'กำหนดเสร็จ'], who: ['assignee', 'owner', 'ผู้รับผิดชอบ'], t: ['subject', 'title', 'description', 'หัวข้อ', 'รายละเอียด'] },
+      roles: { id: ['ticket id', 'ticket no', 'ticket', 'เลขที่ ticket', 'เลขที่แจ้ง'], sys: ['system', 'service', 'application', 'ระบบ', 'แอปพลิเคชัน'], pri: ['priority', 'severity', 'ความสำคัญ'], status: P.status, start: ['opened date', 'open date', 'created date', 'date reported', 'วันที่แจ้ง', 'วันที่เปิด'], end: ['closed date', 'resolved date', 'resolution date', 'วันที่ปิด', 'วันที่แก้ไข'], due: ['due date', 'กำหนดเสร็จ'], who: ['assignee', 'owner', 'ผู้รับผิดชอบ'], t: ['subject', 'title', 'description', 'หัวข้อ', 'รายละเอียด'], cat: ['issue type', 'problem type', 'issue category', 'ประเภทปัญหา', 'หมวดปัญหา', 'ประเภท'] },
       sig: ['id', 'sys', 'pri', 'start', 'end'], min: 3, must: ['id|sys'],
       dims: [['sys', ['ระบบ', 'system']], ['pri', ['ความสำคัญ', 'priority']], ['who', ['ผู้รับผิดชอบ', 'assignee']]],
-      build: function (x, g) { x.start = x.d = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.h = x.start && x.end && x.end >= x.start ? (x.end - x.start) / HOUR : null; x.t = g.s('t') || x.id; x.crit = /critical|urgent|\bp1\b|สูงมาก|ด่วนมาก/i.test(g.s('pri')); },
+      build: function (x, g) { x.start = x.d = g.d('start'); x.end = g.d('end'); x.due = g.d('due'); x.h = x.start && x.end && x.end >= x.start ? (x.end - x.start) / HOUR : null; x.t = g.s('t') || x.id; x.nid = !g.s('id'); x.cat = g.s('cat'); x.pri = g.s('pri'); x.rep = x.start; x.fix = x.h; x.who0 = x.who; x.crit = itRank(x.pri) === 0; },
       kpis: [
         { id: 'open', l: ['ยังไม่ปิด', 'Open'], u: ['เรื่อง', 'tickets'], snap: 1, add: 1, good: -1, c: function (r) { return r.filter(isOpen).length; } },
         { id: 'jobs', l: ['แจ้งเข้ามา', 'Opened'], u: ['เรื่อง', 'tickets'], add: 1, good: -1, c: count },
+        { id: 'crit', l: ['ด่วนมากที่ยังไม่ปิด', 'Critical open'], u: ['เรื่อง', 'tickets'], snap: 1, add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.crit; }); }, c: function (r) { return r.filter(function (x) { return x.crit && x.open === true; }).length; } },
         { id: 'done', l: ['ปิดแล้ว', 'Closed'], u: ['เรื่อง', 'tickets'], dt: 'end', add: 1, good: 1, on: function (r) { return some(r, function (x) { return x.end; }); }, c: count },
-        { id: 'fix', l: ['เวลาแก้เฉลี่ย', 'Average time to close'], u: ['ชม.', 'h'], dg: 1, dt: 'end', good: -1, on: function (r) { return some(r, function (x) { return x.h; }); }, c: function (r) { return avg(r, function (x) { return x.h; }); } },
-        { id: 'crit', l: ['ด่วนมากที่ยังไม่ปิด', 'Critical open'], u: ['เรื่อง', 'tickets'], snap: 1, add: 1, bad0: 1, on: function (r) { return some(r, function (x) { return x.crit; }); }, c: function (r) { return r.filter(function (x) { return x.crit && x.open === true; }).length; } }
+        { id: 'fix', l: ['เวลาแก้เฉลี่ย', 'Average time to close'], u: ['ชม.', 'h'], dg: 1, dt: 'end', good: -1, on: function (r) { return some(r, function (x) { return x.h; }); }, c: function (r) { return avg(r, function (x) { return x.h; }); } }
       ],
-      cards: ['pair', 'dim0', 'todo', 'dim1', 'main', 'dim2'], pair: [['แจ้งเข้ามา', 'Opened'], ['ปิดแล้ว', 'Closed']]
+      cards: ['todo', 'pair', 'dim0', 'dim1', 'main', 'dim2'], keep: 2, pair: [['แจ้งเข้ามา', 'Opened'], ['ปิดแล้ว', 'Closed']]
     },
     kpidashboard: {
       icon: 'target', l: ['ตัวชี้วัด', 'KPIs'], still: 1,
@@ -527,6 +527,22 @@
       if (x.open !== true) return null; // ปิดแล้วแต่ไฟล์ไม่มีเวลา = ไม่รู้ ไม่นับ
       var u = x.el != null ? x.el : (now - x.rep) / HOUR; return { kind: k[0], target: t, used: u, ok: u <= t, done: false, left: t - u };
     }).filter(Boolean);
+  }
+
+  /* ── งานไอที ── ลำดับความเร่ง 0 ด่วนมาก … 4 ไม่ระบุ */
+  function itRank(p) { p = str(p); return !p ? 4 : /critical|urgent|emergency|\bp[01]\b|sev(erity)?[\s-]*1|สูงมาก|สูงสุด|ด่วนมาก|ด่วนที่สุด|วิกฤ/i.test(p) ? 0 : /high|\bp2\b|sev(erity)?[\s-]*2|สูง|ด่วน/i.test(p) && !/ไม่ด่วน/.test(p) ? 1 : /medium|normal|moderate|\bp3\b|sev(erity)?[\s-]*3|กลาง|ปกติ/i.test(p) ? 2 : 3; }
+  /* ชื่อที่ผูกการรับ/ปิดงานในเว็บไว้กับแถว · ไม่มีเลขที่แจ้ง = หัวข้อ + เวลาที่แจ้ง (เลขแถวใช้ไม่ได้ ไฟล์ใหม่เรียงใหม่แล้วจะไปปิดเรื่องอื่น) */
+  function itKey(x) { return x.raw.__ev ? 'ev|' + x.raw.__ev : x.nid ? x.t + '|' + (x.start ? +x.start : '') : x.id; }
+  /* รับงาน/ปิดงานในเว็บ (rv.iw): ไฟล์ปิดแล้ว = ยึดไฟล์ · ไฟล์เปลี่ยนคนรับหลังกดรับ = ยึดไฟล์ */
+  function itWeb(m, W) {
+    var R = m.roles, late = null; W = W || {};
+    m.rows.forEach(function (x) {
+      var e = W[itKey(x)], c; if (!e) return; x.web = e;
+      if (e.w && x.who === (e.f || '')) { x.who = e.w; if (R.who) { x.dim.who = e.w; x.ov = (x.ov || []).concat(R.who.key); } }
+      c = e.c && x.open !== false && new Date(e.c); if (!c || isNaN(c) || x.start && c < x.start) return;
+      x.open = false; x.shut = true; x.end = c; x.fix = x.h = x.start ? (c - x.start) / HOUR : null; if (R.status) x.ov = (x.ov || []).concat(R.status.key); if (c <= m.now && (!late || c > late)) late = c;
+    });
+    if (late && m.dated && late > m.last) { m.last = late; m.span = mi(m.last) - mi(m.first) + 1; m.unit = (m.last - m.first) / DAY <= 45 ? 'd' : m.span > 36 ? 'y' : 'm'; }
   }
 
   /* ── เวลาทำการ ── cal = { from, to (ชั่วโมงของวัน เช่น 8.5), off(วันที่) = วันหยุด } · สัญญาที่รับแจ้งเฉพาะเวลาทำการนับ SLA เฉพาะช่วงนี้ */
@@ -905,5 +921,5 @@
   /* ใบรับรองช่าง: ใบที่หมดช้าสุดของแต่ละคน+ชื่อใบ */
   function certs(rows) { var o = {}; rows.forEach(function (x) { if (!x.who || !x.cexp) return; var k = x.who + '|' + x.cert; if (!o[k] || x.cexp > o[k].d) o[k] = { who: x.who, c: x.cert, d: x.cexp }; }); return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return a.d - b.d; }); }
 
-  return { hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
+  return { itRank: itRank, itKey: itKey, itWeb: itWeb, hrOff: hrOff, hrDays: hrDays, hrKey: hrKey, hrWeb: hrWeb, isoDay: isoDay, trained: trained, hrIn: hrIn, hrTurn: hrTurn, hrDue: hrDue, hrGap: hrGap, safeTier: safeTier, safeKey: safeKey, safeClose: safeClose, safeActs: safeActs, safeLate: safeLate, safeRates: safeRates, safeExp: safeExp, finBudget: finBudget, finChange: finChange, finRegular: finRegular, finAccounts: finAccounts, riskKey: riskKey, riskNow: riskNow, riskReviews: riskReviews, riskLevels: riskLevels, riskActs: riskActs, riskKris: riskKris, riskWatch: riskWatch, lawNotes: lawNotes, lawId: lawId, lawDates: lawDates, lawWatch: lawWatch, aging: aging, stepTimes: stepTimes, projects: projects, billOf: billOf, gapDays: gapDays, plus: plus, fine: fine, stockOf: stockOf, certs: certs, wavg: wavg, workHours: workHours, addWork: addWork, clock: clock, slaAlerts: slaAlerts, units: units, trips: trips, together: together, inspections: inspections, placeOf: placeOf, SPEC: SPEC, ORDER: ORDER, detect: detect, matchRoles: matchRoles, build: build, range: range, inRange: inRange, value: value, buckets: buckets, group: group, defaultPer: defaultPer, overdue: overdue, pmOnTime: pmOnTime, openOf: openOf, slaOf: slaOf, slaTarget: slaTarget, date: date, num: num, sum: sum, avg: avg, dayStart: dayStart, dayEnd: dayEnd, DAY: DAY, HOUR: HOUR };
 });

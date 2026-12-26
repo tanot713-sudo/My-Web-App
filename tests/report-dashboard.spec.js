@@ -850,6 +850,53 @@ test('แดชบอร์ดบุคคล: ตั้งเป้า สิ�
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+const ITH = ['เลขที่แจ้ง', 'หัวข้อ', 'ระบบ', 'ประเภทปัญหา', 'ความสำคัญ', 'สถานะ', 'วันที่แจ้ง', 'วันที่ปิด', 'ผู้รับผิดชอบ'];
+/* ตอนนี้ = 10 ต.ค. 2026 10:00 · T4 เกินเวลา 1 ชม. (สูง 8 ชม.) · T5 ด่วนมากเหลือ 1 ชม. ไม่มีคนรับ · T6 ต่ำยังไม่เร่ง */
+const IT = (d) => [ITH, ['T1', 'เน็ตหลุดชั้น 1', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'ปิดแล้ว', d(9, 20, 9), d(9, 20, 12), 'ลับเอ'], ['T2', 'เน็ตหลุดชั้น 2', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'ปิดแล้ว', d(9, 25, 9), d(9, 25, 19), 'ลับเอ'], ['T3', 'พิมพ์ไม่ออก', 'เครื่องพิมพ์', 'พิมพ์ไม่ออก', 'ต่ำ', 'ปิดแล้ว', d(8, 3, 14), d(8, 4, 14), 'ลับบี'],
+  ['T4', 'เน็ตหลุดคลัง', 'อินเทอร์เน็ต', 'เชื่อมต่อไม่ได้', 'สูง', 'เปิด', d(10, 10, 1), null, 'ลับบี'], ['T5', 'บัญชีเข้าไม่ได้', 'ระบบบัญชี', 'เข้าใช้ไม่ได้', 'ด่วนมาก', 'เปิด', d(10, 10, 7), null, null], ['T6', 'หมึกจาง', 'เครื่องพิมพ์', 'หมึกจาง', 'ต่ำ', 'เปิด', d(10, 9, 9), null, 'ลับเอ']];
+const itAt = (m, d, h) => new Date(2026, m - 1, d, h);
+
+test('งานไอที: ลำดับความเร่ง รับและปิดงานในเว็บ และยึดไฟล์เมื่อไฟล์เปลี่ยน', () => {
+  expect(['P1', 'ด่วนมาก', 'High', 'ด่วน', 'P3', 'ปกติ', 'Low', 'ไม่ด่วน', ''].map(M.itRank)).toEqual([0, 0, 1, 1, 2, 2, 3, 3, 4]);
+  const now = itAt(10, 10, 10), mk = (r) => tbl(r, null, now), by = (m, id) => m.rows.find((x) => x.id === id); let m = mk(IT(itAt)); expect(m.tpl).toBe('itops'); expect(m.kpis.map((k) => [k.id, M.value(m, k, m.rows, null)])).toEqual([['open', 3], ['jobs', 6], ['crit', 1], ['done', 3]]);
+  const W = { T4: { w: 'ซี', f: 'ลับบี', c: itAt(10, 10, 9).toISOString() }, T5: { w: 'ดี', f: '' }, T1: { c: itAt(10, 10, 9).toISOString() } }; M.itWeb(m, W);
+  expect([by(m, 'T4').open, by(m, 'T4').fix, by(m, 'T4').who, by(m, 'T5').who, by(m, 'T5').open]).toEqual([false, 8, 'ซี', 'ดี', true]); expect(by(m, 'T1').fix).toBe(3); // ไฟล์ปิดแล้ว ยึดเวลาในไฟล์
+  const r = IT(itAt); r[4][8] = 'อี'; m = mk(r); M.itWeb(m, W); expect(by(m, 'T4').who).toBe('อี');
+  /* เวลาปิดก่อนเวลาที่แจ้ง = ไม่ใช้ · ไม่มีเลขที่แจ้ง ผูกด้วยหัวข้อและเวลา ไม่ใช่เลขแถว */
+  m = mk(IT(itAt)); M.itWeb(m, { T4: { c: itAt(10, 9, 1).toISOString() } }); expect(by(m, 'T4').open).toBe(true);
+  const q = IT(itAt).map((x, i) => (i ? [null].concat(x.slice(1)) : x)), k = M.itKey(mk(q).rows[3]); q.splice(1, 1); expect(M.itKey(mk(q).rows[2])).toBe(k);
+});
+
+test('แดชบอร์ดงานไอที: ตั้งเวลาแก้ แจ้ง รับ ปิดงาน ไม่หายหลังอัปเดตไฟล์ และฉบับผู้บริหารไม่มีชื่อ', async ({ page }) => {
+  const u = (m, d, h) => new Date(Date.UTC(2026, m - 1, d, h)), errs = []; page.on('pageerror', (e) => errs.push(e.message));
+  await page.setViewportSize({ width: 390, height: 800 }); await page.clock.install({ time: u(10, 10, 3) }); await openSheet(page, 'งานไอที', IT(u));
+  const V = page.locator('#rdView'), T = page.locator('#rdSecs'), D = page.locator('#rvSide'), F = page.locator('dialog.dialog-form[open]'), ok = F.locator('[data-ok]'), kpi = (t) => V.locator('.rv-kpi').filter({ hasText: t }), card = (t) => V.locator('.card').filter({ has: page.locator('h2,h3', { hasText: t }) }), iw = () => page.evaluate(() => window.TanotDashboard.getState().rv.iw);
+  await expect(T.locator('[data-sec]')).toHaveText(['ภาพรวม', 'งานค้าง', 'เวลาแก้', 'ระบบที่มีปัญหา']); await expect(V.locator('.rv-li').first()).toContainText('บัญชีเข้าไม่ได้'); await expect(V).not.toContainText('เกิน 1 ชม.'); // ยังไม่ตั้งเวลา ไม่ตัดสินว่าเกิน
+  await T.locator('[data-sec="ft"]').click(); await expect(kpi('แก้ทันเวลา')).toHaveCount(0); await V.getByRole('button', { name: 'ตั้งเวลา' }).click(); await F.getByLabel('ด่วนมาก').fill('-1'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('มากกว่า 0');
+  await F.getByLabel('ด่วนมาก').fill('4'); await F.getByLabel('สูง').fill('8'); await F.getByLabel('ต่ำ').fill('72'); await F.getByLabel(/เป้าแก้ทันเวลา/).fill('90'); await ok.click();
+  await expect(kpi('แก้ทันเวลา')).toContainText('67'); await expect(kpi('แก้ทันเวลา')).toContainText('เป้า 90%'); await expect(V.locator('.ri-t tbody tr').nth(1)).toContainText('1 จาก 2');
+  await T.locator('[data-sec="tk"]').click(); await expect(kpi('เกินเวลาแล้ว')).toContainText('1'); const row = (t) => V.locator('.rv-li').filter({ hasText: t }); await expect(V.locator('.rv-li').first()).toContainText('เน็ตหลุดคลัง'); await expect(row('เน็ตหลุดคลัง')).toContainText('เกิน 1 ชม.'); await expect(row('บัญชีเข้าไม่ได้')).toContainText('ยังไม่มีคนรับ');
+  /* เตือน: T5 ครบ 11:00 เหลือจุด 90% (10:36) · T6 ครบ 12 ต.ค. 09:00 จุด 75% และ 90% · T4 เกินแล้วไม่เตือน */
+  await page.evaluate(() => { window.__p = []; window.TanotPush = { enabled: () => true, setReminders: (k, i) => { window.__p.push([k, i]); return Promise.resolve(); } }; window.TanotDashboard.rerender && window.TanotDashboard.rerender(); });
+  await T.locator('[data-sec="ov"]').click(); await T.locator('[data-sec="tk"]').click(); await V.locator('[data-a="bell"]').click(); const al = () => page.evaluate(() => { const r = window.__p[window.__p.length - 1]; return [r[0], r[1].map((i) => i.id)]; });
+  expect(await al()).toEqual(['report-it', ['T5|2', 'T6|1', 'T6|2']]); await V.locator('[data-a="bell"]').click(); expect(await al()).toEqual(['report-it', []]);
+  await T.locator('[data-sec="sy"]').click(); await expect(kpi('เสียซ้ำใน 30 วัน')).toContainText('1'); await V.locator('[data-a="itrep"]').click(); await expect(F.locator('[data-row]')).toHaveCount(3); await page.keyboard.press('Escape');
+  /* แจ้งใหม่ รับงาน ปิดงาน เปิดใหม่ */
+  await T.locator('[data-sec="tk"]').click(); await V.getByRole('button', { name: 'แจ้งปัญหา' }).click(); await F.getByLabel('เรื่องอะไร').fill('จอดับ'); await ok.click(); await expect(F.locator('.form-msg')).toContainText('เลือกความสำคัญ'); await F.getByLabel('ความสำคัญ').selectOption('สูง'); await ok.click(); await expect(row('จอดับ')).toContainText('เหลือ 8 ชม.');
+  await row('บัญชีเข้าไม่ได้').click(); await D.getByRole('button', { name: 'รับงาน' }).click(); await F.getByLabel('ผู้รับผิดชอบ').fill('ลับซี'); await ok.click(); await expect(D).toContainText('ลับซี');
+  await D.getByRole('button', { name: 'ปิดงาน' }).click(); await F.getByLabel('แก้อย่างไร').fill('รีเซ็ตรหัส'); await ok.click(); await expect(D.getByRole('button', { name: 'เปิดงานใหม่' })).toBeVisible(); await expect(D).toContainText('รีเซ็ตรหัส'); await page.keyboard.press('Escape'); await expect(row('บัญชีเข้าไม่ได้')).toHaveCount(0);
+  await row('จอดับ').click(); await D.getByRole('button', { name: 'ปิดงาน' }).click(); await ok.click(); await D.getByRole('button', { name: 'เปิดงานใหม่' }).click(); await expect(D.getByRole('button', { name: 'ปิดงาน' })).toBeVisible(); await page.keyboard.press('Escape'); expect(Object.keys(await iw())).toEqual(['T5']);
+  await page.evaluate(() => { window.TanotDashboard.getState().fileName = 'เก่า.xlsx'; }); await page.setInputFiles('#updateInput', xl('ใหม่.xlsx', IT(u))); await page.getByRole('button', { name: 'อัปเดต', exact: true }).click(); await expect.poll(() => page.evaluate(() => window.TanotDashboard.getState().fileName)).toBe('ใหม่.xlsx'); await T.locator('[data-sec="tk"]').click(); await expect(row('จอดับ')).toHaveCount(1); await expect(row('บัญชีเข้าไม่ได้')).toHaveCount(0); await expect(row('เน็ตหลุดคลัง')).toHaveCount(1);
+  await expect(page.locator('#viewTabs [data-view="client"]')).toHaveText('ฉบับผู้บริหาร'); await page.click('#viewTabs [data-view="client"]'); const C = page.locator('#rcView'); await expect(C).toContainText('เรื่องที่ต้องเร่ง'); await expect(C).toContainText('แจ้งเข้ามา 7 เรื่อง'); await expect(C).not.toContainText('ลับ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  for (const en of [false, true]) {
+    await openSheet(page, 'ตัวอย่าง', (await page.evaluate((e) => window.ReportIt.sample(e).map((r) => r.map((v) => (v instanceof Date ? { $d: +v } : v))), en)).map((r) => r.map((v) => (v && v.$d ? new Date(v.$d) : v)))); await page.click('#viewTabs [data-view="dashboard"]');
+    await expect(T.locator('button')).toHaveCount(4); await expect(kpi('ยังไม่ปิด').first()).toContainText('2'); await T.locator('[data-sec="sy"]').click(); await expect(V.locator('[data-a="itrep"]')).toHaveCount(1); await expect(V.locator('.ri-hm')).toHaveCount(1); await T.locator('[data-sec="ov"]').click();
+  }
+  await page.goto('/report-dashboard.html'); await page.locator('#templateDlTitle').click(); const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.template-dl-btn').filter({ hasText: 'IT' }).click()]);
+  expect(await page.evaluate((b) => { const s = XLSX.read(b, { type: 'base64' }).Sheets['งานไอที']; return [s.A1.v, s.F2.w]; }, require('fs').readFileSync(await dl.path()).toString('base64'))).toEqual(['เลขที่แจ้ง', '16/09/2026 09:00']); expect(errs).toEqual([]);
+});
+
 const RKH = ['ประเภทรายการ', 'รหัสความเสี่ยง', 'ความเสี่ยง', 'รายการ', 'ประเภทความเสี่ยง', 'ความรุนแรง', 'โอกาสเกิด', 'ความรุนแรงหลังมีมาตรการ', 'โอกาสหลังมีมาตรการ', 'มาตรการ', 'ผู้รับผิดชอบ', 'สถานะ', 'วันที่พบ', 'วันทบทวน', 'กำหนดเสร็จ', 'ความคืบหน้า', 'งบมาตรการ', 'มูลค่าความเสียหาย', 'ค่าปัจจุบัน', 'ค่าเฝ้าระวัง', 'ค่าที่รับได้'];
 const rkRow = (o) => RKH.map((h) => (o[h] === undefined ? null : o[h]));
 const RK = [RKH,
