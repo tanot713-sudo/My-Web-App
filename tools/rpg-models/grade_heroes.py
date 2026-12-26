@@ -1,4 +1,4 @@
-"""ปรับแสงชีทตัวผู้เล่นให้อ่านออกบนฉาก โดยไม่เรนเดอร์ใหม่: ยกเงากับโทนกลาง + ขอบรับแดดบาง ๆ ด้านซ้ายบน (ทิศเดียวกับแสงของฉาก)
+"""ปรับแสงชีทตัวผู้เล่นให้อ่านออกบนฉาก โดยไม่เรนเดอร์ใหม่: ย้อมเสื้อชุดเริ่มต้นให้แยกจากผิว ยกเงากับโทนกลาง + ขอบรับแดดบาง ๆ ด้านซ้ายบน (ทิศเดียวกับแสงของฉาก)
 
 รูปทรง ตำแหน่งเฟรม และไฟล์ .json ไม่เปลี่ยน · อ่านเฟรมดิบจากแคชของ render_sprites.py (--cache) จึงไม่เสียคุณภาพซ้ำซ้อน
 ใช้: python tools/rpg-models/grade_heroes.py --cache E:/rpg-build/out/game/cache2 [--only f_base_sword] [--out assets/rpg/sprites/hero]
@@ -10,9 +10,20 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
 LUMA = np.array([0.2126, 0.7152, 0.0722], np.float32)
+
+
+def redye(rgba):
+    """ชุดเริ่มต้น f_base_*: ผ้าส้มใกล้สีผิว → แดงครั่งเข้ม · แยกจากผิวด้วยเฉดสี (ผ้า < 16° ผิว > 20°) ลายพับและรูปทรงคงเดิม"""
+    c = rgba[:, :, :3]
+    hi, lo = c.max(2), c.min(2)
+    span = np.maximum(hi - lo, 1e-4)
+    hue = 60 * (c[:, :, 1] - c[:, :, 2]) / span
+    k = np.clip((17.5 - hue) / 4, 0, 1) * np.clip((span / np.maximum(hi, 1e-4) - 0.4) / 0.1, 0, 1) * (c[:, :, 0] >= hi)
+    new = np.array([0.5, 0.155, 0.15], np.float32) * ((c @ LUMA) / 0.48)[:, :, None] ** 0.7
+    k = (k * np.clip(hi / 0.25, 0, 1))[:, :, None]  # เงามืดในผมไม่ย้อม
+    return np.dstack([c + (new - c) * k, rgba[:, :, 3]])
 
 
 def grade(rgba, gamma, sat, rim):
@@ -34,6 +45,8 @@ def grade(rgba, gamma, sat, rim):
 
 
 def main():
+    from PIL import Image  # Blender ไม่มี PIL แต่ render_sprites.py ใช้ grade() ร่วมกัน
+
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache", required=True)
     ap.add_argument("--out", default="assets/rpg/sprites/hero")
@@ -53,6 +66,8 @@ def main():
         sheet = np.zeros((size["h"], size["w"], 4), np.float32)
         for name, f in m["frames"].items():
             src = np.asarray(Image.open(Path(a.cache) / f"{name}_{m['frame']}.png").convert("RGBA"), np.float32) / 255
+            if jf.stem.startswith("f_base_"):
+                src = redye(src)
             p, q = f["frame"], f["spriteSourceSize"]
             sheet[p["y"] : p["y"] + p["h"], p["x"] : p["x"] + p["w"]] = grade(src, a.gamma, a.sat, a.rim)[q["y"] : q["y"] + q["h"], q["x"] : q["x"] + q["w"]]
         sheet[sheet[:, :, 3] < 0.004] = 0

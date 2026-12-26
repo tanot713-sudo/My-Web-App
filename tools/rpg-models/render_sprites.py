@@ -236,6 +236,11 @@ def sheet(a, rig, anims):
     clipped = [f"{k}_{d}_{i}" for (k, d, i), s in zip(names, shots) if max(s[0, :, 3].max(), s[-1, :, 3].max(), s[:, 0, 3].max(), s[:, -1, 3].max()) > 0.02]
     if clipped:
         print(f"เตือน: ล้นขอบเฟรม {len(clipped)} เฟรม: {', '.join(clipped[:8])}")
+    if a.grade:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from grade_heroes import grade
+
+        shots = [grade(im, *a.grade) for im in shots]
     out = Path(a.out).resolve()  # Blender เขียนภาพด้วยเส้นทางสัมพัทธ์ไม่ได้
     out.mkdir(parents=True, exist_ok=True)
     cols, frames, layout = sum(n for _, n, _ in anims), {}, [[k, n] for k, n, _ in anims]
@@ -327,6 +332,7 @@ def main():
     ap.add_argument("--engine", default="CYCLES", choices=("CYCLES", "EEVEE"))
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--quality", type=int, default=88)
+    ap.add_argument("--grade", type=float, nargs=3, metavar=("GAMMA", "SAT", "RIM"), help="ปรับแสงชุดเดียวกับชีทตัวผู้เล่น (มอนและบอสใช้ 0.95 1.12 0.2)")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust,face,face34")
     ap.add_argument("--pose", default="idle", help="ท่าของภาพนิ่ง ท่า:เฟรม เช่น atk_bow:7 (เฟรม = 1 + ลำดับ × ก้าว)")

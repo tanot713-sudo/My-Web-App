@@ -261,7 +261,7 @@ class Part:
 
 
 class Strands(Part):
-    """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน[, ความสว่าง (n, m)]), …] ในแกนโลก"""
+    """เส้นผม: ท่อสามเหลี่ยมปลายเรียวตามแนวเส้น · groups = [(แนวเส้น (n, m, 3), รัศมีโคน[, ความสว่าง (n, m)]), …] ในแกนโลก · ความสว่างให้เป็นสี (n, m, 3) ก็ได้"""
 
     def __init__(self, name, groups, material, bones, thick=1.0, carry=False):
         vs, fs, base, tone = [], [], 0, []
@@ -285,9 +285,9 @@ class Strands(Part):
             i = base + (np.arange(n)[:, None] * m + np.arange(m - 1)[None]).ravel() * 3
             fs += [np.stack((i + k, i + (k + 1) % 3, i + 3 + (k + 1) % 3, i + 3 + k), -1) for k in range(3)]
             base += n * m * 3
-            tone += [np.repeat(k.ravel(), 3) for k in glow]
+            tone += [np.repeat((k if k.ndim == 3 else np.repeat(k[..., None], 3, -1)).reshape(-1, 3), 3, 0) for k in glow]
         v, f = np.concatenate(vs), np.concatenate(fs)
-        self.bend, self.paint = np.full(len(v), 0.5), np.repeat(np.concatenate(tone)[:, None], 3, 1) if tone else None
+        self.bend, self.paint = np.full(len(v), 0.5), np.concatenate(tone) if tone else None
         self.sides = [(name, v, f, None, bones)]
         self.material, self.ratio, self.steps, self.exact = material, 1.0, 40, None
 
