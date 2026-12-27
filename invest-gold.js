@@ -30,69 +30,59 @@
     th: {
       delTitle: 'ลบ', rcKvNote: 'หมายเหตุ',
       crumbHome: 'การลงทุน', tabGold: 'ทองคำ', tabMarkets: 'ค่าเงิน & วัตถุดิบ',
-      pageTitle: 'ทองคำ — ราคาวันนี้ + วางแผนออมทอง', pageTitleMarkets: 'ค่าเงิน & วัตถุดิบ',
-      priceTitle: 'ราคาทองวันนี้ (บาท/บาททองคำ)',
-      barBuyLabel: 'ทองคำแท่ง — ราคาซื้อ', boughtUnit: '(คุณจ่าย)', barSellLabel: 'ทองคำแท่ง — ราคาขายคืน', receivedUnit: '(คุณได้รับ)',
-      jewelryBuyLabel: 'ทองรูปพรรณ — ราคาซื้อ', jewelrySellLabel: 'ทองรูปพรรณ — ราคาขายคืน',
+      pageTitle: 'ทองคำ', pageTitleMarkets: 'ค่าเงิน & วัตถุดิบ',
+      
+      barBuyLabel: 'ทองแท่ง ซื้อ', barSellLabel: 'ทองแท่ง ขายคืน',
+      jewelryBuyLabel: 'รูปพรรณ ซื้อ', jewelrySellLabel: 'รูปพรรณ ขายคืน',
       goldThStatusDefault: 'กำลังดึงราคาทองวันนี้…', refreshPriceBtn: 'รีเฟรชราคา',
-      verdictTitle: 'ถูก/แพงตอนนี้ไหม',
+      worthIt: 'น่าซื้อไหม', toolsHead: 'เพิ่มเติม', manualTitle: 'กรอกราคาเอง', lotHead: 'รายการที่ซื้อ', buyBtn: 'ซื้อ', sellBtn: 'ขาย',
+      pxBar: 'ทองแท่ง ขายคืน {s}', pxJew: 'รูปพรรณ {b} ขายคืน {s}', heldQty: 'ถืออยู่', heldPaid: 'จ่ายไป', heldValue: 'ขายคืนได้', heldPl: 'กำไร', heldLoss: 'ขาดทุน', noPrice: 'ยังไม่มีราคา',
       gSrcBadgeDefault: 'กำลังตรวจแนวโน้ม…', gVerdictLoadingDefault: 'กำลังโหลด…', chipLoadingDefault: 'กำลังโหลด…',
-      techDetailsSummary: 'ดูรายละเอียดทางเทคนิค (USD/ออนซ์ ไม่ต้องเข้าใจก็ได้)',
+      techDetailsSummary: 'รายละเอียดทางเทคนิค',
       gPriceUsdLabel: 'ราคาทองโลกตอนนี้', unitUsdOz: '(USD/ออนซ์)', gHiUsdLabel: 'สูงสุดของรอบ', gLoUsdLabel: 'ต่ำสุดของรอบ', manualEvalBtn: 'ประเมินจากราคานี้',
-      dcaTitle: 'วางแผนออมทอง (DCA)',
-      dcaPmtLabel: 'ออมเดือนละ', unitBaht: '(บาท)', dcaUnitLabel: 'หน่วยที่แสดงผล', unitBahtGold: 'บาททองคำ', unitGram: 'กรัม',
-      dcaYearsLabel: 'วางแผนล่วงหน้า', unitYears: '(ปี)', dcaStartLabel: 'ราคาทองเริ่มต้น', unitBahtPerBahtGold: '(บาท/บาททองคำ)', dcaStartPh: 'รอราคาวันนี้…',
-      dcaCagrLabel: 'สมมติราคาทองโตเฉลี่ย', unitPctYear: '(%/ปี)', calcPlanBtn: 'คำนวณแผน',
-      dcaContribLabel: 'เงินที่ลงทั้งหมด', dcaWeightLabel: 'น้ำหนักทองที่สะสมได้', dcaValueLabel: 'มูลค่าประมาณสิ้นแผน', dcaGainLabel: 'กำไรจากราคาที่เปลี่ยน',
-      chartValue: 'มูลค่ารวม', chartCost: 'เงินที่ใส่ (ต้นทุน)', viewYearTableSummary: 'ดูตารางรายปี',
-      ddTitle: 'ตลาดย่อ = โอกาสเติมทอง (ทางเลือก)', gdNowLabel: 'ราคาทองตอนนี้', gdNowPh: 'รอราคาวันนี้…',
-      gdAthLabel: 'จุดสูงสุดที่เคยเห็น (ATH)', gdAthPh: 'กรอกเอง', ddBtn: 'ดูคำแนะนำ',
-      tr10m: 'ย่อเล็ก', tr20m: 'ย่อแรง', tr30m: 'ย่อหนักมาก',
-      logTitle: 'สมุดทองของฉัน',
-      lgTypeLabel: 'ชนิด', typeBar: 'ทองคำแท่ง', typeJewelry: 'ทองรูปพรรณ', lgUnitLabel: 'หน่วย',
-      gPriceUsdPh: 'เช่น 2650', barBuyPh: 'เช่น 70950', barSellPh: 'เช่น 70850', jewelryBuyPh: 'เช่น 71950', jewelrySellPh: 'เช่น 69523',
-      lgAmtLabel: 'เงินที่จ่าย', lgAmtPh: 'เช่น 35000', lgPriceLabel: 'ราคา/หน่วยที่ซื้อ', lgPricePh: 'เช่น 70950', lgAddBtn: 'เพิ่ม',
+      dcaTitle: 'แผนออมทอง', assumeTitle: 'สมมติฐาน',
+      dcaPmtLabel: 'ออมเดือนละ', unitBaht: '(บาท)', dcaUnitLabel: 'แสดงเป็น', unitBahtGold: 'บาททองคำ', unitGram: 'กรัม',
+      dcaYearsLabel: 'ระยะเวลา', unitYears: '(ปี)', dcaStartLabel: 'ราคาทองเริ่มต้น', unitBahtPerBahtGold: '(บาท)', dcaStartPh: 'รอราคาวันนี้…',
+      dcaCagrLabel: 'ราคาโตเฉลี่ย', unitPctYear: '(%/ปี)', calcPlanBtn: 'คำนวณแผน',
+      dcaContribLabel: 'เงินที่ใส่', dcaWeightLabel: 'ทองที่ได้', dcaValueLabel: 'มูลค่าปลายทาง', dcaGainLabel: 'กำไร',
+      chartValue: 'กำไร', chartCost: 'เงินที่ใส่', viewYearTableSummary: 'ตารางรายปี',
+      ddTitle: 'ซื้อเพิ่มตอนราคาย่อ', gdNowLabel: 'ราคาทองตอนนี้', gdNowPh: 'รอราคาวันนี้…',
+      gdAthLabel: 'จุดสูงสุด', gdAthPh: 'กรอกเอง', ddBtn: 'ดูคำแนะนำ',
+      
+      typeBar: 'ทองคำแท่ง', typeJewelry: 'ทองรูปพรรณ',       gPriceUsdPh: 'เช่น 2650', barBuyPh: 'เช่น 70950', barSellPh: 'เช่น 70850', jewelryBuyPh: 'เช่น 71950', jewelrySellPh: 'เช่น 69523',
+      
       lgEmptyDefault: 'ยังไม่มีรายการ',
-      factorsSummary: 'ปัจจัยที่มีผลต่อราคาทองคำ', factDirectH: 'ปัจจัยทางตรง',
-      factRealB: 'อัตราดอกเบี้ยที่แท้จริง (real rates)', factRealRest: ' — ทองไม่ให้ดอกเบี้ย/ปันผล ยิ่งดอกเบี้ยจริงสูง ยิ่งไม่จูงใจให้ถือทองเทียบกับพันธบัตร',
-      factUsdB: 'ค่าเงินดอลลาร์สหรัฐฯ', factUsdRest: ' — ทองตั้งราคาเป็นดอลลาร์ ดอลลาร์แข็งมักกดราคาทอง (ผกผันกัน)',
-      factTnxB: 'ดอกเบี้ยพันธบัตรสหรัฐฯ 10 ปี', factTnxRest: ' — ใช้ประกอบดูทิศทางดอกเบี้ยคร่าวๆ (ไม่ใช่ real rate โดยตรง)',
-      factCbB: 'การซื้อทองสำรองของธนาคารกลาง', factCbRest: ' — ช่วงหลังหลายประเทศ (โดยเฉพาะตลาดเกิดใหม่) ซื้อทองสะสมทุนสำรองต่อเนื่อง เป็นแรงหนุนราคาระยะยาว',
-      factInfB: 'การคาดการณ์เงินเฟ้อ', factInfRest: ' — ทองมักถูกมองเป็นสินทรัพย์ป้องกันเงินเฟ้อ',
-      factIndirectH: 'ปัจจัยทางอ้อม',
-      factGeoB: 'ความเสี่ยงภูมิรัฐศาสตร์/สงคราม', factGeoRest: ' — ความไม่แน่นอนสูงมักดันให้คนหันมาถือทองเป็นสินทรัพย์ปลอดภัย (safe haven)',
-      factRecB: 'ความกลัวเศรษฐกิจถดถอย', factRecRest: ' — สัญญาณเศรษฐกิจอ่อนแอมักหนุนความต้องการถือสินทรัพย์ปลอดภัย',
-      factVolB: 'ความผันผวนตลาดหุ้น', factVolRest: ' — ตลาดหุ้นผันผวน/ร่วงแรง มักมีเงินบางส่วนไหลเข้าทอง',
-      factCcB: 'วิกฤตค่าเงิน/เงินทุนไหลออก', factCcRest: ' — ในประเทศตลาดเกิดใหม่ ทองมักเป็นที่พักเงินยามค่าเงินท้องถิ่นผันผวนหนัก',
+      factUsdB: 'ดัชนีดอลลาร์',
+      factTnxB: 'พันธบัตรสหรัฐ 10 ปี',
       whyCheapRange: 'ราคาอยู่ช่วงถูกเทียบ 3 เดือน', whyExpensiveRange: 'ราคาอยู่ช่วงแพงเทียบ 3 เดือน',
       whyRsiLow: 'แรงขายเริ่มคลาย (RSI ต่ำ กำลังฟื้น)', whyRsiHigh: 'ราคาร้อนแรงเกินไป (RSI สูง เสี่ยงย่อ)',
       whyMomUp: 'โมเมนตัมเริ่มกลับเป็นบวก', whyMomDn: 'โมเมนตัมเริ่มอ่อนลง',
       whyUptrend: 'ยังอยู่ในแนวโน้มขึ้น', whyDowntrend: 'อยู่ใต้เส้นแนวโน้ม (ขาลง/พักตัว)',
       whyBbLow: 'ราคาแตะกรอบล่าง (มักเป็นจังหวะเด้ง)', whyBbHigh: 'ราคาชนกรอบบน', whyNeutral: 'ราคาอยู่กลางกรอบ ยังไม่มีสัญญาณชัด',
-      vInterestingGold: 'น่าสนใจ — ราคาทองอยู่ในโซนถูกเทียบแนวโน้ม', vCarefulGold: 'ระวัง — ราคาทองแพงเทียบแนวโน้ม', vMidGold: 'กลางๆ — ยังไม่มีจังหวะเด่น',
+      vInterestingGold: 'ราคาค่อนข้างถูก', vCarefulGold: 'ราคาค่อนข้างแพง', vMidGold: 'ราคากลางๆ',
       whyCheapPct: 'ราคาอยู่ค่อนไปทางถูกของรอบ (~{pct}% ของช่วง ต่ำ→สูง)', whyExpensivePct: 'ราคาอยู่ค่อนไปทางแพงของรอบ (~{pct}% ของช่วง ต่ำ→สูง)', whyMidPct: 'ราคาอยู่กลางกรอบ (~{pct}% ของช่วง ต่ำ→สูง)',
       goldThFetching: 'กำลังดึงราคาทองวันนี้…', manualEnterAll: 'กำลังกรอกราคาเอง… กรอกให้ครบทั้ง 4 ช่องเพื่อใช้งาน',
       badgeManualText: 'กรอกเอง', manualUsedStatus: 'ใช้ราคาที่กรอกเองแล้ว', badgeManualUsedText: 'ใช้ราคาที่กรอกเอง',
-      fetchSuccess: 'ดึงราคาสำเร็จ',
+      fetchSuccess: '',
       badgeRealLive: 'ราคาสด', badgeRealLiveUpdated: ' · ปรับปรุง {date} {time}',
       badgeStaleCache: 'ดึงสดไม่ได้ — ใช้ราคาที่บันทึกไว้ ({age})', statusStaleCache: 'ดึงสดไม่ได้ตอนนี้ — ใช้ราคาที่บันทึกไว้',
       statusFetchFailNoCache: 'ดึงราคาทองอัตโนมัติไม่ได้ตอนนี้ — กรอกเองในช่องด้านบน หรือลองรีเฟรชอีกครั้ง',
-      badgeIntlTrend: 'แนวโน้มจากราคาทองคำโลก (GC=F)', badgeStaleSuffix: ' · ล่าสุด {age}', badgeDaysSuffix: ' · {days} วัน',
+      badgeIntlTrend: 'ทองคำโลก', badgeStaleSuffix: ' · ล่าสุด {age}', badgeDaysSuffix: ' · {days} วัน',
       badgeManualEval: 'ประเมินจากราคาที่กรอกเอง', badgeFetchFail: 'ดึงแนวโน้มราคาทองโลกไม่ได้ตอนนี้ — กรอกด้านล่างเพื่อประเมินเอง', gVerdictNoData: 'ยังไม่มีข้อมูล',
       detEma20: 'เส้นเฉลี่ย 20 วัน (EMA20)', detEma50: 'เส้นเฉลี่ย 50 วัน (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'แนวรับล่าสุด', detResistance: 'แนวต้านล่าสุด', detAdx: 'ความแรงแนวโน้ม (ADX 14)', detAdxStrong: ' · แข็งแรง', detAdxWeak: ' · อ่อน', detNoData: '—',
       alertStartPrice: 'กรอกราคาทองเริ่มต้นให้ถูกต้อง (หรือรอราคาวันนี้โหลดก่อน แล้วลองอีกครั้ง)', alertPmt: 'กรอกเงินออมต่อเดือนให้ถูกต้อง',
-      dcaContribSub: '{amt} บาท/เดือน × {months} เดือน', dcaWeightAltGram: '≈ {v} บาททองคำ', dcaWeightAltBaht: '≈ {v} กรัม',
+      dcaWeightAltGram: '≈ {v} บาททองคำ', dcaWeightAltBaht: '≈ {v} กรัม',
       yrTableColYear: 'สิ้นปีที่', yrTableColContrib: 'เงินที่ใส่', yrTableColWeight: 'น้ำหนักสะสม', yrTableColValue: 'มูลค่า', yrRowLabel: 'ปีที่ {n}',
       unitGramShort: ' ก.', unitBahtGoldShort: ' บ.',
-      ddNearAth: 'ตอนนี้ราคาใกล้จุดสูงสุด (ย่อ {dd}%) — ออมปกติเดือนละ {base} พอ ไม่ต้องเร่งเติม',
-      ddNormal: 'ย่อลง <b>{dd}%</b> จากจุดสูงสุด — ยังถือว่าปกติ ออมตามแผนเดือนละ {base}',
-      ddTierMsg: 'ย่อลง <b>{dd}%</b> จากจุดสูงสุด — ตามกฎที่ตั้งไว้ อาจเพิ่มเงินซื้อเดือนนี้เป็น <b>×{mult}</b> ≈ <b>{amt}</b> (ถ้ามีเงินสำรอง)',
-      lgGroupSummaryGold: 'รวมซื้อ {amt} · {weight} บาททองคำ (≈ {gram} กรัม) · ต้นทุนเฉลี่ย {avg}/บาททองคำ',
-      lgGroupValueNow: ' · มูลค่าตอนนี้ {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
-      logThDate: 'วันที่', logThType: 'ชนิด', logThPaid: 'เงินที่จ่าย', logThPricePerUnit: 'ราคา/หน่วยที่ซื้อ', logThWeight: 'น้ำหนักที่ได้',
+      ddNearAth: 'ย่อ {dd}% · ออมตามแผน {base}/เดือน',
+      ddNormal: 'ย่อ <b>{dd}%</b> · ออมตามแผน {base}/เดือน',
+      ddTierMsg: 'ย่อ <b>{dd}%</b> · ตามกฎ ซื้อ <b>×{mult}</b> ≈ <b>{amt}</b>',
+      lgGroupSummaryGold: '{amt} · {weight} บาททองคำ ({gram} กรัม) · เฉลี่ย {avg}',
+      lgGroupValueNow: 'มูลค่า {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      logThDate: 'วันที่', logThType: 'ชนิด', logThPaid: 'เงินที่จ่าย', logThPricePerUnit: 'ราคา/หน่วย', logThWeight: 'น้ำหนัก',
       typeJewelryShort: 'รูปพรรณ', typeBarShort: 'แท่ง',
-      alertAmtPrice: 'กรอกเงินที่จ่ายและราคา/หน่วยที่ซื้อให้ถูกต้อง', chipFetchFail: '— ดึงไม่ได้ตอนนี้',
+      chipFetchFail: '— ดึงไม่ได้ตอนนี้',
       alertGPriceUsd: 'กรอกราคาทองโลกตอนนี้ก่อน', alertGHiLo: 'กรอกราคาสูงสุด/ต่ำสุดของรอบด้วยเพื่อประเมิน',
       aiSumTitle: 'สรุปราคาทองคำด้วย AI', aiSumBtn: 'สรุปให้หน่อย',
       needStockData: 'ยังไม่มีข้อมูลราคาให้สรุป — รอราคาทองโลกโหลด หรือกรอกเองแล้วประเมินก่อนนะครับ',
@@ -105,11 +95,11 @@
       ctxEma: 'เส้นเฉลี่ย 20 วัน: {e20}, เส้นเฉลี่ย 50 วัน: {e50}', ctxEmaUp: ' (ราคาอยู่เหนือเส้นเฉลี่ย — แนวโน้มขึ้น)', ctxEmaDn: ' (ราคาอยู่ใต้เส้นเฉลี่ย — แนวโน้มลง/พักตัว)',
       ctxSupport: 'แนวรับล่าสุด: {v}', ctxResistance: 'แนวต้านล่าสุด: {v}',
       ctxAdx: 'ความแรงแนวโน้ม (ADX): {v}', ctxAdxStrong: ' (แข็งแรง)', ctxAdxWeak: ' (อ่อน)',
-      rcTitle: 'ถ้าจะซื้อ ควรใส่เงินเท่าไร ตั้งขายที่ไหน',
-      rcCapitalLabel: 'เงินลงทุนทั้งพอร์ต (บาท)', rcCapitalPh: 'เช่น 300000',
-      rcRiskPctLabel: 'ยอมเสี่ยงต่อครั้ง', rcUnitPctPortfolio: '(% ของพอร์ต)',
-      rcEntryLabel: 'ราคาซื้อ (บาท/บาททองคำ)', rcEntryPh: '= ราคาวันนี้',
-      rcStopLabel: 'ราคาตัดขาดทุน (บาท/บาททองคำ)', rcStopPh: 'แนะนำอัตโนมัติ',
+      rcTitle: 'ซื้อได้เท่าไร',
+      rcCapitalLabel: 'เงินลงทุนทั้งพอร์ต', rcCapitalPh: 'เช่น 300000',
+      rcRiskPctLabel: 'ยอมเสี่ยงต่อครั้ง', rcUnitPctPortfolio: '(%)',
+      rcEntryLabel: 'ราคาซื้อ', rcEntryPh: '= ราคาวันนี้',
+      rcStopLabel: 'ราคาตัดขาดทุน', rcStopPh: 'แนะนำอัตโนมัติ',
       rcCalcBtn: 'คำนวณ',
       rcErrNeedEntry: 'กรอกราคาซื้อ (หรือรอราคาทองวันนี้โหลด) ก่อน',
       rcErrStop: 'ราคาตัดขาดทุนต้องต่ำกว่าราคาซื้อ',
@@ -117,8 +107,8 @@
       rcQtyLine: 'ควรซื้อได้ประมาณ <b>{qty} บาททองคำ</b> ใช้เงิน ≈ <b>{cost}</b>',
       rcKvIfWrong: 'ถ้าผิดทาง (แตะ Stop) เสียไม่เกิน', rcKvStop: 'ราคาตัดขาดทุน (Stop)',
       rcKvRr: 'ความคุ้ม (กำไรคาดหวัง : ความเสี่ยง) ถึงแนวต้าน (ประมาณจากแนวโน้มราคาทองโลก)',
-      checklistTitle: 'เช็กลิสต์ก่อนซื้อ — ควรซื้อไหม?',
-      chkSpotOnly: 'ยืนยันว่าซื้อทองจริง (ทองคำแท่ง/รูปพรรณ) ไม่ใช่สัญญาซื้อขายล่วงหน้า/มาร์จิ้น',
+      checklistTitle: 'ตรวจก่อนซื้อ',
+      chkSpotOnly: 'ซื้อทองจริง ไม่ใช่สัญญาล่วงหน้า/มาร์จิ้น',
       ynYes: 'ใช่', ynNo: 'ยัง', checkBtn: 'ตรวจเช็กลิสต์',
       chkTrendUp: 'อยู่ในแนวโน้มขึ้น (ราคาเหนือเส้นเฉลี่ย)', chkTrendDn: 'ยังไม่อยู่ในแนวโน้มขึ้น (ราคาใต้เส้นเฉลี่ย)',
       chkAdxSuffix: ' · ADX {v} {label}', chkAdxStrong: 'เทรนด์แข็งแรง', chkAdxWeak: 'เทรนด์อ่อน ควรระวัง',
@@ -139,69 +129,59 @@
     en: {
       delTitle: 'Delete', rcKvNote: 'Note',
       crumbHome: 'Investing', tabGold: 'Gold', tabMarkets: 'FX & Commodities',
-      pageTitle: "Gold — Today's Price + Savings Planner", pageTitleMarkets: 'FX & Commodities',
-      priceTitle: "Today's Gold Price (baht/baht-weight)",
-      barBuyLabel: 'Gold bar — buy price', boughtUnit: '(you pay)', barSellLabel: 'Gold bar — sell-back price', receivedUnit: '(you receive)',
-      jewelryBuyLabel: 'Gold jewelry — buy price', jewelrySellLabel: 'Gold jewelry — sell-back price',
+      pageTitle: "Gold", pageTitleMarkets: 'FX & Commodities',
+      
+      barBuyLabel: 'Bar, buy', barSellLabel: 'Bar, sell back',
+      jewelryBuyLabel: 'Jewelry, buy', jewelrySellLabel: 'Jewelry, sell back',
       goldThStatusDefault: "Fetching today's gold price…", refreshPriceBtn: 'Refresh price',
-      verdictTitle: 'Is it cheap or expensive right now',
+      worthIt: 'Worth buying?', toolsHead: 'More', manualTitle: 'Enter prices yourself', lotHead: 'Purchases', buyBtn: 'Buy', sellBtn: 'Sell',
+      pxBar: 'Gold bar, sell back {s}', pxJew: 'Jewellery {b}, sell back {s}', heldQty: 'You hold', heldPaid: 'Paid', heldValue: 'Sell-back value', heldPl: 'Profit', heldLoss: 'Loss', noPrice: 'No price yet',
       gSrcBadgeDefault: 'Checking trend…', gVerdictLoadingDefault: 'Loading…', chipLoadingDefault: 'Loading…',
-      techDetailsSummary: 'View technical details (USD/oz, no need to understand it)',
+      techDetailsSummary: 'Technical details',
       gPriceUsdLabel: 'Global gold price now', unitUsdOz: '(USD/oz)', gHiUsdLabel: 'Period high', gLoUsdLabel: 'Period low', manualEvalBtn: 'Assess from this price',
-      dcaTitle: 'Gold Savings Plan (DCA)',
-      dcaPmtLabel: 'Save per month', unitBaht: '(baht)', dcaUnitLabel: 'Display unit', unitBahtGold: 'Baht-weight', unitGram: 'Grams',
-      dcaYearsLabel: 'Plan ahead', unitYears: '(years)', dcaStartLabel: 'Starting gold price', unitBahtPerBahtGold: '(baht/baht-weight)', dcaStartPh: 'Loading price…',
-      dcaCagrLabel: 'Assumed average gold growth', unitPctYear: '(%/year)', calcPlanBtn: 'Calculate Plan',
-      dcaContribLabel: 'Total contributed', dcaWeightLabel: 'Gold weight accumulated', dcaValueLabel: 'Estimated value at plan end', dcaGainLabel: 'Gain from price change',
-      chartValue: 'Total value', chartCost: 'Money contributed (cost)', viewYearTableSummary: 'View year-by-year table',
-      ddTitle: 'Market dip = a chance to add gold (optional)', gdNowLabel: 'Gold price now', gdNowPh: 'Loading price…',
-      gdAthLabel: 'All-time high (ATH) seen', gdAthPh: 'Enter yourself', ddBtn: 'Get recommendation',
-      tr10m: 'Small dip', tr20m: 'Sharp dip', tr30m: 'Very heavy dip',
-      logTitle: 'My Gold Log',
-      lgTypeLabel: 'Type', typeBar: 'Gold bar', typeJewelry: 'Gold jewelry', lgUnitLabel: 'Unit',
-      gPriceUsdPh: 'e.g. 2650', barBuyPh: 'e.g. 70950', barSellPh: 'e.g. 70850', jewelryBuyPh: 'e.g. 71950', jewelrySellPh: 'e.g. 69523',
-      lgAmtLabel: 'Amount paid', lgAmtPh: 'e.g. 35000', lgPriceLabel: 'Price/unit paid', lgPricePh: 'e.g. 70950', lgAddBtn: 'Add',
+      dcaTitle: 'Gold savings plan', assumeTitle: 'Assumptions',
+      dcaPmtLabel: 'Save per month', unitBaht: '(baht)', dcaUnitLabel: 'Show in', unitBahtGold: 'Baht-weight', unitGram: 'Grams',
+      dcaYearsLabel: 'Period', unitYears: '(years)', dcaStartLabel: 'Starting gold price', unitBahtPerBahtGold: '(THB)', dcaStartPh: 'Loading price…',
+      dcaCagrLabel: 'Average growth', unitPctYear: '(%/year)', calcPlanBtn: 'Calculate Plan',
+      dcaContribLabel: 'Money in', dcaWeightLabel: 'Gold saved', dcaValueLabel: 'Final value', dcaGainLabel: 'Gain',
+      chartValue: 'Gain', chartCost: 'Money in', viewYearTableSummary: 'Yearly table',
+      ddTitle: 'Buying the dip', gdNowLabel: 'Gold price now', gdNowPh: 'Loading price…',
+      gdAthLabel: 'All-time high', gdAthPh: 'Enter yourself', ddBtn: 'Get recommendation',
+      
+      typeBar: 'Gold bar', typeJewelry: 'Gold jewelry',       gPriceUsdPh: 'e.g. 2650', barBuyPh: 'e.g. 70950', barSellPh: 'e.g. 70850', jewelryBuyPh: 'e.g. 71950', jewelrySellPh: 'e.g. 69523',
+      
       lgEmptyDefault: 'No entries yet',
-      factorsSummary: 'Factors That Affect the Gold Price', factDirectH: 'Direct factors',
-      factRealB: 'Real interest rates', factRealRest: ' — gold pays no interest/dividends, so higher real rates make holding gold less attractive versus bonds',
-      factUsdB: 'US dollar strength', factUsdRest: ' — gold is priced in dollars, a stronger dollar usually pushes the gold price down (inverse relationship)',
-      factTnxB: 'US 10-year treasury yield', factTnxRest: ' — used as a rough gauge of interest-rate direction (not a direct real rate)',
-      factCbB: 'Central bank gold reserve buying', factCbRest: ' — in recent years many countries (especially emerging markets) have continuously bought gold to build reserves, a long-term price support',
-      factInfB: 'Inflation expectations', factInfRest: ' — gold is often viewed as an inflation hedge',
-      factIndirectH: 'Indirect factors',
-      factGeoB: 'Geopolitical risk/war', factGeoRest: ' — high uncertainty usually pushes people toward gold as a safe haven asset',
-      factRecB: 'Recession fears', factRecRest: ' — weak economic signals usually boost demand for safe-haven assets',
-      factVolB: 'Stock market volatility', factVolRest: ' — when stock markets are volatile/falling sharply, some money usually flows into gold',
-      factCcB: 'Currency crises/capital outflows', factCcRest: ' — in emerging markets, gold is often a place to park money when the local currency is highly volatile',
+      factUsdB: 'Dollar index',
+      factTnxB: 'US 10-year yield',
       whyCheapRange: 'Price is in the cheap part of the 3-month range', whyExpensiveRange: 'Price is in the expensive part of the 3-month range',
       whyRsiLow: 'Selling pressure easing (RSI low, starting to recover)', whyRsiHigh: 'Price is overheated (RSI high, risk of a pullback)',
       whyMomUp: 'Momentum is turning positive', whyMomDn: 'Momentum is weakening',
       whyUptrend: 'Still in an uptrend', whyDowntrend: 'Below the trend line (downtrend/consolidation)',
       whyBbLow: 'Price is touching the lower band (often a bounce point)', whyBbHigh: 'Price is hitting the upper band', whyNeutral: 'Price is in the middle of the range, no clear signal yet',
-      vInterestingGold: 'Interesting — gold price is in a cheap zone relative to the trend', vCarefulGold: 'Careful — gold price is expensive relative to the trend', vMidGold: 'Neutral — no standout opportunity yet',
+      vInterestingGold: 'Relatively cheap', vCarefulGold: 'Relatively expensive', vMidGold: 'Mid-range',
       whyCheapPct: 'Price is toward the cheap end of the range (~{pct}% of low→high)', whyExpensivePct: 'Price is toward the expensive end of the range (~{pct}% of low→high)', whyMidPct: 'Price is in the middle of the range (~{pct}% of low→high)',
       goldThFetching: "Fetching today's gold price…", manualEnterAll: 'Entering price manually… fill in all 4 fields to use this',
       badgeManualText: 'Entered manually', manualUsedStatus: 'Now using the manually entered price', badgeManualUsedText: 'Using manually entered price',
-      fetchSuccess: 'Fetched price successfully',
+      fetchSuccess: '',
       badgeRealLive: 'Live price', badgeRealLiveUpdated: ' · updated {date} {time}',
       badgeStaleCache: 'Live fetch failed — using saved price ({age})', statusStaleCache: 'Live fetch failed right now — using the saved price',
       statusFetchFailNoCache: "Couldn't auto-fetch the gold price right now — enter it yourself in the fields above, or try refreshing again",
-      badgeIntlTrend: 'Trend from the global gold price (GC=F)', badgeStaleSuffix: ' · latest {age}', badgeDaysSuffix: ' · {days} days',
+      badgeIntlTrend: 'World gold', badgeStaleSuffix: ' · latest {age}', badgeDaysSuffix: ' · {days} days',
       badgeManualEval: 'Assessed from manually entered price', badgeFetchFail: "Couldn't fetch the global gold trend right now — enter it below to assess yourself", gVerdictNoData: 'No data yet',
       detEma20: '20-day MA (EMA20)', detEma50: '50-day MA (EMA50)', detRsi: 'RSI (14)', detMacd: 'MACD histogram',
       detSupport: 'Latest support', detResistance: 'Latest resistance', detAdx: 'Trend strength (ADX 14)', detAdxStrong: ' · strong', detAdxWeak: ' · weak', detNoData: '—',
       alertStartPrice: "Enter a valid starting gold price (or wait for today's price to load first, then try again)", alertPmt: 'Enter a valid monthly savings amount',
-      dcaContribSub: '{amt} baht/month × {months} months', dcaWeightAltGram: '≈ {v} baht-weight', dcaWeightAltBaht: '≈ {v} grams',
+      dcaWeightAltGram: '≈ {v} baht-weight', dcaWeightAltBaht: '≈ {v} grams',
       yrTableColYear: 'End of year', yrTableColContrib: 'Contributed', yrTableColWeight: 'Accumulated weight', yrTableColValue: 'Value', yrRowLabel: 'Year {n}',
       unitGramShort: ' g', unitBahtGoldShort: ' bw',
-      ddNearAth: 'The price is currently near its all-time high (dip {dd}%) — a normal saving of {base}/month is enough, no need to add extra',
-      ddNormal: 'Down <b>{dd}%</b> from the all-time high — still considered normal, save as planned at {base}/month',
-      ddTierMsg: 'Down <b>{dd}%</b> from the all-time high — per the rule you set, consider increasing this month\'s purchase to <b>×{mult}</b> ≈ <b>{amt}</b> (if you have reserve funds)',
-      lgGroupSummaryGold: 'Total bought {amt} · {weight} baht-weight (≈ {gram} grams) · average cost {avg}/baht-weight',
-      lgGroupValueNow: ' · current value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
+      ddNearAth: 'Down {dd}% · stay on plan, {base}/month',
+      ddNormal: 'Down <b>{dd}%</b> · stay on plan, {base}/month',
+      ddTierMsg: 'Down <b>{dd}%</b> · by the rule, buy <b>×{mult}</b> ≈ <b>{amt}</b>',
+      lgGroupSummaryGold: '{amt} · {weight} baht-weight ({gram} g) · avg {avg}',
+      lgGroupValueNow: 'Value {val} <b style="color:{color}">({sign}{pl}, {sign2}{pct}%)</b>',
       logThDate: 'Date', logThType: 'Type', logThPaid: 'Amount paid', logThPricePerUnit: 'Price/unit paid', logThWeight: 'Weight received',
       typeJewelryShort: 'Jewelry', typeBarShort: 'Bar',
-      alertAmtPrice: 'Enter a valid amount paid and price/unit', chipFetchFail: '— could not fetch right now',
+      chipFetchFail: '— could not fetch right now',
       alertGPriceUsd: 'Enter the current global gold price first', alertGHiLo: 'Enter the period high/low as well to assess',
       aiSumTitle: 'AI Gold Price Summary', aiSumBtn: 'Summarize It',
       needStockData: 'No price data to summarize yet — wait for the global gold price to load, or enter it manually and assess first',
@@ -214,11 +194,11 @@
       ctxEma: '20-day MA: {e20}, 50-day MA: {e50}', ctxEmaUp: ' (price above the MAs — uptrend)', ctxEmaDn: ' (price below the MAs — downtrend/consolidation)',
       ctxSupport: 'Latest support: {v}', ctxResistance: 'Latest resistance: {v}',
       ctxAdx: 'Trend strength (ADX): {v}', ctxAdxStrong: ' (strong)', ctxAdxWeak: ' (weak)',
-      rcTitle: 'If you buy, how much should you put in, and where should you sell',
-      rcCapitalLabel: 'Total capital (THB)', rcCapitalPh: 'e.g. 300000',
-      rcRiskPctLabel: 'Risk tolerance per purchase', rcUnitPctPortfolio: '(% of portfolio)',
-      rcEntryLabel: 'Purchase price (THB/baht-weight)', rcEntryPh: "= today's price",
-      rcStopLabel: 'Stop-loss price (THB/baht-weight)', rcStopPh: 'Auto-suggested',
+      rcTitle: 'How much to buy',
+      rcCapitalLabel: 'Total capital', rcCapitalPh: 'e.g. 300000',
+      rcRiskPctLabel: 'Risk tolerance per purchase', rcUnitPctPortfolio: '(%)',
+      rcEntryLabel: 'Buy price', rcEntryPh: "= today's price",
+      rcStopLabel: 'Stop price', rcStopPh: 'Auto-suggested',
       rcCalcBtn: 'Calculate',
       rcErrNeedEntry: "Enter the purchase price first (or wait for today's gold price to load)",
       rcErrStop: 'The stop-loss price must be below the purchase price',
@@ -226,8 +206,8 @@
       rcQtyLine: 'You could buy about <b>{qty} baht-weight of gold</b> using ≈ <b>{cost}</b>',
       rcKvIfWrong: 'If wrong (hits Stop), you lose no more than', rcKvStop: 'Stop-loss price (Stop)',
       rcKvRr: 'Reward:risk to resistance (approximated from the global gold trend)',
-      checklistTitle: 'Pre-purchase check — should you buy?',
-      chkSpotOnly: "Confirm you're buying real gold (bars/jewelry), not a futures contract/margin",
+      checklistTitle: 'Pre-buy check',
+      chkSpotOnly: "Physical gold, not futures/margin",
       ynYes: 'Yes', ynNo: 'Not yet', checkBtn: 'Check the checklist',
       chkTrendUp: 'In an uptrend (price above the moving average)', chkTrendDn: 'Not yet in an uptrend (price below the moving average)',
       chkAdxSuffix: ' · ADX {v} {label}', chkAdxStrong: 'strong trend', chkAdxWeak: 'weak trend, be careful',
@@ -270,7 +250,7 @@
   /* ── ราคาทองไทย (InvestCore.thaiGold) ── */
   /* ข้อความสถานะ/ป้ายราคาทองไทย: ส่งเป็นฟังก์ชัน (แปลใหม่ตอนสลับภาษา) หรือข้อความตรงๆ */
   var thStatusState = null, thBadgeFn = null;
-  function setGoldThStatus(msg, cls) { thStatusState = [msg, cls]; var el = $('goldThStatus'); el.textContent = typeof msg === 'function' ? msg() : msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
+  function setGoldThStatus(msg, cls) { thStatusState = [msg, cls]; var el = $('goldThStatus'); el.textContent = typeof msg === 'function' ? msg() : msg; el.className = 'mini' + (cls ? ' ' + cls : ''); }
   function setThBadge(fn) { thBadgeFn = fn; $('goldThBadge').textContent = fn(); }
   function fillGoldThFields(o) {
     $('barBuy').value = o.barBuyPrice.toFixed(2);
@@ -286,7 +266,7 @@
   function onManualPriceInput() {
     var b1 = num($('barBuy').value), b2 = num($('barSell').value), j1 = num($('jewelryBuy').value), j2 = num($('jewelrySell').value);
     var badge = $('goldThBadge'); badge.style.display = 'inline-block'; badge.className = 'badge wrap';
-    if (![b1, b2, j1, j2].every(isFinite)) { setThBadge(function () { return t('badgeManualText'); }); setGoldThStatus(function () { return t('manualEnterAll'); }); return; }
+    if (![b1, b2, j1, j2].every(isFinite)) { setThBadge(function () { return t('badgeManualText'); }); setGoldThStatus(function () { return t('manualEnterAll'); }); renderGoldLog(); return; }
     setThBadge(function () { return t('badgeManualUsedText'); });
     setGoldThStatus(function () { return t('manualUsedStatus'); }, 'ok');
     if (!$('dcaStart').value) $('dcaStart').value = b1.toFixed(2);
@@ -325,14 +305,13 @@
     } else if (meta.kind === 'manual') { el.className = 'badge wrap'; el.textContent = t('badgeManualEval'); }
     else { el.className = 'badge wrap'; el.textContent = t('badgeFetchFail'); }
     if (!a) {
-      $('gLight').className = 'light gray'; $('gBulb').textContent = ''; $('gBulb').style.background = 'var(--ome-text-3)';
+      $('gBulb').style.background = 'var(--ome-text-3)';
       $('gVerdict').textContent = t('gVerdictNoData'); $('gWhy').textContent = '';
       $('gDetailsBox').style.display = 'none'; $('aiSumCard').style.display = 'none';
       return;
     }
     var bulbColors = { green: 'var(--ome-ok)', yellow: 'var(--ome-warn)', red: 'var(--ome-err)' };
-    $('gLight').className = 'light ' + a.light;
-    $('gBulb').textContent = ''; $('gBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
+    $('gBulb').style.background = bulbColors[a.light] || 'var(--ome-text-3)';
     $('gVerdict').textContent = a.verdict; $('gWhy').textContent = a.why;
     if (a.det && !a.simple && isFinite(a.det.rsi)) {
       var d = a.det, rows = [
@@ -461,19 +440,7 @@
   var lastGoldChart = null;
   function drawGoldChart(r) {
     lastGoldChart = r;
-    var s = r.series, W = 640, H = 220, pad = 8, n = s.length, val = [], con = [], i;
-    if (!n) return;
-    for (i = 0; i < n; i++) { val.push(s[i].value); con.push(s[i].contrib); }
-    var max = Math.max(val[n - 1], con[n - 1]) || 1;
-    var x = function (k) { return pad + k / Math.max(1, n - 1) * (W - 2 * pad); };
-    var y = function (v) { return pad + (1 - v / max) * (H - 2 * pad); };
-    function path(a) { var d = '', k; for (k = 0; k < a.length; k++) d += (k ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(a[k]).toFixed(1) + ' '; return d; }
-    var area = path(val) + 'L' + x(n - 1).toFixed(1) + ' ' + y(0).toFixed(1) + ' L' + x(0).toFixed(1) + ' ' + y(0).toFixed(1) + ' Z';
-    var C = window.OmeChartTheme.get(), svg = '';
-    svg += '<path d="' + area + '" fill="' + C.series[3] + '" opacity="0.12"/>';
-    svg += '<path d="' + path(con) + '" fill="none" stroke="' + C.axis + '" stroke-width="1.6" stroke-dasharray="5 3"/>';
-    svg += '<path d="' + path(val) + '" fill="none" stroke="' + C.series[3] + '" stroke-width="2.4" stroke-linejoin="round"/>';
-    $('dcaChart').innerHTML = svg;
+    IC.planChart($('dcaChart'), r.series.map(function (x) { return { cost: x.contrib, value: x.value }; }), { cost: t('chartCost'), gain: t('chartValue') });
   }
   function dcaYearTable(r, unit) {
     var html = '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('yrTableColYear')) + '</th><th>' + esc(t('yrTableColContrib')) + '</th><th>' + esc(t('yrTableColWeight')) + '</th><th>' + esc(t('yrTableColValue')) + '</th></tr></thead><tbody>';
@@ -494,7 +461,6 @@
     $('dcaOut').style.display = 'block';
     var weightDisplay = unit === 'gram' ? r.weight * GRAM.bar : r.weight;
     $('dcaContrib').textContent = baht(r.contrib);
-    $('dcaContribSub').textContent = t('dcaContribSub', { amt: fmt0(pmt), months: months });
     $('dcaWeight').textContent = fmt(weightDisplay, 4) + ' ' + t(unit === 'gram' ? 'unitGram' : 'unitBahtGold').toLowerCase();
     $('dcaWeightSub').textContent = unit === 'gram' ? t('dcaWeightAltGram', { v: fmt(r.weight, 4) }) : t('dcaWeightAltBaht', { v: fmt(r.weight * GRAM.bar, 2) });
     $('dcaValue').textContent = baht(r.value);
@@ -521,9 +487,27 @@
   /* ── สมุดทองของฉัน (อ่านสด → แก้ → เขียน · ลบด้วย ts) ── */
   function loadGoldLog() { var a = IC.lsJson(LOG_KEY); return Array.isArray(a) ? a : []; }
   function editGoldLog(fn) { var a = loadGoldLog(); fn(a); IC.lsSet(LOG_KEY, a); }
+  /* ราคาบนสุด = ทองแท่งที่ร้านขายให้เรา + เปลี่ยนจากวันก่อน (cache:gold:th.prev) เมื่อราคาในช่องยังเป็นราคาที่ดึงมา */
+  function renderPrice() {
+    var p = {}; ['barBuy', 'barSell', 'jewelryBuy', 'jewelrySell'].forEach(function (k) { p[k] = num($(k).value); });
+    var c = IC.lsJson(Calc.GOLD_TH_KEY), prev = c && +c.barSellPrice === p.barSell && c.prev ? p.barSell - c.prev.bar : NaN;
+    $('px').textContent = baht(p.barBuy);
+    $('chg').textContent = prev ? (prev > 0 ? '+' : '\u2212') + baht(Math.abs(prev)) : ''; $('chg').className = 'delta ' + (prev > 0 ? 'up' : prev < 0 ? 'dn' : '');
+    $('pxBar').textContent = isFinite(p.barSell) ? t('pxBar', { s: baht(p.barSell) }) : ''; $('pxJew').textContent = isFinite(p.jewelryBuy) && isFinite(p.jewelrySell) ? t('pxJew', { b: baht(p.jewelryBuy), s: baht(p.jewelrySell) }) : '';
+  }
+  /* แถบที่ถือ: รวมแท่ง + รูปพรรณเป็นบาททองคำ มูลค่า = ราคาที่ร้านรับซื้อคืนของแต่ละชนิด · ขาดราคาของชนิดที่ถือ = ไม่คิดมูลค่า */
+  function renderHeld(groups, sell) {
+    var gs = [groups.bar, groups.jewelry], w = 0, amt = 0, val = 0;
+    [['bar', gs[0]], ['jewelry', gs[1]]].forEach(function (x) { if (x[1].weight > 0) { w += x[1].weight; amt += x[1].amt; val += x[1].weight * sell[x[0]]; } });
+    $('heldStrip').hidden = $('goldSell').hidden = !(w > 0);
+    if (!(w > 0)) return;
+    var ok = isFinite(val), pl = val - amt;
+    $('heldStrip').innerHTML = IC.cell(t('heldQty'), (+w.toFixed(4)).toLocaleString('en-US', { maximumFractionDigits: 4 }) + ' <small>' + esc(t('unitBahtGold')) + '</small>') + IC.cell(t('heldPaid'), baht(amt)) + IC.cell(t('heldValue'), ok ? baht(val) : '—', ok ? '' : esc(t('noPrice'))) +
+      IC.cell(t(ok && pl < 0 ? 'heldLoss' : 'heldPl'), !ok ? '—' : (pl >= 0 ? '+' : '\u2212') + baht(Math.abs(pl)), ok && amt > 0 ? (pl >= 0 ? '+' : '\u2212') + fmt(Math.abs(pl / amt * 100), 1) + '%' : '', !ok ? '' : pl >= 0 ? 'up' : 'dn');
+  }
   function renderGoldLog() {
     var log = loadGoldLog(), box = $('lgBox');
-    if (!log.length) { box.innerHTML = '<div class="log-empty">' + esc(t('lgEmptyDefault')) + '</div>'; return; }
+    renderPrice(); $('lotBox').hidden = !log.length;
     /* ราคารับซื้อ (ที่คุณได้รับ) ของแต่ละชนิดจากช่องราคาด้านบน */
     var sell = { bar: num($('barSell').value), jewelry: num($('jewelrySell').value) };
     var groups = { bar: { label: t('typeBar'), amt: 0, weight: 0 }, jewelry: { label: t('typeJewelry'), amt: 0, weight: 0 } };
@@ -531,6 +515,8 @@
       var key = r.type === 'jewelry' ? 'jewelry' : 'bar', g = groups[key];
       g.amt += +r.amt || 0; g.weight += toBahtWeight(+r.weight || 0, r.unit, key);
     });
+    renderHeld(groups, sell);
+    if (!log.length) { box.innerHTML = ''; return; }
     var html = '';
     ['bar', 'jewelry'].forEach(function (key) {
       var g = groups[key]; if (g.weight <= 0) return;
@@ -539,28 +525,18 @@
       html += '<div class="log-group-sub">' + esc(t('lgGroupSummaryGold', { amt: baht(g.amt), weight: fmt(g.weight, 4), gram: fmt(g.weight * GRAM[key], 2), avg: baht(avg) }));
       if (isFinite(sell[key])) {
         var val = g.weight * sell[key], pl = val - g.amt, pct = g.amt > 0 ? pl / g.amt * 100 : 0;
-        html += t('lgGroupValueNow', { val: baht(val), color: pl >= 0 ? 'var(--ome-ok-ink)' : 'var(--ome-err-ink)', sign: pl >= 0 ? '+' : '−', pl: baht(Math.abs(pl)), sign2: pct >= 0 ? '+' : '', pct: fmt(pct, 1) });
+        html += '<span style="display:block">' + t('lgGroupValueNow', { val: baht(val), color: pl >= 0 ? 'var(--ome-ok-ink)' : 'var(--ome-err-ink)', sign: pl >= 0 ? '+' : '−', pl: baht(Math.abs(pl)), sign2: pct >= 0 ? '+' : '', pct: fmt(pct, 1) }) + '</span>';
       }
       html += '</div>';
     });
-    html += '<div class="table-wrap"><table class="table right"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThType')) + '</th><th>' + esc(t('logThPaid')) + '</th><th>' + esc(t('logThPricePerUnit')) + '</th><th>' + esc(t('logThWeight')) + '</th><th></th></tr></thead><tbody>';
+    html += '<div class="table-wrap"><table class="table right ledger"><thead><tr><th>' + esc(t('logThDate')) + '</th><th>' + esc(t('logThType')) + '</th><th>' + esc(t('logThPaid')) + '</th><th>' + esc(t('logThPricePerUnit')) + '</th><th>' + esc(t('logThWeight')) + '</th><th></th></tr></thead><tbody>';
     log.forEach(function (r) {
       html += '<tr><td>' + IC.date(new Date(r.ts), { day: 'numeric', month: 'short', year: '2-digit' }) + '</td>' +
         '<td>' + esc(r.type === 'jewelry' ? t('typeJewelryShort') : t('typeBarShort')) + '</td><td>' + baht(r.amt) + '</td><td>' + fmt(r.price, 2) + '</td>' +
         '<td>' + fmt(r.weight, 4) + esc(r.unit === 'gram' ? t('unitGramShort') : t('unitBahtGoldShort')) + '</td>' +
         '<td><button class="btn sm ghost icon log-del" type="button" aria-label="' + esc(t('delTitle')) + '" data-ts="' + esc(r.ts) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-x"/></svg></button></td></tr>';
     });
-    box.innerHTML = html + '</tbody></table></div>';
-  }
-  function addGoldLog() {
-    var type = $('lgType').value, unit = $('lgUnit').value, amt = num($('lgAmt').value), price = num($('lgPrice').value);
-    if (!isFinite(amt) || amt <= 0 || !isFinite(price) || price <= 0) { alert(t('alertAmtPrice')); return; }
-    editGoldLog(function (a) {
-      var ts = Date.now(); while (a.some(function (r) { return r && r.ts === ts; })) ts++;
-      a.push({ type: type, unit: unit, amt: amt, price: price, weight: amt / price, ts: ts });
-    });
-    $('lgAmt').value = ''; $('lgPrice').value = '';
-    renderGoldLog();
+    box.innerHTML = html + '</tbody></table></div>'; IC.ledger(box);
   }
 
   /* ── ปัจจัยราคาทอง: DXY / ดอกเบี้ย 10 ปีสหรัฐฯ (quote ย่อ — แคช cache:q:*) ── */
@@ -586,13 +562,14 @@
     });
     $('dcaBtn').addEventListener('click', function () { doDCA(false); });
     $('gdBtn').addEventListener('click', doGoldDrawdown);
-    $('lgAdd').addEventListener('click', addGoldLog);
+    document.addEventListener('invest:buy', renderGoldLog);
     $('lgBox').addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.log-del'); if (!b) return;
       var ts = +b.getAttribute('data-ts');
       editGoldLog(function (a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] && a[i].ts === ts) a.splice(i, 1); });
       renderGoldLog();
     });
+    $('goldSell').addEventListener('click', function () { window.InvestBuy.sell({ kind: 'gold' }); });
     $('rcCalcBtn').addEventListener('click', doCalc);
     $('chkForm').addEventListener('click', function (e) {
       var btn = e.target.closest('.yn-btn'); if (!btn) return;
@@ -628,9 +605,9 @@
   }
 
   tabsCtl = IC.tabs({ el: $('goldTabs'), page: 'gold', def: 'gold', t: t,
-    tabs: [{ key: 'gold', labelKey: 'tabGold' }, { key: 'markets', labelKey: 'tabMarkets' }], onShow: onTab });
+    tabs: [{ key: 'gold', labelKey: 'tabGold', menu: true }, { key: 'markets', labelKey: 'tabMarkets', menu: true }], onShow: onTab });
   IC.subnav($('ivSubRow'), 'gold');
-  L.apply();
+  L.apply(); syncHead(); // L.apply เขียนหัวหน้าเป็นของแท็บแรกทับ
   IC.onLang(function () {
     L.apply(); IC.subnav($('ivSubRow'), 'gold'); syncHead();
     if (thStatusState) setGoldThStatus(thStatusState[0], thStatusState[1]);

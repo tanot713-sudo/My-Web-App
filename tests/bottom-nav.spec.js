@@ -105,7 +105,7 @@ test.describe('แผ่นเมนู', () => {
     await page.goto('/games.html');
     const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
     await page.goto('/invest.html');
-    sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
+    sub.push(...await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace(/\?go=\w+/, ''))));
     await page.goto('/apps.html'); // "งาน" ในแผ่นพาไปหน้านี้
     sub.push('apps.html', ...await page.locator('#appGrid a').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace('#open', ''))));
     await page.goto('/invest.html');
