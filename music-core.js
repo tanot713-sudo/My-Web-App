@@ -2,7 +2,8 @@
    โน้ต: c d e f g a b C (โดกลาง–โดสูง) ตามด้วยจำนวนจังหวะ เช่น e2 = มี 2 จังหวะ · ทุกเพลงเป็น 4/4
    ทำนอง: Mary Had a Little Lamb (Lowell Mason 1831) · Ode to Joy (Beethoven 1824) · Twinkle (Ah ! vous dirai-je, maman ค.ศ. 1761) หมดลิขสิทธิ์แล้วทั้งหมด
    สองมือ: r = มือขวา · l = มือซ้าย (ต่ำกว่ามือขวาหนึ่งช่วงคู่แปด c–b = 48–59 กุญแจฟา) · - = หยุด · แนวมือซ้ายเรียบเรียงเอง
-   มาริมบา: เพิ่ม D E F G (เสียงสูง) และ # b (เช่น f# = ฟาชาร์ป bb = ทีแฟลต) · Au clair de la lune (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Frère Jacques (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Jingle Bells (James Lord Pierpont 1857) หมดลิขสิทธิ์แล้ว */
+   มาริมบา: เพิ่ม D E F G (เสียงสูง) และ # b (เช่น f# = ฟาชาร์ป bb = ทีแฟลต) · Au clair de la lune (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Frère Jacques (เพลงพื้นบ้านฝรั่งเศส ศตวรรษที่ 18) · Jingle Bells (James Lord Pierpont 1857) หมดลิขสิทธิ์แล้ว
+   ไวโอลิน: สาย ซ เร ลา มี (55 62 69 76) เพลงเดิมย้ายไปคีย์เร/ซอลให้อยู่ในตำแหน่งนิ้วแรก · โน้ตตั้งแต่ 2 จังหวะต้องสีค้าง */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MusicCore = factory();
@@ -53,6 +54,19 @@
     { id: 'm08', th: 'Frère Jacques', en: 'Frère Jacques', tune: 'f g a f f g a f a bb C2 a bb C2 C.5 D.5 C.5 bb.5 a f C.5 D.5 C.5 bb.5 a f f c f2 f c f2', song: true },
     { id: 'm09', th: 'เขบ็ต', en: 'Eighth notes', tune: 'c.5 d.5 e.5 f.5 g2 g.5 a.5 b.5 C.5 D2 E.5 D.5 C.5 b.5 C2 g.5 f.5 e.5 d.5 c2' },
     { id: 'm10', th: 'Jingle Bells', en: 'Jingle Bells', tune: BELL + 'E D D E D2 G2 ' + BELL + 'G G F D C4', song: true }
+  ];
+  var STAR_D = 'd d a a b b a2 g g f# f# e e d2 a a g g f# f# e2 a a g g f# f# e2 d d a a b b a2 g g f# f# e e d2', BELL_G = 'b b b2 b b b2 b D g1.5 a.5 b4 C C C1.5 C.5 C b b b.5 b.5 ';
+  var VIOLIN = [
+    { id: 'v01', th: 'สายเร กับสายลา', en: 'Open D and A', tune: 'd2 d2 a2 a2 d d a a d2 a2' },
+    { id: 'v02', th: 'เร มี ฟาชาร์ป', en: 'Re Mi Fa sharp', tune: 'd e f#2 f# e d2 d e f# e d4' },
+    { id: 'v03', th: 'Mary Had a Little Lamb', en: 'Mary Had a Little Lamb', tune: 'f# e d e f# f# f#2 e e e2 f# a a2 f# e d e f# f# f# f# e e f# e d4', song: true },
+    { id: 'v04', th: 'ถึงสายลา', en: 'Up to the A string', tune: 'd e f# g a2 a2 a g f# e d4' },
+    { id: 'v05', th: 'Ode to Joy', en: 'Ode to Joy', tune: MARIMBA[5].tune, song: true },
+    { id: 'v06', th: 'ที โดชาร์ป เร', en: 'Ti Do sharp Re', tune: 'a b C#2 D2 C#2 a b C# D D C# b a' },
+    { id: 'v07', th: 'Twinkle Twinkle', en: 'Twinkle Twinkle', tune: STAR_D, song: true },
+    { id: 'v08', th: 'โดธรรมดา นิ้วกลางชิด', en: 'Do natural, close second finger', tune: 'g a b C D2 D2 D C b a g4' },
+    { id: 'v09', th: 'Frère Jacques', en: 'Frère Jacques', tune: 'g a b g g a b g b C D2 b C D2 D.5 E.5 D.5 C.5 b g D.5 E.5 D.5 C.5 b g g d g2 g d g2', song: true },
+    { id: 'v10', th: 'Jingle Bells', en: 'Jingle Bells', tune: BELL_G + 'b a a b a2 D2 ' + BELL_G + 'D D C a g4', song: true }
   ];
   /** โน้ตหนึ่งตัว {p, d} · มี # b = x และ m (เลขโน้ต) ด้วย */
   function parse(tune) { return tune.split(' ').map(function (q) { var k = /^(.)([#b]?)([\d.]*)$/.exec(q), n = { p: k[1], d: +k[3] || 1 }; if (k[2]) { n.x = k[2]; n.m = PITCH[n.p] + (n.x === '#' ? 1 : -1); } return n; }); }
@@ -138,7 +152,7 @@
     for (var i = 0; i < WARM_LEN; i++) { last = pick(i % 2 && all.length > 1 ? all : w, stats, last, rnd); out.push({ p: last, d: 1 }); }
     return out;
   }
-  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES, TWO: TWO, MARIMBA: MARIMBA,
+  return { PITCH: PITCH, STEP: STEP, ORDER: ORDER, PASS: PASS, QUICK_SEC: QUICK_SEC, XP_STAGE: XP_STAGE, XP_QUICK: XP_QUICK, STAGES: STAGES, TWO: TWO, MARIMBA: MARIMBA, VIOLIN: VIOLIN,
     parse: parse, duet: duet, bars: bars, missedBars: missedBars, run: run, press: press, score: score, passed: passed, unlocked: unlocked, passedCount: passedCount, nextStage: nextStage,
     saveStage: saveStage, saveQuick: saveQuick, EAR: EAR, phrase: phrase, saveEar: saveEar, addNote: addNote, learned: learned, weight: weight, pick: pick, weak: weak, warmup: warmup };
 });
