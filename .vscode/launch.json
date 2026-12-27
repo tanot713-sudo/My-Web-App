@@ -16,6 +16,13 @@
       "command": "python tools/rpg-models/render_fx.py --relics E:/rpg-build/out/c2/relics --out assets/rpg/fx --preview E:/rpg-build/out/fx.png"
     },
     {
+      "name": "garuda.py (Blender) — พญาครุฑของท่าเนตรครุฑ",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_wastes.blend -P tools/rpg-models/garuda.py -- --out E:/rpg-build/out/c2/relics --samples 64"
+    },
+    {
       "name": "rpg-models: รวมชีทเงามอน",
       "type": "node-terminal",
       "request": "launch",

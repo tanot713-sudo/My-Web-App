@@ -1,7 +1,7 @@
-"""ของสามมิติในเอฟเฟกต์ฤๅษี: ผลึกทรงยอดปราสาท หอกน้ำแข็ง บัวทิพย์ ดาวตก และกลีบบัวบานบนพื้น ปั้นด้วยโค้ดทั้งหมด (Blender 5.x)
+"""ของสามมิติในเอฟเฟกต์ฤๅษี (ผลึกทรงยอดปราสาท หอกน้ำแข็ง บัวทิพย์ ดาวตก กลีบบัวบานบนพื้น) และพรานไพร (ลูกศรหัวใบกนก) ปั้นด้วยโค้ดทั้งหมด (Blender 5.x)
 
 ใช้:  blender -b --factory-startup -P tools/rpg-models/relics.py -- --out <โฟลเดอร์> [--only spire,lance]
-ได้ <ชื่อ>.png พื้นใส 4 พิกเซลต่อหน่วยโลก จุดบนพื้นอยู่กลางภาพ แสงกับมุมกล้องชุดเดียวกับตัวละคร แล้ว render_fx.py --relics <โฟลเดอร์> รวมเข้าแผ่น mage
+ได้ <ชื่อ>.png พื้นใส 4 พิกเซลต่อหน่วยโลก จุดบนพื้นอยู่กลางภาพ แสงกับมุมกล้องชุดเดียวกับตัวละคร แล้ว render_fx.py --relics <โฟลเดอร์> รวมเข้าแผ่น mage / archer
 """
 
 import argparse
@@ -272,6 +272,57 @@ def flower(rings, mat, z=0.0):
     return out
 
 
+# ---------- ลูกศรพรานไพร ----------
+def wood_skin():
+    s = Skin("wood")
+    s.set(Base_Color=s.ramp(s.noise(30, 4), (0.3, (0.05, 0.012, 0.008)), (0.7, (0.2, 0.05, 0.022))), Roughness=0.34, Coat_Weight=0.5)
+    return s.m
+
+
+def shaft(frame, ln, head, mats, k=1.0):
+    """ลูกศรชี้ +X ปลายอยู่จุดเริ่ม: ก้านลงรักแดง ปลอกทอง ขนหางหยกขอบทองสามแผง หัวใบกนกมีสัน (head = มีหัว) · frame = วางในฉาก"""
+    wood, gold, jade = mats
+    out = []
+
+    def rod(x0, x1, r, m, n=12):
+        ring = [Vector((x * U, math.cos(a) * r * U, math.sin(a) * r * U)) for x in (x0, x1) for a in [q / n * math.tau for q in range(n)]]
+        out.append(mesh("rod", ring, [(q, (q + 1) % n, n + (q + 1) % n, n + q) for q in range(n)] + [tuple(range(n)), tuple(range(n, 2 * n))], (m,)))
+
+    tip = -7 * k if head else 0
+    rod(-ln, tip, 0.62 * k, wood)
+    for x in (-ln, -ln + 10.5 * k, *((tip - 1.2 * k,) if head else ())):
+        rod(x, x + 1.4 * k, 0.95 * k, gold)
+    for q in range(3):
+        o = petal(11 * k * U, 2.9 * k * U, 0.0, 0.0, jade, 12, 8)
+        o.matrix_world = Matrix.Rotation(q / 3 * math.tau + 0.5, 4, "X") @ Matrix.Translation(((-ln + 0.6 * k) * U, 0, 1.9 * k * U)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+        out.append(o)
+    if head:
+        side = [(0, 0), (-3.2, 1.7), (-6.2, 3.1), (-9.6, 4.6), (-8.2, 2.0), (-7.4, 0.8)]
+        edge = [*side, *[(x, -y) for x, y in side[:0:-1]]]
+        v = [Vector((x * k * U, y * k * U, 0)) for x, y in edge] + [Vector((-4.6 * k * U, 0, z * k * U)) for z in (1.15, -1.15)]
+        n = len(edge)
+        out.append(mesh("head", v, [(q, (q + 1) % n, n) for q in range(n)] + [((q + 1) % n, q, n + 1) for q in range(n)], (gold,)))
+    for o in out:
+        o.matrix_world = frame @ o.matrix_world
+    return out
+
+
+def quiver(st, out):
+    mats = wood_skin(), gold_skin("tip", 0.3), jade_skin()
+    face = Matrix.Rotation(-rs.TILT, 4, "X") @ Matrix.Rotation(math.pi / 2, 4, "X")  # นอนในระนาบภาพ
+    shaft(face @ Matrix.Translation((17 * U, 0, 0)) @ Matrix.Rotation(0.6, 4, "X"), 34, True, mats)
+    st.shoot(out / "arrow.png", 44, 16)
+    st.clear()
+    shaft(face @ Matrix.Translation((24 * U, 0, 0)) @ Matrix.Rotation(0.6, 4, "X"), 48, True, mats, 1.7)
+    st.shoot(out / "skybolt.png", 64, 24)
+    st.clear()
+    for i, (lean, yaw) in enumerate(((0.42, 0.25), (0.6, -0.3), (0.3, 0.6))):  # ปักดิน เอนไปทางซ้าย (มาจากซ้าย) หัวจมมิด
+        d = Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(math.pi / 2 - lean, 4, "Y")
+        shaft(d, 25, False, mats)
+        st.shoot(out / f"stick_{i}.png", 50, 60)
+        st.clear()
+
+
 # ---------- ฉาก ----------
 class Stage:
     def __init__(self, samples):
@@ -311,7 +362,7 @@ def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     st = Stage(a.samples)
-    want = set(a.only.split(",")) if a.only else {"spire", "lance", "shard", "lotus", "star", "bloom"}
+    want = set(a.only.split(",")) if a.only else {"spire", "lance", "shard", "lotus", "star", "bloom", "arrow"}
     ice, rime = ice_skin(), gold_skin()
     rng = random.Random(4)
 
@@ -372,6 +423,8 @@ def main():
             o.matrix_world = Matrix.Rotation(i * 0.55, 4, Vector((0.7, 0.5, 0.3)).normalized()) @ Matrix.Scale(18 * U, 4)
             st.shoot(out / f"rockstar_{i}.png", 56, 56)
         st.clear()
+    if "arrow" in want:
+        quiver(st, out)
     if "bloom" in want:  # ดาราดับโลกา: กลีบบัวหินไฟแย้มออกจากหลุม นอนราบกับพื้น
         slab = slab_skin()
         for i, k in enumerate((0.1, 0.4, 0.75, 1.0)):

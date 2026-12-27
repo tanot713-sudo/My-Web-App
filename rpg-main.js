@@ -4248,33 +4248,40 @@
         const targets = nearestTargets(2 + Math.floor((lv - 1) / 2) + yantSkill.extra, 2.6);
         if (!targets.length && echo) return;
         if (targets.length) faceTarget(targets[0]);
-        startCd(); playAttackAnim(ms);
-        (targets.length ? targets : [null]).forEach((t, i) => { const a = aim(t); fireArrow(from, a.to, () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); }, { ms, delay: i * 50 }); });
+        startCd(); playAttackAnim(ms, def.id);
+        (targets.length ? targets : [null]).forEach((t, i) => {
+          const a = aim(t), land = () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); };
+          if (fx.volley(myDir, floor(a), 30 + i * 50, ms + i * 50, i)) scene.time.delayedCall(ms + i * 50, land); else fireArrow(from, a.to, land, { ms, delay: i * 50 });
+        });
         break;
       }
       case "power": {
         const t = acquire(3.2), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        fireArrow(from, a.to, () => { const h = a.hit(); if (!h) return; shakeCam(120, 0.007); safeApply(h, dmgOf(), label); if (h.type === "monster" && h.ref.alive) knockbackMonster(h.ref, 0.7); }, { ms, big: true, color: 0xfde047 });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (!h) return; shakeCam(120, 0.007); safeApply(h, dmgOf(), label); if (h.type === "monster" && h.ref.alive) knockbackMonster(h.ref, 0.7); };
+        if (fx.pierce(myDir, floor(a), ms)) scene.time.delayedCall(ms, land); else fireArrow(from, a.to, land, { ms, big: true, color: 0xfde047 });
         break;
       }
       case "rain": {
         const t = acquire(3.4), gp = aim(t).gp, to = toIso(gp.x, gp.y);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const ring = scene.add.ellipse(to.x, to.y + 12, 130, 50, 0x38bdf8, 0.18).setStrokeStyle(2, 0x38bdf8, 0.8).setDepth(99990);
-        scene.tweens.add({ targets: ring, alpha: 0, duration: 1000, onComplete: () => ring.destroy() });
+        startCd(); playAttackAnim(ms, def.id);
+        const real = fx.rain(myDir, floor({ gp }), ms, yantSkill.area, 280);
+        if (!real) {
+          const ring = scene.add.ellipse(to.x, to.y + 12, 130, 50, 0x38bdf8, 0.18).setStrokeStyle(2, 0x38bdf8, 0.8).setDepth(99990);
+          scene.tweens.add({ targets: ring, alpha: 0, duration: 1000, onComplete: () => ring.destroy() });
+        }
         for (let v = 0; v < 3; v++) {
           const base = v * 280;
-          for (let i = 0; i < 7; i++) fallingArrow(to.x + (Math.random() - 0.5) * 100, to.y + 12 + (Math.random() - 0.5) * 36, base + i * 20, ms - 30);
+          if (!real) for (let i = 0; i < 7; i++) fallingArrow(to.x + (Math.random() - 0.5) * 100, to.y + 12 + (Math.random() - 0.5) * 36, base + i * 20, ms - 30);
           scene.time.delayedCall(base + ms, () => { shakeCam(70, 0.003); targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(1 / 2.2), label, v < 2)); });
         }
         break;
       }
       case "focus": {
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0xfde047); ringEffect(mp.x, mp.y, 0xfde047);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.garuda(myDir)) { magicCircle(mp.x, mp.y, 0xfde047); ringEffect(mp.x, mp.y, 0xfde047); }
         giveAtkBuff(mult, 6000 + 1000 * lv);
         break;
       }

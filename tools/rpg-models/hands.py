@@ -187,6 +187,8 @@ def apply(rig, side, name, other=None, k=0.0):
 
 LEFT = {"k_cleave": "open", "k_bash": "fist", "k_cry": "fist", "k_slam": "fist", "m_fire": "open", "m_ice": "open", "m_heal": "open", "m_meteor": "open"}  # มือซ้ายของท่าสกิล (skills.py)
 
+STRING = {"a_multi": (0, 2, 4), "a_power": (0, 1), "a_rain": (0, 1), "a_focus": ()}  # เฟรมที่มือขวากำสายธนู (skills.py) นอกนั้นแบ
+
 
 def held(wear, action, i):
     """รูปมือ (ซ้าย, ขวา) ของชุดที่สวม ณ เฟรมเกมที่ i"""
@@ -195,6 +197,8 @@ def held(wear, action, i):
         left = "relax" if action == "die" and i >= 3 else "bow"
         if action == "atk_bow":
             return left, "fist" if 0.5 <= i < 4.5 else "open" if i < 5.5 else "relax"
+        if action in STRING:
+            return left, "fist" if round(i) in STRING[action] else "open" if i < 9.5 else "relax"
         return left, "relax"
     left = LEFT.get(action, "fist" if arm == "royal_arms" else "open" if action == "atk_staff" and 2 < i < 6.5 else "loose" if action in ("atk", "walk", "hit") else "relax")
     return left, arm or "relax"
@@ -211,7 +215,7 @@ def pose(rig, wear, action, i):
     """เรียกหลังตั้งเฟรมทุกครั้ง · ชายไม่มีกระดูกนิ้วจึงไม่มีผล"""
     if "f00.R" not in rig.pose.bones:
         return
-    ease_wrist(rig, 0.0 if action in ("pick", "atk_bow") or any(w in HANDLE and w != "bow" for w in wear) else 0.9)
+    ease_wrist(rig, 0.0 if action in ("pick", "atk_bow", *STRING) or any(w in HANDLE and w != "bow" for w in wear) else 0.9)
     if action == "pick":  # แบมือเข้าหา → หยิบ → ยกขึ้น
         apply(rig, ".L", "relax")
         apply(rig, ".R", "ready", "pinch", float(smoothstep(2.2, 4, np.float64(i))))

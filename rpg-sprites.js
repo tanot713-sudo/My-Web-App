@@ -61,8 +61,12 @@
     m_ice: [[38, 26, 26, 84, 80, 66, 60, 56, 54, 54], 3],
     m_heal: [[56, 52, 48, 64, 110, 120, 110, 72, 60, 56, 54], 3],
     m_meteor: [[56, 60, 70, 90, 90, 70, 44, 40, 100, 120, 100, 70, 60, 56, 54], 8],
+    a_multi: [[30, 24, 26, 24, 26, 24, 56, 90, 100, 70, 60, 56, 54], 3],
+    a_power: [[32, 28, 40, 76, 90, 80, 64, 60, 56, 54], 3],
+    a_rain: [[36, 34, 50, 60, 90, 110, 120, 110, 110, 70, 60, 56, 54], 4],
+    a_focus: [[56, 56, 48, 64, 110, 120, 120, 90, 64, 60, 56, 54], 3],
   };
-  const SKILL_SHEETS = ["f_base_sword_sk", "f_ar_sword_sk", "f_base_staff_sk", "f_ar_staff_sk"], POSE_CLASS = { knight: "k_", mage: "m_" };
+  const SKILL_SHEETS = ["f_base_sword_sk", "f_ar_sword_sk", "f_base_staff_sk", "f_ar_staff_sk", "f_base_bow_sk", "f_ar_bow_sk"], POSE_CLASS = { knight: "k_", mage: "m_", archer: "a_" };
   const skillSheet = (classId, look) => (POSE_CLASS[classId] && look.endsWith("_" + HERO.weapon[classId]) && SKILL_SHEETS.includes(look + "_sk") ? look + "_sk" : null);
   const skillPoses = (classId) => Object.keys(SKILL_POSE).filter((id) => id.startsWith(POSE_CLASS[classId]));
 
@@ -86,7 +90,7 @@
 
   // เงาบนพื้นของตัวละคร (sprites/shd/, render_sprites.py --shadow): เงาทอดจากโมเดลจริงทุกเฟรม แดดทิศเดียวกับเงาของในฉาก เข้มตรงที่เท้าแตะพื้น
   // ครึ่งความละเอียดของชีทตัว · คีย์ = อาวุธ (ตัวผู้เล่น ทุกชุดใช้ร่วมกัน) หรือชนิดมอน · ตัวที่ไม่มีชีทใช้วงรีเดิม
-  const SHADES = ["sword", "staff"], MON_SHADES = ["naga", "kumbhan", "pret", "kochasi", "hera"], BODY_SHADOW = 0.74, POSE = /_(idle|walk|atk|die|hit|k_|m_)/;
+  const SHADES = ["sword", "staff", "bow"], MON_SHADES = ["naga", "kumbhan", "pret", "kochasi", "hera"], BODY_SHADOW = 0.74, POSE = /_(idle|walk|atk|die|hit|k_|m_|a_)/;
   const shadeMemo = {};
   const heroShade = (look) => { const w = look.split("_")[2]; return SHADES.includes(w) ? w : null; };
   const monShade = (kind) => { const k = kind.replace(/\d$/, ""); return MON_SHADES.includes(k) ? k : null; };
