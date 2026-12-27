@@ -1,6 +1,7 @@
 /* music-beat.js — ตรรกะของด่านกลองชุด (music.html) ไม่แตะ DOM · กฎ: docs/rules/music.md
    ห้อง = 8 ช่อง (เขบ็ตหนึ่งชั้น, 4/4) · K กระเดื่อง S สแนร์ H ไฮแฮต 1 ทอมเล็ก 2 ทอมกลาง F ฟลอร์ทอม C แครช R ไรด์ · ตัวติดกัน = ตีพร้อมกัน · . = เว้น
-   แบบจังหวะเป็นแบบฝึกพื้นฐานทั่วไป ไม่ได้มาจากเพลงใด */
+   แบบจังหวะเป็นแบบฝึกพื้นฐานทั่วไป ไม่ได้มาจากเพลงใด
+   เบส: ช่องละ สาย+เฟรต เช่น A3 = สายลาเฟรต 3 (โด) · ด่านเพลงเล่นเสียงหลักของคอร์ดใต้ทำนองจาก music-core.js (เรียบเรียงเอง) */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.MusicBeat = factory();
@@ -24,6 +25,26 @@
     { id: 'd09', th: 'ไรด์', en: 'Ride', bpm: 88, bars: rep(RIDE, 4) },
     { id: 'd10', th: 'รวมทุกจังหวะ', en: 'All together', bpm: 92, bars: [ROCK, PUSH, ROCK, FILL, 'CK R RS R RK RK RS R', RIDE, RIDE, FILL], song: true }
   ];
+  var OPEN = { E: 28, A: 33, D: 38, G: 43 }, ROOT = { C: 'A3', A: 'A0', F: 'E1', G: 'E3' };
+  var CELLS = []; ['G', 'D', 'A', 'E'].forEach(function (s) { for (var f = 0; f < 5; f++) CELLS.push(s + f); });
+  function cell(d) { return OPEN[d.charAt(0)] + +d.slice(1); } // เลขโน้ตของช่อง
+  function four(c) { return [c, '.', c, '.', c, '.', c, '.'].join(' '); }
+  function roots(s) { return s.split(' ').map(function (q) { return ROOT[q.charAt(0)] + ' . . . ' + ROOT[q.charAt(1) || q.charAt(0)] + ' . . .'; }); }
+  var AMF = ['A3', 'A0', 'E1', 'E3'], BLUES = { A: 'A0 . A4 . D2 . D4 .', D: 'D0 . D4 . G2 . G4 .', E: 'E0 . E4 . A2 . A4 .' };
+  var BASS = [
+    { id: 'b01', th: 'สายเปล่า', en: 'Open strings', bpm: 72, bars: rep('E0 . . . A0 . . .', 4) },
+    { id: 'b02', th: 'ครบสี่สาย', en: 'All four strings', bpm: 72, bars: ['E0 . A0 . D0 . G0 .', 'G0 . D0 . A0 . E0 .', 'E0 . A0 . D0 . G0 .', 'G0 . D0 . A0 . E0 .'] },
+    { id: 'b03', th: 'โดกับซอล', en: 'Do and Sol', bpm: 72, bars: roots('C G C G') },
+    { id: 'b04', th: 'สี่คอร์ด', en: 'Four chords', bpm: 76, bars: AMF.map(four) },
+    { id: 'b05', th: 'Ode to Joy', en: 'Ode to Joy', bpm: 88, bars: roots('C G C CG C G C GC'), tune: 's05', song: true },
+    { id: 'b06', th: 'เสียงหลักกับคู่ห้า', en: 'Root and fifth', bpm: 80, bars: ['A3 . E3 . A3 . E3 .', 'A0 . E0 . A0 . E0 .', 'E1 . A3 . E1 . A3 .', 'E3 . D0 . E3 . D0 .'] },
+    { id: 'b07', th: 'เขบ็ต', en: 'Eighth notes', bpm: 72, bars: AMF.map(function (c) { return [c, c, c, c, c, c, c, c].join(' '); }) },
+    { id: 'b08', th: 'Twinkle Twinkle', en: 'Twinkle Twinkle', bpm: 88, bars: roots('C FC FC GC CF CG CF CG C FC FC GC'), tune: 's07', song: true },
+    { id: 'b09', th: 'เดินเบส', en: 'Walking bass', bpm: 84, bars: ['A3 . D2 . G0 . G2 .', 'E1 . A0 . A3 . D0 .', 'E3 . A2 . D0 . D2 .', 'A3 . G2 . G0 . D2 .'] },
+    { id: 'b10', th: 'บลูส์ 12 ห้อง', en: '12-bar blues', bpm: 100, bars: 'A A A A D D A A E D A E'.split(' ').map(function (c) { return BLUES[c]; }), song: true }
+  ];
+  /** แนวเบส → [{d: 'A3', t}] */
+  function line(bars) { var o = []; bars.forEach(function (b, i) { b.split(' ').forEach(function (c, k) { if (c !== '.') o.push({ d: c, t: i * 4 + k / 2 }); }); }); return o; }
   /** → [{d, t}] t = จังหวะที่ (0 = จังหวะแรกหลังนับเข้า) */
   function parse(bars) {
     var out = [];
@@ -56,5 +77,5 @@
     if (o.length < 6 || median(o.map(function (q) { return Math.abs(q - m); })) > .04) return null;
     return Math.max(0, Math.round(m * 1000) / 1000);
   }
-  return { DRUM: DRUM, STEP: STEP, LEAD: LEAD, WIN: WIN, SHARP: SHARP, SLOW: SLOW, STAGES: STAGES, parse: parse, used: used, run: run, hit: hit, sweep: sweep, feel: feel, score: score, missedBars: missedBars, lag: lag };
+  return { DRUM: DRUM, STEP: STEP, LEAD: LEAD, WIN: WIN, SHARP: SHARP, SLOW: SLOW, STAGES: STAGES, BASS: BASS, CELLS: CELLS, cell: cell, line: line, parse: parse, used: used, run: run, hit: hit, sweep: sweep, feel: feel, score: score, missedBars: missedBars, lag: lag };
 });
