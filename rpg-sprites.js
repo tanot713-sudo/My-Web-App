@@ -80,6 +80,24 @@
   }
   function propShadow(scene, set, name, x, y, k) { const s = prop(scene, set, name + "_s", x, y, k); return s && s.setAlpha(SHADOW).setDepth(-18900); }
 
+  // เงาบนพื้นของตัวละคร (sprites/shd/, render_sprites.py --shadow): เงาทอดจากโมเดลจริงทุกเฟรม แดดทิศเดียวกับเงาของในฉาก เข้มตรงที่เท้าแตะพื้น
+  // ครึ่งความละเอียดของชีทตัว · คีย์ = อาวุธ (ตัวผู้เล่น ทุกชุดใช้ร่วมกัน) หรือชนิดมอน · ตัวที่ไม่มีชีทใช้วงรีเดิม
+  const SHADES = ["sword"], MON_SHADES = ["naga", "kumbhan", "pret", "kochasi", "hera"], BODY_SHADOW = 0.74, POSE = /_(idle|walk|atk|die|hit|k_)/;
+  const shadeMemo = {};
+  const heroShade = (look) => { const w = look.split("_")[2]; return SHADES.includes(w) ? w : null; };
+  const monShade = (kind) => { const k = kind.replace(/\d$/, ""); return MON_SHADES.includes(k) ? k : null; };
+  const shadeSheet = (key) => "shd_" + (MON_SHADES.includes(key) ? "mon" : key); // มอนทุกชนิดอยู่แผ่นเดียว
+  function loadShade(scene, key) { const f = api.base + "sprites/shd/" + key; scene.load.atlas("shd_" + key, f + ".webp", f + ".json"); }
+  const hasShade = (scene, key) => !!key && scene.textures.exists(shadeSheet(key));
+  // เงาที่เปลี่ยนเฟรมตามสไปรต์เอง (ตำแหน่งผู้เรียกขยับให้)
+  function shade(scene, key, sp) {
+    const T = scene.textures.get(shadeSheet(key)), C = T.customData, s = scene.add.image(0, 0, T.key).setOrigin(0.5, (C.origins ? C.origins[key] : C.origin)[1]).setScale(sp.scaleX * 2, sp.scaleY * 2).setAlpha(BODY_SHADOW).setDepth(-18800);
+    const memo = shadeMemo[key] || (shadeMemo[key] = {}); // ชื่อเฟรมตัว → ชื่อเฟรมเงา · cameraFilter = ถูกถอดเพราะอยู่นอกจอ (cullWorld)
+    const sync = () => { if (s.cameraFilter) return; const n = sp.frame.name; let f = memo[n]; if (f === undefined) { const at = String(n).search(POSE), g = key + String(n).slice(at); f = memo[n] = at >= 0 && T.has(g) ? g : ""; } if (f && f !== s.frame.name) s.setFrame(f, false, false); };
+    sp.on("animationstart", sync).on("animationupdate", sync); s.once("destroy", () => sp.off("animationstart", sync).off("animationupdate", sync));
+    sync(); return s; // ห้ามแปะฟิลด์เพิ่มบนวัตถุภาพ: รูปทรงวัตถุต่างกันทำให้ลูปวาด/คัดของนอกจอช้าทั้งฉาก (วัดแล้ว ~10%)
+  }
+
   const ITEMS = ["loot_sack", "loot_chest", "loot_chest_u", "loot_beam", "stone_awaken", "stone_fill", "stone_strip", "stone_embed"];
 
   function canvas(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return [c, c.getContext("2d")]; }
@@ -148,11 +166,12 @@
     const base = api.base;
     Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
     Object.keys(MON).forEach((k) => scene.load.atlas("mon_" + k, base + "sprites/mon/" + k + ".webp", base + "sprites/mon/" + k + ".json"));
+    loadShade(scene, "mon");
     ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
     Object.keys(ENV).forEach((set) => loadEnv(scene, set));
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, heroShade, monShade, loadShade, hasShade, shade, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);

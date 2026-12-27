@@ -16,6 +16,13 @@
       "command": "python tools/rpg-models/render_fx.py --out assets/rpg/fx --preview E:/rpg-build/out/fx.png"
     },
     {
+      "name": "rpg-models: รวมชีทเงามอน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "python tools/rpg-models/merge_shades.py E:/rpg-build/out/c2/shd_src naga kumbhan pret kochasi hera --out assets/rpg/sprites/shd/mon"
+    },
+    {
       "name": "render_covers.py (Blender)",
       "type": "node-terminal",
       "request": "launch",

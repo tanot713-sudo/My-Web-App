@@ -172,6 +172,31 @@ def save_webp(a, path, quality):
     bpy.data.images.remove(im)
 
 
+def shadow_only(sc, pivot):
+    """เหลือเฉพาะเงาบนพื้นแบบเดียวกับของในฉาก (render_props.shadow_pass) + ฟ้าจางทั้งโดม จุดที่เท้าแตะพื้นจึงเข้มกว่าปลายเงา"""
+    for o in list(sc.objects):
+        if o.type == "LIGHT":
+            bpy.data.objects.remove(o)
+        elif o.type not in ("CAMERA", "EMPTY", "ARMATURE"):
+            o.visible_camera = False
+    w = bpy.data.worlds.new("sky")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs["Color"].default_value = (1, 1, 1, 1)
+    w.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.42
+    sc.world = w
+    me, s = bpy.data.meshes.new("catch"), 14
+    me.from_pydata([(-s, -s, 0), (s, -s, 0), (s, s, 0), (-s, s, 0)], [], [[0, 1, 2, 3]])
+    p = bpy.data.objects.new("catch", me)
+    sc.collection.objects.link(p)
+    p.is_shadow_catcher = True
+    li = bpy.data.lights.new("sun", "SUN")
+    li.energy, li.angle = 3, math.radians(7)
+    o = bpy.data.objects.new("sun", li)
+    o.rotation_euler = Vector((3.2, 3.4, -7.2)).to_track_quat("-Z", "Y").to_euler()
+    o.parent = pivot
+    sc.collection.objects.link(o)
+
+
 def pack(boxes):
     """จัดกล่อง (w, h) เป็นชั้นๆ เรียงจากสูงไปเตี้ย → (ตำแหน่ง, กว้าง, สูง) เลือกความกว้างที่กินที่น้อยสุด"""
     order = sorted(range(len(boxes)), key=lambda i: -boxes[i][1])
@@ -213,6 +238,8 @@ def sheet(a, rig, anims):
     sc.collection.objects.link(pivot)
     for o in [cam, *(o for o in sc.objects if o.type == "LIGHT" and o.name in ("key", "fill", "rim_warm", "rim_cool"))]:
         o.parent = pivot
+    if a.shadow:
+        shadow_only(sc, pivot)
     face(rig, 2)
     origin = round(0.5 + a.center * math.cos(TILT) / a.span, 4)  # แถวพิกเซลของพื้นใต้เท้า (สัดส่วนจากบน)
     names, shots = [], []
@@ -241,6 +268,10 @@ def sheet(a, rig, anims):
         from grade_heroes import grade
 
         shots = [grade(im, *a.grade) for im in shots]
+    if a.shadow:  # สีดำล้วน เก็บแต่ความเข้ม
+        for s in shots:
+            s[:, :, :3] = 0
+            s[:, :, 3] = np.clip((s[:, :, 3] - 0.03) / 0.97, 0, 1)
     out = Path(a.out).resolve()  # Blender เขียนภาพด้วยเส้นทางสัมพัทธ์ไม่ได้
     out.mkdir(parents=True, exist_ok=True)
     cols, frames, layout = sum(n for _, n, _ in anims), {}, [[k, n] for k, n, _ in anims]
@@ -333,6 +364,7 @@ def main():
     ap.add_argument("--samples", type=int, default=48)
     ap.add_argument("--quality", type=int, default=88)
     ap.add_argument("--grade", type=float, nargs=3, metavar=("GAMMA", "SAT", "RIM"), help="ปรับแสงชุดเดียวกับชีทตัวผู้เล่น (มอนและบอสใช้ 0.95 1.12 0.2)")
+    ap.add_argument("--shadow", action="store_true", help="เรนเดอร์เฉพาะเงาบนพื้นแทนตัว (ใช้ --frame ครึ่งหนึ่งของชีทตัว span/center เท่าเดิม)")
     ap.add_argument("--stills", action="store_true")
     ap.add_argument("--only", default="", help="ภาพนิ่งบางมุม: front,side,back,quarter,bust,face,face34")
     ap.add_argument("--pose", default="idle", help="ท่าของภาพนิ่ง ท่า:เฟรม เช่น atk_bow:7 (เฟรม = 1 + ลำดับ × ก้าว)")

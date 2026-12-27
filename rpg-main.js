@@ -328,7 +328,7 @@
     const pp = toIso(m.x, m.y); floatDamage(pp.x, pp.y - 70, `🗺️ Map Scroll T${w.tier}`, "#d8b4fe", false); toast(RT("m.scrollGot", { p1: w.tier }));
   }
   const MAP_KINDS = (T) => { const k = ["naga", "kumbhan"]; if (T >= 3) k.push("hera", "pret"); if (T >= 5) k.push("kochasi"); return k; };
-  function hideMon(m) { [m.gfx, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
+  function hideMon(m) { [m.gfx, m.shd, m.bar, m.sbar, m.ring, m.nameTag].forEach((o) => o && o.setVisible && o.setVisible(false)); }
   function configureMap(way) {
     const T = way.tier, A = P.scrollAggregate(way), L = P.scrollLayout(way.seed), tier = Math.max(1, Math.min(5, 2 + Math.floor(T / 3)));
     const slots = monsters.filter((m) => m.area === "mp1"), reg = slots.filter((m) => !m.boss), boss = slots.find((m) => m.boss), kinds = MAP_KINDS(T);
@@ -660,7 +660,7 @@
     const tintCol = a.shock ? (Math.floor(now / 140) % 2 ? 0xfff08a : 0xffffff) : a.ignite ? 0xffa060 : a.bleed ? 0xff9a9a : a.chill ? 0x9bd8ff : null;
     if (!stunned && !frozen) {
       if (tintCol != null) { m.gfx.setTint(tintCol); m.ailTinted = true; }
-      else if (m.ailTinted) { m.gfx.clearTint(); if (m.baseTint != null) m.gfx.setTint(m.baseTint); m.ailTinted = false; }
+      else if (m.ailTinted) { monTint(m); m.ailTinted = false; }
     }
     if (a.chill && m.gfx.anims) m.gfx.anims.timeScale = 1 - a.chill.slow * 0.8; else if (m.gfx.anims && m.gfx.anims.timeScale !== 1 && !stunned) m.gfx.anims.timeScale = 1;
     if (a.ignite && now % 400 < 30) trailDot(p.x + (Math.random() - 0.5) * 14, p.y - 20 - Math.random() * 14, 0xfb923c, 3);
@@ -1520,6 +1520,11 @@
     }
     if (sheet && !T.exists(sheet)) need.push([sheet, () => RpgSprites.loadHero(scene, sheet)]);
     if (set && !T.exists("fx_" + set)) need.push(["fx_" + set, () => RpgFx.load(scene, set)]);
+    const shk = myBody.isReal && RpgSprites.heroShade(myBody.look);
+    if (shk && !RpgSprites.hasShade(scene, shk)) need.push(["shd_" + shk, () => RpgSprites.loadShade(scene, shk)]);
+    if (myBody.shd) { myBody.shd.destroy(); myBody.shd = null; }
+    if (RpgSprites.hasShade(scene, shk)) myBody.shd = RpgSprites.shade(scene, shk, myBody.spriteRef).setPosition(myBody.x, myBody.y).setVisible(!playerDead);
+    myBody.list[0].setVisible(!myBody.shd || playerDead); // วงรีใช้เฉพาะตอนไม่มีเงาจริง
     const go = need.filter(([k]) => !(skillTried[k] > Date.now()));
     if (!go.length) return;
     go.forEach(([k, load]) => { skillTried[k] = Date.now() + 20000; load(); }); // โหลดไม่ขึ้น = ลองใหม่ตอนเปลี่ยนชุดครั้งหน้า
@@ -1551,7 +1556,7 @@
   function placeAt(container, label, gx, gy) {
     const p = toIso(gx, gy);
     container.setPosition(p.x, p.y);
-    container.setDepth(isoDepth(gx, gy));
+    container.setDepth(isoDepth(gx, gy)); if (container.shd) container.shd.setPosition(p.x + container.spriteRef.x, p.y + container.spriteRef.y);
     if (label) { label.setPosition(p.x, p.y - (container.isReal ? 55 : 40) * SIZE_BOOST); label.setDepth(isoDepth(gx, gy) + 1); }
   }
   function myIsoPos() { return toIso(myX, myY); }
@@ -1707,7 +1712,7 @@
     m.baseScale = cfg.scale * 1.6 * SIZE_BOOST; m.barY0 = cfg.barY * SIZE_BOOST * 1.55;
     if (!m.gfx || !m.gfx.scene) return;
     m.gfx.stop().setTexture(monsterTexKey(m), RpgSprites.monFrames(monsterComboKey(m), m.alive ? "idle" : "die", m.dir == null ? 2 : m.dir).slice(m.alive ? 0 : -1)[0]).setOrigin(0.5, cfg.origin).setScale(m.baseScale);
-    if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)).setVisible(m.gfx.visible); }
+    if (m.shd) { m.shd.destroy(); m.shd = monShadow(scene, m, cfg, toIso(m.x, m.y)); if (m.shd) m.shd.setVisible(m.gfx.visible); }
     if (m.alive) setMonAnim(m, "idle");
   }
   function syncBossArt(now) {
@@ -1762,9 +1767,25 @@
     for (const n of npcSprites) { if (n.area === currentArea.id) n.spr.setFlipX(px < n.spr.x); }
   }
 
+  // เงา: วาดจากโมเดลจริงถ้ามีชีท ไม่มี = วงรี · m.shdReal = เงาจากโมเดล (วางตรงจุดเท้า) วงรีเยื้อง 4,1
   function monShadow(sc, m, cfg, p) {
+    const key = RpgSprites.monShade(monsterComboKey(m)); m.shdReal = RpgSprites.hasShade(sc, key);
+    if (m.shdReal) return RpgSprites.shade(sc, key, m.gfx).setPosition(p.x, p.y);
+    if (!m.inWorld) return null;
     const w = cfg.shadow ? cfg.shadow * m.baseScale / cfg.scale : 0;
     return sc.add.ellipse(p.x + 4, p.y + 1, Math.max(18, w || m.gfx.displayWidth * 0.55), Math.max(7, w ? w * 0.36 : m.gfx.displayWidth * 0.2), worldShadowColor(m.x, m.y), 0.36).setDepth(-18800);
+  }
+  // ช่วงขารับแสงสะท้อนจากพื้นที่ยืน (ไล่จากบนลงล่างของภาพ)
+  // สีฝุ่นกับสีเศษหญ้า/ดินของพื้นตรงนั้น (เอฟเฟกต์ใช้ให้เป็นเนื้อเดียวกับพื้น)
+  function groundDust(x, y) { const c = currentArea.id === "world" ? groundColor(Math.round(x), Math.round(y)) : 0x8a7a64; return { soil: mixc(mixc(c, 0xc8a878, 0.55), 0xffffff, 0.42), turf: mixc(c, 0xfff2b0, 0.3) }; }
+  function footTint(x, y) { return shadec(worldTint(x, y, 0.6), 0.74); }
+  function monTint(m) { if (m.baseTint == null) m.gfx.clearTint(); else m.gfx.setTint(m.baseTint, m.baseTint, m.footTint, m.footTint); }
+  function heroTint() {
+    const sp = myBody.spriteRef; if (heroTint.hurt > Date.now()) return;
+    if (currentArea.id !== "world") { sp.clearTint(); return; }
+    const cell = Math.round(myX) + "," + Math.round(myY);
+    if (cell !== heroTint.cell) { heroTint.cell = cell; heroTint.top = worldTint(myX, myY, 0.12); heroTint.low = footTint(myX, myY); }
+    sp.setTint(heroTint.top, heroTint.top, heroTint.low, heroTint.low);
   }
   function spawnMonsterGfx(sc, m) {
     const p = toIso(m.x, m.y);
@@ -1777,9 +1798,9 @@
     if (m.dir == null) m.dir = 2;
     m.inWorld = m.area == null || m.area === "world";
     if (m.inWorld) {
-      m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.gfx.setTint(m.baseTint);
-      m.shd = monShadow(sc, m, cfg, p);
+      m.baseTint = worldTint(m.x, m.y, cfg.shadow ? 0.2 : 0.5); m.footTint = footTint(m.x, m.y); monTint(m);
     }
+    m.shd = monShadow(sc, m, cfg, p);
     setMonAnim(m, "idle");
     m.bar = sc.add.rectangle(p.x, p.y - m.barY0, m.barW0, m.boss ? 6 : 4, m.boss ? 0xfacc15 : TIER_COLORS[m.tier]).setDepth(isoDepth(m.x, m.y) + 1);
     if (m.boss) {
@@ -3208,7 +3229,7 @@
       fallingLeaves.push({ leaf, baseX: p.x, topY: p.y - 60, bottomY: p.y, phase: Math.random() * Math.PI * 2, speed: 0.15 + Math.random() * 0.15 });
     }
 
-    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY) }; }, () => lowFx); syncHero();
+    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY), get soil() { return groundDust(myX, myY).soil; }, get turf() { return groundDust(myX, myY).turf; } }; }, () => lowFx); syncHero();
     myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
     placeAt(myBody, myLabel, myX, myY);
 
@@ -3485,7 +3506,7 @@
         m.x = startX + (endX - startX) * proxy.t; m.y = startY + (endY - startY) * proxy.t;
         const p = toIso(m.x, m.y), cfgK = MONSTER_TYPES[m.kind];
         m.gfx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y));
-        m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(p.x + 4, p.y + 1);
+        m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
         if (m.ring) m.ring.setPosition(p.x, p.y);
         if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12);
       },
@@ -3623,21 +3644,21 @@
   function monsterComboKey(m) { return m.artOn ? m.art : m.kind === "hera" ? ["hera0", "hera1", "hera2"][m.variant || 0] : m.kind; }
   function monsterDeathAnim(m) {
     const gfx = m.gfx; if (!gfx || !gfx.scene) return;
-    gfx.setAlpha(1); gfx.clearTint(); if (gfx.anims) gfx.anims.resume();
+    gfx.setAlpha(1); monTint(m); if (gfx.anims) gfx.anims.resume();
     const key = monAnimKey(m, "die");
     if (key && scene.anims.exists(key)) {
       m.animLock = Date.now() + 99999;
       gfx.anims.timeScale = 1;
       gfx.play(key);
-      gfx.once("animationcomplete", () => { if (gfx.scene) scene.tweens.add({ targets: gfx, alpha: 0.12, duration: 800 }); });
+      gfx.once("animationcomplete", () => { if (gfx.scene) { scene.tweens.add({ targets: gfx, alpha: 0.12, duration: 800 }); if (m.shd && m.shdReal) scene.tweens.add({ targets: m.shd, alpha: 0, duration: 800 }); } });
     } else {
       scene.tweens.add({ targets: gfx, angle: gfx.flipX ? -90 : 90, alpha: 0.12, duration: 500, ease: "Quad.easeIn" });
     }
   }
   function flashPlayerHurt() {
     const sp = myBody && myBody.spriteRef; if (!sp) return;
-    sp.setTint(0xff5555);
-    scene.time.delayedCall(160, () => { if (sp.scene) sp.clearTint(); });
+    sp.setTint(0xff5555); heroTint.hurt = Date.now() + 150;
+    scene.time.delayedCall(160, () => { if (sp.scene) { heroTint.hurt = 0; heroTint(); } });
   }
 
   // มอนสเตอร์ไล่มาโจมตีเราเอง (ไม่ฆ่า: เลือดไม่ต่ำกว่า 1)
@@ -3651,7 +3672,7 @@
     sfx.lowHp(); shakeCam(260, 0.012);
     toast(RT("m.died", { lost }));
     const sp = myBody.spriteRef;
-    sp.stop(); myBody.attackUntil = Date.now() + 5000;
+    sp.stop(); myBody.attackUntil = Date.now() + 5000; if (myBody.shd) { myBody.shd.setVisible(false); myBody.list[0].setVisible(true); }
     scene.tweens.add({ targets: sp, angle: dirIsLeft(myDir) ? -90 : 90, y: 7, alpha: 0.55, duration: 480, ease: "Quad.easeIn" });
     scene.time.delayedCall(2800, respawnPlayer);
   }
@@ -3663,7 +3684,7 @@
     transitioning = false;
     myX = SHOP_POS.x + 1.3; myY = SHOP_POS.y - 1.3; velX = 0; velY = 0;
     { const rp = toIso(myX, myY); scene.cameras.main.centerOn(rp.x, rp.y - 20); }
-    sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0;
+    sp.setAngle(0); sp.y = 0; sp.setAlpha(1); myBody.attackUntil = 0; if (myBody.shd) { myBody.shd.setVisible(true); myBody.list[0].setVisible(false); }
     esNow = gearStats.es;
     saveChar({ hp: Math.max(1, Math.ceil(effMaxHp() * 0.5)), mp: effMaxMp() });
     toast(RT("m.revived"));
@@ -3853,7 +3874,7 @@
         if (m.hp > 0) monsterHitAnim(m);
         hitStop(m, crit ? FEEL.HITSTOP.crit : FEEL.HITSTOP.hit);
         flashFlicker(m.gfx);
-        if (!fx.hit(p.x, p.y - 22, crit)) slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
+        if (!fx.hit(p.x, p.y - 22, crit, 22)) slashEffect(p.x, p.y - 4, 0xfff3b0, dirIsLeft(myDir));
         shakeCam(90, 0.004);
         if (m.hp > 0) {
           knockbackMonster(m, m.boss ? 0.12 : 0.35);
@@ -3863,7 +3884,7 @@
       const cfgM = MONSTER_TYPES[m.kind];
       if (m.hp <= 0) {
         gearKillFx(m);
-        m.alive = false; monsterDeathAnim(m); if (m.shd) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
+        m.alive = false; monsterDeathAnim(m); if (m.shd && !m.shdReal) m.shd.setVisible(false); m.bar.setVisible(false); if (m.sbar) m.sbar.setVisible(false); if (m.ring) m.ring.setVisible(false); if (m.nameTag) m.nameTag.setVisible(false);
         m.respawnAt = m.map ? Infinity : Date.now() + (m.dungeon ? (m.boss ? 90000 : 45000) : m.boss ? 60000 : cfgM.respawnMs);
         burst(p.x, p.y, cfgM.burst); ringEffect(p.x, p.y + 6, cfgM.burst);
         hitStop(m, FEEL.HITSTOP.kill);
@@ -4141,7 +4162,7 @@
         const R = (1.6 + 0.1 * (lv - 1)) * yantSkill.area, targets = nearestTargets(8, R);
         if (!targets.length) { if (echo) return; acquire(R, true); }
         startCd(); playAttackAnim(ms, def.id);
-        if (!fx.whirl(R / 1.6)) ringEffect(mp.x, mp.y, 0x93c5fd);
+        if (!fx.whirl(myDir, R / 1.6)) ringEffect(mp.x, mp.y, 0x93c5fd);
         shakeCam(160, 0.007);
         scene.time.delayedCall(ms, () => (targets.length ? targets : nearestTargets(8, R)).forEach((t) => safeApply(t, dmgOf(), label)));
         break;
@@ -4160,7 +4181,7 @@
       }
       case "warcry": {
         startCd(); playAttackAnim(ms, def.id);
-        if (!fx.roar()) ringEffect(mp.x, mp.y, 0xfacc15);
+        if (!fx.roar(myDir)) ringEffect(mp.x, mp.y, 0xfacc15);
         shakeCam(160, 0.006);
         zoomPunch(0.045, 380);
         giveAtkBuff(mult, 8000 + 1000 * lv);
@@ -4483,7 +4504,7 @@
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
-    placeAt(myBody, myLabel, myX, myY); fx.step();
+    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step();
     myLabel.setText(`Lv.${myChar.level}`);
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);
@@ -4518,7 +4539,7 @@
       const leash = Math.hypot(m.x - m.homeX, m.y - m.homeY) < (m.boss ? 9 : 6.5);
       const stunned = nowMs < (m.stunUntil || 0);
       if (stunned) { m.gfx.setTint(0x93c5fd); if (m.gfx.anims && m.gfx.anims.isPlaying) m.gfx.anims.pause(); }
-      else if (m.wasStunned) { m.gfx.clearTint(); if (m.baseTint != null) m.gfx.setTint(m.baseTint); if (m.gfx.anims) m.gfx.anims.resume(); }
+      else if (m.wasStunned) { monTint(m); if (m.gfx.anims) m.gfx.anims.resume(); }
       m.wasStunned = stunned;
       const held = nowMs < (m.holdUntil || 0); // hit-stop
       const busy = stunned || held || nowMs < (m.atkUntil || 0);
@@ -4575,7 +4596,7 @@
       const p = toIso(m.x, m.y);
       m.gfx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y));
       if (m.ail) { monsterAilmentStep(m, nowMs, p, stunned); if (!m.alive) return; }
-      m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(p.x + 4, p.y + 1);
+      m.bar.setPosition(p.x, p.y - m.barY0).setDepth(isoDepth(m.x, m.y) + 1); if (m.shd) m.shd.setPosition(m.shdReal ? p.x : p.x + 4, m.shdReal ? p.y : p.y + 1);
       if (m.ring) m.ring.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y) - 1);
       if (m.nameTag) m.nameTag.setPosition(p.x, p.y - m.barY0 - 12).setDepth(isoDepth(m.x, m.y) + 2);
       // มอนสเตอร์จากชีท: เลือกท่ายืน/เดินตามสถานะและทิศ (ไม่แทรกตอนกำลังโจมตี/ตาย/มึน)
@@ -4641,7 +4662,7 @@
     updateHud(nowMs);
     if (buffRing) {
       if (Date.now() >= atkBuff.until) { buffRing.destroy(); buffRing = null; }
-      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + (buffRing.turn ? 1 : 4)).setDepth(isoDepth(myX, myY) - 1).setAlpha((buffRing.turn ? 0.7 : 0.3) + 0.2 * Math.sin(nowMs / (buffRing.turn ? 260 : 120))); if (buffRing.turn) buffRing.turn(nowMs / 1400); }
+      else { const bp = myIsoPos(); buffRing.setPosition(bp.x, bp.y + (buffRing.turn ? 1 : 4)).setDepth(buffRing.turn ? -18844 : isoDepth(myX, myY) - 1).setAlpha((buffRing.turn ? 0.7 : 0.3) + 0.2 * Math.sin(nowMs / (buffRing.turn ? 260 : 120))); if (buffRing.turn) buffRing.turn(nowMs / 1400); }
     }
 
     updateWallFade();

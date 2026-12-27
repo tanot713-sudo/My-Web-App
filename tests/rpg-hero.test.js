@@ -30,11 +30,18 @@ test("ท่าสกิล: ชีทครบทุกเฟรม เฟร�
     for (const id of S.skillPoses("knight")) for (let d = 0; d < 8; d++) S.SKILL_POSE[id][0].forEach((_, i) => assert.ok(j.frames[`${k}_${id}_${d}_${i}`], `${k}_${id}_${d}_${i}`));
   }
 });
+test("เงาบนพื้น: มีครบทุกเฟรมของสไปรต์ที่ใช้คู่กัน", () => {
+  const read = (p) => JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/sprites", p), "utf8"));
+  const pair = (sheet, look, key) => { const s = read(`shd/${key}.json`); assert.ok(s.origin, key); for (const f of Object.keys(read(sheet).frames)) if (/_(idle|walk|atk|k_\w+)_\d_\d+$/.test(f)) assert.ok(s.frames[f.replace(look, key)], `${key} ← ${f}`); };
+  pair("hero/f_base_sword.json", "f_base_sword", S.heroShade("f_base_sword")); pair("hero/f_base_sword_sk.json", "f_base_sword_sk", "sword");
+  assert.equal(S.heroShade("f_base_bow"), null); assert.equal(S.monShade("hera2"), "hera");
+  const mon = read("shd/mon.json"); for (const k of ["naga", "kumbhan", "pret", "kochasi", "hera"]) { assert.ok(mon.origins[k], k); assert.ok(mon.frames[`${k}_atk_7_2`] && mon.frames[`${k}_hit_0_0`], k); }
+});
 test("เอฟเฟกต์: ทุกชุดมีไฟล์ และทุกเฟรมที่เกมเรียกมีจริง", () => {
   const F = globalThis.RpgFx, all = {};
   for (const s of F.SETS) Object.assign(all, JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/${s}.json`), "utf8")).frames);
   for (const [n, c] of Object.entries(F.FRAMES)) for (let i = 0; i < c; i++) assert.ok(all[`${n}_${i}`], `${n}_${i}`);
-  for (const n of ["crest_0", "crest_1", "crest_2", "crest_3", "crack_0", "crack_1", "lion_0", "lion_1", "yant_0", "spark_0", "spark_1", "rock_5"]) assert.ok(all[n], n);
+  for (const n of ["crack_0", "crack_1", "scratch_0", "scratch_1", "mane_0", "mane_1", "yant_0", "glow_0", "spark_0", "grass_0", "grass_1", "rock_5"].concat(...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => [`skid_${d}`, `tusk_${d}_0`, `tusk_${d}_1`, `tusk_${d}_2`]), [1, 2, 3].flatMap((d) => [`lion_${d}_0`, `lion_${d}_1`]))) assert.ok(all[n], n);
 });
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
   const D = require("../rpg-content.js").DATA; require("../rpg-sfx.js");
