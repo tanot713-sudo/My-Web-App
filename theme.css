@@ -1069,7 +1069,6 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
 /* app — editor เต็มจอ (Word/Excel/CAD): สูงเท่าจอ เลื่อนภายในพื้นที่ทำงาน ไม่ใช่ทั้งหน้า */
 body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 [data-layout="app"] .page{flex:1;min-height:0;max-width:none;padding:0;display:flex;flex-direction:column}
-[data-layout="app"] .ome-footer{display:none}
 
 /* reader — บทเรียน/เนื้อหายาว ~72 ตัวอักษรต่อบรรทัด ฟอนต์ Sarabun (หน้าโหลดฟอนต์เองผ่าน OmeTheme.loadFont) */
 [data-layout="reader"] .page{max-width:calc(72ch + 2 * var(--ome-sp-4))}
@@ -1131,14 +1130,8 @@ body[data-layout="app"]{height:100dvh;display:flex;flex-direction:column;overflo
    compat — ไม่อยู่ใน layer โดยตั้งใจ (ดูหัวไฟล์) shell + กฎรีแมปของหน้าที่ยังไม่ย้าย
    ══════════════════════════════════════════════════════════════════ */
 
-/* ── ให้ footer ติดล่างสุดของจอเสมอ แม้เนื้อหาสั้น (sticky footer) ────
-   padding-bottom เดิมของแต่ละหน้าเคยไว้เว้นที่ก่อน footer ของตัวเอง (ตอนยังไม่มี
-   footer กลาง) ตอนนี้ footer มาอยู่หลังสุดเสมอ ถ้าไม่ล้าง padding-bottom นั้น
-   จะกลายเป็นช่องว่างโผล่ต่อจาก footer แทน จึงต้อง override ด้วย !important
-   (ระยะดันลงจริงเมื่อเนื้อหาสั้นคำนวณด้วย JS ใน shell.js แทน display:flex บน body
-   เพราะบางหน้า เช่น word.html/legal.html มีเลย์เอาต์ภายในซับซ้อนที่ชนกับ flex item sizing) */
+/* ระยะท้ายหน้ามาจาก .page (และ --ome-tb-pad ตอนมีแถบเมนูล่าง) — ล้าง padding-bottom เดิมของแต่ละหน้า */
 body{padding-bottom:0!important}
-.ome-footer{margin-top:0}
 
 /* ── แถบนำทางกลาง (ฉีดโดย shell.js) — ปุ่มแฮมเบอร์เกอร์ + ลิ้นชักเมนู ──── */
 .ome-nav{position:sticky;top:0;z-index:100;height:var(--ome-nav-h);box-sizing:border-box;
@@ -1210,11 +1203,6 @@ body{padding-bottom:0!important}
   .ome-menu-row a.ome-menu-link,.ome-settings-row,.ome-theme-swatch{min-height:40px}
 }
 
-/* ── ฟุตเตอร์กลางล่างสุด (ฉีดโดย shell.js ทุกหน้า) ─────────────────── */
-.ome-footer{text-align:center;padding:26px 16px calc(34px + env(safe-area-inset-bottom, 0px));font-size:max(12px,calc(12.5px*var(--ome-fz)));font-family:var(--ome-f)}
-.ome-footer a{color:var(--ome-muted);text-decoration:none;font-weight:600}
-.ome-footer a:hover{color:var(--ome-brand-dk);text-decoration:underline}
-
 /* ── แผงตั้งค่า (dropdown เล็กใต้ปุ่มฟันเฟือง) ──────────────────────── */
 .ome-settings-panel{position:fixed;top:calc(var(--ome-nav-h,48px) + 6px);right:calc(10px + env(safe-area-inset-right,0px));width:220px;max-height:calc(100dvh - var(--ome-nav-h,48px) - 14px - env(safe-area-inset-bottom,0px) - var(--ome-tb-h,0px));
   background:var(--ome-card);border:1px solid var(--ome-line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.14);
@@ -1282,7 +1270,6 @@ html.ome-tb:has(:fullscreen) .ome-tabbar{display:none}
 }
 /* ที่เว้นท้ายหน้า */
 html.ome-tb body:not([data-layout="app"]){padding-bottom:var(--ome-tb-pad)!important}
-html.ome-tb .ome-footer{padding-bottom:34px}
 /* หน้า app: แถบล่างแทนแถบบน (สูงเท่ากัน) → พื้นที่ทำงานเท่าเดิม ไม่มีปุ่มอยู่ใต้แถบ */
 html.ome-tb:has(> body[data-layout="app"]){--ome-tb-h:48px;--ome-nav-h:env(safe-area-inset-top,0px)}
 html.ome-tb:is(.ome-kb,.cra-kb,.lr-on,.cra-max):has(> body[data-layout="app"]){--ome-tb-h:0px}

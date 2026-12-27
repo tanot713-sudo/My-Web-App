@@ -19,7 +19,7 @@
 <script src="shell.js" defer></script>
 <style>
 /* หน้าไตเติล (เล่นต่อ/เลือกอาชีพ/เซฟ) เต็มจอ ไม่มีแถบเว็บ — สีจาก --game-* ใน game-theme.css */
-body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
+body.game :is(nav.ome-nav,.ome-ai-fab){display:none!important}
 .game .page{position:relative;isolation:isolate;overflow:hidden;padding-bottom:0!important} /* ปุ่มแชทลอยถูกซ่อนในหน้านี้ ไม่ต้องเว้นที่ */
 .rpg-playing .page{display:none}
 .g-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--game-shade),var(--game-clear) 48%)}
@@ -130,7 +130,7 @@ body.game :is(nav.ome-nav,.ome-footer,.ome-ai-fab){display:none!important}
 #rpg-exit{position:absolute;z-index:60;left:calc(env(safe-area-inset-left,0px) + var(--ome-sp-2));top:calc(env(safe-area-inset-top,0px) + var(--ome-sp-2))}
 #rpg-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 #rpg-loading[hidden]{display:none}
-body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-backdrop,.ome-footer,.ome-ai-fab){display:none!important}
+body.rpg-playing :is(nav.ome-nav,.ome-settings-panel,.ome-drawer,.ome-drawer-backdrop,.ome-ai-fab){display:none!important}
 </style>
 </head>
 <body class="game" data-layout="app" data-no-tabbar>
