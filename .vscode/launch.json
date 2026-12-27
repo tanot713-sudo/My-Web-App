@@ -37,6 +37,13 @@
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_badlands.blend -P tools/rpg-models/phantoms.py -- --name yama --out E:/rpg-build/out/c2/relics"
     },
     {
+      "name": "phantoms.py (Blender) — ร่างเงาของจารชน",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/anim33_game_f.blend -P tools/rpg-models/phantoms.py -- --name maya --out E:/rpg-build/out/c2/relics"
+    },
+    {
       "name": "rpg-models: รวมชีทเงามอน",
       "type": "node-terminal",
       "request": "launch",

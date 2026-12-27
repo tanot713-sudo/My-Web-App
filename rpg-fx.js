@@ -24,7 +24,7 @@
   const NOCK = { a_multi: [24.6, 0.5, 33], a_power: [21.7, 1.2, 33.6], a_rain: [13.9, -2.5, 44.2] };
   const EYES = { 1: [[-1.7, -56.1], [-9.8, -52.1]], 2: [[5.7, -55.3], [-5.7, -55.3]] };
   // phantoms.py: ดวงตาต่อทิศ ต่อเฟรม · ปากนาคตอนฉกเทียบกับจุดกลางขดต่อทิศ (ทิศ 3, 4 = พลิก 1, 0)
-  const GAZE = { 1: [[2.2, -86.9], [-4.1, -85.2]], 2: [[3.8, -85.7], [-3.5, -86.8]] }, MAW = [[60, -14], [43, 8], [0, 22]];
+  const GAZE = { 1: [[10.4, -83.5], [5.1, -80.8]], 2: [[3.8, -80.5], [-3.8, -80.5]] }, MAW = [[60, -14], [43, 8], [0, 22]];
   const has = (sc, set) => sc.textures.exists("fx_" + set);
   function load(sc, set) { const f = root.RpgSprites.base + "fx/" + set; sc.load.atlas("fx_" + set, f + ".webp", f + ".json"); }
 
@@ -120,11 +120,19 @@
 
     // ---------- จารชน ----------
     const LILAC = 0x9a7dff;
-    // ร่างเงาของผู้เล่น: ใช้เฟรมของตัวจริง หันทิศ d เฟรมที่ i ของท่า (ไม่ใส่ = เฟรมตอนนี้) เงาทึบม่วงครามไล่เข้มลงเท้า · fine = ทับลายเสื้อผ้าจางๆ (สองชั้น ใช้กับท่าที่ร่างอยู่นาน)
-    function twin(x, y, depth, alpha, d, i, fine) {
-      const b = at().body, T = b.texture; let n = b.frame.name; if (d != null) { const w = String(n).replace(/_\d_\d+$/, `_${d}_${i}`); if (T.has(w)) n = w; }
-      const put = (o) => o.setOrigin(b.originX, b.originY).setScale(b.scaleX, b.scaleY), base = put(sc.add.image(x, y, T.key, n)).setTintFill(0x9a88f4, 0x9a88f4, 0x22107a, 0x22107a);
-      return (fine ? sc.add.container(x, y, [base.setPosition(0, 0), put(sc.make.image({ key: T.key, frame: n, add: false })).setTint(0xc4b8ff).setAlpha(0.42)]) : base).setAlpha(alpha).setDepth(depth);
+    // ร่างเงาของจารชน (ภาพ ph_maya จาก phantoms.py) หันทิศ d · pose 0 = แทง 1 = ร่ายรำ 2 = ย่อตัวก่อนพุ่ง · ทิศ 3 4 5 = พลิกทิศ 1 0 7
+    function twin(x, y, depth, alpha, d, pose) {
+      const flip = d > 2 && d < 6;
+      return pic("rogue", `ph_maya_${flip ? (12 - d) % 8 : d}_${pose}`, x, y, 1).setFlipX(flip).setAlpha(alpha).setDepth(depth);
+    }
+    const toward = (x, y) => ((Math.round(Math.atan2(y, x) / (Math.PI / 4)) % 8) + 8) % 8;
+    // ที่ยืนของร่างเงาสองร่างรอบเป้า: เลือกคู่ที่บังตัวผู้เล่น (ยืนฝั่ง -c) และเป้าน้อยที่สุด
+    function flank(cx, cy, R) {
+      const hide = (x, y, ox, oy, w) => Math.max(0, w - Math.abs(x - ox)) * Math.max(0, 54 - Math.abs(y - oy)) * (y > oy ? 1 : 0.35);
+      const spots = Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8, x = Math.cos(a), y = Math.sin(a); return { x, y, bad: 6 * hide(x * R * 0.75, y * R * 0.375, -cx * 34, -cy * 17, 74) + hide(x * R, y * R / 2, 0, 0, 44) }; });
+      let best = null;
+      for (const p of spots) for (const q of spots) { const dot = p.x * q.x + p.y * q.y, v = p.bad + q.bad + 300 * Math.max(0, dot + 0.6) + 2 * hide(p.x * R, p.y * R / 2, q.x * R, q.y * R / 2, 60); if (!best || v < best.v - 1) best = { v, two: [p, q] }; }
+      return best.two;
     }
     // ทางเงาบนพื้น: ร่องคมกริชกับคราบเงาจาก (x0, y0) ยาว len ไปทิศ (cx, cy) บนระนาบพื้น ไล่ออกตามเวลา ms
     function rift(x0, y0, cx, cy, from, len, ms, k, hold) {
@@ -335,19 +343,18 @@
         wait(720, () => { sc.tweens.add({ targets: f, y: by - 6, duration: 320 }); fade(f.o, 320); const q = at(); dust(q.x, q.y - 14, 1.2, q.d - 2); });
         return true;
       },
-      // เงาพิฆาต: เงาถูกทิ้งไว้ที่เดิม ทางเงากรีดพื้นไปถึงเป้า ร่างเงาสองร่างโผล่ข้างเป้าแล้วฟันสวนกัน (hit = ms ที่แทงถึง)
+      // เงาพิฆาต: เงาถูกทิ้งไว้ที่เดิม ทางเงากรีดพื้นไปถึงเป้า ร่างเงาสองร่างโผล่ขนาบเป้าฝั่งที่ไม่บังตัวผู้เล่น แล้วแทงเข้าหากัน (hit = ms ที่แทงถึง)
       shade(dir, to, hit) {
         if (!has(sc, "rogue")) return false;
-        const p = at(), { cx, cy, far } = aimed(p, to, dir), sx = -cy, sy = cx;
-        fade(twin(p.x, p.y, p.d - 1, 0.8), 460, 90); dust(p.x, p.y + 2, 0.8, p.d - 1, true);
+        const p = at(), { cx, cy, far } = aimed(p, to, dir);
+        fade(twin(p.x, p.y, p.d - 1, 0.9, dir, 2), 460, 90); dust(p.x, p.y + 2, 0.8, p.d - 1, true);
         rift(p.x, p.y, cx, cy, 26, far + 30, hit * 0.8, 0.95, 300);
-        wait(hit - 30, () => [1, -1].forEach((s) => {
-          const R = 46, x0 = to.x + sx * R * s, y0 = to.y + sy * R * 0.5 * s, face = ((Math.round(Math.atan2(-sy * s, -sx * s) / (Math.PI / 4)) % 8) + 8) % 8;
-          const o = twin(x0, y0, to.d + sy * R * 0.5 * s, 0, face, 3), q = { t: 0 }, late = s > 0 ? 0 : 55;
-          sc.tweens.add({ targets: o, alpha: 0.88, duration: 45, delay: late });
-          sc.tweens.add({ targets: q, t: 1, duration: 130, delay: 45 + late, ease: "Quad.easeInOut", onUpdate: () => { const m = R * (1 - 2 * q.t) * s; const z = to.d + (sy * m < 0 ? -1 : 1) * 14; o.setPosition(to.x + sx * m, to.y + sy * m * 0.5); if (o.depth !== z) o.setDepth(z); } }); // จัดชั้นใหม่เฉพาะตอนข้ามเป้า
-          fade(o, 230, 190 + late);
-          wait(45 + late, () => play("rogue", "cut", to.x, to.y - 22, 42, 1.05).setRotation(Math.atan2(-sy * s * 0.5, -sx * s) + (s > 0 ? 0.35 : -0.35)).setDepth(to.d + 30));
+        wait(hit - 30, () => flank(cx, cy, 62).forEach((s, i) => {
+          const late = i * 55, face = toward(-s.x, -s.y), o = twin(to.x + s.x * 62, to.y + s.y * 31, to.d + s.y * 31, 0, face, 0);
+          sc.tweens.add({ targets: o, alpha: 0.95, duration: 45, delay: late });
+          sc.tweens.add({ targets: o, x: to.x + s.x * 46, y: to.y + s.y * 23, duration: 110, delay: 40 + late, ease: "Quad.easeOut" });
+          fade(o, 260, 200 + late);
+          wait(45 + late, () => play("rogue", "cut", to.x + s.x * 12, to.y + s.y * 6 - 20, 42, 0.78).setRotation(Math.atan2(-s.y * 0.5, -s.x) + (i ? -0.35 : 0.35)).setAlpha(0.85).setDepth(Math.min(to.d, p.d + to.y - p.y - cy * 15) - 1));
         }));
         wait(hit, () => {
           glow(to.x, to.y, 0.8, 0.42, 280, 20, LILAC);
@@ -380,37 +387,43 @@
       // มายาเลือนเงา: เมฆควันลายไทยกลิ้งจากเท้าเลียดพื้นไปถึงขอบระยะ ลายเมฆสลักรอบตัว ร่างมายาสี่ร่างก้าวออกแล้วจางหาย
       mist(dir) {
         if (!has(sc, "rogue")) return false;
-        const p = at(), RX = 84, n = lite() ? 6 : 10, T = { t: 0 }, roll = [];
+        const p = at(), RX = 88, n = lite() ? 6 : 9, T = { t: 0 }, roll = [];
         dust(p.x, p.y + 2, 1, p.d - 1, true);
         mark("veil", p.x, p.y, 0.96, 620, 0.85, "rogue"); play("rogue", "shock", p.x, p.y, 62, 1.2).setDepth(GROUND + 0.1);
+        // เมฆวนออกจากเท้าเป็นวง หัวม้วนนำหน้าเสมอ
         for (let i = 0; i < n; i++) {
-          const a = (i + 0.5) / n * Math.PI * 2, r = i % 2 ? 0.72 : 1, x = Math.cos(a) * RX * r, y = Math.sin(a) * RX * 0.5 * r;
-          roll.push({ o: play("rogue", "puff", p.x, p.y, 92 + (i % 3) * 10, 0.62 + 0.1 * (i % 3)).setFlipX(x < 0).setAlpha(0.86), x, y });
+          const a = (i + 0.5) / n * Math.PI * 2, r = i % 2 ? 0.66 : 1;
+          roll.push({ o: play("rogue", "puff", p.x, p.y, 100 + (i % 3) * 8, 0.6 + 0.07 * (i % 3)).setFlipX(Math.cos(a) * 0.6 - Math.sin(a) < 0).setAlpha(0.92), a, r: RX * r });
         }
-        const put = () => { const u = 1 - (1 - T.t) ** 2.4; roll.forEach((q) => { if (q.o.scene) q.o.setPosition(p.x + q.x * u, p.y + q.y * u + 4).setDepth(p.d + q.y * u - 6); }); };
-        put(); sc.tweens.add({ targets: T, t: 1, duration: 640, onUpdate: put });
+        const put = () => { const u = 1 - (1 - T.t) ** 2.4, w = 1.1 * u - 0.75; roll.forEach((q) => { if (!q.o.scene) return; const y = Math.sin(q.a + w) * q.r * u * 0.5; q.o.setPosition(p.x + Math.cos(q.a + w) * q.r * u, p.y + y + 4).setDepth(p.d + y - 6); }); };
+        put(); sc.tweens.add({ targets: T, t: 1, duration: 680, onUpdate: put });
         glow(p.x, p.y, 1.7, 0.3, 420, 60, LILAC);
-        const four = [1, 3, 5, 7].map((k) => { const d = (dir + k) % 8, v = DIR[d]; return { o: twin(p.x, p.y, p.d - 1, 0, d, 4, true), v }; }), S = { t: 0 };
-        sc.tweens.add({ targets: S, t: 1, duration: 760, delay: 70, onUpdate: () => {
-          const u = 1 - (1 - S.t) ** 2; four.forEach((q) => { const m = 66 * u; q.o.setPosition(p.x + q.v[0] * m, p.y + q.v[1] * m * 0.5).setDepth(p.d + q.v[1] * m * 0.5).setAlpha(Math.min(0.85, S.t * 6, (1 - S.t) * 1.9)); });
+        // สี่ร่างแยกซ้ายขวา ไม่ทับตัวจริง
+        const four = [[52, -30, 0], [84, 15, 1], [-84, 15, 3], [-52, -30, 4]].map(([x, y, d]) => ({ o: twin(p.x, p.y, p.d + y, 0, d, 1), x, y })), S = { t: 0 };
+        sc.tweens.add({ targets: S, t: 1, duration: 820, delay: 70, onUpdate: () => {
+          const u = 1 - (1 - S.t) ** 2.4; four.forEach((q) => q.o.setPosition(p.x + q.x * u, p.y + q.y * u).setAlpha(Math.min(0.95, S.t * 5, (1 - S.t) * 2.2)));
         }, onComplete: () => four.forEach((q) => q.o.destroy()) });
         return true;
       },
       // พญายมพิพากษา: ตราประทับยุบลงใต้เป้า รอยฟันเดียวผ่าทั้งตัวและพื้น พญายมร่างเงาผุดหลังเป้ากระแทกคทาตัดสิน (hit = ms ที่คมถึง)
       verdict(dir, to, hit) {
         if (!has(sc, "rogue")) return false;
-        const p = at(), v = DIR[dir], { cx, cy, far } = aimed(p, to, dir), face = v[0] > 0.1 ? 3 : v[0] < -0.1 ? 1 : 2, d = face === 2 ? 2 : 1, flip = face === 3, K = 1;
-        fade(twin(p.x, p.y, p.d - 1, 0.8), 460, 90); dust(p.x, p.y + 2, 0.9, p.d - 1, true);
+        const p = at(), v = DIR[dir], { cx, cy, far } = aimed(p, to, dir);
+        fade(twin(p.x, p.y, p.d - 1, 0.9, dir, 2), 460, 90); dust(p.x, p.y + 2, 0.9, p.d - 1, true);
         rift(p.x, p.y, cx, cy, 26, Math.max(30, far - 34), hit * 0.7, 0.9, 260);
         // ตราเรืองหดลงมาประทับพื้น
         const omen = pic("rogue", "seal_1", to.x, to.y, 1.5).setDepth(GROUND + 2).setBlendMode(ADD).setAlpha(0); sc.tweens.add({ targets: omen, alpha: 1, scale: UNIT * 1.05, duration: hit, ease: "Quad.easeIn", onComplete: () => omen.destroy() });
-        const back = Math.min(to.d, p.d + (to.y - p.y)) - BACK, yx = to.x, yy = to.y - 24, o = pic("rogue", `ph_yama_${d}_0`, yx, yy + 44, K).setFlipX(flip).setAlpha(0).setDepth(Math.min(back, p.d - BACK));
-        sc.tweens.add({ targets: o, alpha: 0.96, y: yy, duration: hit + 20, ease: "Back.easeOut" });
-        dust(yx, yy + 2, 1.4, back - 1, true);
-        const spark = (ms, k, hold) => wait(ms, () => GAZE[d].forEach(([x, y]) => { const g = pic("rogue", "glint_0", yx + x * K * (flip ? -1 : 1), yy + y * K, k).setTint(0xffd890).setBlendMode(ADD).setDepth(FLASH); fade(g, hold, hold); }));
-        spark(hit + 10, 0.55, 58);
         // รอยฟันเอียงตามทางพุ่ง เกือบนอนเสมอจึงอ่านออกทุกทิศ แผลบนพื้นอยู่แนวเดียวกัน
         const slant = v[0] === 0 ? -0.26 : v[1] === 0 ? -0.3 * v[0] : Math.atan2(v[1] * 0.35, v[0]), gx = Math.cos(slant), gy = Math.sin(slant) * 2, gl = Math.hypot(gx, gy);
+        // ยอดชฎาต้องอยู่ใต้กรอบเลือดด้านบน: มีที่ว่างก็ใหญ่ขึ้น ที่ไม่พอย่อลง ยังไม่พอก็ลงมายืนข้างเป้า
+        const TALL = 116, top = p.roof + Math.max(0, to.y - p.y) * 0.45, room = to.y - 24 - top, K = Math.max(0.84, Math.min(1.1, room / TALL)), low = Math.max(0, Math.min(90, TALL * K - room));
+        const side = low ? Math.sign(gx * gy) * Math.min(1, low / 12) * 74 : 0, // ฝั่งที่รอยฟันลาดลง คมจึงไม่พาดหน้า
+          face = side ? (side > 0 ? 3 : 1) : v[0] > 0.1 ? 3 : v[0] < -0.1 ? 1 : 2, d = face === 2 ? 2 : 1, flip = face === 3, yx = to.x + side, yy = to.y - 24 + low, back = low ? to.d + yy - to.y - 2 : Math.min(to.d, p.d + (to.y - p.y), p.d) - BACK;
+        const o = pic("rogue", `ph_yama_${d}_0`, yx, yy + 44, K).setFlipX(flip).setAlpha(0).setDepth(back);
+        sc.tweens.add({ targets: o, alpha: 0.96, y: yy, duration: hit + 20, ease: "Quad.easeOut" });
+        dust(yx, yy + 2, 1.4, back - 1, true);
+        const spark = (ms, k, hold) => wait(ms, () => GAZE[d].forEach(([x, y]) => { const g = pic("rogue", "glint_0", yx + x * K * (flip ? -1 : 1), yy + y * K, k).setTint(0xffd890).setBlendMode(ADD).setDepth(FLASH); fade(g, hold, hold); })); // ประกายเล็กที่ตาเท่านั้น หน้ากับชฎาต้องเห็นชัด
+        spark(hit + 30, 0.09, 60);
         wait(Math.max(0, hit - 20), () => play("rogue", "sever", to.x, to.y - 22, 62, 1).setRotation(slant).setDepth(to.d + 40));
         wait(hit, () => {
           mark("seal", to.x, to.y, 1.05, 760, 1, "rogue", 760); glow(to.x, to.y, 1.8, 0.42, 420, 60, LILAC);
@@ -424,7 +437,7 @@
           if (o.scene) o.setFrame(`ph_yama_${d}_1`);
           dust(yx + (flip ? -46 : d === 1 ? 46 : 0), yy + 16, 1, back + 1);
         });
-        wait(hit + 330, () => { if (o.scene) o.setFrame(`ph_yama_${d}_2`); }); spark(hit + 350, 0.42, 160);
+        wait(hit + 330, () => { if (o.scene) o.setFrame(`ph_yama_${d}_2`); }); wait(hit + 420, () => { if (o.scene) o.setFrame(`ph_yama_${d}_0`); }); spark(hit + 440, 0.1, 120);
         wait(hit + 620, () => { sc.tweens.add({ targets: o, y: yy + 26, duration: 340, ease: "Quad.easeIn" }); fade(o, 340); });
         return true;
       },

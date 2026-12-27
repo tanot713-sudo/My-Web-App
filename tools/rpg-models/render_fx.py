@@ -1019,40 +1019,85 @@ def bites():
 
 
 def smoke():
-    """puff = ก้อนควันเมฆไทยกลิ้งเลียดพื้น: ก้อนกลมรับแสงซ้ายบน เส้นก้นหอยเงินขอบทอง ฐานแบนชิดพื้น จุดกลางภาพ = พื้น"""
-    out, w, h = {}, 100, 92
+    """puff = เมฆลายไทยคลานเลียดพื้นไปทางขวา: หัวม้วนก้นหอยนำหน้า ก้อนม้วนเล็กซ้อนหลัง หางเป็นริ้วพลิ้วเรียว · จุดกลางภาพ = พื้น"""
+    out, w, h = {}, 168, 84
     X, Y = grid(w, h)
-    rng = np.random.default_rng(321)
-    lobes = [(-26, -8, 11), (25, -7, 11), (-14, -17, 12), (13, -19, 13), (-1, -25, 11), (2, -9, 14), (-13, -6, 11), (15, -6, 11), (-36, -4, 7), (36, -4, 7)]
-    wig = rng.uniform(0.85, 1.15, len(lobes))
-    wob = (noise(X.shape, (12, 12), 323) - 0.5) * 5
+    base = noise(X.shape, (30, 10), 322) * 0.62 + noise(X.shape, (9, 6), 330) * 0.38
+
+    def scroll(cx, cy, r, turns, sg=1, n=190):
+        """ก้นหอยจากปลายนอก (ท้ายล่าง) ม้วนเข้ากลาง: [(x, y, รัศมีท่อ)]"""
+        return [(cx + math.cos(q) * R, cy + math.sin(q) * R * 0.86, wd) for u in np.linspace(0, 1, n) for q in [math.pi * 0.62 - sg * turns * math.tau * u] for R, wd in [(r * (1 - 0.8 * u**0.8), r * (0.25 - 0.09 * u))]]
+
+    def tail(x0, y0, ln, amp, ph, wd, t, n=60):
+        """ริ้วหาง: คลื่นไหลตามเวลา อ้วนตรงโคน เรียวแหลมที่ปลาย"""
+        return [(x0 - ln * u, y0 + amp * (0.25 + u) * math.sin(ph + u * 5.6 - t * 3.2) - 2 * u, wd * (1 - u) ** 0.75 + 0.35) for u in np.linspace(0, 1, n)]
+
     for i in range(7):
         t = i / 6
-        big, rise = 0.45 + 0.62 * (1 - (1 - t) ** 2.2), 9 * t * t
-        H, shade, near, ink = (np.zeros_like(X) for _ in range(4))
-        for (cx, cy, r), k in zip(lobes, wig, strict=True):
-            cx, cy, r = cx * big, cy * big - rise * k, r * big * k
-            q = np.clip(1 - ((X + wob - cx) ** 2 + (Y + wob * 0.6 - cy) ** 2) / r**2, 0, 1)
-            z = np.sqrt(q) * r + (cy + 30) * 0.12  # ก้อนหน้าทับก้อนหลัง
-            lit = np.clip(((X - cx) * -0.5 + (Y - cy) * -0.66 + np.sqrt(q) * r * 0.56) / r, 0, 1)
-            sg = 1 if cx < 0 else -1
-            left, right = [], []
-            for j in range(41):  # ก้นหอยเมฆไทยขดตามขอบก้อนเข้าหากลาง
-                u = j / 40
-                a, R, wd = -math.pi / 2 - sg * (1.9 - 7.4 * u), r * (0.9 - 0.66 * u**0.9), 0.62 * math.sin(math.pi * min(1, 0.1 + u * 0.9)) + 0.12
-                left.append((cx + math.cos(a) * (R + wd), cy + math.sin(a) * (R + wd)))
-                right.append((cx + math.cos(a) * (R - wd), cy + math.sin(a) * (R - wd)))
-            top = (z > H) & (q > 0)
-            ink = np.where(top, shapes(w, h, [left + right[::-1]]), ink)
-            shade, H = np.where(top, lit, shade), np.where(top, z, H)
-            near = np.maximum(near, smooth(0, 0.55, q))
-        tear = noise(X.shape, (20, 14), 322 + i // 2) * 0.6 + noise(X.shape, (8, 6), 330) * 0.4
-        gone = smooth(1.5 * t - 1.0, 1.5 * t - 0.45, tear)
-        body = blur(near, 1.0) * gone * smooth(4, -4, Y)
-        ink = blur(ink, 0.22) * body
-        al = body * (0.74 - 0.4 * t)
-        rgb = paint(0.12 + 0.46 * blur(shade, 1.2), al, SHADE)
-        out[f"puff_{i}"] = over(rgb, paint(np.full_like(al, 0.66 - 0.1 * t), ink * (0.7 - 0.5 * t), SHADE))
+        big = 0.6 + 0.4 * (1 - (1 - t) ** 2.4)
+        k, ln = big, 0.45 + 0.55 * min(1, t * 1.7)
+        tubes = [
+            tail(-2, -5, 72 * ln, 3.4, 0.4, 5.0, t), tail(4, -12, 62 * ln, 4.0, 2.1, 4.2, t), tail(14, -4, 58 * ln, 2.4, 3.6, 3.4, t), tail(-6, -19, 44 * ln, 3.6, 5.0, 2.7, t),
+            scroll(-16, -13, 9.5, 1.2), scroll(2, -21, 12, 1.3), scroll(44, -9, 9.5, 1.15), scroll(24, -17, 16.5, 1.45),
+        ]
+        H, lit, edge = np.zeros_like(X), np.zeros_like(X), np.zeros_like(X)
+        for j, tube in enumerate(tubes):
+            best, side, up = np.full_like(X, 9.0), np.zeros_like(X), np.zeros_like(X)
+            for x, y, r in tube:
+                x, y, r = x * k, y * k, max(r * k, 0.6)
+                dx, dy = (X - x) / r, (Y - y) / r
+                q = np.hypot(dx, dy)
+                m = q < best
+                best, side, up = np.where(m, q, best), np.where(m, dx, side), np.where(m, dy, up)
+            on = smooth(1.12, 0.86, best)
+            z = np.sqrt(np.clip(1 - best**2, 0, 1))
+            tone = np.clip(0.5 * z - 0.34 * side - 0.52 * up + 0.12 + 0.02 * j, 0, 1)
+            line = smooth(0.66, 0.9, best) * smooth(0.3, -0.5, up + side * 0.4)  # สันบนซ้ายของท่อเป็นเส้นเงินขอบทอง
+            groove = smooth(0.55, 1.0, best) * smooth(-0.1, 0.7, up)
+            lit = lit * (1 - on) + (tone * (1 - 0.45 * groove)) * on
+            edge = edge * (1 - on) + line * on
+            H = np.maximum(H, on)
+        fill = blur(shapes(w, h, [[(x * k, y * k) for x, y in ((-30, -2), (-26, -17), (-12, -24), (6, -31), (26, -30), (42, -20), (54, -8), (50, -1), (10, 1))]]), 2.4) * 0.62  # เนื้อควันบางๆ อุดระหว่างม้วน
+        gone = smooth(1.45 * t - 0.95, 1.45 * t - 0.5, base + 0.18 * smooth(-70, 40, X))
+        foot = smooth(3.2, -1.2, Y)
+        body = np.maximum(H * 0.92, fill * (1 - H)) * gone * foot
+        al = body * (0.92 - 0.42 * t)
+        rgb = paint(0.2 + 0.46 * blur(np.where(H > 0.5, lit, 0.34), 0.7), al, SHADE)
+        out[f"puff_{i}"] = over(rgb, paint(np.full_like(al, 0.7), blur(edge, 0.25) * gone * foot * (0.8 - 0.5 * t), SHADE))
+    return out
+
+
+def wraith(folder):
+    """maya = ร่างเงาของผู้เล่น (phantoms.py): แสงและเงาจากผิวจริงไล่เป็นม่วงคราม ขอบสว่างเป็นเงินทอง ชายผ้าและแขนด้านท้ายสลายเป็นควัน เท้ามีเงาแตะพื้น"""
+    out = {}
+    for f in sorted(Path(folder).glob("ph_maya_*.png")):
+        a = np.asarray(Image.open(f).convert("RGBA"), np.float32) / 255
+        h, w = a.shape[:2]
+        X, Y = np.mgrid[0:h, 0:w][::-1] / np.float32(2 * SS) - np.float32(w / (4 * SS))
+        d, pose = int(f.stem.split("_")[2]), int(f.stem.split("_")[3])
+        back = -math.cos(d * math.pi / 4)  # ทิศท้ายตัวบนจอ
+        solid = a[:, :, 3]
+        lum = a[:, :, :3] @ np.array((0.3, 0.5, 0.2), np.float32)
+        near = blur(solid, 1.1)
+        rim = np.clip((solid - near) * 2.2, 0, 1) * smooth(0.18, 0.62, lum)  # ขอบที่รับแสงหลัง
+        tone = 0.07 + 0.5 * smooth(0.0, 1.0, lum) ** 0.85 + 0.42 * rim
+        m = noise((h, w), (26, 16), 361 + pose) * 0.6 + noise((h, w), (9, 7), 362) * 0.4
+        cx = float((X * solid).sum() / solid.sum())
+        reach = max(8.0, float(np.percentile(((X - cx) * back)[solid > 0.5], 98)))
+        far = (X - cx) * back / reach if abs(back) > 0.1 else np.abs(X - cx) / 15  # 1 = ปลายด้านท้าย
+        keep = smooth(0.0, 0.34, 1.02 - smooth(0.05, 1.0, far) * 0.74 - m * 0.72)
+        keep = np.maximum(keep, smooth(-8, -4, Y) * 0.85)  # เท้าอยู่ครบ
+        al = solid * keep * 0.86
+        # ริ้วควันไหลออกจากส่วนที่สลาย
+        lost = blur(solid * (1 - keep * 0.75), 0.8)
+        wisp = np.zeros_like(solid)
+        for n in range(1, 9):
+            sx, sy = int(back * n * 2.1 * 2 * SS + math.sin(n * 0.9) * SS), int(-n * 0.85 * 2 * SS)
+            wisp = np.maximum(wisp, np.roll(lost, (sy, sx), (0, 1)) * (1 - n / 9))
+        wisp = blur(wisp, 0.9) * smooth(0.25, 0.75, blur(noise((h, w), (20, 6), 365 + pose), 1.2)) * 0.8
+        ground = np.exp(-(((X - cx * 0.5) / 14) ** 2) - ((Y - 1) / 4.6) ** 2) * 0.4
+        rgb = over(paint(0.32 + 0.24 * m, wisp, SHADE), paint(tone, al, SHADE))
+        out[f.stem] = over(shadow(ground), rgb)
     return out
 
 
@@ -1124,7 +1169,7 @@ def shades():
 
 def rogue(a):
     out = {**cuts(), **bites(), **smoke(), **shades(), "glint_0": motes()["glint_0"], **{k: v for k, v in mane().items() if k.startswith("shock")}}
-    return {**out, **ghost(a.relics, "ph_naga", SHADE, (0.86, 0.72, 1.0), (36, 18), 351, (0.36, 1.1)), **ghost(a.relics, "ph_yama", SHADE, (1.0, 0.9, 0.6), (4, -30), 353, (0.34, 1.06))}
+    return {**out, **ghost(a.relics, "ph_naga", SHADE, (0.86, 0.72, 1.0), (36, 18), 351, (0.36, 1.1)), **ghost(a.relics, "ph_yama", SHADE, (1.0, 0.9, 0.6), (4, -30), 353, (0.34, 1.06)), **wraith(a.relics)}
 
 
 SETS = {
