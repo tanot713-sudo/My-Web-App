@@ -84,7 +84,8 @@ const corners = (b) => { const r = []; for (let i = 0; i < 8; i++) r.push(V(i & 
 /* ── กล้อง ── */
 let W = 1, H = 1, kind = '', playing = false, song = false, facing = false, low = 23, bars = [1, 22], tw = null, raf = 0, last = 0, pads = () => ({ t: 0, b: 0 });
 const orbit = new OrbitControls(cam, cv); orbit.enablePan = false; orbit.enableDamping = true; orbit.dampingFactor = .09; orbit.maxPolarAngle = 1.52; orbit.addEventListener('change', () => kick());
-const wide = () => W > H * 1.05, whites = () => Math.max(need, W < 560 ? 8 : W < 900 ? 11 : 15); let need = 0; // need = คีย์ขาวที่เพลงต้องใช้ (สองมือ)
+const wide = () => W > H * 1.05, whites = () => Math.max(need, W < 560 ? 8 : W < 900 ? 11 : 15); const phone = () => Math.min(W, H) < 560; let use = null; // use = ช่วงเสียงของเพลง [ต่ำสุด, สูงสุด] หรือชื่อกลองที่ใช้
+let need = 0; // need = คีย์ขาวที่เพลงต้องใช้ (สองมือ)
 function view() {
   if (facing) { const t = made[kind].box, p = pads(), y = Math.max(15, t.max.y + 3), at = V(0, y - 3.4, -60); return { pos: V(0, y, Math.max(6, t.max.z * .5)), at, up: V(0, 1, 0), off: 0, lift: new T.Vector4(p.b - p.t + .24 * (1 - p.t - p.b), W < H ? .72 : .5, (W < H ? .72 : .5) * W / H, 1) }; } // จบเพลง: ผู้เล่นเงยหน้ามองคนดู
   const o = made[kind]; let pts, dir, up = V(0, 1, 0), at;
@@ -101,6 +102,7 @@ function view() {
   else if (kind === 'thai') { pts = [V(-3.1, 2.7, -2.1), V(3.1, 2.7, -2.1), V(-3.1, 1.2, 1.4), V(3.1, 1.2, 1.4), V(-2.3, .1, 5.6), V(2.3, .1, 5.6)]; dir = V(0, W < H ? 1.5 : 1.15, 1); }
   else { pts = [V(-7, 8, 1), V(7.5, 9.3, -2), V(-4, 11.6, -4), V(4, 11, -4), V(-2.1, 6, 3.6), V(5.6, 5.4, 3), V(0, 1, 2.6)]; dir = V(0, W < H ? 1.5 : 1.1, 1); }
   if (playing && !strung()) pts.forEach((s) => s.add(o.g.position));
+  if (playing && phone()) { const near = close(o); if (near) pts = near; if (wide() && kind === 'khim') dir = V(0, 4, 1); if (wide() && kind === 'marimba') dir = V(0, .8, 1); if (wide() && kind === 'khong') dir = V(0, song ? 1.2 : .9, 1); }
   dir.normalize(); const p = pads(), c = new T.Box3().setFromPoints(pts).getCenter(V(0, 0, 0)), q = cam.clone(), v = V(0, 0, 0); q.clearViewOffset(); q.up.copy(up);
   const my = 1 - p.t - p.b; let d = 1.2, box2;
   at = c.clone();
@@ -156,15 +158,39 @@ function show(k) {
 }
 function seat() { if (made[kind].play) made[kind].play.visible = playing; made[kind].seat.visible = !playing || strung() || kind === 'bass'; cv.style.cursor = playing ? 'pointer' : 'grab'; R.shadowMap.needsUpdate = true; }
 
+/* ── จอมือถือ: กล้องเข้าใกล้เฉพาะลูกที่ใช้ และช่วยเล็งให้นิ้ว ── */
+const TIP = 48, MISS = 38; // px: ช่องของโน้ตที่รออยู่กว้างอย่างน้อย TIP · แตะพลาดไม่เกิน MISS = ลูกที่ใกล้ที่สุด
+const CLOSE = { ranat: [.95, .97], marimba: [.95, .95], pong: [.8, .42], khong: [1, 1], khim: [1, 1], jakhe: [1, 1], drums: [0, 1], thai: [0, 1] }; // ส่วนของความยาวลูกที่ต้องเห็น [จอตั้ง, จอนอน] · 0 = ใช้มุมเดิม
+const cube = (h, k = 1) => { const G0 = h.geometry; if (!G0.boundingBox) G0.computeBoundingBox(); const b = G0.boundingBox.clone(), z = b.getSize(V(0, 0, 0)), a = z.x >= z.y && z.x >= z.z ? 'x' : z.y >= z.z ? 'y' : 'z', cut = z[a] * (1 - k) / 2; b.min[a] += cut; b.max[a] -= cut; h.updateWorldMatrix(true, false); return corners(b).map((s) => s.applyMatrix4(h.matrixWorld)); };
+function close(o) {
+  const c = CLOSE[kind], k = c && c[wide() ? 1 : 0]; if (!k) return null; let list = o.hits;
+  if (kind === 'drums' || kind === 'thai') { if (!song || !use) return null; list = list.filter((h) => use.includes(h.userData.d)); }
+  else {
+    const all = [...new Set(list.map((h) => h.userData.m))].sort((a, b) => a - b).filter((m) => kind !== 'marimba' || [0, 2, 4, 5, 7, 9, 11].includes(m % 12)); let a = all[0], b = all[all.length - 1];
+    if (song && use) { let i = all.findIndex((m) => m >= use[0] - (kind === 'marimba' ? 1 : 0)), j = all.length - 1; while (j > i && all[j - 1] >= use[1]) j--; for (let q = 0; j - i < 6 && j - i < all.length - 1; q++) { if (q % 2 && i > 0) i--; else if (j < all.length - 1) j++; } a = all[i]; b = all[j]; } // อย่างน้อย 7 ลูก ให้ยังต้องเลือกเอง
+    else if (kind === 'ranat' || kind === 'marimba') [a, b] = bars;
+    list = list.filter((h) => h.userData.m >= a && h.userData.m <= b && (!song || o.spot(h.userData.m) === h.parent));
+  }
+  return list.length ? list.flatMap((h) => cube(h, k)) : null;
+}
+/** ช่องแตะที่ควรนับ: ตรงลูก = ลูกนั้น · เฉียดโน้ตที่รออยู่ = โน้ตนั้น · ตกช่องว่าง = ลูกที่ใกล้ที่สุด (เฉพาะนิ้ว ไม่ใช่เมาส์) */
+function finger(e, hit) {
+  if (e.pointerType === 'mouse' || !e.pointerType) return hit; const id = (h) => (h.userData.k ? h.userData.k.m : h.userData.m), goal = on.goal ? on.goal() : []; if (hit && (!goal.length || goal.includes(id(hit)))) return hit;
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) % W, y = e.clientY - r.top; let best = hit, far = MISS, mid = 1e9;
+  const gap = (h, min) => { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; cube(h).forEach((s) => { s.project(cam); const X = (s.x + 1) / 2 * W, Y = (1 - s.y) / 2 * H; a = Math.min(a, X); b = Math.max(b, X); c = Math.min(c, Y); d = Math.max(d, Y); }); const w = Math.max(0, min - b + a) / 2, t = Math.max(0, min - d + c) / 2; return [Math.hypot(Math.max(0, a - w - x, x - b - w), Math.max(0, c - t - y, y - d - t)), Math.hypot((a + b) / 2 - x, (c + d) / 2 - y)]; };
+  const list = made[kind].hits, wait = goal.length ? list.filter((h) => goal.includes(id(h))).map((h) => [h, ...gap(h, TIP)]).filter((q) => q[1] === 0).sort((p, q) => p[2] - q[2])[0] : null; if (wait) return wait[0]; if (hit || bowed()) return hit;
+  list.forEach((h) => { const [d, m] = gap(h, 0); if (d < far || (d === far && d < MISS && m < mid)) { best = h; far = d; mid = m; } }); return best;
+}
+
 /* ── แตะเครื่องดนตรี ── */
 const ray = new T.Raycaster(), ptr = new Map(), at = V(0, 0, 0), plane = new T.Plane(); let down = null;
 const aim = (e) => { const r = cv.getBoundingClientRect(); cam.updateMatrixWorld(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) % W / W * 2 - 1, 1 - (e.clientY - r.top) / H * 2), cam); };
-const key = () => { const h = ray.intersectObjects(made[kind].hits, false)[0]; if (h && made[kind].touched) made[kind].touched(h.object.userData.c, h.object); return h ? (struck() ? h.object.userData.m : h.object.userData.k.m) : 0; };
+const key = (e) => { const q = ray.intersectObjects(made[kind].hits, false)[0], h = e ? finger(e, q && q.object) : q && q.object; if (h && made[kind].touched) made[kind].touched(h.userData.c, h); return h ? (struck() ? h.userData.m : h.userData.k.m) : 0; };
 function onGuitar() { const o = made[kind]; plane.setFromNormalAndCoplanarPoint(V(0, 0, 1), o.g.localToWorld(V(0, 0, o.plane))); if (!ray.ray.intersectPlane(plane, at)) return null; const p = o.g.worldToLocal(at.clone()); if (p.y > o.NUT + .1 || p.y < o.SADDLE - .5) return null; let fr = null; if (p.y > o.fretY(12)) { fr = 1; while (fr < 12 && o.fretY(fr) > p.y) fr++; } return { x: p.x, y: p.y, fr }; }
 function start(e) {
   aim(e); const id = e.pointerId;
-  if (kind === 'piano' || struck()) { const m = key(); if (m || bowed()) ptr.set(id, { m }); if (m) on.key(m, id); if (bowed()) on.bow(id, e.clientX, e.clientY); return; }
-  if (kind === 'drums' || kind === 'thai' || kind === 'bass') { const h = ray.intersectObjects(made[kind].hits, false)[0]; if (h) { made[kind].hit(h.object.userData.d, h.point); on.drum(h.object.userData.d, e); kick(); } return; }
+  if (kind === 'piano' || struck()) { const m = key(e); if (m || bowed()) ptr.set(id, { m }); if (m) on.key(m, id); if (bowed()) on.bow(id, e.clientX, e.clientY); return; }
+  if (kind === 'drums' || kind === 'thai' || kind === 'bass') { const q = ray.intersectObjects(made[kind].hits, false)[0], h = q ? q.object : finger(e); if (h) { made[kind].hit(h.userData.d, q ? q.point : h.getWorldPosition(V(0, 0, 0))); on.drum(h.userData.d, e); kick(); } return; }
   const p = onGuitar(), o = made[kind]; if (!p || Math.abs(p.x) > 1.4) return; ptr.set(id, { x: p.x, dir: 0, n: 0 });
   for (let i = 0; i < o.N; i++) if (Math.abs(p.x - o.sx(i, p.y)) < (o.sx(1, p.y) - o.sx(0, p.y)) * .5) { on.string(i, p.fr); break; }
 }
@@ -187,7 +213,7 @@ W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; show('piano');
 const P = made.piano, keyOf = (m) => P.keys[m - 21];
 return { has3d: true, dress, warm, whites, get place() { return sky ? sky.id : ''; }, get low() { return low; }, get still() { return !tw; }, parts: { T, R, scene, cam, made, LOOKS, show },
   /** o: {kind, playing, song, low} · pads() = ส่วนบน/ล่างของจอที่ถูกปุ่มบัง (0–1) */
-  frame(o, fn, jump) { pads = fn; playing = o.playing; song = !!o.song; facing = !!o.bow && !!sky; need = o.need || 0; if (o.low !== undefined) low = o.low; if (o.bars) bars = o.bars; if (o.kind !== kind) { show(o.kind); jump = true; } else seat(); W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; if (cv.width !== Math.floor(W * eyes * ratio) || cv.height !== Math.floor(H * ratio)) size(true); shift(0); go(jump); },
+  frame(o, fn, jump) { pads = fn; playing = o.playing; song = !!o.song; facing = !!o.bow && !!sky; need = o.need || 0; use = o.use || null; if (o.low !== undefined) low = o.low; if (o.bars) bars = o.bars; if (o.kind !== kind) { show(o.kind); jump = true; } else seat(); W = (host.clientWidth || 1) / eyes; H = host.clientHeight || 1; if (cv.width !== Math.floor(W * eyes * ratio) || cv.height !== Math.floor(H * ratio)) size(true); shift(0); go(jump); },
   octave(d) { shift(d * 7); go(); },
   /** แว่น 3D: k = ความลึก (0 = ปิด) */
   glass(k) { eyes = k ? 2 : 1; if (k) depth = k; size(); },
