@@ -185,7 +185,7 @@ def apply(rig, side, name, other=None, k=0.0):
         pb.rotation_quaternion = q.slerp(local(b), k) if b else q
 
 
-LEFT = {"k_cleave": "open", "k_bash": "fist", "k_cry": "fist", "k_slam": "fist", "m_fire": "open", "m_ice": "open", "m_heal": "open", "m_meteor": "open"}  # มือซ้ายของท่าสกิล (skills.py)
+LEFT = {"k_cleave": "open", "k_bash": "fist", "k_cry": "fist", "k_slam": "fist", "m_fire": "open", "m_ice": "open", "m_heal": "open", "m_meteor": "open", "r_dash": "open", "r_poison": "open", "r_smoke": "open", "r_kill": "loose"}  # มือซ้ายของท่าสกิล (skills.py)
 
 STRING = {"a_multi": (0, 2, 4), "a_power": (0, 1), "a_rain": (0, 1), "a_focus": ()}  # เฟรมที่มือขวากำสายธนู (skills.py) นอกนั้นแบ
 

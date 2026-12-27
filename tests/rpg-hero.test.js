@@ -19,32 +19,33 @@ test("ทุกชุด × อาวุธมีชีท ครบทุกเ
   }
 });
 test("ท่าสกิล: ชีทครบทุกเฟรม เฟรมปะทะตรงเวลาดาเมจ", () => {
-  const F = require("../rpg-core.js").FEEL.SKILL_HIT, KIND = { k_cleave: "cleave", k_bash: "bash", k_slam: "slam", m_fire: "projectile", m_ice: "ice", m_meteor: "meteor", a_multi: "multishot", a_power: "power", a_rain: "rain" }; // k_cry m_heal a_focus ไม่มีดาเมจ
+  const F = require("../rpg-core.js").FEEL.SKILL_HIT, KIND = { k_cleave: "cleave", k_bash: "bash", k_slam: "slam", m_fire: "projectile", m_ice: "ice", m_meteor: "meteor", a_multi: "multishot", a_power: "power", a_rain: "rain", r_dash: "dash", r_poison: "poison", r_smoke: "smoke", r_kill: "execute" }; // k_cry m_heal a_focus ไม่มีดาเมจ
   for (const [id, [ms, hit]] of Object.entries(S.SKILL_POSE)) if (KIND[id]) assert.equal(ms.slice(0, hit).reduce((a, b) => a + b, 0), F[KIND[id]], id);
   assert.equal(S.skillSheet("knight", "f_base_sword"), "f_base_sword_sk");
   assert.equal(S.skillSheet("mage", "f_base_staff"), "f_base_staff_sk"); assert.equal(S.skillSheet("mage", "f_ar_staff"), "f_ar_staff_sk");
-  assert.equal(S.skillSheet("archer", "f_base_bow"), "f_base_bow_sk"); assert.equal(S.skillSheet("archer", "f_ar_bow"), "f_ar_bow_sk"); assert.equal(S.skillSheet("mage", "f_base_sword"), null); assert.equal(S.skillSheet("knight", "f_base_staff"), null);
+  assert.equal(S.skillSheet("archer", "f_base_bow"), "f_base_bow_sk"); assert.equal(S.skillSheet("archer", "f_ar_bow"), "f_ar_bow_sk"); assert.equal(S.skillSheet("rogue", "f_base_dagger"), "f_base_dagger_sk"); assert.equal(S.skillSheet("rogue", "f_ar_dagger"), "f_ar_dagger_sk"); assert.equal(S.skillSheet("mage", "f_base_sword"), null); assert.equal(S.skillSheet("knight", "f_base_staff"), null);
   for (const k of S.SKILL_SHEETS) {
     const j = JSON.parse(fs.readFileSync(path.join(DIR, k + ".json"), "utf8")), size = fs.statSync(path.join(DIR, k + ".webp")).size;
     assert.ok(size < 1048576, `${k} ${size}`); assert.ok(j.meta.size.w * j.meta.size.h * 4 <= 16 * 1048576, k);
     assert.equal(j.origin[1], S.HERO.origin, k);
-    for (const id of S.skillPoses(/staff/.test(k) ? "mage" : /bow/.test(k) ? "archer" : "knight")) for (let d = 0; d < 8; d++) S.SKILL_POSE[id][0].forEach((_, i) => assert.ok(j.frames[`${k}_${id}_${d}_${i}`], `${k}_${id}_${d}_${i}`));
+    for (const id of S.skillPoses(/staff/.test(k) ? "mage" : /bow/.test(k) ? "archer" : /dagger/.test(k) ? "rogue" : "knight")) for (let d = 0; d < 8; d++) S.SKILL_POSE[id][0].forEach((_, i) => assert.ok(j.frames[`${k}_${id}_${d}_${i}`], `${k}_${id}_${d}_${i}`));
   }
 });
 test("เงาบนพื้น: มีครบทุกเฟรมของสไปรต์ที่ใช้คู่กัน", () => {
   const read = (p) => JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/sprites", p), "utf8"));
-  const pair = (sheet, look, key) => { const s = read(`shd/${key}.json`); assert.ok(s.origin, key); for (const f of Object.keys(read(sheet).frames)) if (/_(idle|walk|atk|[kma]_\w+)_\d_\d+$/.test(f)) assert.ok(s.frames[f.replace(look, key)], `${key} ← ${f}`); };
+  const pair = (sheet, look, key) => { const s = read(`shd/${key}.json`); assert.ok(s.origin, key); for (const f of Object.keys(read(sheet).frames)) if (/_(idle|walk|atk|[kmar]_\w+)_\d_\d+$/.test(f)) assert.ok(s.frames[f.replace(look, key)], `${key} ← ${f}`); };
   pair("hero/f_base_sword.json", "f_base_sword", S.heroShade("f_base_sword")); pair("hero/f_base_sword_sk.json", "f_base_sword_sk", "sword");
   pair("hero/f_base_staff.json", "f_base_staff", S.heroShade("f_base_staff")); for (const k of ["f_base_staff_sk", "f_ar_staff_sk"]) pair(`hero/${k}.json`, k, "staff");
   pair("hero/f_base_bow.json", "f_base_bow", S.heroShade("f_base_bow")); for (const k of ["f_base_bow_sk", "f_ar_bow_sk"]) pair(`hero/${k}.json`, k, "bow");
-  assert.equal(S.heroShade("f_base_dagger"), null); assert.equal(S.monShade("hera2"), "hera");
+  pair("hero/f_base_dagger.json", "f_base_dagger", S.heroShade("f_base_dagger")); for (const k of ["f_base_dagger_sk", "f_ar_dagger_sk"]) pair(`hero/${k}.json`, k, "dagger");
+  assert.equal(S.heroShade("f_base_axe"), null); assert.equal(S.monShade("hera2"), "hera");
   const mon = read("shd/mon.json"); for (const k of ["naga", "kumbhan", "pret", "kochasi", "hera"]) { assert.ok(mon.origins[k], k); assert.ok(mon.frames[`${k}_atk_7_2`] && mon.frames[`${k}_hit_0_0`], k); }
 });
 test("เอฟเฟกต์: ทุกชุดมีไฟล์ และทุกเฟรมที่เกมเรียกมีจริง", () => {
   const F = globalThis.RpgFx, all = {};
   for (const s of F.SETS) Object.assign(all, JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/${s}.json`), "utf8")).frames);
   for (const [n, c] of Object.entries(F.FRAMES)) for (let i = 0; i < c; i++) assert.ok(all[`${n}_${i}`], `${n}_${i}`);
-  for (const n of ["crack_0", "crack_1", "scratch_0", "scratch_1", "mane_0", "mane_1", "yant_0", "glow_0", "spark_0", "grass_0", "grass_1", "rock_5", "burn_0", "burn_1", "frost_0", "frost_1", "dew_0", "dew_1", "lotus_0", "lotus_1", "lance", "spire_b", "spire_f", "shard_3", "glint_0", "petal_0", "arrow", "fall_0", "stick_0", "stick_2", "pock_0", "plume_0", "swirl_0", "swirl_1", "cloud_0", "cloud_1", "eye_0", "eye_1"].concat(...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => [`skid_${d}`, `tusk_${d}_0`, `tusk_${d}_1`, `tusk_${d}_2`]), [1, 2, 3].flatMap((d) => [`lion_${d}_0`, `lion_${d}_1`]), Array.from({ length: 16 }, (_, d) => [`gouge${d}_0`, `gouge${d}_1`]).flat(), [1, 2].flatMap((d) => [0, 1, 2].map((i) => `khrut_${d}_${i}`)))) assert.ok(all[n], n);
+  for (const n of ["crack_0", "crack_1", "scratch_0", "scratch_1", "mane_0", "mane_1", "yant_0", "glow_0", "spark_0", "grass_0", "grass_1", "rock_5", "burn_0", "burn_1", "frost_0", "frost_1", "dew_0", "dew_1", "lotus_0", "lotus_1", "lance", "spire_b", "spire_f", "shard_3", "glint_0", "petal_0", "arrow", "fall_0", "stick_0", "stick_2", "pock_0", "plume_0", "swirl_0", "swirl_1", "cloud_0", "cloud_1", "eye_0", "eye_1", "coil_0", "coil_1", "veil_0", "veil_1", "seal_0", "seal_1"].concat(...[0, 1, 2, 3, 4, 5, 6, 7].map((d) => [`skid_${d}`, `tusk_${d}_0`, `tusk_${d}_1`, `tusk_${d}_2`]), [1, 2, 3].flatMap((d) => [`lion_${d}_0`, `lion_${d}_1`]), Array.from({ length: 16 }, (_, d) => [`gouge${d}_0`, `gouge${d}_1`]).flat(), [1, 2].flatMap((d) => [0, 1, 2].map((i) => `khrut_${d}_${i}`)), Array.from({ length: 16 }, (_, d) => [`rift${d}_0`, `rift${d}_1`]).flat(), [0, 1, 2].flatMap((i) => [`ph_naga_0_${i}`, `ph_naga_1_${i}`, `ph_naga_2_${i}`, `ph_yama_1_${i}`, `ph_yama_2_${i}`]))) assert.ok(all[n], n);
 });
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {
   const D = require("../rpg-content.js").DATA; require("../rpg-sfx.js");

@@ -3229,7 +3229,7 @@
       fallingLeaves.push({ leaf, baseX: p.x, topY: p.y - 60, bottomY: p.y, phase: Math.random() * Math.PI * 2, speed: 0.15 + Math.random() * 0.15 });
     }
 
-    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY), get soil() { return groundDust(myX, myY).soil; }, get turf() { return groundDust(myX, myY).turf; } }; }, () => lowFx); syncHero();
+    myBody = makeHero(this); fx = RpgFx.create(this, () => { const p = myIsoPos(); return { x: p.x, y: p.y, d: isoDepth(myX, myY), get body() { return myBody.spriteRef; }, get soil() { return groundDust(myX, myY).soil; }, get turf() { return groundDust(myX, myY).turf; } }; }, () => lowFx); syncHero();
     myLabel = this.add.text(0, 0, `Lv.${myChar.level}`, { fontSize: "12px", color: "#ffffff" }).setOrigin(0.5);
     placeAt(myBody, myLabel, myX, myY);
 
@@ -4020,9 +4020,11 @@
     scene.tweens.add({ targets: [glow, core], x: to.x, y: to.y, duration: o.ms, ease: "Sine.easeIn" });
     scene.time.delayedCall(o.ms, () => { glow.destroy(); core.destroy(); burst(to.x, to.y + 14, color); ringEffect(to.x, to.y + 14, color); if (o.shake) shakeCam(o.shake, 0.008); onHit(); });
   }
-  function ghostTrail() {
+  // เงาตามตัวตอนพุ่ง: แดง = กลิ้งหลบ · ม่วงคราม = ท่าจารชน
+  const shadeTrail = () => ghostTrail(0x5b45d6);
+  function ghostTrail(tint) {
     const sp = myBody.spriteRef;
-    const gh = scene.add.sprite(myBody.x, myBody.y, sp.texture.key, sp.frame.name).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX, sp.scaleY).setFlipX(sp.flipX).setDepth(myBody.depth - 1).setTint(0x991b1b).setAlpha(0.55);
+    const gh = scene.add.sprite(myBody.x, myBody.y, sp.texture.key, sp.frame.name).setOrigin(sp.originX, sp.originY).setScale(sp.scaleX, sp.scaleY).setFlipX(sp.flipX).setDepth(myBody.depth - 1).setTint(tint || 0x991b1b).setAlpha(0.55);
     scene.tweens.add({ targets: gh, alpha: 0, duration: 260, onComplete: () => gh.destroy() });
   }
 
@@ -4292,10 +4294,11 @@
         startCd();
         const origX = myX, origY = myY, area = currentArea, d = Math.hypot(gp.x - myX, gp.y - myY) || 1;
         const k = t ? (d - 0.7) / d : D.air / d, to = clearPath((gp.x - myX) * k, (gp.y - myY) * k);
-        for (let i = 0; i < 5; i++) scene.time.delayedCall(i * 16, ghostTrail);
-        dashTo(to.x, to.y, D.ms, D.ms); playAttackAnim(ms);
+        for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 26, shadeTrail);
+        const spot = floor({ gp: t ? gp : to });
+        dashTo(to.x, to.y, D.ms, D.ms); playAttackAnim(ms, def.id);
         const fl = dirIsLeft(myDir), slash = (start) => { const f = chestPos(); swordSwing(f.x, f.y + 4, { radius: 40, start, sweep: start < 0 ? 140 : -140, flip: fl, color: 0xfca5a5, dur: 120, width: 9 }); };
-        slash(-70); scene.time.delayedCall(70, () => slash(70));
+        if (!(def.kind === "execute" ? fx.verdict(myDir, spot, ms) : fx.shade(myDir, spot, ms))) { slash(-70); scene.time.delayedCall(70, () => slash(70)); }
         if (def.kind === "execute") shakeCam(240, 0.01);
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
@@ -4304,31 +4307,30 @@
           safeApply(h, dmgOf(kx), kx > 1 ? RT("m.execute") : label);
         });
         // แทงแล้วถอยกลับที่เดิม · เดิน/กลิ้ง/ออกท่าใหม่ก่อน = อยู่ตรงนั้นเลย
-        if (t) backTimer = scene.time.delayedCall(D.back, () => { backTimer = null; if (uiLocked() || currentArea !== area) return; for (let i = 0; i < 4; i++) scene.time.delayedCall(i * 30, ghostTrail); dashTo(origX, origY, D.backMs, 0); });
+        if (t) backTimer = scene.time.delayedCall(D.back, () => { backTimer = null; if (uiLocked() || currentArea !== area) return; for (let i = 0; i < 3; i++) scene.time.delayedCall(i * 45, shadeTrail); dashTo(origX, origY, D.backMs, 0); });
         break;
       }
       case "poison": {
         const t = acquire(1.5, !echo);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        const fl = dirIsLeft(myDir);
-        swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -70, sweep: 140, flip: fl, color: 0x86efac, dur: 120, width: 8 });
+        startCd(); playAttackAnim(ms, def.id);
+        const fl = dirIsLeft(myDir), real = fx.naga(myDir, floor(aim(t)), ms);
+        if (!real) swordSwing(from.x + (fl ? -6 : 6), from.y + 4, { radius: 36, start: -70, sweep: 140, flip: fl, color: 0x86efac, dur: 120, width: 8 });
         const tick = Math.max(1, Math.round(baseDmg * (0.35 + 0.05 * lv) * yantSkill.dmg));
         scene.time.delayedCall(ms, () => {
           const h = t || nearestTargets(1, 1.5)[0]; if (!h) return;
           safeApply(h, dmgOf(), label);
           for (let i = 1; i <= 5; i++) scene.time.delayedCall(180 + i * 650, () => {
             if (h.type === "monster" && !h.ref.alive) return;
-            const tp = targetIsoPos(h); trailDot(tp.x, tp.y, 0x4ade80, 6);
+            const tp = targetIsoPos(h); if (!real || !fx.venom(tp.x, tp.y)) trailDot(tp.x, tp.y, 0x4ade80, 6);
             safeApply(h, tick, "☠️", true);
           });
         });
         break;
       }
       case "smoke": {
-        startCd(); playAttackAnim(ms);
-        smokePuff(mp.x, mp.y - 8); scene.time.delayedCall(120, () => smokePuff(mp.x, mp.y - 8));
-        ringEffect(mp.x, mp.y, 0xcbd5e1);
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.mist(myDir)) { smokePuff(mp.x, mp.y - 8); scene.time.delayedCall(120, () => smokePuff(mp.x, mp.y - 8)); ringEffect(mp.x, mp.y, 0xcbd5e1); }
         targetsWithin(myX, myY, 2.2).forEach((tt) => { stunTarget(tt, 2500 + 400 * lv); safeApply(tt, dmgOf(), label, true); });
         break;
       }

@@ -23,6 +23,20 @@
       "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_wastes.blend -P tools/rpg-models/garuda.py -- --out E:/rpg-build/out/c2/relics --samples 64"
     },
     {
+      "name": "phantoms.py (Blender) — พญานาคของเขี้ยวนาคา",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/naga.blend -P tools/rpg-models/phantoms.py -- --name naga --out E:/rpg-build/out/c2/relics"
+    },
+    {
+      "name": "phantoms.py (Blender) — พญายมของพญายมพิพากษา",
+      "type": "node-terminal",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "command": "& 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe' -b E:/rpg-build/models/boss_badlands.blend -P tools/rpg-models/phantoms.py -- --name yama --out E:/rpg-build/out/c2/relics"
+    },
+    {
       "name": "rpg-models: รวมชีทเงามอน",
       "type": "node-terminal",
       "request": "launch",

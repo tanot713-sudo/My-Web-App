@@ -208,12 +208,12 @@ def lay(im):
     return pre
 
 
-def ember(m, reach=1.0, stops=EMBER, hot=0.7):
+def ember(m, reach=1.0, stops=EMBER, hot=0.7, low=0.24):
     """ถ่านแดงคุในร่อง (เกมวาดแบบบวกแสง): แกนเหลืองทอง ขอบแดงชาด แสงฟุ้งย้อมพื้นรอบร่อง"""
     k = noise(m.shape, (22, 22), 31)
     core = blur(m, 0.4) * smooth(0.12, 0.6, k)
     al = np.clip(core * 0.95 + blur(m, 3.5) * 0.6 + blur(m, 9) * 0.5, 0, 1) * reach
-    return paint(0.24 + hot * core, al, stops)
+    return paint(low + hot * core, al, stops)
 
 
 def worn(w, seed, lo=0.22, hi=0.5):
@@ -706,7 +706,7 @@ def mage(a):
             for i, now in enumerate(shots):
                 out[f"{name}{d}_{i}"] = wake(path, d, now, keep, stops)
     for f in sorted(Path(a.relics).glob("*.png")):
-        if not f.stem.startswith(("rockstar", "khrut", "arrow", "skybolt", "stick")):
+        if not f.stem.startswith(("rockstar", "khrut", "arrow", "skybolt", "stick", "ph_")):
             out[f.stem] = relic(a.relics, f.stem)
     return out
 
@@ -919,21 +919,26 @@ def rainfall(folder):
     return out
 
 
-def khrut(folder):
-    """พญาครุฑจาก garuda.py: เงามรกต เนื้อทอง เนตรสว่างจ้า ท่อนล่างละลายหายลงพื้น"""
+def ghost(folder, name, stops, iris, hem=(6, -30), seed=261, tone=(0.3, 0.92)):
+    """ร่างจากโมเดล (garuda.py, phantoms.py): ไล่สีตามแสงเดิม ดวงตาสว่างจ้าสี iris ท่อนล่างละลายหายลงพื้น"""
     out = {}
-    for f in sorted(Path(folder).glob("khrut_*.png")):
+    for f in sorted(Path(folder).glob(f"{name}_*.png")):
         a = np.asarray(Image.open(f).convert("RGBA"), np.float32) / 255
         h, w = a.shape[:2]
         Y = np.mgrid[0:h, 0:w][0] / (2 * SS) - h / (4 * SS)
         lum = a[:, :, :3] @ np.array((0.45, 0.45, 0.1), np.float32)
         eye = blur(smooth(0.02, 0.2, a[:, :, 1] - a[:, :, 0]) * a[:, :, 3], 0.3)
-        rgb = ramp(smooth(0.3, 0.92, lum) * 0.96, KHRUT)
-        rgb = rgb * (1 - eye[:, :, None]) + np.array((0.62, 1.0, 0.74), np.float32) * eye[:, :, None]
-        mist = noise((h, w), (70, 40), 261) * 0.6 + noise((h, w), (26, 18), 262) * 0.4
-        al = a[:, :, 3] * smooth(6, -30, Y + 26 * (mist - 0.5)) * 0.95
+        rgb = ramp(smooth(*tone, lum) * 0.96, stops)
+        rgb = rgb * (1 - eye[:, :, None]) + np.array(iris, np.float32) * eye[:, :, None]
+        mist = noise((h, w), (70, 40), seed) * 0.6 + noise((h, w), (26, 18), seed + 1) * 0.4
+        al = a[:, :, 3] * smooth(*hem, Y + 26 * (mist - 0.5)) * 0.95
         out[f.stem] = np.dstack([rgb, al])
     return out
+
+
+def khrut(folder):
+    """พญาครุฑจาก garuda.py: เงามรกต เนื้อทอง เนตรสว่างจ้า ท่อนล่างละลายหายลงพื้น"""
+    return ghost(folder, "khrut", KHRUT, (0.62, 1.0, 0.74))
 
 
 def archer(a):
@@ -943,7 +948,187 @@ def archer(a):
     return out
 
 
+# ---------- จารชน ----------
+SHADE = [(0.0, (20, 10, 60)), (0.3, (82, 54, 188)), (0.54, (182, 176, 240)), (0.74, (255, 214, 112)), (0.9, (255, 246, 208)), (1.0, (255, 255, 255))]  # เงา: ม่วงครามเนื้อเงินขอบทอง
+VENOM = [(0.0, (34, 8, 74)), (0.35, (142, 52, 226)), (0.62, (214, 150, 255)), (0.82, (255, 222, 140)), (1.0, (255, 255, 255))]
+DUSK = (0.045, 0.02, 0.13)  # เงาที่ทาบลงบนพื้น
+
+
+def shadow(a):
+    """เงาทาบพื้น (วาดจากบน ก่อนแบน)"""
+    return np.dstack([np.full((*a.shape, 3), DUSK, np.float32), np.clip(a, 0, 1)])
+
+
+def cuts():
+    """cut = คมกริชเสี้ยวจันทร์ของร่างเงา (เกมหมุนเอง) · sever = รอยฟันเดียวของพญายม ยาวขวางตัว แล้วแยกเป็นสองซีก"""
+    out = {}
+    X, Y = grid(104, 60)
+    x, y = X, Y - 40
+    r, q = np.hypot(x, y), np.degrees(np.arctan2(x, -y))  # 0 = ยอดโค้ง บวก = ขวา
+    silk = noise(X.shape, (90, 3), 301)
+    for i in range(4):
+        t, head = i / 3, (-10, 48, 62, 66)[i]
+        tail = (-62, -60, -34, 8)[i]
+        u = np.clip((q - tail) / (head - tail), 0, 1)
+        on = smooth(tail, tail + 14, q) * smooth(head, head - 5, q)
+        wd = 15 * np.sin(np.pi * np.clip(u * 0.86 + 0.07, 0, 1)) ** 0.8 * (1 - 0.45 * t) + 0.3
+        v = (49 - r) / wd  # 0 = คมนอก 1 = ใน
+        body = smooth(-0.04, 0.05, v) * np.clip(1 - v, 0, 1) ** 1.2 * (0.45 + 0.8 * silk) * on
+        edge = np.exp(-(((r - 48.2) / (0.9 - 0.3 * t)) ** 2)) * on * smooth(0, 0.35, u)
+        al = np.maximum(body * 1.35, edge) * (1 - t) ** 0.35 if i < 3 else np.maximum(body * 0.4, edge * 0.7)
+        out[f"cut_{i}"] = over(paint(np.full_like(al, 0.26), blur(al, 3) * 0.4, SHADE), paint(0.2 + 0.32 * np.clip(1 - v, 0, 1) * u + 0.5 * edge, al, SHADE))
+    X, Y = grid(250, 56)
+    for i in range(5):
+        reach, open_, thin = (0.55, 1, 1, 1, 1)[i], (0, 0, 0, 2.6, 6)[i], (1.5, 1.75, 1.35, 0.72, 0.36)[i]
+        xx = np.clip(X / 118, -1, 1)
+        wd = 4.6 * thin * (1 - xx * xx) ** 1.1 + 0.02
+        on = smooth(118, 112, np.abs(X)) * smooth(-118 + 236 * reach + 6, -118 + 236 * reach - 6, X)
+        yy = Y + 5 * xx * xx - 2.5
+        blade = np.maximum(np.exp(-(((yy - open_) / wd) ** 2)), np.exp(-(((yy + open_) / wd) ** 2))) * on
+        core = np.maximum(np.exp(-(((yy - open_) / (wd * 0.36)) ** 2)), np.exp(-(((yy + open_) / (wd * 0.36)) ** 2))) * on
+        go = (0, 0.35, 0.7, 1, 1)[i]
+        leaf = [flame(px, sg * (0.5 + open_ * 0.8), sg * 0.3, 34 * go * (1 - (px / 118) ** 2) + 0.1, sg * 0.75, fat=0.11) for k, px in enumerate(range(-96, 84, 12)) for sg in [-1 if k % 2 else 1]]
+        lick = blur(shapes(250, 56, leaf), 0.3) * (0.75, 0.75, 0.75, 0.55, 0.28)[i]
+        al = np.maximum.reduce([blade * (1, 1, 1, 0.85, 0.5)[i], lick, blur(blade, 5) * 0.8])
+        out[f"sever_{i}"] = paint(0.2 + 0.3 * lick + 0.36 * blade + 0.42 * core, al, SHADE)
+    return out
+
+
+def bites():
+    """fang = เขี้ยวคู่จมลงตัวเป้าแล้วพิษแตก · venom = ไอพิษม้วนขึ้นตอนพิษกัด"""
+    out = {}
+    X, Y = grid(60, 60)
+    for i in range(5):
+        t = (0, 0.3, 0.55, 0.8, 1)[i]
+        sink = (-13, -3, 0, 0, 0)[i]
+        polys = [[(sg * 9 + sg * 5.4 * math.cos(math.pi / 2 * v) * (1 - v) + sd * 3.7 * (1 - v) ** 0.8 - sg * 2.6 * v, sink - 12 + 25 * v) for sd, vs in ((1, np.linspace(0, 1, 14)), (-1, np.linspace(1, 0, 14))) for v in vs] for sg in (1, -1)]
+        fang = blur(shapes(60, 60, polys), 0.25) * (1, 1, 1, 0.7, 0.22)[i]
+        shine = np.clip(fang - blur(fang, 1.1), 0, 1) * 1.8
+        hole = sum(np.exp(-((X - sg * 6.4) ** 2 + (Y - 13) ** 2) / (1.6 + 3.5 * t) ** 2) for sg in (1, -1)) * (0, 0.7, 1, 0.9, 0.6)[i]
+        drop = [flame(sg * 6.4 + 13 * t * math.cos(a) * 0.6, 13 + 13 * t * math.sin(a) * 0.6, a, 15 * math.sin(math.pi * min(1, 0.15 + t * 0.8)), sg * 0.9, fat=0.17) for sg in (1, -1) for a in (0.3, 1.2, 2.1, 2.9, -0.5, -2.6)] if i else []
+        burst = blur(shapes(60, 60, drop), 0.3) * (0, 0.85, 0.85, 0.6, 0.3)[i]
+        out[f"fang_{i}"] = over(paint(0.24 + 0.3 * burst + 0.45 * hole, np.maximum.reduce([burst, hole, blur(burst + hole, 3) * 0.5]), VENOM), paint(0.42 + 0.14 * smooth(12, -12, Y) + 0.42 * shine, fang, SHADE))
+    X, Y = grid(44, 56)
+    for i in range(4):
+        t = i / 3
+        wisps = [curl(sx, 18 - 18 * t * k, -math.pi / 2 - sg * 0.7, 46 * k * (0.6 + 0.4 * t), sg * 7.2, 1.25 * (1 - 0.5 * t)) for sx, sg, k in ((-9, -1, 0.7), (9, 1, 0.8), (-2, 1, 1.0), (3, -1, 0.5))]
+        m = blur(shapes(44, 56, wisps), 0.4 + 0.5 * t)
+        al = np.maximum(m, blur(m, 2.4) * 0.7) * (0.8, 1, 0.75, 0.35)[i]
+        out[f"venom_{i}"] = paint(0.25 + 0.42 * m * (1 - 0.5 * t), al, VENOM)
+    return out
+
+
+def smoke():
+    """puff = ก้อนควันเมฆไทยกลิ้งเลียดพื้น: ก้อนกลมรับแสงซ้ายบน เส้นก้นหอยเงินขอบทอง ฐานแบนชิดพื้น จุดกลางภาพ = พื้น"""
+    out, w, h = {}, 100, 92
+    X, Y = grid(w, h)
+    rng = np.random.default_rng(321)
+    lobes = [(-26, -8, 11), (25, -7, 11), (-14, -17, 12), (13, -19, 13), (-1, -25, 11), (2, -9, 14), (-13, -6, 11), (15, -6, 11), (-36, -4, 7), (36, -4, 7)]
+    wig = rng.uniform(0.85, 1.15, len(lobes))
+    wob = (noise(X.shape, (12, 12), 323) - 0.5) * 5
+    for i in range(7):
+        t = i / 6
+        big, rise = 0.45 + 0.62 * (1 - (1 - t) ** 2.2), 9 * t * t
+        H, shade, near, ink = (np.zeros_like(X) for _ in range(4))
+        for (cx, cy, r), k in zip(lobes, wig, strict=True):
+            cx, cy, r = cx * big, cy * big - rise * k, r * big * k
+            q = np.clip(1 - ((X + wob - cx) ** 2 + (Y + wob * 0.6 - cy) ** 2) / r**2, 0, 1)
+            z = np.sqrt(q) * r + (cy + 30) * 0.12  # ก้อนหน้าทับก้อนหลัง
+            lit = np.clip(((X - cx) * -0.5 + (Y - cy) * -0.66 + np.sqrt(q) * r * 0.56) / r, 0, 1)
+            sg = 1 if cx < 0 else -1
+            left, right = [], []
+            for j in range(41):  # ก้นหอยเมฆไทยขดตามขอบก้อนเข้าหากลาง
+                u = j / 40
+                a, R, wd = -math.pi / 2 - sg * (1.9 - 7.4 * u), r * (0.9 - 0.66 * u**0.9), 0.62 * math.sin(math.pi * min(1, 0.1 + u * 0.9)) + 0.12
+                left.append((cx + math.cos(a) * (R + wd), cy + math.sin(a) * (R + wd)))
+                right.append((cx + math.cos(a) * (R - wd), cy + math.sin(a) * (R - wd)))
+            top = (z > H) & (q > 0)
+            ink = np.where(top, shapes(w, h, [left + right[::-1]]), ink)
+            shade, H = np.where(top, lit, shade), np.where(top, z, H)
+            near = np.maximum(near, smooth(0, 0.55, q))
+        tear = noise(X.shape, (20, 14), 322 + i // 2) * 0.6 + noise(X.shape, (8, 6), 330) * 0.4
+        gone = smooth(1.5 * t - 1.0, 1.5 * t - 0.45, tear)
+        body = blur(near, 1.0) * gone * smooth(4, -4, Y)
+        ink = blur(ink, 0.22) * body
+        al = body * (0.74 - 0.4 * t)
+        rgb = paint(0.12 + 0.46 * blur(shade, 1.2), al, SHADE)
+        out[f"puff_{i}"] = over(rgb, paint(np.full_like(al, 0.66 - 0.1 * t), ink * (0.7 - 0.5 * t), SHADE))
+    return out
+
+
+def shades():
+    """รอยบนพื้นของจารชน: rift ทางเงาพุ่ง 16 มุมใน 180° · coil นาคขดเกล็ดซ้อน · veil วงเมฆควันรอบตัว · seal ตราประทับพญายม"""
+    out, w = {}, 98  # ท่อนยาว เกมจึงต่อน้อยชิ้น
+    X, Y = grid(w, w)
+    n, m = noise(X.shape, (12, 12), 341), noise(X.shape, (24, 24), 342)
+    for d in range(16):
+        q = d * math.pi / 16
+        c, s = math.cos(q), math.sin(q)
+        u, v = X * c + Y * s, -X * s + Y * c
+        along = smooth(-45, -22, u) * smooth(45, 22, u)
+        stain = smooth(1.15, 0.35, np.abs(v) / (6.5 + 5 * n)) * along
+        g = np.maximum.reduce([np.exp(-(((v - o - 1.4 * (m - 0.5)) / (0.8 + 0.7 * n)) ** 2)) for o in (-4.2, 0.4, 4.6)]) * along * smooth(0.2, 0.5, m + 0.15)
+        barb = carve([flame(x0 * c - sg * 5 * s, x0 * s + sg * 5 * c, q + math.pi - sg * 0.5, 15, sg * 1.1, fat=0.25) for x0 in (-18, -2, 14) for sg in (-1, 1)], w, 0.7)
+        g = np.maximum(g, barb * 0.85)
+        out[f"rift{d}_0"], out[f"rift{d}_1"] = over(lay(shadow(stain * 0.5)), lay(relief(g, None, 0.5, 0.85))), lay(ember(g, 0.85, SHADE, 0.24, 0.13))
+
+    w = 132
+    X, Y = grid(w, w)
+    r, a = np.hypot(X, Y), np.arctan2(Y, X)
+    body = np.zeros_like(r)
+    turn = np.mod(a, math.tau) / math.tau
+    for k in range(3):  # ก้นหอยสองรอบครึ่ง หางเรียวอยู่กลาง
+        p = k + turn
+        R, wd = 13 + 15.5 * p, 1.5 + 2.3 * p
+        in_ = smooth(0.12, 0.4, p) * smooth(2.62, 2.58, p)
+        rail = np.exp(-(((np.abs(r - R) - wd) / 0.85) ** 2))
+        scale = np.exp(-(((r - R - wd * (2 * np.abs(np.mod(R * a / 5.2, 1) - 0.5) - 0.5)) / 0.7) ** 2)) * (np.abs(r - R) < wd)
+        body = np.maximum(body, np.maximum(rail, scale * 0.75) * in_)
+    hx, hy, ha = 53.4 * math.cos(0.58 * math.tau), 53.4 * math.sin(0.58 * math.tau), 0.58 * math.tau + math.pi / 2
+    crest = [flame(hx, hy, ha + o, ln, b, fat=0.3) for o, ln, b in ((0, 21, 0.5), (0.75, 17, 0.9), (-0.75, 17, -0.9), (1.5, 12, 1), (-1.5, 12, -1))]
+    fins = [flame(math.cos(q) * R, math.sin(q) * R, q + 0.9, 10, 1, fat=0.28) for p in np.arange(1.55, 2.5, 0.085) for q in [p * math.tau] for R in [13 + 15.5 * p + 2.5 + 2.3 * p]]
+    g = np.maximum(body, carve(crest + fins, w, 0.9)) * worn(w, 343, 0.08, 0.32)
+    out["coil_0"], out["coil_1"] = over(lay(shadow(smooth(58, 20, r) * 0.32)), lay(relief(g, None, 0.55, 0.95))), lay(ember(g, 0.95, VENOM, 0.38, 0.18))
+
+    w = 232
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    puffs = []
+    for k in range(10):
+        q = k / 10 * math.tau
+        x, y = math.cos(q), math.sin(q)
+        for sg in (1, -1):
+            puffs += [curl(x * 62 - y * sg * 15, y * 62 + x * sg * 15, q - sg * 0.25, 58, -sg * 6.4, 1.3), curl(x * 62 - y * sg * 16, y * 62 + x * sg * 16, q + sg * 0.8, 31, sg * 5.6, 1.0)]
+    a = np.arctan2(Y, X)
+    wave = np.maximum.reduce([np.exp(-(((r - R - 2.2 * np.abs(np.cos(a * 10))) / 1.0) ** 2)) for R in (53, 104)])
+    g = np.maximum.reduce([blur(shapes(w, w, puffs), 0.25), carve(around(10, 88, 15, 0, 0.32), w, 1.0), wave * 0.8]) * worn(w, 344, 0.1, 0.36)
+    out["veil_0"], out["veil_1"] = lay(relief(g, None, 0.5, 0.9)), lay(ember(g, 0.85, SHADE, 0.28, 0.13))
+
+    w = 212
+    X, Y = grid(w, w)
+    r, a = np.hypot(X, Y), np.arctan2(Y, X)
+    ring = np.maximum.reduce([np.exp(-(((r - R) / wd) ** 2)) for R, wd in ((74, 1.5), (68, 0.8), (40, 1.2))])
+    bead = np.exp(-(((r - 54) / 3.4) ** 2) - ((np.mod(a * 16 / math.tau, 1) - 0.5) / 0.16) ** 2)
+    lotus = around(8, 41, 24, 0, 0.32) + around(8, 41, 15, 0, 0.3, 0, 0.5)
+    fire = around(16, 77, 24, 1.1, 0.29, 0.5)
+    bow = np.linspace(-1.25, 1.25, 41)  # เขากระบือ พาหนะพญายม
+    horn = [[(27 * math.sin(q) * 1.1, -10 + 27 * math.cos(q) + e * 4.6 * math.cos(q / 1.25 * math.pi / 2) ** 0.8) for e, qs in ((1, bow), (-1, bow[::-1])) for q in qs]]
+    staff = [[(-1.6, -24), (1.6, -24), (1.6, 30), (-1.6, 30)], flame(0, -20, -math.pi / 2, 17, 0, fat=0.42), flame(0, -20, -math.pi / 2 - 0.9, 12, -0.9, fat=0.3), flame(0, -20, -math.pi / 2 + 0.9, 12, 0.9, fat=0.3)]
+    g = np.maximum.reduce([ring, bead * 0.8, carve(lotus, w, 1.0), carve(fire, w, 1.2), blur(shapes(w, w, horn + staff), 0.3)])
+    g = g * np.maximum(worn(w, 345, 0.06, 0.3), smooth(40, 34, r))
+    sunk = smooth(78, 73, r)  # ตราประทับจมลงดิน ขอบดินปลิ้นรอบวง
+    lip = np.exp(-(((r - 80) / 4.5) ** 2)) * (0.5 + 0.8 * noise(r.shape, (18, 18), 346))
+    out["seal_0"], out["seal_1"] = over(lay(shadow(sunk * 0.36)), lay(relief(g, lip, 0.62, 1.1))), lay(ember(g, 0.9, SHADE, 0.28, 0.13))
+    return out
+
+
+def rogue(a):
+    out = {**cuts(), **bites(), **smoke(), **shades(), "glint_0": motes()["glint_0"], **{k: v for k, v in mane().items() if k.startswith("shock")}}
+    return {**out, **ghost(a.relics, "ph_naga", SHADE, (0.86, 0.72, 1.0), (36, 18), 351, (0.36, 1.1)), **ghost(a.relics, "ph_yama", SHADE, (1.0, 0.9, 0.6), (4, -30), 353, (0.34, 1.06))}
+
+
 SETS = {
+    "rogue": rogue,
     "archer": archer,
     "mage": mage,
     "knight": lambda a: {**blades(), **scratch(), **crack(), **mane(), **skid(), **spirits(a.spirits)},
@@ -973,7 +1158,7 @@ def main():
     ap.add_argument("--out", default="assets/rpg/fx")
     ap.add_argument("--only", default="")
     ap.add_argument("--spirits", default="E:/rpg-build/out/c2/spirits", help="โฟลเดอร์ภาพจาก spirits.py")
-    ap.add_argument("--relics", default="E:/rpg-build/out/c2/relics", help="โฟลเดอร์ภาพจาก relics.py กับ garuda.py (ชุด mage, archer)")
+    ap.add_argument("--relics", default="E:/rpg-build/out/c2/relics", help="โฟลเดอร์ภาพจาก relics.py, garuda.py, phantoms.py (ชุด mage, archer, rogue)")
     ap.add_argument("--quality", type=int, default=84)
     ap.add_argument("--preview", default="", help="บันทึกแผ่นบนพื้นหญ้าไว้ตรวจ (ต่อท้ายชื่อชุด)")
     a = ap.parse_args()
