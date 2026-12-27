@@ -1300,16 +1300,25 @@
     return { lots: lots, qty: round8(q), avg: !lots.length || blank ? null : c / q, unit: kind === 'gold' ? (gram ? 'gram' : 'baht') : undefined,
       tax: kind === 'fundTh' && lots.some(function (r) { return TAX_CATS.indexOf(r.cat) >= 0; }) };
   }
-  /* f = { kind, sym, qty, price, avg (ใช้เมื่อไม่รู้ต้นทุน) } → { err: 'qty'|'over'|'price'|'avg'|'tax' } หรือ { holds, row (แถวสมุดเทรด), left } · ไม่แก้ของที่ส่งเข้ามา
+  /* วันแรกที่ขายได้ = วันที่ซื้อล็อตแรก (หุ้นที่ลงไว้วันเสาร์อาทิตย์ = ถอยไปวันศุกร์ ไม่งั้นวันทำการล่าสุดจะขายไม่ได้) · มีล็อตที่ไม่รู้วัน = null ไม่กัน */
+  function sellFrom(sym, holds, kind, now) {
+    var lots = sellHeld(sym, holds, kind).lots, ts = now;
+    if (!lots.length || lots.some(function (r) { return !isFinite(r.ts) || r.ts == null; })) return null;
+    lots.forEach(function (r) { ts = Math.min(ts, +r.ts); });
+    if (/^stock/.test(kind || 'stockTh')) while (new Date(ts + 7 * 3600000).getUTCDay() % 6 === 0) ts -= 86400000;
+    return thaiDate(ts);
+  }
+  /* f = { kind, sym, qty, price, date ('YYYY-MM-DD' อยู่ใน ts แบบเดียวกับ buyTs · ไม่ส่ง = ตอนนี้), avg (ใช้เมื่อไม่รู้ต้นทุน) } → { err: 'date'|'qty'|'over'|'price'|'avg'|'tax' } หรือ { holds, row (แถวสมุดเทรด), left } · ไม่แก้ของที่ส่งเข้ามา
      กองทุน RMF/SSF/Thai ESG ขายจากตรงนี้ไม่ได้: ยอดซื้อในแถวคือฐานลดหย่อนของปีนั้น (tax.js) ลดแล้วภาษีผิด */
   function sellRow(f, holds, journal, now) {
     var kind = f.kind || 'stockTh', sp = sellSpec(kind), h = sellHeld(f.sym, holds, kind), avg = h.avg == null ? f.avg : h.avg;
     if (h.tax) return { err: 'tax' };
+    if (f.date != null && (!/^\d{4}-\d\d-\d\d$/.test(f.date) || f.date > thaiDate(now) || f.date < (sellFrom(f.sym, holds, kind, now) || ''))) return { err: 'date' };
     if (!(isFinite(f.qty) && f.qty > 0)) return { err: 'qty' };
     if (f.qty > h.qty) return { err: 'over', have: h.qty };
     if (!(isFinite(f.price) && f.price > 0)) return { err: 'price' };
     if (!(isFinite(avg) && avg > 0)) return { err: 'avg' };
-    var left = round8(h.qty - f.qty), ts = now, rest = left, n = h.lots.length, i = 0;
+    var left = round8(h.qty - f.qty), ts = buyTs(f.date || thaiDate(now), now, journal), rest = left, n = h.lots.length, i = 0;
     /* หุ้น/Bitcoin: ล็อตสุดท้ายรับเศษ ให้ผลรวมเท่าที่เหลือพอดี · ทอง/กองทุน: จำนวนกับเงินที่จ่ายลดสัดส่วนเดียวกัน ราคาซื้อของล็อตจึงคงเดิม */
     var out = left > 0 ? holds.map(function (r) {
       if (h.lots.indexOf(r) < 0) return r;
@@ -1318,7 +1327,6 @@
       o[sp.q] = ++i === n ? round8(rest) : round8(r[sp.q] * k); rest -= o[sp.q];
       return o;
     }) : holds.filter(function (r) { return h.lots.indexOf(r) < 0; });
-    while ((journal || []).some(function (r) { return r && r.ts === ts; })) ts++;
     var pl = (f.price - avg) * f.qty, row = kind === 'crypto' ? { en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
       kind === 'gold' ? { kind: kind, sym: f.sym, unit: h.unit, en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
       /^fund/.test(kind) ? { kind: kind, sym: f.sym, en: avg, ex: f.price, qty: f.qty, pl: pl, ts: ts } :
@@ -1334,7 +1342,7 @@
   }
 
   return {
-    buyTs: buyTs, buySym: buySym, buyRow: buyRow, buyLots: buyLots, sellHeld: sellHeld, sellRow: sellRow, closeOn: closeOn, BUY_KEYS: BUY_KEYS,
+    buyTs: buyTs, buySym: buySym, buyRow: buyRow, buyLots: buyLots, sellHeld: sellHeld, sellFrom: sellFrom, sellRow: sellRow, closeOn: closeOn, BUY_KEYS: BUY_KEYS,
     sma: sma, smaSeries: smaSeries, emaSeries: emaSeries, emaLast: emaLast, rsi: rsi, rsiSeries: rsiSeries, macd: macd,
     bollinger: bollinger, atr: atr, supRes: supRes, adx: adx, psar: psar,
     toSeries: toSeries, daysAgoDates: daysAgoDates, parsePaste: parsePaste, demoData: demoData,

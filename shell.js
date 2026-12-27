@@ -1208,8 +1208,26 @@
     span.textContent = msg;
     el.appendChild(span);
     region.appendChild(el);
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, opts.kind === 'err' ? 4200 : 2600);
+    /* opts.action = { label, run } → ปุ่มในกล่อง (กดได้ครั้งเดียว) อยู่ 12 วิ และไม่หายระหว่างชี้/โฟกัสที่ปุ่ม
+       โฟกัสย้ายมาที่กล่อง (ไม่ใช่ที่ปุ่ม กัน Enter ซ้ำไปโดนปุ่ม) กด Tab ครั้งเดียวถึงปุ่ม · ปิดแล้วคืนโฟกัสที่เดิม */
+    var act = opts.action, btn = null, prev = null;
+    function close() {
+      var had = el.contains(document.activeElement);
+      if (el.parentNode) el.parentNode.removeChild(el);
+      if (had && prev && prev.isConnected) prev.focus({ preventScroll: true });
+    }
+    function arm(ms) {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { if (btn && btn.matches(':hover, :focus')) arm(2000); else close(); }, ms);
+    }
+    if (act) {
+      btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'toast-act'; btn.textContent = act.label;
+      btn.addEventListener('click', function () { if (!btn) return; btn = null; clearTimeout(toastTimer); close(); act.run(); });
+      el.appendChild(btn);
+      prev = document.activeElement; el.tabIndex = -1; el.focus({ preventScroll: true });
+    }
+    arm(act ? 12000 : opts.kind === 'err' ? 4200 : 2600);
     return el;
   };
 
