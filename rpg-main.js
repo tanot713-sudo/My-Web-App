@@ -696,7 +696,7 @@
     return dmg;
   }
 
-  window.__rpgDebug = { bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked, me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
+  window.__rpgDebug = { bigMap: () => hud.big, moving: () => transitioning, biomeAt: (x, y) => biomeAt(x, y), grid: () => [GRID_W, GRID_H], spawnMonster: (f) => spawnMonster(f), school: () => myChar.gear.school, maps: { state: () => scrollsState(), configure: (w) => { mapRun = { way: w, done: false }; return configureMap(w); }, alive: () => mapAlive(), run: () => mapRun, status: mapStatusText, setArea: (id) => { currentArea = AREAS[id]; }, quant: mapQuant }, warp: (x, y) => { myX = x; myY = y; }, parked: () => parked.concat(still.o), me: () => [myX, myY], paths: () => myChar.gear.paths, maxHp: () => effMaxHp(), recalc: () => recalcGear(), syncHero: () => syncHero(), maxMp: () => effMaxMp(), gear: () => myChar.gear, area: () => currentArea.id, panels: { smith: () => openSmithNpc(), forge: () => openForgeUI(), craft: (p) => openCraftUI(p), shop: () => openShopUI(), trainer: () => openTrainerNpc(), rishi: () => openRishiNpc(), close: () => closePanelUI() }, cast: (i, e) => castSkill(i, e), skillList: () => skillList(), gearDrop, applyPlayerDamage, dodgeRoll, pickupGround, groundLoot, monsters: () => monsters, applyDamage: (...a) => applyDamage(...a), stats: () => gearStats, esNow: () => esNow, safe: () => Date.now() < invulnUntil, walls: () => treePositions, shake: (v) => setShakeOn(v), chars: () => myChar, telegraph: (m, p) => monsterTelegraph(m, p), pAil: () => pAil, ctx: (e, b) => { curElem = e; curBleed = b; } }; // สำหรับเทสต์/ดีบัก
   window.__rpgDebug.reach = () => { const seen = new Set(), q = [[Math.round(WORLD_CENTER.x), Math.round(WORLD_CENTER.y)]]; const key = (x, y) => x * 1000 + y; seen.add(key(q[0][0], q[0][1])); while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 1 || ny < 1 || nx >= GRID_W - 1 || ny >= GRID_H - 1 || seen.has(key(nx, ny))) continue; if (elevAt(nx, ny) > 0.56 || poolAt(nx, ny)) continue; seen.add(key(nx, ny)); q.push([nx, ny]); } } return worldChests.map((c) => seen.has(key(Math.round(c.gx), Math.round(c.gy)))); }; window.__rpgDebug.tp = (x, y) => { myX = x; myY = y; }; window.__rpgDebug.worldChests = () => worldChests; window.__rpgDebug.camps = () => worldCamps; window.__rpgDebug.cast = castSkill;  window.__rpgDebug.scene = () => scene; window.__rpgDebug.affinity = (b, k) => P.weaponAffinity(b, k); window.__rpgDebug.telegraph = (m, p) => monsterTelegraph(m, p); window.__rpgDebug.startMap = (tier) => { const g = scrollsState(), w = P.rollScroll(tier); w.uid = g.uid++; g.bag.push(w); myX = MAP_DEVICE.x; myY = MAP_DEVICE.y - 0.8; return startMap(w.uid); }; window.__rpgDebug.mapComplete = () => { mapRun = mapRun || { way: { tier: 3, mods: [] }, done: true }; mapComplete(); }; window.__rpgDebug.ail = applyPlayerAilments; window.__rpgDebug.pAil = () => pAil;  window.__rpgDebug.gearStats = () => gearStats; window.__rpgDebug.skills = () => skillList().map((d) => ({ id: d.id, kind: d.kind })); window.__rpgDebug.areas = () => Object.keys(AREAS); window.__rpgDebug.enter = (id) => { const A = AREAS[id]; if (!A) return false; const ox = A.ox != null ? A.ox + 2 : 10, oy = A.oy != null ? A.oy + Math.max(2, (A.h || 6) - 3) : 10; enterArea(id, ox, oy); return true; }; window.__rpgDebug.areaId = () => currentArea.id; window.__rpgDebug.openChest = (i) => openWorldChest(worldChests[i]); window.__rpgDebug.openQuest = (p) => openQuestUI(p); window.__rpgDebug.talk = (k, n) => openStoryDialogue(k, n);
   if (!/[?&]debug=1\b/.test(location.search)) delete window.__rpgDebug; // ตะขอสำหรับเทสต์/ดีบัก เปิดเฉพาะ ?debug=1
   ensureGear();
@@ -4075,7 +4075,7 @@
   // ซ่อนแถบเลือด/ป้ายชื่อของมอนสเตอร์ที่ถูกภูเขาบัง (ตัวมอนถูกภูเขาทับแต่แถบเลือดลอยอยู่)
   function occlusionStep(now) {
     if (now - lastOccT < 250) return; lastOccT = now;
-    if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked).forEach((o) => { const k = o.texture && o.texture.key; if (k && (o.isMtn || k.indexOf("mtn_") === 0) && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
+    if (!mtnReg) { mtnReg = []; scene.children.list.concat(parked, still.o).forEach((o) => { const k = o.texture && o.texture.key; if (k && (o.isMtn || k.indexOf("mtn_") === 0) && o.displayWidth) mtnReg.push({ x0: o.x - o.displayWidth * 0.3, x1: o.x + o.displayWidth * 0.3, y0: o.y - o.displayHeight * 0.88 + o.displayHeight * 0.2, y1: o.y, d: o.depth }); }); }
     for (const m of monsters) {
       if (!m.alive || !m.gfx || !m.bar) continue;
       let occ = false;
@@ -4423,6 +4423,14 @@
   // บิตของกล้องหลักใน cameraFilter = "อยู่นอกจอ" · โค้ดที่ต้องหาของทุกชิ้นในโลกต้องรวม parked ด้วย
   let cullTick = 0, cullX = 0, cullY = 0, cullSeq = 0;
   const parked = [];
+  // ของที่ถอดแล้วไม่เคยขยับ (เกือบทั้งหมด): จำกรอบไว้ในตารางตัวเลข รอบถัดไปเทียบกับจอโดยไม่ต้องแตะวัตถุ
+  // (ค่าอยู่นอกวัตถุเสมอ: เพิ่มฟิลด์บน Image ของ Phaser ทำให้ตัววาดช้าลงทั้งฉาก)
+  const still = { o: [], box: new Float64Array(6 * 1024), turn: 0, roam: new WeakSet() };
+  function park(o) {
+    if (still.roam.has(o)) { parked.push(o); return; } // เคยขยับ: ตรวจตัวจริงทุกรอบ
+    const i = still.o.push(o) - 1; if (i * 6 >= still.box.length) { const b = new Float64Array(still.box.length * 2); b.set(still.box); still.box = b; }
+    still.box.set([o.x + o.__w * (1 - o.originX), o.x - o.__w * o.originX, o.y + o.__h * (1 - o.originY), o.y - o.__h * o.originY, o.x, o.y], i * 6);
+  }
   // เครื่องช้า (เฉลี่ยต่ำกว่า ~45 FPS) → ตัด particle/เงา ค้างไว้จนออกจากเกม
   let lowFx = false, fxWarm = 0, slowSum = 0, slowN = 0;
   function fxBudget(delta) {
@@ -4455,10 +4463,25 @@
     }
     parked.length = n;
     n = 0;
+    { // เทียบกรอบที่จำไว้ทุกชิ้น · หนึ่งในสี่ต่อรอบตรวจว่าขยับหรือถูกลบไปหรือยัง
+      const so = still.o, bx = still.box, turn = still.turn = (still.turn + 1) % 4;
+      for (let i = 0; i < so.length; i++) {
+        const k = i * 6, out = bx[k] < x0 || bx[k + 1] > x1 || bx[k + 2] < y0 || bx[k + 3] > y1;
+        if (!out || i % 4 === turn) {
+          const o = so[i];
+          if (!o.scene) continue;
+          if (o.x !== bx[k + 4] || o.y !== bx[k + 5]) { still.roam.add(o); if (off(o, o.__w, o.__h)) parked.push(o); else back.push(o); continue; }
+          if (!out && !off(o, o.__w, o.__h)) { back.push(o); continue; }
+        }
+        if (n !== i) { so[n] = so[i]; bx.copyWithin(n * 6, k, k + 6); }
+        n++;
+      }
+      so.length = n; n = 0;
+    }
     for (const o of list) {
       if (o.__seq === undefined) o.__seq = ++cullSeq;
       const w = o.scrollFactorX === 1 ? Math.abs(o.displayWidth) || 0 : 0, h = w && (Math.abs(o.displayHeight) || 0);
-      if (off(o, w, h)) { o.__w = w; o.__h = h; o.cameraFilter |= bit; parked.push(o); } else list[n++] = o;
+      if (off(o, w, h)) { o.__w = w; o.__h = h; o.cameraFilter |= bit; park(o); } else list[n++] = o;
     }
     list.length = n;
     for (const o of back) { o.cameraFilter &= ~bit; list.push(o); }
@@ -4515,7 +4538,7 @@
     const camK = 1 - Math.exp(-dt / 270);
     camOffX += (-walkX * 16 - camOffX) * camK; camOffY += (-walkY * 16 - camOffY) * camK;
     scene.cameras.main.setFollowOffset(camOffX, camOffY);
-    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step();
+    placeAt(myBody, myLabel, myX, myY); heroTint(); fx.step(delta);
     myLabel.setText(`Lv.${myChar.level}`);
     if (!controlsLocked()) updateCharAnim(myBody, moved, myDir, Phaser.Math.Clamp(spdNow / MAX_V, 0.55, 1.2));
     if (!myBody.isReal) myBody.spriteRef.y = -(moved ? Math.abs(Math.sin(performance.now() / 110)) * 3 : 0);

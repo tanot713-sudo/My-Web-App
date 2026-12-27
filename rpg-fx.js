@@ -8,8 +8,9 @@
   for (let d = 0; d < 8; d++) { FRAMES["slash" + d] = 5; FRAMES["chop" + d] = FRAMES["scoop" + d] = FRAMES["doom" + d] = 4; }
   const SETS = ["hit", "knight", "mage", "archer"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer" };
   const DIR = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // เหมือน DIR_VEC ของ rpg-main.js
-  const GROUND = -18850, UNIT = 0.5; // บนพื้น ใต้เงาตัวละคร (-18800) และใต้ของทุกชิ้น
+  const GROUND = -18850, FLASH = 99100.5, FALL = 99000, UNIT = 0.5; // บนพื้น ใต้เงาตัวละคร (-18800) และใต้ของทุกชิ้น
   // ภาพบวกแสงบนพื้นอยู่ชั้น GROUND+1…+6 ติดกันทั้งหมด: สลับกับภาพปกติทุกครั้ง = ส่งงานวาดเพิ่มหนึ่งก้อน
+  // เหนือพื้น: ประกายบวกแสงอยู่ชั้น FLASH ติดกับแสงโคม (99100) · ของที่ตกจากฟ้าอยู่ชั้น FALL ก่อนแสงโคม
   const BACK = 12; // ของที่ตั้งหลังเป้าต้องยังอยู่หลังเมื่อเป้าถูกผลักถอยขึ้นไป (หน่วยความลึก)
   const FOOT = 0.7, TUSK = 1 / 1.25, LION = 1 / 1.4; // spirits.py: จุดเท้าในเฟรม กับส่วนกลับของ --zoom
   // มุมปลายดาบของท่า k_cleave เทียบกับทิศที่หัน: [ms, องศา] (วัดจากโมเดล)
@@ -29,25 +30,41 @@
   function create(sc, at, lite) {
     const ADD = 1; // Phaser.BlendModes.ADD
     const live = []; // ภาพที่ติดไปกับตัว
-    const step = () => { if (!live.length) return; const p = at(); for (let i = live.length - 1; i >= 0; i--) { const f = live[i]; if (!f.o.scene) { live.splice(i, 1); continue; } f.o.setPosition(p.x + f.x, p.y + f.y); if (f.o.depth !== p.d + f.d) f.o.setDepth(p.d + f.d); } };
+    const strips = [], fades = [];
+    // เดินทุกเฟรมจาก update: ภาพเคลื่อนไหวกับการจางใช้ลูปนี้ลูปเดียว ไม่สร้าง anim/tween ต่อชิ้น · dt = ms ของเฟรม
+    function tick(dt) {
+      let n = 0;
+      for (const s of strips) {
+        if (!s.o.scene) continue;
+        s.t = s.t < 0 ? 0 : s.t + dt; const i = Math.floor(s.t / s.ms);
+        if (i >= s.n) { if (!s.keep) s.o.destroy(); continue; }
+        if (i !== s.i) { s.i = i; s.o.setFrame(s.name + "_" + i); }
+        strips[n++] = s;
+      }
+      strips.length = n; n = 0;
+      for (const f of fades) {
+        if (!f.o.scene) continue;
+        f.t = f.t < 0 ? 0 : f.t + dt;
+        if (f.t >= f.late) { const u = (f.t - f.late) / f.ms; if (f.a == null) f.a = f.o.alpha; if (u >= 1) { f.o.destroy(); continue; } f.o.setAlpha(f.a * (1 - u)); }
+        fades[n++] = f;
+      }
+      fades.length = n;
+    }
+    const step = (dt) => { if (dt) tick(dt); if (!live.length) return; const p = at(); for (let i = live.length - 1; i >= 0; i--) { const f = live[i]; if (!f.o.scene) { live.splice(i, 1); continue; } f.o.setPosition(p.x + f.x, p.y + f.y); const d = f.d === FLASH ? FLASH : p.d + f.d; if (f.o.depth !== d) f.o.setDepth(d); } };
     const follow = (o, x, y, d) => { live.push({ o, x, y, d }); step(); return o; };
     const pic = (set, frame, x, y, k) => sc.add.image(x, y, "fx_" + set, frame).setScale(UNIT * (k || 1));
     const wait = (ms, fn) => sc.time.delayedCall(ms, fn);
-    const fade = (o, ms, delay) => sc.tweens.add({ targets: o, alpha: 0, duration: ms, delay: delay || 0, onComplete: () => o.destroy() });
+    const fade = (o, ms, delay) => { fades.push({ o, ms, late: delay || 0, t: -1, a: null }); };
+    const strip = (o, name, ms, keep) => { strips.push({ o, name, ms, n: FRAMES[name], i: 0, t: -1, keep }); return o; };
     // เล่นครบชุดเฟรม เฟรมละ ms แล้วหายเอง
-    function play(set, name, x, y, ms, k) {
-      const key = "fx_" + set + "_" + name, s = sc.add.sprite(x, y, "fx_" + set, name + "_0").setScale(UNIT * (k || 1));
-      if (!sc.anims.exists(key)) sc.anims.create({ key, frames: Array.from({ length: FRAMES[name] }, (_, i) => ({ key: "fx_" + set, frame: `${name}_${i}` })), frameRate: 20 });
-      s.play({ key, frameRate: 1000 / ms }); s.once("animationcomplete", () => s.destroy());
-      return s;
-    }
+    const play = (set, name, x, y, ms, k) => strip(pic(set, name + "_0", x, y, k), name, ms);
     const dust = (x, y, k, d, must) => { if (must || !lite()) play("hit", "dust", x, y - 6, 80, k).setTint(at().soil).setDepth(d); };
     // แสงทองตกบนพื้นรอบจุด: พื้นสว่างขึ้นทั้งที่ยังเห็นลายพื้น
     const glow = (x, y, k, a, ms, hold, tint) => { const g = pic("hit", "glow_0", x, y, k).setTint(tint || 0xffa040).setBlendMode(ADD).setDepth(GROUND + 5).setAlpha(0); sc.tweens.add({ targets: g, alpha: a, duration: 60 }); fade(g, ms, 60 + (hold || 0)); return g; };
     // รอยบนพื้น: ดินเป็นรอยค้างแล้วค่อยเลือน ถ่านในร่องดับก่อน
-    function mark(name, x, y, k, hold, hot, set) {
-      const o = pic(set || "knight", name + "_0", x, y, k).setDepth(GROUND); fade(o, 900, hold);
-      const e = pic(set || "knight", name + "_1", x, y, k).setDepth(GROUND + 1).setBlendMode(ADD).setAlpha(hot); fade(e, 620, hold * 0.3);
+    function mark(name, x, y, k, hold, hot, set, gone) {
+      const o = pic(set || "knight", name + "_0", x, y, k).setDepth(GROUND); fade(o, gone || 900, hold);
+      const e = pic(set || "knight", name + "_1", x, y, k).setDepth(GROUND + 1).setBlendMode(ADD).setAlpha(hot); fade(e, (gone || 900) * 0.69, hold * 0.3);
     }
     // เศษกระเด็นเป็นวิถีโค้งแล้วตกพื้น · list = [{o, a: มุมบนพื้น, r: ระยะ, h: สูง}]
     function fling(list, x, y, ms) {
@@ -91,7 +108,7 @@
     const ring = (x, y, a, k, d) => play("archer", "ring", x, y, 38, k).setRotation(a).setDepth(d);
     // ลูกศรตกหนึ่งดอก: พุ่งเฉียงจากฝั่งผู้ยิง ปักคาพื้นพร้อมหลุมกับเงา (เก็บใน stuck ให้ผู้เรียกลบพร้อมกัน) · side = 1 มาจากซ้าย -1 มาจากขวา
     function drop(x, y, d, side, i, stuck) {
-      const ux = 0.48 * side, L = 230, o = pic("archer", "fall_0", x - ux * L, y - 0.88 * L, 0.9).setOrigin(0.97, 0.5).setRotation(Math.atan2(0.88, ux)).setDepth(99997);
+      const ux = 0.48 * side, L = 230, o = pic("archer", "fall_0", x - ux * L, y - 0.88 * L, 0.9).setOrigin(0.97, 0.5).setRotation(Math.atan2(0.88, ux)).setDepth(FALL);
       sc.tweens.add({ targets: o, x, y, duration: 120, onComplete: () => {
         o.destroy();
         stuck.push(pic("archer", "pock_0", x, y, 0.9).setDepth(GROUND + 0.2), pic("archer", "stick_" + (i % 3), x, y, 0.95).setFlipX(side < 0).setDepth(d));
@@ -132,7 +149,7 @@
         wait(hit, () => {
           frost(to.x, to.y, 1.12, 820); glow(to.x, to.y, 1.3, 0.4, 620, 200, cold);
           const e = pic("mage", "frost_1", to.x, to.y, 1.12).setDepth(GROUND + 1).setBlendMode(ADD); fade(e, 700, 120);
-          const flash = pic("mage", "glint_0", to.x, y1, 1.15).setTint(0xc8ecff).setBlendMode(ADD).setDepth(99998); fade(flash, 200);
+          const flash = pic("mage", "glint_0", to.x, y1, 1.15).setTint(0xc8ecff).setBlendMode(ADD).setDepth(FLASH); fade(flash, 200);
           const wall = [["spire_b", -BACK], ["spire_f", BACK * 0.6]].map(([n, d], i) => { const s = pic("mage", n, to.x, to.y).setDepth(to.d + d); s.scaleY = UNIT * 0.1; sc.tweens.add({ targets: s, scaleY: UNIT, duration: 150 + 40 * i, ease: "Back.easeOut" }); return s; });
           const mist = (k, d) => { if (!lite()) play("hit", "dust", to.x, to.y - 4, 90, k).setTint(0xd6efff).setDepth(d); };
           mist(1.1, to.d + 2);
@@ -174,7 +191,7 @@
         const v = DIR[dir], p = at(), S = { t: 0 };
         dust(p.x, p.y + 2, 0.9, p.d - 1, true); gleam("m_meteor", dir, hit - 40, 0xffe09a, 1.15);
         const omen = pic("mage", "lotus_1", to.x, to.y, 1.1 * k).setDepth(GROUND + 1).setBlendMode(ADD).setAlpha(0), shade = pic("hit", "glow_0", to.x, to.y, 0.3).setTint(0x120808).setDepth(GROUND).setAlpha(0);
-        const o = sc.add.sprite(to.x + 90, to.y - 346, "fx_mage", "star_0").setScale(UNIT * 0.8).setDepth(99997);
+        const o = sc.add.sprite(to.x + 90, to.y - 346, "fx_mage", "star_0").setScale(UNIT * 0.8).setDepth(FALL);
         sc.tweens.add({ targets: S, t: 1, duration: hit,
           onUpdate: () => {
             const u = S.t * S.t * S.t, b = UNIT * k;
@@ -188,7 +205,7 @@
           mark("lotus", x, y, 1.1 * k, 1250, 1, "mage"); glow(x, y, 2.6 * k, 0.5, 900, 160, 0xff8a30);
           for (let i = 1; i < 4; i++) wait(i * 66, () => b.setFrame("bloom_" + i)); fade(b, 700, 1000);
           play("mage", "shock", x, y, 58, 1.5 * k).setDepth(GROUND);
-          play("hit", "boom", x, y - 8, 44, 1.15).setBlendMode(ADD).setDepth(99998);
+          play("hit", "boom", x, y - 8, 44, 1.15).setBlendMode(ADD).setDepth(FLASH);
           fire("pyre", x, y - 4, 66, 1.2, to.d - BACK); dust(x, y + 4, 1.5, to.d + 1, true);
           const ring = lite() ? 3 : 7;
           for (let i = 0; i < ring; i++) { const a = (i / ring) * Math.PI * 2 + 0.4, r = 66 * k; wait(50 + 22 * (i % 4), () => fire("tongue", x + Math.cos(a) * r, y + Math.sin(a) * r * 0.5, 56, 0.55 + 0.2 * (i % 2), to.d + Math.sin(a) * r * 0.5)); }
@@ -211,12 +228,12 @@
           const put = () => { const u = Math.min(1, p.t); ar.setPosition(n.x + dx * p.t, n.y + dy * p.t); g.setPosition(n.x + dx * u, n.y + dy * u).setScale(UNIT * Math.max(0.12, (len * u) / 116), UNIT * 0.85); };
           put(); if (!i) ring(n.x, n.y, a, 0.42, top);
           sc.tweens.add({ targets: p, t: 1, duration: Math.max(1, hit - leave), onUpdate: put, onComplete: () => { p.t = 1; put(); sc.tweens.add({ targets: ar, x: ar.x + Math.cos(a) * 16, y: ar.y + Math.sin(a) * 16, alpha: 0, duration: 90, onComplete: () => ar.destroy() }); } });
-          for (let k = 1; k < 4; k++) wait(k * 52, () => g.scene && g.setFrame("gust_" + k)); fade(g, 90, 170);
+          strip(g, "gust", 52, true); fade(g, 90, 170);
         });
         wait(hit, () => {
-          mark("swirl", to.x, to.y, 0.95, 380, 0.95, "archer"); if (!i) glow(to.x, to.y, 0.9, 0.3, 420, 60, JADE);
+          mark("swirl", to.x, to.y, 0.95, 380, 0.95, "archer", 560); if (!i) glow(to.x, to.y, 0.75, 0.32, 320, 60, JADE);
           play("archer", "gale_b", to.x, to.y, 52, 0.8).setDepth(to.d - BACK); play("archer", "gale_f", to.x, to.y, 52, 0.8).setDepth(to.d + BACK * 0.6);
-          if (!i) { chips(to.x, to.y, 5, 34, 26, 520, to.d + 2); dust(to.x, to.y + 3, 0.8, to.d + 1); }
+          if (!i) { chips(to.x, to.y, 4, 34, 26, 460, to.d + 2); dust(to.x, to.y + 3, 0.8, to.d + 1); }
         });
         return true;
       },
@@ -226,7 +243,7 @@
         const p = at(), leave = hit - 40, n = nock("a_power", dir), gx = to.x - p.x, gy = (to.y - p.y) * 2, far = Math.hypot(gx, gy) || 1, cx = gx / far, cy = gy / far;
         const y1 = to.y - 17, dx = to.x - n.x, dy = y1 - n.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len, a = Math.atan2(dy, dx), top = Math.max(p.d, to.d) + 2, over = 86;
         dust(p.x - cx * 8, p.y - cy * 4 + 2, 0.9, p.d - 1, true);
-        const g = pic("archer", "glint_0", n.x, n.y, 0.4).setTint(0xfff0b0).setBlendMode(ADD).setDepth(top + 1); sc.tweens.add({ targets: g, scale: UNIT * 1.15, duration: leave }); fade(g, 130, leave);
+        const g = pic("archer", "glint_0", n.x, n.y, 0.4).setTint(0xfff0b0).setBlendMode(ADD).setDepth(FLASH); sc.tweens.add({ targets: g, scale: UNIT * 1.15, duration: leave }); fade(g, 130, leave);
         wait(leave, () => {
           const b = sc.add.sprite(n.x, n.y, "fx_archer", "bolt_0").setOrigin(0.82, 0.5).setRotation(a).setDepth(top + 1), q = { t: 0 };
           ring(n.x, n.y, a, 0.62, top);
@@ -239,11 +256,11 @@
         wait(leave + 14, () => { // ร่องทั้งแนวใช้ทวีนร่วมกันชุดเดียว
           const cut = [], hot = [];
           for (let m = 34; m < end; m += 37) { const x = p.x + cx * m, y = p.y + cy * m * 0.5; cut.push(pic("archer", `gouge${turn}_0`, x, y, 0.95).setDepth(GROUND)); hot.push(pic("archer", `gouge${turn}_1`, x, y, 0.95).setDepth(GROUND + 1).setBlendMode(ADD)); }
-          for (const [l, ms, late] of [[cut, 600, 520], [hot, 480, 200]]) sc.tweens.add({ targets: l, alpha: 0, duration: ms, delay: late, onComplete: () => l.forEach((o) => o.destroy()) });
+          for (const [l, ms, late] of [[cut, 500, 480], [hot, 340, 130]]) sc.tweens.add({ targets: l, alpha: 0, duration: ms, delay: late, onComplete: () => l.forEach((o) => o.destroy()) });
         });
         wait(hit, () => {
-          ring(to.x, y1, a, 1, to.d + 2); glow(to.x, to.y, 1.2, 0.4, 480, 80, JADE);
-          chips(to.x + ux * 10, to.y, 7, 72, 26, 560, to.d + 2, Math.atan2(cy, cx), 1.3); dust(to.x + cx * 24, to.y + cy * 12 + 3, 1.1, to.d + 1, true);
+          ring(to.x, y1, a, 1, to.d + 2); glow(to.x, to.y, 0.95, 0.42, 320, 30, JADE);
+          chips(to.x + ux * 10, to.y, 4, 72, 26, 560, to.d + 2, Math.atan2(cy, cx), 1.3); dust(to.x + cx * 24, to.y + cy * 12 + 3, 1.1, to.d + 1, true);
           if (!lite()) fling(Array.from({ length: 3 }, (_, i) => ({ o: pic("hit", "rock_" + (i + 1), to.x, to.y, 0.7).setDepth(to.d + 2), a: Math.atan2(cy, cx) + (i - 1) * 0.4, r: 54 + Math.random() * 36, h: 14 + Math.random() * 20, spin: (Math.random() - 0.5) * 9 })), to.x, to.y, 520);
         });
         wait(hit + 55, () => ring(to.x + ux * 44, y1 + uy * 44, a, 0.7, to.d + 2));
@@ -257,11 +274,11 @@
         wait(leave, () => {
           const n = nock("a_rain", dir), v = DIR[dir], ux = v[0] * 0.42, uy = v[1] * 0.12 - 0.92, a = Math.atan2(uy, ux);
           ring(n.x, n.y, a, 0.5, p.d + 2);
-          const o = pic("archer", "fall_0", n.x, n.y).setOrigin(0.8, 0.5).setRotation(a).setDepth(99997); sc.tweens.add({ targets: o, x: n.x + ux * 420, y: n.y + uy * 420, duration: 190, onComplete: () => o.destroy() });
+          const o = pic("archer", "fall_0", n.x, n.y).setOrigin(0.8, 0.5).setRotation(a).setDepth(FALL); sc.tweens.add({ targets: o, x: n.x + ux * 420, y: n.y + uy * 420, duration: 190, onComplete: () => o.destroy() });
         });
         const omen = pic("archer", "cloud_1", to.x, to.y, 0.9 * k).setDepth(GROUND + 1).setBlendMode(ADD).setAlpha(0);
         sc.tweens.add({ targets: omen, alpha: 0.7, scale: UNIT * 1.1 * k, duration: hit, onComplete: () => omen.destroy() });
-        wait(hit, () => { mark("cloud", to.x, to.y, 1.1 * k, all, 1, "archer"); glow(to.x, to.y, 2.3 * k, 0.32, 700, gap * 2, JADE); });
+        wait(hit, () => { mark("cloud", to.x, to.y, 1.1 * k, all, 1, "archer"); glow(to.x, to.y, 1.8 * k, 0.34, 500, gap * 2, JADE); });
         const n = lite() ? 3 : 7, stuck = [];
         wait(hit + all, () => sc.tweens.add({ targets: stuck, alpha: 0, duration: 300, onComplete: () => stuck.forEach((o) => o.destroy()) }));
         for (let w = 0; w < 3; w++) {
@@ -278,18 +295,18 @@
         if (!has(sc, "archer")) return false;
         const p = at(), v = DIR[dir], face = v[0] > 0.1 ? 1 : v[0] < -0.1 ? 3 : 2, d = face === 2 ? 2 : 1, K = 1.2, flip = face === 3 ? -1 : 1, bx = -v[0] * 12, by = -15; // หันหน้าเข้ากล้องเสมอ จึงเห็นดวงตา
         const f = { o: pic("archer", `khrut_${d}_0`, 0, 0, K).setFlipX(flip < 0).setAlpha(0), x: bx, y: by + 34, d: -3 }; live.push(f); step();
-        dust(p.x - 26, p.y - 8, 1, p.d - 2, true); dust(p.x + 26, p.y - 8, 0.9, p.d - 2); glow(p.x, p.y, 1.8, 0.3, 700, 520, JADE);
+        dust(p.x - 26, p.y - 8, 1, p.d - 2, true); dust(p.x + 26, p.y - 8, 0.9, p.d - 2);
         sc.tweens.add({ targets: f, y: by, duration: 210, ease: "Back.easeOut" }); sc.tweens.add({ targets: f.o, alpha: 0.96, duration: 120 });
         const spark = (ms, k, hold) => wait(ms, () => EYES[d].forEach(([x, y]) => {
-          const g = follow(pic("archer", "glint_0", 0, 0, k * 0.3).setTint(JADE).setBlendMode(ADD), bx + x * K * flip, by + y * K, 4); sc.tweens.add({ targets: g, scale: UNIT * k, duration: 90, ease: "Quad.easeOut" }); fade(g, 300, 90 + hold);
+          const g = follow(pic("archer", "glint_0", 0, 0, k * 0.3).setTint(JADE).setBlendMode(ADD), bx + x * K * flip, by + y * K, FLASH); sc.tweens.add({ targets: g, scale: UNIT * k, duration: 90, ease: "Quad.easeOut" }); fade(g, 300, 90 + hold);
         }));
-        wait(100, () => f.o.scene && f.o.setFrame(`khrut_${d}_1`)); spark(160, 0.42, 60);
-        wait(120, () => { const q = at(); mark("eye", q.x, q.y, 1.02, 760, 1, "archer"); });
+        wait(100, () => f.o.scene && f.o.setFrame(`khrut_${d}_1`));
+        wait(120, () => { const q = at(); mark("eye", q.x, q.y, 1.02, 680, 1, "archer", 520); });
         wait(270, () => {
           if (f.o.scene) f.o.setFrame(`khrut_${d}_2`);
-          const q = at(); play("archer", "shock", q.x, q.y, 60, 1.4).setDepth(GROUND + 0.1); chips(q.x, q.y, 7, 78, 18, 640, q.d + 1);
+          const q = at(); play("archer", "shock", q.x, q.y, 52, 1.25).setDepth(GROUND + 0.1); chips(q.x, q.y, 5, 78, 18, 560, q.d + 1);
           dust(q.x - 62, q.y - 4, 0.9, q.d - 2);
-          const T = { ms: 0 }, plume = Array.from({ length: lite() ? 3 : 8 }, (_, i) => { const s = i % 2 ? 1 : -1; return { o: pic("archer", "plume_0", 0, 0, 0.8 + 0.12 * (i % 3)).setDepth(q.d + (i % 2 ? 3 : -2)).setAlpha(0), s, x: q.x + s * (22 + i * 8), y: q.y - 104 + (i % 4) * 14, down: 104 - (i % 4) * 14 + ((i * 7) % 5 - 2) * 8, ms: 760 + i * 46 }; });
+          const T = { ms: 0 }, plume = Array.from({ length: lite() ? 3 : 6 }, (_, i) => { const s = i % 2 ? 1 : -1; return { o: pic("archer", "plume_0", 0, 0, 0.8 + 0.12 * (i % 3)).setDepth(q.d + (i % 2 ? 3 : -2)).setAlpha(0), s, x: q.x + s * (22 + i * 8), y: q.y - 104 + (i % 4) * 14, down: 104 - (i % 4) * 14 + ((i * 7) % 5 - 2) * 8, ms: 760 + i * 46 }; });
           sc.tweens.add({ targets: T, ms: 1100, duration: 1100, onUpdate: () => plume.forEach((f, i) => { const u = Math.min(1, T.ms / f.ms), w = u * 7 + i; f.o.setPosition(f.x + f.s * 26 * u + Math.sin(w) * 9, f.y + f.down * u).setAlpha(Math.min(1, u * 8, (1 - u) * 5)); f.o.rotation = Math.cos(w) * 0.7 + (f.s < 0 ? Math.PI : 0); }), onComplete: () => plume.forEach((f) => f.o.destroy()) });
         });
         spark(330, 0.8, 0); spark(400, 0.36, 260);
@@ -370,7 +387,7 @@
           const q = at(), x = q.x + v[0] * 30, y = q.y + v[1] * 15; // ปลายดาบแตะพื้นตรงนี้
           mark("crack", x, y, 1.15 * k, 950, 0.8); glow(x, y, 2.1 * k, 0.36, 700, 60);
           play("knight", "shock", x, y, 56, 1.3 * k).setDepth(GROUND);
-          play("hit", "boom", x, y - 5, 36, 0.6).setBlendMode(ADD).setDepth(99998);
+          play("hit", "boom", x, y - 5, 36, 0.6).setBlendMode(ADD).setDepth(FLASH);
           dust(x, y + 4, 1.3, q.d + v[1] * 15 + 1, true);
           if (lite()) return;
           for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2 + 0.5; wait(40 + 14 * (i % 3), () => dust(x + Math.cos(a) * 56 * k, y + Math.sin(a) * 28 * k + 3, 1, q.d + v[1] * 15 + Math.sin(a) * 28 * k)); }
@@ -382,7 +399,7 @@
       // โดนตี: ประกายร้อนทรงประจำยามที่ตัวเป้า + ฝุ่นใต้เท้าเป้า (x, y = กลางตัว foot = ระยะลงไปถึงพื้น)
       hit(x, y, big, foot) {
         if (!has(sc, "hit")) return false;
-        play("hit", big ? "boom" : "hit", x, y, 34, big ? 0.74 : 0.6).setRotation((Math.random() - 0.5) * 0.5).setBlendMode(ADD).setDepth(99998);
+        play("hit", big ? "boom" : "hit", x, y, 34, big ? 0.74 : 0.6).setRotation((Math.random() - 0.5) * 0.5).setBlendMode(ADD).setDepth(FLASH);
         if (foot && big) dust(x, y + foot + 2, 0.6, GROUND + 3);
         return true;
       },
