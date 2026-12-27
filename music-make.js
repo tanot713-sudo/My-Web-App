@@ -36,10 +36,11 @@ export function maker(g) {
     }
     $('staff').innerHTML = `<svg height="${(thai() ? 124 : 134) * zoom}" width="100%" aria-hidden="true"><g transform="scale(${zoom})">${svg}</g></svg>`; mark(true);
   }
-  function slide(x) { const w = $('staff').clientWidth / zoom; pan = Math.min(0, Math.max(Math.min(0, w - wide), x)); $('roll').style.transform = `translateX(${pan}px)`; }
+  const room = () => $('staff').clientWidth / (matchMedia('(max-height:480px) and (orientation:landscape)').matches ? .74 : 1); // แผ่นโน้ตย่อบนมือถือนอน (zoom ใน music.html)
+  function slide(x) { const w = room() / zoom; pan = Math.min(0, Math.max(Math.min(0, w - wide), x)); $('roll').style.transform = `translateX(${pan}px)`; }
   function mark(jump) {
     const i = now >= 0 ? now : sel; song.notes.forEach((n, k) => $('n' + k).classList.toggle('now', k === i)); if ($('cur')) $('cur').toggleAttribute('hidden', playing);
-    const w = $('staff').clientWidth / zoom, X = xs[i < 0 ? xs.length - 1 : i]; if (jump === true || X + pan > w - 50 || X + pan < 80) slide(w * .6 - X); else slide(pan);
+    const w = room() / zoom, X = xs[i < 0 ? xs.length - 1 : i]; if (jump === true || X + pan > w - 50 || X + pan < 80) slide(w * .6 - X); else slide(pan);
   }
   /* แตะโน้ต = เลือก (แตะซ้ำ/ที่ว่าง = เลิกเลือก) · ลาก = เลื่อนดู */
   let grab = null; const box = $('staff');

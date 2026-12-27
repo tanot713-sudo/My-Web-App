@@ -26,7 +26,7 @@
   function soonHref(label) { return 'soon.html?label=' + encodeURIComponent(label); }
 
   /* ── โหมดฝังในป๊อปอัพ (?embed=1) — เปิดหน้าเดิมในกรอบลอยจากหน้าอื่น (เช่น invest.html) โดยไม่โหลด
-     ซ้ำ: แถบนำทางบนสุด/เมนูลิ้นชัก/วิดเจ็ตแชท AI ลอย/ฟุตเตอร์ เพราะหน้าที่เปิดป๊อปอัพมีของพวกนี้อยู่แล้ว
+     ซ้ำ: แถบนำทางบนสุด/เมนูลิ้นชัก/วิดเจ็ตแชท AI ลอย เพราะหน้าที่เปิดป๊อปอัพมีของพวกนี้อยู่แล้ว
      ธีม (theme-boot.js) และ window.INVEST_CATS ยังทำงานตามปกติ — หน้าที่ฝังยังพึ่งพาสิ่งเหล่านี้ได้ */
   function isEmbedded() {
     try { return new URLSearchParams(location.search).get('embed') === '1'; } catch (e) { return false; }
@@ -81,7 +81,7 @@
       'bg.off': 'ปิด (ปกติ)', 'bg.soft': 'อ่อน', 'bg.mid': 'กลาง', 'bg.strong': 'ชัด',
       tabbar: 'แถบเมนูล่าง', tabMenu: 'เมนู', tabSlot: 'ปุ่ม {n}', tabReset: 'กลับเป็นค่าเริ่มต้น',
       find: 'ค้นหา', latest: 'ใช้ล่าสุด', areas: 'หมวด', overview: 'ภาพรวม', chat: 'ผู้ช่วย AI',
-      clearData: 'ล้างข้อมูล', help: 'Help', credits: 'เครดิต & ลิขสิทธิ์',
+      clearData: 'ล้างข้อมูล', help: 'Help',
       'accent.teal': 'เขียวน้ำทะเล (ปกติ)', 'accent.blue': 'น้ำเงิน', 'accent.violet': 'ม่วง', 'accent.orange': 'ส้ม', 'accent.graphite': 'เทาเข้ม', 'accent.olive': 'เขียวมะกอก', 'accent.plum': 'ม่วงมังคุด',
       'style.flat': 'เรียบ (ปกติ)', 'style.soft': 'นุ่ม', 'style.outline': 'เส้นขอบ',
       'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (ปกติ)', 'font.anuphan': 'Hanken Grotesk + อนุพันธ์', 'font.looped': 'IBM Plex + ไทยมีหัว',
@@ -94,7 +94,7 @@
       'bg.off': 'Off (default)', 'bg.soft': 'Light', 'bg.mid': 'Medium', 'bg.strong': 'Vivid',
       tabbar: 'Bottom bar', tabMenu: 'Menu', tabSlot: 'Button {n}', tabReset: 'Reset to default',
       find: 'Search', latest: 'Recently used', areas: 'Sections', overview: 'Overview', chat: 'AI assistant',
-      clearData: 'Clear data', help: 'Help', credits: 'Credits & licenses',
+      clearData: 'Clear data', help: 'Help',
       'accent.teal': 'Teal (default)', 'accent.blue': 'Blue', 'accent.violet': 'Violet', 'accent.orange': 'Orange', 'accent.graphite': 'Graphite', 'accent.olive': 'Olive', 'accent.plum': 'Mangosteen',
       'style.flat': 'Flat (default)', 'style.soft': 'Soft', 'style.outline': 'Outline',
       'font.prompt': 'Prompt', 'font.ibmplex': 'IBM Plex Sans Thai (default)', 'font.anuphan': 'Hanken Grotesk + Anuphan', 'font.looped': 'IBM Plex + Thai Looped',
@@ -1092,49 +1092,6 @@
     bar.addEventListener('focusin', function () { bar.classList.remove('off'); });
   }
 
-  /* ── ฟุตเตอร์กลางล่างสุดของทุกหน้า — ลิงก์เดียว ไม่มีข้อความอื่นปน ── */
-  function buildFooter() {
-    var footer = document.createElement('footer');
-    footer.className = 'ome-footer';
-    var a = document.createElement('a');
-    a.href = BASE + 'credits.html';
-    i18nText(a, 'credits');
-    footer.appendChild(a);
-    document.body.appendChild(footer);
-    stickFooter(footer);
-  }
-
-  /* ดัน footer ลงไปติดขอบล่างจริงของจอเมื่อเนื้อหาสั้นกว่า viewport
-     ใช้ JS วัด/เติม margin-top แทนการเปลี่ยน display ของ body เป็น flex
-     เพราะบางหน้า (เช่น word.html, legal.html) มีเลย์เอาต์ภายในซับซ้อนที่
-     ชนกับกลไก sizing ของ flex item — วิธีนี้ไม่แตะ box model ของหน้าเดิมเลย */
-  function stickFooter(footer) {
-    var pendingRaf = null;
-    function apply() {
-      if (pendingRaf) cancelAnimationFrame(pendingRaf);
-      pendingRaf = requestAnimationFrame(function () {
-        pendingRaf = null;
-        /* หัก margin-top ที่ใส่ไว้รอบก่อนออกก่อนวัด เพื่อให้เรียก apply() ซ้อนกันกี่ครั้ง/
-           กี่จุด (attach ครั้งแรก, resize, load) ก็ได้ผลลัพธ์เดิมเสมอ (idempotent) —
-           ถ้าไม่หักออก การเรียกซ้อนกันในเฟรมเดียวกันจะอ่านผลลัพธ์ของตัวเองแล้วคิดว่าไม่มีช่องว่างเหลือ
-           ใช้ตำแหน่งจริงของ footer เทียบ viewport แทน document.documentElement.scrollHeight เพราะ
-           scrollHeight รวมความสูงของ .ome-drawer/.ome-drawer-backdrop ที่ inset:0 เต็มจอเสมอ
-           (แม้ซ่อนอยู่นอกจอด้วย transform/opacity) ทำให้วัดผิดเป็น viewport เต็มตลอด */
-        var curMargin = parseFloat(getComputedStyle(footer).marginTop) || 0;
-        var naturalBottom = footer.getBoundingClientRect().bottom - curMargin;
-        var gap = window.innerHeight - naturalBottom - (parseFloat(getComputedStyle(document.body).paddingBottom) || 0); // ที่เว้นให้แถบเมนูล่าง
-        footer.style.marginTop = gap > 0 ? gap + 'px' : '0px';
-      });
-    }
-    apply();
-    var t;
-    window.addEventListener('resize', function () {
-      clearTimeout(t);
-      t = setTimeout(apply, 150);
-    });
-    window.addEventListener('load', apply);
-  }
-
   /* ── PWA ────────────────────────────────────────────────────────── */
   function registerSW() {
     if ('serviceWorker' in navigator) {
@@ -1364,7 +1321,7 @@
   function initShellChrome() {
     recordOpen();
     syncCustomReminders();
-    if (!isEmbedded()) { buildNav(); buildFooter(); } /* ในป๊อปอัพ ไม่ต้องมีแถบนำทาง/เมนูลิ้นชัก/ฟุตเตอร์ซ้ำ */
+    if (!isEmbedded()) { buildNav(); } /* ในป๊อปอัพ ไม่ต้องมีแถบนำทาง/เมนูลิ้นชักซ้ำ */
     registerSW();
   }
   if (document.readyState === 'loading') {
