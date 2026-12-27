@@ -36,8 +36,6 @@
 #dropZone .ome-icon{width:22px;height:22px;margin:0}
 @media(hover:none){#dropZone .dropzone-main{display:none}}
 .rd-page > details.disclosure{margin-top:var(--ome-card-gap)}
-/* shell.js วัดช่องว่างใต้เนื้อหาตอนหน้ายังว่าง — เปิดรายงานแล้วไม่ต้องดันลิงก์ท้ายหน้า */
-body:has(#rdView:not(:empty)) .ome-footer{margin-top:0!important}
 .rd-report-head{gap:var(--ome-sp-2);flex-wrap:nowrap}
 .rd-page .rd-report-head h1{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rd-report-actions{display:flex;align-items:center;gap:var(--ome-sp-2);margin-left:auto}
@@ -675,6 +673,7 @@ body.cellsel-dragging{user-select:none}
 <script src="report-dashboard.hr.js" defer></script>
 <script src="report-dashboard.it.js" defer></script>
 <script src="report-dashboard.kpi.js" defer></script>
+<script src="report-dashboard.kpisrc.js" defer></script>
 <script src="report-dashboard.org.js" defer></script>
 <script src="report-dashboard.client.js" defer></script>
 <script src="report-dashboard.core.js" defer></script>

@@ -161,6 +161,7 @@
     { key: 'tanot:invest:globaljournal', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btc', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:btcjournal', kind: 'sync', mode: 'list', idField: 'ts' },
+    { key: 'tanot:invest:otherjournal', kind: 'sync', mode: 'list', idField: 'ts' }, // ขายทอง/กองทุน
     { key: 'tanot:invest:gold', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:thaifund', kind: 'sync', mode: 'list', idField: 'ts' },
     { key: 'tanot:invest:spfund', kind: 'sync', mode: 'list', idField: 'ts' },
@@ -212,10 +213,11 @@
     { key: 'tanot:codespace:track', kind: 'local' }, // สายอาชีพที่เลือกในรายชื่อภาษา (front/back/ops/data/ai, ต่อเครื่อง)
     { key: 'tanot:codespace:drafts', kind: 'local' }, // โค้ดที่พิมพ์ค้างไว้ต่อด่าน (ต่อเครื่อง)
 
-    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
+    { key: 'tanot:music:play', kind: 'sync', mode: 'map' }, // เกมดนตรี: {'<ด่าน s01… เปียโน / d01… กลอง / r01… ระนาด / t01… จังหวะไทย / c01… กีตาร์ / u01… อูคูเลเล่ / h01… เปียโนสองมือ / m01… มาริมบา / p01… โปงลาง / j01… จะเข้ / b01… เบส / v01… ไวโอลิน / x01… ซอด้วง / f01… ขลุ่ย / n01… แคน>': {good,total,pass,at}, quick: {n,day,at}, ear: {n,day,at}} ผลดีสุดต่อด่าน
     { key: 'tanot:music:notes', kind: 'sync', mode: 'map' }, // {'<โน้ต>': {hit, miss, at}} ความแม่นรายโน้ต ใช้เลือกวอร์มอัป/โน้ตด่วน
     { key: 'tanot:music:takes', kind: 'sync', mode: 'list', idField: 'id' }, // ที่อัดไว้ [{id, kind, at, len, ev: [[ms, เสียง]]}] เก็บเป็นการกด ไม่ใช่ไฟล์เสียง
-    { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม และค่าชดเชยเสียงช้าของเครื่องนี้
+    { key: 'tanot:music:songs', kind: 'sync', mode: 'list', idField: 'id' }, // เพลงที่แต่งเอง [{id, name, kind, bpm, at, notes: [[เสียง, ความยาว]]}]
+    { key: 'tanot:music:view', kind: 'local' }, // ฉาก ชื่อโน้ต เครื่องที่เลือก ความเร็วเมโทรนอม ค่าชดเชยเสียงช้า และเคยต่อคีย์บอร์ด MIDI ของเครื่องนี้
     { key: 'tanot:typing:keys', kind: 'sync', mode: 'map' }, // เมืองแป้นพิมพ์: {ตัวอักษร: {hit, miss, at}} ความแม่นรายแป้น ตัวละ doc
     { key: 'tanot:typing:town', kind: 'sync', mode: 'map' }, // {'earn:<เครื่อง>': เหรียญที่ได้, 'own:<ของแต่ง>': {price, at}}
     { key: 'tanot:typing:view', kind: 'local' }, // ภาษาที่ฝึก/สายที่ค้าง/ปิดเสียง/ซ่อนแป้น (ต่อเครื่อง)

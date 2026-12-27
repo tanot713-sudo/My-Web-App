@@ -23,7 +23,7 @@
 .pl-up{color:var(--ome-ok-ink)}.pl-dn{color:var(--ome-err-ink)}
 .empty{padding:8px 0;font-size:var(--ome-fs-sm)}
 .kpi-sub{font-size:var(--ome-fs-xs);color:var(--ome-text-2);margin-top:2px}
-.mk{display:inline-block;font-size:var(--ome-fs-xs);font-weight:700;padding:1px 8px;border-radius:var(--ome-radius-pill);background:var(--ome-accent-soft);color:var(--ome-accent-strong)}
+@media(max-width:700px){[data-invest-key] #jBox .table.ledger tr{grid-template-columns:minmax(0,1fr) auto auto}}
 </style>
 </head>
 <body data-layout="tool" data-invest-key="journal">
@@ -33,13 +33,15 @@
 <main class="page">
   <nav class="crumb"><a href="invest.html" data-i18n="crumbHome">การลงทุน</a><span>›</span><b data-i18n="crumbHere">สมุดเทรด</b></nav>
 
-  <div class="page-head"><h1 data-i18n="pageTitle">สมุดเทรด + สถิติ</h1></div>
+  <div class="page-head"><h1 data-i18n="pageTitle">สมุดเทรด</h1></div>
 
   <div class="stack">
   <div class="tabs" id="jTabs"></div>
   <div class="card">
     <div class="stack">
       <div id="jStats" class="kpi-grid" style="display:none"></div>
+      <div id="jBox"></div>
+      <details class="disclosure" id="jForm"><summary data-i18n="jFormTitle">บันทึกไม้เอง</summary><div class="disclosure-body stack">
       <div class="frow">
         <div class="field"><label for="jMarket" data-i18n="jMarketLabel">ตลาด</label><select id="jMarket"><option value="th" data-i18n="mTh">หุ้นไทย</option><option value="us" data-i18n="mUs">หุ้นต่างประเทศ</option><option value="btc" data-i18n="mBtc">Bitcoin</option></select></div>
         <div class="field" id="jSymField"><label for="jSym" data-i18n="jSymLabel">หุ้น</label><input id="jSym" placeholder="PTT" spellcheck="false"></div>
@@ -48,7 +50,7 @@
         <div class="field"><label for="jQty" id="jQtyLabel" data-i18n="jSharesLabel">จำนวนหุ้น</label><input id="jQty" inputmode="decimal" placeholder="300"></div>
       </div>
       <div><button class="btn primary" id="jAdd" type="button"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-plus"/></svg><span data-i18n="jAddBtn">บันทึกไม้</span></button></div>
-      <div id="jBox"></div>
+      </div></details>
     </div>
   </div>
   </div>

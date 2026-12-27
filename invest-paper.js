@@ -15,7 +15,7 @@
   var DICT = {
  "th": {
   "lblCash": "เงินสดคงเหลือ",
-  "editCashBtn": "แก้ไข",
+  "editCashBtn": "แก้เงินสด",
   "saveBtn": "บันทึก",
   "cancelBtn": "ยกเลิก",
   "lblHoldVal": "มูลค่าหุ้นที่ถือ",
@@ -39,18 +39,14 @@
   "txTitle": "ประวัติการซื้อขาย",
   "txEmpty": "ยังไม่มีรายการ",
   "thHoldSym": "หุ้น",
-  "thHoldShares": "จำนวน",
-  "thHoldAvg": "ทุนเฉลี่ย",
-  "thHoldPrice": "ราคาล่าสุด",
   "thHoldVal": "มูลค่า",
+  "thHoldCost": "จำนวน × ทุนเฉลี่ย",
+  "nowAt": "ตอนนี้ {p}",
   "thHoldPl": "กำไร/ขาดทุน",
-  "priceNotFetched": "ยังไม่ดึง",
+  "priceNotFetched": "ยังไม่ดึงราคา",
   "optHoldSuffix": "มี {n} หุ้น",
   "thTxDate": "วันที่",
-  "thTxType": "ประเภท",
   "thTxSym": "หุ้น",
-  "thTxShares": "จำนวน",
-  "thTxPrice": "ราคา",
   "thTxAmt": "มูลค่า",
   "thTxPl": "กำไรที่รับรู้",
   "txTypeBuy": "ซื้อ",
@@ -79,7 +75,7 @@
  },
  "en": {
   "lblCash": "Cash balance",
-  "editCashBtn": "Edit",
+  "editCashBtn": "Edit cash",
   "saveBtn": "Save",
   "cancelBtn": "Cancel",
   "lblHoldVal": "Holdings value",
@@ -103,18 +99,14 @@
   "txTitle": "Trade History",
   "txEmpty": "No transactions yet",
   "thHoldSym": "Stock",
-  "thHoldShares": "Shares",
-  "thHoldAvg": "Avg cost",
-  "thHoldPrice": "Latest price",
   "thHoldVal": "Value",
+  "thHoldCost": "Shares × avg cost",
+  "nowAt": "now {p}",
   "thHoldPl": "Profit/Loss",
-  "priceNotFetched": "Not fetched yet",
+  "priceNotFetched": "No price yet",
   "optHoldSuffix": "has {n} shares",
   "thTxDate": "Date",
-  "thTxType": "Type",
   "thTxSym": "Stock",
-  "thTxShares": "Shares",
-  "thTxPrice": "Price",
   "thTxAmt": "Amount",
   "thTxPl": "Realized P/L",
   "txTypeBuy": "Buy",
@@ -255,12 +247,12 @@
     var tbl = $('holdTable'), empty = $('holdEmpty'), sel = $('sellSym');
     if (!s.holdings.length) { tbl.innerHTML = ''; empty.style.display = 'block'; sel.innerHTML = ''; return; }
     empty.style.display = 'none';
-    var rows = '<thead><tr><th>' + t('thHoldSym') + '</th><th>' + t('thHoldShares') + '</th><th>' + t('thHoldAvg') + '</th><th>' + t('thHoldPrice') + '</th><th>' + t('thHoldVal') + '</th><th>' + t('thHoldPl') + '</th></tr></thead><tbody>', selHtml = '';
+    var rows = '<thead><tr><th>' + t('thHoldSym') + '</th><th>' + t('thHoldVal') + '</th><th>' + t('thHoldCost') + '</th><th>' + t('thHoldPl') + '</th></tr></thead><tbody>', selHtml = '';
     s.holdings.forEach(function (h) {
       var c = priceCache[h.sym], price = c ? c.price : NaN, val = h.shares * (isFinite(price) ? price : h.avgCost);
       var pl = isFinite(price) ? (price - h.avgCost) * h.shares : NaN, pct = isFinite(pl) ? pl / (h.avgCost * h.shares) * 100 : NaN;
-      rows += '<tr><td>' + esc(h.sym) + '</td><td>' + fmt0(h.shares) + '</td><td>' + fmt(h.avgCost) + '</td><td>' + (isFinite(price) ? fmt(price) : t('priceNotFetched')) + '</td><td>' + baht(val) + '</td>' +
-        '<td class="' + (pl > 0 ? 'up' : pl < 0 ? 'dn' : '') + '">' + (isFinite(pl) ? (pl >= 0 ? '+' : '') + baht(pl) + (isFinite(pct) ? ' (' + (pct >= 0 ? '+' : '') + fmt(pct, 1) + '%)' : '') : '—') + '</td></tr>';
+      rows += '<tr><td>' + esc(h.sym) + '</td><td>' + baht(val) + '</td><td class="sub">' + fmt0(h.shares) + ' × ' + fmt(h.avgCost) + (isFinite(price) ? ' · ' + t('nowAt', { p: fmt(price) }) : '') + '</td>' +
+        '<td class="' + (pl > 0 ? 'up' : pl < 0 ? 'dn' : '') + '">' + (isFinite(pl) ? (pl >= 0 ? '+' : '') + baht(pl) + (isFinite(pct) ? ' (' + (pct >= 0 ? '+' : '') + fmt(pct, 1) + '%)' : '') : t('priceNotFetched')) + '</td></tr>';
       selHtml += '<option value="' + esc(h.sym) + '">' + esc(h.sym) + ' (' + t('optHoldSuffix', { n: fmt0(h.shares) }) + ')</option>';
     });
     tbl.innerHTML = rows + '</tbody>';
@@ -271,13 +263,12 @@
     var tbl = $('txTable'), empty = $('txEmpty');
     if (!s.tx.length) { tbl.innerHTML = ''; empty.style.display = 'block'; return; }
     empty.style.display = 'none';
-    var rows = '<thead><tr><th>' + t('thTxDate') + '</th><th>' + t('thTxType') + '</th><th>' + t('thTxSym') + '</th><th>' + t('thTxShares') + '</th><th>' + t('thTxPrice') + '</th><th>' + t('thTxAmt') + '</th><th>' + t('thTxPl') + '</th></tr></thead><tbody>';
+    var rows = '<thead><tr><th>' + t('thTxSym') + '</th><th>' + t('thTxAmt') + '</th><th>' + t('thTxDate') + '</th><th>' + t('thTxPl') + '</th></tr></thead><tbody>';
     /* เรียงตามเวลาจริงเสมอ (รายการซื้อย้อนหลังอาจถูกเพิ่มทีหลัง) */
     s.tx.slice().sort(function (a, b) { return b.ts - a.ts; }).slice(0, 100).forEach(function (tx) {
       var dateTxt = IC.date(new Date(tx.ts), { day: 'numeric', month: 'short', year: '2-digit' }) + ' ' + new Date(tx.ts).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-      rows += '<tr><td>' + dateTxt + '</td><td><span class="badge ' + (tx.type === 'buy' ? 'ok' : 'err') + '">' + (tx.type === 'buy' ? t('txTypeBuy') : t('txTypeSell')) + '</span></td>' +
-        '<td>' + esc(tx.sym) + '</td><td>' + fmt0(tx.shares) + '</td><td>' + fmt(tx.price) + '</td><td>' + baht(tx.amount) + '</td>' +
-        '<td class="' + (tx.realizedPl > 0 ? 'up' : tx.realizedPl < 0 ? 'dn' : '') + '">' + (tx.type === 'sell' && isFinite(tx.realizedPl) ? (tx.realizedPl >= 0 ? '+' : '') + baht(tx.realizedPl) : '—') + '</td></tr>';
+      rows += '<tr><td>' + (tx.type === 'buy' ? t('txTypeBuy') : t('txTypeSell')) + ' ' + esc(tx.sym) + '</td><td>' + baht(tx.amount) + '</td><td class="sub">' + dateTxt + ' · ' + fmt0(tx.shares) + ' × ' + fmt(tx.price) + '</td>' +
+        '<td class="' + (tx.realizedPl > 0 ? 'up' : tx.realizedPl < 0 ? 'dn' : '') + '">' + (tx.type === 'sell' && isFinite(tx.realizedPl) ? (tx.realizedPl >= 0 ? '+' : '') + baht(tx.realizedPl) : '') + '</td></tr>';
     });
     tbl.innerHTML = rows + '</tbody>';
   }
@@ -288,8 +279,8 @@
     $('refreshBtn').disabled = true;
     IC.sequence(s.holdings, function (h) { return getPrice(h.sym, true); }, 260).then(function () { $('refreshBtn').disabled = false; renderAll(); });
   }
-  function editCash() { $('cashEditInput').value = Math.round(loadState().cash); $('cashEditRow').hidden = false; $('sCash').hidden = true; $('cashEditInput').focus(); $('cashEditInput').select(); }
-  function cancelEditCash() { $('cashEditRow').hidden = true; $('sCash').hidden = false; }
+  function editCash() { $('cashEditInput').value = Math.round(loadState().cash); $('cashEditRow').hidden = false; $('sCash').parentNode.hidden = true; $('cashEditInput').focus(); $('cashEditInput').select(); }
+  function cancelEditCash() { $('cashEditRow').hidden = true; $('sCash').parentNode.hidden = false; }
   function saveEditCash() {
     var v = num($('cashEditInput').value);
     if (!isFinite(v) || v < 0) { window.tanotAlert(t('errCashInvalid')); return; }

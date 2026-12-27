@@ -173,6 +173,28 @@ test('กรมธรรม์ประกัน: 2 เครื่องเพ�
   await A.ctx.close(); await B.ctx.close();
 });
 
+test('ขายหมดแล้วซิงก์แล้วยกเลิก: ล็อตเดิม (ts เดิม) กลับมาทั้งสองเครื่อง แถวขายหายทั้งสองเครื่อง ซิงก์ซ้ำไม่ย้อนกลับ', async ({ browser }) => {
+  const HOLD = JSON.stringify([{ qty: 0.05, cost: 60000, ts: 1756700000000, extra: 'keep' }, { qty: 0.1, cost: 54000, ts: 1756800000000 }]), K = 'tanot:invest:btc', J = 'tanot:invest:btcjournal';
+  const A = await device(browser, { seed: { [K]: HOLD } }), B = await device(browser);
+  await sync(A.page); await sync(B.page); expect(JSON.parse(await get(B.page, K))).toEqual(JSON.parse(HOLD));
+  await A.page.goto('/invest-bitcoin.html'); await A.page.click('#btcSell'); await A.page.click('[data-all]'); await A.page.fill('#sellPrice', '70000'); await A.page.click('#sellSave');
+  await expect(A.page.locator('.toast-act')).toBeVisible();
+  expect((await sync(A.page)).state).toBe('ok'); await sync(B.page);
+  expect(JSON.parse(await get(B.page, K))).toEqual([]); expect(JSON.parse(await get(B.page, J)).length).toBe(1);
+  await A.page.click('.toast-act'); expect([await get(A.page, K), await get(A.page, J)]).toEqual([HOLD, null]);
+  for (let i = 0; i < 2; i++) {
+    expect((await sync(A.page)).pending).toBe(0); await sync(B.page);
+    expect(JSON.parse(await get(B.page, K)).sort((x, y) => x.ts - y.ts)).toEqual(JSON.parse(HOLD)); expect(JSON.parse(await get(B.page, J))).toEqual([]);
+    expect([await get(A.page, K), await get(A.page, J)]).toEqual([HOLD, null]);
+  }
+  // เครื่อง B ซื้อเพิ่มและซิงก์มาถึง A หลังขาย → A ยกเลิกไม่ได้ ของใหม่ไม่ถูกทับ
+  await A.page.click('#btcSell'); await A.page.click('[data-all]'); await A.page.fill('#sellPrice', '70000'); await A.page.click('#sellSave'); await sync(A.page); await sync(B.page);
+  await B.page.evaluate((k) => { const x = JSON.parse(localStorage.getItem(k)); x.push({ qty: 1, cost: 5, ts: 1756900000000 }); localStorage.setItem(k, JSON.stringify(x)); }, K);
+  await sync(B.page); await sync(A.page); const now = [await get(A.page, K), await get(A.page, J)]; expect(JSON.parse(now[0]).length).toBe(1);
+  await A.page.click('.toast-act'); await expect(A.page.locator('.toast')).toContainText('ยกเลิกไม่ได้'); expect([await get(A.page, K), await get(A.page, J)]).toEqual(now);
+  await A.ctx.close(); await B.ctx.close();
+});
+
 test('หน้าที่ถือข้อมูลเก่าในหน่วยความจำบันทึกทับ ไม่ลบรายการที่มาจากเครื่องอื่น (merge 3 ทาง)', async ({ browser }) => {
   const A = await device(browser, { seed: { 'lang-practice:srs': JSON.stringify({ a: 1 }), 'budget:records': JSON.stringify([{ id: 'r1' }]) } });
   await sync(A.page);

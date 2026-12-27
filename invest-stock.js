@@ -26,12 +26,15 @@
     AWC: { name: 'แอสเสท เวิรด์ คอร์ป', sector: 'ท่องเที่ยว/โรงแรม/บริการอาหาร', business: 'กลุ่มอสังหาริมทรัพย์เพื่อการค้าปลีก โรงแรม และพื้นที่สำนักงาน ในเครือทีซีซี' },
     BANPU: { name: 'บ้านปู', sector: 'พลังงาน/ปิโตรเคมี', business: 'ธุรกิจถ่านหินและพลังงานครบวงจร ทั้งในไทยและต่างประเทศ รวมถึงธุรกิจไฟฟ้าและพลังงานสะอาด' },
     BBL: { name: 'ธนาคารกรุงเทพ', sector: 'ธนาคาร', business: 'ธนาคารพาณิชย์ขนาดใหญ่ที่สุดของไทยตามสินทรัพย์ เน้นลูกค้าธุรกิจขนาดใหญ่และองค์กร' },
+    BCP: { name: 'บางจาก คอร์ปอเรชั่น', sector: 'พลังงาน/ปิโตรเคมี', business: 'กลั่นและจำหน่ายน้ำมันผ่านสถานีบริการบางจาก รวมถึงธุรกิจไฟฟ้าและสำรวจผลิตปิโตรเลียม' },
     BDMS: { name: 'กรุงเทพดุสิตเวชการ', sector: 'สุขภาพ', business: 'เครือโรงพยาบาลเอกชนรายใหญ่ที่สุดของไทย (โรงพยาบาลกรุงเทพ, สมิติเวช, บีเอ็นเอช ฯลฯ)' },
     BEM: { name: 'ทางด่วนและรถไฟฟ้ากรุงเทพ', sector: 'ขนส่ง/โครงสร้างพื้นฐาน', business: 'ผู้บริหารทางพิเศษ (ทางด่วน) และรถไฟฟ้าสายสีน้ำเงิน/สีม่วง' },
     BGRIM: { name: 'บี.กริม เพาเวอร์', sector: 'พลังงาน/ปิโตรเคมี', business: 'ผู้ผลิตไฟฟ้าเอกชนรายใหญ่ เน้นโรงไฟฟ้าพลังงานร่วม (โคเจนเนอเรชัน) และพลังงานหมุนเวียน' },
     BH: { name: 'โรงพยาบาลบำรุงราษฎร์', sector: 'สุขภาพ', business: 'โรงพยาบาลเอกชนพรีเมียม เน้นลูกค้าต่างชาติและการแพทย์เฉพาะทาง' },
+    BJC: { name: 'เบอร์ลี่ ยุคเกอร์', sector: 'พาณิชย์/ค้าปลีก', business: 'ผลิตบรรจุภัณฑ์และสินค้าอุปโภคบริโภค และค้าปลีกภายใต้บิ๊กซี' },
     BTS: { name: 'บีทีเอส กรุ๊ป โฮลดิ้งส์', sector: 'ขนส่ง/โครงสร้างพื้นฐาน', business: 'ผู้บริหารรถไฟฟ้าบีทีเอส รวมถึงธุรกิจสื่อโฆษณาและอสังหาริมทรัพย์' },
     CBG: { name: 'คาราบาวกรุ๊ป', sector: 'อาหารและเครื่องดื่ม', business: 'ผู้ผลิตเครื่องดื่มชูกำลังคาราบาวแดง และเครื่องดื่ม/สินค้าอุปโภคบริโภคอื่นๆ ทั้งในและต่างประเทศ' },
+    CCET: { name: 'แคล-คอมพ์ อีเล็คโทรนิคส์ (ประเทศไทย)', sector: 'ชิ้นส่วนอิเล็กทรอนิกส์', business: 'รับจ้างผลิตอุปกรณ์และชิ้นส่วนอิเล็กทรอนิกส์' },
     CENTEL: { name: 'โรงแรมเซ็นทรัลพลาซา', sector: 'ท่องเที่ยว/โรงแรม/บริการอาหาร', business: 'ธุรกิจโรงแรม (เซ็นทารา) และร้านอาหาร (เคเอฟซี มิสเตอร์โดนัท ฯลฯ) ในเครือเซ็นทรัล' },
     COM7: { name: 'คอมเซเว่น', sector: 'พาณิชย์/ค้าปลีก', business: 'ผู้จำหน่ายสินค้าไอที/มือถือรายใหญ่ (บานาน่า สตูดิโอ 7 ฯลฯ) ตัวแทนจำหน่าย Apple ในไทย' },
     CPALL: { name: 'ซีพี ออลล์', sector: 'พาณิชย์/ค้าปลีก', business: 'ผู้บริหารร้านสะดวกซื้อ 7-Eleven ในไทย รายใหญ่ที่สุดของประเทศ รวมถึงธุรกิจค้าส่ง (แม็คโคร)' },
@@ -43,9 +46,9 @@
     EGCO: { name: 'ผลิตไฟฟ้า', sector: 'พลังงาน/ปิโตรเคมี', business: 'ผู้ผลิตไฟฟ้าเอกชนรายใหญ่ ทั้งในไทยและต่างประเทศ' },
     GLOBAL: { name: 'สยามโกลบอลเฮ้าส์', sector: 'พาณิชย์/ค้าปลีก', business: 'ธุรกิจค้าปลีกวัสดุก่อสร้างและสินค้าตกแต่งบ้านแบบครบวงจร' },
     GPSC: { name: 'โกลบอล เพาเวอร์ ซินเนอร์ยี่', sector: 'พลังงาน/ปิโตรเคมี', business: 'บริษัทแกนนำธุรกิจไฟฟ้าในกลุ่ม ปตท. ผลิตไฟฟ้าและไอน้ำให้ลูกค้าอุตสาหกรรม' },
-    GULF: { name: 'กัลฟ์ เอ็นเนอร์จี ดีเวลลอปเมนท์', sector: 'พลังงาน/ปิโตรเคมี', business: 'ผู้ผลิตไฟฟ้าเอกชนรายใหญ่ ขยายสู่ธุรกิจโครงสร้างพื้นฐานและดิจิทัล' },
+    GULF: { name: 'กัลฟ์ ดีเวลลอปเมนท์', sector: 'พลังงาน/ปิโตรเคมี', business: 'โฮลดิ้งธุรกิจผลิตไฟฟ้า โครงสร้างพื้นฐาน และดิจิทัล (ควบรวมกับ INTUCH ปี 2568) ถือหุ้นใน ADVANC (เอไอเอส)' },
     HMPRO: { name: 'โฮมโปรดักส์ เซ็นเตอร์', sector: 'พาณิชย์/ค้าปลีก', business: 'ธุรกิจค้าปลีกสินค้าตกแต่ง/ซ่อมแซมบ้าน (โฮมโปร เมกาโฮม)' },
-    INTUCH: { name: 'อินทัช โฮลดิ้งส์', sector: 'ICT/สื่อสาร', business: 'บริษัทโฮลดิ้งที่ถือหุ้นใหญ่ใน ADVANC (เอไอเอส) รายได้หลักมาจากเงินปันผล' },
+    IRPC: { name: 'ไออาร์พีซี', sector: 'พลังงาน/ปิโตรเคมี', business: 'โรงกลั่นน้ำมันและปิโตรเคมีครบวงจร' },
     IVL: { name: 'อินโดรามา เวนเจอร์ส', sector: 'พลังงาน/ปิโตรเคมี', business: 'ผู้ผลิตปิโตรเคมีและเส้นใย (PET/โพลีเอสเตอร์) รายใหญ่ระดับโลก' },
     KBANK: { name: 'ธนาคารกสิกรไทย', sector: 'ธนาคาร', business: 'ธนาคารพาณิชย์รายใหญ่ของไทย ให้บริการสินเชื่อ เงินฝาก และธุรกรรมทางการเงินครบวงจร' },
     KCE: { name: 'เคซีอี อีเลคโทรนิคส์', sector: 'ชิ้นส่วนอิเล็กทรอนิกส์', business: 'ผู้ผลิตแผ่นพิมพ์วงจรอิเล็กทรอนิกส์ (PCB) เน้นส่งออกชิ้นส่วนยานยนต์/อุตสาหกรรม' },
@@ -65,12 +68,17 @@
     SCB: { name: 'ธนาคารไทยพาณิชย์', sector: 'ธนาคาร', business: 'ธนาคารพาณิชย์รายใหญ่ของไทย (ถือผ่าน SCB X) ครบวงจรทั้งรายย่อยและองค์กร' },
     SCC: { name: 'ปูนซิเมนต์ไทย (เอสซีจี)', sector: 'วัสดุก่อสร้าง/บรรจุภัณฑ์', business: 'กลุ่มอุตสาหกรรมวัสดุก่อสร้าง ปูนซีเมนต์ ปิโตรเคมี และบรรจุภัณฑ์รายใหญ่ของไทย' },
     SCGP: { name: 'เอสซีจี แพคเกจจิ้ง', sector: 'วัสดุก่อสร้าง/บรรจุภัณฑ์', business: 'ผู้ผลิตบรรจุภัณฑ์ครบวงจรในเครือเอสซีจี' },
+    SPRC: { name: 'สตาร์ ปิโตรเลียม รีไฟน์นิ่ง', sector: 'พลังงาน/ปิโตรเคมี', business: 'โรงกลั่นน้ำมันและจำหน่ายผลิตภัณฑ์ปิโตรเลียม' },
+    TCAP: { name: 'ทุนธนชาต', sector: 'ธนาคาร', business: 'บริษัทโฮลดิ้งด้านการเงิน เช่น เช่าซื้อ ประกันภัย และหลักทรัพย์' },
+    TFG: { name: 'ไทยฟู้ดส์ กรุ๊ป', sector: 'อาหารและเครื่องดื่ม', business: 'ผลิตและจำหน่ายไก่ สุกร และอาหารสัตว์' },
+    THAI: { name: 'การบินไทย', sector: 'ขนส่ง/โครงสร้างพื้นฐาน', business: 'สายการบินแห่งชาติ ให้บริการขนส่งผู้โดยสารและสินค้าทางอากาศ' },
     TISCO: { name: 'ทิสโก้ไฟแนนเชียลกรุ๊ป', sector: 'ธนาคาร', business: 'กลุ่มธุรกิจการเงิน เน้นสินเชื่อรถยนต์และธุรกิจบริหารความมั่งคั่ง' },
     TLI: { name: 'ไทยประกันชีวิต', sector: 'ประกันชีวิต', business: 'บริษัทประกันชีวิตรายใหญ่ของไทย' },
     TOP: { name: 'ไทยออยล์', sector: 'พลังงาน/ปิโตรเคมี', business: 'โรงกลั่นน้ำมันรายใหญ่ของไทยในเครือ ปตท.' },
     TRUE: { name: 'ทรู คอร์ปอเรชั่น', sector: 'ICT/สื่อสาร', business: 'ผู้ให้บริการโทรคมนาคม (มือถือ/อินเทอร์เน็ต) หลังการควบรวมทรู-ดีแทค' },
     TTB: { name: 'ธนาคารทหารไทยธนชาต', sector: 'ธนาคาร', business: 'ธนาคารพาณิชย์ที่เกิดจากการควบรวม TMB และธนชาต' },
-    TU: { name: 'ไทยยูเนี่ยน กรุ๊ป', sector: 'อาหารและเครื่องดื่ม', business: 'ผู้ผลิตและส่งออกอาหารทะเลแปรรูป (ปลาทูน่ากระป๋อง ฯลฯ) รายใหญ่ระดับโลก' }
+    TU: { name: 'ไทยยูเนี่ยน กรุ๊ป', sector: 'อาหารและเครื่องดื่ม', business: 'ผู้ผลิตและส่งออกอาหารทะเลแปรรูป (ปลาทูน่ากระป๋อง ฯลฯ) รายใหญ่ระดับโลก' },
+    WHA: { name: 'ดับบลิวเอชเอ คอร์ปอเรชั่น', sector: 'พัฒนาอสังหาริมทรัพย์', business: 'พัฒนานิคมอุตสาหกรรม คลังสินค้า และสาธารณูปโภค' }
   };
   var SECTOR_FACTORS = {
     'ธนาคาร': ['ผลประกอบการอ่อนไหวกับทิศทางดอกเบี้ยนโยบายและคุณภาพสินเชื่อ (หนี้เสีย/NPL)', 'จับตาการประกาศงบการเงินรายไตรมาสและนโยบายจาก ธปท.'],
@@ -93,12 +101,15 @@
     AWC: { name: 'Asset World Corp', sector: 'Tourism/Hotels/Food service', business: 'Retail real estate, hotel and office-space group under the TCC conglomerate' },
     BANPU: { name: 'Banpu', sector: 'Energy/Petrochemicals', business: 'Integrated coal and energy business in Thailand and abroad, including power generation and clean energy' },
     BBL: { name: 'Bangkok Bank', sector: 'Banking', business: "Thailand's largest commercial bank by assets, focused on large corporate and institutional clients" },
+    BCP: { name: 'Bangchak Corporation', sector: 'Energy/Petrochemicals', business: 'Oil refining and retail through Bangchak service stations, plus power and petroleum exploration and production' },
     BDMS: { name: 'Bangkok Dusit Medical Services', sector: 'Healthcare', business: "Thailand's largest private hospital network (Bangkok Hospital, Samitivej, BNH, etc.)" },
     BEM: { name: 'Bangkok Expressway and Metro', sector: 'Transport/Infrastructure', business: 'Operator of expressways (tollways) and the Blue/Purple Line MRT trains' },
     BGRIM: { name: 'B.Grimm Power', sector: 'Energy/Petrochemicals', business: 'Major private power producer focused on cogeneration plants and renewable energy' },
     BH: { name: 'Bumrungrad Hospital', sector: 'Healthcare', business: 'Premium private hospital focused on international patients and specialized medicine' },
+    BJC: { name: 'Berli Jucker', sector: 'Commerce/Retail', business: 'Packaging and consumer goods manufacturing, and retail under Big C' },
     BTS: { name: 'BTS Group Holdings', sector: 'Transport/Infrastructure', business: 'Operator of the BTS Skytrain, also in media advertising and real estate' },
     CBG: { name: 'Carabao Group', sector: 'Food & Beverage', business: 'Maker of Carabao Dang energy drink and other beverages/consumer goods, domestic and overseas' },
+    CCET: { name: 'Cal-Comp Electronics (Thailand)', sector: 'Electronic Components', business: 'Contract manufacturer of electronic products and components' },
     CENTEL: { name: 'Central Plaza Hotel', sector: 'Tourism/Hotels/Food service', business: 'Hotel business (Centara) and restaurants (KFC, Mister Donut, etc.) under Central Group' },
     COM7: { name: 'Com7', sector: 'Commerce/Retail', business: 'Major IT/mobile phone retailer (Banana, Studio 7, etc.), an authorized Apple reseller in Thailand' },
     CPALL: { name: 'CP All', sector: 'Commerce/Retail', business: "Operator of 7-Eleven convenience stores in Thailand, the country's largest, plus wholesale (Makro)" },
@@ -110,9 +121,9 @@
     EGCO: { name: 'Electricity Generating', sector: 'Energy/Petrochemicals', business: 'Major private power producer in Thailand and abroad' },
     GLOBAL: { name: 'Siam Global House', sector: 'Commerce/Retail', business: 'Integrated retail of construction materials and home improvement goods' },
     GPSC: { name: 'Global Power Synergy', sector: 'Energy/Petrochemicals', business: 'Core power business of the PTT Group, producing electricity and steam for industrial customers' },
-    GULF: { name: 'Gulf Energy Development', sector: 'Energy/Petrochemicals', business: 'Major private power producer, expanding into infrastructure and digital businesses' },
+    GULF: { name: 'Gulf Development', sector: 'Energy/Petrochemicals', business: 'Holding company in power generation, infrastructure and digital businesses (merged with INTUCH in 2025), with a stake in ADVANC (AIS)' },
     HMPRO: { name: 'Home Product Center', sector: 'Commerce/Retail', business: 'Home improvement/decor retail business (HomePro, Mega Home)' },
-    INTUCH: { name: 'Intouch Holdings', sector: 'ICT/Telecom', business: 'Holding company with a major stake in ADVANC (AIS); revenue mainly from dividends' },
+    IRPC: { name: 'IRPC', sector: 'Energy/Petrochemicals', business: 'Integrated oil refining and petrochemicals' },
     IVL: { name: 'Indorama Ventures', sector: 'Energy/Petrochemicals', business: 'Global-scale petrochemical and fiber (PET/polyester) producer' },
     KBANK: { name: 'Kasikornbank', sector: 'Banking', business: 'Major Thai commercial bank offering loans, deposits and full financial services' },
     KCE: { name: 'KCE Electronics', sector: 'Electronic Components', business: 'Printed circuit board (PCB) manufacturer focused on exporting automotive/industrial components' },
@@ -132,12 +143,17 @@
     SCB: { name: 'Siam Commercial Bank', sector: 'Banking', business: 'Major Thai commercial bank (held via SCB X), full-service retail and corporate banking' },
     SCC: { name: 'Siam Cement (SCG)', sector: 'Building Materials/Packaging', business: "Major Thai industrial group in construction materials, cement, petrochemicals and packaging" },
     SCGP: { name: 'SCG Packaging', sector: 'Building Materials/Packaging', business: 'Integrated packaging producer under the SCG Group' },
+    SPRC: { name: 'Star Petroleum Refining', sector: 'Energy/Petrochemicals', business: 'Oil refiner and petroleum product supplier' },
+    TCAP: { name: 'Thanachart Capital', sector: 'Banking', business: 'Financial holding company with businesses such as hire purchase, insurance and securities' },
+    TFG: { name: 'Thaifoods Group', sector: 'Food & Beverage', business: 'Producer of poultry, pork and animal feed' },
+    THAI: { name: 'Thai Airways International', sector: 'Transport/Infrastructure', business: 'National flag carrier providing passenger and cargo air transport' },
     TISCO: { name: 'Tisco Financial Group', sector: 'Banking', business: 'Financial group focused on auto loans and wealth management' },
     TLI: { name: 'Thai Life Insurance', sector: 'Life Insurance', business: "Major Thai life insurance company" },
     TOP: { name: 'Thai Oil', sector: 'Energy/Petrochemicals', business: 'Major Thai oil refinery under the PTT Group' },
     TRUE: { name: 'True Corporation', sector: 'ICT/Telecom', business: 'Telecom operator (mobile/internet) following the True-dtac merger' },
     TTB: { name: 'TMBThanachart Bank', sector: 'Banking', business: 'Commercial bank formed from the merger of TMB and Thanachart' },
-    TU: { name: 'Thai Union Group', sector: 'Food & Beverage', business: 'Global-scale producer and exporter of processed seafood (canned tuna, etc.)' }
+    TU: { name: 'Thai Union Group', sector: 'Food & Beverage', business: 'Global-scale producer and exporter of processed seafood (canned tuna, etc.)' },
+    WHA: { name: 'WHA Corporation', sector: 'Real Estate Development', business: 'Developer of industrial estates, warehouses and utilities' }
   };
   var SECTOR_FACTORS_EN = {
     'Banking': ['Earnings are sensitive to policy interest rates and loan quality (bad debt/NPL)', 'Watch quarterly earnings releases and Bank of Thailand policy'],
@@ -288,12 +304,15 @@
   "colPricePl": "ล่าสุด/กำไร",
   "colChgPl": "เปลี่ยน/%",
   "updatedAgo": "อัปเดต {age}",
-  "pfAddShort": "เข้าพอร์ต",
+  "buyBtn": "ซื้อ",
+  "sellBtn": "ขาย",
+  "worthIt": "น่าซื้อไหม",
+  "lotHead": "รายการที่ซื้อ",
   "newsSaved": "ข่าวที่บันทึกไว้ {age}",
-  "addedPf": "เพิ่ม {sym} เข้าพอร์ตแล้ว",
-  "showLess": "ย่อรายการ",
+    "showLess": "ย่อรายการ",
   "showAll": "ดูทั้งหมด ({n})",
   "heldValue": "มูลค่า",
+  "pfSharesLabel": "จำนวนหุ้น",
   "avgCost": "ต้นทุนเฉลี่ย",
   "lotLine": "{n} หุ้น × {cost}",
   "nShares": "{n} หุ้น",
@@ -314,10 +333,10 @@
   "liveAsOf": "สด · {source} · {time}",
   "pxAsOf": "ราคา {day} · อัปเดต {age}",
   "rngAria": "ต่ำสุด {lo} สูงสุด {hi} ตอนนี้ {price}",
-  "rngCap": "ช่วงราคาปิด {days} วันล่าสุด",
+  "rngCap": "{days} วัน",
   "cancelBtn": "ยกเลิก",
   "manualTitle": "กรอกราคาเอง",
-  "toolsHead": "เครื่องมือ",
+  "toolsHead": "เพิ่มเติม",
   "companyHead": "ข้อมูลบริษัท",
   "heldHead": "ที่ถืออยู่",
   "watchRemoved": "เลิกติดตาม {sym} แล้ว",
@@ -332,7 +351,6 @@
   "addStock": "เพิ่มหุ้น",
   "holdHead": "หุ้นที่ถืออยู่",
   "tabMine": "หุ้นของฉัน",
-  "whyTitleDefault": "เหตุผลของสัญญาณ",
   "defaultSignal": "สัญญาณ —",
   "defaultSector": "หุ้นไทย",
   "symLabel": "ชื่อย่อหุ้น",
@@ -344,64 +362,56 @@
   "priceHiLabel": "ราคาสูงสุดของรอบ",
   "priceLoLabel": "ราคาต่ำสุดของรอบ",
   "periodPh": "ช่วง 3 เดือน",
-  "liveModeHistorical": "โหมดข้อมูล: ย้อนหลัง",
+  "liveModeHistorical": "ราคาย้อนหลัง",
   "refreshBtn": "รีเฟรช",
-  "marketSettingsBtn": "ตั้งค่าข้อมูลตลาด",
+  "marketSettingsBtn": "ตั้งค่า",
   "analyzeBtn": "ประเมินให้หน่อย",
   "demoBtn": "กราฟตัวอย่าง",
   "pasteSummary": "วางราคาปิดย้อนหลัง",
   "pasteBtn": "ใช้ราคานี้",
   "chartTitle": "กราฟราคา",
-  "tf1m": "1เดือน",
-  "tf3m": "3เดือน",
-  "tf6m": "6เดือน",
-  "tf1y": "1ปี",
+  "tf1m": "1 เดือน",
+  "tf3m": "3 เดือน",
+  "tf6m": "6 เดือน",
+  "tf1y": "1 ปี",
   "tgMa20": "เฉลี่ย 20",
   "tgMa50": "เฉลี่ย 50",
-  "capUp": "แท่งขึ้น",
-  "capDn": "แท่งลง",
-  "capMa20": "เฉลี่ย 20 วัน",
-  "capMa50": "เฉลี่ย 50 วัน",
   "techDetailsSummary": "รายละเอียดทางเทคนิค",
   "aiSumTitle": "สรุปหุ้นด้วย AI",
   "aiSumBtn": "สรุปให้หน่อย",
-  "step2Title": "คำนวณขนาดไม้และจุดขาย",
+  "step2Title": "ซื้อได้เท่าไร",
   "capitalLabel": "เงินลงทุนทั้งพอร์ต (บาท)",
   "capitalLabel_us": "เงินลงทุนทั้งพอร์ต (USD)",
   "capitalPh": "เช่น 100000",
   "capitalPh_us": "เช่น 10000",
   "riskPctLabel": "ยอมเสี่ยงต่อไม้",
-  "unitPctPortfolio": "(% ของพอร์ต)",
+  "unitPctPortfolio": "(%)",
   "entryLabel": "ราคาเข้าซื้อ (บาท)",
   "entryLabel_us": "ราคาเข้าซื้อ (USD)",
   "entryPh": "= ราคาตอนนี้",
-  "stopLabel": "ราคาตัดขาดทุน (Stop)",
+  "stopLabel": "ราคาตัดขาดทุน",
   "stopPh": "แนะนำอัตโนมัติ",
   "commLabel": "ค่าคอมฯ",
-  "unitPctPerTrade": "(% ต่อครั้ง)",
+  "unitPctPerTrade": "(%)",
   "commMinLabel": "ค่าคอมฯ ขั้นต่ำ",
   "unitBahtPerDay": "(บาท/วัน)",
   "calcBtn": "คำนวณ",
   "saveToPortfolioBtn": "บันทึกเข้าพอร์ต",
-  "checklistTitle": "ตรวจก่อนเข้าไม้ — ควรซื้อไหม?",
+  "checklistTitle": "ตรวจก่อนซื้อ",
   "checkBtn": "ตรวจเช็กลิสต์",
-  "pfSymLabel": "ชื่อหุ้น",
-  "pfSharesLabel": "จำนวนหุ้น",
-  "pfCostLabel": "ราคาต้นทุน/หุ้น",
-  "pfAddBtn": "เพิ่มเข้าพอร์ต",
-  "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
+          "pfEmptyDefault": "ยังไม่มีหุ้นในพอร์ต",
   "pfThPl": "กำไร/ขาดทุน",
-  "pfSellBtn": "ควรขาย?",
+  "pfSellBtn": "ควรขายไหม",
   "pfDelTitle": "ลบ",
   "stockNewsDefault": "ข่าว",
   "oppdayLinkText": "Opportunity Day",
-  "liveReal": "สด / Real-time",
-  "liveFallback": "สำรอง",
+  "liveReal": "สด",
+  "liveFallback": "ย้อนหลัง",
   "liveNoConn": "ใช้ราคาย้อนหลัง",
-  "liveYahooMeta": "ใช้ Yahoo สำหรับกราฟย้อนหลัง",
-  "liveModePrefix": "โหมดข้อมูล: ",
+  "liveYahooMeta": "Yahoo",
+  "liveModePrefix": "ราคา",
   "updatedAt": "อัปเดต ",
-  "liveHistorical": "ย้อนหลัง / Historical",
+  "liveHistorical": "ย้อนหลัง",
   "typeSymFirst": "พิมพ์ชื่อย่อหุ้นก่อน เช่น PTT",
   "typeSymFirst_us": "พิมพ์ชื่อย่อหุ้นก่อน เช่น AAPL",
   "fetchingData": "กำลังดึงข้อมูล {sym}…",
@@ -414,12 +424,8 @@
   "demoBadge": "ข้อมูลตัวอย่าง — ไม่ใช่ราคาจริง (ไว้ฝึกอ่านกราฟ)",
   "pastedBadge": "ราคาที่วางเอง · {days} วัน",
   "realBadgeLabel": "ราคาจริง",
-  "realBadge": "{label} · {status} · {days} วัน",
+  "realBadge": "{status}",
   "staleLatestPrice": "ราคาล่าสุด {age}",
-  "legendOpen": "เปิด",
-  "legendHigh": "สูง",
-  "legendLow": "ต่ำ",
-  "legendClose": "ปิด",
   "detEma20": "เส้นเฉลี่ย 20 วัน (EMA20)",
   "detEma50": "เส้นเฉลี่ย 50 วัน (EMA50)",
   "detRsi": "RSI (14)",
@@ -508,7 +514,7 @@
   "resistLabel": "แนวต้าน (จุดพิจารณาล็อกกำไรบางส่วน)",
   "resistReason": "ราคามักเจอแรงขายทำกำไรบริเวณนี้ พิจารณาขายบางส่วนหรือเลื่อนจุดตัดขาดทุนตามเพื่อป้องกันกำไร",
   "noCompanyInfo": "ไม่มีข้อมูลบริษัทในฐานข้อมูล",
-  "companyInfoFallback": "รองรับเฉพาะ 50 หุ้นใน SET50 — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">ค้นหาข้อมูลบริษัท {sym} เอง ↗</a>",
+  "companyInfoFallback": "รองรับเฉพาะหุ้นในรายการที่มีข้อมูล — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">ค้นหาข้อมูลบริษัท {sym} เอง ↗</a>",
   "companyInfoFallback_us": "รองรับเฉพาะหุ้นในรายการที่มีข้อมูล — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">ค้นหาข้อมูลบริษัท {sym} เอง ↗</a>",
   "alertEnterSym": "ใส่ชื่อหุ้นก่อน",
   "alertEnterValid": "กรอกจำนวนหุ้นและราคาต้นทุนให้ถูกต้อง",
@@ -556,7 +562,7 @@
   "fxRatePh": "เช่น 36.00",
   "unitBahtPerUsd": "(บาทต่อ 1 USD)",
   "fxFetchBtn": "ดึงอัตราปัจจุบัน",
-  "fxShowLabel": "แสดงยอดเทียบเงินบาท (≈ ฿) ในหน้านี้",
+  "fxShowLabel": "แสดงเงินบาทในหน้านี้",
   "fxFetching": "กำลังดึงอัตราแลกเปลี่ยน…",
   "fxFromYahoo": "อัตราจาก Yahoo Finance (THB=X) · เมื่อสักครู่",
   "fxUsingSaved": "ดึงสดไม่ได้ — ใช้อัตราที่บันทึกไว้ ({age})",
@@ -578,12 +584,15 @@
   "colPricePl": "Last · P/L",
   "colChgPl": "Chg · %",
   "updatedAgo": "Updated {age}",
-  "pfAddShort": "Portfolio",
+  "buyBtn": "Buy",
+  "sellBtn": "Sell",
+  "worthIt": "Worth buying?",
+  "lotHead": "Purchases",
   "newsSaved": "Saved {age}",
-  "addedPf": "Added {sym} to portfolio",
-  "showLess": "Show fewer",
+    "showLess": "Show fewer",
   "showAll": "Show all ({n})",
   "heldValue": "Value",
+  "pfSharesLabel": "Shares",
   "avgCost": "Average cost",
   "lotLine": "{n} shares × {cost}",
   "nShares": "{n} shares",
@@ -604,10 +613,10 @@
   "liveAsOf": "Live · {source} · {time}",
   "pxAsOf": "Price of {day} · updated {age}",
   "rngAria": "Low {lo}, high {hi}, now {price}",
-  "rngCap": "Closing range, last {days} days",
+  "rngCap": "{days} days",
   "cancelBtn": "Cancel",
   "manualTitle": "Enter prices myself",
-  "toolsHead": "Tools",
+  "toolsHead": "More",
   "companyHead": "Company",
   "heldHead": "My position",
   "watchRemoved": "Stopped watching {sym}",
@@ -622,7 +631,6 @@
   "addStock": "Add stock",
   "holdHead": "Stocks I hold",
   "tabMine": "My stocks",
-  "whyTitleDefault": "Reason for signal",
   "defaultSignal": "Signal —",
   "defaultSector": "Thai stock",
   "symLabel": "Ticker",
@@ -635,9 +643,9 @@
   "priceLoLabel": "Period low",
   "periodPh": "Last 3 months",
   "periodPh_us": "3-month range",
-  "liveModeHistorical": "Data mode: Historical",
+  "liveModeHistorical": "Historical prices",
   "refreshBtn": "Refresh",
-  "marketSettingsBtn": "Market Data Settings",
+  "marketSettingsBtn": "Settings",
   "analyzeBtn": "Analyze It",
   "analyzeBtn_us": "Analyze it for me",
   "demoBtn": "Sample chart",
@@ -652,55 +660,47 @@
   "tf1y": "1yr",
   "tgMa20": "MA 20",
   "tgMa50": "MA 50",
-  "capUp": "Up candle",
   "capUp_us": "Up bar",
-  "capDn": "Down candle",
   "capDn_us": "Down bar",
-  "capMa20": "20-day average",
   "capMa20_us": "20-day MA",
-  "capMa50": "50-day average",
   "capMa50_us": "50-day MA",
   "techDetailsSummary": "Technical details",
   "aiSumTitle": "AI Stock Summary",
   "aiSumBtn": "Summarize It",
-  "step2Title": "Position size and exit prices",
+  "step2Title": "How much to buy",
   "capitalLabel": "Total portfolio capital (THB)",
   "capitalLabel_us": "Total portfolio capital (USD)",
   "capitalPh": "e.g. 100000",
   "capitalPh_us": "e.g. 10000",
   "riskPctLabel": "Risk per trade",
-  "unitPctPortfolio": "(% of portfolio)",
+  "unitPctPortfolio": "(%)",
   "entryLabel": "Entry price (THB)",
   "entryLabel_us": "Entry price (USD)",
   "entryPh": "= current price",
-  "stopLabel": "Stop-loss price",
+  "stopLabel": "Stop price",
   "stopPh": "Suggested automatically",
   "stopPh_us": "Auto-suggested",
   "commLabel": "Commission",
-  "unitPctPerTrade": "(% per trade)",
+  "unitPctPerTrade": "(%)",
   "commMinLabel": "Minimum commission",
   "unitBahtPerDay": "(THB/day)",
   "calcBtn": "Calculate",
   "saveToPortfolioBtn": "Save to Portfolio",
-  "checklistTitle": "Pre-Trade Checklist — Should You Buy?",
+  "checklistTitle": "Pre-buy check",
   "checkBtn": "Run Checklist",
-  "pfSymLabel": "Ticker",
-  "pfSharesLabel": "Shares",
-  "pfCostLabel": "Cost/share",
-  "pfAddBtn": "Add to Portfolio",
-  "pfEmptyDefault": "No holdings yet",
+          "pfEmptyDefault": "No holdings yet",
   "pfThPl": "P/L",
   "pfSellBtn": "Should I sell?",
   "pfDelTitle": "Delete",
   "stockNewsDefault": "News",
   "oppdayLinkText": "Opportunity Day",
-  "liveReal": "Live / Real-time",
-  "liveFallback": "Fallback",
+  "liveReal": "live",
+  "liveFallback": "historical",
   "liveNoConn": "Using historical prices",
-  "liveYahooMeta": "Using Yahoo for historical charts",
-  "liveModePrefix": "Data mode: ",
+  "liveYahooMeta": "Yahoo",
+  "liveModePrefix": "Prices: ",
   "updatedAt": "updated ",
-  "liveHistorical": "Historical",
+  "liveHistorical": "historical",
   "typeSymFirst": "Type a ticker first, e.g. PTT",
   "typeSymFirst_us": "Type a ticker first, e.g. AAPL",
   "fetchingData": "Fetching {sym} data…",
@@ -717,12 +717,8 @@
   "pastedBadge": "Pasted price · {days} days",
   "pastedBadge_us": "Self-pasted prices · {days} days",
   "realBadgeLabel": "Real price",
-  "realBadge": "{label} · {status} · {days} days",
+  "realBadge": "{status}",
   "staleLatestPrice": "Latest price {age}",
-  "legendOpen": "Open",
-  "legendHigh": "High",
-  "legendLow": "Low",
-  "legendClose": "Close",
   "detEma20": "20-day average (EMA20)",
   "detEma20_us": "20-day MA (EMA20)",
   "detEma50": "50-day average (EMA50)",
@@ -832,7 +828,7 @@
   "resistReason": "Price often meets profit-taking selling pressure here — consider selling part of the position or trailing your stop to protect gains",
   "resistReason_us": "Price often meets profit-taking selling around here — consider selling part of the position or trailing your stop to protect the gain",
   "noCompanyInfo": "No company info in the database",
-  "companyInfoFallback": "Only 50 SET50 stocks are supported — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">search for {sym} company info yourself ↗</a>",
+  "companyInfoFallback": "Only stocks in the reference list are supported — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">search for {sym} company info yourself ↗</a>",
   "companyInfoFallback_us": "Only stocks in the reference list are supported — <a href=\"{url}\" target=\"_blank\" rel=\"noopener\">search for {sym} company info yourself ↗</a>",
   "alertEnterSym": "Enter a ticker first",
   "alertEnterValid": "Enter a valid share count and cost",
@@ -881,7 +877,7 @@
   "fxRatePh": "e.g. 36.00",
   "unitBahtPerUsd": "(baht per 1 USD)",
   "fxFetchBtn": "Fetch current rate",
-  "fxShowLabel": "Show baht-equivalent amounts (≈ ฿) on this page",
+  "fxShowLabel": "Show THB on this page",
   "fxFetching": "Fetching exchange rate…",
   "fxFromYahoo": "Rate from Yahoo Finance (THB=X) · just now",
   "fxUsingSaved": "Live fetch failed — using saved rate ({age})",
@@ -964,51 +960,32 @@
   var CT = window.OmeChartTheme;
   function serie() { var c = CT.get(); return { up: c.up, down: c.down, ma20: c.series[3], ma50: c.series[0], rsi: c.series[6] }; }
   function volColored(arr) {
-    var c = CT.get(), u = CT.alpha(c.up, 0.5), d = CT.alpha(c.down, 0.5);
-    return arr.map(function (b) { return { time: b.time, value: b.value, color: b.up ? u : d }; });
+    var c = CT.alpha(CT.get().axis, 0.35);
+    return arr.map(function (b) { return { time: b.time, value: b.value, color: c }; });
   }
   function chartWidth(el) { return Math.max(240, (el && (el.clientWidth || el.offsetWidth)) || (el && el.parentElement && el.parentElement.clientWidth) || 320); }
   function baseOpts(w, h) {
-    var o = CT.lightweight();
+    var o = IC.paperChart();
     o.width = w; o.height = h;
-    o.localization = { locale: 'en-US' };
     o.timeScale.rightOffset = 3; o.timeScale.fixLeftEdge = true;
     o.crosshair.mode = (LWC && LWC.CrosshairMode) ? LWC.CrosshairMode.Normal : 1;
     o.handleScroll = true; o.handleScale = true;
     return o;
-  }
-  function fmtDate(tm) {
-    if (typeof tm === 'string') { var p = tm.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-    if (tm && tm.year) return tm.day + '/' + tm.month + '/' + tm.year; return String(tm);
-  }
-  function showLegend(time, o) {
-    var up = o.close >= o.open;
-    $('lwLegend').innerHTML = '<span>' + fmtDate(time) + '</span>' +
-      '<span>' + t('legendOpen') + ' ' + fmt(o.open) + '</span><span>' + t('legendHigh') + ' ' + fmt(o.high) + '</span><span>' + t('legendLow') + ' ' + fmt(o.low) + '</span>' +
-      '<span class="' + (up ? 'up' : 'dn') + '">' + t('legendClose') + ' ' + fmt(o.close) + '</span>';
-  }
-  function updateLegendLast() { if (!fullData) return; var o = fullData.ohlc[fullData.ohlc.length - 1]; showLegend(o.time, o); }
-  function onCross(param) {
-    if (!param || !param.time || !param.seriesData) { updateLegendLast(); return; }
-    var o = param.seriesData.get(candle);
-    if (o) showLegend(param.time, o); else updateLegendLast();
   }
   function linkTime(a, b) {
     a.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
       if (syncing || !r) return; syncing = true; try { b.timeScale().setVisibleLogicalRange(r); } catch (e) {} syncing = false;
     });
   }
+  var axis = null;
   function cutoffTime() { return fullData.times[Math.max(0, fullData.times.length - curTF)]; }
   function buildRsi() {
     if (rsiChart || !fullData || !LWC) return;
     var el = $('lwRsi'); el.innerHTML = '';
     rsiChart = LWC.createChart(el, baseOpts(chartWidth(el), 110));
     var sc = serie();
-    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false });
-    try {
-      rsiS.createPriceLine({ price: 70, color: sc.down, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '70' });
-      rsiS.createPriceLine({ price: 30, color: sc.up, lineStyle: 2, lineWidth: 1, axisLabelVisible: true, title: '30' });
-    } catch (e) {}
+    rsiS = rsiChart.addLineSeries({ color: sc.rsi, lineWidth: 2, priceLineVisible: false, lastValueVisible: false });
+    IC.paperAxis(rsiChart, rsiS, el, { ticks: [30, 70], dp: 1 });
     var cut = cutoffTime();
     rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     rsiChart.timeScale().fitContent();
@@ -1032,14 +1009,15 @@
     if (rsiChart && rsiS) rsiS.setData(fullData.rsi.filter(function (p) { return p.time >= cut; }));
     chart.timeScale().fitContent();
     if (rsiChart) rsiChart.timeScale().fitContent();
-    updateLegendLast();
+    if (axis) axis();
     [].forEach.call(document.querySelectorAll('#tfGroup .tf'), function (b) { b.classList.toggle('on', +b.getAttribute('data-tf') === n); });
   }
   function recolor() {
     if (!chart) return;
-    var sc = serie(), base = CT.lightweight();
+    var sc = serie(), base = IC.paperChart();
     chart.applyOptions(base);
-    candle.applyOptions(CT.candles());
+    candle.applyOptions(IC.paperCandles());
+    axis();
     ma20S.applyOptions({ color: sc.ma20 }); ma50S.applyOptions({ color: sc.ma50 });
     var s = Math.max(0, fullData.ohlc.length - curTF);
     volS.setData(volColored(fullData.vol.slice(s)));
@@ -1054,12 +1032,12 @@
     var el = $('lwChart'); el.innerHTML = '';
     chart = LWC.createChart(el, baseOpts(chartWidth(el), 300));
     var sc = serie();
-    candle = chart.addCandlestickSeries(Object.assign({ borderVisible: false }, CT.candles()));
-    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol' });
+    candle = chart.addCandlestickSeries(IC.paperCandles());
+    volS = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: 'vol', lastValueVisible: false, priceLineVisible: false });
     chart.priceScale('vol').applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
     ma20S = chart.addLineSeries({ color: sc.ma20, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
     ma50S = chart.addLineSeries({ color: sc.ma50, lineWidth: 2, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-    chart.subscribeCrosshairMove(onCross);
+    axis = IC.paperAxis(chart, candle, el);
     applyTF(curTF); applyToggles();
     if (!themeObs) { themeObs = true; CT.onChange(recolor); }
     setupResize();
@@ -1346,7 +1324,7 @@
     if (!c) return '<div class="company-card"><div class="cname">' + t('noCompanyInfo') + '</div><div class="cbiz">' + t('companyInfoFallback', { url: companyInfoUrl(sym), sym: esc(sym) }) + '</div></div>';
     var cTh = T.th[sym];
     var factors = (IC.getLang() === 'en' ? T.fen[c.sector] : T.fth[cTh.sector]) || [];
-    var html = '<div class="company-card"><div class="cbiz">' + c.business + '</div>';
+    var html = '<div class="company-card"><div class="cbiz clip" tabindex="0" title="' + esc(c.business) + '">' + c.business + '</div>';
     if (factors.length) html += '<ul class="creminders">' + factors.map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul>';
     return html + '</div>';
   }
@@ -1448,8 +1426,8 @@
     if (!mv) return span(price == null ? t('noPrice') : '—');
     return mv.fresh ? span(pctS(mv.pct), dirCls(mv.chg)) : span(dayText(mv.day)); // ราคาเก่า = วันที่ ไม่ใช่ %
   }
-  function rowHtml(r, meta, line2) {
-    return '<button type="button" class="list-row stock-row" data-mkt="' + r.mkt + '" data-sym="' + esc(r.sym) + '"><span class="grow"><span class="title">' + esc(r.sym) + '</span>' + (meta ? '<span class="meta one">' + esc(meta) + '</span>' : '') + '</span>' +
+  function rowHtml(r, meta, line2, sig) {
+    return '<button type="button" class="list-row stock-row" data-mkt="' + r.mkt + '" data-sym="' + esc(r.sym) + '"><span class="grow"><span class="title">' + esc(r.sym) + '</span>' + (meta || sig ? '<span class="meta one">' + (sig || '') + (sig && meta ? ' · ' : '') + esc(meta) + '</span>' : '') + '</span>' +
       sparkHtml(r.yahoo) + '<span class="nums"><b>' + plain(r.price) + '</b>' + moveSpan(r.price, r.move, r.src) + (line2 || '') + '</span></button>';
   }
   function groupsHtml(rows, pl, toRow) {
@@ -1458,7 +1436,7 @@
       return '<div class="stock-group"><span class="grow">' + esc(t(m === 'th' ? 'mktTh' : 'mktUs') + ' (' + MARKETS[m].cur + ')') + '</span><span class="sp">' + esc(t('col5d')) + '</span><span class="nums">' + span(t(pl ? 'colPricePl' : 'colPrice')) + span(t(pl ? 'colChgPl' : 'colChg')) + '</span></div>' + g.map(toRow).join('');
     }).join('');
   }
-  function cell(k, v, s, cls) { return '<div class="strip-cell"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || '') + '">' + v + '</span><span class="s">' + (s || '') + '</span></div>'; }
+  var cell = IC.cell;
   function moreBtn(btn, n, all) { btn.hidden = n <= MAX_ROWS; btn.textContent = all ? t('showLess') : t('showAll', { n: n }); btn.setAttribute('aria-expanded', String(!!all)); }
   function renderHold() {
     var b = book(), ui = IC.ui.get(), html = '', box = $('holdBody');
@@ -1513,7 +1491,7 @@
     $('watchList').innerHTML = groupsHtml(all ? list : list.slice(0, MAX_ROWS), false, function (w) {
       var q = Calc.cachedQuote(IC.lsJson, w.yahoo), c = companyIn(w.mkt, w.sym);
       w.price = q ? q.price : null; w.move = Calc.dayMove(w.yahoo, q, now);
-      return rowHtml(w, c ? c.name : '');
+      return rowHtml(w, c ? c.name : '', '', IC.signalHtml(IC.signal(w.yahoo)));
     });
     moreBtn($('watchAll'), list.length, all);
   }
@@ -1546,17 +1524,15 @@
   /* ══ ที่ถืออยู่ของหุ้นตัวนี้ ══ */
   function renderHeld() {
     var r = view.sym && book().rows.filter(function (x) { return x.mkt === market && norm(x.sym) === view.sym; })[0];
-    $('heldCard').hidden = !r;
+    $('heldCard').hidden = $('heldStrip').hidden = $('stkSell').hidden = !r;
     if (!r) return;
     $('heldStrip').innerHTML = cell(t('pfSharesLabel'), qtyText(r.qty)) + cell(t('avgCost'), r.avg == null ? '—' : IC.money(r.avg, r.ccy, 2)) +
       cell(t('heldValue'), IC.money(r.value, r.ccy, r.ccy === 'USD' && r.value < 1000 ? 2 : 0), fxSpan(r.value)) +
       (r.pl == null ? cell(t('pfThPl'), '—', esc(r.avg == null ? t('noCost') : t('noPrice'))) : cell(t('pfThPl'), signed(r.pl, r.ccy), pctS(r.plPct) + fxSpan(r.pl), dirCls(r.pl)));
     var lots = lotsOf(view.sym);
-    $('pfBox').classList.toggle('one', lots.length === 1);
-    /* ล็อตเดียว = ตัวเลขซ้ำกับสรุปข้างบน เหลือแค่ปุ่มลบ */
-    $('pfBox').innerHTML = lots.length === 1 ? '<div data-ts="' + esc(lots[0].ts) + '"><button class="btn ghost sm pf-del" type="button">' + esc(t('pfDelTitle')) + '</button></div>' : '<div class="list plain">' + lots.map(function (h) {
+    $('pfBox').innerHTML = '<div class="list plain">' + lots.map(function (h) {
       var n = num(h.shares), c = num(h.cost), pl = r.price != null && c > 0 ? (r.price - c) * n : null;
-      return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div></div>' +
+      return '<div class="list-row" data-ts="' + esc(h.ts) + '"><div class="grow"><div class="title">' + esc(t('lotLine', { n: qtyText(n || 0), cost: c > 0 ? IC.money(c, r.ccy, 2) : t('noCost') })) + '</div><div class="meta">' + esc(IC.date(new Date(h.ts), { day: 'numeric', month: 'short', year: '2-digit' })) + '</div></div>' +
         '<div class="end"><span class="amt pf-pl ' + (pl == null ? '' : dirCls(pl)) + '">' + (pl == null ? '—' : signed(pl, r.ccy)) + '</span><button class="btn ghost icon pf-del" type="button" aria-label="' + esc(t('pfDelTitle')) + '"><svg class="ome-icon" aria-hidden="true"><use href="icons.svg#i-trash-2"/></svg></button></div></div>';
     }).join('') + '</div>';
   }
@@ -1599,27 +1575,6 @@
     }, function () { if (view.sym === sym) box.innerHTML = '<div class="callout warn">' + t('sellFetchFail', { sym: esc(sym) }) + '</div>'; });
   }
 
-  /* ── กล่องเพิ่มเข้าพอร์ต ── */
-  var pfMkt = 'th';
-  function setPfMkt(m) {
-    pfMkt = m; $('pfCcy').textContent = '(' + MARKETS[m].cur + ')'; $('pfSym').placeholder = MARKETS[m].defSym;
-    [].forEach.call($('pfMkt').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.mkt === m)); });
-  }
-  function openAdd(sym) {
-    $('pfForm').reset(); $('pfMsg').textContent = ''; setPfMkt(market); $('pfSym').value = sym || '';
-    $('pfDlg').showModal(); $(sym ? 'pfShares' : 'pfSym').focus();
-  }
-  function submitAdd(e) {
-    e.preventDefault();
-    var raw = $('pfSym').value, sym = norm(raw), shares = num($('pfShares').value), cost = num($('pfCost').value);
-    if (/\.BK\s*$/i.test(raw)) setPfMkt('th');
-    if (!sym) { $('pfMsg').textContent = t('alertEnterSym'); $('pfSym').focus(); return; }
-    if (!(shares > 0) || !(cost > 0)) { $('pfMsg').textContent = t('alertEnterValid'); $(shares > 0 ? 'pfCost' : 'pfShares').focus(); return; }
-    addHolding(pfMkt, sym, shares, cost); $('pfDlg').close();
-    window.tanotToast(t('addedPf', { sym: sym }), 'ok');
-    if (view.sym) renderHeld(); else { renderHome(); refreshQuotes(); }
-  }
-
   /* ══ หน้ารวม ↔ รายละเอียด: อยู่ใน URL (?sym=PTT#th) เพื่อให้ปัดกลับ/รีเฟรช/ลิงก์จากหน้าอื่นใช้ได้ ══ */
   var homeScroll = 0, tabsApi = null, marketReady = false, searched = false;
   function applyMarket(key) {
@@ -1639,11 +1594,12 @@
     view = { sym: null, mkt: null, demo: false };
     destroyChart();
     $('shead').style.display = 'none';
-    ['verdictChip', 'whyBox', 'rngBox', 'heldCard', 'companyCard'].forEach(function (id) { $(id).hidden = true; });
+    ['verdictChip', 'whyBox', 'rngBox', 'heldCard', 'heldStrip', 'stkSell', 'companyCard'].forEach(function (id) { $(id).hidden = true; });
+    $('verdictChip').setAttribute('aria-expanded', 'false');
     $('aiSumCard').style.display = $('stockNewsCard').style.display = $('saveBtn').style.display = $('checkResult').style.display = 'none';
     $('riskResult').classList.remove('show');
     ['price', 'hi', 'lo', 'entry', 'stop', 'pasteBox'].forEach(function (id) { $(id).value = ''; });
-    ['calcBox', 'checkBox', 'manualBox', 'fxBox', 'detailsBox'].forEach(function (id) { $(id).open = false; });
+    ['calcBox', 'checkBox', 'manualBox', 'fxBox', 'detailsBox', 'sellCheckBox', 'lotBox', 'companyCard'].forEach(function (id) { $(id).open = false; });
     $('sellBox').innerHTML = ''; $('marketRefresh').disabled = false;
     setStatus('', ''); setManualStatus('');
   }
@@ -1712,7 +1668,8 @@
 
   function init() {
     IC.subnav($('ivSubRow'), 'stock');
-    /* หน้ารวม */
+    /* หน้ารวม · มาจากหมวด "หาตัวใหม่" (?go=findHead) = ค้นหา/ติดตามขึ้นก่อนหุ้นที่ถือ */
+    if (new URLSearchParams(location.search).get('go') === 'findHead') $('viewHome').insertBefore($('findCard'), $('holdCard'));
     $('findForm').addEventListener('submit', function (e) { e.preventDefault(); doSearch(); });
     $('sym').addEventListener('input', function () { $('findMsg').textContent = ''; });
     $('mktSeg').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b && b.dataset.mkt !== market) go(b.dataset.mkt, null, true); });
@@ -1723,19 +1680,17 @@
     $('goScan').addEventListener('click', function () { history.pushState(null, '', '#scan'); tabsApi.show('scan'); });
     $('demoBtn').addEventListener('click', function () { go(market, null, false, { demo: true }); });
     /* กล่องเพิ่มหุ้น */
-    $('pfOpen').addEventListener('click', function () { openAdd(''); });
-    $('pfAddThis').addEventListener('click', function () { openAdd(view.sym); });
-    $('pfMkt').addEventListener('click', function (e) { var b = e.target.closest('[data-mkt]'); if (b) setPfMkt(b.dataset.mkt); });
-    $('pfCancel').addEventListener('click', function () { $('pfDlg').close(); });
-    $('pfForm').addEventListener('submit', submitAdd);
+    $('pfOpen').addEventListener('click', function () { window.InvestBuy.open({ kinds: ['stockTh', 'stockUs'] }); });
+    $('pfAddThis').addEventListener('click', function () { window.InvestBuy.open({ kind: market === 'us' ? 'stockUs' : 'stockTh', sym: view.sym }); });
+    document.addEventListener('invest:buy', function () { if (view.sym) renderHeld(); else { renderHome(); refreshQuotes(); } });
     /* รายละเอียด */
     $('backBtn').addEventListener('click', goBack);
     $('watchBtn').addEventListener('click', toggleWatch);
     $('marketRefresh').addEventListener('click', function () { loadStock({ force: true }); showStockNews(true); });
     $('marketSettings').addEventListener('click', function () { IC.live.openSettings(startLive, liveErr); });
-    $('verdictChip').addEventListener('click', function () { var open = $('verdictChip').getAttribute('aria-expanded') !== 'true'; $('verdictChip').setAttribute('aria-expanded', String(open)); $('whyBox').hidden = !open; });
     $('pfBox').addEventListener('click', function (e) { var b = e.target.closest('.pf-del'); if (b) deleteLot(Number(b.closest('[data-ts]').dataset.ts)); });
-    $('sellCheckBtn').addEventListener('click', doSellCheck);
+    $('sellCheckBox').addEventListener('toggle', function () { if ($('sellCheckBox').open) doSellCheck(); });
+    $('stkSell').addEventListener('click', function () { window.InvestBuy.sell({ mkt: market, sym: view.sym }); });
     $('tfGroup').addEventListener('click', function (e) { var b = e.target.closest('.tf'); if (b) applyTF(+b.getAttribute('data-tf')); });
     $('tgGroup').addEventListener('click', function (e) { var b = e.target.closest('.tg'); if (!b) return; var k = b.getAttribute('data-tg'); tg[k] = !tg[k]; applyToggles(); });
     $('aiSumBtn').addEventListener('click', doAiSummary);
@@ -1764,25 +1719,24 @@
       if (document.hidden || (curTab !== 'th' && curTab !== 'us')) return;
       if (view.sym) { if (lastSource.kind === 'real' && Date.now() - loadedAt > 5 * 60000) loadStock(); } else if (!view.demo) refreshQuotes();
     });
-    /* แตะแท็บขณะเปิดหุ้นอยู่ = ออกจากหุ้นตัวนั้น (ล้าง ?sym= ก่อน IC.tabs จัดการต่อ) */
-    $('stockTabs').addEventListener('click', function (e) {
-      if (e.target.closest('.tab') && (location.search || (history.state && history.state.demo))) history.pushState(null, '', location.pathname + location.hash);
-    }, true);
+    /* แตะ "หุ้น" บนแถบหมวดขณะเปิดกราฟตัวอย่าง: URL เดิม ลิงก์จึงไม่โหลดใหม่ → กลับหน้ารวมเอง */
+    $('ivSubRow').addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (a && view.demo && a.href === location.href) { e.preventDefault(); go(market, null, true); }
+    });
     tabsApi = IC.tabs({ el: $('stockTabs'), page: 'stock', def: 'th', t: t,
-      tabs: [{ key: 'th', also: ['us'], labelKey: 'tabMine' }, { key: 'scan', labelKey: 'tabScan' }, { key: 'paper', labelKey: 'tabPaper' }],
+      tabs: [{ key: 'th', also: ['us'], labelKey: 'tabMine', menu: true }, { key: 'scan', labelKey: 'tabScan', menu: true }, { key: 'paper', labelKey: 'tabPaper', menu: true }],
       onShow: onMarketTab });
     IC.onLang(function () {
       applyStaticI18n(); IC.subnav($('ivSubRow'), 'stock');
       if (curTab === 'th' || curTab === 'us') {
         if (view.sym || view.demo) {
-          updateStockHead(); renderHeld(); renderCompany(); $('sellBox').innerHTML = '';
+          updateStockHead(); renderHeld(); renderCompany(); if ($('sellCheckBox').open) doSellCheck();
           if (statusKeep) setStatus(statusKeep, statusCls);
           if (view.sym) showStockNews();
           if (lastSeries) useSeries(lastSeries); else renderPrice();
           if ($('riskResult').classList.contains('show')) doCalc();
           if ($('checkResult').style.display === 'block') doChecklist();
         } else renderHome();
-        setPfMkt(pfMkt);
         if (liveUIArgs) setLiveUI(liveUIArgs[0], liveUIArgs[1], liveUIArgs[2]);
       }
       $('crumbHere').textContent = tabTitle();

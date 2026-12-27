@@ -46,7 +46,9 @@ test.describe('แสดงเมื่อไร', () => {
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/index.html');
-      await expect(page.locator('.ome-footer')).toBeAttached();
+      await expect(page.locator('#omeGearBtn')).toBeVisible();
+      await expect(page.locator('footer')).toHaveCount(0); // ลิงก์เครดิตอยู่ในเมนู/หน้าตั้งค่าที่เดียว ไม่มีท้ายหน้า
+      await expect(page.locator('.ome-drawer a[href$="credits.html"]')).toBeAttached();
       await expect(bar(page)).toBeHidden();
       expect(await page.evaluate(() => getComputedStyle(document.body).paddingBottom)).toBe('0px');
       await page.locator('#omeGearBtn').click();
@@ -105,7 +107,7 @@ test.describe('แผ่นเมนู', () => {
     await page.goto('/games.html');
     const sub = await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href')));
     await page.goto('/invest.html');
-    sub.push(...await page.locator('#ivSubRow a').evaluateAll((e) => e.map((a) => a.getAttribute('href'))));
+    sub.push(...await page.locator('main a[href]').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace(/\?go=\w+/, ''))));
     await page.goto('/apps.html'); // "งาน" ในแผ่นพาไปหน้านี้
     sub.push('apps.html', ...await page.locator('#appGrid a').evaluateAll((e) => e.map((a) => a.getAttribute('href').replace('#open', ''))));
     await page.goto('/invest.html');
@@ -506,7 +508,7 @@ test.describe('ไม่ทับกัน — ทุกหน้าในเม
           barEl.classList.remove('off');
           const top = barEl.getBoundingClientRect().top;
           // ของกดได้ที่จุดกึ่งกลางอยู่ใต้แถบทั้งที่เลื่อนสุดแล้ว (ไม่นับส่วนที่กล่องเลื่อน/กล่องตัดบังไว้เอง)
-          document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[role=tab],.ome-footer').forEach((el) => {
+          document.querySelectorAll('a[href],button,input,select,textarea,[role=button],[role=tab]').forEach((el) => {
             if (el.closest('.ome-tabbar,.ome-drawer,.ome-settings-panel,.ome-ai-panel,dialog')) return;
             const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
             if (!r.width || !r.height || cs.visibility === 'hidden' || r.bottom <= top + 1 || r.top >= innerHeight || r.right <= 0 || r.left >= innerWidth) return;
