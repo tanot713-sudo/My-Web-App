@@ -4117,6 +4117,7 @@
   }
 
   // quiet = คีย์บอร์ดส่งซ้ำตอนกดค้าง (ไม่จำ ไม่เตือน)
+  const floor = (a) => { const p = toIso(a.gp.x, a.gp.y); return { x: p.x, y: p.y, d: isoDepth(a.gp.x, a.gp.y) }; }; // จุดบนพื้นใต้เป้า (ให้ fx)
   function castSkill(idx, echo, quiet) {
     if (!echo && uiLocked()) return;
     const def = skillList()[idx];
@@ -4199,22 +4200,24 @@
       case "projectile": {
         const t = acquire(2.8), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0xfb923c);
-        fireMagic(from, a.to, { color: 0xfb923c, size: 12, shake: 200, ms }, () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (h) safeApply(h, dmgOf(), label); };
+        if (fx.blaze(myDir, floor(a), ms)) scene.time.delayedCall(ms, () => { shakeCam(200, 0.008); land(); });
+        else { magicCircle(mp.x, mp.y, 0xfb923c); fireMagic(from, a.to, { color: 0xfb923c, size: 12, shake: 200, ms }, land); }
         break;
       }
       case "ice": {
         const t = acquire(3.0), a = aim(t);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0x7dd3fc);
-        fireMagic(from, a.to, { color: 0x7dd3fc, size: 9, shake: 120, ms }, () => { const h = a.hit(); if (h) { safeApply(h, dmgOf(), label); stunTarget(h, 1500 + 300 * lv); } });
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { const h = a.hit(); if (h) { safeApply(h, dmgOf(), label); stunTarget(h, 1500 + 300 * lv); } };
+        if (fx.lance(myDir, floor(a), ms)) scene.time.delayedCall(ms, () => { shakeCam(120, 0.008); land(); });
+        else { magicCircle(mp.x, mp.y, 0x7dd3fc); fireMagic(from, a.to, { color: 0x7dd3fc, size: 9, shake: 120, ms }, land); }
         break;
       }
       case "heal": {
-        startCd(); playAttackAnim(ms);
-        magicCircle(mp.x, mp.y, 0x4ade80); scene.time.delayedCall(200, () => magicCircle(mp.x, mp.y, 0xbbf7d0));
+        startCd(); playAttackAnim(ms, def.id);
+        if (!fx.grace(myDir)) { magicCircle(mp.x, mp.y, 0x4ade80); scene.time.delayedCall(200, () => magicCircle(mp.x, mp.y, 0xbbf7d0)); }
         sfx.potion();
         healPlayer(Math.round(effMaxHp() * mult));
         break;
@@ -4222,7 +4225,9 @@
       case "meteor": {
         const t = acquire(3.2), gp = aim(t).gp, to = toIso(gp.x, gp.y);
         if (!t && echo) return;
-        startCd(); playAttackAnim(ms);
+        startCd(); playAttackAnim(ms, def.id);
+        const land = () => { shakeCam(320, 0.014); targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(), label)); };
+        if (fx.star(myDir, floor({ gp }), ms, yantSkill.area)) { scene.time.delayedCall(ms, land); break; }
         magicCircle(mp.x, mp.y, 0xef4444);
         const warn = scene.add.ellipse(to.x, to.y + 12, 120, 46, 0xef4444, 0.25).setStrokeStyle(3, 0xef4444, 0.9).setDepth(99990);
         scene.tweens.add({ targets: warn, scaleX: 0.7, scaleY: 0.7, alpha: 0.5, duration: ms, ease: "Sine.easeIn" });
@@ -4235,8 +4240,7 @@
           met.destroy(); glow.destroy(); warn.destroy();
           burst(to.x, to.y + 10, 0xfb923c); burst(to.x, to.y, 0xfde047);
           ringEffect(to.x, to.y + 14, 0xef4444); ringEffect(to.x, to.y + 14, 0xfb923c);
-          shakeCam(320, 0.014);
-          targetsWithin(gp.x, gp.y, 2.0 * yantSkill.area).forEach((tt) => safeApply(tt, dmgOf(), label));
+          land();
         });
         break;
       }

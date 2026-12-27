@@ -20,6 +20,10 @@ GOLD = [(0.0, (120, 26, 14)), (0.35, (222, 84, 22)), (0.65, (255, 184, 62)), (0.
 RELIC = [(0.0, (62, 8, 10)), (0.3, (158, 36, 18)), (0.55, (226, 118, 36)), (0.78, (255, 204, 104)), (1.0, (255, 246, 208))]  # ทองเก่าเงาแดงชาด
 EMBER = [(0.0, (70, 14, 10)), (0.3, (196, 48, 14)), (0.6, (255, 132, 28)), (0.85, (255, 214, 110)), (1.0, (255, 250, 220))]
 
+FIRE = [(0.0, (58, 6, 10)), (0.22, (176, 24, 12)), (0.45, (244, 92, 16)), (0.68, (255, 176, 46)), (0.86, (255, 232, 140)), (1.0, (255, 253, 228))]
+FROST = [(0.0, (8, 34, 92)), (0.3, (32, 116, 196)), (0.6, (112, 206, 244)), (0.85, (206, 244, 255)), (1.0, (255, 255, 255))]
+DEW = [(0.0, (6, 70, 44)), (0.3, (34, 156, 92)), (0.6, (134, 226, 138)), (0.82, (250, 236, 150)), (1.0, (255, 255, 236))]  # น้ำทิพย์: หยกปลายทอง
+
 # สีขุนศึก: เนื้อในแดงชาด ขอบทอง (อาชีพอื่นเปลี่ยนเนื้อใน คงขอบทอง) · แดงล้วนไม่มีขอบทอง = ฝ่ายศัตรู
 CHAD = [(0.0, (74, 6, 14)), (0.28, (226, 26, 34)), (0.5, (255, 92, 34)), (0.68, (255, 186, 62)), (0.86, (255, 238, 170)), (1.0, (255, 255, 246))]
 
@@ -136,8 +140,18 @@ def impact(seed, name, long=30):
     for i in range(5):
         t = i / 5
         go = 1 - (1 - t) ** 2
-        petal = [flame(math.cos(a) * r0, math.sin(a) * r0, a, long * (0.95 if k % 2 == 0 else 0.55) * (0.65 + 0.35 * go) * (1 - 0.5 * t), 0.0, fat=(0.2 if k % 2 == 0 else 0.17) * (1 - 0.6 * t)) for k in range(8) for a in [k / 8 * math.tau] for r0 in [long * 0.5 * go * t]]
-        streak = [flame(math.cos(a) * r1, math.sin(a) * r1, a, long * 0.34 * wob[k] * (1 - 0.6 * t), 0.0, fat=0.07) for k in range(26) for a in [k / 26 * math.tau + off[k]] for r1 in [long * (0.3 + 0.95 * go) * wob[k]]]
+        petal = [
+            flame(math.cos(a) * r0, math.sin(a) * r0, a, long * (0.95 if k % 2 == 0 else 0.55) * (0.65 + 0.35 * go) * (1 - 0.5 * t), 0.0, fat=(0.2 if k % 2 == 0 else 0.17) * (1 - 0.6 * t))
+            for k in range(8)
+            for a in [k / 8 * math.tau]
+            for r0 in [long * 0.5 * go * t]
+        ]
+        streak = [
+            flame(math.cos(a) * r1, math.sin(a) * r1, a, long * 0.34 * wob[k] * (1 - 0.6 * t), 0.0, fat=0.07)
+            for k in range(26)
+            for a in [k / 26 * math.tau + off[k]]
+            for r1 in [long * (0.3 + 0.95 * go) * wob[k]]
+        ]
         p, q = blur(shapes(88, 88, petal), 0.5 + 0.8 * t), blur(shapes(88, 88, streak), 0.25)
         core = np.exp(-((r / (long * 0.3 * (1 - t) + 0.5)) ** 2)) * (1 - t) ** 0.7
         al = np.maximum.reduce([p * 0.85 * (1 - t), q * (1 - t) ** 0.5, core, blur(p, 4) * 0.7 * (1 - t)])
@@ -193,12 +207,12 @@ def lay(im):
     return pre
 
 
-def ember(m, reach=1.0):
+def ember(m, reach=1.0, stops=EMBER):
     """ถ่านแดงคุในร่อง (เกมวาดแบบบวกแสง): แกนเหลืองทอง ขอบแดงชาด แสงฟุ้งย้อมพื้นรอบร่อง"""
     k = noise(m.shape, (22, 22), 31)
     core = blur(m, 0.4) * smooth(0.12, 0.6, k)
     al = np.clip(core * 0.95 + blur(m, 3.5) * 0.6 + blur(m, 9) * 0.5, 0, 1) * reach
-    return paint(0.24 + 0.7 * core, al, EMBER)
+    return paint(0.24 + 0.7 * core, al, stops)
 
 
 def worn(w, seed, lo=0.22, hi=0.5):
@@ -438,14 +452,266 @@ def spark():
     r = np.hypot(X, Y)
     al = np.exp(-((r / 1.7) ** 2)) + 0.35 * np.exp(-((r / 4.2) ** 2))
     leaf = blur(shapes(16, 16, [flame(-5, 0, 0, 11, 0.9)]), 0.15)
-    blade = {f"grass_{i}": np.dstack([np.full((*X.shape, 3), 0.92 - 0.22 * i, np.float32), blur(shapes(16, 16, [flame(-ln / 2, 0, 0, ln, b, fat=0.11)]), 0.12)]) for i, (ln, b) in enumerate(((9, 0.5), (7, -0.8)))}
+    blade = {
+        f"grass_{i}": np.dstack([np.full((*X.shape, 3), 0.92 - 0.22 * i, np.float32), blur(shapes(16, 16, [flame(-ln / 2, 0, 0, ln, b, fat=0.11)]), 0.12)])
+        for i, (ln, b) in enumerate(((9, 0.5), (7, -0.8)))
+    }
     X2, Y2 = grid(150, 150)
     pool = np.exp(-((np.hypot(X2, Y2) / 34) ** 2))
     blade["glow_0"] = lay(np.dstack([np.full((*X2.shape, 3), 1.0, np.float32), pool]))
     return {"spark_0": paint(0.5 + 0.6 * np.exp(-((r / 1.5) ** 2)), al, GOLD), "spark_1": paint(0.72 + 0 * X, leaf, GOLD), **blade}
 
 
+# ---------- ฤๅษี ----------
+def pull(a, sx, sy):
+    """อ่านค่าภาพ a ที่พิกัดพิกเซล (sx, sy) แบบเฉลี่ยสี่จุด นอกภาพ = 0"""
+    h, w = a.shape
+    x, y = np.clip(sx, 0, w - 1.001), np.clip(sy, 0, h - 1.001)
+    xi, yi = x.astype(int), y.astype(int)
+    fx, fy = x - xi, y - yi
+    v = (a[yi, xi] * (1 - fx) + a[yi, xi + 1] * fx) * (1 - fy) + (a[yi + 1, xi] * (1 - fx) + a[yi + 1, xi + 1] * fx) * fy
+    return v * ((sx >= 0) & (sx < w) & (sy >= 0) & (sy < h))
+
+
+def rim_of(x, foot):
+    return foot * 0.34 * np.sqrt(np.clip(1 - (x / foot) ** 2, 0, 1)) - foot * 0.1
+
+
+def blaze(name, seed, w, h, leaves, foot, n=8):
+    """เปลวไฟยืนบนพื้น ลิ้นไฟเป็นตัวกนก: ร้อนขาวที่โคน แดงเข้มที่ปลายม้วน บิดตามลมร้อน แล้วขาดเป็นริ้วลอยขึ้น · จุดกลางภาพ = กลางวงไฟบนพื้น foot = ครึ่งกว้างของวง"""
+    W, H = w, h * 2  # ครึ่งล่างว่างไว้ให้จุดกลางภาพอยู่ที่พื้น
+    X, Y = grid(W, H)
+    up, base = np.clip(-Y / h, 0, 1), rim_of(X, foot)  # โคนไฟโค้งตามขอบวงด้านหน้าบนพื้น
+    body, line = np.zeros_like(X), np.zeros_like(X)
+    for p in leaves:
+        m = blur(shapes(W, H, [p]), 0.3)
+        deep = np.clip(blur(m, 2.2) * 1.5 - 0.35, 0, 1) * m
+        rim = np.clip(m - blur(m, 0.8), 0, 1) * 2 * m
+        body, line = np.maximum(body * (1 - 0.16 * m), 0.34 * m + 0.5 * deep), np.maximum(line * (1 - 0.8 * m), rim)
+    rng = np.random.default_rng(seed)
+    big, small = noise((H * 4 * SS, W * 2 * SS), (17, 26), seed) - 0.5, noise((H * 4 * SS, W * 2 * SS), (7, 13), seed + 1)
+    px, py = (X + W / 2) * 2 * SS, (Y + H / 2) * 2 * SS
+    out = {}
+    motes = [(rng.uniform(-0.34, 0.34) * w, rng.uniform(0.3, 0.95) * h, rng.uniform(0.7, 1.5), rng.uniform(0, 1)) for _ in range(14)]
+    for i in range(n):
+        t = i / (n - 1)
+        rise = 1 - (1 - min(1, 0.42 + t * 2.4)) ** 2
+        roll = t * h * 1.5 * 2 * SS
+        sway = pull(big, px, py + roll) * 13 * up**1.2
+        lift = pull(big, px * 0.8 + 9, py * 0.9 + roll * 1.2) * 11 * up
+        sx, sy = X + sway, Y / rise + lift
+        q, e = pull(body, (sx + W / 2) * 2 * SS, (sy + H / 2) * 2 * SS), pull(line, (sx + W / 2) * 2 * SS, (sy + H / 2) * 2 * SS)
+        rip = pull(small, px * 1.15 + sway * 6, py * 0.62 + roll * 1.4)  # ริ้วไฟวิ่งขึ้น
+        gone = smooth(0.35, 1.0, t)
+        q = np.clip(q * (0.62 + 0.75 * rip) - 0.16 * up * rip - gone * (0.12 + 0.62 * rip + 0.3 * up), 0, 1)
+        heat = np.clip(q * (1.1 - 0.52 * up**0.8) + e * 0.26 * (1 - gone) * (q > 0.05), 0, 1)
+        al = smooth(0.05, 0.34, q) * (0.72 + 0.28 * smooth(0.2, 0.55, heat))
+        for mx, my, r, ph in motes:  # สะเก็ดลอยเหนือปลายไฟ
+            z = my + 26 * t + 5 * ph
+            heat = np.maximum(heat, 0.8 * np.exp(-(((X - mx - 4 * math.sin(6 * t + 9 * ph)) ** 2 + (Y + z) ** 2) / (0.8 * r) ** 2)) * math.sin(math.pi * min(1, t * 0.9 + 0.1)))
+        al = np.maximum(al, np.clip(heat * 1.4 - 0.5, 0, 1))
+        im = paint(heat, al * smooth(2.0, -5, Y - base + 5 * (rip - 0.5)), FIRE)
+        halo = blur(al, 5) * 0.34 * (1 - 0.7 * gone)
+        out[f"{name}_{i}"] = over(paint(np.full_like(al, 0.3), halo * smooth(5, -2, Y - base), FIRE), im)
+    return out
+
+
+def fires():
+    one = [
+        flame(x, rim_of(x, 13) - 2, q, ln, bd, fat=ft)
+        for x, q, ln, bd, ft in ((-9, -1.98, 28, 1.2, 0.17), (9, -1.2, 32, -1.2, 0.17), (-4, -1.72, 43, 0.9, 0.15), (5, -1.44, 38, -0.9, 0.16), (0, -1.55, 55, -0.7, 0.14), (2, -1.6, 30, 0.5, 0.2))
+    ]
+    two = [flame(x, rim_of(x, 30) - 2, q, ln, bd, fat=ft) for x, q, ln, bd, ft in (
+        (-25, -2.05, 30, 1.3, 0.17), (25, -1.1, 33, -1.3, 0.17), (-18, -1.9, 48, 1.1, 0.15), (18, -1.24, 52, -1.1, 0.15), (-10, -1.75, 66, 0.9, 0.13), (11, -1.4, 72, -0.9, 0.13),
+        (-3, -1.62, 80, 0.7, 0.12), (4, -1.52, 90, -0.7, 0.12), (-13, -1.6, 36, -0.7, 0.18), (13, -1.55, 38, 0.7, 0.18), (0, -1.57, 46, 0.4, 0.2))]  # fmt: skip
+    return {**blaze("tongue", 61, 52, 60, one, 13), **blaze("pyre", 71, 84, 96, two, 30)}
+
+
+# ผลึกหัวคทาจริงจากโมเดล (anim31, tip_staff.py): (ms, ไปหน้า, ไปขวามือ, สูงบนจอ) หน่วยโลก
+STAFF = {
+    "scoop": ([(0, -25, 20, 7), (44, 15, 18, 6), (72, 37, 9.5, 22), (100, 32.5, 1, 51), (172, 26, 0.5, 56)], FIRE, (44, 66, 88, 112), 74),
+    "doom": ([(0, -5, 7, 63.5), (70, 20, 6, 58), (114, 41, 2, 38), (154, 40.6, 0, 15)], FIRE, (84, 112, 140, 168), 90),
+}
+
+
+def wake(path, d, now, keep, stops, size=(130, 170), seed=5):
+    """ริ้วไฟที่หัวคทาทิ้งไว้: เกาะทางเดินจริงของผลึก หัวกว้างหางเรียว ขอบขาดเป็นเปลว"""
+    w, h = size
+    t = np.array([p[0] for p in path], float)
+    cols = [np.array([p[i] for p in path], float) for i in (1, 2, 3)]
+    a = d * math.pi / 4
+    c, s = math.cos(a), math.sin(a)
+    X, Y = grid(w, h)
+    near, old, off = np.full(X.shape, 1e9), np.zeros_like(X), np.zeros_like(X)  # ต่อพิกเซล: ห่างทางเดินผลึกเท่าไร จุดนั้นผ่านมานานแค่ไหน อยู่ข้างไหน
+    t0, t1 = max(0, now - keep), min(now, t[-1])
+    n, last, run, long_ = 70, None, 0.0, np.zeros_like(X)
+    for i in range(n + 1):  # ไล่จากหัวไปหาง
+        q = t1 + (t0 - t1) * i / n
+        f, r, z = (curve(q, t, k) for k in cols)
+        age = (t1 - q) / max(1, t1 - t0)
+        x, y = c * f - s * r, (s * f + c * r) * 0.5 - z - 5 * age
+        dx, dy = (x - last[0], y - last[1]) if last else (0.0, 1.0)
+        ln = math.hypot(dx, dy) or 1
+        run += ln if last else 0
+        last = (x, y)
+        e = np.hypot(X - x, Y - y)
+        m = e < near
+        near, old, long_ = np.where(m, e, near), np.where(m, age, old), np.where(m, run, long_)
+        off = np.where(m, ((X - x) * dy - (Y - y) * dx) / ln, off)
+    streak = pull(noise((h * 4 * SS, w * 2 * SS), (5, 30), seed + d), (off + w / 2) * 2 * SS, (long_ + 20) * 2 * SS)
+    sway = off + old * 5 * np.sin(long_ / 9 + d) + (streak - 0.5) * 5 * old
+    q = np.zeros_like(X)
+    for o, wide, reach in ((0, 3.2, 1.0), (3.4, 2.0, 0.72), (-3.0, 1.9, 0.6), (5.6, 1.3, 0.45)):  # เส้นเปลวหลายเส้นแยกออกจากกันไปทางหาง
+        k = np.clip(old / reach, 0, 1)
+        thin = 0.5 + wide * smooth(0, 0.22, k) * (1 - k) ** 0.7
+        side = np.hypot(np.abs(sway - o * smooth(0, 0.5, k)), np.maximum(near - np.abs(off), 0))
+        q = np.maximum(q, np.exp(-((side / thin) ** 2)) * (1 - k) ** 0.5)
+    q = np.clip(q * (0.6 + 0.65 * streak) - 0.3 * streak * old, 0, 1)
+    heat = np.clip(q * 1.12, 0, 1)
+    return over(paint(np.full_like(q, 0.32), blur(q, 3) * 0.4, stops), paint(heat, smooth(0.05, 0.4, q), stops))
+
+
+def star(folder):
+    """ดาวตก: หินดาวจาก relics.py ลากหางไฟไปตามทางที่ตกจริง (มาจากขวาบน) ปลายหางแตกเป็นตัวกนก"""
+    out, w, h = {}, 150, 300
+    X, Y = grid(w, h)
+    ux, uy = 90 / 352, -340 / 352  # ทิศหาง
+    u, v = X * ux + Y * uy, -X * uy + Y * ux
+    lanes = [(4, 13, 84, 0.10), (4, -13, 92, -0.10), (14, 8, 122, 0.05), (14, -7, 134, -0.04), (18, 0, 150, 0.02), (0, 18, 52, 0.2), (0, -18, 48, -0.2)]  # เริ่มห่างหิน, เยื้อง, ยาว, บาน
+    for i in range(4):
+        n = pull(noise((h * 4 * SS, w * 2 * SS), (9, 46), 81), (v + w / 2) * 2 * SS, (h / 2 - u) * 2 * SS + i * 90 * SS)
+        fine = pull(noise((h * 4 * SS, w * 2 * SS), (5, 17), 83), (v + w / 2) * 2 * SS, (h / 2 - u) * 2 * SS + i * 130 * SS)
+        far = np.clip(u / 150, 0, 1)
+        sway = v + far * (7 * np.sin(u / 17 - i * math.pi / 2) + 9 * (n - 0.5))  # หางสะบัดมากขึ้นเมื่อไกลหิน
+        q = np.zeros_like(X)
+        for k, (r, o, ln, out_) in enumerate(lanes):
+            z = np.clip((u - r) / (ln * (0.88 + 0.12 * math.sin(i * math.pi / 2 + k * 1.9))), 0, 1)
+            wide = 10 * (1 - z) ** 0.75 * smooth(-0.01, 0.12, z) + 0.6
+            q = np.maximum(q, np.exp(-(np.abs((sway - o * (1 - 0.35 * z) - out_ * (u - r)) / wide) ** 2.4)) * (1 - z) ** 0.55 * smooth(r - 8, r + 8 + abs(o), u))
+        core = np.exp(-((sway / (17 * np.clip(1 - u / 120, 0.05, 1) ** 0.8)) ** 2)) * smooth(-14, 4, u) * np.clip(1 - u / 120, 0, 1)
+        q = np.clip(np.maximum(core, q * 0.9) * (0.5 + 0.55 * n + 0.45 * fine) - 0.42 * fine * smooth(10, 110, u), 0, 1)
+        head = np.exp(-((np.hypot(X, Y) / 24) ** 2))
+        im = over(paint(np.full_like(q, 0.34), np.maximum(blur(q, 6) * 0.5, head * 0.6), FIRE), paint(q * 1.05, smooth(0.04, 0.4, q), FIRE))
+        out[f"star_{i}"] = over(im, relic(folder, f"rockstar_{i}", w, h))
+    return out
+
+
+def relic(folder, name, w=0, h=0):
+    """ภาพจาก relics.py (4 พิกเซลต่อหน่วย = ความละเอียดของ grid พอดี) · w, h = วางกลางผืนใหญ่ขึ้น"""
+    a = np.asarray(Image.open(Path(folder) / f"{name}.png").convert("RGBA"), np.float32) / 255
+    if not w:
+        return a
+    out = np.zeros((h * 2 * SS, w * 2 * SS, 4), np.float32)
+    y, x = (out.shape[0] - a.shape[0]) // 2, (out.shape[1] - a.shape[1]) // 2
+    out[y : y + a.shape[0], x : x + a.shape[1]] = a
+    return out
+
+
+def carve(polys, w, wd):
+    """เส้นขอบของใบทุกใบ = ร่องแกะลงดิน"""
+    return np.clip(np.maximum.reduce([np.clip(q - blur(q, wd), 0, 1) * 2.4 for q in (blur(shapes(w, w, [p]), 0.2) for p in polys)]), 0, 1)
+
+
+def around(n, r, ln, bend, fat, tilt=0.0, off=0.0):
+    return [flame(math.cos(a) * r, math.sin(a) * r, a + tilt, ln, bend, fat=fat) for k in range(n) for a in [(k + off) / n * math.tau]]
+
+
+def grounds():
+    """รอยบนพื้นของฤๅษี: burn ไฟไหม้ลายกนกวน · frost น้ำแข็งลายประจำยาม · dew ระลอกน้ำทิพย์กับสายบัว · lotus บัวบานใหญ่ของดาราดับโลกา"""
+    out = {}
+    w = 92
+    m = np.maximum(carve(around(9, 9, 27, 1.1, 0.27, 0.55), w, 1.0), carve(around(9, 7, 13, 0.9, 0.3, 0.3, 0.5), w, 0.8)) * worn(w, 91, 0.12, 0.4)
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    soot = blur(smooth(34, 8, r + 12 * (noise(r.shape, (16, 16), 92) - 0.5)), 1.5)
+    base = lay(np.dstack([np.full((*r.shape, 3), (0.05, 0.03, 0.025), np.float32), soot * 0.5]))
+    out["burn_0"], out["burn_1"] = over(base, lay(relief(m, None, 0.55, 0.9))), lay(ember(m, 1.0, FIRE))
+
+    w = 110
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    needles = [
+        flame(math.cos(q) * r0, math.sin(q) * r0, q + tw, ln, 0, fat=0.06)
+        for k in range(8)
+        for q in [(k + 0.5) / 8 * math.tau]
+        for r0, ln, tw in ((8, 40, 0), (18, 17, 0.75), (18, 17, -0.75), (28, 12, 0.75), (28, 12, -0.75))
+    ]
+    pet = carve(around(8, 5, 25, 0, 0.32) + around(8, 20, 24, 0, 0.26, 0, 0.5), w, 1.1)
+    feather = np.maximum(shapes(w, w, needles), pet) * worn(w, 95, 0.1, 0.34)
+    ice = smooth(50, 22, r + 20 * (noise(r.shape, (13, 13), 96) - 0.5))
+    H = (blur(feather, 0.5) * 1.6 + ice * 1.4 + noise(r.shape, (6, 6), 97) * 0.5 * ice) * 2 * SS
+    gy, gx = np.gradient(H)
+    lit = ((gx * 0.47 - gy * 0.5) + 0.73) / np.sqrt(gx * gx + gy * gy + 1) / 0.73 - 1
+    tone = np.clip(0.55 + 0.9 * lit + 0.25 * feather, 0, 1)
+    out["frost_0"] = lay(paint(0.36 + 0.55 * tone, np.clip(ice * (0.5 + 0.25 * tone) + feather * 0.8 * smooth(52, 40, r), 0, 0.92), FROST))
+    out["frost_1"] = lay(ember(feather * smooth(50, 20, r), 0.8, FROST))
+
+    w = 128
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    vine = carve(around(12, 30, 19, 1.1, 0.28, 0.6) + around(12, 45, 14, -1.0, 0.27, -0.5, 0.5), w, 0.9) * worn(w, 101, 0.1, 0.36)
+    out["dew_0"], out["dew_1"] = lay(relief(vine, None, 0.3, 0.6)), lay(ember(vine, 0.95, DEW))
+    for i in range(5):  # ระลอกน้ำแผ่ออก: สันรับแสง ท้องคลื่นเข้ม เห็นพื้นทะลุ
+        t = (i + 0.6) / 5
+        R = 58 * (1 - (1 - t) ** 1.6)
+        c = sum(k * np.exp(-(((r - R + o) / (1.6 + 1.6 * t)) ** 2)) for o, k in ((0, 1), (8, 0.55), (15, 0.3))) * smooth(0, 6, r)
+        gy, gx = np.gradient(c * 3.2 * 2 * SS)
+        lit = (gx * 0.47 - gy * 0.5) / np.sqrt(gx * gx + gy * gy + 1)
+        al = np.clip(np.abs(lit) * 0.95 + c * 0.16, 0, 1) * (1 - t) ** 0.6
+        out[f"ripple_{i}"] = lay(paint(0.5 + 0.62 * lit, al, DEW))
+
+    w, rng = 210, np.random.default_rng(23)
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    rings = around(8, 8, 30, 0, 0.33, 0, 0.5) + around(12, 27, 34, 0, 0.27) + around(16, 50, 36, 0, 0.22, 0, 0.5)
+    tips = around(24, 82, 15, 1.1, 0.27, 0.5)
+    im = Image.new("L", (w * 2 * SS, w * 2 * SS))
+    dr = ImageDraw.Draw(im)
+    for k in range(11):
+        q, x, y, wd = (k + rng.uniform(0.2, 0.8)) / 11 * math.tau, 0.0, 0.0, rng.uniform(1.4, 2.3)
+        for j in range(17):
+            q += rng.uniform(-0.38, 0.38)
+            nx, ny = x + math.cos(q) * 5.4, y + math.sin(q) * 5.4
+            dr.line([((x + w / 2) * 2 * SS, (y + w / 2) * 2 * SS), ((nx + w / 2) * 2 * SS, (ny + w / 2) * 2 * SS)], fill=255, width=max(1, int(wd * (1 - j / 18) * 2 * 2 * SS)))
+            x, y = nx, ny
+    split = np.asarray(im, np.float32) / 255
+    cut = np.maximum(carve(rings, w, 1.5), carve(tips, w, 1.0)) * worn(w, 25, 0.14, 0.42)
+    groove = np.maximum(split * smooth(12, 30, r), cut) * smooth(102, 88, r)
+    bowl = smooth(26, 6, r)
+    heave = blur(noise(r.shape, (26, 26), 24) * smooth(80, 34, r) * smooth(14, 26, r), 3) + np.exp(-(((r - 27) / 6) ** 2)) * 0.9
+    soot = lay(np.dstack([np.full((*r.shape, 3), (0.045, 0.028, 0.024), np.float32), np.clip(smooth(74, 10, r + 26 * (noise(r.shape, (20, 20), 26) - 0.5)) * 0.62, 0, 1)]))
+    out["lotus_0"] = over(soot, lay(relief(np.maximum(groove, bowl * 0.9), heave, 0.72, 1.15)))
+    out["lotus_1"] = lay(ember(np.maximum.reduce([split * smooth(96, 20, r) * smooth(8, 20, r), cut * smooth(100, 50, r), bowl * 0.75]), 1.0, FIRE))
+    return out
+
+
+def motes():
+    """แสงวาบที่หัวคทา และกลีบบัวปลิว (เกมย้อมสี)"""
+    X, Y = grid(64, 64)
+    r = np.hypot(X, Y)
+    ray = lambda p, q: np.exp(-np.abs(p) / 7.5) * np.exp(-((q / 0.75) ** 2))
+    d = (X + Y) / 1.414, (X - Y) / 1.414
+    al = np.clip(np.exp(-((r / 3.2) ** 2)) + 0.45 * np.exp(-((r / 9) ** 2)) + ray(X, Y) + ray(Y, X) + 0.45 * (ray(d[0] * 1.6, d[1]) + ray(d[1] * 1.6, d[0])), 0, 1)
+    X2, Y2 = grid(16, 16)
+    pet = blur(shapes(16, 16, [flame(-5.5, 0, 0, 12, 0.3, fat=0.3)]), 0.2)
+    shade = np.clip(0.62 + 0.05 * (X2 + 6) + 0.05 * Y2, 0, 1)
+    return {"glint_0": np.dstack([np.ones((*X.shape, 3), np.float32), al]), "petal_0": np.dstack([np.repeat(shade[:, :, None], 3, 2).astype(np.float32), pet])}
+
+
+def mage(a):
+    out = {**fires(), **grounds(), **motes(), **star(a.relics), **{k: v for k, v in mane().items() if k.startswith("shock")}}
+    for name, (path, stops, shots, keep) in STAFF.items():
+        for d in range(8):
+            for i, now in enumerate(shots):
+                out[f"{name}{d}_{i}"] = wake(path, d, now, keep, stops)
+    for f in sorted(Path(a.relics).glob("*.png")):
+        if not f.stem.startswith("rockstar"):
+            out[f.stem] = relic(a.relics, f.stem)
+    return out
+
+
 SETS = {
+    "mage": mage,
     "knight": lambda a: {**blades(), **scratch(), **crack(), **mane(), **skid(), **spirits(a.spirits)},
     "hit": lambda a: {**impact(6, "hit"), **impact(12, "boom", 38), **rocks(), **dust(), **spark(), **yant()},
 }
@@ -473,6 +739,7 @@ def main():
     ap.add_argument("--out", default="assets/rpg/fx")
     ap.add_argument("--only", default="")
     ap.add_argument("--spirits", default="E:/rpg-build/out/c2/spirits", help="โฟลเดอร์ภาพจาก spirits.py")
+    ap.add_argument("--relics", default="E:/rpg-build/out/c2/relics", help="โฟลเดอร์ภาพจาก relics.py (ชุด mage)")
     ap.add_argument("--quality", type=int, default=84)
     ap.add_argument("--preview", default="", help="บันทึกแผ่นบนพื้นหญ้าไว้ตรวจ (ต่อท้ายชื่อชุด)")
     a = ap.parse_args()
