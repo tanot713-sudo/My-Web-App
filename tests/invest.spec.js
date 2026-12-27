@@ -1535,6 +1535,18 @@ test('InvestCalc.parseHistoricalClose: ราคาปิดล่าสุด�
 });
 
 test.describe('แท็บ #scan', () => {
+  test('รายชื่อ SET50 ครบ 50 ไม่ซ้ำ และทุกตัวมีข้อมูลบริษัท + ปัจจัยหมวดสองภาษา', () => {
+    const read = (f) => require('fs').readFileSync(path.join(__dirname, '..', f), 'utf8');
+    const stock = read('invest-stock.js');
+    const obj = (name) => new Function('return {' + stock.split(`var ${name} = {`)[1].split('\n  };')[0] + '}')();
+    const list = new Function('return ' + read('invest-scan.js').match(/th: (\[[^\]]*\])/)[1])();
+    expect(new Set(list).size).toBe(50);
+    expect(list.length).toBe(50);
+    for (const [info, factors] of [['COMPANY_INFO', 'SECTOR_FACTORS'], ['COMPANY_INFO_EN', 'SECTOR_FACTORS_EN']]) {
+      const c = obj(info), f = obj(factors);
+      expect(list.filter((sym) => !c[sym] || !f[c[sym].sector])).toEqual([]);
+    }
+  });
   async function openScan(page, hash = '#scan') {
     const errors = await prepare(page);
     const seen = await mockProxy(page, (u) => {
