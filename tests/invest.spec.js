@@ -2895,7 +2895,27 @@ test.describe('ขายหุ้น: สูตร', () => {
     expect(C.sellRow(f({ avg: 1 }), H, [], 1).row.en).toBe(37.5); // รู้ทุนจริงแล้วไม่ใช้ค่าที่ส่งมา
   });
 });
+test.describe('วันที่ขาย: สูตร', () => {
+  const C = require('../invest-calc.js'), day = (d) => Date.parse(d + 'T14:10:00+07:00');
+  const H = [{ sym: 'PTT', shares: 10, cost: 30, ts: day('2026-09-15') }, { sym: 'PTT', shares: 10, cost: 40, ts: day('2026-09-01') }];
+  const run = (date, j = [], h = H) => C.sellRow({ sym: 'PTT', qty: 5, price: 50, date }, h, j, BUY_NOW + 4321);
+  test('วันอยู่ใน ts แบบเดียวกับกล่องซื้อ ไม่ซ้ำกับแถวเดิม · ไม่ส่งวัน = ตอนนี้ · อนาคต/ก่อนล็อตแรก/รูปแบบผิด = date', () => {
+    expect(run('2026-09-20').row.ts).toBe(C.buyTs('2026-09-20', BUY_NOW + 4321, [])); expect(C.thaiDate(run('2026-09-20').row.ts)).toBe('2026-09-20');
+    const j = [run('2026-09-20').row]; expect(run('2026-09-20', j).row.ts).toBe(j[0].ts + 1);
+    expect(run('2026-10-03').row.ts).toBe(BUY_NOW + 4321); expect(run(undefined).row.ts).toBe(BUY_NOW + 4321);
+    expect(run('2026-09-01').err).toBeUndefined();
+    for (const d of ['2026-08-31', '2026-10-04', '', '1/9/2026']) expect(run(d).err, d).toBe('date');
+  });
+  test('วันแรกที่ขายได้: หุ้นที่ลงไว้วันเสาร์ถอยไปวันศุกร์ · ทองไม่ถอย · มีล็อตที่ไม่รู้วัน = ไม่กัน · ts อนาคต = วันนี้', () => {
+    expect(C.sellFrom('PTT', H, 'stockTh', BUY_NOW)).toBe('2026-09-01');
+    expect(C.sellFrom('PTT', [{ sym: 'PTT', shares: 1, cost: 1, ts: BUY_NOW }], 'stockTh', BUY_NOW)).toBe('2026-10-02');
+    expect(C.sellFrom('bar', [{ type: 'bar', weight: 1, amt: 1, ts: BUY_NOW }], 'gold', BUY_NOW)).toBe('2026-10-03');
+    expect(C.sellFrom('bar', [{ type: 'bar', weight: 1, amt: 1, ts: BUY_NOW + 9e9 }], 'gold', BUY_NOW)).toBe('2026-10-03');
+    expect(C.sellFrom('PTT', H.concat([{ sym: 'PTT', shares: 1, cost: 1 }]), 'stockTh', BUY_NOW)).toBeNull();
+  });
+});
 test.describe('ขายหุ้น: กล่อง', () => {
+  const FRI = Date.parse('2026-10-02T14:00:00+07:00'); // วันนี้เสาร์ → ขายหุ้นตั้งต้นที่วันศุกร์
   const HOLD = [{ sym: 'PTT', shares: 100, cost: 30, ts: 1, note: 'keep' }, { sym: 'AOT', shares: 5, cost: 60, ts: 2 }, { sym: 'PTT', shares: 300, cost: 40, ts: 3 }];
   const JR = [{ sym: 'AOT', en: 1, ex: 2, sh: 3, pl: 3, ts: 9, extra: 'x' }];
   async function open(page, data, url = '?sym=PTT#th') {
@@ -2920,9 +2940,9 @@ test.describe('ขายหุ้น: กล่อง', () => {
     const h = await rows(page, 'thstock'), j = await rows(page, 'thjournal');
     expect(h).toEqual([{ ...HOLD[0], shares: 75 }, HOLD[1], { ...HOLD[2], shares: 225 }]);
     expect(j.length).toBe(2); expect(j[0]).toEqual(JR[0]);
-    expect(Object.keys(j[1])).toEqual(['sym', 'en', 'ex', 'sh', 'pl', 'ts']); expect(j[1]).toEqual({ sym: 'PTT', en: 37.5, ex: 50, sh: 100, pl: 1250, ts: BUY_NOW });
+    expect(Object.keys(j[1])).toEqual(['sym', 'en', 'ex', 'sh', 'pl', 'ts']); expect(j[1]).toEqual({ sym: 'PTT', en: 37.5, ex: 50, sh: 100, pl: 1250, ts: FRI });
     await expect(page.locator('#heldStrip')).toContainText('300'); await expect(page.locator('#heldStrip')).toContainText('฿37.50');
-    await page.goto('/invest-trade-journal.html#th'); await expect(page.locator('#jBox tr[data-ts="' + BUY_NOW + '"]')).toContainText('+฿1,250');
+    await page.goto('/invest-trade-journal.html#th'); await expect(page.locator('#jBox tr[data-ts="' + FRI + '"]')).toContainText('+฿1,250');
     expect(errors).toEqual([]);
   });
   test('ขายหมดด้วยปุ่มเดียว: หุ้นหายจากที่ถือ ปุ่มขายหาย · หุ้นนอกลงคีย์ globaljournal ที่ยังไม่มี', async ({ page }) => {
@@ -2930,7 +2950,7 @@ test.describe('ขายหุ้น: กล่อง', () => {
     await page.click('#stkSell'); await page.click('[data-all]'); await page.fill('#sellPrice', '140');
     await expect(page.locator('#buySum .dn')).toHaveText('\u2212$5'); await page.click('#sellSave');
     await expect(page.locator('#stkSell')).toBeHidden(); await expect(page.locator('#heldCard')).toBeHidden(); await expect(page.locator('#heldStrip')).toBeHidden(); await expect(page.locator('#pfAddThis')).toBeVisible();
-    expect(await rows(page, 'globalstock')).toEqual([]); expect(await rows(page, 'globaljournal')).toEqual([{ sym: 'AAPL', en: 150, ex: 140, sh: 0.5, pl: -5, ts: BUY_NOW }]);
+    expect(await rows(page, 'globalstock')).toEqual([]); expect(await rows(page, 'globaljournal')).toEqual([{ sym: 'AAPL', en: 150, ex: 140, sh: 0.5, pl: -5, ts: FRI }]);
     expect(await rows(page, 'thstock')).toEqual(HOLD); expect(await raw(page, 'thjournal')).toBeNull();
   });
   test('ขายเกิน/ไม่ใส่จำนวน = ไม่บันทึกอะไร · อีกแท็บขายไปก่อน = ใช้จำนวนล่าสุดตอนกดบันทึก', async ({ page }) => {
@@ -2954,6 +2974,71 @@ test.describe('ขายหุ้น: กล่อง', () => {
     await expect(page.locator('#buyMsg')).toHaveText('ใส่ทุนเฉลี่ยต่อหุ้นให้มากกว่า 0'); await page.fill('#sellAvg', '20');
     await failOn(page, 'thjournal'); await page.click('#sellSave'); await expect(page.locator('#buyMsg')).toContainText('บันทึกไม่ได้');
     expect([await raw(page, 'thstock'), await raw(page, 'thjournal')]).toEqual(a);
+  });
+  const DAY = (d) => Date.parse(d + 'T14:10:00+07:00');
+  const LOTS = [{ sym: 'PTT', shares: 100, cost: 30, ts: DAY('2026-09-02'), note: 'keep' }, { sym: 'AOT', shares: 5, cost: 60, ts: DAY('2026-08-03') }, { sym: 'PTT', shares: 300, cost: 40, ts: DAY('2026-09-16') }];
+  const both = async (page, k = 'thstock', j = 'thjournal') => [await raw(page, k), await raw(page, j)];
+  test('วันที่ขาย: ตั้งต้นวันทำการล่าสุด · เสาร์อาทิตย์/อนาคต/ก่อนล็อตแรกกดไม่ได้ · เปลี่ยนวัน = ราคาปิดของวันนั้น · ลง ts ของวันนั้น', async ({ page }) => {
+    const errors = await open(page, { thstock: LOTS, thjournal: JR }); await page.click('#stkSell');
+    const px = page.locator('#sellPrice'), lab = page.locator('#buyPx');
+    await expect(page.locator('#buyOn b')).toHaveText('2 ต.ค. 69'); await expect(px).toHaveValue('47.5'); await expect(lab).toHaveText('ราคาปิด 2 ต.ค. 69');
+    await page.click('#buyOn'); await expect(page.locator('#sellQty')).toBeHidden();
+    await expect(page.locator('#buyDlg [data-d="2026-10-03"]')).toBeDisabled(); await expect(page.locator('#buyDlg [data-d="2026-10-05"]')).toBeDisabled();
+    await page.click('#buyDlg [data-mon="-1"]'); await expect(page.locator('#buyDlg [data-mon="-1"]')).toBeDisabled();
+    await expect(page.locator('#buyDlg [data-d="2026-09-01"]')).toBeDisabled(); await expect(page.locator('#buyDlg [data-d="2026-09-05"]')).toBeDisabled(); await expect(page.locator('#buyDlg [data-d="2026-09-02"]')).toBeEnabled();
+    await expect(page.locator('#buyDlg .mark')).toHaveCount(2);
+    await page.click('#buyDlg [data-d="2026-09-10"]'); await expect(page.locator('#buyOn')).toBeFocused();
+    await expect(px).toHaveValue('45.3'); await expect(lab).toHaveText('ราคาปิด 10 ก.ย. 69');
+    await page.fill('#sellQty', '100'); await page.click('#sellSave'); await expect(page.locator('#buyDlg')).toBeHidden();
+    expect((await rows(page, 'thjournal'))[1]).toEqual({ sym: 'PTT', en: 37.5, ex: 45.3, sh: 100, pl: (45.3 - 37.5) * 100, ts: Date.parse('2026-09-10T14:00:00+07:00') });
+    await page.goto('/invest-trade-journal.html#th'); await expect(page.locator('#jBox')).toContainText('10 ก.ย. 69'); expect(errors).toEqual([]);
+  });
+  test('พิมพ์ราคาเอง: ป้ายที่มาของราคาหาย เปลี่ยนวันแล้วไม่ทับ · ลบราคาทิ้งแล้วเปลี่ยนวัน = เติมให้ใหม่', async ({ page }) => {
+    await open(page, { thstock: LOTS }); await page.click('#stkSell'); await expect(page.locator('#buyPx')).toHaveText('ราคาปิด 2 ต.ค. 69');
+    await page.fill('#sellPrice', '50'); await expect(page.locator('#buyPx')).toHaveText('');
+    const go = async (d) => { await page.click('#buyOn'); await page.click('#buyDlg [data-d="' + d + '"]'); };
+    await go('2026-10-01'); await expect(page.locator('#sellPrice')).toHaveValue('50'); await expect(page.locator('#buyPx')).toHaveText('');
+    await page.fill('#sellPrice', ''); await go('2026-10-02'); await expect(page.locator('#sellPrice')).toHaveValue('47.5'); await expect(page.locator('#buyPx')).toHaveText('ราคาปิด 2 ต.ค. 69');
+  });
+  test('ยกเลิกหลังขาย: ทั้งสองคีย์กลับเป็นข้อความเดิมทุกตัวอักษร หน้าวาดใหม่ · กดซ้ำไม่มีผลสองรอบ', async ({ page }) => {
+    const errors = await open(page, { thjournal: JR }); // ข้อความเดิมมีเว้นวรรค/รูปแบบตัวเลขที่ JSON.stringify ไม่เขียนแบบนี้
+    await page.evaluate((h) => localStorage.setItem('tanot:invest:thstock', JSON.stringify(h, null, 1).replace('"shares": 100', '"shares": 100.0')), LOTS);
+    await page.reload(); await expect(page.locator('#stkSell')).toBeVisible(); const a = await both(page);
+    await page.click('#stkSell'); await page.click('[data-all]'); await page.fill('#sellPrice', '50'); await page.click('#sellSave'); await expect(page.locator('#stkSell')).toBeHidden();
+    await page.evaluate(() => { window.__w = 0; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k) { if (/thstock|thjournal/.test(k)) window.__w++; return s.apply(this, arguments); }; const b = document.querySelector('.toast-act'); b.click(); b.click(); });
+    await expect(page.locator('.toast')).toHaveText('ยกเลิกการขาย PTT แล้ว'); expect(await both(page)).toEqual(a); expect(await page.evaluate(() => window.__w)).toBe(2);
+    await expect(page.locator('#stkSell')).toBeVisible(); await expect(page.locator('#heldStrip')).toContainText('400'); expect(errors).toEqual([]);
+  });
+  test('ยกเลิกด้วยคีย์บอร์ด: Enter ซ้ำตอนบันทึกไม่โดนปุ่ม · Tab ครั้งเดียวถึงปุ่ม · สมุดเทรดที่ยังไม่เคยมีกลับไปไม่มี', async ({ page }) => {
+    await open(page, { thstock: LOTS }); const a = await both(page); expect(a[1]).toBeNull();
+    await page.click('#stkSell'); await page.fill('#sellPrice', '50'); await page.fill('#sellQty', '100'); await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
+    await expect(page.locator('.toast')).toContainText('ขาย PTT'); expect((await rows(page, 'thjournal')).length).toBe(1);
+    await page.keyboard.press('Tab'); await expect(page.locator('.toast-act')).toBeFocused(); await page.keyboard.press('Enter');
+    expect(await both(page)).toEqual(a); await expect(page.locator('#stkSell')).toBeFocused();
+  });
+  for (const [k, change] of [
+    ['ซื้อเพิ่ม/แท็บอื่นแก้ที่ถือ', () => { const k = 'tanot:invest:thstock', x = JSON.parse(localStorage.getItem(k)); x.push({ sym: 'PTT', shares: 1, cost: 50, ts: 77 }); localStorage.setItem(k, JSON.stringify(x)); }],
+    ['สมุดเทรดเปลี่ยน', () => localStorage.setItem('tanot:invest:thjournal', '[]')]])
+    test('ยกเลิกหลัง' + k + ' = ไม่เขียนทับ บอกเหตุผล', async ({ page }) => {
+      await open(page, { thstock: LOTS, thjournal: JR }); await page.click('#stkSell'); await page.fill('#sellQty', '100'); await page.fill('#sellPrice', '50'); await page.click('#sellSave');
+      await expect(page.locator('.toast-act')).toBeVisible(); await page.evaluate(change); const now = await both(page);
+      await page.click('.toast-act'); await expect(page.locator('.toast')).toHaveText('ยกเลิกไม่ได้ รายการเปลี่ยนไปหลังขาย'); await expect(page.locator('.toast-act')).toHaveCount(0); expect(await both(page)).toEqual(now);
+    });
+  for (const k of ['thstock', 'thjournal']) test('ยกเลิกแล้วเขียน ' + k + ' ไม่ได้ = ทั้งสองคีย์คงเป็นหลังขาย · พื้นที่ว่างแล้วกดใหม่ได้', async ({ page }) => {
+    await open(page, { thstock: LOTS, thjournal: JR }); const a = await both(page);
+    await page.click('#stkSell'); await page.fill('#sellQty', '100'); await page.fill('#sellPrice', '50'); await page.click('#sellSave'); await expect(page.locator('.toast-act')).toBeVisible();
+    const sold = await both(page); await page.evaluate(() => { window.__s = Storage.prototype.setItem; }); await failOn(page, k);
+    await page.click('.toast-act'); await expect(page.locator('.toast')).toContainText('ยกเลิกไม่ได้ พื้นที่ในเครื่องเต็ม'); expect(await both(page)).toEqual(sold);
+    await page.evaluate(() => { Storage.prototype.setItem = window.__s; }); await page.click('.toast-act'); expect(await both(page)).toEqual(a);
+  });
+  test('ปุ่มยกเลิกอยู่ 12 วินาที ชี้/โฟกัสค้างไว้ไม่หาย · สูงพอให้นิ้วกด · ข้อความแจ้งอื่นยังหายเร็วเท่าเดิม', async ({ page }) => {
+    await open(page, { thstock: LOTS }); await page.clock.install({ time: BUY_NOW });
+    const sellOne = async () => { await page.click('#stkSell'); await page.fill('#sellQty', '1'); await page.fill('#sellPrice', '50'); await page.click('#sellSave'); };
+    await sellOne(); const b = await page.locator('.toast-act').boundingBox(); expect(b.height).toBeGreaterThanOrEqual(40);
+    await page.clock.runFor(11000); await expect(page.locator('.toast-act')).toBeVisible(); await page.clock.runFor(1500); await expect(page.locator('.toast')).toHaveCount(0);
+    await sellOne(); await page.locator('.toast-act').focus(); await page.clock.runFor(30000); await expect(page.locator('.toast-act')).toBeVisible();
+    await page.evaluate(() => document.activeElement.blur()); await page.clock.runFor(2500); await expect(page.locator('.toast')).toHaveCount(0);
+    await page.evaluate(() => { window.tanotToast('x', 'ok'); }); await page.clock.runFor(2700); await expect(page.locator('.toast')).toHaveCount(0);
   });
   test('จอแรก 390px: ราคา คำตอบ ที่ถือ กำไร ปุ่มซื้อ/ขาย อยู่ครบก่อนแถบล่าง · เหตุผลพับไว้กดแล้วกาง', async ({ page }) => {
     await open(page, { thstock: HOLD });
@@ -3076,6 +3161,24 @@ test.describe('ขายทอง Bitcoin กองทุน: หน้า', () 
       await page.click('[data-all]'); await failOn(page, hold); await page.click('#sellSave'); await expect(page.locator('#buyMsg')).toContainText('บันทึกไม่ได้');
       expect([await raw(page, hold), await raw(page, jr)]).toEqual(a);
     });
+  for (const [k, url, btn, hold, jr] of [['Bitcoin', 'invest-bitcoin.html', '#btcSell', 'btc', 'btcjournal'], ['ทอง', 'invest-gold.html#gold', '#goldSell', 'gold', 'otherjournal'], ['กองทุนไทย', 'invest-fund.html#th', '[data-sell="K-SET50"]', 'thaifund', 'otherjournal'], ['กองทุนต่างประเทศ', 'invest-fund.html#global', '#gl_lgBox [data-sell]', 'spfund', 'otherjournal']])
+    test(k + ': ตั้งต้นวันนี้ ลงวันเสาร์ย้อนหลังได้ · พิมพ์ราคาเอง = ป้ายหาย · ขายหมดแล้วยกเลิก = เหมือนก่อนขายทุกตัวอักษร', async ({ page }) => {
+      const errors = await open(page, url); const a = [await raw(page, hold), await raw(page, jr)];
+      await page.click(btn); await expect(page.locator('#buyOn b')).toHaveText('วันนี้ 3 ต.ค. 69');
+      await page.fill('#sellPrice', '50'); await expect(page.locator('#buyPx')).toHaveText('');
+      await page.click('#buyOn'); await expect(page.locator('#buyDlg [data-d="2026-10-04"]')).toBeDisabled(); await page.click('#buyDlg [data-mon="-1"]'); await page.click('#buyDlg [data-d="2026-09-26"]');
+      await expect(page.locator('#sellPrice')).toHaveValue('50'); await page.click('[data-all]'); await page.click('#sellSave'); await expect(page.locator('#buyDlg')).toBeHidden();
+      expect((await rows(page, jr)).pop().ts).toBe(Date.parse('2026-09-26T14:00:00+07:00'));
+      await page.click('.toast-act'); expect([await raw(page, hold), await raw(page, jr)]).toEqual(a); await expect(page.locator(btn)).toBeVisible(); expect(errors).toEqual([]);
+    });
+  test('ทอง/กองทุนไม่มีราคาย้อนหลัง: เลือกวันอื่น = เว้นว่าง ไม่เดา · กลับมาวันนี้ = เติมให้ · เปลี่ยนชนิดทองแล้ววันที่เลือกยังอยู่', async ({ page }) => {
+    await open(page, 'invest-gold.html#gold'); await page.click('#goldSell'); await expect(page.locator('#sellPrice')).toHaveValue('70850'); await expect(page.locator('#buyPx')).toHaveText('ราคาล่าสุด');
+    const go = async (d) => { await page.click('#buyOn'); await page.click('#buyDlg [data-d="' + d + '"]'); };
+    await go('2026-10-01'); await expect(page.locator('#sellPrice')).toHaveValue(''); await expect(page.locator('#buyPx')).toHaveText('ไม่มีราคาของวันนี้ในระบบ');
+    await page.selectOption('#sellType', 'jewelry'); await expect(page.locator('#buyOn b')).toHaveText('1 ต.ค. 69'); await go('2026-10-03'); await expect(page.locator('#sellPrice')).toHaveValue('4585.95');
+    await page.goto('/invest-fund.html#th'); await page.click('[data-sell="K-SET50"]'); await expect(page.locator('#buyPx')).toHaveText('ราคาวันที่ 1 ต.ค. 69');
+    await go('2026-10-02'); await expect(page.locator('#sellPrice')).toHaveValue(''); await go('2026-10-01'); await expect(page.locator('#sellPrice')).toHaveValue('12');
+  });
   test('พันธบัตร/สลาก: จอแรกบอกเงินรอบหน้า/งวดหน้า เงินต้นไม่รวมรุ่นที่ครบกำหนดแล้ว · ไม่มีปุ่มขาย', async ({ page }) => {
     await open(page, 'invest-gov-bond.html');
     await expect(page.locator('#nextBox .big')).toHaveText('฿1,500'); await expect(page.locator('#nextBox')).toContainText('1 ม.ค. 70'); await expect(page.locator('#heldStrip')).toContainText('฿100,000'); await expect(page.locator('#heldStrip')).toContainText('฿3,000');

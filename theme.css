@@ -454,6 +454,10 @@ body[data-layout]{margin:0;background:var(--ome-surface-0);color:var(--ome-text-
   font-weight:500;box-shadow:var(--ome-shadow-3)}
 :where([data-layout]) .toast.ok .ome-icon{color:var(--ome-ok)}
 :where([data-layout]) .toast.err .ome-icon{color:var(--ome-err)}
+:where([data-layout]) .toast:focus{outline:none}
+:where([data-layout]) .toast-act{flex:none;min-height:40px;margin:-4px -8px -4px 0;padding:0 var(--ome-sp-2);background:none;border:0;border-radius:var(--ome-radius-sm);
+  color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;touch-action:manipulation}
+:where([data-layout]) .toast-act:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 @media (prefers-reduced-motion: no-preference){
   :where([data-layout]) .toast{animation:ome-toast-in var(--ome-dur-3) var(--ome-ease)}
 }
