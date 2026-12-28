@@ -110,6 +110,9 @@
         .lp-stamp b { font-size: var(--ome-fs-lg); }
         .lp-stamp + h2 { font-size: var(--ome-fs-hero); font-weight: 700; }
         [data-theme="dark"] .lp-stamp { color: var(--lp-ink); }
+        /* กระดานลายมือ: ข้อมูลภาพเป็นเส้นเข้มพื้นขาวเสมอ (โน้ตเดิม/ตัวอ่าน) — โหมดมืดกลับสีเฉพาะที่แสดง */
+        .lp-pad { overflow: hidden; border: 2px solid var(--ome-line); border-radius: 12px; }
+        [data-theme="dark"] .lp-pad > canvas { filter: invert(.88) hue-rotate(180deg); }
         .hangul-stroke-svg svg { width: 100%; height: 100%; display: block; }
         .hangul-stroke-svg .jamo path { fill: var(--ome-accent-strong); }
         .hangul-stroke-svg .stroke-number path { fill: var(--ome-warn-ink); }
@@ -157,6 +160,7 @@
 
     <script src="lang-calc.js"></script>
     <script src="file-reader.js"></script>
+    <script src="ocr-vision.js"></script>
     <script src="fsrs.js"></script>
     <script src="learn-core.js"></script>
     <script src="media-models.js"></script>
