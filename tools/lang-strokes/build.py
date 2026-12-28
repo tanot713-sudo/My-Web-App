@@ -98,17 +98,20 @@ def main():
         lat[ch]=shifted(L,L,ch,'ı' if b=='i' else b,base)+accents(g,ch)
     # Ç: ตัวฐาน C + หางแบบเดียวกับ ç (เลื่อนตามกึ่งกลาง)
     g=G(L,'Ç'); refs['Ç']=g; lat['Ç']=shifted(L,L,'Ç','C',lat['C'])+run(g,rc.CEDILLA)
+    refs['ß']=get('ß'); lat['ß']=run(get('ß'),rc.ESZETT)
     # เวียดนาม
     vn={c:lat[c] for c in 'bcehiklmnoprstuvxyêô'}; own={c:run(get(c),r) for c,r in rc.VN.items()}; vn.update(own)
     g=refs['â']; vn['â']=shifted(L,L,'â','a',own['a'])+accents(g,'â')
     refs['ă']=g=G(V,'ă'); vn['ă']=shifted(V,L,'ă','a',own['a'])+accents(g,'ă')
     refs['đ']=g=G(V,'đ'); vn['đ']=shifted(V,L,'đ','d',own['d'])+run(g,rc.DBAR)
+    for c,b in (('ơ','o'),('ư','u')): refs[c]=g=G(V,c); vn[c]=[[(x+(g.box[0]-refs[b].box[0]),y) for x,y in s] for s in lat[b]]+run(g,rc.HORN[c])
     ru={}; rget=lambda c:refs.setdefault('ru'+c,G(C,c))
     for c,r in rc.CYR.items(): ru[c]=run(rget(c),r)
     for U,l in rc.CYR_SAME.items(): ru[U]=run(rget(U),rc.CYR[l],rget(l).box)
     for c,l in rc.CYR_LATIN.items(): ru[c]=lat[l]; rget(c)
     for c,l in (('ё','e'),('Ё','E')):
         g=rget(c); ru[c]=[[(x+(center(L,l)-center(C,c))*SC,y) for x,y in s] for s in lat[l]]+accents(g,c)
+    for c,l in (('й','и'),('Й','И')): g=rget(c); ru[c]=shifted(C,C,c,l,ru[l])+accents(g,c)
     kr=korean()
     return lat,vn,ru,kr,refs
 def korean():
@@ -120,7 +123,7 @@ def rnd(st): return [{'points':[[round(float(x),1),round(float(y),1)] for x,y in
 def write(path):
     lat,vn,ru,kr,_=main(); pick=lambda src,cs:{c:rnd(src[c]) for c in cs}
     az='abcdefghijklmnopqrstuvwxyz'; AZ=az+az.upper()
-    own={'de':'äöüÄÖÜ','fr':'éèêàçœÉÈÊÀÇŒ','it':'àèéìòùÀÈÉÌÒÙ','es':'ñáéíóúÑÁÉÍÓÚ','pt':'ãõçâéóÃÕÇÂÉÓ'}
+    own={'de':'äöüßÄÖÜ','fr':'éèêàçœÉÈÊÀÇŒ','it':'àèéìòùÀÈÉÌÒÙ','es':'ñáéíóúÑÁÉÍÓÚ','pt':'ãõçâéóÃÕÇÂÉÓ'}
     acc=''.join(sorted({c for v in own.values() for c in v}))
     sets={'LATIN':pick(lat,AZ),'ACCENT':pick(lat,acc),'VN':pick(vn,rc.VN_OWN),'RU':pick(ru,sorted(ru)),'KR':pick(kr,kr)}
     sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI); ar,la,_=arabic_lao(SRC,G,run,dot); sets['AR']=pick(ar,ar); sets['LA']=pick(la,la); mm=myanmar(SRC,rdp); sets['MM']=pick(mm,mm)
