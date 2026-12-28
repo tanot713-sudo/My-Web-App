@@ -1288,14 +1288,14 @@ def rent(ln, wd, seed, size):
 
 def badlands(a):
     """Red Cliff Yaksha: หน้ายักษ์ทวารบาลสลักในรอยแตก (yak) รอยผ่าผา (rent) แผ่นผาแดงผุด (cliff) ทางกระบอง (maul)"""
+    import fx_bosses as fb
+
     out = {k: relic(a.relics, k) for k in ("cliff_0", "cliff_1", "cliff_2", "cliff_3")}
 
     w = 176  # หน้ายักษ์มองตรง ยืดแนวตั้งชดเชยพื้นที่แบนครึ่งหนึ่ง
-    X, Y = grid(w, w)
-    r = np.hypot(X, Y)
     both = lambda ps: [*ps, *[[(-x, y) for x, y in p] for p in ps]]
     oval = lambda cx, cy, rx, ry, k=0.0: [(cx + rx * math.cos(q) - k * ry * math.sin(q), cy + ry * math.sin(q)) for q in np.linspace(0, math.tau, 40)]
-    brow = both([flame(9, -13, -0.42, 47, -0.9, fat=0.2), flame(26, -26, -0.85, 27, -1.0, fat=0.2)])
+    brow = both([flame(5, -4, -0.36, 50, -0.9, fat=0.17), flame(26, -24, -0.85, 27, -1.0, fat=0.2)])
     eyes = both([oval(23, 1, 14.5, 10.5, -0.35)])
     pupil = both([oval(21, 1.5, 6.2, 7.2)])
     nose = [[(-5, -10), (5, -10), (8, 13), (17, 20), (13, 28), (0, 31), (-13, 28), (-17, 20), (-8, 13)]]
@@ -1306,16 +1306,12 @@ def badlands(a):
     teeth = [[(x - 4, 42), (x + 4, 42), (x + 3.4, 50), (x - 3.4, 50)] for x in (-17, -8.5, 0, 8.5, 17)]
     mane_ = both([flame(48 * math.cos(q) + 4, 44 * math.sin(q) + 4, q + 0.25, ln, 1.0, fat=0.26) for q, ln in ((-0.62, 25), (-0.2, 28), (0.22, 27), (0.62, 24), (1.02, 20))])
     crown = [flame(0, -29, -math.pi / 2, 47, 0, fat=0.25), *both([flame(12, -31, -1.25, 31, 0.7, fat=0.24), flame(25, -34, -0.98, 26, 0.9, fat=0.24)])]
-    line = np.maximum.reduce([carve(q, w, k) for q, k in ((brow, 1.6), (eyes, 1.6), (nose, 1.2), (lip, 1.7), (mane_, 1.3), (crown, 1.5))])
-    inner = np.maximum.reduce([blur(shapes(w, w, q), 0.4) for q in (pupil, hole)])
-    maw = blur(shapes(w, w, lip), 0.5) * (1 - blur(shapes(w, w, teeth + tusk), 0.3))
-    line = np.maximum(line * (1 - blur(shapes(w, w, tusk), 0.3)), np.maximum(carve(tusk, w, 1.4), carve(teeth, w, 0.9) * 0.8))
-    solid = np.maximum(line, inner)
-    keep = smooth(80, 74, r)
-    g = np.maximum(solid * np.maximum(worn(w, 421, 0.02, 0.24), 0.55), maw * 0.75) * keep
-    heave = np.maximum.reduce([blur(shapes(w, w, q), 2.2) * k for q, k in ((nose, 1.0), (brow, 0.7), (both([oval(33, 22, 13, 11)]), 0.9), (tusk, 0.9))]) * keep
-    out["yak_0"] = over(lay(black((smooth(80, 52, r) * 0.6 + maw * 0.3) * keep)), lay(relief(g, heave, 0.72, 1.2)))
-    out["yak_1"] = lay(ember(np.maximum(solid, maw * 0.5) * keep, 1.0, BLOOD, 0.56, 0.3))
+    face = [oval(0, 12, 50, 56)]
+    cheek = both([flame(24, 30, -0.1, 24, -1.2, fat=0.24), flame(26, 22, -0.55, 21, -1.2, fat=0.22)])
+    lid = both([flame(7, 5, -0.5, 36, 1.0, fat=0.2)])
+    third = [flame(0, -20, -math.pi / 2, 24, 0, fat=0.26)]
+    jowl = both([flame(50 * math.cos(q), 46 * math.sin(q) + 6, q + 0.2, 26, 0.9, fat=0.28) for q in (-0.9, -0.45, 0.0, 0.45, 0.9)])
+    out |= fb.inlay("yak", w, 79, [(jowl, fb.CHAD, 0.6), (mane_, fb.KABANG, 0.58), (crown, fb.CHAD, 0.7), (face, BLOOD, 0.34), (lip, fb.KABANG, 0.42), ([[(x * 0.93, 52 + (y - 52) * 0.8) for x, y in lip[0]]], fb.CHAD, 0.1), (teeth, fb.KABANG, 0.76), (tusk, fb.KABANG, 0.86), (nose, fb.CHAD, 0.66), (hole, fb.CHAD, 0.1), (cheek, fb.CHAD, 0.74), (lid, fb.CHAD, 0.12), (third, fb.KABANG, 0.7), (eyes, fb.KABANG, 0.84), (pupil, fb.CHAD, 0.2), (brow, fb.KABANG, 0.66)], 421)
 
     c = rent(176, 7.5, 431, (196, 90))
     wide = blur(c, 1.6)
@@ -1330,14 +1326,20 @@ def badlands(a):
 
 def common(a):
     """ท่ากลางของบอสทุกตัว: ทุบสะท้านดิน (quake = ดอกกนกแตกในวง 80) กวาดล้างไพรี (score, reap) และศาสตราปักดินของคลังอาวุธ (blade)"""
+    import fx_bosses as fb
+
     out = {k: relic(a.relics, k) for k in ("blade_0", "blade_1", "blade_2")}
+    ice = np.zeros((100 * 2 * SS, 76 * 2 * SS, 4), np.float32)  # ถูกแช่แข็ง: ผลึกน้ำแข็งล้อมขาถึงเอว เห็นตัวด้านบน
+    for name, x, y, k in (("rime_1", -13, -2, 0.62), ("rime_3", 14, -1, 0.62), ("rime_2", -7, 4, 0.62), ("rime_1", 9, 5, 0.42), ("rime_3", 0, 7, 0.5)):
+        one = Image.open(Path(a.relics) / f"{name}.png").convert("RGBa")
+        one = np.asarray(one.resize((int(one.width * k), int(one.height * k)), Image.LANCZOS).convert("RGBA"), np.float32) / 255
+        full, y0, x0 = np.zeros_like(ice), ice.shape[0] // 2 + y * 2 * SS - one.shape[0] // 2, ice.shape[1] // 2 + x * 2 * SS - one.shape[1] // 2
+        full[y0 : y0 + one.shape[0], x0 : x0 + one.shape[1]] = one * (1, 1, 1, 0.86)
+        ice = over(ice, full)
+    out["ice_0"] = ice
     w = 176
-    r = np.hypot(*grid(w, w))
-    petals = around(8, 16, 46, 0.8, 0.3, 0.1)
-    rays = around(16, 34, 42, 0.3, 0.07, 0.05, 0.5)
-    g = np.maximum.reduce([carve(petals, w, 1.6), carve(around(16, 57, 20, -0.9, 0.28, -0.3), w, 1.2), blur(shapes(w, w, rays), 0.3) * 0.85, smooth(11, 5, r)]) * smooth(79, 75, r) * np.maximum(worn(w, 406, 0.04, 0.28), 0.45)
-    out["quake_0"] = over(lay(black(blur(g, 6) * 0.8)), lay(relief(g, blur(shapes(w, w, petals), 2.2) * 0.8, 0.74, 1.15)))
-    out["quake_1"] = lay(ember(g, 1.0, BLOOD, 0.5, 0.3))
+    petals = around(8, 22, 34, 0.7, 0.3, 0.1), around(8, 20, 26, -0.7, 0.3, -0.1, 0.5)
+    out |= fb.inlay("quake", w, 79, [*fb.hem(79, BLOOD, 24, 0.5), *fb.girdle(w, 55, fb.CHAD, 38), (fb.hoop(w, 0, 51), fb.CHAD, 0.26), (petals[1], fb.KABANG, 0.6), (petals[0], fb.CHAD, 0.72), *fb.lotus(fb.CHAD, 0.62)], 406)
 
     w = 252  # กวาดล้างไพรี: ร่องกระบองสามชุดวนออกจากตัว ปลายแตกเป็นกนก อยู่ในวง 122 หน่วย
     X, Y = grid(w, w)
@@ -1356,9 +1358,7 @@ def common(a):
         for t in (0.3, 0.46, 0.62, 0.78, 0.94):
             q, rr = a0 + 1.75 * t, 62 + 44 * t**0.8 + 5
             tips.append(flame(math.cos(q) * rr, math.sin(q) * rr, q + 1.05, 10 + 13 * t * (1.25 - t), 1.0, fat=0.28))
-    g = np.maximum(blur(shapes(w, w, cut), 0.4) * np.maximum(worn(w, 441, 0.1, 0.36), 0.25), carve(tips, w, 1.3)) * smooth(122, 118, r)
-    out["score_0"] = over(lay(black(blur(g, 6) * 0.7)), lay(relief(g, None, 0.75, 1.15)))
-    out["score_1"] = lay(ember(g, 1.0, BLOOD, 0.5, 0.28))
+    out |= fb.inlay("score", w, 121, [*fb.hem(121, fb.CHAD, 32, 0.5), (cut, fb.CHAD, 0.7), (tips, fb.KABANG, 0.62), (around(20, 36, 26, 0.9, 0.25, 0.4), fb.CHAD, 0.62), *fb.girdle(w, 38, fb.CHAD, 28)], 441, 28)
 
     a0 = np.mod(-np.arctan2(Y, X), math.tau) / math.tau  # 0 = หัวคลื่น (ชี้ +X วิ่งตามเข็ม) ไล่ไปหาง
     reach = 0.62
@@ -1409,6 +1409,7 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--spirits", default="E:/rpg-build/out/c2/spirits", help="โฟลเดอร์ภาพจาก spirits.py")
     ap.add_argument("--relics", default="E:/rpg-build/out/c2/relics", help="โฟลเดอร์ภาพจาก relics.py, garuda.py, phantoms.py (ชุด mage, archer, rogue)")
+    ap.add_argument("--stones", default="E:/rpg-build/out/c2/boss2/stone", help="โฟลเดอร์ร่างหินทวารบาลจาก spirits.py --stone (ชุด boss_*)")
     ap.add_argument("--quality", type=int, default=84)
     ap.add_argument("--preview", default="", help="บันทึกแผ่นบนพื้นหญ้าไว้ตรวจ (ต่อท้ายชื่อชุด)")
     a = ap.parse_args()

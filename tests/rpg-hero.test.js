@@ -49,8 +49,8 @@ test("เอฟเฟกต์: ทุกชุดมีไฟล์ และ�
 });
 test("เอฟเฟกต์บอส: ทุกแผ่นมีเฟรมของตัวเองครบ (ชื่อซ้ำกันข้ามแผ่นได้ จึงตรวจทีละแผ่น)", () => {
   const n = (k, c) => Array.from({ length: c }, (_, i) => `${k}_${i}`), own = { snow: [...n("rime", 4), "reap_0"], desert: ["wing_0", ...n("plume", 2)], north: [...n("arm", 5), ...n("hand", 4)], swamp: ["coil_0", ...n("wave", 6), ...n("jet", 6)], volcano: [...n("wave", 6), ...n("jet", 6), ...n("fury", 6)], frost: [...n("floe", 4), ...n("wave", 6), "reap_0"], wastes: ["wing_0", ...n("plume", 2)], abyss: ["maw_0", "chak_0", "reap_0"], badlands: ["yak_0", "yak_1"] };
-  for (const [k, list] of Object.entries(own)) { const f = JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/boss_${k}.json`), "utf8")).frames; for (const x of [...list, ...(k === "badlands" ? [] : ["seal_0", "seal_1", "ring_0", "ring_1"]), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((d) => n("maul" + d, 4))]) assert.ok(f[x], `${k} ${x}`); }
-  const foe = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/fx/foe.json"), "utf8")).frames; for (const x of ["quake_0", "quake_1", "score_0", "score_1", "reap_0", ...n("blade", 3)]) assert.ok(foe[x], x);
+  for (const [k, list] of Object.entries(own)) { const f = JSON.parse(fs.readFileSync(path.join(__dirname, `../assets/rpg/fx/boss_${k}.json`), "utf8")).frames; for (const x of [...list, ...(k === "badlands" ? [] : ["seal_0", "seal_1", "ring_0", "ring_1"]), "guard_0", ...[0, 1, 2, 6, 7].map((d) => "warden_" + d), ...[0, 1, 2, 3, 4, 5, 6, 7].flatMap((d) => n("maul" + d, 4))]) assert.ok(f[x], `${k} ${x}`); }
+  const foe = JSON.parse(fs.readFileSync(path.join(__dirname, "../assets/rpg/fx/foe.json"), "utf8")).frames; for (const x of ["quake_0", "quake_1", "score_0", "score_1", "reap_0", ...n("blade", 3), "ice_0"]) assert.ok(foe[x], x);
   for (const s of Object.values(globalThis.RpgFx.AREA)) assert.ok(globalThis.RpgFx.SETS.includes(s), s);
 });
 test("ชื่อท่าและชื่ออาชีพ: ครบสองภาษา ไม่ซ้ำกัน · เสียงประจำท่าของท่าที่มีภาพแล้วครบ", () => {

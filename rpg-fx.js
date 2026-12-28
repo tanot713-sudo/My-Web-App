@@ -118,18 +118,20 @@
     // ค่าระหว่างจุดของตาราง [ms, ...]
     function lerp(P, t) { let i = 1; while (i < P.length - 1 && P[i][0] < t) i++; const a = P[i - 1], b = P[i], u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); }
     const maul = (set, w) => { if (GRIP[set]) play(set, "maul" + w.dir, w.x, w.y, 30, 2).setDepth(w.d + (DIR[w.dir][1] < 0 ? -1 : 1)); };
-    // ลายเรืองค่อยๆ ขึ้นบนพื้นในวงเตือน
-    function omen(set, name, x, y, k, ms) { const o = pic(set, name, x, y, k).setDepth(GROUND + 2).setBlendMode(ADD).setAlpha(0); sc.tweens.add({ targets: o, alpha: 0.62, duration: ms, ease: "Quad.easeIn" }); return o; }
-    // โครงของทุกท่า: ลายขึ้นในวง ถ่านรวมที่อาวุธ → ฟาดตามทางอาวุธจริงแล้ว blow(บอสตอนนี้, กลางวง, ขอบที่โดนจริง, ขนาดลายที่พอดีวง) · seal = [แผ่น, ชื่อลาย, รัศมีของลาย, ความร้อน]
+    // ดาวเพดานลงสีค่อยๆ ปรากฏบนพื้นใต้เนื้อแดงของวงเตือน
+    function omen(set, name, x, y, k, ms) { const o = pic(set, name, x, y, k).setDepth(GROUND + 0.1).setAlpha(0); sc.tweens.add({ targets: o, alpha: 0.85, duration: ms, ease: "Quad.easeIn" }); return o; }
+    // ดาวเพดานหลังฟาด: เนื้อสีหลุดก่อน ร่องในดินค้างต่อ
+    const inlaid = ([set, name], x, y, k, hold, gone) => { fade(pic(set, name + "_0", x, y, k).setDepth(GROUND), gone, hold); fade(pic(set, name + "_1", x, y, k).setDepth(GROUND + 0.1), gone * 0.67, hold * 0.72); };
+    // โครงของทุกท่า: ลายขึ้นในวง ถ่านรวมที่อาวุธ → ฟาดตามทางอาวุธจริงแล้ว blow(บอสตอนนี้, กลางวง, ขอบที่โดนจริง, ขนาดลายที่พอดีวง) · seal = [แผ่น, ชื่อลาย, รัศมีของลาย]
     const move = (set, seal, blow, late) => (who, to, R, ms) => {
       const rim = R * TILE * 0.9, k = rim / seal[2], w0 = who(), rune = omen(seal[0], seal[1] + "_1", to.x, to.y, k, ms), hush = gather(set, who, ms); soot(to, w0.x, w0.y + 2, 1, w0.d - 1);
       const stop = () => { hush(); rune.destroy(); };
-      return { stop, strike() { stop(); const w = who(); maul(set, w); wait(late || 48, () => { mark(seal[1], to.x, to.y, k, 860, seal[3] || 1, seal[0], 780); blow(w, to, rim, k); }); } };
+      return { stop, strike() { stop(); const w = who(); maul(set, w); wait(late || 48, () => { inlaid(seal, to.x, to.y, k, 860, 780); blow(w, to, rim, k); }); } };
     };
     // ของที่ผุดจากพื้นทีละชิ้น ค้างแล้วจมกลับ · list = [{x, y, d, k, i: แบบ, flip, at: ms}]
-    function erupt(set, name, list, hold) {
+    function erupt(set, name, list, hold, foot) {
       const T = { t: 0 }, end = hold + 460 + Math.max(...list.map((q) => q.at));
-      for (const q of list) q.o = pic(set, name + "_" + q.i, q.x, q.y, q.k).setFlipX(!!q.flip).setDepth(q.d).setVisible(false);
+      for (const q of list) q.o = pic(set, name + "_" + q.i, q.x, q.y, q.k).setOrigin(0.5, foot || 0.5).setFlipX(!!q.flip).setDepth(q.d).setVisible(false);
       sc.tweens.add({ targets: T, t: end, duration: end, onUpdate: () => list.forEach((q) => {
         const u = (T.t - q.at) / 110; if (u <= 0) return;
         const e = u < 1 ? 1 - (1 - u) ** 3 * (1 - 1.6 * u) : 1, out = Math.max(0, (T.t - hold - q.at) / 260);
@@ -151,16 +153,21 @@
     const chase = (to, rim, a0, ms, tint) => around(lite() ? 3 : 8, a0, (a, i, q) => { const p = spot(to, a, rim * 0.84); wait(ms * (1 - (1 - q) ** 0.6), () => { soot(to, p.x, p.y + 3, 0.95, p.d); boulders(p.x, p.y, p.d + 1, 2, 24, 30, 460, tint); }); });
     // ขนปีกปลิวออกจากกลางวง
     const plumes = (set, to, n, r, h, tint) => { if (!lite()) fling(Array.from({ length: n }, (_, i) => { const o = pic(set, "plume_" + (i % 2), to.x, to.y, 0.9).setDepth(to.d + 2); if (tint) o.setTint(tint); return { o, a: (i + Math.random()) / n * Math.PI * 2, r: r * (0.6 + Math.random() * 0.4), h: h * (0.5 + Math.random()), spin: (Math.random() - 0.5) * 8 }; }), to.x, to.y - 10, 820); };
-    // ร่างเงาของบอสเอง: ภาพท่าโจมตีของตัวมันย้อมทึบ
-    function shade(art, i, dir, x, y, d, tint, a, ms) {
-      const S = root.RpgSprites.BOSS[art], key = "mon_" + art; if (!S || !sc.textures.exists(key)) return null;
-      const o = sc.add.image(x, y, key, `${art}_atk_${dir}_${i}`).setOrigin(0.5, S.origin).setScale(S.scale * 1.6).setTintFill(tint).setAlpha(0).setDepth(d); sc.tweens.add({ targets: o, alpha: a, duration: 90 }); fade(o, 260, ms); return o;
-    }
     // ผลึก/มือ/อาวุธผุดในวงทุบ: ชิ้นใหญ่กลางวงค่อนไปหลัง ที่เหลือล้อม
     function grove(set, name, kinds, to, rim, n, tint) {
       const m = lite() ? Math.ceil(n / 2) : n, list = [{ x: to.x - 4, y: to.y - 12, d: to.d - 12, k: 1.15, i: 0, at: 0 }, ...around(m, 0.5, (a, i) => ({ ...spot(to, a, rim * (i % 2 ? 0.72 : 0.56)), i: (i * 2 + 1) % kinds, at: 30 + 22 * i }))];
       erupt(set, name, list, 520); if (tint) list.forEach((q) => q.o.setTint(tint));
       if (!lite()) for (const q of list) if (q.i % 2) wait(q.at + 30, () => soot(to, q.x, q.y + 3, 0.9, q.d + 1));
+    }
+    // ร่างหินทวารบาลของบอส: องค์ใหญ่ผุดหลังวงเยื้องไปฝั่งตรงข้ามตัวบอส ไม่บังทั้งบอสและผู้เล่น
+    function guard(set, w, to, rim, tint) {
+      const s = to.x < w.x ? -1 : 1, x = to.x + s * rim * 0.78, y = to.y - rim * 0.26, q = { x, y, d: to.d - rim * 0.26, k: 1.5, i: 0, flip: s > 0, at: 0 };
+      erupt(set, "guard", [q], 760, FOOT); if (tint) q.o.setTint(tint); soot(to, x - 22, y + 2, 1.3, q.d + 1); soot(to, x + 22, y + 2, 1.3, q.d + 1);
+    }
+    // องค์เล็กล้อมขอบวง หันหน้าออก ผุดไล่ตามหัวคลื่น (ทิศ 3 4 5 = พลิก 1 0 7)
+    function wardens(set, to, rim, a0, n, ms, tint) {
+      const list = around(lite() ? 4 : n, a0, (a, i, q) => { const d = ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8, flip = d > 2 && d < 6, p = spot(to, a, rim * 0.8); return { ...p, k: p.k * 1.7, i: flip ? (12 - d) % 8 : d, flip, at: ms * (1 - (1 - q) ** 0.6) }; });
+      erupt(set, "warden", list, 640, FOOT); if (tint) list.forEach((q) => q.o.setTint(tint));
     }
     // แขนควันพุ่งออกแปดทิศแล้วลากกลับ
     function reach(to, k, n, off, tint) {
@@ -180,88 +187,88 @@
         slam: move("boss_badlands", ["boss_badlands", "yak", 81.45], (w, to, rim) => {
           const { cx, cy, far } = aimed(w, to, w.dir), a = Math.atan2(cy, cx), end = far + rim - 4, from = Math.max(26, end - 180), ln = end - from, mx = w.x + cx * (from + ln / 2), my = w.y + cy * (from + ln / 2) * 0.5;
           for (const [n, d, hot, gone, late] of [["rent_0", 0.3, 1, 700, 950], ["rent_1", 3, 1, 620, 380]]) { const o = squash(pic("boss_badlands", n, 0, 0, 1).setScale(UNIT * ln / 176, UNIT), mx, my, a, GROUND + d).setAlpha(hot); if (d === 3) o.list[0].setBlendMode(ADD); fade(o, gone, late); }
-          glow(to.x, to.y, 1.5, 0.3, 420, 60, RED); shock(to, rim);
+          glow(to.x, to.y, 1.5, 0.15, 420, 60, RED); shock(to, rim);
           const n = lite() ? 4 : 8, list = [];
           for (let i = 0; i < n; i++) {
             const s = i % 2 ? 1 : -1, u = (i + 0.6) / n, along = from + 14 + (ln - 30) * u, off = s * (24 + 18 * Math.sin(u * Math.PI) + (i * 5) % 7), x = w.x + cx * along - cy * off, dy = (cy * along + cx * off) * 0.5, y = w.y + dy;
             list.push({ x, y, d: to.d + y - to.y, k: y > to.y + 5 ? 0.72 : 0.95 + 0.12 * (i % 3), i: (i * 3) % 4, flip: -cy * s < 0, at: 24 * i });
           }
-          erupt("boss_badlands", "cliff", list, 560);
+          erupt("boss_badlands", "cliff", list, 560); guard("boss_badlands", w, to, rim);
           if (!lite()) for (const q of [list[1], list[4], list[7]]) wait(q.at + 30, () => soot(to, q.x, q.y + 3, 1, q.d + 1));
           boulders(to.x, to.y, to.d + 2, 7, rim, 46, 700);
         }),
-        sweep: reaping("boss_badlands"), hit: jab("boss_badlands", 66),
+        sweep: reaping("boss_badlands", (w, to, rim) => wardens("boss_badlands", to, rim, w.dir * Math.PI / 4 + 0.3, 5, 300)), hit: jab("boss_badlands", 66),
       },
       boss_snow: {
-        slam: move("boss_snow", ["boss_snow", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.34, 460, 60, RIME); shock(to, rim); grove("boss_snow", "rime", 4, to, rim, 6); boulders(to.x, to.y, to.d + 2, 7, rim, 46, 700, RIME); }),
+        slam: move("boss_snow", ["boss_snow", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.17, 460, 60, RIME); shock(to, rim); grove("boss_snow", "rime", 4, to, rim, 6); guard("boss_snow", w, to, rim); boulders(to.x, to.y, to.d + 2, 7, rim, 46, 700, RIME); }),
         // กระบองล้างทัพ: คลื่นคมน้ำแข็งนำ ผลึกผุดไล่ตามหัวกระบองรอบตัว
         sweep: move("boss_snow", ["boss_snow", "ring", 122], (w, to, rim, k) => {
-          const a0 = w.dir * Math.PI / 4, n = lite() ? 6 : 12; glow(to.x, to.y, 2.3, 0.4, 480, 60, RIME); whirl("boss_snow", "reap_0", to, k, a0, 1.15, 420); chase(to, rim, a0, 300, RIME); shock(to, rim);
-          erupt("boss_snow", "rime", around(n, a0 + 0.2, (a, i, q) => ({ ...spot(to, a, rim * (i % 2 ? 0.62 : 0.86)), i: i % 4, at: 320 * (1 - (1 - q) ** 0.6) })), 460);
+          const a0 = w.dir * Math.PI / 4, n = lite() ? 6 : 12; glow(to.x, to.y, 2.3, 0.2, 480, 60, RIME); whirl("boss_snow", "reap_0", to, k, a0, 1.15, 420); chase(to, rim, a0, 300, RIME); shock(to, rim);
+          erupt("boss_snow", "rime", around(n, a0 + 0.2, (a, i, q) => ({ ...spot(to, a, rim * (i % 2 ? 0.62 : 0.86)), i: i % 4, at: 320 * (1 - (1 - q) ** 0.6) })), 460); wardens("boss_snow", to, rim * 0.72, a0 + 0.5, 4, 320);
         }),
         hit: jab("boss_snow", 66, (p) => erupt("boss_snow", "rime", [{ ...p, k: 0.62, i: 2, at: 0 }], 200)),
       },
       boss_desert: {
-        slam: move("boss_desert", ["boss_desert", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.3, 420, 60, FIRE); shock(to, rim); soot(to, to.x, to.y + 4, 1.4, to.d + 1); plumes("boss_desert", to, 9, rim, 52); boulders(to.x, to.y, to.d + 2, 5, rim, 38, 640, 0xe8b070); }),
+        slam: move("boss_desert", ["boss_desert", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.15, 420, 60, FIRE); shock(to, rim); soot(to, to.x, to.y + 4, 1.4, to.d + 1); plumes("boss_desert", to, 9, rim, 52); guard("boss_desert", w, to, rim); boulders(to.x, to.y, to.d + 2, 5, rim, 38, 640, 0xe8b070); }),
         // ปีกทองกวาดฟ้า: ปีกสองข้างกวาดรอบตัว ทรายฟุ้งตาม
-        sweep: move("boss_desert", ["boss_desert", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.4, 480, 60, FIRE); for (const s of [0, Math.PI]) { whirl("boss_desert", "wing_0", to, k, a0 + s, 0.72, 520, { from: 0.55 }); chase(to, rim, a0 + s, 340, 0xe8b070); } shock(to, rim); plumes("boss_desert", to, 12, rim, 60); }),
+        sweep: move("boss_desert", ["boss_desert", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.2, 480, 60, FIRE); for (const s of [0, Math.PI]) { whirl("boss_desert", "wing_0", to, k, a0 + s, 0.72, 520, { from: 0.55 }); chase(to, rim, a0 + s, 340, 0xe8b070); } shock(to, rim); plumes("boss_desert", to, 12, rim, 60); wardens("boss_desert", to, rim, a0 + 0.4, 5, 340); }),
         hit: jab("boss_desert", 72),
       },
       boss_north: {
-        slam: move("boss_north", ["boss_north", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.4, 0.3, 460, 60, 0x4fd0a8); shock(to, rim); grove("boss_north", "hand", 4, to, rim, 6); }),
+        slam: move("boss_north", ["boss_north", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.4, 0.15, 460, 60, 0x4fd0a8); shock(to, rim); grove("boss_north", "hand", 4, to, rim, 6); guard("boss_north", w, to, rim); }),
         // กรยาวคว้าวิญญาณ: แขนควันแปดแขนพุ่งออกแล้วลากกลับ ดวงวิญญาณถูกดูดเข้าหาตัว
         sweep: move("boss_north", ["boss_north", "ring", 122], (w, to, rim, k) => {
-          glow(to.x, to.y, 2.2, 0.34, 520, 160, 0x4fd0a8); reach(to, k, 8, Math.PI / 8); wait(120, () => { shock(to, rim); chase(to, rim, 0, 10, 0x8fb8a8); });
+          glow(to.x, to.y, 2.2, 0.17, 520, 160, 0x4fd0a8); reach(to, k, 8, Math.PI / 8); wait(120, () => { shock(to, rim); chase(to, rim, 0, 10, 0x8fb8a8); }); wardens("boss_north", to, rim, Math.PI / 4, 4, 120);
           if (!lite()) wait(340, () => around(8, 0.4, (a) => { const o = pic("hit", "spark_0", to.x + Math.cos(a) * rim * 0.9, to.y + Math.sin(a) * rim * 0.45 - 8, 1.6).setTint(0x7cf0c8).setBlendMode(ADD).setDepth(FLASH); sc.tweens.add({ targets: o, x: to.x, y: to.y - 50, alpha: 0.2, duration: 340, ease: "Quad.easeIn", onComplete: () => o.destroy() }); }));
         }),
         hit: jab("boss_north", 62),
       },
       boss_swamp: {
-        slam: move("boss_swamp", ["boss_swamp", "seal", 80], (w, to, rim, k) => { glow(to.x, to.y, 1.4, 0.32, 460, 60, 0x3fc0a8); shade("boss_swamp", 2, w.dir, to.x, to.y - 6, to.d - 8, 0x0c3a40, 0.55, 260); fountain(to, rim, 6); boulders(to.x, to.y, to.d + 2, 5, rim, 40, 640, 0x78c8b8); play("boss_swamp", "wave", to.x, to.y, 58, 2 * k * 80 / 122).setDepth(GROUND + 0.4); }),
+        slam: move("boss_swamp", ["boss_swamp", "seal", 80], (w, to, rim, k) => { glow(to.x, to.y, 1.4, 0.16, 460, 60, 0x3fc0a8); guard("boss_swamp", w, to, rim); fountain(to, rim, 6); boulders(to.x, to.y, to.d + 2, 5, rim, 40, 640, 0x78c8b8); play("boss_swamp", "wave", to.x, to.y, 58, 2 * k * 80 / 122).setDepth(GROUND + 0.4); }),
         // ขนดหางนาคราช: หางมีเกล็ดฟาดรอบตัว คลื่นน้ำวิ่งออก
-        sweep: move("boss_swamp", ["boss_swamp", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.2, 0.34, 520, 60, 0x3fc0a8); play("boss_swamp", "wave", to.x, to.y, 70, 2 * k).setDepth(GROUND + 0.3); whirl("boss_swamp", "coil_0", to, k, a0, 1.1, 640, { gone: 5 }); chase(to, rim, a0, 420, 0x78c8b8); around(lite() ? 4 : 9, a0, (a, i, q) => { const p = spot(to, a, rim * 0.78); wait(430 * (1 - (1 - q) ** 0.6), () => play("boss_swamp", "jet", p.x, p.y, 62, p.k * 1.1).setDepth(p.d)); }); }),
+        sweep: move("boss_swamp", ["boss_swamp", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.2, 0.17, 520, 60, 0x3fc0a8); play("boss_swamp", "wave", to.x, to.y, 70, 2 * k).setDepth(GROUND + 0.3); whirl("boss_swamp", "coil_0", to, k, a0, 1.1, 640, { gone: 5 }); chase(to, rim, a0, 420, 0x78c8b8); wardens("boss_swamp", to, rim, a0 + 0.3, 5, 430); around(lite() ? 4 : 9, a0, (a, i, q) => { const p = spot(to, a, rim * 0.78); wait(430 * (1 - (1 - q) ** 0.6), () => play("boss_swamp", "jet", p.x, p.y, 62, p.k * 1.1).setDepth(p.d)); }); }),
         hit: jab("boss_swamp", 46, (p) => play("boss_swamp", "jet", p.x, p.y, 50, 0.7).setDepth(p.d + 1)),
       },
       boss_volcano: {
         // ราชสีห์ตะปบเพลิง: รอยเล็บสี่เส้นไหม้ เปลวกนกลุกกลางวงแล้วไล่รอบขอบ
         slam: move("boss_volcano", ["boss_volcano", "seal", 80], (w, to, rim, k) => {
-          glow(to.x, to.y, 1.9, 0.5, 700, 160, FIRE); shock(to, rim); play("boss_volcano", "wave", to.x, to.y, 58, 2 * k * 80 / 122).setDepth(GROUND + 0.4);
-          play("boss_volcano", "fury", to.x, to.y - 10, 92, 1.2).setDepth(to.d - 10); around(lite() ? 4 : 8, 0.4, (a, i) => { const p = spot(to, a, rim * 0.74); wait(50 + 26 * i, () => play("boss_volcano", "jet", p.x, p.y, 84, p.k * 1.05).setDepth(p.d)); });
+          glow(to.x, to.y, 1.9, 0.25, 700, 160, FIRE); shock(to, rim); play("boss_volcano", "wave", to.x, to.y, 58, 2 * k * 80 / 122).setDepth(GROUND + 0.4);
+          play("boss_volcano", "fury", to.x, to.y - 10, 92, 1.2).setDepth(to.d - 10); guard("boss_volcano", w, to, rim); around(lite() ? 4 : 8, 0.4, (a, i) => { const p = spot(to, a, rim * 0.74); wait(50 + 26 * i, () => play("boss_volcano", "jet", p.x, p.y, 84, p.k * 1.05).setDepth(p.d)); });
           boulders(to.x, to.y, to.d + 2, 8, rim, 56, 760, 0xd8805c); chips(to.x, to.y, 8, rim, 60, 760, FLASH);
         }),
-        sweep: move("boss_volcano", ["boss_volcano", "ring", 122], (w, to, rim, k) => { glow(to.x, to.y, 2.3, 0.4, 560, 60, FIRE); shock(to, rim); play("boss_volcano", "wave", to.x, to.y, 66, 2 * k).setDepth(GROUND + 0.4); wait(130, () => play("boss_volcano", "wave", to.x, to.y, 60, 1.6 * k).setDepth(GROUND + 0.4)); around(lite() ? 4 : 8, 0.2, (a) => { const p = spot(to, a, rim * 0.82); wait(230, () => play("boss_volcano", "jet", p.x, p.y, 62, p.k * 0.8).setDepth(p.d)); }); chase(to, rim, 0, 10, 0xd8805c); }),
+        sweep: move("boss_volcano", ["boss_volcano", "ring", 122], (w, to, rim, k) => { glow(to.x, to.y, 2.3, 0.2, 560, 60, FIRE); shock(to, rim); play("boss_volcano", "wave", to.x, to.y, 66, 2 * k).setDepth(GROUND + 0.4); wait(130, () => play("boss_volcano", "wave", to.x, to.y, 60, 1.6 * k).setDepth(GROUND + 0.4)); around(lite() ? 4 : 8, 0.2, (a) => { const p = spot(to, a, rim * 0.82); wait(230, () => play("boss_volcano", "jet", p.x, p.y, 62, p.k * 0.8).setDepth(p.d)); }); chase(to, rim, 0, 10, 0xd8805c); wardens("boss_volcano", to, rim, 0.4, 5, 160); }),
         hit: jab("boss_volcano", 46, (p) => play("boss_volcano", "jet", p.x, p.y, 50, 0.66).setDepth(p.d + 1)),
       },
       boss_frost: {
-        slam: move("boss_frost", ["boss_frost", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.34, 460, 60, RIME); shock(to, rim); grove("boss_frost", "floe", 4, to, rim, 6); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 680, RIME); }),
+        slam: move("boss_frost", ["boss_frost", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.17, 460, 60, RIME); shock(to, rim); grove("boss_frost", "floe", 4, to, rim, 6); guard("boss_frost", w, to, rim); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 680, RIME); }),
         // หางมกรพลิกสมุทร: ครีบหางฟาดนำ คลื่นยกตัววิ่งออกสองชั้น แล้วแข็งเป็นครีบน้ำแข็งรอบขอบ
-        sweep: move("boss_frost", ["boss_frost", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.4, 560, 60, 0x4fb8e8); whirl("boss_frost", "reap_0", to, k, a0, 1.1, 440); play("boss_frost", "wave", to.x, to.y, 64, 2 * k).setDepth(GROUND + 0.3); wait(150, () => play("boss_frost", "wave", to.x, to.y, 62, 1.7 * k).setDepth(GROUND + 0.3)); chase(to, rim, a0, 320, RIME); erupt("boss_frost", "floe", around(lite() ? 5 : 11, a0 + 0.3, (a, i, q) => { const p = spot(to, a, rim * 0.84); return { ...p, k: p.k * 0.95, flip: Math.sin(a) > 0, i: i % 4, at: 60 + 330 * (1 - (1 - q) ** 0.6) }; }), 420); }),
+        sweep: move("boss_frost", ["boss_frost", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.2, 560, 60, 0x4fb8e8); whirl("boss_frost", "reap_0", to, k, a0, 1.1, 440); play("boss_frost", "wave", to.x, to.y, 64, 2 * k).setDepth(GROUND + 0.3); wait(150, () => play("boss_frost", "wave", to.x, to.y, 62, 1.7 * k).setDepth(GROUND + 0.3)); chase(to, rim, a0, 320, RIME); wardens("boss_frost", to, rim, a0 + 0.55, 5, 380); erupt("boss_frost", "floe", around(lite() ? 5 : 11, a0 + 0.3, (a, i, q) => { const p = spot(to, a, rim * 0.84); return { ...p, k: p.k * 0.95, flip: Math.sin(a) > 0, i: i % 4, at: 60 + 330 * (1 - (1 - q) ** 0.6) }; }), 420); }),
         hit: jab("boss_frost", 56, (p) => erupt("boss_frost", "floe", [{ ...p, k: 0.7, i: 3, at: 0 }], 200)),
       },
       boss_wastes: {
-        slam: move("boss_wastes", ["boss_wastes", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.4, 0.28, 420, 60, 0xb098e8); shock(to, rim); soot(to, to.x, to.y + 4, 1.4, to.d + 1); plumes("boss_wastes", to, 9, rim, 56); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 660); }),
+        slam: move("boss_wastes", ["boss_wastes", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.4, 0.14, 420, 60, 0xb098e8); shock(to, rim); soot(to, to.x, to.y + 4, 1.4, to.d + 1); plumes("boss_wastes", to, 9, rim, 56); guard("boss_wastes", w, to, rim); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 660); }),
         // ปีกอสูรพัดกัลป์: ปีกใหญ่สามปีกหมุนเป็นลมหมุน
         sweep: gale("boss_wastes", "boss_wastes"), hit: jab("boss_wastes", 62),
       },
       boss_abyss: {
-        slam: move("boss_abyss", ["boss_abyss", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.34, 520, 160, 0x96386e); shock(to, rim); whirl("boss_abyss", "chak_0", to, 0.58 * rim / 36, 0, 3.2, 560, { from: 0.4 }).parentContainer.setDepth(GROUND + 0.7); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 660, 0x9a80c8); if (!lite()) for (let i = 0; i < 5; i++) wait(60 * i, () => { const p = spot(to, i * 2.5, rim * 0.6); play("hit", "hit", p.x, p.y, 34, 0.5).setBlendMode(ADD).setDepth(FLASH); }); }),
+        slam: move("boss_abyss", ["boss_abyss", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.5, 0.17, 520, 160, 0x96386e); shock(to, rim); whirl("boss_abyss", "chak_0", to, 0.58 * rim / 36, 0, 3.2, 560, { from: 0.4 }).parentContainer.setDepth(GROUND + 0.7); guard("boss_abyss", w, to, rim); boulders(to.x, to.y, to.d + 2, 6, rim, 42, 660, 0x9a80c8); if (!lite()) for (let i = 0; i < 5; i++) wait(60 * i, () => { const p = spot(to, i * 2.5, rim * 0.6); play("hit", "hit", p.x, p.y, 34, 0.5).setBlendMode(ADD).setDepth(FLASH); }); }),
         // บาดาลกลืนภพ: พื้นเปิดเป็นวังวนดำ ร่างเงาฟันออกสี่ทิศ จักรวิ่งรอบขอบ
-        sweep: move("boss_abyss", ["boss_abyss", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; engulf(to, rim, k); whirl("boss_abyss", "reap_0", to, k, a0, 1.3, 480); orbit(to, rim * 0.8, a0, 3, 560); around(lite() ? 2 : 4, a0 + Math.PI / 4, (a, i) => { const p = spot(to, a, rim * 0.42), dir = (Math.round(a / (Math.PI / 4)) % 8 + 8) % 8; wait(50 * i, () => shade("boss_abyss", 5, dir, p.x, p.y, p.d - 3, 0x1c0630, 0.6, 300)); }); chase(to, rim, a0, 340, 0x9a80c8); }),
+        sweep: move("boss_abyss", ["boss_abyss", "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; engulf(to, rim, k); whirl("boss_abyss", "reap_0", to, k, a0, 1.3, 480); orbit(to, rim * 0.8, a0, 3, 560); wardens("boss_abyss", to, rim * 0.74, a0 + Math.PI / 4, 4, 200); chase(to, rim, a0, 340, 0x9a80c8); }),
         hit: jab("boss_abyss", 84),
       },
       // สุสานทวงชีพ: มือผุดจากหลุมสองวง
-      d1: { slam: move("d1", ["boss_north", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.7, 0.42, 620, 120, 0x4fd0a8); shock(to, rim); reach(to, rim / 122, 6, 0.3); grove("boss_north", "hand", 4, to, rim, 9); boulders(to.x, to.y, to.d + 2, 7, rim, 46, 700, 0x9aa8a0); }) },
+      d1: { slam: move("d1", ["boss_north", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.7, 0.21, 620, 120, 0x4fd0a8); shock(to, rim); reach(to, rim / 122, 6, 0.3); grove("boss_north", "hand", 4, to, rim, 9); guard("boss_north", w, to, rim); boulders(to.x, to.y, to.d + 2, 7, rim, 46, 700, 0x9aa8a0); }) },
       // คลังศาสตราถล่ม: ศาสตราปักลงรอบวงจากข้างบน
-      d2: { slam: move("d2", ["foe", "quake", 80], (w, to, rim) => { glow(to.x, to.y, 1.6, 0.36, 480, 60, RED); shock(to, rim); rain(to, rim, lite() ? 5 : 10); boulders(to.x, to.y, to.d + 2, 8, rim, 50, 720, 0x9a8f96); }) },
+      d2: { slam: move("d2", ["foe", "quake", 80], (w, to, rim) => { glow(to.x, to.y, 1.6, 0.18, 480, 60, RED); shock(to, rim); rain(to, rim, lite() ? 5 : 10); boulders(to.x, to.y, to.d + 2, 8, rim, 50, 720, 0x9a8f96); }) },
       c1: { sweep: gale("c1", "boss_wastes", 0x9ff0ff) },
-      c2: { slam: move("c2", ["boss_snow", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.9, 0.44, 620, 120, 0xc08cff); shock(to, rim); grove("boss_snow", "rime", 4, to, rim, 9, 0xe0b0ff); boulders(to.x, to.y, to.d + 2, 9, rim, 56, 760, 0xc8a0f0); }) },
+      c2: { slam: move("c2", ["boss_snow", "seal", 80], (w, to, rim) => { glow(to.x, to.y, 1.9, 0.22, 620, 120, 0xc08cff); shock(to, rim); grove("boss_snow", "rime", 4, to, rim, 9, 0xe0b0ff); guard("boss_snow", w, to, rim, 0xe0b0ff); boulders(to.x, to.y, to.d + 2, 9, rim, 56, 760, 0xc8a0f0); }) },
       // เงาทรราชครอบโลก: วังวนเงาครอบทั้งวง
-      d3: { slam: move("d3", ["boss_abyss", "seal", 80], (w, to, rim) => { engulf(to, rim, rim / 122); shock(to, rim); orbit(to, rim * 0.78, 0, 3, 520); boulders(to.x, to.y, to.d + 2, 7, rim, 50, 720, 0x9a80c8); }) },
+      d3: { slam: move("d3", ["boss_abyss", "seal", 80], (w, to, rim) => { engulf(to, rim, rim / 122); shock(to, rim); guard("boss_abyss", w, to, rim); orbit(to, rim * 0.78, 0, 3, 520); boulders(to.x, to.y, to.d + 2, 7, rim, 50, 720, 0x9a80c8); }) },
     };
-    function reaping(set) { return move(set, ["foe", "score", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.2, 0.36, 420, 60, RED); whirl("foe", "reap_0", to, k, a0, 1.15, 400); chase(to, rim, a0, 300); shock(to, rim); }); }
+    function reaping(set, extra) { return move(set, ["foe", "score", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.2, 0.36, 420, 60, RED); whirl("foe", "reap_0", to, k, a0, 1.15, 400); chase(to, rim, a0, 300); shock(to, rim); if (extra) extra(w, to, rim); }); }
     // น้ำพุ่งในวง
     function fountain(to, rim, n) { play("boss_swamp", "jet", to.x, to.y - 4, 66, 1.5).setDepth(to.d - 6); around(lite() ? 3 : n, 0.5, (a, i) => { const p = spot(to, a, rim * 0.66); wait(30 + 24 * i, () => play("boss_swamp", "jet", p.x, p.y, 62, p.k).setDepth(p.d)); }); }
-    function gale(key, set, tint) { return move(key, [set, "ring", 122, 0.6], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.36, 520, 60, tint || 0xa070c8); for (let i = 0; i < 3; i++) whirl(set, "wing_0", to, k, a0 + i * Math.PI * 2 / 3, 1.05, 600, { from: 0.5, tint }); chase(to, rim, a0, 380, tint); shock(to, rim); plumes(set, to, 14, rim, 64, tint); }); }
+    function gale(key, set, tint) { return move(key, [set, "ring", 122], (w, to, rim, k) => { const a0 = w.dir * Math.PI / 4; glow(to.x, to.y, 2.3, 0.18, 520, 60, tint || 0xa070c8); for (let i = 0; i < 3; i++) whirl(set, "wing_0", to, k, a0 + i * Math.PI * 2 / 3, 1.05, 600, { from: 0.5, tint }); chase(to, rim, a0, 380, tint); shock(to, rim); plumes(set, to, 14, rim, 64, tint); wardens(set, to, rim, a0 + 0.5, 5, 380, tint); }); }
     // วังวนดำหมุนดูดเข้า เศษแสงไหลเข้ากลาง
     function engulf(to, rim, k) { glow(to.x, to.y, 2.2, 0.36, 620, 200, 0x96386e); whirl("boss_abyss", "maw_0", to, k, 0, -0.9, 860, { from: 0.35, gone: 2.6 }).parentContainer.setDepth(GROUND + 0.25); if (!lite()) around(9, 0, (a, i) => wait(i * 30, () => { const o = pic("hit", "spark_0", to.x + Math.cos(a) * rim, to.y + Math.sin(a) * rim * 0.5, 1.3).setTint(0xe89a80).setBlendMode(ADD).setDepth(FLASH); sc.tweens.add({ targets: o, x: to.x, y: to.y, alpha: 0, duration: 420, ease: "Quad.easeIn", onComplete: () => o.destroy() }); })); }
     // จักรวิ่งวนรอบขอบ เอียงตามพื้น ลอยเหนือพื้นเล็กน้อย
@@ -734,7 +741,7 @@
       blast(x, y, d, R, ms, tint, soil) {
         const ring = this.warn(x, y, R, ms); if (!ring) return null;
         return { stop: ring.stop, strike() {
-          const k = R * TILE * 0.9 / 80; ring.stop(); mark("quake", x, y, k, 300, 0.9, "foe", 420); glow(x, y, 1.5 * k, 0.4, 320, 40, tint); play("foe", "shock", x, y, 46, k).setDepth(GROUND + 0.2);
+          const k = R * TILE * 0.9 / 80; ring.stop(); inlaid(["foe", "quake"], x, y, k, 300, 420); glow(x, y, 1.5 * k, 0.4, 320, 40, tint); play("foe", "shock", x, y, 46, k).setDepth(GROUND + 0.2);
           play("hit", "hit", x, y - 6, 34, 0.8).setTint(tint).setBlendMode(ADD).setDepth(FLASH); soot({ soil }, x, y + 3, 1, d + 1); boulders(x, y, d + 2, 3, 34, 30, 480);
         } };
       },
@@ -768,5 +775,7 @@
       },
     };
   }
-  root.RpgFx = { SETS, AREA, BY_CLASS, FRAMES, load, create };
+  // ผลึกน้ำแข็งเกาะขาตอนถูกแช่แข็ง จุดเท้าอยู่กลางภาพ
+  const ice = (sc, x, y, k) => has(sc, "foe") ? sc.add.image(x, y, "fx_foe", "ice_0").setScale(UNIT * k) : null;
+  root.RpgFx = { ice, SETS, AREA, BY_CLASS, FRAMES, load, create };
 })(typeof window !== "undefined" ? window : globalThis);

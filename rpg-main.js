@@ -538,8 +538,8 @@
       }
     }
     const frozen = now < (pAil.frozenUntil || 0);
-    if (frozen && !pAilIce) pAilIce = scene.add.rectangle(mp.x, mp.y - 22, 38, 56, 0x9fdcff, 0.45).setStrokeStyle(2, 0xe0f6ff, 0.95).setDepth(99996);
-    if (pAilIce) { if (frozen) pAilIce.setPosition(mp.x, mp.y - 22); else { pAilIce.destroy(); pAilIce = null; } }
+    if (frozen && !pAilIce) pAilIce = RpgFx.ice(scene, mp.x, mp.y, 1);
+    if (pAilIce) { if (frozen) pAilIce.setPosition(mp.x, mp.y).setDepth(isoDepth(myX, myY) + 2); else { pAilIce.destroy(); pAilIce = null; } }
   }
   function playerStatusList(now) {
     const out = [], add = (k, i, ms) => { if (ms > 0) out.push({ i, s: Math.ceil(ms / 1000) }); };
@@ -660,8 +660,8 @@
     if (a.shock && now >= a.shock.until) a.shock = null;
     const frozen = now < (a.frozenUntil || 0);
     if (!frozen && a.frozenUntil) { a.frozenUntil = 0; }
-    if (frozen && !m.iceFx) m.iceFx = scene.add.rectangle(p.x, p.y - 18, 34, 46, 0x9fdcff, 0.45).setStrokeStyle(2, 0xe0f6ff, 0.95);
-    if (m.iceFx) { if (frozen) m.iceFx.setPosition(p.x, p.y - 18).setDepth(isoDepth(m.x, m.y) + 1); else { m.iceFx.destroy(); m.iceFx = null; } }
+    if (frozen && !m.iceFx) m.iceFx = RpgFx.ice(scene, p.x, p.y, m.boss ? 1.5 : 0.9);
+    if (m.iceFx) { if (frozen) m.iceFx.setPosition(p.x, p.y).setDepth(isoDepth(m.x, m.y) + 1); else { m.iceFx.destroy(); m.iceFx = null; } }
     // สีตัว (ตอนไม่ได้สตั๊น/แข็ง เพราะสีสตั๊นใช้ของเดิม)
     const tintCol = a.shock ? (Math.floor(now / 140) % 2 ? 0xfff08a : 0xffffff) : a.ignite ? 0xffa060 : a.bleed ? 0xff9a9a : a.chill ? 0x9bd8ff : null;
     if (!stunned && !frozen) {

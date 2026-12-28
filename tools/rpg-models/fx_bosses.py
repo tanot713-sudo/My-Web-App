@@ -2,19 +2,25 @@
 สีเนื้อในตามตัวบอส แต่ทุกตัวขอบแดงเข้มไล่เข้าดำเหมือนกัน ไม่มีขอบทอง (docs/rpg-classes-plan.md หัวข้อ 8)"""
 
 import math
+from pathlib import Path
 
 import numpy as np
-from render_fx import BLOOD, SS, around, black, blaze, blur, carve, curl, ember, flame, grid, half, haul, kranok, lay, noise, over, paint, pull, relic, relief, rim_of, shapes, smooth, worn
+import render_fx
+from PIL import Image
+from render_fx import BLOOD, SS, around, black, blaze, blur, carve, curl, flame, grid, half, haul, kranok, lay, noise, over, paint, pull, relic, relief, rim_of, shapes, smooth
 
 EDGE = [(0.0, (14, 2, 5)), (0.26, (92, 6, 14))]
-RIME = [*EDGE, (0.52, (52, 98, 172)), (0.78, (142, 208, 242)), (1.0, (238, 250, 255))]
-TIDE = [*EDGE, (0.5, (16, 96, 168)), (0.76, (64, 196, 226)), (1.0, (222, 252, 255))]
-NAGA = [*EDGE, (0.5, (16, 100, 116)), (0.76, (60, 200, 168)), (1.0, (216, 255, 226))]
-HOWL = [*EDGE, (0.5, (220, 46, 14)), (0.76, (255, 136, 34)), (1.0, (255, 226, 150))]
-SAND = [*EDGE, (0.5, (198, 78, 20)), (0.76, (248, 168, 56)), (1.0, (255, 236, 178))]
-GALE = [*EDGE, (0.5, (104, 48, 128)), (0.76, (164, 128, 200)), (1.0, (232, 212, 240))]
-GHOUL = [*EDGE, (0.5, (20, 112, 96)), (0.76, (86, 222, 180)), (1.0, (228, 255, 242))]
-VOID = [*EDGE, (0.5, (84, 18, 84)), (0.76, (158, 48, 92)), (1.0, (246, 178, 140))]
+# สีฝุ่นไทย: ครามหม่น เขียวตั้งแช ชาด ดินเหลือง ม่วงมะปราง ขาวกะบัง (ไม่มีขาวจ้าหรือสีเรืองแสง)
+RIME = [*EDGE, (0.52, (34, 60, 104)), (0.78, (92, 136, 164)), (1.0, (212, 222, 216))]
+TIDE = [*EDGE, (0.5, (16, 58, 104)), (0.76, (52, 120, 146)), (1.0, (204, 220, 204))]
+NAGA = [*EDGE, (0.5, (12, 74, 70)), (0.76, (64, 138, 108)), (1.0, (202, 214, 166))]
+HOWL = [*EDGE, (0.5, (168, 32, 12)), (0.76, (216, 94, 26)), (1.0, (244, 194, 118))]
+SAND = [*EDGE, (0.5, (146, 58, 18)), (0.76, (202, 126, 42)), (1.0, (238, 208, 146))]
+GALE = [*EDGE, (0.5, (66, 36, 88)), (0.76, (124, 92, 146)), (1.0, (212, 192, 202))]
+GHOUL = [*EDGE, (0.5, (20, 72, 58)), (0.76, (86, 140, 108)), (1.0, (206, 214, 172))]
+VOID = [*EDGE, (0.5, (80, 14, 42)), (0.76, (146, 42, 56)), (1.0, (234, 172, 136))]
+CHAD = [*EDGE, (0.5, (112, 18, 14)), (0.78, (168, 46, 28)), (1.0, (220, 136, 92))]
+KABANG = [(0.0, (34, 10, 8)), (0.4, (122, 82, 62)), (0.75, (196, 170, 134)), (1.0, (234, 216, 182))]
 
 # ทางอาวุธตั้งแต่ภาพง้างสุดถึงฟาด วัดจาก boss_<ชื่อ>.blend: ms, มือ (ไปหน้า ขวามือ สูงบนจอ), ปลาย · ตัวที่ใช้สองข้างมีสองทาง
 ARMS = [
@@ -48,9 +54,61 @@ def swings(name, fat):
     return out
 
 
-def etch(name, g, stops, heave=None, dark=0.7, hot=0.5, soil=0.74):
-    """ร่องสลักลงดินกับแสงในร่อง: <ชื่อ>_0 ดิน <ชื่อ>_1 บวกแสง"""
-    return {f"{name}_0": over(lay(black(blur(g, 6) * dark)), lay(relief(g, heave, soil, 1.15))), f"{name}_1": lay(ember(g, 1.0, stops, hot, 0.36))}
+def inlay(name, w, R, layers, seed, hole=0.0):
+    """ดาวเพดานลงสีฝังดิน: layers จากล่างขึ้นบน = (รูปหลายเหลี่ยมหรือหน้ากาก, สี, น้ำหนัก) ทุกชิ้นนูนรับแสงซ้ายบน ขอบเป็นร่องดำแดง ผิวกะเทาะ
+    <ชื่อ>_0 ร่องในดิน (ค้างหลังสีหลุด) <ชื่อ>_1 เนื้อสี · hole = เว้นกลางวงให้ตัวบอส"""
+    X, _, r, _ = polar(w)
+    rgb, al, seam = np.zeros((*X.shape, 3), np.float32), np.zeros_like(X), np.zeros_like(X)
+    grit = noise(X.shape, (6, 6), seed) * 0.6 + noise(X.shape, (18, 18), seed + 1) * 0.4
+    for form, stops, tone in layers:
+        m = form if isinstance(form, np.ndarray) else solid(w, form, 0.2)
+        gy, gx = np.gradient(blur(m, 1.5) * 2.4 * SS * 2)
+        lit = np.clip((gx * 0.6 + gy * 0.8) * 1.1, -0.34, 0.3)
+        rim = np.clip(m - blur(m, 0.75), 0, 1) * 2.0
+        heat = np.clip(tone + lit + 0.2 * (grit - 0.5) - 0.62 * rim, 0.02, 1)
+        rgb = rgb * (1 - m[..., None]) + paint(heat, m, stops)[..., :3] * m[..., None]
+        al, seam = np.maximum(al, m), np.maximum(seam * (1 - m), rim * m)
+    keep = disc(w, R) * (smooth(hole - 4, hole + 6, r) if hole else 1)
+    chip = np.maximum(smooth(0.2, 0.34, noise(X.shape, (20, 20), seed + 2)), 0.25)
+    bed = black(blur(al, 4) * 0.62 * keep)
+    paint_ = np.dstack([rgb / np.maximum(al, 1e-3)[..., None], al * keep * chip * 0.96])
+    return {f"{name}_0": over(lay(bed), lay(relief(np.clip(seam, 0, 1) * keep, None, 0.8, 1.15))), f"{name}_1": lay(over(bed, paint_))}
+
+
+def hoop(w, r0, r1):
+    r = polar(w)[2]
+    return smooth(r0, r0 + 0.7, r) * smooth(r1, r1 - 0.7, r)
+
+
+def beads(n, r, k, off=0.0):
+    """ไข่ปลา: เม็ดกลมเรียงรอบวง"""
+    return [[(math.cos(q) * r + k * math.cos(v), math.sin(q) * r + k * math.sin(v)) for v in np.linspace(0, math.tau, 12)] for i in range(n) for q in [(i + off) / n * math.tau]]
+
+
+def lotus(stops, k=1.0):
+    """ดอกกลางวง: กลีบบัวสองชั้นกับเกสร"""
+    return [(around(8, 3, 25 * k, 0, 0.27, 0, 0.5), CHAD, 0.62), (around(8, 2, 19 * k, 0, 0.27), stops, 0.72), (beads(1, 0, 4.4 * k), KABANG, 0.72)]
+
+
+def hem(R, stops, n=24, spin_=0.0):
+    """ชายวง: กระจังใบเทศชี้ออก สลับสองสี จบพอดีขอบ R"""
+    return [(around(n, R - 24, 23, spin_, 0.24, spin_ * 0.5, 0.5), CHAD, 0.6), (around(n, R - 21, 20, spin_, 0.25, spin_ * 0.5), stops, 0.7)]
+
+
+def girdle(w, r, stops, n=36):
+    """หน้ากระดาน: แถบสองเส้นคั่นด้วยไข่ปลา"""
+    return [(hoop(w, r - 4.6, r + 4.6), KABANG, 0.6), (hoop(w, r - 3.4, r + 3.4), stops, 0.34), (beads(n, r, 1.7), KABANG, 0.82)]
+
+
+def guard(a, name):
+    """ร่างหินทวารบาลของบอส (spirits.py --stone): guard = องค์ใหญ่หันหน้าออกจอ warden_<ทิศ> = องค์เล็ก 5 ทิศ (3 4 5 = พลิก 1 0 7)"""
+    load = lambda d: Image.open(Path(a.stones) / f"{name}_{d}_0.png").convert("RGBa")
+    out = {}
+    for key, d, k in [("guard_0", 2, 2), *[(f"warden_{d}", d, 1) for d in (0, 1, 2, 6, 7)]]:
+        im = load(d)
+        im = np.asarray(im.resize((im.width * k * SS // 2, im.height * k * SS // 2), Image.LANCZOS).convert("RGBA"), np.float32) / 255
+        out[key] = im
+    return out
 
 
 def polar(w):
@@ -190,18 +248,12 @@ def snow(a):
     """ทุบ: ดอกประจำยามน้ำแข็งแตกจากกลางวง · กระบองล้างทัพ: ดินแยกเป็นซี่รอบตัว ผลึกน้ำแข็งแดงเข้มผุดไล่ตามหัวกระบอง"""
     out = {k: relic(a.relics, k) for k in ("rime_0", "rime_1", "rime_2", "rime_3")}
     w = 176
-    petals = around(4, 14, 60, 0, 0.34) + around(4, 20, 50, 0, 0.26, 0, 0.5)
-    small = around(8, 44, 28, 0.9, 0.26, 0.45, 0.25) + around(8, 44, 28, -0.9, 0.26, -0.45, 0.75)
-    core = around(8, 3, 14, 0, 0.4)
-    rng = np.random.default_rng(512)
-    rays = [flame(math.cos(q) * 10, math.sin(q) * 10, q, rng.uniform(44, 68), rng.uniform(-0.2, 0.2), fat=0.035) for q in np.linspace(0, math.tau, 24, endpoint=False) + rng.uniform(-0.08, 0.08, 24)]
-    g = np.maximum.reduce([carve(petals, w, 1.6), carve(small, w, 1.2), carve(core, w, 1.4), solid(w, rays) * 0.8]) * disc(w, 79) * np.maximum(worn(w, 511, 0.05, 0.3), 0.4)
-    out |= etch("seal", g, RIME, blur(solid(w, petals), 2) * 0.8)
+    star = around(8, 6, 58, 0, 0.13), around(8, 14, 46, 0, 0.15, 0, 0.5)
+    spur = [p for k in range(8) for q in [k / 8 * math.tau] for s in (1, -1) for p in [flame(math.cos(q) * 34, math.sin(q) * 34, q + 0.75 * s, 24, 0.5 * s, fat=0.22)]]
+    out |= inlay("seal", w, 79, [*hem(79, RIME, 24), *girdle(w, 54, RIME), (hoop(w, 0, 49), CHAD, 0.3), (star[1], KABANG, 0.62), (spur, TIDE, 0.6), (star[0], RIME, 0.76), *lotus(RIME, 0.7)], 511)
     w = 252
-    ribs = [flame(math.cos(q) * 34, math.sin(q) * 34, q + 0.3, 84 if k % 2 else 66, 0.5, fat=0.075) for k in range(16) for q in [k / 16 * math.tau]]
-    beads = [spin(p, q, math.cos(q) * 98, math.sin(q) * 98) for k in range(8) for q in [(k + 0.5) / 8 * math.tau] for p in around(4, 1, 13, 0, 0.36)]
-    g = np.maximum.reduce([solid(w, ribs), carve(beads, w, 1.1), carve(around(12, 30, 22, 0.8, 0.28, 0.3), w, 1.2)]) * disc(w, 121) * np.maximum(worn(w, 521, 0.08, 0.34), 0.3)
-    out |= etch("ring", g, RIME)
+    spikes = around(16, 54, 66, 0.25, 0.1, 0.12), around(16, 58, 50, 0.25, 0.12, 0.12, 0.5)
+    out |= inlay("ring", w, 121, [*hem(121, TIDE, 32), (spikes[1], KABANG, 0.6), (spikes[0], RIME, 0.74), *girdle(w, 52, RIME), (around(20, 46, -17, 0, 0.26), CHAD, 0.62)], 521, 28)
     out["reap_0"] = crescent(RIME, 0.7, [flame(math.cos(-v) * R, math.sin(-v) * R, -v + 2.2, 34 - 2.2 * i, 0, fat=0.2) for i in range(11) for v in [0.06 + i * 0.27] for R in [84 + i * 2.6]], 551)
     return {**out, **swings("snow", 10.5)}
 
@@ -210,15 +262,12 @@ def snow(a):
 def desert(a):
     """ทุบ: แผงคอเหราคลี่เป็นพัด มีรอยเขี้ยวกลางวง · ปีกทองกวาดฟ้า: ปีกสองข้างหมุนกวาดรอบตัว ขนปีกครูดทราย"""
     w = 176
-    fan = [flame(math.cos(q) * 16, math.sin(q) * 16 + 18, q, 62 - 26 * abs(k) ** 1.6, 0.25 * k, fat=0.1) for k in np.linspace(-1, 1, 15) for q in [-math.pi / 2 + 1.75 * k]]
-    inner = [flame(math.cos(q) * 12, math.sin(q) * 12 + 18, q, 34 - 10 * abs(k), 0.4 * k, fat=0.13) for k in np.linspace(-1, 1, 10) for q in [-math.pi / 2 + 1.6 * k]]
-    fang = both([flame(9, 14, 1.25, 38, -0.7, fat=0.2), flame(21, 16, 1.0, 26, -0.7, fat=0.2)])
-    g = np.maximum.reduce([carve(fan, w, 1.3), carve(inner, w, 1.1), solid(w, fang)]) * disc(w, 79) * np.maximum(worn(w, 531, 0.04, 0.26), 0.45)
-    out = etch("seal", g, SAND, blur(solid(w, inner), 2))
+    rays = [around(20, 24, 54, 0.12, 0.085, 0.04), around(20, 22, 44, 0.12, 0.1, 0.04, 0.5), around(20, 20, 28, 0.12, 0.13, 0.04)]
+    fang = both([flame(5, -9, 1.15, 25, 0.8, fat=0.2)])
+    out = inlay("seal", w, 79, [(rays[1], CHAD, 0.62), (rays[0], SAND, 0.72), (rays[2], KABANG, 0.64), *girdle(w, 21, SAND, 16), (hoop(w, 0, 17), CHAD, 0.3), (fang, KABANG, 0.84)], 531)
     w = 252
-    rake = [flame(math.cos(q) * R, math.sin(q) * R, q + 0.95, ln, 0.7, fat=0.09) for s in (0, math.pi) for R, ln, n in ((42, 52, 9), (66, 58, 11)) for k in range(n) for q in [s + k / n * 2.5]]
-    g = carve(rake, w, 1.2) * disc(w, 121) * np.maximum(worn(w, 541, 0.08, 0.34), 0.3)
-    out |= etch("ring", g, SAND)
+    quills = [around(26, 66, 54, 0.8, 0.12, 0.75, 0.5 * i) for i in (0, 1)] + [around(22, 42, 40, 0.8, 0.14, 0.75)]
+    out |= inlay("ring", w, 121, [(quills[1], CHAD, 0.62), (quills[0], SAND, 0.72), (quills[2], KABANG, 0.62), *girdle(w, 40, SAND, 28)], 541, 28)
     out["wing_0"] = pinion(SAND, 2.3, 17, 44, 561)
     for i in range(2):
         out[f"plume_{i}"] = feather(SAND, 30 - 6 * i, 570 + i)
@@ -271,18 +320,20 @@ def smoke(w, h, parts, seed, gone):
     return over(black(trail), paint(np.clip(0.02 + 0.95 * lit**1.7 + 0.3 * lit * n - 0.1 * edge, 0, 1), al * 0.96, GHOUL))
 
 
+def blob(w, parts):
+    """เงาทึบของท่อ (เร็วกว่า tubes เมื่อไม่ต้องแรเงา)"""
+    return solid(w, [[(x + r * math.cos(v), y + r * math.sin(v)) for v in np.linspace(0, math.tau, 14)] for t in parts for x, y, r in t], 0.3)
+
+
 def north(a):
     """ทุบ: รอยฝ่ามือเปรตจมลงดิน มือควันผุดขึ้นคว้า · กรยาวคว้าวิญญาณ: แขนควันแปดแขนพุ่งออกรอบตัวแล้วลากกลับ"""
     w = 176
-    H, _, edge = tubes(w, w, palm(-4, 34, -math.pi / 2, 1.95, 1.5))
-    wisps = [curl(math.cos(q) * 70, math.sin(q) * 70, q + 2.0, 40, 3.6 * s, 1.5) for k in range(10) for s in [1 if k % 2 else -1] for q in [k / 10 * math.tau + 0.2]]
-    g = np.maximum(np.maximum(H * 0.62, edge * H), solid(w, wisps)) * disc(w, 79) * np.maximum(worn(w, 581, 0.04, 0.26), 0.5)
-    out = etch("seal", g, GHOUL, None, 0.95, 0.42)
+    H = blob(w, palm(-3, 22, -math.pi / 2, 1.35, 1.5))
+    flares = around(16, 50, 27, 0.9, 0.26, 0.2), around(16, 47, 19, -0.9, 0.26, -0.2, 0.5)
+    out = inlay("seal", w, 79, [(flares[1], CHAD, 0.64), (flares[0], GHOUL, 0.7), *girdle(w, 45, GHOUL, 30), (hoop(w, 0, 41), CHAD, 0.24), (H, KABANG, 0.72)], 581)
     w = 252
-    drag = [flame(math.cos(q + o) * 116, math.sin(q + o) * 116, q + o * 0.4 + math.pi, 78 - 9 * abs(j - 1.5), 0.12, fat=0.03) for k in range(8) for q in [(k + 0.5) / 8 * math.tau] for j in range(4) for o in [(j - 1.5) * 0.075]]
-    pits = [spin([(3.2 * math.cos(v), 2.2 * math.sin(v)) for v in np.linspace(0, math.tau, 14)], q + o, math.cos(q + o) * 114, math.sin(q + o) * 114) for k in range(8) for q in [(k + 0.5) / 8 * math.tau] for j in range(4) for o in [(j - 1.5) * 0.075]]
-    g = np.maximum(np.maximum(solid(w, drag), solid(w, pits)), carve(around(12, 22, 24, 1.0, 0.24, 0.6), w, 1.2)) * disc(w, 121) * np.maximum(worn(w, 591, 0.08, 0.34), 0.3)
-    out |= etch("ring", g, GHOUL, None, 0.9)
+    H = blob(w, [t for k in range(8) for q in [(k + 0.5) / 8 * math.tau] for t in palm(math.cos(q) * 74, math.sin(q) * 74, q, 1.05, 1.5)])
+    out |= inlay("ring", w, 121, [(around(8, 62, 58, 0.6, 0.17, 0.1), CHAD, 0.6), (around(24, 40, 26, 0.9, 0.24, 0.3), GHOUL, 0.66), *girdle(w, 40, GHOUL, 28), (H, KABANG, 0.7)], 591, 28)
     X, _ = grid(256, 60)
     for i, u in enumerate((0.34, 0.62, 0.86, 1.0, 1.0)):  # แขนพุ่งออกไปทาง +X (จุดกลางภาพ = เท้าบอส) มือกำตอนสุด
         L = 88 * u
@@ -305,23 +356,13 @@ def swamp(a):
     """ทุบ: ขดนาคสลักรอบรอยเขี้ยว น้ำลายไทยพุ่ง · ขนดหางนาคราช: ลำตัวมีเกล็ดหมุนฟาดรอบตัว คลื่นน้ำวิ่งออก"""
     w = 176
     X, _, r, q0 = polar(w)
-    turn = q0 / math.tau
-    g = np.zeros_like(X)
-    for k in range(3):  # ก้นหอยเข้าใน ตัวหนาวงนอก
-        rr = 70 - 20 * (turn + k)
-        wd = 8.6 - 1.7 * (turn + k)
-        q = (r - rr) / wd
-        band = smooth(1.05, 0.95, np.abs(q))
-        s = scales((turn + k) * math.tau * rr / 7.2, q * 1.5)
-        g = np.maximum(g, band * np.maximum(smooth(0.72, 0.95, s) * 0.75, smooth(0.76, 0.96, np.abs(q))))
-    fins = [flame(math.cos(q) * R, math.sin(q) * R, q + 0.9, 15, 0.8, fat=0.3) for k in range(20) for q in [k / 20 * math.tau] for R in [68 - 20 * k / 20 + 8]]
-    pits = both([flame(8, -11, 1.25, 27, -0.6, fat=0.22)])
-    g = np.maximum(np.maximum(g, carve(fins, w, 1.0)) * smooth(8, 16, r), solid(w, pits)) * disc(w, 79) * np.maximum(worn(w, 631, 0.04, 0.26), 0.45)
-    out = etch("seal", g, NAGA)
+    s_ = scales(q0 / math.tau * 34, (r - 28) / 7.2)
+    body = hoop(w, 28, 58)
+    crest = around(18, 55, 24, 0.9, 0.27, 0.6)
+    out = inlay("seal", w, 79, [(crest, CHAD, 0.62), (around(18, 52, 20, 0.9, 0.27, 0.6, 0.5), KABANG, 0.6), (body, NAGA, 0.3), (body * smooth(0.92, 0.78, s_), NAGA, 0.72), *girdle(w, 28, NAGA, 20), (hoop(w, 0, 24), CHAD, 0.28), *lotus(NAGA, 0.78)], 631)
     w = 252
-    waves = [curl(math.cos(q) * R, math.sin(q) * R, q + 1.7, ln, -4.4, wd) for n, R, ln, wd in ((14, 84, 74, 2.6), (10, 50, 56, 2.0)) for k in range(n) for q in [k / n * math.tau]]
-    g = solid(w, waves) * disc(w, 121) * np.maximum(worn(w, 641, 0.08, 0.32), 0.3)
-    out |= etch("ring", g, NAGA)
+    swell = [[curl(math.cos(q) * R, math.sin(q) * R, q + 1.5, ln, -4.0, wd) for k in range(n) for q in [(k + o) / n * math.tau]] for n, R, ln, wd, o in ((16, 84, 62, 4.4, 0), (16, 62, 50, 3.6, 0.5), (12, 44, 38, 3.0, 0))]
+    out |= inlay("ring", w, 121, [*hem(121, NAGA, 36, 0.5), (swell[0], NAGA, 0.72), (swell[1], KABANG, 0.6), (swell[2], CHAD, 0.62)], 641, 28)
     X, _, r, q0 = polar(w)
     a0 = np.mod(-q0, math.tau) / math.tau
     reach = 0.86
@@ -350,14 +391,11 @@ def volcano(a):
     """ราชสีห์ตะปบเพลิง: รอยอุ้งเล็บสี่เส้นไหม้กลางวง เปลวกนกลุก · กวาด: แผงคอเปลวรอบตัว คลื่นคำรามวิ่งออก"""
     w = 176
     claws = [[(x + bow * (1 - v * v) + wd * (1 - v * v) ** 0.7 * s, 58 * v + dy) for s, vs in ((1, np.linspace(-1, 1, 30)), (-1, np.linspace(1, -1, 30))) for v in vs] for x, bow, wd, dy in ((-33, -7, 3.6, 5), (-11, -3, 4.8, -2), (11, 3, 4.8, -2), (33, 7, 3.6, 5))]
-    fire = around(16, 56, 26, 0.9, 0.28, 0.35) + around(16, 50, 17, -0.9, 0.28, -0.3, 0.5)
-    barbs = [flame(x + s * 3, y, -math.pi / 2 + s * 0.9, 15, s * 0.8, fat=0.26) for x in (-36, -13, 13, 36) for s in (-1, 1) for y in (-14, 14, 38)]
-    g = np.maximum.reduce([solid(w, claws), carve(fire, w, 1.3), carve(barbs, w, 0.9) * 0.8]) * disc(w, 79) * np.maximum(worn(w, 661, 0.03, 0.24), 0.5)
-    out = etch("seal", g, HOWL, None, 0.95, 0.58)
+    mane_ = around(18, 44, 36, 0.9, 0.24, 0.35), around(18, 42, 27, -0.9, 0.25, -0.3, 0.5), around(14, 28, 24, 0.9, 0.26, 0.35)
+    out = inlay("seal", w, 79, [(mane_[1], CHAD, 0.62), (mane_[0], HOWL, 0.72), (mane_[2], KABANG, 0.6), (hoop(w, 0, 36), CHAD, 0.26), (claws, HOWL, 0.84)], 661)
     w = 252
-    mane_ = [p for R, ln, n, o, b in ((30, 34, 14, 0, 1.0), (58, 38, 20, 0.5, 1.0), (88, 34, 28, 0, 1.0)) for p in around(n, R, ln, b, 0.24, 0.35, o)]
-    g = carve(mane_, w, 1.2) * disc(w, 121) * np.maximum(worn(w, 671, 0.08, 0.34), 0.3)
-    out |= etch("ring", g, HOWL)
+    rows = [(around(26, 84, 38, 1.0, 0.24, 0.35, 0.5), CHAD, 0.62), (around(26, 82, 34, 1.0, 0.25, 0.35), HOWL, 0.74), (around(22, 60, 34, -1.0, 0.24, -0.35), KABANG, 0.6), (around(18, 40, 30, 1.0, 0.25, 0.35), HOWL, 0.62)]
+    out |= inlay("ring", w, 121, [*rows, *girdle(w, 40, HOWL, 28)], 671, 28)
     out |= surge("wave", HOWL, 26, 34, 1.0, 0.24, 0.3)
     small = [flame(x, rim_of(x, 13) - 2, q, ln, bd, fat=ft) for x, q, ln, bd, ft in ((-9, -1.98, 28, 1.2, 0.17), (9, -1.2, 32, -1.2, 0.17), (-4, -1.72, 43, 0.9, 0.15), (5, -1.44, 38, -0.9, 0.16), (0, -1.55, 55, -0.7, 0.14))]
     big = [flame(x, rim_of(x, 24) - 2, q, ln, bd, fat=ft) for x, q, ln, bd, ft in ((-20, -2.05, 30, 1.3, 0.17), (20, -1.1, 33, -1.3, 0.17), (-13, -1.9, 48, 1.1, 0.15), (13, -1.24, 52, -1.1, 0.15), (-5, -1.7, 70, 0.9, 0.13), (6, -1.45, 76, -0.9, 0.13), (0, -1.57, 46, 0.4, 0.2))]
@@ -370,21 +408,16 @@ def frost(a):
     """ทุบ: พื้นแข็งเป็นลายเกล็ดมกร · หางมกรพลิกสมุทร: คลื่นลายไทยยกตัวรอบตัวแล้วแข็งเป็นครีบน้ำแข็ง"""
     out = {k: relic(a.relics, k) for k in ("floe_0", "floe_1", "floe_2", "floe_3")}
     w = 176
-    X, _, r, q0 = polar(w)
-    s = scales(q0 / math.tau * 18, r / 13.5)
-    patch = smooth(0.3, 0.42, noise(X.shape, (24, 24), 701) + 0.22 * smooth(80, 20, r))
-    tail = both([flame(3, 16, -0.72, 50, -0.55, fat=0.2), flame(3, 16, -0.2, 34, -0.7, fat=0.22)]) + [flame(0, 18, -math.pi / 2, 44, 0, fat=0.2), flame(0, 14, math.pi / 2, 36, 0, fat=0.16)]
-    keep = 1 - solid(w, tail, 1.2)
-    g = np.maximum(smooth(0.72, 0.92, s) * patch * keep * smooth(6, 14, r), carve(tail, w, 1.6)) * disc(w, 79)
-    out |= etch("seal", g, TIDE, (1 - s) * 0.7 * patch * keep * disc(w, 76))
-    glaze = paint(np.clip(0.66 + 0.3 * (1 - s) - 0.3 * smooth(0.8, 1, s), 0, 1), patch * disc(w, 78) * 0.36, TIDE)  # ผิวน้ำแข็งบางทาบพื้น
-    out["seal_0"] = over(lay(glaze), out["seal_0"])
+    _X, _, r, q0 = polar(w)
+    s = scales(q0 / math.tau * 26, (r - 22) / 9)
+    body = hoop(w, 22, 60)
+    tail = [flame(math.cos(q) * 16, math.sin(q) * 16, q + 0.42 * o, 40 - 8 * abs(o), 0.5 * o, fat=0.2) for k in range(4) for q in [(k + 0.5) / 4 * math.tau] for o in (-1, 1)]
+    out |= inlay("seal", w, 79, [*hem(79, TIDE, 28), (body, CHAD, 0.3), (body * smooth(0.95, 0.8, s), TIDE, 0.68), (body * smooth(0.5, 0.34, s), KABANG, 0.62), *girdle(w, 58, TIDE, 40), (tail, RIME, 0.8), *lotus(TIDE, 0.8)], 701)
     w = 252
-    waves = [curl(math.cos(q) * R, math.sin(q) * R, q + 1.15, ln, 4.6, wd) for n, R, ln, wd in ((16, 78, 78, 2.8), (12, 46, 52, 2.0)) for k in range(n) for q in [k / n * math.tau]]
-    X, _, r, q0 = polar(w)
-    s = scales(q0 / math.tau * 30, r / 11)
-    g = np.maximum(solid(w, waves), smooth(0.8, 0.96, s) * 0.5 * smooth(0.45, 0.62, noise(X.shape, (30, 30), 711)) * smooth(24, 34, r)) * disc(w, 121) * np.maximum(worn(w, 712, 0.08, 0.32), 0.3)
-    out |= etch("ring", g, TIDE)
+    swell = [[curl(math.cos(q) * R, math.sin(q) * R, q + 1.2, ln, 4.2, wd) for k in range(n) for q in [(k + o) / n * math.tau]] for n, R, ln, wd, o in ((18, 80, 64, 4.4, 0), (18, 60, 48, 3.4, 0.5))]
+    _, _, r, q0 = polar(w)
+    s = scales(q0 / math.tau * 30, (r - 34) / 8.5)
+    out |= inlay("ring", w, 121, [*hem(121, TIDE, 36, -0.5), (swell[0], TIDE, 0.74), (swell[1], KABANG, 0.6), (hoop(w, 34, 60), CHAD, 0.3), (hoop(w, 34, 60) * smooth(0.95, 0.8, s), RIME, 0.62), *girdle(w, 60, TIDE, 40)], 712, 28)
     out |= surge("wave", TIDE, 20, 40, 1.4, 0.26, 0.5, 0.75)
     fin = [flame(math.cos(-v) * R, math.sin(-v) * R, -v + 1.9, 38 - 3 * i, -0.8, fat=0.24) for i in range(8) for v in [0.04 + i * 0.2] for R in [82 + i * 3]]
     out["reap_0"] = crescent(TIDE, 0.6, fin, 721)
@@ -396,14 +429,10 @@ def wastes(a):
     """ทุบ: รอยกรงเล็บสองมือจิกเข้าหากัน · ปีกอสูรพัดกัลป์: ปีกใหญ่สามปีกหมุนเป็นลมหมุน พื้นถูกลมไถเป็นวน"""
     w = 176
     fan = both([p for row, (n, r0, ln) in enumerate(((7, 13, 56), (5, 10, 34))) for i in range(n) for q in [-1.05 + 2.0 * (i + 0.4 * row) / (n - 1)] for p in [flame(math.cos(q) * r0, math.sin(q) * r0, q, ln * (1 - 0.05 * i), 0.7, fat=0.13)]])
-    veins = both([flame(math.cos(q) * 19, math.sin(q) * 19, q, 40 - 2 * i, 0.7, fat=0.022) for i in range(7) for q in [-1.05 + i / 3]])
-    lip = around(20, 65, 15, 0.9, 0.26, 0.9)
-    core = around(8, 3, 11, 0, 0.3)
-    g = np.maximum.reduce([carve(fan, w, 1.3), solid(w, veins) * 0.7, carve(lip, w, 1.0), carve(core, w, 0.9)]) * disc(w, 79) * np.maximum(worn(w, 731, 0.03, 0.24), 0.5)
-    out = etch("seal", g, GALE, None, 0.62)
+    fan = [[(x * 0.72, y * 0.72) for x, y in p] for p in fan]
+    out = inlay("seal", w, 79, [*hem(79, GALE, 24, 0.6), *girdle(w, 55, GALE, 38), (hoop(w, 0, 51), CHAD, 0.26), (fan, GALE, 0.74), *lotus(GALE, 0.62)], 731)
     w = 252
-    g = np.maximum(carve(coils(7, 32, 92, 1.5, 44, 1.0, 0, 5), w, 1.5), solid(w, coils(7, 36, 92, 1.5, 30, 1.0, 0, 5)) * 0.4, carve(coils(7, 56, 102, 0.9, 22, 1.0, 0.5, 4), w, 1.1) * 0.8) * disc(w, 121) * np.maximum(worn(w, 741, 0.08, 0.34), 0.4)
-    out |= etch("ring", g, GALE)
+    out |= inlay("ring", w, 121, [(coils(7, 56, 104, 0.9, 30, 1.0, 0.5, 4), CHAD, 0.62), (coils(7, 34, 94, 1.5, 46, 1.0, 0, 5), GALE, 0.72), (coils(7, 38, 90, 1.5, 24, 1.0, 0.06, 5), KABANG, 0.6), *girdle(w, 36, GALE, 26)], 741, 28)
     out["wing_0"] = pinion(GALE, 1.75, 13, 36, 751, 0.75, 0.24)
     for i in range(2):
         out[f"plume_{i}"] = feather(GALE, 34 - 8 * i, 760 + i)
@@ -414,17 +443,12 @@ def wastes(a):
 def abyss(a):
     """ทุบ: วงจักรสลักในวง จักรหมุนกรีดพื้น · บาดาลกลืนภพ: พื้นยุบเป็นวังวนดำ ดูดเข้าแล้วระเบิดออก"""
     w = 176
-    r = polar(w)[2]
-    hoop = np.maximum(np.exp(-(((r - 50) / 1.6) ** 2)), np.exp(-(((r - 40) / 1.0) ** 2)) * 0.8) + np.exp(-(((r - 15) / 1.4) ** 2))
-    teeth = around(12, 51, 27, 0.7, 0.3, 0.5)
-    spokes = around(8, 15, 24, 0, 0.2) + around(8, 40, -17, 0, 0.2, 0, 0.5)
-    g = np.maximum.reduce([np.clip(hoop, 0, 1), carve(teeth, w, 1.5), carve(spokes, w, 1.1), smooth(6, 3, r)]) * disc(w, 79) * np.maximum(worn(w, 771, 0.03, 0.24), 0.5)
-    out = etch("seal", g, VOID, None, 0.65)
+    teeth = around(12, 48, 31, 0.8, 0.29, 0.5), around(12, 46, 22, 0.8, 0.29, 0.5, 0.5)
+    spokes = around(8, 12, 32, 0, 0.17), around(8, 40, -19, 0, 0.24, 0, 0.5)
+    out = inlay("seal", w, 79, [(teeth[1], KABANG, 0.6), (teeth[0], VOID, 0.74), *girdle(w, 46, VOID, 32), (hoop(w, 0, 41), CHAD, 0.22), (spokes[1], VOID, 0.56), (spokes[0], KABANG, 0.66), *lotus(VOID, 0.6)], 771)
     w = 252
     _, _, r, q0 = polar(w)
-    lip = around(24, 100, 20, 0.9, 0.27, 0.9)
-    g = np.maximum(carve(coils(8, 98, 26, 1.3, 38, -1.0), w, 1.5), solid(w, coils(8, 96, 26, 1.3, 26, -1.0)) * 0.35, carve(lip, w, 1.1)) * disc(w, 121) * np.maximum(worn(w, 781, 0.06, 0.3), 0.4)
-    out |= etch("ring", g, VOID, None, 0.6)
+    out |= inlay("ring", w, 121, [*hem(121, VOID, 32, 0.8), (coils(8, 98, 30, 1.3, 42, -1.0), VOID, 0.72), (coils(8, 94, 34, 1.3, 24, -1.0, 0.08), KABANG, 0.6)], 781, 28)
     n = noise((256, 2048), (120, 14), 791, True)  # วังวน: ริ้วบิดตามระยะจากกลาง
     sw = np.mod(q0 / math.tau + 0.9 * np.log(np.maximum(r, 3) / 122), 1)
     streak = pull(n, sw * 2047, np.clip(r * 2, 0, 255))
@@ -444,4 +468,4 @@ def abyss(a):
     return {**out, **swings("abyss", 7)}
 
 
-SETS = {f"boss_{f.__name__}": f for f in (snow, desert, north, swamp, volcano, frost, wastes, abyss)}
+SETS = {f"boss_{f.__name__}": lambda a, f=f: {**f(a), **guard(a, f.__name__)} for f in (render_fx.badlands, snow, desert, north, swamp, volcano, frost, wastes, abyss)}
