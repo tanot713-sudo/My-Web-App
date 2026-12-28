@@ -1712,8 +1712,231 @@
     return { clean: clean, put: put, overview: overview };
   })();
 
+  // ── ช่องฝึกเขียน: ตรวจทีละขีด (มีข้อมูลขีด) และลากตามเงา (ไม่มีข้อมูลขีด) — พิกัดขีด 0–100 แกน y ชี้ลง ──
+  var pen = (function () {
+    var TOL = 17, MIN_TOL = 10;     // ระยะห่างเฉลี่ยที่ยอมรับ ขีดสั้นเข้มกว่าขีดยาว (งานลากด้วยนิ้ว)
+    var HIT = 0.85, FULL = 0.9, PART = 0.5; // ลากตามเงา: สัดส่วนเส้นที่ต้องอยู่บนตัวอักษร / ตัวอักษรที่ต้องถูกทับ / ทุกชิ้น (จุด วรรณยุกต์) ต้องถูกทับ
+    var MAX_INK = 1.7;              // เส้นที่ลากยาวกว่าส่วนที่ทับได้เกินเท่านี้ = ขีดวนระบายช่อง
+
+    // เส้นกลางของจามอ 35 ตัว วางบนตัวอักษรใน KR_STROKE_SVG · ลำดับและทิศตามเลข/ลูกศรของภาพเดียวกัน (ตรวจด้วยตาครบทุกตัว)
+    var KR = {
+      'ㄱ': '20,29 77,28 75,50 67,73',
+      'ㄴ': '20,30 28,35 28,62 35,70 84,69',
+      'ㄷ': '18,31 80,30 | 30,33 30,62 37,70 84,69',
+      'ㄹ': '20,30 74,29 71,50 | 18,50 72,50 | 28,52 28,63 34,70 83,69',
+      'ㅁ': '31,28 33,73 | 31,28 78,28 75,69 | 34,68 76,68',
+      'ㅂ': '24,27 33,31 33,73 | 65,27 74,31 74,70 | 35,44 73,44 | 35,68 73,68',
+      'ㅅ': '52,27 55,32 40,55 17,73 | 55,47 70,61 83,71',
+      'ㅇ': '50,33 42,35 35,39 31,45 29,53 31,61 35,67 42,71 50,73 58,71 65,67 69,61 71,53 69,45 65,39 58,35 50,33',
+      'ㅈ': '24,27 73,29 55,50 17,73 | 56,52 70,62 83,70',
+      'ㅊ': '37,25 60,28 | 22,40 70,41 52,58 14,74 | 57,60 72,67 86,72',
+      'ㅋ': '21,28 79,28 77,50 68,74 | 20,51 74,47',
+      'ㅌ': '20,28 80,30 | 33,50 78,50 | 30,30 30,62 36,71 82,71',
+      'ㅍ': '19,28 81,30 | 30,40 37,50 40,65 | 66,38 62,55 58,68 | 17,70 83,70',
+      'ㅎ': '35,24 63,26 | 17,37 84,37 | 51,45 44,46 39,50 35,55 34,61 35,67 39,72 44,76 51,77 58,76 63,72 67,67 68,61 67,55 63,50 58,46 51,45',
+      'ㅏ': '33,5 43,10 44,55 43,96 | 47,50 68,49',
+      'ㅑ': '33,5 43,10 44,55 43,96 | 47,36 69,36 | 47,59 69,59',
+      'ㅓ': '31,47 62,48 | 55,5 65,10 66,55 65,96',
+      'ㅕ': '33,39 60,40 | 33,61 60,62 | 53,5 63,10 64,55 63,96',
+      'ㅗ': '39,31 50,35 51,63 | 7,63 94,65',
+      'ㅛ': '28,31 39,35 39,63 | 57,31 68,35 64,63 | 7,64 95,65',
+      'ㅜ': '7,29 94,30 | 52,32 52,73',
+      'ㅠ': '5,30 94,30 | 38,32 36,72 | 65,32 63,73',
+      'ㅡ': '6,48 94,50',
+      'ㅣ': '44,5 54,10 55,55 54,96',
+      'ㅐ': '33,10 43,15 44,55 43,89 | 46,50 61,50 | 54,5 64,10 65,55 64,97',
+      'ㅒ': '32,10 42,15 43,55 42,89 | 46,35 60,35 | 46,58 60,58 | 54,5 64,10 65,55 64,97',
+      'ㅔ': '24,43 48,46 | 40,10 50,15 51,55 50,89 | 59,5 69,10 70,55 69,97',
+      'ㅖ': '27,38 48,40 | 27,60 48,61 | 41,10 51,15 52,55 51,89 | 59,5 69,10 70,55 69,97',
+      'ㅚ': '31,45 41,48 42,66 | 9,70 40,70 82,62 | 75,5 85,10 86,55 85,97',
+      'ㅟ': '8,48 40,48 82,43 | 48,51 48,89 | 75,5 85,10 86,55 85,97',
+      'ㅢ': '9,67 40,67 82,61 | 76,5 86,10 87,55 86,97',
+      'ㅘ': '23,45 31,48 32,66 | 2,69 35,70 71,62 | 63,5 73,10 74,55 73,97 | 77,54 99,53',
+      'ㅝ': '10,50 45,50 78,45 | 46,53 45,89 | 58,63 82,64 | 75,5 85,10 86,55 85,97',
+      'ㅙ': '22,45 30,48 31,66 | 8,70 35,70 66,62 | 59,9 69,14 70,55 69,88 | 73,50 84,50 | 77,5 87,10 88,55 87,97',
+      'ㅞ': '6,48 35,48 61,44 | 35,50 35,85 | 50,59 69,60 | 61,9 71,14 72,55 71,89 | 78,5 88,10 89,55 88,97'
+    };
+    // พยัญชนะคู่ = ตัวเดี่ยวเขียนซ้ำสองครั้ง (formedFrom ใน KR_SCRIPT)
+    var KR_TWIN = { 'ㄲ': 'ㄱ', 'ㄸ': 'ㄷ', 'ㅃ': 'ㅂ', 'ㅆ': 'ㅅ', 'ㅉ': 'ㅈ' };
+    var TWIN_X = [[0.5, 1], [0.5, 49]]; // [ย่อแกน x, เลื่อน] ของตัวซ้าย/ขวา
+    // ตัวเล็กที่รูปเดียวกับตัวใหญ่ทุกส่วน (เทียบทรงกับฟอนต์แล้ว) = ขีดของตัวใหญ่ย่อลงมาเท่าความสูงตัวเล็ก
+    var SMALL_CAPS = 'wzвгджзийклмнптцчшщъыьэюя';
+    // ตัวเล็กซีริลลิกที่รูปเดียวกับตัวเล็กละติน
+    var RU_LATIN = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y', 'х': 'x' };
+
+    function map(strokes, f) { return strokes.map(function (s) { return { points: s.points.map(f) }; }); }
+    function hangul(ch) {
+      var one = KR[KR_TWIN[ch] || ch];
+      if (!one) return null;
+      var st = one.split(' | ').map(function (s) { return { points: s.split(' ').map(function (p) { return p.split(',').map(Number); }) }; });
+      return !KR_TWIN[ch] ? st : TWIN_X.reduce(function (all, t) { return all.concat(map(st, function (p) { return [p[0] * t[0] + t[1], p[1]]; })); }, []);
+    }
+    // ch → ขีดเรียงลำดับ หรือ null เมื่อไม่มีข้อมูลที่เชื่อได้ (หน้าใช้แบบลากตามเงาแทน) · data = {latin, accent, vn, ru}
+    function strokesFor(ch, langId, data) {
+      if (langId === 'lang-kr') return hangul(ch);
+      var ru = langId === 'lang-ru', set = ru ? [data.ru] : langId === 'lang-vn' ? [data.vn, data.accent, data.latin] : [data.latin, data.accent, data.vn];
+      for (var i = 0; i < set.length; i++) if (own(set[i], ch)) return set[i][ch];
+      if (ru && own(RU_LATIN, ch)) return data.vn[RU_LATIN[ch]];
+      var big = (ru ? data.ru : data.latin)[ch.toUpperCase()];
+      return big && SMALL_CAPS.indexOf(ch) >= 0 ? map(big, function (p) { return [50 + (p[0] - 50) * 0.62, 84 + (p[1] - 88) * 0.4714]; }) : null;
+    }
+    function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+
+    // คำ → ส่วนที่เขียนทีละช่อง: {units:[{t, at}], joined} · at = ตำแหน่งในคำเดิม
+    //   อักษรเชื่อม/สระซ้อน (อาหรับ ฮินดี พม่า เขมร) ลากทั้งคำ คำยาวตัดเฉพาะรอยที่รูปตัวอักษรไม่เปลี่ยน
+    var JOINED = { 'lang-ar': 5, 'lang-in': 4, 'lang-mm': 4, 'lang-kh': 4 };
+    var CLUSTER, SKIP;
+    try {
+      CLUSTER = new RegExp('\\P{M}[\\p{M}\\u0eb3\\u200c\\u200d]*', 'gu'); SKIP = new RegExp('[^\\p{L}\\p{N}\\p{M}]', 'u');
+    } catch (e) { CLUSTER = /[^\u0300-\u036f][\u0300-\u036f]*/g; SKIP = /[\s.,\-'’/()]/; }
+    var STACK = /[\u094d\u1039\u17d2\u200d]$/, AR_END = /[اأإآٱدذرزوؤةىء][\u064b-\u0652]*$/;
+    function units(word, langId) {
+      var t = String(word || '').normalize('NFC'), max = JOINED[langId], out = [], m, last = null, n = 0;
+      CLUSTER.lastIndex = 0;
+      while ((m = CLUSTER.exec(t))) {
+        if (SKIP.test(m[0].charAt(0)) && SKIP.test(m[0])) { last = null; continue; }
+        var stacked = last && STACK.test(last.t);
+        var cut = max && last && !stacked && n >= max && (langId !== 'lang-ar' || AR_END.test(last.t));
+        if (last && (stacked || (max && !cut))) { last.t += m[0]; if (!stacked) n++; } else { last = { t: m[0], at: m.index }; out.push(last); n = 1; }
+      }
+      return { units: out, joined: !!max };
+    }
+
+    function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    function len(p) { for (var s = 0, i = 1; i < p.length; i++) s += dist(p[i], p[i - 1]); return s; }
+    // ทิ้งจุดที่ชิดกันเกิน (ปากกาส่งจุดถี่ มือสั่นทำให้ความยาวบวม)
+    function thin(p, gap) {
+      var out = [p[0]];
+      for (var i = 1; i < p.length; i++) if (dist(p[i], out[out.length - 1]) >= gap) out.push(p[i]);
+      if (p.length > 1) { if (out.length > 1) out.pop(); out.push(p[p.length - 1]); }
+      return out;
+    }
+    function resample(p, n) {
+      var total = len(p), out = [p[0]], k = 0, acc = 0;
+      for (var i = 1; i < n; i++) {
+        var want = total * i / (n - 1);
+        while (k < p.length - 2 && acc + dist(p[k + 1], p[k]) < want) { acc += dist(p[k + 1], p[k]); k++; }
+        if (p.length < 2) { out.push(p[0]); continue; }
+        var d = dist(p[k + 1], p[k]), f = d < 1e-9 ? 0 : Math.min(1, (want - acc) / d);
+        out.push([p[k][0] + (p[k + 1][0] - p[k][0]) * f, p[k][1] + (p[k + 1][1] - p[k][1]) * f]);
+      }
+      return out;
+    }
+    function gapOf(drawn, ref) {
+      var a = resample(drawn, 24), b = resample(ref, 24), s = 0;
+      for (var i = 0; i < 24; i++) s += dist(a[i], b[i]);
+      return s / 24;
+    }
+    // เส้นที่ลากตรงกับขีดที่ i ไหม: ตำแหน่ง รูปร่าง และทิศ (เทียบจุดต่อจุดตามลำดับ)
+    function match(drawn, strokes, i) {
+      var ref = strokes[i].points, refLen = len(ref), p = thin(drawn, 2), n = len(p);
+      if (refLen < 8) return n < 20 && dist(p[0], ref[0]) <= TOL; // จุด: แตะตรงตำแหน่งก็ผ่าน
+      if (n < refLen * 0.5 || n > refLen * 2.2) return false;
+      var d = gapOf(p, ref);
+      if (d > Math.max(MIN_TOL, Math.min(TOL, refLen * 0.35))) return false;
+      if (gapOf(p, ref.slice().reverse()) <= d) return false; // ลากย้อนทิศ
+      return !strokes.some(function (s, j) { return j > i && len(s.points) >= 8 && gapOf(p, s.points) < d * 0.6; }); // ลากข้ามไปขีดอื่น
+    }
+
+    // ── ลากตามเงา: mask = พิกเซลของตัวอักษร (1 = มีหมึก) กว้าง w สูง h ──
+    // ระยะ (พิกเซล) ถึงช่องที่ mask เป็น want ที่ใกล้ที่สุด
+    function field(mask, w, h, want) {
+      var f = new Float32Array(w * h), D = Math.SQRT2, x, y, i;
+      for (i = 0; i < f.length; i++) f[i] = !!mask[i] === want ? 0 : 1e6;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        i = y * w + x;
+        if (x) f[i] = Math.min(f[i], f[i - 1] + 1);
+        if (y) f[i] = Math.min(f[i], f[i - w] + 1, x ? f[i - w - 1] + D : 1e6, x < w - 1 ? f[i - w + 1] + D : 1e6);
+      }
+      for (y = h - 1; y >= 0; y--) for (x = w - 1; x >= 0; x--) {
+        i = y * w + x;
+        if (x < w - 1) f[i] = Math.min(f[i], f[i + 1] + 1);
+        if (y < h - 1) f[i] = Math.min(f[i], f[i + w] + 1, x ? f[i + w - 1] + D : 1e6, x < w - 1 ? f[i + w + 1] + D : 1e6);
+      }
+      return f;
+    }
+    // วิเคราะห์ตัวอักษรครั้งเดียวต่อช่อง: เส้นกลาง (ridge) แยกชิ้น, ความหนาเส้น, ระยะที่ยอมให้มือสั่น
+    function glyph(mask, w, h, slack) {
+      var inn = field(mask, w, h, false), out = field(mask, w, h, true), i, x, y, area = 0, sum = 0;
+      var x0 = w, x1 = -1, y0 = h, y1 = -1;
+      for (i = 0; i < mask.length; i++) if (mask[i]) {
+        area++; sum += inn[i]; x = i % w; y = (i - x) / w;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      if (!area) return null;
+      var stem = Math.max(2, 4 * sum / area - 2);
+      // ตัวแน่น (คำยาว ตัวซ้อน) ต้องเข้มกว่าตัวโปร่ง ไม่งั้นระบายทั้งช่องก็อยู่ "บน" ตัวอักษร: ให้แถบที่ยอมรับกินไม่เกิน 55% ของกรอบตัวอักษร
+      var near = [];
+      for (y = y0; y <= y1; y++) for (x = x0; x <= x1; x++) near.push(out[y * w + x]);
+      near.sort(function (a, b) { return a - b; });
+      var reach = Math.max(1.5, Math.min(slack || 8, near[Math.floor(near.length * 0.55)] || 0));
+      if (near.length < 400 || (x1 - x0) < stem * 2.5 || (y1 - y0) < stem * 2.5) reach = slack || 8; // เส้นเดี่ยว เช่น l ー จุด
+      var part = new Int32Array(w * h), parts = [], ridge = [], q;
+      for (i = 0; i < mask.length; i++) if (mask[i] && !part[i]) {
+        parts.push({ n: 0 }); q = [i]; part[i] = parts.length;
+        while (q.length) {
+          var c = q.pop(), cx = c % w;
+          for (var dy = -w; dy <= w; dy += w) for (var dx = -1; dx <= 1; dx++) {
+            var k = c + dy + dx;
+            if (k >= 0 && k < mask.length && cx + dx >= 0 && cx + dx < w && mask[k] && !part[k]) { part[k] = parts.length; q.push(k); }
+          }
+        }
+      }
+      for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+        i = y * w + x;
+        if (!mask[i]) continue;
+        var v = inn[i];
+        if (v >= stem * 0.3 && v >= inn[i - 1] && v >= inn[i + 1] && v >= inn[i - w] && v >= inn[i + w] && v >= inn[i - w - 1] && v >= inn[i - w + 1] && v >= inn[i + w - 1] && v >= inn[i + w + 1]) {
+          ridge.push(i); parts[part[i] - 1].n++;
+        }
+      }
+      return { w: w, h: h, out: out, stem: stem, reach: reach, part: part, parts: parts, ridge: ridge, len: area / stem, seen: new Uint8Array(w * h) };
+    }
+    // ลากหนึ่งเส้น → {ok, hit} · ok = อยู่บนตัวอักษรและไม่ใช่การระบาย แล้วนับส่วนที่ทับสะสมใน g.seen
+    function trace(g, pts) {
+      var p = thin(pts, 2), n = len(p), s = resample(p, Math.max(2, Math.ceil(n / 1.5))), on = 0, r = g.stem / 2 + g.reach, r2 = r * r;
+      s.forEach(function (q) {
+        var x = Math.round(q[0]), y = Math.round(q[1]);
+        if (x >= 0 && y >= 0 && x < g.w && y < g.h && g.out[y * g.w + x] <= g.reach) on++;
+      });
+      var hit = on / s.length, fresh = [];
+      if (hit < HIT) return { ok: false, hit: hit };
+      var got = new Uint8Array(g.w * g.h), area = 0;
+      s.forEach(function (q) {
+        for (var y = Math.max(0, Math.ceil(q[1] - r)); y <= Math.min(g.h - 1, q[1] + r); y++) for (var x = Math.max(0, Math.ceil(q[0] - r)); x <= Math.min(g.w - 1, q[0] + r); x++) {
+          var i = y * g.w + x;
+          if (!got[i] && (x - q[0]) * (x - q[0]) + (y - q[1]) * (y - q[1]) <= r2) { got[i] = 1; fresh.push(i); if (g.part[i]) area++; }
+        }
+      });
+      if (n > MAX_INK * area / g.stem + 2 * g.stem + 8) return { ok: false, hit: hit };
+      fresh.forEach(function (i) { g.seen[i] = 1; });
+      return { ok: true, hit: hit };
+    }
+    // {cover 0–1, done} ของทุกเส้นที่ผ่านแล้ว
+    function covered(g) {
+      var got = g.parts.map(function () { return 0; }), all = 0;
+      g.ridge.forEach(function (i) { if (g.seen[i]) { all++; got[g.part[i] - 1]++; } });
+      var cover = g.ridge.length ? all / g.ridge.length : 0;
+      return { cover: cover, done: cover >= FULL && g.parts.every(function (p, i) { return !p.n || got[i] / p.n >= PART; }) };
+    }
+    // ข้อมูลคานะหั่นขีดที่มีวงไขว้ (あ お ぬ は ま …) เป็นหลายส่วนเพื่อการวาดทับ ส่วนหลังใช้หางเส้นกลางเดียวกันแต่เริ่มนอกช่อง
+    // → รวมกลับเป็นขีดเดียวโดยใช้เส้นกลางของส่วนแรก ไม่งั้นเขียนไม่มีวันจบตัว
+    function mergeParts(ch, data) {
+      if (!/^[\u3040-\u30ff]$/.test(ch) || !data || !data.medians) return data;
+      var strokes = [], medians = [];
+      data.medians.forEach(function (m, i) {
+        var p = i && data.medians[i - 1], k = 0;
+        while (p && k < p.length && k < m.length && String(p[p.length - 1 - k]) === String(m[m.length - 1 - k])) k++;
+        if (k >= 4) strokes[strokes.length - 1] += ' ' + data.strokes[i];
+        else { strokes.push(data.strokes[i]); medians.push(m); }
+      });
+      return { strokes: strokes, medians: medians };
+    }
+    return { mergeParts: mergeParts, KR: KR, KR_TWIN: KR_TWIN, TWIN_X: TWIN_X, hangul: hangul, strokesFor: strokesFor, units: units, len: len, match: match, glyph: glyph, trace: trace, covered: covered };
+  })();
+
   return {
-    cueCard: cueCard, pics: pics, rail: rail, resume: resume,
+    cueCard: cueCard, pics: pics, rail: rail, resume: resume, pen: pen,
     LEVEL_BANDS: LEVEL_BANDS, LEVEL_NAMES: LEVEL_NAMES, LANG_CODE: LANG_CODE, AI_BATCH: AI_BATCH, TH_CACHE_MAX: TH_CACHE_MAX,
     levelOf: levelOf, tokenize: tokenize, contractionBase: contractionBase, lemmaOf: lemmaOf, packFile: packFile, isGzip: isGzip, cardKey: cardKey, parseKey: parseKey,
     prepare: prepare, pickNew: pickNew, dueItems: dueItems, queue: queue, sentencesFor: sentencesFor, toPoolItems: toPoolItems,
