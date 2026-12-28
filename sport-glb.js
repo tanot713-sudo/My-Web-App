@@ -17,6 +17,14 @@ const TW = 3, T0 = .02, T1 = .24; // เริ่ม/จบการบิด �
 /* ศอกหักที่ข้อ (.28 ม. จากไหล่) ไม่โค้งยาวทั้งแขน · เหนือ E[0] (ชายแขนเสื้อ) ไม่ขยับตามศอก · TIP = ปุ่มศอกยื่นตอนงอสุด (ม.) */
 const SH = [.06, .2, .25]; // ต้นแขนใต้หัวไหล่ถอนน้ำหนักจากลำตัว (จาก, ถึง ม., สัดส่วน) แล้วเกาะแขนเต็มที่ที่ชายแขนเสื้อ
 const E = [.236, .284, .272, .322], TIP = .012, ARM = { 4: 0, 5: 0, 18: 0, 7: 1, 8: 1, 19: 1 }, ss = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+/* แขนเสื้อในไฟล์ยาวเกือบถึงศอก (.223 ม.) → ร่นชายขึ้นตามแนวแขนให้เท่ารูปต้นแบบ ศอกจึงงอพ้นผ้า · [เริ่มร่น, ชายเดิม, ชายใหม่] */
+const HEM = [.09, .223, .184];
+function sleeve(g) {
+  const P = g.attributes.position, ux = Math.sin(A36), uy = -Math.cos(A36), n = HEM[1] - HEM[0];
+  for (let i = 0; i < P.count; i++) { const l = P.getX(i) < 0 ? -1 : 1, x = P.getX(i) * l - SX[0], y = P.getY(i) - .475, t = x * ux + y * uy, f = (t - HEM[0]) / n; if (f <= 0 || Math.abs(x * uy - y * ux) > .11) continue; const d = (HEM[1] - HEM[2]) * f * Math.min(1, f + .3); P.setXYZ(i, P.getX(i) - d * ux * l, P.getY(i) - d * uy, P.getZ(i)); }
+}
+/* ผิวไหล่ใต้ผ้า: เหลือเฉพาะวงที่อยู่ใกล้ชายแขนเสื้อ (ที่เหลือทะลุผ้าหลังรักแร้) */
+function cuff(g) { const P = g.attributes.position, I = g.index.array, ok = (i) => (Math.abs(P.getX(i)) - SX[0]) * Math.sin(A36) - (P.getY(i) - .475) * Math.cos(A36) > HEM[2] - .034, k = []; for (let t = 0; t < I.length; t += 3) if (ok(I[t]) && ok(I[t + 1]) && ok(I[t + 2])) k.push(I[t], I[t + 1], I[t + 2]); g.setIndex(k); }
 function spread(g, map) { // แปลงเลขกระดูกเป็นของเกม + แบ่งน้ำหนักต้นแขนให้กระดูกเสริม
   const P = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = P.count, I = new Uint8Array(n * 4), W = new Float32Array(n * 4), ux = Math.sin(A36), uy = -Math.cos(A36);
   for (let i = 0; i < n; i++) {
@@ -52,10 +60,9 @@ function file(k) {
   if (files[k]) return files[k].p; const F = files[k] = { m: {}, tex: {}, hide: [] };
   return (F.p = new GLTFLoader().loadAsync('assets/sports/glb/' + k + '.glb').then((g) => {
     g.scene.traverse((o) => {
-      if (o.userData.hide) F.hide = o.userData.hide.split(','); if (!o.isSkinnedMesh) return;
+      if (o.userData.hide) F.hide = o.userData.hide.split(',').filter((k) => k !== 'body-shoulder'); if (!o.isSkinnedMesh) return;
       const map = o.skeleton.bones.map((b) => BONES.indexOf(b.name.replace(/\./g, ''))); if (map.includes(-1)) throw Error('bone ' + k);
-      spread(o.geometry, map);
-      const n = o.name.replace(/_\d+$/, ''); F.m[n] = o.geometry; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
+      const n = o.name.replace(/_\d+$/, ''); if (/^shirt/.test(n)) sleeve(o.geometry); if (/^body-shoulder/.test(n)) cuff(o.geometry); spread(o.geometry, map); F.m[n] = o.geometry; if (o.material.map) { o.material.map.anisotropy = 8; F.tex[n] = o.material.map; } // ชื่อซ้ำกับกระดูก (head) ตัวโหลดเติม _1
     });
     F.ok = true;
   }).catch((e) => { delete files[k]; throw e; }));

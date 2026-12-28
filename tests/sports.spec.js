@@ -157,6 +157,19 @@ test('ยกแขน: ไหล่ยกตามแขน แขนไม่�
   r.forEach(([s, lift, deep, poke]) => { expect(lift, s + ' ไหล่ยก').toBeGreaterThan(.03); expect(deep, s + ' แขนกับหัว').toBeLessThan(0); Object.entries(poke).forEach(([p, [n, d]]) => { expect(n, s + p).toBe(24); expect(d, s + ' ' + p).toBeLessThan(-.004); }); }); expect(errors).toEqual([]);
 });
 
+test('แขนเสื้อ: ชายอยู่เหนือศอกเท่ากันสองข้าง มีผิวรับใต้ชายผ้าทุกชุด', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), H = await import('/sport-human.js'), out = {}; const K = ['football', 'badminton', 'tennis', 'table-tennis']; await M.bodyReady(K.map((k) => k + '-m'));
+    for (const k of K) { const a = new M.Athlete(M.kitOf(k, 'a', 0, 'm')), v = { cloth: [-9, -9], skin: [9, 9] }; a.set(M.POSES.idle, 0, 0, 0, 0);
+      a.root.traverse((o) => { const t = o.isSkinnedMesh && { 'sport-glb-cloth': 'cloth', 'sport-glb-skin': 'skin' }[o.material.customProgramCacheKey()]; if (!t) return; const P = o.geometry.attributes.position, I = o.geometry.index.array;
+        for (const i of I) { const x = Math.abs(P.getX(i)) - H.SX[0], y = P.getY(i) - .475, s = Math.sin(H.A36), c = -Math.cos(H.A36), d = x * s + y * c, h = P.getX(i) > 0 ? 0 : 1; if (d < .1 || d > .27 || Math.abs(x * c - y * s) > .07) continue; v[t][h] = t === 'cloth' ? Math.max(v[t][h], d) : Math.min(v[t][h], d); } });
+      out[k] = v; }
+    return out;
+  });
+  for (const [k, v] of Object.entries(r)) { for (const h of [0, 1]) { expect(v.cloth[h], k).toBeGreaterThan(.16); expect(v.cloth[h], k).toBeLessThan(.2); expect(v.skin[h], k).toBeLessThan(v.cloth[h] - .01); } expect(Math.abs(v.cloth[0] - v.cloth[1]), k).toBeLessThan(.006); }
+  expect(errors).toEqual([]);
+});
 test('ท่าตีไม้: ลูกในคลิปตรงหัวไม้ · ง้างตบไม้อยู่หลังหัว · โฟร์แฮนด์ขวา แบ็กแฮนด์ซ้าย · ไม้ไม่ผ่านหัว', async ({ page }) => {
   const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
   const r = await page.evaluate(async () => {
