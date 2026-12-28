@@ -101,7 +101,7 @@ test('โมเดล Blender ชุดฟุตบอลชาย: ใช้จ
     const q = M.POSES.idle.slice(); q[7] = 170; q[8] = 10; a.set(q, 0, 0, 0, 0); const x = a.glb.s[0].x.concat(a.arm.L.up).map((b) => b.quaternion); for (let i = 1; i < 7; i++) out.move.push(Math.round(x[i - 1].angleTo(x[i]) * 180 / Math.PI));
     return out;
   });
-  expect(r.glb).toBe(true); expect(r.bones).toBe(36); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
+  expect(r.glb).toBe(true); expect(r.bones).toBe(39); expect(r.bad).toBe(0); expect(r.hi).toBeLessThan(32000); expect(r.lo).toBeLessThan(6000);
   expect(Math.max(...r.move) - Math.min(...r.move)).toBeLessThanOrEqual(1); expect(r.move[0]).toBeGreaterThan(15); expect(r.move[0]).toBeLessThan(38); expect(errors).toEqual([]);
   await page.route('**/*.glb', (q) => q.abort()); await page.goto('/sport-lab.html');
   expect(await page.evaluate(async () => { const M = await import('/sport-3d.js'); await M.bodyReady(['football-m']); const a = new M.Athlete(M.kitOf('football', 'a', 0, 'm')); a.set(M.POSES.idle, 0, 0, 0, 0); return !!a.glb; })).toBe(false);
@@ -208,6 +208,17 @@ test('ตีไม้: สะโพกหมุนนำ เท้ายัน�
   });
   for (const m of ['over', 'fore', 'back']) { expect(r[m].turn, m + ' สะโพกหมุน').toBeGreaterThan(40); expect(r[m].slide, m + ' เท้ายัน').toBeLessThan(.06); expect(r[m].sp, m + ' ความเร็วไม้').toBeGreaterThan(3); }
   expect(r.game).toBeGreaterThan(.45); expect(errors).toEqual([]);
+});
+
+test('ตีไม้: ง้างตบศอกกางข้างระดับไหล่ เก็บไม้แขนพาดลงเกือบเหยียด ข้อมือไม่หักเกินคน', async ({ page }) => {
+  const errors = await prepare(page); await lab(page);
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T; await M.bodyReady(['badminton-m']); const a = new M.Athlete(M.kitOf('badminton', 'a', 0, 'm')), at = (g) => g.getWorldPosition(new T.Vector3()), P = M.POSES;
+    a.set(P.overBack, 0, 0, 0, 0); const u = at(a.arm.R.el).sub(at(a.arm.R.up)).normalize(); a.set(P.overEnd, 0, 0, 0, 0); const s = at(a.arm.R.up), e = at(a.arm.R.el), h = at(a.arm.R.hand), bend = e.clone().sub(s).angleTo(h.sub(e)) * 57.3;
+    return { side: -u.x, up: u.y, bend, k: Object.values(P).map((p) => p.slice(28, 31)) };
+  });
+  expect(r.side).toBeGreaterThan(.7); expect(Math.abs(r.up)).toBeLessThan(.45); expect(r.bend).toBeLessThan(50);
+  r.k.forEach(([a, b, c]) => { expect(Math.abs(a)).toBeLessThanOrEqual(80); expect(Math.abs(b)).toBeLessThanOrEqual(60); expect(Math.abs(c)).toBeLessThanOrEqual(25); }); expect(errors).toEqual([]);
 });
 
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
