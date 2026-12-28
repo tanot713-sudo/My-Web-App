@@ -5,6 +5,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, label
 from glyph import Font, skeleton, geo, R
 import recipes as rc
+from hindi import hindi, CHARS as HI
 HERE=os.path.dirname(os.path.abspath(__file__)); ROOT=os.path.join(HERE,'..','..'); SRC=sys.argv[1]
 SC,BASE=.0355,74 # กรอบของข้อมูลที่ส่งออก (สูตรใน recipes.py เขียนที่ .0365, 72)
 class G:
@@ -119,9 +120,10 @@ def write(path):
     own={'de':'äöüÄÖÜ','fr':'éèêàçœÉÈÊÀÇŒ','it':'àèéìòùÀÈÉÌÒÙ','es':'ñáéíóúÑÁÉÍÓÚ','pt':'ãõçâéóÃÕÇÂÉÓ'}
     acc=''.join(sorted({c for v in own.values() for c in v}))
     sets={'LATIN':pick(lat,AZ),'ACCENT':pick(lat,acc),'VN':pick(vn,rc.VN_OWN),'RU':pick(ru,sorted(ru)),'KR':pick(kr,kr)}
-    if os.path.exists(f'{HERE}/extra.json'): sets.update(json.load(open(f'{HERE}/extra.json')))
+    sets['IN']=pick(hindi(SRC,rdp,dot)[0],HI)
     J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
-    L=['// สร้างโดย tools/lang-strokes/build.py ห้ามแก้มือ — แหล่งอ้างอิงและสัญญาอนุญาต: docs/rules/languages.md, credits.html',
+    L=['// ชุด IN (ฮินดี) ดัดแปลงจาก "Jayasree" by Sachin Nandakumar and contributors, https://github.com/sachn1/jayasree — CC BY-SA 4.0',
+       '// สร้างโดย tools/lang-strokes/build.py ห้ามแก้มือ — แหล่งอ้างอิงและสัญญาอนุญาต: docs/rules/languages.md, credits.html',
        '// LANG_STROKES[langId][ตัวอักษร] = [{ points: [[x, y], …] }, …] ลำดับขีดจริง พิกัด 0–100 · ตัวที่ไม่มีหลักฐานลำดับขีดจะไม่มีคีย์',
        '(function (root) {']
     for n,d in sets.items():
@@ -129,8 +131,7 @@ def write(path):
     L+=['    function pick(src, chars) {','        var out = {};','        Array.from(chars).forEach(function (c) { out[c] = src[c]; });','        return out;','    }',
         "    function latin(extra) { return Object.assign({}, LATIN, pick(ACCENT, extra)); }",'    root.LANG_STROKES = {',"        'lang-en': LATIN,","        'lang-my': LATIN,"]
     L+=[f"        'lang-{k}': latin('{v}')," for k,v in own.items()]
-    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR"+(',' if len(sets)>5 else '')]
-    ex=list(sets)[5:]; L+=[f"        'lang-{k.lower()}': {k}"+(',' if k!=ex[-1] else '') for k in ex]
+    L+=[f"        'lang-vn': Object.assign(pick(LATIN, '{rc.VN_SHARED}'), VN),","        'lang-ru': RU,","        'lang-kr': KR,","        'lang-in': IN"]
     L+=['    };',"})(typeof window !== 'undefined' ? window : globalThis);",'']
     open(path,'w').write('\n'.join(L))
 if __name__=='__main__': write(os.path.join(ROOT,'lang-strokes.js'))

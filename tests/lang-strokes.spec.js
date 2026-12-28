@@ -16,7 +16,9 @@ const taught = (id, pair) => {
 };
 // ตัวที่ไม่มีหลักฐานลำดับขีด: ต้องไม่มีในไฟล์ (หน้าเว็บใช้แบบลากตามเงาแทน)
 const PAIRS = { en: '', my: '', de: 'ß', fr: '', it: '', es: '', pt: '', ru: 'ИЙбий' };
-const SINGLES = { kr: ['kr', ''], vn: ['vn', 'ơư'] };
+const SINGLES = { kr: ['kr', ''], vn: ['vn', 'ơư'], in: ['hi', ''] };
+// ทั้งภาษายังไม่มีแหล่งรายตัว: ต้องไม่มีชุดข้อมูล
+const NO_SOURCE = ['ar', 'mm', 'kh', 'la'];
 
 test('ทุกขีดเป็นเส้นในกรอบ 0–100 ไม่มีจุดซ้ำติดกัน', () => {
   const bad = [];
@@ -39,10 +41,11 @@ test('ครบทุกตัวที่หน้านี้สอน ยก�
   };
   for (const [lang, missing] of Object.entries(PAIRS)) check(lang, taught(lang, true), missing);
   for (const [lang, [id, missing]] of Object.entries(SINGLES)) check(lang, taught(id, false), missing);
+  expect(NO_SOURCE.filter((l) => S['lang-' + l])).toEqual([]);
 });
 
 test('จำนวนขีดตรงกับแหล่งอ้างอิง', () => {
-  const n = (lang, spec) => spec.split(' ').forEach((t) => expect(S['lang-' + lang][t[0]].length, lang + ' ' + t[0]).toBe(Number(t.slice(1))));
+  const n = (lang, spec) => spec.split(' ').forEach((t) => expect(S['lang-' + lang][t.slice(0, -1)].length, lang + ' ' + t).toBe(Number(t.slice(-1))));
   n('en', 'a1 b1 c1 d1 e1 f2 g1 h1 i2 j2 k2 l1 m1 n1 o1 p1 q1 r1 s1 t2 u1 v1 w1 x2 y2 z1');
   n('en', 'A3 B3 C1 D2 E4 F3 G2 H3 I1 J1 K2 L1 M1 N1 O1 P2 Q2 R2 S1 T2 U1 V1 W1 X2 Y2 Z1');
   n('fr', 'é2 ê2 ç2 œ2 É5 Œ5');
@@ -50,6 +53,7 @@ test('จำนวนขีดตรงกับแหล่งอ้างอ�
   n('vn', 'a2 ă3 â3 d2 đ3 g2 q2 ê2 ô2');
   n('ru', 'а1 в3 г2 д6 е1 ё3 ж3 з1 к3 л3 м3 н3 о1 п3 р2 с1 т2 у2 ф2 х2 ц3 ч2 ш4 щ4 ъ3 ы3 ь2 э2 ю3 я3');
   n('kr', 'ㄱ1 ㄴ1 ㄷ2 ㄹ3 ㅁ3 ㅂ4 ㅅ2 ㅇ1 ㅈ2 ㅊ3 ㅋ2 ㅌ3 ㅍ4 ㅎ3 ㄲ2 ㄸ4 ㅃ8 ㅆ4 ㅉ4 ㅏ2 ㅑ3 ㅓ2 ㅕ3 ㅗ2 ㅛ3 ㅜ2 ㅠ3 ㅡ1 ㅣ1 ㅐ3 ㅒ4 ㅔ3 ㅖ4 ㅘ4 ㅙ5 ㅚ3 ㅝ4 ㅞ5 ㅟ3 ㅢ2');
+  n('in', 'अ3 आ4 इ2 ई3 उ2 ऊ3 ऋ4 ए3 ऐ4 ओ5 औ6 अं4 अः5 क3 ख3 ग3 घ2 ङ3 च3 छ3 ज4 झ4 ञ4 ट2 ठ2 ड2 ढ2 ण3 त3 थ3 द2 ध3 न3 प3 फ3 ब4 भ4 म3 य3 र2 ल4 व3 श3 ष4 स4 ह3');
 });
 
 test('ทิศขีดที่ข้อมูลเดิมผิด: วงกลมทวนเข็ม เสาลากลง ตัว T เริ่มต่างกันตามภาษา', () => {
@@ -60,4 +64,9 @@ test('ทิศขีดที่ข้อมูลเดิมผิด: วง
   const tall = (p) => Math.abs(p[0][1] - p.slice(-1)[0][1]) > 20;
   expect(tall(P('en', 'T'))).toBe(true);   // ละติน: เสาก่อน
   expect(tall(P('ru', 'Т'))).toBe(false);  // รัสเซีย: คานก่อน
+  const head = Object.keys(S['lang-in']).filter((c) => { // ฮินดี: เส้นบนเป็นขีดสุดท้าย ซ้ายไปขวา
+    const p = S['lang-in'][c].slice(-1)[0].points;
+    return !(p.length === 2 && p[0][1] === p[1][1] && p[1][0] - p[0][0] > 15);
+  });
+  expect(head).toEqual([]);
 });

@@ -5,11 +5,14 @@
 ```sh
 python3 -m venv /tmp/ls && /tmp/ls/bin/pip install fonttools brotli numpy scipy scikit-image pillow
 mkdir -p /tmp/ls-src && cd /tmp/ls-src
-npm pack @fontsource/andika@6.0.1 hangul-writer@1.0.1 && for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
+npm pack @fontsource/andika@6.0.1 hangul-writer@1.0.1 @jayasree-stroke/hi@1.0.1 @fontsource/noto-sans-devanagari@6.0.0 && for f in *.tgz; do mkdir -p "${f%.tgz}" && tar xzf "$f" -C "${f%.tgz}"; done
 for n in latin vietnamese cyrillic; do /tmp/ls/bin/fonttools ttLib.woff2 decompress -o andika-$n.ttf fontsource-andika-6.0.1/package/files/andika-$n-400-normal.woff2; done
 cp hangul-writer-1.0.1/package/dist/index.esm.js hangul-writer.mjs
+cp jayasree-stroke-hi-1.0.1/package/stroke-data.json hi-stroke-data.json
+/tmp/ls/bin/fonttools ttLib.woff2 decompress -o deva.ttf fontsource-noto-sans-devanagari-6.0.0/package/files/noto-sans-devanagari-devanagari-400-normal.woff2
 cd <repo>/tools/lang-strokes && /tmp/ls/bin/python -B build.py /tmp/ls-src
 ```
 
 - แก้ลำดับขีด: แก้ `recipes.py` ตัวเดียว แล้วรันใหม่ ห้ามแก้ `lang-strokes.js` ด้วยมือ
+- ฮินดีอยู่ใน `hindi.py` (แปลงเส้นจาก `@jayasree-stroke/hi` แล้วเติมเส้นบน)
 - ตัวที่ไม่มีหลักฐาน ใส่ชื่อใน `MISSING` อย่าเดา
