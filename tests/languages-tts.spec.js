@@ -79,6 +79,26 @@ test.describe('A) LANG_TTS + langTtsChunks (known-answer)', () => {
   });
 });
 
+test('alias: ตัวหายากที่โมเดลไม่รู้จัก อ่านด้วยตัวที่เสียงเหมือนกัน และทุกตัวปลายทางอยู่ใน vocab', () => {
+  expect(M.langTtsChunks('my-MM', 'ဃ')).toEqual(['ဂ']);
+  expect(M.langTtsChunks('my', 'ဎဠ')).toEqual(['ဓလ']);
+  expect(M.langTtsChunks('km', 'ឍ')).toEqual(['ធ']);
+  expect(M.langTtsChunks('hi', 'ऋषि')).toEqual(['रिषि']);
+  for (const t of Object.values(M.LANG_TTS)) for (const [a, b] of Object.entries(t.alias || {})) {
+    expect(t.vocab).not.toContain(a);
+    for (const c of b) expect(t.vocab).toContain(c);
+  }
+});
+test('fixTokenizerRegex: regex ที่ JS อ่านไม่ออกเพราะ escape ช่องว่าง (พม่า) ใช้ได้ · regex ที่ถูกอยู่แล้วไม่เปลี่ยน', () => {
+  const ok = '\\d\\s\\\\[^a-z\\-]', n = { normalizers: [{ pattern: { Regex: "[^်ာက'\\ ]" } }, { pattern: { Regex: ok } }, { pattern: { String: '\\ ' } }] };
+  expect(() => new RegExp(n.normalizers[0].pattern.Regex, 'gu')).toThrow();
+  M.fixTokenizerRegex(n);
+  expect('က xာ'.replace(new RegExp(n.normalizers[0].pattern.Regex, 'gu'), '')).toBe('က ာ');
+  expect(n.normalizers[1].pattern.Regex).toBe(ok);
+  expect(n.normalizers[2].pattern.String).toBe('\\ ');
+  expect(M.fixTokenizerRegex(null)).toBe(null);
+});
+
 /* ═══════════════ B) หน้า languages.html ═══════════════ */
 /* cfg.missing = [model ที่โหลดไม่ได้ (404)] · cfg.mem = [model ที่หน่วยความจำไม่พอ] */
 function fakeTransformers(cfg) {
@@ -93,12 +113,16 @@ export async function pipeline(task, model, opts) {
   if ((CFG.missing || []).includes(model)) throw new Error('Could not locate file: "https://huggingface.co/' + model + '/resolve/x/onnx/model.onnx" (404)');
   if ((CFG.mem || []).includes(model)) throw new Error('Aborted(). out of memory');
   const V = new Set([...(VOCAB[model] || '')]);
-  return async (text) => {
+  const tok = { normalizer: { normalizers: [{ pattern: { Regex: '[^\u1000' + String.fromCharCode(92) + ' ]' } }] } }; // escape ช่องว่างแบบไฟล์จริงของพม่า
+  const synth = async (text) => {
+    new RegExp(tok.normalizer.normalizers[0].pattern.Regex, 'gu');
     const out = [...text].filter((c) => !V.has(c));
     if (out.length) throw new Error('Gather node index out of bounds: ' + JSON.stringify(out.join('')));
     const a = new Float32Array(1600); for (let i = 0; i < a.length; i++) a[i] = Math.sin(i / 5) * 0.3;
     return { audio: a, sampling_rate: 16000 };
   };
+  synth.tokenizer = { _tokenizerJSON: tok };
+  return synth;
 }`;
 }
 /* voices = รายชื่อเสียงของเครื่อง (lang) · บันทึก speechSynthesis.speak + batch ที่ส่งเข้า tts-worker + ข้อความจาก Worker + เสียงที่เล่น */
