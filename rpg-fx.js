@@ -5,8 +5,8 @@
 (function (root) {
   "use strict";
   const FRAMES = { spin_b: 8, spin_f: 8, shock: 6, hit: 5, boom: 5, dust: 6, tongue: 8, pyre: 8, ripple: 5, lotus_b: 5, lotus_f: 5, bloom: 4, star: 4, gust: 4, bolt: 4, ring: 5, gale_b: 8, gale_f: 8, splash: 4, cut: 4, sever: 5, fang: 5, venom: 4, puff: 7 };
-  for (let d = 0; d < 8; d++) { FRAMES["slash" + d] = 5; FRAMES["chop" + d] = FRAMES["scoop" + d] = FRAMES["doom" + d] = 4; }
-  const SETS = ["hit", "knight", "mage", "archer", "rogue"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
+  for (let d = 0; d < 8; d++) { FRAMES["slash" + d] = 5; FRAMES["chop" + d] = FRAMES["scoop" + d] = FRAMES["doom" + d] = FRAMES["maul" + d] = 4; }
+  const SETS = ["hit", "foe", "boss_badlands", "knight", "mage", "archer", "rogue"], BY_CLASS = { knight: "knight", mage: "mage", archer: "archer", rogue: "rogue" };
   const DIR = [[1, 0], [0.7, 0.7], [0, 1], [-0.7, 0.7], [-1, 0], [-0.7, -0.7], [0, -1], [0.7, -0.7]]; // เหมือน DIR_VEC ของ rpg-main.js
   const GROUND = -18850, FLASH = 99100.5, FALL = 99000, UNIT = 0.5; // บนพื้น ใต้เงาตัวละคร (-18800) และใต้ของทุกชิ้น
   // ภาพบวกแสงบนพื้นอยู่ชั้น GROUND+1…+6 ติดกันทั้งหมด: สลับกับภาพปกติทุกครั้ง = ส่งงานวาดเพิ่มหนึ่งก้อน
@@ -25,6 +25,8 @@
   const EYES = { 1: [[-1.7, -56.1], [-9.8, -52.1]], 2: [[5.7, -55.3], [-5.7, -55.3]] };
   // phantoms.py: ดวงตาต่อทิศ ต่อเฟรม · ปากนาคตอนฉกเทียบกับจุดกลางขดต่อทิศ (ทิศ 3, 4 = พลิก 1, 0)
   const GAZE = { 1: [[10.4, -83.5], [5.1, -80.8]], 2: [[3.8, -80.5], [-3.8, -80.5]] }, MAW = [[60, -14], [43, 8], [0, 22]];
+  // หัวกระบองของ Red Cliff Yaksha ระหว่างง้าง (วัดจาก boss_badlands.blend): [ms, ไปหน้า, ไปขวามือ, สูงบนจอ] · รัศมีบนพื้นต่อหนึ่งช่อง (FEEL.RING ครึ่งหนึ่ง)
+  const MACE = [[0, 26, -2, 25], [167, 0, -1, 43], [333, -19, 7.5, 102], [1000, -19, 7.5, 102]], TILE = 45.25;
   const has = (sc, set) => sc.textures.exists("fx_" + set);
   function load(sc, set) { const f = root.RpgSprites.base + "fx/" + set; sc.load.atlas("fx_" + set, f + ".webp", f + ".json"); }
 
@@ -86,6 +88,88 @@
         return { o, a: mid == null ? u * Math.PI * 2 : mid + (u - 0.5) * arc, r: r * (0.55 + Math.random() * 0.6), h: h * (0.5 + Math.random() * 0.8), spin: (Math.random() - 0.5) * 14 };
       }), x, y, ms);
     }
+    // ---------- ฝ่ายศัตรู: แดงเข้มขอบดำ ----------
+    const RED = 0xff3a26, squash = (im, x, y, a, d) => sc.add.container(x, y, [im.setPosition(0, 0).setRotation(a)]).setScale(1, 0.5).setDepth(d); // ภาพมองจากบนที่หมุนในระนาบพื้น
+    const soot = (g, x, y, k, d) => play("hit", "dust", x, y - 6, 80, k).setTint(g.soil).setDepth(d);
+    // ถ่านแดงรวมที่หัวกระบองระหว่างง้าง สะเก็ดลอยเข้าหา · who() = บอสตอนนี้ {x, y, d, dir, sx, sy: ยืด/ยุบของตัวตอนง้าง}
+    function gather(who, ms) {
+      const o = pic("foe", "coal_0", 0, 0).setBlendMode(ADD).setDepth(FLASH), T = { t: 0 }, n = lite() ? 0 : 7;
+      const bits = Array.from({ length: n }, (_, i) => ({ o: pic("hit", "spark_0", 0, 0, 0.9).setTint(RED).setBlendMode(ADD).setDepth(FLASH).setAlpha(0), a: i * 2.4, at: 330 + i * 70 }));
+      const put = () => {
+        const w = who(), v = DIR[w.dir], q = lerp(MACE, T.t), u = T.t / ms, f = q[0] * w.sx, r = q[1] * w.sx, x = w.x + v[0] * f - v[1] * r, y = w.y + (v[1] * f + v[0] * r) * 0.5 - q[2] * w.sy;
+        o.setPosition(x, y).setScale(UNIT * (0.35 + 0.95 * u) * (1 + 0.12 * Math.sin(T.t / 28))).setAlpha(Math.min(1, u * 1.6));
+        for (const b of bits) { const k = (T.t - b.at) / 260; b.o.setPosition(x + Math.cos(b.a) * 44 * (1 - k), y + Math.sin(b.a) * 34 * (1 - k)).setAlpha(k > 0 && k < 1 ? k : 0); }
+      };
+      put(); const tw = sc.tweens.add({ targets: T, t: ms, duration: ms, onUpdate: put });
+      return () => { tw.stop(); o.destroy(); bits.forEach((b) => b.o.destroy()); };
+    }
+    // ค่าระหว่างจุดของตาราง [ms, ...]
+    function lerp(P, t) { let i = 1; while (i < P.length - 1 && P[i][0] < t) i++; const a = P[i - 1], b = P[i], u = Math.min(1, Math.max(0, (t - a[0]) / (b[0] - a[0]))); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * u); }
+    const maul = (w) => play("boss_badlands", "maul" + w.dir, w.x, w.y, 30, 2).setDepth(w.d + (DIR[w.dir][1] < 0 ? -1 : 1));
+    // ลายเรืองค่อยๆ ขึ้นบนพื้นในวงเตือน
+    function omen(set, name, x, y, ms) { const o = pic(set, name, x, y).setDepth(GROUND + 2).setBlendMode(ADD).setAlpha(0); sc.tweens.add({ targets: o, alpha: 0.62, duration: ms, ease: "Quad.easeIn" }); return o; }
+    // แผ่นผาแดงผุดจากพื้นทีละแผ่น ค้างแล้วจมกลับ · list = [{x, y, d, k, i: แบบ, flip, at: ms}]
+    function erupt(list, hold) {
+      const T = { t: 0 }, end = hold + 460;
+      for (const q of list) q.o = pic("boss_badlands", "cliff_" + q.i, q.x, q.y, q.k).setFlipX(q.flip).setDepth(q.d).setVisible(false);
+      sc.tweens.add({ targets: T, t: end, duration: end, onUpdate: () => list.forEach((q) => {
+        const u = (T.t - q.at) / 110; if (u <= 0) return;
+        const e = u < 1 ? 1 - (1 - u) ** 3 * (1 - 1.6 * u) : 1, out = Math.max(0, (T.t - hold - q.at) / 260);
+        q.o.setVisible(out < 1).setScale(UNIT * q.k, UNIT * q.k * Math.max(0.05, e * (1 - out * out * 0.85))).setAlpha(Math.min(1, (1 - out) * 2.2));
+      }), onComplete: () => list.forEach((q) => q.o.destroy()) });
+    }
+    const boulders = (x, y, d, n, r, h, ms) => { if (!lite()) fling(Array.from({ length: n }, (_, i) => ({ o: pic("hit", "rock_" + (i % 6), x, y, 0.85).setTint(0xe08a6c).setDepth(d), a: (i / n) * Math.PI * 2 + Math.random() * 0.5, r: r * (0.6 + Math.random() * 0.5), h: h * (0.7 + Math.random() * 0.6), spin: (Math.random() - 0.5) * 9 })), x, y, ms); };
+    const FOE = {
+      boss_badlands: {
+        // ยักษาผ่าผา: หน้ายักษ์คุขึ้นในวง กระบองจามลง ผาแยกจากบอสผ่านกลางวง แผ่นผาผุดสองข้างรอยแยก
+        slam(who, to, R, ms) {
+          const w0 = who(), rune = omen("boss_badlands", "yak_1", to.x, to.y, ms), hush = gather(who, ms); soot(to, w0.x, w0.y + 2, 1, w0.d - 1);
+          const stop = () => { hush(); rune.destroy(); };
+          return { stop, strike() {
+            stop(); const w = who(); maul(w);
+            wait(52, () => {
+              const { cx, cy, far } = aimed(w, to, w.dir), a = Math.atan2(cy, cx), rim = R * TILE * 0.9, end = far + rim - 4, from = Math.max(26, end - 180), ln = end - from, mx = w.x + cx * (from + ln / 2), my = w.y + cy * (from + ln / 2) * 0.5;
+              mark("yak", to.x, to.y, 1, 900, 1, "boss_badlands", 800);
+              for (const [n, d, hot, gone, late] of [["rent_0", 0.3, 1, 700, 950], ["rent_1", 3, 1, 620, 380]]) { const o = squash(pic("boss_badlands", n, 0, 0, 1).setScale(UNIT * ln / 176, UNIT), mx, my, a, GROUND + d).setAlpha(hot); if (d === 3) o.list[0].setBlendMode(ADD); fade(o, gone, late); }
+              glow(to.x, to.y, 1.5, 0.3, 420, 60, RED); play("foe", "shock", to.x, to.y, 54, 1).setDepth(GROUND + 0.2);
+              const n = lite() ? 4 : 8, list = [];
+              for (let i = 0; i < n; i++) {
+                const s = i % 2 ? 1 : -1, u = (i + 0.6) / n, along = from + 14 + (ln - 30) * u, off = s * (24 + 18 * Math.sin(u * Math.PI) + (i * 5) % 7), x = w.x + cx * along - cy * off, dy = (cy * along + cx * off) * 0.5, y = w.y + dy;
+                list.push({ x, y, d: to.d + y - to.y, k: y > to.y + 5 ? 0.72 : 0.95 + 0.12 * (i % 3), i: (i * 3) % 4, flip: -cy * s < 0, at: 24 * i });
+              }
+              erupt(list, 560); const p = to.d + 2;
+              if (!lite()) for (const q of [list[1], list[4], list[7]]) wait(q.at + 30, () => soot(to, q.x, q.y + 3, 1, q.d + 1));
+              boulders(to.x, to.y, p, 7, rim, 46, 700);
+            });
+          } };
+        },
+        // กวาดล้างไพรี: กระบองฟาดนำ คลื่นคมแดงดำวิ่งครบรอบตัว ครูดพื้นเป็นร่องวน
+        sweep(who, to, R, ms) {
+          const rune = omen("boss_badlands", "score_1", to.x, to.y, ms), hush = gather(who, ms); soot(to, to.x, to.y + 2, 1, to.d - 1);
+          const stop = () => { hush(); rune.destroy(); };
+          return { stop, strike() {
+            stop(); const w = who(), rim = R * TILE * 0.9, k = rim / 122; maul(w);
+            wait(40, () => {
+              mark("score", to.x, to.y, k, 800, 1, "boss_badlands", 760); glow(to.x, to.y, 2.2, 0.36, 420, 60, RED);
+              const im = pic("boss_badlands", "reap_0", 0, 0, 2 * k), T = { t: 0 }, a0 = w.dir * Math.PI / 4, c = squash(im, to.x, to.y, a0, GROUND + 0.4);
+              sc.tweens.add({ targets: T, t: 1, duration: 400, onUpdate: () => { im.rotation = a0 + Math.PI * 2.3 * (1 - (1 - T.t) ** 1.7); c.setAlpha(Math.min(1, T.t * 8, (1 - T.t) * 3.2)); }, onComplete: () => c.destroy() });
+              const n = lite() ? 3 : 8;
+              for (let i = 0; i < n; i++) { const q = i / n, a = a0 + Math.PI * 2 * q, x = to.x + Math.cos(a) * rim * 0.84, dy = Math.sin(a) * rim * 0.42; wait(300 * (1 - (1 - q) ** 0.6), () => { soot(to, x, to.y + dy + 3, 0.95, to.d + dy); boulders(x, to.y + dy, to.d + dy + 1, 2, 24, 30, 460); }); }
+              play("foe", "shock", to.x, to.y, 60, 1.45 * k).setDepth(GROUND + 0.2);
+            });
+          } };
+        },
+        // ตีธรรมดา: กระบองจามพื้นหน้าเท้า (ภาพท่าถึงพื้นที่ ~0.26 วิ)
+        hit(who) {
+          wait(200, () => { const w = who(); if (w) maul(w); });
+          wait(258, () => {
+            const w = who(); if (!w) return;
+            const v = DIR[w.dir], x = w.x + v[0] * 66, y = w.y + v[1] * 33;
+            mark("dent", x, y, 0.9, 260, 0.8, "foe", 420); soot(w, x, y + 3, 0.8, w.d + v[1] * 33 + 1); boulders(x, y, w.d + v[1] * 33 + 2, 3, 26, 18, 380);
+          });
+        },
+      },
+    };
     const spirit = (name, k) => pic("knight", name, 0, 0, k).setOrigin(0.5, FOOT);
 
     // ---------- ฤๅษี ----------
@@ -524,6 +608,15 @@
         });
         return true;
       },
+      // วงเตือนของศัตรู: ขอบ = ระยะโดนจริง (0.9 ของ R ช่อง) เนื้อแดงแผ่จนเต็มพอดีจังหวะฟาด · ขอบจางอีกชั้นอยู่บนสุดให้อ่านออกแม้มีของบัง
+      warn(x, y, R, ms) {
+        if (!has(sc, "foe")) return null;
+        const k = R * TILE * 0.9 / 80, a = [["warn_1", GROUND + 0.5, 0.05], ["warn_0", GROUND + 0.6, k], ["warn_0", 99990, k]].map(([n, d, s]) => pic("foe", n, x, y, s).setDepth(d));
+        a[2].setAlpha(0.45); sc.tweens.add({ targets: a[0], scale: UNIT * k, duration: ms });
+        return { stop: () => a.forEach((o) => o.destroy()) };
+      },
+      // ท่าของบอส: คืน {strike, stop} หรือ null เมื่อบอสนี้ยังไม่มีภาพของท่า (ผู้เรียกใช้เส้นเดิม) · to = {x, y, d, soil}
+      boss(art, move, who, to, R, ms) { const m = has(sc, "foe") && has(sc, art) && FOE[art] && FOE[art][move]; return m ? m(who, to, R, ms) || true : null; },
       // โดนตี: ประกายร้อนทรงประจำยามที่ตัวเป้า + ฝุ่นใต้เท้าเป้า (x, y = กลางตัว foot = ระยะลงไปถึงพื้น)
       hit(x, y, big, foot) {
         if (!has(sc, "hit")) return false;

@@ -323,6 +323,44 @@ def quiver(st, out):
         st.clear()
 
 
+# ---------- แผ่นผาแดงของ Red Cliff Yaksha ----------
+def cliff_skin():
+    """หินทรายผาแดง: ชั้นหินสลับเข้มอ่อนตามแนวนอน โคนที่เพิ่งแตกยังคุแดงตามรอยแยก"""
+    s = Skin("cliff")
+    co = s.add("TexCoord").outputs["Object"]
+    sep = s.add("SeparateXYZ")
+    s.put(sep.inputs[0], co)
+    z = s.calc("DIVIDE", sep.outputs[2], 40 * U)
+    grit = s.noise(9, 6)
+    band = s.calc("SINE", s.calc("ADD", s.calc("MULTIPLY", z, 15.0), s.calc("MULTIPLY", grit, 9.0)))
+    tone = s.calc("ADD", s.calc("MULTIPLY", band, 0.09), s.calc("ADD", s.calc("MULTIPLY", grit, 0.75), 0.08))
+    vo = s.add("TexVoronoi", feature="DISTANCE_TO_EDGE")
+    vo.inputs["Scale"].default_value = 3.4
+    s.put(vo.inputs["Vector"], co)
+    d = s.calc("ADD", vo.outputs["Distance"], s.span(z, 0.02, 0.62, 0.0, 0.16))
+    s.set(Base_Color=s.ramp(tone, (0.2, (0.075, 0.014, 0.01)), (0.5, (0.3, 0.075, 0.035)), (0.8, (0.52, 0.19, 0.095))), Roughness=0.85)
+    s.set(Emission_Color=s.ramp(d, (0.0, (1.0, 0.2, 0.05)), (0.035, (0.75, 0.035, 0.012)), (0.09, (0.1, 0.002, 0.002)), (0.16, (0.0, 0.0, 0.0))), Emission_Strength=1.5)
+    s.bump(s.calc("ADD", s.noise(16, 6), s.calc("MULTIPLY", band, 0.35)), 0.7, 0.05)
+    return s.m
+
+
+def cliff(h, r, skin, rng, sides=7):
+    """แผ่นหินผาแตกเป็นชั้น ขอบบิ่น ยอดหักเฉียง"""
+    a0 = rng.random()
+    base = [(math.cos((k + a0) / sides * math.tau) * r * rng.uniform(0.75, 1.2), math.sin((k + a0) / sides * math.tau) * r * 0.62 * rng.uniform(0.8, 1.15)) for k in range(sides)]
+    rows, n = [], 6
+    tx, ty = rng.uniform(-0.55, 0.55), rng.uniform(-0.3, 0.3)
+    for i in range(n):
+        t = i / (n - 1)
+        k = (1 - 0.5 * t**1.8) * rng.uniform(0.86, 1.1)
+        for z, q in ((t, k), (t + 0.1, k * rng.uniform(0.94, 1.0))):  # ชั้นหินยื่นเป็นขั้น
+            rows.append([Vector((x * q + tx * r * t, y * q + ty * r * t, h * min(1.0, z * 0.86) + (h * 0.26 * (x / r + 0.4) * t if i == n - 1 else 0))) for x, y in base])
+    v = [p for row in rows for p in row]
+    f = [(i * sides + j, i * sides + (j + 1) % sides, (i + 1) * sides + (j + 1) % sides, (i + 1) * sides + j) for i in range(len(rows) - 1) for j in range(sides)]
+    f.append(tuple(range((len(rows) - 1) * sides, len(rows) * sides)))
+    return mesh("cliff", v, f, (skin,))
+
+
 # ---------- ฉาก ----------
 class Stage:
     def __init__(self, samples):
@@ -362,7 +400,7 @@ def main():
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     st = Stage(a.samples)
-    want = set(a.only.split(",")) if a.only else {"spire", "lance", "shard", "lotus", "star", "bloom", "arrow"}
+    want = set(a.only.split(",")) if a.only else {"spire", "lance", "shard", "lotus", "star", "bloom", "arrow", "cliff"}
     ice, rime = ice_skin(), gold_skin()
     rng = random.Random(4)
 
@@ -425,6 +463,15 @@ def main():
         st.clear()
     if "arrow" in want:
         quiver(st, out)
+    if "cliff" in want:  # แผ่นผาแดงผุดสี่ก้อน เอนไปทางขวา (เกมพลิกซ้ายเอง)
+        skin, r2 = cliff_skin(), random.Random(11)
+        for i, (h, r, lean) in enumerate(((50, 11.5, 0.3), (42, 13, 0.18), (33, 10, 0.46), (25, 12, 0.28))):
+            stand(cliff(h * U, r * U, skin, r2), 0, 0).matrix_world = Matrix.Translation((0, 0, -2 * U)) @ Matrix.Rotation(lean, 4, "Y") @ Matrix.Rotation(0.5 * i, 4, "Z")
+            for k in range(3):  # เศษหินรอบโคน
+                q = 2.1 * k + i
+                stand(cliff((7 + 2 * k) * U, 4 * U, skin, r2, 5), math.cos(q) * r, math.sin(q) * r * 0.8, 0.5, q)
+            st.shoot(out / f"cliff_{i}.png", 76, 110)
+            st.clear()
     if "bloom" in want:  # ดาราดับโลกา: กลีบบัวหินไฟแย้มออกจากหลุม นอนราบกับพื้น
         slab = slab_skin()
         for i, k in enumerate((0.1, 0.4, 0.75, 1.0)):

@@ -706,7 +706,7 @@ def mage(a):
             for i, now in enumerate(shots):
                 out[f"{name}{d}_{i}"] = wake(path, d, now, keep, stops)
     for f in sorted(Path(a.relics).glob("*.png")):
-        if not f.stem.startswith(("rockstar", "khrut", "arrow", "skybolt", "stick", "ph_")):
+        if not f.stem.startswith(("rockstar", "khrut", "arrow", "skybolt", "stick", "ph_", "cliff")):
             out[f.stem] = relic(a.relics, f.stem)
     return out
 
@@ -1172,7 +1172,199 @@ def rogue(a):
     return {**out, **ghost(a.relics, "ph_naga", SHADE, (0.86, 0.72, 1.0), (36, 18), 351, (0.36, 1.1)), **ghost(a.relics, "ph_yama", SHADE, (1.0, 0.9, 0.6), (4, -30), 353, (0.34, 1.06)), **wraith(a.relics)}
 
 
+# ---------- ฝ่ายศัตรู ----------
+BLOOD = [(0.0, (14, 2, 5)), (0.3, (92, 6, 12)), (0.55, (206, 20, 22)), (0.8, (255, 72, 46)), (1.0, (255, 186, 150))]  # แดงเข้มขอบดำ ไม่มีขอบทอง
+
+
+def black(a):
+    """เงาดำแดงทาบพื้น (วาดจากบน ก่อนแบน)"""
+    return np.dstack([np.full((*a.shape, 3), (0.05, 0.004, 0.012), np.float32), np.clip(a, 0, 1)])
+
+
+def half(im):
+    """ภาพเบลออยู่แล้ว (ทางอาวุธ คลื่นคม) เก็บ 1 พิกเซลต่อหน่วย เกมวาดขยายสองเท่า"""
+    pre = np.dstack([im[:, :, :3] * im[:, :, 3:], im[:, :, 3]])
+    pre = (pre[::2, ::2] + pre[1::2, ::2] + pre[::2, 1::2] + pre[1::2, 1::2]) / 4
+    pre[:, :, :3] /= np.maximum(pre[:, :, 3:], 1e-4)
+    return pre
+
+
+def warn():
+    """วงเตือนของศัตรูทุกตัว รัศมี 80 หน่วยพอดี = ขอบที่โดนจริง: 0 ขอบแดงบนเส้นดำ 1 เนื้อแดงที่แผ่ออกจนเต็มวงเป็นตัวจับเวลา ลายอยู่ข้างในเท่านั้น"""
+    w = 172
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    dark = smooth(75.6, 77.2, r) * smooth(82.6, 81.2, r)
+    red = smooth(76.6, 77.6, r) * smooth(80.4, 79.6, r)
+    teeth = blur(shapes(w, w, around(24, 76.6, -9, 0, 0.36)), 0.3)
+    edge = over(black(np.maximum(dark, blur(teeth, 0.6)) * 0.88), paint(0.62 + 0.2 * red, np.maximum(red, teeth * 0.9), BLOOD))
+    curls = carve(around(8, 30, 34, 1.1, 0.28, 0.5) + around(12, 58, 19, -1.0, 0.28, -0.4, 0.5), w, 1.4)
+    disc = smooth(80, 78.5, r)
+    fill = paint(0.4 + 0.16 * smooth(30, 80, r) - 0.24 * curls, disc * (0.3 + 0.24 * smooth(40, 80, r) + 0.24 * curls), BLOOD)
+    return {"warn_0": lay(edge), "warn_1": lay(fill)}
+
+
+def coal():
+    """แสงถ่านแดงที่หัวอาวุธตอนศัตรูง้าง (เกมวาดบวกแสง) · dent = หลุมเล็กของการตีธรรมดา"""
+    X, Y = grid(72, 72)
+    r, a = np.hypot(X, Y), np.arctan2(Y, X)
+    ray = np.exp(-r / 11) * (0.5 + 0.5 * np.cos(a * 8)) ** 5
+    al = np.clip(np.exp(-((r / 5) ** 2)) + 0.5 * np.exp(-((r / 14) ** 2)) + 0.7 * ray, 0, 1) * smooth(35, 24, r)
+    w = 76
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    g = np.maximum(carve(around(8, 11, 19, 0.8, 0.28, 0.3), w, 1.0) * worn(w, 402, 0.1, 0.34), smooth(12, 4, r) * 0.8)
+    lip = np.exp(-(((r - 13) / 4) ** 2)) * noise(r.shape, (9, 9), 403) * 1.4
+    return {"coal_0": paint(0.42 + 0.45 * al, al, BLOOD), "dent_0": lay(relief(g, lip, 0.7, 1.05)), "dent_1": lay(ember(g, 0.8, BLOOD, 0.45, 0.3))}
+
+
+# กระบองของ Red Cliff Yaksha ตั้งแต่ภาพง้างสุดถึงฟาด วัดจาก boss_badlands.blend (หน่วยโลก ไปหน้า ขวามือ สูงบนจอ): ms, มือ, ปลาย
+MAUL = [(-33, 0.6, 13.9, 85, -32, 5, 109), (0, 4.4, 13.8, 82.6, -25.7, 2.8, 108.6), (33, 34.5, 14.3, 58.2, 65.1, 17.1, 85.4), (67, 45.6, 5.9, 40.8, 82.4, -2.9, 21.3)]
+
+
+def haul(path, d, now, keep, stops, size=(210, 260), seed=411):
+    """ทางหัวกระบอง: แถบหนักหัวกว้าง ขอบนอกดำ ในแดง ขาดเป็นริ้วทางหาง (ไม่ใช่คมบางแบบดาบ)"""
+    w, h = size
+    t = np.array([p[0] for p in path], float)
+    cols = [np.array([p[i] for p in path], float) for i in range(1, 7)]
+    c, s = math.cos(d * math.pi / 4), math.sin(d * math.pi / 4)
+    n, m = 60, 16
+    t0, t1 = max(t[0], now - keep), min(now, t[-1])
+    im = [Image.new("L", (w * 2 * SS, h * 2 * SS)) for _ in range(2)]
+    if t1 - t0 < 1:
+        return np.zeros((h * 2 * SS, w * 2 * SS, 4), np.float32)
+    da, dh = (ImageDraw.Draw(q) for q in im)
+    streak = noise((n + 1, m), (26, 2.2), seed + d)
+    P = np.zeros((n + 1, m + 1, 2))
+    for i in range(n + 1):
+        q = t0 + (t1 - t0) * i / n
+        hf, hr, hz, tf, tr, tz = (curve(q, t, k) for k in cols)
+        for j in range(m + 1):
+            k = 0.5 + 0.56 * j / m
+            f, r, z = hf + (tf - hf) * k, hr + (tr - hr) * k, hz + (tz - hz) * k
+            P[i, j] = (c * f - s * r + w / 2) * 2 * SS, ((s * f + c * r) * 0.5 - z + h / 2) * 2 * SS
+        age = max(0.0, 1 - (now - q) / keep)  # หัวกระบองเป็นก้อน: มองทางสันก็ยังหนา
+        for k, v in ((1.0, 0.1), (0.75, 0.32), (0.42, 0.56)):
+            b, (x, y) = 9.5 * k * age**0.6 * 2 * SS, P[i, 11]
+            box = (x - b, y - b, x + b, y + b)
+            da.ellipse(box, fill=int(255 * min(1, 0.25 + age)))
+            dh.ellipse(box, fill=int(255 * v * age))
+    for i in range(n):
+        age = max(0.0, 1 - (now - (t0 + (t1 - t0) * (i + 0.5) / n)) / keep)
+        for j in range(m):
+            u = (j + 0.5) / m
+            mid = math.exp(-(((u - 0.66) / 0.24) ** 2))
+            a = min(1.0, max(0.0, age**0.8 * (0.35 + 0.9 * mid) - (1 - age) * 0.9 * float(streak[i, j])) * 1.25)
+            quad = [tuple(P[i, j]), tuple(P[i + 1, j]), tuple(P[i + 1, j + 1]), tuple(P[i, j + 1])]
+            da.polygon(quad, fill=int(255 * a))
+            dh.polygon(quad, fill=int(255 * min(1, max(0, 0.08 + 0.75 * mid * age + 0.3 * float(streak[i, j]) * mid))))
+    A = blur(np.asarray(im[0], np.float32) / 255, 0.9)
+    return over(paint(np.full_like(A, 0.06), blur(A, 3) * 0.55, BLOOD), paint(blur(np.asarray(im[1].filter(ImageFilter.MaxFilter(5)), np.float32) / 255, 0.6), A, BLOOD))
+
+
+def rent(ln, wd, seed, size):
+    """รอยแยกยาวตามแกน +X (มองจากบน ยังไม่แบน เกมหมุนในระนาบพื้นเอง) มีแขนงแตกข้าง"""
+    w, h = size
+    rng = np.random.default_rng(seed)
+    polys = []
+
+    def limb(x, y, a, ln, wd, deep):
+        n = max(5, int(ln / 7))
+        up, lo = [], []
+        for k in range(n + 1):
+            t = k / n
+            q = wd * (math.sin(math.pi * min(1, 0.16 + t * 0.95)) ** 0.7) * (1 - 0.35 * t) * rng.uniform(0.6, 1.25) if k < n else 0.1
+            up.append((x, y - q))
+            lo.append((x, y + q))
+            if deep and 0 < k < n - 1 and rng.random() < 0.62:
+                limb(x, y, a + rng.choice((-1, 1)) * rng.uniform(0.6, 1.05), ln * rng.uniform(0.14, 0.26), wd * 0.42, deep - 1)
+            turn = a + rng.uniform(-0.55, 0.55)
+            x, y = x + math.cos(turn) * ln / n, y + math.sin(turn) * ln / n - (y * 0.3 if deep else 0)
+        polys.append(up + lo[::-1])
+
+    limb(-ln / 2, 0, 0, ln, wd, 1)
+    return blur(shapes(w, h, polys), 0.25)
+
+
+def badlands(a):
+    """Red Cliff Yaksha: หน้ายักษ์ทวารบาลสลักในรอยแตก (yak) รอยผ่าผา (rent) แผ่นผาแดงผุด (cliff) รอยกวาดกระบอง (score) คลื่นคม (reap) ทางกระบอง (maul)"""
+    out = {k: relic(a.relics, k) for k in ("cliff_0", "cliff_1", "cliff_2", "cliff_3")}
+
+    w = 176  # หน้ายักษ์มองตรง ยืดแนวตั้งชดเชยพื้นที่แบนครึ่งหนึ่ง
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    both = lambda ps: [*ps, *[[(-x, y) for x, y in p] for p in ps]]
+    oval = lambda cx, cy, rx, ry, k=0.0: [(cx + rx * math.cos(q) - k * ry * math.sin(q), cy + ry * math.sin(q)) for q in np.linspace(0, math.tau, 40)]
+    brow = both([flame(9, -13, -0.42, 47, -0.9, fat=0.2), flame(26, -26, -0.85, 27, -1.0, fat=0.2)])
+    eyes = both([oval(23, 1, 14.5, 10.5, -0.35)])
+    pupil = both([oval(21, 1.5, 6.2, 7.2)])
+    nose = [[(-5, -10), (5, -10), (8, 13), (17, 20), (13, 28), (0, 31), (-13, 28), (-17, 20), (-8, 13)]]
+    hole = both([oval(8, 23, 3.4, 2.6)])
+    arc = np.linspace(-1, 1, 31)
+    lip = [[(44 * q, 40 - 9 * abs(q) ** 2.2) for q in arc] + [(44 * q, 66 - 34 * abs(q) ** 2.0) for q in arc[::-1]]]
+    tusk = both([flame(27, 57, -1.2, 36, 0.8, fat=0.24)])
+    teeth = [[(x - 4, 42), (x + 4, 42), (x + 3.4, 50), (x - 3.4, 50)] for x in (-17, -8.5, 0, 8.5, 17)]
+    mane_ = both([flame(48 * math.cos(q) + 4, 44 * math.sin(q) + 4, q + 0.25, ln, 1.0, fat=0.26) for q, ln in ((-0.62, 25), (-0.2, 28), (0.22, 27), (0.62, 24), (1.02, 20))])
+    crown = [flame(0, -29, -math.pi / 2, 47, 0, fat=0.25), *both([flame(12, -31, -1.25, 31, 0.7, fat=0.24), flame(25, -34, -0.98, 26, 0.9, fat=0.24)])]
+    line = np.maximum.reduce([carve(q, w, k) for q, k in ((brow, 1.6), (eyes, 1.6), (nose, 1.2), (lip, 1.7), (mane_, 1.3), (crown, 1.5))])
+    inner = np.maximum.reduce([blur(shapes(w, w, q), 0.4) for q in (pupil, hole)])
+    maw = blur(shapes(w, w, lip), 0.5) * (1 - blur(shapes(w, w, teeth + tusk), 0.3))
+    line = np.maximum(line * (1 - blur(shapes(w, w, tusk), 0.3)), np.maximum(carve(tusk, w, 1.4), carve(teeth, w, 0.9) * 0.8))
+    solid = np.maximum(line, inner)
+    keep = smooth(80, 74, r)
+    g = np.maximum(solid * np.maximum(worn(w, 421, 0.02, 0.24), 0.55), maw * 0.75) * keep
+    heave = np.maximum.reduce([blur(shapes(w, w, q), 2.2) * k for q, k in ((nose, 1.0), (brow, 0.7), (both([oval(33, 22, 13, 11)]), 0.9), (tusk, 0.9))]) * keep
+    out["yak_0"] = over(lay(black((smooth(80, 52, r) * 0.6 + maw * 0.3) * keep)), lay(relief(g, heave, 0.72, 1.2)))
+    out["yak_1"] = lay(ember(np.maximum(solid, maw * 0.5) * keep, 1.0, BLOOD, 0.56, 0.3))
+
+    c = rent(176, 7.5, 431, (196, 90))
+    wide = blur(c, 1.6)
+    out["rent_0"] = over(black(np.clip(wide * 1.3 + blur(c, 5) * 0.7, 0, 0.92)), np.dstack([np.full((*c.shape, 3), (0.5, 0.17, 0.09), np.float32), np.clip(wide - c, 0, 1) * 0.55]))
+    out["rent_1"] = ember(c, 1.0, BLOOD, 0.62, 0.32)
+
+    w = 252  # กวาดล้างไพรี: ร่องกระบองสามชุดวนออกจากตัว ปลายแตกเป็นกนก อยู่ในวง 122 หน่วย
+    X, Y = grid(w, w)
+    r = np.hypot(X, Y)
+    cut, tips = [], []
+    for k in range(3):
+        for o, wd in ((0, 4.4), (11, 2.6), (19, 1.5)):
+            a0, span, L, R = k / 3 * math.tau, 1.75 - 0.012 * o, [], []
+            for i in range(49):
+                t = i / 48
+                q, rr = a0 + span * t, 62 + 44 * t**0.8 - o * (0.75 + 0.25 * t)
+                b = wd * math.sin(math.pi * min(1, 0.06 + t * 0.96)) ** 0.6
+                L.append((math.cos(q) * (rr + b), math.sin(q) * (rr + b)))
+                R.append((math.cos(q) * (rr - b), math.sin(q) * (rr - b)))
+            cut.append(L + R[::-1])
+        for t in (0.3, 0.46, 0.62, 0.78, 0.94):
+            q, rr = a0 + 1.75 * t, 62 + 44 * t**0.8 + 5
+            tips.append(flame(math.cos(q) * rr, math.sin(q) * rr, q + 1.05, 10 + 13 * t * (1.25 - t), 1.0, fat=0.28))
+    g = np.maximum(blur(shapes(w, w, cut), 0.4) * np.maximum(worn(w, 441, 0.1, 0.36), 0.25), carve(tips, w, 1.3)) * smooth(122, 118, r)
+    out["score_0"] = over(lay(black(blur(g, 6) * 0.7)), lay(relief(g, None, 0.75, 1.15)))
+    out["score_1"] = lay(ember(g, 1.0, BLOOD, 0.5, 0.28))
+
+    a0 = np.mod(-np.arctan2(Y, X), math.tau) / math.tau  # 0 = หัวคลื่น (ชี้ +X วิ่งตามเข็ม) ไล่ไปหาง
+    reach = 0.62
+    t = np.clip(a0 / reach, 0, 1)
+    wd = 25 * (1 - t) ** 1.3 * smooth(0, 0.03, a0) + 0.5
+    mid = 119 - wd
+    streak = pull(noise((256, 2048), (150, 9), 451, True), a0 * 2047, np.clip((r - 60) * 4, 0, 255))
+    q = np.exp(-(np.abs((r - mid) / wd) ** 3)) * (a0 < reach) * np.clip(1.15 - 0.95 * t * (0.4 + 1.2 * streak), 0, 1)
+    fringe = [flame(math.cos(-v) * R, math.sin(-v) * R, -v + 2.5, ln, -1.0, fat=0.3) for i in range(9) for v in [0.1 + i * 0.3] for ln in [30 - 2.4 * i] for R in [92 + i * 2.2]]
+    f = blur(shapes(w, w, fringe), 0.6) * np.clip(1 - t, 0, 1)
+    body = np.maximum(q, f * 0.9)
+    heat = np.clip(q * (0.25 + 0.75 * np.exp(-(((r - mid - wd * 0.35) / (wd * 0.42 + 0.5)) ** 2)) * (0.45 + 0.75 * streak)) + 0.34 * f, 0, 1)
+    out["reap_0"] = half(over(black(blur(body, 3) * 0.8), paint(heat, body * 0.95, BLOOD)))
+
+    for d in range(8):
+        for i, now in enumerate((26, 52, 74, 104)):
+            out[f"maul{d}_{i}"] = half(haul(MAUL, d, now, 78, BLOOD))
+    return out
+
+
 SETS = {
+    "foe": lambda a: {**warn(), **coal(), **{k: v for k, v in mane().items() if k.startswith("shock")}},
+    "boss_badlands": badlands,
     "rogue": rogue,
     "archer": archer,
     "mage": mage,
