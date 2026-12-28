@@ -34,7 +34,8 @@ def hindi(src,rdp,dot):
             if len(st)==1 and c in 'इईह' and math.dist(st[0][-1],p[0])<1: st[0]+=p[1:]
             else: st.append(p)
         a,b=head(F.mask(c[0])); shift=0
-        st.append([(a,HEAD),(b,HEAD)])
+        k=next((i for i,s in enumerate(st) if len(s)==2 and math.dist(*s)<1),len(st)) # จุดเขียนหลังเส้นบน
+        st.insert(k,[(a,HEAD),(b,HEAD)])
         if len(c)>1: q=[x for s in st for x,_ in s]; shift=50-(min(q)+max(q))/2
         out[c]=[[(x+shift,y) for x,y in (rdp(s) if len(s)>2 else s)] for s in st]
     return out,F
