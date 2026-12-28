@@ -50,6 +50,30 @@
   }
   function loadHero(scene, look) { scene.load.atlas(look, api.base + "sprites/hero/" + look + ".webp", api.base + "sprites/hero/" + look + ".json"); }
 
+  // ท่าสกิลของตัวผู้เล่น: [ms ของแต่ละเฟรม, เฟรมปะทะ] ตรงกับ SKILLS ใน tools/rpg-models/skills.py · ผลรวมก่อนเฟรมปะทะ = FEEL.SKILL_HIT (ท่าบัฟไม่มีดาเมจ ง้างได้นานกว่า)
+  // ชีทแยก <look>_sk โหลดตามหลังชุดที่สวม · ชุด/อาวุธที่ยังไม่มีชีทใช้ท่าโจมตีธรรมดา
+  const SKILL_POSE = {
+    k_cleave: [[44, 28, 28, 34, 36, 40, 50, 64, 64, 58, 56, 54], 3],
+    k_bash: [[42, 38, 76, 64, 60, 56, 56, 54, 54], 2],
+    k_cry: [[56, 56, 44, 60, 100, 100, 100, 70, 60, 56, 54], 3],
+    k_slam: [[44, 28, 28, 90, 110, 90, 64, 60, 56, 54, 54], 3],
+    m_fire: [[44, 28, 28, 72, 76, 66, 60, 56, 54, 54], 3],
+    m_ice: [[38, 26, 26, 84, 80, 66, 60, 56, 54, 54], 3],
+    m_heal: [[56, 52, 48, 64, 110, 120, 110, 72, 60, 56, 54], 3],
+    m_meteor: [[56, 60, 70, 90, 90, 70, 44, 40, 100, 120, 100, 70, 60, 56, 54], 8],
+    a_multi: [[30, 24, 26, 24, 26, 24, 56, 90, 100, 70, 60, 56, 54], 3],
+    a_power: [[32, 28, 40, 76, 90, 80, 64, 60, 56, 54], 3],
+    a_rain: [[36, 34, 50, 60, 90, 110, 120, 110, 110, 70, 60, 56, 54], 4],
+    a_focus: [[56, 56, 48, 64, 110, 120, 120, 90, 64, 60, 56, 54], 3],
+    r_dash: [[44, 28, 28, 80, 90, 110, 60, 70, 90, 56, 54], 3],
+    r_poison: [[42, 28, 70, 90, 100, 100, 80, 64, 56, 54], 2],
+    r_smoke: [[60, 44, 44, 56, 110, 130, 130, 90, 60, 56, 54], 1],
+    r_kill: [[44, 28, 28, 80, 100, 100, 60, 70, 90, 56, 54], 3],
+  };
+  const SKILL_SHEETS = ["f_base_sword_sk", "f_ar_sword_sk", "f_base_staff_sk", "f_ar_staff_sk", "f_base_bow_sk", "f_ar_bow_sk", "f_base_dagger_sk", "f_ar_dagger_sk"], POSE_CLASS = { knight: "k_", mage: "m_", archer: "a_", rogue: "r_" };
+  const skillSheet = (classId, look) => (POSE_CLASS[classId] && look.endsWith("_" + HERO.weapon[classId]) && SKILL_SHEETS.includes(look + "_sk") ? look + "_sk" : null);
+  const skillPoses = (classId) => Object.keys(SKILL_POSE).filter((id) => id.startsWith(POSE_CLASS[classId]));
+
   // ของในฉากที่เรนเดอร์จาก Blender (tools/rpg-models/render_props.py) ต่อไบโอม: แผ่น <ชุด>.webp/.json + พื้นต่อลาย <ชุด>_<ลาย>.webp
   // 64px/เมตรเท่าตัวผู้เล่น จึงวาดที่ HERO.scale เสมอ · ชื่อเฟรมลงท้าย _s = เงาบนพื้น (ครึ่งความละเอียด)
   const ENV = { start: { grass: "env_start_grass", dirt: "env_start_dirt" }, snow: { base: "env_snow_base" }, desert: { base: "env_desert_base" }, swamp: { base: "env_swamp_base", water: "env_swamp_water" }, way: {} }; // way = คบไฟปากช่องเขา + ผลึก (ทุกไบโอม)
@@ -67,6 +91,24 @@
     return scene.add.image(x, y, "env_" + set, name).setOrigin(flip ? 1 - o[0] : o[0], o[1]).setScale(HERO.scale * half * (k || 1)).setFlipX(!!flip);
   }
   function propShadow(scene, set, name, x, y, k) { const s = prop(scene, set, name + "_s", x, y, k); return s && s.setAlpha(SHADOW).setDepth(-18900); }
+
+  // เงาบนพื้นของตัวละคร (sprites/shd/, render_sprites.py --shadow): เงาทอดจากโมเดลจริงทุกเฟรม แดดทิศเดียวกับเงาของในฉาก เข้มตรงที่เท้าแตะพื้น
+  // ครึ่งความละเอียดของชีทตัว · คีย์ = อาวุธ (ตัวผู้เล่น ทุกชุดใช้ร่วมกัน) หรือชนิดมอน · ตัวที่ไม่มีชีทใช้วงรีเดิม
+  const SHADES = ["sword", "staff", "bow", "dagger"], MON_SHADES = ["naga", "kumbhan", "pret", "kochasi", "hera"], BODY_SHADOW = 0.74, POSE = /_(idle|walk|atk|die|hit|k_|m_|a_|r_)/;
+  const shadeMemo = {};
+  const heroShade = (look) => { const w = look.split("_")[2]; return SHADES.includes(w) ? w : null; };
+  const monShade = (kind) => { const k = kind.replace(/\d$/, ""); return MON_SHADES.includes(k) ? k : null; };
+  const shadeSheet = (key) => "shd_" + (MON_SHADES.includes(key) ? "mon" : key); // มอนทุกชนิดอยู่แผ่นเดียว
+  function loadShade(scene, key) { const f = api.base + "sprites/shd/" + key; scene.load.atlas("shd_" + key, f + ".webp", f + ".json"); }
+  const hasShade = (scene, key) => !!key && scene.textures.exists(shadeSheet(key));
+  // เงาที่เปลี่ยนเฟรมตามสไปรต์เอง (ตำแหน่งผู้เรียกขยับให้)
+  function shade(scene, key, sp) {
+    const T = scene.textures.get(shadeSheet(key)), C = T.customData, s = scene.add.image(0, 0, T.key).setOrigin(0.5, (C.origins ? C.origins[key] : C.origin)[1]).setScale(sp.scaleX * 2, sp.scaleY * 2).setAlpha(BODY_SHADOW).setDepth(-18800);
+    const memo = shadeMemo[key] || (shadeMemo[key] = {}); // ชื่อเฟรมตัว → ชื่อเฟรมเงา · cameraFilter = ถูกถอดเพราะอยู่นอกจอ (cullWorld)
+    const sync = () => { if (s.cameraFilter) return; const n = sp.frame.name; let f = memo[n]; if (f === undefined) { const at = String(n).search(POSE), g = key + String(n).slice(at); f = memo[n] = at >= 0 && T.has(g) ? g : ""; } if (f && f !== s.frame.name) s.setFrame(f, false, false); };
+    sp.on("animationstart", sync).on("animationupdate", sync); s.once("destroy", () => sp.off("animationstart", sync).off("animationupdate", sync));
+    sync(); return s; // ห้ามแปะฟิลด์เพิ่มบนวัตถุภาพ: รูปทรงวัตถุต่างกันทำให้ลูปวาด/คัดของนอกจอช้าทั้งฉาก (วัดแล้ว ~10%)
+  }
 
   const ITEMS = ["loot_sack", "loot_chest", "loot_chest_u", "loot_beam", "stone_awaken", "stone_fill", "stone_strip", "stone_embed"];
 
@@ -136,11 +178,12 @@
     const base = api.base;
     Object.entries(SHEETS).forEach(([key, file]) => scene.load.spritesheet(key, base + "sprites/" + file + ".webp", { frameWidth: FRAME, frameHeight: FRAME }));
     Object.keys(MON).forEach((k) => scene.load.atlas("mon_" + k, base + "sprites/mon/" + k + ".webp", base + "sprites/mon/" + k + ".json"));
+    loadShade(scene, "mon");
     ITEMS.forEach((key) => scene.load.image(key, base + "items/" + key + ".webp"));
     Object.keys(ENV).forEach((set) => loadEnv(scene, set));
     placeholders(scene);
   }
 
-  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, ENV, hasProp, prop, propShadow, preload, placeholders };
+  const api = { base: "assets/rpg/", FRAME, SHEETS, ITEMS, MON, BOSS, monArt, loadBoss, monFrames, HERO, heroLook, heroFrames, loadHero, SKILL_POSE, SKILL_SHEETS, skillSheet, skillPoses, ENV, hasProp, prop, propShadow, heroShade, monShade, loadShade, hasShade, shade, preload, placeholders };
   root.RpgSprites = api;
 })(typeof window !== "undefined" ? window : globalThis);
