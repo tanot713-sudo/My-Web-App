@@ -136,6 +136,27 @@ test('มือจับไม้: นิ้วและฝ่ามือโอ
   Object.entries(r).forEach(([k, v]) => { expect(v[0], k).toBeGreaterThanOrEqual(6); expect(v[1], k).toBe(0); }); expect(errors).toEqual([]);
 });
 
+test('ยกแขน: ไหล่ยกตามแขน แขนไม่จมหัว · บิดตัว: ขอบกางเกงไม่โผล่พ้นชายเสื้อ', async ({ page }) => {
+  const errors = await prepare(page); await lab(page); await page.goto('/sport-lab.html');
+  const r = await page.evaluate(async () => {
+    const M = await import('/sport-3d.js'), T = M.T, out = [], v = new T.Vector3();
+    for (const s of ['badminton', 'table-tennis', 'tennis', 'football']) {
+      const k = M.kitOf(s, 'a', 0, 'm'); await M.bodyReady([k.wear]); const a = new M.Athlete(k), up = a.arm.R.up;
+      const each = (inv, f) => a.root.traverse((o) => { if (!o.isSkinnedMesh) return; o.skeleton.update(); const n = o.geometry.attributes.position.count, P = o.geometry.attributes.position; for (let i = 0; i < n; i++) { o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(inv); f(v, P.getX(i), P.getY(i)); } });
+      const pose = (p) => { a.set(M.POSES[p], 0, 0, 0, 0); a.root.updateMatrixWorld(true); };
+      pose('idle'); const y0 = up.position.y; pose('over'); const lift = up.position.y - y0;
+      // แขน = จุดที่ท่าพักอยู่นอก x < -.28 · หัว = จุดท่าพักสูงกว่า .68 : ในกรอบของหัว แขนต้องไม่ล้ำเข้าไปถึงหน้า/กะโหลก
+      const inv = a.head.matrixWorld.clone().invert(), H = [], A = []; each(inv, (q, x, y) => { if (y > .68) H.push(q.x); else if (x < -.28) A.push(q.clone()); });
+      const side = Math.min(...H), deep = A.filter((q) => q.y > .06 && q.y < .2 && Math.abs(q.z) < .06).reduce((m, q) => Math.max(m, q.x), -9) - side;
+      const poke = {}; for (const p of ['foreBack', 'overBack', 'overEnd']) { pose(p); const hip = a.pel.matrixWorld.clone().invert(), hem = Array(24).fill(0), top = Array(24).fill(0), ang = (q) => Math.floor((Math.atan2(q.z, q.x) + Math.PI) / (Math.PI / 12)) % 24;
+        a.root.traverse((o) => { if (!o.isSkinnedMesh || o.material.customProgramCacheKey() !== 'sport-glb-cloth') return; const P = o.geometry.attributes.position, L = o.geometry.attributes.pull; for (let i = 0; i < P.count; i++) { const y = P.getY(i), t = L.getX(i) > .015; if (Math.abs(P.getX(i)) > .25 || y > (t ? -.06 : -.044) || y < -.1) continue; o.getVertexPosition(i, v).applyMatrix4(o.matrixWorld).applyMatrix4(hip); const g = t ? hem : top, j = ang(v); g[j] = Math.max(g[j], Math.hypot(v.x, v.z)); } });
+        poke[p] = [hem.filter(Boolean).length, Math.max(...top.map((x, j) => x && hem[j] ? x - hem[j] : -9))]; }
+      out.push([s, lift, deep, poke]);
+    } return out;
+  });
+  r.forEach(([s, lift, deep, poke]) => { expect(lift, s + ' ไหล่ยก').toBeGreaterThan(.03); expect(deep, s + ' แขนกับหัว').toBeLessThan(0); Object.entries(poke).forEach(([p, [n, d]]) => { expect(n, s + p).toBe(24); expect(d, s + ' ' + p).toBeLessThan(-.004); }); }); expect(errors).toEqual([]);
+});
+
 test('จอเกม: ระดับ หยุดพัก ปุ่มย้อนกลับปิดเกม ผลถูกบันทึก', async ({ page }) => {
   const errors = await prepare(page); await page.goto('/sports.html#football'); await expect(page.locator('.sp-big')).toBeVisible();
   await page.locator('#playBtn').click(); await expect(page.locator('#gTitle')).toHaveText('ฟุตบอล'); await page.locator('[data-lv="2"]').click(); await page.locator('#gGo').click(); await expect(page.locator('.pl-score')).toBeVisible(); await expect(page.locator('#gPanel')).toBeHidden();
