@@ -9,7 +9,8 @@
      (PaddleOCR.js ทางการ @paddleocr/paddleocr-js 0.4.2 ไม่รองรับ doc orientation/UVDoc — เมิน DocPreprocessor — และไม่มี lang "th" จึงไม่ใช้)
    • โมเดล ONNX ทางการจาก Hugging Face (TanotPaddleCalc.MODELS) แคชใน Cache Storage `tanot-paddle-models` ตอนใช้ครั้งแรก (ไม่อยู่ใน PRECACHE ของ sw.js)
 
-   ข้อความเข้า: { type:'run', id, img:{width,height,data: RGBA Uint8ClampedArray (transfer)}, plan:'yes'|'no'|'measure', device:'webgpu'|'wasm' }
+   ข้อความเข้า: { type:'run', id, img:{width,height,data: RGBA Uint8ClampedArray (transfer)}, plan:'yes'|'no'|'measure', device:'webgpu'|'wasm',
+                  rec?: คีย์ใน HAND_RECS, boxes?: [{x,y,width,height}] } — มี boxes = ข้ามตัวหากล่อง/คลี่หน้า อ่านทีละกรอบด้วยตัวอ่าน rec (ลายมือหน้า languages)
    ข้อความออก: { type:'progress', id, stage:'download', loaded, total } · { type:'progress', id, stage:'orient'|'unwarp'|'detect'|'recognize', i?, n? }
               { type:'fallback', id, what:'device', stage } (WebGPU ล้ม → WASM ครั้งเดียวในอายุ Worker)
               { type:'result', id, items:[{text,score,poly}], text, unwarped, angle, device, ms:{…}, size:[w,h] }
@@ -49,10 +50,19 @@ function openCache() {
   try { return self.caches ? self.caches.open(CACHE_NAME).catch(function () { return null; }) : Promise.resolve(null); }
   catch (e) { return Promise.resolve(null); }
 }
+/* ไฟล์ที่ระบุ sha256 ต้องตรงก่อนใช้/แคช */
+function checkSha(buf, want, url) {
+  if (!want) return buf;
+  return crypto.subtle.digest('SHA-256', buf).then(function (d) {
+    var got = Array.prototype.map.call(new Uint8Array(d), function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('');
+    if (got !== want) throw new Error('sha256 mismatch ' + url.replace(/^https:\/\/[^/]+\//, ''));
+    return buf;
+  });
+}
 /* keys = ชื่อใน MODELS · onBytes(loaded, total) — total = Content-Length จริง (ไม่รู้ = ค่าประมาณในตาราง) · คืน { key: ArrayBuffer } */
 function fetchModels(C, keys, onBytes) {
   var out = {}, sizes = {}, got = {}, anyNet = false;
-  keys.forEach(function (k) { sizes[k] = C.MODELS[k].bytes; got[k] = 0; });
+  keys.forEach(function (k) { sizes[k] = C.modelOf(k).bytes; got[k] = 0; });
   function report() {
     if (!anyNet) return;
     var t = 0, l = 0;
@@ -63,7 +73,7 @@ function fetchModels(C, keys, onBytes) {
     var chain = Promise.resolve();
     keys.forEach(function (k) {
       chain = chain.then(function () {
-        var url = C.modelUrl(C.MODELS[k]);
+        var m = C.modelOf(k), url = C.modelUrl(m);
         return (cache ? cache.match(url) : Promise.resolve(null)).then(function (hit) {
           if (hit) return hit.arrayBuffer().then(function (b) { out[k] = b; sizes[k] = got[k] = b.byteLength; report(); });
           anyNet = true;
@@ -89,7 +99,7 @@ function fetchModels(C, keys, onBytes) {
                 });
               })();
             } else p = res.arrayBuffer();
-            return p.then(function (b) {
+            return p.then(function (b) { return checkSha(b, m.sha256, url); }).then(function (b) {
               out[k] = b; sizes[k] = got[k] = b.byteLength; report();
               if (cache) return cache.put(url, new Response(b, { headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(b.byteLength) } })).catch(function () {});
             });
@@ -103,11 +113,11 @@ function fetchModels(C, keys, onBytes) {
 
 /* ── session ต่ออุปกรณ์ ── */
 var sessions = {};   // 'det|wasm' → Promise<service>
-var dict = null;     // รายการตัวอักษรของตัวอ่าน (จาก inference.yml)
+var dicts = {};      // 'dict' | 'dict:<rec>' → รายการตัวอักษรของตัวอ่าน (จาก inference.yml)
 var gpuFailed = false;
 function deviceFor(want) { return want === 'webgpu' && !gpuFailed ? 'webgpu' : 'wasm'; }
-function parseDict(C, buf) {
-  var chars = C.parseCharDict(new TextDecoder('utf-8').decode(buf));
+function parseDict(C, key, buf) {
+  var txt = new TextDecoder('utf-8').decode(buf), chars = key === 'dict' ? C.parseCharDict(txt) : C.parseDictTxt(txt);
   if (chars.length < 10) { var e = new Error('character_dict not found in inference.yml'); e.code = 'missing'; throw e; }
   return chars.concat([' ']); // PaddleX BaseRecLabelDecode: use_space_char=True → ต่อท้ายช่องว่าง (blank อยู่หน้า — ไลบรารีจัดการเอง)
 }
@@ -117,7 +127,7 @@ function service(L, key, device, buf) {
     sessions[sk] = L.ort.InferenceSession.create(buf, { executionProviders: [device], graphOptimizationLevel: 'all' }).then(function (s) {
       var P = L.P, C = L.C;
       if (key === 'det') return new P.DetectionService(L.ort, s, Object.assign({}, P.getModelPresetOptions('PP-OCRv5_mobile').detection, C.DET_OPTIONS));
-      if (key === 'rec') return new P.RecognitionService(L.ort, s, P.getModelPresetOptions('PP-OCRv5_mobile').recognition);
+      if (/^rec/.test(key)) return new P.RecognitionService(L.ort, s, P.getModelPresetOptions('PP-OCRv5_mobile').recognition);
       if (key === 'ori') return new P.ImageClassificationService(L.ort, s, P.getImageClassificationPresetOptions('PP-LCNet_x1_0_doc_ori'));
       return new P.TextImageUnwarpingService(L.ort, s, P.getTextImageUnwarpingPresetOptions('UVDoc'));
     }, function (e) { delete sessions[sk]; throw e; });
@@ -125,12 +135,12 @@ function service(L, key, device, buf) {
   return sessions[sk];
 }
 /* โหลด (ดาวน์โหลด + สร้าง session) ชุดโมเดล — ดาวน์โหลดรอบเดียว (แถบ MB ต่อเนื่อง) เฉพาะที่ยังไม่มี session ของอุปกรณ์นั้น + dict ครั้งแรก */
-function loadSet(L, keys, device, onBytes) {
+function loadSet(L, keys, dictKey, device, onBytes) {
   var need = keys.filter(function (k) { return !sessions[k + '|' + device]; });
-  if (!dict) need.push('dict');
+  if (!dicts[dictKey]) need.push(dictKey);
   var dl = need.length ? fetchModels(L.C, need, onBytes) : Promise.resolve({});
   return dl.then(function (bufs) {
-    if (bufs.dict) dict = parseDict(L.C, bufs.dict);
+    if (bufs[dictKey]) dicts[dictKey] = parseDict(L.C, dictKey, bufs[dictKey]);
     return Promise.all(keys.map(function (k) { return service(L, k, device, bufs[k]); }));
   });
 }
@@ -166,12 +176,13 @@ function run(msg) {
       if (rgba && L.prep) uneven = L.prep.unevenness(L.prep.toGray(rgba, msg.img.width * msg.img.height), msg.img.width, msg.img.height);
     }
     unwarp = C.shouldUnwarp(plan, uneven);
-    var keys = C.modelSet(unwarp).filter(function (k) { return k !== 'dict'; });
+    var recKey = msg.rec ? 'rec:' + msg.rec : 'rec', dictKey = msg.rec ? 'dict:' + msg.rec : 'dict';
+    var keys = msg.boxes ? [recKey] : C.modelSet(unwarp).filter(function (k) { return k !== 'dict'; });
 
     function attempt(device) {
       stage = 'load';
       var tl = now();
-      return loadSet(L, keys, device, onBytes).then(function (list) {
+      return loadSet(L, keys, dictKey, device, onBytes).then(function (list) {
         ms.load = Math.round(now() - tl);
         stage = 'run';
         var svc = {}, cur = img;
@@ -194,12 +205,12 @@ function run(msg) {
         return p.then(function () {
           post({ type: 'progress', stage: 'detect' });
           var td = now(), image = new L.P.Image(cur.width, cur.height, 3, cur.data);
-          return svc.det.run(image).then(function (boxes) {
+          return (msg.boxes ? Promise.resolve(msg.boxes) : svc.det.run(image)).then(function (boxes) {
             ms.detect = Math.round(now() - td);
             var tr = now();
             post({ type: 'progress', stage: 'recognize', i: 0, n: boxes.length });
-            return svc.rec.run(image, boxes, {
-              recognition: { charactersDictionary: dict },
+            return svc[recKey].run(image, boxes, {
+              recognition: { charactersDictionary: dicts[dictKey] },
               onProgress: function (ev) { if (ev && ev.stage === 'item' && ev.progress) post({ type: 'progress', stage: 'recognize', i: ev.progress.current, n: ev.progress.total }); }
             }).then(function (res) {
               ms.recognize = Math.round(now() - tr);
